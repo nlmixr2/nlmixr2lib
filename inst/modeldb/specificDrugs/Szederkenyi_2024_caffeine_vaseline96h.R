@@ -33,7 +33,7 @@ Szederkenyi_2024_caffeine_vaseline96h <- function() {
   # Each layer state holds drug mass per cm^2 of diffusion surface; the paper
   # calls the states concentrations but fits x3 to the cumulative permeated
   # mass per cm^2 (Figure axes, Section 3.2).
-  paper_specific_parameters <- c("lkdiff")
+  paper_specific_parameters <- c("lkdiff_skin")
 
   compartmentData <- list(
     skin_slab1 = list(analyte = "caffeine", units = "ug/cm^2", specimen = "tissue", verified = TRUE),
@@ -87,14 +87,14 @@ Szederkenyi_2024_caffeine_vaseline96h <- function() {
     # Estimated on the linear scale by fmincon and reported without
     # uncertainty (S1 Table); log-transformed here for positivity.
     lkin <- log(3.1878); label("Zero-order input flux into the outermost skin layer (ug/cm^2/h)") # S1 Table row 'psoriasis WT-VAZ-96' (Figure 8.B): kin = 3.1878
-    lkdiff <- log(0.2150); label("Diffusion rate constant between neighbouring skin layers (1/h)") # S1 Table row 'psoriasis WT-VAZ-96': kd = 0.2150
+    lkdiff_skin <- log(0.2150); label("Diffusion rate constant between neighbouring skin layers (1/h)") # S1 Table row 'psoriasis WT-VAZ-96': kd = 0.2150
     lkconv <- log(261.0848); label("Convection rate constant from each skin layer to the next deeper one (1/h)") # S1 Table row 'psoriasis WT-VAZ-96': kc = 261.0848
     lkout <- log(0.2207); label("First-order outflow rate constant from the deepest skin layer (1/h)") # S1 Table row 'psoriasis WT-VAZ-96': kout = 0.2207
   })
 
   model({
     kin <- exp(lkin)
-    kdiff <- exp(lkdiff)
+    kdiff_skin <- exp(lkdiff_skin)
     kconv <- exp(lkconv)
     kout <- exp(lkout)
 
@@ -102,9 +102,9 @@ Szederkenyi_2024_caffeine_vaseline96h <- function() {
     # diffusion-convection equation (paper symbols kd = kdiff, kc = kconv).
     # Diffusion runs both ways between neighbours, convection only inward;
     # all layers start empty.
-    d/dt(skin_slab1) <- kin + kdiff * skin_slab2 - (kdiff + kconv) * skin_slab1
-    d/dt(skin_slab2) <- (kdiff + kconv) * skin_slab1 + kdiff * skin_slab3 - (2 * kdiff + kconv) * skin_slab2
-    d/dt(skin_slab3) <- (kdiff + kconv) * skin_slab2 - (kdiff + kout) * skin_slab3
+    d/dt(skin_slab1) <- kin + kdiff_skin * skin_slab2 - (kdiff_skin + kconv) * skin_slab1
+    d/dt(skin_slab2) <- (kdiff_skin + kconv) * skin_slab1 + kdiff_skin * skin_slab3 - (2 * kdiff_skin + kconv) * skin_slab2
+    d/dt(skin_slab3) <- (kdiff_skin + kconv) * skin_slab2 - (kdiff_skin + kout) * skin_slab3
 
     # Model output y = x3 (Section 2.7): cumulative mass permeated per cm^2
     # of diffusion surface (ug/cm^2).

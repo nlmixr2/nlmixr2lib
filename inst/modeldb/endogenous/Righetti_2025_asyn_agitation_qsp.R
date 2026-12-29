@@ -56,10 +56,10 @@ Righetti_2025_asyn_agitation_qsp <- function() {
   paper_specific_parameters <- c(
     "dmps0",
     "kbind_off",
-    "kc1",
-    "kc2",
-    "kl1",
-    "kl2",
+    "k_oliga_oligb",
+    "k_oligb_fibril",
+    "k_elongation_fibpure",
+    "k_elongation_fiblip",
     "kmax_iil",
     "kmax_iip",
     "kmax_iistar",
@@ -67,7 +67,9 @@ Righetti_2025_asyn_agitation_qsp <- function() {
     "ms",
     "seed_len",
     "seed_mass",
-    "y"
+    "y",
+    "k_nucleation_homogeneous",
+    "monomer0"
   )
 
   compartmentData <- list(
@@ -173,7 +175,7 @@ Righetti_2025_asyn_agitation_qsp <- function() {
     n <- fixed(2); label("Number of monomers per nucleus (unitless)") # Table 2 'n' = 2; fixed to the literature value (ref 55)
 
     # --- Primary nucleation ----------------------------------------------
-    kn <- fixed(1.21e-06); label("Homogeneous primary nucleation rate constant (1/(uM*h))") # Table 2(a) 'kn' = 1.21e-06 uM^-1 h^-1 (homogeneous primary nucleation)
+    k_nucleation_homogeneous <- fixed(1.21e-06); label("Homogeneous primary nucleation rate constant (1/(uM*h))") # Table 2(a) 'kn' = 1.21e-06 uM^-1 h^-1 (homogeneous primary nucleation)
     kmaxi <- fixed(6.32e-03); label("Heterogeneous primary nucleation maximum rate (uM/h)") # Table 2(a) 'kmax,I' = 6.32e-03 uM/h (heterogeneous primary nucleation max rate)
     km_heterogeneous_nucleation <- fixed(5.25); label("Heterogeneous nucleation equilibrium constant (uM)") # Table 2(a) 'KP' = 5.25 uM (heterogeneous nucleation equilibrium constant)
 
@@ -184,13 +186,13 @@ Righetti_2025_asyn_agitation_qsp <- function() {
     km_secondary_nucleation <- fixed(2.13); label("Secondary nucleation equilibrium constant (uM)") # inert placeholder (secondary nucleation off so the Ks Hill term is multiplied by 0); value carried from Table 2(b)
 
     # --- Oligomer conversion / dissociation ------------------------------
-    kc1 <- fixed(4.28e-02); label("Type-A to type-B oligomer conversion rate (1/h)") # Table 2(a) 'kc1' = 4.28e-02 1/h (type-A -> type-B oligomer conversion)
+    k_oliga_oligb <- fixed(4.28e-02); label("Type-A to type-B oligomer conversion rate (1/h)") # Table 2(a) 'kc1' = 4.28e-02 1/h (type-A -> type-B oligomer conversion)
     kdis <- fixed(2.4e-03); label("Oligomer dissociation rate to monomer (1/h)") # Table 2(a) 'kd' = 2.4e-03 1/h (oligomer dissociation to monomer; literature refs 3,31)
-    kc2 <- fixed(7.33e-03); label("Type-B oligomer to fibril formation rate (1/h)") # Table 2(a) 'kc2' = 7.33e-03 1/h (type-B oligomer -> fibril formation)
+    k_oligb_fibril <- fixed(7.33e-03); label("Type-B oligomer to fibril formation rate (1/h)") # Table 2(a) 'kc2' = 7.33e-03 1/h (type-B oligomer -> fibril formation)
 
     # --- Fibril elongation -----------------------------------------------
-    kl1 <- fixed(7.92); label("Pure fibril elongation rate constant (1/(uM*h))") # Table 2(a) 'kl1' = 7.92 uM^-1 h^-1 (pure fibril elongation; literature ref 36)
-    kl2 <- fixed(7.92); label("Lipidic fibril elongation rate constant (1/(uM*h))") # lipidic elongation inactive here (no vesicles); kept at the literature value as an inert denominator guard
+    k_elongation_fibpure <- fixed(7.92); label("Pure fibril elongation rate constant (1/(uM*h))") # Table 2(a) 'kl1' = 7.92 uM^-1 h^-1 (pure fibril elongation; literature ref 36)
+    k_elongation_fiblip <- fixed(7.92); label("Lipidic fibril elongation rate constant (1/(uM*h))") # lipidic elongation inactive here (no vesicles); kept at the literature value as an inert denominator guard
     y <- fixed(457.5); label("Monomers added per fibril end on vesicle binding (unitless)") # vesicle-mediated elongation coefficient; inactive here (no vesicles)
 
     # --- Monomer-vesicle and vesicle-fibril interactions (inactive) ------
@@ -201,7 +203,7 @@ Righetti_2025_asyn_agitation_qsp <- function() {
     ms <- fixed(6000); label("Average lipid count per vesicle (unitless)") # average lipid count per vesicle (literature ref 32); inactive here
 
     # --- Experimental initial conditions (set per simulation) ------------
-    m0 <- fixed(50); label("Initial free monomer concentration (uM)") # initial monomer concentration m_tot (uM); representative agitation value
+    monomer0 <- fixed(50); label("Initial free monomer concentration (uM)") # initial monomer concentration m_tot (uM); representative agitation value
     seed_mass <- fixed(0); label("Initial preformed pure fibril seed mass (uM)") # no preformed seeds in the agitation scenario
     seed_len <- fixed(180); label("Monomers per preformed seed fibril (unitless)") # monomers per preformed seed fibril (Supp Note 2, ~180); unused when seedMass = 0
     dmps0 <- fixed(0); label("Initial total DMPS lipid concentration (uM)") # no DMPS vesicles in the agitation scenario
@@ -225,48 +227,48 @@ Righetti_2025_asyn_agitation_qsp <- function() {
 
     # Vesicle-mediated (lipidic) fibril elongation flux core (Methods eq. 4,
     # from Dear et al.). Multiplied by kon*vesCoat / y*kon*vesCoat below.
-    elong <- kl2 * monomer * fibLip / (kl2 * monomer + y * kon * vesCoat)
+    elong <- k_elongation_fiblip * monomer * fibLip / (k_elongation_fiblip * monomer + y * kon * vesCoat)
 
     # Free monomer (dm/dt): homogeneous + heterogeneous primary nucleation,
     # three secondary nucleation channels, oligomer dissociation, net
     # monomer-vesicle binding, pure fibril elongation, and vesicle-mediated
     # (lipidic) elongation.
-    d/dt(monomer) <- -n * kn * monomer^n -
+    d/dt(monomer) <- -n * k_nucleation_homogeneous * monomer^n -
       n * kmaxi * hillP -
       n * kmax_iip * hillS * massPureTilde -
       n * kmax_iil * hillS * massLipTilde -
       n * kmax_iistar * hillS * massNew +
       n * kdis * oligA +
       ms / gamma * (-kbind_on * monomer * vesFree + kbind_off * vesCoat) -
-      kl1 * monomer * fibPure -
+      k_elongation_fibpure * monomer * fibPure -
       y * kon * vesCoat * elong
 
     # Type-A oligomers (dA/dt): formed by all nucleation channels, lost by
     # conversion to type-B (kc1) and dissociation (kd).
-    d/dt(oligA) <- kn * monomer^n +
+    d/dt(oligA) <- k_nucleation_homogeneous * monomer^n +
       kmaxi * hillP +
       kmax_iip * hillS * massPureTilde +
       kmax_iil * hillS * massLipTilde +
       kmax_iistar * hillS * massNew -
-      kc1 * oligA -
+      k_oliga_oligb * oligA -
       kdis * oligA
 
     # Type-B oligomers (dB/dt): oligomer conversion in, fibril formation out.
-    d/dt(oligB) <- kc1 * oligA - kc2 * oligB
+    d/dt(oligB) <- k_oliga_oligb * oligA - k_oligb_fibril * oligB
 
     # Newly generated fibrils, number (dF*/dt) and mass (dMF*/dt): created by
     # fibril formation, removed as they elongate into pure (kl1*m) or lipidic
     # (kon*vesCoat) fibrils.
-    d/dt(fibNew) <- kc2 * oligB - kl1 * monomer * fibNew - kon * vesCoat * fibNew
-    d/dt(massNew) <- n * kc2 * oligB - kl1 * monomer * massNew - kon * vesCoat * massNew
+    d/dt(fibNew) <- k_oligb_fibril * oligB - k_elongation_fibpure * monomer * fibNew - kon * vesCoat * fibNew
+    d/dt(massNew) <- n * k_oligb_fibril * oligB - k_elongation_fibpure * monomer * massNew - kon * vesCoat * massNew
 
     # Pure fibrils, number (dFp/dt) and mass (dMF,p/dt).
-    d/dt(fibPure) <- kc2 * oligB - kon * vesCoat * fibNew
-    d/dt(massPure) <- n * kc2 * oligB + kl1 * monomer * fibPure - kon * vesCoat * massNew
+    d/dt(fibPure) <- k_oligb_fibril * oligB - kon * vesCoat * fibNew
+    d/dt(massPure) <- n * k_oligb_fibril * oligB + k_elongation_fibpure * monomer * fibPure - kon * vesCoat * massNew
 
     # Lipidic fibrils, number (dFl/dt) and mass (dMF,l/dt).
-    d/dt(fibLip) <- kc2 * oligB - kl1 * monomer * fibNew
-    d/dt(massLip) <- n * kc2 * oligB - kl1 * monomer * massNew + y * kon * vesCoat * elong
+    d/dt(fibLip) <- k_oligb_fibril * oligB - k_elongation_fibpure * monomer * fibNew
+    d/dt(massLip) <- n * k_oligb_fibril * oligB - k_elongation_fibpure * monomer * massNew + y * kon * vesCoat * elong
 
     # Lipid vesicles: fibril-bound (dVF,b/dt), free (dVf/dt), monomer-coated
     # (dVb/dt). Monomer-coated vesicles form from free vesicles binding
@@ -276,7 +278,7 @@ Righetti_2025_asyn_agitation_qsp <- function() {
     d/dt(vesCoat) <- kbind_on * monomer * vesFree - kbind_off * vesCoat - kon * vesCoat * elong
 
     # Experimental initial conditions (these override an inits= argument).
-    monomer(0) <- m0
+    monomer(0) <- monomer0
     massPure(0) <- seed_mass
     fibPure(0) <- seed_mass / seed_len
     vesFree(0) <- dmps0 / ms

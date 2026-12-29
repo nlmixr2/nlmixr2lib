@@ -60,7 +60,7 @@ and 8 completers per arm). The same information is available from
 | `lka` (ka) | 1.6 1/h | Table 2 |
 | `lcl` (CL) | 3.33 L/h | Table 2 |
 | `lvc` (V) | 8.17 L | Table 2 |
-| `fent` (Fent) | 0.215 | Table 2 |
+| `f_central_gallbladder` (Fent) | 0.215 | Table 2 |
 | `lkbm` (kgb) | 7.7 1/h | **Not in the paper**; back-solved by the maintainers from Figure 2 (see below) |
 | `lkehc` (kEhc) | 0.212 1/h | Table 2 |
 | `ltgb1` (Tgb1) | 8.14 h | Table 2 |
@@ -177,7 +177,7 @@ ev_mb <- rxode2::et(amt = 200, cmt = "depot") |>
   mutate(FORM_SORAFENIB_SYO1644 = 0, OCC = 1)
 s_mb <- rxode2::rxSolve(mod_typical, ev_mb, returnType = "data.frame")
 auc_num <- sum(diff(s_mb$time) * (head(s_mb$Cc, -1) + tail(s_mb$Cc, -1)) / 2)
-auc_expected <- 200 / ((1 - mod$theta[["fent"]]) * exp(mod$theta[["lcl"]])) * 1000
+auc_expected <- 200 / ((1 - mod$theta[["f_central_gallbladder"]]) * exp(mod$theta[["lcl"]])) * 1000
 c(numerical = auc_num, expected = auc_expected)
 stopifnot(abs(auc_num / auc_expected - 1) < 0.005)
 ```

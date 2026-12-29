@@ -56,7 +56,7 @@ Koolen_2010_docetaxel <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lki")
+  paper_specific_parameters <- c("lki_ritonavir")
 
   compartmentData <- list(
     depot = list(analyte = "docetaxel", units = "mg", specimen = "administration site", verified = FALSE),
@@ -216,7 +216,7 @@ Koolen_2010_docetaxel <- function() {
     #   CLi(t) = CLi,0 / (1 + [RTV](t) / Ki)   (Methods Equation 3)
     # Ki is expressed in the same concentration unit as the embedded
     # ritonavir model output (mg/L = ug/mL).
-    lki     <- log(0.028)              ; label("Ritonavir-on-docetaxel inhibition constant, Ki (ug/mL)") # Table 2: K i = 0.028 ug/mL, CV 36%
+    lki_ritonavir     <- log(0.028)              ; label("Ritonavir-on-docetaxel inhibition constant, Ki (ug/mL)") # Table 2: K i = 0.028 ug/mL, CV 36%
 
     # ============================================================
     # Ritonavir structural PK -- inherited as FIXED typical-value
@@ -265,7 +265,7 @@ Koolen_2010_docetaxel <- function() {
     etalfdepot ~ log(1 + 0.72^2)
     # Table 2: IIV F1 = IIV F_RTV = 72% (RSE 45%, shared estimate).
 
-    etalki    ~ log(1 + 1.22^2)
+    etalki_ritonavir    ~ log(1 + 1.22^2)
     # Table 2: IIV K i = 122% (RSE 33%).
 
     # ============================================================
@@ -311,7 +311,7 @@ Koolen_2010_docetaxel <- function() {
     q2       <- exp(lq2)
     vp2      <- exp(lvp2)
     mat      <- exp(lmat + etalmat)
-    ki       <- exp(lki + etalki)
+    ki_ritonavir       <- exp(lki_ritonavir + etalki_ritonavir)
 
     # Route-dependent central volume: V_central_iv when ROUTE_IV =
     # 1 (IV dose), V_central_po when ROUTE_IV = 0 (oral dose).
@@ -337,7 +337,7 @@ Koolen_2010_docetaxel <- function() {
     # well-stirred model treats hepatic extraction and elimination
     # symmetrically.
     # ------------------------------------------------------------
-    cli      <- cli0 / (1 + Cc_rtv / ki)
+    cli      <- cli0 / (1 + Cc_rtv / ki_ritonavir)
     fhep     <- q_liver / (cli + q_liver)
     cl       <- q_liver * cli / (cli + q_liver)
 

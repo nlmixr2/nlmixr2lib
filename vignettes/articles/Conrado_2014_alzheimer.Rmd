@@ -56,8 +56,8 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 |------------------------------|----------------------------------------|------------------------------|---------------------|
 | `lbl` (log of typical 22.2)  | `THETA(1)` TVBL (population baseline)  | 22.3 (init)                  | TH 1 = 2.22E+01     |
 | `sl`  (typical 0.153 / year) | `THETA(2)` TVSL (population slope)     | 0.151 (init)                 | TH 2 = 1.53E-01     |
-| `lshape` (log of typical 6.91) | `THETA(3)` TVSHAPE (Richards shape)  | 6.98 (init)                  | TH 3 = 6.91E+00     |
-| `ltau` (log of typical 87.5) | `THETA(4)` TAU (beta precision)        | 87.8 (init)                  | TH 4 = 8.75E+01     |
+| `lshape_richards` (log of typical 6.91) | `THETA(3)` TVSHAPE (Richards shape)  | 6.98 (init)                  | TH 3 = 6.91E+00     |
+| `lprecision_adas_cog` (log of typical 87.5) | `THETA(4)` TAU (beta precision)        | 87.8 (init)                  | TH 4 = 8.75E+01     |
 | `cov_bl_male` (0.953)          | `THETA(5)` BLSEX1 (sex-on-baseline)    | 1.0 (init)                   | TH 5 = 9.53E-01     |
 | `cov_sl_age` (-0.024 / year)   | `THETA(6)` SLAGE1 (age-on-slope)       | 0.1 (init)                   | TH 6 = -2.40E-02    |
 | `cov_sl_apoe4` (0.195)         | `THETA(7)` SLAPOE4C1 (APOE4-on-slope)  | 0.2 (init)                   | TH 7 = 1.95E-01     |

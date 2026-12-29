@@ -39,7 +39,7 @@ Fan_2025_ibalizumab_mouse <- function() {
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
   dosing <- c("depot_ip", "depot_sc")
 
-  paper_specific_parameters <- c("lkpv")
+  paper_specific_parameters <- c("lkgrow_infected")
 
   compartmentData <- list(
     depot_ip = list(analyte = "ibalizumab", units = "ug", specimen = "administration site", verified = TRUE),
@@ -108,7 +108,7 @@ Fan_2025_ibalizumab_mouse <- function() {
     label("Drug-receptor complex internalization rate constant kint, also used for free-receptor degradation kdeg (1/h)")  # Table 1, Ibalizumab row "k INT (1/h)" = 0.0036 (%RSE 1121)
 
     # ---- Viral dynamics (Table 2, Ibalizumab rows) ----------------------
-    lkpv <- log(0.027)
+    lkgrow_infected <- log(0.027)
     label("Viral infection / infected-cell expansion rate constant kPV (1/h)")  # Table 2, Ibalizumab row "k PV (1/h)" = 0.027 (%RSE 12.68)
     lkcv <- log(0.0072)
     label("Death rate constant of infected cells kCV (1/h)")                    # Table 2, Ibalizumab row "k CV (1/h)" = 0.0072 (%RSE 38.42)
@@ -172,7 +172,7 @@ Fan_2025_ibalizumab_mouse <- function() {
     rbase_total_target <- exp(lrbase_total_target)
     ksyn  <- kdeg * rbase_total_target
 
-    kpv            <- exp(lkpv)
+    kgrow_infected            <- exp(lkgrow_infected)
     kcv            <- exp(lkcv)
     beta_virus     <- exp(lbeta_virus)
     lambda_virus   <- exp(llambda_virus)
@@ -202,7 +202,7 @@ Fan_2025_ibalizumab_mouse <- function() {
     d/dt(total_target) <- ksyn - (kint - kdeg) * (ctot - Cc) - kdeg * total_target # eq 4
     total_target(0)    <- rbase_total_target                                       # eq 4, A4(0) = RTOT0
 
-    d/dt(infected) <- kpv * infected * (1 - inhVirus) - kcv * infected             # eq 6
+    d/dt(infected) <- kgrow_infected * infected * (1 - inhVirus) - kcv * infected             # eq 6
     infected(0)    <- rbase_infected                                               # Table 2 BASE_T
     d/dt(virus)    <- beta_virus * (lambda_virus * infected - virus)               # eq 7
 

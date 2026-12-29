@@ -298,9 +298,9 @@ Schneider_2025_bevacizumab_nsclc_tgi <- function() {
     label("Gompertz growth rate at baseline volume alpha (1/day)") # Table 3 alpha = 0.00304 day-1 (RSE 2.72%)
     lbeta <- log(0.0398)
     label("Gompertz growth deceleration beta (1/day)") # Table 3 beta = 0.0398 day-1 (RSE 1.37%)
-    ltau <- log(0.254)
+    ltlag_vascular_normalization <- log(0.254)
     label("Delay between bevacizumab administration and vascular normalisation tau (day)") # Table 3 tau = 0.254 day (RSE 0.723%)
-    lkk <- log(28)
+    ldamage_transit <- log(28)
     label("Transit rate constant through the irreversible death chain kk (1/day)") # Table 3 kk = 28 day-1 (RSE 7.3%)
 
     # ---- Drug-effect weights w_d (Equation 4; slope per mg/mL, effects in
@@ -362,8 +362,8 @@ Schneider_2025_bevacizumab_nsclc_tgi <- function() {
     # correlations were estimated.
     etalalpha ~ 1.22^2 # Table 3 IIV alpha 1.22 (SD of the random effect)
     etalbeta ~ 0.62^2 # Table 3 IIV beta 0.62 (SD of the random effect)
-    etaltau ~ 0.304^2 # Table 3 IIV tau 0.304 (SD of the random effect)
-    etalkk ~ 3.41^2 # Table 3 IIV kk 3.41 (SD of the random effect)
+    etaltlag_vascular_normalization ~ 0.304^2 # Table 3 IIV tau 0.304 (SD of the random effect)
+    etaldamage_transit ~ 3.41^2 # Table 3 IIV kk 3.41 (SD of the random effect)
     etalw_cisplatin_rel ~ 3.59^2 # Table 3 IIV w cisplatin rel 3.59 (SD of the random effect)
     etalw_carboplatin ~ 0.808^2 # Table 3 IIV w carboplatin 0.808 (SD of the random effect)
     etalw_pemetrexed ~ 1.41^2 # Table 3 IIV w pemetrexed 1.41 (SD of the random effect)
@@ -437,8 +437,8 @@ Schneider_2025_bevacizumab_nsclc_tgi <- function() {
     # 2. Individual pharmacodynamic parameters
     alpha <- exp(lalpha + etalalpha)
     beta <- exp(lbeta + etalbeta)
-    tau <- exp(ltau + etaltau)
-    kk <- exp(lkk + etalkk)
+    tlag_vascular_normalization <- exp(ltlag_vascular_normalization + etaltlag_vascular_normalization)
+    damage_transit <- exp(ldamage_transit + etaldamage_transit)
     w_cisplatin_rel <- exp(lw_cisplatin_rel + etalw_cisplatin_rel)
     w_carboplatin <- exp(lw_carboplatin + etalw_carboplatin)
     w_pemetrexed <- exp(lw_pemetrexed + etalw_pemetrexed)
@@ -544,19 +544,19 @@ Schneider_2025_bevacizumab_nsclc_tgi <- function() {
       dinj <- q_rho * v_pos
     }
     if (damaged_cells1 > 0) {
-      dz1 <- q_gamma * v_pos + q_gamma * inj_pos + kinj * inj_pos * (1 - frepair) - kk * damaged_cells1
+      dz1 <- q_gamma * v_pos + q_gamma * inj_pos + kinj * inj_pos * (1 - frepair) - damage_transit * damaged_cells1
     } else {
       dz1 <- q_gamma * v_pos + q_gamma * inj_pos + kinj * inj_pos * (1 - frepair)
     }
     if (damaged_cells2 > 0) {
-      dz2 <- kk * damaged_cells1 - kk * damaged_cells2
+      dz2 <- damage_transit * damaged_cells1 - damage_transit * damaged_cells2
     } else {
-      dz2 <- kk * max(damaged_cells1, 0)
+      dz2 <- damage_transit * max(damaged_cells1, 0)
     }
     if (damaged_cells3 > 0) {
-      dz3 <- kk * damaged_cells2 - kk * damaged_cells3
+      dz3 <- damage_transit * damaged_cells2 - damage_transit * damaged_cells3
     } else {
-      dz3 <- kk * max(damaged_cells2, 0)
+      dz3 <- damage_transit * max(damaged_cells2, 0)
     }
     d/dt(cycling_cells) <- dv
     d/dt(injured_cells) <- dinj
@@ -567,7 +567,7 @@ Schneider_2025_bevacizumab_nsclc_tgi <- function() {
 
     # 8. Bioavailability and the tau delay of the vascular-normalisation copy
     f(depot_erlotinib) <- fdepot_erlotinib
-    alag(central_bevacizumab_lagged) <- tau
+    alag(central_bevacizumab_lagged) <- tlag_vascular_normalization
 
     # 9. Observation: longest diameter (mm) of a sphere holding the total
     #    tumor volume, bounded to [0, 1e9] as in the code. A slightly negative

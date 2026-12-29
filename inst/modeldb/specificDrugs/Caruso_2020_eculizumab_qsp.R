@@ -174,7 +174,8 @@ Caruso_2020_eculizumab_qsp <- function() {
     "serum_frac",
     "use_ecu",
     "use_surface",
-    "use_turnover"
+    "use_turnover",
+    "t_hemolysis"
   )
   units <- list(time = "s", dosing = "mg", concentration = "M")
 
@@ -743,7 +744,7 @@ Caruso_2020_eculizumab_qsp <- function() {
     k_m_C3bBbC3bP <- fixed(5.70000e-04); label("Decay of C3bBbC3bP on cell (1/s)") # S2 Appendix row 80 ([17])
     k_pr_surface <- fixed(1.61000e-12); label("Production of erythrocytes surface due to physiological turnover; S2 Appendix prints M-1 s-1 typo for M/s (M/s)") # S2 Appendix row 81 (Assumption of steady-state in vivo)
     kdeath_erythrocyte <- fixed(1.34000e-07); label("Physiological turnover of erythrocytes (1/s)") # S2 Appendix row 82 (Physiological half- live of 60 days)
-    tau <- 1.33060e+06; label("Hemolysis scaling coefficient (s)") # S2 Appendix row 83 (Derived from PNH patients)
+    t_hemolysis <- 1.33060e+06; label("Hemolysis scaling coefficient (s)") # S2 Appendix row 83 (Derived from PNH patients)
     k_el_C3 <- fixed(4.61000e-06); label("Elimination of C3 (1/s)") # S2 Appendix row 84 (Calculated from MW (S4 Appendix, S4 Table))
     k_el_C5 <- fixed(4.48000e-06); label("Elimination of C5 (1/s)") # S2 Appendix row 85 (Calculated from MW (S4 Appendix, S4 Table))
     k_el_C6 <- fixed(9.52000e-06); label("Elimination of C6 (1/s)") # S2 Appendix row 86 (Calculated from MW (S4 Appendix, S4 Table))
@@ -840,7 +841,7 @@ Caruso_2020_eculizumab_qsp <- function() {
     H_pct <- ifelse(MAC_per_cell > 0, 100 / (1 + (MAC50 / MAC_per_cell)^hill), 0)
 
     # Eqs 2-3: Hemolysis-driven erythrocyte & surface-complex elimination rate
-    k_H <- -log(max(1 - H_pct / 100, 1e-15)) / tau
+    k_H <- -log(max(1 - H_pct / 100, 1e-15)) / t_hemolysis
     k_el_S <- kdeath_erythrocyte + k_H
 
     # =========================================================================

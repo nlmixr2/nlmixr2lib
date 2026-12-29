@@ -81,10 +81,10 @@ room-temperature kPCA `koff` values fixed as inputs.
 | `rtot` (`Rtot`) | `1.74` | Estimated (1.3% / 1.30%) | `nM` | Table 3; Table S3 |
 | `krecycle_d2` (`RR`, receptor turnover) | `0.238` | Estimated (2.2% / 2.20%) | `1/min` | Table 3; Table S3 |
 | `k0max` | `20.5` | Estimated (0.50%) | `AU/min` | Table 3; Table S3 |
-| `k1` | `4.12` | Estimated (0.80%) | `AU/min` | Table 3; Table S3 |
-| `k2` | `0.0334` | Estimated (11% / 10.80%) | `1/min` | Table 3; Table S3 |
-| `k3` | `0.00882` | Estimated (0.20%) | `1/(nM*min)` | Table S3 (`nM^-1 min^-1`; Table 3 misprints `nM*min^-1`) |
-| `k4` | `= k3` (`0.00882`) | Constrained equal to `k3` | `1/min` | Table 3; Table S3 footnote a |
+| `ksyn_cyclic_amp_basal` | `4.12` | Estimated (0.80%) | `AU/min` | Table 3; Table S3 |
+| `kdeg_cyclic_amp_basal` | `0.0334` | Estimated (11% / 10.80%) | `1/min` | Table 3; Table S3 |
+| `kdeg_cyclic_amp_pde` | `0.00882` | Estimated (0.20%) | `1/(nM*min)` | Table S3 (`nM^-1 min^-1`; Table 3 misprints `nM*min^-1`) |
+| `k4` | `= k3` (`0.00882`) | Constrained equal to `kdeg_cyclic_amp_pde` | `1/min` | Table 3; Table S3 footnote a |
 | `k5` | `0.0005` | Fixed input | `1/min` | Table 3; Table S3; Results (Model selection) |
 | `hill` (`h`, `n`) | `1.77` | Estimated (0.40%) | `unitless` | Table 3; Table S3 |
 | `koff_ant` (default: sertindole) | `0.141` | Fixed input | `1/min` | Table S3 (`koff Sertindole`) |
@@ -158,15 +158,15 @@ Every ODE right-hand side is checked term-by-term below:
 | `cyclic_amp` (`AU/min`) | `-k3 * cyclic_amp * pde` | `(1/(AU*min)) * AU * AU` | `AU/min` | See unit scaling note below |
 | `pde` (`AU/min`) | `k4 * cyclic_amp - k5 * pde` | `(1/min) * AU - (1/min) * AU` | `AU/min` | `k4 = k3` numerically for structural identifiability |
 
-**Dimensional scaling note on `k3`, `k4`, and `pde`:** Because intracellular
+**Dimensional scaling note on `kdeg_cyclic_amp_pde`, `k4`, and `pde`:** Because intracellular
 cAMP is measured in arbitrary biosensor luminescence units (`AU`) and active
 PDE is an unobserved latent state, only the product `k3 * k4` is structurally
 identifiable from cAMP data alone (as the authors verify in Supporting
 Information Figure S9). The authors constrained `k4 = k3 = 0.00882` numerically.
-Table S3 prints `k3` in `nM^-1 min^-1` (and Table 3 misprints `nM*min^-1`) while
+Table S3 prints `kdeg_cyclic_amp_pde` in `nM^-1 min^-1` (and Table 3 misprints `nM*min^-1`) while
 `k4` is in `min^-1`; with `cyclic_amp` in `AU`, `d/dt(pde) = k4 * cyclic_amp - k5 * pde`
 places `pde` on the same arbitrary `AU` scale as `cyclic_amp`, making the
-effective unit of `k3` `AU^-1 min^-1`. No numerical rescaling is applied so the
+effective unit of `kdeg_cyclic_amp_pde` `AU^-1 min^-1`. No numerical rescaling is applied so the
 packaged model reproduces the published ODEs and estimates verbatim.
 
 # Steady-state hold, perturbation recovery, and mass-balance checks
@@ -205,16 +205,16 @@ compute_ss <- function(L_tot, DA_tot, p) {
   ec50_rl <- rtot / p[["lfr50_ant"]]
   ic50_rda <- rtot / p[["dafr50"]]
   h <- p[["hill"]]
-  syn_ss <- (p[["k1"]] + p[["k0max"]] * rl_ss^h / (ec50_rl^h + rl_ss^h)) *
+  syn_ss <- (p[["ksyn_cyclic_amp_basal"]] + p[["k0max"]] * rl_ss^h / (ec50_rl^h + rl_ss^h)) *
     (1 - rda_ss^h / (ic50_rda^h + rda_ss^h))
 
   # At steady state: pde_ss = (k4 / k5) * camp_ss, with k4 = k3, so
   # (k3^2 / k5) * camp_ss^2 + k2 * camp_ss - syn_ss = 0.
-  a_q <- p[["k3"]] * p[["k3"]] / p[["k5"]]
-  b_q <- p[["k2"]]
+  a_q <- p[["kdeg_cyclic_amp_pde"]] * p[["kdeg_cyclic_amp_pde"]] / p[["k5"]]
+  b_q <- p[["kdeg_cyclic_amp_basal"]]
   c_q <- -syn_ss
   camp_ss <- (-b_q + sqrt(b_q^2 - 4 * a_q * c_q)) / (2 * a_q)
-  pde_ss <- (p[["k3"]] / p[["k5"]]) * camp_ss
+  pde_ss <- (p[["kdeg_cyclic_amp_pde"]] / p[["k5"]]) * camp_ss
 
   c(
     antagonist = l_ss,
@@ -236,7 +236,7 @@ r_free_ss <- th[["rtot"]] - ss[["rl"]] - ss[["rda"]]
 ec50_rl <- th[["rtot"]] / th[["lfr50_ant"]]
 ic50_rda <- th[["rtot"]] / th[["dafr50"]]
 h <- th[["hill"]]
-syn_ss <- (th[["k1"]] + th[["k0max"]] * ss[["rl"]]^h / (ec50_rl^h + ss[["rl"]]^h)) *
+syn_ss <- (th[["ksyn_cyclic_amp_basal"]] + th[["k0max"]] * ss[["rl"]]^h / (ec50_rl^h + ss[["rl"]]^h)) *
   (1 - ss[["rda"]]^h / (ic50_rda^h + ss[["rda"]]^h))
 
 fluxes_ss <- c(
@@ -244,8 +244,8 @@ fluxes_ss <- c(
   d_dopamine = -kon_da * r_free_ss * ss[["dopamine"]] + (th[["koff_da"]] + th[["krecycle_d2"]]) * ss[["rda"]],
   d_rl = kon_ant * r_free_ss * ss[["antagonist"]] - th[["koff_ant"]] * ss[["rl"]],
   d_rda = kon_da * r_free_ss * ss[["dopamine"]] - (th[["koff_da"]] + th[["krecycle_d2"]]) * ss[["rda"]],
-  d_cyclic_amp = syn_ss - th[["k2"]] * ss[["cyclic_amp"]] - th[["k3"]] * ss[["cyclic_amp"]] * ss[["pde"]],
-  d_pde = th[["k3"]] * ss[["cyclic_amp"]] - th[["k5"]] * ss[["pde"]]
+  d_cyclic_amp = syn_ss - th[["kdeg_cyclic_amp_basal"]] * ss[["cyclic_amp"]] - th[["kdeg_cyclic_amp_pde"]] * ss[["cyclic_amp"]] * ss[["pde"]],
+  d_pde = th[["kdeg_cyclic_amp_pde"]] * ss[["cyclic_amp"]] - th[["k5"]] * ss[["pde"]]
 )
 stopifnot(max(abs(fluxes_ss)) < 1e-12)
 
@@ -535,14 +535,14 @@ compute_ss_free_da <- function(L_tot, DA_free, p) {
   ec50_rl <- rtot / p[["lfr50_ant"]]
   ic50_rda <- rtot / p[["dafr50"]]
   h <- p[["hill"]]
-  syn_ss <- (p[["k1"]] + p[["k0max"]] * rl_ss^h / (ec50_rl^h + rl_ss^h)) *
+  syn_ss <- (p[["ksyn_cyclic_amp_basal"]] + p[["k0max"]] * rl_ss^h / (ec50_rl^h + rl_ss^h)) *
     (1 - rda_ss^h / (ic50_rda^h + rda_ss^h))
 
-  a_q <- p[["k3"]] * p[["k3"]] / p[["k5"]]
-  b_q <- p[["k2"]]
+  a_q <- p[["kdeg_cyclic_amp_pde"]] * p[["kdeg_cyclic_amp_pde"]] / p[["k5"]]
+  b_q <- p[["kdeg_cyclic_amp_basal"]]
   c_q <- -syn_ss
   camp_ss <- (-b_q + sqrt(b_q^2 - 4 * a_q * c_q)) / (2 * a_q)
-  pde_ss <- (p[["k3"]] / p[["k5"]]) * camp_ss
+  pde_ss <- (p[["kdeg_cyclic_amp_pde"]] / p[["k5"]]) * camp_ss
 
   c(
     antagonist = l_ss,
@@ -735,7 +735,7 @@ fra_res |>
   ~15,810 observations).
 - **Supplement S3 Eq. 6 vs. Supplement S5 steady-state formula `c`:** In
   Supplement S3 Eq. 6 and Figure 1, dopamine-receptor occupancy inhibits both
-  baseline (`k1`) and antagonist-induced (`k0`) cAMP synthesis via
+  baseline (`ksyn_cyclic_amp_basal`) and antagonist-induced (`k0`) cAMP synthesis via
   `(k1 + k0max * RL^h / (EC50^h + RL^h)) * (1 - RDA^h / (IC50^h + RDA^h))`,
   where `EC50 = Rtot / LFR50` and `IC50 = Rtot / DAFR50` per the Table 3 and
   Table S3 definitions. The auxiliary formula printed for `c` on page 1 of
@@ -745,10 +745,10 @@ fra_res |>
   Eq. 6 with `EC50 = Rtot / LFR50` and `IC50 = Rtot / DAFR50` is the exact
   implemented equation (reproducing both reported cAMP gains `0.36` and
   `0.0080` and the direction of all Figure S9 sensitivity shifts).
-- **Unit typographical discrepancy for `k3` and identifiability constraint on `k4`:**
+- **Unit typographical discrepancy for `kdeg_cyclic_amp_pde` and identifiability constraint on `k4`:**
   Table 3 prints `k3 = 0.00882 (nM*min^-1)`, whereas Table S3 prints
   `0.00882 (nM^-1 min^-1)` (second-order rate constant); `k4` is constrained
-  identical to `k3` inside `model()` per Table 3 and Table S3 footnote a.
+  identical to `kdeg_cyclic_amp_pde` inside `model()` per Table 3 and Table S3 footnote a.
   Because `cyclic_amp` is in arbitrary luminescence units (`AU`), `pde` sits on
   the same arbitrary scale (see Dimensional analysis above).
 - **Non-negative guard for Hill exponentiation:** Inside `model()`, `rl` and

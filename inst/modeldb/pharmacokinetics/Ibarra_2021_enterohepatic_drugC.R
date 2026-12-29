@@ -34,7 +34,7 @@ Ibarra_2021_enterohepatic_drugC <- function() {
   dosing <- c("central", "gut_lumen")
 
   paper_specific_parameters <- c(
-    "lkh",
+    "lkel_liver",
     "lkhc"
   )
 
@@ -95,8 +95,8 @@ Ibarra_2021_enterohepatic_drugC <- function() {
   ini({
     # All typical values are author-chosen constants for a hypothetical drug, so they are fixed().
     lvc <- fixed(log(10)); label("Central volume of distribution Vc (L)") # Supplementary Table Ia caption: central volume set to 10 L; R script V1 <- 10
-    lkh <- fixed(log(0.35)); label("Hepatic elimination (metabolism) rate constant from the hepatocyte, kh (1/h)") # Supplementary Table Ia drug C kh = 0.35 1/h
-    lkr <- fixed(log(0.4)); label("Renal elimination rate constant from central, kr (1/h)") # Supplementary Table Ia drug C kr = 0.4 1/h
+    lkel_liver <- fixed(log(0.35)); label("Hepatic elimination (metabolism) rate constant from the hepatocyte, kh (1/h)") # Supplementary Table Ia drug C kh = 0.35 1/h
+    lkel_renal <- fixed(log(0.4)); label("Renal elimination rate constant from central, kr (1/h)") # Supplementary Table Ia drug C kr = 0.4 1/h
     lka <- fixed(log(1.5)); label("Absorption (and reabsorption) rate constant, gut to central, ka (1/h)") # Supplementary Table Ia drug C ka = 1.5 1/h
     lkch <- fixed(log(1)); label("Central to hepatocyte transfer rate constant, kch (1/h)") # Supplementary Table Ia drug C kch = 1 1/h
     lkhc <- fixed(log(2.5)); label("Hepatocyte to central transfer rate constant, khc (1/h)") # Supplementary Table Ia drug C khc = 2.5 1/h
@@ -108,8 +108,8 @@ Ibarra_2021_enterohepatic_drugC <- function() {
     ldurrel <- fixed(log(0.2)); label("Duration of each gallbladder release window (h)") # Supplementary R script d2 <- 0.2
 
     # IIV: log-normal; Supplementary Table Ia lists the standard deviation of each log-normal rate constant, entered as variance = SD^2.
-    etalkh ~ 0.04 # Supplementary Table Ia drug C kh SD 0.2
-    etalkr ~ 0.04 # Supplementary Table Ia drug C kr SD 0.2
+    etalkel_liver ~ 0.04 # Supplementary Table Ia drug C kh SD 0.2
+    etalkel_renal ~ 0.04 # Supplementary Table Ia drug C kr SD 0.2
     etalka ~ 0.09 # Supplementary Table Ia drug C ka SD 0.3
     etalkch ~ 0.01 # Supplementary Table Ia drug C kch SD 0.1
     etalkhc ~ 0.01 # Supplementary Table Ia drug C khc SD 0.1
@@ -119,8 +119,8 @@ Ibarra_2021_enterohepatic_drugC <- function() {
   })
   model({
     vc <- exp(lvc)
-    kh <- exp(lkh + etalkh)
-    kr <- exp(lkr + etalkr)
+    kel_liver <- exp(lkel_liver + etalkel_liver)
+    kel_renal <- exp(lkel_renal + etalkel_renal)
     ka <- exp(lka + etalka)
     kch <- exp(lkch + etalkch)
     khc <- exp(lkhc + etalkhc)
@@ -145,8 +145,8 @@ Ibarra_2021_enterohepatic_drugC <- function() {
 
     # Equations 1-4 of Ibarra 2021 with b(t) = relopen * krel * gallbladder
     # (Supplementary Mlxtran: Relgb * B * Agb).
-    d/dt(central) <- ka * gut_lumen + khc * liver - (kch + kcg + kr) * central
-    d/dt(liver) <- kch * central + kgh * gut_lumen - (khc + kbile + kh) * liver
+    d/dt(central) <- ka * gut_lumen + khc * liver - (kch + kcg + kel_renal) * central
+    d/dt(liver) <- kch * central + kgh * gut_lumen - (khc + kbile + kel_liver) * liver
     d/dt(gallbladder) <- kbile * liver - relopen * krel * gallbladder
     # Drug C has no intestinal elimination (Supplementary Table Ia kg = 0.0), so
     # the kg term of equation 4 is omitted.

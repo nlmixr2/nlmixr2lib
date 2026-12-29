@@ -103,8 +103,8 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     "kr_bcl2_bak",
     "kf_ven_bcl2",
     "kr_ven_bcl2",
-    "k9",
-    "k11",
+    "k_activation_casp3",
+    "k_cleavage_bcl2_mcl1",
     "mcl1_0",
     "bcl2_0",
     "bim_0",
@@ -483,9 +483,9 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     #    86-102). Full-precision deposited values match Table G printouts;
     #    rates converted from 1/(12 h) to 1/h. Natural-scale GA parameterization.
     # =========================================================================
-    k9 <- 13.669755696602916 / 12
+    k_activation_casp3 <- 13.669755696602916 / 12
     label("Rate of Caspase-3 activation by Bax* or Bak*, k9 = k10 (1/(nM*h))") # Table G: 1.90e-2 nM^-1 min^-1 (= 1.1391 nM^-1 h^-1); myPars(1)/12
-    k11 <- 485.697261747894288 / 12
+    k_cleavage_bcl2_mcl1 <- 485.697261747894288 / 12
     label("Rate of Mcl-1 and Bcl-2 cleavage by Casp-3*, k11 = k12 (1/(nM*h))") # Table G: 0.675 nM^-1 min^-1 (= 40.475 nM^-1 h^-1); myPars(2)/12
 
     mcl1_0 <- 1044.141691325814236
@@ -737,7 +737,7 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
       kf_mcl1_bim * mcl1 * bim + kr_mcl1_bim * mcl1_bim -
       kf_mcl1_bax * mcl1 * abax + kr_mcl1_bax * mcl1_abax -
       kf_mcl1_bak * mcl1 * abak + kr_mcl1_bak * mcl1_abak -
-      k11 * mcl1 * acasp3 - d_mcl1 * mcl1
+      k_cleavage_bcl2_mcl1 * mcl1 * acasp3 - d_mcl1 * mcl1
 
     # (2) Free Bcl-2 (Eq. A.19)
     d/dt(bcl2) <- k_bcl2 * cm^n2 / (khalf_myc_bcl2^n2 + cm^n2) / (1 + (cm / K4)^n4) / (1 + (ch / K9)^n9) +
@@ -745,7 +745,7 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
       kf_bcl2_bim * bcl2 * bim + kr_bcl2_bim * bcl2_bim -
       kf_bcl2_bax * bcl2 * abax + kr_bcl2_bax * bcl2_abax -
       kf_bcl2_bak * bcl2 * abak + kr_bcl2_bak * bcl2_abak -
-      k11 * bcl2 * acasp3 - d_bcl2 * bcl2 -
+      k_cleavage_bcl2_mcl1 * bcl2 * acasp3 - d_bcl2 * bcl2 -
       kf_ven_bcl2 * bcl2 * ven_int + kr_ven_bcl2 * bcl2_ven
 
     # (3) Free Bim (Eq. A.20)
@@ -780,13 +780,13 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
       d_bak * abak
 
     # (8) Inactive Caspase-3 (Eq. A.25)
-    d/dt(casp3) <- k0_casp3 - d_casp3 * casp3 - k9 * (abax + abak) * casp3
+    d/dt(casp3) <- k0_casp3 - d_casp3 * casp3 - k_activation_casp3 * (abax + abak) * casp3
 
     # (9) Activated Caspase-3* (Eq. A.26)
-    d/dt(acasp3) <- k9 * (abax + abak) * casp3 - d_casp3 * acasp3
+    d/dt(acasp3) <- k_activation_casp3 * (abax + abak) * casp3 - d_casp3 * acasp3
 
     # (10) Cleaved inactive Mcl-1- (Eq. A.27)
-    d/dt(mcl1_cleaved) <- k11 * mcl1 * acasp3 - d_mcl1 * mcl1_cleaved
+    d/dt(mcl1_cleaved) <- k_cleavage_bcl2_mcl1 * mcl1 * acasp3 - d_mcl1 * mcl1_cleaved
 
     # (11) Mcl-1:Bim complex (Eq. A.29)
     d/dt(mcl1_bim) <- kf_mcl1_bim * mcl1 * bim - kr_mcl1_bim * mcl1_bim - d_mcl1_bim * mcl1_bim
@@ -820,7 +820,7 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     d/dt(bcl2_abak) <- kf_bcl2_bak * bcl2 * abak - (kr_bcl2_bak + d_bcl2_abak) * bcl2_abak
 
     # (19) Cleaved inactive Bcl-2- (Eq. A.28)
-    d/dt(bcl2_cleaved) <- k11 * bcl2 * acasp3 - d_bcl2 * bcl2_cleaved
+    d/dt(bcl2_cleaved) <- k_cleavage_bcl2_mcl1 * bcl2 * acasp3 - d_bcl2 * bcl2_cleaved
 
     # (20) c-Myc transcription factor (Eq. A.6)
     d/dt(cmyc) <- k_cmyc_0 * (1 + k_cmyc_1 * c_myc_f1 / (1 + c_myc_f1)) -

@@ -80,7 +80,7 @@ The same information is available programmatically via
 | `delta_burst` (delta) | 1 1/day | Table 2 |
 | `n_burst` (N) | 100 virions/cell | Table 2 |
 | `kel_virus` (c) | 25 1/day | Table 2 |
-| `k_t` (phi) | 24/15 = 1.6 1/day | Table 2, Section 7 |
+| `k_early_productive` (phi) | 24/15 = 1.6 1/day | Table 2, Section 7 |
 | `beta_t` (k_m) | 2.5e-4 uL/virion/day | Table 2 |
 | `omega_c2c` (omega_m) | 2.93e-3 uL/cell/day | Table 2 (fitted) |
 | `sigma_free`, `sigma_c2c` | 2 (default; paper uses 0.5, 1, 2) | Section 8, Figs 10-18 |
@@ -215,9 +215,9 @@ the Table 2 values.
 
 ```{r theorem1}
 feff0 <- with(as.list(th), {
-  num <- lambda_t * k_t * (delta_burst * n_burst * beta_t + kel_virus * omega_c2c) -
-    kel_virus * delta_t * (delta_burst + delta_t) * (delta_c2c + k_t)
-  den <- k_t * (lambda_t * (delta_burst * n_burst * beta_t + kel_virus * omega_c2c) -
+  num <- lambda_t * k_early_productive * (delta_burst * n_burst * beta_t + kel_virus * omega_c2c) -
+    kel_virus * delta_t * (delta_burst + delta_t) * (delta_c2c + k_early_productive)
+  den <- k_early_productive * (lambda_t * (delta_burst * n_burst * beta_t + kel_virus * omega_c2c) -
     kel_virus * delta_t * (delta_burst + delta_t))
   num / den
 })
@@ -277,8 +277,8 @@ jac_r <- function(uk, uw, feff, sk, sw, p) {
   with(as.list(p), {
     kinf <- beta_t * exp(-uk^2 / 2)
     winf <- omega_c2c * exp(-uw^2 / 2)
-    df <- k_t * (1 - feff * exp(-uk^2 / (2 * sk^2)))
-    dc <- k_t * (1 - feff * exp(-uw^2 / (2 * sw^2)))
+    df <- k_early_productive * (1 - feff * exp(-uk^2 / (2 * sk^2)))
+    dc <- k_early_productive * (1 - feff * exp(-uw^2 / (2 * sw^2)))
     h0 <- lambda_t / delta_t
     J <- matrix(
       c(
@@ -299,8 +299,8 @@ eq33 <- function(uk, uw, feff, sk, sw, r, p) {
   with(as.list(p), {
     K <- beta_t * exp(-uk^2 / 2)
     W <- omega_c2c * exp(-uw^2 / 2)
-    Df <- k_t * (1 - feff * exp(-uk^2 / (2 * sk^2)))
-    Dc <- k_t * (1 - feff * exp(-uw^2 / (2 * sw^2)))
+    Df <- k_early_productive * (1 - feff * exp(-uk^2 / (2 * sk^2)))
+    Dc <- k_early_productive * (1 - feff * exp(-uw^2 / (2 * sw^2)))
     H0 <- lambda_t / delta_t
     d <- delta_burst
     N <- n_burst
@@ -317,8 +317,8 @@ eq33 <- function(uk, uw, feff, sk, sw, r, p) {
     E0 <- mt * (d + mt) * (ct + mct) + ct * (d + 2 * mt) * mct
     den <- E1 * Df * Dc + Ef * Df + Ec * Dc + E0
     c(
-      free = (Cf * k_t * feff * exp(-uk^2 / (2 * sk^2)) * uk / sk^2 - CK * uk * K) / den,
-      c2c = (Cc * k_t * feff * exp(-uw^2 / (2 * sw^2)) * uw / sw^2 - CW * uw * W) / den
+      free = (Cf * k_early_productive * feff * exp(-uk^2 / (2 * sk^2)) * uk / sk^2 - CK * uk * K) / den,
+      c2c = (Cc * k_early_productive * feff * exp(-uw^2 / (2 * sw^2)) * uw / sw^2 - CW * uw * W) / den
     )
   })
 }
@@ -785,7 +785,7 @@ stopifnot(
   model in this package (`tcell_uninfected`, `tcell_infected`) with two new
   early-infected states for the two routes, and the two traits are model
   states. Parameter names follow the same model where the concept matches
-  (`lambda_t`, `delta_t`, `beta_t`, `k_t`, `kel_virus`).
+  (`lambda_t`, `delta_t`, `beta_t`, `k_early_productive`, `kel_virus`).
 * **Figure-text inconsistencies in the source.** The Figure 17 text names a
   (u_k, u_w) = (3, 0.3) start while the figure legend shows (3, 3). The
   Figure 18 text gives delayed seroconversion for sigma = 2 in panel (a) and

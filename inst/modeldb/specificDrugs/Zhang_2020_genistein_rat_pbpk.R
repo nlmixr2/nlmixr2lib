@@ -37,7 +37,7 @@ Zhang_2020_genistein_rat_pbpk <- function() {
 
   paper_specific_parameters <- c(
     "sa_in",
-    "lkfec",
+    "lkfeces",
     "s9p",
     "log10_papp_caco2"
   )
@@ -161,7 +161,7 @@ Zhang_2020_genistein_rat_pbpk <- function() {
     label("Surface area of each intestinal subcompartment (dm^2)") # SI2, SAin = 0.134 dm^2
     lktr <- fixed(log(4.17))
     label("Transfer rate constant between intestinal subcompartments (1/h)") # SI2, kin = 4.17 /hr
-    lkfec <- fixed(log(0.0198))
+    lkfeces <- fixed(log(0.0198))
     label("Transfer rate constant from colon to feces (1/h)") # SI2, kfe = 0.0198 /hr
 
     # =====================================================================
@@ -217,7 +217,7 @@ Zhang_2020_genistein_rat_pbpk <- function() {
     kabin <- papp_invivo * sa_in
 
     ktr <- exp(lktr)
-    kfec <- exp(lkfec)
+    kfeces <- exp(lkfeces)
 
     kp_fat <- exp(lkp_fat)
     kp_liver <- exp(lkp_liver)
@@ -260,8 +260,8 @@ Zhang_2020_genistein_rat_pbpk <- function() {
     d/dt(transit6) <- ktr * transit5 - ktr * transit6 - kabin * c_in6
     d/dt(transit7) <- ktr * transit6 - ktr * transit7 - kabin * c_in7
 
-    d/dt(colon) <- ktr * transit7 - kfec * colon
-    d/dt(a_feces) <- kfec * colon
+    d/dt(colon) <- ktr * transit7 - kfeces * colon
+    d/dt(a_feces) <- kfeces * colon
 
     d/dt(a_liver) <- q_liver * (c_blood - cv_liver) +
       kabin * (c_in2 + c_in3 + c_in4 + c_in5 + c_in6 + c_in7) - r_met

@@ -43,7 +43,7 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     "cst_unbound",
     "cst_bound"
   )
-  paper_specific_parameters <- c("b50")
+  paper_specific_parameters <- c("ic50_binding_colistin_bound")
 
   # Every state is a concentration (CFU/mL or mg/L) in the 2 mL time-kill
   # tube, so no state carries a separate distribution volume. `specimen` is
@@ -193,7 +193,7 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     # ---- Bacterial growth model (Table 1, "Bacterial growth model") -----
     kgrow_susceptible  <- fixed(1.69);  label("Growth rate constant of the ciprofloxacin-susceptible subpopulations 1 and 2 (1/h)") # Table 1: k_g1,2 = 1.69 FIX (fixed to Khan 2015); run422b_clean.mod THETA(1)
     kgrow_resistant  <- fixed(0.316); label("Growth rate constant of the ciprofloxacin-resistant subpopulations 3 and 4 (1/h)")  # Table 1: k_g3,4 = 0.316 FIX (fitness cost); run422b_clean.mod THETA(16)
-    kd   <- fixed(0.179); label("Natural death rate constant (1/h)")                                                  # Table 1: k_d = 0.179 FIX; run422b_clean.mod $PK KD = 0.179
+    kdeath_bacteria   <- fixed(0.179); label("Natural death rate constant (1/h)")                                                  # Table 1: k_d = 0.179 FIX; run422b_clean.mod $PK KD = 0.179
     lbmax <- log(1.56e9); label("Log of the maximum bacterial density in the system (CFU/mL)")                     # Table 1: Bmax = 1.56e9 CFU/mL (11% RSE); run422b_clean.mod THETA(2) = 1.55754 x 10^9. Carried on the log scale per the library naming convention and back-transformed in model()
 
     # ---- Ciprofloxacin monodrug model (Table 1; all FIXED to Khan 2015) --
@@ -234,7 +234,7 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     fuc50   <- fixed(0.522);  label("Nominal colistin concentration giving half the maximum free fraction (mg/L)")  # Table S1: fu_c50 = 0.522 (18.4% RSE); run422b_clean.mod F50 = 0.522
     hill_fu  <- fixed(1);      label("Sigmoid factor of the free-fraction model (unitless)")                                    # run422b_clean.mod LDIL = 1; Table S1 does not list gamma_fu, consistent with it being fixed to 1 (a plain Emax function)
     kbin_max <- fixed(0.189);  label("Maximum labware binding rate constant of colistin (1/h)")                      # Table S1: k_binMAX = 0.189 (5.4% RSE); run422b_clean.mod THETA(4)
-    b50     <- fixed(0.0347); label("Bound colistin concentration giving half the maximum binding rate (mg/L)")     # Table S1: B50 = 0.0347 (13.5% RSE); run422b_clean.mod THETA(5)
+    ic50_binding_colistin_bound     <- fixed(0.0347); label("Bound colistin concentration giving half the maximum binding rate (mg/L)")     # Table S1: B50 = 0.0347 (13.5% RSE); run422b_clean.mod THETA(5)
     kunb    <- fixed(0.122);  label("Rate constant of colistin dissociation from labware (1/h)")                    # Table S1: k_unb = 0.122 (9.5% RSE); run422b_clean.mod THETA(3)
     hill_bin <- fixed(1);      label("Sigmoid factor of the labware binding rate model (unitless)")                             # run422b_clean.mod $PK HILL = 1
 
@@ -398,8 +398,8 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
       bact_s2 + bact_r2 + bact_nc2 +
       bact_s3 + bact_r3 + bact_nc3 +
       bact_s4 + bact_r4 + bact_nc4 + bact_pr
-    ksrS <- btot / bmax * (kgrow_susceptible - kd)
-    ksrR <- btot / bmax * (kgrow_resistant - kd)
+    ksrS <- btot / bmax * (kgrow_susceptible - kdeath_bacteria)
+    ksrR <- btot / bmax * (kgrow_resistant - kdeath_bacteria)
 
     # ---- 11. Growth cut-off below one bacterium in the tube -------------
     # $DES: growth of a subpopulation stops once fewer than 0.5 bacteria
@@ -427,31 +427,31 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     }
 
     # ---- 12. Bacterial ODEs (Eqs. 6-8 and 11) ---------------------------
-    d/dt(bact_s1) <- grow1 * kgrow_susceptible * bact_s1 - (kd + kTot1) * bact_s1 -
+    d/dt(bact_s1) <- grow1 * kgrow_susceptible * bact_s1 - (kdeath_bacteria + kTot1) * bact_s1 -
       ksrS * bact_s1 + kncsS * bact_nc1 - ksncS * bact_s1 * flagNc
-    d/dt(bact_r1) <- -kd * bact_r1 + ksrS * bact_s1
-    d/dt(bact_nc1) <- ksncS * bact_s1 * flagNc - kncsS * bact_nc1 - (kd + kTot1) * bact_nc1
+    d/dt(bact_r1) <- -kdeath_bacteria * bact_r1 + ksrS * bact_s1
+    d/dt(bact_nc1) <- ksncS * bact_s1 * flagNc - kncsS * bact_nc1 - (kdeath_bacteria + kTot1) * bact_nc1
 
-    d/dt(bact_s2) <- grow2 * kgrow_susceptible * bact_s2 - (kd + kTot2) * bact_s2 -
+    d/dt(bact_s2) <- grow2 * kgrow_susceptible * bact_s2 - (kdeath_bacteria + kTot2) * bact_s2 -
       ksrS * bact_s2 + kncsS * bact_nc2 - ksncS * bact_s2 * flagNc
-    d/dt(bact_r2) <- -kd * bact_r2 + ksrS * bact_s2
-    d/dt(bact_nc2) <- ksncS * bact_s2 * flagNc - kncsS * bact_nc2 - (kd + kTot2) * bact_nc2
+    d/dt(bact_r2) <- -kdeath_bacteria * bact_r2 + ksrS * bact_s2
+    d/dt(bact_nc2) <- ksncS * bact_s2 * flagNc - kncsS * bact_nc2 - (kdeath_bacteria + kTot2) * bact_nc2
 
-    d/dt(bact_s3) <- grow3 * kgrow_resistant * bact_s3 - (kd + kTot3) * bact_s3 -
+    d/dt(bact_s3) <- grow3 * kgrow_resistant * bact_s3 - (kdeath_bacteria + kTot3) * bact_s3 -
       ksrR * bact_s3 + kncsR * bact_nc3 - ksncR * bact_s3 * flagNc
-    d/dt(bact_r3) <- -kd * bact_r3 + ksrR * bact_s3
-    d/dt(bact_nc3) <- ksncR * bact_s3 * flagNc - kncsR * bact_nc3 - (kd + kTot3) * bact_nc3
+    d/dt(bact_r3) <- -kdeath_bacteria * bact_r3 + ksrR * bact_s3
+    d/dt(bact_nc3) <- ksncR * bact_s3 * flagNc - kncsR * bact_nc3 - (kdeath_bacteria + kTot3) * bact_nc3
 
-    d/dt(bact_s4) <- grow4 * kgrow_resistant * bact_s4 - (kd + kTot4) * bact_s4 -
+    d/dt(bact_s4) <- grow4 * kgrow_resistant * bact_s4 - (kdeath_bacteria + kTot4) * bact_s4 -
       ksrR * bact_s4 + kncsR * bact_nc4 - ksncR * bact_s4 * flagNc
-    d/dt(bact_r4) <- -kd * bact_r4 + ksrR * bact_s4
-    d/dt(bact_nc4) <- ksncR * bact_s4 * flagNc - kncsR * bact_nc4 - (kd + kTot4) * bact_nc4
+    d/dt(bact_r4) <- -kdeath_bacteria * bact_r4 + ksrR * bact_s4
+    d/dt(bact_nc4) <- ksncR * bact_s4 * flagNc - kncsR * bact_nc4 - (kdeath_bacteria + kTot4) * bact_nc4
 
     # Pre-existing resting bacteria neither multiply nor move between states.
-    d/dt(bact_pr) <- -(kd + kTotPr) * bact_pr
+    d/dt(bact_pr) <- -(kdeath_bacteria + kTotPr) * bact_pr
 
     # ---- 13. Colistin labware binding (Eqs. 14 and 15) ------------------
-    kbin <- kbin_max - kbin_max * cst_bound^hill_bin / (b50^hill_bin + cst_bound^hill_bin)
+    kbin <- kbin_max - kbin_max * cst_bound^hill_bin / (ic50_binding_colistin_bound^hill_bin + cst_bound^hill_bin)
     d/dt(cst_unbound) <- -cst_unbound * kbin + kunb * cst_bound
     d/dt(cst_bound) <- cst_unbound * kbin - kunb * cst_bound
 

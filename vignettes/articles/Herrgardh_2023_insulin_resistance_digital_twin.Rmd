@@ -133,7 +133,7 @@ collects the equations and the parameter blocks.
 | Initial body composition, Topiramate study | `calcInit.m` (female Jackson fat-mass regression, female Mifflin-St Jeor RMR); reproduces Table S5 and S10 |
 | Initial organ/tissue and cell states | Tables S8 and S9 (steady state at baseline intake) |
 
-Several of the authors' symbols are renamed: `f` is `f_abs`, `b` and `dd` are
+Several of the authors' symbols are renamed: `f` is `f_glucose`, `b` and `dd` are
 `b_empt` and `d_empt`, `D` is `dmeal`, `K` is `k_sec`, `alpha`, `beta` and
 `gamma` are `alpha_sec`, `beta_sec` and `gamma_po`, the insulin-action rates
 `kI1` and `kI2` (Table S4 `k1`, `k2`) are `k_i1` and `k_i2`, the uptake
@@ -300,7 +300,7 @@ the deposited commit. The after-diet meal of the Topiramate scenario (Figure
 # Topiramate study (Figure 5B-D)
 
 The authors' event table puts each week's daily dose into the absorption
-compartment once, at the start of that week. `lmax`, `IC50` and `h2` were
+compartment once, at the start of that week. `lmax`, `IC50` and `hill_topiramate` were
 fitted under that input, so the replication uses the same weekly boluses. The
 observed means below are the digitised Bray 2003 body weights deposited with
 the authors' code (`scripts/data/topiramate*.mat`, `placebo.mat`).
@@ -537,7 +537,7 @@ peaks_top <- bind_rows(m0, m1, m2) |>
   summarise(insulin_peak = max(insulin), glucose_peak = max(glucose))
 knitr::kable(peaks_top, digits = 1)
 p0 <- peaks_top[peaks_top$when == "Before diet", ]
-p1 <- peaks_top[peaks_top$when == "After diet, without medication", ]
+scale_uptake_adipocyte <- peaks_top[peaks_top$when == "After diet, without medication", ]
 stopifnot(
   # Figure 5F before the diet: insulin peak about 320 pmol/L, glucose peak
   # about 9.5 mmol/L.
@@ -545,8 +545,8 @@ stopifnot(
   abs(p0$glucose_peak / 9.5 - 1) < 0.05,
   # Figure 5F after 4 years without medication: insulin peak about 440 pmol/L,
   # glucose peak about 10.3 mmol/L.
-  abs(p1$insulin_peak / 440 - 1) < 0.1,
-  abs(p1$glucose_peak / 10.3 - 1) < 0.05
+  abs(scale_uptake_adipocyte$insulin_peak / 440 - 1) < 0.1,
+  abs(scale_uptake_adipocyte$glucose_peak / 10.3 - 1) < 0.05
 )
 ```
 
@@ -558,7 +558,7 @@ printed steady states (Tables S8 and S9) or the published figures.
 
 * **Insulin-receptor rate constants (Table S1 vs code).** Table S1 prints the
   Brannmark 2013 values. The code runs `k_insulin_binding` 0.633, `k1basal` 0.0368, `k1c`
-  0.877, `k1d` 31.0, `k1f` 0.368, `k1g` 1940, `k1r` 0.547, `k7f` 51.0 and
+  0.877, `k1d` 31.0, `k_irip_iri` 0.368, `k1g` 1940, `k_iri_irm` 0.547, `k7f` 51.0 and
   `k7b` 2290. The printed steady state rules on this: with Table S8's states,
   `IRp * k1d` (0.050) equals `IRip * k1f * Xp` only for `k1f = 0.368`, not
   1839.58. The steady-state hold above reproduces Tables S8 and S9 to about
@@ -603,7 +603,7 @@ printed steady states (Tables S8 and S9) or the published figures.
   dEIss = +72.85, reproduced above with `dei_ss = 72.85`.
 * **Topiramate dosing.** The code assigns each week's daily dose to the
   absorption compartment once, at the start of that week (IQM events
-  `A = d_k`), and `lmax`, `IC50` and `h2` were fitted under that input. Giving
+  `A = d_k`), and `lmax`, `IC50` and `hill_topiramate` were fitted under that input. Giving
   the same dose every day with these parameters produces a much larger drug
   effect than the paper fitted.
 * **Topiramate drug-effect values.** The packaged values are those printed in

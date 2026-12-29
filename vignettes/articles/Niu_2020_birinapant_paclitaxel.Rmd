@@ -82,7 +82,7 @@ from Supplementary Table S4 (and the accompanying Results text) of Niu et al.
 
 | Parameter | Stored value | Paper value (CV%) | Units | Source location |
 |---|---|---|---|---|
-| `lkg` | `log(0.0225)` | `2.25e-2` (1.08%) | `1/h` | Supplementary Table S4 (`kG`); Results text (`0.0225 h-1`, doubling time 30.8 h) |
+| `lkgrow` | `log(0.0225)` | `2.25e-2` (1.08%) | `1/h` | Supplementary Table S4 (`kG`); Results text (`0.0225 h-1`, doubling time 30.8 h) |
 | `lkmax_brp` | `log(0.0153)` | `1.53e-2` (18.1%) | `1/h` | Supplementary Table S4 (`Kmax`, Birinapant) |
 | `lkc50_brp` | `log(277)` | `277` (40.6%) | `nmol/L` | Supplementary Table S4 (`KC50`, Birinapant) |
 | `hill_brp` | `0.823` | `0.823` (13.9%) | `unitless` | Supplementary Table S4 (`gamma`, Birinapant) |
@@ -126,7 +126,7 @@ and apoptosis fractions are digitised from Fig. 4a-e.
 | `gam_bax_bax` | `-9.55` | `-9.55` (16.2%) | `unitless` | Table 1 (`gamma_i-j`, BAX self-inhibition) |
 | `gam_elys_elys` | `-6.10` | `-6.10` (12.6%) | `unitless` | Table 1 (`gamma_i-j`, ELYS self-inhibition) |
 | `lk12` | `log(4.48e-2)` | `4.48e-2` (8.60%) | `1/h` | Table 1 (`k12`, G0/G1 to S) |
-| `lk23` | `log(0.129)` | `0.129` (7.25%) | `1/h` | Table 1 (`k23`, S to G2/M) |
+| `lk_s_phase_g2m` | `log(0.129)` | `0.129` (7.25%) | `1/h` | Table 1 (`k_s_phase_g2m`, S to G2/M) |
 | `lk31` | `log(8.07e-2)` | `8.07e-2` (5.78%) | `1/h` | Table 1 (`k31`, G2/M to G0/G1) |
 | `lkap` | `log(2.18e-3)` | `2.18e-3` (15.6%) | `1/h` | Table 1 (`kap`, live to apoptotic and apoptotic turnover) |
 | `lkpl` | `log(1.97e-2)` | `1.97e-2` (0.938%) | `1/h` | Table 1 (`kpl`, MA to polyploid and polyploid turnover) |
@@ -221,9 +221,9 @@ stopifnot(phase_sum_err < 1e-9)
 # Paper reports approximate PANC-1 doubling time 1/(k12*I0) + 1/k23 + 1/(2*k31)
 # increasing from 25.1 h at t = 0 to 53.6 h at t = 72 h (Results).
 k12 <- 4.48e-2
-k23 <- 0.129
+k_s_phase_g2m <- 0.129
 k31 <- 8.07e-2
-dt_qsp <- 1 / (k12 * sim_ctrl_qsp$i0) + 1 / k23 + 1 / (2 * k31)
+dt_qsp <- 1 / (k12 * sim_ctrl_qsp$i0) + 1 / k_s_phase_g2m + 1 / (2 * k31)
 dt_t0 <- dt_qsp[sim_ctrl_qsp$time == 0]
 dt_t72 <- dt_qsp[sim_ctrl_qsp$time == 72]
 stopifnot(abs(dt_t0 - 25.1) < 0.2)

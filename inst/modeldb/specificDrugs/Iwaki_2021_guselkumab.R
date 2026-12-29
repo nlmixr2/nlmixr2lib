@@ -51,7 +51,7 @@ Iwaki_2021_guselkumab <- function() {
     )
   )
 
-  paper_specific_parameters <- c("dp_slope")
+  paper_specific_parameters <- c("dp_slope", "lprecision_pppasi")
 
   compartmentData <- list(
     depot = list(analyte = "guselkumab", units = "mg", specimen = "administration site", verified = TRUE),
@@ -108,7 +108,7 @@ Iwaki_2021_guselkumab <- function() {
 
     # PD: Iwaki 2021 Table 1 (final PK/PD model) and the Supplemental NONMEM
     # control stream ($THETA 1-8, $OMEGA 1-5).
-    ltau <- log(64.7); label("Precision of the beta distribution of the transformed PPPASI score, PhiBeta (unitless)") # Iwaki 2021 Table 1: phi = 64.7 (RSE 1.67%); THETA(1)
+    lprecision_pppasi <- log(64.7); label("Precision of the beta distribution of the transformed PPPASI score, PhiBeta (unitless)") # Iwaki 2021 Table 1: phi = 64.7 (RSE 1.67%); THETA(1)
     logitrbase <- logit(0.356); label("Logit of the typical baseline transformed PPPASI score mu_b; mu_b = 0.356 on the 0-1 scale (unitless)") # Iwaki 2021 Table 1: mu_beta = 0.356 (RSE 3.68%); THETA(2), entered as LOG(THETA(2)/(1-THETA(2)))
     lpmax <- log(1.55); label("Maximum placebo effect Pmax on the logit of the beta mean (unitless)") # Iwaki 2021 Table 1: Fp = 1.55 (RSE 6.71%); THETA(3) PBMX
     lkplacebo <- log(0.004); label("Placebo effect onset rate constant kp (1/day)") # Iwaki 2021 Table 1: kp = 0.004 1/day (RSE 19.4%); THETA(4) PBRATE
@@ -135,7 +135,7 @@ Iwaki_2021_guselkumab <- function() {
     kel <- cl / vc
 
     # PD individual parameters (Supplemental $PK).
-    tau <- exp(ltau)
+    precision_pppasi <- exp(lprecision_pppasi)
     logit_mub <- logitrbase + etalogitrbase
     pmax <- exp(lpmax)
     kpbo <- exp(lkplacebo + etalkplacebo)
@@ -164,8 +164,8 @@ Iwaki_2021_guselkumab <- function() {
     placebo_eff <- pmax * (1 - exp(-kpbo * t))
     drug_eff <- emax * (1 - latent_pppasi)
     mu_pppasi <- expit(logit_mub - placebo_eff - drug_eff + kdspg * t)
-    alpha_pppasi <- mu_pppasi * tau
-    beta_pppasi <- (1 - mu_pppasi) * tau
+    alpha_pppasi <- mu_pppasi * precision_pppasi
+    beta_pppasi <- (1 - mu_pppasi) * precision_pppasi
 
     # Ordered-categorical likelihood of the observed score DV (0-72 in 0.1
     # steps, k = 10 * DV = 0..720): prob(k) = B((k + 1)/721) - B(k/721), where

@@ -104,7 +104,7 @@ The same information is available programmatically via
 | `lbeta` | 9.67e-2 L/mg | Table 6; **sign erratum**, see below |
 | `lhill` (control), `hill` (ICU) | 2.60 | Table 6 (`gamma`) |
 | `lk_growth_delay` | 4.23e-2 1/h (fixed) | Table 6; **sign erratum** |
-| `ldelta2` | 0.213 1/h | Table 6 |
+| `lk_kill_delay` | 0.213 1/h | Table 6 |
 | `lkconv` | 5.0e-3 1/h (fixed) | Table 6 (`k1-2`); **sign erratum** |
 | `ldegmax` | 7.71e-2 1/h | Table 6; **sign erratum** |
 | `lkm_deg` | 8.5 log10 CFU/mL (fixed) | Table 6 (`Km`) |

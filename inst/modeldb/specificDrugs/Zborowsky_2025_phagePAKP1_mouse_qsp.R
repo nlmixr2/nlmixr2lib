@@ -81,7 +81,9 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
     "lnb0",
     "lnl0",
     "lomega_p",
-    "w_r"
+    "w_r",
+    "lkmax_recruitment_neutrophil",
+    "lk_adsorption_phage"
   )
 
   compartmentData <- list(
@@ -224,7 +226,7 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
     la50_c <- fixed(log(0.16)); label("Clodronate amount for half-maximal AM depletion; sequentially estimated (mg)")  # Table S1 A50,C = 0.16 mg (RSE 34%, omega 0.43; This study uninfected); mlxtran CL50_pop = 0.16 FIXED
 
     # ---- Physiological organ volumes (Table S1; mlxtran) ----
-    lvb <- fixed(log(1.2)); label("Mouse blood volume, from Mitruka 1977 (mL)")  # Table S1 Vb = 1.2 mL (Mitruka et al. 1977); mlxtran V_b_pop = 0.0012 L FIXED
+    lv_blood <- fixed(log(1.2)); label("Mouse blood volume, from Mitruka 1977 (mL)")  # Table S1 Vb = 1.2 mL (Mitruka et al. 1977); mlxtran V_b_pop = 0.0012 L FIXED
     lv_lung <- fixed(log(1)); label("Mouse lung volume, from Irvin 2003 (mL)")  # Table S1 Vl = 1 mL (Irvin et al. 2003); mlxtran V_l_pop = 0.001 L FIXED
 
     # ---- Neutrophil dynamics (Eqs. S2-S3; Table S1) ----
@@ -232,7 +234,7 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
     lkout_nb <- fixed(log(0.115)); label("Blood neutrophil elimination rate constant, from Boxio 2004 (1/h)")  # Table S1 koutN = 0.115 /h (Boxio et al. 2004); mlxtran kout_NB_pop = 0.115 FIXED
     lnl0 <- fixed(log(81500)); label("Baseline lung neutrophil concentration (cells/mL)")  # Table S1 NL0 = 81500 cells/mL (omega 0.66; This study uninfected); mlxtran NL0_pop = 81500 FIXED
     lfcn <- fixed(log(0.0042)); label("BAL-to-lung correction factor for neutrophils (unitless)")  # mlxtran S_NL_pop = 0.0042 FIXED (rounded to 0.004 in Table S1 fcN)
-    lrmax <- fixed(log(0.485)); label("Maximal neutrophil recruitment rate constant (1/h)")  # mlxtran r_max_pop = 0.485 FIXED (rounded to 0.48 in Table S1 rmax, omega 0.6)
+    lkmax_recruitment_neutrophil <- fixed(log(0.485)); label("Maximal neutrophil recruitment rate constant (1/h)")  # mlxtran r_max_pop = 0.485 FIXED (rounded to 0.48 in Table S1 rmax, omega 0.6)
     lknnb <- fixed(log(1.4e6)); label("Bacterial load for half-maximal neutrophil recruitment, from Roach 2017 (CFU)")  # Table S1 KNn,B = 1.4e6 CFUeq (Roach et al. 2017); mlxtran K_NnB_pop = 1400000 FIXED
     ikm <- fixed(0.5); label("Fraction of neutrophil recruitment mediated by AM, from Kooguchi 1998 (fraction)")  # Table S1 IkM = 0.5 (Kooguchi et al. 1998; Table S1 unit typo 'cells/mL', Eq S2-S3 dimensionless fraction); mlxtran I_k_AML_pop = 0.5 FIXED
     lknnm <- fixed(log(1e6)); label("AM concentration for half-maximal neutrophil recruitment modulation (cells/mL)")  # Table S1 KNn,M = 1e6 cells/mL (This study*); mlxtran K_NnM_pop = 1000000 FIXED
@@ -256,11 +258,11 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
 
     # ---- Bacteriophage PAK_P1 adsorption, lysis, and AM-mediated clearance (Eqs. S10, S12-S15; Table S1) ----
     lfcp <- fixed(log(1.54)); label("Scaling correction factor for lung phage load; sequentially estimated (unitless)")  # mlxtran LF_P_pop = 1.54 FIXED (rounded to 1.5 mL, RSE 21% in Table S1 fcP; multiplies Vl = 1 mL)
-    lphi <- log(1.2e-7); label("Maximal adsorption rate constant of phage PAK_P1 (1/(h*PFU))")  # Table S1 phi = 1.2e-7 /(h*PFU) (RSE 4%, omega 0.07; This study); mlxtran phi_pop MLE
+    lk_adsorption_phage <- log(1.2e-7); label("Maximal adsorption rate constant of phage PAK_P1 (1/(h*PFU))")  # Table S1 phi = 1.2e-7 /(h*PFU) (RSE 4%, omega 0.07; This study); mlxtran phi_pop MLE
     iota_m <- fixed(0.3); label("Maximal AM-mediated inhibition of phage adsorption (fraction)")  # Table S1 iotaM = 0.3 (This study*); mlxtran iota_M_pop = 0.3 FIXED
     lm50 <- fixed(log(2.4e6)); label("AM concentration for half-maximal phage adsorption inhibition (cells/mL)")  # Table S1 M50 = 2.4e6 cells/mL (This study*); mlxtran M_50_pop = 2400000 FIXED
     hill_am <- fixed(5); label("Hill coefficient for AM-mediated phage adsorption inhibition (unitless)")  # Table S1 gammaM = 5 (This study*); mlxtran gam_M_pop = 5 FIXED
-    lpc <- fixed(log(7.5e6)); label("Phage adsorption saturation threshold; from Monolix project (PFU)")  # mlxtran P_C_pop = 7500000 FIXED (Table S1 misprints 7.5e5; 7.5e6 required to reproduce Figs. 5E-F and 6)
+    lic50_adsorption_phage <- fixed(log(7.5e6)); label("Phage adsorption saturation threshold; from Monolix project (PFU)")  # mlxtran P_C_pop = 7500000 FIXED (Table S1 misprints 7.5e5; 7.5e6 required to reproduce Figs. 5E-F and 6)
     lecl <- fixed(log(6)); label("Infected-bacteria maturation and lysis rate constant (1/h)")  # Table S1 e = 6 /h (one-step growth study; 20-min lytic cycle = 2/6 h); mlxtran ecl_pop = 6 FIXED
     lburst <- fixed(log(100)); label("Phage PAK_P1 burst size per lysed bacterium, from Roach 2017 (PFU/CFU)")  # Table S1 beta = 100 PFU/CFUeq (Roach et al. 2017); mlxtran burst_pop = 100 FIXED
     lomega_p <- fixed(log(0.023)); label("Natural lung phage decay rate constant; sequentially estimated (1/h)")  # Table S1 omegaP = 0.023 /h (RSE 15%; This study uninfected AM-depleted); mlxtran decay_pop = 0.023 FIXED
@@ -270,13 +272,13 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
     # ---- Inter-individual variability (Table S1 omega = SD on log scale; ini() uses variance = omega^2) ----
     etalnb0 ~ 0.1681              # Table S1 NB0 omega = 0.41 SD -> var = 0.41^2 = 0.1681; mlxtran omega_NB0 MLE
     etalnl0 ~ fixed(0.4356)       # Table S1 NL0 omega = 0.66 SD -> var = 0.66^2 = 0.4356; mlxtran omega_NL0 = 0.66
-    etalrmax ~ fixed(0.36)        # Table S1 rmax omega = 0.60 SD -> var = 0.6^2 = 0.36; mlxtran omega_r_max = 0.6
+    etalkmax_recruitment_neutrophil ~ fixed(0.36)        # Table S1 rmax omega = 0.60 SD -> var = 0.6^2 = 0.36; mlxtran omega_r_max = 0.6
     etalmb0 ~ fixed(0.3136)       # Table S1 MB0 omega = 0.56 SD -> var = 0.56^2 = 0.3136; mlxtran omega_MB0 = 0.56
     etalma0 ~ fixed(1.2321)       # Table S1 MA0 omega = 1.11 SD -> var = 1.11^2 = 1.2321; mlxtran omega_AML0 = 1.11
     etala50_c ~ fixed(0.1849)     # Table S1 A50,C omega = 0.43 SD -> var = 0.43^2 = 0.1849; mlxtran omega_CL50 = 0.43
     etalfcb ~ 1.6129              # Table S1 fcB omega = 1.27 SD -> var = 1.27^2 = 1.6129; mlxtran omega_LF_B MLE
     etaleps_n ~ 0.5625            # Table S1 epsN omega = 0.75 SD -> var = 0.75^2 = 0.5625; mlxtran omega_eps_N MLE
-    etalphi ~ 0.0049              # Table S1 phi omega = 0.07 SD -> var = 0.07^2 = 0.0049; mlxtran omega_phi MLE
+    etalk_adsorption_phage ~ 0.0049              # Table S1 phi omega = 0.07 SD -> var = 0.07^2 = 0.0049; mlxtran omega_phi MLE
 
     # ---- Residual error parameters (Table S1; mlxtran LONGITUDINAL block) ----
     addSd_logB <- 0.52; label("Additive residual SD on log10 lung bacterial density (log10 CFU/mL)")  # Table S1 sigma_interB = 0.52 (RSE 9%); mlxtran aB MLE
@@ -293,7 +295,7 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
     emax_c <- exp(lemax_c)
     a50_c <- exp(la50_c + etala50_c)
 
-    vb <- exp(lvb)
+    v_blood <- exp(lv_blood)
     v_lung <- exp(lv_lung)
 
     nb0 <- exp(lnb0 + etalnb0)
@@ -301,7 +303,7 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
     rin_nb <- nb0 * kout_nb
     nl0 <- exp(lnl0 + etalnl0)
     fcn <- exp(lfcn)
-    rmax <- exp(lrmax + etalrmax)
+    kmax_recruitment_neutrophil <- exp(lkmax_recruitment_neutrophil + etalkmax_recruitment_neutrophil)
     knnb <- exp(lknnb)
     knnm <- exp(lknnm)
 
@@ -314,7 +316,7 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
     ml0 <- ma0 / 3
     mmax <- ma0 * 3
     k_mbl <- 2 * kout_mb
-    k_mlb <- k_mbl * mb0 / ml0 * (vb / v_lung)
+    k_mlb <- k_mbl * mb0 / ml0 * (v_blood / v_lung)
     fcm <- exp(lfcm)
     kout_am <- exp(lkout_am)
     alpha_am <- kout_am / (1 - ma0 / mmax)
@@ -329,9 +331,9 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
     kdn <- exp(lkdn)
 
     fcp <- exp(lfcp)
-    phi <- exp(lphi + etalphi)
+    k_adsorption_phage <- exp(lk_adsorption_phage + etalk_adsorption_phage)
     m50 <- exp(lm50)
-    pc <- exp(lpc)
+    ic50_adsorption_phage <- exp(lic50_adsorption_phage)
     ecl <- exp(lecl)
     burst <- exp(lburst)
     omega_p <- exp(lomega_p)
@@ -344,17 +346,17 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
 
     # Nonlinear Hill-type AM inhibition and phage saturation on adsorption
     ads_inh <- 1 - iota_m * macrophage_lung^hill_am / (macrophage_lung^hill_am + m50^hill_am)
-    ads_rate <- phi * ads_inh / (1 + phage_tot / pc)
+    ads_rate <- k_adsorption_phage * ads_inh / (1 + phage_tot / ic50_adsorption_phage)
 
     # Saturable neutrophil bacterial killing (immune evasion at high bacterial load)
     neut_kill <- eps_n * neut_lung / (1 + bact_tot / kdn)
 
     # Neutrophil recruitment from blood to lung modulated by AM
-    neut_rec <- rmax * neut_blood * (bact_tot / (bact_tot + knnb)) *
+    neut_rec <- kmax_recruitment_neutrophil * neut_blood * (bact_tot / (bact_tot + knnb)) *
       (1 - ikm * (1 - macrophage_lung / (macrophage_lung + knnm)))
 
     # Monocyte recruitment from blood to lung (code sets K_rm = K_NnB)
-    mono_rec <- k_mbl * (1 + (rmax - k_mbl) / k_mbl * (bact_tot / (bact_tot + knnb)))
+    mono_rec <- k_mbl * (1 + (kmax_recruitment_neutrophil - k_mbl) / k_mbl * (bact_tot / (bact_tot + knnb)))
 
     # Bacterial-driven monocyte-to-AM differentiation rate through 5 transit stages
     mono_diff <- dm * (bact_tot / (bact_tot + knm)) * (1 - macrophage_lung / mmax)
@@ -367,14 +369,14 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
     d/dt(neut_blood) <- rin_nb - kout_nb * neut_blood - neut_rec
 
     # Eq. S3: Lung neutrophil concentration (cells/mL)
-    d/dt(neut_lung) <- neut_rec * (vb / v_lung)
+    d/dt(neut_lung) <- neut_rec * (v_blood / v_lung)
 
     # Eq. S4: Blood monocyte concentration (cells/mL)
     d/dt(mono_blood) <- rin_mb - (kout_mb + mono_rec) * mono_blood +
-      k_mlb * mono_lung * (v_lung / vb)
+      k_mlb * mono_lung * (v_lung / v_blood)
 
     # Eq. S5: Lung monocyte concentration (cells/mL)
-    d/dt(mono_lung) <- mono_rec * mono_blood * (vb / v_lung) -
+    d/dt(mono_lung) <- mono_rec * mono_blood * (v_blood / v_lung) -
       k_mlb * mono_lung - mono_diff * mono_lung
 
     # Eqs. S6-S8: Five-stage monocyte-to-AM differentiation transit chain (cells/mL)

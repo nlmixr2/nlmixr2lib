@@ -102,8 +102,8 @@ Mehta_2023_bedaquiline_mpbpk <- function() {
     # in BOTH depot1 and depot2; the fdepot / (1 - fdepot) split is applied
     # at the transfer into the liver, exactly as in ESM S2.
     # ---------------------------------------------------------------------
-    lka1    <- log(1.3)      ; label("Absorption rate from the fast depot, depot1 (1/h)")            # Table 1 bedaquiline ka1 = 1.3 (RSE 37.8%), same value mice and humans
-    lka2    <- log(0.00501)  ; label("Absorption rate from the slow depot, depot2 (1/h)")            # Table 1 bedaquiline ka2 = 0.00501 (RSE 9.13%), same value mice and humans
+    lka_fast    <- log(1.3)      ; label("Absorption rate from the fast depot, depot1 (1/h)")            # Table 1 bedaquiline ka1 = 1.3 (RSE 37.8%), same value mice and humans
+    lka_slow    <- log(0.00501)  ; label("Absorption rate from the slow depot, depot2 (1/h)")            # Table 1 bedaquiline ka2 = 0.00501 (RSE 9.13%), same value mice and humans
     lfdepot <- log(0.609)    ; label("Fraction of dose absorbed through the fast depot, depot1 (unitless)") # Table 1 bedaquiline frc = 0.609 (RSE 11.9%)
 
     # ---------------------------------------------------------------------
@@ -143,8 +143,8 @@ Mehta_2023_bedaquiline_mpbpk <- function() {
     # etas below follow the final model code.
     # Encoded as variance = 0.40^2 on the log scale.
     # ---------------------------------------------------------------------
-    etalka1   ~ 0.16  # Table 1 bedaquiline 'IIV for ka1, ka2, CLint, CLM2, KpT, and KpTM2 (%) = 40'; ESM S2 ka1 = TVka1*exp(eta.ka1)
-    etalka2   ~ 0.16  # Table 1 bedaquiline IIV row = 40%; ESM S2 ka2 = TVka2*exp(eta.ka2)
+    etalka_fast   ~ 0.16  # Table 1 bedaquiline 'IIV for ka1, ka2, CLint, CLM2, KpT, and KpTM2 (%) = 40'; ESM S2 ka1 = TVka1*exp(eta.ka1)
+    etalka_slow   ~ 0.16  # Table 1 bedaquiline IIV row = 40%; ESM S2 ka2 = TVka2*exp(eta.ka2)
     etalclint ~ 0.16  # Table 1 bedaquiline IIV row = 40%; ESM S2 CLint = TVCLint*((BW/70)^0.75)*exp(eta.CLint)
     etalcl_m2 ~ 0.16  # Table 1 bedaquiline IIV row = 40%; ESM S2 CLM2 = TVCLM2*((BW/70)^0.75)*exp(eta.CLM2)
 
@@ -160,8 +160,8 @@ Mehta_2023_bedaquiline_mpbpk <- function() {
     # -------------------------------------------------------------------
     # 1. Individual drug-specific parameters
     # -------------------------------------------------------------------
-    ka1    <- exp(lka1 + etalka1)
-    ka2    <- exp(lka2 + etalka2)
+    ka_fast    <- exp(lka_fast + etalka_fast)
+    ka_slow    <- exp(lka_slow + etalka_slow)
     fdepot <- exp(lfdepot)
     clint  <- exp(lclint + etalclint) * (WT / 70)^cov_wt_cl
     cl_m2  <- exp(lcl_m2 + etalcl_m2) * (WT / 70)^cov_wt_cl
@@ -205,10 +205,10 @@ Mehta_2023_bedaquiline_mpbpk <- function() {
     #    depot1/depot2/liver/blood/peripheral1 and their M2 counterparts;
     #    the lesion and lung states hold CONCENTRATIONS in mg/L.
     # -------------------------------------------------------------------
-    d/dt(depot1) <- -ka1 * depot1
-    d/dt(depot2) <- -ka2 * depot2
+    d/dt(depot1) <- -ka_fast * depot1
+    d/dt(depot2) <- -ka_slow * depot2
 
-    d/dt(liver) <- fdepot * ka1 * depot1 + (1 - fdepot) * ka2 * depot2 -
+    d/dt(liver) <- fdepot * ka_fast * depot1 + (1 - fdepot) * ka_slow * depot2 -
       qh * eh * liver / vliv -        # conversion to M2
       qh * (1 - eh) * liver / vliv +  # outflow to blood
       qh * blood / vbl                # inflow from blood

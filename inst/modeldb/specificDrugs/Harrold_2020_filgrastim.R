@@ -28,11 +28,11 @@ Harrold_2020_filgrastim <- function() {
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
     "lambda_anc",
-    "lambda_bc",
+    "exponent_boxcox_anc",
     "lbsld",
     "lfsc",
-    "lkc",
-    "lksc"
+    "lkel_circ",
+    "lka"
   )
 
   compartmentData <- list(
@@ -84,7 +84,7 @@ Harrold_2020_filgrastim <- function() {
     # Melhem 2018 and Harrold 2015 components).
     # ------------------------------------------------------------------
     lfsc       <- fixed(log(1))     ; label("Relative bioavailability F_SC after s.c. filgrastim (unitless)")   # Harrold 2020 Table 2 (FSC FIL = 1)
-    lksc       <- fixed(log(0.123)) ; label("Subcutaneous absorption rate constant K_SC (1/h)")                    # Harrold 2020 Table 2 (KSC FIL = 0.123)
+    lka       <- fixed(log(0.123)) ; label("Subcutaneous absorption rate constant K_SC (1/h)")                    # Harrold 2020 Table 2 (KSC FIL = 0.123)
     lvd        <- fixed(log(3.12))  ; label("Filgrastim volume of distribution VD at WT = 70 kg (L)")              # Harrold 2020 Table 2 (VD FIL = 3.12 L)
     cov_wt_vd    <- fixed(0.943)      ; label("Allometric exponent on VD with reference 70 kg (unitless)")                      # Harrold 2020 Table 2 (beta_VD(WT/70) = 0.943)
     lcld       <- fixed(log(0.833)) ; label("Filgrastim non-receptor (renal + linear) clearance CLD at WT = 70 kg (L/h)")  # Harrold 2020 Table 2 (CLD FIL = 0.833 L/h)
@@ -96,9 +96,9 @@ Harrold_2020_filgrastim <- function() {
     # ------------------------------------------------------------------
     # Granulopoiesis ODE rate constants -- Harrold 2020 Table 2.
     # ------------------------------------------------------------------
-    lkp        <- fixed(log(0.0276)); label("G-CSFR production rate K_P (nM/h)")                                    # Harrold 2020 Table 2 (K_P = 0.0276 nM/h)
+    lksyn_gcsfr        <- fixed(log(0.0276)); label("G-CSFR production rate K_P (nM/h)")                                    # Harrold 2020 Table 2 (K_P = 0.0276 nM/h)
     lktr       <- fixed(log(0.0330)); label("Bone-marrow transit rate K_TR between receptor compartments (1/h)")    # Harrold 2020 Table 2 (K_TR = 0.0330)
-    lkc        <- fixed(log(0.120)) ; label("Neutrophil elimination rate K_C from blood into tissues (1/h)")        # Harrold 2020 Table 2 (K_C = 0.120)
+    lkel_circ        <- fixed(log(0.120)) ; label("Neutrophil elimination rate K_C from blood into tissues (1/h)")        # Harrold 2020 Table 2 (K_C = 0.120)
     lsr        <- fixed(log(0.0590)); label("Receptor / ANC scaling factor S_R (nM/(10^3 cells/uL))")       # Harrold 2020 Table 2 (S_R = 0.0590)
     stm1       <- fixed(7.53)       ; label("Stimulation coefficient STM1 on receptor production; ST1 multiplier (unitless)")  # Harrold 2020 Table 2 (STM1 = 7.53)
     stm2       <- fixed(3.89)       ; label("Stimulation coefficient STM2 on transit rate; ST2 multiplier (unitless)")         # Harrold 2020 Table 2 (STM2 PT = 3.89)
@@ -128,7 +128,7 @@ Harrold_2020_filgrastim <- function() {
     # ------------------------------------------------------------------
     lke0       <- fixed(log(0.0278)); label("Effect-compartment equilibration rate k_e0 for ANCe (1/h)")  # Harrold 2020 Table 2 (k_e0 = 0.0278)
     lambda_anc <- fixed(-2.14)      ; label("Hazard slope on Box-Cox(ANCe) -- negative (unitless)")                  # Harrold 2020 Table 2 (lambda_ANC = -2.14)
-    lambda_bc  <- fixed(-0.347)     ; label("Box-Cox power parameter on ANCe (unitless)")                 # Harrold 2020 Table 2 (lambda_BC = -0.347)
+    exponent_boxcox_anc  <- fixed(-0.347)     ; label("Box-Cox power parameter on ANCe (unitless)")                 # Harrold 2020 Table 2 (lambda_BC = -0.347)
 
     # ------------------------------------------------------------------
     # Inter-individual variability -- Harrold 2020 Table 2 (Random
@@ -140,10 +140,10 @@ Harrold_2020_filgrastim <- function() {
     # All IIV is fixed at the published values (simulation use).
     # ------------------------------------------------------------------
     etalfsc    ~ fixed(0.440^2)     # Harrold 2020 Table 2 (Omega FSC SD = 0.440)
-    etalksc    ~ fixed(0.225^2)     # Harrold 2020 Table 2 (Omega KSC SD = 0.225)
+    etalka    ~ fixed(0.225^2)     # Harrold 2020 Table 2 (Omega KSC SD = 0.225)
     etalvd     ~ fixed(0.282^2)     # Harrold 2020 Table 2 (Omega VD SD = 0.282)
     etalcld    ~ fixed(0.370^2)     # Harrold 2020 Table 2 (Omega CLD SD = 0.370)
-    etalkp     ~ fixed(0.265^2)     # Harrold 2020 Table 2 (Omega KP SD = 0.265)
+    etalksyn_gcsfr     ~ fixed(0.265^2)     # Harrold 2020 Table 2 (Omega KP SD = 0.265)
     etalkd     ~ fixed(0.726^2)     # Harrold 2020 Table 2 (Omega KD SD = 0.726)
     etastm1    ~ fixed(0.315^2)     # Harrold 2020 Table 2 (Omega STM1 SD = 0.315) -- IIV on STM1 (receptor-production stimulation)
     etastm2    ~ fixed(0.273^2)     # Harrold 2020 Table 2 (Omega STM2 SD = 0.273) -- IIV on STM2 (transit stimulation)
@@ -179,15 +179,15 @@ Harrold_2020_filgrastim <- function() {
     # fixed; eta draws still vary subject to subject.
     # ------------------------------------------------------------------
     fsc      <- exp(lfsc      + etalfsc)
-    ksc      <- exp(lksc      + etalksc)
+    ka      <- exp(lka      + etalka)
     vd       <- exp(lvd       + etalvd)       * (WT / 70) ^ cov_wt_vd      # Harrold 2020 Table 2 VD allometric on WT (ref 70 kg)
     cld      <- exp(lcld      + etalcld)      * (WT / 70) ^ cov_wt_cld     # Harrold 2020 Table 2 CLD allometric on WT (ref 70 kg)
     kd       <- exp(lkd       + etalkd)
     kint     <- exp(lkint     + etalkint)
     bsld     <- exp(lbsld     + etalbsld)
-    kp       <- exp(lkp       + etalkp)
+    ksyn_gcsfr       <- exp(lksyn_gcsfr       + etalksyn_gcsfr)
     ktr      <- exp(lktr)                                                # KTR fixed (no IIV in Table 2)
-    kc       <- exp(lkc)                                                 # KC fixed (no IIV in Table 2)
+    kel_circ       <- exp(lkel_circ)                                                 # KC fixed (no IIV in Table 2)
     sr       <- exp(lsr)                                                 # S_R fixed (no IIV in Table 2)
     stm1_i   <- stm1 * exp(etastm1)                                      # IIV applied multiplicatively on the linear-space STM1
     stm2_i   <- stm2 * exp(etastm2)                                      # IIV applied multiplicatively on the linear-space STM2
@@ -258,16 +258,16 @@ Harrold_2020_filgrastim <- function() {
     #   effect     : ANCe effect compartment (cells/uL)
     #   cumhaz_os  : cumulative hazard for overall survival (unitless)
     # ------------------------------------------------------------------
-    d/dt(depot)      <- -ksc * depot
-    d/dt(central)    <-  ksc * depot - ke_drug * (fdc * vd) - kint * (rdc * vd)
-    d/dt(precursor1) <-  kp * st1               - ktr * st2 * precursor1
+    d/dt(depot)      <- -ka * depot
+    d/dt(central)    <-  ka * depot - ke_drug * (fdc * vd) - kint * (rdc * vd)
+    d/dt(precursor1) <-  ksyn_gcsfr * st1               - ktr * st2 * precursor1
     d/dt(precursor2) <-  ktr * st2 * precursor1 - (ktr * st2 + stm_rad) * precursor2
     d/dt(precursor3) <-  ktr * st2 * precursor2 - ktr * st2 * precursor3
     d/dt(precursor4) <-  ktr * st2 * precursor3 - ktr * st2 * precursor4
-    d/dt(circ)       <-  ktr * st2 * precursor4 - kc * circ
+    d/dt(circ)       <-  ktr * st2 * precursor4 - kel_circ * circ
     d/dt(depot_kpd)  <- -kpde * depot_kpd
     d/dt(effect)     <-  ke0 * (1000 * circ / sr - effect)
-    d/dt(cumhaz_os)  <-  exp(lambda_anc * ((effect ^ lambda_bc - 1) / lambda_bc)) / 24
+    d/dt(cumhaz_os)  <-  exp(lambda_anc * ((effect ^ exponent_boxcox_anc - 1) / exponent_boxcox_anc)) / 24
 
     # ------------------------------------------------------------------
     # Steady-state initial conditions (Harrold 2020 supplement Table S2
@@ -275,12 +275,12 @@ Harrold_2020_filgrastim <- function() {
     # ANCE = 1000*(KP/KC)/SR). Per-individual ICs computed from the
     # individual kp / ktr / kc / sr values.
     # ------------------------------------------------------------------
-    precursor1(0) <- kp / ktr
-    precursor2(0) <- kp / ktr
-    precursor3(0) <- kp / ktr
-    precursor4(0) <- kp / ktr
-    circ(0)       <- kp / kc
-    effect(0)     <- 1000 * (kp / kc) / sr
+    precursor1(0) <- ksyn_gcsfr / ktr
+    precursor2(0) <- ksyn_gcsfr / ktr
+    precursor3(0) <- ksyn_gcsfr / ktr
+    precursor4(0) <- ksyn_gcsfr / ktr
+    circ(0)       <- ksyn_gcsfr / kel_circ
+    effect(0)     <- 1000 * (ksyn_gcsfr / kel_circ) / sr
     cumhaz_os(0)  <- 0
 
     # ------------------------------------------------------------------

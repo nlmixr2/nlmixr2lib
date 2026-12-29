@@ -17,7 +17,7 @@ Friberg_2012_voriconazole <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lvmax1")
+  paper_specific_parameters <- c("lvmax")
 
   compartmentData <- list(
     depot = list(analyte = "voriconazole", units = "mg", specimen = "administration site", verified = FALSE),
@@ -102,15 +102,15 @@ Friberg_2012_voriconazole <- function() {
     cov_stdy1_ped_km            <- -0.382      ; label("Additive-fractional modifier on Km and Vmax,1 for Study 1 pediatric (unitless)")  # Table 3: thetaSTDY1,ped = -0.382 (shared between Km and Vmax,1)
 
     # Vmax at 1 h (peak nonlinear elimination rate per 70 kg)
-    lvmax1                    <- log(114)    ; label("Maximum nonlinear elimination rate Vmax at 1 h; for a 70 kg reference (mg/h)")    # Table 3: thetaVmax,1 = 114
-    cov_wt_vmax1                <- fixed(0.75) ; label("Allometric exponent on Vmax,1 (unitless)")                            # Methods 'Structural-model description': fixed at 0.75
+    lvmax                    <- log(114)    ; label("Maximum nonlinear elimination rate Vmax at 1 h; for a 70 kg reference (mg/h)")    # Table 3: thetaVmax,1 = 114
+    cov_wt_vmax                <- fixed(0.75) ; label("Allometric exponent on Vmax,1 (unitless)")                            # Methods 'Structural-model description': fixed at 0.75
 
     # Vmax,inh (maximum fractional inhibition of Vmax over time; logit-scale)
     lgt_vmax_inh              <- 1.50        ; label("logit(Vmax,inh): logit of the maximum fractional inhibition of Vmax (unitless)")  # Table 3: thetaVmax,inh = 1.50; expit(1.50) = 0.818
     cov_age_lt12_lgt_vmax_inh   <- -0.390      ; label("Additive shift on logit(Vmax,inh) for AGE < 12 y (unitless)")          # Table 3: thetaAGE<12 = -0.390; child Vmax,inh = expit(1.50 - 0.390) = expit(1.11) = 0.752
 
     # T50 (time at which half the maximum inhibition occurs)
-    lt50                      <- log(2.41)   ; label("T50 of the time-dependent Vmax inhibition (h)")                       # Table 3: thetaT50 = 2.41
+    lvmax_t50                      <- log(2.41)   ; label("T50 of the time-dependent Vmax inhibition (h)")                       # Table 3: thetaT50 = 2.41
 
     # CL (linear clearance per 70 kg)
     lcl                       <- log(6.16)   ; label("Linear clearance CL; for a 70 kg reference (L/h)")                                 # Table 3: thetaCL = 6.16
@@ -208,7 +208,7 @@ Friberg_2012_voriconazole <- function() {
     vmax_inh          <- vmax_inh_typical * (1.0 - is_hem_or_pm_adult) + 1.0 * is_hem_or_pm_adult
 
     # ---- 3. T50 and time-dependent Vmax driver ----
-    t50  <- exp(lt50)
+    vmax_t50  <- exp(lvmax_t50)
     teff <- t - 1.0
     if (teff < 0.0) teff <- 0.0
 
@@ -220,11 +220,11 @@ Friberg_2012_voriconazole <- function() {
     # Vmax,1: the random-effect contribution is population-specific (joint eta scaled in
     # adolescents and adults; pediatric-specific eta in children); allometric scaling and the
     # Study 1 pediatric typical-value shift are applied multiplicatively.
-    eta_vmax1 <- etalkm_vmax1   * cov_stdy5_adult_vmax1_scale * is_stdy5_adult +
+    eta_vmax <- etalkm_vmax1   * cov_stdy5_adult_vmax1_scale * is_stdy5_adult +
                  etalkm_vmax1   * cov_stdy4_adol_vmax1_scale  * is_stdy4_adol  +
                  etalvmax1_ped                              * is_pediatric
-    vmax1 <- exp(lvmax1 + eta_vmax1) *
-             (WT / 70.0)^cov_wt_vmax1 *
+    vmax <- exp(lvmax + eta_vmax) *
+             (WT / 70.0)^cov_wt_vmax *
              (1.0 + cov_stdy1_ped_km * is_stdy1_ped)
 
     # CL: log-normal IIV scaled in non-adult studies.
@@ -256,7 +256,7 @@ Friberg_2012_voriconazole <- function() {
     alag_typical <- exp(lalag_adult) * (1.0 + cov_notstdy5_alag * is_not_stdy5)
 
     # ---- 5. Time-dependent Vmax (mg/h) ----
-    vmax_t <- vmax1 * (1.0 - vmax_inh * teff / (teff + (t50 - 1.0)))
+    vmax_t <- vmax * (1.0 - vmax_inh * teff / (teff + (vmax_t50 - 1.0)))
 
     # ---- 6. ODE system ----
     # central in mg, vc in L => Cp = central / vc in mg/L = ug/mL.

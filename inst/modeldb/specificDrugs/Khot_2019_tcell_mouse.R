@@ -44,7 +44,7 @@ Khot_2019_tcell_mouse <- function() {
   # (left inguinal = non-draining, right inguinal = tumor-draining); the
   # whole-body lymph node keeps the registered `lnode` name.
   paper_specific_compartments <- c("lnode_inguinal", "lnode_tumor_draining")
-  paper_specific_parameters <- c("f_plasma")
+  paper_specific_parameters <- c("f_plasma_blood")
 
   compartmentData <- list(
     blood = list(analyte = "T cells", units = "cells", specimen = "whole blood", verified = TRUE),
@@ -200,7 +200,7 @@ Khot_2019_tcell_mouse <- function() {
     label("Whole-body lymph-node volume (mL)") # Shah 2012 ESM1: LN_V_M 0.000113 L
     f_lymph <- fixed(0.002)
     label("Lymph flow as a fraction of tissue plasma flow (fraction)") # Shah 2012 ESM1: <tissue>_LF_M = <tissue>_PLQ_M*0.002
-    f_plasma <- fixed(0.55)
+    f_plasma_blood <- fixed(0.55)
     label("Plasma fraction of tissue blood flow, one minus the hematocrit (fraction)") # Shah 2012 ESM1: PLQ / (PLQ + BCQ) = 0.55 for every tissue
     q_lung <- fixed(678.42)
     label("Lung blood flow (mL/h)") # Shah 2012 ESM1: LU_PLQ_M 0.373131 + LU_BCQ_M 0.305289 L/h (plasma + blood-cell flow)
@@ -321,26 +321,26 @@ Khot_2019_tcell_mouse <- function() {
     # Lymph flows: f_lymph of each tissue's plasma flow (Shah 2012 ESM1). The
     # liver lymph also carries the portal plasma arriving from the gut organs
     # and spleen, exactly as LIV_LF_M is defined there.
-    l_lung <- f_lymph * f_plasma * q_lung
-    l_heart <- f_lymph * f_plasma * q_heart
-    l_kidney <- f_lymph * f_plasma * q_kidney
-    l_brain <- f_lymph * f_plasma * q_brain
-    l_muscle <- f_lymph * f_plasma * q_muscle
-    l_bone <- f_lymph * f_plasma * q_bone
-    l_skin <- f_lymph * f_plasma * q_skin
-    l_adipose <- f_lymph * f_plasma * q_adipose
-    l_small_intestine <- f_lymph * f_plasma * q_small_intestine
-    l_large_intestine <- f_lymph * f_plasma * q_large_intestine
-    l_spleen <- f_lymph * f_plasma * q_spleen
-    l_pancreas <- f_lymph * f_plasma * q_pancreas
+    l_lung <- f_lymph * f_plasma_blood * q_lung
+    l_heart <- f_lymph * f_plasma_blood * q_heart
+    l_kidney <- f_lymph * f_plasma_blood * q_kidney
+    l_brain <- f_lymph * f_plasma_blood * q_brain
+    l_muscle <- f_lymph * f_plasma_blood * q_muscle
+    l_bone <- f_lymph * f_plasma_blood * q_bone
+    l_skin <- f_lymph * f_plasma_blood * q_skin
+    l_adipose <- f_lymph * f_plasma_blood * q_adipose
+    l_small_intestine <- f_lymph * f_plasma_blood * q_small_intestine
+    l_large_intestine <- f_lymph * f_plasma_blood * q_large_intestine
+    l_spleen <- f_lymph * f_plasma_blood * q_spleen
+    l_pancreas <- f_lymph * f_plasma_blood * q_pancreas
     q_portal <- q_small_intestine + q_large_intestine + q_spleen + q_pancreas
-    l_liver <- f_lymph * f_plasma * (q_liver + (1 - f_lymph) * q_portal)
+    l_liver <- f_lymph * f_plasma_blood * (q_liver + (1 - f_lymph) * q_portal)
 
     # Tumor: blood flow drawn from the other-tissues compartment so that the
     # arterial outflow of the lung equals the summed tissue inflows.
     q_other_net <- q_other - q_tumor
-    l_other <- f_lymph * f_plasma * q_other_net
-    l_tumor <- f_lymph * f_plasma * q_tumor
+    l_other <- f_lymph * f_plasma_blood * q_other_net
+    l_tumor <- f_lymph * f_plasma_blood * q_tumor
     vv_tumor <- fvasc_tumor * v_tumor
     vi_tumor <- fvol_tumor_interstitial * v_tumor
 

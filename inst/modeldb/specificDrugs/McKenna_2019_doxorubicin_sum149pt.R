@@ -5,7 +5,7 @@ McKenna_2019_doxorubicin_sum149pt <- function() {
 
   paper_specific_parameters <- c(
     "lkef",
-    "lkfe",
+    "lk_intracellular_free_conc_dox",
     "lkfb_mono",
     "kfb_n00",
     "kfb_n01",
@@ -58,7 +58,7 @@ McKenna_2019_doxorubicin_sum149pt <- function() {
 
   ini({
     lkef <- fixed(log(4.00e-06)) ; label("Rate constant from the medium into the free intracellular compartment kEF (1/h)")  # Results, SUM-149PT monotherapy: kEF = 4.00 x 10^-6 1/h (NU7441 does not affect uptake, Fig 5)
-    lkfe <- fixed(log(0.165)) ; label("Rate constant from the free intracellular compartment back to the medium kFE (1/h)")  # Results, SUM-149PT monotherapy: kFE = 0.165 1/h (NU7441 does not affect uptake, Fig 5)
+    lk_intracellular_free_conc_dox <- fixed(log(0.165)) ; label("Rate constant from the free intracellular compartment back to the medium kFE (1/h)")  # Results, SUM-149PT monotherapy: kFE = 0.165 1/h (NU7441 does not affect uptake, Fig 5)
     lkfb_mono <- fixed(log(0.236)) ; label("Uptake-study binding rate constant kFB under doxorubicin monotherapy, no NU7441 (1/h)")  # Results, SUM-149PT monotherapy uptake: kFB = 0.236 1/h
 
     # Functional net binding rate kFB as a function of NU7441 concentration:
@@ -84,7 +84,7 @@ McKenna_2019_doxorubicin_sum149pt <- function() {
 
   model({
     kef <- exp(lkef)
-    kfe <- exp(lkfe)
+    k_intracellular_free_conc_dox <- exp(lk_intracellular_free_conc_dox)
     vext <- exp(lvext)
     vint <- exp(lvint)
 
@@ -118,8 +118,8 @@ McKenna_2019_doxorubicin_sum149pt <- function() {
     }
 
     # Eqs 1-3. The free and bound pools share the intracellular volume vI.
-    d/dt(conc_dox) <- kfe * vint / vext * intracellular_free - kef * conc_dox
-    d/dt(intracellular_free) <- kef * vext / vint * conc_dox - kfe * intracellular_free - kfb * intracellular_free
+    d/dt(conc_dox) <- k_intracellular_free_conc_dox * vint / vext * intracellular_free - kef * conc_dox
+    d/dt(intracellular_free) <- kef * vext / vint * conc_dox - k_intracellular_free_conc_dox * intracellular_free - kfb * intracellular_free
     d/dt(intracellular_bound) <- kfb * intracellular_free
 
     # Total intracellular concentration, the quantity imaged in Fig 5A

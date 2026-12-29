@@ -171,7 +171,7 @@ Gasthuys_2018_desmopressin_piglet <- function() {
     label("Apparent peripheral volume of distribution V2/F (L)") # Table 2: theta5 = 436 L (SE 137, RSE 31.4%)
     ld1 <- log(0.16)
     label("Duration of the zero-order release into the buccal depot D1 (h)") # Table 2: theta6 = 0.16 h (SE 0.0473, RSE 29.6%)
-    lka2 <- log(0.399)
+    lka_depot2 <- log(0.399)
     label("First-order absorption rate constant from the swallowed depot Ka2 (1/h)") # Table 2: theta7 = 0.399 1/h (SE 0.0677, RSE 17.0%)
     logitfdepot <- logit(0.86)
     label("Fraction of the dose passing through the buccal depot Bio (unitless)") # Table 2: theta8 = 86% (SE 0.0488, RSE 5.67%)
@@ -221,7 +221,7 @@ Gasthuys_2018_desmopressin_piglet <- function() {
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
     d1 <- exp(ld1 + etald1)
-    ka2 <- exp(lka2)
+    ka_depot2 <- exp(lka_depot2)
     tlag <- exp(ltlag)
     fdepot <- expit(logitfdepot + etalogitfdepot)
 
@@ -243,8 +243,8 @@ Gasthuys_2018_desmopressin_piglet <- function() {
     #               delay and empties first-order at Ka2.
     # ----------------------------------------------------------------
     d/dt(depot) <- -ka * depot
-    d/dt(depot2) <- -ka2 * depot2
-    d/dt(central) <- ka * depot + ka2 * depot2 -
+    d/dt(depot2) <- -ka_depot2 * depot2
+    d/dt(central) <- ka * depot + ka_depot2 * depot2 -
       kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 

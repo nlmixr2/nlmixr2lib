@@ -18,9 +18,9 @@ Kim_2019_tacrolimus <- function() {
 
   paper_specific_parameters <- c(
     "lehc",
-    "lk32",
-    "lk56",
-    "lk65",
+    "lk21",
+    "lk12_mpa",
+    "lk21_mpa",
     "lk90",
     "lmtime1",
     "lmtime2"
@@ -117,8 +117,8 @@ Kim_2019_tacrolimus <- function() {
     lka   <- fixed(log(1.78)); label("Tacrolimus absorption rate constant Ka (1/h)")          # Table 2 Ka TAC = 1.78 FIX
     lcl   <- log(21.9);        label("Tacrolimus apparent oral clearance CL/F (L/h)")         # Table 2 CL TAC = 21.9 L/h; Eq. 1
     lvc   <- log(103);         label("Tacrolimus apparent central volume V/F (L)")            # Table 2 V TAC = 103 L
-    lk23  <- log(0.803);       label("Tacrolimus central-to-peripheral rate constant k23 (1/h)") # Table 2 k23 = 0.803 1/h
-    lk32  <- log(0.583);       label("Tacrolimus peripheral-to-central rate constant k32 (1/h)") # Table 2 k32 = 0.583 1/h
+    lk12  <- log(0.803);       label("Tacrolimus central-to-peripheral rate constant k23 (1/h)") # Table 2 k23 = 0.803 1/h
+    lk21  <- log(0.583);       label("Tacrolimus peripheral-to-central rate constant k32 (1/h)") # Table 2 k32 = 0.583 1/h
     ltlag <- fixed(log(0.59)); label("Tacrolimus absorption lag time (h)")                    # Table 2 Lag time = 0.59 FIX
 
     cov_cyp3a5_cl <- 1.49; label("CYP3A5 expresser multiplier on tacrolimus CL/F (unitless)") # Table 2 CYP3A5 on CL TAC = 1.49; Eq. 1
@@ -130,8 +130,8 @@ Kim_2019_tacrolimus <- function() {
     lka_mpa <- fixed(log(2.29)); label("MPA absorption rate constant Ka (1/h)")            # Table 2 Ka MPA = 2.29 FIX
     lcl_mpa <- log(3.27);        label("MPA apparent oral clearance CL/F (L/h)")           # Table 2 CL MPA = 3.27 L/h
     lvc_mpa <- log(23.2);        label("MPA apparent central volume V/F (L)")              # Table 2 V MPA = 23.2 L
-    lk56    <- log(1.75);        label("MPA central-to-peripheral rate constant k56 (1/h)") # Table 2 k56 = 1.75 1/h
-    lk65    <- log(0.0089);      label("MPA peripheral-to-central rate constant k65 (1/h)") # Table 2 k65 = 0.0089 1/h
+    lk12_mpa    <- log(1.75);        label("MPA central-to-peripheral rate constant k56 (1/h)") # Table 2 k56 = 1.75 1/h
+    lk21_mpa    <- log(0.0089);      label("MPA peripheral-to-central rate constant k65 (1/h)") # Table 2 k65 = 0.0089 1/h
     fm_mpag  <- fixed(0.85);      label("Fraction of MPA metabolism forming MPAG; fMPA (fraction)")   # Table 2 f MPA = 0.85 FIX
     cov_ugt2b7_k59 <- 0.812;       label("UGT2B7 rs7439366 T-carrier multiplier on AcMPAG formation rate constant k59 (unitless)") # Table 2 UGT2B7 on k59 = 0.812
 
@@ -166,15 +166,15 @@ Kim_2019_tacrolimus <- function() {
   model({
     ka   <- exp(lka)
     vc   <- exp(lvc + etalvc)
-    k23  <- exp(lk23)
-    k32  <- exp(lk32)
+    k12  <- exp(lk12)
+    k21  <- exp(lk21)
     tlag <- exp(ltlag)
 
     ka_mpa <- exp(lka_mpa)
     cl_mpa <- exp(lcl_mpa + etalcl_mpa)
     vc_mpa <- exp(lvc_mpa + etalvc_mpa)
-    k56    <- exp(lk56)
-    k65    <- exp(lk65)
+    k12_mpa    <- exp(lk12_mpa)
+    k21_mpa    <- exp(lk21_mpa)
 
     vc_mpag <- exp(lvc_mpag) * cov_slco1b3_vc_mpag^SNP_SLCO1B3_RS4149117_T_CARRIER
     k70     <- exp(lk70)
@@ -213,13 +213,13 @@ Kim_2019_tacrolimus <- function() {
     k84_eff <- kehc * empty_on
 
     d/dt(depot)       <- -ka * depot
-    d/dt(central)     <- ka * depot - kel * central - k23 * central + k32 * peripheral1
-    d/dt(peripheral1) <- k23 * central - k32 * peripheral1
+    d/dt(central)     <- ka * depot - kel * central - k12 * central + k21 * peripheral1
+    d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     lag(depot)        <- tlag
 
     d/dt(depot_mpa)       <- -ka_mpa * depot_mpa + k84_eff * gallbladder
-    d/dt(central_mpa)     <- ka_mpa * depot_mpa - k56 * central_mpa + k65 * peripheral1_mpa - k57 * central_mpa - k59 * central_mpa
-    d/dt(peripheral1_mpa) <- k56 * central_mpa - k65 * peripheral1_mpa
+    d/dt(central_mpa)     <- ka_mpa * depot_mpa - k12_mpa * central_mpa + k21_mpa * peripheral1_mpa - k57 * central_mpa - k59 * central_mpa
+    d/dt(peripheral1_mpa) <- k12_mpa * central_mpa - k21_mpa * peripheral1_mpa
 
     d/dt(central_mpag) <- k57 * central_mpa - k70 * central_mpag - k78 * central_mpag
     d/dt(gallbladder)  <- k78 * central_mpag - k84_eff * gallbladder

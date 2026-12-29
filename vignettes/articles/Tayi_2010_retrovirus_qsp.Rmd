@@ -89,12 +89,12 @@ table below collects the complete parameter and equation provenance.
 
 | Model element | Value | Units | Source location |
 |---|---|---|---|
-| `lkde` ($k_{\text{de}}$) | `log(0.112)` | 1/h | Table I (p. 206); Results p. 201 (Fig. 2, $t_{1/2} = 6.2\text{ h}$) |
-| `lkb` ($K_{\text{b}}$) | `log(3.38e-8)` | cm^3/(cell*h) | Table I (p. 206); Results p. 201 (Fig. 2, $X_{\text{avg}} = 1.19\times 10^6\text{ cells/cm}^3$) |
-| `lkdi` ($k_{\text{di}}$) | `log(0.0012)` | 1/h | Table I (p. 206); Results p. 202 (Fig. 3, $t_{1/2} \approx 600\text{ h}$) |
+| `lkdeg_medium_vector` ($k_{\text{de}}$) | `log(0.112)` | 1/h | Table I (p. 206); Results p. 201 (Fig. 2, $t_{1/2} = 6.2\text{ h}$) |
+| `lk_binding_vector` ($K_{\text{b}}$) | `log(3.38e-8)` | cm^3/(cell*h) | Table I (p. 206); Results p. 201 (Fig. 2, $X_{\text{avg}} = 1.19\times 10^6\text{ cells/cm}^3$) |
+| `lkdeg_intracellular_vector` ($k_{\text{di}}$) | `log(0.0012)` | 1/h | Table I (p. 206); Results p. 202 (Fig. 3, $t_{1/2} \approx 600\text{ h}$) |
 | `ltau_traff` ($\tau$) | `log(11.2)` | h | Table I (p. 206); Results p. 202 (Fig. 4) |
 | `lkn` ($k_{\text{n}}$, fixed) | `fixed(log(0.067))` | 1/h | Table I (p. 206); Eq. 23 (p. 202), $\ln(2)/(t_{\text{d}}/2)$ with $t_{\text{d}} = 20.8\text{ h}$ |
-| `lmu` ($\mu$, fixed) | `fixed(log(0.033))` | 1/h | Table I (p. 206), $\ln(2)/t_{\text{d}}$ with $t_{\text{d}} = 20.8\text{ h}$ |
+| `lkgrow` ($\mu$, fixed) | `fixed(log(0.033))` | 1/h | Table I (p. 206), $\ln(2)/t_{\text{d}}$ with $t_{\text{d}} = 20.8\text{ h}$ |
 | `ldiam_v` ($d_{\text{v}}$, fixed) | `fixed(log(1.15e-5))` | cm | Results p. 201 (TEM mean diameter 115 nm) |
 | `ldiff_v` ($D_{\text{v}}$, fixed) | `fixed(log(1.98e-4))` | cm^2/h | Results p. 201 (Stokes-Einstein Eq. 20 at 310 K) |
 | `density_vector` ($\rho_{\text{v}}$, fixed) | `fixed(1.16)` | g/cm^3 | Results p. 201 (Fassati and Goff 1999) |
@@ -166,7 +166,7 @@ sim_zero <- solve_protocol(
   seq(0, 72, by = 2),
   overrides = list(vm_init = 0)
 )
-mu_val <- exp(ui$theta[["lmu"]])
+mu_val <- exp(ui$theta[["lkgrow"]])
 cf_exact <- ui$theta[["cf_init"]] * exp(mu_val * sim_zero$time)
 rel_err_zero <- max(abs(sim_zero$cells_free / cf_exact - 1))
 stopifnot(
@@ -216,9 +216,9 @@ stopifnot(
 sim_cons <- solve_protocol(
   seq(0, 24, by = 1),
   overrides = list(
-    lkde = log(1e-12),
-    lkdi = log(1e-12),
-    lmu = log(1e-12),
+    lkdeg_medium_vector = log(1e-12),
+    lkdeg_intracellular_vector = log(1e-12),
+    lkgrow = log(1e-12),
     use_ctmax = 0
   )
 )
@@ -261,9 +261,9 @@ intermediates in serum-starved cells transferred to serum-containing medium at
 \approx 578\text{ h}$) against hypothetical half-lives of 20.8 h and 6.2 h.
 
 ```{r figure-2-3, fig.width = 8, fig.height = 3.6}
-kde_val <- exp(ui$theta[["lkde"]])
-kb_val <- exp(ui$theta[["lkb"]])
-kdi_val <- exp(ui$theta[["lkdi"]])
+kde_val <- exp(ui$theta[["lkdeg_medium_vector"]])
+kb_val <- exp(ui$theta[["lk_binding_vector"]])
+kdi_val <- exp(ui$theta[["lkdeg_intracellular_vector"]])
 
 # Figure 2 (Eq. 22)
 t2 <- seq(0, 14, by = 0.25)
@@ -553,20 +553,20 @@ percentage change in `% Gene transfer` (Eq. 25) divided by 10%, for both stable
 
 ```{r figure-8, fig.width = 7, fig.height = 4.2}
 param_map <- c(
-  kde = "lkde",
-  Kb = "lkb",
-  kdi = "lkdi",
+  kdeg_medium_vector = "lkdeg_medium_vector",
+  Kb = "lk_binding_vector",
+  kdeg_intracellular_vector = "lkdeg_intracellular_vector",
   tau = "ltau_traff",
   kn = "lkn"
 )
 
 sens_df <- dplyr::bind_rows(lapply(c(0.0012, 0.107), function(kdi_case) {
-  base_s <- solve_protocol(c(0, 24, 96), overrides = list(lkdi = log(kdi_case)))
+  base_s <- solve_protocol(c(0, 24, 96), overrides = list(lkdeg_intracellular_vector = log(kdi_case)))
   base_gt <- base_s$pct_gene_transfer[nrow(base_s)]
   dplyr::bind_rows(lapply(names(param_map), function(lbl) {
     pnm <- param_map[[lbl]]
-    p_base <- if (pnm == "lkdi") log(kdi_case) else ui$theta[[pnm]]
-    ov <- list(lkdi = log(kdi_case))
+    p_base <- if (pnm == "lkdeg_intracellular_vector") log(kdi_case) else ui$theta[[pnm]]
+    ov <- list(lkdeg_intracellular_vector = log(kdi_case))
     ov[[pnm]] <- p_base + log(1.10)
     s1 <- solve_protocol(c(0, 24, 96), overrides = ov)
     gt1 <- s1$pct_gene_transfer[nrow(s1)]
@@ -581,14 +581,14 @@ sens_df <- dplyr::bind_rows(lapply(c(0.0012, 0.107), function(kdi_case) {
 # Verify every sensitivity bar matches Figure 8 (p. 206) in sign and magnitude
 fig8_ref <- tibble::tribble(
   ~kdi_case,                  ~parameter, ~published_sens,
-  "Stable (kdi = 0.0012 /h)", "kde",      -0.58,
+  "Stable (kdi = 0.0012 /h)", "kdeg_medium_vector",      -0.58,
   "Stable (kdi = 0.0012 /h)", "Kb",        0.23,
-  "Stable (kdi = 0.0012 /h)", "kdi",      -0.02,
+  "Stable (kdi = 0.0012 /h)", "kdeg_intracellular_vector",      -0.02,
   "Stable (kdi = 0.0012 /h)", "tau",      -0.35,
   "Stable (kdi = 0.0012 /h)", "kn",        0.34,
-  "Labile (kdi = 0.107 /h)",  "kde",      -0.84,
+  "Labile (kdi = 0.107 /h)",  "kdeg_medium_vector",      -0.84,
   "Labile (kdi = 0.107 /h)",  "Kb",        0.16,
-  "Labile (kdi = 0.107 /h)",  "kdi",      -0.95,
+  "Labile (kdi = 0.107 /h)",  "kdeg_intracellular_vector",      -0.95,
   "Labile (kdi = 0.107 /h)",  "tau",      -1.03,
   "Labile (kdi = 0.107 /h)",  "kn",        0.69
 ) |>

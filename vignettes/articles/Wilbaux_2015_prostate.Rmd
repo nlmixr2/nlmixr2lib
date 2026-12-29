@@ -67,7 +67,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | `k0` (linear)       | `K0` (CTC zero-order production) | 308 (CTC/day/AU) | `THETA(11)` = 3.08E+02 |
 | `lag5` (linear)     | `LS` (CTC cell lifespan)       | 57.7 (day) | `THETA(12)` = 5.77E+01 |
 | `lovdp`             | `OVDP` (NB overdispersion)     | 4.89 (unitless) | `THETA(13)` = 4.89E+00 |
-| `lw1`               | `W1` (PSA log-residual SD)     | 0.300 (log scale) | `THETA(14)` = 3.00E-01 |
+| `lsd_log_psa`               | `W1` (PSA log-residual SD)     | 0.300 (log scale) | `THETA(14)` = 3.00E-01 |
 | `etalk1 .. etalpsa0` block | BLOCK(9) on Kc/Kh/A50c/A50h/KoutLV/SFLV/KinPSA/KoutPSA/PSA0 | 9-element correlated $OMEGA | `$OMEGA BLOCK(9)` rows OMEGA(2..10) |
 | `etak0 + etalag5` block | BLOCK(2) on K0 / LS (linear-scale additive) | (1430, 294, 61.9) | `$OMEGA BLOCK(2)` rows OMEGA(11..12) |
 | `etalovdp`          | Diagonal $OMEGA on OVDP        | 2.25 | `$OMEGA(13,13)` |

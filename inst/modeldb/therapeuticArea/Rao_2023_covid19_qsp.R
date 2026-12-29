@@ -104,8 +104,8 @@ Rao_2023_covid19_qsp <- function() {
   )
   paper_specific_parameters <- c(
     "b_n",
-    "k_i",
-    "k_v"
+    "slope_logsense_infected",
+    "slope_logsense_virus"
   )
 
   units <- list(
@@ -407,8 +407,8 @@ Rao_2023_covid19_qsp <- function() {
     km_damage_ifng <- 5.32224e4  ; label("EC50 for IFN-g-induced alveolar damage (pmol)")                          # PAR km_damage_IFNg
 
     # ---- Log-sensing innate activation (Rao 2023 Methods; Suppl. Eq. 7-9)
-    k_v   <- 3e-3   ; label("Log-sensing weight of viable virus on innate-cell activation (unitless)")             # PAR k_v
-    k_i   <- 3e-4   ; label("Log-sensing weight of infected cells on innate-cell activation (unitless)")           # PAR k_I
+    slope_logsense_virus   <- 3e-3   ; label("Log-sensing weight of viable virus on innate-cell activation (unitless)")             # PAR k_v
+    slope_logsense_infected   <- 3e-4   ; label("Log-sensing weight of infected cells on innate-cell activation (unitless)")           # PAR k_I
     k_dat <- 3e-5   ; label("Log-sensing weight of damaged alveolar cells on innate-cell activation (unitless)")   # PAR k_dAT
 
     # ---- Dendritic cells (Suppl. Eq. 7) ---------------------------------
@@ -768,7 +768,7 @@ Rao_2023_covid19_qsp <- function() {
     # 4. Innate immune cells (Suppl. Eq. 7-9)
     # =====================================================================
     # Log-sensing (Weber-Fechner) antigen term shared by DC, M1 and N.
-    logsense <- k_v * log(1 + V) + k_i * log(1 + I) +
+    logsense <- slope_logsense_virus * log(1 + V) + slope_logsense_infected * log(1 + I) +
       k_dat * log(dAT1 + dAT2)
 
     act_pDC_TNFa  <- k_dc_tnfa * (TNFa / (km_dc_tnfa + TNFa))

@@ -199,7 +199,7 @@ Huang_2026_cholecalciferol_pbpk <- function() {
     # ---------------------------------------------------------------
     lpc_liver_25d3 <- fixed(log(1))
     label("25(OH)D3 liver:venous-blood partition coefficient Kp25l (unitless)")  # Muhamad 2025 Table S4: Kp25l = 1
-    lc50 <- fixed(log(86.3))
+    lec50_cl <- fixed(log(86.3))
     label("25(OH)D3 concentration at half-maximum clearance rate C50 (nmol/L)")  # Muhamad 2025 Table S4: C50 = 86.3 nmol/L
     lhill <- fixed(log(5.64))
     label("Hill exponent of the sigmoidal 25(OH)D3 clearance (unitless)")  # Muhamad 2025 Table S4: gamma = 5.64
@@ -263,7 +263,7 @@ Huang_2026_cholecalciferol_pbpk <- function() {
     pc_other <- exp(lpc_other)
     pc_liver_25d3 <- exp(lpc_liver_25d3)
     pc_other_25d3 <- exp(lpc_other_25d3 + etalpc_other_25d3)
-    c50 <- exp(lc50)
+    ec50_cl <- exp(lec50_cl)
     hill <- exp(lhill)
 
     # Huang 2026 Section 2.4: every lumped volume is directly proportional
@@ -283,7 +283,7 @@ Huang_2026_cholecalciferol_pbpk <- function() {
     #    formation at the measured baseline. The factor 1/Fm = 3 restores
     #    the vitamin D3 production that forms that much 25(OH)D3.
     # =================================================================
-    endog <- clmax * D25OH_BL^hill / (c50^hill + D25OH_BL^hill) *
+    endog <- clmax * D25OH_BL^hill / (ec50_cl^hill + D25OH_BL^hill) *
       D25OH_BL / fm_25d3
 
     # =================================================================
@@ -315,7 +315,7 @@ Huang_2026_cholecalciferol_pbpk <- function() {
     c25_venous <- venous_25d3 / v_venous
     c25_arterial <- arterial_25d3 / v_arterial
 
-    cl_25d3 <- clmax * c25_liver^hill / (c50^hill + c25_liver^hill)
+    cl_25d3 <- clmax * c25_liver^hill / (ec50_cl^hill + c25_liver^hill)
 
     d/dt(venous_25d3) <- q_liver * c25_liver + q_other * c25_other -
       q_co * c25_venous

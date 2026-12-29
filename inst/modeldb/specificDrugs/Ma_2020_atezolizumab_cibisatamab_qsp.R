@@ -43,7 +43,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
   covariateData <- list()
 
   paper_specific_parameters <- c(
-    "a2",
+    "coef_activation_exponent_deg2",
     "c_max",
     "cea_cd3_50",
     "k_c_btreg",
@@ -52,9 +52,10 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     "koff_pd1_apd1",
     "koff_pdl1_apdl1",
     "n_cea_cd3",
-    "sa_cell",
+    "a_cancer_cell_tcesyn",
     "vol_v_c",
-    "vol_v_p"
+    "vol_v_p",
+    "coef_activation_exponent_deg4"
   )
 
   compartmentData <- list(
@@ -534,9 +535,9 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     k_treg <- fixed(1); label("Rate of Teff inhibition by Treg (1/day)")  # Table S3 'Rate of Teff inhibition by Treg' = 1 1/day (range 0.1-1); SBML deposit carries 2
     a0 <- fixed(0.692556926728); label("Coefficient a0 of the polynomial m(N_aT) in the T cell activation fraction (unitless)")  # SBML a0 = 0.6925569267 dimensionless
     a1 <- fixed(-0.0961148357298); label("Coefficient a1 of the polynomial m(N_aT) in the T cell activation fraction (unitless)")  # SBML a1 = -0.09611483573 dimensionless
-    a2 <- fixed(0.00863812431352); label("Coefficient a2 of the polynomial m(N_aT) in the T cell activation fraction (unitless)")  # SBML a2 = 0.008638124314 dimensionless
+    coef_activation_exponent_deg2 <- fixed(0.00863812431352); label("Coefficient a2 of the polynomial m(N_aT) in the T cell activation fraction (unitless)")  # SBML a2 = 0.008638124314 dimensionless
     a3 <- fixed(-0.000403990701606); label("Coefficient a3 of the polynomial m(N_aT) in the T cell activation fraction (unitless)")  # SBML a3 = -0.0004039907016 dimensionless
-    a4 <- fixed(7.59161205e-06); label("Coefficient a4 of the polynomial m(N_aT) in the T cell activation fraction (unitless)")  # SBML a4 = 7.59161205e-06 dimensionless
+    coef_activation_exponent_deg4 <- fixed(7.59161205e-06); label("Coefficient a4 of the polynomial m(N_aT) in the T cell activation fraction (unitless)")  # SBML a4 = 7.59161205e-06 dimensionless
     n_t0_clones <- fixed(100); label("Number of self-antigen-specific Treg clones (unitless)")  # SBML n_T0_clones = 100 dimensionless
     q_t0_in <- fixed(356.645243594); label("Rate of naive Treg entry into the lymph node per clone (count/day)")  # SBML Q_T0_in = 356.6452436 cell/day
     q_t0_out <- fixed(1.13); label("Rate of naive T cell transport out of the LN (Germain 2012) (1/day)")  # SBML Q_T0_out = 1.13 1/day
@@ -625,7 +626,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     gamma_ln_cibis <- fixed(0.2); label("Fraction of the lymph node volume available to cibisatamab (unitless)")  # SBML gamma_LN_cibis = 0.2 dimensionless
     dt_syn <- fixed(3e-08); label("Gap between the two cell membranes in the TCE synapse (dm)")  # SBML dT_syn = 3 nanometer
     sa_tcell <- fixed(1.5131041193e-08); label("T cell surface area (dm^2)")  # SBML SA_Tcell = 151.3104119 micrometer^2
-    sa_cell <- fixed(1.0636176088e-07); label("Cancer cell surface area (dm^2)")  # SBML SA_cell = 1063.617609 micrometer^2
+    a_cancer_cell_tcesyn <- fixed(1.0636176088e-07); label("Cancer cell surface area (dm^2)")  # SBML SA_cell = 1063.617609 micrometer^2
     kon_cd3_cibis <- fixed(1.434705461e-15); label("kon of CD3-cibisatamab binding (L/(count*day))")  # SBML kon_CD3_cibis = 10000 1/(molarity*second)
     kon_cea_cibis <- fixed(1.434705461e-16); label("kon of CEA-cibisatamab binding (L/(count*day))")  # SBML kon_CEA_cibis = 1000 1/(molarity*second)
     koff_cd3_cibis <- fixed(64.8); label("koff of CD3-cibisatamab binding (1/day)")  # SBML koff_CD3_cibis = 0.00075 1/second
@@ -765,7 +766,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     H_CEA_C1_T1 <- ((x_TCEsyn_T1_C1_CEA_cibis_CEA_CD3/cea_cd3_50))^n_cea_cd3/(((x_TCEsyn_T1_C1_CEA_cibis_CEA_CD3/cea_cd3_50))^n_cea_cd3+1)
     H_CEA_C1_T0 <- ((x_TCEsyn_T0_C1_CEA_cibis_CEA_CD3/cea_cd3_50))^n_cea_cd3/(((x_TCEsyn_T0_C1_CEA_cibis_CEA_CD3/cea_cd3_50))^n_cea_cd3+1)
     R_Tcell <- (((k_c_t1*x_V_T_T1*x_V_T_C1)/(C_total+T_total+1))*(1-H_PD1_C1))+(((k_c_btcell*x_V_T_T1*x_V_T_C1)/(C_total+T_total+1))*H_CEA_C1_T1)+(((k_c_btcell*x_V_T_T1*x_V_T_C1)/(C_total+T_total+1))*H_CEA_C1_T0)
-    m <- a0+(a1*N_aT)+(a2*(N_aT)^2)+(a3*(N_aT)^3)+(a4*(N_aT)^4)
+    m <- a0+(a1*N_aT)+(coef_activation_exponent_deg2*(N_aT)^2)+(a3*(N_aT)^3)+(coef_activation_exponent_deg4*(N_aT)^4)
     k <- -log((((exp(N_aT)-1)/((2*exp(N_aT))-1))/(1-exp((-N_aT)))))
     F_T1_act <- x_V_LN_aT1*(1-((1-exp((-N_aT)))*exp(((-k)*((((k_ratio_1*x_V_LN_aT1)/((H_mAPC*x_V_LN_nT1)+1e-09))/((2*exp(N_aT))-1)))^m))))
     F_T0_act <- x_V_LN_aT0*(1-((1-exp((-N_aT)))*exp(((-k)*((((k_ratio_0*x_V_LN_aT0)/((H_APC*x_V_LN_nT0)+1e-09))/((2*exp(N_aT))-1)))^m))))
@@ -979,9 +980,9 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     q_syn_T1_APC_PD1(0) <- (t_pd1_total/a_t_cell)*m_syn_T1_APC
     q_syn_T1_APC_PDL1(0) <- (apc_pdl1_total/a_apc)*m_syn_T1_APC
     q_syn_T1_APC_PDL2(0) <- ((apc_pdl1_total*r_pdl2apc)/a_apc)*m_syn_T1_APC
-    q_TCEsyn_T1_C1_CEA(0) <- (c1_cea_total/sa_cell)*m_TCEsyn_T1_C1
+    q_TCEsyn_T1_C1_CEA(0) <- (c1_cea_total/a_cancer_cell_tcesyn)*m_TCEsyn_T1_C1
     q_TCEsyn_T1_C1_CD3(0) <- (t1_cd3_total/sa_tcell)*m_TCEsyn_T1_C1
-    q_TCEsyn_T0_C1_CEA(0) <- (c1_cea_total/sa_cell)*m_TCEsyn_T0_C1
+    q_TCEsyn_T0_C1_CEA(0) <- (c1_cea_total/a_cancer_cell_tcesyn)*m_TCEsyn_T0_C1
     q_TCEsyn_T0_C1_CD3(0) <- (t0_cd3_total/sa_tcell)*m_TCEsyn_T0_C1
 
     # ---- outputs ----

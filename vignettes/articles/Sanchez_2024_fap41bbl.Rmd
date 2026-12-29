@@ -72,7 +72,7 @@ Supplementary Material; "Table S1" = Supplementary Table S1.
 | `lvmax` (MM max rate) | 0.455 ug/h | Table S1 (Micallef 2020) |
 | `lkm` (MM constant) | 5.18 ug/mL | Table S1 (Micallef 2020) |
 | IIV (Vc,CL),(Vmax,Km),Vp | see `ini()` | S1 code (virtual-patient `mvrnorm`) |
-| `kain` / `kout` (tumor uptake) | 0.06 / 0.137 /h | Table S1 (2.2:1 plasma:tumor) |
+| `k_central_tumor` / `kout` (tumor uptake) | 0.06 / 0.137 /h | Table S1 (2.2:1 plasma:tumor) |
 | `koff_fap` / `kon_fap` | 0.1 /h / (0.1/0.7) /(nM*h) | Table S1 (KD,FAP = 0.7 nM) |
 | `koff_41bb` / `kon_41bb` | 0.1 /h / 0.5 /(nM*h) | Table S1 (KD,4-1BB = 0.2 nM) |
 | `four1bb_per_tcell` | 150 receptors/cell | Table S1 |

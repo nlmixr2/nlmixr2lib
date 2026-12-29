@@ -107,8 +107,8 @@ knitr::kable(trace, caption = "Fixed parameters and their sources (Table S1 / MA
 |---|---|
 | Four-compartment layout (Body Blood, Thyroid, Liver, RB), tissue blood + tissue proper split | Methods 'Model structure'; Figure 1A; Table S4 |
 | Reversible TH-THBP binding (mass action; second-order association, first-order dissociation) | Methods 'Kinetic processes'; Figure 1B; Table S4 |
-| Zero-order thyroidal T4/T3 release (`k20`, `k22`); first-order tissue influx/efflux and metabolism | Methods 'Kinetic processes'; Table S1 footnotes p-dd |
-| EDC X: TBG/TTR binding, zero-order production (`k36`), first-order clearance (`k37`) | Methods 'Modeling the effect of EDCs'; Table S4 |
+| Zero-order thyroidal T4/T3 release (`ksyn_thyroid_t4`, `k22`); first-order tissue influx/efflux and metabolism | Methods 'Kinetic processes'; Table S1 footnotes p-dd |
+| EDC X: TBG/TTR binding, zero-order production (`r_xb`), first-order clearance (`kel_xb`) | Methods 'Modeling the effect of EDCs'; Table S4 |
 | Binding-protein mass-conservation equations for Liver-blood free TBG/TTR/ALB | Table S4 (Derived Variables) |
 | All ODEs and parameter values | `TH_PBK_Nonspatial_ODE.m`, `TH_PBK_Nonspatial_CMD.m`; Tables S1-S4 |
 
@@ -257,19 +257,19 @@ unchanged. Figure 5B/5C: a TBG-binding X whose free concentration equals basal
 free T4 (15 pM) drops Total T4 by 12.4% and Total T3 by 12.63%, with negligible
 change in free hormones.
 
-The EDC is driven by zero-order production `k36` and first-order clearance
-`k37`; at steady state the free-X concentration is `k36 / (k37 * VB)`. We pick a
-fast-turnover X (so the EDC equilibrates quickly) with `k36` set to reach a
+The EDC is driven by zero-order production `r_xb` and first-order clearance
+`kel_xb`; at steady state the free-X concentration is `k36 / (k37 * VB)`. We pick a
+fast-turnover X (so the EDC equilibrates quickly) with `r_xb` set to reach a
 free-X concentration of 15 pM, and give it the same TBG dissociation rate as T4
 (`k43 = 0.018`).
 
 ```{r edc}
 VB <- 2.224808 # Body Blood plasma volume (L); = VPC*BW - VTB - VRBB - VLB
-k37 <- 1e-2
-k36 <- 15 * k37 * VB # gives steady-state free X = 15 pM
+kel_xb <- 1e-2
+r_xb <- 15 * kel_xb * VB # gives steady-state free X = 15 pM
 edc <- as.data.frame(rxode2::rxSolve(
   mod, ev,
-  params = c(k36 = k36, k37 = k37, k43 = 0.018, k39 = 0),
+  params = c(r_xb = r_xb, kel_xb = kel_xb, koff_x_tbg = 0.018, koff_x_ttr = 0),
   atol = 1e-10, rtol = 1e-8
 ))
 e <- edc[nrow(edc), ]

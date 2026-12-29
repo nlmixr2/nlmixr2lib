@@ -86,7 +86,7 @@ Jayachandran_2015_mercaptopurine <- function() {
     label("6-MP gut absorption rate (1/day)") # Table 2 kab = 4.2 /day
     lkel <- fixed(log(3.8))
     label("6-MP plasma elimination rate (1/day)") # Table 2 kel = 3.8 /day
-    lkcm <- fixed(log(39.4))
+    lvmax_central_rbc_tgn <- fixed(log(39.4))
     label("Maximum 6-MP to 6-TGN conversion rate (pmol/day)") # Table 2 kcm = 39.4
     km_tgn <- fixed(15.11)
     label("Michaelis-Menten constant for 6-TGN conversion (pmol)") # Table 2 K = 15.11
@@ -99,7 +99,7 @@ Jayachandran_2015_mercaptopurine <- function() {
     # natural-scale prior variance Var(kcm) = 382 at mean 39.4; converted to the
     # log scale by the log-normal moment relation omega^2 = ln(1 + Var/mean^2) =
     # ln(1 + 382/39.4^2) = 0.22.
-    etalkcm ~ 0.22 # Table 2 'kcm' prior Var = 382 -> log-scale omega^2 = 0.22
+    etalvmax_central_rbc_tgn ~ 0.22 # Table 2 'kcm' prior Var = 382 -> log-scale omega^2 = 0.22
 
     # Additive residual error on the 6-TGN observation. The paper assumes
     # additive, normally distributed measurement error (Eqs 3-4) but reports no
@@ -112,7 +112,7 @@ Jayachandran_2015_mercaptopurine <- function() {
   model({
     ka <- exp(lka)
     kel <- exp(lkel)
-    kcm <- exp(lkcm + etalkcm)
+    vmax_central_rbc_tgn <- exp(lvmax_central_rbc_tgn + etalvmax_central_rbc_tgn)
 
     # 6-MP metabolism (Eq 7). 6-MP is absorbed from the gut into plasma,
     # eliminated by hepatic clearance, and converted intracellularly
@@ -120,8 +120,8 @@ Jayachandran_2015_mercaptopurine <- function() {
     # from red cells. The TPMT effect (Eqs 8-9, kcm = kcm_max*(1 - e/emax)) is
     # absorbed into the estimated kcm; see vignette.
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - kel * central - kcm * central / (km_tgn + central)
-    d/dt(rbc_tgn) <- vcm * kcm * central / (km_tgn + central) - kel_rbc_tgn * rbc_tgn
+    d/dt(central) <- ka * depot - kel * central - vmax_central_rbc_tgn * central / (km_tgn + central)
+    d/dt(rbc_tgn) <- vcm * vmax_central_rbc_tgn * central / (km_tgn + central) - kel_rbc_tgn * rbc_tgn
 
     # Observed variable: 6-TGN concentration in peripheral red cells (Table 1,
     # xm; the fitted output in Figs 5, 8, 9).

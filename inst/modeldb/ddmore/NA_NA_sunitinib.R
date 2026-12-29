@@ -24,7 +24,7 @@ NA_NA_sunitinib <- function() {
     "parent_integ",
     "lam_feedback"
   )
-  paper_specific_parameters <- c("llam")
+  paper_specific_parameters <- c("lrbase_lam_feedback")
 
   paper_specific_residual_sds <- c("propSd_Cc_metab")
 
@@ -135,7 +135,7 @@ NA_NA_sunitinib <- function() {
     lpdm <- log(0.129);  label("Decay rate of parent-concentration memory integrator (1/day)")  # MDL parObj POP_pdm
 
     # ----- Lambda-feedback growth-rate state (initial value, growth, offset) -----
-    llam     <- log(0.000193);  label("Initial value of lambda-feedback growth-rate state (1/day)")          # MDL parObj POP_lam
+    lrbase_lam_feedback     <- log(0.000193);  label("Initial value of lambda-feedback growth-rate state (1/day)")          # MDL parObj POP_lam
     llam0    <- log(0.00189);   label("Lambda offset; scales the resistance feedback into tumor growth (1/day)") # MDL parObj POP_lam0
     lalphres <- log(0.0102);    label("Lambda-state self-growth rate (1/day)")                                   # MDL parObj POP_alphres
 
@@ -161,7 +161,7 @@ NA_NA_sunitinib <- function() {
     etalkout_biom4 ~ 0.219;    label("IIV variance on log biomarker-4 Kout (variance = 0.468^2)")  # MDL omega_d4 = 0.468 sd
     etalst1        ~ 0.121;    label("IIV variance on log biomarker-1 baseline setpoint (variance = 0.348^2)")  # MDL omega_st1 = 0.348 sd
     etalpdm        ~ 3.03;     label("IIV variance on log parent-integrator decay rate (variance = 1.74^2; very large -- see vignette Errata)")  # MDL omega_pdm = 1.74 sd
-    etallam        ~ 4.45;     label("IIV variance on log lambda-feedback initial value (variance = 2.11^2; very large -- see vignette Errata)") # MDL omega_lam = 2.11 sd
+    etalrbase_lam_feedback        ~ 4.45;     label("IIV variance on log lambda-feedback initial value (variance = 2.11^2; very large -- see vignette Errata)") # MDL omega_lam = 2.11 sd
     etalpd2        ~ 0.219;    label("IIV variance on log inverse-EC50 for biomarker 2 (variance = 0.468^2)")  # MDL omega_pd2 = 0.468 sd
     etalpd3        ~ 0.976;    label("IIV variance on log inverse-EC50 for biomarker 3 (variance = 0.988^2)")  # MDL omega_pd3 = 0.988 sd
     etalpd4        ~ 0.147;    label("IIV variance on log inverse-EC50 for biomarker 4 (variance = 0.384^2)")  # MDL omega_pd4 = 0.384 sd
@@ -232,7 +232,7 @@ NA_NA_sunitinib <- function() {
 
     pdm     <- exp(lpdm + etalpdm)
     pdr     <- exp(lpdr)
-    lam     <- exp(llam + etallam)
+    rbase_lam_feedback     <- exp(lrbase_lam_feedback + etalrbase_lam_feedback)
     lam0    <- exp(llam0)
     alphres <- exp(lalphres)
 
@@ -308,7 +308,7 @@ NA_NA_sunitinib <- function() {
     biom3(0)        <- stst3
     biom4(0)        <- stst4
     tumor(0)        <- (4.0 / 3.0) * pi_ * exp(x0)^3   # MDL A9 init = (4/3)*3.1416*exp(x0)^3
-    lam_feedback(0) <- lam                              # MDL A13 init = lam (parameter)
+    lam_feedback(0) <- rbase_lam_feedback                              # MDL A13 init = lam (parameter)
     # resistance(0), lat_signal(0), parent_integ(0) default to 0 (MDL init = 0).
 
     # Observations (MDL output1..output7)

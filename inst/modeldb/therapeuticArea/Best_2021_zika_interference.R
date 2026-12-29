@@ -43,7 +43,7 @@ Best_2021_zika_interference <- function() {
 
   paper_specific_compartments <- c("eclipse", "immune")
   paper_specific_parameters <- c(
-    "lt0",
+    "ltarget0",
     "log10v0",
     "b_inoc_v0",
     "lgamma_immune",
@@ -140,7 +140,7 @@ Best_2021_zika_interference <- function() {
     # Best 2021 Table 1, viral interference model (Eqs 2 & 3) column). The
     # 'Variability estimate' column is the random-effect SD (omega); ini()
     # takes the variance, so each eta line is omega^2.
-    lr0 <- log(4.16)
+    lreproduction_basic <- log(4.16)
     label("Basic reproductive ratio R0 (unitless)") # Table 1: R0 = 4.16 (9%)
     ldelta <- log(2.25)
     label("Productively-infected cell death rate delta (1/day)") # Table 1: delta = 2.25 /day (10%)
@@ -157,7 +157,7 @@ Best_2021_zika_interference <- function() {
     label("Eclipse-to-productive transition rate k (1/day)") # footnote: k = 8 /day (fixed)
     lkel_virus <- fixed(log(10))
     label("Free-virus clearance rate c (1/day)") # footnote: c = 10 /day (fixed)
-    lt0 <- fixed(log(1e5))
+    ltarget0 <- fixed(log(1e5))
     label("Initial target-cell density T0 (cells/mL)") # footnote: T(0) = 1e5 cells/mL (fixed)
     ls_immune <- fixed(log(1))
     label("Innate immune production coefficient s (1/day)") # footnote: s = 1 /day (fixed)
@@ -175,7 +175,7 @@ Best_2021_zika_interference <- function() {
     label("Slope of log10(V0) on log10 inoculum dose INOC_LOG10PFU (unitless)") # Derived from Table 1 italic median log10 V0 by dose (1.95,2.92,3.89,4.86 at D=3-6): slope 0.97
 
     # Between-animal variability (omega^2 = reported SD^2; diagonal).
-    etalr0 ~ 0.001089 # Table 1: R0 variability 0.033 -> 0.033^2
+    etalreproduction_basic ~ 0.001089 # Table 1: R0 variability 0.033 -> 0.033^2
     etaldelta ~ 0.004096 # Table 1: delta variability 0.064 -> 0.064^2
     etalp ~ 0.264196 # Table 1: p variability 0.514 -> 0.514^2
     etalgamma_immune ~ 4.4944 # Table 1: gamma variability 2.12 -> 2.12^2
@@ -185,14 +185,14 @@ Best_2021_zika_interference <- function() {
 
   model({
     # Back-transform typical values.
-    R0 <- exp(lr0 + etalr0)
+    R0 <- exp(lreproduction_basic + etalreproduction_basic)
     delta <- exp(ldelta + etaldelta)
     p <- exp(lp + etalp)
     gamma_immune <- exp(lgamma_immune + etalgamma_immune)
     tau_immune <- exp(ltau_immune + etaltau_immune)
     ktr_eclipse <- exp(lktr_eclipse)
     kel_virus <- exp(lkel_virus)
-    T0 <- exp(lt0)
+    T0 <- exp(ltarget0)
     s_immune <- exp(ls_immune)
     alpha_immune <- exp(lalpha_immune)
     k_interference <- exp(lk_interference)

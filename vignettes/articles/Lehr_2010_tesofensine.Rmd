@@ -85,7 +85,7 @@ collects the audit trail in one place.
 | `lkeo`               | log(0.0001) FIX (1/h) | Table I, keo = 0.0001 1/h FIX from sensitivity-analysis plateau |
 | `lemax`              | log(1.46) (\|Emax\| = 1.46; sign applied in model()) | Table I, E_MAX = -1.46 (RSE 29.3%) |
 | `lec50`              | log(0.0139) (ng/mL)   | Table I, EC50 = 0.0139 ng/mL (RSE 49.6%) |
-| `lkeq`               | log(0.00183) FIX (1/h)| Table I, keq = 0.00183 1/h FIX (literature placebo model, ref 34) |
+| `lkplacebo_onset`               | log(0.00183) FIX (1/h)| Table I, keq = 0.00183 1/h FIX (literature placebo model, ref 34) |
 | `lkel_pla`           | log(0.000473) FIX (1/h) | Table I, kel = 0.000473 1/h FIX (literature placebo model, ref 34) |
 | `lbeta_pla`          | log(1.42) (\|beta\| = 1.42; sign applied in model()) | Table I, beta = -1.42 FIX (literature placebo model, ref 34) |
 | `ldp_rate`           | log(6 / 8766) FIX (points/hour) | Disease Progression and Placebo Effect Model section: 6 ADAS-Cog points/year FIX from ref 26 |

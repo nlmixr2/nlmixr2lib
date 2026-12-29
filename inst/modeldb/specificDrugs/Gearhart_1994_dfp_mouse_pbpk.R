@@ -52,7 +52,7 @@ Gearhart_1994_dfp_mouse_pbpk <- function() {
     "ache_inh_plasma",
     "ache_aged_plasma"
   )
-  paper_specific_parameters <- c("ki")
+  paper_specific_parameters <- c("k_inhibition_ache")
 
   units <- list(
     time = "h",
@@ -256,7 +256,7 @@ Gearhart_1994_dfp_mouse_pbpk <- function() {
     # =====================================================================
     # AChE inhibition kinetics -- Table 3, Mouse column.
     # =====================================================================
-    ki <- fixed(14.16)
+    k_inhibition_ache <- fixed(14.16)
     label("AChE bimolecular inhibition rate constant (1/uM/h)") # Table 3, Enzyme inhibition, mouse = 14.16 (= Table 1 AChE)
     kreg <- fixed(0.016)
     label("AChE regeneration rate constant, inhibited -> free (1/h)") # Table 3, Enzyme regeneration, mouse = 0.016
@@ -378,14 +378,14 @@ Gearhart_1994_dfp_mouse_pbpk <- function() {
     dfp_plasma_uM <- c_venous * 1000 / mw
 
     d/dt(ache_free_brain) <- kdeg_brain * (1 - ache_free_brain) -
-      ki * dfp_brain_uM * ache_free_brain + kreg * ache_inh_brain
-    d/dt(ache_inh_brain) <- ki * dfp_brain_uM * ache_free_brain -
+      k_inhibition_ache * dfp_brain_uM * ache_free_brain + kreg * ache_inh_brain
+    d/dt(ache_inh_brain) <- k_inhibition_ache * dfp_brain_uM * ache_free_brain -
       kreg * ache_inh_brain - kage * ache_inh_brain
     d/dt(ache_aged_brain) <- kage * ache_inh_brain
 
     d/dt(ache_free_plasma) <- kdeg_plasma * (1 - ache_free_plasma) -
-      ki * dfp_plasma_uM * ache_free_plasma + kreg * ache_inh_plasma
-    d/dt(ache_inh_plasma) <- ki * dfp_plasma_uM * ache_free_plasma -
+      k_inhibition_ache * dfp_plasma_uM * ache_free_plasma + kreg * ache_inh_plasma
+    d/dt(ache_inh_plasma) <- k_inhibition_ache * dfp_plasma_uM * ache_free_plasma -
       kreg * ache_inh_plasma - kage * ache_inh_plasma
     d/dt(ache_aged_plasma) <- kage * ache_inh_plasma
 

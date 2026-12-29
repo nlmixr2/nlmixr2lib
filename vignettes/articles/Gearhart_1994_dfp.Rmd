@@ -85,7 +85,7 @@ scanned article. Representative entries (mouse file):
 | Fat:blood partition `pc_fat` | 17.6 | Table 5, DFP fat-blood |
 | Venous-blood DFPase `vmax_venous` / `km_venous` | 79.38 mg/h / 198.7 mg/L | Table 1, Venous blood, mouse |
 | Liver DFPase `vmax_liver` / `km_liver` | 256.58 mg/h / 237.36 mg/L | Table 1, Liver, mouse |
-| AChE inhibition `ki` | 14.16 1/uM/h | Table 1 / Table 3, AChE |
+| AChE inhibition `k_inhibition_ache` | 14.16 1/uM/h | Table 1 / Table 3, AChE |
 | AChE regeneration `kreg` | 0.016 1/h | Table 3, Enzyme regeneration |
 | AChE aging `kage` | 0.297 1/h (mouse) | Table 3, Enzyme aging |
 | AChE degradation brain `kdeg_brain` | 0.010 1/h | Table 3, Enzyme degradation, Brain |

@@ -10,7 +10,7 @@ Farrington_2024_meropenem_rabbit <- function() {
   paper_specific_parameters <- c(
     "e50r",
     "e50s",
-    "hr",
+    "hill_kill_resistant",
     "hs",
     "icr",
     "ics",
@@ -91,7 +91,7 @@ Farrington_2024_meropenem_rabbit <- function() {
     label("Meropenem concentration for 50% maximal kill, resistant subpopulation (mg/L)") # Table 1: E50r 64.19 (95% CrI 37.08-90.19)
     hs <- 1.23
     label("Hill coefficient for killing of the susceptible subpopulation (unitless)") # Table 1: Hs 1.23 (95% CrI 1.23-1.23)
-    hr <- 3.04
+    hill_kill_resistant <- 3.04
     label("Hill coefficient for killing of the resistant subpopulation (unitless)") # Table 1: Hr 3.04 (95% CrI 1.67-3.10)
     popmax <- 40e9
     label("Maximum bacterial density of the rabbit lung POPmax (CFU/g)") # Table 1: POPmax 40x10^9 (95% CrI 35x10^9-41x10^9)
@@ -142,7 +142,7 @@ Farrington_2024_meropenem_rabbit <- function() {
     # resistant subpopulation -- see Errata.
     logistic <- 1.0 - (bact_susceptible + bact_resistant) / popmax
     kill_s <- kks * Ceff^hs / (e50s^hs + Ceff^hs)
-    kill_r <- kkr * Ceff^hr / (e50r^hr + Ceff^hr)
+    kill_r <- kkr * Ceff^hill_kill_resistant / (e50r^hill_kill_resistant + Ceff^hill_kill_resistant)
     d/dt(bact_susceptible) <- kgrow_susceptible * bact_susceptible * logistic - kill_s * bact_susceptible
     d/dt(bact_resistant) <- kgrow_resistant * bact_resistant * logistic - kill_r * bact_resistant
 

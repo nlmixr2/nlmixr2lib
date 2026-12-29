@@ -91,17 +91,17 @@ The regimen enters through three indicators (all 0 = SOF + RBV):
 | $c$ | `lc` = log(14.4) /day | Table 1 |
 | $\delta$ SOF + RBV or SOF + LDV + GS-9451 | `ldelta` = log(0.198) /day | Table 1 |
 | $\delta$ SOF + LDV $\pm$ GS-9669 | `cov_trt_ledipasvir_delta` = log(0.141/0.198) | Table 1 (0.141, p = 0.0025) |
-| $T_{lag}$ | `ltau` = log(0.071) day | Table 1 |
+| $T_{lag}$ | `ltlag_effect` = log(0.071) day | Table 1 |
 | $\alpha$ | `lalpha_r` = log(40) /day, fixed | Table 1 |
-| $\rho$ | `lrho` = log(4.44) /day | Table 1 |
-| $\mu$ | `lmu` = log(0.87) /day | Table 1 |
+| $\rho$ | `lk_assembly_secretion` = log(4.44) /day | Table 1 |
+| $\mu$ | `lkdeg_vrna` = log(0.87) /day | Table 1 |
 | $\kappa$ | `lkappa` = log(1), fixed | Table 1; Methods |
 | $\varepsilon_\alpha$ SOF + RBV / SOF + LDV $\pm$ DAA | `logiteps_alpha` = logit(0.9996); `cov_trt_ledipasvir_eps_alpha` = logit(0.98) - logit(0.9996) | Table 1 |
 | $\varepsilon_s$ SOF + LDV $\pm$ DAA / SOF + RBV | `logiteps_s` = logit(0.997); 0 for SOF + RBV | Table 1; Methods |
 | $p_0$ | `finf0` = 0.01, fixed | Methods; Table 2 |
 | $\lambda$ at $p_0$ = 1% | `llambda_finf` = log(0.166); `cov_trt_radalbuvir_lambda_finf` = log(0.247/0.166); `cov_trt_vedroprevir_lambda_finf` = log(0.217/0.166); 0 for SOF + RBV | Table 2 |
 | $p_I$ (Model 2) | `lfinf_m2` = log(9.5e-7); `cov_trt_radalbuvir_finf_m2` = log(3.5e-7/9.5e-7); `cov_trt_vedroprevir_finf_m2` = log(1.2e-6/9.5e-7) | Table S3 |
-| Between-subject SDs | `etallog10rbase` 0.133, `etalc` 0.919, `etaldelta` 0.608, `etalrho` 0.75, `etalogiteps_alpha` 1.02, `etalogiteps_s` 0.852 (variances are the squares) | Table 1, Variability column |
+| Between-subject SDs | `etallog10rbase` 0.133, `etalc` 0.919, `etaldelta` 0.608, `etalk_assembly_secretion` 0.75, `etalogiteps_alpha` 1.02, `etalogiteps_s` 0.852 (variances are the squares) | Table 1, Variability column |
 | Residual SD on log10 HCV RNA | `fixed(0)` | not reported (see Assumptions) |
 
 ```{r helpers}

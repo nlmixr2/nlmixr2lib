@@ -65,11 +65,12 @@ Tayi_2010_retrovirus_qsp <- function() {
     "g_force",
     "ldiam_v",
     "ldiff_v",
-    "lkdi",
+    "lkdeg_intracellular_vector",
     "t_exp",
     "use_ctmax",
     "visc_m",
-    "vm_init"
+    "vm_init",
+    "lk_binding_vector"
   )
 
   # Protocol settings (g_force, h_vcm, vm_init, cf_init, t_exp, use_ctmax) are
@@ -267,11 +268,11 @@ Tayi_2010_retrovirus_qsp <- function() {
     # Results (pp. 201-202). Fitted by nonlinear least squares /
     # Levenberg-Marquardt in MATLAB; no standard errors were reported.
     # ==================================================================
-    lkde <- log(0.112)
+    lkdeg_medium_vector <- log(0.112)
     label("Extracellular retroviral vector decay rate constant, kde (1/h)") # Table I p. 206 & Results p. 201 (Fig. 2, t1/2 = 6.2 h)
-    lkb <- log(3.38e-8)
+    lk_binding_vector <- log(3.38e-8)
     label("Cell-surface irreversible vector binding rate constant, Kb (cm^3/(cell*h))") # Table I p. 206 & Results p. 201 (Fig. 2, Xavg = 1.19e6 cells/cm^3)
-    lkdi <- log(0.0012)
+    lkdeg_intracellular_vector <- log(0.0012)
     label("Intracellular retroviral vector degradation rate constant, kdi (1/h)") # Table I p. 206 & Results p. 202 (Fig. 3, t1/2 ~= 600 h)
     ltau_traff <- log(11.2)
     label("Cytoplasmic trafficking time for uncoating, reverse transcription and nuclear transport, tau (h)") # Table I p. 206 & Results p. 202 (Fig. 4)
@@ -282,7 +283,7 @@ Tayi_2010_retrovirus_qsp <- function() {
     # ==================================================================
     lkn <- fixed(log(0.067))
     label("Oncovirus nuclear import rate constant, kn = ln(2)/(td/2) with td = 20.8 h (1/h)") # Table I p. 206 & Eq. 23 p. 202
-    lmu <- fixed(log(0.033))
+    lkgrow <- fixed(log(0.033))
     label("Target K562 cell exponential growth rate constant, mu = ln(2)/td with td = 20.8 h (1/h)") # Table I p. 206
 
     # ==================================================================
@@ -323,12 +324,12 @@ Tayi_2010_retrovirus_qsp <- function() {
   })
 
   model({
-    kde <- exp(lkde)
-    kb <- exp(lkb)
-    kdi <- exp(lkdi)
+    kdeg_medium_vector <- exp(lkdeg_medium_vector)
+    k_binding_vector <- exp(lk_binding_vector)
+    kdeg_intracellular_vector <- exp(lkdeg_intracellular_vector)
     tau_traff <- exp(ltau_traff)
     kn <- exp(lkn)
-    mu <- exp(lmu)
+    kgrow <- exp(lkgrow)
     diam_v <- exp(ldiam_v)
     diff_v <- exp(ldiff_v)
 
@@ -368,32 +369,32 @@ Tayi_2010_retrovirus_qsp <- function() {
     mtime(t_exp_ev) <- t_exp
     mtime(tau_ev) <- tau_traff
     exposed <- ifelse(t <= t_exp, 1, 0)
-    vm_wall <- exposed * (a_bot_in * medium_slab1) / (a_bot_out + kb * c_t_bc)
-    j_bot <- kb * c_t_bc * vm_wall
+    vm_wall <- exposed * (a_bot_in * medium_slab1) / (a_bot_out + k_binding_vector * c_t_bc)
+    j_bot <- k_binding_vector * c_t_bc * vm_wall
 
     # Discretized extracellular convection-diffusion-decay PDE (Eqs. 1-3).
     # medium_slab1 borders the target cells (z = 0); medium_slab20 borders
     # the zero-flux air-medium interface (z = h_vcm).
-    d/dt(medium_slab1) <- exposed * (((a_up * medium_slab2 - a_dn * medium_slab1) - j_bot) / dz - kde * medium_slab1)
-    d/dt(medium_slab2) <- exposed * (((a_up * medium_slab3 - a_dn * medium_slab2) - (a_up * medium_slab2 - a_dn * medium_slab1)) / dz - kde * medium_slab2)
-    d/dt(medium_slab3) <- exposed * (((a_up * medium_slab4 - a_dn * medium_slab3) - (a_up * medium_slab3 - a_dn * medium_slab2)) / dz - kde * medium_slab3)
-    d/dt(medium_slab4) <- exposed * (((a_up * medium_slab5 - a_dn * medium_slab4) - (a_up * medium_slab4 - a_dn * medium_slab3)) / dz - kde * medium_slab4)
-    d/dt(medium_slab5) <- exposed * (((a_up * medium_slab6 - a_dn * medium_slab5) - (a_up * medium_slab5 - a_dn * medium_slab4)) / dz - kde * medium_slab5)
-    d/dt(medium_slab6) <- exposed * (((a_up * medium_slab7 - a_dn * medium_slab6) - (a_up * medium_slab6 - a_dn * medium_slab5)) / dz - kde * medium_slab6)
-    d/dt(medium_slab7) <- exposed * (((a_up * medium_slab8 - a_dn * medium_slab7) - (a_up * medium_slab7 - a_dn * medium_slab6)) / dz - kde * medium_slab7)
-    d/dt(medium_slab8) <- exposed * (((a_up * medium_slab9 - a_dn * medium_slab8) - (a_up * medium_slab8 - a_dn * medium_slab7)) / dz - kde * medium_slab8)
-    d/dt(medium_slab9) <- exposed * (((a_up * medium_slab10 - a_dn * medium_slab9) - (a_up * medium_slab9 - a_dn * medium_slab8)) / dz - kde * medium_slab9)
-    d/dt(medium_slab10) <- exposed * (((a_up * medium_slab11 - a_dn * medium_slab10) - (a_up * medium_slab10 - a_dn * medium_slab9)) / dz - kde * medium_slab10)
-    d/dt(medium_slab11) <- exposed * (((a_up * medium_slab12 - a_dn * medium_slab11) - (a_up * medium_slab11 - a_dn * medium_slab10)) / dz - kde * medium_slab11)
-    d/dt(medium_slab12) <- exposed * (((a_up * medium_slab13 - a_dn * medium_slab12) - (a_up * medium_slab12 - a_dn * medium_slab11)) / dz - kde * medium_slab12)
-    d/dt(medium_slab13) <- exposed * (((a_up * medium_slab14 - a_dn * medium_slab13) - (a_up * medium_slab13 - a_dn * medium_slab12)) / dz - kde * medium_slab13)
-    d/dt(medium_slab14) <- exposed * (((a_up * medium_slab15 - a_dn * medium_slab14) - (a_up * medium_slab14 - a_dn * medium_slab13)) / dz - kde * medium_slab14)
-    d/dt(medium_slab15) <- exposed * (((a_up * medium_slab16 - a_dn * medium_slab15) - (a_up * medium_slab15 - a_dn * medium_slab14)) / dz - kde * medium_slab15)
-    d/dt(medium_slab16) <- exposed * (((a_up * medium_slab17 - a_dn * medium_slab16) - (a_up * medium_slab16 - a_dn * medium_slab15)) / dz - kde * medium_slab16)
-    d/dt(medium_slab17) <- exposed * (((a_up * medium_slab18 - a_dn * medium_slab17) - (a_up * medium_slab17 - a_dn * medium_slab16)) / dz - kde * medium_slab17)
-    d/dt(medium_slab18) <- exposed * (((a_up * medium_slab19 - a_dn * medium_slab18) - (a_up * medium_slab18 - a_dn * medium_slab17)) / dz - kde * medium_slab18)
-    d/dt(medium_slab19) <- exposed * (((a_up * medium_slab20 - a_dn * medium_slab19) - (a_up * medium_slab19 - a_dn * medium_slab18)) / dz - kde * medium_slab19)
-    d/dt(medium_slab20) <- exposed * (-(a_up * medium_slab20 - a_dn * medium_slab19) / dz - kde * medium_slab20)
+    d/dt(medium_slab1) <- exposed * (((a_up * medium_slab2 - a_dn * medium_slab1) - j_bot) / dz - kdeg_medium_vector * medium_slab1)
+    d/dt(medium_slab2) <- exposed * (((a_up * medium_slab3 - a_dn * medium_slab2) - (a_up * medium_slab2 - a_dn * medium_slab1)) / dz - kdeg_medium_vector * medium_slab2)
+    d/dt(medium_slab3) <- exposed * (((a_up * medium_slab4 - a_dn * medium_slab3) - (a_up * medium_slab3 - a_dn * medium_slab2)) / dz - kdeg_medium_vector * medium_slab3)
+    d/dt(medium_slab4) <- exposed * (((a_up * medium_slab5 - a_dn * medium_slab4) - (a_up * medium_slab4 - a_dn * medium_slab3)) / dz - kdeg_medium_vector * medium_slab4)
+    d/dt(medium_slab5) <- exposed * (((a_up * medium_slab6 - a_dn * medium_slab5) - (a_up * medium_slab5 - a_dn * medium_slab4)) / dz - kdeg_medium_vector * medium_slab5)
+    d/dt(medium_slab6) <- exposed * (((a_up * medium_slab7 - a_dn * medium_slab6) - (a_up * medium_slab6 - a_dn * medium_slab5)) / dz - kdeg_medium_vector * medium_slab6)
+    d/dt(medium_slab7) <- exposed * (((a_up * medium_slab8 - a_dn * medium_slab7) - (a_up * medium_slab7 - a_dn * medium_slab6)) / dz - kdeg_medium_vector * medium_slab7)
+    d/dt(medium_slab8) <- exposed * (((a_up * medium_slab9 - a_dn * medium_slab8) - (a_up * medium_slab8 - a_dn * medium_slab7)) / dz - kdeg_medium_vector * medium_slab8)
+    d/dt(medium_slab9) <- exposed * (((a_up * medium_slab10 - a_dn * medium_slab9) - (a_up * medium_slab9 - a_dn * medium_slab8)) / dz - kdeg_medium_vector * medium_slab9)
+    d/dt(medium_slab10) <- exposed * (((a_up * medium_slab11 - a_dn * medium_slab10) - (a_up * medium_slab10 - a_dn * medium_slab9)) / dz - kdeg_medium_vector * medium_slab10)
+    d/dt(medium_slab11) <- exposed * (((a_up * medium_slab12 - a_dn * medium_slab11) - (a_up * medium_slab11 - a_dn * medium_slab10)) / dz - kdeg_medium_vector * medium_slab11)
+    d/dt(medium_slab12) <- exposed * (((a_up * medium_slab13 - a_dn * medium_slab12) - (a_up * medium_slab12 - a_dn * medium_slab11)) / dz - kdeg_medium_vector * medium_slab12)
+    d/dt(medium_slab13) <- exposed * (((a_up * medium_slab14 - a_dn * medium_slab13) - (a_up * medium_slab13 - a_dn * medium_slab12)) / dz - kdeg_medium_vector * medium_slab13)
+    d/dt(medium_slab14) <- exposed * (((a_up * medium_slab15 - a_dn * medium_slab14) - (a_up * medium_slab14 - a_dn * medium_slab13)) / dz - kdeg_medium_vector * medium_slab14)
+    d/dt(medium_slab15) <- exposed * (((a_up * medium_slab16 - a_dn * medium_slab15) - (a_up * medium_slab15 - a_dn * medium_slab14)) / dz - kdeg_medium_vector * medium_slab15)
+    d/dt(medium_slab16) <- exposed * (((a_up * medium_slab17 - a_dn * medium_slab16) - (a_up * medium_slab16 - a_dn * medium_slab15)) / dz - kdeg_medium_vector * medium_slab16)
+    d/dt(medium_slab17) <- exposed * (((a_up * medium_slab18 - a_dn * medium_slab17) - (a_up * medium_slab17 - a_dn * medium_slab16)) / dz - kdeg_medium_vector * medium_slab17)
+    d/dt(medium_slab18) <- exposed * (((a_up * medium_slab19 - a_dn * medium_slab18) - (a_up * medium_slab18 - a_dn * medium_slab17)) / dz - kdeg_medium_vector * medium_slab18)
+    d/dt(medium_slab19) <- exposed * (((a_up * medium_slab20 - a_dn * medium_slab19) - (a_up * medium_slab19 - a_dn * medium_slab18)) / dz - kdeg_medium_vector * medium_slab19)
+    d/dt(medium_slab20) <- exposed * (-(a_up * medium_slab20 - a_dn * medium_slab19) / dz - kdeg_medium_vector * medium_slab20)
 
     # Uniform initial viral concentration Vm(0, z) = Vm,0 (Eq. 15, p. 199).
     medium_slab1(0) <- vm_init
@@ -435,22 +436,22 @@ Tayi_2010_retrovirus_qsp <- function() {
     kn_eff <- ifelse(t >= tau_traff, kn, 0)
 
     # Target-cell population balances (Eqs. 4, 6, 14, pp. 197-199).
-    d/dt(cells_free) <- -kb * cells_free * vm_wall +
-      delta1 * kdi * cells_carrying +
-      delta2 * mu * cells_carrying +
-      mu * cells_free
-    d/dt(cells_carrying) <- kb * cells_free * vm_wall -
-      delta1 * kdi * cells_carrying +
-      (1 - delta2) * mu * cells_carrying -
+    d/dt(cells_free) <- -k_binding_vector * cells_free * vm_wall +
+      delta1 * kdeg_intracellular_vector * cells_carrying +
+      delta2 * kgrow * cells_carrying +
+      kgrow * cells_free
+    d/dt(cells_carrying) <- k_binding_vector * cells_free * vm_wall -
+      delta1 * kdeg_intracellular_vector * cells_carrying +
+      (1 - delta2) * kgrow * cells_carrying -
       kn_eff * cells_carrying
-    d/dt(cells_integrated) <- kn_eff * cells_carrying + mu * cells_integrated
+    d/dt(cells_integrated) <- kn_eff * cells_carrying + kgrow * cells_integrated
 
     # Intracellular and integrated viral vector balances (Eqs. 5, 9, 13).
-    d/dt(vec_cyto) <- kb * c_total * vm_wall - kdi * vec_cyto - kn_eff * vec_cyto
-    d/dt(vec_cyto_unint) <- kb * (cells_free + cells_carrying) * vm_wall -
-      kdi * vec_cyto_unint -
+    d/dt(vec_cyto) <- k_binding_vector * c_total * vm_wall - kdeg_intracellular_vector * vec_cyto - kn_eff * vec_cyto
+    d/dt(vec_cyto_unint) <- k_binding_vector * (cells_free + cells_carrying) * vm_wall -
+      kdeg_intracellular_vector * vec_cyto_unint -
       kn_eff * nv * cells_carrying
-    d/dt(vec_integrated) <- kn_eff * vec_cyto + mu * vec_integrated
+    d/dt(vec_integrated) <- kn_eff * vec_cyto + kgrow * vec_integrated
 
     # Initial cell and intracellular-vector conditions (Eqs. 15 and 24).
     cells_free(0) <- cf_init

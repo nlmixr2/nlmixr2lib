@@ -81,7 +81,7 @@ Nielsen_2011_vancomycin <- function() {
     # half-life (Table 1 dynamic-vancomycin column); override via
     # params = list(lke = ...) for a different half-life or to ~ 0
     # (e.g., log(1e-9)) for a static-concentration simulation.
-    lke <- fixed(log(log(2) / 5.1))
+    lkel <- fixed(log(log(2) / 5.1))
     label("Log in vitro kinetic-system elimination rate ke; default ln(2)/5.1 = human half-life; override per experiment (1/h)")  # Table 1: simulated human half-life for vancomycin = 5.1 h
 
     # =============================================================
@@ -113,7 +113,7 @@ Nielsen_2011_vancomycin <- function() {
     kgrow <- exp(lkgrow)
     kdeath  <- exp(lkdeath)
     bmax    <- exp(lbmax)
-    ke      <- exp(lke)
+    kel      <- exp(lkel)
     emax    <- exp(lemax)
     ec50    <- exp(lec50)
     hill    <- exp(lhill)
@@ -127,7 +127,7 @@ Nielsen_2011_vancomycin <- function() {
     effect_pos <- max(effect, 0)
     drug_kill <- emax * effect_pos^hill / (ec50^hill + effect_pos^hill)
 
-    d/dt(central) <- -ke * central - kdeg * central
+    d/dt(central) <- -kel * central - kdeg * central
     d/dt(effect) <- ke0 * central - ke0 * effect
     d/dt(bact_sensitive) <- kgrow * bact_sensitive - (kdeath + drug_kill) * bact_sensitive - ksr * bact_sensitive
     d/dt(bact_resting) <- ksr * bact_sensitive - kdeath * bact_resting

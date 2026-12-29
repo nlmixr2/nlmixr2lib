@@ -111,14 +111,14 @@ Bartelink_2017_rifampicin_mouse <- function() {
     label("Maximum (carrying-capacity) bacterial burden Bmax (CFU)") # S1b Bmax = 7.91 log10 CFU
     kdoi <- fixed(0.042)
     label("Treated-animal immune killing at average incubation thetaKDOI.0 (1/day)") # S1b thetaKDOI.0 = 0.042/day
-    lbaseline <- log(10^7.5)
+    lrbase <- log(10^7.5)
     label("Pre-treatment bacterial burden at start of treatment (CFU)") # Fig 3d start approx 7.5 log10 CFU (grown to near carrying capacity)
 
     # Between-subject / between-study variability. PK: IIV on CL 26% (S1a),
     # omega^2 = ln(1+0.26^2) = 0.0645. PD: Baseline 65% CV, Bmax 172% CV,
     # correlation 74% (S1c), omega^2 = ln(1+CV^2), covariance 0.74*0.593*1.173.
     etalcl ~ 0.0645 # S1a IIV on CL = 26% CV
-    etalbaseline + etalbmax ~ c(0.3524, 0.515, 1.376) # S1c Baseline 65% CV, Bmax 172% CV, correlation 74%
+    etalrbase + etalbmax ~ c(0.3524, 0.515, 1.376) # S1c Baseline 65% CV, Bmax 172% CV, correlation 74%
 
     # Residual error. PK proportional 38% (S1a). CFU additive on log10 combining
     # the shared 41% and replicate-specific 77% CV (S1c): 0.342 log10 CFU.
@@ -154,7 +154,7 @@ Bartelink_2017_rifampicin_mouse <- function() {
     kimmune <- kdoi * immune_competent
 
     d/dt(bacteria) <- kgrow * (1 - bacteria / bmax) * bacteria - (kdeath + kimmune + edrug) * bacteria
-    bacteria(0) <- exp(lbaseline + etalbaseline)
+    bacteria(0) <- exp(lrbase + etalrbase)
 
     log_cfu <- log10(bacteria + 1)
 

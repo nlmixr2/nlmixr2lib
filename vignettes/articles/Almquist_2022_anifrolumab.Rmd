@@ -96,7 +96,7 @@ The table below collects them in one place for review.
 | `etalcl` IIV | ω² = 0.109 (CV 33.0 %) | Almquist 2022 Table 1 |
 | `etalvc` IIV | ω² = 0.0723 (CV 26.9 %) | Almquist 2022 Table 1 |
 | `etalr0` IIV | ω² = 0.0882 (CV 29.7 %) | Almquist 2022 Table 1 |
-| `etatmax` IIV | ω² = 0.146 (CV 38.2 %) | Almquist 2022 Table 1 |
+| `etacl_time_max` IIV | ω² = 0.146 (CV 38.2 %) | Almquist 2022 Table 1 |
 | Proportional residual error | 0.305 | Almquist 2022 Table 1 |
 | Additive residual error | 20.1 ng/mL = 0.0201 µg/mL | Almquist 2022 Table 1 |
 | `d/dt(central)` (QSS form) | -loss / (1 + R_total Kss/(Kss+Ab)²) | Almquist 2022 Methods, Eq. for `dAb/dt`; supplement appendix `DADT(2)` |

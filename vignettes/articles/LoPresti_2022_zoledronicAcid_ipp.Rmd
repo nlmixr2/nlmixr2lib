@@ -90,7 +90,7 @@ at zero (Section 3.5).
 | kXZ (1/h) | `keff_intracellular` | 0 (fixed) | 0 (fixed) | 0 (fixed) | 0 (fixed) | Table 2; Section 3.5 |
 | rhoZY (pmol/mg/uM) | `lrho_zy` | 25.46 | 14.91 | 25.46 | 14.91 | Table 2 |
 | Y*+ (uM) | `evid = 5` amount | -- | 0 | -- | 0 | Table 2 |
-| kXG (1/h) | `kxg` | 0.101 | 0 | 0.081 | 0 | Tables 4 / 3 |
+| kXG (1/h) | `kdeg_ipp_irreducible` | 0.101 | 0 | 0.081 | 0 | Tables 4 / 3 |
 | kXGZ (1/h) | `lkxgz` | 13.25 | 2.391 | -- | -- | Table 4 |
 | lambdaGZ (mg/pmol) | `llambda_gz` | 0.195 | 0.377 | -- | -- | Table 4 |
 | kXGU (1/h/%) | `lkxgu` | -- | -- | 0.051 | 0.224 | Table 3 |
@@ -119,9 +119,9 @@ The derived `kin` and `kxgtot` reproduce the printed kG and kXGtot:
 derived <- function(name) {
   p <- ui[[name]]$theta
   if (grepl("model1", name)) {
-    kxgtot <- p[["kxg"]] + exp(p[["lkxgz"]])
+    kxgtot <- p[["kdeg_ipp_irreducible"]] + exp(p[["lkxgz"]])
   } else {
-    kxgtot <- exp(p[["lkxgu"]]) * 100 + p[["kxg"]]
+    kxgtot <- exp(p[["lkxgu"]]) * 100 + p[["kdeg_ipp_irreducible"]]
   }
   c(kxgtot = kxgtot, kin = kxgtot * exp(p[["lrbase"]]))
 }
@@ -258,7 +258,7 @@ tibble::tibble(
 ```
 
 In Model 2 the enzyme is fully bound within a few hours, after which IPP
-elimination falls to the irreducible `kxg`:
+elimination falls to the irreducible `kdeg_ipp_irreducible`:
 
 ```{r continuous-bound}
 m2c <- filter(sim_cont, name == "LoPresti_2022_zoledronicAcid_model2_continuous")
@@ -420,7 +420,7 @@ model against the quantities the paper prints (above) instead.
   Section 3.1 and the abstract (where it is called kXGZ). The table value
   (= 0.101 + 13.25) is used.
 * **Zero-valued estimates.** kXG is estimated at 0 in both pulse fits. It is
-  kept on the linear scale (`kxg`) in all four files, so that a zero is
+  kept on the linear scale (`kdeg_ipp_irreducible`) in all four files, so that a zero is
   representable and the four files share one parameterisation. kXZ is
   `fixed(0)`, as Section 3.5 states.
 * **Pulse kXGU.** Table 3 prints kXGU = 0.224 /h/% and kXGtot = 22.44 /h,

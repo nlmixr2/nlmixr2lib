@@ -15,7 +15,7 @@ Thai_2023_isatuximab <- function() {
   dosing <- c("central", "depot_kpd")
 
   paper_specific_parameters <- c(
-    "llambda",
+    "lk_resistance_on",
     "llambda_pfs"
   )
 
@@ -215,7 +215,7 @@ Thai_2023_isatuximab <- function() {
     cov_nonrefractory_len_p <- -0.514; label("Exponential coefficient of not being lenalidomide-refractory on KL (unitless)") # Table 3: beta6~REF_Len = N = -0.514
     lkkill_max <- log(0.0396); label("Serum M-protein shrinkage rate KD at the reference baseline M-protein (1/day)") # Table 3: KD = 0.0396
     cov_mcprot_kkill_max <- -0.56; label("Power exponent of MCPROT/28.1 on KD (unitless)") # Table 3: beta7~MPROT = -0.56
-    llambda <- log(0.0192); label("Rate constant of resistance appearance R (1/day)") # Table 3: R = 0.0192 day-1
+    lk_resistance_on <- log(0.0192); label("Rate constant of resistance appearance R (1/day)") # Table 3: R = 0.0192 day-1
     lec50 <- log(1.13); label("Isatuximab concentration giving half-maximal shrinkage stimulation EC50 (umol/L)") # Table 3: EC50 = 1.13 (umol/L; text: 170 mg/L)
     lslope_dexamethasone <- log(5.47); label("Linear coefficient k of the dexamethasone K-PD concentration on shrinkage (L/umol)") # Table 3: k = 5.47
 
@@ -224,7 +224,7 @@ Thai_2023_isatuximab <- function() {
     etalrbase ~ 0.398^2 # Table 3: omega_M0 = 39.8%
     etalp ~ 0.947^2 # Table 3: omega_KL = 94.7%
     etalkkill_max ~ 0.87^2 # Table 3: omega_KD = 87%
-    etallambda ~ 1.13^2 # Table 3: omega_R = 113%
+    etalk_resistance_on ~ 1.13^2 # Table 3: omega_R = 113%
     etalec50 ~ 1.23^2 # Table 3: omega_EC50 = 123%
 
     addSd <- 0.477; label("Additive residual error on serum M-protein (g/L)") # Table 3: sigma additive = 0.477 g/L
@@ -282,12 +282,12 @@ Thai_2023_isatuximab <- function() {
       (N_PRIOR_LINES / 4)^cov_lines_rbase * exp(cov_japan_rbase * REGION_JAPAN)
     p <- exp(lp + etalp) * exp(cov_nonrefractory_len_p * (1 - REFRACTORY_LEN))
     kkill_max <- exp(lkkill_max + etalkkill_max) * (MCPROT / 28.1)^cov_mcprot_kkill_max
-    lambda <- exp(llambda + etallambda)
+    k_resistance_on <- exp(lk_resistance_on + etalk_resistance_on)
     ec50 <- exp(lec50 + etalec50)
     slope_dexamethasone <- exp(lslope_dexamethasone)
 
     mprotein(0) <- rbase
-    dmdt <- p * mprotein - kkill_max * exp(-lambda * t) *
+    dmdt <- p * mprotein - kkill_max * exp(-k_resistance_on * t) *
       (cisa_um / (ec50 + cisa_um) + slope_dexamethasone * cdex_um) * mprotein
     d/dt(mprotein) <- dmdt
 

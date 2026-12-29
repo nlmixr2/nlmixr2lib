@@ -77,7 +77,7 @@ Stevens_2012_remoxipride <- function() {
     lka       <- fixed(log(1.54));      label("Intranasal absorption rate KA into plasma (1/h)")            # TH10 FIX
     lftot     <- fixed(log(0.892));     label("Total intranasal bioavailability FTOT (unitless)")           # TH11 FIX
     f_systemic <- fixed(0.249);         label("Fraction of FTOT delivered via the systemic absorption depot (depot -> central); the remaining 1 - f_systemic is delivered via the direct nose-to-brain depot; depot_brain -> brain_csf (fraction)") # TH12 FIX
-    lk24      <- fixed(log(33.1 / 1000)); label("Direct nose-to-brain absorption rate K24; the .mod stores K24 * 1000 in THETA(13) and divides by 1000 inside $PK (1/h)") # TH13 FIX
+    lka_depot_brain      <- fixed(log(33.1 / 1000)); label("Direct nose-to-brain absorption rate K24; the .mod stores K24 * 1000 in THETA(13) and divides by 1000 inside $PK (1/h)") # TH13 FIX
 
     # PD parameters (TH1, TH2, TH14..TH19); estimated under an NWPRI prior on
     # TH1 (kel_prl) and TH2 (ec50_prl). Final-estimate values from .lst.
@@ -127,7 +127,7 @@ Stevens_2012_remoxipride <- function() {
     vp       <- exp(lvp)
     fk40     <- exp(lfk40)
     ka       <- exp(lka)
-    k24      <- exp(lk24)
+    ka_depot_brain      <- exp(lka_depot_brain)
     ftot     <- exp(lftot)
 
     # Individual PD parameters; etalbsl is the only non-FIX random effect.
@@ -159,11 +159,11 @@ Stevens_2012_remoxipride <- function() {
     # ODE system (.mod $DES, lines 74-99)
     # =====================================================================
     d/dt(depot)       <- -ka * depot                                                # .mod L75
-    d/dt(depot_brain) <- -k24 * depot_brain                                         # .mod L76
+    d/dt(depot_brain) <- -ka_depot_brain * depot_brain                                         # .mod L76
     d/dt(central)     <-  ka * depot - kel_plasma * central -
                           k34 * central - k35 * central +
                           k43 * brain_csf + k53 * peripheral1                       # .mod L77
-    d/dt(brain_csf)   <-  k24 * depot_brain + k34 * central -
+    d/dt(brain_csf)   <-  ka_depot_brain * depot_brain + k34 * central -
                           k43 * brain_csf - k40 * brain_csf                         # .mod L78
     d/dt(peripheral1) <-  k35 * central - k53 * peripheral1                         # .mod L88
 

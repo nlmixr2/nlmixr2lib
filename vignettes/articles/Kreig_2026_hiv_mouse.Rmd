@@ -86,7 +86,7 @@ first was treated as left-censored.
 | Fraction in the first phase, A | `logitfphase1` | 0.999 | 0.998 | 0.997 | 0.999 | Table 1, biphasic 'A' |
 | First-phase rate, delta (1/week) | `ldelta` | 4.0 | 3.7 | 2.6 | 3.6 | Table 1, biphasic 'delta (/week)' |
 | Second-phase rate, mu_M (1/week) | `lmu_m` | 0.000224 | 6.37e-05 | 0.284 | 3.83e-05 | Table 1, biphasic 'mu_M (/week)' |
-| Initial viral load, V0 (log10 copies/mL) | `lv0` | 4.8 | 5.5 | 5.7 | 4.8 | Table 1, biphasic 'V0' |
+| Initial viral load, V0 (log10 copies/mL) | `lvirus0` | 4.8 | 5.5 | 5.7 | 4.8 | Table 1, biphasic 'V0' |
 | Parameters with random effects | (not carried) | V0 | delta | V0 | mu_M, V0 | Table 1, biphasic 'Random effects' |
 | Residual error | `addSd` | fixed 0 | fixed 0 | fixed 0 | fixed 0 | Methods 'Data fitting' (constant error; SD not reported) |
 
@@ -161,7 +161,7 @@ p <- dplyr::bind_rows(lapply(names(mods), function(g) {
     A = plogis(est[["logitfphase1"]]),
     delta = exp(est[["ldelta"]]),
     mu_m = exp(est[["lmu_m"]]),
-    log10_v0 = est[["lv0"]] / log(10)
+    log10_v0 = est[["lvirus0"]] / log(10)
   )
 }))
 p$t_half1_day <- log(2) / p$delta * 7

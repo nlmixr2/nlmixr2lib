@@ -19,7 +19,7 @@ Gilkey_2015_DiRnanoparticle <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lrs")
+  paper_specific_parameters <- c("lkp_spleen")
 
   compartmentData <- list(
     plasma = list(analyte = "DiR-NPs", units = "ug", specimen = "plasma", verified = FALSE),
@@ -63,7 +63,7 @@ Gilkey_2015_DiRnanoparticle <- function() {
 
     # Tissue distribution ratios (dimensionless). All fitted.
     lrl   <- log(7.87);  label("Distribution ratio in liver R_L (unitless)")          # Table 1, R_L
-    lrs   <- log(1.17);  label("Distribution ratio in spleen R_S (unitless)")         # Table 1, R_S
+    lkp_spleen   <- log(1.17);  label("Distribution ratio in spleen R_S (unitless)")         # Table 1, R_S
     lrk   <- log(1.85);  label("Distribution ratio in kidneys R_K (unitless)")        # Table 1, R_K
     lro   <- log(10.13); label("Distribution ratio in 'other' R_O (unitless)")        # Table 1, R_O
 
@@ -79,7 +79,7 @@ Gilkey_2015_DiRnanoparticle <- function() {
     q_liver   <- exp(lq_liver)
     cl_renal   <- exp(lcl_renal)
     rl   <- exp(lrl)
-    rs   <- exp(lrs)
+    kp_spleen   <- exp(lkp_spleen)
     rk   <- exp(lrk)
     ro   <- exp(lro)
     rlo  <- exp(lrlo)
@@ -113,7 +113,7 @@ Gilkey_2015_DiRnanoparticle <- function() {
 
     # Plasma (paper Eq 6)
     d/dt(plasma) <- q_liver * (cliv / rl) +
-                    qs * (cspl / rs) +
+                    qs * (cspl / kp_spleen) +
                     qk * (ckid / rk) +
                     qo * (coth / ro) -
                     cp * (q_liver + qs + qk + qo)
@@ -124,14 +124,14 @@ Gilkey_2015_DiRnanoparticle <- function() {
     # call it portal). Spleen and 'other' deliver to liver via their
     # respective distribution ratios.
     d/dt(liver)    <- cp * (q_liver - qs) +
-                    qs * (cspl / rs) +
+                    qs * (cspl / kp_spleen) +
                     qo * (coth / rlo) -
                     (cliv / rl) * (q_liver + qo)
 
     # Spleen (paper Eq 8)
     d/dt(spleen)    <- cp * qs +
                     qo * (coth / rso) -
-                    (cspl / rs) * (qs + qo)
+                    (cspl / kp_spleen) * (qs + qo)
 
     # Kidneys (paper Eq 9). Includes the renal clearance K_K in the outflow.
     d/dt(kidney)    <- cp * qk +

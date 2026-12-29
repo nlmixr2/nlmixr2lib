@@ -134,7 +134,7 @@ Niu_2020_birinapant_paclitaxel_growth <- function() {
 
   ini({
     # Proliferation rate (Supplementary Table S4)
-    lkg <- log(2.25e-2)
+    lkgrow <- log(2.25e-2)
     label("First-order net cell proliferation rate constant, kG (1/h)") # Supplementary Table S4: kG = 2.25e-2 h-1 (CV 1.08%)
 
     # Birinapant cytotoxic signal parameters (Supplementary Table S4)
@@ -170,7 +170,7 @@ Niu_2020_birinapant_paclitaxel_growth <- function() {
 
   model({
     # 1. Back-transformed structural parameters
-    kg <- exp(lkg)
+    kgrow <- exp(lkgrow)
     kmax_brp <- exp(lkmax_brp)
     kc50_brp <- exp(lkc50_brp)
     tau_brp <- exp(ltau_brp)
@@ -204,7 +204,7 @@ Niu_2020_birinapant_paclitaxel_growth <- function() {
     d/dt(paclitaxel) <- 0
 
     # Normalized cell number / viability ratio N(t)
-    d/dt(viability) <- kg * viability - (sig_brp3 + sig_ptx3) * viability
+    d/dt(viability) <- kgrow * viability - (sig_brp3 + sig_ptx3) * viability
     viability(0) <- 1
 
     # Birinapant 3-compartment signal transduction chain

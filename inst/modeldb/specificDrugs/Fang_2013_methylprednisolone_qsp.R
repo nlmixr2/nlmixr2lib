@@ -75,7 +75,7 @@ Fang_2013_methylprednisolone_qsp <- function() {
 
     "foodmax",
 
-    "g0",
+    "rbase_glucose",
 
     "grm0_adi",
 
@@ -83,7 +83,7 @@ Fang_2013_methylprednisolone_qsp <- function() {
 
     "grm0_mus",
 
-    "i0",
+    "rbase_insulin",
 
     "ic50c",
 
@@ -423,7 +423,7 @@ Fang_2013_methylprednisolone_qsp <- function() {
     kd_camp <- fixed(0.27) ; label("cAMP loss rate constant (1/h)")  # Table 5 = 0.27 /h
     ic50c <- fixed(433) ; label("Liver DRn for 50% inhibition of cAMP degradation, fmol/mg protein (fmol/mg)")  # Table 5 = 433 (infusion groups)
     camp0 <- fixed(806) ; label("Baseline hepatic cAMP, pmol/g liver (pmol/g)")  # Table 5 cAMP0 = 806 (infusion groups)
-    k1 <- fixed(0.75) ; label("Biosignal (TC) transduction rate constant (1/h)")  # Table 5 k1 = 0.75 /h
+    ktr_tc <- fixed(0.75) ; label("Biosignal (TC) transduction rate constant (1/h)")  # Table 5 k1 = 0.75 /h
     kd_pepckm <- fixed(0.017) ; label("PEPCK mRNA loss rate constant (1/h)")  # Table 5 = 0.017 /h
     ss_pm <- fixed(2.11) ; label("DRn stimulation of PEPCK mRNA production, per fmol/mg protein (mg/fmol)")  # Table 5 SsPm = 2.11
     sd_pm <- fixed(2.90) ; label("TC stimulation of PEPCK mRNA degradation (unitless)")  # Table 5 SdPm = 2.90
@@ -451,12 +451,12 @@ Fang_2013_methylprednisolone_qsp <- function() {
     sfood <- fixed(0.000346) ; label("Food-intake stimulation of glucose production (1/(kcal/h))")  # Table 6 SFood = 0.000346 (kcal/h)^-1
     sig <- fixed(2.87) ; label("Insulin stimulation of glucose disposition (mL/ng)")  # Table 6 SIG = 2.87 (ng/mL)^-1
     lambda1 <- fixed(1.55) ; label("IRS-1 power coefficient on insulin-stimulated glucose disposition (unitless)")  # Table 6 lambda1 = 1.55
-    g0 <- fixed(197) ; label("Baseline plasma glucose (mg/dL)")  # Table 6 G0 = 197 (saline infusion)
+    rbase_glucose <- fixed(197) ; label("Baseline plasma glucose (mg/dL)")  # Table 6 G0 = 197 (saline infusion)
     kd_i <- fixed(0.224) ; label("Insulin degradation rate constant (1/h)")  # Table 6 = 0.224 /h
     sgi <- fixed(0.0305) ; label("Glucose stimulation of insulin secretion (dL/mg)")  # Table 6 SGI = 0.0305 (mg/dL)^-1
     sfi <- fixed(13.3) ; label("FFA stimulation of insulin secretion (1/mM)")  # Table 6 SFI = 13.3 (infusion groups)
     kfi <- fixed(0.183) ; label("Decay of FFA effect on insulin secretion (1/h)")  # Table 6 kFI = 0.183 /h
-    i0 <- fixed(3.73) ; label("Baseline plasma insulin (ng/mL)")  # Table 6 I0 = 3.73 (saline infusion)
+    rbase_insulin <- fixed(3.73) ; label("Baseline plasma insulin (ng/mL)")  # Table 6 I0 = 3.73 (saline infusion)
     kd_f <- fixed(0.096) ; label("FFA utilisation rate constant (1/h)")  # Table 6 = 0.096 /h
     smax_f <- fixed(15.0) ; label("Maximum adipose-DRn stimulation of FFA production (unitless)")  # Table 6 Smax = 15.0
     sc50_f <- fixed(2.23) ; label("Adipose DRn for half-maximal FFA-production stimulation, fmol/mg protein (fmol/mg)")  # Table 6 SC50 = 2.23
@@ -517,8 +517,8 @@ Fang_2013_methylprednisolone_qsp <- function() {
     kin_food <- kinfoodss_h + (kinfood0_h - kinfoodss_h) * exp(-kdfood_h * t)
 
     # Glucose zero-order production (Eq 22); food enters as kcal/h (food / 24).
-    ks_g <- kd_g * g0 / (1 + sfood * food0 / 24)
-    ks_i <- kd_i * i0
+    ks_g <- kd_g * rbase_glucose / (1 + sfood * food0 / 24)
+    ks_i <- kd_i * rbase_insulin
     ks_f <- kd_f * f0
 
     # ===================================================================
@@ -553,7 +553,7 @@ Fang_2013_methylprednisolone_qsp <- function() {
     # stimulates PEPCK protein synthesis.
     # ===================================================================
     d/dt(camp) <- ks_camp - kd_camp * (1 - drn_liv / (ic50c + drn_liv)) * camp
-    d/dt(tc) <- k1 * (drn_liv - tc)
+    d/dt(tc) <- ktr_tc * (drn_liv - tc)
     d/dt(pepckm) <- ks_pepckm * (1 + ss_pm * drn_liv) - kd_pepckm * (1 + sd_pm * tc) * pepckm
     d/dt(pepck) <- ks_pepck * (1 + smax_p * (camp - camp0) / (sc50_p + (camp - camp0))) * pepckm^lambda_amp - kd_p * pepck
 
@@ -591,9 +591,9 @@ Fang_2013_methylprednisolone_qsp <- function() {
     # ===================================================================
     spc <- 1 + spepck * (pepck - pepck0) + smax_camp_g * (camp - camp0) / (sc50_camp_g + (camp - camp0))
     d/dt(glucose) <- ks_g * (1 + sfood * food / 24) * spc -
-      kd_g * (1 + sig * (irs1m / 1)^lambda1 * (insulin - i0)) * glucose
-    d/dt(insulin) <- ks_i * (1 + sgi * (glucose - g0) + sfi * (ffa - f0) * exp(-kfi * t)) - kd_i * insulin
-    d/dt(ffa) <- ks_f * (1 + smax_f * drn_adi / (sc50_f + drn_adi)) - kd_f * (1 + sif * (insulin - i0)) * ffa
+      kd_g * (1 + sig * (irs1m / 1)^lambda1 * (insulin - rbase_insulin)) * glucose
+    d/dt(insulin) <- ks_i * (1 + sgi * (glucose - rbase_glucose) + sfi * (ffa - f0) * exp(-kfi * t)) - kd_i * insulin
+    d/dt(ffa) <- ks_f * (1 + smax_f * drn_adi / (sc50_f + drn_adi)) - kd_f * (1 + sif * (insulin - rbase_insulin)) * ffa
 
     # ===================================================================
     # Initial conditions (drug-free baselines; Tables 3-6). Nuclear and
@@ -620,8 +620,8 @@ Fang_2013_methylprednisolone_qsp <- function() {
     lep(0) <- lep0
     fb(0) <- 1
     food(0) <- food0
-    glucose(0) <- g0
-    insulin(0) <- i0
+    glucose(0) <- rbase_glucose
+    insulin(0) <- rbase_insulin
     ffa(0) <- f0
 
     # ===================================================================

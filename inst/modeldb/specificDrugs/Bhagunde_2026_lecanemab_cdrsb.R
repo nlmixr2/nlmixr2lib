@@ -52,7 +52,9 @@ Bhagunde_2026_lecanemab_cdrsb <- function() {
     "amfloor",
     "ir_amyloid",
     "ir_nonamyloid",
-    "lpet_brk"
+    "lpet_brk",
+    "lshape_richards",
+    "lprecision_cdrsb"
   )
 
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
@@ -288,9 +290,9 @@ Bhagunde_2026_lecanemab_cdrsb <- function() {
     # Layer 3 -- CDR-SB disease progression (Table 2, Appendix B)       #
     # ---------------------------------------------------------------- #
     ir_amyloid       <- 0.205;          label("Maximum amyloid-dependent intrinsic rate of CDR-SB progression (1/year)")      # Table 2: Amyloid-dependent intrinsic rate = 0.205 (RSE 15.2%)
-    lshape           <- fixed(log(8.23)); label("Richards-function shape factor SHP (unitless)")                           # Table 2: Shape parameter = 8.23 (Fixed)
+    lshape_richards           <- fixed(log(8.23)); label("Richards-function shape factor SHP (unitless)")                           # Table 2: Shape parameter = 8.23 (Fixed)
     logitrbase_cdrsb <- -1.81;          label("Typical baseline CDR-SB on the logit scale, BASL = 18 * expit(.) (unitless)")   # Table 2: Baseline (logit scale) = -1.81 (RSE 1.02%)
-    ltau             <- log(75.4);      label("Precision of the beta distribution of CDR-SB/18, TAU = alpha + beta (unitless)") # Table 2: Precision = 75.4 (RSE 3.50%)
+    lprecision_cdrsb             <- log(75.4);      label("Precision of the beta distribution of CDR-SB/18, TAU = alpha + beta (unitless)") # Table 2: Precision = 75.4 (RSE 3.50%)
     lpet_brk         <- log(105);       label("Upper amyloid PET breakpoint above which amyloid-dependent progression is maximal; Centiloid (unitless)")  # Table 2: Upper breakpoint for amyloid effect = 105 CL (RSE 10.8%)
     ir_nonamyloid    <- 0.552;          label("Non-amyloid-dependent intrinsic rate of CDR-SB progression before the MMSE factor (1/year)")  # Table 2: Non-amyloid dependent intrinsic rate = 0.552 (RSE 15.6%)
 
@@ -373,16 +375,16 @@ Bhagunde_2026_lecanemab_cdrsb <- function() {
     logit_bl_cdrsb <- logitrbase_cdrsb * cov_dis_ad_mild_logitrbase_cdrsb^DIS_AD_MILD *
       (1 + cov_mmse_logitrbase_cdrsb * (SCORE_MMSE - mmse_ref)) + etalogitrbase_cdrsb
     rbase_cdrsb <- cdrsb_max * expit(logit_bl_cdrsb)
-    shape <- exp(lshape)
+    shape_richards <- exp(lshape_richards)
 
-    d/dt(cdrsb) <- ir * cdrsb * (1 - (cdrsb / cdrsb_max)^shape)
+    d/dt(cdrsb) <- ir * cdrsb * (1 - (cdrsb / cdrsb_max)^shape_richards)
     cdrsb(0)    <- rbase_cdrsb
 
     # Beta likelihood of CDR-SB/18 with mean mu = A4/18 and precision TAU
-    tau        <- exp(ltau)
+    precision_cdrsb        <- exp(lprecision_cdrsb)
     cdrsb_norm <- cdrsb / cdrsb_max
-    alpha_cdrsb <- cdrsb_norm * tau
-    beta_cdrsb  <- (1 - cdrsb_norm) * tau
+    alpha_cdrsb <- cdrsb_norm * precision_cdrsb
+    beta_cdrsb  <- (1 - cdrsb_norm) * precision_cdrsb
 
     pet ~ add(addSd_pet) + prop(propSd_pet)
     cdrsb_norm ~ dbeta(alpha_cdrsb, beta_cdrsb)

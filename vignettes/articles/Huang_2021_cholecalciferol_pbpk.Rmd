@@ -107,7 +107,7 @@ simulated "subject" below is an arm defined by its baseline 25(OH)D3.
 | `fm_25d3` | 1/3, fixed | Table 1 Fm "0.33 (fixed)"; the supplement ODEs use exactly 1/3 and 3 |
 | `lkp_liver_25d3` | log(1), fixed | Supplement ODEs carry Kp25l; value 1 in `Final_model.R` |
 | `lkp_other_25d3` | log(0.54) | Table 1, Kp25rb posterior mean |
-| `lc50` | log(86.3) nmol/L | Table 1, C50 posterior mean |
+| `lec50_cl` | log(86.3) nmol/L | Table 1, C50 posterior mean |
 | `lhill` | log(5.64) | Table 1, gamma posterior mean |
 | `lclmax` | log(0.033) L/h | Table 1, CLmax posterior mean |
 | Qco, Ql, Qrb | 312, 70.824, 241.176 L/h | Table S6 (models without adipose) |
@@ -325,7 +325,7 @@ when the baseline is higher.
 p <- mod$theta
 s9 <- data.frame(c25 = 1:150) |>
   mutate(rate = exp(p[["lclmax"]]) * c25^exp(p[["lhill"]]) /
-           (exp(p[["lc50"]])^exp(p[["lhill"]]) + c25^exp(p[["lhill"]])) * c25)
+           (exp(p[["lec50_cl"]])^exp(p[["lhill"]]) + c25^exp(p[["lhill"]])) * c25)
 ggplot(s9, aes(c25, rate)) +
   geom_line() +
   labs(x = "Plasma 25(OH)D3 (nmol/L)", y = "25(OH)D3 elimination rate (nmol/h)",
@@ -421,7 +421,7 @@ roughly in proportion to 1/MCLH.
 
 ```{r script-sensitivity}
 alt <- c(lka = log(0.2), lkp_other = log(0.1), lmclh = log(0.2),
-         lkp_other_25d3 = log(0.5220573), lc50 = log(86.22754),
+         lkp_other_25d3 = log(0.5220573), lec50_cl = log(86.22754),
          lhill = log(5.514068), lclmax = log(0.03268347))
 ev <- daily_events(50, 360, 30, obs_days = c(90, 360))
 a <- SOLVE(mod, ev)

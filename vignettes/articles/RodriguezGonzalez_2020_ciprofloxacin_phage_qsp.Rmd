@@ -78,27 +78,27 @@ directly against the authors' deposited MATLAB code (`simRHM_WT.m`,
 |---|---|---|---|---|
 | `kgrow_phage_sensitive` ($r_P$) | `0.75` | `1/h` | All 4 | Table 2; `simRHM_WT.m` `p.r` |
 | `kgrow_antibiotic_sensitive` ($r_A$) | `0.675` | `1/h` | All 4 | Table 3; `simRHM_WT.m` `p.rp` |
-| `kc` ($K_C$) | `1e10` | `CFU/g` | All 4 | Table 2; `simRHM_WT.m` `p.Kc` |
+| `tsmax_bacteria` ($K_C$) | `1e10` | `CFU/g` | All 4 | Table 2; `simRHM_WT.m` `p.Kc` |
 | `mu1` ($\mu_1$) | `2.85e-8` | `fraction` | All 4 | Table 3; `simRHM_WT.m` `p.m` |
 | `mu2` ($\mu_2$) | `2.85e-8` | `fraction` | All 4 | Table 3; `simRHM_WT.m` `p.m2` |
-| `phi` ($\tilde{\phi}$, HM) | `5.4e-8` | `(g/PFU)^0.6/h` | HM, Partial | Table 2 (HM); `simRHM_WT.m` `p.phi` |
+| `k_adsorption_phage` ($\tilde{\phi}$, HM) | `5.4e-8` | `(g/PFU)^0.6/h` | HM, Partial | Table 2 (HM); `simRHM_WT.m` `p.phi` |
 | `gamma` ($\gamma$, HM) | `0.6` | `unitless` | HM, Partial | Table 2 (HM); `simRHM_WT.m` `p.g` |
-| `phi` ($\phi$, PS/LI) | `5.4e-8` | `g/(PFU*h)` | PS, LI | Table 2 (PS, LI); `simRPS_WT.m`, `simLIR.m` |
+| `k_adsorption_phage` ($\phi$, PS/LI) | `5.4e-8` | `g/(PFU*h)` | PS, LI | Table 2 (PS, LI); `simRPS_WT.m`, `simLIR.m` |
 | `pc` ($P_C$, PS) | `1.5e7` | `PFU/g` | PS | Table 2 (PS); `simRPS_WT.m` `p.Pc` |
 | `beta` ($\beta$) | `100` | `unitless` | All 4 | Table 2; `rhmODE.m` uses `p.beta = 100` directly |
 | `kdecay_phage` ($\omega$) | `0.07` | `1/h` | All 4 | Table 2; `simRHM_WT.m` `p.w` |
 | `kkill_immune` ($\varepsilon$) | `8.2e-8` | `g/(h*cell)` | All 4 | Table 2; `simRHM_WT.m` `p.ep` |
 | `kd_imm` ($K_D$) | `4.1e7` | `CFU/g` | All 4 | Table 2; `simRHM_WT.m` `p.Kd` |
 | `alpha` ($\alpha$) | `0.97` | `1/h` | All 4 | Table 2; `simRHM_WT.m` `p.a` |
-| `ki` ($K_I$) | `2.4e7` | `cell/g` | All 4 | Table 2; `RHM_WT.m` `Ki` |
-| `kn` ($K_N$) | `1e7` | `CFU/g` | All 4 | Table 2; `simRHM_WT.m` `p.Kn` |
+| `tsmax_immune` ($K_I$) | `2.4e7` | `cell/g` | All 4 | Table 2; `RHM_WT.m` `Ki` |
+| `ec50_activation_immune` ($K_N$) | `1e7` | `CFU/g` | All 4 | Table 2; `simRHM_WT.m` `p.Kn` |
 | `kkill` ($\kappa_{\text{kill}}$) | `18.5` | `1/h` | All 4 | Table 3; `simRHM_WT.m` `p.kkill` |
 | `ec50` ($EC_{50}$) | `0.3697` | `ug/mL` | All 4 | Table 3; `simRHM_WT.m` `p.ec` |
 | `ec50_bp` ($EC_{BP}$) | `4.0707` | `ug/mL` | Partial | `extended_model/.../simRHM_WT.m` `p.ec_bp` (Table 3: `4.070`) |
-| `delta_p` ($\delta_P$) | `0.1` | `fraction` | Partial | Fig. S7 caption; `extended_model/.../RHM_WT.m` `1/10` |
+| `f_adsorption_bact_a` ($\delta_P$) | `0.1` | `fraction` | Partial | Fig. S7 caption; `extended_model/.../RHM_WT.m` `1/10` |
 | `hill` ($H$) | `1` | `unitless` | All 4 | Table 3; `simRHM_WT.m` `p.H` |
 | `lkel` ($\ln\theta$) | `log(0.53)` | `1/h` | All 4 | Table 3; `simRHM_WT.m` `p.theta` |
-| `bp0`, `ba0`, `i0` | `7.4e7`, `0`, `2.7e6` | `CFU/g`, `CFU/g`, `cell/g` | All 4 | Table 2 (`B0`, `I0`); `RHM_WT.m` |
+| `bp0`, `ba0`, `immune0` | `7.4e7`, `0`, `2.7e6` | `CFU/g`, `CFU/g`, `cell/g` | All 4 | Table 2 (`B0`, `I0`); `RHM_WT.m` |
 | `d/dt(bact_p)` | Eq. 1 / S21 | `CFU/(g*h)` | All 4 | Main text Eq. 1; `rhmODE.m`, `rpsODE.m`, `lirODE.m` |
 | `d/dt(bact_a)` | Eq. 2 / S22 | `CFU/(g*h)` | All 4 | Main text Eq. 2; `rhmODE.m`, `rpsODE.m`, `lirODE.m` |
 | `d/dt(phage)` | Eq. 3 / S23 | `PFU/(g*h)` | All 4 | Main text Eq. 3; `rhmODE.m`, `rpsODE.m`, `lirODE.m` |
@@ -160,7 +160,7 @@ make_regimen_ev <- function(
   ev
 }
 
-solve_scenario <- function(mod, bp0, ba0, i0, phage_dose = 7.4e8, ab_conc = 0.0350,
+solve_scenario <- function(mod, bp0, ba0, immune0, phage_dose = 7.4e8, ab_conc = 0.0350,
                            t_end = 96, t_treat = 2, dt = 0.5) {
   ev <- make_regimen_ev(
     t_end = t_end, t_treat = t_treat,
@@ -169,7 +169,7 @@ solve_scenario <- function(mod, bp0, ba0, i0, phage_dose = 7.4e8, ab_conc = 0.03
   out <- rxode2::rxSolve(
     mod,
     events = ev,
-    params = c(bp0 = bp0, ba0 = ba0, i0 = i0),
+    params = c(bp0 = bp0, ba0 = ba0, immune0 = immune0),
     rtol = 1e-8,
     atol = 1e-10
   ) |>
@@ -199,26 +199,26 @@ properties of the ODE system:
 
 ```{r mechanistic-checks}
 # 1. Uninfected baseline steady-state hold
-ss_uninf <- solve_scenario(mod_hm, bp0 = 0, ba0 = 0, i0 = 2.7e6, phage_dose = 0, ab_conc = 0)
+ss_uninf <- solve_scenario(mod_hm, bp0 = 0, ba0 = 0, immune0 = 2.7e6, phage_dose = 0, ab_conc = 0)
 max_imm_drift <- max(abs(ss_uninf$immune - 2.7e6))
 stopifnot(max_imm_drift < 1e-6)
 stopifnot(max(abs(ss_uninf$bact_p)) < 1e-10, max(abs(ss_uninf$bact_a)) < 1e-10)
 
 # 2. Antibiotic QSS equilibrium hold (A* = 0.0350 ug/mL from t = 2 to 96 h)
-ss_ab <- solve_scenario(mod_hm, bp0 = 0, ba0 = 0, i0 = 0, phage_dose = 0, ab_conc = 0.0350)
+ss_ab <- solve_scenario(mod_hm, bp0 = 0, ba0 = 0, immune0 = 0, phage_dose = 0, ab_conc = 0.0350)
 ab_post <- ss_ab |> dplyr::filter(time >= 2)
 max_ab_err <- max(abs(ab_post$Cc - 0.0350))
 stopifnot(max_ab_err < 1e-6)
 
 # 3. Carrying-capacity steady-state hold (bp0 = kc, i0 = 0, no treatment)
-ss_kc <- solve_scenario(mod_hm, bp0 = 1e10, ba0 = 0, i0 = 0, phage_dose = 0, ab_conc = 0)
+ss_kc <- solve_scenario(mod_hm, bp0 = 1e10, ba0 = 0, immune0 = 0, phage_dose = 0, ab_conc = 0)
 max_kc_rel_err <- max(abs((ss_kc$bact_p + ss_kc$bact_a) / 1e10 - 1))
 stopifnot(max_kc_rel_err < 1e-6)
 
 # 4. Phage-only exponential decay check
 ev_phage <- rxode2::et(time = 0, amt = 7.4e8, cmt = "phage") |> rxode2::et(seq(0, 96, by = 1))
 sim_phage <- rxode2::rxSolve(
-  mod_hm, events = ev_phage, params = c(bp0 = 0, ba0 = 0, i0 = 0),
+  mod_hm, events = ev_phage, params = c(bp0 = 0, ba0 = 0, immune0 = 0),
   rtol = 1e-10, atol = 1e-12
 ) |> as.data.frame()
 phage_exact <- 7.4e8 * exp(-0.07 * sim_phage$time)
@@ -284,7 +284,7 @@ ev_pk <- dplyr::bind_rows(dose_rows, obs_rows) |>
 sim_pk <- rxode2::rxSolve(
   mod_hm,
   events = ev_pk,
-  params = c(bp0 = 0, ba0 = 0, i0 = 0),
+  params = c(bp0 = 0, ba0 = 0, immune0 = 0),
   keep = c("treatment"),
   rtol = 1e-10,
   atol = 1e-12
@@ -413,9 +413,9 @@ immunophage synergy (panel a), but fails when the inoculum is phage-resistant
 
 ```{r figure-2}
 # Replicates Figure 2 of Rodriguez-Gonzalez et al. (2020)
-fig2a <- solve_scenario(mod_hm, bp0 = 7.4e7, ba0 = 0, i0 = 2.7e6, phage_dose = 7.4e8, ab_conc = 0) |>
+fig2a <- solve_scenario(mod_hm, bp0 = 7.4e7, ba0 = 0, immune0 = 2.7e6, phage_dose = 7.4e8, ab_conc = 0) |>
   dplyr::mutate(panel = "a) BP inoculum + phage + immunity")
-fig2b <- solve_scenario(mod_hm, bp0 = 0, ba0 = 7.4e7, i0 = 2.7e6, phage_dose = 7.4e8, ab_conc = 0) |>
+fig2b <- solve_scenario(mod_hm, bp0 = 0, ba0 = 7.4e7, immune0 = 2.7e6, phage_dose = 7.4e8, ab_conc = 0) |>
   dplyr::mutate(panel = "b) BA inoculum + phage + immunity")
 
 # Quantitative assertions matching Fig. 2 Results text
@@ -438,9 +438,9 @@ before 12 h (panel b).
 
 ```{r figure-3}
 # Replicates Figure 3 of Rodriguez-Gonzalez et al. (2020)
-fig3a <- solve_scenario(mod_hm, bp0 = 7.4e7, ba0 = 0, i0 = 2.7e6, phage_dose = 7.4e8, ab_conc = 0.0350) |>
+fig3a <- solve_scenario(mod_hm, bp0 = 7.4e7, ba0 = 0, immune0 = 2.7e6, phage_dose = 7.4e8, ab_conc = 0.0350) |>
   dplyr::mutate(panel = "a) BP inoculum + phage + ciprofloxacin + immunity")
-fig3b <- solve_scenario(mod_hm, bp0 = 0, ba0 = 7.4e7, i0 = 2.7e6, phage_dose = 7.4e8, ab_conc = 0.0350) |>
+fig3b <- solve_scenario(mod_hm, bp0 = 0, ba0 = 7.4e7, immune0 = 2.7e6, phage_dose = 7.4e8, ab_conc = 0.0350) |>
   dplyr::mutate(panel = "b) BA inoculum + phage + ciprofloxacin + immunity")
 
 # Quantitative assertions matching Fig. 3 Results text
@@ -464,12 +464,12 @@ whereas the well-mixed linear infection (LI) model still eliminates both inocula
 ```{r figure-4, fig.height = 6.5}
 # Replicates Figure 4 of Rodriguez-Gonzalez et al. (2020)
 fig4 <- dplyr::bind_rows(
-  solve_scenario(mod_hm, bp0 = 7.4e7, ba0 = 0, i0 = 0) |> dplyr::mutate(panel = "a) BP inoculum - HM"),
-  solve_scenario(mod_ps, bp0 = 7.4e7, ba0 = 0, i0 = 0) |> dplyr::mutate(panel = "b) BP inoculum - PS"),
-  solve_scenario(mod_li, bp0 = 7.4e7, ba0 = 0, i0 = 0) |> dplyr::mutate(panel = "c) BP inoculum - LI"),
-  solve_scenario(mod_hm, bp0 = 0, ba0 = 7.4e7, i0 = 0) |> dplyr::mutate(panel = "d) BA inoculum - HM"),
-  solve_scenario(mod_ps, bp0 = 0, ba0 = 7.4e7, i0 = 0) |> dplyr::mutate(panel = "e) BA inoculum - PS"),
-  solve_scenario(mod_li, bp0 = 0, ba0 = 7.4e7, i0 = 0) |> dplyr::mutate(panel = "f) BA inoculum - LI")
+  solve_scenario(mod_hm, bp0 = 7.4e7, ba0 = 0, immune0 = 0) |> dplyr::mutate(panel = "a) BP inoculum - HM"),
+  solve_scenario(mod_ps, bp0 = 7.4e7, ba0 = 0, immune0 = 0) |> dplyr::mutate(panel = "b) BP inoculum - PS"),
+  solve_scenario(mod_li, bp0 = 7.4e7, ba0 = 0, immune0 = 0) |> dplyr::mutate(panel = "c) BP inoculum - LI"),
+  solve_scenario(mod_hm, bp0 = 0, ba0 = 7.4e7, immune0 = 0) |> dplyr::mutate(panel = "d) BA inoculum - HM"),
+  solve_scenario(mod_ps, bp0 = 0, ba0 = 7.4e7, immune0 = 0) |> dplyr::mutate(panel = "e) BA inoculum - PS"),
+  solve_scenario(mod_li, bp0 = 0, ba0 = 7.4e7, immune0 = 0) |> dplyr::mutate(panel = "f) BA inoculum - LI")
 ) |>
   dplyr::mutate(
     panel = factor(panel, levels = c(
@@ -513,7 +513,7 @@ ba_fracs <- seq(0, 1, by = 0.1)
 mic_mults <- 10^seq(-1, 1, length.out = 11)
 
 regimes <- tibble::tribble(
-  ~regime, ~A, ~P, ~I, ~phage_dose, ~i0,
+  ~regime, ~A, ~P, ~I, ~phage_dose, ~immune0,
   "a) Antibiotic only (A)",             1L, 0L, 0L, 0,     0,
   "b) Antibiotic + immunity (A+I)",     1L, 0L, 1L, 0,     2.7e6,
   "c) Phage + antibiotic (A+P)",        1L, 1L, 0L, 7.4e8, 0,
@@ -533,7 +533,7 @@ grid_res <- tidyr::crossing(
         mod_hm,
         bp0 = 7.4e7 * (1 - ba_frac),
         ba0 = 7.4e7 * ba_frac,
-        i0 = i0,
+        immune0 = immune0,
         phage_dose = phage_dose,
         ab_conc = mic_ba * mic_mult,
         dt = 24
@@ -602,13 +602,13 @@ immunocompetent hosts (panels c-d).
 ```{r figure-s8, fig.height = 6.0}
 # Replicates Figure S8 of Rodriguez-Gonzalez et al. (2020)
 figs8 <- dplyr::bind_rows(
-  solve_scenario(mod_partial, bp0 = 7.4e7, ba0 = 0, i0 = 0) |>
+  solve_scenario(mod_partial, bp0 = 7.4e7, ba0 = 0, immune0 = 0) |>
     dplyr::mutate(panel = "a) BP inoculum, no immunity"),
-  solve_scenario(mod_partial, bp0 = 0, ba0 = 7.4e7, i0 = 0) |>
+  solve_scenario(mod_partial, bp0 = 0, ba0 = 7.4e7, immune0 = 0) |>
     dplyr::mutate(panel = "b) BA inoculum, no immunity"),
-  solve_scenario(mod_partial, bp0 = 7.4e7, ba0 = 0, i0 = 2.7e6) |>
+  solve_scenario(mod_partial, bp0 = 7.4e7, ba0 = 0, immune0 = 2.7e6) |>
     dplyr::mutate(panel = "c) BP inoculum + immunity"),
-  solve_scenario(mod_partial, bp0 = 0, ba0 = 7.4e7, i0 = 2.7e6) |>
+  solve_scenario(mod_partial, bp0 = 0, ba0 = 7.4e7, immune0 = 2.7e6) |>
     dplyr::mutate(panel = "d) BA inoculum + immunity")
 )
 

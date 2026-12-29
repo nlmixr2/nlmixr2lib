@@ -70,7 +70,7 @@ form in Figure 8). The full ODE system is only given as the deposited C source
 | `tPRd` | C `derivs`, variable `tPRd` | Total active (N-terminally free) PR-containing dimer enzyme |
 | `tPRd_<substrate>_<site>` (192) | C `derivs` "enzyme complexes" | QSS concentration of each enzyme-substrate complex, `tPRd * S / (KM * (1 + Rdenom))` |
 | `d/dt(MA)` ... `d/dt(p2_NC)` (66) | C eqns 1-66 | Each Gag/Gag-Pol monomer and intermediate fragment: produced by trimming longer fragments, lost by internal cleavage |
-| `d/dt(PRdPR)` ... `d/dt(..._INTdPR_p51_p15_INT)` (12) | C eqns 67-78 | Mass-action formation/breakup of PR-containing and Gag-Pol dimers; auto-cleavage `ko` |
+| `d/dt(PRdPR)` ... `d/dt(..._INTdPR_p51_p15_INT)` (12) | C eqns 67-78 | Mass-action formation/breakup of PR-containing and Gag-Pol dimers; auto-cleavage `kcat_autocleavage_gag_pol` |
 | `d/dt(RT)` | C eqn 79 | p66/p51 reverse-transcriptase heterodimer |
 | `d/dt(darunavir)`, `d/dt(dar_*)` (11) | C eqn 80 + inhibited complexes | Reversible darunavir binding to active PR dimers |
 | `d/dt(inhib_mono)`, `d/dt(inhib_auto)`, `d/dt(inhib_automono)` | C eqns 81-83 | Three hypothetical inhibitor classes (off by default) |
@@ -309,7 +309,7 @@ stopifnot(
   concentrations in mM, matching the C source and Table 1. The default run spans
   7200 s (2 h), the generation time in `bat.sh`.
 * **Two cleavage-site parameters have no direct measurement.** The NC/TFP and
-  TFP/p6pol `kcat` (`k6`, `k7`) were estimated by the authors from the Ludwig
+  TFP/p6pol `kcat` (`kcat_nc_tfp`, `kcat_tfp_p6pol`) were estimated by the authors from the Ludwig
   2008 oligopeptide time courses with `KM` fixed at the median of the measured
   sites (0.05 mM); see Text S1. They are reproduced as Table 1 reports them.
 * **No IIV and no residual error.** The model is a deterministic forward

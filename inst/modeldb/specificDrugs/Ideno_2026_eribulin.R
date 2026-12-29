@@ -30,7 +30,7 @@ Ideno_2026_eribulin <- function() {
   # and Cc is scaled by 1000 to the same ng/mL. The effect compartment holds a
   # concentration (DADT(4) = KEO*(C1 - CE)), and the five Friberg states hold
   # neutrophil counts (cells/uL here; 10^3/uL in the source).
-  paper_specific_parameters <- c("lkprol")
+  paper_specific_parameters <- c("lkgrow")
 
   compartmentData <- list(
     central = list(analyte = "eribulin", units = "mg", specimen = "plasma", verified = TRUE),
@@ -120,7 +120,7 @@ Ideno_2026_eribulin <- function() {
 
     # ---- PD: Ideno 2026 Data S3 final estimates ----
     lke0   <- log(0.0203); label("Effect-compartment equilibration rate constant Keo (1/h)")  # Data S3 table: Keo (/h) = 0.0203 (RSE 0.110)
-    lkprol <- log(0.0570); label("Neutrophil proliferation rate constant Kprol = Ktr (1/h)")  # Data S3 table: Kprol (/h) = 0.0570 (RSE 0.0596)
+    lkgrow <- log(0.0570); label("Neutrophil proliferation rate constant Kprol = Ktr (1/h)")  # Data S3 table: Kprol (/h) = 0.0570 (RSE 0.0596)
     lkout  <- log(0.0257); label("Circulating neutrophil elimination rate constant Kout (1/h)") # Data S3 table: Kout (/h) = 0.0257 (RSE 0.0883)
     lgamma <- log(0.237);  label("Feedback exponent Gamma (unitless)")                       # Data S3 table: Gamma = 0.237 (RSE 0.0364)
     lslope <- log(0.0443); label("Linear drug-effect coefficient Slope (mL/ng)")            # Data S3 table: Slope (L/ug) = 0.0443 (RSE 0.0485)
@@ -128,7 +128,7 @@ Ideno_2026_eribulin <- function() {
     # Data S3 reports Omega values as SDs of an exponential IIV model;
     # nlmixr2 takes the variance, so each value below is SD^2.
     etalke0   ~ 0.732736  # Data S3 table: Omega-Keo SD = 0.856 (shrinkage 0.422); variance 0.856^2
-    etalkprol ~ 0.139876  # Data S3 table: Omega-Kprol SD = 0.374 (shrinkage 0.278); variance 0.374^2
+    etalkgrow ~ 0.139876  # Data S3 table: Omega-Kprol SD = 0.374 (shrinkage 0.278); variance 0.374^2
     etalkout  ~ 0.231361  # Data S3 table: Omega-Kout SD = 0.481 (shrinkage 0.431); variance 0.481^2
     etalgamma ~ 0.145924  # Data S3 table: Omega-Gamma SD = 0.382 (shrinkage 0.223); variance 0.382^2
     etalslope ~ 0.180625  # Data S3 table: Omega-Slope SD = 0.425 (shrinkage 0.253); variance 0.425^2
@@ -158,11 +158,11 @@ Ideno_2026_eribulin <- function() {
 
     # ---- PD individual parameters ----
     ke0   <- exp(lke0 + etalke0)
-    kprol <- exp(lkprol + etalkprol)
+    kgrow <- exp(lkgrow + etalkgrow)
     kout  <- exp(lkout + etalkout)
     gamma <- exp(lgamma + etalgamma)
     slope <- exp(lslope + etalslope)
-    ktr   <- kprol # Data S1 Part 3: KTR = KPROL
+    ktr   <- kgrow # Data S1 Part 3: KTR = KPROL
 
     # Data S1 Part 3: C1 = A(1)/V1 with A(1) in ug, so C1 is in ng/mL.
     Cc <- 1000 * central / vc
@@ -178,7 +178,7 @@ Ideno_2026_eribulin <- function() {
     neu <- circ
     if (neu < 10) neu <- 10
 
-    d/dt(precursor1) <- kprol * precursor1 * (1 - edrug) * (bneu / neu)^gamma - ktr * precursor1
+    d/dt(precursor1) <- kgrow * precursor1 * (1 - edrug) * (bneu / neu)^gamma - ktr * precursor1
     d/dt(precursor2) <- ktr * (precursor1 - precursor2)
     d/dt(precursor3) <- ktr * (precursor2 - precursor3)
     d/dt(precursor4) <- ktr * (precursor3 - precursor4)

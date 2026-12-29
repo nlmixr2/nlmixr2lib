@@ -49,7 +49,8 @@ Perkins_1995_methanol_ethanol <- function() {
     "inhib_max",
     "inhib_mid",
     "texp",
-    "vvent"
+    "vvent",
+    "f_absorption_lung"
   )
 
   compartmentData <- list(
@@ -109,7 +110,7 @@ Perkins_1995_methanol_ethanol <- function() {
     # Methods: ethanol Vd = 0.54 L/kg (ref 19)
 
     # --- Inhalation exposure scenario (override per simulation) ---
-    phi <- fixed(0.75)
+    f_absorption_lung <- fixed(0.75)
     label("Fraction of inhaled methanol absorbed systemically (fraction)")
     # Discussion: phi = 0.75 used in the ethanol co-administration model
     vvent <- fixed(10.5)
@@ -158,7 +159,7 @@ Perkins_1995_methanol_ethanol <- function() {
     vmin <- vvent * 60
     tDay <- t - 24 * floor(t / 24)
     onExp <- (tDay < texp)
-    rateInh <- phi * vmin * cinhAir * onExp
+    rateInh <- f_absorption_lung * vmin * cinhAir * onExp
 
     Cc <- central / vc
     Cc_ethanol <- central_ethanol / vc_ethanol

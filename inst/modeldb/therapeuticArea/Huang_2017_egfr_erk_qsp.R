@@ -42,39 +42,39 @@ Huang_2017_egfr_erk_qsp <- function() {
     "k10b",
     "k126",
     "k127",
-    "k17",
+    "kon_sos",
     "k19",
-    "k20",
+    "kon_ras_gtp",
     "k200",
-    "k25",
+    "kon_sos_shc",
     "k28",
     "k288",
-    "k3",
+    "k_phosphorylation_egfr",
     "k300",
     "k32",
     "k34",
     "k35",
-    "k36",
-    "k37",
-    "k4",
+    "k_shcp_shc",
+    "kon_shcp",
+    "kon_prot",
     "k40",
     "k401",
     "k402",
     "k403",
-    "k43",
+    "kon_phosphatase1_raf",
     "k44",
     "k45",
     "k52",
-    "k56",
-    "k6",
+    "kon_phosphatase3_erk_pp",
+    "k_internalization_egfr",
     "k60",
     "k61",
-    "k8",
+    "kon_gap",
     "kadd1",
     "kadd2",
     "kadd3",
     "kadd4",
-    "kd1",
+    "koff_egf_egfr",
     "kd10",
     "kd126",
     "kd127",
@@ -83,7 +83,7 @@ Huang_2017_egfr_erk_qsp <- function() {
     "kd17",
     "kd18",
     "kd19",
-    "kd2",
+    "koff_egfr_dimer",
     "kd20",
     "kd21",
     "kd214",
@@ -103,7 +103,7 @@ Huang_2017_egfr_erk_qsp <- function() {
     "kd35",
     "kd36",
     "kd37",
-    "kd4",
+    "koff_prot",
     "kd40",
     "kd401",
     "kd402",
@@ -116,7 +116,7 @@ Huang_2017_egfr_erk_qsp <- function() {
     "kd47",
     "kd48",
     "kd49",
-    "kd5",
+    "koff_proti",
     "kd50",
     "kd52",
     "kd53",
@@ -138,7 +138,9 @@ Huang_2017_egfr_erk_qsp <- function() {
     "prot_0",
     "ras_gdp_0",
     "shc_0",
-    "sos_0"
+    "sos_0",
+    "k_recycling_egfr",
+    "k_proti_prot"
   )
   units <- list(time = "s", dosing = "M", concentration = "molecules/cell")
 
@@ -1122,89 +1124,89 @@ Huang_2017_egfr_erk_qsp <- function() {
     # Note: k13 and k21 are stored on the log scale (lk13, lk21) to avoid
     # colliding with canonical PK micro-constant names; four unused zero
     # placeholders in Table S1b (k0, kd0, k63, kd16) are omitted.
-    k1 <- fixed(3e7); label("EGF association rate constant with surface EGFR (1/(M*s))") # Table S1b 'k1' = 3.00E+07
-    kd1 <- fixed(3.84e-3); label("EGF dissociation rate constant from EGF-EGFR (1/s)") # Table S1b 'kd1' = 3.84E-03
+    kon_egf_egfr <- fixed(3e7); label("EGF association rate constant with surface EGFR (1/(M*s))") # Table S1b 'k1' = 3.00E+07
+    koff_egf_egfr <- fixed(3.84e-3); label("EGF dissociation rate constant from EGF-EGFR (1/s)") # Table S1b 'kd1' = 3.84E-03
     k10b <- fixed(5.43e-2); label("Forward rate constant k10b (EGFRi + EGFi -> EGF-EGFRi) (cell/(molecules*s))") # Table S1b 'k10b' = 5.43E-02
     kd10 <- fixed(1.1e-2); label("Reverse rate constant kd10 (EGF-EGFRi -> EGFRi + EGFi) (1/s)") # Table S1b 'kd10' = 1.10E-02
-    k2 <- fixed(1.66e-5); label("Forward rate constant k2 (e.g., EGF-EGFR + EGF-EGFR -> (EGF-EGFR)2; 2 reactions) (cell/(molecules*s))") # Table S1b 'k2' = 1.66E-05
-    kd2 <- fixed(1e-1); label("Reverse rate constant kd2 (e.g., (EGF-EGFR)2 -> EGF-EGFR + EGF-EGFR; 2 reactions) (1/s)") # Table S1b 'kd2' = 1.00E-01
-    k3 <- fixed(1); label("Forward rate constant k3 (e.g., (EGF-EGFR)2 -> (EGF-EGFR*)2; 2 reactions) (1/s)") # Table S1b 'k3' = 1.00E+00
+    kon_egfr_dimer <- fixed(1.66e-5); label("Forward rate constant k2 (e.g., EGF-EGFR + EGF-EGFR -> (EGF-EGFR)2; 2 reactions) (cell/(molecules*s))") # Table S1b 'k2' = 1.66E-05
+    koff_egfr_dimer <- fixed(1e-1); label("Reverse rate constant kd2 (e.g., (EGF-EGFR)2 -> EGF-EGFR + EGF-EGFR; 2 reactions) (1/s)") # Table S1b 'kd2' = 1.00E-01
+    k_phosphorylation_egfr <- fixed(1); label("Forward rate constant k3 (e.g., (EGF-EGFR)2 -> (EGF-EGFR*)2; 2 reactions) (1/s)") # Table S1b 'k3' = 1.00E+00
     kd3 <- fixed(1e-2); label("Reverse rate constant kd3 (e.g., (EGF-EGFR*)2 -> (EGF-EGFR)2; 2 reactions) (1/s)") # Table S1b 'kd3' = 1.00E-02
-    k4 <- fixed(1.73e-7); label("Forward rate constant k4 (e.g., (EGF-EGFR*)2-GAP-Grb2 + Prot -> (EGF-EGFR*)2-GAP-Grb2-Prot; 8 reactions) (cell/(molecules*s))") # Table S1b 'k4' = 1.73E-07
-    kd4 <- fixed(1.66e-3); label("Reverse rate constant kd4 (e.g., (EGF-EGFR*)2-GAP-Grb2-Prot -> (EGF-EGFR*)2-GAP-Grb2 + Prot; 8 reactions) (1/s)") # Table S1b 'kd4' = 1.66E-03
-    kd5 <- fixed(1.48e-2); label("Reverse rate constant kd5 (e.g., (EGF-EGFR*)2-GAP-Grb2-Prot -> (EGF-EGFRi*)2-GAP-Grb2 + Proti; 8 reactions) (1/s)") # Table S1b 'kd5' = 1.48E-02
+    kon_prot <- fixed(1.73e-7); label("Forward rate constant k4 (e.g., (EGF-EGFR*)2-GAP-Grb2 + Prot -> (EGF-EGFR*)2-GAP-Grb2-Prot; 8 reactions) (cell/(molecules*s))") # Table S1b 'k4' = 1.73E-07
+    koff_prot <- fixed(1.66e-3); label("Reverse rate constant kd4 (e.g., (EGF-EGFR*)2-GAP-Grb2-Prot -> (EGF-EGFR*)2-GAP-Grb2 + Prot; 8 reactions) (1/s)") # Table S1b 'kd4' = 1.66E-03
+    koff_proti <- fixed(1.48e-2); label("Reverse rate constant kd5 (e.g., (EGF-EGFR*)2-GAP-Grb2-Prot -> (EGF-EGFRi*)2-GAP-Grb2 + Proti; 8 reactions) (1/s)") # Table S1b 'kd5' = 1.48E-02
     k5 <- fixed(0); label("Forward rate constant k5 (e.g., (EGF-EGFRi*)2-GAP-Grb2 + Proti -> (EGF-EGFR*)2-GAP-Grb2-Prot; 8 reactions) (cell/(molecules*s))") # Table S1b 'k5' = 0.00E+00
-    k6 <- fixed(5e-4); label("Forward rate constant k6 (e.g., EGFR -> EGFRi; 13 reactions) (1/s)") # Table S1b 'k6' = 5.00E-04
-    kd6 <- fixed(5e-3); label("Reverse rate constant kd6 (e.g., EGFRi -> EGFR; 13 reactions) (1/s)") # Table S1b 'kd6' = 5.00E-03
-    k8 <- fixed(1.66e-6); label("Forward rate constant k8 (e.g., (EGF-EGFRi*)2 + GAP -> (EGF-EGFRi*)2-GAP; 2 reactions) (cell/(molecules*s))") # Table S1b 'k8' = 1.66E-06
+    k_internalization_egfr <- fixed(5e-4); label("Forward rate constant k6 (e.g., EGFR -> EGFRi; 13 reactions) (1/s)") # Table S1b 'k6' = 5.00E-04
+    k_recycling_egfr <- fixed(5e-3); label("Reverse rate constant kd6 (e.g., EGFRi -> EGFR; 13 reactions) (1/s)") # Table S1b 'kd6' = 5.00E-03
+    kon_gap <- fixed(1.66e-6); label("Forward rate constant k8 (e.g., (EGF-EGFRi*)2 + GAP -> (EGF-EGFRi*)2-GAP; 2 reactions) (cell/(molecules*s))") # Table S1b 'k8' = 1.66E-06
     kd8 <- fixed(2e-1); label("Reverse rate constant kd8 (e.g., (EGF-EGFRi*)2-GAP -> (EGF-EGFRi*)2 + GAP; 2 reactions) (1/s)") # Table S1b 'kd8' = 2.00E-01
     lk13 <- fixed(log(2.17)); label("Zero-order surface EGFR synthesis rate constant, k13 (molecules/cell/s)") # Table S1b 'k13' = 2.17E+00
     kd13 <- fixed(0); label("Surface EGFR basal loss rate constant (1/s)") # Table S1b 'kd13' = 0.00E+00
-    k15 <- fixed(1e4); label("Forward rate constant k15 (Proti -> Prot) (1/s)") # Table S1b 'k15' = 1.00E+04
+    k_proti_prot <- fixed(1e4); label("Forward rate constant k15 (Proti -> Prot) (1/s)") # Table S1b 'k15' = 1.00E+04
     kd15 <- fixed(0); label("Reverse rate constant kd15 (Prot -> Proti) (1/s)") # Table S1b 'kd15' = 0.00E+00
-    k16 <- fixed(1.66e-5); label("Forward rate constant k16 (e.g., Grb2 + (EGF-EGFR*)2-GAP -> (EGF-EGFR*)2-GAP-Grb2; 5 reactions) (cell/(molecules*s))") # Table S1b 'k16' = 1.66E-05
-    k17 <- fixed(1.66e-5); label("Forward rate constant k17 (e.g., Sos + (EGF-EGFR*)2-GAP-Grb2 -> (EGF-EGFR*)2-GAP-Grb2-Sos; 2 reactions) (cell/(molecules*s))") # Table S1b 'k17' = 1.66E-05
+    kon_grb2 <- fixed(1.66e-5); label("Forward rate constant k16 (e.g., Grb2 + (EGF-EGFR*)2-GAP -> (EGF-EGFR*)2-GAP-Grb2; 5 reactions) (cell/(molecules*s))") # Table S1b 'k16' = 1.66E-05
+    kon_sos <- fixed(1.66e-5); label("Forward rate constant k17 (e.g., Sos + (EGF-EGFR*)2-GAP-Grb2 -> (EGF-EGFR*)2-GAP-Grb2-Sos; 2 reactions) (cell/(molecules*s))") # Table S1b 'k17' = 1.66E-05
     kd17 <- fixed(6e-2); label("Reverse rate constant kd17 (e.g., (EGF-EGFR*)2-GAP-Grb2-Sos -> Sos + (EGF-EGFR*)2-GAP-Grb2; 2 reactions) (1/s)") # Table S1b 'kd17' = 6.00E-02
-    k18 <- fixed(2.5e-5); label("Forward rate constant k18 (e.g., Ras-GDP + (EGF-EGFR*)2-GAP-Grb2-Sos -> (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GDP; 4 reactions) (cell/(molecules*s))") # Table S1b 'k18' = 2.50E-05
+    kon_ras_gdp <- fixed(2.5e-5); label("Forward rate constant k18 (e.g., Ras-GDP + (EGF-EGFR*)2-GAP-Grb2-Sos -> (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GDP; 4 reactions) (cell/(molecules*s))") # Table S1b 'k18' = 2.50E-05
     kd18 <- fixed(1.3); label("Reverse rate constant kd18 (e.g., (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GDP -> Ras-GDP + (EGF-EGFR*)2-GAP-Grb2-Sos; 4 reactions) (1/s)") # Table S1b 'kd18' = 1.30E+00
     k19 <- fixed(1.66e-7); label("Forward rate constant k19 (e.g., Ras-GTP + (EGF-EGFR*)2-GAP-Grb2-Sos -> (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GDP; 4 reactions) (cell/(molecules*s))") # Table S1b 'k19' = 1.66E-07
     kd19 <- fixed(5e-1); label("Reverse rate constant kd19 (e.g., (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GDP -> Ras-GTP + (EGF-EGFR*)2-GAP-Grb2-Sos; 4 reactions) (1/s)") # Table S1b 'kd19' = 5.00E-01
-    k20 <- fixed(3.5e-6); label("Forward rate constant k20 (e.g., (EGF-EGFR*)2-GAP-Grb2-Sos + Ras-GTP* -> (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GTP; 4 reactions) (cell/(molecules*s))") # Table S1b 'k20' = 3.50E-06
+    kon_ras_gtp <- fixed(3.5e-6); label("Forward rate constant k20 (e.g., (EGF-EGFR*)2-GAP-Grb2-Sos + Ras-GTP* -> (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GTP; 4 reactions) (cell/(molecules*s))") # Table S1b 'k20' = 3.50E-06
     kd20 <- fixed(4e-1); label("Reverse rate constant kd20 (e.g., (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GTP -> (EGF-EGFR*)2-GAP-Grb2-Sos + Ras-GTP*; 8 reactions) (1/s)") # Table S1b 'kd20' = 4.00E-01
     lk21 <- fixed(log(3.66e-7)); label("Catalytic conversion rate constant of Ras-GDP via Sos complex, k21 (cell/(molecules*s))") # Table S1b 'k21' = 3.66E-07
     kd21 <- fixed(2.3e-2); label("Reverse rate constant kd21 (e.g., (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GTP -> (EGF-EGFR*)2-GAP-Grb2-Sos + Ras-GDP; 8 reactions) (1/s)") # Table S1b 'kd21' = 2.30E-02
-    k22 <- fixed(3.5e-5); label("Forward rate constant k22 (e.g., Shc + (EGF-EGFR*)2-GAP -> (EGF-EGFR*)2-GAP-SHC; 2 reactions) (cell/(molecules*s))") # Table S1b 'k22' = 3.50E-05
-    kd22 <- fixed(1e-1); label("Reverse rate constant kd22 (e.g., (EGF-EGFR*)2-GAP-SHC -> Shc + (EGF-EGFR*)2-GAP; 2 reactions) (1/s)") # Table S1b 'kd22' = 1.00E-01
+    kon_shc <- fixed(3.5e-5); label("Forward rate constant k22 (e.g., Shc + (EGF-EGFR*)2-GAP -> (EGF-EGFR*)2-GAP-SHC; 2 reactions) (cell/(molecules*s))") # Table S1b 'k22' = 3.50E-05
+    koff_shc <- fixed(1e-1); label("Reverse rate constant kd22 (e.g., (EGF-EGFR*)2-GAP-SHC -> Shc + (EGF-EGFR*)2-GAP; 2 reactions) (1/s)") # Table S1b 'kd22' = 1.00E-01
     k23 <- fixed(6); label("Forward rate constant k23 (e.g., (EGF-EGFR*)2-GAP-SHC -> (EGF-EGFR*)2-GAP-SHC*; 2 reactions) (1/s)") # Table S1b 'k23' = 6.00E+00
     kd23 <- fixed(6e-2); label("Reverse rate constant kd23 (e.g., (EGF-EGFR*)2-GAP-SHC* -> (EGF-EGFR*)2-GAP-SHC; 2 reactions) (1/s)") # Table S1b 'kd23' = 6.00E-02
-    kd24 <- fixed(5.5e-1); label("Reverse rate constant kd24 (e.g., (EGF-EGFR*)2-GAP-SHC*-Grb2 -> Grb2 + (EGF-EGFR*)2-GAP-SHC*; 3 reactions) (1/s)") # Table S1b 'kd24' = 5.50E-01
-    k25 <- fixed(1.66e-5); label("Forward rate constant k25 (e.g., Sos + (EGF-EGFR*)2-GAP-SHC*-Grb2 -> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos; 2 reactions) (cell/(molecules*s))") # Table S1b 'k25' = 1.66E-05
+    koff_grb2_shc <- fixed(5.5e-1); label("Reverse rate constant kd24 (e.g., (EGF-EGFR*)2-GAP-SHC*-Grb2 -> Grb2 + (EGF-EGFR*)2-GAP-SHC*; 3 reactions) (1/s)") # Table S1b 'kd24' = 5.50E-01
+    kon_sos_shc <- fixed(1.66e-5); label("Forward rate constant k25 (e.g., Sos + (EGF-EGFR*)2-GAP-SHC*-Grb2 -> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos; 2 reactions) (cell/(molecules*s))") # Table S1b 'k25' = 1.66E-05
     kd25 <- fixed(2.14e-2); label("Reverse rate constant kd25 (e.g., (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos -> Sos + (EGF-EGFR*)2-GAP-SHC*-Grb2; 2 reactions) (1/s)") # Table S1b 'kd25' = 2.14E-02
     k28 <- fixed(1.66e-6); label("Forward rate constant k28 (e.g., Ras-GTP + BRaf -> BRaf-Ras-GTP; 5 reactions) (cell/(molecules*s))") # Table S1b 'k28' = 1.66E-06
     kd28 <- fixed(5.3e-3); label("Reverse rate constant kd28 (e.g., BRaf-Ras-GTP -> Ras-GTP + BRaf; 5 reactions) (1/s)") # Table S1b 'kd28' = 5.30E-03
-    k29 <- fixed(1.17e-6); label("Forward rate constant k29 (e.g., Ras-GTP* + BRaf* -> BRaf-Ras-GTP; 6 reactions) (cell/(molecules*s))") # Table S1b 'k29' = 1.17E-06
+    kon_raf <- fixed(1.17e-6); label("Forward rate constant k29 (e.g., Ras-GTP* + BRaf* -> BRaf-Ras-GTP; 6 reactions) (cell/(molecules*s))") # Table S1b 'k29' = 1.17E-06
     kd29 <- fixed(1); label("Reverse rate constant kd29 (e.g., BRaf-Ras-GTP -> Ras-GTP* + BRaf*; 6 reactions) (1/s)") # Table S1b 'kd29' = 1.00E+00
     kd32 <- fixed(1e-1); label("Reverse rate constant kd32 (e.g., (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos -> (EGF-EGFR*)2-GAP + Shc*-Grb2-Sos; 2 reactions) (1/s)") # Table S1b 'kd32' = 1.00E-01
     k32 <- fixed(4e-7); label("Forward rate constant k32 (e.g., (EGF-EGFR*)2-GAP + Shc*-Grb2-Sos -> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos; 2 reactions) (cell/(molecules*s))") # Table S1b 'k32' = 4.00E-07
     kd33 <- fixed(2e-1); label("Reverse rate constant kd33 (Shc*-Grb2-Sos -> Shc* + Grb2-Sos) (1/s)") # Table S1b 'kd33' = 2.00E-01
-    k33 <- fixed(3.5e-5); label("Forward rate constant k33 (Shc* + Grb2-Sos -> Shc*-Grb2-Sos) (cell/(molecules*s))") # Table S1b 'k33' = 3.50E-05
+    kon_grb2_sos <- fixed(3.5e-5); label("Forward rate constant k33 (Shc* + Grb2-Sos -> Shc*-Grb2-Sos) (cell/(molecules*s))") # Table S1b 'k33' = 3.50E-05
     kd34 <- fixed(3e-2); label("Reverse rate constant kd34 (e.g., (EGF-EGFR*)2-GAP-Grb2-Sos -> (EGF-EGFR*)2-GAP + Grb2-Sos; 2 reactions) (1/s)") # Table S1b 'kd34' = 3.00E-02
     k34 <- fixed(7.5e-6); label("Forward rate constant k34 (e.g., (EGF-EGFR*)2-GAP + Grb2-Sos -> (EGF-EGFR*)2-GAP-Grb2-Sos; 2 reactions) (cell/(molecules*s))") # Table S1b 'k34' = 7.50E-06
     kd35 <- fixed(1.5e-3); label("Reverse rate constant kd35 (Grb2-Sos -> Sos + Grb2) (1/s)") # Table S1b 'kd35' = 1.50E-03
     k35 <- fixed(7.5e-6); label("Forward rate constant k35 (Sos + Grb2 -> Grb2-Sos) (cell/(molecules*s))") # Table S1b 'k35' = 7.50E-06
-    k36 <- fixed(5e-3); label("Forward rate constant k36 (Shc* -> Shc) (1/s)") # Table S1b 'k36' = 5.00E-03
+    k_shcp_shc <- fixed(5e-3); label("Forward rate constant k36 (Shc* -> Shc) (1/s)") # Table S1b 'k36' = 5.00E-03
     kd36 <- fixed(0); label("Reverse rate constant kd36 (Shc -> Shc*) (1/s)") # Table S1b 'kd36' = 0.00E+00
     kd37 <- fixed(3e-1); label("Reverse rate constant kd37 (e.g., (EGF-EGFR*)2-GAP-SHC* -> (EGF-EGFR*)2-GAP + Shc*; 4 reactions) (1/s)") # Table S1b 'kd37' = 3.00E-01
-    k37 <- fixed(1.5e-6); label("Forward rate constant k37 (e.g., (EGF-EGFR*)2-GAP + Shc* -> (EGF-EGFR*)2-GAP-SHC*; 4 reactions) (cell/(molecules*s))") # Table S1b 'k37' = 1.50E-06
+    kon_shcp <- fixed(1.5e-6); label("Forward rate constant k37 (e.g., (EGF-EGFR*)2-GAP + Shc* -> (EGF-EGFR*)2-GAP-SHC*; 4 reactions) (cell/(molecules*s))") # Table S1b 'k37' = 1.50E-06
     k40 <- fixed(5e-5); label("Forward rate constant k40 (Sos + Shc*-Grb2 -> Shc*-Grb2-Sos) (cell/(molecules*s))") # Table S1b 'k40' = 5.00E-05
     kd40 <- fixed(6.4e-2); label("Reverse rate constant kd40 (Shc*-Grb2-Sos -> Sos + Shc*-Grb2) (1/s)") # Table S1b 'kd40' = 6.40E-02
     k41 <- fixed(5e-5); label("Forward rate constant k41 (e.g., Grb2-Sos + (EGF-EGFR*)2-GAP-SHC* -> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos; 2 reactions) (cell/(molecules*s))") # Table S1b 'k41' = 5.00E-05
     kd41 <- fixed(4.29e-2); label("Reverse rate constant kd41 (e.g., (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos -> Grb2-Sos + (EGF-EGFR*)2-GAP-SHC*; 2 reactions) (1/s)") # Table S1b 'kd41' = 4.29E-02
-    k42 <- fixed(1.18e-4); label("Forward rate constant k42 (e.g., Phosphatase1 + BRaf* -> BRaf*-phosphatase1; 4 reactions) (cell/(molecules*s))") # Table S1b 'k42' = 1.18E-04
+    kon_phosphatase1_rafp <- fixed(1.18e-4); label("Forward rate constant k42 (e.g., Phosphatase1 + BRaf* -> BRaf*-phosphatase1; 4 reactions) (cell/(molecules*s))") # Table S1b 'k42' = 1.18E-04
     kd42 <- fixed(2e-1); label("Reverse rate constant kd42 (e.g., BRaf*-phosphatase1 -> Phosphatase1 + BRaf*; 4 reactions) (1/s)") # Table S1b 'kd42' = 2.00E-01
     kd43 <- fixed(1); label("Reverse rate constant kd43 (e.g., BRaf*-phosphatase1 -> BRaf + Phosphatase1; 4 reactions) (1/s)") # Table S1b 'kd43' = 1.00E+00
-    k43 <- fixed(0); label("Forward rate constant k43 (e.g., BRaf + Phosphatase1 -> BRaf*-phosphatase1; 4 reactions) (cell/(molecules*s))") # Table S1b 'k43' = 0.00E+00
+    kon_phosphatase1_raf <- fixed(0); label("Forward rate constant k43 (e.g., BRaf + Phosphatase1 -> BRaf*-phosphatase1; 4 reactions) (cell/(molecules*s))") # Table S1b 'k43' = 0.00E+00
     kd44 <- fixed(1.83e-2); label("Reverse rate constant kd44 (e.g., ERK-MEK-PP -> ERK + MEK-PP; 4 reactions) (1/s)") # Table S1b 'kd44' = 1.83E-02
     kd45 <- fixed(3.5); label("Reverse rate constant kd45 (e.g., MEK-BRaf* -> MEK-P + BRaf*; 4 reactions) (1/s)") # Table S1b 'kd45' = 3.50E+00
     k45 <- fixed(0); label("Forward rate constant k45 (e.g., MEK-P + BRaf* -> MEK-BRaf*; 4 reactions) (cell/(molecules*s))") # Table S1b 'k45' = 0.00E+00
     kd47 <- fixed(2.9); label("Reverse rate constant kd47 (e.g., MEK-P-BRaf* -> MEK-PP + BRaf*; 4 reactions) (1/s)") # Table S1b 'kd47' = 2.90E+00
-    k47 <- fixed(0); label("Forward rate constant k47 (e.g., MEK-PP + BRaf* -> MEK-P-BRaf*; 4 reactions) (cell/(molecules*s))") # Table S1b 'k47' = 0.00E+00
-    k48 <- fixed(2.38e-5); label("Forward rate constant k48 (e.g., MEK-PP + phosphatase2 -> MEK-PP-phosphatase2; 2 reactions) (cell/(molecules*s))") # Table S1b 'k48' = 2.38E-05
+    kon_raf_mek_pp <- fixed(0); label("Forward rate constant k47 (e.g., MEK-PP + BRaf* -> MEK-P-BRaf*; 4 reactions) (cell/(molecules*s))") # Table S1b 'k47' = 0.00E+00
+    kon_phosphatase2_mek_pp <- fixed(2.38e-5); label("Forward rate constant k48 (e.g., MEK-PP + phosphatase2 -> MEK-PP-phosphatase2; 2 reactions) (cell/(molecules*s))") # Table S1b 'k48' = 2.38E-05
     kd48 <- fixed(8e-1); label("Reverse rate constant kd48 (e.g., MEK-PP-phosphatase2 -> MEK-PP + phosphatase2; 2 reactions) (1/s)") # Table S1b 'kd48' = 8.00E-01
     kd49 <- fixed(5.8e-2); label("Reverse rate constant kd49 (e.g., MEK-PP-phosphatase2 -> MEK-P + phosphatase2; 4 reactions) (1/s)") # Table S1b 'kd49' = 5.80E-02
-    k49 <- fixed(0); label("Forward rate constant k49 (e.g., MEK-P + phosphatase2 -> MEK-PP-phosphatase2; 4 reactions) (cell/(molecules*s))") # Table S1b 'k49' = 0.00E+00
-    k50 <- fixed(4.5e-7); label("Forward rate constant k50 (e.g., phosphatase2 + MEK-P -> MEK-P-phosphatase2; 2 reactions) (cell/(molecules*s))") # Table S1b 'k50' = 4.50E-07
+    kon_phosphatase2_mek_product <- fixed(0); label("Forward rate constant k49 (e.g., MEK-P + phosphatase2 -> MEK-PP-phosphatase2; 4 reactions) (cell/(molecules*s))") # Table S1b 'k49' = 0.00E+00
+    kon_phosphatase2_mek_p <- fixed(4.5e-7); label("Forward rate constant k50 (e.g., phosphatase2 + MEK-P -> MEK-P-phosphatase2; 2 reactions) (cell/(molecules*s))") # Table S1b 'k50' = 4.50E-07
     kd50 <- fixed(5e-1); label("Reverse rate constant kd50 (e.g., MEK-P-phosphatase2 -> phosphatase2 + MEK-P; 2 reactions) (1/s)") # Table S1b 'kd50' = 5.00E-01
     kd52 <- fixed(3.3e-2); label("Reverse rate constant kd52 (e.g., MEK-BRaf* -> MEK + BRaf*; 8 reactions) (1/s)") # Table S1b 'kd52' = 3.30E-02
     kd53 <- fixed(1.6e1); label("Reverse rate constant kd53 (e.g., ERK-MEK-PP -> MEK-PP + ERK-P; 2 reactions) (1/s)") # Table S1b 'kd53' = 1.60E+01
-    k53 <- fixed(0); label("Forward rate constant k53 (e.g., MEK-PP + ERK-P -> ERK-MEK-PP; 2 reactions) (cell/(molecules*s))") # Table S1b 'k53' = 0.00E+00
+    kon_mek_erk_p <- fixed(0); label("Forward rate constant k53 (e.g., MEK-PP + ERK-P -> ERK-MEK-PP; 2 reactions) (cell/(molecules*s))") # Table S1b 'k53' = 0.00E+00
     kd55 <- fixed(5.7); label("Reverse rate constant kd55 (e.g., ERK-P-MEK-PP -> ERK-PP + MEK-PP; 2 reactions) (1/s)") # Table S1b 'kd55' = 5.70E+00
-    k55 <- fixed(0); label("Forward rate constant k55 (e.g., ERK-PP + MEK-PP -> ERK-P-MEK-PP; 2 reactions) (cell/(molecules*s))") # Table S1b 'k55' = 0.00E+00
+    kon_mek_erk_pp <- fixed(0); label("Forward rate constant k55 (e.g., ERK-PP + MEK-PP -> ERK-P-MEK-PP; 2 reactions) (cell/(molecules*s))") # Table S1b 'k55' = 0.00E+00
     kd56 <- fixed(6e-1); label("Reverse rate constant kd56 (e.g., ERK-PP-phosphatase3 -> ERK-PP + phosphatase3; 2 reactions) (1/s)") # Table S1b 'kd56' = 6.00E-01
-    k56 <- fixed(2.35e-5); label("Forward rate constant k56 (e.g., ERK-PP + phosphatase3 -> ERK-PP-phosphatase3; 2 reactions) (cell/(molecules*s))") # Table S1b 'k56' = 2.35E-05
+    kon_phosphatase3_erk_pp <- fixed(2.35e-5); label("Forward rate constant k56 (e.g., ERK-PP + phosphatase3 -> ERK-PP-phosphatase3; 2 reactions) (cell/(molecules*s))") # Table S1b 'k56' = 2.35E-05
     kd57 <- fixed(2.46e-1); label("Reverse rate constant kd57 (e.g., ERK-PP-phosphatase3 -> ERK-P + phosphatase3; 4 reactions) (1/s)") # Table S1b 'kd57' = 2.46E-01
-    k57 <- fixed(0); label("Forward rate constant k57 (e.g., ERK-P + phosphatase3 -> ERK-PP-phosphatase3; 4 reactions) (cell/(molecules*s))") # Table S1b 'k57' = 0.00E+00
-    k58 <- fixed(8.33e-6); label("Forward rate constant k58 (e.g., phosphatase3 + ERK-P -> ERK-P-phosphatase3; 2 reactions) (cell/(molecules*s))") # Table S1b 'k58' = 8.33E-06
+    kon_phosphatase3_erk_product <- fixed(0); label("Forward rate constant k57 (e.g., ERK-P + phosphatase3 -> ERK-PP-phosphatase3; 4 reactions) (cell/(molecules*s))") # Table S1b 'k57' = 0.00E+00
+    kon_phosphatase3_erk_p <- fixed(8.33e-6); label("Forward rate constant k58 (e.g., phosphatase3 + ERK-P -> ERK-P-phosphatase3; 2 reactions) (cell/(molecules*s))") # Table S1b 'k58' = 8.33E-06
     kd58 <- fixed(5e-1); label("Reverse rate constant kd58 (e.g., ERK-P-phosphatase3 -> phosphatase3 + ERK-P; 2 reactions) (1/s)") # Table S1b 'kd58' = 5.00E-01
     k52 <- fixed(8.91e-5); label("Forward rate constant k52 (e.g., ERK + MEK-PP -> ERK-MEK-PP; 4 reactions) (cell/(molecules*s))") # Table S1b 'k52' = 8.91E-05
     k44 <- fixed(1.96e-5); label("Forward rate constant k44 (e.g., MEK + BRaf* -> MEK-BRaf*; 8 reactions) (cell/(molecules*s))") # Table S1b 'k44' = 1.96E-05
@@ -1291,60 +1293,60 @@ Huang_2017_egfr_erk_qsp <- function() {
     v21 <- k60 * egf_egfrip2_gap_shcp_grb2_sos - kd60 # Table S1c R21: (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos + 0 <-> 0
     v22 <- k60 * egf_egfrip2_gap_shcp_grb2_sos_ras_gdp - kd60 # Table S1c R22: (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos-Ras-GDP + 0 <-> 0
     v23 <- k60 * egf_egfrip2_gap_shcp_grb2_sos_ras_gtp - kd60 # Table S1c R23: (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos-Ras-GTP + 0 <-> 0
-    v24 <- k56 * erk_pp * phosphatase3 - kd56 * erk_pp_phosphatase3 # Table S1c R24: ERK-PP + phosphatase3 <-> ERK-PP-phosphatase3
-    v25 <- k57 * erk_p * phosphatase3 - kd57 * erk_pp_phosphatase3 # Table S1c R25: ERK-P + phosphatase3 <-> ERK-PP-phosphatase3
-    v26 <- k58 * phosphatase3 * erk_p - kd58 * erk_p_phosphatase3 # Table S1c R26: phosphatase3 + ERK-P <-> ERK-P-phosphatase3
-    v27 <- k57 * erk * phosphatase3 - kd57 * erk_p_phosphatase3 # Table S1c R27: ERK + phosphatase3 <-> ERK-P-phosphatase3
-    v28 <- k56 * erki_pp * phosphatase3 - kd56 * erki_pp_phosphatase3 # Table S1c R28: ERKi-PP + phosphatase3 <-> ERKi-PP-phosphatase3
-    v29 <- k57 * erki_p * phosphatase3 - kd57 * erki_pp_phosphatase3 # Table S1c R29: ERKi-P + phosphatase3 <-> ERKi-PP-phosphatase3
-    v30 <- k58 * phosphatase3 * erki_p - kd58 * erki_p_phosphatase3 # Table S1c R30: phosphatase3 + ERKi-P <-> ERKi-P-phosphatase3
-    v31 <- k57 * erk * phosphatase3 - kd57 * erki_p_phosphatase3 # Table S1c R31: ERK + phosphatase3 <-> ERKi-P-phosphatase3
+    v24 <- kon_phosphatase3_erk_pp * erk_pp * phosphatase3 - kd56 * erk_pp_phosphatase3 # Table S1c R24: ERK-PP + phosphatase3 <-> ERK-PP-phosphatase3
+    v25 <- kon_phosphatase3_erk_product * erk_p * phosphatase3 - kd57 * erk_pp_phosphatase3 # Table S1c R25: ERK-P + phosphatase3 <-> ERK-PP-phosphatase3
+    v26 <- kon_phosphatase3_erk_p * phosphatase3 * erk_p - kd58 * erk_p_phosphatase3 # Table S1c R26: phosphatase3 + ERK-P <-> ERK-P-phosphatase3
+    v27 <- kon_phosphatase3_erk_product * erk * phosphatase3 - kd57 * erk_p_phosphatase3 # Table S1c R27: ERK + phosphatase3 <-> ERK-P-phosphatase3
+    v28 <- kon_phosphatase3_erk_pp * erki_pp * phosphatase3 - kd56 * erki_pp_phosphatase3 # Table S1c R28: ERKi-PP + phosphatase3 <-> ERKi-PP-phosphatase3
+    v29 <- kon_phosphatase3_erk_product * erki_p * phosphatase3 - kd57 * erki_pp_phosphatase3 # Table S1c R29: ERKi-P + phosphatase3 <-> ERKi-PP-phosphatase3
+    v30 <- kon_phosphatase3_erk_p * phosphatase3 * erki_p - kd58 * erki_p_phosphatase3 # Table S1c R30: phosphatase3 + ERKi-P <-> ERKi-P-phosphatase3
+    v31 <- kon_phosphatase3_erk_product * erk * phosphatase3 - kd57 * erki_p_phosphatase3 # Table S1c R31: ERK + phosphatase3 <-> ERKi-P-phosphatase3
     v32 <- k52 * erk * mek_pp - kd44 * erk_mek_pp # Table S1c R32: ERK + MEK-PP <-> ERK-MEK-PP
-    v33 <- k53 * mek_pp * erk_p - kd53 * erk_mek_pp # Table S1c R33: MEK-PP + ERK-P <-> ERK-MEK-PP
+    v33 <- kon_mek_erk_p * mek_pp * erk_p - kd53 * erk_mek_pp # Table S1c R33: MEK-PP + ERK-P <-> ERK-MEK-PP
     v34 <- k52 * mek_pp * erk_p - kd44 * erk_p_mek_pp # Table S1c R34: MEK-PP + ERK-P <-> ERK-P-MEK-PP
-    v35 <- k55 * erk_pp * mek_pp - kd55 * erk_p_mek_pp # Table S1c R35: ERK-PP + MEK-PP <-> ERK-P-MEK-PP
+    v35 <- kon_mek_erk_pp * erk_pp * mek_pp - kd55 * erk_p_mek_pp # Table S1c R35: ERK-PP + MEK-PP <-> ERK-P-MEK-PP
     v36 <- k52 * erk * meki_pp - kd44 * erki_meki_pp # Table S1c R36: ERK + MEKi-PP <-> ERKi-MEKi-PP
-    v37 <- k53 * erki_p * meki_pp - kd53 * erki_meki_pp # Table S1c R37: ERKi-P + MEKi-PP <-> ERKi-MEKi-PP
+    v37 <- kon_mek_erk_p * erki_p * meki_pp - kd53 * erki_meki_pp # Table S1c R37: ERKi-P + MEKi-PP <-> ERKi-MEKi-PP
     v38 <- k52 * meki_pp * erki_p - kd44 * erki_p_meki_pp # Table S1c R38: MEKi-PP + ERKi-P <-> ERKi-P-MEKi-PP
-    v39 <- k55 * erki_pp * meki_pp - kd55 * erki_p_meki_pp # Table S1c R39: ERKi-PP + MEKi-PP <-> ERKi-P-MEKi-PP
-    v40 <- k4 * egf_egfrp2_gap_grb2 * prot - kd4 * egf_egfrp2_gap_grb2_prot # Table S1c R40: (EGF-EGFR*)2-GAP-Grb2 + Prot <-> (EGF-EGFR*)2-GAP-Grb2-Prot
-    v41 <- k5 * egf_egfrip2_gap_grb2 * proti - kd5 * egf_egfrp2_gap_grb2_prot # Table S1c R41: (EGF-EGFRi*)2-GAP-Grb2 + Proti <-> (EGF-EGFR*)2-GAP-Grb2-Prot
-    v42 <- k6 * egfr - kd6 * egfri # Table S1c R42: EGFR + 0 <-> EGFRi
-    v43 <- k6 * egf_egfrp2 - kd6 * egf_egfrip2 # Table S1c R43: (EGF-EGFR*)2 + 0 <-> (EGF-EGFRi*)2
-    v44 <- k6 * egf_egfrp2_gap_grb2 - kd6 * egf_egfrip2_gap_grb2 # Table S1c R44: (EGF-EGFR*)2-GAP-Grb2 + 0 <-> (EGF-EGFRi*)2-GAP-Grb2
-    v45 <- k15 * proti - kd15 * prot # Table S1c R45: Proti + 0 <-> Prot
-    v46 <- k6 * egf_egfrp2_gap - kd6 * egf_egfrip2_gap # Table S1c R46: (EGF-EGFR*)2-GAP + 0 <-> (EGF-EGFRi*)2-GAP
-    v47 <- k6 * egf_egfrp2_gap_shc - kd6 * egf_egfrip2_gap_shc # Table S1c R47: (EGF-EGFR*)2-GAP-SHC + 0 <-> (EGF-EGFRi*)2-GAP-SHC
-    v48 <- k6 * egf_egfrp2_gap_shcp - kd6 * egf_egfrip2_gap_shcp # Table S1c R48: (EGF-EGFR*)2-GAP-SHC* + 0 <-> (EGF-EGFRi*)2-GAP-SHC*
-    v49 <- k6 * egf_egfrp2_gap_grb2_sos - kd6 * egf_egfrip2_gap_grb2_sos # Table S1c R49: (EGF-EGFR*)2-GAP-Grb2-Sos + 0 <-> (EGF-EGFRi*)2-GAP-Grb2-Sos
-    v50 <- k4 * egf_egfrp2_gap_grb2_sos * prot - kd4 * egf_egfrp2_gap_grb2_sos_prot # Table S1c R50: (EGF-EGFR*)2-GAP-Grb2-Sos + Prot <-> (EGF-EGFR*)2-GAP-Grb2-Sos-Prot
-    v51 <- k5 * proti * egf_egfrip2_gap_grb2_sos - kd5 * egf_egfrp2_gap_grb2_sos_prot # Table S1c R51: Proti + (EGF-EGFRi*)2-GAP-Grb2-Sos <-> (EGF-EGFR*)2-GAP-Grb2-Sos-Prot
-    v52 <- k6 * egf_egfrp2_gap_grb2_sos_ras_gdp - kd6 * egf_egfrip2_gap_grb2_sos_ras_gdp # Table S1c R52: (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GDP + 0 <-> (EGF-EGFRi*)2-GAP-Grb2-Sos-Ras-GDP
-    v53 <- k4 * egf_egfrp2_gap_grb2_sos_ras_gdp * prot - kd4 * egf_egfrp2_gap_grb2_sos_ras_gdp_prot # Table S1c R53: (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GDP + Prot <-> (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GDP-Prot
-    v54 <- k5 * proti * egf_egfrip2_gap_grb2_sos_ras_gdp - kd5 * egf_egfrp2_gap_grb2_sos_ras_gdp_prot # Table S1c R54: Proti + (EGF-EGFRi*)2-GAP-Grb2-Sos-Ras-GDP <-> (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GDP-Prot
-    v55 <- k6 * egf_egfrp2_gap_grb2_sos_ras_gtp - kd6 * egf_egfrip2_gap_grb2_sos_ras_gtp # Table S1c R55: (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GTP + 0 <-> (EGF-EGFRi*)2-GAP-Grb2-Sos-Ras-GTP
-    v56 <- k4 * egf_egfrp2_gap_grb2_sos_ras_gtp * prot - kd4 * egf_egfrp2_gap_grb2_sos_ras_gtp_prot # Table S1c R56: (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GTP + Prot <-> (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GTP-Prot
-    v57 <- k5 * proti * egf_egfrip2_gap_grb2_sos_ras_gtp - kd5 * egf_egfrp2_gap_grb2_sos_ras_gtp_prot # Table S1c R57: Proti + (EGF-EGFRi*)2-GAP-Grb2-Sos-Ras-GTP <-> (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GTP-Prot
-    v58 <- k6 * egf_egfrp2_gap_shcp_grb2 - kd6 * egf_egfrip2_gap_shcp_grb2 # Table S1c R58: (EGF-EGFR*)2-GAP-SHC*-Grb2 + 0 <-> (EGF-EGFRi*)2-GAP-SHC*-Grb2
-    v59 <- k4 * egf_egfrp2_gap_shcp_grb2 * prot - kd4 * egf_egfrp2_gap_shcp_grb2_prot # Table S1c R59: (EGF-EGFR*)2-GAP-SHC*-Grb2 + Prot <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Prot
-    v60 <- k5 * proti * egf_egfrip2_gap_shcp_grb2 - kd5 * egf_egfrp2_gap_shcp_grb2_prot # Table S1c R60: Proti + (EGF-EGFRi*)2-GAP-SHC*-Grb2 <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Prot
-    v61 <- k6 * egf_egfrp2_gap_shcp_grb2_sos - kd6 * egf_egfrip2_gap_shcp_grb2_sos # Table S1c R61: (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos + 0 <-> (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos
-    v62 <- k4 * egf_egfrp2_gap_shcp_grb2_sos * prot - kd4 * egf_egfrp2_gap_shcp_grb2_sos_prot # Table S1c R62: (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos + Prot <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Prot
-    v63 <- k5 * proti * egf_egfrip2_gap_shcp_grb2_sos - kd5 * egf_egfrp2_gap_shcp_grb2_sos_prot # Table S1c R63: Proti + (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Prot
-    v64 <- k6 * egf_egfrp2_gap_shcp_grb2_sos_ras_gdp - kd6 * egf_egfrip2_gap_shcp_grb2_sos_ras_gdp # Table S1c R64: (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GDP + 0 <-> (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos-Ras-GDP
-    v65 <- k4 * egf_egfrp2_gap_shcp_grb2_sos_ras_gdp * prot - kd4 * egf_egfrp2_gap_shcp_grb2_sos_ras_gdp_prot # Table S1c R65: (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GDP + Prot <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GDP-Prot
-    v66 <- k5 * proti * egf_egfrip2_gap_shcp_grb2_sos_ras_gdp - kd5 * egf_egfrp2_gap_shcp_grb2_sos_ras_gdp_prot # Table S1c R66: Proti + (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos-Ras-GDP <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GDP-Prot
-    v67 <- k6 * egf_egfrp2_gap_shcp_grb2_sos_ras_gtp - kd6 * egf_egfrip2_gap_shcp_grb2_sos_ras_gtp # Table S1c R67: (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GTP + 0 <-> (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos-Ras-GTP
-    v68 <- k4 * egf_egfrp2_gap_shcp_grb2_sos_ras_gtp * prot - kd4 * egf_egfrp2_gap_shcp_grb2_sos_ras_gtp_prot # Table S1c R68: (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GTP + Prot <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GTP-Prot
-    v69 <- k5 * egf_egfrip2_gap_shcp_grb2_sos_ras_gtp * proti - kd5 * egf_egfrp2_gap_shcp_grb2_sos_ras_gtp_prot # Table S1c R69: (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos-Ras-GTP + Proti <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GTP-Prot
-    v70 <- k48 * mek_pp * phosphatase2 - kd48 * mek_pp_phosphatase2 # Table S1c R70: MEK-PP + phosphatase2 <-> MEK-PP-phosphatase2
-    v71 <- k49 * mek_p * phosphatase2 - kd49 * mek_pp_phosphatase2 # Table S1c R71: MEK-P + phosphatase2 <-> MEK-PP-phosphatase2
-    v72 <- k50 * phosphatase2 * mek_p - kd50 * mek_p_phosphatase2 # Table S1c R72: phosphatase2 + MEK-P <-> MEK-P-phosphatase2
-    v73 <- k49 * mek * phosphatase2 - kd49 * mek_p_phosphatase2 # Table S1c R73: MEK + phosphatase2 <-> MEK-P-phosphatase2
-    v74 <- k48 * meki_pp * phosphatase2 - kd48 * meki_pp_phosphatase2 # Table S1c R74: MEKi-PP + phosphatase2 <-> MEKi-PP-phosphatase2
-    v75 <- k49 * meki_p * phosphatase2 - kd49 * meki_pp_phosphatase2 # Table S1c R75: MEKi-P + phosphatase2 <-> MEKi-PP-phosphatase2
-    v76 <- k50 * phosphatase2 * meki_p - kd50 * meki_p_phosphatase2 # Table S1c R76: phosphatase2 + MEKi-P <-> MEKi-P-phosphatase2
-    v77 <- k49 * mek * phosphatase2 - kd49 * meki_p_phosphatase2 # Table S1c R77: MEK + phosphatase2 <-> MEKi-P-phosphatase2
+    v39 <- kon_mek_erk_pp * erki_pp * meki_pp - kd55 * erki_p_meki_pp # Table S1c R39: ERKi-PP + MEKi-PP <-> ERKi-P-MEKi-PP
+    v40 <- kon_prot * egf_egfrp2_gap_grb2 * prot - koff_prot * egf_egfrp2_gap_grb2_prot # Table S1c R40: (EGF-EGFR*)2-GAP-Grb2 + Prot <-> (EGF-EGFR*)2-GAP-Grb2-Prot
+    v41 <- k5 * egf_egfrip2_gap_grb2 * proti - koff_proti * egf_egfrp2_gap_grb2_prot # Table S1c R41: (EGF-EGFRi*)2-GAP-Grb2 + Proti <-> (EGF-EGFR*)2-GAP-Grb2-Prot
+    v42 <- k_internalization_egfr * egfr - k_recycling_egfr * egfri # Table S1c R42: EGFR + 0 <-> EGFRi
+    v43 <- k_internalization_egfr * egf_egfrp2 - k_recycling_egfr * egf_egfrip2 # Table S1c R43: (EGF-EGFR*)2 + 0 <-> (EGF-EGFRi*)2
+    v44 <- k_internalization_egfr * egf_egfrp2_gap_grb2 - k_recycling_egfr * egf_egfrip2_gap_grb2 # Table S1c R44: (EGF-EGFR*)2-GAP-Grb2 + 0 <-> (EGF-EGFRi*)2-GAP-Grb2
+    v45 <- k_proti_prot * proti - kd15 * prot # Table S1c R45: Proti + 0 <-> Prot
+    v46 <- k_internalization_egfr * egf_egfrp2_gap - k_recycling_egfr * egf_egfrip2_gap # Table S1c R46: (EGF-EGFR*)2-GAP + 0 <-> (EGF-EGFRi*)2-GAP
+    v47 <- k_internalization_egfr * egf_egfrp2_gap_shc - k_recycling_egfr * egf_egfrip2_gap_shc # Table S1c R47: (EGF-EGFR*)2-GAP-SHC + 0 <-> (EGF-EGFRi*)2-GAP-SHC
+    v48 <- k_internalization_egfr * egf_egfrp2_gap_shcp - k_recycling_egfr * egf_egfrip2_gap_shcp # Table S1c R48: (EGF-EGFR*)2-GAP-SHC* + 0 <-> (EGF-EGFRi*)2-GAP-SHC*
+    v49 <- k_internalization_egfr * egf_egfrp2_gap_grb2_sos - k_recycling_egfr * egf_egfrip2_gap_grb2_sos # Table S1c R49: (EGF-EGFR*)2-GAP-Grb2-Sos + 0 <-> (EGF-EGFRi*)2-GAP-Grb2-Sos
+    v50 <- kon_prot * egf_egfrp2_gap_grb2_sos * prot - koff_prot * egf_egfrp2_gap_grb2_sos_prot # Table S1c R50: (EGF-EGFR*)2-GAP-Grb2-Sos + Prot <-> (EGF-EGFR*)2-GAP-Grb2-Sos-Prot
+    v51 <- k5 * proti * egf_egfrip2_gap_grb2_sos - koff_proti * egf_egfrp2_gap_grb2_sos_prot # Table S1c R51: Proti + (EGF-EGFRi*)2-GAP-Grb2-Sos <-> (EGF-EGFR*)2-GAP-Grb2-Sos-Prot
+    v52 <- k_internalization_egfr * egf_egfrp2_gap_grb2_sos_ras_gdp - k_recycling_egfr * egf_egfrip2_gap_grb2_sos_ras_gdp # Table S1c R52: (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GDP + 0 <-> (EGF-EGFRi*)2-GAP-Grb2-Sos-Ras-GDP
+    v53 <- kon_prot * egf_egfrp2_gap_grb2_sos_ras_gdp * prot - koff_prot * egf_egfrp2_gap_grb2_sos_ras_gdp_prot # Table S1c R53: (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GDP + Prot <-> (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GDP-Prot
+    v54 <- k5 * proti * egf_egfrip2_gap_grb2_sos_ras_gdp - koff_proti * egf_egfrp2_gap_grb2_sos_ras_gdp_prot # Table S1c R54: Proti + (EGF-EGFRi*)2-GAP-Grb2-Sos-Ras-GDP <-> (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GDP-Prot
+    v55 <- k_internalization_egfr * egf_egfrp2_gap_grb2_sos_ras_gtp - k_recycling_egfr * egf_egfrip2_gap_grb2_sos_ras_gtp # Table S1c R55: (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GTP + 0 <-> (EGF-EGFRi*)2-GAP-Grb2-Sos-Ras-GTP
+    v56 <- kon_prot * egf_egfrp2_gap_grb2_sos_ras_gtp * prot - koff_prot * egf_egfrp2_gap_grb2_sos_ras_gtp_prot # Table S1c R56: (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GTP + Prot <-> (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GTP-Prot
+    v57 <- k5 * proti * egf_egfrip2_gap_grb2_sos_ras_gtp - koff_proti * egf_egfrp2_gap_grb2_sos_ras_gtp_prot # Table S1c R57: Proti + (EGF-EGFRi*)2-GAP-Grb2-Sos-Ras-GTP <-> (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GTP-Prot
+    v58 <- k_internalization_egfr * egf_egfrp2_gap_shcp_grb2 - k_recycling_egfr * egf_egfrip2_gap_shcp_grb2 # Table S1c R58: (EGF-EGFR*)2-GAP-SHC*-Grb2 + 0 <-> (EGF-EGFRi*)2-GAP-SHC*-Grb2
+    v59 <- kon_prot * egf_egfrp2_gap_shcp_grb2 * prot - koff_prot * egf_egfrp2_gap_shcp_grb2_prot # Table S1c R59: (EGF-EGFR*)2-GAP-SHC*-Grb2 + Prot <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Prot
+    v60 <- k5 * proti * egf_egfrip2_gap_shcp_grb2 - koff_proti * egf_egfrp2_gap_shcp_grb2_prot # Table S1c R60: Proti + (EGF-EGFRi*)2-GAP-SHC*-Grb2 <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Prot
+    v61 <- k_internalization_egfr * egf_egfrp2_gap_shcp_grb2_sos - k_recycling_egfr * egf_egfrip2_gap_shcp_grb2_sos # Table S1c R61: (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos + 0 <-> (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos
+    v62 <- kon_prot * egf_egfrp2_gap_shcp_grb2_sos * prot - koff_prot * egf_egfrp2_gap_shcp_grb2_sos_prot # Table S1c R62: (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos + Prot <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Prot
+    v63 <- k5 * proti * egf_egfrip2_gap_shcp_grb2_sos - koff_proti * egf_egfrp2_gap_shcp_grb2_sos_prot # Table S1c R63: Proti + (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Prot
+    v64 <- k_internalization_egfr * egf_egfrp2_gap_shcp_grb2_sos_ras_gdp - k_recycling_egfr * egf_egfrip2_gap_shcp_grb2_sos_ras_gdp # Table S1c R64: (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GDP + 0 <-> (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos-Ras-GDP
+    v65 <- kon_prot * egf_egfrp2_gap_shcp_grb2_sos_ras_gdp * prot - koff_prot * egf_egfrp2_gap_shcp_grb2_sos_ras_gdp_prot # Table S1c R65: (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GDP + Prot <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GDP-Prot
+    v66 <- k5 * proti * egf_egfrip2_gap_shcp_grb2_sos_ras_gdp - koff_proti * egf_egfrp2_gap_shcp_grb2_sos_ras_gdp_prot # Table S1c R66: Proti + (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos-Ras-GDP <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GDP-Prot
+    v67 <- k_internalization_egfr * egf_egfrp2_gap_shcp_grb2_sos_ras_gtp - k_recycling_egfr * egf_egfrip2_gap_shcp_grb2_sos_ras_gtp # Table S1c R67: (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GTP + 0 <-> (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos-Ras-GTP
+    v68 <- kon_prot * egf_egfrp2_gap_shcp_grb2_sos_ras_gtp * prot - koff_prot * egf_egfrp2_gap_shcp_grb2_sos_ras_gtp_prot # Table S1c R68: (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GTP + Prot <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GTP-Prot
+    v69 <- k5 * egf_egfrip2_gap_shcp_grb2_sos_ras_gtp * proti - koff_proti * egf_egfrp2_gap_shcp_grb2_sos_ras_gtp_prot # Table S1c R69: (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos-Ras-GTP + Proti <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GTP-Prot
+    v70 <- kon_phosphatase2_mek_pp * mek_pp * phosphatase2 - kd48 * mek_pp_phosphatase2 # Table S1c R70: MEK-PP + phosphatase2 <-> MEK-PP-phosphatase2
+    v71 <- kon_phosphatase2_mek_product * mek_p * phosphatase2 - kd49 * mek_pp_phosphatase2 # Table S1c R71: MEK-P + phosphatase2 <-> MEK-PP-phosphatase2
+    v72 <- kon_phosphatase2_mek_p * phosphatase2 * mek_p - kd50 * mek_p_phosphatase2 # Table S1c R72: phosphatase2 + MEK-P <-> MEK-P-phosphatase2
+    v73 <- kon_phosphatase2_mek_product * mek * phosphatase2 - kd49 * mek_p_phosphatase2 # Table S1c R73: MEK + phosphatase2 <-> MEK-P-phosphatase2
+    v74 <- kon_phosphatase2_mek_pp * meki_pp * phosphatase2 - kd48 * meki_pp_phosphatase2 # Table S1c R74: MEKi-PP + phosphatase2 <-> MEKi-PP-phosphatase2
+    v75 <- kon_phosphatase2_mek_product * meki_p * phosphatase2 - kd49 * meki_pp_phosphatase2 # Table S1c R75: MEKi-P + phosphatase2 <-> MEKi-PP-phosphatase2
+    v76 <- kon_phosphatase2_mek_p * phosphatase2 * meki_p - kd50 * meki_p_phosphatase2 # Table S1c R76: phosphatase2 + MEKi-P <-> MEKi-P-phosphatase2
+    v77 <- kon_phosphatase2_mek_product * mek * phosphatase2 - kd49 * meki_p_phosphatase2 # Table S1c R77: MEK + phosphatase2 <-> MEKi-P-phosphatase2
     v78 <- k126 * erk_pp * egf_egfrp2_gap_grb2_sos - kd126 * egf_egfrp2_gap_grb2_sos_erk_pp # Table S1c R78: ERK-PP + (EGF-EGFR*)2-GAP-Grb2-Sos <-> (EGF-EGFR*)2-GAP-Grb2-Sos-ERK-PP
     v79 <- k126 * erki_pp * egf_egfrip2_gap_grb2_sos - kd126 * egf_egfrip2_gap_grb2_sos_erki_pp # Table S1c R79: ERKi-PP + (EGF-EGFRi*)2-GAP-Grb2-Sos <-> (EGF-EGFRi*)2-GAP-Grb2-Sos-ERKi-PP
     v80 <- k126 * erk_pp * egf_egfrp2_gap_shcp_grb2_sos - kd126 * egf_egfrp2_gap_shcp_grb2_sos_erk_pp # Table S1c R80: ERK-PP + (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-ERK-PP
@@ -1357,97 +1359,97 @@ Huang_2017_egfr_erk_qsp <- function() {
     v87 <- k127 * erki_pp - kd127 * egf_egfrip2_gap_grb2_sos_erki_pp # Table S1c R87: ERKi-PP + 0 <-> (EGF-EGFRi*)2-GAP-Grb2-Sos-ERKi-PP
     v88 <- k127 * erki_pp - kd127 * egf_egfrip2_gap_shcp_grb2_sos_erki_pp # Table S1c R88: ERKi-PP + 0 <-> (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos-ERKi-PP
     v89 <- k127 * erki_pp * sosi - kd127 * sos_erki_pp # Table S1c R89: ERKi-PP + Sosi <-> Sos-ERKi-PP
-    v90 <- k42 * phosphatase1 * brafp - kd42 * brafp_phosphatase1 # Table S1c R90: Phosphatase1 + BRaf* <-> BRaf*-phosphatase1
-    v91 <- k43 * braf * phosphatase1 - kd43 * brafp_phosphatase1 # Table S1c R91: BRaf + Phosphatase1 <-> BRaf*-phosphatase1
-    v92 <- k42 * phosphatase1 * brafip - kd42 * brafip_phosphatase1 # Table S1c R92: Phosphatase1 + BRafi* <-> BRafi*-phosphatase1
-    v93 <- k43 * braf * phosphatase1 - kd43 * brafip_phosphatase1 # Table S1c R93: BRaf + Phosphatase1 <-> BRafi*-phosphatase1
+    v90 <- kon_phosphatase1_rafp * phosphatase1 * brafp - kd42 * brafp_phosphatase1 # Table S1c R90: Phosphatase1 + BRaf* <-> BRaf*-phosphatase1
+    v91 <- kon_phosphatase1_raf * braf * phosphatase1 - kd43 * brafp_phosphatase1 # Table S1c R91: BRaf + Phosphatase1 <-> BRaf*-phosphatase1
+    v92 <- kon_phosphatase1_rafp * phosphatase1 * brafip - kd42 * brafip_phosphatase1 # Table S1c R92: Phosphatase1 + BRafi* <-> BRafi*-phosphatase1
+    v93 <- kon_phosphatase1_raf * braf * phosphatase1 - kd43 * brafip_phosphatase1 # Table S1c R93: BRaf + Phosphatase1 <-> BRafi*-phosphatase1
     v94 <- k44 * mek * brafp - kd52 * mek_brafp # Table S1c R94: MEK + BRaf* <-> MEK-BRaf*
     v95 <- k45 * mek_p * brafp - kd45 * mek_brafp # Table S1c R95: MEK-P + BRaf* <-> MEK-BRaf*
     v96 <- k44 * mek_p * brafp - kd52 * mek_p_brafp # Table S1c R96: MEK-P + BRaf* <-> MEK-P-BRaf*
-    v97 <- k47 * mek_pp * brafp - kd47 * mek_p_brafp # Table S1c R97: MEK-PP + BRaf* <-> MEK-P-BRaf*
+    v97 <- kon_raf_mek_pp * mek_pp * brafp - kd47 * mek_p_brafp # Table S1c R97: MEK-PP + BRaf* <-> MEK-P-BRaf*
     v98 <- k44 * mek * brafip - kd52 * mek_brafip # Table S1c R98: MEK + BRafi* <-> MEK-BRafi*
     v99 <- k45 * meki_p * brafip - kd45 * mek_brafip # Table S1c R99: MEKi-P + BRafi* <-> MEK-BRafi*
     v100 <- k44 * brafip * meki_p - kd52 * mek_p_brafip # Table S1c R100: BRafi* + MEKi-P <-> MEK-P-BRafi*
-    v101 <- k47 * brafip * meki_pp - kd47 * mek_p_brafip # Table S1c R101: BRafi* + MEKi-PP <-> MEK-P-BRafi*
-    v102 <- k42 * phosphatase1 * crafp - kd42 * crafp_phosphatase1 # Table S1c R102: Phosphatase1 + CRaf* <-> CRaf*-phosphatase1
-    v103 <- k43 * craf * phosphatase1 - kd43 * crafp_phosphatase1 # Table S1c R103: CRaf + Phosphatase1 <-> CRaf*-phosphatase1
-    v104 <- k42 * phosphatase1 * crafip - kd42 * crafip_phosphatase1 # Table S1c R104: Phosphatase1 + CRafi* <-> CRafi*-phosphatase1
-    v105 <- k43 * craf * phosphatase1 - kd43 * crafip_phosphatase1 # Table S1c R105: CRaf + Phosphatase1 <-> CRafi*-phosphatase1
+    v101 <- kon_raf_mek_pp * brafip * meki_pp - kd47 * mek_p_brafip # Table S1c R101: BRafi* + MEKi-PP <-> MEK-P-BRafi*
+    v102 <- kon_phosphatase1_rafp * phosphatase1 * crafp - kd42 * crafp_phosphatase1 # Table S1c R102: Phosphatase1 + CRaf* <-> CRaf*-phosphatase1
+    v103 <- kon_phosphatase1_raf * craf * phosphatase1 - kd43 * crafp_phosphatase1 # Table S1c R103: CRaf + Phosphatase1 <-> CRaf*-phosphatase1
+    v104 <- kon_phosphatase1_rafp * phosphatase1 * crafip - kd42 * crafip_phosphatase1 # Table S1c R104: Phosphatase1 + CRafi* <-> CRafi*-phosphatase1
+    v105 <- kon_phosphatase1_raf * craf * phosphatase1 - kd43 * crafip_phosphatase1 # Table S1c R105: CRaf + Phosphatase1 <-> CRafi*-phosphatase1
     v106 <- k44 * mek * crafp - kd52 * mek_crafp # Table S1c R106: MEK + CRaf* <-> MEK-CRaf*
     v107 <- k45 * mek_p * crafp - kd45 * mek_crafp # Table S1c R107: MEK-P + CRaf* <-> MEK-CRaf*
     v108 <- k44 * mek_p * crafp - kd52 * mek_p_crafp # Table S1c R108: MEK-P + CRaf* <-> MEK-P-CRaf*
-    v109 <- k47 * mek_pp * crafp - kd47 * mek_p_crafp # Table S1c R109: MEK-PP + CRaf* <-> MEK-P-CRaf*
+    v109 <- kon_raf_mek_pp * mek_pp * crafp - kd47 * mek_p_crafp # Table S1c R109: MEK-PP + CRaf* <-> MEK-P-CRaf*
     v110 <- k44 * mek * crafip - kd52 * mek_crafip # Table S1c R110: MEK + CRafi* <-> MEK-CRafi*
     v111 <- k45 * meki_p * crafip - kd45 * mek_crafip # Table S1c R111: MEKi-P + CRafi* <-> MEK-CRafi*
     v112 <- k44 * crafip * meki_p - kd52 * mek_p_crafip # Table S1c R112: CRafi* + MEKi-P <-> MEK-P-CRafi*
-    v113 <- k47 * crafip * meki_pp - kd47 * mek_p_crafip # Table S1c R113: CRafi* + MEKi-PP <-> MEK-P-CRafi*
+    v113 <- kon_raf_mek_pp * crafip * meki_pp - kd47 * mek_p_crafip # Table S1c R113: CRafi* + MEKi-PP <-> MEK-P-CRafi*
     v114 <- k28 * ras_gtp * braf - kd28 * braf_ras_gtp # Table S1c R114: Ras-GTP + BRaf <-> BRaf-Ras-GTP
-    v115 <- k29 * ras_gtpp * brafp - kd29 * braf_ras_gtp # Table S1c R115: Ras-GTP* + BRaf* <-> BRaf-Ras-GTP
+    v115 <- kon_raf * ras_gtpp * brafp - kd29 * braf_ras_gtp # Table S1c R115: Ras-GTP* + BRaf* <-> BRaf-Ras-GTP
     v116 <- k28 * braf_ras_gtp * craf - kd28 * braf_craf_ras_gtp # Table S1c R116: BRaf-Ras-GTP + CRaf <-> BRaf-CRaf-Ras-GTP
-    v117 <- k29 * braf_ras_gtp * crafp - kd29 * braf_craf_ras_gtp # Table S1c R117: BRaf-Ras-GTP + CRaf* <-> BRaf-CRaf-Ras-GTP
+    v117 <- kon_raf * braf_ras_gtp * crafp - kd29 * braf_craf_ras_gtp # Table S1c R117: BRaf-Ras-GTP + CRaf* <-> BRaf-CRaf-Ras-GTP
     v118 <- k28 * ras_gtpi * braf - kd28 * braf_ras_gtpi # Table S1c R118: Ras-GTPi + BRaf <-> BRaf-Ras-GTPi
-    v119 <- k29 * ras_gtpip * brafip - kd29 * braf_ras_gtpi # Table S1c R119: Ras-GTPi* + BRafi* <-> BRaf-Ras-GTPi
+    v119 <- kon_raf * ras_gtpip * brafip - kd29 * braf_ras_gtpi # Table S1c R119: Ras-GTPi* + BRafi* <-> BRaf-Ras-GTPi
     v120 <- k28 * braf_ras_gtpi * craf - kd28 * braf_craf_ras_gtpi # Table S1c R120: BRaf-Ras-GTPi + CRaf <-> BRaf-CRaf-Ras-GTPi
-    v121 <- k29 * braf_ras_gtpi * crafip - kd29 * braf_craf_ras_gtpi # Table S1c R121: BRaf-Ras-GTPi + CRafi* <-> BRaf-CRaf-Ras-GTPi
+    v121 <- kon_raf * braf_ras_gtpi * crafip - kd29 * braf_craf_ras_gtpi # Table S1c R121: BRaf-Ras-GTPi + CRafi* <-> BRaf-CRaf-Ras-GTPi
     v122 <- k28 * ras_gtp * braf_drug3 - kd28 * braf_drug3_ras_gtp # Table S1c R122: Ras-GTP + BRaf-Drug3 <-> BRaf-Drug3-Ras-GTP
-    v123 <- k29 * ras_gtpp * brafp_drug3 - kd29 * braf_drug3_ras_gtp # Table S1c R123: Ras-GTP* + BRaf*-Drug3 <-> BRaf-Drug3-Ras-GTP
+    v123 <- kon_raf * ras_gtpp * brafp_drug3 - kd29 * braf_drug3_ras_gtp # Table S1c R123: Ras-GTP* + BRaf*-Drug3 <-> BRaf-Drug3-Ras-GTP
     v124 <- k288 * braf_drug3_ras_gtp * craf - kd288 * braf_drug3_craf_ras_gtp # Table S1c R124: BRaf-Drug3-Ras-GTP + CRaf <-> BRaf-Drug3-CRaf-Ras-GTP
-    v125 <- k29 * braf_ras_gtp * crafp - kd29 * braf_drug3_craf_ras_gtp # Table S1c R125: BRaf-Ras-GTP + CRaf* <-> BRaf-Drug3-CRaf-Ras-GTP
-    v126 <- k18 * ras_gdp * egf_egfrp2_gap_grb2_sos - kd18 * egf_egfrp2_gap_grb2_sos_ras_gdp # Table S1c R126: Ras-GDP + (EGF-EGFR*)2-GAP-Grb2-Sos <-> (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GDP
+    v125 <- kon_raf * braf_ras_gtp * crafp - kd29 * braf_drug3_craf_ras_gtp # Table S1c R125: BRaf-Ras-GTP + CRaf* <-> BRaf-Drug3-CRaf-Ras-GTP
+    v126 <- kon_ras_gdp * ras_gdp * egf_egfrp2_gap_grb2_sos - kd18 * egf_egfrp2_gap_grb2_sos_ras_gdp # Table S1c R126: Ras-GDP + (EGF-EGFR*)2-GAP-Grb2-Sos <-> (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GDP
     v127 <- k19 * ras_gtp * egf_egfrp2_gap_grb2_sos - kd19 * egf_egfrp2_gap_grb2_sos_ras_gdp # Table S1c R127: Ras-GTP + (EGF-EGFR*)2-GAP-Grb2-Sos <-> (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GDP
-    v128 <- k18 * ras_gdp * egf_egfrp2_gap_shcp_grb2_sos - kd18 * egf_egfrp2_gap_shcp_grb2_sos_ras_gdp # Table S1c R128: Ras-GDP + (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GDP
+    v128 <- kon_ras_gdp * ras_gdp * egf_egfrp2_gap_shcp_grb2_sos - kd18 * egf_egfrp2_gap_shcp_grb2_sos_ras_gdp # Table S1c R128: Ras-GDP + (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GDP
     v129 <- k19 * egf_egfrp2_gap_shcp_grb2_sos * ras_gtp - kd19 * egf_egfrp2_gap_shcp_grb2_sos_ras_gdp # Table S1c R129: (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos + Ras-GTP <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GDP
-    v130 <- k18 * ras_gdp * egf_egfrip2_gap_grb2_sos - kd18 * egf_egfrip2_gap_grb2_sos_ras_gdp # Table S1c R130: Ras-GDP + (EGF-EGFRi*)2-GAP-Grb2-Sos <-> (EGF-EGFRi*)2-GAP-Grb2-Sos-Ras-GDP
+    v130 <- kon_ras_gdp * ras_gdp * egf_egfrip2_gap_grb2_sos - kd18 * egf_egfrip2_gap_grb2_sos_ras_gdp # Table S1c R130: Ras-GDP + (EGF-EGFRi*)2-GAP-Grb2-Sos <-> (EGF-EGFRi*)2-GAP-Grb2-Sos-Ras-GDP
     v131 <- k19 * ras_gtpi * egf_egfrip2_gap_grb2_sos - kd19 * egf_egfrip2_gap_grb2_sos_ras_gdp # Table S1c R131: Ras-GTPi + (EGF-EGFRi*)2-GAP-Grb2-Sos <-> (EGF-EGFRi*)2-GAP-Grb2-Sos-Ras-GDP
-    v132 <- k18 * ras_gdp * egf_egfrip2_gap_shcp_grb2_sos - kd18 * egf_egfrip2_gap_shcp_grb2_sos_ras_gdp # Table S1c R132: Ras-GDP + (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos <-> (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos-Ras-GDP
+    v132 <- kon_ras_gdp * ras_gdp * egf_egfrip2_gap_shcp_grb2_sos - kd18 * egf_egfrip2_gap_shcp_grb2_sos_ras_gdp # Table S1c R132: Ras-GDP + (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos <-> (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos-Ras-GDP
     v133 <- k19 * egf_egfrip2_gap_shcp_grb2_sos * ras_gtpi - kd19 * egf_egfrip2_gap_shcp_grb2_sos_ras_gdp # Table S1c R133: (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos + Ras-GTPi <-> (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos-Ras-GDP
-    v134 <- k8 * egf_egfrip2 * gap - kd8 * egf_egfrip2_gap # Table S1c R134: (EGF-EGFRi*)2 + GAP <-> (EGF-EGFRi*)2-GAP
-    v135 <- k20 * egf_egfrp2_gap_grb2_sos * ras_gtpp - kd20 * egf_egfrp2_gap_grb2_sos_ras_gtp # Table S1c R135: (EGF-EGFR*)2-GAP-Grb2-Sos + Ras-GTP* <-> (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GTP
+    v134 <- kon_gap * egf_egfrip2 * gap - kd8 * egf_egfrip2_gap # Table S1c R134: (EGF-EGFRi*)2 + GAP <-> (EGF-EGFRi*)2-GAP
+    v135 <- kon_ras_gtp * egf_egfrp2_gap_grb2_sos * ras_gtpp - kd20 * egf_egfrp2_gap_grb2_sos_ras_gtp # Table S1c R135: (EGF-EGFR*)2-GAP-Grb2-Sos + Ras-GTP* <-> (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GTP
     v136 <- k21 * egf_egfrp2_gap_grb2_sos * ras_gdp - kd21 * egf_egfrp2_gap_grb2_sos_ras_gtp # Table S1c R136: (EGF-EGFR*)2-GAP-Grb2-Sos + Ras-GDP <-> (EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GTP
-    v137 <- k20 * egf_egfrp2_gap_shcp_grb2_sos * ras_gtpp - kd20 * egf_egfrp2_gap_shcp_grb2_sos_ras_gtp # Table S1c R137: (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos + Ras-GTP* <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GTP
+    v137 <- kon_ras_gtp * egf_egfrp2_gap_shcp_grb2_sos * ras_gtpp - kd20 * egf_egfrp2_gap_shcp_grb2_sos_ras_gtp # Table S1c R137: (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos + Ras-GTP* <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GTP
     v138 <- k21 * egf_egfrp2_gap_shcp_grb2_sos * ras_gdp - kd21 * egf_egfrp2_gap_shcp_grb2_sos_ras_gtp # Table S1c R138: (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos + Ras-GDP <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GTP
-    v139 <- k20 * ras_gtpip * egf_egfrip2_gap_grb2_sos - kd20 * egf_egfrip2_gap_grb2_sos_ras_gtp # Table S1c R139: Ras-GTPi* + (EGF-EGFRi*)2-GAP-Grb2-Sos <-> (EGF-EGFRi*)2-GAP-Grb2-Sos-Ras-GTP
+    v139 <- kon_ras_gtp * ras_gtpip * egf_egfrip2_gap_grb2_sos - kd20 * egf_egfrip2_gap_grb2_sos_ras_gtp # Table S1c R139: Ras-GTPi* + (EGF-EGFRi*)2-GAP-Grb2-Sos <-> (EGF-EGFRi*)2-GAP-Grb2-Sos-Ras-GTP
     v140 <- k21 * egf_egfrip2_gap_grb2_sos * ras_gdp - kd21 * egf_egfrip2_gap_grb2_sos_ras_gtp # Table S1c R140: (EGF-EGFRi*)2-GAP-Grb2-Sos + Ras-GDP <-> (EGF-EGFRi*)2-GAP-Grb2-Sos-Ras-GTP
-    v141 <- k20 * ras_gtpip * egf_egfrip2_gap_shcp_grb2_sos - kd20 * egf_egfrip2_gap_shcp_grb2_sos_ras_gtp # Table S1c R141: Ras-GTPi* + (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos <-> (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos-Ras-GTP
+    v141 <- kon_ras_gtp * ras_gtpip * egf_egfrip2_gap_shcp_grb2_sos - kd20 * egf_egfrip2_gap_shcp_grb2_sos_ras_gtp # Table S1c R141: Ras-GTPi* + (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos <-> (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos-Ras-GTP
     v142 <- k21 * egf_egfrip2_gap_shcp_grb2_sos * ras_gdp - kd21 * egf_egfrip2_gap_shcp_grb2_sos_ras_gtp # Table S1c R142: (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos + Ras-GDP <-> (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos-Ras-GTP
-    v143 <- k1 * egf * egfr - kd1 * egf_egfr # Table S1c R143: EGF + EGFR <-> EGF-EGFR
-    v144 <- k2 * egf_egfr * egf_egfr - kd2 * egf_egfr2 # Table S1c R144: EGF-EGFR + EGF-EGFR <-> (EGF-EGFR)2
-    v145 <- k3 * egf_egfr2 - kd3 * egf_egfrp2 # Table S1c R145: (EGF-EGFR)2 + 0 <-> (EGF-EGFR*)2
+    v143 <- kon_egf_egfr * egf * egfr - koff_egf_egfr * egf_egfr # Table S1c R143: EGF + EGFR <-> EGF-EGFR
+    v144 <- kon_egfr_dimer * egf_egfr * egf_egfr - koff_egfr_dimer * egf_egfr2 # Table S1c R144: EGF-EGFR + EGF-EGFR <-> (EGF-EGFR)2
+    v145 <- k_phosphorylation_egfr * egf_egfr2 - kd3 * egf_egfrp2 # Table S1c R145: (EGF-EGFR)2 + 0 <-> (EGF-EGFR*)2
     v146 <- kadd1 * cdc25c * erk_pp - kdadd1 * cdc25c_erk_pp # Table S1c R146: CDC25C + ERK-PP <-> CDC25C-ERK-PP
     v147 <- kadd2 * cdc25cp * erk_pp - kdadd2 * cdc25c_erk_pp # Table S1c R147: CDC25C* + ERK-PP <-> CDC25C-ERK-PP
     v148 <- kadd3 * egf_egfrp2 * cdc25cp - kdadd3 * egf_egfrp2_cdc25cp # Table S1c R148: (EGF-EGFR*)2 + CDC25C* <-> (EGF-EGFR*)2-CDC25C*
     v149 <- kadd4 * egf_egfr2 * cdc25cp - kdadd4 * egf_egfrp2_cdc25cp # Table S1c R149: (EGF-EGFR)2 + CDC25C* <-> (EGF-EGFR*)2-CDC25C*
     v150 <- k10b * egfri * egfi - kd10 * egf_egfri # Table S1c R150: EGFRi + EGFi <-> EGF-EGFRi
-    v151 <- k2 * egf_egfri * egf_egfri - kd2 * egf_egfri2 # Table S1c R151: EGF-EGFRi + EGF-EGFRi <-> (EGF-EGFRi)2
-    v152 <- k3 * egf_egfri2 - kd3 * egf_egfrip2 # Table S1c R152: (EGF-EGFRi)2 + 0 <-> (EGF-EGFRi*)2
+    v151 <- kon_egfr_dimer * egf_egfri * egf_egfri - koff_egfr_dimer * egf_egfri2 # Table S1c R151: EGF-EGFRi + EGF-EGFRi <-> (EGF-EGFRi)2
+    v152 <- k_phosphorylation_egfr * egf_egfri2 - kd3 * egf_egfrip2 # Table S1c R152: (EGF-EGFRi)2 + 0 <-> (EGF-EGFRi*)2
     v153 <- k13 - kd13 * egfr # Table S1c R153: 0 + 0 <-> EGFR
-    v154 <- k8 * egf_egfrp2 * gap - kd8 * egf_egfrp2_gap # Table S1c R154: (EGF-EGFR*)2 + GAP <-> (EGF-EGFR*)2-GAP
-    v155 <- k16 * grb2 * egf_egfrp2_gap - kd63 * egf_egfrp2_gap_grb2 # Table S1c R155: Grb2 + (EGF-EGFR*)2-GAP <-> (EGF-EGFR*)2-GAP-Grb2
-    v156 <- k17 * sos * egf_egfrp2_gap_grb2 - kd17 * egf_egfrp2_gap_grb2_sos # Table S1c R156: Sos + (EGF-EGFR*)2-GAP-Grb2 <-> (EGF-EGFR*)2-GAP-Grb2-Sos
-    v157 <- k22 * shc * egf_egfrp2_gap - kd22 * egf_egfrp2_gap_shc # Table S1c R157: Shc + (EGF-EGFR*)2-GAP <-> (EGF-EGFR*)2-GAP-SHC
+    v154 <- kon_gap * egf_egfrp2 * gap - kd8 * egf_egfrp2_gap # Table S1c R154: (EGF-EGFR*)2 + GAP <-> (EGF-EGFR*)2-GAP
+    v155 <- kon_grb2 * grb2 * egf_egfrp2_gap - kd63 * egf_egfrp2_gap_grb2 # Table S1c R155: Grb2 + (EGF-EGFR*)2-GAP <-> (EGF-EGFR*)2-GAP-Grb2
+    v156 <- kon_sos * sos * egf_egfrp2_gap_grb2 - kd17 * egf_egfrp2_gap_grb2_sos # Table S1c R156: Sos + (EGF-EGFR*)2-GAP-Grb2 <-> (EGF-EGFR*)2-GAP-Grb2-Sos
+    v157 <- kon_shc * shc * egf_egfrp2_gap - koff_shc * egf_egfrp2_gap_shc # Table S1c R157: Shc + (EGF-EGFR*)2-GAP <-> (EGF-EGFR*)2-GAP-SHC
     v158 <- k23 * egf_egfrp2_gap_shc - kd23 * egf_egfrp2_gap_shcp # Table S1c R158: (EGF-EGFR*)2-GAP-SHC + 0 <-> (EGF-EGFR*)2-GAP-SHC*
-    v159 <- k16 * grb2 * egf_egfrp2_gap_shcp - kd24 * egf_egfrp2_gap_shcp_grb2 # Table S1c R159: Grb2 + (EGF-EGFR*)2-GAP-SHC* <-> (EGF-EGFR*)2-GAP-SHC*-Grb2
-    v160 <- k25 * sos * egf_egfrp2_gap_shcp_grb2 - kd25 * egf_egfrp2_gap_shcp_grb2_sos # Table S1c R160: Sos + (EGF-EGFR*)2-GAP-SHC*-Grb2 <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos
+    v159 <- kon_grb2 * grb2 * egf_egfrp2_gap_shcp - koff_grb2_shc * egf_egfrp2_gap_shcp_grb2 # Table S1c R159: Grb2 + (EGF-EGFR*)2-GAP-SHC* <-> (EGF-EGFR*)2-GAP-SHC*-Grb2
+    v160 <- kon_sos_shc * sos * egf_egfrp2_gap_shcp_grb2 - kd25 * egf_egfrp2_gap_shcp_grb2_sos # Table S1c R160: Sos + (EGF-EGFR*)2-GAP-SHC*-Grb2 <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos
     v161 <- k32 * egf_egfrp2_gap * shcp_grb2_sos - kd32 * egf_egfrp2_gap_shcp_grb2_sos # Table S1c R161: (EGF-EGFR*)2-GAP + Shc*-Grb2-Sos <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos
-    v162 <- k33 * shcp * grb2_sos - kd33 * shcp_grb2_sos # Table S1c R162: Shc* + Grb2-Sos <-> Shc*-Grb2-Sos
+    v162 <- kon_grb2_sos * shcp * grb2_sos - kd33 * shcp_grb2_sos # Table S1c R162: Shc* + Grb2-Sos <-> Shc*-Grb2-Sos
     v163 <- k34 * egf_egfrp2_gap * grb2_sos - kd34 * egf_egfrp2_gap_grb2_sos # Table S1c R163: (EGF-EGFR*)2-GAP + Grb2-Sos <-> (EGF-EGFR*)2-GAP-Grb2-Sos
     v164 <- k35 * sos * grb2 - kd35 * grb2_sos # Table S1c R164: Sos + Grb2 <-> Grb2-Sos
-    v165 <- k36 * shcp - kd36 * shc # Table S1c R165: Shc* + 0 <-> Shc
-    v166 <- k37 * egf_egfrp2_gap * shcp - kd37 * egf_egfrp2_gap_shcp # Table S1c R166: (EGF-EGFR*)2-GAP + Shc* <-> (EGF-EGFR*)2-GAP-SHC*
-    v167 <- k16 * grb2 * shcp - kd24 * shcp_grb2 # Table S1c R167: Grb2 + Shc* <-> Shc*-Grb2
-    v168 <- k37 * egf_egfrp2_gap * shcp_grb2 - kd37 * egf_egfrp2_gap_shcp_grb2 # Table S1c R168: (EGF-EGFR*)2-GAP + Shc*-Grb2 <-> (EGF-EGFR*)2-GAP-SHC*-Grb2
+    v165 <- k_shcp_shc * shcp - kd36 * shc # Table S1c R165: Shc* + 0 <-> Shc
+    v166 <- kon_shcp * egf_egfrp2_gap * shcp - kd37 * egf_egfrp2_gap_shcp # Table S1c R166: (EGF-EGFR*)2-GAP + Shc* <-> (EGF-EGFR*)2-GAP-SHC*
+    v167 <- kon_grb2 * grb2 * shcp - koff_grb2_shc * shcp_grb2 # Table S1c R167: Grb2 + Shc* <-> Shc*-Grb2
+    v168 <- kon_shcp * egf_egfrp2_gap * shcp_grb2 - kd37 * egf_egfrp2_gap_shcp_grb2 # Table S1c R168: (EGF-EGFR*)2-GAP + Shc*-Grb2 <-> (EGF-EGFR*)2-GAP-SHC*-Grb2
     v169 <- k40 * sos * shcp_grb2 - kd40 * shcp_grb2_sos # Table S1c R169: Sos + Shc*-Grb2 <-> Shc*-Grb2-Sos
     v170 <- k41 * grb2_sos * egf_egfrp2_gap_shcp - kd41 * egf_egfrp2_gap_shcp_grb2_sos # Table S1c R170: Grb2-Sos + (EGF-EGFR*)2-GAP-SHC* <-> (EGF-EGFR*)2-GAP-SHC*-Grb2-Sos
-    v171 <- k16 * egf_egfrip2_gap * grb2 - kd63 * egf_egfrip2_gap_grb2 # Table S1c R171: (EGF-EGFRi*)2-GAP + Grb2 <-> (EGF-EGFRi*)2-GAP-Grb2
-    v172 <- k17 * sos * egf_egfrip2_gap_grb2 - kd17 * egf_egfrip2_gap_grb2_sos # Table S1c R172: Sos + (EGF-EGFRi*)2-GAP-Grb2 <-> (EGF-EGFRi*)2-GAP-Grb2-Sos
-    v173 <- k22 * shc * egf_egfrip2_gap - kd22 * egf_egfrip2_gap_shc # Table S1c R173: Shc + (EGF-EGFRi*)2-GAP <-> (EGF-EGFRi*)2-GAP-SHC
+    v171 <- kon_grb2 * egf_egfrip2_gap * grb2 - kd63 * egf_egfrip2_gap_grb2 # Table S1c R171: (EGF-EGFRi*)2-GAP + Grb2 <-> (EGF-EGFRi*)2-GAP-Grb2
+    v172 <- kon_sos * sos * egf_egfrip2_gap_grb2 - kd17 * egf_egfrip2_gap_grb2_sos # Table S1c R172: Sos + (EGF-EGFRi*)2-GAP-Grb2 <-> (EGF-EGFRi*)2-GAP-Grb2-Sos
+    v173 <- kon_shc * shc * egf_egfrip2_gap - koff_shc * egf_egfrip2_gap_shc # Table S1c R173: Shc + (EGF-EGFRi*)2-GAP <-> (EGF-EGFRi*)2-GAP-SHC
     v174 <- k23 * egf_egfrip2_gap_shc - kd23 * egf_egfrip2_gap_shcp # Table S1c R174: (EGF-EGFRi*)2-GAP-SHC + 0 <-> (EGF-EGFRi*)2-GAP-SHC*
-    v175 <- k16 * grb2 * egf_egfrip2_gap_shcp - kd24 * egf_egfrip2_gap_shcp_grb2 # Table S1c R175: Grb2 + (EGF-EGFRi*)2-GAP-SHC* <-> (EGF-EGFRi*)2-GAP-SHC*-Grb2
-    v176 <- k25 * sos * egf_egfrip2_gap_shcp_grb2 - kd25 * egf_egfrip2_gap_shcp_grb2_sos # Table S1c R176: Sos + (EGF-EGFRi*)2-GAP-SHC*-Grb2 <-> (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos
+    v175 <- kon_grb2 * grb2 * egf_egfrip2_gap_shcp - koff_grb2_shc * egf_egfrip2_gap_shcp_grb2 # Table S1c R175: Grb2 + (EGF-EGFRi*)2-GAP-SHC* <-> (EGF-EGFRi*)2-GAP-SHC*-Grb2
+    v176 <- kon_sos_shc * sos * egf_egfrip2_gap_shcp_grb2 - kd25 * egf_egfrip2_gap_shcp_grb2_sos # Table S1c R176: Sos + (EGF-EGFRi*)2-GAP-SHC*-Grb2 <-> (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos
     v177 <- k32 * egf_egfrip2_gap * shcp_grb2_sos - kd32 * egf_egfrip2_gap_shcp_grb2_sos # Table S1c R177: (EGF-EGFRi*)2-GAP + Shc*-Grb2-Sos <-> (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos
     v178 <- k34 * egf_egfrip2_gap * grb2_sos - kd34 * egf_egfrip2_gap_grb2_sos # Table S1c R178: (EGF-EGFRi*)2-GAP + Grb2-Sos <-> (EGF-EGFRi*)2-GAP-Grb2-Sos
-    v179 <- k37 * egf_egfrip2_gap * shcp - kd37 * egf_egfrip2_gap_shcp # Table S1c R179: (EGF-EGFRi*)2-GAP + Shc* <-> (EGF-EGFRi*)2-GAP-SHC*
-    v180 <- k37 * egf_egfrip2_gap * shcp_grb2 - kd37 * egf_egfrip2_gap_shcp_grb2 # Table S1c R180: (EGF-EGFRi*)2-GAP + Shc*-Grb2 <-> (EGF-EGFRi*)2-GAP-SHC*-Grb2
+    v179 <- kon_shcp * egf_egfrip2_gap * shcp - kd37 * egf_egfrip2_gap_shcp # Table S1c R179: (EGF-EGFRi*)2-GAP + Shc* <-> (EGF-EGFRi*)2-GAP-SHC*
+    v180 <- kon_shcp * egf_egfrip2_gap * shcp_grb2 - kd37 * egf_egfrip2_gap_shcp_grb2 # Table S1c R180: (EGF-EGFRi*)2-GAP + Shc*-Grb2 <-> (EGF-EGFRi*)2-GAP-SHC*-Grb2
     v181 <- k41 * grb2_sos * egf_egfrip2_gap_shcp - kd41 * egf_egfrip2_gap_shcp_grb2_sos # Table S1c R181: Grb2-Sos + (EGF-EGFRi*)2-GAP-SHC* <-> (EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos
     v182 <- k300 * gap * ras_gtp - kd20 * gap_ras_gtp # Table S1c R182: GAP + Ras-GTP <-> GAP-Ras-GTP
     v183 <- -kd21 * gap_ras_gtp # Table S1c R183: GAP + Ras-GDP <-> GAP-Ras-GTP

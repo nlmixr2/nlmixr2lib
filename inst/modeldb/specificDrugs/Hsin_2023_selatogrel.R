@@ -386,7 +386,7 @@ Hsin_2023_selatogrel <- function() {
     label("Free-receptor fraction giving half-maximal PRU signal, PD50 (fraction)") # Table 2, PD50 = 0.278 (RSE 1.44%); logit-normal in the PK/PD mlxtran
     lhill <- log(2.49)
     label("Hill coefficient of the PRU signal (unitless)") # Table 2, gamma = 2.49 (RSE 3.89%)
-    lr0 <- fixed(log(1))
+    lrbase_target <- fixed(log(1))
     label("Baseline free P2Y12 receptor on an arbitrary scale (nmol/L)") # Table 2, R0 = 1 'Fix'; Results 'baseline of 1 nmol/L'
     lkout <- log(0.00641)
     label("Receptor (platelet) elimination rate constant (1/h)") # Table 2, kout = 0.00641 1/h (RSE 7.94%)
@@ -617,9 +617,9 @@ Hsin_2023_selatogrel <- function() {
     rbase <- BL_PRU * exp(etalrbase)
     f_receptor50 <- expit(logitf_receptor50 + etalogitf_receptor50)
     hill <- exp(lhill + etalhill)
-    r0 <- exp(lr0)
+    rbase_target <- exp(lrbase_target)
     kout <- exp(lkout + etalkout)
-    kin <- r0 * kout
+    kin <- rbase_target * kout
     ec50_cum <- exp(lec50_cum + etalec50_cum)
     hill_cum <- exp(lhill_cum + etalhill_cum)
     k_cumulative <- exp(lk_cumulative + etalk_cumulative)
@@ -700,7 +700,7 @@ Hsin_2023_selatogrel <- function() {
     b_ticagrelor <- kon_ticagrelor * c_tictot_nm
     b_h4 <- kon_h4 * c_h4_nm
     b_prasam <- kon_prasam * c_prasam_nm
-    d/dt(cumeffect) <- k_cumulative * rbound / r0 - k_cumulative * cumeffect
+    d/dt(cumeffect) <- k_cumulative * rbound / rbase_target - k_cumulative * cumeffect
     d/dt(complex) <- b_sel * fk_sel * target - koff * complex -
       b_ticagrelor * complex + koff_ticagrelor2 * complex_sel_ticagrelor - kout * complex
     d/dt(complex_h4) <- b_h4 * target - b_ticagrelor * complex_h4 +
@@ -722,7 +722,7 @@ Hsin_2023_selatogrel <- function() {
       b_h4 * target - b_prasam * fk_prasam * target -
       b_ticagrelor * target + koff_ticagrelor * complex_ticagrelor -
       kout * target
-    target(0) <- r0
+    target(0) <- rbase_target
 
     # Oral comparators: zero-order input into their depots (rate = -2 on the
     # dose record) and bioavailability
@@ -733,7 +733,7 @@ Hsin_2023_selatogrel <- function() {
 
     # Observations
     Cc <- central / vc * 1000
-    frf <- target / r0
+    frf <- target / rbase_target
     PRU <- rbase * (1 + f_receptor50^hill) * frf^hill / (f_receptor50^hill + frf^hill)
     IPA <- (rbase - PRU) / rbase * 100
 

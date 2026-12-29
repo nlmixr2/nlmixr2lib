@@ -94,7 +94,7 @@ Yu_2025_paliperidone_dog <- function() {
     lvregion <- fixed(log(0.5)); label("Injection-site fluid volume (mL)")  # Section 3.1.1 depot volume 0.5 mL
     ldcoef <- log(4.69e-12); label("Diffusion coefficient of paliperidone at the injection site (m^2/s)")  # Section 3.3 dog value 4.69e-12 m^2/s
     lhdl <- log(3); label("Diffusion-layer thickness (um)")  # Table 1 h = 3 um
-    rho <- fixed(1.2); label("Solid particle density (g/cm^3)")  # Table 1 rho
+    density_particle <- fixed(1.2); label("Solid particle density (g/cm^3)")  # Table 1 rho
     sol <- fixed(0.00704); label("Solubility of paliperidone at the injection site (mg/mL)")  # Table 1 Cs
 
     # ---- Bioavailability by product (Table 6) ----
@@ -213,7 +213,7 @@ Yu_2025_paliperidone_dog <- function() {
     # density from g/cm^3 to mg/um^3, solubility and the local dissolved
     # concentration from mg/mL to mg/um^3.
     dcoef_um <- exp(ldcoef) * 3.6e15
-    rho_um <- rho * 1e-9
+    rho_um <- density_particle * 1e-9
     sol_um <- sol * 1e-12
     csite <- injsite / vregion
     csite_um <- csite * 1e-12

@@ -20,9 +20,9 @@ Hamberg_2007_warfarin_s <- function() {
     "coag_l1"
   )
   paper_specific_parameters <- c(
-    "llambda",
-    "lmtt1",
-    "lmtt2"
+    "lpow_inr",
+    "lmtt_long",
+    "lmtt_short"
   )
 
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
@@ -147,9 +147,9 @@ Hamberg_2007_warfarin_s <- function() {
     # ============================================================
     lemax        <- fixed(log(1))     ; label("Maximum anticoagulant effect Emax; 1 = 100% inhibition (fraction)")  # Table 4 (fixed; Methods)
     lhill        <- log(0.424)        ; label("Sigmoidicity factor gamma for the inhibitory Emax (unitless)")      # Table 4 (estimated, RSE 12.4%); paper symbol gamma
-    lmtt1        <- log(11.6)         ; label("Mean transit time MTT1; six-compartment 'long' chain (per-compartment) (h)")  # Table 4 (estimated, RSE 4.65%)
-    lmtt2        <- log(120)          ; label("Mean transit time MTT2; single-compartment 'short' chain (h)")              # Table 4 (estimated, RSE 23.0%)
-    llambda      <- log(3.61)         ; label("INR-response exponent lambda; > 1 = supralinear (unitless)")                  # Table 4 (estimated, RSE 9.22%); paper symbol lambda
+    lmtt_long        <- log(11.6)         ; label("Mean transit time MTT1; six-compartment 'long' chain (per-compartment) (h)")  # Table 4 (estimated, RSE 4.65%)
+    lmtt_short        <- log(120)          ; label("Mean transit time MTT2; single-compartment 'short' chain (h)")              # Table 4 (estimated, RSE 23.0%)
+    lpow_inr      <- log(3.61)         ; label("INR-response exponent lambda; > 1 = supralinear (unitless)")                  # Table 4 (estimated, RSE 9.22%); paper symbol lambda
     linrmax      <- fixed(log(20))    ; label("Maximum INR increment above baseline (unitless)")                             # Appendix (fixed at 20; sensitivity confirmed across 15-25)
 
     # Per-VKORC1-diplotype typical EC50 values (mg/L), modelled categorically as Hamberg 2007 reported.
@@ -170,7 +170,7 @@ Hamberg_2007_warfarin_s <- function() {
     # ============================================================
     etalcls + etalvc ~ c(0.0917, 0.025, 0.0664)
     etalvp   ~ 0.6845
-    etalmtt1 + etalmtt2 + etalec50 ~ c(0.0197, 0.025, 0.7253, 0.020, 0.050, 0.1551)
+    etalmtt_long + etalmtt_short + etalec50 ~ c(0.0197, 0.025, 0.7253, 0.020, 0.050, 0.1551)
 
     # ============================================================
     # Residual error
@@ -218,9 +218,9 @@ Hamberg_2007_warfarin_s <- function() {
 
     emax  <- exp(lemax)
     hill  <- exp(lhill)
-    mtt1  <- exp(lmtt1 + etalmtt1)
-    mtt2  <- exp(lmtt2 + etalmtt2)
-    lambda  <- exp(llambda)
+    mtt_long  <- exp(lmtt_long + etalmtt_long)
+    mtt_short  <- exp(lmtt_short + etalmtt_short)
+    pow_inr  <- exp(lpow_inr)
     inrmax  <- exp(linrmax)
     ec50  <- exp(ec50_geno_log + etalec50)
 
@@ -245,7 +245,7 @@ Hamberg_2007_warfarin_s <- function() {
     # "Long" chain: 6 compartments, MTT1 = 11.6 h per compartment (paper formula ktr1 = 1/MTT1);
     # represents factor VII-like fast coagulation factors. Naming follows the registry convention
     # of "_s" for the short per-compartment MTT chain.
-    ktr1 <- 1 / mtt1
+    ktr1 <- 1 / mtt_long
     d/dt(coag_s1) <- ktr1 * (1 - inhibition - coag_s1)
     d/dt(coag_s2) <- ktr1 * (coag_s1 - coag_s2)
     d/dt(coag_s3) <- ktr1 * (coag_s2 - coag_s3)
@@ -255,7 +255,7 @@ Hamberg_2007_warfarin_s <- function() {
 
     # "Short" chain: 1 compartment, MTT2 = 120 h (paper formula ktr2 = 1/MTT2);
     # represents factor II-like slow coagulation factors. Naming "_l" for the long-MTT chain.
-    ktr2 <- 1 / mtt2
+    ktr2 <- 1 / mtt_short
     d/dt(coag_l1) <- ktr2 * (1 - inhibition - coag_l1)
 
     # Baseline (no-drug) chain endpoints are 1 (unit synthesis at steady state); set all chain
@@ -278,7 +278,7 @@ Hamberg_2007_warfarin_s <- function() {
     # the non-integer power lambda is NaN.
     anticoag_frac <- 1 - coag_s6 * coag_l1
     anticoag_frac_pos <- max(anticoag_frac, 0)
-    INR <- INR_BASE + inrmax * anticoag_frac_pos^lambda
+    INR <- INR_BASE + inrmax * anticoag_frac_pos^pow_inr
 
     # ---- Residual error ----
     Cc  ~ lnorm(expSd)

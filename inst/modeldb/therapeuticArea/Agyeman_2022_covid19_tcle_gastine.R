@@ -30,11 +30,7 @@ Agyeman_2022_covid19_tcle_gastine <- function() {
   vignette <- "Agyeman_2022_covid19_viral_dynamics"
 
   paper_specific_compartments <- c("eclipse")
-  paper_specific_parameters <- c(
-    "li10",
-    "lt0",
-    "lv0"
-  )
+  paper_specific_parameters <- c("leclipse0", "ltarget0", "lvirus0", "lk_production_virus")
 
   units <- list(
     time = "day",
@@ -99,18 +95,18 @@ Agyeman_2022_covid19_tcle_gastine <- function() {
     label("Rate constant for virus infection beta ((copies/mL)^-1*day^-1)") # Table S2, TCLE column: beta = 7.76 x 10^-5 (RSE 6.2%)
     ldelta <- log(0.69)
     label("Death rate of productively infected cells delta (1/day)") # Table S2, TCLE column: delta = 0.69 1/day (RSE 12.6%)
-    lrho <- log(2.96e3)
+    lk_production_virus <- log(2.96e3)
     label("Viral production rate rho (copies/cell/day)") # Table S2, TCLE column: rho = 2.96 x 10^3 copies/ml.day^-1 (RSE 4.3%)
     lkel_virus <- log(11.6)
     label("Viral clearance rate c (1/day)") # Table S2, TCLE column: c = 11.6 1/day (RSE 9.4%)
     lktr_eclipse <- log(9.23)
     label("Conversion rate from eclipse-phase to productively infected cells k (1/day)") # Table S2, TCLE column: k = 9.23 1/day (RSE 10.6%)
 
-    lt0 <- fixed(log(1.3e5))
+    ltarget0 <- fixed(log(1.3e5))
     label("Target cells at infection T(0) (cells/mL)") # Table S2 footnote: T(0) = 1.3 x 10^5 cells/ml (for TCLE)
-    li10 <- fixed(log(1 / 30))
+    leclipse0 <- fixed(log(1 / 30))
     label("Eclipse-phase cells at infection I1(0) (cells/mL)") # Table S2 footnote: I1(0) = 1/30 cells/ml (for TCLE)
-    lv0 <- fixed(log(0.1))
+    lvirus0 <- fixed(log(0.1))
     label("Free virus at infection V(0) (copies/mL)") # Table S2 footnote: V(0) = 0.1 copies/ml (for TCLE)
     tinc <- fixed(0.5)
     label("Incubation period from infection to symptom onset (day)") # Results and Figure S1: 0.5 day gave the lowest BIC for TCLE with dataset A
@@ -119,7 +115,7 @@ Agyeman_2022_covid19_tcle_gastine <- function() {
     # reported in the paper or Supporting Information, so held at zero.
     etalbeta ~ fixed(0)
     etaldelta ~ fixed(0)
-    etalrho ~ fixed(0)
+    etalk_production_virus ~ fixed(0)
     etalkel_virus ~ fixed(0)
     etalktr_eclipse ~ fixed(0)
 
@@ -132,12 +128,12 @@ Agyeman_2022_covid19_tcle_gastine <- function() {
   model({
     beta <- exp(lbeta + etalbeta)
     delta <- exp(ldelta + etaldelta)
-    rho <- exp(lrho + etalrho)
+    k_production_virus <- exp(lk_production_virus + etalk_production_virus)
     kel_virus <- exp(lkel_virus + etalkel_virus)
     ktr_eclipse <- exp(lktr_eclipse + etalktr_eclipse)
-    T0 <- exp(lt0)
-    I10 <- exp(li10)
-    V0 <- exp(lv0)
+    T0 <- exp(ltarget0)
+    I10 <- exp(leclipse0)
+    V0 <- exp(lvirus0)
 
     # Equation 4. The printed dI1/dt carries a leading minus on beta*T*V; the
     # infection flux is a gain for I1 (Figure 1D, and Equation 7 reproduces the
@@ -145,7 +141,7 @@ Agyeman_2022_covid19_tcle_gastine <- function() {
     d/dt(target) <- -beta * target * virus
     d/dt(eclipse) <- beta * target * virus - ktr_eclipse * eclipse
     d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
-    d/dt(virus) <- rho * infected - kel_virus * virus - beta * target * virus
+    d/dt(virus) <- k_production_virus * infected - kel_virus * virus - beta * target * virus
     target(0) <- T0
     eclipse(0) <- I10
     infected(0) <- 0

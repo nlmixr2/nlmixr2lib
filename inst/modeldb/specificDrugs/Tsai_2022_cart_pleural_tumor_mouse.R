@@ -39,10 +39,7 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
   # and Supplementary 'Model Equations', Compartment 6) with no registered
   # canonical; every other state uses a registered PBPK name.
   paper_specific_compartments <- c("pleural_space")
-  paper_specific_parameters <- c(
-    "l_lymph",
-    "lki"
-  )
+  paper_specific_parameters <- c("l_lymph", "lki_proliferation_cart", "lk_proliferation_cart")
 
   compartmentData <- list(
     a_arterial = list(analyte = "CAR T cells", units = "cells", specimen = "whole blood", verified = TRUE),
@@ -141,9 +138,9 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
     label("Retention factor of CAR T cells in the pleural space; R_PS (unitless)") # Table 1 R_PS = 2.88 (RSE 2.60)
     lkgrow <- log(0.00385)
     label("Exponential tumor growth rate constant; k_g (1/h)") # Table 1 k_g = 0.00385 1/h (RSE 8.19); doubling time 7.5 days
-    lkpro <- log(0.115)
+    lk_proliferation_cart <- log(0.115)
     label("Maximum CAR T proliferation rate constant; k_pro (1/h)") # Table 1 k_pro = 0.115 1/h (RSE 14.9)
-    lki <- log(3.84e7)
+    lki_proliferation_cart <- log(3.84e7)
     label("Tumor cell number giving 50 percent inhibition of k_pro; KI (cells)") # Table 1 KI = 3.84 x 10^7 cells (RSE 15.4)
     lkkill <- log(0.0733)
     label("Tumor cell killing rate constant per CAR T - tumor cell complex; k_kill (1/h)") # Table 1 k_kill = 0.0733 1/h (RSE 3.60)
@@ -186,8 +183,8 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
     j_pleural <- exp(lj_pleural)
     r_pleural <- exp(lr_pleural)
     kgrow <- exp(lkgrow)
-    kpro <- exp(lkpro)
-    ki <- exp(lki)
+    k_proliferation_cart <- exp(lk_proliferation_cart)
+    ki_proliferation_cart <- exp(lki_proliferation_cart)
     kkill <- exp(lkkill)
     koff <- exp(lkoff)
 
@@ -209,7 +206,7 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
 
     # CAR T - tumor cell binding on free antigen copies in the pleural space
     binding <- kon_cell * pleural_space * (tumor - complex) * r_taa / v_pleural
-    proliferation <- kpro / (1 + tumor / ki) * complex
+    proliferation <- k_proliferation_cart / (1 + tumor / ki_proliferation_cart) * complex
 
     d/dt(a_arterial) <- c_lung_vas * q_blood - c_arterial * q_other
     d/dt(a_venous) <- c_other_vas * (q_other - q_lymph_other) + c_lnode * l_lymph -

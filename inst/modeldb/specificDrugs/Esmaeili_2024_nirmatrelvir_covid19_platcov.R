@@ -30,11 +30,7 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
   vignette <- "Esmaeili_2024_nirmatrelvir_covid19"
 
   paper_specific_compartments <- c("refractory", "eclipse")
-  paper_specific_parameters <- c(
-    "lprf",
-    "lt0",
-    "lv0"
-  )
+  paper_specific_parameters <- c("lprf", "ltarget0", "lvirus0", "lk_refractory_target", "lk_target_refractory")
 
   units <- list(
     time = "day",
@@ -158,9 +154,9 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
     label("Viral infectivity beta (mL/copies/day)") # Table S5 'log10 beta' = -7.28
     lp <- log(10^2.72)
     label("Virion production rate per productively infected cell pi (copies/mL/cell/day)") # Table S5 'log10 pi' = 2.72
-    lrho <- log(10^-1.57)
+    lk_refractory_target <- log(10^-1.57)
     label("Reversion rate of refractory to susceptible cells rho (1/day)") # Table S5 'log10 rho' = -1.57
-    lphi <- log(10^-5.01)
+    lk_target_refractory <- log(10^-5.01)
     label("Conversion rate of susceptible to refractory cells phi (1/cell/day)") # Table S5 'log10 phi' = -5.01
     ldelta <- log(1.49)
     label("Infected-cell clearance rate delta (1/day)") # Table S5 'delta' = 1.49
@@ -178,9 +174,9 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
     cov_platcov_t_detection <- 1.05
     label("PLATCOV shift in logit tzero, logit scale (unitless)") # Table S5 row 'Deviation from t0' = 1.05 (printed 'for NBA'; see vignette)
 
-    lv0 <- fixed(log(97))
+    lvirus0 <- fixed(log(97))
     label("Viral inoculum at infection V0 (copies/mL)") # Table S5 'V0' = 97 (fixed)
-    lt0 <- fixed(log(1e7))
+    ltarget0 <- fixed(log(1e7))
     label("Susceptible cells at infection S0 (cells)") # Table S5 'S0' (Ortiz et al.); Methods 'We start the simulations with 10^7 susceptible cells'
     lkel_virus <- fixed(log(15))
     label("Free-virus clearance rate gamma (1/day)") # Table S5 'gamma' = 15 (Goyal et al.)
@@ -212,8 +208,8 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
     # ---- IIV (Table S5 SDs; log10-scale SDs x log(10), squared) ----
     etalbeta ~ 0.0169849 # Table S5 log10 beta SD 5.66e-2
     etalp ~ 0.512805 # Table S5 log10 pi SD 0.311
-    etalrho ~ 4.60536 # Table S5 log10 rho SD 0.932
-    etalphi ~ 7.38236 # Table S5 log10 phi SD 1.18
+    etalk_refractory_target ~ 4.60536 # Table S5 log10 rho SD 0.932
+    etalk_target_refractory ~ 7.38236 # Table S5 log10 phi SD 1.18
     etaldelta ~ 0.309136 # Table S5 delta SD 0.556
     etaltau_adapt ~ 0.223729 # Table S5 tau SD 0.473
     etalm_adapt ~ 0.300304 # Table S5 m SD 0.548
@@ -229,8 +225,8 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
     # 1. Individual viral-dynamic parameters
     beta <- exp(lbeta + etalbeta)
     p <- exp(lp + etalp)
-    rho <- exp(lrho + etalrho)
-    phi <- exp(lphi + etalphi)
+    k_refractory_target <- exp(lk_refractory_target + etalk_refractory_target)
+    k_target_refractory <- exp(lk_target_refractory + etalk_target_refractory)
     delta <- exp(ldelta + etaldelta)
     m_adapt <- exp(lm_adapt + etalm_adapt)
     tau_adapt <- exp(ltau_adapt + cov_platcov_tau * STUDY_PLATCOV + cov_unvacc_tau * (1 - SARS_VACCINE_GE2DOSES) + etaltau_adapt)
@@ -264,14 +260,14 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot + k21 * peripheral1 - (kel + k12) * central
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(target) <- -beta * target * virus_pos - phi * infected * target + rho * refractory
-    d/dt(refractory) <- phi * infected * target - rho * refractory
+    d/dt(target) <- -beta * target * virus_pos - k_target_refractory * infected * target + k_refractory_target * refractory
+    d/dt(refractory) <- k_target_refractory * infected * target - k_refractory_target * refractory
     d/dt(eclipse) <- beta * target * virus_pos - ktr_eclipse * eclipse
     d/dt(infected) <- ktr_eclipse * eclipse - delta * infected - madapt_t * infected
     d/dt(virus) <- (1 - eps) * p * infected - kel_virus * virus
 
-    target(0) <- exp(lt0)
-    virus(0) <- exp(lv0)
+    target(0) <- exp(ltarget0)
+    virus(0) <- exp(lvirus0)
 
     # 5. Output
     log10_viral_load <- log10(virus_pos + 1e-300)

@@ -134,7 +134,7 @@ Nishiyama_2019_metformin_pbpk <- function() {
     "cd_u"
   )
   paper_specific_parameters <- c(
-    "lktrans",
+    "lk_transit1_intestine1",
     "qgfr",
     "sa_u_cd",
     "sa_u_dt",
@@ -222,7 +222,7 @@ Nishiyama_2019_metformin_pbpk <- function() {
     # ---------------------------------------------------------------
     lka <- log(0.21)
     label("Intestinal absorption rate constant (1/h)") # Table 1, 1,500 mg: ka 0.21 +/- 0.013 /h
-    lktrans <- log(2.4)
+    lk_transit1_intestine1 <- log(2.4)
     label("Gastric transit rate constant into the first intestinal segment (1/h)") # Table 1, 1,500 mg: ktrans 2.4 +/- 0.36 /h
     fafg <- fixed(0.57)
     label("Intestinal availability Fa x Fg (fraction)") # Table S1: FaFg 0.57 at 1,500 mg; 0.84 at 250 mg; back-calculated from bioavailability
@@ -361,7 +361,7 @@ Nishiyama_2019_metformin_pbpk <- function() {
     mw <- 129.16 # metformin free base, g/mol; converts in vitro Km from umol/L to ug/L
 
     ka <- exp(lka)
-    ktrans <- exp(lktrans)
+    k_transit1_intestine1 <- exp(lk_transit1_intestine1)
     r_mate_dif <- exp(lr_mate_dif)
 
     # --- Nernst factors, one per membrane (Suppl. S2, 'Other equations') ---
@@ -564,8 +564,8 @@ Nishiyama_2019_metformin_pbpk <- function() {
     # segments exactly (1 - FaFg) of the dose is unabsorbed.
     # ===============================================================
     ktr_gi <- ka * (1 - fafg)^(1 / 3) / (1 - (1 - fafg)^(1 / 3))
-    d/dt(transit1) <- -ktrans * transit1
-    d/dt(intestine1) <- ktrans * transit1 - ka * intestine1 - ktr_gi * intestine1
+    d/dt(transit1) <- -k_transit1_intestine1 * transit1
+    d/dt(intestine1) <- k_transit1_intestine1 * transit1 - ka * intestine1 - ktr_gi * intestine1
     d/dt(intestine2) <- ktr_gi * intestine1 - ka * intestine2 - ktr_gi * intestine2
     d/dt(intestine3) <- ktr_gi * intestine2 - ka * intestine3 - ktr_gi * intestine3
     d/dt(a_feces) <- ktr_gi * intestine3

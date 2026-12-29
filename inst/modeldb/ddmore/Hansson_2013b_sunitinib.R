@@ -24,8 +24,8 @@ Hansson_2013b_sunitinib <- function() {
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
-    "lkdrug",
-    "llam"
+    "lkkill",
+    "lk_resistance_on"
   )
 
   compartmentData <- list(
@@ -158,14 +158,14 @@ Hansson_2013b_sunitinib <- function() {
     lksk    <- log(0.00282 / 24 / 7); label("sKIT-driven tumor shrinkage rate KSKIT magnitude; paper Table 3 = 0.00282/week (1/h)") # .lst TH 2 = 2.82E-03 /week
     # Resistance / regrowth rate (paper Table 3: lambda = 0.0217/week =
     # 1.292e-4 /h).
-    llam    <- log(0.0217 / 24 / 7); label("Resistance appearance / tumor regrowth rate LAMBDA; paper Table 3 = 0.0217/week (1/h)") # .lst TH 3 = 2.17E-02 /week
+    lk_resistance_on    <- log(0.0217 / 24 / 7); label("Resistance appearance / tumor regrowth rate LAMBDA; paper Table 3 = 0.0217/week (1/h)") # .lst TH 3 = 2.17E-02 /week
     # Proportional residual error (paper Table 3: 12.5%); also the scale
     # multiplier on the IPP-style baseline-residual eta (`W1 = THETA(4)*OBASE`
     # in the .mod; see model() block).
     propSd  <- 0.125; label("Proportional residual error on tumor SLD; also IPP baseline-residual scale (paper Table 3 = 12.5%) (fraction)") # .lst TH 4 = 1.25E-01
     # Exposure-driven shrinkage rate (paper Table 3: KDRUG = 0.0050/week per
     # AUC unit = 2.994e-5 /h per (mg*h/L)).
-    lkdrug  <- log(0.00503 / 24 / 7); label("Exposure-driven tumor shrinkage rate KDRUG; AUC; paper Table 3 = 0.0050/week (1/h/(mg*h/L))") # .lst TH 5 = 5.03E-03 /week
+    lkkill  <- log(0.00503 / 24 / 7); label("Exposure-driven tumor shrinkage rate KDRUG; AUC; paper Table 3 = 0.0050/week (1/h/(mg*h/L))") # .lst TH 5 = 5.03E-03 /week
     # sVEGFR-3-driven tumor shrinkage rate (paper Table 3: KsVEGFR3 =
     # -0.0371/week; same effect-direction convention as KSKIT, encoded as
     # positive magnitude with sign-inversion in the tumor ODE).
@@ -188,7 +188,7 @@ Hansson_2013b_sunitinib <- function() {
     # ----------------------------------------------------------------------
     etalkgrow    ~ 0.290           # .lst FINAL OMEGA(1,1) = 2.90E-01 (paper Table 3 IIV CV = 54%)
     etalksk   ~ 5.91            # .lst FINAL OMEGA(2,2) = 5.91E+00 (paper Table 3 IIV CV = 243%)
-    etalkdrug ~ 1.42            # .lst FINAL OMEGA(4,4) = 1.42E+00 (paper Table 3 IIV CV = 119%)
+    etalkkill ~ 1.42            # .lst FINAL OMEGA(4,4) = 1.42E+00 (paper Table 3 IIV CV = 119%)
     etaibase  ~ fixed(1)        # .lst FINAL OMEGA(5,5) = 1.00E+00 FIX (IPP baseline-residual eta; std = 1)
   })
 
@@ -200,8 +200,8 @@ Hansson_2013b_sunitinib <- function() {
     # 2. Individual structural parameters (lognormal IIV; paper Table 3).
     kgrow     <- exp(lkgrow     + etalkgrow)
     ksk    <- exp(lksk    + etalksk)
-    lam    <- exp(llam)              # OMEGA(3) FIX 0 in source -- no IIV on lambda
-    kdrug  <- exp(lkdrug  + etalkdrug)
+    k_resistance_on    <- exp(lk_resistance_on)              # OMEGA(3) FIX 0 in source -- no IIV on lambda
+    kkill  <- exp(lkkill  + etalkkill)
     kv3    <- exp(lkv3)              # the .mod assigns no eta to KVEG3 (KVEG3 = TVKV3, no EXP(ETA))
 
     # 3. Biomarker indirect-response sub-model (sKIT treated, sKIT placebo,
@@ -257,7 +257,7 @@ Hansson_2013b_sunitinib <- function() {
     #    drug-induced deviation from the simulated untreated trajectory.
     skit_eff    <- ((skit_pla     - skit_drug) / skit_pla)    * ksk   # = ((A(2) - A(1)) / A(2)) * KSKIT
     svegfr3_eff <- ((BAS_SVEGFR3  - svegfr3)   / BAS_SVEGFR3) * kv3   # = ((BASE3 - A(3)) / BASE3) * KVEG3
-    auc_eff     <- auc * kdrug
+    auc_eff     <- auc * kkill
 
     # 6. Tumor SLD ODE. Hansson 2013 e84 Eq. 4:
     #      dY/dt = KG * Y - (AUC*KDRUG + RC_sKIT*KsKIT + RC_sVEGFR3*KsVEGFR3)
@@ -266,7 +266,7 @@ Hansson_2013b_sunitinib <- function() {
     # that the parenthesised group is positive under drug, when biomarkers
     # have been suppressed) and the exp(-LAMBDA*t) attenuates the drug /
     # biomarker effects over time, capturing acquired resistance.
-    d/dt(tumor) <- kgrow * tumor - (auc_eff + skit_eff + svegfr3_eff) * exp(-lam * t) * tumor
+    d/dt(tumor) <- kgrow * tumor - (auc_eff + skit_eff + svegfr3_eff) * exp(-k_resistance_on * t) * tumor
 
     # 7. Observation: tumor SLD with proportional residual error (paper
     #    Table 3: 12.5%; .mod $ERROR `Y = IPRED + IPRED*THETA(4)*EPS(1)`).

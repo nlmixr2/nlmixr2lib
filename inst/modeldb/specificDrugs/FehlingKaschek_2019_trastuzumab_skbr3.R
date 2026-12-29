@@ -26,7 +26,7 @@ FehlingKaschek_2019_trastuzumab_skbr3 <- function() {
     "nia_f",
     "nita_f"
   )
-  paper_specific_parameters <- c("kdiss")
+  paper_specific_parameters <- c("koff_trastuzumab")
 
   units <- list(
     time = "min",
@@ -158,7 +158,7 @@ FehlingKaschek_2019_trastuzumab_skbr3 <- function() {
     # final estimates from Table 3 (right column).
     kact_R_T0 <- 0.4;          label("Effective trastuzumab activation rate on ruffled membrane; kact_R * T0 (1/min)")  # Table 3 Model B
     kact_F_T0 <- fixed(0.41);  label("Effective trastuzumab activation rate on flat membrane; kact_F * T0; paper holds equal to kact_R per footnote * (1/min)") # Table 3 Model B footnote *
-    kdiss     <- 0.05;         label("Trastuzumab dissociation rate (1/min)")              # Table 3 Model B (5.0e-2 /min)
+    koff_trastuzumab     <- 0.05;         label("Trastuzumab dissociation rate (1/min)")              # Table 3 Model B (5.0e-2 /min)
     kon_a0    <- fixed(1.0);   label("Effective Affibody association rate; kon * A0; non-identifiable in Model B, Model A value per footnote ** (1/min)") # Table 3 Model B footnote **
     koff      <- 6.8e-4;       label("Affibody dissociation rate (1/min)")                  # Table 3 Model B (6.8e-4 /min)
     kint_R_T  <- 49;           label("Internalization rate of trastuzumab-bound HER2 on ruffled membrane; only lower bound identifiable (1/min)") # Table 3 Model B
@@ -198,18 +198,18 @@ FehlingKaschek_2019_trastuzumab_skbr3 <- function() {
     # Membrane states - ruffled regions (Table 2 + Model B reductions:
     # kprod = 0, kdeg = 0, krec = 0, kint(unbound) = 0).
     # ------------------------------------------------------------------
-    d/dt(nm_r)   <- -flux_actR * nm_r   + kdiss * nmt_r  - flux_kon * nm_r   + koff * nma_r
-    d/dt(nmt_r)  <-  flux_actR * nm_r   - kdiss * nmt_r  - kint_R_T * nmt_r  - flux_kon * nmt_r  + koff * nmta_r
-    d/dt(nma_r)  <- -flux_actR * nma_r  + kdiss * nmta_r + flux_kon * nm_r   - koff * nma_r
-    d/dt(nmta_r) <-  flux_actR * nma_r  - kdiss * nmta_r - kint_R_T * nmta_r + flux_kon * nmt_r  - koff * nmta_r
+    d/dt(nm_r)   <- -flux_actR * nm_r   + koff_trastuzumab * nmt_r  - flux_kon * nm_r   + koff * nma_r
+    d/dt(nmt_r)  <-  flux_actR * nm_r   - koff_trastuzumab * nmt_r  - kint_R_T * nmt_r  - flux_kon * nmt_r  + koff * nmta_r
+    d/dt(nma_r)  <- -flux_actR * nma_r  + koff_trastuzumab * nmta_r + flux_kon * nm_r   - koff * nma_r
+    d/dt(nmta_r) <-  flux_actR * nma_r  - koff_trastuzumab * nmta_r - kint_R_T * nmta_r + flux_kon * nmt_r  - koff * nmta_r
 
     # ------------------------------------------------------------------
     # Membrane states - flat regions
     # ------------------------------------------------------------------
-    d/dt(nm_f)   <- -flux_actF * nm_f   + kdiss * nmt_f  - flux_kon * nm_f   + koff * nma_f
-    d/dt(nmt_f)  <-  flux_actF * nm_f   - kdiss * nmt_f  - kint_F_T * nmt_f  - flux_kon * nmt_f  + koff * nmta_f
-    d/dt(nma_f)  <- -flux_actF * nma_f  + kdiss * nmta_f + flux_kon * nm_f   - koff * nma_f
-    d/dt(nmta_f) <-  flux_actF * nma_f  - kdiss * nmta_f - kint_F_T * nmta_f + flux_kon * nmt_f  - koff * nmta_f
+    d/dt(nm_f)   <- -flux_actF * nm_f   + koff_trastuzumab * nmt_f  - flux_kon * nm_f   + koff * nma_f
+    d/dt(nmt_f)  <-  flux_actF * nm_f   - koff_trastuzumab * nmt_f  - kint_F_T * nmt_f  - flux_kon * nmt_f  + koff * nmta_f
+    d/dt(nma_f)  <- -flux_actF * nma_f  + koff_trastuzumab * nmta_f + flux_kon * nm_f   - koff * nma_f
+    d/dt(nmta_f) <-  flux_actF * nma_f  - koff_trastuzumab * nmta_f - kint_F_T * nmta_f + flux_kon * nmt_f  - koff * nmta_f
 
     # ------------------------------------------------------------------
     # Internal states - ruffled regions. With Model B reductions, the
@@ -217,18 +217,18 @@ FehlingKaschek_2019_trastuzumab_skbr3 <- function() {
     # internalization flux kint_R_T * nmt_r (or nmta_r). Recycling /
     # degradation / unbound internalization are all zero.
     # ------------------------------------------------------------------
-    d/dt(ni_r)   <-  kdiss * nit_r                       + koff * nia_r
-    d/dt(nit_r)  <- -kdiss * nit_r   + kint_R_T * nmt_r  + koff * nita_r
-    d/dt(nia_r)  <-  kdiss * nita_r                      - koff * nia_r
-    d/dt(nita_r) <- -kdiss * nita_r  + kint_R_T * nmta_r - koff * nita_r
+    d/dt(ni_r)   <-  koff_trastuzumab * nit_r                       + koff * nia_r
+    d/dt(nit_r)  <- -koff_trastuzumab * nit_r   + kint_R_T * nmt_r  + koff * nita_r
+    d/dt(nia_r)  <-  koff_trastuzumab * nita_r                      - koff * nia_r
+    d/dt(nita_r) <- -koff_trastuzumab * nita_r  + kint_R_T * nmta_r - koff * nita_r
 
     # ------------------------------------------------------------------
     # Internal states - flat regions
     # ------------------------------------------------------------------
-    d/dt(ni_f)   <-  kdiss * nit_f                       + koff * nia_f
-    d/dt(nit_f)  <- -kdiss * nit_f   + kint_F_T * nmt_f  + koff * nita_f
-    d/dt(nia_f)  <-  kdiss * nita_f                      - koff * nia_f
-    d/dt(nita_f) <- -kdiss * nita_f  + kint_F_T * nmta_f - koff * nita_f
+    d/dt(ni_f)   <-  koff_trastuzumab * nit_f                       + koff * nia_f
+    d/dt(nit_f)  <- -koff_trastuzumab * nit_f   + kint_F_T * nmt_f  + koff * nita_f
+    d/dt(nia_f)  <-  koff_trastuzumab * nita_f                      - koff * nia_f
+    d/dt(nita_f) <- -koff_trastuzumab * nita_f  + kint_F_T * nmta_f - koff * nita_f
 
     # Initial conditions: at t = 0 the system is in equilibrium without
     # drug or Affibody (Methods: pre-experiment serum starvation), so all

@@ -45,8 +45,8 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
   )
 
   paper_specific_parameters <- c(
-    "p2",
-    "w_baseline"
+    "pow_wakefulness_metabolism",
+    "rbase_wakefulness_drive"
   )
 
   compartmentData <- list(
@@ -210,13 +210,13 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     label("Wakefulness-drive sensitivity exponent P3 in opioid-naive subjects (unitless)")   # Mann 2022 / FDA: 0.9
     p3_chronic  <- fixed(1.323)
     label("Wakefulness-drive sensitivity exponent P3 in chronic opioid users (unitless)")    # Mann 2022 / FDA: 0.9 * 1.47 = 1.323
-    p2          <- fixed(0.06319)
+    pow_wakefulness_metabolism          <- fixed(0.06319)
     label("Metabolism scaling exponent P2; both patient types (unitless)")                   # Mann 2022 / FDA: 0.06319
 
     # ===== Wakefulness drive (age-varying W; paper Table S4) =====
     wmax_drive  <- fixed(6.142)
     label("Maximum wakefulness drive Wmax (L/min)")                                          # Table S4 age 10: W = 6.142 (adult 6.620)
-    w_baseline  <- fixed(6.142)
+    rbase_wakefulness_drive  <- fixed(6.142)
     label("Baseline wakefulness drive W (L/min)")                                            # Table S4 age 10: W = 6.142 (adult 6.620)
 
     # ===== Alveolar / gas-exchange parameters (v_a age-varying; Table S1) =====
@@ -387,11 +387,11 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     # Residual fraction of wakefulness drive after opioid suppression.
     # Normalized by the age-specific Wmax (= wmax_drive) so the fraction is
     # unit-consistent across ages; at adult Wmax = 6.62 this matches Mann.
-    fracw <- (w_baseline - kf) / wmax_drive
+    fracw <- (rbase_wakefulness_drive - kf) / wmax_drive
     fracw_pos <- (fracw > 0) * fracw
 
     # ===== Metabolic rate scaling by residual wakefulness (unchanged) =====
-    metab_scale <- (fracw_pos)^p2
+    metab_scale <- (fracw_pos)^pow_wakefulness_metabolism
     metab_scale_co2 <- (metab_scale < fl_minfrac) * fl_minfrac +
                        (metab_scale >= fl_minfrac) * metab_scale
     metab_scale_o2  <- (metab_scale < fn_maxfrac) * fn_maxfrac +
@@ -539,7 +539,7 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     alpha_h_effective <- (dp_state < 0) * 1 + (dp_state >= 0) * alpha_h
     chemoreflex_drive_raw <- alpha_h_effective * dp_state + dc_state
     chemoreflex_drive <- (chemoreflex_drive_raw > 0) * chemoreflex_drive_raw
-    total_drive <- (w_baseline - kf) + chemoreflex_drive
+    total_drive <- (rbase_wakefulness_drive - kf) + chemoreflex_drive
     venti <- (total_drive > 0) * total_drive
 
     # ===== Cardiac arrest tripwire dynamics (unchanged from Mann 2022) =====

@@ -45,7 +45,7 @@ Wen_2026_salbutamol_pbpk <- function() {
 
   paper_specific_parameters <- c(
     "lfuelf",
-    "lkdiss"
+    "lk_dissolution_lung"
   )
 
   compartmentData <- list(
@@ -103,7 +103,7 @@ Wen_2026_salbutamol_pbpk <- function() {
     lcl <- log(32.8); label("Plasma clearance CL (L/h)") # Table 3: Clearance 32.8 L/h (RSE 6.87%)
     lvc <- log(211); label("Volume of distribution V (L)") # Table 3: Volume of distribution 211 L (RSE 4.55%)
     lka_oral <- log(2.01); label("First-order absorption rate constant of the swallowed fraction ka (1/h)") # Table 3: ka 2.01 /h (RSE 31.9%)
-    lkdiss <- fixed(log(1000)); label("Dissolution rate constant from lung deposition depots into ELF kdiss (1/h)") # Table 3: kdiss 1000 /h FIX; Methods: 'fixed as 1000/h, assuming instantaneous dissolution'
+    lk_dissolution_lung <- fixed(log(1000)); label("Dissolution rate constant from lung deposition depots into ELF kdiss (1/h)") # Table 3: kdiss 1000 /h FIX; Methods: 'fixed as 1000/h, assuming instantaneous dissolution'
     logitfdepot_lung <- fixed(0); label("Logit of the total lung deposition fraction F1 (unitless)") # Table 3: F1 (lung) 0.500 FIX; logit(0.5) = 0
     lfdepot_oral <- fixed(log(0.418)); label("Oral bioavailability of the swallowed fraction F2 (fraction)") # Table 3: F2 (oral) 0.418 FIX
 
@@ -140,7 +140,7 @@ Wen_2026_salbutamol_pbpk <- function() {
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc)
     ka_oral <- exp(lka_oral)
-    kdiss <- exp(lkdiss)
+    k_dissolution_lung <- exp(lk_dissolution_lung)
     fdepot_lung <- expit(logitfdepot_lung + etalogitfdepot_lung)
     fdepot_oral <- exp(lfdepot_oral)
     fdep_alveolar <- 1 - fdep_bronchial - fdep_bronchiolar
@@ -191,18 +191,18 @@ Wen_2026_salbutamol_pbpk <- function() {
     j_epi_alveolar <- peff * a_epi_alveolar * (epi_alveolar / v_epi_alveolar / kpu_lung - sub_alveolar / v_sub_alveolar / kpu_lung)
     j_bld_alveolar <- q_alveolar * (bpr * sub_alveolar / v_sub_alveolar / kplung - Cc)
 
-    d/dt(depot_lung_bronchial) <- -kdiss * depot_lung_bronchial
-    d/dt(depot_lung_bronchiolar) <- -kdiss * depot_lung_bronchiolar
-    d/dt(depot_lung_alveolar) <- -kdiss * depot_lung_alveolar
+    d/dt(depot_lung_bronchial) <- -k_dissolution_lung * depot_lung_bronchial
+    d/dt(depot_lung_bronchiolar) <- -k_dissolution_lung * depot_lung_bronchiolar
+    d/dt(depot_lung_alveolar) <- -k_dissolution_lung * depot_lung_alveolar
     d/dt(depot_oral) <- -ka_oral * depot_oral
 
-    d/dt(elf_bronchial) <- kdiss * depot_lung_bronchial - j_elf_bronchial
+    d/dt(elf_bronchial) <- k_dissolution_lung * depot_lung_bronchial - j_elf_bronchial
     d/dt(epi_bronchial) <- j_elf_bronchial - j_epi_bronchial
     d/dt(sub_bronchial) <- j_epi_bronchial - j_bld_bronchial
-    d/dt(elf_bronchiolar) <- kdiss * depot_lung_bronchiolar - j_elf_bronchiolar
+    d/dt(elf_bronchiolar) <- k_dissolution_lung * depot_lung_bronchiolar - j_elf_bronchiolar
     d/dt(epi_bronchiolar) <- j_elf_bronchiolar - j_epi_bronchiolar
     d/dt(sub_bronchiolar) <- j_epi_bronchiolar - j_bld_bronchiolar
-    d/dt(elf_alveolar) <- kdiss * depot_lung_alveolar - j_elf_alveolar
+    d/dt(elf_alveolar) <- k_dissolution_lung * depot_lung_alveolar - j_elf_alveolar
     d/dt(epi_alveolar) <- j_elf_alveolar - j_epi_alveolar
     d/dt(sub_alveolar) <- j_epi_alveolar - j_bld_alveolar
 

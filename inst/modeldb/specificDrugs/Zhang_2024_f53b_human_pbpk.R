@@ -58,7 +58,7 @@ Zhang_2024_f53b_human_pbpk <- function() {
     "trans_fm"
   )
   paper_specific_parameters <- c(
-    "lkefflux",
+    "lk_ptc_plasma",
     "lkunabs"
   )
 
@@ -206,7 +206,7 @@ Zhang_2024_f53b_human_pbpk <- function() {
     lrafbaso             <- fixed(log(1));        label("Relative activity factor, basolateral transporters (unitless)")  # Zhang 2024 Table S7, human RAFbaso = 1
     lrafapi              <- fixed(log(0.001));    label("Relative activity factor, apical transporters (unitless)")       # Zhang 2024 Table S7, human RAFapi = 0.001
     lkdif                <- fixed(log(7.715e-6)); label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")    # Zhang 2024 Table S7, human Kdif = 7.715E-06
-    lkefflux             <- fixed(log(0.800));    label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # Zhang 2024 Table S7, human KeffluxC = 0.800
+    lk_ptc_plasma             <- fixed(log(0.800));    label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # Zhang 2024 Table S7, human KeffluxC = 0.800
 
     # Residual error. Zhang 2024 report no residual-error model for the
     # human extrapolation: it is a forward prediction compared against
@@ -249,7 +249,7 @@ Zhang_2024_f53b_human_pbpk <- function() {
     RAFbaso   <- exp(lrafbaso)
     RAFapi    <- exp(lrafapi)
     Kdif      <- exp(lkdif)
-    KeffluxC  <- exp(lkefflux)
+    KeffluxC  <- exp(lk_ptc_plasma)
 
     # =====================================================================
     # 1. Time base

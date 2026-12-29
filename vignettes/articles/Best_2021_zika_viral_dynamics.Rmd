@@ -329,10 +329,10 @@ stopifnot(diff(range(peaks)) < 0.5)
   delayed immune production; every solve uses `method = "dop853"` and
   `maxsteps = 1e7`, as recommended for delay-differential models.
 * **Convention lint.** `checkModelConventions()` reports a single warning per
-  model, that the basic-reproductive-ratio parameter `lr0` reads like the
+  model, that the basic-reproductive-ratio parameter `lreproduction_basic` reads like the
   registered baseline parameter `rbase`; these are unrelated concepts and the
   same legacy warning is carried by the shipped `Dodds_2021_covid19_viralkinetic`
-  model, which also uses `lr0`.
+  model, which also uses `lreproduction_basic`.
 * **No PKNCA.** These are within-host viral-dynamics models with no drug PK and
   no dosing events, so standard non-compartmental PK analysis does not apply; the
   validation instead reproduces the paper's viral-load envelopes and the

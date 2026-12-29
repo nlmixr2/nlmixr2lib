@@ -28,7 +28,7 @@ library(ggplot2)
 Mo 2014 propose a lifespan-based tumor growth inhibition (LS TGI) model. Every
 tumor cell lives for a common lifespan `T` and then divides; the number of
 daughter cells that actually join the tumor, the division efficiency `p(w)`,
-falls from `p0` towards 1 as the tumor weight `w` grows past a threshold
+falls from `division_efficiency` towards 1 as the tumor weight `w` grows past a threshold
 `wth`. A drug either removes proliferating cells at any point of their life
 (non-cycle-specific) or only at the moment they divide (cycle-specific); the
 removed cells enter a non-proliferating apoptotic pool that dies after a
@@ -100,8 +100,8 @@ non-cycle-specific) and S8 (`CSKill`, cycle-specific).
 |---|---|---|---|
 | `td_div` (T) | paclitaxel / AZ968 / AZD1208 | 1.46 / 1.28 / 3 day (held constant) | Tables 2 / 4 / 6 |
 | `td_apo` (TA) | paclitaxel / AZ968 / AZD1208 | 0.536 / 5.56 / 1.92 day (held constant) | Tables 2 / 4 / 6 |
-| `p0` | paclitaxel / AZD1208 | 1.44 / 1.57 | Tables 2 / 6 |
-| `kin0` | paclitaxel / AZ968 / AZD1208 | 0.0404 g/day / 49.9 / 27.8 mm^3/day | Tables 2 / 4 / 6 |
+| `division_efficiency` | paclitaxel / AZD1208 | 1.44 / 1.57 | Tables 2 / 6 |
+| `kin_tumor` | paclitaxel / AZ968 / AZD1208 | 0.0404 g/day / 49.9 / 27.8 mm^3/day | Tables 2 / 4 / 6 |
 | `wth` | paclitaxel | 2.48 g | Table 2 |
 | `pwth` | AZ968 | 80.8 mm^3 | Table 4 |
 | `psi` | paclitaxel | 20 | Eq. 13-14, Figure 2B; S5 / S8 code |
@@ -126,7 +126,7 @@ spell out those delayed terms with `rxode2::delay()` for 40 lifespans (and, for
 the cycle-specific model, 40 more shifted by `TA`), so they are valid up to
 40.5 lifespans (59 days for paclitaxel, 52 days for AZ968). The AZD1208 model
 needs no delayed tumor sizes: with the threshold far above the observed
-volumes, `p(w)` is the constant `p0`, and the product is simply `p0^n(t)`.
+volumes, `p(w)` is the constant `division_efficiency`, and the product is simply `p0^n(t)`.
 Every solve below uses `method = "dop853"`, which `delay()` requires.
 
 Equations 7, 22, 30 and 31 count the elapsed lifespans with the floor function
@@ -155,7 +155,7 @@ overriding the two Table 1 values that differ.
 
 ```{r pac-solve}
 pac <- ui$Mo_2014_paclitaxel_mouse
-pac_t1 <- pac |> rxode2::ini(lkin0 = log(3.86e-2), lwth = log(2.54))
+pac_t1 <- pac |> rxode2::ini(lkin_tumor = log(3.86e-2), lwth = log(2.54))
 obs_pac <- seq(0, 35, by = 0.05)
 ev_ctrl <- rxode2::et(obs_pac)
 ev_pac <- rxode2::et(amt = 30, time = c(8, 12, 16), cmt = "central") |>

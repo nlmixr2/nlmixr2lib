@@ -44,7 +44,7 @@ Chou_2021_pfos_rat_prepregnant_pbpk <- function() {
     "feces"
   )
   paper_specific_parameters <- c(
-    "lkefflux",
+    "lk_ptc_plasma",
     "lkunabs"
   )
 
@@ -136,7 +136,7 @@ Chou_2021_pfos_rat_prepregnant_pbpk <- function() {
     lrafbaso             <- fixed(log(1.90));   label("Relative activity factor, basolateral transporters (unitless)") # Table 2 rat 'RAFbaso' = 1.90
     lrafapi              <- fixed(log(4.15));   label("Relative activity factor, apical transporters (unitless)")      # Table 2 rat 'RAFapi' = 4.15
     lkdif                <- fixed(log(5.1e-4)); label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")   # RMod.R PreG_RatPBPK 'Kdif' = 5.1e-4
-    lkefflux             <- fixed(log(2.09));   label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # Table 2 rat 'KeffluxC' = 2.09
+    lk_ptc_plasma             <- fixed(log(2.09));   label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # Table 2 rat 'KeffluxC' = 2.09
 
     # Residual error placeholder: the paper reports no residual-error
     # model for this deterministic PBPK. FIXED, carries no information from
@@ -168,7 +168,7 @@ Chou_2021_pfos_rat_prepregnant_pbpk <- function() {
     RAFbaso   <- exp(lrafbaso)
     RAFapi    <- exp(lrafapi)
     Kdif      <- exp(lkdif)
-    KeffluxC  <- exp(lkefflux)
+    KeffluxC  <- exp(lk_ptc_plasma)
 
     # =====================================================================
     # 1. Fixed physiology, non-pregnant adult female rat

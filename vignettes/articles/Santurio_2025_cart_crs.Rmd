@@ -22,7 +22,7 @@ library(ggplot2)
 mod <- readModelDb("Santurio_2025_cart_crs_qsp")
 rxmod <- rxode2::rxode2(mod)
 mod_meta <- rxmod$meta
-th <- rxmod$theta # named vector of (log-scale) parameter estimates
+th <- rxmod$k_cp_ce # named vector of (log-scale) parameter estimates
 ```
 
 * Citation: `r mod_meta$reference`
@@ -107,25 +107,25 @@ residuals.
 
 Every shipped value is patient M44 from S3 Table (patient-specific fitted
 parameters), except the three universal constants held fixed across all patients
-(`K`, `theta`, `C`; S3 Table footnote and S2 Table). Parameter meanings, bounds
+(`K`, `k_cp_ce`, `C`; S3 Table footnote and S2 Table). Parameter meanings, bounds
 and literature sources are in S2 Table.
 
 ```{r sourcetrace, echo = FALSE}
 st <- tibble::tribble(
   ~Parameter, ~Value, ~Unit, ~Meaning, ~Source,
-  "eta",    "0.0011",   "1/day",        "Injected CAR-T activation rate",       "S3 Table (M44)",
+  "k_ci_ce",    "0.0011",   "1/day",        "Injected CAR-T activation rate",       "S3 Table (M44)",
   "kappa",  "3.9881",   "1/day",        "Expander CAR-T expansion rate",        "S3 Table (M44)",
   "k_memory_formation",    "0.0101",   "1/day",        "Persister (memory) formation rate",    "S3 Table (M44)",
   "muI",    "7.4764",   "1/day",        "Injected CAR-T death/distribution",    "S3 Table (M44)",
   "muE",    "0.3697",   "1/day",        "Expander CAR-T death/exhaustion",      "S3 Table (M44)",
   "muP",    "0.0046",   "1/day",        "Persister CAR-T death",                "S3 Table (M44)",
-  "rho",    "0.0871",   "1/day",        "Tumor growth rate",                    "S3 Table (M44)",
+  "kgrow",    "0.0871",   "1/day",        "Tumor growth rate",                    "S3 Table (M44)",
   "gamma",  "0.6668",   "1/day",        "Antigen-positive tumor kill rate",     "S3 Table (M44)",
   "A",      "2.18e7",   "cells",        "Antigen-binding half-saturation",      "S3 Table (M44)",
   "B",      "6.12e5",   "cells",        "Tumor-kill half-saturation",           "S3 Table (M44)",
   "g0",     "0.0160",   "unitless",     "Antigen-negative kill reduction",      "S3 Table (M44)",
   "tsmax",      "4.25e12",  "cells",        "Tumor carrying capacity (fixed)",      "S3 Table footnote",
-  "theta",  "1e-8",     "1/day",        "Persister recruitment rate (fixed)",   "S3 Table footnote",
+  "k_cp_ce",  "1e-8",     "1/day",        "Persister recruitment rate (fixed)",   "S3 Table footnote",
   "sigmaM", "1.04e8",   "cells/day",    "Naive macrophage production",          "S3 Table (M44)",
   "deltaM", "0.6286",   "1/day",        "Macrophage death rate",                "S3 Table (M44)",
   "sigmaI", "29.901",   "ng/L/day",     "Endogenous IL-6 production",           "S3 Table (M44)",

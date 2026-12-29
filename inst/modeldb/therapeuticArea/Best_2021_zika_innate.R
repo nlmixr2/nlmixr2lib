@@ -42,7 +42,7 @@ Best_2021_zika_innate <- function() {
 
   paper_specific_compartments <- c("eclipse", "immune")
   paper_specific_parameters <- c(
-    "lt0",
+    "ltarget0",
     "log10v0",
     "b_inoc_v0",
     "lgamma_immune",
@@ -135,7 +135,7 @@ Best_2021_zika_innate <- function() {
     # Best 2021 Table 1, innate immune model (Eq 2) column). The 'Variability
     # estimate' column is the random-effect SD (omega); ini() takes the
     # variance, so each eta line is omega^2.
-    lr0 <- log(3.44)
+    lreproduction_basic <- log(3.44)
     label("Basic reproductive ratio R0 (unitless)") # Table 1: R0 = 3.44 (12%)
     ldelta <- log(3.31)
     label("Productively-infected cell death rate delta (1/day)") # Table 1: delta = 3.31 /day (21%)
@@ -152,7 +152,7 @@ Best_2021_zika_innate <- function() {
     label("Eclipse-to-productive transition rate k (1/day)") # footnote: k = 8 /day (fixed)
     lkel_virus <- fixed(log(10))
     label("Free-virus clearance rate c (1/day)") # footnote: c = 10 /day (fixed)
-    lt0 <- fixed(log(1e5))
+    ltarget0 <- fixed(log(1e5))
     label("Initial target-cell density T0 (cells/mL)") # footnote: T(0) = 1e5 cells/mL (fixed)
     ls_immune <- fixed(log(1))
     label("Innate immune production coefficient s (1/day)") # footnote: s = 1 /day (fixed)
@@ -167,7 +167,7 @@ Best_2021_zika_innate <- function() {
     label("Slope of log10(V0) on log10 inoculum dose INOC_LOG10PFU (unitless)") # Derived from Table 1 italic median log10 V0 by dose (1.91,2.87,3.84,4.81 at D=3-6): slope 0.967
 
     # Between-animal variability (omega^2 = reported SD^2; diagonal).
-    etalr0 ~ 0.00080656 # Table 1: R0 variability 0.0284 -> 0.0284^2
+    etalreproduction_basic ~ 0.00080656 # Table 1: R0 variability 0.0284 -> 0.0284^2
     etaldelta ~ 0.013456 # Table 1: delta variability 0.116 -> 0.116^2
     etalp ~ 0.287296 # Table 1: p variability 0.536 -> 0.536^2
     etalgamma_immune ~ 0.737881 # Table 1: gamma variability 0.859 -> 0.859^2
@@ -177,14 +177,14 @@ Best_2021_zika_innate <- function() {
 
   model({
     # Back-transform typical values.
-    R0 <- exp(lr0 + etalr0)
+    R0 <- exp(lreproduction_basic + etalreproduction_basic)
     delta <- exp(ldelta + etaldelta)
     p <- exp(lp + etalp)
     gamma_immune <- exp(lgamma_immune + etalgamma_immune)
     tau_immune <- exp(ltau_immune + etaltau_immune)
     ktr_eclipse <- exp(lktr_eclipse)
     kel_virus <- exp(lkel_virus)
-    T0 <- exp(lt0)
+    T0 <- exp(ltarget0)
     s_immune <- exp(ls_immune)
     alpha_immune <- exp(lalpha_immune)
 

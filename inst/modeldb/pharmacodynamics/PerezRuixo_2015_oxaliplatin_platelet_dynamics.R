@@ -196,6 +196,8 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_decay_surgery")
+
   ini({
     # ------------------------------------------------------------------
     # SYSTEM (PD) PARAMETERS - Perez-Ruixo 2015 Table I 'System-related
@@ -225,7 +227,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     lspmax <- log(2.09)
     label("Maximum surgical-stress stimulation of megakaryocyte-progenitor proliferation SPmax; additive multiplier; kprol_i = ktr * (1 + SPmax * exp(-kp * t)) (unitless)")   # Perez-Ruixo 2015 Table I: SPmax = 2.09 (RSE 49.6%)
 
-    lkp <- log(3.43e-3)
+    lk_decay_surgery <- log(3.43e-3)
     label("First-order attenuation rate constant kp for the surgical-stress effect on kprol; corresponds to a half-life of 8.42 days per the paper's Results (1/h)")           # Perez-Ruixo 2015 Table I: kp = 3.43e-3 /h (RSE 44.9%)
 
     # ------------------------------------------------------------------
@@ -273,7 +275,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     etalplt0  ~ log(1 + 0.329^2)  # PLT0 CV 32.9%
     etalktr   ~ log(1 + 0.471^2)  # ktr CV 47.1%
     etalks    ~ 0.4947     # ks CV 80.0%: omega2 = log(0.80^2 + 1)
-    etalkp    ~ 0.5497     # kp CV 85.6%: omega2 = log(0.856^2 + 1)
+    etalk_decay_surgery    ~ 0.5497     # kp CV 85.6%: omega2 = log(0.856^2 + 1)
     etalalpha ~ log(1 + 0.569^2)  # alpha CV 56.9%
 
     # ------------------------------------------------------------------
@@ -306,7 +308,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     ks    <- ks_ref * exp(lphi_splen * PRIOR_SPLEN)     # splenectomy-adjusted ks
     gamma <- exp(lgamma)
     spmax <- exp(lspmax)
-    kp    <- exp(lkp    + etalkp)
+    k_decay_surgery    <- exp(lk_decay_surgery    + etalk_decay_surgery)
     alpha <- exp(lalpha + etalalpha)
     beta  <- exp(lbeta)
 
@@ -316,7 +318,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # paragraph following Eq. 3). Surgery time t_surg is encoded here as
     # t = 0 so the surgery term reduces to (1 + SPmax * exp(-kp * t))
     # for t >= 0; the drug term is (1 - alpha * CP_OXA_MGL^beta).
-    surgery_effect <- 1 + spmax * exp(-kp * t)
+    surgery_effect <- 1 + spmax * exp(-k_decay_surgery * t)
     e_drug         <- alpha * CP_OXA_MGL^beta
     kprol_eff      <- ktr * surgery_effect * (1 - e_drug)
 

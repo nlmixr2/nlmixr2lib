@@ -28,7 +28,7 @@ Mian_2020_acetaminophen_placentaperfusion <- function() {
     "fetal_cotyledon",
     "fetal_reservoir"
   )
-  paper_specific_parameters <- c("lkfm")
+  paper_specific_parameters <- c("lkp_cotyledon")
 
   # The reservoirs hold the perfusion medium, which is not a biological matrix
   # in the specimen vocabulary, hence "not applicable"; the two cotyledon
@@ -86,7 +86,7 @@ Mian_2020_acetaminophen_placentaperfusion <- function() {
     # ------------------------------------------------------------------
     ldcot <- log(36); label("Transcotyledon passive diffusion clearance, D_cot (mL/min)")   # Table 1: D_cot = 36 (81) mL/min; same value in both directions (Section 2.5.1.2: 'no polarity was assumed')
     lkpe <- log(0.0126); label("Placental elimination rate constant from the fetal part, K_pe (1/min)") # Table 1: K_pe = 0.0126 (229) /min
-    lkfm <- log(0.737); label("Partition coefficient between the fetal and maternal compartment, K_f,m (unitless)") # Table 1: K_f,m = 0.737 (35)
+    lkp_cotyledon <- log(0.737); label("Partition coefficient between the fetal and maternal compartment, K_f,m (unitless)") # Table 1: K_f,m = 0.737 (35)
 
     # Between-placenta variability and the residual-error model were
     # estimated (Section 2.5.1.2: IIV 'was tested for significance on all
@@ -98,7 +98,7 @@ Mian_2020_acetaminophen_placentaperfusion <- function() {
   model({
     dcot <- exp(ldcot)
     kpe <- exp(lkpe)
-    kfm <- exp(lkfm)
+    kp_cotyledon <- exp(lkp_cotyledon)
 
     # Concentrations (ug/mL) from amounts (ug) and volumes (mL).
     c_mres <- maternal_reservoir / v_mres
@@ -111,12 +111,12 @@ Mian_2020_acetaminophen_placentaperfusion <- function() {
     # concentrations; multiplying through by V gives the amount balances
     # below. K_f,m divides the cotyledon concentration on BOTH the maternal
     # and the fetal outflow, as printed.
-    d/dt(maternal_reservoir) <- q_mat * c_mcot / kfm - q_mat * c_mres                          # Eq 5
-    d/dt(maternal_cotyledon) <- q_mat * c_mres - q_mat * c_mcot / kfm -
+    d/dt(maternal_reservoir) <- q_mat * c_mcot / kp_cotyledon - q_mat * c_mres                          # Eq 5
+    d/dt(maternal_cotyledon) <- q_mat * c_mres - q_mat * c_mcot / kp_cotyledon -
       dcot * c_mcot + dcot * c_fcot                                                            # Eq 6
-    d/dt(fetal_cotyledon) <- q_fet * c_fres - q_fet * c_fcot / kfm +
+    d/dt(fetal_cotyledon) <- q_fet * c_fres - q_fet * c_fcot / kp_cotyledon +
       dcot * c_mcot - dcot * c_fcot - kpe * v_fcot * c_fcot                                    # Eq 7
-    d/dt(fetal_reservoir) <- q_fet * c_fcot / kfm - q_fet * c_fres                             # Eq 8
+    d/dt(fetal_reservoir) <- q_fet * c_fcot / kp_cotyledon - q_fet * c_fres                             # Eq 8
 
     # Observed quantities: acetaminophen in the maternal and fetal reservoirs.
     Cmaternal <- c_mres

@@ -75,7 +75,7 @@ The table below collects them for quick review.
 | `lvp` (paracetamol VP/F)                              | log(48.1)       | Table 3, Gastric-emptying column                  |
 | `lfdepot` (paracetamol F1, FIXED)                     | log(1)          | Table 3 footnote: F1 = 1 fixed                    |
 | `lhl_ka` (HL-KA, frequentist prior Hens 2008)         | log(8.19)       | Table 3 footnote a                                |
-| `lkg0` (baseline GE rate KG0)                         | log(1.06)       | Table 3, Gastric-emptying column                  |
+| `lkst` (baseline GE rate KG0)                         | log(1.06)       | Table 3, Gastric-emptying column                  |
 | `lkul` (upper- to lower-SI calorie rate KUL)          | log(0.0266)     | Table 3, Gastric-emptying column                  |
 | `ramax` (saturable nutrient absorption Vmax, FIXED)   | 2.292           | Table 3, FIXED from Hens 2008 (glucose)           |
 | `km` (saturable nutrient absorption Km, FIXED)        | 25.12           | Table 3, FIXED from Hens 2008 (glucose)           |
@@ -363,7 +363,7 @@ prediction-interval envelopes for the three test drinks shown.
   which the per-subject KG estimates from the GE submodel fit were
   carried into the CCK and GBE submodel fits. In simulation from the
   packaged model, KG is sampled from the population distribution
-  (BSV 155% CV via `etalkg0`) and is therefore not perfectly
+  (BSV 155% CV via `etalkst`) and is therefore not perfectly
   individualised to the simulated subject's nutrient amounts. This is
   a standard simplification when a single joint model is simulated
   forward; the typical-value predictions are unaffected.

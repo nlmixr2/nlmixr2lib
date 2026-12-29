@@ -41,7 +41,7 @@ Lyauk_2021_degarelix_ipss_bi <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lthalfrec")
+  paper_specific_parameters <- c("lthalf_placebo")
 
   population <- list(
     species = "human",
@@ -62,7 +62,7 @@ Lyauk_2021_degarelix_ipss_bi <- function() {
     label("Baseline IPSS on the latent probit scale; z-score (unitless)") # Table I IPSS-B 'Baseline' = 0.152 (RSE 12.6%)
     pmax <- -0.287
     label("Maximal placebo effect on the latent probit scale; z-score (unitless)") # Table I IPSS-B 'Asymptote' = -0.287 (RSE 13.7%)
-    lthalfrec <- log(14.3)
+    lthalf_placebo <- log(14.3)
     label("Half-life to reach the maximal placebo effect, Tprog (day)") # Table I IPSS-B 'Progression half-life' = 14.3 (RSE 35.7%)
     slope_placebo <- fixed(0)
     label("Typical linear drift of the latent value; z-score per day (1/day)") # Supplement 3.1 code 'SLPREL=ETA(3)': drift carries no THETA
@@ -76,7 +76,7 @@ Lyauk_2021_degarelix_ipss_bi <- function() {
     # column (0.0777 -> 27.9%, 0.12 -> 34.6%, 0.518 -> 72%, 0.406 -> 63.7%).
     etaprobitrbase ~ 0.094249 # Table I IPSS-B IIV 'Baseline' = 30.7% -> 0.307^2
     etapmax + etaslope_placebo ~ c(0.139876, -0.00029172, 0.000004) # Table I IPSS-B IIV 'Asymptote' = 37.4% (0.374^2), 'Drift' = 0.2% (0.002^2), 'Asymptote-Drift correlation' = -39.0% (-0.39 * 0.374 * 0.002)
-    etalthalfrec ~ 0.229441 # Table I IPSS-B IIV 'Progression half-life' = 47.9% -> 0.479^2
+    etalthalf_placebo ~ 0.229441 # Table I IPSS-B IIV 'Progression half-life' = 47.9% -> 0.479^2
   })
 
   model({
@@ -84,7 +84,7 @@ Lyauk_2021_degarelix_ipss_bi <- function() {
     # ETA, TPROG = THETA * EXP(ETA), SLPREL = ETA)
     rbase_i <- probitrbase + etaprobitrbase
     pmax_i <- pmax + etapmax
-    thalfrec <- exp(lthalfrec + etalthalfrec)
+    thalf_placebo <- exp(lthalf_placebo + etalthalf_placebo)
     drift <- slope_placebo + etaslope_placebo
 
     # Offset drug effect for every post-dose record of a degarelix-arm subject
@@ -92,7 +92,7 @@ Lyauk_2021_degarelix_ipss_bi <- function() {
     if (ON_TREATMENT == 1 && t > 0) drug <- cov_on_treatment_ipssprobit
 
     # Latent value (Supplement 3.1 IPRED); time in days since the dose
-    ipssprobit <- rbase_i + pmax_i * (1 - exp(-log(2) / thalfrec * t)) + drift * t + drug
+    ipssprobit <- rbase_i + pmax_i * (1 - exp(-log(2) / thalf_placebo * t)) + drift * t + drug
 
     # The 36 IPSS categories 0-35 have probit cut-offs qnorm((1:35) / 36), so
     # the integer score is floor(36 * pnorm(ipssprobit + g * eps)). ipss is

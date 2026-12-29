@@ -111,7 +111,7 @@ rest are fixed.
 | `lvp` | Vp/F = 213 L | fixed | Table 2 final; CS `$THETA (213) FIX ; V3` |
 | `lq` | Q/F = 14.2 L/h | fixed | Table 2 final; CS `$THETA (14.2) FIX ; Q` |
 | `lka` | ka1 = 0.568 /h | fixed | Table 2 final; CS `$THETA (0.568) FIX ; KA1` |
-| `lka2` | ka2 = 0.102 /h | fixed | Table 2 final; CS `$THETA (0.102) FIX ; KA2` |
+| `lka_depot2` | ka2 = 0.102 /h | fixed | Table 2 final; CS `$THETA (0.102) FIX ; KA2` |
 | `ltlag` | ALAG1 = 0.459 h | fixed | Table 2 final; CS `$THETA (0.459) FIX ; ALAG1` |
 | `ltlag2` | ALAG2 = 16.8 h | fixed | Table 2 final; CS `$THETA (16.8) FIX ; ALAG2` |
 | `lffo` | F1 = 0.675 | fixed | Table 2 final; CS `$THETA (0.675) FIX ; F1` |
@@ -230,7 +230,7 @@ by mass balance alone: every milligram that is absorbed must be cleared, so
 
 $$\mathrm{AUC}_{\tau} = \frac{F \cdot D_{\tau}}{\mathrm{CL}/F}$$
 
-independent of `ka1`, `ka2`, the lag times, the depot split, and the peripheral
+independent of `ka1`, `ka_depot2`, the lag times, the depot split, and the peripheral
 compartment. This is the sharpest available check on the disposition
 parameters and the unit scaling, and because both sides use the same parameter
 values it is a pure numerical-accuracy comparison -- a tight bound is the

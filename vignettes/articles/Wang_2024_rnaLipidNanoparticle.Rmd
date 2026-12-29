@@ -92,7 +92,7 @@ free ionizable lipid (Eq. 5), and the free lipid is hydrolysed by esterase
 |---|---|---|---|
 | Permeation into liver | on | on | on |
 | Permeation into spleen | on | on | **off** |
-| LNP disassembly (`kdis`) in liver / spleen | on | **off** | **off** |
+| LNP disassembly (`k_disassembly_lnp`) in liver / spleen | on | **off** | **off** |
 | Free-lipid hydrolysis (`kel`) in liver / spleen | on | **off** | **off** |
 | Elimination in "other organs" | on | on | **off** |
 | LNP dissociation in blood / interstitium (`kf`) | off | on | off |
@@ -129,7 +129,7 @@ the published figure panels.
 | rat | `lp_other_*` | 0.0135, 2.1e-5, 0.0020 | Figure 4A, "P to other" |
 | rat | `lkel_liver`, `lkel_spleen` | 3.7943, 0.0627 | Figure 4A, "kel in liver / spleen" |
 | rat | `lkel_other_*` | 0.0143, 0.0200, 0.0495 | Figure 4A, "kel in other" |
-| rat | `lkin`, `lkdis` | 20.0013, 0.0193 | Figure 4A, "kin", "kdis" |
+| rat | `lkin`, `lk_disassembly_lnp` | 20.0013, 0.0193 | Figure 4A, "kin", "kdis" |
 | rat | `lscale_kin_*`, `lscale_kdis_*`, `lscale_kel_*` | see file | Figure 4A, "Scale of ..." |
 | rat, mouse | `creceptor_liver` | 1.000 | Table 1, footnote b (assumed) |
 | rat, mouse | `lscale_receptor` | 0.3729, 0.1217 | Table 1, "Receptor scaling from the liver to spleen" |
@@ -829,7 +829,7 @@ model, so it is recorded here rather than packaged.
   the tabulated whole-organ volume exactly.
 * **Complex cellular model not packaged.** Figure 3 also defines a "complex"
   cellular structure that models LNP disassembly explicitly, fitted only to
-  C12-200 (`kdis` 0.4462 1/h, `keg` 33.6746 1/h; Figure 8C). Two things stop it
+  C12-200 (`k_disassembly_lnp` 0.4462 1/h, `keg` 33.6746 1/h; Figure 8C). Two things stop it
   from being reproducible: its re-association rate `kass` has no reported value
   (Figure 3 draws the disassembly arrow as unidirectional, implying zero, but
   the paper never says so), and C12-200's cytoplasmic-delivery fraction `frel`
@@ -934,8 +934,8 @@ gap_res |>
   so the discrepancy does not affect the model.
 
 * **Supplement naming note.** The Supporting Information opens with "Note: The
-  parameter `kdis` is referred to as `krel` in the following code." That applies
+  parameter `k_disassembly_lnp` is referred to as `krel` in the following code." That applies
   to the *in vivo* model, where the code's `krel` is the LNP disassembly rate. In
   the cellular model the code's `prel` is the RNA release rate `krel` of the
-  article text and `kdis` keeps its disassembly meaning. Both mappings are
+  article text and `k_disassembly_lnp` keeps its disassembly meaning. Both mappings are
   applied in the packaged models.

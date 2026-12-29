@@ -92,8 +92,8 @@ collects them.
 | Multistate ODEs | -- | Supplementary S3 'Multistate Model Structure' |
 | Weibull hazard `scale*shape*(scale*t)^(shape-1)` | -- | Supplementary S3 'Weibull function' |
 | `lscale12`, `lshape12` | 0.0471 1/week, 0.844 | Table S4 |
-| `lk13`, `lk23`, `lk14`, `lk24` | 0.00725, 0.0171, 0.00758, 0.000758 1/week | Table S4 |
-| `lk15` (= lambda25, merged) | 0.00131 1/week | Table S4 and footnote c |
+| `lk13`, `lk_s_response_s_progression`, `lk14`, `lk_s_response_s_disc_ae` | 0.00725, 0.0171, 0.00758, 0.000758 1/week | Table S4 |
+| `lk_s_disc_other` (= lambda25, merged) | 0.00131 1/week | Table S4 and footnote c |
 | `lscale36`, `lshape36` (log-logistic in time to progression) | 0.0340 1/week, 0.930 | Table S4; Supplementary S3 |
 | `lk46` (= lambda56, merged) | 0.0267 1/week | Table S4 and footnote e |
 | `cov_alb_k13`, `cov_hgb_k13`, `cov_age_k13` | -0.165, -0.0255, -0.0892 | Table S4 'Covariate effects'; footnote 2 centring |
@@ -423,7 +423,7 @@ form `exp(-(scale12 * t)^shape12 - (k13 + k14 + k15 + k16) * t)`. The ODE soluti
 must match it, and the six probabilities must sum to one.
 
 ```{r ms-closed-form}
-c1 <- with(typ_ms[2, ], k13 + k14 + k15 + k16)
+c1 <- with(typ_ms[2, ], k13 + k14 + k_s_disc_other + k16)
 cf_stable <- exp(-(0.0471 * typ_ms$time)^0.844 - c1 * typ_ms$time)
 stopifnot(
   max(abs(typ_ms$prob_stable_disease / cf_stable - 1)) < 1e-4,
@@ -458,15 +458,15 @@ draw_dest <- function(h, states) {
 
 simulate_histories <- function(hz, k36_table, nrep, fu = 156) {
   tr <- hz[rep(seq_len(nrow(hz)), each = nrep), ]
-  c1 <- tr$k13 + tr$k14 + tr$k15 + tr$k16
+  c1 <- tr$k13 + tr$k14 + tr$k_s_disc_other + tr$k16
   e1 <- rexp(nrow(tr))
   t1 <- vapply(seq_along(e1), function(i) {
     uniroot(function(t) (0.0471 * t)^0.844 + c1[i] * t - e1[i], c(0, 1e5), tol = 1e-10)$root
   }, numeric(1))
   h12 <- 0.0471 * 0.844 * (0.0471 * t1)^(0.844 - 1)
-  dest1 <- draw_dest(cbind(h12, tr$k13, tr$k14, tr$k15, tr$k16), 2:6)
-  t2 <- t1 + rexp(nrow(tr), tr$k23 + tr$k24 + tr$k25 + tr$k26)
-  dest2 <- draw_dest(cbind(tr$k23, tr$k24, tr$k25, tr$k26), 3:6)
+  dest1 <- draw_dest(cbind(h12, tr$k13, tr$k14, tr$k_s_disc_other, tr$k16), 2:6)
+  t2 <- t1 + rexp(nrow(tr), tr$k_s_response_s_progression + tr$k_s_response_s_disc_ae + tr$k25 + tr$k26)
+  dest2 <- draw_dest(cbind(tr$k_s_response_s_progression, tr$k_s_response_s_disc_ae, tr$k25, tr$k26), 3:6)
   ttp <- ifelse(dest1 == 3, t1, ifelse(dest1 == 2 & dest2 == 3, t2, NA))
   t_disc <- ifelse(dest1 %in% 4:5, t1, ifelse(dest1 == 2 & dest2 %in% 4:5, t2, NA))
   disc <- ifelse(dest1 %in% 4:5, dest1, ifelse(dest1 == 2 & dest2 %in% 4:5, dest2, NA))
@@ -496,7 +496,7 @@ hazards_for <- function(cohort, grid = 0:160) {
   # rxSolve omits the id column when only one subject is solved.
   if (!"id" %in% names(out)) out$id <- cohort$id[1]
   list(
-    hz = out |> filter(time == 1) |> select(id, k13, k14, k15, k16, k23, k24, k25, k26, k46),
+    hz = out |> filter(time == 1) |> select(id, k13, k14, k_s_disc_other, k16, k_s_response_s_progression, k_s_response_s_disc_ae, k25, k26, k46),
     k36 = out |> select(id, time, k36)
   )
 }

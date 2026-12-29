@@ -73,12 +73,14 @@ Martin_2018_zorifertinib_brainmet_h12_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_tumor_sensitive_tumor_resistant")
+
   ini({
     lkgrow_sens <- log(0.0992)
     label("Proliferation rate constant of sensitive cells lambda_S (1/day)") # Table 2 Hypothesis 1 + 2: lambda_S = 0.0992 (RSE 11.7%); printed unit '10^6 (p/s)/day' is a misprint
     lkgrow_res <- log(0.0708)
     label("Proliferation rate constant of resistant cells lambda_R (1/day)") # Table 2 Hypothesis 1 + 2: lambda_R = 0.0708 (RSE 49.3%)
-    lkr <- log(1.54e-6)
+    lk_tumor_sensitive_tumor_resistant <- log(1.54e-6)
     label("Conversion rate constant of sensitive to resistant cells kR (1/day)") # Table 2 Hypothesis 1 + 2: kR = 1.54 x 10^-6 1/day (RSE 139%)
     lkkill <- log(0.0132)
     label("Cell-kill rate constant of sensitive cells per unit daily dose kD (1/day/(mg/kg))") # Table 2 Hypothesis 1 + 2: kD = 0.0132 (RSE 19.0%); multiplies D in Eq 2
@@ -100,7 +102,7 @@ Martin_2018_zorifertinib_brainmet_h12_mouse <- function() {
   model({
     kgrow_sens <- exp(lkgrow_sens + etalkgrow_sens)
     kgrow_res <- exp(lkgrow_res)
-    kr <- exp(lkr)
+    k_tumor_sensitive_tumor_resistant <- exp(lk_tumor_sensitive_tumor_resistant)
     kkill <- exp(lkkill + etalkkill)
     rbase <- exp(lrbase + etalrbase)
     # IIV on S is log-normal, as the Methods state for every random effect
@@ -113,8 +115,8 @@ Martin_2018_zorifertinib_brainmet_h12_mouse <- function() {
     tumor_resistant(0) <- (1 - fsens) * rbase
 
     # Equations 2-3
-    d/dt(tumor_sensitive) <- kgrow_sens * tumor_sensitive - kr * tumor_sensitive - kkill * dose_d * tumor_sensitive
-    d/dt(tumor_resistant) <- kgrow_res * tumor_resistant + kr * tumor_sensitive
+    d/dt(tumor_sensitive) <- kgrow_sens * tumor_sensitive - k_tumor_sensitive_tumor_resistant * tumor_sensitive - kkill * dose_d * tumor_sensitive
+    d/dt(tumor_resistant) <- kgrow_res * tumor_resistant + k_tumor_sensitive_tumor_resistant * tumor_sensitive
 
     # Equation 4
     tumor_size <- tumor_sensitive + tumor_resistant

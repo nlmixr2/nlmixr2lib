@@ -27,8 +27,8 @@ Woillard_2017_tacrolimus <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix.
   paper_specific_parameters <- c(
-    "lmtt1",
-    "lmtt2",
+    "lmat_fast",
+    "lmat_slow",
     "lntr1",
     "lntr2"
   )
@@ -356,13 +356,13 @@ Woillard_2017_tacrolimus <- function() {
     # (ntr, mtt); a1 = ntr1 + 1 and b1 = a1/mtt1 recover Table 2 exactly.
     lntr1 <- log(12.33 - 1)
     label("Gamma component 1 shape minus 1 (unitless)") # Woillard 2017 Table 2 final model: a1 = 12.33 [CI95% 6.25-18.41]; ntr1 = a1 - 1 = 11.33
-    lmtt1 <- log(12.33 / 20.36)
+    lmat_fast <- log(12.33 / 20.36)
     label("Gamma component 1 mean absorption time MAT1 (h)") # Woillard 2017 Table 2 final model: a1 = 12.33, b1 = 20.36 [CI95% 7.37-33.35] 1/h; MAT1 = a1/b1 = 0.6056 h
 
     # Double-gamma absorption, component 2 (the slow route).
     lntr2 <- log(15.19 - 1)
     label("Gamma component 2 shape minus 1 (unitless)") # Woillard 2017 Table 2 final model: a2 = 15.19 [CI95% 9.46-20.91]; ntr2 = a2 - 1 = 14.19
-    lmtt2 <- log(15.19 / 5.05)
+    lmat_slow <- log(15.19 / 5.05)
     label("Gamma component 2 mean absorption time MAT2 (h)") # Woillard 2017 Table 2 final model: a2 = 15.19, b2 = 5.05 [CI95% 1.02-9.08] 1/h; MAT2 = a2/b2 = 3.008 h
 
     # Fraction of the dose absorbed through the fast (component 1) route.
@@ -395,9 +395,9 @@ Woillard_2017_tacrolimus <- function() {
     # Individual parameters (typical values only; see the 'NO IIV IS ENCODED'
     # implementation note).
     ntr1 <- exp(lntr1)
-    mtt1 <- exp(lmtt1)
+    mat_fast <- exp(lmat_fast)
     ntr2 <- exp(lntr2)
-    mtt2 <- exp(lmtt2)
+    mat_slow <- exp(lmat_slow)
     fdepot <- exp(lfdepot)
     vc <- exp(lvc)
     kel <- exp(lkel)
@@ -419,9 +419,9 @@ Woillard_2017_tacrolimus <- function() {
     # Gamma shape / rate parameters of the two absorption routes
     # (Woillard 2017 Supplemental Data 1). a_i = ntr_i + 1, b_i = a_i/mtt_i.
     ga1 <- ntr1 + 1
-    gb1 <- ga1 / mtt1
+    gb1 <- ga1 / mat_fast
     ga2 <- ntr2 + 1
-    gb2 <- ga2 / mtt2
+    gb2 <- ga2 / mat_slow
 
     # Dose-registration state; always empty (see compartmentData notes).
     d/dt(depot) <- -kel * depot

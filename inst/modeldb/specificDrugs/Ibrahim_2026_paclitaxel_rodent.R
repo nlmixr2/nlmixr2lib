@@ -137,7 +137,7 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
     lvc <- log(0.558984); label("Central volume of paclitaxel not bound to CrEL, V_PTX,c (L)") # Table III V_PTX,c = 0.559; $THETA(2) = 0.558984
     lq <- log(16.8238); label("Linear intercompartmental clearance of paclitaxel, Q_PTX,p (L/h)") # Table III Q_PTX,p = 16.8; $THETA(3) = 16.8238
     lvp <- log(7.49171); label("Peripheral volume of paclitaxel not bound to CrEL, V_PTX,p (L)") # Table III V_PTX,p = 7.49; $THETA(4) = 7.49171
-    ltmax <- log(0.547305); label("Maximum transport capacity to the peripheral compartment, Tmax (mg/h)") # Table III Tmax = 0.547; $THETA(5) = 0.547305
+    lvmax_peripheral1 <- log(0.547305); label("Maximum transport capacity to the peripheral compartment, Tmax (mg/h)") # Table III Tmax = 0.547; $THETA(5) = 0.547305
     lkmt <- log(0.100924); label("Concentration of half-maximal saturable transport, Kmt (ug/L)") # Table III Kmt = 0.101 ug/L; $THETA(6) = 0.100924 (divided by 1000 to mg/L in $PK)
 
     # ---- CrEL plasma PK (human 70 kg reference except Vmax) ----
@@ -218,7 +218,7 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
     vc <- exp(lvc) * wt_rat
     q <- exp(lq) * wt_rat^0.75
     vp <- exp(lvp) * wt_rat
-    tmax <- exp(ltmax)
+    vmax_peripheral1 <- exp(lvmax_peripheral1)
     kmt <- exp(lkmt) / 1000 # ug/L -> mg/L
 
     vc_crel <- exp(lvc_crel) * wt_hum
@@ -274,7 +274,7 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
     # ---- Plasma paclitaxel and CrEL ----
     cu_ptx <- central / vc # mg/L, paclitaxel not bound to CrEL
     c_crel <- crel_central / vc_crel # mL/L, CrEL not bound to paclitaxel
-    q_nl <- tmax / (kmt + cu_ptx) * wt_rat^0.75 # L/h, saturable distribution
+    q_nl <- vmax_peripheral1 / (kmt + cu_ptx) * wt_rat^0.75 # L/h, saturable distribution
     cl_crel <- vmax_crel / (km_crel + c_crel) * wt_rat^0.75 # L/h, saturable CrEL elimination
     ctot_ptx <- cu_ptx * (1 + bslope_crel * c_crel) # mg/L, total plasma paclitaxel (Eq. 5)
 

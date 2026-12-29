@@ -72,7 +72,7 @@ transporter activity (rTA) of 20, 50, 100, 150, 200 or 250%.
 | Fat mass | (BMI - FFMI) x (HT/100)^2, FFMI = 30.86 - 3.09 Sex - 0.13 HT + 0.14 BW | Supplement section 1 (sign, see Assumptions) |
 | Blood weight | 2.58 + 0.057 BW - 0.061 x FM/BW | Berton 2022 Table 1 (fraction, see Assumptions) |
 | Cardiac output | HR x (43.13 + 12.96 x blood weight) x (0.65 - 0.0018 BMI) / 1000 | Supplement section 1 |
-| `hr` | 80 beats/min | Berton 2022 Table 1 (mean of the truncated normal) |
+| `heart_rate` | 80 beats/min | Berton 2022 Table 1 (mean of the truncated normal) |
 | Renal blood flow | (20.57 - 1.76 Sex) x CO / 100 | Supplement section 1 |
 | HSA, AAG | 47.58 - 0.16 BMI; 0.48 + 0.012 BMI | Supplement section 1 |
 | Hematocrit | 0.45 - 0.04 Sex | Supplement section 1 |
@@ -494,7 +494,7 @@ of the table:
 hr_eff <- 80 * printed$co / phys$co[match(printed$BMI, phys$BMI)]
 names(hr_eff) <- printed$BMI
 round(hr_eff, 2)
-rep_sim_co <- solve_rows(rep_grid |> mutate(hr = hr_eff[as.character(BMI)]))
+rep_sim_co <- solve_rows(rep_grid |> mutate(heart_rate = hr_eff[as.character(BMI)]))
 ref_co <- rep_sim_co |>
   filter(BMI == 20) |>
   select(fu_nw, bind_aag, clint_ats, kp_rbc, clr0 = clr, bw0 = bw)

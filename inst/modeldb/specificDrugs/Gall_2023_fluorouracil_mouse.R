@@ -54,8 +54,8 @@ Gall_2023_fluorouracil_mouse <- function() {
   paper_specific_parameters <- c(
     "slope_diarrhea_logistic",
     "gam",
-    "kadj",
-    "kper"
+    "scale_dose_central",
+    "k12"
   )
 
   units <- list(
@@ -123,11 +123,11 @@ Gall_2023_fluorouracil_mouse <- function() {
     # loss 'Ke FUplasma + K FUMP'; the non-metabolic elimination used in
     # model() is kel = ke_fuplasma - kfump.
     # ==================================================================
-    kadj <- 1123
+    scale_dose_central <- 1123
     label("Dose-to-concentration adjustment constant Ka (ng*kg/mg/mL)") # Table 2, Ka = 1123 +/- 122.9
     ke_fuplasma <- 5.625
     label("Combined 5-FU plasma loss rate Ke FUplasma + K FUMP (1/h)") # Table 2, KeFUplasma + KFUMP = 5.625 +/- 0.3919
-    kper <- 2.160
+    k12 <- 2.160
     label("5-FU plasma-to-peripheral transfer rate Kper (1/h)") # Table 2, Kper = 2.160 +/- 0.1707
     kfromper <- 1.516
     label("5-FU peripheral-to-plasma transfer rate Kfromper (1/h)") # Table 2, Kfromper = 1.516 +/- 0.0385
@@ -248,12 +248,12 @@ Gall_2023_fluorouracil_mouse <- function() {
     # --- 5-FU plasma PK and intracellular metabolism (Eqs S1-S7). The
     # non-metabolic plasma elimination is the combined rate minus KFUMP. ---
     kel <- ke_fuplasma - kfump
-    d/dt(central) <- -(kel + kper + kfump) * central + kfromper * peripheral1
-    d/dt(peripheral1) <- kper * central - kfromper * peripheral1
+    d/dt(central) <- -(kel + k12 + kfump) * central + kfromper * peripheral1
+    d/dt(peripheral1) <- k12 * central - kfromper * peripheral1
     d/dt(fump) <- kfump * central - kfudp * fump
     d/dt(fudp) <- kfudp * fump - kfutp * fudp
     d/dt(futp) <- kfutp * fudp - kefutp * futp
-    f(central) <- kadj
+    f(central) <- scale_dose_central
 
     # FdUMP and FdUTP in rapid equilibrium with FUDP (Eqs S6-S7); both are
     # inert outputs here (kkill_fdutp = 0).

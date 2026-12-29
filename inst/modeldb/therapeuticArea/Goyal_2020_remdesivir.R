@@ -45,7 +45,7 @@ Goyal_2020_remdesivir <- function() {
 
   paper_specific_parameters <- c(
     "lkpa",
-    "lkc",
+    "lkel",
     "lkexp",
     "lprodv",
     "lmkill",
@@ -152,7 +152,7 @@ Goyal_2020_remdesivir <- function() {
     # =======================================================================
     lkpa <- fixed(log(21))
     label("Plasma-to-NTP metabolic conversion rate kpa (1/day)") # Table S3: kpa = 21 1/day
-    lkc <- fixed(log(29))
+    lkel <- fixed(log(29))
     label("Plasma remdesivir elimination rate kc (1/day)") # Table S3: kc = 29 1/day
     lka <- fixed(log(1.2))
     label("Intracellular NTP elimination rate ka (1/day)") # Table S3: ka = 1.2 1/day
@@ -185,7 +185,7 @@ Goyal_2020_remdesivir <- function() {
     label("Precursor proliferation rate omega (1/day/cell)") # Table S2: log10 omega = -4.55
     lq <- fixed(log(2.4e-5))
     label("Precursor-to-effector differentiation rate q (1/day)") # Table S2: q = 2.4e-5
-    lphi <- fixed(log(100))
+    lec50_kill_effector <- fixed(log(100))
     label("Effector level for half-maximal killing phi (cells)") # Methods: phi = 100 cells (fixed)
     ldeltaE <- fixed(log(1))
     label("Effector-cell death rate deltaE (1/day)") # Methods: deltaE = 1 1/day (fixed)
@@ -202,7 +202,7 @@ Goyal_2020_remdesivir <- function() {
 
   model({
     kpa <- exp(lkpa)
-    kc <- exp(lkc)
+    kel <- exp(lkel)
     ka <- exp(lka)
     V1 <- exp(lv_plasma_molar)
     V2 <- exp(lv_ntp_molar)
@@ -215,7 +215,7 @@ Goyal_2020_remdesivir <- function() {
     mkill <- exp(lmkill)
     omega <- exp(lomega)
     q <- exp(lq)
-    phi <- exp(lphi)
+    ec50_kill_effector <- exp(lec50_kill_effector)
     deltaE <- exp(ldeltaE)
     rcoef <- exp(lrcoef)
     S0 <- exp(lcells_susceptible0)
@@ -227,7 +227,7 @@ Goyal_2020_remdesivir <- function() {
     #   dCP/dt = -kpa*CP - kc*CP     (plasma: metabolized + cleared)
     #   dCa/dt =  kpa*CP - ka*Ca     (intracellular NTP: formed, slowly cleared)
     # =======================================================================
-    d/dt(central) <- -kpa * central - kc * central
+    d/dt(central) <- -kpa * central - kel * central
     d/dt(ntp) <- kpa * central - ka * ntp
 
     Cplasma <- central / V1
@@ -238,7 +238,7 @@ Goyal_2020_remdesivir <- function() {
     eff <- Cntp / (Cntp + EC50)
 
     innate_percell <- delta * infected^kexp
-    acquired_percell <- mkill * effector^rcoef / (effector^rcoef + phi^rcoef)
+    acquired_percell <- mkill * effector^rcoef / (effector^rcoef + ec50_kill_effector^rcoef)
 
     # =======================================================================
     # Viral dynamics with drug-inhibited production (Goyal 2020 Eq. 1 with

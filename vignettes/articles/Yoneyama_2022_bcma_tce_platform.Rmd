@@ -58,7 +58,7 @@ Per-parameter origins are recorded inline next to each `ini()` entry across all 
 | In vitro `kon`, `kd_bcma`, `kd_cd3` | 86; 0.04 / 0.1; 17 / 20 | 1/(nM*day), nM | Table 1 (PF-06863135 / AMG420) |
 | In vitro `kd_sbcma` (estimated) | 0.0319 (45.0% RSE) / 5.36 (14.1% RSE) | nM | Table 1 & Table 2 |
 | In vitro `bl_sbcma` (PF-06863135 only) | 0.321 (56.2% RSE) | nM | Table 1 |
-| In vitro `kg`, `kkillmax`, `kkill50`, `hill`, `base_frac` | 0.291; 2.38 / 2.93; 12.0 / 0.0229; 5.89 / 1; 1.01 / 1 | 1/day, 1/day, complexes/cell, unitless | Table 1 (units corrected per Eqs S2, S10-S11) |
+| In vitro `kgrow`, `kkillmax`, `kkill50`, `hill`, `base_frac` | 0.291; 2.38 / 2.93; 12.0 / 0.0229; 5.89 / 1; 1.01 / 1 | 1/day, 1/day, complexes/cell, unitless | Table 1 (units corrected per Eqs S2, S10-S11) |
 | Two-pore transport `Q'_j`, `(Q-L)'_j`, `PS`, `J`, `Pe`, `Xp` | Eqs 1-2; S1 Text Eqs S11-S23 | L/day/kg (human), L/h/kg (mouse) | Main text Section 4.2; S1 Text Section 1.2; S1 Code SBML |
 | Mouse mAb / dAb2 `CL` (estimated) & prop error | 0.000600 (20.2% RSE), 0.165 / 0.254 (6.9% RSE), 0.39 | L/h/kg, fraction | S1 Text Table A |
 | Mouse volumes, plasma & Sepp lymphatic flows | Plasma 0.0337; BM IS 0.0188; SP IS 0.000907; Tis IS 0.156; LN 0.00404 | L/kg, L/h/kg | S1 Text Table B |
@@ -639,7 +639,7 @@ nca_mouse_tab |>
   - S1 Text Eq S16 prints `(alphaS + xj)` in `PeS`; corrected to `(alphaS - xj) = 0.578`, matching Eq S14 and S1 Code SBML `Jgen`.
   - S1 Text Eq S23 omits a leading zero in its exponential decay coefficients; the printed Table 2 and Table A `AS/A0S` values are used directly.
   - S1 Text Table A prints `alphaL = 0.024` (transposed digits); corrected to `0.042` (`0.042 + 0.958 = 1`), matching Table 2 and main text Section 1.
-  - Table 1 prints unit column labels `nM/day`, `1/nM/day`, and `nM` for `kg`, `kkillmax`, and `kkill50`; dimensional analysis of S1 Text Eqs S2, S10 and S11 establishes `1/day`, `1/day`, and `complexes/cell`.
+  - Table 1 prints unit column labels `nM/day`, `1/nM/day`, and `nM` for `kgrow`, `kkillmax`, and `kkill50`; dimensional analysis of S1 Text Eqs S2, S10 and S11 establishes `1/day`, `1/day`, and `complexes/cell`.
 - **In vitro AMG420 observation scale**: `Yoneyama_2022_AMG420_invitro` uses the canonical `viability` observation variable with additive residual SD `0.0250` (identical in variance to `lysed_frac = 1 - viability`, which is also exported as a derived column and plotted in Figure 2B).
 - **Deterministic simulations**: No inter-individual variability (`eta`) was estimated in Yoneyama et al. (2022); all simulations are deterministic.
 - **Literature check**: No correction or erratum notice was present in the PMC JATS publication record as of 2026-12-27.

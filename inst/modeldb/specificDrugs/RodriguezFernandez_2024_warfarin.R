@@ -28,8 +28,8 @@ RodriguezFernandez_2024_warfarin <- function() {
     "coag_l3"
   )
   paper_specific_parameters <- c(
-    "lmtt1",
-    "lmtt2"
+    "lmtt_coag_s",
+    "lmtt_coag_l"
   )
 
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
@@ -228,8 +228,8 @@ RodriguezFernandez_2024_warfarin <- function() {
     # Mean transit times, fixed to the Hamberg 2010 values. Table 2 reports
     # them in days (1.13 and 4.62); the Results give the hour equivalents
     # (27.2 and 110.9 h), which are used here because units$time is "h".
-    lmtt1 <- fixed(log(27.2))  ; label("Mean transit time MTT1 of the fast coagulation-factor chain; 1.13 d (h)")    # Table 2 (FIX); hour value from Results, Base population PK/PD model
-    lmtt2 <- fixed(log(110.9)) ; label("Mean transit time MTT2 of the slow coagulation-factor chain; 4.62 d (h)")    # Table 2 (FIX); hour value from Results, Base population PK/PD model
+    lmtt_coag_s <- fixed(log(27.2))  ; label("Mean transit time MTT1 of the fast coagulation-factor chain; 1.13 d (h)")    # Table 2 (FIX); hour value from Results, Base population PK/PD model
+    lmtt_coag_l <- fixed(log(110.9)) ; label("Mean transit time MTT2 of the slow coagulation-factor chain; 4.62 d (h)")    # Table 2 (FIX); hour value from Results, Base population PK/PD model
 
     # Baseline INR by VKORC1 haplotype -- a three-level categorical effect.
     lrbase_ga <- log(1.78)     ; label("Typical baseline INR, VKORC1 G/A (unitless)")                                 # Table 2 (bootstrap median 1.76, 95%CI 1.48-1.91)
@@ -288,8 +288,8 @@ RodriguezFernandez_2024_warfarin <- function() {
     kel <- exp(lkel_geno)
     cl  <- kel * vc
 
-    mtt1   <- exp(lmtt1)
-    mtt2   <- exp(lmtt2)
+    mtt_coag_s   <- exp(lmtt_coag_s)
+    mtt_coag_l   <- exp(lmtt_coag_l)
     hill   <- exp(lhill)
     imax   <- exp(limax)
     inrmax <- exp(linrmax)
@@ -326,12 +326,12 @@ RodriguezFernandez_2024_warfarin <- function() {
     # the fractional inhibition, following the Hamberg transit-chain form
     # ktr = 1 / MTT (see modellib('Hamberg_2007_warfarin_s')).
     # "_s" is the SHORT-MTT (fast) chain, "_l" the LONG-MTT (slow) chain.
-    ktr1 <- 1 / mtt1
+    ktr1 <- 1 / mtt_coag_s
     d/dt(coag_s1) <- ktr1 * (1 - inhibition - coag_s1)
     d/dt(coag_s2) <- ktr1 * (coag_s1 - coag_s2)
     d/dt(coag_s3) <- ktr1 * (coag_s2 - coag_s3)
 
-    ktr2 <- 1 / mtt2
+    ktr2 <- 1 / mtt_coag_l
     d/dt(coag_l1) <- ktr2 * (1 - inhibition - coag_l1)
     d/dt(coag_l2) <- ktr2 * (coag_l1 - coag_l2)
     d/dt(coag_l3) <- ktr2 * (coag_l2 - coag_l3)

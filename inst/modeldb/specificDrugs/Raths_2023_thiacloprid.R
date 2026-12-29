@@ -95,7 +95,7 @@ Raths_2023_thiacloprid <- function() {
     label("Elimination rate constant from the structure compartment, ke (1/day)") # Table 3 and Table S11, ke = 5.2 d^-1
     lk1 <- log(199.6)
     label("Association rate constant of the ligand-receptor complex, kon (kg/umol/day)") # Table S11, kon = 199.6 kg_structure umol^-1 d^-1 (Table 3 prints 200; upper boundary of the parameter-space explorer)
-    k2 <- fixed(0)
+    koff <- fixed(0)
     label("Dissociation rate constant of the ligand-receptor complex, koff (1/day)") # Table 3, koff = 0 fixed (irreversible binding)
     lbmax <- log(25.0)
     label("Maximal binding capacity of the membrane-protein compartment, Bmax; per kg membrane protein (umol/kg)") # Table 3, Bmax = 25.0 umol kg_MP^-1 (Table S11: 25.00)
@@ -117,7 +117,7 @@ Raths_2023_thiacloprid <- function() {
 
     # Eq. 4 with NR = Bmax - CMP (Eq. 5 when koff = 0): binding flux into the
     # membrane-protein compartment, in umol per kg MP per day.
-    bind <- k1 * central * (bmax - complex) - k2 * complex
+    bind <- k1 * central * (bmax - complex) - koff * complex
 
     # Eq. 6: the structure compartment loses FMS * bind per kg structure.
     d/dt(central) <- kassim * cwater - kel * central - fvol_membrane_protein * bind

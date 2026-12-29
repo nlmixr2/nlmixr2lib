@@ -76,8 +76,8 @@ Parameter values:
 | --- | --- | --- |
 | `KF` amount-to-fluorescence conversion | 7.67e-11 (mg/kg)/(photon/s) | Table S2 |
 | `kct` central-to-tumor transfer | 0.1 /day (omega 0.0206) | Table S2 |
-| `kc` central elimination | 0.0212 /day (omega 0.373) | Table S2 |
-| `ke` tumor elimination | 1.17 /day (no IIV) | Table S2 |
+| `kel` central elimination | 0.0212 /day (omega 0.373) | Table S2 |
+| `kel_tumor_anc` tumor elimination | 1.17 /day (no IIV) | Table S2 |
 | `sigma_c`, `sigma_t` proportional error | 0.333, 0.466 | Table S2 |
 | `beta` reduced-Gompertz growth (ANC / free) | 0.0565 / 0.0705 /day | Table S3 |
 | `e0` drug potency (ANC / free) | 0.256 / 0.196 (day*mg/kg)^-1 | Table S3 |
@@ -85,7 +85,7 @@ Parameter values:
 | `sigma_v` proportional error (ANC / free) | 0.231 / 0.282 | Table S3 |
 | `k` reduced-Gompertz ceiling = log(K/Vinj) | 10.4 (fixed) | Results; K = 2600, Vinj = 0.08 mm^3 |
 | `k1` damaged-cell transit rate | 0.523 /day (omega 0.141, fixed) | Results, ref [26] |
-| `kc` free-drug plasma elimination | 2.24 /day (fixed) | Eq. 4, ref [21] |
+| `kel` free-drug plasma elimination | 2.24 /day (fixed) | Eq. 4, ref [21] |
 | `t0,adm` first injection | day 18 | Results |
 
 ```{r doses}
@@ -310,7 +310,7 @@ Assumptions and deviations).
   wrapped in `fixed()`.
 * **Between-animal variability.** Monolix reports omega as the random-effect
   standard deviation; the `ini()` entries use its square as the nlmixr2
-  variance. `KF`, `ke` and `e0` were given population-level fixed effects with
+  variance. `KF`, `kel_tumor_anc` and `e0` were given population-level fixed effects with
   no random effect, per the paper.
 * **One integrated PK/PD model.** The paper fit the PK and PD sequentially (PK
   first, then PD using the empirical-Bayes individual PK estimates). The

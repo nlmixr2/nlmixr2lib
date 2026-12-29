@@ -55,7 +55,7 @@ Chotsiri_2019_lumefantrine <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("tm50_cl")
+  paper_specific_parameters <- c("age50_cl")
 
   compartmentData <- list(
     depot = list(analyte = "lumefantrine", units = "mg", specimen = "administration site", verified = FALSE),
@@ -350,7 +350,7 @@ Chotsiri_2019_lumefantrine <- function() {
     # (supplementary methods; Anderson & Holford 2009 form). alpha is
     # fixed at 1 by the source paper, reducing MF to the hyperbolic form
     # PNA / (TM50 + PNA).
-    tm50_cl <- 2.91     ; label("Maturation half-life TM50 for CL/F; postnatal age at 50% mature CL/F (month)") # Chotsiri 2019 Table 2: TM50 = 2.91 months (RSE 31.5%; bootstrap median 2.91, 95% CI 2.86-5.98)
+    age50_cl <- 2.91     ; label("Maturation half-life TM50 for CL/F; postnatal age at 50% mature CL/F (month)") # Chotsiri 2019 Table 2: TM50 = 2.91 months (RSE 31.5%; bootstrap median 2.91, 95% CI 2.86-5.98)
     hill_cl <- fixed(1) ; label("Shape factor alpha for the enzyme-maturation effect on CL/F (unitless)")         # Chotsiri 2019 Table 2: alpha = 1 (fixed)
 
     # ---- MUAC effect on relative bioavailability --------------------
@@ -427,7 +427,7 @@ Chotsiri_2019_lumefantrine <- function() {
     # ---- Pharmacodynamics: time to P. falciparum reinfection --------
     # Constant baseline hazard, reported per year and converted to the
     # model's hourly time base: 5.25 / (365.25 * 24) = 5.9890e-4 /h.
-    lbase <- log(5.25 / (365.25 * 24)) ; label("Log baseline hazard of P. falciparum reinfection (1/h)")          # Chotsiri 2019 Table 2: BASE = 5.25 reinfections/year (RSE 11.8%; bootstrap median 5.58, 95% CI 4.19-6.85)
+    lhaz_base <- log(5.25 / (365.25 * 24)) ; label("Log baseline hazard of P. falciparum reinfection (1/h)")          # Chotsiri 2019 Table 2: BASE = 5.25 reinfections/year (RSE 11.8%; bootstrap median 5.58, 95% CI 4.19-6.85)
 
     # Sigmoid Emax protective effect of lumefantrine on the hazard
     # (supplementary methods): LFEFF = 1 - Emax * Cp^gamma /
@@ -491,7 +491,7 @@ Chotsiri_2019_lumefantrine <- function() {
     # enzyme maturation on CL/F driven by postnatal age in months. The
     # maturation factor is NOT normalised to a reference age (see the
     # covariateData note on PNA): exp(lcl) is the fully mature value.
-    mf  <- PNA^hill_cl / (tm50_cl^hill_cl + PNA^hill_cl)
+    mf  <- PNA^hill_cl / (age50_cl^hill_cl + PNA^hill_cl)
     mtt <- exp(lmtt + etalmtt)
     cl  <- exp(lcl)         * (WT / 9.62)^cov_wt_cl * mf
     vc  <- exp(lvc)         * (WT / 9.62)^cov_wt_vc
@@ -569,7 +569,7 @@ Chotsiri_2019_lumefantrine <- function() {
     hill  <- exp(lhill)
     ic50  <- exp(lic50)
     lfeff <- 1 - emax * Cc^hill / (ic50^hill + Cc^hill)
-    hazard <- exp(lbase) * lfeff
+    hazard <- exp(lhaz_base) * lfeff
 
     d/dt(cumhaz) <- hazard
     cumhaz(0)    <- 0

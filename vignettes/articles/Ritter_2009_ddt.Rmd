@@ -64,7 +64,7 @@ them in one place.
 | Closed form (born at t0) `C(t) = U*Ea/((kelim-kdecint)*bw*flipid)*I0*(exp(-kdecint*t)-exp(-kelim*t))` | n/a | Ritter 2009 Equation 3 |
 | `kelim` | 0.0866434 /year | Fig 2: t1/2elim = 8 y (illustrative chemical 1); `ln(2)/8` |
 | `kdecint` | 0.0577623 /year | Fig 2: t1/2dec = 12 y; `ln(2)/12` |
-| `i0` | 20000 ng/person/day | Fig 2 caption (I0 = 20,000 ng/person/day) |
+| `rbase_intake` | 20000 ng/person/day | Fig 2 caption (I0 = 20,000 ng/person/day) |
 | `ea` | 0.9 | Methods, Eq 2 (Moser & McLachlan 2001) |
 | `uconv` (U) | 0.36525 day*kg/(year*g) | Methods (U units); `365.25 / 1000` |
 | `bw` | 70 kg | Standard adult reference (see Assumptions) |
@@ -90,7 +90,7 @@ Convenience helpers that recover the default parameters and the analytical
 constant `K` of Equation 3:
 
 ```{r params}
-p <- list(kelim = 0.0866434, kdecint = 0.0577623, i0 = 20000,
+p <- list(kelim = 0.0866434, kdecint = 0.0577623, rbase_intake = 20000,
           ea = 0.9, bw = 70, flipid = 0.28, uconv = 0.36525)
 hl <- function(k) log(2) / k
 # analytical constant K of Eq 3 (concentration scale per unit I0)
@@ -109,7 +109,7 @@ solution of Equation 3. The two must agree to numerical-integration tolerance.
 tt <- seq(0, 60, by = 0.5)
 sim <- rxode2::rxSolve(mod, rxode2::et(tt), returnType = "data.frame")
 
-cf <- with(p, Kconst(kelim, kdecint, ea, bw, flipid, uconv) * i0 *
+cf <- with(p, Kconst(kelim, kdecint, ea, bw, flipid, uconv) * rbase_intake *
              (exp(-kdecint * tt) - exp(-kelim * tt)))
 
 rel_err <- abs(sim$Cc - cf) / pmax(abs(cf), 1e-9)
@@ -147,10 +147,10 @@ birth cohorts and reading the body burden at `tcage`.
 
 ```{r cstd-helper}
 # Body burden at age `tcage` for an individual born at calendar time `tbirth`.
-cstd_point <- function(model, tbirth, tcage, kdecint, i0, ...) {
+cstd_point <- function(model, tbirth, tcage, kdecint, rbase_intake, ...) {
   s <- rxode2::rxSolve(
     model, rxode2::et(c(0, tcage)),
-    params = c(i0 = i0 * exp(-kdecint * tbirth), ...),
+    params = c(rbase_intake = rbase_intake * exp(-kdecint * tbirth), ...),
     returnType = "data.frame")
   s$Cc[s$time == tcage]
 }
@@ -159,7 +159,7 @@ tbirths <- seq(0, 40, by = 2)
 
 cstd_grid <- function(kelim, tcage) {
   v <- vapply(tbirths, function(tb)
-    cstd_point(mod, tb, tcage, p$kdecint, p$i0, kelim = kelim),
+    cstd_point(mod, tb, tcage, p$kdecint, p$rbase_intake, kelim = kelim),
     numeric(1))
   data.frame(tbirth = tbirths, Cc = v, kelim = kelim, tcage = tcage)
 }
@@ -217,7 +217,7 @@ ages <- seq(20, 45, by = 1)
 
 csd_grid <- function(kelim) {
   v <- vapply(ages, function(a)
-    cstd_point(mod, tbirth = tm - a, tcage = a, p$kdecint, p$i0, kelim = kelim),
+    cstd_point(mod, tbirth = tm - a, tcage = a, p$kdecint, p$rbase_intake, kelim = kelim),
     numeric(1))
   data.frame(age = ages, Cc = v, kelim = kelim)
 }
@@ -257,7 +257,7 @@ fitting Equation 7 to Swedish CSTD. The intake-decline half-lives come from
 log-linear regression of the CSTD themselves; the elimination half-lives are then
 the single fitted parameter. We apply these half-lives to the packaged model via
 parameter overrides and show the resulting single-individual body-burden curves.
-Absolute levels use the illustrative reference intake (`i0`), because the
+Absolute levels use the illustrative reference intake (`rbase_intake`), because the
 chemical-specific reference intakes `I0` for DDE and DDT are reported only in the
 Supplemental Material (see Assumptions).
 
@@ -295,7 +295,7 @@ Material, which are noted below.
 
 - **Default parameters are the Figure 2 illustrative chemical, not DDT itself.**
   The packaged defaults are Ritter 2009 Figure 2's slowly-eliminated chemical 1
-  (`kelim` from t1/2elim = 8 y, `kdecint` from t1/2dec = 12 y, `i0` = 20,000
+  (`kelim` from t1/2elim = 8 y, `kdecint` from t1/2dec = 12 y, `rbase_intake` = 20,000
   ng/person/day from the Figure 2 caption). This is the only fully specified
   numerical parameterization in the main text and reproduces Figure 2. The
   DDT/DDE case-study half-lives are applied above via parameter overrides.

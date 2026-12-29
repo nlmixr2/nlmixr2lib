@@ -64,7 +64,7 @@ Every `ini()` parameter carries an in-file trailing comment pointing to its row 
 | Model element | Source location |
 |---|---|
 | 126 molecular species, initial concentrations, `Input` flags, and `ERK-PP` readout flags | Supplementary Table S1a (pp. 2-4 of Supplementary Information) |
-| 119 active kinetic rate constants (`k1`-`k403`, `kd1`-`kd403`, `kadd1`-`kdadd4`, `k288`, `kd288`) | Supplementary Table S1b (pp. 5-7 of Supplementary Information); 4 unused zero rows (`k0`, `kd0`, `k63`, `kd16`) omitted |
+| 119 active kinetic rate constants (`kon_egf_egfr`-`k403`, `koff_egf_egfr`-`kd403`, `kadd1`-`kdadd4`, `k288`, `kd288`) | Supplementary Table S1b (pp. 5-7 of Supplementary Information); 4 unused zero rows (`k0`, `kd0`, `k63`, `kd16`) omitted |
 | 190 elementary mass-action reactions (`v1`-`v190`) | Supplementary Table S1c (pp. 8-16 of Supplementary Information) and Main Text Eq. (1)-(2) |
 | Drug-target binding calibration (`koff = 0.01 1/s`, `IC50 = 10, 30, 15 nM` for EGFR, BRaf, MEK) | Main Text, Methods ("Drug targeting") and Supplementary Figures S5-S7 |
 | Definition of `IC50` (50% reduction of 0-2 h integrated free target) and `GI50` (90% reduction of 0-2 h integrated `ppERK`) | Main Text, Methods ("Definition of IC50 and GI50 values") |
@@ -81,7 +81,7 @@ Time is in seconds (`s`). Extracellular clamped inputs (`egf`, `drug1`, `drug2`,
 | Zero-order synthesis (`0 -> P` or `A <- 0`) | `molecules/cell/s` (`k13`) | `molecules/cell/s` (`k200`, `kd60`, `kd61`) | `R4-R9`, `R10-R23`, `R156` |
 | Unimolecular (`A <-> P` or `A -> 0`) | `1/s` | `1/s` | `R10-R23`, `R41-R48`, `R148` |
 | Bimolecular intracellular (`A + B <-> P`) | `cell/(molecules*s)` | `1/s` | `R24-R39`, `R147`, `R149-R190` |
-| Bimolecular extracellular input + target (`A + Input <-> P`) | `1/(M*s)` (`k1`, `k401`, `k402`, `k403`) | `1/s` (`kd1`, `kd401`, `kd402`, `kd403`) | `R1-R3`, `R146` |
+| Bimolecular extracellular input + target (`A + Input <-> P`) | `1/(M*s)` (`kon_egf_egfr`, `k401`, `k402`, `k403`) | `1/s` (`koff_egf_egfr`, `kd401`, `kd402`, `kd403`) | `R1-R3`, `R146` |
 | Running 2-hour AUC integrals (`d/dt(auc_*) <- X`) | n/a | n/a | Output units: `molecules*s/cell` |
 
 ## Complete parameter table
@@ -112,7 +112,7 @@ ini_df |>
 
 ## Unstimulated pathway (`EGF = 0`)
 
-Without extracellular EGF stimulation (`egf0 = 0`), no receptor dimerization or downstream MAPK phosphorylation occurs, so `ppERK` remains identically zero over the entire 2-hour window. Surface `EGFR` relaxes from its initial `50,000 molecules/cell` toward its basal constitutive turnover balance between zero-order synthesis (`k13 = 2.17 molecules/cell/s`) and constitutive internalization/degradation (`k6`, `kd6`, `k60`).
+Without extracellular EGF stimulation (`egf0 = 0`), no receptor dimerization or downstream MAPK phosphorylation occurs, so `ppERK` remains identically zero over the entire 2-hour window. Surface `EGFR` relaxes from its initial `50,000 molecules/cell` toward its basal constitutive turnover balance between zero-order synthesis (`k13 = 2.17 molecules/cell/s`) and constitutive internalization/degradation (`k_internalization_egfr`, `k_recycling_egfr`, `k60`).
 
 ```{r unstimulated-check}
 theta0 <- as.data.frame(as.list(mod$theta))
@@ -548,5 +548,5 @@ ggplot(iso_df, aes(fracA, fracB)) +
 - **Fixed vs. unfixed parameters.** The four scenario concentrations (`egf0`, `drug1_0`, `drug2_0`, `drug3_0`) and the three drug-target association constants calibrated by Huang et al. (`k401`, `k402`, `k403`) are left unfixed; the 16 baseline intracellular abundances and 116 literature/fixed kinetic constants are wrapped in `fixed()`.
 - **Farnesyltransferase inhibitor (FTI) extension omitted.** Main Text Figure 5 additionally reports predicted isobolograms for an FTI combined with MEK or BRaf inhibitors (`CI = 0.742` and `0.7798`), described qualitatively as inhibiting Ras-GDP to Ras-GTP transformation at `IC50 = 10 nM`. Because neither the FTI species, its reaction stoichiometry, nor its `kon`/`koff` constants are tabulated in the article or Supplementary Table S1, the FTI extension is not encoded.
 - **Supplementary Figure S3 baseline amplitude.** In the paper's Supplementary Figure S3, the control (`PP2A = 4e4`) curve peaks near `3.5e6` molecules/cell (matching the `MKP3 = 1.5e7` trace of Supplementary Figure S4), whereas Table S1a specifies `phosphatase3 = 1.00E+07` (`peak = 8.29e6`, matching Supplementary Figure S1 and the `MKP3 = 1e7` control of Supplementary Figure S4). The packaged model uses the tabulated Table S1a baseline (`1.00E+07`), which preserves the reported PP2A behavior (minimal peak change, large duration reduction).
-- **Table S1c reaction R127 transcribed verbatim.** Reaction `R127` (`BRaf-Ras-GTP + CRaf* <-> BRaf-Drug3-CRaf-Ras-GTP`, `k29`/`kd29`) is encoded verbatim as printed in Supplementary Table S1c (p. 13).
+- **Table S1c reaction R127 transcribed verbatim.** Reaction `R127` (`BRaf-Ras-GTP + CRaf* <-> BRaf-Drug3-CRaf-Ras-GTP`, `kon_raf`/`kd29`) is encoded verbatim as printed in Supplementary Table S1c (p. 13).
 - **Errata check.** The PMC JATS XML record (`PMC5244366.1`, *Sci. Rep.* 7:40752) carries no correction or erratum notice as of 2026-12-25.

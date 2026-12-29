@@ -107,9 +107,9 @@ numbers from the packaged ones.
 theta <- setNames(ui$theta, names(ui$theta))
 p <- list(
   a1 = exp(theta[["lntr1"]]) + 1,
-  b1 = (exp(theta[["lntr1"]]) + 1) / exp(theta[["lmtt1"]]),
+  b1 = (exp(theta[["lntr1"]]) + 1) / exp(theta[["lmat_fast"]]),
   a2 = exp(theta[["lntr2"]]) + 1,
-  b2 = (exp(theta[["lntr2"]]) + 1) / exp(theta[["lmtt2"]]),
+  b2 = (exp(theta[["lntr2"]]) + 1) / exp(theta[["lmat_slow"]]),
   r = exp(theta[["lfdepot"]]),
   vc = exp(theta[["lvc"]]),
   kel = exp(theta[["lkel"]]),

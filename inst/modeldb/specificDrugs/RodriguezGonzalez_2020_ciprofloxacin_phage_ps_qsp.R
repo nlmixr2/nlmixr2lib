@@ -30,14 +30,15 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_ps_qsp <- function() {
   )
   vignette <- "RodriguezGonzalez_2020_ciprofloxacin_phage_qsp"
   paper_specific_parameters <- c(
-    "kc",
+    "tsmax_bacteria",
     "mu1",
     "mu2",
     "pc",
-    "ki",
+    "tsmax_immune",
     "bp0",
     "ba0",
-    "i0"
+    "immune0",
+    "k_adsorption_phage"
   )
 
   units <- list(time = "h", dosing = "PFU/g or ug/mL", concentration = "ug/mL")
@@ -110,7 +111,7 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_ps_qsp <- function() {
     label("Maximum growth rate of phage-sensitive bacteria rP (1/h)") # Table 2 'rP' = 0.75 h^-1; simRPS_WT.m p.r = 0.75
     kgrow_antibiotic_sensitive <- fixed(0.675)
     label("Maximum growth rate of antibiotic-sensitive bacteria rA (1/h)") # Table 3 'rA' = 0.675 h^-1; simRPS_WT.m p.rp = 0.675
-    kc <- fixed(1e10)
+    tsmax_bacteria <- fixed(1e10)
     label("Bacterial carrying capacity KC (CFU/g)") # Table 2 'KC' = 1e10 CFU/g; simRPS_WT.m p.Kc = 1e10
     mu1 <- fixed(2.85e-8)
     label("Mutation probability from BP to BA per cell division mu1 (fraction)") # Table 3 'mu1' = 2.85e-8; simRPS_WT.m p.m = 2.85e-8
@@ -118,7 +119,7 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_ps_qsp <- function() {
     label("Mutation probability from BA to BP per cell division mu2 (fraction)") # Table 3 'mu2' = 2.85e-8; simRPS_WT.m p.m2 = 2.85e-8
 
     # --- Phage infection (PS model), burst size, and decay (Table 2) ---
-    phi <- fixed(5.4e-8)
+    k_adsorption_phage <- fixed(5.4e-8)
     label("Linear phage adsorption rate in PS model phi (g/(PFU*h))") # Table 2 PS model 'phi' = 5.4e-8 (g/PFU) h^-1; simRPS_WT.m p.phi = 5.4e-8
     pc <- fixed(1.5e7)
     label("Phage density at half-saturated infection rate PC (PFU/g)") # Table 2 PS model 'PC' = 1.5e7 PFU/g; simRPS_WT.m p.Pc = 1.5e7
@@ -134,9 +135,9 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_ps_qsp <- function() {
     label("Bacterial density at half-maximal immune killing efficiency KD (CFU/g)") # Table 2 'KD' = 4.1e7 CFU/g; simRPS_WT.m p.Kd = 4.1e7
     alpha <- fixed(0.97)
     label("Maximum growth rate of innate immune response alpha (1/h)") # Table 2 'alpha' = 0.97 h^-1; simRPS_WT.m p.a = 0.97
-    ki <- fixed(2.4e7)
+    tsmax_immune <- fixed(2.4e7)
     label("Maximum capacity of innate immune response KI (cell/g)") # Table 2 'KI' = 2.4e7 cell/g; RPS_WT.m Ki = 2.4e7
-    kn <- fixed(1e7)
+    ec50_activation_immune <- fixed(1e7)
     label("Bacterial density at half-maximal immune growth rate KN (CFU/g)") # Table 2 'KN' = 1e7 CFU/g; simRPS_WT.m p.Kn = 1e7
 
     # --- Ciprofloxacin PD and PK elimination (Table 3) ---
@@ -154,7 +155,7 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_ps_qsp <- function() {
     label("Initial phage-sensitive bacterial density BP0 (CFU/g)") # Table 2 'B0' = 7.4e7 CFU/g; RPS_WT.m B = 7.4e7
     ba0 <- fixed(0)
     label("Initial antibiotic-sensitive bacterial density BA0 (CFU/g)") # RPS_WT.m Ba = 0 for BP inoculum
-    i0 <- fixed(2.7e6)
+    immune0 <- fixed(2.7e6)
     label("Initial innate immune response density I0 (cell/g)") # Table 2 'I0' = 2.7e6 cell/g (set i0 = 0 for immunodeficient/neutropenic host)
   })
 
@@ -164,7 +165,7 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_ps_qsp <- function() {
     bact_p(0) <- bp0
     bact_a(0) <- ba0
     phage(0) <- 0
-    immune(0) <- i0
+    immune(0) <- immune0
     central(0) <- 0
 
     bp <- max(bact_p, 0)
@@ -175,18 +176,18 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_ps_qsp <- function() {
     btot <- bp + ba
 
     # Phage infection rate (phage saturation model)
-    fp <- phi * ph / (1 + ph / pc)
+    fp <- k_adsorption_phage * ph / (1 + ph / pc)
 
     imm_kill <- kkill_immune * im / (1 + btot / kd_imm)
     ab_kill <- kkill * ab^hill / (ec50^hill + ab^hill)
-    growth_p <- kgrow_phage_sensitive * bp * (1 - btot / kc)
-    growth_a <- kgrow_antibiotic_sensitive * ba * (1 - btot / kc)
+    growth_p <- kgrow_phage_sensitive * bp * (1 - btot / tsmax_bacteria)
+    growth_a <- kgrow_antibiotic_sensitive * ba * (1 - btot / tsmax_bacteria)
 
     # Eqs. 1-5 (rpsODE.m)
     d/dt(bact_p) <- growth_p * (1 - mu1) + mu2 * growth_a - imm_kill * bp - bp * fp
     d/dt(bact_a) <- growth_a * (1 - mu2) + mu1 * growth_p - imm_kill * ba - ab_kill * ba
     d/dt(phage) <- beta * bp * fp - kdecay_phage * ph
-    d/dt(immune) <- alpha * im * (1 - im / ki) * (btot / (btot + kn))
+    d/dt(immune) <- alpha * im * (1 - im / tsmax_immune) * (btot / (btot + ec50_activation_immune))
     d/dt(central) <- -kel * ab
 
     Cc <- ab

@@ -73,7 +73,7 @@ authors simulated.
 | `lemax` | 4.52 | Table 1 (from Katsube 2019 PK/PD) |
 | `lec50` | 183 ng/mL | Table 1 (in vitro CD34+ cells) |
 | `lec50_tpo` | 4.928 pM | Table 1 footnote b and Equation 11: (4.52 - 1) x 1.4; deposited code |
-| `kon`, `koff`, `knf`, `kfn` | 1.32 /pM/day, 60, 1.152, 3.12 /day | Table 1 (1.3, 60, 1.2, 3.1); deposited code |
+| `kon`, `koff`, `knf`, `k_tpo_tpo_ns` | 1.32 /pM/day, 60, 1.152, 3.12 /day | Table 1 (1.3, 60, 1.2, 3.1); deposited code |
 | `kint` | 2.4 /day | Text S1 (symbol only); deposited `initial_values_constants_for_platelet.m` |
 | `rp0` | 164 pM | Table 1 Rp,0; deposited code `mpl` |
 | `lrbase_tpo_healthy`, `lrbase_tpo_cld` | 1.4, 0.78 pM | Table 1 TPO0 |

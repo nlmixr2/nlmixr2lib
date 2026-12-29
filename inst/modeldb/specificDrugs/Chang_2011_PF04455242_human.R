@@ -17,8 +17,8 @@ Chang_2011_PF04455242_human <- function() {
   # NOT been checked against the source paper.
   paper_specific_parameters <- c(
     "lkappa",
-    "lki",
-    "llambda"
+    "lki_kor",
+    "lwtscale_placebo"
   )
 
   compartmentData <- list(
@@ -104,8 +104,8 @@ Chang_2011_PF04455242_human <- function() {
     # ------------------------------------------------------------------
     lrbase  <- log(9.53);  label("Baseline plasma prolactin BL (ng/mL)")                          # Table IV
     lkappa  <- log(2.49);  label("Weibull placebo shape parameter kappa (unitless)")              # Table IV
-    llambda <- log(0.943); label("Weibull placebo scale parameter lambda (h)")                    # Table IV
-    lki     <- log(39.2);  label("PF-04455242 in vivo Ki at human KOR (ng/mL)")                   # Table IV
+    lwtscale_placebo <- log(0.943); label("Weibull placebo scale parameter lambda (h)")                    # Table IV
+    lki_kor     <- log(39.2);  label("PF-04455242 in vivo Ki at human KOR (ng/mL)")                   # Table IV
     lhill   <- log(1.5);   label("Hill coefficient (paper gamma) on the antagonism term (unitless)")  # Table IV (text mentions 1.66 once in Results, but Table IV and Discussion both report 1.5; see vignette Errata)
     x_scale <- fixed(2);   label("Scaling factor x relating spiradoline 3.2 vs 1.6 ug/kg prolactin elevation (unitless)")  # Methods 'Clinical POM Prediction'; fixed per the paper's derivation
 
@@ -117,7 +117,7 @@ Chang_2011_PF04455242_human <- function() {
     # IIV; the difference is < 5% for prolactin values within
     # +-2 SD of baseline and is documented in vignette Errata.
     etalrbase  ~ log(1 + 0.325^2)  # Table IV, omega-BL = 3.1 ng/mL (additive); approximated as CV = 32.5% (see comment above)
-    etallambda ~ 0.0388   # Table IV, omega-lambda = 19.9%CV -> log(0.199^2+1) = 0.0388
+    etalwtscale_placebo ~ 0.0388   # Table IV, omega-lambda = 19.9%CV -> log(0.199^2+1) = 0.0388
 
     propSd_PRL <- 0.175; label("Human prolactin proportional residual error (fraction)")  # Table IV, 17.5%
   })
@@ -142,8 +142,8 @@ Chang_2011_PF04455242_human <- function() {
     # ------------------------------------------------------------------
     rbase  <- exp(lrbase + etalrbase)
     kappa  <- exp(lkappa)
-    lambda <- exp(llambda + etallambda)
-    ki     <- exp(lki)
+    wtscale_placebo <- exp(lwtscale_placebo + etalwtscale_placebo)
+    ki_kor     <- exp(lki_kor)
     hill   <- exp(lhill)
 
     # ------------------------------------------------------------------
@@ -176,15 +176,15 @@ Chang_2011_PF04455242_human <- function() {
 
     # Weibull placebo (Eq. 12). The (t > 0) gate keeps the formula at
     # zero for t <= 0 (where the Weibull PDF is undefined / pre-stimulus).
-    stim_placebo <- (t > 0) * rbase * (kappa / lambda) *
-                    (t / lambda)^(kappa - 1) *
-                    exp(-(t / lambda)^kappa)
+    stim_placebo <- (t > 0) * rbase * (kappa / wtscale_placebo) *
+                    (t / wtscale_placebo)^(kappa - 1) *
+                    exp(-(t / wtscale_placebo)^kappa)
 
     # Antagonism factor (Eq. 11 dimensionless quotient). Reduces to 1
     # when Cpf = 0 (placebo arm) and shrinks toward zero as Cpf grows
     # large relative to Ki (full antagonism).
     antag <- (x_scale^hill - 1) /
-             ((x_scale - 1) * (1 + Cc / ki)^hill + x_scale^hill - x_scale)
+             ((x_scale - 1) * (1 + Cc / ki_kor)^hill + x_scale^hill - x_scale)
 
     PRL <- rbase + stim_placebo * antag
 

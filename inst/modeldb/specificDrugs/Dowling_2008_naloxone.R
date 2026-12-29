@@ -64,7 +64,7 @@ Dowling_2008_naloxone <- function() {
   ini({
     # Structural PK parameters (Table 1 mean estimates) -----------------------
     lka      <- log(0.65) ; label("First-order intramuscular absorption rate constant (1/h)")  # Table 1: Ka[im] = 0.65 1/h
-    lka2     <- log(1.52) ; label("First-order intranasal absorption rate constant (1/h)")     # Table 1: Ka[in] = 1.52 1/h
+    lka_depot2     <- log(1.52) ; label("First-order intranasal absorption rate constant (1/h)")     # Table 1: Ka[in] = 1.52 1/h
     lcl      <- log(91)   ; label("Clearance (L/h)")                                            # Table 1: CL = 91 L/h
     lvc      <- log(2.87) ; label("Central volume of distribution V2 (L)")                     # Table 1: V2 = 2.87 L
     lvp      <- log(1.49) ; label("First peripheral volume of distribution V3 (L)")            # Table 1: V3 = 1.49 L
@@ -105,7 +105,7 @@ Dowling_2008_naloxone <- function() {
     # Covariate scaling per Results Section equations. FFM (paper's LBW2005)
     # and WT are subject-level; reference 70 kg per the printed equations.
     ka      <- exp(lka)
-    ka2     <- exp(lka2)
+    ka_depot2     <- exp(lka_depot2)
     cl      <- exp(lcl + etalcl) * (FFM / 70)^cov_ffm_cl
     vc      <- exp(lvc + etalvc) * (WT  / 70)^cov_wt_vc
     vp      <- exp(lvp)
@@ -130,8 +130,8 @@ Dowling_2008_naloxone <- function() {
     #   peripheral1  - V3 first peripheral compartment
     #   peripheral2  - V4 second peripheral compartment
     d/dt(depot)       <- -ka  * depot
-    d/dt(depot2)      <- -ka2 * depot2
-    d/dt(central)     <-  ka  * depot + ka2 * depot2 -
+    d/dt(depot2)      <- -ka_depot2 * depot2
+    d/dt(central)     <-  ka  * depot + ka_depot2 * depot2 -
                           (kel + k12 + k13) * central +
                           k21 * peripheral1 + k31 * peripheral2
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1

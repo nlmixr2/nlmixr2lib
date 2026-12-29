@@ -39,10 +39,10 @@ Stroh_2019_probody_cd166_monkey_qsp <- function() {
   paper_specific_compartment_pattern <- "^(pb_|target_)"
 
   paper_specific_parameters <- c(
-    "lkcleave",
-    "lkoff1",
-    "lkon1",
-    "lkon2"
+    "lk_cleavage_mask",
+    "lkoff_cd166",
+    "lkon_cd166",
+    "lkon_cd166_bivalent"
   )
 
   compartmentData <- list(
@@ -292,14 +292,14 @@ Stroh_2019_probody_cd166_monkey_qsp <- function() {
     lkint <- fixed(log(1.0e-4)); label("CD166 endocytosis rate constant, free receptor and complex (1/s)")  # Table 1, 'Target endocytosis rate constant, k endo' = 1.0e-4, 'Typical value for receptor turnover rate' (Lauffenburger & Linderman 1993)
     ksynr_central <- fixed(0); label("CD166 synthesis rate in plasma (nmol/s)")  # Results: 'model provisions were included for binding to target within the peripheral and tumor compartments'; Figure 2b draws no CD166 in plasma. The binding machinery is carried in plasma but is inert. Not log-transformed because log(0) is undefined.
     lksynr_peripheral <- log(9.0e-5); label("CD166 synthesis rate in peripheral tissue (nmol/s)")  # Table 1, 'Target synthesis rate, k synR (nmol/second)' = 9.0e-5, 'estimated directly by fitting the model to PK data'; corresponds to ~1e4 receptors/cell
-    lkon1 <- fixed(log(1e-3)); label("Monovalent CD166 association rate constant (1/(nM*s))")  # Table 1, 'Forward binding rate, k on1' = 1e-3, 'Set equal to a standard value from the literature' (Schlosshauer & Baker 2004)
-    lkon2 <- fixed(log(1e-3)); label("Second-arm (bivalent) CD166 association rate constant (1/(nM*s))")  # Table 1, 'Forward binding rate, k on2' = 1e-3; Results: 'k on2 was estimated under the assumption that avidity is not influential', i.e. set equal to kon1
-    lkoff1 <- fixed(log(2e-3)); label("CD166 dissociation rate constant per bound arm (1/s)")  # Table 1, 'Reverse binding rate constant, k off1' = 2e-3, derived from kon1 and the apparent affinity Kapp = 1.0 nM. See vignette Errata: the printed relation 'k off1 = k on1 * K app' omits the factor 2 that the tabulated value and the deposited A1 matrix both carry.
+    lkon_cd166 <- fixed(log(1e-3)); label("Monovalent CD166 association rate constant (1/(nM*s))")  # Table 1, 'Forward binding rate, k on1' = 1e-3, 'Set equal to a standard value from the literature' (Schlosshauer & Baker 2004)
+    lkon_cd166_bivalent <- fixed(log(1e-3)); label("Second-arm (bivalent) CD166 association rate constant (1/(nM*s))")  # Table 1, 'Forward binding rate, k on2' = 1e-3; Results: 'k on2 was estimated under the assumption that avidity is not influential', i.e. set equal to kon1
+    lkoff_cd166 <- fixed(log(2e-3)); label("CD166 dissociation rate constant per bound arm (1/s)")  # Table 1, 'Reverse binding rate constant, k off1' = 2e-3, derived from kon1 and the apparent affinity Kapp = 1.0 nM. See vignette Errata: the printed relation 'k off1 = k on1 * K app' omits the factor 2 that the tabulated value and the deposited A1 matrix both carry.
 
     # ---- PROBODY mask and substrate ----
     lkopen <- fixed(log(1.16e-2)); label("Mask opening ('breathing') rate constant per closed arm (1/s)")  # not in Table 1: taken from the Supporting Information 'Model code' A1 matrix (entry (3,2) = 2.32e-2 = 2 * kopen). Corroborated by Ippolito 2024 Table S2, which cites Stroh 2019 for 'Probody unmasking rate' k_o = 0.0116 1/second.
     lkmask <- log(220); label("Fold-masking Kmask = kclose / kopen for mask M1 (unitless)")  # Table 1, 'Fold-masking, K mask' = 220 (M1) and 57 (M2), 'From fit of PK using parametric scan'
-    lkcleave <- fixed(log(3e-7)); label("Substrate cleavage rate constant per uncleaved arm (1/s)")  # Table 1, 'Rate constant for cleavage reaction, k cleave' < 3e-7. Results: no lower bound could be distinguished from zero and 3e-7 'was carried forward as the likely maximum value'.
+    lk_cleavage_mask <- fixed(log(3e-7)); label("Substrate cleavage rate constant per uncleaved arm (1/s)")  # Table 1, 'Rate constant for cleavage reaction, k cleave' < 3e-7. Results: no lower bound could be distinguished from zero and 3e-7 'was carried forward as the likely maximum value'.
   })
 
   model({
@@ -319,13 +319,13 @@ Stroh_2019_probody_cd166_monkey_qsp <- function() {
     k21 <- exp(lk21)
     kint <- exp(lkint)
     ksynr_peripheral <- exp(lksynr_peripheral)
-    kon1 <- exp(lkon1)
-    kon2 <- exp(lkon2)
-    koff1 <- exp(lkoff1)
+    kon_cd166 <- exp(lkon_cd166)
+    kon_cd166_bivalent <- exp(lkon_cd166_bivalent)
+    koff_cd166 <- exp(lkoff_cd166)
     kopen <- exp(lkopen)
     kmask <- exp(lkmask)
     kclose <- kmask * kopen
-    kcleave <- exp(lkcleave)
+    k_cleavage_mask <- exp(lk_cleavage_mask)
 
     # CD166 sits at its synthesis / endocytosis steady state before the first dose.
     target_central(0) <- ksynr_central / kint
@@ -334,109 +334,109 @@ Stroh_2019_probody_cd166_monkey_qsp <- function() {
     # ---- plasma compartment (deposited-code states 1-17) ----
     d/dt(target_central) <-
       ksynr_central - kint * target_central +
-      koff1 * pb_c_oR_central + koff1 * pb_o_oR_central + koff1 * pb_c_mR_central + koff1 * pb_o_mR_central + koff1 * pb_oR_m_central + koff1 * pb_m_mR_central +
-      2 * koff1 * pb_oR_oR_central + 2 * koff1 * pb_oR_mR_central + 2 * koff1 * pb_mR_mR_central -
-      kon1 * target_central * (pb_c_o_central + 2 * pb_o_o_central + pb_c_m_central + 2 * pb_o_m_central + 2 * pb_m_m_central) -
-      kon2 * target_central * (pb_o_oR_central + pb_o_mR_central + pb_oR_m_central + pb_m_mR_central)
+      koff_cd166 * pb_c_oR_central + koff_cd166 * pb_o_oR_central + koff_cd166 * pb_c_mR_central + koff_cd166 * pb_o_mR_central + koff_cd166 * pb_oR_m_central + koff_cd166 * pb_m_mR_central +
+      2 * koff_cd166 * pb_oR_oR_central + 2 * koff_cd166 * pb_oR_mR_central + 2 * koff_cd166 * pb_mR_mR_central -
+      kon_cd166 * target_central * (pb_c_o_central + 2 * pb_o_o_central + pb_c_m_central + 2 * pb_o_m_central + 2 * pb_m_m_central) -
+      kon_cd166_bivalent * target_central * (pb_o_oR_central + pb_o_mR_central + pb_oR_m_central + pb_m_mR_central)
     d/dt(pb_c_c_central) <-
       kclose * pb_c_o_central + k21 * pb_c_c_peripheral -
-      (2 * kopen + 2 * kcleave + kel + k12) * pb_c_c_central
+      (2 * kopen + 2 * k_cleavage_mask + kel + k12) * pb_c_c_central
     d/dt(pb_c_o_central) <-
-      2 * kopen * pb_c_c_central + 2 * kclose * pb_o_o_central + koff1 * pb_c_oR_central + k21 * pb_c_o_peripheral -
-      (kclose + kopen + 2 * kcleave + kon1 * target_central + kel + k12) * pb_c_o_central
+      2 * kopen * pb_c_c_central + 2 * kclose * pb_o_o_central + koff_cd166 * pb_c_oR_central + k21 * pb_c_o_peripheral -
+      (kclose + kopen + 2 * k_cleavage_mask + kon_cd166 * target_central + kel + k12) * pb_c_o_central
     d/dt(pb_o_o_central) <-
-      kopen * pb_c_o_central + koff1 * pb_o_oR_central + k21 * pb_o_o_peripheral -
-      (2 * kclose + 2 * kcleave + 2 * kon1 * target_central + kel + k12) * pb_o_o_central
+      kopen * pb_c_o_central + koff_cd166 * pb_o_oR_central + k21 * pb_o_o_peripheral -
+      (2 * kclose + 2 * k_cleavage_mask + 2 * kon_cd166 * target_central + kel + k12) * pb_o_o_central
     d/dt(pb_c_m_central) <-
-      2 * kcleave * pb_c_c_central + kcleave * pb_c_o_central + kclose * pb_o_m_central + koff1 * pb_c_mR_central + k21 * pb_c_m_peripheral -
-      (kopen + kcleave + kon1 * target_central + kel + k12) * pb_c_m_central
+      2 * k_cleavage_mask * pb_c_c_central + k_cleavage_mask * pb_c_o_central + kclose * pb_o_m_central + koff_cd166 * pb_c_mR_central + k21 * pb_c_m_peripheral -
+      (kopen + k_cleavage_mask + kon_cd166 * target_central + kel + k12) * pb_c_m_central
     d/dt(pb_o_m_central) <-
-      kcleave * pb_c_o_central + 2 * kcleave * pb_o_o_central + kopen * pb_c_m_central + koff1 * (pb_o_mR_central + pb_oR_m_central) + k21 * pb_o_m_peripheral -
-      (kclose + kcleave + 2 * kon1 * target_central + kel + k12) * pb_o_m_central
+      k_cleavage_mask * pb_c_o_central + 2 * k_cleavage_mask * pb_o_o_central + kopen * pb_c_m_central + koff_cd166 * (pb_o_mR_central + pb_oR_m_central) + k21 * pb_o_m_peripheral -
+      (kclose + k_cleavage_mask + 2 * kon_cd166 * target_central + kel + k12) * pb_o_m_central
     d/dt(pb_m_m_central) <-
-      kcleave * (pb_c_m_central + pb_o_m_central) + koff1 * pb_m_mR_central + k21 * pb_m_m_peripheral -
-      (2 * kon1 * target_central + kel + k12) * pb_m_m_central
+      k_cleavage_mask * (pb_c_m_central + pb_o_m_central) + koff_cd166 * pb_m_mR_central + k21 * pb_m_m_peripheral -
+      (2 * kon_cd166 * target_central + kel + k12) * pb_m_m_central
     d/dt(pb_c_oR_central) <-
-      kon1 * target_central * pb_c_o_central + kclose * pb_o_oR_central -
-      (koff1 + kopen + 2 * kcleave + kint) * pb_c_oR_central
+      kon_cd166 * target_central * pb_c_o_central + kclose * pb_o_oR_central -
+      (koff_cd166 + kopen + 2 * k_cleavage_mask + kint) * pb_c_oR_central
     d/dt(pb_o_oR_central) <-
-      kopen * pb_c_oR_central + 2 * kon1 * target_central * pb_o_o_central + 2 * koff1 * pb_oR_oR_central -
-      (koff1 + kclose + 2 * kcleave + kon2 * target_central + kint) * pb_o_oR_central
+      kopen * pb_c_oR_central + 2 * kon_cd166 * target_central * pb_o_o_central + 2 * koff_cd166 * pb_oR_oR_central -
+      (koff_cd166 + kclose + 2 * k_cleavage_mask + kon_cd166_bivalent * target_central + kint) * pb_o_oR_central
     d/dt(pb_oR_oR_central) <-
-      kon2 * target_central * pb_o_oR_central -
-      (2 * koff1 + 2 * kcleave + kint) * pb_oR_oR_central
+      kon_cd166_bivalent * target_central * pb_o_oR_central -
+      (2 * koff_cd166 + 2 * k_cleavage_mask + kint) * pb_oR_oR_central
     d/dt(pb_c_mR_central) <-
-      kon1 * target_central * pb_c_m_central + kcleave * pb_c_oR_central + kclose * pb_o_mR_central -
-      (koff1 + kopen + kcleave + kint) * pb_c_mR_central
+      kon_cd166 * target_central * pb_c_m_central + k_cleavage_mask * pb_c_oR_central + kclose * pb_o_mR_central -
+      (koff_cd166 + kopen + k_cleavage_mask + kint) * pb_c_mR_central
     d/dt(pb_o_mR_central) <-
-      kon1 * target_central * pb_o_m_central + kcleave * pb_o_oR_central + kopen * pb_c_mR_central + koff1 * pb_oR_mR_central -
-      (koff1 + kclose + kcleave + kon2 * target_central + kint) * pb_o_mR_central
+      kon_cd166 * target_central * pb_o_m_central + k_cleavage_mask * pb_o_oR_central + kopen * pb_c_mR_central + koff_cd166 * pb_oR_mR_central -
+      (koff_cd166 + kclose + k_cleavage_mask + kon_cd166_bivalent * target_central + kint) * pb_o_mR_central
     d/dt(pb_oR_m_central) <-
-      kon1 * target_central * pb_o_m_central + kcleave * (pb_c_oR_central + pb_o_oR_central) + koff1 * pb_oR_mR_central -
-      (koff1 + kcleave + kon2 * target_central + kint) * pb_oR_m_central
+      kon_cd166 * target_central * pb_o_m_central + k_cleavage_mask * (pb_c_oR_central + pb_o_oR_central) + koff_cd166 * pb_oR_mR_central -
+      (koff_cd166 + k_cleavage_mask + kon_cd166_bivalent * target_central + kint) * pb_oR_m_central
     d/dt(pb_oR_mR_central) <-
-      kon2 * target_central * (pb_o_mR_central + pb_oR_m_central) + 2 * kcleave * pb_oR_oR_central -
-      (2 * koff1 + kcleave + kint) * pb_oR_mR_central
+      kon_cd166_bivalent * target_central * (pb_o_mR_central + pb_oR_m_central) + 2 * k_cleavage_mask * pb_oR_oR_central -
+      (2 * koff_cd166 + k_cleavage_mask + kint) * pb_oR_mR_central
     d/dt(pb_m_mR_central) <-
-      2 * kon1 * target_central * pb_m_m_central + kcleave * (pb_c_mR_central + pb_o_mR_central + pb_oR_m_central) + 2 * koff1 * pb_mR_mR_central -
-      (koff1 + kon2 * target_central + kint) * pb_m_mR_central
+      2 * kon_cd166 * target_central * pb_m_m_central + k_cleavage_mask * (pb_c_mR_central + pb_o_mR_central + pb_oR_m_central) + 2 * koff_cd166 * pb_mR_mR_central -
+      (koff_cd166 + kon_cd166_bivalent * target_central + kint) * pb_m_mR_central
     d/dt(pb_mR_mR_central) <-
-      kon2 * target_central * pb_m_mR_central + kcleave * pb_oR_mR_central -
-      (2 * koff1 + kint) * pb_mR_mR_central
+      kon_cd166_bivalent * target_central * pb_m_mR_central + k_cleavage_mask * pb_oR_mR_central -
+      (2 * koff_cd166 + kint) * pb_mR_mR_central
     d/dt(pb_el_central) <- kel * (pb_c_c_central + pb_c_o_central + pb_o_o_central + pb_c_m_central + pb_o_m_central + pb_m_m_central)
 
     # ---- peripheral-tissue compartment (deposited-code states 18-36) ----
     d/dt(target_peripheral) <-
       ksynr_peripheral - kint * target_peripheral +
-      koff1 * pb_c_oR_peripheral + koff1 * pb_o_oR_peripheral + koff1 * pb_c_mR_peripheral + koff1 * pb_o_mR_peripheral + koff1 * pb_oR_m_peripheral + koff1 * pb_m_mR_peripheral +
-      2 * koff1 * pb_oR_oR_peripheral + 2 * koff1 * pb_oR_mR_peripheral + 2 * koff1 * pb_mR_mR_peripheral -
-      kon1 * target_peripheral * (pb_c_o_peripheral + 2 * pb_o_o_peripheral + pb_c_m_peripheral + 2 * pb_o_m_peripheral + 2 * pb_m_m_peripheral) -
-      kon2 * target_peripheral * (pb_o_oR_peripheral + pb_o_mR_peripheral + pb_oR_m_peripheral + pb_m_mR_peripheral)
+      koff_cd166 * pb_c_oR_peripheral + koff_cd166 * pb_o_oR_peripheral + koff_cd166 * pb_c_mR_peripheral + koff_cd166 * pb_o_mR_peripheral + koff_cd166 * pb_oR_m_peripheral + koff_cd166 * pb_m_mR_peripheral +
+      2 * koff_cd166 * pb_oR_oR_peripheral + 2 * koff_cd166 * pb_oR_mR_peripheral + 2 * koff_cd166 * pb_mR_mR_peripheral -
+      kon_cd166 * target_peripheral * (pb_c_o_peripheral + 2 * pb_o_o_peripheral + pb_c_m_peripheral + 2 * pb_o_m_peripheral + 2 * pb_m_m_peripheral) -
+      kon_cd166_bivalent * target_peripheral * (pb_o_oR_peripheral + pb_o_mR_peripheral + pb_oR_m_peripheral + pb_m_mR_peripheral)
     d/dt(pb_c_c_peripheral) <-
       kclose * pb_c_o_peripheral + k12 * pb_c_c_central -
-      (2 * kopen + 2 * kcleave + kel + k21) * pb_c_c_peripheral
+      (2 * kopen + 2 * k_cleavage_mask + kel + k21) * pb_c_c_peripheral
     d/dt(pb_c_o_peripheral) <-
-      2 * kopen * pb_c_c_peripheral + 2 * kclose * pb_o_o_peripheral + koff1 * pb_c_oR_peripheral + k12 * pb_c_o_central -
-      (kclose + kopen + 2 * kcleave + kon1 * target_peripheral + kel + k21) * pb_c_o_peripheral
+      2 * kopen * pb_c_c_peripheral + 2 * kclose * pb_o_o_peripheral + koff_cd166 * pb_c_oR_peripheral + k12 * pb_c_o_central -
+      (kclose + kopen + 2 * k_cleavage_mask + kon_cd166 * target_peripheral + kel + k21) * pb_c_o_peripheral
     d/dt(pb_o_o_peripheral) <-
-      kopen * pb_c_o_peripheral + koff1 * pb_o_oR_peripheral + k12 * pb_o_o_central -
-      (2 * kclose + 2 * kcleave + 2 * kon1 * target_peripheral + kel + k21) * pb_o_o_peripheral
+      kopen * pb_c_o_peripheral + koff_cd166 * pb_o_oR_peripheral + k12 * pb_o_o_central -
+      (2 * kclose + 2 * k_cleavage_mask + 2 * kon_cd166 * target_peripheral + kel + k21) * pb_o_o_peripheral
     d/dt(pb_c_m_peripheral) <-
-      2 * kcleave * pb_c_c_peripheral + kcleave * pb_c_o_peripheral + kclose * pb_o_m_peripheral + koff1 * pb_c_mR_peripheral + k12 * pb_c_m_central -
-      (kopen + kcleave + kon1 * target_peripheral + kel + k21) * pb_c_m_peripheral
+      2 * k_cleavage_mask * pb_c_c_peripheral + k_cleavage_mask * pb_c_o_peripheral + kclose * pb_o_m_peripheral + koff_cd166 * pb_c_mR_peripheral + k12 * pb_c_m_central -
+      (kopen + k_cleavage_mask + kon_cd166 * target_peripheral + kel + k21) * pb_c_m_peripheral
     d/dt(pb_o_m_peripheral) <-
-      kcleave * pb_c_o_peripheral + 2 * kcleave * pb_o_o_peripheral + kopen * pb_c_m_peripheral + koff1 * (pb_o_mR_peripheral + pb_oR_m_peripheral) + k12 * pb_o_m_central -
-      (kclose + kcleave + 2 * kon1 * target_peripheral + kel + k21) * pb_o_m_peripheral
+      k_cleavage_mask * pb_c_o_peripheral + 2 * k_cleavage_mask * pb_o_o_peripheral + kopen * pb_c_m_peripheral + koff_cd166 * (pb_o_mR_peripheral + pb_oR_m_peripheral) + k12 * pb_o_m_central -
+      (kclose + k_cleavage_mask + 2 * kon_cd166 * target_peripheral + kel + k21) * pb_o_m_peripheral
     d/dt(pb_m_m_peripheral) <-
-      kcleave * (pb_c_m_peripheral + pb_o_m_peripheral) + koff1 * pb_m_mR_peripheral + k12 * pb_m_m_central -
-      (2 * kon1 * target_peripheral + kel + k21) * pb_m_m_peripheral
+      k_cleavage_mask * (pb_c_m_peripheral + pb_o_m_peripheral) + koff_cd166 * pb_m_mR_peripheral + k12 * pb_m_m_central -
+      (2 * kon_cd166 * target_peripheral + kel + k21) * pb_m_m_peripheral
     d/dt(pb_c_oR_peripheral) <-
-      kon1 * target_peripheral * pb_c_o_peripheral + kclose * pb_o_oR_peripheral -
-      (koff1 + kopen + 2 * kcleave + kint) * pb_c_oR_peripheral
+      kon_cd166 * target_peripheral * pb_c_o_peripheral + kclose * pb_o_oR_peripheral -
+      (koff_cd166 + kopen + 2 * k_cleavage_mask + kint) * pb_c_oR_peripheral
     d/dt(pb_o_oR_peripheral) <-
-      kopen * pb_c_oR_peripheral + 2 * kon1 * target_peripheral * pb_o_o_peripheral + 2 * koff1 * pb_oR_oR_peripheral -
-      (koff1 + kclose + 2 * kcleave + kon2 * target_peripheral + kint) * pb_o_oR_peripheral
+      kopen * pb_c_oR_peripheral + 2 * kon_cd166 * target_peripheral * pb_o_o_peripheral + 2 * koff_cd166 * pb_oR_oR_peripheral -
+      (koff_cd166 + kclose + 2 * k_cleavage_mask + kon_cd166_bivalent * target_peripheral + kint) * pb_o_oR_peripheral
     d/dt(pb_oR_oR_peripheral) <-
-      kon2 * target_peripheral * pb_o_oR_peripheral -
-      (2 * koff1 + 2 * kcleave + kint) * pb_oR_oR_peripheral
+      kon_cd166_bivalent * target_peripheral * pb_o_oR_peripheral -
+      (2 * koff_cd166 + 2 * k_cleavage_mask + kint) * pb_oR_oR_peripheral
     d/dt(pb_c_mR_peripheral) <-
-      kon1 * target_peripheral * pb_c_m_peripheral + kcleave * pb_c_oR_peripheral + kclose * pb_o_mR_peripheral -
-      (koff1 + kopen + kcleave + kint) * pb_c_mR_peripheral
+      kon_cd166 * target_peripheral * pb_c_m_peripheral + k_cleavage_mask * pb_c_oR_peripheral + kclose * pb_o_mR_peripheral -
+      (koff_cd166 + kopen + k_cleavage_mask + kint) * pb_c_mR_peripheral
     d/dt(pb_o_mR_peripheral) <-
-      kon1 * target_peripheral * pb_o_m_peripheral + kcleave * pb_o_oR_peripheral + kopen * pb_c_mR_peripheral + koff1 * pb_oR_mR_peripheral -
-      (koff1 + kclose + kcleave + kon2 * target_peripheral + kint) * pb_o_mR_peripheral
+      kon_cd166 * target_peripheral * pb_o_m_peripheral + k_cleavage_mask * pb_o_oR_peripheral + kopen * pb_c_mR_peripheral + koff_cd166 * pb_oR_mR_peripheral -
+      (koff_cd166 + kclose + k_cleavage_mask + kon_cd166_bivalent * target_peripheral + kint) * pb_o_mR_peripheral
     d/dt(pb_oR_m_peripheral) <-
-      kon1 * target_peripheral * pb_o_m_peripheral + kcleave * (pb_c_oR_peripheral + pb_o_oR_peripheral) + koff1 * pb_oR_mR_peripheral -
-      (koff1 + kcleave + kon2 * target_peripheral + kint) * pb_oR_m_peripheral
+      kon_cd166 * target_peripheral * pb_o_m_peripheral + k_cleavage_mask * (pb_c_oR_peripheral + pb_o_oR_peripheral) + koff_cd166 * pb_oR_mR_peripheral -
+      (koff_cd166 + k_cleavage_mask + kon_cd166_bivalent * target_peripheral + kint) * pb_oR_m_peripheral
     d/dt(pb_oR_mR_peripheral) <-
-      kon2 * target_peripheral * (pb_o_mR_peripheral + pb_oR_m_peripheral) + 2 * kcleave * pb_oR_oR_peripheral -
-      (2 * koff1 + kcleave + kint) * pb_oR_mR_peripheral
+      kon_cd166_bivalent * target_peripheral * (pb_o_mR_peripheral + pb_oR_m_peripheral) + 2 * k_cleavage_mask * pb_oR_oR_peripheral -
+      (2 * koff_cd166 + k_cleavage_mask + kint) * pb_oR_mR_peripheral
     d/dt(pb_m_mR_peripheral) <-
-      2 * kon1 * target_peripheral * pb_m_m_peripheral + kcleave * (pb_c_mR_peripheral + pb_o_mR_peripheral + pb_oR_m_peripheral) + 2 * koff1 * pb_mR_mR_peripheral -
-      (koff1 + kon2 * target_peripheral + kint) * pb_m_mR_peripheral
+      2 * kon_cd166 * target_peripheral * pb_m_m_peripheral + k_cleavage_mask * (pb_c_mR_peripheral + pb_o_mR_peripheral + pb_oR_m_peripheral) + 2 * koff_cd166 * pb_mR_mR_peripheral -
+      (koff_cd166 + kon_cd166_bivalent * target_peripheral + kint) * pb_m_mR_peripheral
     d/dt(pb_mR_mR_peripheral) <-
-      kon2 * target_peripheral * pb_m_mR_peripheral + kcleave * pb_oR_mR_peripheral -
-      (2 * koff1 + kint) * pb_mR_mR_peripheral
+      kon_cd166_bivalent * target_peripheral * pb_m_mR_peripheral + k_cleavage_mask * pb_oR_mR_peripheral -
+      (2 * koff_cd166 + kint) * pb_mR_mR_peripheral
     d/dt(pb_tmdd_m_peripheral) <- kint * (pb_c_mR_peripheral + pb_o_mR_peripheral + pb_oR_mR_peripheral + pb_m_mR_peripheral + pb_mR_mR_peripheral)
     d/dt(pb_tmdd_o_peripheral) <- kint * (pb_c_oR_peripheral + pb_o_oR_peripheral + pb_oR_oR_peripheral + pb_oR_m_peripheral)
     d/dt(pb_el_peripheral) <- kel * (pb_c_c_peripheral + pb_c_o_peripheral + pb_o_o_peripheral + pb_c_m_peripheral + pb_o_m_peripheral + pb_m_m_peripheral)

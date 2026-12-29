@@ -44,7 +44,7 @@ Gall_2023_doxorubicin_human <- function() {
     "citr"
   )
   paper_specific_parameters <- c(
-    "b1",
+    "slope_diarrhea",
     "gam"
   )
 
@@ -160,7 +160,7 @@ Gall_2023_doxorubicin_human <- function() {
     # ==================================================================
     b0 <- fixed(3.5)
     label("Diarrhea logistic intercept beta_0 (unitless)") # Table 1: 3.5, assumed from mouse
-    b1 <- fixed(-5.1298)
+    slope_diarrhea <- fixed(-5.1298)
     label("Diarrhea logistic slope beta_1 (unitless)") # Table 1: -5.1298, assumed from mouse
     loss50 <- fixed(0.069511)
     label("Villus-cell-loss value for half-maximal diarrhea odds Loss50 (unitless)") # Table 1: 0.06951, assumed from mouse
@@ -205,6 +205,6 @@ Gall_2023_doxorubicin_human <- function() {
     # --- Clinical-readout observables. ----------------------------------
     vtot <- villus + varr + vapo
     cellloss <- max(0, 1 - vtot / n_villus_ss)
-    prob_diarrhea <- 1 - expit(b0 + b1 * cellloss / (cellloss + loss50))
+    prob_diarrhea <- 1 - expit(b0 + slope_diarrhea * cellloss / (cellloss + loss50))
   })
 }

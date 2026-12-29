@@ -88,7 +88,7 @@ AitOudhia_2012_canakinumab <- function() {
     # ------------------------------------------------------------------
     lemax     <- log(0.741);          label("Maximum drug-driven effect on ACR latent variable (unitless)")    # Ait-Oudhia 2012 Table 2
     lec50     <- log(0.204);          label("Free-IL-1beta concentration inducing 50% of Emax on ACR (pg/mL)") # Ait-Oudhia 2012 Table 2
-    ltau      <- log(55.9);           label("Mean transit time tau for ACR latent variable (day)")             # Ait-Oudhia 2012 Table 2
+    lmtt_acrl      <- log(55.9);           label("Mean transit time tau for ACR latent variable (day)")             # Ait-Oudhia 2012 Table 2
     lkplacebo     <- log(0.0524);         label("First-order rate constant for placebo onset on ACR (1/day)")      # Ait-Oudhia 2012 Table 2 (0.524 x 10^-1)
     pmax    <- 0.259;               label("Maximum placebo effect on ACR latent variable (unitless)")        # Ait-Oudhia 2012 Table 2 (no RSE reported)
 
@@ -175,7 +175,7 @@ AitOudhia_2012_canakinumab <- function() {
     gamma  <- exp(lgamma + etalgamma)
     emax   <- exp(lemax)
     ec50   <- exp(lec50)
-    tau    <- exp(ltau)
+    mtt_acrl    <- exp(lmtt_acrl)
     kplacebo   <- exp(lkplacebo)
 
     # ------------------------------------------------------------------
@@ -239,7 +239,7 @@ AitOudhia_2012_canakinumab <- function() {
     ef_l       <- emax * delta_il1b / ((cfl_baseline_pgmL - ec50) + delta_il1b)
     eplb       <- pmax * (1 - exp(-kplacebo * t))
     prod       <- 1 - ef_l - eplb
-    d/dt(acrl) <- (prod - acrl) / tau
+    d/dt(acrl) <- (prod - acrl) / mtt_acrl
 
     # ------------------------------------------------------------------
     # 4. Initial conditions.

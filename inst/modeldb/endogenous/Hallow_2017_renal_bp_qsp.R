@@ -199,7 +199,7 @@ Hallow_2017_renal_bp_qsp <- function() {
     "ref_na_concentration",
     "renin_half_life",
     "rihp0",
-    "s_tgf",
+    "emax_tubuloglomerular_feedback",
     "tissue_autoreg_scale",
     "tubular_compliance",
     "tubular_fluid_viscosity",
@@ -475,7 +475,7 @@ Hallow_2017_renal_bp_qsp <- function() {
     water_intake_vasopressin_slope <- fixed(-0.5); label("Vasopressin logistic slope on water intake water_intake_vasopressin_slope (unitless)") # Supplement 3 line 191
 
     # --- TGF, macula densa renin, and vascular saturation (Supp. 3 195-209)
-    s_tgf <- fixed(0.7); label("Tubuloglomerular feedback maximal response S_tubulo_glomerular_feedback (unitless)") # Supplement 3 line 195 (Table 3 prints STGF = 0.6)
+    emax_tubuloglomerular_feedback <- fixed(0.7); label("Tubuloglomerular feedback maximal response S_tubulo_glomerular_feedback (unitless)") # Supplement 3 line 195 (Table 3 prints STGF = 0.6)
     f_md_scale_tgf <- fixed(6); label("Tubuloglomerular feedback logistic slope F_md_scale_tubulo_glomerular_feedback (mEq/L)") # Supplement 3 line 196 (Table 3 prints mTGF = 0.5)
     md_na_concentration_setpoint <- fixed(62.4); label("Macula densa sodium concentration setpoint MD_Na_concentration_setpoint (mEq/L)") # Supplement 3 line 197
     md_renin_tau <- fixed(2); label("Macula densa sodium flow effect on renin secretion md_renin_tau (min/mEq)") # Supplement 3 line 201 (Table 2 prints Amd-ren = 1.25)
@@ -744,9 +744,9 @@ Hallow_2017_renal_bp_qsp <- function() {
     # Macula Densa and Tubuloglomerular Feedback (Eq. A7)
     sn_macula_densa_na_flow <- na_out_asc_loh
     md_na_concentration <- na_conc_out_asc_loh
-    tgf0 <- 1 - s_tgf / 2
+    tgf0 <- 1 - emax_tubuloglomerular_feedback / 2
     tubulo_glomerular_feedback_signal <- tgf0 +
-      s_tgf * expit((md_na_concentration - md_na_concentration_setpoint) / f_md_scale_tgf)
+      emax_tubuloglomerular_feedback * expit((md_na_concentration - md_na_concentration_setpoint) / f_md_scale_tgf)
 
     # Distal Convoluted Tubule (Supplement 2 lines 282-298)
     water_in_dct <- water_out_asc_loh

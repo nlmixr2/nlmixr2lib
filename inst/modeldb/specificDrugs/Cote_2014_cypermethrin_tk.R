@@ -228,7 +228,7 @@ Cote_2014_cypermethrin_tk <- function() {
     w_3pba <- 0.2553; label("3-PBA formation x excretion product kBM*kMU; derived (1/h^2)") # 0.129*0.095/(0.8*(0.5/13.9+0.5/20.8)); Table 2 '% related to omega_3PBA' 12.9%
 
     # Bioavailable (absorbed) fractions.
-    foral <- fixed(0.80); label("Oral absorption fraction, both isomers (fraction)") # Results text 'average oral absorption fraction was fixed to 0.80'
+    fa <- fixed(0.80); label("Oral absorption fraction, both isomers (fraction)") # Results text 'average oral absorption fraction was fixed to 0.80'
     fderm_cis <- 0.0125; label("Dermal absorption fraction, cis-isomer (fraction)") # Table 2 'fabs_dermal_cis' 1.25% (range 0.85-1.99%)
     fderm_trans <- 0.0082; label("Dermal absorption fraction, trans-isomer (fraction)") # Table 2 'fabs_dermal_trans' 0.820% (range 0.63-1.23%)
   })
@@ -264,8 +264,8 @@ Cote_2014_cypermethrin_tk <- function() {
 
     # Bioavailable fraction per route and isomer (goral/gdermal carry the
     # absorbed amount into the depot).
-    f(oral_cis) <- foral
-    f(oral_trans) <- foral
+    f(oral_cis) <- fa
+    f(oral_trans) <- fa
     f(skin_cis) <- fderm_cis
     f(skin_trans) <- fderm_trans
   })

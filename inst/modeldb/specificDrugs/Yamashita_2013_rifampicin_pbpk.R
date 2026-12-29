@@ -163,7 +163,7 @@ Yamashita_2013_rifampicin_pbpk <- function() {
     fafg <- fixed(1)
     label("Product of fraction absorbed and intestinal availability FaFg (fraction)") # Methods: 'Assuming that FaFg and Rb were both at unity'
 
-    rb <- fixed(1)
+    bpr <- fixed(1)
     label("Blood-to-plasma concentration ratio Rb (unitless)") # Methods: 'Assuming that FaFg and Rb were both at unity'
 
     # =====================================================================
@@ -205,12 +205,12 @@ Yamashita_2013_rifampicin_pbpk <- function() {
 
     # Systemic blood compartment (Eq. 15): recirculation with liver plus
     # renal clearance. No absorption term enters blood directly.
-    d/dt(central) <- -q_liver * cb + q_liver * ch * rb / kp_h - clr * cb
+    d/dt(central) <- -q_liver * cb + q_liver * ch * bpr / kp_h - clr * cb
 
     # Liver compartment (Eq. 16): recirculation with blood, saturable
     # (Michaelis-Menten) hepatic elimination on the unbound liver
     # concentration, and first-order absorption of oral drug.
-    d/dt(liver) <- q_liver * cb - q_liver * ch * rb / kp_h -
+    d/dt(liver) <- q_liver * cb - q_liver * ch * bpr / kp_h -
       vmax_hep * cuh / (km + cuh) + ka * depot
 
     # Auto-induction of hepatic elimination capacity (Eq. 17): a turnover of

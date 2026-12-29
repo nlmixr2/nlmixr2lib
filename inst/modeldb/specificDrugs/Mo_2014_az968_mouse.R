@@ -19,7 +19,7 @@ Mo_2014_az968_mouse <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkin0")
+  paper_specific_parameters <- c("lkin_tumor")
 
   compartmentData <- list(
     depot = list(analyte = "AZ968", units = "mg/kg", specimen = "administration site", verified = TRUE),
@@ -56,7 +56,7 @@ Mo_2014_az968_mouse <- function() {
     ltd_div <- fixed(log(1.28)); label("Tumor cell lifespan (doubling time) T (day)") # Table 4: T = 1.28 day, grid search
     ltd_apo <- fixed(log(5.56)); label("Apoptosis duration TA (day)") # Table 4: TA = 5.56 day, grid search
     lpwth <- log(80.8); label("Linear-phase division-efficiency product pwth = (p0 - 1) wth (mm^3)") # Table 4: Pwth = 80.8 mm^3
-    lkin0 <- log(49.9); label("Tumor production rate before the experiment kin0 (mm^3/day)") # Table 4: kin0 = 49.9 mm^3/day
+    lkin_tumor <- log(49.9); label("Tumor production rate before the experiment kin0 (mm^3/day)") # Table 4: kin0 = 49.9 mm^3/day
     ldrug_slope <- log(2.30e-3); label("Second-order drug potency constant k2 (mL/ng/day)") # Table 4: k2 = 2.30e-3 mL/ng/day
     lrbase_tumor <- fixed(log(180)); label("Tumor volume at the first dose w0 (mm^3)") # Figure 8 caption: initial tumor volume fixed at 180 mm^3
 
@@ -81,7 +81,7 @@ Mo_2014_az968_mouse <- function() {
     td_div <- exp(ltd_div)
     td_apo <- exp(ltd_apo)
     pwth <- exp(lpwth)
-    kin0 <- exp(lkin0)
+    kin_tumor <- exp(lkin_tumor)
     drugSlope <- exp(ldrug_slope)
     rbase <- exp(lrbase_tumor)
 
@@ -257,7 +257,7 @@ Mo_2014_az968_mouse <- function() {
     # Proliferating pool (Eq. 22 with round() for INT()), apoptotic pool
     # (Eq. 24) and the surviving fraction exp(-cumhaz) of Eq. 22
     cycling_cells(0) <- rbase
-    d/dt(cycling_cells) <- kin0 * (pw - 1) * exp(-cumhaz) * prod_div - eff * cycling_cells
+    d/dt(cycling_cells) <- kin_tumor * (pw - 1) * exp(-cumhaz) * prod_div - eff * cycling_cells
     d/dt(damaged_cells1) <- eff * cycling_cells - eff_apo * m_apo
     d/dt(cumhaz) <- eff
 

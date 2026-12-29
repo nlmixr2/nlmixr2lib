@@ -32,13 +32,13 @@ formalism. The four normalized state variables are:
 
 Each state has one power-law synthesis flux and one power-law loss flux. In the
 GMA-PL formalism (paper equation 1), every flux is a product of powers of the
-states it depends on; the exponents are the *kinetic orders* `g1`...`g14`
+states it depends on; the exponents are the *kinetic orders* `order_synthesis_parasites`...`g14`
 (a negative order is an inhibition, an order fixed at 1 is an ordinary
 first-order dependence), and the leading coefficients are the *rate constants*
 `gamma1`...`gamma8`. Time is in weeks after a subcutaneous footpad inoculation.
 
 There is **no drug in this model.** Langer et al. instead treat therapy as a
-*change in a parameter*: increasing `g1` (parasite self-proliferation order),
+*change in a parameter*: increasing `order_synthesis_parasites` (parasite self-proliferation order),
 `g6` (lymphocyte self-proliferation order), or `gamma2` (parasite destruction
 rate) each reduces the eventual parasite load, and the paper maps real drug
 classes onto those parameter moves (amphotericin B, antimonials, pentamidine,
@@ -73,7 +73,7 @@ Every structural value comes from Langer 2012 equation 2 (the fitted GMA-PL
 system) and the Methods "Parameter estimation" paragraph. The rate constants and
 the free kinetic orders are the genetic-algorithm final estimates (objective
 function 0.0517; the paper reports no standard errors). The four self-loss
-orders `g2`, `g8`, `g11`, `g14` were fixed to 1 before fitting. The
+orders `order_loss_parasites`, `g8`, `g11`, `g14` were fixed to 1 before fitting. The
 initial parasite load (`parasites0 = 1e-6`) is stated in the text; the three
 host-variable initial conditions are not printed and were digitized by the
 maintainers from the t = 0 point of the fitted curves in Figure 2 (left column).
@@ -136,9 +136,9 @@ stopifnot(
 )
 ```
 
-## Figure 4 -- scanning `g1` (parasite self-proliferation order)
+## Figure 4 -- scanning `order_synthesis_parasites` (parasite self-proliferation order)
 
-Figure 4A shows the final (week-24) parasite load as `g1` is swept from 0.01 to
+Figure 4A shows the final (week-24) parasite load as `order_synthesis_parasites` is swept from 0.01 to
 3: the load rises to a peak below `g1 = 0.5`, then falls to near zero for
 `g1 > 1`. The dot marks the fitted system (`g1 = 0.53`). Figure 4B shows that at
 `g1 = 3` the parasite load declines almost linearly from the start.
@@ -146,20 +146,20 @@ Figure 4A shows the final (week-24) parasite load as `g1` is swept from 0.01 to
 ```{r fig4}
 g1_grid <- seq(0.01, 3, length.out = 60)
 g1_final <- vapply(g1_grid, function(g) {
-  s <- rxSolve(zeroRe(mod), ev, params = c(g1 = g))
+  s <- rxSolve(zeroRe(mod), ev, params = c(order_synthesis_parasites = g))
   s$parasites[s$time == 24]
 }, numeric(1))
 
-ggplot(data.frame(g1 = g1_grid, final = g1_final), aes(g1, final)) +
+ggplot(data.frame(order_synthesis_parasites = g1_grid, final = g1_final), aes(order_synthesis_parasites, final)) +
   geom_line() +
-  geom_point(data = data.frame(g1 = 0.53,
+  geom_point(data = data.frame(order_synthesis_parasites = 0.53,
                                final = g1_final[which.min(abs(g1_grid - 0.53))]),
              size = 2) +
   labs(x = expression(g[1]), y = "Final parasite load (week 24)",
        title = "Replicates Figure 4A, Langer 2012") +
   theme_bw()
 
-s_g1_3 <- rxSolve(zeroRe(mod), ev, params = c(g1 = 3))
+s_g1_3 <- rxSolve(zeroRe(mod), ev, params = c(order_synthesis_parasites = 3))
 ggplot(s_g1_3, aes(time, parasites)) +
   geom_line() +
   labs(x = "Time (weeks)", y = "Parasite load",
@@ -256,7 +256,7 @@ stopifnot(
 - **No drug, no NCA.** This is an untreated disease-progression model, so the
   standard PKNCA validation does not apply. Validation is by reproduction of the
   paper's fit (Figure 2) and parameter-scan figures (Figures 4-6). Therapy is
-  represented, as in the paper, by overriding `g1`, `g6` or `gamma2` in
+  represented, as in the paper, by overriding `order_synthesis_parasites`, `g6` or `gamma2` in
   `rxSolve(..., params = ...)`.
 - **Deterministic model.** The genetic-algorithm fit targeted group-mean time
   courses and reports no IIV and no residual-error model, so none is encoded.

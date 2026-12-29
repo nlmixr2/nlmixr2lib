@@ -90,7 +90,7 @@ tables; incubation periods come from the Results text and Figures S1 and S2.
 | V(0) at symptom onset, `lrbase` (copies/mL) | 1.8e7 | 1.46e7 | - | - | 1.89e8 | 1.3e8 | - | - |
 | beta, `lbeta` ((copies/mL)^-1 day^-1) | - | 5.0e-4 | 7.06e-4 | 7.76e-5 | - | 1.27e-3 | 1.54e-3 | 9.79e-5 |
 | delta, `ldelta` (1/day) | 0.56 | 0.56 | 1.84 | 0.69 | 0.85 | 0.80 | 0.74 | 0.81 |
-| rho, `lrho` (copies/mL/day per cell/mL) | - | - | 0.28 | 2.96e3 | - | - | 0.29 | 2.84e3 |
+| rho, `lk_production_virus` (copies/mL/day per cell/mL) | - | - | 0.28 | 2.96e3 | - | - | 0.29 | 2.84e3 |
 | c, `lkel_virus` (1/day) | - | - | 0.64 | 11.6 | - | - | 0.93 | 2.62 |
 | gamma, `lgamma` (1/day) | - | 1 (fixed) | - | - | - | 1 (fixed) | - | - |
 | k, `lktr_eclipse` (1/day) | - | - | - | 9.23 | - | - | - | 8.87 |
@@ -126,10 +126,10 @@ r0_l <- function(ui, structure) {
   r0 <- switch(structure,
     SI = NA_real_,
     rTCL = exp(th[["lgamma"]]) / delta,
-    TCL = exp(th[["lrho"]] + th[["lbeta"]] + th[["lt0"]]) /
+    TCL = exp(th[["lk_production_virus"]] + th[["lbeta"]] + th[["ltarget0"]]) /
       (exp(th[["lkel_virus"]]) * delta),
-    TCLE = exp(th[["lrho"]] + th[["lbeta"]] + th[["lt0"]]) /
-      (delta * (exp(th[["lkel_virus"]]) + exp(th[["lbeta"]] + th[["lt0"]])))
+    TCLE = exp(th[["lk_production_virus"]] + th[["lbeta"]] + th[["ltarget0"]]) /
+      (delta * (exp(th[["lkel_virus"]]) + exp(th[["lbeta"]] + th[["ltarget0"]])))
   )
   c(R0 = r0, L = 1 / delta)
 }

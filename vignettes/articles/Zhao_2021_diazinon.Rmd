@@ -88,12 +88,12 @@ source. Representative entries (rat file):
 | Liver blood flow `fq_liver` | 25.0% CO | Table 1, Liver |
 | DZN fat:blood partition `pc_fat_dzn` | 211.0 | Table 1, DZN Fat |
 | DZO fat:blood partition `pc_fat_dzo` | 89.6 | Table 1, DZO Fat |
-| DZN->DZO `vmax1c` / `km1` | 0.288 nmol/min/mg / 4.745 uM | Table 2, Liver DZN to DZO |
-| DZN->IMHP `vmax2c` / `km2` | 1.098 / 1.764 | Table 2, Liver DZN to IMHP |
+| DZN->DZO `vmax1c` / `km_liver_diazinon_diazoxon` | 0.288 nmol/min/mg / 4.745 uM | Table 2, Liver DZN to DZO |
+| DZN->IMHP `vmax2c` / `km_liver_diazinon_imhp` | 1.098 / 1.764 | Table 2, Liver DZN to IMHP |
 | DZO->IMHP liver `vmax3c` / `km3` | 691.1 / 668.0 | Table 2, Liver DZO to IMHP |
 | DZO->IMHP plasma `vmax4c` / `km4` | 431.4 / 535.6 | Table 2, Plasma DZO to IMHP |
 | Fraction absorbed `fa` | 0.8 | Methods (Poet et al. 2004) |
-| Absorption `kas` / `k_stomach_intestine` / `kai` | 0.1 / 0.48 / 0.59 /h | Methods (Poet et al. 2004) |
+| Absorption `kas` / `k_stomach_intestine` / `ka_intestine` | 0.1 / 0.48 / 0.59 /h | Methods (Poet et al. 2004) |
 | Urinary elimination `ke_imhp/dep/detp` | 0.29 /h | Methods (Poet et al. 2004) |
 | Free fraction `fu_dzn` / `fu_dzo` | 0.329 / 0.302 | Results (pkCSM) |
 | DZO / DZN IC50 | 0.0515 / 14.66 uM | Fig 4 and text |

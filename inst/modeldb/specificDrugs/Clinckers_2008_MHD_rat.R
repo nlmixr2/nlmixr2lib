@@ -29,7 +29,7 @@ Clinckers_2008_MHD_rat <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lk32")
+  paper_specific_parameters <- c("lk_effect_central")
 
   compartmentData <- list(
     depot = list(
@@ -125,10 +125,10 @@ Clinckers_2008_MHD_rat <- function() {
     lkel <- log(0.0114)
     label("First-order elimination rate constant kel; paper k (1/min)")               # Clinckers 2008 Table 2: k = 0.0114 /min
 
-    lk23 <- log(0.0203)
+    lk_central_effect <- log(0.0203)
     label("Inter-compartmental rate central -> biophase k23 (1/min)")                 # Clinckers 2008 Table 2: k23 = 0.0203 /min
 
-    lk32 <- log(0.0306)
+    lk_effect_central <- log(0.0306)
     label("Inter-compartmental rate biophase -> central k32 (1/min)")                 # Clinckers 2008 Table 2: k32 = 0.0306 /min
 
     lvc  <- log(0.484)
@@ -162,8 +162,8 @@ Clinckers_2008_MHD_rat <- function() {
     # so etalv3a applies under control or seizure animals and etalv3c
     # applies under verapamil animals.
     # --------------------------------------------------------------------
-    etalk23 ~ 0.14                                                                    # Clinckers 2008 Table 2: omega^2(k23) = 0.14
-    etalk32 ~ 0.153                                                                   # Clinckers 2008 Table 2: omega^2(k32) = 0.153
+    etalk_central_effect ~ 0.14                                                                    # Clinckers 2008 Table 2: omega^2(k23) = 0.14
+    etalk_effect_central ~ 0.153                                                                   # Clinckers 2008 Table 2: omega^2(k32) = 0.153
     etalv3a ~ 0.078                                                                   # Clinckers 2008 Table 2: omega^2(V3a) = 0.078
     etalv3c ~ 0.0187                                                                  # Clinckers 2008 Table 2: omega^2(V3c) = 0.0187
     etalfr  ~ 0.0975                                                                  # Clinckers 2008 Table 2: omega^2(F1) = 0.0975
@@ -210,8 +210,8 @@ Clinckers_2008_MHD_rat <- function() {
     # ------------------------------------------------------------------
     ka  <- exp(lka)
     kel <- exp(lkel)
-    k23 <- exp(lk23 + etalk23)
-    k32 <- exp(lk32 + etalk32)
+    k_central_effect <- exp(lk_central_effect + etalk_central_effect)
+    k_effect_central <- exp(lk_effect_central + etalk_effect_central)
 
     vc  <- exp(lvc)
 
@@ -243,8 +243,8 @@ Clinckers_2008_MHD_rat <- function() {
     #    compartment (V3) reached via the inter-compartmental k23/k32.
     # ------------------------------------------------------------------
     d/dt(depot)   <- -ka * depot
-    d/dt(central) <-  ka * depot - kel * central - k23 * central + k32 * effect
-    d/dt(effect)  <-                                 k23 * central - k32 * effect
+    d/dt(central) <-  ka * depot - kel * central - k_central_effect * central + k_effect_central * effect
+    d/dt(effect)  <-                                 k_central_effect * central - k_effect_central * effect
 
     # ------------------------------------------------------------------
     # 3. Absorption: split the IP dose between depot (lagged first-order,

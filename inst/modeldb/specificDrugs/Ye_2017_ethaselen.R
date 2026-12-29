@@ -35,7 +35,7 @@ Ye_2017_ethaselen <- function() {
   vignette <- "Ye_2017_ethaselen"
   paper_specific_compartments <- c("trxr", "trxr_ctrl", "tumor_volume")
   paper_specific_parameters <- c(
-    "llambda0",
+    "lkgrow_exponential",
     "llambda1"
   )
 
@@ -131,7 +131,7 @@ Ye_2017_ethaselen <- function() {
     # X = lambda1 / (2 * lambda0).
     # Table 1: lambda0 = 0.704/day (RSE 31.4%, no IIV);
     # lambda1 = 321 mm^3/day (RSE 11.5%, IIV CV 32.7%).
-    llambda0 <- log(0.704)
+    lkgrow_exponential <- log(0.704)
     label("Exponential growth rate constant lambda0 (1/day)")             # Ye 2017 Table 1, lambda0 = 0.704 (RSE 31.4%)
     llambda1 <- log(321)
     label("Linear growth rate constant lambda1 (mm^3/day)")               # Ye 2017 Table 1, lambda1 = 321 (RSE 11.5%)
@@ -185,7 +185,7 @@ Ye_2017_ethaselen <- function() {
     smax         <- exp(lsmax)
     sc50         <- exp(lsc50)
     hill         <- exp(lhill)
-    lambda0      <- exp(llambda0)
+    kgrow_exponential      <- exp(lkgrow_exponential)
     lambda1      <- exp(llambda1 + etallambda1)
     rbase_tumor  <- exp(lrbase_tumor + etalrbase_tumor)
     emax         <- exp(lemax)
@@ -202,8 +202,8 @@ Ye_2017_ethaselen <- function() {
     # is the natural (undisturbed) tumor growth rate. Used both inside
     # the Kin amplification term (linear correction by tumor growth)
     # and as the production half of the treated-tumor ODE.
-    growth_rate_natural <- (2.0 * lambda0 * lambda1 * tumor_volume) /
-                           (lambda1 + 2.0 * lambda0 * tumor_volume)
+    growth_rate_natural <- (2.0 * kgrow_exponential * lambda1 * tumor_volume) /
+                           (lambda1 + 2.0 * kgrow_exponential * tumor_volume)
 
     # ---- Kin amplified by natural tumor growth rate (paper text) ---------
     # The paper states "the total TrxR generation rates were affected by

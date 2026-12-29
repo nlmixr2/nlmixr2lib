@@ -14,7 +14,7 @@ Hyland_2009_midazolam_rugt1a4 <- function() {
   dosing <- c("midazolam")
 
   paper_specific_compartments <- c("midazolam", "mdzg")
-  paper_specific_parameters <- c("lki")
+  paper_specific_parameters <- c("lk_substrateinh")
 
   compartmentData <- list(
     midazolam = list(analyte = "midazolam", units = "umol/L", specimen = "administration site", verified = TRUE),
@@ -55,7 +55,7 @@ Hyland_2009_midazolam_rugt1a4 <- function() {
     # standard error, except beta.
     lvmax <- log(427); label("Log maximum catalytic rate at full saturation; per mg protein (pmol/min/mg)")  # Table 4, rUGT1A4: Vmax = 427 +/- 0.5 pmol min-1 mg-1
     lks <- log(64); label("Log dissociation constant for productive substrate binding to the enzyme (umol/L)")  # Table 4, rUGT1A4: Ks = 64 +/- 6.4 uM. Called "Km (64 uM)" in the Abstract
-    lki <- log(79); label("Log dissociation constant for inhibitory substrate binding to the enzyme (umol/L)")  # Table 4, rUGT1A4: Ki = 79 +/- 8 uM
+    lk_substrateinh <- log(79); label("Log dissociation constant for inhibitory substrate binding to the enzyme (umol/L)")  # Table 4, rUGT1A4: Ki = 79 +/- 8 uM
     alpha <- 14.9; label("Ks modifying factor for binding at the second site (unitless)")  # Table 4, rUGT1A4: a = 14.9 +/- 0.0008
     hill <- 2.6; label("Hill coefficient, the slope of the allosteric effect (unitless)")  # Table 4, rUGT1A4: n = 2.6 +/- 0.07
 
@@ -74,7 +74,7 @@ Hyland_2009_midazolam_rugt1a4 <- function() {
     # ---- 1. Back-transform ------------------------------------------------
     vmax <- exp(lvmax)
     ks <- exp(lks)
-    ki <- exp(lki)
+    k_substrateinh <- exp(lk_substrateinh)
 
     # ---- 2. Equation 2 ----------------------------------------------------
     # DEVIATION FROM THE EQUATION AS TYPESET, identical to the one documented
@@ -96,7 +96,7 @@ Hyland_2009_midazolam_rugt1a4 <- function() {
     # Written below multiplied through by [S]^n, which is algebraically
     # identical and well behaved at [S] = 0.
     ksn <- ks^hill
-    kin <- ki^hill
+    kin <- k_substrateinh^hill
     sn <- midazolam^hill
 
     v <- vmax * (sn / ksn + beta * sn * sn / (alpha * ksn * kin)) /

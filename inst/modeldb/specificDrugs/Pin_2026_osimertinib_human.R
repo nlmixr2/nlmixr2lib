@@ -40,8 +40,8 @@ Pin_2026_osimertinib_human <- function() {
   paper_specific_parameters <- c(
     "c50arrest",
     "c50kill",
-    "g0",
-    "g2",
+    "logite0_diarrhea_grade0",
+    "logite0_diarrhea_grade2",
     "gam",
     "hillarrest",
     "hillkill",
@@ -151,9 +151,9 @@ Pin_2026_osimertinib_human <- function() {
     # Probability of diarrhea (Eqs E16-E17). Estimates from the SAS NLMIXED
     # output in the Supporting Information, which match the deposited code
     # and reproduce Table 2; Table S3 prints different values.
-    g0 <- 1.7535
+    logite0_diarrhea_grade0 <- 1.7535
     label("Logit intercept of grade-0 (no) diarrhea g_0 (unitless)") # Supporting Information SAS 'Parameter Estimates': g0 = 1.7535 (Table S3 prints 2.94)
-    g2 <- 6.2109
+    logite0_diarrhea_grade2 <- 6.2109
     label("Logit intercept of grade <= 2 diarrhea g_2 (unitless)") # SAS 'Parameter Estimates': g12 = 6.2109 (Table S3 prints 7.047)
     r_inj <- -5.1074
     label("Slope of the diarrhea logits on the injury Hill term r (unitless)") # SAS 'Parameter Estimates': r_inj = -5.1074 (Table S3 prints -5.56)
@@ -204,7 +204,7 @@ Pin_2026_osimertinib_human <- function() {
     # Cumulative-logit diarrhea model (Eq E17): P(grade <= k) for k = 0, 2.
     hill0 <- injury^hill_inj / (injury^hill_inj + inj50_0^hill_inj)
     hill2 <- injury^hill_inj / (injury^hill_inj + inj50_2^hill_inj)
-    prob_diarrhea <- 1 - expit(g0 + r_inj * hill0)
-    prob_diarrhea_grade3 <- 1 - expit(g2 + r_inj * hill2)
+    prob_diarrhea <- 1 - expit(logite0_diarrhea_grade0 + r_inj * hill0)
+    prob_diarrhea_grade3 <- 1 - expit(logite0_diarrhea_grade2 + r_inj * hill2)
   })
 }

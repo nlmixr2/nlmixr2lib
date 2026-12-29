@@ -51,13 +51,13 @@ table below collects them in one place.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lkg` (kg, fasted gastric emptying)                                 | log(0.0412 1/h)  | Table 3 final-model |
+| `lkst` (kg, fasted gastric emptying)                                 | log(0.0412 1/h)  | Table 3 final-model |
 | `lkma` (km&a, combined fenofibrate-metabolism / acid-absorption)    | log(0.198 1/h)   | Table 3 final-model |
 | `lkel` (kel, central-compartment elimination)                       | log(0.27 1/h)    | Table 3 final-model |
 | `lvc` (Vc/F, apparent central volume of distribution)               | log(12.9 L)      | Table 3 final-model |
 | `lkgp` (kg', stomach-to-duodenum calorie transit)                   | log(0.00971 1/h) | Table 3 final-model |
 | `lkout` (kout, duodenum calorie elimination)                        | log(0.00972 1/h) | Table 3 final-model |
-| `cov_food_kg` (E_food on kg, fed-state boost)                         | 0.617            | Table 3 final-model |
+| `cov_food_kst` (E_food on kg, fed-state boost)                         | 0.617            | Table 3 final-model |
 | `cov_cal_kma` (E_bile per-calorie boost on km&a)                      | 0.0239 1/kcal    | Table 3 final-model |
 | `mtime2` (duration of the kg boost; fixed in simulation)            | 6.94 h           | Table 3 final-model |
 | `cov_fed_vc_std` (E_Vc1, standard-meal Vc/F offset)                   | -0.394           | Table 3 final-model |
@@ -313,13 +313,13 @@ kg_trace_df <- meal_table |>
     tibble(
       treatment = occ_row$treatment,
       time = t,
-      kg = kg_base * (1 + e_food * boost)
+      kst = kg_base * (1 + e_food * boost)
     )
   }) |>
   ungroup()
 
 kg_trace_df |>
-  ggplot(aes(time, kg, colour = treatment, linetype = treatment)) +
+  ggplot(aes(time, kst, colour = treatment, linetype = treatment)) +
   geom_step(size = 0.9) +
   geom_vline(xintercept = mtime2, linetype = "dotted") +
   labs(

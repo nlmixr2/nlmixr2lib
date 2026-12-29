@@ -19,8 +19,8 @@ Jager_2011_gemtuzumab <- function() {
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
-    "lki",
-    "ln0"
+    "lkint",
+    "lrbase_cells"
   )
 
   compartmentData <- list(
@@ -72,14 +72,14 @@ Jager_2011_gemtuzumab <- function() {
     # rate-constant form rather than CL/V form, with a peripheral compartment added on top of
     # the original 2011 structure).
     lvc    <- log(5.42);    label("Drug central volume of distribution V1 (L)")                                            # parObj POP_v1
-    lk     <- log(0.0135);  label("Drug linear elimination rate k from central (1/h)")                                     # parObj POP_k
+    lkel_central     <- log(0.0135);  label("Drug linear elimination rate k from central (1/h)")                                     # parObj POP_k
     lkm    <- log(0.00757); label("Drug central -> peripheral first-order rate km (1/h)")                                  # parObj POP_km
     lkn    <- log(0.0185);  label("Drug peripheral -> central first-order rate kn (1/h)")                                  # parObj POP_kn
 
     # CD33-directed binding kinetics -- drug binds free receptor to form an internalized complex.
-    lkb    <- log(9.24e5);  label("Drug-receptor association (binding) rate kb; MDL native rate units (not stated)")                   # parObj POP_kb
+    lkon    <- log(9.24e5);  label("Drug-receptor association (binding) rate kb; MDL native rate units (not stated)")                   # parObj POP_kb
     lku    <- log(310);     label("Drug-receptor dissociation (unbinding) rate ku (1/h)")                                  # parObj POP_ku
-    lki    <- log(0.624);   label("Drug-receptor complex internalization rate ki (1/h)")                                   # parObj POP_ki
+    lkint    <- log(0.624);   label("Drug-receptor complex internalization rate ki (1/h)")                                   # parObj POP_ki
 
     # Free CD33 receptor turnover (zero-order production rp, first-order elimination kel).
     lkel    <- log(0.199);   label("Free receptor first-order elimination rate kel (1/h)")                                   # parObj POP_ke
@@ -87,7 +87,7 @@ Jager_2011_gemtuzumab <- function() {
 
     # Leukemic blast cell dynamics (linear depletion at typical-population rate alph).
     lalph  <- log(0.0755);  label("Leukemic blast first-order depletion rate alpha (1/h)")                                 # parObj POP_alph
-    ln0    <- log(1.32e-5); label("Initial leukemic blast count n0 at t = 0; MDL native cell-count units (not stated)")                # parObj POP_n0
+    lrbase_cells    <- log(1.32e-5); label("Initial leukemic blast count n0 at t = 0; MDL native cell-count units (not stated)")                # parObj POP_n0
 
     # Inter-individual variability -- only ki, kel, and rp carry non-zero IIV in the parObj.
     # The MDL declares omega_X with `type is sd`, so the parObj value IS the standard deviation;
@@ -96,7 +96,7 @@ Jager_2011_gemtuzumab <- function() {
     # ETA_v1, ETA_kn, ETA_km, but every one of those etas has omega = 0 (sd) in the parObj
     # so the correlation block is mathematically vestigial and is dropped here. See the
     # vignette Errata.
-    etalki ~ 0.258^2  # parObj omega_ki (sd 0.258 -> variance 0.0666)
+    etalkint ~ 0.258^2  # parObj omega_ki (sd 0.258 -> variance 0.0666)
     etalkel ~ 0.281^2  # parObj omega_ke (sd 0.281 -> variance 0.0790)
     etalrp ~ 0.611^2  # parObj omega_rp (sd 0.611 -> variance 0.3733)
 
@@ -109,16 +109,16 @@ Jager_2011_gemtuzumab <- function() {
     # Individual parameters - log-linear with random effects only where the parObj reports a
     # non-zero IIV sd (ki, kel, rp); typical-value-only otherwise.
     vc   <- exp(lvc)
-    k    <- exp(lk)
+    kel_central    <- exp(lkel_central)
     km   <- exp(lkm)
     kn   <- exp(lkn)
-    kb   <- exp(lkb)
+    kon   <- exp(lkon)
     ku   <- exp(lku)
-    ki   <- exp(lki + etalki)
+    kint   <- exp(lkint + etalkint)
     kel   <- exp(lkel + etalkel)
     rp   <- exp(lrp + etalrp)
     alph <- exp(lalph)
-    n0   <- exp(ln0)
+    rbase_cells   <- exp(lrbase_cells)
 
     # MDL inline constants from the MODEL_PREDICTION block. nav is Avogadro's number divided
     # by 1e23 (so absolute amounts in `central` are scaled to a `molecules / 1e23` working
@@ -132,7 +132,7 @@ Jager_2011_gemtuzumab <- function() {
     # both drug compartments start empty (dosing populates `central` via amt).
     target(0)      <- rp / kel
     complex(0)     <- 0
-    cells(0)       <- n0
+    cells(0)       <- rbase_cells
     central(0)     <- 0
     peripheral1(0) <- 0
 
@@ -142,9 +142,9 @@ Jager_2011_gemtuzumab <- function() {
     #   A3 -> complex       drug-receptor complex (TMDD-canonical name)
     #   A4 -> cells         leukemic blast cell population
     #   A5 -> peripheral1   drug peripheral compartment (Monolix re-fit addition)
-    d/dt(central)     <- (-kb * central * target + vc * ku * complex) * cells / (vblood * nav) - k * central - km * central + kn * peripheral1
-    d/dt(target)      <- -(kb / vc) * central * target + ku * complex + rp - kel * target
-    d/dt(complex)     <-  (kb / vc) * central * target - ku * complex - ki * complex
+    d/dt(central)     <- (-kon * central * target + vc * ku * complex) * cells / (vblood * nav) - kel_central * central - km * central + kn * peripheral1
+    d/dt(target)      <- -(kon / vc) * central * target + ku * complex + rp - kel * target
+    d/dt(complex)     <-  (kon / vc) * central * target - ku * complex - kint * complex
     d/dt(cells)       <- -alph * cells
     d/dt(peripheral1) <-  km * central - kn * peripheral1
 

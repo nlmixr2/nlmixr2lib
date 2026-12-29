@@ -140,7 +140,7 @@ dplyr::bind_rows(
 | time | day | Decay rates are ~0.005-0.03 /day |
 | `antibody`, `Cc`, `bl_ab` (`A0`) | AU/mL | Roche Elecsys anti-RBD arbitrary units; a semi-quantitative assay, so the unit is not a physical SI unit |
 | `plasmablast`, `phi_s`, `phi_l` | AU/mL/day | Productive capacity: the plasmablast state's value is the instantaneous antibody production rate |
-| `mu_s`, `mu_a` | 1/day | Decay rate constants |
+| `kdeath_plasmablast`, `mu_a` | 1/day | Decay rate constants |
 
 ## Dimensional analysis
 
@@ -153,7 +153,7 @@ asymptotic model, `phi_l / mu_a`, is `(AU/mL/day) / (1/day) = AU/mL`, a titre.
 
 ```{r table2}
 groups <- tibble::tribble(
-  ~vaccine, ~age, ~dose, ~interval, ~n, ~model, ~phi_s, ~phi_l, ~mu_s, ~mu_a, ~A0,
+  ~vaccine, ~age, ~dose, ~interval, ~n, ~model, ~phi_s, ~phi_l, ~kdeath_plasmablast, ~mu_a, ~A0,
   # First dose (single-cell, A0 = 0)
   "ChAdOx1-S", "35-54", "1st", NA, 352L, "single-cell", 0.835, NA, 0.00588, 0.00593, 0,
   "ChAdOx1-S", "55-74", "1st", NA, 870L, "single-cell", 0.621, NA, 0.00490, 0.00509, 0,
@@ -176,7 +176,7 @@ groups$group <- with(groups, paste0(vaccine, " ", age, " ", dose,
 knitr::kable(
   dplyr::select(groups, Vaccine = vaccine, Age = age, Dose = dose,
                 Interval = interval, n = n, Model = model,
-                `Phi_s` = phi_s, `Phi_l` = phi_l, `mu_s` = mu_s,
+                `Phi_s` = phi_s, `Phi_l` = phi_l, `mu_s` = kdeath_plasmablast,
                 `mu_a` = mu_a, `A0` = A0),
   caption = "Stocks 2025 Table 2: the 14 identifiable group fits."
 )
@@ -191,12 +191,12 @@ check: a single transcription error in any equation or any of the 14 parameter
 sets would break it.
 
 ```{r closed-form}
-asym_cf <- function(t, phi_s, phi_l, mu_s, mu_a, A0) {
-  phi_l / mu_a + phi_s / (mu_a - mu_s) * exp(-mu_s * t) +
-    (A0 - phi_l / mu_a - phi_s / (mu_a - mu_s)) * exp(-mu_a * t)
+asym_cf <- function(t, phi_s, phi_l, kdeath_plasmablast, mu_a, A0) {
+  phi_l / mu_a + phi_s / (mu_a - kdeath_plasmablast) * exp(-kdeath_plasmablast * t) +
+    (A0 - phi_l / mu_a - phi_s / (mu_a - kdeath_plasmablast)) * exp(-mu_a * t)
 }
-sc_cf <- function(t, phi_s, mu_s, mu_a, A0) {
-  phi_s / (mu_a - mu_s) * (exp(-mu_s * t) - exp(-mu_a * t)) + A0 * exp(-mu_a * t)
+sc_cf <- function(t, phi_s, kdeath_plasmablast, mu_a, A0) {
+  phi_s / (mu_a - kdeath_plasmablast) * (exp(-kdeath_plasmablast * t) - exp(-mu_a * t)) + A0 * exp(-mu_a * t)
 }
 
 tt <- seq(0, 365, by = 1)
@@ -205,15 +205,15 @@ ev <- rxode2::et(tt)
 solve_group <- function(g) {
   if (g$model == "asymptotic") {
     pars <- c(lphi_s = log(g$phi_s), lphi_l = log(g$phi_l),
-              lmu_s = log(g$mu_s), lmu_a = log(g$mu_a),
+              lkdeath_plasmablast = log(g$kdeath_plasmablast), lmu_a = log(g$mu_a),
               lbl_ab = log(max(g$A0, 1e-8)))
     sol <- as.data.frame(rxode2::rxSolve(uiAsym, ev, params = pars))
-    sol$cf <- asym_cf(tt, g$phi_s, g$phi_l, g$mu_s, g$mu_a, g$A0)
+    sol$cf <- asym_cf(tt, g$phi_s, g$phi_l, g$kdeath_plasmablast, g$mu_a, g$A0)
   } else {
-    pars <- c(lphi_s = log(g$phi_s), lmu_s = log(g$mu_s),
+    pars <- c(lphi_s = log(g$phi_s), lkdeath_plasmablast = log(g$kdeath_plasmablast),
               lmu_a = log(g$mu_a), lbl_ab = log(max(g$A0, 1e-8)))
     sol <- as.data.frame(rxode2::rxSolve(uiSC, ev, params = pars))
-    sol$cf <- sc_cf(tt, g$phi_s, g$mu_s, g$mu_a, g$A0)
+    sol$cf <- sc_cf(tt, g$phi_s, g$kdeath_plasmablast, g$mu_a, g$A0)
   }
   # Keep only a consistent column set: the two models' solves carry different
   # state columns (the asymptotic model has phi_l), which would break rbind.

@@ -43,7 +43,8 @@ VanDeVyver_2022_EGFRvIIITCB_rat_pbpk <- function() {
     "sigma_tv",
     "sigma_tl",
     "sigma_bisf",
-    "sigma_csf"
+    "sigma_csf",
+    "f_recycling_vascular"
   )
 
   units <- list(time = "h", dosing = "nmol", concentration = "nM")
@@ -131,7 +132,7 @@ VanDeVyver_2022_EGFRvIIITCB_rat_pbpk <- function() {
     # Peripheral tissue endosomal uptake and FcRn kinetics
     k_clupt <- fixed(0.55); label("Uptake rate constant of antibody into peripheral tissue endosomal space (1/h)") # Table 1: kCLupT = 0.55 1/h (Bloomingdale 2021)
     fcrn_ss <- fixed(49800); label("Steady-state FcRn concentration in tissue endosomes (nM)") # Table 1: FcRnSS = 49,800 (printed as nM/L typo; Chang 2019 / Bloomingdale 2021 = 4.98e-5 M = 49,800 nM)
-    fr <- fixed(0.715); label("Fraction of FcRn-bound antibody recycled back to vascular space (fraction)") # Table 1: FR = 0.715 (Chang 2019 / Bloomingdale 2021)
+    f_recycling_vascular <- fixed(0.715); label("Fraction of FcRn-bound antibody recycled back to vascular space (fraction)") # Table 1: FR = 0.715 (Chang 2019 / Bloomingdale 2021)
     kon_fcrn <- fixed(0.8); label("FcRn association rate constant (1/nM/h)") # Table 1: kon,FcRn = 0.8 (printed as nM/h typo; Chang 2019 / Bloomingdale 2021 = 8.00e8 1/M/h = 0.8 1/nM/h)
     koff_fcrn <- fixed(144); label("FcRn dissociation rate constant (1/h)") # Table 1: Koff,FcRn = 144 1/h (Chang 2019 / Bloomingdale 2021)
 
@@ -185,7 +186,7 @@ VanDeVyver_2022_EGFRvIIITCB_rat_pbpk <- function() {
     d/dt(central) <- (q_peripheral_tissue - q_peripheral_tissue_lymph) * c_tv + (q_brain - q_brain_lymph) * c_bv + (q_peripheral_tissue_lymph + q_brain_lymph) * c_l -
       q_peripheral_tissue * c_p - q_brain * c_p
     d/dt(tissue_vasc) <- q_peripheral_tissue * c_p - (q_peripheral_tissue - q_peripheral_tissue_lymph) * c_tv - (1 - sigma_tv) * q_peripheral_tissue_lymph * c_tv -
-      clup_t * c_tv + clup_t * fr * c_teb
+      clup_t * c_tv + clup_t * f_recycling_vascular * c_teb
     d/dt(tissue_endo_u) <- clup_t * (c_tv + c_ti) +
       v_tissue_e * (-kon_fcrn * c_teu * c_fcrn + koff_fcrn * c_teb - kdeg * c_teu)
     d/dt(tissue_endo_b) <- v_tissue_e * (kon_fcrn * c_teu * c_fcrn - koff_fcrn * c_teb) -
@@ -193,7 +194,7 @@ VanDeVyver_2022_EGFRvIIITCB_rat_pbpk <- function() {
     d/dt(tissue_fcrn) <- -v_tissue_e * (kon_fcrn * c_teu * c_fcrn - koff_fcrn * c_teb) +
       clup_t * c_teb
     d/dt(tissue_isf) <- (1 - sigma_tv) * q_peripheral_tissue_lymph * c_tv - (1 - sigma_tl) * q_peripheral_tissue_lymph * c_ti +
-      clup_t * (1 - fr) * c_teb - clup_t * c_ti
+      clup_t * (1 - f_recycling_vascular) * c_teb - clup_t * c_ti
     d/dt(lymph) <- (1 - sigma_tl) * q_peripheral_tissue_lymph * c_ti + (1 - sigma_csf) * qb_csf * c_sas +
       (1 - sigma_bisf) * qb_isf * c_bi - (q_peripheral_tissue_lymph + q_brain_lymph) * c_l
 

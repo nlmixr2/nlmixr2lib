@@ -201,7 +201,7 @@ Bian_2024_lefamulin_higher_ppb <- function() {
 
     # Absorption -- see the original-ppb companion for the structure.
     lka   <- log(0.686); label("First-order absorption rate constant, immediate route (1/h)")        # theta7, Table S2
-    lka2  <- log(1.34);  label("First-order absorption rate constant, delayed transit route (1/h)")  # theta8, Table S2
+    lktr_depot2  <- log(1.34);  label("First-order absorption rate constant, delayed transit route (1/h)")  # theta8, Table S2
     ltlag <- log(0.124); label("Absorption lag time, both oral routes (h)")                          # theta11 ALAG, Table S2
 
     # Oral bioavailability, carried on the logit scale per Equations
@@ -224,7 +224,7 @@ Bian_2024_lefamulin_higher_ppb <- function() {
 
     # ---- Food effect (multipliers; Equations 7-9) -----------------
     cov_fed_ka     <- 0.0525; label("Fed-state multiplier on ka (unitless)")                         # theta19 Kafed, Table S2
-    cov_fed_ka2    <- 0.513;  label("Fed-state multiplier on ka2 (unitless)")                        # theta17 Ka2fed, Table S2
+    cov_fed_ktr_depot2    <- 0.513;  label("Fed-state multiplier on ka2 (unitless)")                        # theta17 Ka2fed, Table S2
     cov_fed_fdepot <- 0.802;  label("Fed-state multiplier on total oral bioavailability (unitless)") # theta18 Ftot,fed, Table S2
 
     # ================================================================
@@ -290,7 +290,7 @@ Bian_2024_lefamulin_higher_ppb <- function() {
     etalq          ~ 0.064;  label("IIV on CLd1 (variance)")                 # eta3, Table S2 (25.3%CV)
     etalvp         ~ 0.0875; label("IIV on Vp1 (variance)")                  # eta4, Table S2 (29.6%CV)
     etalka         ~ 2.65;   label("IIV on ka (variance)")                   # eta7, Table S2 (162.8%CV)
-    etalka2        ~ 0.264;  label("IIV on ka2 (variance)")                  # eta8, Table S2 (51.4%CV)
+    etalktr_depot2        ~ 0.264;  label("IIV on ka2 (variance)")                  # eta8, Table S2 (51.4%CV)
     etalogitfdepot ~ 0.791;  label("IIV on logit total oral bioavailability (variance)") # eta9, Table S2 (88.9%CV)
     etalogitfrac   ~ 0.716;  label("IIV on logit delayed-route fraction (variance)")     # eta10, Table S2 (87.2%CV)
 
@@ -330,7 +330,7 @@ Bian_2024_lefamulin_higher_ppb <- function() {
     vp2 <- exp(lvp2)
 
     ka   <- exp(lka + etalka)   * (1 - FED + cov_fed_ka  * FED)
-    ka2  <- exp(lka2 + etalka2) * (1 - FED + cov_fed_ka2 * FED)
+    ktr_depot2  <- exp(lktr_depot2 + etalktr_depot2) * (1 - FED + cov_fed_ktr_depot2 * FED)
     tlag <- exp(ltlag)
 
     fdepot_typ <- expit(logitfdepot)
@@ -347,11 +347,11 @@ Bian_2024_lefamulin_higher_ppb <- function() {
 
     # ---- ODE system (Figure 2) ------------------------------------
     d/dt(depot)       <- -ka * depot
-    d/dt(depot2)      <- -ka2 * depot2
-    d/dt(transit1)    <-  ka2 * depot2   - ka2 * transit1
-    d/dt(transit2)    <-  ka2 * transit1 - ka2 * transit2
-    d/dt(transit3)    <-  ka2 * transit2 - ka2 * transit3
-    d/dt(central)     <-  ka * depot + ka2 * transit3 -
+    d/dt(depot2)      <- -ktr_depot2 * depot2
+    d/dt(transit1)    <-  ktr_depot2 * depot2   - ktr_depot2 * transit1
+    d/dt(transit2)    <-  ktr_depot2 * transit1 - ktr_depot2 * transit2
+    d/dt(transit3)    <-  ktr_depot2 * transit2 - ktr_depot2 * transit3
+    d/dt(central)     <-  ka * depot + ktr_depot2 * transit3 -
                           cl * Cu -
                           q  * (Cu - peripheral1 / vp) -
                           q2 * (Cu - peripheral2 / vp2)

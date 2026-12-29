@@ -188,7 +188,7 @@ Desikan_2022_covidVaccine <- function() {
     d_ag     <- fixed(1)        ; label("First-order decay rate of free and bound antigen (day^-1)")             # Table 1 row 'd_Ag'
     d_ab     <- fixed(0.1)      ; label("First-order decay rate of antibody (day^-1)")                            # Table 1 row 'd_Ab'
     lambda_b <- fixed(1)        ; label("Maximum proliferation rate of B cells (day^-1)")                         # Table 1 row 'lambda' (shown as l in the table)
-    phi      <- fixed(100)      ; label("Antigen amount that half-maximally stimulates B-cell proliferation (s)") # Table 1 row 'phi' (shown as f_dose in the table)
+    ec50_proliferation_bcell      <- fixed(100)      ; label("Antigen amount that half-maximally stimulates B-cell proliferation (s)") # Table 1 row 'phi' (shown as f_dose in the table)
     p_ab     <- fixed(0.1)      ; label("Antibody production rate per unit B cell (day^-1)")                      # Table 1 row 'p'
     d_b      <- fixed(log(2)/47); label("First-order decay rate of B cells (day^-1)")                             # Table 1 row 'd_B' = ln(2)/47 (47-day half-life; paper cites Cromer et al. 2021)
 
@@ -278,15 +278,15 @@ Desikan_2022_covidVaccine <- function() {
     #   (agV + agVc), with WU antigen contributing at fraction f_b.
     d/dt(Bc) <- -d_b * Bc + lambda_b * Bc *
                 (agW + agWw + agV + agVv) /
-                (phi + agW + agWw + agV + agVv)                                          # model.m line 41: dx(9)
+                (ec50_proliferation_bcell + agW + agWw + agV + agVv)                                          # model.m line 41: dx(9)
 
     d/dt(Bw) <- -d_b * Bw + lambda_b * Bw *
                 (agW + agWc + f_b * agV + f_b * agVc) /
-                (phi + agW + agWc + f_b * agV + f_b * agVc)                              # model.m line 42: dx(10)
+                (ec50_proliferation_bcell + agW + agWc + f_b * agV + f_b * agVc)                              # model.m line 42: dx(10)
 
     d/dt(Bv) <- -d_b * Bv + lambda_b * Bv *
                 (agV + agVc + f_b * agW + f_b * agWc) /
-                (phi + agV + agVc + f_b * agW + f_b * agWc)                              # model.m line 43: dx(11)
+                (ec50_proliferation_bcell + agV + agVc + f_b * agW + f_b * agWc)                              # model.m line 43: dx(11)
 
     # -------- Antibody dynamics --------
     # Each antibody pool is decayed first-order at d_ab (10-day half-

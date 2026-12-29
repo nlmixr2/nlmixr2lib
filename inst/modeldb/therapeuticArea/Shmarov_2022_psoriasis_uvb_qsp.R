@@ -53,7 +53,7 @@ Shmarov_2022_psoriasis_uvb_qsp <- function() {
     "d20",
     "ddesq",
     "abase",
-    "a20",
+    "kdeg_apoptotic_cells",
     "dcvm",
     "dckp",
     "dcact",
@@ -213,7 +213,7 @@ Shmarov_2022_psoriasis_uvb_qsp <- function() {
     d20 <- fixed(5.05e-07); label("Differentiation-limiting factor, printed as d^-p (mm^2/(cells*day))") # Table 1 'd20' = 5.05e-07
     ddesq <- fixed(0.0047529); label("Desquamation rate constant (1/day)") # Table 1 'ddesq' = 0.0047529
     abase <- fixed(0.0036); label("Basal apoptosis rate (1/day)") # Table 1 'abase' = 0.0036
-    a20 <- fixed(36); label("Degradation rate of apoptotic cells (1/day)") # Table 1 'a20' = 36
+    kdeg_apoptotic_cells <- fixed(36); label("Degradation rate of apoptotic cells (1/day)") # Table 1 'a20' = 36
     dcvm <- fixed(6000); label("Maximum GF-driven activation rate of DC per mm^2 (cells/day)") # Table 1 'dcvm' = 6000
     dckp <- fixed(3e12); label("Dissociation constant in the Hill term for DC, GF arbitrary units to the power n (unitless)") # Table 1 'dckp' = 3 x 10^12 (SBML t_kp = 3000000000000)
     dcact <- fixed(1880); label("Basal activation rate of DC per mm^2 (cells/day)") # Table 1 'dcact' = 1880
@@ -266,7 +266,7 @@ Shmarov_2022_psoriasis_uvb_qsp <- function() {
     d/dt(il17_22) <- il172 * t_cells - il1720 * il17_22
     d/dt(t_cells) <- t2 * il23 - t20 * t_cells - apo_t
     d/dt(growth_factor) <- sc2gf * stem_cells + ta2gf * ta_cells - gf20 * growth_factor
-    d/dt(apoptotic_cells) <- apo_sc + apo_ta + apo_d + apo_dc + apo_t - a20 * apoptotic_cells
+    d/dt(apoptotic_cells) <- apo_sc + apo_ta + apo_d + apo_dc + apo_t - kdeg_apoptotic_cells * apoptotic_cells
     d/dt(tnf) <- tnf2 * t_cells - tnf20 * tnf
     d/dt(il23) <- il232 * dendritic_cells - il2320 * il23
 

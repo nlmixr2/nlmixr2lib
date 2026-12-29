@@ -54,8 +54,10 @@ Phan_2024_bamlanivimab_innate_qsp <- function() {
     "le20",
     "logitbeta_ratio",
     "lsigma_adapt",
-    "lt0",
-    "lt_adapt"
+    "ltarget0",
+    "lt_adapt",
+    "lk_target_refractory",
+    "lk_refractory_target"
   )
 
   units <- list(
@@ -171,11 +173,11 @@ Phan_2024_bamlanivimab_innate_qsp <- function() {
     label("Virus production and sampling rate per productively infected cell pi (copies/mL/day)") # Supplement Table C: pi = 1102.28 (innate immune response model)
     lkel_virus <- fixed(log(10))
     label("Free-virus clearance rate c (1/day)") # Methods 'Population fitting' and Supplement Table C: c = 10 per day, fixed
-    lphi <- log(7.9e-7)
+    lk_target_refractory <- log(7.9e-7)
     label("Conversion rate of target to refractory cells per infected cell phi (1/(cells*day))") # Supplement Table C: phi = 7.9 x 10^-7 (Results text quotes 8.1 x 10^-7)
-    lrho <- log(5.30e-2)
+    lk_refractory_target <- log(5.30e-2)
     label("Reversion rate of refractory to target cells rho (1/day)") # Supplement Table C: rho = 5.30 x 10^-2; Results text: rho = 0.053 /day
-    lt0 <- fixed(log(8e7))
+    ltarget0 <- fixed(log(8e7))
     label("Initial target cells T(0) (cells)") # Methods 'Population fitting': T(0) = 8 x 10^7 cells
     le10 <- fixed(log(1))
     label("Initial BAM-sensitive eclipse cells E1(0) (cells)") # Methods 'Population fitting': E1(0) = 1 cell
@@ -205,8 +207,8 @@ Phan_2024_bamlanivimab_innate_qsp <- function() {
     etalogitbeta_ratio ~ fixed(0)
     etaldelta ~ fixed(0)
     etalp_virus ~ fixed(0)
-    etalphi ~ fixed(0)
-    etalrho ~ fixed(0)
+    etalk_target_refractory ~ fixed(0)
+    etalk_refractory_target ~ fixed(0)
     etale20 ~ fixed(0)
     etalsigma_adapt ~ fixed(0)
     etalt_adapt ~ fixed(0)
@@ -226,9 +228,9 @@ Phan_2024_bamlanivimab_innate_qsp <- function() {
     ktr_eclipse <- exp(lktr_eclipse)
     p_virus <- exp(lp_virus + etalp_virus)
     kel_virus <- exp(lkel_virus)
-    phi <- exp(lphi + etalphi)
-    rho <- exp(lrho + etalrho)
-    T0 <- exp(lt0)
+    k_target_refractory <- exp(lk_target_refractory + etalk_target_refractory)
+    k_refractory_target <- exp(lk_refractory_target + etalk_refractory_target)
+    T0 <- exp(ltarget0)
     E10 <- exp(le10)
     E20 <- exp(le20 + etale20)
     sigma_adapt <- exp(lsigma_adapt + etalsigma_adapt)
@@ -261,10 +263,10 @@ Phan_2024_bamlanivimab_innate_qsp <- function() {
 
     # Eq. 7: interferon (proportional to I1 + I2) moves target cells into
     # the refractory state, from which they revert at rate rho.
-    to_refractory <- phi * (infected_sensitive + infected_resistant) * target
+    to_refractory <- k_target_refractory * (infected_sensitive + infected_resistant) * target
     d/dt(target) <- -beta1 * virus_sensitive * target -
-      beta2 * virus_resistant * target - to_refractory + rho * refractory
-    d/dt(refractory) <- to_refractory - rho * refractory
+      beta2 * virus_resistant * target - to_refractory + k_refractory_target * refractory
+    d/dt(refractory) <- to_refractory - k_refractory_target * refractory
     # Eq. 2
     d/dt(eclipse_sensitive) <- beta1 * virus_sensitive * target - ktr_eclipse * eclipse_sensitive
     d/dt(eclipse_resistant) <- beta2 * virus_resistant * target - ktr_eclipse * eclipse_resistant

@@ -119,7 +119,7 @@ Zhang_2025_obesity_renal_clearance <- function() {
   )
 
   paper_specific_parameters <- c(
-    "hr",
+    "heart_rate",
     "ptcpgk"
   )
 
@@ -153,7 +153,7 @@ Zhang_2025_obesity_renal_clearance <- function() {
     # CLint_ATS * PTCPGK * KW is in mL/min, which reproduces Table S2.
     ptcpgk <- fixed(99.4)
     label("Proximal tubule cells per gram kidney, PTCPGK; as printed; see the vignette (cells/g)") # Supplement section 2: PTCPGK 99.4 (Simcyp V22), unaltered across BMI
-    hr <- fixed(80)
+    heart_rate <- fixed(80)
     label("Heart rate (beats/min)") # Berton 2022 Table 1: HR truncated normal, mu = 80 (min 60, max 100); heart rate does not change with obesity
     bmi_nw <- fixed(20)
     label("BMI of the normal-weight reference subject for the fu scaling (kg/m^2)") # Methods: normal-weight subject BMI 20 kg/m2; Supplement Eq. 1 PP normal weight
@@ -187,7 +187,7 @@ Zhang_2025_obesity_renal_clearance <- function() {
     # fraction as a fraction, as in the printed GFR equation; this gives
     # the printed cardiac outputs (5.86 to 8.96 L/min).
     blood_wt <- 2.58 + 0.057 * bw - 0.061 * ffat
-    co <- hr * (43.13 + 12.96 * blood_wt) * (0.65 - 0.0018 * BMI) / 1000
+    co <- heart_rate * (43.13 + 12.96 * blood_wt) * (0.65 - 0.0018 * BMI) / 1000
     # Renal blood flow (L/min); the renal share of cardiac output is in percent.
     qr <- (20.57 - 1.76 * SEXF) * co / 100
     hsa <- 47.58 - 0.16 * BMI

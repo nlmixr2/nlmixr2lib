@@ -33,10 +33,10 @@ Ibarra_2021_enterogastric_drugB <- function() {
   dosing <- c("central", "gut_lumen")
 
   paper_specific_parameters <- c(
-    "lkh",
+    "lkel_liver",
     "lkhc",
-    "lksc",
-    "lksh"
+    "lk_int_stomach_central",
+    "lk_int_stomach_liver"
   )
 
   compartmentData <- list(
@@ -103,50 +103,50 @@ Ibarra_2021_enterogastric_drugB <- function() {
   ini({
     # All typical values are author-chosen constants for a hypothetical drug, so they are fixed().
     lvc <- fixed(log(10)); label("Central volume of distribution Vc (L)") # Supplementary Table Ib caption: central volume set to 10 L; R script V1 <- 10
-    lkh <- fixed(log(5)); label("Hepatic elimination (metabolism) rate constant from the hepatocyte, kh (1/h)") # Supplementary Table Ib drug B kh = 5 1/h
-    lkg <- fixed(log(0.5)); label("Intestinal elimination (gut-wall metabolism plus faecal excretion) rate constant, kg (1/h)") # Supplementary Table Ib drug B kg = 0.5 1/h
-    lkr <- fixed(log(0.15)); label("Renal elimination rate constant from central, kr (1/h)") # Supplementary Table Ib drug B kr = 0.15 1/h
+    lkel_liver <- fixed(log(5)); label("Hepatic elimination (metabolism) rate constant from the hepatocyte, kh (1/h)") # Supplementary Table Ib drug B kh = 5 1/h
+    lkel_gut_lumen <- fixed(log(0.5)); label("Intestinal elimination (gut-wall metabolism plus faecal excretion) rate constant, kg (1/h)") # Supplementary Table Ib drug B kg = 0.5 1/h
+    lkel_renal <- fixed(log(0.15)); label("Renal elimination rate constant from central, kr (1/h)") # Supplementary Table Ib drug B kr = 0.15 1/h
     lka <- fixed(log(1.5)); label("Absorption (and reabsorption) rate constant, gut to central, ka (1/h)") # Supplementary Table Ib drug B ka = 1.5 1/h
     lkch <- fixed(log(1)); label("Central to hepatocyte transfer rate constant, kch (1/h)") # Supplementary Table Ib drug B kch = 1 1/h
     lkhc <- fixed(log(1.5)); label("Hepatocyte to central transfer rate constant, khc (1/h)") # Supplementary Table Ib drug B khc = 1.5 1/h
     lkcg <- fixed(log(0.2)); label("Central to gut (basolateral enterocyte uptake) transfer rate constant, kcg (1/h)") # Supplementary Table Ib drug B kcg = 0.2 1/h
     lkgh <- fixed(log(1)); label("Gut to hepatocyte transfer via portal venous blood, kgh (1/h)") # Supplementary Table Ib drug B kgh = 1 1/h
     lks <- fixed(log(0.5)); label("Gastric secretion rate constant, parietal cells to stomach lumen, ks (1/h)") # Supplementary Table Ib drug B ks = 0.5 1/h
-    lksc <- fixed(log(0.5)); label("Parietal cell to central transfer rate constant, ksc (1/h)") # Supplementary Table Ib drug B ksc = 0.5 1/h
-    lkcs <- fixed(log(1.5)); label("Central to parietal cell transfer rate constant, kcs (1/h)") # Supplementary Table Ib drug B kcs = 1.5 1/h; printed value kept, but main-text Table 3 (CLh 8.6, CLg 0.43, Vss 14.3) is reproduced only with 0.15, as for drugs A and C -- see vignette
-    lksh <- fixed(log(0.1)); label("Parietal cell to hepatocyte transfer via the gastric vein, ksh (1/h)") # Supplementary Table Ib drug B ksh = 0.1 1/h
+    lk_int_stomach_central <- fixed(log(0.5)); label("Parietal cell to central transfer rate constant, ksc (1/h)") # Supplementary Table Ib drug B ksc = 0.5 1/h
+    lk_central_int_stomach <- fixed(log(1.5)); label("Central to parietal cell transfer rate constant, kcs (1/h)") # Supplementary Table Ib drug B kcs = 1.5 1/h; printed value kept, but main-text Table 3 (CLh 8.6, CLg 0.43, Vss 14.3) is reproduced only with 0.15, as for drugs A and C -- see vignette
+    lk_int_stomach_liver <- fixed(log(0.1)); label("Parietal cell to hepatocyte transfer via the gastric vein, ksh (1/h)") # Supplementary Table Ib drug B ksh = 0.1 1/h
     lkrel <- fixed(log(50)); label("Stomach emptying rate constant during a release window (1/h)") # Supplementary R script Bb <- 50 (parameter B); Mlxtran Relgb*B*Agb
     ltmeal <- fixed(log(8)); label("Interval from the end of one release window to the start of the next (h)") # Supplementary R script d1 <- 8; Methods Assumptions: meal intakes every 8 h
     ldurrel <- fixed(log(0.2)); label("Duration of each stomach release window (h)") # Supplementary R script d2 <- 0.2
 
     # IIV: log-normal; Supplementary Table Ib lists the standard deviation of each log-normal rate constant, entered as variance = SD^2.
-    etalkh ~ 0.04 # Supplementary Table Ib drug B kh SD 0.2
-    etalkg ~ 0.04 # Supplementary Table Ib drug B kg SD 0.2
-    etalkr ~ 0.04 # Supplementary Table Ib drug B kr SD 0.2
+    etalkel_liver ~ 0.04 # Supplementary Table Ib drug B kh SD 0.2
+    etalkel_gut_lumen ~ 0.04 # Supplementary Table Ib drug B kg SD 0.2
+    etalkel_renal ~ 0.04 # Supplementary Table Ib drug B kr SD 0.2
     etalka ~ 0.09 # Supplementary Table Ib drug B ka SD 0.3
     etalkch ~ 0.01 # Supplementary Table Ib drug B kch SD 0.1
     etalkhc ~ 0.01 # Supplementary Table Ib drug B khc SD 0.1
     etalkcg ~ 0.01 # Supplementary Table Ib drug B kcg SD 0.1
     etalkgh ~ 0.01 # Supplementary Table Ib drug B kgh SD 0.1
     etalks ~ 1 # Supplementary Table Ib drug B ks SD 1
-    etalksc ~ 0.01 # Supplementary Table Ib drug B ksc SD 0.1
-    etalkcs ~ 0.01 # Supplementary Table Ib drug B kcs SD 0.1
-    etalksh ~ 0.01 # Supplementary Table Ib drug B ksh SD 0.1
+    etalk_int_stomach_central ~ 0.01 # Supplementary Table Ib drug B ksc SD 0.1
+    etalk_central_int_stomach ~ 0.01 # Supplementary Table Ib drug B kcs SD 0.1
+    etalk_int_stomach_liver ~ 0.01 # Supplementary Table Ib drug B ksh SD 0.1
   })
   model({
     vc <- exp(lvc)
-    kh <- exp(lkh + etalkh)
-    kg <- exp(lkg + etalkg)
-    kr <- exp(lkr + etalkr)
+    kel_liver <- exp(lkel_liver + etalkel_liver)
+    kel_gut_lumen <- exp(lkel_gut_lumen + etalkel_gut_lumen)
+    kel_renal <- exp(lkel_renal + etalkel_renal)
     ka <- exp(lka + etalka)
     kch <- exp(lkch + etalkch)
     khc <- exp(lkhc + etalkhc)
     kcg <- exp(lkcg + etalkcg)
     kgh <- exp(lkgh + etalkgh)
     ks <- exp(lks + etalks)
-    ksc <- exp(lksc + etalksc)
-    kcs <- exp(lkcs + etalkcs)
-    ksh <- exp(lksh + etalksh)
+    k_int_stomach_central <- exp(lk_int_stomach_central + etalk_int_stomach_central)
+    k_central_int_stomach <- exp(lk_central_int_stomach + etalk_central_int_stomach)
+    k_int_stomach_liver <- exp(lk_int_stomach_liver + etalk_int_stomach_liver)
     krel <- exp(lkrel)
     tmeal <- exp(ltmeal)
     durrel <- exp(ldurrel)
@@ -165,11 +165,11 @@ Ibarra_2021_enterogastric_drugB <- function() {
 
     # Equations 5-9 of Ibarra 2021 with s(t) = relopen * krel * stomach
     # (Supplementary Mlxtran: Relst * B * Ajg).
-    d/dt(central) <- ka * gut_lumen + khc * liver + ksc * int_stomach - (kch + kcg + kcs + kr) * central
-    d/dt(liver) <- kch * central + kgh * gut_lumen + ksh * int_stomach - (khc + kh) * liver
-    d/dt(int_stomach) <- kcs * central - (ksc + ksh + ks) * int_stomach
+    d/dt(central) <- ka * gut_lumen + khc * liver + k_int_stomach_central * int_stomach - (kch + kcg + k_central_int_stomach + kel_renal) * central
+    d/dt(liver) <- kch * central + kgh * gut_lumen + k_int_stomach_liver * int_stomach - (khc + kel_liver) * liver
+    d/dt(int_stomach) <- k_central_int_stomach * central - (k_int_stomach_central + k_int_stomach_liver + ks) * int_stomach
     d/dt(stomach) <- ks * int_stomach - relopen * krel * stomach
-    d/dt(gut_lumen) <- kcg * central + relopen * krel * stomach - (ka + kgh + kg) * gut_lumen
+    d/dt(gut_lumen) <- kcg * central + relopen * krel * stomach - (ka + kgh + kel_gut_lumen) * gut_lumen
 
     Cc <- central / vc
   })

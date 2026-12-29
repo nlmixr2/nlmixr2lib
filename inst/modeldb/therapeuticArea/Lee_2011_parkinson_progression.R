@@ -127,7 +127,7 @@ Lee_2011_parkinson_progression <- function() {
     beta1  <- -0.30      ; label("Active-drug additional effect on disease-progression slope; UPDRS units (1/month)")
     # Lee 2011 Table II TEMPO 'beta_1 (drug effect on slope)' = -0.30 (posterior SD 0.11). Negative -> active drug slows progression.
 
-    gamma0 <- 1.12       ; label("Placebo asymptotic short-term symptomatic dip; UPDRS units (unitless)")
+    emax_placebo <- 1.12       ; label("Placebo asymptotic short-term symptomatic dip; UPDRS units (unitless)")
     # Lee 2011 Table II TEMPO 'gamma_0 (placebo on symptomatic effect)' = 1.12 (posterior SD 0.48). Positive -> placebo arm exhibits early-on symptomatic benefit that decays toward the long-run disease-progression slope.
 
     gamma1 <- 1.61       ; label("Active-drug additional asymptotic short-term symptomatic dip; UPDRS units (unitless)")
@@ -168,7 +168,7 @@ Lee_2011_parkinson_progression <- function() {
     # an additive per-subject random effect (etaslope / etasymeff) on
     # the linear scale.
     slope  <- slope_time  + beta1  * ON_TREATMENT + etaslope
-    symeff <- gamma0 + gamma1 * ON_TREATMENT + etasymeff
+    symeff <- emax_placebo + gamma1 * ON_TREATMENT + etasymeff
     ke0    <- exp(lke0)
 
     # Predicted change from baseline in total UPDRS score at study

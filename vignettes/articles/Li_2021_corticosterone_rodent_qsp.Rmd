@@ -124,7 +124,7 @@ nominal one (Figure 6). In the packaged model a virtual individual is a set of
 | Core clock `v1bm` ... `k7dm` | Becker-Weimann constants x 1.02 | Table 1 rows 1-27 (rounded); exact products from `nominal.m` |
 | `vc2`, `ce` | 1.0126, 3.0919 | Table 1 rows 33-34 (1.01, 3); exact values from `nominal.m` |
 | Shell clock `v1be` ... `k7de` | Becker-Weimann constants x 1.036 | `nominal.m`; Table 1 rows 30-54 print these x about 1.14 |
-| `pe` | 8 | `nominal.m` (Table 1 row 35 prints 9) |
+| `hill_inhibition_shell_per_cry` | 8 | `nominal.m` (Table 1 row 35 prints 9) |
 | `sc1` ... `sc7` | 1.1, 1.1, 1.05, 1.1, 1.1, 1.1, 1.1 | `nominal.m` only |
 | `kvs2`, `kdv2`, `vcoe`, `hill_avp` | 1, 1, 0.85, 3 | Table 1 rows 55, 56, 61, 62 |
 | HPA `ksyn_crh` ... `km_cort` | 0.3819 ... 0.1807 | Table 1 rows 57-69 (rounded); full precision from `nominal.m` vectors `k`, `k2` |
@@ -535,7 +535,7 @@ the authors' own per-individual outputs above confirms the choice.
 * **`kon` (Table 1 row 74):** printed 0.03 L/nmol/h; the code uses 0.00329.
   With 0.03 the HPA axis collapses to a low-amplitude 12.5 h oscillation and
   corticosterone peaks at ZT 9.5, contradicting Figure 2.
-* **`pe` (Table 1 row 35):** printed 9; the code uses `pe = po = 8`, the same
+* **`hill_inhibition_shell_per_cry` (Table 1 row 35):** printed 9; the code uses `pe = po = 8`, the same
   as the core. With 9 the uncoupled shell period moves further from the printed
   21.2 h.
 * **Eq. 24:** printed loss `f_receptor_recycled * k_nuclear_recycling * DR(N)`; the code removes nuclear

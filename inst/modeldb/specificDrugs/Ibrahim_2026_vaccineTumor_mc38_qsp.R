@@ -79,11 +79,11 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
     "hl_uptake",
     "immune_lit",
     "kapd",
-    "kat",
+    "k_death_cd8",
     "ket_mult",
     "kmab",
     "kmt_mult",
-    "knt",
+    "k_turnover_naive_t_cell",
     "koni_mhc",
     "kpep50",
     "lab50",
@@ -366,7 +366,7 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
     lkd_tc <- log(0.0119147); label("Slope of T-cell-induced shrinkage kd,MC38, deposited value divided by 24 and 1e6 in model (1/day/cell)") # MC38model.txt THETA(3) = 0.0119147 (/24/1e6); Table 1 kd,MC38 = 0.0119e-6
     lresistn2 <- log(4.65332); label("Exponential decay of female natural death lambda_sup,MC38, deposited value divided by 24 and 1e3 in model (1/day)") # MC38model.txt THETA(4) = 4.65332 (/24/1e3); Table 1 lambda_sup,female = 0.00465
     lkdn2 <- log(0.332434); label("Female natural tumor death rate kd,nat,MC38,female (1/day)") # MC38model.txt THETA(5) = 0.332434; Table 1 = 0.332
-    ltmax <- log(47.4949); label("Maximum carrying capacity TSMC38,ss, stored value multiplied by 1e6 in model (mm^3)") # MC38model.txt THETA(6) = 47.4949 (x1e6); Table 1 TSMC38,ss = 47.5e6
+    ltsmax <- log(47.4949); label("Maximum carrying capacity TSMC38,ss, stored value multiplied by 1e6 in model (mm^3)") # MC38model.txt THETA(6) = 47.4949 (x1e6); Table 1 TSMC38,ss = 47.5e6
     lkdt_ab <- log(0.362589); label("Maximum persistent BiAb-induced shrinkage rate kd,per,BiAb (1/day)") # MC38model.txt THETA(7) = 0.362589; Table 1 kd,per,BiAb = 0.363
     lab50 <- log(17.9492); label("In-situ T-cells for half-maximal persistent shrinkage TEM50,tum (cells)") # MC38model.txt THETA(8) = 17.9492; Table 1 TEM50,tum = 17.0
     lke0_pep <- log(0.285659); label("Free-peptide effect delay rate ke0,Ag,MC38 (1/day)") # MC38model.txt THETA(9) = 0.285659; Table 1 ke0,Ag,MC38 = 0.286
@@ -410,8 +410,8 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
     # Fixed T-cell dynamics constants (CD8+; MC38model.txt $PK)
     # ---------------------------------------------------------------------
     frc_mem <- fixed(0.1); label("Fraction of effector cells differentiating to central memory (fraction)") # MC38model.txt FRC_M = 0.1
-    knt <- fixed(0.0029); label("Naive T-cell turnover rate, deposited value divided by 24 in model (1/day)") # MC38model.txt KNT = 0.0029/24
-    kat <- fixed(0.022); label("CD8+ T-cell activation-linked death scale, deposited value divided by 24 in model (1/day)") # MC38model.txt KAT (CD8) = 0.022/24
+    k_turnover_naive_t_cell <- fixed(0.0029); label("Naive T-cell turnover rate, deposited value divided by 24 in model (1/day)") # MC38model.txt KNT = 0.0029/24
+    k_death_cd8 <- fixed(0.022); label("CD8+ T-cell activation-linked death scale, deposited value divided by 24 in model (1/day)") # MC38model.txt KAT (CD8) = 0.022/24
     ket_mult <- fixed(2.02); label("Effector-memory death-rate multiple of KAT (unitless)") # MC38model.txt KET = 2.02*KAT
     kmt_mult <- fixed(0.2); label("Central-memory death-rate multiple of KAT (unitless)") # MC38model.txt KMT = 0.2*KAT
     kapd <- fixed(0.62754); label("CD8+ activation/proliferation/differentiation rate, deposited value divided by 24 in model (1/day)") # MC38model.txt KAPD (CD8) = 0.62754/24
@@ -436,7 +436,7 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
     etalkd_tc ~ 23.3241 # MC38model.txt $OMEGA 3 IIV KD_TC
     etalresistn2 ~ 1.62473 # MC38model.txt $OMEGA 4 IIV RESISTN2
     etalkdn2 ~ 0.0732687 # MC38model.txt $OMEGA 5 IIV KDN2
-    etaltmax ~ fixed(0.000625) # MC38model.txt $OMEGA 6 FIX
+    etaltsmax ~ fixed(0.000625) # MC38model.txt $OMEGA 6 FIX
     etalkdt_ab ~ 13.692 # MC38model.txt $OMEGA 7 IIV KD_AB
     etalab50 ~ fixed(0.000625) # MC38model.txt $OMEGA 8 FIX
     etalke0_pep ~ fixed(0.000625) # MC38model.txt $OMEGA 9 FIX
@@ -460,7 +460,7 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
     kdTc <- exp(lkd_tc + etalkd_tc) / 24 / 1e6
     resistn2 <- exp(lresistn2 + etalresistn2) / 24 / 1e3
     kdn2 <- exp(lkdn2 + etalkdn2) / 24
-    tmax <- exp(ltmax + etaltmax) * 1e6
+    tsmax <- exp(ltsmax + etaltsmax) * 1e6
     kdtAb <- exp(lkdt_ab + etalkdt_ab) / 24
     ab50 <- exp(lab50 + etalab50)
     ke0Pep <- exp(lke0_pep + etalke0_pep) / 24
@@ -501,8 +501,8 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
     kapc <- log(2) / hl_apc
     kmhcOff <- kd_mhc * (koni_mhc / 24)
 
-    kntH <- knt / 24
-    katH <- kat / 24
+    kntH <- k_turnover_naive_t_cell / 24
+    katH <- k_death_cd8 / 24
     ket <- ket_mult * katH
     kmt <- kmt_mult * katH
     kapdH <- kapd / 24
@@ -642,12 +642,12 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
     tumVehRatio <- (tv / tvVeh)^coeffVeh
     naturalDeath <- kdn * exp(-resistn * t)
 
-    d/dt(tumor) <- kgrow * tumor * log(tmax / tv) * tumVehRatio -
+    d/dt(tumor) <- kgrow * tumor * log(tsmax / tv) * tumVehRatio -
       (naturalDeath + tumEff + tumDelAb + tumDirAb) * tumor
     d/dt(tcellDelay) <- ke0Tc * (totTc * pepPot - tcellDelay * tumTc)
     d/dt(abDelay) <- kinDelAb
     d/dt(pepDelay) <- ke0Pep * (totPep - pepDelay)
-    d/dt(tumorVeh) <- kgrow * tumorVeh * log(tmax / tvVeh) - naturalDeath * tumorVeh
+    d/dt(tumorVeh) <- kgrow * tumorVeh * log(tsmax / tvVeh) - naturalDeath * tumorVeh
 
     tumor(0) <- ts0
     tumorVeh(0) <- ts0

@@ -149,7 +149,7 @@ shared_trace <- tibble::tribble(
   "beta",         "beta_inf",      "8.88e-8",    "mL/(virions*day)",    "SI Table S9 (Rong 2010, Ref. 8; prints mL day^-1); fixed",
   "delta",        "delta_inf",     "0.14",       "1/day",               "SI Table S9 (Neumann 1998, Ref. 7); fixed in Cure/Full models",
   "w",            "w_drug",        "0.49",       "1/day",               "SI Table S9 (Brainard 2010, Ref. 10); fixed",
-  "Treatment",    "t_treat",       "7",          "day",                 "Methods Eqs. 4 and 8: max(t - 7, 0); fixed",
+  "Treatment",    "t_stop_grazoprevir",       "7",          "day",                 "Methods Eqs. 4 and 8: max(t - 7, 0); fixed",
   "r_1",          "r_s1",          "1",          "unitless",            "Methods: baseline strain fitness r1 = 1; fixed",
   "d/dt(T)",      "target",        "Eq. 5",      "cells/(mL*day)",      "Methods Eq. 5 (p. E7146)",
   "d/dt(I_i)",    "infected_si",   "Eq. 6, 9",   "cells/(mL*day)",      "Methods Eqs. 6 and 9 (p. E7146)",

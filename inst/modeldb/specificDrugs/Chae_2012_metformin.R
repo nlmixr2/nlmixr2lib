@@ -58,7 +58,7 @@ Chae_2012_metformin <- function() {
     cov_crcl_cl <- 0.782; label("Power exponent of (CRCL/106.5) on CL/F (unitless)") # Chae 2012 p.819 final-PK equation
 
     # Structural PD parameters (Chae 2012 Table 2; signal-transduction model).
-    ltau   <- log(0.50); label("Mean transit time of each PD transit compartment tau (h)") # Chae 2012 Table 2 (RSE 2.97%)
+    lmtt_signal_transit   <- log(0.50); label("Mean transit time of each PD transit compartment tau (h)") # Chae 2012 Table 2 (RSE 2.97%)
     lemax  <- log(19.8); label("Maximum stimulation Emax driving DR; % change in glucose (%)") # Chae 2012 Table 2 (RSE 3.17%)
     lec50  <- log(3.68); label("EC50 driving DR (ug/mL)")                       # Chae 2012 Table 2 (RSE 3.89%)
     hill  <- 0.55; label("Hill coefficient r on Cp in DR (unitless)")     # Chae 2012 Table 2 (RSE 9.05%)
@@ -89,7 +89,7 @@ Chae_2012_metformin <- function() {
     ka   <- exp(lka)
     cl   <- exp(lcl + etalcl) * (CRCL / 106.5)^cov_crcl_cl
     vc   <- exp(lvc + etalvc)
-    tau  <- exp(ltau)
+    mtt_signal_transit  <- exp(lmtt_signal_transit)
     emax <- exp(lemax)
     ec50 <- exp(lec50)
     hill_i <- hill * exp(etahill)
@@ -111,9 +111,9 @@ Chae_2012_metformin <- function() {
     # negative, where the non-integer Hill power is NaN.
     cc_pos <- max(Cc, 0)
     DR <- (emax * cc_pos^hill_i) / (ec50^hill_i + cc_pos^hill_i)
-    d/dt(transit1) <- (DR       - transit1) / tau
-    d/dt(transit2) <- (transit1 - transit2) / tau
-    d/dt(transit3) <- (transit2 - transit3) / tau
+    d/dt(transit1) <- (DR       - transit1) / mtt_signal_transit
+    d/dt(transit2) <- (transit1 - transit2) / mtt_signal_transit
+    d/dt(transit3) <- (transit2 - transit3) / mtt_signal_transit
     pctEffect <- transit3
 
     # 5. Residual error

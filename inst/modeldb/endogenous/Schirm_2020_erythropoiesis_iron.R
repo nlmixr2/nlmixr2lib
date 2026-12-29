@@ -136,7 +136,8 @@ Schirm_2020_erythropoiesis_iron <- function() {
     "k_cyclodox_MEB",
     "k_cyclodox_RET",
     "HEP_inflam",
-    "DIET_FRAC"
+    "DIET_FRAC",
+    "cycle_duration_stem_cell"
   )
 
   units <- list(
@@ -616,7 +617,7 @@ Schirm_2020_erythropoiesis_iron <- function() {
     # ===================================================================
     # Cell-kinetic parameters (Supp. Table S5)
     # ===================================================================
-    tau <- fixed(8); label("Table S5 'tauS' (h); stem-cell cycle duration (h)")
+    cycle_duration_stem_cell <- fixed(8); label("Table S5 'tauS' (h); stem-cell cycle duration (h)")
     pdelta <- fixed(0.1); label("Table S5 'pd'; stem-cell self-renewal amplitude (unitless)")
     S_a_min <- fixed(0.01); label("Table S5 'amin S' (fraction)")
     S_a_nor <- fixed(0.15); label("Table S5 'anor S' (fraction)")
@@ -749,7 +750,7 @@ Schirm_2020_erythropoiesis_iron <- function() {
     HEP_0 <- 1 # Table S8 'HEP0'
 
     # --- cell-lineage steady-state amplification chain (paper Eq. S5) ---
-    Csout_nor <- S_a_nor / tau
+    Csout_nor <- S_a_nor / cycle_duration_stem_cell
     BE_A_nor_in <- (BE_A_nor - 1) / (log(BE_A_nor) / log(2))
     CBE_nor <- alpha_E * Csout_nor * BE_A_nor_in * BE_T_nor / BE_a_nor
     CBEout_nor <- alpha_E * Csout_nor * BE_A_nor
@@ -917,8 +918,8 @@ Schirm_2020_erythropoiesis_iron <- function() {
     # ===================================================================
     # Erythropoietic cell lineage
     # ===================================================================
-    Csout <- 2 * (1 - p) * Cs * S_a / tau
-    d/dt(Cs) <- (2 * p - 1) * Cs * S_a / tau - Ksis * Cs
+    Csout <- 2 * (1 - p) * Cs * S_a / cycle_duration_stem_cell
+    d/dt(Cs) <- (2 * p - 1) * Cs * S_a / cycle_duration_stem_cell - Ksis * Cs
 
     d/dt(CBE) <- alpha_E * Csout * BE_A_in - CBE * BE_a / BE_T - CBE * Ksi_BE
     CBEout <- BE_A_out * CBE * BE_a / BE_T

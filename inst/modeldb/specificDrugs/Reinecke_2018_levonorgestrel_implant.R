@@ -124,7 +124,7 @@ Reinecke_2018_levonorgestrel_implant <- function() {
 
     lrbase_shbg <- fixed(log(51.5))    ; label("Baseline SHBG serum concentration SBL at 66 kg (nmol/L)")            # Table S2, final implant model, SBL = 51.5, fixed to the comprehensive SBL_IUS (footnote g)
     lkout_shbg  <- fixed(log(0.00313)) ; label("First-order elimination rate constant of SHBG KOUT (1/h)")           # Table S2, final comprehensive model, KOUT = 0.00313; fixed here (footnote i)
-    ltau        <- fixed(log(13.7))    ; label("Delay time constant tau of the levonorgestrel effect on SHBG (h)")   # Table S2, final comprehensive model, tau = 13.7; fixed here (footnote i)
+    lmtt_effect        <- fixed(log(13.7))    ; label("Delay time constant tau of the levonorgestrel effect on SHBG (h)")   # Table S2, final comprehensive model, tau = 13.7; fixed here (footnote i)
     lri         <- fixed(log(0.232))   ; label("Linear inhibition factor RI of SHBG synthesis by delayed LNG (L/nmol)") # Table S2, final comprehensive model, R_I = 0.232; fixed here (footnote i)
 
     cov_wt_cl         <- fixed( 0.823)   ; label("Body-weight power exponent on clearance, (WT/66)^cov_wt_cl (unitless)")                 # Table S2, final implant model, C_WGHT,CL = 0.823, fixed to the comprehensive value (footnote g)
@@ -176,7 +176,7 @@ Reinecke_2018_levonorgestrel_implant <- function() {
     k23 <- q / vc
     k32 <- q / vp
 
-    tau        <- exp(ltau)
+    mtt_effect        <- exp(lmtt_effect)
     ri         <- exp(lri)
     rbase_shbg <- exp(lrbase_shbg + cov_wt_rbase_shbg * log(WT / wtRef))
     kout_shbg  <- exp(lkout_shbg)
@@ -212,7 +212,7 @@ Reinecke_2018_levonorgestrel_implant <- function() {
     d/dt(depot)       <- -input1 - input2
     d/dt(central)     <-  fdepot * (input1 + input2) - (k20 + k23) * fuLNG * central + k32 * peripheral1
     d/dt(peripheral1) <-  k23 * fuLNG * central - k32 * peripheral1
-    d/dt(effect)      <- (1 / tau) * A3nM - (1 / tau) * effect
+    d/dt(effect)      <- (1 / mtt_effect) * A3nM - (1 / mtt_effect) * effect
     d/dt(shbg)        <-  kin_shbg * (1 - inh) - kout_shbg * shbg
 
     shbg(0) <- rbase_shbg

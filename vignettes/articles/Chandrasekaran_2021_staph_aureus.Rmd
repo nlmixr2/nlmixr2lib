@@ -109,7 +109,7 @@ chain.
 | Quantity | Model name | Value | Source |
 |---|---|---|---|
 | Death rate of un-adjusted SA, $r_1$ | `kdeath_unadj` | 1.69 /day | Table S2, row 5 |
-| Transition rate S1 to S2, $r_2$ | `kadj` | 0.0102 /day | Table S2, row 5 |
+| Transition rate S1 to S2, $r_2$ | `k_unadjusted_adjusted` | 0.0102 /day | Table S2, row 5 |
 | Logistic growth rate constant, $r_3$ | `klogis` | 3.91e-7 cm$^2$/(CFU day) | Table S2, row 5 |
 | Carrying capacity, $i_{max}$ | `dens_max` | 8.70e6 CFU/cm$^2$ | Table S2, row 5 |
 | Cooperative birth rate, $b_2$ | `kcoop` | 1.70 /(CFU day) | Table S2, row 5 |

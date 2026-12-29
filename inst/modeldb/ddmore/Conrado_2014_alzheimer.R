@@ -53,7 +53,7 @@ Conrado_2014_alzheimer <- function() {
     )
   )
 
-  paper_specific_parameters <- c("sl")
+  paper_specific_parameters <- c("sl", "lshape_richards", "lprecision_adas_cog")
 
   population <- list(
     n_subjects = 4494L,
@@ -87,10 +87,10 @@ Conrado_2014_alzheimer <- function() {
     sl <- 0.153 ; label("Typical disease-progression slope; on the bounded 0-1 ADAS-Cog/70 scale, before back-transformation through the Richards growth function (1/year)")
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 2 = 1.53E-01.
 
-    lshape <- log(6.91) ; label("Log of Richards three-parameter logistic shape factor; controls the curvature of the bounded growth trajectory (unitless)")
+    lshape_richards <- log(6.91) ; label("Log of Richards three-parameter logistic shape factor; controls the curvature of the bounded growth trajectory (unitless)")
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 3 = 6.91E+00.
 
-    ltau <- log(87.5) ; label("Log of beta-distribution precision parameter TAU = alpha + beta; larger values mean a tighter residual distribution on the bounded 0-1 scale (unitless)")
+    lprecision_adas_cog <- log(87.5) ; label("Log of beta-distribution precision parameter TAU = alpha + beta; larger values mean a tighter residual distribution on the bounded 0-1 scale (unitless)")
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 4 = 8.75E+01.
 
     # Covariate effects.
@@ -173,17 +173,17 @@ Conrado_2014_alzheimer <- function() {
     # the right-hand side denominator is in (BL, 70). Algebraically MUR is
     # equivalent to the bounded Richards growth from initial value BL/70 toward
     # asymptote 1; we keep the literal source form for traceability.
-    shape <- exp(lshape)
-    den1  <- rbase^shape
-    den2  <- 70^shape - rbase^shape
-    den3  <- exp(-shape * sl_indiv * yt)
+    shape_richards <- exp(lshape_richards)
+    den1  <- rbase^shape_richards
+    den2  <- 70^shape_richards - rbase^shape_richards
+    den3  <- exp(-shape_richards * sl_indiv * yt)
     denn  <- den1 + den2 * den3
-    mur   <- rbase / denn^(1/shape)
+    mur   <- rbase / denn^(1/shape_richards)
 
     # 5. Beta-distribution shape parameters from the source $PRED block.
-    tau   <- exp(ltau)
-    alpha <- mur * tau
-    beta  <- (1 - mur) * tau
+    precision_adas_cog   <- exp(lprecision_adas_cog)
+    alpha <- mur * precision_adas_cog
+    beta  <- (1 - mur) * precision_adas_cog
 
     # 6. Observation. The source observation Y is a -2*log-likelihood of the
     # beta distribution evaluated at WDV = bounded ADAS-Cog/70 (the

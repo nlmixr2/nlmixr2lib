@@ -141,7 +141,7 @@ Jensen_2023_lngIus52mg <- function() {
     # equilibration time-constant (delay for the LNG signal driving SHBG
     # inhibition); ri is the linear inhibition slope.
     # ------------------------------------------------------------------
-    ltau   <- fixed(log(13.7))   ; label("Delay time-constant tau for LNG effect on SHBG; THETA(6) FIX in Jensen 2023 Supp Appendix (h)")  # Supp Appendix $THETA TH6 = 13.7 FIX
+    lmtt_effect   <- fixed(log(13.7))   ; label("Delay time-constant tau for LNG effect on SHBG; THETA(6) FIX in Jensen 2023 Supp Appendix (h)")  # Supp Appendix $THETA TH6 = 13.7 FIX
     lri    <- fixed(log(0.232))  ; label("Linear inhibition slope ri of SHBG synthesis by delayed LNG; THETA(7) FIX in Jensen 2023 Supp Appendix (L/nmol)")  # Supp Appendix $THETA TH7 = 0.232 FIX
 
     # ------------------------------------------------------------------
@@ -229,7 +229,7 @@ Jensen_2023_lngIus52mg <- function() {
     k32 <- q  / vp
 
     # SHBG parameters.
-    tau       <- exp(ltau)
+    mtt_effect       <- exp(lmtt_effect)
     ri        <- exp(lri)
     rbase_shbg <- exp(lrbase_shbg + cov_wt_rbase_shbg * log(WT / wtRef) + etalrbase_shbg)
     kout_shbg <- exp(lkout_shbg)
@@ -273,7 +273,7 @@ Jensen_2023_lngIus52mg <- function() {
     d/dt(depot)       <- -input1 - input2
     d/dt(central)     <-  input1 + input2 - (k20 + k23) * fuLNG * central + k32 * peripheral1
     d/dt(peripheral1) <-  k23 * fuLNG * central - k32 * peripheral1
-    d/dt(effect)      <- (1 / tau) * (A3nM - effect)
+    d/dt(effect)      <- (1 / mtt_effect) * (A3nM - effect)
     d/dt(shbg)        <-  kin_shbg * (1 - inh) - kout_shbg * shbg
 
     f(depot) <- fdepot

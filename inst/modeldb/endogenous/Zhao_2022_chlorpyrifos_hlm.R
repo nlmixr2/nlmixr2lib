@@ -56,7 +56,7 @@ Zhao_2022_chlorpyrifos_hlm <- function() {
     "km1_high",
     "vmax1_low",
     "km1_low",
-    "km2",
+    "km_liver_chlorpyrifos_tcpy",
     "vmax3",
     "vmax4"
   )
@@ -264,7 +264,7 @@ Zhao_2022_chlorpyrifos_hlm <- function() {
     # =====================================================================
     vmax_pathway2 <- fixed(2281.84)
     label("Pathway 2 scaled Vmax, CPF->TCPy (umol/h)") # Zhao 2022 Table 2 pathway 2 Vmax 0.653 nmol/min/mg -> Eq.6 2281.84 (Sams 2004)
-    km2 <- fixed(12.00)
+    km_liver_chlorpyrifos_tcpy <- fixed(12.00)
     label("Pathway 2 Km, CPF->TCPy (uM)") # Zhao 2022 Table 2 pathway 2 Km 12.000 (Sams 2004)
 
     # =====================================================================
@@ -316,7 +316,7 @@ Zhao_2022_chlorpyrifos_hlm <- function() {
     # (Eq. 8). Pathway 2: monophasic (Eq. 5). Both driven by liver CPF conc.
     v1 <- vmax1_high * clcpf / (km1_high + clcpf) +
       vmax1_low * clcpf / (km1_low + clcpf)
-    v2 <- vmax_pathway2 * clcpf / (km2 + clcpf)
+    v2 <- vmax_pathway2 * clcpf / (km_liver_chlorpyrifos_tcpy + clcpf)
     # Pathway 3 (liver PON1, driven by liver CPO) and pathway 4 (blood PON1,
     # driven by blood CPO), single Michaelis-Menten each (Eq. 5).
     v3 <- vmax3 * clcpo / (km3 + clcpo)

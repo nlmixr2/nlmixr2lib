@@ -103,7 +103,7 @@ Yoshida_2024_fazpilodemab <- function() {
     lq      <- log(3.07);    label("Intercompartmental clearance on free drug, q (L/day)")               # S2.3.1 TVQ     = 3.07
     lvmax   <- log(3.34);    label("Michaelis-Menten Vmax for saturable elimination on free drug (mg/day)")  # S2.3.1 TVVMAX = 3340 ug/day = 3.34 mg/day
     lkm     <- log(0.482);   label("Michaelis-Menten Km for saturable elimination on free drug (ug/mL)")  # S2.3.1 TVKM   = 482 ug/L = 0.482 ug/mL
-    lrmax   <- fixed(log(2));     label("Steady-state target receptor concentration, rmax (ug/mL)")       # S2.3.1 TVRMAX = 2000 ug/L = 2 ug/mL; fixed structural constant for QSS-TMDD with no target turnover
+    lrtot   <- fixed(log(2));     label("Steady-state target receptor concentration, rmax (ug/mL)")       # S2.3.1 TVRMAX = 2000 ug/L = 2 ug/mL; fixed structural constant for QSS-TMDD with no target turnover
     lkss    <- log(0.0885);  label("Quasi-steady-state dissociation constant, kss (ug/mL)")              # S2.3.1 TVKSS  = 88.5 ug/L = 0.0885 ug/mL
     lfdepot <- log(0.719);   label("Subcutaneous bioavailability F1 (fraction)")                          # S2.3.1 TVF1    = 0.719
 
@@ -181,7 +181,7 @@ Yoshida_2024_fazpilodemab <- function() {
     q       <- exp(lq)
     vmax    <- exp(lvmax)
     km      <- exp(lkm)
-    rmax    <- exp(lrmax)
+    rtot    <- exp(lrtot)
     kss     <- exp(lkss)
     # Occasion flags: the dose number of the record selects one BOV eta on F1.
     # A single-dose simulation passes OCC = 1.
@@ -210,7 +210,7 @@ Yoshida_2024_fazpilodemab <- function() {
     # the bioanalytical assay is documented as measuring free fazpilodemab
     # in the source paper's mrgsolve definition (IPRED = CFREE).
     ctot  <- central / vc
-    disc  <- ctot - rmax - kss
+    disc  <- ctot - rtot - kss
     cfree <- 0.5 * (disc + sqrt(disc * disc + 4 * kss * ctot))
     Cc    <- cfree
 

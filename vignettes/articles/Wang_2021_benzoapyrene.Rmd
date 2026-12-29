@@ -73,8 +73,8 @@ below summarizes every parameter and ODE block together with its units.
 | `fq_fat`, `fq_liver`, `fq_lung`, `fq_rapidly_perfused`, `fq_slowly_perfused` | `0.07`, `0.183`, `1`, `0.4`, `0.347` | `unitless` | Table 1; Supp 1 (systemic sum = 1.000) |
 | `PappCaco2` | `-5.42` | `unitless` (`log10 cm/s`) | Supp 1 (`3.8e-6 cm/s`, Goth-Goldstein 1999) |
 | `Papp = 10^(0.6836*PappCaco2 - 0.5579)*3600/10` | `0.0196` | `dm/h` | Methods; Supp 1 (Sun et al. 2002) |
-| `Vin`, `SAin`, `kin` | `0.0012`, `0.134`, `4.17` | `L`, `dm^2`, `1/h` | Supp 1 (7-cmt GI tract, Zhang et al. 2018) |
-| `lkst`, `lkfec`, `lkbile`, `lkbile_3oh`, `k_trachea_lung` | `log(1)`, `log(0.27)`, `log(1)`, `log(1)`, `1` | `1/h` | Supp 1 (`ka`, `kfe`, `Kb`, `Kc`, `kt`) |
+| `v_intestine_segment`, `SAin`, `kin` | `0.0012`, `0.134`, `4.17` | `L`, `dm^2`, `1/h` | Supp 1 (7-cmt GI tract, Zhang et al. 2018) |
+| `lkst`, `lkfeces`, `lkbile`, `lkbile_3oh`, `k_trachea_lung` | `log(1)`, `log(0.27)`, `log(1)`, `log(1)`, `1` | `1/h` | Supp 1 (`ka`, `kfe`, `Kb`, `Kc`, `kt`) |
 | BaP partitions `PFBaP`, `PLBaP`, `PLuBaP`, `PRBaP`, `PSBaP` | `496.38`, `13.31`, `13.31`, `13.31`, `6.99` | `unitless` | Table 1; Supp 1 (Crowell et al. 2011) |
 | 3-OHBaP partitions `PF3OHBaP`, `PL3OHBaP`, `PLu3OHBaP`, `PR3OHBaP`, `PS3OHBaP` | `401`, `12.24`, `12.24`, `12.24`, `6.43` | `unitless` | Table 1; Supp 1 (Crowell et al. 2011) |
 | `fub3OHBAP` | `0.007` | `fraction` | Table 1; Supp 1 (Lobell & Sivarajah 2003) |
@@ -296,7 +296,7 @@ p_base <- mod$theta
 sys_q <- c("fq_fat", "fq_liver", "fq_rapidly_perfused", "fq_slowly_perfused")
 sens_params <- c(
   "fvol_liver", "VABc", "VVBc", "fvol_rapidly_perfused", "fvol_slowly_perfused",
-  "fq_fat", "fq_liver", "Vin", "SAin", "kin",
+  "fq_fat", "fq_liver", "v_intestine_segment", "SAin", "kin",
   "PLBaP", "PRBaP", "PSBaP", "PS3OHBaP",
   "MPL", "VMax1c", "Km1", "VMax2c", "Km2",
   "MSL", "Vmax4c", "Km4", "k_trachea_lung", "lkst", "lkbile", "fub3OHBAP"

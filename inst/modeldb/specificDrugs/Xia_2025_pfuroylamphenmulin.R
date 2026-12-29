@@ -56,6 +56,8 @@ Xia_2025_pfuroylamphenmulin <- function() {
     notes = "Animal Ethics Committee of South China Agricultural University approval 2024c019. Xia 2025 fitted each dose group separately in WinNonlin 5.2.1 and reported a Mean +/- SEM column; the packaged values are that mean column, which is also the parameter set the paper's own dose calculation uses (Cl/F = 3.87 L/h/kg -> 62.64 mg/kg). The per-dose-group parameter sets, at the full precision of supplementary file mmc5.xlsx, are (5 / 40 / 80 mg/kg): T1/2kel 4.205003 / 3.607271 / 4.871964 h; T1/2ka 0.08902 / 0.124374 / 0.074923 h; V1/F 7.392317 / 4.855187 / 6.780696 L/kg; V2/F 1.488610 / 2.113411 / 3.119444 L/kg; Cl/F 3.354635 / 3.941475 / 4.311523 L/h/kg; giving derived Q/F of 0.27723 / 0.46947 / 0.51166 L/h/kg (mean 0.41945, against 0.42210 derived from the mean column). Cl/F rises and AUC24h therefore falls short of dose proportionality across this range, so a mean-parameter model over-predicts AUC24h at 80 mg/kg by about 11% and under-predicts it at 5 mg/kg by about 13%; see the vignette. Xia 2025 Table 2 also reports the same exposure-response fitted against Cmax/MIC (zero-exposure effect 1.09, maximum 4.24 log10 CFU/mL, EC50 3945.62, Hill N 5.09, R^2 0.84, 3 log10 CFU/mL target 4299.30); AUC24h/MIC (R^2 0.83) is the index the paper designates as most important and the one packaged here. Xia 2025 deliberately did not use %T>MIC because it was 89.53% at 5 mg/kg and 100% at every higher dose and so could not discriminate the observed effects."
   )
 
+  paper_specific_parameters <- c("dosing_interval")
+
   ini({
     # =================================================================
     # Plasma pharmacokinetics -- Xia 2025 Table 1, "Mean +/- SEM" column
@@ -110,7 +112,7 @@ Xia_2025_pfuroylamphenmulin <- function() {
     # =================================================================
     # FIXED experimental design input. Xia 2025 indexes the effect on
     # AUC24h/MIC and dosed once every 24 h for three days.
-    tau <- fixed(24)
+    dosing_interval <- fixed(24)
     label("Dosing interval and PK/PD index integration window; design (h)")  # Xia 2025 Abstract and Dose calculation: "intramuscular injection once every 24 h for 3 consecutive days"; the index is AUC24h/MIC
 
     # =================================================================
@@ -222,7 +224,7 @@ Xia_2025_pfuroylamphenmulin <- function() {
     # only -- the integrated counterpart of the closed-form index below.
     # The t < tau gate freezes the state at AUC0-24 so the vignette can
     # compare the two.
-    d/dt(auc_0_24) <- Cc * (t < tau)
+    d/dt(auc_0_24) <- Cc * (t < dosing_interval)
 
     # ---------------------------------------------------------------
     # PK/PD index. Xia 2025 Table 1 defines Cl/F such that

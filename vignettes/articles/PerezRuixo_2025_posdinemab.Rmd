@@ -41,7 +41,7 @@ and posdinemab in ISF binds to tau seeds; both complexes are cleared by a
 common first-order rate constant (`kint`), and both are also subject to
 dissociation back to free target. The CSF and ISF p217+tau / tau-seed
 compartments have zero-order endogenous production and first-order elimination
-(`kc`). Allometric scaling of all PK parameters to a 70 kg reference subject
+(`kdeg`). Allometric scaling of all PK parameters to a 70 kg reference subject
 is applied with fixed exponents 0.75 (clearances) and 1.00 (volumes).
 Alzheimer's disease status is the only retained PK-PD covariate; it shifts
 baseline free p217+tau in CSF (`R0`) by a factor 7.56 (0.793 → 5.995 pmol/L).
@@ -84,7 +84,7 @@ The table below collects the equation and parameter provenance in one place.
 | Allometric exponent on volumes           | 1.00 (fixed)                              | 1.00                               | Results "Statistical and covariate analyses"     |
 | `R0` (baseline p217+tau in CSF, healthy) | 0.793 pmol/L                              | log(0.793)                         | Table 2 (PK<sub>p217+tau</sub>)                  |
 | AD-vs-healthy effect on `R0`             | 5.995 / 0.793 = 7.56-fold                 | log(5.995/0.793) = 2.023           | Table 2 + Results "Statistical and covariate analyses" |
-| `kc` (free p217+tau elimination)         | 0.040 1/h                                 | log(0.040)                         | Table 2                                          |
+| `kdeg` (free p217+tau elimination)         | 0.040 1/h                                 | log(0.040)                         | Table 2                                          |
 | `kint` (complex internalization)         | 0.299 1/h                                 | log(0.299)                         | Table 2                                          |
 | `kon` (CSF binding rate)                 | 264 (nmol·mL⁻¹)⁻¹·h⁻¹                     | log(2.64e-4) (= 264 × 10⁻⁶ in (pmol/L)⁻¹) | Table 2 + Discussion (units typo: see Errata) |
 | `koff` (CSF dissociation rate)           | 0.224 1/h                                 | log(0.224)                         | Table 2                                          |

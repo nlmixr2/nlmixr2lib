@@ -33,7 +33,7 @@ Held_2019_compoundA_rat <- function() {
     "tnfa",
     "tnfa_periph"
   )
-  paper_specific_parameters <- c("lklps")
+  paper_specific_parameters <- c("lklps", "lk_distribution_tnfa")
   units <- list(
     time = "h",
     dosing = "umol/kg (test-compound A into depot); ug/kg (LPS into lps)",
@@ -144,7 +144,7 @@ Held_2019_compoundA_rat <- function() {
     label("Hill exponent for S3 stimulation of TNF-alpha release, gamma (unitless)") # Table 3: gamma = 3.79 (CV 2.5%); Monolix natural-scale pop estimate
     lkout <- log(5.65)
     label("First-order elimination rate constant of central TNF-alpha, kout (1/h)") # Table 3: kout = 5.65 h^-1 (CV 30%, t1/2 7 min)
-    lkt <- log(0.419)
+    lk_distribution_tnfa <- log(0.419)
     label("First-order inter-compartmental transfer rate constant of TNF-alpha, kt (1/h)") # Table 3: kt = 0.419 h^-1 (CV 37%, t1/2 100 min)
 
     # ---- Test-compound A inhibition PD (Table 5; Eq. 6) --------------------
@@ -186,7 +186,7 @@ Held_2019_compoundA_rat <- function() {
     smax <- exp(lsmax)
     sc50 <- exp(lsc50 + etalsc50)
     kout <- exp(lkout + etalkout)
-    kt <- exp(lkt)
+    k_distribution_tnfa <- exp(lk_distribution_tnfa)
 
     # Individual test-compound A PD inhibition parameters (Eq. 6, Table 5, Appendix 1)
     imax <- expit(logitimax + etalogitimax)
@@ -216,8 +216,8 @@ Held_2019_compoundA_rat <- function() {
     inhib <- 1 - imax * Cc_nm / (ic50 + Cc_nm)
 
     # Eq. 7: Two-compartment TNF-alpha turnover (central R and peripheral Rt, ng/L)
-    d/dt(tnfa) <- stim * inhib - kout * tnfa + kt * (tnfa_periph - tnfa)
-    d/dt(tnfa_periph) <- kt * (tnfa - tnfa_periph)
+    d/dt(tnfa) <- stim * inhib - kout * tnfa + k_distribution_tnfa * (tnfa_periph - tnfa)
+    d/dt(tnfa_periph) <- k_distribution_tnfa * (tnfa - tnfa_periph)
 
     # Observations and residual error models
     TNFa <- tnfa

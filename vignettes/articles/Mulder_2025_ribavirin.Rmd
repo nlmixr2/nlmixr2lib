@@ -82,7 +82,7 @@ collects them in one place for review.
 | `lelim` (viral elimination rate) | 0.0123 h^-1 | Mulder 2025 Table 2 "Elimination rate of virions (h-1)" |
 | `lic50` (IC50 of RBV on viral replication) | 1000 ng/L (fixed) = 1e-3 mg/L | Mulder 2025 Table 2 "IC50 (ng/L)" |
 | `imax_vl` (Imax of RBV on viral replication) | 0.999 (fixed) | Mulder 2025 Table 2 "Imax" |
-| `rho` (fraction infected hepatocytes at baseline) | 0.001 (fixed) | Mulder 2025 Table 2 "Rho" |
+| `f_infected_baseline` (fraction infected hepatocytes at baseline) | 0.001 (fixed) | Mulder 2025 Table 2 "Rho" |
 | IIV on `lelim` (omega^2) | log(0.717^2 + 1) = 0.415 | Mulder 2025 Table 2 "IIV on elimination rate (%CV)" = 71.7 |
 | `addSd_vload` (additive residual on log VL) | 2.01 | Mulder 2025 Table 2 "Standard deviation additive error" (VL block) |
 | Hb equation: `d/dt(hb_state) = kin - kout*(1 + slope*Cc)*hb_state` | n/a | Mulder 2025 Methods, "Pharmacokinetic, haemoglobin and viral load analysis" |

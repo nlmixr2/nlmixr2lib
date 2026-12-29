@@ -147,7 +147,7 @@ Zeigler_2021_cardiacFibroblast_postMI_qsp <- function() {
     "contraction",
     "collagenAF"
   )
-  paper_specific_parameters <- c("w_baseline")
+  paper_specific_parameters <- c("w_input_pre_infarct")
 
   compartmentData <- list(
     AngII = list(
@@ -1032,7 +1032,7 @@ Zeigler_2021_cardiacFibroblast_postMI_qsp <- function() {
     # InputCurve.m called as InputCurve(0.6, 0.6)).
     w_input_mechanical <- fixed(0.6) ; label("Weight of the mechanical (stretch) input; normalized (unitless)") # SimulateDrugs_Dynamic.m wNew(3) = 0.6; Methods 'simulations were conducted with mechanical stimulus set to 0.6'
     w_input_forskolin <- fixed(0.1) ; label("Weight of the forskolin input; normalized (unitless)") # fib617_params.m w(11) = 0.1 (not overwritten in SimulateDrugs_Dynamic.m)
-    w_baseline <- fixed(0.1) ; label("Weight of every paracrine input before the infarct; normalized (unitless)") # InputCurve.m InputCsim = [ones(9,168).*0.1, InputC] 'add a week's worth of normal stimulation'
+    w_input_pre_infarct <- fixed(0.1) ; label("Weight of every paracrine input before the infarct; normalized (unitless)") # InputCurve.m InputCsim = [ones(9,168).*0.1, InputC] 'add a week's worth of normal stimulation'
     tmi <- fixed(168) ; label("Time of myocardial infarction after the start of the simulation (h)") # InputCurve.m: 168 h of baseline before the post-MI curves; SimulateDrugs_Dynamic.m timePointsOfInterest 168 = day 0
 
     # Idealized post-MI fold change of each paracrine input,
@@ -1120,40 +1120,40 @@ Zeigler_2021_cardiacFibroblast_postMI_qsp <- function() {
     # hourly in the code) is evaluated continuously afterwards.
     tpost <- t - tmi
     wcurve_TGFB <- wslope_tgfb * (1 + fc_amp_tgfb * exp(-max(tpost, 0) / fc_tdecay_tgfb) * (1 - exp(-max(tpost, 0) / fc_trise_tgfb))) + wint_tgfb
-    w_inputTGFB <- w_baseline
-    if (tpost >= -1) w_inputTGFB <- w_baseline + (tpost + 1) * (wslope_tgfb + wint_tgfb - w_baseline)
+    w_inputTGFB <- w_input_pre_infarct
+    if (tpost >= -1) w_inputTGFB <- w_input_pre_infarct + (tpost + 1) * (wslope_tgfb + wint_tgfb - w_input_pre_infarct)
     if (tpost >= 0) w_inputTGFB <- wcurve_TGFB
     wcurve_IL6 <- wslope_il6 * (1 + fc_amp_il6 * exp(-max(tpost, 0) / fc_tdecay_il6) * (1 - exp(-max(tpost, 0) / fc_trise_il6))) + wint_il6
-    w_inputIL6 <- w_baseline
-    if (tpost >= -1) w_inputIL6 <- w_baseline + (tpost + 1) * (wslope_il6 + wint_il6 - w_baseline)
+    w_inputIL6 <- w_input_pre_infarct
+    if (tpost >= -1) w_inputIL6 <- w_input_pre_infarct + (tpost + 1) * (wslope_il6 + wint_il6 - w_input_pre_infarct)
     if (tpost >= 0) w_inputIL6 <- wcurve_IL6
     wcurve_IL1 <- wslope_il1 * (1 + fc_amp_il1 * exp(-max(tpost, 0) / fc_tdecay_il1) * (1 - exp(-max(tpost, 0) / fc_trise_il1))) + wint_il1
-    w_inputIL1 <- w_baseline
-    if (tpost >= -1) w_inputIL1 <- w_baseline + (tpost + 1) * (wslope_il1 + wint_il1 - w_baseline)
+    w_inputIL1 <- w_input_pre_infarct
+    if (tpost >= -1) w_inputIL1 <- w_input_pre_infarct + (tpost + 1) * (wslope_il1 + wint_il1 - w_input_pre_infarct)
     if (tpost >= 0) w_inputIL1 <- wcurve_IL1
     wcurve_TNFa <- wslope_tnfa * (1 + fc_amp_tnfa * exp(-max(tpost, 0) / fc_tdecay_tnfa) * (1 - exp(-max(tpost, 0) / fc_trise_tnfa))) + wint_tnfa
-    w_inputTNFa <- w_baseline
-    if (tpost >= -1) w_inputTNFa <- w_baseline + (tpost + 1) * (wslope_tnfa + wint_tnfa - w_baseline)
+    w_inputTNFa <- w_input_pre_infarct
+    if (tpost >= -1) w_inputTNFa <- w_input_pre_infarct + (tpost + 1) * (wslope_tnfa + wint_tnfa - w_input_pre_infarct)
     if (tpost >= 0) w_inputTNFa <- wcurve_TNFa
     wcurve_NE <- wslope_ne * (1 + fc_amp_ne * exp(-max(tpost, 0) / fc_tdecay_ne) * (1 - exp(-max(tpost, 0) / fc_trise_ne))) + wint_ne
-    w_inputNE <- w_baseline
-    if (tpost >= -1) w_inputNE <- w_baseline + (tpost + 1) * (wslope_ne + wint_ne - w_baseline)
+    w_inputNE <- w_input_pre_infarct
+    if (tpost >= -1) w_inputNE <- w_input_pre_infarct + (tpost + 1) * (wslope_ne + wint_ne - w_input_pre_infarct)
     if (tpost >= 0) w_inputNE <- wcurve_NE
     wcurve_ET1 <- wslope_et1 * (1 + fc_amp_et1 * exp(-max(tpost, 0) / fc_tdecay_et1) * (1 - exp(-max(tpost, 0) / fc_trise_et1))) + wint_et1
-    w_inputET1 <- w_baseline
-    if (tpost >= -1) w_inputET1 <- w_baseline + (tpost + 1) * (wslope_et1 + wint_et1 - w_baseline)
+    w_inputET1 <- w_input_pre_infarct
+    if (tpost >= -1) w_inputET1 <- w_input_pre_infarct + (tpost + 1) * (wslope_et1 + wint_et1 - w_input_pre_infarct)
     if (tpost >= 0) w_inputET1 <- wcurve_ET1
     wcurve_NP <- wslope_np * (1 + fc_amp_np * exp(-max(tpost, 0) / fc_tdecay_np) * (1 - exp(-max(tpost, 0) / fc_trise_np))) + wint_np
-    w_inputNP <- w_baseline
-    if (tpost >= -1) w_inputNP <- w_baseline + (tpost + 1) * (wslope_np + wint_np - w_baseline)
+    w_inputNP <- w_input_pre_infarct
+    if (tpost >= -1) w_inputNP <- w_input_pre_infarct + (tpost + 1) * (wslope_np + wint_np - w_input_pre_infarct)
     if (tpost >= 0) w_inputNP <- wcurve_NP
     wcurve_AngII <- wslope_angii * (1 + fc_amp_angii * exp(-max(tpost, 0) / fc_tdecay_angii) * (1 - exp(-max(tpost, 0) / fc_trise_angii))) + wint_angii
-    w_inputAngII <- w_baseline
-    if (tpost >= -1) w_inputAngII <- w_baseline + (tpost + 1) * (wslope_angii + wint_angii - w_baseline)
+    w_inputAngII <- w_input_pre_infarct
+    if (tpost >= -1) w_inputAngII <- w_input_pre_infarct + (tpost + 1) * (wslope_angii + wint_angii - w_input_pre_infarct)
     if (tpost >= 0) w_inputAngII <- wcurve_AngII
     wcurve_PDGF <- wslope_pdgf * (1 + fc_amp_pdgf * exp(-max(tpost, 0) / fc_tdecay_pdgf) * (1 - exp(-max(tpost, 0) / fc_trise_pdgf))) + wint_pdgf
-    w_inputPDGF <- w_baseline
-    if (tpost >= -1) w_inputPDGF <- w_baseline + (tpost + 1) * (wslope_pdgf + wint_pdgf - w_baseline)
+    w_inputPDGF <- w_input_pre_infarct
+    if (tpost >= -1) w_inputPDGF <- w_input_pre_infarct + (tpost + 1) * (wslope_pdgf + wint_pdgf - w_input_pre_infarct)
     if (tpost >= 0) w_inputPDGF <- wcurve_PDGF
 
     # Normalized Hill function (Methods): f(x) = w * beta * x^n / (K^n + x^n),

@@ -64,7 +64,7 @@ Zhang_2024_f53b_mouse_pbpk <- function() {
     "trans_fm"
   )
   paper_specific_parameters <- c(
-    "lkefflux",
+    "lk_ptc_plasma",
     "lkunabs"
   )
 
@@ -212,7 +212,7 @@ Zhang_2024_f53b_mouse_pbpk <- function() {
     lrafbaso             <- fixed(log(3.990));    label("Relative activity factor, basolateral transporters (unitless)") # Zhang 2024 Table S7, RAFbaso = 3.990
     lrafapi              <- fixed(log(2.810));    label("Relative activity factor, apical transporters (unitless)")      # Zhang 2024 Table S7, RAFapi = 2.810
     lkdif                <- fixed(log(5.4e-5));   label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")   # Zhang 2024 Table S7, Kdif = 5.4E-05 (calibrated)
-    lkefflux             <- fixed(log(5.600));    label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)") # Zhang 2024 Table S7, KeffluxC = 5.600
+    lk_ptc_plasma             <- fixed(log(5.600));    label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)") # Zhang 2024 Table S7, KeffluxC = 5.600
 
     # Litter size. Not a subject-level covariate: it is a study constant of
     # the in-house TK experiment and enters the placental, fetal and
@@ -265,7 +265,7 @@ Zhang_2024_f53b_mouse_pbpk <- function() {
     RAFbaso   <- exp(lrafbaso)
     RAFapi    <- exp(lrafapi)
     Kdif      <- exp(lkdif)
-    KeffluxC  <- exp(lkefflux)
+    KeffluxC  <- exp(lk_ptc_plasma)
     N         <- n_fetus
 
     # =====================================================================

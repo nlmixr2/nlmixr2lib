@@ -97,7 +97,7 @@ model, e.g. `readModelDb("Kowalski_2008_SC75416_painrelief")()$population`.
 | `lkplacebo` (gamma, 1/h) | log(0.386) | log(0.579) | Table 1 |
 | `logit_placebo_t24` (theta_2) | 1.55 | -- | Table 1, equation (2) |
 | `slope_placebo` (theta_3, 1/h) | -- | 0.143 | Table 1, equation (3) |
-| `ltslope_placebo` (tau, h) | -- | log(13.2) | Table 1, equation (3) |
+| `ltlag_slope_placebo` (tau, h) | -- | log(13.2) | Table 1, equation (3) |
 | `lemax` (Emax) | log(9.69) | log(5.71) | Table 1 |
 | `lec50_sc75416` (ng/mL) | log(5500) | log(5500), fixed | Table 1 Model IA; Results, clinical trial simulations |
 | `lec50_rofecoxib` (ng/mL) | log(284) | -- | Table 1 |

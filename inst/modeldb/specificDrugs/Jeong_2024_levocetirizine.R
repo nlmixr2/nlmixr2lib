@@ -159,6 +159,13 @@ Jeong_2024_levocetirizine <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lk_depot_transit1",
+    "lk_transit1_transit2",
+    "lk_transit2_transit3",
+    "lk_transit3_transit4"
+  )
+
   ini({
     # ========================================================================
     # PK. Two-compartment disposition fed by five sequential first-order
@@ -175,11 +182,11 @@ Jeong_2024_levocetirizine <- function() {
     # so this is a sequential absorption chain rather than a Savic equal-ktr
     # transit chain.
     # ========================================================================
-    lka1 <- log(9.87); label("First sequential absorption rate constant Ka1, depot to transit1 (1/h)") # Jeong 2024 Table S7: tv Ka1 = 9.87 1/h (SE 1.53, CV 15.53%; bootstrap median 9.86, 95% CI 7.07-12.74)
-    lka2 <- log(28.41); label("Second sequential absorption rate constant Ka2, transit1 to transit2 (1/h)") # Jeong 2024 Table S7: tv Ka2 = 28.41 1/h (SE 5.39, CV 18.96%; bootstrap median 28.60, 95% CI 20.87-40.82)
-    lka3 <- log(11.53); label("Third sequential absorption rate constant Ka3, transit2 to transit3 (1/h)") # Jeong 2024 Table S7: tv Ka3 = 11.53 1/h (SE 1.87, CV 16.20%; bootstrap median 11.45, 95% CI 7.91-15.35)
-    lka4 <- log(11.29); label("Fourth sequential absorption rate constant Ka4, transit3 to transit4 (1/h)") # Jeong 2024 Table S7: tv Ka4 = 11.29 1/h (SE 1.95, CV 17.26%; bootstrap median 10.71, 95% CI 8.29-15.67)
-    lka5 <- log(0.90); label("Fifth sequential absorption rate constant Ka5, transit4 to central, at the centring weight (1/h)") # Jeong 2024 Table S7: tv Ka5 = 0.90 1/h (SE 0.15, CV 16.85%; bootstrap median 0.90, 95% CI 0.62-1.18)
+    lk_depot_transit1 <- log(9.87); label("First sequential absorption rate constant Ka1, depot to transit1 (1/h)") # Jeong 2024 Table S7: tv Ka1 = 9.87 1/h (SE 1.53, CV 15.53%; bootstrap median 9.86, 95% CI 7.07-12.74)
+    lk_transit1_transit2 <- log(28.41); label("Second sequential absorption rate constant Ka2, transit1 to transit2 (1/h)") # Jeong 2024 Table S7: tv Ka2 = 28.41 1/h (SE 5.39, CV 18.96%; bootstrap median 28.60, 95% CI 20.87-40.82)
+    lk_transit2_transit3 <- log(11.53); label("Third sequential absorption rate constant Ka3, transit2 to transit3 (1/h)") # Jeong 2024 Table S7: tv Ka3 = 11.53 1/h (SE 1.87, CV 16.20%; bootstrap median 11.45, 95% CI 7.91-15.35)
+    lk_transit3_transit4 <- log(11.29); label("Fourth sequential absorption rate constant Ka4, transit3 to transit4 (1/h)") # Jeong 2024 Table S7: tv Ka4 = 11.29 1/h (SE 1.95, CV 17.26%; bootstrap median 10.71, 95% CI 8.29-15.67)
+    lk_transit4_central <- log(0.90); label("Fifth sequential absorption rate constant Ka5, transit4 to central, at the centring weight (1/h)") # Jeong 2024 Table S7: tv Ka5 = 0.90 1/h (SE 0.15, CV 16.85%; bootstrap median 0.90, 95% CI 0.62-1.18)
     ltlag <- log(0.08); label("Absorption lag time Tlag (h)") # Jeong 2024 Table S7: tv Tlag = 0.08 h (SE 0.01, CV 10.15%; bootstrap median 0.08, 95% CI 0.07-0.10)
     lvc <- log(1.07); label("Apparent central volume of distribution Vc/F (L)") # Jeong 2024 Table S7: tv Vc/F = 1.07 L (SE 0.28, CV 26.00%; bootstrap median 1.03, 95% CI 0.63-1.44)
     lcl <- log(2.94); label("Apparent central clearance CLc/F (L/h)") # Jeong 2024 Table S7: tv CLc/F = 2.94 L/h (SE 0.07, CV 2.49%; bootstrap median 2.95, 95% CI 2.79-3.07)
@@ -195,7 +202,7 @@ Jeong_2024_levocetirizine <- function() {
     #   CLp/F = tvCLp/F * (BSA / median BSA)^dCLp/FdBSA * exp(eta_CLp/F)
     # The continuous effects are power models on the centred covariate; the
     # sex effect is a LINEAR fractional change.
-    cov_wt_ka5 <- 0.69; label("Power exponent on (WT / 66.97 kg) for Ka5 (unitless)") # Jeong 2024 Table S7: dKa5dWeight = 0.69 (SE 0.28, CV 40.62%; bootstrap median 0.56, 95% CI 0.51-1.41)
+    cov_wt_k_transit4_central <- 0.69; label("Power exponent on (WT / 66.97 kg) for Ka5 (unitless)") # Jeong 2024 Table S7: dKa5dWeight = 0.69 (SE 0.28, CV 40.62%; bootstrap median 0.56, 95% CI 0.51-1.41)
     cov_bsa_vp <- 1.20; label("Power exponent on (BSA / 1.76 m^2) for Vp/F (unitless)") # Jeong 2024 Table S7: dVp/FdBSA = 1.20 (SE 0.14, CV 11.59%; bootstrap median 1.18, 95% CI 0.94-1.54)
     cov_alb_vp <- -0.79; label("Power exponent on (ALB / 47.0 g/L) for Vp/F (unitless)") # Jeong 2024 Table S7: dVp/FdAlbumin = -0.79 (SE 0.19, CV 23.90%; bootstrap median -0.79, 95% CI -1.23 to -0.40)
     cov_sexf_vp <- -0.18; label("Fractional change in Vp/F for women, applied as 1 + e * SEXF (unitless)") # Jeong 2024 Table S7: dVp/FdGender = -0.18 (SE 0.02, CV 11.35%; bootstrap median -0.18, 95% CI -0.24 to -0.15)
@@ -237,11 +244,11 @@ Jeong_2024_levocetirizine <- function() {
     etaltlag ~ 0.37 # Jeong 2024 Table S7: omega^2 Tlag = 0.37 (SE 0.11, CV 29.46%; bootstrap median 0.37, 95% CI 0.10-0.65)
     etalvp ~ fixed(0) # Jeong 2024 Table S7: omega^2 Vp/F reported as 0.00 (SE 0.00; bootstrap 95% CI 0.00-0.00). Retained (Table S5 model 02-05-02-03: removing it worsened -2LL by 512.90) but below the two-decimal reporting precision, so carried as an explicit zero rather than invented.
     etalq ~ fixed(0) # Jeong 2024 Table S7: omega^2 CLp/F reported as 0.00 (SE 0.00; bootstrap 95% CI 0.00-0.00). Retained (Table S5 model 02-05-02-04: removing it worsened -2LL by 420.05) but below the two-decimal reporting precision.
-    etalka1 ~ 2.09 # Jeong 2024 Table S7: omega^2 Ka1 = 2.09 (SE 0.29, CV 13.72%; bootstrap median 2.06, 95% CI 1.33-2.79)
-    etalka2 ~ 4.14 # Jeong 2024 Table S7: omega^2 Ka2 = 4.14 (SE 0.98, CV 23.65%; bootstrap median 3.94, 95% CI 2.08-5.80)
-    etalka3 ~ 2.36 # Jeong 2024 Table S7: omega^2 Ka3 = 2.36 (SE 0.43, CV 18.05%; bootstrap median 2.31, 95% CI 1.49-3.12)
-    etalka4 ~ 2.11 # Jeong 2024 Table S7: omega^2 Ka4 = 2.11 (SE 0.41, CV 19.54%; bootstrap median 2.13, 95% CI 1.20-3.07)
-    etalka5 ~ 0.02 # Jeong 2024 Table S7: omega^2 Ka5 = 0.02 (SE 0.01, CV 34.76%; bootstrap median 0.02, 95% CI 0.01-0.03)
+    etalk_depot_transit1 ~ 2.09 # Jeong 2024 Table S7: omega^2 Ka1 = 2.09 (SE 0.29, CV 13.72%; bootstrap median 2.06, 95% CI 1.33-2.79)
+    etalk_transit1_transit2 ~ 4.14 # Jeong 2024 Table S7: omega^2 Ka2 = 4.14 (SE 0.98, CV 23.65%; bootstrap median 3.94, 95% CI 2.08-5.80)
+    etalk_transit2_transit3 ~ 2.36 # Jeong 2024 Table S7: omega^2 Ka3 = 2.36 (SE 0.43, CV 18.05%; bootstrap median 2.31, 95% CI 1.49-3.12)
+    etalk_transit3_transit4 ~ 2.11 # Jeong 2024 Table S7: omega^2 Ka4 = 2.11 (SE 0.41, CV 19.54%; bootstrap median 2.13, 95% CI 1.20-3.07)
+    etalk_transit4_central ~ 0.02 # Jeong 2024 Table S7: omega^2 Ka5 = 0.02 (SE 0.01, CV 34.76%; bootstrap median 0.02, 95% CI 0.01-0.03)
 
     # ========================================================================
     # Residual error. Table S5 selects the "log additive" residual model
@@ -264,11 +271,11 @@ Jeong_2024_levocetirizine <- function() {
     # Supplementary Information 7 covariate forms. The centring values are the
     # Table S1 cohort means (66.97 kg, 1.76 m^2, 4.70 g/dL = 47.0 g/L) because
     # the cohort medians named in the equations are not reported.
-    ka1 <- exp(lka1 + etalka1)
-    ka2 <- exp(lka2 + etalka2)
-    ka3 <- exp(lka3 + etalka3)
-    ka4 <- exp(lka4 + etalka4)
-    ka5 <- exp(lka5 + etalka5) * (WT / 66.97)^cov_wt_ka5
+    k_depot_transit1 <- exp(lk_depot_transit1 + etalk_depot_transit1)
+    k_transit1_transit2 <- exp(lk_transit1_transit2 + etalk_transit1_transit2)
+    k_transit2_transit3 <- exp(lk_transit2_transit3 + etalk_transit2_transit3)
+    k_transit3_transit4 <- exp(lk_transit3_transit4 + etalk_transit3_transit4)
+    k_transit4_central <- exp(lk_transit4_central + etalk_transit4_central) * (WT / 66.97)^cov_wt_k_transit4_central
     tlag <- exp(ltlag + etaltlag)
     vc <- exp(lvc + etalvc)
     cl <- exp(lcl + etalcl)
@@ -281,12 +288,12 @@ Jeong_2024_levocetirizine <- function() {
     k21 <- q / vp
 
     # ---- 3. ODE system -----------------------------------------------------
-    d/dt(depot) <- -ka1 * depot
-    d/dt(transit1) <- ka1 * depot - ka2 * transit1
-    d/dt(transit2) <- ka2 * transit1 - ka3 * transit2
-    d/dt(transit3) <- ka3 * transit2 - ka4 * transit3
-    d/dt(transit4) <- ka4 * transit3 - ka5 * transit4
-    d/dt(central) <- ka5 * transit4 - kel * central - k12 * central + k21 * peripheral1
+    d/dt(depot) <- -k_depot_transit1 * depot
+    d/dt(transit1) <- k_depot_transit1 * depot - k_transit1_transit2 * transit1
+    d/dt(transit2) <- k_transit1_transit2 * transit1 - k_transit2_transit3 * transit2
+    d/dt(transit3) <- k_transit2_transit3 * transit2 - k_transit3_transit4 * transit3
+    d/dt(transit4) <- k_transit3_transit4 * transit3 - k_transit4_central * transit4
+    d/dt(central) <- k_transit4_central * transit4 - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # ---- 4. Lag time on the dosing depot (Figure S2) -----------------------

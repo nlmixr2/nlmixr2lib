@@ -26,7 +26,7 @@ FDA_2017_daptomycin <- function() {
     sep = " "
   )
   vignette <- "FDA_2017_daptomycin"
-  paper_specific_parameters <- c("tm50_cl", "tm50_vc")
+  paper_specific_parameters <- c("page50_cl_renal", "tm50_vc")
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   compartmentData <- list(
@@ -132,7 +132,7 @@ FDA_2017_daptomycin <- function() {
     # Rhodin sigmoid maturation of the renal arm, PMA in weeks. Fixed: p. 68 'the
     # gamma and maturation half-time included in CL were fixed at 3.4 and 47
     # weeks'; Table 2 prints the half-time as 47.7, which is used here.
-    tm50_cl <- fixed(47.7); label("Postmenstrual age at half-maximal renal maturation of CL (week)") # Table 2, row 'CLr (L/h)' = 0.6 x CL x (PMA^3.4/(PMA^3.4 + 47.7^3.4))
+    page50_cl_renal <- fixed(47.7); label("Postmenstrual age at half-maximal renal maturation of CL (week)") # Table 2, row 'CLr (L/h)' = 0.6 x CL x (PMA^3.4/(PMA^3.4 + 47.7^3.4))
     hill_cl <- fixed(3.4); label("Hill coefficient of renal maturation of CL (unitless)") # Table 2, row 'CLr (L/h)' exponent 3.4; p. 68 'gamma ... fixed at 3.4'
 
     # Declining sigmoid of PMA on Vc. The Hill coefficient was estimated (p. 68:
@@ -161,7 +161,7 @@ FDA_2017_daptomycin <- function() {
   })
   model({
     # Covariate functions -- review Appendix 4.3 Table 2 (p. 72). PAGE in weeks.
-    fmat_cl <- PAGE^hill_cl / (PAGE^hill_cl + tm50_cl^hill_cl)
+    fmat_cl <- PAGE^hill_cl / (PAGE^hill_cl + page50_cl_renal^hill_cl)
     fmat_vc <- PAGE^hill_vc / (PAGE^hill_vc + tm50_vc^hill_vc)
 
     # CL = CLnr + CLr = 0.4 x CL + 0.6 x CL x fmat_cl (Table 2 rows 'CLnr' and

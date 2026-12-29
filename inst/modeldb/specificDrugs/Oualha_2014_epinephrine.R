@@ -18,8 +18,8 @@ Oualha_2014_epinephrine <- function() {
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
-    "lgmax",
-    "lq0"
+    "lemax_glucose_production",
+    "lksyn"
   )
 
   compartmentData <- list(
@@ -87,9 +87,9 @@ Oualha_2014_epinephrine <- function() {
     # acceptable precision; see Oualha 2014 Results paragraph 1 of
     # "Epinephrine pharmacokinetics").
     lcl <- log(2)            ; label("Typical unit clearance (L/h/kg^0.75)")            # Table 2: theta_CL = 2 L/h/kg (per the table; algebraic units L/h/kg^0.75)
-    lq0 <- log(0.15)         ; label("Typical unit endogenous Ep production rate (ug/h/kg^0.75)") # Table 2: theta_q0 = 0.15 ug/h/kg
+    lksyn <- log(0.15)         ; label("Typical unit endogenous Ep production rate (ug/h/kg^0.75)") # Table 2: theta_q0 = 0.15 ug/h/kg
     cov_wt_cl <- fixed(0.75)   ; label("Body weight allometric exponent on CL (unitless)") # Table 2: theta_BW(CL) = 0.75 FIX
-    cov_wt_q0 <- fixed(0.75)   ; label("Body weight allometric exponent on q0 (unitless)") # Table 2: theta_BW(q0) = 0.75 FIX
+    cov_wt_ksyn <- fixed(0.75)   ; label("Body weight allometric exponent on q0 (unitless)") # Table 2: theta_BW(q0) = 0.75 FIX
 
     # Vc was not separately estimated; ascribed to the circulating volume
     # via Eq. 5 (Linderkamp 1977): V_circ = 0.08 * BW (L). Encoded as a
@@ -102,7 +102,7 @@ Oualha_2014_epinephrine <- function() {
     # are SD^2 where the source reports sqrt(omega^2). Off-diagonal:
     # cov = r * SD_CL * SD_q0 = 0.88 * 1 * 1.1 = 0.968. Source: Table 2
     # eta_CL = 1, eta_q0 = 1.1, corr(eta_CL, eta_q0) = 0.88.
-    etalcl + etalq0 ~ c(1, 0.968, 1.21)
+    etalcl + etalksyn ~ c(1, 0.968, 1.21)
 
     # ---- Hemodynamic sub-model (Table 3, "Hemodynamic population parameters") ----
     lhr0      <- log(133)    ; label("Typical basal heart rate at age = 1 month (beats/min)")            # Table 3: HR0 = 133 b/min
@@ -138,13 +138,13 @@ Oualha_2014_epinephrine <- function() {
     # k_GLY / k_LAC are derived in model() from the steady-state
     # assumptions (Eq. 12-13).
     lgly0   <- log(5.46)     ; label("Basal plasma glucose level (mmol/L)")                          # Table 3: GLY0 = 5.46 mmol/L
-    lgmax   <- log(1.69)     ; label("Maximal stimulation of glucose zero-order production rate (unitless)") # Table 3: G_max = 1.69
+    lemax_glucose_production   <- log(1.69)     ; label("Maximal stimulation of glucose zero-order production rate (unitless)") # Table 3: G_max = 1.69
     lrgly   <- log(0.04 * 60); label("Plasma glucose zero-order production rate (mmol/L/h)")         # Table 3: R_GLY = 0.04 mmol/L/min -> 2.4 mmol/L/h
     lc50gly <- log(0.52)     ; label("Ep concentration producing 50% of glucose-production stimulation (ug/L)") # Table 3: C50_GLY = 0.52 ug/L
     llac0   <- log(1.23)     ; label("Basal plasma lactate level (mmol/L)")                          # Table 3: LAC0 = 1.23 mmol/L
 
     etalgly0 ~ 0.0441         # SD = 0.21   ; Table 3 eta_GLY0
-    etalgmax ~ 0.0454         # SD = 0.213  ; Table 3 eta_Gmax
+    etalemax_glucose_production ~ 0.0454         # SD = 0.213  ; Table 3 eta_Gmax
     etalrgly ~ 1              # SD = 1      ; Table 3 eta_RGLY
     etallac0 ~ 0.1089         # SD = 0.33   ; Table 3 eta_LAC0
 
@@ -170,7 +170,7 @@ Oualha_2014_epinephrine <- function() {
     # Paper parameters are per L/h/kg^0.75 etc. with WT in kg and time in
     # hours. cov_wt_cl and cov_wt_q0 are FIXED to 3/4 in ini().
     cl <- exp(lcl + etalcl) * WT^cov_wt_cl
-    q0 <- exp(lq0 + etalq0) * WT^cov_wt_q0
+    ksyn <- exp(lksyn + etalksyn) * WT^cov_wt_ksyn
     vc <- exp(lvc) * WT^cov_wt_vc            # Vc = 0.08 * WT (L), per Eq. 5
 
     # ---- Individual hemodynamic parameters -------------------------------
@@ -183,7 +183,7 @@ Oualha_2014_epinephrine <- function() {
 
     # ---- Individual metabolic parameters ---------------------------------
     gly0   <- exp(lgly0  + etalgly0)
-    gmax   <- exp(lgmax  + etalgmax)
+    emax_glucose_production   <- exp(lemax_glucose_production  + etalemax_glucose_production)
     rgly   <- exp(lrgly  + etalrgly)
     c50gly <- exp(lc50gly)
     lac0   <- exp(llac0  + etallac0)
@@ -199,7 +199,7 @@ Oualha_2014_epinephrine <- function() {
     # central holds total (exogenous + endogenous) Ep amount. At baseline,
     # the endogenous production q0 balances elimination CL * Cc, giving
     # Cc(0) = q0 / cl and amount A(0) = q0 * vc / cl (Eq. 3).
-    central(0) <- q0 * vc / cl
+    central(0) <- ksyn * vc / cl
     # Glucose and lactate compartments start at steady-state basal
     # levels (Eq. 12-13). Compartment names use the canonical lowercase
     # endogenous-species form (glucose, lactate); the published-name
@@ -211,7 +211,7 @@ Oualha_2014_epinephrine <- function() {
     # PK: dA/dt = q0 + Rate - cl * Cc (Eq. 1 augmented by the endogenous
     # zero-order source q0; the exogenous infusion Rate enters via the
     # event table).
-    d/dt(central) <- q0 - cl * central / vc
+    d/dt(central) <- ksyn - cl * central / vc
 
     # Plasma Ep concentration (observation; ug/L). Paper Eq. 3 expresses
     # Cc as A/V + q0/CL; since A(0) was set to the SS amount q0*Vc/cl,
@@ -228,7 +228,7 @@ Oualha_2014_epinephrine <- function() {
     # Metabolic sub-model: Eq. 9-10 (glucose turnover stimulated by Ep);
     # Eq. 11 (lactate produced at the rate of glucose elimination and
     # itself first-order eliminated).
-    Sglu          <- 1 + gmax * Cc / (Cc + c50gly)
+    Sglu          <- 1 + emax_glucose_production * Cc / (Cc + c50gly)
     d/dt(glucose) <- rgly * Sglu - kgly * glucose
     d/dt(lactate) <- kgly * glucose - klac * lactate
 

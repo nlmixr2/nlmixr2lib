@@ -42,8 +42,8 @@ Menon_2024_parkinsonPathogenesis_DA <- function() {
   vignette <- "Menon_2024_parkinsonPathogenesis"
   paper_specific_compartments <- c("alpha_syn", "ros", "da_ves", "da_cyto")
   paper_specific_parameters <- c(
-    "k3",
-    "k4"
+    "ksyn_ros_alpha_syn",
+    "kdeg_alpha_syn"
   )
 
   units <- list(
@@ -114,19 +114,19 @@ Menon_2024_parkinsonPathogenesis_DA <- function() {
     k0     <- 0.001;   label("Basal cytoplasmic ROS production rate; dimensionless bifurcation input; see vignette (unitless)")
     # Supinfo2 Eq (7): k1*(k0 + d_asyn*hill_asyn + kDA*da_cyto) is the total ROS production term. k0 is the alpha_syn- and DA-independent basal component.
 
-    m      <- 0;       label("Basal misfolded alpha-synuclein formation rate (h^-1)")
+    ksyn_alpha_syn      <- 0;       label("Basal misfolded alpha-synuclein formation rate (h^-1)")
     # Supinfo3 Table 'Figure S8 (B)' m = 0 h^-1. The Fig S8 DA-focus scenarios use m = 0 so that alpha_syn is entirely driven by the ROS positive-feedback (no basal misfolding); this isolates the DA-transporter mechanism.
 
-    k1     <- 35;      label("Cytoplasmic ROS input scaling rate constant (h^-1)")
+    ksyn_ros     <- 35;      label("Cytoplasmic ROS input scaling rate constant (h^-1)")
     # Supinfo3 Table 'Figure S8 (B)' k1 = 35 h^-1.
 
-    k2     <- 35;      label("Cytoplasmic ROS removal rate constant (h^-1)")
+    kdeg_ros     <- 35;      label("Cytoplasmic ROS removal rate constant (h^-1)")
     # Supinfo3 Table 'Figure S8 (B)' k2 = 35 h^-1.
 
-    k3     <- 0.0087;  label("Rate constant of alpha-synuclein misfolding driven by cytoplasmic ROS (h^-1)")
+    ksyn_ros_alpha_syn     <- 0.0087;  label("Rate constant of alpha-synuclein misfolding driven by cytoplasmic ROS (h^-1)")
     # Supinfo3 Table 'Figure S8 (B)' k3 = 0.0087 h^-1.
 
-    k4     <- 0.0087;  label("Rate constant of misfolded alpha-synuclein removal (h^-1)")
+    kdeg_alpha_syn     <- 0.0087;  label("Rate constant of misfolded alpha-synuclein removal (h^-1)")
     # Supinfo3 Table 'Figure S8 (B)' k4 = 0.0087 h^-1. NOTE the DA variant Eq (6) removes alpha_syn by k4*[alpha_syn] (linear, no proteasome factor) -- the proteasomal machinery is not modelled in this variant.
 
     d_asyn <- 10;      label("Susceptibility of ROS production to misfolded alpha-synuclein (unitless)")
@@ -185,10 +185,10 @@ Menon_2024_parkinsonPathogenesis_DA <- function() {
     hill_asyn <- alpha_syn^4 / (k_asyn^4 + alpha_syn^4)
 
     # Eq (6): d[alpha_syn]/dt = m + k3*[ROS] - k4*[alpha_syn]
-    d/dt(alpha_syn) <- m + k3 * ros - k4 * alpha_syn
+    d/dt(alpha_syn) <- ksyn_alpha_syn + ksyn_ros_alpha_syn * ros - kdeg_alpha_syn * alpha_syn
 
     # Eq (7): d[ROS]/dt = k1*(k0 + d_asyn*hill_asyn + kDA*[D_C]) - k2*[ROS]
-    d/dt(ros)       <- k1 * (k0 + d_asyn * hill_asyn + kda * da_cyto) - k2 * ros
+    d/dt(ros)       <- ksyn_ros * (k0 + d_asyn * hill_asyn + kda * da_cyto) - kdeg_ros * ros
 
     # Eq (8): d[D_V]/dt = tr1*[D_C] - tr2 * hill_asyn * [D_V]
     d/dt(da_ves)    <- tr1 * da_cyto - tr2 * hill_asyn * da_ves

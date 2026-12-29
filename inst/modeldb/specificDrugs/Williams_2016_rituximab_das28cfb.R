@@ -168,7 +168,7 @@ Williams_2016_rituximab_das28cfb <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lthalfrec")
+  paper_specific_parameters <- c("lthalf_onset_placebo")
 
   population <- list(
     species = "human",
@@ -214,7 +214,7 @@ Williams_2016_rituximab_das28cfb <- function() {
     # --------------------------------------------------------------------------
     lpmax     <-  1.08;    label("Typical PMAX for placebo/background exponential-onset effect; log DAS28-scale; typical PMAX = exp(1.08) = 2.95 (unitless)") # Williams 2016 Supp Table S1: PMAX estimate 1.08 (SE 0.0603)
     lemax     <- -0.0579;  label("Typical Emax for concentration-driven drug effect; log DAS28-scale fractional; typical Emax = exp(-0.0579) = 0.944 (unitless)") # Williams 2016 Supp Table S1: Emax estimate -0.0579 (SE 0.107)
-    lthalfrec <-  0.466;   label("Log typical onset half-life for the placebo/background exponential rise, giving kp = log(2)/exp(lthalfrec) (week)") # Williams 2016 Supp Table S1: Onset (kp) estimate 0.466 (SE 0.238); Onset labelled as half-life in weeks
+    lthalf_onset_placebo <-  0.466;   label("Log typical onset half-life for the placebo/background exponential rise, giving kp = log(2)/exp(lthalfrec) (week)") # Williams 2016 Supp Table S1: Onset (kp) estimate 0.466 (SE 0.238); Onset labelled as half-life in weeks
     lec50     <-  2.20;    label("Log typical rituximab concentration at half-maximal Emax (ug/mL)") # Williams 2016 Supp Table S1: EC50 estimate 2.20 (SE 0.798); transformed = exp(2.20) = 9.05 ug/mL
 
     # --------------------------------------------------------------------------
@@ -233,12 +233,12 @@ Williams_2016_rituximab_das28cfb <- function() {
     # Covariate effects on the onset half-life (Williams 2016 Supp Table S1;
     # positive value means longer half-life = slower onset).
     # --------------------------------------------------------------------------
-    cov_tj28_thalfrec    <-  0.00365;  label("Log-scale additive effect of TEND_28JOINT - 16 on lthalfrec (not stated)")  # Williams 2016 Supp Table S1: TJ28 on kp 0.00365 (SE 0.0354)
-    cov_sj28_thalfrec    <-  0.00900;  label("Log-scale additive effect of SWOL_28JOINT - 12 on lthalfrec (not stated)")   # Williams 2016 Supp Table S1: SJ28 on kp 0.00900 (SE 0.0283)
-    cov_lbcrp_thalfrec   <-  0.266;    label("Log-scale additive effect of (log(CRP+1) - 2.2) on lthalfrec (unitless)") # Williams 2016 Supp Table S1: lBCRP on kp 0.266 (SE 0.180)
-    cov_pga_thalfrec     <- -0.00452;  label("Log-scale additive effect of PGA_PT - 70 on lthalfrec (1/mm)")         # Williams 2016 Supp Table S1: PGA on kp -0.00452 (SE 0.00597)
-    cov_trt_pf_thalfrec  <-  0.123;    label("Log-scale additive effect on lthalfrec for TRT = 1; PF-05280586 (unitless)") # Williams 2016 Supp Table S1: PF-05280586 on kp 0.123 (SE 0.300)
-    cov_trt_us_thalfrec  <- -0.144;    label("Log-scale additive effect on lthalfrec for TRT = 2; rituximab-US (unitless)") # Williams 2016 Supp Table S1: Ritux-US on kp -0.144 (SE 0.300)
+    cov_tj28_thalf_onset_placebo    <-  0.00365;  label("Log-scale additive effect of TEND_28JOINT - 16 on lthalfrec (not stated)")  # Williams 2016 Supp Table S1: TJ28 on kp 0.00365 (SE 0.0354)
+    cov_sj28_thalf_onset_placebo    <-  0.00900;  label("Log-scale additive effect of SWOL_28JOINT - 12 on lthalfrec (not stated)")   # Williams 2016 Supp Table S1: SJ28 on kp 0.00900 (SE 0.0283)
+    cov_lbcrp_thalf_onset_placebo   <-  0.266;    label("Log-scale additive effect of (log(CRP+1) - 2.2) on lthalfrec (unitless)") # Williams 2016 Supp Table S1: lBCRP on kp 0.266 (SE 0.180)
+    cov_pga_thalf_onset_placebo     <- -0.00452;  label("Log-scale additive effect of PGA_PT - 70 on lthalfrec (1/mm)")         # Williams 2016 Supp Table S1: PGA on kp -0.00452 (SE 0.00597)
+    cov_trt_pf_thalf_onset_placebo  <-  0.123;    label("Log-scale additive effect on lthalfrec for TRT = 1; PF-05280586 (unitless)") # Williams 2016 Supp Table S1: PF-05280586 on kp 0.123 (SE 0.300)
+    cov_trt_us_thalf_onset_placebo  <- -0.144;    label("Log-scale additive effect on lthalfrec for TRT = 2; rituximab-US (unitless)") # Williams 2016 Supp Table S1: Ritux-US on kp -0.144 (SE 0.300)
 
     # --------------------------------------------------------------------------
     # Covariate effects on Emax (Williams 2016 Supp Table S1).
@@ -298,13 +298,13 @@ Williams_2016_rituximab_das28cfb <- function() {
               cov_trt_pf_pmax  * TRT_PF +
               cov_trt_us_pmax  * TRT_US
 
-    lthalfrec_i <- lthalfrec +
-                    cov_tj28_thalfrec    * (TEND_28JOINT - 16) +
-                    cov_sj28_thalfrec    * (SWOL_28JOINT - 12) +
-                    cov_lbcrp_thalfrec   * (lBCRP - 2.2) +
-                    cov_pga_thalfrec     * (PGA_PT - 70) +
-                    cov_trt_pf_thalfrec  * TRT_PF +
-                    cov_trt_us_thalfrec  * TRT_US
+    lthalfrec_i <- lthalf_onset_placebo +
+                    cov_tj28_thalf_onset_placebo    * (TEND_28JOINT - 16) +
+                    cov_sj28_thalf_onset_placebo    * (SWOL_28JOINT - 12) +
+                    cov_lbcrp_thalf_onset_placebo   * (lBCRP - 2.2) +
+                    cov_pga_thalf_onset_placebo     * (PGA_PT - 70) +
+                    cov_trt_pf_thalf_onset_placebo  * TRT_PF +
+                    cov_trt_us_thalf_onset_placebo  * TRT_US
     kp_i <- log(2) / exp(lthalfrec_i)
 
     emax_i <- lemax + etalemax +

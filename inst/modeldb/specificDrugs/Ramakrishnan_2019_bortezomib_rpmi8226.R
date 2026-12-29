@@ -176,6 +176,8 @@ Ramakrishnan_2019_bortezomib_rpmi8226 <- function() {
     notes = "Data from Ramakrishnan and Mager 2018 (J Pharmacol Exp Ther 365:734-751). Protein data truncated at 24 h for model development; cell proliferation followed to 96 h and fitted without holding any protein at its 24 h value."
   )
 
+  paper_specific_parameters <- c("gamma_p21_pp53")
+
   ini({
     # Bortezomib loss from the medium -- main text Methods: 'mono-exponential
     # decay with a half-life of 144 hours'; Data S2 code KDEG = 0.0048135208.
@@ -219,7 +221,7 @@ Ramakrishnan_2019_bortezomib_rpmi8226 <- function() {
     label("Power coefficient on caspase 8 stimulation of caspase 9 synthesis (unitless)") # Table 1 RPMI8226 'gamma Cas9' = 5.000*
     lkdeg_p21 <- log(0.01834)
     label("p21 degradation rate constant kdp21 (1/h)") # Table 1 RPMI8226 'k dp21' = 0.01834
-    gamma_p21 <- fixed(5)
+    gamma_p21_pp53 <- fixed(5)
     label("Power coefficient on pp53 stimulation of p21 synthesis (unitless)") # Table 1 RPMI8226 'gamma p21' = 5.000*
 
     # Myeloma cell growth and death -- Data S2 XP(17)-XP(18).
@@ -315,7 +317,7 @@ Ramakrishnan_2019_bortezomib_rpmi8226 <- function() {
     d/dt(cas9) <- kdeg_cas9 / (bcl2 * pnfkb) * cas8^gamma_cas9 - kdeg_cas9 * cas9
 
     # XP(16): p21 stimulated by pp53^gamma, inhibited by pAKT.
-    d/dt(p21) <- kdeg_p21 / pakt * pp53^gamma_p21 - kdeg_p21 * p21
+    d/dt(p21) <- kdeg_p21 / pakt * pp53^gamma_p21_pp53 - kdeg_p21 * p21
 
     # XP(17): untreated control cells grow first-order at kg.
     d/dt(mm_cells_control) <- kgrow * mm_cells_control

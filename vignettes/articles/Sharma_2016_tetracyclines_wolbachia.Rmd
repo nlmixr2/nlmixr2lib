@@ -100,7 +100,7 @@ stated. The same facts are in each model's `population` metadata.
 | `etalvc` (variance) | 0.27723 | 0.10995 | Table 2 SD 3.9 / 4.5, as `log(1 + CV^2)` |
 | `lka` (1/h) | 2.53 | 3.62 | **Not reported**; digitised from Figure 1 (below) |
 | `lk1e` (K12, 1/h) | 4.36e-7 | 1.08e-5 | Table 4 |
-| `lke1` (K21, 1/h) | 8.06e-4 | 1.49e-3 | Table 4 |
+| `lk_effect_central` (K21, 1/h) | 8.06e-4 | 1.49e-3 | Table 4 |
 | `lec50` (nM, fixed) | 15.32 | 11.75 | Table 4; Table 1 (in vitro) |
 | `lemax` (%, fixed) | 99.999 | 99.999 | Methods, PK/PD modelling |
 | `lveff_ratio` (Vf / V, fixed) | 0.023 | 0.023 | **Not reported**; back-solved from Table 4 AUC_PD ratio (below) |
@@ -406,7 +406,7 @@ typical-value solve need not match the observed medians.
   the vehicle control) has no registered canonical name. It is declared in
   `paper_specific_compartments`; a second model of this endpoint would justify
   registering it.
-* **Parameter names.** `lk1e` / `lke1` follow the existing models that carry an
+* **Parameter names.** `lk1e` / `lk_effect_central` follow the existing models that carry an
   asymmetric amount-transfer effect compartment (`Valade_2015_emtricitabine`,
   `Groenendaal_2007_morphine_rat_eeg`); `K12` / `K21` are not used because those
   names are reserved for central-peripheral PK distribution. `lveff_ratio`

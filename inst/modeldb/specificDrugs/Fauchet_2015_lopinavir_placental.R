@@ -5,7 +5,7 @@ Fauchet_2015_lopinavir_placental <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   paper_specific_compartments <- c("fetal", "amniotic")
-  paper_specific_parameters <- c("lk1f")
+  paper_specific_parameters <- c("lk_central_fetal")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -87,7 +87,7 @@ Fauchet_2015_lopinavir_placental <- function() {
     # rather than on the maternal amount, preserving the source's 'effect compartment
     # ... did not modify the compartmental model for the mother' formulation (Fauchet
     # 2015 Methods 'MFLA model' paragraph; Appendix differential system A(1)-A(4)).
-    lk1f <- log(0.035);        label("Maternal-to-fetal transfer rate constant (1/h)")        # Table 4 row 'K_1F' = 0.035 /h
+    lk_central_fetal <- log(0.035);        label("Maternal-to-fetal transfer rate constant (1/h)")        # Table 4 row 'K_1F' = 0.035 /h
     lkfla<- log(0.289);        label("Fetal-to-amniotic-liquid transfer rate constant (1/h)") # Table 4 row 'K_FLA' = 0.289 /h
     lkla <- log(0.453);        label("Amniotic-liquid elimination rate constant (1/h)")       # Table 4 row 'K_LA' = 0.453 /h
 
@@ -103,7 +103,7 @@ Fauchet_2015_lopinavir_placental <- function() {
     # Results paragraph 'the between-subject variability was estimated for CL, V, and K_1F'.
     etalcl  ~ 0.02190  # Table 4 row 'omega_Cl'  = 0.148 -> variance = 0.148^2 = 0.02190
     etalvc  ~ 0.19625  # Table 4 row 'omega_V'   = 0.443 -> variance = 0.443^2 = 0.19625
-    etalk1f ~ 0.78500  # Table 4 row 'omega_K1F' = 0.886 -> variance = 0.886^2 = 0.78500
+    etalk_central_fetal ~ 0.78500  # Table 4 row 'omega_K1F' = 0.886 -> variance = 0.886^2 = 0.78500
 
     # Residual error -- separate proportional models for maternal, fetal, and amniotic
     # observations (Table 4 footnote f / Results 'MFLA model' subsection: 'A separate
@@ -122,7 +122,7 @@ Fauchet_2015_lopinavir_placental <- function() {
     kel <- cl / vc
 
     # Paper-mechanistic transfer rate constants.
-    k1f <- exp(lk1f + etalk1f)
+    k_central_fetal <- exp(lk_central_fetal + etalk_central_fetal)
     kfla<- exp(lkfla)
     kla <- exp(lkla)
 
@@ -133,7 +133,7 @@ Fauchet_2015_lopinavir_placental <- function() {
     d/dt(depot)    <- -ka * depot
     d/dt(central)  <-  ka * depot - kel * central
     Cc             <-  central / vc
-    d/dt(fetal)    <-  k1f * Cc    - kfla * fetal
+    d/dt(fetal)    <-  k_central_fetal * Cc    - kfla * fetal
     d/dt(amniotic) <-  kfla * fetal - kla  * amniotic
 
     Cfetal    <- fetal

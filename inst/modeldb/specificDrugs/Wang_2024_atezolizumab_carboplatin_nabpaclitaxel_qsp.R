@@ -60,7 +60,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     "k_kill_cancer_nabp",
     "k_tgf_deg",
     "kc_ent",
-    "kcl",
+    "km_elimination_nabp",
     "koff_cd28_cd80",
     "koff_cd28_cd86",
     "koff_cd80_pdl1",
@@ -332,7 +332,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     gamma_t_ent <- fixed(0.611); label("Volume fraction of interstitial space available to ENT in tumor compartment (unitless)")  # Table S4 (gamma_T_ENT = 0.611 dimensionless)
     gamma_ln_ent <- fixed(0.2); label("Volume fraction of interstitial space available to ENT in TDLN compartment (unitless)")  # Table S4 (gamma_LN_ENT = 0.2 dimensionless)
     vmcl <- fixed(193680); label("Maximum elimination rate of nab-paclitaxel from the central compartment V1 (ug/day)")  # Table S4 (Vmcl = 8070 microgram/h)
-    kcl <- fixed(40.2); label("Nab-paclitaxel concentration in the central compartment V1 at 50% Vmcl (ug/dm^3)")  # Table S4 (Kcl = 40.2 microgram/liter)
+    km_elimination_nabp <- fixed(40.2); label("Nab-paclitaxel concentration in the central compartment V1 at 50% Vmcl (ug/dm^3)")  # Table S4 (Kcl = 40.2 microgram/liter)
     q2 <- fixed(998.4); label("Intercompartmental clearance between the central compartment V1 and the second peripheral compartment V3 (dm^3/day)")  # Table S4 (Q2 = 41.6 liter/h)
     vmax_distribution_nabp <- fixed(7800000); label("Maximum intercompartmental distribution rate between the central compartment V1 and the first peripheral compartment V2 (ug/day)")  # Table S4 (Vmt = 325000 microgram/h)
     km_distribution_nabp <- fixed(4260); label("Nab-paclitaxel concentration in the central compartment V1 at 50% Vmt (ug/dm^3)")  # Table S4 (Kt = 4260 microgram/liter)
@@ -412,7 +412,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     a_IL2_50_Treg <- il2_50_treg
     a_Kc_ENT <- kc_ent
     a_Kc_rec <- kc_rec
-    a_Kcl <- kcl
+    a_Kcl <- km_elimination_nabp
     a_Kt <- km_distribution_nabp
     a_N0 <- n0
     a_TCR_p0_tot <- tcr_p0_tot

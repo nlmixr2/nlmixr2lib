@@ -59,7 +59,7 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     "cartm_t",
     "sbcma"
   )
-  paper_specific_parameters <- c("lrm")
+  paper_specific_parameters <- c("lk_carte_cartm")
 
   units <- list(
     time = "day",
@@ -143,7 +143,7 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     label("Maximum first-order CAR T-cell expansion rate constant, Kexp_max (1/day)") # Table 1 clinical: K_Exp_max = 1.73 (10% RSE)
     lec50_exp <- log(10)
     label("CAR-target complexes per CAR T cell giving half-maximal expansion, EC50_Exp (complexes/cell)") # Table 1 clinical: EC_Exp_50 = 10 (18% RSE)
-    lrm <- log(0.00002)
+    lk_carte_cartm <- log(0.00002)
     label("Net first-order effector-to-memory conversion rate constant, Rm (1/day)") # Table 1 clinical: Rm = 0.00002 (66% RSE)
     lkel_e <- log(113)
     label("First-order elimination rate constant of effector CAR T cells from blood, Kel_e (1/day)") # Table 1 clinical: Kel_e = 113 (19% RSE)
@@ -195,7 +195,7 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     # log-normal random effect; variances below are omega^2. The paper itself
     # calls omega = 0.62 "~60% IIV", so the SI's "50% IIV" is omega = 0.5.
     etalkexp_max ~ 0.0484 # Table 1 clinical: omega K_Exp_max = 0.22 (38% RSE); 0.22^2
-    etalrm ~ fixed(1.6e-9) # Table 1 clinical: omega Rm = 0.00004, not estimated; variance 0.00004^2
+    etalk_carte_cartm ~ fixed(1.6e-9) # Table 1 clinical: omega Rm = 0.00004, not estimated; variance 0.00004^2
     etalkkill_max ~ 0.25 # Table 1 clinical: omega K_Kill_max = 0.50 (37% RSE); 0.50^2
     etalgam_mprotein ~ 0.0441 # Table 1 clinical: omega gamma_m = 0.21 (44% RSE); 0.21^2
     etalgam_sbcma ~ 1 # Table 1 clinical: omega gamma_b = 1.0 (31% RSE); 1.0^2
@@ -209,7 +209,7 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     # ---- Individual parameters ----
     kexp_max <- exp(lkexp_max + etalkexp_max)
     ec50_exp <- exp(lec50_exp)
-    rm <- exp(lrm + etalrm)
+    k_carte_cartm <- exp(lk_carte_cartm + etalk_carte_cartm)
     kel_e <- exp(lkel_e + etalkel_e)
     kel_m <- exp(lkel_m + etalkel_m)
     k12 <- exp(lk12 + etalk12)
@@ -244,8 +244,8 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     # ---- CAR T-cell kinetics (SI Eqs. 6, 7, 9, 10 in cell numbers) ----
     d/dt(carte_pb) <- -k12 * carte_pb + k21 * carte_t - kel_e * carte_pb
     d/dt(cartm_pb) <- -k12 * cartm_pb + k21 * cartm_t - kel_m * cartm_pb
-    d/dt(carte_t) <- k12 * carte_pb - k21 * carte_t + kexp * carte_t - rm * carte_t
-    d/dt(cartm_t) <- k12 * cartm_pb - k21 * cartm_t + rm * carte_t
+    d/dt(carte_t) <- k12 * carte_pb - k21 * carte_t + kexp * carte_t - k_carte_cartm * carte_t
+    d/dt(cartm_t) <- k12 * cartm_pb - k21 * cartm_t + k_carte_cartm * carte_t
 
     # ---- CAR-BCMA binding in bone marrow (SI Eq. 13) ----
     d/dt(complex) <- kon_d * car_free * ag_free - koff_d * complex

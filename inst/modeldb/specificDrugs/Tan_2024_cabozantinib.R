@@ -173,7 +173,7 @@ Tan_2024_cabozantinib <- function() {
     # Dual absorption. Depot 1 is the fast arm, depot 2 the slow arm; both are
     # first-order with their own lag time. Tan 2024 Fig. 1 is the schematic.
     lka    <- fixed(log(0.568)); label("Fast-depot first-order absorption rate constant ka1 at the 60 mg reference dose (1/h)") # Table 2 Ka1 = 0.568 /h; control stream $THETA (0.568) FIX ; KA1 [h^-1]
-    lka2   <- fixed(log(0.102)); label("Slow-depot first-order absorption rate constant ka2 (1/h)")                            # Table 2 Ka2 = 0.102 /h; control stream $THETA (0.102) FIX ; KA2
+    lka_depot2   <- fixed(log(0.102)); label("Slow-depot first-order absorption rate constant ka2 (1/h)")                            # Table 2 Ka2 = 0.102 /h; control stream $THETA (0.102) FIX ; KA2
     ltlag  <- fixed(log(0.459)); label("Fast-depot absorption lag time ALAG1 (h)")                                             # Table 2 ALAG1 = 0.459 h; control stream $THETA (0.459) FIX ; ALAG1 [h]
     ltlag2 <- fixed(log(16.8)) ; label("Slow-depot absorption lag time ALAG2 (h)")                                             # Table 2 ALAG2 = 16.8 h; control stream $THETA (16.8) FIX ; ALAG2
 
@@ -274,7 +274,7 @@ Tan_2024_cabozantinib <- function() {
     q  <- exp(lq)
 
     ka  <- exp(lka + etalka) * (DOSE / ref_dose)^cov_dose_ka
-    ka2 <- exp(lka2)
+    ka_depot2 <- exp(lka_depot2)
 
     tlag  <- exp(ltlag)
     tlag2 <- exp(ltlag2)
@@ -299,8 +299,8 @@ Tan_2024_cabozantinib <- function() {
     # amount; the f() multipliers below split it into the F1 and (1 - F1)
     # fractions, matching NONMEM's F1 / F2 = 1 - F1 bioavailability pair.
     d/dt(depot)       <- -ka * depot
-    d/dt(depot2)      <- -ka2 * depot2
-    d/dt(central)     <-  ka * depot + ka2 * depot2 -
+    d/dt(depot2)      <- -ka_depot2 * depot2
+    d/dt(central)     <-  ka * depot + ka_depot2 * depot2 -
                           kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 

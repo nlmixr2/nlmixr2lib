@@ -64,8 +64,8 @@ Italia_2026_lu177psma617_qsp <- function() {
     "beta_lq",
     "eelu177",
     "eps_interact",
-    "kc",
-    "m_kidney",
+    "k_removal_tumor_lethal",
+    "mass_kidney",
     "m_lacrimal",
     "m_marrow",
     "m_parotid",
@@ -183,7 +183,7 @@ Italia_2026_lu177psma617_qsp <- function() {
     label("Initial tumor mass MT(0) (g)") # Table 2, range (0,100), midpoint
 
     # Organ masses (g), Table 2 midpoints.
-    m_kidney <- fixed(367)
+    mass_kidney <- fixed(367)
     label("Kidney mass MK (g)") # Table 2, range (231,503), midpoint
     m_parotid <- fixed(45)
     label("Parotid gland mass MPG (g)") # Table 2, range (30,60), midpoint
@@ -203,7 +203,7 @@ Italia_2026_lu177psma617_qsp <- function() {
     label("Sublethal-lesion interaction probability epsilon (unitless)") # Table 2, range (0,1), midpoint
 
     # Tumor-cell turnover rates (1/h), Table 2 midpoints.
-    kc <- fixed(0.00055)
+    k_removal_tumor_lethal <- fixed(0.00055)
     label("Lethally damaged tumor-cell clearance rate kc (1/h)") # Table 2, range (1e-4,1e-3), midpoint
     kgrow <- fixed(0.001)
     label("Tumor growth rate kg (1/h)") # Table 2, range (1e-4,1.9e-3), midpoint
@@ -258,9 +258,9 @@ Italia_2026_lu177psma617_qsp <- function() {
     # Remaining-body mass and its SUV, derived once from the whole-body
     # balance using the initial tumor mass (Eqs. 2-3; matches the deposited
     # code, which fixes both per patient from MT(0)).
-    mRestBody <- m_whole_body - m_marrow - m_kidney - m_parotid - m_lacrimal - mt0
+    mRestBody <- m_whole_body - m_marrow - mass_kidney - m_parotid - m_lacrimal - mt0
     suvRestBody <- (suv_whole_body * m_whole_body -
-      (suv_tumor * mt0 + suv_kidney * m_kidney + suv_parotid * m_parotid +
+      (suv_tumor * mt0 + suv_kidney * mass_kidney + suv_parotid * m_parotid +
         suv_lacrimal * m_lacrimal + suv_marrow * m_marrow)) / mRestBody
 
     # Live total tumor mass (Eq. 5d) and SUVmean-weighted injection fractions
@@ -268,10 +268,10 @@ Italia_2026_lu177psma617_qsp <- function() {
     # feedback. Applied as state-dependent bioavailability on the shared
     # per-injection activity (Eq. 6).
     MT <- tumorProlif + tumorSublethal + tumorLethal
-    denomSUV <- suv_tumor * MT + suv_kidney * m_kidney + suv_parotid * m_parotid +
+    denomSUV <- suv_tumor * MT + suv_kidney * mass_kidney + suv_parotid * m_parotid +
       suv_lacrimal * m_lacrimal + suv_marrow * m_marrow + suvRestBody * mRestBody
     f(actTumor) <- suv_tumor * MT / denomSUV
-    f(actKidney) <- suv_kidney * m_kidney / denomSUV
+    f(actKidney) <- suv_kidney * mass_kidney / denomSUV
     f(actParotid) <- suv_parotid * m_parotid / denomSUV
     f(actLacrimal) <- suv_lacrimal * m_lacrimal / denomSUV
     f(actMarrow) <- suv_marrow * m_marrow / denomSUV
@@ -289,7 +289,7 @@ Italia_2026_lu177psma617_qsp <- function() {
       mu_tumor * tumorSublethal
     d/dt(tumorSublethal) <- kp * tumorProlif - (mu_tumor + kpp) * tumorSublethal
     d/dt(tumorLethal) <- kalpha * tumorProlif + kpp * tumorSublethal -
-      kc * tumorLethal
+      k_removal_tumor_lethal * tumorLethal
 
     # Mono-exponential activity clearance (Eqs. 5e-5j): physical decay plus
     # organ-specific biological clearance.
@@ -303,7 +303,7 @@ Italia_2026_lu177psma617_qsp <- function() {
     # Cumulative absorbed dose (Table 4: DX = SX * cumulated activity,
     # SX = Ee/MX; red marrow adds the whole-body gamma self-dose term).
     d/dt(adTumor) <- Dtumor
-    d/dt(adKidney) <- eelu177 / m_kidney * actKidney
+    d/dt(adKidney) <- eelu177 / mass_kidney * actKidney
     d/dt(adParotid) <- eelu177 / m_parotid * actParotid
     d/dt(adLacrimal) <- eelu177 / m_lacrimal * actLacrimal
     d/dt(adMarrow) <- eelu177 / m_marrow * actMarrow +

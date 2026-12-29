@@ -133,41 +133,43 @@ Gewitz_2021_rifapentine_ttp <- function() {
     notes = "Gewitz 2021 Table 1 (rifapentine column). HIV-positive 9%; smear grade 4+ 37%, 3+ 24%, 1+ 31%, negative 8%; productive cough 90%, non-productive 7%, none 3%. Steady-state AUC0-24 5th-95th percentile 169.81-689.63 ug*h/mL (Table 3). 3091 TTP observations; MGIT TTP sampled at 2, 4, 6 and 8 weeks and then monthly to 24 weeks; pre-enrolment cultures excluded."
   )
 
+  paper_specific_parameters <- c("lttp_max", "lttp_t50")
+
   ini({
     # Table 2, rifapentine final model. TTP in days, time on treatment in weeks.
     lrbase <- log(12.5); label("TTP at the asymptotic pre-treatment baseline (day)") # Table 2 final rifapentine 'Baseline 12.5 (2)'
-    lrmax <- log(162); label("Maximum modelled TTP (day)") # Table 2 final rifapentine 'Maximum 162 (12)'
+    lttp_max <- log(162); label("Maximum modelled TTP (day)") # Table 2 final rifapentine 'Maximum 162 (12)'
     lalpha <- log(0.866); label("Logistic rate of change of TTP with time on treatment (1/week)") # Table 2 final rifapentine 'Time effect 0.866 (6)'
-    lt50 <- log(8.86); label("Time on treatment at half of the TTP rise at zero AUC, reference covariates (week)") # Table 2 final rifapentine 'Time shift 8.86 (5)'
+    lttp_t50 <- log(8.86); label("Time on treatment at half of the TTP rise at zero AUC, reference covariates (week)") # Table 2 final rifapentine 'Time shift 8.86 (5)'
 
-    cov_auc_t50 <- 0.301; label("Linear AUC0-24 effect on the time to half-maximum, AUC entered in mg*h/mL (mL/(mg*h))") # Table 2 final rifapentine 'Slope 0.301 (32)'; Supplementary Table 1 t_shift = t_shift,pop * (1 - beta * PK_meas)
+    cov_auc_ttp_t50 <- 0.301; label("Linear AUC0-24 effect on the time to half-maximum, AUC entered in mg*h/mL (mL/(mg*h))") # Table 2 final rifapentine 'Slope 0.301 (32)'; Supplementary Table 1 t_shift = t_shift,pop * (1 - beta * PK_meas)
 
     # Covariate effects, multiplicative factors relative to the reference level.
-    cov_nonafrica_t50 <- 0.866; label("Non-African study site on the time to half-maximum (unitless)") # Table 2 'Time shift: African site, No = 0.866 (28)'
-    cov_smear_low_t50 <- 0.797; label("Smear grade 1+ or negative on the time to half-maximum (unitless)") # Table 2 'Time shift: smear grade, 1+ or 0 = 0.797 (16)'
-    cov_cough_nonproductive_none_t50 <- 0.849; label("Non-productive or no cough on the time to half-maximum (unitless)") # Table 2 'Time shift: productive cough, Nonproductive or no cough = 0.849 (34)'
+    cov_nonafrica_ttp_t50 <- 0.866; label("Non-African study site on the time to half-maximum (unitless)") # Table 2 'Time shift: African site, No = 0.866 (28)'
+    cov_smear_low_ttp_t50 <- 0.797; label("Smear grade 1+ or negative on the time to half-maximum (unitless)") # Table 2 'Time shift: smear grade, 1+ or 0 = 0.797 (16)'
+    cov_cough_nonproductive_none_ttp_t50 <- 0.849; label("Non-productive or no cough on the time to half-maximum (unitless)") # Table 2 'Time shift: productive cough, Nonproductive or no cough = 0.849 (34)'
 
     # IIV printed as %CV (Table 2 footnote c); omega^2 = log(1 + CV^2).
     etalalpha ~ 0.23851 # Table 2 final rifapentine 'Time effect' IIV 51.9% CV: log(1 + 0.519^2)
-    etalt50 ~ 0.09982 # Table 2 final rifapentine 'Time shift' IIV 32.4% CV: log(1 + 0.324^2)
+    etalttp_t50 ~ 0.09982 # Table 2 final rifapentine 'Time shift' IIV 32.4% CV: log(1 + 0.324^2)
 
     propSd <- 0.381; label("Proportional residual error (fraction)") # Table 2 final rifapentine 'RUV 0.381 (3)'; proportional form identified from the Figure 2 VPC plateau
   })
 
   model({
     rbase <- exp(lrbase)
-    rmax <- exp(lrmax)
+    ttp_max <- exp(lttp_max)
     alpha <- exp(lalpha + etalalpha)
-    t50 <- exp(lt50 + etalt50) *
-      (1 - cov_auc_t50 * AUC_RIFAPENTINE / 1000) *
-      cov_nonafrica_t50^(1 - REGION_AFRICA) *
-      cov_smear_low_t50^SPUTUM_SMEAR_LOW *
-      cov_cough_nonproductive_none_t50^(COUGH_NONPRODUCTIVE + COUGH_NONE)
+    ttp_t50 <- exp(lttp_t50 + etalttp_t50) *
+      (1 - cov_auc_ttp_t50 * AUC_RIFAPENTINE / 1000) *
+      cov_nonafrica_ttp_t50^(1 - REGION_AFRICA) *
+      cov_smear_low_ttp_t50^SPUTUM_SMEAR_LOW *
+      cov_cough_nonproductive_none_ttp_t50^(COUGH_NONPRODUCTIVE + COUGH_NONE)
 
     # Supplementary Table 1, shifted logistic: t_assay = t_base +
     # (t_max - t_base) / (1 + exp(-alpha * (t_treatment - t_shift))).
     # Observations above the 44-day MGIT limit are right-censored (M3).
-    ttp <- rbase + (rmax - rbase) / (1 + exp(-alpha * (time - t50)))
+    ttp <- rbase + (ttp_max - rbase) / (1 + exp(-alpha * (time - ttp_t50)))
 
     ttp ~ prop(propSd)
   })

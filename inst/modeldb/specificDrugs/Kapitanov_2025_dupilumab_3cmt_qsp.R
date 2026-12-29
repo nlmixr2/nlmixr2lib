@@ -53,7 +53,7 @@ Kapitanov_2025_dupilumab_3cmt_qsp <- function() {
     "target_peripheral2",
     "complex_peripheral2"
   )
-  paper_specific_parameters <- c("lpdist")
+  paper_specific_parameters <- c("lkp_peripheral1")
 
   units <- list(
     time = "h",
@@ -173,10 +173,10 @@ Kapitanov_2025_dupilumab_3cmt_qsp <- function() {
     # =====================================================================
     lthalf <- fixed(log(32.8 * 24)) ; label("Linear elimination half-life t_half; 32.8 d converted; Kapitanov 2025 Table S4 (h)")  # Kapitanov 2025 Table S4 3-compt Approach 2: t_half = 32.8 d (unchanged from Case 2)
     ltdist <- fixed(log(55.9))      ; label("Central-peripheral1 distribution half-time t_dist,12; Kapitanov 2025 Table S4 (h)")  # Kapitanov 2025 Table S4 3-compt Approach 2: t_dist,12 = 55.9 h (recomputed via Eq 22 vs Case 2's 54.3 h)
-    lpdist <- fixed(log(0.352))     ; label("Peripheral1 partition coefficient P_dist,12; Kapitanov 2025 Table S4 (unitless)")     # Kapitanov 2025 Table S4 3-compt Approach 2: P_dist,12 = 0.352 (unchanged from Case 2)
+    lkp_peripheral1 <- fixed(log(0.352))     ; label("Peripheral1 partition coefficient P_dist,12; Kapitanov 2025 Table S4 (unitless)")     # Kapitanov 2025 Table S4 3-compt Approach 2: P_dist,12 = 0.352 (unchanged from Case 2)
 
     ltdist_p2 <- fixed(log(30))     ; label("Central-SoA distribution half-time t_dist,13; Kapitanov 2025 Approach 2 (h)")   # Kapitanov 2025 Table S4 3-compt Approach 2: t_dist,13 = 30 h (Approach 1 alternative: 150 h)
-    lpdist_p2 <- fixed(log(0.3))    ; label("SoA partition coefficient P_dist,13; Kapitanov 2025 Approach 2 (unitless)")     # Kapitanov 2025 Table S4 3-compt Approach 2: P_dist,13 = 0.3 (Approach 1 alternative: 0.352)
+    lkp_peripheral2 <- fixed(log(0.3))    ; label("SoA partition coefficient P_dist,13; Kapitanov 2025 Approach 2 (unitless)")     # Kapitanov 2025 Table S4 3-compt Approach 2: P_dist,13 = 0.3 (Approach 1 alternative: 0.352)
 
     # =====================================================================
     # IL4R receptor concentrations (Kapitanov 2025 Table S4 and Table
@@ -215,9 +215,9 @@ Kapitanov_2025_dupilumab_3cmt_qsp <- function() {
 
     thalf <- exp(lthalf)                  # h
     tdist <- exp(ltdist)                  # h (central-peripheral)
-    pdist <- exp(lpdist)                  # unitless (peripheral)
+    kp_peripheral1 <- exp(lkp_peripheral1)                  # unitless (peripheral)
     tdist_p2 <- exp(ltdist_p2)            # h (central-SoA)
-    pdist_p2 <- exp(lpdist_p2)            # unitless (SoA)
+    kp_peripheral2 <- exp(lkp_peripheral2)            # unitless (SoA)
 
     c_r_c   <- exp(lc_r_c)   # nM
     c_r_p   <- exp(lc_r_p)   # nM
@@ -234,14 +234,14 @@ Kapitanov_2025_dupilumab_3cmt_qsp <- function() {
     kel <- log(2) / thalf                              # 1/h; same in all compartments (piPK framework)
 
     # Central <-> peripheral1 (Kapitanov 2025 Eqs 6-7)
-    denom_p1 <- vc + pdist * vp
+    denom_p1 <- vc + kp_peripheral1 * vp
     k21 <- log(2) * vc / (tdist * denom_p1)            # 1/h
-    k12 <- pdist * vp * k21 / vc                        # 1/h
+    k12 <- kp_peripheral1 * vp * k21 / vc                        # 1/h
 
     # Central <-> peripheral2 / SoA (Kapitanov 2025 Eqs 6-7 extended)
-    denom_p2 <- vc + pdist_p2 * vp2
+    denom_p2 <- vc + kp_peripheral2 * vp2
     k31 <- log(2) * vc / (tdist_p2 * denom_p2)         # 1/h
-    k13 <- pdist_p2 * vp2 * k31 / vc                   # 1/h
+    k13 <- kp_peripheral2 * vp2 * k31 / vc                   # 1/h
 
     # Target synthesis (Kapitanov 2025 Eq 23: k_syn = R_ss * k_deg).
     ksyn_c   <- kdeg * c_r_c   # nM/h

@@ -56,7 +56,7 @@ Shimizu_2021_lusutrombopag <- function() {
   # Cao_2025_ferricCarboxymaltose_rat; the three thrombopoietin states are
   # specific to the Jin & Krzyzanski 2004 TPO binding model.
   paper_specific_compartments <- c("tpo", "tpo_ns", "tpo_complex")
-  paper_specific_parameters <- c("kfn")
+  paper_specific_parameters <- c("k_tpo_tpo_ns")
 
   paper_specific_compartment_pattern <- "^(mk|plt)[0-9]+$"
   # The two baseline etas act on a population-selected typical value
@@ -369,7 +369,7 @@ Shimizu_2021_lusutrombopag <- function() {
     kon <- fixed(1.32); label("TPO binding rate to platelet c-Mpl receptor, kon (1/pM/day)") # Table 1 kon = 1.3; deposited code kon = 1.32
     koff <- fixed(60); label("TPO dissociation rate from the receptor, koff (1/day)") # Table 1 koff = 60; deposited code koff = 60
     knf <- fixed(1.152); label("TPO nonspecific-binding return rate, knf (1/day)") # Table 1 knf = 1.2; deposited code knf = 1.152
-    kfn <- fixed(3.12); label("TPO nonspecific-binding rate, kfn (1/day)") # Table 1 kfn = 3.1; deposited code kfn = 3.12
+    k_tpo_tpo_ns <- fixed(3.12); label("TPO nonspecific-binding rate, kfn (1/day)") # Table 1 kfn = 3.1; deposited code kfn = 3.12
     # kint is named in Text S1 (the TPO-receptor complex internalization rate)
     # but no value is printed in the paper; the deposited healthy script sets
     # kint = 2.4 and the CLD script kint = 2.4 * 0.78 / 1.4 (scaled by TPO0).
@@ -479,12 +479,12 @@ Shimizu_2021_lusutrombopag <- function() {
 
     # 5. Thrombopoietin binding model (Text S1 X42-X44). The receptor pool
     # scales with the plasma platelet count relative to its baseline.
-    d/dt(tpo) <- kint_i * (kon * rbase_tpo * rp0_i / (koff + kint_i)) - kon * tpo * rp0_i * (PLT / rbase_plt) + koff * tpo_complex - kfn * tpo + knf * tpo_ns
-    d/dt(tpo_ns) <- kfn * tpo - knf * tpo_ns
+    d/dt(tpo) <- kint_i * (kon * rbase_tpo * rp0_i / (koff + kint_i)) - kon * tpo * rp0_i * (PLT / rbase_plt) + koff * tpo_complex - k_tpo_tpo_ns * tpo + knf * tpo_ns
+    d/dt(tpo_ns) <- k_tpo_tpo_ns * tpo - knf * tpo_ns
     d/dt(tpo_complex) <- kon * tpo * rp0_i * (PLT / rbase_plt) - (koff + kint_i) * tpo_complex
 
     tpo(0) <- rbase_tpo
-    tpo_ns(0) <- kfn / knf * rbase_tpo
+    tpo_ns(0) <- k_tpo_tpo_ns / knf * rbase_tpo
     tpo_complex(0) <- kon * rbase_tpo * rp0_i / (koff + kint_i)
 
     # 6. Megakaryocyte progenitor proliferation (Text S1 X1-X27): each

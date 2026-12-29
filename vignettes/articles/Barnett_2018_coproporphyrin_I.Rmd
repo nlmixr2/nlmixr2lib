@@ -39,7 +39,7 @@ The same context is available programmatically via `readModelDb("Barnett_2018_co
 | `lcl_renal`               | log(1.64)     | Barnett 2018 Table 1, CPI row 'CL R,CPI (L/h)' = 1.64 |
 | `lvc` (baseline)     | log(6.59)     | Barnett 2018 Table 1, CPI row 'V CPI (L)' = 6.59      |
 | `cov_rif_vc`           | -0.4841       | Barnett 2018 Table 1, CPI row 'V CPI (L) (RIF)' = 3.4; derived as 3.4 / 6.59 - 1 |
-| `lki`                | log(1.15)     | Barnett 2018 Table 1, CPI row 'Ki CPI (uM) c' = 1.15 (footnote c: unbound Ki = 0.13 uM after RIF fu = 0.11) |
+| `lki_oatp1b_rifampicin`                | log(1.15)     | Barnett 2018 Table 1, CPI row 'Ki CPI (uM) c' = 1.15 (footnote c: unbound Ki = 0.13 uM after RIF fu = 0.11) |
 | `propSd` (plasma)    | 0.139         | Barnett 2018 Table 1, CPI row 'r prop (%) - plasma' = 13.9 |
 | `addSd` (plasma)     | 0.001 nmol/L FIXED | Barnett 2018 Table 1, CPI row 'r add (nM) - plasma' = 0.001 FIXED |
 | `propSd_Ucpi`        | 0.342         | Barnett 2018 Table 1, CPI row 'r prop (%) - urine' = 34.2 |

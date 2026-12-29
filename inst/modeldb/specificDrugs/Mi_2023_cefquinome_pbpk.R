@@ -47,7 +47,7 @@ Mi_2023_cefquinome_pbpk <- function() {
   # elimination sink in data-raw/registers/compartments/, so it is
   # declared here rather than silently extending the register.
   paper_specific_compartments <- c("bile")
-  paper_specific_parameters <- c("lkdiss")
+  paper_specific_parameters <- c("lk_depot2_depot")
 
   # Time in hours, doses in mg (the paper prescribes mg/kg; the vignette
   # multiplies by WT), concentrations in ug/mL. States hold amounts in mg
@@ -139,7 +139,7 @@ Mi_2023_cefquinome_pbpk <- function() {
     lka <- log(7)
     label("Absorption rate constant Kim, injection site to venous blood (1/h)")            # Mi 2023 Table 3 (Kim = 7 /h, Model fitting); S1 Text `Kim = 7`
 
-    lkdiss <- log(0.05)
+    lk_depot2_depot <- log(0.05)
     label("Dissolution rate constant Kdiss, slow depot to injection site (1/h)")           # Mi 2023 Table 3 (Kdiss = 0.05 /h, Model fitting); S1 Text `Kdiss = 0.05`
 
     frac <- 0.1
@@ -332,7 +332,7 @@ Mi_2023_cefquinome_pbpk <- function() {
     # Individual chemical-specific parameters
     # =================================================================
     ka <- exp(lka)
-    kdiss <- exp(lkdiss)
+    k_depot2_depot <- exp(lk_depot2_depot)
 
     kp_liver <- exp(lkp_liver + etalkp_liver)
     kp_kidney <- exp(lkp_kidney + etalkp_kidney)
@@ -402,8 +402,8 @@ Mi_2023_cefquinome_pbpk <- function() {
     # (S1 Text `Amtsiteim`) and `depot2` the slow-release depot
     # (S1 Text `DOSEppgim`). The dose is split between them by the
     # bioavailability terms below rather than by an in-ODE input rate.
-    d/dt(depot2) <- -kdiss * depot2
-    d/dt(depot) <- kdiss * depot2 - r_absorb
+    d/dt(depot2) <- -k_depot2_depot * depot2
+    d/dt(depot) <- k_depot2_depot * depot2 - r_absorb
 
     # Venous blood receives every organ's venous outflow plus the
     # absorbed intramuscular drug, S1 Text

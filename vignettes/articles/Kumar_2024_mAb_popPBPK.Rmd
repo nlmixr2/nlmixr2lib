@@ -232,7 +232,7 @@ ev_iv <- et(amt = dose_nmol, cmt = "plasma", time = 0) |> et(seq(0, 336, by = 8)
 sim_closed_iv <- as.data.frame(rxSolve(zeroRe(closed_iv), ev_iv))
 tot_iv <- rowSums(sim_closed_iv[, mab_cols(organs), drop = FALSE])
 
-closed_sc <- mod_sc |> ini(lkdeg = log(1e-12), lksc = log(1e-12))
+closed_sc <- mod_sc |> ini(lkdeg = log(1e-12), lkdeg_subcutaneous = log(1e-12))
 ev_sc <- et(amt = dose_nmol, cmt = "is_subcutaneous", time = 0) |>
   et(seq(0, 336, by = 8))
 sim_closed_sc <- as.data.frame(rxSolve(zeroRe(closed_sc), ev_sc))
@@ -406,7 +406,7 @@ the primary validation target.
 
 ```{r fig7-replication}
 auc_sc_for <- function(ksc_mult = 1, slu_mult = 1) {
-  p <- c(lksc = log(0.0015 * ksc_mult), lslu = log(0.54 * slu_mult))
+  p <- c(lkdeg_subcutaneous = log(0.0015 * ksc_mult), lfold_uptake_subcutaneous_lymph = log(0.54 * slu_mult))
   s <- as.data.frame(rxSolve(
     zeroRe(mod_sc),
     et(amt = dose_nmol, cmt = "is_subcutaneous", time = 0) |> et(tgrid),
@@ -750,7 +750,7 @@ quad_solve <- function(dose_mg, times, n) {
 }
 
 # More nodes on kdeg and kSC, whose spread drives the late concentrations.
-fig8_nodes <- c(etalclup = 3, etalkdeg = 5, etalksc = 5, etalslu = 3)
+fig8_nodes <- c(etalclup = 3, etalkdeg = 5, etalkdeg_subcutaneous = 5, etalfold_uptake_subcutaneous_lymph = 3)
 stopifnot(identical(names(fig8_nodes), colnames(mod_sc$omega)))
 
 # The rule integrates polynomials up to degree 2n - 1 exactly, so the grid

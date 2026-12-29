@@ -18,7 +18,7 @@ Patel_2025_radamts13_rtte_ldh <- function() {
 
   # `etallambda0` carries the between-subject variability on a paper-
   # mechanistic log-hazard baseline rather than on a PK structural parameter.
-  paper_specific_etas <- c("etallambda0")
+  paper_specific_etas <- c("etalhaz_base")
 
   units <- list(
     time = "day",
@@ -26,7 +26,7 @@ Patel_2025_radamts13_rtte_ldh <- function() {
     concentration = "probability (the model output `sur` is the elevated-LDH-event-free survival probability, not a drug concentration; the CAV covariate is in IU/mL)"
   )
 
-  paper_specific_parameters <- c("llambda0")
+  paper_specific_parameters <- c("lhaz_base")
 
   compartmentData <- list(
     cumhaz = list(
@@ -69,7 +69,7 @@ Patel_2025_radamts13_rtte_ldh <- function() {
     # log-transformed here per library convention. The rate is per DAY:
     # exp(-hazard * 183) and exp(-hazard * 365) reproduce all eight Table S8b
     # Month-6 and Month-12 event-free probabilities to within 0.0008.
-    llambda0 <- log(0.00923); label("Log baseline elevated-LDH hazard at zero ADAMTS13 activity (events/day)")  # Table S6, repeated time-to-event, Elevated LDH: Lambda0 = 0.00923 (95% CI 0.00270, 0.0296)
+    lhaz_base <- log(0.00923); label("Log baseline elevated-LDH hazard at zero ADAMTS13 activity (events/day)")  # Table S6, repeated time-to-event, Elevated LDH: Lambda0 = 0.00923 (95% CI 0.00270, 0.0296)
 
     # ---- Sigmoid Emax drug effect, on the log-hazard scale ----
     # Emax is negative because it reduces the hazard; 1 - exp(-2.84) = 94.2%
@@ -84,21 +84,21 @@ Patel_2025_radamts13_rtte_ldh <- function() {
     # Converted from the percent CV using the Table S6 note,
     # CV% = 100 x (exp(omega^2) - 1)^0.5, so
     #   omega^2 = log(1 + 1.21^2) = 0.9018266
-    etallambda0 ~ 0.9018266  # Table S6, repeated time-to-event, Elevated LDH: IIV Lambda0 = 121% (95% CI 0, 166); converted via the table note
+    etalhaz_base ~ 0.9018266  # Table S6, repeated time-to-event, Elevated LDH: IIV Lambda0 = 121% (95% CI 0, 166); converted via the table note
 
     # No residual error; the likelihood is the survival / event density itself.
   })
 
   model({
     # 1. Subject-specific baseline hazard at zero ADAMTS13 activity.
-    lambda0 <- exp(llambda0 + etallambda0)
+    haz_base <- exp(lhaz_base + etalhaz_base)
 
     # 2. Sigmoid Emax inhibition. CAV = 0 gives drug = 0 exactly.
     drug <- CAV^gamma / (CAV^gamma + ec50^gamma)
 
     # 3. Instantaneous hazard, events/day, with the drug term on the
     #    log-hazard scale per Supplementary Methods S1.
-    hazard <- lambda0 * exp(emax_haz * drug)
+    hazard <- haz_base * exp(emax_haz * drug)
 
     # 4. Cumulative hazard and event-free survival.
     d/dt(cumhaz) <- hazard

@@ -191,16 +191,16 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     lemaxVegf <- fixed(log(445.6)); label("Maximum VEGFR activation capacity Emax_VEGF (unitless)") # Table 1: Emax_VEGF = 445.6
     lkdVegf <- fixed(log(131)); label("VEGF-VEGFR affinity constant Kd_VEGF (pg/mL)") # Table 1: Kd_VEGF = 131 pg/mL
     lic50 <- fixed(log(2.065)); label("Unbound sunitinib concentration for 50% VEGFR-signal inhibition IC50 (ng/mL)") # Table 1: IC50 = 2.065; clinical code applies it on the unbound active ng/mL scale
-    ln1 <- fixed(log(3.143)); label("Hill coefficient for signal inhibition by sunitinib n1 (unitless)") # Table 1: n1 = 3.143
+    lhill_inhibition <- fixed(log(3.143)); label("Hill coefficient for signal inhibition by sunitinib n1 (unitless)") # Table 1: n1 = 3.143
 
     # ---- Signal-transduction time delays (Table 1) -------------------------
-    ltau1 <- fixed(log(0.001)); label("Signal-transduction time delay tau1 (day)") # Table 1: tau1 = 0.001 day (fixed)
-    ltau2 <- fixed(log(1.327)); label("Transcriptional-feedback time delay tau2 (day)") # Table 1: tau2 = 1.327 day
+    lmtt_signal <- fixed(log(0.001)); label("Signal-transduction time delay tau1 (day)") # Table 1: tau1 = 0.001 day (fixed)
+    lmtt_ang <- fixed(log(1.327)); label("Transcriptional-feedback time delay tau2 (day)") # Table 1: tau2 = 1.327 day
 
     # ---- Feedback regulation of VEGF turnover (Table 1 + clinical scaling) --
     lalpha <- fixed(log(10.2)); label("Maximum feedback stimulation of VEGF alpha (unitless)") # Table 1: alpha = 10.2 (kept across species)
     lalpha50 <- fixed(log(1.46)); label("Feedback-stimulation constant for VEGF alpha50, clinical (unitless)") # Methods: alpha50 = 1.46 (clinical) vs 0.53 preclinical; clinical code alpha_50 = 1.46
-    ln2 <- fixed(log(6)); label("Hill coefficient for feedback regulation n2 (unitless)") # Table 1: n2 = 6 (fixed)
+    lhill_feedback <- fixed(log(6)); label("Hill coefficient for feedback regulation n2 (unitless)") # Table 1: n2 = 6 (fixed)
     lkoutVegf <- fixed(log(4.807)); label("VEGF degradation rate constant Kout_VEGF (1/day)") # Table 1: Kout_VEGF = 4.807 1/day
 
     # ---- VEGF baselines and tumour (scenario inputs) -----------------------
@@ -230,12 +230,12 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     emaxVegf <- exp(lemaxVegf)
     kdVegf <- exp(lkdVegf)
     ic50 <- exp(lic50)
-    n1 <- exp(ln1)
-    tau1 <- exp(ltau1)
-    tau2 <- exp(ltau2)
+    hill_inhibition <- exp(lhill_inhibition)
+    mtt_signal <- exp(lmtt_signal)
+    mtt_ang <- exp(lmtt_ang)
     alpha <- exp(lalpha)
     alpha50 <- exp(lalpha50)
-    n2 <- exp(ln2)
+    hill_feedback <- exp(lhill_feedback)
     koutVegf <- exp(lkoutVegf)
     vegfHostBl <- exp(lvegfHostBl)
     vegfTotalBl <- exp(lvegfTotalBl)
@@ -261,25 +261,25 @@ Sharan_2014_sunitinib_human_qsp <- function() {
 
     # Unbound active concentration (ng/mL) driving VEGFR-signal inhibition.
     cactive <- fuSun * csun + fuMet * cmet
-    inhib <- cactive^n1 / (ic50^n1 + cactive^n1)
+    inhib <- cactive^hill_inhibition / (ic50^hill_inhibition + cactive^hill_inhibition)
     sv <- emaxVegf * vegf / (kdVegf + vegf) * (1 - inhib)
     sv0 <- emaxVegf * vegfTotalBl / (kdVegf + vegfTotalBl)
 
     # Signal transduction (Eq. 2-7).
-    d/dt(ras) <- (1 / tau1) * (sv / sv0 - ras)
-    d/dt(raf1) <- (1 / tau1) * (ras - raf1)
-    d/dt(mek) <- (1 / tau1) * (raf1 - mek)
-    d/dt(erk) <- (1 / tau1) * (mek - erk)
-    d/dt(nuc) <- (1 / tau1) * (erk - nuc)
-    d/dt(ang) <- (1 / tau1) * nuc - (1 / tau2) * ang
+    d/dt(ras) <- (1 / mtt_signal) * (sv / sv0 - ras)
+    d/dt(raf1) <- (1 / mtt_signal) * (ras - raf1)
+    d/dt(mek) <- (1 / mtt_signal) * (raf1 - mek)
+    d/dt(erk) <- (1 / mtt_signal) * (mek - erk)
+    d/dt(nuc) <- (1 / mtt_signal) * (erk - nuc)
+    d/dt(ang) <- (1 / mtt_signal) * nuc - (1 / mtt_ang) * ang
     ras(0) <- 1
     raf1(0) <- 1
     mek(0) <- 1
     erk(0) <- 1
     nuc(0) <- 1
-    ang(0) <- tau2 / tau1
+    ang(0) <- mtt_ang / mtt_signal
 
-    ang0 <- tau2 / tau1
+    ang0 <- mtt_ang / mtt_signal
     fb <- (ang0 - ang) / ang0
 
     # Simple first-order clinical tumour growth (Eq. 26).
@@ -293,7 +293,7 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     ksynVegfTm <- ksynVegf0Tm * tumor
 
     # abs() guards the even Hill power against transient solver negatives.
-    stimVegf <- 1 + alpha * abs(fb)^n2 / (alpha50^n2 + abs(fb)^n2)
+    stimVegf <- 1 + alpha * abs(fb)^hill_feedback / (alpha50^hill_feedback + abs(fb)^hill_feedback)
     d/dt(vegf) <- (ksynVegfH + ksynVegfTm) * stimVegf - koutVegf * vegf
     d/dt(vegf_host) <- ksynVegfH * stimVegf - koutVegf * vegf_host
     vegf(0) <- vegfTotalBl

@@ -26,7 +26,7 @@ Saito_2020_ipragliflozin_hba1c <- function() {
     "modellib('Saito_2019_ipragliflozin_uge')."
   )
   vignette <- "Saito_2020_ipragliflozin"
-  paper_specific_parameters <- c("lkpbo", "luec50", "lumax_hifac")
+  paper_specific_parameters <- c("lkplacebo", "luec50", "lumax_hifac")
   units <- list(
     time = "week",
     dosing = "n/a (no dosing events; steady-state ipragliflozin exposure enters as the AUC_IPRA covariate)",
@@ -133,7 +133,7 @@ Saito_2020_ipragliflozin_hba1c <- function() {
     # and individual early progression can be negative or positive.
     pmax <- 0.0229
     label("Asymptotic exponential disease-progression rise in HbA1c, DP (%)") # ESM Table S2 'DP (%)' = 0.0229 (RSE 795%)
-    lkpbo <- log(0.0708)
+    lkplacebo <- log(0.0708)
     label("Exponential disease-progression rate constant K for HbA1c (1/week)") # ESM Table S2 'K (1/week)' = 0.0708 (RSE 22.2%)
     slope_placebo <- 0.0123
     label("Linear long-term disease-progression slope SL for HbA1c (%/week)") # ESM Table S2 'SL (1/week)' = 0.0123 (RSE 15.1%); Discussion clarifies '0.0123% per week (0.64% per year)'
@@ -162,7 +162,7 @@ Saito_2020_ipragliflozin_hba1c <- function() {
     # -------------------------------------------------------------------------
     etalec50 ~ 0.593 # ESM Table S2 'omega2: EC50' = 0.593 (CV 90.0%)
     etapmax ~ 0.404 # ESM Table S2 'omega2: DP' = 0.404 (SD 0.636 %)
-    etalkpbo ~ 1.10 # ESM Table S2 'omega2: K' = 1.10 (CV 142%)
+    etalkplacebo ~ 1.10 # ESM Table S2 'omega2: K' = 1.10 (CV 142%)
 
     # -------------------------------------------------------------------------
     # Residual error. ESM p. 3 NONMEM $PRED sets PROP = SQRT(SIGMA(1,1)),
@@ -198,8 +198,8 @@ Saito_2020_ipragliflozin_hba1c <- function() {
     de <- emax * ce / (ce + ec50)
 
     dp <- pmax + etapmax
-    kpbo <- exp(lkpbo + etalkpbo)
-    st <- dp * (1 - exp(-kpbo * t)) + slope_placebo * t
+    kplacebo <- exp(lkplacebo + etalkplacebo)
+    st <- dp * (1 - exp(-kplacebo * t)) + slope_placebo * t
 
     # Predicted hemoglobin A1c (% NGSP).
     Hba1c <- HBA1C + st - de

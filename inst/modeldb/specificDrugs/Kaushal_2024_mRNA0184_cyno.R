@@ -13,7 +13,7 @@ Kaushal_2024_mRNA0184_cyno <- function() {
   paper_specific_compartments <- c("rel2vlk", "rel2vlk_p")
   paper_specific_parameters <- c(
     "lcl20",
-    "lk50"
+    "lcl_rel2vlk"
   )
 
   units <- list(
@@ -141,11 +141,11 @@ Kaushal_2024_mRNA0184_cyno <- function() {
     lvc_prot <- fixed(log(163));   label("Vc, Rel2-vlk protein volume of distribution in plasma / central compartment (mL)")                        # Table 1 tvVc, fixed from a prior estimation run
     lvp_prot <- log(364);          label("Vp, Rel2-vlk protein volume of distribution in tissue / peripheral compartment (mL)")                     # Table 1 tvVp, SE 42.7%
     lkprot   <- log(25.5);         label("Kprot, symmetric central <-> peripheral intercompartmental clearance of Rel2-vlk protein (mL/h)")         # Table 1 tvKprot, SE 5.21%
-    lk50     <- log(4.58);         label("K50, first-order elimination clearance of Rel2-vlk protein from the central compartment (mL/h)")          # Table 1 tvK50, SE 0.491
+    lcl_rel2vlk     <- log(4.58);         label("K50, first-order elimination clearance of Rel2-vlk protein from the central compartment (mL/h)")          # Table 1 tvK50, SE 0.491
     lslope   <- log(0.540);        label("Slope, Rel2-vlk protein production per unit effect-compartment mRNA concentration (mL/h)")                # Table 1 tvSlope, SE 0.106
 
     # IIV on the PD parameters (Table 1 eta rows, variances as above).
-    etalk50   ~ 0.073  # Table 1 etaK50,   SE 0.065, shrinkage 14.5%
+    etalcl_rel2vlk   ~ 0.073  # Table 1 etaK50,   SE 0.065, shrinkage 14.5%
     etalslope ~ 0.417  # Table 1 etaSlope, SE 0.160, shrinkage 2.76%
 
     # Proportional residual SD on Rel2-vlk protein (Table 1, SE 0.027;
@@ -167,7 +167,7 @@ Kaushal_2024_mRNA0184_cyno <- function() {
     vcp   <- exp(lvc_prot)
     vpp   <- exp(lvp_prot)
     kprot <- exp(lkprot)
-    k50   <- exp(lk50 + etalk50)
+    cl_rel2vlk   <- exp(lcl_rel2vlk + etalcl_rel2vlk)
     slope <- exp(lslope + etalslope)
 
     # ------------------------------------------------------------------
@@ -195,7 +195,7 @@ Kaushal_2024_mRNA0184_cyno <- function() {
     # first-order elimination from the central compartment.
     # ------------------------------------------------------------------
     d/dt(rel2vlk)   <- slope * effect -
-      kprot * (rel2vlk / vcp - rel2vlk_p / vpp) - k50 * (rel2vlk / vcp)
+      kprot * (rel2vlk / vcp - rel2vlk_p / vpp) - cl_rel2vlk * (rel2vlk / vcp)
     d/dt(rel2vlk_p) <- kprot * (rel2vlk / vcp - rel2vlk_p / vpp)
 
     # ------------------------------------------------------------------

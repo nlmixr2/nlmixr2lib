@@ -42,11 +42,11 @@ Wang_2025_ritlecitinib_eyebrow <- function() {
   # error model since these parameters do not need to be constrained to
   # positivity"), so the canonical `etal<name>` + `l<name>` log-normal pairing
   # does not apply. Same pattern as `Huh_2024_ritlecitinib`'s `etapmax`.
-  paper_specific_etas <- c("etab1", "etapmax")
+  paper_specific_etas <- c("etacut_score_le2", "etapmax")
 
   # The single state is the dimensionless drug-effect latent variable A_drug
   # of Wang 2025 Eq 6-8, starting at its untreated steady state kin/kout = 1.
-  paper_specific_parameters <- c("b1")
+  paper_specific_parameters <- c("cut_score_le2")
 
   compartmentData <- list(
     effect = list(
@@ -137,7 +137,7 @@ Wang_2025_ritlecitinib_eyebrow <- function() {
     # the half-life with log(2)/(168 * THETA(6)).
     # ================================================================
 
-    b1 <- 6.05
+    cut_score_le2 <- 6.05
     label("Probit-scale cut-off of P(EBA <= 2), the baseline parameter B1 (unitless)")
     # Table 3 'Baseline (B1)' = 6.05 (95% CI 5.70, 6.40; SIR median 6.04).
 
@@ -173,14 +173,14 @@ Wang_2025_ritlecitinib_eyebrow <- function() {
     # Inter-individual variability (Table 3; variances). B1 and Pmax are
     # additive on the probit scale, Emax is exponential.
     # ================================================================
-    etab1 ~ 6.53 # Table 3 'omega2 B1' = 6.53 (95% CI 5.36, 7.69); shrinkage 15.8%
+    etacut_score_le2 ~ 6.53 # Table 3 'omega2 B1' = 6.53 (95% CI 5.36, 7.69); shrinkage 15.8%
     etalemax ~ 0.409 # Table 3 'omega2 Emax' = 0.409 (95% CI 0.285, 0.533); shrinkage 40.9%
     etapmax ~ 21.8 # Table 3 'omega2 Pmax' = 21.8 (95% CI 11.6, 31.9); shrinkage 37.5%
   })
 
   model({
     # --- Individual parameters ----------------------------------------
-    b1_i <- b1 + etab1
+    b1_i <- cut_score_le2 + etacut_score_le2
     b2 <- exp(lb2)
     b3 <- exp(lb3)
     pmax_i <- pmax + etapmax

@@ -75,7 +75,7 @@ Le_2015_lampalizumab_cyno <- function() {
     # block).
     # ------------------------------------------------------------------
     lv_serum <- log(130);        label("Serum (central) volume V_ser (mL)")                                                             # Le 2015 Table 2 row 'V_ser' (130 mL, RSE 5.8%)
-    lk    <- log(22);         label("Systemic first-order elimination rate constant k of unbound lampalizumab (1/day)")               # Le 2015 Table 2 row 'k' (22 /day, RSE 6.6%; paper text gives 21.3 /day for the derived 0.8-hour half-life)
+    lkel    <- log(22);         label("Systemic first-order elimination rate constant k of unbound lampalizumab (1/day)")               # Le 2015 Table 2 row 'k' (22 /day, RSE 6.6%; paper text gives 21.3 /day for the derived 0.8-hour half-life)
     lkdeg <- log(96);         label("Systemic elimination rate constant of free CFD k_deg (1/day)")                                   # Le 2015 Table 2 row 'k_deg' (96 /day, RSE 10%)
     lkint <- log(4.2);        label("Systemic elimination rate constant of lampalizumab-CFD complex k_int (1/day)")                   # Le 2015 Table 2 row 'k_int' (4.2 /day, RSE 5.6%; paper text uses symbol k_inT interchangeably)
     lksyn <- log(2.6);        label("Zero-order synthesis rate of CFD in serum k_syn (nmol/mL/day)")                                   # Le 2015 Table 2 row 'k_syn' (2.6 nmol/mL/day, RSE 12%)
@@ -127,7 +127,7 @@ Le_2015_lampalizumab_cyno <- function() {
     F1         <- exp(lf_vitreous)
 
     Vser  <- exp(lv_serum)
-    k     <- exp(lk)
+    kel     <- exp(lkel)
     kdeg  <- exp(lkdeg)
     kint  <- exp(lkint)
     ksyn  <- exp(lksyn)
@@ -193,7 +193,7 @@ Le_2015_lampalizumab_cyno <- function() {
     d/dt(central) <-
        2 * ( kout  * Cvu * VVITR +
              koutC * (RVITR * Cvu * VVITR) / (Kss + Cvu) ) -
-       k    * Csu * Vser -
+       kel    * Csu * Vser -
        kint * (RSER * Csu / (Kss + Csu)) * Vser -
        2 * kinc * (RSER * Csu * Vser) / (Kss + Csu) -
        k12  * central + k21 * peripheral1

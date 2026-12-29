@@ -77,7 +77,7 @@ Table 1).
 | `amp_night` (paper `MA`) | 537 | Table S1 (text says 398; see Assumptions) |
 | `width_night` (paper `MW`) | 0.0580 h | Table S1 (text says 1.25 h; see Assumptions) |
 | `tpeak_night` (paper `MTmax`) | 20.1 h | Table S1 (text says 22.4 h; see Assumptions) |
-| `kfe`, meal-dilution decay | 0.694 1/h | Table S1; text before Eq. S3 |
+| `kst`, meal-dilution decay | 0.694 1/h | Table S1; text before Eq. S3 |
 | `tlag`, plasma-to-effect lag | 0.396 h | Table S1; text below Eq. S8 |
 | Meal / milk volumes | see `population$notes` | Table S1 |
 | Circadian secretion `kin(0)`, `kin(t)` | -- | Eqs. S1, S2 |
@@ -111,7 +111,7 @@ ui <- rxode2::rxode(mod)
 th <- ui$theta
 kdeg <- exp(th[["lkdeg"]])
 kinact <- exp(th[["lkinact"]])
-kfe <- exp(th[["lkfe"]])
+kst <- exp(th[["lkst"]])
 rbase <- exp(th[["lrbase"]])
 ```
 
@@ -156,7 +156,7 @@ ev2 <- bind_rows(
   mutate(CP_OMEPRAZOLE_NGML = 0)
 s2 <- as.data.frame(rxSolve(ui, ev2, method = "dop853", returnType = "data.frame"))
 after <- s2$time >= 2
-v_cf <- 1 + 500 * exp(-kfe * (s2$time[after] - 2))
+v_cf <- 1 + 500 * exp(-kst * (s2$time[after] - 2))
 stopifnot(max(abs(s2$gastric_volume[after] - v_cf) / v_cf) < 1e-6)
 
 # 4. The pH output never exceeds the physiological cap of 7.4.

@@ -29,9 +29,9 @@ Dogra_2023_covid19vaccine <- function() {
     "virus"
   )
   paper_specific_parameters <- c(
-    "delta_p",
+    "kdeath_plasma_b",
     "delta_t",
-    "k_v"
+    "km_activation_apc"
   )
 
   units <- list(
@@ -141,7 +141,7 @@ Dogra_2023_covid19vaccine <- function() {
     # ---- Innate immunity parameters (naive and activated APCs) -----------------
     gamma_apc  <- 0.4873;   label("Growth (regeneration) rate of naive APCs (1/day)")                                                                                                # Dogra 2023 Table 1 gamma_APC row (ref 66)
     t_apc      <- 0.159;    label("APC activation rate per antigen; VCH -- IC calibration reports 36.3 (1/day)")                                                                     # Dogra 2023 Table 1 T_APC row VCH column (estimated); IC value 36.3 documented but VCH used here
-    k_v        <- 0.50;     label("Michaelis constant for antigen-induced APC activation; VCH -- IC calibration reports 0.0625 (1/mL)")                                              # Dogra 2023 Table 1 K_v row VCH column (estimated); IC value 0.0625 documented but VCH used here
+    km_activation_apc        <- 0.50;     label("Michaelis constant for antigen-induced APC activation; VCH -- IC calibration reports 0.0625 (1/mL)")                                              # Dogra 2023 Table 1 K_v row VCH column (estimated); IC value 0.0625 documented but VCH used here
     k_ifn2     <- 0.0835;   label("Michaelis constant for type-II IFN amplification of T-cell activation (pg/mL)")                                                                   # Dogra 2023 Table 1 K_IFN2 row (estimated)
     apc_bar    <- 1e6;      label("Carrying capacity of naive APCs (cell/mL)")                                                                                                       # Dogra 2023 Table 1 APC_bar row (ref 57; 10^6)
     delta_apc  <- 0.2;      label("Death rate of activated APCs (1/day)")                                                                                                            # Dogra 2023 Table 1 delta_APC row (ref 57)
@@ -161,7 +161,7 @@ Dogra_2023_covid19vaccine <- function() {
     t_b        <- 0.4965;   label("Activation rate of naive B-cells (mL/cell/day)")                                                                                                  # Dogra 2023 Table 1 T_B row (estimated)
     bcell_bar  <- 1e5;      label("Carrying capacity of naive B-cells (cell/mL)")                                                                                                    # Dogra 2023 Table 1 B_bar row (ref 57; 10^5)
     t_bc       <- 0.36;     label("Differentiation rate of activated B-cells into plasma cells (mL/cell/day)")                                                                       # Dogra 2023 Table 1 T_BC row (ref 57)
-    delta_p    <- 1.23;     label("Death rate of plasma cells; VCH -- IC calibration reports 0.0083 (1/day)")                                                                        # Dogra 2023 Table 1 delta_P row VCH column (ref 57 for IC; estimated for VCH); VCH used here
+    kdeath_plasma_b    <- 1.23;     label("Death rate of plasma cells; VCH -- IC calibration reports 0.0083 (1/day)")                                                                        # Dogra 2023 Table 1 delta_P row VCH column (ref 57 for IC; estimated for VCH); VCH used here
     p_ab       <- 0.35;     label("Antibody production rate per plasma cell; VCH -- IC calibration reports 0.167 (U/cell/day)")                                                      # Dogra 2023 Table 1 P_Ab row VCH column (estimated); IC value 0.167 documented but VCH used here
     cl_ab      <- 0.0027;   label("Antibody first-order clearance rate; VCH -- IC calibration reports 0.254 (1/day)")                                                                # Dogra 2023 Table 1 Cl_Ab row VCH column (estimated); IC value 0.254 documented but VCH used here
 
@@ -202,7 +202,7 @@ Dogra_2023_covid19vaccine <- function() {
     ag <- depot_antigen                          # Ag(t) in the vaccine case (paper: Ag=Ca(t))
 
     # ---- Naive and activated APCs (Eq S2, S3) ---------------------------------
-    activation_apc <- t_apc * apc * ag / (k_v + ag)
+    activation_apc <- t_apc * apc * ag / (km_activation_apc + ag)
     d/dt(apc)        <- gamma_apc * apc * (1 - apc / apc_bar) - activation_apc
     d/dt(apc_active) <- activation_apc - delta_apc * apc_active
 
@@ -225,7 +225,7 @@ Dogra_2023_covid19vaccine <- function() {
     differentiation_b <- t_bc * cd4_effector * bcell_active
     d/dt(bcell)         <- gamma_b * bcell * (1 - bcell / (f_immune * bcell_bar)) - activation_b
     d/dt(bcell_active)  <- activation_b - differentiation_b
-    d/dt(plasma_cell)   <- differentiation_b - delta_p * plasma_cell
+    d/dt(plasma_cell)   <- differentiation_b - kdeath_plasma_b * plasma_cell
     d/dt(antibody)      <- p_ab * plasma_cell - cl_ab * antibody
 
     # ---- Cytokines (Eq S12-S14) -----------------------------------------------

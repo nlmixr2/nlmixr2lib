@@ -87,9 +87,9 @@ collects them.
 | `vp` (tumour plasma volume fraction, imaging window) | 0.23 | Table 1 / Table S2; SD Table S4 (0.23 +/- 0.07) |
 | `ve` (tumour extravascular volume fraction) | 0.71 | Table S2; SD Table S4 (0.71 +/- 0.09) |
 | `VD` (initial volume of distribution, free drug) | 8.99 mL | Table 1 / Table S2; SD Table S4 (8.99 +/- 0.58) |
-| `kp` (plasma -> tissue rate constant) | 1.29e-3 1/s | Table 1 / Table S2; SD Table S4 |
-| `kt` (tissue -> plasma rate constant) | 0.90e-3 1/s | Table 1 / Table S2; SD Table S4 |
-| `ke` (elimination rate constant) | 0.80e-3 1/s | Table 1 / Table S2; SD Table S4 |
+| `k_cp_sys_ct_sys` (plasma -> tissue rate constant) | 1.29e-3 1/s | Table 1 / Table S2; SD Table S4 |
+| `k_ct_sys_cp_sys` (tissue -> plasma rate constant) | 0.90e-3 1/s | Table 1 / Table S2; SD Table S4 |
+| `kel` (elimination rate constant) | 0.80e-3 1/s | Table 1 / Table S2; SD Table S4 |
 | `trel` (IV-DDS release time at 42 C) | 8.2 s (fTSL) / 63.0 s (sTSL) | Table 2 / Table S2 / Table S3; SD Table S4 |
 | `VpS` (systemic plasma volume = IV-DDS Vd) | 1120 uL | Table S2 (20 g animal) |
 | `VpT` (tumour plasma volume) | 0.16 uL | Table S2 (= VT * vp^T) |

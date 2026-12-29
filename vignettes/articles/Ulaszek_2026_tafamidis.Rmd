@@ -75,13 +75,13 @@ table collects them.
 |---|---|---|
 | `ksyn` (r) | 0.092565 uM/h (typical); per subject in the cohort table below | Supplementary R script `1_TTR sampling.R` (Oppenheimer average used as optimiser start); per-subject values: deposited Lua script `patient_synthesis_and_degradation_rates_table` |
 | `kdeg` (Tdeg) | 0.015125 1/h (typical); per subject below | Section 2.4 (Oppenheimer 0.363 1/day); same R script and Lua table |
-| `kdiss` | 0.0024 1/h | Table A2, 'Dissociation rate of unbound TTR' |
+| `k_ttr_free_ttr_monomer` | 0.0024 1/h | Table A2, 'Dissociation rate of unbound TTR' |
 | `kreassoc` (paper `ka`) | 360,000 1/(uM^3 h) | Table A2, 'Association rate of unbound TTR' |
 | `kdeg_monomer` (Mdeg) | 0.016 1/h | Table A2, 'Monomer degradation rate' |
-| `kon1` | 16,200 1/(uM h) | Table A2 |
-| `koff1` | 50.2 1/h (Nelson-based); 28.8 (Corazza) | Table A2 |
-| `kon2` | 12,600 1/(uM h) | Table A2 |
-| `koff2` | 2998.8 1/h (Nelson-based); 216 (Corazza) | Table A2 |
+| `kon_complex_ttr1` | 16,200 1/(uM h) | Table A2 |
+| `koff_complex_ttr1` | 50.2 1/h (Nelson-based); 28.8 (Corazza) | Table A2 |
+| `kon_complex_ttr2` | 12,600 1/(uM h) | Table A2 |
+| `koff_complex_ttr2` | 2998.8 1/h (Nelson-based); 216 (Corazza) | Table A2 |
 | `kon_alb` | 1000 1/(uM h) | Table A2 |
 | `koff_alb` | 1800 1/h | Table A2 |
 | `f_kdeg_bound` (s) | 0.735 | Deposited Lua script (`T_bound_deg = P[2]*0.735`); Section 2.3 Eq 4 and Table A2 give the approximation 0.75 |
@@ -418,11 +418,11 @@ stopifnot(max(abs(alb_check$rel)) < 1e-5)
 # Corazza-based binding constants (Figure A2)
 
 The paper runs the model with a second set of binding constants taken
-directly from Corazza 2019 (`koff1` 28.8 and `koff2` 216 1/h). Tighter binding
+directly from Corazza 2019 (`koff_complex_ttr1` 28.8 and `koff_complex_ttr2` 216 1/h). Tighter binding
 shifts tafamidis from the single-bound into the double-bound complex.
 
 ```{r figA2, fig.width = 7, fig.height = 4}
-ui_corazza <- ui |> rxode2::ini(koff1 = 28.8, koff2 = 216)
+ui_corazza <- ui |> rxode2::ini(koff_complex_ttr1 = 28.8, koff_complex_ttr2 = 216)
 sim80_cor <- solve_qsp(ui_corazza, ev, per_subject)
 
 bind_rows(

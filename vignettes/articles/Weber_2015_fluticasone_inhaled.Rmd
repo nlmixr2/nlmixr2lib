@@ -65,7 +65,7 @@ below collects them in one place for review.
 |----------------------|-------|-----------------|
 | `logitflung` (logit F_Lung) | log(0.16 / 0.84) | Weber 2015 Table I: F_Lung = 0.16 (FP Diskus reference) |
 | `logitfc` (logit F_C) | log(0.5 / 0.5) = 0 | Weber 2015 Table I: F_C = 0.50 |
-| `lkdiss` (log k_diss) | log(0.189) | Weber 2015 Table I: k_diss = 0.189 1/h |
+| `lk_dissolution_lung` (log k_diss) | log(0.189) | Weber 2015 Table I: k_diss = 0.189 1/h |
 | `lkmuc` (log k_muc) | log(0.938) | Weber 2015 Table I: k_muc = 0.938 1/h |
 | `lkpulc` (log k_pul,C) | log(10) | Weber 2015 Table I: k_pul,C = 10 1/h |
 | `lkpulp` (log k_pul,P) | log(20) | Weber 2015 Table I: k_pul,P = 20 1/h |

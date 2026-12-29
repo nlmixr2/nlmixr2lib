@@ -83,8 +83,8 @@ exact source locations.
 | `kon` (`k_a`) | `1e6` | 1/(M*s) | Table 1 `10^6 M^-1 s^-1` (Northrup & Erickson 1992); MATLAB `ka = 1e6` |
 | `koff` (`k_-a`) | `1e-4` | 1/s | Table 1 `10^-4 s^-1` (Foote & Eisen 1995); MATLAB `kb = 1e-4` |
 | `kint` (`delta_c`) | `8.5e-7` | 1/s | Table 1 `8.5e-7 s^-1` (Wagner 1998); MATLAB `dc = 8.5e-7` |
-| `k1` (`k_1`) | `1.7e7` | 1/(M*s) | Table 1 `1.7e7 M^-1 s^-1` (Grell 1998); MATLAB `k1 = 1.7e7` |
-| `k2` (`k_-1`) | `5.5e-4` | 1/s | Table 1 `5.5e-4 s^-1` (Grell 1998); MATLAB `k2 = 5.5e-4` |
+| `kon_tnfr` (`k_1`) | `1.7e7` | 1/(M*s) | Table 1 `1.7e7 M^-1 s^-1` (Grell 1998); MATLAB `k1 = 1.7e7` |
+| `koff_tnfr` (`k_-1`) | `5.5e-4` | 1/s | Table 1 `5.5e-4 s^-1` (Grell 1998); MATLAB `k2 = 5.5e-4` |
 | `rtot_tnfr` (`R_tot`) | `1.5e-10` | M | Table 1 `1.5e-10 M` (Imamura 1987); MATLAB `Rtot = 1.5e-10` |
 | `kint_tnfr` (`epsilon`) | `6e-4` | 1/s | Table 1 `6e-4 s^-1` (Mosselmans 1988); MATLAB `dr = 6e-4` |
 | `rbase_target_cd` (`L_0`, CD) | `4.35e-11` | M | Numerical experiments; Appendix MATLAB `L0 = 4.35e-11` |
@@ -139,8 +139,8 @@ and perturbation recovery from `0.5 * L_2*` and `2 * L_2*` at constant `P_0`.
 ```{r equilibrium-and-conservation}
 th <- ui$theta
 Rtot <- th[["rtot_tnfr"]]
-k1_v <- th[["k1"]]
-k2_v <- th[["k2"]]
+k1_v <- th[["kon_tnfr"]]
+k2_v <- th[["koff_tnfr"]]
 eps_v <- th[["kint_tnfr"]]
 r0_v <- th[["rbase_occ_tnfr"]]
 

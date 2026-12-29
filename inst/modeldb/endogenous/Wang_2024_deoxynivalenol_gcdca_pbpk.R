@@ -186,8 +186,8 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     "k_jejunum_ileum",
     "kffrac",
     "kmbsep",
-    "l1",
-    "l2",
+    "length_jejunum",
+    "length_ileum",
     "l3",
     "mwbsep",
     "vlm"
@@ -353,9 +353,9 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     label("DON in vivo apparent permeability coefficient (10^-4 cm/s)") # S3, PappDONc = 1.2883
     dint <- fixed(0.5)
     label("Average diameter of small / large intestine (dm)") # S3, D = 0.5 {dm}
-    l1 <- fixed(30.0)
+    length_jejunum <- fixed(30.0)
     label("Length of jejunum (dm)") # S3, L1 = 30 {dm}
-    l2 <- fixed(30.0)
+    length_ileum <- fixed(30.0)
     label("Length of ileum (dm)") # S3, L2 = 30 {dm}
     l3 <- fixed(18.7)
     label("Length of large intestine (dm)") # S3, L3 = 18.7 {dm}
@@ -418,11 +418,11 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     # luminal volumes / surface areas from intestinal geometry.
     # =====================================================================
     PappDON <- papp_donc / 10000 * 3600 / 10 # dm/h
-    Vin1 <- 3.14 * (dint / 2) * (dint / 2) * l1
-    SAin1 <- 3.14 * dint * l1
+    Vin1 <- 3.14 * (dint / 2) * (dint / 2) * length_jejunum
+    SAin1 <- 3.14 * dint * length_jejunum
     kab1 <- PappDON * SAin1 / Vin1
-    Vin2 <- 3.14 * (dint / 2) * (dint / 2) * l2
-    SAin2 <- 3.14 * dint * l2
+    Vin2 <- 3.14 * (dint / 2) * (dint / 2) * length_ileum
+    SAin2 <- 3.14 * dint * length_ileum
     kab2 <- PappDON * SAin2 / Vin2
     SAin3 <- 3.14 * dint * l3
     kab3 <- PappDON * SAin3 / v_colon_lumen

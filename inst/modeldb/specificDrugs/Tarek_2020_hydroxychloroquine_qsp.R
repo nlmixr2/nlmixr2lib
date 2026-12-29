@@ -36,7 +36,7 @@ Tarek_2020_hydroxychloroquine_qsp <- function() {
 
   paper_specific_compartments <- c("eclipse")
 
-  paper_specific_parameters <- c("eps", "fold_delta", "lI10", "lI20")
+  paper_specific_parameters <- c("eps", "fold_delta", "lI10", "lI20", "lk_eclipse_infected")
   units <- list(
     time = "day",
     dosing = "no dosing (simulation-only viral dynamics model; constant antiviral efficacy eps and infected-cell death multiplier fold_delta supplied as parameter overrides)",
@@ -118,7 +118,7 @@ Tarek_2020_hydroxychloroquine_qsp <- function() {
     # Structural viral-dynamics rate constants (Methods + Figs 1-2 headers).
     lbeta <- fixed(log(0.00824))
     label("Virus-target-cell encounter infection rate constant beta; paper also simulates 0.55 ((copies/mL)^-1*day^-1)")  # Figs 1-2 headers: b=0.00824 (caption prints 8.24 x 10e-3); Figs S3-S4: b=0.55
-    lk <- fixed(log(1))
+    lk_eclipse_infected <- fixed(log(1))
     label("Eclipse-to-productive transition rate constant k (1/day)")  # Methods: k = 1/day; Figs 1-2 headers: k=1
     ldelta <- fixed(log(0.55))
     label("Baseline death rate constant of productively infected cells delta (1/day)")  # Methods: delta = 0.55/day (Goncalves 2020); Fig 1 headers: d=0.55 (Fig 1 caption misprints 1.65/day)
@@ -143,7 +143,7 @@ Tarek_2020_hydroxychloroquine_qsp <- function() {
     I20 <- exp(lI20)
     virus0 <- exp(lvirus0)
     beta <- exp(lbeta)
-    k <- exp(lk)
+    k_eclipse_infected <- exp(lk_eclipse_infected)
     delta <- exp(ldelta) * fold_delta
     p <- exp(lp)
     c <- exp(lc)
@@ -152,8 +152,8 @@ Tarek_2020_hydroxychloroquine_qsp <- function() {
     # dynamics with eclipse phase and dual antiviral mechanism of action
     # (entry inhibition 1 - eps and post-entry production inhibition 1 - eps/2).
     d/dt(target) <- -(1 - eps) * beta * virus * target
-    d/dt(eclipse) <- (1 - eps) * beta * virus * target - k * eclipse
-    d/dt(infected) <- k * eclipse - delta * infected
+    d/dt(eclipse) <- (1 - eps) * beta * virus * target - k_eclipse_infected * eclipse
+    d/dt(infected) <- k_eclipse_infected * eclipse - delta * infected
     d/dt(virus) <- (1 - eps / 2) * p * infected - c * virus
 
     # Initial conditions (Methods and Figs 1, 2, S1-S4 panel headers)

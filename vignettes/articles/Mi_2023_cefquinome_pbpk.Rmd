@@ -114,7 +114,7 @@ collects them in one place. "S1 Text" is the published Berkeley Madonna code.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lka` (Kim) | 7 /h | Table 3, "Absorption rate constant"; Discussion |
-| `lkdiss` (Kdiss) | 0.05 /h | Table 3; Discussion |
+| `lk_depot2_depot` (Kdiss) | 0.05 /h | Table 3; Discussion |
 | `frac` (Frac) | 0.1 | Table 3; S1 Text `Rppgim = Rinputim*Frac` |
 | `lkp_liver` (PL) | 6 | Table 3, ref [46] |
 | `lkp_kidney` (PK) | 15.2 | Table 3, ref [46] |

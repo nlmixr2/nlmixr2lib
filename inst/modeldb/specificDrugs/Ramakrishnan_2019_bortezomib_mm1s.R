@@ -204,6 +204,8 @@ Ramakrishnan_2019_bortezomib_mm1s <- function() {
     notes = "Data from Ramakrishnan and Mager 2018 (J Pharmacol Exp Ther 365:734-751). Protein data truncated at 24 h for model development (complete cell death by 24-30 h); cell proliferation followed to 96 h."
   )
 
+  paper_specific_parameters <- c("gamma_p21_bortezomib")
+
   ini({
     # Bortezomib loss from the medium -- main text Methods: 'mono-exponential
     # decay with a half-life of 144 hours'; Data S2 code KDEG = 0.0048135208.
@@ -227,7 +229,7 @@ Ramakrishnan_2019_bortezomib_mm1s <- function() {
     label("p21 degradation rate constant kdp21 (1/h)") # Table 1 MM.1S 'k dp21' = 0.1072
     slope_p21 <- 0.09941
     label("Stimulation of p21 synthesis by bortezomib; Smp21; 1/nM^gamma (not stated)") # Table 1 MM.1S 'S mp21' = 0.09941
-    gamma_p21 <- fixed(1.2)
+    gamma_p21_bortezomib <- fixed(1.2)
     label("Power coefficient on bortezomib concentration in p21 stimulation (unitless)") # Table 1 MM.1S 'gamma p21' = 1.200*
 
     # Downstream proteins -- Data S1 Eqs. 29-33, Table 1 'MM.1S'.
@@ -310,7 +312,7 @@ Ramakrishnan_2019_bortezomib_mm1s <- function() {
     d/dt(pakt) <- pakt_rate
 
     # Eq. 28: p21 stimulated directly by bortezomib^gamma (no pAKT inhibition).
-    r_p21 <- kdeg_p21 * (1 + slope_p21 * media^gamma_p21) - kdeg_p21 * p21
+    r_p21 <- kdeg_p21 * (1 + slope_p21 * media^gamma_p21_bortezomib) - kdeg_p21 * p21
     d/dt(p21) <- r_p21
 
     # Eq. 29: pmTOR stimulated by pAKT.

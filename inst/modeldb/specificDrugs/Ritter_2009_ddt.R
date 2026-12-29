@@ -18,7 +18,7 @@ Ritter_2009_ddt <- function() {
   paper_specific_parameters <- c(
     "ea",
     "flipid",
-    "i0",
+    "rbase_intake",
     "kdecint",
     "kelim"
   )
@@ -39,7 +39,7 @@ Ritter_2009_ddt <- function() {
     label("Whole-body (human) elimination rate constant (1/year)") # Ritter 2009 Fig 2: t1/2elim = 8 y -> ln(2)/8 = 0.0866434
     kdecint <- 0.0577623
     label("First-order rate constant of decline in daily intake (1/year)") # Ritter 2009 Fig 2: t1/2dec = 12 y -> ln(2)/12 = 0.0577623
-    i0 <- 20000
+    rbase_intake <- 20000
     label("Daily intake at the reference time t0, per person (ng/day)") # Ritter 2009 Fig 2 caption: I0 = 20000 ng/person/day
     ea <- fixed(0.9)
     label("Fraction of chemical absorbed (fraction)") # Ritter 2009 Methods (Eq 2), Moser & McLachlan 2001
@@ -57,7 +57,7 @@ Ritter_2009_ddt <- function() {
     uconv <- 0.36525
 
     # Equation 1: exponentially declining daily intake; t is years since t0.
-    intake <- i0 * exp(-kdecint * t)
+    intake <- rbase_intake * exp(-kdecint * t)
 
     # Equation 2: one-compartment body burden on a lipid-normalized basis.
     # The single compartment holds concentration (ng/g lipid) directly, so the

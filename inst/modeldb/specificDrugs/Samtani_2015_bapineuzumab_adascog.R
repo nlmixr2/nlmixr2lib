@@ -83,7 +83,7 @@ Samtani_2015_bapineuzumab_adascog <- function() {
     )
   )
 
-  paper_specific_parameters <- c("sl")
+  paper_specific_parameters <- c("sl", "lshape_richards", "lprecision_beta")
 
   population <- list(
     species = "human",
@@ -124,7 +124,7 @@ Samtani_2015_bapineuzumab_adascog <- function() {
     cov_conmed_ad_ge2_sl <- 1.11; label("Multiplicative factor on progression rate for patients taking both an AChE inhibitor and memantine (unitless)") # Table 3 theta_alpha_Comed = 1.11
 
     # Richards shape parameter
-    lshape <- log(6.03); label("Richards function shape parameter beta (unitless)") # Table 3 beta = 6.03 (inflection point 51, footnote)
+    lshape_richards <- log(6.03); label("Richards function shape parameter beta (unitless)") # Table 3 beta = 6.03 (inflection point 51, footnote)
 
     # Placebo course
     emax_placebo <- 0.696; label("Maximum placebo improvement in ADAS-cog/11 at baseline MMSE 21; ADAS-cog points (unitless)") # Table 3 theta_plbmax = 0.696
@@ -137,7 +137,7 @@ Samtani_2015_bapineuzumab_adascog <- function() {
     etalrbase + etasl ~ c(0.142129, 0.00988, 0.029241)
 
     # Beta-distribution precision of the residual error on the ADAS-cog/70 scale
-    ltau <- log(76.0); label("Beta-distribution precision parameter tau (unitless)") # Table 3 'Residual error parameter tau' = 76.0
+    lprecision_beta <- log(76.0); label("Beta-distribution precision parameter tau (unitless)") # Table 3 'Residual error parameter tau' = 76.0
   })
 
   model({
@@ -159,8 +159,8 @@ Samtani_2015_bapineuzumab_adascog <- function() {
 
     # Richards function (Table 1): explicit solution of
     # dR/dt = alpha * R * (1 - (R/70)^beta), R(0) = R0
-    shape <- exp(lshape)
-    rich <- 70 * rbase / ((70^shape - rbase^shape) * exp(-sl_i * shape * t) + rbase^shape)^(1 / shape)
+    shape_richards <- exp(lshape_richards)
+    rich <- 70 * rbase / ((70^shape_richards - rbase^shape_richards) * exp(-sl_i * shape_richards * t) + rbase^shape_richards)^(1 / shape_richards)
 
     # Placebo course on the ADAS-cog/70 scale (Table 3 footnote)
     kplacebo <- exp(lkplacebo)
@@ -168,9 +168,9 @@ Samtani_2015_bapineuzumab_adascog <- function() {
 
     # Mean on the 0-1 scale and beta residual distribution
     mu <- rich / 70 + placebo
-    tau <- exp(ltau)
-    ashape <- mu * tau
-    bshape <- (1 - mu) * tau
+    precision_beta <- exp(lprecision_beta)
+    ashape <- mu * precision_beta
+    bshape <- (1 - mu) * precision_beta
 
     ADAS_cog <- 70 * mu
     ADAS_NORM <- mu

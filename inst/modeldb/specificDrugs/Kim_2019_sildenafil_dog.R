@@ -66,7 +66,7 @@ Kim_2019_sildenafil_dog <- function() {
   paper_specific_parameters <- c(
     "lam50",
     "lk_gut_lumen_gut",
-    "ltget"
+    "lt50_gastric_emptying"
   )
 
   compartmentData <- list(
@@ -134,7 +134,7 @@ Kim_2019_sildenafil_dog <- function() {
     lka <- log(4.37); label("Absorption rate constant from gut to central ka (1/h)") # Table 4 ka = 4.37 1/h
 
     # ---- Time-varying dissolved fraction FDiss,total (Eqs 3-7, Table 4) --
-    ltget <- log(0.73); label("Time of half-maximal decrease of FDiss,stomach (gastric emptying) TGET (h)") # Table 4 TGET = 0.73 h
+    lt50_gastric_emptying <- log(0.73); label("Time of half-maximal decrease of FDiss,stomach (gastric emptying) TGET (h)") # Table 4 TGET = 0.73 h
     limax <- log(0.992); label("Maximum fractional decrease of FDiss,stomach Imax (fraction)") # Table 4 Imax = 0.992
     lhill_stomach <- log(16.7); label("Hill coefficient of the FDiss,stomach decrease (unitless)") # Table 4 Hillstomach = 16.7
     ltitt <- log(2.18); label("Intestinal transit time TITT (h)") # Table 4 TITT = 2.18 h
@@ -162,7 +162,7 @@ Kim_2019_sildenafil_dog <- function() {
     etalvp ~ 0.564001 # Table 4 V2 BSV 0.751 -> 0.751^2
     etalk_gut_lumen_gut ~ 0.247009 # Table 4 k_gut_lumen_gut BSV 0.497 -> 0.497^2
     etalka ~ 0.906304 # Table 4 ka BSV 0.952 -> 0.952^2
-    etaltget ~ 0.148225 # Table 4 TGET BSV 0.385 -> 0.385^2
+    etalt50_gastric_emptying ~ 0.148225 # Table 4 TGET BSV 0.385 -> 0.385^2
     etalimax ~ 0.00000729 # Table 4 Imax BSV 0.0027 -> 0.0027^2
     etalhill_stomach ~ 0.00099856 # Table 4 Hillstomach BSV 0.0316 -> 0.0316^2
     etaltitt ~ 0.188356 # Table 4 TITT BSV 0.434 -> 0.434^2
@@ -189,7 +189,7 @@ Kim_2019_sildenafil_dog <- function() {
     ka <- exp(lka + etalka)
 
     # Dissolved-fraction parameters
-    tget <- exp(ltget + etaltget)
+    t50_gastric_emptying <- exp(lt50_gastric_emptying + etalt50_gastric_emptying)
     imax <- exp(limax + etalimax)
     hill_stomach <- exp(lhill_stomach + etalhill_stomach)
     titt <- exp(ltitt + etaltitt)
@@ -213,9 +213,9 @@ Kim_2019_sildenafil_dog <- function() {
     # since the tablet was given.
     tdiss <- tad(depot)
     if (is.na(tdiss)) tdiss <- 0
-    fdiss_stomach <- 1 - imax * tdiss^hill_stomach / (tget^hill_stomach + tdiss^hill_stomach)
-    ttrans1 <- tget + titt
-    ttrans2 <- tget + titt + tctt
+    fdiss_stomach <- 1 - imax * tdiss^hill_stomach / (t50_gastric_emptying^hill_stomach + tdiss^hill_stomach)
+    ttrans1 <- t50_gastric_emptying + titt
+    ttrans2 <- t50_gastric_emptying + titt + tctt
     fdiss_intestine <- dissmax *
       (tdiss^hill_intestine / (ttrans1^hill_intestine + tdiss^hill_intestine)) *
       (1 - tdiss^hill_intestine / (ttrans2^hill_intestine + tdiss^hill_intestine))

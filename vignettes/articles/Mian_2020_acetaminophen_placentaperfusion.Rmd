@@ -79,7 +79,7 @@ report (reference 18 of the paper), not in this one.
 | Fetal part of cotyledon `V_fp` (`v_fcot`) | 35 mL, fixed | Section 2.5.1.2 |
 | `D_cot` (`ldcot`) | 36 mL/min (81%) | Table 1 |
 | `K_pe` (`lkpe`) | 0.0126 1/min (229%) | Table 1 |
-| `K_f,m` (`lkfm`) | 0.737 (35%) | Table 1 |
+| `K_f,m` (`lkp_cotyledon`) | 0.737 (35%) | Table 1 |
 | Maternal reservoir balance | Equation 5 | Section 2.5.1.2 |
 | Maternal cotyledon balance | Equation 6 | Section 2.5.1.2 |
 | Fetal cotyledon balance | Equation 7 | Section 2.5.1.2 |

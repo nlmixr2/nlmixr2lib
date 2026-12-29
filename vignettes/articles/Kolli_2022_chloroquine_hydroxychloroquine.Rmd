@@ -107,7 +107,7 @@ parameter groups across all four models.
 
 | Model / block | Equation or parameter | Value (CQ / HCQ) | Source location |
 |---|---|---|---|
-| Ion trapping (all) | `pka1`, `pka2`, `logkow`, `delta_s` | 9.4, 8.2, 4.89, 7.4 / 9.67, 8.27, 3.84, 6.8 | Table I, Eqs. 1-10 |
+| Ion trapping (all) | `pka1`, `pka2`, `logkow`, `delta_logkow_diffusion` | 9.4, 8.2, 4.89, 7.4 / 9.67, 8.27, 3.84, 6.8 | Table I, Eqs. 1-10 |
 | Ion trapping (all) | `fu`, `bpr`, `dc_mucus` (cm^2/s) | 0.6, 8.0, 6.49e-11 / 0.45, 7.2, 6.42e-11 | Table I, Eq. 17 |
 | Cell & lysosome (all) | `d_lys`, `w_cell`, `l_cell`, `ion_str`, `cov_cyt`, `cov_lys`, `beta_lys` | 0.5e-6 m, 0.95, 0.05, 0.3 mol/L, -70 mV, +100 mV, 46 mM | Table I, Eq. 11 |
 | In vitro HBEC | `t_muc`, `t_pcl`, `t_cyt`, `v_bas`, `v_lys_pct`, `sainsert` | 3e-4, 4e-4, 40e-4 cm, 0.25 mL, 8%, 0.33 cm^2 | Table II, Eqs. 12-16 |

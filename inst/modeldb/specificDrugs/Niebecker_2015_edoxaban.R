@@ -88,6 +88,8 @@ Niebecker_2015_edoxaban <- function() {
     notes = "Pooled population PK analysis. Demographics from Niebecker 2015 Table 2; race distribution computed from the pooled cohort percentages (Hokusai-VTE: 71.0% White, 3.23% Black, 20.1% Asian, 5.48% Other, 0.244% Missing; phase 1: 43.6% White, 51.7% Black, 2.03% Asian-non-Japanese, 2.48% Other; pooled fractions weighted by subject count). Missing race in 9 Hokusai-VTE patients imputed as White. Final analysis dataset: 17,406 plasma concentrations from 4,130 individuals after exclusion of 633 phase 1 and 144 Hokusai-VTE below-LLOQ samples (LLOQ 0.764 ng/mL by the Advion LC-MS/MS assay; 1 ng/mL by the BioDynamics LC-MS/MS assay used for the renal-impairment phase 1 study)."
   )
 
+  paper_specific_parameters <- c("lsd_scale_residual")
+
   ini({
     # Structural PK parameters -- Niebecker 2015 Table 3 final-model column.
     # All "/F" quantities are apparent values (oral dosing; bioavailability not
@@ -168,8 +170,8 @@ Niebecker_2015_edoxaban <- function() {
     # a fixed log-anchor lrv pairs the eta with a typical-value fixed effect, and
     # etalrv carries the reported variance.
     #   omega^2 = log(1 + 0.333^2) = 0.10516
-    lrv    <- fixed(log(1)); label("Residual-variability scaling anchor (unitless)")               # structural anchor; pairs etalrv with a typical-value fixed effect
-    etalrv ~ 0.10516                                                                                   # Table 3 final model: 'IIV on Residual unexplained variability' 33.3% CV (RSE 6.89%)
+    lsd_scale_residual    <- fixed(log(1)); label("Residual-variability scaling anchor (unitless)")               # structural anchor; pairs etalrv with a typical-value fixed effect
+    etalsd_scale_residual ~ 0.10516                                                                                   # Table 3 final model: 'IIV on Residual unexplained variability' 33.3% CV (RSE 6.89%)
 
     # Residual error -- 'proportional error model (additive on log-scale)'
     # fitted to log-transformed concentrations. Two log-scale SDs: a base
@@ -262,7 +264,7 @@ Niebecker_2015_edoxaban <- function() {
     # and individual log-normal scaling via etalrv (33.3% CV on the residual SD).
     # Anchor lrv is fixed at log(1) so exp(lrv + etalrv) = exp(etalrv) when etalrv = 0.
     expSdEff <- sqrt(expSd_phase1^2 + (STUDY_HOKVTE * expSd_phase3_inc)^2) *
-                 exp(lrv + etalrv)
+                 exp(lsd_scale_residual + etalsd_scale_residual)
     Cc ~ lnorm(expSdEff)
   })
 }

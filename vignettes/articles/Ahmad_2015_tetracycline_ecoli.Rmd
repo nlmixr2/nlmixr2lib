@@ -94,7 +94,7 @@ The net growth rate `alpha` is available as an intermediate in the solve output.
 | `lec50` (EC50 at MIC = 1 ug/mL) | log(0.493) | Figure 3d (digitised); log-log intercept |
 | `cov_mic_ec50` (log-log slope) | 1.001 | Figure 3d (digitised); R^2 = 0.99 |
 | `lhill` susceptible / resistant | log(2.3) / log(7.9) | Figure 3c (digitised); P < 0.00001 |
-| `cfu0` | fixed(5e4) | Methods (Growth curves): inoculum ~5 x 10^4 CFU/mL |
+| `inoc` | fixed(5e4) | Methods (Growth curves): inoculum ~5 x 10^4 CFU/mL |
 | `addSd_log_cfu` | fixed(0) | not reported (per-strain nls fits, figure-only means) |
 
 ```{r digitised}
@@ -374,6 +374,6 @@ ggplot(curve_df, aes(frac, alpha, colour = group)) +
   typical-value simulation.
 * **OD taken proportional to CFU.** The paper assumes a linear OD-to-CFU
   relation below OD 0.1 (the fitted exponential-growth window); the packaged
-  `cfu` state and `cfu0` (5 x 10^4 CFU/mL inoculum) inherit that assumption, and
+  `cfu` state and `inoc` (5 x 10^4 CFU/mL inoculum) inherit that assumption, and
   the net growth rate `alpha` is the quantity actually validated against the
   figures.

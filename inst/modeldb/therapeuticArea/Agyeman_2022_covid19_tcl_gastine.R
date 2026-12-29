@@ -34,10 +34,7 @@ Agyeman_2022_covid19_tcl_gastine <- function() {
 
   covariateData <- list()
 
-  paper_specific_parameters <- c(
-    "lt0",
-    "lv0"
-  )
+  paper_specific_parameters <- c("ltarget0", "lvirus0", "lk_production_virus")
 
   compartmentData <- list(
     target = list(
@@ -88,14 +85,14 @@ Agyeman_2022_covid19_tcl_gastine <- function() {
     label("Rate constant for virus infection beta ((copies/mL)^-1*day^-1)") # Table S2, TCL column: beta = 7.06 x 10^-4 (RSE 15.6%)
     ldelta <- log(1.84)
     label("Death rate of infected cells delta (1/day)") # Table S2, TCL column: delta = 1.84 1/day (RSE 50.3%)
-    lrho <- log(0.28)
+    lk_production_virus <- log(0.28)
     label("Viral production rate rho; copies/mL per infected cell/mL per day (copies/(cell*day))") # Table S2, TCL column: rho = 0.28 copies/ml.day^-1 (RSE 35.7%)
     lkel_virus <- log(0.64)
     label("Viral clearance rate c (1/day)") # Table S2, TCL column: c = 0.64 1/day (RSE 13.8%)
 
-    lt0 <- fixed(log(1e8))
+    ltarget0 <- fixed(log(1e8))
     label("Target cells at infection T(0) (cells/mL)") # Table S2 footnote: T(0) = 1 x 10^8 cells/ml (for TCL)
-    lv0 <- fixed(log(1))
+    lvirus0 <- fixed(log(1))
     label("Free virus at infection V(0) (copies/mL)") # Table S2 footnote: V(0) = 1 copies/ml (for TCL)
     tinc <- fixed(0.5)
     label("Incubation period from infection to symptom onset (day)") # Results and Figure S1: 0.5 day gave the lowest BIC for TCL with dataset A
@@ -104,7 +101,7 @@ Agyeman_2022_covid19_tcl_gastine <- function() {
     # reported in the paper or Supporting Information, so held at zero.
     etalbeta ~ fixed(0)
     etaldelta ~ fixed(0)
-    etalrho ~ fixed(0)
+    etalk_production_virus ~ fixed(0)
     etalkel_virus ~ fixed(0)
 
     # Section 2.3: additive (normal) residual error on the log-transformed viral
@@ -116,17 +113,17 @@ Agyeman_2022_covid19_tcl_gastine <- function() {
   model({
     beta <- exp(lbeta + etalbeta)
     delta <- exp(ldelta + etaldelta)
-    rho <- exp(lrho + etalrho)
+    k_production_virus <- exp(lk_production_virus + etalk_production_virus)
     kel_virus <- exp(lkel_virus + etalkel_virus)
-    T0 <- exp(lt0)
-    V0 <- exp(lv0)
+    T0 <- exp(ltarget0)
+    V0 <- exp(lvirus0)
 
     # Equation 3. The printed dI/dt carries a leading minus on beta*T*V; the
     # infection flux is a gain for I (Figure 1C, and Equation 6 reproduces the
     # tabulated R0 only with this sign).
     d/dt(target) <- -beta * target * virus
     d/dt(infected) <- beta * target * virus - delta * infected
-    d/dt(virus) <- rho * infected - kel_virus * virus
+    d/dt(virus) <- k_production_virus * infected - kel_virus * virus
     target(0) <- T0
     infected(0) <- 0
     virus(0) <- V0

@@ -28,7 +28,7 @@ Svensson_2017_bedaquiline <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lambda_bc")
+  paper_specific_parameters <- c("boxcox_hl")
 
   compartmentData <- list(
     mbl = list(analyte = "Mycobacterial load (MBL)", units = "mg", specimen = "not applicable", verified = FALSE)
@@ -128,7 +128,7 @@ Svensson_2017_bedaquiline <- function() {
     # model() comment for the per-eta application).  At lambda_bc -> 0
     # this collapses to a plain log-normal IIV; at lambda_bc = 0.66 it
     # produces a moderately right-skewed half-life distribution.
-    lambda_bc <- 0.66           ; label("Box-Cox shape parameter for IIV transform on log HL; Petersson 2009 (unitless)") # Svensson 2017 Table 2 Box-Cox transformation IIV half-life MBL = 0.66 (95% CI 0.34-1.05)
+    boxcox_hl <- 0.66           ; label("Box-Cox shape parameter for IIV transform on log HL; Petersson 2009 (unitless)") # Svensson 2017 Table 2 Box-Cox transformation IIV half-life MBL = 0.66 (95% CI 0.34-1.05)
 
     # IIV on (Box-Cox-transformed) log HL.  Variance, on the original
     # (pre-transform) eta scale.
@@ -151,7 +151,7 @@ Svensson_2017_bedaquiline <- function() {
     #    NM-TRAN translation used by Schoemaker_2018_levetiracetam and the
     #    .ctl line `TETA1 = (EXP(ETA(1))**SHP1 - 1) / SHP1`).
     # ========================================================================
-    eta_bc <- (exp(etalhl)^lambda_bc - 1) / lambda_bc
+    eta_bc <- (exp(etalhl)^boxcox_hl - 1) / boxcox_hl
 
     # ========================================================================
     # 2. Bedaquiline Emax effect on MBL half-life.  Source Emax model

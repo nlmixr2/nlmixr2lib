@@ -97,8 +97,8 @@ dog 8.5 kg, human 70 kg).
 | `ps_stomach` (mL/min) | 0.6 (fitted) | 6.37 | 26.17 | Results; Eq 14 |
 | `v_stomach_vascular` / `v_stomach_extravascular` (mL) | 0.2 / 0.9 | 4.6 / 19.4 | 25.6 / 134.4 | Methods, Eqs 12-13 text |
 | `peff` (cm/min) | 0.002 | 0.008 | 0.008 | Methods, Eqs 18-19 text; Results |
-| `kd` (1/min) | 0.00246 | 0.00246 | 0.00246 | Methods, Eq 22 text (dissociation t1/2 4.7 h) |
-| `ki` (uM) | 0.035 | 0.035 | 0.035 | Methods, Eq 21 text (KI = 35 nM) |
+| `koff` (1/min) | 0.00246 | 0.00246 | 0.00246 | Methods, Eq 22 text (dissociation t1/2 4.7 h) |
+| `ki_atpase` (uM) | 0.035 | 0.035 | 0.035 | Methods, Eq 21 text (KI = 35 nM) |
 | `imax` | 4.0 pH | 100 % | 5.0 pH | Results, per species |
 | `ph_basal` (pH) | 2.0 | n/a | 2.0 | Results, per species |
 | `mw` (g/mol) | 345.08 | 345.08 | 345.08 | Supplement code `tvKm = 4693.14` ng/mL divided by Km 13.60 uM |

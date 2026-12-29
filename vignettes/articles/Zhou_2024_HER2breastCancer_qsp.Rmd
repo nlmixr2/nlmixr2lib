@@ -165,12 +165,12 @@ NA_AVO  <- 6.02214076e23
 cellV   <- 1e-12                       # L; Table S1 sheet Compartments
 per_cell <- function(nM) nM * 1e-9 * cellV * NA_AVO
 
-s0 <- run(events(1))
+conc_reference_hill <- run(events(1))
 totals <- c(
-  EGFR = s0$E1[1] + s0$EGF_E1[1],
-  HER2 = s0$E2[1] + 2 * s0$E2_E2[1] + 2 * s0$E2_E2p[1] + s0$E2_E3[1] + s0$E2_E3p[1],
-  HER3 = s0$E3[1] + s0$E2_E3[1] + s0$E2_E3p[1],
-  HER4 = s0$E4[1]
+  EGFR = conc_reference_hill$E1[1] + conc_reference_hill$EGF_E1[1],
+  HER2 = conc_reference_hill$E2[1] + 2 * conc_reference_hill$E2_E2[1] + 2 * conc_reference_hill$E2_E2p[1] + conc_reference_hill$E2_E3[1] + conc_reference_hill$E2_E3p[1],
+  HER3 = conc_reference_hill$E3[1] + conc_reference_hill$E2_E3[1] + conc_reference_hill$E2_E3p[1],
+  HER4 = conc_reference_hill$E4[1]
 )
 published <- c(EGFR = 150000, HER2 = 1500000, HER3 = 40000, HER4 = 2000)
 
@@ -541,7 +541,7 @@ in-house protocol.
 
 The paper identifies NRG1 as a resistance mechanism: NRG1 drives the HER3/HER2
 and HER4/HER2 heterodimers, whose phosphorylation lapatinib inhibits only weakly
-(`km7` = 1.5e5 and `km8` = 1e5, against `km3` = 5000 for the HER2 homodimer). It
+(`ic50_hill_lapatinib_nrg1_her3_her2` = 1.5e5 and `ec50_hill_kdeg_lapatinib_nrg1_her3_her2` = 1e5, against `km3` = 5000 for the HER2 homodimer). It
 then reports that "blocking the binding between NRG1 and HER3 (mimicking the
 effect of HER3 antibodies, as suggested by the sensitivity analysis) can overcome
 resistance and restore the antitumor activity of TKI (Fig. 7h)" - that is, a

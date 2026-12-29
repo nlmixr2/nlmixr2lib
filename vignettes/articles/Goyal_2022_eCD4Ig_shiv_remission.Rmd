@@ -41,8 +41,8 @@ cat(rxode2::rxode(readModelDb("Goyal_2022_eCD4Ig_pkada"))$reference)
 All three models express eCD4Ig as an *amount* `central` (Ab, ug) and report the
 concentration `Cc = central / fb`, where `fb = 60 * WT` mL is the blood volume
 (WT in kg). The ADA-production and ADA-mediated-clearance terms saturate in the
-eCD4Ig concentration (half-saturations `ec50_ada_feedback`, `b50`), and ADA expands only after
-a delay `tau`.
+eCD4Ig concentration (half-saturations `ec50_ada_feedback`, `km_ada_elimination`), and ADA expands only after
+a delay `tlag_ada`.
 
 # Population
 
@@ -77,7 +77,7 @@ tables below collect the structural and parameter provenance.
 | Parameter set | Source table |
 |---|---|
 | eCD4Ig + ADA PK, uninfected typical values + IIV + correlations | Table S5 |
-| eCD4Ig PK, infected-animal typical values (higher `cb`, lower `ktb`) | Table S7 |
+| eCD4Ig PK, infected-animal typical values (higher `kel`, lower `ktb`) | Table S7 |
 | SHIV viral-dynamics parameters (median of individual fits) and fixed constants | Table S9 |
 | AAV model: fixed constants and 8 individual fits (medians used here) | Tables S10, S11 |
 
@@ -157,14 +157,14 @@ In the absence of ADA, Goyal et al. give the closed form
 `t_half = ln(2) / [0.5 ((kbt+ktb+cb) - sqrt((kbt+ktb+cb)^2 - 4 ktb cb))]`
 (Methods). With the uninfected typical values it reproduces the reported median
 terminal half-life of 5.2 days, confirming the transcription of `kbt`, `ktb` and
-`cb`.
+`kel`.
 
 ```{r halflife}
 ui <- rxode2::rxode(readModelDb("Goyal_2022_eCD4Ig_pkada"))
 th <- ui$theta
-kbt <- exp(th[["lkbt"]]); ktb <- exp(th[["lktb"]]); cb <- exp(th[["lcb"]])
-ssum <- kbt + ktb + cb
-lambda_terminal <- 0.5 * (ssum - sqrt(ssum^2 - 4 * ktb * cb))
+kbt <- exp(th[["lkbt"]]); ktb <- exp(th[["lktb"]]); kel <- exp(th[["lkel"]])
+ssum <- kbt + ktb + kel
+lambda_terminal <- 0.5 * (ssum - sqrt(ssum^2 - 4 * ktb * kel))
 t_half <- log(2) / lambda_terminal
 round(t_half, 2)
 stopifnot(abs(t_half - 5.2) < 0.3) # Results: median terminal half-life 5.2 days
@@ -286,7 +286,7 @@ constant or initial condition was mis-transcribed.
 * **Three parameter sets, three files.** The uninfected PK fit (Table S5, with
   IIV and the two estimated correlations) is `Goyal_2022_eCD4Ig_pkada`. The
   SHIV model fixes the eCD4Ig PK to the *infected*-animal typical values of
-  Table S7 (clearance `cb` higher, tissue-to-blood `ktb` lower), which is how
+  Table S7 (clearance `kel` higher, tissue-to-blood `ktb` lower), which is how
   the paper encodes its infection-status covariate; that covariate effect is
   therefore represented by the fixed PK layer of `Goyal_2022_eCD4Ig_shiv`
   rather than as a separate data column.
@@ -303,7 +303,7 @@ constant or initial condition was mis-transcribed.
   infection (group 2). The group-1 ART-then-ATI animals are reproduced by
   setting the `artflag` / `atiflag` parameters to 1, which apply the reported
   ART efficacy (`epsart = 0.99`) and the post-interruption multipliers
-  (`betastar = 8.0`, `diestar = 14.6`). The ADA induction delay `tau` is
+  (`betastar = 8.0`, `diestar = 14.6`). The ADA induction delay `tlag_ada` is
   referenced to the simulation origin; for a single-exposure scenario set the
   origin at the first eCD4Ig infusion.
 * **Blood volume.** `fb = 60 * WT` mL with a typical WT of 8 kg (the weight the

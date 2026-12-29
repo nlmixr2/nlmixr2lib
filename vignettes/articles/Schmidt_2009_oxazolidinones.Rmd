@@ -120,7 +120,7 @@ residual SIGMA.
 | `lksp`             | log(0.004)             | Table 1, ksp                           |
 | `kps`              | fixed(0)               | Table 1, kps (FIXED to 0; ref 22)      |
 | `lkd`              | fixed(log(0.015))      | Table 1, kd (FIXED from growth control) |
-| `logitf`           | logit(0.83)            | Table 1, F                             |
+| `logitfsen`           | logit(0.83)            | Table 1, F                             |
 | `kdeg` RWJ-416457  | fixed(0.00439)         | Results 'Drug stability' (~10% loss over 24 h) |
 | `kdeg` linezolid   | fixed(0)               | Results 'Drug stability' (stable)      |
 | `lninit`           | fixed(log(5e5))        | Methods 'Organisms'                    |

@@ -43,7 +43,7 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
   paper_specific_parameters <- c(
     "iadj",
     "lkchain",
-    "lkrec",
+    "lk_recycling_fcrn",
     "lktransfer",
     "lktranslate",
     "lkup"
@@ -184,7 +184,7 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
 
     # --- Upstream Sepp et al. (2019) system constants (from authors deposit) ---
     lkdeg <- fixed(log(152.8)); label("Endosomal antibody lysosomal degradation rate constant (1/h)")  # Deposit kdeg = 152.8 1/h (Sepp et al. 2019)
-    lkrec <- fixed(log(11.7)); label("Endosomal FcRn-antibody complex recycling rate constant (1/h)")  # Deposit krec_IgG = 11.7 1/h (Sepp et al. 2019)
+    lk_recycling_fcrn <- fixed(log(11.7)); label("Endosomal FcRn-antibody complex recycling rate constant (1/h)")  # Deposit krec_IgG = 11.7 1/h (Sepp et al. 2019)
     lfcrn <- fixed(log(9e-6)); label("Endosomal FcRn concentration (mol/L)")  # Deposit C_FcRn = 9e-6 M (Sepp et al. 2019)
     lkon <- fixed(log(1e9)); label("FcRn-IgG association rate constant (1/M/h)")  # Deposit kon_FcRn = 1e9 1/(M*h) (Sepp et al. 2019)
 
@@ -202,12 +202,12 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
     kdeg <- exp(lkdeg)
     fr <- 0.715  # Deposit FR = 0.715 (endosomal uptake/recycling split)
     kd <- exp(lkd)
-    krec <- exp(lkrec)
+    k_recycling_fcrn <- exp(lk_recycling_fcrn)
     fcrn_nM <- exp(lfcrn) * 1e9
     kon_nM <- exp(lkon) * 1e-9
     koff <- exp(lkon) * kd / 10.0  # Deposit koff_FcRn = kon_FcRn * Kd_FcRn / avidity_FcRn (avidity = 10)
-    krec_ei <- krec * fr           # Deposit krecEI_IgG = krec_IgG * FR (into interstitium)
-    krec_ev <- krec * (1 - fr)     # Deposit krecEV_IgG = krec_IgG * (1 - FR) (into vascular)
+    krec_ei <- k_recycling_fcrn * fr           # Deposit krecEI_IgG = krec_IgG * FR (into interstitium)
+    krec_ev <- k_recycling_fcrn * (1 - fr)     # Deposit krecEV_IgG = krec_IgG * (1 - FR) (into vascular)
     mw_kda <- 150.0    # Table 2 MW = 150 kDa; deposit MWkDa_Drug = 150
 
     # === 2. Mouse (28 g) physiology & pre-evaluated two-pore constants ========
@@ -395,53 +395,53 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
     d/dt(is_tumor) <- v2pi_ta - i2e_ta * c_in_ta + krec_ei * eb_tumor
 
     d/dt(eu_heart) <- v2e_he * c_va_he + i2e_he * c_in_he - kdeg * eu_heart - bind_ug_he
-    d/dt(eb_heart) <- bind_ug_he - krec * eb_heart
-    d/dt(fr_heart) <- -bind_pmol_he + krec * (eb_heart * 1000 / mw_kda)
+    d/dt(eb_heart) <- bind_ug_he - k_recycling_fcrn * eb_heart
+    d/dt(fr_heart) <- -bind_pmol_he + k_recycling_fcrn * (eb_heart * 1000 / mw_kda)
     d/dt(eu_lung) <- v2e_lu * c_va_lu + i2e_lu * c_in_lu - kdeg * eu_lung - bind_ug_lu
-    d/dt(eb_lung) <- bind_ug_lu - krec * eb_lung
-    d/dt(fr_lung) <- -bind_pmol_lu + krec * (eb_lung * 1000 / mw_kda)
+    d/dt(eb_lung) <- bind_ug_lu - k_recycling_fcrn * eb_lung
+    d/dt(fr_lung) <- -bind_pmol_lu + k_recycling_fcrn * (eb_lung * 1000 / mw_kda)
     d/dt(eu_muscle) <- v2e_mu * c_va_mu + i2e_mu * c_in_mu - kdeg * eu_muscle - bind_ug_mu
-    d/dt(eb_muscle) <- bind_ug_mu - krec * eb_muscle
-    d/dt(fr_muscle) <- -bind_pmol_mu + krec * (eb_muscle * 1000 / mw_kda)
+    d/dt(eb_muscle) <- bind_ug_mu - k_recycling_fcrn * eb_muscle
+    d/dt(fr_muscle) <- -bind_pmol_mu + k_recycling_fcrn * (eb_muscle * 1000 / mw_kda)
     d/dt(eu_skin) <- v2e_sk * c_va_sk + i2e_sk * c_in_sk - kdeg * eu_skin - bind_ug_sk
-    d/dt(eb_skin) <- bind_ug_sk - krec * eb_skin
-    d/dt(fr_skin) <- -bind_pmol_sk + krec * (eb_skin * 1000 / mw_kda)
+    d/dt(eb_skin) <- bind_ug_sk - k_recycling_fcrn * eb_skin
+    d/dt(fr_skin) <- -bind_pmol_sk + k_recycling_fcrn * (eb_skin * 1000 / mw_kda)
     d/dt(eu_adipose) <- v2e_ad * c_va_ad + i2e_ad * c_in_ad - kdeg * eu_adipose - bind_ug_ad
-    d/dt(eb_adipose) <- bind_ug_ad - krec * eb_adipose
-    d/dt(fr_adipose) <- -bind_pmol_ad + krec * (eb_adipose * 1000 / mw_kda)
+    d/dt(eb_adipose) <- bind_ug_ad - k_recycling_fcrn * eb_adipose
+    d/dt(fr_adipose) <- -bind_pmol_ad + k_recycling_fcrn * (eb_adipose * 1000 / mw_kda)
     d/dt(eu_bone) <- v2e_bo * c_va_bo + i2e_bo * c_in_bo - kdeg * eu_bone - bind_ug_bo
-    d/dt(eb_bone) <- bind_ug_bo - krec * eb_bone
-    d/dt(fr_bone) <- -bind_pmol_bo + krec * (eb_bone * 1000 / mw_kda)
+    d/dt(eb_bone) <- bind_ug_bo - k_recycling_fcrn * eb_bone
+    d/dt(fr_bone) <- -bind_pmol_bo + k_recycling_fcrn * (eb_bone * 1000 / mw_kda)
     d/dt(eu_brain) <- v2e_br * c_va_br + i2e_br * c_in_br - kdeg * eu_brain - bind_ug_br
-    d/dt(eb_brain) <- bind_ug_br - krec * eb_brain
-    d/dt(fr_brain) <- -bind_pmol_br + krec * (eb_brain * 1000 / mw_kda)
+    d/dt(eb_brain) <- bind_ug_br - k_recycling_fcrn * eb_brain
+    d/dt(fr_brain) <- -bind_pmol_br + k_recycling_fcrn * (eb_brain * 1000 / mw_kda)
     d/dt(eu_thymus) <- v2e_th * c_va_th + i2e_th * c_in_th - kdeg * eu_thymus - bind_ug_th
-    d/dt(eb_thymus) <- bind_ug_th - krec * eb_thymus
-    d/dt(fr_thymus) <- -bind_pmol_th + krec * (eb_thymus * 1000 / mw_kda)
+    d/dt(eb_thymus) <- bind_ug_th - k_recycling_fcrn * eb_thymus
+    d/dt(fr_thymus) <- -bind_pmol_th + k_recycling_fcrn * (eb_thymus * 1000 / mw_kda)
     d/dt(eu_other) <- v2e_ot * c_va_ot + i2e_ot * c_in_ot - kdeg * eu_other - bind_ug_ot
-    d/dt(eb_other) <- bind_ug_ot - krec * eb_other
-    d/dt(fr_other) <- -bind_pmol_ot + krec * (eb_other * 1000 / mw_kda)
+    d/dt(eb_other) <- bind_ug_ot - k_recycling_fcrn * eb_other
+    d/dt(fr_other) <- -bind_pmol_ot + k_recycling_fcrn * (eb_other * 1000 / mw_kda)
     d/dt(eu_kidney) <- v2e_ki * c_va_ki + i2e_ki * c_in_ki - kdeg * eu_kidney - bind_ug_ki
-    d/dt(eb_kidney) <- bind_ug_ki - krec * eb_kidney
-    d/dt(fr_kidney) <- -bind_pmol_ki + krec * (eb_kidney * 1000 / mw_kda)
+    d/dt(eb_kidney) <- bind_ug_ki - k_recycling_fcrn * eb_kidney
+    d/dt(fr_kidney) <- -bind_pmol_ki + k_recycling_fcrn * (eb_kidney * 1000 / mw_kda)
     d/dt(eu_liver) <- v2e_li * c_va_li + i2e_li * c_in_li - kdeg * eu_liver - bind_ug_li
-    d/dt(eb_liver) <- bind_ug_li - krec * eb_liver
-    d/dt(fr_liver) <- -bind_pmol_li + krec * (eb_liver * 1000 / mw_kda)
+    d/dt(eb_liver) <- bind_ug_li - k_recycling_fcrn * eb_liver
+    d/dt(fr_liver) <- -bind_pmol_li + k_recycling_fcrn * (eb_liver * 1000 / mw_kda)
     d/dt(eu_gut) <- v2e_gi * c_va_gi + i2e_gi * c_in_gi - kdeg * eu_gut - bind_ug_gi
-    d/dt(eb_gut) <- bind_ug_gi - krec * eb_gut
-    d/dt(fr_gut) <- -bind_pmol_gi + krec * (eb_gut * 1000 / mw_kda)
+    d/dt(eb_gut) <- bind_ug_gi - k_recycling_fcrn * eb_gut
+    d/dt(fr_gut) <- -bind_pmol_gi + k_recycling_fcrn * (eb_gut * 1000 / mw_kda)
     d/dt(eu_pancreas) <- v2e_pa * c_va_pa + i2e_pa * c_in_pa - kdeg * eu_pancreas - bind_ug_pa
-    d/dt(eb_pancreas) <- bind_ug_pa - krec * eb_pancreas
-    d/dt(fr_pancreas) <- -bind_pmol_pa + krec * (eb_pancreas * 1000 / mw_kda)
+    d/dt(eb_pancreas) <- bind_ug_pa - k_recycling_fcrn * eb_pancreas
+    d/dt(fr_pancreas) <- -bind_pmol_pa + k_recycling_fcrn * (eb_pancreas * 1000 / mw_kda)
     d/dt(eu_spleen) <- v2e_sp * c_va_sp + i2e_sp * c_in_sp - kdeg * eu_spleen - bind_ug_sp
-    d/dt(eb_spleen) <- bind_ug_sp - krec * eb_spleen
-    d/dt(fr_spleen) <- -bind_pmol_sp + krec * (eb_spleen * 1000 / mw_kda)
+    d/dt(eb_spleen) <- bind_ug_sp - k_recycling_fcrn * eb_spleen
+    d/dt(fr_spleen) <- -bind_pmol_sp + k_recycling_fcrn * (eb_spleen * 1000 / mw_kda)
     d/dt(eu_lnode) <- v2e_ln * c_va_ln + i2e_ln * c_in_ln - kdeg * eu_lnode - bind_ug_ln
-    d/dt(eb_lnode) <- bind_ug_ln - krec * eb_lnode
-    d/dt(fr_lnode) <- -bind_pmol_ln + krec * (eb_lnode * 1000 / mw_kda)
+    d/dt(eb_lnode) <- bind_ug_ln - k_recycling_fcrn * eb_lnode
+    d/dt(fr_lnode) <- -bind_pmol_ln + k_recycling_fcrn * (eb_lnode * 1000 / mw_kda)
     d/dt(eu_tumor) <- v2e_ta * c_va_ta + i2e_ta * c_in_ta - kdeg * eu_tumor - bind_ug_ta
-    d/dt(eb_tumor) <- bind_ug_ta - krec * eb_tumor
-    d/dt(fr_tumor) <- -bind_pmol_ta + krec * (eb_tumor * 1000 / mw_kda)
+    d/dt(eb_tumor) <- bind_ug_ta - k_recycling_fcrn * eb_tumor
+    d/dt(fr_tumor) <- -bind_pmol_ta + k_recycling_fcrn * (eb_tumor * 1000 / mw_kda)
 
     fr_heart(0) <- fcrn_nM * v_en_he
     fr_lung(0) <- fcrn_nM * v_en_lu

@@ -106,7 +106,7 @@ below collects them in one place for review.
 | `lemax` (EMAX) | log(16.1) | Jeon 2013 Table 4 |
 | `lga` (GA, Hill) | log(1.24) | Jeon 2013 Table 4 |
 | `lca` (CA) | log(405) | Jeon 2013 Table 4 |
-| `lcb` (CB) | log(0.0068) | Jeon 2013 Table 4 |
+| `lk_ec50_increase` (CB) | log(0.0068) | Jeon 2013 Table 4 |
 | `lecb` (ECB) | log(2.17) | Jeon 2013 Table 4 |
 | `lmtt` (MTT) | log(14.6) | Jeon 2013 Table 4 |
 | IIV PK: omega_CL, omega_V, omega_D2, omega_RF, omega_Ka | CV% | Jeon 2013 Table 4 (converted to log-scale variance via omega^2 = log(CV^2 + 1)) |

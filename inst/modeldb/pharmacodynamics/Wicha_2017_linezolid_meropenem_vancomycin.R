@@ -22,7 +22,7 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
   # scheme; units are not derivable from its units block. verified = FALSE
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
-    "cfu0",
+    "log10_cfu0",
     "lkrep"
   )
 
@@ -78,7 +78,7 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
 
   ini({
     # ---- Bacterial life-cycle ----
-    cfu0 <- 6.06
+    log10_cfu0 <- 6.06
     label("Initial bacterial concentration (log10 CFU/mL)")  # Wicha 2017 Table 1, Parameters of the bacterial life-cycle
     log10_cfumax <- 9.43
     label("Maximum bacterial carrying capacity (log10 CFU/mL)")  # Wicha 2017 Table 1
@@ -263,7 +263,7 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
 
     # Initial conditions: bacteria start in gro at 10^cfu0; adaption reservoir
     # full (ARoff = 1, ARon = 0); drug compartments at 0 unless dosed.
-    gro(0)       <- 10 ^ cfu0
+    gro(0)       <- 10 ^ log10_cfu0
     aroff_mer(0) <- 1
     aroff_van(0) <- 1
 

@@ -43,7 +43,7 @@ VelezdeMendizabal_2013_multipleSclerosis <- function() {
     )
   )
 
-  paper_specific_parameters <- c("llambda0")
+  paper_specific_parameters <- c("lrbase")
 
   population <- list(
     species = "human",
@@ -69,7 +69,7 @@ VelezdeMendizabal_2013_multipleSclerosis <- function() {
     # ini() for the log-normal IIV parameterization (positive-constrained
     # parameters; standard pharmacometric convention).
 
-    llambda0 <- log(0.923)
+    lrbase <- log(0.923)
     label("Log of typical baseline monthly CEL count rate lambda_0 -- intercept of the equation 5 linearized Markov mean; CELs/month (lesions/month)")
     # Table 3 lambda_0 = 0.923, RSE 26.54 percent.
 
@@ -109,7 +109,7 @@ VelezdeMendizabal_2013_multipleSclerosis <- function() {
     # lambda_0 and sqrt(exp(0.127) - 1) * 100 = 37 percent for theta_PDV);
     # the tabulated omega values are preserved verbatim because they
     # correspond directly to the NONMEM $OMEGA diagonal entries.
-    etallambda0   ~ 0.438
+    etalrbase   ~ 0.438
     # Table 1 ('NB_nested MAK2 steroids' row) omega lambda = 0.438;
     # corresponds to Table 3 ISV(CV percent) lambda_0 = 66.18.
 
@@ -123,7 +123,7 @@ VelezdeMendizabal_2013_multipleSclerosis <- function() {
     # and theta_PDV (the only two parameters that carry a random effect in
     # the source); OVDP, theta_PDV_S, and theta_PPDV are population-typical
     # with no eta per Table 3.
-    lambda0    <- exp(llambda0    + etallambda0)
+    rbase    <- exp(lrbase    + etalrbase)
     theta_pdv  <- exp(ltheta_pdv  + etaltheta_pdv)
     theta_pdv_s <- exp(ltheta_pdv_s)
     theta_ppdv <- exp(ltheta_ppdv)
@@ -145,7 +145,7 @@ VelezdeMendizabal_2013_multipleSclerosis <- function() {
     # indicator for the current month. Every term on the right-hand side
     # is non-negative, so lambda > 0 and the Poisson likelihood is well
     # defined.
-    lambda <- lambda0 + PDV * theta_pdv_eff + PPDV * theta_ppdv
+    lambda <- rbase + PDV * theta_pdv_eff + PPDV * theta_ppdv
 
     # Observation. The source publication uses a negative-binomial
     # likelihood with mean lambda and overdispersion OVDP (equation 10:

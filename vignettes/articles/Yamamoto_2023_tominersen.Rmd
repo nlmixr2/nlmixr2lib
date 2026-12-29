@@ -77,7 +77,7 @@ and the final plasma estimates come from Table 2.
 | `lcl_csf` (CL_CSF) | 0.0176577 L/h | Appendix S1 `$THETA(3)` FIX; Table 2 0.0177, RSE 7.96% |
 | `lv_csf` (V1,CSF) | 0.0436042 L | Appendix S1 `$THETA(4)` FIX; Table 2 0.0436, RSE 33.1% |
 | `lq_csf_cns_tissue` (Q2,CSF) | 0.00982466 L/h | Appendix S1 `$THETA(5)` FIX; Table 2 0.00982, RSE 27.3% |
-| `lvcns` (V2,CSF) | 0.0517384 L | Appendix S1 `$THETA(6)` FIX; Table 2 0.0517, RSE 11.8% |
+| `lv_cns_tissue` (V2,CSF) | 0.0517384 L | Appendix S1 `$THETA(6)` FIX; Table 2 0.0517, RSE 11.8% |
 | `lqcsf2` (Q3,CSF) | 1.20953e-05 L/h | Appendix S1 `$THETA(7)` FIX; Table 2 0.0000121, RSE 15.7% |
 | `lvcns2` (V3,CSF) | 0.0117556 L | Appendix S1 `$THETA(8)` FIX; Table 2 0.0118, RSE 15.8% |
 | `lcl` (CL_plasma) | 10.7 L/h | Table 2, RSE 3.30% (Appendix S1 `$THETA(9)` initial 9.95883) |

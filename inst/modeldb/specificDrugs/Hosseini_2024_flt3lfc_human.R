@@ -27,10 +27,10 @@ Hosseini_2024_flt3lfc_human <- function() {
   )
   paper_specific_parameters <- c(
     "clp",
-    "kd1",
-    "kd2",
-    "kon1",
-    "kon2"
+    "kd_complex_sb",
+    "kd_complex_db",
+    "kon_complex_sb",
+    "kon_complex_db"
   )
 
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
@@ -157,10 +157,10 @@ Hosseini_2024_flt3lfc_human <- function() {
     #      human-derived scenario refined against GS-3583 PK) ----
     rbase_target <- fixed(4);      label("Baseline free FLT3 receptor concentration in plasma (nM)")   # Table S2 CR,0 human; 2.8-fold lower than the cynomolgus monkey value (Discussion)
     kdeg         <- fixed(0.016);  label("Turnover rate constant of FLT3 receptors and of all drug-receptor complexes (1/h)") # Table S2 kdeg; supplement repeated assignment kint = kdeg_central
-    kon1         <- fixed(0.1);    label("Association rate constant, drug to first FLT3 receptor (1/(nM*h))")  # Table S2 kon1, assumption
-    kd1          <- fixed(9);      label("Equilibrium dissociation constant, drug to first FLT3 receptor (nM)") # Table S2 KD1, Verstraete 2011
-    kon2         <- fixed(3.6);    label("Association rate constant, single-bound complex to second FLT3 receptor (1/(nM*h))") # Table S2 kon2, in-house Biacore
-    kd2          <- fixed(0.2);    label("Equilibrium dissociation constant, single-bound complex to second FLT3 receptor (nM)") # Table S2 KD2, in-house Biacore
+    kon_complex_sb         <- fixed(0.1);    label("Association rate constant, drug to first FLT3 receptor (1/(nM*h))")  # Table S2 kon1, assumption
+    kd_complex_sb          <- fixed(9);      label("Equilibrium dissociation constant, drug to first FLT3 receptor (nM)") # Table S2 KD1, Verstraete 2011
+    kon_complex_db         <- fixed(3.6);    label("Association rate constant, single-bound complex to second FLT3 receptor (1/(nM*h))") # Table S2 kon2, in-house Biacore
+    kd_complex_db          <- fixed(0.2);    label("Equilibrium dissociation constant, single-bound complex to second FLT3 receptor (nM)") # Table S2 KD2, in-house Biacore
     vmax_prolif  <- fixed(3.30e-3); label("Maximum rate of FLT3 receptor pool expansion driven by the double-bound complex (1/h)") # Table S2 vmprolif human
     km_prolif    <- fixed(0.02);   label("Double-bound receptor occupancy giving half-maximal expansion; fraction of total receptor (fraction)") # Table S2 kmprolif human; the supplement ODE compares km_prolif with RO_DB/100, so it is on the fraction scale despite Table S2 wording it as a percentage
     hill_prolif  <- fixed(1);      label("Hill coefficient of the receptor-expansion function (unitless)") # Table S2 alpha human
@@ -202,8 +202,8 @@ Hosseini_2024_flt3lfc_human <- function() {
 
     # Off-rates from the reported affinities. The supplement writes the
     # dissociation flux as kon*KD*complex, so koff = kon * KD.
-    koff1 <- kon1 * kd1
-    koff2 <- kon2 * kd2
+    koff1 <- kon_complex_sb * kd_complex_sb
+    koff2 <- kon_complex_db * kd_complex_db
 
     # Complex internalisation equals free-receptor turnover
     # (supplement repeated assignment kint_1h = kdeg_central_1h).
@@ -240,8 +240,8 @@ Hosseini_2024_flt3lfc_human <- function() {
     ccdx_nM   <- ccdx_ugmL * 1000 / mw_cdx_ug_nmol
 
     # Mass-action binding fluxes (nM/h)
-    bind1 <- kon1 * cp_nM * target - koff1 * complex_sb
-    bind2 <- kon2 * complex_sb * target - koff2 * complex_db
+    bind1 <- kon_complex_sb * cp_nM * target - koff1 * complex_sb
+    bind2 <- kon_complex_db * complex_sb * target - koff2 * complex_db
 
     # Receptor occupancy. Each double-bound complex sequesters two receptors,
     # so it is counted twice in the total pool (Eq 6).

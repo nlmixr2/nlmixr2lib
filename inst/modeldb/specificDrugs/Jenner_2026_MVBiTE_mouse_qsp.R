@@ -105,15 +105,15 @@ Jenner_2026_MVBiTE_mouse_qsp <- function() {
     "dvir",
     "ebase",
     "k_recruitment_t_cell",
-    "l",
+    "popmax",
     "tcell0"
   )
 
   ini({
     # ---- tumour growth (Gompertzian) ----
-    r <- fixed(0.1321)
+    kgrow <- fixed(0.1321)
     label("Tumour-cell proliferation rate (1/day)") # Table 2 (r in vivo = 0.1321 1/day, Fig 4B tumour volume)
-    l <- fixed(2.73e9)
+    popmax <- fixed(2.73e9)
     label("Tumour carrying capacity (cells)") # Table 2 (L = 2.73e9 cells, Fig 4B tumour volume)
 
     # ---- viral infection and replication ----
@@ -170,7 +170,7 @@ Jenner_2026_MVBiTE_mouse_qsp <- function() {
     killFlux <- kkill * tumor * tcell / NtotPos * (ebase + bite / (bite + km_bite))
 
     # Eq 1: uninfected tumour cells (Gompertzian growth, infection loss, kill).
-    d/dt(tumor) <- r * tumor * log(l / tumorPos) - infFlux - killFlux
+    d/dt(tumor) <- kgrow * tumor * log(popmax / tumorPos) - infFlux - killFlux
     # Eq 2: dead cells / debris (gain from infection and kill, disintegration).
     d/dt(dead) <- infFlux + killFlux - ddead * dead
     # Eq 3: oncolytic virus (produced by infection, decays).

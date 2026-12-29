@@ -16,7 +16,7 @@ PK_double_sim_10 <- function() {
   )
 
   ini({
-    lka1 <- 0.45 ; label("First order Absorption rate; Ka (1/time_unit)")
+    lka <- 0.45 ; label("First order Absorption rate; Ka (1/time_unit)")
     tk02 <- 0.4 ; label("Zero order absorption rate from second site; K02 (dose_unit/time_unit)")
     lcl <- 1 ; label("Clearance; CL (vol_unit/time_unit)")
     lvc  <- 3 ; label("Central volume of distribution (vol_unit)")
@@ -25,7 +25,7 @@ PK_double_sim_10 <- function() {
     ltlag <- log(9);          label("Log lag time before second depot (depot2) begins releasing (time_unit)")
   })
   model({
-    ka1 <- exp(lka1)
+    ka <- exp(lka)
     k02 <- exp(tk02)
     cl <- exp(lcl)
     vc <- exp(lvc)
@@ -34,12 +34,12 @@ PK_double_sim_10 <- function() {
     
     kel <- cl/vc
     
-    d/dt(depot1) <- -ka1*depot1
+    d/dt(depot1) <- -ka*depot1
     f(depot1) <- fdepot1
     d/dt(depot2) <- -k02
     lag(depot2) <- alag
     f(depot2) <- 1-fdepot1
-    d/dt(central) <-  ka1*depot1+ k02- kel*central 
+    d/dt(central) <-  ka*depot1+ k02- kel*central 
     
     Cc <- central / vc
     

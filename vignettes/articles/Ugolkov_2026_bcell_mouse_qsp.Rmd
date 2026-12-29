@@ -411,7 +411,7 @@ plotting the percentage change in the day-200 ASC level from a +/-20% change in
 each. Reproducing that analysis:
 
 ```{r figure-4-tornado}
-base_par <- c(lk9 = log(8.53), lk12 = log(0.02), lk13 = log(16.26),
+base_par <- c(lk_asc_blood_asc_spleen = log(8.53), lk12 = log(0.02), lk13 = log(16.26),
               lkmat_3 = log(294.19), lvmax = log(490.60))
 at_day200 <- function(pars) {
   rxode2::rxSolve(ui, rxode2::et(c(0, 200)), params = pars,
@@ -467,8 +467,8 @@ stopifnot(
   cell("k12", "+20%", "Bone marrow") < -10,
   # k9 is blood-to-spleen, so it moves the spleen and not the lymph nodes
   # (Figure 4H shows no k9 bar).
-  cell("k9", "+20%", "Spleen") > 15,
-  abs(cell("k9", "+20%", "Lymph nodes")) < 1,
+  cell("k_asc_blood_asc_spleen", "+20%", "Spleen") > 15,
+  abs(cell("k_asc_blood_asc_spleen", "+20%", "Lymph nodes")) < 1,
   # k13 diverts ASC to peripheral tissue, depleting both lymphoid organs.
   cell("k13", "+20%", "Spleen") < -10,
   cell("k13", "+20%", "Lymph nodes") < -10
@@ -478,7 +478,7 @@ stopifnot(
 The **direction** of every effect, and the set of parameters with **no** effect,
 match Figure 4G-I exactly: `kmat_3` and `Vmax` partition control between the
 secondary lymphoid organs and the bone marrow; `k12` acts on the bone marrow
-with the inverted sign the paper highlights; `k9` moves the spleen but not the
+with the inverted sign the paper highlights; `k_asc_blood_asc_spleen` moves the spleen but not the
 lymph nodes; `k13` depletes both. The **magnitudes** do not match, and that is
 recorded as a deviation below.
 
@@ -698,7 +698,7 @@ artefact:
   influx, so the bone marrow steady state is simply `Vmax / k12`. That makes
   bone marrow ASC exactly linear in `Vmax` (+20% -> +20%) and exactly
   proportional to `1 / k12` (+20% -> -16.7%), and makes it entirely
-  independent of `kmat_3`, `k9` and `k13` -- which is precisely the pattern of
+  independent of `kmat_3`, `k_asc_blood_asc_spleen` and `k13` -- which is precisely the pattern of
   empty bars in Figure 4I.
 
 So the saturable term cited as the source of ultrasensitivity is, at the

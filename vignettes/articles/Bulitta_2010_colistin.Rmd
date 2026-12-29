@@ -115,7 +115,7 @@ for those strains).
 | Mm colistin (FIXED)| `mw_colistin`  | 1.163 | 1.163 | 1.163 | mg/umol | Methods, after Eq. 1 |
 | k2S                | `lk2s`         | 5.72 | 7.88 | 10.4 | L/(mg*h) | Table 1 |
 | k2I                | `lk2i`         | 0.369 | 0.627 | 0.522 | L/(mg*h) | Table 1 |
-| k2R                | `lk2r`         | 0.00210 | 0.00573 | 0.00312 | L/(mg*h) | Table 1 |
+| k2R                | `lkkill_bact_r`         | 0.00210 | 0.00573 | 0.00312 | L/(mg*h) | Table 1 |
 | Residual SD_CFU    | `addSd`        | 0.474 | 0.478 | 0.478 | log10 CFU/mL | Table 1 footnote (h) |
 
 Governing equations (Bulitta 2010 Eqs. 1-10) implemented in `model()`:

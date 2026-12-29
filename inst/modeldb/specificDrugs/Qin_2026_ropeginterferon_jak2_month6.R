@@ -56,7 +56,7 @@ Qin_2026_ropeginterferon_jak2_month6 <- function() {
     )
   )
 
-  paper_specific_parameters <- c("intercept")
+  paper_specific_parameters <- c("e0_djak2v617f")
 
   population <- list(
     species = "human",
@@ -78,7 +78,7 @@ Qin_2026_ropeginterferon_jak2_month6 <- function() {
     # Both regressors uncentred: Figure 3c's line for a 19.55% baseline
     # burden starts at 2.45 - 0.079*19.55 = +0.91 at CAV = 0, and the
     # figure reads about +1.
-    intercept <- 2.45; label("Predicted month 6/7 change in JAK2 V617F allele burden at CAV = 0 ng/mL and a baseline burden of 0%; percentage points (%)") # Qin 2026 Table 4: Intercept beta0 2.45 (SE 2.41), P = .310545
+    e0_djak2v617f <- 2.45; label("Predicted month 6/7 change in JAK2 V617F allele burden at CAV = 0 ng/mL and a baseline burden of 0%; percentage points (%)") # Qin 2026 Table 4: Intercept beta0 2.45 (SE 2.41), P = .310545
     cov_cav_jak2 <- -0.127; label("Change in the month 6/7 allele-burden response per 1 ng/mL of CAV; percentage points per ng/mL (%/(ng/mL))") # Qin 2026 Table 4: Exposure effect beta1 -0.127 (SE 0.054), P = .021201
     cov_jak2vaf_jak2 <- -0.079; label("Change in the month 6/7 allele-burden response per percentage point of baseline JAK2 V617F burden (unitless)") # Qin 2026 Table 4: Baseline JAK2 effect beta2 -0.079 (SE 0.038), P = .043368
 
@@ -89,7 +89,7 @@ Qin_2026_ropeginterferon_jak2_month6 <- function() {
   })
 
   model({
-    djak2v617f <- intercept + cov_cav_jak2 * CAV + cov_jak2vaf_jak2 * TUM_JAK2_V617F_VAF
+    djak2v617f <- e0_djak2v617f + cov_cav_jak2 * CAV + cov_jak2vaf_jak2 * TUM_JAK2_V617F_VAF
     djak2v617f ~ add(addSd_djak2v617f)
   })
 }

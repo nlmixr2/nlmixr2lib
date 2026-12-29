@@ -27,7 +27,7 @@ Weber_2015_fluticasone_inhaled <- function() {
   )
   vignette <- "Weber_2015_fluticasone_inhaled"
   paper_specific_compartments <- c("LC1", "LC2", "LP1", "LP2")
-  paper_specific_parameters <- c("lkdiss")
+  paper_specific_parameters <- c("lk_dissolution_lung")
 
   dosing <- c("LC1", "LP1")
 
@@ -118,7 +118,7 @@ Weber_2015_fluticasone_inhaled <- function() {
     # Lung-deposition rate constants on the log scale (Weber 2015 Table I,
     # FP Diskus reference product). All k values are first-order
     # (Methods, "Pharmacokinetic Model" section).
-    lkdiss <- log(0.189); label("Log pulmonary dissolution rate kdiss (1/h)")                     # Weber 2015 Table I: k_diss  = 0.189 1/h
+    lk_dissolution_lung <- log(0.189); label("Log pulmonary dissolution rate kdiss (1/h)")                     # Weber 2015 Table I: k_diss  = 0.189 1/h
     lkmuc  <- log(0.938); label("Log mucociliary clearance rate kmuc, central lung only (1/h)")    # Weber 2015 Table I: k_muc   = 0.938 1/h
     lkpulc <- log(10);    label("Log pulmonary absorption rate from central lung kpulc (1/h)")     # Weber 2015 Table I: k_pul,C = 10 1/h
     lkpulp <- log(20);    label("Log pulmonary absorption rate from peripheral lung kpulp (1/h)")  # Weber 2015 Table I: k_pul,P = 20 1/h
@@ -144,7 +144,7 @@ Weber_2015_fluticasone_inhaled <- function() {
     # reported in Weber 2015 Table I).
     etalogitflung ~ 0.0862                # Weber 2015 Table I: BSV F_Lung  30% CV -> log(1 + 0.30^2) = 0.0862
     etalogitfc    ~ 0.0862                # Weber 2015 Table I: BSV F_C     30% CV -> log(1 + 0.30^2) = 0.0862
-    etalkdiss     ~ 0.0862                # Weber 2015 Table I: BSV k_diss  30% CV -> log(1 + 0.30^2) = 0.0862
+    etalk_dissolution_lung     ~ 0.0862                # Weber 2015 Table I: BSV k_diss  30% CV -> log(1 + 0.30^2) = 0.0862
     etalkmuc      ~ 0.0862                # Weber 2015 Table I: BSV k_muc   30% CV -> log(1 + 0.30^2) = 0.0862
     etalkpulc     ~ 0.0862                # Weber 2015 Table I: BSV k_pul,C 30% CV -> log(1 + 0.30^2) = 0.0862
     etalkpulp     ~ 0.0862                # Weber 2015 Table I: BSV k_pul,P 30% CV -> log(1 + 0.30^2) = 0.0862
@@ -167,7 +167,7 @@ Weber_2015_fluticasone_inhaled <- function() {
     logit_fc_i    <- logitfc    + etalogitfc
     flung <- expit(logit_flung_i)
     fc    <- expit(logit_fc_i)
-    kdiss <- exp(lkdiss + etalkdiss)
+    k_dissolution_lung <- exp(lk_dissolution_lung + etalk_dissolution_lung)
     kmuc  <- exp(lkmuc  + etalkmuc)
     kpulc <- exp(lkpulc + etalkpulc)
     kpulp <- exp(lkpulp + etalkpulp)
@@ -183,10 +183,10 @@ Weber_2015_fluticasone_inhaled <- function() {
     # respectively; LC2 and LP2 hold dissolved FP ready for pulmonary
     # absorption. Mucociliary clearance kmuc removes undissolved
     # particles from central lung regions only (no kmuc on LP1).
-    d/dt(LC1) <- -kdiss * LC1 - kmuc * LC1
-    d/dt(LC2) <-  kdiss * LC1 - kpulc * LC2
-    d/dt(LP1) <- -kdiss * LP1
-    d/dt(LP2) <-  kdiss * LP1 - kpulp * LP2
+    d/dt(LC1) <- -k_dissolution_lung * LC1 - kmuc * LC1
+    d/dt(LC2) <-  k_dissolution_lung * LC1 - kpulc * LC2
+    d/dt(LP1) <- -k_dissolution_lung * LP1
+    d/dt(LP2) <-  k_dissolution_lung * LP1 - kpulp * LP2
 
     # Systemic two-compartment disposition fed by pulmonary absorption
     # from both lung regions (Weber 2015 Fig. 1 caption).

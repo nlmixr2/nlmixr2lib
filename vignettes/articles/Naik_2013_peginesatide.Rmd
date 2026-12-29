@@ -434,7 +434,7 @@ limited to the model-derived quantities the paper does report.
 - **High IIV on EC50 and CF -- linear-approximation reporting.** Naik 2013
   Table 7 reports omega^2 = 8.92 for EC50 (with IIV "298.7% CV") and
   omega^2 = 10.6 for CF (with IIV "325.6% CV"). The omega^2 values are
-  used directly as the log-normal variances of `etalec50` and `etalcf`.
+  used directly as the log-normal variances of `etalec50` and `etalk_drift_hgb`.
   The reported CV% uses the linear approximation `sqrt(omega^2) * 100`,
   which is accurate when omega^2 is small but breaks down for large
   values: the rigorous log-normal CV of EC50 is `sqrt(exp(8.92) - 1)` ~=

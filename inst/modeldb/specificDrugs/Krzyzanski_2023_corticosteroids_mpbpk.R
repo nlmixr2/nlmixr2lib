@@ -55,7 +55,7 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
   paper_specific_parameters <- c(
     "lvamniotic",
     "lvfetus",
-    "rb_fetal",
+    "bpr_fetal",
     "rho_tissue"
   )
 
@@ -152,12 +152,12 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
     lvamniotic <- fixed(log(0.886)); label("Amniotic fluid volume V_a (L)") # Table S2: 0.886 L (Abduljalil 2012)
     bw_maternal <- fixed(76.27); label("Typical maternal body weight BW^m (kg)") # Table S2: 76.27 kg (Abduljalil 2012)
     rho_tissue <- fixed(1); label("Tissue density rho (kg/L)") # Table S2: 1.0 kg/L, assigned; Methods Eq. 13
-    rb <- fixed(1); label("Maternal blood-to-plasma ratio R^m_b (unitless)") # Table S2: 1.0, assigned; Methods 'were set to 1'
-    rb_fetal <- fixed(1); label("Fetal blood-to-plasma ratio R^f_b (unitless)") # Table S2: 1.0, assigned
+    bpr <- fixed(1); label("Maternal blood-to-plasma ratio R^m_b (unitless)") # Table S2: 1.0, assigned; Methods 'were set to 1'
+    bpr_fetal <- fixed(1); label("Fetal blood-to-plasma ratio R^f_b (unitless)") # Table S2: 1.0, assigned
     clrat_fetal <- fixed(33.8); label("Ratio of maternal to fetal elimination clearance CL^m / CL^f (unitless)") # Table S2 footnote and Methods: CL^f = CL^m / 33.8 (CYP3A4 vs CYP3A7, Stevens 2003)
 
     # ---- System parameters shared by DEX and BET (Table 1) ----
-    lkp <- log(2.37); label("Maternal tissue-to-plasma partition coefficient K^m_p (unitless)") # Table 1: 2.37 (RSE 27.5%); fetal K^f_p = K^m_p (Table S2)
+    lkp_tissue <- log(2.37); label("Maternal tissue-to-plasma partition coefficient K^m_p (unitless)") # Table 1: 2.37 (RSE 27.5%); fetal K^f_p = K^m_p (Table S2)
     frac_qco_tissue1 <- 0.953; label("Fraction of the maternal tissue blood flow to Tissue 1 f^m_d1 (fraction)") # Table 1: 0.953 (RSE 1.0%); f^m_d2 = 1 - f^m_d1 = 0.047 (Table S2)
     frac_vt_tissue1 <- 0.234; label("Fraction of the maternal tissue volume in Tissue 1 F^m_t1 (fraction)") # Table 1: 0.234 (RSE 41.2%); F^m_t2 = 1 - F^m_t1 = 0.766 (Table S2)
     lfdepot_im <- fixed(log(1)); label("IM bioavailability of DEX-P and BET-P F_IM (fraction)") # Table 1: F_IM = 1 (fixed, footnote b)
@@ -208,8 +208,8 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
     # the paper's simulated fetal peaks (vignette).
     vfetus_tissue <- vfetus - v_blood_fetal * vfetus / (vfetus + v_placenta)
 
-    kp <- exp(lkp)
-    kp_fetal <- kp
+    kp_tissue <- exp(lkp_tissue)
+    kp_fetal <- kp_tissue
     # Tissue blood flow = maternal cardiac output less the placental flow,
     # split f_d1 : f_d2 between Tissue 1 and Tissue 2 (Eqs. 1-3)
     q <- (qc - q_placenta) * frac_qco_tissue1
@@ -233,18 +233,18 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
     # States are amounts (mg). Blood states hold the amount in blood, so the
     # plasma concentration is amount / (R_b * V_B) (Eqs. 1 and 5 multiplied
     # by the blood volume).
-    cp_dexamethasone <- central_dexamethasone / (rb * v_blood)
+    cp_dexamethasone <- central_dexamethasone / (bpr * v_blood)
     ct1_dexamethasone <- peripheral1_dexamethasone / vp
     ct2_dexamethasone <- peripheral2_dexamethasone / vp2
     cpl_dexamethasone <- placenta_dexamethasone / v_placenta
-    cfp_dexamethasone <- fetal_blood_dexamethasone / (rb_fetal * v_blood_fetal)
+    cfp_dexamethasone <- fetal_blood_dexamethasone / (bpr_fetal * v_blood_fetal)
     cf_dexamethasone <- fetus_dexamethasone / vfetus_tissue
 
-    cp_betamethasone <- central_betamethasone / (rb * v_blood)
+    cp_betamethasone <- central_betamethasone / (bpr * v_blood)
     ct1_betamethasone <- peripheral1_betamethasone / vp
     ct2_betamethasone <- peripheral2_betamethasone / vp2
     cpl_betamethasone <- placenta_betamethasone / v_placenta
-    cfp_betamethasone <- fetal_blood_betamethasone / (rb_fetal * v_blood_fetal)
+    cfp_betamethasone <- fetal_blood_betamethasone / (bpr_fetal * v_blood_fetal)
     cf_betamethasone <- fetus_betamethasone / vfetus_tissue
 
     # ---- Dexamethasone (Eqs. 1-6, 8-10) ----
@@ -255,40 +255,40 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
     # are encoded as printed (identical with R_b = 1).
     d/dt(central_dexamethasone) <- ka_oral_dexamethasone * depot_oral_dexamethasone +
       ka_im_dexamethasone * depot_im_dexamethasone +
-      q * (ct1_dexamethasone * rb / kp - cp_dexamethasone * rb) +
-      q2 * (ct2_dexamethasone * rb / kp - cp_dexamethasone * rb) +
-      q_placenta * (cpl_dexamethasone * rb / kp - cp_dexamethasone * rb) +
-      cl_placenta_dexamethasone * cpl_dexamethasone * rb_fetal -
-      cl_dexamethasone * cp_dexamethasone * rb
-    d/dt(peripheral1_dexamethasone) <- q * (cp_dexamethasone * rb - ct1_dexamethasone * rb / kp)
-    d/dt(peripheral2_dexamethasone) <- q2 * (cp_dexamethasone * rb - ct2_dexamethasone * rb / kp)
-    d/dt(placenta_dexamethasone) <- q_placenta * (cp_dexamethasone * rb - cpl_dexamethasone * rb / kp) +
-      q_umbilical * (cfp_dexamethasone * rb_fetal - cpl_dexamethasone * rb_fetal / kp_fetal) -
-      cl_placenta_dexamethasone * cpl_dexamethasone * rb
-    d/dt(fetal_blood_dexamethasone) <- q_fetus * (cf_dexamethasone * rb_fetal / kp_fetal - cfp_dexamethasone * rb_fetal) +
-      q_umbilical * (cpl_dexamethasone * rb_fetal / kp_fetal - cfp_dexamethasone * rb_fetal) -
-      cl_fetal_dexamethasone * cfp_dexamethasone * rb_fetal
-    d/dt(fetus_dexamethasone) <- q_fetus * (cfp_dexamethasone * rb_fetal - cf_dexamethasone * rb_fetal / kp_fetal)
+      q * (ct1_dexamethasone * bpr / kp_tissue - cp_dexamethasone * bpr) +
+      q2 * (ct2_dexamethasone * bpr / kp_tissue - cp_dexamethasone * bpr) +
+      q_placenta * (cpl_dexamethasone * bpr / kp_tissue - cp_dexamethasone * bpr) +
+      cl_placenta_dexamethasone * cpl_dexamethasone * bpr_fetal -
+      cl_dexamethasone * cp_dexamethasone * bpr
+    d/dt(peripheral1_dexamethasone) <- q * (cp_dexamethasone * bpr - ct1_dexamethasone * bpr / kp_tissue)
+    d/dt(peripheral2_dexamethasone) <- q2 * (cp_dexamethasone * bpr - ct2_dexamethasone * bpr / kp_tissue)
+    d/dt(placenta_dexamethasone) <- q_placenta * (cp_dexamethasone * bpr - cpl_dexamethasone * bpr / kp_tissue) +
+      q_umbilical * (cfp_dexamethasone * bpr_fetal - cpl_dexamethasone * bpr_fetal / kp_fetal) -
+      cl_placenta_dexamethasone * cpl_dexamethasone * bpr
+    d/dt(fetal_blood_dexamethasone) <- q_fetus * (cf_dexamethasone * bpr_fetal / kp_fetal - cfp_dexamethasone * bpr_fetal) +
+      q_umbilical * (cpl_dexamethasone * bpr_fetal / kp_fetal - cfp_dexamethasone * bpr_fetal) -
+      cl_fetal_dexamethasone * cfp_dexamethasone * bpr_fetal
+    d/dt(fetus_dexamethasone) <- q_fetus * (cfp_dexamethasone * bpr_fetal - cf_dexamethasone * bpr_fetal / kp_fetal)
 
     # ---- Betamethasone (Eqs. 1-6, 8, 10-11) ----
     d/dt(depot_im_betamethasone) <- -ka_im_betamethasone * depot_im_betamethasone
     d/dt(depot_im_acetate_betamethasone) <- -ka_im_acetate_betamethasone * depot_im_acetate_betamethasone
     d/dt(central_betamethasone) <- ka_im_betamethasone * depot_im_betamethasone +
       ka_im_acetate_betamethasone * depot_im_acetate_betamethasone +
-      q * (ct1_betamethasone * rb / kp - cp_betamethasone * rb) +
-      q2 * (ct2_betamethasone * rb / kp - cp_betamethasone * rb) +
-      q_placenta * (cpl_betamethasone * rb / kp - cp_betamethasone * rb) +
-      cl_placenta_betamethasone * cpl_betamethasone * rb_fetal -
-      cl_betamethasone * cp_betamethasone * rb
-    d/dt(peripheral1_betamethasone) <- q * (cp_betamethasone * rb - ct1_betamethasone * rb / kp)
-    d/dt(peripheral2_betamethasone) <- q2 * (cp_betamethasone * rb - ct2_betamethasone * rb / kp)
-    d/dt(placenta_betamethasone) <- q_placenta * (cp_betamethasone * rb - cpl_betamethasone * rb / kp) +
-      q_umbilical * (cfp_betamethasone * rb_fetal - cpl_betamethasone * rb_fetal / kp_fetal) -
-      cl_placenta_betamethasone * cpl_betamethasone * rb
-    d/dt(fetal_blood_betamethasone) <- q_fetus * (cf_betamethasone * rb_fetal / kp_fetal - cfp_betamethasone * rb_fetal) +
-      q_umbilical * (cpl_betamethasone * rb_fetal / kp_fetal - cfp_betamethasone * rb_fetal) -
-      cl_fetal_betamethasone * cfp_betamethasone * rb_fetal
-    d/dt(fetus_betamethasone) <- q_fetus * (cfp_betamethasone * rb_fetal - cf_betamethasone * rb_fetal / kp_fetal)
+      q * (ct1_betamethasone * bpr / kp_tissue - cp_betamethasone * bpr) +
+      q2 * (ct2_betamethasone * bpr / kp_tissue - cp_betamethasone * bpr) +
+      q_placenta * (cpl_betamethasone * bpr / kp_tissue - cp_betamethasone * bpr) +
+      cl_placenta_betamethasone * cpl_betamethasone * bpr_fetal -
+      cl_betamethasone * cp_betamethasone * bpr
+    d/dt(peripheral1_betamethasone) <- q * (cp_betamethasone * bpr - ct1_betamethasone * bpr / kp_tissue)
+    d/dt(peripheral2_betamethasone) <- q2 * (cp_betamethasone * bpr - ct2_betamethasone * bpr / kp_tissue)
+    d/dt(placenta_betamethasone) <- q_placenta * (cp_betamethasone * bpr - cpl_betamethasone * bpr / kp_tissue) +
+      q_umbilical * (cfp_betamethasone * bpr_fetal - cpl_betamethasone * bpr_fetal / kp_fetal) -
+      cl_placenta_betamethasone * cpl_betamethasone * bpr
+    d/dt(fetal_blood_betamethasone) <- q_fetus * (cf_betamethasone * bpr_fetal / kp_fetal - cfp_betamethasone * bpr_fetal) +
+      q_umbilical * (cpl_betamethasone * bpr_fetal / kp_fetal - cfp_betamethasone * bpr_fetal) -
+      cl_fetal_betamethasone * cfp_betamethasone * bpr_fetal
+    d/dt(fetus_betamethasone) <- q_fetus * (cfp_betamethasone * bpr_fetal - cf_betamethasone * bpr_fetal / kp_fetal)
 
     # ---- Bioavailability (Eqs. 9-11) ----
     f(depot_oral_dexamethasone) <- exp(lfdepot_oral_dexamethasone)

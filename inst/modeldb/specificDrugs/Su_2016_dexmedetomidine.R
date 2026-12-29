@@ -15,7 +15,7 @@ Su_2016_dexmedetomidine <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("tm50_cl")
+  paper_specific_parameters <- c("lpna50_cl")
 
   compartmentData <- list(
     central = list(analyte = "dexmedetomidine", units = "ug", specimen = "plasma", verified = FALSE),
@@ -95,7 +95,7 @@ Su_2016_dexmedetomidine <- function() {
     cov_wt_vp <- fixed(1)    ; label("Allometric exponent on V2 (unitless)")     # Su 2016 Methods: exponent = 1 for volumes, fixed
 
     # Covariate effects on CL (Su 2016 Table 4 footnote, allometric model)
-    tm50_cl     <- log(0.032) ; label("Postnatal age at which CL reaches 50% of mature value (month)")  # Table 4: Age 50% CL = 0.032 months (LLP 95% CI 0.015-0.055; SE% 34.16); log-transformed to keep estimates positive
+    lpna50_cl     <- log(0.032) ; label("Postnatal age at which CL reaches 50% of mature value (month)")  # Table 4: Age 50% CL = 0.032 months (LLP 95% CI 0.015-0.055; SE% 34.16); log-transformed to keep estimates positive
     cov_tcpb_cl   <- -0.31      ; label("Power exponent of total CPB time on CL (unitless)")               # Table 4: TBYP effect on CL = -0.31 (LLP 95% CI -0.45 to -0.15; SE% -23.48)
     cov_icshunt_cl <- 1.24      ; label("Multiplicative factor on CL when right-to-left intracardiac shunt is present (unitless)")  # Table 4: Intracardiac shunting CL = 1.24 (LLP 95% CI 1.1-1.5; SE% 7.49)
 
@@ -130,7 +130,7 @@ Su_2016_dexmedetomidine <- function() {
     #    Maturation:                 Age / (TM50 + Age), Emax-form
     #    CPB-time power effect:      (T_CPB / 60)^(-0.31)
     #    Right-to-left shunt factor: 1.24 when ICSHUNT_R2L = 1, else 1
-    tm50          <- exp(tm50_cl)
+    tm50          <- exp(lpna50_cl)
     maturation_cl <- PNA / (tm50 + PNA)
     tcpb_cl       <- (T_CPB / 60)^cov_tcpb_cl
     icshunt_cl    <- cov_icshunt_cl^ICSHUNT_R2L

@@ -20,7 +20,7 @@ Chandrasekaran_2021_staph_aureus_tauleap <- function() {
     "hyp_soap",
     "ied",
     "int32_counts",
-    "kadj",
+    "k_unadjusted_adjusted",
     "kcoop",
     "klogis",
     "ncrit",
@@ -104,7 +104,7 @@ Chandrasekaran_2021_staph_aureus_tauleap <- function() {
   ini({
     # ---- Deterministic 2C rate constants: Pareto rank-1 solution with fdev = 6.34 (the one plotted in Figs. 3c and 4) ----
     kdeath_unadj <- fixed(1.69); label("Death rate of un-adjusted bacteria r1, alcohol-treated skin (1/day)") # Table S2 row 5: r1 = 1.69
-    kadj <- fixed(0.0102); label("Un-adjusted to host-adjusted transition rate r2 (1/day)") # Table S2 row 5: r2 = 1.02e-02
+    k_unadjusted_adjusted <- fixed(0.0102); label("Un-adjusted to host-adjusted transition rate r2 (1/day)") # Table S2 row 5: r2 = 1.02e-02
     klogis <- fixed(3.91e-7); label("Logistic growth rate constant of adjusted bacteria r3 (cm^2/(CFU*day))") # Table S2 row 5: r3 = 3.91e-07
     dens_max <- fixed(8.70e6); label("Logistic carrying capacity imax (CFU/cm^2)") # Table S2 row 5: imax = 8.70e+06
     area <- fixed(3); label("Skin area over which the inoculum is spread A (cm^2)") # authors' code staph/utils/data.py get_singh_data(): A = 3.0 cm^2
@@ -202,7 +202,7 @@ Chandrasekaran_2021_staph_aureus_tauleap <- function() {
       while (tc < tnx - 1e-12 && nh + ni > 0.5 && ni < 5e9 && iter < 90000) {
         iter <- iter + 1
         a0 <- kdh * nh
-        a1 <- kadj * nh
+        a1 <- k_unadjusted_adjusted * nh
         a2 <- kbirth_adj * ni
         a3 <- kcoop * ni * (ni - 1) / 2
         a4 <- kdi * ni

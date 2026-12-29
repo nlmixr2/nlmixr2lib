@@ -93,7 +93,7 @@ table below collects them in one place for review.
 | Liver flow `q_liver`         | 0.75 mL/min| Table 1 (fitted; re-estimated from physiological 1.8 mL/min per Discussion) |
 | Renal CL `cl_renal`           | 2.74 mL/min| Table 1 (fitted) |
 | Distribution ratio liver `rl`     | 7.87  | Table 1 (fitted) |
-| Distribution ratio spleen `rs`    | 1.17  | Table 1 (fitted) |
+| Distribution ratio spleen `kp_spleen`    | 1.17  | Table 1 (fitted) |
 | Distribution ratio kidneys `rk`   | 1.85  | Table 1 (fitted) |
 | Distribution ratio 'other' `ro`   | 10.13 | Table 1 (fitted) |
 | 'Other'-to-liver `rlo`            | 14.90 | Table 1 (fitted) |

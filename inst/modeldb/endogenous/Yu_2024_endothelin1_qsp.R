@@ -748,8 +748,8 @@ Yu_2024_endothelin1_qsp <- function() {
     "ki_vp",
     "kia",
     "kib",
-    "km1",
-    "km2",
+    "km_elimination_aliskiren",
+    "km_distribution_aliskiren",
     "l_cd",
     "l_dct",
     "l_dl",
@@ -1049,9 +1049,9 @@ Yu_2024_endothelin1_qsp <- function() {
     dri_vc <- fixed(9136.96); label("DRI Vc (not stated)") # calcNomParams.R line 242: 9136.96
     dri_k21 <- fixed(0.0020095); label("DRI K21 (not stated)") # calcNomParams.R line 243: 0.12057/60
     vm1 <- fixed(28162); label("Vm1 (not stated)") # calcNomParams.R line 245: 28162
-    km1 <- fixed(1.01686); label("Km1 (not stated)") # calcNomParams.R line 246: 1.01686
+    km_elimination_aliskiren <- fixed(1.01686); label("Km1 (not stated)") # calcNomParams.R line 246: 1.01686
     vm2 <- fixed(466200); label("Vm2 (not stated)") # calcNomParams.R line 247: 466200
-    km2 <- fixed(30); label("Km2 (not stated)") # calcNomParams.R line 248: 30
+    km_distribution_aliskiren <- fixed(30); label("Km2 (not stated)") # calcNomParams.R line 248: 30
     nom_preafferent_pressure <- fixed(71); label("nom preafferent pressure (not stated)") # calcNomParams.R line 257: derived, nominal_map_setpoint - nom_renal_blood_flow_L_min * nom_preafferent_arteriole_resistance
     nom_glomerular_pressure <- fixed(60.8812821427397); label("nom glomerular pressure (not stated)") # calcNomParams.R line 260: derived, nom_preafferent_pressure - nom_renal_blood_flow_L_min * (L_m3 * viscosity_length_constant/(nom_afferent_diameter^4)/baseline_nephrons)
     nom_sngfr <- fixed(50.6270003566848); label("nom SNGFR (nL/min)") # calcNomParams.R line 276: derived, nom_GFR * 1e+09/1000/baseline_nephrons; 'nL/min'
@@ -2512,8 +2512,8 @@ Yu_2024_endothelin1_qsp <- function() {
 
     DRI_central_conc <- DRI_central/dri_vc
     d/dt(DRI_depot)   <- -dri_ka*DRI_depot
-    d/dt(DRI_central) <- dri_ka*DRI_depot - (vm1/(km1*dri_vc + DRI_central))*DRI_central + dri_k21*DRI_periph -(vm2/(km2*dri_vc + DRI_central))*DRI_central
-    d/dt(DRI_periph)  <- (vm2/(km2*dri_vc + DRI_central))*DRI_central - dri_k21*DRI_periph
+    d/dt(DRI_central) <- dri_ka*DRI_depot - (vm1/(km_elimination_aliskiren*dri_vc + DRI_central))*DRI_central + dri_k21*DRI_periph -(vm2/(km_distribution_aliskiren*dri_vc + DRI_central))*DRI_central
+    d/dt(DRI_periph)  <- (vm2/(km_distribution_aliskiren*dri_vc + DRI_central))*DRI_central - dri_k21*DRI_periph
     d/dt(DRI_eff)  <- dri_kdel*(DRI_central_conc-DRI_eff)
 
     d/dt(AngI) <- plasma_renin_activity - (AngI) * (chymase_activity + ACE_activity) - (AngI) * AngI_degradation_rate

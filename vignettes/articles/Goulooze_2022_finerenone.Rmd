@@ -84,8 +84,8 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | `lemax`           | log(0.0905)    | Table 1 `theta_pop,EMAX` = 0.0905 (RSE 16.2%) |
 | `lec50`           | log(0.512)     | Table 1 `theta_pop,EC50` = 0.512 mg*h/L (RSE 33.3%) |
 | `lhill` (fixed)   | log(1)         | Supplement `$THETA(9) = 1 FIX` (HILL fixed to 1; sigmoid -> Emax) |
-| `ltslope_placebo` | log(0.00412)   | Table 1 `theta_pop,TSLOPE,placebo` = 0.00412 /year (RSE 14.2%) |
-| `ltslope_active`  | log(0.00161)   | Table 1 `theta_pop,TSLOPE,active`  = 0.00161 /year (RSE 24.9%) |
+| `lslope_dp_placebo` | log(0.00412)   | Table 1 `theta_pop,TSLOPE,placebo` = 0.00412 /year (RSE 14.2%) |
+| `lslope_dp_drug`  | log(0.00161)   | Table 1 `theta_pop,TSLOPE,active`  = 0.00161 /year (RSE 24.9%) |
 | `cov_egfr_baseK`    | -0.0429        | Table 1 `theta_EGFR,BSL`  = -0.0429 (RSE 8.02%) |
 | `cov_jap_baseK_pct` | -3.62          | Table 1 `theta_JAP,BSL`   = -3.62% (RSE 10.1%) |
 | `cov_sexf_baseK` (fixed) | 0         | Supplement `$THETA(15) = 0 FIX` |
@@ -266,8 +266,8 @@ params_fig5 <- c(CRCL = 45, UACR = 800, SEXF = 0,
 # intrinsic dose-response figure: TSLOPE_active is replaced with 0. This is the
 # cleanest way to "ignore disease progression" for the figure replication.
 mod_intr <- mod |>
-  ini(ltslope_active  = log(1e-12)) |>
-  ini(ltslope_placebo = log(1e-12))
+  ini(lslope_dp_drug  = log(1e-12)) |>
+  ini(lslope_dp_placebo = log(1e-12))
 
 sim_fig5 <- rxode2::rxSolve(mod_intr, events = ev_all,
                             params = params_fig5,

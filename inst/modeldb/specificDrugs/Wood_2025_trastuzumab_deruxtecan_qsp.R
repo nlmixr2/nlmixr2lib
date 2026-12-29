@@ -78,7 +78,8 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     "vce_adc",
     "vce_pay",
     "vpe_adc",
-    "vpe_pay"
+    "vpe_pay",
+    "her2_per_cell"
   )
 
   covariateData <- list()
@@ -222,7 +223,7 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     label("Capillary radius (um)") # Table D 'Rcap'
     v_tumor_cell <- fixed(2e-12)
     label("Tumor cell volume (L/cell)") # Table D 'Vcell'
-    rho <- fixed(1e6)
+    her2_per_cell <- fixed(1e6)
     label("HER2 target number per cell (molecule/cell)") # Table D 'rho'
     eps_adc <- fixed(0.24)
     label("Tumor void fraction for ADC (fraction)") # Table D 'epsilon_ADC'
@@ -343,7 +344,7 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
       frac4 * ktr * (A_int_tu + AT_tu + ATT_tu)
     d/dt(T_tu) <- -bind1 - bind2 + kint * AT_tu + 2 * kint * ATT_tu -
       frac4 * ktr * T_tu +
-      k_double_Agpos * growth_drive * rho / mol_per_nmol
+      k_double_Agpos * growth_drive * her2_per_cell / mol_per_nmol
     d/dt(AT_tu) <- bind1 - bind2 - kint * AT_tu - frac4 * ktr * AT_tu
     d/dt(ATT_tu) <- bind2 - kint * ATT_tu - frac4 * ktr * ATT_tu
     d/dt(A_int_tu) <- kint * AT_tu + kint * ATT_tu - kdeg * A_int_tu -
@@ -380,7 +381,7 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     cell_Agneg_init <- (1 - flag_one_cell) * (delta / (delta + 1)) * (cell_vol_init / v_tumor_cell)
     cell_tu(0) <- cell_Agpos_init
     cell_Ag_neg_tu(0) <- cell_Agneg_init
-    T_tu(0) <- cell_Agpos_init * rho / mol_per_nmol
+    T_tu(0) <- cell_Agpos_init * her2_per_cell / mol_per_nmol
     Average_DAR(0) <- mdar
 
     # --- Derived outputs (deterministic; no residual-error model) --------

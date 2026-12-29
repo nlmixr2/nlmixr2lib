@@ -42,7 +42,7 @@ Reinecke_2018_levonorgestrel_coc <- function() {
 
   paper_specific_parameters <- c(
     "lri",
-    "lrs"
+    "lslope_synthesis_shbg_ethinylestradiol"
   )
 
   compartmentData <- list(
@@ -149,9 +149,9 @@ Reinecke_2018_levonorgestrel_coc <- function() {
     # ------------------------------------------------------------------
     lrbase_shbg <- log(62.6)      ; label("Baseline SHBG serum concentration SBL_COC (nmol/L)")                           # Table S2, final COC model, SBL_COC = 62.6 (50.3-74.9)
     lkout_shbg  <- log(0.00615)   ; label("First-order elimination rate constant of SHBG KOUT (1/h)")                     # Table S2, final COC model, KOUT,COC = 0.00615 (0.00431-0.00799)
-    ltau        <- fixed(log(13.7))  ; label("Delay time constant tau of the levonorgestrel effect on SHBG (h)")          # Table S2, final iv-oral model, tau = 13.7; fixed here (footnote h)
+    lmtt_effect        <- fixed(log(13.7))  ; label("Delay time constant tau of the levonorgestrel effect on SHBG (h)")          # Table S2, final iv-oral model, tau = 13.7; fixed here (footnote h)
     lri         <- fixed(log(0.232)) ; label("Linear inhibition factor RI of SHBG synthesis by delayed LNG (L/nmol)")     # Table S2, final iv-oral model, R_I = 0.232; fixed here (footnote h)
-    lrs         <- log(17.0)      ; label("Linear stimulation factor RS of SHBG synthesis by delayed ethinylestradiol (L/nmol)")  # Table S2, final COC model, R_S = 17.0 (13.2-20.8)
+    lslope_synthesis_shbg_ethinylestradiol         <- log(17.0)      ; label("Linear stimulation factor RS of SHBG synthesis by delayed ethinylestradiol (L/nmol)")  # Table S2, final COC model, R_S = 17.0 (13.2-20.8)
 
     # ------------------------------------------------------------------
     # Ethinylestradiol disposition. Every value is fixed to a previous
@@ -168,7 +168,7 @@ Reinecke_2018_levonorgestrel_coc <- function() {
     lq_ethinylestradiol      <- fixed(log(63.4))  ; label("First intercompartmental clearance of ethinylestradiol (L/h)")        # Table S2, final COC model, Q1_EE = 63.4 (fixed, footnote k)
     lvp2_ethinylestradiol    <- fixed(log(22.5))  ; label("Second peripheral volume of distribution of ethinylestradiol (L)")    # Table S2, final COC model, Vp2_EE = 22.5 (fixed, footnote k)
     lq2_ethinylestradiol     <- fixed(log(79.6))  ; label("Second intercompartmental clearance of ethinylestradiol (L/h)")       # Table S2, final COC model, Q2_EE = 79.6 (fixed, footnote k)
-    ltau_ethinylestradiol    <- fixed(log(24))    ; label("Delay time constant of the ethinylestradiol effect on SHBG (h)")      # Table S2, final COC model, tau_EE = 24 (fixed, footnote k)
+    lmtt_effect_ethinylestradiol    <- fixed(log(24))    ; label("Delay time constant of the ethinylestradiol effect on SHBG (h)")      # Table S2, final COC model, tau_EE = 24 (fixed, footnote k)
 
     # ------------------------------------------------------------------
     # Inter-individual variability on clearance and on the SHBG baseline,
@@ -217,7 +217,7 @@ Reinecke_2018_levonorgestrel_coc <- function() {
     q_ethinylestradiol   <- exp(lq_ethinylestradiol)
     vp2_ethinylestradiol <- exp(lvp2_ethinylestradiol)
     q2_ethinylestradiol  <- exp(lq2_ethinylestradiol)
-    tau_ethinylestradiol <- exp(ltau_ethinylestradiol)
+    mtt_effect_ethinylestradiol <- exp(lmtt_effect_ethinylestradiol)
 
     k20e <- cl_ethinylestradiol / vc_ethinylestradiol
     k23e <- q_ethinylestradiol / vc_ethinylestradiol
@@ -226,9 +226,9 @@ Reinecke_2018_levonorgestrel_coc <- function() {
     k42e <- q2_ethinylestradiol / vp2_ethinylestradiol
 
     # SHBG turnover parameters.
-    tau        <- exp(ltau)
+    mtt_effect        <- exp(lmtt_effect)
     ri         <- exp(lri)
-    rs         <- exp(lrs)
+    slope_synthesis_shbg_ethinylestradiol         <- exp(lslope_synthesis_shbg_ethinylestradiol)
     rbase_shbg <- exp(lrbase_shbg + etalrbase_shbg)
     kout_shbg  <- exp(lkout_shbg)
     kin_shbg   <- rbase_shbg * kout_shbg
@@ -252,13 +252,13 @@ Reinecke_2018_levonorgestrel_coc <- function() {
     # Delayed inhibition of SHBG synthesis by LNG and delayed stimulation
     # by ethinylestradiol (Table S3a, "SHBG").
     inh <- ri * effect
-    ind <- rs * effect_ethinylestradiol
+    ind <- slope_synthesis_shbg_ethinylestradiol * effect_ethinylestradiol
 
     # Levonorgestrel ODEs.
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <-  ka * depot - (k20 + k23) * fuLNG * central + k32 * peripheral1
     d/dt(peripheral1) <-  k23 * fuLNG * central - k32 * peripheral1
-    d/dt(effect)      <- (1 / tau) * A3nM - (1 / tau) * effect
+    d/dt(effect)      <- (1 / mtt_effect) * A3nM - (1 / mtt_effect) * effect
 
     # SHBG turnover.
     d/dt(shbg) <- kin_shbg * (1 - inh + ind) - kout_shbg * shbg
@@ -270,8 +270,8 @@ Reinecke_2018_levonorgestrel_coc <- function() {
       k32e * peripheral1_ethinylestradiol + k42e * peripheral2_ethinylestradiol
     d/dt(peripheral1_ethinylestradiol) <-  k23e * central_ethinylestradiol - k32e * peripheral1_ethinylestradiol
     d/dt(peripheral2_ethinylestradiol) <-  k24e * central_ethinylestradiol - k42e * peripheral2_ethinylestradiol
-    d/dt(effect_ethinylestradiol)      <- (1 / tau_ethinylestradiol) * A8nM -
-      (1 / tau_ethinylestradiol) * effect_ethinylestradiol
+    d/dt(effect_ethinylestradiol)      <- (1 / mtt_effect_ethinylestradiol) * A8nM -
+      (1 / mtt_effect_ethinylestradiol) * effect_ethinylestradiol
 
     f(depot)                  <- fdepot
     f(depot_ethinylestradiol) <- fdepot_ethinylestradiol

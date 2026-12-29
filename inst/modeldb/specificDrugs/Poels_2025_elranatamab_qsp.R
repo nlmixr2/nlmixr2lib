@@ -32,7 +32,7 @@ Poels_2025_elranatamab_qsp <- function() {
   # because the paper models a generic pro-inflammatory cytokine and IL-6 is
   # only the calibration data.
   paper_specific_compartments <- c("cauc")
-  paper_specific_parameters <- c("lkg0")
+  paper_specific_parameters <- c("ltumor_exp_growth")
 
   compartmentData <- list(
     depot = list(analyte = "elranatamab", units = "pmol", specimen = "administration site", verified = TRUE),
@@ -204,7 +204,7 @@ Poels_2025_elranatamab_qsp <- function() {
 
     # --- Bone marrow / tumour compartment --------------------------------
     v_bone_marrow         <- fixed(1.75);       label("Volume of the bone marrow compartment (L)")            # Suppl Table 3 Sect 2.2: V_BM, fixed from literature [11,10]
-    lkg0        <- log(3.32e-4);      label("Exponential-phase myeloma growth rate (1/h)")          # Suppl Table 3 Sect 2.2: kg0, calibrated with clinical data and literature
+    ltumor_exp_growth        <- log(3.32e-4);      label("Exponential-phase myeloma growth rate (1/h)")          # Suppl Table 3 Sect 2.2: kg0, calibrated with clinical data and literature
     lkg1        <- log(1500);         label("Linear-phase myeloma growth rate (cells/uL/h)")        # Suppl Table 3 Sect 2.2: kg1, calibrated with clinical data and literature
     psi_switch  <- fixed(20);         label("Exponential-to-linear growth switch exponent (unitless)")  # Suppl Table 3 Sect 2.2: psi, fixed from literature [9] (Simeoni 2004)
     lalpha_kill <- log(0.02);         label("Maximum trimer-driven myeloma kill rate (1/h)")        # Suppl Table 3 Sect 2.2: alpha_kill, calibrated with clinical data
@@ -296,7 +296,7 @@ Poels_2025_elranatamab_qsp <- function() {
     kdeg_cyt    <- exp(lkdeg_cyt)
     ktr_cyt     <- exp(lktr_cyt)
 
-    kg0         <- exp(lkg0)
+    tumor_exp_growth         <- exp(ltumor_exp_growth)
     kg1         <- exp(lkg1)
     alpha_kill  <- exp(lalpha_kill)
     km_kill     <- exp(lkm_kill)
@@ -464,8 +464,8 @@ Poels_2025_elranatamab_qsp <- function() {
       kon_cd3 * drug_bcma_bonemarrow * cd3_free_bonemarrow - koff_cd3 * trimer          # Suppl Eq 19
 
     # --- Myeloma cells: Simeoni growth with transduction chain --------
-    growth_num <- kg0 * (1 - mm_tot / mm_max)
-    growth_den <- (1 + (kg0 / kg1 * mm_tot)^psi_switch)^(1 / psi_switch)
+    growth_num <- tumor_exp_growth * (1 - mm_tot / mm_max)
+    growth_den <- (1 + (tumor_exp_growth / kg1 * mm_tot)^psi_switch)^(1 / psi_switch)
     d/dt(cycling_cells)  <- growth_num / growth_den * cycling_cells - kmkill_rate * cycling_cells  # Suppl Eq 24
     d/dt(damaged_cells1) <- kmkill_rate * cycling_cells - 4 / tau_mm * damaged_cells1              # Suppl Eq 25
     d/dt(damaged_cells2) <- 4 / tau_mm * (damaged_cells1 - damaged_cells2)                         # Suppl Eq 26

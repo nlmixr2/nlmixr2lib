@@ -30,7 +30,7 @@ Yamaguchi_2026_s531011_mouse <- function() {
     "complex2_peripheral1",
     "complex2_tumor"
   )
-  paper_specific_parameters <- c("lpdist")
+  paper_specific_parameters <- c("lkp_tumor")
 
   compartmentData <- list(
     central = list(analyte = "S-531011 (free)", units = "mg", specimen = "serum", verified = TRUE),
@@ -91,7 +91,7 @@ Yamaguchi_2026_s531011_mouse <- function() {
 
     # --- Tumor distribution ---
     lv_tumor <- fixed(log(1.70e-4)); label("Volume of the tumor compartment (L)") # Table 1 Mouse Vtum 1.70e-4 L; Methods 'baseline tumor volume in mice was obtained from the literature [23]'
-    lpdist <- fixed(log(0.61)); label("Tumor-to-serum concentration ratio of S-531011, Pdist (unitless)") # Results 'mean concentration ratio ... in the tumor to serum ... was 0.61'; Methods mouse Pdist same as human
+    lkp_tumor <- fixed(log(0.61)); label("Tumor-to-serum concentration ratio of S-531011, Pdist (unitless)") # Results 'mean concentration ratio ... in the tumor to serum ... was 0.61'; Methods mouse Pdist same as human
     lfint <- fixed(log(0.55)); label("Fraction of interstitial space volume in the tumor, fint (unitless)") # Methods 'the value of fint (0.55) for mice was reported [17]'
 
     # --- Binding and turnover (in vitro; same as human) ---
@@ -125,7 +125,7 @@ Yamaguchi_2026_s531011_mouse <- function() {
     vc <- exp(lvc)
     vp <- exp(lvp)
     v_tumor <- exp(lv_tumor)
-    pdist <- exp(lpdist)
+    kp_tumor <- exp(lkp_tumor)
     fint <- exp(lfint)
     kon <- exp(lkon)
     kd <- exp(lkd + etalkd)
@@ -133,8 +133,8 @@ Yamaguchi_2026_s531011_mouse <- function() {
 
     # Derived constants (Table S2, applied to mouse values per Methods)
     tdist <- ln2c / k12
-    k13 <- (ln2c / tdist) * (pdist / fint) / ((pdist / fint) + vc / (fint * v_tumor))
-    k31 <- (ln2c / tdist) / (1 + (pdist / fint) * (fint * v_tumor) / vc)
+    k13 <- (ln2c / tdist) * (kp_tumor / fint) / ((kp_tumor / fint) + vc / (fint * v_tumor))
+    k31 <- (ln2c / tdist) / (1 + (kp_tumor / fint) * (fint * v_tumor) / vc)
     koff <- kd * fadj * kon
     kdeg <- ln2c / thalf_cpx
 

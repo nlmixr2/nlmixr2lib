@@ -99,13 +99,13 @@ collects them. "Code" refers to the deposited MATLAB files.
 | `lfdepot_dose50` | log(1123.9) ng | Table S2 |
 | `fu` | 0.75 (measured) | Table S2; Results p. 424 |
 | `mw` | 230.4 g/mol | Code `rateconstants_vivo_BEST.txt` |
-| `ki` | 19 nM (measured) | Table S2 |
+| `ki_inact_lsd1` | 19 nM (measured) | Table S2 |
 | `lkinact` | log(0.87052) 1/h | Table S2 |
 | `lvmax_lsd1b`, `lkm_lsd1b` | log(0.03515) nM/h, log(0.9028) nM | Table S2 |
 | `llsd1tot` | log(3.0833) nM | Table S2 |
 | `lte50`, `hill_te` | log(26.513) %, 2.0819 | Table S2 |
 | `lkdeg_grp`, `b_grp` | log(0.025567) 1/h, 0.083048 1/h | Table S2 |
-| `lkp` | log(0.023) in vitro; log(0.0037) in vivo (1/h) | Table S2 |
+| `lkgrow` | log(0.023) in vitro; log(0.0037) in vivo (1/h) | Table S2 |
 | `lk50p` | log(100000) | Table S2 |
 | `lkmaxpq`, `lkmaxqp` | log(0.5932), log(4.4908) 1/h | Table S2 |
 | `k50pq`, `k50qp` | 0.8836, 0.99897 | Table S2 |
@@ -691,7 +691,7 @@ stopifnot(
   data, with no between-animal variability or residual-error model; both files
   are deterministic. The paper's Figure S2 illustrates between-mouse spread by
   varying kP between 0.0022 and 0.0048 1/h, which users can reproduce by
-  overriding `lkp`.
+  overriding `lkgrow`.
 - **Observed data.** The observed points in the figures are the means in the
   authors' deposited `experimental_data.xlsx`.
 - No erratum or correction notice for this article was found (checked

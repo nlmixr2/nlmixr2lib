@@ -28,7 +28,7 @@ Mahadevan_2026_polymyxinB_human_pbpk <- function() {
   paper_specific_compartment_pattern <- "^a_"
 
   paper_specific_parameters <- c(
-    "kbind",
+    "k_binding_kidney",
     "kunbind",
     "sa_kid",
     "sa_lung",
@@ -181,7 +181,7 @@ Mahadevan_2026_polymyxinB_human_pbpk <- function() {
     lkp_gut <- fixed(log(0.11844)); label("Gut:plasma partition coefficient (unitless)")                  # rabbit PBPK Kp GI 0.11844
     lkp_rest <- fixed(log(0.4)); label("Remainder-tissue:plasma partition coefficient (unitless)")        # rabbit PBPK Kprem 0.4 (fixed from rabbit in human run)
 
-    kbind <- fixed(0.091); label("Renal non-specific binding rate constant (1/h)")                        # rabbit Kbind 0.091
+    k_binding_kidney <- fixed(0.091); label("Renal non-specific binding rate constant (1/h)")                        # rabbit Kbind 0.091
     kunbind <- fixed(0.0145); label("Renal non-specific unbinding rate constant (1/h)")                   # rabbit Kunbind 0.0145
     papp_lung <- fixed(9.33e-6); label("Apparent permeability in lung (cm/s)")                            # Table 1 Papplung 9.33e-6 (reference 43)
     papp_kid <- fixed(6.02e-7); label("Apparent permeability in kidney (cm/s)")                           # rabbit PBPK Pappkidney 6.02e-7 (Table 1)
@@ -361,9 +361,9 @@ Mahadevan_2026_polymyxinB_human_pbpk <- function() {
     d/dt(a_kidney_vascular) <- q_kidney * cart - clrpmb * ckidvas -
       q_kidney * ckidvas - psdiff * ckidvas + psdiff * ckidcel
     d/dt(a_kidney_tubule) <- clrpmb * ckidvas - clreab * ctub - clr * ctub
-    d/dt(a_kidney_ev) <- clreab * ctub - kbind * a_kidney_ev +
+    d/dt(a_kidney_ev) <- clreab * ctub - k_binding_kidney * a_kidney_ev +
       kunbind * a_kidney_bound + psdiff * ckidvas - psdiff * ckidcel
-    d/dt(a_kidney_bound) <- kbind * a_kidney_ev - kunbind * a_kidney_bound
+    d/dt(a_kidney_bound) <- k_binding_kidney * a_kidney_ev - kunbind * a_kidney_bound
     d/dt(a_rest) <- q_rest * cart - q_rest * (crest / kp_rest)
     d/dt(a_elf) <- pself * (clun / kpu_lung) - pself * celf * fuelf - cl_elf * celf
 

@@ -92,8 +92,8 @@ Dai_2021_covid19_qsp <- function() {
   )
   paper_specific_parameters <- c(
     "b_n",
-    "k_i",
-    "k_v"
+    "emax_activation_infected",
+    "emax_activation_virus"
   )
 
   units <- list(
@@ -296,9 +296,9 @@ Dai_2021_covid19_qsp <- function() {
     km_dc_il10 <- 46.2672; label("IC50 of IL-10 inhibition of DC activation (pmol)") # Table S6 Parameters row 42
 
     # ---- Innate antigen sensing (shared by DC, M1 and N) ----
-    k_v <- 0.3; label("Maximal innate-cell activation by virus (unitless)") # Table S6 Parameters row 45
+    emax_activation_virus <- 0.3; label("Maximal innate-cell activation by virus (unitless)") # Table S6 Parameters row 45
     km_v <- 5e11; label("EC50 of innate-cell activation by virus (virions/mL)") # Table S6 Parameters row 48
-    k_i <- 0.03; label("Maximal innate-cell activation by infected cells (unitless)") # Table S6 Parameters row 46
+    emax_activation_infected <- 0.03; label("Maximal innate-cell activation by infected cells (unitless)") # Table S6 Parameters row 46
     km_i <- 5e9; label("EC50 of innate-cell activation by infected cells (cells)") # Table S6 Parameters row 49
     k_dat <- 0.3; label("Maximal innate-cell activation by damaged alveolar cells (unitless)") # Table S6 Parameters row 47
     km_dat <- 5e9; label("EC50 of innate-cell activation by damaged alveolar cells (cells)") # Table S6 Parameters row 50
@@ -598,7 +598,7 @@ Dai_2021_covid19_qsp <- function() {
     d/dt(dAT2) <- damage_ROS_AT2 * (I + AT2) - b_dat1 * dAT2 + damage_cyt_AT * AT2
 
     # ---- Innate immune cells (Supplementary Equations 7-9) ----
-    sense <- k_v * V / (km_v + V) + k_i * I / (km_i + I) +
+    sense <- emax_activation_virus * V / (km_v + V) + emax_activation_infected * I / (km_i + I) +
       k_dat * (dAT1 + dAT2) / (km_dat + dAT1 + dAT2)
 
     act_pDC_TNFa <- k_dc_tnfa * (TNFa / (km_dc_tnfa + TNFa))

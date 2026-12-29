@@ -134,18 +134,18 @@ fixed_paper <- data.frame(
                    "12.85", "9.11"),
   packaged    = c(round(exp(ini_df$est[ini_df$name == "lrbase_SBP"]), 2),
                   round(exp(ini_df$est[ini_df$name == "lrbase_DBP"]), 2),
-                  round(ini_df$est[ini_df$name == "a11"], 2),
-                  round(ini_df$est[ini_df$name == "a21"], 2),
-                  round(ini_df$est[ini_df$name == "a12"], 2),
-                  round(ini_df$est[ini_df$name == "a22"], 2),
+                  round(ini_df$est[ini_df$name == "amp1_sbp"], 2),
+                  round(ini_df$est[ini_df$name == "amp2_sbp"], 2),
+                  round(ini_df$est[ini_df$name == "amp1_dbp"], 2),
+                  round(ini_df$est[ini_df$name == "amp2_dbp"], 2),
                   round(ini_df$est[ini_df$name == "phs1"], 3),
                   round(ini_df$est[ini_df$name == "phs2"], 2),
                   round(ini_df$est[ini_df$name == "etalrbase_SBP"], 3),
                   round(ini_df$est[ini_df$name == "etalrbase_DBP"], 3),
-                  round(ini_df$est[ini_df$name == "etaa11"], 2),
-                  round(ini_df$est[ini_df$name == "etaa21"], 2),
-                  round(ini_df$est[ini_df$name == "etaa12"], 2),
-                  round(ini_df$est[ini_df$name == "etaa22"], 2),
+                  round(ini_df$est[ini_df$name == "etaamp1_sbp"], 2),
+                  round(ini_df$est[ini_df$name == "etaamp2_sbp"], 2),
+                  round(ini_df$est[ini_df$name == "etaamp1_dbp"], 2),
+                  round(ini_df$est[ini_df$name == "etaamp2_dbp"], 2),
                   round(ini_df$est[ini_df$name == "etaphs1"], 2),
                   round(ini_df$est[ini_df$name == "etaphs2"], 2),
                   round(ini_df$est[ini_df$name == "addSd_SBP"], 2),
@@ -227,10 +227,10 @@ harmonic separately for SBP and DBP.
 ini_df <- mod$iniDf
 base_sbp <- exp(ini_df$est[ini_df$name == "lrbase_SBP"])
 base_dbp <- exp(ini_df$est[ini_df$name == "lrbase_DBP"])
-a11 <- ini_df$est[ini_df$name == "a11"]
-a21 <- ini_df$est[ini_df$name == "a21"]
-a12 <- ini_df$est[ini_df$name == "a12"]
-a22 <- ini_df$est[ini_df$name == "a22"]
+amp1_sbp <- ini_df$est[ini_df$name == "amp1_sbp"]
+amp2_sbp <- ini_df$est[ini_df$name == "amp2_sbp"]
+amp1_dbp <- ini_df$est[ini_df$name == "amp1_dbp"]
+amp2_dbp <- ini_df$est[ini_df$name == "amp2_dbp"]
 phs1 <- ini_df$est[ini_df$name == "phs1"]
 phs2 <- ini_df$est[ini_df$name == "phs2"]
 
@@ -239,12 +239,12 @@ decomp <- tibble::tibble(time = sim_typ$time, hour = sim_typ$hour) |>
     arg_12h = 2 * pi * (time - phs1) / 0.5,
     arg_24h =     pi * (time - phs2) / 0.5,
     SBP_mean = base_sbp,
-    SBP_12h  = a11 * cos(arg_12h),
-    SBP_24h  = a21 * cos(arg_24h),
+    SBP_12h  = amp1_sbp * cos(arg_12h),
+    SBP_24h  = amp2_sbp * cos(arg_24h),
     SBP_total = SBP_mean + SBP_12h + SBP_24h,
     DBP_mean = base_dbp,
-    DBP_12h  = a12 * cos(arg_12h),
-    DBP_24h  = a22 * cos(arg_24h),
+    DBP_12h  = amp1_dbp * cos(arg_12h),
+    DBP_24h  = amp2_dbp * cos(arg_24h),
     DBP_total = DBP_mean + DBP_12h + DBP_24h
   )
 

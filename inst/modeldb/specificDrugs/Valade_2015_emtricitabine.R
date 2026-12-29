@@ -90,7 +90,7 @@ Valade_2015_emtricitabine <- function() {
     # 2015, Przybylowski 2015). Paper notation preserved (lk1e, lke1) to keep
     # the model readable side-by-side with Valade 2015 Table 2 and Eq. 4.
     lk1e <- log(0.341);       label("Blood-plasma-to-seminal-plasma transfer rate constant k1e (1/h)") # Valade 2015 Table 2: k1e = 0.341 1/h (RSE 28%)
-    lke1 <- log(0.113);       label("Seminal-plasma elimination rate constant ke1 (1/h)")             # Valade 2015 Table 2: ke1 = 0.113 1/h (RSE 27%)
+    lkel_seminal_plasma <- log(0.113);       label("Seminal-plasma elimination rate constant ke1 (1/h)")             # Valade 2015 Table 2: ke1 = 0.113 1/h (RSE 27%)
 
     # Covariate effect: power-scaling of CL/F on CRCL with reference 113 mL/min
     # (Valade 2015 final covariate submodel for BP PK).
@@ -122,7 +122,7 @@ Valade_2015_emtricitabine <- function() {
     q   <- exp(lq)
     vp  <- exp(lvp)
     k1e <- exp(lk1e + etalk1e)
-    ke1 <- exp(lke1)
+    kel_seminal_plasma <- exp(lkel_seminal_plasma)
 
     # Micro-rate constants (Valade 2015 Eq. notation: k10 = CL/Vc, k12 = Q/Vc,
     # k21 = Q/Vp)
@@ -140,7 +140,7 @@ Valade_2015_emtricitabine <- function() {
     # (the effect-compartment state) as the FTC concentration in seminal
     # plasma (negligible volume), so the state is parameterised in concentration
     # units directly: dAe/dt = k1e * (A(2)/Vc) - ke1 * Ae.
-    d/dt(effect)      <-  k1e * (central / vc) - ke1 * effect
+    d/dt(effect)      <-  k1e * (central / vc) - kel_seminal_plasma * effect
 
     # Observations. Cc is the blood-plasma concentration (mg/L: dose mg / Vc L);
     # Cseminal is the seminal-plasma concentration (already in mg/L because

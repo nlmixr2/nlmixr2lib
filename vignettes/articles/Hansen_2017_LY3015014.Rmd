@@ -82,7 +82,7 @@ The same structured metadata are available via `ui_mouse$population` and
 | `lvp` (`V2`, mL/kg) | `log(44.1)` (SE 5.31) | `log(55.8)` (SE 7.34) | Tables 1 and 2 (printed as L/kg; unit typo for mL/kg, see Deviations) |
 | `lkin` (`Kin`, nM/h) | `log(62.4)` (SE 4.67) | `log(0.511)` (SE 0.120) | Tables 1 and 2 |
 | `lkfl` (`kFL`, 1/h) | `log(0.198)` (SE 0.0150) | `log(0.0472)` (SE 0.0362) | Tables 1 and 2 |
-| `kcl` (`kCL`, 1/h) | `0.357` (SE 0.0314; 0 in NC) | `0.164` (SE 0.0532) | Tables 1 and 2 |
+| `k_cleavage_pcsk9` (`kCL`, 1/h) | `0.357` (SE 0.0314; 0 in NC) | `0.164` (SE 0.0532) | Tables 1 and 2 |
 | `f_clc` (`kCLC / kCL`, unitless) | `fixed(1)` (0 for AMG/IgG) | `fixed(1)` | Tables 1 and 2, Methods (`kCLC = kCL` for LY) |
 | `lkint` (`kAbFL`, 1/h) | `log(0.0447)` (SE 0.00424) | `log(0.0432)` (SE 0.00696) | Tables 1 and 2 |
 | `kabnf` (`kAbNF`, 1/h, derived) | `CLAb / V1 = 0.00165` | `CLAb / V1 = 0.00399` | Tables 1 and 2, footnote b |
@@ -139,7 +139,7 @@ ss_mouse_wt <- as.data.frame(
   rxode2::rxSolve(ui_mouse, ev_ss_mouse, rtol = 1e-10, atol = 1e-12)
 )
 ss_mouse_nc <- as.data.frame(
-  rxode2::rxSolve(ui_mouse |> ini(kcl = 0), ev_ss_mouse, rtol = 1e-10, atol = 1e-12)
+  rxode2::rxSolve(ui_mouse |> ini(k_cleavage_pcsk9 = 0), ev_ss_mouse, rtol = 1e-10, atol = 1e-12)
 )
 
 ev_ss_cyno <- data.frame(
@@ -206,7 +206,7 @@ ss_tbl |>
 
 All six mouse study arms (10 mg/kg IV of control IgG, LY3015014, or AMG in WT
 or non-cleavable human-PCSK9 mice) are simulated from
-`Hansen_2017_LY3015014_mouse` by overriding `kcl`, `f_clc`, `lkd_fl`, and
+`Hansen_2017_LY3015014_mouse` by overriding `k_cleavage_pcsk9`, `f_clc`, `lkd_fl`, and
 `lkd_nf` per Table 1.
 
 ```{r mouse-sim}
@@ -225,15 +225,15 @@ mouse_specs <- list(
   list(panel = "A: IgG (WT-PCSK9)", antibody = "IgG", genotype = "WT-PCSK9",
        mod = ui_mouse |> ini(f_clc = 0, lkd_fl = log(1e5), lkd_nf = log(1e5))),
   list(panel = "B: IgG (NC-PCSK9)", antibody = "IgG", genotype = "NC-PCSK9",
-       mod = ui_mouse |> ini(kcl = 0, f_clc = 0, lkd_fl = log(1e5), lkd_nf = log(1e5))),
+       mod = ui_mouse |> ini(k_cleavage_pcsk9 = 0, f_clc = 0, lkd_fl = log(1e5), lkd_nf = log(1e5))),
   list(panel = "C: LY (WT-PCSK9)", antibody = "LY", genotype = "WT-PCSK9",
        mod = ui_mouse),
   list(panel = "D: LY (NC-PCSK9)", antibody = "LY", genotype = "NC-PCSK9",
-       mod = ui_mouse |> ini(kcl = 0)),
+       mod = ui_mouse |> ini(k_cleavage_pcsk9 = 0)),
   list(panel = "E: AMG (WT-PCSK9)", antibody = "AMG", genotype = "WT-PCSK9",
        mod = ui_mouse |> ini(f_clc = 0, lkd_fl = log(0.310), lkd_nf = log(1e5))),
   list(panel = "F: AMG (NC-PCSK9)", antibody = "AMG", genotype = "NC-PCSK9",
-       mod = ui_mouse |> ini(kcl = 0, f_clc = 0, lkd_fl = log(0.310), lkd_nf = log(1e5)))
+       mod = ui_mouse |> ini(k_cleavage_pcsk9 = 0, f_clc = 0, lkd_fl = log(0.310), lkd_nf = log(1e5)))
 )
 
 sim_mouse <- dplyr::bind_rows(lapply(mouse_specs, function(sp) {

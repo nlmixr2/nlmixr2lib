@@ -116,7 +116,7 @@ Weng_2015_PF05231023_dio_mouse_qsp <- function() {
 
     # Transfer function P(RO) (Eq 5) and energy balance (Eqs 6-13)
     delta <- 0.48; label("Receptor occupancy at half-maximal P, delta (unitless)") # Fig 7a: 'delta 0.48 (dimensionless)'
-    rho <- 3; label("Sigmoidicity of P(RO), rho (unitless)") # Fig 7a: 'rho 3 (dimensionless)'
+    hill_ro <- 3; label("Sigmoidicity of P(RO), rho (unitless)") # Fig 7a: 'rho 3 (dimensionless)'
     beta <- 1.3; label("Overfeeding exponent, beta (unitless)") # Fig 7a: 'beta 1.3 (dimensionless)'
     energy_expenditure_per_fat <- 2.3; label("FGF21 energy expenditure per g body fat at P = 1, epsilon (kJ/(day*g))") # Fig 7a: 'epsilon 2.3 kJ/(day*g FFM)'; Eq 11 and the text apply it to total adipose tissue (TAT)
     rmr <- fixed(0.86); label("Resting metabolic rate; fat-free mass (kJ/(day*g))") # Methods: 'measured as 0.86 kJ/(g fat free mass) [23]'
@@ -170,7 +170,7 @@ Weng_2015_PF05231023_dio_mouse_qsp <- function() {
     ro <- (Cadipose / (kd_intact + rfree) + Cadipose_nonly / (kd_nonly + rfree)) * rfree / rtot
 
     # Eq 5: sigmoid transfer function, normalised so that P(RO = 1) = 1
-    peff <- (delta^rho + 1) * ro^rho / (delta^rho + ro^rho)
+    peff <- (delta^hill_ro + 1) * ro^hill_ro / (delta^hill_ro + ro^hill_ro)
 
     # Vehicle-group body weight and food intake (Eq 8; g, g/day, kJ/day)
     day <- t / 24

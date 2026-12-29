@@ -91,8 +91,8 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     "casrAgonist"
   )
   paper_specific_parameters <- c(
-    "k3",
-    "k4"
+    "kon_rank_rankl",
+    "koff_rank_rankl"
   )
 
   # buildModelDb() infers the registry's dosing column only from states
@@ -413,10 +413,10 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     frackb      <- fixed(0.313186) ; label("Fraction of the osteoblast apoptosis rate applying to the slow-turnover pool (unitless)")  # obm:130
 
     # ---- RANK / RANK-ligand / osteoprotegerin axis ------------------------
-    k1          <- fixed(0.00000624) ; label("Association rate constant of osteoprotegerin with RANK ligand (L/pmol/h)")     # obm:50
-    k2          <- fixed(0.112013)   ; label("Dissociation rate constant of the osteoprotegerin-RANK-ligand complex (1/h)")  # obm:51
-    k3          <- fixed(0.00000624) ; label("Association rate constant of RANK with RANK ligand (L/pmol/h)")                # obm:52
-    k4          <- fixed(0.112013)   ; label("Dissociation rate constant of the RANK-RANK-ligand complex (1/h)")             # obm:53
+    kon_opg_rankl          <- fixed(0.00000624) ; label("Association rate constant of osteoprotegerin with RANK ligand (L/pmol/h)")     # obm:50
+    koff_opg_rankl          <- fixed(0.112013)   ; label("Dissociation rate constant of the osteoprotegerin-RANK-ligand complex (1/h)")  # obm:51
+    kon_rank_rankl          <- fixed(0.00000624) ; label("Association rate constant of RANK with RANK ligand (L/pmol/h)")                # obm:52
+    koff_rank_rankl          <- fixed(0.112013)   ; label("Dissociation rate constant of the RANK-RANK-ligand complex (1/h)")             # obm:53
     koutl       <- fixed(0.00293273) ; label("First-order elimination rate constant of free RANK ligand (1/h)")              # obm:89
     kout_rnk     <- fixed(0.00323667) ; label("First-order elimination rate constant of free RANK (1/h)")                     # obm:61
     kin_rnkgam   <- fixed(0.151825)   ; label("Hill exponent of active TGF-beta on RANK production (unitless)")               # obm:60
@@ -488,8 +488,8 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     OB0         <- obtot0
     TGFB0       <- pic0 * tgfbscale                    # obm:36
     TGFBact0    <- pic0                                # obm:37
-    M0          <- k3 * rankinit * ranklinit / k4      # obm:40
-    N0          <- k1 * opginit * ranklinit / k2       # obm:41
+    M0          <- kon_rank_rankl * rankinit * ranklinit / koff_rank_rankl      # obm:40
+    N0          <- kon_opg_rankl * opginit * ranklinit / koff_opg_rankl       # obm:41
 
     # ---- Concentrations ---------------------------------------------------
     PTHconc <- PTH / v_extracellular
@@ -547,7 +547,7 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     EC50PicOCparen <- (emax_pic_oc * TGFBact0^picocgam / (pic0 - E0PicOC)) - TGFBact0^picocgam  # obm:342
     EC50PicOC <- exp(log(EC50PicOCparen) / picocgam)                           # obm:344
     PicOC <- E0PicOC + emax_pic_oc * TGFBact^picocgam / (TGFBact^picocgam + EC50PicOC^picocgam)  # obm:346
-    PiL0 <- (k3 / k4) * ranklinit                                              # obm:348
+    PiL0 <- (kon_rank_rankl / koff_rank_rankl) * ranklinit                                              # obm:348
     PiL <- RANK_RANKL / pilscale                                               # obm:350
     EC50survInPar <- (e0rankl - emaxl) * (PiL0^lsurv_ocgam / (e0rankl - 1)) - PiL0^lsurv_ocgam  # obm:352
     EC50surv <- exp(log(EC50survInPar) / lsurv_ocgam)                           # obm:354
@@ -555,7 +555,7 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     KLSoc <- da * PicOC * LsurvOC                                              # obm:358
 
     # ---- RANK-ligand and osteoprotegerin production -----------------------
-    kinRNK <- (kout_rnk * rankinit + k3 * rankinit * ranklinit - k4 * M0) / TGFBact0^kin_rnkgam  # obm:286
+    kinRNK <- (kout_rnk * rankinit + kon_rank_rankl * rankinit * ranklinit - koff_rank_rankl * M0) / TGFBact0^kin_rnkgam  # obm:286
     kinLbase <- koutl * ranklinit                                              # obm:381
     OsteoEffect <- (Osteoblast / OB0)^osteo_effect_gam                           # obm:383
     PTH50 <- emax_lpth * PTHconc0 - PTHconc0                                    # obm:385
@@ -701,11 +701,11 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     d/dt(TGFB) <- kinTGF * (Osteoblast / OB0)^obtgf_gam - koutTGFeqn            # obm:659
     d/dt(TGFBact) <- koutTGFeqn - koutTGFact * TGFBact                         # obm:664
     d/dt(BMDls) <- kinBMDls * (Osteoblast / OB0)^gam_ob - kout_bmdls * (OC / ocinit)^gam_ocls * BMDls  # eq (5); obm:679
-    d/dt(RANKL) <- kinL - koutl * RANKL - k1 * OPG * RANKL + k2 * OPG_RANKL - k3 * RANK * RANKL + k4 * RANK_RANKL  # obm:694
-    d/dt(RANK) <- kinRNK * TGFBact^kin_rnkgam - kout_rnk * RANK - k3 * RANK * RANKL + k4 * RANK_RANKL  # obm:697
-    d/dt(RANK_RANKL) <- k3 * RANK * RANKL - k4 * RANK_RANKL                    # obm:700
-    d/dt(OPG_RANKL) <- k1 * OPG * RANKL - k2 * OPG_RANKL                       # obm:703
-    d/dt(OPG) <- pO - k1 * OPG * RANKL + k2 * OPG_RANKL - kout_opg * OPG        # obm:706
+    d/dt(RANKL) <- kinL - koutl * RANKL - kon_opg_rankl * OPG * RANKL + koff_opg_rankl * OPG_RANKL - kon_rank_rankl * RANK * RANKL + koff_rank_rankl * RANK_RANKL  # obm:694
+    d/dt(RANK) <- kinRNK * TGFBact^kin_rnkgam - kout_rnk * RANK - kon_rank_rankl * RANK * RANKL + koff_rank_rankl * RANK_RANKL  # obm:697
+    d/dt(RANK_RANKL) <- kon_rank_rankl * RANK * RANKL - koff_rank_rankl * RANK_RANKL                    # obm:700
+    d/dt(OPG_RANKL) <- kon_opg_rankl * OPG * RANKL - koff_opg_rankl * OPG_RANKL                       # obm:703
+    d/dt(OPG) <- pO - kon_opg_rankl * OPG * RANKL + koff_opg_rankl * OPG_RANKL - kout_opg * OPG        # obm:706
     d/dt(boneCaExch) <- J15 - J14 + J14a - J15a                                # obm:713
     d/dt(boneCaNonExch) <- J15a - J14a                                         # obm:715
     d/dt(RX2) <- RX2Kin - RX2Kout * RX2                                        # obm:725

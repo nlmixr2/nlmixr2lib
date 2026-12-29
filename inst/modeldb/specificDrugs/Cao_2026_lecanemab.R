@@ -56,7 +56,7 @@ Cao_2026_lecanemab <- function() {
     "TS",
     "TP"
   )
-  paper_specific_parameters <- c("ln0")
+  paper_specific_parameters <- c("lrbase_neuron")
 
   units <- list(
     time = "year",
@@ -493,7 +493,7 @@ Cao_2026_lecanemab <- function() {
     # (fixed parameters) and Supplementary Note 4. N0 comes from
     # Supplementary Note 2.
     # =====================================================================
-    ln0        <- fixed(log(6.14e7)) ; label("Initial healthy-neuron density N0; log-neurons/mL (cells/mL)")                        # Note 2: 86 billion neurons / 1400 mL brain volume (Herculano-Houzel 2009) = 6.14E+07 neurons/mL
+    lrbase_neuron        <- fixed(log(6.14e7)) ; label("Initial healthy-neuron density N0; log-neurons/mL (cells/mL)")                        # Note 2: 86 billion neurons / 1400 mL brain volume (Herculano-Houzel 2009) = 6.14E+07 neurons/mL
     lcdr0      <- log(0.69)          ; label("CDR-SB floor effect CDR0; log-CDR-SB points (unitless)")                              # Table S9 CDR0 = 0.69 (RSE 2.12%)
     lalpha_cdr  <- log(3.58)          ; label("Scaling from pathological neurons to CDR-SB, alpha_cdr (mL/cell)")   # Table S9 alpha_cdr = 3.58 (RSE 1.97%)
     lehc_cdr    <- log(2.4e-8)        ; label("Direct effect of A-beta plaque on CDR-SB, ehc_cdr (mL/pg)")             # Table S9 ehc_cdr = 2.4E-08 (RSE 1.47%)
@@ -631,7 +631,7 @@ Cao_2026_lecanemab <- function() {
     #    coefficients follow Supplementary Table S14; AGE is uncentred.
     # ---------------------------------------------------------------------
     A0       <- exp(la0)
-    N0       <- exp(ln0)
+    N0       <- exp(lrbase_neuron)
 
     pNA      <- exp(lpna + etalp_na)
     kAggAO   <- exp(lk_agg_ao +

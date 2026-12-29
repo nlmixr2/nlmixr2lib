@@ -66,10 +66,7 @@ NA_NA_paracetamol <- function() {
   ddmore_id <- "DDMODEL00000228"
   replicate_of <- NULL
   paper_specific_compartments <- c("effect_glu_prod", "effect_ins", "cumloss_apap")
-  paper_specific_parameters <- c(
-    "lgam",
-    "lvg"
-  )
+  paper_specific_parameters <- c("lgam", "lvg", "lt50_lag_gastric_emptying")
 
   units <- list(
     time = "min",
@@ -195,11 +192,11 @@ NA_NA_paracetamol <- function() {
     # ---------------------------------------------------------------------
     # Gastric-emptying and gut-glucose-inhibition parameters.
     # ---------------------------------------------------------------------
-    lkw       <- fixed(log(0.140))   ; label("Water gastric-emptying rate KW (1/min)")        # `.lst` FINAL TH 24 = 1.40E-01 (FIX)
+    lkst       <- fixed(log(0.140))   ; label("Water gastric-emptying rate KW (1/min)")        # `.lst` FINAL TH 24 = 1.40E-01 (FIX)
     glumax    <- fixed(1)            ; label("Maximum fractional inhibition of gastric emptying by duodenal glucose GLUMAX (fraction)")  # `.lst` FINAL TH 25 = 1.00E+00 (FIX)
     ligd50    <- log(7.42)           ; label("Duodenal-glucose amount giving 50 percent gastric-emptying inhibition IGD50 (g)")  # `.lst` FINAL TH 26 = 7.42E+00
     lgam      <- log(14.0)           ; label("Hill exponent on duodenal-glucose-mediated gastric-emptying inhibition GAM (unitless)")  # `.lst` FINAL TH 27 = 1.40E+01
-    lt50      <- log(20.0)           ; label("Mid-point of the logistic lag profile gating gastric emptying T50; bounded 15-30 (min)")  # `.lst` FINAL TH 28 = 2.00E+01
+    lt50_lag_gastric_emptying      <- log(20.0)           ; label("Mid-point of the logistic lag profile gating gastric emptying T50; bounded 15-30 (min)")  # `.lst` FINAL TH 28 = 2.00E+01
 
     # ---------------------------------------------------------------------
     # Incretin (GLP-1, GIP) indirect-response structural parameters.
@@ -251,9 +248,9 @@ NA_NA_paracetamol <- function() {
     etalclgi_h ~ 0.226               # `.lst` FINAL OMEGA ETA9 (diagonal) = 2.26E-01
     etalclg_d  ~ fixed(0.348)        # `.lst` FINAL OMEGA ETA10 (diagonal) = 3.48E-01 (FIX)
     etalclgi_d ~ 0.209               # `.lst` FINAL OMEGA ETA11 (diagonal) = 2.09E-01
-    etalkw     ~ fixed(0.25)         # `.lst` FINAL OMEGA ETA12 (diagonal) = 2.50E-01 (FIX)
+    etalkst     ~ fixed(0.25)         # `.lst` FINAL OMEGA ETA12 (diagonal) = 2.50E-01 (FIX)
     etaligd50  ~ 0.114               # `.lst` FINAL OMEGA ETA13 (diagonal) = 1.14E-01
-    etalt50    ~ 0.0538              # `.lst` FINAL OMEGA ETA14..16 (BLOCK(1) SAME) = 5.38E-02
+    etalt50_lag_gastric_emptying    ~ 0.0538              # `.lst` FINAL OMEGA ETA14..16 (BLOCK(1) SAME) = 5.38E-02
     etalbglp1  ~ 0.0649              # `.lst` FINAL OMEGA ETA17 (diagonal) = 6.49E-02
     etalbgip   ~ 0.177               # `.lst` FINAL OMEGA ETA18 (diagonal) = 1.77E-01
 
@@ -309,10 +306,10 @@ NA_NA_paracetamol <- function() {
     ramax_i  <- exp(lramax_i)
     km_g     <- exp(lkm_g)
 
-    kw       <- exp(lkw       + etalkw)
+    kst       <- exp(lkst       + etalkst)
     igd50    <- exp(ligd50    + etaligd50)
     gam      <- exp(lgam)
-    t50      <- exp(lt50      + etalt50)
+    t50_lag_gastric_emptying      <- exp(lt50_lag_gastric_emptying      + etalt50_lag_gastric_emptying)
 
     emglp1_d <- exp(lemglp1_d)
     emglp1_i <- exp(lemglp1_i)
@@ -394,10 +391,10 @@ NA_NA_paracetamol <- function() {
     duoglu   <- duodenum_glu * (duodenum_glu >= 0)
     gluinhi  <- glumax * (duoglu + 0.00001)^gam /
                 (igd50^gam + (duoglu + 0.00001)^gam)
-    ks       <- kw * (1 - gluinhi)
+    ks       <- kst * (1 - gluinhi)
     ks       <- ks * (ks >= 0)
 
-    lag      <- expit(10 * (t - t50))
+    lag      <- expit(10 * (t - t50_lag_gastric_emptying))
     fpl      <- vmax * intestine_apap / (km_apap + intestine_apap)
 
     # -------------------------------------------------------------------

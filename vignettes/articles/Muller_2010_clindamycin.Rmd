@@ -71,8 +71,8 @@ table below collects them in one place for review.
 | `lq2`  (log Q2)              | log(21.1)  | Muller 2010 Table 3 -- Q2 = 21.1 L/h (RSE 9.95%, 95% CI 17.0-25.2) |
 | `etalcl`  (variance of IIV CL)   | 0.292   | Muller 2010 Table 3 "Variance model" -- IIV in CL = 0.292 (RSE 56.2%, 95% CI -0.0294 to 0.613) |
 | `etalvp2` (variance of IIV V3)   | 0.00185 | Muller 2010 Table 3 -- IIV in V3 = 0.00185 (RSE 156%, 95% CI -0.00379 to 0.00749) |
-| `etalrv`  (variance of IIV on residual error) | 0.306 | Muller 2010 Table 3 -- IIV in error = 0.306 (RSE 50.0%, 95% CI 0.00612-0.606) |
-| `lrv`     (anchor for residual-scaling eta) | fixed(log(1)) | Structural anchor pairing `etalrv` with a typical-value fixed effect |
+| `etalsd_scale_residual`  (variance of IIV on residual error) | 0.306 | Muller 2010 Table 3 -- IIV in error = 0.306 (RSE 50.0%, 95% CI 0.00612-0.606) |
+| `lsd_scale_residual`     (anchor for residual-scaling eta) | fixed(log(1)) | Structural anchor pairing `etalsd_scale_residual` with a typical-value fixed effect |
 | `propSdBase` (baseline proportional residual SD) | 0.2059 | Muller 2010 Table 3 -- Residual variability sigma^2 = 0.0424 (RSE 42.5%, 95% CI 0.00712-0.0777); SD = sqrt(0.0424) = 0.2059 |
 | 3-compartment IV PK ODE structure | n/a | Muller 2010 Methods "Pharmacokinetic analysis" -- NONMEM ADVAN11; Results -- "Athree-compartment open model best described the maternal data" |
 | Vss derived parameter | 6.32 x 10^3 L | Muller 2010 Results -- "Vss was calculated to be 6.32 x 10^3 liters" (= V1 + V2 + V3 = 12.4 + 52.2 + 6250) |
@@ -570,8 +570,8 @@ knitr::kable(
   omega-sigma interaction option under FOCE. This corresponds to an
   additional eta multiplying the residual error magnitude per subject. The
   packaged model encodes it as `propSd = propSdBase * exp(lrv + etalrv)` in
-  `model()`, with `lrv` fixed at `log(1)` as a typical-value anchor and
-  `etalrv` carrying the reported 0.306 variance. The same idiom is used in
+  `model()`, with `lsd_scale_residual` fixed at `log(1)` as a typical-value anchor and
+  `etalsd_scale_residual` carrying the reported 0.306 variance. The same idiom is used in
   `Dogterom_2018_asenapine.R` for an IIV-on-rV term in the paper's residual
   variability.
 - **No covariates retained.** The paper performed an exploratory covariate

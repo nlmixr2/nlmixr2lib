@@ -184,7 +184,7 @@ Cody_2021_n803_nhp_qsp <- function() {
     lchi <- log(0.0022330633); label("Escape variant CD8+ T-cell susceptibility factor chi (unitless)") # S1 Data FigS1 col 5 row 1708: log10(chi) = -2.65109897 -> 0.0022330633; Table 3 bounds (0.001, 1)
     lge <- log(0.0017794758); label("CD8+ T-cell killing rate constant gE (uL/(cell*day))") # S1 Data FigS1 col 6 row 1708: log10(gE_nL) = 0.25029210 -> 1.7794758 nL/(cell*day) = 0.0017794758 uL/(cell*day); Table 3 bounds (2e-5, 0.02)
     lgk_ratio <- log(0.42993983); label("NK-to-CD8+ T-cell killing rate ratio gK/gE (unitless)") # S1 Data FigS1 col 7 row 1708: log10(gK/gE) = -0.36659232 -> 0.42993983; Table 3 bounds (0.01, 1)
-    lde <- log(0.13567242); label("CD8+ T-cell death rate constant dE (1/day)") # S1 Data FigS1 col 8 row 1708: log10(dE) = -0.86750841 -> 0.13567242 /day; Table 3 bounds (0.01, 1)
+    lkdeath_cd8 <- log(0.13567242); label("CD8+ T-cell death rate constant dE (1/day)") # S1 Data FigS1 col 8 row 1708: log10(dE) = -0.86750841 -> 0.13567242 /day; Table 3 bounds (0.01, 1)
     lkdeath_nk <- log(0.57884832); label("NK-cell death rate constant dK (1/day)") # S1 Data FigS1 col 9 row 1708: log10(dK) = -0.23743522 -> 0.57884832 /day; Table 3 bounds (0.01, 1)
     lh_prol <- log(835.70158); label("Density-dependent proliferation half-saturation h (cells/uL)") # S1 Data FigS1 col 10 row 1708: log10(h_per_nL) = -0.07794878 -> 0.83570158 /nL = 835.70158 cells/uL; Table 3 bounds (20, 2000)
     lgam_e <- log(16.625456); label("CD8+ T-cell killing stimulation factor gammaE (unitless)") # S1 Data FigS1 col 11 row 1708: log10(gamE) = 1.22077356 -> 16.625456; Table 3 bounds (0.01, 100)
@@ -213,12 +213,12 @@ Cody_2021_n803_nhp_qsp <- function() {
     chi <- exp(lchi)
     ge <- exp(lge)
     gk <- exp(lgk_ratio) * ge
-    de <- exp(lde)
+    kdeath_cd8 <- exp(lkdeath_cd8)
     dk <- exp(lkdeath_nk)
     h_prol <- exp(lh_prol)
     gam_e <- exp(lgam_e)
     gam_k <- exp(lgam_k)
-    rho_e <- exp(lmaxexp_e) / de
+    rho_e <- exp(lmaxexp_e) / kdeath_cd8
     rho_k <- exp(lmaxexp_k) / dk
     tol_eff <- exp(ltol_eff)
     lambda_reg <- exp(llambda_reg)
@@ -230,7 +230,7 @@ Cody_2021_n803_nhp_qsp <- function() {
     # 2. Pre-treatment steady-state derived parameters (Eqs. 15-18)
     q_v <- ge * rbase_cd8 + gk * rbase_nk
     q_w <- chi * ge * rbase_cd8 + gk * rbase_nk
-    r_e <- de * (h_prol + rbase_cd8) / h_prol
+    r_e <- kdeath_cd8 * (h_prol + rbase_cd8) / h_prol
     r_k <- dk * (h_prol + rbase_nk) / h_prol
 
     # 3. Initial conditions (Table 3)
@@ -268,7 +268,7 @@ Cody_2021_n803_nhp_qsp <- function() {
     # 6. Viral and cytotoxic cell dynamics (Eqs. 1-4)
     d/dt(infected_wt) <- q_v * infected_wt - ge_eff * cd8_tcell * infected_wt - gk_eff * nk_cell * infected_wt
     d/dt(infected_esc) <- q_w * infected_esc - chi * ge_eff * cd8_tcell * infected_esc - gk_eff * nk_cell * infected_esc
-    d/dt(cd8_tcell) <- r_e_eff * (h_prol / (h_prol + cd8_tcell)) * cd8_tcell - de * cd8_tcell
+    d/dt(cd8_tcell) <- r_e_eff * (h_prol / (h_prol + cd8_tcell)) * cd8_tcell - kdeath_cd8 * cd8_tcell
     d/dt(nk_cell) <- r_k_eff * (h_prol / (h_prol + nk_cell)) * nk_cell - dk * nk_cell
 
     # 7. Derived outputs: normalized viral/cell trajectories and PCK (Eqs. 19, 22-28)

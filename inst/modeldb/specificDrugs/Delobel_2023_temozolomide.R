@@ -134,7 +134,7 @@ Delobel_2023_temozolomide <- function() {
     # Patient-specific rates, patient 3 row of Table 1 (all in 1/day).
     lrho1 <- log(12.6e-4); label("Sensitive-cell proliferation rate rho1 (1/day)") # Table 1 patient 3: rho1 = 12.6 x 10^-4
     lrho2 <- log(4.35e-3); label("Resistant-cell proliferation rate rho2 (1/day)") # Table 1 patient 3: rho2 = 4.35 x 10^-3
-    ltau <- log(2.89e-3); label("Damaged-cell death rate tau (1/day)") # Table 1 patient 3: tau = 2.89 x 10^-3
+    lkdeath_tumor_damaged <- log(2.89e-3); label("Damaged-cell death rate tau (1/day)") # Table 1 patient 3: tau = 2.89 x 10^-3
     lpsi <- log(5.33e-1); label("TMZ damage rate of sensitive cells psi, per unit effect E (1/day)") # Table 1 patient 3: psi = 5.33 x 10^-1
     lk_sensitive_persister <- log(3.5e-1); label("TMZ-induced sensitive-to-intermediate-persister rate alpha1, per unit E (1/day)") # Table 1 patient 3: alpha1 = 3.5 x 10^-1
     lk_persister_resistant <- log(6e-2); label("TMZ-induced persister-to-resistant rate alpha2, per unit E (1/day)") # Table 1 patient 3: alpha2 = 6 x 10^-2
@@ -154,7 +154,7 @@ Delobel_2023_temozolomide <- function() {
     rbase <- exp(lrbase)
     rho1 <- exp(lrho1)
     rho2 <- exp(lrho2)
-    tau <- exp(ltau)
+    kdeath_tumor_damaged <- exp(lkdeath_tumor_damaged)
     psi <- exp(lpsi)
     k_sensitive_persister <- exp(lk_sensitive_persister)
     k_persister_resistant <- exp(lk_persister_resistant)
@@ -171,7 +171,7 @@ Delobel_2023_temozolomide <- function() {
     d/dt(depot_kpd) <- -kel * depot_kpd
     d/dt(tumor_sensitive) <- rho1 * tumor_sensitive - psi * tumor_sensitive * tmz_effect -
       k_sensitive_persister * tumor_sensitive * tmz_effect + beta * tumor_persister
-    d/dt(tumor_damaged) <- psi * tumor_sensitive * tmz_effect - tau * tumor_damaged
+    d/dt(tumor_damaged) <- psi * tumor_sensitive * tmz_effect - kdeath_tumor_damaged * tumor_damaged
     d/dt(tumor_persister_int) <- k_sensitive_persister * tumor_sensitive * tmz_effect - f_act * tumor_persister_int
     d/dt(tumor_persister) <- f_act * tumor_persister_int - k_persister_resistant * tumor_persister * tmz_effect -
       beta * tumor_persister

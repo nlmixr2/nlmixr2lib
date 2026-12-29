@@ -77,6 +77,8 @@ Zazo_2024_ceftazidime_avibactam_icu <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_kill_delay")
+
   ini({
     # ---------------------------------------------------------------
     # Pharmacokinetics -- Table 5, "Control Population" columns.
@@ -118,7 +120,7 @@ Zazo_2024_ceftazidime_avibactam_icu <- function() {
 
     # Delay functions, Eq 8. delta1 is reported without a CV.
     lk_growth_delay <- fixed(log(4.23e-2)); label("Exponential delay constant retarding growth of the active population (1/h)")  # Table 6 delta1: printed "4.23 E2 (fixed)"; negative exponent -- see erratum note above
-    ldelta2 <- log(0.213);          label("Exponential delay constant slowing the initial kill of the active population (1/h)")  # Table 6 delta2: 0.213 [17.46]
+    lk_kill_delay <- log(0.213);          label("Exponential delay constant slowing the initial kill of the active population (1/h)")  # Table 6 delta2: 0.213 [17.46]
 
     # Active -> resting conversion, Eqs 5 and 7. Reported without a CV.
     lkconv <- fixed(log(5.0e-3)); label("Rate constant for conversion of bacteria from the active to the resting state (1/h)")  # Table 6 k1-2: printed "5.0 E3 (fixed)"; negative exponent -- see erratum note above
@@ -157,7 +159,7 @@ Zazo_2024_ceftazidime_avibactam_icu <- function() {
     etalalpha     ~ 0.88215467  # Table 6 alpha    CV 119%;   log(1.19^2 + 1)
     etalbeta      ~ 0.00490198  # Table 6 beta     CV  7.01%; log(0.0701^2 + 1)
     etahill      ~ 0.11079807  # Table 6 gamma    CV 34.23%; log(0.3423^2 + 1)
-    etaldelta2    ~ 0.03002972  # Table 6 delta2   CV 17.46%; log(0.1746^2 + 1)
+    etalk_kill_delay    ~ 0.03002972  # Table 6 delta2   CV 17.46%; log(0.1746^2 + 1)
     etaldegmax    ~ 0.23851362  # Table 6 Degmax   CV 51.9%;  log(0.519^2 + 1)
     etahill_deg  ~ 0.51622144  # Table 6 phi      CV 82.2%;  log(0.822^2 + 1)
     etalic50_deg  ~ 0.29171692  # Table 6 IC50     CV 58.2%;  log(0.582^2 + 1)
@@ -202,7 +204,7 @@ Zazo_2024_ceftazidime_avibactam_icu <- function() {
     beta      <- exp(lbeta + etalbeta)
     hill_i      <- hill * exp(etahill)
     k_growth_delay    <- exp(lk_growth_delay)
-    delta2    <- exp(ldelta2 + etaldelta2)
+    k_kill_delay    <- exp(lk_kill_delay + etalk_kill_delay)
     kconv     <- exp(lkconv)
     degmax    <- exp(ldegmax + etaldegmax)
     km_deg    <- exp(lkm_deg)
@@ -225,7 +227,7 @@ Zazo_2024_ceftazidime_avibactam_icu <- function() {
     # I = 1 in the absence of ceftazidime (the drug-free growth control);
     # otherwise I ramps up from 0 as 1 - exp(-delta_i * t).
     i1 <- ifelse(Cc_caz <= 0, 1, 1 - exp(-k_growth_delay * t))
-    i2 <- ifelse(Cc_caz <= 0, 1, 1 - exp(-delta2 * t))
+    i2 <- ifelse(Cc_caz <= 0, 1, 1 - exp(-k_kill_delay * t))
 
     # ---- 6. Bacterial populations (Eqs 5 and 7) ----
     # bact_active holds log10(P1); bact_resting holds P2 on the linear

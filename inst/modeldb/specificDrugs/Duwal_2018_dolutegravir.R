@@ -36,7 +36,7 @@ Duwal_2018_dolutegravir <- function() {
   # Dose in mg and volumes in L, so Cc is in mg/L (matching addSd = 0.0019 mg/L
   # in Table 2). Viral states are counts (virions, cells); an inoculum is dosed
   # into `virus` as a number of virions.
-  paper_specific_parameters <- c("delta_t")
+  paper_specific_parameters <- c("delta_t", "k_tcell_early_tcell_infected")
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   dosing <- c("depot", "central", "virus")
@@ -193,7 +193,7 @@ Duwal_2018_dolutegravir <- function() {
     delta_t1 <- fixed(0.02); label("Death rate of early infected T cells deltaT1 (1/day)") # Table 1, deltaT1 = 0.02 (ref 83)
     delta_t2 <- fixed(1); label("Death rate of productively infected T cells deltaT2 (1/day)") # Table 1, deltaT2 = 1 (ref 84)
     delta_pic_t <- fixed(0.35); label("Intracellular destruction of pre-integration complex deltaPIC (1/day)") # Table 1, deltaPIC = 0.35 (refs 35, 85)
-    k_t <- fixed(0.35); label("Proviral integration rate k (1/day)") # Table 1, k = 0.35 (ref 35)
+    k_tcell_early_tcell_infected <- fixed(0.35); label("Proviral integration rate k (1/day)") # Table 1, k = 0.35 (ref 35)
     beta_t <- fixed(8e-12); label("Infection rate of T cells beta (1/(day*virion))") # Table 1, beta = 8e-12 (ref 86)
     n_t <- fixed(670); label("Infectious virions released per productively infected T cell NT (1/day)") # Table 1, NT = 670 (refs 24, 83)
     cl_virus_naive <- fixed(2.3); label("Clearance rate of free virus in a virus-naive individual CL(naive) (1/day)") # Table 1, CL(naive) = 2.3 (refs 10, 28)
@@ -257,7 +257,7 @@ Duwal_2018_dolutegravir <- function() {
     cl_t <- (1 / rho_rev - 1) * beta_t
     r_clr <- cl_virus_naive + cl_t * tu
     r_inf <- beta_t * tu
-    r_int <- (1 - eta_d) * k_t
+    r_int <- (1 - eta_d) * k_tcell_early_tcell_infected
     d/dt(virus) <- (n_t * tcell_infected - (r_clr + r_inf) * virus) / 24
     d/dt(tcell_early) <- (r_inf * virus - (delta_pic_t + delta_t1 + r_int) * tcell_early) / 24
     d/dt(tcell_infected) <- (r_int * tcell_early - delta_t2 * tcell_infected) / 24
@@ -268,7 +268,7 @@ Duwal_2018_dolutegravir <- function() {
     #   1 - PE(V^, D) = max(0, (a4/(a1+a4)) * (a5(D)/(a2+a5(D))) - a3/a6)
     # Written in the difference form so it stays finite as r_int -> 0.
     p_v_t1 <- r_inf / (r_clr + r_inf)
-    p_inf_0 <- max(0, p_v_t1 * (k_t / (delta_pic_t + delta_t1 + k_t)) - delta_t2 / n_t)
+    p_inf_0 <- max(0, p_v_t1 * (k_tcell_early_tcell_infected / (delta_pic_t + delta_t1 + k_tcell_early_tcell_infected)) - delta_t2 / n_t)
     p_inf_d <- max(0, p_v_t1 * (r_int / (delta_pic_t + delta_t1 + r_int)) - delta_t2 / n_t)
     phi <- 1 - p_inf_d / p_inf_0
 

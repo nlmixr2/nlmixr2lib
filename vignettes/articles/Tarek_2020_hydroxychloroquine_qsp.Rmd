@@ -92,7 +92,7 @@ inline source-trace comment and is collected below.
 | `I20` (`lI20`) | `2` cells | Figs 1, 2, S1-S4 panel headers (`I2=2`; not stated in prose) |
 | `V0` (`lV0`) | `1` copies/mL (baseline; also `1e3`, `1e6`) | Methods (`V0 at {1^1, 10^3, 10^6} copies/ml`); Figs 1-2 panel headers (`V=1`, `1000`, `1000000`) |
 | `beta` (`lbeta`) | `0.00824` (`(copies/mL)^-1*day^-1`; also `0.55` in S3-S4) | Figs 1-2 panel headers (`b=0.00824`; caption prints `8.24 x 10e-3`); Figs S3-S4 (`b=0.55`) |
-| `k` (`lk`) | `1` /day | Methods (`k values considered were 1/day`); Figs 1-2 panel headers (`k=1`) |
+| `k_eclipse_infected` (`lk_eclipse_infected`) | `1` /day | Methods (`k values considered were 1/day`); Figs 1-2 panel headers (`k=1`) |
 | `delta` (`ldelta`) | `0.55` /day (baseline) | Methods (`by default considered to be 0.55/day`); Fig 1 panel headers (`d=0.55`) |
 | `p` (`lp`) | `20000` /day (baseline; also `2000` in S1-S2) | Methods (`assumed under baseline conditions to be 20,000/day`); Figs 1-2 headers (`p=20000`); Figs S1-S2 (`p=2000`) |
 | `c` (`lc`) | `12` /day | Methods (`assumed to be 12/day`); Figs 1-2 panel headers (`c=12`) |
@@ -148,7 +148,7 @@ default_params <- c(
   lI20 = log(2),
   lvirus0 = log(1),
   lbeta = log(0.00824),
-  lk = log(1),
+  lk_eclipse_infected = log(1),
   ldelta = log(0.55),
   lp = log(20000),
   lc = log(12),

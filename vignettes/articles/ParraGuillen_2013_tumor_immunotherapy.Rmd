@@ -104,8 +104,8 @@ identifiability (Methods last paragraph p. 799).
 | `P(1)` (responder fraction) | 0.844 FIX | 0.844 FIX | Table I row `P(1)` |
 | `k2_pop1` (cure) | 0 FIX | 0 FIX | Table I row `k2_pop1` |
 | `k2_pop2` (relapse) | = `k1` = 0.0907 | = `k1` = 0.189 | Table I row `k2_pop2`; Methods p. 799 |
-| `k3` (vaccine efficacy) | 1.08 / day | 1.08 FIX | Table I row `k3` |
-| `k4` (REG dynamics) | 0.0390 / day | 0.0390 FIX | Table I row `k4` |
+| `kkill` (vaccine efficacy) | 1.08 / day | 1.08 FIX | Table I row `kkill` |
+| `k_turnover_reg` (REG dynamics) | 0.0390 / day | 0.0390 FIX | Table I row `k_turnover_reg` |
 | `REG50` (REG half-inhibition) | 3.18 mm | 2.08 mm | Table I row `REG50` |
 | IAV on `REG50` | 33.8 % | 36.1 % | Table I IAV columns |
 | `gamma` (Hill steepness) | 5.24 | 5.24 FIX | Table I row `gamma` |

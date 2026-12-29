@@ -27,7 +27,7 @@ Pin_2026_ribociclib_organoid <- function() {
   paper_specific_parameters <- c(
     "c50arrest",
     "c50kill",
-    "delta_nd",
+    "k_nonprolif_dead",
     "hillarrest",
     "hillkill",
     "karrest"
@@ -97,7 +97,7 @@ Pin_2026_ribociclib_organoid <- function() {
     label("Proliferation rate of proliferative cells lambda_P (1/h)") # Table 1, Ribociclib column: 0.0334
     delta_pn <- 0.0076
     label("Transfer rate proliferative to non-proliferative delta_PN (1/h)") # Table 1, Ribociclib column: 0.0076
-    delta_nd <- 0.0152
+    k_nonprolif_dead <- 0.0152
     label("Transfer rate non-proliferative to dead delta_ND (1/h)") # Table 1, Ribociclib column: 0.0152
     tau_d <- fixed(log(2) / 12)
     label("Detachment rate of dead cells tau_D (1/h)") # Table 1: ln(2)/12, fixed [ref 16]
@@ -107,7 +107,7 @@ Pin_2026_ribociclib_organoid <- function() {
     label("Waste-induced cell killing rate k_killwaste (1/h)") # Table 1: 0.02
     c50waste <- 59874.14
     label("Waste level inducing half-maximal killing C_50waste (unitless)") # Table 1: 59874.14 (exp(11) in the deposited code)
-    phi <- fixed(0)
+    kel_waste <- fixed(0)
     label("Clearance rate of waste from the medium phi (1/h)") # Table 1: 0, fixed (no medium refreshment)
     pref <- 4316
     label("Reference number of proliferative MCM2+ cells p_ref (cells)") # Table 1, Ribociclib column: 4316
@@ -150,10 +150,10 @@ Pin_2026_ribociclib_organoid <- function() {
     d/dt(prolif) <- lambda_p * prolif * (1 - farrest - fkill) -
       delta_pn * prolif * prolif / pref - wastekill * prolif
     d/dt(nonprolif) <- delta_pn * prolif * prolif / pref + lambda_p * prolif * farrest -
-      delta_nd * nonprolif * nonprolif / nref - wastekill * nonprolif
-    d/dt(dead) <- delta_nd * nonprolif * nonprolif / nref + lambda_p * prolif * fkill -
+      k_nonprolif_dead * nonprolif * nonprolif / nref - wastekill * nonprolif
+    d/dt(dead) <- k_nonprolif_dead * nonprolif * nonprolif / nref + lambda_p * prolif * fkill -
       tau_d * dead + wastekill * (prolif + nonprolif)
-    d/dt(waste) <- kwaste * (prolif + nonprolif) - phi * waste
+    d/dt(waste) <- kwaste * (prolif + nonprolif) - kel_waste * waste
 
     prolif(0) <- n_proliferative_day0
     nonprolif(0) <- n0

@@ -116,13 +116,13 @@ cisplatin columns) unless noted.
 | `k21` (1/min) | 5.40 | 1.56e-3 | Table 1 'Drug efflux' |
 | `k23` (1/min) | 8.02e5 | 3.82e-4 | Table 1 'Drug-DNA binding' |
 | `k32` (1/min) | 1.80e3 | 0 | Table 1 'Drug-DNA release' |
-| `k3` (1/min) | 0 | 0.015 | Table 1 'Drug-DNA repair' |
+| `k_repair_dnabound` (1/min) | 0 | 0.015 | Table 1 'Drug-DNA repair' |
 | `k24` (1/min) | 10.0 | 0 | Table 1 'Lysosomal sequestration' |
 | `k42` (1/min) | 0.07 | 0 | Table 1 'Lysosomal release' |
 | `sm` (fmole/cell) | 1.00 | infinity | Table 1 'Drug-DNA capacity' |
 | `Vc` (fL/cell) | 520 | 520 | Table 1 'Cell volume' |
 | `A` | 0.188 | 7.75 | Table 1 'Phenomenological PD parameter'; Eq. 4 |
-| `m` | 1.14 | 1.58 | Table 1 'Phenomenological PD parameter'; Eq. 4 |
+| `hill` | 1.14 | 1.58 | Table 1 'Phenomenological PD parameter'; Eq. 4 |
 | `p` | 0.4 | 0 (N/A) | Table 1 'Nutrient effect parameter' |
 | ODE system | Eq. 2 (4-cmt) | Eq. 2 (3-cmt) | Section 2.1 |
 | Hill PD | Eq. 4 | Eq. 4 | Section 2.1 |
@@ -193,7 +193,7 @@ ic_tab |>
 ```
 
 Cisplatin matches to well under 1%. Doxorubicin is within ~10%; the residual
-reflects rounding of the published `A`, `m` and the exact monolayer exposure
+reflects rounding of the published `A`, `hill` and the exact monolayer exposure
 schedule (the paper does not state it to the minute). Both are structural
 matches -- a mis-transcribed rate constant or the wrong uptake unit factor would
 move these by orders of magnitude, not a few percent.
@@ -225,8 +225,8 @@ The DNA-bound AUC giving 50% inhibition at full nutrient has the closed form
 `x50 = (1/A)^(1/m)`. Evaluating `E` at `x = x50` must return exactly 0.5.
 
 ```{r hill}
-x50 <- function(A, m) (1 / A)^(1 / m)
-Edet <- function(A, m, x, N = 1) N * A * x^m / (1 + A * x^m)
+x50 <- function(A, hill) (1 / A)^(1 / hill)
+Edet <- function(A, hill, x, N = 1) N * A * x^hill / (1 + A * x^hill)
 x50_dox <- x50(0.188, 1.14)
 x50_cis <- x50(7.75, 1.58)
 cat(sprintf("x50 dox = %.3f fmole*min, x50 cis = %.3f fmole*min\n", x50_dox, x50_cis))
@@ -244,9 +244,9 @@ state `k23 * cytosol = k3 * dnabound`.
 
 ```{r massbal}
 sc <- solve_mono(cis, sv = 7.05, texp = 1e6, tend = 5000)
-k23 <- 3.82e-4; k3 <- 0.015
+k23 <- 3.82e-4; k_repair_dnabound <- 0.015
 flux_in <- k23 * utils::tail(sc$cytosol, 1)
-flux_out <- k3 * utils::tail(sc$dnabound, 1)
+flux_out <- k_repair_dnabound * utils::tail(sc$dnabound, 1)
 cat(sprintf("cisplatin DNA-adduct steady-state fluxes: in = %.4e, out = %.4e\n",
   flux_in, flux_out))
 stopifnot(abs(flux_in - flux_out) / flux_in < 1e-3)
@@ -353,7 +353,7 @@ ggplot(nd, aes(nutrient, fold)) +
   parenthesis, an OCR artifact); the surrounding text derives the refined range
   5.19e-4 to 3.65e-3 min^-1 and the final fitted value, consistent with
   3.82e-4.
-* **PD exposure schedule.** The pharmacodynamic parameters `A`, `m` were fit by
+* **PD exposure schedule.** The pharmacodynamic parameters `A`, `hill` were fit by
   the authors (in Excel) to Levasseur 1998 A2780 survival data with ~24 h
   washout; the monolayer IC50 reference here uses the paper's 2 h + 18 h
   in-silico protocol. Doxorubicin's result is insensitive to the washout length

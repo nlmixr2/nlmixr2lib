@@ -38,7 +38,7 @@ cardiac terfenadine concentration) was fit simultaneously across the two chips
 in Phoenix NLME 7.0.
 
 The heart-only chip is the same model with the liver-transfer rate constants
-(`kl1`, `kl2`, `kfl`) set to zero -- i.e. the liver chamber removed.
+(`k_media_liver`, `k_liver_media`, `kfl`) set to zero -- i.e. the liver chamber removed.
 
 # Population / biological context
 
@@ -65,12 +65,12 @@ column, is the authoritative final-estimate source.
 |---|---|---|
 | `d/dt(media)`, `d/dt(pdms)`, `d/dt(cardiac)`, `d/dt(liver)`, `d/dt(fexo)` | n/a | Supplementary Text 1 (deposited Phoenix `deriv()` block); main-text Eqs 1-2 for the saturable cardiac efflux |
 | `d/dt(effect)`, `FPD = 1 + effect` | n/a | Supplementary Text 1 (`deriv(AE) = kin_fpd*cardiac - kout_fpd*AE`; `FPD = 1 + AE`) |
-| `kp1` | 0.0035097 /min | Supp Text 1 `KP1` |
-| `kp2` | 0.000526081 /min | Supp Text 1 `KP2` |
-| `kc1` | 0.00185601 /min | Supp Text 1 `KC1` |
-| `kc2` | 0.0780807 /min | Supp Text 1 `KC2` |
-| `kl1` | 0.0256725 /min | Supp Text 1 `KL1` |
-| `kl2` | 0.0429636 /min | Supp Text 1 `KL2` |
+| `k_media_pdms` | 0.0035097 /min | Supp Text 1 `KP1` |
+| `k_pdms_media` | 0.000526081 /min | Supp Text 1 `KP2` |
+| `k_media_cardiac` | 0.00185601 /min | Supp Text 1 `KC1` |
+| `k_cardiac_media` | 0.0780807 /min | Supp Text 1 `KC2` |
+| `k_media_liver` | 0.0256725 /min | Supp Text 1 `KL1` |
+| `k_liver_media` | 0.0429636 /min | Supp Text 1 `KL2` |
 | `kfl` | 0.0167355 /min | Supp Text 1 `Kfl` |
 | `kfc` | 0.000912019 /min | Supp Text 1 `Kfc` |
 | `ic50` | 0.0699277 umol/L | Supp Text 1 `IC50` |
@@ -113,7 +113,7 @@ sim_hl <- as.data.frame(rxode2::rxSolve(mod, make_events())) |>
   dplyr::mutate(chip = "heart:liver")
 
 # Heart-only chip = liver-transfer rate constants set to zero.
-sim_ho <- as.data.frame(rxode2::rxSolve(mod, c(kl1 = 0, kl2 = 0, kfl = 0), make_events())) |>
+sim_ho <- as.data.frame(rxode2::rxSolve(mod, c(k_media_liver = 0, k_liver_media = 0, kfl = 0), make_events())) |>
   dplyr::mutate(chip = "heart only")
 
 sim <- dplyr::bind_rows(sim_hl, sim_ho)

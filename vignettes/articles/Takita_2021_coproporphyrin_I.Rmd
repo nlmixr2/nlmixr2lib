@@ -86,7 +86,7 @@ table2 <- tibble::tribble(
   "CLR (L/h)", 2.7, 2.7, "lcl_renal", "exp",
   "Vc (L)", 11.9, 13, "lvc", "exp",
   "CLactive,0 (L/h)", 1397, 930, "lps_act_inf", "exp",
-  "Ki (umol/L)", 0.93, 1.44, "lki", "exp",
+  "Ki (umol/L)", 0.93, 1.44, "lki_oatp1b_rifampicin", "exp",
   "FRAX", 0.269, 0.486, "frax_slco1b1", "none",
   "COVRACE", 0.417, 0.323, "cov_race_indian_ps_act", "none",
   "COVSEX", 0.232, 0.26, "cov_sexf_ksyn", "none",

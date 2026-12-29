@@ -106,10 +106,10 @@ collects all parameters and equations in one place.
 | `p_c` | pC | -- | `7.2` | unitless (Table 1 prints d^-1) | Table 1; Eq. (10); Supplement S3 |
 | `p_b` | pB | -- | `2.08` | unitless (Table 1 prints d^-1; S3 typo 20.8) | Table 1; Eq. (12) |
 | `delta_e` | deltaE | -- | `0.57` | 1/day | Table 1; Supplement S3 |
-| `delta_p` | deltaP | -- | `0.5` | 1/day | Table 1; Supplement S3 |
+| `kdeath_plasma_b` | deltaP | -- | `0.5` | 1/day | Table 1; Supplement S3 |
 | `p_s` | pS | -- | `12` | (pg/mL)/cell/day | Table 1; Supplement S3 |
 | `p_l` | pL | -- | `4` | (pg/mL)/cell/day | Table 1; Supplement S3 |
-| `delta_s` | deltaS | -- | `2` | 1/day | Table 1; Supplement S3 |
+| `kdeg_ab_short` | deltaS | -- | `2` | 1/day | Table 1; Supplement S3 |
 | `delta_l` | deltaL | -- | `0.015` | 1/day | Table 1; Supplement S3 |
 | `tau_c` | tauC | -- | `6` | day | Table 1; Eq. (10); Supplement S3 |
 | `tau_b` | tauB | -- | `4` | day | Table 1; Eq. (12); Supplement S3 |

@@ -45,7 +45,7 @@ Best_2021_zika_innate_dosetau <- function() {
 
   paper_specific_compartments <- c("eclipse", "immune")
   paper_specific_parameters <- c(
-    "lt0",
+    "ltarget0",
     "log10v0",
     "b_inoc_v0",
     "b_inoc_tau",
@@ -140,7 +140,7 @@ Best_2021_zika_innate_dosetau <- function() {
     # Best 2021 S6 Table, innate immune model with dose-V0 and dose-tau
     # covariates). The 'Variability estimate' column is the random-effect SD
     # (omega); ini() takes the variance, so each eta line is omega^2.
-    lr0 <- log(3.77)
+    lreproduction_basic <- log(3.77)
     label("Basic reproductive ratio R0 (unitless)") # S6 Table: R0 = 3.77 (14%)
     ldelta <- log(2.77)
     label("Productively-infected cell death rate delta (1/day)") # S6 Table: delta = 2.77 /day (19%)
@@ -157,7 +157,7 @@ Best_2021_zika_innate_dosetau <- function() {
     label("Eclipse-to-productive transition rate k (1/day)") # footnote: k = 8 /day (fixed)
     lkel_virus <- fixed(log(10))
     label("Free-virus clearance rate c (1/day)") # footnote: c = 10 /day (fixed)
-    lt0 <- fixed(log(1e5))
+    ltarget0 <- fixed(log(1e5))
     label("Initial target-cell density T0 (cells/mL)") # footnote: T(0) = 1e5 cells/mL (fixed)
     ls_immune <- fixed(log(1))
     label("Innate immune production coefficient s (1/day)") # footnote: s = 1 /day (fixed)
@@ -173,7 +173,7 @@ Best_2021_zika_innate_dosetau <- function() {
     label("Log-linear coefficient of tau on log10 inoculum dose INOC_LOG10PFU (unitless)") # S6 Table: tau covariate coefficient = 0.178
 
     # Between-animal variability (omega^2 = reported SD^2; diagonal).
-    etalr0 ~ 0.00117649 # S6 Table: R0 variability 0.0343 -> 0.0343^2
+    etalreproduction_basic ~ 0.00117649 # S6 Table: R0 variability 0.0343 -> 0.0343^2
     etaldelta ~ 0.010816 # S6 Table: delta variability 0.104 -> 0.104^2
     etalp ~ 0.288369 # S6 Table: p variability 0.537 -> 0.537^2
     etalgamma_immune ~ 0.769129 # S6 Table: gamma variability 0.877 -> 0.877^2
@@ -183,13 +183,13 @@ Best_2021_zika_innate_dosetau <- function() {
 
   model({
     # Back-transform typical values.
-    R0 <- exp(lr0 + etalr0)
+    R0 <- exp(lreproduction_basic + etalreproduction_basic)
     delta <- exp(ldelta + etaldelta)
     p <- exp(lp + etalp)
     gamma_immune <- exp(lgamma_immune + etalgamma_immune)
     ktr_eclipse <- exp(lktr_eclipse)
     kel_virus <- exp(lkel_virus)
-    T0 <- exp(lt0)
+    T0 <- exp(ltarget0)
     s_immune <- exp(ls_immune)
     alpha_immune <- exp(lalpha_immune)
 

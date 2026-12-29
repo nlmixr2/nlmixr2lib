@@ -60,7 +60,7 @@ str(readModelDb("Wen_2026_salbutamol_pbpk")()$population)
 | `lcl` (CL) | 32.8 L/h | Table 3 |
 | `lvc` (V) | 211 L | Table 3 |
 | `lka_oral` (ka) | 2.01 1/h | Table 3 |
-| `lkdiss` (kdiss) | 1000 1/h, fixed | Table 3; Methods (Eq 2 text) |
+| `lk_dissolution_lung` (kdiss) | 1000 1/h, fixed | Table 3; Methods (Eq 2 text) |
 | `logitfdepot_lung` (F1) | logit(0.5) = 0, fixed | Table 3 |
 | `lfdepot_oral` (F2) | 0.418, fixed | Table 3 |
 | `fdep_bronchial`, `fdep_bronchiolar` | 0.0992, 0.226 (alveolar = remainder), fixed | NONMEM code `FBB`, `FBR` (supplement); Results text 9.90 / 22.6 / 67.5 % |
@@ -436,7 +436,7 @@ leaves the lung much faster than it is cleared from plasma.
 
 # Dissolution rate: paper versus supplement code
 
-Table 3 and the Methods fix `kdiss` at 1000 1/h; the NONMEM control stream in
+Table 3 and the Methods fix `k_dissolution_lung` at 1000 1/h; the NONMEM control stream in
 the supplement fixes the corresponding constant (`KA2`) at 31.6 1/h, the lung
 absorption rate of the earlier salbutamol meta-analysis model
 (`Courlet_2022_salbutamol_mbma`). The packaged model follows Table 3. Both
@@ -445,7 +445,7 @@ at the sampled times:
 
 ```{r kdiss}
 typ_slow <- as.data.frame(rxode2::rxSolve(
-  rxode2::zeroRe(rxode2::ini(ui, lkdiss = log(31.6))),
+  rxode2::zeroRe(rxode2::ini(ui, lk_dissolution_lung = log(31.6))),
   ev_typ
 ))
 kdiss_diff <- data.frame(
@@ -483,7 +483,7 @@ errors of 19-146 % on the log scale.
     3.58 cm2, the same numbers as the epithelium volumes in mL two rows
     above. The NONMEM code uses 317.61, 2896.77 and 700000 cm2; the code's
     values are used.
-  - `kdiss` is 1000 1/h in Table 3 and 31.6 1/h in the code; Table 3 is used
+  - `k_dissolution_lung` is 1000 1/h in Table 3 and 31.6 1/h in the code; Table 3 is used
     (see the section above, which shows the difference is negligible).
   - The code's `$THETA` records hold initial estimates (`Kp,u,lung` 11.16,
     `Peff` 0.563, V 212 L, oral ka 2.03 1/h, the last two fixed from an

@@ -223,20 +223,20 @@ ggplot(df_all, aes(x = time / (24 * 30), y = alpha_syn, colour = phase)) +
 ## Proteasome-availability intervention (Figure 2(I) / S2 analogue)
 
 The paper's Fig 2(I) demonstrates that increasing proteasome
-availability (parameter `sigma`, background proteasome production) can
+availability (parameter `ksyn_proteasome`, background proteasome production) can
 raise the switching threshold and lower the diseased-state misfolded
-alpha-syn level. We reproduce this by scanning `sigma` at fixed
+alpha-syn level. We reproduce this by scanning `ksyn_proteasome` at fixed
 elevated `k0 = 1.0` (well into the diseased regime for baseline
-`sigma`).
+`ksyn_proteasome`).
 
 ```{r combined-sigma-intervention}
 sigma_grid <- c(0.0042, 0.0084, 0.0208, 0.0416)
 
 int_df <- lapply(sigma_grid, function(sig) {
   s <- rxode2::rxSolve(mod_combined, events_h,
-                       params = c(k0 = 1.0, sigma = sig))
+                       params = c(k0 = 1.0, ksyn_proteasome = sig))
   final <- tail(as.data.frame(s), 1)
-  data.frame(sigma = sig,
+  data.frame(ksyn_proteasome = sig,
              alpha_syn = final$alpha_syn,
              pfree     = final$pfree,
              ros       = final$ros)
@@ -245,7 +245,7 @@ int_df <- lapply(sigma_grid, function(sig) {
 int_df
 ```
 
-Increasing `sigma` from the baseline 0.0042 up to 0.0416 (about a
+Increasing `ksyn_proteasome` from the baseline 0.0042 up to 0.0416 (about a
 10-fold increase) raises the steady-state `pfree` (matching the
 paper's inferred `[P]_ss = sigma / kP` = 10x). At the highest sigma
 the system can exit the diseased attractor entirely -- the same

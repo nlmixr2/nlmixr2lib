@@ -41,9 +41,9 @@ Zhou_2018_remimazolam_moaas <- function() {
   # rather than an amount. The category probabilities are algebraic in the
   # effect-site concentration and carry no ODE state of their own.
   paper_specific_parameters <- c(
-    "b1",
-    "b4",
-    "b5"
+    "logite0_moaas_le0",
+    "logite0_moaas_le3",
+    "logite0_moaas_le4"
   )
 
   compartmentData <- list(
@@ -135,15 +135,15 @@ Zhou_2018_remimazolam_moaas <- function() {
     # -0.895), as cumulative logits must, which is what fixes B1 to the
     # lowest category and B5 to the highest.
     # ---------------------------------------------------------------------
-    b1 <- -8.52
+    logite0_moaas_le0 <- -8.52
     label("Baseline cumulative logit for MOAA/S <= 0 (unitless)") # Zhou 2018 Table 2 FINAL MOAA/S MODEL: B1 = -8.52 (RSE 13.8%)
-    b2 <- -2.44
+    logite0_moaas_le1 <- -2.44
     label("Baseline cumulative logit for MOAA/S <= 1 (unitless)") # Zhou 2018 Table 2 FINAL MOAA/S MODEL: B2 = -2.44 (RSE 10.5%)
-    b3 <- -1.30
+    logite0_moaas_le2 <- -1.30
     label("Baseline cumulative logit for MOAA/S <= 2 (unitless)") # Zhou 2018 Table 2 FINAL MOAA/S MODEL: B3 = -1.30 (RSE 13.0%)
-    b4 <- -1.15
+    logite0_moaas_le3 <- -1.15
     label("Baseline cumulative logit for MOAA/S <= 3 (unitless)") # Zhou 2018 Table 2 FINAL MOAA/S MODEL: B4 = -1.15 (RSE 16.8%)
-    b5 <- -0.895
+    logite0_moaas_le4 <- -0.895
     label("Baseline cumulative logit for MOAA/S <= 4 (unitless)") # Zhou 2018 Table 2 FINAL MOAA/S MODEL: B5 = -0.895 (RSE 21.6%)
 
     # ---------------------------------------------------------------------
@@ -262,11 +262,11 @@ Zhou_2018_remimazolam_moaas <- function() {
     # Cumulative logits. The baselines b2 to b5 are wrapped in parentheses so
     # rxode2's mu-reference parser does not read 'b<n> + drug' as a
     # population-parameter-plus-eta pair.
-    logit_moaas_le0 <- b1 + drug
-    logit_moaas_le1 <- (b2) + drug
-    logit_moaas_le2 <- (b3) + drug
-    logit_moaas_le3 <- (b4) + drug
-    logit_moaas_le4 <- (b5) + drug
+    logit_moaas_le0 <- logite0_moaas_le0 + drug
+    logit_moaas_le1 <- (logite0_moaas_le1) + drug
+    logit_moaas_le2 <- (logite0_moaas_le2) + drug
+    logit_moaas_le3 <- (logite0_moaas_le3) + drug
+    logit_moaas_le4 <- (logite0_moaas_le4) + drug
 
     # Cumulative probabilities P(MOAA/S <= x), Zhou 2018 Methods:
     # P(x) = 1 / (1 + exp(-Logit(x))). P(MOAA/S <= 5) is fixed at 1 and so

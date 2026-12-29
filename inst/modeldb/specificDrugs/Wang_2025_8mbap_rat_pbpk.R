@@ -106,7 +106,7 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     "k_bile_3oh8mbap",
     "k_int_transit",
     "k_trachea",
-    "mpl",
+    "mppgl",
     "msl",
     "sa_int_seg"
   )
@@ -395,7 +395,7 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     # integers 12, 8, 26, 16 uM vs Table 1 in vitro fits 11.55, 8.07,
     # 26.07, 15.58 uM; see vignette Assumptions and deviations).
     # ------------------------------------------------------------------
-    mpl <- fixed(45)
+    mppgl <- fixed(45)
     label("Rat liver microsomal protein scaling factor MPL (mg/g)") # Methods & Suppl. 1: MPL = 45 mg/g liver (Houston & Galetin 2008)
     msl <- fixed(125)
     label("Rat liver S9 protein scaling factor MSL (mg/g)") # Methods & Suppl. 1: MSL = 125 mg/g liver (Houston & Galetin 2008)
@@ -480,8 +480,8 @@ Wang_2025_8mbap_rat_pbpk <- function() {
 
     # Scaled whole-liver Vmax (umol/h/liver; Suppl. 1 lines 206-252)
     # (nmol/min/mg) / 1000 [umol/nmol] * 60 [min/h] * (mg/g) * (L * 1000 g/L)
-    vmax1 <- vmax_hydroxylation / 1000 * 60 * mpl * v_liver * 1000
-    vmax2 <- vmax_other_metabolites / 1000 * 60 * mpl * v_liver * 1000
+    vmax1 <- vmax_hydroxylation / 1000 * 60 * mppgl * v_liver * 1000
+    vmax2 <- vmax_other_metabolites / 1000 * 60 * mppgl * v_liver * 1000
     vmax3 <- vmax_sulfation / 1000 * 60 * msl * v_liver * 1000
     vmax4 <- vmax_glucuronidation / 1000 * 60 * msl * v_liver * 1000
 

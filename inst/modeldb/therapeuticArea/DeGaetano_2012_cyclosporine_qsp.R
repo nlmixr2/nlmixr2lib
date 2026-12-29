@@ -60,9 +60,9 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
     "Cu0",
     "Cz0",
     "Sstar",
-    "kc",
+    "kin_tcell",
     "kcacF",
-    "kls",
+    "k_s_l",
     "kxc",
     "kxce",
     "kxcl",
@@ -215,7 +215,7 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
     ks <- fixed(2) ; label("S logistic self-regeneration rate (1/year)")                   # Table 2 ks = 2
     Sstar <- fixed(7) ; label("S carrying capacity (ug/L)")                                # Table 2 S* = 7
     kxsc <- fixed(0.15) ; label("S elimination by Cl, second order (10^-3 uL/cell/year)")  # Table 2 kxsc = 0.15 (x10^-3)
-    kls <- fixed(1.5) ; label("S to L processing (transfer) rate (1/year)")                # Table 2 kls = 1.5
+    k_s_l <- fixed(1.5) ; label("S to L processing (transfer) rate (1/year)")                # Table 2 kls = 1.5
     kxlc <- fixed(0.7) ; label("L elimination by Cl, second order (10^-3 uL/cell/year)")   # Table 2 kxlc = 0.7 (x10^-3)
     kxl <- fixed(0.7) ; label("L first-order elimination rate (1/year)")                   # Table 2 kxl = 0.7
 
@@ -231,7 +231,7 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
     kxz <- fixed(1) ; label("Z first-order elimination rate (1/year)")                     # Table 2 kxz = 1
 
     # --- T-lymphocyte common constants (Eq 2, 5, 7, 10) ---
-    kc <- fixed(0.3) ; label("Basal lymphocyte production (10^3 cell/uL/year)")            # Table 2 kc = 0.3 (x10^3)
+    kin_tcell <- fixed(0.3) ; label("Basal lymphocyte production (10^3 cell/uL/year)")            # Table 2 kc = 0.3 (x10^3)
     kxc <- fixed(1) ; label("T-cell spontaneous (apoptotic) elimination rate (1/year)")    # Table 2 kxc = 1
     kxce <- fixed(1) ; label("Ce elimination by antigen contact with E (L/ug/year)")       # Table 2 kxce = 1
     kxcs <- fixed(0.02) ; label("Cl elimination by antigen contact with S (L/ug/year)")    # Table 2 kxcs = 0.02
@@ -267,7 +267,7 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
     # Environmental antigen subsystem (Eq 1, 2).
     # ===================================================================
     d/dt(E) <- kin_antigen - kxec * Ce * E - kxe * E                                         # Eq 1
-    d/dt(Ce) <- kc + kcac * Ce * E - kxce * E * Ce - kxc * Ce                       # Eq 2
+    d/dt(Ce) <- kin_tcell + kcac * Ce * E - kxce * E * Ce - kxc * Ce                       # Eq 2
 
     # ===================================================================
     # Regenerating, indirectly presented allograft antigen subsystem
@@ -275,15 +275,15 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
     # processed form; Cl are the T-cells it primes.
     # ===================================================================
     d/dt(S) <- ks * S * (1 - S / Sstar) - kxsc * Cl * S                             # Eq 3 (kstau impulse via event)
-    d/dt(L) <- kls * S - kxlc * Cl * L - kxl * L                                    # Eq 4
-    d/dt(Cl) <- kc + kcac * Cl * L - kxcs * S * Cl - kxcl * L * Cl - kxc * Cl       # Eq 5
+    d/dt(L) <- k_s_l * S - kxlc * Cl * L - kxl * L                                    # Eq 4
+    d/dt(Cl) <- kin_tcell + kcac * Cl * L - kxcs * S * Cl - kxcl * L * Cl - kxc * Cl       # Eq 5
 
     # ===================================================================
     # Non-regenerating, directly presented allograft antigen subsystem
     # (Eq 6, 7). U is injected at transplant and only decays thereafter.
     # ===================================================================
     d/dt(U) <- -kxuc * Cu * U - kxu * U                                            # Eq 6 (kutau impulse via event)
-    d/dt(Cu) <- kc + kcac * Cu * U - kxcu * U * Cu - kxc * Cu                       # Eq 7
+    d/dt(Cu) <- kin_tcell + kcac * Cu * U - kxcu * U * Cu - kxc * Cu                       # Eq 7
 
     # ===================================================================
     # Non-regenerating, indirectly presented allograft antigen subsystem
@@ -292,7 +292,7 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
     # ===================================================================
     d/dt(Y) <- -kxyc * Cz * Y - kxy * Y                                            # Eq 8 (kytau impulse via event)
     d/dt(Z) <- kzy * Y - kxzc * Cz * Z - kxz * Z                                    # Eq 9
-    d/dt(Cz) <- kc + kcac * Cz * Z - kxcy * Y * Cz - kxcz * Z * Cz - kxc * Cz       # Eq 10
+    d/dt(Cz) <- kin_tcell + kcac * Cz * Z - kxcy * Y * Cz - kxcz * Z * Cz - kxc * Cz       # Eq 10
 
     # ===================================================================
     # Immunosuppressant pharmacokinetics (Eq 11, 15). First-order

@@ -376,7 +376,7 @@ data.frame(
   every typical-value subject, since `POP_st_i = 0`); `A9` (tumor)
   to `(4/3)*pi*exp(x0)^3` (= 4.19 for the typical-value subject,
   since `POP_x0 = 0`); `A13` (lambda-feedback) to the parameter
-  `lam` itself (= 0.000193 typical). The nlmixr2 port reproduces
+  `rbase_lam_feedback` itself (= 0.000193 typical). The nlmixr2 port reproduces
   these initial conditions with `biom1(0) <- stst1`, etc., and
   `lam_feedback(0) <- lam`.
 * **Hard-coded `pi` value preserved.** The MDL uses `3.1416` as the

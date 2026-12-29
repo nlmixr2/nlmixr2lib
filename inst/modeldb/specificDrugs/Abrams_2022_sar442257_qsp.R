@@ -59,7 +59,7 @@ Abrams_2022_sar442257_qsp <- function() {
 
   covariateData <- list()
 
-  paper_specific_parameters <- c("e")
+  paper_specific_parameters <- c("offset_naive_activation")
 
   compartmentData <- list(
     tsAb = list(analyte = "SAR442257 (free)", units = "molecules", specimen = "whole blood", verified = TRUE),
@@ -4736,7 +4736,7 @@ Abrams_2022_sar442257_qsp <- function() {
     kact_EM <- fixed(2.14); label("Activation rate of effector memory T cells in synapse (1/h)") # Table S2 'kact_EM' = 2.14, calibrated to the activation assay
     ec50_cd3 <- fixed(0.0169); label("Fraction of synapse CD3 bound by drug giving half-maximal naive activation (fraction)") # Table S2 'EC50_CD3' = 0.0169, calibrated to the activation assay
     ec50_cd28 <- fixed(0.0137); label("Fraction of synapse CD28 bound by drug giving half-maximal naive activation (fraction)") # Table S2 'EC50_CD28' = 0.0137, calibrated to the activation assay
-    e <- fixed(1); label("Small offset preventing division by zero in the naive activation term (molecules)") # Table S2 'E' = 1, 'Set to small error value'
+    offset_naive_activation <- fixed(1); label("Small offset preventing division by zero in the naive activation term (molecules)") # Table S2 'E' = 1, 'Set to small error value'
 
     # Antigen densities
     cd3per_cd4 <- fixed(124000); label("CD3 antigen density on CD4+ T cells, all states (molecules/cell)") # Table S2 'CD3per_CD4 (A, EM, N)' = 124000, literature [62]
@@ -5201,90 +5201,90 @@ Abrams_2022_sar442257_qsp <- function() {
     # Naive T-cell activation rate in synapse (Methods: AND gate of Michaelis-Menten
     # terms in drug-bound CD3 and drug-bound CD28 on the naive cell, times kact_N).
     ka_CD4_N_CD3_CD4_A_CD28 <- kact_N*((S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD4_A_CD28_Br)/
-      (ec50_cd3*(e + S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3 + S_CD4_N_CD3_CD4_A_CD28_Br) +
+      (ec50_cd3*(offset_naive_activation + S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3 + S_CD4_N_CD3_CD4_A_CD28_Br) +
        (S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD4_A_CD28_Br))*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28_tsAb/
-      (ec50_cd28*(e + S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28_tsAb + S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28) +
+      (ec50_cd28*(offset_naive_activation + S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28_tsAb + S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28) +
        S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28_tsAb))
     ka_CD4_N_CD3_CD4_EM_CD28 <- kact_N*((S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD4_EM_CD28_Br)/
-      (ec50_cd3*(e + S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3 +
+      (ec50_cd3*(offset_naive_activation + S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3 +
        S_CD4_N_CD3_CD4_EM_CD28_Br) + (S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD4_EM_CD28_Br))*
-      S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28_tsAb/(ec50_cd28*(e + S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28_tsAb +
+      S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28_tsAb/(ec50_cd28*(offset_naive_activation + S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28_tsAb +
        S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28) + S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28_tsAb))
     ka_CD4_N_CD3_CD4_N_CD28 <- kact_N*((S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD4_N_CD28_Br)/
-      (ec50_cd3*(e + S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3 + S_CD4_N_CD3_CD4_N_CD28_Br) +
+      (ec50_cd3*(offset_naive_activation + S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3 + S_CD4_N_CD3_CD4_N_CD28_Br) +
        (S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD4_N_CD28_Br))*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb/
-      (ec50_cd28*(e + S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb + S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28) +
+      (ec50_cd28*(offset_naive_activation + S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb + S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28) +
        S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb))
     ka_CD4_N_CD3_CD8_A_CD28 <- kact_N*((S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD8_A_CD28_Br)/
-      (ec50_cd3*(e + S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3 + S_CD4_N_CD3_CD8_A_CD28_Br) +
+      (ec50_cd3*(offset_naive_activation + S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3 + S_CD4_N_CD3_CD8_A_CD28_Br) +
        (S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD8_A_CD28_Br))*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28_tsAb/
-      (ec50_cd28*(e + S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28_tsAb + S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28) +
+      (ec50_cd28*(offset_naive_activation + S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28_tsAb + S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28) +
        S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28_tsAb))
     ka_CD4_N_CD3_CD8_EM_CD28 <- kact_N*((S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD8_EM_CD28_Br)/
-      (ec50_cd3*(e + S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3 +
+      (ec50_cd3*(offset_naive_activation + S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3 +
        S_CD4_N_CD3_CD8_EM_CD28_Br) + (S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD8_EM_CD28_Br))*
-      S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28_tsAb/(ec50_cd28*(e + S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28_tsAb +
+      S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28_tsAb/(ec50_cd28*(offset_naive_activation + S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28_tsAb +
        S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28) + S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28_tsAb))
     ka_CD4_N_CD3_CD8_N_CD28 <- kact_N*((S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD8_N_CD28_Br)/
-      (ec50_cd3*(e + S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3 + S_CD4_N_CD3_CD8_N_CD28_Br) +
+      (ec50_cd3*(offset_naive_activation + S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3 + S_CD4_N_CD3_CD8_N_CD28_Br) +
        (S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_CD8_N_CD28_Br))*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28_tsAb/
-      (ec50_cd28*(e + S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28_tsAb + S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28) +
+      (ec50_cd28*(offset_naive_activation + S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28_tsAb + S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28) +
        S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28_tsAb))
     ka_CD4_N_CD3_MM_CD28 <- kact_N*((S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_MM_CD28_Br)/(ec50_cd3*
-      (e + S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3 + S_CD4_N_CD3_MM_CD28_Br) +
+      (offset_naive_activation + S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3 + S_CD4_N_CD3_MM_CD28_Br) +
        (S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_MM_CD28_Br))*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28_tsAb/
-      (ec50_cd28*(e + S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28_tsAb + S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28) + S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28_tsAb))
+      (ec50_cd28*(offset_naive_activation + S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28_tsAb + S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28) + S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28_tsAb))
     ka_CD4_N_CD3_MM_CD38 <- kact_N*((S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_MM_CD38_Br)/(ec50_cd3*
-      (e + S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3 + S_CD4_N_CD3_MM_CD38_Br) +
+      (offset_naive_activation + S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3 + S_CD4_N_CD3_MM_CD38_Br) +
        (S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_MM_CD38_Br))*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28_tsAb/
-      (ec50_cd28*(e + S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28_tsAb + S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28) + S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28_tsAb))
+      (ec50_cd28*(offset_naive_activation + S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28_tsAb + S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28) + S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28_tsAb))
     ka_CD4_N_CD3_TRGT_CD38 <- kact_N*((S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_TRGT_CD38_Br)/
-      (ec50_cd3*(e + S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3 + S_CD4_N_CD3_TRGT_CD38_Br) +
+      (ec50_cd3*(offset_naive_activation + S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3 + S_CD4_N_CD3_TRGT_CD38_Br) +
        (S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3_tsAb + S_CD4_N_CD3_TRGT_CD38_Br))*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28_tsAb/
-      (ec50_cd28*(e + S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28_tsAb + S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28) +
+      (ec50_cd28*(offset_naive_activation + S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28_tsAb + S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28) +
        S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28_tsAb))
     ka_CD8_N_CD3_CD4_A_CD28 <- kact_N*((S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD4_A_CD28_Br)/
-      (ec50_cd3*(e + S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3 + S_CD8_N_CD3_CD4_A_CD28_Br) +
+      (ec50_cd3*(offset_naive_activation + S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3 + S_CD8_N_CD3_CD4_A_CD28_Br) +
        (S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD4_A_CD28_Br))*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28_tsAb/
-      (ec50_cd28*(e + S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28_tsAb + S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28) +
+      (ec50_cd28*(offset_naive_activation + S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28_tsAb + S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28) +
        S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28_tsAb))
     ka_CD8_N_CD3_CD4_EM_CD28 <- kact_N*((S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD4_EM_CD28_Br)/
-      (ec50_cd3*(e + S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3 +
+      (ec50_cd3*(offset_naive_activation + S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3 +
        S_CD8_N_CD3_CD4_EM_CD28_Br) + (S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD4_EM_CD28_Br))*
-      S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28_tsAb/(ec50_cd28*(e + S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28_tsAb +
+      S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28_tsAb/(ec50_cd28*(offset_naive_activation + S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28_tsAb +
        S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28) + S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28_tsAb))
     ka_CD8_N_CD3_CD4_N_CD28 <- kact_N*((S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD4_N_CD28_Br)/
-      (ec50_cd3*(e + S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3 + S_CD8_N_CD3_CD4_N_CD28_Br) +
+      (ec50_cd3*(offset_naive_activation + S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3 + S_CD8_N_CD3_CD4_N_CD28_Br) +
        (S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD4_N_CD28_Br))*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28_tsAb/
-      (ec50_cd28*(e + S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28_tsAb + S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28) +
+      (ec50_cd28*(offset_naive_activation + S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28_tsAb + S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28) +
        S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28_tsAb))
     ka_CD8_N_CD3_CD8_A_CD28 <- kact_N*((S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD8_A_CD28_Br)/
-      (ec50_cd3*(e + S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3 + S_CD8_N_CD3_CD8_A_CD28_Br) +
+      (ec50_cd3*(offset_naive_activation + S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3 + S_CD8_N_CD3_CD8_A_CD28_Br) +
        (S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD8_A_CD28_Br))*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28_tsAb/
-      (ec50_cd28*(e + S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28_tsAb + S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28) +
+      (ec50_cd28*(offset_naive_activation + S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28_tsAb + S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28) +
        S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28_tsAb))
     ka_CD8_N_CD3_CD8_EM_CD28 <- kact_N*((S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD8_EM_CD28_Br)/
-      (ec50_cd3*(e + S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3 +
+      (ec50_cd3*(offset_naive_activation + S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3 +
        S_CD8_N_CD3_CD8_EM_CD28_Br) + (S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD8_EM_CD28_Br))*
-      S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28_tsAb/(ec50_cd28*(e + S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28_tsAb +
+      S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28_tsAb/(ec50_cd28*(offset_naive_activation + S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28_tsAb +
        S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28) + S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28_tsAb))
     ka_CD8_N_CD3_CD8_N_CD28 <- kact_N*((S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD8_N_CD28_Br)/
-      (ec50_cd3*(e + S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3 + S_CD8_N_CD3_CD8_N_CD28_Br) +
+      (ec50_cd3*(offset_naive_activation + S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3 + S_CD8_N_CD3_CD8_N_CD28_Br) +
        (S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_CD8_N_CD28_Br))*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb/
-      (ec50_cd28*(e + S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb + S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28) +
+      (ec50_cd28*(offset_naive_activation + S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb + S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28) +
        S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb))
     ka_CD8_N_CD3_MM_CD28 <- kact_N*((S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_MM_CD28_Br)/(ec50_cd3*
-      (e + S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3 + S_CD8_N_CD3_MM_CD28_Br) +
+      (offset_naive_activation + S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3 + S_CD8_N_CD3_MM_CD28_Br) +
        (S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_MM_CD28_Br))*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28_tsAb/
-      (ec50_cd28*(e + S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28_tsAb + S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28) + S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28_tsAb))
+      (ec50_cd28*(offset_naive_activation + S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28_tsAb + S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28) + S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28_tsAb))
     ka_CD8_N_CD3_MM_CD38 <- kact_N*((S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_MM_CD38_Br)/(ec50_cd3*
-      (e + S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3 + S_CD8_N_CD3_MM_CD38_Br) +
+      (offset_naive_activation + S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3 + S_CD8_N_CD3_MM_CD38_Br) +
        (S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_MM_CD38_Br))*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28_tsAb/
-      (ec50_cd28*(e + S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28_tsAb + S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28) + S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28_tsAb))
+      (ec50_cd28*(offset_naive_activation + S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28_tsAb + S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28) + S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28_tsAb))
     ka_CD8_N_CD3_TRGT_CD38 <- kact_N*((S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_TRGT_CD38_Br)/
-      (ec50_cd3*(e + S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3 + S_CD8_N_CD3_TRGT_CD38_Br) +
+      (ec50_cd3*(offset_naive_activation + S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3 + S_CD8_N_CD3_TRGT_CD38_Br) +
        (S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3_tsAb + S_CD8_N_CD3_TRGT_CD38_Br))*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28_tsAb/
-      (ec50_cd28*(e + S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28_tsAb + S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28) +
+      (ec50_cd28*(offset_naive_activation + S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28_tsAb + S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28) +
        S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28_tsAb))
 
     d/dt(tsAb) <- -kon_cd3*R_CD8_N_CD3*tsAb + koff_cd3*R_CD8_N_CD3_tsAb - kon_cd28*R_CD8_N_CD28*tsAb +

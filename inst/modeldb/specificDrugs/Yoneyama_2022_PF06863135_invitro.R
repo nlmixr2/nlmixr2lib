@@ -120,7 +120,7 @@ Yoneyama_2022_PF06863135_invitro <- function() {
     # Tumor growth and immune-synapse-mediated killing (Table 1, S1 Text Eqs S10-S13)
     # Note: Table 1 prints unit column 'nM/day', '1/nM/day', 'nM' for kg, kkillmax, kkill50;
     # dimensional analysis of S1 Text Eqs S2, S10, S11 establishes 1/day, 1/day, complexes/cell.
-    lkg       <- log(0.291); label("Exponential L-363 tumor growth rate constant (1/day)") # Table 1 (ref 33): kg = 0.291 (3.9% RSE)
+    lkgrow       <- log(0.291); label("Exponential L-363 tumor growth rate constant (1/day)") # Table 1 (ref 33): kg = 0.291 (3.9% RSE)
     lkkill_synapse_max <- log(2.38);  label("Maximum tumor killing rate constant by immune synapses (1/day)") # Table 1: kkillmax = 2.38 (80.8% RSE)
     lkkill50  <- log(12.0);  label("Immune synapses per tumor cell at half-maximal killing rate (complexes/cell)") # Table 1: kkill50 = 12.0 (33.7% RSE)
     hill      <- 5.89;       label("Hill coefficient for synapse-mediated tumor killing (unitless)") # Table 1: hill = 5.89 (189% RSE)
@@ -134,7 +134,7 @@ Yoneyama_2022_PF06863135_invitro <- function() {
   model({
     kd_sbcma <- exp(lkd_sbcma)
     bl_sbcma <- exp(lbl_sbcma)
-    kg       <- exp(lkg)
+    kgrow       <- exp(lkgrow)
     kkillmax <- exp(lkkill_synapse_max)
     kkill50  <- exp(lkkill50)
 
@@ -161,7 +161,7 @@ Yoneyama_2022_PF06863135_invitro <- function() {
       (kon_all * central * target_cd3_central - koff_cd3   * drug_cd3_central) -
       (kon_all * central * target             - koff_sbcma * complex)
 
-    d/dt(target_bcma_central) <- kg * tot_bcma - kkill * target_bcma_central -
+    d/dt(target_bcma_central) <- kgrow * tot_bcma - kkill * target_bcma_central -
       (kon_all * central          * target_bcma_central - koff_bcma * drug_bcma_central) -
       (kon_all * drug_cd3_central * target_bcma_central - koff_bcma * trimer)
 
@@ -190,7 +190,7 @@ Yoneyama_2022_PF06863135_invitro <- function() {
     d/dt(complex_cd3_sbcma) <- (kon_all * complex          * target_cd3_central - koff_cd3   * complex_cd3_sbcma) +
       (kon_all * drug_cd3_central * target             - koff_sbcma * complex_cd3_sbcma)
 
-    d/dt(target_bcma_control) <- kg * target_bcma_control
+    d/dt(target_bcma_control) <- kgrow * target_bcma_control
 
     # Observations (S1 Text Eq S13, Fig 2A)
     Cc         <- central

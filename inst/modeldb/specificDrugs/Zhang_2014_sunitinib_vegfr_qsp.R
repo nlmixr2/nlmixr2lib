@@ -48,19 +48,19 @@ Zhang_2014_sunitinib_vegfr_qsp <- function() {
     "bevacizumab_vegf"
   )
   paper_specific_parameters <- c(
-    "lk17",
-    "lk19",
-    "lk1f",
-    "lk25",
-    "lk26",
-    "lk2r",
-    "lk32",
-    "lk7",
-    "lk8",
-    "lk9",
-    "lkdeg2",
-    "lkh",
-    "nf1"
+    "lkcat_phosphorylation_rkip",
+    "lkcat_activation_raf",
+    "lkon_vegf_vegfr2",
+    "lkcat_phosphorylation_rsk",
+    "lk_dephosphorylation_rsk",
+    "lkoff_vegfr2_dimer",
+    "lkcat_inactivation_pi3k",
+    "lkcat_dephosphorylation_pi3k",
+    "lkcat_phosphorylation_pip2",
+    "lkcat_dephosphorylation_pip3",
+    "lkdeg_vegfr2_phosphorylated",
+    "lic50_synthesis_vegfr2_akt",
+    "nf1_total"
   )
 
   units <- list(
@@ -184,10 +184,10 @@ Zhang_2014_sunitinib_vegfr_qsp <- function() {
 
   ini({
     # ---- Base VEGFR network (Table S1; values from the authors' code, physiosetbasis.mat row 1, k(1)..k(77)) ----
-    lk1f <- fixed(log(0.48)); label("VEGF-VEGFR2 association rate constant k1f (1/(nM*min))") # mat k(1) = 0.48; Table S1 rxn 1 k1f = 4.8x10-1
+    lkon_vegf_vegfr2 <- fixed(log(0.48)); label("VEGF-VEGFR2 association rate constant k1f (1/(nM*min))") # mat k(1) = 0.48; Table S1 rxn 1 k1f = 4.8x10-1
     lk1r <- fixed(log(0.06)); label("VEGF-VEGFR2 dissociation rate constant k1r (1/min)") # mat k(2) = 0.06; Table S1 rxn 1 k1r = 6.0x10-2
     lk2f <- fixed(log(0.036)); label("VEGF-VEGFR2 dimerisation rate constant k2f (1/(nM*min))") # mat k(3) = 0.036; Table S1 rxn 2 k2f = 3.6x10-2
-    lk2r <- fixed(log(0.06)); label("Receptor dimer dissociation rate constant k2r (1/min)") # mat k(4) = 0.06; Table S1 rxn 2 k2r = 6.0x10-2
+    lkoff_vegfr2_dimer <- fixed(log(0.06)); label("Receptor dimer dissociation rate constant k2r (1/min)") # mat k(4) = 0.06; Table S1 rxn 2 k2r = 6.0x10-2
     lk3f <- fixed(log(60)); label("Receptor dimer autophosphorylation rate constant k3f (1/min)") # mat k(5) = 60; Table S1 rxn 3 k3f = 6.0x10^1
     lk3r <- fixed(log(0.6)); label("Receptor dimer dephosphorylation rate constant k3r (1/min)") # mat k(6) = 0.6; Table S1 rxn 3 k3r = 6.0x10-1
     lk4f <- fixed(log(0.0912)); label("PLC-gamma binding to phosphorylated dimer k4f (1/(nM*min))") # mat k(11) = 0.0912; Table S1 rxn 4 k4f = 9.1x10-2
@@ -196,11 +196,11 @@ Zhang_2014_sunitinib_vegfr_qsp <- function() {
     lkmpg <- fixed(log(500)); label("Km of PLC-gamma catalysed PIP2 hydrolysis Kmpg (nM)") # mat k(14) = 500; Table S1 prints Kmpg = 2.0x10^3 (code value used)
     lk6f <- fixed(log(0.84)); label("PI3K binding to phosphorylated dimer k6f (1/(nM*min))") # mat k(15) = 0.84; Table S1 rxn 6 k6f = 8.4x10-1
     lk6r <- fixed(log(0.2)); label("PI3K unbinding from phosphorylated dimer k6r (1/min)") # mat k(16) = 0.2; Table S1 prints k6r = 1.0x10^1 (code value used)
-    lk7 <- fixed(log(35.7)); label("SHP1-catalysed PI3K-P dephosphorylation kcat k7 (1/min)") # mat k(17) = 35.7; Table S1 rxn 7 k7 = 3.6x10^1
+    lkcat_dephosphorylation_pi3k <- fixed(log(35.7)); label("SHP1-catalysed PI3K-P dephosphorylation kcat k7 (1/min)") # mat k(17) = 35.7; Table S1 rxn 7 k7 = 3.6x10^1
     lkm7 <- fixed(log(632)); label("Km of PI3K-P dephosphorylation Km7 (nM)") # mat k(18) = 632; Table S1 Km7 = 6.3x10^2
-    lk8 <- fixed(log(1500)); label("PI3K-catalysed PIP2 phosphorylation kcat k8 (1/min)") # mat k(19) = 1500; Table S1 rxn 8 k8 = 1.5x10^3
+    lkcat_phosphorylation_pip2 <- fixed(log(1500)); label("PI3K-catalysed PIP2 phosphorylation kcat k8 (1/min)") # mat k(19) = 1500; Table S1 rxn 8 k8 = 1.5x10^3
     lkm8 <- fixed(log(1140)); label("Km of PI3K-catalysed PIP2 phosphorylation Km8 (nM)") # mat k(20) = 1140; Table S1 Km8 = 1.1x10^3
-    lk9 <- fixed(log(300)); label("PTEN-catalysed PIP3 dephosphorylation kcat k9 (1/min)") # mat k(21) = 300; Table S1 rxn 9 k9 = 3.0x10^2
+    lkcat_dephosphorylation_pip3 <- fixed(log(300)); label("PTEN-catalysed PIP3 dephosphorylation kcat k9 (1/min)") # mat k(21) = 300; Table S1 rxn 9 k9 = 3.0x10^2
     lkm9 <- fixed(log(1100)); label("Km of PIP3 dephosphorylation Km9 (nM)") # mat k(22) = 1100; Table S1 Km9 = 1.1x10^3
     lk10f <- fixed(log(0.179)); label("PIP3-PDK1 association k10f (1/(nM*min))") # mat k(23) = 0.179; Table S1 rxn 10 k10f = 1.8x10-1
     lk10r <- fixed(log(60)); label("PIP3-PDK1 dissociation k10r (1/min)") # mat k(24) = 60; Table S1 k10r = 6.0x10^1
@@ -216,11 +216,11 @@ Zhang_2014_sunitinib_vegfr_qsp <- function() {
     lk15r <- fixed(log(0.05)); label("DAG-RasGRP dissociation k15r (1/min)") # mat k(34) = 0.05; Table S1 k15r = 5.0x10-2
     lk16f <- fixed(log(17.9)); label("Raf-RKIP association k16f (1/(nM*min))") # mat k(35) = 17.9; Table S1 prints k16f = 1.8x10-1 (code value used)
     lk16r <- fixed(log(0.3)); label("Raf-RKIP dissociation k16r (1/min)") # mat k(36) = 0.3; Table S1 k16r = 3.0x10-1
-    lk17 <- fixed(log(180)); label("DAG-PKC catalysed RKIP phosphorylation kcat k17 (1/min)") # mat k(37) = 180; Table S1 rxn 17 k17 = 1.8x10^2
+    lkcat_phosphorylation_rkip <- fixed(log(180)); label("DAG-PKC catalysed RKIP phosphorylation kcat k17 (1/min)") # mat k(37) = 180; Table S1 rxn 17 k17 = 1.8x10^2
     lkm17 <- fixed(log(301)); label("Km of RKIP phosphorylation Km17 (nM)") # mat k(38) = 301; Table S1 Km17 = 3.0x10^2
     lvm18 <- fixed(log(60.3)); label("Vmax of RKIP-P dephosphorylation Vm18 (nM/min)") # mat k(39) = 60.3; Table S1 prints Vm18 = 1.8x10^1 (code value used)
     lkm18 <- fixed(log(99.9)); label("Km of RKIP-P dephosphorylation Km18 (nM)") # mat k(40) = 99.9; Table S1 Km18 = 9.9x10^1
-    lk19 <- fixed(log(27)); label("Ras-GTP catalysed Raf activation kcat k19 (1/min)") # mat k(41) = 27; Table S1 rxn 19 k19 = 2.7x10^1
+    lkcat_activation_raf <- fixed(log(27)); label("Ras-GTP catalysed Raf activation kcat k19 (1/min)") # mat k(41) = 27; Table S1 rxn 19 k19 = 2.7x10^1
     lkm19 <- fixed(log(41.5)); label("Km of Raf activation Km19 (nM)") # mat k(42) = 41.5; Table S1 Km19 = 4.2x10^1
     lvm20 <- fixed(log(161)); label("Vmax of Raf-P dephosphorylation Vm20 (nM/min)") # mat k(43) = 161; Table S1 Vm20 = 1.6x10^2
     lkm20 <- fixed(log(9.96)); label("Km of Raf-P dephosphorylation Km20 (nM)") # mat k(44) = 9.96; Table S1 Km20 = 9.96
@@ -228,41 +228,41 @@ Zhang_2014_sunitinib_vegfr_qsp <- function() {
     lkm21 <- fixed(log(14.9)); label("Km of MEK phosphorylation Km21 (nM)") # mat k(46) = 14.9; Table S1 Km21 = 1.5x10^1
     lvm22 <- fixed(log(1530)); label("Vmax of MEK-P dephosphorylation Vm22 (nM/min)") # mat k(47) = 1530; Table S1 Vm22 = 1.5x10^3
     lkm22 <- fixed(log(996)); label("Km of MEK-P dephosphorylation Km22 (nM)") # mat k(48) = 996; Table S1 Km22 = 9.96x10^2
-    lk23 <- fixed(log(8.3)); label("MEK-P catalysed ERK phosphorylation kcat k23 (1/min)") # mat k(49) = 8.3; Table S1 rxn 23 k23 = 8.3
+    lkcat_phosphorylation_erk <- fixed(log(8.3)); label("MEK-P catalysed ERK phosphorylation kcat k23 (1/min)") # mat k(49) = 8.3; Table S1 rxn 23 k23 = 8.3
     lkm23 <- fixed(log(14.9)); label("Km of ERK phosphorylation Km23 (nM)") # mat k(50) = 14.9; Table S1 Km23 = 1.5x10^1
     lvm24 <- fixed(log(332)); label("Vmax of ERK-P dephosphorylation Vm24 (nM/min)") # mat k(51) = 332; Table S1 Vm24 = 3.3x10^2
     lkm24 <- fixed(log(996)); label("Km of ERK-P dephosphorylation Km24 (nM)") # mat k(52) = 996; Table S1 Km24 = 9.96x10^2
-    lk25 <- fixed(log(18)); label("ERK-P catalysed RSK phosphorylation kcat k25 (1/min)") # mat k(53) = 18; Table S1 rxn 25 k25 = 1.8x10^1
+    lkcat_phosphorylation_rsk <- fixed(log(18)); label("ERK-P catalysed RSK phosphorylation kcat k25 (1/min)") # mat k(53) = 18; Table S1 rxn 25 k25 = 1.8x10^1
     lkm25 <- fixed(log(9.99)); label("Km of RSK phosphorylation Km25 (nM)") # mat k(54) = 9.99; Table S1 Km25 = 9.99
-    lk26 <- fixed(log(18)); label("RSK-P dephosphorylation rate constant k26 (1/min)") # mat k(55) = 18; Table S1 rxn 26 k26 = 1.8x10^1
+    lk_dephosphorylation_rsk <- fixed(log(18)); label("RSK-P dephosphorylation rate constant k26 (1/min)") # mat k(55) = 18; Table S1 rxn 26 k26 = 1.8x10^1
     lk27f <- fixed(log(0.06)); label("Grb2-Sos binding to phosphorylated dimer k27f (1/(nM*min))") # mat k(56) = 0.06; Table S1 rxn 27 k27f = 6.0x10-2
     lk27r <- fixed(log(2.7)); label("Grb2-Sos unbinding from phosphorylated dimer k27r (1/min)") # mat k(57) = 2.7; Table S1 k27r = 2.7
     lkm28 <- fixed(log(200)); label("Km of Ras-GDP activation by Sos and RasGRP Km28 (nM)") # mat k(58) = 200; Table S1 prints Km28 = 2.56 (code value used)
     lkcat_ras_activation <- fixed(log(15)); label("Sos / RasGRP catalysed Ras activation kcat k28 (1/min)") # mat k(59) = 15; Table S1 rxn 28 k28 = 1.5x10^1
     lk29 <- fixed(log(130)); label("NF1 (GAP) catalysed Ras-GTP inactivation kcat k29 (1/min)") # mat k(60) = 130; Table S1 prints k29 = 1.0x10-2 (code value used)
     lkm29 <- fixed(log(259)); label("Km of Ras-GTP inactivation Km29 (nM)") # mat k(61) = 259; Table S1 Km29 = 2.6x10^2
-    lk32 <- fixed(log(2000)); label("Akt-P catalysed PI3K inactivation kcat k32 (1/min)") # mat k(62) = 2000; Table S1 rxn 32 k32 = 2.0x10^3
+    lkcat_inactivation_pi3k <- fixed(log(2000)); label("Akt-P catalysed PI3K inactivation kcat k32 (1/min)") # mat k(62) = 2000; Table S1 rxn 32 k32 = 2.0x10^3
     lkm32 <- fixed(log(2000)); label("Km of PI3K inactivation Km32 (nM)") # mat k(63) = 2000; Table S1 prints Km32 = 2.4x10^3 (code value used)
-    lk30 <- fixed(log(27)); label("RSK-P catalysed Raf inactivation kcat k30 (1/min)") # mat k(64) = 27; Table S1 rxn 30 k30 = 2.7x10^1
+    lkcat_inactivation_raf <- fixed(log(27)); label("RSK-P catalysed Raf inactivation kcat k30 (1/min)") # mat k(64) = 27; Table S1 rxn 30 k30 = 2.7x10^1
     lkm30 <- fixed(log(41.5)); label("Km of Raf inactivation Km30 (nM)") # mat k(65) = 41.5; Table S1 Km30 = 4.2x10^1
     lvm31 <- fixed(log(161)); label("Vmax of Raf reactivation Vm31 (nM/min)") # mat k(66) = 161; Table S1 Vm31 = 1.6x10^2
     lkm31 <- fixed(log(9.96)); label("Km of Raf reactivation Km31 (nM)") # mat k(67) = 9.96; Table S1 Km31 = 9.96
     lksyn <- fixed(log(1.66)); label("Maximal VEGFR2 synthesis rate ksyn (nM/min)") # mat k(68) = 1.66; Table S1 ksyn = 1.7
     lkdeg <- fixed(log(0.01)); label("Degradation rate constant of unphosphorylated receptor species kdeg (1/min)") # mat k(69) = 0.01; Table S1 kdeg = 0.01; Table S3 kdeg = 0.01 for the sunitinib complexes
-    lkdeg2 <- fixed(log(0.1)); label("Degradation rate constant of the phosphorylated receptor dimer kdeg2 (1/min)") # mat k(70) = 0.1; Table S1 kdeg2 = 0.1
+    lkdeg_vegfr2_phosphorylated <- fixed(log(0.1)); label("Degradation rate constant of the phosphorylated receptor dimer kdeg2 (1/min)") # mat k(70) = 0.1; Table S1 kdeg2 = 0.1
     lklsyn <- fixed(log(0.00225)); label("VEGF synthesis rate in the tumor interstitium klsyn (nM/min)") # mat k(71) = 0.00225; Table S1 klsyn = 2.3x10-3
     lkpip2syn <- fixed(log(2.88)); label("PIP2 synthesis rate kPIP2syn (nM/min)") # mat k(72) = 2.88; Table S1 ksynpip2 = 2.9
     lkpip2deg <- fixed(log(0.00288)); label("PIP2 degradation rate constant kPIP2deg (1/min)") # mat k(73) = 0.00288; Table S1 Kdegpip2 = 2.9x10-3
     lkdegdag <- fixed(log(0.065)); label("DAG degradation rate constant kdegdag (1/min)") # mat k(74) = 0.065; Table S1 kdegdag = 6.5x10-2
     lkdegip3 <- fixed(log(4.8)); label("IP3 degradation rate constant kdegip3 (1/min)") # mat k(75) = 4.8; Table S1 kdegip3 = 4.8
-    lkh <- fixed(log(50)); label("pAkt concentration giving half-maximal inhibition of receptor synthesis kh (nM)") # mat k(76) = 50; Table S1 kh = 50
+    lic50_synthesis_vegfr2_akt <- fixed(log(50)); label("pAkt concentration giving half-maximal inhibition of receptor synthesis kh (nM)") # mat k(76) = 50; Table S1 kh = 50
     n_fb <- fixed(3); label("Hill coefficient of pAkt feedback on receptor synthesis n (unitless)") # mat k(77) = 3; Table S1 lists n as unitless without a printed value
 
     # ---- Constant enzyme abundances and tumor geometry (VEGFRModelDrugs.m; Table S1) ----
     shp1 <- fixed(100); label("SHP1 phosphatase concentration (nM)") # VEGFRModelDrugs.m SHP1 = 100; Table S1 rxn 7 SHP1 = 100
     pten <- fixed(100); label("PTEN phosphatase concentration (nM)") # VEGFRModelDrugs.m PTEN = 100; Table S1 rxn 9 PTEN = 100
     pp2a <- fixed(20); label("PP2A phosphatase concentration (nM)") # VEGFRModelDrugs.m PP2A = 20; Table S1 rxn 12 PP2A = 20
-    nf1 <- fixed(25); label("NF1 GTPase-activating protein concentration (nM)") # VEGFRModelDrugs.m NF1 = 25; Table S1 rxn 29 NF1 = 25
+    nf1_total <- fixed(25); label("NF1 GTPase-activating protein concentration (nM)") # VEGFRModelDrugs.m NF1 = 25; Table S1 rxn 29 NF1 = 25
     f_cell <- fixed(0.5); label("Fraction of tumor volume occupied by cells (unitless)") # VEGFRModelDrugs.m f = 0.5 (Vc = f x V_tumor, Ve = (1 - f) x V_tumor); Table S1 note Vc/Ve = 1
 
     # ---- Sunitinib PK (Table S4; VEGFRModelDrugs.m; Houk 2009) ----
@@ -306,10 +306,10 @@ Zhang_2014_sunitinib_vegfr_qsp <- function() {
 
   model({
     # Individual parameters (typical values; the model has no random effects)
-    k1f <- exp(lk1f)
+    kon_vegf_vegfr2 <- exp(lkon_vegf_vegfr2)
     k1r <- exp(lk1r)
     k2f <- exp(lk2f)
-    k2r <- exp(lk2r)
+    koff_vegfr2_dimer <- exp(lkoff_vegfr2_dimer)
     k3f <- exp(lk3f)
     k3r <- exp(lk3r)
     k4f <- exp(lk4f)
@@ -318,11 +318,11 @@ Zhang_2014_sunitinib_vegfr_qsp <- function() {
     kmpg <- exp(lkmpg)
     k6f <- exp(lk6f)
     k6r <- exp(lk6r)
-    k7 <- exp(lk7)
+    kcat_dephosphorylation_pi3k <- exp(lkcat_dephosphorylation_pi3k)
     km7 <- exp(lkm7)
-    k8 <- exp(lk8)
+    kcat_phosphorylation_pip2 <- exp(lkcat_phosphorylation_pip2)
     km8 <- exp(lkm8)
-    k9 <- exp(lk9)
+    kcat_dephosphorylation_pip3 <- exp(lkcat_dephosphorylation_pip3)
     km9 <- exp(lkm9)
     k10f <- exp(lk10f)
     k10r <- exp(lk10r)
@@ -338,11 +338,11 @@ Zhang_2014_sunitinib_vegfr_qsp <- function() {
     k15r <- exp(lk15r)
     k16f <- exp(lk16f)
     k16r <- exp(lk16r)
-    k17 <- exp(lk17)
+    kcat_phosphorylation_rkip <- exp(lkcat_phosphorylation_rkip)
     km17 <- exp(lkm17)
     vm18 <- exp(lvm18)
     km18 <- exp(lkm18)
-    k19 <- exp(lk19)
+    kcat_activation_raf <- exp(lkcat_activation_raf)
     km19 <- exp(lkm19)
     vm20 <- exp(lvm20)
     km20 <- exp(lkm20)
@@ -350,34 +350,34 @@ Zhang_2014_sunitinib_vegfr_qsp <- function() {
     km21 <- exp(lkm21)
     vm22 <- exp(lvm22)
     km22 <- exp(lkm22)
-    k23 <- exp(lk23)
+    kcat_phosphorylation_erk <- exp(lkcat_phosphorylation_erk)
     km23 <- exp(lkm23)
     vm24 <- exp(lvm24)
     km24 <- exp(lkm24)
-    k25 <- exp(lk25)
+    kcat_phosphorylation_rsk <- exp(lkcat_phosphorylation_rsk)
     km25 <- exp(lkm25)
-    k26 <- exp(lk26)
+    k_dephosphorylation_rsk <- exp(lk_dephosphorylation_rsk)
     k27f <- exp(lk27f)
     k27r <- exp(lk27r)
     km28 <- exp(lkm28)
     kcat_ras_activation <- exp(lkcat_ras_activation)
     k29 <- exp(lk29)
     km29 <- exp(lkm29)
-    k32 <- exp(lk32)
+    kcat_inactivation_pi3k <- exp(lkcat_inactivation_pi3k)
     km32 <- exp(lkm32)
-    k30 <- exp(lk30)
+    kcat_inactivation_raf <- exp(lkcat_inactivation_raf)
     km30 <- exp(lkm30)
     vm31 <- exp(lvm31)
     km31 <- exp(lkm31)
     ksyn <- exp(lksyn)
     kdeg <- exp(lkdeg)
-    kdeg2 <- exp(lkdeg2)
+    kdeg_vegfr2_phosphorylated <- exp(lkdeg_vegfr2_phosphorylated)
     klsyn <- exp(lklsyn)
     kpip2syn <- exp(lkpip2syn)
     kpip2deg <- exp(lkpip2deg)
     kdegdag <- exp(lkdegdag)
     kdegip3 <- exp(lkdegip3)
-    kh <- exp(lkh)
+    ic50_synthesis_vegfr2_akt <- exp(lic50_synthesis_vegfr2_akt)
 
     # Cell-to-extracellular volume ratio in the tumor (Vc / Ve)
     vc_ve <- f_cell / (1 - f_cell)
@@ -424,10 +424,10 @@ Zhang_2014_sunitinib_vegfr_qsp <- function() {
     Cc_plcginhibitor <- central_plcginhibitor
 
     # Reaction rates (nM/min; Table S1 reaction numbers; VEGFRModelDrugs.m)
-    v1f <- k1f * vr * vc_ve * vegf
+    v1f <- kon_vegf_vegfr2 * vr * vc_ve * vegf
     v1r <- k1r * vegf_vr
     v2f <- k2f * vegf_vr * vegf_vr
-    v2r <- k2r * vegf_vr2
+    v2r <- koff_vegfr2_dimer * vegf_vr2
     v3f <- k3f * vegf_vr2
     v3r <- k3r * vegf_vr2_p
     v4f <- k4f * vegf_vr2_p * plcg
@@ -436,10 +436,10 @@ Zhang_2014_sunitinib_vegfr_qsp <- function() {
     vpg <- kpg * vegf_vr2_p_plcg * pip2 / (pip2 + kmpg * (1 + Cc_plcginhibitor / ki_plcginhibitor))
     v6f <- k6f * vegf_vr2_p * pi3k
     v6r <- k6r * vegf_vr2_p_pi3k
-    v7 <- k7 * shp1 * pi3k_p / (pi3k_p + km7)
+    v7 <- kcat_dephosphorylation_pi3k * shp1 * pi3k_p / (pi3k_p + km7)
     # Buparlisib: competitive inhibition of PI3K-catalysed PIP2 phosphorylation
-    v8 <- k8 * vegf_vr2_p_pi3k * pip2 / (km8 * (1 + Cc_buparlisib / ki_buparlisib) + pip2)
-    v9 <- k9 * pten * pip3 / (km9 + pip3)
+    v8 <- kcat_phosphorylation_pip2 * vegf_vr2_p_pi3k * pip2 / (km8 * (1 + Cc_buparlisib / ki_buparlisib) + pip2)
+    v9 <- kcat_dephosphorylation_pip3 * pten * pip3 / (km9 + pip3)
     v10f <- k10f * pip3 * pdk
     v10r <- k10r * pip3_pdk
     v11f <- k11f * pip3 * akt
@@ -452,32 +452,32 @@ Zhang_2014_sunitinib_vegfr_qsp <- function() {
     v15r <- k15r * dag_rasgrp
     v16f <- k16f * raf * rkip
     v16r <- k16r * raf_rkip
-    v17 <- k17 * dag_pkc * rkip / (km17 + rkip)
+    v17 <- kcat_phosphorylation_rkip * dag_pkc * rkip / (km17 + rkip)
     v18 <- vm18 * rkip_p / (km18 + rkip_p)
-    v19 <- k19 * ras_gtp * raf / (km19 + raf)
+    v19 <- kcat_activation_raf * ras_gtp * raf / (km19 + raf)
     v20 <- vm20 * raf_p / (km20 + raf_p)
     v21 <- k21 * raf_p * mek / (km21 + mek)
     v22 <- vm22 * mek_p / (km22 + mek_p)
     # Selumetinib: non-competitive inhibition of ERK phosphorylation
-    v23 <- k23 * mek_p * erk / (1 + Cc_selumetinib / ki_selumetinib) / (km23 + erk)
+    v23 <- kcat_phosphorylation_erk * mek_p * erk / (1 + Cc_selumetinib / ki_selumetinib) / (km23 + erk)
     v24 <- vm24 * erk_p / (km24 + erk_p)
-    v25 <- k25 * erk_p * rsk / (km25 + rsk)
-    v26 <- k26 * rsk_p
+    v25 <- kcat_phosphorylation_rsk * erk_p * rsk / (km25 + rsk)
+    v26 <- k_dephosphorylation_rsk * rsk_p
     v27f <- k27f * vegf_vr2_p * grb2sos
     v27r <- k27r * vegf_vr2_p_grb2sos
     v28 <- kcat_ras_activation * (vegf_vr2_p_grb2sos + dag_rasgrp) * ras_gdp / (km28 + ras_gdp)
-    v29 <- k29 * nf1 * ras_gtp / (km29 + ras_gtp)
-    v30 <- k30 * rsk_p * raf / (km30 + raf)
+    v29 <- k29 * nf1_total * ras_gtp / (km29 + ras_gtp)
+    v30 <- kcat_inactivation_raf * rsk_p * raf / (km30 + raf)
     v31 <- vm31 * raf_i / (km31 + raf_i)
-    v32 <- k32 * pip3_akt_p * pi3k / (pi3k + km32)
+    v32 <- kcat_inactivation_pi3k * pip3_akt_p * pi3k / (pi3k + km32)
     vdip3 <- kdegip3 * ip3
     vddag <- kdegdag * dag
     vdr <- kdeg * vr
     vdrl <- kdeg * vegf_vr
     vdrl2 <- kdeg * vegf_vr2
-    vdrl2p <- kdeg2 * vegf_vr2_p
+    vdrl2p <- kdeg_vegfr2_phosphorylated * vegf_vr2_p
     # Receptor synthesis under pAkt negative feedback (Table S1 rxn 36)
-    v36 <- ksyn * (1 - pip3_akt_p^n_fb / (kh^n_fb + pip3_akt_p^n_fb))
+    v36 <- ksyn * (1 - pip3_akt_p^n_fb / (ic50_synthesis_vegfr2_akt^n_fb + pip3_akt_p^n_fb))
     vdegpip2 <- kpip2deg * pip2
     # Sunitinib binding to free, ligand-bound and dimerised receptor (Table S3)
     v69 <- kon * Cc * vr

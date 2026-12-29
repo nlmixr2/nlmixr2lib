@@ -86,7 +86,7 @@ The same information is available programmatically via
 | `lvregion` (mL) | log(0.5) | log(0.5) | Section 3.1.1 |
 | `ldcoef` (m^2/s) | log(4.69e-12) | log(9.78e-13) | Section 3.3; Table 4 |
 | `lhdl` (um) | log(3) | log(3) | Table 1 |
-| `rho` (g/cm^3) | 1.2 | 1.2 | Table 1 |
+| `density_particle` (g/cm^3) | 1.2 | 1.2 | Table 1 |
 | `sol` (mg/mL) | 0.00704 | 0.00704 | Table 1 |
 | `lfdepot`, `lfdepot_t1`, `lfdepot_t2` | log(1), log(0.83), log(0.72) | same | Table 6 |
 | `frac_bin1` ... `frac_bin12` | 0.02, 0.03, 0.05, 0.10 x 9 | same | Section 2.6.1 |

@@ -93,8 +93,8 @@ solve_rtol <- 1e-9
 ```{r param-table}
 ptab <- tibble::tribble(
   ~Parameter, ~`Mouse (in vivo)`, ~`Human (rescaled)`, ~Units, ~Source,
-  "r", "0.1321", "0.1321", "1/day", "Table 2, Fig 4B",
-  "l", "2.73e9", "5.6e9", "cells", "Table 2 / S1 sec 3",
+  "kgrow", "0.1321", "0.1321", "1/day", "Table 2, Fig 4B",
+  "popmax", "2.73e9", "5.6e9", "cells", "Table 2 / S1 sec 3",
   "beta", "25", "25", "1/day", "Table 2 (in vivo)",
   "kmInf (eta)", "9.04e5", "4.7e8", "cells", "Table 2 / S1 sec 3",
   "kkill", "0.2567", "0.2567", "1/day", "Table 2, Fig 4C-E",
@@ -201,7 +201,7 @@ protocol: a first intratumoral dose of `1e6` pfu, boosters of `1e8` pfu starting
 same `21.7 ug/mL` BiTE as the mouse experiment, out to the trial endpoint of
 T = 23 weeks (161 days). The initial tumour is the median 13 mm melanoma
 (`U(0) = 1.15e9` cells). The paper generates virtual patients by optimising the
-growth rate `r`, killing rate `k` and BiTE clearance `dB` per patient; here the
+growth rate `kgrow`, killing rate `k` and BiTE clearance `dB` per patient; here the
 typical-parameter trajectory is shown.
 
 ```{r human-sim}

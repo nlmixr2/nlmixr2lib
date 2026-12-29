@@ -99,7 +99,7 @@ Nielsen_2011_benzylpenicillin <- function() {
     # half-life (Table 1 dynamic-benzylpenicillin column); override
     # via params = list(ke = ...) for a different half-life or set
     # to 0 for a static-concentration simulation.
-    lke <- fixed(log(log(2) / 1.0))
+    lkel <- fixed(log(log(2) / 1.0))
     label("Log in vitro kinetic-system elimination rate ke; default ln(2)/1.0 = human half-life; override per experiment (1/h)")  # Table 1: simulated human half-life for benzylpenicillin = 1.0 h
 
     # =============================================================
@@ -150,7 +150,7 @@ Nielsen_2011_benzylpenicillin <- function() {
     kgrow <- exp(lkgrow)
     kdeath  <- exp(lkdeath)
     bmax    <- exp(lbmax)
-    ke      <- exp(lke)
+    kel      <- exp(lkel)
     emax    <- exp(lemax)
     ec50    <- exp(lec50)
     hill    <- exp(lhill)
@@ -181,7 +181,7 @@ Nielsen_2011_benzylpenicillin <- function() {
     # Drug compartment (central holds concentration in mg/L; ke
     # captures the in vitro kinetic-system flow rate, kdeg the
     # in-broth degradation).
-    d/dt(central) <- -ke * central - kdeg * central
+    d/dt(central) <- -kel * central - kdeg * central
 
     # Effect compartment (Eq 2): first-order rate constant ke0
     # connects central to effect without affecting central mass

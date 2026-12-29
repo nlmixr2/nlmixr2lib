@@ -34,7 +34,7 @@ Tan_2025_adomeglivant_igrh <- function() {
     sprintf("hba_n%02d", 1:12),
     sprintf("hba_g%02d", 1:12)
   )
-  paper_specific_parameters <- c("llsp")
+  paper_specific_parameters <- c("llsp", "lk_glycation")
 
   rbcNon <- list(analyte = "non-glycated hemoglobin", units = "g/L", specimen = "blood cell", verified = TRUE)
   rbcGly <- list(analyte = "glycated hemoglobin (HbA1c)", units = "g/L", specimen = "blood cell", verified = TRUE)
@@ -51,7 +51,7 @@ Tan_2025_adomeglivant_igrh <- function() {
   covariateData <- list(
     WT = list(
       description = "Baseline body weight",
-      units = "kg",
+      units = "k_glycation",
       type = "continuous",
       reference_category = NULL,
       notes = "Time-fixed baseline value; reference 70 kg (Table S2 footnotes c/d). Exponential effect on CL/F, power effect on V/F.",
@@ -94,13 +94,13 @@ Tan_2025_adomeglivant_igrh <- function() {
     # ---- Average glucose turnover (Table S6) ----
     lrbase_glucose <- log(10.1); label("Baseline average glucose AG0 (mmol/L)") # Table S6 AG0 = 10.1
     lkout_glucose <- log(0.164); label("First-order loss rate constant of average glucose KOUTG (1/h)") # Table S6 KOUTG = 0.164
-    plac <- 0.122; label("Fractional placebo inhibition of the glucose input PLAC (fraction)") # Table S6 PLAC = 0.122
+    iplac <- 0.122; label("Fractional placebo inhibition of the glucose input PLAC (fraction)") # Table S6 PLAC = 0.122
     limax <- log(0.151); label("Maximal fractional inhibition of the glucose input IMAX (fraction)") # Table S6 IMAX = 0.151
     lic50 <- log(1450); label("Adomeglivant concentration at half-maximal inhibition IC50 (ug/L)") # Table S6 IC50 = 1450
 
     # ---- Red blood cell / HbA1c model (Table S6) ----
     lkin_hb <- fixed(log(1.2)); label("Zero-order release constant of RBC hemoglobin KINHB (g/L/day)") # Table S6 KINHB = 1.2 Fixed (footnote c: sensitivity analysis)
-    lkg <- log(6.76e-6); label("Glycosylation rate constant KGL (1/day/(mg/dL))") # Table S6 KGL = 6.76 x 10^-6
+    lk_glycation <- log(6.76e-6); label("Glycosylation rate constant KGL (1/day/(mg/dL))") # Table S6 KGL = 6.76 x 10^-6
     lmtt_rbc <- fixed(log(120)); label("Red blood cell lifespan LS at the reference average glucose 149 mg/dL (day)") # Table S6 LS = 120 Fixed (footnote d: physiological value)
     llsp <- log(7.12); label("Red blood cell precursor lifespan LSP (day)") # Table S6 LSP = 7.12
     # Table S6 reports GAMMA = 0.427 as the exponent of (reference AG / AG);
@@ -119,7 +119,7 @@ Tan_2025_adomeglivant_igrh <- function() {
     etalrbase_glucose ~ log(1 + 0.185^2) # Table S6 AG0 IIV 18.5 %CV (exponential)
     # Table S6 footnote b: additive IIV on PLAC, CV% = 100 * sqrt(OMEGA) / THETA,
     # so OMEGA = (CV * THETA)^2.
-    etaplac ~ (0.393 * 0.122)^2 # Table S6 PLAC IIV 39.3 %CV (additive)
+    etaiplac ~ (0.393 * 0.122)^2 # Table S6 PLAC IIV 39.3 %CV (additive)
     etallsp ~ log(1 + 0.523^2) # Table S6 LSP IIV 52.3 %CV (exponential)
 
     # ---- Residual error ----
@@ -143,7 +143,7 @@ Tan_2025_adomeglivant_igrh <- function() {
     rbase_glucose <- exp(lrbase_glucose + etalrbase_glucose)
     kout_glucose <- exp(lkout_glucose)
     kin_glucose <- kout_glucose * rbase_glucose
-    plac_i <- plac + etaplac
+    plac_i <- iplac + etaiplac
     imax <- exp(limax)
     ic50 <- exp(lic50)
     inh_drug <- imax * Cc / (ic50 + Cc)
@@ -158,20 +158,20 @@ Tan_2025_adomeglivant_igrh <- function() {
     ag_ref <- 149
     nc <- 12
     kin_hb <- exp(lkin_hb) / 24
-    kg <- exp(lkg)
+    k_glycation <- exp(lk_glycation)
     mtt_rbc <- exp(lmtt_rbc)
     lsp <- exp(llsp + etallsp)
 
     cag <- glucose * mmoll_to_mgdl
     kls <- nc / (mtt_rbc * (cag / ag_ref)^gamma_ls * 24)
-    glyc <- kg * cag / 24
-    prec <- exp(-kg * cag * lsp)
+    glyc <- k_glycation * cag / 24
+    prec <- exp(-k_glycation * cag * lsp)
 
     # Steady state at the baseline average glucose.
     cag0 <- rbase_glucose * mmoll_to_mgdl
     kls0 <- nc / (mtt_rbc * (cag0 / ag_ref)^gamma_ls * 24)
-    glyc0 <- kg * cag0 / 24
-    prec0 <- exp(-kg * cag0 * lsp)
+    glyc0 <- k_glycation * cag0 / 24
+    prec0 <- exp(-k_glycation * cag0 * lsp)
     rho0 <- kls0 / (kls0 + glyc0)
     ic_n01 <- prec0 * kin_hb / (kls0 + glyc0)
     ic_n02 <- ic_n01 * rho0

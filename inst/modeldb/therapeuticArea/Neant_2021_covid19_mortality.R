@@ -51,7 +51,9 @@ Neant_2021_covid19_mortality <- function() {
     "lphi_agege65",
     "lTinf",
     "T0",
-    "llambda_os"
+    "llambda_os",
+    "lk_eclipse_infected",
+    "f_virus_infectious"
   )
 
   units <- list(
@@ -198,7 +200,7 @@ Neant_2021_covid19_mortality <- function() {
     label("Maximal antigen-driven immune clearance of infected cells phi, age < 65 years (1/day)") # Table 2 Model F: phi age(<65) = 0.92 1/day (RSE 8.67%)
     lphi_agege65 <- log(0.65)
     label("Maximal antigen-driven immune clearance of infected cells phi, age >= 65 years (1/day)") # Table 2 Model F: phi age(>=65) = 0.65 1/day (RSE 23.3%)
-    ltheta <- log(70)
+    lec50_kill_effector <- log(70)
     label("Immune-effector level giving half-maximal clearance theta (unitless)") # Table 2 Model F: theta = 70 F.mL^-1 (RSE 80.8%)
     lTinf <- log(4.8)
     label("Time from infection to symptom onset Tinf (day)") # Table 2 Model F: Tinf = 4.8 days (RSE 3.2%)
@@ -206,13 +208,13 @@ Neant_2021_covid19_mortality <- function() {
     # Viral-kinetic constants held at literature / assumption values
     # (Methods, 'Assumptions on parameter values'; Fig. S7 caption gives the
     # reference model k = 4 d^-1, c = 10 d^-1).
-    lk <- fixed(log(4))
+    lk_eclipse_infected <- fixed(log(4))
     label("Eclipse-to-productive transition rate k (1/day)") # Methods / Fig. S7: reference model k = 4 1/day
     lc <- fixed(log(10))
     label("Virion clearance rate c (1/day)") # Methods: c fixed to 10 1/day
     ldf <- fixed(log(0.4))
     label("Immune-effector decay rate df (1/day)") # Methods: df fixed to 0.4 1/day
-    mu <- fixed(1e-4)
+    f_virus_infectious <- fixed(1e-4)
     label("Fraction of produced virions that are infectious mu (fraction)") # Methods: mu fixed to 10^-4
     T0 <- fixed(1.33e5)
     label("Target-cell density at infection T0 (cells/mL)") # Methods: T0 fixed to 1.33e5 cells/mL (4e8 URT cells / 30 mL * 1% ACE2+)
@@ -252,9 +254,9 @@ Neant_2021_covid19_mortality <- function() {
     pT0 <- exp(lpT0 + etalpT0)
     delta <- exp(ldelta + etaldelta)
     phi <- exp(lphi_agelt65 * (1 - AGE_GE65) + lphi_agege65 * AGE_GE65 + etalphi)
-    theta <- exp(ltheta)
+    ec50_kill_effector <- exp(lec50_kill_effector)
     Tinf <- exp(lTinf + etalTinf)
-    k <- exp(lk)
+    k_eclipse_infected <- exp(lk_eclipse_infected)
     c <- exp(lc)
     dfimm <- exp(ldf)
 
@@ -265,10 +267,10 @@ Neant_2021_covid19_mortality <- function() {
     # the productively infected cells are cleared at delta plus the saturable
     # immune term phi * immune / (immune + theta).
     d/dt(target) <- -beta * virus * target
-    d/dt(eclipse) <- beta * virus * target - k * eclipse
-    d/dt(infected) <- k * eclipse - delta * infected - phi * immune / (immune + theta) * infected
-    d/dt(virus) <- mu * p * infected - c * virus
-    d/dt(virus_ni) <- (1 - mu) * p * infected - c * virus_ni
+    d/dt(eclipse) <- beta * virus * target - k_eclipse_infected * eclipse
+    d/dt(infected) <- k_eclipse_infected * eclipse - delta * infected - phi * immune / (immune + ec50_kill_effector) * infected
+    d/dt(virus) <- f_virus_infectious * p * infected - c * virus
+    d/dt(virus_ni) <- (1 - f_virus_infectious) * p * infected - c * virus_ni
     # Equation 3: immune effector stimulated by infected cells, decays at df.
     d/dt(immune) <- infected - dfimm * immune
 
@@ -290,7 +292,7 @@ Neant_2021_covid19_mortality <- function() {
     # Instantaneous loss rate of productively infected cells (Fig. 3B): the
     # baseline delta plus the saturable antigen-driven term. Ranges from delta
     # (low antigen) to delta + phi (maximal immune effect at peak infection).
-    loss_rate <- delta + phi * immune / (immune + theta)
+    loss_rate <- delta + phi * immune / (immune + ec50_kill_effector)
 
     # Joint overall-survival hazard (Table 2 Model F). hi(t) = lambda *
     # exp(sum gamma_j z_ij + nu * log10 V(t)). The baseline rate lambda is

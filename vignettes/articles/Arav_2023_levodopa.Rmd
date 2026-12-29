@@ -75,7 +75,7 @@ str(rxode2::rxode(readModelDb("Arav_2023_levodopa"))$population)
 | Duration of the emptying stop `dur_ge_lag` | 0.5 h | Eq. 3; Table 1 'Lag duration' |
 | Tablet gastric residence `tres_stomach` | 1 (healthy) / 1.5 (PD) h | Eqs. 2, 4; Table 1 'Stomach residence time' |
 | Tablet position `usi * (tad - tres_stomach)` | | Eq. 5 |
-| SI length `lsi`, radius `rsi` | 282 cm, 2.5 cm | Table 1 |
+| SI length `length_small_intestine`, radius `rsi` | 282 cm, 2.5 cm | Table 1 |
 | Transit velocity `usi`, dispersion `dsi` | 94 cm/h, 1800 cm^2/h | Eq. 6; Table 1 |
 | Pylorus inflow = gastric emptying | | Eq. 7 |
 | Ileocecal outflow `uout * C`, `uout` = 0 until `tcecum` | `tcecum` = 5.5 (healthy) / 6 (PD) h | Eq. 8; Table 1 'SI emptying time' |

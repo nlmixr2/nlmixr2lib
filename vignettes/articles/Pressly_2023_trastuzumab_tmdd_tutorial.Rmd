@@ -153,9 +153,9 @@ below collect them.
 | `lclint` | 0.01751 L/h | 2-4 | Table S2 'CLint' |
 | `lc_fcrn_t` | 40,000 nM | 3-4 | Table S2 'FcRn' |
 | `lkon_fcrn`, `lkoff_fcrn` | 1 1/(nM h), 774 1/h | 3-4 | Table S2 'kon,F', 'koff,F' |
-| `fr`, `lkrec` | 0.715, 16.7 1/h | 3-4 | Table S2 'FR', 'krc' (Simcyp V21) |
+| `f_recycling_vascular`, `lk_recycling_fcrn` | 0.715, 16.7 1/h | 3-4 | Table S2 'FR', 'krc' (Simcyp V21) |
 | `lksyn_mem`, `lkdeg_mem`, `lkint_mem` | 0.83 nM/h, 0.1 1/h, 0.1 1/h | 4 | Table S2 'ksyn,m', 'kdeg,m', 'kint,m' |
-| `lksh`, `lkdeg_shed`, `lkint_shed` | 0.138, 0.1, 0.01 1/h | 4 | Table S2 'ksh', 'kdeg,sh', 'kint,sh' |
+| `lk_shedding_target`, `lkdeg_shed`, `lkint_shed` | 0.138, 0.1, 0.01 1/h | 4 | Table S2 'ksh', 'kdeg,sh', 'kint,sh' |
 | `llambda_shed`, `alpha_shed` | 0.01 1/h, 0 | 4 | Table S2 'lambda', 'alpha' |
 
 # The authors' simulation code differs from the printed model
@@ -185,13 +185,13 @@ by `ini()` and `model()` overrides, wherever a figure is compared.
 # Deposited-code configurations (Data S1). Model 2's code equals the printed model.
 code_m1 <- m1 |> rxode2::ini(kel = 0.004)
 code_m3 <- m3 |>
-  rxode2::ini(fr = 0.5, lkoff_fcrn = log(773), sigma_l = 0.19) |>
+  rxode2::ini(f_recycling_vascular = 0.5, lkoff_fcrn = log(773), sigma_l = 0.19) |>
   rxode2::model(
     d/dt(endosome) <- kup * tissue_vasc + delta_kup * kup * tissue_isf - clint * lig_e -
-      krec * lig_e_bound * v_endosome
+      k_recycling_fcrn * lig_e_bound * v_endosome
   )
 code_m4 <- m4 |>
-  rxode2::ini(fr = 0.5, lkoff_fcrn = log(773), sigma_l = 0.19) |>
+  rxode2::ini(f_recycling_vascular = 0.5, lkoff_fcrn = log(773), sigma_l = 0.19) |>
   rxode2::model(
     d/dt(target) <- lambda_shed * target_isf * v_endosome / vc - kdeg * target -
       kon * lig_p * target + koff * complex
@@ -205,8 +205,8 @@ fig9_m3 <- code_m3 |> rxode2::model(target(0) <- 3.5)
 
 # Figure 9e-g adjustments (caption values; tmdd*_data_impulse_opt.m).
 fig9_m2_adj <- fig9_m2 |> rxode2::ini(lkup = log(0.00536))
-fig9_m3_adj <- fig9_m3 |> rxode2::ini(lkrec = log(1.7), lksyn = log(1))
-fig9_m4_adj <- code_m4 |> rxode2::ini(lkrec = log(3.13), llambda_shed = log(0.5), lkup = log(0.0298 * 1.7))
+fig9_m3_adj <- fig9_m3 |> rxode2::ini(lk_recycling_fcrn = log(1.7), lksyn = log(1))
+fig9_m4_adj <- code_m4 |> rxode2::ini(lk_recycling_fcrn = log(3.13), llambda_shed = log(0.5), lkup = log(0.0298 * 1.7))
 
 tight <- list(rtol = 1e-8, atol = 1e-10, maxsteps = 1e6, returnType = "data.frame")
 solve_tight <- function(mod, ev) do.call(rxode2::rxSolve, c(list(mod, ev), tight))

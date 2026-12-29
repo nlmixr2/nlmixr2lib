@@ -51,8 +51,8 @@ Kumar_2024_mAb_popPBPK_sc <- function() {
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
     "lclup",
-    "lksc",
-    "lslu"
+    "lkdeg_subcutaneous",
+    "lfold_uptake_subcutaneous_lymph"
   )
 
   compartmentData <- list(
@@ -224,9 +224,9 @@ Kumar_2024_mAb_popPBPK_sc <- function() {
     label("Pinocytosis rate per unit endosomal volume CLup (L/h/L)") # Suppl Table S2, 0.32 (RSE 5.6%)
     lkdeg <- log(26.1)
     label("Endosomal degradation rate of FcRn-unbound mAb kdeg (1/h)") # Suppl Table S2, 26.1 (RSE 11%)
-    lksc <- log(0.0015)
+    lkdeg_subcutaneous <- log(0.0015)
     label("First-order local degradation rate at the SC injection site kSC (1/h)") # Suppl Table S2, 0.0015 (RSE 66%)
-    lslu <- log(0.54)
+    lfold_uptake_subcutaneous_lymph <- log(0.54)
     label("Scaling factor on lymphatic uptake from SC interstitium S_LU (unitless)") # Suppl Table S2, 0.54 (RSE 14%)
 
     # --- Inherited and FIXED from Shah and Betts 2012 ---
@@ -247,15 +247,15 @@ Kumar_2024_mAb_popPBPK_sc <- function() {
     # effects; nlmixr2 takes the VARIANCE, so each is squared here.
     etalclup ~ 0.5329 # omega_CLup = 73% (RSE 3.2%); 0.73^2
     etalkdeg ~ 0.2116 # omega_kdeg = 46% (RSE 17.6%); 0.46^2
-    etalksc ~ 3.7249 # omega_kSC = 193% (RSE 24.7%); 1.93^2
-    etalslu ~ 0.2401 # omega_S_LU = 49% (RSE 21.1%); 0.49^2
+    etalkdeg_subcutaneous ~ 3.7249 # omega_kSC = 193% (RSE 24.7%); 1.93^2
+    etalfold_uptake_subcutaneous_lymph ~ 0.2401 # omega_S_LU = 49% (RSE 21.1%); 0.49^2
   })
 
   model({
     clup_pv <- exp(lclup + etalclup)
     kdeg <- exp(lkdeg + etalkdeg)
-    ksc <- exp(lksc + etalksc)
-    s_lu <- exp(lslu + etalslu)
+    kdeg_subcutaneous <- exp(lkdeg_subcutaneous + etalkdeg_subcutaneous)
+    s_lu <- exp(lfold_uptake_subcutaneous_lymph + etalfold_uptake_subcutaneous_lymph)
     fcrn_M <- exp(lfcrn)
     kon_M <- exp(lkon)
     koff <- exp(lkoff)
@@ -609,7 +609,7 @@ Kumar_2024_mAb_popPBPK_sc <- function() {
       sc_to_lymph -
       clu_sc * cis_sc +
       clu_sc * (1 - fr) * ceb_sc -
-      ksc * is_subcutaneous
+      kdeg_subcutaneous * is_subcutaneous
     d/dt(is_adipose) <- (1 - sv_ad) * l_ad * cv_ad - (1 - sigis) * l_ad * cis_ad - clu_ad * cis_ad + clu_ad * (1 - fr) * ceb_ad
     d/dt(is_bone) <- (1 - sv_bo) * l_bo * cv_bo - (1 - sigis) * l_bo * cis_bo - clu_bo * cis_bo + clu_bo * (1 - fr) * ceb_bo
     d/dt(is_brain) <- (1 - sv_br) * l_br * cv_br - (1 - sigis) * l_br * cis_br - clu_br * cis_br + clu_br * (1 - fr) * ceb_br

@@ -18,7 +18,7 @@ Patel_2025_radamts13_rtte_thrombocytopenia <- function() {
 
   # `etallambda0` carries the between-subject variability on a paper-
   # mechanistic log-hazard baseline rather than on a PK structural parameter.
-  paper_specific_etas <- c("etallambda0")
+  paper_specific_etas <- c("etalhaz_base")
 
   units <- list(
     time = "day",
@@ -26,7 +26,7 @@ Patel_2025_radamts13_rtte_thrombocytopenia <- function() {
     concentration = "probability (the model output `sur` is the thrombocytopenia-event-free survival probability, not a drug concentration; the CAV covariate is in IU/mL)"
   )
 
-  paper_specific_parameters <- c("llambda0")
+  paper_specific_parameters <- c("lhaz_base")
 
   compartmentData <- list(
     cumhaz = list(
@@ -71,7 +71,7 @@ Patel_2025_radamts13_rtte_thrombocytopenia <- function() {
     # LDH-endpoint parameters, exp(-hazard * 183) and exp(-hazard * 365)
     # reproduce every Table S8b event-free probability at Month 6 and Month 12
     # to within 0.0008, which fixes the time unit unambiguously.
-    llambda0 <- log(0.0349); label("Log baseline thrombocytopenia hazard at zero ADAMTS13 activity (events/day)")  # Table S6, repeated time-to-event, Thrombocytopenia: Lambda0 = 0.0349 (95% CI 0.0108, 0.116)
+    lhaz_base <- log(0.0349); label("Log baseline thrombocytopenia hazard at zero ADAMTS13 activity (events/day)")  # Table S6, repeated time-to-event, Thrombocytopenia: Lambda0 = 0.0349 (95% CI 0.0108, 0.116)
 
     # ---- Sigmoid Emax drug effect, on the log-hazard scale ----
     # Emax is negative because it reduces the hazard. Its magnitude is
@@ -90,7 +90,7 @@ Patel_2025_radamts13_rtte_thrombocytopenia <- function() {
     # variation (CV%) derived from the standard deviation of the random effect
     # (eta_i) as (100 x (exp(omega^2)-1)^0.5)". Inverting that note:
     #   omega^2 = log(1 + 1.41^2) = 1.0946377
-    etallambda0 ~ 1.0946377  # Table S6, repeated time-to-event, Thrombocytopenia: IIV Lambda0 = 141% (95% CI 82.5, 178); converted via the table note
+    etalhaz_base ~ 1.0946377  # Table S6, repeated time-to-event, Thrombocytopenia: IIV Lambda0 = 141% (95% CI 82.5, 178); converted via the table note
 
     # No residual error. As a parametric hazard model the likelihood is the
     # survival / event density itself, not an observation-error model;
@@ -99,7 +99,7 @@ Patel_2025_radamts13_rtte_thrombocytopenia <- function() {
 
   model({
     # 1. Subject-specific baseline hazard at zero ADAMTS13 activity.
-    lambda0 <- exp(llambda0 + etallambda0)
+    haz_base <- exp(lhaz_base + etalhaz_base)
 
     # 2. Sigmoid Emax inhibition. CAV = 0 gives drug = 0 exactly
     #    (0^gamma = 0), collapsing the hazard to lambda0.
@@ -108,7 +108,7 @@ Patel_2025_radamts13_rtte_thrombocytopenia <- function() {
     # 3. Instantaneous hazard, events/day. The drug term acts on the log-
     #    hazard scale per Supplementary Methods S1:
     #      log h(t) = log(lambda0) + emax_haz * drug
-    hazard <- lambda0 * exp(emax_haz * drug)
+    hazard <- haz_base * exp(emax_haz * drug)
 
     # 4. Cumulative hazard and event-free survival.
     d/dt(cumhaz) <- hazard

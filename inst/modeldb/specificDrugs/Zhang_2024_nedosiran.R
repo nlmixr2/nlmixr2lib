@@ -127,8 +127,8 @@ Zhang_2024_nedosiran <- function() {
     # that the paper estimated it on a bounded scale too.
     # ==========================================================================
     logitffo <- qlogis(0.698) ; label("Logit of FR1, the fraction of dose absorbed via the slow pathway (unitless)")  # Table 1: FR1 = 69.80% (%RSE 1.3)
-    lka1     <- log(0.22)     ; label("Slow-pathway transit rate constant ka1 at 70 kg, non-PH1 (1/h)")                  # Table 1: ka1 = 0.22 1/h (%RSE 4.9)
-    lka2     <- log(16.7)     ; label("Fast-pathway transit rate constant ka2 at 70 kg (1/h)")                           # Table 1: ka2 = 16.7 1/h (%RSE 2.5)
+    lktr     <- log(0.22)     ; label("Slow-pathway transit rate constant ka1 at 70 kg, non-PH1 (1/h)")                  # Table 1: ka1 = 0.22 1/h (%RSE 4.9)
+    lktr_depot2     <- log(16.7)     ; label("Fast-pathway transit rate constant ka2 at 70 kg (1/h)")                           # Table 1: ka2 = 16.7 1/h (%RSE 2.5)
 
     # ==========================================================================
     # Covariate effects -- Zhang 2024 Table 1.
@@ -138,7 +138,7 @@ Zhang_2024_nedosiran <- function() {
     cov_crcl_cl     <- 0.87        ; label("Exponent for eGFR on CL/F, normalised to 90 mL/min/1.73 m^2 (unitless)")  # Table 1: 0.87 (%RSE 17.5)
     cov_crcl_vc     <- 0.19        ; label("Exponent for eGFR on Vc/F, normalised to 90 mL/min/1.73 m^2 (unitless)")  # Table 1: 0.19 (%RSE 18.0)
     cov_wt_ka       <- 0.83        ; label("Allometric exponent for WT on ka1 and ka2 (unitless)")             # Table 1: "Exponent for WT on ka1 and ka2" = 0.83 (%RSE 11.5)
-    cov_dis_ph1_ka1 <- 1.54        ; label("Multiplicative effect of PH1 disease status on ka1 (unitless)")    # Table 1: "Covariate effect of PH1 on ka1" = 1.54 (%RSE 7.8)
+    cov_dis_ph1_ktr <- 1.54        ; label("Multiplicative effect of PH1 disease status on ka1 (unitless)")    # Table 1: "Covariate effect of PH1 on ka1" = 1.54 (%RSE 7.8)
 
     # ==========================================================================
     # Pharmacodynamics -- Zhang 2024 Table 2 (POP-PKPD model parameter
@@ -179,8 +179,8 @@ Zhang_2024_nedosiran <- function() {
     # vignette's "Recovering the variability scale" section.
     # ==========================================================================
     etalvc      ~ 0.271^2   # Table 1: BSV Vc/F  = 27.1 %CV (%RSE 11.1, shrinkage 20.6%)
-    etalka1     ~ 0.421^2   # Table 1: BSV ka1   = 42.1 %CV (%RSE  9.5, shrinkage 16.3%)
-    etalka2     ~ 0.276^2   # Table 1: BSV ka2   = 27.6 %CV (%RSE  7.5, shrinkage 13.3%)
+    etalktr     ~ 0.421^2   # Table 1: BSV ka1   = 42.1 %CV (%RSE  9.5, shrinkage 16.3%)
+    etalktr_depot2     ~ 0.276^2   # Table 1: BSV ka2   = 27.6 %CV (%RSE  7.5, shrinkage 13.3%)
     etalvmax    ~ 0.353^2   # Table 1: BSV Vmax  = 35.3 %CV (%RSE 14.8, shrinkage  9.2%)
 
     # Table 1: BSV FR1 = 0.35 "(additive)" (%RSE 12.6, shrinkage 30.2%). Read as
@@ -233,8 +233,8 @@ Zhang_2024_nedosiran <- function() {
     #    ffo is FR1, the slow-pathway dose fraction; 1 - ffo goes to the fast
     #    pathway (Figure 3).
     # ------------------------------------------------------------------------
-    ka1 <- exp(lka1 + etalka1) * (WT / 70)^cov_wt_ka * cov_dis_ph1_ka1^DIS_PH1
-    ka2 <- exp(lka2 + etalka2) * (WT / 70)^cov_wt_ka
+    ktr <- exp(lktr + etalktr) * (WT / 70)^cov_wt_ka * cov_dis_ph1_ktr^DIS_PH1
+    ktr_depot2 <- exp(lktr_depot2 + etalktr_depot2) * (WT / 70)^cov_wt_ka
     ffo <- expit(logitffo + etalogitffo)
 
     # ------------------------------------------------------------------------
@@ -274,15 +274,15 @@ Zhang_2024_nedosiran <- function() {
     #    Central eliminates in parallel by linear CL/F and by a
     #    Michaelis-Menten pathway (liver ASGPR-mediated uptake, Discussion).
     # ------------------------------------------------------------------------
-    d/dt(depot1)      <- -ka1 * depot1
-    d/dt(transit1)    <-  ka1 * depot1 - ka1 * transit1
+    d/dt(depot1)      <- -ktr * depot1
+    d/dt(transit1)    <-  ktr * depot1 - ktr * transit1
 
-    d/dt(depot2)      <- -ka2 * depot2
-    d/dt(transit2)    <-  ka2 * depot2   - ka2 * transit2
-    d/dt(transit3)    <-  ka2 * transit2 - ka2 * transit3
-    d/dt(transit4)    <-  ka2 * transit3 - ka2 * transit4
+    d/dt(depot2)      <- -ktr_depot2 * depot2
+    d/dt(transit2)    <-  ktr_depot2 * depot2   - ktr_depot2 * transit2
+    d/dt(transit3)    <-  ktr_depot2 * transit2 - ktr_depot2 * transit3
+    d/dt(transit4)    <-  ktr_depot2 * transit3 - ktr_depot2 * transit4
 
-    d/dt(central)     <-  ka1 * transit1 + ka2 * transit4 -
+    d/dt(central)     <-  ktr * transit1 + ktr_depot2 * transit4 -
                           kel * central - k12 * central + k21 * peripheral1 -
                           vmax * Cc / (km + Cc)
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1

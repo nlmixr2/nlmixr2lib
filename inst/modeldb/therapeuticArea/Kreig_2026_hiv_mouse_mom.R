@@ -42,7 +42,7 @@ Kreig_2026_hiv_mouse_mom <- function() {
   paper_specific_parameters <- c(
     "lmu_m",
     "logitfphase1",
-    "lv0"
+    "lvirus0"
   )
 
   population <- list(
@@ -67,7 +67,7 @@ Kreig_2026_hiv_mouse_mom <- function() {
     logitfphase1 <- qlogis(0.999); label("Fraction A of the initial viral load decaying in the first (fast) phase; logit scale (unitless)") # Table 1 biphasic MOM 'A' = 0.999 (0.999, 1)
     ldelta <- log(4.0); label("First-phase decay rate delta, loss rate of short-lived infected cells (1/week)") # Table 1 biphasic MOM 'delta (/week)' = 4.0 (3.7, 4.3); t1/2 = log(2)/delta = 1.2 days
     lmu_m <- log(0.000224); label("Second-phase decay rate mu_M, loss rate of long-lived infected cells (1/week)") # Table 1 biphasic MOM 'mu_M (/week)' = 0.000224 (0, 3.28e+43); t1/2 = 3094 weeks
-    lv0 <- log(10^4.8); label("Viral load at the start of therapy V0 (copies/mL)") # Table 1 biphasic MOM 'V0' = 4.8 (4.6, 4.9) log10 copies/mL
+    lvirus0 <- log(10^4.8); label("Viral load at the start of therapy V0 (copies/mL)") # Table 1 biphasic MOM 'V0' = 4.8 (4.6, 4.9) log10 copies/mL
 
     addSd <- fixed(0); label("Additive residual SD on log10 viral load; not reported (log10 copies/mL)") # Methods 'Data fitting' constant error model on log10 VL; SD not reported
   })
@@ -76,11 +76,11 @@ Kreig_2026_hiv_mouse_mom <- function() {
     fphase1 <- expit(logitfphase1)
     delta <- exp(ldelta)
     mu_m <- exp(lmu_m)
-    v0 <- exp(lv0)
+    virus0 <- exp(lvirus0)
 
     # Methods 'Model': V(t) = V0 * (A exp(-delta t) + (1 - A) exp(-mu_M t)),
     # the eps = 1, large-c limit of the T*/M*/V system (B = 1 - A).
-    viral_load <- v0 * (fphase1 * exp(-delta * t) + (1 - fphase1) * exp(-mu_m * t))
+    viral_load <- virus0 * (fphase1 * exp(-delta * t) + (1 - fphase1) * exp(-mu_m * t))
     log10_viral_load <- log10(viral_load)
     log10_viral_load ~ add(addSd)
   })

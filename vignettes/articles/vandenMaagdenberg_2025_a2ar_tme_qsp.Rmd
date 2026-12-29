@@ -99,7 +99,7 @@ in-file comment naming its source. The table below collects them.
 | `beff` | 0.001 1/(day*cell) | SI Table S5 `beff` |
 | `r_tumor` | 0.5217 1/day | SI Table S5 `r` (printed as 0.522) |
 | `kln` | 209.674 cells/day | SI Table S5 `kLn` |
-| `tsl` | 4.5558 uL/day | SI Table S5 `sL` |
+| `ec50_antigen_infiltration` | 4.5558 uL/day | SI Table S5 `sL` |
 | `kp_pdl1` | 1279.917 cells | SI Table S5 `Kp` |
 | `kado_tumor` | 80 uL | SI Table S5 `Kado` |
 | `ic50_a2ar` | 1.8232 | SI Table S5 `IC50` (printed as 1.823) |

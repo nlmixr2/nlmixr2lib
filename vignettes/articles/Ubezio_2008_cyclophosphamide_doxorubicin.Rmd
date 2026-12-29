@@ -86,7 +86,7 @@ natural-log volume.
 |---|---|---|
 | Model equations (growth, kill, dying stages, resistance) | -- | Appendix 1 and 2; Figure 1 |
 | `lrbase_tumor` (V0) | log(182.83) cm^3 | Additional file 1, sheets 'data' and 'growth': start volume 182.83 cm^3 (measured 179.59) |
-| `ltd` (Td) | log(30) day, fixed | Additional file 1, sheet 'growth'; Appendix 2 grid (30, 150, 10000) |
+| `ltdoubling_tumor` (Td) | log(30) day, fixed | Additional file 1, sheet 'growth'; Appendix 2 grid (30, 150, 10000) |
 | `lt_cell_cycle` (Tc) | log(8) day, fixed | Additional file 1, sheet 'growth'; Appendix 2 grid (2, 5, 8) |
 | `growth_fraction` (GF) | 0.37, fixed | Additional file 1, sheet 'growth'; Methods: GF from %Ki67+ |
 | `kqp` (gamma) | 0, fixed | Additional file 1, sheet 'growth'; Appendix 2 grid (0, 0.01) |
@@ -112,15 +112,15 @@ program itself prints for patient 6B (sheet 'effect', the daily total of
 live and dying cells, and the resistant cells).
 
 ```{r discrete}
-ubezio_discrete <- function(v0, td, t_cell_cycle, growth_fraction, gam, sp, sq, k, inir, rind = 0,
+ubezio_discrete <- function(v0, tdoubling_tumor, t_cell_cycle, growth_fraction, gam, sp, sq, k, inir, rind = 0,
                             sp2 = sp, sq2 = sq, tshift = Inf,
                             days = 0:100, dose_days = c(0, 22, 43, 64, 85)) {
-  b <- log(2) / td
+  b <- log(2) / tdoubling_tumor
   ebtc <- exp(b * t_cell_cycle)
   u <- b / (ebtc - 1)
   z <- (exp(b) - 1) / b
-  tpot <- td / growth_fraction * (ebtc - 1)
-  muq <- log(2) * (1 / tpot - 1 / td) / (1 - growth_fraction)
+  tpot <- tdoubling_tumor / growth_fraction * (ebtc - 1)
+  muq <- log(2) * (1 / tpot - 1 / tdoubling_tumor) / (1 - growth_fraction)
   theta <- 0.5 * ebtc - 0.5 * gam * (2 - ebtc) / (muq + b)
   grow <- function(p, q) {
     c(
@@ -168,7 +168,7 @@ ubezio_discrete <- function(v0, td, t_cell_cycle, growth_fraction, gam, sp, sq, 
 
 # Patient 6B, full precision as stored in Additional file 1.
 p6b <- list(
-  v0 = 182.83035656237173, td = 30, t_cell_cycle = 8, growth_fraction = 0.37, gam = 0,
+  v0 = 182.83035656237173, tdoubling_tumor = 30, t_cell_cycle = 8, growth_fraction = 0.37, gam = 0,
   sp = 0.071680137771371152, sq = 0.83322729063981427,
   k = 0.51453754771340121, inir = 0.0081185461778048775
 )

@@ -82,7 +82,7 @@ each parameter and ODE line in
 | `lambda_VR` | 7.3 | unitless | Table 2 row `lambda_VR` (RSE 15%) |
 | `F1` | 0.84 | unitless | Table 2 row `F1` (RSE 1.2%) |
 | `V_ser` | 130 | mL | Table 2 row `V_ser` (RSE 5.8%) |
-| `k` | 22 | 1/day | Table 2 row `k` (RSE 6.6%; Results text reports 21.3 /day for the derived 0.8 h half-life) |
+| `kel` | 22 | 1/day | Table 2 row `kel` (RSE 6.6%; Results text reports 21.3 /day for the derived 0.8 h half-life) |
 | `k_deg` | 96 | 1/day | Table 2 row `k_deg` (RSE 10%) |
 | `k_int` | 4.2 | 1/day | Table 2 row `k_int` (RSE 5.6%; paper prose uses `k_inT`) |
 | `k_syn` | 2.6 | nmol/mL/day | Table 2 row `k_syn` (RSE 12%) |

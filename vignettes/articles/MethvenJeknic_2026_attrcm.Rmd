@@ -109,7 +109,7 @@ below collect them.
 | `kon_ttr`, `kon_alb` | 3.6e10, 3.6e7 1/M/h, assumed | Table S5 |
 | `lkd1_acoramidis`, `lkd2_acoramidis`, `lkd_alb_acoramidis` | 6.00 nM, 190 nM, 250 uM | Table 1 |
 | `lkd1_tafamidis`, `lkd2_tafamidis`, `lkd_alb_tafamidis` | 4.33 nM, 248 nM, 3.05 uM | Table 1 |
-| `lki` (ki) | 1.926e5 1/M/h | Table S5 |
+| `lk_ttr_tetramer_ttr_tetramer_probe` (ki) | 1.926e5 1/M/h | Table S5 |
 | `s_fl`, `b_fl` | 1.0589, 0 (assumed) | Table S5 |
 | `tet0`, `alb0`, `probe0` | 4.9 uM, 2548 uM sites, 3.6 uM | Table S1 |
 | ODEs and readout F(t) | -- | Supplemental Equations 1-7 |

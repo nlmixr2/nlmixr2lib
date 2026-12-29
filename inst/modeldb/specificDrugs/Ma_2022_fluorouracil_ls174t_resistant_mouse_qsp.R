@@ -26,7 +26,7 @@ Ma_2022_fluorouracil_ls174t_resistant_mouse_qsp <- function() {
     "dsb",
     "dsb_baseline"
   )
-  paper_specific_parameters <- c("k56")
+  paper_specific_parameters <- c("k_fu_rna_anabolites")
 
   units <- list(
     time = "min",
@@ -161,7 +161,7 @@ Ma_2022_fluorouracil_ls174t_resistant_mouse_qsp <- function() {
     # ==================================================================
     k65 <- 0.089
     label("First-order incorporation of FUTP into RNA k65 (1/min)")  # Table 1, k65
-    k56 <- 0.521
+    k_fu_rna_anabolites <- 0.521
     label("First-order removal of FUTP from RNA k56 (1/min)")  # Table 1, k56
     k06 <- 0.114
     label("Delayed-excision coefficient for FU-RNA k06; Table 1 prints 1/min (mg/pmol)")  # Table 1, k06
@@ -358,7 +358,7 @@ Ma_2022_fluorouracil_ls174t_resistant_mouse_qsp <- function() {
     # ---- FU-RNA / FU-DNA with delayed excision (Eqs 6-8) ---------------
     # A6(t) = A7(t) = 0 before the first dose, which is the constant
     # initial-condition history delay() uses.
-    rna_out <- k56 * fu_rna / (1 + k06 * delay(fu_rna, td_rna_min))^gamma_rna
+    rna_out <- k_fu_rna_anabolites * fu_rna / (1 + k06 * delay(fu_rna, td_rna_min))^gamma_rna
     dna_in <- vmax_dna_in * anabolites / (km_dna_in + anabolites)
     dna_out <- vmax_dna_out * fu_dna / (km_dna_out + fu_dna) /
       (1 + k07 * delay(fu_dna, td_dna_min))^gamma_dna

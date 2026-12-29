@@ -211,12 +211,12 @@ Schlachter_2026b_atogepant <- function() {
     # the combined effect, e1 = 2 * expit(eff) - 1.
     ec50 <- 0.412; label("Atogepant trough concentration at half-maximal effect EC50 (nM)") # Table 4 'Atogepant Cmin EC50 (nM)' 0.412 (RSE 60.0%); Data S1 THETA(1)
     pbo <- 0.852; label("Placebo effect on the shifted-logit scale (unitless)") # Table 4 'Placebo effect' 0.852 (RSE 4.62%); Data S1 THETA(2) LGPEFF
-    lt50 <- log(0.407); label("Time to half of the combined placebo and atogepant effect T50 (month)") # Table 4 'TEF50 (month)' 0.407 (RSE 3.24%); Data S1 THETA(3)
+    lthalf_onset <- log(0.407); label("Time to half of the combined placebo and atogepant effect T50 (month)") # Table 4 'TEF50 (month)' 0.407 (RSE 3.24%); Data S1 THETA(3)
     emax <- 0.665; label("Maximal atogepant effect on the shifted-logit scale at 9 baseline migraine days (unitless)") # Table 4 'Atogepant Cmin Emax' 0.665 (RSE 8.43%); Data S1 THETA(4)
     cov_migraine_days_bl_emax <- -0.0166; label("Additive change in atogepant Emax per baseline migraine day above 9 (1/(day/month))") # Table 4 'Baseline MMD on atogepant Emax' -0.0166 (RSE 43.8%); Data S1 THETA(5)
     cov_migraine_oral_preventive_ir_eff <- -0.410; label("Additive shift of the combined effect for failed oral preventive treatments; shifted-logit units (unitless)") # Table 4 'Previously failed treatments on combined placebo & atogepant effect' -0.410 (RSE 18.5%); Data S1 THETA(6)
-    cov_migraine_days_bl_t50 <- log(1.02); label("Log-scale change in T50 per baseline migraine day above 9 (1/(day/month))") # Table 4 'Baseline MMD on TEF50' 1.02 = exp(THETA(7)), 95% CI 1.02-1.03; Data S1 'THETA(7) * (BSL - 9.00)' inside EXP()
-    cov_migraine_oral_preventive_ir_t50 <- log(0.628); label("Log-scale T50 multiplier for failed oral preventive treatments (unitless)") # Table 4 'Previously failed treatments on TEF50' 0.628 = exp(THETA(8)), 95% CI 0.513-0.768 symmetric about log(0.628); Data S1 THETA(8) inside EXP()
+    cov_migraine_days_bl_thalf_onset <- log(1.02); label("Log-scale change in T50 per baseline migraine day above 9 (1/(day/month))") # Table 4 'Baseline MMD on TEF50' 1.02 = exp(THETA(7)), 95% CI 1.02-1.03; Data S1 'THETA(7) * (BSL - 9.00)' inside EXP()
+    cov_migraine_oral_preventive_ir_thalf_onset <- log(0.628); label("Log-scale T50 multiplier for failed oral preventive treatments (unitless)") # Table 4 'Previously failed treatments on TEF50' 0.628 = exp(THETA(8)), 95% CI 0.513-0.768 symmetric about log(0.628); Data S1 THETA(8) inside EXP()
     cov_race_asian_eff <- -0.326; label("Additive shift of the combined effect for Asian race; shifted-logit units (unitless)") # Table 4 'Asian race on combined placebo & atogepant effect' -0.326 (RSE 28.1%); Data S1 THETA(9)
 
     # Additive IIV on the shifted-logit scale (Data S1 '; ETA(1): add',
@@ -252,14 +252,14 @@ Schlachter_2026b_atogepant <- function() {
     e1 <- 2 * expit(eff) - 1
 
     # Time to half of the combined effect.
-    t50 <- exp(
-      lt50 +
-        cov_migraine_days_bl_t50 * bl_centred +
-        cov_migraine_oral_preventive_ir_t50 * MIGRAINE_ORAL_PREVENTIVE_IR
+    thalf_onset <- exp(
+      lthalf_onset +
+        cov_migraine_days_bl_thalf_onset * bl_centred +
+        cov_migraine_oral_preventive_ir_thalf_onset * MIGRAINE_ORAL_PREVENTIVE_IR
     )
 
     # Predicted monthly migraine days (Data S1 IPRED).
-    migraine_days <- MIGRAINE_DAYS_BL * (1 - e1 * (1 - exp(-time * log(2) / t50)))
+    migraine_days <- MIGRAINE_DAYS_BL * (1 - e1 * (1 - exp(-time * log(2) / thalf_onset)))
 
     addSd_ind <- addSd_episodic *
       (1 - DIS_MIGRAINE_CHRONIC) +

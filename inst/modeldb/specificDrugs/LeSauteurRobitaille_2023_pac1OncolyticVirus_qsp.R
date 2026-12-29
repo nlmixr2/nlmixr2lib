@@ -62,7 +62,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     "trail_periph"
   )
   paper_specific_parameters <- c(
-    "a2",
+    "k_g1_active1",
     "alphat",
     "chalf",
     "cprodmax",
@@ -211,7 +211,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     #     count (j = 6) and the intermitotic time (ktr = j / tau,
     #     tau = 0.7097 d). ---
     a1 <- fixed(3.3498)  ; label("Quiescent-to-G1 transition rate (1/day)")        # Supp Table 1 a1 = 3.3498, 'Fit from data'
-    a2 <- fixed(1.44)    ; label("G1-to-active-phase transition rate (1/day)")      # Supp Table 1 a2 = 1.44, 'Fit from data'
+    k_g1_active1 <- fixed(1.44)    ; label("G1-to-active-phase transition rate (1/day)")      # Supp Table 1 a2 = 1.44, 'Fit from data'
     d2 <- fixed(0.2)     ; label("G1 apoptotic rate (1/day)")                       # Supp Table 1 d2 = 0.2, 'Fit from data'
     d3 <- fixed(0.1732)  ; label("Active-phase apoptotic rate (1/day)")             # Supp Table 1 d3 = 0.1732, 'Calculated'
     ktr <- fixed(8.4540) ; label("Active-phase transit rate (1/day)")              # Supp Table 1 ktr = 8.4540, 'Calculated' (= 6 / 0.7097)
@@ -316,8 +316,8 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     # ===================================================================
     d/dt(quiescent) <- 2 * ktr * active6 - a1 * quiescent - psi_q * quiescent
     d/dt(g1) <- a1 * quiescent -
-      (a2 + d2 * (1 + e_combo) + inf_rate + psi_g) * g1
-    d/dt(active1) <- a2 * g1 - ktr * active1 - cycling_death * active1
+      (k_g1_active1 + d2 * (1 + e_combo) + inf_rate + psi_g) * g1
+    d/dt(active1) <- k_g1_active1 * g1 - ktr * active1 - cycling_death * active1
     d/dt(active2) <- ktr * (active1 - active2) - cycling_death * active2
     d/dt(active3) <- ktr * (active2 - active3) - cycling_death * active3
     d/dt(active4) <- ktr * (active3 - active4) - cycling_death * active4

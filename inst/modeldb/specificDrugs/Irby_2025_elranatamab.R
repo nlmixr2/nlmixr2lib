@@ -174,7 +174,7 @@ Irby_2025_elranatamab <- function() {
   )
 
   paper_specific_parameters <- c(
-    "b10",
+    "logit_tr_crs_nocrs",
     "dos10",
     "ldos01",
     "lmat01",
@@ -216,7 +216,7 @@ Irby_2025_elranatamab <- function() {
     # 0.161 vs 0.16, 0.327 vs 0.33, 0.753 vs 0.75, 0.699 vs 0.70, 0.695 vs
     # 0.69), and every M2 value rounds to its Table 2 entry.
     b01 <- -5.58; label("Baseline logit of the one-day 0 -> 1 (CRS onset) transition probability (unitless)") # Table 2 LGT01 = -5.58; M2 TVLGT01 = -5.58
-    b10 <- -1.58; label("Baseline logit of the one-day 1 -> 0 (CRS resolution) transition probability (unitless)") # Table 2 LGT10 = -1.58; M2 TVLGT10 = -1.58
+    logit_tr_crs_nocrs <- -1.58; label("Baseline logit of the one-day 1 -> 0 (CRS resolution) transition probability (unitless)") # Table 2 LGT10 = -1.58; M2 TVLGT10 = -1.58
     lmet01 <- log(4.17); label("Mean elimination time of the 0 -> 1 response effect after the first CRS event (day)") # Table 2 MET01 = 4.17; M2 TVMET01 = 4.17
     lmet10 <- log(0.55); label("Mean elimination time of the 1 -> 0 tolerance effect after the first CRS event (day)") # Table 2 MET10 = 0.55; M2 TVMET10 = 0.55
     ldos01 <- log(7.4); label("Amplitude of the 0 -> 1 Bateman response effect on the logit, theta01 (unitless)") # Table 2 Theta01 = 7.40; M2 TVDOS01 = 7.4
@@ -224,9 +224,9 @@ Irby_2025_elranatamab <- function() {
     lmat01 <- log(0.721); label("Mean absorption time of the 0 -> 1 response effect from the first dose (day)") # Table 2 MAT01 = 0.72; M2 TVMAT01 = 0.721
 
     cov_cmax_d1_dos01 <- 0.161; label("Power exponent of CMAX_D1/108.78 on the 0 -> 1 Bateman amplitude (unitless)") # Table 2 'Cmax,D1 on Theta01' = 0.16; M2 PCMAXF_DOS01 = 0.161
-    cov_cmax_d1_b10 <- 0.327; label("Power exponent of CMAX_D1/108.78 in the additive term on the 1 -> 0 logit (unitless)") # Table 2 'Cmax,D1 on LGT10' = 0.33; M2 PCMAXF_LGT10 = 0.327
+    cov_cmax_d1_logit_tr_crs_nocrs <- 0.327; label("Power exponent of CMAX_D1/108.78 in the additive term on the 1 -> 0 logit (unitless)") # Table 2 'Cmax,D1 on LGT10' = 0.33; M2 PCMAXF_LGT10 = 0.327
     cov_cmax_d1_met10 <- 0.3; label("Power exponent of CMAX_D1/108.78 on the 1 -> 0 tolerance elimination time (unitless)") # Table 2 'Cmax,D1 on MET10' = 0.30; M2 PCMAXF_MET10 = 0.3
-    cov_il6ri_b10 <- 0.753; label("Shift of the 1 -> 0 logit with tocilizumab/siltuximab (unitless)") # Table 2 'TOCI on LGT10' = 0.75; M2 PTOCI_LGT10 = 0.753
+    cov_il6ri_logit_tr_crs_nocrs <- 0.753; label("Shift of the 1 -> 0 logit with tocilizumab/siltuximab (unitless)") # Table 2 'TOCI on LGT10' = 0.75; M2 PTOCI_LGT10 = 0.753
     cov_il6ri_mat01 <- 5.01; label("Multiplicative factor on the 0 -> 1 mean absorption time with tocilizumab/siltuximab (unitless)") # Table 2 'TOCI on MAT01' = 5.01; M2 PTOCI_MAT01 = 5.01
     cov_dexamethasone_met10 <- 0.699; label("Multiplicative factor on the 1 -> 0 tolerance elimination time with premedication (unitless)") # Table 2 'PREMED on MET10' = 0.70; M2 PPREMED_MET10 = 0.699
     cov_dexamethasone_dos01 <- 0.695; label("Multiplicative factor on the 0 -> 1 Bateman amplitude with premedication (unitless)") # Table 2 'PREMED on Theta01' = 0.69; M2 PPREMED_DOS01 = 0.695
@@ -278,7 +278,7 @@ Irby_2025_elranatamab <- function() {
     # the 1 -> 0 logit is a power function ADDED to the logit, not a
     # coefficient times the covariate.
     lgt01 <- b01 + teff01
-    lgt10 <- b10 - teff10 + cmaxd1_rel^cov_cmax_d1_b10 + cov_il6ri_b10 * CONMED_IL6RI
+    lgt10 <- logit_tr_crs_nocrs - teff10 + cmaxd1_rel^cov_cmax_d1_logit_tr_crs_nocrs + cov_il6ri_logit_tr_crs_nocrs * CONMED_IL6RI
     p01 <- expit(lgt01)
     p10 <- expit(lgt10)
 

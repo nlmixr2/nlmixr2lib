@@ -157,7 +157,7 @@ Thoueille_2024_rilpivirine <- function() {
     # remainder, Fi.m.slow = 1 - Fi.m.fast.
     logitfdepot <- log(0.276 / (1 - 0.276)) ; label("Logit of the fraction of the intramuscular dose released via the fast absorption pathway (fraction)")  # Table 2 'F i.m.fast (%) 27.6 (RSE 9)', bootstrap median 27.5 [22.5-32.4]; control stream $THETA(6) 0.276; logit(0.276) = -0.9642
     lka  <- log(0.00214)  ; label("First-order absorption rate constant of the fast intramuscular pathway (1/h)")  # Table 2 'k a fast (h-1) 0.00214 (RSE 11)', bootstrap median 0.00211 [0.00167-0.00266]; control stream $THETA(8) 0.00214
-    lka2 <- log(0.000229) ; label("First-order absorption rate constant of the slow intramuscular pathway (1/h)")  # Table 2 'k a slow (h-1) 0.000229 (RSE 11)', bootstrap median 0.000225 [0.000108-0.000292]; control stream $THETA(9) 0.000229. ln(2)/kaslow = 3027 h = 18.0 weeks, the reported apparent half-life
+    lka_depot2 <- log(0.000229) ; label("First-order absorption rate constant of the slow intramuscular pathway (1/h)")  # Table 2 'k a slow (h-1) 0.000229 (RSE 11)', bootstrap median 0.000225 [0.000108-0.000292]; control stream $THETA(9) 0.000229. ln(2)/kaslow = 3027 h = 18.0 weeks, the reported apparent half-life
 
     # --- Between-subject variability -------------------------------------
     # Values are the $OMEGA variances of the supplementary control stream.
@@ -169,7 +169,7 @@ Thoueille_2024_rilpivirine <- function() {
     etalcl ~ 0.0649          # control stream $OMEGA 'IIV CL' 0.0649; sqrt(exp(0.0649) - 1) = 0.2589 = Table 2 'omega CL (CV%) 25.9 (RSE 9)'
     etalfdepot_oral ~ 0.129  # control stream $OMEGA 'IIV F3' 0.129; sqrt(exp(0.129) - 1) = 0.3711 = Table 2 'omega F oral (CV%) 37.1 (RSE 11)'
     etalogitfdepot ~ 0.708   # control stream $OMEGA 'IIV F1' 0.708; 0.276 * (1 - 0.276) * sqrt(0.708) = 0.1681 = Table 2 'omega F i.m.fast (CV%) 16.8 (RSE 15)'. Table 2 also notes a modest 40% shrinkage on this eta
-    etalka2 ~ 0.521          # control stream $OMEGA 'IIV KA2 LAI' 0.521; sqrt(exp(0.521) - 1) = 0.8269 = Table 2 'omega k a slow (CV%) 82.7 (RSE 12)'
+    etalka_depot2 ~ 0.521          # control stream $OMEGA 'IIV KA2 LAI' 0.521; sqrt(exp(0.521) - 1) = 0.8269 = Table 2 'omega k a slow (CV%) 82.7 (RSE 12)'
 
     # --- Inter-occasion variability on clearance -------------------------
     # $ABBR REPLACE ETA(OCC)=ETA(5,6,7,8,9,10) with $OMEGA BLOCK(1) 0.0167
@@ -227,7 +227,7 @@ Thoueille_2024_rilpivirine <- function() {
     vp <- exp(lvp)
 
     ka <- exp(lka)
-    ka2 <- exp(lka2 + etalka2)
+    ka_depot2 <- exp(lka_depot2 + etalka_depot2)
 
     fdepot_oral <- exp(lfdepot_oral + etalfdepot_oral)
     d1_oral <- exp(ld1_oral)
@@ -249,8 +249,8 @@ Thoueille_2024_rilpivirine <- function() {
     #      DADT(4) = K34*A(3) - K43*A(4)
     # =====================================================================
     d/dt(depot) <- -ka * depot
-    d/dt(depot2) <- -ka2 * depot2
-    d/dt(central) <- ka * depot + ka2 * depot2 + k21 * peripheral1 -
+    d/dt(depot2) <- -ka_depot2 * depot2
+    d/dt(central) <- ka * depot + ka_depot2 * depot2 + k21 * peripheral1 -
       k12 * central - kel * central
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 

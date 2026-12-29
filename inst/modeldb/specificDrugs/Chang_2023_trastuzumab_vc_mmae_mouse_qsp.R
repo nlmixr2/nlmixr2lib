@@ -158,7 +158,7 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
   paper_specific_parameters <- c(
     "leps_ab",
     "lfsc",
-    "lkgl"
+    "ltumor_lin_growth"
   )
 
   ini({
@@ -223,17 +223,17 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     # Tumor growth / kill (PD; Table 1).  Growth estimated from untreated    #
     # controls (step 4); kill from all treated arms (step 5).                #
     # --------------------------------------------------------------------- #
-    lkgl <- log(3.08); label("Zero-order (linear-phase) tumor growth kgl (mm^3/h)") # Table 1: 3.08 (24.7%)
+    ltumor_lin_growth <- log(3.08); label("Zero-order (linear-phase) tumor growth kgl (mm^3/h)") # Table 1: 3.08 (24.7%)
     lkge <- log(0.0018); label("First-order (exponential-phase) tumor growth kge (1/h)") # Table 1: 0.0018 (3.21%)
     lkkill <- log(0.00673); label("Maximum cell-killing rate Kmax (1/h)") # Table 1: 0.00673 (6.18%)
     lec50 <- log(17.9); label("Percent tubulin engagement giving 50% kill EC50 (%)") # Table 1: 17.9 (1.17%)
-    ltau <- log(19.3); label("Mean transit time of the cell-death chain tau (h)") # Table 1: 19.3 (21.6%)
+    lmtt_death_transit <- log(19.3); label("Mean transit time of the cell-death chain tau (h)") # Table 1: 19.3 (21.6%)
 
     # Between-mouse variability (Monolix SAEM population variability, Table 1,
     # reported as CV%); omega^2 = log(1 + CV^2) for the log-normal random effect.
-    etalkgl ~ log(1 + 0.538^2); label("IIV on kgl (Table 1 Var_kgl 53.8%)") # 0.254
+    etaltumor_lin_growth ~ log(1 + 0.538^2); label("IIV on kgl (Table 1 Var_kgl 53.8%)") # 0.254
     etalkkill ~ log(1 + 0.432^2); label("IIV on Kmax (Table 1 Var_Kmax 43.2%)") # 0.171
-    etaltau ~ log(1 + 1.31^2); label("IIV on tau (Table 1 Var_tau 131%)") # 0.999
+    etalmtt_death_transit ~ log(1 + 1.31^2); label("IIV on tau (Table 1 Var_tau 131%)") # 0.999
 
     # Residual error. Per-analyte residual magnitudes are NOT reported in the
     # paper (PK: ADAPT additive + proportional variance; PD: Monolix); a nominal
@@ -280,11 +280,11 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     ka <- exp(lka)
     mdar <- exp(lmdar)
 
-    kgl <- exp(lkgl + etalkgl)
+    tumor_lin_growth <- exp(ltumor_lin_growth + etaltumor_lin_growth)
     kge <- exp(lkge)
     kmax <- exp(lkkill + etalkkill)
     ec50 <- exp(lec50)
-    tau <- exp(ltau + etaltau)
+    mtt_death_transit <- exp(lmtt_death_transit + etalmtt_death_transit)
 
     # ---- geometry: total tumor volume and derived radius ----
     # Vtumor tracks the total (viable + dying) tumor volume; mm^3 -> L for conc.
@@ -387,11 +387,11 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     # kgl so the linear-phase limit is kgl mm^3/h (see Errata). Kill routes viable
     # cells through a three-stage death transit chain (tumor2-4) at rate 1/tau.
     kill <- kmax * pct_te / (ec50 + pct_te)
-    growth <- 2 * kge * kgl * tumor1 * (tumor1 / tv_mm3) / (kgl + 2 * kge * tumor1)
+    growth <- 2 * kge * tumor_lin_growth * tumor1 * (tumor1 / tv_mm3) / (tumor_lin_growth + 2 * kge * tumor1)
     d/dt(tumor1) <- growth - kill * tumor1
-    d/dt(tumor2) <- kill * tumor1 - tumor2 / tau
-    d/dt(tumor3) <- (tumor2 - tumor3) / tau
-    d/dt(tumor4) <- (tumor3 - tumor4) / tau
+    d/dt(tumor2) <- kill * tumor1 - tumor2 / mtt_death_transit
+    d/dt(tumor3) <- (tumor2 - tumor3) / mtt_death_transit
+    d/dt(tumor4) <- (tumor3 - tumor4) / mtt_death_transit
 
     # ---- route-specific bioavailability ----
     # SC: first-order absorption from the depots with bioavailability F.

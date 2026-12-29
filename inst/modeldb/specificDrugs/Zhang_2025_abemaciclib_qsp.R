@@ -81,7 +81,7 @@ Zhang_2025_abemaciclib_qsp <- function() {
     "prb",
     "topo2a"
   )
-  paper_specific_parameters <- c("krb")
+  paper_specific_parameters <- c("k_precursor_prb")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. The occupancy states are molar concentrations of the
@@ -417,7 +417,7 @@ Zhang_2025_abemaciclib_qsp <- function() {
     # clinical study data, ref16; The remaining rate constants were taken from
     # the ref37" (Tate 2014).
     # ======================================================================
-    krb <- fixed(0.16)
+    k_precursor_prb <- fixed(0.16)
     label("Rate constant from early G1 to late G1, k_pRB (1/h)")
     # Zhang 2025 Table 1, kRB row.
 
@@ -588,10 +588,10 @@ Zhang_2025_abemaciclib_qsp <- function() {
     # =====================================================================
     co <- occCdk6Csf / 100
 
-    kin <- prb0 * (krb + kel_pc)
+    kin <- prb0 * (k_precursor_prb + kel_pc)
 
-    d/dt(precursor) <- kin - kel_pc * precursor - krb * precursor * (1 - co)
-    d/dt(prb)       <- krb * precursor * (1 - co) - kto * prb
+    d/dt(precursor) <- kin - kel_pc * precursor - k_precursor_prb * precursor * (1 - co)
+    d/dt(prb)       <- k_precursor_prb * precursor * (1 - co) - kto * prb
     d/dt(topo2a)    <- kto * prb - khh * topo2a
 
     # Untreated (CO = 0) steady state of Eqs 4-6, so the system starts at the
@@ -600,8 +600,8 @@ Zhang_2025_abemaciclib_qsp <- function() {
     #     pRB  = k_pRB*PC/k_TOPO
     #     TOPO = k_TOPO*pRB/k_HH
     precursor(0) <- prb0
-    prb(0)       <- krb * prb0 / kto
-    topo2a(0)    <- krb * prb0 / khh
+    prb(0)       <- k_precursor_prb * prb0 / kto
+    topo2a(0)    <- k_precursor_prb * prb0 / khh
 
     # =====================================================================
     # 8. Reported outputs: expression as a percentage of the untreated
@@ -609,8 +609,8 @@ Zhang_2025_abemaciclib_qsp <- function() {
     #    mechanism model -- the paper reports no residual error and no IIV for
     #    this layer, so none is encoded (see `description`).
     # =====================================================================
-    prbPct  <- 100 * prb    / (krb * prb0 / kto)
-    topoPct <- 100 * topo2a / (krb * prb0 / khh)
+    prbPct  <- 100 * prb    / (k_precursor_prb * prb0 / kto)
+    topoPct <- 100 * topo2a / (k_precursor_prb * prb0 / khh)
 
     # Mass-balance check quantities: each equals cdk0 at all times.
     totalCdk4Plasma <- free_cdk4     + complex_cdk4_abe     + complex_cdk4_m2     + complex_cdk4_m18     + complex_cdk4_m20

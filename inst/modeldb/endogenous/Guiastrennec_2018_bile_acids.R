@@ -41,7 +41,7 @@ Guiastrennec_2018_bile_acids <- function() {
     "lower_si2",
     "lower_si3"
   )
-  paper_specific_parameters <- c("lkg0")
+  paper_specific_parameters <- c("lkst")
 
   paper_specific_etas <- c("etatrefill_off")
 
@@ -170,7 +170,7 @@ Guiastrennec_2018_bile_acids <- function() {
     # estimates from the 2016 model (supplementary code IT50, IKG0, ISLP,
     # IKUL, ISTEEP). For a new population the 2016 typical values and BSV
     # are used and held fixed.
-    lkg0 <- fixed(log(1.06))
+    lkst <- fixed(log(1.06))
     label("Baseline gastric-emptying rate constant KG0 (1/min)") # Guiastrennec 2016 Table 3: KG0 = 1.06
     lkul <- fixed(log(0.0266))
     label("Calorie transfer rate constant from upper to lower small intestine KUL (1/min)") # Guiastrennec 2016 Table 3: KUL = 0.0266
@@ -263,7 +263,7 @@ Guiastrennec_2018_bile_acids <- function() {
     ) # Table S3 (variance-covariance of the etas)
     # Gastric-emptying BSV from Guiastrennec 2016 Table 3 (CV% = sqrt(omega),
     # as in that paper's supplementary code and in Table 2 here).
-    etalkg0 ~ fixed(2.4025) # Guiastrennec 2016 Table 3: KG0 BSV 155% -> 1.55^2
+    etalkst ~ fixed(2.4025) # Guiastrennec 2016 Table 3: KG0 BSV 155% -> 1.55^2
     etalkul ~ fixed(0.3136) # Guiastrennec 2016 Table 3: KUL BSV 56% -> 0.56^2
     etalslpcal ~ fixed(0.0361) # Guiastrennec 2016 Table 3: SLPCAL BSV 19% -> 0.19^2
 
@@ -283,7 +283,7 @@ Guiastrennec_2018_bile_acids <- function() {
     efat_drink <- potency_fat * DOSE_FAT_G + pprot * DOSE_PROT_G + pcarb * DOSE_CARB_G
 
     # Gastric emptying (Guiastrennec 2016)
-    kg0 <- exp(lkg0 + etalkg0)
+    kst <- exp(lkst + etalkst)
     kul <- exp(lkul + etalkul)
     slpcal <- -exp(lslpcal + etalslpcal) * (1 + cov_sexf_slpcal * SEXF)
     t50 <- exp(lt50ogtt) * DRINK_OGTT + exp(lt50fat) * (1 - DRINK_OGTT)
@@ -348,7 +348,7 @@ Guiastrennec_2018_bile_acids <- function() {
     efat_duod <- 0
     if (kcal_drink > 0) efat_duod <- x3 / kcal_drink * efat_drink
 
-    kg <- kg0 * (1 + slpcal * x2) * lag_ge
+    kg <- kst * (1 + slpcal * x2) * lag_ge
     rad <- ramax * x2 / (km + x2)
     rad2 <- ramax * x3 / (km + x3)
     b_rel <- (1 + slope_efat * efat_duod) * relax

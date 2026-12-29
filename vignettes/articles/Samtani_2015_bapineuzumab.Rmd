@@ -63,14 +63,14 @@ here:
 | `cov_apoe4_non_sl` (theta_alpha_ApoE4_0) | 0.96 | Table 3 |
 | `cov_apoe4_hom_sl` (theta_alpha_ApoE4_2) | 1.00 | Table 3 |
 | `cov_conmed_ad_ge2_sl` (theta_alpha_Comed) | 1.11 | Table 3 |
-| `lshape` (beta) | log(6.03) | Table 3 |
+| `lshape_richards` (beta) | log(6.03) | Table 3 |
 | `emax_placebo` (theta_plbmax) | 0.696 points | Table 3 |
 | `cov_mmse_emax_placebo` (theta_MMSE) | 0.582 points per MMSE point | Table 3 |
 | `lkplacebo` (theta_kplb) | log(3.59) /year | Table 3 |
 | `etalrbase` variance | 0.377^2 = 0.142129 | Table 3 (SD of eta1) |
 | `etasl` variance | 0.171^2 = 0.029241 | Table 3 (SD of eta2) |
 | `etalrbase`-`etasl` covariance | 0.00988 | Table 3 footnote |
-| `ltau` (tau) | log(76.0) | Table 3 |
+| `lprecision_beta` (tau) | log(76.0) | Table 3 |
 | `cloglog_drop_p1` ... `_p6` | -4.320, -4.031, -3.904, -4.042, -3.865, -4.319 | Table 4 |
 | `cov_adas_cog_drop` | 0.039 per point | Table 4 |
 | `cov_age_drop` | 0.038 per year | Table 4 |
@@ -125,7 +125,7 @@ solve_no_omega <- function(mod, events, ...) {
 ui <- rxode2::rxode2(readModelDb("Samtani_2015_bapineuzumab_adascog"))
 th <- ui$theta
 alpha <- th[["sl"]]
-beta <- exp(th[["lshape"]])
+beta <- exp(th[["lshape_richards"]])
 
 # Typical patient (Discussion): 74-year-old woman, one APOE-epsilon4 allele,
 # one AD concomitant medication, recently diagnosed (YSO = 0), baseline
@@ -189,7 +189,7 @@ ode_sim <- solve_no_omega(rxode2::zeroRe(mod_adas, "omega"), ode_ev)
 ode_chk <- ode_sim |>
   group_by(id) |>
   mutate(dR = (lead(rich) - lag(rich)) / (lead(time) - lag(time)),
-         rhs = sl_i * rich * (1 - (rich / 70)^shape)) |>
+         rhs = sl_i * rich * (1 - (rich / 70)^shape_richards)) |>
   filter(!is.na(dR)) |>
   ungroup()
 max_rel <- max(abs(ode_chk$dR - ode_chk$rhs) / pmax(abs(ode_chk$rhs), 1e-3))
@@ -317,7 +317,7 @@ stopifnot(!anyNA(vpc_sim$adas_obs))
 ```
 
 `zeroRe(mod, "omega")` only switches off the model's own eta draws (both etas are
-supplied per patient); the beta residual is driven by the fixed effect `tau`
+supplied per patient); the beta residual is driven by the fixed effect `precision_beta`
 and is still drawn in the `sim` column.
 
 ```{r fig3-dropout}
@@ -350,7 +350,7 @@ obs_long <- fig3_obs |> pivot_longer(c(p05, p50, p95), names_to = "pct", values_
 sim_long <- vpc_q |> pivot_longer(c(p05, p50, p95), names_to = "pct", values_to = "score")
 ggplot() +
   geom_line(data = sim_long, aes(week / 52.18, score, group = pct), colour = "steelblue") +
-  geom_point(data = obs_long, aes(week / 52.18, score), shape = 1, colour = "firebrick") +
+  geom_point(data = obs_long, aes(week / 52.18, score), shape_richards = 1, colour = "firebrick") +
   facet_wrap(~stratum) +
   coord_cartesian(ylim = c(0, 70)) +
   labs(x = "Time (yr)", y = "ADAS-cog/11 score",

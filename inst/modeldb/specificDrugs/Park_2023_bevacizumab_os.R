@@ -17,7 +17,7 @@ Park_2023_bevacizumab_os <- function() {
     concentration = "probability (the model output `sur` is the overall-survival probability, not a drug concentration)"
   )
 
-  paper_specific_parameters <- c("llambda")
+  paper_specific_parameters <- c("ltime_haz")
 
   compartmentData <- list(
     cumhaz = list(
@@ -90,7 +90,7 @@ Park_2023_bevacizumab_os <- function() {
     # Park 2023 Table 3, overall-survival rows. The log-logistic scale lambda
     # is in months (Figures 3 and 6 are drawn in months, and the drug-free
     # median OS of Figure 6, 12 months, equals lambda).
-    llambda <- log(12.0); label("Log-logistic scale lambda of the baseline hazard; equals the drug-free median survival time (month)") # Table 3 OS lambda = 12.0 (RSE 4.13%, 95% CI 11.028-12.972)
+    ltime_haz <- log(12.0); label("Log-logistic scale lambda of the baseline hazard; equals the drug-free median survival time (month)") # Table 3 OS lambda = 12.0 (RSE 4.13%, 95% CI 11.028-12.972)
     lgamma <- log(3.67); label("Log-logistic shape gamma of the baseline hazard (unitless)") # Table 3 OS gamma = 3.67 (RSE 3.13%, 95% CI 3.445-3.895)
     lemax <- log(0.704); label("Maximum fractional reduction of the hazard by bevacizumab (fraction)") # Table 3 OS EMAX = 0.704 (RSE 3.98%, 95% CI 0.649-0.759)
     lec50 <- log(77.5); label("Steady-state trough concentration at half-maximal hazard reduction (ug/mL)") # Table 3 OS EC50 = 77.5 ug/mL (RSE 2.80%, 95% CI 73.247-81.753)
@@ -99,11 +99,11 @@ Park_2023_bevacizumab_os <- function() {
     # The control stream writes LAMDA = THETA(1)*EXP(ETA(1)) but Table 3
     # reports no variance and the Discussion states that typical predictions
     # were made, so the random effect is carried at zero.
-    etallambda ~ fixed(0) # Supplementary control file LAMDA = THETA(1)*EXP(ETA(1)); OMEGA not reported
+    etaltime_haz ~ fixed(0) # Supplementary control file LAMDA = THETA(1)*EXP(ETA(1)); OMEGA not reported
   })
 
   model({
-    lambda <- exp(llambda + etallambda)
+    time_haz <- exp(ltime_haz + etaltime_haz)
     gamma <- exp(lgamma)
     emax <- exp(lemax)
     ec50 <- exp(lec50)
@@ -116,8 +116,8 @@ Park_2023_bevacizumab_os <- function() {
     # (1 - EFF), with DEL = 1e-6 added to time so the hazard is finite at t = 0
     # when gamma < 1.
     del <- 1e-6
-    tscaled <- (t + del) / lambda
-    hazard <- (gamma / lambda) * tscaled^(gamma - 1) / (1 + tscaled^gamma) * (1 - eff)
+    tscaled <- (t + del) / time_haz
+    hazard <- (gamma / time_haz) * tscaled^(gamma - 1) / (1 + tscaled^gamma) * (1 - eff)
 
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0
@@ -125,6 +125,6 @@ Park_2023_bevacizumab_os <- function() {
 
     # Supplementary control file MEDTTE: solving
     # (1 + (t / lambda)^gamma)^-(1 - eff) = 0.5 for t.
-    medtte <- lambda * (2^(1 / (1 - eff)) - 1)^(1 / gamma)
+    medtte <- time_haz * (2^(1 / (1 - eff)) - 1)^(1 / gamma)
   })
 }

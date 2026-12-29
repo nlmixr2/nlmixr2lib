@@ -48,7 +48,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     "nlbeta",
     "nlphi",
     "rho_pop",
-    "sigma",
+    "k_immune_on",
     "t0",
     "t_adaptive_immunity"
   )
@@ -164,7 +164,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     label("Eclipse-to-productive transition rate k (1/day)") # model(): k = 4
     kel_virus <- fixed(10)
     label("Free-virus clearance rate c (1/day)") # model(): c = 10
-    sigma <- fixed(0.5)
+    k_immune_on <- fixed(0.5)
     label("Expansion rate of the adaptive immune response sigma (1/day)") # Methods: sigma fixed at 0.5/day
     delta_max_fold <- fixed(10)
     label("Fold increase of infected-cell death at full adaptive response deltam/delta0 (unitless)") # model(): delta_max = 10*delta0
@@ -172,7 +172,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     label("Hill coefficient of the refractory-return saturation n (unitless)") # model(): n = 1
     lka <- fixed(log(17.53))
     label("Nirmatrelvir first-order absorption rate ka (1/day)") # mAb() PK: ka = 17.53 (from tmax and ke)
-    lke <- fixed(log(2.77))
+    lkel <- fixed(log(2.77))
     label("Nirmatrelvir first-order elimination rate ke (1/day)") # mAb() PK: ke = 2.77 (6.05 h half-life)
     emax <- fixed(1)
     label("Maximum nirmatrelvir effectiveness emax (unitless)") # model(): eps = 1
@@ -235,14 +235,14 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     Krho <- 10^(lkrho * exp(etalkrho))
 
     ka <- exp(lka)
-    ke <- exp(lke)
+    kel <- exp(lkel)
 
     # Adaptive immune response: infected-cell death rises from delta0 to deltam
     # with onset t* and rate sigma (Eq. for delta(t); Pawelek form).
     if (t < tstari) {
       delta <- delta0i
     } else {
-      delta <- deltam - (deltam - delta0i) * exp(-sigma * (t - tstari))
+      delta <- deltam - (deltam - delta0i) * exp(-k_immune_on * (t - tstari))
     }
 
     # Nirmatrelvir Emax effect on viral production. central is the drug
@@ -256,7 +256,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
 
     # Nirmatrelvir PK (oral, superposition of twice-daily doses of Chat).
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - ke * central
+    d/dt(central) <- ka * depot - kel * central
 
     # Viral dynamics (Materials and Methods ODEs; authors' model()).
     d/dt(target) <- -beta * target * virus - phi * infected * target + rhoI * refractory

@@ -77,13 +77,13 @@ is equation (10).
 |----------------------|-------|-----------------|
 | `d/dt(tn)` ... `d/dt(tnfa)` | n/a | Results eqs (1)-(9) |
 | adenovirus impulse into `lv` | n/a | Results eq (10) |
-| `kd1`-`kd7` (death rates) | Table 1 | Table 1 |
-| `kp1`, `kp2`, `kp3` (proliferation) | Table 1 | Table 1 |
-| `a12`, `a21`, `a23`, `a32` (T-cell flows) | Table 1 | Table 1 |
-| `c1`-`c4` (production / transfer) | Table 1 | Table 1 |
-| `alpha_sat`, `k1`, `k2`, `gamma` (saturation) | Table 1 | Table 1 |
-| `k3`, `kc1`, `kc2` (cytokine production) | Table 1 | Table 1 |
-| `r2`, `beta1` | Table 1 | Table 1 |
+| `kdeath_tn`-`kdeg_tnfa` (death rates) | Table 1 | Table 1 |
+| `kgrow_te1`, `kgrow_tumor`, `kgrow_te3` (proliferation) | Table 1 | Table 1 |
+| `k_te1_te2`, `k_te2_te1`, `k_te2_te3`, `a32` (T-cell flows) | Table 1 | Table 1 |
+| `ksyn_tn`-`kkill_cpos` (production / transfer) | Table 1 | Table 1 |
+| `alpha_sat`, `ec50_ifng`, `ec50_tnfa`, `gamma` (saturation) | Table 1 | Table 1 |
+| `ksyn_tnfa_constitutive`, `ksyn_ifng`, `ksyn_tnfa_autocrine` (cytokine production) | Table 1 | Table 1 |
+| `k_crowding_cneg`, `beta1` | Table 1 | Table 1 |
 | `volb` = 1400, `v_lymph_node` = 0.25 mm^3 | text | Model calibration (refs 39, 40) |
 | `st` = 6e-7, `vi` = 1e-7 mm^3 | text | Model calibration (refs 41, 42) |
 | `tn(0)` = 0.0714 cells/mm^3 | 100 cells / 1.4e3 mm^3 | Model calibration |
@@ -210,7 +210,7 @@ stopifnot(all(vapply(sim[state_cols], function(x) min(x) >= -1e-6, logical(1))))
 ## Vaccination impulse
 
 The day-5 vaccination raises the adenovirus antigen state to the administered
-dose, which then decays with rate constant `kd2`.
+dose, which then decays with rate constant `kdeg_lv`.
 
 ```{r impulse}
 lv_at_5 <- sim$lv[abs(sim$time - 5) < 1e-6]
@@ -252,12 +252,12 @@ stopifnot(sim$lv[1] == 0) # no antigen before vaccination
 * **Tumor approach to carrying capacity is slow.** The paper's analytic
   high-tumor equilibrium has `cpos = 0` and `cneg = (kp2 - kd4) / r2`. Because
   the interferon-gamma-driven conversion of MHC-I-negative to MHC-I-positive
-  tumor cells stays saturated for as long as interferon-gamma exceeds `k1`
+  tumor cells stays saturated for as long as interferon-gamma exceeds `ec50_ifng`
   (`3.69e-9`), and MHC-I-positive proliferation feeds back `2*kp2*cpos` into the
   MHC-I-negative pool, the total tumor transiently exceeds the `cpos = 0`
   analytic carrying capacity and approaches the published equilibrium only over
   several hundred days (the timescale on which interferon-gamma, fed by the
-  decaying tumor effector pool, finally falls below `k1`). This is an inherent
+  decaying tumor effector pool, finally falls below `ec50_ifng`). This is an inherent
   consequence of the published equations, not a transcription change; the
   packaged model reproduces them verbatim.
 
@@ -270,6 +270,6 @@ stopifnot(sim$lv[1] == 0) # no antigen before vaccination
   vaccinations and enhanced T-cell cytotoxicity / proliferation by changing dose
   timing or specific parameters at simulation time. These are simulation
   scenarios over the same calibrated model, reproducible by supplying a
-  multi-dose event table into `lv` and/or overriding `c4` / `kp3` / `alpha_sat`
+  multi-dose event table into `lv` and/or overriding `kkill_cpos` / `kgrow_te3` / `alpha_sat`
   at `rxSolve()` time; they are not separate models.
 ```

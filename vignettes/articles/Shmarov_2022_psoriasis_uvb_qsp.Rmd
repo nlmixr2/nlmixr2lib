@@ -74,7 +74,7 @@ authors simulated and fitted, was followed (see *Assumptions and deviations*).
 | `sc2`, `sc2ta`, `sc20` | 0.0017635, 0.0015415, 1.8135e-05 | Table 1 |
 | `ta2`, `ta20`, `ta2d` | 0.0017562, 3.7321e-06, 0.0018063 | Table 1 |
 | `d20`, `ddesq` | 5.05e-07, 0.0047529 /day | Table 1 |
-| `abase`, `a20` | 0.0036, 36 /day | Table 1 |
+| `abase`, `kdeg_apoptotic_cells` | 0.0036, 36 /day | Table 1 |
 | `dcvm`, `dckp`, `hill_dc` (`n`), `dcact`, `dc20` | 6000, 3e12, 4, 1880 cells/day, 1.51 /day | Table 1 |
 | `t2`, `t20` | 55, 1.51 /day | Table 1 |
 | `il172`, `il1720`, `il232`, `il2320` | 0.5, 36.5, 1, 36.5 | Table 1 |

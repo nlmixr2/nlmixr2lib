@@ -183,7 +183,7 @@ OHara_2011_ventricularAP_qsp <- function() {
     "knai0",
     "knao0",
     "knap_nak",
-    "ko",
+    "conc_potassium_extracellular",
     "kxkur_nak",
     "mgadp",
     "mgatp",
@@ -414,7 +414,7 @@ OHara_2011_ventricularAP_qsp <- function() {
     # --- Extracellular ionic concentrations (Text S1 p. 5) ------------------
     nao <- fixed(140.0); label("Extracellular Na+ concentration (mM)") # model.m L6; Text S1 p. 5
     cao <- fixed(1.8); label("Extracellular Ca2+ concentration (mM)") # model.m L7; Text S1 p. 5
-    ko <- fixed(5.4); label("Extracellular K+ concentration (mM)") # model.m L8; Text S1 p. 5
+    conc_potassium_extracellular <- fixed(5.4); label("Extracellular K+ concentration (mM)") # model.m L8; Text S1 p. 5
 
     # --- Physical constants (model.m L11-13) --------------------------------
     gas_constant <- fixed(8314.0); label("Universal gas constant, mJ/(mol*K) (J/(kmol*K))") # model.m L11; main.cpp L143
@@ -583,8 +583,8 @@ OHara_2011_ventricularAP_qsp <- function() {
     # --- Reversal potentials and GHK shorthands (model.m L88-95) ------------
     rt_over_f <- gas_constant * temp_k / faraday
     ENa <- rt_over_f * log(nao / nai)
-    EK <- rt_over_f * log(ko / ki)
-    EKs <- rt_over_f * log((ko + pkna * nao) / (ki + pkna * nai))
+    EK <- rt_over_f * log(conc_potassium_extracellular / ki)
+    EKs <- rt_over_f * log((conc_potassium_extracellular + pkna * nao) / (ki + pkna * nai))
 
     vfrt <- Vm / rt_over_f
     vfrt2 <- 2.0 * vfrt
@@ -732,7 +732,7 @@ OHara_2011_ventricularAP_qsp <- function() {
 
     PhiCaL <- 2.0 * faraday * ghk_2 * (cass * exp(vfrt2) - 0.341 * cao)
     PhiCaNa <- faraday * ghk_1 * (0.75 * nass * exp(vfrt) - 0.75 * nao)
-    PhiCaK <- faraday * ghk_1 * (0.75 * kss * exp(vfrt) - 0.75 * ko)
+    PhiCaK <- faraday * ghk_1 * (0.75 * kss * exp(vfrt) - 0.75 * conc_potassium_extracellular)
 
     if (celltype == 1) {
       pca_eff <- pca * 1.2
@@ -771,7 +771,7 @@ OHara_2011_ventricularAP_qsp <- function() {
     } else {
       gkr_eff <- gkr
     }
-    IKr <- gkr_eff * sqrt(ko / 5.4) * xr * rkr * (Vm - EK)
+    IKr <- gkr_eff * sqrt(conc_potassium_extracellular / 5.4) * xr * rkr * (Vm - EK)
 
     # --- Slow delayed rectifier K+ current: IKs (model.m L249-261; Text S1 p. 12, 19)
     xs1ss <- expit((Vm + 11.60) / 8.932)
@@ -790,10 +790,10 @@ OHara_2011_ventricularAP_qsp <- function() {
     IKs <- gks_eff * KsCa * xs1 * xs2 * (Vm - EKs)
 
     # --- Inward rectifier K+ current: IK1 (model.m L263-273; Text S1 p. 12, 19)
-    xk1ss <- expit((Vm + 2.5538 * ko + 144.59) / (1.5692 * ko + 3.8115))
+    xk1ss <- expit((Vm + 2.5538 * conc_potassium_extracellular + 144.59) / (1.5692 * conc_potassium_extracellular + 3.8115))
     txk1 <- 122.2 / (exp(-(Vm + 127.2) / 20.36) + exp((Vm + 236.8) / 69.33))
     d/dt(xk1) <- (xk1ss - xk1) / txk1
-    rk1 <- expit(-(Vm + 105.8 - 2.6 * ko) / 9.493)
+    rk1 <- expit(-(Vm + 105.8 - 2.6 * conc_potassium_extracellular) / 9.493)
 
     if (celltype == 1) {
       gk1_eff <- gk1 * 1.2
@@ -802,7 +802,7 @@ OHara_2011_ventricularAP_qsp <- function() {
     } else {
       gk1_eff <- gk1
     }
-    IK1 <- gk1_eff * sqrt(ko) * rk1 * xk1 * (Vm - EK)
+    IK1 <- gk1_eff * sqrt(conc_potassium_extracellular) * rk1 * xk1 * (Vm - EK)
 
     # --- Na+/Ca2+ exchange current: INaCa_i & INaCa_ss (model.m L275-371) ---
     hca <- exp(qca * vfrt)
@@ -886,12 +886,12 @@ OHara_2011_ventricularAP_qsp <- function() {
     Knao <- knao0 * exp((1.0 - delta_nak) * vfrt / 3.0)
     P_nak <- ep_nak / (1.0 + h_nak / khp_nak + nai / knap_nak + ki / kxkur_nak)
     denom_i_nak <- (1.0 + nai / Knai)^3.0 + (1.0 + ki / kki_nak)^2.0 - 1.0
-    denom_o_nak <- (1.0 + nao / Knao)^3.0 + (1.0 + ko / kko_nak)^2.0 - 1.0
+    denom_o_nak <- (1.0 + nao / Knao)^3.0 + (1.0 + conc_potassium_extracellular / kko_nak)^2.0 - 1.0
     a1_nak <- (k1p_nak * (nai / Knai)^3.0) / denom_i_nak
     b1_nak <- k1m_nak * mgadp
     a2_nak <- k2p_nak
     b2_nak <- (k2m_nak * (nao / Knao)^3.0) / denom_o_nak
-    a3_nak <- (k3p_nak * (ko / kko_nak)^2.0) / denom_o_nak
+    a3_nak <- (k3p_nak * (conc_potassium_extracellular / kko_nak)^2.0) / denom_o_nak
     b3_nak <- (k3m_nak * P_nak * h_nak) / (1.0 + mgatp / kmgatp)
     a4_nak <- (k4p_nak * mgatp / kmgatp) / (1.0 + mgatp / kmgatp)
     b4_nak <- (k4m_nak * (ki / kki_nak)^2.0) / denom_i_nak

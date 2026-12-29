@@ -45,7 +45,8 @@ Reeves_2021_hiv <- function() {
     "ldeltaS",
     "lkappa",
     "lkilling_exponent",
-    "lV0"
+    "lV0",
+    "lk_production_virus"
   )
 
   units <- list(
@@ -121,7 +122,7 @@ Reeves_2021_hiv <- function() {
     label("Natural death rate of susceptible target cells deltaS (1/day)") # Table S2: deltaS_pop = 0.001 1/day (RSE 28.17%)
     lbeta <- -4.31 * log(10)
     label("Mass-action viral infectivity beta (uL/virion/day)") # Table S2: log10(beta)_pop = -4.31 (RSE 2.95%); 10^-4.31 = 4.898e-5 uL/virion/day
-    lrho <- 1.33 * log(10)
+    lk_production_virus <- 1.33 * log(10)
     label("Virion production rate pi per infected cell (virions/cell/day)") # Table S2: log10(pi)_pop = 1.33 (RSE 16.51%); 10^1.33 = 21.38 virions/cell/day (coded as rho)
     lkappa <- log(0.42)
     label("Density-dependent infected-cell killing rate kappa (1/day)") # Table S2: kappa_pop = 0.42 (cells/uL)^-h/day (RSE 39.14%)
@@ -161,7 +162,7 @@ Reeves_2021_hiv <- function() {
     etaltdet ~ 0.2704 # Table S2: omega_tdet = 0.52 (RSE 11.46%); 0.52^2
     etalkilling_exponent ~ 0.0484 # Table S2: omega_h = 0.22 (RSE 41.45%); 0.22^2
 
-    etaldeltaS + etalbeta + etalrho + etalkappa ~ c(
+    etaldeltaS + etalbeta + etalk_production_virus + etalkappa ~ c(
       2.016400,
       1.332876, 1.972836,
       0.831391, -0.336698, 1.325475,
@@ -179,7 +180,7 @@ Reeves_2021_hiv <- function() {
     alphaS <- exp(lalphaS)
     deltaS <- exp(ldeltaS + etaldeltaS)
     beta <- exp(lbeta + etalbeta)
-    rho <- exp(lrho + etalrho)
+    k_production_virus <- exp(lk_production_virus + etalk_production_virus)
     kappa <- exp(lkappa + etalkappa)
     h <- exp(lkilling_exponent + etalkilling_exponent)
     gamma <- exp(lgamma)
@@ -191,7 +192,7 @@ Reeves_2021_hiv <- function() {
     # V(0) = V0 (copies/mL) / 1000 = 1e-5 copies/uL.
     V0_uL <- V0 / 1000
     S0 <- alphaS / deltaS
-    I0 <- gamma * V0_uL / rho
+    I0 <- gamma * V0_uL / k_production_virus
 
     target(0) <- S0
     infected(0) <- I0
@@ -204,7 +205,7 @@ Reeves_2021_hiv <- function() {
     I_pos <- max(infected, 0)
     d/dt(target) <- alphaS - deltaS * target - beta * target * virus
     d/dt(infected) <- beta * target * virus - kappa * I_pos^(h + 1)
-    d/dt(virus) <- rho * infected - gamma * virus - beta * target * virus
+    d/dt(virus) <- k_production_virus * infected - gamma * virus - beta * target * virus
 
     # 4. Derived time axis and observation outputs
     t_rel_first_pos <- t - tdet

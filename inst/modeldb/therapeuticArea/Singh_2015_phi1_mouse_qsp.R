@@ -38,8 +38,8 @@ Singh_2015_phi1_mouse_qsp <- function() {
     "rbc_m"
   )
   paper_specific_parameters <- c(
-    "g1",
-    "g2",
+    "hill",
+    "power_hif1_ksyn_mrna",
     "sl"
   )
 
@@ -121,7 +121,7 @@ Singh_2015_phi1_mouse_qsp <- function() {
     label("Hybrid PHD2-mediated HIF1alpha degradation rate KE x PHD2tot0 (1/h)") # Table 1: KE x PHD2tot0 9.9 (CV 14%)
     ic50 <- 1.7
     label("PHI-1 concentration for 50% PHD2 inhibition (uM)") # Table 1: IC50 1.7 uM (CV 6%)
-    g1 <- 2.3
+    hill <- 2.3
     label("Hill coefficient of PHD2 inhibition (unitless)") # Table 1: gamma1 2.3 (CV 11%)
     kdeg_HIF <- fixed(0)
     label("Drug-independent HIF1alpha degradation rate (1/h)") # Table 1: kdeg,HIF1alpha 0 (fixed); PHD2-mediated degradation dominates
@@ -131,13 +131,13 @@ Singh_2015_phi1_mouse_qsp <- function() {
     # --- EPO mRNA and plasma EPO (Singh 2015 Table 1, Eqs. 5-13) -----------
     kdeg_mRNA <- 0.43
     label("EPO mRNA degradation rate (1/h)") # Table 1: kdeg,EPO mRNA 0.43 hr-1 (CV 15%)
-    tau <- 2.7
+    mtt_epo <- 2.7
     label("Mean transit time EPO mRNA to plasma EPO (h)") # Table 1: tau 2.7 hr (CV 7%); kdeg,EPO plasma = 1/tau = 0.37 hr-1
     epo_mrna0 <- 0.8
     label("Baseline kidney EPO mRNA (unitless)") # Table 1: EPO_mRNA0 0.8 (CV 13%)
     epo_plasma0 <- 0.047
     label("Baseline plasma EPO (ng/mL)") # Table 1: EPO_Plasma0 0.047 ng/mL (CV 4%)
-    g2 <- 2.8
+    power_hif1_ksyn_mrna <- 2.8
     label("Power exponent of HIF1alpha on EPO mRNA synthesis (unitless)") # Table 1: gamma2 2.8 (CV 5%)
 
     # --- Reticulocytes (Singh 2015 Table 1, Eqs. 14-16, S1) ----------------
@@ -162,8 +162,8 @@ Singh_2015_phi1_mouse_qsp <- function() {
     # ksyn_hif reduces to kePHD2 * HIF1o = 3473 AU/hr (Table 1 secondary).
     ksyn_hif <- (kdeg_HIF + kephd2) * hif1o
     ksyn_mrna <- kdeg_mRNA * epo_mrna0 # Table 1 secondary: ksyn,EPO mRNA 0.35
-    ksyn_epo <- (1 / tau) * epo_plasma0 / epo_mrna0 # Table 1 secondary: ksyn,EPO 0.02
-    kdeg_epopl <- 1 / tau # Eq. 11: kdeg,EPO plasma = 1/tau (Table 1 secondary 0.37)
+    ksyn_epo <- (1 / mtt_epo) * epo_plasma0 / epo_mrna0 # Table 1 secondary: ksyn,EPO 0.02
+    kdeg_epopl <- 1 / mtt_epo # Eq. 11: kdeg,EPO plasma = 1/tau (Table 1 secondary 0.37)
     kin_ret <- retic0 / (tr * (1 + sl * epo_plasma0)) # Eq. 18: reticulocyte production (Table 1 secondary kin 0.05)
 
     ka <- exp(lka)
@@ -175,7 +175,7 @@ Singh_2015_phi1_mouse_qsp <- function() {
     # Plasma drug concentration (uM) and direct-effect active-PHD2 fraction
     # PHD2tot/PHD2tot0 (Eq. 1 / S15; simulated as Fig. 4c).
     Cc <- central / vc
-    fPHD2 <- 1 - Cc^g1 / (ic50^g1 + Cc^g1)
+    fPHD2 <- 1 - Cc^hill / (ic50^hill + Cc^hill)
 
     # Two-compartment oral PK
     d/dt(depot) <- -ka * depot
@@ -188,14 +188,14 @@ Singh_2015_phi1_mouse_qsp <- function() {
     hif1(0) <- hif1o
 
     # Kidney EPO mRNA: power-function stimulation by HIF1alpha (Eq. 5)
-    d/dt(epo_mrna) <- ksyn_mrna * (hif1 / hif1o)^g2 - kdeg_mRNA * epo_mrna
+    d/dt(epo_mrna) <- ksyn_mrna * (hif1 / hif1o)^power_hif1_ksyn_mrna - kdeg_mRNA * epo_mrna
     epo_mrna(0) <- epo_mrna0
 
     # Plasma EPO: one signal-transduction transit compartment then plasma
     # (Eqs. 6-7). The transit compartment holds EPO_plasma0 at baseline (Eq. 9).
-    d/dt(epo_transit) <- ksyn_epo * epo_mrna - (1 / tau) * epo_transit
+    d/dt(epo_transit) <- ksyn_epo * epo_mrna - (1 / mtt_epo) * epo_transit
     epo_transit(0) <- epo_plasma0
-    d/dt(epo_plasma) <- (1 / tau) * epo_transit - kdeg_epopl * epo_plasma
+    d/dt(epo_plasma) <- (1 / mtt_epo) * epo_transit - kdeg_epopl * epo_plasma
     epo_plasma(0) <- epo_plasma0
 
     # Reticulocyte cell-lifespan model (Eqs. 14-16). S(t) = 1 + SL*epo_plasma;

@@ -125,7 +125,7 @@ table below collects them in one place for review.
 | `d/dt(effect) <- ke0 * (Cc - effect)` | n/a | Figure 1a schematic (KEO into the effect compartment); abbreviation list "C, effect concentration" |
 | `lkgrow` (TVKGR) | 0.0174 /day (95% CI 0.0146, 0.0208) | Table 1 |
 | `lkd` (TVKD) | 0.0207 /day (95% CI 0.0159, 0.0268) | Table 1 |
-| `llambda` (TVLAMBDA) | 0.0024 /day (95% CI 0.00123, 0.00480) | Table 1 |
+| `lk_resistance_on` (TVLAMBDA) | 0.0024 /day (95% CI 0.00123, 0.00480) | Table 1 |
 | `lslope` (Slope) | 0.619 mL/ug (95% CI 0.554, 0.691) | Table 1 |
 | `lke0` (TVKEO) | 0.0284 /day (95% CI 0.0248, 0.0326) | Table 1 |
 | `la50` (A50) | 1.16 g/L (95% CI 0.839, 1.481) | Table 1 value; **unit** from Methods text ("50% growth reduction at M-protein < 1.16 g/L") -- see Errata |
@@ -134,7 +134,7 @@ table below collects them in one place for review.
 | `cov_mcprot_kd` | 1.41 (95% CI 1.08, 1.85) | Table 1 "Effect of bMPROT < 20 on KD"; equation `KDpop = TVKD*theta` |
 | `cov_emd_ke0` | 0.108 (95% CI 0.0617, 0.187) | Table 1 "Effect of MEDFL on KEO"; equation `KEOpop = TVKEO*theta_Extramedullary*(sBCMA/100)^theta` |
 | `cov_sbcma_ke0` | -0.414 (95% CI -0.561, -0.267) | Table 1 "Effect of baseline sBCMA on KEO" |
-| `etalkgrow`, `etalkd`, `etallambda` 3x3 block | 0.677 / 0.546 / 1.07 / 0.217 / 1.12 / 3.04 | Table 1 random-effects rows (omega^2 KGR, Cov(KGR~KD), omega^2 KD, Cov(KGR~LAMBDA), Cov(KD~LAMBDA), omega^2 LAMBDA) |
+| `etalkgrow`, `etalkd`, `etalk_resistance_on` 3x3 block | 0.677 / 0.546 / 1.07 / 0.217 / 1.12 / 3.04 | Table 1 random-effects rows (omega^2 KGR, Cov(KGR~KD), omega^2 KD, Cov(KGR~LAMBDA), Cov(KD~LAMBDA), omega^2 LAMBDA) |
 | `etalke0` | `fixed(0.015)` | Table 1 "omega^2 KEO FIXED" |
 | `etalslope` | `fixed(0.015)` | Table 1 "omega^2 Slope fixed" |
 | `etala50` | `fixed(0.015)` | Table 1 "omega^2 A50 fixed" |

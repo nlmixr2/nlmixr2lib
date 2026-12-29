@@ -42,7 +42,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     "fvol_kidney_vascular",
     "fvol_tubule",
     "kasc",
-    "kbind",
+    "k_binding_kidney",
     "kunbind",
     "sa_kid",
     "skp_lung",
@@ -180,7 +180,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     kasc <- fixed(6.55); label("First-order SC absorption rate constant (1/h)")              # Table 1 KaSC = 6.55 (RSE 16.3%); $THETA 6.55 FIX
     clp <- fixed(0.184); label("Plasma clearance (L/h)")                                      # $THETA CLP = 0.184 FIX; Table 1 rounds to 0.18 (RSE 5.4%)
     clreab <- fixed(0.0563); label("Tubular reabsorption clearance (L/h)")                    # $THETA CLREAB = 0.0563 FIX; Table 1 Clreab = 0.06 = 9*urine flow
-    kbind <- fixed(0.091); label("Renal non-specific binding rate constant (1/h)")           # $THETA KBIND = 0.091 FIX; Table 1 Kbind = 0.091
+    k_binding_kidney <- fixed(0.091); label("Renal non-specific binding rate constant (1/h)")           # $THETA KBIND = 0.091 FIX; Table 1 Kbind = 0.091
     kunbind <- fixed(0.0145); label("Renal non-specific unbinding rate constant (1/h)")      # $THETA KUNBIND = 0.0145 FIX; Table 1 Kunbind = 0.0145
     ps_lung_elf <- fixed(1.99); label("Lung<->ELF permeability-rate product (L/h)")                 # $THETA PSELF = 1.99 FIX; Table 1 = Papplung*SAlung*3.6 = 1.99
 
@@ -346,9 +346,9 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     d/dt(a_kidney_vascular) <- q_kidney * cart - clrpmb * ckidvas -
       q_kidney * ckidvas - psdiff * ckidvas + psdiff * ckidcel
     d/dt(a_kidney_tubule) <- clrpmb * ckidvas - clreab * ctub - clr * ctub
-    d/dt(a_kidney_ev) <- clreab * ctub - kbind * a_kidney_ev +
+    d/dt(a_kidney_ev) <- clreab * ctub - k_binding_kidney * a_kidney_ev +
       kunbind * a_kidney_bound + psdiff * ckidvas - psdiff * ckidcel
-    d/dt(a_kidney_bound) <- kbind * a_kidney_ev - kunbind * a_kidney_bound
+    d/dt(a_kidney_bound) <- k_binding_kidney * a_kidney_ev - kunbind * a_kidney_bound
     d/dt(a_rest) <- q_rest * cart - q_rest * (crest / kp_rest)
     d/dt(depot) <- -kasc * depot
     d/dt(a_elf) <- ps_lung_elf * (clun / kpu_lung) - ps_lung_elf * celf * fuelf - cl_elf * celf

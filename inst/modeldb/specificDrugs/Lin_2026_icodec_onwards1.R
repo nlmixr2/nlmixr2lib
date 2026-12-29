@@ -22,7 +22,7 @@ Lin_2026_icodec_onwards1 <- function() {
   vignette <- "Lin_2026_icodec"
   units <- list(time = "h", dosing = "U", concentration = "nmol/L")
 
-  paper_specific_parameters <- c("beta_fpg")
+  paper_specific_parameters <- c("offset_fpg")
 
   compartmentData <- list(
     depot = list(analyte = "insulin icodec", units = "U", specimen = "administration site", verified = TRUE),
@@ -83,7 +83,7 @@ Lin_2026_icodec_onwards1 <- function() {
     # ---- HbA1c indirect response (Table S1) ----
     lkin_hba1c <- log(0.0889); label("HbA1c input rate kin per unit (SMBG + OFFSET) (%/(mmol/L)/week)") # Table S1 ONWARDS 1: kin = 0.0889 %/(mmol/L)/weeks
     lkout_hba1c <- log(0.181); label("HbA1c first-order loss rate constant kout (1/week)") # Table S1 ONWARDS 1: kout = 0.181 1/weeks
-    beta_fpg <- 7.05; label("Glucose offset OFFSET added to SMBG in the HbA1c input (mmol/L)") # Table S1 ONWARDS 1: OFFSET = 7.05 mmol/L
+    offset_fpg <- 7.05; label("Glucose offset OFFSET added to SMBG in the HbA1c input (mmol/L)") # Table S1 ONWARDS 1: OFFSET = 7.05 mmol/L
   })
   model({
     # 1 U insulin icodec = 6 nmol (700 U/mL = 4,200 nmol/mL); see reference.
@@ -116,7 +116,7 @@ Lin_2026_icodec_onwards1 <- function() {
     fpg <- rbase_fpg - slope_icodec * effect / (1 + effect / ec50)
 
     # HbA1c turnover driven by SMBG; starts at its insulin-free steady state.
-    Hba1c(0) <- kin_hba1c * (rbase_fpg + beta_fpg) / kout_hba1c
-    d/dt(Hba1c) <- kin_hba1c * (fpg + beta_fpg) - kout_hba1c * Hba1c
+    Hba1c(0) <- kin_hba1c * (rbase_fpg + offset_fpg) / kout_hba1c
+    d/dt(Hba1c) <- kin_hba1c * (fpg + offset_fpg) - kout_hba1c * Hba1c
   })
 }

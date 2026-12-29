@@ -44,10 +44,7 @@ Benzekry_2024_sunitinib_mouse <- function() {
 
   paper_specific_compartment_pattern <- "^met_cohort[0-9]+$"
 
-  paper_specific_parameters <- c(
-    "bli_per_cell",
-    "vol_inj"
-  )
+  paper_specific_parameters <- c("bli_per_cell", "vol_inj", "lk_formation_metastases")
 
   compartmentData <- c(
     list(
@@ -122,7 +119,7 @@ Benzekry_2024_sunitinib_mouse <- function() {
   )
 
   ini({
-    lmu <- log(2.12e-11)
+    lk_formation_metastases <- log(2.12e-11)
     label("Metastatic dissemination coefficient mu (1/(cell*day))") # Table 1 mu = 2.12e-11 cell-1.day-1 (rse 17.3%)
     lalpha_gomp <- log(1.94)
     label("Gompertz growth parameter alpha, relative growth rate at one cell (1/day)") # Table 1 alpha = 1.94 day-1 (rse 2%)
@@ -149,7 +146,7 @@ Benzekry_2024_sunitinib_mouse <- function() {
     # parameter (1480, 18.1, 19.7, 32.1 %); the matrix is psi of the final
     # fit in the authors' code (fit_PT_met_SAEM/fit.mat), whose diagonal
     # reproduces those CVs as sqrt(exp(omega^2) * (exp(omega^2) - 1)).
-    etalmu + etalalpha_gomp + etalbeta_gomp + etalkinhib ~ c(
+    etalk_formation_metastases + etalalpha_gomp + etalbeta_gomp + etalkinhib ~ c(
       2.6975,
       -0.022443, 0.031480,
       -0.017658, 0.033939, 0.036820,
@@ -166,7 +163,7 @@ Benzekry_2024_sunitinib_mouse <- function() {
     label("Proportional residual error on ln(metastatic burden) (fraction)") # Table 1 sigma-bar = 3.91 % (same parameter as for the primary tumor)
   })
   model({
-    mu <- exp(lmu + etalmu)
+    k_formation_metastases <- exp(lk_formation_metastases + etalk_formation_metastases)
     alpha_gomp <- exp(lalpha_gomp + etalalpha_gomp)
     beta_gomp <- exp(lbeta_gomp + etalbeta_gomp)
     kinhib <- exp(lkinhib + etalkinhib)
@@ -193,7 +190,7 @@ Benzekry_2024_sunitinib_mouse <- function() {
     d/dt(tumor) <- (1 - resected) * grate_pt * (1 - kinhib * Cc) * tumor
 
     # Dissemination d(Vp) = mu * Vp with Vp in cells (Methods eq 3).
-    birth <- (1 - resected) * mu * cell_density * tumor
+    birth <- (1 - resected) * k_formation_metastases * cell_density * tumor
 
     # Size of one metastasis of age a, the closed-form solution of
     # dv/da = min(kgrow, alpha - beta * ln(v / v0)) * v from one cell:

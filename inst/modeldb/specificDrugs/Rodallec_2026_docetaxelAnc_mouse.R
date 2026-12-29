@@ -41,7 +41,7 @@ Rodallec_2026_docetaxelAnc_mouse <- function() {
   paper_specific_compartments <- c("tumor_anc")
   paper_specific_parameters <- c(
     "gomp_ceiling",
-    "lkc",
+    "lkel",
     "lkct",
     "lres",
     "lvinj",
@@ -116,8 +116,8 @@ Rodallec_2026_docetaxelAnc_mouse <- function() {
     # they are estimated, not held constant.
     lkf <- log(7.67e-11); label("Amount-to-fluorescence conversion KF ((mg/kg)/(photon/s))") # Table S2: KF = 7.67e-11 (RSE 5.1%), no random effect
     lkct <- log(0.1); label("Central-to-tumor nanoparticle transfer rate kct (1/day)") # Table S2: k_c,t = 0.1 (RSE 9.25%)
-    lkc <- log(0.0212); label("Central nanoparticle elimination rate kc (1/day)") # Table S2: k_c = 0.0212 (RSE 64.5%)
-    lke <- log(1.17); label("Tumor nanoparticle elimination rate ke (1/day)") # Table S2: k_e = 1.17 (RSE 2.37%), no random effect
+    lkel <- log(0.0212); label("Central nanoparticle elimination rate kc (1/day)") # Table S2: k_c = 0.0212 (RSE 64.5%)
+    lkel_tumor_anc <- log(1.17); label("Tumor nanoparticle elimination rate ke (1/day)") # Table S2: k_e = 1.17 (RSE 2.37%), no random effect
 
     # Reduced-Gompertz + Simeoni-resistance PD (Rodallec 2026 Table S3, ANCs).
     lp <- log(0.0565); label("Reduced-Gompertz growth rate beta (1/day)") # Table S3 ANCs: beta = 0.0565 (RSE 6.49%)
@@ -136,7 +136,7 @@ Rodallec_2026_docetaxelAnc_mouse <- function() {
     # Between-animal variability: Monolix omega is the random-effect SD, so
     # the nlmixr2 variance is its square.
     etalkct ~ 0.0206^2 # Table S2 ANCs: omega k_c,t = 0.0206 (SD)
-    etalkc ~ 0.373^2 # Table S2 ANCs: omega k_c = 0.373 (SD)
+    etalkel ~ 0.373^2 # Table S2 ANCs: omega k_c = 0.373 (SD)
     etalp ~ 0.0357^2 # Table S3 ANCs: omega beta = 0.0357 (SD)
     etalres ~ 0.0049^2 # Table S3 ANCs: omega lambda = 0.0049 (SD); same variance on 1/lambda
     etaldamage_transit ~ fixed(0.141^2) # Results: omega k1 = 0.141 (SD), from ref [26]
@@ -149,8 +149,8 @@ Rodallec_2026_docetaxelAnc_mouse <- function() {
   model({
     kf <- exp(lkf)
     kct <- exp(lkct + etalkct)
-    kc <- exp(lkc + etalkc)
-    ke <- exp(lke)
+    kel <- exp(lkel + etalkel)
+    kel_tumor_anc <- exp(lkel_tumor_anc)
     p <- exp(lp + etalp)
     drugSlope <- exp(ldrug_slope)
     res <- exp(lres + etalres)
@@ -162,8 +162,8 @@ Rodallec_2026_docetaxelAnc_mouse <- function() {
     # writes the same system on the fluorescence scale, dividing the dose
     # by KF, which is equivalent because the PK is linear. The tumor
     # amount then drives the PD in mg/kg exactly as e0 requires.
-    d/dt(central) <- -kc * central - kct * central
-    d/dt(tumor_anc) <- kct * central - ke * tumor_anc
+    d/dt(central) <- -kel * central - kct * central
+    d/dt(tumor_anc) <- kct * central - kel_tumor_anc * tumor_anc
 
     # Observed fluorescence (photons/s) is the mg/kg amount divided by KF.
     fluor_central <- central / kf

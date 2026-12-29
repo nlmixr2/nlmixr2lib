@@ -9,7 +9,7 @@ deJonge_2005_paclitaxel <- function() {
   )
   vignette <- "deJonge_2005_paclitaxel"
   paper_specific_compartments <- c("bound", "cremophor")
-  paper_specific_parameters <- c("lkeq")
+  paper_specific_parameters <- c("lk_exchange_depot_bound")
 
   units <- list(
     time = "h",
@@ -169,7 +169,7 @@ deJonge_2005_paclitaxel <- function() {
     lkcrem <- log(1.73)
     label("First-order rate constant for CrEL elimination from the GI-tract pool kcrem (1/h)") # Table 3: k_crem = 1.73 (RSE 12.4%)
 
-    lkeq <- log(0.334)
+    lk_exchange_depot_bound <- log(0.334)
     label("Equilibrium rate constant for paclitaxel free <-> bound in the GI tract keq; paper reports keq = k15/k51, encoded here as k_forward = keq * cremophor and k_backward = keq (1/h)") # Table 3: k_eq = 0.334 (RSE 43.4%)
 
     lfdepot <- fixed(log(1))
@@ -222,7 +222,7 @@ deJonge_2005_paclitaxel <- function() {
     q      <- exp(lq + etalq)
     vp     <- exp(lvp)
     kcrem  <- exp(lkcrem)
-    keq    <- exp(lkeq)
+    k_exchange_depot_bound    <- exp(lk_exchange_depot_bound)
     fdepot <- exp(lfdepot + etalfdepot)
 
     # ----- Two-compartment central / peripheral micro-constants -----
@@ -251,8 +251,8 @@ deJonge_2005_paclitaxel <- function() {
     # value in Table 3. See vignette Assumptions and deviations for a fuller
     # discussion of this mechanistic choice in the absence of a control
     # stream.
-    bind_fwd <- keq * cremophor * depot
-    bind_bwd <- keq * bound
+    bind_fwd <- k_exchange_depot_bound * cremophor * depot
+    bind_bwd <- k_exchange_depot_bound * bound
 
     # ----- ODE system (de Jonge 2005 Figure 2) -----
     d/dt(depot)       <- -ka * depot - bind_fwd + bind_bwd

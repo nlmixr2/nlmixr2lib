@@ -4023,10 +4023,14 @@ test_that("a new abbreviated name is an error that a declaration does not lift",
     after = 1L
   ))
   expect_identical(abbreviated(declared)$severity, "error")
-  # `lka2` shipped before the rule.
-  expect_true("lka2" %in% nlmixr2lib:::.loadUnregisteredParameterNames())
-  expect_identical(abbreviated(.registrationFixture("lka2"))$severity, "warning")
   expect_identical(nrow(abbreviated(.registrationFixture("v_blood"))), 0L)
+  # A name that shipped before the rule is reported as a warning. That list
+  # only shrinks as names are spelled out, so the example is whichever
+  # abbreviated name is still on it.
+  known <- nlmixr2lib:::.loadUnregisteredParameterNames()
+  shipped <- Filter(function(nm) !is.na(nlmixr2lib:::.spelledOutParameterName(nm)), known)
+  skip_if(length(shipped) == 0L, "no abbreviated name is left on the grandfathered list")
+  expect_identical(abbreviated(.registrationFixture(shipped[[1L]]))$severity, "warning")
 })
 
 test_that("the RECIST measurability levels are registered stratum levels", {

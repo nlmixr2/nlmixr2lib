@@ -85,11 +85,11 @@ of the bundled `Simulated_PKPD.txt`); equations come from the
 | `lcl`                                         | `log(9.91)`                                     | `Output_simulated_PKPD.txt`: `Cl = 9.91`                |
 | `lvc`                                         | `log(95.1)`                                     | `Output_simulated_PKPD.txt`: `V = 95.1`                 |
 | `lkout`                                       | `log(0.269)`                                    | `Output_simulated_PKPD.txt`: `kout = 0.269`             |
-| `lc50`                                        | `log(0.307)`                                    | `Output_simulated_PKPD.txt`: `C50 = 0.307`              |
+| `lic50`                                        | `log(0.307)`                                    | `Output_simulated_PKPD.txt`: `C50 = 0.307`              |
 | `etalvc`                                      | `0.744^2 = 0.553536`                            | `Output_simulated_PKPD.txt`: `omega_V = 0.744`          |
 | `etalcl`                                      | `0.819^2 = 0.670761`                            | `Output_simulated_PKPD.txt`: `omega_Cl = 0.819`         |
 | `etalkout`                                    | `0.706^2 = 0.498436`                            | `Output_simulated_PKPD.txt`: `omega_kout = 0.706`       |
-| `etalc50`                                     | `0.822^2 = 0.675684`                            | `Output_simulated_PKPD.txt`: `omega_C50 = 0.822`        |
+| `etalic50`                                     | `0.822^2 = 0.675684`                            | `Output_simulated_PKPD.txt`: `omega_C50 = 0.822`        |
 | `propSd` (Cc, proportional)                   | `0.199`                                         | `Output_simulated_PKPD.txt`: `b_1 = 0.199`              |
 | `addSd_E` (E, additive)                       | `0.196`                                         | `Output_simulated_PKPD.txt`: `a_2 = 0.196`              |
 | `d/dt(depot) = -ka * depot`                   | one-cmt first-order absorption                  | `pkpd_model.txt`: `Cc = pkmodel(ka, V, Cl)`             |

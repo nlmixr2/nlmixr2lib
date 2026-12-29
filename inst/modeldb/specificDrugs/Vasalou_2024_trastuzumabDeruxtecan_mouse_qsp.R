@@ -23,7 +23,7 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
     "gh2ax"
   )
   paper_specific_parameters <- c(
-    "lkdiff",
+    "lk_diffusion_dxd",
     "lkup"
   )
 
@@ -148,7 +148,7 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
     lkoff <- fixed(log(0.336)); label("T-DXd/HER2 dissociation rate koff (1/day)") # Table S2: 0.336, Fixed (= 0.014 1/h)
     kd <- fixed(0.0477); label("T-DXd/HER2 equilibrium dissociation constant KD (nM)") # Table S2: 0.047, Fixed; control stream KD = 47.7/(10**9) in mmol/L = 0.0477 nM
     lkdeg <- fixed(log(7.2)); label("Endosomal/lysosomal ADC degradation rate kdeg (1/day)") # Table S2: 7.2 (= in-vitro 0.3 1/h)
-    lkdiff <- fixed(log(16.8)); label("DXd influx = efflux rate across the tumor cell membrane kdiff (1/day)") # Table S2: 16.8 (= in-vitro kinD 0.7 1/h, Table S1)
+    lk_diffusion_dxd <- fixed(log(16.8)); label("DXd influx = efflux rate across the tumor cell membrane kdiff (1/day)") # Table S2: 16.8 (= in-vitro kinD 0.7 1/h, Table S1)
     lkup <- log(0.51); label("Non-specific antibody uptake into tumor cells KUP (1/day)") # Table S2: 0.51 (SEM 0.05), model derived
     v_tumor_cell <- fixed(3e-12); label("Volume of a single tumor cell (L)") # Table S2: 3*10^-12, Fixed
 
@@ -181,7 +181,7 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
     koff <- exp(lkoff)
     kon <- koff / kd
     kdeg <- exp(lkdeg)
-    kdiff <- exp(lkdiff)
+    k_diffusion_dxd <- exp(lk_diffusion_dxd)
     kup <- exp(lkup)
     kin <- exp(lkin)
     kout <- kin
@@ -231,8 +231,8 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
     d/dt(tumor_endo_tab) <- kint * tumor_bound_tab + kup * tumor_ext_tab -
       kdeg * tumor_endo_tab
     d/dt(tumor_intra_dxd) <- kdeg * tumor_endo_tab * dar -
-      kdiff * (tumor_intra_dxd - tumor_ext_dxd)
-    d/dt(tumor_ext_dxd) <- kdiff * (tumor_intra_dxd - tumor_ext_dxd) +
+      k_diffusion_dxd * (tumor_intra_dxd - tumor_ext_dxd)
+    d/dt(tumor_ext_dxd) <- k_diffusion_dxd * (tumor_intra_dxd - tumor_ext_dxd) +
       kdec * dar * (tumor_bound_tab + tumor_ext_tab) +
       kexch_dxd * (Cc_dxd - tumor_ext_dxd / eps_dxd)
 

@@ -14,10 +14,10 @@ Hosseini_2024_flt3lfc_cyno <- function() {
   paper_specific_compartments <- c("complex_sb", "complex_db")
   paper_specific_parameters <- c(
     "clp",
-    "kd1",
-    "kd2",
-    "kon1",
-    "kon2"
+    "kd_complex_sb",
+    "kd_complex_db",
+    "kon_complex_sb",
+    "kon_complex_db"
   )
 
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
@@ -83,10 +83,10 @@ Hosseini_2024_flt3lfc_cyno <- function() {
     # ---- FLT3 target turnover and binding (Table S2, Cyno column) ----
     rbase_target <- fixed(11.3);   label("Baseline free FLT3 receptor concentration in plasma (nM)")   # Table S2 CR,0, fit from data
     kdeg         <- fixed(0.016);  label("Turnover rate constant of FLT3 receptors and of all drug-receptor complexes (1/h)") # Table S2 kdeg, fit from data; supplement repeated assignment kint = kdeg_central
-    kon1         <- fixed(0.1);    label("Association rate constant, drug to first FLT3 receptor (1/(nM*h))")  # Table S2 kon1, assumption
-    kd1          <- fixed(9);      label("Equilibrium dissociation constant, drug to first FLT3 receptor (nM)") # Table S2 KD1, Verstraete 2011
-    kon2         <- fixed(3.6);    label("Association rate constant, single-bound complex to second FLT3 receptor (1/(nM*h))") # Table S2 kon2, in-house Biacore
-    kd2          <- fixed(0.2);    label("Equilibrium dissociation constant, single-bound complex to second FLT3 receptor (nM)") # Table S2 KD2, in-house Biacore
+    kon_complex_sb         <- fixed(0.1);    label("Association rate constant, drug to first FLT3 receptor (1/(nM*h))")  # Table S2 kon1, assumption
+    kd_complex_sb          <- fixed(9);      label("Equilibrium dissociation constant, drug to first FLT3 receptor (nM)") # Table S2 KD1, Verstraete 2011
+    kon_complex_db         <- fixed(3.6);    label("Association rate constant, single-bound complex to second FLT3 receptor (1/(nM*h))") # Table S2 kon2, in-house Biacore
+    kd_complex_db          <- fixed(0.2);    label("Equilibrium dissociation constant, single-bound complex to second FLT3 receptor (nM)") # Table S2 KD2, in-house Biacore
 
     # ---- Expansion of the total FLT3 receptor pool (Table S2, Cyno column) ----
     vmax_prolif <- fixed(1.90e-3); label("Maximum rate of FLT3 receptor pool expansion driven by the double-bound complex (1/h)") # Table S2 vmprolif, fit from data
@@ -101,8 +101,8 @@ Hosseini_2024_flt3lfc_cyno <- function() {
 
     # Off-rates from the reported affinities. The supplement writes the
     # dissociation flux as kon*KD*complex, so koff = kon * KD.
-    koff1 <- kon1 * kd1                                       # 0.9  1/h
-    koff2 <- kon2 * kd2                                       # 0.72 1/h
+    koff1 <- kon_complex_sb * kd_complex_sb                                       # 0.9  1/h
+    koff2 <- kon_complex_db * kd_complex_db                                       # 0.72 1/h
 
     # Complex internalisation equals free-receptor turnover
     # (supplement repeated assignment kint_1h = kdeg_central_1h).
@@ -134,8 +134,8 @@ Hosseini_2024_flt3lfc_cyno <- function() {
     cp_nM      <- cp_ugL / mw_ug_nmol
 
     # Mass-action binding fluxes (nM/h)
-    bind1 <- kon1 * cp_nM * target - koff1 * complex_sb
-    bind2 <- kon2 * complex_sb * target - koff2 * complex_db
+    bind1 <- kon_complex_sb * cp_nM * target - koff1 * complex_sb
+    bind2 <- kon_complex_db * complex_sb * target - koff2 * complex_db
 
     # Receptor occupancy. Each double-bound complex sequesters two receptors,
     # so it is counted twice in the total pool (Eq 6).

@@ -115,6 +115,8 @@ Gaohua_2012_pregnancy_pbpk_midazolam <- function() {
     )
   )
 
+  paper_specific_parameters <- c("f_gut_wall")
+
   ini({
     # All structural parameters are FIXED at the Gaohua 2012 paper values
     # (Simcyp library entries for the three case drugs and the Rodgers and
@@ -124,7 +126,7 @@ Gaohua_2012_pregnancy_pbpk_midazolam <- function() {
     # Absorption parameters (Gaohua 2012 Table 3, midazolam column).
     lka       <- fixed(log(3.04));     label("First-order absorption rate constant (1/h)")                 # Gaohua 2012 Table 3 (midazolam ka = 3.04 1/h)
     fa        <- fixed(0.88);          label("Fraction available for absorption from dosage form (fraction)")         # Gaohua 2012 Table 3 (midazolam fa = 0.88)
-    fg        <- fixed(0.59);          label("Gut availability; fraction surviving gut wall first pass (fraction)")  # Gaohua 2012 Table 3 (midazolam Fg = 0.59)
+    f_gut_wall        <- fixed(0.59);          label("Gut availability; fraction surviving gut wall first pass (fraction)")  # Gaohua 2012 Table 3 (midazolam Fg = 0.59)
 
     # Plasma protein binding and blood:plasma ratio at basal Hct = 38.3% and
     # serum albumin = 44.9 g/L (Gaohua 2012 Tables 2-3). Held constant over
@@ -309,7 +311,7 @@ Gaohua_2012_pregnancy_pbpk_midazolam <- function() {
 
     # Gut: arterial input plus oral absorption (fa * fg surviving gut wall);
     # drains to liver via portal vein.
-    d/dt(gut) <- ka * depot * fa * fg + Q_gut * (C_art - Cb_gut)
+    d/dt(gut) <- ka * depot * fa * f_gut_wall + Q_gut * (C_art - Cb_gut)
 
     # Liver: hepatic artery + portal (gut + spleen) inflow; hepatic vein
     # outflow back to venous; intrinsic-clearance loss on unbound plasma

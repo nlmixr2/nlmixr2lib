@@ -191,6 +191,8 @@ Mulder_2025_ribavirin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("f_infected_baseline")
+
   ini({
     # ================================================================
     # Population PK model (Mulder 2025 Table 2 - "Population
@@ -287,7 +289,7 @@ Mulder_2025_ribavirin <- function() {
     lelim    <- log(0.0123);                  label("Viral elimination rate elim (1/h)")           # Table 2 row 'Elimination rate of virions (h-1)': 0.0123 (RSE 7%, bootstrap median 0.0126, 95% CI 0.0090-0.0171)
     lic50    <- fixed(log(1000 / 1e6));      label("IC50 of RBV on viral replication; = 1000 ng/L (mg/L)")  # Table 2 row 'IC50 (ng/L)': 1000 (fixed); inline conversion 1000 ng/L = 1 ug/L = 1e-3 mg/L (Cc units)
     imax_vl  <- fixed(0.999);                label("Maximum inhibition of viral replication by RBV Imax (fraction)")  # Table 2 row 'Imax': 0.999 (fixed)
-    rho      <- fixed(0.001);                label("Fraction of infected hepatocytes at baseline rho (unitless)")  # Table 2 row 'Rho': 0.001 (fixed)
+    f_infected_baseline      <- fixed(0.001);                label("Fraction of infected hepatocytes at baseline rho (unitless)")  # Table 2 row 'Rho': 0.001 (fixed)
 
     etalelim ~ log(0.717^2 + 1)              # Table 2 row 'IIV on elimination rate (%CV)': 71.7 -> omega^2 = log(0.5141 + 1) = 0.415 (shrinkage < 30%)
 
@@ -372,9 +374,9 @@ Mulder_2025_ribavirin <- function() {
     #     -> p = elim * HEV_VLOAD / rho
     #   d/dt(H)|t=0 = 0 -> ksyn_h = kdeg * H(0) + beta * H(0) * V(0)
     #                            = kdeg + kloss * rho
-    beta_h <- kloss * rho / HEV_VLOAD
-    p_v    <- elim  * HEV_VLOAD / rho
-    ksyn_h <- kdeg + kloss * rho
+    beta_h <- kloss * f_infected_baseline / HEV_VLOAD
+    p_v    <- elim  * HEV_VLOAD / f_infected_baseline
+    ksyn_h <- kdeg + kloss * f_infected_baseline
 
     # Inhibitory effect of RBV on viral replication (Imax / IC50
     # sigmoidal Emax form, Hill = 1; the paper reports IC50 in ng/L
@@ -387,7 +389,7 @@ Mulder_2025_ribavirin <- function() {
     d/dt(virus)    <- p_v * (1 - eff_vl) * infected - elim * virus
 
     healthy(0)  <- 1
-    infected(0) <- rho
+    infected(0) <- f_infected_baseline
     virus(0)    <- HEV_VLOAD
 
     # Log-transformed viral load observation (1e-30 floor to keep

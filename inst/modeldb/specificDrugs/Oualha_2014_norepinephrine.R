@@ -26,7 +26,7 @@ Oualha_2014_norepinephrine <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lq0")
+  paper_specific_parameters <- c("lksyn")
 
   compartmentData <- list(
     central = list(analyte = "norepinephrine", units = "ug", specimen = "plasma", verified = FALSE)
@@ -129,9 +129,9 @@ Oualha_2014_norepinephrine <- function() {
     # rule (Results paragraph 1 of "Norepinephrine pharmacokinetics";
     # Table 2 "fixed" flag).
     lcl <- log(6.6)        ; label("Typical unit clearance (L/h/kg^0.75)")              # Table 2: theta_CL = 6.6 L/h/kg, RSE 11%
-    lq0 <- log(3.12)       ; label("Typical unit endogenous NorEp production rate (ug/h/kg^0.75)") # Table 2: theta_q0 = 3.12 ug/h/kg, RSE 23%
+    lksyn <- log(3.12)       ; label("Typical unit endogenous NorEp production rate (ug/h/kg^0.75)") # Table 2: theta_q0 = 3.12 ug/h/kg, RSE 23%
     cov_wt_cl <- fixed(0.75) ; label("Body weight allometric exponent on CL (unitless)") # Table 2: theta_BW(CL) = 0.75 FIX
-    cov_wt_q0 <- fixed(0.75) ; label("Body weight allometric exponent on q0 (unitless)") # Table 2: theta_BW(q0) = 0.75 FIX
+    cov_wt_ksyn <- fixed(0.75) ; label("Body weight allometric exponent on q0 (unitless)") # Table 2: theta_BW(q0) = 0.75 FIX
 
     # Vc was not separately estimated; ascribed to the circulating volume
     # V_circ = 0.08 * BW (L) per the rule cited from Linderkamp et al. in
@@ -145,7 +145,7 @@ Oualha_2014_norepinephrine <- function() {
     # 1.1 as sqrt(omega^2) (Table 2); variances are 0.6^2 = 0.36 and
     # 1.1^2 = 1.21. No correlation between eta_CL and eta_q0 reported.
     etalcl ~ 0.36           # SD = 0.6  ; Table 2: eta_CL, RSE 14%
-    etalq0 ~ 1.21           # SD = 1.1  ; Table 2: eta_q0, RSE 17%
+    etalksyn ~ 1.21           # SD = 1.1  ; Table 2: eta_q0, RSE 17%
 
     # ---- Hemodynamic Emax sub-model (Table 3 of Oualha 2014) -----------
     # Paper PK/PD modelling Eq.: MAP(t) = MAP0 + dMAP * Cc / (Cc + EC50)
@@ -189,7 +189,7 @@ Oualha_2014_norepinephrine <- function() {
     # CL and q0 carry FIXED 0.75 exponent on WT (kg); Vc = 0.08 * WT (L)
     # with FIXED linear exponent. Time unit = hour.
     cl <- exp(lcl + etalcl) * WT^cov_wt_cl
-    q0 <- exp(lq0 + etalq0) * WT^cov_wt_q0
+    ksyn <- exp(lksyn + etalksyn) * WT^cov_wt_ksyn
     vc <- exp(lvc) * WT^cov_wt_vc        # Vc = 0.08 * WT (L)
 
     # ---- Individual hemodynamic parameters ------------------------------
@@ -203,12 +203,12 @@ Oualha_2014_norepinephrine <- function() {
     # central holds total (endogenous + exogenous) norepinephrine amount.
     # At baseline the endogenous production q0 balances elimination
     # cl * Cc, giving Cc(0) = q0 / cl and amount A(0) = q0 * vc / cl.
-    central(0) <- q0 * vc / cl
+    central(0) <- ksyn * vc / cl
 
     # ---- ODE system -----------------------------------------------------
     # Methods Eq. for total NorEp: dA/dt = q0 + Rate - cl * Cc. The
     # exogenous infusion Rate enters via the event table.
-    d/dt(central) <- q0 - cl * central / vc
+    d/dt(central) <- ksyn - cl * central / vc
 
     # ---- Observations and residual error --------------------------------
     Cc  <- central / vc

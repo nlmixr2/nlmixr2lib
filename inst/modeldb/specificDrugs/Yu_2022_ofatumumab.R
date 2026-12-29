@@ -148,7 +148,7 @@ Yu_2022_ofatumumab <- function() {
     lhill   <- log(2.81);     label("Hill / sigmoidicity parameter for the lysis stimulatory function (unitless)")         # Yu 2022 Table 3
     lkout    <- log(0.0124);   label("Population B cell elimination rate kout (1/day)")                                     # Yu 2022 Table 3
     lq_b_cell      <- fixed(log(0.78));     label("Inter-B-cell-compartment flow QB (L/day)")                              # Yu 2022 Table 3 (fixed; no IIV reported)
-    lvb      <- log(3.7);      label("Peripheral B cell compartment volume Vb (L)")                                         # Yu 2022 Table 3
+    lv_bcell_periph      <- log(3.7);      label("Peripheral B cell compartment volume Vb (L)")                                         # Yu 2022 Table 3
 
     # ---- Covariate effects (Yu 2022 Table 3 + covariate equations) -----------
     cov_wt_ka       <- -0.457; label("Power exponent of (WT/70) on ka (unitless)")                                            # Yu 2022 Table 3
@@ -211,7 +211,7 @@ Yu_2022_ofatumumab <- function() {
     #   cov(vb,   emax) =  0.280 * 1.37  * 0.587 =  0.22513
     #   cov(vb,   kout) = -0.336 * 1.37  * 0.922 = -0.42446
     #   cov(kout, emax) =  0.423 * 0.922 * 0.587 =  0.22893
-    etalvb + etalkout + etalemax ~ c(1.37^2,
+    etalv_bcell_periph + etalkout + etalemax ~ c(1.37^2,
                                      -0.42446, 0.922^2,
                                       0.22513, 0.22893, 0.587^2)  # Yu 2022 Table 3 (Block 3: Vb/kout/Emax; typo-corrected per vignette)
 
@@ -255,7 +255,7 @@ Yu_2022_ofatumumab <- function() {
     hill    <- exp(lhill    + etalhill)
     kout     <- exp(lkout     + etalkout)     * (WT / 70)^cov_wt_kout  * exp(cov_mirror_kout * STUDY_MIRROR)
     q_b_cell       <- exp(lq_b_cell)
-    vb       <- exp(lvb       + etalvb)
+    v_bcell_periph       <- exp(lv_bcell_periph       + etalv_bcell_periph)
 
     # ---- TMDD-QSS algebra (Yu 2022 Eq. 'Lc = ...') --------------------------
     # All concentrations on a single drug-equivalent mg/L scale. Receptor
@@ -317,15 +317,15 @@ Yu_2022_ofatumumab <- function() {
     # where the non-integer Hill power is NaN.
     lc_pos   <- max(lc, 0)
     stim     <- emax * lc_pos^hill / (ec50^hill + lc_pos^hill)
-    d/dt(bcell)         <- kin - kout * (1 + stim) * bcell - (q_b_cell / vc) * bcell + (q_b_cell / vb) * bcell_periph
-    d/dt(bcell_periph)  <-                                    (q_b_cell / vc) * bcell - (q_b_cell / vb) * bcell_periph
+    d/dt(bcell)         <- kin - kout * (1 + stim) * bcell - (q_b_cell / vc) * bcell + (q_b_cell / v_bcell_periph) * bcell_periph
+    d/dt(bcell_periph)  <-                                    (q_b_cell / vc) * bcell - (q_b_cell / v_bcell_periph) * bcell_periph
 
     # ---- Initial conditions -----------------------------------------------
     # Drug compartments start empty; receptor at baseline R0; B cells at B0
     # and Bp(0) = B0 * Vb / Vc per Yu 2022 'B(0) = Bcell0, Bp(0) = ...'.
     total_target(0) <- rbase_target
     bcell(0)        <- b0_ind
-    bcell_periph(0) <- b0_ind * vb / vc
+    bcell_periph(0) <- b0_ind * v_bcell_periph / vc
 
     # ---- Bioavailability ---------------------------------------------------
     # F applies to SC dosing into depot (logit-transformed in ini()). For IV

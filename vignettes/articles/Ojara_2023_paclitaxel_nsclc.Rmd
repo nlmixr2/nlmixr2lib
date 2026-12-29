@@ -77,10 +77,10 @@ str(os()$population)
 |----------------------|-------|-----------------|
 | `d/dt(tumor_size) = kgl - kkill * exp(-res * t) * AUC_PTX * tumor_size` | n/a | Equations 1-4 (Methods) |
 | `tumor_size(0) = TUMSZ` (observed baseline) | n/a | Methods; IIV only on growth and drug-effect parameters |
-| `lkgl` (Kg) | 1.03 um/h = 1.03e-3 mm/h | Table 1 |
+| `ltumor_lin_growth` (Kg) | 1.03 um/h = 1.03e-3 mm/h | Table 1 |
 | `lkkill` (beta02_pac) | 2.30e-5 (umol/L*h)^-1 h^-1 | Table 1 |
 | `lres` (lambda) | 8.75e-4 1/h | Table 1 |
-| `etalkgl`, `etalkkill`, `etalres` | CV 117%, 86.3%, 53.9% | Table 1 (variance = (CV/100)^2; see below) |
+| `etaltumor_lin_growth`, `etalkkill`, `etalres` | CV 117%, 86.3%, 53.9% | Table 1 (variance = (CV/100)^2; see below) |
 | `expSd` | 0.179 | Table 1, exponential residual model CV 17.9% |
 | Dropout hazard `haz_base * exp(beta * (BASE - TS)/BASE)` | n/a | Appendix S1, equation 6 |
 | `lhaz_base` (dropout lambda0) | 0.000473 1/h | Table S4, right column (both arms) |
@@ -107,7 +107,7 @@ ini_tgi <- tgi()$iniDf
 th <- setNames(ini_tgi$est, ini_tgi$name)
 kkill <- exp(th[["lkkill"]])
 res <- exp(th[["lres"]])
-kgl <- exp(th[["lkgl"]])
+tumor_lin_growth <- exp(th[["ltumor_lin_growth"]])
 
 reduction <- 1 - exp(-res * c(42, 84) * 24)
 shrink_cm_week <- kkill * 18.3 * 83 * 168 / 10
@@ -152,22 +152,22 @@ z975 <- qnorm(0.975)
 om <- function(eta) {
   sqrt(ini_tgi$est[ini_tgi$neta1 == ini_tgi$neta2 & ini_tgi$name == eta])
 }
-omega_sd <- c(kgl = om("etalkgl"), kkill = om("etalkkill"))
+omega_sd <- c(tumor_lin_growth = om("etaltumor_lin_growth"), kkill = om("etalkkill"))
 omega_sd_logcv <- sqrt(log(1 + omega_sd^2))
 
 scenarios <- tibble::tribble(
   ~scenario, ~eta_kgl, ~eta_kkill,
   "(a) Typical", 0, 0,
-  "(b) Worst case", z975 * omega_sd[["kgl"]], -z975 * omega_sd[["kkill"]],
-  "(c) Best case", -z975 * omega_sd[["kgl"]], z975 * omega_sd[["kkill"]],
-  "(c) Best case, omega^2 = log(1 + CV^2)", -z975 * omega_sd_logcv[["kgl"]], z975 * omega_sd_logcv[["kkill"]]
+  "(b) Worst case", z975 * omega_sd[["tumor_lin_growth"]], -z975 * omega_sd[["kkill"]],
+  "(c) Best case", -z975 * omega_sd[["tumor_lin_growth"]], z975 * omega_sd[["kkill"]],
+  "(c) Best case, omega^2 = log(1 + CV^2)", -z975 * omega_sd_logcv[["tumor_lin_growth"]], z975 * omega_sd_logcv[["kkill"]]
 ) |>
   mutate(id = seq_len(n()))
 
 ev_fig3 <- do.call(rbind, lapply(scenarios$id, profile_events))
 params_fig3 <- data.frame(
   id = scenarios$id,
-  etalkgl = scenarios$eta_kgl,
+  etaltumor_lin_growth = scenarios$eta_kgl,
   etalkkill = scenarios$eta_kkill,
   etalres = 0
 )

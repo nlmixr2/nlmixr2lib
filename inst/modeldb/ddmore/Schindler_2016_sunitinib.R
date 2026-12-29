@@ -12,8 +12,8 @@ Schindler_2016_sunitinib <- function() {
   vignette <- "Schindler_2016_sunitinib"
   paper_specific_compartments <- c("suv1", "suv2", "suv3", "suv4", "suv5")
   paper_specific_parameters <- c(
-    "lkdrug",
-    "llambda"
+    "lkkill",
+    "lk_resistance_on"
   )
 
   units <- list(time = "h", dosing = "mg", concentration = "n/a (non-PK outputs only: SUVmax unitless and SLD in mm)")
@@ -100,8 +100,8 @@ Schindler_2016_sunitinib <- function() {
 
     # ----- Structural SLD tumor-growth parameters -----
     lkgrow      <- log(10.4796 / 1000 / 24 / 7) ; label("K_GROW: tumor growth rate constant on SLD (1/h)")    # THETA(7) = 10.4796 FIX (KG*1000 in 1/week); .mod line 111 TVKG = THETA(7)/24/7/1000
-    llambda  <- log(20.0529 / 1000 / 24 / 7) ; label("LAMBDA: drug-resistance decay rate constant (1/h)")  # THETA(8) = 20.0529 FIX (LAMBDA*1000 in 1/week); .mod line 113 TVLAM = THETA(8)/24/7/1000
-    lkdrug   <- log(16.5971 / 1000 / 24 / 7) ; label("DRUG_SLD: sunitinib drug-effect rate constant on SLD; per mg*h/L of effect-compartment AUC (1/h/(mg*h/L))")  # THETA(9) = 16.5971 FIX (KDRUG*1000 in 1/week); .mod line 115 TVDRU = THETA(9)/24/7/1000
+    lk_resistance_on  <- log(20.0529 / 1000 / 24 / 7) ; label("LAMBDA: drug-resistance decay rate constant (1/h)")  # THETA(8) = 20.0529 FIX (LAMBDA*1000 in 1/week); .mod line 113 TVLAM = THETA(8)/24/7/1000
+    lkkill   <- log(16.5971 / 1000 / 24 / 7) ; label("DRUG_SLD: sunitinib drug-effect rate constant on SLD; per mg*h/L of effect-compartment AUC (1/h/(mg*h/L))")  # THETA(9) = 16.5971 FIX (KDRUG*1000 in 1/week); .mod line 115 TVDRU = THETA(9)/24/7/1000
     lrbase_sld <- log(263.064)                ; label("SLD_0: baseline sum of longest diameters (mm)")      # THETA(10) = 263.064 FIX; .mod line 117 IBASE = THETA(10)
 
     # ----- Time-to-event parameters (overall survival + dropout) -----
@@ -129,7 +129,7 @@ Schindler_2016_sunitinib <- function() {
     # BLOCK(2) on (ETA13 = KDRUG SLD typical IIV, ETA14 = DRUG SUV typical
     # IIV): variances 0.398557 and 0.548112 with covariance 0.397941
     # (.lst lines 928-934; .mod $OMEGA BLOCK(2) FIX block at lines 375-377).
-    etalkdrug + etaldrug ~ fixed(c(0.398557, 0.397941, 0.548112))
+    etalkkill + etaldrug ~ fixed(c(0.398557, 0.397941, 0.548112))
 
     # BLOCK(1) SAME on the 5 lesion-specific drug-effect deviations
     # (ETA15-ETA19 in the .mod): variance 0.324481 each, no cross-lesion
@@ -232,8 +232,8 @@ Schindler_2016_sunitinib <- function() {
 
     # SLD tumor-growth sub-model parameters.
     kgrow        <- exp(lkgrow + etalkgrow)
-    lambda    <- exp(llambda)
-    kdrug     <- exp(lkdrug + etalkdrug)
+    k_resistance_on    <- exp(lk_resistance_on)
+    kkill     <- exp(lkkill + etalkkill)
     rbase_sld  <- exp(lrbase_sld + etalrbase_sld)
 
     # Time-to-event sub-model parameters.
@@ -278,7 +278,7 @@ Schindler_2016_sunitinib <- function() {
     # SLD tumor-growth-inhibition model. Resistance term exp(-lambda * t)
     # progressively reduces drug efficacy, so the tumor regrows late in
     # treatment even at constant exposure.
-    d/dt(sld)  <- kgrow * sld - kdrug * effect * exp(-lambda * t) * sld
+    d/dt(sld)  <- kgrow * sld - kkill * effect * exp(-k_resistance_on * t) * sld
 
     # Cumulative-hazard compartments for overall survival and dropout.
     # With ALPHH = ALPHD = 1 the Weibull instantaneous hazard reduces to

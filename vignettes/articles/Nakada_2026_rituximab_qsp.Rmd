@@ -73,7 +73,7 @@ Every parameter value in `inst/modeldb/specificDrugs/Nakada_2026_rituximab_qsp.R
 | `sf_cd20_preb`, `rd20` | `0.5`, `56334` | Fixed | fraction, molecules/cell | Table S2 (0.5, 56334); Data S2 |
 | `lsmax_pn`, `lkkill_mp`, `lkkill_pn` | `log(0.6137)`, `log(20.497)`, `log(87.329)` | Estimated (CV 4.0%, 8.1%, 16.8%) | L/nmol, unitless, unitless | Table S3 Step 4 (0.614, 20.5, 87.3); Data S2 |
 | `smax_mp`, `kc50_pn`, `kc50_mp`, `smax_gcb` | `0.01783`, `51.4`, `26.9`, `38008` | Fixed | L/nmol, nmol/L, nmol/L, unitless | Data S2 (`Smax_MP`, `KC50_PN`, `KC50_MP`, `Smax_GCB`; Mager 2003) |
-| `lkdf`, `lkap_b`, `lkmg`, `lkap_slo`, `lkap_bm` | `log(0.038462)`, `log(0.00825)`, `log(6.6667)`, `log(0.00081338)`, `log(0.00016876)` | Fixed | 1/h | Table S2 (0.0385, 0.00825, 6.67, 0.000813, 0.000169); Data S2 |
+| `lk_differentiation_b_cell`, `lkap_b`, `lk_migration_b_cell`, `lkap_slo`, `lkap_bm` | `log(0.038462)`, `log(0.00825)`, `log(6.6667)`, `log(0.00081338)`, `log(0.00016876)` | Fixed | 1/h | Table S2 (0.0385, 0.00825, 6.67, 0.000813, 0.000169); Data S2 |
 | `kp_bone_marrow_b_cell`, `kp_secondary_lymphoid_organ_b_cell`, `kp_bone_marrow_plasma_cell`, `kp_secondary_lymphoid_organ_plasma_cell` | `50.183`, `2387.7`, `564.69`, `909.19` | Fixed | unitless | Table S2 (50.2, 2388, 565, 909); Data S2 |
 | `bs_tb_s`, `bs_nb_s`, `bs_mb_s`, `bs_pb_s`, `bs_pc_s` | `21.6847`, `125.643`, `36.3801`, `3.46051`, `2.11563` | Fixed | 10^6 cells/L | Table S2 (21.7, 125.6, 36.4, 3.46, 2.12); Data S2 |
 | `rb_pp`, `rb_pi`, `rb_it`, `rb_nt` | `1.44928`, `3.24`, `0.194444`, `4.25397` | Fixed | unitless | Supp S2.1 (1.45, 3.24, 0.194); Data S2 (`Rb_NT` 4.25397, Carrion 2019) |
@@ -430,7 +430,7 @@ ggplot(sim_s4c, aes(x = week, y = pb_s_pct)) +
 
 ## Figure 5: Virtual-population external validation (RTX 1000 mg + fPNL 12.5 mg)
 
-To reproduce the external validation bands in Figure 5A (CD19+ cells) and Figure 5B (ASCs = PBs + PCs) of Nakada & Mager (2026), we simulate a virtual RA cohort of `n = 100` subjects sampling the key GSA-identified system parameters (Figure 4) across their published Table S4 plausible ranges (`kdf`, `kap_b`, `kelm_cd20_rtx`, `kss_cd20_rtx`, `bs_nb_s`, `bs_mb_s`, `bs_pb_s`, `bs_pc_s`, `bs_il6_s`, `bs_il6r_s`; note that Table S4 prints `PBs^0` upper range as `3.40` vs typical `3.46` and `PCs^0` upper range as `2.00` vs typical `2.12`, so we span `[min, max]` covering the typical value).
+To reproduce the external validation bands in Figure 5A (CD19+ cells) and Figure 5B (ASCs = PBs + PCs) of Nakada & Mager (2026), we simulate a virtual RA cohort of `n = 100` subjects sampling the key GSA-identified system parameters (Figure 4) across their published Table S4 plausible ranges (`k_differentiation_b_cell`, `kap_b`, `kelm_cd20_rtx`, `kss_cd20_rtx`, `bs_nb_s`, `bs_mb_s`, `bs_pb_s`, `bs_pc_s`, `bs_il6_s`, `bs_il6r_s`; note that Table S4 prints `PBs^0` upper range as `3.40` vs typical `3.46` and `PCs^0` upper range as `2.00` vs typical `2.12`, so we span `[min, max]` covering the typical value).
 
 ```{r figure-5}
 set.seed(20260151)
@@ -441,7 +441,7 @@ rlogunif <- function(n, lo, hi) exp(stats::runif(n, log(lo), log(hi)))
 
 vpop_params <- tibble::tibble(
   id = seq_len(n_vpop),
-  lkdf = log(rlogunif(n_vpop, 0.0250, 0.104)),
+  lk_differentiation_b_cell = log(rlogunif(n_vpop, 0.0250, 0.104)),
   lkap_b = log(rlogunif(n_vpop, 0.00413, 0.0165)),
   lkelm_cd20_rtx = log(rlogunif(n_vpop, 0.233, 5.5618)),
   lkss_cd20_rtx = log(rlogunif(n_vpop, 4.91, 117.0)),

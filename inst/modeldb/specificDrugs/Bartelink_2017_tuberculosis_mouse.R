@@ -26,9 +26,7 @@ Bartelink_2017_tuberculosis_mouse <- function() {
   # No drug is dosed in this growth / immune sub-model; dosing and concentration
   # units are carried only to satisfy the metadata schema and match the sibling
   # drug models (Bartelink_2017_rifampicin_mouse, Bartelink_2017_rifapentine_mouse).
-  paper_specific_parameters <- c(
-    "kimmune_max"
-  )
+  paper_specific_parameters <- c("kimmune_max", "t50_immune")
 
   units <- list(time = "day", dosing = "mg/kg", concentration = "log10 CFU")
 
@@ -93,14 +91,14 @@ Bartelink_2017_tuberculosis_mouse <- function() {
     label("Natural bacterial death rate constant Kd (1/day)") # Methods Eq. 3-5: Kd = Kg - Knet = 0.78 - 0.65
     lbmax <- log(10^7.91)
     label("Maximum (carrying-capacity) bacterial burden Bmax (CFU)") # S1b Bmax = 7.91 log10 CFU [RSE 1%]
-    lbaseline <- log(10^3.78)
+    linoc <- log(10^3.78)
     label("Baseline bacterial burden at inoculation (CFU)") # S1b Baseline = 3.78 log10 CFU
 
     # Time-varying adaptive-immune killing (untreated animals), Eq. 2 left term:
     # Kimmune = thetaKIND * time^gamma / (IT50^gamma + time^gamma).
     kimmune_max <- fixed(0.58)
     label("Maximum adaptive-immune killing rate thetaKIND (1/day)") # S1b thetaKIND = 0.58/day (immune-competent, untreated)
-    it50 <- 46
+    t50_immune <- 46
     label("Time to half-maximal adaptive-immune effect IT50 (day)") # S1b 'time to 50% immune effect' = 46 day [RSE 3%]
     hill_immune <- 10.16
     label("Sigmoidicity of the immune-time effect (unitless)") # S1b gamma immune response = 10.16 [RSE 19%]
@@ -109,7 +107,7 @@ Bartelink_2017_tuberculosis_mouse <- function() {
     # Supplement Table S1c reports CV%: Baseline 65%, Bmax 172%, correlation
     # 74%. Encoded as log-normal variances omega^2 = ln(1 + CV^2):
     # ln(1+0.65^2)=0.3524, ln(1+1.72^2)=1.376, covariance 0.74*0.593*1.173=0.515.
-    etalbaseline + etalbmax ~ c(0.3524, 0.515, 1.376) # S1c Baseline 65% CV, Bmax 172% CV, correlation 74%
+    etalinoc + etalbmax ~ c(0.3524, 0.515, 1.376) # S1c Baseline 65% CV, Bmax 172% CV, correlation 74%
 
     # Residual error on the log10 CFU observation. Supplement Table S1c reports a
     # split residual: shared error 41% and replicate-specific error 77% (CV on
@@ -123,13 +121,13 @@ Bartelink_2017_tuberculosis_mouse <- function() {
     bmax <- exp(lbmax + etalbmax)
     # IMMUNE_STATE 2 = BALB/c (full immune killing), 0 = nude (none).
     immune_competent <- IMMUNE_STATE / 2
-    kimmune <- kimmune_max * immune_competent * t^hill_immune / (it50^hill_immune + t^hill_immune)
+    kimmune <- kimmune_max * immune_competent * t^hill_immune / (t50_immune^hill_immune + t^hill_immune)
 
     # Logistic growth, natural death, and adaptive-immune killing. State is the
     # viable bacterial count in CFU (not log CFU); the growth term alone carries
     # the (1 - B/Bmax) capacity limit, as in Bartelink 2017 Eq. 1-3.
     d/dt(bacteria) <- kgrow * (1 - bacteria / bmax) * bacteria - (kdeath + kimmune) * bacteria
-    bacteria(0) <- exp(lbaseline + etalbaseline)
+    bacteria(0) <- exp(linoc + etalinoc)
 
     # 1-CFU floor keeps log10 finite if the burden is driven below 1 CFU (the
     # paper's cure boundary is CFU < 1).

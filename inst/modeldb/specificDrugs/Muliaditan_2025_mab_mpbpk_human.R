@@ -49,7 +49,7 @@ Muliaditan_2025_mab_mpbpk_human <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lktrans")
+  paper_specific_parameters <- c("lk_transcytosis")
 
   compartmentData <- list(
     central = list(analyte = "mab", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -147,7 +147,7 @@ Muliaditan_2025_mab_mpbpk_human <- function() {
     # Fixed structural parameters (NHP and human identical).
     # ============================================================
     ltfrtotn         <- fixed(log(559));  label("Total neuronal TfR in brain ISF TfRtotn (nM)")        # Muliaditan 2025 Table 2 / Chang 2022 (559 nM, FIXED)
-    lktrans          <- fixed(log(6));    label("Transcytosis rate ktrans across BBB and BCSFB (h^-1)") # Muliaditan 2025 Table 2 / Chang 2022 (6 h^-1, FIXED)
+    lk_transcytosis          <- fixed(log(6));    label("Transcytosis rate ktrans across BBB and BCSFB (h^-1)") # Muliaditan 2025 Table 2 / Chang 2022 (6 h^-1, FIXED)
     lkdeg_utfr_bbb   <- fixed(log(20));   label("Degradation rate of luminal unbound TfR on BBB (h^-1)") # Muliaditan 2025 Table 2 (20 h^-1, FIXED)
     lkdeg_utfr_bcsfb <- fixed(log(20));   label("Degradation rate of luminal unbound TfR on BCSFB (h^-1)") # Muliaditan 2025 Table 2 (20 h^-1, FIXED)
     lfacbr           <- fixed(log(0.05)); label("Brain-prediction correction factor FAC_BPRED (unitless)") # Muliaditan 2025 Table 2 (0.05, FIXED)
@@ -182,7 +182,7 @@ Muliaditan_2025_mab_mpbpk_human <- function() {
     kint_pop2    <- exp(lkint_pop2)
     facq_becf    <- exp(lfacq_becf)
     tfrtotn      <- exp(ltfrtotn)
-    ktrans       <- exp(lktrans)
+    k_transcytosis       <- exp(lk_transcytosis)
     kdeg_utfr_bbb   <- exp(lkdeg_utfr_bbb)
     kdeg_utfr_bcsfb <- exp(lkdeg_utfr_bcsfb)
     facbr        <- exp(lfacbr)
@@ -377,10 +377,10 @@ Muliaditan_2025_mab_mpbpk_human <- function() {
                              krec_utfr * (v_brain_i / v_brain_v) * c_utfr_bbb_abl) * v_brain_v
 
     d/dt(complex_bbb_lum) <- (-tfrb_bbb_lum_rate -
-                              ktrans * c_complex_bbb_lum -
+                              k_transcytosis * c_complex_bbb_lum -
                               kint   * c_complex_bbb_lum) * v_brain_v
 
-    d/dt(complex_bbb_abl) <- ( ktrans * (v_brain_v / v_brain_i) * c_complex_bbb_lum -
+    d/dt(complex_bbb_abl) <- ( k_transcytosis * (v_brain_v / v_brain_i) * c_complex_bbb_lum -
                               tfrb_bbb_abl_rate -
                               kint   * c_complex_bbb_abl) * v_brain_i
 
@@ -393,10 +393,10 @@ Muliaditan_2025_mab_mpbpk_human <- function() {
                                krec_utfr * (v_csf / v_brain_v) * c_utfr_bcsfb_abl) * v_brain_v
 
     d/dt(complex_bcsfb_lum) <- (-tfrb_bcsfb_lum_rate -
-                                ktrans * c_complex_bcsfb_lum -
+                                k_transcytosis * c_complex_bcsfb_lum -
                                 kint   * c_complex_bcsfb_lum) * v_brain_v
 
-    d/dt(complex_bcsfb_abl) <- ( ktrans * (v_brain_v / v_csf) * c_complex_bcsfb_lum -
+    d/dt(complex_bcsfb_abl) <- ( k_transcytosis * (v_brain_v / v_csf) * c_complex_bcsfb_lum -
                                 tfrb_bcsfb_abl_rate -
                                 kint   * c_complex_bcsfb_abl) * v_csf
 

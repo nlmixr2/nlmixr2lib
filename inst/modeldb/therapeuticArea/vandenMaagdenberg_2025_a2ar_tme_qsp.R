@@ -195,7 +195,7 @@ vandenMaagdenberg_2025_a2ar_tme_qsp <- function() {
     # T-cell and PD-L1 dynamics (Table S5)
     # ------------------------------------------------------------------
     kln <- fixed(209.674023531827); label("Maximal influx rate of naive effector T cells into the tumour (cells/day)")  # Table S5 kLn = 209.674 cells/d
-    tsl <- fixed(4.55575391256157); label("Typical T-cell tumour-infiltration constant under antigen exposure before the study covariate (uL/day)")  # Table S5 sL = 4.556 uL/d (before exp(betaCIV151))
+    ec50_antigen_infiltration <- fixed(4.55575391256157); label("Typical T-cell tumour-infiltration constant under antigen exposure before the study covariate (uL/day)")  # Table S5 sL = 4.556 uL/d (before exp(betaCIV151))
     tsr <- fixed(57.0519720073586); label("Typical sensitivity of cellular immunosuppression to systemic antigen before the study covariate (uL/day)")  # Table S5 sR = 57.052 uL/d (before exp(betaMCA205))
     kel_tn <- fixed(0.2); label("Loss rate constant of naive effector T cells (1/day)")  # Table S5 kel = 0.2 1/d (renamed from the paper's bare `kel` to avoid the canonical PK elimination-rate name)
     kapo_ctl <- fixed(2.0); label("Apoptosis rate constant of cytotoxic T-lymphocytes (1/day)")  # Table S5 kapo = 2.0 1/d
@@ -230,7 +230,7 @@ vandenMaagdenberg_2025_a2ar_tme_qsp <- function() {
     #    every simulation in the paper sets eta.sL = eta.sR = 0, so the etas
     #    are not encoded here (see description and vignette Errata).
     # ------------------------------------------------------------------
-    sl <- tsl * exp(sl_cov)
+    sl <- ec50_antigen_infiltration * exp(sl_cov)
     sr <- tsr * exp(sr_cov)
     vado <- tvado * exp(vado_cov)
     tvin <- ttvin * exp(tvin_cov)

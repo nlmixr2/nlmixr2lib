@@ -30,13 +30,7 @@ Nguyen_2017_sofosbuvir_ledipasvir <- function() {
   )
   vignette <- "Nguyen_2017_sofosbuvir_ledipasvir"
 
-  paper_specific_parameters <- c(
-    "llog10rbase",
-    "lkappa",
-    "finf0",
-    "llambda_finf",
-    "lfinf_m2"
-  )
+  paper_specific_parameters <- c("llog10rbase", "lkappa", "finf0", "llambda_finf", "lfinf_m2", "lk_assembly_secretion")
 
   units <- list(
     time = "day",
@@ -94,13 +88,13 @@ Nguyen_2017_sofosbuvir_ledipasvir <- function() {
     label("Loss rate of infected cells delta, SOF + RBV or SOF + LDV + GS-9451 (1/day)") # Table 1: delta SOF+RBV or SOF+LDV+GS-9451 = 0.198 (RSE 7%)
     cov_trt_ledipasvir_delta <- log(0.141 / 0.198)
     label("Log-scale shift of delta for SOF + LDV with or without GS-9669 (unitless)") # Table 1: delta SOF+LDV+/-GS-9669 = 0.141 (RSE 9%), p = 0.0025
-    ltau <- log(0.071)
+    ltlag_effect <- log(0.071)
     label("Delay Tlag before the treatment effect starts (day)") # Table 1: Tlag = 0.071 (RSE 8%), variability 0
     lalpha_r <- fixed(log(40))
     label("Intracellular viral RNA production rate alpha (1/day)") # Table 1: alpha = 40, fixed (RSE '-')
-    lrho <- log(4.44)
+    lk_assembly_secretion <- log(4.44)
     label("Virion assembly and secretion rate rho (1/day)") # Table 1: rho = 4.44 (RSE 9%)
-    lmu <- log(0.87)
+    lkdeg_vrna <- log(0.87)
     label("Intracellular viral RNA degradation rate mu (1/day)") # Table 1: mu = 0.87 (RSE 9%), variability 0
     lkappa <- fixed(log(1))
     label("Drug-induced enhancement factor kappa of intracellular RNA degradation (unitless)") # Table 1: kappa = 1, fixed; Methods: fixed to 1 for identifiability
@@ -135,7 +129,7 @@ Nguyen_2017_sofosbuvir_ledipasvir <- function() {
     etallog10rbase ~ 0.017689 # Table 1: log10(V0) variability 0.133 (RSE 4%); 0.133^2
     etalc ~ 0.844561 # Table 1: c variability 0.919 (RSE 11%); 0.919^2
     etaldelta ~ 0.369664 # Table 1: delta variability 0.608 (RSE 4%), shared by both groups; 0.608^2
-    etalrho ~ 0.5625 # Table 1: rho variability 0.75 (RSE 9%); 0.75^2
+    etalk_assembly_secretion ~ 0.5625 # Table 1: rho variability 0.75 (RSE 9%); 0.75^2
     etalogiteps_alpha ~ 1.0404 # Table 1: eps_alpha variability 1.02 (RSE 9%), shared by both groups; 1.02^2
     etalogiteps_s ~ 0.725904 # Table 1: eps_s variability 0.852 (RSE 13%); 0.852^2
 
@@ -151,10 +145,10 @@ Nguyen_2017_sofosbuvir_ledipasvir <- function() {
     # delta 0.141 /day for SOF + LDV and SOF + LDV + GS-9669; 0.198 /day for
     # SOF + RBV and SOF + LDV + GS-9451 (Table 1).
     delta <- exp(ldelta + cov_trt_ledipasvir_delta * TRT_LEDIPASVIR * (1 - TRT_VEDROPREVIR) + etaldelta)
-    tau <- exp(ltau)
+    tlag_effect <- exp(ltlag_effect)
     alpha_r <- exp(lalpha_r)
-    rho <- exp(lrho + etalrho)
-    mu <- exp(lmu)
+    k_assembly_secretion <- exp(lk_assembly_secretion + etalk_assembly_secretion)
+    kdeg_vrna <- exp(lkdeg_vrna)
     kappa <- exp(lkappa)
     eps_alpha <- expit(logiteps_alpha + cov_trt_ledipasvir_eps_alpha * TRT_LEDIPASVIR + etalogiteps_alpha)
     # eps_s is fixed to 0 without an NS5A or protease inhibitor (Methods).
@@ -162,14 +156,14 @@ Nguyen_2017_sofosbuvir_ledipasvir <- function() {
 
     # Eq. 1 definitions: A, B and the pre-treatment scaling N.
     a_r <- (1 - eps_alpha) * alpha_r
-    b_rna <- (1 - eps_s) * rho + kappa * mu
-    n_ss <- rho * (alpha_r + delta) / (delta * (rho + mu + delta))
-    pref <- (1 - eps_s) * c * rho / n_ss
+    b_rna <- (1 - eps_s) * k_assembly_secretion + kappa * kdeg_vrna
+    n_ss <- k_assembly_secretion * (alpha_r + delta) / (delta * (k_assembly_secretion + kdeg_vrna + delta))
+    pref <- (1 - eps_s) * c * k_assembly_secretion / n_ss
     coef_cell <- a_r / (b_rna * delta)
-    coef_rna <- n_ss / rho - coef_cell
+    coef_rna <- n_ss / k_assembly_secretion - coef_cell
 
     # The solution is V0 until the delay Tlag has elapsed.
-    t_eff <- (t - tau) * (t > tau)
+    t_eff <- (t - tlag_effect) * (t > tlag_effect)
     e_c <- exp(-c * t_eff)
 
     # Eq. 1: total virus (infectious + non-infectious), the observed quantity.

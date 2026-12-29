@@ -41,7 +41,7 @@ Cuello_2012_bromochloromethane_twobindingsite_rat_pbpk <- function() {
     "k_loss",
     "n_rats",
     "qv_qc_ratio",
-    "vmax1"
+    "vmax"
   )
   units <- list(
     time = "h",
@@ -224,9 +224,9 @@ Cuello_2012_bromochloromethane_twobindingsite_rat_pbpk <- function() {
     # (rounded in Eq. 4 and Table 2 to Vmax1=3.7, Km1=0.3, CL2=0.047;
     # Abstract misprints Km1 units as mg/hour instead of mg/liter).
     # =====================================================================
-    vmax1 <- 3.702
+    vmax <- 3.702
     label("Maximum metabolic rate for first CYP2E1 binding site (mg/h)") # Fig. 4b, Fig. 6: Vmax1 = 3.702 mg/h (Abstract, Eq. 4, Table 2: 3.7 mg/h)
-    km1 <- 0.3018
+    km <- 0.3018
     label("Affinity constant for first CYP2E1 binding site (mg/L)") # Fig. 4b, Fig. 6: Km1 = 0.3018 mg/L (Eq. 4, Table 2: 0.3 mg/L; Abstract unit typo mg/h)
     cl2 <- 0.0472
     label("Clearance ratio Vmax2/Km2 for second CYP2E1 binding site (L/h)") # Fig. 4b, Fig. 6: CL2 = 0.0472 L/h (Abstract, Eq. 4, Table 2: 0.047 L/h)
@@ -281,8 +281,8 @@ Cuello_2012_bromochloromethane_twobindingsite_rat_pbpk <- function() {
     c_exhaled <- c_arterial / pc_blood_air
 
     # 4. Two-binding-site CYP2E1 metabolism (Eq. 2).
-    met_liver <- f_met_liver * ((vmax1 * c_liver + cl2 * c_liver * c_liver) / (km1 + c_liver))
-    met_kidney <- f_met_kidney * ((vmax1 * c_kidney + cl2 * c_kidney * c_kidney) / (km1 + c_kidney))
+    met_liver <- f_met_liver * ((vmax * c_liver + cl2 * c_liver * c_liver) / (km + c_liver))
+    met_kidney <- f_met_kidney * ((vmax * c_kidney + cl2 * c_kidney * c_kidney) / (km + c_kidney))
 
     # 5. Mass-balance ODEs (Appendix Eqs. A.6-A.11) plus accumulators.
     d/dt(a_chamber) <- n_rats * qv * (c_exhaled - c_chamber) - k_loss * a_chamber

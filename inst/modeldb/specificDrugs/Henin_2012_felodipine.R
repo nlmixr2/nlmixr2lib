@@ -32,7 +32,7 @@ Henin_2012_felodipine <- function() {
   )
   vignette <- "Henin_2012_gastrointestinal_transit_time_absorption"
   paper_specific_compartments <- c("fundus", "antrum", "proximal_si", "distal_si", "colon")
-  paper_specific_parameters <- c("sig")
+  paper_specific_parameters <- c("sig", "lk_fundus_antrum")
 
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
@@ -132,7 +132,7 @@ Henin_2012_felodipine <- function() {
     # 5 1/h once the tablet reaches the small intestine (Table I
     # footnote a). K34 has separate fasted / fed typical values.
     # ------------------------------------------------------------------
-    lk23         <- log(0.43)  ; label("Log dissolved-drug transfer rate fundus -> antrum K23 (1/h)")                  # Table I: K23 = 0.43 1/h (RSE 9.3%)
+    lk_fundus_antrum         <- log(0.43)  ; label("Log dissolved-drug transfer rate fundus -> antrum K23 (1/h)")                  # Table I: K23 = 0.43 1/h (RSE 9.3%)
     lk34_fasted  <- log(3.48)  ; label("Log dissolved-drug transfer rate antrum -> PSI K34 (1/h)")             # Table I: K34 fasted = 3.48 1/h (RSE 7.4%)
     lk34_fed     <- log(0.81)  ; label("Log dissolved-drug transfer rate antrum -> PSI K34 (1/h)")                # Table I: K34 fed = 0.81 1/h (RSE 5.9%)
     k_si_bump    <- fixed(5)   ; label("Additive increase in K23 and K34 after tablet reaches SI (1/h)")        # Table I footnote a: rate increased by 5 h^-1 after tablet movement to small intestine
@@ -223,7 +223,7 @@ Henin_2012_felodipine <- function() {
     d_antrum_psi   <- exp(ld_antrum_psi)
     d_dsi_colon    <- exp(ld_dsi_colon)
 
-    k23_base       <- exp(lk23)
+    k23_base       <- exp(lk_fundus_antrum)
     k34_typ        <- exp(lk34_fasted) * (1 - FED) + exp(lk34_fed) * FED
     k34_base       <- k34_typ * exp(etalk34)
 

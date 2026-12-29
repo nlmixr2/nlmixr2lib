@@ -39,7 +39,7 @@ Wang_2024_risperidone_rykindo <- function() {
   )
 
   paper_specific_parameters <- c(
-    "ld3",
+    "ldur_depot2",
     "logitfburst"
   )
 
@@ -110,7 +110,7 @@ Wang_2024_risperidone_rykindo <- function() {
 
     # --- Middle release ----------------------------------------------
     ltlag_mid <- log(3.47); label("Lag time ALAG3 of the middle release (day)")  # Wang 2024 Table 2 Rykindo: ALAG3 = 3.47 day (%RSE 4.63)
-    ld3 <- log(2.18); label("Zero-order duration D3 of the middle release into the second depot (day)")  # Wang 2024 Table 2 Rykindo: D3 = 2.18 day (%RSE 19.34)
+    ldur_depot2 <- log(2.18); label("Zero-order duration D3 of the middle release into the second depot (day)")  # Wang 2024 Table 2 Rykindo: D3 = 2.18 day (%RSE 19.34)
     lka_mid <- log(0.118); label("First-order absorption rate constant K32 from the middle-release depot into the central compartment (1/day)")  # Wang 2024 Table 2 Rykindo: K32 = 0.118 /day (%RSE 8.55)
 
     # --- Release fractions -------------------------------------------
@@ -142,7 +142,7 @@ Wang_2024_risperidone_rykindo <- function() {
     etalogitfburst ~ 0.2605  # Wang 2024 Table 2 Rykindo: IIV on F2 = 57% CV (shrinkage 14.7%); logit-scale variance moment-matched to CV(F2) = 0.57
     etaltlag_main ~ fixed(0)  # Wang 2024 Table 2 Rykindo: IIV on ALAG1 'Fix to 0'
     etaltlag_mid ~ fixed(0)  # Wang 2024 Table 2 Rykindo: IIV on ALAG3 'Fix to 0'
-    etald3 ~ fixed(0)  # Wang 2024 Table 2 Rykindo: IIV on D3 'Fix to 0'
+    etaldur_depot2 ~ fixed(0)  # Wang 2024 Table 2 Rykindo: IIV on D3 'Fix to 0'
     etalka_mid ~ fixed(0)  # Wang 2024 Table 2 Rykindo: IIV on K32 'Fix to 0'
 
     # --- Residual error ----------------------------------------------
@@ -158,7 +158,7 @@ Wang_2024_risperidone_rykindo <- function() {
     ka <- exp(lka + etalka + cov_study102_ka * STUDY_CT_USA_102)
     ka_mid <- exp(lka_mid + etalka_mid)
     d2 <- exp(ld2 + etald2)
-    d3 <- exp(ld3 + etald3)
+    dur_depot2 <- exp(ldur_depot2 + etaldur_depot2)
     tlag_main <- exp(ltlag_main + etaltlag_main)
     tlag_mid <- exp(ltlag_mid + etaltlag_mid)
 
@@ -210,7 +210,7 @@ Wang_2024_risperidone_rykindo <- function() {
     dur(central) <- d2
     f(depot2) <- fmid
     alag(depot2) <- tlag_mid
-    dur(depot2) <- d3
+    dur(depot2) <- dur_depot2
 
     # ==================================================================
     # 5. Observation. Dose is in mg and vc in L, so central / vc is

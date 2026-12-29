@@ -127,7 +127,7 @@ Tan_2025_adomeglivant_ffh <- function() {
     dp_is <- fixed(0.1); label("Insulin-sensitivity disease-progression rate, all subjects; logit/year (1/year)") # Table S4 insulin sensitivity = 0.1 Fixed
 
     # ---- Glucose input effects (Table S4) ----
-    plac <- fixed(0.0556); label("Fractional placebo inhibition of the glucose input PLAC (fraction)") # Table S4 PLAC = 0.0556 Fixed (footnote d: from placebo data alone)
+    iplac <- fixed(0.0556); label("Fractional placebo inhibition of the glucose input PLAC (fraction)") # Table S4 PLAC = 0.0556 Fixed (footnote d: from placebo data alone)
     limax <- log(0.698); label("Maximal fractional inhibition of the glucose input IMAX (fraction)") # Table S4 IMAX = 0.698
     lic50 <- log(2210); label("Adomeglivant concentration at half-maximal inhibition IC50 (ug/L)") # Table S4 IC50 = 2210
 
@@ -147,7 +147,7 @@ Tan_2025_adomeglivant_ffh <- function() {
     ) # Table S2 CL/F IIV 18.0 %CV, V/F IIV 12.4 %CV, correlation 0.778
     # Table S4 footnote b: additive IIV on PLAC, CV% = 100 * sqrt(OMEGA) / THETA,
     # so OMEGA = (CV * THETA)^2. Footnote d: fixed to 150% by sensitivity analysis.
-    etaplac ~ fixed((1.50 * 0.0556)^2) # Table S4 PLAC IIV 150 %CV (additive), set by sensitivity analysis
+    etaiplac ~ fixed((1.50 * 0.0556)^2) # Table S4 PLAC IIV 150 %CV (additive), set by sensitivity analysis
     etalkout_hba1c ~ log(1 + 0.0507^2) # Table S4 KOUTH IIV 5.07 %CV (exponential)
 
     # ---- Residual error ----
@@ -183,7 +183,7 @@ Tan_2025_adomeglivant_ffh <- function() {
 
     # The placebo effect starts with treatment at time 0; gating on t > 0
     # keeps the algebraic FPG and FSI at their observed baselines at t = 0.
-    plac_i <- (plac + etaplac) * (t > 0)
+    plac_i <- (iplac + etaiplac) * (t > 0)
     imax <- exp(limax)
     ic50 <- exp(lic50)
     inh_drug <- imax * Cc / (ic50 + Cc)

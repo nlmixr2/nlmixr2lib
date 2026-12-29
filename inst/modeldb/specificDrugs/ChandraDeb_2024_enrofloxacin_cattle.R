@@ -44,7 +44,7 @@ ChandraDeb_2024_enrofloxacin_cattle <- function() {
     "c50_pmult_s",
     "ecoli_r0",
     "ecoli_s0",
-    "f_plasma",
+    "f_conversion_depot_sc_plasma",
     "fcost_ecoli",
     "fcost_pmult",
     "growth_ecoli",
@@ -136,7 +136,7 @@ ChandraDeb_2024_enrofloxacin_cattle <- function() {
     # ---- Drug disposition (enrofloxacin + ciprofloxacin combined) -----------
     ka <- fixed(0.44)
     label("Drug absorption rate, subcutaneous depot -> plasma (1/h)")  # Table 1 'k'; fixed from Erwin et al. 2020
-    f_plasma <- fixed(0.0016)
+    f_conversion_depot_sc_plasma <- fixed(0.0016)
     label("Drug conversion factor into plasma (ug*kg/mg/mL)")  # Table 1 'beta' = 0.0016 ug mg-1 kg mL-1; estimated
     k_plasma_colon <- fixed(0.16)
     label("Net drug transfer rate, plasma -> colon (1/h)")  # Table 1 'alpha'; estimated
@@ -198,7 +198,7 @@ ChandraDeb_2024_enrofloxacin_cattle <- function() {
     # ---- Drug disposition ---------------------------------------------------
     # depot_sc holds total mg of drug; plasma/colon/lung are concentrations.
     d/dt(depot_sc) <- -ka * depot_sc
-    d/dt(plasma) <- f_plasma * ka * depot_sc - (k_plasma_colon + k_plasma_lung) * plasma
+    d/dt(plasma) <- f_conversion_depot_sc_plasma * ka * depot_sc - (k_plasma_colon + k_plasma_lung) * plasma
     d/dt(colon) <- k_plasma_colon * plasma - k_ce * colon
     d/dt(lung) <- k_plasma_lung * plasma - k_le * lung
 

@@ -102,8 +102,8 @@ bedaquiline and pretomanid models.
 
 | Parameter | Value | Source location |
 |---|---|---|
-| `lka1` | 1.3 1/h | Table 1, ka1 (RSE 37.8%) |
-| `lka2` | 0.00501 1/h | Table 1, ka2 (RSE 9.13%) |
+| `lka_fast` | 1.3 1/h | Table 1, ka1 (RSE 37.8%) |
+| `lka_slow` | 0.00501 1/h | Table 1, ka2 (RSE 9.13%) |
 | `lfdepot` | 0.609 | Table 1, frc (RSE 11.9%) |
 | `lclint` | 60.3 L/h | Table 1, CLint human (RSE 16.7%) |
 | `lcl_m2` | 45.9 L/h | Table 1, CLM2 human (RSE 13.6%) |

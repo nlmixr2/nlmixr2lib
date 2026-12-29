@@ -34,12 +34,7 @@ Nguyen_2023_tecovirimat_mpox_cyno <- function() {
   vignette <- "Nguyen_2023_tecovirimat_mpox"
 
   paper_specific_compartments <- c("eclipse", "virus_ni", "virus_inoculum")
-  paper_specific_parameters <- c(
-    "lcinoc",
-    "lpt0",
-    "t0",
-    "vinoc0"
-  )
+  paper_specific_parameters <- c("lcinoc", "lpt0", "t0", "vinoc0", "f_virus_infectious")
 
   units <- list(
     time = "day",
@@ -162,10 +157,10 @@ Nguyen_2023_tecovirimat_mpox_cyno <- function() {
     hill <- fixed(1); label("Hill coefficient of the tecovirimat effect (unitless)") # Materials and methods 'Assumptions on parameter values': h fixed to 1
 
     # Blood viral dynamics -- S1 Table and 'Assumptions on parameter values'.
-    lr0 <- log(3.94); label("Within-host basic reproduction number R0 (unitless)") # S1 Table 'R0' = 3.94 (RSE 16.3%)
+    lreproduction_basic <- log(3.94); label("Within-host basic reproduction number R0 (unitless)") # S1 Table 'R0' = 3.94 (RSE 16.3%)
     lpt0 <- log(2.5e8); label("Product p x T0 of production rate and target cells (copies/mL/day)") # S1 Table 'pT0 (copies/mL/day)' = 2.5 x 10^8 (RSE 95.4%)
     ldelta <- log(0.3); label("Loss rate of productively infected cells delta (1/day)") # S1 Table 'delta (cells/day)' = 0.3 (RSE 16.2%)
-    mu <- 0.09; label("Proportion of produced virions that are infectious mu (fraction)") # S1 Table 'mu' = 0.09 (RSE 24.7%)
+    f_virus_infectious <- 0.09; label("Proportion of produced virions that are infectious mu (fraction)") # S1 Table 'mu' = 0.09 (RSE 24.7%)
     lktr_eclipse <- fixed(log(4 / 3)); label("Eclipse-to-productive transition rate k (1/day)") # back-solved from the deposited predictions (S1 Data, Data E); the text states k = 4 per day, see vignette
     lkel_virus <- fixed(log(10)); label("Clearance rate of virions produced de novo c (1/day)") # Materials and methods 'Assumptions on parameter values': c fixed to 10 virions/day
     lcinoc <- fixed(log(20)); label("Clearance rate of inoculum virions cI (1/day)") # Materials and methods 'Assumptions on parameter values': ci fixed to 20 virions/day
@@ -213,14 +208,14 @@ Nguyen_2023_tecovirimat_mpox_cyno <- function() {
     # Viral dynamics. beta follows from R0 = beta * p * T0 * mu / (c * delta)
     # (Materials and methods, Equation 1 block); R0 carries no IIV, so beta
     # varies with p and delta.
-    R0 <- exp(lr0)
+    R0 <- exp(lreproduction_basic)
     pt0 <- exp(lpt0 + etalpt0)
     delta <- exp(ldelta + etaldelta)
     ktr_eclipse <- exp(lktr_eclipse)
     kel_virus <- exp(lkel_virus)
     cinoc <- exp(lcinoc)
     p <- pt0 / t0
-    beta <- R0 * kel_virus * delta / (p * t0 * mu)
+    beta <- R0 * kel_virus * delta / (p * t0 * f_virus_infectious)
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
@@ -236,12 +231,12 @@ Nguyen_2023_tecovirimat_mpox_cyno <- function() {
 
     # Target-cell-limited model with an eclipse phase and an inoculum
     # compartment (Equations 1 and 2).
-    d/dt(target) <- -beta * virus * target - mu * beta * virus_inoculum * target
-    d/dt(eclipse) <- beta * virus * target + mu * beta * virus_inoculum * target - ktr_eclipse * eclipse
+    d/dt(target) <- -beta * virus * target - f_virus_infectious * beta * virus_inoculum * target
+    d/dt(eclipse) <- beta * virus * target + f_virus_infectious * beta * virus_inoculum * target - ktr_eclipse * eclipse
     d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
-    d/dt(virus) <- mu * p * (1 - eps) * infected - kel_virus * virus
-    d/dt(virus_ni) <- (1 - mu) * p * (1 - eps) * infected - kel_virus * virus_ni
-    d/dt(virus_inoculum) <- -cinoc * virus_inoculum - mu * beta * virus_inoculum * target
+    d/dt(virus) <- f_virus_infectious * p * (1 - eps) * infected - kel_virus * virus
+    d/dt(virus_ni) <- (1 - f_virus_infectious) * p * (1 - eps) * infected - kel_virus * virus_ni
+    d/dt(virus_inoculum) <- -cinoc * virus_inoculum - f_virus_infectious * beta * virus_inoculum * target
     target(0) <- t0
     virus_inoculum(0) <- vinoc0
 

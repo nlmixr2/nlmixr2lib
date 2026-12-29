@@ -138,7 +138,7 @@ Sanchez_2024_fap41bbl_qsp <- function() {
     "fap_per_fibroblast",
     "fap_pos_area",
     "four1bb_per_tcell",
-    "kain",
+    "k_central_tumor",
     "koff_41bb",
     "koff_fap",
     "prop_fibroblasts"
@@ -197,7 +197,7 @@ Sanchez_2024_fap41bbl_qsp <- function() {
     )) # supplement mvrnorm Sigma for 'Vmax' and 'Km'
 
     # === Tumor distribution (first-order; gives ~2.2:1 plasma:tumor) ===
-    kain <- fixed(0.06)
+    k_central_tumor <- fixed(0.06)
     label("Plasma-to-tumor first-order distribution rate (1/h)") # Table S1 (0.03 * 2)
     kout <- fixed(0.137)
     label("Tumor-to-plasma first-order distribution rate (1/h)") # Table S1
@@ -262,7 +262,7 @@ Sanchez_2024_fap41bbl_qsp <- function() {
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
 
     # --- First-order tumor-distribution tracer (gives ~2.2:1 plasma:tumor) ---
-    d/dt(tumor) <- kain * Cc - kout * tumor
+    d/dt(tumor) <- k_central_tumor * Cc - kout * tumor
     Ctumor_nM <- tumor / 0.177 # nM
 
     # --- Tumor geometry: cell count from volume (1e7 cells/mL of tissue) ---
@@ -280,7 +280,7 @@ Sanchez_2024_fap41bbl_qsp <- function() {
     # trimeric complex.
     d/dt(free_bisp) <- koff_fap * bisp_fap + koff_41bb * bisp_41bb -
       kon_fap * fap * free_bisp - kon_41bb * r41bb * free_bisp +
-      kain * Cc_nM - kout * free_bisp
+      k_central_tumor * Cc_nM - kout * free_bisp
     d/dt(bisp_fap) <- kon_fap * fap * free_bisp + koff_41bb * trimer -
       kon_41bb * r41bb * bisp_fap - koff_fap * bisp_fap
     d/dt(bisp_41bb) <- kon_41bb * r41bb * free_bisp + koff_fap * trimer -

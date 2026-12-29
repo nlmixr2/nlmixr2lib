@@ -104,6 +104,12 @@ Wang_2024_ionizableLipid_rat_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lk_disassembly_lnp",
+    "lscale_k_disassembly_lnp_sm102",
+    "lscale_k_disassembly_lnp_lipid5"
+  )
+
   ini({
     # ================================================================
     # Endothelial permeability P (Figure 4A, "P to <organ>" rows).
@@ -142,14 +148,14 @@ Wang_2024_ionizableLipid_rat_pbpk <- function() {
     # through the Eq. (8) scaling factors X = X_MC3 * Scale_X.
     # ================================================================
     lkin              <- log(20.0013) ; label("Receptor-mediated LNP uptake rate, MC3 reference (mL/mmol/h)") # Fig 4A, "kin", MC3 column
-    lkdis             <- log(0.0193)  ; label("LNP disassembly rate, MC3 reference (1/h)")                    # Fig 4A, "kdis", MC3 column
+    lk_disassembly_lnp             <- log(0.0193)  ; label("LNP disassembly rate, MC3 reference (1/h)")                    # Fig 4A, "kdis", MC3 column
 
     # Eq. (8) scaling factors. The MC3 scales are 1 by construction and are
     # therefore not carried as parameters.
     lscale_kin_sm102    <- log(0.2961)   ; label("Scale of kin for SM-102 relative to MC3 (unitless)")   # Fig 4A, "Scale of kin", SM-102 column
     lscale_kin_lipid5   <- log(0.1043)   ; label("Scale of kin for Lipid 5 relative to MC3 (unitless)")  # Fig 4A, "Scale of kin", Lipid 5 column
-    lscale_kdis_sm102   <- log(85.3820)  ; label("Scale of kdis for SM-102 relative to MC3 (unitless)")  # Fig 4A, "Scale of kdis", SM-102 column
-    lscale_kdis_lipid5  <- log(137.2342) ; label("Scale of kdis for Lipid 5 relative to MC3 (unitless)") # Fig 4A, "Scale of kdis", Lipid 5 column
+    lscale_k_disassembly_lnp_sm102   <- log(85.3820)  ; label("Scale of kdis for SM-102 relative to MC3 (unitless)")  # Fig 4A, "Scale of kdis", SM-102 column
+    lscale_k_disassembly_lnp_lipid5  <- log(137.2342) ; label("Scale of kdis for Lipid 5 relative to MC3 (unitless)") # Fig 4A, "Scale of kdis", Lipid 5 column
     lscale_kel_sm102    <- log(1.1206)   ; label("Scale of kel for SM-102 relative to MC3 (unitless)")   # Fig 4A, "Scale of kel", SM-102 column
     lscale_kel_lipid5   <- log(2.9830)   ; label("Scale of kel for Lipid 5 relative to MC3 (unitless)")  # Fig 4A, "Scale of kel", Lipid 5 column
 
@@ -216,14 +222,14 @@ Wang_2024_ionizableLipid_rat_pbpk <- function() {
       exp(lscale_kin_sm102) * FORM_LNP_SM102 +
       exp(lscale_kin_lipid5) * FORM_LNP_LIPID5
     scale_kdis <- is_mc3 +
-      exp(lscale_kdis_sm102) * FORM_LNP_SM102 +
-      exp(lscale_kdis_lipid5) * FORM_LNP_LIPID5
+      exp(lscale_k_disassembly_lnp_sm102) * FORM_LNP_SM102 +
+      exp(lscale_k_disassembly_lnp_lipid5) * FORM_LNP_LIPID5
     scale_kel  <- is_mc3 +
       exp(lscale_kel_sm102) * FORM_LNP_SM102 +
       exp(lscale_kel_lipid5) * FORM_LNP_LIPID5
 
     kin        <- exp(lkin) * scale_kin
-    kdis       <- exp(lkdis) * scale_kdis
+    k_disassembly_lnp       <- exp(lk_disassembly_lnp) * scale_kdis
     kel_liver  <- exp(lkel_liver) * scale_kel
     kel_spleen <- exp(lkel_spleen) * scale_kel
 
@@ -290,8 +296,8 @@ Wang_2024_ionizableLipid_rat_pbpk <- function() {
     d/dt(is_liver_np)  <-  ps_liver * (c_liver_vas - c_liver_inter) -
       kin * c_liver_inter * creceptor_liver * v_liver_inter
     d/dt(int_liver_np) <-  kin * c_liver_inter * creceptor_liver * v_liver_inter -
-      kdis * c_liver_cell * v_liver_cell
-    d/dt(int_liver)    <-  kdis * c_liver_cell * v_liver_cell -
+      k_disassembly_lnp * c_liver_cell * v_liver_cell
+    d/dt(int_liver)    <-  k_disassembly_lnp * c_liver_cell * v_liver_cell -
       kel_liver * c_liver_free * v_liver_cell
 
     # Spleen: same structure as the liver.
@@ -300,8 +306,8 @@ Wang_2024_ionizableLipid_rat_pbpk <- function() {
     d/dt(is_spleen_np)  <-  ps_spleen * (c_spleen_vas - c_spleen_inter) -
       kin * c_spleen_inter * creceptor_spleen * v_spleen_inter
     d/dt(int_spleen_np) <-  kin * c_spleen_inter * creceptor_spleen * v_spleen_inter -
-      kdis * c_spleen_cell * v_spleen_cell
-    d/dt(int_spleen)    <-  kdis * c_spleen_cell * v_spleen_cell -
+      k_disassembly_lnp * c_spleen_cell * v_spleen_cell
+    d/dt(int_spleen)    <-  k_disassembly_lnp * c_spleen_cell * v_spleen_cell -
       kel_spleen * c_spleen_free * v_spleen_cell
 
     # 'Other organs': a mass-balancing sink with a single deep-tissue pool

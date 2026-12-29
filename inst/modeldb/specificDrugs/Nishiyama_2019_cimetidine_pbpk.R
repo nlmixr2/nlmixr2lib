@@ -94,7 +94,7 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     "cd_u"
   )
   paper_specific_parameters <- c(
-    "lam",
+    "ratio_pd_ion_union",
     "qgfr",
     "sa_u_cd",
     "sa_u_dt",
@@ -153,7 +153,7 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     # ---------------------------------------------------------------
     pka <- fixed(6.9)
     label("Acid dissociation constant (unitless)") # Table S4: pKa 6.9
-    lam <- fixed(0.1)
+    ratio_pd_ion_union <- fixed(0.1)
     label("Passive diffusion of the ionised relative to the unionised species (unitless)") # Supplemental Text: lambda set to 0.1 after Yoshikado 2017
     lka <- fixed(log(0.70))
     label("Intestinal absorption rate constant (1/h)") # Table S4: ka 0.70 /h
@@ -169,7 +169,7 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     # ---------------------------------------------------------------
     fu <- fixed(0.80)
     label("Unbound fraction in plasma (fraction)") # Table S4: fu,cim 0.80
-    rb <- fixed(0.97)
+    bpr <- fixed(0.97)
     label("Blood-to-plasma concentration ratio (unitless)") # Table S4: Rb 0.97
     kp_muscle <- fixed(0.86)
     label("Muscle-to-blood concentration ratio (unitless)") # Table S4: Kp,muscle 0.86
@@ -324,7 +324,7 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     enucd <- exp(nucd)
 
     # --- Liver: linear uptake, Suppl. Text eqs. (5) and (7) ---
-    gamma_h <- (fr_union + lam * fr_ion) / (fc_union + enh * lam * fc_ion)
+    gamma_h <- (fr_union + ratio_pd_ion_union * fr_ion) / (fc_union + enh * ratio_pd_ion_union * fc_ion)
     ps_h_difinf <- rdif * ps_act
     ps_h_difeff <- ps_h_difinf / gamma_h
 
@@ -333,31 +333,31 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     #     permeability and an ionised permeability lambda times smaller;
     #     each membrane then recombines them at the local pH, with the
     #     ionised component carrying the Goldman potential factor.
-    pd_union <- pd / (fr_ion * lam + fr_union)
-    pd_ion <- pd_union * lam
+    pd_union <- pd / (fr_ion * ratio_pd_ion_union + fr_union)
+    pd_ion <- pd_union * ratio_pd_ion_union
     ps_r_pt_difinf <- pd_union * sa_r_pt * 1000 * fr_union +
       pd_ion * sa_r_pt * 1000 * nvpt / (envpt - 1) * fr_ion
-    gamma_r_pt <- (lam * fr_ion + fr_union) / (envpt * lam * fc_ion + fc_union)
+    gamma_r_pt <- (ratio_pd_ion_union * fr_ion + fr_union) / (envpt * ratio_pd_ion_union * fc_ion + fc_union)
     ps_r_pt_difeff <- ps_r_pt_difinf / gamma_r_pt
     ps_u_pt_difinf <- pd_union * sa_u_pt * 1000 * fu_union_pt +
       pd_ion * sa_u_pt * 1000 * nupt / (enupt - 1) * fu_ion_pt
-    gamma_u_pt <- (lam * fu_ion_pt + fu_union_pt) / (enupt * lam * fc_ion + fc_union)
+    gamma_u_pt <- (ratio_pd_ion_union * fu_ion_pt + fu_union_pt) / (enupt * ratio_pd_ion_union * fc_ion + fc_union)
     ps_u_pt_difeff <- ps_u_pt_difinf / gamma_u_pt
     ps_r_dt_difinf <- pd_union * sa_r_dt * 1000 * fr_union +
       pd_ion * sa_r_dt * 1000 * nvdt / (envdt - 1) * fr_ion
-    gamma_r_dt <- (lam * fr_ion + fr_union) / (envdt * lam * fc_ion + fc_union)
+    gamma_r_dt <- (ratio_pd_ion_union * fr_ion + fr_union) / (envdt * ratio_pd_ion_union * fc_ion + fc_union)
     ps_r_dt_difeff <- ps_r_dt_difinf / gamma_r_dt
     ps_u_dt_difinf <- pd_union * sa_u_dt * 1000 * fu_union_dt +
       pd_ion * sa_u_dt * 1000 * nudt / (enudt - 1) * fu_ion_dt
-    gamma_u_dt <- (lam * fu_ion_dt + fu_union_dt) / (enudt * lam * fc_ion + fc_union)
+    gamma_u_dt <- (ratio_pd_ion_union * fu_ion_dt + fu_union_dt) / (enudt * ratio_pd_ion_union * fc_ion + fc_union)
     ps_u_dt_difeff <- ps_u_dt_difinf / gamma_u_dt
     ps_r_cd_difinf <- pd_union * sa_r_cd * 1000 * fr_union +
       pd_ion * sa_r_cd * 1000 * nvcd / (envcd - 1) * fr_ion
-    gamma_r_cd <- (lam * fr_ion + fr_union) / (envcd * lam * fc_ion + fc_union)
+    gamma_r_cd <- (ratio_pd_ion_union * fr_ion + fr_union) / (envcd * ratio_pd_ion_union * fc_ion + fc_union)
     ps_r_cd_difeff <- ps_r_cd_difinf / gamma_r_cd
     ps_u_cd_difinf <- pd_union * sa_u_cd * 1000 * fu_union_cd +
       pd_ion * sa_u_cd * 1000 * nucd / (enucd - 1) * fu_ion_cd
-    gamma_u_cd <- (lam * fu_ion_cd + fu_union_cd) / (enucd * lam * fc_ion + fc_union)
+    gamma_u_cd <- (ratio_pd_ion_union * fu_ion_cd + fu_union_cd) / (enucd * ratio_pd_ion_union * fc_ion + fc_union)
     ps_u_cd_difeff <- ps_u_cd_difinf / gamma_u_cd
 
     # --- Transporter Km and Vmax converted from umol to ug. The
@@ -428,9 +428,9 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     c_cd_u <- cd_u / v_cd_u
 
     # --- Unbound, ionised concentrations drive the renal carriers ---
-    cub1 <- fu * fr_ion * c_pt1_b / rb
-    cub2 <- fu * fr_ion * c_pt2_b / rb
-    cub3 <- fu * fr_ion * c_pt3_b / rb
+    cub1 <- fu * fr_ion * c_pt1_b / bpr
+    cub2 <- fu * fr_ion * c_pt2_b / bpr
+    cub3 <- fu * fr_ion * c_pt3_b / bpr
     cuc1 <- fc_ion * c_pt1_c
     cuc2 <- fc_ion * c_pt2_c
     cuc3 <- fc_ion * c_pt3_c
@@ -459,27 +459,27 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     d/dt(adipose) <- q_adipose * (c_blood - c_adipose / kp_adipose)
 
     d/dt(is_liver) <- ka * intestine + q_liver * (c_blood - c_eh) + ps_h_difeff * c_hc -
-      fu * (ps_h_difinf + ps_act) * c_eh / rb
-    d/dt(int_liver) <- fu * (ps_h_difinf + ps_act) * c_eh / rb -
+      fu * (ps_h_difinf + ps_act) * c_eh / bpr
+    d/dt(int_liver) <- fu * (ps_h_difinf + ps_act) * c_eh / bpr -
       ps_h_difeff * c_hc - cl_met_h * c_hc
     d/dt(a_metab) <- cl_met_h * c_hc
 
-    d/dt(glom_b) <- q_kidney * c_blood - qr1 * c_glom_b - fu * qu1 * c_glom_b / rb
-    d/dt(glom_u) <- qgfr * (fu * c_glom_b / rb - c_glom_u)
+    d/dt(glom_b) <- q_kidney * c_blood - qr1 * c_glom_b - fu * qu1 * c_glom_b / bpr
+    d/dt(glom_u) <- qgfr * (fu * c_glom_b / bpr - c_glom_u)
 
     d/dt(pt1_b) <- qr1 * c_glom_b + ps_r_pt_difeff / 3 * c_pt1_c - jo2_1 - joat_1 -
-      ps_r_pt_difinf / 3 * fu * c_pt1_b / rb - qr2 * c_pt1_b
+      ps_r_pt_difinf / 3 * fu * c_pt1_b / bpr - qr2 * c_pt1_b
     d/dt(pt2_b) <- qr2 * c_pt1_b + ps_r_pt_difeff / 3 * c_pt2_c - jo2_2 - joat_2 -
-      ps_r_pt_difinf / 3 * fu * c_pt2_b / rb - qr3 * c_pt2_b
+      ps_r_pt_difinf / 3 * fu * c_pt2_b / bpr - qr3 * c_pt2_b
     d/dt(pt3_b) <- qr3 * c_pt2_b + ps_r_pt_difeff / 3 * c_pt3_c - jo2_3 - joat_3 -
-      ps_r_pt_difinf / 3 * fu * c_pt3_b / rb - qr4 * c_pt3_b
-    d/dt(pt1_c) <- jo2_1 + joat_1 + ps_r_pt_difinf / 3 * fu * c_pt1_b / rb +
+      ps_r_pt_difinf / 3 * fu * c_pt3_b / bpr - qr4 * c_pt3_b
+    d/dt(pt1_c) <- jo2_1 + joat_1 + ps_r_pt_difinf / 3 * fu * c_pt1_b / bpr +
       ps_u_pt_difinf / 3 * c_pt1_u - ps_r_pt_difeff / 3 * c_pt1_c -
       jmate_1 - ps_u_pt_difeff / 3 * c_pt1_c
-    d/dt(pt2_c) <- jo2_2 + joat_2 + ps_r_pt_difinf / 3 * fu * c_pt2_b / rb +
+    d/dt(pt2_c) <- jo2_2 + joat_2 + ps_r_pt_difinf / 3 * fu * c_pt2_b / bpr +
       ps_u_pt_difinf / 3 * c_pt2_u - ps_r_pt_difeff / 3 * c_pt2_c -
       jmate_2 - ps_u_pt_difeff / 3 * c_pt2_c
-    d/dt(pt3_c) <- jo2_3 + joat_3 + ps_r_pt_difinf / 3 * fu * c_pt3_b / rb +
+    d/dt(pt3_c) <- jo2_3 + joat_3 + ps_r_pt_difinf / 3 * fu * c_pt3_b / bpr +
       ps_u_pt_difinf / 3 * c_pt3_u - ps_r_pt_difeff / 3 * c_pt3_c -
       jmate_3 - ps_u_pt_difeff / 3 * c_pt3_c
     d/dt(pt1_u) <- qu1 * c_glom_u + jmate_1 + ps_u_pt_difeff / 3 * c_pt1_c -
@@ -490,21 +490,21 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
       ps_u_pt_difinf / 3 * c_pt3_u - qu4 * c_pt3_u
 
     d/dt(dt_b) <- qr4 * c_pt3_b + ps_r_dt_difeff * c_dt_c -
-      ps_r_dt_difinf * fu * c_dt_b / rb - qr5 * c_dt_b
-    d/dt(dt_c) <- ps_r_dt_difinf * fu * c_dt_b / rb + ps_u_dt_difinf * c_dt_u -
+      ps_r_dt_difinf * fu * c_dt_b / bpr - qr5 * c_dt_b
+    d/dt(dt_c) <- ps_r_dt_difinf * fu * c_dt_b / bpr + ps_u_dt_difinf * c_dt_u -
       ps_r_dt_difeff * c_dt_c - ps_u_dt_difeff * c_dt_c
     d/dt(dt_u) <- qu4 * c_pt3_u + ps_u_dt_difeff * c_dt_c - ps_u_dt_difinf * c_dt_u - qu5 * c_dt_u
 
     d/dt(cd_b) <- qr5 * c_dt_b + ps_r_cd_difeff * c_cd_c -
-      ps_r_cd_difinf * fu * c_cd_b / rb - qr6 * c_cd_b
-    d/dt(cd_c) <- ps_r_cd_difinf * fu * c_cd_b / rb + ps_u_cd_difinf * c_cd_u -
+      ps_r_cd_difinf * fu * c_cd_b / bpr - qr6 * c_cd_b
+    d/dt(cd_c) <- ps_r_cd_difinf * fu * c_cd_b / bpr + ps_u_cd_difinf * c_cd_u -
       ps_r_cd_difeff * c_cd_c - ps_u_cd_difeff * c_cd_c
     d/dt(cd_u) <- qu5 * c_dt_u + ps_u_cd_difeff * c_cd_c - ps_u_cd_difinf * c_cd_u - qu6 * c_cd_u
     d/dt(urine) <- qu6 * c_cd_u
 
     # --- Observations. Cc is plasma, which is what Figure 2i plots;
     #     Cb is the whole-blood concentration the ODEs carry.
-    Cc <- c_blood / rb
+    Cc <- c_blood / bpr
     Cb <- c_blood
     Cc ~ prop(propSd)
   })

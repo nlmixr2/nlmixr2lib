@@ -107,7 +107,7 @@ comments in `inst/modeldb/ddmore/Stevens_2012_remoxipride.R`):
 | `lka`                  | `fixed(log(1.54))`   | `.lst` L1283, `TH10 FIX` (.mod L114: intranasal absorption rate KA) |
 | `lftot`                | `fixed(log(0.892))`  | `.lst` L1283, `TH11 FIX` (.mod L115: total intranasal bioavailability) |
 | `f_systemic`           | `fixed(0.249)`       | `.lst` L1283, `TH12 FIX` (.mod L116: F1 = FTOT * THETA(12)) |
-| `lk24`                 | `fixed(log(0.0331))` | `.lst` L1283, `TH13 FIX` (.mod L117: K24 * 1000 = 33.1, divided by 1000 inside $PK) |
+| `lka_depot_brain`                 | `fixed(log(0.0331))` | `.lst` L1283, `TH13 FIX` (.mod L117: K24 * 1000 = 33.1, divided by 1000 inside $PK) |
 | `lkel_prl` (= K70)     | `log(5.20)`          | `.lst` L1283, `TH1` (estimated under NWPRI; .mod L60) |
 | `lec50_prl`            | `log(0.0510)`        | `.lst` L1283, `TH2` (estimated under NWPRI; .mod L62) |
 | `lrbase`                 | `log(6.64)`          | `.lst` L1284, `TH14` (.mod L56: typical baseline plasma prolactin, single-dose study) |

@@ -45,10 +45,7 @@ Gurski_2026_cabotegravir <- function() {
     "trait_free",
     "trait_c2c"
   )
-  paper_specific_parameters <- c(
-    "delta_t",
-    "tcell0"
-  )
+  paper_specific_parameters <- c("delta_t", "tcell0", "k_early_productive")
 
   covariateData <- list()
 
@@ -142,7 +139,7 @@ Gurski_2026_cabotegravir <- function() {
     delta_burst <- fixed(1); label("Bursting (virus-induced death) rate of productively infected T cells delta (1/day)") # Table 2, delta = 1 day^-1
     n_burst <- fixed(100); label("Virions released per burst of an infected cell N (virions/cell)") # Table 2, N = 100 per infected cell
     kel_virus <- fixed(25); label("Free virion clearance rate c (1/day)") # Table 2, c = 25 day^-1
-    k_t <- fixed(1.6); label("Progression rate from early to productive infection phi (1/day)") # Table 2, phi = 24/15 day^-1 (calculated)
+    k_early_productive <- fixed(1.6); label("Progression rate from early to productive infection phi (1/day)") # Table 2, phi = 24/15 day^-1 (calculated)
     beta_t <- fixed(2.5e-4); label("Maximum free-virion infection rate k_m (uL/virion/day)") # Table 2, k_m = 2.5e-4 per virions per uL
     omega_c2c <- 2.93e-3; label("Maximum cell-to-cell infection rate omega_m (uL/cell/day)") # Table 2, omega_m = 2.93e-3 per infected cell per uL (fitted)
 
@@ -177,8 +174,8 @@ Gurski_2026_cabotegravir <- function() {
     winf <- omega_c2c * exp(-uw^2 / 2)
     esc_k <- exp(-uk^2 / (2 * sigma_free^2))
     esc_w <- exp(-uw^2 / (2 * sigma_c2c^2))
-    d_free <- k_t * (1 - feff * esc_k)
-    d_c2c <- k_t * (1 - feff * esc_w)
+    d_free <- k_early_productive * (1 - feff * esc_k)
+    d_c2c <- k_early_productive * (1 - feff * esc_w)
 
     # ---- 3. Malthusian fitness r (Section 8) ---------------------------------
     # r is the dominant (Perron) eigenvalue of the Jacobian of
@@ -271,8 +268,8 @@ Gurski_2026_cabotegravir <- function() {
     dp_dc2c <- (rr + dd) * (rr + aa) * (rr + ee) - q1 - winf * h0 * (rr + aa) * (rr + ee)
     dp_dkinf <- -d_free * gg * (rr + bb)
     dp_dwinf <- -d_c2c * h0 * (rr + aa) * (rr + ee)
-    ddfree_duk <- k_t * feff * esc_k * uk / sigma_free^2
-    ddc2c_duw <- k_t * feff * esc_w * uw / sigma_c2c^2
+    ddfree_duk <- k_early_productive * feff * esc_k * uk / sigma_free^2
+    ddc2c_duw <- k_early_productive * feff * esc_w * uw / sigma_c2c^2
     dkinf_duk <- -uk * kinf
     dwinf_duw <- -uw * winf
     drdu_free <- -(dp_dfree * ddfree_duk + dp_dkinf * dkinf_duk) / dpdr

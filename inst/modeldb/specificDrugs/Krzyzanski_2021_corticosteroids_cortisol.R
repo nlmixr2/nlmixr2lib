@@ -32,7 +32,7 @@ Krzyzanski_2021_corticosteroids_cortisol <- function() {
   # cortisol observation is cortisol = cort0 + cortisol_adrenal.
   paper_specific_compartments <- c("cortisol_adrenal")
   paper_specific_parameters <- c(
-    "a2",
+    "e0_cortisol_fourier_cos2",
     "aa0",
     "lcort0",
     "lcosine_coefficient"
@@ -168,7 +168,7 @@ Krzyzanski_2021_corticosteroids_cortisol <- function() {
     label("Cosine coefficient of 24-h cortisol baseline harmonic a1 (ng/mL)") # Table 1 'a1' = 23.6 (RSE 4.2%); MOESM1_ESM.txt $THETA 2
     lsine_coefficient <- log(1.70)
     label("Sine coefficient of 24-h cortisol baseline harmonic b1 (ng/mL)") # Table 1 'b1' = 1.70 (RSE 54.0%); MOESM1_ESM.txt $THETA 3
-    a2 <- -2.51
+    e0_cortisol_fourier_cos2 <- -2.51
     label("Cosine coefficient of 12-h cortisol baseline harmonic a2 (ng/mL)") # Table 1 'a2' = -2.51 (RSE 21.7%); negative, kept linear; MOESM1_ESM.txt $THETA 4
     b2 <- -7.30
     label("Sine coefficient of 12-h cortisol baseline harmonic b2 (ng/mL)") # Table 1 'b2' = -7.30 (RSE 11.5%); negative, kept linear; MOESM1_ESM.txt $THETA 5
@@ -218,7 +218,7 @@ Krzyzanski_2021_corticosteroids_cortisol <- function() {
     # ---- 2. Cortisol PD parameters (MOESM1_ESM.txt $PK) --------------------
     cosine_coefficient <- exp(lcosine_coefficient + etalcosine_coefficient)
     sine_coefficient <- exp(lsine_coefficient + etalsine_coefficient)
-    a2_i <- a2
+    a2_i <- e0_cortisol_fourier_cos2
     b2_i <- b2 * exp(etab2)
     kout <- exp(lkout)
     ic50_dex <- exp(lic50_dex + etalic50_dex)

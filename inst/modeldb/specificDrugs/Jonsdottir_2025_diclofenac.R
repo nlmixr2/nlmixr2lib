@@ -32,7 +32,7 @@ Jonsdottir_2025_diclofenac <- function() {
     sep = " "
   )
   vignette <- "Jonsdottir_2025_diclofenac"
-  paper_specific_parameters <- c("area_exp", "d_rs", "ld_sc", "lk3", "lp1", "lp3")
+  paper_specific_parameters <- c("area_exp", "d_rs", "ld_sc", "lperm_rs_rc", "lp1", "lp3")
   units <- list(
     time = "h",
     dosing = "mg",
@@ -119,7 +119,7 @@ Jonsdottir_2025_diclofenac <- function() {
     lp1 <- log(4.84); label("Partition coefficient at DC-SC interface P_1 (unitless)") # Table 3: Partition coefficient P_1 = 4.84
     lp2 <- log(0.96); label("Partition coefficient at SC-RS interface P_2 (unitless)") # Table 3: Partition coefficient P_2 = 0.96
     lp3 <- log(0.111); label("Partition coefficient at RS-RC interface P_3 (unitless)") # Table 3: Partition coefficient P_3 = 0.111
-    lk3 <- log(0.043); label("Mass transfer coefficient at RS-RC interface K_3 (cm/h)") # Table 3: Mass transfer coefficient K_3 = 0.043 cm/h
+    lperm_rs_rc <- log(0.043); label("Mass transfer coefficient at RS-RC interface K_3 (cm/h)") # Table 3: Mass transfer coefficient K_3 = 0.043 cm/h
 
     # Experimentally measured diffusivity and Franz cell / skin geometry
     d_rs <- fixed(1.80e-3); label("Measured diffusion coefficient in remaining skin D_RS (cm^2/h)") # Table 3 (and Table 2): Diffusion coefficient D_RS (measured) = 1.80 x 10^-3 cm^2/h [ref 9]
@@ -141,7 +141,7 @@ Jonsdottir_2025_diclofenac <- function() {
     p1 <- exp(lp1)
     p2 <- exp(lp2)
     p3 <- exp(lp3)
-    k3 <- exp(lk3)
+    perm_rs_rc <- exp(lperm_rs_rc)
 
     # 2. Method-of-lines spatial grid (5 equal SC slabs, 20 equal RS slabs)
     dx_sc <- h_sc / 5
@@ -190,7 +190,7 @@ Jonsdottir_2025_diclofenac <- function() {
     g_sc <- d_sc / dx_sc
     g_sc_rs <- 1 / (r_sc_half + r_rs_half / p2)
     g_rs <- d_rs / dx_rs
-    g_rs_rc <- 1 / (r_rs_half + 1 / k3)
+    g_rs_rc <- 1 / (r_rs_half + 1 / perm_rs_rc)
 
     # 5. Inter-slab and interfacial mass fluxes (mg/h)
     f_dc_sc <- area_exp * g_dc_sc * (p1 * C_donor - c_sc1)

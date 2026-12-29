@@ -22,10 +22,7 @@ Shinohara_2017_nickelOxide_rat <- function() {
     sep = " "
   )
   vignette <- "Shinohara_2017_nickel_oxide_nanomaterials"
-  paper_specific_parameters <- c(
-    "k_lung",
-    "k_lung_lnode"
-  )
+  paper_specific_parameters <- c("k_lung", "k_lung_lnode", "f_deposition_alveolar")
 
   units <- list(time = "day", dosing = "mg/kg", concentration = "mg/kg")
   # Intratracheal dose enters the lung-burden compartment
@@ -66,7 +63,7 @@ Shinohara_2017_nickelOxide_rat <- function() {
   ini({
     k_lung <- fixed(0.0084)
     label("Pulmonary (lung) total first-order clearance rate constant (1/day)") # Table 6, NiO D 5.0 mg/kg: k_Lung = 0.0084
-    r <- fixed(0.88)
+    f_deposition_alveolar <- fixed(0.88)
     label("Fraction of the administered dose reaching the alveolar region (fraction)") # Table 6, NiO D 5.0 mg/kg: r = 88%
     k_lung_lnode <- fixed(0.0014)
     label("Lung-to-thoracic-lymph-node translocation rate constant (1/day)") # Table 6, NiO D 5.0 mg/kg: k_Lung->Lym = 0.0014
@@ -83,6 +80,6 @@ Shinohara_2017_nickelOxide_rat <- function() {
     d/dt(lung) <- -k_lung * lung
     d/dt(lnode) <- k_lung_lnode * lung
 
-    f(lung) <- r
+    f(lung) <- f_deposition_alveolar
   })
 }

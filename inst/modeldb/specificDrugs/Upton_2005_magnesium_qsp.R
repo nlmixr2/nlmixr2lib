@@ -41,7 +41,7 @@ Upton_2005_magnesium_qsp <- function() {
 
     "cplv_thr",
 
-    "dose",
+    "dose_magnesium",
 
     "svr_base",
 
@@ -51,7 +51,7 @@ Upton_2005_magnesium_qsp <- function() {
 
     "svr_thr",
 
-    "tdose",
+    "t_intervention",
 
     "v_blood",
 
@@ -156,11 +156,11 @@ Upton_2005_magnesium_qsp <- function() {
 
     # --- Dosing scenario (Upton 2005 Methods). Default = Data set 1 (30 mmol
     #     over 2 min); set tau = 5 to reproduce the validation Data set 2.
-    dose <- fixed(30)
+    dose_magnesium <- fixed(30)
     label("Magnesium dose (mmol)") # Methods: 30 mmol magnesium
-    tau <- fixed(2)
+    dur_iv <- fixed(2)
     label("Zero-order infusion duration (min)") # Data set 1: 2 min; Data set 2 (validation): 5 min (AF4 tau = 5)
-    tdose <- fixed(0)
+    t_intervention <- fixed(0)
     label("Infusion start time (min)") # AF4 start = 0
 
     # --- Observation / residual error. Deterministic average-sheep model: no
@@ -178,7 +178,7 @@ Upton_2005_magnesium_qsp <- function() {
     # ---- Zero-order magnesium infusion as an empirical forcing function
     #      (AF4 R0 = pulse(dose, start, tau); delivers `dose` mmol at the
     #      constant rate dose/tau over [tdose, tdose + tau]). ----
-    R0 <- (t >= tdose & t < tdose + tau) * dose / tau
+    R0 <- (t >= t_intervention & t < t_intervention + dur_iv) * dose_magnesium / dur_iv
 
     # ---- Total arterial magnesium concentration (AF4 Cart = Carte + Cartx) ----
     Cart <- carte + cartx

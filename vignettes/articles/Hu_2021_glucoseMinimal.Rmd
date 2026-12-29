@@ -73,13 +73,13 @@ IM-IVGTT 123. The same information is in the model's `population` metadata.
 | Insulin as linearly interpolated input | `linear(INS)` | Methods, text after Eq. 2 |
 | `Gbasal`, `Ibasal` = end-of-test samples | `FPG`, `INS_BL` | Methods, text after Eq. 2 |
 | `lgezi` | log(0.0210) 1/min | Table 3, with covariates |
-| `lsi` | log(6.26e-5) L/(pmol*min) | Table 3, with covariates |
+| `linsulin_sensitivity` | log(6.26e-5) L/(pmol*min) | Table 3, with covariates |
 | `lp2` | log(0.0420) 1/min | Table 3, with covariates |
 | `lvc` | log(12.0) L | Table 3, with covariates |
 | `cov_diab_gezi` | -0.473 | Table 3 'T2D on GEZI'; form from Results GEZI equation |
-| `cov_diab_si` | -0.479 | Table 3 'T2D on SI'; form from Results SI equation |
-| `cov_ivgttim_si` | -0.345 | Table 3 'IM-IVGTT on SI'; Results SI equation |
-| `cov_bmi_si` | -2.14 (reference BMI 25.3) | Table 3 'BMI on SI'; Results SI equation |
+| `cov_diab_insulin_sensitivity` | -0.479 | Table 3 'T2D on SI'; form from Results SI equation |
+| `cov_ivgttim_insulin_sensitivity` | -0.345 | Table 3 'IM-IVGTT on SI'; Results SI equation |
+| `cov_bmi_insulin_sensitivity` | -2.14 (reference BMI 25.3) | Table 3 'BMI on SI'; Results SI equation |
 | `cov_wt_vc` | 0.865 (reference 75 kg) | Table 3 'weight on V'; Discussion V equation |
 | IIV variances | CV% 46.1 / 83.8 / 44.9 / 26.8 | Table 3; IIV = 100 * sqrt(Sigma_ii) (Results) |
 | IIV correlations | -0.14, 0.77, -0.07, -0.05, 0.14, -0.31 | Table 3 footnote |
@@ -130,7 +130,7 @@ stopifnot(
 ## Figure 4: typical insulin sensitivity versus BMI
 
 Hu 2021 Figure 4 plots the typical SI against BMI (15-55 kg/m^2) for the four
-groups. The curves below come from the model's own `si` output of a
+groups. The curves below come from the model's own `insulin_sensitivity` output of a
 typical-value solve. The values read from Figure 4 by the maintainers at
 BMI 15 (the left end of each curve) are compared against the model.
 
@@ -153,7 +153,7 @@ fig4$group <- paste(
   ifelse(fig4$IVGTT_INSULIN_MODIFIED == 1, "IM-IVGTT", "IVGTT"),
   sep = ", "
 )
-ggplot(fig4, aes(BMI, si, colour = factor(DIS_DIAB), linetype = factor(IVGTT_INSULIN_MODIFIED))) +
+ggplot(fig4, aes(BMI, insulin_sensitivity, colour = factor(DIS_DIAB), linetype = factor(IVGTT_INSULIN_MODIFIED))) +
   geom_line() +
   scale_colour_manual(values = c("0" = "black", "1" = "red"), labels = c("ND", "T2D"), name = NULL) +
   scale_linetype_manual(values = c("0" = "solid", "1" = "dashed"), labels = c("IVGTT", "IM-IVGTT"), name = NULL) +
@@ -165,7 +165,7 @@ fig4_read <- data.frame(
 )
 fig4_cmp <- fig4 |>
   filter(BMI == 15) |>
-  select(group, model = si) |>
+  select(group, model = insulin_sensitivity) |>
   inner_join(fig4_read, by = "group") |>
   mutate(pct_diff = 100 * (model - figure) / figure)
 knitr::kable(fig4_cmp, digits = c(0, 7, 7, 1))
@@ -186,7 +186,7 @@ ss_ev <- data.frame(
 ss <- as.data.frame(rxode2::rxSolve(mod_typ, ss_ev))
 stopifnot(
   max(abs(ss$Cc - 5)) < 1e-6,
-  max(abs(ss$insulin_action - exp(theta[["lsi"]]) * 40)) < 1e-10
+  max(abs(ss$insulin_action - exp(theta[["linsulin_sensitivity"]]) * 40)) < 1e-10
 )
 range(ss$Cc)
 ```
@@ -213,7 +213,7 @@ cf_ev <- rbind(
   )
 )
 cf <- as.data.frame(rxode2::rxSolve(mod_typ, cf_ev))
-k <- cf$gezi[1] + cf$si[1] * 60
+k <- cf$gezi[1] + cf$insulin_sensitivity[1] * 60
 cf_exact <- 8 + dose_mmol(75) / cf$vc[1] * exp(-k * cf$time)
 max_rel <- max(abs(cf$Cc - cf_exact) / cf_exact)
 max_rel
@@ -305,7 +305,7 @@ gd <- typ |>
   summarise(
     gd_nid = trap(time, gezi * Cc),
     gd_id = trap(time, insulin_action * Cc),
-    basal_fraction = 100 * first(gezi) / (first(gezi) + first(si) * first(INS_BL)),
+    basal_fraction = 100 * first(gezi) / (first(gezi) + first(insulin_sensitivity) * first(INS_BL)),
     .groups = "drop"
   ) |>
   mutate(ivgtt_fraction = 100 * gd_nid / (gd_nid + gd_id))

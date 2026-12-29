@@ -76,7 +76,7 @@ Echterhof_2026_phage_rat_pbpk <- function() {
   # destined for excretion; the paper measured it in the stomach, not the
   # faeces, so read the label as "GI lumen".
   paper_specific_parameters <- c(
-    "m_kidney",
+    "density_kidney_phagocyte",
     "ps"
   )
 
@@ -283,7 +283,7 @@ Echterhof_2026_phage_rat_pbpk <- function() {
     m_spleen            <- fixed(2.28e8) ; label("Phagocyte density in spleen (cells/g)")            # Table S3 M Spn, Rat
     m_small_intestine   <- fixed(60000)  ; label("Phagocyte density in small intestine (cells/g)")   # Table S3 M SI, Rat
     m_large_intestine   <- fixed(15000)  ; label("Phagocyte density in large intestine (cells/g)")   # Table S3 M LI, Rat
-    m_kidney            <- fixed(390000)  ; label("Phagocyte density in kidney (cells/g)")            # Table S3 M Kid, Rat
+    density_kidney_phagocyte            <- fixed(390000)  ; label("Phagocyte density in kidney (cells/g)")            # Table S3 M Kid, Rat
     m_remainder         <- fixed(6.35e6)  ; label("Phagocyte density in carcass (cells/g)")           # Table S3 M Crs, Rat
     m_muscle            <- fixed(40000)  ; label("Phagocyte density in muscle (cells/g)")            # Table S3 M Msc, Rat
     m_skin              <- fixed(40000)  ; label("Phagocyte density in skin (cells/g)")              # Table S3 M Ski, Rat
@@ -460,7 +460,7 @@ Echterhof_2026_phage_rat_pbpk <- function() {
     amax_spleen            <- m_spleen           * v_spleen           * a_res_unit / 1e5
     amax_small_intestine   <- m_small_intestine  * v_small_intestine  * a_res_unit / 1e5
     amax_large_intestine   <- m_large_intestine  * v_large_intestine  * a_res_unit / 1e5
-    amax_kidney            <- m_kidney           * v_kidney           * a_res_unit / 1e5
+    amax_kidney            <- density_kidney_phagocyte           * v_kidney           * a_res_unit / 1e5
     amax_muscle            <- m_muscle           * v_muscle           * a_res_unit / 1e5
     amax_skin              <- m_skin             * v_skin             * a_res_unit / 1e5
     amax_bone              <- m_bone             * v_bone             * a_res_unit / 1e5

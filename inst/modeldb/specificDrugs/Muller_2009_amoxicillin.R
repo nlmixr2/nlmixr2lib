@@ -30,7 +30,7 @@ Muller_2009_amoxicillin <- function() {
   paper_specific_compartments <- c("cord_venous", "neonate")
   paper_specific_parameters <- c(
     "lk41",
-    "lk50"
+    "lkel_neonate"
   )
 
   compartmentData <- list(
@@ -256,7 +256,7 @@ Muller_2009_amoxicillin <- function() {
     lk41 <- log(1.4);  label("Venous umbilical cord to maternal central transfer rate constant k41 (1/h)") # Table 2 row k41 = 1.4  (SE 0.31, CI 0.83-2.1)
     lk45 <- log(5.1);  label("Venous umbilical cord to neonate transfer rate constant k45 (1/h)")          # Table 2 row k45 = 5.1  (SE 2,    CI 1.1-9.1)
     lk54 <- log(1.4);  label("Neonate to venous umbilical cord transfer rate constant k54 (1/h)")          # Table 2 row k54 = 1.4  (SE 0.31, CI 0.83-2.1); identical Mean/SE/CI to k41, see the vignette Errata
-    lk50 <- log(0.16); label("Neonatal elimination rate constant k50 (1/h)")                               # Table 2 row k50 = 0.16 (SE 0.033, CI 0.098-0.23)
+    lkel_neonate <- log(0.16); label("Neonatal elimination rate constant k50 (1/h)")                               # Table 2 row k50 = 0.16 (SE 0.033, CI 0.098-0.23)
 
     # Scaling volumes for the two fetal-side compartments. ADVAN5
     # estimates only rate constants for these slots, so the authors
@@ -340,7 +340,7 @@ Muller_2009_amoxicillin <- function() {
     k41 <- exp(lk41)
     k45 <- exp(lk45)
     k54 <- exp(lk54)
-    k50 <- exp(lk50)
+    kel_neonate <- exp(lkel_neonate)
 
     # Five-compartment mass-transfer system exactly as drawn in Muller
     # 2009 Fig. 2: the maternal peripheral compartments V2 and V3 and the
@@ -358,7 +358,7 @@ Muller_2009_amoxicillin <- function() {
     d/dt(peripheral2) <-  k13 * central - k31 * peripheral2
     d/dt(cord_venous) <-  k14 * central - k41 * cord_venous -
                           k45 * cord_venous + k54 * neonate
-    d/dt(neonate)     <-  k45 * cord_venous - k54 * neonate - k50 * neonate
+    d/dt(neonate)     <-  k45 * cord_venous - k54 * neonate - kel_neonate * neonate
 
     # Observations. Dose in mg divided by a volume in L gives mg/L, the
     # unit of every reported amoxicillin concentration in the paper.

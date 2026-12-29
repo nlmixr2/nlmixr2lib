@@ -167,7 +167,7 @@ Schneider_2019_bevacizumab_pemetrexed_cisplatin_mouse <- function() {
     label("Scaled vascular-normalization delay fraction tau_bound = tau / 10 (fraction)") # populationParameters.txt tau_bound_pop = 0.119256 (RSE 1.46%); tau = 1.193 days (Table 1: 1.19 days)
     lrbase_tumor <- log(1.21186)
     label("Initial fluorescent tumor volume at day 0 V0; relative fluorescence units (unitless)") # populationParameters.txt V0_pop = 1.21186 (SE 0.273, RSE 22.55%); Table 1 prints exp(1.212) = 3.4 RFU
-    lkk <- fixed(log(0.3))
+    ldamage_transit <- fixed(log(0.3))
     label("Damaged-cell transit rate constant k (1/day)") # Table 1 k = 0.30 /day; manuscript-12-9-18.mlxtran k1_pop = k2_pop = k3_pop = 0.3 FIXED
     vcell <- fixed(0.0005064)
     label("Fluorescence proportionality constant per single cancer cell Vc; relative fluorescence units per cell (1/cell)") # Results p. 579 and final_model.txt Vc = 0.0005064 RFU (externally estimated)
@@ -207,7 +207,7 @@ Schneider_2019_bevacizumab_pemetrexed_cisplatin_mouse <- function() {
     delta <- exp(ldelta + etaldelta)
     tau <- 10 * expit(logittau_bound + etalogittau_bound)
     rbase_tumor <- exp(lrbase_tumor + etalrbase_tumor)
-    kk <- exp(lkk)
+    damage_transit <- exp(ldamage_transit)
 
     # 3. Mouse PK ODEs (1-cmt IP absorption, first-order elimination)
     d/dt(depot_bevacizumab) <- -ka_bevacizumab * depot_bevacizumab
@@ -232,9 +232,9 @@ Schneider_2019_bevacizumab_pemetrexed_cisplatin_mouse <- function() {
     kill_rate <- gamma * vascular_quality * Cc_cyto
 
     d/dt(cycling_cells) <- (alpha - beta * log(cycling_cells / vcell)) * cycling_cells - kill_rate * cycling_cells
-    d/dt(damaged_cells1) <- kill_rate * cycling_cells - kk * damaged_cells1
-    d/dt(damaged_cells2) <- kk * (damaged_cells1 - damaged_cells2)
-    d/dt(damaged_cells3) <- kk * (damaged_cells2 - damaged_cells3)
+    d/dt(damaged_cells1) <- kill_rate * cycling_cells - damage_transit * damaged_cells1
+    d/dt(damaged_cells2) <- damage_transit * (damaged_cells1 - damaged_cells2)
+    d/dt(damaged_cells3) <- damage_transit * (damaged_cells2 - damaged_cells3)
 
     cycling_cells(0) <- rbase_tumor
 

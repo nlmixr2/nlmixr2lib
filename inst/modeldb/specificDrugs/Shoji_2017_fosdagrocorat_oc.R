@@ -9,7 +9,7 @@ Shoji_2017_fosdagrocorat_oc <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("slp")
+  paper_specific_parameters <- c("slp", "lt50_rebound")
 
   compartmentData <- list(
     depot_kpd = list(analyte = "fosdagrocorat", units = "mg", specimen = "administration site", verified = FALSE),
@@ -84,7 +84,7 @@ Shoji_2017_fosdagrocorat_oc <- function() {
     # Empirical dose-and-time-dependent rebound multiplier on synthesis,
     # common for fosdagrocorat and prednisone at the same q.d. dose.
     lrbmax <- log(0.0276); label("Maximum rebound effect on synthesis rate (1/mg)")  # Shoji 2017 Table 2 OSTCALC: RBmax = 0.0276 /mg (RSE 21.5%)
-    lt50   <- log(2.24);   label("Time to 50% of maximum rebound effect (week)")    # Shoji 2017 Table 2 OSTCALC: T50   = 2.24 weeks (RSE 54.8%)
+    lt50_rebound   <- log(2.24);   label("Time to 50% of maximum rebound effect (week)")    # Shoji 2017 Table 2 OSTCALC: T50   = 2.24 weeks (RSE 54.8%)
 
     # Additive linear placebo-period slope (observation-level, additive to R(t))
     slp <- 0.0675; label("Linear placebo-period slope for osteocalcin (ng/mL/week)")  # Shoji 2017 Table 2 OSTCALC: SLP = 0.0675 ng/mL/week (RSE 53.6%)
@@ -128,7 +128,7 @@ Shoji_2017_fosdagrocorat_oc <- function() {
     kd    <- exp(lkd)
     rbase    <- exp(lrbase + etalrbase)
     rbmax <- exp(lrbmax)
-    t50   <- exp(lt50)
+    t50_rebound   <- exp(lt50_rebound)
     slp_i <- slp + etaslp
 
     # ---- Steady-state synthesis at baseline (no drug): Ks = BL * Kd ----
@@ -141,7 +141,7 @@ Shoji_2017_fosdagrocorat_oc <- function() {
     ir <- kel * depot_kpd
 
     # ---- Empirical rebound multiplier on synthesis ----
-    rebound <- 1 + rbmax * DOSE * t / (t50 + t)
+    rebound <- 1 + rbmax * DOSE * t / (t50_rebound + t)
 
     # ---- Sigmoid Emax inhibition (Hill coefficient fixed to 1) ----
     inhibition <- 1 - imax * ir^hill / (edk50^hill + ir^hill)

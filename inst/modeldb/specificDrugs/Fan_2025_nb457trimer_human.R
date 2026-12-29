@@ -51,7 +51,7 @@ Fan_2025_nb457trimer_human <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkpv")
+  paper_specific_parameters <- c("lkgrow_infected")
 
   compartmentData <- list(
     depot_ip = list(analyte = "Nb457-NbHSA-Nb457", units = "mg", specimen = "administration site", verified = TRUE),
@@ -120,7 +120,7 @@ Fan_2025_nb457trimer_human <- function() {
     label("Drug-receptor complex internalization rate constant kint, also used for kdeg (1/h)")  # Table 1, Nb457 row "k int (1/h)" = 0.0027; assumed unchanged in humans
 
     # ---- Viral dynamics - assumed equal to the humanized-mouse fit ------
-    lkpv <- log(0.041)
+    lkgrow_infected <- log(0.041)
     label("Viral infection / infected-cell expansion rate constant kPV (1/h)")  # Table 2, Nb457 row "k PV (1/h)" = 0.041
     lkcv <- log(0.025)
     label("Death rate constant of infected cells kCV (1/h)")                    # Table 2, Nb457 row "k CV (1/h)" = 0.025
@@ -173,7 +173,7 @@ Fan_2025_nb457trimer_human <- function() {
     rbase_total_target <- exp(lrbase_total_target)
     ksyn  <- kdeg * rbase_total_target
 
-    kpv            <- exp(lkpv)
+    kgrow_infected            <- exp(lkgrow_infected)
     kcv            <- exp(lkcv)
     beta_virus     <- exp(lbeta_virus)
     lambda_virus   <- exp(llambda_virus)
@@ -198,7 +198,7 @@ Fan_2025_nb457trimer_human <- function() {
     d/dt(total_target) <- ksyn - (kint - kdeg) * (ctot - Cc) - kdeg * total_target # eq 4
     total_target(0)    <- rbase_total_target                                       # eq 4, A4(0) = RTOT0
 
-    d/dt(infected) <- kpv * infected * (1 - inhVirus) - kcv * infected             # eq 6
+    d/dt(infected) <- kgrow_infected * infected * (1 - inhVirus) - kcv * infected             # eq 6
     infected(0)    <- rbase_infected                                               # Table 2 BASE_T
     d/dt(virus)    <- beta_virus * (lambda_virus * infected - virus)               # eq 7
 

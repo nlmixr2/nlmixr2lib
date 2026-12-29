@@ -61,9 +61,9 @@ IIV) to the same four-state TGI system:
      and `central_pemetrexed`. Volumes are stored in `L` and multiplied by 1000
      when forming `Cc_<drug>` in `mg/mL`.
 2. **Vascular normalization delay.** Bevacizumab transiently normalizes tumor
-   vasculature after a delay `tau` (~1.19 days), multiplying the cytotoxic
+   vasculature after a delay `tlag_vascular_normalization` (~1.19 days), multiplying the cytotoxic
    kill rate by `Q(t) = 1 + delta * C_bev(t - tau)`. Following the authors'
-   Monolix models, `tau` is encoded directly as `alag(depot_bevacizumab)` in
+   Monolix models, `tlag_vascular_normalization` is encoded directly as `alag(depot_bevacizumab)` in
    mice (logit-normal bounded in `(0, 10)` days via `tau = 10 * tau_bound`)
    and `alag(central_bevacizumab)` in humans.
 3. **Tumor growth and cell death.** Proliferating tumor cells
@@ -129,7 +129,7 @@ checks.
 | `ldelta` | `3.72586 mL/mg` (RSE 24.70%) | `populationParameters.txt` `delta_pop`; Table 1: `3.73` |
 | `logittau_bound` (`tau = 10 * tau_bound`) | `0.119256` (`tau = 1.193 day`, RSE 1.46%) | `populationParameters.txt` `tau_bound_pop`; Table 1: `1.19 days` |
 | `lrbase_tumor` (`V0`) | `1.21186` RFU (SE 0.273, RSE 22.55%) | `populationParameters.txt` `V0_pop` (see Assumptions and deviations re Table 1 `3.4`) |
-| `lkk` (`k`) | `0.3 /day` (fixed) | Table 1; `manuscript-12-9-18.mlxtran` `k1_pop = k2_pop = k3_pop = 0.3 FIXED` |
+| `ldamage_transit` (`k`) | `0.3 /day` (fixed) | Table 1; `manuscript-12-9-18.mlxtran` `k1_pop = k2_pop = k3_pop = 0.3 FIXED` |
 | `vcell` (`Vc`) | `0.0005064` RFU/cell (fixed) | Results (p. 579); `models/final_model.txt` `Vc = .0005064` |
 | IIV SDs (`omega_alpha`, `omega_beta`, `omega_gamma`, `omega_delta`, `omega_tau_bound`, `omega_V0`) | `0.03648`, `0.01448`, `0.4575`, `0.3542`, `0.01730` (logit), `1.7333` | `populationParameters.txt` (encoded as `SD^2` variances); Table 1 |
 | `expSd_tumor_vol` (`a`) | `0.427256` (RSE 2.55%) | `populationParameters.txt` `a`; Table 1: `0.43`; Eq. (1) |
@@ -143,7 +143,7 @@ checks.
 | `lcl_cisplatin`, `lvc_cisplatin`, `lq_cisplatin`, `lvp_cisplatin` | `6.48 L/day`, `22.3 L`, `456 L/day`, `77 L` (fixed) | Supplement 3 `param.R` (Urien 2005); Table 2 (`CL` rounded to `6.5`) |
 | `lcl_pemetrexed`, `lvc_pemetrexed`, `lq_pemetrexed`, `lvp_pemetrexed` | `131.904 L/day`, `12.9 L`, `20.736 L/day`, `3.38 L` (fixed) | Supplement 3 `param.R` (Latz 2006); Table 2 (`131.9, 12.9, 20.7, 3.38`) |
 | `lalpha`, `lbeta` | `0.0284 /day`, `1.03e-3 /day` (fixed) | Table 2 and `param.R` (Bilous 2018) |
-| `lgamma`, `ldelta`, `ltau`, `lkk` | `35.7 mL/(mg*day)`, `3.73 mL/mg`, `1.19 day`, `0.3 /day` (fixed) | Table 2 and `param.R` (carried from mouse fit) |
+| `lgamma`, `ldelta`, `ltlag_vascular_normalization`, `ldamage_transit` | `35.7 mL/(mg*day)`, `3.73 mL/mg`, `1.19 day`, `0.3 /day` (fixed) | Table 2 and `param.R` (carried from mouse fit) |
 | `lrbase_tumor` (`V0`), `vcell` (`Vc`) | `3 cm^3`, `0.01 cm^3` (fixed) | Table 2 and `alt-model.txt` (`V0 = 3`, `Vc = 10E-3`) |
 
 ## Dimensional analysis

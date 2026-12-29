@@ -34,7 +34,7 @@ Daryani_2016_fluorouracil_mouse <- function() {
     concentration = "umol/L (plasma and tECF); tumor bioluminescence is a fold change relative to day 7 after implantation (unitless)"
   )
 
-  paper_specific_parameters <- c("lvecf")
+  paper_specific_parameters <- c("lv_tumor_ecf")
 
   compartmentData <- list(
     central = list(analyte = "5-fluorouracil", units = "mg/kg", specimen = "plasma", verified = TRUE),
@@ -129,7 +129,7 @@ Daryani_2016_fluorouracil_mouse <- function() {
     # Tumor ECF PK (Table 1, 'Tumor microdialysis study'). Values are the ones
     # the PK-PD control stream (Supplementary Material 9) holds constant.
     fu <- fixed(0.366); label("Fraction unbound in mouse plasma (fraction)") # Supplementary Material 9 FU = 0.366; Table 1 prints the rounded 0.37
-    lvecf <- fixed(log(0.001)); label("Volume of the tumor ECF compartment (L/kg)") # Table 1 V3,m = 0.001 (unit printed as L/hr, a typo for L/kg; Results text)
+    lv_tumor_ecf <- fixed(log(0.001)); label("Volume of the tumor ECF compartment (L/kg)") # Table 1 V3,m = 0.001 (unit printed as L/hr, a typo for L/kg; Results text)
     lkin_ecf <- log(0.00426); label("Rate constant from plasma (unbound) into tumor ECF (1/h)") # Supplementary Material 9 K13 = 0.00426; Table 1 K13,m = 0.0043 +/- 0.001
     lkout_ecf <- log(3.24); label("Rate constant from tumor ECF back to plasma (1/h)") # Table 1 K31,m = 3.24 +/- 0.58
     lkin_int_tumor <- log(1.82); label("Rate constant from tumor ECF into intracellular tumor (1/h)") # Table 1 K34,m = 1.82 +/- 0.30
@@ -174,7 +174,7 @@ Daryani_2016_fluorouracil_mouse <- function() {
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp)
-    vecf <- exp(lvecf)
+    v_tumor_ecf <- exp(lv_tumor_ecf)
     kin_ecf <- exp(lkin_ecf + etalkin_ecf)
     kout_ecf <- exp(lkout_ecf + etalkout_ecf)
     kin_int_tumor <- exp(lkin_int_tumor)
@@ -194,7 +194,7 @@ Daryani_2016_fluorouracil_mouse <- function() {
 
     # Concentrations (umol/L) from mg/kg amounts.
     Cc <- central / vc * 1000 / mw
-    Cecf <- ecf / vecf * 1000 / mw
+    Cecf <- ecf / v_tumor_ecf * 1000 / mw
 
     # Kill rate (Equation 6); the control stream floors the tECF
     # concentration at zero before the Hill power.

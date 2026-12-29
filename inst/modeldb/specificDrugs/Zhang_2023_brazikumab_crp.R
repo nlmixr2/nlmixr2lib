@@ -11,7 +11,7 @@ Zhang_2023_brazikumab_crp <- function() {
   # silently introduced. Candidate for promotion to a canonical sibling of
   # `das28` in a future naming audit.
   paper_specific_compartments <- c("cdai")
-  paper_specific_parameters <- c("lthalfrec")
+  paper_specific_parameters <- c("lthalf_turnover_cdai")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -210,7 +210,7 @@ Zhang_2023_brazikumab_crp <- function() {
 
     # ---- PD layer: indirect response on CDAI ----------------------------------
     lrbase    <- log(318);  label("Baseline CDAI score (unitless)")                     # Table 2 CRP column: baseline CDAI = 318 (RSE 2%)
-    lthalfrec <- log(11.7); label("CDAI remission half-life (day)")                         # Table 2 CRP column: half-life HL = 11.7 d (RSE 8%)
+    lthalf_turnover_cdai <- log(11.7); label("CDAI remission half-life (day)")                         # Table 2 CRP column: half-life HL = 11.7 d (RSE 8%)
     iplac     <- 0.178;     label("Constant inhibitory placebo effect on the CDAI input rate (fraction)")  # Table 2 CRP column: inhibitory placebo effect = 0.178 (RSE 16%)
     limax     <- log(0.246); label("Maximum CRP-dependent drug inhibition of the CDAI input rate (fraction)")  # Table 2 CRP column: Imax = 0.246 (RSE 10%)
     lec50     <- log(8.03); label("Baseline CRP achieving 50% of Imax; the paper's IB50 (mg/L)")   # Table 2 CRP column: IB50 = 8.03 mg/L (RSE 10%)
@@ -267,8 +267,8 @@ Zhang_2023_brazikumab_crp <- function() {
 
     # 3. Individual PD parameters (Equations 1-4).
     rbase    <- exp(lrbase + etalrbase)
-    thalfrec <- exp(lthalfrec)
-    kout     <- log(2) / thalfrec
+    thalf_turnover_cdai <- exp(lthalf_turnover_cdai)
+    kout     <- log(2) / thalf_turnover_cdai
     kin      <- rbase * kout
     iplac_i  <- iplac + etaiplac
     imax     <- exp(limax)

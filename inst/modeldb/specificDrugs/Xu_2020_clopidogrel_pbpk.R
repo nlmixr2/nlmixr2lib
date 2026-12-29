@@ -471,7 +471,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
 
     # ---- PD: platelet aggregation turnover (Eqs 16-17) ---------------------
     kout <- fixed(0.007804);  label("Platelet disaggregation rate constant kout (1/h)")       # Methods 'PD Kinetics': 0.007804 h-1 (platelet t1/2 3.7 days)
-    m0 <- fixed(1);           label("Baseline normalized maximal platelet aggregation M0 (unitless)") # Methods 'PD Kinetics': M0 equal to 1
+    rbase <- fixed(1);           label("Baseline normalized maximal platelet aggregation M0 (unitless)") # Methods 'PD Kinetics': M0 equal to 1
     kirre <- fixed(47.576);   label("CLOP-AM irreversible antiplatelet rate constant kirre, healthy (mL/nmol/h)") # Methods 'PD Kinetics': 47.576 ml/nmol/h
 
     # ---- Residual error ----------------------------------------------------
@@ -525,7 +525,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
 
     # CAD lowers kirre to 0.7-fold; the DM value equals the CAD value.
     kirre_i <- kirre * (1 + (cov_cad_kirre - 1) * DIS_IHD)
-    kin <- kout * m0
+    kin <- kout * rbase
 
     # ================= Concentrations =====================================
     # All states are amounts in mg and concentrations in mg/L. The
@@ -784,7 +784,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
     c_venous_h4_nmol <- c_venous_h4 * 1000 / mw_h4
     d/dt(aggregation) <- kin - kout * aggregation -
       kirre_i * c_venous_h4_nmol * fub_h4 * aggregation
-    aggregation(0) <- m0
+    aggregation(0) <- rbase
 
     # ================= Outputs ============================================
     # Venous plasma concentrations in ng/mL (blood mg/L / Rbp x 1000).

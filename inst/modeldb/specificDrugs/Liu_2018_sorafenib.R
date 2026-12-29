@@ -54,7 +54,7 @@ Liu_2018_sorafenib <- function() {
   )
 
   paper_specific_parameters <- c(
-    "fent",
+    "f_central_gallbladder",
     "ltprime"
   )
 
@@ -90,7 +90,7 @@ Liu_2018_sorafenib <- function() {
     lka <- log(3.75); label("Absorption / transit rate constant Ka (1/h)") # Table 2 Ka = 3.75 1/h
     lcl <- log(14.1); label("Apparent total clearance of sorafenib from central CL (L/h)") # Table 2 CL = 14.10 L/h
     lvc <- log(171); label("Apparent volume of distribution of sorafenib V (L)") # Table 2 V = 171 L
-    fent <- 0.502; label("Fraction of central outflow entering the gallbladder fENT (unitless)") # Table 2 fENT = 50.20%
+    f_central_gallbladder <- 0.502; label("Fraction of central outflow entering the gallbladder fENT (unitless)") # Table 2 fENT = 50.20%
     lkehc <- log(0.173); label("Gallbladder release rate constant back to the gut K64 (1/h)") # Table 2 K64 = 0.173 1/h
     ltprime <- log(5.48); label("Time after dose at which gallbladder release switches on TENT (h)") # Table 2 TENT = 5.48 h
     lfu <- log(0.0181); label("Unbound fraction of sorafenib in plasma fu (unitless)") # Table 2 fu = 1.81%
@@ -163,8 +163,8 @@ Liu_2018_sorafenib <- function() {
     d/dt(transit3) <- ka * transit2 - ka * transit3
     d/dt(transit4) <- ka * transit3 - ka * transit4 + ehyn * kehc * gallbladder
     d/dt(central) <- ka * transit4 - kel * central
-    d/dt(gallbladder) <- fent * kel * central - ehyn * kehc * gallbladder
-    d/dt(central_noxsora) <- (1 - fent) * kel * central - kel_noxsora * central_noxsora
+    d/dt(gallbladder) <- f_central_gallbladder * kel * central - ehyn * kehc * gallbladder
+    d/dt(central_noxsora) <- (1 - f_central_gallbladder) * kel * central - kel_noxsora * central_noxsora
 
     # Dose in mg, volumes in L: mg/L * 1000 = ng/mL.
     Cc <- 1000 * central / vc

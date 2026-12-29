@@ -77,7 +77,7 @@ Nagy_2017_obiltoxaximab_survival <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lambda0")
+  paper_specific_parameters <- c("llambda_death")
 
   population <- list(
     species = "rabbit (New Zealand White) + cynomolgus macaque",
@@ -139,9 +139,9 @@ Nagy_2017_obiltoxaximab_survival <- function() {
     theta0 <- 0.105; label("Baseline logit for P(cure) (unitless)")                                   # Table S2 theta0 = 0.105 (95% CI -0.961, 1.17)
     emax   <- 4.060; label("Maximum obiltoxaximab effect on P(cure) on the logit scale (unitless)")   # Table S2 Emax = 4.060 (95% CI 2.56, 5.56)
     ed50   <- 1.640; label("Obiltoxaximab dose giving half-maximal effect on P(cure) (mg/kg)")        # Table S2 ED50 = 1.640 (95% CI 0.515, 5.22)
-    theta1 <- 0.296; label("Rate for log10(PTT bacteremia) on P(cure); 1/(log10 CFU) (not stated)")               # Table S2 theta1 = 0.296 (95% CI 0.206, 0.386)
-    theta2 <- 1.320; label("Exponent for the quantitative bacteremia effect (unitless)")              # Table S2 theta2 = 1.320 (95% CI 0.534, 2.11)
-    lambda0 <- -2.240; label("Intercept of log Weibull death rate lambda (1/day)")                # Table S2 lambda0 = -2.240 (95% CI -2.5, -1.98)
+    cov_bact_ptt_log10cfu_psurv <- 0.296; label("Rate for log10(PTT bacteremia) on P(cure); 1/(log10 CFU) (not stated)")               # Table S2 theta1 = 0.296 (95% CI 0.206, 0.386)
+    cov_bact_ptt_log10cfu_psurv_exp <- 1.320; label("Exponent for the quantitative bacteremia effect (unitless)")              # Table S2 theta2 = 1.320 (95% CI 0.534, 2.11)
+    llambda_death <- -2.240; label("Intercept of log Weibull death rate lambda (1/day)")                # Table S2 lambda0 = -2.240 (95% CI -2.5, -1.98)
     lambda1 <- 0.171;  label("Slope of log10(PTT bacteremia) on log Weibull death rate; 1/(log10 CFU) (not stated)") # Table S2 lambda1 = 0.171 (95% CI 0.166, 0.226)
     alpha   <- 2.830;  label("Weibull shape parameter (unitless)")                                    # Table S2 alpha = 2.830 (95% CI 2.52, 3.18)
   })
@@ -173,7 +173,7 @@ Nagy_2017_obiltoxaximab_survival <- function() {
     # 10^6 CFU/mL, against 0-14.3% observed (Yamamoto 2016 Table 2) -- and so
     # contradicts the bacteremia "point of no return" that is the central claim
     # of both papers.
-    bactTerm <- exp((theta1 * BACT_PTT_LOG10CFU)^theta2)
+    bactTerm <- exp((cov_bact_ptt_log10cfu_psurv * BACT_PTT_LOG10CFU)^cov_bact_ptt_log10cfu_psurv_exp)
     doseTerm <- emax * DOSE_OBILTOXAXIMAB_MGKG / (ed50 + DOSE_OBILTOXAXIMAB_MGKG)
 
     logitPsurv <- theta0 - bactTerm + doseTerm
@@ -182,7 +182,7 @@ Nagy_2017_obiltoxaximab_survival <- function() {
     # ------------------------------------------------------------------
     # 2. Weibull death rate for the non-cured fraction.
     # ------------------------------------------------------------------
-    lambda <- exp(lambda0 + lambda1 * BACT_PTT_LOG10CFU)
+    lambda <- exp(llambda_death + lambda1 * BACT_PTT_LOG10CFU)
 
     # ------------------------------------------------------------------
     # 3. Cure-rate (mixture) survivor function. As t grows the Weibull

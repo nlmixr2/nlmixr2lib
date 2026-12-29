@@ -204,7 +204,7 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     lm_adapt <- log(19.0863)
     label("Added infected-cell clearance from acquired immunity m (1/day)") # Table S4: m = 19.086 /day (log-normal)
 
-    ltau <- log(8.33893)
+    ltau_adapt <- log(8.33893)
     label("Onset of acquired immunity relative to symptom onset tau (day)") # Table S4: tau = 8.3389 days (log-normal)
 
     logitt_symptom_onset <- -3.10604
@@ -270,7 +270,7 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
 
     # Correlated pair {tau, log10rho}: variances from omegas (0.41274, 0.78882)
     # and off-diagonal from corr_tau_rho -0.4309.
-    etaltau + etalog10rho ~ c(
+    etaltau_adapt + etalog10rho ~ c(
       0.170355,
       -0.140297, 0.622232
     )
@@ -292,7 +292,7 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     phi <- 10^(log10phi + etalog10phi)
     delta <- exp(ldelta + etaldelta)
     m_adapt <- exp(lm_adapt + etalm_adapt)
-    tau <- exp(ltau + etaltau)
+    tau_adapt <- exp(ltau_adapt + etaltau_adapt)
     # tzero logit-normal, bounded to (0.75, 20) days (deposit sampling bounds)
     t_symptom_onset <- 0.75 + (20 - 0.75) * expit(logitt_symptom_onset + etalogitt_symptom_onset)
     paf <- 10^(log10paf + etalog10paf)
@@ -319,7 +319,7 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
 
     # Acquired immunity activates tau days after symptom onset (symptom onset
     # is tzero days after infection, which is model time t = 0)
-    m_ai <- m_adapt * (t > (t_symptom_onset + tau))
+    m_ai <- m_adapt * (t > (t_symptom_onset + tau_adapt))
 
     # Virion production is switched off once fewer than one productively
     # infected cell remains (deposit I >= 1 guard; load-bearing - prevents

@@ -63,7 +63,7 @@ comment. The table below collects the entries in one place.
 | `lvc` (apparent central volume V/F at WT = 80 kg) | 213 L | Table 3, V/F row (CI 196-232 L) |
 | `lkehc` (EHC release rate constant) | 0.857 1/h | Table 3, kEhc row (CI 0.478-1.26) |
 | `ltprime` (gallbladder-emptying onset time t') | 6.13 h | Table 3, t' row (CI 5.78-7.34); paper footnote: "absolute time post dose administration at which EHC starts" |
-| `fent` (fraction of dose undergoing EHC) | 0.498 | Table 3, Fent row (CI 0.464-0.498); derived from estimated Ferts via Fent = 1 / (1 + Ferts) per Table 3 footnote |
+| `f_ehc` (fraction of dose undergoing EHC) | 0.498 | Table 3, Fent row (CI 0.464-0.498); derived from estimated Ferts via Fent = 1 / (1 + Ferts) per Table 3 footnote |
 | `cov_wt_vc` (allometric exponent on V/F, FIXED) | 1.0 | Results p. 300: "modelled as a power function with the exponent fixed to 1" |
 | IIV CL/F (omega^2 = log(1 + 0.180^2) = 0.0319) | 18.0% CV | Table 3, IIV CL/F row |
 | IIV V/F  (omega^2 = log(1 + 0.687^2) = 0.3866) | 68.7% CV | Table 3, IIV V/F row |
@@ -331,7 +331,7 @@ size rather than a structural mismatch.
   constant) separately and found the joint model unstable; the assumption
   kb = ke (both equal to CL/V) was retained for stability (Results,
   p. 300). The packaged model implements this via a single `kel = cl/vc`
-  term, with the gallbladder receiving the `fent` fraction of the
+  term, with the gallbladder receiving the `f_ehc` fraction of the
   central-compartment outflow and the rest eliminated irreversibly.
 - **MAT vs. ka parameterisation.** The paper estimates mean absorption
   transit time MAT (Table 3) and reports the IIV on the linear-scale

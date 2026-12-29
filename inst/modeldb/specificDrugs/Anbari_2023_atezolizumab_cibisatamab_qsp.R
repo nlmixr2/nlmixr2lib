@@ -54,7 +54,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     "koff_cea_cibis",
     "koff_pdl1_atezo",
     "n_cea_cd3",
-    "sa_cell",
+    "a_cancer_cell_tcesyn",
     "vol_v_c",
     "vol_v_p"
   )
@@ -294,7 +294,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     # which Anbari 2023 states the TCE binding module is based on. See the
     # vignette Errata section.
     # ------------------------------------------------------------------
-    sa_cell <- fixed(9.079202769e-08); label("Surface area of the cancer cell (um^2)")
+    a_cancer_cell_tcesyn <- fixed(9.079202769e-08); label("Surface area of the cancer cell (um^2)")
     # exact rename of SA_Ccell (Table S4, 907.92027688745 micrometer^2);
     #   used by Table S5 rules 43 and 46 for CEA density on the cancer
     #   cell
@@ -667,9 +667,9 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     q_syn_T_APC_PDL1(0) <- ((apc_pdl1_base/a_apc))*vol_syn_t_apc   # Table S5 rule 31
     q_syn_T_APC_PDL2(0) <- (((apc_pdl1_base*r_pdl2apc)/a_apc))*vol_syn_t_apc   # Table S5 rule 32
     q_syn_T_APC_TPDL1(0) <- ((t_pdl1_total/a_t_cell))*vol_syn_t_apc   # Table S5 rule 30
-    q_TCEsyn_T1_C1_CEA(0) <- ((c1_cea_total/sa_cell))*vol_tcesyn_t1_c1   # Table S5 rule 43
+    q_TCEsyn_T1_C1_CEA(0) <- ((c1_cea_total/a_cancer_cell_tcesyn))*vol_tcesyn_t1_c1   # Table S5 rule 43
     q_TCEsyn_T1_C1_CD3(0) <- ((t1_cd3_total/sa_tcell))*vol_tcesyn_t1_c1   # Table S5 rule 42
-    q_TCEsyn_T0_C1_CEA(0) <- ((c1_cea_total/sa_cell))*vol_tcesyn_t0_c1   # Table S5 rule 46
+    q_TCEsyn_T0_C1_CEA(0) <- ((c1_cea_total/a_cancer_cell_tcesyn))*vol_tcesyn_t0_c1   # Table S5 rule 46
     q_TCEsyn_T0_C1_CD3(0) <- ((t0_cd3_total/sa_tcell))*vol_tcesyn_t0_c1   # Table S5 rule 45
 
     # ---------- ODEs (amounts) ----------

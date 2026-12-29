@@ -35,7 +35,7 @@ Hope_2019_fluconazole_mouse <- function() {
     "lkgmax_s",
     "lkkmax_r",
     "lkkmax_s",
-    "lksc"
+    "lk_cerebrum_central"
   )
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
@@ -105,11 +105,11 @@ Hope_2019_fluconazole_mouse <- function() {
     label("Central-to-peripheral first-order rate constant Kcp (1/h)") # Table 1, Kcp mean = 2.391 (median 2.391, SD 0.026)
     lk21 <- log(15.667)
     label("Peripheral-to-central first-order rate constant Kpc (1/h)") # Table 1, Kpc mean = 15.667 (median 15.667, SD 4.741)
-    lkcs <- log(18.853)
+    lk_central_cerebrum <- log(18.853)
     label("Central-to-cerebrum first-order rate constant Kcs (1/h)") # Table 1, Kcs mean = 18.853 (median 18.853, SD 5.959)
-    lksc <- log(11.872)
+    lk_cerebrum_central <- log(11.872)
     label("Cerebrum-to-central first-order rate constant Ksc (1/h)") # Table 1, Ksc mean = 11.872 (median 11.872, SD 1.736)
-    lvcns <- log(0.024)
+    lv_cerebrum <- log(0.024)
     label("Apparent volume of the cerebrum compartment, Vcns/f (L)") # Table 1, Vcns/f mean = 0.024 (median 0.024, SD 0.009)
 
     # --- Pharmacodynamics: Hope 2019 Table 1 (murine). Growth and kill rates
@@ -146,9 +146,9 @@ Hope_2019_fluconazole_mouse <- function() {
     etalvc ~ 0.015504 # Table 1, V/F: log(1 + (0.001/0.008)^2)
     etalk12 ~ 0.000118 # Table 1, Kcp: log(1 + (0.026/2.391)^2)
     etalk21 ~ 0.087620 # Table 1, Kpc: log(1 + (4.741/15.667)^2)
-    etalkcs ~ 0.095224 # Table 1, Kcs: log(1 + (5.959/18.853)^2)
-    etalksc ~ 0.021157 # Table 1, Ksc: log(1 + (1.736/11.872)^2)
-    etalvcns ~ 0.131576 # Table 1, Vcns/f: log(1 + (0.009/0.024)^2)
+    etalk_central_cerebrum ~ 0.095224 # Table 1, Kcs: log(1 + (5.959/18.853)^2)
+    etalk_cerebrum_central ~ 0.021157 # Table 1, Ksc: log(1 + (1.736/11.872)^2)
+    etalv_cerebrum ~ 0.131576 # Table 1, Vcns/f: log(1 + (0.009/0.024)^2)
     etalkgmax_s ~ 0.031708 # Table 1, Kgmax_s: log(1 + (0.014/0.078)^2)
     etalpopmax ~ 0.552206 # Table 1, popmax: log(1 + (22574600.414/26294350.171)^2)
     etalkkmax_s ~ 0.007301 # Table 1, kkmax_s: log(1 + (0.022/0.257)^2)
@@ -181,9 +181,9 @@ Hope_2019_fluconazole_mouse <- function() {
     vc <- exp(lvc + etalvc)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
-    kcs <- exp(lkcs + etalkcs)
-    ksc <- exp(lksc + etalksc)
-    vcns <- exp(lvcns + etalvcns)
+    k_central_cerebrum <- exp(lk_central_cerebrum + etalk_central_cerebrum)
+    k_cerebrum_central <- exp(lk_cerebrum_central + etalk_cerebrum_central)
+    v_cerebrum <- exp(lv_cerebrum + etalv_cerebrum)
     kel <- cl / vc
 
     kgmax_s <- exp(lkgmax_s + etalkgmax_s)
@@ -204,12 +204,12 @@ Hope_2019_fluconazole_mouse <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central -
       k12 * central + k21 * peripheral1 -
-      kcs * central + ksc * cerebrum
+      k_central_cerebrum * central + k_cerebrum_central * cerebrum
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(cerebrum) <- kcs * central - ksc * cerebrum
+    d/dt(cerebrum) <- k_central_cerebrum * central - k_cerebrum_central * cerebrum
 
     Cc <- central / vc
-    Ccerebrum <- cerebrum / vcns
+    Ccerebrum <- cerebrum / v_cerebrum
 
     # Cerebral fluconazole drives killing of both subpopulations. Guard the
     # concentration non-negative for the non-integer Hill power.

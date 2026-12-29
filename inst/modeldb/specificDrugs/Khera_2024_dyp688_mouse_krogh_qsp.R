@@ -15,7 +15,7 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
   )
   dosing <- c("dar0_central", "dar1_central", "dar2_central")
 
-  paper_specific_parameters <- c("d_ab")
+  paper_specific_parameters <- c("d_ab", "f_inactive_adc")
 
   compartmentData <- list(
     dar2_central = list(
@@ -977,7 +977,7 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     label("On-antibody inactivation rate constant of each active payload in plasma ki.a. (1/h)") # Supplement Monolix output kia1_pop = 0.0125; Table 1 0.013
     lvc <- log(1.53)
     label("Plasma volume of distribution Vc (mL)") # Supplement Monolix output Vc_pop = 1.53; Table 1 1.53
-    fr <- 0.0274
+    f_inactive_adc <- 0.0274
     label("Fraction of inactive ADC in the dose fr (fraction)") # Supplement Monolix output fr_pop = 0.0274; Table 1 0.027
     xfr <- fixed(0.99)
     label("Fraction of the inactive dose fraction carried as ADC with no active payload xfr (fraction)") # Supplement Monolix output xfr_pop = 0.99 (no SE)
@@ -1050,9 +1050,9 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     d/dt(dar1_peripheral1) <- k12 * dar1_central - k21 * dar1_peripheral1 + 2 * kdec * dar2_peripheral1 - kdec * dar1_peripheral1
     d/dt(dar0_peripheral1) <- k12 * dar0_central - k21 * dar0_peripheral1 + kdec * dar1_peripheral1
 
-    f(dar2_central) <- 1 - fr
-    f(dar1_central) <- (1 - xfr) * fr
-    f(dar0_central) <- xfr * fr
+    f(dar2_central) <- 1 - f_inactive_adc
+    f(dar1_central) <- (1 - xfr) * f_inactive_adc
+    f(dar0_central) <- xfr * f_inactive_adc
 
     # Plasma concentration of each ADC species, nM (nmol states, vc in mL):
     # C_plasma,ADC in the capillary boundary condition of each species.

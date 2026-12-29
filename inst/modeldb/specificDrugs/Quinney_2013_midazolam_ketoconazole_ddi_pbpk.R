@@ -60,7 +60,7 @@ Quinney_2013_midazolam_ketoconazole_ddi_pbpk <- function() {
     "central_ketoconazole",
     "peripheral1_ketoconazole"
   )
-  paper_specific_parameters <- c("lkpv")
+  paper_specific_parameters <- c("lk_gut_wall_portal_vein")
 
   compartmentData <- list(
     depot = list(analyte = "midazolam", units = "mg", specimen = "administration site", verified = TRUE),
@@ -107,7 +107,7 @@ Quinney_2013_midazolam_ketoconazole_ddi_pbpk <- function() {
     # ---------------------------------------------------------------
     lka <- fixed(log(1.17))
     label("Midazolam oral absorption rate constant, gut lumen to gut wall (1/h)") # s07 para[1] ka = 1.17 h-1
-    lkpv <- fixed(log(1400))
+    lk_gut_wall_portal_vein <- fixed(log(1400))
     label("Midazolam transfer rate constant, gut wall to portal vein (1/h)") # s07 para[2] kpv = 1400 h-1
     lvc <- fixed(log(43))
     label("Midazolam central volume V4 (L)") # s07 para[3] V4 = 43 L
@@ -162,7 +162,7 @@ Quinney_2013_midazolam_ketoconazole_ddi_pbpk <- function() {
     # nmol/L); converted to mg/L with the ketoconazole molecular weight
     # the code uses (s07 para[37], para[38]: x*531.4/1000/1000).
     # ---------------------------------------------------------------
-    kic <- fixed(19.2)
+    ki_3a_competitive <- fixed(19.2)
     label("Ketoconazole competitive inhibition constant Kic (nmol/L)") # Table 3 BIM, M: Kic 19.2 nmol/L; s07 para[38]
     kin <- fixed(39.8)
     label("Ketoconazole noncompetitive inhibition constant Kin (nmol/L)") # Table 3 BIM, M: Kin 39.8 nmol/L; s07 para[37]
@@ -189,7 +189,7 @@ Quinney_2013_midazolam_ketoconazole_ddi_pbpk <- function() {
   })
   model({
     ka <- exp(lka)
-    kpv <- exp(lkpv)
+    k_gut_wall_portal_vein <- exp(lk_gut_wall_portal_vein)
     vc <- exp(lvc)
     vp <- exp(lvp)
     q <- exp(lq)
@@ -200,7 +200,7 @@ Quinney_2013_midazolam_ketoconazole_ddi_pbpk <- function() {
     cl_renal <- exp(lcl_renal)
 
     # Inhibition constants in mg/L (s07: Ki * 531.4 / 1000 / 1000).
-    kic_mgl <- kic * mw_ketoconazole / 1e6
+    ki_3a_competitive_mgl <- ki_3a_competitive * mw_ketoconazole / 1e6
     kin_mgl <- kin * mw_ketoconazole / 1e6
 
     # Inhibitor concentrations. Gut wall: ketoconazole amount still in the
@@ -216,17 +216,17 @@ Quinney_2013_midazolam_ketoconazole_ddi_pbpk <- function() {
     # unbound fraction multiplies only the substrate term of the
     # denominator, i.e. Km is an unbound-concentration constant.
     met_gut <- vmax_gut * gut_wall /
-      (km * v_gut_wall * (1 + c_inh_gut / kic_mgl) + gut_wall * (1 + c_inh_gut / kin_mgl))
+      (km * v_gut_wall * (1 + c_inh_gut / ki_3a_competitive_mgl) + gut_wall * (1 + c_inh_gut / kin_mgl))
     met_liver_cyp3a <- fm * vmax_liver * fu * liver /
-      (km * v_liver * (1 + c_inh_liver / kic_mgl) + fu * liver * (1 + c_inh_liver / kin_mgl))
+      (km * v_liver * (1 + c_inh_liver / ki_3a_competitive_mgl) + fu * liver * (1 + c_inh_liver / kin_mgl))
     met_liver_other <- (1 - fm) * vmax_liver * fu * liver / (km * v_liver + fu * liver)
 
     # Midazolam (s06 y[1]-y[6]). The code multiplies these derivatives by
     # the route flags modose / midose; dosing the depot (oral) or central
     # (intravenous) compartment here is equivalent.
     d/dt(depot) <- -ka * depot
-    d/dt(gut_wall) <- ka * depot - kpv * gut_wall - met_gut
-    d/dt(portal_vein) <- kpv * gut_wall - q_portal * (portal_vein / v_portal - central / vc)
+    d/dt(gut_wall) <- ka * depot - k_gut_wall_portal_vein * gut_wall - met_gut
+    d/dt(portal_vein) <- k_gut_wall_portal_vein * gut_wall - q_portal * (portal_vein / v_portal - central / vc)
     d/dt(liver) <- q_portal * (portal_vein / v_portal - central / vc) +
       q_liver * (central / vc - liver / v_liver) - met_liver_cyp3a - met_liver_other
     d/dt(central) <- -q_liver * (central / vc - liver / v_liver) -

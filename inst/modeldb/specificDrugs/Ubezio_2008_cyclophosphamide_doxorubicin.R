@@ -107,7 +107,7 @@ Ubezio_2008_cyclophosphamide_doxorubicin <- function() {
     lrbase_tumor <- log(182.83035656237173)
     label("Tumour volume at the start of treatment V0 (cm^3)") # Additional file 1, sheet 'data': 'Start vol (cm3): 182.83'; sheet 'growth': 'Start Volume: 182.83'
 
-    ltd <- fixed(log(30))
+    ltdoubling_tumor <- fixed(log(30))
     label("Unperturbed tumour doubling time Td (day)") # Additional file 1, sheet 'growth': 'Td 30'; Appendix 2 grid value Td = 30 (fast tumour)
     lt_cell_cycle <- fixed(log(8))
     label("Cell-cycle time of cycling cells Tc (day)") # Additional file 1, sheet 'growth': 'Tc 8'; Appendix 2 grid value Tc = 8 days
@@ -147,7 +147,7 @@ Ubezio_2008_cyclophosphamide_doxorubicin <- function() {
 
   model({
     v0 <- exp(lrbase_tumor)
-    td <- exp(ltd)
+    tdoubling_tumor <- exp(ltdoubling_tumor)
     t_cell_cycle <- exp(lt_cell_cycle)
     sp <- exp(lsp)
     sq <- exp(lsq)
@@ -162,11 +162,11 @@ Ubezio_2008_cyclophosphamide_doxorubicin <- function() {
     # rate, u the division rate per cycling cell, muq the natural loss rate
     # of quiescent cells and theta the probability that a newborn cell
     # re-enters the cycle.
-    kgrow <- log(2) / td
+    kgrow <- log(2) / tdoubling_tumor
     ebtc <- exp(kgrow * t_cell_cycle)
     udiv <- kgrow / (ebtc - 1)
-    tpot <- td / growth_fraction * (ebtc - 1)
-    muq <- log(2) * (1 / tpot - 1 / td) / (1 - growth_fraction)
+    tpot <- tdoubling_tumor / growth_fraction * (ebtc - 1)
+    muq <- log(2) * (1 / tpot - 1 / tdoubling_tumor) / (1 - growth_fraction)
     theta <- 0.5 * ebtc - 0.5 * kqp * (2 - ebtc) / (muq + kgrow)
 
     # Level III sensitivity shift: cycles given at or after tshift use

@@ -17,9 +17,9 @@ deWinter_2009_mycophenolic_acid <- function() {
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
     "ldgb",
-    "lk56",
-    "lk57",
-    "lk65",
+    "lkon_mpag",
+    "lk_central_mpag_gallbladder_mpag",
+    "lkoff_mpag",
     "ltgb"
   )
 
@@ -146,16 +146,16 @@ deWinter_2009_mycophenolic_acid <- function() {
     # saturating amount of bound species achievable in the V_binding = 1 L
     # convention; numerically 35100 (treated as umol or equivalently umol/L
     # under the V_binding = 1 L convention).
-    lk24    <- log(0.153);        label("Plasma protein binding association rate constant for MPA k24 (L/(h*umol))")       # Table 2 k24 = 0.153 1/(h*umol/L)
+    lkon    <- log(0.153);        label("Plasma protein binding association rate constant for MPA k24 (L/(h*umol))")       # Table 2 k24 = 0.153 1/(h*umol/L)
     lbmax   <- log(35100);        label("Maximum protein binding capacity BMAX; saturation level at ALB = 0.5 mmol/L (umol)") # Table 2 BMAX = 35100 umol
-    lk42    <- log(169);          label("Plasma protein binding dissociation rate constant for MPA k42 (1/h)")              # Table 2 k42 = 169 1/h
+    lkoff    <- log(169);          label("Plasma protein binding dissociation rate constant for MPA k42 (1/h)")              # Table 2 k42 = 169 1/h
 
     # fMPAG disposition (1-compartment, central only). The fMPAG central
     # compartment receives elimination flux from fMPA (1:1 molar conversion
     # via glucuronidation).
     lvc_mpag  <- log(8.56);       label("Apparent central volume of distribution for fMPAG Vc_mpag/F (L)")                  # Table 2 Vc fMPAG = 8.56 L
-    lk56      <- log(0.0133);     label("Plasma protein binding association rate constant for MPAG k56 (L/(h*umol))")       # Table 2 k56 = 0.0133 1/(h*umol/L)
-    lk65      <- log(93.1);       label("Plasma protein binding dissociation rate constant for MPAG k65 (1/h)")             # Table 2 k65 = 93.1 1/h
+    lkon_mpag      <- log(0.0133);     label("Plasma protein binding association rate constant for MPAG k56 (L/(h*umol))")       # Table 2 k56 = 0.0133 1/(h*umol/L)
+    lkoff_mpag      <- log(93.1);       label("Plasma protein binding dissociation rate constant for MPAG k65 (1/h)")             # Table 2 k65 = 93.1 1/h
     lcl_mpag  <- log(4.75);       label("Apparent clearance of fMPAG (renal) CL_mpag/F (L/h)")                              # Table 2 CL fMPAG = 4.75 L/h
 
     # Gallbladder enterohepatic recirculation. fMPAG is continuously
@@ -167,7 +167,7 @@ deWinter_2009_mycophenolic_acid <- function() {
     ltgb      <- log(7.90);       label("Time of gallbladder emptying TGB; post-dose (h)")                                   # Table 2 TGB = 7.90 h
     ldgb      <- fixed(log(1.00)); label("Duration of gallbladder emptying DGB (h)")                                 # Table 2 DGB = 1.00 h (fixed)
     lk72      <- fixed(log(10.0)); label("Gallbladder-to-fMPA-central rate constant during emptying k72 (1/h)")      # Table 2 k72 = 10.0 1/h (fixed)
-    lk57      <- log(0.0796);     label("fMPAG-to-gallbladder transport rate constant k57; tacrolimus reference (1/h)")     # Table 2 k57 = 0.0796 1/h
+    lk_central_mpag_gallbladder_mpag      <- log(0.0796);     label("fMPAG-to-gallbladder transport rate constant k57; tacrolimus reference (1/h)")     # Table 2 k57 = 0.0796 1/h
 
     # Covariate effects
     # CRCL on CL fMPAG: power form with reference 45 mL/min. Verified against
@@ -189,7 +189,7 @@ deWinter_2009_mycophenolic_acid <- function() {
     # Results text 'In patients cotreated with cyclosporine k56 [sic; refers
     # to k57] is very small with a value of 0.000159 h-1 compared to 0.0796
     # h-1 in patients cotreated with tacrolimus'.
-    cov_csa_k57      <- 0.002;      label("Multiplicative factor on k57 under cyclosporine cotreatment (unitless)")           # Table 2 CsA on k57 = 0.002
+    cov_csa_k_central_mpag_gallbladder_mpag      <- 0.002;      label("Multiplicative factor on k57 under cyclosporine cotreatment (unitless)")           # Table 2 CsA on k57 = 0.002
 
     # Inter-patient variability. Source paper reports IPV (interpatient
     # variability) as %CV for exponential error models, translated to
@@ -212,7 +212,7 @@ deWinter_2009_mycophenolic_acid <- function() {
     etalbmax    ~ 0.207                                                                                                       # Table 2 IPV BMAX    =  48% CV -> log(1 + 0.48^2)
     etalcl_mpag ~ 0.753                                                                                                       # Table 2 IPV CL fMPAG= 106% CV -> log(1 + 1.06^2)
     etaltgb     ~ 1.095                                                                                                       # Table 2 IPV TGB     = 141% CV -> log(1 + 1.41^2); source used additive eta, packaged as log-normal (see vignette)
-    etalk57     ~ fixed(0.408)                                                                                                # Table 2 IPV k57 = 71% CV -> (log(1 + 0.71^2))
+    etalk_central_mpag_gallbladder_mpag     ~ fixed(0.408)                                                                                                # Table 2 IPV k57 = 71% CV -> (log(1 + 0.71^2))
 
     # Residual variability. Source paper reports 'Residual variability
     # between observed and predicted MPA plasma concentrations was described
@@ -248,17 +248,17 @@ deWinter_2009_mycophenolic_acid <- function() {
     cl      <- exp(lcl      + etalcl)
     vp      <- exp(lvp)
     q       <- exp(lq)
-    k24     <- exp(lk24)
+    kon     <- exp(lkon)
     bmax    <- exp(lbmax    + etalbmax) * (alb_mmolL / 0.5)^cov_alb_bmax
-    k42     <- exp(lk42)
+    koff     <- exp(lkoff)
     vc_mpag <- exp(lvc_mpag)
-    k56     <- exp(lk56)
-    k65     <- exp(lk65)
+    kon_mpag     <- exp(lkon_mpag)
+    koff_mpag     <- exp(lkoff_mpag)
     cl_mpag <- exp(lcl_mpag + etalcl_mpag) * (CRCL / 45)^cov_crcl_cl_mpag
     tgb     <- exp(ltgb     + etaltgb)
     dgb     <- exp(ldgb)
     k72     <- exp(lk72)
-    k57     <- exp(lk57     + etalk57) * cov_csa_k57^CONMED_CSA
+    k_central_mpag_gallbladder_mpag     <- exp(lk_central_mpag_gallbladder_mpag     + etalk_central_mpag_gallbladder_mpag) * cov_csa_k_central_mpag_gallbladder_mpag^CONMED_CSA
 
     # ------------------------------------------------------------------
     # Gallbladder emptying window. The source paper used BID dosing
@@ -289,10 +289,10 @@ deWinter_2009_mycophenolic_acid <- function() {
     #   d(bMPAG)/dt = k56 * [fMPAG] * (BMAX - bMPA - bMPAG) - k65 * bMPAG
     # ------------------------------------------------------------------
     free_sites          <- bmax - complex - complex_mpag
-    rate_mpa_bind       <- k24 * fMPA_conc  * free_sites
-    rate_mpa_release    <- k42 * complex
-    rate_mpag_bind      <- k56 * fMPAG_conc * free_sites
-    rate_mpag_release   <- k65 * complex_mpag
+    rate_mpa_bind       <- kon * fMPA_conc  * free_sites
+    rate_mpa_release    <- koff * complex
+    rate_mpag_bind      <- kon_mpag * fMPAG_conc * free_sites
+    rate_mpag_release   <- koff_mpag * complex_mpag
 
     # ------------------------------------------------------------------
     # Inter-compartmental and elimination rates for the fMPA central
@@ -327,9 +327,9 @@ deWinter_2009_mycophenolic_acid <- function() {
     d/dt(complex)          <- rate_mpa_bind - rate_mpa_release
     # MPAG central: 1:1 molar conversion from fMPA, renal elimination,
     # competitive protein binding, and transport to gallbladder.
-    d/dt(central_mpag)     <- kel * central - kel_mpag * central_mpag - rate_mpag_bind + rate_mpag_release - k57 * central_mpag
+    d/dt(central_mpag)     <- kel * central - kel_mpag * central_mpag - rate_mpag_bind + rate_mpag_release - k_central_mpag_gallbladder_mpag * central_mpag
     d/dt(complex_mpag)     <- rate_mpag_bind - rate_mpag_release
-    d/dt(gallbladder_mpag) <- k57 * central_mpag - empty_rate * gallbladder_mpag
+    d/dt(gallbladder_mpag) <- k_central_mpag_gallbladder_mpag * central_mpag - empty_rate * gallbladder_mpag
 
     # Absorption lag for the oral depot.
     lag(depot) <- tlag

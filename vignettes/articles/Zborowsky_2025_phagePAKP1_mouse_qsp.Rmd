@@ -91,7 +91,7 @@ equations, parameters, and dimensional checks in one place.
 
 Note on adsorption stoichiometry: in Eqs. S14-S15, each phage adsorption event
 removes one phage per infected or superinfected bacterium (`1 PFU/CFU`), so
-`phi` numerically equals `1.2e-7 1/(h*PFU)` in Eq. S10/S12 and
+`k_adsorption_phage` numerically equals `1.2e-7 1/(h*PFU)` in Eq. S10/S12 and
 `1.2e-7 1/(h*CFU)` in Eq. S14/S15. Because lung volume is `v_lung = 1 mL`, `P_C`
 (tabulated as PFU/mL) is numerically identical to PFU in the saturation term
 `1 + (P + Pn) / P_C`.
@@ -103,12 +103,12 @@ removes one phage per infected or superinfected bacterium (`1 PFU/CFU`), so
 | `lke_c` | `log(0.14)` (1/h) | Fixed | Table S1 ($k_{eC}$, Thepen 1989); `.mlxtran` `ke_C_pop` |
 | `lemax_c` | `log(400)` (unitless) | Fixed | Table S1 ($E_{max,C}$); `.mlxtran` `Emax_clo_pop` |
 | `la50_c` | `log(0.16)` (mg) | Fixed (seq. est.) | Table S1 ($A_{50,C}$, RSE 34%); `.mlxtran` `CL50_pop` |
-| `lvb`, `lv_lung` | `log(1.2)`, `log(1)` (mL) | Fixed | Table S1 ($V_b$, $V_l$); `.mlxtran` `0.0012 L`, `0.001 L` |
+| `lv_blood`, `lv_lung` | `log(1.2)`, `log(1)` (mL) | Fixed | Table S1 ($V_b$, $V_l$); `.mlxtran` `0.0012 L`, `0.001 L` |
 | `lnb0` | `log(1.8e6)` (cells/mL) | Estimated | Table S1 ($N_{B0}$, RSE 12%) |
 | `lkout_nb` | `log(0.115)` (1/h) | Fixed | Table S1 ($k_{outN}$, Boxio 2004) |
 | `lnl0` | `log(81500)` (cells/mL) | Fixed | Table S1 ($N_{L0}$); `.mlxtran` `NL0_pop` |
 | `lfcn` | `log(0.0042)` (unitless) | Fixed | `.mlxtran` `S_NL_pop = 0.0042` (Table S1 rounded `0.004`) |
-| `lrmax` | `log(0.485)` (1/h) | Fixed | `.mlxtran` `r_max_pop = 0.485` (Table S1 rounded `0.48`) |
+| `lkmax_recruitment_neutrophil` | `log(0.485)` (1/h) | Fixed | `.mlxtran` `r_max_pop = 0.485` (Table S1 rounded `0.48`) |
 | `lknnb` | `log(1.4e6)` (CFU) | Fixed | Table S1 ($K_{Nn,B}$, Roach 2017) |
 | `ikm` | `0.5` (fraction) | Fixed | Table S1 ($I_{kM}$, Kooguchi 1998) |
 | `lknnm` | `log(1e6)` (cells/mL) | Fixed | Table S1 ($K_{Nn,M}$) |
@@ -125,9 +125,9 @@ removes one phage per infected or superinfected bacterium (`1 PFU/CFU`), so
 | `leps_n` | `log(2.9e-7)` (mL/(h*cell)) | Estimated | Table S1 ($\varepsilon_N$, RSE 21%) |
 | `lkdn` | `log(5.4e6)` (CFU) | Fixed | Table S1 ($K_{D,N}$, Roach 2017) |
 | `lfcp` | `log(1.54)` (unitless) | Fixed (seq. est.) | `.mlxtran` `LF_P_pop = 1.54` (Table S1 rounded `1.5`, RSE 21%) |
-| `lphi` | `log(1.2e-7)` (1/(h*PFU)) | Estimated | Table S1 ($\phi$, RSE 4%) |
+| `lk_adsorption_phage` | `log(1.2e-7)` (1/(h*PFU)) | Estimated | Table S1 ($\phi$, RSE 4%) |
 | `iota_m`, `lm50`, `hill_am` | `0.3`, `log(2.4e6)`, `5` | Fixed | Table S1 ($\iota_M$, $M_{50}$, $\gamma_M$) |
-| `lpc` | `log(7.5e6)` (PFU) | Fixed | `.mlxtran` `P_C_pop = 7500000` (Table S1 misprints `7.5e5`) |
+| `lic50_adsorption_phage` | `log(7.5e6)` (PFU) | Fixed | `.mlxtran` `P_C_pop = 7500000` (Table S1 misprints `7.5e5`) |
 | `lecl`, `lburst` | `log(6)` (1/h), `log(100)` (PFU/CFU) | Fixed | Table S1 ($e$, $\beta$) |
 | `lomega_p` | `log(0.023)` (1/h) | Fixed (seq. est.) | Table S1 ($\omega_P$, RSE 15%) |
 | `lpsi` | `log(1.15e-8)` (mL/(h*cell)) | Fixed (seq. est.) | `.mlxtran` `psi_pop = 1.15e-8` (Table S1 rounded `1.1e-8`, RSE 2%) |
@@ -193,15 +193,15 @@ stopifnot(all(ss_check$Max_rel_drift < 1e-6))
 nb0 <- 1.8e6; kout_nb <- 0.115; rin_nb <- nb0 * kout_nb
 mb0 <- 4e5; kout_mb <- 0.04; rin_mb <- mb0 * kout_mb
 ma0 <- 4e6; ml0 <- ma0 / 3; mmax <- 3 * ma0
-vb <- 1.2; v_lung <- 1.0
+v_blood <- 1.2; v_lung <- 1.0
 k_mbl <- 2 * kout_mb
-k_mlb <- k_mbl * mb0 / ml0 * (vb / v_lung)
+k_mlb <- k_mbl * mb0 / ml0 * (v_blood / v_lung)
 kout_am <- 0.001
 alpha_am <- kout_am / (1 - ma0 / mmax)
 
 flux_nb <- rin_nb - kout_nb * nb0
-flux_mb <- rin_mb - (kout_mb + k_mbl) * mb0 + k_mlb * ml0 * (v_lung / vb)
-flux_ml <- k_mbl * mb0 * (vb / v_lung) - k_mlb * ml0
+flux_mb <- rin_mb - (kout_mb + k_mbl) * mb0 + k_mlb * ml0 * (v_lung / v_blood)
+flux_ml <- k_mbl * mb0 * (v_blood / v_lung) - k_mlb * ml0
 flux_ma <- alpha_am * ma0 * (1 - ma0 / mmax) - kout_am * ma0
 stopifnot(max(abs(c(flux_nb, flux_mb, flux_ml, flux_ma))) < 1e-9)
 ```

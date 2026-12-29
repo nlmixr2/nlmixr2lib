@@ -77,7 +77,7 @@ readModelDb("Mulyukov_2026_brolucizumab")()$population$notes
 | `lec50` | 60 nM | Supplement p4 |
 | `lrnorm` | 222 um | Supplement p4 |
 | `lrfluid` | 221 um | Supplement p4 |
-| `lk` | 0.13 /day | Supplement p4 |
+| `lkgrow_r_fluid` | 0.13 /day | Supplement p4 |
 | `beta` | 2.0 (fixed) | Supplement p4 |
 | `cov_csft_bl_rfluid` (theta1) | 0.92 | Supplement p4 |
 | `lke0` | 0.030 /day | Supplement p4 |

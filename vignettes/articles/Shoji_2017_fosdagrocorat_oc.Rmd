@@ -45,7 +45,7 @@ close to 1).
 | `dledk50_pred` | `log(122/148)` | Table 2 OSTCALC, "EDK50 Prednisone" |
 | `hill` | `fixed(1)` | Table 2 OSTCALC, "c FIX" |
 | `lrbmax` | `log(0.0276)` /mg | Table 2 OSTCALC, "RBmax" |
-| `lt50`   | `log(2.24)` weeks | Table 2 OSTCALC, "T50" |
+| `lt50_rebound`   | `log(2.24)` weeks | Table 2 OSTCALC, "T50" |
 | `slp`    | `0.0675` ng/mL/week | Table 2 OSTCALC, "SLP" |
 | `etalkel`   | `omega^2 = 1.5129` (123% CV) | Table 2 OSTCALC, "IIV %CV [g_KDE]" |
 | `etaledk50` | `omega^2 = 0.0650` (25.5% CV) | Table 2 OSTCALC, "IIV %CV [g_EDK50]" |

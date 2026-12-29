@@ -189,7 +189,7 @@ Jeong_2021_metformin_mpbpk <- function() {
     # Permeability-limited: fd1 + fd2 = fd,total <= 1 (Eq. 7), and a single
     # Kp for Tissues 1 and 2. fd2 is a secondary parameter, fd,total - fd1.
     # ---------------------------------------------------------------------
-    lkp <- log(1.29); label("Tissue-to-plasma partition coefficient Kp, both tissues, all species (unitless)") # Table 2 Kp = 1.29 (CV% 9.67)
+    lkp_tissue <- log(1.29); label("Tissue-to-plasma partition coefficient Kp, both tissues, all species (unitless)") # Table 2 Kp = 1.29 (CV% 9.67)
     fd_total <- 0.0457; label("Sum of the fractional distribution parameters, fd,total (unitless)") # Table 2 fd,total = 0.0457 (CV% 8.12)
     frac_qco_tissue1 <- 0.0390; label("Fractional distribution parameter for tissue 1, fd1, as a fraction of cardiac output (unitless)") # Table 2 fd1 = 0.0390 (CV% 8.91); fd2 = fd,total - fd1 = 0.00677 (CV% 7.59)
     frac_tissue1 <- 0.172; label("Fraction of the non-blood body volume assigned to tissue 1, ft (unitless)") # Table 2 ft = 0.172 (CV% 8.87)
@@ -290,7 +290,7 @@ Jeong_2021_metformin_mpbpk <- function() {
     #    converted to mL/h (x 60) because model time is in hours. Tissue
     #    volumes follow Eqs. 5-6 with unit tissue density, so body weight in kg
     #    becomes mL by x 1000.
-    kp <- exp(lkp)
+    kp_tissue <- exp(lkp_tissue)
     cl <- clPerKg * bwSpecies * 60
     qco <- qcoMin * 60
     fd1 <- frac_qco_tissue1
@@ -305,9 +305,9 @@ Jeong_2021_metformin_mpbpk <- function() {
     c1 <- peripheral1 / v1
     c2 <- peripheral2 / v2
 
-    d/dt(central) <- qco * fd1 * bpr * (c1 / kp - cp) + qco * fd2 * bpr * (c2 / kp - cp) - cl * cp
-    d/dt(peripheral1) <- qco * fd1 * bpr * (cp - c1 / kp)
-    d/dt(peripheral2) <- qco * fd2 * bpr * (cp - c2 / kp)
+    d/dt(central) <- qco * fd1 * bpr * (c1 / kp_tissue - cp) + qco * fd2 * bpr * (c2 / kp_tissue - cp) - cl * cp
+    d/dt(peripheral1) <- qco * fd1 * bpr * (cp - c1 / kp_tissue)
+    d/dt(peripheral2) <- qco * fd2 * bpr * (cp - c2 / kp_tissue)
 
     # Plasma concentration in ug/mL (dose in mg, volumes in mL: 1 mg/mL = 1000 ug/mL).
     Cc <- cp * 1000

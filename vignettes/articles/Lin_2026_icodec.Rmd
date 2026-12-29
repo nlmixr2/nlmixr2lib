@@ -223,7 +223,7 @@ kout`.
 anchor <- function(ui) {
   th <- ui$theta
   kin <- exp(th[["lkin_hba1c"]]); kout <- exp(th[["lkout_hba1c"]])
-  int <- exp(th[["lrbase_fpg"]]); off <- th[["beta_fpg"]]
+  int <- exp(th[["lrbase_fpg"]]); off <- th[["offset_fpg"]]
   c(baseline_hba1c = unname(kin * (int + off) / kout))
 }
 data.frame(

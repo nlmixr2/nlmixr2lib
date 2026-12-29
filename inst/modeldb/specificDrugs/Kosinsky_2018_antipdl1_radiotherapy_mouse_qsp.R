@@ -35,11 +35,11 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
     "delta_dsb",
     "e_kill",
     "kLN",
-
     "lsl",
     "mu_dam",
     "r_tum",
-    "tv0"
+    "tv0",
+    "k_proliferation_nteff"
   )
   units <- list(
     time = "day",
@@ -157,7 +157,7 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
     # ---- Effector T-cell recruitment, turnover, and tumor kill (Table 1) ----
     kLN <- 279; label("Maximal influx rate of nTeff cells kLN (cells/day)") # Table 1, kLN = 279 cells/d (RSE 8%, estimated)
     lsl <- log(8.89); label("Sensitivity of nTeff tumor infiltration to systemic antigen SL (unitless)") # Table 1, SL = 8.89 (RSE 13%, estimated)
-    kpro <- fixed(3.0); label("nTeff proliferation rate constant kpro (1/day)") # Table 1, kpro = 3.0 d^-1 (ref 42)
+    k_proliferation_nteff <- fixed(3.0); label("nTeff proliferation rate constant kpro (1/day)") # Table 1, kpro = 3.0 d^-1 (ref 42)
     kdif <- fixed(3.2); label("nTeff differentiation rate constant kdif (1/day)") # Table 1, kdif = 3.2 d^-1 (assumed, ref 43)
     kel_nTeff <- fixed(0.2); label("nTeff elimination rate constant kel (1/day)") # Table 1, kel = 0.2 d^-1 (ref 42)
     kapo <- fixed(2.0); label("dTeff apoptosis rate constant kapo (1/day)") # Table 1, kapo = 2.0 d^-1 (ref 42)
@@ -232,7 +232,7 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
     d/dt(tumor_damaged) <- (alpha_rt * R_rt + kappa * dsb^2) * tumor -
       mu_dam * tumor_damaged # Eq 5: dTVd/dt
     d/dt(nTeff) <- kLN * Agsys / (Agsys + SL) +
-      IAR * nTeff * (kpro - kdif) -
+      IAR * nTeff * (k_proliferation_nteff - kdif) -
       kel_nTeff * nTeff # Eq 13: dnTeff/dt
     d/dt(dTeff) <- IAR * nTeff * kdif - kapo * dTeff # Eq 14: ddTeff/dt
     d/dt(pdl1) <- kpdl * (dTeff / (dTeff + K_pdl) - pdl1) # Eq 16: dPD-L1/dt

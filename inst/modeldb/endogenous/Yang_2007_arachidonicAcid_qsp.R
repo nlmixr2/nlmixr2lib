@@ -59,18 +59,18 @@ Yang_2007_arachidonicAcid_qsp <- function() {
     "a24",
     "aa_exo",
     "k_aa_exo",
-    "ki1",
+    "ki_pges_aa",
     "ki10",
     "ki11",
     "ki12",
-    "ki13",
+    "partition_ratio_lta4h",
     "ki14",
     "ki15",
     "ki16",
     "ki17",
     "ki18",
     "ki19",
-    "ki2",
+    "ki_pges_hete15",
     "ki20",
     "ki21",
     "ki22",
@@ -211,8 +211,8 @@ Yang_2007_arachidonicAcid_qsp <- function() {
     kdeg_lox15 <- fixed(0.01) ; label("Degradation of 15-LOX (1/min)")  # SBML kd16 = 0.01
 
     # --- Feedback constants, Table S1 (numbering as printed).
-    ki1 <- fixed(0.3) ; label("Competitive inhibition of PGES by AA (uM)")  # Table S1 AA->PGES Ki1 = 0.3 uM
-    ki2 <- fixed(30) ; label("Competitive inhibition of PGES by 15-HETE (uM)")  # Table S1 15-HETE->PGES Ki2 = 30 uM
+    ki_pges_aa <- fixed(0.3) ; label("Competitive inhibition of PGES by AA (uM)")  # Table S1 AA->PGES Ki1 = 0.3 uM
+    ki_pges_hete15 <- fixed(30) ; label("Competitive inhibition of PGES by 15-HETE (uM)")  # Table S1 15-HETE->PGES Ki2 = 30 uM
     ki3 <- fixed(30) ; label("Competitive inhibition of COX-2 by PGE2 (uM)")  # Table S1 PGE2->COX Ki3 = 30 uM
     ki4 <- fixed(0.6) ; label("Inactivation of TXAS by 15-HPETE (1/(uM*min))")  # Table S1 15-HPETE->TXA2S Ki4 = 0.6 (uM*min)-1
     ki5 <- fixed(0.1) ; label("Suicide inactivation of TXAS by PGH2 (1/(uM*min))")  # Table S1 PGH2->TXA2S Ki5 = 0.1 (uM*min)-1
@@ -223,7 +223,7 @@ Yang_2007_arachidonicAcid_qsp <- function() {
     ki10 <- fixed(0.01) ; label("Inactivation of 5-LOX by 5-HPETE (1/(uM*min))")  # Table S1 5-HPETE->5-LOX Ki10 = 0.01 (uM*min)-1
     ki11 <- fixed(15) ; label("Competitive inhibition of 5-LOX by PGE2 (uM)")  # Table S1 PGE2->5-LOX Ki11 = 15 uM
     ki12 <- fixed(6.3) ; label("Competitive inhibition of 5-LOX by 5-HETE (uM)")  # Table S1 5-HETE->5-LOX Ki12 = 6.3 uM
-    ki13 <- fixed(129) ; label("LTA4 turnovers per LTA4H inactivation (unitless)")  # Table S1 LTA4->LTA4H Ki13 = 129 (turnover/inactivation); SBML R22 divisor 129
+    partition_ratio_lta4h <- fixed(129) ; label("LTA4 turnovers per LTA4H inactivation (unitless)")  # Table S1 LTA4->LTA4H Ki13 = 129 (turnover/inactivation); SBML R22 divisor 129
     ki14 <- fixed(0.2) ; label("Competitive inhibition of CYP4F3 by 12-HETE (uM)")  # Table S1 12-HETE->CYP4F3 Ki14 = 0.2 uM
     ki15 <- fixed(0.86) ; label("Competitive inhibition of CYP4F3 by 5-HETE (uM)")  # Table S1 5-HETE->CYP4F3 Ki15 = 0.86 uM
     ki16 <- fixed(10) ; label("Competitive inhibition of 12-LOX by 15-HETE (uM)")  # Table S1 15-HETE->12-LOX Ki16 = 10 uM
@@ -267,7 +267,7 @@ Yang_2007_arachidonicAcid_qsp <- function() {
     v_phgpx_12 <- kcat_phgpx * phgpx * hpete12 / (hpete12 + km_phgpx * (1 + hete12 / ks_prod))
     v_phgpx_5 <- kcat_phgpx * phgpx * hpete5 / (hpete5 + km_phgpx * (1 + hete5 / ks_prod))
     v_pges <- kcat_pges * pges * pgh2 /
-      (pgh2 + km_pges * (1 + aa / ki1 + hete15 / ki2 + pge2 / ks_prod))
+      (pgh2 + km_pges * (1 + aa / ki_pges_aa + hete15 / ki_pges_hete15 + pge2 / ks_prod))
     v_txas <- kcat_txas * txas * pgh2 / (pgh2 + km_txas * (1 + txa2 / ks_prod))
     v_lta4h <- kcat_lta4h * lta4h * lta4 / (lta4 + km_lta4h * (1 + ltb4 / ks_prod))
     v_cyp4f3 <- kcat_cyp4f3 * cyp4f3 * ltb4 /
@@ -302,7 +302,7 @@ Yang_2007_arachidonicAcid_qsp <- function() {
     d/dt(pges) <- 0
     d/dt(txas) <- -(ki4 * hpete15 + ki5 * pgh2) * txas
     d/dt(lox5) <- (ki23 * ltb4 - ki9 * lta4 - ki10 * hpete5 - ki6 * hpete15) * lox5
-    d/dt(lta4h) <- -kcat_lta4h * lta4h * lta4 / (lta4 + km_lta4h) / ki13
+    d/dt(lta4h) <- -kcat_lta4h * lta4h * lta4 / (lta4 + km_lta4h) / partition_ratio_lta4h
     d/dt(cyp4f3) <- 0
     d/dt(phgpx) <- 0
 

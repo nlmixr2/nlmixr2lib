@@ -28,7 +28,7 @@ Landersdorfer_2013_nisin_linezolid <- function() {
   # the pool then raises Inh_Rep (Eq 7) and reduces successful
   # replication for the Lin-S populations.
   paper_specific_compartments <- c("prot_pool")
-  paper_specific_parameters <- c("lk2r")
+  paper_specific_parameters <- c("lkkill_nisin_resistant")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -155,11 +155,11 @@ Landersdorfer_2013_nisin_linezolid <- function() {
     # column of Table 1 (k2S 4.49 vs 5.67, k2I 0.0209 vs 0.0664, etc.);
     # this is intrinsic to the two independent fits described in the
     # paper Methods.
-    lk2s <- log(4.49)
+    lkkill_nisin_susceptible <- log(4.49)
     label("Second-order nisin killing rate constant, Nis-S populations (L/(mg*h))")  # Landersdorfer 2013 Table 1
-    lk2i <- log(0.0209)
+    lkkill_nisin_intermediate <- log(0.0209)
     label("Second-order nisin killing rate constant, Nis-I populations (L/(mg*h))")  # Landersdorfer 2013 Table 1
-    lk2r <- log(0.00318)
+    lkkill_nisin_resistant <- log(0.00318)
     label("Second-order nisin killing rate constant, Nis-R populations (L/(mg*h))")  # Landersdorfer 2013 Table 1
 
     # =============================================================
@@ -207,9 +207,9 @@ Landersdorfer_2013_nisin_linezolid <- function() {
   model({
     # 0. Back-transform log-scale parameters.
     k21       <- exp(lk21)
-    k2s       <- exp(lk2s)
-    k2i       <- exp(lk2i)
-    k2r       <- exp(lk2r)
+    kkill_nisin_susceptible       <- exp(lkkill_nisin_susceptible)
+    kkill_nisin_intermediate       <- exp(lkkill_nisin_intermediate)
+    kkill_nisin_resistant       <- exp(lkkill_nisin_resistant)
     k_prot    <- exp(lk_prot)
     hill_k12  <- exp(lhill_k12)
 
@@ -253,9 +253,9 @@ Landersdorfer_2013_nisin_linezolid <- function() {
     #    Linezolid does not contribute a direct kill term; killing of
     #    the Lin-S populations is driven by Inh_Rep (replication
     #    failure) and the slowing of the growth rate via Inh_k12.
-    kill_ss <- k2s * CONC_NISIN_MGL
-    kill_is <- k2i * CONC_NISIN_MGL
-    kill_ri <- k2r * CONC_NISIN_MGL
+    kill_ss <- kkill_nisin_susceptible * CONC_NISIN_MGL
+    kill_is <- kkill_nisin_intermediate * CONC_NISIN_MGL
+    kill_ri <- kkill_nisin_resistant * CONC_NISIN_MGL
 
     # 7. Protein pool turnover (Eq 6). Baseline P = 1; linezolid
     #    depletes P by reducing the saturation factor on synthesis.

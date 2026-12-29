@@ -84,10 +84,7 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     "PB5_LN",
     "PC_LN"
   )
-  paper_specific_parameters <- c(
-    "kinf",
-    "n_pb"
-  )
+  paper_specific_parameters <- c("k_infection_hepatocyte", "n_pb", "k_recruitment_ctl")
 
   # What each ODE state holds, in what units, in what matrix. Transcribed
   # from Table S2 (Model Species: compartment, definition, units).
@@ -249,7 +246,7 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     hbv0 <- 0.67 ; label("Initial liver HBV inoculum; 0 = uninfected baseline (virion/mL)")    # Table S2 HBV_LV = 0.67 virions/mL
 
     # ---- Synthesis, proliferation, recruitment & activation (Table S1) ---
-    kinf          <- 3e-10     ; label("Hepatocyte infection rate constant (mL/virion/day)")               # Table S1 k_inf
+    k_infection_hepatocyte          <- 3e-10     ; label("Hepatocyte infection rate constant (mL/virion/day)")               # Table S1 k_inf
     ksyn_HBV      <- 315       ; label("HBV synthesis rate constant by infected hepatocytes (virion/cell/day)") # Table S1 k_syn_HBV
     ksyn_HBsAg    <- 45165     ; label("HBsAg synthesis rate constant by infected hepatocytes (molecule/cell/day)") # Table S1 k_syn_HBsAg
     kact_DC       <- 0.2       ; label("Naive DC activation rate constant (1/day)")                         # Table S1 k_act_DC
@@ -267,7 +264,7 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     kprod_anti_hbs <- 1.2e9     ; label("Anti-HBs production per plasma cell (molecule/cell/day)")           # Table S1 k_prod_antiHBs
     kprod_anti_hbc <- 1.2e9     ; label("Anti-HBc production per plasma cell (molecule/cell/day)")           # Table S1 k_prod_antiHBc
     ksyn_CTL      <- 1000      ; label("CTL production in the lymph node (cell/mL/day)")                    # Table S1 k_syn_CTL
-    krec_ctl      <- 0.1       ; label("CTL recruitment by activated DC in the lymph node (cell/cell/day)") # Table S1 k_rec_CTL
+    k_recruitment_ctl      <- 0.1       ; label("CTL recruitment by activated DC in the lymph node (cell/cell/day)") # Table S1 k_rec_CTL
     kact_CTL      <- 1e-4      ; label("CTL activation by activated DC in the lymph node (mL/cell/day)")    # Table S1 k_act_CTL
     ksyn_Bcell    <- 200       ; label("Naive B-cell daily production (cell/mL/day)")                       # Table S1 k_syn_Bcell
     kact_Bcell    <- 1         ; label("Activation of B cells (1/day)")                                     # Table S1 k_act_Bcell
@@ -366,13 +363,13 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     ktr_PB <- n_pb / mtt_pb                                                       # eq 41-47
 
     # ---- Liver (eq 2-18) ----------------------------------------------------
-    d/dt(iHep_LV) <- kinf * HBV_LV * Hep_LV - kdeath_Hep * iHep_LV -
+    d/dt(iHep_LV) <- k_infection_hepatocyte * HBV_LV * Hep_LV - kdeath_Hep * iHep_LV -
       klytic_ctl * CTLa_LV * iHep_LV - klytic_nk * NKtrail_LV * iHep_LV          # eq 2
     d/dt(dHep_LV) <- kdeath_Hep * (Hep_LV + iHep_LV) +
       klytic_ctl * CTLa_LV * iHep_LV + klytic_nk * NKtrail_LV * iHep_LV -
       kdeath_dHep * dHep_LV                                                       # eq 3
     d/dt(HBV_LV) <- ksyn_HBV * repl_HBV * iHep_LV * inh_IFN -
-      kinf * HBV_LV * Hep_LV - klv_pl_hbv * HBV_LV +
+      k_infection_hepatocyte * HBV_LV * Hep_LV - klv_pl_hbv * HBV_LV +
       kpl_lv_hbv * HBV_PL * v_plasma / v_liver - kdeg_HBV * HBV_LV                       # eq 4
     d/dt(HBsAg_LV) <- ksyn_HBsAg * iHep_LV * inh_IFN - klv_pl_hbsag * HBsAg_LV +
       kpl_lv_hbsag * HBsAg_PL * v_plasma / v_liver - kdeg_HBsAg * HBsAg_LV              # eq 5
@@ -427,7 +424,7 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
 
     # ---- Lymph node (eq 35-47) ---------------------------------------------
     d/dt(DCa_LN) <- klv_ln_dca * DCa_LV * v_liver / v_lnode - kdeath_DC * DCa_LN         # eq 35
-    d/dt(CTL_LN) <- ksyn_CTL + krec_ctl * DCa_LN - kdeath_CTL * CTL_LN -
+    d/dt(CTL_LN) <- ksyn_CTL + k_recruitment_ctl * DCa_LN - kdeath_CTL * CTL_LN -
       kact_CTL * CTL_LN * DCa_LN                                                  # eq 36
     # eq 37: lymph-node efflux acts on CTLa_LN (mass balance with eq 27).
     d/dt(CTLa_LN) <- kact_CTL * CTL_LN * DCa_LN +

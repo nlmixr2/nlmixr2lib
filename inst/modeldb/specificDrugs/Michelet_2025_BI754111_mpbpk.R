@@ -77,7 +77,7 @@ Michelet_2025_BI754111_mpbpk <- function() {
   paper_specific_parameters <- c(
     "alpha_l",
     "alpha_s",
-    "delta_p"
+    "delta_pressure_osmotic"
   )
 
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
@@ -209,7 +209,7 @@ Michelet_2025_BI754111_mpbpk <- function() {
     lq      <- fixed(log(0.0353));  label("Inter-compartmental clearance Q (L/h)")                                    # Table S1 row Q = 0.0353 L/h (population estimate)
     lvp     <- fixed(log(2.25));    label("Peripheral volume V2 (L)")                                                 # Table S1 row V2 = 2.25 L (population estimate)
     lclsat  <- fixed(log(0.0489));  label("Saturable (non-linear) clearance CL_SAT (L/h)")                            # Table S1 row CL_SAT = 0.0489 L/h (population estimate)
-    lc50    <- fixed(log(14.497));  label("Concentration giving 50% of the saturable elimination C50; = 2160 ug/L / 149000 g/mol (nM)")  # Table S1 row C50 = 2160 ug/L, converted to nM with MW
+    lkm_elimination    <- fixed(log(14.497));  label("Concentration giving 50% of the saturable elimination C50; = 2160 ug/L / 149000 g/mol (nM)")  # Table S1 row C50 = 2160 ug/L, converted to nM with MW
 
     # ======================================================================
     # Tumor tissue structure (Shah & Betts 2012, via Table S1). Identical to
@@ -240,7 +240,7 @@ Michelet_2025_BI754111_mpbpk <- function() {
     alpha_s     <- fixed(0.958); label("Fractional hydraulic conductance of small pores (unitless)")                  # Appendix S1 param alpha_S = 0.958
     sigma_alb_l <- fixed(0.108); label("Albumin reflection coefficient for large pores (unitless)")                   # Appendix S1 param sigma_alb_L = 0.108
     sigma_alb_s <- fixed(0.95);  label("Albumin reflection coefficient for small pores (unitless)")                   # Appendix S1 param sigma_alb_S = 0.95
-    delta_p     <- fixed(10);    label("Osmotic pressure across the tissue vascular endothelial membrane (mmHg)")     # Appendix S1 param delta_P = 10 mmHg
+    delta_pressure_osmotic     <- fixed(10);    label("Osmotic pressure across the tissue vascular endothelial membrane (mmHg)")     # Appendix S1 param delta_P = 10 mmHg
     st_force    <- fixed(1);     label("Starling force (mmHg)")                                                       # Appendix S1 param St_force = 1 mmHg
     gas_constant        <- fixed(62.363); label("Gas constant (L*mmHg/K/mol)")                                                # Appendix S1 param Rgas = 62.363
     temp_k      <- fixed(310);   label("Body temperature (K)")                                                        # Appendix S1 param Temp = 310 K
@@ -301,7 +301,7 @@ Michelet_2025_BI754111_mpbpk <- function() {
     q     <- exp(lq)
     vp    <- exp(lvp)
     clsat <- exp(lclsat)
-    c50   <- exp(lc50)
+    km_elimination   <- exp(lkm_elimination)
     w0sld <- exp(lw0_sld)
 
     # ---- micro-constants of the plasma popPK ----
@@ -352,7 +352,7 @@ Michelet_2025_BI754111_mpbpk <- function() {
     xp       <- (gas_constant * temp_k / (6 * 3.141593 * avogadro)) * (8 / st_force) * 1e24
     xp_s     <- xp * a_ao_s * alpha_s / (a_e * r_pore_s^2)
     xp_l     <- xp * a_ao_l * alpha_l / (a_e * r_pore_l^2)
-    xj       <- alpha_l * alpha_s * (sigma_alb_s - sigma_alb_l) * delta_p / st_force
+    xj       <- alpha_l * alpha_s * (sigma_alb_s - sigma_alb_l) * delta_pressure_osmotic / st_force
     pe_s     <- (-xj + alpha_s) * (1 - sigma_s) / xp_s
     pe_l     <- (xj + alpha_l) * (1 - sigma_l) / xp_l
 
@@ -402,7 +402,7 @@ Michelet_2025_BI754111_mpbpk <- function() {
     # ==================================================================
     d/dt(central_zr89) <-
       -kel * central_zr89 + k21 * peripheral1_zr89 - k12 * central_zr89 -
-      km * central_zr89 / (1 + (Cp_h + Cp) / c50) -
+      km * central_zr89 / (1 + (Cp_h + Cp) / km_elimination) -
       plq * Cp_h + (plq - lymph) * Cvs_h + l_ln * Clym_h
 
     d/dt(peripheral1_zr89) <- k12 * central_zr89 - k21 * peripheral1_zr89
@@ -446,7 +446,7 @@ Michelet_2025_BI754111_mpbpk <- function() {
     # ==================================================================
     d/dt(central) <-
       -kel * central + k21 * peripheral1 - k12 * central -
-      km * central / (1 + (Cp_h + Cp) / c50) -
+      km * central / (1 + (Cp_h + Cp) / km_elimination) -
       plq * Cp + (plq - lymph) * Cvs + l_ln * Clym
 
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1

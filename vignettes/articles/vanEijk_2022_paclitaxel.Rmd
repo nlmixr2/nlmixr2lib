@@ -73,7 +73,7 @@ re-estimating it.
 | `cov_dose2_fdepot` | 0.59 | Table 1, rF 2nd/1st |
 | `lclint` | 746 L/h | Table 1, CL int0 |
 | `limax` | 570 L/h | Table 1, I max |
-| `lki` | 375 ng/mL | Table 1, KI |
+| `lki_ritonavir` | 375 ng/mL | Table 1, KI |
 | `q_liver`, `v_liver`, `fu` | 80 L/h, 1 L, 0.13 (fixed) | Methods, Pharmacokinetic model (refs 31-33) |
 | `lvc`, `lq`, `lvp` | 128 L, 33.4 L/h, 375 L | Table 1 |
 | `lrbase` | 43.8 ng/mL/10^6 platelets | Table 2, E BASE |

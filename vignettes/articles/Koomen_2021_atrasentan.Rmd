@@ -38,7 +38,7 @@ ng*h/mL; 0 for placebo) as a time-fixed data column. There is no PK layer: in
 the paper the AUC is the 0.75 mg daily dose divided by each patient's post hoc
 clearance from a previously published population PK model. Time is in days.
 
-**Kidney composite.** A log-logistic hazard with rate `lambda` and shape
+**Kidney composite.** A log-logistic hazard with rate `lam_haz` and shape
 `gamma`, multiplied by uncentred covariate terms and reduced by an Emax
 function of AUC with the maximum fixed at 1:
 
@@ -82,7 +82,7 @@ The geometric-mean AUC on atrasentan was 41.4 ng*h/mL (2.5th-97.5th percentile
 
 | Quantity | Value | Source |
 |---|---|---|
-| Kidney: `llambda` | log(380.51e-6) 1/day | Table 2 'Baseline hazard' 380.51; control stream `BASE = THETA(1)/1000000` |
+| Kidney: `llam_haz` | log(380.51e-6) 1/day | Table 2 'Baseline hazard' 380.51; control stream `BASE = THETA(1)/1000000` |
 | Kidney: `lgamma` | log(2.14) | Table 2 'Shape parameter' |
 | Kidney: `imax` | 1 (fixed) | Control stream `THETA(10)` '1.0 FIX ;10. Emax' |
 | Kidney: `lauc50` | log(128.49) ng*h/mL | Table 2 AUC50 |

@@ -16,7 +16,7 @@ Patel_2025_radamts13_count_ldh <- function() {
 
   # `etab1` carries the between-subject variability on a paper-mechanistic
   # count-model baseline rather than on a standard PK structural parameter.
-  paper_specific_etas <- c("etab1")
+  paper_specific_etas <- c("etalrbase_count")
 
   units <- list(
     time = "n/a (the count is accumulated over a whole prophylaxis period, roughly 6 months; the model has no time argument and no ODE states)",
@@ -35,7 +35,7 @@ Patel_2025_radamts13_count_ldh <- function() {
     )
   )
 
-  paper_specific_parameters <- c("b1")
+  paper_specific_parameters <- c("lrbase_count")
 
   population <- list(
     species = "human",
@@ -58,7 +58,7 @@ Patel_2025_radamts13_count_ldh <- function() {
     # exp(-0.886)), which fixes the scale unambiguously. Because the reported
     # value is already a log, the canonical `l<name> <- log(<value>)` form
     # collapses to a bare assignment here.
-    b1 <- -0.886; label("Log baseline expected elevated-LDH count per period at zero ADAMTS13 activity (count)")  # Table S5, Elevated LDH counts: B1 = -0.886 (RSE 65.3%), untransformed 0.412
+    lrbase_count <- -0.886; label("Log baseline expected elevated-LDH count per period at zero ADAMTS13 activity (count)")  # Table S5, Elevated LDH counts: B1 = -0.886 (RSE 65.3%), untransformed 0.412
 
     # ---- Log-linear drug effect ----
     # The authors evaluated linear, exponential and sigmoid Emax exposure-
@@ -75,13 +75,13 @@ Patel_2025_radamts13_count_ldh <- function() {
     # reason given in the sibling thrombocytopenia count model: Table S5
     # carries no percent-CV footnote (unlike Table S6), and 1.81 as a percent
     # CV would be an implausibly narrow 1.81% between-subject spread.
-    etab1 ~ 1.81  # Table S5, Elevated LDH counts: BSV on B1 = 1.81 (RSE 55.6%)
+    etalrbase_count ~ 1.81  # Table S5, Elevated LDH counts: BSV on B1 = 1.81 (RSE 55.6%)
   })
 
   model({
     # 1. Expected count over the prophylaxis period. The drug effect is
     #    log-linear, so CAV = 0 collapses to the baseline count exp(b1).
-    lambda <- exp(b1 + etab1 + slope_cav * CAV)
+    lambda <- exp(lrbase_count + etalrbase_count + slope_cav * CAV)
 
     # 2. Poisson count observation.
     ldh_elevation_count ~ pois(lambda)

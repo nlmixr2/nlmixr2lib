@@ -40,7 +40,7 @@ Stocks_2025_covid19Vaccine_asymptotic_qsp <- function() {
   # the plasmablast state carries phi_s in those units and decays, so its
   # instantaneous value is the antibody production rate. There is no drug and
   # no dosing event; vaccination enters as the initial plasmablast amount.
-  paper_specific_parameters <- c("lbl_ab", "lmu_a", "lmu_s", "lphi_l", "lphi_s")
+  paper_specific_parameters <- c("lbl_ab", "lmu_a", "lkdeath_plasmablast", "lphi_l", "lphi_s")
   units <- list(
     time = "day",
     dosing = "none (vaccination enters as the initial plasmablast amount phi_s, not as a dosing event)",
@@ -107,14 +107,14 @@ Stocks_2025_covid19Vaccine_asymptotic_qsp <- function() {
     # each is log-transformed as a positive-constrained estimated quantity.
     lphi_s <- log(61.8); label("Short-lived plasma cell (plasmablast) productive capacity; AU/mL/day (not stated)") # Table 2 Phi_s = 61.8 [51.5-74.5]
     lphi_l <- log(4.85); label("Long-lived plasma cell productive capacity; AU/mL/day (not stated)") # Table 2 Phi_l = 4.85 [1.96-8.56]
-    lmu_s <- log(0.0252); label("Short-lived plasma cell (plasmablast) decay rate (1/day)") # Table 2 mu_s = 0.0252 [0.0146-0.0400]
+    lkdeath_plasmablast <- log(0.0252); label("Short-lived plasma cell (plasmablast) decay rate (1/day)") # Table 2 mu_s = 0.0252 [0.0146-0.0400]
     lmu_a <- log(0.0276); label("Antibody decay rate (1/day)") # Table 2 mu_a = 0.0276 [0.0171-0.0429]
     lbl_ab <- log(12.5); label("Antibody level at the time of the second dose; AU/mL (not stated)") # Table 2 A0 = 12.5 [4.45-30.7]
   })
   model({
     phi_s <- exp(lphi_s)
     phi_l <- exp(lphi_l)
-    mu_s <- exp(lmu_s)
+    kdeath_plasmablast <- exp(lkdeath_plasmablast)
     mu_a <- exp(lmu_a)
     bl_ab <- exp(lbl_ab)
 
@@ -124,7 +124,7 @@ Stocks_2025_covid19Vaccine_asymptotic_qsp <- function() {
     # parameter phi_l. The plasmablast state starts at phi_s (= phi_s * P_s0
     # with the secretion rate folded in) and the antibody at the initial
     # level A0 = bl_ab. The resting antibody level as t -> inf is phi_l / mu_a.
-    d/dt(plasmablast) <- -mu_s * plasmablast
+    d/dt(plasmablast) <- -kdeath_plasmablast * plasmablast
     d/dt(antibody) <- plasmablast + phi_l - mu_a * antibody
 
     plasmablast(0) <- phi_s

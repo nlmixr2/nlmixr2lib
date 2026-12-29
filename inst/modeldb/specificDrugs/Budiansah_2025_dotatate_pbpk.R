@@ -229,7 +229,7 @@ Budiansah_2025_dotatate_pbpk <- function() {
   )
 
   paper_specific_parameters <- c(
-    "kdiss",
+    "kd_sst2",
     "lrdens_kidney",
     "lrdens_liver",
     "lrdens_spleen",
@@ -959,7 +959,7 @@ Budiansah_2025_dotatate_pbpk <- function() {
     # Kletting 2016 supplemental Table 1).
     # =====================================================================
     koff       <- fixed(0.04)    ; label("sst2 dissociation rate (1/min)")                       # Table S1
-    kdiss      <- fixed(0.4)     ; label("sst2 dissociation constant (nmol/L)")                  # Table S1, K_D; k_on = k_off / K_D
+    kd_sst2      <- fixed(0.4)     ; label("sst2 dissociation constant (nmol/L)")                  # Table S1, K_D; k_on = k_off / K_D
     lambda_phy <- fixed(1.71e-4) ; label("Physical decay rate of the radionuclide (1/min)")      # Table S1, 111In; set to 1.80e-4 to simulate 90Y
     phi_gfr    <- fixed(0.66)    ; label("Ratio of sieving coefficients, DOTATATE to 51Cr-EDTA (unitless)") # Table S1, phi
     f_ex_frac  <- fixed(0.98)    ; label("Excreted fraction of the filtered load (fraction)")               # Table S1, f_ex; the remaining 2 % re-enters the serum
@@ -1021,7 +1021,7 @@ Budiansah_2025_dotatate_pbpk <- function() {
     kdeg_nt      <- exp(lkdeg_nt + etalkdeg_nt)
     kdeg_tumor   <- exp(lkdeg_tumor + etalkdeg_tumor)
 
-    kon <- koff / kdiss                        # Table S1, k_on = k_off / K_D (L/nmol/min)
+    kon <- koff / kd_sst2                        # Table S1, k_on = k_off / K_D (L/nmol/min)
 
     # =====================================================================
     # 2. Anatomy and physiology, all from Table S1. Volumes are in L, flows

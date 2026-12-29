@@ -93,7 +93,7 @@ Betts_2020_trastuzumabEmtansine_hcc1954_mouse_tgi <- function() {
     ltumor_lin_growth <- log(40.7); label("Linear tumor growth rate kg (mm^3/day)") # Table 3, HCC-1954 CLX: kg = 40.7 mm3/day (CV 6%)
     # Vmax came from the unperturbed-growth fit and was then held fixed (Methods).
     ltsmax <- fixed(log(3180)); label("Maximum tumor volume Vmax (mm^3)") # Table 3, HCC-1954 CLX: Vmax = 3180 mm3 (CV 27% in the growth-only fit)
-    ltau <- log(1); label("Transduction time tau (day)") # Table 3, HCC-1954 CLX: tau = 1 day (CV 8%)
+    lmtt_damaged_cells <- log(1); label("Transduction time tau (day)") # Table 3, HCC-1954 CLX: tau = 1 day (CV 8%)
     lkkill <- log(0.319); label("Maximum kill rate kk,max (1/day)") # Table 3, HCC-1954 CLX: kk,max = 0.319 1/day (CV 7%)
     lkc50 <- log(8.63); label("ADC plasma concentration at half-maximal kill rate kc50 (ug/mL)") # Table 3, HCC-1954 CLX: kc50 = 8.63 ug/mL (CV 10%)
     lhill <- fixed(log(1.5)); label("Hill coefficient n of the kill-rate function (unitless)") # Table 3, HCC-1954 CLX: n = 1.5 (-), fixed
@@ -111,7 +111,7 @@ Betts_2020_trastuzumabEmtansine_hcc1954_mouse_tgi <- function() {
     tumorExpGrowth <- exp(ltumor_exp_growth + etaltumor_exp_growth)
     tumorLinGrowth <- exp(ltumor_lin_growth + etaltumor_lin_growth)
     tsmax <- exp(ltsmax)
-    tau <- exp(ltau)
+    mtt_damaged_cells <- exp(lmtt_damaged_cells)
     kmax <- exp(lkkill)
     kc50 <- exp(lkc50)
     hill <- exp(lhill)
@@ -127,9 +127,9 @@ Betts_2020_trastuzumabEmtansine_hcc1954_mouse_tgi <- function() {
     growth <- tumorExpGrowth * (1 - tumor_vol / tsmax) * cycling_cells /
       (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^psi)^(1 / psi)
     d/dt(cycling_cells) <- growth - kkill * cycling_cells
-    d/dt(damaged_cells1) <- kkill * cycling_cells - damaged_cells1 / tau
-    d/dt(damaged_cells2) <- (damaged_cells1 - damaged_cells2) / tau
-    d/dt(damaged_cells3) <- (damaged_cells2 - damaged_cells3) / tau
+    d/dt(damaged_cells1) <- kkill * cycling_cells - damaged_cells1 / mtt_damaged_cells
+    d/dt(damaged_cells2) <- (damaged_cells1 - damaged_cells2) / mtt_damaged_cells
+    d/dt(damaged_cells3) <- (damaged_cells2 - damaged_cells3) / mtt_damaged_cells
 
     # Initial conditions: V1(0) = v0, V2(0) = V3(0) = V4(0) = 0.
     cycling_cells(0) <- TUM_VOL

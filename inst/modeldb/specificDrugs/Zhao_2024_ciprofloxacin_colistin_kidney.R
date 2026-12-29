@@ -274,7 +274,7 @@ Zhao_2024_ciprofloxacin_colistin_kidney <- function() {
     # ---- Bacterial growth model (Table 1) --------------------------------
     kgrow_susceptible  <- fixed(1.69);  label("Growth rate constant of the ciprofloxacin-susceptible subpopulations 1 and 2 (1/h)") # Table 1: k_g1,2 = 1.69 FIX
     kgrow_resistant  <- fixed(0.316); label("Growth rate constant of the ciprofloxacin-resistant subpopulations 3 and 4 (1/h)")   # Table 1: k_g3,4 = 0.316 FIX
-    kd   <- fixed(0.179); label("Natural death rate constant (1/h)")                                                   # Table 1: k_d = 0.179 FIX
+    kdeath_bacteria   <- fixed(0.179); label("Natural death rate constant (1/h)")                                                   # Table 1: k_d = 0.179 FIX
     lbmax <- fixed(log(1.56e9)); label("Log of the maximum bacterial density in the system (CFU/mL)")             # Table 1: Bmax = 1.56e9 CFU/mL (11% RSE); PKPD_CIPCST_run422b.cpp $PARAM Bmax : 1.56*10^(9). Carried on the log scale per the library naming convention and back-transformed in model()
 
     # ---- Ciprofloxacin PD (Table 1; fixed to Khan 2015) ------------------
@@ -485,8 +485,8 @@ Zhao_2024_ciprofloxacin_colistin_kidney <- function() {
       bact_s2 + bact_r2 + bact_nc2 +
       bact_s3 + bact_r3 + bact_nc3 +
       bact_s4 + bact_r4 + bact_nc4 + bact_pr
-    ksrS <- btot / bmax * (kgrow_susceptible - kd)
-    ksrR <- btot / bmax * (kgrow_resistant - kd)
+    ksrS <- btot / bmax * (kgrow_susceptible - kdeath_bacteria)
+    ksrR <- btot / bmax * (kgrow_resistant - kdeath_bacteria)
 
     # ---- 10. Growth cut-off below one bacterium in 2 mL -----------------
     vol <- 2
@@ -534,25 +534,25 @@ Zhao_2024_ciprofloxacin_colistin_kidney <- function() {
       cstPlasmaMolar * clrCst
 
     # ---- 13. Bacterial ODEs (Eqs. 6-8 and 11) ---------------------------
-    d/dt(bact_s1) <- grow1 * kgrow_susceptible * bact_s1 - (kd + kTot1) * bact_s1 -
+    d/dt(bact_s1) <- grow1 * kgrow_susceptible * bact_s1 - (kdeath_bacteria + kTot1) * bact_s1 -
       ksrS * bact_s1 + kncsS * bact_nc1 - ksncS * bact_s1 * flagNc
-    d/dt(bact_r1) <- -kd * bact_r1 + ksrS * bact_s1
-    d/dt(bact_nc1) <- ksncS * bact_s1 * flagNc - kncsS * bact_nc1 - (kd + kTot1) * bact_nc1
+    d/dt(bact_r1) <- -kdeath_bacteria * bact_r1 + ksrS * bact_s1
+    d/dt(bact_nc1) <- ksncS * bact_s1 * flagNc - kncsS * bact_nc1 - (kdeath_bacteria + kTot1) * bact_nc1
 
-    d/dt(bact_s2) <- grow2 * kgrow_susceptible * bact_s2 - (kd + kTot2) * bact_s2 -
+    d/dt(bact_s2) <- grow2 * kgrow_susceptible * bact_s2 - (kdeath_bacteria + kTot2) * bact_s2 -
       ksrS * bact_s2 + kncsS * bact_nc2 - ksncS * bact_s2 * flagNc
-    d/dt(bact_r2) <- -kd * bact_r2 + ksrS * bact_s2
-    d/dt(bact_nc2) <- ksncS * bact_s2 * flagNc - kncsS * bact_nc2 - (kd + kTot2) * bact_nc2
+    d/dt(bact_r2) <- -kdeath_bacteria * bact_r2 + ksrS * bact_s2
+    d/dt(bact_nc2) <- ksncS * bact_s2 * flagNc - kncsS * bact_nc2 - (kdeath_bacteria + kTot2) * bact_nc2
 
-    d/dt(bact_s3) <- grow3 * kgrow_resistant * bact_s3 - (kd + kTot3) * bact_s3 -
+    d/dt(bact_s3) <- grow3 * kgrow_resistant * bact_s3 - (kdeath_bacteria + kTot3) * bact_s3 -
       ksrR * bact_s3 + kncsR * bact_nc3 - ksncR * bact_s3 * flagNc
-    d/dt(bact_r3) <- -kd * bact_r3 + ksrR * bact_s3
-    d/dt(bact_nc3) <- ksncR * bact_s3 * flagNc - kncsR * bact_nc3 - (kd + kTot3) * bact_nc3
+    d/dt(bact_r3) <- -kdeath_bacteria * bact_r3 + ksrR * bact_s3
+    d/dt(bact_nc3) <- ksncR * bact_s3 * flagNc - kncsR * bact_nc3 - (kdeath_bacteria + kTot3) * bact_nc3
 
-    d/dt(bact_s4) <- grow4 * kgrow_resistant * bact_s4 - (kd + kTot4) * bact_s4 -
+    d/dt(bact_s4) <- grow4 * kgrow_resistant * bact_s4 - (kdeath_bacteria + kTot4) * bact_s4 -
       ksrR * bact_s4 + kncsR * bact_nc4 - ksncR * bact_s4 * flagNc
-    d/dt(bact_r4) <- -kd * bact_r4 + ksrR * bact_s4
-    d/dt(bact_nc4) <- ksncR * bact_s4 * flagNc - kncsR * bact_nc4 - (kd + kTot4) * bact_nc4
+    d/dt(bact_r4) <- -kdeath_bacteria * bact_r4 + ksrR * bact_s4
+    d/dt(bact_nc4) <- ksncR * bact_s4 * flagNc - kncsR * bact_nc4 - (kdeath_bacteria + kTot4) * bact_nc4
 
     # The deposited mrgsolve model splits the pre-existing resting bacteria
     # across the 2x2 resistance grid as PR1-PR4. All four share one rate
@@ -560,7 +560,7 @@ Zhao_2024_ciprofloxacin_colistin_kidney <- function() {
     # are collapsed here into the single Persister compartment that the fitted
     # NONMEM model (run422b_clean.mod, A(15)) actually used. The two forms are
     # algebraically identical.
-    d/dt(bact_pr) <- -(kd + kTotPr) * bact_pr
+    d/dt(bact_pr) <- -(kdeath_bacteria + kTotPr) * bact_pr
 
     # ---- 14. Initial conditions (Eqs. 1-5) ------------------------------
     bact_s1(0) <- inoc * (1 - fmut_cip) * (1 - fmut_cst) * (1 - fmutPr)

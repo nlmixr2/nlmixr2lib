@@ -402,7 +402,7 @@ knitr::kable(nca_summary,
 - Sequential absorption is encoded as `depot -> transit1 -> central`. The
   paper's two-rate-constant cascade with k_a1 != k_a2 (rather than a single
   Savic transit chain with shared ktr) is preserved by using two distinct
-  log-transformed rate constants (`lka1`, `lka2`).
+  log-transformed rate constants (`lk_depot_transit1`, `lk_transit1_central`).
 - The peripheral drug-target complex compartment (`complex_peripheral`) is
   declared as a `paper_specific_compartments` entry because the canonical
   TMDD `complex` (Mager & Jusko 2001) covers single-site (central) binding

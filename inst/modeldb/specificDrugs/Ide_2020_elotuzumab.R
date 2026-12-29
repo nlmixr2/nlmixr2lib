@@ -175,7 +175,7 @@ Ide_2020_elotuzumab <- function() {
     # treatment time as drug binds.
     lvmax  <- log(12.2);      label("Maximum Michaelis-Menten elimination rate VMAX_REF at MCPROT = 0 (ug/mL/day)")    # Ide 2020 Table 2: VMAX,REF = 12.2 ug/mL/day; supplement S2 footnote: VMAX,REF reference includes MCPROT = 0 g/dL with >= 1 prior line of therapy
     lkm    <- log(298);       label("Michaelis-Menten constant KM (ug/mL)")                                            # Ide 2020 Table 2: KM = 298 ug/mL
-    lrmax  <- log(832);       label("Initial target concentration in peripheral compartment RMAX (ug/mL)")             # Ide 2020 Table 2: RMAX = 832 ug/mL
+    lrbase_target_peripheral1  <- log(832);       label("Initial target concentration in peripheral compartment RMAX (ug/mL)")             # Ide 2020 Table 2: RMAX = 832 ug/mL
     lkirrev  <- log(0.207e-3);  label("Second-order target-mediated elimination rate KINT_REF on the log scale (mL/ug/day)")          # Ide 2020 Table 2: KINT = 0.207 x 10^-3 /day/(ug/mL); supplement S2 footnote: reference includes Ld co-administration; the source NONMEM control stream rescales as KINT = exp(MU)/1000
 
     # Covariate effects on CL (Ide 2020 Table 2). Power exponents on continuous
@@ -226,7 +226,7 @@ Ide_2020_elotuzumab <- function() {
     etalvc   ~ 0.0355     # Ide 2020 Table 2: omega^2_VC    = 0.0355
     etalq    ~ 0.427      # Ide 2020 Table 2: omega^2_Q     = 0.427
     etalvp   ~ 0.137      # Ide 2020 Table 2: omega^2_VP    = 0.137
-    etalrmax ~ 0.193      # Ide 2020 Table 2: omega^2_Rmax  = 0.193
+    etalrbase_target_peripheral1 ~ 0.193      # Ide 2020 Table 2: omega^2_Rmax  = 0.193
     etalkirrev ~ 1.84       # Ide 2020 Table 2: omega^2_KINT  = 1.84
     etalvmax ~ fix(0.0001)  # Ide 2020 Table 2: omega^2_VMAX = 0.0001 (set near zero per IMPMAP requirement)
     etalkm   ~ 0.392      # Ide 2020 Table 2: omega^2_KM    = 0.392
@@ -296,7 +296,7 @@ Ide_2020_elotuzumab <- function() {
       exp(cov_line_1l_vmax * LINE_1L)
 
     km   <- exp(lkm   + etalkm)
-    rmax <- exp(lrmax + etalrmax)
+    rbase_target_peripheral1 <- exp(lrbase_target_peripheral1 + etalrbase_target_peripheral1)
 
     # KINT: reference is COMBO_LEN_DEX = 1 (paper's "with Ld coadministration"
     # reference). Encoded as exp(log(10.1) * (COMBO_LEN_DEX - 1)) so COMBO_LEN_DEX = 1
@@ -330,7 +330,7 @@ Ide_2020_elotuzumab <- function() {
 
     # Initial peripheral target concentration = RMAX (non-renewable target
     # pool; depletes monotonically over treatment time).
-    target(0) <- rmax
+    target(0) <- rbase_target_peripheral1
 
     # ---- Observation and saturable log-scale residual error ---------------
     # Ide 2020 supplement 7 $ERROR block:

@@ -81,7 +81,7 @@ vanValkengoed_2026_pgp_qsp <- function() {
   )
   paper_specific_parameters <- c(
     "cpgptot",
-    "dose",
+    "apical0",
     "k_efflux_pgp",
     "kao",
     "kbo",
@@ -119,8 +119,8 @@ vanValkengoed_2026_pgp_qsp <- function() {
     # to reproduce the other six substrates. kon -> canonical k1 (association),
     # koff -> canonical k2 (dissociation).
     # ------------------------------------------------------------------
-    k1 <- fixed(1e8); label("Drug-P-gp association rate constant, kon (1/M/s)") # Table 2 amprenavir kon = 1*10^8
-    k2 <- fixed(7e4); label("Drug-P-gp dissociation rate constant, koff (1/s)") # Table 2 amprenavir koff = 7*10^4
+    kon_pgp <- fixed(1e8); label("Drug-P-gp association rate constant, kon (1/M/s)") # Table 2 amprenavir kon = 1*10^8
+    koff_pgp <- fixed(7e4); label("Drug-P-gp dissociation rate constant, koff (1/s)") # Table 2 amprenavir koff = 7*10^4
     k_efflux_pgp <- fixed(30); label("P-gp efflux rate constant (1/s)") # Table 2 amprenavir ke = 30
     pac <- fixed(350); label("Passive permeability, apical<->cytoplasm (nm/s)") # Table 2 amprenavir PAC = 350
     pbc <- fixed(420); label("Passive permeability, basolateral<->cytoplasm (nm/s)") # Table 2 amprenavir PBC = 420
@@ -147,7 +147,7 @@ vanValkengoed_2026_pgp_qsp <- function() {
     # apical drug and 1000 umol/L P-gp. The vignette varies Cpgptot to derive
     # the expression-activity relationship and Dose for concentration effects.
     # ------------------------------------------------------------------
-    dose <- fixed(1e-6); label("Initial apical drug concentration, CAC(0) (mol/L)") # Determining the EAR: 1 umol/L
+    apical0 <- fixed(1e-6); label("Initial apical drug concentration, CAC(0) (mol/L)") # Determining the EAR: 1 umol/L
     cpgptot <- fixed(1e-3); label("Total (reference, 100%) P-gp concentration, CPgp,free(0) (mol/L)") # 1000 umol/L reference P-gp
   })
 
@@ -171,12 +171,12 @@ vanValkengoed_2026_pgp_qsp <- function() {
       kv * VAtot * apical + 0.5 * vil * k_efflux_pgp * pgp_bound) / VAtot
     d/dt(cytoplasm) <- (PACdm * saa * (apical - cytoplasm) +
       PBCdm * sab * (basolateral - cytoplasm) - kv * VCtot * cytoplasm -
-      0.5 * vil * k1 * kil * cytoplasm * pgp_free +
-      0.5 * vil * k2 * pgp_bound) / VCtot
+      0.5 * vil * kon_pgp * kil * cytoplasm * pgp_free +
+      0.5 * vil * koff_pgp * pgp_bound) / VCtot
     d/dt(basolateral) <- (PBCdm * sab * (cytoplasm - basolateral) -
       kv * VBtot * basolateral) / VBtot
-    d/dt(pgp_free) <- -k1 * kil * cytoplasm * pgp_free + (k2 + k_efflux_pgp) * pgp_bound
-    d/dt(pgp_bound) <- k1 * kil * cytoplasm * pgp_free - (k2 + k_efflux_pgp) * pgp_bound
+    d/dt(pgp_free) <- -kon_pgp * kil * cytoplasm * pgp_free + (koff_pgp + k_efflux_pgp) * pgp_bound
+    d/dt(pgp_bound) <- kon_pgp * kil * cytoplasm * pgp_free - (koff_pgp + k_efflux_pgp) * pgp_bound
 
     # Cumulative amount of drug effluxed by P-gp (Eqs 19-20): the measure of
     # P-gp activity. 0.5 * VIL is the apical inner-leaflet volume.
@@ -184,7 +184,7 @@ vanValkengoed_2026_pgp_qsp <- function() {
 
     # Initial conditions (Eqs 14-18): all drug starts in the apical chamber,
     # all P-gp starts free.
-    apical(0) <- dose
+    apical(0) <- apical0
     pgp_free(0) <- cpgptot
   })
 }

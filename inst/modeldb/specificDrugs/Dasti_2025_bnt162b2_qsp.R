@@ -272,13 +272,13 @@ Dasti_2025_bnt162b2_qsp <- function() {
     "Ab17"
   )
   paper_specific_parameters <- c(
-    "g1",
-    "g2",
-    "knt",
-    "kslope",
-    "ph",
-    "pl",
-    "pm"
+    "f_differentiation_bcell_memory",
+    "f_differentiation_plasma_short_lived",
+    "km_naive_t_cell_activation",
+    "width_switch_mrna",
+    "weight_maturation_high",
+    "weight_maturation_low",
+    "weight_maturation_medium"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -1610,7 +1610,7 @@ Dasti_2025_bnt162b2_qsp <- function() {
     sfmrna       <- fixed(2958.763891); label("Scaling factor for the mRNA uptake rate (1/pmol)") # Table S3 (2.9587e+03); fitted on Liang 2017 data
     mrnamax      <- fixed(3.141600294); label("mRNA amount triggering the regulatory response at the injection site (pmol)") # Table S3 (3.1416); fitted on antibody data
     ksat         <- fixed(55.83299964); label("mRNA degradation rate from the regulatory mechanism (1/day)") # Table S3 (55.8330); fitted on antibody data
-    kslope       <- fixed(1); label("Slope of the regulatory (tanh) switch (pmol)") # Table S3; model assumption to adimensionalise the term
+    width_switch_mrna       <- fixed(1); label("Slope of the regulatory (tanh) switch (pmol)") # Table S3; model assumption to adimensionalise the term
     exp_ag        <- fixed(337132.5865); label("Scaling factor for antigen quantity in the lymph node (unitless)") # Table S3 (3.3713e+05); fitted on antibody data, held constant across all three calibrations (SI Section S5)
     kdt_np        <- fixed(24 * log(2) / 7); label("Neutrophil death rate; 7-h half-life (1/day)") # Table S3 (2.3765/day); ref 4
     krc_np        <- fixed(0.00086040978); label("Neutrophil recruitment rate, mRNA-driven (1/day)") # Table S3 (8.6040e-04); fitted on Liang 2017 data
@@ -1650,9 +1650,9 @@ Dasti_2025_bnt162b2_qsp <- function() {
     kis2blpdc    <- fixed(0.1548673895); label("Naive plasmacytoid dendritic cell migration rate, injection site to blood (1/day)") # Table S3 (0.1548); fitted on Liang 2017 data
     pdc0is       <- fixed(0); label("Initial naive plasmacytoid dendritic cells at the injection site (cells)") # Table S2 (0 cells); Liang 2017 first timepoint
     pdc0bl       <- fixed(3.5e7); label("Initial naive plasmacytoid dendritic cells in blood (cells)") # Table S2 (3.5e+07 cells); ref 5
-    pl           <- fixed(0.2); label("Low antigen-expression maturation weight (unitless)") # Table S3 (0.2); model assumption
-    pm           <- fixed(0.65); label("Medium antigen-expression maturation weight (unitless)") # Table S3 (0.65); model assumption
-    ph           <- fixed(1); label("High antigen-expression maturation weight (unitless)") # Table S3 (1); model assumption
+    weight_maturation_low           <- fixed(0.2); label("Low antigen-expression maturation weight (unitless)") # Table S3 (0.2); model assumption
+    weight_maturation_medium           <- fixed(0.65); label("Medium antigen-expression maturation weight (unitless)") # Table S3 (0.65); model assumption
+    weight_maturation_high           <- fixed(1); label("High antigen-expression maturation weight (unitless)") # Table S3 (1); model assumption
     ktr_mmdc      <- fixed(5.984386009847674); label("mDC transition rate, Ag_Lon to Ag_Mon (1/day)") # Table S3 (5.9867); derived from the molecular layer, SI Section S3 -- full precision from published code Parameters.m
     ktr_hmdc      <- fixed(4.023456291503178); label("mDC transition rate, Ag_Mon to Ag_H (1/day)") # Table S3 (4.0242); derived from the molecular layer, SI Section S3
     katr_hmdc     <- fixed(2.00114454171865); label("mDC transition rate, Ag_H to Ag_Moff (1/day)") # Table S3 (2.0006); derived from the molecular layer, SI Section S3
@@ -1666,7 +1666,7 @@ Dasti_2025_bnt162b2_qsp <- function() {
     nmax_mhcmdc   <- fixed(12264.33347931808); label("Maximum MHC-II/antigen complexes on a mature mDC membrane (molecules)") # derived from the molecular layer, SI Section S3; value from published code Parameters.m
     nmax_mhcpdc   <- fixed(12264.33347931808); label("Maximum MHC-II/antigen complexes on a mature pDC membrane (molecules)") # derived from the molecular layer, SI Section S3; value from published code Parameters.m
     nt0          <- fixed(1445); label("Initial naive helper T cells in the lymph node (cells)") # Table S2 (1445 cells); ref 3
-    knt          <- fixed(400); label("MHC-II/peptide complexes for 50% naive T-cell activation; epitopes (complexes)") # Table S3 (400); ref 4
+    km_naive_t_cell_activation          <- fixed(400); label("MHC-II/peptide complexes for 50% naive T-cell activation; epitopes (complexes)") # Table S3 (400); ref 4
     km_memory_t_cell_activation          <- fixed(40); label("MHC-II/peptide complexes for 50% memory T-cell activation; epitopes (complexes)") # Table S3 (40); ref 4
     kdt_nt        <- fixed(0.0029); label("Naive helper T-cell death rate (1/day)") # Table S3 (0.0029); ref 4
     kdt_at        <- fixed(0.18); label("Activated helper T-cell death rate (1/day)") # Table S3 (0.18); ref 4
@@ -1683,8 +1683,8 @@ Dasti_2025_bnt162b2_qsp <- function() {
     kdt_ab        <- fixed(0.2518); label("Activated B-cell death rate (1/day)") # Table S3 (0.2518); ref 4
     kdt_nb        <- fixed(0.029); label("Naive B-cell death rate (1/day)") # Table S3 (0.029; the row is mislabelled k_dt^MB -- the description reads 'naive B-cells'); refs 13-15
     kdt_mb        <- fixed(7.8278e-5); label("Memory B-cell death rate (1/day)") # Table S3 (7.8278e-05); ref 4
-    g1           <- fixed(0.5); label("Fraction of activated B cells differentiating into memory B cells (unitless)") # Table S3 (0.5); ref 4
-    g2           <- fixed(0.4); label("Fraction of activated B cells differentiating into short-lived plasma cells (unitless)") # Table S3 (0.4); ref 4
+    f_differentiation_bcell_memory           <- fixed(0.5); label("Fraction of activated B cells differentiating into memory B cells (unitless)") # Table S3 (0.5); ref 4
+    f_differentiation_plasma_short_lived           <- fixed(0.4); label("Fraction of activated B cells differentiating into short-lived plasma cells (unitless)") # Table S3 (0.4); ref 4
     ccn          <- fixed(66.17859977); label("Carrying capacity of 1 functional T cell for naive B-cell activation (unitless)") # Table S3 (66.1786); fitted on BNT162b2 antibody data
     kact_mb       <- fixed(8.621199792); label("Maximum memory B-cell activation rate (1/day)") # Table S3 (8.6212); fitted on BNT162b2 antibody data
     kprol_abn     <- fixed(6.061200085); label("Maximum proliferation rate of activated B cells derived from naive B cells (1/day)") # Table S3 (6.0612); fitted on BNT162b2 antibody data
@@ -1752,7 +1752,7 @@ Dasti_2025_bnt162b2_qsp <- function() {
     Ka17 <- kamid *  256
 
     # ==== Injection site: LNP-encapsulated mRNA (SI eq. 1) ============
-    mRNAreg <- ksat * mRNA * 0.5 * (1 + tanh((mRNA - mrnamax) / kslope))
+    mRNAreg <- ksat * mRNA * 0.5 * (1 + tanh((mRNA - mrnamax) / width_switch_mrna))
     d/dt(mRNA) <- -kup_pdc * mRNA * pDC_IS - kup_mdc * mRNA * mDC_IS -
       kup_mn * mRNA * MN_IS - kup_np * mRNA * NP_IS -
       kdmrna * mRNA - kdeg * mRNA - mRNAreg
@@ -1848,19 +1848,19 @@ Dasti_2025_bnt162b2_qsp <- function() {
     mDCAgM_LN <- mDCAgMon_LN + mDCAgMoff_LN
     pDCAgL_LN <- pDCAgLon_LN + pDCAgLoff_LN
     pDCAgM_LN <- pDCAgMon_LN + pDCAgMoff_LN
-    mDCmat <- mDCAgL_LN * pl + mDCAgM_LN * pm + mDCAgH_LN * ph
-    pDCmat <- pDCAgL_LN * pl + pDCAgM_LN * pm + pDCAgH_LN * ph
+    mDCmat <- mDCAgL_LN * weight_maturation_low + mDCAgM_LN * weight_maturation_medium + mDCAgH_LN * weight_maturation_high
+    pDCmat <- pDCAgL_LN * weight_maturation_low + pDCAgM_LN * weight_maturation_medium + pDCAgH_LN * weight_maturation_high
     mDCtot <- mDCAgL_LN + mDCAgM_LN + mDCAgH_LN
     pDCtot <- pDCAgL_LN + pDCAgM_LN + pDCAgH_LN
     # Below one low-exposure-equivalent mature DC the published model
     # switches antigen presentation off entirely (a hard switch in
     # model_equations.m; it also guards the 0/0 at mDCtot = 0).
-    if (mDCmat < pl) {
+    if (mDCmat < weight_maturation_low) {
       NmedioMDC <- 0
     } else {
       NmedioMDC <- mDCmat * nmax_mhcmdc / mDCtot
     }
-    if (pDCmat < pl) {
+    if (pDCmat < weight_maturation_low) {
       NmedioPDC <- 0
     } else {
       NmedioPDC <- pDCmat * nmax_mhcpdc / pDCtot
@@ -1877,15 +1877,15 @@ Dasti_2025_bnt162b2_qsp <- function() {
     }
 
     # ==== T-cell activation / proliferation functions (SI eqs. 42-46) =
-    DmdcN <- sumMDCT * NmedioMDC / (NmedioMDC + knt)
-    DpdcN <- sumPDCT * NmedioPDC / (NmedioPDC + knt)
+    DmdcN <- sumMDCT * NmedioMDC / (NmedioMDC + km_naive_t_cell_activation)
+    DpdcN <- sumPDCT * NmedioPDC / (NmedioPDC + km_naive_t_cell_activation)
     DmdcM <- sumMDCT * NmedioMDC / (NmedioMDC + km_memory_t_cell_activation)
     DpdcM <- sumPDCT * NmedioPDC / (NmedioPDC + km_memory_t_cell_activation)
     DN <- DmdcN * wMDC + DpdcN * wPDC
     DM <- DmdcM * wMDC + DpdcM * wPDC
-    EmdcN <- sumMDCT * (NmedioMDC - knt) / (NmedioMDC + knt)
+    EmdcN <- sumMDCT * (NmedioMDC - km_naive_t_cell_activation) / (NmedioMDC + km_naive_t_cell_activation)
     EmdcM <- sumMDCT * (NmedioMDC - km_memory_t_cell_activation) / (NmedioMDC + km_memory_t_cell_activation)
-    EpdcN <- sumPDCT * (NmedioPDC - knt) / (NmedioPDC + knt)
+    EpdcN <- sumPDCT * (NmedioPDC - km_naive_t_cell_activation) / (NmedioPDC + km_naive_t_cell_activation)
     EpdcM <- sumPDCT * (NmedioPDC - km_memory_t_cell_activation) / (NmedioPDC + km_memory_t_cell_activation)
     ENraw <- EmdcN * wMDC + EpdcN * wPDC
     EMraw <- EmdcM * wMDC + EpdcM * wPDC
@@ -1910,9 +1910,9 @@ Dasti_2025_bnt162b2_qsp <- function() {
     # ==== Free antigen in the lymph node (SI eq. 47) ==================
     # Total antigen available to B cells, from the MHC-II/antigen
     # exposure of the mature DC pools.
-    wLM <- abs(pl - pm) / 2 + pl
-    wMH <- abs(pm - ph) / 2 + pm
-    wHH <- abs(ph - 1) / 2 + ph
+    wLM <- abs(weight_maturation_low - weight_maturation_medium) / 2 + weight_maturation_low
+    wMH <- abs(weight_maturation_medium - weight_maturation_high) / 2 + weight_maturation_medium
+    wHH <- abs(weight_maturation_high - 1) / 2 + weight_maturation_high
     maxMHCmDC <- nmax_mhcmdc / avogadro * 1e12
     maxMHCpDC <- nmax_mhcpdc / avogadro * 1e12
     AgLN <- exp_ag * (maxMHCmDC * (wLM * mDCAgL_LN + wMH * mDCAgM_LN +
@@ -2131,56 +2131,56 @@ Dasti_2025_bnt162b2_qsp <- function() {
     d/dt(GCB15) <- delayb * ABN15 + kprol_abn * Hf15 * PN * GCB15 - kdt_ab * GCB15
     d/dt(GCB16) <- delayb * ABN16 + kprol_abn * Hf16 * PN * GCB16 - kdt_ab * GCB16
     d/dt(GCB17) <- delayb * ABN17 + kprol_abn * Hf17 * PN * GCB17 - kdt_ab * GCB17
-    d/dt(MB1) <- kprol_abn * (1 - Hf1) * PN * g1 * GCB1 +
-      kprol_abm * (1 - Hf1) * PM * g1 * ABM1 -
+    d/dt(MB1) <- kprol_abn * (1 - Hf1) * PN * f_differentiation_bcell_memory * GCB1 +
+      kprol_abm * (1 - Hf1) * PM * f_differentiation_bcell_memory * ABM1 -
       kact_mb * Ff1 * PM * MB1 - kdt_mb * MB1
-    d/dt(MB2) <- kprol_abn * (1 - Hf2) * PN * g1 * GCB2 +
-      kprol_abm * (1 - Hf2) * PM * g1 * ABM2 -
+    d/dt(MB2) <- kprol_abn * (1 - Hf2) * PN * f_differentiation_bcell_memory * GCB2 +
+      kprol_abm * (1 - Hf2) * PM * f_differentiation_bcell_memory * ABM2 -
       kact_mb * Ff2 * PM * MB2 - kdt_mb * MB2
-    d/dt(MB3) <- kprol_abn * (1 - Hf3) * PN * g1 * GCB3 +
-      kprol_abm * (1 - Hf3) * PM * g1 * ABM3 -
+    d/dt(MB3) <- kprol_abn * (1 - Hf3) * PN * f_differentiation_bcell_memory * GCB3 +
+      kprol_abm * (1 - Hf3) * PM * f_differentiation_bcell_memory * ABM3 -
       kact_mb * Ff3 * PM * MB3 - kdt_mb * MB3
-    d/dt(MB4) <- kprol_abn * (1 - Hf4) * PN * g1 * GCB4 +
-      kprol_abm * (1 - Hf4) * PM * g1 * ABM4 -
+    d/dt(MB4) <- kprol_abn * (1 - Hf4) * PN * f_differentiation_bcell_memory * GCB4 +
+      kprol_abm * (1 - Hf4) * PM * f_differentiation_bcell_memory * ABM4 -
       kact_mb * Ff4 * PM * MB4 - kdt_mb * MB4
-    d/dt(MB5) <- kprol_abn * (1 - Hf5) * PN * g1 * GCB5 +
-      kprol_abm * (1 - Hf5) * PM * g1 * ABM5 -
+    d/dt(MB5) <- kprol_abn * (1 - Hf5) * PN * f_differentiation_bcell_memory * GCB5 +
+      kprol_abm * (1 - Hf5) * PM * f_differentiation_bcell_memory * ABM5 -
       kact_mb * Ff5 * PM * MB5 - kdt_mb * MB5
-    d/dt(MB6) <- kprol_abn * (1 - Hf6) * PN * g1 * GCB6 +
-      kprol_abm * (1 - Hf6) * PM * g1 * ABM6 -
+    d/dt(MB6) <- kprol_abn * (1 - Hf6) * PN * f_differentiation_bcell_memory * GCB6 +
+      kprol_abm * (1 - Hf6) * PM * f_differentiation_bcell_memory * ABM6 -
       kact_mb * Ff6 * PM * MB6 - kdt_mb * MB6
-    d/dt(MB7) <- kprol_abn * (1 - Hf7) * PN * g1 * GCB7 +
-      kprol_abm * (1 - Hf7) * PM * g1 * ABM7 -
+    d/dt(MB7) <- kprol_abn * (1 - Hf7) * PN * f_differentiation_bcell_memory * GCB7 +
+      kprol_abm * (1 - Hf7) * PM * f_differentiation_bcell_memory * ABM7 -
       kact_mb * Ff7 * PM * MB7 - kdt_mb * MB7
-    d/dt(MB8) <- kprol_abn * (1 - Hf8) * PN * g1 * GCB8 +
-      kprol_abm * (1 - Hf8) * PM * g1 * ABM8 -
+    d/dt(MB8) <- kprol_abn * (1 - Hf8) * PN * f_differentiation_bcell_memory * GCB8 +
+      kprol_abm * (1 - Hf8) * PM * f_differentiation_bcell_memory * ABM8 -
       kact_mb * Ff8 * PM * MB8 - kdt_mb * MB8
-    d/dt(MB9) <- kprol_abn * (1 - Hf9) * PN * g1 * GCB9 +
-      kprol_abm * (1 - Hf9) * PM * g1 * ABM9 -
+    d/dt(MB9) <- kprol_abn * (1 - Hf9) * PN * f_differentiation_bcell_memory * GCB9 +
+      kprol_abm * (1 - Hf9) * PM * f_differentiation_bcell_memory * ABM9 -
       kact_mb * Ff9 * PM * MB9 - kdt_mb * MB9
-    d/dt(MB10) <- kprol_abn * (1 - Hf10) * PN * g1 * GCB10 +
-      kprol_abm * (1 - Hf10) * PM * g1 * ABM10 -
+    d/dt(MB10) <- kprol_abn * (1 - Hf10) * PN * f_differentiation_bcell_memory * GCB10 +
+      kprol_abm * (1 - Hf10) * PM * f_differentiation_bcell_memory * ABM10 -
       kact_mb * Ff10 * PM * MB10 - kdt_mb * MB10
-    d/dt(MB11) <- kprol_abn * (1 - Hf11) * PN * g1 * GCB11 +
-      kprol_abm * (1 - Hf11) * PM * g1 * ABM11 -
+    d/dt(MB11) <- kprol_abn * (1 - Hf11) * PN * f_differentiation_bcell_memory * GCB11 +
+      kprol_abm * (1 - Hf11) * PM * f_differentiation_bcell_memory * ABM11 -
       kact_mb * Ff11 * PM * MB11 - kdt_mb * MB11
-    d/dt(MB12) <- kprol_abn * (1 - Hf12) * PN * g1 * GCB12 +
-      kprol_abm * (1 - Hf12) * PM * g1 * ABM12 -
+    d/dt(MB12) <- kprol_abn * (1 - Hf12) * PN * f_differentiation_bcell_memory * GCB12 +
+      kprol_abm * (1 - Hf12) * PM * f_differentiation_bcell_memory * ABM12 -
       kact_mb * Ff12 * PM * MB12 - kdt_mb * MB12
-    d/dt(MB13) <- kprol_abn * (1 - Hf13) * PN * g1 * GCB13 +
-      kprol_abm * (1 - Hf13) * PM * g1 * ABM13 -
+    d/dt(MB13) <- kprol_abn * (1 - Hf13) * PN * f_differentiation_bcell_memory * GCB13 +
+      kprol_abm * (1 - Hf13) * PM * f_differentiation_bcell_memory * ABM13 -
       kact_mb * Ff13 * PM * MB13 - kdt_mb * MB13
-    d/dt(MB14) <- kprol_abn * (1 - Hf14) * PN * g1 * GCB14 +
-      kprol_abm * (1 - Hf14) * PM * g1 * ABM14 -
+    d/dt(MB14) <- kprol_abn * (1 - Hf14) * PN * f_differentiation_bcell_memory * GCB14 +
+      kprol_abm * (1 - Hf14) * PM * f_differentiation_bcell_memory * ABM14 -
       kact_mb * Ff14 * PM * MB14 - kdt_mb * MB14
-    d/dt(MB15) <- kprol_abn * (1 - Hf15) * PN * g1 * GCB15 +
-      kprol_abm * (1 - Hf15) * PM * g1 * ABM15 -
+    d/dt(MB15) <- kprol_abn * (1 - Hf15) * PN * f_differentiation_bcell_memory * GCB15 +
+      kprol_abm * (1 - Hf15) * PM * f_differentiation_bcell_memory * ABM15 -
       kact_mb * Ff15 * PM * MB15 - kdt_mb * MB15
-    d/dt(MB16) <- kprol_abn * (1 - Hf16) * PN * g1 * GCB16 +
-      kprol_abm * (1 - Hf16) * PM * g1 * ABM16 -
+    d/dt(MB16) <- kprol_abn * (1 - Hf16) * PN * f_differentiation_bcell_memory * GCB16 +
+      kprol_abm * (1 - Hf16) * PM * f_differentiation_bcell_memory * ABM16 -
       kact_mb * Ff16 * PM * MB16 - kdt_mb * MB16
-    d/dt(MB17) <- kprol_abn * (1 - Hf17) * PN * g1 * GCB17 +
-      kprol_abm * (1 - Hf17) * PM * g1 * ABM17 -
+    d/dt(MB17) <- kprol_abn * (1 - Hf17) * PN * f_differentiation_bcell_memory * GCB17 +
+      kprol_abm * (1 - Hf17) * PM * f_differentiation_bcell_memory * ABM17 -
       kact_mb * Ff17 * PM * MB17 - kdt_mb * MB17
     d/dt(ABM1) <- kact_mb * Gf1 * PM * MB1 +
       kprol_abm * Hf1 * PM * ABM1 - kdt_ab * ABM1
@@ -2216,107 +2216,107 @@ Dasti_2025_bnt162b2_qsp <- function() {
       kprol_abm * Hf16 * PM * ABM16 - kdt_ab * ABM16
     d/dt(ABM17) <- kact_mb * Gf17 * PM * MB17 +
       kprol_abm * Hf17 * PM * ABM17 - kdt_ab * ABM17
-    d/dt(SP1) <- kprol_abn * (1 - Hf1) * PN * g2 * GCB1 +
-      kprol_abm * (1 - Hf1) * PM * g2 * ABM1 -
+    d/dt(SP1) <- kprol_abn * (1 - Hf1) * PN * f_differentiation_plasma_short_lived * GCB1 +
+      kprol_abm * (1 - Hf1) * PM * f_differentiation_plasma_short_lived * ABM1 -
       (kdt_sp + kln2blpc) * SP1
-    d/dt(SP2) <- kprol_abn * (1 - Hf2) * PN * g2 * GCB2 +
-      kprol_abm * (1 - Hf2) * PM * g2 * ABM2 -
+    d/dt(SP2) <- kprol_abn * (1 - Hf2) * PN * f_differentiation_plasma_short_lived * GCB2 +
+      kprol_abm * (1 - Hf2) * PM * f_differentiation_plasma_short_lived * ABM2 -
       (kdt_sp + kln2blpc) * SP2
-    d/dt(SP3) <- kprol_abn * (1 - Hf3) * PN * g2 * GCB3 +
-      kprol_abm * (1 - Hf3) * PM * g2 * ABM3 -
+    d/dt(SP3) <- kprol_abn * (1 - Hf3) * PN * f_differentiation_plasma_short_lived * GCB3 +
+      kprol_abm * (1 - Hf3) * PM * f_differentiation_plasma_short_lived * ABM3 -
       (kdt_sp + kln2blpc) * SP3
-    d/dt(SP4) <- kprol_abn * (1 - Hf4) * PN * g2 * GCB4 +
-      kprol_abm * (1 - Hf4) * PM * g2 * ABM4 -
+    d/dt(SP4) <- kprol_abn * (1 - Hf4) * PN * f_differentiation_plasma_short_lived * GCB4 +
+      kprol_abm * (1 - Hf4) * PM * f_differentiation_plasma_short_lived * ABM4 -
       (kdt_sp + kln2blpc) * SP4
-    d/dt(SP5) <- kprol_abn * (1 - Hf5) * PN * g2 * GCB5 +
-      kprol_abm * (1 - Hf5) * PM * g2 * ABM5 -
+    d/dt(SP5) <- kprol_abn * (1 - Hf5) * PN * f_differentiation_plasma_short_lived * GCB5 +
+      kprol_abm * (1 - Hf5) * PM * f_differentiation_plasma_short_lived * ABM5 -
       (kdt_sp + kln2blpc) * SP5
-    d/dt(SP6) <- kprol_abn * (1 - Hf6) * PN * g2 * GCB6 +
-      kprol_abm * (1 - Hf6) * PM * g2 * ABM6 -
+    d/dt(SP6) <- kprol_abn * (1 - Hf6) * PN * f_differentiation_plasma_short_lived * GCB6 +
+      kprol_abm * (1 - Hf6) * PM * f_differentiation_plasma_short_lived * ABM6 -
       (kdt_sp + kln2blpc) * SP6
-    d/dt(SP7) <- kprol_abn * (1 - Hf7) * PN * g2 * GCB7 +
-      kprol_abm * (1 - Hf7) * PM * g2 * ABM7 -
+    d/dt(SP7) <- kprol_abn * (1 - Hf7) * PN * f_differentiation_plasma_short_lived * GCB7 +
+      kprol_abm * (1 - Hf7) * PM * f_differentiation_plasma_short_lived * ABM7 -
       (kdt_sp + kln2blpc) * SP7
-    d/dt(SP8) <- kprol_abn * (1 - Hf8) * PN * g2 * GCB8 +
-      kprol_abm * (1 - Hf8) * PM * g2 * ABM8 -
+    d/dt(SP8) <- kprol_abn * (1 - Hf8) * PN * f_differentiation_plasma_short_lived * GCB8 +
+      kprol_abm * (1 - Hf8) * PM * f_differentiation_plasma_short_lived * ABM8 -
       (kdt_sp + kln2blpc) * SP8
-    d/dt(SP9) <- kprol_abn * (1 - Hf9) * PN * g2 * GCB9 +
-      kprol_abm * (1 - Hf9) * PM * g2 * ABM9 -
+    d/dt(SP9) <- kprol_abn * (1 - Hf9) * PN * f_differentiation_plasma_short_lived * GCB9 +
+      kprol_abm * (1 - Hf9) * PM * f_differentiation_plasma_short_lived * ABM9 -
       (kdt_sp + kln2blpc) * SP9
-    d/dt(SP10) <- kprol_abn * (1 - Hf10) * PN * g2 * GCB10 +
-      kprol_abm * (1 - Hf10) * PM * g2 * ABM10 -
+    d/dt(SP10) <- kprol_abn * (1 - Hf10) * PN * f_differentiation_plasma_short_lived * GCB10 +
+      kprol_abm * (1 - Hf10) * PM * f_differentiation_plasma_short_lived * ABM10 -
       (kdt_sp + kln2blpc) * SP10
-    d/dt(SP11) <- kprol_abn * (1 - Hf11) * PN * g2 * GCB11 +
-      kprol_abm * (1 - Hf11) * PM * g2 * ABM11 -
+    d/dt(SP11) <- kprol_abn * (1 - Hf11) * PN * f_differentiation_plasma_short_lived * GCB11 +
+      kprol_abm * (1 - Hf11) * PM * f_differentiation_plasma_short_lived * ABM11 -
       (kdt_sp + kln2blpc) * SP11
-    d/dt(SP12) <- kprol_abn * (1 - Hf12) * PN * g2 * GCB12 +
-      kprol_abm * (1 - Hf12) * PM * g2 * ABM12 -
+    d/dt(SP12) <- kprol_abn * (1 - Hf12) * PN * f_differentiation_plasma_short_lived * GCB12 +
+      kprol_abm * (1 - Hf12) * PM * f_differentiation_plasma_short_lived * ABM12 -
       (kdt_sp + kln2blpc) * SP12
-    d/dt(SP13) <- kprol_abn * (1 - Hf13) * PN * g2 * GCB13 +
-      kprol_abm * (1 - Hf13) * PM * g2 * ABM13 -
+    d/dt(SP13) <- kprol_abn * (1 - Hf13) * PN * f_differentiation_plasma_short_lived * GCB13 +
+      kprol_abm * (1 - Hf13) * PM * f_differentiation_plasma_short_lived * ABM13 -
       (kdt_sp + kln2blpc) * SP13
-    d/dt(SP14) <- kprol_abn * (1 - Hf14) * PN * g2 * GCB14 +
-      kprol_abm * (1 - Hf14) * PM * g2 * ABM14 -
+    d/dt(SP14) <- kprol_abn * (1 - Hf14) * PN * f_differentiation_plasma_short_lived * GCB14 +
+      kprol_abm * (1 - Hf14) * PM * f_differentiation_plasma_short_lived * ABM14 -
       (kdt_sp + kln2blpc) * SP14
-    d/dt(SP15) <- kprol_abn * (1 - Hf15) * PN * g2 * GCB15 +
-      kprol_abm * (1 - Hf15) * PM * g2 * ABM15 -
+    d/dt(SP15) <- kprol_abn * (1 - Hf15) * PN * f_differentiation_plasma_short_lived * GCB15 +
+      kprol_abm * (1 - Hf15) * PM * f_differentiation_plasma_short_lived * ABM15 -
       (kdt_sp + kln2blpc) * SP15
-    d/dt(SP16) <- kprol_abn * (1 - Hf16) * PN * g2 * GCB16 +
-      kprol_abm * (1 - Hf16) * PM * g2 * ABM16 -
+    d/dt(SP16) <- kprol_abn * (1 - Hf16) * PN * f_differentiation_plasma_short_lived * GCB16 +
+      kprol_abm * (1 - Hf16) * PM * f_differentiation_plasma_short_lived * ABM16 -
       (kdt_sp + kln2blpc) * SP16
-    d/dt(SP17) <- kprol_abn * (1 - Hf17) * PN * g2 * GCB17 +
-      kprol_abm * (1 - Hf17) * PM * g2 * ABM17 -
+    d/dt(SP17) <- kprol_abn * (1 - Hf17) * PN * f_differentiation_plasma_short_lived * GCB17 +
+      kprol_abm * (1 - Hf17) * PM * f_differentiation_plasma_short_lived * ABM17 -
       (kdt_sp + kln2blpc) * SP17
-    d/dt(LP1) <- kprol_abn * (1 - Hf1) * PN * (1 - g1 - g2) * GCB1 +
-      kprol_abm * (1 - Hf1) * PM * (1 - g1 - g2) * ABM1 -
+    d/dt(LP1) <- kprol_abn * (1 - Hf1) * PN * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * GCB1 +
+      kprol_abm * (1 - Hf1) * PM * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * ABM1 -
       (kdt_lp + kln2blpc) * LP1
-    d/dt(LP2) <- kprol_abn * (1 - Hf2) * PN * (1 - g1 - g2) * GCB2 +
-      kprol_abm * (1 - Hf2) * PM * (1 - g1 - g2) * ABM2 -
+    d/dt(LP2) <- kprol_abn * (1 - Hf2) * PN * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * GCB2 +
+      kprol_abm * (1 - Hf2) * PM * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * ABM2 -
       (kdt_lp + kln2blpc) * LP2
-    d/dt(LP3) <- kprol_abn * (1 - Hf3) * PN * (1 - g1 - g2) * GCB3 +
-      kprol_abm * (1 - Hf3) * PM * (1 - g1 - g2) * ABM3 -
+    d/dt(LP3) <- kprol_abn * (1 - Hf3) * PN * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * GCB3 +
+      kprol_abm * (1 - Hf3) * PM * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * ABM3 -
       (kdt_lp + kln2blpc) * LP3
-    d/dt(LP4) <- kprol_abn * (1 - Hf4) * PN * (1 - g1 - g2) * GCB4 +
-      kprol_abm * (1 - Hf4) * PM * (1 - g1 - g2) * ABM4 -
+    d/dt(LP4) <- kprol_abn * (1 - Hf4) * PN * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * GCB4 +
+      kprol_abm * (1 - Hf4) * PM * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * ABM4 -
       (kdt_lp + kln2blpc) * LP4
-    d/dt(LP5) <- kprol_abn * (1 - Hf5) * PN * (1 - g1 - g2) * GCB5 +
-      kprol_abm * (1 - Hf5) * PM * (1 - g1 - g2) * ABM5 -
+    d/dt(LP5) <- kprol_abn * (1 - Hf5) * PN * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * GCB5 +
+      kprol_abm * (1 - Hf5) * PM * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * ABM5 -
       (kdt_lp + kln2blpc) * LP5
-    d/dt(LP6) <- kprol_abn * (1 - Hf6) * PN * (1 - g1 - g2) * GCB6 +
-      kprol_abm * (1 - Hf6) * PM * (1 - g1 - g2) * ABM6 -
+    d/dt(LP6) <- kprol_abn * (1 - Hf6) * PN * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * GCB6 +
+      kprol_abm * (1 - Hf6) * PM * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * ABM6 -
       (kdt_lp + kln2blpc) * LP6
-    d/dt(LP7) <- kprol_abn * (1 - Hf7) * PN * (1 - g1 - g2) * GCB7 +
-      kprol_abm * (1 - Hf7) * PM * (1 - g1 - g2) * ABM7 -
+    d/dt(LP7) <- kprol_abn * (1 - Hf7) * PN * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * GCB7 +
+      kprol_abm * (1 - Hf7) * PM * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * ABM7 -
       (kdt_lp + kln2blpc) * LP7
-    d/dt(LP8) <- kprol_abn * (1 - Hf8) * PN * (1 - g1 - g2) * GCB8 +
-      kprol_abm * (1 - Hf8) * PM * (1 - g1 - g2) * ABM8 -
+    d/dt(LP8) <- kprol_abn * (1 - Hf8) * PN * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * GCB8 +
+      kprol_abm * (1 - Hf8) * PM * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * ABM8 -
       (kdt_lp + kln2blpc) * LP8
-    d/dt(LP9) <- kprol_abn * (1 - Hf9) * PN * (1 - g1 - g2) * GCB9 +
-      kprol_abm * (1 - Hf9) * PM * (1 - g1 - g2) * ABM9 -
+    d/dt(LP9) <- kprol_abn * (1 - Hf9) * PN * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * GCB9 +
+      kprol_abm * (1 - Hf9) * PM * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * ABM9 -
       (kdt_lp + kln2blpc) * LP9
-    d/dt(LP10) <- kprol_abn * (1 - Hf10) * PN * (1 - g1 - g2) * GCB10 +
-      kprol_abm * (1 - Hf10) * PM * (1 - g1 - g2) * ABM10 -
+    d/dt(LP10) <- kprol_abn * (1 - Hf10) * PN * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * GCB10 +
+      kprol_abm * (1 - Hf10) * PM * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * ABM10 -
       (kdt_lp + kln2blpc) * LP10
-    d/dt(LP11) <- kprol_abn * (1 - Hf11) * PN * (1 - g1 - g2) * GCB11 +
-      kprol_abm * (1 - Hf11) * PM * (1 - g1 - g2) * ABM11 -
+    d/dt(LP11) <- kprol_abn * (1 - Hf11) * PN * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * GCB11 +
+      kprol_abm * (1 - Hf11) * PM * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * ABM11 -
       (kdt_lp + kln2blpc) * LP11
-    d/dt(LP12) <- kprol_abn * (1 - Hf12) * PN * (1 - g1 - g2) * GCB12 +
-      kprol_abm * (1 - Hf12) * PM * (1 - g1 - g2) * ABM12 -
+    d/dt(LP12) <- kprol_abn * (1 - Hf12) * PN * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * GCB12 +
+      kprol_abm * (1 - Hf12) * PM * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * ABM12 -
       (kdt_lp + kln2blpc) * LP12
-    d/dt(LP13) <- kprol_abn * (1 - Hf13) * PN * (1 - g1 - g2) * GCB13 +
-      kprol_abm * (1 - Hf13) * PM * (1 - g1 - g2) * ABM13 -
+    d/dt(LP13) <- kprol_abn * (1 - Hf13) * PN * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * GCB13 +
+      kprol_abm * (1 - Hf13) * PM * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * ABM13 -
       (kdt_lp + kln2blpc) * LP13
-    d/dt(LP14) <- kprol_abn * (1 - Hf14) * PN * (1 - g1 - g2) * GCB14 +
-      kprol_abm * (1 - Hf14) * PM * (1 - g1 - g2) * ABM14 -
+    d/dt(LP14) <- kprol_abn * (1 - Hf14) * PN * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * GCB14 +
+      kprol_abm * (1 - Hf14) * PM * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * ABM14 -
       (kdt_lp + kln2blpc) * LP14
-    d/dt(LP15) <- kprol_abn * (1 - Hf15) * PN * (1 - g1 - g2) * GCB15 +
-      kprol_abm * (1 - Hf15) * PM * (1 - g1 - g2) * ABM15 -
+    d/dt(LP15) <- kprol_abn * (1 - Hf15) * PN * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * GCB15 +
+      kprol_abm * (1 - Hf15) * PM * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * ABM15 -
       (kdt_lp + kln2blpc) * LP15
-    d/dt(LP16) <- kprol_abn * (1 - Hf16) * PN * (1 - g1 - g2) * GCB16 +
-      kprol_abm * (1 - Hf16) * PM * (1 - g1 - g2) * ABM16 -
+    d/dt(LP16) <- kprol_abn * (1 - Hf16) * PN * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * GCB16 +
+      kprol_abm * (1 - Hf16) * PM * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * ABM16 -
       (kdt_lp + kln2blpc) * LP16
-    d/dt(LP17) <- kprol_abn * (1 - Hf17) * PN * (1 - g1 - g2) * GCB17 +
-      kprol_abm * (1 - Hf17) * PM * (1 - g1 - g2) * ABM17 -
+    d/dt(LP17) <- kprol_abn * (1 - Hf17) * PN * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * GCB17 +
+      kprol_abm * (1 - Hf17) * PM * (1 - f_differentiation_bcell_memory - f_differentiation_plasma_short_lived) * ABM17 -
       (kdt_lp + kln2blpc) * LP17
 
     # ==== Blood: innate populations (SI eqs. 60-63) ===================

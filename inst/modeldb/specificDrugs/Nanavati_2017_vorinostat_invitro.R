@@ -3,10 +3,7 @@ Nanavati_2017_vorinostat_invitro <- function() {
   reference <- "Nanavati C, Ruszaj D, Mager DE. Cell Signaling Model Connects Vorinostat Pharmacokinetics and Tumor Growth Response in Multiple Myeloma Xenografts. CPT Pharmacometrics Syst Pharmacol. 2017;6(11):756-764. doi:10.1002/psp4.12246"
   vignette <- "Nanavati_2017_vorinostat"
 
-  paper_specific_parameters <- c(
-    "gamma_clparp",
-    "gamma_mp53"
-  )
+  paper_specific_parameters <- c("gamma_clparp", "gamma_mp53", "gamma_p21_transit")
 
   units <- list(
     time = "h",
@@ -163,7 +160,7 @@ Nanavati_2017_vorinostat_invitro <- function() {
     lkinhib_mp53 <- log(0.202); label("Linear vorinostat inhibition coefficient of mutant p53 production I_mp53 (1/uM)") # Table 1 'Imp53' 0.202 uM-1 (CV 5.22%); ADAPT5 code stm_p53
 
     # Power coefficients (Table 1)
-    gamma_p21 <- 0.609; label("Power coefficient on the p21 transit signal gamma_p21 (unitless)") # Table 1 'gamma p21' 0.609 (CV 1.06%); ADAPT5 code gamma
+    gamma_p21_transit <- 0.609; label("Power coefficient on the p21 transit signal gamma_p21 (unitless)") # Table 1 'gamma p21' 0.609 (CV 1.06%); ADAPT5 code gamma
     gamma_clparp <- 0.241; label("Power coefficient on the cleaved PARP transit signal gamma_cl.PARP (unitless)") # Table 1 'gamma cl.PARP' 0.241 (CV 6.44%); ADAPT5 code gparp
     gamma_mp53 <- fixed(5.00); label("Power coefficient on the mutant p53 transit signal gamma_mp53 (unitless)") # Table 1 'gamma mp53' 5.00, CV 'N/A' (not estimated); ADAPT5 code gamma_p53
 
@@ -195,7 +192,7 @@ Nanavati_2017_vorinostat_invitro <- function() {
     # signal entering p21.
     d/dt(p21_tr1) <- ktr_p21 * (1 + emax_p21 * cv / (ec50_p21 + cv)) / p21 - ktr_p21 * p21_tr1
     d/dt(p21_tr2) <- ktr_p21 * p21_tr1 - ktr_p21 * p21_tr2
-    d/dt(p21) <- ktr_p21 * p21_tr2^gamma_p21 - ktr_p21 * p21
+    d/dt(p21) <- ktr_p21 * p21_tr2^gamma_p21_transit - ktr_p21 * p21
 
     # Eqs 4-5: phosphorylated NF-kB, linear stimulation by vorinostat
     d/dt(pnfkb_tr) <- ktr_pnfkb * (1 + slope_pnfkb * cv) - ktr_pnfkb * pnfkb_tr

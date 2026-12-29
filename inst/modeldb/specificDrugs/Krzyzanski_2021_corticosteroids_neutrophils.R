@@ -59,7 +59,7 @@ Krzyzanski_2021_corticosteroids_neutrophils <- function() {
   )
 
   paper_specific_parameters <- c(
-    "a2",
+    "e0_anc_fourier_cos2",
     "lcosine_coefficient"
   )
 
@@ -175,7 +175,7 @@ Krzyzanski_2021_corticosteroids_neutrophils <- function() {
     label("Cosine coefficient of 24-h ANC baseline harmonic a1ANC (cells/uL)") # Table 3 'a1ANC' = 112 (RSE 28.3%)
     lsine_coefficient <- log(178)
     label("Sine coefficient of 24-h ANC baseline harmonic b1ANC (cells/uL)") # Table 3 'b1ANC' = 178 (RSE 21.1%)
-    a2 <- -237
+    e0_anc_fourier_cos2 <- -237
     label("Cosine coefficient of 12-h ANC baseline harmonic a2ANC (cells/uL)") # Table 3 'a2ANC' = -237 (RSE 11.1%); negative, kept linear
     b2 <- -59.7
     label("Sine coefficient of 12-h ANC baseline harmonic b2ANC (cells/uL)") # Table 3 'b2ANC' = -59.7 (RSE 53.3%); negative, kept linear
@@ -194,7 +194,7 @@ Krzyzanski_2021_corticosteroids_neutrophils <- function() {
     # IIV variance for b1ANC was fixed at 0 (Table 3 '0*') and is omitted.
     etala0 ~ 0.0277 # Table 3 'a0ANC' IIV omega^2 = 0.0277 (RSE 27.0%, 16.6% CV)
     etalcosine_coefficient ~ 0.581 # Table 3 'a1ANC' IIV omega^2 = 0.581 (RSE 50.8%, 76.2% CV)
-    etaa2 ~ 0.135 # Table 3 'a2ANC' IIV omega^2 = 0.135 (RSE 58.0%, 37.7% CV); applied multiplicatively as a2 * exp(etaa2)
+    etae0_anc_fourier_cos2 ~ 0.135 # Table 3 'a2ANC' IIV omega^2 = 0.135 (RSE 58.0%, 37.7% CV); applied multiplicatively as a2 * exp(etaa2)
     etab2 ~ 1.12 # Table 3 'b2ANC' IIV omega^2 = 1.12 (RSE 51.0%, 103% CV); applied multiplicatively as b2 * exp(etab2)
     etalkout ~ 0.0316 # Table 3 'koutANC' IIV omega^2 = 0.0316 (RSE 41.8%, 17.8% CV)
     etalsc50_dex ~ 0.156 # Table 3 'SC50ANCDEX' IIV omega^2 = 0.156 (RSE 55.6%, 39.5% CV)
@@ -246,7 +246,7 @@ Krzyzanski_2021_corticosteroids_neutrophils <- function() {
     a0 <- exp(la0 + etala0 + iov_a0)
     cosine_coefficient <- exp(lcosine_coefficient + etalcosine_coefficient)
     sine_coefficient <- exp(lsine_coefficient + iov_b1)
-    a2_i <- a2 * exp(etaa2)
+    a2_i <- e0_anc_fourier_cos2 * exp(etae0_anc_fourier_cos2)
     b2_i <- b2 * exp(etab2)
     kout <- exp(lkout + etalkout)
     sc50_dex <- exp(lsc50_dex + etalsc50_dex)

@@ -54,7 +54,7 @@ Kosinsky_2022_camostat_invitro <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lki")
+  paper_specific_parameters <- c("lki_inact_tmprss2")
 
   compartmentData <- list(
     target = list(
@@ -94,7 +94,7 @@ Kosinsky_2022_camostat_invitro <- function() {
     #   dSPi/dt =  kcat*SP*C/(C+ki) - kdis*SPi,  SP(0)=1, SPi(0)=0.
     # Viral entry (Equation 4): 100% * SP^h / (SP^h + ki50^h).
     # ---------------------------------------------------------------------
-    lki <- log(45638.51)
+    lki_inact_tmprss2 <- log(45638.51)
     label("FOY-251 TMPRSS2 half-saturation / inhibition constant ki (nM)") # Table 2 Ki = 45638.51 nM (= 45.6 uM; RSE 7.46%)
     kcat <- fixed(400)
     label("FOY-251 covalent-binding catalytic rate kcat (1/h)") # Table 2 kcat = 400 (fixed)
@@ -117,7 +117,7 @@ Kosinsky_2022_camostat_invitro <- function() {
 
   model({
     # PD constants.
-    ki <- exp(lki)
+    ki_inact_tmprss2 <- exp(lki_inact_tmprss2)
     ksp <- exp(lki50)
 
     # Applied FOY-251 concentration in the assay well (nM), static during
@@ -126,7 +126,7 @@ Kosinsky_2022_camostat_invitro <- function() {
 
     # TMPRSS2 covalent inhibition without turnover (Equation 3). target and
     # complex are relative to baseline enzyme activity (target(0) = 1).
-    bind <- kcat * target * cfoy / (cfoy + ki)
+    bind <- kcat * target * cfoy / (cfoy + ki_inact_tmprss2)
     d/dt(target) <- -bind + kdis * complex
     d/dt(complex) <- bind - kdis * complex
     target(0) <- 1

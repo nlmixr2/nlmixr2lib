@@ -304,7 +304,7 @@ every production and loss flux must cancel.
 ```{r mass-balance}
 p <- setNames(m_il33$iniDf$est, m_il33$iniDf$name)
 VP <- exp(p[["lvc"]])
-VS <- p[["vs"]]
+VS <- p[["v_soa"]]
 koff_st2 <- p[["kon_st2"]] * p[["kd_st2"]]
 IL33p0 <- p[["il33p0"]]
 IL33s0 <- p[["il33s0"]]

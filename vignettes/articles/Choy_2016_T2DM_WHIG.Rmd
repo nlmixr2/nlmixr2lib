@@ -27,7 +27,7 @@ The WHIG model is a semi-mechanistic disease-progression model for type 2 diabet
 
 * **Weight**: turnover compartment with half-life `t_half_wgt = 96.9 days`. The input is multiplicatively driven by a normalised net effect `EFW`, which equals 1 at `t = 0` and combines a diet+exercise step for `t > 0`, a placebo step for `t > tTRT = 42 days`, and a linear-in-time counter-effect representing waning adherence.
 * **Insulin sensitivity**: baseline `IS_baseline = 1 / (1 + exp(is0))`; weight loss (`dWGT = BLWT - WGT > 0`) linearly raises sensitivity through `EFS = 1 + scaleefs * dWGT`.
-* **beta-cell function**: baseline `B_baseline = 1 / (1 + exp(b0))`; logistic decline over time on the logit scale (`rb` logits/year). A composite empirical treatment effect `EFB = 1 + EFBD` (power-logistic rise `EFBI = efbmax / (1 + (t / tTRT)^sefbi)` followed by power-logistic decline `EFBD = EFBI / (1 + (t / efb50)^sefbd)`, Eqs. 8-10) multiplies the natural beta-cell function during the first ~300 days.
+* **beta-cell function**: baseline `B_baseline = 1 / (1 + exp(b0))`; logistic decline over time on the logit scale (`slope_beta_cell_function` logits/year). A composite empirical treatment effect `EFB = 1 + EFBD` (power-logistic rise `EFBI = efbmax / (1 + (t / tTRT)^sefbi)` followed by power-logistic decline `EFBD = EFBI / (1 + (t / efb50)^sefbd)`, Eqs. 8-10) multiplies the natural beta-cell function during the first ~300 days.
 * **FSI-FPG homeostasis**: at quasi-steady state (Choy 2016 Supplementary Appendix S1), FSI is the positive root of the quadratic `FSI^2 + b * FSI + c = 0` with `b = 3.5 * Beff * 7.8` and `c = -Beff * 7.8 * 35.1 / IS`, using the HOMA constants `KinFSI/KoutFSI = 7.8` and `KinFPG/KoutFPG = 35.1`; FPG then follows algebraically as `35.1 / (IS * FSI)`.
 * **HbA1c**: three transit compartments with shared rate constant `3 / MTT`. Production enters compartment 1 as `kin_hba1c * FPG + ppg_eff`, where `ppg_eff` is scaled by `scaleppg` for `t > 0`. Total HbA1c is the sum of all three transit compartments.
 * **Interindividual and residual variability**: full `BLOCK(10)` variance-covariance matrix across `(EFBMAX, B0, RB, IS0, PPG, SCALEIS, BLWT, EFDE, EFP, EFUP)` plus independent IIV on `EFB50`, log-normal (transform-both-sides) residual errors on all four biomarkers, correlated `BLOCK(2)` IIV on FSI and FPG residual SDs, and independent IIV on HbA1c residual SD (Choy 2016 Supplementary Appendix S2 and NONMEM control stream).
@@ -55,7 +55,7 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `is0`                           | 1.1 (RSE 4.3%)                      | Choy 2016, Table 1                                   |
 | `lscaleefs` (exp)               | 0.0514 1/kg (RSE 11.9%)             | Choy 2016, Table 1                                   |
 | `b0`                            | -0.446 (RSE 25.1%)                  | Choy 2016, Table 1                                   |
-| `rb`                            | 0.209 logits/year (RSE 34.9%)       | Choy 2016, Table 1                                   |
+| `slope_beta_cell_function`                            | 0.209 logits/year (RSE 34.9%)       | Choy 2016, Table 1                                   |
 | `lefbmax` (exp -> `efbmax`)     | 0.171 (RSE 12.4%)                   | Choy 2016, Table 1                                   |
 | `sefbi`                         | -3.69 (RSE 25.9%)                   | Choy 2016, Table 1                                   |
 | `sefbd`                         | 8.05 (RSE 28.0%)                    | Choy 2016, Table 1                                   |
@@ -263,7 +263,7 @@ mod_ss <- mod_tv |>
   rxode2::ini(efde = 0) |>
   rxode2::ini(efp  = 0) |>
   rxode2::ini(efup = 0) |>
-  rxode2::ini(rb   = 0) |>
+  rxode2::ini(slope_beta_cell_function   = 0) |>
   rxode2::ini(lefbmax = log(1e-12)) |>
   rxode2::ini(scaleppg = 1)
 

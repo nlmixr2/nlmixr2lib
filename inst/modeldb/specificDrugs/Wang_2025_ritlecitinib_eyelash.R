@@ -43,11 +43,11 @@ Wang_2025_ritlecitinib_eyelash <- function() {
   # error model since these parameters do not need to be constrained to
   # positivity"), so the canonical `etal<name>` + `l<name>` log-normal pairing
   # does not apply. Same pattern as `Huh_2024_ritlecitinib`'s `etapmax`.
-  paper_specific_etas <- c("etab1", "etapmax")
+  paper_specific_etas <- c("etacut_score_le2", "etapmax")
 
   # The single state is the dimensionless drug-effect latent variable A_drug
   # of Wang 2025 Eq 6-8, starting at its untreated steady state kin/kout = 1.
-  paper_specific_parameters <- c("b1")
+  paper_specific_parameters <- c("cut_score_le2")
 
   compartmentData <- list(
     effect = list(
@@ -140,7 +140,7 @@ Wang_2025_ritlecitinib_eyelash <- function() {
     # the half-life with log(2)/(168 * THETA(6)).
     # ================================================================
 
-    b1 <- 7.31
+    cut_score_le2 <- 7.31
     label("Probit-scale cut-off of P(ELA <= 2) in males, the baseline parameter B1 (unitless)")
     # Table 4 'Baseline (B1)' = 7.31 (95% CI 6.74, 7.89; SIR median 7.29).
 
@@ -152,7 +152,7 @@ Wang_2025_ritlecitinib_eyelash <- function() {
     label("Log of the probit-scale gap between the P(ELA <= 1) and P(ELA <= 0) cut-offs; B3 = exp(lb3) = 3.25 (unitless)")
     # Table 4 'Difference in baselines for score 2 and score 1 (B3)' = 1.18 (95% CI 1.12, 1.23; SIR median 1.18); control stream B3 = EXP(THETA(3)).
 
-    cov_sexf_b1 <- -1.19
+    cov_sexf_cut_score_le2 <- -1.19
     label("Additive shift in B1 for female participants; probit scale (unitless)")
     # Table 4 'Effect of Female on B1' = -1.19 (95% CI -1.77, -0.610; SIR median -1.18); control stream IF(SEX.EQ.2) SEXB1 = THETA(8).
 
@@ -180,14 +180,14 @@ Wang_2025_ritlecitinib_eyelash <- function() {
     # Inter-individual variability (Table 4; variances). B1 and Pmax are
     # additive on the probit scale, Emax is exponential.
     # ================================================================
-    etab1 ~ 9.05 # Table 4 'omega2 B1' = 9.05 (95% CI 7.36, 10.7); shrinkage 16.1%
+    etacut_score_le2 ~ 9.05 # Table 4 'omega2 B1' = 9.05 (95% CI 7.36, 10.7); shrinkage 16.1%
     etapmax ~ 12.9 # Table 4 'omega2 Pmax' = 12.9 (95% CI 7.63, 18.3); shrinkage 42.5%
     etalemax ~ 0.408 # Table 4 'omega2 Emax' = 0.408 (95% CI 0.285, 0.531); shrinkage 40.0%
   })
 
   model({
     # --- Individual parameters ----------------------------------------
-    b1_i <- b1 + cov_sexf_b1 * SEXF + etab1
+    b1_i <- cut_score_le2 + cov_sexf_cut_score_le2 * SEXF + etacut_score_le2
     b2 <- exp(lb2)
     b3 <- exp(lb3)
     pmax_i <- pmax + etapmax

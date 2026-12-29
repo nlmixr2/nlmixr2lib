@@ -40,10 +40,7 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
   # entry (vp_small_intestine / vp_large_intestine resolve the two segments,
   # which Tsai 2022 lumps); its interstitium uses the registered is_gut form.
   paper_specific_compartments <- c("vp_gut")
-  paper_specific_parameters <- c(
-    "ki",
-    "l_lymph"
-  )
+  paper_specific_parameters <- c("ki_proliferation_cart", "l_lymph", "k_proliferation_cart")
 
   compartmentData <- list(
     a_arterial = list(analyte = "CAR T cells", units = "cells", specimen = "whole blood", verified = TRUE),
@@ -201,9 +198,9 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
     # ---------------------------------------------------------------------
     kgrow <- fixed(0.00385)
     label("Exponential tumor growth rate constant; k_g (1/h)") # Table S3 k_g = 0.00385 1/hr, pleural tumor parameter
-    kpro <- fixed(0.115)
+    k_proliferation_cart <- fixed(0.115)
     label("Maximum CAR T proliferation rate constant; k_pro (1/h)") # Table S3 k_pro = 0.115 1/hr, pleural tumor parameter
-    ki <- fixed(3.84e7)
+    ki_proliferation_cart <- fixed(3.84e7)
     label("Tumor cell number giving 50 percent inhibition of k_pro; KI (cells)") # Table S3 KI = 3.84 x 10^7 cells, pleural tumor parameter
     kkill <- fixed(0.1466)
     label("Tumor cell killing rate constant per CAR T - tumor cell complex; k_kill (1/h)") # Table S3 'assumed twice as pleural tumor' and Methods (twofold higher): 2 x 0.0733; Table S3 prints the pleural 0.0733
@@ -256,7 +253,7 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
 
     # CAR T - tumor cell binding on free antigen copies in the tumor interstitium
     binding <- kon_cell * is_tumor * (tumor - complex) * r_taa / vi_tumor
-    proliferation <- kpro / (1 + tumor / ki) * complex
+    proliferation <- k_proliferation_cart / (1 + tumor / ki_proliferation_cart) * complex
 
     d/dt(a_arterial) <- c_lung_vas * q_blood - c_arterial * (q_liver_ha + q_gut + q_spleen + q_other)
     d/dt(a_venous) <- c_other_vas * (q_other - q_lymph_other) + c_lnode * l_lymph +

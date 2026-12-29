@@ -85,7 +85,7 @@ their units.
 | `lp1` (`P_1`) | `log(4.84)` (`4.84`) | `unitless` | Table 3 (Case 2 final); Table 2 Case 1 uses `4.97` |
 | `lp2` (`P_2`) | `log(0.96)` (`0.96`) | `unitless` | Table 3 (Case 2 final); Table 2 Case 1 fixes `1.00` |
 | `lp3` (`P_3`) | `log(0.111)` (`0.111`) | `unitless` | Table 3 (Case 2 final); Table 2 Case 1 uses `0.102` |
-| `lk3` (`K_3`) | `log(0.043)` (`0.043`) | `cm/h` | Table 3 (Case 2 final); Table 2 Case 1 uses `0.054` |
+| `lperm_rs_rc` (`K_3`) | `log(0.043)` (`0.043`) | `cm/h` | Table 3 (Case 2 final); Table 2 Case 1 uses `0.054` |
 | `d_rs` (`D_RS`) | `fixed(1.80e-3)` | `cm^2/h` | Tables 2 and 3 (measured in ref 9) |
 | `area_exp` (`A`) | `fixed(0.64)` | `cm^2` | Section 2.1 (orifice diameter 0.9 cm, area 0.64 cm^2) |
 | `v_donor` (`V_DC`) | `fixed(1.0)` | `cm^3` | Section 2.1 (1 mL donor chamber) |
@@ -129,7 +129,7 @@ mod_case1 <- mod_case2 |>
     lp1 = log(4.97),
     lp2 = fixed(log(1.00)),
     lp3 = log(0.102),
-    lk3 = log(0.054)
+    lperm_rs_rc = log(0.054)
   )
 
 t_grid <- sort(unique(c(seq(0, 51.5, by = 0.25), 51.5)))

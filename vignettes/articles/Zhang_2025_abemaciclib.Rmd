@@ -101,7 +101,7 @@ table below collects them.
 | `kd6_*` (CDK6) | 8.2 / 1.3 / 2.7 / 1.9 nmol/L | Table 1, "Kd (nM) for CDK4/6" row, second of each pair |
 | `koff` | 6.0 /h (published 0.10 /min) | Table 1, `koff` row |
 | `cdk0` | 100 nmol/L (published 0.1 uM) | Methods 2.1, "The starting expression of CDK4/6 (CDK4/6_0) was set at default 0.1 uM" |
-| `krb` / `kto` / `khh` / `kel_pc` | 0.16 / 0.14 / 0.21 / 0.05 /h | Table 1, biomarker block |
+| `k_precursor_prb` / `kto` / `khh` / `kel_pc` | 0.16 / 0.14 / 0.21 / 0.05 /h | Table 1, biomarker block |
 | `prb0` | 1 (scale factor) | Eq 7; no numeric value published -- see "Assumptions and deviations" |
 
 ## Units table (dimensional analysis)
@@ -123,7 +123,7 @@ is nmol/L.
 | `koff * complex` | `(1/h) * (nmol/L)` = nmol/L/h | matches |
 | `occ*` | percent | `100 * (cdk0 - free) / cdk0`, nmol/L cancels |
 | `co` | unitless fraction | `occ / 100` |
-| `krb`, `kto`, `khh`, `kel_pc` | 1/h | Table 1; `kel` is printed without units but must be 1/h because Eq 7 adds it to `kpRB` |
+| `k_precursor_prb`, `kto`, `khh`, `kel_pc` | 1/h | Table 1; `kel` is printed without units but must be 1/h because Eq 7 adds it to `kpRB` |
 | `kin` | 1/h | `prb0` (unitless) x (1/h) |
 | `precursor`, `prb`, `topo2a` | fraction of untreated baseline | `kin - kel*PC - krb*PC*(1-CO)`: (1/h) throughout, matches `d/dt(state)` |
 
@@ -383,8 +383,8 @@ plateaus must **coincide**, and each is a specific function of `CO`.
 
 ```{r analytic-biomarker}
 biomarker_plateau <- function(co) {
-  100 * (1 - co) * (th[["kel_pc"]] + th[["krb"]]) /
-    (th[["kel_pc"]] + th[["krb"]] * (1 - co))
+  100 * (1 - co) * (th[["kel_pc"]] + th[["k_precursor_prb"]]) /
+    (th[["kel_pc"]] + th[["k_precursor_prb"]] * (1 - co))
 }
 
 co_200  <- ana[["occCdk6Csf"]] / 100          # the model's CO driver: CSF CDK6
@@ -695,7 +695,7 @@ co_candidates <- tibble::tibble(
 # plateau formula on Zhang 2025 Figure 3's predicted plateaus.
 co_from_plateau <- function(pct) {
   y <- pct / 100
-  k <- th[["kel_pc"]]; r <- th[["krb"]]
+  k <- th[["kel_pc"]]; r <- th[["k_precursor_prb"]]
   # y = (1-co)(k+r) / (k + r(1-co))  ->  solve for co
   u <- y * k / ((k + r) - y * r)     # u = 1 - co
   1 - u

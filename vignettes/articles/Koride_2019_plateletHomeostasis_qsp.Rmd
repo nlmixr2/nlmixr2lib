@@ -88,7 +88,7 @@ JAK-inhibitor attenuation is Eq. 2). The table below collects the key origins.
 |----------------------|--------------|-----------------|
 | `d/dt(MB)` ... `d/dt(IL6)` (12 ODEs) | hyperbolic feedback forms | Supplement, "Model species description and related equations"; Eq. 1 (MB) |
 | JAK-inhibitor attenuation `X * IC50/(IC50 + CP_NGML)` | n/a | Main text Eq. 2 |
-| Systems parameters (`basalT`, `kPJ1`, `kPJ2`, `kMB`, `gMK`, `kd`, `PMK`, `dPaging`, ...) | Table S1 values | Supplementary Table S1 |
+| Systems parameters (`basalT`, `kPJ1`, `kPJ2`, `kMB`, `gMK`, `k_differentiation_megakaryocyte`, `PMK`, `dPaging`, ...) | Table S1 values | Supplementary Table S1 |
 | Fixed Hill coefficients `beta`, `gamma`, `delta`, `eps` = 2 | 2 | Table S1 ("Fixed"); Supplement |
 | `alpha` (MB-via-TPO Hill) | 1 | Table S1 ("Fit"); = 6 gives the oscillatory regime |
 | Initial conditions (MB..IL6) | Table S1 "Initial Values" | Supplementary Table S1 |

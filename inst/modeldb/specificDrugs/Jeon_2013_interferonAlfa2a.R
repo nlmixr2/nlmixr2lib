@@ -81,6 +81,8 @@ Jeon_2013_interferonAlfa2a <- function() {
     notes = "Randomized, double-blind, active-controlled, dose-escalation Phase I clinical study; PK sampling at pre-dose and 0.75, 1.5, 3, 6, 8, 10, 12, 18, 24, 30, 36, 48, 60, 72, 96, 120, 144, 168, 192 h post-injection; PD (neopterin) sampling at pre-dose and 3, 8, 12, 18, 24, 36, 48, 72, 96, 120, 144, 168, 192, 264 h post-injection. Demographics summarised in Jeon 2013 Table 1; only the four SR-IFN-alpha groups (n = 24) contributed to the PK-PD model."
   )
 
+  paper_specific_parameters <- c("lk_ec50_increase")
+
   ini({
     # ---------------------------------------------------------------
     # PK STRUCTURAL PARAMETERS - Jeon 2013 Table 4, "Pharmacokinetics" rows
@@ -100,7 +102,7 @@ Jeon_2013_interferonAlfa2a <- function() {
     lemax <- log(16.1)   ; label("Maximum stimulatory effect on neopterin production EMAX; multiplier on Kin (unitless)") # Jeon 2013 Table 4: EMAX = 16.1
     lga   <- log(1.24)   ; label("Hill coefficient GA on the sigmoid stimulation function (unitless)")                  # Jeon 2013 Table 4: GA = 1.24
     lca   <- log(405)    ; label("Coefficient CA in EC50(t) = ECB * (1 + CA * (1 - exp(-CB*t))) (unitless)")            # Jeon 2013 Table 4: CA = 405
-    lcb   <- log(0.0068) ; label("Coefficient CB in EC50(t) = ECB * (1 + CA * (1 - exp(-CB*t))) (1/h)")                 # Jeon 2013 Table 4: CB = 0.0068 1/h
+    lk_ec50_increase   <- log(0.0068) ; label("Coefficient CB in EC50(t) = ECB * (1 + CA * (1 - exp(-CB*t))) (1/h)")                 # Jeon 2013 Table 4: CB = 0.0068 1/h
     lecb  <- log(2.17)   ; label("Baseline of EC50 ECB (pg/mL)")                                                        # Jeon 2013 Table 4: ECB = 2.17 (same units as Cc, pg/mL)
     lmtt  <- log(14.6)   ; label("Mean transit time MTT (h)")                                                           # Jeon 2013 Table 4: MTT = 14.6 h
 
@@ -131,7 +133,7 @@ Jeon_2013_interferonAlfa2a <- function() {
     #   omega^2_ECB  = log(0.2131^2 + 1) = 0.04441
     #   omega^2_MTT  = log(0.1336^2 + 1) = 0.01769
     etalrbase ~ log(1 + 0.1385^2)  # Jeon 2013 Table 4: omega_BASE = 13.85%
-    etalcb   ~ log(1 + 0.5731^2)  # Jeon 2013 Table 4: omega_CB = 57.31%
+    etalk_ec50_increase   ~ log(1 + 0.5731^2)  # Jeon 2013 Table 4: omega_CB = 57.31%
     etalga   ~ log(1 + 0.1351^2)  # Jeon 2013 Table 4: omega_GA = 13.51%
     etalecb  ~ log(1 + 0.2131^2)  # Jeon 2013 Table 4: omega_ECB = 21.31%
     etalmtt  ~ log(1 + 0.1336^2)  # Jeon 2013 Table 4: omega_MTT = 13.36%
@@ -188,7 +190,7 @@ Jeon_2013_interferonAlfa2a <- function() {
     emax <- exp(lemax)
     ga   <- exp(lga   + etalga)
     ca   <- exp(lca)
-    cb   <- exp(lcb   + etalcb)
+    k_ec50_increase   <- exp(lk_ec50_increase   + etalk_ec50_increase)
     ecb  <- exp(lecb  + etalecb)
     mtt  <- exp(lmtt  + etalmtt)
 
@@ -206,7 +208,7 @@ Jeon_2013_interferonAlfa2a <- function() {
     # CDF-of-exponential shape that raises EC50 from ECB at t = 0 toward
     # an asymptote of ECB * (1 + CA) as t -> infinity.
     # ---------------------------------------------------------------
-    ec50t <- ecb * (1 + ca * (1 - exp(-cb * t)))
+    ec50t <- ecb * (1 + ca * (1 - exp(-k_ec50_increase * t)))
 
     # ---------------------------------------------------------------
     # ODE system

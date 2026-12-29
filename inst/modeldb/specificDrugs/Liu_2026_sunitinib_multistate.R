@@ -39,10 +39,12 @@ Liu_2026_sunitinib_multistate <- function() {
     "s_death"
   )
   paper_specific_parameters <- c(
-    "lk15",
+    "lk_s_disc_other",
     "lk46",
     "lscale12",
-    "lshape12"
+    "lshape12",
+    "lk_s_response_s_progression",
+    "lk_s_response_s_disc_ae"
   )
 
   units <- list(
@@ -225,13 +227,13 @@ Liu_2026_sunitinib_multistate <- function() {
     label("Log Weibull shape of the hazard stable -> response, time since the first dose (unitless)") # Table S4 'Time since treatment initiation on lambda12' 0.844 (RSE 11.5%)
     lk13 <- log(0.00725)
     label("Log hazard stable -> progression lambda13 (1/week)") # Table S4 lambda13 0.00725 (RSE 30.5%)
-    lk23 <- log(0.0171)
+    lk_s_response_s_progression <- log(0.0171)
     label("Log hazard response -> progression lambda23 (1/week)") # Table S4 lambda23 0.0171 (RSE 13.5%)
     lk14 <- log(0.00758)
     label("Log hazard stable -> discontinuation due to AEs lambda14 (1/week)") # Table S4 lambda14 0.00758 (RSE 25.7%)
-    lk24 <- log(0.000758)
+    lk_s_response_s_disc_ae <- log(0.000758)
     label("Log hazard response -> discontinuation due to AEs lambda24 (1/week)") # Table S4 lambda24 0.000758 (RSE 57.7%)
-    lk15 <- log(0.00131)
+    lk_s_disc_other <- log(0.00131)
     label("Log hazard stable or response -> discontinuation for other reasons, lambda15 = lambda25 (1/week)") # Table S4 lambda15 0.00131 (RSE 37.2%); lambda25 merged (footnote c)
     lscale36 <- log(0.0340)
     label("Log log-logistic scale of the hazard progression -> death (1/week)") # Table S4 lambda36 0.0340 (RSE 39.5%)
@@ -299,11 +301,11 @@ Liu_2026_sunitinib_multistate <- function() {
       (1 + (scale36 * ttp36)^shape36) * cov36
 
     k13 <- exp(lk13) * cov13
-    k23 <- exp(lk23)
+    k_s_response_s_progression <- exp(lk_s_response_s_progression)
     k14 <- exp(lk14)
-    k24 <- exp(lk24)
-    k15 <- exp(lk15)
-    k25 <- k15
+    k_s_response_s_disc_ae <- exp(lk_s_response_s_disc_ae)
+    k_s_disc_other <- exp(lk_s_disc_other)
+    k25 <- k_s_disc_other
     k46 <- exp(lk46)
     k56 <- k46
 
@@ -313,15 +315,15 @@ Liu_2026_sunitinib_multistate <- function() {
     k26 <- k16
 
     # Supplementary S3 state equations; all patients start in stable disease.
-    d/dt(s_stable) <- -s_stable * (k12 + k13 + k14 + k15 + k16)
+    d/dt(s_stable) <- -s_stable * (k12 + k13 + k14 + k_s_disc_other + k16)
     s_stable(0) <- 1
-    d/dt(s_response) <- s_stable * k12 - s_response * (k23 + k24 + k25 + k26)
+    d/dt(s_response) <- s_stable * k12 - s_response * (k_s_response_s_progression + k_s_response_s_disc_ae + k25 + k26)
     s_response(0) <- 0
-    d/dt(s_progression) <- s_stable * k13 + s_response * k23 - s_progression * k36
+    d/dt(s_progression) <- s_stable * k13 + s_response * k_s_response_s_progression - s_progression * k36
     s_progression(0) <- 0
-    d/dt(s_disc_ae) <- s_stable * k14 + s_response * k24 - s_disc_ae * k46
+    d/dt(s_disc_ae) <- s_stable * k14 + s_response * k_s_response_s_disc_ae - s_disc_ae * k46
     s_disc_ae(0) <- 0
-    d/dt(s_disc_other) <- s_stable * k15 + s_response * k25 - s_disc_other * k56
+    d/dt(s_disc_other) <- s_stable * k_s_disc_other + s_response * k25 - s_disc_other * k56
     s_disc_other(0) <- 0
     d/dt(s_death) <- s_stable * k16 + s_response * k26 + s_progression * k36 +
       s_disc_ae * k46 + s_disc_other * k56

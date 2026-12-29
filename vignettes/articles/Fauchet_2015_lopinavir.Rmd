@@ -61,13 +61,13 @@ Per-parameter origins are recorded as in-file comments in the two model files; t
 | `lka` (log Ka, 1/h, fixed) | log(0.255) | Table 4 row Ka, footnote c; Results 'MFLA model' paragraph |
 | `lcl` (log nonpregnant apparent maternal CL/F, L/h) | log(4.12) | Table 4 row CL |
 | `lvc` (log apparent maternal V/F, L) | log(43.1) | Table 4 row V |
-| `lk1f` (log maternal-to-fetal rate, 1/h) | log(0.035) | Table 4 row K_1F |
+| `lk_central_fetal` (log maternal-to-fetal rate, 1/h) | log(0.035) | Table 4 row K_1F |
 | `lkfla` (log fetal-to-amniotic rate, 1/h) | log(0.289) | Table 4 row K_FLA |
 | `lkla` (log amniotic elimination rate, 1/h) | log(0.453) | Table 4 row K_LA |
 | `cov_preg_cl` (multiplicative pregnancy effect on CL) | 1.39 | Table 4 row beta_CL/ENC; Results 'Pregnant women were found to have a clearance that was 39% higher' |
 | `etalcl` variance | 0.148^2 = 0.0219 | Table 4 row omega_Cl |
 | `etalvc` variance | 0.443^2 = 0.1963 | Table 4 row omega_V |
-| `etalk1f` variance | 0.886^2 = 0.7850 | Table 4 row omega_K1F |
+| `etalk_central_fetal` variance | 0.886^2 = 0.7850 | Table 4 row omega_K1F |
 | `propSd` (maternal) | 0.434 | Table 4 row sigma_maternal |
 | `propSd_Cfetal` | 0.455 | Table 4 row sigma_fetal |
 | `propSd_Camniotic` | 0.497 | Table 4 row sigma_amniotic liquid |

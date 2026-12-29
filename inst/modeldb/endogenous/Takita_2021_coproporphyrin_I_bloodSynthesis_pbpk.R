@@ -14,7 +14,7 @@ Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk <- function() {
   vignette <- "Takita_2021_coproporphyrin_I"
   units <- list(time = "h", dosing = "none", concentration = "nmol/L")
 
-  paper_specific_parameters <- c("lki")
+  paper_specific_parameters <- c("lki_oatp1b_rifampicin")
 
   compartmentData <- list(
     central = list(analyte = "coproporphyrin I", units = "nmol", specimen = "whole blood", verified = TRUE),
@@ -98,7 +98,7 @@ Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk <- function() {
     lcl_renal <- log(2.7); label("CPI renal clearance from blood CLR (L/h)") # Table 2 'CLR, L/h' = 2.7 (6)
     lvc <- log(11.9); label("Volume of the blood (central) compartment Vc (L)") # Table 2 'VC, L' = 11.9 (21)
     lps_act_inf <- log(1397); label("Hepatic active uptake clearance CLactive,0 (unbound) in Caucasian 521TT subjects (L/h)") # Table 2 'CLactive,0, L/h' = 1397 (32); Results: equivalent to 137 uL/min/10^6 cells (THETA(6) of the deposited control stream)
-    lki <- log(0.93); label("Total rifampicin inhibition constant Ki for CLactive,u (umol/L)") # Table 2 'Ki, uM' = 0.93 (7)
+    lki_oatp1b_rifampicin <- log(0.93); label("Total rifampicin inhibition constant Ki for CLactive,u (umol/L)") # Table 2 'Ki, uM' = 0.93 (7)
 
     # Covariate effects -- Table 2 'Covariates' rows, Eqs. 8-11
     frax_slco1b1 <- 0.269; label("Surrogate FRAX of the SLCO1B1 521CC effect; COVGEN = 1/(1 + FRAX) (unitless)") # Table 2 'FRAX' = 0.269 (13); COVGEN = 0.788 (Table 2 footnote d)
@@ -149,7 +149,7 @@ Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk <- function() {
     cl_bile <- exp(lcl_bile + etalcl_bile + iov_cl_bile)
     cl_renal <- exp(lcl_renal + etalcl_renal)
     vc <- exp(lvc + etalvc)
-    ki <- exp(lki)
+    ki_oatp1b_rifampicin <- exp(lki_oatp1b_rifampicin)
     ps_act_inf <- exp(lps_act_inf) * (1 - RACE_INDIAN * cov_race_indian_ps_act) * (1 - gen * cov_gen)
 
     # Liver volumes and in-vitro-to-in-vivo scaling of passive clearance:
@@ -160,7 +160,7 @@ Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk <- function() {
     fub <- fu / bpr
 
     # Competitive rifampicin inhibition of active uptake (Eqs. 6-7)
-    ps_act_eff <- ps_act_inf / (1 + CP_RIF_UM / ki)
+    ps_act_eff <- ps_act_inf / (1 + CP_RIF_UM / ki_oatp1b_rifampicin)
 
     # Inhibitor-free steady state (all derivatives zero, baseline ps_act_inf),
     # used as the initial condition so a solve starts at the CPI baseline.

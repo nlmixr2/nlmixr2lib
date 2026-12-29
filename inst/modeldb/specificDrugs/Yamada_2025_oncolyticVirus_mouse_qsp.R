@@ -135,33 +135,34 @@ Yamada_2025_oncolyticVirus_mouse_qsp <- function() {
   )
   paper_specific_parameters <- c(
     "delta_v",
-    "e",
+    "kkill_dteff",
     "kab",
     "sl",
-    "sr"
+    "ec50_immunosuppressive_cell",
+    "k_proliferation_nteff"
   )
 
   ini({
     # ---- tumour growth and spontaneous death ----
     # r was fitted per experiment (Exp1-Exp4: 0.36, 0.284, 0.348, 0.394 1/day);
     # the Exp1 value is the default. Override r to reproduce Exp2-Exp4.
-    r <- fixed(0.36); label("Tumour-growth rate constant (1/day)")  # Table S2 (r = 0.36 0.284 0.348 0.394 1/day, Fitted; Exp1 value used)
+    kgrow <- fixed(0.36); label("Tumour-growth rate constant (1/day)")  # Table S2 (r = 0.36 0.284 0.348 0.394 1/day, Fitted; Exp1 value used)
     d0 <- fixed(0.01); label("Spontaneous death rate of tumour cells (1/day)")  # Table S2 (d0 = 0.01 1/day, Ref3)
 
     # ---- T-cell influx, proliferation, differentiation, elimination ----
     kln <- fixed(279); label("Maximum influx rate of nTeff cells (cells/day)")  # Table S2 (kLN = 279 cells/day, Ref3)
     sl <- fixed(2.76); label("Sensitivity of nTeff influx to systemic antigen (cells)")  # Table S2 (SL = 2.76 cells, Ref3)
-    kpro <- fixed(3.0); label("nTeff proliferation rate constant (1/day)")  # Table S2 (kpro = 3.0 1/day, Ref3)
+    k_proliferation_nteff <- fixed(3.0); label("nTeff proliferation rate constant (1/day)")  # Table S2 (kpro = 3.0 1/day, Ref3)
     kdif <- fixed(3.2); label("nTeff differentiation rate constant (1/day)")  # Table S2 (kdif = 3.2 1/day, Ref3)
     kel_nTeff <- fixed(0.2); label("nTeff elimination rate constant (1/day)")  # Table S2 (kel = 0.2 1/day, Ref3)
     kapo <- fixed(2.0); label("dTeff apoptosis rate constant (1/day)")  # Table S2 (kapo = 2.0 1/day, Ref3)
-    e <- fixed(0.0013); label("Rate of tumour-cell kill by dTeff (1/day/cell)")  # Table S2 (e = 0.0013 1/day/cell, Ref3)
+    kkill_dteff <- fixed(0.0013); label("Rate of tumour-cell kill by dTeff (1/day/cell)")  # Table S2 (e = 0.0013 1/day/cell, Ref3)
 
     # ---- PD-L1 immune-suppression module ----
     k_pdl <- fixed(478); label("Sensitivity of PD-L1 up-regulation to dTeff count (cells)")  # Table S2 (K_pdl = 478 cells, Ref3)
     kpdl <- fixed(1.0); label("PD-L1 up-regulation rate constant (1/day)")  # Table S2 (kpdl = 1.0 1/day, Ref3)
     k_tcd <- fixed(0.2); label("Sensitivity of dendritic-cell maturation to tumour-cell death (1/day)")  # Table S2 (K_tcd = 0.2 1/day, Ref3)
-    sr <- fixed(20.3); label("Sensitivity of immune-suppressive-cell accumulation to systemic antigen (cells)")  # Table S2 (SR = 20.3 cells, Ref3)
+    ec50_immunosuppressive_cell <- fixed(20.3); label("Sensitivity of immune-suppressive-cell accumulation to systemic antigen (cells)")  # Table S2 (SR = 20.3 cells, Ref3)
 
     # ---- anti-PD-1 antibody PK and binding ----
     kab <- fixed(8.0); label("Anti-PD-1 absorption rate constant from the depot compartment (1/day)")  # Table S2 (kab = 8.0 1/day, Ref3)
@@ -203,12 +204,12 @@ Yamada_2025_oncolyticVirus_mouse_qsp <- function() {
     # anti-PD-1 serum concentration (amount / distribution volume) [nM]
     mAbConc <- mAbC / vd
     # tumour-cell-death rate, dendritic-cell maturation, systemic antigen level
-    TCD <- delta_i * tumI / tumTotD + e * dTeff + d0   # Table S2 rule (TCD)
+    TCD <- delta_i * tumI / tumTotD + kkill_dteff * dTeff + d0   # Table S2 rule (TCD)
     DCm <- TCD^2 / (TCD^2 + k_tcd^2)   # Table S2 rule (DCm)
     Agsys <- DCm * tumTot   # Table S2 rule (Agsys)
     # free PD-L1 after anti-PD-1 blockade and immune-suppressive-cell fraction
     PD_L1free <- pdl1 / (1 + mAbConc / kd)   # Table S2 rule (PD_L1free)
-    ISC <- Agsys / (Agsys + sr)   # Table S2 rule (ISC)
+    ISC <- Agsys / (Agsys + ec50_immunosuppressive_cell)   # Table S2 rule (ISC)
     # immune activation rate (0-1)
     IAR <- (1 - PD_L1free) * (1 - ISC)   # Table S2 rule (IAR)
 
@@ -219,17 +220,17 @@ Yamada_2025_oncolyticVirus_mouse_qsp <- function() {
       delta_v * (1 + imax * mAbConc / (ic50 + mAbConc)) * virus
     # noninfected injected-tumour volume: growth, immune + spontaneous kill,
     # loss to infection (eq 2; the kill term uses dTeff as in the Kosinsky source)
-    d/dt(tumNi) <- alive * (r * tumNi - (e * dTeff + d0) * tumNi -
+    d/dt(tumNi) <- alive * (kgrow * tumNi - (kkill_dteff * dTeff + d0) * tumNi -
       v_beta * virus * tumNi / tumTotD / 1e6)
     # infected injected-tumour volume: gained from infection, lost to lysis and
     # immune/spontaneous kill (eq 3)
     d/dt(tumI) <- alive * (v_beta * virus * tumNi / tumTotD / 1e6 -
-      delta_i * tumI - (e * dTeff + d0) * tumI)
+      delta_i * tumI - (kkill_dteff * dTeff + d0) * tumI)
     # nondifferentiated effector T cells: antigen-driven influx, IAR-gated net
     # proliferation minus differentiation (IL-7 and IL-12 modulated), elimination
     # (eq 4)
     d/dt(nTeff) <- kln * Agsys / (Agsys + sl) +
-      IAR * nTeff * ((kpro + kil7 * tumI / (k_il7 + tumI)) -
+      IAR * nTeff * ((k_proliferation_nteff + kil7 * tumI / (k_il7 + tumI)) -
         (kdif + kil12 * tumI / (k_il12 + tumI))) -
       kel_nTeff * nTeff
     # differentiated cytotoxic effector T cells: IAR-gated differentiation,
@@ -245,7 +246,7 @@ Yamada_2025_oncolyticVirus_mouse_qsp <- function() {
     d/dt(mAbC) <- kab * mAbDep - kel_mAb * mAbC
     # distant (noninjected) tumour: growth and kill by the systemic dTeff pool,
     # no local virus (eq 10)
-    d/dt(tumDis) <- r * tumDis - (e * dTeff + d0) * tumDis
+    d/dt(tumDis) <- kgrow * tumDis - (kkill_dteff * dTeff + d0) * tumDis
 
     # ---- initial conditions ----
     # Tumours were randomised to treatment when the volume exceeded 100 mm^3

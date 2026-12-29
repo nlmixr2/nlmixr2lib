@@ -104,11 +104,11 @@ conversions are from the NONMEM control stream in the Supplementary Data.
 | `lrbase_total_cholesterol` (BCH) | 4,244 umol/L | Table 1 |
 | `lrbase_hydroxycholesterol_4alpha` (B_AHCH) | 10.6 nmol/L | Table 1 |
 | `lthalf_enzyme` (CYP_HL) | 70 h, fixed | Table 1; `$THETA (70 FIX)` |
-| `lki` (Ki, midazolam) | 0.125 nmol/L | Table 1; Results text |
+| `lki_ketoconazole_unbound` (Ki, midazolam) | 0.125 nmol/L | Table 1; Results text |
 | `lki_hydroxycholesterol_4beta` (Ki_4B) | 50 nmol/L | Table 1; Results text |
 | `lfoldind_liver` (FOLDINDS) | 3.43 | Table 1 |
 | `lfoldind_gut` (FOLDINDG) | 29.6 | Table 1 |
-| `tind` (TIND) | 312 h, fixed | `$PK`: `INDEND - INDSTART = 360 - 48` |
+| `duration_induction` (TIND) | 312 h, fixed | `$PK`: `INDEND - INDSTART = 360 - 48` |
 | `eta*` variances | (posterior ISV)^2 | Table 1 'Posterior ISV' column, read as SD |
 | `etalthalf_total_cholesterol`, `etalthalf_enzyme` | 0.001, fixed | `$OMEGA 0.001 FIX` |
 | `propSd`, `addSd` (midazolam) | 0.36, 0.046 nmol/L | Table 1 sigma_1, sigma_2 |

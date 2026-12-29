@@ -479,7 +479,7 @@ VanWart_2025_telavancin <- function() {
     # from the 90% protein binding cited in Table 3 footnote d.
     # =====================================================================
     lk13 <- log(0.0107); label("First-order transfer rate constant from plasma to the ELF biophase (1/h)") # Table S4 k13 = 0.0107 1/h (%SEM 42.9)
-    lk30 <- log(0.154);  label("First-order elimination rate constant from the ELF biophase (1/h)")        # Table S4 k30 = 0.154 1/h (%SEM 48.2)
+    lkel_elf <- log(0.154);  label("First-order elimination rate constant from the ELF biophase (1/h)")        # Table S4 k30 = 0.154 1/h (%SEM 48.2)
 
     # =====================================================================
     # Inter-individual variability (Van Wart 2025 Table 2 for the plasma
@@ -523,7 +523,7 @@ VanWart_2025_telavancin <- function() {
     # CL_DL (135% in the final model fit and 58.6% CV in the bootstrap) ...
     # Additional data would be needed to fully inform the variability".
 
-    etalk30 ~ 0.113
+    etalkel_elf ~ 0.113
     # Table S4: omega^2 for k30 = 0.113 (33.6% CV, %SEM 62.4, shrinkage 21.6).
     # No IIV is reported for k13.
 
@@ -626,7 +626,7 @@ VanWart_2025_telavancin <- function() {
     dur_inf <- exp(ldur + etaldur)
 
     k13 <- exp(lk13)
-    k30 <- exp(lk30 + etalk30)
+    kel_elf <- exp(lkel_elf + etalkel_elf)
 
     # ------------------------------------------------------------------
     # 3. Micro-constants.
@@ -648,7 +648,7 @@ VanWart_2025_telavancin <- function() {
     # ------------------------------------------------------------------
     d/dt(central)     <- -(kel + k12) * central + k21 * peripheral1
     d/dt(peripheral1) <-   k12 * central        - k21 * peripheral1
-    d/dt(effect)      <-   k13 * (central / vc) - k30 * effect
+    d/dt(effect)      <-   k13 * (central / vc) - kel_elf * effect
 
     # ------------------------------------------------------------------
     # 5. Zero-order intravenous input over the modelled infusion duration.

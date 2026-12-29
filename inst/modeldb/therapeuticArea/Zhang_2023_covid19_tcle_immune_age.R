@@ -29,10 +29,7 @@ Zhang_2023_covid19_tcle_immune_age <- function() {
   vignette <- "Zhang_2023_covid19_viral_dynamics"
 
   paper_specific_compartments <- c("eclipse", "immune")
-  paper_specific_parameters <- c(
-    "lt0",
-    "lv0"
-  )
+  paper_specific_parameters <- c("ltarget0", "lvirus0", "lk_production_virus")
 
   units <- list(
     time = "day",
@@ -115,13 +112,13 @@ Zhang_2023_covid19_tcle_immune_age <- function() {
     label("Rate constant for virus infection beta, log scale (mL/(copies*day))") # Supplement S2 simulation code: tbeta = -14.65386721 '## beta from NM'
     ldelta <- -0.02423612
     label("Loss rate of productively infected cells delta at age 35 years, log scale (1/day)") # Supplement S2 simulation code: tdelta = -0.02423612 '## delta from NM'
-    lphi <- -1.54922962
+    lemax_clearance_immune <- -1.54922962
     label("Maximal immune enhancement of viral clearance phi, log scale (1/day)") # Supplement S2 simulation code: tphi = -1.54922962
-    ltheta <- 6.28098060
+    lec50_clearance_immune <- 6.28098060
     label("Immune-response level for half-maximal effect theta, log scale (unitless)") # Supplement S2 simulation code: ttheta = 6.28098060
-    lv0 <- 3.19332606
+    lvirus0 <- 3.19332606
     label("Viral load at contact V(0), log scale (copies/mL)") # Supplement S2 simulation code: tv0 = 3.19332606 '## V0 from NM'
-    lrho <- fixed(log(6000))
+    lk_production_virus <- fixed(log(6000))
     label("Viral production rate per productively infected cell rho (copies/cell/day)") # Table 3: rho = 6000 (fixed); Supplement S2: trho = fix(log(6000))
     lkel_virus <- fixed(log(20))
     label("Free-virus clearance rate c (1/day)") # Table 3: c = 20 (fixed); Supplement S2: tc = fix(log(20))
@@ -129,7 +126,7 @@ Zhang_2023_covid19_tcle_immune_age <- function() {
     label("Eclipse-to-productive transition rate k (1/day)") # Table 3: k = 3 (fixed); Supplement S2: tk = fix(log(3))
     ldf <- fixed(log(0.4))
     label("Elimination rate of the immune response dF (1/day)") # Table 3: dF = 0.4 (fixed); Supplement S2: tdF = fix(log(0.4))
-    lt0 <- fixed(log(1.33e5))
+    ltarget0 <- fixed(log(1.33e5))
     label("Target cells at contact T(0) (cells/mL)") # Table 3: T0 = 1.33 x 10^5 (fixed); Supplement S2: A_T(0) = 1.33 * 10^5
     cov_age_delta <- -0.11
     label("Power exponent of age on delta, (AGE/35)^cov_age_delta (unitless)") # Supplement S2 simulation code: delta = exp(tdelta + edelta + -0.11 * log(Sims$age[i]/35))
@@ -144,9 +141,9 @@ Zhang_2023_covid19_tcle_immune_age <- function() {
     # initial values; final estimates are not reported in the paper.
     etalbeta ~ 0.01
     etaldelta ~ 0.01
-    etalv0 ~ 0.01
-    etalphi ~ 0.01
-    etaltheta ~ 0.01
+    etalvirus0 ~ 0.01
+    etalemax_clearance_immune ~ 0.01
+    etalec50_clearance_immune ~ 0.01
 
     addSd <- 1.3029
     label("Additive residual SD on log10 viral load (log10 copies/mL)") # Supplement S2 simulation code: exp(rnorm(mean = log(pred), sd = 3)), i.e. SD 3 on natural-log viral load = 3/log(10) on log10
@@ -155,14 +152,14 @@ Zhang_2023_covid19_tcle_immune_age <- function() {
   model({
     beta <- exp(lbeta + etalbeta)
     delta <- exp(ldelta + etaldelta + cov_age_delta * log(AGE / 35))
-    phi <- exp(lphi + etalphi)
-    theta <- exp(ltheta + etaltheta)
-    V0 <- exp(lv0 + etalv0)
-    rho <- exp(lrho)
+    emax_clearance_immune <- exp(lemax_clearance_immune + etalemax_clearance_immune)
+    ec50_clearance_immune <- exp(lec50_clearance_immune + etalec50_clearance_immune)
+    V0 <- exp(lvirus0 + etalvirus0)
+    k_production_virus <- exp(lk_production_virus)
     kel_virus <- exp(lkel_virus)
     ktr_eclipse <- exp(lktr_eclipse)
     dF <- exp(ldf)
-    T0 <- exp(lt0)
+    T0 <- exp(ltarget0)
 
     # Eq. 3-7: blockade of de novo infection, (1 - eta*H(t)) * beta.
     treated <- (t >= t_intervention)
@@ -172,8 +169,8 @@ Zhang_2023_covid19_tcle_immune_age <- function() {
     d/dt(target) <- -beta_eff * virus * target
     d/dt(eclipse) <- beta_eff * virus * target - ktr_eclipse * eclipse
     d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
-    d/dt(virus) <- rho * infected - kel_virus * virus -
-      phi * immune / (immune + theta) * virus -
+    d/dt(virus) <- k_production_virus * infected - kel_virus * virus -
+      emax_clearance_immune * immune / (immune + ec50_clearance_immune) * virus -
       beta_eff * virus * target
     d/dt(immune) <- infected - dF * immune
     # Methods 'Assumptions on parameters': T = T0, I1 = 0, I2 = 1/30, V = V0.
@@ -184,7 +181,7 @@ Zhang_2023_covid19_tcle_immune_age <- function() {
     immune(0) <- 0
 
     # Basic reproductive number with F(0) = 0 (Results 'Parameter estimation').
-    R0 <- rho * beta * T0 / (delta * (kel_virus + beta * T0))
+    R0 <- k_production_virus * beta * T0 / (delta * (kel_virus + beta * T0))
     # Fraction of target cells still uninfected (Figure 3d-f, 'Target cell ratio').
     f_target <- target / T0
 

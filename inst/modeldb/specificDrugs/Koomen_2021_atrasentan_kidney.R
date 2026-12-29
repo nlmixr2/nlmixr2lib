@@ -19,7 +19,7 @@ Koomen_2021_atrasentan_kidney <- function() {
     concentration = "probability (the model output `sur` is the kidney-event-free probability, not a drug concentration)"
   )
 
-  paper_specific_parameters <- c("llambda")
+  paper_specific_parameters <- c("llam_haz")
 
   compartmentData <- list(
     cumhaz = list(
@@ -114,7 +114,7 @@ Koomen_2021_atrasentan_kidney <- function() {
   ini({
     # Koomen 2021 Table 2, 'Composite kidney outcome' rows; the time unit is
     # days (control stream 'TRANSLATE(TIME/24)' on hourly data, Figure 2 axis).
-    llambda <- log(380.51e-6); label("Rate parameter lambda of the log-logistic hazard (1/day)") # Table 2 Baseline hazard = 380.51 (RSE 32.38%); control stream BASE = THETA(1)/1000000
+    llam_haz <- log(380.51e-6); label("Rate parameter lambda of the log-logistic hazard (1/day)") # Table 2 Baseline hazard = 380.51 (RSE 32.38%); control stream BASE = THETA(1)/1000000
     lgamma <- log(2.14); label("Shape parameter gamma of the log-logistic hazard (unitless)") # Table 2 Shape parameter = 2.14 (RSE 4.43%)
     imax <- fixed(1); label("Maximum fractional reduction of the hazard by atrasentan (fraction)") # Supplementary control stream THETA(10) '1.0 FIX ;10. Emax'
     lauc50 <- log(128.49); label("Atrasentan AUC giving half the maximal hazard reduction (ng*h/mL)") # Table 2 AUC50 = 128.49 ng.h/mL (RSE 44.50%)
@@ -131,7 +131,7 @@ Koomen_2021_atrasentan_kidney <- function() {
   })
 
   model({
-    lambda <- exp(llambda)
+    lam_haz <- exp(llam_haz)
     auc50 <- exp(lauc50)
 
     # Control stream COVRED = (URUACPRC/100)*THETA(7), with URUACPRC the
@@ -151,7 +151,7 @@ Koomen_2021_atrasentan_kidney <- function() {
 
     # Control stream $DES: log-logistic hazard, zero at t <= 0.
     if (t > 0) {
-      hazard <- gamma * lambda^gamma * t^(gamma - 1) / (1 + (lambda * t)^gamma) * exp(lcov) * hr_drug
+      hazard <- gamma * lam_haz^gamma * t^(gamma - 1) / (1 + (lam_haz * t)^gamma) * exp(lcov) * hr_drug
     } else {
       hazard <- 0
     }

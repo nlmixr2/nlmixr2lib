@@ -51,7 +51,7 @@ Zhang_2024_f53b_human_prepregnancy_pbpk <- function() {
     "feces"
   )
   paper_specific_parameters <- c(
-    "lkefflux",
+    "lk_ptc_plasma",
     "lkunabs"
   )
 
@@ -159,7 +159,7 @@ Zhang_2024_f53b_human_prepregnancy_pbpk <- function() {
     lrafbaso             <- fixed(log(1));      label("Relative activity factor, basolateral transporters (unitless)")  # PreGHumanPBPK RAFbaso = 1; matches Table S7 human
     lrafapi              <- fixed(log(0.001));  label("Relative activity factor, apical transporters (unitless)")       # PreGHumanPBPK RAFapi = 0.001; matches Table S7 human
     lkdif                <- fixed(log(1.46e-6)); label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")   # PreGHumanPBPK Kdif = 1.46e-06 (allometric check gives 7.92e-06)
-    lkefflux             <- fixed(log(0.821));  label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # PreGHumanPBPK KeffluxC = 0.821 = 5.600 * 0.146637, allometric check exact
+    lk_ptc_plasma             <- fixed(log(0.821));  label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # PreGHumanPBPK KeffluxC = 0.821 = 5.600 * 0.146637, allometric check exact
 
     # Residual error placeholder: the paper reports no residual-error
     # model for this forward-simulation sub-model. FIXED, carries no
@@ -191,7 +191,7 @@ Zhang_2024_f53b_human_prepregnancy_pbpk <- function() {
     RAFbaso   <- exp(lrafbaso)
     RAFapi    <- exp(lrafapi)
     Kdif      <- exp(lkdif)
-    KeffluxC  <- exp(lkefflux)
+    KeffluxC  <- exp(lk_ptc_plasma)
 
     # =====================================================================
     # 1. Fixed physiology, non-pregnant adult female

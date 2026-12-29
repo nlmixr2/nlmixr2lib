@@ -7,7 +7,7 @@ Nanga_2019_tacrolimus_metaanalysis <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("t50_cl")
+  paper_specific_parameters <- c("pod50_cl")
 
   compartmentData <- list(
     depot = list(analyte = "tacrolimus metaanalysis", units = "mg", specimen = "administration site", verified = FALSE),
@@ -96,7 +96,7 @@ Nanga_2019_tacrolimus_metaanalysis <- function() {
     # Ranges from 1 at POD = 0 (day of surgery) to 2 as POD -> infinity, with
     # 50% recovery at POD = 6.12 days and Hill steepness 8.88.
     sigm_cl <- 8.88  ; label("Sigmoid Hill coefficient for the POD effect on CL/F (unitless)")   # Nanga 2019 Table 3 Sigmoidity coefficient for time_CL = 8.88
-    t50_cl  <- 6.12  ; label("Half-recovery POD for the time-varying effect on CL/F (day)")   # Nanga 2019 Table 3 Time 50% recovery = 6.12 days
+    pod50_cl  <- 6.12  ; label("Half-recovery POD for the time-varying effect on CL/F (day)")   # Nanga 2019 Table 3 Time 50% recovery = 6.12 days
 
     # Inter-individual variability -- Nanga 2019 Table 3 reports IIV as %CV;
     # the paper's exponential / log-normal IIV model (Eq. 1) maps CV% to
@@ -117,7 +117,7 @@ Nanga_2019_tacrolimus_metaanalysis <- function() {
     # Sigmoidal post-transplant-day factor on CL/F per the published explicit
     # CL equation (Nanga 2019 p.2815): time_factor_CL = 1 + POD^sigm /
     # (POD^sigm + t50^sigm). Ranges 1 -> 2 with 50% recovery at POD = 6.12 d.
-    time_factor_cl <- 1 + POD ^ sigm_cl / (POD ^ sigm_cl + t50_cl ^ sigm_cl)
+    time_factor_cl <- 1 + POD ^ sigm_cl / (POD ^ sigm_cl + pod50_cl ^ sigm_cl)
 
     # Individual PK parameters at reference WT = 50 kg, TX_LIVER = 0,
     # FORM_SYRUP = 0. Categorical theta^COV per Eq. (4): liver -> 0.38, non-liver -> 1.

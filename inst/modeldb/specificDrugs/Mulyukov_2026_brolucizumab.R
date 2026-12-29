@@ -123,7 +123,7 @@ Mulyukov_2026_brolucizumab <- function() {
     # CSFT model
     lrnorm <- log(222); label("Normal retinal thickness Rnorm (um)") # supplement p4 'Rnorm, um' 222 (0.4)
     lrfluid <- log(221); label("Baseline disease-related thickness Rfluid at baseline CSFT 440 um (um)") # supplement p4 'Rfluid, um' 221 (0.5)
-    lk <- log(0.13); label("CSFT growth rate k (1/day)") # supplement p4 'CSFT growth rate k, day-1' 0.13 (4.8)
+    lkgrow_r_fluid <- log(0.13); label("CSFT growth rate k (1/day)") # supplement p4 'CSFT growth rate k, day-1' 0.13 (4.8)
     beta <- fixed(2); label("Generalized logistic growth exponent beta (unitless)") # supplement p4 'beta' 2.0 (0 fixed)
     cov_csft_bl_rfluid <- 0.92; label("Power exponent of baseline CSFT on Rfluid (unitless)") # supplement p4 'Baseline CSFT effect theta1 on Rfluid' 0.92 (0.60)
 
@@ -137,7 +137,7 @@ Mulyukov_2026_brolucizumab <- function() {
     # IIV. Log-normal etas: omega^2 = log(1 + CV^2) from the printed '% CV'.
     etalrnorm ~ 0.009174 # supplement p4 IIV 9.6 %CV: log(1 + 0.096^2)
     etalrfluid ~ 0.0001 # supplement p4 IIV 1.0 %CV: log(1 + 0.010^2)
-    etalk ~ 1.5446 # supplement p4 IIV 192 %CV: log(1 + 1.92^2)
+    etalkgrow_r_fluid ~ 1.5446 # supplement p4 IIV 192 %CV: log(1 + 1.92^2)
     etalemax ~ 0.5636 # supplement p4 IIV 87 %CV (common to the three drug-specific Emax): log(1 + 0.87^2)
     etavmax_bcva ~ 0.4113 # supplement p4 IIV 121 %CV on an additive-normal eta: SD = 1.21 * 0.53 = 0.6413
     etalke0 ~ 4.7417 # supplement p4 IIV 1066 %CV: log(1 + 10.66^2)
@@ -175,7 +175,7 @@ Mulyukov_2026_brolucizumab <- function() {
     r_norm_i <- exp(lrnorm + etalrnorm)
     r_fluid_bl_i <- exp(lrfluid + etalrfluid) *
       (max(CENTRAL_SUBFIELD_THICKNESS_BL - 240, 1) / 200)^cov_csft_bl_rfluid
-    k <- exp(lk + etalk)
+    kgrow_r_fluid <- exp(lkgrow_r_fluid + etalkgrow_r_fluid)
 
     # Individual BCVA parameters (supplement p3); Vmax has an additive eta
     ke0 <- exp(lke0 + etalke0)
@@ -190,7 +190,7 @@ Mulyukov_2026_brolucizumab <- function() {
 
     # Relative disease-related thickness, Eq 2
     r_fluid(0) <- 1
-    d/dt(r_fluid) <- k * r_fluid^beta * (1 - emax * Cc_nM / (ec50 + Cc_nM) - r_fluid)
+    d/dt(r_fluid) <- kgrow_r_fluid * r_fluid^beta * (1 - emax * Cc_nM / (ec50 + Cc_nM) - r_fluid)
     csft <- r_norm_i + r_fluid_bl_i * r_fluid
 
     # Delayed CSFT reduction driving BCVA, Eq 3. r(t) cannot exceed 1, so E(t)

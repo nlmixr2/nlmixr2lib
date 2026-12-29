@@ -128,7 +128,7 @@ Mitchell_2022_dabigatran_ECT <- function() {
     # reaches 1 + 0.0073*(0.25/9)^-0.063 * 600 = 6.49 and an 18-year-old
     # 1 + 0.0073*(18/9)^-0.063 * 600 = 5.19, as plotted (younger steeper).
     # -------------------------------------------------------------------
-    lbase <- log(36.4)
+    lrbase <- log(36.4)
     label("Log baseline ECT for age >= 5.8 months (s)") # Table S2 'Baseline, s' 36.4 (RSE 1.13%)
     dlbase <- log(39.9 / 36.4)
     label("Log fold increase in baseline ECT for age < 5.8 months (unitless)") # Table S2 'Baseline < 5.8 mo, s' 39.9 (RSE 3.90%) vs 36.4
@@ -145,7 +145,7 @@ Mitchell_2022_dabigatran_ECT <- function() {
     #   slope    CV 0.450 -> omega^2 = log(1 + 0.450^2) = 0.184411
     #   corr -0.888        -> cov = -0.888 * 0.197065 * 0.429431 = -0.075163
     # -------------------------------------------------------------------
-    etalbase + etalslope ~ c(
+    etalrbase + etalslope ~ c(
       0.038835, # Table S2 'IIV baseline, CV' 0.199 (RSE 11.2%)
       -0.075163, # Table S2 'Correlation' -0.888 (RSE 13.7%)
       0.184411 # Table S2 'IIV slope, CV' 0.450 (RSE 15.7%)
@@ -166,14 +166,14 @@ Mitchell_2022_dabigatran_ECT <- function() {
 
     # 2. Baseline ECT with the age < 5.8-month step (5.8/12 = 0.483 y).
     infant <- (AGE < 5.8 / 12)
-    base <- exp(lbase + infant * dlbase + etalbase)
+    rbase <- exp(lrbase + infant * dlbase + etalrbase)
 
     # 3. ECT slope with the age power model (reference 9 years); the eta
     #    on slope applies on the log scale after the age effect.
     slope <- exp(lslope + slope_age * log(AGE / 9) + etalslope)
 
     # 4. ECT linear fold-increase from baseline (Supplementary Table S2).
-    ECT <- base * (1 + slope * conc)
+    ECT <- rbase * (1 + slope * conc)
     ECT ~ prop(propSd)
   })
 }

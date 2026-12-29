@@ -37,9 +37,9 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     "VABc",
     "VVBc",
     "PappCaco2",
-    "Vin",
+    "v_intestine_segment",
     "SAin",
-    "lkfec",
+    "lkfeces",
     "k_trachea_lung",
     "PFBaP",
     "PLBaP",
@@ -360,7 +360,7 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     # =====================================================================
     PappCaco2 <- fixed(-5.42)
     label("Log10 Caco-2 apparent permeability of BaP in cm/s (unitless)") # Supp 1, PappCaco2 = -5.42 (3.8e-6 cm/s)
-    Vin <- fixed(0.0012)
+    v_intestine_segment <- fixed(0.0012)
     label("Volume of each of 7 intestinal sub-compartments (L)") # Supp 1, Vin = 0.0012 L (Zhang et al. 2018)
     SAin <- fixed(0.134)
     label("Surface area of each of 7 intestinal sub-compartments (dm^2)") # Supp 1, SAin = 0.134 dm^2 (Zhang et al. 2018)
@@ -368,7 +368,7 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     label("Intestinal sub-compartment transit rate constant (1/h)") # Supp 1, kin = 4.17 /h (Zhang et al. 2018)
     lkst <- fixed(log(1))
     label("Gastric emptying rate constant from stomach to GI tract; assumed maximum (1/h)") # Supp 1, ka = 1 /h
-    lkfec <- fixed(log(0.27))
+    lkfeces <- fixed(log(0.27))
     label("Faecal excretion rate constant from colon (1/h)") # Supp 1, kfe = 0.27 /h (Crowell et al. 2011)
     lkbile <- fixed(log(1))
     label("Biliary excretion rate constant for BaP from liver to faeces; assumed maximum (1/h)") # Supp 1, Kb = 1 /h
@@ -460,7 +460,7 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     kabin <- Papp * SAin
 
     kst <- exp(lkst)
-    kfec <- exp(lkfec)
+    kfeces <- exp(lkfeces)
     kbile <- exp(lkbile)
     kbile_3oh <- exp(lkbile_3oh)
 
@@ -476,13 +476,13 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     # =====================================================================
     # 3. Tissue and blood concentrations (umol/L = uM) -- Supp 1
     # =====================================================================
-    Cin1 <- int1 / Vin
-    Cin2 <- int2 / Vin
-    Cin3 <- int3 / Vin
-    Cin4 <- int4 / Vin
-    Cin5 <- int5 / Vin
-    Cin6 <- int6 / Vin
-    Cin7 <- int7 / Vin
+    Cin1 <- int1 / v_intestine_segment
+    Cin2 <- int2 / v_intestine_segment
+    Cin3 <- int3 / v_intestine_segment
+    Cin4 <- int4 / v_intestine_segment
+    Cin5 <- int5 / v_intestine_segment
+    Cin6 <- int6 / v_intestine_segment
+    Cin7 <- int7 / v_intestine_segment
 
     CLBAP <- liver / VL
     CVLBAP <- CLBAP / PLBaP
@@ -532,8 +532,8 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     d/dt(int5) <- kin * int4 - kin * int5 - kabin * Cin5
     d/dt(int6) <- kin * int5 - kin * int6 - kabin * Cin6
     d/dt(int7) <- kin * int6 - kin * int7 - kabin * Cin7
-    d/dt(colon) <- kin * int7 - kfec * colon
-    d/dt(feces) <- kfec * colon + kbile * liver
+    d/dt(colon) <- kin * int7 - kfeces * colon
+    d/dt(feces) <- kfeces * colon + kbile * liver
 
     d/dt(liver) <- kabin * (Cin1 + Cin2 + Cin3 + Cin4 + Cin5 + Cin6 + Cin7) +
       QL * (Cab_bap - CVLBAP) - r_bap_3oh - r_bap_other - kbile * liver

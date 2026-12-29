@@ -113,8 +113,8 @@ that every ODE right-hand side evaluates to `mg/h`.
 | `lvmax` (2-pathway `Vmax`) | `log(3.7917)` | mg/h | Figs. 4a, 5 (rounded `3.8` in Abstract, Eq. 3, Table 2) |
 | `km` (2-pathway `Km`) | 0.3489 | mg/L | Figs. 4a, 5 (rounded `0.35` in Abstract, Eq. 3, Table 2) |
 | `k_gst` (2-pathway `kGST`) | 4.7427 | 1/h | Figs. 4a, 5 (rounded `4.7` in Abstract, Eq. 3; Table 2 typo `4.5`) |
-| `vmax1` (2-site `Vmax1`) | 3.702 | mg/h | Figs. 4b, 6 (rounded `3.7` in Abstract, Eq. 4, Table 2) |
-| `km1` (2-site `Km1`) | 0.3018 | mg/L | Figs. 4b, 6 (rounded `0.3` in Eq. 4, Table 2; Abstract unit typo `mg/h`) |
+| `vmax` (2-site `Vmax1`) | 3.702 | mg/h | Figs. 4b, 6 (rounded `3.7` in Abstract, Eq. 4, Table 2) |
+| `km` (2-site `Km1`) | 0.3018 | mg/L | Figs. 4b, 6 (rounded `0.3` in Eq. 4, Table 2; Abstract unit typo `mg/h`) |
 | `cl2` (2-site `CL2`) | 0.0472 | L/h | Figs. 4b, 6 (rounded `0.047` in Abstract, Eq. 4, Table 2) |
 | `mw` | 129.38 | g/mol | Standard molecular weight of CH2BrCl (Section 5.1 notes ppm conversion) |
 | `molar_vol` | 24450 | mL/mol | Standard ideal-gas molar volume at 25 C, 1 atm (Section 5.1 ppm conversion) |
@@ -361,8 +361,8 @@ sens_2path <- compute_sens(
 sens_2site <- compute_sens(
   mod_2site,
   list(
-    Km1 = list(name = "km1", is_log = FALSE),
-    Vmax1 = list(name = "vmax1", is_log = FALSE),
+    Km1 = list(name = "km", is_log = FALSE),
+    Vmax1 = list(name = "vmax", is_log = FALSE),
     CL2 = list(name = "cl2", is_log = FALSE)
   ),
   "Two-binding site (Figure 6)"

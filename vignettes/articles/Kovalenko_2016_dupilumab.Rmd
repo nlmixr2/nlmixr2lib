@@ -53,8 +53,8 @@ sensitivity analysis).
 |----------------------------------------------|----------------------------|---------------------------------------------------------------------------------------------|
 | `lvc` (V2, central volume at 75 kg)          | `log(2.74)` L              | Table 2 row "V2 (L)"                                                                        |
 | `lke` (ke, linear elimination rate)          | `log(0.0459)` 1/day        | Table 2 row "ke (1/d)"                                                                      |
-| `lk23` (k23, central-to-peripheral rate)     | `log(0.0652)` 1/day        | Table 2 row "k23 (1/d)"                                                                     |
-| `lk32` (k32, peripheral-to-central rate)     | `log(0.129)` 1/day         | Table 2 row "k32 (1/d)"                                                                     |
+| `lk12` (k23, central-to-peripheral rate)     | `log(0.0652)` 1/day        | Table 2 row "k23 (1/d)"                                                                     |
+| `lk21` (k32, peripheral-to-central rate)     | `log(0.129)` 1/day         | Table 2 row "k32 (1/d)"                                                                     |
 | `lka` (ka, first-order absorption rate)      | `log(0.254)` 1/day         | Table 2 row "ka (1/d)"                                                                      |
 | `lvmax` (Vmax, maximum MM elimination rate)  | `log(0.968)` mg/L/day      | Table 2 row "Vm (mg/L/d)"                                                                   |
 | `Km` (Michaelis-Menten constant)             | `fixed(0.01)` mg/L         | Table 2 row "Km (mg/L)"; fixed because OFV insensitive below ~0.01 mg/L                      |
@@ -78,7 +78,7 @@ of 0.242 on the linear scale, which is what `propSd` stores.
 
 ## Parameterization notes
 
-Kovalenko 2016 uses a rate-based parameterization (`ke`, `k23`, `k32`) rather
+Kovalenko 2016 uses a rate-based parameterization (`ke`, `k12`, `k21`) rather
 than the `CL`/`Q`/`Vp` parameterization that is canonical in nlmixr2lib. The
 model file preserves the paper's parameterization verbatim. Derived quantities
 agree with Table 2's "Derived parameters" footnote:
@@ -289,8 +289,8 @@ knitr::kable(typical_summary, digits = 3,
   as that is the model the paper presents as primary (diagnostic plots,
   Results narrative, and abstract all reference the BLQ-included estimates).
 - The model preserves the paper's rate-based parameterization
-  (`ke`, `k23`, `k32`) rather than reparameterizing to `CL`/`Q`/`Vp`. The
-  `lke`/`lk23`/`lk32` rate names deviate from the nlmixr2lib canonical
+  (`ke`, `k12`, `k21`) rather than reparameterizing to `CL`/`Q`/`Vp`. The
+  `lke`/`lk12`/`lk21` rate names deviate from the nlmixr2lib canonical
   `lcl`/`lq` naming; the sister model `Kovalenko_2020_dupilumab.R` adopts the
   same convention because IIV in the source is defined on the rates, not on
   clearances.

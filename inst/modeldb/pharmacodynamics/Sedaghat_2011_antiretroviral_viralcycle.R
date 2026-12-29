@@ -31,7 +31,7 @@ Sedaghat_2011_antiretroviral_viralcycle <- function() {
     sep = " "
   )
   vignette <- "Sedaghat_2011_antiretroviral_viralcycle"
-  paper_specific_parameters <- c("delta_inhib", "delta_pre", "kHIV", "lkdrug")
+  paper_specific_parameters <- c("delta_inhib", "delta_pre", "kHIV", "lk_inhibition")
   units <- list(time = "day", dosing = "umol/L", concentration = "umol/L")
 
   # xpre / xpost / xinhib are the three infected-cell stages of the viral
@@ -95,7 +95,7 @@ Sedaghat_2011_antiretroviral_viralcycle <- function() {
 
   ini({
     # Default parameterisation: abacavir (nRTI), Supplemental Table 1, ABC row.
-    lkdrug <- fixed(log(212.82))
+    lk_inhibition <- fixed(log(212.82))
     # Dimension is 1/(day*(umol/L)^m), m-dependent, so the paper gives no
     # explicit unit for kdrug.
     label("Drug-intrinsic action rate kdrug on the log scale (not stated)") # Additional File 1, Supplemental Table 1, ABC row, kdrug column = 212.82
@@ -112,12 +112,12 @@ Sedaghat_2011_antiretroviral_viralcycle <- function() {
   })
 
   model({
-    kdrug <- exp(lkdrug)
+    k_inhibition <- exp(lk_inhibition)
 
     # kI = kdrug * [c]^m (Methods, law of mass action); [c] is the applied
     # drug concentration carried in `central` and held constant over the
     # short assay.
-    kI <- kdrug * central^hill
+    kI <- k_inhibition * central^hill
 
     # Eqs 2-4: three infected-cell stages. `central` holds the applied
     # concentration and does not change over the assay.
@@ -140,6 +140,6 @@ Sedaghat_2011_antiretroviral_viralcycle <- function() {
     iip <- -log10(funaffected)
     # Closed-form IC50 (Eq 6); with koff = 0 this reduces to
     # ((delta_pre+kHIV)/kdrug)^(1/m) and reproduces Supplemental Table 1.
-    ic50 <- ((delta_pre + kHIV) * (koff + delta_inhib) / (delta_inhib * kdrug))^(1 / hill)
+    ic50 <- ((delta_pre + kHIV) * (koff + delta_inhib) / (delta_inhib * k_inhibition))^(1 / hill)
   })
 }

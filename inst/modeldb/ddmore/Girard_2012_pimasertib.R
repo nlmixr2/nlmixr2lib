@@ -29,8 +29,8 @@ Girard_2012_pimasertib <- function() {
     "b12",
     "b21",
     "b22",
-    "emax0",
-    "llambda"
+    "emax_pdv0",
+    "lhaz_base"
   )
 
   compartmentData <- list(
@@ -138,11 +138,11 @@ Girard_2012_pimasertib <- function() {
     label("Log of K-PD elimination rate constant for the exposure proxy (1/week)")
     # .lst TH 7 = 2.33E+00 (TVK).
 
-    emax0 <- 4.04
+    emax_pdv0 <- 4.04
     label("Maximum sigmoidal Emax effect on AE-score logit given PREV_AE_SCORE = 0 (unitless)")
     # .lst TH 8 = 4.04E+00 (EMAX0).
 
-    emax1 <- -0.483
+    emax_nopdv0 <- -0.483
     label("Maximum sigmoidal Emax effect on AE-score logit given PREV_AE_SCORE >= 1 (unitless)")
     # .lst TH 9 = -4.83E-01 (EMAX1).
 
@@ -172,7 +172,7 @@ Girard_2012_pimasertib <- function() {
     label("Additive shift on the AE-score cumulative logit per ng/mL of CMAX_M1 (1/(ng/mL))")
     # .lst TH15 = 9.02E-04 (COV17_CMAXM1). Source: ALL1 = (COV17 - MED17) * TCOV17 with COV17 = CMAXM1, MED17 = 0.
 
-    llambda <- -3.32
+    lhaz_base <- -3.32
     label("Log of Weibull baseline-hazard scale parameter; 1/week^alpha at TIME = 1 (not stated)")
     # .lst TH16 = -3.32E+00 (LNLAMBDA). Source: LAMBDA = EXP(THETA(16)).
 
@@ -209,7 +209,7 @@ Girard_2012_pimasertib <- function() {
     # 3. Per-stratum Emax (the source comments out the IF(PREVSCOR.GE.3) branch
     #    that would have selected emax2; we follow the executable convention
     #    and pick emax0 for FPS0 and emax1 for FPS1+FPS2).
-    emax_iv <- fps0 * emax0 + (1 - fps0) * emax1
+    emax_iv <- fps0 * emax_pdv0 + (1 - fps0) * emax_nopdv0
 
     # 4. K-PD exposure compartment: dosed with AMT = AUC, decays at rate kel.
     kel <- exp(lkel)
@@ -241,9 +241,9 @@ Girard_2012_pimasertib <- function() {
     # 9. Weibull dropout sub-model (state cumhaz integrates the instantaneous
     #    hazard; the source DVID == 4 / DVID == 5 likelihood expressions
     #    Y = exp(-cumhaz)*hazard / Y = exp(-cumhaz) consume cumhaz).
-    lambda <- exp(llambda)
+    haz_base <- exp(lhaz_base)
     alpha  <- exp(lalpha)
-    hazard <- lambda * alpha * (time + 1e-12)^(alpha - 1) * exp(cov_dose_haz * DOSE)
+    hazard <- haz_base * alpha * (time + 1e-12)^(alpha - 1) * exp(cov_dose_haz * DOSE)
     d/dt(cumhaz) <- hazard
     survival <- exp(-cumhaz)
 

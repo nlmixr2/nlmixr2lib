@@ -103,7 +103,7 @@ Holt_2022_trimethoprim <- function() {
     # 75% broth condition (r = 1.7 /h, BAH = -10.8, prodrug escape); override
     # with rxSolve(params = c(r = 0.1)) for the low-growth 0% broth condition
     # (BAH = -12.0, prodrug success).
-    r <- fixed(1.7); label("Bacterial growth rate, 75% broth / high-growth condition (1/h)")  # Results: r75% = 1.7 /h. Low-growth (0% broth) r = 0.1 /h
+    kgrow <- fixed(1.7); label("Bacterial growth rate, 75% broth / high-growth condition (1/h)")  # Results: r75% = 1.7 /h. Low-growth (0% broth) r = 0.1 /h
     bmax <- fixed(1.5e9); label("Maximum (carrying-capacity) bacterial concentration (CFU/mL)") # Code Fig5.m: Bmax = 1.5e9 CFU/mL
     kdeath_bacteria <- fixed(3e-16); label("Bacterial death rate constant (mL/h)")                          # Table EV4: a = 3e-16 mL/h (held constant within the system)
 
@@ -125,7 +125,7 @@ Holt_2022_trimethoprim <- function() {
     act <- kcat * bacteria * locked / (km + locked)
 
     # Eq 1.1: logistic growth minus unlocked-drug-dependent killing.
-    d/dt(bacteria) <- r * bacteria * (1 - bacteria / bmax) - kdeath_bacteria * bacteria * unlocked
+    d/dt(bacteria) <- kgrow * bacteria * (1 - bacteria / bmax) - kdeath_bacteria * bacteria * unlocked
     # Eq 1.2: locked prodrug consumed by activation (no source term).
     d/dt(locked) <- -act
     # Eq 1.3: unlocked drug produced by activation, lost by bacteria-dependent decay.

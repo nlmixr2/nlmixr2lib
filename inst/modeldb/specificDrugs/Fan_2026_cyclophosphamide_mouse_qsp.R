@@ -48,7 +48,7 @@ Fan_2026_cyclophosphamide_mouse_qsp <- function() {
     "th_lung",
     "treg_lung"
   )
-  paper_specific_parameters <- c("lvecf")
+  paper_specific_parameters <- c("lv_brain_ecf")
 
   compartmentData <- list(
     central = list(analyte = "cyclophosphamide", units = "umol", specimen = "plasma", verified = TRUE),
@@ -196,14 +196,14 @@ Fan_2026_cyclophosphamide_mouse_qsp <- function() {
     lclef_cepm <- fixed(log(1.5e-3)); label("CEPM ECF efflux clearance CLef (L/h/kg)") # Table S2: CEPM CLef = 1.5e-3
     fu_cepm <- fixed(0.31); label("CEPM plasma fraction unbound (fraction)") # Table S2: CEPM Fu = 0.31
 
-    lvecf <- fixed(log(0.001)); label("Brain extracellular-fluid volume Vecf, all three compounds (L/kg)") # Table S2: Vecf = 0.001
+    lv_brain_ecf <- fixed(log(0.001)); label("Brain extracellular-fluid volume Vecf, all three compounds (L/kg)") # Table S2: Vecf = 0.001
 
     # ---- Drug effect: sigmoid Emax of central 4HCY through four transit
     # compartments (Eqs. 2-4). Calibrated by hand to day-7 T-cell counts.
     lemax <- fixed(log(350)); label("Maximum 4HCY-stimulated T-cell removal rate Emax (1/day)") # Table 1: Emax = 350 (calibrated)
     lec50 <- fixed(log(85)); label("Central 4HCY concentration at half-maximal effect EC50 (umol/L)") # Table 1: EC50 = 85 (calibrated)
     lhill <- fixed(log(4)); label("Hill coefficient of the 4HCY effect (unitless)") # Table 1: gamma = 4 (calibrated)
-    ltau <- fixed(log(0.4)); label("Mean transit time of each signal-transduction compartment tau (day)") # Table 1: tau = 0.4 (calibrated)
+    lmtt_transit <- fixed(log(0.4)); label("Mean transit time of each signal-transduction compartment tau (day)") # Table 1: tau = 0.4 (calibrated)
 
     # ---- T-cell migration rate constants between blood (1) and spleen (2),
     # lymph node (3), liver (4), intestine (5), lung (6); 1/h, converted to
@@ -293,14 +293,14 @@ Fan_2026_cyclophosphamide_mouse_qsp <- function() {
     vp_cepm <- exp(lvp_cepm)
     clin_cepm <- exp(lclin_cepm) * 24
     clef_cepm <- exp(lclef_cepm) * 24
-    vecf <- exp(lvecf)
+    v_brain_ecf <- exp(lv_brain_ecf)
 
     Cc <- central / vc
     Cc_4ohctx <- central_4ohctx / vc_4ohctx
     Cc_cepm <- central_cepm / vc_cepm
-    Cecf <- ecf / vecf
-    Cecf_4ohctx <- ecf_4ohctx / vecf
-    Cecf_cepm <- ecf_cepm / vecf
+    Cecf <- ecf / v_brain_ecf
+    Cecf_4ohctx <- ecf_4ohctx / v_brain_ecf
+    Cecf_cepm <- ecf_cepm / v_brain_ecf
 
     # All of CY clearance forms 4HCY and all of 4HCY clearance forms CEPM
     # (molar, Fm = 1), as in the authors' code.
@@ -322,13 +322,13 @@ Fan_2026_cyclophosphamide_mouse_qsp <- function() {
     emax <- exp(lemax)
     ec50 <- exp(lec50)
     hill <- exp(lhill)
-    tau <- exp(ltau)
+    mtt_transit <- exp(lmtt_transit)
     Cpos_4ohctx <- max(Cc_4ohctx, 0)
     edrug <- emax * Cpos_4ohctx^hill / (ec50^hill + Cpos_4ohctx^hill)
-    d/dt(transit1) <- (edrug - transit1) / tau
-    d/dt(transit2) <- (transit1 - transit2) / tau
-    d/dt(transit3) <- (transit2 - transit3) / tau
-    d/dt(transit4) <- (transit3 - transit4) / tau
+    d/dt(transit1) <- (edrug - transit1) / mtt_transit
+    d/dt(transit2) <- (transit1 - transit2) / mtt_transit
+    d/dt(transit3) <- (transit2 - transit3) / mtt_transit
+    d/dt(transit4) <- (transit3 - transit4) / mtt_transit
 
     # ---- T-cell kinetics (Eqs. 5-11) ----
     k_blood_spleen <- exp(lk_blood_spleen) * 24

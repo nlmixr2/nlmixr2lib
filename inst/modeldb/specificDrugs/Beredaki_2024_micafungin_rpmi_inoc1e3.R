@@ -74,6 +74,8 @@ Beredaki_2024_micafungin_rpmi_inoc1e3 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("dosing_interval")
+
   ini({
     # ================================================================
     # In vitro pharmacokinetics
@@ -95,7 +97,7 @@ Beredaki_2024_micafungin_rpmi_inoc1e3 <- function() {
     label("Log volume of the internal compartment; apparatus dimension (L)") # Beredaki 2024 Methods, "In vitro PK/PD model": 'internal compartment (IC) of a 10 mL semipermeable cellulose dialysis tube' = 0.010 L
 
     # FIXED design input. Also the integration window of the PK/PD index.
-    tau <- fixed(24)
+    dosing_interval <- fixed(24)
     label("Dosing interval and PK/PD index integration window; experimental design input (h)") # Beredaki 2024 Methods: drug added 'once daily'; the index is AUC0-24/MIC
 
     # Target peak concentration reached at the start of every 24 h
@@ -170,7 +172,7 @@ Beredaki_2024_micafungin_rpmi_inoc1e3 <- function() {
     # starting at cmax. Serum-free medium, so this AUC is already the free
     # fAUC0-24. Beredaki 2024 fitted a 72 h ENDPOINT against the completed
     # AUC0-24, so the index must be available from t = 0.
-    fauc24 <- cmax * (1 - exp(-kel * tau)) / kel
+    fauc24 <- cmax * (1 - exp(-kel * dosing_interval)) / kel
     ei <- fauc24 / mic
 
     # Beredaki 2024 exposure-response: 72 h change in log10 CFU/mL from

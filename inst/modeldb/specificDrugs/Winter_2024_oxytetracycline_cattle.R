@@ -102,8 +102,8 @@ Winter_2024_oxytetracycline_cattle <- function() {
     # first-order sites: a rapid one (Ka1, no lag) and a slow one (Ka2,
     # entered after Tlag). Winter 2024 Figure 3 and Supplementary Data S1
     # dosepoint(Abs1, ...) / dosepoint(Abs2, tlag = (Tlag), ...).
-    lka1  <- log(0.214)  ; label("Rapid first-order absorption rate constant (1/h)")                          # Winter 2024 Table 1 tvKa1 = 0.214 1/h (mean absorption time 4.57 h)
-    lka2  <- log(0.0441) ; label("Slow first-order absorption rate constant (1/h)")                           # Winter 2024 Table 1 tvKa2 = 0.0441 1/h (mean absorption time 22.1 h)
+    lka  <- log(0.214)  ; label("Rapid first-order absorption rate constant (1/h)")                          # Winter 2024 Table 1 tvKa1 = 0.214 1/h (mean absorption time 4.57 h)
+    lka_depot2  <- log(0.0441) ; label("Slow first-order absorption rate constant (1/h)")                           # Winter 2024 Table 1 tvKa2 = 0.0441 1/h (mean absorption time 22.1 h)
     ltlag <- log(14.96)  ; label("Lag time before the slow (Ka2) absorption site starts releasing (h)")      # Winter 2024 Table 1 tvTlag for ka2 = 14.96 h
 
     # Bioavailability. Supplementary Data S1 is explicit that only the TOTAL
@@ -155,7 +155,7 @@ Winter_2024_oxytetracycline_cattle <- function() {
     # Block 1 (Table 2 order nKa1, nKa2, nF1, nTlag, nFrapid). Eta shrinkage
     # 16.7%, 20.0%, 25.6%, 43.9%, 18.2%.
     # ------------------------------------------------------------------
-    etalka1 + etalka2 + etalogitfdepot + etaltlag + etalffo ~
+    etalka + etalka_depot2 + etalogitfdepot + etaltlag + etalffo ~
       c(0.080095,
         0.103949, 0.19011,
         -0.095537, -0.138489, 0.331033,
@@ -196,8 +196,8 @@ Winter_2024_oxytetracycline_cattle <- function() {
     cl   <- exp(lcl  + cov_child_cl  * CHILD + etalcl)
     q    <- exp(lq   + cov_child_q   * CHILD + etalq)
     q2   <- exp(lq2  + cov_child_q2  * CHILD + etalq2)
-    ka1  <- exp(lka1  + etalka1)
-    ka2  <- exp(lka2  + etalka2)
+    ka  <- exp(lka  + etalka)
+    ka_depot2  <- exp(lka_depot2  + etalka_depot2)
     tlag <- exp(ltlag + etaltlag)
 
     # Frapid is a plain fraction with exponential IIV, capped at 1 where it
@@ -212,9 +212,9 @@ Winter_2024_oxytetracycline_cattle <- function() {
     #   deriv(A1 = -(Cl*C) - (Cl2*(C - C2)) - (Cl3*(C - C3)) + Abs1*Ka1 + Abs2*Ka2)
     #   deriv(A2 = Cl2*(C - C2)); deriv(A3 = Cl3*(C - C3))
     #   deriv(Abs1 = -(Abs1*Ka1)); deriv(Abs2 = -(Abs2*Ka2))
-    d/dt(depot1)      <- -ka1 * depot1
-    d/dt(depot2)      <- -ka2 * depot2
-    d/dt(central)     <- ka1 * depot1 + ka2 * depot2 -
+    d/dt(depot1)      <- -ka * depot1
+    d/dt(depot2)      <- -ka_depot2 * depot2
+    d/dt(central)     <- ka * depot1 + ka_depot2 * depot2 -
       cl * central / vc -
       q  * (central / vc - peripheral1 / vp) -
       q2 * (central / vc - peripheral2 / vp2)

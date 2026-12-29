@@ -18,7 +18,7 @@ Barnett_2018_rosuvastatin <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lki")
+  paper_specific_parameters <- c("lki_oatp1b_rifampicin")
 
   compartmentData <- list(
     depot = list(analyte = "rosuvastatin", units = "mg", specimen = "administration site", verified = FALSE),
@@ -80,7 +80,7 @@ Barnett_2018_rosuvastatin <- function() {
     lvc     <- log(430);   label("Apparent central volume of distribution V1,RSV; baseline phase (L)")       # Table 1, RSV row 'V1 RSV (L)' = 430 (SE 12%)
     lq      <- log(45.3);  label("Apparent intercompartmental clearance Q,RSV; baseline phase (L/h)")        # Table 1, RSV row 'Q RSV (L/h)' = 45.3 (SE 19%)
     lvp     <- log(865);   label("Apparent peripheral volume of distribution V2,RSV; baseline phase (L)")    # Table 1, RSV row 'V2 RSV (L)' = 865 (SE 37%)
-    lki     <- log(2.23);  label("Total rifampicin OATP1B inhibition constant KiRSV (umol/L)")               # Table 1, RSV row 'Ki RSV (uM) c' = 2.23 (SE 15%); footnote c notes the unbound Ki = 0.25 umol/L after correction by RIF fu = 0.11.
+    lki_oatp1b_rifampicin     <- log(2.23);  label("Total rifampicin OATP1B inhibition constant KiRSV (umol/L)")               # Table 1, RSV row 'Ki RSV (uM) c' = 2.23 (SE 15%); footnote c notes the unbound Ki = 0.25 umol/L after correction by RIF fu = 0.11.
 
     # Binary RIF-coadministration covariate effects on V1, Q, V2. The
     # paper reports separate '(RIF)' rows in Table 1; the encoding here
@@ -98,7 +98,7 @@ Barnett_2018_rosuvastatin <- function() {
     etalclb ~ log(1 + 0.344^2)  # Table 1, RSV IIV CLb = 34.4% CV (RSE 22%)
     etalvc  ~ 0.04643  # Table 1, RSV IIV V1  = 21.8% CV (RSE 48.4%); log(1 + 0.218^2) = 0.04643
     etalq   ~ log(1 + 0.452^2)  # Table 1, RSV IIV Q   = 45.2% CV (RSE 34.4%)
-    etalki  ~ log(1 + 0.334^2)  # Table 1, RSV IIV Ki  = 33.4% CV (RSE 34.5%)
+    etalki_oatp1b_rifampicin  ~ log(1 + 0.334^2)  # Table 1, RSV IIV Ki  = 33.4% CV (RSE 34.5%)
 
     # IOV on log-Ka across the two RSV occasions (OCC2 and OCC3 in the
     # source data; we keep three eta slots for OCC1..OCC3 to match the
@@ -153,12 +153,12 @@ Barnett_2018_rosuvastatin <- function() {
     vc     <- exp(lvc  + etalvc)  * (1 + cov_rif_vc * CONMED_RIF)
     q      <- exp(lq   + etalq)   * (1 + cov_rif_q  * CONMED_RIF)
     vp     <- exp(lvp)            * (1 + cov_rif_vp * CONMED_RIF)
-    ki     <- exp(lki  + etalki)
+    ki_oatp1b_rifampicin     <- exp(lki_oatp1b_rifampicin  + etalki_oatp1b_rifampicin)
 
     # Rifampicin competitive inhibition of biliary RSV clearance
     # (Barnett 2018 Methods, RSV model section: analogous Eq. to the
     # CPI form). cl_b_eff collapses to cl_b when CP_RIF_UM = 0.
-    cl_b_eff <- cl_b / (1 + CP_RIF_UM / ki)
+    cl_b_eff <- cl_b / (1 + CP_RIF_UM / ki_oatp1b_rifampicin)
 
     # Micro-constants for the two-compartment disposition.
     cl_total <- cl_r + cl_b_eff

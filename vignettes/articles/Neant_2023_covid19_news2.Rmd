@@ -87,7 +87,7 @@ of the four fits are collected below; random-effect SDs are on the log scale
 | `beta = R0 * c * delta / (p * T0 * mu)` | n/a | Methods, definition of R0 |
 | `d/dt(effect) = ke0 * Vobs - ke0 * effect` | k1e = ke0 | Equation 2 and the k1e = ke0 assumption |
 | `news2 = N0 + (20 - N0) * log10(E)^n / (log10(E)^n + LVL50^n)` | maximum 20 | Equation 3 |
-| `k`, `c`, `mu` | 4 /day, 10 /day, 1e-4 | Methods, 'Assumptions on parameter values' |
+| `k`, `c`, `f_virus_infectious` | 4 /day, 10 /day, 1e-4 | Methods, 'Assumptions on parameter values' |
 | `T0`, initial conditions | 4e6 cells; I1 = 0, I2 = 1, Vi = Vni = 0 | Methods, 'Assumptions on parameter values' |
 | `f` (`fscale`) | 2.5e-6 | Methods: 10^-3 x 10^4 / (4 x 10^6) |
 | Incubation period `tinc` | median 5 days, SD 0.125 | Methods (prior on the time of infection) |

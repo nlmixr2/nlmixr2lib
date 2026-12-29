@@ -160,7 +160,7 @@ Bois_1996_benzene <- function() {
 
     lkf <- log(0.014)
     label("Endogenous phenolic-metabolite formation rate in liver (mg/min)") # Table 2 Kf exp(mu) = 0.014
-    lke <- log(0.0016)
+    lkurine_metab <- log(0.0016)
     label("Metabolite excretion rate constant to urine (1/min)") # Table 2 Ke exp(mu) = 0.0016
     lfu <- log(0.0025)
     label("Urine formation rate (L/min)") # Table 2 Fu exp(mu) = 0.0025
@@ -190,7 +190,7 @@ Bois_1996_benzene <- function() {
     etalrkml ~ 0.108441 # Table 2 Kml exp(Sigma) = 1.39
     etalrkmbm ~ 0.118054 # Table 2 Kmbm exp(Sigma) = 1.41
     etalkf ~ 0.049793 # Table 2 Kf exp(Sigma) = 1.25
-    etalke ~ 0.060940 # Table 2 Ke exp(Sigma) = 1.28
+    etalkurine_metab ~ 0.060940 # Table 2 Ke exp(Sigma) = 1.28
     etalfu ~ 0.039542 # Table 2 Fu exp(Sigma) = 1.22
     etalfp ~ 0.017168 # Table 2 fp exp(Sigma) = 1.14
 
@@ -237,7 +237,7 @@ Bois_1996_benzene <- function() {
     rkml <- exp(lrkml + etalrkml)
     rkmbm <- exp(lrkmbm + etalrkmbm)
     kf <- exp(lkf + etalkf)
-    ke <- exp(lke + etalke)
+    kurine_metab <- exp(lkurine_metab + etalkurine_metab)
     fu <- exp(lfu + etalfu)
     fp <- exp(lfp + etalfp)
 
@@ -308,11 +308,11 @@ Bois_1996_benzene <- function() {
     #    benzene metabolized and inhaled for the fraction-metabolized
     #    check. The pool starts at its endogenous steady state Kf/Ke.
     # ================================================================
-    d / dt(Amet) <- metabL * Vliv + metabBM * Vbm + kf - ke * Amet
+    d / dt(Amet) <- metabL * Vliv + metabBM * Vbm + kf - kurine_metab * Amet
     d / dt(AmetL) <- metabL * Vliv
     d / dt(AmetBM) <- metabBM * Vbm
     d / dt(Ainh) <- Qalv * Cinh
-    Amet(0) <- kf / ke
+    Amet(0) <- kf / kurine_metab
 
     # ================================================================
     # 6. Observations: venous blood benzene, exhaled (alveolar) air
@@ -321,7 +321,7 @@ Bois_1996_benzene <- function() {
     # ================================================================
     Cc <- Cven
     Cexh <- Cart / pc_blood_air
-    Cphu <- fp * ke * Amet / fu
+    Cphu <- fp * kurine_metab * Amet / fu
 
     Cc ~ lnorm(expSd)
     Cexh ~ lnorm(expSd_Cexh)

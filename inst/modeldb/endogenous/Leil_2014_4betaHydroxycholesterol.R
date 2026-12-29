@@ -15,8 +15,8 @@ Leil_2014_4betaHydroxycholesterol <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "nmol/L")
 
   paper_specific_parameters <- c(
-    "lki",
-    "tind"
+    "lki_ketoconazole_unbound",
+    "duration_induction"
   )
 
   compartmentData <- list(
@@ -155,7 +155,7 @@ Leil_2014_4betaHydroxycholesterol <- function() {
     # ---------------------------------------------------------------
     lthalf_enzyme <- fixed(log(70))
     label("CYP3A4 half-life CYP_HL (h)") # Table 1 CYP_HL 70 (0); THETA 70 FIX in the control stream
-    lki <- log(0.125)
+    lki_ketoconazole_unbound <- log(0.125)
     label("Ketoconazole unbound Ki for midazolam intrinsic clearance (nmol/L)")
     # Table 1 Ki 0.125 (0.226) nmol/L; Results text 'Ki = 0.125 nmol/l'.
     lki_hydroxycholesterol_4beta <- log(50)
@@ -165,7 +165,7 @@ Leil_2014_4betaHydroxycholesterol <- function() {
     label("Rifampin fold induction of hepatic (systemic) CYP3A4 FOLDINDS (unitless)") # Table 1 FOLDINDS 3.43 (0.46)
     lfoldind_gut <- log(29.6)
     label("Rifampin fold induction of gut CYP3A4 FOLDINDG (unitless)") # Table 1 FOLDINDG 29.6 (1.5)
-    tind <- fixed(312)
+    duration_induction <- fixed(312)
     label("Duration of the rifampin induction window TIND (h)")
     # Control stream: TIND = INDEND - INDSTART = 360 - 48 = 312 h (fixed design constant).
 
@@ -198,7 +198,7 @@ Leil_2014_4betaHydroxycholesterol <- function() {
     etalrbase_total_cholesterol ~ 0.0225 # Table 1 posterior ISV BCH 0.15 -> 0.15^2
     etalrbase_hydroxycholesterol_4alpha ~ 0.0484 # Table 1 posterior ISV B_AHCH 0.22 -> 0.22^2
     etalthalf_enzyme ~ fixed(0.001) # $OMEGA 0.001 FIX; Table 1 posterior ISV CYP_HL 0.032
-    etalki ~ 4.84 # Table 1 posterior ISV Ki 2.2 -> 2.2^2
+    etalki_ketoconazole_unbound ~ 4.84 # Table 1 posterior ISV Ki 2.2 -> 2.2^2
     etalki_hydroxycholesterol_4beta ~ 0.49 # Table 1 posterior ISV K_i4B 0.70 -> 0.70^2
     etalfoldind_liver ~ 0.1764 # Table 1 posterior ISV FOLDINDS 0.42 -> 0.42^2
     etalfoldind_gut ~ 0.001024 # Table 1 posterior ISV FOLDINDG 0.032 -> 0.032^2
@@ -248,7 +248,7 @@ Leil_2014_4betaHydroxycholesterol <- function() {
     rbase_hydroxycholesterol_4alpha <- exp(lrbase_hydroxycholesterol_4alpha + etalrbase_hydroxycholesterol_4alpha)
 
     thalf_enzyme <- exp(lthalf_enzyme + etalthalf_enzyme)
-    ki <- exp(lki + etalki)
+    ki_ketoconazole_unbound <- exp(lki_ketoconazole_unbound + etalki_ketoconazole_unbound)
     ki_hydroxycholesterol_4beta <- exp(lki_hydroxycholesterol_4beta + etalki_hydroxycholesterol_4beta)
     foldind_liver <- exp(lfoldind_liver + etalfoldind_liver)
     foldind_gut <- exp(lfoldind_gut + etalfoldind_gut)
@@ -268,12 +268,12 @@ Leil_2014_4betaHydroxycholesterol <- function() {
     Cc_ketoconazole <- central_ketoconazole / vc_ketoconazole # ug/mL
     # unbound ketoconazole in nmol/L (MW 531 g/mol)
     cu_ketoconazole <- Cc_ketoconazole * 1000 / 531 * fu_ketoconazole * 1000
-    inh <- 1 + cu_ketoconazole / ki
+    inh <- 1 + cu_ketoconazole / ki_ketoconazole_unbound
     inh_hydroxycholesterol_4beta <- 1 - cu_ketoconazole / (cu_ketoconazole + ki_hydroxycholesterol_4beta)
 
     # Rifampin induction drive on CYP3A4 synthesis --------------------------
-    ind_liver <- 1 + foldind_liver * CONMED_RIFAMPICIN * (1 - exp(-kdeg_enzyme * tind))
-    ind_gut <- 1 + foldind_gut * CONMED_RIFAMPICIN * (1 - exp(-kdeg_enzyme * tind))
+    ind_liver <- 1 + foldind_liver * CONMED_RIFAMPICIN * (1 - exp(-kdeg_enzyme * duration_induction))
+    ind_gut <- 1 + foldind_gut * CONMED_RIFAMPICIN * (1 - exp(-kdeg_enzyme * duration_induction))
 
     # Midazolam clearance (well-stirred, Michaelis-Menten intrinsic) ---------
     cmdz_um <- central / vc * 1000 / 326 # midazolam in umol/L (MW 326 g/mol)

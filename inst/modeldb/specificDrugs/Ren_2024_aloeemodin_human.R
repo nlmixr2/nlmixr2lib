@@ -208,7 +208,7 @@ Ren_2024_aloeemodin_human <- function() {
     "kmag2",
     "kmag3",
     "kmrh",
-    "mpl",
+    "mppgl",
     "vls9"
   )
 
@@ -316,7 +316,7 @@ Ren_2024_aloeemodin_human <- function() {
     # =====================================================================
     # In vitro-to-in vivo Vmax scaling factors -- SI code (human)
     # =====================================================================
-    mpl <- fixed(40)
+    mppgl <- fixed(40)
     label("Liver microsomal protein yield; mg microsomal protein per g liver (mg/g)") # SI code, MPL = 40 (human)
     vls9 <- fixed(120.7)
     label("Liver S9 protein yield; mg S9 protein per g liver, 40 microsomal + 80.7 cytosolic (mg/g)") # SI code, VLS9 = 120.7 (human)
@@ -378,7 +378,7 @@ Ren_2024_aloeemodin_human <- function() {
     GFR <- gfr / 1000 * bw * 60
     # ---- scaled Vmax values (umol/h) ------------------------------------
     # Microsomal: nmol/min/mg -> umol/h over the whole liver microsomal pool.
-    VmaxRH <- vmax_rhc / 1000 * 60 * mpl * VL * 1000
+    VmaxRH <- vmax_rhc / 1000 * 60 * mppgl * VL * 1000
     # Liver S9: nmol/min/mg -> umol/h over the whole liver S9 pool.
     VmaxAG1 <- vmax_ag1c / 1000 * 60 * vls9 * VL * 1000
     VmaxAG2 <- vmax_ag2c / 1000 * 60 * vls9 * VL * 1000

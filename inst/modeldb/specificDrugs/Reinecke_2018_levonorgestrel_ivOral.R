@@ -122,7 +122,7 @@ Reinecke_2018_levonorgestrel_ivOral <- function() {
     # ------------------------------------------------------------------
     lrbase_shbg <- log(70.7)     ; label("Baseline SHBG serum concentration SBL for iv/oral treatment (nmol/L)")   # Table S2, final iv-oral model, SBL_iv,oral = 70.7 (61.7-79.7)
     lkout_shbg  <- log(0.00313)  ; label("First-order elimination rate constant of SHBG KOUT (1/h)")               # Table S2, final iv-oral model, KOUT = 0.00313 (0.00107-0.00519)
-    ltau        <- log(13.7)     ; label("Delay time constant tau of the levonorgestrel effect on SHBG (h)")       # Table S2, final iv-oral model, tau = 13.7 (3.17-24.2)
+    lmtt_effect        <- log(13.7)     ; label("Delay time constant tau of the levonorgestrel effect on SHBG (h)")       # Table S2, final iv-oral model, tau = 13.7 (3.17-24.2)
     lri         <- log(0.232)    ; label("Linear inhibition factor RI of SHBG synthesis by delayed LNG (L/nmol)")  # Table S2, final iv-oral model, R_I = 0.232 (0.109-0.355)
 
     # ------------------------------------------------------------------
@@ -187,7 +187,7 @@ Reinecke_2018_levonorgestrel_ivOral <- function() {
     k32 <- q / vp
 
     # SHBG turnover parameters.
-    tau        <- exp(ltau)
+    mtt_effect        <- exp(lmtt_effect)
     ri         <- exp(lri)
     rbase_shbg <- exp(lrbase_shbg + etalrbase_shbg)
     kout_shbg  <- exp(lkout_shbg)
@@ -220,7 +220,7 @@ Reinecke_2018_levonorgestrel_ivOral <- function() {
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <-  ka * depot - (k20 + k23) * fuLNG * central + k32 * peripheral1
     d/dt(peripheral1) <-  k23 * fuLNG * central - k32 * peripheral1
-    d/dt(effect)      <- (1 / tau) * A3nM - (1 / tau) * effect
+    d/dt(effect)      <- (1 / mtt_effect) * A3nM - (1 / mtt_effect) * effect
     d/dt(shbg)        <-  kin_shbg * (1 - inh) - kout_shbg * shbg
 
     f(depot) <- fdepot

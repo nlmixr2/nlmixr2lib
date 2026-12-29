@@ -39,7 +39,7 @@ Chu_2016_vegf165b_human_qsp <- function() {
   covariateData <- list()
 
   # One entry per ODE state, named after the SBML species (Supplementary File 2).
-  paper_specific_parameters <- c("sr")
+  paper_specific_parameters <- c("k_insertion_abluminal_receptor", "k_insertion_luminal_receptor")
 
   compartmentData <- list(
     bld_V165 = list(analyte = "free VEGF165a", units = "mol/cm3 blood", specimen = "whole blood", verified = TRUE),
@@ -1008,8 +1008,8 @@ Chu_2016_vegf165b_human_qsp <- function() {
     kdeg <- fixed(0.000193); label("Interstitial VEGF degradation rate (1/s)") # Suppl. 2 SBML; Table 5 (degradation 1.9e-4 1/s)
     k_int <- fixed(0.00028); label("Abluminal receptor internalization rate (1/s)") # Suppl. 2 SBML
     k_int_l <- fixed(0.00028); label("Luminal receptor internalization rate (1/s)") # Suppl. 2 SBML
-    sr <- fixed(0.00028); label("Abluminal receptor insertion rate scale (1/s)") # Suppl. 2 SBML
-    sr_l <- fixed(0.00028); label("Luminal receptor insertion rate scale (1/s)") # Suppl. 2 SBML
+    k_insertion_abluminal_receptor <- fixed(0.00028); label("Abluminal receptor insertion rate scale (1/s)") # Suppl. 2 SBML
+    k_insertion_luminal_receptor <- fixed(0.00028); label("Luminal receptor insertion rate scale (1/s)") # Suppl. 2 SBML
     kc_r1_n1_a <- fixed(100000000000000); label("VEGFR1-NRP1 coupling, abluminal (1/(mol/cm^2)/s)") # Table 4 (1e14)
     kc_r1_n1_l <- fixed(100000000000000); label("VEGFR1-NRP1 coupling, luminal (1/(mol/cm^2)/s)") # Table 4 (1e14)
     kon_v165_r1_a <- fixed(30000000); label("V165-VEGFR1 association, abluminal (1/M/s)") # Table 4 (3e7)
@@ -1352,18 +1352,18 @@ Chu_2016_vegf165b_human_qsp <- function() {
     qsR1_abluminal_normEC <- (sr1secr_norm_ec * vessel_sa_vol_tis_norm * 1e-9)
     qsR1_luminal_disEC <- (sr1secr_dis_ec * VesselSA_Vol_blood_tis_dis * 1e-9)
     qsR1_luminal_normEC <- (sr1secr_norm_ec * VesselSA_Vol_blood_tis_norm * 1e-9)
-    sR_N1_tis_dis_A <- ((((sr * n1_recnumber_tis_dis_a) / vessel_cell_surf_area_tis_dis) / avogadro) * vessel_sa_vol_tis_dis)
-    sR_N1_tis_dis_L <- ((((sr_l * n1_recnumber_tis_dis_l) / vessel_cell_surf_area_blood) / avogadro) * VesselSA_Vol_blood_tis_dis)
-    sR_N1_tis_norm_A <- ((((sr * n1_recnumber_tis_norm_a) / vessel_cell_surf_area_tis_norm) / avogadro) * vessel_sa_vol_tis_norm)
-    sR_N1_tis_norm_L <- ((((sr_l * n1_recnumber_tis_norm_l) / vessel_cell_surf_area_blood) / avogadro) * VesselSA_Vol_blood_tis_norm)
-    sR_R1_tis_dis_A <- ((((sr * r1_recnumber_tis_dis_a) / vessel_cell_surf_area_tis_dis) / avogadro) * vessel_sa_vol_tis_dis)
-    sR_R1_tis_dis_L <- ((((sr_l * r1_recnumber_tis_dis_l) / vessel_cell_surf_area_blood) / avogadro) * VesselSA_Vol_blood_tis_dis)
-    sR_R1_tis_norm_A <- ((((sr * r1_recnumber_tis_norm_a) / vessel_cell_surf_area_tis_norm) / avogadro) * vessel_sa_vol_tis_norm)
-    sR_R1_tis_norm_L <- ((((sr_l * r1_recnumber_tis_norm_l) / vessel_cell_surf_area_blood) / avogadro) * VesselSA_Vol_blood_tis_norm)
-    sR_R2_tis_dis_A <- ((((sr * r2_recnumber_tis_dis_a) / vessel_cell_surf_area_tis_dis) / avogadro) * vessel_sa_vol_tis_dis)
-    sR_R2_tis_dis_L <- ((((sr_l * r2_recnumber_tis_dis_l) / vessel_cell_surf_area_blood) / avogadro) * VesselSA_Vol_blood_tis_dis)
-    sR_R2_tis_norm_A <- ((((sr * r2_recnumber_tis_norm_a) / vessel_cell_surf_area_tis_norm) / avogadro) * vessel_sa_vol_tis_norm)
-    sR_R2_tis_norm_L <- ((((sr_l * r2_recnumber_tis_norm_l) / vessel_cell_surf_area_blood) / avogadro) * VesselSA_Vol_blood_tis_norm)
+    sR_N1_tis_dis_A <- ((((k_insertion_abluminal_receptor * n1_recnumber_tis_dis_a) / vessel_cell_surf_area_tis_dis) / avogadro) * vessel_sa_vol_tis_dis)
+    sR_N1_tis_dis_L <- ((((k_insertion_luminal_receptor * n1_recnumber_tis_dis_l) / vessel_cell_surf_area_blood) / avogadro) * VesselSA_Vol_blood_tis_dis)
+    sR_N1_tis_norm_A <- ((((k_insertion_abluminal_receptor * n1_recnumber_tis_norm_a) / vessel_cell_surf_area_tis_norm) / avogadro) * vessel_sa_vol_tis_norm)
+    sR_N1_tis_norm_L <- ((((k_insertion_luminal_receptor * n1_recnumber_tis_norm_l) / vessel_cell_surf_area_blood) / avogadro) * VesselSA_Vol_blood_tis_norm)
+    sR_R1_tis_dis_A <- ((((k_insertion_abluminal_receptor * r1_recnumber_tis_dis_a) / vessel_cell_surf_area_tis_dis) / avogadro) * vessel_sa_vol_tis_dis)
+    sR_R1_tis_dis_L <- ((((k_insertion_luminal_receptor * r1_recnumber_tis_dis_l) / vessel_cell_surf_area_blood) / avogadro) * VesselSA_Vol_blood_tis_dis)
+    sR_R1_tis_norm_A <- ((((k_insertion_abluminal_receptor * r1_recnumber_tis_norm_a) / vessel_cell_surf_area_tis_norm) / avogadro) * vessel_sa_vol_tis_norm)
+    sR_R1_tis_norm_L <- ((((k_insertion_luminal_receptor * r1_recnumber_tis_norm_l) / vessel_cell_surf_area_blood) / avogadro) * VesselSA_Vol_blood_tis_norm)
+    sR_R2_tis_dis_A <- ((((k_insertion_abluminal_receptor * r2_recnumber_tis_dis_a) / vessel_cell_surf_area_tis_dis) / avogadro) * vessel_sa_vol_tis_dis)
+    sR_R2_tis_dis_L <- ((((k_insertion_luminal_receptor * r2_recnumber_tis_dis_l) / vessel_cell_surf_area_blood) / avogadro) * VesselSA_Vol_blood_tis_dis)
+    sR_R2_tis_norm_A <- ((((k_insertion_abluminal_receptor * r2_recnumber_tis_norm_a) / vessel_cell_surf_area_tis_norm) / avogadro) * vessel_sa_vol_tis_norm)
+    sR_R2_tis_norm_L <- ((((k_insertion_luminal_receptor * r2_recnumber_tis_norm_l) / vessel_cell_surf_area_blood) / avogadro) * VesselSA_Vol_blood_tis_norm)
 
     # Initial receptor and GAG binding-site amounts (mol/cm3 of compartment)
     bld_R1_L_norm(0) <- (((r1_recnumber_tis_norm_l / vessel_cell_surf_area_blood) / avogadro) * VesselSA_Vol_blood_tis_norm)

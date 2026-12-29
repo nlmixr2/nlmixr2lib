@@ -163,7 +163,7 @@ Mori_2018_zoledronicAcid <- function() {
     # Slope and T50 are positive => log-normal; Emax can be negative => normal.
     lslope_dp <- log(2.688e-4); label("Linear time-effect slope Slope on observed TRACP-5b (1/day)")     # Mori 2018 Table 2: Slope = 2.688e-4 /day (SE 2.877e-6)
     emax_dp   <- -8.266e-2;    label("Relative maximal disease-progression / supplementation effect Emax on observed TRACP-5b (unitless)")  # Mori 2018 Table 2: Emax = -8.266e-2 (SE 2.053e-3)
-    lt50      <- log(1.166e2); label("Time at which the disease-progression effect reaches half of Emax T50 (day)")  # Mori 2018 Table 2: T50 = 1.166e2 day (SE 3.091)
+    lemax_dp_t50      <- log(1.166e2); label("Time at which the disease-progression effect reaches half of Emax T50 (day)")  # Mori 2018 Table 2: T50 = 1.166e2 day (SE 3.091)
 
     # BMD effect-compartment kinetics
     lke0      <- log(3.802e-3);  label("BMD effect-compartment equilibrium rate Ke0 (1/day)")            # Mori 2018 Table 2: Ke0 = 3.802e-3 /day (SE 6.429e-4)
@@ -176,7 +176,7 @@ Mori_2018_zoledronicAcid <- function() {
     # ---------------------------------------------------------------
     cov_tracp5b_bl_edk50 <- -1.534; label("Power exponent for TRACP5B_BL on EKD50 (unitless)")  # Mori 2018 Table 2: TRACP-5b baseline effect on EKD50 = -1.534 (SE 1.699e-2)
     cov_tracp5b_bl_slope <- -1.350; label("Power exponent for TRACP5B_BL on Slope (unitless)")  # Mori 2018 Table 2: TRACP-5b baseline effect on Slope = -1.350 (SE 2.093e-2)
-    cov_tracp5b_bl_t50   <- -1.319; label("Power exponent for TRACP5B_BL on T50 (unitless)")    # Mori 2018 Table 2: TRACP-5b baseline effect on T50 = -1.319 (SE 2.974e-2)
+    cov_tracp5b_bl_emax_dp_t50   <- -1.319; label("Power exponent for TRACP5B_BL on T50 (unitless)")    # Mori 2018 Table 2: TRACP-5b baseline effect on T50 = -1.319 (SE 2.974e-2)
     cov_tracp5b_bl_scale <- -1.112; label("Power exponent for TRACP5B_BL on Scale; active arm only, gated by ON_TREATMENT (unitless)")  # Mori 2018 Table 2: TRACP-5b baseline effect on Scale (ZOL arm only) = -1.112 (SE 2.635e-1)
 
     # ---------------------------------------------------------------
@@ -200,7 +200,7 @@ Mori_2018_zoledronicAcid <- function() {
     # published covariance entries are interpreted on the mixed eta
     # scale (log for Slope / T50, linear for Emax) exactly as reported
     # in the source.
-    etaemax_dp + etalslope_dp + etalt50 ~ c(
+    etaemax_dp + etalslope_dp + etalemax_dp_t50 ~ c(
       8.584e-2,
       -7.576e-2, 1.573e-1,
       -8.732e-2, 8.697e-2, 2.095
@@ -251,7 +251,7 @@ Mori_2018_zoledronicAcid <- function() {
     kout  <- exp(lkout)
     slope_dp  <- exp(lslope_dp + etalslope_dp + cov_tracp5b_bl_slope * log_cov_ratio)
     emax_dp_i <- emax_dp + etaemax_dp
-    t50       <- exp(lt50 + etalt50 + cov_tracp5b_bl_t50 * log_cov_ratio)
+    emax_dp_t50       <- exp(lemax_dp_t50 + etalemax_dp_t50 + cov_tracp5b_bl_emax_dp_t50 * log_cov_ratio)
     ke0       <- exp(lke0 + etalke0)
     scale_bmd_i <- (scale_bmd + etascale_bmd) *
                    exp(ON_TREATMENT * cov_tracp5b_bl_scale * log_cov_ratio)
@@ -299,7 +299,7 @@ Mori_2018_zoledronicAcid <- function() {
     # vignette Errata: this is the literal reading of the printed
     # Marker / Marker(t) notation and the schematic in Figure 1).
     # ---------------------------------------------------------------
-    dp_multiplier <- 1 + slope_dp * t + emax_dp_i * t / (t50 + t)
+    dp_multiplier <- 1 + slope_dp * t + emax_dp_i * t / (emax_dp_t50 + t)
     TRACP5b       <- effect * dp_multiplier
 
     # ---------------------------------------------------------------

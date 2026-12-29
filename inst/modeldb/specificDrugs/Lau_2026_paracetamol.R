@@ -127,7 +127,7 @@ Lau_2026_paracetamol <- function() {
     cov_lbm_vc       <- 1.00          ; label("Power exponent of LBW on paracetamol central volume (unitless)")                      # Table 2 exponent N = 1.00 (RSE 14.2%, 95% CI 0.73-1.28); control stream THETA(17)
     lka            <- log(0.0531)   ; label("First-order oral absorption rate constant ka (1/min)")                     # Table 2 ka = 0.0531 1/min (RSE 12.3%, 95% CI 0.0415-0.0667); control stream THETA(2). Table 2 prints the unit as min^-1 and the control stream is minute-based; Results 3.2.1 quotes the same number as 0.0531 h^-1, which is a units typo in the narrative (see vignette Errata)
     lfdepot        <- log(0.745)    ; label("Fraction of the oral dose absorbed Fa; bioavailability on depot (fraction)")         # Table 2 Fa = 0.745 (RSE 3.3%, 95% CI 0.699-0.792); control stream THETA(3) applied as F1 on the oral dosing compartment
-    lka2           <- log(0.00312)  ; label("Reabsorption rate constant of enterohepatically recirculated PCM ka2 (1/min)") # Table 2 ka2 = 0.00312 1/min (RSE 8.2%, 95% CI 0.0025-0.0035); control stream THETA(24)
+    lka_depot2           <- log(0.00312)  ; label("Reabsorption rate constant of enterohepatically recirculated PCM ka2 (1/min)") # Table 2 ka2 = 0.00312 1/min (RSE 8.2%, 95% CI 0.0025-0.0035); control stream THETA(24)
 
     # ---- Intrinsic hepatic clearances (well-stirred liver) ------------
     # CL_H,int of the three metabolic routes. The population estimates
@@ -252,7 +252,7 @@ Lau_2026_paracetamol <- function() {
     vc           <- exp(lvc + etalvc) * (LBM / 65.2)^cov_lbm_vc
     ka           <- exp(lka + etalka)
     fa           <- exp(lfdepot + etalfdepot)
-    ka2          <- exp(lka2)
+    ka_depot2          <- exp(lka_depot2)
 
     clint_gluc   <- exp(lclint_gluc   + etalclint_gluc)   * (LBM / 65.2)^cov_lbm_clint_gluc
     clint_sulf   <- exp(lclint_sulf   + etalclint_sulf)   * (LBM / 65.2)^cov_lbm_clint_sulf
@@ -352,7 +352,7 @@ Lau_2026_paracetamol <- function() {
     # circulation and each eh_* fraction becomes the corresponding
     # metabolite.
     # ------------------------------------------------------------------
-    absrate <- ka * depot + ka2 * depot2
+    absrate <- ka * depot + ka_depot2 * depot2
     agutw   <- absrate / (qvilli / v_gut_wall)
     apv     <- ((qvilli / v_gut_wall) * agutw * fg + (qpv / vc) * central) / (qpv / v_portal_vein)
     ah      <- ((qha / vc) * central + (qpv / v_portal_vein) * apv) / (qh / v_liver)
@@ -376,7 +376,7 @@ Lau_2026_paracetamol <- function() {
     d/dt(central_cysmer)   <-  ktr_cysmer * transit1_cysmer +
                                agutwm * (qvilli / v_gut_wall) - kel_cysmer * central_cysmer
     d/dt(gallbladder)      <-  fgb * liverin * eh_gluc - kgg * gallbladder * gbOpen
-    d/dt(depot2)           <-  kgg * gallbladder * gbOpen - ka2 * depot2
+    d/dt(depot2)           <-  kgg * gallbladder * gbOpen - ka_depot2 * depot2
 
     # Fraction absorbed applies to the oral dosing compartment (control
     # stream F1 = Fa on compartment 1). Intravenous doses go directly to

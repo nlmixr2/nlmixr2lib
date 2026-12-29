@@ -112,7 +112,7 @@ Kandala_2022_covid19Vaccine_calibrated_mbma <- function() {
     hill <- 4.14
     label("Hill coefficient of the RM SN-titre viral-load suppression curve (unitless)")  # Kandala 2022 Table 2, row 'g': 4.14
 
-    it50 <- 5.84
+    ic50_sn_lung <- 5.84
     label("Log2 SN titre giving 50% viral-load suppression in BAL fluid / lung tissue; IT50, log2 titre (unitless)")  # Kandala 2022 Table 2, row 'IT50': 5.84 (BAL/lung used for clinical translation)
 
     vlmin <- fixed(1.6)
@@ -143,7 +143,7 @@ Kandala_2022_covid19Vaccine_calibrated_mbma <- function() {
     # RM viral-load suppression curve at the calibrated titre (Kandala 2022
     # Equations 3 and 1, BAL/lung IT50).
     # ======================================================================
-    suppr <- sn_cal_log2^hill / (sn_cal_log2^hill + it50^hill)
+    suppr <- sn_cal_log2^hill / (sn_cal_log2^hill + ic50_sn_lung^hill)
     vl <- log10_viral_load_max * exp(log(vlmin / log10_viral_load_max) * suppr)
 
     # ======================================================================

@@ -172,12 +172,12 @@ supplement `AAC01382-24-s0001.pdf`.
 | `cov_csssi_vp` | 0.118 | Table 2, Vp-proportional increase for cSSSI patients |
 | `ldur` (D1) | 1 h, fixed | Methods, Data handling (no D1 typical value in Table 2) |
 | `lk13` | 0.0107 /h | Table S4, k13 |
-| `lk30` | 0.154 /h | Table S4, k30 |
+| `lkel_elf` | 0.154 /h | Table S4, k30 |
 | `etalcl`, `etalvc`, covariance | 0.0810, 0.0783, 0.0622 | Table 2, omega^2 for CL / Vc, Covariance between CL and Vc |
 | `etalq`, `etalvp`, covariance | 0.128, 0.0477, 0.0565 | Table 2, omega^2 for CLd / Vp, Covariance between CLd and Vp |
 | `etaldur` | 0.0793 | Table 2, omega^2 for D1 |
 | `etalcl_hemodialysis` | 0.0651 | Table 2, omega^2 for CL_DL |
-| `etalk30` | 0.113 | Table S4, omega^2 for k30 |
+| `etalkel_elf` | 0.113 | Table S4, omega^2 for k30 |
 | `addSd` | sqrt(0.326) = 0.571 mg/L | Table 2, Residual variability, Additive component |
 | `propSd_Cc_phase14` | sqrt(0.00984) = 9.92% | Table 2, CCV component for Phase 1 and 4 studies |
 | `propSd_Cc_phase2` | sqrt(0.0169) = 13.0% | Table 2, CCV component for Phase 2 studies |
@@ -387,7 +387,7 @@ Day 3 plasma and ELF data from Study I6424-108a. The published median plasma
 curve peaks near 100 mg/L at the end of the 1-h infusion and falls to roughly
 2-3 mg/L at 24 h; the published median ELF curve rises to a broad peak of about
 2.7 mg/L between 4 and 8 h and declines to about 1 mg/L by 24 h. The ELF peak
-is later and much flatter than the plasma peak because `k30` corresponds to a
+is later and much flatter than the plasma peak because `kel_elf` corresponds to a
 4.5 h half-life.
 
 ```{r figure-3}
@@ -627,7 +627,7 @@ stopifnot(abs(mean(ratios$ratio_total)   - 0.0730) / 0.0730 < 0.10)
 
 Note that the exact structural identity `AUC_ELF / AUC_plasma = k13 / k30` is a
 property of the typical-value model at true steady state, not of a finite
-sample: `k30` carries IIV (`omega^2` = 0.113) while `k13` does not, so
+sample: `kel_elf` carries IIV (`omega^2` = 0.113) while `k13` does not, so
 individual ratios are spread around `k13/k30` and a 200-subject median carries
 a few percent of sampling noise. The identity itself is asserted to machine
 precision in the next section. What this table shows is the separate and

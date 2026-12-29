@@ -113,9 +113,9 @@ Husband_2021_radiation_dipg_mouse <- function() {
     label("Radiation killing rate constant k1 at the median baseline BLI, per Gy in rad_depot (1/(Gy*day))") # Table 1: k1 = 34.9 per day (RSE 5.3%)
     cov_tum_bioluminescence_kkill <- -0.259
     label("Power exponent of baseline BLI / 843900 p/s on k1 (unitless)") # Table 1: beta base = -0.259 (RSE 14.6%)
-    ltau <- log(3.29)
+    lmtt_effect <- log(3.29)
     label("Radiation effect transduction time tau (day)") # Table 1: tau = 3.29 (RSE 7.3%)
-    cov_tum_bioluminescence_high_tau <- -0.46
+    cov_tum_bioluminescence_high_mtt_effect <- -0.46
     label("Log-scale shift in tau for baseline BLI > 4e6 p/s (unitless)") # Table 1: beta high base on tau = -0.46 (RSE 29%)
     lic50 <- log(32.8)
     label("Cumulative radiation dose giving 50% inhibition of kg, IC50 (Gy)") # Table 1: IC50 = 32.8 Gy (RSE 3.5%); Results text 'estimated at 32.8 Gy'
@@ -136,7 +136,7 @@ Husband_2021_radiation_dipg_mouse <- function() {
     etalkgrow ~ 0.099225 # Table 1: IIV kg SD 0.315 (RSE 14.2%) -> 0.315^2
     etaltsmax ~ 1.1236 # Table 1: IIV TVMAX SD 1.06 (RSE 19.7%) -> 1.06^2
     etalkkill ~ 0.057121 # Table 1: IIV k1 SD 0.239 (RSE 16.7%) -> 0.239^2
-    etaltau ~ 0.082944 # Table 1: IIV tau SD 0.288 (RSE 16.2%) -> 0.288^2
+    etalmtt_effect ~ 0.082944 # Table 1: IIV tau SD 0.288 (RSE 16.2%) -> 0.288^2
     etallam_haz ~ 0.013225 # Table 1: IIV Te SD 0.115 (RSE 29%) -> 0.115^2
 
     # Residual error on BLI (proportional).
@@ -151,7 +151,7 @@ Husband_2021_radiation_dipg_mouse <- function() {
     kgrow <- exp(lkgrow + cov_sjdipgx7_kgrow * CELLLINE_SJDIPGX7 + etalkgrow)
     tsmax <- exp(ltsmax + etaltsmax)
     kkill <- exp(lkkill + etalkkill) * (TUM_BIOLUMINESCENCE / 843900)^cov_tum_bioluminescence_kkill
-    tau <- exp(ltau + cov_tum_bioluminescence_high_tau * high_bli + etaltau)
+    mtt_effect <- exp(lmtt_effect + cov_tum_bioluminescence_high_mtt_effect * high_bli + etalmtt_effect)
     ic50 <- exp(lic50)
     lam_haz <- exp(llam_haz + cov_sjdipgx7_lam_haz * CELLLINE_SJDIPGX7 +
       cov_on_treatment_lam_haz * ON_TREATMENT + etallam_haz)
@@ -166,9 +166,9 @@ Husband_2021_radiation_dipg_mouse <- function() {
 
     # Signal distribution: three transit compartments with rate 1/tau
     # (Figure S1; Mlxtran A2-A4). effect3 is the kill rate on the tumour.
-    d/dt(effect1) <- (kkill * rad_depot - effect1) / tau
-    d/dt(effect2) <- (effect1 - effect2) / tau
-    d/dt(effect3) <- (effect2 - effect3) / tau
+    d/dt(effect1) <- (kkill * rad_depot - effect1) / mtt_effect
+    d/dt(effect2) <- (effect1 - effect2) / mtt_effect
+    d/dt(effect3) <- (effect2 - effect3) / mtt_effect
 
     # Logistic growth inhibited by the cumulative dose (Hill function),
     # minus first-order radiation kill (Mlxtran A6).

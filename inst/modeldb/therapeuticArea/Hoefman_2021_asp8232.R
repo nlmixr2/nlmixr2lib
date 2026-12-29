@@ -237,7 +237,7 @@ Hoefman_2021_asp8232 <- function() {
     bsa_ucr  <- 1.21        ; label("BSA power exponent on baseline uCr; (2.034/BSA)^bsaUCr; positive gives paper-stated 'uCr decreases with BSA' (unitless)")  # Table 1, theta_30 = 1.21, RSE 19%
     ec50    <- fixed(52.9) ; label("EC50 of the creatinine-transporter-inhibition Emax on sCr; from a separate multi-trial PopPK model, data on file (nM)")  # Table 1, theta_31 = 52.9 [FIXED, data on file]
     ampli   <- 0.0783      ; label("Amplitude of the eGFR CysC circadian rhythm; fraction of baseline (fraction)")               # Table 1, theta_32 = 0.0783, RSE 46%
-    tmax    <- 10.5        ; label("Time of maximum of the eGFR CysC circadian wave (h)")                          # Table 1, theta_33 = 10.5, RSE 15%
+    tacro    <- 10.5        ; label("Time of maximum of the eGFR CysC circadian wave (h)")                          # Table 1, theta_33 = 10.5, RSE 15%
 
     # --- IIV (Table 2) ---
     # Correlated baseline eGFR / baseline AER: Table 2, variances 0.0816 and 0.523, covariance -0.112 (RSEs 14%, 17%, 26%)
@@ -302,7 +302,7 @@ Hoefman_2021_asp8232 <- function() {
 
     # Circadian amplitude: individual random effect on amplitude
     Ampli_i <- ampli * exp(etaampli)
-    circ    <- 1 + Ampli_i * cos(2 * 3.14159265358979 * (TCLOCK + 24 - tmax) / 24)
+    circ    <- 1 + Ampli_i * cos(2 * 3.14159265358979 * (TCLOCK + 24 - tacro) / 24)
 
     # Progression + circadian (Eq. 2 + Eq. 3)
     eGFR_prog <- eGFR0 * exp(-eGFR_rate_i * TAFD / 10000) * circ

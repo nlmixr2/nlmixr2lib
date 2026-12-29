@@ -155,7 +155,7 @@ Xiang_2018_baicalein <- function() {
     label("koutIL6 -- first-order IL-6 elimination rate (1/h)")
     # Xiang 2018 Table 1, row 5: koutIL-6 = 0.143 h^-1, RSE 23%.
 
-    ltau1 <- log(1.38)
+    lmtt_il6 <- log(1.38)
     label("tau1 -- lag time in IL-6 production from TNF-alpha (h)")
     # Xiang 2018 Table 1, row 6: tau1 = 1.38 h, RSE 11%. Encoded
     # via a single-compartment delay state with mean transit time
@@ -168,7 +168,7 @@ Xiang_2018_baicalein <- function() {
     # in relative units (normalized to the t = 0 control) so the
     # apparent unit of kiniNOS is (relative iNOS) / (pg/mL * h).
 
-    ltau2 <- log(1.41)
+    lmtt_inos <- log(1.41)
     label("tau2 -- lag time in iNOS production from TNF-alpha (h)")
     # Xiang 2018 Table 1, row 8: tau2 = 1.41 h, RSE 13%. Same
     # single-compartment delay encoding as tau1.
@@ -261,9 +261,9 @@ Xiang_2018_baicalein <- function() {
     kout_tnf   <- exp(lkout_tnf)
     kin_il6    <- exp(lkin_il6)
     kout_il6   <- exp(lkout_il6)
-    tau1       <- exp(ltau1)
+    mtt_il6       <- exp(lmtt_il6)
     kin_inos   <- exp(lkin_inos)
-    tau2       <- exp(ltau2)
+    mtt_inos       <- exp(lmtt_inos)
     kin_no     <- exp(lkin_no)
     delta      <- exp(ldelta)
     rbase_tnf  <- exp(lrbase_tnf)
@@ -299,8 +299,8 @@ Xiang_2018_baicalein <- function() {
     #    vignette Errata for the impulse-response implications and
     #    the alternative transit-chain encoding considered.
     # ================================================================
-    d/dt(transit1) <- (tnf - transit1) / tau1
-    d/dt(transit2) <- (tnf - transit2) / tau2
+    d/dt(transit1) <- (tnf - transit1) / mtt_il6
+    d/dt(transit2) <- (tnf - transit2) / mtt_inos
 
     # ================================================================
     # 5. IL-6 indirect response (Xiang 2018 Eq 4).

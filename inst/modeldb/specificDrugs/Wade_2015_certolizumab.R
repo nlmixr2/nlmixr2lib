@@ -117,7 +117,7 @@ Wade_2015_certolizumab <- function() {
     lka       <- log(0.200); label("First-order SC absorption rate constant (1/day)")    # Wade 2015 Table 3 (theta1)
     lcl       <- log(0.685); label("Apparent clearance when ADA-negative (L/day)")     # Wade 2015 Table 3 (theta2)
     lvc       <- log(7.61);  label("Apparent volume of distribution (L)")               # Wade 2015 Table 3 (theta3)
-    lbaseline <- log(1.23);  label("Additive baseline concentration (ug/mL)")                # Wade 2015 Table 3 (theta4)
+    lc0 <- log(1.23);  label("Additive baseline concentration (ug/mL)")                # Wade 2015 Table 3 (theta4)
 
     # ADA-positive fractional-change factor on CL/F (Table 3 footnote:
     # CL/F = ((1 - ATB) * theta2 + ATB * theta5) * ...). theta5 / theta2 gives the
@@ -150,7 +150,7 @@ Wade_2015_certolizumab <- function() {
     etalka       ~ log(1 + 0.501^2)  # Wade 2015 Table 3: IIV KA CV = 50.1%
     etalcl       ~ log(1 + 0.275^2)  # Wade 2015 Table 3: IIV CL/F (ADA-) CV = 27.5% (ADA+ CV = 83.6%)
     etalvc       ~ log(1 + 0.167^2)  # Wade 2015 Table 3: IIV V/F CV = 16.7%
-    etalbaseline ~ log(1 + 0.951^2)  # Wade 2015 Table 3: IIV baseline (ADA-) CV = 95.1% (ADA+ CV = 72.3%)
+    etalc0 ~ log(1 + 0.951^2)  # Wade 2015 Table 3: IIV baseline (ADA-) CV = 95.1% (ADA+ CV = 72.3%)
 
     # Residual error. Wade 2015 log-transformed the data; Table 3 reports
     # 'Proportional error (%) (additive on Ln scale)' theta6 = 34.6.
@@ -180,7 +180,7 @@ Wade_2015_certolizumab <- function() {
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) * ada_cl * alb_cl * crp_cl * bsa_cl
     vc <- exp(lvc + etalvc) * race_vc * bsa_vc
-    baseline <- exp(lbaseline + etalbaseline)
+    c0 <- exp(lc0 + etalc0)
 
     # 3. Micro-constant.
     kel <- cl / vc
@@ -191,7 +191,7 @@ Wade_2015_certolizumab <- function() {
 
     # 5. Observation: predicted concentration = central/V + baseline.
     # Dose in mg / V in L -> mg/L = ug/mL.
-    Cc <- central / vc + baseline
+    Cc <- central / vc + c0
     Cc ~ lnorm(expSd)
   })
 }

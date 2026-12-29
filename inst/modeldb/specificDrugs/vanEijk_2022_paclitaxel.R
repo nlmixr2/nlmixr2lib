@@ -24,7 +24,7 @@ vanEijk_2022_paclitaxel <- function() {
   # TSP-1 is a turnover biomarker state of this paper only (thrombospondin-1
   # quantified relative to platelet count); it is not a reusable compartment.
   paper_specific_compartments <- c("tsp1")
-  paper_specific_parameters <- c("lki")
+  paper_specific_parameters <- c("lki_ritonavir")
 
   covariateData <- list(
     FORM_TABLET = list(
@@ -153,7 +153,7 @@ vanEijk_2022_paclitaxel <- function() {
     # ---- Well-stirred liver and ritonavir inhibition (Eqs. 1-3, Table 1) -----
     lclint <- log(746); label("Uninhibited intrinsic clearance CLint0 of paclitaxel (L/h)") # Table 1 'CL int0' = 746 L/h (95% CI 585-937)
     limax <- log(570); label("Maximum ritonavir-induced reduction of paclitaxel intrinsic clearance Imax (L/h)") # Table 1 'I max' = 570 L/h (95% CI 400-776)
-    lki <- log(375); label("Ritonavir plasma concentration giving half of Imax, KI (ng/mL)") # Table 1 'KI' = 375 ng/mL (95% CI 135-906)
+    lki_ritonavir <- log(375); label("Ritonavir plasma concentration giving half of Imax, KI (ng/mL)") # Table 1 'KI' = 375 ng/mL (95% CI 135-906)
     q_liver <- fixed(80); label("Hepatic blood flow QH (L/h)") # Methods 'Pharmacokinetic model': QH fixed at 80 L/h (ref [31])
     v_liver <- fixed(1); label("Liver compartment volume VH (L)") # Methods 'Pharmacokinetic model': VH fixed to 1 L (ref [32])
     fu <- fixed(0.13); label("Fraction of paclitaxel unbound in plasma, literature value (fraction)") # Methods 'Pharmacokinetic model': literature fu of 13% (ref [33])
@@ -226,7 +226,7 @@ vanEijk_2022_paclitaxel <- function() {
     gam1 <- exp(lgam1_sol) * (1 - asd) + exp(lgam1_asd) * asd
     clint0 <- exp(lclint + etalclint)
     imax <- exp(limax)
-    ki <- exp(lki)
+    ki_ritonavir <- exp(lki_ritonavir)
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
@@ -285,7 +285,7 @@ vanEijk_2022_paclitaxel <- function() {
     # 6. Ritonavir-inhibited intrinsic clearance and well-stirred extraction
     #    (Eqs. 1-3); ritonavir plasma concentration in ng/mL (mg/L * 1000).
     Cc_rtv <- central_rtv / vc_rtv * 1000
-    clint <- clint0 - imax * Cc_rtv / (ki + Cc_rtv)
+    clint <- clint0 - imax * Cc_rtv / (ki_ritonavir + Cc_rtv)
     eh <- clint * fu / (q_liver + clint * fu)
 
     # 7. TSP-1 turnover (Eqs. 4-6)

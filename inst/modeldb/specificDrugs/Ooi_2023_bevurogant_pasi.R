@@ -67,7 +67,7 @@ Ooi_2023_bevurogant_pasi <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lthalfrec")
+  paper_specific_parameters <- c("lthalf_kout")
 
   compartmentData <- list(
     latent_pasi = list(
@@ -106,7 +106,7 @@ Ooi_2023_bevurogant_pasi <- function() {
     logitimax_il17 <- logit(0.186); label("Logit of Imax, prior IL-17 inhibitor use (unitless)") # Table 3 'I max for prior IL-17 inhibitor use' = 0.186
     lic50 <- log(490); label("CAV at half-maximal inhibition (nmol/L)") # Table 3 'IC50 (nmol/L)' = 490
     lhill <- fixed(log(1)); label("Sigmoidicity of the Imax function (unitless)") # Table 3 'gamma' = 1.00
-    lthalfrec <- log(33.8); label("Half-life of the disease-state turnover (day)") # Table 3 'Half-life to reach I max (days)' = 33.8
+    lthalf_kout <- log(33.8); label("Half-life of the disease-state turnover (day)") # Table 3 'Half-life to reach I max (days)' = 33.8
 
     # Scaling of the bounded-integer model (SD of the latent value)
     addSd_pasiprobit <- 0.0981; label("Scaling parameter g, SD on the probit scale of the PASI categories (unitless)") # Table 3 'Scaling parameter' = 0.0981
@@ -135,8 +135,8 @@ Ooi_2023_bevurogant_pasi <- function() {
     eff <- imax * CAV^hill / (ic50^hill + CAV^hill)
 
     # Indirect response on the probability scale (days -> h)
-    thalfrec <- exp(lthalfrec) * 24
-    kout <- log(2) / thalfrec
+    thalf_kout <- exp(lthalf_kout) * 24
+    kout <- log(2) / thalf_kout
     kin <- rbase * kout
     latent_pasi(0) <- rbase
     d/dt(latent_pasi) <- kin * (1 - eff) - kout * latent_pasi

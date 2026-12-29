@@ -158,7 +158,7 @@ Royer_2011_cisplatin <- function() {
     lk21  <- log(0.0425)              ; label("Peripheral1-to-central rate constant k21; paper notation k32 (1/h)")                        # Royer 2011 Table 2: k32 = 0.0425 /h (RSE 4.4%)
     lvmax <- log(0.0123)              ; label("Michaelis-Menten Vmax of protein-bound Pt formation flux; see vignette Errata for units (not stated)")   # Royer 2011 Table 2: Vmax = 0.0123 (paper table units 'mg/L'; see vignette Assumptions and deviations)
     lkm   <- log(2.00)                ; label("Michaelis-Menten constant KM (mg/L)")                                                       # Royer 2011 Table 2: KM = 2.00 mg/L (RSE 10.1%)
-    lkb   <- log(0.382)               ; label("First-order elimination rate constant of protein-bound Pt kB; see vignette Errata (1/h)")   # Royer 2011 Table 2: kB = 0.382 (paper table units 'l h-1'; treated as 1/h for dimensional consistency, see vignette)
+    lkel_bound   <- log(0.382)               ; label("First-order elimination rate constant of protein-bound Pt kB; see vignette Errata (1/h)")   # Royer 2011 Table 2: kB = 0.382 (paper table units 'l h-1'; treated as 1/h for dimensional consistency, see vignette)
 
     # Epinephrine effect (multiplicative fractional coefficient). The Royer
     # 2011 Table 2 notation `y1 + y2 * EPI` is a proportional-change form:
@@ -212,7 +212,7 @@ Royer_2011_cisplatin <- function() {
     k21   <- exp(lk21)
     vmax  <- exp(lvmax + etalvmax)
     km    <- exp(lkm)
-    kb    <- exp(lkb)
+    kel_bound    <- exp(lkel_bound)
 
     # Observation-variable concentrations (mg/L). Cip is peritoneum-cavity
     # cisplatin concentration; Cc is central unbound-plasma platinum
@@ -239,7 +239,7 @@ Royer_2011_cisplatin <- function() {
     d/dt(peritoneum)  <- -cl_peritoneum * Cip
     d/dt(central)     <-  cl_peritoneum * Cip - cl * Cc - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12  * central - k21 * peripheral1
-    d/dt(bound)       <-  (vmax * Cc / (km + Cc)) * TPRO - kb * bound
+    d/dt(bound)       <-  (vmax * Cc / (km + Cc)) * TPRO - kel_bound * bound
 
     # Observation model. e1 (proportional, 17.8% CV) is shared across the
     # three outputs (Cip, Cc, Cbound); e2 (additive, 0.098 mg/L) is applied

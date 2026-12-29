@@ -76,7 +76,7 @@ Each `ini()` entry in both model files carries an in-file comment naming its sou
 | `vv1`, `vv2` | 0.4695, 0.3477 mL | 0.968, 0.745 | L | Suppl. T1 |
 | `vis1`, `vis2` | 3.554, 1.3539 mL | 10.14, 5.46 | L | Suppl. T1 |
 | `sigma_tight`, `sigma_leaky` | 0.9, 0.86 (estimated) | 0.94, 0.69 | - | Suppl. T1; Results confirms 0.9 / 0.86 |
-| `fr` | 0.715 | 0.715 | - | Suppl. T1 |
+| `f_recycling_vascular` | 0.715 | 0.715 | - | Suppl. T1 |
 | `fcrn_b` | 40 uM | 49.8 uM | nM | Suppl. T1 |
 | `gfr` | 0.0167 | not reported ("--") | L/h | Suppl. T1 |
 | `kup_p_per_h` | 0.05 (estimated) | 0.0617 | 1/h | Suppl. T1; Results: "0.05 1/h" |

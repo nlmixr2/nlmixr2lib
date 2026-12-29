@@ -15,7 +15,7 @@ Daryaee_2016_PT119 <- function() {
     sep = " "
   )
   vignette <- "Daryaee_2016_saFabI"
-  paper_specific_parameters <- c("es0", "k4", "pm_ki")
+  paper_specific_parameters <- c("es0", "koff", "pm_ki", "ratio_km_substrate")
   units <- list(
     time = "h",
     dosing = "none (inhibitor concentration supplied via the CP_PT119_UM covariate, uM)",
@@ -93,14 +93,14 @@ Daryaee_2016_PT119 <- function() {
     # k4 is the breakdown rate of the enzyme-substrate-inhibitor complex
     # (= koff; residence time tR ~ 1/k4). Table reports min^-1; stored in
     # 1/h for consistency with lambda and epsilon (0.016 min^-1 * 60).
-    k4 <- 0.96
+    koff <- 0.96
     label("Enzyme-substrate-inhibitor complex breakdown rate k4 (1/h)")           # Table 2 PT119 output k4 = 0.016 min^-1 * 60 = 0.96 1/h; input seed 0.009 min^-1 from tR = 1.78 h
     # The apparent inhibition constant Kappi (Table 2 PT119 output 0.098 uM;
     # Table 1 = 89 nM) enters the model only through the fitted pm/Ki combined
     # parameter below, so it is not a free ini() parameter of its own.
     pm_ki <- 0.041
     label("Permeability-to-affinity ratio pm/Ki (1/uM)")                          # Table 2 PT119 output 'pm/Kappi (uM^-1)' = 0.041
-    m <- 0.45
+    ratio_km_substrate <- 0.45
     label("Substrate saturation ratio M = Km/[S], giving beta = 1 + M (unitless)") # Table 2 PT119 output 'M(Km/[S])' = 0.45; seeded at 1
 
     # ---- Bacterial dynamics (Table 2, PT119 output column) --------------
@@ -116,13 +116,13 @@ Daryaee_2016_PT119 <- function() {
     # ---- Enzyme engagement (Scheme 1; eqns S5, S10) ---------------------
     # beta = 1 + Km/[S]; the inhibitor concentration at the target enters only
     # as [I]/Ki = conc * pm_ki (pm folded into pm_ki).
-    beta <- 1 + m
+    beta <- 1 + ratio_km_substrate
     conc <- CP_PT119_UM
     iki <- conc * pm_ki
     # kappa = k4 * (1 + [I]/(beta*Ki)) (eqn S10). At conc = 0, kappa = k4 and
     # es relaxes to 1/beta (the uninhibited equilibrium).
-    kappa <- k4 * (1 + iki / beta)
-    d/dt(es) <- k4 / beta - kappa * es
+    kappa <- koff * (1 + iki / beta)
+    d/dt(es) <- koff / beta - kappa * es
 
     # ---- Bacterial growth (eqn 5 / S12-S14) ------------------------------
     # Only ES sustains growth; every other enzyme form (1 - es) drives kill.

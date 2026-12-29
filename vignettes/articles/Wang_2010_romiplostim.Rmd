@@ -104,7 +104,7 @@ next to its `ini()` line in
 | `kpc` | 0.0148 1/h | Wang 2010 Table I (RSE 27%) |
 | `F` | 0.499 | Wang 2010 Table I (RSE 47%) |
 | `kint` | 0.173 1/h | Wang 2010 Table I (RSE 29%) |
-| `xi` | 0.0215 fg/platelet | Wang 2010 Table I (RSE 31%) |
+| `bmax_platelet` | 0.0215 fg/platelet | Wang 2010 Table I (RSE 31%) |
 | `SC50` | 0.0520 ng/mL | Wang 2010 Table I (RSE 16%) |
 | `KD` | 0.131 ng/mL | Wang 2010 Table I (RSE 129%) |
 | `TP` | 142 h (= 5.9 days) | Wang 2010 Table I (RSE 5.1%) |

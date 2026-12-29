@@ -38,7 +38,7 @@ Kolli_2022_hydroxychloroquine_pbpk <- function() {
   vignette <- "Kolli_2022_chloroquine_hydroxychloroquine"
   paper_specific_parameters <- c(
     "logkow",
-    "delta_s",
+    "delta_logkow_diffusion",
     "dc_mucus",
     "d_lys",
     "w_cell",
@@ -202,7 +202,7 @@ Kolli_2022_hydroxychloroquine_pbpk <- function() {
     logkow <- fixed(3.84); label("Log octanol-water partition coefficient logKow (unitless)") # Table I row 'HCQ' [7]
     pka1 <- fixed(9.67); label("First basic dissociation constant pKa1 (unitless)") # Table I row 'HCQ' [7]
     pka2 <- fixed(8.27); label("Second basic dissociation constant pKa2 (unitless)") # Table I row 'HCQ' [7]
-    delta_s <- fixed(6.8); label("Relative diffusivity factor delta_s (unitless)") # Table I row 'HCQ', optimized to MacIntyre et al. [79]
+    delta_logkow_diffusion <- fixed(6.8); label("Relative diffusivity factor delta_s (unitless)") # Table I row 'HCQ', optimized to MacIntyre et al. [79]
     dc_mucus <- fixed(6.42e-11); label("Mucus diffusion coefficient DC (cm^2/s)") # Table I row 'HCQ', calculated via Eq. 17
 
     # Ion-trapping cell and lysosome properties (Table I)
@@ -458,9 +458,9 @@ Kolli_2022_hydroxychloroquine_pbpk <- function() {
     kow_d1 <- 10^(logkow - 6.5)
     kow_d2 <- 10^(logkow - 13.0)
 
-    pn <- 10^(logkow - delta_s) * p_scale
-    pd1 <- 10^(logkow - 6.5 - delta_s) * p_scale
-    pd2 <- 10^(logkow - 13.0 - delta_s) * p_scale
+    pn <- 10^(logkow - delta_logkow_diffusion) * p_scale
+    pd1 <- 10^(logkow - 6.5 - delta_logkow_diffusion) * p_scale
+    pd2 <- 10^(logkow - 13.0 - delta_logkow_diffusion) * p_scale
 
     gamma_n <- 10^(0.3 * ion_str)
     gamma_d1 <- 10^(-0.5 * 1 * (sqrt(ion_str) / (1 + sqrt(ion_str)) - 0.3 * ion_str))

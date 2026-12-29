@@ -38,8 +38,8 @@ Equations from Mazzocco 2015 page 731 (the boxed ODE block) and Figure 2 schemat
 | `d/dt(quiesc)`                 | n/a                  | Mazzocco 2015 p.731 ODE for dQ/dt                                              |
 | `d/dt(quiescDam)`              | n/a                  | Mazzocco 2015 p.731 ODE for dQp/dt                                             |
 | `tumor_size <- prolif + quiesc + quiescDam` | n/a      | Mazzocco 2015 p.731 ("P* = P + Q + Qp"); compared to the MTD observations     |
-| `lp0` (P0)                     | `log(1.72)`          | Table 2: P0 = 1.72 mm (RSE 21%)                                                |
-| `lq0` (Q0)                     | `log(32.1)`          | Table 2: Q0 = 32.1 mm (RSE 7%)                                                 |
+| `lrbase_prolif` (P0)                     | `log(1.72)`          | Table 2: P0 = 1.72 mm (RSE 21%)                                                |
+| `lrbase_quiesc` (Q0)                     | `log(32.1)`          | Table 2: Q0 = 32.1 mm (RSE 7%)                                                 |
 | `llambdap` (lambda_P)          | `log(0.143)`         | Table 2: lambda_P = 0.143 1/month (RSE 12%)                                    |
 | `lkpq` (kPQ)                   | `log(0.0429)`        | Table 2: kPQ = 0.0429 1/month (RSE 21%)                                        |
 | `lkqpp` (kQpP, non-codel ref)  | `log(0.00947)`       | Table 2: kQpP 1p/19q non-codeleted = 0.00947 1/month (RSE 42%)                 |
@@ -50,8 +50,8 @@ Equations from Mazzocco 2015 page 731 (the boxed ODE block) and Figure 2 schemat
 | `lK`                           | `fixed(log(100))`    | Ribba 2014 review Table 1 footnote: K = 10 cm = 100 mm (upstream Ribba 2012)   |
 | `cov_p53_gamma`                  | `log(0.143/0.254) = -0.5743` | Table 2: gamma p53 mutated = 0.143; gamma p53 wild = 0.254              |
 | `cov_codel_kqpp`                 | `log(0.00807/0.00947) = -0.1601` | Table 2: kQpP 1p/19q codeleted = 0.00807; non-codeleted = 0.00947    |
-| `etalp0`                       | `1.1135` (CV 143%)   | Table 2 CV column; omega^2 = log((CV/100)^2 + 1)                               |
-| `etalq0`                       | `0.2711` (CV 55.8%)  | Table 2 CV column                                                              |
+| `etalrbase_prolif`                       | `1.1135` (CV 143%)   | Table 2 CV column; omega^2 = log((CV/100)^2 + 1)                               |
+| `etalrbase_quiesc`                       | `0.2711` (CV 55.8%)  | Table 2 CV column                                                              |
 | `etallambdap`                  | `0.3352` (CV 63.1%)  | Table 2 CV column                                                              |
 | `etalkpq`                      | `0.5045` (CV 81%)    | Table 2 CV column                                                              |
 | `etalkqpp`                     | `1.2877` (CV 162%)   | Table 2 CV column                                                              |

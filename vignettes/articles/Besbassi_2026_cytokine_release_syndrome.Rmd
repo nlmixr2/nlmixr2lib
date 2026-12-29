@@ -80,7 +80,7 @@ equation images). The table collects the provenance in one place.
 | Equation / parameter group | Source location |
 |----------------------------|-----------------|
 | Drug PK: `CL`, `Vcentral`, `MW` | Table 1 (per drug) |
-| T cell activation: `EC50,act`, `nH`, `kact`, `kprolif`, `kexhaust`, `kdiff`, `Tact,max` | Table 1 (per drug) |
+| T cell activation: `EC50,act`, `nH`, `kact`, `kprolif`, `kexhaust`, `k_tcell_activated_tcell_producing`, `Tact,max` | Table 1 (per drug) |
 | Locked cytokine network (17 parameters) | Table S9 |
 | Fixed structural constants (`kdeath,*`, `kturn`, `Trest,ss`, `phi_T`) and cytokine baselines | Table S10 |
 | T cell activation Hill function (Eq. S3) | Supplement S1.4.2 |

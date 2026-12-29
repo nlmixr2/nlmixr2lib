@@ -135,8 +135,8 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     "fudon",
     "k_ileum_large_intestine",
     "k_jejunum_ileum",
-    "l1",
-    "l2",
+    "length_jejunum",
+    "length_ileum",
     "l3",
     "vlm"
   )
@@ -236,9 +236,9 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     label("DON in vivo apparent permeability coefficient (10^-4 cm/s)") # S2, PappDONc = 1.2883 (scaled from Caco-2 3.3e-6 cm/s)
     dint <- fixed(0.5)
     label("Average diameter of small / large intestine (dm)") # S2, D = 0.5 {dm} (Kararli 1995)
-    l1 <- fixed(30.0)
+    length_jejunum <- fixed(30.0)
     label("Length of jejunum (dm)") # S2, L1 = 30 {dm} (Kararli 1995)
-    l2 <- fixed(30.0)
+    length_ileum <- fixed(30.0)
     label("Length of ileum (dm)") # S2, L2 = 30 {dm} (Kararli 1995)
     l3 <- fixed(18.7)
     label("Length of large intestine (dm)") # S2, L3 = 18.7 {dm} (Kararli 1995)
@@ -296,11 +296,11 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     # Papp * surface area / lumen volume.
     # =====================================================================
     PappDON <- papp_donc / 10000 * 3600 / 10 # dm/h
-    Vin1 <- 3.14 * (dint / 2) * (dint / 2) * l1 # jejunum lumen volume (L)
-    SAin1 <- 3.14 * dint * l1 # jejunum lumen surface area (dm^2)
+    Vin1 <- 3.14 * (dint / 2) * (dint / 2) * length_jejunum # jejunum lumen volume (L)
+    SAin1 <- 3.14 * dint * length_jejunum # jejunum lumen surface area (dm^2)
     kab1 <- PappDON * SAin1 / Vin1 # jejunum absorption constant (1/h)
-    Vin2 <- 3.14 * (dint / 2) * (dint / 2) * l2 # ileum lumen volume (L)
-    SAin2 <- 3.14 * dint * l2 # ileum lumen surface area (dm^2)
+    Vin2 <- 3.14 * (dint / 2) * (dint / 2) * length_ileum # ileum lumen volume (L)
+    SAin2 <- 3.14 * dint * length_ileum # ileum lumen surface area (dm^2)
     kab2 <- PappDON * SAin2 / Vin2 # ileum absorption constant (1/h)
     SAin3 <- 3.14 * dint * l3 # large-intestine surface area (dm^2)
     kab3 <- PappDON * SAin3 / v_colon_lumen # large-intestine absorption constant (1/h)

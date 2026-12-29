@@ -199,7 +199,7 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     "AMetTCAprod",
     "AMetDCAprod"
   )
-  paper_specific_parameters <- c("lkad")
+  paper_specific_parameters <- c("lka_duodenum")
 
   population <- list(
     species = "mouse (B6C3F1/J; one hybrid plus 16 inbred strains in the full analysis)",
@@ -303,7 +303,7 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     label("ln scaling for TCE stomach->duodenum transfer; kTSD = exp(lkTSD) (1/h)") # Table S6 lnkTSD posterior median 1.36
     lkas <- fixed(-0.0762)
     label("ln scaling for TCE stomach absorption; kAS = exp(lkAS) (1/h)") # Table S6 lnkAS posterior median -0.0762
-    lkad <- fixed(-1.34)
+    lka_duodenum <- fixed(-1.34)
     label("ln scaling for TCE duodenum absorption; kAD = exp(lkAD) (1/h)") # Table S6 lnkAD posterior median -1.34
 
     # =====================================================================
@@ -544,7 +544,7 @@ Chiu_2014_tce_mouse_pbpk <- function() {
 
     kTSD <- exp(lktsd)
     kAS <- exp(lkas)
-    kAD <- exp(lkad)
+    kAD <- exp(lka_duodenum)
 
     # -------------------------------------------------------------------
     # TCE tissue concentrations and venous effluents (C / partition).

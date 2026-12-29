@@ -41,8 +41,8 @@ Yonekura_2022_astatine211_mouse <- function() {
     "ncells0",
     "lncells_max",
     "ncells_max",
-    "lv0",
-    "v0",
+    "lrbase_tumor",
+    "rbase_tumor",
     "vcell",
     "drate",
     "kgrow_mod",
@@ -121,7 +121,7 @@ Yonekura_2022_astatine211_mouse <- function() {
     t_damage <- fixed(0); label("Duration of the radiation effect, t0 (day)") # Section 4.3 (Eq. 16): t0 = 0
     lncells0 <- fixed(log(2e9)); label("Initial number of tumour cells, N0 (cells)") # Section 4.3 and Figure 4 legend: N0 = 2 x 10^9
     lncells_max <- fixed(log(4e10)); label("Maximum number of tumour cells, Nm (cells)") # Figure 4 legend: Nm = 4 x 10^10
-    lv0 <- log(577); label("Tumour volume at 211At injection, V0 (mm^3)") # Table 1: V0 mean = 577 mm^3 (assumed to correspond to N0)
+    lrbase_tumor <- log(577); label("Tumour volume at 211At injection, V0 (mm^3)") # Table 1: V0 mean = 577 mm^3 (assumed to correspond to N0)
   })
 
   model({
@@ -134,7 +134,7 @@ Yonekura_2022_astatine211_mouse <- function() {
     kclear_damaged <- exp(lkclear_damaged)
     ncells0 <- exp(lncells0)
     ncells_max <- exp(lncells_max)
-    v0 <- exp(lv0)
+    rbase_tumor <- exp(lrbase_tumor)
 
     # 2. 211At biodistribution, Eq. 1 (amounts as activity in MBq; the injected
     # activity Q is a bolus into a_blood, Eq. 5)
@@ -159,7 +159,7 @@ Yonekura_2022_astatine211_mouse <- function() {
     # 6. Tumour volume, Eqs. 12, 13 and 16. The single-cell volume v is not
     # printed; it is taken as V0 / N0. Eq. 16 measures time from the 211At
     # injection, so the injection must be at time 0.
-    vcell <- v0 / ncells0
+    vcell <- rbase_tumor / ncells0
     vol_cycling <- vcell * cycling_cells
     vol_damaged <- vcell * damaged_cells * exp(-kclear_damaged * (t - t_damage))
     tumor_vol <- vol_cycling + vol_damaged

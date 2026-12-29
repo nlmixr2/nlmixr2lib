@@ -130,7 +130,7 @@ complexed) had been converted with the complex mass.
 | `lkdeg` / `lkdeg_skin` | 45.5 / 2.44 1/day | shared | Table 2 |
 | `lkint` | 1.24 1/day | 1.24 (fixed to secukinumab) | Table 2, footnote b |
 | `lkint_skin` | 0.34 1/day | shared | Table 2 (= 2.5 x Ls / Vs) |
-| `lr0` / `lr0_skin` | 0.015 / 0.28 pM | shared | Table 2 |
+| `lrbase_target` / `lrbase_target_skin` | 0.015 / 0.28 pM | shared | Table 2 |
 | `ksyn` (derived) | 0.683 pM/day | shared | Table 2; DataSheet2 `$PK` |
 | `lkd` (KD) | 129 pM | 1.8 pM | Table 2 |
 | TE-MBMA PASI75 `e0`, `emax`, `ec50`, `hill` | 78.11, -26.94, 8.851 %, 1.094 | shared | Eq. 1; digitised Figure 6 |

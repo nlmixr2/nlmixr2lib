@@ -263,7 +263,7 @@ Yamaguchi_2024_ensitrelvir_lowEC50 <- function() {
     label("Immune-effect power exponent, unvaccinated (unitless)") # Table S1: theta_unvaccinated = 0.295 (fixed)
     limmpow_vaccinated <- fixed(log(0.318))
     label("Immune-effect power exponent, vaccinated (unitless)") # Table S1: theta_vaccinated = 0.318 (fixed)
-    lk <- fixed(log(3))
+    lktr_eclipse <- fixed(log(3))
     label("Eclipse-to-productive transition rate k (1/day)") # Table S1: k = 3 /day (fixed)
     ldF <- fixed(log(0.4))
     label("Loss rate of the immune effector dF (1/day)") # Table S1: df = 0.4 /day (fixed)
@@ -336,7 +336,7 @@ Yamaguchi_2024_ensitrelvir_lowEC50 <- function() {
     delta <- exp(ldelta)
     kia <- exp(lkia)
     c <- exp(lc)
-    k <- exp(lk)
+    ktr_eclipse <- exp(lktr_eclipse)
     dF <- exp(ldF)
     target0 <- exp(ltarget0)
     ec50 <- exp(lec50)
@@ -354,8 +354,8 @@ Yamaguchi_2024_ensitrelvir_lowEC50 <- function() {
     # ceff for both virus species. The immune-effector production coefficient
     # is 24/day, as in the viral-dynamic backbone (Ref 17 NONMEM code).
     d/dt(target) <- -beta * virus_inf * target
-    d/dt(eclipse) <- beta * virus_inf * target - k * eclipse
-    d/dt(infected) <- k * eclipse - delta * (1 + immune^immpow) * infected
+    d/dt(eclipse) <- beta * virus_inf * target - ktr_eclipse * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - delta * (1 + immune^immpow) * infected
     d/dt(virus_inf) <- p * infected - kia * virus_inf - ceff * virus_inf
     d/dt(virus_noninf) <- kia * virus_inf - ceff * virus_noninf
     d/dt(immune) <- 24 * infected - dF * immune

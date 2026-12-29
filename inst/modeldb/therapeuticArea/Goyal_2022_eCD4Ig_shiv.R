@@ -49,9 +49,9 @@ Goyal_2022_eCD4Ig_shiv <- function() {
 
   paper_specific_parameters <- c(
     "ktb",
-    "cb",
+    "kel",
     "kbd",
-    "b50",
+    "km_ada_elimination",
     "rd",
     "lambdad",
     "cd",
@@ -146,11 +146,11 @@ Goyal_2022_eCD4Ig_shiv <- function() {
     label("Blood-to-tissue transfer rate kbt (1/day)") # Table S7: kbt = 0.63
     ktb <- fixed(0.25)
     label("Tissue-to-blood transfer rate ktb, infected (1/day)") # Table S7: ktb = 0.25 (infected)
-    cb <- fixed(0.68)
+    kel <- fixed(0.68)
     label("eCD4Ig blood clearance rate cb, infected (1/day)") # Table S7: cb = 0.68 (infected)
     kbd <- fixed(0.09)
     label("Maximum ADA-mediated eCD4Ig clearance rate kbd (1/day)") # Table S7: kbd = 0.09
-    b50 <- fixed(0.14)
+    km_ada_elimination <- fixed(0.14)
     label("eCD4Ig concentration for half-maximal ADA-mediated clearance b50 (ug/mL)") # Table S7: b50 = 0.14
     rd <- fixed(93.3)
     label("Maximum ADA production rate rd (not stated)") # Table S7: rd = 93.3
@@ -158,7 +158,7 @@ Goyal_2022_eCD4Ig_shiv <- function() {
     label("Basal ADA production rate lambdad (not stated)") # Table S7: lambda_d = 4.4
     cd <- fixed(0.0495)
     label("ADA clearance rate cd (1/day)") # Table S7: c_d = 0.0495 (fixed)
-    tau <- fixed(9.3)
+    tlag_ada <- fixed(9.3)
     label("Delay before ADA expansion tau (day)") # Table S7: tau = 9.3
     ec50_ada_feedback <- fixed(0.08)
     label("eCD4Ig concentration for half-maximal ADA-production feedback d50 (ug/mL)") # Table S7: d50 = 0.08
@@ -192,7 +192,7 @@ Goyal_2022_eCD4Ig_shiv <- function() {
     label("Effector-cell death rate dE (1/day)") # Table S9: d_E = 0.003 (fixed)
     ec50 <- fixed(25.1)
     label("In vivo eCD4Ig neutralization IC50 (ug/mL)") # Table S9 median: IC50 = 25.1
-    phi <- fixed(2.0e-7)
+    slope_kill_infected <- fixed(2.0e-7)
     label("eCD4Ig ADCC killing-enhancement factor phi (unitless)") # Table S9 median: phi = 2.0e-7
     V0 <- fixed(0.05 * 10^1.16)
     label("Initial plasma SHIV RNA V(0) (copies/mL)") # Methods step 3: V(0) = 0.05 * 10^1.16
@@ -219,11 +219,11 @@ Goyal_2022_eCD4Ig_shiv <- function() {
     fb <- 60 * WT
 
     # eCD4Ig PK (ADA on/off switch r(t) = 0 for t < tau else rd)
-    rt <- rd * (t >= tau)
+    rt <- rd * (t >= tlag_ada)
     Cc <- central / fb
     d/dt(central) <- -kbt * central + ktb * peripheral1 -
-      kbd * central * ada / (1 + central / (b50 * fb)) -
-      cb * central
+      kbd * central * ada / (1 + central / (km_ada_elimination * fb)) -
+      kel * central
     d/dt(peripheral1) <- kbt * central - ktb * peripheral1
     d/dt(ada) <- lambdad + rt * central / (ec50_ada_feedback * fb + central) - cd * ada
     ada(0) <- lambdad / cd
@@ -234,7 +234,7 @@ Goyal_2022_eCD4Ig_shiv <- function() {
     # eCD4Ig neutralization (divides beta) and ADCC (multiplies dI).
     betaeff <- betaphase / (1 + Cc / ec50)
     delIEphase <- delIE * (atiflag * diestar + (1 - atiflag))
-    dIeff <- dI * (1 + phi * Cc)
+    dIeff <- dI * (1 + slope_kill_infected * Cc)
 
     d/dt(target) <- lambda_t - dT * target - betaeff * virus * target
     d/dt(eclipse) <- betaeff * virus * target - k_eclipse_productive * eclipse - dT * eclipse

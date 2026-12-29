@@ -53,7 +53,7 @@ Lu_2014_sglt_qsp <- function() {
     "drug_bladder",
     "drug_urine"
   )
-  paper_specific_parameters <- c("lvmax1")
+  paper_specific_parameters <- c("lvmax_sglt1")
 
   units <- list(
     time = "h",
@@ -227,9 +227,9 @@ Lu_2014_sglt_qsp <- function() {
     # fit. Diabetic-state Vmax2 is reached via the T2DM covariate effect.
     # =====================================================================
 
-    lvmax1 <- log(20.0)  ; label("SGLT1 maximum reabsorption rate Vmax1 (mmol/h)")                                  # Lu 2014 Table 2 calibrated value (PST1-3, SGLT1-mediated)
+    lvmax_sglt1 <- log(20.0)  ; label("SGLT1 maximum reabsorption rate Vmax1 (mmol/h)")                                  # Lu 2014 Table 2 calibrated value (PST1-3, SGLT1-mediated)
     lvmax2 <- log(93.5)  ; label("SGLT2 maximum reabsorption rate Vmax2 in healthy subjects (mmol/h)")              # Lu 2014 Table 2 calibrated value (PCT1-6, SGLT2-mediated)
-    lkm1   <- log(0.5)   ; label("Glucose Michaelis-Menten constant Km1 for SGLT1 (mmol/L)")                        # Lu 2014 Table 2 calibrated value
+    lkm_sglt1   <- log(0.5)   ; label("Glucose Michaelis-Menten constant Km1 for SGLT1 (mmol/L)")                        # Lu 2014 Table 2 calibrated value
     lkm_sglt2   <- log(4.0)   ; label("Glucose Michaelis-Menten constant Km2 for SGLT2 (mmol/L)")                        # Lu 2014 Table 2 calibrated value
 
     # =====================================================================
@@ -301,17 +301,17 @@ Lu_2014_sglt_qsp <- function() {
     # uniformly across the 6 PCT and 3 PST sub-segments per Lu 2014
     # Methods.
     # ---------------------------------------------------------------------
-    vmax1     <- exp(lvmax1)
+    vmax_sglt1     <- exp(lvmax_sglt1)
     vmax2_typ <- exp(lvmax2)
     vmax2     <- vmax2_typ * (1 + cov_t2dm_vmax2 * DIS_DIAB)
-    km1       <- exp(lkm1)
+    km_sglt1       <- exp(lkm_sglt1)
     km_sglt2       <- exp(lkm_sglt2)
     ki1       <- exp(lki1)
     ki2       <- exp(lki2)
     fu       <- exp(lfu)
 
     vmax2_sub <- vmax2 / 6
-    vmax1_sub <- vmax1 / 3
+    vmax1_sub <- vmax_sglt1 / 3
 
     # ---------------------------------------------------------------------
     # Luminal concentrations per sub-segment. Glucose amounts are in mmol
@@ -354,9 +354,9 @@ Lu_2014_sglt_qsp <- function() {
     r_pct4 <- vmax2_sub * cglu_pct4 / (km_sglt2 * (1 + cdrug_pct4 / ki2) + cglu_pct4)
     r_pct5 <- vmax2_sub * cglu_pct5 / (km_sglt2 * (1 + cdrug_pct5 / ki2) + cglu_pct5)
     r_pct6 <- vmax2_sub * cglu_pct6 / (km_sglt2 * (1 + cdrug_pct6 / ki2) + cglu_pct6)
-    r_pst1 <- vmax1_sub * cglu_pst1 / (km1 * (1 + cdrug_pst1 / ki1) + cglu_pst1)
-    r_pst2 <- vmax1_sub * cglu_pst2 / (km1 * (1 + cdrug_pst2 / ki1) + cglu_pst2)
-    r_pst3 <- vmax1_sub * cglu_pst3 / (km1 * (1 + cdrug_pst3 / ki1) + cglu_pst3)
+    r_pst1 <- vmax1_sub * cglu_pst1 / (km_sglt1 * (1 + cdrug_pst1 / ki1) + cglu_pst1)
+    r_pst2 <- vmax1_sub * cglu_pst2 / (km_sglt1 * (1 + cdrug_pst2 / ki1) + cglu_pst2)
+    r_pst3 <- vmax1_sub * cglu_pst3 / (km_sglt1 * (1 + cdrug_pst3 / ki1) + cglu_pst3)
 
     # ---------------------------------------------------------------------
     # Glucose mass balance (amounts in mmol). PCT1 receives glomerular
@@ -418,7 +418,7 @@ Lu_2014_sglt_qsp <- function() {
                 r_pst1 + r_pst2 + r_pst3
     r_sglt1  <- r_pst1 + r_pst2 + r_pst3
     r_sglt2  <- r_pct1 + r_pct2 + r_pct3 + r_pct4 + r_pct5 + r_pct6
-    oe_sglt1 <- 100 * r_sglt1 / vmax1
+    oe_sglt1 <- 100 * r_sglt1 / vmax_sglt1
     oe_sglt2 <- 100 * r_sglt2 / vmax2
   })
 }

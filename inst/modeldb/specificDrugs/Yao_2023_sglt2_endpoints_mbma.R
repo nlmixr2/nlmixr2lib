@@ -40,7 +40,7 @@ Yao_2023_sglt2_endpoints_mbma <- function() {
   )
 
   paper_specific_compartments <- c("hba1c_drug")
-  paper_specific_parameters <- c("lkhp")
+  paper_specific_parameters <- c("lkonset_placebo_hba1c")
 
   covariateData <- list(
     AUC_DAPA = list(
@@ -296,7 +296,7 @@ Yao_2023_sglt2_endpoints_mbma <- function() {
     phmax_mixed <- -0.06
     label("Maximal placebo effect on HbA1c, mixed stratum; signed, negative = fall (%)")  # Yao 2023 Table 2 Phmax4 (RSE 81.0%)
 
-    lkhp <- log(0.240)
+    lkonset_placebo_hba1c <- log(0.240)
     label("First-order onset rate constant of the HbA1c placebo response Khp (1/week)")  # Yao 2023 Table 2 (RSE 21.0%)
 
     dishp <- 0.310
@@ -361,7 +361,7 @@ Yao_2023_sglt2_endpoints_mbma <- function() {
     fpgbase   <- exp(lrbase_fpg   + eta_study_lrbase_fpg)
     hba1cbase <- exp(lrbase_hba1c + eta_study_lrbase_hba1c)
     kfp       <- exp(lkfp  + eta_study_lkfp)
-    khp       <- exp(lkhp  + eta_study_lkhp)
+    konset_placebo_hba1c       <- exp(lkonset_placebo_hba1c  + eta_study_lkhp)
     kout      <- exp(lkout + eta_study_lkout)
     kin2      <- exp(lkin2)
 
@@ -480,7 +480,7 @@ Yao_2023_sglt2_endpoints_mbma <- function() {
     # placebo effects. Reading it as HbA1c_drug alone would drive that state
     # to HbA1c_baseline and double the predicted HbA1c.
     # ======================================================================
-    hba1cPlacebo <- hba1cbase + phmax * (1 - exp(-khp * t)) + dishp_i / 100 * t
+    hba1cPlacebo <- hba1cbase + phmax * (1 - exp(-konset_placebo_hba1c * t)) + dishp_i / 100 * t
     kin          <- kout * hba1cbase - kin2
     hba1c        <- hba1cPlacebo + hba1c_drug
 

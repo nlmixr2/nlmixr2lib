@@ -100,7 +100,7 @@ location.
 | Observation $\log_{10} V(t)$ | `log10_viral_load` | `log10(max(virus, 1e-12))` | log10 copies/mL | Main Text Methods; S3/S4 Data |
 | Baseline viral load $V_0$ | `lrbase` | `log(10^4.80)` (SE 0.07 on log10 scale) | copies/mL | S1 Text Table C ($\delta_{M1}=0.02$); Fig 3 caption |
 | Short-lived pre-integration loss rate $\delta_1$ | `ldelta1` | `log(0.23)` (SE 0.04) | 1/day | S1 Text Table C ($\delta_{M1}=0.02$); Fig 3 caption |
-| Productively infected cell death rate $\delta_2 = \delta_{M2}$ | `ldelta2` | `log(0.85)` (SE 0.03) | 1/day | S1 Text Table C ($\delta_{M1}=0.02$); Table 1 |
+| Productively infected cell death rate $\delta_2 = \delta_{M2}$ | `ldelta` | `log(0.85)` (SE 0.03) | 1/day | S1 Text Table C ($\delta_{M1}=0.02$); Table 1 |
 | Slow integration rate $k_1$ | `lk_int_slow` | `log(0.017)` (SE 0.01) | 1/day | S1 Text Table C ($\delta_{M1}=0.02$); Fig 3 caption |
 | Long-lived pre-integration loss rate $\delta_{M1}$ | `ldelta_m1` | `fixed(log(0.02))` | 1/day | S1 Text Table C (best AIC = 44.28); Fig 3 caption |
 | Fast integration rate $k$ | `lk_int_fast` | `fixed(log(2.6))` | 1/day | S1 Text Section 4.2; Table C; Fig 3 caption |
@@ -109,7 +109,7 @@ location.
 | RTI efficacy $\eta$ | `eff_rti` | `fixed(0.95)` (default RAL+RTI; 0.95 quad; 0 RAL-mono) | fraction | S1 Text Section 4.2; Table C; Fig 3 caption |
 | PI efficacy $\varepsilon$ | `eff_pi` | `fixed(0)` (default RAL+RTI; 0.95 quad; 0 RAL-mono) | fraction | S1 Text Section 4.2; Table C; Fig 3 caption |
 | InSTI (RAL) efficacy $\omega$ | `eff_insti` | `fixed(0.94)` (default RAL+RTI; 0 quad; 0.997 RAL-mono) | fraction | S1 Text Section 4.2; Table C; Fig 3 caption; S2 Movie |
-| Between-subject random-effect variances | `etalrbase`, `etaldelta1`, `etaldelta2`, `etalk_int_slow` | `fixed(0)` | unitless | Not published (see Assumptions) |
+| Between-subject random-effect variances | `etalrbase`, `etaldelta1`, `etaldelta`, `etalk_int_slow` | `fixed(0)` | unitless | Not published (see Assumptions) |
 | Additive residual SD on $\log_{10} V$ | `addSd_log10_viral_load` | `fixed(0)` | log10 copies/mL | Not published (see Assumptions) |
 
 # Mechanistic validation checks
@@ -489,7 +489,7 @@ all nine trajectories directly through the packaged model.
 
 ```{r figure-4, fig.height = 6.5, fig.cap = "Replicates Figure 4 of Cardozo 2017: individual SRI model fits for nine representative participants across quad therapy (top), RAL-combination therapy (middle), and 9-day RAL monotherapy (bottom) using S1 Text Table E individual Mode parameter estimates."}
 ind_fig4 <- tibble::tribble(
-  ~patient, ~regimen, ~t_end, ~log10V0, ~delta1, ~k1, ~delta2, ~eff_rti, ~eff_pi, ~eff_insti,
+  ~patient, ~regimen, ~t_end, ~log10V0, ~delta1, ~k1, ~delta, ~eff_rti, ~eff_pi, ~eff_insti,
   "P207",  "Quad therapy",            30, 4.66, 0.25, 0.003, 1.00, 0.95, 0.95, 0.000,
   "P210",  "Quad therapy",            30, 5.31, 0.24, 0.005, 0.63, 0.95, 0.95, 0.000,
   "P212",  "Quad therapy",            30, 4.46, 0.28, 0.006, 0.93, 0.95, 0.95, 0.000,
@@ -511,7 +511,7 @@ params_fig4 <- ind_fig4 |>
     lrbase = log(10^log10V0),
     ldelta1 = log(delta1),
     lk_int_slow = log(k1),
-    ldelta2 = log(delta2),
+    ldelta = log(delta),
     eff_rti,
     eff_pi,
     eff_insti
@@ -646,7 +646,7 @@ ggplot(sim_sens, aes(time, virus, colour = regimen, linetype = eff_label)) +
   random-effect variances + 1 residual error parameter, and by the 47 individual
   parameter estimates in S1 Text Table E). Neither the population random-effect
   variances nor the residual-error SD are printed in the article or S1 Text. All
-  four etas (`etalrbase`, `etaldelta1`, `etaldelta2`, `etalk_int_slow`) and
+  four etas (`etalrbase`, `etaldelta1`, `etaldelta`, `etalk_int_slow`) and
   `addSd_log10_viral_load` are therefore fixed to `0`, and simulations from the
   packaged model are typical-value unless individual parameters or custom
   variances are supplied.

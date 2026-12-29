@@ -37,7 +37,7 @@ Boger_2018_inhaled_pbpk <- function() {
   # dose between case studies (Table 1).
   covariateData <- list()
 
-  paper_specific_parameters <- c("dens")
+  paper_specific_parameters <- c("density_particle")
 
   compartmentData <- list(
     a_spleen = list(analyte = "generic neutral small molecule", units = "nmol", specimen = "tissue", verified = TRUE),
@@ -2381,12 +2381,12 @@ Boger_2018_inhaled_pbpk <- function() {
     bpr <- fixed(1); label("Blood/plasma ratio (unitless)")                                      # Table 2, blood/plasma ratio = 1
     fu <- fixed(0.75); label("Unbound fraction in plasma (fraction)")                          # Table 2, f_u,p = 0.75
     fuelf <- fixed(1); label("Unbound fraction in the epithelial lining fluid (fraction)")      # Table 2, f_u,fluid = 1
-    foral <- fixed(0.05); label("Oral bioavailability of the swallowed fraction (fraction)")      # Appendix S2 +drug/loadData.m (data.F); Table 2 prints F = 0.20
+    fafg <- fixed(0.05); label("Oral bioavailability of the swallowed fraction (fraction)")      # Appendix S2 +drug/loadData.m (data.F); Table 2 prints F = 0.20
     lka <- fixed(log(0.6)); label("Log oral absorption rate constant (1/h)")          # Table 2, k_a = 0.6 hour-1
     csol <- fixed(100); label("Aqueous solubility (nM)")                                # Table 1, case study 1 and 3: C_s = 100 nM (case study 2 uses 250 nM)
     peff <- fixed(0.01510974984); label("Effective airway permeability (dm/h)")                  # Table 2 P_app = 1.5e-6 cm/s, converted per Sjogren 2013 (Appendix S2 +drug/CalcPeffFromPapp.m)
     vdiff <- fixed(0.0003054532316); label("Aqueous diffusion coefficient (dm^2/h)")               # Table 2, v_diff = 8.5e-6 cm^2/s (Stokes-Einstein, MW 250)
-    dens <- fixed(4000000000); label("Particle density (nmol/dm^3)")                          # Table 2, rho = 1 g/cm^3 and MW = 250 g/mol
+    density_particle <- fixed(4000000000); label("Particle density (nmol/dm^3)")                          # Table 2, rho = 1 g/cm^3 and MW = 250 g/mol
     vrr <- fixed(1); label("Stagnant-layer thickness relative to particle radius (unitless)")    # Appendix S2 +drug/loadData.m (data.dr = 1)
     rmu <- fixed(1.5e-05); label("Mean particle radius (dm)")                              # Case study 1/3 wide PSD: d ~ N(3, 0.6) um, so r ~ N(1.5, 0.3) um
     rsd <- fixed(3e-06); label("SD of particle radius (dm)")                             # Case study 1/3 wide PSD (Results, case study 2 definition)
@@ -2430,10 +2430,10 @@ Boger_2018_inhaled_pbpk <- function() {
     kplung <- kpu_lung * fu
     # Nernst-Brunner shrinkage rate in squared radius (Eq. 10):
     # dz/dt = -2 * vdiff / (dens * vrr) * (cs - fuelf * C_elf).
-    kdiss <- 2 * vdiff / (dens * vrr)
+    kdiss <- 2 * vdiff / (density_particle * vrr)
     # Particle-mass coefficient of Eq. S1: mass per unit depth =
     # pmc * sum_j pmass_j.
-    pmc <- dens * 2 / 3 * pi
+    pmc <- density_particle * 2 / 3 * pi
 
     # ---- particle size classes: K equal-width radius bins ----
     hr <- 7 * rsd / 8
@@ -3023,7 +3023,7 @@ Boger_2018_inhaled_pbpk <- function() {
     d/dt(a_liver) <- q_hepatic_artery * cart + q_gut * bpr * cgut / kp_gut +
       q_spleen * bpr * csp / kp_spleen -
       (q_hepatic_artery + q_spleen + q_gut) * bpr * chep / kp_liver
-    d/dt(a_gut) <- q_gut * (cart - bpr * cgut / kp_gut) + foral * ka * depot
+    d/dt(a_gut) <- q_gut * (cart - bpr * cgut / kp_gut) + fafg * ka * depot
     d/dt(depot) <- -ka * depot + mgut
     d/dt(a_arterial) <- ql1 * bpr * cls1 / kplung +
       ql2 * bpr * cls2 / kplung +

@@ -15,8 +15,8 @@ Abduljalil_2009_clarithromycin <- function() {
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
-    "lki",
-    "llambda"
+    "lke0",
+    "lgam1"
   )
 
   compartmentData <- list(
@@ -120,7 +120,7 @@ Abduljalil_2009_clarithromycin <- function() {
     # but the same canonical name is reused because the role
     # ("absorption rate constant") matches.
     lka      <- log(0.56);  label("Weibull absorption rate constant kw (1/h)")         # Abduljalil 2009 Table 1: kw = 0.56 (95% CI 0.42-0.69)
-    llambda  <- log(2.23);  label("Weibull shape parameter lambda (unitless)")         # Abduljalil 2009 Table 1: lambda = 2.23 (95% CI 1.67-2.77)
+    lgam1  <- log(2.23);  label("Weibull shape parameter lambda (unitless)")         # Abduljalil 2009 Table 1: lambda = 2.23 (95% CI 1.67-2.77)
 
     # Parent disposition. CLp here is the basic (uninhibited) apparent
     # total clearance; the effective clearance at any instant is
@@ -130,7 +130,7 @@ Abduljalil_2009_clarithromycin <- function() {
 
     # Autoinhibition mechanism.
     logitfcl_noinh <- log(0.10 / (1 - 0.10));  label("Logit of fraction of CLp not subject to inhibition; FCLp (unitless)")  # Abduljalil 2009 Table 1: FCLp = 0.10 (95% CI 0.02-0.17)
-    lki      <- log(2.01);  label("Inhibition-compartment first-order exchange rate ki (1/h)")  # Abduljalil 2009 Table 1: ki = 2.01 (95% CI 0.09-3.93); corresponds to t1/2 = ln(2)/ki ~ 0.35 h
+    lke0      <- log(2.01);  label("Inhibition-compartment first-order exchange rate ki (1/h)")  # Abduljalil 2009 Table 1: ki = 2.01 (95% CI 0.09-3.93); corresponds to t1/2 = ln(2)/ki ~ 0.35 h
     lic50    <- log(0.77);  label("Inhibition-compartment concentration giving 50% of maximum inhibition IC50 (ug/mL)")  # Abduljalil 2009 Table 1: IC50 = 0.77 (95% CI 0.23-1.28)
 
     # Metabolite disposition (14-(R)-hydroxy-clarithromycin).
@@ -160,10 +160,10 @@ Abduljalil_2009_clarithromycin <- function() {
 
     # ----- Individual parameters (allometric WT scaling, exponents fixed) -----
     kw      <- exp(lka     + etalka)
-    lambda  <- exp(llambda)
+    gam1  <- exp(lgam1)
     vc      <- exp(lvc     + etalvc) * (WT / ref_wt)^cov_wt_vc
     cl      <- exp(lcl     + etalcl) * (WT / ref_wt)^cov_wt_cl
-    ki      <- exp(lki)
+    ke0      <- exp(lke0)
     ic50    <- exp(lic50)
     fcl_noinh <- expit(logitfcl_noinh)
     cl_ohcla <- exp(lcl_ohcla + etalcl_ohcla) * (WT / ref_wt)^cov_wt_cl_ohcla
@@ -186,7 +186,7 @@ Abduljalil_2009_clarithromycin <- function() {
     # k_abs(tad) = lambda * kw * (kw*tad)^(lambda - 1). With lambda > 1
     # the rate is 0 at tad = 0 and rises through the absorption window.
     kw_tad      <- kw * tad()
-    k_abs       <- lambda * kw * kw_tad^(lambda - 1)
+    k_abs       <- gam1 * kw * kw_tad^(gam1 - 1)
 
     # ----- ODE system -----
     # Parent absorption + linear distribution + inhibited elimination.
@@ -195,7 +195,7 @@ Abduljalil_2009_clarithromycin <- function() {
 
     # Effect-compartment-style inhibition driver. Holds the inhibition
     # concentration (ug/mL) that lags Cp with first-order rate ki.
-    d/dt(effect)         <-  ki * (Cp - effect)
+    d/dt(effect)         <-  ke0 * (Cp - effect)
 
     # Metabolite formation = parent's inhibited apparent clearance flux.
     d/dt(central_ohcla)  <-  cl * inh * Cp - cl_ohcla * Cc_ohcla

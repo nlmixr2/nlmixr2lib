@@ -7,7 +7,7 @@ LoPresti_2022_zoledronicAcid_model2_continuous <- function() {
     "lkeff_medium",
     "keff_intracellular",
     "lrho_zy",
-    "kxg",
+    "kdeg_ipp_irreducible",
     "lkxgu",
     "lkbuz",
     "lkubg",
@@ -63,7 +63,7 @@ LoPresti_2022_zoledronicAcid_model2_continuous <- function() {
     lrho_zy <- log(25.46); label("Conversion factor from medium ZA concentration to intracellular ZA content rhoZY (pmol/mg/uM)") # Table 2: rhoZY = 25.46 pmol/mgprot/uM
 
     # IPP antigen dynamics sub-model: Lo Presti 2022 Table 3, Model 2 'Continuous' column
-    kxg <- 0.081; label("Irreducible IPP elimination rate constant at zero unbound enzyme kXG (1/h)") # Table 3: kXG = 0.081 /h
+    kdeg_ipp_irreducible <- 0.081; label("Irreducible IPP elimination rate constant at zero unbound enzyme kXG (1/h)") # Table 3: kXG = 0.081 /h
     lkxgu <- log(0.051); label("IPP elimination rate constant per percent of unbound FPPS kXGU (1/h/%)") # Table 3: kXGU = 0.051 /h/%
     lrbase <- log(27.32); label("Drug-free baseline intracellular IPP G0 (pmol/mg)") # Table 3: G0 = 27.32 pmol/mgprot
     lkbuz <- log(0.099); label("Second-order rate constant of FPPS complex formation from intracellular ZA and unbound enzyme kBUZ (mg/pmol/h)") # Table 3: kBUZ = 0.099 /h/(pmol/mgprot)
@@ -88,7 +88,7 @@ LoPresti_2022_zoledronicAcid_model2_continuous <- function() {
     # Section 2.2: kG = (kXGU * U(t0) + kXG) * G0 = kXGtot * G0, the production
     # rate that holds IPP at G0 with all enzyme unbound (Table 3: kXGtot =
     # 5.181 /h, kG = 141.7 pmol/mgprot/h).
-    kxgtot <- kxgu * fpps_total + kxg
+    kxgtot <- kxgu * fpps_total + kdeg_ipp_irreducible
     kin <- kxgtot * rbase
 
     # Eq 1 (chi_pulse = 0) and Eq 2.
@@ -106,7 +106,7 @@ LoPresti_2022_zoledronicAcid_model2_continuous <- function() {
       kubg * exp(-lambda_ubg * ipp) * fpps_bound
 
     # Eq 6
-    d/dt(ipp) <- kin - (kxgu * fpps_unbound + kxg) * ipp
+    d/dt(ipp) <- kin - (kxgu * fpps_unbound + kdeg_ipp_irreducible) * ipp
     ipp(0) <- rbase
   })
 }

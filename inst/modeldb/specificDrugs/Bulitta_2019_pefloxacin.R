@@ -120,9 +120,9 @@ Bulitta_2019_pefloxacin <- function() {
     lka_cf <- log(2.100446)
     label("Oral absorption rate constant, patients with CF (1/h)") # Table 3, row 'Absorption half-life', CF: T_abs = 19.8 min -> ka = log(2)/(19.8/60) = 2.1004 /h
 
-    lkr <- log(1.999463)
+    lk_gut_lumen_central <- log(1.999463)
     label("Reabsorption rate constant from the gut lumen, healthy volunteers (1/h)") # Table 3, row 'Reabsorption half-life from intestine', healthy: T_reabs = 20.8 min -> kr = log(2)/(20.8/60) = 1.9995 /h
-    lkr_cf <- log(0.6359148)
+    lk_gut_lumen_central_cf <- log(0.6359148)
     label("Reabsorption rate constant from the gut lumen, patients with CF (1/h)") # Table 3, row 'Reabsorption half-life from intestine', CF: T_reabs = 65.4 min -> kr = log(2)/(65.4/60) = 0.6359 /h
 
     # ---- Disposition (Bulitta 2019 Table 3, healthy volunteers at FFM 53 kg)
@@ -198,8 +198,8 @@ Bulitta_2019_pefloxacin <- function() {
     etaltlag ~ 0.00506944 # Table 3, 'Absorption lag-time' BSV 0.0712 -> 0.0712^2 (same in both groups)
     etalka ~ 0.966289 # Table 3, 'Absorption half-life' healthy BSV 0.983 -> 0.983^2
     etalka_cf ~ 1.21 # Table 3, 'Absorption half-life' CF BSV 1.10 -> 1.10^2
-    etalkr ~ 0.646416 # Table 3, 'Reabsorption half-life from intestine' healthy BSV 0.804 -> 0.804^2
-    etalkr_cf ~ 0.111556 # Table 3, 'Reabsorption half-life from intestine' CF BSV 0.334 -> 0.334^2
+    etalk_gut_lumen_central ~ 0.646416 # Table 3, 'Reabsorption half-life from intestine' healthy BSV 0.804 -> 0.804^2
+    etalk_gut_lumen_central_cf ~ 0.111556 # Table 3, 'Reabsorption half-life from intestine' CF BSV 0.334 -> 0.334^2
     etalvc ~ 0.189225 # Table 3, 'Volume of distribution for central compartment' BSV 0.435 -> 0.435^2 (shared)
     etalvp ~ 0.017161 # Table 3, 'Volume of distribution for peripheral compartment' BSV 0.131 -> 0.131^2 (shared)
     etalcl_nonrenal ~ 0.056644 # Table 3, 'Non-renal clearance' BSV 0.238 -> 0.238^2 (shared)
@@ -240,8 +240,8 @@ Bulitta_2019_pefloxacin <- function() {
       (lfdepot_cf + etalfdepot_cf) * DIS_CF)
     ka <- exp((lka + etalka) * (1 - DIS_CF) +
       (lka_cf + etalka_cf) * DIS_CF)
-    kr <- exp((lkr + etalkr) * (1 - DIS_CF) +
-      (lkr_cf + etalkr_cf) * DIS_CF)
+    k_gut_lumen_central <- exp((lk_gut_lumen_central + etalk_gut_lumen_central) * (1 - DIS_CF) +
+      (lk_gut_lumen_central_cf + etalk_gut_lumen_central_cf) * DIS_CF)
     tlag <- exp(ltlag + etaltlag)
 
     # ---- Individual disposition parameters (Figure S3 lines 79-84) ---------
@@ -277,9 +277,9 @@ Bulitta_2019_pefloxacin <- function() {
     d/dt(central) <- ka * depot -
       (cl_renal + cl_nonrenal + cl_exs) * Cc -
       q * (Cc - Cp) +
-      kr * gut_lumen
+      k_gut_lumen_central * gut_lumen
     d/dt(peripheral1) <- q * (Cc - Cp)
-    d/dt(gut_lumen) <- cl_exs * Cc - kr * gut_lumen
+    d/dt(gut_lumen) <- cl_exs * Cc - k_gut_lumen_central * gut_lumen
     d/dt(urine) <- cl_renal * Cc
     d/dt(urine_norflox) <- fm_norflox * cl_nonrenal * Cc
     d/dt(urine_noxpeflox) <- fm_noxpeflox * cl_nonrenal * Cc

@@ -25,12 +25,7 @@ Yu_2025_doxorubicin_trastuzumab_ac16 <- function() {
     "tr1",
     "tr2"
   )
-  paper_specific_parameters <- c(
-    "c2",
-    "c3",
-    "c4",
-    "lkd2"
-  )
+  paper_specific_parameters <- c("pow_trastuzumab_cas9", "pow_cas9_cas3", "hill_cas3", "lkd2", "pow_doxorubicin_cas9")
 
   compartmentData <- list(
     conc_dox = list(analyte = "doxorubicin", units = "nM", specimen = "administration site", verified = TRUE),
@@ -101,20 +96,20 @@ Yu_2025_doxorubicin_trastuzumab_ac16 <- function() {
     # ---------------------------------------------------------------
     # Protein-dynamics (QST) layer -- Table 1, cellular protein dynamic model
     # ---------------------------------------------------------------
-    c1 <- 1.68; label("Power coefficient on DOX concentration for caspase-9 stimulation c1 (unitless)") # Table 1 'c1' 1.68 (RSE 3%)
+    pow_doxorubicin_cas9 <- 1.68; label("Power coefficient on DOX concentration for caspase-9 stimulation c1 (unitless)") # Table 1 'c1' 1.68 (RSE 3%)
     lsc1 <- log(0.046e-2); label("Slope for the DOX effect on caspase-9 activation Sc1; nM^-c1 (not stated)") # Table 1 'Sc1 (10-2 nM-1)' 0.046, i.e. 0.046 x 10^-2 (RSE 21%)
     lkcas9s <- log(0.093e-3); label("Turnover rate constant of the TmAb-driven caspase-9 stimulatory compartment kcas9s (1/h)") # Table 1 'k cas9s (10-3 h-1)' 0.093, i.e. 0.093 x 10^-3 (RSE 67%)
     lsc2 <- log(0.057); label("Slope for the TmAb effect on caspase-9 activation Sc2; nM^-c2 (not stated)") # Table 1 'Sc2 (nM-1)' 0.057 (RSE 104%)
     lkcas9 <- log(0.083); label("Caspase-9 turnover rate constant kcas9 (1/h)") # Table 1 'k cas9 (h-1)' 0.083 (RSE 15%)
     lkcas3 <- log(0.87); label("Caspase-3 turnover rate constant kcas3 (1/h)") # Table 1 'k cas3 (h-1)' 0.87 (RSE 9%)
-    c2 <- 0.99; label("Power coefficient on TmAb concentration for caspase-9 stimulation c2 (unitless)") # Table 1 'c2' 0.99 (RSE 0.3%)
-    c3 <- 4.48; label("Power coefficient of caspase-9 on caspase-3 activation c3 (unitless)") # Table 1 'c3' 4.48 (RSE 32%)
+    pow_trastuzumab_cas9 <- 0.99; label("Power coefficient on TmAb concentration for caspase-9 stimulation c2 (unitless)") # Table 1 'c2' 0.99 (RSE 0.3%)
+    pow_cas9_cas3 <- 4.48; label("Power coefficient of caspase-9 on caspase-3 activation c3 (unitless)") # Table 1 'c3' 4.48 (RSE 32%)
 
     # ---------------------------------------------------------------
     # Cardiomyocyte-death layer -- Table 1, cardiomyocytes-death model
     # ---------------------------------------------------------------
     lsmax_cas3 <- log(0.23); label("Maximal stimulation of cell death through caspase-3 activation SmaxCas3 (1/h)") # Table 1 'Smaxcas3' 0.23 (RSE 59%)
-    c4 <- 1.5; label("Hill coefficient for caspase-3-driven cell death c4 (unitless)") # Table 1 'c4' 1.5 (RSE 34%)
+    hill_cas3 <- 1.5; label("Hill coefficient for caspase-3-driven cell death c4 (unitless)") # Table 1 'c4' 1.5 (RSE 34%)
     lsc50_cas3 <- log(2.56); label("Caspase-3 rise from baseline giving half-maximal death stimulation SC50Cas3; ratio units (unitless)") # Table 1 'SC50cas3' 2.56 (RSE 66%)
     lktr_death <- log(0.023); label("Transit rate constant for the stimulation of AC16 cell death kTr (1/h)") # Table 1 'k tr (h-1)' 0.023 (RSE 39%)
     lkgrow <- log(0.035); label("First-order growth rate constant of AC16 cells kg (1/h)") # Table 1 'k g (h-1)' 0.035 (RSE 2%)
@@ -155,17 +150,17 @@ Yu_2025_doxorubicin_trastuzumab_ac16 <- function() {
     d/dt(conc_dox) <- -kdeg_dox * conc_dox
 
     # Eq 2: TmAb-driven upstream stimulatory compartment (constant TmAb)
-    d/dt(cas9s) <- kcas9s * (1 + sc2 * CONC_TRASTUZUMAB_NM^c2) - kcas9s * cas9s
+    d/dt(cas9s) <- kcas9s * (1 + sc2 * CONC_TRASTUZUMAB_NM^pow_trastuzumab_cas9) - kcas9s * cas9s
 
     # Eqs 3-4: caspase-9; DOX and TmAb act multiplicatively (Cas91 x Cas9S)
-    d/dt(cas91) <- kcas9 * (1 + sc1 * conc_dox^c1) - kcas9 * cas91 * cas9s
+    d/dt(cas91) <- kcas9 * (1 + sc1 * conc_dox^pow_doxorubicin_cas9) - kcas9 * cas91 * cas9s
     d/dt(cas92) <- kcas9 * cas91 * cas9s - kcas9 * cas92
 
     # Eqs 5-7: caspase-3 transit chain driven by caspase-9 to the power c3.
     # Printed Eq 5 multiplies the input by Cas9S; the deposited Monolix code
     # (Supplement) does not. The code form reproduces the published Figure 2
     # fits (TmAb-only caspase-3 peak ~4, not ~11), so it is used here.
-    d/dt(cas31) <- kcas3 * cas92^c3 - kcas3 * cas31
+    d/dt(cas31) <- kcas3 * cas92^pow_cas9_cas3 - kcas3 * cas31
     d/dt(cas32) <- kcas3 * cas31 - kcas3 * cas32
     d/dt(cas33) <- kcas3 * cas32 - kcas3 * cas33
 
@@ -173,7 +168,7 @@ Yu_2025_doxorubicin_trastuzumab_ac16 <- function() {
     # baseline; the rise is floored at 0 so the fractional power stays real
     # if caspase-3 dips below baseline)
     dcas3 <- max(cas33 - 1, 0)
-    kd1 <- smax_cas3 * dcas3^c4 / (dcas3^c4 + sc50_cas3^c4)
+    kd1 <- smax_cas3 * dcas3^hill_cas3 / (dcas3^hill_cas3 + sc50_cas3^hill_cas3)
 
     # Eqs 9-10: death-signal transit chain
     d/dt(tr1) <- ktr_death * kd1 - ktr_death * tr1

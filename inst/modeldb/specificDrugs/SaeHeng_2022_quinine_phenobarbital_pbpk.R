@@ -40,10 +40,7 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     "urine_pb",
     "venous_pb"
   )
-  paper_specific_parameters <- c(
-    "kinf",
-    "ph"
-  )
+  paper_specific_parameters <- c("k_depot_iv_venous", "ph_physiological", "k_depot_iv_venous_pb")
 
   compartmentData <- list(
     a_metabolized = list(
@@ -225,15 +222,15 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     label("Phenobarbital CYP2C19 induction EC50; Table S6 = 11.6 (decoded as-run 116) (mg/L)")
 
     # Dosing-kinetics, subject and variability switches -- decoded SimBiology dose objects / variants
-    kinf <- fixed(250.0)
+    k_depot_iv_venous <- fixed(250.0)
     label("Quinine IV-infusion holding-compartment transfer rate; decoded MassAction kf = 250 (1/h)")
-    kinf_pb <- fixed(180.0)
+    k_depot_iv_venous_pb <- fixed(180.0)
     label("Phenobarbital IV-infusion holding-compartment transfer rate; decoded kf = 180 (1/h)")
     kurine <- fixed(0.012)
     label("Quinine renal-excretion rate from kidney; decoded 0.012 (fraction)")
     kurine_pb <- fixed(0.045)
     label("Phenobarbital renal-excretion rate; decoded 0.045 (1/h)")
-    ph <- fixed(7.4)
+    ph_physiological <- fixed(7.4)
     label("Physiological pH for ionization / Poulin-Theil partitioning; decoded model = 7.4 (unitless)")
     sub_area <- fixed(0.002)
     label("Subcutaneous depot fractional area of adipose; SC route unused here; decoded = 0.002 (fraction)")
@@ -417,7 +414,7 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     v_sc_site <- 1
     kp_gonads <- 1
     D_pb <- 10^((1.115*log10(PC_pb))-1.35)
-    D_vo_w <- 10^(log10(Dpc)-log10(1+10^(-ph+pka)))
+    D_vo_w <- 10^(log10(Dpc)-log10(1+10^(-ph_physiological+pka)))
     qc_total <- QCC*(XWeight^0.75)
     q_adipose <- qc_total*0.052
     q_bone <- qc_total*0.042
@@ -438,7 +435,7 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     WAdipose <- (((((1.20*XBMI)+(0.23*AGE)-16.2)*XWeight)/100))
     kp_adipose <- (D_vo_w*(fvol_adipose_neutral_lipid+0.3*fvol_adipose_phospholipid)+(1*(fvol_adipose_water+0.7*fvol_adipose_phospholipid)))*(fu)/(D_vo_w*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*vd_correct_fact
     XHeight <- sqrt(XWeight/XBMI)
-    D_vo_w_pb <- 10^(log10(D_pb)-log10(1+10^(ph+pka_pb+ph-pka_2)))
+    D_vo_w_pb <- 10^(log10(D_pb)-log10(1+10^(ph_physiological+pka_pb+ph_physiological-pka_2)))
     kp_adipose_pb <- (D_vo_w_pb*(fvol_adipose_neutral_lipid+0.3*fvol_adipose_phospholipid)+(1*(fvol_adipose_water+0.7*fvol_adipose_phospholipid)))*(fu_pb)/(D_vo_w_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*vd_correct_fact_pb
     v_adipose <- WAdipose/0.916
     WLiver <- exp((-0.6786+1.98*log(XHeight)))
@@ -568,8 +565,8 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     J68 <- q_muscle*(im_area/v_muscle)*im_site_pb/v_im_site*bpr_pb/kp_muscle_pb-q_muscle*(im_area/v_muscle)*venous_pb/v_venous
     J69 <- q_adipose*(sub_area/v_adipose)*sc_site_pb/v_sc_site*bpr_pb/kp_adipose_pb-q_adipose*(sub_area/v_adipose)*venous_pb/v_venous
     J70 <- q_adipose*(sub_area/v_adipose)*arterial_pb/v_arterial-q_adipose*(sub_area/v_adipose)*sc_site_pb/v_sc_site*bpr_pb/kp_adipose_pb
-    J71 <- kinf_pb*depot_iv_pb
-    J72 <- kinf*depot_iv
+    J71 <- k_depot_iv_venous_pb*depot_iv_pb
+    J72 <- k_depot_iv_venous*depot_iv
     J73 <- 0.1*kurine*kidney
     J74 <- 0.1*kurine_pb*kidney_pb
 

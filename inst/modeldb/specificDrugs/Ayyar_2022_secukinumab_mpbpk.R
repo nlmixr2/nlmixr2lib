@@ -110,8 +110,8 @@ Ayyar_2022_secukinumab_mpbpk <- function() {
     lkdeg_skin <- fixed(log(2.44)); label("Elimination rate constant of free IL-17A in skin kdeg,sk (1/day)") # Table 2: kdeg IL-17A Skin = 2.44 1/day (= ksyn / baseline skin)
     lkint <- log(1.24); label("Elimination rate constant of the secukinumab-IL-17A complex in serum kint,p (1/day)") # Table 2: kint complex Plasma = 1.24 1/day (RSE 6.4%)
     lkint_skin <- fixed(log(0.34)); label("Elimination rate constant of the secukinumab-IL-17A complex in skin kint,sk (1/day)") # Table 2: kint complex Skin = 0.34 1/day (= 2.5 x Ls/Vs)
-    lr0 <- fixed(log(0.015)); label("Baseline IL-17A concentration in serum (pM)") # Table 2: baseline IL-17A Plasma = 0.015 pM (fixed; Dragatin 2016)
-    lr0_skin <- fixed(log(0.28)); label("Baseline IL-17A concentration in skin ISF (pM)") # Table 2: baseline IL-17A Skin = 0.28 pM (fixed; Dragatin 2016)
+    lrbase_target <- fixed(log(0.015)); label("Baseline IL-17A concentration in serum (pM)") # Table 2: baseline IL-17A Plasma = 0.015 pM (fixed; Dragatin 2016)
+    lrbase_target_skin <- fixed(log(0.28)); label("Baseline IL-17A concentration in skin ISF (pM)") # Table 2: baseline IL-17A Skin = 0.28 pM (fixed; Dragatin 2016)
     lkd <- fixed(log(129)); label("Equilibrium dissociation constant of secukinumab for IL-17A KD (pM)") # Table 2: KD = 129 pM (fixed; Adams 2020)
 
     # ---- TE-based MBMA (Methods Eq. 1; Results 'Target Engagement Model-Based Meta-Analysis') ----
@@ -156,15 +156,15 @@ Ayyar_2022_secukinumab_mpbpk <- function() {
     kdeg_skin <- exp(lkdeg_skin)
     kint <- exp(lkint)
     kint_skin <- exp(lkint_skin)
-    r0 <- exp(lr0)
-    r0_skin <- exp(lr0_skin)
+    rbase_target <- exp(lrbase_target)
+    rbase_target_skin <- exp(lrbase_target_skin)
     kd <- exp(lkd)
     # DataSheet2 $PK: ksynSE = BSse * kdegSE, ksynSK = BSsk * kdegSK (both 0.683 pM/day, Table 2)
-    ksyn <- kdeg * r0
-    ksyn_skin <- kdeg_skin * r0_skin
+    ksyn <- kdeg * rbase_target
+    ksyn_skin <- kdeg_skin * rbase_target_skin
 
-    total_target(0) <- r0
-    total_target_skin(0) <- r0_skin
+    total_target(0) <- rbase_target
+    total_target_skin(0) <- rbase_target_skin
 
     # Total drug concentrations (pM = pmol/L)
     cp <- plasma / vc
@@ -219,7 +219,7 @@ Ayyar_2022_secukinumab_mpbpk <- function() {
     d/dt(total_target) <- ksyn - kdeg * (total_target - ar) - kint * ar
     d/dt(total_target_skin) <- ksyn_skin - kdeg_skin * (total_target_skin - ar_skin) - kint_skin * ar_skin
     # Cumulative free skin IL-17A (% baseline x day) for the 12-week TE average
-    d/dt(auc_free_target_skin) <- 100 * free_target_skin / r0_skin
+    d/dt(auc_free_target_skin) <- 100 * free_target_skin / rbase_target_skin
 
     f(depot) <- exp(lfdepot)
 

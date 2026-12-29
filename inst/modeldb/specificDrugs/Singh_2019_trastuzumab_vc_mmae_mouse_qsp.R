@@ -242,13 +242,13 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
     ldt_mcf7 <- log(10.6); label("Doubling time of GFP-MCF7 tumors DTMCF7 (day)") # Table 1: 10.6 (18.7%)
     lkkill <- log(1.03); label("Maximum kill rate Kmax (1/day)") # Table 1: 1.03 (31.3%)
     lkc50 <- log(96.8); label("Tubulin occupancy giving half-maximal kill KC50 (%)") # Table 1: 96.8 (13.2%)
-    ltau <- log(2.03); label("Transit time of the death chain tau (day)") # Table 1: 2.03
+    lmtt_damaged <- log(2.03); label("Transit time of the death chain tau (day)") # Table 1: 2.03
     lhill <- log(15.02); label("Sigmoidicity of the occupancy-kill relationship gamma (unitless)") # Table 1: 15.02 (38.6%)
 
     # Between-mouse variability (Monolix log-normal; Table 1 reports the omega
     # as a percentage with its RSE in parentheses).
     etalkkill ~ 0.01032 # Table 1: IIVKmax 10.16 (47%) -> omega 0.1016, omega^2 = 0.01032
-    etaltau ~ 0.03764 # Table 1: IIVtau 19.4 (32%) -> omega 0.194, omega^2 = 0.03764
+    etalmtt_damaged ~ 0.03764 # Table 1: IIVtau 19.4 (32%) -> omega 0.194, omega^2 = 0.03764
 
     # Residual error magnitudes are not reported (Eq 24 gives only the ADAPT
     # variance-model form; the Monolix TGI error model is not described).
@@ -295,7 +295,7 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
     kg <- 0.693 / dt_tumor # Eq (15); also the intracellular dilution rate
     kmax <- exp(lkkill + etalkkill)
     kc50 <- exp(lkc50)
-    tau <- exp(ltau + etaltau)
+    mtt_damaged <- exp(lmtt_damaged + etalmtt_damaged)
     hill <- exp(lhill)
 
     # ---- tumor geometry (Eqs 2, 21) ----
@@ -324,7 +324,7 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
     # MMAE influx into one cell (molecules/cell/day), Eq (12)
     influx_cell <- kin_d * (vcell / (tv * void_frac_mmae)) * (mmae_ex_tumor / sf)
     # Cells leaving the last death-transit compartment (cells/day), Eqs (22)-(23)
-    death_cells <- tumor4 / tau * 1e5
+    death_cells <- tumor4 / mtt_damaged * 1e5
 
     # ---- plasma ADC (Eqs 3-4, amounts) ----
     d/dt(central) <- -cl / vc * central - q / vc * central + q / vp * peripheral1 -
@@ -379,9 +379,9 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
 
     # ---- tumor growth inhibition, Eqs (17)-(20) ----
     d/dt(tumor1) <- (kg - kill) * tumor1
-    d/dt(tumor2) <- kill * tumor1 - tumor2 / tau
-    d/dt(tumor3) <- (tumor2 - tumor3) / tau
-    d/dt(tumor4) <- (tumor3 - tumor4) / tau
+    d/dt(tumor2) <- kill * tumor1 - tumor2 / mtt_damaged
+    d/dt(tumor3) <- (tumor2 - tumor3) / mtt_damaged
+    d/dt(tumor4) <- (tumor3 - tumor4) / mtt_damaged
 
     # ---- initial conditions ----
     dar(0) <- dar0

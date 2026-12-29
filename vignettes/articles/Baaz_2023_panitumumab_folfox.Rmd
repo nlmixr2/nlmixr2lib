@@ -72,10 +72,10 @@ str(readModelDb("Baaz_2023_panitumumab_folfox")()$population)
 | `lkge` (kg) | log(0.074) 1/month | Table 1 |
 | `lkdrug_folfox` (aFOLFOX) | log(2.0e-4) m^2/(mg month) | Table 1 |
 | `lkdrug_panitumumab` (aPani) | log(7.3e-3) kg/(mg month) | Table 1 |
-| `llambda` (gamma) | log(0.18) 1/month | Table 1; Methods: one gamma for both drugs |
+| `lk_resistance_on` (gamma) | log(0.18) 1/month | Table 1; Methods: one gamma for both drugs |
 | `cov_dsld_haz` (alpha) | 0.0041 1/mm | Table 1 |
 | `lbase_haz` (beta) | log(0.035) 1/month | Table 1 |
-| `etalrbase`, `etalkge`, `etalkdrug_folfox`, `etallambda` | 0.76^2, 0.53^2, 0.41^2, 1.06^2 | Table 1 'BSV' column (Monolix omega = SD of eta); diagonal (Methods) |
+| `etalrbase`, `etalkge`, `etalkdrug_folfox`, `etalk_resistance_on` | 0.76^2, 0.53^2, 0.41^2, 1.06^2 | Table 1 'BSV' column (Monolix omega = SD of eta); diagonal (Methods) |
 | `addSd` (s1) | 2.27 mm | Table 1 and footnote |
 | `propSd` (s2) | 0.15 | Table 1 and footnote |
 | `lalfa_haz` (k) | log(1.50) | Table 1 |
@@ -96,7 +96,7 @@ ui <- rxode2::rxode(mod)
 th <- ui$theta
 
 kg <- exp(th[["lkge"]])
-gam <- exp(th[["llambda"]])
+gam <- exp(th[["lk_resistance_on"]])
 sld0 <- exp(th[["lrbase"]])
 a_folfox <- exp(th[["lkdrug_folfox"]])
 a_pani <- exp(th[["lkdrug_panitumumab"]])

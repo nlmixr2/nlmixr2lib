@@ -79,7 +79,7 @@ naming its source location. The table below collects them.
 | `lvc`, `cov_lbm_vc` | 53.7 L at LBW 65.2 kg; exponent 1.00 | Table 2 rows `V PCM,LBW 65.2 kg` and `N`; control stream THETA(1), THETA(17) |
 | `lka` | 0.0531 1/min | Table 2 row `k a (min^-1)`; control stream THETA(2) |
 | `lfdepot` (Fa) | 0.745 | Table 2 row `F a`; control stream THETA(3) as `F1` |
-| `lka2` | 0.00312 1/min | Table 2 row `k a2 (min^-1)`; control stream THETA(24) |
+| `lka_depot2` | 0.00312 1/min | Table 2 row `k a2 (min^-1)`; control stream THETA(24) |
 | `lclint_gluc`, `cov_lbm_clint_gluc` | 0.300 L/min at LBW 65.2 kg; exponent 0.888 | Table 2 rows `CL HGLU,LBW 65.2 kg` and `O`; control stream THETA(4), THETA(19) |
 | `lclint_sulf`, `cov_lbm_clint_sulf` | 0.0667 L/min; exponent fixed 0 | Table 2 row `CL HSUL, LBW65.2 kg`; control stream THETA(5), THETA(20) `0 FIX` |
 | `lclint_cysmer`, `cov_lbm_clint_cysmer`, `cov_study_chen_clint_cysmer` | 0.0417 L/min at LBW 65.2 kg; exponent 1.36; Study 2 factor 1.94 | Table 2 rows `CL HCYS, LBW65.2 kg`, `P`, `R`; control stream THETA(6), THETA(21), THETA(29) |

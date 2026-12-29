@@ -9,7 +9,7 @@ Shoji_2017_fosdagrocorat_p1np <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("slp")
+  paper_specific_parameters <- c("slp", "lt50_rebound")
 
   compartmentData <- list(
     depot_kpd = list(analyte = "fosdagrocorat", units = "mg", specimen = "administration site", verified = FALSE),
@@ -88,7 +88,7 @@ Shoji_2017_fosdagrocorat_p1np <- function() {
     # Empirical dose-and-time-dependent rebound multiplier on synthesis,
     # common for fosdagrocorat and prednisone at the same q.d. dose.
     lrbmax <- log(0.0479); label("Maximum rebound effect on synthesis rate (1/mg)")  # Shoji 2017 Table 2 P1NP: RBmax = 0.0479 /mg (RSE 17.6%)
-    lt50   <- log(1.13);   label("Time to 50% of maximum rebound effect (week)")    # Shoji 2017 Table 2 P1NP: T50   = 1.13 weeks (RSE 42.6%)
+    lt50_rebound   <- log(1.13);   label("Time to 50% of maximum rebound effect (week)")    # Shoji 2017 Table 2 P1NP: T50   = 1.13 weeks (RSE 42.6%)
 
     # Additive linear placebo-period slope (observation-level, additive to R(t))
     slp <- 0.162; label("Linear placebo-period slope for P1NP (ng/mL/week)")  # Shoji 2017 Table 2 P1NP: SLP = 0.162 ng/mL/week (RSE 67.3%)
@@ -143,7 +143,7 @@ Shoji_2017_fosdagrocorat_p1np <- function() {
     kd    <- exp(lkd)
     rbase    <- exp(lrbase + etalrbase)
     rbmax <- exp(lrbmax)
-    t50   <- exp(lt50)
+    t50_rebound   <- exp(lt50_rebound)
     slp_i <- slp + etaslp
 
     # ---- Steady-state synthesis at baseline (no drug): Ks = BL * Kd ----
@@ -158,7 +158,7 @@ Shoji_2017_fosdagrocorat_p1np <- function() {
     # ---- Empirical rebound multiplier on synthesis (Shoji 2017 Results,
     # rebound-effect equation). DOSE is the per-subject q.d. dose covariate
     # (mg); t is time after the first dose (rxode2 simulation time).
-    rebound <- 1 + rbmax * DOSE * t / (t50 + t)
+    rebound <- 1 + rbmax * DOSE * t / (t50_rebound + t)
 
     # ---- Sigmoid Emax inhibition (Hill coefficient fixed to 1) ----
     inhibition <- 1 - imax * ir^hill / (edk50^hill + ir^hill)

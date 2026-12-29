@@ -84,7 +84,7 @@ informed drug potency (`IC50`) and maximal inhibition (`Imax`, Table 5).
 | `lsc50` (`SC50`) | `log(0.469)` | unitless | Table 3 (CV 14%) |
 | `hill` (`gamma`) | `3.79` | unitless | Table 3 (CV 2.5%) |
 | `lkout` (`kout`) | `log(5.65)` | 1/h | Table 3 (CV 30%, half-life 7 min) |
-| `lkt` (`kt`) | `log(0.419)` | 1/h | Table 3 (CV 37%, half-life 100 min) |
+| `lk_distribution_tnfa` (`k_distribution_tnfa`) | `log(0.419)` | 1/h | Table 3 (CV 37%, half-life 100 min) |
 | `logitimax` (`Imax`) | `logit(0.675)` | unitless | Table 5 (CV 5%); Appendix 1 (logit-normal) |
 | `lic50` (`IC50`) | `log(23.1)` | nmol/L | Table 5 (CV 26%) |
 | `etalvmax` | `0.115^2` | variance (CV^2) | Table 4 (IIV 11.5%, IIV CV 22%); Appendix 1 (normal) |
@@ -128,7 +128,7 @@ directly from the packaged model:
 1. **Zero-baseline hold:** With no LPS challenge and no drug dose, every state
    remains identically zero over 6 h (Held 2019, text after Eq. 7).
 2. **Table 3 half-lives:** The four first-order rate constants (`kLPS`, `ks`,
-   `kout`, `kt`) reproduce the half-lives tabulated in Table 3 (5, 13, 7, and
+   `kout`, `k_distribution_tnfa`) reproduce the half-lives tabulated in Table 3 (5, 13, 7, and
    100 min).
 3. **Equilibrium equation (Eq. 8 / Appendix 2):** At constant `S3` and `Cp`,
    the steady-state response `R_eq = (1 / kout) * S(S3) * I(Cp)` matches the
@@ -186,8 +186,8 @@ stopifnot(max(abs(sim_zero$signal3)) < 1e-12)
 # 2. Table 3 half-life check (minutes)
 th <- ui$theta
 hl_tbl <- tibble::tibble(
-  parameter = c("kLPS", "ks", "kout", "kt"),
-  rate_per_h = exp(c(th[["lklps"]], th[["lks"]], th[["lkout"]], th[["lkt"]])),
+  parameter = c("kLPS", "ks", "kout", "k_distribution_tnfa"),
+  rate_per_h = exp(c(th[["lklps"]], th[["lks"]], th[["lkout"]], th[["lk_distribution_tnfa"]])),
   t_half_min_model = log(2) / rate_per_h * 60,
   t_half_min_table3 = c(5, 13, 7, 100)
 )

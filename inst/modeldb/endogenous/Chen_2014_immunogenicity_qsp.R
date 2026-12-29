@@ -27,7 +27,7 @@ Chen_2014_immunogenicity_qsp <- function() {
   paper_specific_parameters <- c(
     "beta_md",
     "kab",
-    "krb"
+    "ec50_activation_bcr"
   )
 
   compartmentData <- list(
@@ -189,7 +189,7 @@ Chen_2014_immunogenicity_qsp <- function() {
     ccn      <- fixed(10);         label("Carrying capacity of one FT cell for naive B activation (unitless)")# Table S2 (data fitting per Table S2 note)
     ccm      <- fixed(100);        label("Carrying capacity of one FT cell for memory B activation (unitless)")# Table S2 (Yefenof 1986 ref 21)
     brn      <- fixed(75000);      label("BCR number per B cell (receptors/cell)")                   # Table S2 (Greer 2004 ref 20)
-    krb      <- fixed(1);          label("Occupied BCR number for half-max naive B activation (unitless)")# Table S2 (Bell 1970 ref 18)
+    ec50_activation_bcr      <- fixed(1);          label("Occupied BCR number for half-max naive B activation (unitless)")# Table S2 (Bell 1970 ref 18)
     kab      <- fixed(1e-6);       label("Ag-BCR/Ab binding association constant; lumped middle clone, i=1 (1/pM)")# Table S2 note 1 (middle of 17-clone 2-fold ladder, Bell 1970 ref 18)
     nb0      <- fixed(5200);       label("Initial naive B-cell number; i=1 lumped over 17 sub-clones (cells)")# Table S2 (Castiglione 2005 / Crotty 2003 refs 26, 33)
 
@@ -282,9 +282,9 @@ Chen_2014_immunogenicity_qsp <- function() {
     #   ro = Kab*[Ag_f] / (1 + Kab*[Ag_f]); approximate [Ag_f] ~ AgConc.
     ro   <- (kab * AgConc) / (1 + kab * AgConc + 1e-12)
     Rbcr <- ro * brn                                    # occupied BCR per B cell (Eq 19.2)
-    Ffun <- Rbcr / (Rbcr + krb + 1e-12)                 # activation function (Eq 19.1)
+    Ffun <- Rbcr / (Rbcr + ec50_activation_bcr + 1e-12)                 # activation function (Eq 19.1)
     Gfun <- Ffun * (1 - ro)                             # tolerance function (Eq 20.1)
-    Hfun <- (Rbcr - krb) / (Rbcr + krb + 1e-12)         # proliferation switch (Eq 20.2)
+    Hfun <- (Rbcr - ec50_activation_bcr) / (Rbcr + ec50_activation_bcr + 1e-12)         # proliferation switch (Eq 20.2)
 
     # P_N, P_M: helper-T support (Eqs 19.3, 21.1); i=1 so sums collapse.
     poolB <- NB + aBn + aBm + MB + 1e-12

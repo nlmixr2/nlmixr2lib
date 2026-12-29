@@ -83,11 +83,11 @@ str(rxode2::rxode(readModelDb("Pandey_2023_hydroxyurea"))$population)
 | `alpha` | 0.37 fL/uM | Pandey 2022 Table 3 (median) |
 | `kmet` | 1.2 uM/day | Pandey 2022 Table 5 (median) |
 | `Kmet` | 27 uM | Pandey 2022 Table 5 (median) |
-| `kdi` | 0.03 1/day | Pandey 2022 Table 5 (median) |
+| `kdeg_hbf_intermediate` | 0.03 1/day | Pandey 2022 Table 5 (median) |
 | `kaf` | 1.5 pg/day | Pandey 2022 Table 5 (median) |
 | `Kaf` | 13 uM | Pandey 2022 Table 5 (median) |
 | `n` | 3.2 | Pandey 2022 Table 5 (median) |
-| `kdf` | 0.07 1/day | Pandey 2022 Table 5 (median) |
+| `kdeg_hbf` | 0.07 1/day | Pandey 2022 Table 5 (median) |
 | Baseline red-cell count `Ne(0)` | 2.777 x 10^12 cells/L | Pandey 2022 Table 1 (baseline mean) |
 | Baseline MCV `Vm0` | 85.34 fL | Pandey 2022 Table 1 (baseline mean) |
 | Baseline mean cell HbF `Fm(0)` | 8.004% x 29.76 pg = 2.38 pg | Pandey 2022 Table 1 (baseline means) with Eq. S.1 |
@@ -263,9 +263,9 @@ daily <- make_regimen(1L, "daily", dose_days = seq(0, 2999), n_days = 3000)
 s1 <- solve_days(daily)
 last <- s1[s1$time == 2999, ]
 C <- last$Cavg_uM
-ci_ss <- th[["kmet"]] * C / (th[["kmmet"]] + C) / th[["kdi"]]
-fm_ss <- (th[["kdf"]] * th[["rbase_fm"]] +
-  th[["kaf"]] * ci_ss^th[["hill_hbf"]] / (th[["kaf50"]]^th[["hill_hbf"]] + ci_ss^th[["hill_hbf"]])) / th[["kdf"]]
+ci_ss <- th[["kmet"]] * C / (th[["kmmet"]] + C) / th[["kdeg_hbf_intermediate"]]
+fm_ss <- (th[["kdeg_hbf"]] * th[["rbase_fm"]] +
+  th[["kaf"]] * ci_ss^th[["hill_hbf"]] / (th[["kaf50"]]^th[["hill_hbf"]] + ci_ss^th[["hill_hbf"]])) / th[["kdeg_hbf"]]
 kde_ss <- th[["kdemax"]] * (1 - C / (th[["kde50"]] + C))
 kdse_ss <- th[["kdsemax"]] * C / (th[["kdse50"]] + C)
 prol0 <- th[["kdemax"]] * th[["rbase_rbc"]] / th[["kte"]]

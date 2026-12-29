@@ -89,7 +89,7 @@ estimated value equals the "Observed value - Median" column of Table 1.
 | `lq` (Q) | 5.46 L/h | Text S1 `$THETA` 3; Table 1 |
 | `lkup` (k_uptake) | 0.00952 1/h, fixed | Text S1 `$THETA` 4 (FIX); Table S1 (Waldmann 1990) |
 | `lvendosome` (V_D) | 0.138 L | Text S1 `$THETA` 5; Table 1 |
-| `lkrec` (k_recycle) | 0.00107 1/h | Text S1 `$THETA` 6; Table 1 |
+| `lk_recycling_fcrn` (k_recycle) | 0.00107 1/h | Text S1 `$THETA` 6; Table 1 |
 | `lkint` (k_int) | 0.375 1/h | Text S1 `$THETA` 7 (estimated, not FIX); Table 1 |
 | `lc_il7r_t` (R_tot) | 1360 pmol/L, fixed | Text S1 `$THETA` 8 (FIX); Table S1 (Monti 2013 Figure 3E) |
 | `lvabs_im` (V_I, IM) | 442 L | Text S1 `$THETA` 11; Table 1 |

@@ -96,7 +96,7 @@ dataset held 9912 responses from 1057 patients. The DAS28-CRP dataset held
 | ACR20: `lemax` | log(2.56) | Table 4, Equation 3 |
 | ACR20: `lauc50` (EX50) | log(693) ng*h/mL | Table 4, Equation 15 |
 | ACR20: `lhill` | log(2.05) | Table 4, Equation 3 |
-| ACR20: `lkeq` | log(0.120) 1/week | Table 4, Equation 3 |
+| ACR20: `lkonset` | log(0.120) 1/week | Table 4, Equation 3 |
 | ACR20: `cov_das28crp_auc50` | -1.09 (centre 5.3) | Table 4, Equation 15 |
 | ACR20: `cov_tbili_auc50` | -0.445 (centre 10 umol/L) | Table 4, Equation 15 |
 | ACR20: `etallambda01` | omega^2 1.91 | Table 4 (IIV 239.9%) |

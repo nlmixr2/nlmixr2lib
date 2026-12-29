@@ -67,7 +67,7 @@ collects them in one place for review.
 | `fu_febx` = 0.009                       | 0.9 % (fraction)           | Hirai 2016 Results p. 1018 (Mayer 2005 ref 9)       |
 | XO inhibition ratio (Eqs. 2-4)          | -- (structural)            | Hirai 2016 Methods p. 1014                          |
 | `km` = 2.7                              | 2.7 uM                     | Hirai 2016 Methods p. 1014 (Takano 2005 ref 13)     |
-| `ki` = 0.6                              | 0.6 nM                     | Hirai 2016 Methods p. 1014 (Takano 2005 ref 13)     |
+| `ki_xanthine_oxidase` = 0.6                              | 0.6 nM                     | Hirai 2016 Methods p. 1014 (Takano 2005 ref 13)     |
 | `ki_prime` = 3.1                        | 3.1 nM                     | Hirai 2016 Methods p. 1014 (Takano 2005 ref 13)     |
 | UA 2-cmt disposition (Eq. 5)            | -- (structural)            | Hirai 2016 Methods p. 1014 (Scott 1969 ref 14)      |
 | `lvd_ua_1` = log(0.25)                  | 0.25 L/kg                  | Hirai 2016 Results p. 1018 (Scott 1969)             |

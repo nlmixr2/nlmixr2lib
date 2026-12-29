@@ -46,7 +46,7 @@ removed, and spontaneous metastases are then followed by bioluminescence.
   metastasis of age `a`.
 
 The paper contributes one model, packaged as `Benzekry_2024_sunitinib_mouse`.
-The machine-learning part of the paper (regression of the individual `mu`
+The machine-learning part of the paper (regression of the individual `k_formation_metastases`
 estimates on biomarkers at surgery) found no predictive biomarker and adds
 no covariate to the model.
 
@@ -94,7 +94,7 @@ str(rxode2::rxode2(mod)$meta$population)
 | Norton-Simon effect `gpT = gp * (1 - k * C(t))` | -- | Methods, K-PD structural model |
 | K-PD concentration `C(t) = sum D_i exp(-ke (t - tau_i)) / Vd` | -- | Methods, K-PD structural model |
 | Error model `ln y = ln f * (1 + sigma * eps)`; log-normal parameters | -- | Methods, parameter identification |
-| `mu` | 2.12e-11 1/(cell*day) | Table 1 |
+| `k_formation_metastases` | 2.12e-11 1/(cell*day) | Table 1 |
 | `alpha` | 1.94 1/day | Table 1 |
 | `beta` | 0.0911 1/day | Table 1 |
 | `lambda` (fixed) | 0.837 1/day | Table 1 |
@@ -134,7 +134,7 @@ stopifnot(
 The authors' fit file stores the same four CVs as Table 1 next to the
 covariance matrix, but the code that computed them is not in the deposit.
 For `alpha`, `beta` and `k` they equal the analytic log-normal CV of the
-matrix within 1%; for `mu` the printed 1480% is 3% above the analytic
+matrix within 1%; for `k_formation_metastases` the printed 1480% is 3% above the analytic
 1433%, which suggests the CVs were computed from a sample, where the
 standard deviation of a log-normal with `omega^2 = 2.70` is dominated by its
 tail. The matrix itself, not the CV, is what the fit estimated.
@@ -251,7 +251,7 @@ th <- ui$theta
 alpha <- exp(th[["lalpha_gomp"]])
 beta <- exp(th[["lbeta_gomp"]])
 lambda <- exp(th[["lkgrow"]])
-mu <- exp(th[["lmu"]])
+k_formation_metastases <- exp(th[["lk_formation_metastases"]])
 x_eg <- max((alpha - lambda) / beta, 0)
 a_eg <- x_eg / lambda
 v_met <- function(a) {
@@ -264,7 +264,7 @@ sim_fine <- rxode2::rxSolve(mod_typ, ev_fine, returnType = "data.frame")
 pre <- sim_fine[sim_fine$time <= 45, ]
 w <- rep(0.01, nrow(pre))
 w[c(1, nrow(pre))] <- 0.005
-mb_quad <- sum(w * mu * 1e6 * pre$tumor * v_met(85 - pre$time))
+mb_quad <- sum(w * k_formation_metastases * 1e6 * pre$tumor * v_met(85 - pre$time))
 mb_ode <- sim_fine$mb_cells[sim_fine$time == 85]
 c(quadrature = mb_quad, cohort_odes = mb_ode, rel_diff = mb_ode / mb_quad - 1)
 stopifnot(abs(mb_ode / mb_quad - 1) < 0.005)

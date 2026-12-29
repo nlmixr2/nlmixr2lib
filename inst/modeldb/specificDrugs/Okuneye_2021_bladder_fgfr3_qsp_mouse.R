@@ -56,12 +56,12 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
 
   paper_specific_parameters <- c(
     "rtotal_fgfr3",
-    "alpha2",
-    "delta1",
+    "kgrow_fgfr3",
+    "kkill_ctl",
     "gammaT",
     "alphaY",
     "kappa",
-    "delta2",
+    "kdeath_ctl_tumor",
     "deltaY",
     "rhoP",
     "rhoL",
@@ -166,15 +166,15 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
 
     # --- Tumor cell dynamics (Table 2, "Tumor related") ---
     alpha1 <- fixed(0.337)  ; label("Intrinsic (FGFR3-independent) tumor proliferation rate (1/day)")  # Table 2 alpha1 = 0.337 d^-1 (best fit, this paper; 95% CI 0.33-0.3439)
-    alpha2 <- fixed(0.00774); label("FGFR3-mediated tumor proliferation rate (1/day)")                 # Table 2 alpha2 = 0.00774 d^-1 (best fit, this paper; 95% CI 0.0072-0.01)
-    delta1 <- fixed(1.1e-7) ; label("Cytotoxic-T-cell-mediated tumor death rate (1/(cell*day))")       # Table 2 delta1 = 1.1e-7 cell^-1 d^-1, baseline of (1-2.5)e-7, ref [19]
+    kgrow_fgfr3 <- fixed(0.00774); label("FGFR3-mediated tumor proliferation rate (1/day)")                 # Table 2 alpha2 = 0.00774 d^-1 (best fit, this paper; 95% CI 0.0072-0.01)
+    kkill_ctl <- fixed(1.1e-7) ; label("Cytotoxic-T-cell-mediated tumor death rate (1/(cell*day))")       # Table 2 delta1 = 1.1e-7 cell^-1 d^-1, baseline of (1-2.5)e-7, ref [19]
     gammaT <- fixed(0.3018) ; label("FGFR3-enhanced tumor survival sensitivity (unitless)")            # Table 2 gammaT = 0.3018 (best fit, this paper; 95% CI 0.3-0.304)
 
     # --- Cytotoxic T cell dynamics (Table 2, "T cell related") ---
-    mu     <- fixed(1.3e4)    ; label("T cell recruitment/activation rate (cell/day)")             # Table 2 mu = 1.3e4, baseline of (1-2)e4, ref [19] (table prints cell^-1 d^-1; dimensionally cell d^-1)
+    kin_ctl     <- fixed(1.3e4)    ; label("T cell recruitment/activation rate (cell/day)")             # Table 2 mu = 1.3e4, baseline of (1-2)e4, ref [19] (table prints cell^-1 d^-1; dimensionally cell d^-1)
     alphaY <- fixed(0.3044)   ; label("Maximum T cell proliferation rate (1/day)")                 # Table 2 alphaY = 0.3044 d^-1, baseline of 0.1-0.5, refs [19,20,24]
     kappa  <- fixed(2.019e7)  ; label("Tumor cell count for half-maximal T cell proliferation (cell)") # Table 2 kappa = 2.019e7 cell, baseline of 1e6 to 3e7, ref [19]
-    delta2 <- fixed(3.422e-10); label("Tumor-mediated T cell death rate (1/(cell*day))")           # Table 2 delta2 = 3.422e-10 cell^-1 d^-1, baseline of (2-4)e-10, ref [19]
+    kdeath_ctl_tumor <- fixed(3.422e-10); label("Tumor-mediated T cell death rate (1/(cell*day))")           # Table 2 delta2 = 3.422e-10 cell^-1 d^-1, baseline of (2-4)e-10, ref [19]
     deltaY <- fixed(0.0412)   ; label("Natural T cell death rate (1/day)")                         # Table 2 deltaY = 0.0412 d^-1, baseline of 0-0.05, ref [18]
 
     # --- PD-1 / PD-L1 checkpoint (Table 2, "T cell related") ---
@@ -202,8 +202,8 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
 
     # FGFR-dependent tumor proliferation P(T,phiD) and cytotoxic death
     # D(T,Y,phiD), as defined inside Equation 3 (each includes the T factor).
-    pprolif <- (alpha1 + alpha2 * phiD) * tumor
-    ddeath <- delta1 * ctl / (1 + gammaT * phiD) * tumor
+    pprolif <- (alpha1 + kgrow_fgfr3 * phiD) * tumor
+    ddeath <- kkill_ctl * ctl / (1 + gammaT * phiD) * tumor
 
     # Molar PD-1 and PD-L1 within the tumor microenvironment (Equations 5-6).
     pd1 <- rhoP * ctl
@@ -230,8 +230,8 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
 
     # Cytotoxic T cells (Equation 4, or Equation 9 under anti-PD-L1 therapy;
     # the checkpoint factor fsup carries the anti-PD-L1 effect).
-    d/dt(ctl) <- (mu + alphaY * tumor / (kappa + tumor) * ctl) * fsup -
-      delta2 * tumor * ctl - deltaY * ctl
+    d/dt(ctl) <- (kin_ctl + alphaY * tumor / (kappa + tumor) * ctl) * fsup -
+      kdeath_ctl_tumor * tumor * ctl - deltaY * ctl
 
     # Anti-PD-L1 antibody (Equation 8): depletion through PD-L1 binding plus
     # natural degradation. Dosed as a concentration bolus into this state.

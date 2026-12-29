@@ -74,7 +74,7 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
   # tissue (tumour for the tumour).
   paper_specific_parameters <- c(
     "fsc",
-    "krec",
+    "k_recycling_endosome",
     "lrdens_kidney",
     "lrdens_liver",
     "lrdens_spleen",
@@ -168,7 +168,7 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     lam_bia  <- fixed(0.00412) ; label("Alpha decay rate of 212Bi (1/min)")                       # Table S1, lambda_phy,alpha(212Bi) = 0.00412
     lam_tl   <- fixed(0.22360) ; label("Beta decay rate of 208Tl (1/min)")                        # Table S1, lambda_phy,beta(208Tl) = 0.22360
     kint     <- fixed(0.17)    ; label("Internalisation rate of the bound peptide (1/min)")       # Table S1, lambda_intern = 0.17; Methods 2.1
-    krec     <- fixed(0.05)    ; label("Recycling rate from early endosomes (1/min)")             # Table S1, lambda_rec = 0.05; Methods 2.1
+    k_recycling_endosome     <- fixed(0.05)    ; label("Recycling rate from early endosomes (1/min)")             # Table S1, lambda_rec = 0.05; Methods 2.1
     krel_nt  <- fixed(0)       ; label("Release rate, normal tissues other than pancreas and kidneys (1/min)") # Table S1, lambda_rel,NT = 0.0 (preliminary fit)
     krel_tum <- fixed(0)       ; label("Release rate, tumour (1/min)")                            # Table S1, lambda_rel,T = 0.0 (preliminary fit)
     rratio_adrenal <- fixed(0.4)  ; label("Adrenal sst2 density relative to pancreas (unitless)")            # Table S1, [R_Ad] = 0.4 * [R_pan]
@@ -575,11 +575,11 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
       psp_tumor * (cold_int_tumor / vi_tumor - cold_v_tumor / vv_tumor) +
       lam_ex * pb_v_tumor + lam_bi * bis_v_tumor
     d/dt(pb_int_tumor) <- psp_tumor * (pb_v_tumor / vv_tumor - pb_int_tumor / vi_tumor) +
-      krec * pb_endo_tumor + koff * pb_bnd_tumor -
+      k_recycling_endosome * pb_endo_tumor + koff * pb_bnd_tumor -
       kon / vi_tumor * rfree_tumor * pb_int_tumor -
       lam_pb * pb_int_tumor
     d/dt(bis_int_tumor) <- psp_tumor * (bis_v_tumor / vv_tumor - bis_int_tumor / vi_tumor) +
-      krec * bis_endo_tumor + koff * bis_bnd_tumor -
+      k_recycling_endosome * bis_endo_tumor + koff * bis_bnd_tumor -
       kon / vi_tumor * rfree_tumor * bis_int_tumor +
       lam_gr * pb_int_tumor - lam_bi * bis_int_tumor
     d/dt(bi_int_tumor) <- psf_tumor * (bi_v_tumor / vv_tumor - bi_int_tumor / vi_tumor) -
@@ -587,7 +587,7 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     d/dt(tl_int_tumor) <- psf_tumor * (tl_v_tumor / vv_tumor - tl_int_tumor / vi_tumor) +
       lam_bia * (bis_int_tumor + bi_int_tumor + bis_bnd_tumor) - lam_tl * tl_int_tumor
     d/dt(cold_int_tumor) <- psp_tumor * (cold_v_tumor / vv_tumor - cold_int_tumor / vi_tumor) +
-      krec * cold_endo_tumor + koff * cold_bnd_tumor -
+      k_recycling_endosome * cold_endo_tumor + koff * cold_bnd_tumor -
       kon / vi_tumor * rfree_tumor * cold_int_tumor +
       lam_ex * pb_int_tumor + lam_bi * bis_int_tumor
     d/dt(pb_bnd_tumor) <- -koff * pb_bnd_tumor + kon / vi_tumor * rfree_tumor * pb_int_tumor -
@@ -598,13 +598,13 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     d/dt(cold_bnd_tumor) <- -koff * cold_bnd_tumor + kon / vi_tumor * rfree_tumor * cold_int_tumor -
       kint * cold_bnd_tumor +
       lam_ex * pb_bnd_tumor + lam_bi * bis_bnd_tumor
-    d/dt(pb_endo_tumor) <- kint * pb_bnd_tumor - krec * pb_endo_tumor - ksort * pb_endo_tumor -
+    d/dt(pb_endo_tumor) <- kint * pb_bnd_tumor - k_recycling_endosome * pb_endo_tumor - ksort * pb_endo_tumor -
       lam_pb * pb_endo_tumor
-    d/dt(bis_endo_tumor) <- kint * bis_bnd_tumor - krec * bis_endo_tumor - ksort * bis_endo_tumor +
+    d/dt(bis_endo_tumor) <- kint * bis_bnd_tumor - k_recycling_endosome * bis_endo_tumor - ksort * bis_endo_tumor +
       lam_gr * pb_endo_tumor - lam_bi * bis_endo_tumor
     d/dt(bi_endo_tumor) <- kup_tumor * bi_int_tumor + lam_ex * pb_endo_tumor - lam_bi * bi_endo_tumor
     d/dt(tl_endo_tumor) <- lam_bia * (bis_endo_tumor + bi_endo_tumor) - lam_tl * tl_endo_tumor
-    d/dt(cold_endo_tumor) <- kint * cold_bnd_tumor - krec * cold_endo_tumor - ksort * cold_endo_tumor +
+    d/dt(cold_endo_tumor) <- kint * cold_bnd_tumor - k_recycling_endosome * cold_endo_tumor - ksort * cold_endo_tumor +
       lam_ex * pb_endo_tumor + lam_bi * bis_endo_tumor
     d/dt(pb_sort_tumor) <- ksort * pb_endo_tumor - krel_tumor * pb_sort_tumor - lam_pb * pb_sort_tumor
     d/dt(bis_sort_tumor) <- ksort * bis_endo_tumor - krel_tumor * bis_sort_tumor +
@@ -664,11 +664,11 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
       psp_liver * (cold_int_liver / vi_liver - cold_v_liver / vv_liver) +
       lam_ex * pb_v_liver + lam_bi * bis_v_liver
     d/dt(pb_int_liver) <- psp_liver * (pb_v_liver / vv_liver - pb_int_liver / vi_liver) +
-      krec * pb_endo_liver + koff * pb_bnd_liver -
+      k_recycling_endosome * pb_endo_liver + koff * pb_bnd_liver -
       kon / vi_liver * rfree_liver * pb_int_liver -
       lam_pb * pb_int_liver
     d/dt(bis_int_liver) <- psp_liver * (bis_v_liver / vv_liver - bis_int_liver / vi_liver) +
-      krec * bis_endo_liver + koff * bis_bnd_liver -
+      k_recycling_endosome * bis_endo_liver + koff * bis_bnd_liver -
       kon / vi_liver * rfree_liver * bis_int_liver +
       lam_gr * pb_int_liver - lam_bi * bis_int_liver
     d/dt(bi_int_liver) <- psf_liver * (bi_v_liver / vv_liver - bi_int_liver / vi_liver) -
@@ -676,7 +676,7 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     d/dt(tl_int_liver) <- psf_liver * (tl_v_liver / vv_liver - tl_int_liver / vi_liver) +
       lam_bia * (bis_int_liver + bi_int_liver + bis_bnd_liver) - lam_tl * tl_int_liver
     d/dt(cold_int_liver) <- psp_liver * (cold_v_liver / vv_liver - cold_int_liver / vi_liver) +
-      krec * cold_endo_liver + koff * cold_bnd_liver -
+      k_recycling_endosome * cold_endo_liver + koff * cold_bnd_liver -
       kon / vi_liver * rfree_liver * cold_int_liver +
       lam_ex * pb_int_liver + lam_bi * bis_int_liver
     d/dt(pb_bnd_liver) <- -koff * pb_bnd_liver + kon / vi_liver * rfree_liver * pb_int_liver -
@@ -687,13 +687,13 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     d/dt(cold_bnd_liver) <- -koff * cold_bnd_liver + kon / vi_liver * rfree_liver * cold_int_liver -
       kint * cold_bnd_liver +
       lam_ex * pb_bnd_liver + lam_bi * bis_bnd_liver
-    d/dt(pb_endo_liver) <- kint * pb_bnd_liver - krec * pb_endo_liver - ksort * pb_endo_liver -
+    d/dt(pb_endo_liver) <- kint * pb_bnd_liver - k_recycling_endosome * pb_endo_liver - ksort * pb_endo_liver -
       lam_pb * pb_endo_liver
-    d/dt(bis_endo_liver) <- kint * bis_bnd_liver - krec * bis_endo_liver - ksort * bis_endo_liver +
+    d/dt(bis_endo_liver) <- kint * bis_bnd_liver - k_recycling_endosome * bis_endo_liver - ksort * bis_endo_liver +
       lam_gr * pb_endo_liver - lam_bi * bis_endo_liver
     d/dt(bi_endo_liver) <- kup_liver * bi_int_liver + lam_ex * pb_endo_liver - lam_bi * bi_endo_liver
     d/dt(tl_endo_liver) <- lam_bia * (bis_endo_liver + bi_endo_liver) - lam_tl * tl_endo_liver
-    d/dt(cold_endo_liver) <- kint * cold_bnd_liver - krec * cold_endo_liver - ksort * cold_endo_liver +
+    d/dt(cold_endo_liver) <- kint * cold_bnd_liver - k_recycling_endosome * cold_endo_liver - ksort * cold_endo_liver +
       lam_ex * pb_endo_liver + lam_bi * bis_endo_liver
     d/dt(pb_sort_liver) <- ksort * pb_endo_liver - krel_liver * pb_sort_liver - lam_pb * pb_sort_liver
     d/dt(bis_sort_liver) <- ksort * bis_endo_liver - krel_liver * bis_sort_liver +
@@ -732,11 +732,11 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
       psp_spleen * (cold_int_spleen / vi_spleen - cold_v_spleen / vv_spleen) +
       lam_ex * pb_v_spleen + lam_bi * bis_v_spleen
     d/dt(pb_int_spleen) <- psp_spleen * (pb_v_spleen / vv_spleen - pb_int_spleen / vi_spleen) +
-      krec * pb_endo_spleen + koff * pb_bnd_spleen -
+      k_recycling_endosome * pb_endo_spleen + koff * pb_bnd_spleen -
       kon / vi_spleen * rfree_spleen * pb_int_spleen -
       lam_pb * pb_int_spleen
     d/dt(bis_int_spleen) <- psp_spleen * (bis_v_spleen / vv_spleen - bis_int_spleen / vi_spleen) +
-      krec * bis_endo_spleen + koff * bis_bnd_spleen -
+      k_recycling_endosome * bis_endo_spleen + koff * bis_bnd_spleen -
       kon / vi_spleen * rfree_spleen * bis_int_spleen +
       lam_gr * pb_int_spleen - lam_bi * bis_int_spleen
     d/dt(bi_int_spleen) <- psf_spleen * (bi_v_spleen / vv_spleen - bi_int_spleen / vi_spleen) -
@@ -744,7 +744,7 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     d/dt(tl_int_spleen) <- psf_spleen * (tl_v_spleen / vv_spleen - tl_int_spleen / vi_spleen) +
       lam_bia * (bis_int_spleen + bi_int_spleen + bis_bnd_spleen) - lam_tl * tl_int_spleen
     d/dt(cold_int_spleen) <- psp_spleen * (cold_v_spleen / vv_spleen - cold_int_spleen / vi_spleen) +
-      krec * cold_endo_spleen + koff * cold_bnd_spleen -
+      k_recycling_endosome * cold_endo_spleen + koff * cold_bnd_spleen -
       kon / vi_spleen * rfree_spleen * cold_int_spleen +
       lam_ex * pb_int_spleen + lam_bi * bis_int_spleen
     d/dt(pb_bnd_spleen) <- -koff * pb_bnd_spleen + kon / vi_spleen * rfree_spleen * pb_int_spleen -
@@ -755,13 +755,13 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     d/dt(cold_bnd_spleen) <- -koff * cold_bnd_spleen + kon / vi_spleen * rfree_spleen * cold_int_spleen -
       kint * cold_bnd_spleen +
       lam_ex * pb_bnd_spleen + lam_bi * bis_bnd_spleen
-    d/dt(pb_endo_spleen) <- kint * pb_bnd_spleen - krec * pb_endo_spleen - ksort * pb_endo_spleen -
+    d/dt(pb_endo_spleen) <- kint * pb_bnd_spleen - k_recycling_endosome * pb_endo_spleen - ksort * pb_endo_spleen -
       lam_pb * pb_endo_spleen
-    d/dt(bis_endo_spleen) <- kint * bis_bnd_spleen - krec * bis_endo_spleen - ksort * bis_endo_spleen +
+    d/dt(bis_endo_spleen) <- kint * bis_bnd_spleen - k_recycling_endosome * bis_endo_spleen - ksort * bis_endo_spleen +
       lam_gr * pb_endo_spleen - lam_bi * bis_endo_spleen
     d/dt(bi_endo_spleen) <- kup_spleen * bi_int_spleen + lam_ex * pb_endo_spleen - lam_bi * bi_endo_spleen
     d/dt(tl_endo_spleen) <- lam_bia * (bis_endo_spleen + bi_endo_spleen) - lam_tl * tl_endo_spleen
-    d/dt(cold_endo_spleen) <- kint * cold_bnd_spleen - krec * cold_endo_spleen - ksort * cold_endo_spleen +
+    d/dt(cold_endo_spleen) <- kint * cold_bnd_spleen - k_recycling_endosome * cold_endo_spleen - ksort * cold_endo_spleen +
       lam_ex * pb_endo_spleen + lam_bi * bis_endo_spleen
     d/dt(pb_sort_spleen) <- ksort * pb_endo_spleen - krel_spleen * pb_sort_spleen - lam_pb * pb_sort_spleen
     d/dt(bis_sort_spleen) <- ksort * bis_endo_spleen - krel_spleen * bis_sort_spleen +
@@ -800,11 +800,11 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
       psp_pancreas * (cold_int_pancreas / vi_pancreas - cold_v_pancreas / vv_pancreas) +
       lam_ex * pb_v_pancreas + lam_bi * bis_v_pancreas
     d/dt(pb_int_pancreas) <- psp_pancreas * (pb_v_pancreas / vv_pancreas - pb_int_pancreas / vi_pancreas) +
-      krec * pb_endo_pancreas + koff * pb_bnd_pancreas -
+      k_recycling_endosome * pb_endo_pancreas + koff * pb_bnd_pancreas -
       kon / vi_pancreas * rfree_pancreas * pb_int_pancreas -
       lam_pb * pb_int_pancreas
     d/dt(bis_int_pancreas) <- psp_pancreas * (bis_v_pancreas / vv_pancreas - bis_int_pancreas / vi_pancreas) +
-      krec * bis_endo_pancreas + koff * bis_bnd_pancreas -
+      k_recycling_endosome * bis_endo_pancreas + koff * bis_bnd_pancreas -
       kon / vi_pancreas * rfree_pancreas * bis_int_pancreas +
       lam_gr * pb_int_pancreas - lam_bi * bis_int_pancreas
     d/dt(bi_int_pancreas) <- psf_pancreas * (bi_v_pancreas / vv_pancreas - bi_int_pancreas / vi_pancreas) -
@@ -812,7 +812,7 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     d/dt(tl_int_pancreas) <- psf_pancreas * (tl_v_pancreas / vv_pancreas - tl_int_pancreas / vi_pancreas) +
       lam_bia * (bis_int_pancreas + bi_int_pancreas + bis_bnd_pancreas) - lam_tl * tl_int_pancreas
     d/dt(cold_int_pancreas) <- psp_pancreas * (cold_v_pancreas / vv_pancreas - cold_int_pancreas / vi_pancreas) +
-      krec * cold_endo_pancreas + koff * cold_bnd_pancreas -
+      k_recycling_endosome * cold_endo_pancreas + koff * cold_bnd_pancreas -
       kon / vi_pancreas * rfree_pancreas * cold_int_pancreas +
       lam_ex * pb_int_pancreas + lam_bi * bis_int_pancreas
     d/dt(pb_bnd_pancreas) <- -koff * pb_bnd_pancreas + kon / vi_pancreas * rfree_pancreas * pb_int_pancreas -
@@ -823,13 +823,13 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     d/dt(cold_bnd_pancreas) <- -koff * cold_bnd_pancreas + kon / vi_pancreas * rfree_pancreas * cold_int_pancreas -
       kint * cold_bnd_pancreas +
       lam_ex * pb_bnd_pancreas + lam_bi * bis_bnd_pancreas
-    d/dt(pb_endo_pancreas) <- kint * pb_bnd_pancreas - krec * pb_endo_pancreas - ksort * pb_endo_pancreas -
+    d/dt(pb_endo_pancreas) <- kint * pb_bnd_pancreas - k_recycling_endosome * pb_endo_pancreas - ksort * pb_endo_pancreas -
       lam_pb * pb_endo_pancreas
-    d/dt(bis_endo_pancreas) <- kint * bis_bnd_pancreas - krec * bis_endo_pancreas - ksort * bis_endo_pancreas +
+    d/dt(bis_endo_pancreas) <- kint * bis_bnd_pancreas - k_recycling_endosome * bis_endo_pancreas - ksort * bis_endo_pancreas +
       lam_gr * pb_endo_pancreas - lam_bi * bis_endo_pancreas
     d/dt(bi_endo_pancreas) <- kup_pancreas * bi_int_pancreas + lam_ex * pb_endo_pancreas - lam_bi * bi_endo_pancreas
     d/dt(tl_endo_pancreas) <- lam_bia * (bis_endo_pancreas + bi_endo_pancreas) - lam_tl * tl_endo_pancreas
-    d/dt(cold_endo_pancreas) <- kint * cold_bnd_pancreas - krec * cold_endo_pancreas - ksort * cold_endo_pancreas +
+    d/dt(cold_endo_pancreas) <- kint * cold_bnd_pancreas - k_recycling_endosome * cold_endo_pancreas - ksort * cold_endo_pancreas +
       lam_ex * pb_endo_pancreas + lam_bi * bis_endo_pancreas
     d/dt(pb_sort_pancreas) <- ksort * pb_endo_pancreas - krel_pancreas * pb_sort_pancreas - lam_pb * pb_sort_pancreas
     d/dt(bis_sort_pancreas) <- ksort * bis_endo_pancreas - krel_pancreas * bis_sort_pancreas +
@@ -868,11 +868,11 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
       psp_gi * (cold_int_gi / vi_gi - cold_v_gi / vv_gi) +
       lam_ex * pb_v_gi + lam_bi * bis_v_gi
     d/dt(pb_int_gi) <- psp_gi * (pb_v_gi / vv_gi - pb_int_gi / vi_gi) +
-      krec * pb_endo_gi + koff * pb_bnd_gi -
+      k_recycling_endosome * pb_endo_gi + koff * pb_bnd_gi -
       kon / vi_gi * rfree_gi * pb_int_gi -
       lam_pb * pb_int_gi
     d/dt(bis_int_gi) <- psp_gi * (bis_v_gi / vv_gi - bis_int_gi / vi_gi) +
-      krec * bis_endo_gi + koff * bis_bnd_gi -
+      k_recycling_endosome * bis_endo_gi + koff * bis_bnd_gi -
       kon / vi_gi * rfree_gi * bis_int_gi +
       lam_gr * pb_int_gi - lam_bi * bis_int_gi
     d/dt(bi_int_gi) <- psf_gi * (bi_v_gi / vv_gi - bi_int_gi / vi_gi) -
@@ -880,7 +880,7 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     d/dt(tl_int_gi) <- psf_gi * (tl_v_gi / vv_gi - tl_int_gi / vi_gi) +
       lam_bia * (bis_int_gi + bi_int_gi + bis_bnd_gi) - lam_tl * tl_int_gi
     d/dt(cold_int_gi) <- psp_gi * (cold_v_gi / vv_gi - cold_int_gi / vi_gi) +
-      krec * cold_endo_gi + koff * cold_bnd_gi -
+      k_recycling_endosome * cold_endo_gi + koff * cold_bnd_gi -
       kon / vi_gi * rfree_gi * cold_int_gi +
       lam_ex * pb_int_gi + lam_bi * bis_int_gi
     d/dt(pb_bnd_gi) <- -koff * pb_bnd_gi + kon / vi_gi * rfree_gi * pb_int_gi -
@@ -891,13 +891,13 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     d/dt(cold_bnd_gi) <- -koff * cold_bnd_gi + kon / vi_gi * rfree_gi * cold_int_gi -
       kint * cold_bnd_gi +
       lam_ex * pb_bnd_gi + lam_bi * bis_bnd_gi
-    d/dt(pb_endo_gi) <- kint * pb_bnd_gi - krec * pb_endo_gi - ksort * pb_endo_gi -
+    d/dt(pb_endo_gi) <- kint * pb_bnd_gi - k_recycling_endosome * pb_endo_gi - ksort * pb_endo_gi -
       lam_pb * pb_endo_gi
-    d/dt(bis_endo_gi) <- kint * bis_bnd_gi - krec * bis_endo_gi - ksort * bis_endo_gi +
+    d/dt(bis_endo_gi) <- kint * bis_bnd_gi - k_recycling_endosome * bis_endo_gi - ksort * bis_endo_gi +
       lam_gr * pb_endo_gi - lam_bi * bis_endo_gi
     d/dt(bi_endo_gi) <- kup_gi * bi_int_gi + lam_ex * pb_endo_gi - lam_bi * bi_endo_gi
     d/dt(tl_endo_gi) <- lam_bia * (bis_endo_gi + bi_endo_gi) - lam_tl * tl_endo_gi
-    d/dt(cold_endo_gi) <- kint * cold_bnd_gi - krec * cold_endo_gi - ksort * cold_endo_gi +
+    d/dt(cold_endo_gi) <- kint * cold_bnd_gi - k_recycling_endosome * cold_endo_gi - ksort * cold_endo_gi +
       lam_ex * pb_endo_gi + lam_bi * bis_endo_gi
     d/dt(pb_sort_gi) <- ksort * pb_endo_gi - krel_gi * pb_sort_gi - lam_pb * pb_sort_gi
     d/dt(bis_sort_gi) <- ksort * bis_endo_gi - krel_gi * bis_sort_gi +
@@ -936,11 +936,11 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
       psp_adrenal * (cold_int_adrenal / vi_adrenal - cold_v_adrenal / vv_adrenal) +
       lam_ex * pb_v_adrenal + lam_bi * bis_v_adrenal
     d/dt(pb_int_adrenal) <- psp_adrenal * (pb_v_adrenal / vv_adrenal - pb_int_adrenal / vi_adrenal) +
-      krec * pb_endo_adrenal + koff * pb_bnd_adrenal -
+      k_recycling_endosome * pb_endo_adrenal + koff * pb_bnd_adrenal -
       kon / vi_adrenal * rfree_adrenal * pb_int_adrenal -
       lam_pb * pb_int_adrenal
     d/dt(bis_int_adrenal) <- psp_adrenal * (bis_v_adrenal / vv_adrenal - bis_int_adrenal / vi_adrenal) +
-      krec * bis_endo_adrenal + koff * bis_bnd_adrenal -
+      k_recycling_endosome * bis_endo_adrenal + koff * bis_bnd_adrenal -
       kon / vi_adrenal * rfree_adrenal * bis_int_adrenal +
       lam_gr * pb_int_adrenal - lam_bi * bis_int_adrenal
     d/dt(bi_int_adrenal) <- psf_adrenal * (bi_v_adrenal / vv_adrenal - bi_int_adrenal / vi_adrenal) -
@@ -948,7 +948,7 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     d/dt(tl_int_adrenal) <- psf_adrenal * (tl_v_adrenal / vv_adrenal - tl_int_adrenal / vi_adrenal) +
       lam_bia * (bis_int_adrenal + bi_int_adrenal + bis_bnd_adrenal) - lam_tl * tl_int_adrenal
     d/dt(cold_int_adrenal) <- psp_adrenal * (cold_v_adrenal / vv_adrenal - cold_int_adrenal / vi_adrenal) +
-      krec * cold_endo_adrenal + koff * cold_bnd_adrenal -
+      k_recycling_endosome * cold_endo_adrenal + koff * cold_bnd_adrenal -
       kon / vi_adrenal * rfree_adrenal * cold_int_adrenal +
       lam_ex * pb_int_adrenal + lam_bi * bis_int_adrenal
     d/dt(pb_bnd_adrenal) <- -koff * pb_bnd_adrenal + kon / vi_adrenal * rfree_adrenal * pb_int_adrenal -
@@ -959,13 +959,13 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     d/dt(cold_bnd_adrenal) <- -koff * cold_bnd_adrenal + kon / vi_adrenal * rfree_adrenal * cold_int_adrenal -
       kint * cold_bnd_adrenal +
       lam_ex * pb_bnd_adrenal + lam_bi * bis_bnd_adrenal
-    d/dt(pb_endo_adrenal) <- kint * pb_bnd_adrenal - krec * pb_endo_adrenal - ksort * pb_endo_adrenal -
+    d/dt(pb_endo_adrenal) <- kint * pb_bnd_adrenal - k_recycling_endosome * pb_endo_adrenal - ksort * pb_endo_adrenal -
       lam_pb * pb_endo_adrenal
-    d/dt(bis_endo_adrenal) <- kint * bis_bnd_adrenal - krec * bis_endo_adrenal - ksort * bis_endo_adrenal +
+    d/dt(bis_endo_adrenal) <- kint * bis_bnd_adrenal - k_recycling_endosome * bis_endo_adrenal - ksort * bis_endo_adrenal +
       lam_gr * pb_endo_adrenal - lam_bi * bis_endo_adrenal
     d/dt(bi_endo_adrenal) <- kup_adrenal * bi_int_adrenal + lam_ex * pb_endo_adrenal - lam_bi * bi_endo_adrenal
     d/dt(tl_endo_adrenal) <- lam_bia * (bis_endo_adrenal + bi_endo_adrenal) - lam_tl * tl_endo_adrenal
-    d/dt(cold_endo_adrenal) <- kint * cold_bnd_adrenal - krec * cold_endo_adrenal - ksort * cold_endo_adrenal +
+    d/dt(cold_endo_adrenal) <- kint * cold_bnd_adrenal - k_recycling_endosome * cold_endo_adrenal - ksort * cold_endo_adrenal +
       lam_ex * pb_endo_adrenal + lam_bi * bis_endo_adrenal
     d/dt(pb_sort_adrenal) <- ksort * pb_endo_adrenal - krel_adrenal * pb_sort_adrenal - lam_pb * pb_sort_adrenal
     d/dt(bis_sort_adrenal) <- ksort * bis_endo_adrenal - krel_adrenal * bis_sort_adrenal +
@@ -1004,11 +1004,11 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
       psp_lung * (cold_int_lung / vi_lung - cold_v_lung / vv_lung) +
       lam_ex * pb_v_lung + lam_bi * bis_v_lung
     d/dt(pb_int_lung) <- psp_lung * (pb_v_lung / vv_lung - pb_int_lung / vi_lung) +
-      krec * pb_endo_lung + koff * pb_bnd_lung -
+      k_recycling_endosome * pb_endo_lung + koff * pb_bnd_lung -
       kon / vi_lung * rfree_lung * pb_int_lung -
       lam_pb * pb_int_lung
     d/dt(bis_int_lung) <- psp_lung * (bis_v_lung / vv_lung - bis_int_lung / vi_lung) +
-      krec * bis_endo_lung + koff * bis_bnd_lung -
+      k_recycling_endosome * bis_endo_lung + koff * bis_bnd_lung -
       kon / vi_lung * rfree_lung * bis_int_lung +
       lam_gr * pb_int_lung - lam_bi * bis_int_lung
     d/dt(bi_int_lung) <- psf_lung * (bi_v_lung / vv_lung - bi_int_lung / vi_lung) -
@@ -1016,7 +1016,7 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     d/dt(tl_int_lung) <- psf_lung * (tl_v_lung / vv_lung - tl_int_lung / vi_lung) +
       lam_bia * (bis_int_lung + bi_int_lung + bis_bnd_lung) - lam_tl * tl_int_lung
     d/dt(cold_int_lung) <- psp_lung * (cold_v_lung / vv_lung - cold_int_lung / vi_lung) +
-      krec * cold_endo_lung + koff * cold_bnd_lung -
+      k_recycling_endosome * cold_endo_lung + koff * cold_bnd_lung -
       kon / vi_lung * rfree_lung * cold_int_lung +
       lam_ex * pb_int_lung + lam_bi * bis_int_lung
     d/dt(pb_bnd_lung) <- -koff * pb_bnd_lung + kon / vi_lung * rfree_lung * pb_int_lung -
@@ -1027,13 +1027,13 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     d/dt(cold_bnd_lung) <- -koff * cold_bnd_lung + kon / vi_lung * rfree_lung * cold_int_lung -
       kint * cold_bnd_lung +
       lam_ex * pb_bnd_lung + lam_bi * bis_bnd_lung
-    d/dt(pb_endo_lung) <- kint * pb_bnd_lung - krec * pb_endo_lung - ksort * pb_endo_lung -
+    d/dt(pb_endo_lung) <- kint * pb_bnd_lung - k_recycling_endosome * pb_endo_lung - ksort * pb_endo_lung -
       lam_pb * pb_endo_lung
-    d/dt(bis_endo_lung) <- kint * bis_bnd_lung - krec * bis_endo_lung - ksort * bis_endo_lung +
+    d/dt(bis_endo_lung) <- kint * bis_bnd_lung - k_recycling_endosome * bis_endo_lung - ksort * bis_endo_lung +
       lam_gr * pb_endo_lung - lam_bi * bis_endo_lung
     d/dt(bi_endo_lung) <- kup_lung * bi_int_lung + lam_ex * pb_endo_lung - lam_bi * bi_endo_lung
     d/dt(tl_endo_lung) <- lam_bia * (bis_endo_lung + bi_endo_lung) - lam_tl * tl_endo_lung
-    d/dt(cold_endo_lung) <- kint * cold_bnd_lung - krec * cold_endo_lung - ksort * cold_endo_lung +
+    d/dt(cold_endo_lung) <- kint * cold_bnd_lung - k_recycling_endosome * cold_endo_lung - ksort * cold_endo_lung +
       lam_ex * pb_endo_lung + lam_bi * bis_endo_lung
     d/dt(pb_sort_lung) <- ksort * pb_endo_lung - krel_lung * pb_sort_lung - lam_pb * pb_sort_lung
     d/dt(bis_sort_lung) <- ksort * bis_endo_lung - krel_lung * bis_sort_lung +
@@ -1045,13 +1045,13 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     # ---- kidney: vascular, receptor-bound, endosomal and sorting ----
     d/dt(pb_v_kidney) <- qp_kidney * pb_art / vv_art -
       qp_kidney * pb_v_kidney / vv_kidney +
-      krec * pb_endo_kidney + koff * pb_bnd_kidney -
+      k_recycling_endosome * pb_endo_kidney + koff * pb_bnd_kidney -
       kon / vv_kidney * rfree_kidney * pb_v_kidney -
       gfr * theta_p * pb_v_kidney / vv_kidney -
       lam_pb * pb_v_kidney
     d/dt(bis_v_kidney) <- qp_kidney * bis_art / vv_art -
       qp_kidney * bis_v_kidney / vv_kidney +
-      krec * bis_endo_kidney + koff * bis_bnd_kidney -
+      k_recycling_endosome * bis_endo_kidney + koff * bis_bnd_kidney -
       kon / vv_kidney * rfree_kidney * bis_v_kidney -
       gfr * theta_p * bis_v_kidney / vv_kidney +
       lam_gr * pb_v_kidney - lam_bi * bis_v_kidney
@@ -1075,7 +1075,7 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
       lam_bia * (bis_v_kidney + bi_v_kidney + bihwpp_v_kidney + birbc_v_kidney) - lam_tl * tl_v_kidney
     d/dt(cold_v_kidney) <- qp_kidney * cold_art / vv_art -
       qp_kidney * cold_v_kidney / vv_kidney +
-      krec * cold_endo_kidney + koff * cold_bnd_kidney -
+      k_recycling_endosome * cold_endo_kidney + koff * cold_bnd_kidney -
       kon / vv_kidney * rfree_kidney * cold_v_kidney -
       gfr * theta_p * cold_v_kidney / vv_kidney +
       lam_ex * pb_v_kidney + lam_bi * bis_v_kidney
@@ -1087,13 +1087,13 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     d/dt(cold_bnd_kidney) <- -koff * cold_bnd_kidney + kon / vv_kidney * rfree_kidney * cold_v_kidney -
       kint * cold_bnd_kidney +
       lam_ex * pb_bnd_kidney + lam_bi * bis_bnd_kidney
-    d/dt(pb_endo_kidney) <- kint * pb_bnd_kidney - krec * pb_endo_kidney - ksort * pb_endo_kidney -
+    d/dt(pb_endo_kidney) <- kint * pb_bnd_kidney - k_recycling_endosome * pb_endo_kidney - ksort * pb_endo_kidney -
       lam_pb * pb_endo_kidney
-    d/dt(bis_endo_kidney) <- kint * bis_bnd_kidney - krec * bis_endo_kidney - ksort * bis_endo_kidney +
+    d/dt(bis_endo_kidney) <- kint * bis_bnd_kidney - k_recycling_endosome * bis_endo_kidney - ksort * bis_endo_kidney +
       lam_gr * pb_endo_kidney - lam_bi * bis_endo_kidney
     d/dt(bi_endo_kidney) <- lam_ex * pb_endo_kidney - lam_bi * bi_endo_kidney
     d/dt(tl_endo_kidney) <- lam_bia * (bis_endo_kidney + bi_endo_kidney) - lam_tl * tl_endo_kidney
-    d/dt(cold_endo_kidney) <- kint * cold_bnd_kidney - krec * cold_endo_kidney - ksort * cold_endo_kidney +
+    d/dt(cold_endo_kidney) <- kint * cold_bnd_kidney - k_recycling_endosome * cold_endo_kidney - ksort * cold_endo_kidney +
       lam_ex * pb_endo_kidney + lam_bi * bis_endo_kidney
     d/dt(pb_sort_kidney) <- ksort * pb_endo_kidney - krel_kidney * pb_sort_kidney - lam_pb * pb_sort_kidney
     d/dt(bis_sort_kidney) <- ksort * bis_endo_kidney - krel_kidney * bis_sort_kidney +

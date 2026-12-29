@@ -180,6 +180,8 @@ Bender_2014_trastuzumabEmtansine_mechanistic <- function() {
     notes = "NONMEM 7.2, FOCE-INTER; residual error additive on log-transformed concentrations. CL_TT is a fit parameter composed of CL_in_vivo (in vivo antibody clearance) and k_plasma * V1 (plasma degradation, constrained by in vitro plasma stability data). In the in vivo ODE the sum CL_in_vivo/V1 + k_plasma reduces to CL_TT/V1, so this model uses CL_TT directly; k_plasma is retained as a reported parameter because it is needed to simulate the in vitro plasma-stability experiments (set CL_in_vivo = CL_TT - k_plasma * V1 and zero the distributional clearances)."
   )
 
+  paper_specific_parameters <- c("lkdec1")
+
   ini({
     # Structural parameters - cynomolgus monkey (default ini values)
     # Volumes stored in L (mL / 1000) and clearances in L/day so that dose in
@@ -193,7 +195,7 @@ Bender_2014_trastuzumabEmtansine_mechanistic <- function() {
     lvp2     <- log(0.127);   label("Peripheral volume 2 shared by all DAR species (L)") # Bender 2014 Table II, cyno: 127 mL
     lkhi     <- log(0.341);   label("Shared upper-chain deconjugation rate k_7->6 = k_6->5 = k_5->4 = k_4->3 = k_3->2 (1/day)") # Bender 2014 Table II, cyno: 0.341 /day
     lk21     <- log(0.255);   label("DAR2 deconjugation rate constant k_2->1 (1/day)")       # Bender 2014 Table II, cyno: 0.255 /day
-    lk10     <- log(0.0939);  label("DAR1 deconjugation rate constant k_1->0 (1/day)")       # Bender 2014 Table II, cyno: 0.0939 /day
+    lkdec1     <- log(0.0939);  label("DAR1 deconjugation rate constant k_1->0 (1/day)")       # Bender 2014 Table II, cyno: 0.0939 /day
 
     # IIV - cynomolgus Table II; log-normal, omega^2 = log(CV^2 + 1)
     etalcl ~ 0.05969  # cyno CL_TT CV 24.8% (rat CV 24.0% -> 0.05612)
@@ -216,7 +218,7 @@ Bender_2014_trastuzumabEmtansine_mechanistic <- function() {
     vp2     <- exp(lvp2)
     khi     <- exp(lkhi)
     k21     <- exp(lk21)
-    k10     <- exp(lk10)
+    kdec1     <- exp(lkdec1)
 
     # In vivo antibody clearance: CL_TT - k_plasma * V1 (Bender 2014 Table II
     # footnote b). In vivo the sum (cl_in_vivo/vc + kplasma) equals cl/vc, so
@@ -271,14 +273,14 @@ Bender_2014_trastuzumabEmtansine_mechanistic <- function() {
     d/dt(dar2_peripheral2) <-  k13 * dar2_central - k31d * dar2_peripheral2
 
     # DAR1: receives from DAR2 at k21, loses to DAR0 at k10
-    d/dt(dar1_central)     <-  k21 * dar2_central - kel * dar1_central - k10 * dar1_central -
+    d/dt(dar1_central)     <-  k21 * dar2_central - kel * dar1_central - kdec1 * dar1_central -
                                k12 * dar1_central + k21d * dar1_peripheral1 -
                                k13 * dar1_central + k31d * dar1_peripheral2
     d/dt(dar1_peripheral1) <-  k12 * dar1_central - k21d * dar1_peripheral1
     d/dt(dar1_peripheral2) <-  k13 * dar1_central - k31d * dar1_peripheral2
 
     # DAR0: receives from DAR1 at k10, no outgoing deconjugation (terminal)
-    d/dt(dar0_central)     <-  k10 * dar1_central - kel * dar0_central -
+    d/dt(dar0_central)     <-  kdec1 * dar1_central - kel * dar0_central -
                                k12 * dar0_central + k21d * dar0_peripheral1 -
                                k13 * dar0_central + k31d * dar0_peripheral2
     d/dt(dar0_peripheral1) <-  k12 * dar0_central - k21d * dar0_peripheral1

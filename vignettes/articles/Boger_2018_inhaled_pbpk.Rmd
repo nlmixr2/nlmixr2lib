@@ -106,7 +106,7 @@ no breath hold.
 | `peff` | Table 2 `P_app = 1.5e-6` cm/s, converted to effective permeability by the Sjogren 2013 relation implemented in Appendix S2 `+drug/CalcPeffFromPapp.m` |
 | `vdiff` | Table 2 `v_diff = 8.5e-6` cm^2/s (Stokes-Einstein, MW 250) |
 | `kp_spleen` ... `kp_gut` | Table 2, recomputed at full precision by Appendix S2 `+drug/GetUpdatedKpValues_human.m` (Rodgers/Simcyp values rescaled so `Vss` = 140 L) |
-| `foral` | Appendix S2 `+drug/loadData.m` (`data.F = 0.05`); Table 2 prints `F = 0.20` - see Errata |
+| `fafg` | Appendix S2 `+drug/loadData.m` (`data.F = 0.05`); Table 2 prints `F = 0.20` - see Errata |
 | `csol`, `rmu`, `rsd`, lung-deposited dose | Table 1 and the case-study definitions in Results |
 | `mccvel` | Eq. 2, `alpha_0 = 3.6` mm/min (Yeates 1975) |
 | tissue volumes / blood flows | Table S1 fractions x 70 kg / x 5.2 L/min |
@@ -356,7 +356,7 @@ equals the lung-deposited dose exactly.
 
 ```{r inits-builder}
 NU <- 12; NL <- 8; KB <- 8; LET <- letters[1:KB]
-dens <- 4e9        # nmol/dm^3 (rho = 1 g/cm^3, MW = 250 g/mol)
+density_particle <- 4e9        # nmol/dm^3 (rho = 1 g/cm^3, MW = 250 g/mol)
 MW <- 250
 xb <- c(0, lung$x[al_ind], lung$x[24])
 x_u <- seq(xb[1], xb[2], length.out = NU); dx_u <- trapz_w(x_u)
@@ -386,7 +386,7 @@ particle_field <- function(mu_d, sd_d, ldd_ug) {
     list(n = n, z = ctr^2)
   }
   bu <- bin(x_u); bl <- bin(x_l)
-  mass <- dens * 2 / 3 * pi * (sum(dx_u * (bu$n %*% bu$z)) + sum(dx_l * (bl$n %*% bl$z)))
+  mass <- density_particle * 2 / 3 * pi * (sum(dx_u * (bu$n %*% bu$z)) + sum(dx_l * (bl$n %*% bl$z)))
   s <- (ldd_ug * 1e-6 / MW * 1e9) / mass
   ET_df <- sum(ydep[1, ] * w)
   lung_df <- sum(as.vector(ydep[-1, , drop = FALSE] %*% w))
@@ -423,7 +423,7 @@ simulate_case <- function(mu_d, sd_d, ldd_ug, csol, mcc = 2.16, tmax = 36) {
 
 ```{r gate-dose}
 pf <- particle_field(3, 0.6, 100)
-carried <- dens * 2 / 3 * pi * (sum(dx_u * (pf$nu %*% pf$z)) + sum(dx_l * (pf$nl %*% pf$z)))
+carried <- density_particle * 2 / 3 * pi * (sum(dx_u * (pf$nu %*% pf$z)) + sum(dx_l * (pf$nl %*% pf$z)))
 c(carried_nmol = carried, expected_nmol = 100e-6 / MW * 1e9)
 stopifnot(abs(carried - 100e-6 / MW * 1e9) < 1e-6)
 ```
@@ -488,7 +488,7 @@ conservative two-moment particle discretisation was introduced to satisfy.
 ```{r gate-mass}
 pf1 <- particle_field(3, 0.6, 100)
 closed <- rxSolve(mod, et(seq(0, 36, by = 1)),
-  params = c(rmu = pf1$rmu, rsd = pf1$rsd, csol = 100, mccvel = 2.16, lcl = -30, foral = 1),
+  params = c(rmu = pf1$rmu, rsd = pf1$rsd, csol = 100, mccvel = 2.16, lcl = -30, fafg = 1),
   inits = make_inits(pf1), returnType = "data.frame", atol = 1e-12, rtol = 1e-10)
 
 sys_states <- c("a_spleen", "a_rapidly_perfused", "a_slowly_perfused", "a_fat",

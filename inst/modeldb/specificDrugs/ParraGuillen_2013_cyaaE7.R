@@ -16,10 +16,7 @@ ParraGuillen_2013_cyaaE7 <- function() {
   )
   vignette <- "ParraGuillen_2013_tumor_immunotherapy"
   paper_specific_compartments <- c("vac", "tran", "svac", "reg", "tumor_size")
-  paper_specific_parameters <- c(
-    "lk3",
-    "llam"
-  )
+  paper_specific_parameters <- c("lkkill", "ltumor_lin_growth", "lk_turnover_reg")
 
   units <- list(
     time = "day",
@@ -117,7 +114,7 @@ ParraGuillen_2013_cyaaE7 <- function() {
     lrbase  <- log(0.324);   label("Initial tumor size Ts0 at cell inoculation (mm)")                # Table I row 'Ts0' (CyaA-E7 column)
 
     # Linear (zero-order) tumor growth rate (Table I row 'lambda')
-    llam    <- log(0.354);   label("Zero-order tumor growth rate lambda (mm/day)")                  # Table I row 'lambda' (CyaA-E7 column)
+    ltumor_lin_growth    <- log(0.354);   label("Zero-order tumor growth rate lambda (mm/day)")                  # Table I row 'lambda' (CyaA-E7 column)
 
     # Shared first-order rate constant for vaccine elimination, transit, and
     # relapser-population SVAC turnover (Methods last paragraph p. 799:
@@ -126,10 +123,10 @@ ParraGuillen_2013_cyaaE7 <- function() {
     lk1     <- log(0.0907);  label("First-order rate constant k1 for vaccine kinetics (1/day)")    # Table I row 'k1' (CyaA-E7 column)
 
     # Vaccine efficacy second-order rate constant (Table I row 'k3')
-    lk3     <- log(1.08);    label("Vaccine efficacy second-order rate constant k3 (1/day)")        # Table I row 'k3' (CyaA-E7 column)
+    lkkill     <- log(1.08);    label("Vaccine efficacy second-order rate constant k3 (1/day)")        # Table I row 'k3' (CyaA-E7 column)
 
     # Regulator-compartment dynamics rate (Table I row 'k4')
-    lk4     <- log(0.0390);  label("First-order regulator-compartment dynamics rate k4 (1/day)")    # Table I row 'k4' (CyaA-E7 column)
+    lk_turnover_reg     <- log(0.0390);  label("First-order regulator-compartment dynamics rate k4 (1/day)")    # Table I row 'k4' (CyaA-E7 column)
 
     # Regulator amount at half-maximal inhibition of vaccine efficiency (Hill
     # EC50 analogue; units = mm because REG accumulates in tumor-size units
@@ -145,7 +142,7 @@ ParraGuillen_2013_cyaaE7 <- function() {
     # (IAV / 100)^2. Only lambda and REG50 carry IAV in the final model
     # (Discussion 'inclusion of IAV in lambda and REG50 was supported, AIC
     # = -356 vs no IAV').
-    etallam   ~ 0.010201   # IAV 10.1 % (Table I row 'lambda'):   0.101^2
+    etaltumor_lin_growth   ~ 0.010201   # IAV 10.1 % (Table I row 'lambda'):   0.101^2
     etalreg50 ~ 0.114244   # IAV 33.8 % (Table I row 'REG50'):    0.338^2
 
     # Residual error: additive on log-transformed tumor diameter (Methods
@@ -158,10 +155,10 @@ ParraGuillen_2013_cyaaE7 <- function() {
   model({
     # 1. Individual typical-value parameters
     rbase  <- exp(lrbase)
-    lam    <- exp(llam + etallam)
+    tumor_lin_growth    <- exp(ltumor_lin_growth + etaltumor_lin_growth)
     k1     <- exp(lk1)
-    k3     <- exp(lk3)
-    k4     <- exp(lk4)
+    kkill     <- exp(lkkill)
+    k_turnover_reg     <- exp(lk_turnover_reg)
     reg50  <- exp(lreg50 + etalreg50)
     hill   <- exp(lhill)
 
@@ -179,8 +176,8 @@ ParraGuillen_2013_cyaaE7 <- function() {
     d/dt(vac)        <- -k1 * vac                              # Eq. 1
     d/dt(tran)       <-  k1 * vac  - k1 * tran                 # Eq. 2
     d/dt(svac)       <-  k1 * tran - k2 * svac                 # Eq. 3
-    d/dt(tumor_size) <-  lam - k3 * inh * tumor_size * svac    # Eq. 4
-    d/dt(reg)        <-  k4 * tumor_size - k4 * reg            # Eq. 5
+    d/dt(tumor_size) <-  tumor_lin_growth - kkill * inh * tumor_size * svac    # Eq. 4
+    d/dt(reg)        <-  k_turnover_reg * tumor_size - k_turnover_reg * reg            # Eq. 5
 
     # 5. Initial conditions at tumor cell inoculation (Methods p. 799 last
     # paragraph). vac is reset to 1 at vaccine injection time via an event-

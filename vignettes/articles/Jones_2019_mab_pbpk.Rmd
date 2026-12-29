@@ -91,7 +91,7 @@ Model Code).
 | `lfcrntot` (total body FcRn) | 1022 nmol, fixed | Table 1 |
 | `lkdegfcrnab` (FcRn-bound mAb degradation, pH 7.4) | ln 2 / 11.1 1/h, fixed | Table 1; Madonna `LOGN(2)/11.1` |
 | `probdeg` (degradation probability, no FcRn) | 0.95, fixed | Madonna `Prob_deg`; Table 1 prints 98% (see Errata) |
-| `fr` (apical fraction of pinocytosis) | 0.715, fixed | Methods |
+| `f_recycling_vascular` (apical fraction of pinocytosis) | 0.715, fixed | Methods |
 | `frecycle` (free-FcRn recycle fraction) | 0.99, fixed | Methods |
 | `sigma_l` (lymph reflection coefficient) | 0.2, fixed | Madonna `sigma_IS` |
 | `e6apct` (sorting-endosome volume fraction) | 0.33, fixed | Madonna `E6a_Vol_Pct` |

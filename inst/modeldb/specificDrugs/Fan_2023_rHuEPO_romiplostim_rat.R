@@ -70,13 +70,14 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     "rbc"
   )
   paper_specific_parameters <- c(
-    "lcf",
+    "lyield_mk_plt",
     "lkcp1_carb",
     "lkcp2_carb",
     "lkill",
     "lkpc1_carb",
     "lkpc2_carb",
-    "lmch"
+    "lmch",
+    "lk_prol_bfue"
   )
 
   paper_specific_compartment_pattern <- "^(mk|plt)[0-9]+$"
@@ -210,7 +211,7 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     lt_mp <- log(106)        ; label("Mean lifespan of megakaryocyte precursor cells, T_MP (h)")          # Table 1 (RSE 6.087%)
     lt_plt <- log(139.8)     ; label("Mean lifespan of platelets, T_PLT (h)")                             # Table 1 (RSE 5.423%)
     lrbase_PLT <- log(1.009) ; label("Baseline platelet count, PLT0 (10^12 cells/L)")                     # Table 1 (RSE 2.064%)
-    lke <- log(52.94e-4)     ; label("First-order rate constant of HSPC differentiation into BFU-E, KE (1/h)") # Table 1, 52.94 x 10^-4 /h (RSE 16.02%)
+    lk_prol_bfue <- log(52.94e-4)     ; label("First-order rate constant of HSPC differentiation into BFU-E, KE (1/h)") # Table 1, 52.94 x 10^-4 /h (RSE 16.02%)
     lmch <- log(21.75)       ; label("Mean corpuscular hemoglobin, MCH (pg/cell)")                        # Table 1 (RSE 0.9106%)
 
     # ---------------------------------------------------------------------
@@ -230,7 +231,7 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     # ---------------------------------------------------------------------
     # Platelets shed per megakaryocyte; fixed at 4000 from Krzyzanski 2013
     # (Pharm Res 30:655-669, reference 32).
-    lcf <- fixed(log(4000))  ; label("Platelets produced per megakaryocyte, CF (unitless)")               # Methods, PD Model; fixed from ref 32 (platelets/cell)
+    lyield_mk_plt <- fixed(log(4000))  ; label("Platelets produced per megakaryocyte, CF (unitless)")               # Methods, PD Model; fixed from ref 32 (platelets/cell)
 
     # Erythroid amplification exponents: 2^MCFU CFU-E are generated per BFU-E
     # and 2^MNOR normoblasts per CFU-E (Methods, PD Model, eqs 15-16; from
@@ -300,7 +301,7 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     t_mp <- exp(lt_mp)
     t_plt <- exp(lt_plt)
     rbase_PLT <- exp(lrbase_PLT)
-    ke <- exp(lke)
+    k_prol_bfue <- exp(lk_prol_bfue)
     mch <- exp(lmch)
     kill <- exp(lkill)
     ke0 <- exp(lke0)
@@ -310,7 +311,7 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     smax_plt2 <- exp(lsmax_plt2)
     smax_epo <- exp(lsmax_epo)
     sc50_epo <- exp(lsc50_epo)
-    cf <- exp(lcf)
+    yield_mk_plt <- exp(lyield_mk_plt)
 
     # T_EP1 = T_EP2 = T_EP3 = T_EP, and T_EP was assumed equal to T_RET to
     # reduce the number of parameters (Methods, PD Model).
@@ -328,16 +329,16 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     nor0 <- ret0 * t_ep / t_ret
     cfue0 <- ret0 * t_ep / (t_ret * 2^mnor)
     bfue0 <- ret0 * t_ep / (t_ret * 2^mnor * 2^mcfu)
-    hspc0 <- bfue0 / (t_ep * ke)
+    hspc0 <- bfue0 / (t_ep * k_prol_bfue)
 
     # HSPC-to-MK differentiation rate, back-calculated from the platelet
     # baseline (eq 33), so the MK/platelet chain is in exact steady state at
     # time zero.
-    km <- rbase_PLT / (cf * t_plt * hspc0)
+    km <- rbase_PLT / (yield_mk_plt * t_plt * hspc0)
     # Zero-order HSPC production rate (eq 32) at the healthy steady state.
-    kin1 <- hspc0 * (km + ke)
+    kin1 <- hspc0 * (km + k_prol_bfue)
     # Per-compartment MK precursor baseline (eq 31).
-    mk0 <- t_mp * rbase_PLT / (cf * t_plt * nchain)
+    mk0 <- t_mp * rbase_PLT / (yield_mk_plt * t_plt * nchain)
 
     # -------------------------------------------------------------------
     # Drug concentrations and drivers
@@ -391,8 +392,8 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     # -------------------------------------------------------------------
     # HSPC pool and erythroid lineage (eqs 10, 14-18)
     # -------------------------------------------------------------------
-    d/dt(prol) <- kin1 * total_c - ke * epo_stim * prol - km * mk_stim_c * prol
-    d/dt(bfue) <- ke * epo_stim * prol - bfue / t_ep
+    d/dt(prol) <- kin1 * total_c - k_prol_bfue * epo_stim * prol - km * mk_stim_c * prol
+    d/dt(bfue) <- k_prol_bfue * epo_stim * prol - bfue / t_ep
     d/dt(cfue) <- 2^mcfu * bfue / t_ep - cfue / t_ep
     d/dt(nor) <- 2^mnor * cfue / t_ep - nor / t_ep
     d/dt(ret) <- nor / t_ep - ret / t_ret
@@ -419,7 +420,7 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     # -------------------------------------------------------------------
     # Platelet aging chain, n = 10 (eqs 23-24)
     # -------------------------------------------------------------------
-    d/dt(plt1) <- cf * (nchain / t_mp) * mk10 - (nchain / t_plt) * plt1
+    d/dt(plt1) <- yield_mk_plt * (nchain / t_mp) * mk10 - (nchain / t_plt) * plt1
     d/dt(plt2) <- (nchain / t_plt) * (plt1 - plt2)
     d/dt(plt3) <- (nchain / t_plt) * (plt2 - plt3)
     d/dt(plt4) <- (nchain / t_plt) * (plt3 - plt4)

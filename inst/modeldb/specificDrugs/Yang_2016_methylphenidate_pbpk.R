@@ -554,7 +554,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     ph_sol_ref <- fixed(10.58); label("Reference pH of the solubility value (unitless)") # Table 2; S1 File REFPHSOL = 10.58
     hpeff <- fixed(0.963e-4); label("Human effective jejunal permeability (cm/s)") # Table 2 0.963 x 10^-4 cm/s; Results 9.63e-5 cm/s (optimized)
     diffcoeff <- fixed(1e-4); label("Drug diffusion coefficient (cm^2/min)") # Methods Eq 1 text; S1 File DIFFCOEFF_IR = 1e-4
-    rho <- fixed(1); label("Drug particle density (g/mL)") # Methods Eq 1 text; S1 File rho = 1
+    density_particle <- fixed(1); label("Drug particle density (g/mL)") # Methods Eq 1 text; S1 File rho = 1
     rparticle <- fixed(5); label("Drug particle radius (um)") # Methods Eq 1 text; S1 File rparticle = 5.0
     dlt <- fixed(30); label("Diffusion layer thickness (um)") # Methods Eq 1 text; S1 File DLT = 30
 
@@ -685,7 +685,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     diff_cecum <- 3600 * hpeff * esa_cecum
     diff_colon <- 3600 * hpeff * esa_colon
     # Eq 1 with its 60 x 100 factor; dissolution rate = kd_ir * X_solid * (Sol - Cdiss).
-    kd_ir <- 3 * (diffcoeff / (rho * rparticle * dlt)) * 60 * 100
+    kd_ir <- 3 * (diffcoeff / (density_particle * rparticle * dlt)) * 60 * 100
 
     # ---- ER bead release (S1 File) ----
     # The release clock is the time since the last ER dose (the S1 File uses

@@ -50,7 +50,7 @@ Mi_2024_aditoprim_pbpkpd <- function() {
   paper_specific_compartments <- c("metabolized")
   paper_specific_parameters <- c(
     "lfb",
-    "lkdiss"
+    "lk_depot2_depot"
   )
 
   # Time in hours, doses in mg, concentrations in ug/mL. Drug states hold
@@ -142,7 +142,7 @@ Mi_2024_aditoprim_pbpkpd <- function() {
     lka <- log(1.3)
     label("Absorption rate constant Kim, injection site to venous mixing pool (1/h)")   # Mi 2024 Table 2 (Kim = 1.3 /h, Model fitting)
 
-    lkdiss <- log(0.0118)
+    lk_depot2_depot <- log(0.0118)
     label("Dissolution rate constant Kdiss, slow depot to injection site (1/h)")        # Mi 2024 Table 2 (Kdiss = 0.0118 /h, Model fitting)
 
     lfrac <- log(0.92)
@@ -277,7 +277,7 @@ Mi_2024_aditoprim_pbpkpd <- function() {
     # Table 3, per section 2.5.
     # =================================================================
     ka <- exp(lka)
-    kdiss <- exp(lkdiss)
+    k_depot2_depot <- exp(lk_depot2_depot)
 
     frac <- min(max(exp(lfrac + etalfrac), 0.75), 1)          # Mi 2024 Table 3 (Frac bounds 0.75, 1.00)
     pb <- min(max(exp(lfb + etalfb), 0.36), 0.99)             # Mi 2024 Table 3 (PB bounds 0.36, 0.99)
@@ -320,8 +320,8 @@ Mi_2024_aditoprim_pbpkpd <- function() {
     # =================================================================
     # PBPK ODE system (Supplementary Material 3.1)
     # =================================================================
-    d/dt(depot2) <- -kdiss * depot2
-    d/dt(depot) <- kdiss * depot2 - r_absorb
+    d/dt(depot2) <- -k_depot2_depot * depot2
+    d/dt(depot) <- k_depot2_depot * depot2 - r_absorb
     d/dt(blood) <- q_co * (c_venous - c_arterial)     # Suppl 3.1 `RA = QC*(CV-CA)`
 
     # Driven by TOTAL arterial concentration, as coded.

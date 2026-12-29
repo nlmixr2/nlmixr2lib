@@ -289,22 +289,22 @@ settings: `K_D1 = K_D2 = 0.01` nM, `RtotA = 10` nM, `RtotB = 100` nM,
 `alpha = 1`.
 
 ```{r fig2}
-eb_curve <- function(C, kd1, kd2, alpha, rtota0, rtotb0) {
-  qa <- (1 + C / kd2) * (C / (alpha * kd1 * kd2))
-  qb <- (C * (rtota0 - rtotb0)) / (alpha * kd1 * kd2) + (1 + C / kd1) * (1 + C / kd2)
-  qd <- -rtotb0 * (1 + C / kd1)
+eb_curve <- function(C, kd_target_a, kd_target_b, alpha, rtota0, rtotb0) {
+  qa <- (1 + C / kd_target_b) * (C / (alpha * kd_target_a * kd_target_b))
+  qb <- (C * (rtota0 - rtotb0)) / (alpha * kd_target_a * kd_target_b) + (1 + C / kd_target_a) * (1 + C / kd_target_b)
+  qd <- -rtotb0 * (1 + C / kd_target_a)
   rb <- ifelse(C > 0, (-qb + sqrt(qb^2 - 4 * qa * qd)) / (2 * qa), rtotb0)
-  ra <- rtota0 / (1 + C / kd1 + rb * C / (alpha * kd1 * kd2))
-  trimer <- C * ra * rb / (alpha * kd1 * kd2)
+  ra <- rtota0 / (1 + C / kd_target_a + rb * C / (alpha * kd_target_a * kd_target_b))
+  trimer <- C * ra * rb / (alpha * kd_target_a * kd_target_b)
   tibble::tibble(
     C = C, RA = ra, RB = rb,
-    complexA = C * ra / kd1, complexB = C * rb / kd2, trimer = trimer,
-    Ctot = C + C * ra / kd1 + C * rb / kd2 + trimer
+    complexA = C * ra / kd_target_a, complexB = C * rb / kd_target_b, trimer = trimer,
+    Ctot = C + C * ra / kd_target_a + C * rb / kd_target_b + trimer
   )
 }
 
 eb <- eb_curve(10^seq(-6, 6, length.out = 2000),
-  kd1 = 0.01, kd2 = 0.01, alpha = 1, rtota0 = 10, rtotb0 = 100
+  kd_target_a = 0.01, kd_target_b = 0.01, alpha = 1, rtota0 = 10, rtotb0 = 100
 )
 
 ggplot(eb, aes(Ctot, trimer)) +
@@ -369,8 +369,8 @@ sq <- rxode2::rxSolve(
 
 conv <- lapply(c(1, 10, 100, 1000), function(s) {
   p <- c(NO_PERIPHERAL,
-    lkon1 = log(10 * s), lkoff1 = log(0.01 * s),
-    lkon2 = log(1 * s), lkoff2 = log(0.01 * s)
+    lkon_target_a = log(10 * s), lkoff_target_a = log(0.01 * s),
+    lkon_target_b = log(1 * s), lkoff_target_b = log(0.01 * s)
   )
   sf <- solve_full(50, tmax = 60, by = 0.05, params = p)
   d <- inner_join(
@@ -525,7 +525,7 @@ s5 |>
 w <- filter(s5, time > 1e-3)
 in_range <- mean(w$CcTotal >= R0A - 1e-6 & w$CcTotal <= R0B + 1e-6)
 trimer_max_possible <- max(eb_curve(10^seq(-6, 6, length.out = 4000),
-  kd1 = 0.1, kd2 = 1, alpha = 1, rtota0 = R0A, rtotb0 = R0B
+  kd_target_a = 0.1, kd_target_b = 1, alpha = 1, rtota0 = R0A, rtotb0 = R0B
 )$trimer)
 
 tibble::tibble(

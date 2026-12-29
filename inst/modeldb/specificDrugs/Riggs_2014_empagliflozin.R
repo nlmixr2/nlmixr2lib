@@ -44,7 +44,7 @@ Riggs_2014_empagliflozin <- function() {
   )
   paper_specific_compartments <- c("hba1c")
   paper_specific_parameters <- c(
-    "beta_fpg",
+    "ratio_c50star_auc50_fpg",
     "lkfpgout",
     "lkhba1cout"
   )
@@ -321,7 +321,7 @@ Riggs_2014_empagliflozin <- function() {
     # 0.158, and 498/0.795 = 626.4 vs a reported 626.
     # ================================================================
     emax_trunc <- 0.0701 ; label("Truncated maximal fractional FPG reduction Emax,truncated (unitless)")     # Table 2 theta_6 = 0.0701 (18.2 pct RSE)
-    beta_fpg   <- 0.795  ; label("Reparameterisation constant beta_FPG,stimulation (unitless)")              # Table 2 theta_8 = 0.795 (30.4 pct RSE)
+    ratio_c50star_auc50_fpg   <- 0.795  ; label("Reparameterisation constant beta_FPG,stimulation (unitless)")              # Table 2 theta_8 = 0.795 (30.4 pct RSE)
     gamma_fpg  <- 1.47   ; label("Exponent gamma_FPG,stimulation of (baseline FPG / 8) on the maximal stimulation (unitless)")  # Table 2 theta_9 = 1.47 (30.8 pct RSE)
 
     lc50star     <- fixed(log(498)); label("C*50: reparameterised half-maximal exposure constant; studies A + B + D (nmol*h/L)") # Table 2 theta_7 = 498, RSE reported as FIXED
@@ -452,8 +452,8 @@ Riggs_2014_empagliflozin <- function() {
     # reparameterisation. For the reference studies these evaluate to
     # 0.1583 and 626.4, matching the Table 2 'Calculated parameters'
     # rows (0.158 and 626); for study C 106 and for study E 1210.
-    emax_fpg <- (beta_fpg + 1) / beta_fpg * emax_trunc
-    auc50    <- c50star / beta_fpg
+    emax_fpg <- (ratio_c50star_auc50_fpg + 1) / ratio_c50star_auc50_fpg * emax_trunc
+    auc50    <- c50star / ratio_c50star_auc50_fpg
 
     stim <- (fpg_base / ref_fpg)^gamma_fpg * emax_fpg * auc / (auc50 + auc)
 

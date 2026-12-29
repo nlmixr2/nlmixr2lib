@@ -26,12 +26,13 @@ Byun_2024_HL2351_tmdd <- function() {
 
   paper_specific_parameters <- c(
     "lc_il1r_t",
-    "lkoff1",
-    "lkoff2",
-    "lkon1",
-    "lkon2",
-    "lkrec",
-    "lkup"
+    "lkoff_fcrn",
+    "lkoff_il1r",
+    "lkon_fcrn",
+    "lkon_il1r",
+    "lk_recycling_fcrn",
+    "lkup",
+    "lk_depot_abs_site"
   )
 
   compartmentData <- list(
@@ -78,17 +79,17 @@ Byun_2024_HL2351_tmdd <- function() {
     # on Ka2 and Alag1) are taken from the S1 Text (a) $THETA / $OMEGA, which
     # carry the final estimates re-used as starting values (they agree with
     # Table 4 to within rounding wherever both print a value).
-    lka1 <- log(1.22); label("Absorption rate from injection-site depot to the absorption space (1/h)") # Table 4 case 1 TMDD Ka = 1.22; S1 Text (a) THETA(1) 1.22
-    lka2 <- log(0.0166); label("Direct rate of free drug from the absorption space to central (1/h)") # S1 Text (a) THETA(4) Ka2 = 0.0166 (not in Table 4)
-    lkrec <- log(0.0346); label("Recycling rate of the drug-FcRn complex into central (1/h)") # Table 4 case 1 TMDD Krecycle = 0.0346; S1 Text (a) THETA(5) 0.0345
+    lk_depot_abs_site <- log(1.22); label("Absorption rate from injection-site depot to the absorption space (1/h)") # Table 4 case 1 TMDD Ka = 1.22; S1 Text (a) THETA(1) 1.22
+    lk_abs_site_central <- log(0.0166); label("Direct rate of free drug from the absorption space to central (1/h)") # S1 Text (a) THETA(4) Ka2 = 0.0166 (not in Table 4)
+    lk_recycling_fcrn <- log(0.0346); label("Recycling rate of the drug-FcRn complex into central (1/h)") # Table 4 case 1 TMDD Krecycle = 0.0346; S1 Text (a) THETA(5) 0.0345
     lcl <- log(0.210); label("Apparent clearance of free drug from central (L/h)") # Table 4 case 1 TMDD CL = 0.210; S1 Text (a) THETA(7) 0.208
     lvc <- log(11.4); label("Apparent central volume of distribution (L)") # Table 4 case 1 TMDD Vc = 11.4; S1 Text (a) THETA(8) V3
     lq <- log(0.0285); label("Apparent inter-compartmental clearance (L/h)") # Table 4 case 1 TMDD Q = 0.0285; S1 Text (a) THETA(9)
     lv_abs_site <- log(117); label("Apparent volume of the absorption space for FcRn binding (L)") # Table 4 case 1 TMDD Vd = 117; S1 Text (a) THETA(20) V2
-    lkon1 <- log(0.249); label("Drug-FcRn association rate constant (L/nmol/h)") # S1 Text (a) THETA(2) KON1 = 0.249 (not in Table 4)
-    lkoff1 <- log(0.466); label("Drug-FcRn dissociation rate constant (1/h)") # S1 Text (a) THETA(18) KOFF1 = 0.466 (not in Table 4)
-    lkon2 <- log(6.47); label("Drug-IL1R association rate constant (L/nmol/h)") # S1 Text (a) THETA(13) KON2 = 6.47 (not in Table 4)
-    lkoff2 <- log(95.4); label("Drug-IL1R dissociation rate constant (1/h)") # S1 Text (a) THETA(19) KOFF2 = 95.4 (not in Table 4)
+    lkon_fcrn <- log(0.249); label("Drug-FcRn association rate constant (L/nmol/h)") # S1 Text (a) THETA(2) KON1 = 0.249 (not in Table 4)
+    lkoff_fcrn <- log(0.466); label("Drug-FcRn dissociation rate constant (1/h)") # S1 Text (a) THETA(18) KOFF1 = 0.466 (not in Table 4)
+    lkon_il1r <- log(6.47); label("Drug-IL1R association rate constant (L/nmol/h)") # S1 Text (a) THETA(13) KON2 = 6.47 (not in Table 4)
+    lkoff_il1r <- log(95.4); label("Drug-IL1R dissociation rate constant (1/h)") # S1 Text (a) THETA(19) KOFF2 = 95.4 (not in Table 4)
     ltlag <- log(0.241); label("Subcutaneous absorption lag time (h)") # S1 Text (a) THETA(15) Alag1 = 0.241 (not in Table 4)
 
     # Held constant at literature values (Table 4 asterisk; S1 Text (a) FIX).
@@ -100,9 +101,9 @@ Byun_2024_HL2351_tmdd <- function() {
     lvp <- fixed(log(5.06)); label("Apparent peripheral volume of distribution (L)") # S1 Text (a) THETA(10) V4 = 5.06 FIX
 
     # IIV: log-normal; Table 4 prints variances (omega^2).
-    etalka1 ~ 0.88 # Table 4 case 1 TMDD IIV Ka = 0.88; S1 Text (a) OMEGA 1 = 0.883
-    etalka2 ~ 0.549 # S1 Text (a) OMEGA 2 on Ka2 = 0.549 (not in Table 4)
-    etalkrec ~ 0.098 # Table 4 case 1 TMDD IIV Krecycle = 0.098; S1 Text (a) OMEGA 3 = 0.0972
+    etalk_depot_abs_site ~ 0.88 # Table 4 case 1 TMDD IIV Ka = 0.88; S1 Text (a) OMEGA 1 = 0.883
+    etalk_abs_site_central ~ 0.549 # S1 Text (a) OMEGA 2 on Ka2 = 0.549 (not in Table 4)
+    etalk_recycling_fcrn ~ 0.098 # Table 4 case 1 TMDD IIV Krecycle = 0.098; S1 Text (a) OMEGA 3 = 0.0972
     etalkdeg ~ 0.0851 # Table 4 case 1 TMDD IIV Kdeg = 0.0851; S1 Text (a) OMEGA 4 = 0.0867
     etalcl ~ 0.0497 # Table 4 case 1 TMDD IIV CL = 0.0497; S1 Text (a) OMEGA 5 = 0.051
     etalkup ~ 0.886 # Table 4 case 1 TMDD IIV Kuptake = 0.886; S1 Text (a) OMEGA 6 = 0.874
@@ -114,9 +115,9 @@ Byun_2024_HL2351_tmdd <- function() {
   })
 
   model({
-    ka1 <- exp(lka1 + etalka1)
-    ka2 <- exp(lka2 + etalka2)
-    krec <- exp(lkrec + etalkrec)
+    k_depot_abs_site <- exp(lk_depot_abs_site + etalk_depot_abs_site)
+    k_abs_site_central <- exp(lk_abs_site_central + etalk_abs_site_central)
+    k_recycling_fcrn <- exp(lk_recycling_fcrn + etalk_recycling_fcrn)
     kdeg <- exp(lkdeg + etalkdeg)
     cl <- exp(lcl + etalcl)
     kup <- exp(lkup + etalkup)
@@ -125,10 +126,10 @@ Byun_2024_HL2351_tmdd <- function() {
     q <- exp(lq)
     vp <- exp(lvp)
     v_abs_site <- exp(lv_abs_site)
-    kon1 <- exp(lkon1)
-    koff1 <- exp(lkoff1)
-    kon2 <- exp(lkon2)
-    koff2 <- exp(lkoff2)
+    kon_fcrn <- exp(lkon_fcrn)
+    koff_fcrn <- exp(lkoff_fcrn)
+    kon_il1r <- exp(lkon_il1r)
+    koff_il1r <- exp(lkoff_il1r)
     kint <- exp(lkint)
     c_il1r_t <- exp(lc_il1r_t)
     a_fcrn_t <- exp(la_fcrn_t)
@@ -145,14 +146,14 @@ Byun_2024_HL2351_tmdd <- function() {
     c_free <- central / vc
 
     # States in the S1 Text (a) $MODEL order: DEPOT, ABS, CENTRAL, PERIPH, CPX1, CPX2.
-    d/dt(depot) <- -ka1 * depot
-    d/dt(abs_site) <- ka1 * depot - (kdeg + ka2) * abs_site - kon1 * c_free_abs * a_fcrn_t +
-      (kon1 * c_free_abs + koff1) * complex_fcrn + kup * central
-    d/dt(central) <- krec * complex_fcrn + ka2 * abs_site + kpc * peripheral1 - (kel + kcp) * central -
-      kon2 * central * c_il1r_t + (kon2 * c_free + koff2) * complex - kup * central
+    d/dt(depot) <- -k_depot_abs_site * depot
+    d/dt(abs_site) <- k_depot_abs_site * depot - (kdeg + k_abs_site_central) * abs_site - kon_fcrn * c_free_abs * a_fcrn_t +
+      (kon_fcrn * c_free_abs + koff_fcrn) * complex_fcrn + kup * central
+    d/dt(central) <- k_recycling_fcrn * complex_fcrn + k_abs_site_central * abs_site + kpc * peripheral1 - (kel + kcp) * central -
+      kon_il1r * central * c_il1r_t + (kon_il1r * c_free + koff_il1r) * complex - kup * central
     d/dt(peripheral1) <- kcp * central - kpc * peripheral1
-    d/dt(complex_fcrn) <- kon1 * c_free_abs * a_fcrn_t - (kon1 * c_free_abs + koff1 + krec) * complex_fcrn
-    d/dt(complex) <- kon2 * central * c_il1r_t - (kon2 * c_free + koff2 + kint) * complex
+    d/dt(complex_fcrn) <- kon_fcrn * c_free_abs * a_fcrn_t - (kon_fcrn * c_free_abs + koff_fcrn + k_recycling_fcrn) * complex_fcrn
+    d/dt(complex) <- kon_il1r * central * c_il1r_t - (kon_il1r * c_free + koff_il1r + kint) * complex
 
     # ALAG1 acts on compartment 1, the dosing depot.
     alag(depot) <- tlag

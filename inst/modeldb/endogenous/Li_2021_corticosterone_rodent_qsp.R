@@ -108,8 +108,8 @@ Li_2021_corticosterone_rodent_qsp <- function() {
     "light_sensitivity",
     "n_subunits_core",
     "n_subunits_shell",
-    "pe",
-    "pm",
+    "hill_inhibition_shell_per_cry",
+    "hill_inhibition_core_per_cry",
     "re",
     "rm",
     "sc1",
@@ -331,7 +331,7 @@ Li_2021_corticosterone_rodent_qsp <- function() {
     v1bm <- fixed(9.18) ; label("Core maximal rate of Per/Cry transcription (nM/h)")  # Table 1 #1 v1bm = 9.18; code 9 x 1.02
     k1bm <- fixed(1.02) ; label("Core Michaelis constant of Per/Cry transcription (nM)")  # Table 1 #2 k1bm = 1.02; code 1 x 1.02
     k1im <- fixed(0.5712) ; label("Core inhibition constant of Per/Cry transcription (nM)")  # Table 1 #3 k1im = 0.57; code 0.56 x 1.02 = 0.5712
-    pm <- fixed(8) ; label("Core Hill coefficient of Per/Cry transcription inhibition (unitless)")  # Table 1 #6 pm = 8; code po = 8
+    hill_inhibition_core_per_cry <- fixed(8) ; label("Core Hill coefficient of Per/Cry transcription inhibition (unitless)")  # Table 1 #6 pm = 8; code po = 8
     k1dm <- fixed(0.1224) ; label("Core Per/Cry mRNA degradation rate (1/h)")  # Table 1 #7 k1dm = 0.12; code 0.12 x 1.02 = 0.1224
     k2bm <- fixed(0.306) ; label("Core PER/CRY complex formation rate (1/(nM*h))")  # Table 1 #10 k2bm = 0.31; code 0.3 x 1.02 = 0.306
     n_subunits_core <- fixed(2) ; label("Core number of PER/CRY complex-forming subunits (unitless)")  # Table 1 #11 qm = 2; code qo = 2
@@ -365,7 +365,7 @@ Li_2021_corticosterone_rodent_qsp <- function() {
     v1be <- fixed(9.324) ; label("Shell maximal rate of Per/Cry transcription, before the time scale sc1 (nM/h)")  # code 9 x 1.036 = 9.324; Table 1 #30 v1be = 10.26 = 9.324 x sc1 1.1
     k1be <- fixed(1.036) ; label("Shell Michaelis constant of Per/Cry transcription (nM)")  # code 1 x 1.036; Table 1 #31 k1be = 1.14 (x 1.1 folded)
     k1ie <- fixed(0.58016) ; label("Shell inhibition constant of Per/Cry transcription (nM)")  # code 0.56 x 1.036 = 0.58016; Table 1 #32 k1ie = 0.64 (x 1.1 folded)
-    pe <- fixed(8) ; label("Shell Hill coefficient of Per/Cry transcription inhibition (unitless)")  # code pe = po = 8; Table 1 #35 prints pe = 9 (see vignette)
+    hill_inhibition_shell_per_cry <- fixed(8) ; label("Shell Hill coefficient of Per/Cry transcription inhibition (unitless)")  # code pe = po = 8; Table 1 #35 prints pe = 9 (see vignette)
     k1de <- fixed(0.12432) ; label("Shell Per/Cry mRNA degradation rate, before the time scale sc1 (1/h)")  # code 0.12 x 1.036; Table 1 #36 k1de = 0.14 (x sc1)
     k2be <- fixed(0.3108) ; label("Shell PER/CRY complex formation rate, before the time scale sc2 (1/(nM*h))")  # code 0.3 x 1.036; Table 1 #37 k2be = 0.34 (x sc2)
     n_subunits_shell <- fixed(2) ; label("Shell number of PER/CRY complex-forming subunits (unitless)")  # Table 1 #38 qe = 2; code qo = 2
@@ -432,7 +432,7 @@ Li_2021_corticosterone_rodent_qsp <- function() {
 
     # SCN core clock (Eqs. 2-8) and VIP release (Eq. 9).
     d/dt(per_cry_mrna_core) <- v1bm * (clock_bmal1_core + vc1 * vip^cm) /
-      (k1bm * (1 + (nuc_per_cry_core / k1im)^pm) + clock_bmal1_core + vc1 * vip^cm) -
+      (k1bm * (1 + (nuc_per_cry_core / k1im)^hill_inhibition_core_per_cry) + clock_bmal1_core + vc1 * vip^cm) -
       k1dm * per_cry_mrna_core + light_drive
     d/dt(per_cry_core) <- k2bm * per_cry_mrna_core^n_subunits_core - k2dm * per_cry_core -
       k2tm * per_cry_core + k3tm * nuc_per_cry_core
@@ -447,7 +447,7 @@ Li_2021_corticosterone_rodent_qsp <- function() {
     # SCN shell clock (Eqs. 10-16, each right-hand side times its code time
     # scale sc1..sc7) and AVP release (Eq. 17).
     d/dt(per_cry_mrna_shell) <- sc1 * (v1be * (clock_bmal1_shell + vc2 * vip^ce) /
-      (k1be * (1 + (nuc_per_cry_shell / k1ie)^pe) + clock_bmal1_shell + vc2 * vip^ce) -
+      (k1be * (1 + (nuc_per_cry_shell / k1ie)^hill_inhibition_shell_per_cry) + clock_bmal1_shell + vc2 * vip^ce) -
       k1de * per_cry_mrna_shell)
     d/dt(per_cry_shell) <- sc2 * (k2be * per_cry_mrna_shell^n_subunits_shell - k2de * per_cry_shell -
       k2te * per_cry_shell + k3te * nuc_per_cry_shell)

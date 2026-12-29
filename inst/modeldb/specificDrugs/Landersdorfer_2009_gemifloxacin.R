@@ -13,7 +13,7 @@ Landersdorfer_2009_gemifloxacin <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lki")
+  paper_specific_parameters <- c("lki_renal_probenecid")
 
   compartmentData <- list(
     depot = list(analyte = "gemifloxacin", units = "mg", specimen = "administration site", verified = FALSE),
@@ -70,7 +70,7 @@ Landersdorfer_2009_gemifloxacin <- function() {
     lcl_nonrenal <- log(25.2); label("Non-renal clearance, gemifloxacin alone (L/h)")                  # Table 3, "Without probenecid" row, CL_NR column
     lvmax     <- log(113);   label("Maximum rate of renal tubular secretion Vmax_R (mg/h)")          # Table 3, V_max_R column (shared between arms)
     lkm       <- log(9.16);  label("Half-saturation gemifloxacin concentration for renal tubular secretion Km_R (mg/L)")  # Table 3, Km_R column (shared between arms)
-    lki       <- log(69.3);  label("Competitive inhibition constant of probenecid at the renal tubular transporter Kic (mg/L)")  # Table 3, K_ic column (shared between arms; only meaningful when probenecid is co-administered)
+    lki_renal_probenecid       <- log(69.3);  label("Competitive inhibition constant of probenecid at the renal tubular transporter Kic (mg/L)")  # Table 3, K_ic column (shared between arms; only meaningful when probenecid is co-administered)
 
     # Probenecid co-administration multiplicative effects on Ka, Tlag, and CL_NR
     # (treatment-arm-static "static inhibition" components from Landersdorfer 2009
@@ -99,7 +99,7 @@ Landersdorfer_2009_gemifloxacin <- function() {
     etalq        ~ 0.28998  # CL_IC CV = 58%;               log(1 + 0.58^2) = 0.28998
     etalvmax     ~ 0.04316  # Vmax_R CV = 21%;              log(1 + 0.21^2) = 0.04316
     etalkm       ~ 0.03922  # Km_R CV = 20%;                log(1 + 0.20^2) = 0.03922
-    etalki       ~ 0.06541  # Kic CV = 26%;                 log(1 + 0.26^2) = 0.06541
+    etalki_renal_probenecid       ~ 0.06541  # Kic CV = 26%;                 log(1 + 0.26^2) = 0.06541
 
     # Residual error -- Landersdorfer 2009 does not tabulate a residual-error
     # magnitude in Table 3 or anywhere else in the available sources. The bioanalytical assay
@@ -137,7 +137,7 @@ Landersdorfer_2009_gemifloxacin <- function() {
     q          <- exp(lq         + etalq)
     vmax       <- exp(lvmax      + etalvmax)
     km         <- exp(lkm        + etalkm)
-    ki         <- exp(lki        + etalki)
+    ki_renal_probenecid         <- exp(lki_renal_probenecid        + etalki_renal_probenecid)
 
     # Plasma gemifloxacin concentration (mg/L); dose in mg, V1 in L => central / vc is mg/L.
     Cc <- central / vc
@@ -151,7 +151,7 @@ Landersdorfer_2009_gemifloxacin <- function() {
     # Total mass elimination rate from central = (CL_R + CL_NR) * C plus
     # distribution to / from peripheral1 via Q.
     d/dt(depot)       <- -ka * depot
-    d/dt(central)     <-  ka * depot - cl_filt * Cc - vmax * Cc / (km * (1 + CP_PRB_MGL / ki) + Cc) - cl_nonrenal * Cc - q * Cc + q * peripheral1 / vp
+    d/dt(central)     <-  ka * depot - cl_filt * Cc - vmax * Cc / (km * (1 + CP_PRB_MGL / ki_renal_probenecid) + Cc) - cl_nonrenal * Cc - q * Cc + q * peripheral1 / vp
     d/dt(peripheral1) <-  q * Cc - q * peripheral1 / vp
 
     alag(depot) <- tlag

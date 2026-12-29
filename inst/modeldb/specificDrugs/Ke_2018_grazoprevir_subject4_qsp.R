@@ -54,7 +54,7 @@ Ke_2018_grazoprevir_subject4_qsp <- function() {
 
     "r_s1",
     "rho_t",
-    "t_treat",
+    "t_stop_grazoprevir",
     "tmax_hep",
     "w_drug"
   )
@@ -146,7 +146,7 @@ Ke_2018_grazoprevir_subject4_qsp <- function() {
     beta_inf <- fixed(8.88e-8); label("HCV infectivity rate constant, from Rong 2010 (mL/(virions*day))") # Table S9: beta = 8.88e-8 mL day^-1 (Ref. 8)
     delta_inf <- fixed(0.14); label("Death rate constant of infected hepatocytes, from Neumann 1998 (1/day)") # Table S9: delta = 0.14 day^-1 (Ref. 7); Table S6 Full Model N/A (=0.14)
     w_drug <- fixed(0.49); label("Grazoprevir exponential elimination rate constant post-treatment, from Brainard 2010 (1/day)") # Table S9: w = 0.49 day^-1 (Ref. 10)
-    t_treat <- fixed(7); label("Duration of once-daily grazoprevir monotherapy (day)") # Methods Eqs. 4 & 8: max(t - 7, 0)
+    t_stop_grazoprevir <- fixed(7); label("Duration of once-daily grazoprevir monotherapy (day)") # Methods Eqs. 4 & 8: max(t - 7, 0)
     r_s1 <- fixed(1); label("Relative replication fitness of baseline wild-type strain 1 (unitless)") # Methods: r1 = 1
     drug_on <- fixed(1); label("Treatment switch; 1 = 7-day grazoprevir regimen, 0 = untreated steady state (unitless)") # Simulation switch
 
@@ -213,7 +213,7 @@ Ke_2018_grazoprevir_subject4_qsp <- function() {
     virus_s4(0) <- v0_s4
 
     # 3. Time-varying grazoprevir efficacy and cure rates (Methods Eq. 8)
-    decay <- drug_on * exp(-w_drug * max(t - t_treat, 0))
+    decay <- drug_on * exp(-w_drug * max(t - t_stop_grazoprevir, 0))
     u_s1 <- phi_s1 * decay
     u_s2 <- phi_s2 * decay
     u_s3 <- phi_s3 * decay

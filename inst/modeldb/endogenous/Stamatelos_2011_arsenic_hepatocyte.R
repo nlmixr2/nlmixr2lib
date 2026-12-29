@@ -29,15 +29,17 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
     "kMMAIIIint",
     "kMMAext",
     "kTRinact",
-    "kain",
+    "ksyn_as3mt",
     "kgin",
     "kiAsIIIint",
-    "kinf",
+    "k_iasiiiext_iasiiiint",
     "kmin",
     "koxd",
     "koxm",
     "n2",
-    "nTR"
+    "nTR",
+    "fold_dma_efflux",
+    "iasiii_threshold"
   )
   units <- list(time = "min", dosing = "umol/L", concentration = "umol/L")
 
@@ -217,7 +219,7 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
     # =====================================================================
 
     # ---- Transport of arsenite across the cell membrane -------------------
-    kinf <- fixed(1.613);  label("Mass-transfer coefficient for arsenite influx via AQP9 (1/min)")   # Table 1 #20 kinf = 1.613
+    k_iasiiiext_iasiiiint <- fixed(1.613);  label("Mass-transfer coefficient for arsenite influx via AQP9 (1/min)")   # Table 1 #20 kinf = 1.613
     k0 <- fixed(4.2);      label("Basal (initial) AQP9 efflux rate constant for arsenite (1/min)")    # Table 1 #19 k0 = 4.2
     kss <- fixed(4.26);    label("Steady-state AQP9 efflux rate constant for arsenite (1/min)")       # Table 1 #17 kss = 4.26
     tau_e <- fixed(10);    label("Time constant of AQP9 gate inactivation (min)")                     # Table 1 #18 tau_e = 10
@@ -265,7 +267,7 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
     kMMAext <- fixed(0.0006); label("First-order efflux rate constant of MMA (1/min)") # Table 1 #21 kMMAext = 0.0006
     fm <- fixed(0.2);         label("Coefficient of MMA efflux modulation by S (unitless)")   # Table 1 #22 fm = 0.2
     kDMAext <- fixed(0.002);  label("First-order efflux rate constant of DMA (1/min)") # Table 1 #25 kDMAext = 0.002
-    fd <- fixed(3);           label("Coefficient of DMA efflux modulation by S (unitless)")   # Table 1 #26 fd = 3
+    fold_dma_efflux <- fixed(3);           label("Coefficient of DMA efflux modulation by S (unitless)")   # Table 1 #26 fd = 3
 
     # ---- Antioxidant / indirect-response regulation (eqs 3-6) ------------
     k_thioredoxin_reductase <- fixed(0.99);         label("First-order rate constant for TR signalling (1/min)")      # Table 1 #39 kTR = 0.99
@@ -275,11 +277,11 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
     TR0 <- fixed(9.27);         label("Baseline (steady-state) TR activity (1/min)")              # Table 1 #43 TR0 = 9.27
     kgin <- fixed(704.96);      label("Rate constant of GSH-production up-regulation (1/min)")     # Table 1 #11 kgin = 704.96
     kmin <- fixed(512.27);      label("Rate constant of MRP up-regulation (1/min)")               # Table 1 #16 kmin = 512.27
-    kain <- fixed(1.64);        label("Rate constant of AS3MT up-regulation (1/min)")             # Table 1 #37 kain = 1.64
+    ksyn_as3mt <- fixed(1.64);        label("Rate constant of AS3MT up-regulation (1/min)")             # Table 1 #37 kain = 1.64
 
     # ---- Exposure / threshold (not in Table 1; Model Development + Fig 6) --
     iAsIIIinit <- fixed(0.1);   label("Nominal arsenite exposure concentration driving the dose signal S; override per scenario (uM)")  # Model Development: S = (iAsIIIinit - threshold) / threshold; 0.1 uM is the Figure 4 scenario
-    threshold <- fixed(0.1);    label("Antioxidant-response threshold concentration (uM)")  # Results / Figure 6: threshold set to 0.1 uM by sensitivity testing
+    iasiii_threshold <- fixed(0.1);    label("Antioxidant-response threshold concentration (uM)")  # Results / Figure 6: threshold set to 0.1 uM by sensitivity testing
 
     # ---- Residual error ---------------------------------------------------
     addSd <- fixed(0);  label("Additive residual SD on the reported arsenical readout; deterministic model, no reported residual error (not stated)")
@@ -291,13 +293,13 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
     # regulatory activities hold at a baseline of 1.
     kgdeg <- kgin / TR0
     kmdeg <- kmin / TR0
-    kadec <- kain * TR0
+    kadec <- ksyn_as3mt * TR0
 
     # ---- Dose signal S and its sigmoid switch (Model Development) ---------
     # S = (iAsIIIinit - threshold) / threshold. S = 0 at the threshold dose,
     # so tanh(S) = 0 and the antioxidant response is dormant; S grows with
     # dose and tanh(S) -> 1 engages the switch.
-    S <- (iAsIIIinit - threshold) / threshold
+    S <- (iAsIIIinit - iasiii_threshold) / iasiii_threshold
     tanhS <- tanh(S)
 
     # ---- AQP9 conductance-based gate (eq 1b) -----------------------------
@@ -333,8 +335,8 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
     # ---- First-order efflux of methylated arsenicals (eqs 13-16) ---------
     effMMAV <- ((fm - 1) * tanhS + 1) * kMMAext * MMAVint
     effMMAIII <- ((fm - 1) * tanhS + 1) * kMMAext * MMAIIIint
-    effDMAV <- ((fd - 1) * tanhS + 1) * kDMAext * DMAVint
-    effDMAIII <- ((fd - 1) * tanhS + 1) * kDMAext * DMAIIIint
+    effDMAV <- ((fold_dma_efflux - 1) * tanhS + 1) * kDMAext * DMAVint
+    effDMAIII <- ((fold_dma_efflux - 1) * tanhS + 1) * kDMAext * DMAIIIint
 
     # ---- Antioxidant-response regulators (eqs 3-6) -----------------------
     # Indirect-response inactivation of TR by MMAIII, gated by the dose
@@ -343,10 +345,10 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
     d/dt(TR) <- k_thioredoxin_reductase * (TR0 - TR) - (S / TRC) * kTRinact * HTR
     d/dt(GSH) <- kgin * (1 / TR) - kgdeg * GSH
     d/dt(MRP) <- kmin * (1 / TR) - kmdeg * MRP
-    d/dt(AS3MT) <- kain * TR - kadec * AS3MT
+    d/dt(AS3MT) <- ksyn_as3mt * TR - kadec * AS3MT
 
     # ---- Intracellular arsenicals (eqs 1a, 17-23) ------------------------
-    d/dt(iAsIIIint) <- kinf * iAsIIIext - AQP9 * iAsIIIint - kATGint * iAsIIIint + kiAsIIIint * ATGint
+    d/dt(iAsIIIint) <- k_iasiiiext_iasiiiint * iAsIIIext - AQP9 * iAsIIIint - kATGint * iAsIIIint + kiAsIIIint * ATGint
     d/dt(ATGint) <- kATGint * iAsIIIint - kiAsIIIint * ATGint - MADGui - effATG
     d/dt(MADGint) <- MADGui + kMADGint * MMAIIIint - DMAGui - HDm - effMADG
     d/dt(MMAIIIint) <- HDm - (kMADGint + koxm) * MMAIIIint - effMMAIII
@@ -356,7 +358,7 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
     d/dt(DMAVint) <- koxd * DMAIIIint - effDMAV
 
     # ---- Extracellular (medium) arsenicals (eqs 2, 11a, 12a, 13-16) ------
-    d/dt(iAsIIIext) <- AQP9 * iAsIIIint - kinf * iAsIIIext
+    d/dt(iAsIIIext) <- AQP9 * iAsIIIint - k_iasiiiext_iasiiiint * iAsIIIext
     d/dt(ATGext) <- effATG
     d/dt(MADGext) <- effMADG
     d/dt(MMAVext) <- effMMAV

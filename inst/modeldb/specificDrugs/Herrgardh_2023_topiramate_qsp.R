@@ -115,13 +115,13 @@ Herrgardh_2023_topiramate_qsp <- function() {
     "ei_restr",
     "etaf",
     "etal",
-    "f_abs",
+    "f_glucose",
     "fcin",
     "g_b",
     "gamma_po",
     "glut1",
-    "h1",
-    "h2",
+    "hill_intake_adaptation",
+    "hill_topiramate",
     "i_b",
     "ins_offset",
     "insulin_secretion_basal",
@@ -129,35 +129,35 @@ Herrgardh_2023_topiramate_qsp <- function() {
     "k1basal",
     "k1c",
     "k1d",
-    "k1f",
+    "k_irip_iri",
     "k1g",
-    "k1r",
+    "k_iri_irm",
     "k2a",
-    "k2b",
+    "k_irs1p_irs1",
     "k2basal",
     "k2c",
     "k2d",
-    "k2f",
+    "k_irs1p307_irs1307",
     "k2g",
     "k3a",
     "k3b",
     "k4a",
-    "k4b",
+    "k_pkb308p_pkb",
     "k4c",
     "k4e",
-    "k4f",
+    "k_pkb308p473p_pkb473p",
     "k4h",
     "k5a1",
     "k5a2",
-    "k5b",
+    "k_mtorc1a_mtorc1",
     "k5c",
     "k5d",
-    "k6b",
+    "k_as160p_as160",
     "k6f1",
     "k6f2",
     "k7b",
     "k7f",
-    "k8",
+    "k_transport_glut4",
     "k9b1",
     "k9b2",
     "k9f1",
@@ -167,7 +167,7 @@ Herrgardh_2023_topiramate_qsp <- function() {
     "k_gastric_emptying_min",
     "k_gluin",
     "k_gri",
-    "k_i",
+    "kdelay_insulin_action",
     "k_i1",
     "k_i2",
     "k_insulin_binding",
@@ -185,8 +185,8 @@ Herrgardh_2023_topiramate_qsp <- function() {
     "kglutdeg",
     "kir",
     "kirdeg",
-    "km6",
-    "km9",
+    "ec50_pkb473p_as160",
+    "ec50_mtorc1a_s6k",
     "lmax",
     "m_1",
     "m_2",
@@ -198,9 +198,9 @@ Herrgardh_2023_topiramate_qsp <- function() {
     "n6",
     "n9",
     "nc",
-    "p1",
-    "p2",
-    "p3",
+    "scale_uptake_adipocyte",
+    "k_metabolism_g6p",
+    "k_efflux_gluin",
     "p4",
     "pae",
     "rhof",
@@ -465,7 +465,7 @@ Herrgardh_2023_topiramate_qsp <- function() {
     ei_restr <- fixed(-600); label("Prescribed signed change in energy intake at diet start (kcal/day)") # Table S5 EIrestriction -600
     dei_ss <- fixed(-72.848728668834810); label("Signed change in energy intake at steady state (kcal/day)") # Table S5 dEIss 72.848728668834810 (sign convention above); results/paramsPlacebo.mat
     t50_intake_adaptation <- fixed(19.999999526293507); label("Time at which half of the intake adaptation is reached (day)") # Table S5 thalf 19.999999526293507
-    h1 <- fixed(0.563148507725789); label("Hill coefficient of the energy-intake adaptation (unitless)") # Table S5 h1 0.563148507725789
+    hill_intake_adaptation <- fixed(0.563148507725789); label("Hill coefficient of the energy-intake adaptation (unitless)") # Table S5 h1 0.563148507725789
 
     # Topiramate PK (Girgis 2010; Table S7) and its effect on energy intake.
     lka <- fixed(log(0.105)); label("Topiramate absorption rate constant (1/h)") # Table S7 Ka 0.105
@@ -475,7 +475,7 @@ Herrgardh_2023_topiramate_qsp <- function() {
     lk21 <- fixed(log(0.0586)); label("Topiramate tissue-to-central rate constant (1/h)") # Table S7 K32 0.0586
     lmax <- fixed(0.161411312363267); label("Maximal fractional reduction of energy intake by topiramate (fraction)") # Table S5 lmax 0.161411312363267
     ic50 <- fixed(0.149118981539457); label("Topiramate concentration at half-maximal intake reduction (mg/L)") # Table S5 IC50 0.149118981539457
-    h2 <- fixed(1); label("Hill coefficient of the topiramate effect (unitless)") # Table S5 h2 1
+    hill_topiramate <- fixed(1); label("Hill coefficient of the topiramate effect (unitless)") # Table S5 h2 1
 
     # Insulin-resistance layer (Equations 1-5, 10-12; Table S6).
     scale_ir <- fixed(2.35); label("Mouse-to-human scaling of the organ-level insulin-resistance effects (unitless)") # Table S6 scale 2.35
@@ -504,14 +504,14 @@ Herrgardh_2023_topiramate_qsp <- function() {
     k_gastric_emptying_min <- fixed(0.008); label("Minimal gastric emptying rate (1/min)") # Table S3 Topiramate column (Herrgardh 2021) kmin 0.008
     ka_glucose <- fixed(0.057); label("Intestinal glucose absorption rate (1/min)") # Table S3 Topiramate column (Herrgardh 2021) kabs 0.057
     k_gri <- fixed(0.0558); label("Stomach grinding rate (1/min)") # Table S3 Topiramate column (Herrgardh 2021) kgri 0.0558
-    f_abs <- fixed(0.9); label("Fraction of absorbed glucose appearing in plasma (fraction)") # Table S3 Topiramate column (Herrgardh 2021) f 0.9
+    f_glucose <- fixed(0.9); label("Fraction of absorbed glucose appearing in plasma (fraction)") # Table S3 Topiramate column (Herrgardh 2021) f 0.9
     b_empt <- fixed(0.82); label("Gastric emptying shape parameter b, as a fraction of the meal (fraction)") # Table S3 Topiramate column (Herrgardh 2021) b 0.82
     d_empt <- fixed(0.01); label("Gastric emptying shape parameter d, as a fraction of the meal (fraction)") # Table S3 Topiramate column (Herrgardh 2021) dd 0.01
     k_p1 <- fixed(2.7); label("Extrapolated EGP at zero glucose and insulin (mg/kg/min)") # Table S3 Topiramate column (Herrgardh 2021) kp1 2.7
     k_p2 <- fixed(0.0021); label("Liver glucose effectiveness (1/min)") # Table S3 Topiramate column (Herrgardh 2021) kp2 0.0021
     k_p3 <- fixed(0.009); label("Amplitude of delayed insulin action on the liver (mg*L/kg/min/pmol)") # Table S3 Topiramate column (Herrgardh 2021) kp3 0.009
     k_p4 <- fixed(0.0618); label("Amplitude of portal insulin action on the liver (mg/min/pmol)") # Table S3 Topiramate column (Herrgardh 2021) kp4 0.0618
-    k_i <- fixed(0.0079); label("Delay rate between insulin signal and insulin action (1/min)") # Table S3 Topiramate column (Herrgardh 2021) ki 0.0079
+    kdelay_insulin_action <- fixed(0.0079); label("Delay rate between insulin signal and insulin action (1/min)") # Table S3 Topiramate column (Herrgardh 2021) ki 0.0079
     p_2u <- fixed(0.0331); label("Rate of insulin action on adipose tissue (1/min)") # Table S3 Topiramate column (Herrgardh 2021) p2U 0.0331
     k_sec <- fixed(2.3); label("Pancreatic responsivity to the rate of glucose change (pmol*dL/kg/mg)") # Table S3 Topiramate column (Herrgardh 2021) K 2.3
     alpha_sec <- fixed(0.05); label("Delay between glucose signal and insulin secretion (1/min)") # Table S3 Topiramate column (Herrgardh 2021) alpha 0.05
@@ -537,11 +537,11 @@ Herrgardh_2023_topiramate_qsp <- function() {
     ins_offset <- fixed(7); label("Insulin offset in the adipose blood-flow term (pmol/L)") # Table S1 INSoffset 7
     pf <- fixed(34); label("Adipose glucose transport scaling divisor (unitless)") # multimodel.txt pf = 34 (not printed in Additional file 1)
     nc <- fixed(2.1e-06); label("Scaling from adipocyte glucose transport to tissue uptake (not stated)") # Table S1 nC 2.1e-06
-    k8 <- fixed(724.242); label("GLUT4-mediated glucose transport rate (not stated)") # Table S1 k8 724.242
+    k_transport_glut4 <- fixed(724.242); label("GLUT4-mediated glucose transport rate (not stated)") # Table S1 k8 724.242
     glut1 <- fixed(7042.19); label("GLUT1-mediated glucose transport (not stated)") # Table S1 glut1 7042.19
-    p1 <- fixed(0.178910658618042); label("Adipocyte glucose uptake scaling (unitless)") # Table S1 p1 0.179
-    p2 <- fixed(4.478155215098602); label("G6P metabolism rate (1/min)") # Table S1 p2 4.48
-    p3 <- fixed(0.160881469168138); label("Intracellular glucose efflux rate (1/min)") # Table S1 p3 0.161
+    scale_uptake_adipocyte <- fixed(0.178910658618042); label("Adipocyte glucose uptake scaling (unitless)") # Table S1 p1 0.179
+    k_metabolism_g6p <- fixed(4.478155215098602); label("G6P metabolism rate (1/min)") # Table S1 p2 4.48
+    k_efflux_gluin <- fixed(0.160881469168138); label("Intracellular glucose efflux rate (1/min)") # Table S1 p3 0.161
     p4 <- fixed(2.627135664357424); label("Glucose influx rate into the adipocyte (not stated)") # Table S1 p4 2.63
     k_gluin <- fixed(2.136098648464447); label("Michaelis-Menten constant of hexokinase for intracellular glucose (not stated)") # Table S1 kgluin 2.14
     k_g6p <- fixed(11495.60694632059); label("Product-inhibition constant of hexokinase for G6P (not stated)") # Table S1 kG6P 11495
@@ -554,38 +554,38 @@ Herrgardh_2023_topiramate_qsp <- function() {
     k1basal <- fixed(0.0368); label("Basal IR phosphorylation (1/min)") # multimodel.txt k1basal 0.0368; Table S1 0.0331338
     k1c <- fixed(0.877); label("IR phosphorylation after insulin binding (1/min)") # multimodel.txt k1c 0.877; Table S1 0.876805
     k1d <- fixed(31.0); label("IR internalization (1/min)") # multimodel.txt k1d 31.0; Table S1 31.012
-    k1f <- fixed(0.368); label("IR dephosphorylation by X (1/min/%)") # multimodel.txt k1f 0.368; Table S1 1839.58 does not balance the Table S8 steady state
+    k_irip_iri <- fixed(0.368); label("IR dephosphorylation by X (1/min/%)") # multimodel.txt k1f 0.368; Table S1 1839.58 does not balance the Table S8 steady state
     k1g <- fixed(1940); label("Basal IR dephosphorylation (1/min)") # multimodel.txt k1g 1940; Table S1 1944.11
-    k1r <- fixed(0.547); label("IR recycling to the membrane (1/min)") # multimodel.txt k1r 0.547; Table S1 0.547061
+    k_iri_irm <- fixed(0.547); label("IR recycling to the membrane (1/min)") # multimodel.txt k1r 0.547; Table S1 0.547061
     k2a <- fixed(3.22728); label("IRS1 tyrosine phosphorylation by IR (1/min/%)") # Table S1 k2a 3.22728
-    k2b <- fixed(3424.35); label("IRS1 tyrosine dephosphorylation (1/min)") # Table S1 k2b 3424.35
+    k_irs1p_irs1 <- fixed(3424.35); label("IRS1 tyrosine dephosphorylation (1/min)") # Table S1 k2b 3424.35
     k2c <- fixed(5758.78); label("IRS1 Ser307 phosphorylation by mTORC1 (1/min/%)") # Table S1 k2c 5758.78
     k2d <- fixed(280.753); label("IRS1 tyrosine re-phosphorylation of the Ser307 form (1/min)") # Table S1 k2d 280.753
-    k2f <- fixed(2.9131); label("IRS1 tyrosine dephosphorylation of the double form (1/min)") # Table S1 k2f 2.9131
+    k_irs1p307_irs1307 <- fixed(2.9131); label("IRS1 tyrosine dephosphorylation of the double form (1/min)") # Table S1 k2f 2.9131
     k2g <- fixed(0.267089); label("IRS1 Ser307 dephosphorylation (1/min)") # Table S1 k2g 0.267089
     k2basal <- fixed(0.0422768); label("Basal IRS1 Ser307 phosphorylation (1/min)") # Table S1 k2basal 0.0422768
     k3a <- fixed(0.00137731); label("Activation of X by IRS1 (1/min/%)") # Table S1 k3a 0.00137731
     k3b <- fixed(0.0987558); label("Deactivation of X (1/min)") # Table S1 k3b 0.0987558
     k4a <- fixed(5790.17); label("PKB T308 phosphorylation by IRS1 (1/min/%)") # Table S1 k4a 5790.17
-    k4b <- fixed(34.7965); label("PKB T308 dephosphorylation (1/min)") # Table S1 k4b 34.7965
+    k_pkb308p_pkb <- fixed(34.7965); label("PKB T308 dephosphorylation (1/min)") # Table S1 k4b 34.7965
     k4c <- fixed(4.45581); label("PKB S473 phosphorylation by mTORC2 (1/min/%)") # Table S1 k4c 4.45581
     k4e <- fixed(42.8395); label("PKB T308 phosphorylation of the S473 form (1/min/%)") # Table S1 k4e 42.8395
-    k4f <- fixed(143.597); label("PKB T308 dephosphorylation of the double form (1/min)") # Table S1 k4f 143.597
+    k_pkb308p473p_pkb473p <- fixed(143.597); label("PKB T308 dephosphorylation of the double form (1/min)") # Table S1 k4f 143.597
     k4h <- fixed(0.536145); label("PKB S473 dephosphorylation (1/min)") # Table S1 k4h 0.536145
     k5a1 <- fixed(1.8423); label("mTORC1 activation by doubly phosphorylated PKB (1/min/%)") # Table S1 k5a1 1.8423
     k5a2 <- fixed(0.055064); label("mTORC1 activation by T308-phosphorylated PKB (1/min/%)") # Table S1 k5a2 0.055064
-    k5b <- fixed(24.826); label("mTORC1 deactivation (1/min)") # Table S1 k5b 24.826
+    k_mtorc1a_mtorc1 <- fixed(24.826); label("mTORC1 deactivation (1/min)") # Table S1 k5b 24.826
     k5c <- fixed(0.0857515); label("mTORC2 activation by internalized IR (1/min/%)") # Table S1 k5c 0.0857515
     k5d <- fixed(1.06013); label("mTORC2 deactivation (1/min)") # Table S1 k5d 1.06013
     k6f1 <- fixed(2.65168); label("AS160 phosphorylation by doubly phosphorylated PKB (1/min/%)") # Table S1 k6f1 2.65168
     k6f2 <- fixed(36.9348); label("Maximal AS160 phosphorylation by S473 PKB (1/min)") # Table S1 k6f2 36.9348
-    km6 <- fixed(30.5424); label("Half-saturation of AS160 phosphorylation by S473 PKB (%)") # Table S1 km6 30.5424
+    ec50_pkb473p_as160 <- fixed(30.5424); label("Half-saturation of AS160 phosphorylation by S473 PKB (%)") # Table S1 km6 30.5424
     n6 <- fixed(2.13707); label("Hill coefficient of AS160 phosphorylation by S473 PKB (unitless)") # Table S1 n6 2.13707
-    k6b <- fixed(65.1841); label("AS160 dephosphorylation (1/min)") # Table S1 k6b 65.1841
+    k_as160p_as160 <- fixed(65.1841); label("AS160 dephosphorylation (1/min)") # Table S1 k6b 65.1841
     k7f <- fixed(51.0); label("GLUT4 translocation to the membrane (1/min/%)") # multimodel.txt k7f 51.0; Table S1 50.9829
     k7b <- fixed(2290); label("GLUT4 endocytosis (1/min)") # multimodel.txt k7b 2290; Table S1 2285.97
     k9f1 <- fixed(0.12981); label("Maximal S6K phosphorylation by mTORC1 (1/min)") # Table S1 k9f1 0.12981
-    km9 <- fixed(5872.68); label("Half-saturation of S6K phosphorylation by mTORC1 (%)") # Table S1 km9 5872.68
+    ec50_mtorc1a_s6k <- fixed(5872.68); label("Half-saturation of S6K phosphorylation by mTORC1 (%)") # Table S1 km9 5872.68
     n9 <- fixed(0.985466); label("Hill coefficient of S6K phosphorylation (unitless)") # Table S1 n9 0.985466
     k9b1 <- fixed(0.0444092); label("S6K dephosphorylation (1/min)") # Table S1 k9b1 0.0444092
     k9f2 <- fixed(3.3289); label("S6 phosphorylation by S6K (1/min/%)") # Table S1 k9f2 3.3289
@@ -635,7 +635,7 @@ Herrgardh_2023_topiramate_qsp <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     Cc <- central / vc
     cc_pos <- max(Cc, 0)
-    ic_top <- 1 - lmax * cc_pos^h2 / (cc_pos^h2 + ic50^h2)
+    ic_top <- 1 - lmax * cc_pos^hill_topiramate / (cc_pos^hill_topiramate + ic50^hill_topiramate)
 
     # ---- Whole-body level (Hall 2011; Additional file 1 Eqs 43-47, 122-144) ----
     cc_hall <- 10.4 * rhol / rhof
@@ -645,7 +645,7 @@ Herrgardh_2023_topiramate_qsp <- function() {
     ci_init <- fcin * ei_init
     kg <- ci_init / (gly_init * gly_init)
     dei_init <- ei_restr * joules
-    ei_veh <- ei_init + dei_init - (dei_init - dei_ss * joules) * (t^h1 / (t^h1 + t50_intake_adaptation^h1))
+    ei_veh <- ei_init + dei_init - (dei_init - dei_ss * joules) * (t^hill_intake_adaptation / (t^hill_intake_adaptation + t50_intake_adaptation^hill_intake_adaptation))
     ei <- ei_veh * ic_top
     ci <- fcin * ei_veh
     bw <- fat + lean + (1 + 2.7) * gly + ecf
@@ -677,16 +677,16 @@ Herrgardh_2023_topiramate_qsp <- function() {
     he <- -m_5 * s_ins + m_6
     m_3 <- he * m_1 / (1 - he)
     qsto <- qsto1 + qsto2
-    ra <- f_abs * ka_glucose * qgut / bw
+    ra <- f_glucose * ka_glucose * qgut / bw
     k_empt <- k_gastric_emptying_min + (k_gastric_emptying_max - k_gastric_emptying_min) / 2 *
       (tanh(aa * (qsto - b_empt * dmeal)) - tanh(cc_empt * (qsto - d_empt * dmeal)) + 2)
     bfe_f <- bradykinin * (be + kbf * (ins_f + ins_offset))
     s_po <- ysec + k_sec * (egp + ra - renal - u_ii - k_plasma_slow_tissue * gp + k_slow_tissue_plasma * gt) / v_g + insulin_secretion_basal
     v_mmax <- v_m + v_mx * insx
     v_lmax <- v_l + v_lx * insx
-    ins_fe <- nc * (k8 * glut4m / pf + glut1 / pf + bfe_f)
+    ins_fe <- nc * (k_transport_glut4 * glut4m / pf + glut1 / pf + bfe_f)
     v_in <- p4 * gt * ins_fe
-    v_out <- p3 * gluin
+    v_out <- k_efflux_gluin * gluin
     u_idm <- xl * (v_mmax * gt / (km_muscle_uptake + gt)) / f_ir_clgi
     u_idl <- v_lmax * (gt / (k_ml + gt)) / f_ir_clgi
     u_idf <- xf * (v_in - v_out)
@@ -698,8 +698,8 @@ Herrgardh_2023_topiramate_qsp <- function() {
     d/dt(qsto1) <- -k_gri * qsto1 * tconv
     d/dt(qsto2) <- (-k_empt * qsto2 + k_gri * qsto1) * tconv
     d/dt(qgut) <- (-ka_glucose * qgut + k_empt * qsto2) * tconv
-    d/dt(i_1) <- -k_i * (i_1 - insulin) * tconv
-    d/dt(i_d) <- -k_i * (i_d - i_1) * tconv
+    d/dt(i_1) <- -kdelay_insulin_action * (i_1 - insulin) * tconv
+    d/dt(i_d) <- -kdelay_insulin_action * (i_d - i_1) * tconv
     d/dt(ipo) <- (-gamma_po * ipo + s_po) * f_ir_ins * tconv
     d/dt(ysec) <- -alpha_sec * (ysec - beta_sec * (glucose_mgdl - g_b)) * tconv
     # Adipose insulin moves only while solid meal glucose is in the stomach
@@ -712,38 +712,38 @@ Herrgardh_2023_topiramate_qsp <- function() {
     v1basal <- k1basal * irm
     v1c <- irins * k1c
     v1d <- irp * k1d
-    v1e <- irip * k1f * xfbp
+    v1e <- irip * k_irip_iri * xfbp
     v1g <- irp * k1g
-    v1r <- iri * k1r
+    v1r <- iri * k_iri_irm
     v2a <- irs1 * k2a * irip
-    v2b <- irs1p * k2b
+    v2b <- irs1p * k_irs1p_irs1
     v2c <- irs1p * k2c * mtorc1a * f_ir_diab
     v2d <- irs1p307 * k2d
-    v2f <- irs1p307 * k2f
+    v2f <- irs1p307 * k_irs1p307_irs1307
     v2basal <- irs1 * k2basal
     v2g <- irs1307 * k2g
     v3a <- xfb * k3a * irs1p
     v3b <- xfbp * k3b
     v4a <- k4a * pkb * irs1p
-    v4b <- k4b * pkb308p
+    v4b <- k_pkb308p_pkb * pkb308p
     v4c <- k4c * pkb308p * mtorc2a
     v4e <- k4e * pkb473p * irs1p307
-    v4f <- k4f * pkb308p473p
+    v4f <- k_pkb308p473p_pkb473p * pkb308p473p
     v4h <- k4h * pkb473p
     v5a <- mtorc1 * (k5a1 * pkb308p473p + k5a2 * pkb308p)
-    v5b <- mtorc1a * k5b
+    v5b <- mtorc1a * k_mtorc1a_mtorc1
     v5c <- mtorc2 * k5c * irip
     v5d <- k5d * mtorc2a
-    v6f1 <- as160 * (k6f1 * pkb308p473p + k6f2 * pkb473p^n6 / (km6^n6 + pkb473p^n6))
-    v6b1 <- as160p * k6b
+    v6f1 <- as160 * (k6f1 * pkb308p473p + k6f2 * pkb473p^n6 / (ec50_pkb473p_as160^n6 + pkb473p^n6))
+    v6b1 <- as160p * k_as160p_as160
     v7f <- glut4 * k7f * as160p
     v7b <- glut4m * k7b
-    v9f1 <- s6k * k9f1 * mtorc1a^n9 / (km9^n9 + mtorc1a^n9)
+    v9f1 <- s6k * k9f1 * mtorc1a^n9 / (ec50_mtorc1a_s6k^n9 + mtorc1a^n9)
     v9b1 <- s6kp * k9b1
     v9f2 <- s6 * k9f2 * s6kp
     v9b2 <- s6p * k9b2
     v_g6p <- v_g6pmax * gluin / (k_gluin + gluin) / (k_g6p + g6p)
-    v_met <- p2 * g6p
+    v_met <- k_metabolism_g6p * g6p
     vir <- kir * f_ir_ir
     virdeg <- kirdeg * iri
     vglut <- kglut * f_ir_glut4
@@ -775,7 +775,7 @@ Herrgardh_2023_topiramate_qsp <- function() {
     d/dt(s6kp) <- (v9f1 - v9b1) * tconv
     d/dt(s6) <- (v9b2 - v9f2) * tconv
     d/dt(s6p) <- (v9f2 - v9b2) * tconv
-    d/dt(gluin) <- (p1 * (v_in - v_out) - v_g6p) * tconv
+    d/dt(gluin) <- (scale_uptake_adipocyte * (v_in - v_out) - v_g6p) * tconv
     d/dt(g6p) <- (v_g6p - v_met) * tconv
 
     # ---- Initial conditions ----

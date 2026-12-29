@@ -38,8 +38,8 @@ Pandey_2023_hydroxyurea <- function() {
   # mean cell fetal hemoglobin are states specific to this model.
   paper_specific_compartments <- c("mcv", "hbf_intermediate", "hbf_mc")
   paper_specific_parameters <- c(
-    "lkdf",
-    "lkdi"
+    "lkdeg_hbf",
+    "lkdeg_hbf_intermediate"
   )
 
   compartmentData <- list(
@@ -190,11 +190,11 @@ Pandey_2023_hydroxyurea <- function() {
     # per-participant values in Pandey 2023 Tables S3-S4).
     lkmet <- log(1.2); label("Maximum formation rate of the HbF-inducing intermediate kmet (umol/L/day)") # Pandey 2022 Table 5: kmet = 1.2 uM/day
     lkmmet <- log(27); label("Michaelis constant for intermediate formation Kmet (umol/L)") # Pandey 2022 Table 5: Kmet = 27 uM
-    lkdi <- log(0.03); label("Degradation rate constant of the intermediate kdi (1/day)") # Pandey 2022 Table 5: kdi = 0.03 1/day
+    lkdeg_hbf_intermediate <- log(0.03); label("Degradation rate constant of the intermediate kdi (1/day)") # Pandey 2022 Table 5: kdi = 0.03 1/day
     lkaf <- log(1.5); label("Maximum hydroxyurea-activated HbF production rate kaf (pg/day)") # Pandey 2022 Table 5: kaf = 1.5 pg/day
     lkaf50 <- log(13); label("Intermediate concentration at half-maximal HbF activation Kaf (umol/L)") # Pandey 2022 Table 5: Kaf = 13 uM
     lhill_hbf <- log(3.2); label("Hill coefficient of HbF activation n (unitless)") # Pandey 2022 Table 5: n = 3.2
-    lkdf <- log(0.07); label("HbF degradation rate constant kdf (1/day)") # Pandey 2022 Table 5: kdf = 0.07 1/day
+    lkdeg_hbf <- log(0.07); label("HbF degradation rate constant kdf (1/day)") # Pandey 2022 Table 5: kdf = 0.07 1/day
 
     # Baselines. The source sets the initial conditions from each
     # participant's own pre-treatment data; the typical values are the
@@ -222,11 +222,11 @@ Pandey_2023_hydroxyurea <- function() {
 
     kmet <- exp(lkmet)
     kmmet <- exp(lkmmet)
-    kdi <- exp(lkdi)
+    kdeg_hbf_intermediate <- exp(lkdeg_hbf_intermediate)
     kaf <- exp(lkaf)
     kaf50 <- exp(lkaf50)
     hill_hbf <- exp(lhill_hbf)
-    kdf <- exp(lkdf)
+    kdeg_hbf <- exp(lkdeg_hbf)
 
     bl_rbc <- exp(lrbase_rbc)
     bl_mcv <- exp(lrbase_mcv)
@@ -301,10 +301,10 @@ Pandey_2023_hydroxyurea <- function() {
 
     # Fetal hemoglobin (Text S2 Eqs. S.13-S.14); kbf = kdf * Fm(0) per the
     # Tables S3-S4 footnote.
-    kbf <- kdf * bl_fm
-    d/dt(hbf_intermediate) <- kmet * Cavg_uM / (kmmet + Cavg_uM) - kdi * hbf_intermediate
+    kbf <- kdeg_hbf * bl_fm
+    d/dt(hbf_intermediate) <- kmet * Cavg_uM / (kmmet + Cavg_uM) - kdeg_hbf_intermediate * hbf_intermediate
     d/dt(hbf_mc) <- kbf + kaf * hbf_intermediate^hill_hbf / (kaf50^hill_hbf + hbf_intermediate^hill_hbf) -
-      kdf * hbf_mc
+      kdeg_hbf * hbf_mc
     hbf_mc(0) <- bl_fm
 
     RBC <- erythrocytes

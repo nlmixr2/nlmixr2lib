@@ -9,11 +9,11 @@ Hu_2021_glucoseMinimal <- function() {
   )
   vignette <- "Hu_2021_glucoseMinimal"
   paper_specific_compartments <- c("insulin_action")
-  paper_specific_parameters <- c("lgezi", "lsi")
+  paper_specific_parameters <- c("lgezi", "linsulin_sensitivity")
 
   paper_specific_parameters <- c(
     "lgezi",
-    "lsi"
+    "linsulin_sensitivity"
   )
 
   units <- list(
@@ -128,16 +128,16 @@ Hu_2021_glucoseMinimal <- function() {
     # Typical values: Hu 2021 Table 3, 'With covariates' column (final model).
     # Reference subject: non-diabetic, standard IVGTT, BMI 25.3 kg/m^2, 75 kg.
     lgezi <- log(0.0210); label("Glucose effectiveness at zero insulin GEZI, ND reference (1/min)") # Hu 2021 Table 3 'GEZI' = 0.0210 (RSE 3.73%)
-    lsi <- log(6.26e-5); label("Insulin sensitivity SI, ND standard-IVGTT reference at BMI 25.3 (L/(pmol*min))") # Hu 2021 Table 3 'SI' = 6.26e-5 (RSE 6.33%)
+    linsulin_sensitivity <- log(6.26e-5); label("Insulin sensitivity SI, ND standard-IVGTT reference at BMI 25.3 (L/(pmol*min))") # Hu 2021 Table 3 'SI' = 6.26e-5 (RSE 6.33%)
     lp2 <- log(0.0420); label("Remote insulin action rate constant p2 (1/min)") # Hu 2021 Table 3 'p2' = 0.0420 (RSE 3.65%)
     lvc <- log(12.0); label("Glucose distribution volume V at 75 kg (L)") # Hu 2021 Table 3 'V' = 12.0 (RSE 1.56%)
 
     # Covariate effects: Hu 2021 Table 3 'Covariate effects' rows; equation forms
     # from the Results (GEZI, SI) and Discussion (V) equations.
     cov_diab_gezi <- -0.473; label("Fractional change in GEZI for type 2 diabetes (fraction)") # Hu 2021 Table 3 'T2D on GEZI' = -0.473 (RSE 8.73%)
-    cov_diab_si <- -0.479; label("Fractional change in SI for type 2 diabetes (fraction)") # Hu 2021 Table 3 'T2D on SI' = -0.479 (RSE 9.95%)
-    cov_bmi_si <- -2.14; label("Power exponent of BMI/25.3 on SI (unitless)") # Hu 2021 Table 3 'BMI on SI' = -2.14 (RSE 8.43%)
-    cov_ivgttim_si <- -0.345; label("Fractional change in SI for an insulin-modified IVGTT (fraction)") # Hu 2021 Table 3 'IM-IVGTT on SI' = -0.345 (RSE 19.4%)
+    cov_diab_insulin_sensitivity <- -0.479; label("Fractional change in SI for type 2 diabetes (fraction)") # Hu 2021 Table 3 'T2D on SI' = -0.479 (RSE 9.95%)
+    cov_bmi_insulin_sensitivity <- -2.14; label("Power exponent of BMI/25.3 on SI (unitless)") # Hu 2021 Table 3 'BMI on SI' = -2.14 (RSE 8.43%)
+    cov_ivgttim_insulin_sensitivity <- -0.345; label("Fractional change in SI for an insulin-modified IVGTT (fraction)") # Hu 2021 Table 3 'IM-IVGTT on SI' = -0.345 (RSE 19.4%)
     cov_wt_vc <- 0.865; label("Power exponent of WT/75 on V (unitless)") # Hu 2021 Table 3 'weight on V' = 0.865 (RSE 6.49%)
 
     # IIV: log-normal on all four parameters, full 4 x 4 covariance.
@@ -146,7 +146,7 @@ Hu_2021_glucoseMinimal <- function() {
     # Correlations from the Table 3 footnote: GEZI-SI -0.14, GEZI-p2 0.77,
     # GEZI-V -0.07 (printed as a second 'GEZI and p2'), SI-p2 -0.05,
     # SI-V 0.14, p2-V -0.31; covariance = r * SD_i * SD_j.
-    etalgezi + etalsi + etalp2 + etalvc ~ c(
+    etalgezi + etalinsulin_sensitivity + etalp2 + etalvc ~ c(
       0.212521,
       -0.0540845, 0.702244,
       0.159382, -0.0188131, 0.201601,
@@ -165,15 +165,15 @@ Hu_2021_glucoseMinimal <- function() {
     # Individual parameters: covariate model on the typical value, log-normal
     # IIV around it (Hu 2021 Results / Discussion equations).
     gezi <- exp(lgezi + etalgezi) * (1 + cov_diab_gezi * DIS_DIAB)
-    si <- exp(lsi + etalsi) *
-      (1 + cov_diab_si * DIS_DIAB) *
-      (1 + cov_ivgttim_si * IVGTT_INSULIN_MODIFIED) *
-      (BMI / 25.3)^cov_bmi_si
+    insulin_sensitivity <- exp(linsulin_sensitivity + etalinsulin_sensitivity) *
+      (1 + cov_diab_insulin_sensitivity * DIS_DIAB) *
+      (1 + cov_ivgttim_insulin_sensitivity * IVGTT_INSULIN_MODIFIED) *
+      (BMI / 25.3)^cov_bmi_insulin_sensitivity
     p2 <- exp(lp2 + etalp2)
     vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
 
     # Basal remote insulin action Xbasal = SI * Ibasal (Hu 2021 Eq. 2 initial condition).
-    xbasal <- si * INS_BL
+    xbasal <- insulin_sensitivity * INS_BL
 
     # Hu 2021 Eqs. 1-2, with glucose carried as an amount (mmol) so the
     # IVGTT bolus is an ordinary dose:
@@ -183,7 +183,7 @@ Hu_2021_glucoseMinimal <- function() {
     # glucose input term carries Xbasal and the system rests at
     # G = Gbasal, X = Xbasal when I(t) = Ibasal.
     d/dt(central) <- -(gezi + insulin_action) * central + (gezi + xbasal) * FPG * vc
-    d/dt(insulin_action) <- -p2 * insulin_action + p2 * si * INS
+    d/dt(insulin_action) <- -p2 * insulin_action + p2 * insulin_sensitivity * INS
 
     central(0) <- FPG * vc
     insulin_action(0) <- xbasal

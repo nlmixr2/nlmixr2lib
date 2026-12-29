@@ -77,11 +77,11 @@ collects them in one place for review.
 | `cl_liver` (liver non-specific uptake CL) | 16.3 mL/h | Table 1, Bare LNPs column |
 | `cl_blood` (blood elimination CL) | 1.96 mL/h | Table 1, Bare LNPs column |
 | `klnp` (intracellular LNP degradation rate k_deg) | 1.00 1/h | Table 1, Bare LNPs column |
-| `slu` (lung luciferase production rate S_lung) | 2.57e5 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
-| `she` (heart luciferase production rate S_heart) | 6.70e4 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
-| `ski` (kidney luciferase production rate S_kidney) | 1.12e5 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
-| `ssp` (spleen luciferase production rate S_spleen) | 3.82e5 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
-| `sli` (liver luciferase production rate S_liver) | 8.64e5 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
+| `ksyn_lung_luciferase` (lung luciferase production rate S_lung) | 2.57e5 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
+| `ksyn_heart_luciferase` (heart luciferase production rate S_heart) | 6.70e4 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
+| `ksyn_kidney_luciferase` (kidney luciferase production rate S_kidney) | 1.12e5 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
+| `ksyn_spleen_luciferase` (spleen luciferase production rate S_spleen) | 3.82e5 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
+| `ksyn_liver_luciferase` (liver luciferase production rate S_liver) | 8.64e5 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
 | `kluc` (luciferase decay, non-liver) | 0.0940 1/h | Table 2, Bare LNPs homogenate column |
 | `kliv` (luciferase decay, liver) | 0.247 1/h | Table 2, Bare LNPs homogenate column |
 | `kdeg_mrna` (mRNA degradation rate, fixed) | 0.114 1/h | Methods text; Anderson 2011 Nucleic Acids Res ref 36 |
@@ -109,7 +109,7 @@ collects them in one place for review.
 | Blood flows | mL/h |
 | Clearances (`cl_lung`, ..., `cl_blood`) | mL/h |
 | `klnp`, `kdeg_mrna`, `kluc`, `kliv` | 1/h |
-| `slu`, `she`, ..., `sli` | LU/mg protein per ug RNA / h |
+| `ksyn_lung_luciferase`, `ksyn_heart_luciferase`, ..., `ksyn_liver_luciferase` | LU/mg protein per ug RNA / h |
 
 Doses are supplied to the `blood` compartment in ug.
 
@@ -319,11 +319,11 @@ mod_igg <- mod |>
     lcl_blood = log(5.32),
     lklnp  = log(1.21),
     # BLI-assay luciferase parameters (different units than homogenate)
-    lslu   = log(1.31e8),
-    lshe   = log(5.73e7),
-    lski   = log(6.74e6),
-    lssp   = log(6.74e7),
-    lsli   = log(1.20e9),
+    lksyn_lung_luciferase   = log(1.31e8),
+    lksyn_heart_luciferase   = log(5.73e7),
+    lksyn_kidney_luciferase   = log(6.74e6),
+    lksyn_spleen_luciferase   = log(6.74e7),
+    lksyn_liver_luciferase   = log(1.20e9),
     lkluc  = log(0.250),
     lkliv  = log(0.258)
   )
@@ -376,7 +376,7 @@ production rates `S_RI,or` are estimated separately.
   numerical magnitudes and decay rate constants
   (`kluc` = 0.0940 vs 0.250 1/h; `kliv` = 0.247 vs 0.258 1/h). The
   packaged file uses the homogenate-assay values. To switch to BLI,
-  override `lslu` through `lsli`, `lkluc`, and `lkliv` per Table 2.
+  override `lksyn_lung_luciferase` through `lksyn_liver_luciferase`, `lkluc`, and `lkliv` per Table 2.
 * **mRNA degradation rate (`kdeg_mrna`) is fixed.** The paper's Methods
   section sources `kRNA = 0.114 1/h` from prior in vitro work
   (Anderson et al. 2011 *Nucleic Acids Res* 39:9329-9338, reference

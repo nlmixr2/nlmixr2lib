@@ -37,7 +37,7 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
     "alpha_p",
     "area_well",
     "beta_a",
-    "delta_p",
+    "slope_paclitaxel_popmax",
     "eta_a",
     "gamma_p",
     "her2_exp",
@@ -114,7 +114,7 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
     beta_a <- 8.78
     label("Trastuzumab HER2 binding rate beta_A, scaled by 1e-19 in ODE (1/day)") # Table 2 & Table S.3 median (25 ug/mL; range 6.62-9.26)
 
-    delta_p <- 23
+    slope_paclitaxel_popmax <- 23
     label("Carrying capacity reduction per internalized paclitaxel delta_P (1/pmol)") # Table 2 median (0.23 x 10^2; Table S.2 range 0.04e2-1.36e2)
 
     gamma_p <- 6.35
@@ -180,7 +180,7 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
     # Effective carrying capacity in cells; floored at 1 cell if negative
     # (rhsinvitro.m line 99). Gated by (time >= t_start_p) because Pi = 0 prior
     # to paclitaxel administration.
-    pi_effect <- (time >= t_start_p) * delta_p *
+    pi_effect <- (time >= t_start_p) * slope_paclitaxel_popmax *
       (exp(-gamma_p * (time - (t_delay_p + t_start_p - 1))) + syn) *
       internalized_paclitaxel
     pi_adjust_raw <- (theta_cc - pi_effect) * cell_num_convert

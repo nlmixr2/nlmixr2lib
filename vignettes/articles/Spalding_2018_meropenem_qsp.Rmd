@@ -98,7 +98,7 @@ trace_tbl <- tibble::tribble(
   "rho_tilde", "rho_bind", "2.9e-3", "8.2e-3", "ug/(mL*OD*min)", "Table 2, Table 3 (LHS-selected)",
   "T50", "ec50_transition", "0.47", "0.47", "ug/mL", "Table 3, Eqs 2-3, Methods prose*",
   "A50", "a50", "0.13", "0.13", "ug/mL", "Table 3, Eqs 2, 4, Methods prose*",
-  "H0 (A0 = 2 ug/mL)", "h0", "0.23", "0.22", "OD", "Table 4 (0.17 at A0 = 0 in Eq 10)",
+  "H0 (A0 = 2 ug/mL)", "bact_rod0", "0.23", "0.22", "OD", "Table 4 (0.17 at A0 = 0 in Eq 10)",
   "N(0)", "n0", "fixed(1)", "fixed(1)", "fraction", "Eq 6 (by definition)",
   "dH/dt", "d/dt(bact_rod)", "ODE", "ODE", "OD/min", "Eq 2",
   "dS/dt", "d/dt(bact_spherical)", "ODE", "ODE", "OD/min", "Eq 3",
@@ -181,7 +181,7 @@ solve_arm <- function(mod, a0, times, params = NULL) {
 }
 
 # 1. Trivial bacteria-free steady state (H0 = 0, A0 = 0): N stays at 1, H = S = A = 0
-s_zero <- solve_arm(mod_elim, a0 = 0, times = seq(0, 5000, by = 500), params = c(h0 = 0))
+s_zero <- solve_arm(mod_elim, a0 = 0, times = seq(0, 5000, by = 500), params = c(bact_rod0 = 0))
 stopifnot(max(abs(s_zero$bact_rod)) < 1e-12)
 stopifnot(max(abs(s_zero$bact_spherical)) < 1e-12)
 stopifnot(max(abs(s_zero$meropenem)) < 1e-12)
@@ -189,13 +189,13 @@ stopifnot(max(abs(s_zero$nutrient - 1)) < 1e-12)
 
 # 2. Pure natural rod death (N0 = 0, A0 = 0): H(t) = H0 * exp(-phi_rod * t)
 t_check <- seq(0, 5000, by = 250)
-s_death <- solve_arm(mod_elim, a0 = 0, times = t_check, params = c(n0 = 0, h0 = 0.23))
+s_death <- solve_arm(mod_elim, a0 = 0, times = t_check, params = c(n0 = 0, bact_rod0 = 0.23))
 h_exact <- 0.23 * exp(-7.8e-6 * t_check)
 death_rel_err <- max(abs(s_death$bact_rod / h_exact - 1))
 stopifnot(death_rel_err < 1e-8)
 
 # 3. Pure first-order antibiotic decay (H0 = 0, A0 = 2, Theta2): A(t) = 2 * exp(-alpha * t)
-s_abx <- solve_arm(mod_recov, a0 = 2, times = t_check, params = c(h0 = 0))
+s_abx <- solve_arm(mod_recov, a0 = 2, times = t_check, params = c(bact_rod0 = 0))
 a_exact <- 2 * exp(-5.5e-6 * t_check)
 abx_rel_err <- max(abs(s_abx$meropenem / a_exact - 1))
 stopifnot(abx_rel_err < 1e-8)
@@ -205,7 +205,7 @@ s_cons <- solve_arm(
   mod_elim,
   a0 = 2,
   times = seq(0, 2000, by = 100),
-  params = c(n0 = 0, phi_rod = 0, psi_sph = 0, rho_kill = 0, h0 = 0.23)
+  params = c(n0 = 0, phi_rod = 0, psi_sph = 0, rho_kill = 0, bact_rod0 = 0.23)
 )
 cons_err <- max(abs((s_cons$bact_rod + s_cons$bact_spherical) - 0.23))
 stopifnot(cons_err < 1e-9)
@@ -214,7 +214,7 @@ stopifnot(cons_err < 1e-9)
 #    Paper Table 3 reports 0.069 (Theta1) and 0.37 (Theta2).
 s_t3_elim <- solve_arm(mod_elim, a0 = 2, times = c(0, 5000))
 s_t3_recov_22 <- solve_arm(mod_recov, a0 = 2, times = c(0, 5000))
-s_t3_recov_23 <- solve_arm(mod_recov, a0 = 2, times = c(0, 5000), params = c(h0 = 0.23))
+s_t3_recov_23 <- solve_arm(mod_recov, a0 = 2, times = c(0, 5000), params = c(bact_rod0 = 0.23))
 
 od5000_elim <- s_t3_elim$od[s_t3_elim$time == 5000]
 od5000_recov_22 <- s_t3_recov_22$od[s_t3_recov_22$time == 5000]
@@ -247,7 +247,7 @@ cells remain identically zero and total OD plateaus near 0.736 by 1350 min,
 matching Figure 3 of Spalding et al. (2018).
 
 ```{r figure-3}
-s_fig3 <- solve_arm(mod_elim, a0 = 0, times = seq(0, 1350, by = 10), params = c(h0 = 0.17))
+s_fig3 <- solve_arm(mod_elim, a0 = 0, times = seq(0, 1350, by = 10), params = c(bact_rod0 = 0.17))
 stopifnot(max(abs(s_fig3$bact_spherical)) < 1e-12)
 stopifnot(abs(tail(s_fig3$od, 1) - 0.736) < 0.005)
 
@@ -284,9 +284,9 @@ tab4 <- tibble::tribble(
 t_fig4 <- seq(0, 1320, by = 15)
 fig4_df <- dplyr::bind_rows(lapply(seq_len(nrow(tab4)), function(i) {
   a0_i <- tab4$a0[i]
-  d1 <- solve_arm(mod_elim, a0 = a0_i, times = t_fig4, params = c(h0 = tab4$h0_elim[i])) |>
+  d1 <- solve_arm(mod_elim, a0 = a0_i, times = t_fig4, params = c(bact_rod0 = tab4$h0_elim[i])) |>
     dplyr::mutate(set = "Theta1 (elimination)", conc_label = paste0(a0_i, " ug/mL"))
-  d2 <- solve_arm(mod_recov, a0 = a0_i, times = t_fig4, params = c(h0 = tab4$h0_recov[i])) |>
+  d2 <- solve_arm(mod_recov, a0 = a0_i, times = t_fig4, params = c(bact_rod0 = tab4$h0_recov[i])) |>
     dplyr::mutate(set = "Theta2 (recovery)", conc_label = paste0(a0_i, " ug/mL"))
   dplyr::bind_rows(d1, d2)
 })) |>
@@ -324,9 +324,9 @@ to revert to rod-shaped cells and regrow (`OD(5000) = 0.364` at `H0 = 0.22`,
 
 ```{r figure-5}
 t_long <- seq(0, 15000, by = 50)
-s5_elim <- solve_arm(mod_elim, a0 = 2, times = t_long, params = c(h0 = 0.23)) |>
+s5_elim <- solve_arm(mod_elim, a0 = 2, times = t_long, params = c(bact_rod0 = 0.23)) |>
   dplyr::mutate(set = "Theta1 (elimination)")
-s5_recov <- solve_arm(mod_recov, a0 = 2, times = t_long, params = c(h0 = 0.23)) |>
+s5_recov <- solve_arm(mod_recov, a0 = 2, times = t_long, params = c(bact_rod0 = 0.23)) |>
   dplyr::mutate(set = "Theta2 (recovery)")
 fig5_df <- dplyr::bind_rows(s5_elim, s5_recov)
 
@@ -347,9 +347,9 @@ ggplot(fig5_df, aes(x = time, y = od)) +
 ```
 
 ```{r figure-6, fig.height = 5.5}
-s6_elim <- solve_arm(mod_elim, a0 = 2, times = t_long, params = c(h0 = 0.23)) |>
+s6_elim <- solve_arm(mod_elim, a0 = 2, times = t_long, params = c(bact_rod0 = 0.23)) |>
   dplyr::mutate(set = "Theta1 (elimination)")
-s6_recov <- solve_arm(mod_recov, a0 = 2, times = t_long, params = c(h0 = 0.22)) |>
+s6_recov <- solve_arm(mod_recov, a0 = 2, times = t_long, params = c(bact_rod0 = 0.22)) |>
   dplyr::mutate(set = "Theta2 (recovery)")
 
 fig6_df <- dplyr::bind_rows(s6_elim, s6_recov) |>
@@ -423,9 +423,9 @@ microscopy_tab5 <- tibble::tribble(
 
 t_fig9 <- seq(0, 3000, by = 20)
 fig9_df <- dplyr::bind_rows(lapply(c(0, 0.5, 2), function(a0_i) {
-  d1 <- solve_arm(mod_elim, a0 = a0_i, times = t_fig9, params = c(h0 = 0.23)) |>
+  d1 <- solve_arm(mod_elim, a0 = a0_i, times = t_fig9, params = c(bact_rod0 = 0.23)) |>
     dplyr::mutate(set = "Theta1 (elimination)", a0 = a0_i)
-  d2 <- solve_arm(mod_recov, a0 = a0_i, times = t_fig9, params = c(h0 = 0.22)) |>
+  d2 <- solve_arm(mod_recov, a0 = a0_i, times = t_fig9, params = c(bact_rod0 = 0.22)) |>
     dplyr::mutate(set = "Theta2 (recovery)", a0 = a0_i)
   dplyr::bind_rows(d1, d2)
 })) |>
@@ -498,7 +498,7 @@ sweep_specs <- list(
 fig10_df <- dplyr::bind_rows(lapply(sweep_specs, function(sp) {
   dplyr::bind_rows(lapply(c(2, 10), function(a0_i) {
     dplyr::bind_rows(lapply(seq_along(sp$vals), function(k) {
-      p_override <- c(h0 = 0.24)
+      p_override <- c(bact_rod0 = 0.24)
       p_override[sp$param] <- sp$vals[k]
       solve_arm(mod_recov, a0 = a0_i, times = t_fig10, params = p_override) |>
         dplyr::mutate(
@@ -511,7 +511,7 @@ fig10_df <- dplyr::bind_rows(lapply(sweep_specs, function(sp) {
 }))
 
 # Verify the key therapeutic prediction of Fig 10(e): psi_sph = 0.01 /min drives OD < 1e-3 by 4000 min at 2 ug/mL
-s10_amp <- solve_arm(mod_recov, a0 = 2, times = c(0, 4000), params = c(h0 = 0.24, psi_sph = 0.01))
+s10_amp <- solve_arm(mod_recov, a0 = 2, times = c(0, 4000), params = c(bact_rod0 = 0.24, psi_sph = 0.01))
 stopifnot(s10_amp$od[s10_amp$time == 4000] < 1e-3)
 
 ggplot(fig10_df, aes(x = time, y = od, color = val_rank, linetype = val_rank)) +

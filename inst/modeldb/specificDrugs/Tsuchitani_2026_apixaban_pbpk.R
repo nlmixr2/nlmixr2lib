@@ -258,7 +258,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     label("Michaelis constant for hepatic basolateral active uptake (umol/L)")                                    # Data S1 KmUptake=100 (inactive: vmax_uptake is 0)
     vmax_uptake <- fixed(0)
     label("Maximum velocity of hepatic basolateral active uptake (umol/h)")                                       # Data S1 VmaxUptake = 0; apixaban is not an OATP1B1/3 substrate (Methods 2.1)
-    rb <- fixed(1.09)
+    bpr <- fixed(1.09)
     label("Blood-to-plasma concentration ratio (unitless)")                                                       # Table S4 Rb = 1.09; Data S1 Rb=1.09
     fu_p <- fixed(0.131)
     label("Unbound fraction in plasma (unitless)")                                                                # Table S4 fp = 0.131; Data S1 fp=0.131
@@ -464,7 +464,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     #    (CL_Pgp + CL_CYP). Inverting those three relations gives the
     #    three assignments below, which is exactly what Data S1 codes.
     # -----------------------------------------------------------------
-    fu_b <- fu_p / rb                                     # Data S1 fb=fp/Rb; Table S4 fb = 0.12
+    fu_b <- fu_p / bpr                                     # Data S1 fb=fp/Rb; Table S4 fb = 0.12
     ps_dif_inf <- clint_hepatic_overall / beta_hep                   # Data S1 PSdifinf = CLintall / Beta
     ps_dif_eff <- clint_hepatic_overall / beta_hep                   # Data S1 PSdifeff = CLintall / Beta
     vmax_pgp <- km_pgp * f_bile / (1 - beta_hep) * clint_hepatic_overall         # Data S1 VmaxPgp
@@ -737,7 +737,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     #    that a clinical assay would report.
     # -----------------------------------------------------------------
     Cc <- central
-    Cp <- central / rb
+    Cp <- central / bpr
     met_total <- a_metab_gut + a_metab_liver              # Data S1 met_total = y30 + y32
     Cc ~ prop(propSd)
   })

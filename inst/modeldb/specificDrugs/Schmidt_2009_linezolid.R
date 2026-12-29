@@ -128,7 +128,7 @@ Schmidt_2009_linezolid <- function() {
     # Initial fraction of the inoculum in the susceptible pool F (the
     # rest 1-F seeds the persister pool). Logit-transformed to keep F in
     # (0,1) at simulation time.
-    logitf <- log(0.83 / (1 - 0.83)); label("Logit-transformed initial susceptible fraction F; F=0.83 (unitless)") # Table 1: F = 0.83 +/- 0.023
+    logitfsen <- log(0.83 / (1 - 0.83)); label("Logit-transformed initial susceptible fraction F; F=0.83 (unitless)") # Table 1: F = 0.83 +/- 0.023
 
     # First-order antibiotic loss from the MHB medium. Linezolid was
     # experimentally stable over 24 h (Results 'Drug stability' /
@@ -182,7 +182,7 @@ Schmidt_2009_linezolid <- function() {
     dks   <- exp(ldks  + etaldks)
     ksp   <- exp(lksp)
     kd    <- exp(lkd)
-    fsusc <- expit(logitf)   # back-transform logit -> initial susceptible fraction
+    fsusc <- expit(logitfsen)   # back-transform logit -> initial susceptible fraction
     ninit <- exp(lninit)
 
     # ---- Time-varying turn-on terms for growth and killing ----

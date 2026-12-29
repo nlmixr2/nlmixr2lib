@@ -34,7 +34,7 @@ Katz_2015_xenon_pbpk <- function() {
   )
   vignette <- "Katz_2015_inert_gas_pbpk"
   paper_specific_parameters <- c(
-    "av",
+    "ventilation_alveolar",
     "pct_dose",
     "ptotal",
     "rgas",
@@ -181,7 +181,7 @@ Katz_2015_xenon_pbpk <- function() {
     label("Body weight (kg)") # Table 1 Body Weight Human = 70
     qc <- fixed(6.0)
     label("Cardiac output (L/min)") # Table 1 Cardiac Output Human = 6.0
-    av <- fixed(4.875)
+    ventilation_alveolar <- fixed(4.875)
     label("Alveolar ventilation (L/min)") # Table 1 Alveolar Ventilation Human = 4.875
 
     # Perfusion as a fraction of cardiac output (Table 1).
@@ -281,8 +281,8 @@ Katz_2015_xenon_pbpk <- function() {
     # 90/10 exhaled-gas mixing (0.9 on the alveolar inflow); both are stated
     # in Methods, not fitted.
     # ==================================================================
-    carterial <- 0.9 * ((0.9 * av * cinhaled) + (qc * cvenous)) /
-      (qc + 0.9 * av / pc_blood_gas) + 0.1 * cvenous # Eq. 1
+    carterial <- 0.9 * ((0.9 * ventilation_alveolar * cinhaled) + (qc * cvenous)) /
+      (qc + 0.9 * ventilation_alveolar / pc_blood_gas) + 0.1 * cvenous # Eq. 1
 
     # ==================================================================
     # Perfusion-limited tissue ODEs (Eq. 4). States hold concentration.

@@ -65,6 +65,8 @@ Khera_2024_dyp688_cyno <- function() {
     notes = "Khera 2024 Methods 'Preclinical in vivo study design' (the text describes male animals and also compares males and females). Intensive sampling after the first (Day 1) and sixth (Day 71) doses: pre-dose and 1, 6, 24, 72, 168 and 336 h. Monolix 2020R1 output in the Supplementary Material: 20 animals, 280 observations each of conjugated active payload, conjugated inactive payload and total antibody, 120 doses. Total antibody by sequential sandwich ELISA in serum (LLOQ 0.144 ug/mL); conjugated active and inactive payload by papain-release LC-MS/MS assay in plasma."
   )
 
+  paper_specific_parameters <- c("f_inactive_adc")
+
   ini({
     # Structural parameters: Khera 2024 Table 2, as printed to full
     # precision in the Supplementary Material Monolix output ('NHP PK model
@@ -80,7 +82,7 @@ Khera_2024_dyp688_cyno <- function() {
     lvc <- log(0.0829)
     label("Plasma volume of distribution Vc (L)") # Supplement Monolix output V_pop = 0.0829; Table 2 0.083 (RSE 4.83%)
 
-    fr <- fixed(0.01)
+    f_inactive_adc <- fixed(0.01)
     label("Fraction of inactive ADC in the dose fr (fraction)") # Table 2 footnote: 'Fraction of inactive ADC in dose (fr) vial assumed to 1%'; Monolix output fr_pop = 0.01 (no SE)
     xfr <- fixed(0.99)
     label("Fraction of the inactive dose fraction carried as ADC with no active payload xfr (fraction)") # Supplement Monolix output xfr_pop = 0.99 (no SE)
@@ -117,9 +119,9 @@ Khera_2024_dyp688_cyno <- function() {
     d/dt(dar1_peripheral1) <- k12 * dar1_central - k21 * dar1_peripheral1 + 2 * kdec * dar2_peripheral1 - kdec * dar1_peripheral1
     d/dt(dar0_peripheral1) <- k12 * dar0_central - k21 * dar0_peripheral1 + kdec * dar1_peripheral1
 
-    f(dar2_central) <- 1 - fr
-    f(dar1_central) <- (1 - xfr) * fr
-    f(dar0_central) <- xfr * fr
+    f(dar2_central) <- 1 - f_inactive_adc
+    f(dar1_central) <- (1 - xfr) * f_inactive_adc
+    f(dar0_central) <- xfr * f_inactive_adc
 
     # Concentrations in nM: states in nmol, vc in L.
     c_dar2 <- dar2_central / vc

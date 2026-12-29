@@ -75,7 +75,7 @@ the unprinted Day 0 initial tumor volume (`tv0 = 15 uL`).
 | `kLN` | `279` | estimated (8%) | `cells/day` | Table 1 (`kLN`) |
 | `lsl` | `log(8.89)` | estimated (13%) | `unitless` | Table 1 (`SL = 8.89`) |
 | `etalsl` | `0.484416` (`0.696^2`) | estimated (10%) | variance on `log(SL)` | Table 1 (`Omega_SL = 0.696` SD), Supplement Eq 21 |
-| `kpro` | `3.0` | fixed | `1/day` | Table 1 (`kpro`, ref 42) |
+| `k_proliferation_nteff` | `3.0` | fixed | `1/day` | Table 1 (`k_proliferation_nteff`, ref 42) |
 | `kdif` | `3.2` | fixed | `1/day` | Table 1 (`kdif`, assumed, ref 43) |
 | `kel_nTeff` | `0.2` | fixed | `1/day` | Table 1 (`kel`, ref 42) |
 | `kapo` | `2.0` | fixed | `1/day` | Table 1 (`kapo`, ref 42) |

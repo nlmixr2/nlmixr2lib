@@ -67,7 +67,7 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     "xi_nk_tumour"
   )
   paper_specific_parameters <- c(
-    "av",
+    "avidity_factor",
     "kinup",
     "koff_il2v",
     "koff_pd1",
@@ -150,7 +150,7 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     label("On-rate of a single-arm PD-1 binding event (1/nM/s)")
     kon_il2v <- c(0, 1.12e-4) # Table S2: konI = 1.12e-4 1/nM/s, 'Fit using in-vitro data'
     label("On-rate of IL-2v binding (1/nM/s)")
-    av <- c(0, 0.0139) # Table S2: Av = 0.0139 (unitless), 'Fit using in-vitro data'
+    avidity_factor <- c(0, 0.0139) # Table S2: Av = 0.0139 (unitless), 'Fit using in-vitro data'
     label("Geometric avidity modulation factor (unitless)")
     v_blood <- c(0, 2.39) # Table S2: Vblood = 2.39 L, 'Fit using clinical data'
     label("Volume of distribution in blood (L)")
@@ -242,12 +242,12 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     # konPeffP = Av*APP*konP (second PD-1 given PD-1 bound);
     # konIeffP = Av*API*konP (PD-1 given IL-2v bound);
     # konPeffI = Av*API*konI (IL-2v given PD-1 bound).
-    konPeffP_blood <- av * APP_blood * konPh
-    konIeffP_blood <- av * API_blood * konPh
-    konPeffI_blood <- av * API_blood * konIh
-    konPeffP_tum <- av * APP_tum * konPh
-    konIeffP_tum <- av * API_tum * konPh
-    konPeffI_tum <- av * API_tum * konIh
+    konPeffP_blood <- avidity_factor * APP_blood * konPh
+    konIeffP_blood <- avidity_factor * API_blood * konPh
+    konPeffI_blood <- avidity_factor * API_blood * konIh
+    konPeffP_tum <- avidity_factor * APP_tum * konPh
+    konIeffP_tum <- avidity_factor * API_tum * konPh
+    konPeffI_tum <- avidity_factor * API_tum * konIh
 
     # ---- molar receptor baselines (Eq. 1: receptors/cell * cells/L / NA,
     # expressed in nM so * 1e9 mol->nmol) ----

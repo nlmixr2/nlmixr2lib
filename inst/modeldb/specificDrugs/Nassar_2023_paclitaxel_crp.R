@@ -105,7 +105,7 @@ Nassar_2023_paclitaxel_crp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "lkgl",
+    "ltumor_lin_growth",
     "lres"
   )
 
@@ -142,7 +142,7 @@ Nassar_2023_paclitaxel_crp <- function() {
     # Tumor size model (Supplementary Section S1a, Equation 1). The population
     # values are those of Ojara 2023 (Table S4 'population parameters'); the
     # coupled CRP fit held them fixed and used individual estimates.
-    lkgl <- fixed(log(1.03e-3)); label("Linear net tumor growth rate kgrowth (mm/h)") # Table S4: kgrowth = 1.03e-4 cm/h (RSE 43.2%) = 1.03e-3 mm/h
+    ltumor_lin_growth <- fixed(log(1.03e-3)); label("Linear net tumor growth rate kgrowth (mm/h)") # Table S4: kgrowth = 1.03e-4 cm/h (RSE 43.2%) = 1.03e-3 mm/h
     lkkill <- fixed(log(2.30e-5)); label("Paclitaxel AUCcycle-driven tumor decay rate constant at t = 0, beta (1/(umol*h/L)/h)") # Table S4: beta = 2.30e-5 (umol/L*h)^-1 h^-1 (RSE 12.8%); Results 2.30e-5
     lres <- fixed(log(8.75e-4)); label("Rate constant of the exponential decline of the drug effect, lambda (1/h)") # Table S4: lambda = 8.75e-4 1/h (RSE 15.4%); Results 0.021 1/day
 
@@ -150,7 +150,7 @@ Nassar_2023_paclitaxel_crp <- function() {
     # paper (Table 2 footnote j: '100' CV% fixed is the device that scales each
     # individual estimate by its own uncertainty); carried from the upstream
     # Ojara 2023 model (Ojara_2023_paclitaxel_tgi, Table 1 there).
-    etalkgl ~ fixed(1.3689) # Ojara 2023 Table 1 (via Ojara_2023_paclitaxel_tgi): IIV kgrowth CV 117% -> 1.17^2
+    etaltumor_lin_growth ~ fixed(1.3689) # Ojara 2023 Table 1 (via Ojara_2023_paclitaxel_tgi): IIV kgrowth CV 117% -> 1.17^2
     etalkkill ~ fixed(0.744769) # Ojara 2023 Table 1 (via Ojara_2023_paclitaxel_tgi): IIV beta CV 86.3% -> 0.863^2
     etalres ~ fixed(0.290521) # Ojara 2023 Table 1 (via Ojara_2023_paclitaxel_tgi): IIV lambda CV 53.9% -> 0.539^2
 
@@ -175,14 +175,14 @@ Nassar_2023_paclitaxel_crp <- function() {
   })
 
   model({
-    kgl <- exp(lkgl + etalkgl)
+    tumor_lin_growth <- exp(ltumor_lin_growth + etaltumor_lin_growth)
     kkill <- exp(lkkill + etalkkill)
     res <- exp(lres + etalres)
 
     # Supplementary Equation 1: linear growth minus first-order decay; the
     # decay per unit AUCcycle declines exponentially from the first dose.
     tumor_size(0) <- TUMSZ
-    d/dt(tumor_size) <- kgl - kkill * exp(-res * t) * AUC_PTX * tumor_size
+    d/dt(tumor_size) <- tumor_lin_growth - kkill * exp(-res * t) * AUC_PTX * tumor_size
 
     # Supplementary Equation 5 without the baseline tumor size term, which the
     # coupled model removed in favour of the longitudinal tumor size ratio.

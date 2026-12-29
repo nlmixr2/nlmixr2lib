@@ -21,7 +21,7 @@ Parhiz_2024_mRNALNP <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lslu")
+  paper_specific_parameters <- c("lksyn_lung_luciferase")
 
   compartmentData <- list(
     blood = list(analyte = "mRNA-LNP complex", units = "ug", specimen = "whole blood", verified = FALSE),
@@ -79,11 +79,11 @@ Parhiz_2024_mRNALNP <- function() {
 
     # === Estimated PD (luciferase expression) parameters ===
     # Bare LNP, homogenate-assay column of Table 2.
-    lslu    <- log(2.57e5); label("Lung luciferase production rate S_lung; LU per mg protein per ug RNA per h (1/(mg*ug*h))")    # Table 2, Bare LNPs homogenate
-    lshe    <- log(6.70e4); label("Heart luciferase production rate S_heart; LU per mg protein per ug RNA per h (1/(mg*ug*h))")  # Table 2, Bare LNPs homogenate
-    lski    <- log(1.12e5); label("Kidney luciferase production rate S_kidney; LU per mg protein per ug RNA per h (1/(mg*ug*h))")# Table 2, Bare LNPs homogenate
-    lssp    <- log(3.82e5); label("Spleen luciferase production rate S_spleen; LU per mg protein per ug RNA per h (1/(mg*ug*h))")# Table 2, Bare LNPs homogenate
-    lsli    <- log(8.64e5); label("Liver luciferase production rate S_liver; LU per mg protein per ug RNA per h (1/(mg*ug*h))")  # Table 2, Bare LNPs homogenate
+    lksyn_lung_luciferase    <- log(2.57e5); label("Lung luciferase production rate S_lung; LU per mg protein per ug RNA per h (1/(mg*ug*h))")    # Table 2, Bare LNPs homogenate
+    lksyn_heart_luciferase    <- log(6.70e4); label("Heart luciferase production rate S_heart; LU per mg protein per ug RNA per h (1/(mg*ug*h))")  # Table 2, Bare LNPs homogenate
+    lksyn_kidney_luciferase    <- log(1.12e5); label("Kidney luciferase production rate S_kidney; LU per mg protein per ug RNA per h (1/(mg*ug*h))")# Table 2, Bare LNPs homogenate
+    lksyn_spleen_luciferase    <- log(3.82e5); label("Spleen luciferase production rate S_spleen; LU per mg protein per ug RNA per h (1/(mg*ug*h))")# Table 2, Bare LNPs homogenate
+    lksyn_liver_luciferase    <- log(8.64e5); label("Liver luciferase production rate S_liver; LU per mg protein per ug RNA per h (1/(mg*ug*h))")  # Table 2, Bare LNPs homogenate
     lkluc   <- log(0.0940); label("Luciferase signal decay rate k_luc, non-liver tissues (1/h)")             # Table 2, Bare LNPs homogenate
     lkliv   <- log(0.247);  label("Luciferase signal decay rate k_luc,liver, liver only (1/h)")              # Table 2, Bare LNPs homogenate
 
@@ -103,11 +103,11 @@ Parhiz_2024_mRNALNP <- function() {
     cl_liver <- exp(lcl_liver)
     cl_blood <- exp(lcl_blood)
     klnp  <- exp(lklnp)
-    slu   <- exp(lslu)
-    she   <- exp(lshe)
-    ski   <- exp(lski)
-    ssp   <- exp(lssp)
-    sli   <- exp(lsli)
+    ksyn_lung_luciferase   <- exp(lksyn_lung_luciferase)
+    ksyn_heart_luciferase   <- exp(lksyn_heart_luciferase)
+    ksyn_kidney_luciferase   <- exp(lksyn_kidney_luciferase)
+    ksyn_spleen_luciferase   <- exp(lksyn_spleen_luciferase)
+    ksyn_liver_luciferase   <- exp(lksyn_liver_luciferase)
     kluc  <- exp(lkluc)
     kliv  <- exp(lkliv)
     kdeg_mrna  <- exp(lkdeg_mrna)
@@ -190,24 +190,24 @@ Parhiz_2024_mRNALNP <- function() {
     # XP(15), XP(20) for lung and analogous indices for the other tissues.
     d/dt(int_lung)  <- cl_lung * cv_lu - klnp * int_lung
     d/dt(mrna_lung) <- klnp * int_lung - kdeg_mrna * mrna_lung
-    d/dt(luc_lung)  <- slu * mrna_lung - kluc * luc_lung
+    d/dt(luc_lung)  <- ksyn_lung_luciferase * mrna_lung - kluc * luc_lung
 
     d/dt(int_heart)  <- cl_heart * cv_he - klnp * int_heart
     d/dt(mrna_heart) <- klnp * int_heart - kdeg_mrna * mrna_heart
-    d/dt(luc_heart)  <- she * mrna_heart - kluc * luc_heart
+    d/dt(luc_heart)  <- ksyn_heart_luciferase * mrna_heart - kluc * luc_heart
 
     d/dt(int_kidney)  <- cl_kidney * cv_ki - klnp * int_kidney
     d/dt(mrna_kidney) <- klnp * int_kidney - kdeg_mrna * mrna_kidney
-    d/dt(luc_kidney)  <- ski * mrna_kidney - kluc * luc_kidney
+    d/dt(luc_kidney)  <- ksyn_kidney_luciferase * mrna_kidney - kluc * luc_kidney
 
     d/dt(int_spleen)  <- cl_spleen * cv_sp - klnp * int_spleen
     d/dt(mrna_spleen) <- klnp * int_spleen - kdeg_mrna * mrna_spleen
-    d/dt(luc_spleen)  <- ssp * mrna_spleen - kluc * luc_spleen
+    d/dt(luc_spleen)  <- ksyn_spleen_luciferase * mrna_spleen - kluc * luc_spleen
 
     # Liver uses kliv (separate luciferase decay constant per Table 2).
     d/dt(int_liver)  <- cl_liver * cv_li - klnp * int_liver
     d/dt(mrna_liver) <- klnp * int_liver - kdeg_mrna * mrna_liver
-    d/dt(luc_liver)  <- sli * mrna_liver - kliv * luc_liver
+    d/dt(luc_liver)  <- ksyn_liver_luciferase * mrna_liver - kliv * luc_liver
 
     # === Derived observation aliases ===
     # Blood concentration (ug/mL) -- canonical Cc observation.

@@ -7,7 +7,7 @@ LoPresti_2022_zoledronicAcid_model1_pulse <- function() {
     "lkeff_medium",
     "keff_intracellular",
     "lrho_zy",
-    "kxg",
+    "kdeg_ipp_irreducible",
     "lkxgz",
     "llambda_gz"
   )
@@ -53,7 +53,7 @@ LoPresti_2022_zoledronicAcid_model1_pulse <- function() {
     lrho_zy <- log(14.91); label("Conversion factor from medium ZA concentration to intracellular ZA content rhoZY (pmol/mg/uM)") # Table 2: rhoZY = 14.91 pmol/mgprot/uM
 
     # IPP antigen dynamics sub-model: Lo Presti 2022 Table 4, Model 1 'Pulse' column
-    kxg <- 0; label("Irreducible IPP elimination rate constant kXG (1/h)") # Table 4: kXG = 0 /h (estimated at zero)
+    kdeg_ipp_irreducible <- 0; label("Irreducible IPP elimination rate constant kXG (1/h)") # Table 4: kXG = 0 /h (estimated at zero)
     lkxgz <- log(2.391); label("ZA-suppressible IPP elimination rate constant kXGZ (1/h)") # Table 4: kXGZ = 2.391 /h
     lrbase <- log(2.704); label("Drug-free baseline intracellular IPP G0 (pmol/mg)") # Table 4: G0 = 2.704 pmol/mgprot
     llambda_gz <- log(0.377); label("Rate of exponential decay of the suppressible IPP elimination with intracellular ZA lambdaGZ (mg/pmol)") # Table 4: lambdaGZ = 0.377 /(pmol/mgprot)
@@ -71,7 +71,7 @@ LoPresti_2022_zoledronicAcid_model1_pulse <- function() {
     # Section 2.2: kG = (kXG + kXGZ) * G0 = kXGtot * G0, the production rate
     # that holds IPP at G0 in the absence of ZA (Table 4: kXGtot = 2.391 /h,
     # kG = 6.466 pmol/mgprot/h).
-    kxgtot <- kxg + kxgz
+    kxgtot <- kdeg_ipp_irreducible + kxgz
     kin <- kxgtot * rbase
 
     # Eq 1 and Eq 2. The chi_pulse * delta(t - t*) * (Y - Y*+) term of Eq 1
@@ -85,7 +85,7 @@ LoPresti_2022_zoledronicAcid_model1_pulse <- function() {
       (keff_intracellular + k_intracellular_medium) * intracellular
 
     # Eq 3: intracellular ZA suppresses the suppressible part of IPP elimination.
-    d/dt(ipp) <- kin - (kxg + kxgz * exp(-lambda_gz * intracellular)) * ipp
+    d/dt(ipp) <- kin - (kdeg_ipp_irreducible + kxgz * exp(-lambda_gz * intracellular)) * ipp
     ipp(0) <- rbase
   })
 }

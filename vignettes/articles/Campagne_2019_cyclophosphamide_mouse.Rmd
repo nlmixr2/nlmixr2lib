@@ -106,7 +106,7 @@ The table below collects them in one place for review.
 | `lclef_4ohctx` (4OH-CTX CLef) | log(3.3e-3) L/h/kg | Campagne 2019 Table 2 (4.9% RSE) |
 | `lclin_cepm` (CEPM CLin) | log(8.8e-5) L/h/kg | Campagne 2019 Table 2 (17% RSE) |
 | `lclef_cepm` (CEPM CLef) | log(1.5e-3) L/h/kg | Campagne 2019 Table 2 (7.2% RSE) |
-| `lvecf` (ECF volume, FIXED) | log(0.001) L/kg | Campagne 2019 Methods, citing Stewart 2010 (ref 26) |
+| `lv_ecf` (ECF volume, FIXED) | log(0.001) L/kg | Campagne 2019 Methods, citing Stewart 2010 (ref 26) |
 | `fu` (CTX FU, FIXED) | 0.26 | Campagne 2019 Results, "Plasma protein binding studies" (median, range 0.24-0.28) |
 | `fu_4ohctx` (4OH-CTX FU, FIXED) | 0.39 | Campagne 2019 Results (median, range 0.28-0.48) |
 | `fu_cepm` (CEPM FU, FIXED) | 0.31 | Campagne 2019 Results (median, range 0.29-0.34) |

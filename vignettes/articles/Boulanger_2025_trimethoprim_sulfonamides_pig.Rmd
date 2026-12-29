@@ -103,7 +103,7 @@ carries an in-file comment naming its origin. Collected here:
 | Individual-parameter model with IIV + IOV | -- | Methods Equation 2 |
 | Body-weight power model, normalised to 31.1 kg | -- | Methods Equation 3 |
 | `lka` / `lka_sdz` / `lka_sdmx` / `lka_smx` | 0.66 / 0.50 / 0.60 / 1.82 1/h | Table 2, `ka_TMP` / `ka_SDZ` / `ka_SDMX` / `ka_SMX` |
-| `lka2` / `lka2_sdz` (intramuscular) | 1.14 / 1.3 1/h | Table 2, `ka_TMP_IM` / `ka_SDZ_IM` |
+| `lka_depot2` / `lka_depot2_sdz` (intramuscular) | 1.14 / 1.3 1/h | Table 2, `ka_TMP_IM` / `ka_SDZ_IM` |
 | `lfdepot` / `lfdepot_sdz` / `lfdepot_sdmx` / `lfdepot_smx` | 0.58 / 0.93 / 0.68 / 0.64 | Table 2, `F_*_oral` |
 | `lfdepot2` / `lfdepot2_sdz` (intramuscular) | 0.99 / 0.99 | Table 2, `F_TMP_IM` / `F_SDZ_IM` |
 | `lcl` / `lcl_sdz` / `lcl_sdmx` / `lcl_smx` | 0.48 / 0.12 / 0.015 / 0.21 L/h/kg | Table 2, `Cl_*` |

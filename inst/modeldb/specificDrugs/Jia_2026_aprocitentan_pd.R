@@ -90,10 +90,10 @@ Jia_2026_aprocitentan_pd <- function() {
   )
 
   paper_specific_parameters <- c(
-    "lamp12_dbp",
-    "lamp12_sbp",
-    "lamp24_dbp",
-    "lamp24_sbp",
+    "lamp2_dbp",
+    "lamp2_sbp",
+    "lamp1_dbp",
+    "lamp1_sbp",
     "lamp8_dbp",
     "lamp8_sbp",
     "tacro12_dbp",
@@ -154,11 +154,11 @@ Jia_2026_aprocitentan_pd <- function() {
     # ---- Systolic blood pressure: circadian baseline --------------------
     lrbase_sbp <- log(153.5)
     label("Systolic blood-pressure mesor E0 (mmHg)") # Suppl Table 4, SBP row 'E0' = 153.5 mmHg
-    lamp24_sbp <- log(5.99581)
+    lamp1_sbp <- log(5.99581)
     label("Amplitude of the 24-hour SBP circadian harmonic (mmHg)") # Suppl Table 4, SBP row 'A24' = 5.99581
     tacro24_sbp <- -0.98409
     label("Phase shift of the 24-hour SBP circadian harmonic (h)") # Suppl Table 4, SBP row 'phi24' = -0.98409
-    lamp12_sbp <- log(4.91449)
+    lamp2_sbp <- log(4.91449)
     label("Amplitude of the 12-hour SBP circadian harmonic (mmHg)") # Suppl Table 4, SBP row 'A12' = 4.91449
     tacro12_sbp <- 0.41563
     label("Phase shift of the 12-hour SBP circadian harmonic (h)") # Suppl Table 4, SBP row 'phi12' = 0.41563
@@ -178,11 +178,11 @@ Jia_2026_aprocitentan_pd <- function() {
     # ---- Diastolic blood pressure: circadian baseline ------------------
     lrbase_dbp <- log(87.1)
     label("Diastolic blood-pressure mesor E0 (mmHg)") # Suppl Table 4, DBP row 'E0' = 87.1 mmHg
-    lamp24_dbp <- log(5.36985)
+    lamp1_dbp <- log(5.36985)
     label("Amplitude of the 24-hour DBP circadian harmonic (mmHg)") # Suppl Table 4, DBP row 'A24' = 5.36985
     tacro24_dbp <- -0.90017
     label("Phase shift of the 24-hour DBP circadian harmonic (h)") # Suppl Table 4, DBP row 'phi24' = -0.90017
-    lamp12_dbp <- log(3.57907)
+    lamp2_dbp <- log(3.57907)
     label("Amplitude of the 12-hour DBP circadian harmonic (mmHg)") # Suppl Table 4, DBP row 'A12' = 3.57907
     tacro12_dbp <- 0.40711
     label("Phase shift of the 12-hour DBP circadian harmonic (h)") # Suppl Table 4, DBP row 'phi12' = 0.40711
@@ -213,14 +213,14 @@ Jia_2026_aprocitentan_pd <- function() {
   model({
     # Back-transform the log-scale parameters.
     rbase_sbp <- exp(lrbase_sbp)
-    amp24_sbp <- exp(lamp24_sbp)
-    amp12_sbp <- exp(lamp12_sbp)
+    amp1_sbp <- exp(lamp1_sbp)
+    amp2_sbp <- exp(lamp2_sbp)
     amp8_sbp <- exp(lamp8_sbp)
     ec50_sbp <- exp(lec50_sbp)
 
     rbase_dbp <- exp(lrbase_dbp)
-    amp24_dbp <- exp(lamp24_dbp)
-    amp12_dbp <- exp(lamp12_dbp)
+    amp1_dbp <- exp(lamp1_dbp)
+    amp2_dbp <- exp(lamp2_dbp)
     amp8_dbp <- exp(lamp8_dbp)
     ec50_dbp <- exp(lec50_dbp)
 
@@ -228,13 +228,13 @@ Jia_2026_aprocitentan_pd <- function() {
     # baseline, evaluated at the wall-clock hour TCLOCK.
     ecirc_sbp <-
       rbase_sbp +
-      amp24_sbp * cos(2 * pi / 24 * (TCLOCK - tacro24_sbp)) +
-      amp12_sbp * cos(2 * pi / 12 * (TCLOCK - tacro12_sbp)) +
+      amp1_sbp * cos(2 * pi / 24 * (TCLOCK - tacro24_sbp)) +
+      amp2_sbp * cos(2 * pi / 12 * (TCLOCK - tacro12_sbp)) +
       amp8_sbp * cos(2 * pi / 8 * (TCLOCK - tacro8_sbp))
     ecirc_dbp <-
       rbase_dbp +
-      amp24_dbp * cos(2 * pi / 24 * (TCLOCK - tacro24_dbp)) +
-      amp12_dbp * cos(2 * pi / 12 * (TCLOCK - tacro12_dbp)) +
+      amp1_dbp * cos(2 * pi / 24 * (TCLOCK - tacro24_dbp)) +
+      amp2_dbp * cos(2 * pi / 12 * (TCLOCK - tacro12_dbp)) +
       amp8_dbp * cos(2 * pi / 8 * (TCLOCK - tacro8_dbp))
 
     # Jia 2026 equation 2: direct-effect sigmoid Emax of the aprocitentan

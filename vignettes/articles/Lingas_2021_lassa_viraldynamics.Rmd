@@ -93,16 +93,16 @@ tables below collect the equations and parameters in one place.
 | Parameter | Value | Source location |
 |-----------|-------|-----------------|
 | `R0` | 38.6 | Table 2 |
-| `phi` (1/day) | 0.43 | Table 2 |
+| `k_target_refractory` (1/day) | 0.43 | Table 2 |
 | `delta` (1/day) | 0.11 | Table 2 (1.1 x 10^-1) |
 | `p` (copies/cell/day) | 58600 | Table 2 (5.86 x 10^4) |
-| `theta` | 121.8 | Table 2 |
-| `mu` | 0.005 | Table 2 |
+| `ec50_refractory_immune` | 121.8 | Table 2 |
+| `f_virus_infectious` | 0.005 | Table 2 |
 | `EC50FPV` (ug/mL) | 2.89 | Table 2 |
 | `EC50RBV` (ug/mL) | 2.97 | Table 2 |
 | `kappa` (Hill, FPV) | 5 (fixed) | Table 2 / Fig 3 (best single model) |
 | `a` (1/day) | 0.05 (fixed) | Table 2 |
-| `k` (1/day) | 4 (fixed) | Table 2 |
+| `k_eclipse_infected` (1/day) | 4 (fixed) | Table 2 |
 | `c` (1/day) | 20 (fixed) | Table 2 |
 | `ct` (1/day) | 20 (fixed) | Methods (set equal to `c`) |
 | `vol` (mL) | 300 (fixed) | Table 2 |
@@ -140,7 +140,7 @@ typ <- rxode2::rxSolve(
   ),
   returnType = "data.frame"
 )
-r0_back <- with(typ[1, ], beta * mu * p * T0 / (`c` * delta))
+r0_back <- with(typ[1, ], beta * f_virus_infectious * p * T0 / (`c` * delta))
 c(beta = typ$beta[1], R0_back = r0_back)
 stopifnot(abs(r0_back / 38.6 - 1) < 1e-8)
 ```
@@ -456,7 +456,7 @@ pharmacological results directly.
   the point estimates it tabulates (Table 2) are those medians, which are used
   here. The `kappa = 1` efficacy is shown in the concentration-effect table as
   the paper's conservative scenario.
-* **Fixed parameters.** `a`, `k`, `c`, `ct` (set equal to `c`), `vol`, `T0`,
+* **Fixed parameters.** `a`, `k_eclipse_infected`, `c`, `ct` (set equal to `c`), `vol`, `T0`,
   `dF`, `D` and `kappa` were fixed for identifiability (Table 2 and Methods
   "Assumptions on fixed parameter values"); only the product `p*T0` is
   identifiable, so `T0` was fixed at 1e7 cells/mL (a liver-size proxy).

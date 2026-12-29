@@ -38,7 +38,7 @@ Rodallec_2026_docetaxel_mouse <- function() {
 
   paper_specific_parameters <- c(
     "gomp_ceiling",
-    "lkc",
+    "lkel",
     "lres",
     "lvinj",
     "t0adm"
@@ -98,7 +98,7 @@ Rodallec_2026_docetaxel_mouse <- function() {
   ini({
     # One-compartment plasma docetaxel exposure (Eq. 4). kc fixed from the
     # literature (paper reference [21]); no PK data were fitted here.
-    lkc <- fixed(log(2.24)); label("Plasma docetaxel elimination rate kc (1/day)") # Eq. 4: kc = 2.24 1/day, fixed from ref [21]
+    lkel <- fixed(log(2.24)); label("Plasma docetaxel elimination rate kc (1/day)") # Eq. 4: kc = 2.24 1/day, fixed from ref [21]
 
     # Reduced-Gompertz + Simeoni-resistance PD (Rodallec 2026 Table S3,
     # free drugs). Structural parameters lognormal (Eq. 6).
@@ -119,7 +119,7 @@ Rodallec_2026_docetaxel_mouse <- function() {
     propSd_tumor_vol <- 0.282; label("Proportional residual error on tumor volume (fraction)") # Table S3 free drugs: sigma_v = 0.282 (RSE 9.57%)
   })
   model({
-    kc <- exp(lkc)
+    kel <- exp(lkel)
     p <- exp(lp + etalp)
     drugSlope <- exp(ldrug_slope)
     res <- exp(lres + etalres)
@@ -128,7 +128,7 @@ Rodallec_2026_docetaxel_mouse <- function() {
 
     # One-compartment plasma docetaxel amount in mg/kg (Eq. 4); the dose
     # enters central and the amount is the free-drug exposure.
-    d/dt(central) <- -kc * central
+    d/dt(central) <- -kel * central
 
     # Reduced-Gompertz growth with a Simeoni damaged-cell transit chain and
     # an exponentially decaying drug effect (Eqs. 3a-3e), driven by the

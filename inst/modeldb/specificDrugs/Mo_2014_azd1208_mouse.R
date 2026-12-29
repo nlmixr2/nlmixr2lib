@@ -9,7 +9,7 @@ Mo_2014_azd1208_mouse <- function() {
   vignette <- "Mo_2014_lifespan_tgi"
   units <- list(time = "day", dosing = "mg/kg", concentration = "ng/mL")
 
-  paper_specific_parameters <- c("lkin0")
+  paper_specific_parameters <- c("lkin_tumor", "ldivision_efficiency")
 
   compartmentData <- list(
     depot = list(analyte = "AZD1208", units = "mg/kg", specimen = "administration site", verified = TRUE),
@@ -42,8 +42,8 @@ Mo_2014_azd1208_mouse <- function() {
     # Lifespan TGI parameters: Mo 2014 Table 6.
     ltd_div <- fixed(log(3)); label("Tumor cell lifespan (doubling time) T (day)") # Table 6: T = 3 day, set to the MOLM-16 in vitro doubling time
     ltd_apo <- fixed(log(1.92)); label("Apoptosis duration TA (day)") # Table 6: TA = 1.92 day, grid search
-    lp0 <- log(1.57); label("Cell division efficiency p0 (unitless)") # Table 6: p0 = 1.57
-    lkin0 <- log(27.8); label("Tumor production rate before the experiment kin0 (mm^3/day)") # Table 6: kin0 = 27.8 mm^3/day
+    ldivision_efficiency <- log(1.57); label("Cell division efficiency p0 (unitless)") # Table 6: p0 = 1.57
+    lkin_tumor <- log(27.8); label("Tumor production rate before the experiment kin0 (mm^3/day)") # Table 6: kin0 = 27.8 mm^3/day
     lemax <- log(0.159); label("Maximum drug-induced kill rate Emax; printed as unitless (1/day)") # Table 6: Emax = 0.159
     lec50 <- log(182); label("AZD1208 plasma concentration at half-maximal kill rate EC50 (ng/mL)") # Table 6: EC50 = 182 ng/mL
     lrbase_tumor <- fixed(log(170)); label("Tumor volume at the start of the experiment w0 (mm^3)") # Figure 9 caption: initial tumor volume fixed to 170 mm^3
@@ -61,8 +61,8 @@ Mo_2014_azd1208_mouse <- function() {
   model({
     td_div <- exp(ltd_div)
     td_apo <- exp(ltd_apo)
-    p0 <- exp(lp0)
-    kin0 <- exp(lkin0)
+    division_efficiency <- exp(ldivision_efficiency)
+    kin_tumor <- exp(lkin_tumor)
     emax <- exp(lemax)
     ec50 <- exp(lec50)
     rbase <- exp(lrbase_tumor)
@@ -98,7 +98,7 @@ Mo_2014_azd1208_mouse <- function() {
     # Proliferating pool (Eq. 22 with p(w) = p0), apoptotic pool (Eq. 24)
     # and the surviving fraction exp(-cumhaz) of Eq. 22
     cycling_cells(0) <- rbase
-    d/dt(cycling_cells) <- kin0 * (p0 - 1) * exp(-cumhaz) * p0^n_div - eff * cycling_cells
+    d/dt(cycling_cells) <- kin_tumor * (division_efficiency - 1) * exp(-cumhaz) * division_efficiency^n_div - eff * cycling_cells
     d/dt(damaged_cells1) <- eff * cycling_cells - eff_apo * m_apo
     d/dt(cumhaz) <- eff
 

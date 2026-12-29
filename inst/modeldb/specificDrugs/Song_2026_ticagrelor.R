@@ -77,7 +77,7 @@ Song_2026_ticagrelor <- function() {
   paper_specific_parameters <- c(
     "labsmax",
     "lam50",
-    "ltget"
+    "ltad50_ka"
   )
 
   compartmentData <- list(
@@ -141,7 +141,7 @@ Song_2026_ticagrelor <- function() {
     # ---- Time-dependent absorption (Eq 5, Table 5) -----------------------
     lka <- log(0.365); label("Basal absorption rate constant ka' (1/h)") # Table 5 ka' = 0.365 1/h
     labsmax <- log(5.48); label("Relative increment in the absorption rate constant at the absorption site Absmax (unitless)") # Table 5 Absmax = 5.48
-    ltget <- log(2.47); label("Time to the midpoint of absorption enhancement Tget (h)") # Table 5 Tget = 2.47 h
+    ltad50_ka <- log(2.47); label("Time to the midpoint of absorption enhancement Tget (h)") # Table 5 Tget = 2.47 h
     lhill_abs <- log(18.1); label("Hill coefficient of the sigmoidal absorption enhancement (unitless)") # Table 5 gamma = 18.1
 
     # ---- Direct-inhibition PD (Eq 8, Table 5) ----------------------------
@@ -162,7 +162,7 @@ Song_2026_ticagrelor <- function() {
     etalam50 ~ 0.055696 # Table 5 AM50 BSV 0.236 -> 0.236^2
     etalka ~ 0.6724 # Table 5 ka' BSV 0.82 -> 0.82^2
     etalabsmax ~ 0.014884 # Table 5 Absmax BSV 0.122 -> 0.122^2
-    etaltget ~ 0.108241 # Table 5 Tget BSV 0.329 -> 0.329^2
+    etaltad50_ka ~ 0.108241 # Table 5 Tget BSV 0.329 -> 0.329^2
     etalhill_abs ~ 0.212521 # Table 5 gamma BSV 0.461 -> 0.461^2
     etalimax ~ 0.00000001 # Table 5 Imax BSV 0.0001 -> 0.0001^2
     etalec50 ~ 0.00005055 # Table 5 IC50 BSV 0.00711 -> 0.00711^2
@@ -199,11 +199,11 @@ Song_2026_ticagrelor <- function() {
     # the time since the tablet was given.
     kabasal <- exp(lka + etalka)
     absmax <- exp(labsmax + etalabsmax)
-    tget <- exp(ltget + etaltget)
+    tad50_ka <- exp(ltad50_ka + etaltad50_ka)
     hill_abs <- exp(lhill_abs + etalhill_abs)
     tdose <- tad(depot)
     if (is.na(tdose)) tdose <- 0
-    ka <- kabasal * (1 + absmax * tdose^hill_abs / (tget^hill_abs + tdose^hill_abs))
+    ka <- kabasal * (1 + absmax * tdose^hill_abs / (tad50_ka^hill_abs + tdose^hill_abs))
 
     # Dose-normalised Michaelis-Menten tablet dissolution (Eqs 3-4). The
     # bioavailable pool is Fabs*Dose (f(depot) = fabs deposits exactly that

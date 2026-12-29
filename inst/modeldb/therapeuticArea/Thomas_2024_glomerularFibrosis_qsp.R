@@ -90,10 +90,10 @@ Thomas_2024_glomerularFibrosis_qsp <- function() {
     "n_tgf",
     "s_amc",
     "s_mcp",
-    "s_tgf",
+    "ksyn_tgfb",
     "t_glu_end",
     "t_glu_start",
-    "t_treat"
+    "t_intervention"
   )
 
   units <- list(
@@ -213,7 +213,7 @@ Thomas_2024_glomerularFibrosis_qsp <- function() {
     # ------------------------------------------------------------------
     # Mesangial cell activation: MAC -> TGF-beta -> AMC (Equations 5-6; Table 1)
     # ------------------------------------------------------------------
-    s_tgf <- 2.848606379e-7; label("Baseline TGF-beta production rate (g/(mL*day))")  # Table 1 S_TGF = 2.85e-7; ModelFitResultsFinal.mat S_TGF
+    ksyn_tgfb <- 2.848606379e-7; label("Baseline TGF-beta production rate (g/(mL*day))")  # Table 1 S_TGF = 2.85e-7; ModelFitResultsFinal.mat S_TGF
     lambda_tgf <- 133958.1242; label("Macrophage-mediated TGF-beta production rate constant (1/day)")  # Table 1 lambda_TGF = 1.34e5; ModelFitResultsFinal.mat L_TGF
     mu_tgf <- fixed(333); label("TGF-beta first-order degradation rate constant, literature value from Hao 2014 (1/day)")  # Table 1 mu_TGF = 3.33e2
     s_amc <- 2.609093543e-4; label("Baseline activated mesangial cell activation rate (g/(mL*day))")  # Table 1 S_AMC = 2.6e-4; ModelFitResultsFinal.mat S_AMC
@@ -248,7 +248,7 @@ Thomas_2024_glomerularFibrosis_qsp <- function() {
     glu_diab <- fixed(0.005094); label("Diabetic plateau blood glucose concentration, 28.3 mmol/L from published code (g/mL)")  # GlucoseInputFunc.m 28.3*180e-6 (Table 1 G2 = 5e-3)
     t_glu_start <- fixed(42); label("Start time of blood glucose linear ramp, 6 weeks (day)")  # Table 1 t1 = 6 weeks; GlucoseInputFunc.m 6*7
     t_glu_end <- fixed(112); label("End time of blood glucose linear ramp, 16 weeks (day)")  # Table 1 t2 = 16 weeks; GlucoseInputFunc.m 16*7
-    t_treat <- fixed(168); label("Treatment initiation time, 24 weeks (day)")  # Results 3.2-3.4; MainParamEstimGlomerularFibrosis.m TreatmentTime = 24 weeks
+    t_intervention <- fixed(168); label("Treatment initiation time, 24 weeks (day)")  # Results 3.2-3.4; MainParamEstimGlomerularFibrosis.m TreatmentTime = 24 weeks
     ki_treat <- fixed(1e5); label("Treatment inhibition or degradation enhancement factor (unitless)")  # Table 1 KI = 1e5 ('Set value')
     f_diabetic <- fixed(1); label("Diabetic glucose ramp indicator, 1 diabetic or 0 healthy steady state (unitless)")  # GlomerularFibrosis.m scenario switch
     f_glu_ctrl <- fixed(0); label("Blood glucose control indicator after t_treat, 1 on or 0 off (unitless)")  # Results 3.2; GlomerularFibrosis.m YesGlucoseCtrl switch
@@ -264,7 +264,7 @@ Thomas_2024_glomerularFibrosis_qsp <- function() {
     age_ss <- (lambda_age / mu_age) * (glu_base^n_glu) / (k_glu^n_glu + glu_base^n_glu)
     mcp_ss <- (s_mcp + lambda_mcp * mc_const * age_ss / (k_age + age_ss)) / mu_mcp
     mac_ss <- (lambda_mac / mu_mac) * mac0 * (mcp_ss^n_mcp) / (k_mcp^n_mcp + mcp_ss^n_mcp)
-    tgfb_ss <- (s_tgf + lambda_tgf * mac_ss) / mu_tgf
+    tgfb_ss <- (ksyn_tgfb + lambda_tgf * mac_ss) / mu_tgf
     amc_ss <- (s_amc + lambda_amc * mc_const * (tgfb_ss^n_tgf) / (k_tgf^n_tgf + tgfb_ss^n_tgf)) / mu_amc
 
     lambda_timp <- f_timp_mmp * lambda_mmp
@@ -293,7 +293,7 @@ Thomas_2024_glomerularFibrosis_qsp <- function() {
       glu <- glu_base
     } else if (time <= t_glu_end) {
       glu <- ((glu_diab - glu_base) / (t_glu_end - t_glu_start)) * (time - t_glu_start) + glu_base
-    } else if (time <= t_treat) {
+    } else if (time <= t_intervention) {
       glu <- glu_diab
     } else if (f_glu_ctrl > 0.5) {
       glu <- glu_base
@@ -304,7 +304,7 @@ Thomas_2024_glomerularFibrosis_qsp <- function() {
     # ------------------------------------------------------------------
     # 3. Treatment intervention modifiers after t_treat (Equations 13-14)
     # ------------------------------------------------------------------
-    if (time > t_treat) {
+    if (time > t_intervention) {
       k_age_i <- f_age_inhib * ki_treat
       k_age_deg <- f_age_deg * ki_treat
     } else {
@@ -330,7 +330,7 @@ Thomas_2024_glomerularFibrosis_qsp <- function() {
     d/dt(age) <- (lambda_age * pi_glu) / (1 + k_age_i) - mu_age * age * (1 + k_age_deg)
     d/dt(mcp) <- s_mcp + lambda_mcp * age_pos * mc_const / (k_age + age_pos) - mu_mcp * mcp
     d/dt(mac) <- lambda_mac * pi_mcp * mac0 - mu_mac * mac
-    d/dt(tgfb) <- s_tgf + lambda_tgf * mac - mu_tgf * tgfb
+    d/dt(tgfb) <- ksyn_tgfb + lambda_tgf * mac - mu_tgf * tgfb
     d/dt(amc) <- s_amc + lambda_amc * pi_tgfb * mc_const - mu_amc * amc
     d/dt(mmp) <- lambda_mmp * mac - gamma_mmp * mmp * timp - mu_mmp * mmp
     d/dt(timp) <- lambda_timp * mac - gamma_timp * mmp * timp - mu_timp * timp

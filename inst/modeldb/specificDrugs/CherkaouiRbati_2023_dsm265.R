@@ -102,6 +102,8 @@ CherkaouiRbati_2023_dsm265 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lt50_release_liver")
+
   ini({
     # -----------------------------------------------------------------------
     # PK: two-compartment, zero-order absorption with lag, linear elimination
@@ -134,7 +136,7 @@ CherkaouiRbati_2023_dsm265 <- function() {
     lhill_blood <- fixed(log(10)); label("Blood-stage Hill coefficient (unitless)")          # Table 3: h_B = 10 (fixed; chosen between 1 and 10 by AIC, Table S1)
     lkin <- fixed(log(0.0771)); label("Kill-effect turnover rate (1/h)")                     # Table 3: k_in = 0.0771 1/h (fixed from step 2; shared liver/blood)
     lklb <- fixed(log(6)); label("Merozoite liver-to-blood invasion rate (1/h)")             # Table 3: k_LB = 6 1/h (fixed; mean transfer time 10 min)
-    lt50 <- fixed(log(144)); label("Time of half hepatocyte burst after infection (h)")      # Table 3: T50 = 144 h (fixed; midpoint of the 5-7 day liver stage)
+    lt50_release_liver <- fixed(log(144)); label("Time of half hepatocyte burst after infection (h)")      # Table 3: T50 = 144 h (fixed; midpoint of the 5-7 day liver stage)
     lsigtliver <- fixed(log(0.1)); label("Spread of the merozoite release window (h)")       # Table 3: sigma_LB = 0.1 h (fixed; >98% released within Day 6 +/- 30 min)
     lfinc <- fixed(log(0.00119)); label("Fraction of inoculated sporozoites invading hepatocytes (fraction)") # Table 3: F_inc = 0.00119 (fixed from step 4; Table S3)
 
@@ -197,7 +199,7 @@ CherkaouiRbati_2023_dsm265 <- function() {
     hill_blood <- exp(lhill_blood)
     kin <- exp(lkin)
     klb <- exp(lklb)
-    t50 <- exp(lt50)
+    t50_release_liver <- exp(lt50_release_liver)
     sigtliver <- exp(lsigtliver)
     finc <- exp(lfinc + etalfinc)
 
@@ -215,7 +217,7 @@ CherkaouiRbati_2023_dsm265 <- function() {
     #    Sigmoidal fraction of hepatocytes burst since infection (infection is
     #    at absolute t = 0; drug is administered at negative times relative to
     #    infection, matching the source data convention).
-    trlb <- expit((t - t50) / sigtliver)
+    trlb <- expit((t - t50_release_liver) / sigtliver)
     # Merozoite release flux from liver to blood (parasites/h).
     liver_to_blood <- klb * trlb * parasite_liver
 

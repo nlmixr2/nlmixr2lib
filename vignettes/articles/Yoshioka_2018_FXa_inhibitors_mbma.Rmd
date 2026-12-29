@@ -130,8 +130,8 @@ The table below collects them in one place for review.
 | Eq. 3 (mortality)           | n/a       | Yoshioka 2018 Methods, "Simulation for dose optimization" paragraph |
 | `e0_isse` (placebo logit ISSE)        | -2.93   | Yoshioka 2018 Table 2 (E0_ISSE; RSE 5.49%; 95% CI -3.24, -2.61) |
 | `e0_mb` (placebo logit MB)            | -4.17   | Yoshioka 2018 Table 2 (E0_MB; RSE 1.45%; 95% CI -4.29, -4.05) |
-| `theta1` (Eq. 1 slope exponent)        | 6.96   | Yoshioka 2018 Table 2 (theta_1; RSE 15.4%; 95% CI 4.87, 9.06) |
-| `theta2` (Eq. 1 steepness exponent)   | -14.1   | Yoshioka 2018 Table 2 (theta_2; RSE 8.43%; 95% CI -16.4, -11.8) |
+| `slope_ptr_stroke` (Eq. 1 slope exponent)        | 6.96   | Yoshioka 2018 Table 2 (theta_1; RSE 15.4%; 95% CI 4.87, 9.06) |
+| `curvature_ptr_stroke` (Eq. 1 steepness exponent)   | -14.1   | Yoshioka 2018 Table 2 (theta_2; RSE 8.43%; 95% CI -16.4, -11.8) |
 | `theta3` (Eq. 2 log-PTR slope)         | 1.92   | Yoshioka 2018 Table 2 (theta_3; RSE 8.32%; 95% CI 1.61, 2.23) |
 | `w_isse` (mortality weight on ISSE; FIXED) | 0.23 | Yoshioka 2018 Methods, simulation-for-dose-optimization paragraph ("weighting coefficient ... set to 0.23 ... based on the mortality rates observed in the trials") |
 | `w_mb` (mortality weight on MB; FIXED)      | 0.07 | Yoshioka 2018 Methods, simulation-for-dose-optimization paragraph ("0.07 for major bleeding") |
@@ -296,10 +296,10 @@ sim_chk <- rxode2::rxSolve(mod_typ, events = ev_chk, keep = "PTR") |>
   as.data.frame()
 
 # Analytical asymptote of the Eq. 1 multiplier (theta2 < 0):
-theta1 <-   6.96
-theta2 <- -14.10
+slope_ptr_stroke <-   6.96
+curvature_ptr_stroke <- -14.10
 e0_isse_ref <- -2.93
-asymptote_mult        <- exp(-theta1 / theta2)
+asymptote_mult        <- exp(-slope_ptr_stroke / curvature_ptr_stroke)
 asymptote_logit_isse  <- e0_isse_ref * asymptote_mult
 asymptote_prob_isse   <- 1 / (1 + exp(-asymptote_logit_isse))
 

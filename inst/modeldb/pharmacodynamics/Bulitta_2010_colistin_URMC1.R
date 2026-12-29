@@ -17,7 +17,7 @@ Bulitta_2010_colistin_URMC1 <- function() {
 
   depends <- c("CONC_COLISTIN_MGL", "CONC_DIVALENT_CATION_UM")
   paper_specific_compartments <- c("bact_slag", "bact_s", "bact_i", "bact_r", "signal")
-  paper_specific_parameters <- c("lk2r")
+  paper_specific_parameters <- c("lkkill_bact_r")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -152,7 +152,7 @@ Bulitta_2010_colistin_URMC1 <- function() {
     label("Susceptible-population second-order killing rate constant; k2S (L/(mg*h))")  # Bulitta 2010 Table 1, URMC1
     lk2i <- log(0.627)
     label("Intermediate-population second-order killing rate constant; k2I (L/(mg*h))")  # Bulitta 2010 Table 1, URMC1
-    lk2r <- log(0.00573)
+    lkkill_bact_r <- log(0.00573)
     label("Least-susceptible-population second-order killing rate constant; k2R (L/(mg*h))")  # Bulitta 2010 Table 1, URMC1
 
     # =============================================================
@@ -170,7 +170,7 @@ Bulitta_2010_colistin_URMC1 <- function() {
     # ---- exponentiate log-transformed structural parameters ----
     k2s <- exp(lk2s)
     k2i <- exp(lk2i)
-    k2r <- exp(lk2r)
+    kkill_bact_r <- exp(lkkill_bact_r)
 
     # ---- rate-constant derivations from half-lives ----
     kg_low_s <- log(2) * 60 / t12_kg_low_s
@@ -219,7 +219,7 @@ Bulitta_2010_colistin_URMC1 <- function() {
 
     kill_s <- inh_kill * k2s * ccolistin_eff
     kill_i <- inh_kill * k2i * ccolistin_eff
-    kill_r <- inh_kill * k2r * ccolistin_eff
+    kill_r <- inh_kill * kkill_bact_r * ccolistin_eff
 
     # ---- ODE system (Eqs. 6-10) ----
     d/dt(bact_slag) <- (-kgrow_lag - kill_s) * bact_slag

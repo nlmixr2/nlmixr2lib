@@ -29,7 +29,7 @@ Spalding_2018_meropenem_recovery_qsp <- function() {
     "alpha_abx",
     "delta_rev",
     "gamma_trans",
-    "h0",
+    "bact_rod0",
     "phi_rod",
     "r_growth",
     "r_nutrient",
@@ -133,7 +133,7 @@ Spalding_2018_meropenem_recovery_qsp <- function() {
     # --- Initial conditions (Eq 6, Eq 10, Table 4) ---
     # Default H0 = 0.22 is the Table 4 Theta2 estimate for A0 = 2 ug/mL
     # (override via params = c(h0 = 0.17) for A0 = 0 per Eq 10, 0.23 for 4-20 ug/mL, or 0.24 for 40 and 200 ug/mL).
-    h0 <- 0.22; label("Initial rod-shaped bacterial density at 2 ug/mL meropenem, OD600 (unitless)") # Table 4 (Theta2, A0 = 2 ug/mL): H0 = 0.22 OD
+    bact_rod0 <- 0.22; label("Initial rod-shaped bacterial density at 2 ug/mL meropenem, OD600 (unitless)") # Table 4 (Theta2, A0 = 2 ug/mL): H0 = 0.22 OD
     n0 <- fixed(1); label("Initial proportion of nutrient remaining (fraction)") # Eq 6: N(0) = 1 by definition as proportion of initial nutrient
   })
 
@@ -161,7 +161,7 @@ Spalding_2018_meropenem_recovery_qsp <- function() {
     d/dt(nutrient) <- -r_nutrient * nut_pos * bact_rod
 
     # Initial conditions (Eq 6); meropenem(0) = A0 is dosed into `meropenem` at t = 0
-    bact_rod(0) <- h0
+    bact_rod(0) <- bact_rod0
     bact_spherical(0) <- 0
     nutrient(0) <- n0
 

@@ -16,7 +16,7 @@ Jansen_2023_itraconazole <- function() {
   # biological matrix. Verified against the supplementary final model control
   # stream ($MODEL block: CEN / PERI / MET / NANO) and the Methods paragraph
   # describing the nanocrystal dissolution compartment.
-  paper_specific_parameters <- c("lkdiss")
+  paper_specific_parameters <- c("lk_central_np_central")
 
   compartmentData <- list(
     central_np = list(
@@ -77,7 +77,7 @@ Jansen_2023_itraconazole <- function() {
     # Dissolution of itraconazole from the nanocrystals. Not estimated: the
     # paper fixes it from a 9 min dissolution half-life in human plasma
     # (log(2)/0.15 h = 4.62 /h) reported for the same formulation.
-    lkdiss <- fixed(log(4.62));  label("Nanocrystal dissolution rate constant, kN (1/h)")                        # Methods: "The rate of dissolution from the nanocrystals (kN) was fixed at 4.62 h-1 based on a dissolution half-life of 9 min in human plasma"; $PK KN = 4.62
+    lk_central_np_central <- fixed(log(4.62));  label("Nanocrystal dissolution rate constant, kN (1/h)")                        # Methods: "The rate of dissolution from the nanocrystals (kN) was fixed at 4.62 h-1 based on a dissolution half-life of 9 min in human plasma"; $PK KN = 4.62
 
     # Allometric exponents, fixed a priori (Methods, Population
     # pharmacokinetic analysis) and applied in $PK as (WT/70)**0.75 and
@@ -128,7 +128,7 @@ Jansen_2023_itraconazole <- function() {
     # volume ($PK VN = THETA(2)*((WT/70)**1)*EXP(ETA(2))); the paper states
     # this is an assumption made in the absence of nanocrystal-bound
     # concentration measurements.
-    kdiss <- exp(lkdiss)
+    k_central_np_central <- exp(lk_central_np_central)
 
     # Micro-constants, named as in the control stream's $PK rate-constant
     # block. There is no K10: with fm fixed to 1 every unit of itraconazole
@@ -141,8 +141,8 @@ Jansen_2023_itraconazole <- function() {
 
     # ODE system (ADVAN5: NANO -> CEN <-> PERI, CEN -> MET -> out).
     # The infusion is administered into the nanocrystal-bound compartment.
-    d/dt(central_np)  <- -kdiss * central_np
-    d/dt(central)     <-  kdiss * central_np - kpm * central - k12 * central + k21 * peripheral1
+    d/dt(central_np)  <- -k_central_np_central * central_np
+    d/dt(central)     <-  k_central_np_central * central_np - kpm * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
     d/dt(central_ohi) <-  kpm * central - kel_ohi * central_ohi
 

@@ -27,7 +27,7 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     "lbeta50",
     "lemaxVegf",
     "lgamma50",
-    "lk3",
+    "ldamage_transit",
     "lkdVegf",
     "lkoutPlgf",
     "lkoutSvegfr2",
@@ -42,7 +42,7 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
 
     "lvegfTmTlast",
     "lvf",
-    "lw1",
+    "lslope_feedback",
     "lwTlast",
     "lwt0",
     "tumorOn"
@@ -136,18 +136,18 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
 
     # ---- Sunitinib PK (rat, fixed; Supplementary Table S2) -----------------
     lka <- fixed(log(7.58)); label("Sunitinib absorption rate constant ka (1/day)") # Suppl. Table S2: ka = 7.58 1/day; ADAPT code ka = 7.58166192
-    lke <- fixed(log(2.11)); label("Sunitinib elimination rate constant ke (1/day)") # Suppl. Table S2: ke = 2.11 1/day; ADAPT code ke = 2.115665232
+    lkel <- fixed(log(2.11)); label("Sunitinib elimination rate constant ke (1/day)") # Suppl. Table S2: ke = 2.11 1/day; ADAPT code ke = 2.115665232
     lvf <- fixed(log(7.49)); label("Sunitinib apparent volume of distribution V/F (L/kg)") # Suppl. Table S2: V/F = 7.49 L/kg; ADAPT code V_F = 7497.18 mL/kg
 
     # ---- Ligand-receptor interaction and anti-VEGF signal (Table 1) --------
     lemaxVegf <- fixed(log(445.6)); label("Maximum VEGFR activation capacity Emax_VEGF (unitless)") # Table 1: Emax_VEGF = 445.6
     lkdVegf <- fixed(log(131)); label("VEGF-VEGFR affinity constant Kd_VEGF (pg/mL)") # Table 1: Kd_VEGF = 131 pg/mL
     lic50 <- fixed(log(2.065)); label("Sunitinib concentration for 50% VEGFR-signal inhibition IC50 (ug/mL)") # Table 1: IC50 = 2.065 ug/mL
-    ln1 <- fixed(log(3.143)); label("Hill coefficient for signal inhibition by sunitinib n1 (unitless)") # Table 1: n1 = 3.143
+    lhill_inhibition <- fixed(log(3.143)); label("Hill coefficient for signal inhibition by sunitinib n1 (unitless)") # Table 1: n1 = 3.143
 
     # ---- Signal-transduction time delays (Table 1) -------------------------
-    ltau1 <- fixed(log(0.001)); label("Signal-transduction time delay tau1 (day)") # Table 1: tau1 = 0.001 day (fixed)
-    ltau2 <- fixed(log(1.327)); label("Transcriptional-feedback time delay tau2 (day)") # Table 1: tau2 = 1.327 day
+    lmtt_signal <- fixed(log(0.001)); label("Signal-transduction time delay tau1 (day)") # Table 1: tau1 = 0.001 day (fixed)
+    lmtt_ang <- fixed(log(1.327)); label("Transcriptional-feedback time delay tau2 (day)") # Table 1: tau2 = 1.327 day
 
     # ---- Feedback regulation of CAF turnover (Table 1) ---------------------
     lalpha <- fixed(log(10.2)); label("Maximum feedback stimulation of VEGF alpha (unitless)") # Table 1: alpha = 10.2
@@ -156,7 +156,7 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     lalpha50 <- fixed(log(0.5297)); label("Feedback-stimulation constant for VEGF alpha50 (unitless)") # Table 1: alpha50 = 0.53; code 0.5297
     lbeta50 <- fixed(log(0.5012)); label("Feedback-stimulation constant for PlGF beta50 (unitless)") # Table 1: beta50 = 0.501; code 0.5012
     lgamma50 <- fixed(log(0.4247)); label("Feedback-inhibition constant for sVEGFR2 gamma50 (unitless)") # Table 1: gamma50 = 0.425; code 0.4247
-    ln2 <- fixed(log(6)); label("Hill coefficient for feedback regulation n2 (unitless)") # Table 1: n2 = 6 (fixed)
+    lhill_feedback <- fixed(log(6)); label("Hill coefficient for feedback regulation n2 (unitless)") # Table 1: n2 = 6 (fixed)
 
     # ---- CAF turnover rate constants (Table 1) -----------------------------
     lkoutVegf <- fixed(log(4.807)); label("VEGF degradation rate constant Kout_VEGF (1/day)") # Table 1: Kout_VEGF = 4.807 1/day
@@ -174,8 +174,8 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     lwt0 <- fixed(log(0.1)); label("Tumour volume at treatment initiation Wt0 (mm^3)") # Table 1: Wt0 = 0.1 mm^3 (fixed)
     lk2 <- fixed(log(0.2719)); label("Maximum sunitinib cell-killing rate k2 (1/day)") # Table 1: k2 = 0.272; code 0.2719
     lk2_50 <- fixed(log(1.602)); label("Sunitinib concentration for 50% maximum cell killing k2_50 (ug/mL)") # Table 1: k2_50 = 1.602 ug/mL
-    lw1 <- fixed(log(0.4238)); label("Antiangiogenic growth-suppression sensitivity W1 (unitless)") # Table 1: W1 = 0.424; code 0.4238
-    lk3 <- fixed(log(4.942)); label("First-order transduction rate for cell death k3 (1/day)") # Table 1: k3 = 4.942 1/day
+    lslope_feedback <- fixed(log(0.4238)); label("Antiangiogenic growth-suppression sensitivity W1 (unitless)") # Table 1: W1 = 0.424; code 0.4238
+    ldamage_transit <- fixed(log(4.942)); label("First-order transduction rate for cell death k3 (1/day)") # Table 1: k3 = 4.942 1/day
     ln3 <- fixed(log(5)); label("Hill coefficient for cell killing n3 (unitless)") # Table 1: n3 = 5 (fixed)
     psi <- fixed(20); label("Exponential-to-linear tumour-growth transition sharpness psi (unitless)") # Methods: psi = 20 (fixed; Simeoni 2004)
 
@@ -188,21 +188,21 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
 
   model({
     ka <- exp(lka)
-    ke <- exp(lke)
+    kel <- exp(lkel)
     vf <- exp(lvf)
     emaxVegf <- exp(lemaxVegf)
     kdVegf <- exp(lkdVegf)
     ic50 <- exp(lic50)
-    n1 <- exp(ln1)
-    tau1 <- exp(ltau1)
-    tau2 <- exp(ltau2)
+    hill_inhibition <- exp(lhill_inhibition)
+    mtt_signal <- exp(lmtt_signal)
+    mtt_ang <- exp(lmtt_ang)
     alpha <- exp(lalpha)
     beta <- exp(lbeta)
     gamma <- exp(lgamma)
     alpha50 <- exp(lalpha50)
     beta50 <- exp(lbeta50)
     gamma50 <- exp(lgamma50)
-    n2 <- exp(ln2)
+    hill_feedback <- exp(lhill_feedback)
     koutVegf <- exp(lkoutVegf)
     koutPlgf <- exp(lkoutPlgf)
     koutSvegfr2 <- exp(lkoutSvegfr2)
@@ -214,8 +214,8 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     wt0 <- exp(lwt0)
     k2 <- exp(lk2)
     k2_50 <- exp(lk2_50)
-    w1 <- exp(lw1)
-    k3 <- exp(lk3)
+    slope_feedback <- exp(lslope_feedback)
+    damage_transit <- exp(ldamage_transit)
     n3 <- exp(ln3)
     vegfTmTlast <- exp(lvegfTmTlast)
     plgfTmTlast <- exp(lplgfTmTlast)
@@ -239,41 +239,41 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
 
     # Sunitinib PK (total mouse plasma concentration, ug/mL).
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - ke * central
+    d/dt(central) <- ka * depot - kel * central
     conc <- central / vf
 
     # Ligand-receptor interaction and sunitinib inhibition (Eq. 1, 1a).
-    inhib <- conc^n1 / (ic50^n1 + conc^n1)
+    inhib <- conc^hill_inhibition / (ic50^hill_inhibition + conc^hill_inhibition)
     sv <- emaxVegf * vegf / (kdVegf + vegf) * (1 - inhib)
     sv0 <- emaxVegf * vegfTotal0 / (kdVegf + vegfTotal0)
 
     # Signal transduction (Eq. 2-7); states normalized to 1 at baseline, ANG
     # to tau2/tau1.
-    d/dt(ras) <- (1 / tau1) * (sv / sv0 - ras)
-    d/dt(raf1) <- (1 / tau1) * (ras - raf1)
-    d/dt(mek) <- (1 / tau1) * (raf1 - mek)
-    d/dt(erk) <- (1 / tau1) * (mek - erk)
-    d/dt(nuc) <- (1 / tau1) * (erk - nuc)
-    d/dt(ang) <- (1 / tau1) * nuc - (1 / tau2) * ang
+    d/dt(ras) <- (1 / mtt_signal) * (sv / sv0 - ras)
+    d/dt(raf1) <- (1 / mtt_signal) * (ras - raf1)
+    d/dt(mek) <- (1 / mtt_signal) * (raf1 - mek)
+    d/dt(erk) <- (1 / mtt_signal) * (mek - erk)
+    d/dt(nuc) <- (1 / mtt_signal) * (erk - nuc)
+    d/dt(ang) <- (1 / mtt_signal) * nuc - (1 / mtt_ang) * ang
     ras(0) <- 1
     raf1(0) <- 1
     mek(0) <- 1
     erk(0) <- 1
     nuc(0) <- 1
-    ang(0) <- tau2 / tau1
+    ang(0) <- mtt_ang / mtt_signal
 
     # Transcriptional feedback signal (Eq. 12); ANG0 = tau2/tau1.
-    ang0 <- tau2 / tau1
+    ang0 <- mtt_ang / mtt_signal
     fb <- (ang0 - ang) / ang0
 
     # Linearised Simeoni tumour growth (Eq. 14-18); gated by tumorOn.
     w <- cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3
     kill <- k2 * conc^n3 / (k2_50^n3 + conc^n3)
-    growth <- k0 * cycling_cells / (1 + (k0 / k1 * w)^psi)^(1 / psi) * (1 - w1 * fb)
+    growth <- k0 * cycling_cells / (1 + (k0 / k1 * w)^psi)^(1 / psi) * (1 - slope_feedback * fb)
     d/dt(cycling_cells) <- tumorOn * (growth - kill * cycling_cells)
-    d/dt(damaged_cells1) <- tumorOn * (kill * cycling_cells - k3 * damaged_cells1)
-    d/dt(damaged_cells2) <- tumorOn * k3 * (damaged_cells1 - damaged_cells2)
-    d/dt(damaged_cells3) <- tumorOn * k3 * (damaged_cells2 - damaged_cells3)
+    d/dt(damaged_cells1) <- tumorOn * (kill * cycling_cells - damage_transit * damaged_cells1)
+    d/dt(damaged_cells2) <- tumorOn * damage_transit * (damaged_cells1 - damaged_cells2)
+    d/dt(damaged_cells3) <- tumorOn * damage_transit * (damaged_cells2 - damaged_cells3)
     cycling_cells(0) <- wt0
 
     # Tumour production rate scales with tumour volume (Eq. 19).
@@ -284,9 +284,9 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     # Feedback-driven CAF modulation (Eq. 8-10). abs() guards the even Hill
     # power against transient negative feedback from solver error (fb >= 0 for
     # a dosed profile).
-    stimVegf <- 1 + alpha * abs(fb)^n2 / (alpha50^n2 + abs(fb)^n2)
-    stimPlgf <- 1 + beta * abs(fb)^n2 / (beta50^n2 + abs(fb)^n2)
-    inhSvegfr2 <- 1 - gamma * abs(fb)^n2 / (gamma50^n2 + abs(fb)^n2)
+    stimVegf <- 1 + alpha * abs(fb)^hill_feedback / (alpha50^hill_feedback + abs(fb)^hill_feedback)
+    stimPlgf <- 1 + beta * abs(fb)^hill_feedback / (beta50^hill_feedback + abs(fb)^hill_feedback)
+    inhSvegfr2 <- 1 - gamma * abs(fb)^hill_feedback / (gamma50^hill_feedback + abs(fb)^hill_feedback)
 
     d/dt(vegf) <- (ksynVegfH + ksynVegfTm) * stimVegf - koutVegf * vegf
     d/dt(vegf_host) <- ksynVegfH * stimVegf - koutVegf * vegf_host

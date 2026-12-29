@@ -61,8 +61,8 @@ tables below consolidate every parameter, equation, and dimensional check.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `ln0` (`N0`) | `fixed(log(1.20))` ng/mL | Rubinson 2017 Table A3, Human Median (range 0.98-1.59 ng/mL; carried from monkey) |
-| `llam` (`lambda`) | `fixed(log(112))` h | Rubinson 2017 Table A3, Human Median (range 89-136 h; Table A2 regression on time to 1st bacteremia) |
+| `lrbase` (`N0`) | `fixed(log(1.20))` ng/mL | Rubinson 2017 Table A3, Human Median (range 0.98-1.59 ng/mL; carried from monkey) |
+| `ltlag_growth_gompertz` (`lambda`) | `fixed(log(112))` h | Rubinson 2017 Table A3, Human Median (range 89-136 h; Table A2 regression on time to 1st bacteremia) |
 | `lmum` (`mu_m`) | `fixed(log(0.332))` 1/h | Rubinson 2017 Table A3, Human Median (range 0.198-0.465 1/h; Table A2 regression on survival time) |
 | `lpa_plateau` (`A`) | `fixed(log(12.81))` (unitless) | Rubinson 2017 Table A3, Human Median (range 11.65-13.98) |
 | `llam2` (`lambda_2`) | `fixed(log(244))` h | Rubinson 2017 Table A3, Human Median (range 202-287 h; Table A2 regression on survival time) |

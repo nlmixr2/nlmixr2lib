@@ -15,7 +15,7 @@ Goulooze_2022_finerenone <- function() {
   paper_specific_parameters <- c(
     "bxpar_basek",
     "lbasek",
-    "ltslope_placebo"
+    "lslope_dp_placebo"
   )
 
   compartmentData <- list(
@@ -104,8 +104,8 @@ Goulooze_2022_finerenone <- function() {
     lhill      <- fixed(log(1)); label("Hill coefficient on AUCss (unitless)")                                  # Goulooze 2022 supplement $THETA(9): "1 FIX" (HILL fixed; reduces sigmoid Emax to Emax)
 
     # Disease-progression slopes on serum K, expressed per year
-    ltslope_placebo <- log(0.00412); label("Annual fractional progression slope on serum K, placebo arm (1/year)")  # Goulooze 2022 Table 1: theta_pop,TSLOPE,placebo = 0.00412 /year (RSE 14.2%)
-    ltslope_active  <- log(0.00161); label("Annual fractional progression slope on serum K, active arm (1/year)")   # Goulooze 2022 Table 1: theta_pop,TSLOPE,active  = 0.00161 /year (RSE 24.9%)
+    lslope_dp_placebo <- log(0.00412); label("Annual fractional progression slope on serum K, placebo arm (1/year)")  # Goulooze 2022 Table 1: theta_pop,TSLOPE,placebo = 0.00412 /year (RSE 14.2%)
+    lslope_dp_drug  <- log(0.00161); label("Annual fractional progression slope on serum K, active arm (1/year)")   # Goulooze 2022 Table 1: theta_pop,TSLOPE,active  = 0.00161 /year (RSE 24.9%)
 
     # ---------------------------------------------------------------------------
     # Covariate effects
@@ -198,8 +198,8 @@ Goulooze_2022_finerenone <- function() {
     #   TAFD > 0. CV4 = 1 + (UACR0 - 800)*THETA(18). The placebo-vs-active
     #   switch is encoded here by the per-subject ON_TREATMENT indicator.
     # -----------------------------------------------------------------------
-    tslope_arm <- (1 - ON_TREATMENT) * exp(ltslope_placebo) +
-                  ON_TREATMENT       * exp(ltslope_active)
+    tslope_arm <- (1 - ON_TREATMENT) * exp(lslope_dp_placebo) +
+                  ON_TREATMENT       * exp(lslope_dp_drug)
     tslope <- tslope_arm *
       (1 + (baseK - 4.4) * cov_baseK_tslope) *
       (1 + (UACR  - 800) * cov_uacr_tslope)

@@ -66,7 +66,7 @@ Guiastrennec_2016_gastric_emptying <- function() {
     "cckl"
   )
   paper_specific_parameters <- c(
-    "lkg0",
+    "lkst",
     "sig"
   )
 
@@ -236,7 +236,7 @@ Guiastrennec_2016_gastric_emptying <- function() {
     # observation that no onset delay was needed for the Study A water
     # arm.
     # ---------------------------------------------------------------------
-    lkg0      <- log(1.06)          ; label("Baseline gastric-emptying rate constant KG0 (1/min)")          # Table 3 GE column: K_G0 = 1.06; BSV 155% CV
+    lkst      <- log(1.06)          ; label("Baseline gastric-emptying rate constant KG0 (1/min)")          # Table 3 GE column: K_G0 = 1.06; BSV 155% CV
     lkul      <- log(0.0266)        ; label("Upper- to lower-SI calorie transfer rate KUL (1/min)")         # Table 3 GE column: K_UL = 2.66E-02; BSV 56% CV
     ramax     <- fixed(2.292)       ; label("Maximal nonlinear absorption rate of nutrients RA_MAX; from glucose, Hens 2008 (g/min)")   # Table 3 GE column: RA_MAX = 2.292 fixed
     km        <- fixed(25.12)       ; label("Michaelis constant for nutrient absorption K_M; from glucose, Hens 2008 (g)")   # Table 3 GE column: K_M = 25.12 fixed
@@ -307,7 +307,7 @@ Guiastrennec_2016_gastric_emptying <- function() {
     # ---------------------------------------------------------------------
     etalvc        ~ log(0.68^2 + 1)             # Table 3 GE column: V_c/F BSV = 68% CV -> var = log(1.4624) = 0.380
     etalfdepot    ~ log(0.22^2 + 1)             # Table 3 GE column: F_1   BSV = 22% CV -> var = log(1.0484) = 0.0473
-    etalkg0       ~ log(1.55^2 + 1)             # Table 3 GE column: K_G0  BSV = 155% CV -> var = log(3.4025) = 1.224
+    etalkst       ~ log(1.55^2 + 1)             # Table 3 GE column: K_G0  BSV = 155% CV -> var = log(3.4025) = 1.224
     etalkul       ~ log(0.56^2 + 1)             # Table 3 GE column: K_UL  BSV = 56% CV  -> var = log(1.3136) = 0.273
     etalslpcal_mag ~ log(0.19^2 + 1)            # Table 3 GE column: SLP_CAL BSV = 19% CV -> var = log(1.0361) = 0.0355
     etalrbase_cckf ~ log(0.58^2 + 1)             # Table 3 CCK column: BASE_CCKF BSV = 58% CV -> var = log(1.3364) = 0.290
@@ -343,7 +343,7 @@ Guiastrennec_2016_gastric_emptying <- function() {
     fdepot   <- exp(lfdepot + etalfdepot)
     hl_ka    <- exp(lhl_ka)
     ka       <- log(2) / hl_ka                                       # acetaminophen absorption rate (1/min) from prior half-life
-    kg0      <- exp(lkg0 + etalkg0)
+    kst      <- exp(lkst + etalkst)
     kul      <- exp(lkul + etalkul)
     slpcal_mag <- exp(lslpcal_mag + etalslpcal_mag)
     slpcal_i <- -slpcal_mag * (1 + cov_sexf_slpcal * SEXF)             # SLPCAL is sign-fixed negative; covariate effect is on its magnitude
@@ -416,7 +416,7 @@ Guiastrennec_2016_gastric_emptying <- function() {
     # remained positive).
     feedback <- 1 + slpcal_i * calusi
     kg_pos   <- (feedback > 0) * feedback
-    kg       <- kg0 * kg_pos * onset
+    kg       <- kst * kg_pos * onset
 
     # ---------------------------------------------------------------------
     # Duodenal and jejunal nutrient signals. The signal is the

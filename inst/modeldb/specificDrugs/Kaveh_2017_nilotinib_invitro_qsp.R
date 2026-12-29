@@ -109,7 +109,7 @@ Kaveh_2017_nilotinib_invitro_qsp <- function() {
     # Table 2 'control' row, and Results 'Fitting the model to experimental
     # data'). Sensitive and resistant populations share baseline rates in the
     # absence of therapy (rS,0 = rR,0 and dS,0 = dR,0).
-    lr0 <- log(2.5369); label("Baseline proliferation rate of sensitive and resistant cells rS0 = rR0 (1/day)") # Table 1 and Table 2 control row: rS,0 = rR,0 = 2.5369
+    lkgrow <- log(2.5369); label("Baseline proliferation rate of sensitive and resistant cells rS0 = rR0 (1/day)") # Table 1 and Table 2 control row: rS,0 = rR,0 = 2.5369
     ld0 <- log(2.0550); label("Baseline apoptosis rate of sensitive and resistant cells dS0 = dR0 (1/day)") # Table 1 and Table 2 control row: dS,0 = dR,0 = 2.0550
     lcap <- log(4.2); label("Normalized logistic carrying capacity K (unitless)") # Results 'Fitting the model to experimental data': K = 4.2 in all cases
 
@@ -141,7 +141,7 @@ Kaveh_2017_nilotinib_invitro_qsp <- function() {
 
   model({
     # 1. Back-transformed structural parameters
-    r0 <- exp(lr0)
+    kgrow <- exp(lkgrow)
     d0 <- exp(ld0)
     cap <- exp(lcap)
     nu_nilo <- exp(lnu_nilo)
@@ -159,8 +159,8 @@ Kaveh_2017_nilotinib_invitro_qsp <- function() {
     rad_rate <- krad * rad_depot
 
     # 3. Linear nilotinib and radiation dose-response (Main Text Eq. 2)
-    r_s <- r0 - (r_s1 + r_s2 * rad_dose_cum) * nilo_conc
-    r_r <- r0 - (r_r1 + r_r2 * rad_dose_cum) * nilo_conc
+    r_s <- kgrow - (r_s1 + r_s2 * rad_dose_cum) * nilo_conc
+    r_r <- kgrow - (r_r1 + r_r2 * rad_dose_cum) * nilo_conc
     d_s <- d0 + (d_s1 + d_s2 * rad_dose_cum) * nilo_conc
     d_r <- d0 + (d_r1 + d_r2 * rad_dose_cum) * nilo_conc
 

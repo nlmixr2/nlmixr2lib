@@ -77,7 +77,7 @@ Faraj_2020_pyrazinamide <- function() {
   covariateData <- list(
     WT = list(
       description = "Body weight",
-      units = "kg",
+      units = "kgrow",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -173,7 +173,7 @@ Faraj_2020_pyrazinamide <- function() {
     # estimates of Clewe et al. 2016 except Bmax). Time scale of these rates
     # is days; Supplementary Text 3 converts to hours inside $DES via /24.
     # =========================================================================
-    lkg <- fixed(log(0.206))
+    lkgrow <- fixed(log(0.206))
     label("Fast-multiplying bacterial growth rate kG, from Clewe 2016 (1/day)") # Table 1 MTP model parameters: kG = 0.206 day^-1 (FIX)
 
     lkfn <- fixed(log(8.98e-7))
@@ -270,7 +270,7 @@ Faraj_2020_pyrazinamide <- function() {
     kel <- cl / vc
 
     # 4. Individual MTP disease and drug-effect parameters (day-based rates).
-    kg <- exp(lkg)
+    kgrow <- exp(lkgrow)
     kfn <- exp(lkfn)
     ksn <- exp(lksn)
     ksf <- exp(lksf)
@@ -286,7 +286,7 @@ Faraj_2020_pyrazinamide <- function() {
     # phase t = 150 days = 3600 h. kfs is scaled to days: kfslin * (t / 24).
     Cc <- central / vc
     total_bact <- fast + slow + nonm + 1e-6
-    growth <- kg * log(bmax / total_bact)
+    growth <- kgrow * log(bmax / total_bact)
     if (growth < 0) growth <- 0
     kfs <- kfslin * t / 24
     sd_eff <- sdk * Cc

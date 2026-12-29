@@ -97,7 +97,7 @@ in `inst/modeldb/specificDrugs/Jeong_2025_imc002.R`. Collected here for review.
 | `lkup` (Kup) | 0.0097 1/h | Table 2, RSE 5%; Data S1 `$THETA` 8 |
 | `lkss` (KD,FcRn) | 0.117 umol/L, fixed | Table 2 (starred); Data S1 `$THETA` 9 FIX ("KSS1") |
 | `lc_fcrn_t` (Rtot,FcRn) | 0.291 umol/L, fixed | Table 2 (starred); sec. 3.2, from Li 2018 (ref. 15); Data S1 `$THETA` 10 FIX |
-| `lkrec` (Krec) | 0.0142 1/h | Table 2, RSE 11%; Data S1 `$THETA` 11 |
+| `lk_recycling_fcrn` (Krec) | 0.0142 1/h | Table 2, RSE 11%; Data S1 `$THETA` 11 |
 | `lkint` (Kel,D-R complex) | 0.0188 1/h | Table 2, RSE 13%; Data S1 `$THETA` 12 |
 | `expSd` | 0.119 log units | Table 2 row "Proportional error", RSE 9%; Data S1 `$THETA` 13 |
 | IIV variances | 0.037 (Vc), 0.319 (CL) | Table 2 "Interindividual variability" rows |

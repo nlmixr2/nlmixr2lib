@@ -78,7 +78,7 @@ the rabbit parameters use the reported means.
 | Mouse `k12` (Kcp) | 10.52 /h | Table 1, median |
 | Mouse `k21` (Kpc) | 23.33 /h | Table 1, median |
 | Mouse `kcb` | 0.22 /h | Table 1, median |
-| Mouse `kbc` | 0.01 /h | Table 1, median |
+| Mouse `k_cerebrum_central` | 0.01 /h | Table 1, median |
 | Mouse `kgmax` (Kg max) | 0.084 /h | Table 1, median |
 | Mouse `hill` (Hg) | 7.72 | Table 1, median |
 | Mouse `c50g` (C50g) | 0.056 mg/L | Table 1, median |

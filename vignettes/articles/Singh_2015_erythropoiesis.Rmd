@@ -74,12 +74,12 @@ Supporting Information). In-file `ini()` comments carry the same provenance.
 | `ka`, `kel`, `k12`, `k21` | 8.5, 0.66, 0.014, 0.005 /h | Table 1 (Pharmacokinetics) |
 | `vc` (apparent central volume) | 2.4 L at 30 mg/kg; 9.15 L at 10 mg/kg | Table 1 (V2/F, V1/F); dose-dependent |
 | `kephd2` (KE x PHD2tot0) | 9.9 /h | Table 1 (HIF1alpha); Eq. 3 / S17 |
-| `IC50`, `g1` | 1.7 uM, 2.3 | Table 1; Eq. 1 / S15 |
+| `IC50`, `hill` | 1.7 uM, 2.3 | Table 1; Eq. 1 / S15 |
 | `kdeg_HIF` | 0 (fixed) | Table 1; Methods (PHD2-mediated degradation dominates) |
 | `HIF1o` | 351 AU | Table 1; Eq. 4 (baseline) |
-| `kdeg_mRNA`, `tau` | 0.43 /h, 2.7 h | Table 1; Eqs. 5-7, 11 |
+| `kdeg_mRNA`, `mtt_epo` | 0.43 /h, 2.7 h | Table 1; Eqs. 5-7, 11 |
 | `EPO_mRNA0`, `EPO_plasma0` | 0.8, 0.047 ng/mL | Table 1; Eqs. 8-10 (baselines) |
-| `g2` | 2.8 | Table 1; Eq. 5 |
+| `power_hif1_ksyn_mrna` | 2.8 | Table 1; Eq. 5 |
 | `Retic0`, `Tr`, `SL` | 4.6 %, 81 h, 0.2 | Table 1; Eqs. 14-16, 18 |
 | `RBC0` | 10.76e12 cells/L (fixed) | Supplement S1 (observed baseline) |
 | `MCH_average` | 16.04e-12 g/cell (fixed) | Table 1 (16e-12, fixed); ADAPT value |

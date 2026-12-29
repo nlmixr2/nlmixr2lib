@@ -195,7 +195,7 @@ Bosch_2024_glp1ra_bodyweight <- function() {
     # ===== GLP-1R agonist drug effect (Bosch 2024 Table 3 Model D) =====
     ltvglp50  <- log(48.1)
     label("Log of TVGLP50 = in-vivo / in-vitro EC50 fold; time-invariant component of the in-vivo EC50 (unitless)")  # Bosch 2024 Table 3 Model D (48.1, 25.2% RSE)
-    lt50      <- log(1439)
+    lec50_t50      <- log(1439)
     label("Log of T50 = time at which the in-vivo EC50 has shifted halfway to its steady-state plateau (day)")     # Bosch 2024 Table 3 Model D (1439 d, 40.3% RSE)
     lssec50   <- log(3798)
     label("Log of SSEC50 = steady-state additive shift in in-vivo EC50; in the same normalised units as TVGLP50 (unitless)") # Bosch 2024 Table 3 Model D (3798, 32.2% RSE)
@@ -256,7 +256,7 @@ Bosch_2024_glp1ra_bodyweight <- function() {
   model({
     # -- Drug effect ini-block back-transforms --
     tvglp50  <- exp(ltvglp50)
-    t50      <- exp(lt50)
+    ec50_t50      <- exp(lec50_t50)
     ssec50   <- exp(lssec50)
     fulira   <- exp(lfulira)
     fusema   <- exp(lfusema)
@@ -491,7 +491,7 @@ Bosch_2024_glp1ra_bodyweight <- function() {
     cdrugf_norm <- Cc_lira * fulira / ec50lira + c_sema * fusema / ec50sema
 
     # GLP-1R drug effect with time-dependent tolerance (Bosch 2024 Equations 7a-b)
-    glp50     <- tvglp50 + (ssec50 * t) / (t50 + t)
+    glp50     <- tvglp50 + (ssec50 * t) / (ec50_t50 + t)
     glpeff    <- 1 - cdrugf_norm / (glp50 + cdrugf_norm)
 
     # Lifestyle change effect on EI (Bosch 2024 Equation 5).

@@ -83,7 +83,7 @@ collects them. "AF4" is the published Scientist model code (Additional File 4).
 | `S1`, `S2` | 1, 1 | unitless | AF4 (baseline sympathetic tone) |
 | `svr_slope`, `svr_int`, `svr_thr` | -1.75874, 21.68329, 2.662873 | - | Eq. 9; AF4 |
 | `cplv_lo`, `cplv_hi`, `cplv_thr` | 0.45, 0.50, 2 | L/mmHg, L/mmHg, mmol/L | Eq. 10; AF4 |
-| `dose`, `tau` | 30, 2 | mmol, min | Methods (Data set 1) |
+| `dose_magnesium`, `dur_iv` | 30, 2 | mmol, min | Methods (Data set 1) |
 
 | Equation | Source |
 |----------|--------|
@@ -112,12 +112,12 @@ reaches its pumping baseline before magnesium is given.
 ```{r helper}
 mod <- readModelDb("Upton_2005_magnesium_qsp")
 
-solve_mg <- function(tau = 2, dose = 30, times = seq(-5, 25, by = 0.1)) {
+solve_mg <- function(dur_iv = 2, dose = 30, times = seq(-5, 25, by = 0.1)) {
   ev <- as.data.frame(rxode2::et(times))
   ev$dvid <- 1L
   as.data.frame(rxode2::rxSolve(
     mod, ev,
-    params = c(tau = tau, dose = dose),
+    params = c(dur_iv = dur_iv, dose_magnesium = dose),
     hmax = 0.05
   ))
 }
@@ -182,7 +182,7 @@ these as a shape that evolves over time; here the same information is plotted as
 each variable's percentage change from baseline.
 
 ```{r ds1, fig.height = 4}
-ds1 <- solve_mg(tau = 2)
+ds1 <- solve_mg(dur_iv = 2)
 bl1 <- ds1[which.min(abs(ds1$time + 0.1)), ]
 ds1_pct <- ds1 |>
   filter(time >= 0) |>
@@ -216,7 +216,7 @@ infusion duration (`tau = 5`). The observed data are the maintainers'
 digitisation of Figure 13.
 
 ```{r ds2, fig.height = 6}
-ds2 <- solve_mg(tau = 5)
+ds2 <- solve_mg(dur_iv = 5)
 bl2 <- ds2[which.min(abs(ds2$time + 0.1)), ]
 
 # Maintainer digitisation of the observed points in Figure 13.
@@ -312,7 +312,7 @@ The recirculatory ODEs are written in the paper's concentration form
 | `d/dt(cdeepx)` | mmol/L / min | (L/min x mmol/L) / L | ok |
 | `d/dt(vv)`, `d/dt(va)` | L / min | L/min (cardiac output / venous return) | ok |
 
-The infusion forcing `R0 = dose/tau` delivers `dose` mmol over `tau` min
+The infusion forcing `R0 = dose/tau` delivers `dose` mmol over `dur_iv` min
 (6 mmol/min for Data set 1, 30 mmol total), entering the lung mass balance as a
 rate; dividing by `Vlung` gives the concentration derivative. Systemic vascular
 resistance has units mmHg min/L (the paper's "resistance units", RU), so

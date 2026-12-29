@@ -13,7 +13,7 @@ Salem_2014_efavirenz <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("tm50_cl")
+  paper_specific_parameters <- c("age50_cl")
 
   compartmentData <- list(
     depot = list(analyte = "efavirenz", units = "mg", specimen = "administration site", verified = FALSE),
@@ -91,7 +91,7 @@ Salem_2014_efavirenz <- function() {
     # Maturation form: cl_mat = PNA^hill_cl / (PNA^hill_cl + tm50_cl^hill_cl)
     # Salem 2014 Results paragraph 2 + equation following Results paragraph 3:
     # "CL/F = 11.2 * (WT/70)^0.75 * [AGE^3.4 / (AGE^3.4 + 4.6^3.4)] * 0.49^GTflag"
-    tm50_cl  <- 4.6;        label("Maturation half-life for CL/F; age at 50% mature CL/F (month)")   # Salem 2014 Table 2 final TM50,CL = 4.6 months (RSE 8.6%; 90% CI 3.9-5.3)
+    age50_cl  <- 4.6;        label("Maturation half-life for CL/F; age at 50% mature CL/F (month)")   # Salem 2014 Table 2 final TM50,CL = 4.6 months (RSE 8.6%; 90% CI 3.9-5.3)
     lhill_cl <- log(3.4);   label("Hill coefficient for the sigmoid Emax maturation of CL/F (unitless)") # Salem 2014 Table 2 final H = 3.4 (RSE 8.1%; 90% CI 2.9-3.9)
 
     # ---- CYP2B6-516 T/T genotype effect on CL/F ----
@@ -159,7 +159,7 @@ Salem_2014_efavirenz <- function() {
     # 2. Maturation of CL/F: sigmoid Emax in postnatal age (months).
     #    Maturation = PNA^hill_cl / (PNA^hill_cl + tm50_cl^hill_cl)
     hill_cl       <- exp(lhill_cl)
-    maturation_cl <- PNA^hill_cl / (PNA^hill_cl + tm50_cl^hill_cl)
+    maturation_cl <- PNA^hill_cl / (PNA^hill_cl + age50_cl^hill_cl)
 
     # 3. Individual PK parameters with fixed-exponent allometric weight scaling
     #    (reference WT = 70 kg), maturation, and CYP2B6 T/T genotype effect.

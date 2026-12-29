@@ -21,9 +21,9 @@ Kim_2018_tacrolimus <- function() {
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
     "lehc",
-    "lk32",
-    "lk56",
-    "lk65",
+    "lk21",
+    "lk12_mpa",
+    "lk21_mpa",
     "lk90",
     "lmtime1",
     "lmtime2"
@@ -109,8 +109,8 @@ Kim_2018_tacrolimus <- function() {
     lka      <- log(1.78);    label("Tacrolimus absorption rate constant Ka (1/h)")                       # Table 3 Ka TAC (integrated) = 1.78 1/h
     lcl      <- log(13.8);    label("Tacrolimus apparent oral clearance CL/F; typical value (L/h)")       # Table 3 CL/F TAC (integrated) = 13.8 L/h
     lvc      <- log(93);      label("Tacrolimus apparent central volume V2/F (L)")                         # Table 3 V2/F (integrated) = 93 L
-    lk23     <- log(0.313);   label("Tacrolimus central->peripheral rate constant k23 (1/h)")             # Table 3 k23 (integrated) = 0.313 1/h
-    lk32     <- log(0.0719);  label("Tacrolimus peripheral->central rate constant k32 (1/h)")             # Table 3 k32 (integrated) = 0.0719 1/h
+    lk12     <- log(0.313);   label("Tacrolimus central->peripheral rate constant k23 (1/h)")             # Table 3 k23 (integrated) = 0.313 1/h
+    lk21     <- log(0.0719);  label("Tacrolimus peripheral->central rate constant k32 (1/h)")             # Table 3 k32 (integrated) = 0.0719 1/h
     ltlag    <- log(0.59);    label("Tacrolimus absorption lag time (h)")                                 # Table 3 Lag time (integrated) = 0.59 h
 
     # CYP3A5 expresser effect on TAC CL/F (multiplicative power-of-indicator).
@@ -129,8 +129,8 @@ Kim_2018_tacrolimus <- function() {
     lka_mpa  <- log(2.29);    label("MPA absorption rate constant Ka (1/h)")                              # Table 3 Ka MPA (integrated) = 2.29 1/h
     lcl_mpa  <- log(16.3);    label("MPA apparent oral clearance CL/F (L/h)")                             # Table 3 CL/F MPA (integrated) = 16.3 L/h
     lvc_mpa  <- log(19.7);    label("MPA apparent central volume V5/F (L)")                               # Table 3 V5/F (integrated) = 19.7 L
-    lk56     <- log(1.12);    label("MPA central->peripheral rate constant k56 (1/h)")                    # Table 3 k56 (integrated) = 1.12 1/h
-    lk65     <- log(0.131);   label("MPA peripheral->central rate constant k65 (1/h)")                    # Table 3 k65 (integrated) = 0.131 1/h
+    lk12_mpa     <- log(1.12);    label("MPA central->peripheral rate constant k56 (1/h)")                    # Table 3 k56 (integrated) = 1.12 1/h
+    lk21_mpa     <- log(0.131);   label("MPA peripheral->central rate constant k65 (1/h)")                    # Table 3 k65 (integrated) = 0.131 1/h
     # Fraction of MPA metabolism that forms MPAG (vs AcMPAG); fixed at 0.85.
     fm_mpag   <- fixed(0.85);  label("Fraction of MPA metabolised to MPAG; fMPA (fraction)")                  # Table 3 fMPA = 0.85 (fixed)
 
@@ -174,15 +174,15 @@ Kim_2018_tacrolimus <- function() {
     # ----------------------------------------------------------------------
     ka      <- exp(lka      + etalka)
     vc      <- exp(lvc      + etalvc)
-    k23     <- exp(lk23)
-    k32     <- exp(lk32)
+    k12     <- exp(lk12)
+    k21     <- exp(lk21)
     tlag    <- exp(ltlag)
 
     ka_mpa  <- exp(lka_mpa  + etalka_mpa)
     cl_mpa  <- exp(lcl_mpa  + etalcl_mpa)
     vc_mpa  <- exp(lvc_mpa  + etalvc_mpa)
-    k56     <- exp(lk56)
-    k65     <- exp(lk65)
+    k12_mpa     <- exp(lk12_mpa)
+    k21_mpa     <- exp(lk21_mpa)
 
     vc_mpag <- exp(lvc_mpag)
     k70     <- exp(lk70)
@@ -240,15 +240,15 @@ Kim_2018_tacrolimus <- function() {
     # ----------------------------------------------------------------------
     # Tacrolimus (compartments 1-3)
     d/dt(depot)           <- -ka * depot
-    d/dt(central)         <-  ka * depot - kel * central - k23 * central + k32 * peripheral1
-    d/dt(peripheral1)     <-  k23 * central - k32 * peripheral1
+    d/dt(central)         <-  ka * depot - kel * central - k12 * central + k21 * peripheral1
+    d/dt(peripheral1)     <-  k12 * central - k21 * peripheral1
     lag(depot)            <- tlag
 
     # Mycophenolic acid (compartments 4-6). The MPA absorption compartment
     # also receives the enterohepatic return from the gallbladder.
     d/dt(depot_mpa)       <- -ka_mpa * depot_mpa + k84_eff * gallbladder
-    d/dt(central_mpa)     <-  ka_mpa * depot_mpa - k56 * central_mpa + k65 * peripheral1_mpa - k57 * central_mpa - k59 * central_mpa
-    d/dt(peripheral1_mpa) <-  k56 * central_mpa - k65 * peripheral1_mpa
+    d/dt(central_mpa)     <-  ka_mpa * depot_mpa - k12_mpa * central_mpa + k21_mpa * peripheral1_mpa - k57 * central_mpa - k59 * central_mpa
+    d/dt(peripheral1_mpa) <-  k12_mpa * central_mpa - k21_mpa * peripheral1_mpa
 
     # MPAG (compartment 7) and gallbladder (compartment 8): MPAG is eliminated
     # (k70) and transported to the gallbladder (k78); the gallbladder empties

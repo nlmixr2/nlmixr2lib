@@ -73,7 +73,7 @@ below collects the structure.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | hSIO cell dynamics (P, N, D, waste W) | Eqs 1-4 | Main text Eqs 1-4; deposited `HIOs_DynamicModel_Abema.m` |
-| hSIO parameters per drug | `lambda_p`, `delta_pn`, `delta_nd`, `p_ref`, `n_ref`, initial values | Table 1 |
+| hSIO parameters per drug | `lambda_p`, `delta_pn`, `k_nonprolif_dead`, `p_ref`, `n_ref`, initial values | Table 1 |
 | Kill and arrest functions | `k * C^h / (C^h + C50^h)` | Eqs 5-6; Table 1 'Drug effects' |
 | Human epithelium (S, P, D, V, arrested, dead) | Eqs E7-E14 | Supporting Information; deposited `GI_human_ODEs_Abema.m` |
 | Steady-state-derived transfer rates | `delta_sp`, `delta_pd`, `delta_dv`, `tau_v` | Table S3 |
@@ -370,8 +370,8 @@ table2 <- tibble::tribble(
   "Osimertinib", "80 mg QD", 0.440, 56, 5, 47, 1
 ) |>
   dplyr::mutate(
-    any = diarrhea(injury, th[["g0"]], th[["inj50_0"]]),
-    g34 = diarrhea(injury, th[["g2"]], th[["inj50_2"]])
+    any = diarrhea(injury, th[["logite0_diarrhea_grade0"]], th[["inj50_0"]]),
+    g34 = diarrhea(injury, th[["logite0_diarrhea_grade2"]], th[["inj50_2"]])
   )
 table2 |>
   dplyr::mutate(dplyr::across(c(any, g34), \(x) round(x, 1))) |>

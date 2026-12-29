@@ -379,7 +379,7 @@ delivery allows a dose reduction or a lengthened dosing interval.
 
 * **Species / scope.** Preclinical mouse (NCI-N87 xenograft). The model is
   deterministic at the typical-value level; the three estimated between-mouse
-  variabilities (on `kgl`, `Kmax`, `tau`) are carried in the model for
+  variabilities (on `tumor_lin_growth`, `Kmax`, `mtt_death_transit`) are carried in the model for
   simulation of population PD but are zeroed here with `zeroRe()` to reproduce
   the typical-value fits.
 
@@ -400,8 +400,8 @@ delivery allows a dose reduction or a lengthened dosing interval.
   prints the tumor-deconjugation source of extracellular free MMAE with a minus
   sign and a split `+ X_acPL_unbound` fragment; it is encoded as the positive,
   mass-conserving `+ fdec * kdec,PL * (acPL_free + acPL_bound)`. Equation (21)
-  prints the growth-saturation denominator with `kge`; it is read as `kgl` so the
-  linear-phase growth limit is `kgl` mm^3/h, the standard exponential-to-linear
+  prints the growth-saturation denominator with `kge`; it is read as `tumor_lin_growth` so the
+  linear-phase growth limit is `tumor_lin_growth` mm^3/h, the standard exponential-to-linear
   (Koch) form.
 
 * **Antigen competition.** Each antibody-bearing species (ADC, naked mAb,

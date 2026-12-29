@@ -46,10 +46,12 @@ Landersdorfer_2012_vildagliptin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_depot_transit1")
+
   ini({
     # Structural PK parameters (typical values, log-transformed)
-    lka1    <- log(1.26)         ; label("Gut1 -> Gut2 absorption rate constant k_a1 (1/h)")          # Table 1: k_a1 = 1.26 h^-1 (BSV 46%, SE 15%)
-    lka2    <- log(1.05)         ; label("Gut2 -> central absorption rate constant k_a2 (1/h)")      # Table 1: k_a2 = 1.05 h^-1 (BSV 14%, SE 4%)
+    lk_depot_transit1    <- log(1.26)         ; label("Gut1 -> Gut2 absorption rate constant k_a1 (1/h)")          # Table 1: k_a1 = 1.26 h^-1 (BSV 46%, SE 15%)
+    lk_transit1_central    <- log(1.05)         ; label("Gut2 -> central absorption rate constant k_a2 (1/h)")      # Table 1: k_a2 = 1.05 h^-1 (BSV 14%, SE 4%)
     lcl     <- log(36.4)         ; label("Non-saturable vildagliptin clearance CL (L/h)")            # Table 1: CL = 36.4 L/h (BSV 25%, SE 9%)
     lvc     <- log(22.2)         ; label("Central volume of distribution V_C (L)")                   # Table 1: V_C = 22.2 L (BSV 37%, SE 11%)
     lvp     <- log(97.3)         ; label("Peripheral (tissue) volume V_P (L)")                       # Table 1: V_P = 97.3 L (BSV 37%, SE 13%)
@@ -72,8 +74,8 @@ Landersdorfer_2012_vildagliptin <- function() {
     # parameters was estimated in S-ADAPT, but Table 1 reports only the diagonal as
     # BSV (%) = sqrt(omega^2) * 100 (paper convention). Off-diagonal covariances were not reported;
     # we use diagonal-only IIV here. See vignette Assumptions and deviations.
-    etalka1   ~ 0.2116                                                                                # BSV k_a1 46% -> var = 0.46^2
-    etalka2   ~ 0.0196                                                                                # BSV k_a2 14% -> var = 0.14^2
+    etalk_depot_transit1   ~ 0.2116                                                                                # BSV k_a1 46% -> var = 0.46^2
+    etalk_transit1_central   ~ 0.0196                                                                                # BSV k_a2 14% -> var = 0.14^2
     etalcl    ~ 0.0625                                                                                # BSV CL 25% -> var = 0.25^2
     etalvc    ~ 0.1369                                                                                # BSV V_C 37% -> var = 0.37^2
     etalvp    ~ 0.1369                                                                                # BSV V_P 37%
@@ -100,8 +102,8 @@ Landersdorfer_2012_vildagliptin <- function() {
     mw_vilda <- 303.40
 
     # Individual parameters
-    ka1   <- exp(lka1   + etalka1)
-    ka2   <- exp(lka2   + etalka2)
+    k_depot_transit1   <- exp(lk_depot_transit1   + etalk_depot_transit1)
+    k_transit1_central   <- exp(lk_transit1_central   + etalk_transit1_central)
     cl    <- exp(lcl    + etalcl)
     vc    <- exp(lvc    + etalvc)
     vp    <- exp(lvp    + etalvp)
@@ -130,9 +132,9 @@ Landersdorfer_2012_vildagliptin <- function() {
     v_maxp <- k2 * Cp_nM * freeR_p / (kd + Cp_nM)
 
     # ODE system (all amounts in nmol; volumes in L). Paper Methods "Structural models".
-    d/dt(depot)              <- -ka1 * depot
-    d/dt(transit1)           <-  ka1 * depot - ka2 * transit1
-    d/dt(central)            <-  ka2 * transit1 - (cl / vc) * central - (q / vc) * central + (q / vp) * peripheral1 - v_maxc + koff * complex
+    d/dt(depot)              <- -k_depot_transit1 * depot
+    d/dt(transit1)           <-  k_depot_transit1 * depot - k_transit1_central * transit1
+    d/dt(central)            <-  k_transit1_central * transit1 - (cl / vc) * central - (q / vc) * central + (q / vp) * peripheral1 - v_maxc + koff * complex
     d/dt(peripheral1)        <-  (q / vc) * central - (q / vp) * peripheral1 - v_maxp + koff * complex_peripheral
     d/dt(complex)            <-  v_maxc - koff * complex - kdeg * complex
     d/dt(complex_peripheral) <-  v_maxp - koff * complex_peripheral - kdeg * complex_peripheral

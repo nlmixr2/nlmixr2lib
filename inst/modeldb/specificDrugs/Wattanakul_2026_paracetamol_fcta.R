@@ -18,7 +18,7 @@ Wattanakul_2026_paracetamol_fcta <- function() {
     concentration = "probability (sur is the probability that fever clearance (FCT-A) has not yet occurred)"
   )
 
-  paper_specific_parameters <- c("llambda")
+  paper_specific_parameters <- c("llam_haz")
 
   compartmentData <- list(
     cumhaz = list(
@@ -57,7 +57,7 @@ Wattanakul_2026_paracetamol_fcta <- function() {
 
   ini({
     # Wattanakul 2026 supplement Table S1, 'Fever clearance time A'
-    llambda <- log(0.0940)
+    llam_haz <- log(0.0940)
     label("Scale parameter lambda of the log-logistic hazard (1/h)") # Table S1 Fever clearance time A: lambda = 0.0940 (RSE 6.9%)
     lgamma <- log(2.77)
     label("Shape parameter gamma of the log-logistic hazard (unitless)") # Table S1 Fever clearance time A: gamma = 2.77 (RSE 4.1%)
@@ -68,14 +68,14 @@ Wattanakul_2026_paracetamol_fcta <- function() {
   })
 
   model({
-    lambda <- exp(llambda)
+    lam_haz <- exp(llam_haz)
     gamma <- exp(lgamma)
     eff_auc <- 1 + cov_auc_paracetamol_haz * AUC_PARACETAMOL
 
     # Supplement S3 log-logistic hazard; the 1e-6 offset is the stream's
     # 'DEL = 1E-6', which keeps (lambda * t)^(gamma - 1) finite at t = 0.
-    hazard <- eff_auc * lambda * gamma * (lambda * t + 1e-6)^(gamma - 1) /
-      (1 + (lambda * t + 1e-6)^gamma)
+    hazard <- eff_auc * lam_haz * gamma * (lam_haz * t + 1e-6)^(gamma - 1) /
+      (1 + (lam_haz * t + 1e-6)^gamma)
 
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0

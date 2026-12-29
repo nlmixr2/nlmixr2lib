@@ -3,7 +3,7 @@ Ayyar_2024_givosiran <- function() {
   reference <- "Ayyar VS, Song D. Mechanistic Pharmacokinetics and Pharmacodynamics of GalNAc-siRNA: Translational Model Involving Competitive Receptor-Mediated Disposition and RISC-Dependent Gene Silencing Applied to Givosiran. J Pharm Sci. 2024;113(1):176-190. doi:10.1016/j.xphs.2023.10.026"
   vignette <- "Ayyar_2024_givosiran"
   paper_specific_compartments <- c("cyto", "cyto_asn1", "risc")
-  paper_specific_parameters <- c("lclm")
+  paper_specific_parameters <- c("lcl_formation_elimination_asn1")
 
   units <- list(
     time = "h",
@@ -127,7 +127,7 @@ Ayyar_2024_givosiran <- function() {
     lka     <- log(0.036);   label("SC absorption rate constant (1/h)")                         # Table 1, human (calibrated, footnote c; initial allometric 0.03 with babs=-0.27)
     lfdepot <- log(0.9);     label("SC bioavailability (fraction)")                             # Table 1, fixed in all species at 0.9
     lvc     <- log(2.8);     label("Central volume of distribution (L)")                        # Table 1, human (calibrated 2.8 ~ human plasma volume; initial scale-up 3.13)
-    lclm    <- log(3.7);     label("Metabolite (AS(N-1)3') formation / elimination clearance (L/h)") # Table 1, human (footnote c, calibrated to human plasma PK)
+    lcl_formation_elimination_asn1    <- log(3.7);     label("Metabolite (AS(N-1)3') formation / elimination clearance (L/h)") # Table 1, human (footnote c, calibrated to human plasma PK)
 
     # =============================================================
     # Kidney - Table 1, Kidney section
@@ -179,7 +179,7 @@ Ayyar_2024_givosiran <- function() {
     kd      <- exp(lkd)
     ka      <- exp(lka + etalka)
     vc      <- exp(lvc + etalvc)
-    clm     <- exp(lclm)
+    cl_formation_elimination_asn1     <- exp(lcl_formation_elimination_asn1)
     q_kidney    <- exp(lq_kidney)
     v_kidney      <- exp(lv_kidney)
     v_kidney_vascular   <- exp(lv_kidney_vascular)
@@ -246,13 +246,13 @@ Ayyar_2024_givosiran <- function() {
     # Eq 1: parent givosiran in central plasma (nmol)
     d/dt(central) <- ka * depot -
                      flux_par_bind + flux_par_unbind -
-                     clm * Cp -
+                     cl_formation_elimination_asn1 * Cp -
                      q_kidney * Cp + q_kidney * Ckvas
 
     # Eq 2: AS(N-1)3' metabolite in central plasma (nmol)
-    d/dt(central_asn1) <- clm * Cp -
+    d/dt(central_asn1) <- cl_formation_elimination_asn1 * Cp -
                           flux_met_bind + flux_met_unbind -
-                          clm * Cp_m -
+                          cl_formation_elimination_asn1 * Cp_m -
                           q_kidney * Cp_m + q_kidney * Ckvas_m
 
     # Eq 3: free ASGPR (target, nmol) - amount form of dRf/dt * Vc

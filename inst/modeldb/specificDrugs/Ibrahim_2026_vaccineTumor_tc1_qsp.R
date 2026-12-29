@@ -82,15 +82,15 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     "hl_uptake",
     "immune_lit",
     "kapd",
-    "kat",
+    "k_death_cd8",
     "ket_mult",
     "kmab",
     "kmt_mult",
-    "knt",
+    "k_turnover_naive_t_cell",
     "koni_mhc",
     "kpep50",
-    "lkdt",
-    "lkgl",
+    "lkkill",
+    "ltumor_lin_growth",
     "ltcell50",
     "pow_tum_tc",
     "smtt_pep",
@@ -338,8 +338,8 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     # Estimated tumor-growth parameters (TC1model.txt $THETA; Table 1, TC-1)
     # ---------------------------------------------------------------------
     lkgrow <- log(0.604484); label("First-order tumor growth rate constant kG0,TC1 (1/day)") # TC1model.txt THETA(1) = 0.604484; Table 1 kG0,TC1 = 0.605
-    lkgl <- log(47.7653); label("Zero-order tumor growth rate constant KG1,TC1 (mm^3/day)") # TC1model.txt THETA(2) = 47.7653; Table 1 KG1,TC1 = 47.8
-    lkdt <- log(0.0837426); label("Maximum T-cell-induced shrinkage rate kd,TC1 (1/day)") # TC1model.txt THETA(3) = 0.0837426; Table 1 kd,TC1 = 0.0837
+    ltumor_lin_growth <- log(47.7653); label("Zero-order tumor growth rate constant KG1,TC1 (mm^3/day)") # TC1model.txt THETA(2) = 47.7653; Table 1 KG1,TC1 = 47.8
+    lkkill <- log(0.0837426); label("Maximum T-cell-induced shrinkage rate kd,TC1 (1/day)") # TC1model.txt THETA(3) = 0.0837426; Table 1 kd,TC1 = 0.0837
     lke0 <- log(0.299612); label("Effector-T-cell effect delay rate ke0,Tcell,TC1 (1/day)") # TC1model.txt THETA(4) = 0.299612; Table 1 ke0,Tcell,TC1 = 0.300
     ltcell50 <- log(1.09252); label("Effector T-cells for half-maximal shrinkage TEM50,TC1, stored value multiplied by 1000 in model (cells)") # TC1model.txt THETA(5) = 1.09252 (x1000 -> 1093 cells); Table 1 TEM50,TC1 = 1093
     pow_tum_tc <- 0.182633; label("Tumor-size effect exponent coeff,TC1 (unitless)") # TC1model.txt THETA(6) = 0.182633; Table 1 coeff,TC1 = 0.183
@@ -378,8 +378,8 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     # Fixed T-cell dynamics constants (CD8+; TC1model.txt $PK)
     # ---------------------------------------------------------------------
     frc_mem <- fixed(0.1); label("Fraction of effector cells differentiating to central memory (fraction)") # TC1model.txt FRC_M = 0.1
-    knt <- fixed(0.0029); label("Naive T-cell turnover rate, deposited value divided by 24 in model (1/day)") # TC1model.txt KNT = 0.0029/24
-    kat <- fixed(0.022); label("CD8+ T-cell activation-linked death scale, deposited value divided by 24 in model (1/day)") # TC1model.txt KAT (CD8) = 0.022/24
+    k_turnover_naive_t_cell <- fixed(0.0029); label("Naive T-cell turnover rate, deposited value divided by 24 in model (1/day)") # TC1model.txt KNT = 0.0029/24
+    k_death_cd8 <- fixed(0.022); label("CD8+ T-cell activation-linked death scale, deposited value divided by 24 in model (1/day)") # TC1model.txt KAT (CD8) = 0.022/24
     ket_mult <- fixed(2.02); label("Effector-memory death-rate multiple of KAT (unitless)") # TC1model.txt KET = 2.02*KAT
     kmt_mult <- fixed(0.2); label("Central-memory death-rate multiple of KAT (unitless)") # TC1model.txt KMT = 0.2*KAT
     kapd <- fixed(0.62754); label("CD8+ activation/proliferation/differentiation rate, deposited value divided by 24 in model (1/day)") # TC1model.txt KAPD (CD8) = 0.62754/24 (KACT = KP = KDIFF = KAPD)
@@ -400,7 +400,7 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     # ---------------------------------------------------------------------
     # BLOCK(3) on kG0, KG1, kd (Table 1 IAV 22%, 68%, 243%; correlations
     # -34% kG0~KG1, -86% kd~kG0, 47% kd~KG1).
-    etalkgrow + etalkgl + etalkdt ~ c(
+    etalkgrow + etaltumor_lin_growth + etalkkill ~ c(
       0.0477312,
       -0.0502395, 0.459245,
       -0.458534, 0.778158, 5.92435
@@ -418,12 +418,12 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
   model({
     # --- individual tumor-growth parameters (per-day estimates -> per-hour) ---
     kgrow <- exp(lkgrow + etalkgrow) / 24
-    kgl <- exp(lkgl + etalkgl) / 24
-    kdt <- exp(lkdt + etalkdt) / 24
+    tumor_lin_growth <- exp(ltumor_lin_growth + etaltumor_lin_growth) / 24
+    kkill <- exp(lkkill + etalkkill) / 24
     ke0 <- exp(lke0 + etalke0) / 24
     tcell50 <- exp(ltcell50 + etaltcell50) * 1e3
     coeffTum <- pow_tum_tc + etapow_tum_tc
-    wth <- (kgl / kgrow) # exponential-to-linear switch threshold (mm^3)
+    wth <- (tumor_lin_growth / kgrow) # exponential-to-linear switch threshold (mm^3)
 
     # --- PK derived constants (hock scenario) ---
     clb <- clb_coef * (WT / 20)^0.75 / 1000
@@ -453,8 +453,8 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     kmhcOff <- kd_mhc * (koni_mhc / 24) # peptide-MHC dissociation
 
     # --- T-cell derived constants (CD8+) ---
-    kntH <- knt / 24
-    katH <- kat / 24
+    kntH <- k_turnover_naive_t_cell / 24
+    katH <- k_death_cd8 / 24
     ket <- ket_mult * katH
     kmt <- kmt_mult * katH
     kapdH <- kapd / 24 # KACT = KP = KDIFF
@@ -595,12 +595,12 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     growthShift <- tv^hill_grow / (wth^hill_grow + tv^hill_grow)
     growthShiftVeh <- tvVeh^hill_grow / (wth^hill_grow + tvVeh^hill_grow)
     totEtcells <- tem_pop + tem_ing
-    tumEff <- kdt * temDelay / (tcell50 + temDelay)
+    tumEff <- kkill * temDelay / (tcell50 + temDelay)
 
     d/dt(temDelay) <- ke0 * (totEtcells - temDelay * tumTc)
-    d/dt(tumor) <- kgrow * tumor * (1 - growthShift) + kgl * growthShift -
+    d/dt(tumor) <- kgrow * tumor * (1 - growthShift) + tumor_lin_growth * growthShift -
       tumEff * tumor
-    d/dt(tumorVeh) <- kgrow * tumorVeh * (1 - growthShiftVeh) + kgl * growthShiftVeh
+    d/dt(tumorVeh) <- kgrow * tumorVeh * (1 - growthShiftVeh) + tumor_lin_growth * growthShiftVeh
 
     tumor(0) <- ts0
     tumorVeh(0) <- ts0

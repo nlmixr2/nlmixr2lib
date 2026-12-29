@@ -9,7 +9,7 @@ Naik_2013_peginesatide <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lcf")
+  paper_specific_parameters <- c("lk_drift_hgb")
 
   compartmentData <- list(
     depot = list(analyte = "peginesatide", units = "ug", specimen = "administration site", verified = FALSE),
@@ -157,11 +157,11 @@ Naik_2013_peginesatide <- function() {
     lmtt   <- log(1640)    ; label("Mean red-blood-cell lifespan; hours ~ 68.3 days (h)")                       # Naik 2013 Table 7
     lmtp   <- log(462)     ; label("Mean transit time for progenitor cells; hours ~ 19.3 days (h)")             # Naik 2013 Table 7
     lrsa   <- log(0.153)   ; label("Residual prior-ESA effective concentration; paper symbol RSA (ng/mL)")   # Naik 2013 Table 7
-    lcf    <- log(2.75e-4) ; label("Correction factor for empirical Hgb drift at reference age 58 (1/h)")    # Naik 2013 Table 7
+    lk_drift_hgb    <- log(2.75e-4) ; label("Correction factor for empirical Hgb drift at reference age 58 (1/h)")    # Naik 2013 Table 7
 
     # PD covariate effects (Naik 2013 eq 16, 17)
     cov_esad_lhgbbl <- -4.49e-7 ; label("Log-scale slope of (ESAD-7996) on HgbBL (1/(U/week))")  # Naik 2013 Table 7 / eq 16
-    cov_age_lcf     <- -0.00314 ; label("Log-scale slope of (AGE-58) on CF (1/year)")                  # Naik 2013 Table 7 / eq 17
+    cov_age_lk_drift_hgb     <- -0.00314 ; label("Log-scale slope of (AGE-58) on CF (1/year)")                  # Naik 2013 Table 7 / eq 17
 
     # === PD IIV (Naik 2013 Table 7) ===
     # Diagonal Omega (no cross-correlations reported); v^2 values are variances on
@@ -169,7 +169,7 @@ Naik_2013_peginesatide <- function() {
     etalrsa   ~ 0.0130
     etalec50  ~ 8.92      # IIV 298.7% CV
     etalhgbbl ~ 0.00485
-    etalcf    ~ 10.6      # IIV 325.6% CV
+    etalk_drift_hgb    ~ 10.6      # IIV 325.6% CV
 
     # === PD residual error (Naik 2013 Table 7) ===
     # 's2 (additive component) = 0.00478', so additive SD ~ 0.0691 g/dL
@@ -240,7 +240,7 @@ Naik_2013_peginesatide <- function() {
     hgbbl <- exp(lhgbbl + etalhgbbl + cov_esad_lhgbbl * (ESAD - 7996) * esadf)
 
     # CF (Naik 2013 eq 17): exponential covariate on (AGE - 58).
-    cf <- exp(lcf + etalcf + cov_age_lcf * (AGE - 58))
+    k_drift_hgb <- exp(lk_drift_hgb + etalk_drift_hgb + cov_age_lk_drift_hgb * (AGE - 58))
 
     # Other PD parameters (Naik 2013 Table 7; no covariate effects in the final model).
     ec50 <- exp(lec50 + etalec50)
@@ -266,7 +266,7 @@ Naik_2013_peginesatide <- function() {
     # empirically account for the downward shift in hemoglobin levels during
     # trial"; implemented here as exp(-CF * t). See vignette Assumptions and
     # deviations for the OCR-degraded equation 1 interpretation.
-    int_t <- exp(-cf * t)
+    int_t <- exp(-k_drift_hgb * t)
 
     # ODEs.
     d/dt(precursor1) <- k0 * stm - k1 * int_t * precursor1

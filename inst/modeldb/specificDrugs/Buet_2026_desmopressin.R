@@ -266,7 +266,7 @@ Buet_2026_desmopressin <- function() {
 
     kout_free  <- fixed(0.35)   ; label("Free-FVIII elimination rate constant, Kout,free (1/h)")  # Table 2: Kout,free,FVIII = 0.35 1/h (fixed); t1/2 ~2 h, from VWD type 3 / 2N
     lkout_bound <- log(0.15)    ; label("VWF-bound-FVIII elimination rate constant, Kout,bound (1/h)") # Table 2: Kout,bound,FVIII = 0.15 1/h, RSE 9.9% (t1/2 ~4.6 h)
-    kd         <- fixed(0.02)   ; label("VWF-FVIII dissociation constant, KD (IU/mL)")            # Table 2: KD = 0.02 IU/mL (fixed) = 0.2 nmol/L, from in vitro binding
+    kd_fviii_vwf         <- fixed(0.02)   ; label("VWF-FVIII dissociation constant, KD (IU/mL)")            # Table 2: KD = 0.02 IU/mL (fixed) = 0.2 nmol/L, from in vitro binding
     alpha_fviii <- 1.28         ; label("FVIII release potency relative to VWF, alpha,FVIII (unitless)") # Table 2: a,FVIII = 1.28, RSE 1.49%
     fconst_fviii <- fixed(0.05) ; label("Constitutive fraction of FVIII release, Fconst,FVIII (fraction)") # Table 2: Fconst,FVIII = 0.05 (fixed)
 
@@ -376,11 +376,11 @@ Buet_2026_desmopressin <- function() {
       (AGE / ageRef)^cov_age_rbase_fviii
     koutBound <- exp(lkout_bound + etalkout_bound)
 
-    fbound0   <- rbaseVwf / (rbaseVwf + kd)
+    fbound0   <- rbaseVwf / (rbaseVwf + kd_fviii_vwf)
     kelFviii0 <- kout_free * (1 - fbound0) + koutBound * fbound0
     ksynFviii <- rbaseFviii * kelFviii0
 
-    fbound   <- vwf / (vwf + kd)
+    fbound   <- vwf / (vwf + kd_fviii_vwf)
     kelFviii <- kout_free * (1 - fbound) + koutBound * fbound
 
     releaseFviii <- fconst_fviii + (1 - fconst_fviii) * pool * (1 + alpha_fviii * krel)

@@ -78,21 +78,21 @@ Every value below is the final estimate printed in the authors' NONMEM output
 | HDL | `lauc50` | 8.59 (exp = 5,379 ng*h/mL) | NONMEM THETA(2); Table 2 (5,380) |
 | HDL | `cov_hdlc_lauc50` | 0.00317 /(mg/dL), centred at 52.2 | Table 2; THETA(7); NONMEM $PRED |
 | HDL | `lhill` | log(1) (held constant) | NONMEM THETA(3); Results |
-| HDL | `plac` | 0 (held constant) | Table 2; THETA(4) |
+| HDL | `emax_placebo` | 0 (held constant) | Table 2; THETA(4) |
 | HDL | `cov_conmed_statin_hdl` | 0 (held constant) | NONMEM THETA(6); Results |
 | HDL | `lkhdl` | log(0.00684) /h | Table 2; THETA(5) |
-| HDL | `etaemax`, `etalkhdl`, `etaplac` | 3680, 0.281, 59.7 | NONMEM $OMEGA; Table 2 (34.3%, 57%, 7.7) |
+| HDL | `etaemax`, `etalkhdl`, `etaemax_placebo` | 3680, 0.281, 59.7 | NONMEM $OMEGA; Table 2 (34.3%, 57%, 7.7) |
 | HDL | `addSd` | 14.18 = sqrt(201) | NONMEM SIGMA; Table 2 (14.2) |
 | HDL | `hdlcfb = (PLAC + STAT * I + Emax * AUC / (EAUC50 + AUC)) * (1 - exp(-K * time))` | n/a | Eqs. 1 and 4; NONMEM $PRED |
 | LDL | `emax` | -44.1 % | Table 3; THETA(1) |
 | LDL | `lauc50` | 8.35 (exp = 4,230 ng*h/mL) | NONMEM THETA(2); Table 3 (4,230) |
 | LDL | `cov_apoa1_emax` | -0.989, reference 153 mg/dL | Table 3 and footnote d; THETA(5) |
-| LDL | `plac` | 0 (held constant) | Table 3; NONMEM TVPLAC |
-| LDL | `cov_ldlc_plac` | -0.119, centred at 146.56 mg/dL | Table 3 and footnote e; THETA(6); NONMEM $PRED |
-| LDL | `cov_trig_plac` | 1.87, reference 120.01 mg/dL | Table 3 and footnote e; THETA(7); NONMEM $PRED |
+| LDL | `emax_placebo` | 0 (held constant) | Table 3; NONMEM TVPLAC |
+| LDL | `cov_ldlc_emax_placebo` | -0.119, centred at 146.56 mg/dL | Table 3 and footnote e; THETA(6); NONMEM $PRED |
+| LDL | `cov_trig_emax_placebo` | 1.87, reference 120.01 mg/dL | Table 3 and footnote e; THETA(7); NONMEM $PRED |
 | LDL | `cov_conmed_statin_ldl` | -38.7 % | Table 3; THETA(3) |
 | LDL | `e_inter` | -0.997 | Table 3; THETA(4) |
-| LDL | `etaplac` | 140 | NONMEM OMEGA(1); Table 3 (11.8) |
+| LDL | `etaemax_placebo` | 140 | NONMEM OMEGA(1); Table 3 (11.8) |
 | LDL | `addSd` | 11.31 = sqrt(128) | NONMEM SIGMA; Table 3 (11.3) |
 | LDL | `ldlcfb = PLAC + STAT * I_ST + LY * (1 - I_COMB) + INTER * I_COMB * 100 * (1 - (1 + STAT/100) * (1 + LY/100))` | n/a | Eqs. 2 and 3; NONMEM $PRED |
 

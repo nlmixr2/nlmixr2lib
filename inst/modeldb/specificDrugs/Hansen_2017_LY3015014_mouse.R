@@ -33,7 +33,7 @@ Hansen_2017_LY3015014_mouse <- function() {
   # Time in hours; doses entered in mg/kg IV into central and converted to
   # nmol of antibody binding sites per kg via f(central) (2 binding sites per
   # 150 kDa IgG). Antibody and PCSK9 concentrations are molar (nM).
-  paper_specific_parameters <- c("f_clc", "kcl", "lkfl", "ratio_kn218", "ratio_knf")
+  paper_specific_parameters <- c("f_clc", "k_cleavage_pcsk9", "lkfl", "ratio_kn218", "ratio_knf")
   units <- list(time = "h", dosing = "mg/kg", concentration = "nM")
 
   compartmentData <- list(
@@ -108,7 +108,7 @@ Hansen_2017_LY3015014_mouse <- function() {
     lkfl <- log(0.198)
     label("First-order elimination rate constant of free full-length PCSK9 kFL (1/h)") # Table 1: kFL = 0.198 (SE 0.0150) 1/h
     # Natural scale so kcl = 0 cleanly simulates non-cleavable (R215A/R218A) PCSK9 mice.
-    kcl <- 0.357
+    k_cleavage_pcsk9 <- 0.357
     label("First-order furin cleavage rate constant of free full-length PCSK9 kCL (1/h)") # Table 1: kCL = 0.357 (SE 0.0314) 1/h in WT mice; 0 in NC-PCSK9 mice
     f_clc <- fixed(1)
     label("Ratio of antibody-bound to free PCSK9 cleavage rate kCLC/kCL (unitless)") # Table 1 & Methods: kCLC = kCL = 0.357 (SE 0.0314) 1/h for LY in WT mice; 0 for AMG/IgG or NC mice
@@ -144,7 +144,7 @@ Hansen_2017_LY3015014_mouse <- function() {
 
     kin <- exp(lkin) # nM/h
     kfl <- exp(lkfl) # 1/h
-    kclc <- f_clc * kcl # 1/h
+    kclc <- f_clc * k_cleavage_pcsk9 # 1/h
     kabfl <- exp(lkint) # 1/h
     kd_fl <- exp(lkd_fl) # nM
     kd_nf <- exp(lkd_nf) # nM
@@ -154,14 +154,14 @@ Hansen_2017_LY3015014_mouse <- function() {
     kabnf <- kel # kAbNF = kAb (1/h)
     k12 <- q / vc # CLD / V1 (1/h)
     k21 <- q / vp # CLD / V2 (1/h)
-    knf <- ratio_knf * kcl # kNF = 10 * kCL (1/h)
-    kn218 <- ratio_kn218 * kcl # kN218 = 2.5 * kCL (1/h)
+    knf <- ratio_knf * k_cleavage_pcsk9 # kNF = 10 * kCL (1/h)
+    kn218 <- ratio_kn218 * k_cleavage_pcsk9 # kN218 = 2.5 * kCL (1/h)
 
     # 2. Baseline initial conditions for PCSK9 species (Equations 16-18)
-    fl0 <- kin / (kcl + kfl)
-    if (kcl > 0) {
-      nf0 <- (kcl / knf) * fl0
-      n218_0 <- (kcl / kn218) * fl0
+    fl0 <- kin / (k_cleavage_pcsk9 + kfl)
+    if (k_cleavage_pcsk9 > 0) {
+      nf0 <- (k_cleavage_pcsk9 / knf) * fl0
+      n218_0 <- (k_cleavage_pcsk9 / kn218) * fl0
     } else {
       nf0 <- 0
       n218_0 <- 0
@@ -234,14 +234,14 @@ Hansen_2017_LY3015014_mouse <- function() {
     d/dt(peripheral1) <- k12 * ab_free * vc_L - k21 * peripheral1
     d/dt(pcsk9_fl) <- kin -
       kfl * fl_free -
-      kcl * fl_free -
+      k_cleavage_pcsk9 * fl_free -
       kabfl * ab_fl -
       kclc * ab_fl
-    d/dt(pcsk9_nf) <- kcl * fl_free +
+    d/dt(pcsk9_nf) <- k_cleavage_pcsk9 * fl_free +
       kclc * ab_fl -
       knf * nf_free -
       kabnf * ab_nf
-    d/dt(pcsk9_n218) <- kcl * fl_free +
+    d/dt(pcsk9_n218) <- k_cleavage_pcsk9 * fl_free +
       kclc * ab_fl -
       kn218 * pcsk9_n218
 

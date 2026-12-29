@@ -83,14 +83,14 @@ Almquist_2022_anifrolumab <- function() {
 
     # Time-varying linear CL: empirical Emax-on-time multiplicative factor
     # F_emp(t) = exp((tmax + eta_tmax) * t / (tc50 + t))   per Almquist 2022 main-text Eq. for F_EMPIR (paper text reduces the supplement's Hill form to Hill power = 1)
-    tmax   <- -0.155;  label("Maximal change in log(CL) over time; asymptotic (unitless)")                              # Table 1: Tmax = -0.155
+    cl_time_max   <- -0.155;  label("Maximal change in log(CL) over time; asymptotic (unitless)")                              # Table 1: Tmax = -0.155
     tc50   <- 380;     label("Time to reach half the maximal change in log(CL) (day)")                                 # Table 1: TC50 = 380 days
 
     # IIV (variances; Tmax has additive eta on the linear scale, all others are exp-additive on log-scale)
     etalcl   ~ 0.109   # Table 1: omega^2 = 0.109 (CV ~33.0%) on lcl
     etalvc   ~ 0.0723  # Table 1: omega^2 = 0.0723 (CV ~26.9%) on lvc
     etalrbase_target   ~ 0.0882  # Table 1: omega^2 = 0.0882 (CV ~29.7%) on lrbase_target
-    etatmax  ~ 0.146   # Table 1: omega^2 = 0.146 (CV ~38.2%) on tmax (additive eta, NONMEM ETA(4))
+    etacl_time_max  ~ 0.146   # Table 1: omega^2 = 0.146 (CV ~38.2%) on tmax (additive eta, NONMEM ETA(4))
 
     # Residual error (paper Table 1 reports SDs in ng/mL; this implementation works in ug/mL so addSd is /1000)
     propSd <- 0.305;     label("Proportional residual error (fraction)")                                                # Table 1: proportional SD = 0.305
@@ -107,7 +107,7 @@ Almquist_2022_anifrolumab <- function() {
 
     # Covariate-corrected individual PK parameters
     f_ifngs <- cov_ifngslow_cl^(1 - BGENE21_HIGH)               # 1 if BGENE21_HIGH=1 (high), else cov_ifngslow_cl
-    f_emp   <- exp((tmax + etatmax) * t / (tc50 + t))         # Emax-on-time multiplicative factor for linear CL
+    f_emp   <- exp((cl_time_max + etacl_time_max) * t / (tc50 + t))         # Emax-on-time multiplicative factor for linear CL
 
     cl    <- exp(lcl + etalcl) * f_ifngs * (WT / wtref)^cov_wt_cl * f_emp
     vc    <- exp(lvc + etalvc) * (WT / wtref)^cov_wt_vc

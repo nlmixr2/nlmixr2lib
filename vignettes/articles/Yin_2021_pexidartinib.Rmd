@@ -32,7 +32,7 @@ by the Yin 2020 population PK model as the exposure metric:
 
 1. **Longitudinal tumor-size (RECIST) PD model** (Table S2 of the paper) --
    a semi-mechanistic drug-effect equation with covariate-structured
-   `kdrug` and `konset` rate constants. This is the sub-model packaged as
+   `slope_exposure` and `konset` rate constants. This is the sub-model packaged as
    the `Yin_2021_pexidartinib` model object.
 2. **Overall response rate (ORR) proportional-odds logistic regression**
    (Table S3) -- a static Emax-Hill categorical regression on `AUCavg`
@@ -74,16 +74,16 @@ values are traced to Yin 2021 Table S2 (final longitudinal RECIST model).
 |--------------------------------------|------------------------------------|---------------------------------------------------------|
 | `Y(t) = Y0 * (1 - Emax * (1 - exp(-kdrug*CAV)) * (1 - exp(-konset*t))) + growth*t` | (equation form)     | Yin 2021 Eq. 1 (Methods, "Exposure-response modeling of longitudinal tumor size") |
 | `lrbase` (typical Y0, cm)             | log(9.36)                          | Table S2 theta1 = 9.36 (95% CI 8.04, 10.7)              |
-| `lkdrug` ((mg/L)^-1)                 | log(0.196)                         | Table S2 exp(theta6) = 0.196 (95% CI 0.101, 0.377)      |
+| `lslope_exposure` ((mg/L)^-1)                 | log(0.196)                         | Table S2 exp(theta6) = 0.196 (95% CI 0.101, 0.377)      |
 | `lkonset` (1/hr)                     | log(0.000225)                      | Table S2 exp(theta8) = 0.000225 (95% CI 0.000119, 0.000425) |
 | `emax_pd` (unitless, FIXED)          | 0.999                              | Table S2 theta7 FIXED = 0.999                           |
 | `growth_pd` (cm/hr, FIXED)           | 0                                  | Table S2 theta2 FIXED = 0 cm/yr                         |
 | `cov_ext_base` (multiplier on Y0)      | log(0.692)                         | Table S2 exp(theta3) = 0.692 (95% CI 0.418, 1.15)       |
 | `cov_size_base` (multiplier on Y0)     | log(0.581)                         | Table S2 exp(theta4) = 0.581 (95% CI 0.441, 0.767)      |
 | `cov_age_base` (per year, rel 44)      | log(1.01)                          | Table S2 exp(theta5) = 1.01 (95% CI 1.00, 1.02)         |
-| `cov_ext_kdrug`                        | log(0.527)                         | Table S2 exp(theta9) = 0.527 (95% CI 0.101, 2.75)       |
-| `cov_size_kdrug`                       | log(2.14)                          | Table S2 exp(theta10) = 2.14 (95% CI 0.886, 5.19)       |
-| `cov_age_kdrug`                        | log(0.918)                         | Table S2 exp(theta11) = 0.918 (95% CI 0.880, 0.958)     |
+| `cov_ext_slope_exposure`                        | log(0.527)                         | Table S2 exp(theta9) = 0.527 (95% CI 0.101, 2.75)       |
+| `cov_size_slope_exposure`                       | log(2.14)                          | Table S2 exp(theta10) = 2.14 (95% CI 0.886, 5.19)       |
+| `cov_age_slope_exposure`                        | log(0.918)                         | Table S2 exp(theta11) = 0.918 (95% CI 0.880, 0.958)     |
 | `cov_ext_konset`                       | log(7.82)                          | Table S2 exp(theta13) = 7.82 (95% CI 0.741, 82.4)       |
 | `cov_size_konset`                      | log(1.82)                          | Table S2 exp(theta14) = 1.82 (95% CI 0.772, 4.28)       |
 | `cov_age_konset`                       | log(1.01)                          | Table S2 exp(theta15) = 1.01 (95% CI 0.980, 1.05)       |
@@ -94,7 +94,7 @@ values are traced to Yin 2021 Table S2 (final longitudinal RECIST model).
 # Structural equation and typical-value verification
 
 The Yin 2021 Eq. 1 tumor-size trajectory (with `growth = 0`) is algebraic in
-`(CAV, t)` given individual `Y0`, `kdrug`, `konset`. For a reference patient
+`(CAV, t)` given individual `Y0`, `slope_exposure`, `konset`. For a reference patient
 with `Y0 = 9.36` cm, `kdrug = 0.196 (mg/L)^-1`, and `konset = 2.25e-4 /hr`,
 compute the predicted tumor size at 25 weeks (4200 hr) across the reported
 `CAV` percentiles (Yin 2021 Results text):
@@ -102,7 +102,7 @@ compute the predicted tumor size at 25 weeks (4200 hr) across the reported
 ```{r typical_value_verification}
 week25_hr <- 25 * 7 * 24
 Y0_ref  <- 9.36
-kdrug   <- 0.196
+slope_exposure   <- 0.196
 konset  <- 0.000225
 emax_pd <- 0.999
 
@@ -110,7 +110,7 @@ typical_reductions <- tibble(
   Cavg_mg_L = c(3.8, 4.7, 6.0),
   percentile = c("25th", "50th", "75th"),
   Y_pred = Y0_ref * (1 - emax_pd *
-                       (1 - exp(-kdrug * Cavg_mg_L)) *
+                       (1 - exp(-slope_exposure * Cavg_mg_L)) *
                        (1 - exp(-konset * week25_hr)))
 ) |>
   mutate(

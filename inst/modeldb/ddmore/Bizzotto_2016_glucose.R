@@ -12,8 +12,8 @@ Bizzotto_2016_glucose <- function() {
   vignette <- "Bizzotto_2016_glucose"
   paper_specific_compartments <- c("X1", "X", "Z1", "Z", "xHL1", "xHL2", "xPER1", "xPER2", "xPER3", "xPER4")
   paper_specific_parameters <- c(
-    "lkmg",
-    "lw1"
+    "lkm",
+    "logitfq_channel1"
   )
 
   units <- list(time = "min", dosing = "umol/m^2", concentration = "mmol/L")
@@ -77,7 +77,7 @@ Bizzotto_2016_glucose <- function() {
     # dataset (which the bundle itself flags as meaningless for estimation), so
     # the .mdl `parObj` STRUCTURAL block - not the Output_real listing - holds
     # the publication-derived point estimates that drive the simulation.
-    lkmg   <- log(3.88)  ; label("Glucose Michaelis-Menten Km for peripheral uptake (mmol/L)")               # typ_KmG
+    lkm   <- log(3.88)  ; label("Glucose Michaelis-Menten Km for peripheral uptake (mmol/L)")               # typ_KmG
     lvmax0 <- log(338)   ; label("Basal Vmax of glucose uptake (umol/min/m^2)")                              # typ_Vmax0
     lemax  <- log(4812)  ; label("Insulin-driven asymptotic increase in Vmax (umol/min/m^2)")                # typ_Emax
     lhill <- log(1.62)  ; label("Hill exponent on insulin-driven Vmax saturation (unitless)")              # typ_gamma
@@ -87,7 +87,7 @@ Bizzotto_2016_glucose <- function() {
     lvtot  <- log(12648) ; label("Total apparent volume of glucose distribution (mL)")                       # typ_V
     lflambda3 <- log(0.0582 / (1 - 0.0582)) ; label("Logit of flambda3; ratio of channel-3 to channel-2 periphery rate constants (unitless)")  # typ_flambda3
     lflambda2 <- log(0.154  / (1 - 0.154))  ; label("Logit of flambda2; ratio of channel-2 to channel-1 periphery rate constants (unitless)")  # typ_flambda2
-    lw1       <- log(0.609  / (1 - 0.609))  ; label("Logit of w1; fraction of periphery flow into channel 1 (fraction)")                       # typ_w1
+    logitfq_channel1       <- log(0.609  / (1 - 0.609))  ; label("Logit of w1; fraction of periphery flow into channel 1 (fraction)")                       # typ_w1
     lfw2      <- log(0.901  / (1 - 0.901))  ; label("Logit of fw2; fraction of remaining periphery flow into channel 2 after w1 (fraction)")   # typ_fw2
     lpflow <- fixed(log(2688)) ; label("Peripheral flow rate F (mL/min/m^2)")           # typ_F fix=true (3200*0.84)
 
@@ -99,13 +99,13 @@ Bizzotto_2016_glucose <- function() {
     # The bundle declares one correlation: corr_gamma_KmI = -0.44 between eta_gamma
     # and eta_KmI; the corresponding covariance for the nlmixr2 block matrix is
     #   cov = corr * sqrt(var_gamma * var_KmI) = -0.44 * sqrt(0.111 * 0.263) = -0.0752.
-    etalkmg                    ~ 0.219                              # var_KmG
+    etalkm                    ~ 0.219                              # var_KmG
     etalemax                   ~ 0.112                              # var_Emax
     etalhill + etalkmi        ~ c(0.111, -0.0752, 0.263)           # var_gamma, cov(hill,KmI), var_KmI
     etalt12i                   ~ 0.151                              # var_t12I
     etalvtot                   ~ 0.0557                             # var_V
     etalflambda3               ~ 0.179                              # var_flambda3
-    etalw1                     ~ 0.773                              # var_w1
+    etalogitfq_channel1                     ~ 0.773                              # var_w1
 
     # Residual error - DDMODEL00000227 glucoseKinetics.mdl `gu_v1_par` `VARIABILITY`
     # alpha = 0.014 mmol/L, additive on the tracer-concentration observation Y=G with
@@ -132,7 +132,7 @@ Bizzotto_2016_glucose <- function() {
     # Individual parameters - log-normal etas around the typical values, except for the
     # logit-normal fractions flambda2/flambda3/w1/fw2 which use logit(typ) + eta on the
     # unconstrained scale and back-transform with the inverse-logit.
-    kmg      <- exp(lkmg   + etalkmg)
+    km      <- exp(lkm   + etalkm)
     vmax0    <- exp(lvmax0)                                    # var_Vmax0  fixed at 0  -> no eta
     emax     <- exp(lemax  + etalemax)
     hill    <- exp(lhill + etalhill)
@@ -144,7 +144,7 @@ Bizzotto_2016_glucose <- function() {
     # transform. Splitting these onto their own lines keeps nlmixr2's mu-reference
     # detection happy for the etas on flambda3 and w1.
     lflambda3i <- lflambda3 + etalflambda3
-    lw1i       <- lw1       + etalw1
+    lw1i       <- logitfq_channel1       + etalogitfq_channel1
     flambda3 <- expit(lflambda3i)
     flambda2 <- expit(lflambda2)                      # var_flambda2 fixed at 0 -> no eta
     w1       <- expit(lw1i)
@@ -172,7 +172,7 @@ Bizzotto_2016_glucose <- function() {
     # peripheral flow). Defined here so the periphery-block ODEs below see the
     # current-time values.
     Vmax_eff <- vmax0 + emax * Z^hill / (kmi^hill + Z^hill)
-    cl       <- Vmax_eff / (kmg + X)
+    cl       <- Vmax_eff / (km + X)
     E        <- cl / pflow
 
     # Tracer concentration in the heart-lung output (G, mmol/L) and the total flux back

@@ -15,7 +15,7 @@ Lehr_2010_tesofensine <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lkeq")
+  paper_specific_parameters <- c("lkplacebo_onset")
 
   compartmentData <- list(
     depot = list(analyte = "tesofensine", units = "mg", specimen = "administration site", verified = FALSE),
@@ -70,7 +70,7 @@ Lehr_2010_tesofensine <- function() {
     # paper notes the parameters could not be estimated from the sparse
     # 4-week Phase IIa placebo data (only 72 ADAS-Cog measurements from
     # 18 placebo patients).
-    lkeq       <- fixed(log(0.00183))    ; label("Log placebo onset rate constant keq; from literature placebo model; Lehr 2010 ref 34 (1/h)") # Lehr 2010 Table I: keq = 0.00183 1/h FIX
+    lkplacebo_onset       <- fixed(log(0.00183))    ; label("Log placebo onset rate constant keq; from literature placebo model; Lehr 2010 ref 34 (1/h)") # Lehr 2010 Table I: keq = 0.00183 1/h FIX
     lkel_pla   <- fixed(log(0.000473))   ; label("Log placebo offset rate constant kel_pla; paper symbol is 'kel' but renamed here to lkel_pla to avoid collision with the K-PD canonical lkel; from literature placebo model (1/h)") # Lehr 2010 Table I: kel = 0.000473 1/h FIX
     lbeta_pla  <- fixed(log(1.42))       ; label("Log absolute placebo scaling magnitude (paper beta = -1.42 ADAS-Cog points scaling; sign applied in model); from literature placebo model (unitless)") # Lehr 2010 Table I: beta = -1.42 FIX
 
@@ -116,7 +116,7 @@ Lehr_2010_tesofensine <- function() {
     # |Emax| preserves the sign across individuals.
     emax      <- -exp(lemax + etalemax)
     ec50      <- exp(lec50)
-    keq       <- exp(lkeq)
+    kplacebo_onset       <- exp(lkplacebo_onset)
     kel_pla   <- exp(lkel_pla)
     beta_pla  <- -exp(lbeta_pla + etalbeta_pla)
     dp_rate   <- exp(ldp_rate)
@@ -154,8 +154,8 @@ Lehr_2010_tesofensine <- function() {
     # Numerically stable because keq (0.00183) > kel_pla (0.000473)
     # so the denominator never vanishes. At time = 0 the placebo
     # contribution is exactly 0.
-    placebo <- (beta_pla * keq) / (keq - kel_pla) *
-               (exp(-kel_pla * time) - exp(-keq * time))
+    placebo <- (beta_pla * kplacebo_onset) / (kplacebo_onset - kel_pla) *
+               (exp(-kel_pla * time) - exp(-kplacebo_onset * time))
 
     # Linear disease progression added to the overall ADAS-Cog
     # change-from-baseline. dp_rate is in ADAS-Cog points/h;

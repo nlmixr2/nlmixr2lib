@@ -55,13 +55,13 @@ Namakshenas_2026_doxorubicin_qsp <- function() {
     "c0lip",
     "fiw_tumor",
     "fpst",
-    "k1ci",
-    "k2ci",
-    "k3ci",
-    "k5ci",
+    "slope_uptake",
+    "bmax_uptake",
+    "k_uptake_efflux",
+    "slope_efflux",
     "kelim_dox",
     "kelim_lip",
-    "kici",
+    "km_uptake",
     "kltsp",
     "ksplt",
     "ppe_dox",
@@ -214,11 +214,11 @@ Namakshenas_2026_doxorubicin_qsp <- function() {
     #     validation. Swap to MCF-7 or MDA-468 via params=.
     #       MCF-7   (ER+/HER2-): k1ci 0.017,  k2ci 284.46, k3ci 0.334, kici 3.15
     #       MDA-468 (TNBC):      k1ci 114.07, k2ci 27.44,  k3ci 0.2189, kici 35.22
-    k1ci <- fixed(0.3274)   ; label("Linear binding rate constant ((ng/1e5 cells)/(ug/mL))") # Table 2 K1ci L-DAN = 0.3274 (Kerr 1986)
-    k2ci <- fixed(7.9109)   ; label("Saturable binding constant (ng/1e5 cells)")             # Table 2 K2ci L-DAN = 7.9109 (Kerr 1986)
-    k3ci <- fixed(0.9599)   ; label("Uptake rate constant (1/h)")                            # Table 2 K3ci L-DAN = 0.9599 (Kerr 1986)
-    kici <- fixed(0.5861)   ; label("Half-saturation constant (ug/mL)")                      # Table 2 Kici L-DAN = 0.5861 (Kerr 1986)
-    k5ci <- fixed(1.0)      ; label("Cellular efflux rate constant / MDR control ((ng/1e5 cells)/(ug/mL))")
+    slope_uptake <- fixed(0.3274)   ; label("Linear binding rate constant ((ng/1e5 cells)/(ug/mL))") # Table 2 K1ci L-DAN = 0.3274 (Kerr 1986)
+    bmax_uptake <- fixed(7.9109)   ; label("Saturable binding constant (ng/1e5 cells)")             # Table 2 K2ci L-DAN = 7.9109 (Kerr 1986)
+    k_uptake_efflux <- fixed(0.9599)   ; label("Uptake rate constant (1/h)")                            # Table 2 K3ci L-DAN = 0.9599 (Kerr 1986)
+    km_uptake <- fixed(0.5861)   ; label("Half-saturation constant (ug/mL)")                      # Table 2 Kici L-DAN = 0.5861 (Kerr 1986)
+    slope_efflux <- fixed(1.0)      ; label("Cellular efflux rate constant / MDR control ((ng/1e5 cells)/(ug/mL))")
     # ^^ k5ci is the paper's MDR control variable. Figures 5-9 vary K5ci over
     #    1-10, with 1 the baseline (DOX-sensitive) and 10 strongly resistant;
     #    Figure 9 uses the mid-range value 5. Table 2 does not tabulate a base
@@ -298,8 +298,8 @@ Namakshenas_2026_doxorubicin_qsp <- function() {
     # the efflux coefficient cancels conv exactly
     # (conv * k5ci * (cdox_it / conv) = k5ci * cdox_it).
     # ===================================================================
-    uptake <- conv * k3ci * (k1ci * cdox_et + k2ci * cdox_et / (kici + cdox_et)) -
-      k3ci * k5ci * cdox_it
+    uptake <- conv * k_uptake_efflux * (slope_uptake * cdox_et + bmax_uptake * cdox_et / (km_uptake + cdox_et)) -
+      k_uptake_efflux * slope_efflux * cdox_it
 
     # ===================================================================
     # Liposomal DOX. Eq 1a (systemic plasma) and Eq 2a (tumor EES).

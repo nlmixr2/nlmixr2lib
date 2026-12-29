@@ -39,8 +39,8 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
   paper_specific_parameters <- c(
     "d_ab",
     "dr",
-    "kloss",
-    "lambda0",
+    "kdeg_adc_internal",
+    "kgrow",
     "lymph_ratio",
     "nr",
     "tumor_mass0",
@@ -782,7 +782,7 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     rbase_target <- fixed(17000); label("Baseline total HER2 concentration per radial point (nM)") # SBML parameter 'Ag_initial' = 17000 nM; Table S1 'Ag_initial' = 10^6 receptors/cell (conversion not stated)
     kint <- fixed(0.1188); label("Internalisation rate constant of HER2-bound T-DM1 (1/h)") # Table S1 'k_int' = 0.1188 h-1 (SBML 0.12)
     kdeg <- fixed(0.1188); label("Degradation rate constant of free HER2 (1/h)") # Table S1 'k_deg' = 0.1188 h-1, 'Same as internalization rate' (SBML 0.12)
-    kloss <- fixed(0.033); label("Degradation rate constant of internalised T-DM1, releasing DM1 (1/h)") # Table S1 'k_loss' = 0.033 h-1
+    kdeg_adc_internal <- fixed(0.033); label("Degradation rate constant of internalised T-DM1, releasing DM1 (1/h)") # Table S1 'k_loss' = 0.033 h-1
 
     # Krogh cylinder (Table S1; SI units as in the SBML file).
     d_ab <- fixed(3.6e-8); label("T-DM1 diffusivity in tumour interstitium (m^2/h)") # Table S1 'D' = 3.6e-8 m2 h-1
@@ -795,7 +795,7 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
 
     # Radial Simeoni tumour growth inhibition (Table S1).
     tumor_mass0 <- fixed(5); label("Baseline tumour mass, spread evenly over the radial points (g)") # Table S1 'Tumormass' = 5 g
-    lambda0 <- fixed(1.8e-4); label("Tumour exponential growth rate L0 (1/h)") # Table S1 'L0' = 1.8e-4 h-1 (SBML 0.00117)
+    kgrow <- fixed(1.8e-4); label("Tumour exponential growth rate L0 (1/h)") # Table S1 'L0' = 1.8e-4 h-1 (SBML 0.00117)
     lambda1 <- fixed(4.583e-5); label("Tumour linear growth rate L1 per radial point (g/h)") # Table S1 'L1' = 4.583e-5 g h-1 (SBML 4.58e-5)
     psi <- fixed(20); label("Exponential-to-linear growth switch exponent (unitless)") # Table S1 'psi' = 20
     kkill <- fixed(2.08e-5); label("DM1 tumour-cell kill rate scale (1/h)") # Table S1 'k_kill' = 2.08e-5 (printed nM-1 h-1; 1/h in the SBML and dimensionally)
@@ -869,8 +869,8 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     d/dt(adc_free_slab1) <- diff_slab1 - bind_slab1
     d/dt(target_free_slab1) <- kint * rbase_target * w_slab1 / (tumor_mass0 / nr) - kdeg * target_free_slab1 - bind_slab1
     d/dt(adc_bound_slab1) <- bind_slab1 - kint * adc_bound_slab1
-    d/dt(adc_internal_slab1) <- kint * adc_bound_slab1 - kloss * adc_internal_slab1
-    d/dt(cycling_cells_slab1) <- lambda0 * cycling_cells_slab1 / (1 + (lambda0 / lambda1 * w_slab1)^psi)^(1 / psi) - kill_slab1
+    d/dt(adc_internal_slab1) <- kint * adc_bound_slab1 - kdeg_adc_internal * adc_internal_slab1
+    d/dt(cycling_cells_slab1) <- kgrow * cycling_cells_slab1 / (1 + (kgrow / lambda1 * w_slab1)^psi)^(1 / psi) - kill_slab1
     d/dt(damaged_cells_slab1) <- kill_slab1 - ktr * damaged_cells_slab1
     d/dt(dying_cells_slab1) <- ktr * (damaged_cells_slab1 - dying_cells_slab1)
     d/dt(nearly_dead_cells_slab1) <- ktr * (dying_cells_slab1 - nearly_dead_cells_slab1)
@@ -883,8 +883,8 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     d/dt(adc_free_slab2) <- diff_slab2 - bind_slab2
     d/dt(target_free_slab2) <- kint * rbase_target * w_slab2 / (tumor_mass0 / nr) - kdeg * target_free_slab2 - bind_slab2
     d/dt(adc_bound_slab2) <- bind_slab2 - kint * adc_bound_slab2
-    d/dt(adc_internal_slab2) <- kint * adc_bound_slab2 - kloss * adc_internal_slab2
-    d/dt(cycling_cells_slab2) <- lambda0 * cycling_cells_slab2 / (1 + (lambda0 / lambda1 * w_slab2)^psi)^(1 / psi) - kill_slab2
+    d/dt(adc_internal_slab2) <- kint * adc_bound_slab2 - kdeg_adc_internal * adc_internal_slab2
+    d/dt(cycling_cells_slab2) <- kgrow * cycling_cells_slab2 / (1 + (kgrow / lambda1 * w_slab2)^psi)^(1 / psi) - kill_slab2
     d/dt(damaged_cells_slab2) <- kill_slab2 - ktr * damaged_cells_slab2
     d/dt(dying_cells_slab2) <- ktr * (damaged_cells_slab2 - dying_cells_slab2)
     d/dt(nearly_dead_cells_slab2) <- ktr * (dying_cells_slab2 - nearly_dead_cells_slab2)
@@ -897,8 +897,8 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     d/dt(adc_free_slab3) <- diff_slab3 - bind_slab3
     d/dt(target_free_slab3) <- kint * rbase_target * w_slab3 / (tumor_mass0 / nr) - kdeg * target_free_slab3 - bind_slab3
     d/dt(adc_bound_slab3) <- bind_slab3 - kint * adc_bound_slab3
-    d/dt(adc_internal_slab3) <- kint * adc_bound_slab3 - kloss * adc_internal_slab3
-    d/dt(cycling_cells_slab3) <- lambda0 * cycling_cells_slab3 / (1 + (lambda0 / lambda1 * w_slab3)^psi)^(1 / psi) - kill_slab3
+    d/dt(adc_internal_slab3) <- kint * adc_bound_slab3 - kdeg_adc_internal * adc_internal_slab3
+    d/dt(cycling_cells_slab3) <- kgrow * cycling_cells_slab3 / (1 + (kgrow / lambda1 * w_slab3)^psi)^(1 / psi) - kill_slab3
     d/dt(damaged_cells_slab3) <- kill_slab3 - ktr * damaged_cells_slab3
     d/dt(dying_cells_slab3) <- ktr * (damaged_cells_slab3 - dying_cells_slab3)
     d/dt(nearly_dead_cells_slab3) <- ktr * (dying_cells_slab3 - nearly_dead_cells_slab3)
@@ -911,8 +911,8 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     d/dt(adc_free_slab4) <- diff_slab4 - bind_slab4
     d/dt(target_free_slab4) <- kint * rbase_target * w_slab4 / (tumor_mass0 / nr) - kdeg * target_free_slab4 - bind_slab4
     d/dt(adc_bound_slab4) <- bind_slab4 - kint * adc_bound_slab4
-    d/dt(adc_internal_slab4) <- kint * adc_bound_slab4 - kloss * adc_internal_slab4
-    d/dt(cycling_cells_slab4) <- lambda0 * cycling_cells_slab4 / (1 + (lambda0 / lambda1 * w_slab4)^psi)^(1 / psi) - kill_slab4
+    d/dt(adc_internal_slab4) <- kint * adc_bound_slab4 - kdeg_adc_internal * adc_internal_slab4
+    d/dt(cycling_cells_slab4) <- kgrow * cycling_cells_slab4 / (1 + (kgrow / lambda1 * w_slab4)^psi)^(1 / psi) - kill_slab4
     d/dt(damaged_cells_slab4) <- kill_slab4 - ktr * damaged_cells_slab4
     d/dt(dying_cells_slab4) <- ktr * (damaged_cells_slab4 - dying_cells_slab4)
     d/dt(nearly_dead_cells_slab4) <- ktr * (dying_cells_slab4 - nearly_dead_cells_slab4)
@@ -925,8 +925,8 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     d/dt(adc_free_slab5) <- diff_slab5 - bind_slab5
     d/dt(target_free_slab5) <- kint * rbase_target * w_slab5 / (tumor_mass0 / nr) - kdeg * target_free_slab5 - bind_slab5
     d/dt(adc_bound_slab5) <- bind_slab5 - kint * adc_bound_slab5
-    d/dt(adc_internal_slab5) <- kint * adc_bound_slab5 - kloss * adc_internal_slab5
-    d/dt(cycling_cells_slab5) <- lambda0 * cycling_cells_slab5 / (1 + (lambda0 / lambda1 * w_slab5)^psi)^(1 / psi) - kill_slab5
+    d/dt(adc_internal_slab5) <- kint * adc_bound_slab5 - kdeg_adc_internal * adc_internal_slab5
+    d/dt(cycling_cells_slab5) <- kgrow * cycling_cells_slab5 / (1 + (kgrow / lambda1 * w_slab5)^psi)^(1 / psi) - kill_slab5
     d/dt(damaged_cells_slab5) <- kill_slab5 - ktr * damaged_cells_slab5
     d/dt(dying_cells_slab5) <- ktr * (damaged_cells_slab5 - dying_cells_slab5)
     d/dt(nearly_dead_cells_slab5) <- ktr * (dying_cells_slab5 - nearly_dead_cells_slab5)
@@ -939,8 +939,8 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     d/dt(adc_free_slab6) <- diff_slab6 - bind_slab6
     d/dt(target_free_slab6) <- kint * rbase_target * w_slab6 / (tumor_mass0 / nr) - kdeg * target_free_slab6 - bind_slab6
     d/dt(adc_bound_slab6) <- bind_slab6 - kint * adc_bound_slab6
-    d/dt(adc_internal_slab6) <- kint * adc_bound_slab6 - kloss * adc_internal_slab6
-    d/dt(cycling_cells_slab6) <- lambda0 * cycling_cells_slab6 / (1 + (lambda0 / lambda1 * w_slab6)^psi)^(1 / psi) - kill_slab6
+    d/dt(adc_internal_slab6) <- kint * adc_bound_slab6 - kdeg_adc_internal * adc_internal_slab6
+    d/dt(cycling_cells_slab6) <- kgrow * cycling_cells_slab6 / (1 + (kgrow / lambda1 * w_slab6)^psi)^(1 / psi) - kill_slab6
     d/dt(damaged_cells_slab6) <- kill_slab6 - ktr * damaged_cells_slab6
     d/dt(dying_cells_slab6) <- ktr * (damaged_cells_slab6 - dying_cells_slab6)
     d/dt(nearly_dead_cells_slab6) <- ktr * (dying_cells_slab6 - nearly_dead_cells_slab6)
@@ -953,8 +953,8 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     d/dt(adc_free_slab7) <- diff_slab7 - bind_slab7
     d/dt(target_free_slab7) <- kint * rbase_target * w_slab7 / (tumor_mass0 / nr) - kdeg * target_free_slab7 - bind_slab7
     d/dt(adc_bound_slab7) <- bind_slab7 - kint * adc_bound_slab7
-    d/dt(adc_internal_slab7) <- kint * adc_bound_slab7 - kloss * adc_internal_slab7
-    d/dt(cycling_cells_slab7) <- lambda0 * cycling_cells_slab7 / (1 + (lambda0 / lambda1 * w_slab7)^psi)^(1 / psi) - kill_slab7
+    d/dt(adc_internal_slab7) <- kint * adc_bound_slab7 - kdeg_adc_internal * adc_internal_slab7
+    d/dt(cycling_cells_slab7) <- kgrow * cycling_cells_slab7 / (1 + (kgrow / lambda1 * w_slab7)^psi)^(1 / psi) - kill_slab7
     d/dt(damaged_cells_slab7) <- kill_slab7 - ktr * damaged_cells_slab7
     d/dt(dying_cells_slab7) <- ktr * (damaged_cells_slab7 - dying_cells_slab7)
     d/dt(nearly_dead_cells_slab7) <- ktr * (dying_cells_slab7 - nearly_dead_cells_slab7)
@@ -967,8 +967,8 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     d/dt(adc_free_slab8) <- diff_slab8 - bind_slab8
     d/dt(target_free_slab8) <- kint * rbase_target * w_slab8 / (tumor_mass0 / nr) - kdeg * target_free_slab8 - bind_slab8
     d/dt(adc_bound_slab8) <- bind_slab8 - kint * adc_bound_slab8
-    d/dt(adc_internal_slab8) <- kint * adc_bound_slab8 - kloss * adc_internal_slab8
-    d/dt(cycling_cells_slab8) <- lambda0 * cycling_cells_slab8 / (1 + (lambda0 / lambda1 * w_slab8)^psi)^(1 / psi) - kill_slab8
+    d/dt(adc_internal_slab8) <- kint * adc_bound_slab8 - kdeg_adc_internal * adc_internal_slab8
+    d/dt(cycling_cells_slab8) <- kgrow * cycling_cells_slab8 / (1 + (kgrow / lambda1 * w_slab8)^psi)^(1 / psi) - kill_slab8
     d/dt(damaged_cells_slab8) <- kill_slab8 - ktr * damaged_cells_slab8
     d/dt(dying_cells_slab8) <- ktr * (damaged_cells_slab8 - dying_cells_slab8)
     d/dt(nearly_dead_cells_slab8) <- ktr * (dying_cells_slab8 - nearly_dead_cells_slab8)
@@ -981,8 +981,8 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     d/dt(adc_free_slab9) <- diff_slab9 - bind_slab9
     d/dt(target_free_slab9) <- kint * rbase_target * w_slab9 / (tumor_mass0 / nr) - kdeg * target_free_slab9 - bind_slab9
     d/dt(adc_bound_slab9) <- bind_slab9 - kint * adc_bound_slab9
-    d/dt(adc_internal_slab9) <- kint * adc_bound_slab9 - kloss * adc_internal_slab9
-    d/dt(cycling_cells_slab9) <- lambda0 * cycling_cells_slab9 / (1 + (lambda0 / lambda1 * w_slab9)^psi)^(1 / psi) - kill_slab9
+    d/dt(adc_internal_slab9) <- kint * adc_bound_slab9 - kdeg_adc_internal * adc_internal_slab9
+    d/dt(cycling_cells_slab9) <- kgrow * cycling_cells_slab9 / (1 + (kgrow / lambda1 * w_slab9)^psi)^(1 / psi) - kill_slab9
     d/dt(damaged_cells_slab9) <- kill_slab9 - ktr * damaged_cells_slab9
     d/dt(dying_cells_slab9) <- ktr * (damaged_cells_slab9 - dying_cells_slab9)
     d/dt(nearly_dead_cells_slab9) <- ktr * (dying_cells_slab9 - nearly_dead_cells_slab9)
@@ -995,8 +995,8 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     d/dt(adc_free_slab10) <- diff_slab10 - bind_slab10
     d/dt(target_free_slab10) <- kint * rbase_target * w_slab10 / (tumor_mass0 / nr) - kdeg * target_free_slab10 - bind_slab10
     d/dt(adc_bound_slab10) <- bind_slab10 - kint * adc_bound_slab10
-    d/dt(adc_internal_slab10) <- kint * adc_bound_slab10 - kloss * adc_internal_slab10
-    d/dt(cycling_cells_slab10) <- lambda0 * cycling_cells_slab10 / (1 + (lambda0 / lambda1 * w_slab10)^psi)^(1 / psi) - kill_slab10
+    d/dt(adc_internal_slab10) <- kint * adc_bound_slab10 - kdeg_adc_internal * adc_internal_slab10
+    d/dt(cycling_cells_slab10) <- kgrow * cycling_cells_slab10 / (1 + (kgrow / lambda1 * w_slab10)^psi)^(1 / psi) - kill_slab10
     d/dt(damaged_cells_slab10) <- kill_slab10 - ktr * damaged_cells_slab10
     d/dt(dying_cells_slab10) <- ktr * (damaged_cells_slab10 - dying_cells_slab10)
     d/dt(nearly_dead_cells_slab10) <- ktr * (dying_cells_slab10 - nearly_dead_cells_slab10)
@@ -1009,8 +1009,8 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     d/dt(adc_free_slab11) <- diff_slab11 - bind_slab11
     d/dt(target_free_slab11) <- kint * rbase_target * w_slab11 / (tumor_mass0 / nr) - kdeg * target_free_slab11 - bind_slab11
     d/dt(adc_bound_slab11) <- bind_slab11 - kint * adc_bound_slab11
-    d/dt(adc_internal_slab11) <- kint * adc_bound_slab11 - kloss * adc_internal_slab11
-    d/dt(cycling_cells_slab11) <- lambda0 * cycling_cells_slab11 / (1 + (lambda0 / lambda1 * w_slab11)^psi)^(1 / psi) - kill_slab11
+    d/dt(adc_internal_slab11) <- kint * adc_bound_slab11 - kdeg_adc_internal * adc_internal_slab11
+    d/dt(cycling_cells_slab11) <- kgrow * cycling_cells_slab11 / (1 + (kgrow / lambda1 * w_slab11)^psi)^(1 / psi) - kill_slab11
     d/dt(damaged_cells_slab11) <- kill_slab11 - ktr * damaged_cells_slab11
     d/dt(dying_cells_slab11) <- ktr * (damaged_cells_slab11 - dying_cells_slab11)
     d/dt(nearly_dead_cells_slab11) <- ktr * (dying_cells_slab11 - nearly_dead_cells_slab11)
@@ -1023,8 +1023,8 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     d/dt(adc_free_slab12) <- diff_slab12 - bind_slab12
     d/dt(target_free_slab12) <- kint * rbase_target * w_slab12 / (tumor_mass0 / nr) - kdeg * target_free_slab12 - bind_slab12
     d/dt(adc_bound_slab12) <- bind_slab12 - kint * adc_bound_slab12
-    d/dt(adc_internal_slab12) <- kint * adc_bound_slab12 - kloss * adc_internal_slab12
-    d/dt(cycling_cells_slab12) <- lambda0 * cycling_cells_slab12 / (1 + (lambda0 / lambda1 * w_slab12)^psi)^(1 / psi) - kill_slab12
+    d/dt(adc_internal_slab12) <- kint * adc_bound_slab12 - kdeg_adc_internal * adc_internal_slab12
+    d/dt(cycling_cells_slab12) <- kgrow * cycling_cells_slab12 / (1 + (kgrow / lambda1 * w_slab12)^psi)^(1 / psi) - kill_slab12
     d/dt(damaged_cells_slab12) <- kill_slab12 - ktr * damaged_cells_slab12
     d/dt(dying_cells_slab12) <- ktr * (damaged_cells_slab12 - dying_cells_slab12)
     d/dt(nearly_dead_cells_slab12) <- ktr * (dying_cells_slab12 - nearly_dead_cells_slab12)
@@ -1037,8 +1037,8 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     d/dt(adc_free_slab13) <- diff_slab13 - bind_slab13
     d/dt(target_free_slab13) <- kint * rbase_target * w_slab13 / (tumor_mass0 / nr) - kdeg * target_free_slab13 - bind_slab13
     d/dt(adc_bound_slab13) <- bind_slab13 - kint * adc_bound_slab13
-    d/dt(adc_internal_slab13) <- kint * adc_bound_slab13 - kloss * adc_internal_slab13
-    d/dt(cycling_cells_slab13) <- lambda0 * cycling_cells_slab13 / (1 + (lambda0 / lambda1 * w_slab13)^psi)^(1 / psi) - kill_slab13
+    d/dt(adc_internal_slab13) <- kint * adc_bound_slab13 - kdeg_adc_internal * adc_internal_slab13
+    d/dt(cycling_cells_slab13) <- kgrow * cycling_cells_slab13 / (1 + (kgrow / lambda1 * w_slab13)^psi)^(1 / psi) - kill_slab13
     d/dt(damaged_cells_slab13) <- kill_slab13 - ktr * damaged_cells_slab13
     d/dt(dying_cells_slab13) <- ktr * (damaged_cells_slab13 - dying_cells_slab13)
     d/dt(nearly_dead_cells_slab13) <- ktr * (dying_cells_slab13 - nearly_dead_cells_slab13)
@@ -1051,8 +1051,8 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     d/dt(adc_free_slab14) <- diff_slab14 - bind_slab14
     d/dt(target_free_slab14) <- kint * rbase_target * w_slab14 / (tumor_mass0 / nr) - kdeg * target_free_slab14 - bind_slab14
     d/dt(adc_bound_slab14) <- bind_slab14 - kint * adc_bound_slab14
-    d/dt(adc_internal_slab14) <- kint * adc_bound_slab14 - kloss * adc_internal_slab14
-    d/dt(cycling_cells_slab14) <- lambda0 * cycling_cells_slab14 / (1 + (lambda0 / lambda1 * w_slab14)^psi)^(1 / psi) - kill_slab14
+    d/dt(adc_internal_slab14) <- kint * adc_bound_slab14 - kdeg_adc_internal * adc_internal_slab14
+    d/dt(cycling_cells_slab14) <- kgrow * cycling_cells_slab14 / (1 + (kgrow / lambda1 * w_slab14)^psi)^(1 / psi) - kill_slab14
     d/dt(damaged_cells_slab14) <- kill_slab14 - ktr * damaged_cells_slab14
     d/dt(dying_cells_slab14) <- ktr * (damaged_cells_slab14 - dying_cells_slab14)
     d/dt(nearly_dead_cells_slab14) <- ktr * (dying_cells_slab14 - nearly_dead_cells_slab14)

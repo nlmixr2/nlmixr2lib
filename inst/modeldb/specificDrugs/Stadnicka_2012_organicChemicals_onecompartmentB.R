@@ -31,7 +31,7 @@ Stadnicka_2012_organicChemicals_onecompartmentB <- function() {
 
   # Time in days: kin, kout and kG are all per-day. Constant waterborne
   # exposure (no discrete dose); central(0) = 0 (clean fish at exposure onset).
-  paper_specific_parameters <- c("Cw", "flipid", "kappa", "logKow", "qtc", "rho_ch2", "rho_h2o")
+  paper_specific_parameters <- c("Cw", "flipid", "kappa", "logKow", "qtc", "rho_ch2", "rho_h2o", "k_exchange_water")
   units <- list(
     time = "day",
     dosing = "none (constant waterborne exposure via the Cw input)",
@@ -112,7 +112,7 @@ Stadnicka_2012_organicChemicals_onecompartmentB <- function() {
     label("Lipid-layer permeation resistance, rho_CH2, for animals; kappa=0.25 (day*kg^-0.25)") # Table S5 (rho_CH2,i = 68 for animals)
     rho_h2o <- fixed(0.0028)
     label("Water-layer diffusion resistance, rho_H2O, uptake from water; kappa=0.25 (day*kg^-0.25)") # Table S5 (rho_H2O,j = 2.8e-3)
-    gamma0 <- fixed(200)
+    k_exchange_water <- fixed(200)
     label("Water absorption-excretion coefficient, gamma0, water breathing; kappa=0.25 (kg^-0.25/day)") # Table S5 (gamma0 = 200 water breathing)
     gamma1 <- fixed(0.0006)
     label("Biomass (re)production coefficient, gamma1; kappa=0.25 (kg^-0.25/day)") # Table S5 (gamma1 = 0.0006)
@@ -131,7 +131,7 @@ Stadnicka_2012_organicChemicals_onecompartmentB <- function() {
     f_lipid <- flipid # eq. S12 (f_lipid = lipid / w_w)
 
     # Substance absorption rate constant kin (eq. S13, L/kg/d)
-    kin <- ww^(-kappa) / (rho_h2o + rho_ch2 / kow + 1 / gamma0)
+    kin <- ww^(-kappa) / (rho_h2o + rho_ch2 / kow + 1 / k_exchange_water)
 
     # Substance excretion rate constant kout (eq. S14, kg/kg/d)
     kout <- 1 / (f_lipid * (kow - 1) + 1) * kin

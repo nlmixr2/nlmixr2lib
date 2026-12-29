@@ -422,8 +422,8 @@ tr_pl <- rxode2::rxSolve(rxode2::zeroRe(mod_tr), events = pl_events, useLinCmt =
 drift_hazard <- function(t, bl, n) {
   ratio <- log(bl / 400)
   slope <- 2.688e-4 * exp(-1.350 * ratio)
-  t50 <- 116.6 * exp(-1.319 * ratio)
-  tr <- bl * (1 + slope * t - 8.266e-2 * t / (t50 + t))
+  emax_dp_t50 <- 116.6 * exp(-1.319 * ratio)
+  tr <- bl * (1 + slope * t - 8.266e-2 * t / (emax_dp_t50 + t))
   exp(-9.37 + 0.781 * log(tr / 400) + 0.351 * n) * 1.06 * t^0.06
 }
 tr_closed <- mapply(function(bl, n) integrate(drift_hazard, 0, 730, bl = bl, n = n, rel.tol = 1e-10)$value,

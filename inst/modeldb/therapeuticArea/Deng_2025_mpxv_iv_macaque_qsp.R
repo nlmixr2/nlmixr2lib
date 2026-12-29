@@ -46,8 +46,8 @@ Deng_2025_mpxv_iv_macaque_qsp <- function() {
     "eps_tecovirimat",
     "lc_max",
     "llambda1",
-    "lt0",
-    "lv0",
+    "ltarget0",
+    "lvirus0",
     "mu_imm",
     "phi_trans"
   )
@@ -128,9 +128,9 @@ Deng_2025_mpxv_iv_macaque_qsp <- function() {
     # Fixed structural parameters (Table 1 and Materials and methods,
     # 'Parameter identification'; S1 Text MATLAB code full_immune).
     # =========================================================================
-    lt0 <- fixed(log(2e5))
+    ltarget0 <- fixed(log(2e5))
     label("Baseline uninfected monocyte density T(0) (cells/mL)") # Materials and methods 'Parameter identification': T0 = 2e5 counts/ml; S1 Text X0(1) = 2*10^5
-    lv0 <- fixed(log(50))
+    lvirus0 <- fixed(log(50))
     label("Initial plasma MPXV viral load V(0) (copies/mL)") # Table 1: V(0) = 50 copies/ml (PCR detection limit; S1 Text X0(4) = 50)
     llambda1 <- fixed(log(3e4))
     label("Recruitment rate of uninfected monocytes lambda1 (cells/mL/day)") # Table 1: lambda1 = 3e4 ml^-1 day^-1 (= d1 * T0)
@@ -157,7 +157,7 @@ Deng_2025_mpxv_iv_macaque_qsp <- function() {
     label("Viral production rate per productively infected monocyte p, IV T409F (copies/cell/day)") # Table 2, 10^6 TCID50 IV T409F: p = 1280 [774-1783]
     lgamma <- log(0.96)
     label("Quasi-steady-state IFN infectivity-inhibition constant gamma, IV T409F (mL/cell)") # Table 2, 10^6 TCID50 IV T409F: gamma = 0.96 [0.39-1.57]
-    ltau <- log(10)
+    ltau_adapt <- log(10)
     label("Activation time of nonspecific adaptive immune response tau, IV T409F (day)") # Table 2, 10^6 TCID50 IV T409F: tau = 10 [8-12] days
     lc_max <- log(467)
     label("Maximum adaptive-immune viral clearance enhancement c*, IV T409F (1/day)") # Table 2, 10^6 TCID50 IV T409F: c* = 467 [193-752] day^-1
@@ -183,8 +183,8 @@ Deng_2025_mpxv_iv_macaque_qsp <- function() {
 
   model({
     # 1. Back-transform parameters
-    T0 <- exp(lt0)
-    V0 <- exp(lv0)
+    T0 <- exp(ltarget0)
+    V0 <- exp(lvirus0)
     lambda1 <- exp(llambda1)
     kdeath_target <- exp(lkdeath_target)
     ktr_eclipse <- exp(lktr_eclipse)
@@ -193,13 +193,13 @@ Deng_2025_mpxv_iv_macaque_qsp <- function() {
     delta <- exp(ldelta)
     p <- exp(lp)
     gamma <- exp(lgamma)
-    tau <- exp(ltau)
+    tau_adapt <- exp(ltau_adapt)
     c_max <- exp(lc_max)
     b3 <- exp(lb3)
 
     # 2. Time-dependent nonspecific adaptive viral clearance c(t) (Eq. 5)
     #    and Heaviside-gated tecovirimat efficacy (Eq. 7).
-    c_t <- c0 + (t > tau) * c_max / (1 + exp(-(t - mu_imm * tau)))
+    c_t <- c0 + (t > tau_adapt) * c_max / (1 + exp(-(t - mu_imm * tau_adapt)))
     eps_eff <- eps_tecovirimat * (t >= t_intervention)
 
     # 3. Effective infection flux with quasi-steady-state IFN inhibition

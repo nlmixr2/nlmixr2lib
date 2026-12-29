@@ -34,12 +34,12 @@ vanLieshout_2025_vancomycin_gw296115x_invitro <- function() {
   paper_specific_parameters <- c(
     "fgrow_lysis_reduction",
     "log10_carrying_capacity",
-    "ltdelay",
+    "ltlag_growth_intracellular",
     "lbact_extracellular0",
     "lburst_size",
     "luptake_n0",
     "n_transit",
-    "tdose"
+    "t_drug_start"
   )
 
   units <- list(
@@ -237,7 +237,7 @@ vanLieshout_2025_vancomycin_gw296115x_invitro <- function() {
     log10_carrying_capacity <- fixed(7.73)
     label("System carrying capacity for total bacterial burden, K (log10 CFU)") # Poster Fig 6B: K = 7.73 log10(CFU) (Fixed)
 
-    ltdelay <- log(2.92)
+    ltlag_growth_intracellular <- log(2.92)
     label("Delay from infection onset before intracellular bacterial growth begins, tdelay (h)") # Poster Fig 6B: t_delay = 2.92 h (95% CI 2.827-3.013)
 
     lbact_extracellular0 <- fixed(log(2e5))
@@ -261,7 +261,7 @@ vanLieshout_2025_vancomycin_gw296115x_invitro <- function() {
     n_transit <- fixed(17)
     label("Number of intracellular growth transit steps, n (unitless)") # Poster Fig 6B: n = 17 (Fixed); defines 18 states infected0..infected17
 
-    tdose <- fixed(1.25)
+    t_drug_start <- fixed(1.25)
     label("Time of drug administration relative to infection start, tdose (h)") # Poster Fig 1: infection at -1.25 h, wash at -0.25 h (t = 1.0 h), dose at 0 h (t = 1.25 h)
 
     # --- Host-directed therapy (GW296115X) pharmacodynamics (Poster Fig 6B) ---
@@ -301,7 +301,7 @@ vanLieshout_2025_vancomycin_gw296115x_invitro <- function() {
     kgrow_extracellular <- exp(lkgrow_extracellular)
     kgrow_intracellular <- exp(lkgrow_intracellular + etalkgrow_intracellular)
     carrying_capacity <- 10^log10_carrying_capacity
-    tdelay <- exp(ltdelay)
+    tlag_growth_intracellular <- exp(ltlag_growth_intracellular)
     bact_extracellular0 <- exp(lbact_extracellular0)
     target0 <- exp(ltarget0)
     beta <- exp(lbeta)
@@ -321,7 +321,7 @@ vanLieshout_2025_vancomycin_gw296115x_invitro <- function() {
 
     # Growth delay tdelay from infection onset (t = 0 h -> 1.67 h post-dosing)
     sg <- 0
-    if (t > tdelay) {
+    if (t > tlag_growth_intracellular) {
       sg <- sg_base
     }
 
@@ -330,7 +330,7 @@ vanLieshout_2025_vancomycin_gw296115x_invitro <- function() {
     sw1 <- 1
     eff_hdt <- 0
     eff_ab <- 0
-    if (t > tdose) {
+    if (t > t_drug_start) {
       sw1 <- 1 - fgrow_lysis_reduction
       eff_hdt <- emax_hdt * (CONC_GW296115X_NM^hill_hdt) /
         (ec50_hdt^hill_hdt + CONC_GW296115X_NM^hill_hdt)

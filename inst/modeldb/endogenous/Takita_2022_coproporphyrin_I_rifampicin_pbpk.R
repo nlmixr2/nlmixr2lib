@@ -19,7 +19,7 @@ Takita_2022_coproporphyrin_I_rifampicin_pbpk <- function() {
 
   paper_specific_parameters <- c(
     "lps_act",
-    "lki",
+    "lki_oatp1b_rifampicin",
     "ps_dif_invitro",
     "fu_liver_cell",
     "fu_hv",
@@ -118,7 +118,7 @@ Takita_2022_coproporphyrin_I_rifampicin_pbpk <- function() {
     lcl_renal <- log(4.58); label("CPI renal clearance from blood CLR in healthy subjects (L/h)") # Table 1 'CLR,CPI,HV (L/h)' = 4.58 (12)
     lvc <- log(11); label("Volume of the CPI blood (central) compartment Vc (L)") # Table 1 'VC,CPI (L)' = 11 (17)
     lps_act <- log(1040); label("CPI hepatic OATP1B active uptake clearance CLactive in healthy subjects (L/h)") # Table 1 'CLactive,CPI (L/h)' = 1040 (22)
-    lki <- log(0.345); label("Total rifampicin inhibition constant Ki for CPI CLactive (umol/L)") # Table 1 'Ki,total (uM)' = 0.345 (6)
+    lki_oatp1b_rifampicin <- log(0.345); label("Total rifampicin inhibition constant Ki for CPI CLactive (umol/L)") # Table 1 'Ki,total (uM)' = 0.345 (6)
 
     # CKD covariate effects on CPI -- Table 1 'Covariates' rows (Eqs. 3-5)
     cov_clact_g2 <- 0.29; label("Fractional decrease in CPI CLactive in mild CKD relative to healthy COV_CLactive,G2 (fraction)") # Table 1 PTV 'COV_CLactive,G2' = 0.29 (3); same CKD effect applied to CPI CLactive
@@ -191,7 +191,7 @@ Takita_2022_coproporphyrin_I_rifampicin_pbpk <- function() {
     cl_renal <- exp(lcl_renal + etalcl_renal) * (CRCL / 120)^cov_clr
     vc <- exp(lvc)
     ps_act_inf <- exp(lps_act + etalps_act) * ckd_active
-    ki <- exp(lki)
+    ki_oatp1b_rifampicin <- exp(lki_oatp1b_rifampicin)
 
     # Liver volumes and in-vitro-to-in-vivo scaling of passive clearance:
     # uL/min/10^6 cells x 10^6 cells/g x g liver tissue (1 g/mL) x 60e-6 -> L/h
@@ -208,7 +208,7 @@ Takita_2022_coproporphyrin_I_rifampicin_pbpk <- function() {
 
     # Rifampicin total plasma concentration drives competitive inhibition
     rif_conc <- rif_central / v_rif
-    ps_act_eff <- ps_act_inf / (1 + rif_conc / ki)
+    ps_act_eff <- ps_act_inf / (1 + rif_conc / ki_oatp1b_rifampicin)
 
     # Inhibitor-free steady state (rif_conc = 0 at baseline), CPI synthesised
     # into blood (FLsyn = 0), used as the CPI initial condition

@@ -84,7 +84,7 @@ The per-parameter provenance is recorded inline in
 | `lalphaS` ($\alpha_S$) | `log(42.7)` cells/uL/day | Table S2 (`alphaS_pop = 42.7`, RSE 49.78%; no IIV in Model 2h) |
 | `ldeltaS` ($\delta_S$) | `log(0.001)` 1/day | Table S2 (`deltaS_pop = 0.001`, RSE 28.17%) |
 | `lbeta` ($\beta$) | `-4.31 * log(10)` (`4.898e-5` uL/virion/day) | Table S2 (`log10(beta)_pop = -4.31`, RSE 2.95%) |
-| `lrho` ($\pi$, coded as `rho`) | `1.33 * log(10)` (`21.38` virions/cell/day) | Table S2 (`log10(pi)_pop = 1.33`, RSE 16.51%) |
+| `lk_production_virus` ($\pi$, coded as `k_production_virus`) | `1.33 * log(10)` (`21.38` virions/cell/day) | Table S2 (`log10(pi)_pop = 1.33`, RSE 16.51%) |
 | `lkappa` ($\kappa$) | `log(0.42)` `(cells/uL)^-h/day` | Table S2 (`kappa_pop = 0.42`, RSE 39.14%) |
 | `lkilling_exponent` ($h$) | `log(0.15)` unitless | Table S2 (`h_pop = 0.15`, RSE 17.73%) |
 | `lgamma` ($\gamma$) | `fixed(log(23))` 1/day | Methods Section 4.2 & Table S3 caption (Ramratnam et al. 1999) |
@@ -93,7 +93,7 @@ The per-parameter provenance is recorded inline in
 | `etalkilling_exponent` | `0.0484` (`0.22^2`) | Table S2 (`omega_h = 0.22`, RSE 41.45%) |
 | `etaldeltaS` | `2.0164` (`1.42^2`) | Table S2 (`omega_deltaS = 1.42`, RSE 16.48%) |
 | `etalbeta` | `1.972836` (`(0.61 * log(10))^2`) | Table S2 (`omega_log10beta = 0.61`, RSE 12.16%) |
-| `etalrho` | `1.325475` (`(0.50 * log(10))^2`) | Table S2 (`omega_log10pi = 0.50`, RSE 16.43%) |
+| `etalk_production_virus` | `1.325475` (`(0.50 * log(10))^2`) | Table S2 (`omega_log10pi = 0.50`, RSE 16.43%) |
 | `etalkappa` | `0.2500` (`0.50^2`) | Table S2 (`omega_deltaI = 0.50`, RSE 40.67%; Model 2h `sigma_kappa` in Table S1) |
 | 4x4 block correlations | Higham nearest-PD repair of `(0.67, 0.51, 0.60, -0.21, 0.58, 0.47)` | Table S2 (max shift `0.00179`, exact 2-decimal round-trip) |
 | `addSd` ($\sigma_V$) | `0.45` log10 copies/mL | Table S2 (`sigma_V = 0.45`, RSE 3.25%) |
@@ -232,7 +232,7 @@ interval) and rounding back to every published two-decimal correlation:
 
 ```{r omega-check}
 om <- mod$omega
-blk_names <- c("etaldeltaS", "etalbeta", "etalrho", "etalkappa")
+blk_names <- c("etaldeltaS", "etalbeta", "etalk_production_virus", "etalkappa")
 om_blk <- om[blk_names, blk_names]
 eig_vals <- eigen(om_blk, symmetric = TRUE)$values
 cor_blk <- cov2cor(om_blk)
@@ -327,7 +327,7 @@ indiv_params <- s3 |>
     etaltdet = log(tdet) - th[["ltdet"]],
     etaldeltaS = log(deltaS) - th[["ldeltaS"]],
     etalbeta = log10beta * log(10) - th[["lbeta"]],
-    etalrho = log10pi * log(10) - th[["lrho"]],
+    etalk_production_virus = log10pi * log(10) - th[["lk_production_virus"]],
     etalkappa = log(kappa) - th[["lkappa"]],
     etalkilling_exponent = log(h) - th[["lkilling_exponent"]]
   )
@@ -613,13 +613,13 @@ stopifnot(all(ebe_tab$EBE_sd < ebe_tab$Pop_omega))
   `viral_load_mL = 1000 * virus` is strictly dimensionally consistent and
   reproduces the 46 RV217 trajectories in Figure 3b (week-0 crossing, peak
   height/timing, and week-9 setpoint).
-* **Natural-log encoding of $\beta$ and $\pi$ (coded as `rho`).** Methods
+* **Natural-log encoding of $\beta$ and $\pi$ (coded as `k_production_virus`).** Methods
   Section 4.2 models $\log_{10}\beta_i = \theta_\beta + \eta_{\beta,i}$ and
   $\log_{10}\pi_i = \theta_\pi + \eta_{\pi,i}$ as normal on the base-10 log
   scale. The packaged model encodes the mathematically identical distribution
   on the natural-log scale (`lbeta = -4.31 * log(10)`, `lrho = 1.33 * log(10)`,
   with SDs multiplied by `log(10)` and correlations unchanged) and names $\pi$
-  as `rho` to avoid shadowing the mathematical constant `pi` in R and C.
+  as `k_production_virus` to avoid shadowing the mathematical constant `pi` in R and C.
 * **Table S2 notation typo (`omega_deltaI` / `corr(deltaS, deltaI)`).**
   Supplementary Table S2 prints `omega_deltaI = 0.50` and
   `corr(deltaS, deltaI) = 0.60`, a notation carryover from Model 1 (which had

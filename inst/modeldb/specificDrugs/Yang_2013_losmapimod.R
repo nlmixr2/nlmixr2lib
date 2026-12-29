@@ -106,11 +106,11 @@ Yang_2013_losmapimod <- function() {
     label("Log apparent inter-compartmental clearance Q (L/h)")                  # Yang 2013 Table 3: theta_pop,3 = 2.42 (Q = exp(2.42) = 11.25 L/h)
     lvp    <- 4.80
     label("Log apparent peripheral volume of distribution V2 (L)")               # Yang 2013 Table 3: theta_pop,4 = 4.80 (V2 = exp(4.80) = 121.51 L)
-    lka1   <- -2.02
+    lka_early   <- -2.02
     label("Log slow-phase absorption rate constant XKA1 at median weight 74 kg (1/h)")  # Yang 2013 Table 3: theta_pop,5 = -2.02 (XKA1 at reference = exp(-2.02) = 0.133 1/h; slow phase before MTIME)
-    lka2   <- -1.62
+    lka_late   <- -1.62
     label("Log fast-phase absorption rate constant XKA2 at median weight 74 kg (1/h)")  # Yang 2013 Table 3: theta_pop,6 = -1.62 (XKA2 at reference = exp(-1.62) = 0.198 1/h; fast phase after MTIME)
-    lmtime <- log(0.811)
+    ltkacut <- log(0.811)
     label("Log time of absorption ka change-point relative to dose (h)")         # Yang 2013 Table 3: MTIME = 0.811 h (fixed effect only, no IIV reported)
     ltlag  <- log(0.233)
     label("Log absorption lag time ALAG1 (h)")                                    # Yang 2013 Table 3: ALAG1 = 0.233 h (fixed effect only, no IIV reported)
@@ -147,8 +147,8 @@ Yang_2013_losmapimod <- function() {
     etalvc  ~ 0.167                                                                        # Yang 2013 Table 3: omega^2(V1) = 0.167 (40.9%)
     etalq   ~ 0.257                                                                        # Yang 2013 Table 3: omega^2(Q) = 0.257 (50.7%)
     etalvp  ~ 0.230                                                                        # Yang 2013 Table 3: omega^2(V2) = 0.230 (48%)
-    etalka1 ~ 1.44                                                                         # Yang 2013 Table 3: omega^2(XKA1) = 1.44 (120% -- large by design for the slow-phase absorption)
-    etalka2 ~ 0.0268                                                                       # Yang 2013 Table 3: omega^2(XKA2) = 0.0268 (16.4%)
+    etalka_early ~ 1.44                                                                         # Yang 2013 Table 3: omega^2(XKA1) = 1.44 (120% -- large by design for the slow-phase absorption)
+    etalka_late ~ 0.0268                                                                       # Yang 2013 Table 3: omega^2(XKA2) = 0.0268 (16.4%)
 
     # ---------------- Residual variability (Table 3 residual rows) ----------------
     # Two proportional residual variances estimated jointly, mutually
@@ -189,14 +189,14 @@ Yang_2013_losmapimod <- function() {
     vc  <- exp(lvc + etalvc) * (AGE / ref_age)^cov_age_vc
     q   <- exp(lq  + etalq)
     vp  <- exp(lvp + etalvp)
-    ka1 <- exp(lka1 + etalka1) * (WT / ref_wt)^cov_wt_ka
-    ka2 <- exp(lka2 + etalka2) * (WT / ref_wt)^cov_wt_ka
+    ka_early <- exp(lka_early + etalka_early) * (WT / ref_wt)^cov_wt_ka
+    ka_late <- exp(lka_late + etalka_late) * (WT / ref_wt)^cov_wt_ka
 
     # Change-point time and absorption lag (typical-value only per Table 3).
     # The published parameter name MTIME collides with an rxode2 internal
     # symbol (same shadowing as Hajjar 2018 DMD 6MWT), so the change-point
     # time is carried here as `t_change`.
-    t_change <- exp(lmtime)
+    t_change <- exp(ltkacut)
     tlag     <- exp(ltlag)
 
     # ------------------------------------------------------------------
@@ -209,7 +209,7 @@ Yang_2013_losmapimod <- function() {
     # time MTIME). In rxode2 the equivalent indicator is (time >= t_change)
     # on the simulation clock.
     # ------------------------------------------------------------------
-    ka <- ka1 * (time < t_change) + ka2 * (time >= t_change)
+    ka <- ka_early * (time < t_change) + ka_late * (time >= t_change)
 
     # ------------------------------------------------------------------
     # Two-compartment ODE system parameterised in CL/V terms (paper

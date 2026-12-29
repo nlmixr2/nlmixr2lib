@@ -26,7 +26,7 @@ Bulitta_2010_colistin_PAO1 <- function() {
   # Paper-mechanistic compartment names; declared so checkModelConventions()
   # accepts the non-canonical roles.
   paper_specific_compartments <- c("bact_slag", "bact_s", "bact_i", "bact_r", "signal")
-  paper_specific_parameters <- c("lk2r")
+  paper_specific_parameters <- c("lkkill_bact_r")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -200,7 +200,7 @@ Bulitta_2010_colistin_PAO1 <- function() {
     label("Susceptible-population second-order killing rate constant; k2S (L/(mg*h))")  # Bulitta 2010 Table 1, NONMEM column
     lk2i <- log(0.369)
     label("Intermediate-population second-order killing rate constant; k2I (L/(mg*h))")  # Bulitta 2010 Table 1, NONMEM column
-    lk2r <- log(0.00210)
+    lkkill_bact_r <- log(0.00210)
     label("Least-susceptible-population second-order killing rate constant; k2R (L/(mg*h))")  # Bulitta 2010 Table 1, NONMEM column
 
     # =============================================================
@@ -219,7 +219,7 @@ Bulitta_2010_colistin_PAO1 <- function() {
     # ---- exponentiate log-transformed structural parameters ----
     k2s <- exp(lk2s)
     k2i <- exp(lk2i)
-    k2r <- exp(lk2r)
+    kkill_bact_r <- exp(lkkill_bact_r)
 
     # ---- rate-constant derivations from half-lives ----
     # Growth half-lives reported in MIN; convert to /h by * 60 in the
@@ -282,7 +282,7 @@ Bulitta_2010_colistin_PAO1 <- function() {
 
     kill_s <- inh_kill * k2s * ccolistin_eff
     kill_i <- inh_kill * k2i * ccolistin_eff
-    kill_r <- inh_kill * k2r * ccolistin_eff
+    kill_r <- inh_kill * kkill_bact_r * ccolistin_eff
 
     # ---- ODE system (Eqs. 6-10) ----
     # Eq. 6: susceptible cells in lag compartment -- no growth, no

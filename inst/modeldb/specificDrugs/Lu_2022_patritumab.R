@@ -113,6 +113,8 @@ Lu_2022_patritumab <- function() {
     notes = "NONMEM 7.3 with FOCEI on the Metworx platform. PK observations beyond day 200 (10 + 12 trough samples for DXd-conjugated antibody and unconjugated DXd respectively) were excluded because they shortened the run time by >= 40% without affecting modelling results. CrCL, ECOG, race, race-country, baseline tumor SOD, and drug formulation were tested as candidate covariates and not retained in the final models. Anti-drug antibody effect was not evaluated because immunogenicity was rare (2.3% positive). The two analytes were fit sequentially: DXd-conjugated antibody first, then unconjugated DXd with the antibody parameters fixed to their final-model estimates."
   )
 
+  paper_specific_parameters <- c("lf_pir_late")
+
   ini({
     # ============================================================
     # DXd-conjugated antibody (intact ADC) -- Lu 2022 Table 2
@@ -155,7 +157,7 @@ Lu_2022_patritumab <- function() {
     # parameters (multiply rates / clearances by 24).
     lkrel    <- log(0.030 * 24);   label("First-order DXd release-rate constant Krel from intact ADC; converted from 0.030 1/h (1/day)")  # Lu 2022 Table 3: Krel = 0.030 1/h
     lcl_dxd   <- log(5.713 * 24);   label("Linear clearance of unconjugated DXd CLDXd; converted from 5.713 L/h (L/day)")                  # Lu 2022 Table 3: CLDXd = 5.713 L/h
-    ltheta   <- log(0.648);        label("Factor 1 multiplier on PIR for cycles >= 2 (unitless)")                                          # Lu 2022 Table 3: theta = 0.648
+    lf_pir_late   <- log(0.648);        label("Factor 1 multiplier on PIR for cycles >= 2 (unitless)")                                          # Lu 2022 Table 3: theta = 0.648
     lbeta    <- log(0.180 * 24);   label("Exponential decline rate constant beta of factor 2 within each dosing cycle; converted from 0.180 1/h (1/day)") # Lu 2022 Table 3: beta = 0.180 1/h
 
     # Covariate effects on unconjugated DXd (Lu 2022 Table 3).
@@ -223,7 +225,7 @@ Lu_2022_patritumab <- function() {
     cl_dxd <- exp(lcl_dxd + etalcl_dxd) *
       (1 + cov_hepmild_cl_dxd * HEPIMP_MILD) *
       (1 + cov_hepmod_cl_dxd  * HEPIMP_MOD_OR_MISSING)
-    theta_factor1 <- exp(ltheta)
+    theta_factor1 <- exp(lf_pir_late)
     beta_pir      <- exp(lbeta)
 
     # Apparent volume of distribution for unconjugated DXd. Lu 2022

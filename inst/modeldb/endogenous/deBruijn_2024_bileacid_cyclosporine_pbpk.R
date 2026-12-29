@@ -197,7 +197,7 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     "fuinc",
     "gdose",
     "ge",
-    "ki",
+    "ki_bsep_cyclosporine",
     "kmasbt",
     "kmbsep",
     "kmntcp",
@@ -345,7 +345,7 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     label("Renal clearance of free drug (L/h)") # run script, CLrenal = 6.7
     bpr <- fixed(0.55)
     label("Cyclosporine blood:plasma ratio (unitless)") # input CSV, BP = 0.55 (acidic; 1 - hematocrit)
-    ki <- fixed(0.00488474278989244)
+    ki_bsep_cyclosporine <- fixed(0.00488474278989244)
     label("BSEP inhibition constant for cyclosporine (umol/L)") # Table 2, Ki = 4.88 nM; input CSV Ki (Eq. 4, Zhang 2016 IC50)
     kp_adipose <- fixed(17.5109378335115)
     label("Cyclosporine adipose:plasma partition coefficient (unitless)") # input CSV, Kpad (Berezhkovskiy 2004)
@@ -546,7 +546,7 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     VmaxBSEP <- vmax_bsepc * SF_BSEP * 60
     VmaxNTCP <- vmax_ntcpc * SF_NTCP * sf_oatp * 60
     VmaxASBT <- vmax_asbtc * SF_ASBT * 60
-    KmBSEPapp <- kmbsep * (1 + Cliverfree / ki)
+    KmBSEPapp <- kmbsep * (1 + Cliverfree / ki_bsep_cyclosporine)
     QIb <- 1 - qgb
 
     # fed state = first 1.5 h: faster emptying and transit

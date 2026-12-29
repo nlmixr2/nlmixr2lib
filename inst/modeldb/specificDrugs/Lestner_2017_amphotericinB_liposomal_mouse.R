@@ -127,7 +127,7 @@ Lestner_2017_amphotericinB_liposomal_mouse <- function() {
     label("Peripheral-to-central rate constant Kpc (1/h)") # Table 1 'Kpc (h-1)' median = 23.33 (mean 15.70)
     lkcb <- log(0.22)
     label("Central-to-cerebrum rate constant Kcb (1/h)") # Table 1 'Kcb (h-1)' median = 0.22 (mean 0.16)
-    lkbc <- log(0.01)
+    lk_cerebrum_central <- log(0.01)
     label("Cerebrum-to-central rate constant Kbc (1/h)") # Table 1 'Kbc (h-1)' median = 0.01 (mean 0.034)
 
     # Pharmacodynamics (fungal growth in the cerebrum), Lestner 2017 Table 1
@@ -158,7 +158,7 @@ Lestner_2017_amphotericinB_liposomal_mouse <- function() {
     etalk12 ~ 0.523118 # Table 1 SD 9.94 on mean 11.99 -> log(1 + (9.94/11.99)^2)
     etalk21 ~ 0.42407 # Table 1 SD 11.41 on mean 15.70 -> log(1 + (11.41/15.70)^2)
     etalkcb ~ 0.00657987 # Table 1 SD 0.013 on mean 0.16 -> log(1 + (0.013/0.16)^2)
-    etalkbc ~ 0.810546 # Table 1 SD 0.038 on mean 0.034 -> log(1 + (0.038/0.034)^2)
+    etalk_cerebrum_central ~ 0.810546 # Table 1 SD 0.038 on mean 0.034 -> log(1 + (0.038/0.034)^2)
     etalkgmax ~ 0.111688 # Table 1 SD 0.033 on mean 0.096 -> log(1 + (0.033/0.096)^2)
     etahill ~ 0.449908 # Table 1 SD 6.00 on mean 7.96 -> log(1 + (6.00/7.96)^2)
     etalc50g ~ 0.829129 # Table 1 SD 0.100 on mean 0.088 -> log(1 + (0.100/0.088)^2)
@@ -180,7 +180,7 @@ Lestner_2017_amphotericinB_liposomal_mouse <- function() {
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
     kcb <- exp(lkcb + etalkcb)
-    kbc <- exp(lkbc + etalkbc)
+    k_cerebrum_central <- exp(lk_cerebrum_central + etalk_cerebrum_central)
     kgmax <- exp(lkgmax + etalkgmax)
     hilli <- hill * exp(etahill)
     c50g <- exp(lc50g + etalc50g)
@@ -193,9 +193,9 @@ Lestner_2017_amphotericinB_liposomal_mouse <- function() {
     # Lestner 2017 Equations 1-3. The intravenous injection R1 is applied on
     # the dosing rows (bolus into central).
     d/dt(central) <-
-      -(kel + k12 + kcb) * central + k21 * peripheral1 + kbc * cerebrum
+      -(kel + k12 + kcb) * central + k21 * peripheral1 + k_cerebrum_central * cerebrum
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(cerebrum) <- kcb * central - kbc * cerebrum
+    d/dt(cerebrum) <- kcb * central - k_cerebrum_central * cerebrum
 
     # Lestner 2017 Equation 4: capacity-limited fungal growth suppressed by a
     # Hill function of the cerebral drug amount. The suppression term is

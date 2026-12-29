@@ -61,7 +61,7 @@ fraction, the N-oxide metabolite and the FLT3 / ERK exposure-response models.
 | `lka` (Ka, every transit step) | log(3.75) 1/h | Table 2 |
 | `lcl` (CL, total outflow from central) | log(14.1) L/h | Table 2 |
 | `lvc` (V) | log(171) L | Table 2 |
-| `fent` (fENT) | 0.502 | Table 2 (50.20%) |
+| `f_central_gallbladder` (fENT) | 0.502 | Table 2 (50.20%) |
 | `lkehc` (K64) | log(0.173) 1/h | Table 2 |
 | `ltprime` (TENT) | log(5.48) h | Table 2 |
 | `lfu` (fu) | log(0.0181) | Table 2 (1.81%) |
@@ -177,7 +177,7 @@ indiv <- sim_ss |>
   dplyr::group_by(id) |>
   dplyr::summarise(cl = dplyr::first(cl), cl_noxsora = dplyr::first(cl_noxsora),
                    .groups = "drop")
-fent <- rxode2::rxode2(mod)$theta[["fent"]]
+f_central_gallbladder <- rxode2::rxode2(mod)$theta[["f_central_gallbladder"]]
 
 auc_wide <- dplyr::bind_rows(
   as.data.frame(nca_parent) |> dplyr::mutate(analyte = "parent"),
@@ -189,10 +189,10 @@ auc_wide <- dplyr::bind_rows(
   dplyr::left_join(indiv, by = "id") |>
   dplyr::mutate(
     # Dose in mg, AUC in ng*h/mL: Dose / CLnet [mg*h/L] * 1000 = ng*h/mL.
-    auc_expected = 400 / (cl * (1 - fent)) * 1000,
+    auc_expected = 400 / (cl * (1 - f_central_gallbladder)) * 1000,
     pct_parent = 100 * (parent / auc_expected - 1),
     ratio = metab / parent,
-    ratio_expected = cl * (1 - fent) / cl_noxsora,
+    ratio_expected = cl * (1 - f_central_gallbladder) / cl_noxsora,
     pct_ratio = 100 * (ratio / ratio_expected - 1)
   )
 

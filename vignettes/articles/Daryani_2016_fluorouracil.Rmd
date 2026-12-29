@@ -62,7 +62,7 @@ Every `ini()` value carries an in-file comment naming its source. Summary:
 |----------------------|-------|-----------------|
 | Mouse plasma `vmax`, `km`, `vc`, `q`, `vp` | 2040 umol/h/kg, 125 uM, 0.962 L/kg, 1.67 L/h/kg, 0.332 L/kg | Table 1, plasma PK study |
 | Mouse `fu` | 0.366 | Supplementary Material 9 (`FU = 0.366`); Table 1 prints 0.37 |
-| `vecf` | 0.001 L/kg (mouse), 0.001 L/m^2 (human) | Table 1 V3,m; Results text |
+| `v_tumor_ecf` | 0.001 L/kg (mouse), 0.001 L/m^2 (human) | Table 1 V3,m; Results text |
 | `kin_ecf`, `kout_ecf` | 0.00426, 3.24 1/h | Supplementary Material 9 K13, K31; Table 1 |
 | `kin_int_tumor`, `kout_int_tumor` | 1.82, 0.334 1/h | Table 1 K34,m, K43,m |
 | `vmax_ecf`, `km_ecf` | 0.00633 umol/h/kg, 0.0107 uM | Supplementary Material 9 K30, KM2; Table 1 |

@@ -84,7 +84,7 @@ Tan_2025_adomeglivant_adopt <- function() {
     lrbase_glucose <- log(9.62); label("Baseline average glucose AG0 at 70 kg (mmol/L)") # Table S3 AG0 = 9.62
     cov_wt_rbase_glucose <- 0.00507; label("Linear body-weight coefficient on AG0, (1 + e * (WT - 70)) (1/kg)") # Table S3 footnote c = 0.00507
     lkout_glucose <- log(0.429); label("First-order loss rate constant of average glucose KOUTG (1/h)") # Table S3 KOUTG = 0.429
-    plac <- 0.122; label("Fractional placebo inhibition of the glucose input PLAC (fraction)") # Table S3 PLAC = 0.122
+    iplac <- 0.122; label("Fractional placebo inhibition of the glucose input PLAC (fraction)") # Table S3 PLAC = 0.122
     limax <- log(0.167); label("Maximal fractional inhibition of the glucose input IMAX (fraction)") # Table S3 IMAX = 0.167
     lic50 <- log(1620); label("Adomeglivant concentration at half-maximal inhibition IC50 (ug/L)") # Table S3 IC50 = 1620
 
@@ -105,7 +105,7 @@ Tan_2025_adomeglivant_adopt <- function() {
     etalrbase_glucose ~ log(1 + 0.132^2) # Table S3 AG0 IIV 13.2 %CV (exponential)
     # Table S3 footnote b: additive IIV on PLAC, CV% = 100 * sqrt(OMEGA) / THETA,
     # so OMEGA = (CV * THETA)^2.
-    etaplac ~ (0.597 * 0.122)^2 # Table S3 PLAC IIV 59.7 %CV (additive)
+    etaiplac ~ (0.597 * 0.122)^2 # Table S3 PLAC IIV 59.7 %CV (additive)
 
     # ---- Residual error ----
     propSd <- 0.290; label("Proportional residual error, adomeglivant concentration (fraction)") # Table S2 proportional residual error 0.290
@@ -128,7 +128,7 @@ Tan_2025_adomeglivant_adopt <- function() {
     rbase_glucose <- exp(lrbase_glucose + etalrbase_glucose) * (1 + cov_wt_rbase_glucose * (WT - 70))
     kout_glucose <- exp(lkout_glucose)
     kin_glucose <- kout_glucose * rbase_glucose
-    plac_i <- plac + etaplac
+    plac_i <- iplac + etaiplac
     imax <- exp(limax)
     ic50 <- exp(lic50)
     # Placebo and drug act multiplicatively on the glucose input from the

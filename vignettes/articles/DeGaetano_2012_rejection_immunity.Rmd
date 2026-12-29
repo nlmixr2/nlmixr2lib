@@ -53,7 +53,7 @@ allograft antigen species enter impulsively:
   be processed (`Y` non-processed, `Z` processed) before it can prime T-cells
   `Cz`.
 
-Each T-cell pool is produced at a basal rate `kc`, expands clonally on antigen
+Each T-cell pool is produced at a basal rate `kin_tcell`, expands clonally on antigen
 contact (shared rate `kcac`), and is lost both on antigen contact and to
 spontaneous apoptosis (`kxc`). The immunosuppressant acts by shrinking the
 shared clonal-expansion rate exponentially, `kcac = kcacF * exp(-lambda * cya)`,
@@ -99,7 +99,7 @@ same source pointer as an in-file comment. Time is in **years** throughout.
 | `ks`    | 2      | Table 2 (1/year) |
 | `Sstar` | 7      | Table 2 (ug/L) |
 | `kxsc`  | 0.15   | Table 2 (x10^-3 uL/cell/year) |
-| `kls`   | 1.5    | Table 2 (1/year) |
+| `k_s_l`   | 1.5    | Table 2 (1/year) |
 | `kxlc`  | 0.7    | Table 2 (x10^-3 uL/cell/year) |
 | `kxl`   | 0.7    | Table 2 (1/year) |
 | `kxuc`  | 0.5    | Table 2 (x10^-3 uL/cell/year) |
@@ -109,7 +109,7 @@ same source pointer as an in-file comment. Time is in **years** throughout.
 | `kzy`   | 6      | Table 2 (1/year) |
 | `kxzc`  | 1      | Table 2 (x10^-3 uL/cell/year) |
 | `kxz`   | 1      | Table 2 (1/year) |
-| `kc`    | 0.3    | Table 2 (x10^3 cell/uL/year) |
+| `kin_tcell`    | 0.3    | Table 2 (x10^3 cell/uL/year) |
 | `kxc`   | 1      | Table 2 (1/year) |
 | `kxce`  | 1      | Table 2 (L/ug/year) |
 | `kxcs`,`kxcl`,`kxcu`,`kxcy`,`kxcz` | 0.02 | Table 2 (L/ug/year) |
@@ -126,7 +126,7 @@ same source pointer as an in-file comment. Time is in **years** throughout.
 
 The T-cell states (`Ce`, `Cl`, `Cu`, `Cz`) are expressed in units of
 `10^3 cells/uL` and the six second-order C-dependent antigen-elimination
-constants (`kxec` ... `kxzc`) in `10^-3 uL/cell/year`; basal production `kc` is
+constants (`kxec` ... `kxzc`) in `10^-3 uL/cell/year`; basal production `kin_tcell` is
 in `10^3 cell/uL/year`. In every ODE term these `10^3` and `10^-3` factors
 cancel against the state magnitudes, so the tabulated numeric values are used
 directly in `model()` with no further scaling. The steady-state checks below

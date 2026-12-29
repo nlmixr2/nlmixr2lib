@@ -87,7 +87,7 @@ Ait-Oudhia 2012 Tables 1 and 2 unless noted otherwise.
 | `lgamma` -- CRP amplification exponent | log(1.92) | Table 2, theta_gamma row |
 | `lemax` -- maximum drug-driven ACR effect | log(0.741) | Table 2, theta_Emax row |
 | `lec50` -- ACR EC50 on free IL-1beta | log(0.204) pg/mL | Table 2, theta_EC50-IL-1b-free row |
-| `ltau` -- ACR latent mean transit time | log(55.9) day | Table 2, theta_tau row |
+| `lmtt_acrl` -- ACR latent mean transit time | log(55.9) day | Table 2, theta_tau row |
 | `lkplacebo` -- placebo-onset rate constant | log(0.0524) 1/day | Table 2, theta_kplb row (0.524 x 10^-1) |
 | `pmax` -- maximum placebo effect | 0.259 | Table 2, theta_plbmax row |
 | All `etalX` variances | log(1 + CV^2) | Table 1 / Table 2 'Variability (%RSE)' column |

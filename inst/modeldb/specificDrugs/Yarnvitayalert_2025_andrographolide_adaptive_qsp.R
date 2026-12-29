@@ -45,8 +45,9 @@ Yarnvitayalert_2025_andrographolide_adaptive_qsp <- function() {
     "lg_imm",
     "lomega_imm",
     "lsigma",
-    "lt0",
-    "lv0"
+    "ltarget0",
+    "lvirus0",
+    "lk_production_virus"
   )
 
   units <- list(
@@ -161,7 +162,7 @@ Yarnvitayalert_2025_andrographolide_adaptive_qsp <- function() {
     ldelta <- fixed(log(0.6))
     label("Death rate constant of productively infected cells delta_I2 (1/day)") # Table 2 ('assumed [6]') and Table 4: delta_I2 = 0.6 1/day
 
-    lrho <- fixed(log(27))
+    lk_production_virus <- fixed(log(27))
     label("Virion production rate per productively infected cell p (copies/cell/day)") # Table 2 ('assumed [5]', printed unit 'day^-1') and Table 4: p = 27
 
     lomega_imm <- fixed(log(0.4))
@@ -180,13 +181,13 @@ Yarnvitayalert_2025_andrographolide_adaptive_qsp <- function() {
     # =========================================================================
     # Initial conditions (Table 2; V(0) figure-derived from Figures 4B/4E/5E).
     # =========================================================================
-    lt0 <- fixed(log(1.33e5))
+    ltarget0 <- fixed(log(1.33e5))
     label("Initial uninfected target-cell density T(0) (cells/mL)") # Table 2 ('initial value: 1.33 x 10^5 [5]') and Section 5: T0 = 1.33e5
 
     # FIGURE-DERIVED, not printed in text or tables: Table 2 lists V(t) as
     # 'assumed' without a numeric value; every simulated viral-load curve in
     # Figures 4B, 4E and 5E starts at exactly 1000 copies/mL at t = 0.
-    lv0 <- fixed(log(1000))
+    lvirus0 <- fixed(log(1000))
     label("Initial free-virion concentration V(0), read from Figure 4B/4E/5E y-intercept (copies/mL)") # Figures 4B, 4E, 5E t = 0 y-intercept = 1000 copies/mL (Table 2 prints 'assumed' only)
   })
 
@@ -199,11 +200,11 @@ Yarnvitayalert_2025_andrographolide_adaptive_qsp <- function() {
     sigma     <- exp(lsigma)
     ktr_eclipse         <- exp(lktr_eclipse)
     delta_I2  <- exp(ldelta)
-    p         <- exp(lrho)
+    p         <- exp(lk_production_virus)
     omega_imm <- exp(lomega_imm)
     g_imm     <- exp(lg_imm)
-    T0        <- exp(lt0)
-    V0        <- exp(lv0)
+    T0        <- exp(ltarget0)
+    V0        <- exp(lvirus0)
 
     # 2. Model 2 ODE system (Eq. 5 verbatim, specific lytic/non-lytic immune
     # responses). Note that delta_t is zero-order (no factor of target),

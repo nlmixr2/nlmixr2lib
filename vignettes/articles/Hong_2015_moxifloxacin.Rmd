@@ -96,7 +96,7 @@ below collates them for review.
 | `ac24`            | 1.11                  | Table 4 AC24 = 1.11 h (%RSE 53.4) |
 | `ac6`             | 4.65                  | Table 4 AC6 = 4.65 h (%RSE 3.33) |
 | **PD structural - placebo (Table 5)**        |                 |                                       |
-| `pe`              | -5.31                 | Table 5 PE = -5.31 ms (%RSE 24.5) |
+| `emax_placebo`              | -5.31                 | Table 5 PE = -5.31 ms (%RSE 24.5) |
 | `lkplacebo`            | log(0.06)             | Table 5 k = 0.06 1/h (%RSE 47.2) |
 | **PD structural - drug effect (Table 5)**    |                 |                                       |
 | `lemax`           | log(34.7)             | Table 5 Emax = 34.7 ms (%RSE 19.5) |
@@ -106,7 +106,7 @@ below collates them for review.
 | `etalqt_rr_exponent`           | 0.037696              | Table 4 omega_a = 19.6% CV |
 | `etalam24`        | 0.623207              | Table 4 omega_aM24 = 93.0% CV |
 | `etaac24`         | 5.231836              | Table 4 omega_AC24 = 206% (additive, hours); see Assumptions |
-| `etape`           | 26.453569             | Table 5 omega_PE = 96.9% (additive, ms); see Assumptions |
+| `etaemax_placebo`           | 26.453569             | Table 5 omega_PE = 96.9% (additive, ms); see Assumptions |
 | `etalkplacebo`         | 0.872297              | Table 5 omega_k = 118% CV |
 | `etalemax`        | 0.102774              | Table 5 omega_Emax = 32.9% CV |
 | `propSd_QTc`      | 0.0152                | Table 5 drug-effect block: 1.52% prop residual |
@@ -383,12 +383,12 @@ at unit / formula bugs.
   with the paper's stated additive parameterisation; readers are invited to
   raise concerns if the additive reading is wrong.
 
-- **Placebo-effect BSV (`etape`) encoded as additive on the linear ms scale.**
+- **Placebo-effect BSV (`etaemax_placebo`) encoded as additive on the linear ms scale.**
   PE is reported as -5.31 ms in Table 5, and Hong 2015 places the circadian /
   placebo etas additively. The omega_PE value of 96.9% is therefore read as
   the additive SD relative to the magnitude of PE: SD = 0.969 * |5.31| =
   5.143 ms; variance = 26.45 ms^2. The packaged model encodes `etape ~ 26.45`
-  on the linear `pe` parameter. Negative PE values are physically sensible
+  on the linear `emax_placebo` parameter. Negative PE values are physically sensible
   (water intake decreases QTc transiently); the additive eta can flip the
   sign in individual draws, which is consistent with random subject-level
   noise on a near-zero typical effect.

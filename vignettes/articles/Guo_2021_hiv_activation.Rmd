@@ -111,14 +111,14 @@ results depend on the number of bins.
 
 ```{r helpers}
 # Discretised status grid with n bins (midpoint rule), as in the model files.
-guoGrid <- function(n, beta1 = 0.8, scale_density_infected = 0.2, r2 = 0.1, alphaLat = 0.001,
+guoGrid <- function(n, beta1 = 0.8, scale_density_infected = 0.2, scale_kernel_switch = 0.1, alphaLat = 0.001,
                     pvir = 2000) {
   h <- 1 / n
   x <- (seq_len(n) - 0.5) * h
   bn <- exp(-(x - beta1)^2 / (2 * scale_density_infected^2))
   # sw[j, i]: switch rate (1/day) from bin j to bin i
-  sw <- outer(x, x, function(y, z) exp(-(y - z)^2 / (2 * r2^2))) * h /
-    (sqrt(2 * pi) * r2)
+  sw <- outer(x, x, function(y, z) exp(-(y - z)^2 / (2 * scale_kernel_switch^2))) * h /
+    (sqrt(2 * pi) * scale_kernel_switch)
   list(
     n = n, h = h, x = x, bw = bn / sum(bn), sw = sw, delta = rowSums(sw),
     alpha = (1 + alphaLat) - alphaLat^x, prod = pvir / 10 * (11^x - 1)
@@ -194,7 +194,7 @@ Every value is `fixed()` in the model files, because none was estimated.
 | `lpvir` (`eta(1)`) | `log(2000)` copies/cell/day | Section 5.1, `eta(y) = 200 (11^y - 1)` |
 | `alpha_lat` (`alpha(0)`) | 0.001 1/day | Section 5.1, `alpha(x) = 1.001 - 0.001^x` |
 | `beta1`, `scale_density_infected` | 0.8, 0.2 | Section 5.1, Eq. 11 |
-| `r2` | 0.1 | Section 5.1, Eq. 12; Table 1 |
+| `scale_kernel_switch` | 0.1 | Section 5.1, Eq. 12; Table 1 |
 | `eps_free` (`xi`) | 1 | Table 1; Sections 5.1 and 5.3 |
 | `a_eps` (`a`), model (1) | 1 | Section 5.2 sweeps `a` over 0-3 (Figure 1); 1 is an illustrative default |
 | `b_eps` (`b`), model (1) | 1 | Section 5.2 sweeps `b` over 0-3 (Figure 1); 1 is an illustrative default |

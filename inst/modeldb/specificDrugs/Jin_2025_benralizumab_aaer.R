@@ -284,7 +284,7 @@ Jin_2025_benralizumab_aaer <- function() {
     # Emax is NEGATIVE: it reduces the log exacerbation rate, so exp(Emax) at
     # full effect is the achievable rate ratio versus placebo.
     # ------------------------------------------------------------------------
-    lbase <- -6.64;  label("Baseline log asthma exacerbation rate at zero prior exacerbations (events/day)")  # Jin 2025 Resource 17, "Base -- Asthma exacerbation rate" = -6.64 (RSE 1.14%)
+    lhaz_base <- -6.64;  label("Baseline log asthma exacerbation rate at zero prior exacerbations (events/day)")  # Jin 2025 Resource 17, "Base -- Asthma exacerbation rate" = -6.64 (RSE 1.14%)
     emax  <- -0.51;  label("Maximum benralizumab effect on the log exacerbation rate (unitless)")                 # Jin 2025 Resource 17, "Emax -- Maximum treatment effect" = -0.51 (RSE 12.3%)
 
     # EC50 is tabulated in ng/mL; this model carries concentration in mg/L
@@ -294,9 +294,9 @@ Jin_2025_benralizumab_aaer <- function() {
 
     # Covariate effects on the baseline log rate (additive inside the exponent,
     # matching the beta * X_j term of the Resource 3 equation).
-    cov_nexac12m_base <-  0.17;   label("Log-scale slope of the prior-exacerbation count on the baseline rate (1/event)")  # Jin 2025 Resource 17, "beta_Base, PE" = 0.17 (RSE 9.18%)
-    cov_ocs_base      <-  0.345;  label("Log-scale effect of maintenance OCS use on the baseline rate (unitless)")          # Jin 2025 Resource 17, "beta_Base, OCS" = 0.345 (RSE 25%)
-    cov_ee_base       <- -0.329;  label("Log-scale effect of Eastern European region on the baseline rate (unitless)")       # Jin 2025 Resource 17, "beta_Base, EE" = -0.329 (RSE 22.6%)
+    cov_nexac12m_haz_base <-  0.17;   label("Log-scale slope of the prior-exacerbation count on the baseline rate (1/event)")  # Jin 2025 Resource 17, "beta_Base, PE" = 0.17 (RSE 9.18%)
+    cov_ocs_haz_base      <-  0.345;  label("Log-scale effect of maintenance OCS use on the baseline rate (unitless)")          # Jin 2025 Resource 17, "beta_Base, OCS" = 0.345 (RSE 25%)
+    cov_ee_haz_base       <- -0.329;  label("Log-scale effect of Eastern European region on the baseline rate (unitless)")       # Jin 2025 Resource 17, "beta_Base, EE" = -0.329 (RSE 22.6%)
 
     # Covariate effect on Emax. FRACTIONAL, not log-scale: Emax * (1 + beta).
     cov_chinese_emax <- 1.27;  label("Fractional increase in the magnitude of Emax in Chinese participants; +127% (unitless)")  # Jin 2025 Resource 17, "beta_Emax, CHINESE" = 1.27 (RSE 27.3%)
@@ -307,7 +307,7 @@ Jin_2025_benralizumab_aaer <- function() {
     # read as the SD on that log scale (the value sits in the same column that
     # Resources 8, 10 and 11 state holds standard deviations), so the variance
     # is 1.04^2.
-    etalbase ~ 1.0816  # Jin 2025 Resource 17: omega(Base) 1.04 (RSE 3.56%, shrinkage 37.7%) -> 1.04^2
+    etalhaz_base ~ 1.0816  # Jin 2025 Resource 17: omega(Base) 1.04 (RSE 3.56%, shrinkage 37.7%) -> 1.04^2
   })
   model({
     # --- 1. PK layer (see modellib('Jin_2025_benralizumab')) ----------------
@@ -336,10 +336,10 @@ Jin_2025_benralizumab_aaer <- function() {
     # --- 2. Exacerbation-rate layer ----------------------------------------
     # Baseline log rate: intercept + covariates + additive individual random
     # effect (Jin 2025 Resource 3 beta0 + beta * X_j + eta_j).
-    baselograte <- lbase + etalbase +
-                   cov_nexac12m_base * NEXAC12M +
-                   cov_ocs_base * CONMED_STEROID +
-                   cov_ee_base * REGION_EASTEUROPE
+    baselograte <- lhaz_base + etalhaz_base +
+                   cov_nexac12m_haz_base * NEXAC12M +
+                   cov_ocs_haz_base * CONMED_STEROID +
+                   cov_ee_haz_base * REGION_EASTEUROPE
 
     # Maximum treatment effect, scaled fractionally in Chinese participants.
     emaxi <- emax * (1 + cov_chinese_emax * RACE_CHINESE)

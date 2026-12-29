@@ -33,7 +33,7 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
   # states and the two aging chains are declared here pending the
   # maintainers' ratification as a canonical hematopoiesis family.
   paper_specific_compartments <- c("bfue", "cfue", "nor", "ret", "rbc")
-  paper_specific_parameters <- c("lcf")
+  paper_specific_parameters <- c("lyield_megakaryocyte_platelet")
 
   paper_specific_compartment_pattern <- "^(mk|plt)[0-9]+$"
 
@@ -174,7 +174,7 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     lrbase_PLT <- log(2.12)  ; label("Baseline platelet count, PLT0 (10^12 cells/L)")               # Table 1 (RSE 18.67%)
     # Average number of platelets shed by a single MK cell; fixed at 4000 from
     # Krzyzanski 2013 (Pharm Res 30:655-669), reference 18.
-    lcf <- fixed(log(4000))  ; label("Platelets produced per megakaryocyte, CF; platelets/cell (unitless)")    # Methods, PD Model; fixed from ref 18
+    lyield_megakaryocyte_platelet <- fixed(log(4000))  ; label("Platelets produced per megakaryocyte, CF; platelets/cell (unitless)")    # Methods, PD Model; fixed from ref 18
 
     # ---------------------------------------------------------------------
     # Erythroid amplification exponents
@@ -245,7 +245,7 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     t_mp <- exp(lt_mp)
     t_plt <- exp(lt_plt)
     rbase_PLT <- exp(lrbase_PLT)
-    cf <- exp(lcf)
+    yield_megakaryocyte_platelet <- exp(lyield_megakaryocyte_platelet)
 
     # T_EP is the average time for a precursor to transition to the next cell
     # population. Equations 10-13 carry T_EP1, T_EP2 and T_EP3 separately, but
@@ -273,12 +273,12 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     # KM = 28.7e-4 /h; recomputing it here from the published equation keeps
     # the platelet chain in exact steady state at time zero (see vignette
     # Errata for the ~4% arithmetic discrepancy in the printed table).
-    kdiff_mk <- rbase_PLT / (cf * t_plt * hspc0)
+    kdiff_mk <- rbase_PLT / (yield_megakaryocyte_platelet * t_plt * hspc0)
     # Zero-order HSPC production rate (equation 28), evaluated at the healthy
     # steady state, i.e. without the disease factor.
     kin_hspc <- hspc0 * (kdiff_mk + kdiff_ery)
     # Per-compartment MK precursor baseline (equation 27).
-    mk0 <- t_mp * rbase_PLT / (cf * t_plt * nchain)
+    mk0 <- t_mp * rbase_PLT / (yield_megakaryocyte_platelet * t_plt * nchain)
 
     # Hemoglobin turnover (equations 15-16). The elimination rate of HGB was
     # assumed to match that of RBC, so KOUT_HGB = 1 / T_RBC and
@@ -345,7 +345,7 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     # -------------------------------------------------------------------
     # Platelet aging chain, n = 10 (equations 19-20)
     # -------------------------------------------------------------------
-    d/dt(plt1) <- cf * (nchain / t_mp) * mk10 - (nchain / t_plt) * plt1
+    d/dt(plt1) <- yield_megakaryocyte_platelet * (nchain / t_mp) * mk10 - (nchain / t_plt) * plt1
     d/dt(plt2) <- (nchain / t_plt) * (plt1 - plt2)
     d/dt(plt3) <- (nchain / t_plt) * (plt2 - plt3)
     d/dt(plt4) <- (nchain / t_plt) * (plt3 - plt4)

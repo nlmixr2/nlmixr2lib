@@ -41,7 +41,16 @@
   dir.create(file.path(root, "tests", "testthat"), recursive = TRUE)
   writeLines(model, file.path(root, "inst", "modeldb", "specificDrugs", "Fixture_2020_drug.R"))
   writeLines(
-    c("mod <- readModelDb(\"Fixture_2020_drug\")", "sim$vd; ini(mod, lvd = 3)", "Other text with lvdx and vdose."),
+    c(
+      "The volume `lvd` is lvd in prose, beside lvdx and vdose.",
+      "```{r}",
+      "mod <- readModelDb(\"Fixture_2020_drug\")",
+      "sim$vd; ini(mod, lvd = 3) # lvd, as the paper calls it",
+      "```",
+      "```",
+      "lvd in a block that is not R",
+      "```"
+    ),
     file.path(root, "vignettes", "articles", "Fixture_2020_drug.Rmd")
   )
   writeLines(
@@ -78,6 +87,40 @@ test_that("a covariate effect on the log spelling follows it too", {
   )
 })
 
+test_that("only a token that is the name changes: never a comment, a label or a unit", {
+  tool <- .renameTool()
+  # `lkg` back-transforms to `kg`, which is also a unit in a label and a comment.
+  pairs <- data.frame(old = c("lkg", "kg"), new = c("lkgrow", "kgrow"), stringsAsFactors = FALSE)
+  code <- c(
+    "paper_specific_parameters <- c(\"lkg\", \"lkg is prose\")",
+    "lkg <- 1; label(\"Growth rate kg, per kg body weight (1/h/kg)\") # Table 2: kg = 2.7",
+    "kg <- exp(lkg) * WT # 48 kg adult",
+    "x <- list(kg = kg, other = \"kg\")"
+  )
+  expect_identical(
+    tool$renameRCode(code, pairs),
+    c(
+      "paper_specific_parameters <- c(\"lkgrow\", \"lkg is prose\")",
+      "lkgrow <- 1; label(\"Growth rate kg, per kg body weight (1/h/kg)\") # Table 2: kg = 2.7",
+      "kgrow <- exp(lkgrow) * WT # 48 kg adult",
+      "x <- list(kgrow = kgrow, other = \"kgrow\")"
+    )
+  )
+  expect_identical(
+    as.list(parse(text = tool$renameRCode(code, pairs), keep.source = FALSE)),
+    as.list(tool$substituteNames(parse(text = code, keep.source = FALSE), pairs))
+  )
+})
+
+test_that("an article whose R chunk does not parse is left untouched", {
+  tool <- .renameTool()
+  pairs <- data.frame(old = "lvd", new = "lvc", stringsAsFactors = FALSE)
+  text <- paste(c("`lvd`", "```{r}", "x <- lvd +", "```", "```{r}", "y <- lvd", "```"), collapse = "\n")
+  res <- tool$renameRmd(text, pairs)
+  expect_identical(res$unparsed, 1L)
+  expect_identical(strsplit(res$text, "\n")[[1]][c(1, 3, 6)], c("`lvc`", "x <- lvd +", "y <- lvc"))
+})
+
 test_that("a residual error follows the output it is named for", {
   tool <- .renameTool()
   pairs <- tool$derivedPairs("Cfree", "Cc_unbound", c("Cfree", "propSd_Cfree", "addSd_Cfree_iv", "propSd"))
@@ -90,16 +133,18 @@ test_that("the rewritten model is the old one with the names substituted", {
   map <- data.frame(model = "Fixture_2020_drug", from = "lvd", to = "lvc", stringsAsFactors = FALSE)
   res <- tool$renameNames(map, write = TRUE, root = root)
   model <- readLines(file.path(root, "inst", "modeldb", "specificDrugs", "Fixture_2020_drug.R"))
-  expect_identical(model[[2]], "  description <- \"One compartment; lvc is the volume\"")
-  expect_identical(model[[6]], "    lvc <- 2; label(\"Volume of distribution vc (L)\")")
+  # Prose keeps the paper's own symbols: a description and a label are not code.
+  expect_identical(model[[2]], "  description <- \"One compartment; lvd is the volume\"")
+  expect_identical(model[[6]], "    lvc <- 2; label(\"Volume of distribution vd (L)\")")
   expect_identical(model[[7]], "    lvd_female <- 2.1")
   expect_identical(model[[15]], "    vc <- exp(lvc + etalvc + lvdx) * (WT / 70)^cov_wt_vc")
   expect_identical(model[[17]], "    Cc <- central / vc")
   # The model's own article follows; another model's article does not, and
   # neither do words that only contain the name.
   article <- readLines(file.path(root, "vignettes", "articles", "Fixture_2020_drug.Rmd"))
-  expect_identical(article[[2]], "sim$vc; ini(mod, lvc = 3)")
-  expect_identical(article[[3]], "Other text with lvdx and vdose.")
+  expect_identical(article[[1]], "The volume `lvc` is lvd in prose, beside lvdx and vdose.")
+  expect_identical(article[[4]], "sim$vc; ini(mod, lvc = 3) # lvd, as the paper calls it")
+  expect_identical(article[[7]], "lvd in a block that is not R")
   other <- file.path(root, "vignettes", "articles", "Unrelated_2021_other.Rmd")
   expect_identical(readLines(other)[[2]], "Here lvd is this model's own volume.")
   expect_identical(basename(res$mentions), "Unrelated_2021_other.Rmd")
@@ -133,8 +178,8 @@ test_that("an article shared with a model that keeps the name is not rewritten",
   both <- data.frame(model = "*", from = "lvd", to = "lvc", stringsAsFactors = FALSE)
   res <- tool$renameNames(both, write = TRUE, root = root)
   expect_identical(res$skipped, character(0))
-  expect_identical(readLines(article)[[2]], "sim$vc; ini(mod, lvc = 3)")
-  expect_identical(readLines(article)[-2], before[-2])
+  expect_identical(readLines(article)[[4]], "sim$vc; ini(mod, lvc = 3) # lvd, as the paper calls it")
+  expect_identical(readLines(article)[-c(1, 4)], before[-c(1, 4)])
 })
 
 test_that("an article that also loads a model keeping the name is not rewritten", {
@@ -149,6 +194,26 @@ test_that("an article that also loads a model keeping the name is not rewritten"
   res <- tool$renameNames(one, write = TRUE, root = root)
   expect_identical(basename(res$skipped), "Fixture_2020_drug.Rmd")
   expect_identical(readLines(article), before)
+})
+
+test_that("an analysis column in an article is not taken for the parameter", {
+  tool <- .renameTool()
+  # `ltmax` back-transforms to `tmax`, which is also the PKNCA parameter the
+  # article's own NCA asks for.
+  model <- gsub("vd", "tmax", .renameFixtureModel, fixed = TRUE)
+  root <- .renameFixture(model)
+  article <- file.path(root, "vignettes", "articles", "Fixture_2020_drug.Rmd")
+  writeLines(
+    c("```{r}", "intervals <- data.frame(start = 0, end = Inf, tmax = TRUE)", "ini(mod, ltmax = 3)", "```"),
+    article
+  )
+  one <- data.frame(model = "Fixture_2020_drug", from = "ltmax", to = "ltime_cl_max", stringsAsFactors = FALSE)
+  res <- tool$renameNames(one, write = TRUE, root = root)
+  expect_identical(
+    readLines(article)[2:3],
+    c("intervals <- data.frame(start = 0, end = Inf, tmax = TRUE)", "ini(mod, ltime_cl_max = 3)")
+  )
+  expect_identical(basename(res$held), "Fixture_2020_drug.Rmd")
 })
 
 test_that("--check writes nothing", {
@@ -176,6 +241,79 @@ test_that("a rename onto a name the model already uses is refused", {
   expect_identical(readLines(file), .renameFixtureModel)
 })
 
+test_that("a call that shares a parameter's back-transformed name is never renamed", {
+  tool <- .renameTool()
+  # rxode2 reads `f(depot)` by the name of the call. `logitf` back-transforms
+  # to `f` in spelling only: here `f` is never a variable, so nothing follows.
+  model <- c(
+    "Fixture_2020_drug <- function() {",
+    "  ini({",
+    "    logitf <- 0",
+    "  })",
+    "  model({",
+    "    f_oral <- expit(logitf)",
+    "    d/dt(depot) <- -depot",
+    "    f(depot) <- f_oral",
+    "  })",
+    "}"
+  )
+  root <- .renameFixture(model)
+  file <- file.path(root, "inst", "modeldb", "specificDrugs", "Fixture_2020_drug.R")
+  plan <- tool$planModel(file, data.frame(from = "logitf", to = "logitfdepot", stringsAsFactors = FALSE))
+  expect_identical(plan$pairs$old, "logitf")
+  expect_identical(plan$problems, character(0))
+  expect_true(any(grepl("f(depot) <- f_oral", strsplit(plan$text, "\n")[[1]], fixed = TRUE)))
+  # Where the same name is both a variable and a call, the text cannot be
+  # rewritten for one and not the other, so the rename is refused.
+  both <- sub("f_oral <- expit(logitf)", "f <- expit(logitf)", model, fixed = TRUE)
+  both <- sub("f(depot) <- f_oral", "f(depot) <- f", both, fixed = TRUE)
+  writeLines(both, file)
+  plan <- tool$planModel(file, data.frame(from = "logitf", to = "logitfdepot", stringsAsFactors = FALSE))
+  expect_identical(plan$problems, "also the name of a call: f")
+})
+
+test_that("the d of d/dt() survives a rename of a variable called d", {
+  tool <- .renameTool()
+  # `ld` back-transforms to `d`, which is also how every derivative is written.
+  model <- c(
+    "Fixture_2020_drug <- function() {",
+    "  description <- \"d/dt(virus) = p * infected - c * virus; d is the loss rate\"",
+    "  ini({",
+    "    ld <- 1",
+    "  })",
+    "  model({",
+    "    d <- exp(ld)",
+    "    d/dt(infected) <- -d * infected",
+    "    d / dt(virus) <- infected - d*virus",
+    "  })",
+    "}"
+  )
+  root <- .renameFixture(model)
+  file <- file.path(root, "inst", "modeldb", "specificDrugs", "Fixture_2020_drug.R")
+  plan <- tool$planModel(file, data.frame(from = "ld", to = "ldelta", stringsAsFactors = FALSE))
+  expect_identical(plan$problems, character(0))
+  out <- strsplit(plan$text, "\n")[[1]]
+  expect_identical(out[[2]], model[[2]])
+  expect_identical(
+    out[7:9],
+    c(
+      "    delta <- exp(ldelta)",
+      "    d/dt(infected) <- -delta * infected",
+      "    d / dt(virus) <- infected - delta*virus"
+    )
+  )
+})
+
+test_that("a name rxode2 reserves is never renamed", {
+  tool <- .renameTool()
+  model <- sub("lvd", "lt", .renameFixtureModel, fixed = TRUE)
+  model <- gsub("\\bvd\\b", "t", model)
+  root <- .renameFixture(model)
+  file <- file.path(root, "inst", "modeldb", "specificDrugs", "Fixture_2020_drug.R")
+  plan <- tool$planModel(file, data.frame(from = "lt", to = "ltime_scale", stringsAsFactors = FALSE))
+  expect_true("a name rxode2 reserves: t" %in% plan$problems)
+})
+
 test_that("a name the model does not use, and an unknown model, are errors", {
   tool <- .renameTool()
   root <- .renameFixture()
@@ -190,8 +328,8 @@ test_that("the proof rejects a rewrite that is more than a rename", {
   tool <- .renameTool()
   pairs <- data.frame(old = "lvd", new = "lvc", stringsAsFactors = FALSE)
   old <- parse(text = "f <- function() { lvd <- 2; label(\"lvd (L)\"); x <- lvd * 2 }", keep.source = FALSE)
-  renamed <- parse(text = "f <- function() { lvc <- 2; label(\"lvc (L)\"); x <- lvc * 2 }", keep.source = FALSE)
-  altered <- parse(text = "f <- function() { lvc <- 2; label(\"lvc (L)\"); x <- lvc * 3 }", keep.source = FALSE)
+  renamed <- parse(text = "f <- function() { lvc <- 2; label(\"lvd (L)\"); x <- lvc * 2 }", keep.source = FALSE)
+  altered <- parse(text = "f <- function() { lvc <- 2; label(\"lvd (L)\"); x <- lvc * 3 }", keep.source = FALSE)
   expect_identical(as.list(tool$substituteNames(old, pairs)), as.list(renamed))
   expect_false(identical(as.list(tool$substituteNames(old, pairs)), as.list(altered)))
 })

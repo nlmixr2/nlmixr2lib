@@ -90,16 +90,16 @@ str(mod_age()$population[c("n_subjects", "notes")])
 | `R0` | 13.74 (`beta` derived) | derived output | Table 3; Results 'Parameter estimation' (definition) |
 | `beta` | from `R0` | exp(-14.654) = 4.33e-7 | Supplement S2 simulation code `tbeta` |
 | `delta` (1/day) | 1.04 | exp(-0.0242) = 0.976 at 35 y | Table 3; Supplement S2 `tdelta` |
-| `phi` (1/day) | 0.24 | exp(-1.549) = 0.212 | Table 3; Supplement S2 `tphi` |
-| `theta` | 542.46 | exp(6.281) = 534 | Table 3; Supplement S2 `ttheta` |
+| `emax_clearance_immune` (1/day) | 0.24 | exp(-1.549) = 0.212 | Table 3; Supplement S2 `tphi` |
+| `ec50_clearance_immune` | 542.46 | exp(6.281) = 534 | Table 3; Supplement S2 `ttheta` |
 | `V0` (copies/mL) | 23.33 | exp(3.193) = 24.4 | Table 3; Supplement S2 `tv0` |
 | Age on `delta` | none | `(AGE/35)^-0.11` | Supplement S2 simulation code |
-| `rho` (copies/cell/day) | 6000 fixed | 6000 fixed | Table 3 |
+| `k_production_virus` (copies/cell/day) | 6000 fixed | 6000 fixed | Table 3 |
 | `c` (1/day) | 20 fixed | 20 fixed | Table 3 |
 | `k` (1/day) | 3 fixed | 3 fixed | Table 3 |
 | `dF` (1/day) | 0.4 fixed | 0.4 fixed | Table 3; Methods |
 | `T0` (cells/mL) | 1.33e5 fixed | 1.33e5 fixed | Table 3; Methods |
-| IIV variance on `beta`, `delta`, `V0`, `phi`, `theta` | 0.01 each | 0.01 each | Supplement S2 simulation code (`ombeta` ... `omtheta`) |
+| IIV variance on `beta`, `delta`, `V0`, `emax_clearance_immune`, `ec50_clearance_immune` | 0.01 each | 0.01 each | Supplement S2 simulation code (`ombeta` ... `omtheta`) |
 | Residual SD | 3 (ln) = 1.303 (log10) | 3 (ln) = 1.303 (log10) | Eq. 2; Supplement S2 simulation code (`sd = 3`) |
 
 # Deterministic checks
@@ -119,7 +119,7 @@ typ_all <- rxode2::rxSolve(rxode2::zeroRe(readModelDb("Zhang_2023_covid19_tcle_i
 typ_age <- rxode2::rxSolve(rxode2::zeroRe(readModelDb("Zhang_2023_covid19_tcle_immune_age")),
   events = ev0, returnType = "data.frame"
 )
-r0_back <- with(typ_all[1, ], rho * beta * T0 / (delta * (kel_virus + beta * T0)))
+r0_back <- with(typ_all[1, ], k_production_virus * beta * T0 / (delta * (kel_virus + beta * T0)))
 c(beta_all = typ_all$beta[1], R0_all = r0_back, beta_age = typ_age$beta[1], R0_age_35y = typ_age$R0[1])
 stopifnot(abs(r0_back / 13.74 - 1) < 1e-8)
 ```
@@ -436,7 +436,7 @@ quantification before day 15.
 
 * **IIV and residual error.** Neither is reported in the paper. Both models use
   the values in the authors' simulation script (Supplement S2): variance 0.01
-  on `beta`, `delta`, `V0`, `phi` and `theta`, and residual SD 3 on the
+  on `beta`, `delta`, `V0`, `emax_clearance_immune` and `ec50_clearance_immune`, and residual SD 3 on the
   natural-log viral load (`exp(rnorm(mean = log(pred), sd = 3))`), stored as
   3 / log(10) = 1.303 on the log10 scale of the `log10_viral_load` output. The
   IIV values equal the initial values in the estimation code, so they may not
@@ -471,8 +471,8 @@ quantification before day 15.
 * **Figure 4 dosing time.** Not reported; anchored on the reported mean viral
   load at treatment initiation (5.77 log10 copies/mL) as described above.
   Ages 18-78 follow the script's simulated population.
-* **Units of `phi`.** Table 3 gives no unit; `phi` multiplies the viral load in
-  `dV/dt`, so it is a rate (1/day). The immune response `F` and `theta` are in
+* **Units of `emax_clearance_immune`.** Table 3 gives no unit; `emax_clearance_immune` multiplies the viral load in
+  `dV/dt`, so it is a rate (1/day). The immune response `F` and `ec50_clearance_immune` are in
   arbitrary units because `F` is produced at unit rate by productively infected
   cells.
 * **Other model structures.** M1-M6 and M8 are reported by BIC only (Table 2),

@@ -88,7 +88,7 @@ labels carry the per-parameter table citations.
 | Endogenous EPO production (`P_endo_max`, `b_EPO`, `P50`, oxygen Hill) | Table S2/S3 |
 | EPO absorption (`kFa`, `kFe`, `kFDelay`, `kFL`, `kLDelay`, `kLa`, `kLe`) | Table S4 |
 | Cell-kinetic amplifications / transit times (A, T for BE/CE/PEB/MEB) | Table S4 |
-| Cell-kinetic constants (`tau`, proliferative fractions, weights) | Table S5 |
+| Cell-kinetic constants (`cycle_duration_stem_cell`, proliferative fractions, weights) | Table S5 |
 | Reticulocyte / erythrocyte constants (`qRET`, transit times, `snor`) | Table S3 |
 | CHOP chemotherapy toxicity | Table S6 |
 | Iron-metabolism parameters (hepcidin, ferroportin, transferrin, storage) | Table S7 |

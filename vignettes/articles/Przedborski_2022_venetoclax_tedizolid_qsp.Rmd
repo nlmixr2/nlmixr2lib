@@ -126,7 +126,7 @@ and `dead_cells` are cell counts (`cells`).
 | Drug uptake & c-Myc/Chop module (`d_ven_*`, `d_ted_*`, `K_111..n_224`, `w_*`, `q_*`, `tau_*`, `d_cmyc_max`, `d_chop_max`) | 34 | Fixed (inherited from Przedborski 2021) | S1 Text Table D; `Make_manuscript_plots.m` `TFPars` (lines 75-81, 194-226) |
 | Protein and complex decay rates (`d_mcl1..d_bcl2_abak`) | 14 | Fixed (literature) | S1 Text Table E; `Make_manuscript_plots.m` lines 282-291 |
 | Mass-action binding, dissociation, and activation (`kf_*`, `kr_*`, `kappa_*`) | 20 | Fixed (literature) | S1 Text Table F; `Make_manuscript_plots.m` lines 296-313 |
-| Apoptosis, transcriptional regulation, and proliferation/death (`k9`, `k11`, `*_0`, `k0_*`, `K1..K17`, `n1..n17`, `lambda_*`, `omega_casp3`) | 51 | Estimated (genetic algorithm) | S1 Text Table G; `Make_manuscript_plots.m` `myPars` (lines 86-102) |
+| Apoptosis, transcriptional regulation, and proliferation/death (`k_activation_casp3`, `k_cleavage_bcl2_mcl1`, `*_0`, `k0_*`, `K1..K17`, `n1..n17`, `lambda_*`, `omega_casp3`) | 51 | Estimated (genetic algorithm) | S1 Text Table G; `Make_manuscript_plots.m` `myPars` (lines 86-102) |
 | Pre-equilibrated untreated initial states (`init_*`) | 26 | Fixed (derived at `t_equil = 254.7 h`) | `Make_manuscript_plots.m` lines 412-508, 534; `EquilibriumEventFcn_no_feedback.m` |
 
 ```{r param-table}

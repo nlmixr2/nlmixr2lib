@@ -45,7 +45,7 @@ Goyal_2022_eCD4Ig_pkada <- function() {
     "lkbt",
     "lktb",
     "lkbd",
-    "lb50",
+    "lkm_ada_elimination",
     "lrd",
     "llambdad",
     "cd"
@@ -107,17 +107,17 @@ Goyal_2022_eCD4Ig_pkada <- function() {
     label("Blood-to-tissue transfer rate kbt (1/day)") # Table S5: kbt = 0.63
     lktb <- log(0.50)
     label("Tissue-to-blood transfer rate ktb (1/day)") # Table S5: ktb = 0.50
-    lcb <- log(0.37)
+    lkel <- log(0.37)
     label("Natural clearance rate of eCD4Ig from blood cb (1/day)") # Table S5: cb = 0.37
     lkbd <- log(0.09)
     label("Maximum ADA-mediated eCD4Ig clearance rate kbd per ADA unit (1/day)") # Table S5: kbd = 0.09
-    lb50 <- log(0.14)
+    lkm_ada_elimination <- log(0.14)
     label("eCD4Ig concentration for half-maximal ADA-mediated clearance b50 (ug/mL)") # Table S5: b50 = 0.14
     lrd <- log(93.3)
     label("Maximum ADA production rate rd (not stated)") # Table S5: rd = 93.3
     llambdad <- log(4.4)
     label("Basal ADA production rate lambdad (not stated)") # Table S5: lambda_d = 4.4
-    ltau <- log(9.3)
+    ltlag_ada <- log(9.3)
     label("Delay before ADA expansion tau (day)") # Table S5: tau = 9.3
     lec50_ada_feedback <- log(0.08)
     label("eCD4Ig concentration for half-maximal ADA-production feedback d50 (ug/mL)") # Table S5: d50 = 0.08
@@ -127,7 +127,7 @@ Goyal_2022_eCD4Ig_pkada <- function() {
 
     # Table S5 'standard deviation of the random effects' (log-normal IIV);
     # omega = SD, so the eta variance is SD^2.
-    etalkbt + etalcb ~ c(
+    etalkbt + etalkel ~ c(
       0.67^2,
       0.65 * 0.67 * 0.60, 0.60^2
     ) # SD(kbt)=0.67, SD(cb)=0.60, corr(kbt,cb)=0.65
@@ -136,9 +136,9 @@ Goyal_2022_eCD4Ig_pkada <- function() {
       -0.94 * 1.24 * 1.61, 1.61^2
     ) # SD(kbd)=1.24, SD(lambdad)=1.61, corr(kbd,lambdad)=-0.94
     etalktb ~ 0.34^2 # Table S5: SD(ktb) = 0.34
-    etalb50 ~ 0.99^2 # Table S5: SD(b50) = 0.99
+    etalkm_ada_elimination ~ 0.99^2 # Table S5: SD(b50) = 0.99
     etalrd ~ 0.58^2 # Table S5: SD(rd) = 0.58
-    etaltau ~ 0.02^2 # Table S5: SD(tau) = 0.02
+    etaltlag_ada ~ 0.02^2 # Table S5: SD(tau) = 0.02
     etalec50_ada_feedback ~ 2.3^2 # Table S5: SD(d50) = 2.3
 
     # Additive residual SDs on the log10 eCD4Ig and log10 ADA observations
@@ -152,23 +152,23 @@ Goyal_2022_eCD4Ig_pkada <- function() {
   model({
     kbt <- exp(lkbt + etalkbt)
     ktb <- exp(lktb + etalktb)
-    cb <- exp(lcb + etalcb)
+    kel <- exp(lkel + etalkel)
     kbd <- exp(lkbd + etalkbd)
-    b50 <- exp(lb50 + etalb50)
+    km_ada_elimination <- exp(lkm_ada_elimination + etalkm_ada_elimination)
     rd <- exp(lrd + etalrd)
     lambdad <- exp(llambdad + etallambdad)
-    tau <- exp(ltau + etaltau)
+    tlag_ada <- exp(ltlag_ada + etaltlag_ada)
     d50 <- exp(lec50_ada_feedback + etalec50_ada_feedback)
 
     fb <- 60 * WT # blood volume (mL)
 
     # ADA on/off switch: r(t) = 0 for t < tau, else rd (Table S2 model M9).
-    rt <- rd * (t >= tau)
+    rt <- rd * (t >= tlag_ada)
 
     # Amounts: central = Ab, peripheral1 = At, ada = Ad.
     d/dt(central) <- -kbt * central + ktb * peripheral1 -
-      kbd * central * ada / (1 + central / (b50 * fb)) -
-      cb * central
+      kbd * central * ada / (1 + central / (km_ada_elimination * fb)) -
+      kel * central
     d/dt(peripheral1) <- kbt * central - ktb * peripheral1
     d/dt(ada) <- lambdad + rt * central / (d50 * fb + central) - cd * ada
     ada(0) <- lambdad / cd # Ad(0) = lambda_d / c_d (Methods, step 1)

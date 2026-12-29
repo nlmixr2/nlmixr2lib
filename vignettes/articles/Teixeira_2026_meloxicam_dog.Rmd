@@ -55,7 +55,7 @@ below collects them in one place for review.
 |----------------------|-------|-----------------|
 | Model structure (2 compartments, double extravascular absorption, F1 / 1-F1 dose split, Tlag2 on the second route) | n/a | Figure 1 (final model structure diagram) and Section 2.3 |
 | `lka` (ka1) | 0.086 1/h | Table 2, `Ka1_pop` (RSE 20.1%) |
-| `lka2` (ka2) | 1.82 1/h | Table 2, `Ka2_pop` (RSE 51.3%) |
+| `lka_depot2` (ka2) | 1.82 1/h | Table 2, `Ka2_pop` (RSE 51.3%) |
 | `logitfdepot` (F1) | 0.85 | Table 2, `F1_pop` (RSE 5.87%) |
 | `ltlag2` (Tlag2, free MLX) | 1.22 h | Table 2, `Tlag2_pop` (RSE 16.3%); restated in Section 2.3 |
 | `lcl` (CL/F) | 0.1 mL/min/kg = 0.006 L/h/kg | Table 2, `CL_pop` (RSE 8.56%); unit confirmed against Table 1 `CL/F` |
@@ -65,7 +65,7 @@ below collects them in one place for review.
 | `cov_form_nanocapsule_tlag2` | 0.74 | Table 2, `beta_Tlag2_NC-MLX` (RSE 28.7%) |
 | `cov_form_nanocapsule_vp` | 1.11 | Table 2, `beta_V2_NC-MLX` (RSE 31.4%) |
 | `etalka` | omega 0.38 -> var 0.1444 | Table 2, `omega Ka1` (RSE 21.1%) |
-| `etalka2` | omega 1.28 -> var 1.6384 | Table 2, `omega Ka2` (RSE 35.3%) |
+| `etalka_depot2` | omega 1.28 -> var 1.6384 | Table 2, `omega Ka2` (RSE 35.3%) |
 | `etalogitfdepot` | omega 0.67 -> var 0.4489 | Table 2, `omega F1` (RSE 53.8%) |
 | `etaltlag2` | omega 0.38 -> var 0.1444 | Table 2, `omega Tlag2` (RSE 20.7%) |
 | `etalcl` | omega 0.32 -> var 0.1024 | Table 2, `omega CL` (RSE 19.4%) |

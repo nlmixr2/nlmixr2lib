@@ -42,11 +42,12 @@ Ortega_2013_dapt_hekappwt_invitro <- function() {
     "k99",
     "kiu1",
     "kiu2",
-    "km2",
-    "vmax1",
+    "km_beta_secretase",
+    "vmax_alpha_secretase_app",
     "vmax3",
     "vmax4",
-    "vmax5"
+    "vmax5",
+    "ki_gamma_secretase"
   )
   units <- list(
     time = "h",
@@ -127,16 +128,16 @@ Ortega_2013_dapt_hekappwt_invitro <- function() {
     # Supplemental Table S1a: Km in arbitrary concentration units (a.c.u.),
     # Vm in a.c.u. per second; the bracketed numbers in S1a are confidence
     # factors, not standard errors.
-    vmax1 <- 1.10; label("Vm1, alpha-secretase APP -> C83 maximum rate (conc_unit/s)") # Table S1a row v_r1,alpha Vm 1.10
-    km1 <- 0.186; label("Km1, alpha-secretase Michaelis constant for APP (conc_unit)") # Table S1a row v_r1,alpha Km 0.186
+    vmax_alpha_secretase_app <- 1.10; label("Vm1, alpha-secretase APP -> C83 maximum rate (conc_unit/s)") # Table S1a row v_r1,alpha Vm 1.10
+    km_alpha_secretase_app <- 0.186; label("Km1, alpha-secretase Michaelis constant for APP (conc_unit)") # Table S1a row v_r1,alpha Km 0.186
     vmax_beta_secretase <- 0.153; label("Vm2, beta-secretase APP -> C99 maximum rate, HEK APPwt (conc_unit/s)") # Table S1a row 'v_r2,beta (wt)' Vm 0.153
-    km2 <- 1.64; label("Km2, beta-secretase Michaelis constant for APP, HEK APPwt (conc_unit)") # Table S1a row 'v_r2,beta (wt)' Km 1.64
+    km_beta_secretase <- 1.64; label("Km2, beta-secretase Michaelis constant for APP, HEK APPwt (conc_unit)") # Table S1a row 'v_r2,beta (wt)' Km 1.64
     vmax3 <- 14.6; label("Vm3, gamma-secretase C83 -> p3 maximum rate (conc_unit/s)") # Table S1a row v_r3,gamma Vm 14.6
     km3 <- 28.8; label("Km3, gamma-secretase Michaelis constant for C83 (conc_unit)") # Table S1a row v_r3,gamma Km 28.8
     vmax4 <- 1.71; label("Vm4, gamma-secretase C99 -> A-beta maximum rate (conc_unit/s)") # Table S1a row v_r4,gamma Vm 1.71
     km4 <- 0.915; label("Km4, gamma-secretase Michaelis constant for C99 (conc_unit)") # Table S1a row v_r4,gamma Km 0.915
     vmax5 <- 0.0223; label("Vm5, alpha-secretase C99 -> C83 maximum rate (conc_unit/s)") # Table S1a row v_r5,alpha Vm 0.0223
-    km5 <- 0.0672; label("Km5, alpha-secretase Michaelis constant for C99 (conc_unit)") # Table S1a row v_r5,alpha Km 0.0672
+    km_alpha_secretase_c99 <- 0.0672; label("Km5, alpha-secretase Michaelis constant for C99 (conc_unit)") # Table S1a row v_r5,alpha Km 0.0672
 
     # Not printed in the paper; back-solved by the maintainers from Figure 3
     # (the A-beta plateau of the HEK APPwt curves is ~196% only at vr0 = 1,
@@ -144,7 +145,7 @@ Ortega_2013_dapt_hekappwt_invitro <- function() {
     kin <- fixed(1); label("vr0, zero-order APP production rate (conc_unit/s)") # back-solved from Figure 3; not printed in the paper
 
     # Supplemental Table S1b, DAPT row (nM). Table 2 names them KX, Ki1, Ki2.
-    kic <- 0.173; label("Kic (KX), dissociation constant of free gamma-secretase for DAPT (nM)") # Table S1b row DAPT Kic 0.173
+    ki_gamma_secretase <- 0.173; label("Kic (KX), dissociation constant of free gamma-secretase for DAPT (nM)") # Table S1b row DAPT Kic 0.173
     kiu1 <- 145; label("Kiu1 (Ki1), dissociation constant of the gamma-secretase-C83 complex for DAPT (nM)") # Table S1b row DAPT Kiu1 145
     kiu2 <- 7.31; label("Kiu2 (Ki2), dissociation constant of the gamma-secretase-C99 complex for DAPT (nM)") # Table S1b row DAPT Kiu2 7.31
 
@@ -165,13 +166,13 @@ Ortega_2013_dapt_hekappwt_invitro <- function() {
     c83(0) <- 2.0440587
 
     # Table 1: alpha-secretase with APP and C99 competing (r1, r5).
-    den_alpha <- 1 + app / km1 + c99 / km5
-    v1 <- vmax1 * (app / km1) / den_alpha
-    v5 <- vmax5 * (c99 / km5) / den_alpha
+    den_alpha <- 1 + app / km_alpha_secretase_app + c99 / km_alpha_secretase_c99
+    v1 <- vmax_alpha_secretase_app * (app / km_alpha_secretase_app) / den_alpha
+    v5 <- vmax5 * (c99 / km_alpha_secretase_c99) / den_alpha
     # Table 1: beta-secretase (r2).
-    v2 <- vmax_beta_secretase * (app / km2) / (1 + app / km2)
+    v2 <- vmax_beta_secretase * (app / km_beta_secretase) / (1 + app / km_beta_secretase)
     # Table 2: gamma-secretase with C83 and C99 competing, mixed inhibition.
-    f_kx <- 1 + gsi / kic
+    f_kx <- 1 + gsi / ki_gamma_secretase
     den_gamma <- 1 + (c83 / km3) * (1 + gsi / kiu1) / f_kx + (c99 / km4) * (1 + gsi / kiu2) / f_kx
     v3 <- (vmax3 / f_kx) * (c83 / km3) / den_gamma
     v4 <- (vmax4 / f_kx) * (c99 / km4) / den_gamma

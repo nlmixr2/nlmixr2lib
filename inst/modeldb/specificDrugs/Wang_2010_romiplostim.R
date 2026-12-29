@@ -17,7 +17,7 @@ Wang_2010_romiplostim <- function() {
     "plt9",
     "plt10"
   )
-  paper_specific_parameters <- c("lxi")
+  paper_specific_parameters <- c("lbmax_platelet")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -97,7 +97,7 @@ Wang_2010_romiplostim <- function() {
     # dimensional analysis).
     # ---------------------------------------------------------------------
     lkint  <- log(0.173);   label("Drug-receptor complex internalisation rate kint (1/h)")                 # Wang 2010 Table I: kint = 0.173 1/h (RSE 29%)
-    lxi    <- log(0.0215);  label("c-Mpl receptor density per platelet, romiplostim weight equivalents (fg/cell)") # Wang 2010 Table I: xi = 0.0215 fg/platelet (RSE 31%)
+    lbmax_platelet    <- log(0.0215);  label("c-Mpl receptor density per platelet, romiplostim weight equivalents (fg/cell)") # Wang 2010 Table I: xi = 0.0215 fg/platelet (RSE 31%)
     lkd    <- log(0.131);   label("Equilibrium dissociation constant KD for romiplostim-c-Mpl binding (ng/mL)") # Wang 2010 Table I: KD = 0.131 ng/mL (RSE 129%)
 
     # ---------------------------------------------------------------------
@@ -147,7 +147,7 @@ Wang_2010_romiplostim <- function() {
     fdepot <- exp(lfdepot)
 
     kint  <- exp(lkint)
-    xi    <- exp(lxi)
+    bmax_platelet    <- exp(lbmax_platelet)
     kd    <- exp(lkd)
 
     ec50  <- exp(lec50)
@@ -171,7 +171,7 @@ Wang_2010_romiplostim <- function() {
     # 10^-3 L/mL = ng/mL).
     # ---------------------------------------------------------------------
     PLT  <- plt1 + plt2 + plt3 + plt4 + plt5 + plt6 + plt7 + plt8 + plt9 + plt10
-    rtot <- xi * PLT
+    rtot <- bmax_platelet * PLT
 
     # ---------------------------------------------------------------------
     # Quasi-equilibrium TMDD relations (Wang 2010 Eq 5).

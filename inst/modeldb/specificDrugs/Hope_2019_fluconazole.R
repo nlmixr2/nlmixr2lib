@@ -34,7 +34,7 @@ Hope_2019_fluconazole <- function() {
     "lkgmax_r",
     "lkkmax_r",
     "lkkmax_s",
-    "lksc"
+    "lk_csf_central"
   )
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
@@ -106,9 +106,9 @@ Hope_2019_fluconazole <- function() {
     label("Central-to-peripheral first-order rate constant Kcp (1/h)") # Table 3, Kcp mean = 10.341 (median 0.260, SD 12.674)
     lk21 <- log(15.603)
     label("Peripheral-to-central first-order rate constant Kpc (1/h)") # Table 3, Kpc mean = 15.603 (median 14.915, SD 7.905)
-    lkcs <- log(27.805)
+    lk_central_csf <- log(27.805)
     label("Central-to-CSF first-order rate constant Kcs (1/h)") # Table 3, Kcs mean = 27.805 (median 27.189, SD 13.131)
-    lksc <- log(35.756)
+    lk_csf_central <- log(35.756)
     label("CSF-to-central first-order rate constant Ksc (1/h)") # Table 3, Ksc mean = 35.756 (median 39.671, SD 10.776)
     lv_csf <- log(16.293)
     label("Volume of the CSF compartment (L)") # Table 3, Vcsf mean = 16.293 (median 13.425, SD 14.369)
@@ -152,8 +152,8 @@ Hope_2019_fluconazole <- function() {
     etalvc ~ 0.328119 # Table 3, V: log(1 + (11.302/18.136)^2)
     etalk12 ~ 0.917135 # Table 3, Kcp: log(1 + (12.674/10.341)^2)
     etalk21 ~ 0.228471 # Table 3, Kpc: log(1 + (7.905/15.603)^2)
-    etalkcs ~ 0.201326 # Table 3, Kcs: log(1 + (13.131/27.805)^2)
-    etalksc ~ 0.086937 # Table 3, Ksc: log(1 + (10.776/35.756)^2)
+    etalk_central_csf ~ 0.201326 # Table 3, Kcs: log(1 + (13.131/27.805)^2)
+    etalk_csf_central ~ 0.086937 # Table 3, Ksc: log(1 + (10.776/35.756)^2)
     etalv_csf ~ 0.575360 # Table 3, Vcsf: log(1 + (14.369/16.293)^2)
     etalfdepot ~ 0.027940 # Table 3, F: log(1 + (0.152/0.903)^2)
     etalpopmax ~ 0.087765 # Table 5, popmax: log(1 + (2745844.217/9066008.322)^2)
@@ -190,8 +190,8 @@ Hope_2019_fluconazole <- function() {
     vc <- exp(lvc + etalvc)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
-    kcs <- exp(lkcs + etalkcs)
-    ksc <- exp(lksc + etalksc)
+    k_central_csf <- exp(lk_central_csf + etalk_central_csf)
+    k_csf_central <- exp(lk_csf_central + etalk_csf_central)
     v_csf <- exp(lv_csf + etalv_csf)
     fdepot <- exp(lfdepot + etalfdepot)
     kel <- cl / vc
@@ -218,9 +218,9 @@ Hope_2019_fluconazole <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central -
       k12 * central + k21 * peripheral1 -
-      kcs * central + ksc * csf
+      k_central_csf * central + k_csf_central * csf
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(csf) <- kcs * central - ksc * csf
+    d/dt(csf) <- k_central_csf * central - k_csf_central * csf
 
     # Plasma and CSF concentrations (Eqs 5-6).
     Cc <- central / vc

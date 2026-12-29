@@ -17,13 +17,13 @@ Langer_2012_leishmaniasis_mouse_qsp <- function() {
   paper_specific_compartments <- c("lymphoprolif", "igg1", "igg2a")
 
   paper_specific_parameters <- c(
-    "g1",
+    "order_synthesis_parasites",
     "g10",
     "g11",
     "g12",
     "g13",
     "g14",
-    "g2",
+    "order_loss_parasites",
     "g3",
     "g4",
     "g5",
@@ -31,8 +31,8 @@ Langer_2012_leishmaniasis_mouse_qsp <- function() {
     "g7",
     "g8",
     "g9",
-    "gamma3",
-    "gamma4",
+    "ksyn_lymphoprolif",
+    "k_loss_lymphoprolif",
     "gamma5",
     "gamma6",
     "gamma7",
@@ -102,9 +102,9 @@ Langer_2012_leishmaniasis_mouse_qsp <- function() {
     label("Parasite synthesis (multiplication) rate constant gamma1 (1/week)") # Eq 2, dX1/dt term 1
     gamma2 <- 0.0432
     label("Parasite loss (degradation) rate constant gamma2 (1/week)") # Eq 2, dX1/dt term 2; Fig 6B legend '0.043'
-    gamma3 <- 7.7353
+    ksyn_lymphoprolif <- 7.7353
     label("Lymphocyte proliferation synthesis rate constant gamma3 (1/week)") # Eq 2, dX2/dt term 1
-    gamma4 <- 6.7737
+    k_loss_lymphoprolif <- 6.7737
     label("Lymphocyte proliferation loss rate constant gamma4 (1/week)") # Eq 2, dX2/dt term 2
     gamma5 <- 6.7417
     label("IgG1 synthesis rate constant gamma5 (1/week)") # Eq 2, dX3/dt term 1
@@ -120,9 +120,9 @@ Langer_2012_leishmaniasis_mouse_qsp <- function() {
     # four outflow self-orders g2, g8, g11 and g14 were set to 1 before
     # fitting (Methods 'Parameter estimation').
     # ==================================================================
-    g1 <- 0.5334
+    order_synthesis_parasites <- 0.5334
     label("Kinetic order of parasites on parasite synthesis V1 (unitless)") # Eq 2, X1^0.5334; Results '0.53'
-    g2 <- fixed(1)
+    order_loss_parasites <- fixed(1)
     label("Kinetic order of parasites on parasite loss V2 (unitless)") # Methods 'Parameter estimation': set to 1
     g3 <- 0.0463
     label("Kinetic order of lymphocyte proliferation on parasite loss V2 (unitless)") # Eq 2, X2^0.0463
@@ -175,10 +175,10 @@ Langer_2012_leishmaniasis_mouse_qsp <- function() {
     #   dX3/dt = gamma5*X2^g9*X4^g10   - gamma6*X3^g11
     #   dX4/dt = gamma7*X2^g12*X3^g13  - gamma8*X4^g14
     # ==================================================================
-    v1 <- gamma1 * parasites^g1
-    v2 <- gamma2 * parasites^g2 * lymphoprolif^g3 * igg2a^g4
-    v3 <- gamma3 * parasites^g5 * lymphoprolif^g6
-    v4 <- gamma4 * parasites^g7 * lymphoprolif^g8
+    v1 <- gamma1 * parasites^order_synthesis_parasites
+    v2 <- gamma2 * parasites^order_loss_parasites * lymphoprolif^g3 * igg2a^g4
+    v3 <- ksyn_lymphoprolif * parasites^g5 * lymphoprolif^g6
+    v4 <- k_loss_lymphoprolif * parasites^g7 * lymphoprolif^g8
     v5 <- gamma5 * lymphoprolif^g9 * igg2a^g10
     v6 <- gamma6 * igg1^g11
     v7 <- gamma7 * lymphoprolif^g12 * igg1^g13

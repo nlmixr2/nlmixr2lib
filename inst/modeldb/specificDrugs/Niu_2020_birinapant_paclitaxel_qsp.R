@@ -58,7 +58,8 @@ Niu_2020_birinapant_paclitaxel_qsp <- function() {
     "lkapm0",
     "lkma0",
     "lkpl",
-    "sti_irak4"
+    "sti_irak4",
+    "lk_s_phase_g2m"
   )
   units <- list(
     time = "h",
@@ -299,7 +300,7 @@ Niu_2020_birinapant_paclitaxel_qsp <- function() {
     # ---- Cell cycle and apoptosis transition parameters (Table 1) ----
     lk12 <- log(4.48e-2)
     label("First-order transition rate constant from G0/G1 to S phase, k12 (1/h)") # Table 1: k12 = 4.48e-2 h-1 (CV 8.60%)
-    lk23 <- log(0.129)
+    lk_s_phase_g2m <- log(0.129)
     label("First-order transition rate constant from S to G2/M phase, k23 (1/h)") # Table 1: k23 = 0.129 h-1 (CV 7.25%)
     lk31 <- log(8.07e-2)
     label("First-order transition rate constant from G2/M to G0/G1 phase, k31 (1/h)") # Table 1: k31 = 8.07e-2 h-1 (CV 5.78%)
@@ -355,7 +356,7 @@ Niu_2020_birinapant_paclitaxel_qsp <- function() {
     kdeg_bax <- exp(lkdeg_bax)
 
     k12 <- exp(lk12)
-    k23 <- exp(lk23)
+    k_s_phase_g2m <- exp(lk_s_phase_g2m)
     k31 <- exp(lk31)
     kap <- exp(lkap)
     kpl <- exp(lkpl)
@@ -442,8 +443,8 @@ Niu_2020_birinapant_paclitaxel_qsp <- function() {
     kap_eff <- kap * (ciap1^gam_ciap1_ap)
 
     d/dt(g0g1) <- 2 * k31 * g2m - k12 * g0g1 * i0 - kap_eff * g0g1
-    d/dt(s_phase) <- k12 * g0g1 * i0 - k23 * s_phase - kap_eff * s_phase
-    d/dt(g2m) <- k23 * s_phase - k31 * g2m - kap_eff * g2m - kma * g2m
+    d/dt(s_phase) <- k12 * g0g1 * i0 - k_s_phase_g2m * s_phase - kap_eff * s_phase
+    d/dt(g2m) <- k_s_phase_g2m * s_phase - k31 * g2m - kap_eff * g2m - kma * g2m
     d/dt(ma) <- kma * g2m - kapm * ma - kpl * ma
     d/dt(pl) <- kpl * ma - kpl * pl
     d/dt(apo) <- kap_eff * (g0g1 + s_phase + g2m) + kapm * ma - kap * apo

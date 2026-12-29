@@ -25,7 +25,7 @@ Sinek_2009_doxorubicin_qsp <- function() {
     sep = " "
   )
   vignette <- "Sinek_2009_tumor_cell_pkpd"
-  paper_specific_parameters <- c("k3", "k32", "nutrient", "sm", "sv", "texp")
+  paper_specific_parameters <- c("k_repair_dnabound", "k32", "nutrient", "sm", "sv", "texp")
   units <- list(time = "min", dosing = "uM", concentration = "uM")
 
   # Intracellular drug-amount states (fmole/cell) and the DNA-bound AUC
@@ -95,7 +95,7 @@ Sinek_2009_doxorubicin_qsp <- function() {
     label("Drug-DNA binding rate k23 (1/min)")
     k32 <- fixed(1.80e3) # Table 1 'Drug-DNA release' k32 Dox = 1.80e3 min^-1 (koff, Rizzo 1989)
     label("Drug-DNA release (off) rate k32 (1/min)")
-    k3 <- fixed(0.0) # Table 1 'Drug-DNA repair' k3 Dox = 0.0 (no permanent removal of DNA-bound doxorubicin)
+    k_repair_dnabound <- fixed(0.0) # Table 1 'Drug-DNA repair' k3 Dox = 0.0 (no permanent removal of DNA-bound doxorubicin)
     label("Drug-DNA permanent removal (repair) rate k3 (1/min)")
     k_cytosol_lysosome <- fixed(10.0) # Table 1 'Lysosomal sequestration' k24 Dox = 10.0 min^-1 (set with k42 for DNA:lyso ratio ~3, Hurwitz 1997)
     label("Lysosomal sequestration rate k24 (1/min)")
@@ -107,7 +107,7 @@ Sinek_2009_doxorubicin_qsp <- function() {
     label("Cell volume Vc (fL/cell)")
     hill_scale <- fixed(0.188) # Table 1 'Phenomenological PD parameter' A Dox = 0.188 (Eq. 4, fit to Levasseur 1998 A2780 data); units (fmole*min)^-m
     label("Hill PD scale parameter A (unitless)")
-    m <- fixed(1.14) # Table 1 'Phenomenological PD parameter' m Dox = 1.14 (Eq. 4 Hill exponent)
+    hill <- fixed(1.14) # Table 1 'Phenomenological PD parameter' m Dox = 1.14 (Eq. 4 Hill exponent)
     label("Hill PD exponent m (unitless)")
     p <- fixed(0.4) # Table 1 'Nutrient effect parameter' p Dox = 0.4 (N = n^p, derived from Durand 1990 data [19])
     label("Nutrient-effect exponent p (unitless)")
@@ -141,7 +141,7 @@ Sinek_2009_doxorubicin_qsp <- function() {
     # s4 = lysosomally sequestered drug.
     d/dt(cytosol) <- uptake - k21 * cytosol + k32 * dnabound -
       k23 * cytosol * (1 - dnabound / sm) + k_lysosome_cytosol * lysosome - k_cytosol_lysosome * cytosol
-    d/dt(dnabound) <- k23 * cytosol * (1 - dnabound / sm) - k32 * dnabound - k3 * dnabound
+    d/dt(dnabound) <- k23 * cytosol * (1 - dnabound / sm) - k32 * dnabound - k_repair_dnabound * dnabound
     d/dt(lysosome) <- k_cytosol_lysosome * cytosol - k_lysosome_cytosol * lysosome
 
     # DNA-bound drug-time product x (AUC of DNA-bound drug, fmole*min); drives
@@ -153,6 +153,6 @@ Sinek_2009_doxorubicin_qsp <- function() {
     # as N * A * x^m / (1 + A * x^m) to avoid a negative power at x = 0 (there
     # E = 0). N = n^p is the nutrient-effect factor (1 at full nutrient).
     Nn <- nutrient^p
-    E <- Nn * hill_scale * auc_dnabound^m / (1 + hill_scale * auc_dnabound^m)
+    E <- Nn * hill_scale * auc_dnabound^hill / (1 + hill_scale * auc_dnabound^hill)
   })
 }

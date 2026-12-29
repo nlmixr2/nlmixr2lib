@@ -71,7 +71,7 @@ entry. The table collects the structural equations and key parameters.
 | `delta` in vitro | 55 1/h (SK-Mel-28, RD-ICAM-1); 332 1/h (ME4405) | Table 2 |
 | `delta` in vivo | 0.17 1/day (54.6% CV) | Table 2 |
 | `kvir` in vivo | 232 1/day (t1/2 ~ 4.3 min) | Table 2 |
-| `q_tumor` / `vs` / `fvas` | 144 mL/day / 0.974 mL / 0.07 | Table 2 (fixed, literature) |
+| `q_tumor` / `v_serum` / `fvas` | 144 mL/day / 0.974 mL / 0.07 | Table 2 (fixed, literature) |
 | `rf` (retention factor) | 623 | Table 2 |
 | `ratio` / `rnavol` | 170 copies/TCID50 / 1580 | Table 2 |
 | `kgrow_net_tumour` (growth) | 0.0601 1/day (primary); 0.129 (secondary) | Table 2 |

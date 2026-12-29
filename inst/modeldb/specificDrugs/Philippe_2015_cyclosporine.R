@@ -19,7 +19,7 @@ Philippe_2015_cyclosporine <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lambda0")
+  paper_specific_parameters <- c("haz_base")
 
   compartmentData <- list(
     depot = list(analyte = "cyclosporine", units = "mg", specimen = "administration site", verified = FALSE),
@@ -105,7 +105,7 @@ Philippe_2015_cyclosporine <- function() {
     # (Results page 1162). Typical values were estimated, not fixed -
     # they carry %rse in Table II - so they are NOT wrapped in fixed();
     # only the IIV is omitted.
-    lambda0 <- 0.0027; label("Baseline hazard of response without treatment (1/day)")           # Table II: lambda0 = 0.0027 day-1 (rse 58%)
+    haz_base <- 0.0027; label("Baseline hazard of response without treatment (1/day)")           # Table II: lambda0 = 0.0027 day-1 (rse 58%)
     alpha_ie <- 0.028;  label("Elimination rate constant of effective concentration (1/day)")    # Table II: alpha = 0.028 day-1 (rse 107%); implied half-life ln(2)/alpha = 25 days
     slope_ie <- 17.2;   label("Hazard slope on Ce (mL/ng)")                                      # Table II: slope = 17.2 mL/ng (rse 102%)
     gamma1  <- 87;     label("Lower bound of optimal CsA trough concentration range (ng/mL)")   # Table II: gamma1 = 87 ng/mL (rse 3%)
@@ -165,7 +165,7 @@ Philippe_2015_cyclosporine <- function() {
     # lambda0 is converted from 1/day to 1/h to match the model TIME
     # axis (hours). slope multiplied by Ce (ng/mL * mL/ng) is
     # dimensionless and needs no conversion.
-    lambda0_h <- lambda0 / 24
+    lambda0_h <- haz_base / 24
     hazard    <- lambda0_h * (1 + slope_ie * effect)
 
     # Cumulative hazard and survival probability (Eq. 7). For t in

@@ -67,10 +67,10 @@ Zhao_2021_diazinon_human_pbpk <- function() {
     "fv_blood",
     "vmax1c",
     "vmax2c",
-    "km2",
+    "km_liver_diazinon_imhp",
     "vmax3c",
     "vmax4c",
-    "mpl",
+    "mppgl",
     "mpb",
     "kas",
     "k_stomach_intestine",
@@ -221,11 +221,11 @@ Zhao_2021_diazinon_human_pbpk <- function() {
     # =====================================================================
     vmax1c <- fixed(0.187)
     label("In vitro Vmax DZN to DZO in liver per mg microsomal protein (nmol/min/mg)") # Table 2, Liver DZN to DZO Vmax, human = 0.187
-    km1 <- fixed(59.600)
+    km_liver_diazinon_diazoxon <- fixed(59.600)
     label("Km, DZN -> DZO, liver (uM)") # Table 2, Liver DZN to DZO Km, human = 59.600
     vmax2c <- fixed(0.665)
     label("In vitro Vmax DZN to IMHP in liver per mg microsomal protein (nmol/min/mg)") # Table 2, Liver DZN to IMHP Vmax, human = 0.665
-    km2 <- fixed(16.340)
+    km_liver_diazinon_imhp <- fixed(16.340)
     label("Km, DZN -> IMHP, liver (uM)") # Table 2, Liver DZN to IMHP Km, human = 16.340
     vmax3c <- fixed(53.490)
     label("In vitro Vmax DZO to IMHP in liver per mg microsomal protein (nmol/min/mg)") # Table 2, Liver DZO to IMHP Vmax, human = 53.490
@@ -237,7 +237,7 @@ Zhao_2021_diazinon_human_pbpk <- function() {
     label("Km, DZO -> IMHP, plasma (uM)") # Table 2, Plasma DZO to IMHP Km, human = 701.000
 
     # ---- in vitro -> in vivo scaling factors (Methods) ------------------
-    mpl <- fixed(32.0)
+    mppgl <- fixed(32.0)
     label("Liver microsomal protein yield per gram liver (mg/g)") # Methods: 32 mg microsomal protein/g liver for human (Barter et al. 2007)
     mpb <- fixed(77.0)
     label("Plasma total protein concentration (mg/mL)") # Table 2 / Methods: 77 mg/mL for human plasma
@@ -251,7 +251,7 @@ Zhao_2021_diazinon_human_pbpk <- function() {
     label("First-order absorption rate, stomach -> liver (1/h)") # Methods: KaS = 0.32 /h for human (Poet et al. 2004)
     k_stomach_intestine <- fixed(0.48)
     label("First-order transfer rate, stomach -> intestine (1/h)") # Methods: KsI = 0.48 /h both species (Poet et al. 2004)
-    kai <- fixed(0.59)
+    ka_intestine <- fixed(0.59)
     label("First-order absorption rate, intestine -> liver (1/h)") # Methods: KaI = 0.59 /h both species (Poet et al. 2004)
     ke_imhp <- fixed(12.0)
     label("First-order urinary elimination rate, IMHP (1/h)") # Methods: Ke IMHP = 12 /h for human (Garfitt et al. 2002; Poet et al. 2004)
@@ -310,9 +310,9 @@ Zhao_2021_diazinon_human_pbpk <- function() {
     #    / 1000 [nmol/umol]. Plasma term uses plasma volume = 55% of blood
     #    (O'Neil 1999): mpb [mg/mL] * (0.55*vb*1000) [mL plasma].
     # -------------------------------------------------------------------
-    vmax1 <- vmax1c * mpl * (vl * 1000) * 60 / 1000
-    vmax2 <- vmax2c * mpl * (vl * 1000) * 60 / 1000
-    vmax3 <- vmax3c * mpl * (vl * 1000) * 60 / 1000
+    vmax1 <- vmax1c * mppgl * (vl * 1000) * 60 / 1000
+    vmax2 <- vmax2c * mppgl * (vl * 1000) * 60 / 1000
+    vmax3 <- vmax3c * mppgl * (vl * 1000) * 60 / 1000
     vmax4 <- vmax4c * mpb * (0.55 * vb * 1000) * 60 / 1000
 
     # -------------------------------------------------------------------
@@ -348,8 +348,8 @@ Zhao_2021_diazinon_human_pbpk <- function() {
     # -------------------------------------------------------------------
     # 4. Michaelis-Menten rates (umol/h). Supplementary data II.
     # -------------------------------------------------------------------
-    r_dzn_dzo <- vmax1 * cvlf_dzn / (km1 + cvlf_dzn) # DZN -> DZO (liver)
-    r_dzn_imhp <- vmax2 * cvlf_dzn / (km2 + cvlf_dzn) # DZN -> IMHP + DETP (liver)
+    r_dzn_dzo <- vmax1 * cvlf_dzn / (km_liver_diazinon_diazoxon + cvlf_dzn) # DZN -> DZO (liver)
+    r_dzn_imhp <- vmax2 * cvlf_dzn / (km_liver_diazinon_imhp + cvlf_dzn) # DZN -> IMHP + DETP (liver)
     r_dzo_imhp_liv <- vmax3 * cvlf_dzo / (km3 + cvlf_dzo) # DZO -> IMHP + DEP (liver)
     r_dzo_imhp_bld <- vmax4 * cbf_dzo / (km4 + cbf_dzo) # DZO -> IMHP + DEP (blood PON1)
 
@@ -362,9 +362,9 @@ Zhao_2021_diazinon_human_pbpk <- function() {
     # -------------------------------------------------------------------
     d/dt(a_stomach) <- -(kas + k_stomach_intestine) * a_stomach
     f(a_stomach) <- fa
-    d/dt(a_intestine) <- k_stomach_intestine * a_stomach - kai * a_intestine
+    d/dt(a_intestine) <- k_stomach_intestine * a_stomach - ka_intestine * a_intestine
 
-    d/dt(a_liver_dzn) <- kas * a_stomach + kai * a_intestine +
+    d/dt(a_liver_dzn) <- kas * a_stomach + ka_intestine * a_intestine +
       ql * (cb_dzn - cvl_dzn) - r_dzn_dzo - r_dzn_imhp
     d/dt(a_fat_dzn) <- qf * (cb_dzn - cvf_dzn)
     d/dt(a_rich_dzn) <- qr * (cb_dzn - cvr_dzn)

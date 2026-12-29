@@ -17,7 +17,7 @@ vanWijk_2019_paracetamol <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lk25")
+  paper_specific_parameters <- c("lkel")
 
   compartmentData <- list(
     depot = list(analyte = "paracetamol", units = "pmol", specimen = "administration site", verified = FALSE),
@@ -90,11 +90,11 @@ vanWijk_2019_paracetamol <- function() {
     # log-transform prefix) so the source trace is unambiguous; the
     # vignette's Assumptions and deviations section records this as a
     # checkModelConventions() deviation.
-    lk25 <- log(0.0193) ; label("First-order elimination rate constant K25 at AGE_DPF = 3 dpf (1/min)")          # DDMODEL00000294 .lst FINAL THETA(1) = 1.93E-02
+    lkel <- log(0.0193) ; label("First-order elimination rate constant K25 at AGE_DPF = 3 dpf (1/min)")          # DDMODEL00000294 .lst FINAL THETA(1) = 1.93E-02
     lk12 <- log(0.289)  ; label("Zero-order absorption rate K12 at AGE_DPF = 3 dpf; pmol/min per unit depot (1/min)")    # DDMODEL00000294 .lst FINAL THETA(2) = 2.89E-01
 
     cov_age_dpf_k12 <- 1.06  ; label("Fractional change in K12 at AGE_DPF > 3 dpf; unitless step; K12 at >= 4 dpf is K12_3 * (1 + cov_age_dpf_k12) (unitless)")  # DDMODEL00000294 .lst FINAL THETA(3) = 1.06E+00
-    cov_age_dpf_k25 <- 0.174 ; label("Per-day fractional increase in K25; K25(age) = K25_3 * (1 + cov_age_dpf_k25)^(AGE_DPF - 3) (unitless)")          # DDMODEL00000294 .lst FINAL THETA(4) = 1.74E-01
+    cov_age_dpf_kel <- 0.174 ; label("Per-day fractional increase in K25; K25(age) = K25_3 * (1 + cov_age_dpf_k25)^(AGE_DPF - 3) (unitless)")          # DDMODEL00000294 .lst FINAL THETA(4) = 1.74E-01
 
     # Inter-individual variability. The .mod declared $OMEGA 0 FIX
     # (.mod line 47, .lst INITIAL OMEGA 0.00E+00 with 'OMEGA CONSTRAINED
@@ -122,7 +122,7 @@ vanWijk_2019_paracetamol <- function() {
     # used as a (0/1) multiplier on the cov_age_dpf_k12 step.
     age_step  <- (AGE_DPF > 3)
     k12 <- exp(lk12) * (1 + cov_age_dpf_k12 * age_step)
-    k25 <- exp(lk25) * (1 + cov_age_dpf_k25)^(AGE_DPF - 3)
+    kel <- exp(lkel) * (1 + cov_age_dpf_kel)^(AGE_DPF - 3)
 
     # ODE system. The medium reservoir is held at constant amount via
     # `d/dt(depot) <- 0`, exactly reproducing the .mod's `DADT(1) = 0
@@ -133,7 +133,7 @@ vanWijk_2019_paracetamol <- function() {
     # dosing record; users simulating from this model should preserve
     # AMT = 1 unless they intend to rescale the bath exposure.
     d/dt(depot)   <- 0
-    d/dt(central) <- k12 * depot - k25 * central
+    d/dt(central) <- k12 * depot - kel * central
 
     # Observation. In van Wijk 2019 DV is reported as pmol/larva
     # (amount per larva), with no explicit larval volume in the model

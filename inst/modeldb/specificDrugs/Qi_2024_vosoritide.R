@@ -190,11 +190,11 @@ Qi_2024_vosoritide <- function() {
     label("Log apparent clearance CL/F at the 20 kg reference weight (L/h)")     # Qi 2024 Table 5: CL/F = 47.47 L/h (%SE 1.8; bootstrap 40.45 / 47.7 / 57.97). Corroborated by Table 2 row 'WT 20 (reference)' = 47.47 L/h = 100.00% of reference.
     lvc <- log(17.99)
     label("Log apparent central volume of distribution V/F at the 20 kg reference weight (L)")  # Qi 2024 Table 5: V/F = 17.99 L (%SE 3.3; bootstrap 15.18 / 18.36 / 23.09). Corroborated by Table 2 row 'WT 20 (reference)' = 17.99 L = 100.00% of reference.
-    lka1 <- log(2.21)
+    lka_early <- log(2.21)
     label("Log first-order absorption rate constant Ka1, active before the change-point (1/h)")  # Qi 2024 Table 5: Ka1 = 2.21 1/h (%SE 14.7; bootstrap 1.8 / 2.3 / 3.19)
-    lka2 <- log(0.06)
+    lka_late <- log(0.06)
     label("Log first-order absorption rate constant Ka2, active from the change-point onward (1/h)")  # Qi 2024 Table 5: Ka2 = 0.06 1/h (%SE 3.8; bootstrap 0.04 / 0.06 / 0.09)
-    lmtime <- log(0.31)
+    ltkacut <- log(0.31)
     label("Log time after dose at which the absorption rate constant changes from Ka1 to Ka2 (h)")  # Qi 2024 Table 5: Change-point = 0.31 h (%SE 7.3; bootstrap 0.27 / 0.3 / 0.33). Estimated in NONMEM with the MTIME feature (Sect. 2.4).
 
     # ---------------- Covariate effects (Qi 2024 Table 5 covariate rows) ----------------
@@ -211,7 +211,7 @@ Qi_2024_vosoritide <- function() {
     # omega^2 = (CV/100)^2 per the scale note above.
     etalcl ~ 0.112896                                                                 # Qi 2024 Table 5 'IIV CL (CV, %)' = 33.6 (%SE 8.3; bootstrap 27.3 / 33 / 40.49); 0.336^2 = 0.112896
     etalvc ~ 0.058564                                                                 # Qi 2024 Table 5 'IIV V (CV, %)' = 24.2 (%SE 13.6; bootstrap 17.7 / 23.9 / 29.99); 0.242^2 = 0.058564
-    etalmtime ~ fixed(0.05)                                                           # Qi 2024 Table 5 'IIV change-point' = 22.4, %SE 0, bootstrap NE; 100*sqrt(0.05) = 22.36 -> 22.4
+    etaltkacut ~ fixed(0.05)                                                           # Qi 2024 Table 5 'IIV change-point' = 22.4, %SE 0, bootstrap NE; 100*sqrt(0.05) = 22.36 -> 22.4
 
     # ---------------- Study-level (nested) variability (Table 5 study IIV rows) ----------------
     # The additional hierarchical level of Qi 2024 Sect. 2.4 (eta6 on
@@ -246,8 +246,8 @@ Qi_2024_vosoritide <- function() {
     cl <- exp(lcl + etalcl + etalcl_study) * (WT / ref_wt)^cov_wt_cl
     vc <- exp(lvc + etalvc + etalvc_study) * (WT / ref_wt)^cov_wt_vc
 
-    ka1 <- exp(lka1)
-    ka2 <- exp(lka2)
+    ka_early <- exp(lka_early)
+    ka_late <- exp(lka_late)
 
     # Change-point time after dose. Qi 2024 prints "Change-point =
     # theta7 + eta9" (additive), but the fixed variability on that eta
@@ -258,7 +258,7 @@ Qi_2024_vosoritide <- function() {
     # is what the table reports -- and positivity is guaranteed. The two
     # readings give practically identical SDs on the change-point
     # (0.0693 h log-normal vs 0.0694 h additive).
-    t_change <- exp(lmtime + etalmtime)
+    t_change <- exp(ltkacut + etaltkacut)
 
     kel <- cl / vc
 
@@ -289,10 +289,10 @@ Qi_2024_vosoritide <- function() {
     # every solver step. `t - tlast()` is time after the most recent
     # dose (equivalent to tad()).
     # ------------------------------------------------------------------
-    d/dt(depot) <- -(ka1 * ((t - tlast()) < t_change) +
-                       ka2 * ((t - tlast()) >= t_change)) * depot
-    d/dt(central) <- (ka1 * ((t - tlast()) < t_change) +
-                        ka2 * ((t - tlast()) >= t_change)) * depot -
+    d/dt(depot) <- -(ka_early * ((t - tlast()) < t_change) +
+                       ka_late * ((t - tlast()) >= t_change)) * depot
+    d/dt(central) <- (ka_early * ((t - tlast()) < t_change) +
+                        ka_late * ((t - tlast()) >= t_change)) * depot -
       kel * central
 
     # NOTE: deliberately no record-level `ka <- ka1 * (tad() < t_change) +

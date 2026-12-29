@@ -49,7 +49,7 @@ Soliman_2025_omeprazole <- function() {
   # relative proton-pump activity, the secreted intragastric H+ concentration
   # and the dimensionless meal-dilution factor.
   paper_specific_compartments <- c("pump", "hplus", "gastric_volume")
-  paper_specific_parameters <- c("lkfe")
+  paper_specific_parameters <- c("lkst")
 
   compartmentData <- list(
     pump = list(
@@ -173,7 +173,7 @@ Soliman_2025_omeprazole <- function() {
     label("Time MTmax of the night-time dip in H+ secretion; after the daily dose (h)")
     # Table S1 'MTmax (h)' = 20.1. The supplementary text instead quotes 22.4 h; Table S1 is used because only it reproduces Figure 5 (see vignette)
 
-    lkfe <- fixed(log(0.694))
+    lkst <- fixed(log(0.694))
     label("First-order gastric-emptying rate constant of the meal-dilution state kfe (1/h)")
     # Table S1 'kfe (1/h)' = 0.694; restated in the supplementary text before Equation S3
 
@@ -193,7 +193,7 @@ Soliman_2025_omeprazole <- function() {
     amp_night <- exp(lamp_night)
     width_night <- exp(lwidth_night)
     tpeak_night <- exp(ltpeak_night)
-    kfe <- exp(lkfe)
+    kst <- exp(lkst)
     tlag <- exp(ltlag)
 
     # Circadian H+ secretion (Equations S1-S2). T is the time of day in hours
@@ -217,7 +217,7 @@ Soliman_2025_omeprazole <- function() {
     # Meal dilution (Equations S3-S5). Meal and milk volumes in mL arrive as
     # doses (0.5 h infusions for meals and milk, boluses for snacks) and are
     # added to a dimensionless state that relaxes back to 1.
-    d/dt(gastric_volume) <- kfe - kfe * gastric_volume
+    d/dt(gastric_volume) <- kst - kst * gastric_volume
     gastric_volume(0) <- 1
 
     # Observed H+ (Equation S8) and pH, capped at the physiological 7.4.

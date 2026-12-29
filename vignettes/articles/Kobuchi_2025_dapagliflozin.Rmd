@@ -81,11 +81,11 @@ below collects them in one place for review.
 | `lcl` (CL/F)         | 229.3 L/day | Table 2, row "theta CL/F"; Results text "population mean CL/F was 229.3 L/day (1.5% CV)" |
 | `cov_wt_cl`            | 0.41 | Table 2, row "theta BW"; Results text "0.41 (2.5%-97.5%CI: 0.24-0.58) is the exponential coefficient of body weight" |
 | `lvc` (V/F)          | 73.9 L, FIXED | Table 2, row "V/F (L)"; CV% column reads "Fix" |
-| `lthalfrec` (t1/2HbA1c) | 16.1 day | Table 3, row "t 1/2 HbA1c (day)" |
+| `lthalf_turnover_hba1c` (t1/2HbA1c) | 16.1 day | Table 3, row "t 1/2 HbA1c (day)" |
 | `lemax` (Emax)       | 0.034 HbA1c %/day | Table 3, row "E max (HbA1c %/day)" |
 | `lec50` (EC50)       | 23.7 ng/mL | Table 3, row "EC 50 (ng/mL)" |
 | `etalcl`             | omega = 13.9% -> var 0.019321 | Table 2, row "omega CL/F (%)" |
-| `etalthalfrec`       | omega = 103.9% -> var 1.079521 | Table 3, row "omega t1/2 HbA1c (%)" |
+| `etalthalf_turnover_hba1c`       | omega = 103.9% -> var 1.079521 | Table 3, row "omega t1/2 HbA1c (%)" |
 | `propSd`             | 39.8% | Table 2, row "sigma (%)"; Results "multiplicative error correction" |
 | `addSd_hba1c`        | 0.24 HbA1c % | Table 3, row "sigma (HbA1c %)"; Results "additive error correction" |
 | CL/F covariate model | `CL/F = theta_CL/F * (BW/77.0)^theta_BW` | Table 2 row header; unnumbered equation in Results "Population PK model" |

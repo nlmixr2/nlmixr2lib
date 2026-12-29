@@ -113,10 +113,10 @@ XML; they do not survive plain-text extraction of the PDF.
 | `cov_dis_pneumonia_ktr` (thetaPNE) | 0.0058 /h | Table 4 |
 | `lkout` (kCRP) | 0.0365 /h (fixed) | Results 3.3 text (Table 4 prints 0.365; see Errata) |
 | `lrbase` (CRP0) | 110 mg/L | Table 4 |
-| `lkdis` (kD) | 0.00192 /h | Table 4 |
-| `cov_auc_kdis` (alpha) | 0.000239 L/(mg*h) | Table 4 |
+| `lkprog` (kD) | 0.00192 /h | Table 4 |
+| `cov_auc_kprog` (alpha) | 0.000239 L/(mg*h) | Table 4 |
 | `scrp` (SCRP) | 102 | Table 4 |
-| `etalkdis` | CV 147.6% | Table 4 |
+| `etalkprog` | CV 147.6% | Table 4 |
 | `etalrbase` | CV 107.2% | Table 4 |
 | `propSd_crp` | CV 54.9% | Table 4 |
 

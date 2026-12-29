@@ -209,7 +209,7 @@ The packaged typical (fixed-effects) trajectory overshoots the paper's reported
 **population medians** by a modest amount (peak viral load ~9 vs 8.2 log10,
 untreated clearance ~3 days later, day-5 transition proportion ~97% vs 88%).
 This is expected: the random effects are very large (for example the SD of the
-log random effect on the target-to-refractory rate `phi` is 3.17 and on the
+log random effect on the target-to-refractory rate `k_target_refractory` is 3.17 and on the
 direct molnupiravir effect `epsMV` is 1.07), so the median of these nonlinear
 outputs over the cohort differs from the fixed-effects trajectory, and the
 tight population-median confidence intervals in the paper additionally reflect
@@ -347,7 +347,7 @@ stopifnot(
   population medians modestly (peak viral load ~9 vs 8.2 log10 copies/mL,
   untreated clearance ~16 vs 13.5 days after symptom onset, day-5 transition
   proportion ~97% vs 88%, day-5 replication inhibition ~98% vs 93%). The
-  random-effect SDs are very large (`phi` 3.17, `epsMV` 1.07, `ke0` 0.85 on the
+  random-effect SDs are very large (`k_target_refractory` 3.17, `epsMV` 1.07, `ke0` 0.85 on the
   log/logit scale), so the cohort median of these nonlinear outputs is below the
   fixed-effects curve; the paper's tight median confidence intervals also depend
   on the Monolix inter-parameter correlation matrix and on the trial's sampled
@@ -364,7 +364,7 @@ stopifnot(
   effect-compartment driver use this normalised concentration. `tstart`/`tend`
   are model inputs in days since infection; untreated subjects keep them at
   `1e6`.
-* **Age-covariate centring.** Table 1 gives the age effects on `phi` and `ke0`
+* **Age-covariate centring.** Table 1 gives the age effects on `k_target_refractory` and `ke0`
   in natural-log units per year, i.e. linear in raw years, but the Monolix
   centring value was not reported. `AGEref` is held at 50 years (the lower
   PANORAMIC eligibility age) so the Table 1 typical values apply at `AGE = 50`;

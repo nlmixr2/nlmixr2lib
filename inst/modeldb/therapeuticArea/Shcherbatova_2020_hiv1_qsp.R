@@ -196,7 +196,7 @@ Shcherbatova_2020_hiv1_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "kbind",
+    "k_vfree_vbound",
     "dvir",
     "dbound",
     "kfuse",
@@ -250,7 +250,7 @@ Shcherbatova_2020_hiv1_qsp <- function() {
     # === All parameters fixed (deterministic QSP, literature-calibrated; Table 1) ===
 
     # Entry (Eqs 1-2)
-    kbind <- fixed(3.1); label("Rate of virion binding to CD4+ T cell membrane (1/h)") # Table 1 (range 2.1-6.0)
+    k_vfree_vbound <- fixed(3.1); label("Rate of virion binding to CD4+ T cell membrane (1/h)") # Table 1 (range 2.1-6.0)
     dvir <- fixed(0.38); label("Clearance rate of free and mature virions (1/h)") # Table 1 'd' (range 0.38-1.5)
     dbound <- fixed(0.0008); label("Degradation rate of bound virions (1/h)") # Table 1 (range 4.8e-4-1.9e-3)
     kfuse <- fixed(0.7); label("Rate of virion fusion with the cell (1/h)") # Table 1 (range 0.42-2.2)
@@ -326,8 +326,8 @@ Shcherbatova_2020_hiv1_qsp <- function() {
     prodMem <- PmemGagPol * PmemGag * Pmemgp160
 
     # --- Entry (Eqs 1-2) ---
-    d/dt(Vfree) <- -kbind * Vfree - dvir * Vfree
-    d/dt(Vbound) <- kbind * Vfree - (kfuse + dbound) * Vbound
+    d/dt(Vfree) <- -k_vfree_vbound * Vfree - dvir * Vfree
+    d/dt(Vbound) <- k_vfree_vbound * Vfree - (kfuse + dbound) * Vbound
 
     # --- Reverse transcription (Eqs 3-4) ---
     d/dt(RNAcor) <- kfuse * Vbound - (kRT + dRNAcor) * RNAcor

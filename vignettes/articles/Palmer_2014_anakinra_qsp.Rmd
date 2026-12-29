@@ -76,11 +76,11 @@ param_trace <- tibble::tribble(
   "lcl",           "CL",          "log(432)",               "L/day",           "Table S2; Suppl. 5 paramsAnakinra (Yang 2003; Chang 2004)",
   "lvc",           "Vp",          "log(48)",                "L",               "Table S2; Suppl. 5 paramsAnakinra (Yang 2003; Chang 2004)",
   "tgl",           "Tgl",         "0.025405",               "mM/min",          "Table S2 (0.0254); Suppl. 5 exact non-diseased SS",
-  "kxg",           "Kxg",         "0.000016",               "1/min",           "Table S2; Suppl. 5 (Topp 2000)",
+  "k_uptake_glucose_insulin_independent",           "Kxg",         "0.000016",               "1/min",           "Table S2; Suppl. 5 (Topp 2000)",
   "kxgi",          "Kxgi",        "2.24047285936624e-5",    "1/(pM*min)",      "Table S2 diseased (0.0000224; healthy 0.0001); Suppl. 5 dParamsCalc",
   "kxi",           "Kxi",         "0.05",                   "1/min",           "Table S2; Suppl. 5 (de Gaetano 2008)",
   "gh",            "Gh",          "9",                      "mM",              "Table S2; Suppl. 5 (de Gaetano 2008)",
-  "vh",            "vh",          "4",                      "unitless",        "Table S2; Suppl. 5 (de Gaetano 2008)",
+  "hill_insulin_secretion",            "hill_insulin_secretion",          "4",                      "unitless",        "Table S2; Suppl. 5 (de Gaetano 2008)",
   "ktr_rbc",       "Ktr",         "12/100 = 0.12",          "1/day",           "Suppl. 4 Step 1 (100-day RBC lifespan); Suppl. 5 paramsHbA1C",
   "kin_rbc",       "Kin",         "1.05",                   "not stated",      "Suppl. 5 paramsHbA1C (Hamren 2008; cancels in HbA1c %)",
   "lambda_a1c",    "lambda",      "0.743",                  "unitless",        "Suppl. 5 paramsHbA1C (Hamren 2008)",
@@ -763,15 +763,15 @@ sim_2yr <- rxode2::rxSolve(
 # Combine (beta_cell, isc, f_pi) trajectories from Treatment and Placebo and
 # integrate the exact 12-transit HbA1c chain from those counterfactual glucose series.
 solve_g_vec <- function(b_v, isc_v, f_v) {
-  tgl <- 0.025405; kxg <- 0.000016; kxgi <- 0.0000224047285936624
-  kxi <- 0.05; gh <- 9; vh <- 4
+  tgl <- 0.025405; k_uptake_glucose_insulin_independent <- 0.000016; kxgi <- 0.0000224047285936624
+  kxi <- 0.05; gh <- 9; hill_insulin_secretion <- 4
   A <- kxgi * (1 + f_v) * (b_v * isc_v / kxi)
   g <- rep(10.8, length(b_v))
   for (iter in 1:8) {
-    r <- (g / gh)^vh
+    r <- (g / gh)^hill_insulin_secretion
     h <- r / (1 + r)
-    dh <- vh * r / (g * (1 + r)^2)
-    g <- pmax(0.01, g - (g * (kxg + A * h) - tgl) / (kxg + A * (h + g * dh)))
+    dh <- hill_insulin_secretion * r / (g * (1 + r)^2)
+    g <- pmax(0.01, g - (g * (k_uptake_glucose_insulin_independent + A * h) - tgl) / (k_uptake_glucose_insulin_independent + A * (h + g * dh)))
   }
   g
 }

@@ -82,11 +82,11 @@ published mean profiles from three studies:
 * **Metformin 1,500 mg single oral dose** -- plasma and whole-blood
   concentrations and urinary excretion, Tucker et al. 1981
   (Br J Clin Pharmacol 12:235-246). This is the data set that determined `ka`,
-  `ktrans` and `RMATE/dif`.
+  `k_transit1_intestine1` and `RMATE/dif`.
 * **Metformin 250 mg single oral dose, with and without 400 mg cimetidine** --
   the six-subject crossover of Somogyi et al. 1987
   (Br J Clin Pharmacol 23:545-551), which supplies both the control arm used to
-  re-fit `ktrans` and `RMATE/dif` at 250 mg and the observed interaction
+  re-fit `k_transit1_intestine1` and `RMATE/dif` at 250 mg and the observed interaction
   ratios.
 * **Cimetidine 400 mg single oral dose** -- Grahnen et al. 1979
   (Eur J Clin Pharmacol 16:335-340).
@@ -113,7 +113,7 @@ parameters that are not simply physiology.
 | Hepatic `CL_int,met` | `CL_int,all / ((1 - beta_liver)(1 + R_dif)) * R_dif / gamma_h` | Erratum eq. 1 -- the form the authors ran; see Published erratum |
 | Nernst ratio `gamma_h` | 4.46 | Supplemental Text eq. 7 |
 | Metformin `ka` | 0.21 /h | Table 1 (both dose panels) |
-| Metformin `ktrans` | 2.4 /h (1,500 mg); 0.61 /h (250 mg) | Table 1 |
+| Metformin `k_transit1_intestine1` | 2.4 /h (1,500 mg); 0.61 /h (250 mg) | Table 1 |
 | Metformin `RMATE/dif` | 153 / 213 / 325 / 814 (1,500 mg); 183 / 261 / 402 / 1,143 (250 mg) | Table 1 |
 | Metformin `FaFg` | 0.57 (1,500 mg); 0.84 (250 mg) | Table S1 |
 | Metformin `CL_int,all`, `R_dif`, `beta_liver` | 10.7 L/h, 0.186, 0.5 | Table S1 |
@@ -263,12 +263,12 @@ ggplot2::ggplot(s1500, ggplot2::aes(time, urine / 1000)) +
 
 ## Figure 2e-h: 250 mg single oral dose
 
-The 250 mg absorption parameters differ (`ktrans` 0.61 /h, `FaFg` 0.84), and
+The 250 mg absorption parameters differ (`k_transit1_intestine1` 0.61 /h, `FaFg` 0.84), and
 `RMATE/dif` was re-fitted at 183. Overriding them on the shipped model is how a
 user switches dose level.
 
 ```{r fig2eh}
-pars250 <- c(lktrans = log(0.61), fafg = 0.84, lr_mate_dif = log(183))
+pars250 <- c(lk_transit1_intestine1 = log(0.61), fafg = 0.84, lr_mate_dif = log(183))
 s250 <- as.data.frame(rxode2::rxSolve(
   met,
   rxode2::et(amt = 250 * 1000, cmt = "transit1") |> rxode2::et(seq(0, 12, by = 0.05)),
@@ -662,9 +662,9 @@ where the correct form, erratum eq. 2, is
 
 Eq. 1 leaves out the OCT1-mediated efflux from the hepatocyte. The erratum
 states that correcting it raised the hepatic share of total metformin clearance
-from 15% to 23%, changed the fitted `ka`, `ktrans` and `RMATE/dif`, and moved
+from 15% to 23%, changed the fitted `ka`, `k_transit1_intestine1` and `RMATE/dif`, and moved
 the fitted in vivo MATE `Ki` range from 0.23-1.7 to 0.25-1.2 umol/L. The
-recalculated `ka`, `ktrans` and `RMATE/dif` are **not printed** in the erratum,
+recalculated `ka`, `k_transit1_intestine1` and `RMATE/dif` are **not printed** in the erratum,
 and the open-access article still carries the original Table 1 and Table 3.
 The erratum says the DDI conclusion is unchanged: the interaction is mediated
 by MATEs, not OCT2.
@@ -734,7 +734,7 @@ stopifnot(
 ```
 
 Users who want the corrected liver should take eq. 2 together with refitted
-`ka`, `ktrans` and `RMATE/dif`, which would have to come from the authors or
+`ka`, `k_transit1_intestine1` and `RMATE/dif`, which would have to come from the authors or
 from a refit to the clinical data in the original references. Neither is
 reproduced here.
 

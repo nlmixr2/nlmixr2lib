@@ -144,7 +144,7 @@ Othman_2013_ABT_102 <- function() {
     # tolerance; subject-independent Emax per Othman 2013 model equation).
     emax  <- 2.2           ; label("ABT-102 maximum body-temperature increase at time = 0 (degC)")     # Othman 2013 Table 2 (Emax 2.2 degC, RSE 8%, bootstrap 95% CI 1.9-2.7)
     lec50 <- log(20)       ; label("ABT-102 plasma concentration at half-maximum effect, EC50 (ng/mL)") # Othman 2013 Table 2 (EC50 20 ng/mL, RSE 15%, bootstrap 95% CI 15-28)
-    lt50  <- log(28)       ; label("Tolerance half-time T50 for Emax exponential decay (h)")            # Othman 2013 Table 2 (T50 28 h, RSE 17%, bootstrap 95% CI 20-43)
+    lemax_t50  <- log(28)       ; label("Tolerance half-time T50 for Emax exponential decay (h)")            # Othman 2013 Table 2 (T50 28 h, RSE 17%, bootstrap 95% CI 20-43)
 
     # PD IIV.
     # Baseline IIV is shared between oral and core ("same ISV variance" -- Model 4 in Table 1).
@@ -153,7 +153,7 @@ Othman_2013_ABT_102 <- function() {
     etaamp  ~ 0.008         # Othman 2013 Table 2 row omega^2_Amplitude (0.008 degC^2, RSE 21%, bootstrap 95% CI 0.005-0.011); additive eta on amplitude. SD ~ 0.089 degC matches Discussion paragraph 4 (approximately 0.1 degC).
     etaps   ~ 0.69          # Othman 2013 Table 2 row omega^2_Phase-shift (0.69 h^2, RSE 31%, bootstrap 95% CI 0.32-1.35); additive eta on phase shift. SD ~ 0.83 h.
     etalec50 ~ 1.57         # Othman 2013 Table 2 row omega^2_EC50 (1.57 log-scale variance, RSE 18%, bootstrap 95% CI 1.05-2.15); exponential IIV log-normal. CV approximately sqrt(exp(1.57) - 1) * 100 = 200%.
-    etalt50  ~ 0.34         # Othman 2013 Table 2 row omega^2_Tolerance-T50 (0.34 log-scale variance, RSE 28%, bootstrap 95% CI 0.18-0.53); exponential IIV. CV approximately sqrt(exp(0.34) - 1) * 100 = 64%.
+    etalemax_t50  ~ 0.34         # Othman 2013 Table 2 row omega^2_Tolerance-T50 (0.34 log-scale variance, RSE 28%, bootstrap 95% CI 0.18-0.53); exponential IIV. CV approximately sqrt(exp(0.34) - 1) * 100 = 64%.
 
     # Residual error (per measurement type).
     # Othman 2013 used a combined additive plus inverse-proportional residual error model
@@ -214,7 +214,7 @@ Othman_2013_ABT_102 <- function() {
     amp_core_i <- amp_core + etaamp
     ps_i       <- ps       + etaps
     ec50_i     <- exp(lec50 + etalec50)
-    t50_i      <- exp(lt50  + etalt50)
+    t50_i      <- exp(lemax_t50  + etalemax_t50)
 
     # ---- Circadian-rhythm contribution. Cosine with a 24-h period; t carries
     # the rxode2-default time-since-study-start convention (t = 0 corresponds

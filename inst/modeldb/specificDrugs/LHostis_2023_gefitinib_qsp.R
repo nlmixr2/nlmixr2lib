@@ -383,7 +383,7 @@ LHostis_2023_gefitinib_qsp <- function() {
     lkm_t790m <- fixed(log(8.4e-6)); label("ATP Km, EGFR T790M double mutant (mol/L)") # EgfrPathway.ant kmatpEgfrDel19T790M = kmatpEgfrL858RT790M = 8.4e-6
 
     # ---- Tumour growth (TumorGrowth.ant; SI A.1) ----
-    lkg <- fixed(log(0.0751)); label("Proliferating-cell growth rate reference at 70 kg (1/day)") # TumorGrowth.ant kgProliferatingCellsRef = 0.0751 1/day
+    lkgrow <- fixed(log(0.0751)); label("Proliferating-cell growth rate reference at 70 kg (1/day)") # TumorGrowth.ant kgProliferatingCellsRef = 0.0751 1/day
     lkdnecr <- fixed(log(0.435)); label("Necrotic death rate reference at 70 kg (1/day)") # TumorGrowth.ant kdDeathNecrosisRef = 0.435 1/day
     gcp <- fixed(2.95); label("Hill coefficient, proliferation signal (unitless)") # TumorGrowth.ant gammaCellProlifEq = 2.95
     gcd <- fixed(26.3); label("Hill coefficient, death-inhibition signal (unitless)") # TumorGrowth.ant gammaCellDeathInhibEq = 26.3
@@ -591,7 +591,7 @@ LHostis_2023_gefitinib_qsp <- function() {
     maxLiving <- isAngio * extraAngio + (1 - isAngio) * maxLivingDiff
     maxProlif <- isAngio * (extraAngio / prolivfrac) + (1 - isAngio) * (maxLivingDiff / prolivfrac)
 
-    kg <- exp(lkg) * (bw_kg / refbw)^cov_bw_kab
+    kgrow <- exp(lkgrow) * (bw_kg / refbw)^cov_bw_kab
     kdnecr <- exp(lkdnecr) * (bw_kg / refbw)^cov_bw_kab
     kdis <- (SPECIES_MOUSE * (10^logkdis_x) + (1 - SPECIES_MOUSE) * (10^logkdis_h)) * (bw_kg / refbwis)^0.75
     kmis <- (SPECIES_MOUSE * exp(lkmis_x) + (1 - SPECIES_MOUSE) * exp(lkmis_h)) * (bw_kg / refbwis)
@@ -608,8 +608,8 @@ LHostis_2023_gefitinib_qsp <- function() {
 
     hillP_s <- cp_s^gcp / (cp_s^gcp + dprolif^gcp)
     hillP_r <- cp_r^gcp / (cp_r^gcp + dprolif^gcp)
-    prol_s <- hillP_s * kg * pf_s * (1 - cellOcc)
-    prol_r <- hillP_r * kg * pf_r * (1 - cellOcc)
+    prol_s <- hillP_s * kgrow * pf_s * (1 - cellOcc)
+    prol_r <- hillP_r * kgrow * pf_r * (1 - cellOcc)
 
     # necrosis per pool (positive only when the pool exceeds its viable share)
     mla_s <- maxLiving * frac_s

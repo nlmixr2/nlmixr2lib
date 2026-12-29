@@ -289,7 +289,7 @@ Pei_2023_tacrolimus_pbpk <- function() {
 
     # Fraction of the dose absorbed. Pei 2023 Methods 2.5: "Fg was assumed
     # to be constant (Fg = 0.2) [26]." Assumed, not estimated.
-    fg <- fixed(0.2); label("Fraction of the oral dose absorbed into the gut compartment (unitless)")  # Pei 2023 Methods 2.5 (Eq 2), assumed from ref [26]
+    fa <- fixed(0.2); label("Fraction of the oral dose absorbed into the gut compartment (unitless)")  # Pei 2023 Methods 2.5 (Eq 2), assumed from ref [26]
 
     # ---- Red-cell binding / blood-to-plasma ratio (Eq 5) -------------------
     lbmax <- log(145.9); label("Red-cell binding capacity Bmax (ng/mL)")           # Pei 2023 Table 3, model building dataset (SE 18.4)
@@ -571,7 +571,7 @@ Pei_2023_tacrolimus_pbpk <- function() {
     # ======================================================================
     d/dt(depot) <- -ka * depot
 
-    d/dt(gut)      <- q_gut      * (c_arterial - c_gut_out) + fg * ka * depot * 1000
+    d/dt(gut)      <- q_gut      * (c_arterial - c_gut_out) + fa * ka * depot * 1000
     d/dt(spleen)   <- q_spleen   * (c_arterial - c_spleen_out)
     d/dt(pancreas) <- q_pancreas * (c_arterial - c_pancreas_out)
     d/dt(muscle)   <- q_muscle   * (c_arterial - c_muscle_out)

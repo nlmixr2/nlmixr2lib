@@ -27,7 +27,7 @@ Vitkova_2021_sulfathiazole_rat <- function() {
   vignette <- "Vitkova_2021_sulfathiazole_rat"
   dosing <- c("depot")
   paper_specific_parameters <- c(
-    "lkfec"
+    "lkel_depot"
   )
 
   units <- list(
@@ -71,7 +71,7 @@ Vitkova_2021_sulfathiazole_rat <- function() {
     # (4.39 mg vs printed 4.384808 mg; F = 8.79% vs printed 8.76964%).
     lka <- log(0.030272)
     label("First-order oral absorption rate constant ka from GIT to blood (1/h)") # Vitkova 2021 Section 3.3, Eq (13): ka = b0 = 0.030272 1/h (unique across both triplets)
-    lkfec <- log(0.308204)
+    lkel_depot <- log(0.308204)
     label("First-order pre-systemic GIT elimination rate constant ke1 (1/h)") # Vitkova 2021 Section 3.3, Eq (13), Triplet 2: ke1 = 0.308204 1/h
     lkel <- log(0.679928)
     label("First-order systemic blood elimination rate constant ke2 (1/h)") # Vitkova 2021 Section 3.3, Eq (13), Triplet 2: ke2 = 0.679928 1/h
@@ -91,13 +91,13 @@ Vitkova_2021_sulfathiazole_rat <- function() {
 
   model({
     ka <- exp(lka)
-    kfec <- exp(lkfec)
+    kel_depot <- exp(lkel_depot)
     kel <- exp(lkel)
     vc <- exp(lvc)
 
     # Vitkova 2021 Section 3.3, Equation (6) and Figure 5:
     # depot = x1(t) (drug amount in GIT, mg); central = x2(t) (drug amount in blood, mg)
-    d/dt(depot) <- -(ka + kfec) * depot
+    d/dt(depot) <- -(ka + kel_depot) * depot
     d/dt(central) <- ka * depot - kel * central
 
     # Whole-blood concentration (mg/mL; Table 1 row c) from blood amount central (mg; Table 1 row m)

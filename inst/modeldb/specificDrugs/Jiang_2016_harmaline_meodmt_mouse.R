@@ -198,7 +198,7 @@ Jiang_2016_harmaline_meodmt_mouse <- function() {
     label("Magnitude of the handling/injection stress signal on thermogenesis; S0 (unitless)")
     lkel_stress <- log(0.103)
     label("First-order rate constant for loss of the stress signal; kel-S (1/min)")
-    ltau <- log(6.20)
+    lmtt_signal_transit <- log(6.20)
     label("Mean transit time of each of the three 5-HT2A signal-transduction compartments; tau (min)")
     lemax_meodmt <- log(0.134)
     label("Maximum 5-MeO-DMT stimulation of thermogenesis; Smax-M (unitless)")
@@ -290,7 +290,7 @@ Jiang_2016_harmaline_meodmt_mouse <- function() {
     rbase <- exp(lrbase)
     kout <- exp(lkout)
     kin <- kout * rbase # Eq. (3), the physiological steady state at time zero
-    tau <- exp(ltau)
+    mtt_signal_transit <- exp(lmtt_signal_transit)
     emax_meodmt <- exp(lemax_meodmt)
     ec50_meodmt <- exp(lec50_meodmt_nonddi) * (1 - CONMED_HARMALINE) +
       exp(lec50_meodmt_ddi) * CONMED_HARMALINE
@@ -309,9 +309,9 @@ Jiang_2016_harmaline_meodmt_mouse <- function() {
 
     # Eqs. (6)-(8), the 5-HT2A transduction delay.
     d/dt(transit1) <- (emax_meodmt * Cc_meodmt / (ec50_meodmt + Cc_meodmt) -
-      transit1) / tau
-    d/dt(transit2) <- (transit1 - transit2) / tau
-    d/dt(transit3) <- (transit2 - transit3) / tau
+      transit1) / mtt_signal_transit
+    d/dt(transit2) <- (transit1 - transit2) / mtt_signal_transit
+    d/dt(transit3) <- (transit2 - transit3) / mtt_signal_transit
 
     # Eq. (9). The (tempBasal / temp) ratio is the adaptive negative feedback.
     d/dt(temp) <- kin * (tempBasal / temp) * (1 + stress) * (1 + transit3) -

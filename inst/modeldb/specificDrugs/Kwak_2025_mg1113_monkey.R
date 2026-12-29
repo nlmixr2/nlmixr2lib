@@ -7,7 +7,7 @@ Kwak_2025_mg1113_monkey <- function() {
   paper_specific_parameters <- c(
     "kdegm",
     "kdegs",
-    "kloss",
+    "k_loss_depot",
     "mtfpi_b",
     "stfpi_b"
   )
@@ -76,7 +76,7 @@ Kwak_2025_mg1113_monkey <- function() {
     k_depot_transit1   <- 20.32;      label("Depot-to-transit transfer rate constant (1/day)")                      # Kwak 2025 Table 1, rank 1; paper symbol k01
     k_depot_central    <- 8.859e-8;   label("Depot-to-central direct absorption rate constant (1/day)")             # Kwak 2025 Table 1, rank 1; non-identifiable, minute value retained per section 3.1; paper symbol k02
     k_transit1_central <- 0.4033;     label("Transit-to-central transfer rate constant (1/day)")                    # Kwak 2025 Table 1, rank 1; paper symbol k12
-    kloss              <- 3.149e-7;   label("Loss rate constant of MG1113 at the depot compartment (1/day)")             # Kwak 2025 Table 1, rank 1; non-identifiable, minute value retained per section 3.1
+    k_loss_depot              <- 3.149e-7;   label("Loss rate constant of MG1113 at the depot compartment (1/day)")             # Kwak 2025 Table 1, rank 1; non-identifiable, minute value retained per section 3.1
 
     # -- MG1113 elimination (Kwak 2025 Table 1, rank 1) --
     lkel   <- log(0.4543);    label("First-order elimination rate constant of MG1113 from the central compartment (1/day)")  # Kwak 2025 Table 1, rank 1
@@ -120,7 +120,7 @@ Kwak_2025_mg1113_monkey <- function() {
     # 4. ODE system
     #    -- Subcutaneous absorption (Supplementary Material section 4,
     #       'Subcutaneous administration'). Amounts in nmol.
-    d/dt(depot)       <- -(k_depot_transit1 + k_depot_central + kloss) * depot
+    d/dt(depot)       <- -(k_depot_transit1 + k_depot_central + k_loss_depot) * depot
     d/dt(transit1)    <- k_depot_transit1 * depot - k_transit1_central * transit1
 
     #    -- Free MG1113 in the central compartment. Paper form (s.c.):

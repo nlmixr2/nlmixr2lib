@@ -57,7 +57,7 @@ unit-invariant).
 | `lq`                     | log(3.07)                   | TVQ = 3.07 (L/day)                                         |
 | `lvmax`                  | log(3.34)                   | TVVMAX = 3340 ug/day = 3.34 mg/day                         |
 | `lkm`                    | log(0.482)                  | TVKM = 482 ug/L = 0.482 ug/mL                              |
-| `lrmax`                  | fixed(log(2))               | TVRMAX = 2000 ug/L = 2 ug/mL (fixed, no target turnover)   |
+| `lrtot`                  | fixed(log(2))               | TVRMAX = 2000 ug/L = 2 ug/mL (fixed, no target turnover)   |
 | `lkss`                   | log(0.0885)                 | TVKSS = 88.5 ug/L = 0.0885 ug/mL                           |
 | `lfdepot`                | log(0.719)                  | TVF1 = 0.719                                               |
 | `lcl_ada`                | log(3.39)                   | TVCLADAMAX = 3.39 (L/day)                                  |
@@ -466,7 +466,7 @@ nca_summary |>
   Supplement S2.3.1 declares `IPRED = CFREE` so the bioanalytical assay is
   modelled as measuring free fazpilodemab. The QSS approximation
   algebraically derives `cfree` from `ctot = central / vc` and the constant
-  target concentration `rmax`. The packaged model's observation variable
+  target concentration `rtot`. The packaged model's observation variable
   `Cc` is set to `cfree`; total drug is available as `ctot` for downstream
   use.
 - **Population demographics (age / weight / sex / race) are not extracted.**

@@ -161,7 +161,7 @@ Johnson_2020_mmp_absorption <- function() {
 
     # Dissolution physicochemistry and plug-level configuration (Tables 2 and 4, p. 316, mmp.txt)
     sol        <- fixed(0.01);        label("Aqueous drug solubility in GI plug fluid (mg/mL)") # Table 2: drug solubility = 0.01 mg/mL; mmp.txt Cs = 0.01
-    rho        <- fixed(1.3);         label("Solid drug particle density (g/cm^3)") # Table 2: drug density = 1.3 g/cm^3; mmp.txt p = 1300 mg/cm^3
+    density_particle        <- fixed(1.3);         label("Solid drug particle density (g/cm^3)") # Table 2: drug density = 1.3 g/cm^3; mmp.txt p = 1300 mg/cm^3
     ldcoef     <- fixed(log(0.0003)); label("Drug diffusion coefficient (cm^2/min)") # Table 2: diffusion coefficient = 0.0003 cm^2/min; mmp.txt d = 0.0003
     lhdl       <- fixed(log(0.003));  label("Maximum diffusion-layer thickness cap (cm)") # mmp.txt: dlt = 0.003 cm (30 um; Hintz and Johnson 1989 [Ref. 7])
     dpart      <- fixed(1);           label("Initial spherical drug particle diameter (um)") # Table 4: Fig. 2 and 4 = 1 um (Fig. 3 = 10 um); mmp.txt dmean = 0.0001 cm
@@ -188,7 +188,7 @@ Johnson_2020_mmp_absorption <- function() {
     # Convert particle diameter (um) to initial radius (cm) and density
     # from g/cm^3 (Table 2) to mg/cm^3 (Table 1 Eq. 1; mmp.txt p = 1300)
     r0     <- dpart * 1e-4 / 2
-    rho_mg <- rho * 1000
+    rho_mg <- density_particle * 1000
 
     # 2. Total oral solid mass dosed so far (mg) and spherical Noyes-Whitney
     # dissolution rate per plug (Table 1 Eq. 1; mmp.txt Sub eq).

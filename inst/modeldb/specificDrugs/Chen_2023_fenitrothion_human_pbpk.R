@@ -154,7 +154,7 @@ Chen_2023_fenitrothion_human_pbpk <- function() {
     "fupliver_fno",
     "fupliver_fnt",
     "mpb",
-    "mpl"
+    "mppgl"
   )
 
   population <- list(
@@ -276,7 +276,7 @@ Chen_2023_fenitrothion_human_pbpk <- function() {
     # Vmax*c are per-mg-protein in-vitro rates; MPL/MPB are the protein
     # yields used to scale them to in vivo umol/h.
     # =====================================================================
-    mpl <- fixed(32)
+    mppgl <- fixed(32)
     label("Liver microsomal protein yield; mg microsomal protein per g liver (mg/g)") # code MPL = 32 (Barter 2007)
     mpb <- fixed(66)
     label("Plasma total protein concentration; mg protein per mL plasma (mg/mL)") # code MPB = 66 (measured)
@@ -346,9 +346,9 @@ Chen_2023_fenitrothion_human_pbpk <- function() {
     # deposited code so the scaling is auditable. Plasma PON1 uses the
     # plasma fraction of blood (bpr).
     # ==================================================================
-    vmax1 <- vmax_fnt_fno / 1000 * 60 * mpl * 1000 * v_liver # FNT->FNO (code VMax1)
-    vmax2 <- vmax_fnt_mnp / 1000 * 60 * mpl * 1000 * v_liver # FNT->MNP (code VMax2)
-    vmax3 <- vmax_fno_mnp_liver / 1000 * 60 * mpl * 1000 * v_liver # FNO->MNP liver (code VMax3)
+    vmax1 <- vmax_fnt_fno / 1000 * 60 * mppgl * 1000 * v_liver # FNT->FNO (code VMax1)
+    vmax2 <- vmax_fnt_mnp / 1000 * 60 * mppgl * 1000 * v_liver # FNT->MNP (code VMax2)
+    vmax3 <- vmax_fno_mnp_liver / 1000 * 60 * mppgl * 1000 * v_liver # FNO->MNP liver (code VMax3)
     vmax4 <- vmax_fno_mnp_plasma / 1000 * 60 * mpb * 1000 * v_blood * bpr # FNO->MNP plasma (code VMax4)
     gf <- gfr / 1000 * bw * 60 # glomerular filtration (L/h) (code GF)
 

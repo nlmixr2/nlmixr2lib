@@ -62,10 +62,7 @@ Kim_2026_lenacapavir <- function() {
     "macro_infected",
     "virus_noninfectious"
   )
-  paper_specific_parameters <- c(
-    "delta_m",
-    "delta_t"
-  )
+  paper_specific_parameters <- c("delta_m", "delta_t", "k_tcell_early_tcell_infected", "k_macro_early_macro_infected")
 
   covariateData <- list(
     DOSE_LENACAPAVIR_PO_MG = list(
@@ -263,7 +260,7 @@ Kim_2026_lenacapavir <- function() {
     delta_t1 <- fixed(0.7); label("Death rate of early infected T cells deltaT1 (1/day)") # Table S3, deltaT1 = 0.7
     delta_t2 <- fixed(1); label("Death rate of productively infected T cells deltaT2 (1/day)") # Table S3, deltaT2 = 1
     delta_pic_t <- fixed(0.35); label("Intracellular destruction of the pre-integration complex in T cells deltaPIC,T (1/day)") # Table S3, deltaPICT = 0.35
-    k_t <- fixed(0.35); label("Integration (early to productive) rate in T cells kT (1/day)") # Table S3, kT = 0.35
+    k_tcell_early_tcell_infected <- fixed(0.35); label("Integration (early to productive) rate in T cells kT (1/day)") # Table S3, kT = 0.35
     beta_t <- fixed(1.8e-12); label("Infection rate of T cells betaT (1/(virion*day))") # Table S3, betaT = 1.8 x 10^-12 (adjusted to a 4.5 log10 baseline viral load)
     n_t_total <- fixed(1000); label("Total virions released per productively infected T cell NhatT (virions/(cell*day))") # Table S3, NhatT = 1000
     n_t <- fixed(670); label("Infectious virions released per productively infected T cell NT (virions/(cell*day))") # Table S3, NT = 670
@@ -272,7 +269,7 @@ Kim_2026_lenacapavir <- function() {
     delta_m1 <- fixed(0.0069); label("Death rate of early infected macrophages deltaM1 (1/day)") # Table S3, deltaM1 = 0.0069
     delta_m2 <- fixed(0.09); label("Death rate of productively infected macrophages deltaM2 (1/day)") # Table S3, deltaM2 = 0.09
     delta_pic_m <- fixed(0.0035); label("Intracellular destruction of the pre-integration complex in macrophages deltaPIC,M (1/day)") # Table S3, deltaPICM = 0.0035
-    k_m <- fixed(0.07); label("Integration (early to productive) rate in macrophages kM (1/day)") # Table S3, kM = 0.07
+    k_macro_early_macro_infected <- fixed(0.07); label("Integration (early to productive) rate in macrophages kM (1/day)") # Table S3, kM = 0.07
     beta_m <- fixed(2e-14); label("Infection rate of macrophages betaM (1/(virion*day))") # Table S3, betaM = 2 x 10^-14 (adjusted to a 4.5 log10 baseline viral load)
     n_m_total <- fixed(100); label("Total virions released per productively infected macrophage NhatM (virions/(cell*day))") # Table S3, NhatM = 100
     n_m <- fixed(67); label("Infectious virions released per productively infected macrophage NM (virions/(cell*day))") # Table S3, NM = 67
@@ -388,12 +385,12 @@ Kim_2026_lenacapavir <- function() {
     # Untreated steady state (the baseline the authors simulate to before
     # dosing), in closed form: with no drug, dT1 = dT2 = dM1 = dM2 = dV = 0
     # reduce to a quadratic in V.
-    a_t <- delta_t1 + k_t + delta_pic_t
-    a_m <- delta_m1 + k_m + delta_pic_m
-    g_t <- beta_t * (delta_t1 + k_t) / a_t
-    g_m <- beta_m * (delta_m1 + k_m) / a_m
-    r_t <- n_t * k_t * beta_t / (a_t * delta_t2) - (beta_t + cl_t)
-    r_m <- n_m * k_m * beta_m / (a_m * delta_m2) - (beta_m + cl_m)
+    a_t <- delta_t1 + k_tcell_early_tcell_infected + delta_pic_t
+    a_m <- delta_m1 + k_macro_early_macro_infected + delta_pic_m
+    g_t <- beta_t * (delta_t1 + k_tcell_early_tcell_infected) / a_t
+    g_m <- beta_m * (delta_m1 + k_macro_early_macro_infected) / a_m
+    r_t <- n_t * k_tcell_early_tcell_infected * beta_t / (a_t * delta_t2) - (beta_t + cl_t)
+    r_m <- n_m * k_macro_early_macro_infected * beta_m / (a_m * delta_m2) - (beta_m + cl_m)
     qa <- kel_virus * g_t * g_m
     qb <- kel_virus * (delta_t * g_m + delta_m * g_t) - r_t * lambda_t * g_m -
       r_m * lambda_m * g_t
@@ -404,8 +401,8 @@ Kim_2026_lenacapavir <- function() {
     mu_ss <- lambda_m / (delta_m + g_m * v_ss)
     t1_ss <- beta_t * v_ss * tu_ss / a_t
     m1_ss <- beta_m * v_ss * mu_ss / a_m
-    t2_ss <- k_t * t1_ss / delta_t2
-    m2_ss <- k_m * m1_ss / delta_m2
+    t2_ss <- k_tcell_early_tcell_infected * t1_ss / delta_t2
+    m2_ss <- k_macro_early_macro_infected * m1_ss / delta_m2
     vn_ss <- ((n_t_total - n_t) * t2_ss + (n_m_total - n_m) * m2_ss) / kel_virus
 
     tcell_uninfected(0) <- tu_ss
@@ -425,8 +422,8 @@ Kim_2026_lenacapavir <- function() {
       a_t * tcell_early) / 24
     d/dt(macro_early) <- (beta_m * virus * macro_uninfected -
       a_m * macro_early) / 24
-    d/dt(tcell_infected) <- (k_t * tcell_early - delta_t2 * tcell_infected) / 24
-    d/dt(macro_infected) <- (k_m * macro_early - delta_m2 * macro_infected) / 24
+    d/dt(tcell_infected) <- (k_tcell_early_tcell_infected * tcell_early - delta_t2 * tcell_infected) / 24
+    d/dt(macro_infected) <- (k_macro_early_macro_infected * macro_early - delta_m2 * macro_infected) / 24
     d/dt(virus) <- (n_t_drug * tcell_infected + n_m_drug * macro_infected -
       virus * (kel_virus + (beta_t + cl_t) * tcell_uninfected +
         (beta_m + cl_m) * macro_uninfected)) / 24
@@ -448,7 +445,7 @@ Kim_2026_lenacapavir <- function() {
     pa1 <- cl_virus_naive + cl_t * tu_naive
     pa4 <- beta_t * tu_naive
     pa2 <- delta_pic_t + delta_t1
-    pa5 <- k_t
+    pa5 <- k_tcell_early_tcell_infected
     # Equation (6)
     lambda_inf <- pa4 / (pa1 + pa4) * pa5 / (pa2 + pa5)
     # Equation (7) for the drug-free wild type

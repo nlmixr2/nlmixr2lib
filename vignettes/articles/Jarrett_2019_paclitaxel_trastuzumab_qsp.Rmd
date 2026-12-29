@@ -79,7 +79,7 @@ S.1-S.3 and Table 5) are passed via `rxSolve(params = ...)`.
 | `eta_a` (`eta_A`) | `2.51` | `unitless` | Table 2 & Table S.3 median (25 ug/mL; range 1.82-4.29); multiplied by `100 / her2_exp` in `rhsinvitro.m` |
 | `t_delay_a` (`t_A*`) | `1.93` | `day` | Table 2 & Table S.3 median (50 ug/mL; range 1.80-1.99) |
 | `beta_a` (`beta_A`) | `8.78` | `1/day` | Table 2 & Table S.3 median (25 ug/mL; range 6.62-9.26); scaled by `1e-19` in `rhsinvitro.m` |
-| `delta_p` (`delta_P`) | `23` | `1/pmol` | Table 2 median (`0.23 x 10^2`; Table S.2 range `0.04e2-1.36e2`) |
+| `slope_paclitaxel_popmax` (`delta_P`) | `23` | `1/pmol` | Table 2 median (`0.23 x 10^2`; Table S.2 range `0.04e2-1.36e2`) |
 | `gamma_p` (`gamma_P`) | `6.35` | `1/day` | Table 2 & Table S.2 median (range 5.37-9.63) |
 | `t_delay_p` (`t_P*`) | `1.48` | `day` | Table 2 & Table S.2 median (range 1.38-1.58) |
 | `alpha_p` (`alpha_P`) | `0.68` | `1/day` | Table 2 & Table S.2 median (range 0.58-0.75) |
@@ -276,7 +276,7 @@ sim_fig5a <- rxode2::rxSolve(
   events = ev_dense,
   params = c(
     kgrow = 0.84, theta_cc = 0.91,
-    delta_p = 93, gamma_p = 6.68, t_delay_p = 1.48, alpha_p = 0.67,
+    slope_paclitaxel_popmax = 93, gamma_p = 6.68, t_delay_p = 1.48, alpha_p = 0.67,
     t0_cells = 1.6e4, af_free = 0, pf_free = pac_nM_to_pf(25), t_start_p = 1, syn = 1
   )
 ) |>
@@ -353,7 +353,7 @@ sim_d4 <- vapply(seq_len(nrow(pac_sets)), function(i) {
     events = ev_4d,
     params = c(
       kgrow = r$k, theta_cc = r$theta,
-      delta_p = r$dP, gamma_p = r$gP, t_delay_p = r$tP, alpha_p = r$aP,
+      slope_paclitaxel_popmax = r$dP, gamma_p = r$gP, t_delay_p = r$tP, alpha_p = r$aP,
       t0_cells = r$t0_conf * cell_num_convert,
       af_free = 0, pf_free = pac_nM_to_pf(r$dose_nM), t_start_p = 1, syn = 1
     )
@@ -415,7 +415,7 @@ sim_combo <- dplyr::bind_rows(lapply(seq_len(nrow(combo_specs)), function(i) {
     params = c(
       kgrow = 0.36, theta_cc = 0.91,
       eta_a = 2.51, t_delay_a = 1.99, beta_a = 8.78,
-      delta_p = 93, gamma_p = 6.68, t_delay_p = 1.48, alpha_p = 0.67,
+      slope_paclitaxel_popmax = 93, gamma_p = 6.68, t_delay_p = 1.48, alpha_p = 0.67,
       t0_cells = 1.8e4,
       af_free = tmab_ugmL_to_af(25),
       pf_free = pac_nM_to_pf(25),

@@ -54,15 +54,15 @@ review:
 |----------------------|-------|-----------------|
 | `lcl` (CL/F)                                            | log(418) = 6.035        | Table 3 CL/F = 418 L/h (RSE 4%) |
 | `lvc` (V/F)                                             | log(56.9) = 4.041       | Table 3 V/F = 56.9 L (RSE 35.4%) |
-| `lka1` (first-order absorption rate)                    | log(0.62) = -0.478      | Table 3 ka1 = 0.62 1/h (RSE 9.13%) |
-| `lka2` (transit -> central absorption rate)             | log(0.29) = -1.238      | Table 3 ka2 = 0.29 1/h (RSE 6.89%) |
+| `lka` (first-order absorption rate)                    | log(0.62) = -0.478      | Table 3 ka1 = 0.62 1/h (RSE 9.13%) |
+| `lka_depot2` (transit -> central absorption rate)             | log(0.29) = -1.238      | Table 3 ka2 = 0.29 1/h (RSE 6.89%) |
 | `lmtt` (mean transit time)                              | log(1.94) = 0.663       | Table 3 MTT = 1.94 h (RSE 9.89%) |
 | `lntr` (number of transit compartments)                   | log(11) = 2.398         | Table 3 n = 11 (RSE 23.2%); estimated as a continuous value via the analytical input form |
 | `lalag1` (first-order absorption lag)                   | log(0.24) = -1.427      | Table 3 ALAG1 = 0.24 h (RSE 1.32%) |
 | `lfr` (fraction routed via transit chain)               | log(0.56) = -0.580      | Table 3 f = 0.56 (RSE 6.18%); the remaining 1 - f = 0.44 is routed via the first-order arm |
 | `etalcl` (BSV CL, variance)                             | 0.0337                  | Table 3 BSV(CL/F) = 18.5% CV (omega^2 = log(1 + 0.185^2)) |
 | `etalvc` (BSV V, variance)                              | 0.4073                  | Table 3 BSV(V/F) = 70.9% CV (omega^2 = log(1 + 0.709^2)) |
-| `etalka2` (BSV ka2, variance)                           | 0.0588                  | Table 3 BSV(ka2) = 24.6% CV (omega^2 = log(1 + 0.246^2)) |
+| `etalka_depot2` (BSV ka2, variance)                           | 0.0588                  | Table 3 BSV(ka2) = 24.6% CV (omega^2 = log(1 + 0.246^2)) |
 | `etalmtt` (BSV MTT, variance)                           | 0.1193                  | Table 3 BSV(MTT) = 35.6% CV (omega^2 = log(1 + 0.356^2)) |
 | `etalfr` (BSV f, variance)                              | 0.0205                  | Table 3 BSV(f) = 14.4% CV (omega^2 = log(1 + 0.144^2)) |
 | `propSd` (proportional residual SD)                     | 0.21                    | Table 3 proportional error = 0.21 (RSE 7.3%) |

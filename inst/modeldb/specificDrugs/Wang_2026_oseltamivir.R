@@ -112,7 +112,7 @@ Wang_2026_oseltamivir <- function() {
     # model() converts them to the model's hour time base.
     lic50 <- log(7.02); label("OC concentration at half-maximal antiviral signal IC50 (ng/mL)") # Table 1 IC50 = 7.02 ng/mL (RSE 89.0%)
     limax <- fixed(log(1)); label("Maximal antiviral signal Imax (fraction)") # Results: 'The Imax and Vmax were fixed to 1 and 10^9 copies/mL'
-    ltau <- log(0.274); label("Transit time T1 of each of the three effect-delay compartments (day)") # Table 1 T1 = 0.274 d (RSE 23.3%)
+    lmtt_effect <- log(0.274); label("Transit time T1 of each of the three effect-delay compartments (day)") # Table 1 T1 = 0.274 d (RSE 23.3%)
     lkkill <- log(3.11); label("Maximal virion death rate c (1/day)") # Table 1 c = 3.11 (RSE 17.5%); unit printed as mL/d
     lp <- log(0.515); label("Net virion production rate over natural death c1 (1/day)") # Table 1 c1 = 0.515 (RSE 42.0%); unit printed as mL/d
     lvirus_max <- fixed(log(1e9)); label("Maximal viral load vmax (copies/mL)") # Table 1 Vmax = 10^9 copies/mL, held constant; Results 'fixed to 1 and 10^9 copies/mL'
@@ -128,7 +128,7 @@ Wang_2026_oseltamivir <- function() {
     etalvc_oselcarb ~ 0.188159 # Table 1 Vm IIV CV 45.5%
     etalktr ~ 0.002752 # Table 1 tau IIV CV 5.25%
     etalic50 ~ 0.338773 # Table 1 IC50 IIV CV 63.5%
-    etaltau ~ 0.891998 # Table 1 T1 IIV CV 120%
+    etalmtt_effect ~ 0.891998 # Table 1 T1 IIV CV 120%
     etalkkill ~ 0.363423 # Table 1 c IIV CV 66.2%
     etalp ~ 0.578424 # Table 1 c1 IIV CV 88.5%
 
@@ -162,7 +162,7 @@ Wang_2026_oseltamivir <- function() {
     # Viral dynamics; per-day parameters converted to the hour time base
     ic50 <- exp(lic50 + etalic50)
     imax <- exp(limax)
-    tau <- exp(ltau + etaltau) * 24
+    mtt_effect <- exp(lmtt_effect + etalmtt_effect) * 24
     kkill <- exp(lkkill + etalkkill) / 24
     p <- exp(lp + etalp) / 24
     virus_max <- exp(lvirus_max)
@@ -181,9 +181,9 @@ Wang_2026_oseltamivir <- function() {
     Cc_oselcarb <- central_oselcarb / vc_oselcarb * 1000
 
     # Equations 7-10 (D1, D2, epsilon = effect1-effect3; v = virus)
-    d/dt(effect1) <- (imax * Cc_oselcarb / (ic50 + Cc_oselcarb) - effect1) / tau
-    d/dt(effect2) <- (effect1 - effect2) / tau
-    d/dt(effect3) <- (effect2 - effect3) / tau
+    d/dt(effect1) <- (imax * Cc_oselcarb / (ic50 + Cc_oselcarb) - effect1) / mtt_effect
+    d/dt(effect2) <- (effect1 - effect2) / mtt_effect
+    d/dt(effect3) <- (effect2 - effect3) / mtt_effect
     d/dt(virus) <- (p * (1 - virus / virus_max) - kkill * effect3) * virus
     virus(0) <- INFLUENZA_VLOAD
 

@@ -111,12 +111,12 @@ nlmixr2lib::readModelDb("ElassaissSchaap_2017_pembrolizumab")$population
 | `lvmax` (Vmax, mg/day)        | log(0.114) | Elassaiss-Schaap 2017 Table 2: Vmax = 0.114 |
 | `lkm` (Km, ug/mL)             | log(0.0784)| Elassaiss-Schaap 2017 Table 2: Km = 0.0784 |
 | `lfdepot` (F)                 | fixed(log(1)) | Elassaiss-Schaap 2017 Table 2: F = 1 (fixed) |
-| `lbaseline` (IL-2 stim ratio) | log(2.09)  | Elassaiss-Schaap 2017 Table 2: Base = 2.09 |
+| `lrbase` (IL-2 stim ratio) | log(2.09)  | Elassaiss-Schaap 2017 Table 2: Base = 2.09 |
 | `limax`                       | log(0.961) | Elassaiss-Schaap 2017 Table 2: Imax = 0.961 |
 | `lic50` (IC50, ug/mL)         | log(0.535) | Elassaiss-Schaap 2017 Table 2: IC50 = 0.535 ug/mL (paper text: 0.54 mg/L) |
 | `etalvmax`                    | 0.05025    | Table 2: Vmax BSV 22.7% CV; omega^2 = log(1 + 0.227^2) |
 | `etalfdepot`                  | 0.13289    | Table 2: F IOV 37.7%; recast as IIV; omega^2 = log(1 + 0.377^2) |
-| `etalbaseline`                | 0.01430    | Table 2: Base BSV 12.0% CV; omega^2 = log(1 + 0.120^2) |
+| `etalrbase`                | 0.01430    | Table 2: Base BSV 12.0% CV; omega^2 = log(1 + 0.120^2) |
 | `propSd` (PK)                 | 0.296      | Table 2: RUV_PK = 29.6% |
 | `propSd_stim_ratio` (PD)           | 0.209      | Table 2: RUV_PD = 0.209 |
 
@@ -264,7 +264,7 @@ ggplot(cl_long, aes(Cc, CL, colour = component)) +
 # PD: IL-2 stimulation ratio vs concentration
 
 ```{r pd-curve, fig.width = 6, fig.height = 4}
-baseline_iv <- exp(ini_vals["lbaseline"])
+baseline_iv <- exp(ini_vals["lrbase"])
 imax_iv     <- exp(ini_vals["limax"])
 ic50_iv     <- exp(ini_vals["lic50"])
 

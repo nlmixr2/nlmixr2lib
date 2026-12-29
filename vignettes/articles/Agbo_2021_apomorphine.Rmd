@@ -36,7 +36,7 @@ the paper) is:
   absorbed from the gastrointestinal tract (`depot_sulf`, paper CMT 5)
   **directly as apomorphine sulfate** at rate `ka_sulf` (k53).
 * **Subcutaneous route**: `depot2 -> transit3 -> transit4 -> central` (paper
-  CMT 4 -> 9 -> 10 -> 2), all at `ka2` (k49 = k9T10 = k10T2), `F4 = 1`.
+  CMT 4 -> 9 -> 10 -> 2), all at `ka_depot2` (k49 = k9T10 = k10T2), `F4 = 1`.
 * **Apomorphine**: two compartments (central, peripheral1; k26 and k62). All
   apomorphine elimination is first-order metabolism to the sulfate at
   `k23 = CL/V2`.
@@ -81,7 +81,7 @@ Every value is from Table 3 of Agbo 2021 unless noted. Methods Eq. 2 defines
 | `lk12` (k26) | log(0.613 1/h) | Table 3 'k26' |
 | `lk21` (k62) | log(0.00480 1/h) | Table 3 'k62' |
 | `lka` (sublingual ka) | log(6.58 1/h) | Table 3 'ka for sublingual administration' |
-| `lka2` (subcutaneous ka) | log(17.6 1/h) | Table 3 'ka for subcutaneous administration' |
+| `lka_depot2` (subcutaneous ka) | log(17.6 1/h) | Table 3 'ka for subcutaneous administration' |
 | `lfdepot` (Biorsc) | log(0.202) | Table 3 'Fraction absorbed relative to subcutaneous administration' |
 | `lfdepot_sulf` (F5) | log(1 - 0.910) | Table 3 'Fraction not swallowed ...' = 0.910; Figure 1 `F5 = 1 - Biosl` |
 | `lvc_sulf` (V3/F) | log(1.42 L) | Table 3 'V3/F' |

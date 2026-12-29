@@ -35,7 +35,7 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
   vignette <- "CruzLoya_2022_levothyroxine_liothyronine_qsp"
 
   paper_specific_parameters <- c(
-    "s4",
+    "k_secretion_t4",
     "k_t3_fast_elim",
     "k3_brain",
     "k_circ",
@@ -43,7 +43,7 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     "k_f4",
     "bmi_m_ref",
     "bmi_f_ref",
-    "c_m",
+    "cov_male_k_t3_fast_elim",
     "vb_a",
     "vb_n",
     "dial_t4_sec",
@@ -60,7 +60,7 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     "t4_bind_d",
     "k_t4_absorb",
     "k_t4_fast_elim",
-    "s3",
+    "k_secretion_t3",
     "k_t3_fast_pl",
     "k_t3_slow_pl",
     "k_t3_pl_slow",
@@ -337,7 +337,7 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     # =====================================================================
 
     # Re-estimated THYROSIM structural parameters (Table 1 rows 1-4, 6)
-    s4             <- 0.0027785399344  ; label("Thyroidal T4 secretion rate constant S4 (umol/(mU*h))")                 # Table 1 S4 = 0.00278 (7.90% CV); thyrosim_odes.jl p[1]
+    k_secretion_t4             <- 0.0027785399344  ; label("Thyroidal T4 secretion rate constant S4 (umol/(mU*h))")                 # Table 1 S4 = 0.00278 (7.90% CV); thyrosim_odes.jl p[1]
     vmax_d1_fast   <- 0.012101809339   ; label("Fast-tissue D1 deiodinase Vmax for T4 to T3 (umol/h)")                   # Table 1 VmaxD1,fast = 0.0121 (1.51% CV); thyrosim_odes.jl p[13]
     k_t3_fast_elim <- 0.184972339613   ; label("Reference female fast-tissue irreversible T3 clearance rate k05 (1/h)")  # Table 1 k05 = 0.185 (10.7% CV); thyrosim_odes.jl p[29]
     a0             <- 219.7085301388   ; label("Maximum circadian oscillation amplitude of TSH secretion A0 (mU/h)")     # Table 1 A0 = 220 (0.456% CV); thyrosim_odes.jl p[31]
@@ -356,7 +356,7 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     bmi_f_ref      <- 22.99050845201536 ; label("Reference female BMI for plasma volume and clearance scaling (kg/m^2)") # Table 1 BMIFref = 23 (4.35% CV); thyrosim_odes.jl p[66]
     h_m_ref        <- 1.7608716659237555; label("Reference male height for plasma volume and clearance scaling (m)")     # Table 1 HMref = 1.76 (8.42% CV); thyrosim_odes.jl p[78]
     h_f_ref        <- 1.6696106891941103; label("Reference female height for plasma volume and clearance scaling (m)")   # Table 1 HFref = 1.67 (4.19% CV); thyrosim_odes.jl p[79]
-    c_m            <- 1.0499391485135692; label("Male-to-female multiplier on T3 fractional clearance rate CM (unitless)") # Table 1 CM = 1.05 (3.03% CV); thyrosim_odes.jl p[80]
+    cov_male_k_t3_fast_elim            <- 1.0499391485135692; label("Male-to-female multiplier on T3 fractional clearance rate CM (unitless)") # Table 1 CM = 1.05 (3.03% CV); thyrosim_odes.jl p[80]
 
     # =====================================================================
     # Parameters held constant in Cruz-Loya 2022 (Table 1 B0, Methods Eq 2,
@@ -397,7 +397,7 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     km_d2_slow     <- fixed(0.075)      ; label("Slow-tissue D2 deiodinase Km for T4 (umol)")                            # thyrosim_odes.jl p[18]
 
     # Inherited THYROSIM T3 secretion, distribution, and protein binding constants (thyrosim_odes.jl p[19:28])
-    s3             <- fixed(3.3572e-4)  ; label("Thyroidal T3 secretion rate constant S3 (umol/(mU*h))")                 # thyrosim_odes.jl p[19]
+    k_secretion_t3             <- fixed(3.3572e-4)  ; label("Thyroidal T3 secretion rate constant S3 (umol/(mU*h))")                 # thyrosim_odes.jl p[19]
     k_t3_fast_pl   <- fixed(5.37)       ; label("Fast-tissue to plasma T3 transfer rate k45 (1/h)")                      # thyrosim_odes.jl p[20]
     k_t3_slow_pl   <- fixed(0.0689)     ; label("Slow-tissue to plasma T3 transfer rate k46 (1/h)")                      # thyrosim_odes.jl p[21]
     k_t3_pl_slow   <- fixed(127)        ; label("Plasma free T3 to slow-tissue transfer rate k64free (1/h)")             # thyrosim_odes.jl p[22]
@@ -480,7 +480,7 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     bw_m_ref           <- bmi_m_ref * h_m_ref^2
     bw_f_ref           <- bmi_f_ref * h_f_ref^2
     ref_weight         <- SEXF * bw_f_ref + sex_male * bw_m_ref
-    k_t3_fast_elim_eff <- k_t3_fast_elim * (WT / ref_weight)^cov_wt_k05 * (SEXF + sex_male * c_m)
+    k_t3_fast_elim_eff <- k_t3_fast_elim * (WT / ref_weight)^cov_wt_k05 * (SEXF + sex_male * cov_male_k_t3_fast_elim)
 
     # ===================================================================
     # 2. Volume-normalized states and auxiliary nonlinear rate laws
@@ -496,8 +496,8 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
 
     q4f <- (t3_bind_a + t3_bind_b * q1 + t3_bind_c * q1^2 + t3_bind_d * q1^3) * q4
     q1f <- (t4_bind_a + t4_bind_b * q1 + t4_bind_c * q1^2 + t4_bind_d * q1^3) * q1
-    sr3 <- s3 * dial_t3_sec * tsh_delay6
-    sr4 <- s4 * dial_t4_sec * tsh_delay6
+    sr3 <- k_secretion_t3 * dial_t3_sec * tsh_delay6
+    sr4 <- k_secretion_t4 * dial_t4_sec * tsh_delay6
 
     # Non-negativity guard on brain T3 states for fractional Hill powers
     # (mirrors Thyrosim.jl commit f654a3d16f / issue #1)

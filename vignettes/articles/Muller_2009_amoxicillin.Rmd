@@ -79,7 +79,7 @@ Muller 2009 Figure 2 draws a five-compartment mass-transfer system:
   constants `k14` and `k41`;
 * the neonatal compartment `neonate` (V5), hanging off `cord_venous`
   through `k45` and `k54` and eliminating drug from the system through
-  `k50`.
+  `kel_neonate`.
 
 Because "only venous cord blood enters the umbilical cord after passage
 through the placenta, the antibiotic exchange between the compartments
@@ -113,7 +113,7 @@ Per-parameter origin is also recorded as in-file comments in
 | `lk41`    | `log(1.4)` 1/h  | Table 2 row k41 (SE 0.31, CI 0.83-2.1) |
 | `lk45`    | `log(5.1)` 1/h  | Table 2 row k45 (SE 2, CI 1.1-9.1) |
 | `lk54`    | `log(1.4)` 1/h  | Table 2 row k54 (SE 0.31, CI 0.83-2.1) |
-| `lk50`    | `log(0.16)` 1/h | Table 2 row k50 (SE 0.033, CI 0.098-0.23) |
+| `lkel_neonate`    | `log(0.16)` 1/h | Table 2 row k50 (SE 0.033, CI 0.098-0.23) |
 | `lv4`     | `fixed(log(3.4))` L | Results paragraph 4 ("3.4 liters for the venous umbilical cord") |
 | `lv5`     | `fixed(log(11.9))` L | Results paragraph 4 ("11.9 liters for the neonate") |
 | `cov_ga_vc` | `0.042` per week | Results paragraph 4 ("An increase in V1 of 4.2% per week") |
@@ -153,7 +153,7 @@ tab2 <- tibble::tribble(
   "k41",      "1.4",   "0.31",  "0.83",  "2.1",
   "k45",      "5.1",   "2",     "1.1",   "9.1",
   "k54",      "1.4",   "0.31",  "0.83",  "2.1",
-  "k50",      "0.16",  "0.033", "0.098", "0.23",
+  "kel_neonate",      "0.16",  "0.033", "0.098", "0.23",
   "IIV CL",   "0.076", "0.026", "0.026", "0.13",
   "IIV V1",   "0.038", "0.013", "0.014", "0.063",
   "Residual", "0.03",  "0.004", "0.022", "0.037"
@@ -357,7 +357,7 @@ tibble::tibble(
 
 Every milligram of the maternal dose leaves the system either through the
 maternal clearance CL or through the neonatal elimination rate constant
-`k50`. That gives an exact identity linking the two AUCs to the dose,
+`kel_neonate`. That gives an exact identity linking the two AUCs to the dose,
 
 `Dose = CL * AUC(0-Inf, maternal) + k50 * V5 * AUC(0-Inf, neonatal)`,
 
@@ -427,13 +427,13 @@ rate_matrix <- local({
   CL <- 19.7; V1 <- 6.4; V2 <- 5.88; V3 <- 5.88; Q1 <- 56.6; Q2 <- 10.7
   k10 <- CL / V1; k12 <- Q1 / V1; k21 <- Q1 / V2
   k13 <- Q2 / V1; k31 <- Q2 / V3
-  k14 <- 0.76; k41 <- 1.4; k45 <- 5.1; k54 <- 1.4; k50 <- 0.16
+  k14 <- 0.76; k41 <- 1.4; k45 <- 5.1; k54 <- 1.4; kel_neonate <- 0.16
   matrix(c(
     -(k10 + k12 + k13 + k14), k21,  k31,  k41,          0,
      k12,                    -k21,    0,    0,          0,
      k13,                       0, -k31,    0,          0,
      k14,                       0,    0, -(k41 + k45),  k54,
-       0,                       0,    0,  k45,        -(k54 + k50)
+       0,                       0,    0,  k45,        -(k54 + kel_neonate)
   ), nrow = 5, byrow = TRUE)
 })
 lambda_z_analytic <- -max(Re(eigen(rate_matrix)$values))
@@ -689,7 +689,7 @@ Other deviations and assumptions:
   `Fauchet_2015_lopinavir_placental.R` (`fetal`, `amniotic`) rather than
   opening a new canonical namespace for maternal-fetal matrices.
 * **Rate constants keep the paper's slot-index names** (`k14`, `k41`,
-  `k45`, `k54`, `k50`). The indices refer to Figure 2's ADVAN5 slots:
+  `k45`, `k54`, `kel_neonate`). The indices refer to Figure 2's ADVAN5 slots:
   1 = maternal central, 4 = venous umbilical cord, 5 = neonate,
   0 = eliminated. The mapping is recorded in the model file's
   `compartmentData` and in the parameter labels.

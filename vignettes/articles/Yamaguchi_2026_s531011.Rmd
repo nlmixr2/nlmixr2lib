@@ -76,7 +76,7 @@ initial assignment, reaction and ODE.
 | `vc` (L) | 2.47 | 1.14e-3 | Table 1 (Vcen); Table S5 |
 | `vp` (L) | 2.99 | 1.71e-3 | Table 1 (Vper); Table S5 |
 | `v_tumor` (L) | 0.01 | 1.70e-4 | Table 1 (Vtum); Methods |
-| `pdist` | 0.61 | 0.61 | Results (tumor-to-serum ratio at 24 h); Data S1 #29 |
+| `kp_tumor` | 0.61 | 0.61 | Results (tumor-to-serum ratio at 24 h); Data S1 #29 |
 | `fint` | 0.55 | 0.55 | Methods; Data S1 #30 |
 | `kon` (L/nmol/h) | 11.85 | 11.85 | Table 1; Table S4 |
 | `kd` (nmol/L, in vitro) | 0.01862 | 0.01862 | Table S4 (18.62 pmol/L); Data S1 #31 |
@@ -86,7 +86,7 @@ initial assignment, reaction and ODE.
 | CCR8 expression per Treg / Tconv / CD8 (central, peripheral, tumor) | 400 / 575 / 0; 1803 / 812 / 1274; 3573 / 906 / 1790 | -- | Data S1 #32-40 |
 | `n_cd4_cen`, `n_cd8_cen` (cells/uL) | 861, 505 | -- | Data S1 #41-42 |
 | `f_treg_cd4_cen`, `n_treg_tum`, `f_treg_cd4_tum`, `r_cd4_cd8_tum` | 0.07, 62.31 cells/mm^2, 0.189, 1.56 | -- | Data S1 #43-46 |
-| `funit` (mm^3/mm^2), `dens` (uL/mm^3) | 0.707, 1 | -- | Data S1 #62-63 |
+| `funit` (mm^3/mm^2), `ul_per_mm3_tissue` (uL/mm^3) | 0.707, 1 | -- | Data S1 #62-63 |
 | Baseline CCR8, central / peripheral / tumor (nmol) | computed (1.987e-3 / 4.204e-3 / 1.980e-5) | 8.476e-7 / 5.791e-8 / 4.679e-7 | Table 1; Table S2-S3; Data S1 initial assignments 13-15 |
 | `k13`, `k31` | computed (1.712e-5, 6.933e-3) | computed (0.01134, 0.1247) | Table S2; Table 1 |
 | `koff = kd * fadj * kon` | computed (6.619) | computed (6.619) | Table S2; Data S1 initial assignment 2 |
@@ -291,7 +291,7 @@ tenth of its final-model value. The medians were read by the maintainers from
 Figure 3.
 
 ```{r fig3}
-mod_h_cons <- mod_h |> rxode2::ini(lpdist = log(0.061))
+mod_h_cons <- mod_h |> rxode2::ini(lkp_tumor = log(0.061))
 events_c2 <- events_q3w |> dplyr::filter(evid != 0 | time == 503.99)
 
 rxode2::rxSetSeed(20261025)
@@ -508,5 +508,5 @@ stopifnot(max(abs(s5_cmp$typical - s5_cmp$fig_mean_168)) < 5)
   authors selected against mouse tumor RO); in the human file it is carried as
   a constant.
 - **Pdist conservative scenarios** (1/3 and 1/10 of 0.61, Figures S8, S9 and
-  3) are obtained by changing `lpdist` with `rxode2::ini()`, as shown above.
+  3) are obtained by changing `lkp_tumor` with `rxode2::ini()`, as shown above.
 - No erratum for the article was found as of 2026-11-17.

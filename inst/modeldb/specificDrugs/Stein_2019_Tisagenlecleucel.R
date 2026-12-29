@@ -23,7 +23,7 @@ Stein_2019_Tisagenlecleucel <- function() {
     # equals the base model and exposes no covariate columns.
   )
 
-  paper_specific_parameters <- c("lfb")
+  paper_specific_parameters <- c("lfb", "ltmax_expansion")
 
   population <- list(
     n_subjects = 90,
@@ -47,7 +47,7 @@ Stein_2019_Tisagenlecleucel <- function() {
     # are not implemented in this model file: see vignette Assumptions and
     # deviations for the rationale.
     lfoldx <- log(3900);   label("Fold expansion of tisagenlecleucel from baseline (unitless)")    # Stein 2019 Table 1
-    ltmax  <- log(9.3);    label("Time to maximal expansion (day)")                                # Stein 2019 Table 1
+    ltmax_expansion  <- log(9.3);    label("Time to maximal expansion (day)")                                # Stein 2019 Table 1
     lcmax  <- log(24000);  label("Maximum transgene-copy level after expansion (copies/ug)")        # Stein 2019 Table 1
     lalpha <- log(0.16);   label("Rapid contraction rate constant (1/day)")                        # Stein 2019 Table 1
     lfb    <- log(0.0079); label("Fraction of transgene copies surviving from peak into slow decline (unitless)")  # Stein 2019 Table 1
@@ -57,7 +57,7 @@ Stein_2019_Tisagenlecleucel <- function() {
     # variances on the log-transformed parameters (Monolix omega^2); they are
     # entered here verbatim.
     etalfoldx ~ 2.4    # Stein 2019 Table 1 (Random effect foldx)
-    etaltmax  ~ 0.38   # Stein 2019 Table 1 (Random effect Tmax)
+    etaltmax_expansion  ~ 0.38   # Stein 2019 Table 1 (Random effect Tmax)
     etalcmax  ~ 0.65   # Stein 2019 Table 1 (Random effect Cmax)
     etalalpha ~ 0.91   # Stein 2019 Table 1 (Random effect alpha)
     etalfb    ~ 0.8    # Stein 2019 Table 1 (Random effect FB)
@@ -71,14 +71,14 @@ Stein_2019_Tisagenlecleucel <- function() {
   model({
     # Individual parameters (log-normal IIV)
     foldx <- exp(lfoldx + etalfoldx)
-    tmax  <- exp(ltmax  + etaltmax)
+    tmax_expansion  <- exp(ltmax_expansion  + etaltmax_expansion)
     cmax  <- exp(lcmax  + etalcmax)
     alpha <- exp(lalpha + etalalpha)
     FB    <- exp(lfb    + etalfb)
     beta  <- exp(lbeta  + etalbeta)
 
     # Derived rate constants (Stein 2019 Figure 2 Definitions)
-    rho <- log(foldx) / tmax            # Expansion rate (1/day)
+    rho <- log(foldx) / tmax_expansion            # Expansion rate (1/day)
     R0  <- cmax / foldx                 # Baseline transcript level at t = 0 (copies/ug)
     AA  <- (1 - FB) * cmax              # Amplitude of fast decline at Tmax
     BB  <- FB * cmax                    # Amplitude of slow decline at Tmax
@@ -91,10 +91,10 @@ Stein_2019_Tisagenlecleucel <- function() {
     # slowly (beta). The observed signal is the sum E + M.
     if (t < 0) {
       Cc <- R0
-    } else if (t < tmax) {
+    } else if (t < tmax_expansion) {
       Cc <- R0 * exp(rho * t)
     } else {
-      Cc <- AA * exp(-alpha * (t - tmax)) + BB * exp(-beta * (t - tmax))
+      Cc <- AA * exp(-alpha * (t - tmax_expansion)) + BB * exp(-beta * (t - tmax_expansion))
     }
 
     Cc ~ lnorm(expSd)

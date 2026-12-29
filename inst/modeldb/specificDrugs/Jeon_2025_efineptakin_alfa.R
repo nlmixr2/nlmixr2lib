@@ -11,7 +11,7 @@ Jeon_2025_efineptakin_alfa <- function() {
 
   paper_specific_parameters <- c(
     "lc_il7r_t",
-    "lkrec",
+    "lk_recycling_fcrn",
     "lkup"
   )
 
@@ -94,7 +94,7 @@ Jeon_2025_efineptakin_alfa <- function() {
     lvc <- log(39); label("Central volume of distribution (L)") # Text S1 $THETA 2 (0, 39); Table 1 V_C = 39 L (RSE 20.2%)
     lq <- log(5.46); label("Inter-compartmental clearance between injection-site space and central (L/h)") # Text S1 $THETA 3 (0, 5.46); Table 1 Q = 5.46 L/h (RSE 34.4%)
     lvendosome <- log(0.138); label("Apparent volume of the FcRn-recycling endosomal space V_D (L)") # Text S1 $THETA 5 (0, 0.138); Table 1 V_D = 0.138 L (RSE 66.2%)
-    lkrec <- log(0.00107); label("Exit rate constant of the drug-FcRn complex from the endosome, k_recycle (1/h)") # Text S1 $THETA 6 (0, 0.00107); Table 1 K_rec = 0.00107 1/h (RSE 21.6%)
+    lk_recycling_fcrn <- log(0.00107); label("Exit rate constant of the drug-FcRn complex from the endosome, k_recycle (1/h)") # Text S1 $THETA 6 (0, 0.00107); Table 1 K_rec = 0.00107 1/h (RSE 21.6%)
     lkint <- log(0.375); label("Internalisation rate constant of the drug-IL-7R complex in central (1/h)") # Text S1 $THETA 7 (0, 0.375), estimated (not FIX); Table 1 K_int = 0.375 1/h (RSE 43.2%)
     lvabs_im <- log(442); label("Apparent injection-site volume V_I after IM injection (L)") # Text S1 $THETA 11 (0, 442) 'VIIM'; Table 1 V_I_IM = 442 L (RSE 29%)
     lvabs_sc <- log(1680); label("Apparent injection-site volume V_I after SC injection (L)") # Text S1 $THETA 12 (0, 1680) 'VISC'; Table 1 V_I_SC = 1680 L (RSE 17.5%)
@@ -133,7 +133,7 @@ Jeon_2025_efineptakin_alfa <- function() {
     vc <- exp(lvc)
     q <- exp(lq + etalq)
     vendosome <- exp(lvendosome)
-    krec <- exp(lkrec)
+    k_recycling_fcrn <- exp(lk_recycling_fcrn)
     kint <- exp(lkint)
     kup <- exp(lkup)
     c_il7r_t <- exp(lc_il7r_t)
@@ -146,7 +146,7 @@ Jeon_2025_efineptakin_alfa <- function() {
     k21 <- q / vc
 
     # QSS constants, Jeon 2025 Eqs. (1) and (2)
-    kss_fcrn <- (krec + koff_fcrn) / kon_fcrn
+    kss_fcrn <- (k_recycling_fcrn + koff_fcrn) / kon_fcrn
     kss_il7r <- (kint + koff_il7r) / kon_il7r
 
     # Free concentrations from the totals by the QSS quadratic. The control stream
@@ -164,9 +164,9 @@ Jeon_2025_efineptakin_alfa <- function() {
     c_cpx <- c_il7r_t * c_free / (kss_il7r + c_free)
 
     # Text S1 $DES: A(1) injection site, A(2) central, A(3) FcRn-recycling endosome
-    d/dt(abs_site) <- -kup * abs_site + krec * a_cpx * vendosome * (1 - fr_recycle) - k12 * abs_site + k21 * c_free * vc
-    d/dt(central) <- k12 * abs_site - k21 * c_free * vc + krec * a_cpx * vendosome * fr_recycle - kel * c_free * vc - kint * c_cpx * vc
-    d/dt(endosome) <- kup * abs_site - krec * a_cpx * vendosome
+    d/dt(abs_site) <- -kup * abs_site + k_recycling_fcrn * a_cpx * vendosome * (1 - fr_recycle) - k12 * abs_site + k21 * c_free * vc
+    d/dt(central) <- k12 * abs_site - k21 * c_free * vc + k_recycling_fcrn * a_cpx * vendosome * fr_recycle - kel * c_free * vc - kint * c_cpx * vc
+    d/dt(endosome) <- kup * abs_site - k_recycling_fcrn * a_cpx * vendosome
 
     f(abs_site) <- n_il7
     f(central) <- n_il7

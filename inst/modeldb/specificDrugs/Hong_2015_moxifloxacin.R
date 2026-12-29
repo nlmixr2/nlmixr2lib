@@ -14,7 +14,7 @@ Hong_2015_moxifloxacin <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("pe")
+  paper_specific_parameters <- c("emax_placebo")
 
   compartmentData <- list(
     depot = list(analyte = "moxifloxacin", units = "mg", specimen = "administration site", verified = FALSE),
@@ -100,7 +100,7 @@ Hong_2015_moxifloxacin <- function() {
     # for the circadian / placebo model additively (Hong 2015 Results
     # 'Individualized baseline and circadian rhythm model' paragraph 1).
     # =========================================================================
-    pe      <- -5.31;       label("Maximal value of the placebo (water-intake) effect on QTc (ms)")  # Hong 2015 Table 5 placebo block PE = -5.31 (%RSE 24.5)
+    emax_placebo      <- -5.31;       label("Maximal value of the placebo (water-intake) effect on QTc (ms)")  # Hong 2015 Table 5 placebo block PE = -5.31 (%RSE 24.5)
     lkplacebo    <- log(0.06);   label("Elimination rate constant of the placebo effect (1/h)")            # Hong 2015 Table 5 placebo block k = 0.06 (%RSE 47.2)
 
     # =========================================================================
@@ -137,7 +137,7 @@ Hong_2015_moxifloxacin <- function() {
     etalqt_rr_exponent     ~ log(1 + 0.196^2)  # 19.6% CV
     etalam24  ~ log(1 + 0.93^2)  # 93.0% CV
     etaac24   ~ 5.231836       # 206% (additive on hours); var = (2.06 * 1.11)^2 = 5.231836
-    etape     ~ 26.453569      # 96.9% (additive on ms);  var = (0.969 * 5.31)^2 = 26.45357
+    etaemax_placebo     ~ 26.453569      # 96.9% (additive on ms);  var = (0.969 * 5.31)^2 = 26.45357
     etalkplacebo   ~ log(1 + 1.18^2)  # 118% CV
     etalemax  ~ log(1 + 0.329^2)  # 32.9% CV
 
@@ -201,7 +201,7 @@ Hong_2015_moxifloxacin <- function() {
     am24   <- exp(lam24 + etalam24)
     am6    <- exp(lam6)
     ac24_i <- ac24 + etaac24
-    pe_i   <- pe + etape
+    pe_i   <- emax_placebo + etaemax_placebo
     kplacebo    <- exp(lkplacebo + etalkplacebo)
     emax   <- exp(lemax + etalemax)
     ec50   <- exp(lec50)

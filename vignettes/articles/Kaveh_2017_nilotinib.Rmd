@@ -69,7 +69,7 @@ below.
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| `lr0` (`rS,0 = rR,0`) | `log(2.5369)` (2.5369 1/day) | Table 1; Table 2 control row |
+| `lkgrow` (`rS,0 = rR,0`) | `log(2.5369)` (2.5369 1/day) | Table 1; Table 2 control row |
 | `ld0` (`dS,0 = dR,0`) | `log(2.0550)` (2.0550 1/day) | Table 1; Table 2 control row |
 | `lcap` (`K`) | `log(4.2)` (4.2, unitless) | Results ('Fitting the model to experimental data') |
 | `r_s1` (`rS,1`) | `0.0155` 1/day/nM | Table 1 |
@@ -111,7 +111,7 @@ reproduces every printed entry of Table 2 exactly:
 
 ```{r verify-table2}
 theta <- ui$theta
-r0 <- exp(theta[["lr0"]])
+kgrow <- exp(theta[["lkgrow"]])
 d0 <- exp(theta[["ld0"]])
 
 tab2_check <- tibble::tribble(
@@ -122,8 +122,8 @@ tab2_check <- tibble::tribble(
   "nilo+ 4Gy",    18,     4,   1.2499,  2.5369,  2.2350,  2.8758,  0.1768
 ) |>
   dplyr::mutate(
-    rS_mod = r0 - (theta[["r_s1"]] + theta[["r_s2"]] * D_Gy) * c_nM,
-    rR_mod = r0 - (theta[["r_r1"]] + theta[["r_r2"]] * D_Gy) * c_nM,
+    rS_mod = kgrow - (theta[["r_s1"]] + theta[["r_s2"]] * D_Gy) * c_nM,
+    rR_mod = kgrow - (theta[["r_r1"]] + theta[["r_r2"]] * D_Gy) * c_nM,
     dS_mod = d0 + (theta[["d_s1"]] + theta[["d_s2"]] * D_Gy) * c_nM,
     dR_mod = d0 + (theta[["d_r1"]] + theta[["d_r2"]] * D_Gy) * c_nM,
     nu_mod = dplyr::case_when(
@@ -178,10 +178,10 @@ zero.
 ```{r steady-state-check}
 cap <- exp(theta[["lcap"]])
 f_res0 <- theta[["f_res0"]]
-x_star <- cap * (1 - d0 / r0)
+x_star <- cap * (1 - d0 / kgrow)
 
 # Symbolic / numerical flux balance at equilibrium
-flux_prolif <- r0 * x_star * (1 - x_star / cap)
+flux_prolif <- kgrow * x_star * (1 - x_star / cap)
 flux_death <- d0 * x_star
 stopifnot(abs(flux_prolif - flux_death) < 1e-12)
 
@@ -220,8 +220,8 @@ $$x(t) = \frac{x_0 e^{(r_0 - d_0)t}(r_0 - d_0)}{x_0 (e^{(r_0 - d_0)t} - 1)(r_0 /
 ```{r perturbation-recovery, fig.width = 6.5, fig.height = 4}
 t_grid <- seq(0, 20, by = 0.25)
 analytic_logistic <- function(t, x0) {
-  net <- r0 - d0
-  (x0 * exp(net * t) * net) / (x0 * (exp(net * t) - 1) * (r0 / cap) + net)
+  net <- kgrow - d0
+  (x0 * exp(net * t) * net) / (x0 * (exp(net * t) - 1) * (kgrow / cap) + net)
 }
 
 run_ic <- function(x0_val, label_txt) {
@@ -285,7 +285,7 @@ stopifnot(!anyDuplicated(unique(ev_lq[, c("id", "time", "evid")])))
 sim_lq_pure <- rxode2::rxSolve(
   ui,
   events = ev_lq,
-  params = c(lr0 = log(1e-12), ld0 = log(1e-12)),
+  params = c(lkgrow = log(1e-12), ld0 = log(1e-12)),
   keep = "dose_gy",
   rtol = 1e-10,
   atol = 1e-12

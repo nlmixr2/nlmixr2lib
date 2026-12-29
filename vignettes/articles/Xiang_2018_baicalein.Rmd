@@ -55,9 +55,9 @@ The table below collects them in one place for review.
 | `lkout_tnf` (koutTNF)    | log(0.0463) | Xiang 2018 Table 1, row 3 (k_outTNFa) |
 | `lkin_il6` (kinIL6)      | log(0.353)  | Xiang 2018 Table 1, row 4 (k_inIL-6) |
 | `lkout_il6` (koutIL6)    | log(0.143)  | Xiang 2018 Table 1, row 5 (k_outIL-6) |
-| `ltau1` (tau1)           | log(1.38)   | Xiang 2018 Table 1, row 6 (tau_1) |
+| `lmtt_il6` (tau1)           | log(1.38)   | Xiang 2018 Table 1, row 6 (tau_1) |
 | `lkin_inos` (kiniNOS)    | log(0.00169)| Xiang 2018 Table 1, row 7 (k_iniNOS) |
-| `ltau2` (tau2)           | log(1.41)   | Xiang 2018 Table 1, row 8 (tau_2) |
+| `lmtt_inos` (tau2)           | log(1.41)   | Xiang 2018 Table 1, row 8 (tau_2) |
 | `lkin_no` (kinNO)        | log(0.0605) | Xiang 2018 Table 1, row 9 (k_inNO) |
 | `ldelta` (delta)         | log(1.35)   | Xiang 2018 Table 1, row 10 (delta) |
 | `kout_inos`              | fixed(0)    | Xiang 2018 Results, Model Simulation paragraph 1 (koutiNOS fixed to 0) |
@@ -129,9 +129,9 @@ tibble::tribble(
   "koutTNF",     0.0463,             exp(-3.0719),          "32%",
   "kinIL6",      0.353,              exp(-1.0413),          "9%",
   "koutIL6",     0.143,              exp(-1.9445),          "23%",
-  "tau1",        1.38,               exp(0.3221),           "11%",
+  "mtt_il6",        1.38,               exp(0.3221),           "11%",
   "kiniNOS",     0.00169,            exp(-6.3819),          "9%",
-  "tau2",        1.41,               exp(0.3436),           "13%",
+  "mtt_inos",        1.41,               exp(0.3436),           "13%",
   "kinNO",       0.0605,             exp(-2.8042),          "37%",
   "delta",       1.35,               exp(0.3001),           "9%",
   "koutiNOS",    0,                  0,                     "fixed to 0",

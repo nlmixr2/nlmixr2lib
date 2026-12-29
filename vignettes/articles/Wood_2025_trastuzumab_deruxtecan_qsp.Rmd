@@ -79,7 +79,7 @@ laws. The per-parameter origin is recorded as an in-file comment next to each
 | `kon3d`, `kon2d`, `koff` | 2.556 /nM/h, 731.7 um^2/molecule/h, 1.26 /h | Table D |
 | `kint`, `kdeg`, `kdc` | 0.1188 /h, 0.4572 /h, 0 /h | Table D |
 | `P_ADC_cap`, `P_pay_cap`, `Pmemb`, `Pmemb_Agneg` | 10.8, 3600, 123.2, 123.2 um/h | Table D |
-| `RKrogh`, `Rcap`, `Vcell`, `rho` | 75 um, 8 um, 2e-12 L/cell, 1e6 molecule/cell | Table D |
+| `RKrogh`, `Rcap`, `Vcell`, `her2_per_cell` | 75 um, 8 um, 2e-12 L/cell, 1e6 molecule/cell | Table D |
 | `eps_adc`, `eps_pay` | 0.24, 0.44 | Table D |
 | `k_exp`, `k_lin`, `psi` | 0.0012 /h, 2.5875e-5 L/h, 20 | Table D |
 | `vmax`, `vmax_Agneg`, `hill_n`, `IC50` | 0.01 /h, 0.01 /h, 2, 2.7e-11 nmol/cell | Table D |

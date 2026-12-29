@@ -99,8 +99,8 @@ files. They are collected here for review.
 |---|---|---|---|---|
 | RM | `log10_viral_load_max` | 4.86 | [4.13, 5.60] | Table 2 |
 | RM | `hill` (g) | 4.14 | [2.83, 5.45] | Table 2 |
-| RM | `it50` (BAL/lung) | 5.84 | [5.21, 6.47] | Table 2 |
-| RM | `it50_nasal` | 8.32 | [7.11, 9.53] | Table 2 |
+| RM | `ic50_sn_lung` (BAL/lung) | 5.84 | [5.21, 6.47] | Table 2 |
+| RM | `ic50_sn_nasal` | 8.32 | [7.11, 9.53] | Table 2 |
 | RM | `eta_study_vlmax` (SD) | 0.24 | [0.15, 0.39] | Table 2 |
 | RM | `addSd` | 1.91 | [1.65, 2.22] | Table 2 |
 | RM / calibrated | `vlmin` | 1.6 (fixed) | - | back-solved (see Assumptions) |
@@ -202,10 +202,10 @@ geometric mean of VLmin and VLmax." That is an exact property of Equation 1 at
 
 ```{r rm-geomean}
 log10_viral_load_max <- 4.86; vlmin <- 1.6
-it50_bal <- 5.84; it50_nasal <- 8.32
+it50_bal <- 5.84; ic50_sn_nasal <- 8.32
 
 vl_at_it50_bal   <- solve_rm(tv_rm, it50_bal,   nasal = 0L)$log10_viral_load
-vl_at_it50_nasal <- solve_rm(tv_rm, it50_nasal, nasal = 1L)$log10_viral_load
+vl_at_it50_nasal <- solve_rm(tv_rm, ic50_sn_nasal, nasal = 1L)$log10_viral_load
 geomean          <- sqrt(log10_viral_load_max * vlmin)
 
 # Deterministic arithmetic: a tight bound is correct and is the point.
@@ -471,7 +471,7 @@ tibble(model = c("Clinical", "Joint", "Calibrated"),
   read from the paper.
 
 - **The RM model uses the BAL/lung parameters for clinical translation.** The
-  calibrated model carries `it50 = 5.84` (BAL/lung), not `it50_nasal`, because
+  calibrated model carries `it50 = 5.84` (BAL/lung), not `ic50_sn_nasal`, because
   the paper translates the BAL/lung curve to clinical efficacy: the clinical
   endpoint is symptomatic disease of any severity, and the BAL/lung predictions
   had the lower prediction error (RMSPE 12% vs 21% for nasal, Table S4).

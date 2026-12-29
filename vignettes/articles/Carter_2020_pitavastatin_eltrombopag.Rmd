@@ -79,14 +79,14 @@ likewise for the in vitro model).
 | `Ccell = (S2 + S3) / V_cell`, `Ccell_eltrombopag = (I2 + I3) / V_cell` | n/a | Eqs. S16-S17 |
 | `lkon` (k_aP) | 0.17 /nmol/min | Table 2 |
 | `lkoff` (k_dP) | 2.2 /min | Table 2 |
-| `lktrans` (k_tP) | 1.65 /min | Table 2 |
+| `lk_translocation` (k_tP) | 1.65 /min | Table 2 |
 | `lkmet` (k_eP) | 0.22 /min | Table 2 |
 | `lkpass_in` (k_fP) | 5.5e-4 /min | Table 2 |
 | `lkpass_out` (k_bP) | 0.21 /min | Table 2 |
 | `ltransporter_tot` (T_o) | 0.18 nmol | Table 2 |
 | `lkon_eltrombopag` (k_aE) | 0.26 /nmol/min | Table 2 |
 | `lkoff_eltrombopag` (k_dE) | 1.57 /min | Table 2 |
-| `lktrans_eltrombopag` (k_tE) | 0.27 /min | Table 2 |
+| `lk_translocation_eltrombopag` (k_tE) | 0.27 /min | Table 2 |
 | `lkpass_in_eltrombopag` (k_fE) | 0.05 /min | Table 2 |
 | `lkpass_out_eltrombopag` (k_bE) | 0.43 /min | Table 2 |
 | `vcell` (V_cell) | 0.003 mL per 1e6 cells | Methods, Data analysis |
@@ -327,10 +327,10 @@ th_pbpk <- exp(ui_pbpk$theta)
 
 scale_tab <- tibble::tribble(
   ~quantity, ~from_invitro, ~pbpk_value,
-  "Vmax.up.P (ng/min/liver)", th[["ltransporter_tot"]] * th[["lktrans"]] * mw_p * hpgl * lwt, th_pbpk[["lvmax"]],
-  "Km.up.P (ng/mL)", (th[["lkoff"]] + th[["lktrans"]]) / th[["lkon"]] * 1 * mw_p, th_pbpk[["lkm"]],
-  "Vmax.up.E (ng/min/liver)", th[["ltransporter_tot"]] * th[["lktrans_eltrombopag"]] * mw_e * hpgl * lwt, th_pbpk[["lvmax_eltrombopag"]],
-  "Km.up.E (ng/mL)", (th[["lkoff_eltrombopag"]] + th[["lktrans_eltrombopag"]]) / th[["lkon_eltrombopag"]] * 1 * mw_e, th_pbpk[["lkm_eltrombopag"]],
+  "Vmax.up.P (ng/min/liver)", th[["ltransporter_tot"]] * th[["lk_translocation"]] * mw_p * hpgl * lwt, th_pbpk[["lvmax"]],
+  "Km.up.P (ng/mL)", (th[["lkoff"]] + th[["lk_translocation"]]) / th[["lkon"]] * 1 * mw_p, th_pbpk[["lkm"]],
+  "Vmax.up.E (ng/min/liver)", th[["ltransporter_tot"]] * th[["lk_translocation_eltrombopag"]] * mw_e * hpgl * lwt, th_pbpk[["lvmax_eltrombopag"]],
+  "Km.up.E (ng/mL)", (th[["lkoff_eltrombopag"]] + th[["lk_translocation_eltrombopag"]]) / th[["lkon_eltrombopag"]] * 1 * mw_e, th_pbpk[["lkm_eltrombopag"]],
   "Pdif.P (mL/min/liver)", th[["lkpass_in"]] * 1 * hpgl * lwt, th_pbpk[["lps_liver_influx"]],
   "Pdif.E (mL/min/liver)", th[["lkpass_in_eltrombopag"]] * 1 * hpgl * lwt, th_pbpk[["lps_liver_influx_eltrombopag"]],
   "Pdef.P (mL/min/liver)", th[["lkpass_out"]] * vcell * hpgl * (lwt - 469 * 1.08), th_pbpk[["lps_liver_efflux"]],

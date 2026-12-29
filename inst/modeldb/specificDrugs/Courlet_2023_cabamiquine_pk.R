@@ -158,7 +158,7 @@ Courlet_2023_cabamiquine_pk <- function() {
     # emptying time MTIME. Both rate constants were fixed during estimation.
     lkbm   <- fixed(log(0.0039)); label("Central to recycling (biliary) transfer rate constant k2g (1/h)")        # Suppl. Material 1 row 'Central to depot transfer rate constant (k2g /h) = 0.0039 Fixed'
     lkehc  <- fixed(log(15));     label("Recycling to depot release rate constant kg1; gated at MTIME (1/h)")     # Suppl. Material 1 row 'Depot to absorption transfer rate constant (kg1 /h) = 15 Fixed*' (footnote: 'Fixed to a high number; transfer is near-instant.')
-    lmtime <- log(25.05);         label("Depot emptying time MTIME, onset of the recycling release (h)")          # Suppl. Material 1 row 'Depot emptying time (h) = 25.05 (RSE 13.0%)'
+    lt_ehc <- log(25.05);         label("Depot emptying time MTIME, onset of the recycling release (h)")          # Suppl. Material 1 row 'Depot emptying time (h) = 25.05 (RSE 13.0%)'
 
     # Relative oral bioavailability is anchored at F = 1 because CL and the
     # volumes are reported as apparent (CL/F, V/F) values; only its IIV was
@@ -227,7 +227,7 @@ Courlet_2023_cabamiquine_pk <- function() {
     kehc   <- exp(lkehc)
     # Bare name is tmtime, not mtime: `mtime` is a reserved rxode2 keyword
     # (the modeled-event-time function) and cannot be used as a variable.
-    tmtime <- exp(lmtime)
+    tmtime <- exp(lt_ehc)
     fdepot <- exp(lfdepot + etalfdepot)
 
     # Number of transit compartments implied by the Savic parameterisation,

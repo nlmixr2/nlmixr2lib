@@ -468,8 +468,8 @@ surv <- as.data.frame(rxode2::rxSolve(ui_tte, ev_tte, keep = "AUC_RIF")) |>
   dplyr::mutate(group = factor(fig2_auc$group[id], levels = fig2_auc$group))
 
 # Closed-form check (same parameters on both sides: pure numerical error).
-base <- exp(th[["lbase"]]); kd <- exp(th[["lkdec"]]); ec50 <- exp(th[["lec50_auc"]])
-surv$closed <- exp(-base / kd * (1 - exp(-kd * surv$time)) * (1 - surv$AUC_RIF / (ec50 + surv$AUC_RIF)))
+haz_base <- exp(th[["lhaz_base"]]); kd <- exp(th[["lkdec"]]); ec50 <- exp(th[["lec50_auc"]])
+surv$closed <- exp(-haz_base / kd * (1 - exp(-kd * surv$time)) * (1 - surv$AUC_RIF / (ec50 + surv$AUC_RIF)))
 stopifnot(max(abs(surv$sur - surv$closed)) < 1e-6)
 
 ggplot(surv, aes(time, sur, colour = group)) +
@@ -502,7 +502,7 @@ linked <- auc2 |>
   dplyr::group_by(treatment) |>
   dplyr::summarise(
     median_auc = median(AUC_RIF),
-    mean_surv_6mo = mean(exp(-base / kd * (1 - exp(-kd * 180)) *
+    mean_surv_6mo = mean(exp(-haz_base / kd * (1 - exp(-kd * 180)) *
                                (1 - AUC_RIF / (ec50 + AUC_RIF)))),
     .groups = "drop"
   )

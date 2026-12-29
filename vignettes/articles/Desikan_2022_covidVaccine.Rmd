@@ -82,7 +82,7 @@ per-equation origin in one place.
 | `d_ag`   | 1 day^-1         | Table 1 row `d_Ag` (decay rate of free and bound antigen); `model.m` line 6 `d = param(2)` |
 | `d_ab`   | 0.1 day^-1       | Table 1 row `d_Ab` (decay rate of antibody); `model.m` line 7 `da = param(3)` |
 | `lambda_b` | 1 day^-1       | Table 1 row for max B-cell proliferation (`l` in the plain-text extraction of the table; symbol lambda in the equations); `model.m` line 8 `s = param(4)` |
-| `phi`    | 100 (scaled units s) | Table 1 row for antigen amount that half-maximally stimulates B-cell proliferation; `model.m` line 9 `phi = param(5)` |
+| `ec50_proliferation_bcell`    | 100 (scaled units s) | Table 1 row for antigen amount that half-maximally stimulates B-cell proliferation; `model.m` line 9 `phi = param(5)` |
 | `p_ab`   | 0.1 day^-1       | Table 1 row `p` (antibody production rate per unit B cell); `model.m` line 10 `p = param(6)` |
 | `d_b`    | ln(2)/47 day^-1 approx 0.01475 | Table 1 row `d_B` (B-cell decay rate; 47-day half-life anchored to Cromer et al. 2021); `model.m` line 11 `db = param(7)`; `MS_plots.m` line 14 `db = log(2)/47` |
 | `f_b`    | 0.075            | Table 1 row for fractional stimulation of B cells in secondary responses by non-homotypic antigen (paper symbol `f`); `model.m` line 12 `fb = param(8)` |
@@ -130,7 +130,7 @@ days throughout.
 | `-d_ab * Aw`                 | `(1/day) * s = s / day`. |
 | `+p_ab * Bw`                 | `(1/day) * s = s / day`. |
 | `-d_b * Bc`                  | `(1/day) * s = s / day`. |
-| `lambda_b * Bc * (Ag_sum)/(phi + Ag_sum)` | `(1/day) * s * dimensionless = s / day`. `phi` carries the same s units as the antigen sum inside the saturating dose-response. |
+| `lambda_b * Bc * (Ag_sum)/(phi + Ag_sum)` | `(1/day) * s * dimensionless = s / day`. `ec50_proliferation_bcell` carries the same s units as the antigen sum inside the saturating dose-response. |
 
 The observables `Ab_WU`, `Ab_OM`, `Ab_uniqueWU`, `Ab_uniqueOM` and
 `Ab_conserved` are all dimensionless multiplicity-weighted linear combinations
@@ -561,7 +561,7 @@ stopifnot(fig5$Fold_change[fig5$Phase == "Boost" &
   The model is presented and used as a deterministic mechanistic framework;
   the paper does not fit any parameters to per-subject longitudinal data. If a
   downstream user wishes to add IIV (e.g., to explore parameter sensitivity),
-  the natural targets are `k_bind`, `lambda_b`, `phi` and `f_b`, with all other
+  the natural targets are `k_bind`, `lambda_b`, `ec50_proliferation_bcell` and `f_b`, with all other
   values held at literature-anchored biology (antigen and antibody half-lives;
   B-cell half-life from Cromer et al. 2021).
 * **Seeding of naive precursors via one-shot dose events.** In the MATLAB

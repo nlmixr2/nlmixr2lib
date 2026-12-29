@@ -51,13 +51,7 @@ TenHagen_2021_carboxyfluorescein_qsp <- function() {
   # names the states the validation vignette doses.
   dosing <- c("cp_sys", "cpdds_sys")
 
-  paper_specific_parameters <- c(
-    "lPS",
-    "lTT",
-    "lve",
-    "VpS",
-    "VpT"
-  )
+  paper_specific_parameters <- c("lPS", "lTT", "lve", "VpS", "VpT", "lk_cp_sys_ct_sys", "lk_ct_sys_cp_sys")
 
   units <- list(
     time = "s",
@@ -162,13 +156,13 @@ TenHagen_2021_carboxyfluorescein_qsp <- function() {
     lvd <- log(8.99)
     label("Initial volume of distribution, free drug (mL)") # Table S2 VD = 8.99 mL; Table S4 8.99 +/- 0.58
 
-    lkp <- log(1.29e-3)
+    lk_cp_sys_ct_sys <- log(1.29e-3)
     label("Transport rate constant, systemic plasma -> tissue (1/s)") # Table S2 kp = 1.29e-3 1/s; Table S4 1.29 +/- 0.52 e-3
 
-    lkt <- log(0.90e-3)
+    lk_ct_sys_cp_sys <- log(0.90e-3)
     label("Transport rate constant, systemic tissue -> plasma (1/s)") # Table S2 kt = 0.90e-3 1/s; Table S4 0.90 +/- 0.22 e-3
 
-    lke <- log(0.80e-3)
+    lkel <- log(0.80e-3)
     label("Elimination rate constant, free drug (1/s)") # Table S2 ke = 0.80e-3 1/s; Table S4 0.80 +/- 0.30 e-3
 
     # Default is the 42 C fast-TSL release time; set trel = 63 s for slow-TSL.
@@ -194,9 +188,9 @@ TenHagen_2021_carboxyfluorescein_qsp <- function() {
     etalvp ~ 0.08862 # CV 30.4%
     etalve ~ 0.015943 # CV 12.7%
     etalvd ~ 0.004155 # CV 6.45%
-    etalkp ~ 0.1506 # CV 40.3%
-    etalkt ~ 0.05804 # CV 24.4%
-    etalke ~ 0.1316 # CV 37.5%
+    etalk_cp_sys_ct_sys ~ 0.1506 # CV 40.3%
+    etalk_ct_sys_cp_sys ~ 0.05804 # CV 24.4%
+    etalkel ~ 0.1316 # CV 37.5%
     etaltrel ~ 0.009474 # CV 9.76% (fTSL)
   })
 
@@ -209,9 +203,9 @@ TenHagen_2021_carboxyfluorescein_qsp <- function() {
     vp <- exp(lvp + etalvp)
     ve <- exp(lve + etalve)
     VD <- exp(lvd + etalvd)
-    kp <- exp(lkp + etalkp)
-    kt <- exp(lkt + etalkt)
-    ke <- exp(lke + etalke)
+    k_cp_sys_ct_sys <- exp(lk_cp_sys_ct_sys + etalk_cp_sys_ct_sys)
+    k_ct_sys_cp_sys <- exp(lk_ct_sys_cp_sys + etalk_ct_sys_cp_sys)
+    kel <- exp(lkel + etalkel)
     trel <- exp(ltrel + etaltrel)
 
     # ===================================================================
@@ -264,8 +258,8 @@ TenHagen_2021_carboxyfluorescein_qsp <- function() {
     # ===================================================================
     d/dt(ce_ees) <- (1 / ve) * Fp * cextr_out # Eq 12: tumour EES free drug
     d/dt(cp_sys) <- kexch * (cpt_out - cp_sys) * fdistr -
-      ke * cp_sys - kp * cp_sys + kt * ct_sys # Eq 13: systemic plasma free
-    d/dt(ct_sys) <- kp * cp_sys - kt * ct_sys # Eq 14: systemic tissue free
+      kel * cp_sys - k_cp_sys_ct_sys * cp_sys + k_ct_sys_cp_sys * ct_sys # Eq 13: systemic plasma free
+    d/dt(ct_sys) <- k_cp_sys_ct_sys * cp_sys - k_ct_sys_cp_sys * ct_sys # Eq 14: systemic tissue free
     d/dt(cpdds_sys) <- kexch * (cpdds_out - cpdds_sys) # Eq 15: systemic encapsulated
 
     # Outputs exposed for validation: tumour EES and tumour-plasma-outlet free

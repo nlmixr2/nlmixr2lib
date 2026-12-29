@@ -246,7 +246,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
 
     # --- 1-CEO metabolism, mouse (Table 1) ----------------------------------
     vmaxc1 <- fixed(10.65); label("1-CEO hydrolysis Vmax, liver (mg/h/kg^0.75)") # Table 1, VMAXC1
-    km1 <- fixed(1.9); label("1-CEO hydrolysis Km, liver (mg/L)") # Table 1, KM1
+    km_hydrolysis_liver_ceo1 <- fixed(1.9); label("1-CEO hydrolysis Km, liver (mg/L)") # Table 1, KM1
     vmaxclu1 <- fixed(0.64); label("1-CEO hydrolysis Vmax, lung (mg/h/kg^0.75)") # Table 1, VMAXCLU1
     kmlu1 <- fixed(4.6); label("1-CEO hydrolysis Km, lung (mg/L)") # Table 1, KMLU1
     vmaxc1o <- fixed(2.25); label("1-CEO oxidation Vmax, liver, mouse only (mg/h/kg^0.75)") # Table 1, VMAXC1O
@@ -384,7 +384,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     clu1 <- (a_ceo1_lung_epi + a_ceo1_lung) / vlu
 
     # 1-CEO hydrolysis (both species) and oxidation to diepoxide (mouse only)
-    ram1 <- vmax1 * cvl1 / (km1 + cvl1)
+    ram1 <- vmax1 * cvl1 / (km_hydrolysis_liver_ceo1 + cvl1)
     ramlu1 <- vmaxlu1 * cvlu1 / (kmlu1 + cvlu1)
     ram1o <- vmax1o * cvl1 / (km1o + cvl1)
     ramlu1o <- vmaxlu1o * cvlu1 / (km1o + cvlu1)

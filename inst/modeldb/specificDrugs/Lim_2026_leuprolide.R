@@ -207,7 +207,7 @@ Lim_2026_leuprolide <- function() {
     label("Immediate first-order absorption rate constant Ka1 out of depot (1/day)")
     # Table 2: Ka1 = 0.441 1/day (%RSE 7.81; bootstrap median 0.438, 5th-95th 0.414-0.464)
 
-    lka2 <- log(0.00879)
+    lka_depot2 <- log(0.00879)
     label("Delayed first-order absorption rate constant Ka2 out of depot2 (1/day)")
     # Table 2: Ka2 = 0.00879 1/day (%RSE 29.6; bootstrap median 0.00892, 5th-95th 0.00424-0.0196)
 
@@ -251,7 +251,7 @@ Lim_2026_leuprolide <- function() {
     etalka ~ 0.0217
     # Table 2: IIV Ka1 = 0.0217 (%RSE 39.0) [shrinkage 21.2%]
 
-    etalka2 ~ 0.432
+    etalka_depot2 ~ 0.432
     # Table 2: IIV Ka2 = 0.432 (%RSE 43.7) [shrinkage 19.3%]
 
     etalmtt ~ 0.0763
@@ -279,7 +279,7 @@ Lim_2026_leuprolide <- function() {
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
     ka <- exp(lka + etalka)
-    ka2 <- exp(lka2 + etalka2)
+    ka_depot2 <- exp(lka_depot2 + etalka_depot2)
     mtt <- exp(lmtt + etalmtt)
     ntr <- exp(lntr)
 
@@ -316,8 +316,8 @@ Lim_2026_leuprolide <- function() {
     # ---------------- ODE system --------------------------------------------
     # Differential equations (1), (2) and (3) of the Results section.
     d/dt(depot) <- -ka * depot
-    d/dt(depot2) <- transit_in - ka2 * depot2
-    d/dt(central) <- ka * depot + ka2 * depot2 - kel * central
+    d/dt(depot2) <- transit_in - ka_depot2 * depot2
+    d/dt(central) <- ka * depot + ka_depot2 * depot2 - kel * central
 
     # Fig. 1: F1 = fraction of dose absorbed via the immediate first-order
     # process = FRAC. The delayed fraction F2 enters through transit_in above.

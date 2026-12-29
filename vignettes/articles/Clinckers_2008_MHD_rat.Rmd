@@ -350,13 +350,13 @@ quantitative claims are (Results, "Population PK model selection"):
 # Assumptions and deviations
 
 * **Rate-constant parameterisation preserved from the source.** The Clinckers
-  2008 NONMEM ADVAN6 model parameterises in rate constants (`k`, `k23`, `k32`)
+  2008 NONMEM ADVAN6 model parameterises in rate constants (`k`, `k_central_effect`, `k_effect_central`)
   rather than the nlmixr2lib-canonical CL / Q parameterisation. Because the
   biophase distribution has asymmetric inter-compartmental rates
   (`k23 != k32`) and three condition-specific biophase volumes
   (`V3a`, `V3b`, `V3c`), there is no single equivalent `Q` that captures the
-  paper's structure. The non-canonical log-parameter names (`lkel`, `lk23`,
-  `lk32`, `lv3a`, `lv3b`, `lv3c`, `lalag`, `lfr`, `ld2`) reproduce the
+  paper's structure. The non-canonical log-parameter names (`lkel`, `lk_central_effect`,
+  `lk_effect_central`, `lv3a`, `lv3b`, `lv3c`, `lalag`, `lfr`, `ld2`) reproduce the
   paper's THETA values 1:1 at the cost of `checkModelConventions()` flagging
   them as outside the canonical `lcl` / `lq` / `lvp` set.
 

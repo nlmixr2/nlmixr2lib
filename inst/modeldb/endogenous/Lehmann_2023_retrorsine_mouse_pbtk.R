@@ -181,7 +181,7 @@ Lehmann_2023_retrorsine_mouse_pbtk <- function() {
     "kliv_intuvi",
     "kliv_vasvi",
     "kmliv",
-    "kper",
+    "k_peritoneum_liver_vi",
     "lambda1_dna",
     "lambda2_dna",
     "lambda_gsh",
@@ -371,7 +371,7 @@ Lehmann_2023_retrorsine_mouse_pbtk <- function() {
     label("Intestinal fraction absorbed (unitless)") # Table S1 Fa; Caco-2 permeability assay (Eq. S35)
     kagut <- fixed(0.910)
     label("Intestinal absorption rate constant (1/h)") # Table S1 ka; MLE [0.581, 3.51]
-    kper <- fixed(166)
+    k_peritoneum_liver_vi <- fixed(166)
     label("Peritoneal absorption rate constant (1/h)") # Table S1 kper; fixed, t1/2 = 15 sec
   })
 
@@ -422,7 +422,7 @@ Lehmann_2023_retrorsine_mouse_pbtk <- function() {
     # the S10 influx is kper * peritoneum (the amount leaving the
     # peritoneum, by mass balance with S1); the printed 'kper * Vper'
     # factor is an undefined-symbol typo (see vignette Errata).
-    d/dt(peritoneum) <- -kper * peritoneum
+    d/dt(peritoneum) <- -k_peritoneum_liver_vi * peritoneum
     # Gut lumen (oral site, Eq. S2).
     d/dt(gutlumen) <- -kagut * fa * gutlumen
     # Venous blood (i.v. site, Eq. S3): tissue returns + liver outflow -
@@ -454,7 +454,7 @@ Lehmann_2023_retrorsine_mouse_pbtk <- function() {
     # Liver vascular/interstitial space (Eq. S10): peritoneal absorption,
     # arterial + splenic + gut (portal) inflow, lumped-space outflow,
     # active+passive uptake into cells, active+passive efflux from cells.
-    d/dt(liver_vi) <- kper * peritoneum +
+    d/dt(liver_vi) <- k_peritoneum_liver_vi * peritoneum +
       (q_liver - q_spleen - q_gut) * c_art +
       q_spleen * c_spl / kp_spleen + q_gut * c_gut / kp_gut -
       q_liver * kliv_vasvi * c_liv_vi -

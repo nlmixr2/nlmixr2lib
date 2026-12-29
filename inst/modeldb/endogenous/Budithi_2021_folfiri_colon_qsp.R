@@ -129,7 +129,7 @@ Budithi_2021_folfiri_colon_qsp <- function() {
     "del_Gb",
     "A_Tn",
     "A_Dn",
-    "M0",
+    "carrying_capacity_macrophage",
     "carrying_capacity_cancer",
     "alp_TnTh",
     "alp_TnTc",
@@ -449,7 +449,7 @@ Budithi_2021_folfiri_colon_qsp <- function() {
     label("naive T-cell source rate (1/day)")
     A_Dn <- fixed(1.026387849)
     label("naive dendritic-cell source rate (1/day)")
-    M0 <- fixed(1.780300648)
+    carrying_capacity_macrophage <- fixed(1.780300648)
     label("total macrophage capacity (unitless)")
     carrying_capacity_cancer <- fixed(2)
     label("cancer-cell carrying capacity (unitless)")
@@ -526,7 +526,7 @@ Budithi_2021_folfiri_colon_qsp <- function() {
     d/dt(D) <- Dn * (lam_DC * C + lam_DH * H) - D * (del_D + del_DC * C + del_DH * H)
 
     # Macrophages (Eq A7): logistic toward capacity M0.
-    d/dt(M) <- -del_M * M + (M0 - M) * (lam_MTh * Th + lam_Mmu2 * mu2 + lam_MIg * Ig)
+    d/dt(M) <- -del_M * M + (carrying_capacity_macrophage - M) * (lam_MTh * Th + lam_Mmu2 * mu2 + lam_MIg * Ig)
 
     # Cancer (Eq A8 / 15) and necrotic cells (Eq A9 / 16). The bracketed
     # cancer death rate is shared by both equations: baseline apoptosis,

@@ -39,7 +39,7 @@ Lyauk_2021_degarelix_ipss_cv <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lthalfrec")
+  paper_specific_parameters <- c("lthalf_placebo")
 
   population <- list(
     species = "human",
@@ -60,7 +60,7 @@ Lyauk_2021_degarelix_ipss_cv <- function() {
     label("Baseline IPSS (unitless)") # Table I IPSS-A 'Baseline' = 19 (RSE 1.2%)
     pmax <- -3.82
     label("Maximal placebo effect (unitless)") # Table I IPSS-A 'Asymptote' = -3.82 (RSE 11.7%)
-    lthalfrec <- log(13.6)
+    lthalf_placebo <- log(13.6)
     label("Half-life to reach the maximal placebo effect, Tprog (day)") # Table I IPSS-A 'Progression half-life' = 13.6 (RSE 22.4%)
     slope_placebo <- fixed(0)
     label("Typical linear drift of the IPSS; IPSS points per day (1/day)") # Table I IPSS-A has no Drift fixed effect, only its IIV; the BI code of the same model family has 'SLPREL=ETA(3)'
@@ -78,7 +78,7 @@ Lyauk_2021_degarelix_ipss_cv <- function() {
     # score points/day.
     etalrbase ~ 0.0361 # Table I IPSS-A IIV 'Baseline' = 19% -> 0.19^2
     etapmax + etaslope_placebo ~ c(1.420864, 0.012180, 0.000676) # Table I IPSS-A IIV 'Asymptote' = 119.2% (1.192^2), 'Drift' = 2.6% (0.026^2), 'Asymptote-Drift correlation' = 39.3% (0.393 * 1.192 * 0.026)
-    etalthalfrec ~ 0.226576 # Table I IPSS-A IIV 'Progression half-life' = 47.6% -> 0.476^2
+    etalthalf_placebo ~ 0.226576 # Table I IPSS-A IIV 'Progression half-life' = 47.6% -> 0.476^2
   })
 
   model({
@@ -89,7 +89,7 @@ Lyauk_2021_degarelix_ipss_cv <- function() {
     # reports (-39.0%).
     rbase_i <- exp(lrbase + etalrbase)
     pmax_i <- pmax * (1 + etapmax)
-    thalfrec <- exp(lthalfrec + etalthalfrec)
+    thalf_placebo <- exp(lthalf_placebo + etalthalf_placebo)
     drift <- slope_placebo + etaslope_placebo
 
     # Offset drug effect for every post-dose record of a degarelix-arm subject
@@ -97,7 +97,7 @@ Lyauk_2021_degarelix_ipss_cv <- function() {
     if (ON_TREATMENT == 1 && t > 0) drug <- cov_on_treatment_ipss
 
     # Time in days since the dose
-    ipss <- rbase_i + pmax_i * (1 - exp(-log(2) / thalfrec * t)) + drift * t + drug
+    ipss <- rbase_i + pmax_i * (1 - exp(-log(2) / thalf_placebo * t)) + drift * t + drug
     ipss ~ add(addSd) + prop(propSd)
   })
 }

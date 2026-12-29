@@ -36,7 +36,7 @@ Savic_2010_warfarin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("alpha2")
+  paper_specific_parameters <- c("logitstep_ge1")
 
   compartmentData <- list(
     depot = list(analyte = "warfarin", units = "mg", specimen = "administration site", verified = FALSE),
@@ -105,7 +105,7 @@ Savic_2010_warfarin <- function() {
     # (omega2_alpha1 = 8.74; linear-scale variance).
     # ============================================================
     alpha1 <- -10.5       ; label("Cumulative-logit intercept for P(Y >= 2) (unitless)")                                       # Fig. 4: alpha1 = -10.5 (RSE 15%)
-    alpha2 <- 5.41        ; label("Increment from intercept for P(Y >= 2) to intercept for P(Y >= 1); positive (unitless)")    # Fig. 4: alpha2 = 5.41 (RSE 17%)
+    logitstep_ge1 <- 5.41        ; label("Increment from intercept for P(Y >= 2) to intercept for P(Y >= 1); positive (unitless)")    # Fig. 4: alpha2 = 5.41 (RSE 17%)
     beta   <- 4.5         ; label("PD slope of cumulative logit on Ce (1/(mg/L))")                                              # Fig. 4: beta = 4.5 (RSE 12%)
 
     # ============================================================
@@ -187,7 +187,7 @@ Savic_2010_warfarin <- function() {
     Ce <- effect  / vc
 
     P_ge2 <- expit(alpha1_ind + beta * Ce)
-    P_ge1 <- expit(alpha1_ind + alpha2 + beta * Ce)
+    P_ge1 <- expit(alpha1_ind + logitstep_ge1 + beta * Ce)
     P_eq0 <- 1.0 - P_ge1
     P_eq1 <- P_ge1 - P_ge2
     P_eq2 <- P_ge2

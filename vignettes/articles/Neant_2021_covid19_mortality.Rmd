@@ -65,7 +65,7 @@ effect SDs are on the log scale; the packaged variances are their squares.
 | `pT0` production x target density (virions/mL/day) | 1.48e11 (26.8) | 1.82 | Table 2, Final model |
 | `delta` baseline infected-cell loss (1/day) | 0.33 (30.0) | 0.93 | Table 2, Final model |
 | `phi` immune clearance, < 65 / >= 65 y (1/day) | 0.92 (8.67) / 0.65 (23.3) | 0.20 (shared) | Table 2, Final model |
-| `theta` half-max immune level (unitless) | 70 (80.8) | - | Table 2, Final model |
+| `ec50_kill_effector` half-max immune level (unitless) | 70 (80.8) | - | Table 2, Final model |
 | `Tinf` infection-to-symptom time (day) | 4.8 (3.2) | 0.12 | Table 2, Final model |
 | `sigma` additive error, log10 viral load | 1.49 (4.0) | - | Table 2, Final model |
 | OS HR, male gender | 2.55 (25.2) | - | Table 2, Final model |
@@ -82,7 +82,7 @@ effect SDs are on the log scale; the packaged variances are their squares.
 | `d/dt(virus_ni) = (1-mu)*p*infected - c*virus_ni` | - | Equation 2 |
 | `d/dt(immune) = infected - df*immune` | - | Equation 3 |
 | `hazard = lambda * exp(sum gamma_j z_j + nu*log10 V)` | - | Methods, joint survival model |
-| `k`, `c`, `df`, `mu` | 4, 10, 0.4 /day; 1e-4 | Methods; Fig. S7 reference model (k, c) |
+| `k_eclipse_infected`, `c`, `df`, `f_virus_infectious` | 4, 10, 0.4 /day; 1e-4 | Methods; Fig. S7 reference model (k, c) |
 | `T0`, `infected(0)` | 1.33e5 cells/mL; 1/30 cells/mL | Methods, assumptions / initial conditions |
 
 # Typical trajectories and structural validation
@@ -340,8 +340,8 @@ encoded hazard ratios, as above.
   unchanged.
 * **Fixed constants.** `k = 4 /day`, `c = 10 /day`, `df = 0.4 /day` and
   `mu = 1e-4` were fixed for identifiability (Methods; the reference values of
-  `k` and `c` are read from the Fig. S7 sensitivity-analysis caption). The fit
-  was stable across `k` in 3-5 /day and `c` in 5-20 /day (SI Fig. S7).
+  `k_eclipse_infected` and `c` are read from the Fig. S7 sensitivity-analysis caption). The fit
+  was stable across `k_eclipse_infected` in 3-5 /day and `c` in 5-20 /day (SI Fig. S7).
 * **New covariate canonical `DIS_PULM_CHRONIC`.** The ISARIC comorbidity
   "chronic pulmonary disease (not asthma)" is broader than COPD (`DIS_COPD`);
   the maintainers registered `DIS_PULM_CHRONIC` for this general concept.

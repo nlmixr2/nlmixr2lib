@@ -73,7 +73,7 @@ Kowalski_2008_valdecoxib_painrelief <- function() {
 
   paper_specific_parameters <- c(
     "chi_time",
-    "ltslope_placebo"
+    "ltlag_slope_placebo"
   )
 
   population <- list(
@@ -114,7 +114,7 @@ Kowalski_2008_valdecoxib_painrelief <- function() {
     label("Rate constant of the placebo-time effect, gamma (1/h)") # Table 1 Model IIA: gamma = 0.579 1/h (RSE 6.7%)
     slope_placebo <- 0.143
     label("Linear placebo-time slope of logit P(PR >= m) after tau, theta_3 (1/h)") # Table 1 Model IIA: theta_3 = 0.143 (RSE 15.4%)
-    ltslope_placebo <- log(13.2)
+    ltlag_slope_placebo <- log(13.2)
     label("Time at which the linear placebo-time term starts, tau (h)") # Table 1 Model IIA: tau = 13.2 h (RSE 9.1%)
 
     lemax <- log(5.71)
@@ -142,12 +142,12 @@ Kowalski_2008_valdecoxib_painrelief <- function() {
     ec50_ibuprofen <- exp(lec50_ibuprofen)
     ec50_sc75416 <- exp(lec50_sc75416)
     kplacebo <- exp(lkplacebo)
-    tslope_placebo <- exp(ltslope_placebo)
+    tlag_slope_placebo <- exp(ltlag_slope_placebo)
 
     # Equation (3): placebo-time effect with the linear term (t - tau)+.
     t_after_tau <- 0
-    if (t > tslope_placebo) {
-      t_after_tau <- t - tslope_placebo
+    if (t > tlag_slope_placebo) {
+      t_after_tau <- t - tlag_slope_placebo
     }
     placebo <- logit_placebo * (1 - exp(-kplacebo * t)) + slope_placebo * t_after_tau
 

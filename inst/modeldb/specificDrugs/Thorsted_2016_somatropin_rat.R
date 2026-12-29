@@ -112,8 +112,8 @@ Thorsted_2016_somatropin_rat <- function() {
     lvc     <- log(0.0069);   label("Central volume of distribution Vc at 0.1 kg rat (L)") # Table 2
     lq      <- log(0.0101);   label("Inter-compartmental clearance Q at 0.1 kg rat (L/h)") # Table 2
     lvp     <- log(0.0081);   label("Peripheral volume of distribution Vp at 0.1 kg rat (L)") # Table 2
-    lka1    <- log(3.02);     label("First-order SC absorption rate ka1; direct path (1/h)") # Table 2
-    lka2    <- log(1.22);     label("First-order SC absorption rate ka2; delayed via transit (1/h)") # Table 2
+    lka    <- log(3.02);     label("First-order SC absorption rate ka1; direct path (1/h)") # Table 2
+    lka_depot2    <- log(1.22);     label("First-order SC absorption rate ka2; delayed via transit (1/h)") # Table 2
     lfdepot <- log(0.0316);   label("Bioavailability F1 through ka1 SC path (fraction)")   # Table 2
     lfdepot2 <- log(0.833);   label("Bioavailability F2 through ka2 SC path (fraction)")   # Table 2
 
@@ -144,7 +144,7 @@ Thorsted_2016_somatropin_rat <- function() {
     # CL 11.6% CV -> 0.01337; Vp 18.4% CV -> 0.03330; cov -> -0.01199.
     etalcl + etalvp ~ c(0.01337,
                         -0.01199, 0.03330)                                                  # Table 2 IIV CL 11.6% CV, Vp 18.4% CV, correlation -0.568
-    etalka2  ~ log(1 + 0.093^2)  # Table 2 IIV ka2 9.3% CV
+    etalka_depot2  ~ log(1 + 0.093^2)  # Table 2 IIV ka2 9.3% CV
     etalrbase   ~ log(1 + 0.17^2)  # Table 2 IIV R0 17.0% CV
     etalwtbase ~ log(1 + 0.052^2)  # Table 2 IIV WT_BASE 5.2% CV
 
@@ -166,8 +166,8 @@ Thorsted_2016_somatropin_rat <- function() {
     vc   <- exp(lvc)            * wt_norm^cov_wt_vc
     q    <- exp(lq)             * wt_norm^cov_wt_cl
     vp   <- exp(lvp   + etalvp) * wt_norm^cov_wt_vc
-    ka1  <- exp(lka1)           * wt_norm^cov_wt_ka
-    ka2  <- exp(lka2  + etalka2)* wt_norm^cov_wt_ka
+    ka  <- exp(lka)           * wt_norm^cov_wt_ka
+    ka_depot2  <- exp(lka_depot2  + etalka_depot2)* wt_norm^cov_wt_ka
     fdepot  <- exp(lfdepot)
     fdepot2 <- exp(lfdepot2)
 
@@ -191,10 +191,10 @@ Thorsted_2016_somatropin_rat <- function() {
     # Concentration Cc has units ug/L = ng/mL.
     Cc <- central / vc
 
-    d/dt(depot)       <- -ka1 * depot
-    d/dt(depot2)      <- -ka2 * depot2
-    d/dt(transit1)    <-  ka2 * depot2 - ka2 * transit1
-    d/dt(central)     <-  ka1 * depot + ka2 * transit1 -
+    d/dt(depot)       <- -ka * depot
+    d/dt(depot2)      <- -ka_depot2 * depot2
+    d/dt(transit1)    <-  ka_depot2 * depot2 - ka_depot2 * transit1
+    d/dt(central)     <-  ka * depot + ka_depot2 * transit1 -
                           kel * central - k12 * central + k21 * peripheral1 -
                           (vmax * Cc) / (km + Cc)
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1

@@ -52,7 +52,7 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     "ec50r0",
     "ec50s0",
     "kcap",
-    "sigma",
+    "k_evolution_utrait",
     "vss_target"
   )
 
@@ -139,7 +139,7 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     kgrow_susceptible     <- fixed(1.45)  ; label("Intrinsic growth rate of susceptible strain (1/h)") # Fig. 2b caption rS = 1.45; Table 1 range [0.4, 1.5], labelled 1/day
     kgrow_resistant     <- fixed(0.67)  ; label("Intrinsic growth rate of resistant strain (1/h)")   # Fig. 2b caption rR = 0.67; Table 1 range [0.1, 0.7], labelled 1/day
     ku     <- fixed(0.87)  ; label("Pharmacodynamic sensitivity of EC50 to trait (unitless)") # Fig. 2b caption ku = 0.87; Table 1 range [0.2, 1.0]
-    sigma  <- fixed(0.29)  ; label("Evolutionary rate of the resistance trait (1/h)")   # Fig. 2b caption sigma = 0.29; Table 1 range [0.05, 0.3], labelled 1/day
+    k_evolution_utrait  <- fixed(0.29)  ; label("Evolutionary rate of the resistance trait (1/h)")   # Fig. 2b caption sigma = 0.29; Table 1 range [0.05, 0.3], labelled 1/day
     kdeath <- fixed(0.14)  ; label("Natural death rate of both strains (1/h)")          # Fig. 2b caption d = 0.14; Table 1 range [0.05, 0.18], labelled 1/day; named kdeath (not 'd') to avoid the d/dt() parser
 
     # --- Fixed structural eco-evolutionary constants (deposited code) ----
@@ -209,7 +209,7 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     #    killed by a saturable (Emax) amikacin effect, the resistant strain
     #    against its trait-raised effective EC50 (ECr) and a growth cost.
     # ===================================================================
-    d/dt(utrait) <- sigma * (
+    d/dt(utrait) <- k_evolution_utrait * (
       -kgrow_resistant * cost * exp(-cost * utrait) * (1 - (nr + ars * ns) / kcap) +
         emax * Cf * ec50r0 * ku * exp(ku * utrait) / ((ECr + Cf)^2)
     )

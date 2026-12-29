@@ -56,8 +56,8 @@ Mann_2022_respiratory_physiology <- function() {
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
-    "p2",
-    "w_baseline"
+    "pow_wakefulness_metabolism",
+    "rbase_wakefulness_drive"
   )
 
   compartmentData <- list(
@@ -263,13 +263,13 @@ Mann_2022_respiratory_physiology <- function() {
     label("Wakefulness-drive sensitivity exponent P3 in opioid-naive subjects (unitless)")   # FDA simulateToGetOD_IM.R line 189: P3 = 0.9 (naive)
     p3_chronic  <- fixed(1.323)
     label("Wakefulness-drive sensitivity exponent P3 in chronic opioid users (unitless)")    # FDA simulateToGetOD_IM.R line 191: P3 = 0.9 * 1.47 = 1.323 (chronic)
-    p2          <- fixed(0.06319)
+    pow_wakefulness_metabolism          <- fixed(0.06319)
     label("Metabolism scaling exponent P2; both patient types (unitless)")                   # FDA simulateToGetOD_IM.R line 186: P2 = 0.06319
 
     # ===== Wakefulness drive (Magosso / Ursino) =====
     wmax_drive  <- fixed(6.62)
     label("Maximum wakefulness drive Wmax (L/min)")                                          # FDA delaypars.R: Wmax = 6.62
-    w_baseline  <- fixed(6.62)
+    rbase_wakefulness_drive  <- fixed(6.62)
     label("Baseline wakefulness drive W (L/min)")                                            # FDA delaypars.R: W = 6.62
     # NOTE: FDA delaypars.R defines Bmax = 0.66 (dead-space-corrected
     # alveolar fraction) used internally as Venti_engine = totalVent *
@@ -454,14 +454,14 @@ Mann_2022_respiratory_physiology <- function() {
     # to NaN when CAR_OPIOID is identically zero during initial conditions.
 
     # Residual fraction of wakefulness drive after opioid suppression
-    fracw <- (w_baseline - kf) / 6.62
+    fracw <- (rbase_wakefulness_drive - kf) / 6.62
     # Clamp non-negative (matches FDA delaymymod.c lines 276-278)
     fracw_pos <- (fracw > 0) * fracw
 
     # ===== Metabolic rate scaling by residual wakefulness =====
     # FDA delaymymod.c lines 279-294: M_real = M_baseline * fracw^P2, with
     # lower clamp at M_baseline * fL and upper clamp at M_baseline * fN.
-    metab_scale <- (fracw_pos)^p2
+    metab_scale <- (fracw_pos)^pow_wakefulness_metabolism
     metab_scale_co2 <- (metab_scale < fl_minfrac) * fl_minfrac +
                        (metab_scale >= fl_minfrac) * metab_scale
     # O2 clamp: FDA delaymymod.c lines 289-294: if M_B_o2_real >=
@@ -629,7 +629,7 @@ Mann_2022_respiratory_physiology <- function() {
     chemoreflex_drive_raw <- alpha_h_effective * dp_state + dc_state
     chemoreflex_drive <- (chemoreflex_drive_raw > 0) * chemoreflex_drive_raw
     # Total ventilation (L/min) = residual wakefulness + chemoreflex
-    total_drive <- (w_baseline - kf) + chemoreflex_drive
+    total_drive <- (rbase_wakefulness_drive - kf) + chemoreflex_drive
     venti <- (total_drive > 0) * total_drive
 
     # ===== Cardiac arrest tripwire dynamics (FDA patientWrapper.R scheme) =====

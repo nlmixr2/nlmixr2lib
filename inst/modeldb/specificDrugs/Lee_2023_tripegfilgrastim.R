@@ -39,8 +39,8 @@ Lee_2023_tripegfilgrastim <- function() {
   paper_specific_parameters <- c(
     "lfsc",
     "lgam",
-    "lkc",
-    "lksc",
+    "lk_elimination_circ",
+    "lka",
     "lstm1",
     "lstm2"
   )
@@ -266,8 +266,8 @@ Lee_2023_tripegfilgrastim <- function() {
     # -----------------------------------------------------------------
     lfsc      <- fixed(log(1))                ; label("Log FSC; subcutaneous bioavailability (fraction)")                                          # Lee 2023 Table 2 (Fsc = 1, no RSE reported) and Results 'Population PK-PD model' ('The bioavailability after subcutaneous administration of tripegfilgrastim was fixed to 1')
 
-    lksc      <- log(0.027)                   ; label("Log KSC (first-order SC absorption rate) at AGE 18.5 y (1/h)")                                  # Lee 2023 Table 2 (Ksc = 0.027, RSE 6.1%)
-    cov_age_ksc <- -0.97                        ; label("Exponent of the power relationship between AGE / 18.5 y and KSC (unitless)")                               # Lee 2023 Table 2 (Age effect - beta_Ksc = -0.97, RSE 13.4%) and Equation 7
+    lka      <- log(0.027)                   ; label("Log KSC (first-order SC absorption rate) at AGE 18.5 y (1/h)")                                  # Lee 2023 Table 2 (Ksc = 0.027, RSE 6.1%)
+    cov_age_ka <- -0.97                        ; label("Exponent of the power relationship between AGE / 18.5 y and KSC (unitless)")                               # Lee 2023 Table 2 (Age effect - beta_Ksc = -0.97, RSE 13.4%) and Equation 7
 
     lvd       <- log(12.7)                    ; label("Log VD/F (apparent volume of distribution) -- pediatric-patient reference (L)")                 # Lee 2023 Table 2 (Vd/F pediatric patients = 12.7 L, RSE 9.2%)
     cov_hv_vd   <- log(4.7 / 12.7)              ; label("Log shift on VD/F for healthy adults; VD healthy / VD pediatric (unitless)")                              # Lee 2023 Table 2 (Vd/F healthy adults = 4.7 L, RSE 9.2%) and Equation 4
@@ -283,11 +283,11 @@ Lee_2023_tripegfilgrastim <- function() {
     # -----------------------------------------------------------------
     # Granulopoiesis parameters.
     # -----------------------------------------------------------------
-    lkp       <- log(0.083)                   ; label("Log KP (G-CSF receptor production rate) at NEUT 0 (ug/L/h)")                                    # Lee 2023 Table 2 (Kp = 0.083, RSE 14.4%)
-    cov_neut_kp <- 0.56                         ; label("Coefficient of the exponential relationship between NEUT / 2106 cells/uL and KP (unitless)")               # Lee 2023 Table 2 (Baseline ANC effect - beta_Kp = 0.56, RSE 13.1%) and Equation 8
+    lkin_precursor1       <- log(0.083)                   ; label("Log KP (G-CSF receptor production rate) at NEUT 0 (ug/L/h)")                                    # Lee 2023 Table 2 (Kp = 0.083, RSE 14.4%)
+    cov_neut_kin_precursor1 <- 0.56                         ; label("Coefficient of the exponential relationship between NEUT / 2106 cells/uL and KP (unitless)")               # Lee 2023 Table 2 (Baseline ANC effect - beta_Kp = 0.56, RSE 13.1%) and Equation 8
 
     lktr      <- fixed(log(0.033))            ; label("Log KTR (bone-marrow receptor transit rate); the literature value (1/h)")            # Lee 2023 Table 2 (Ktr = 0.033, no RSE reported) and Methods 'Population PK-PD model development' ('The transit rate between the receptor compartments in the bone marrow was fixed to a literature value of 0.033 h-1, as 5 days have been reported for the maturation and migration of neutrophils'); note 4 transits / 120 h = 0.0333
-    lkc       <- fixed(log(0.1155))           ; label("Log KC (elimination rate of neutrophils from blood into tissues) (1/h)")               # Lee 2023 Appendix S1 Monolix code comment ('KC ... (fixed to 0.1155 h-1)'); Methods reports 0.116 h-1 and Table 2 rounds to 0.12; 0.1155 = ln(2)/6 h for the stated 6-hour blood half-life
+    lk_elimination_circ       <- fixed(log(0.1155))           ; label("Log KC (elimination rate of neutrophils from blood into tissues) (1/h)")               # Lee 2023 Appendix S1 Monolix code comment ('KC ... (fixed to 0.1155 h-1)'); Methods reports 0.116 h-1 and Table 2 rounds to 0.12; 0.1155 = ln(2)/6 h for the stated 6-hour blood half-life
     lsr       <- log(0.54)                    ; label("Log SR (scaling factor between receptor concentration and ANC) (g/10^9 cells)")             # Lee 2023 Table 2 (Scale = 0.54, RSE 8.5%)
 
     lstm1     <- log(14.4)                    ; label("Log STM1; stimulation of the G-CSF receptor production rate (not stated)")                                  # Lee 2023 Table 2 (STM1 = 14.4, RSE 13.5%)
@@ -322,10 +322,10 @@ Lee_2023_tripegfilgrastim <- function() {
     # sqrt(exp(0.57^2) - 1) = 0.626. ini() takes variances, so each entry
     # is omega^2.
     # -----------------------------------------------------------------
-    etalksc       ~ 0.39^2                                                                                                                            # Lee 2023 Table 2 (Omega Ksc = 0.39, RSE 12.8%)
+    etalka       ~ 0.39^2                                                                                                                            # Lee 2023 Table 2 (Omega Ksc = 0.39, RSE 12.8%)
     etalvd        ~ 0.39^2                                                                                                                            # Lee 2023 Table 2 (Omega Vd/F = 0.39, RSE 15.1%)
     etalcld       ~ 0.5^2                                                                                                                             # Lee 2023 Table 2 (Omega CL/F = 0.5, RSE 15%)
-    etalkp        ~ 0.17^2                                                                                                                            # Lee 2023 Table 2 (Omega Kp = 0.17, RSE 41.8%)
+    etalkin_precursor1        ~ 0.17^2                                                                                                                            # Lee 2023 Table 2 (Omega Kp = 0.17, RSE 41.8%)
     etalkd        ~ 1.3^2                                                                                                                             # Lee 2023 Table 2 (Omega Kd = 1.3, RSE 12.5%)
     etalstm1      ~ 0.67^2                                                                                                                            # Lee 2023 Table 2 (Omega STM1 = 0.67, RSE 18.3%)
     etalstm2      ~ 0.11^2                                                                                                                            # Lee 2023 Table 2 (Omega STM2 = 0.11, RSE 34.6%)
@@ -353,7 +353,7 @@ Lee_2023_tripegfilgrastim <- function() {
     # NEUT exponential effect, and VD / KD the DIS_HEALTHY shift.
     # -----------------------------------------------------------------
     fsc      <- exp(lfsc)
-    ksc      <- exp(lksc + etalksc) * (AGE / 18.5) ^ cov_age_ksc
+    ka      <- exp(lka + etalka) * (AGE / 18.5) ^ cov_age_ka
     vd       <- exp(lvd + cov_hv_vd * DIS_HEALTHY + etalvd)
     cld      <- exp(lcld + etalcld)
     kd       <- exp(lkd + cov_hv_kd * DIS_HEALTHY + etalkd)
@@ -361,9 +361,9 @@ Lee_2023_tripegfilgrastim <- function() {
 
     # Equation 8 normalises baseline ANC as a ratio inside the exponent
     # (NEUT / 2106), not as a centred deviation.
-    kp       <- exp(lkp + etalkp) * exp(cov_neut_kp * (NEUT / 2106))
+    kin_precursor1       <- exp(lkin_precursor1 + etalkin_precursor1) * exp(cov_neut_kin_precursor1 * (NEUT / 2106))
     ktr      <- exp(lktr)
-    kc       <- exp(lkc)
+    k_elimination_circ       <- exp(lk_elimination_circ)
     sr       <- exp(lsr)
     stm1     <- exp(lstm1 + etalstm1)
     stm2     <- exp(lstm2 + etalstm2)
@@ -422,7 +422,7 @@ Lee_2023_tripegfilgrastim <- function() {
     # ANC negative feedback FB = (RB0 / RB)^GAM, where RB0 = KP / KC is
     # the individual's own circulating-receptor baseline.
     # -----------------------------------------------------------------
-    circ0    <- kp / kc
+    circ0    <- kin_precursor1 / k_elimination_circ
     fb       <- (circ0 / circ) ^ gam
 
     # -----------------------------------------------------------------
@@ -437,14 +437,14 @@ Lee_2023_tripegfilgrastim <- function() {
     #   circ                   : RB, circulating blood receptors (ug/L)
     #   depot_kpd_chemotherapy : CHM, KPD chemotherapy amount (mg)
     # -----------------------------------------------------------------
-    d/dt(depot)                  <- -ksc * depot
-    d/dt(central)                <-  ksc * depot - ke_drug * (fdc * vd) - kint * (rdc * vd)
+    d/dt(depot)                  <- -ka * depot
+    d/dt(central)                <-  ka * depot - ke_drug * (fdc * vd) - kint * (rdc * vd)
     d/dt(endogenous_gcsf)        <-  kin_endo - kel_endo * (fec * vd) - kint * (rec * vd)
-    d/dt(precursor1)             <-  kp * st1 * fb            - ktr * st2 * precursor1
+    d/dt(precursor1)             <-  kin_precursor1 * st1 * fb            - ktr * st2 * precursor1
     d/dt(precursor2)             <-  ktr * st2 * precursor1   - (ktr * st2 + stm_chem) * precursor2
     d/dt(precursor3)             <-  ktr * st2 * precursor2   - ktr * st2 * precursor3
     d/dt(precursor4)             <-  ktr * st2 * precursor3   - ktr * st2 * precursor4
-    d/dt(circ)                   <-  ktr * st2 * precursor4   - kc * circ
+    d/dt(circ)                   <-  ktr * st2 * precursor4   - k_elimination_circ * circ
     d/dt(depot_kpd_chemotherapy) <- -kel_chem * depot_kpd_chemotherapy
 
     # -----------------------------------------------------------------
@@ -452,11 +452,11 @@ Lee_2023_tripegfilgrastim <- function() {
     # starts at its unstimulated steady state; the endogenous G-CSF
     # compartment starts at the fixed literature baseline GCSF0.
     # -----------------------------------------------------------------
-    precursor1(0)       <- kp / ktr
-    precursor2(0)       <- kp / ktr
-    precursor3(0)       <- kp / ktr
-    precursor4(0)       <- kp / ktr
-    circ(0)             <- kp / kc
+    precursor1(0)       <- kin_precursor1 / ktr
+    precursor2(0)       <- kin_precursor1 / ktr
+    precursor3(0)       <- kin_precursor1 / ktr
+    precursor4(0)       <- kin_precursor1 / ktr
+    circ(0)             <- kin_precursor1 / k_elimination_circ
     endogenous_gcsf(0)  <- gcsf0
 
     # -----------------------------------------------------------------

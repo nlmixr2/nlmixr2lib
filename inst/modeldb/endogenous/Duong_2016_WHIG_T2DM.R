@@ -249,7 +249,7 @@ Duong_2016_WHIG_T2DM <- function() {
     # Table 4 'Insulin sensitivity' block).
     # -------------------------------------------------------------------
     lscale_efs  <- log(0.0458)       ; label("ScaleEFS scaling factor for weight change on IS; log-normal IIV per paper (1/kg)")                     # Duong 2017 Table 4: Scale EFS = 0.0458 (RSE 9 pct)
-    s0          <- 0.963             ; label("Baseline insulin-sensitivity logit s0; IS_0 = expit(-s0) (unitless)")                                        # Duong 2017 Table 4: s0 = 0.963 (RSE 5 pct)
+    rbase_neglogit_insulin_sensitivity          <- 0.963             ; label("Baseline insulin-sensitivity logit s0; IS_0 = expit(-s0) (unitless)")                                        # Duong 2017 Table 4: s0 = 0.963 (RSE 5 pct)
 
     # Duong 2017 Table 4 also reports a Box-Cox shape parameter
     # theta_shape = -0.476 (RSE 15 pct) on the etas0 IIV distribution
@@ -268,7 +268,7 @@ Duong_2016_WHIG_T2DM <- function() {
     # -------------------------------------------------------------------
     b0_s1       <- -0.298            ; label("Baseline b-cell function logit b0 for Study 1 (newly diagnosed obese T2DM); BF0 = 1/(1+exp(b0)) (unitless)")        # Duong 2017 Table 4: b0 Study 1 = -0.298 (RSE 31 pct)
     b0_s23      <- 0.677             ; label("Baseline b-cell function logit b0 for Studies 2 and 3; advanced T2DM (unitless)")                                  # Duong 2017 Table 4: b0 Studies 2 and 3 = 0.677 (RSE 17 pct)
-    rb          <- fixed(0.209)      ; label("Rate of b-cell function loss per year rB; logistic-function units; the Choy 2016 upstream WHIG value (1/year)")  # Duong 2017 Table 4: rB = 0.209 (fixed); Choy 2016 Table 1
+    slope_beta_cell_function          <- fixed(0.209)      ; label("Rate of b-cell function loss per year rB; logistic-function units; the Choy 2016 upstream WHIG value (1/year)")  # Duong 2017 Table 4: rB = 0.209 (fixed); Choy 2016 Table 1
     efbt        <- 0.0781            ; label("Treatment effect on b-cell function EFBT; step at t > 0, all subjects (unitless)")                       # Duong 2017 Table 4: EFBT = 0.0781 (RSE 31 pct)
 
     # -------------------------------------------------------------------
@@ -297,9 +297,9 @@ Duong_2016_WHIG_T2DM <- function() {
     etalscale_efs  ~ log(0.757^2 + 1)    # log-normal, CV 75.7 pct  (Duong 2017 Table 4: ScaleEFS IIV 75.7 pct)
     etalppg        ~ log(0.256^2 + 1)    # log-normal, CV 25.6 pct  (Duong 2017 Table 4: PPG IIV 25.6 pct)
     etab0          ~ 1.13^2              # normal, absolute SD 1.13 (Duong 2017 Table 4: b0 IIV 1.13 -- footnote a reported-as-absolute)
-    etarb          ~ 0.408^2             # normal, absolute SD 0.408
+    etaslope_beta_cell_function          ~ 0.408^2             # normal, absolute SD 0.408
     etaefbt        ~ 0.053^2             # normal, absolute SD 0.053
-    etas0          ~ 0.485^2             # normal, absolute SD 0.485 (Box-Cox NOT applied here -- see vignette Errata)
+    etarbase_neglogit_insulin_sensitivity          ~ 0.485^2             # normal, absolute SD 0.485 (Box-Cox NOT applied here -- see vignette Errata)
     etaefde        ~ 21.3^2              # normal, absolute SD 21.3 (percentage-point units)
     etaefpl        ~ 28.9^2              # normal, absolute SD 28.9
     etaefloss      ~ 70.4^2              # normal, absolute SD 70.4
@@ -335,7 +335,7 @@ Duong_2016_WHIG_T2DM <- function() {
     efloss_i     <- efloss + etaefloss
 
     scale_efs_i  <- exp(lscale_efs + etalscale_efs)
-    s0_i         <- s0     + etas0
+    s0_i         <- rbase_neglogit_insulin_sensitivity     + etarbase_neglogit_insulin_sensitivity
 
     # Study-1 vs Studies-2-and-3 baseline b0 shift. Parens around each
     # THETA operand block are the mu-ref-parser workaround: without
@@ -343,7 +343,7 @@ Duong_2016_WHIG_T2DM <- function() {
     # as a THETA + THETA / mu-reference candidate and errors out.
     b0_tv        <- ((STUDY_1) * (b0_s1)) + (((1.0) - (STUDY_1)) * (b0_s23))
     b0_i         <- b0_tv  + etab0
-    rb_i         <- rb     + etarb
+    rb_i         <- slope_beta_cell_function     + etaslope_beta_cell_function
     efbt_i       <- efbt   + etaefbt
 
     hba1c_kout   <- 3.0 / mtt

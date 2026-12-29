@@ -134,7 +134,7 @@ because the machine-extracted text scrambles Table 4.
 | `fvas_*`, `fint_*`, `fcell_*` | lung 0.26 / 0.19 / 0.55; spleen 0.22 / 0.20 / 0.58; liver 0.15 / 0.20 / 0.64; kidney 0.10 / 0.15 / 0.75; other 0.040 / 0.19 / 0.77 | Table 3 |
 | `lkic_lung` ... `lkci_other` (1599) | 0.068, 0.028, 0.048, 0.01, 0.87, 0.061, 12.1, 0.15, 5.4, 7.0e-5 1/h | Table 4, Intravenous column |
 | `lka`, `lfdepot` (1599 SC) | 4.36 1/h, 0.86 | Table 4, Subcutaneous column |
-| `lka2`, `lfdepot2` (1599 aerosol) | 5.03 1/h, 0.33 | Table 4, Intratracheal column |
+| `lka_depot2`, `lfdepot2` (1599 aerosol) | 5.03 1/h, 0.33 | Table 4, Intratracheal column |
 | `etalkic_lung`, `etalkic_spleen`, `etalkic_liver`, `etalkic_other` (1599) | SD 0.87, 0.66, 0.61, 0.48 -> variances 0.7569, 0.4356, 0.3721, 0.2304 | Table 4 + Section 3.7 CV cross-check |
 | `propSd`, `propSd_Clung`, `propSd_Cliver`, `propSd_Cspleen` (1599) | 0.32, 0.35, 0.28, 0.53 | Table 4, Intravenous column |
 | `lkic_lung` ... `lkci_other` (1810) | 0.13, 0.076, 0.059, 0.013, 1.19, 0.051, 3.94, 0.097, 4.77, 7.0e-5 1/h | Table 7, Intravenous column |

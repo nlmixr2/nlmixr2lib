@@ -99,7 +99,7 @@ log-transformed.
 |---------------|-----------------|
 | `d/dt(skin_slab1)`, `d/dt(skin_slab2)`, `d/dt(skin_slab3)` | Section 2.7, Eq 1 (states `x1`, `x2`, `x3`) |
 | Output `cum_mass <- skin_slab3` | Section 2.7 ("The only measured concentration is y = x3"); figure y-axes (cumulative mass per cm^2) |
-| `lkin`, `lkdiff`, `lkconv`, `lkout` (paper `kin`, `kd`, `kc`, `kout`) | S1 Table, one row per model |
+| `lkin`, `lkdiff_skin`, `lkconv`, `lkout` (paper `kin`, `kd`, `kc`, `kout`) | S1 Table, one row per model |
 | Zero initial conditions | Figures 4-10 (all simulated curves start at 0); S1 Table reports no initial-condition estimates |
 | Time unit (h) | Figure x-axes |
 | Mass units (ug/cm^2 or ng/cm^2) | Figure y-axes; Table 2 |
@@ -110,7 +110,7 @@ s1 <- dplyr::bind_rows(lapply(cases$model, function(nm) {
   tibble::tibble(
     model = nm,
     kin = exp(th[["lkin"]]),
-    kd = exp(th[["lkdiff"]]),
+    kd = exp(th[["lkdiff_skin"]]),
     kc = exp(th[["lkconv"]]),
     kout = exp(th[["lkout"]])
   )
@@ -356,7 +356,7 @@ measured range.
   surface inward. The slab count of 3 is fixed by the published fit, not a
   numerical choice, so no convergence check applies.
 - **Parameter names.** The paper's `kd` (diffusion) and `kc` (convection) are
-  stored as `kdiff` and `kconv`, because `kd` is the library's name for a
+  stored as `kdiff_skin` and `kconv`, because `kd` is the library's name for a
   dissociation rate constant. `kin` and `kout` keep their names.
 - **No variability or residual error.** The authors fitted each mean curve by
   minimising a relative 2-norm (Eq 7) and report no residual-error magnitude,

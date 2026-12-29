@@ -169,8 +169,8 @@ tab2 <- data.frame(
   beta_ratio = c(0.98, 0.98, 0.99, 0.99, 0.99, 0.86, 0.98),
   delta = c(2.38, 2.19, 3.59, 2.75, 2.32, 1.55, 2.26),
   p_virus = c(1097.54, 1102.81, 1102.53, 1102.11, 1108.76, 1100.88, 1102.17),
-  phi = c(8.1e-07, 9.5e-07, 8.1e-07, 4.8e-07, 7.5e-07, 7.8e-07, 6.9e-07),
-  rho = c(0.021, 0.069, 0.021, 0.1, 0.15, 0.053, 0.04),
+  k_target_refractory = c(8.1e-07, 9.5e-07, 8.1e-07, 4.8e-07, 7.5e-07, 7.8e-07, 6.9e-07),
+  k_refractory_target = c(0.021, 0.069, 0.021, 0.1, 0.15, 0.053, 0.04),
   tss = c(0.77, 1.61, 2.24, 3.87, 2.04, 2.96, 2.85),
   sigma = c(0.32, 0.65, 0.038, 0.12, 0.27, 0.41, 0.31),
   tstar = c(21.65, 15.16, 21.37, 15.66, 18.48, 19.65, 19.1)
@@ -197,7 +197,7 @@ indiv_params <- function(row, pk) {
     lkel = log(pk$alpha)
   )
   if (!is.null(row$r)) p <- c(p, lkgrow_target_cell = log(row$r))
-  if (!is.null(row$phi)) p <- c(p, lphi = log(row$phi), lrho = log(row$rho))
+  if (!is.null(row$k_target_refractory)) p <- c(p, lk_target_refractory = log(row$k_target_refractory), lk_refractory_target = log(row$k_refractory_target))
   p
 }
 
@@ -576,16 +576,16 @@ mutation-only t** also lands just after the printed 2.96 days. The
 replication above therefore uses 7.8 x 10^-7. The comparison:
 
 ```{r b27}
-b27 <- lapply(c(7.8e-6, 7.8e-7), function(phi) {
+b27 <- lapply(c(7.8e-6, 7.8e-7), function(k_target_refractory) {
   row <- tab2[tab2$id == "B2-7", ]
-  row$phi <- phi
+  row$k_target_refractory <- k_target_refractory
   p <- indiv_params(row, pk_tab[pk_tab$id == "B2-7", ])
   s <- rxode2::rxSolve(
     ui_ii, params = c(p, le20 = log(1e-30)),
     events = indiv_events(pk_tab[pk_tab$id == "B2-7", ]), returnType = "data.frame"
   )
   data.frame(
-    phi = phi,
+    k_target_refractory = k_target_refractory,
     peak1 = max(s$log10_viral_load[s$time < 9]),
     vl_at_infusion = s$log10_viral_load[which.min(abs(s$time - 9))],
     t_mutation_only = first_e2_time(ui_ii, p, log(1e-30))
@@ -593,11 +593,11 @@ b27 <- lapply(c(7.8e-6, 7.8e-7), function(phi) {
 }) |>
   bind_rows()
 b27 |>
-  mutate(phi = formatC(phi, format = "e", digits = 1)) |>
+  mutate(k_target_refractory = formatC(k_target_refractory, format = "e", digits = 1)) |>
   knitr::kable(digits = 3)
 stopifnot(
-  abs(b27$peak1[b27$phi == 7.8e-7] - 8.92) < 0.15,
-  abs(b27$peak1[b27$phi == 7.8e-6] - 8.92) > 0.8
+  abs(b27$peak1[b27$k_target_refractory == 7.8e-7] - 8.92) < 0.15,
+  abs(b27$peak1[b27$k_target_refractory == 7.8e-6] - 8.92) > 0.8
 )
 ```
 
@@ -620,7 +620,7 @@ fig3 <- bind_rows(
   }),
   lapply(c(1, 0.5, 0.1), function(f) {
     p <- c(indiv_params(tab2[i8, ], pk_tab[i8, ]), le20 = log(e20_ii$E20[i8]))
-    p[["lrho"]] <- p[["lrho"]] + log(f)
+    p[["lk_refractory_target"]] <- p[["lk_refractory_target"]] + log(f)
     rxode2::rxSolve(ui_ii, params = p, events = indiv_events(pk_tab[i8, ]), returnType = "data.frame") |>
       transmute(time, log10_vl = log10_viral_load, scale = paste0(100 * f, "%"), panel = "B: innate immune response, rho scaled")
   })

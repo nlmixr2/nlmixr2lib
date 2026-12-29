@@ -56,7 +56,7 @@ Besbassi_2026_theralizumab_qsp <- function() {
     "lkdegil1b",
     "lkdegil6",
     "lkdegtnf",
-    "lkdiff",
+    "lk_tcell_activated_tcell_producing",
     "lkexhaust",
     "lkmfb",
     "lkmrecruit",
@@ -154,7 +154,7 @@ Besbassi_2026_theralizumab_qsp <- function() {
     label("Activated T cell proliferation rate constant, kprolif (1/h)") # Table 1, kprolif = 0.10 1/h (doubling time ~7 h, superagonist expansion)
     lkexhaust <- fixed(log(0.012))
     label("Cytokine-producing -> exhausted (AICD) rate constant, kexhaust (1/h)") # Table 1, kexhaust = 0.012 1/h (sustained expansion, low AICD)
-    lkdiff <- fixed(log(0.08))
+    lk_tcell_activated_tcell_producing <- fixed(log(0.08))
     label("Activated -> cytokine-producing differentiation rate constant, kdiff (1/h)") # Table 1, kdiff = 0.08 1/h
     ltactmax <- fixed(log(20000))
     label("Logistic ceiling on activated T cells, Tact,max (cells/uL)") # Table 1, Tact,max = 20,000 cells/uL
@@ -238,7 +238,7 @@ Besbassi_2026_theralizumab_qsp <- function() {
     kact <- exp(lkact)
     kprolif <- exp(lkprolif)
     kexhaust <- exp(lkexhaust)
-    kdiff <- exp(lkdiff)
+    k_tcell_activated_tcell_producing <- exp(lk_tcell_activated_tcell_producing)
     tactmax <- exp(ltactmax)
     kprodifng <- exp(lkprodifng)
     kprodtnf <- exp(lkprodtnf)
@@ -311,8 +311,8 @@ Besbassi_2026_theralizumab_qsp <- function() {
       kact * fact * tcell_resting
     d/dt(tcell_activated) <- kact * fact * tcell_resting +
       kprolif * tcell_activated * max(1 - tcell_activated / tactmax, 0) -
-      kdiff * tcell_activated - kdeathact * tcell_activated
-    d/dt(tcell_producing) <- kdiff * tcell_activated -
+      k_tcell_activated_tcell_producing * tcell_activated - kdeathact * tcell_activated
+    d/dt(tcell_producing) <- k_tcell_activated_tcell_producing * tcell_activated -
       kexhaust * tcell_producing - kdeathcyt * tcell_producing
     d/dt(tcell_exhausted) <- kexhaust * tcell_producing -
       kdeathexh * tcell_exhausted

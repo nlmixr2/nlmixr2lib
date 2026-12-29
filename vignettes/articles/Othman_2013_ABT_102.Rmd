@@ -121,7 +121,7 @@ pt <- data.frame(
     sprintf("%.2f", ini_df$est[ini_df$name == "ps"]),
     sprintf("%.2f", ini_df$est[ini_df$name == "emax"]),
     sprintf("%.2f", exp(ini_df$est[ini_df$name == "lec50"])),
-    sprintf("%.2f", exp(ini_df$est[ini_df$name == "lt50"]))
+    sprintf("%.2f", exp(ini_df$est[ini_df$name == "lemax_t50"]))
   )
 )
 knitr::kable(pt, caption = "Othman 2013 Table 2 + PK/PD-model Results paragraph 1 vs. packaged ini() values. Paper values are point estimates with the bootstrap 95% CI in parentheses.")
@@ -504,7 +504,7 @@ cat(sprintf("Peak BT_core occurs at t = %.2f h (paper's ps = 7.6 h)\n",
 
 - **Two parallel outputs (BT_oral, BT_core).** Each subject in the source studies was measured by exactly one device (oral thermometer in Studies 1 and 2; core ingestible capsule in Study 3), and the paper's model includes a fixed effect of measurement type on baseline, amplitude, and residual error. The packaged model expresses both branches as concurrent outputs of the ODE; users select the output that matches their virtual cohort. Drug effect, phase shift, EC50, and T50 are shared between the two output branches.
 
-- **IIV parameterisation mixes log-normal and additive.** Per Othman 2013 (last paragraph before Table 2), inter-subject variability on baselines, amplitudes, and phase shift is **additive on the linear scale** (`P_i = TVP + eta_i`, `eta_i ~ N(0, omega^2)` with `omega^2` in the units of the parameter), while inter-subject variability on EC50 and T50 is **exponential** (log-normal, `P_i = TVP * exp(eta_i)`). The packaged ini() encoding follows this distinction: `etabl`, `etaamp`, `etaps` are paper-symbol etas declared in `paper_specific_etas` and added linearly to their parents in `model()`; `etalec50` and `etalt50` follow the standard nlmixr2lib convention paired with log-transformed parents.
+- **IIV parameterisation mixes log-normal and additive.** Per Othman 2013 (last paragraph before Table 2), inter-subject variability on baselines, amplitudes, and phase shift is **additive on the linear scale** (`P_i = TVP + eta_i`, `eta_i ~ N(0, omega^2)` with `omega^2` in the units of the parameter), while inter-subject variability on EC50 and T50 is **exponential** (log-normal, `P_i = TVP * exp(eta_i)`). The packaged ini() encoding follows this distinction: `etabl`, `etaamp`, `etaps` are paper-symbol etas declared in `paper_specific_etas` and added linearly to their parents in `model()`; `etalec50` and `etalemax_t50` follow the standard nlmixr2lib convention paired with log-transformed parents.
 
 - **Baseline and amplitude IIV is shared across oral and core branches.** Per Othman 2013 Table 1 model-building history (Model 4 and Final model rows), the variance of the baseline and amplitude etas was held common between measurement types. The packaged model expresses this by using the same `etabl` for `bl_oral_i` and `bl_core_i`, and the same `etaamp` for `amp_oral_i` and `amp_core_i`.
 

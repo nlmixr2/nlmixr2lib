@@ -25,7 +25,7 @@ Saito_2020_ipragliflozin_fpg <- function() {
     "modellib('Saito_2019_ipragliflozin_uge')."
   )
   vignette <- "Saito_2020_ipragliflozin"
-  paper_specific_parameters <- c("lkpbo", "luec50", "lumax_hifac")
+  paper_specific_parameters <- c("lkplacebo", "luec50", "lumax_hifac")
   units <- list(
     time = "week",
     dosing = "n/a (no dosing events; steady-state ipragliflozin exposure enters as the AUC_IPRA covariate)",
@@ -122,7 +122,7 @@ Saito_2020_ipragliflozin_fpg <- function() {
     # and individual disease progression can be negative or positive.
     pmax <- 5.48
     label("Asymptotic exponential disease-progression rise in FPG, DP (mg/dL)") # ESM Table S1 'DP (mg/dL)' = 5.48 (RSE 28.5%)
-    lkpbo <- log(0.553)
+    lkplacebo <- log(0.553)
     label("Exponential disease-progression rate constant K for FPG (1/week)") # ESM Table S1 'K (1/week)' = 0.553 (RSE 32.7%)
 
     # -------------------------------------------------------------------------
@@ -150,7 +150,7 @@ Saito_2020_ipragliflozin_fpg <- function() {
       2.16,
       -14.8, 280
     ) # ESM Table S1 'omega2: EC50' = 2.16 (CV 277%), 'Covariance (EC50, DP)' = -14.8 (R = -0.602), 'omega2: DP' = 280 (SD 16.7 mg/dL)
-    etalkpbo ~ 0.816 # ESM Table S1 'omega2: K' = 0.816 (CV 112%)
+    etalkplacebo ~ 0.816 # ESM Table S1 'omega2: K' = 0.816 (CV 112%)
 
     # -------------------------------------------------------------------------
     # Residual error. ESM p. 2 NONMEM $PRED sets PROP = SQRT(SIGMA(1,1)),
@@ -186,8 +186,8 @@ Saito_2020_ipragliflozin_fpg <- function() {
     de <- emax * ce / (ce + ec50)
 
     dp <- pmax + etapmax
-    kpbo <- exp(lkpbo + etalkpbo)
-    st <- dp * (1 - exp(-kpbo * t))
+    kplacebo <- exp(lkplacebo + etalkplacebo)
+    st <- dp * (1 - exp(-kplacebo * t))
 
     # Predicted fasting plasma glucose (mg/dL).
     fpg <- FPG + st - de

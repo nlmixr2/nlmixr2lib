@@ -181,7 +181,7 @@ Anbari_2024_tebentafusp_qsp <- function() {
     "koff_ctla4_cd80",
     "koff_gp100_teben",
     "n_gp100_cd3",
-    "sa_cell",
+    "a_cancer_cell_tcesyn",
     "vol_v_c",
     "vol_v_p"
   )
@@ -703,7 +703,7 @@ Anbari_2024_tebentafusp_qsp <- function() {
     il10_50_phago <- fixed(0.27); label("Half-maximal IL-10 level for phagocytosis by macrophage Bian 2016, PMID: 2757... (nM)")  # Supplementary Data 2 (IL10_50_phago = 270 picomolarity)
     k_mac_c <- fixed(2); label("Association coefficient for macrophage and cancer cell estimated (unitless)")  # Supplementary Data 2 (K_Mac_C = 2 dimensionless)
     sa_tcell <- fixed(1.51310411930437e-08); label("Surface area of the T cell calculated based on the average T cell diameter Ch... (dm^2)")  # Supplementary Data 2 (SA_Tcell = 151.310411930437 micrometer^2)
-    sa_cell <- fixed(9.0792027688745e-08); label("Surface area of the Cancer cell calculated based on the average Cancer cell d... (dm^2)")  # Supplementary Data 2 (SA_cell = 907.92027688745 micrometer^2)
+    a_cancer_cell_tcesyn <- fixed(9.0792027688745e-08); label("Surface area of the Cancer cell calculated based on the average Cancer cell d... (dm^2)")  # Supplementary Data 2 (SA_cell = 907.92027688745 micrometer^2)
     kon_cd3_teben <- fixed(0.864); label("kon of CD3-teben binding kon for CD3-teben Weddell 2023, doi.org/10.1002/psp4... (1/nM/day)")  # Supplementary Data 2 (kon_CD3_teben = 1e-05 1/(nanomolarity*second))
     kon_gp100_teben <- fixed(864); label("kon of gp100-teben binding kon for CD3-teben Weddell 2023, doi.org/10.1002/ps... (1/nM/day)")  # Supplementary Data 2 (kon_gp100_teben = 0.01 1/(nanomolarity*second))
     kon_cd3_teben2 <- fixed(28800000); label("kon of CD3-teben binding kon for CD3-teben Weddell 2023, doi.org/10.1002/psp4... (1/(nM*dm*day))")  # Supplementary Data 2 (kon_CD3_teben2 = 3.33333333333333e-06 1/(nanometer*nanomolarity*second))
@@ -1242,9 +1242,9 @@ Anbari_2024_tebentafusp_qsp <- function() {
     q_syn_M_C_PDL1(0) <- (c1_pdl1_base/a_cancer_cell)*vol_syn_m_c   # Supplementary Data 6 initialAssignment (syn_M_C.PDL1 = C1_PDL1_base /A_cell)
     q_syn_M_C_PDL2(0) <- (c1_pdl1_base * r_pdl2c1/a_cancer_cell)*vol_syn_m_c   # Supplementary Data 6 initialAssignment (syn_M_C.PDL2 = C1_PDL1_base*r_PDL2C1 /A_cell)
     q_syn_M_C_CD80(0) <- (c1_cd80_total/a_cancer_cell)*vol_syn_m_c   # Supplementary Data 6 initialAssignment (syn_M_C.CD80 = C1_CD80_total/A_cell)
-    q_TCEsyn_T1_C1_gp100(0) <- (c1_gp100_total/sa_cell)*vol_tcesyn_t1_c1   # Supplementary Data 6 initialAssignment (TCEsyn_T1_C1.gp100 = C1_gp100_total /SA_cell)
+    q_TCEsyn_T1_C1_gp100(0) <- (c1_gp100_total/a_cancer_cell_tcesyn)*vol_tcesyn_t1_c1   # Supplementary Data 6 initialAssignment (TCEsyn_T1_C1.gp100 = C1_gp100_total /SA_cell)
     q_TCEsyn_T1_C1_CD3(0) <- (t1_cd3_total/sa_tcell)*vol_tcesyn_t1_c1   # Supplementary Data 6 initialAssignment (TCEsyn_T1_C1.CD3 = T1_CD3_total /SA_Tcell)
-    q_TCEsyn_T0_C1_gp100(0) <- (c1_gp100_total/sa_cell)*vol_tcesyn_t0_c1   # Supplementary Data 6 initialAssignment (TCEsyn_T0_C1.gp100 = C1_gp100_total /SA_cell)
+    q_TCEsyn_T0_C1_gp100(0) <- (c1_gp100_total/a_cancer_cell_tcesyn)*vol_tcesyn_t0_c1   # Supplementary Data 6 initialAssignment (TCEsyn_T0_C1.gp100 = C1_gp100_total /SA_cell)
     q_TCEsyn_T0_C1_CD3(0) <- (t0_cd3_total/sa_tcell)*vol_tcesyn_t0_c1   # Supplementary Data 6 initialAssignment (TCEsyn_T0_C1.CD3 = T0_CD3_total /SA_Tcell)
 
     # ---------- outputs ----------

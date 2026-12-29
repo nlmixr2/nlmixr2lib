@@ -41,7 +41,7 @@ The model is theoretical and was not fitted to individual data. The IAV-Sp
 coinfection parameters (Equations 5-12) are the adult-mouse medians estimated by
 Smith et al. 2013; the oseltamivir PK/PD parameters (Equations 1-4) are human
 adult values from Wattanagoon et al. 2009 and Canini et al. 2014; the
-resistant-strain appearance probability `mu` is from human data (Hayden 2001).
+resistant-strain appearance probability `f_virus_resistant` is from human data (Hayden 2001).
 Table 1 of Boianelli 2016 gives each parameter as a median with a range equal to
 +/-30% of the median, and the paper drew 10,000 parameter / scenario
 combinations per treatment regimen (Section 2.2.2). The treatment regimens and
@@ -62,17 +62,17 @@ and is taken from the upstream Smith et al. 2013 Table 1.
 |----------------------|-------|-----------------|
 | `ka` (OP absorption) | 1.01 /h (carried as x24 /day) | Table 1, oseltamivir PK/PD |
 | `kf` (OP->OC conversion) | 0.684 /h | Table 1 |
-| `ke` (OC elimination) | 0.136 /h | Table 1 |
+| `kel_oselcarb` (OC elimination) | 0.136 /h | Table 1 |
 | `EC50S` (sensitive strain) | 0.5 / 10 / 35 uM | Section 2.1 |
 | `EC50R` / `EC50S` ratio | 400 (200 explored) | Section 2.2 (Gubareva 2001) |
 | `beta` (infectivity) | 2.8e-6 | Table 1 |
-| `k` (eclipse transition) | 4.0 /day | Table 1 |
+| `k_eclipse_infected` (eclipse transition) | 4.0 /day | Table 1 |
 | `delta` (infected-cell clearance) | 0.89 /day | Table 1 |
 | `p` (viral replication) | 25.1 /day | Table 1 |
 | `c` (viral clearance) | 28.4 /day | Table 1 |
-| `eta` (bacterial toxicity) | 5.2e-10 | Table 1 |
-| `mu` (resistance appearance) | 2e-6 | Table 1 (Hayden 2001) |
-| `phi` (carrying-capacity increase) | 1.2e-8 | Table 1 |
+| `kkill_infected_bacteria` (bacterial toxicity) | 5.2e-10 | Table 1 |
+| `f_virus_resistant` (resistance appearance) | 2e-6 | Table 1 (Hayden 2001) |
+| `slope_virus_popmax` (carrying-capacity increase) | 1.2e-8 | Table 1 |
 | `psi` (phagocytosis decrease) | 0.87 | Table 1 |
 | `a` (bacterial feedback) | 1.2e-3 | Table 1 |
 | `m` (bacterial growth) | 27 /day | Table 1 |
@@ -240,13 +240,13 @@ subjects per arm for the 75 mg twice-daily curative regimen.
 # regardless).
 set.seed(20160601)
 
-sampled <- c("lka", "lkf", "lke", "lbeta", "lk", "ldelta", "lp", "lc", "leta",
-             "lmu", "lphi", "lpsi", "lfeedback_bacteria_virus", "lm", "lkb", "lkpv", "lgammaM",
+sampled <- c("lka", "lkf", "lkel_oselcarb", "lbeta", "lk_eclipse_infected", "ldelta", "lp", "lc", "lkkill_infected_bacteria",
+             "lf_virus_resistant", "lslope_virus_popmax", "lpsi", "lfeedback_bacteria_virus", "lm", "lpopmax", "lic50_virus_phagocytosis", "lgammaM",
              "n_phago", "z_feedback")
-med <- c(lka = 1.01 * 24, lkf = 0.684 * 24, lke = 0.136 * 24, lbeta = 2.8e-6,
-         lk = 4.0, ldelta = 0.89, lp = 25.1, lc = 28.4, leta = 5.2e-10,
-         lmu = 2e-6, lphi = 1.2e-8, lpsi = 0.87, lfeedback_bacteria_virus = 1.2e-3, lm = 27,
-         lkb = 2.3e8, lkpv = 1.8e3, lgammaM = 1.35e-4, n_phago = 5.0,
+med <- c(lka = 1.01 * 24, lkf = 0.684 * 24, lkel_oselcarb = 0.136 * 24, lbeta = 2.8e-6,
+         lk_eclipse_infected = 4.0, ldelta = 0.89, lp = 25.1, lc = 28.4, lkkill_infected_bacteria = 5.2e-10,
+         lf_virus_resistant = 2e-6, lslope_virus_popmax = 1.2e-8, lpsi = 0.87, lfeedback_bacteria_virus = 1.2e-3, lm = 27,
+         lpopmax = 2.3e8, lic50_virus_phagocytosis = 1.8e3, lgammaM = 1.35e-4, n_phago = 5.0,
          z_feedback = 0.5)
 
 ensemble <- function(ec50s, dose, bid = TRUE, n = 80, tend = 16) {
@@ -344,7 +344,7 @@ stopifnot(all(freq_cmp > 0))
 
 * **Time scale.** The viral/bacterial parameters are in /day (Table 1) and the
   oseltamivir PK rate constants in /h. The coupled system is solved on a single
-  time axis; we carry it in days and multiply `ka`, `kf`, `ke` by 24. The choice
+  time axis; we carry it in days and multiply `ka`, `kf`, `kel_oselcarb` by 24. The choice
   of unit is only a relabelling of the time axis and does not change any
   trajectory or efficacy.
 * **Volume-free PK and the concentration scale.** Equations 1-3 as printed have

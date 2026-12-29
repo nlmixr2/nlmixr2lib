@@ -19,7 +19,7 @@ Mazzocco_2015_temozolomide <- function() {
   vignette <- "Mazzocco_2015_temozolomide"
   paper_specific_compartments <- c("prolif", "quiesc", "quiescDam")
   paper_specific_parameters <- c(
-    "lq0",
+    "lrbase_quiesc",
     "lres"
   )
 
@@ -97,8 +97,8 @@ Mazzocco_2015_temozolomide <- function() {
     # Structural parameters -- Mazzocco 2015 Table 2 final-model column.
     # All rate constants are in 1/month (paper-native time unit). Initial
     # sizes are in mm.
-    lp0       <- log(1.72);    label("Initial proliferative tissue P0 (mm)")                                       # Mazzocco 2015 Table 2: P0 = 1.72 mm (RSE 21%)
-    lq0       <- log(32.1);    label("Initial non-damaged quiescent tissue Q0 (mm)")                                # Mazzocco 2015 Table 2: Q0 = 32.1 mm (RSE 7%)
+    lrbase_prolif       <- log(1.72);    label("Initial proliferative tissue P0 (mm)")                                       # Mazzocco 2015 Table 2: P0 = 1.72 mm (RSE 21%)
+    lrbase_quiesc       <- log(32.1);    label("Initial non-damaged quiescent tissue Q0 (mm)")                                # Mazzocco 2015 Table 2: Q0 = 32.1 mm (RSE 7%)
     llambdap  <- log(0.143);   label("Proliferative-tissue growth rate lambda_P (1/month)")                         # Mazzocco 2015 Table 2: lambda_P = 0.143 (RSE 12%)
     lkpq      <- log(0.0429);  label("Proliferative->quiescent transition rate kPQ (1/month)")                      # Mazzocco 2015 Table 2: kPQ = 0.0429 (RSE 21%)
     lkqpp     <- log(0.00947); label("Damaged-quiescent->proliferative repair rate kQpP, 1p/19q non-codeleted reference (1/month)") # Mazzocco 2015 Table 2: kQpP non-codel = 0.00947 (RSE 42%)
@@ -133,8 +133,8 @@ Mazzocco_2015_temozolomide <- function() {
     # Inter-individual variability (IIV). Mazzocco 2015 Table 2 reports
     # CV(%) for each random effect; for log-normal random effects the
     # corresponding NONMEM-style variance is omega^2 = log((CV/100)^2 + 1).
-    etalp0       ~ log(1 + 1.43^2)  # CV 143% per Mazzocco 2015 Table 2
-    etalq0       ~ log(1 + 0.558^2)  # CV 55.8% per Mazzocco 2015 Table 2
+    etalrbase_prolif       ~ log(1 + 1.43^2)  # CV 143% per Mazzocco 2015 Table 2
+    etalrbase_quiesc       ~ log(1 + 0.558^2)  # CV 55.8% per Mazzocco 2015 Table 2
     etallambdap  ~ 0.3352   # CV 63.1% -> omega^2 = log(0.631^2 + 1) per Mazzocco 2015 Table 2
     etalkpq      ~ 0.5045   # CV 81% -> omega^2 = log(0.81^2 + 1) per Mazzocco 2015 Table 2
     etalkqpp     ~ log(1 + 1.62^2)  # CV 162% per Mazzocco 2015 Table 2
@@ -156,8 +156,8 @@ Mazzocco_2015_temozolomide <- function() {
     # Individual structural parameters (lognormal IIV). Covariate-modified
     # parameters apply their log-fold-change coefficients here on the log
     # scale so the exponent gives a clean multiplicative covariate effect.
-    p0       <- exp(lp0 + etalp0)
-    q0       <- exp(lq0 + etalq0)
+    rbase_prolif       <- exp(lrbase_prolif + etalrbase_prolif)
+    rbase_quiesc       <- exp(lrbase_quiesc + etalrbase_quiesc)
     lambdap  <- exp(llambdap + etallambdap)
     kpq      <- exp(lkpq + etalkpq)
     kqpp     <- exp(lkqpp + etalkqpp + cov_codel_kqpp * TUM_1P19Q_CODEL)
@@ -202,8 +202,8 @@ Mazzocco_2015_temozolomide <- function() {
                         kqpp * quiescDam -
                         dqp * quiescDam
 
-    prolif(0)    <- p0
-    quiesc(0)    <- q0
+    prolif(0)    <- rbase_prolif
+    quiesc(0)    <- rbase_quiesc
     quiescDam(0) <- 0
     depot_kpd(0)   <- 0
 

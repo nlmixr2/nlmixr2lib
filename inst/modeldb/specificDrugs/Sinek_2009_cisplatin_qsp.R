@@ -25,7 +25,7 @@ Sinek_2009_cisplatin_qsp <- function() {
     sep = " "
   )
   vignette <- "Sinek_2009_tumor_cell_pkpd"
-  paper_specific_parameters <- c("k3", "sv", "texp")
+  paper_specific_parameters <- c("k_repair_dnabound", "sv", "texp")
   units <- list(time = "min", dosing = "uM", concentration = "uM")
 
   # Intracellular drug-amount states (fmole/cell) and the DNA-bound AUC
@@ -86,13 +86,13 @@ Sinek_2009_cisplatin_qsp <- function() {
     label("Cell-membrane drug efflux rate k21 (1/min)")
     k23 <- fixed(3.82e-4) # Table 1 'Drug-DNA binding' k23 Cis = 3.82e-4 min^-1 (bootstrap from Sadowitz 2002 adducts, refined on Troger data)
     label("Drug-DNA binding rate k23 (1/min)")
-    k3 <- fixed(0.015) # Table 1 'Drug-DNA repair' k3 Cis = 0.015 min^-1 (adduct repair, Sadowitz 2002 exponential decline)
+    k_repair_dnabound <- fixed(0.015) # Table 1 'Drug-DNA repair' k3 Cis = 0.015 min^-1 (adduct repair, Sadowitz 2002 exponential decline)
     label("Drug-DNA repair rate k3 (1/min)")
     vcell <- fixed(520) # Table 1 'Cell volume' Vc = 520 fL/cell (sphere, 10 um diameter)
     label("Cell volume Vc (fL/cell)")
     hill_scale <- fixed(7.75) # Table 1 'Phenomenological PD parameter' A Cis = 7.75 (Eq. 4, fit to Levasseur 1998 A2780 data); units (fmole*min)^-m
     label("Hill PD scale parameter A (unitless)")
-    m <- fixed(1.58) # Table 1 'Phenomenological PD parameter' m Cis = 1.58 (Eq. 4 Hill exponent)
+    hill <- fixed(1.58) # Table 1 'Phenomenological PD parameter' m Cis = 1.58 (Eq. 4 Hill exponent)
     label("Hill PD exponent m (unitless)")
     # Experimental inputs (imposed exposure conditions); override per simulation
     # via rxSolve(params=). Defaults reproduce the monolayer IC50 reference.
@@ -122,7 +122,7 @@ Sinek_2009_cisplatin_qsp <- function() {
     # non-saturable and there is no release off-rate or lysosomal pool).
     # s2 = cytosolic, s3 = DNA-bound drug.
     d/dt(cytosol) <- uptake - k21 * cytosol - k23 * cytosol
-    d/dt(dnabound) <- k23 * cytosol - k3 * dnabound
+    d/dt(dnabound) <- k23 * cytosol - k_repair_dnabound * dnabound
 
     # DNA-bound drug-time product x (AUC of DNA-bound drug, fmole*min); drives
     # the pharmacodynamic effect.
@@ -132,6 +132,6 @@ Sinek_2009_cisplatin_qsp <- function() {
     # fraction. Printed as E = N / (1 + A^-1 * x^-m); rewritten algebraically
     # as A * x^m / (1 + A * x^m) to avoid a negative power at x = 0 (there
     # E = 0). Cisplatin has no nutrient effect (p = 0, Table 1), so N = 1.
-    E <- hill_scale * auc_dnabound^m / (1 + hill_scale * auc_dnabound^m)
+    E <- hill_scale * auc_dnabound^hill / (1 + hill_scale * auc_dnabound^hill)
   })
 }

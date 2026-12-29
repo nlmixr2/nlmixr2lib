@@ -158,7 +158,7 @@ Ide_2022_elotuzumab <- function() {
     lvc <- log(4.06); label("Central volume of distribution VC_REF (L)") # Table S2: VCREF = exp(theta2) = 4.06 L
     lq <- log(0.512); label("Intercompartmental clearance Q_REF (L/day)") # Table S2: QREF = exp(theta3) = 0.512 L/day
     lvp <- log(1.93); label("Peripheral volume of distribution VP_REF (L)") # Table S2: VPREF = exp(theta4) = 1.93 L
-    lrmax <- log(849); label("Initial target concentration in the peripheral compartment RMAX (ug/mL)") # Table S2: RMAX = exp(theta5) = 849 ug/mL
+    lrbase_target_peripheral1 <- log(849); label("Initial target concentration in the peripheral compartment RMAX (ug/mL)") # Table S2: RMAX = exp(theta5) = 849 ug/mL
     lkirrev <- log(0.216e-3); label("Second-order target-mediated elimination rate constant KINT_REF (mL/ug/day)") # Table S2: KINTREF = exp(theta6) = 0.216 x 10^-3 /day/(ug/mL); control stream KINT = EXP(MU_6+ETA(6))/1000
     lvmax <- log(12.2); label("Maximum Michaelis-Menten elimination rate VMAX_REF at MCPROT = 0 (ug/mL/day)") # Table S2: VMAXREF = exp(theta7) = 12.2 ug/mL/day
     lkm <- log(281); label("Michaelis-Menten constant KM (ug/mL)") # Table S2: KM = exp(theta8) = 281 ug/mL
@@ -183,7 +183,7 @@ Ide_2022_elotuzumab <- function() {
     etalvc ~ 0.0361 # Table S2: omega2 VC = 0.0361 (CV 19%)
     etalq ~ 0.454 # Table S2: omega2 Q = 0.454 (CV 67.4%)
     etalvp ~ 0.133 # Table S2: omega2 VP = 0.133 (CV 36.5%)
-    etalrmax ~ 0.189 # Table S2: omega2 RMAX = 0.189 (CV 43.4%)
+    etalrbase_target_peripheral1 ~ 0.189 # Table S2: omega2 RMAX = 0.189 (CV 43.4%)
     etalkirrev ~ 1.69 # Table S2: omega2 KINT = 1.69 (CV 130%)
     etalvmax ~ fixed(0.0001) # Table S2: omega2 VMAX = 0.0001, held near zero per footnote d (IMPMAP requirement)
     etalkm ~ 0.385 # Table S2: omega2 KM = 0.385 (CV 62%)
@@ -210,7 +210,7 @@ Ide_2022_elotuzumab <- function() {
     vc <- exp(lvc + etalvc + cov_wt_vc * log(WT / 75) + cov_sexf_vc * SEXF + cov_race_asian_vc * RACE_ASIAN + cov_b2m_ge35_vc * B2M_GE35)
     q <- exp(lq + etalq + cov_wt_q * log(WT / 75))
     vp <- exp(lvp + etalvp + cov_wt_vp * log(WT / 75))
-    rmax <- exp(lrmax + etalrmax)
+    rbase_target_peripheral1 <- exp(lrbase_target_peripheral1 + etalrbase_target_peripheral1)
     kirrev <- exp(lkirrev + etalkirrev - cov_mono_kirrev * mono + cov_combo_pom_dex_kirrev * COMBO_POM_DEX)
     vmax <- exp(lvmax + etalvmax) * exp(cov_mcprot_vmax * MCPROT)
     km <- exp(lkm + etalkm)
@@ -227,7 +227,7 @@ Ide_2022_elotuzumab <- function() {
     d/dt(central) <- -k12 * central + k21 * peripheral1 - kel * central - vmax * central / (Cc + km)
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1 - kirrev * peripheral1 * target
     d/dt(target) <- -kirrev * peripheral1 / vp * target
-    target(0) <- rmax # control stream A_0(3) = RMAX
+    target(0) <- rbase_target_peripheral1 # control stream A_0(3) = RMAX
 
     # ---- Residual error (control stream $ERROR) --------------------------
     # Y = log(Cc) + W * EPS with EPS ~ N(0, 1) is lnorm(W) on Cc.

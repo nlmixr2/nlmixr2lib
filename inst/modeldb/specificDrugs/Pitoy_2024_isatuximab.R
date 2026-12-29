@@ -16,7 +16,7 @@ Pitoy_2024_isatuximab <- function() {
   dosing <- c("central", "depot_kpd_dexamethasone", "depot_kpd_pomalidomide")
 
   paper_specific_parameters <- c(
-    "llambda",
+    "lk_resistance_on",
     "llambda_pfs"
   )
 
@@ -220,8 +220,8 @@ Pitoy_2024_isatuximab <- function() {
     cov_nigg_p <- 0.58; label("Exponential coefficient of non-IgG MM on kg (unitless)") # Table 3: beta_kg,IGGTYPE_nonIgG = 0.58 (RSE 33%)
     lkkill <- log(0.017); label("Serum M-protein drug-induced shrinkage rate ks for IgG MM (1/day)") # Table 3: ks = 0.017 (RSE 11%; unit is 1/day under Emax Exposure(t))
     cov_nigg_kkill <- 0.634; label("Exponential coefficient of non-IgG MM on ks (unitless)") # Table 3: beta_ks,IGGTYPE_nonIgG = 0.634 (RSE 29%)
-    llambda <- log(0.015); label("Rate constant of drug resistance appearance R for standard-risk cytogenetics (1/day)") # Table 3: R = 0.015 day-1 (RSE 12%)
-    cov_cyto_high_risk_lambda <- 1.23; label("Exponential coefficient of high-risk cytogenetics on R (unitless)") # Table 3: beta_R,CYTO_HighRisk = 1.23 (RSE 24%)
+    lk_resistance_on <- log(0.015); label("Rate constant of drug resistance appearance R for standard-risk cytogenetics (1/day)") # Table 3: R = 0.015 day-1 (RSE 12%)
+    cov_cyto_high_risk_k_resistance_on <- 1.23; label("Exponential coefficient of high-risk cytogenetics on R (unitless)") # Table 3: beta_R,CYTO_HighRisk = 1.23 (RSE 24%)
     lec50 <- log(0.516); label("Isatuximab concentration giving half-maximal shrinkage stimulation EC50 (umol/L)") # Table 3: EC50 = 0.516 (RSE 41%; umol/L per Supplement IV mlxtran CiM)
     lslope_dexamethasone <- log(9.35); label("Linear effect coefficient kDex of dexamethasone K-PD concentration on shrinkage (L/umol)") # Table 3: kDex = 9.35 (RSE 14%)
     lslope_pomalidomide <- log(5.52); label("Linear effect coefficient kPom of pomalidomide K-PD concentration on shrinkage (L/umol)") # Table 3: kPom = 5.52 (RSE 23%)
@@ -232,7 +232,7 @@ Pitoy_2024_isatuximab <- function() {
     etalrbase ~ 0.4^2 # Table 3: omega_M0 = 0.4 (RSE 4%)
     etalp ~ 1.11^2 # Table 3: omega_kg = 1.11 (RSE 8%)
     etalkkill ~ 0.92^2 # Table 3: omega_ks = 0.92 (RSE 8%)
-    etallambda ~ 1.12^2 # Table 3: omega_R = 1.12 (RSE 8%)
+    etalk_resistance_on ~ 1.12^2 # Table 3: omega_R = 1.12 (RSE 8%)
     etalec50 ~ 2.77^2 # Table 3: omega_EC50 = 2.77 (RSE 37%)
 
     addSd <- 0.46; label("Additive residual error on serum M-protein (g/L)") # Table 3: sigma_additive = 0.46 g/L (RSE 5%)
@@ -298,7 +298,7 @@ Pitoy_2024_isatuximab <- function() {
       exp(cov_study_ted10893_rbase * STUDY_TED10893)
     p <- exp(lp + etalp) * exp(cov_nigg_p * MM_NIGG)
     kkill <- exp(lkkill + etalkkill) * exp(cov_nigg_kkill * MM_NIGG)
-    lambda <- exp(llambda + etallambda) * exp(cov_cyto_high_risk_lambda * TUM_CYTOGENETIC_HIGH_RISK)
+    k_resistance_on <- exp(lk_resistance_on + etalk_resistance_on) * exp(cov_cyto_high_risk_k_resistance_on * TUM_CYTOGENETIC_HIGH_RISK)
     ec50 <- exp(lec50 + etalec50)
     slope_dexamethasone <- exp(lslope_dexamethasone)
     slope_pomalidomide <- exp(lslope_pomalidomide)
@@ -307,7 +307,7 @@ Pitoy_2024_isatuximab <- function() {
     # Upper cap M < 150 g/L from Supplement IV mlxtran prevents unbounded
     # exponential growth in extreme simulated subjects.
     if (mprotein < 150) {
-      dmdt <- p * mprotein - kkill * exp(-lambda * t) *
+      dmdt <- p * mprotein - kkill * exp(-k_resistance_on * t) *
         (cisa_um / (ec50 + cisa_um) +
           slope_dexamethasone * cdex_um +
           slope_pomalidomide * cpom_um) * mprotein

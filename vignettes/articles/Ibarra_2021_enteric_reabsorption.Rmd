@@ -36,7 +36,7 @@ parameters:
 * **EHR** (enterohepatic reabsorption, Figure 2a, equations 1-4): central,
   hepatocyte, gallbladder and gut compartments. The hepatocyte is a separate
   peripheral compartment, so hepatobiliary secretion (`khb`) competes with
-  hepatic metabolism (`kh`) and with return to the blood (`khc`).
+  hepatic metabolism (`kel_liver`) and with return to the blood (`khc`).
 * **EGR** (enterogastric reabsorption, Figure 2b, equations 5-9): central,
   hepatocyte, gastric parietal cell, stomach lumen and gut compartments, with
   no hepatobiliary secretion.
@@ -66,7 +66,7 @@ class; they were not fitted to any of the example drugs.
 
 There is no study population. The authors simulated N = 1000 virtual subjects
 per scenario with log-normal variability on every first-order rate constant
-(30% on `ka`, 20% on the elimination constants `kh`, `kg` and `kr`, 10% on the
+(30% on `ka`, 20% on the elimination constants `kel_liver`, `kel_gut_lumen` and `kel_renal`, 10% on the
 other distribution constants and 100% on `khb` and `ks`; Methods and
 Supplementary Tables Ia / Ib). The central volume is fixed at 10 L. The packaged
 `ini()` blocks carry those variabilities as the IIV, with no residual error,
@@ -84,8 +84,8 @@ available from `rxode2::rxode(readModelDb("Ibarra_2021_enterohepatic_drugA"))$po
 | `tmeal` (d1) | 8 h | Supplementary R scripts, `d1 <- 8`; Methods Assumptions (meals every 8 h) |
 | `durrel` (d2) | 0.2 h | Supplementary R scripts, `d2 <- 0.2` |
 | `vc` | 10 L | Supplementary Tables Ia / Ib captions; R scripts `V1 <- 10` |
-| EHR `kh`, `kg`, `kr`, `ka`, `kch`, `khc`, `kcg`, `kgh`, `khb` (drugs A, B, C) | see `ini()` | Supplementary Table Ia (mean values) |
-| EGR `kh`, `kg`, `kr`, `ka`, `kch`, `khc`, `kcg`, `kgh`, `ks`, `ksc`, `kcs`, `ksh` (drugs A, B, C) | see `ini()` | Supplementary Table Ib (mean values) |
+| EHR `kel_liver`, `kel_gut_lumen`, `kel_renal`, `ka`, `kch`, `khc`, `kcg`, `kgh`, `khb` (drugs A, B, C) | see `ini()` | Supplementary Table Ia (mean values) |
+| EGR `kel_liver`, `kel_gut_lumen`, `kel_renal`, `ka`, `kch`, `khc`, `kcg`, `kgh`, `ks`, `k_int_stomach_central`, `k_central_int_stomach`, `k_int_stomach_liver` (drugs A, B, C) | see `ini()` | Supplementary Table Ib (mean values) |
 | IIV variances | SD^2 of the log-normal distribution | Supplementary Tables Ia / Ib (standard deviations in parentheses) |
 
 The drug-A values match the parameter vectors written into the authors' R
@@ -315,9 +315,9 @@ sim_tab <- auc |>
   rowwise() |>
   mutate(
     CL = 100 / IV_Cc,
-    CLh = kpar(model, "kh") * IV_liver / IV_Cc,
-    CLg = kpar(model, "kg") * IV_gut_lumen / IV_Cc,
-    CLr = kpar(model, "kr") * kpar(model, "vc"),
+    CLh = kpar(model, "kel_liver") * IV_liver / IV_Cc,
+    CLg = kpar(model, "kel_gut_lumen") * IV_gut_lumen / IV_Cc,
+    CLr = kpar(model, "kel_renal") * kpar(model, "vc"),
     F = PO_Cc / IV_Cc
   ) |>
   ungroup() |>
@@ -341,19 +341,19 @@ rate_matrix <- function(n, krel = 1, over = NULL) {
   if (grepl("enterohepatic", n)) {
     # states: central, liver, gallbladder, gut_lumen
     rbind(
-      c(-(k("kch") + k("kcg") + k("kr")), k("khc"), 0, k("ka")),
-      c(k("kch"), -(k("khc") + k("kbile") + k("kh")), 0, k("kgh")),
+      c(-(k("kch") + k("kcg") + k("kel_renal")), k("khc"), 0, k("ka")),
+      c(k("kch"), -(k("khc") + k("kbile") + k("kel_liver")), 0, k("kgh")),
       c(0, k("kbile"), -krel, 0),
-      c(k("kcg"), 0, krel, -(k("ka") + k("kgh") + k("kg")))
+      c(k("kcg"), 0, krel, -(k("ka") + k("kgh") + k("kel_gut_lumen")))
     )
   } else {
     # states: central, liver, int_stomach, stomach, gut_lumen
     rbind(
-      c(-(k("kch") + k("kcg") + k("kcs") + k("kr")), k("khc"), k("ksc"), 0, k("ka")),
-      c(k("kch"), -(k("khc") + k("kh")), k("ksh"), 0, k("kgh")),
-      c(k("kcs"), 0, -(k("ksc") + k("ksh") + k("ks")), 0, 0),
+      c(-(k("kch") + k("kcg") + k("k_central_int_stomach") + k("kel_renal")), k("khc"), k("k_int_stomach_central"), 0, k("ka")),
+      c(k("kch"), -(k("khc") + k("kel_liver")), k("k_int_stomach_liver"), 0, k("kgh")),
+      c(k("k_central_int_stomach"), 0, -(k("k_int_stomach_central") + k("k_int_stomach_liver") + k("ks")), 0, 0),
       c(0, 0, k("ks"), -krel, 0),
-      c(k("kcg"), 0, 0, krel, -(k("ka") + k("kgh") + k("kg")))
+      c(k("kcg"), 0, 0, krel, -(k("ka") + k("kgh") + k("kel_gut_lumen")))
     )
   }
 }
@@ -367,9 +367,9 @@ closed_form <- function(n, krel = 1, over = NULL) {
   data.frame(
     model = n,
     CL = 100 / auc_iv,
-    CLh = kpar(n, "kh", over) * iv[2] / auc_iv,
-    CLg = kpar(n, "kg", over) * iv[gut] / auc_iv,
-    CLr = kpar(n, "kr", over) * vc,
+    CLh = kpar(n, "kel_liver", over) * iv[2] / auc_iv,
+    CLg = kpar(n, "kel_gut_lumen", over) * iv[gut] / auc_iv,
+    CLr = kpar(n, "kel_renal", over) * vc,
     F = (po[1] / vc) / auc_iv,
     # Vss of the first-order-release variant (EHR' / EGR'): total amount over
     # Cc at steady state of a constant infusion = sum(AUC of amounts) / AUC(Cc).
@@ -397,8 +397,8 @@ in equation 19), with the fractions of Table 1:
 ```{r eq20}
 eq20 <- sapply(nms[1:3], function(n) {
   k <- function(p) kpar(n, p)
-  phi <- k("ka") + k("kgh") + k("kg")
-  omega <- k("khc") + k("kbile") + k("kh")
+  phi <- k("ka") + k("kgh") + k("kel_gut_lumen")
+  omega <- k("khc") + k("kbile") + k("kel_liver")
   fa <- k("ka") / phi
   egh <- k("kgh") / phi
   ehc <- k("khc") / omega
@@ -476,7 +476,7 @@ this check red.
   decimal point in Supplementary Table Ib is the likely explanation.
 * **EHR drug B.** `CLr = kr * Vc` exactly, so Table 3's `CLr = 0.90 L/h`
   implies `kr = 0.09 1/h`, not the printed 0.07. Table 3's `CLg = 0.91 L/h`
-  and `F = 0.58` together imply an intestinal elimination constant `kg` of about
+  and `F = 0.58` together imply an intestinal elimination constant `kel_gut_lumen` of about
   0.55 1/h, not the printed 0.2. Hepatic clearance (7.2 L/h) and `Vss` (13 L)
   agree with the printed values.
 
@@ -503,8 +503,8 @@ the closed form. They diagnose the mismatch; the packaged models are unchanged.
 ```{r table3-b-alt}
 knitr::kable(
   bind_rows(
-    closed_form("Ibarra_2021_enterogastric_drugB", krel = 1e6, over = c(kcs = 0.15)) |> mutate(override = "kcs = 0.15"),
-    closed_form("Ibarra_2021_enterohepatic_drugB", krel = 1e6, over = c(kr = 0.09, kg = 0.55)) |> mutate(override = "kr = 0.09, kg = 0.55")
+    closed_form("Ibarra_2021_enterogastric_drugB", krel = 1e6, over = c(k_central_int_stomach = 0.15)) |> mutate(override = "kcs = 0.15"),
+    closed_form("Ibarra_2021_enterohepatic_drugB", krel = 1e6, over = c(kel_renal = 0.09, kel_gut_lumen = 0.55)) |> mutate(override = "kr = 0.09, kg = 0.55")
   ) |> select(model, override, CLh, CLg, CLr, F, Vss_instant = Vss),
   digits = 3,
   caption = "Drug B with the values that Table 3 implies (Vss in the instant-release limit)."
@@ -520,7 +520,7 @@ Figure 7 varies `khb` so that the hepatobiliary extraction
 ```{r fig7}
 ehb <- c(0, 0.12, 0.22, 0.30, 0.36, 0.45, 0.53, 0.58)
 th <- uis[["Ibarra_2021_enterohepatic_drugA"]]$theta
-khb <- ehb * (exp(th[["lkhc"]]) + exp(th[["lkh"]])) / (1 - ehb)
+khb <- ehb * (exp(th[["lkhc"]]) + exp(th[["lkel_liver"]])) / (1 - ehb)
 ev7 <- make_events("IV", 96, 0.05, ids = seq_along(ehb))
 f7 <- rxode2::rxSolve(
   rxode2::zeroRe(uis[["Ibarra_2021_enterohepatic_drugA"]]),
@@ -579,7 +579,7 @@ section showed agrees with PKNCA on the simulated profiles to within 0.5%.
 
 ```{r fig5}
 rxode2::rxSetSeed(20210311)
-kcols <- c("kh", "kg", "kr", "ka", "kch", "khc", "kcg", "kgh", "kbile")
+kcols <- c("kel_liver", "kel_gut_lumen", "kel_renal", "ka", "kch", "khc", "kcg", "kgh", "kbile")
 fig5 <- bind_rows(lapply(nms[1:3], function(n) {
   sim <- rxode2::rxSolve(
     uis[[n]],
@@ -613,7 +613,7 @@ The trend lines of Figure 5 run from about 1.2 to 0.7 for drug A, 1.1 to 0.8
 for drug B and 1.05 to 0.9 for drug C as the relative `khb` goes from 0 to 5.
 Holding every other constant at its typical value, the closed form gives the
 same end points for drugs A and C. Drug B with its printed constants falls more
-steeply (1.17 to 0.69); with the `kr` and `kg` that Table 3 implies it gives
+steeply (1.17 to 0.69); with the `kel_renal` and `kel_gut_lumen` that Table 3 implies it gives
 1.13 to 0.77, close to the figure, which is further evidence that the drug-B
 row of Supplementary Table Ia is not the set the authors simulated.
 
@@ -629,7 +629,7 @@ cl_ends <- function(n, over = NULL) {
 ends <- rbind(
   t(sapply(nms[1:3], cl_ends)),
   `Ibarra_2021_enterohepatic_drugB (kr = 0.09, kg = 0.55)` =
-    cl_ends("Ibarra_2021_enterohepatic_drugB", over = c(kr = 0.09, kg = 0.55))
+    cl_ends("Ibarra_2021_enterohepatic_drugB", over = c(kel_renal = 0.09, kel_gut_lumen = 0.55))
 )
 ends
 stopifnot(
@@ -664,7 +664,7 @@ stopifnot(all(abs(med$median_rel_cl - 1) < 0.1))
 * **Window timing is from time zero of the simulation**, not from the dose,
   as in the authors' code.
 * **Drug C has no intestinal elimination** (`kg = 0.0` with no variability in
-  Supplementary Tables Ia and Ib), so the `kg` term is left out of those models
+  Supplementary Tables Ia and Ib), so the `kel_gut_lumen` term is left out of those models
   rather than carried as `log(0)`.
 * **IIV.** Supplementary Tables Ia / Ib give a standard deviation for each
   log-normal rate constant; the variances are their squares. The Methods text

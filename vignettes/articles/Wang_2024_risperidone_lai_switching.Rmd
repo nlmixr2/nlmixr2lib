@@ -111,7 +111,7 @@ because the covariance step failed).
 | `ld2` (`D2`) | 0.764 day | 0.0467 day | Table 2, row `D2` |
 | `logitfburst` (`F2`) | qlogis(0.148 / (1 - 0.430)) | qlogis(0.119 / (1 - 0.755)) | Table 2, row `F2` |
 | `ltlag_mid` (`ALAG3`) | 3.47 day | 0.0417 day | Table 2, row `ALAG3` |
-| `ld3` (`D3`) | 2.18 day | 23.9 day | Table 2, row `D3` |
+| `ldur_depot2` (`D3`) | 2.18 day | 23.9 day | Table 2, row `D3` |
 | `lka_mid` (`K32`) | 0.118 /day | 0.0830 /day | Table 2, row `K32` |
 | `etalcl` | 35% CV | 34% CV | Table 2, IIV column |
 | `etalka` | 27% CV | 26% CV | Table 2, IIV column |

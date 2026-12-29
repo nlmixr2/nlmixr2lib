@@ -47,7 +47,7 @@ deWitte_2018_dopamineD2_qsp <- function() {
     "dafr50",
     "krecycle_d2",
     "k0max",
-    "k3",
+    "kdeg_cyclic_amp_pde",
     "lfr50_ant"
   )
 
@@ -167,13 +167,13 @@ deWitte_2018_dopamineD2_qsp <- function() {
     k0max <- 20.5
     label("Maximum cAMP synthesis rate induced by antagonist inverse agonism k0max; AU/min (not stated)") # Table 3 and Table S3: 20.5 AU/min (RSE 0.50%)
 
-    k1 <- 4.12
+    ksyn_cyclic_amp_basal <- 4.12
     label("Baseline forskolin-stimulated cAMP synthesis rate k1; AU/min (not stated)") # Table 3 and Table S3: 4.12 AU/min (RSE 0.80%)
 
-    k2 <- 0.0334
+    kdeg_cyclic_amp_basal <- 0.0334
     label("Active-PDE-independent first-order cAMP degradation rate constant k2 (1/min)") # Table 3: 0.0334 min^-1 (RSE 11%); Table S3: 0.0334 min^-1 (RSE 10.80%)
 
-    k3 <- 0.00882
+    kdeg_cyclic_amp_pde <- 0.00882
     label("Active-PDE-dependent second-order cAMP degradation rate constant k3 (1/(nM*min))") # Table 3: 0.00882 (printed nM*min^-1, typo for nM^-1*min^-1 as in Table S3; RSE 0.20%); k4 defined identical to k3
 
     k5 <- fixed(0.0005)
@@ -220,7 +220,7 @@ deWitte_2018_dopamineD2_qsp <- function() {
     ec50_rl <- rtot / lfr50_ant
 
     # Active PDE synthesis rate constant constrained identical to k3 (Table 3 / Table S3 footnote a)
-    k4 <- k3
+    k4 <- kdeg_cyclic_amp_pde
 
     # Receptor conservation (Supplement S3 Eq. 5)
     r_free <- rtot - rl - rda
@@ -237,9 +237,9 @@ deWitte_2018_dopamineD2_qsp <- function() {
 
     # Intracellular cAMP turnover with antagonist inverse agonism, dopamine
     # inhibition, and active-PDE-mediated negative feedback (Supplement S3 Eq. 6)
-    syn_camp <- (k1 + k0max * rl_pos^hill / (ec50_rl^hill + rl_pos^hill)) *
+    syn_camp <- (ksyn_cyclic_amp_basal + k0max * rl_pos^hill / (ec50_rl^hill + rl_pos^hill)) *
       (1 - rda_pos^hill / (ic50_rda^hill + rda_pos^hill))
-    d/dt(cyclic_amp) <- syn_camp - k2 * cyclic_amp - k3 * cyclic_amp * pde
+    d/dt(cyclic_amp) <- syn_camp - kdeg_cyclic_amp_basal * cyclic_amp - kdeg_cyclic_amp_pde * cyclic_amp * pde
 
     # Active PDE turnover driven by cAMP (Supplement S3 Eq. 7)
     d/dt(pde) <- k4 * cyclic_amp - k5 * pde

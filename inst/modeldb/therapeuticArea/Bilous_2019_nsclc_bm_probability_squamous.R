@@ -83,6 +83,8 @@ Bilous_2019_nsclc_bm_probability_squamous <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_formation_metastases")
+
   ini({
     ltsmax <- fixed(log(1e12))
     label("Natural log of the Gompertz carrying capacity (cells)") # Methods: carrying capacity exp(alpha0p/betap) = 10^12 cells
@@ -100,9 +102,9 @@ Bilous_2019_nsclc_bm_probability_squamous <- function() {
     # 1.11e-11 / 1.76e-13 = 6307%), so mu_pop and mu_sigma are the mean and
     # SD of the log-normal mu, as for adenocarcinoma (Figure 1A).
     # omega^2 = log(1 + CV^2) = 8.289; median = mean * exp(-omega^2 / 2).
-    lmu <- log(1.76e-13) - 0.5 * log(1 + (1.11e-11 / 1.76e-13)^2)
+    lk_formation_metastases <- log(1.76e-13) - 0.5 * log(1 + (1.11e-11 / 1.76e-13)^2)
     label("Median cellular metastatic potential mu (1/(cell*day))") # Figure 1B legend mu_pop = 1.76e-13 and mu_sigma = 1.11e-11 cell-1 day-1 (mean and SD)
-    etalmu ~ 8.289 # log(1 + (1.11e-11 / 1.76e-13)^2) from the Figure 1B legend mu_sigma and mu_pop
+    etalk_formation_metastases ~ 8.289 # log(1 + (1.11e-11 / 1.76e-13)^2) from the Figure 1B legend mu_sigma and mu_pop
   })
   model({
     # Cohort Gompertz parameters: closed-form solution of the Methods
@@ -116,12 +118,12 @@ Bilous_2019_nsclc_bm_probability_squamous <- function() {
     s_diag <- cell_density * pi / 6 * TUMSZ^3
     td <- -log(1 - log(s_diag) / ltsmax) / beta_gomp
 
-    mu <- exp(lmu + etalmu)
+    k_formation_metastases <- exp(lk_formation_metastases + etalk_formation_metastases)
 
     tumor(0) <- 1
     d/dt(tumor) <- (alpha_gomp - beta_gomp * log(tumor)) * tumor
     # Equations 2 and 4: N(t) = integral of mu * Sp^gamma.
-    d/dt(metastases) <- mu * tumor^gamma
+    d/dt(metastases) <- k_formation_metastases * tumor^gamma
 
     # Brain metastasis present when N > 1; read at t = td for the
     # probability at diagnosis (Methods, P(N(Td) > 1)).

@@ -106,13 +106,13 @@ peripheral-blood cell number to a count per litre. Blood pressure is in mmHg and
 `ktr = kout = 2/MTT` is per day.
 
 Two parameters in Table 1 are tabulated per **month** while the model integrates
-in days (`kout,pBtk`, `kh`, `kd,bld` and `kd,tiss` are all tabulated per day and
+in days (`kout,pBtk`, `k_cll_blood_cll_subpop3`, `kd,bld` and `kd,tiss` are all tabulated per day and
 are used directly against `t`). Both are converted with 30 days per month; see
 [Assumptions and deviations](#assumptions).
 
 ```{r units-check}
 tibble::tibble(
-  Parameter = c("kp", "lambda_dec"),
+  Parameter = c("kgrow", "lambda_dec"),
   `Table 1 (per month)` = c(0.124, 0.0230),
   `Model (per day)` = signif(c(0.124, 0.0230) / 30, 4),
   `Ibrahim 2023 (per day)` = c(0.00416, 0.000911)
@@ -289,7 +289,7 @@ simFree <- rxode2::rxSolve(typCll$simulationModel, evFree,
 
 row0 <- simFree[simFree$time == 0, ]
 influx <- row0$kdist * row0$cll_subpop3
-efflux <- (row0$kh + row0$kd_bld) * row0$cll_bld
+efflux <- (row0$k_cll_blood_cll_subpop3 + row0$kd_bld) * row0$cll_bld
 
 stopifnot(
   isTRUE(all.equal(range(simFree$pbtk), c(1, 1), tolerance = 1e-8)),
@@ -933,14 +933,14 @@ reproduction of the published response and toxicity endpoints.
   in fact correct, the resistance term is switched to the wrong group in all
   three model files** -- this is the single most consequential interpretive
   decision in this extraction and is flagged for reviewer attention.
-- **Month-to-day conversion.** Table 1 tabulates `kp` and `lambda_dec` per month
+- **Month-to-day conversion.** Table 1 tabulates `kgrow` and `lambda_dec` per month
   while the model integrates in days. Both were converted with **30 days per
   month**, which the paper does not state. The choice is supported by the 2023
   predecessor, which reported the same parameters per day: `kp = 0.00416/day`
   there versus `0.124/30 = 0.004133/day` here (ratio 0.99), well inside the
   "0.7- to 1.6-fold" difference from the previous publication that the 2025
   Discussion reports for all re-estimated PD parameters. Using 30.44 days per
-  month instead would change `kp` by 1.5%.
+  month instead would change `kgrow` by 1.5%.
 - **The systolic age effect is centred at 70 years.** The authors' code writes
   the term uncentred, as `effsbp_age_mtt*LNAGE` with `LNAGE = log(AGE)`. Taken
   literally that makes the tabulated `MTT_sBP` of 53.6 days the value at

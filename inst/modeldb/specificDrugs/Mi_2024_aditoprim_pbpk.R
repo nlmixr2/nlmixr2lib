@@ -53,7 +53,7 @@ Mi_2024_aditoprim_pbpk <- function() {
   paper_specific_compartments <- c("metabolized")
   paper_specific_parameters <- c(
     "lfb",
-    "lkdiss"
+    "lk_depot2_depot"
   )
 
   # Time in hours, doses in mg (the paper prescribes mg/kg; the vignette
@@ -143,7 +143,7 @@ Mi_2024_aditoprim_pbpk <- function() {
     lka <- log(1.3)
     label("Absorption rate constant Kim, injection site to venous mixing pool (1/h)")   # Mi 2024 Table 2 (Kim = 1.3 /h, Model fitting); Suppl 3.1 `Kim = 1.3`
 
-    lkdiss <- log(0.0118)
+    lk_depot2_depot <- log(0.0118)
     label("Dissolution rate constant Kdiss, slow depot to injection site (1/h)")        # Mi 2024 Table 2 (Kdiss = 0.0118 /h, Model fitting); Suppl 3.1 has the pre-optimisation `Kdiss = 0.0115`
 
     lfrac <- log(0.92)
@@ -307,7 +307,7 @@ Mi_2024_aditoprim_pbpk <- function() {
     # Individual chemical-specific parameters
     # =================================================================
     ka <- exp(lka)
-    kdiss <- exp(lkdiss)
+    k_depot2_depot <- exp(lk_depot2_depot)
 
     # Mi 2024 section 2.5: the Monte Carlo draws were confined to the
     # 2.5 / 97.5 percentile bounds printed in Table 3 ("The distributions
@@ -377,8 +377,8 @@ Mi_2024_aditoprim_pbpk <- function() {
     # (Suppl 3.1 `Amtsiteim`) and `depot2` the slow-release depot
     # (Suppl 3.1 `DOSEppgim`). The dose is split between them by the
     # bioavailability terms below rather than by an in-ODE input rate.
-    d/dt(depot2) <- -kdiss * depot2
-    d/dt(depot) <- kdiss * depot2 - r_absorb
+    d/dt(depot2) <- -k_depot2_depot * depot2
+    d/dt(depot) <- k_depot2_depot * depot2 - r_absorb
 
     # Blood pool, Suppl 3.1 `RA = QC*(CV-CA)`.
     d/dt(blood) <- q_co * (c_venous - c_arterial)

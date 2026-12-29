@@ -91,7 +91,7 @@ at_week <- function(s, wk, col) s[[col]][which.min(abs(s$weeks_rel - wk))]
 # Back-solve the daily intake so maternal plasma at conception hits `target`
 # (the system is linear in dose, so a single ratio suffices).
 dose_for_conception <- function(params, target) {
-  p0 <- c(params, dose = 0.01)
+  p0 <- c(params, dose_pcb153_daily = 0.01)
   s0 <- solve_life(p0)
   conc0 <- at_week(s0, 0, "Cc")
   0.01 * target / conc0
@@ -146,7 +146,7 @@ example individual.
 s_ref <- solve_life(c(
   age_delivery = 25, prepregnancy_bw = 60, gestational_age = 0.75,
   lipid_gain = 5, birthweight = 3.4, SEXF = 1, cord_plasma_lipids = 1.83,
-  dose = 0.01
+  dose_pcb153_daily = 0.01
 ))
 
 # (a) Maternal plasma lipids are the acslX table: 4.4 g/L at conception,
@@ -220,7 +220,7 @@ base_par <- c(
   lipid_gain = 5, birthweight = 3.4, SEXF = 1, cord_plasma_lipids = 1.83
 )
 dose_ex <- dose_for_conception(base_par, 0.5)
-s_ex <- solve_life(c(base_par, dose = dose_ex))
+s_ex <- solve_life(c(base_par, dose_pcb153_daily = dose_ex))
 s_ex_preg <- dplyr::filter(s_ex, weeks_rel >= -10)
 
 p_lipids <- ggplot(s_ex_preg, aes(weeks_rel)) +
@@ -340,7 +340,7 @@ mc <- lapply(seq_len(n_mc), function(i) {
     gestational_age = 0.75, lipid_gain = lipid_gain[i],
     birthweight = birthwt[i], SEXF = sexf[i], cord_plasma_lipids = cord_pl[i],
     mult_maternal_lipids = mult_mat[i], mult_plasma_lipids = mult_pl[i],
-    mult_fetal_lipids = mult_fet[i], half_life_yr = hl[i], dose = 0.01)
+    mult_fetal_lipids = mult_fet[i], half_life_yr = hl[i], dose_pcb153_daily = 0.01)
   s <- solve_life(p, n_preg = 30)
   cmat_conc <- at_week(s, 0, "Cc")
   scale <- conc_level[i] / cmat_conc
@@ -414,7 +414,7 @@ re-run with the DDE half-life to confirm the compound switch.
 ```{r dde}
 dde_par <- c(base_par, half_life_yr = 13)
 dose_dde <- dose_for_conception(dde_par, 0.5)
-s_dde <- solve_life(c(dde_par, dose = dose_dde))
+s_dde <- solve_life(c(dde_par, dose_pcb153_daily = dose_dde))
 knitr::kable(
   data.frame(
     Quantity = c("Maternal plasma at conception (ug/L)",
@@ -452,7 +452,7 @@ stopifnot(
 * **Daily intake is back-calculated, not reported.** The paper (and acslX
   script) set each individual's daily oral dose by optimisation so the
   simulated blood level matches a sampled target, exploiting the linearity
-  of the system in dose. The model's `dose` default (0.01 ug/kg/day) is the
+  of the system in dose. The model's `dose_pcb153_daily` default (0.01 ug/kg/day) is the
   acslX script's starting value; the vignette back-solves it to the
   Figure 2 target (0.5 ug/L at conception) and, in the Monte Carlo, ratios
   each individual's plasma levels to the sampled conception level.

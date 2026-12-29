@@ -71,7 +71,7 @@ Zhang_2026_ribociclib_qsp <- function() {
     "complex_cdk4_csf",
     "complex_cdk6_csf"
   )
-  paper_specific_parameters <- c("kd4")
+  paper_specific_parameters <- c("kd_cdk4")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Both states are molar concentrations of the drug-CDK
@@ -183,7 +183,7 @@ Zhang_2026_ribociclib_qsp <- function() {
     # ======================================================================
     # Equilibrium dissociation constants, one per kinase isoform.
     # ======================================================================
-    kd4 <- fixed(10)
+    kd_cdk4 <- fixed(10)
     label("Equilibrium dissociation constant of ribociclib for CDK4 (nmol/L)")
     # Zhang 2026 Table 1, CDK4/6 occupancy block, "K i (nM) 10/39" (source:
     # ref 24), first of the pair. The paper labels this Ki, but its own gloss
@@ -195,7 +195,7 @@ Zhang_2026_ribociclib_qsp <- function() {
     # which is a true inhibition constant and belongs to the un-extracted
     # PBPK layer.
 
-    kd6 <- fixed(39)
+    kd_cdk6 <- fixed(39)
     label("Equilibrium dissociation constant of ribociclib for CDK6 (nmol/L)")
     # Zhang 2026 Table 1, CDK4/6 occupancy block, "K i (nM) 10/39", second of
     # the pair. Ribociclib is roughly 4-fold less potent against CDK6 than
@@ -264,8 +264,8 @@ Zhang_2026_ribociclib_qsp <- function() {
     #    "no tumor compartment was included in the model. Instead, we used the
     #    free RIB concentration in CSF to calculate CDK4/6 occupancy."
     # =====================================================================
-    d/dt(complex_cdk4_csf) <- koff / kd4 * free_cdk4 * ccsf - koff * complex_cdk4_csf
-    d/dt(complex_cdk6_csf) <- koff / kd6 * free_cdk6 * ccsf - koff * complex_cdk6_csf
+    d/dt(complex_cdk4_csf) <- koff / kd_cdk4 * free_cdk4 * ccsf - koff * complex_cdk4_csf
+    d/dt(complex_cdk6_csf) <- koff / kd_cdk6 * free_cdk6 * ccsf - koff * complex_cdk6_csf
 
     # =====================================================================
     # 4. Occupancy per isoform, as a percentage. Zhang 2026 uses a CDK4/6

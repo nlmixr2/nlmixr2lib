@@ -276,19 +276,19 @@ and the choice `kel = ktr` simultaneously.
 ```{r circadian-mass-balance}
 cosinor_check <- function(mod, label) {
   th <- mod$theta
-  rm <- exp(th[["lrm"]]); ra <- exp(th[["lra"]])
+  rbase_erfe <- exp(th[["lrbase_erfe"]]); ra <- exp(th[["lra"]])
   tac <- exp(th[["ltacro"]]); kout <- exp(th[["lkout"]]); ktr <- exp(th[["lktr"]])
   # third circadian cycle, well past the initial-condition transient
   s <- solve_det(mod, obs_at(no_dose, seq(48, 96, by = 0.1)))
   data.frame(
     model = label,
     base_mesor_num = signif((max(s$erfe_base) + min(s$erfe_base)) / 2, 5),
-    base_mesor_ana = signif(rm, 5),
+    base_mesor_ana = signif(rbase_erfe, 5),
     base_amp_num = signif((max(s$erfe_base) - min(s$erfe_base)) / 2, 5),
     base_amp_ana = signif(ra, 5),
     gain = signif(kout / ktr, 4),
     erfe_mesor_num = signif((max(s$erfe) + min(s$erfe)) / 2, 5),
-    erfe_mesor_ana = signif(rm * kout / ktr, 5),
+    erfe_mesor_ana = signif(rbase_erfe * kout / ktr, 5),
     erfe_peak_h = (s$time[which.max(s$erfe)]) %% 24,
     tacro_h = tac
   )
@@ -836,4 +836,4 @@ Everything else uses existing canonical names: `central` / `peripheral1`
 `transit2`, `hb`, and the parameter canonicals `lvmax` / `lkm` / `lvc` /
 `lkel` / `lk12` / `lk21` / `lmtt` / `lt_precursor_lifespan` / `lgamma` / `lrbase_rbc` /
 `lslope` / `lkin`-family `lkout` / `lktr` / `lemax` / `lec50` and the circadian
-trio `lrm` / `lra` / `ltacro`.
+trio `lrbase_erfe` / `lra` / `ltacro`.

@@ -99,19 +99,19 @@ below collect them.
 
 | Model | Parameter | Value | Source |
 |---|---|---|---|
-| Infections | `lbase` | -9.00 | Table 2 'Intercept (theta 0)' |
-| Infections | `cov_region_asia_lbase` | -1.31 | Table 2 'Effect of Asia (geographical location)' |
-| Infections | `cov_sexf_lbase` | 0.748 | Table 2 'Effect of female sex' |
+| Infections | `lrbase` | -9.00 | Table 2 'Intercept (theta 0)' |
+| Infections | `cov_region_asia_lrbase` | -1.31 | Table 2 'Effect of Asia (geographical location)' |
+| Infections | `cov_sexf_lrbase` | 0.748 | Table 2 'Effect of female sex' |
 | Infections | `slope` | 0.0989 per sqrt(ng/mL) | Table 2 'Slope (theta Cave)' |
-| Herpes zoster | `lbase` | -11.3 | Table 2 |
-| Herpes zoster | `cov_age_lbase` | 0.0396 per year | Table 2 'Effect of age (referenced to 34 years)' |
+| Herpes zoster | `lrbase` | -11.3 | Table 2 |
+| Herpes zoster | `cov_age_lrbase` | 0.0396 per year | Table 2 'Effect of age (referenced to 34 years)' |
 | Herpes zoster | `slope` | 0.0873 per sqrt(ng/mL) | Table 2 |
-| Rash | `lbase` | -6.02 | Table 2 |
-| Rash | `cov_alopecia_areata_lbase` | -2.86 | Table 2 'Effect of AA patients' |
-| Rash | `cov_vitiligo_lbase` | -2.73 | Table 2 'Effect of Vitiligo patients' |
-| Rash | `cov_region_asia_lbase` | 0.632 | Table 2 |
-| Rash | `cov_age_lbase` | -0.0185 per year | Table 2 |
-| Rash | `cov_sexf_lbase` | 0.521 | Table 2 |
+| Rash | `lrbase` | -6.02 | Table 2 |
+| Rash | `cov_alopecia_areata_lrbase` | -2.86 | Table 2 'Effect of AA patients' |
+| Rash | `cov_vitiligo_lrbase` | -2.73 | Table 2 'Effect of Vitiligo patients' |
+| Rash | `cov_region_asia_lrbase` | 0.632 | Table 2 |
+| Rash | `cov_age_lrbase` | -0.0185 per year | Table 2 |
+| Rash | `cov_sexf_lrbase` | 0.521 | Table 2 |
 | Rash | `slope` | 0.142 per sqrt(ng/mL) | Table 2 |
 | All | log(lambda) = theta0 + log(t) + slope x sqrt(Cave) + covariates | | Equation 3; square root selected by AIC (Supplement 2) |
 

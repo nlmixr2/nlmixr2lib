@@ -56,10 +56,7 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     "auc_plasma",
     "auc_plasma_neo"
   )
-  paper_specific_parameters <- c(
-    "lkefflux",
-    "lkunabs"
-  )
+  paper_specific_parameters <- c("lk_ptc_plasma", "lkunabs", "lk_ptc_neo_plasma_neo")
 
   compartmentData <- list(
     stomach = list(analyte = "PFOS", units = "mg", specimen = "administration site", verified = TRUE),
@@ -170,7 +167,7 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     lrafbaso             <- fixed(log(1));         label("Relative activity factor, basolateral transporters (unitless)")    # HMod LHumanPBPK 'RAFbaso' = 1
     lrafapi              <- fixed(log(0.525075));  label("Relative activity factor, apical transporters (unitless)")         # LFit_H calibrated 'RAFapi' = 0.525075 (Table 2 human lactating 0.525)
     lkdif                <- fixed(log(0.001));  label("Maternal diffusion rate, kidney blood to proximal tubule cells (L/h)") # HMod LHumanPBPK 'Kdif' = 0.001
-    lkefflux             <- fixed(log(0.150));  label("Maternal efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # HMod LHumanPBPK 'KeffluxC' = 0.150
+    lk_ptc_plasma             <- fixed(log(0.150));  label("Maternal efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # HMod LHumanPBPK 'KeffluxC' = 0.150
 
     # ---- Breastfed-neonate chemical parameters ----
     lfu_neo       <- fixed(log(0.014));  label("Free fraction of PFOS in neonatal plasma (unitless)")             # HMod LHumanPBPK 'Free_neo' = 0.014
@@ -180,7 +177,7 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     lkbile_neo    <- fixed(log(1.3e-4)); label("Neonatal biliary elimination rate constant KbileC_neo (1/h/kg^-0.25)")       # HMod LHumanPBPK 'KbileC_neo' = 1.3e-4
     lkurine_neo   <- fixed(log(0.001));  label("Neonatal urinary elimination rate constant KurineC_neo (1/h/kg^-0.25)")      # HMod LHumanPBPK 'KurineC_neo' = 0.001
     lkdif_neo     <- fixed(log(0.001));  label("Neonatal diffusion rate, kidney blood to proximal tubule cells (L/h)")           # HMod LHumanPBPK 'Kdif_neo' = 0.001
-    lkefflux_neo  <- fixed(log(0.150));  label("Neonatal efflux rate constant, tubule cells to plasma KeffluxC_neo (1/h/kg^-0.25)") # HMod LHumanPBPK 'KeffluxC_neo' = 0.150
+    lk_ptc_neo_plasma_neo  <- fixed(log(0.150));  label("Neonatal efflux rate constant, tubule cells to plasma KeffluxC_neo (1/h/kg^-0.25)") # HMod LHumanPBPK 'KeffluxC_neo' = 0.150
 
     # Residual error placeholder: no residual-error model is reported for
     # this deterministic PBPK. FIXED, carries no information. See Errata.
@@ -212,7 +209,7 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     RAFbaso   <- exp(lrafbaso)
     RAFapi    <- exp(lrafapi)
     Kdif      <- exp(lkdif)
-    KeffluxC  <- exp(lkefflux)
+    KeffluxC  <- exp(lk_ptc_plasma)
     fu_neo       <- exp(lfu_neo)
     PL_neo       <- exp(lkp_liver_neo)
     PRest_neo    <- exp(lkp_rest_neo)
@@ -220,7 +217,7 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     KbileC_neo   <- exp(lkbile_neo)
     KurineC_neo  <- exp(lkurine_neo)
     Kdif_neo     <- exp(lkdif_neo)
-    KeffluxC_neo <- exp(lkefflux_neo)
+    KeffluxC_neo <- exp(lk_ptc_neo_plasma_neo)
 
     # =====================================================================
     # 1. Fixed physiology (HMod LHumanPBPK $PARAM). A single neonate.

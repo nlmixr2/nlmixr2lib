@@ -22,12 +22,7 @@ Byun_2024_HL2351_mtmdd <- function() {
   vignette <- "Byun_2024_tmdd_approximations"
   units <- list(time = "h", dosing = "nmol", concentration = "nmol/L")
 
-  paper_specific_parameters <- c(
-    "lc_il1r_t",
-    "lkrec",
-    "lkss2",
-    "lkup"
-  )
+  paper_specific_parameters <- c("lc_il1r_t", "lk_recycling_fcrn", "lkss2", "lkup", "lk_depot_abs_site")
 
   compartmentData <- list(
     depot = list(analyte = "HL2351", units = "nmol", specimen = "administration site", verified = TRUE),
@@ -70,9 +65,9 @@ Byun_2024_HL2351_mtmdd <- function() {
     # Table 4 does not list (Ka2, Alag1, and the IIVs on Ka2 and Alag1) are taken
     # from the S1 Text (b) $THETA / $OMEGA, which carry the final estimates re-used
     # as starting values.
-    lka1 <- log(1.17); label("Absorption rate from injection-site depot to the absorption space (1/h)") # Table 4 case 1 mTMDD Ka = 1.17; S1 Text (b) THETA(1)
-    lka2 <- log(0.018); label("Direct rate of drug from the absorption space to central (1/h)") # S1 Text (b) THETA(4) Ka2 = 0.018 (not in Table 4)
-    lkrec <- log(0.0104); label("Recycling rate of the drug-FcRn complex into central (1/h)") # Table 4 case 1 mTMDD Krecycle = 0.0104; S1 Text (b) THETA(5)
+    lk_depot_abs_site <- log(1.17); label("Absorption rate from injection-site depot to the absorption space (1/h)") # Table 4 case 1 mTMDD Ka = 1.17; S1 Text (b) THETA(1)
+    lk_abs_site_central <- log(0.018); label("Direct rate of drug from the absorption space to central (1/h)") # S1 Text (b) THETA(4) Ka2 = 0.018 (not in Table 4)
+    lk_recycling_fcrn <- log(0.0104); label("Recycling rate of the drug-FcRn complex into central (1/h)") # Table 4 case 1 mTMDD Krecycle = 0.0104; S1 Text (b) THETA(5)
     lcl <- log(0.209); label("Apparent clearance from central (L/h)") # Table 4 case 1 mTMDD CL = 0.209; S1 Text (b) THETA(7) 0.21
     lvc <- log(11.6); label("Apparent central volume of distribution (L)") # Table 4 case 1 mTMDD Vc = 11.6; S1 Text (b) THETA(8) 11.7
     lq <- log(0.0145); label("Apparent inter-compartmental clearance (L/h)") # Table 4 case 1 mTMDD Q = 0.0145; S1 Text (b) THETA(9)
@@ -89,9 +84,9 @@ Byun_2024_HL2351_mtmdd <- function() {
     lvp <- fixed(log(5.06)); label("Apparent peripheral volume of distribution (L)") # S1 Text (b) THETA(10) V4 = 5.06 FIX
 
     # IIV: log-normal; Table 4 prints variances (omega^2).
-    etalka1 ~ 1.21 # Table 4 case 1 mTMDD IIV Ka = 1.21; S1 Text (b) OMEGA 1
-    etalka2 ~ 0.36 # S1 Text (b) OMEGA 2 on Ka2 = 0.36 (not in Table 4)
-    etalkrec ~ 0.398 # Table 4 case 1 mTMDD IIV Krecycle = 0.398; S1 Text (b) OMEGA 3
+    etalk_depot_abs_site ~ 1.21 # Table 4 case 1 mTMDD IIV Ka = 1.21; S1 Text (b) OMEGA 1
+    etalk_abs_site_central ~ 0.36 # S1 Text (b) OMEGA 2 on Ka2 = 0.36 (not in Table 4)
+    etalk_recycling_fcrn ~ 0.398 # Table 4 case 1 mTMDD IIV Krecycle = 0.398; S1 Text (b) OMEGA 3
     etalkdeg ~ 0.0798 # Table 4 case 1 mTMDD IIV Kdeg = 0.0798; S1 Text (b) OMEGA 4 = 0.0789
     etalcl ~ 0.0389 # Table 4 case 1 mTMDD IIV CL = 0.0389; S1 Text (b) OMEGA 5 = 0.039
     etalkup ~ 0.927 # Table 4 case 1 mTMDD IIV Kuptake = 0.927; S1 Text (b) OMEGA 6
@@ -103,9 +98,9 @@ Byun_2024_HL2351_mtmdd <- function() {
   })
 
   model({
-    ka1 <- exp(lka1 + etalka1)
-    ka2 <- exp(lka2 + etalka2)
-    krec <- exp(lkrec + etalkrec)
+    k_depot_abs_site <- exp(lk_depot_abs_site + etalk_depot_abs_site)
+    k_abs_site_central <- exp(lk_abs_site_central + etalk_abs_site_central)
+    k_recycling_fcrn <- exp(lk_recycling_fcrn + etalk_recycling_fcrn)
     kdeg <- exp(lkdeg + etalkdeg)
     cl <- exp(lcl + etalcl)
     kup <- exp(lkup + etalkup)
@@ -130,9 +125,9 @@ Byun_2024_HL2351_mtmdd <- function() {
     c_cpx <- c_il1r_t * c_tot / (kss2 + c_tot)
 
     # States in the S1 Text (b) $MODEL order: DEPOT, ABS, CENTRAL, PERIPH.
-    d/dt(depot) <- -ka1 * depot
-    d/dt(abs_site) <- ka1 * depot - (kdeg + ka2) * abs_site - krec * a_fcrn_d + kup * central
-    d/dt(central) <- krec * a_fcrn_d + ka2 * abs_site + kpc * peripheral1 - (kel + kcp) * central -
+    d/dt(depot) <- -k_depot_abs_site * depot
+    d/dt(abs_site) <- k_depot_abs_site * depot - (kdeg + k_abs_site_central) * abs_site - k_recycling_fcrn * a_fcrn_d + kup * central
+    d/dt(central) <- k_recycling_fcrn * a_fcrn_d + k_abs_site_central * abs_site + kpc * peripheral1 - (kel + kcp) * central -
       kint * c_cpx * vc - kup * central
     d/dt(peripheral1) <- kcp * central - kpc * peripheral1
 

@@ -65,7 +65,7 @@ Santurio_2025_cart_crs_qsp <- function() {
     "lcsat",
     "ldeltai",
     "ldeltam",
-    "leta",
+    "lk_ci_ce",
     "lg0",
     "lil60",
     "lkappa",
@@ -76,7 +76,8 @@ Santurio_2025_cart_crs_qsp <- function() {
     "lsigmai",
     "lsigmam",
     "ltn0",
-    "ltp0"
+    "ltp0",
+    "lk_cp_ce"
   )
 
   compartmentData <- list(
@@ -123,7 +124,7 @@ Santurio_2025_cart_crs_qsp <- function() {
     # CAR-T and tumor layer (Eqs 1-7). Patient M44 fitted values, S3 Table.
     # All rate/magnitude parameters are log-transformed to stay positive.
     # -------------------------------------------------------------------
-    leta <- log(0.0011)
+    lk_ci_ce <- log(0.0011)
     label("Activation (engraftment) rate of injected CAR-T cells; eta (1/day)") # S3 Table, patient M44 eta = 0.0011
     lkappa <- log(3.9881)
     label("Expansion rate of CAR-T expander cells; kappa (1/day)") # S3 Table, patient M44 kappa = 3.9881
@@ -135,7 +136,7 @@ Santurio_2025_cart_crs_qsp <- function() {
     label("Death and exhaustion rate of CAR-T expander cells; muE (1/day)") # S3 Table, patient M44 muE = 0.3697
     lmup <- log(0.0046)
     label("Death rate of CAR-T persister cells; muP (1/day)") # S3 Table, patient M44 muP = 0.0046
-    lrho <- log(0.0871)
+    lkgrow <- log(0.0871)
     label("Tumor cell proliferation (growth) rate; rho (1/day)") # S3 Table, patient M44 rho = 0.0871
     lgamma <- log(0.6668)
     label("Kill rate of antigen-positive tumor cells by CAR-T expanders; gamma (1/day)") # S3 Table, patient M44 gamma = 0.6668
@@ -149,7 +150,7 @@ Santurio_2025_cart_crs_qsp <- function() {
     # Universal (same for all patients), held fixed (S3 Table footnote, S2 Table)
     ltsmax <- fixed(log(4.25e12))
     label("Carrying capacity of tumor cells; K (cells)") # S3 Table footnote K = 4.25e12 (= 100% of blasts)
-    ltheta <- fixed(log(1e-8))
+    lk_cp_ce <- fixed(log(1e-8))
     label("Recruitment rate of persister CAR-T cells; theta (1/day)") # S3 Table footnote theta = 1e-8 (fixed; S2 Table note B)
 
     # -------------------------------------------------------------------
@@ -191,19 +192,19 @@ Santurio_2025_cart_crs_qsp <- function() {
   })
 
   model({
-    eta <- exp(leta)
+    k_ci_ce <- exp(lk_ci_ce)
     kappa <- exp(lkappa)
     k_memory_formation <- exp(lk_memory_formation)
     muI <- exp(lmui)
     muE <- exp(lmue)
     muP <- exp(lmup)
-    rho <- exp(lrho)
+    kgrow <- exp(lkgrow)
     gamma <- exp(lgamma)
     Asat <- exp(lasat)
     Bsat <- exp(lbsat)
     g0 <- exp(lg0)
     tsmax <- exp(ltsmax)
-    theta <- exp(ltheta)
+    k_cp_ce <- exp(lk_cp_ce)
     sigmaM <- exp(lsigmam)
     deltaM <- exp(ldeltam)
     sigmaI <- exp(lsigmai)
@@ -231,14 +232,14 @@ Santurio_2025_cart_crs_qsp <- function() {
     # for any population below one cell, preventing artificial regrowth from
     # sub-cell numerical residuals. (CI and CP have no self-proliferation term.)
     prolif_CE <- kappa * Ftp * CE * (CE >= 1)
-    grow_TP <- rho * TP * (1 - (TP + TN) / tsmax) * (TP >= 1)
-    grow_TN <- rho * TN * (1 - (TP + TN) / tsmax) * (TN >= 1)
+    grow_TP <- kgrow * TP * (1 - (TP + TN) / tsmax) * (TP >= 1)
+    grow_TN <- kgrow * TN * (1 - (TP + TN) / tsmax) * (TN >= 1)
 
     # CAR-T cell phenotypes (Eqs 1-3)
-    d/dt(CI) <- -eta * Ftp * CI - muI * CI
-    d/dt(CE) <- eta * Ftp * CI + prolif_CE -
-      k_memory_formation * (1 - Ftp) * CE + theta * Ftp * CP - muE * CE
-    d/dt(CP) <- k_memory_formation * (1 - Ftp) * CE - theta * Ftp * CP - muP * CP
+    d/dt(CI) <- -k_ci_ce * Ftp * CI - muI * CI
+    d/dt(CE) <- k_ci_ce * Ftp * CI + prolif_CE -
+      k_memory_formation * (1 - Ftp) * CE + k_cp_ce * Ftp * CP - muE * CE
+    d/dt(CP) <- k_memory_formation * (1 - Ftp) * CE - k_cp_ce * Ftp * CP - muP * CP
 
     # Antigen-positive and antigen-negative tumor cells (Eqs 6-7)
     d/dt(TP) <- grow_TP - gamma * satB * TP

@@ -107,7 +107,7 @@ str(mod_pd()$population)
 | `logitimax_bionaive/nonil17/il17` | 0.411, 0.284, 0.186 | Table 3 'I max for ...' |
 | `lic50` | 490 nmol/L | Table 3 'IC50' |
 | `lhill` | 1 (fixed) | Table 3 'gamma' |
-| `lthalfrec` | 33.8 days | Table 3 'Half-life to reach I max' |
+| `lthalf_kout` | 33.8 days | Table 3 'Half-life to reach I max' |
 | IIV scaling, Imax, correlation | SD 0.629, 1.82, r = 0.709 | Table 3; Appendix S1 `$OMEGA BLOCK(2)` |
 | IIV baseline (Box-Cox), placebo | SD 0.176, 0.236 | Table 3; Appendix S1 `$OMEGA` |
 

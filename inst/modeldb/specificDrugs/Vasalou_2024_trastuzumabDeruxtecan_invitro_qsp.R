@@ -22,7 +22,7 @@ Vasalou_2024_trastuzumabDeruxtecan_invitro_qsp <- function() {
     "dar"
   )
   paper_specific_parameters <- c(
-    "lkdiff",
+    "lk_diffusion_dxd",
     "mv"
   )
 
@@ -72,7 +72,7 @@ Vasalou_2024_trastuzumabDeruxtecan_invitro_qsp <- function() {
     lkint <- log(0.015); label("Internalization rate of ADC/antigen complex kint (1/h)") # Table S1: N87 0.015 (15%CV), model fit
     lkdeg <- fixed(log(0.3)); label("Endosomal/lysosomal ADC degradation rate kdegrad (1/h)") # Table S1: Kdegrad 0.3, Fixed [3]
     lkdec <- log(5.9e-5); label("ADC deconjugation rate kdec, N87 (1/h)") # Table S1: Kdec N87 5.9e-5 (15%CV), model fit
-    lkdiff <- log(0.7); label("DXd influx = efflux rate across the cell membrane kinD = keffD (1/h)") # Table S1: kinD/keffD 0.7 (16%CV), model fit
+    lk_diffusion_dxd <- log(0.7); label("DXd influx = efflux rate across the cell membrane kinD = keffD (1/h)") # Table S1: kinD/keffD 0.7 (16%CV), model fit
     dar0 <- fixed(8); label("Drug-to-antibody ratio at the start of incubation (unitless)") # Table S2: DAR0 8 for T-DXd
   })
 
@@ -82,7 +82,7 @@ Vasalou_2024_trastuzumabDeruxtecan_invitro_qsp <- function() {
     kint <- exp(lkint)
     kdeg <- exp(lkdeg)
     kdec <- exp(lkdec)
-    kdiff <- exp(lkdiff)
+    k_diffusion_dxd <- exp(lk_diffusion_dxd)
 
     # Scaling factor from molecules to nmol (Table S1: 10^9 / 6.023e23)
     sf <- 1e9 / 6.023e23
@@ -100,11 +100,11 @@ Vasalou_2024_trastuzumabDeruxtecan_invitro_qsp <- function() {
       (koff + kint + kdec) * cell_bound_adc
     d/dt(cell_endo_adc) <- kint * cell_bound_adc - kdeg * cell_endo_adc
     d/dt(cell_dxd) <- kdeg * cell_endo_adc * dar +
-      kdiff * vcell / mv * media_dxd / sf - kdiff * cell_dxd
+      k_diffusion_dxd * vcell / mv * media_dxd / sf - k_diffusion_dxd * cell_dxd
     # Eq 6: medium DXd amount (nmol)
     d/dt(media_dxd) <- kdec * cm_adc * dar * mv +
-      (kdiff * cell_dxd + kdec * cell_bound_adc * dar) * ncell * sf -
-      kdiff * vcell / mv * ncell * media_dxd
+      (k_diffusion_dxd * cell_dxd + kdec * cell_bound_adc * dar) * ncell * sf -
+      k_diffusion_dxd * vcell / mv * ncell * media_dxd
     # Eq 7
     d/dt(dar) <- -kdec * dar
 

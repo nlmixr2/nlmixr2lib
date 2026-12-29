@@ -42,12 +42,7 @@ Perkins_1995_methanol <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "bl_meoh",
-    "cinh",
-    "texp",
-    "vvent"
-  )
+  paper_specific_parameters <- c("bl_meoh", "cinh", "texp", "vvent", "f_absorption_lung")
 
   compartmentData <- list(
     depot = list(analyte = "methanol", units = "mg", specimen = "administration site", verified = TRUE),
@@ -97,7 +92,7 @@ Perkins_1995_methanol <- function() {
     # Results: Ka = 2.15/h (Leaf & Zatman reanalysis, Equation 3 fit)
 
     # --- Inhalation exposure scenario (override per simulation) ---
-    phi <- fixed(0.75)
+    f_absorption_lung <- fixed(0.75)
     label("Fraction of inhaled methanol absorbed systemically (fraction)")
     # Table 2 / Discussion: phi 0.64-0.80 resting, ~0.50 exercise; 0.75 used
     # for all low/medium-dose predictions (Table 3)
@@ -137,7 +132,7 @@ Perkins_1995_methanol <- function() {
     # and repeated 'work-week' exposures).
     tDay <- t - 24 * floor(t / 24)
     onExp <- (tDay < texp)
-    rateInh <- phi * vmin * cinhAir * onExp # mg/h absorbed during exposure
+    rateInh <- f_absorption_lung * vmin * cinhAir * onExp # mg/h absorbed during exposure
 
     # --- States (methanol amounts, mg) ---
     central(0) <- bl_meoh * vc # start at endogenous background

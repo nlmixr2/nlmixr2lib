@@ -166,19 +166,19 @@ Friedrich_2014_evacetrapib_hdl <- function() {
     lauc50 <- 8.59; label("Log of the steady-state AUC giving half the maximal effect at baseline HDL-C 52.2 mg/dL (ng*h/mL)") # NONMEM THETA(2) 8.59 (exp = 5,379); Table 2 'EAUC50' = 5,380 h*ng/ml (%SEE 1.54)
     cov_hdlc_lauc50 <- 0.00317; label("Exponential effect of baseline HDL-C on log EAUC50 (1/(mg/dL))") # Table 2 'Effect of baseline HDL on EAUC50' = 0.00317 (%SEE 9.97); NONMEM THETA(7)
     lhill <- fixed(log(1)); label("Hill coefficient of the AUC Emax function (unitless)") # NONMEM THETA(3) GAMMA = 1 (held constant); Results: including GAM did not improve the fit
-    plac <- fixed(0); label("Typical placebo percent change from baseline in HDL-C (%)") # Table 2 'Placebo effect' = 0 (Fixed); NONMEM THETA(4) 0
+    emax_placebo <- fixed(0); label("Typical placebo percent change from baseline in HDL-C (%)") # Table 2 'Placebo effect' = 0 (Fixed); NONMEM THETA(4) 0
     cov_conmed_statin_hdl <- fixed(0); label("Statin percent change from baseline in HDL-C (%)") # NONMEM THETA(6) STAT = 0 (held constant); Results: a preliminary estimate of 2.28 (%SEE 83.3) did not improve the fit
     lkhdl <- log(0.00684); label("First-order rate constant of the approach to the HDL-C plateau (1/h)") # Table 2 'Time course constant (K)' = 0.00684 hour-1 (%SEE 7.43); NONMEM THETA(5)
 
     etaemax ~ 3680 # NONMEM OMEGA(1) 3680, additive on Emax; Table 2 IIV 34.3% = 100*sqrt(3680)/177
     etalkhdl ~ 0.281 # NONMEM OMEGA(2) 0.281, exponential on K; Table 2 IIV 57% = 100*sqrt(exp(0.281)-1)
-    etaplac ~ 59.7 # NONMEM OMEGA(3) 59.7, additive on the placebo term; Table 2 IIV 7.7 = sqrt(59.7) percentage points
+    etaemax_placebo ~ 59.7 # NONMEM OMEGA(3) 59.7, additive on the placebo term; Table 2 IIV 7.7 = sqrt(59.7) percentage points
 
     addSd <- 14.18; label("Additive residual error; percentage points (%)") # NONMEM SIGMA 201 (variance) -> sqrt(201) = 14.18; Table 2 'Residual error (additive, %)' = 14.2 (%SEE 11.2)
   })
   model({
     emax_i <- emax + etaemax
-    plac_i <- plac + etaplac
+    plac_i <- emax_placebo + etaemax_placebo
     khdl <- exp(lkhdl + etalkhdl)
     hill <- exp(lhill)
 

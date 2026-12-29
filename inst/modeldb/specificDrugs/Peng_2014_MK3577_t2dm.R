@@ -36,14 +36,7 @@ Peng_2014_MK3577_t2dm <- function() {
   vignette <- "Peng_2014_MK3577"
 
   paper_specific_compartments <- c("glucose_peripheral", "glucagon")
-  paper_specific_parameters <- c(
-    "lclg",
-    "lcli",
-    "lgss",
-    "liprg",
-    "liss",
-    "lvi"
-  )
+  paper_specific_parameters <- c("lclg", "lcli", "lgss", "liprg", "liss", "lvi", "lfold_increase_glucose_t2dm")
 
   units <- list(
     time = "h",
@@ -185,7 +178,7 @@ Peng_2014_MK3577_t2dm <- function() {
     # 51% CV from lead-compound data. Stored as ltheta = log(theta) so the
     # lognormal IIV is on the log-scale.
     # =====================================================================
-    ltheta    <- fixed(log(1.0))          ; label("T2DM fold-increase in steady-state glucose theta; FIX (unitless)") # Peng 2014 Methods p. 1264: typical theta FIXED at 1 (twofold increase)
+    lfold_increase_glucose_t2dm    <- fixed(log(1.0))          ; label("T2DM fold-increase in steady-state glucose theta; FIX (unitless)") # Peng 2014 Methods p. 1264: typical theta FIXED at 1 (twofold increase)
 
     # =====================================================================
     # IIV (Peng 2014 Table III + T2DM-specific note). Healthy IIVs on Gss,
@@ -201,7 +194,7 @@ Peng_2014_MK3577_t2dm <- function() {
     etalgnss      ~ fixed(log(0.106^2 + 1))    # GNss IIV 10.6% CV FIX -> omega^2 = log(1.011236) = 0.01117
     etalclgn      ~ fixed(log(0.184^2 + 1))    # CLGN IIV 18.4% CV FIX -> omega^2 = log(1.033856) = 0.03330
     etalic50_mk_gp ~ log(0.777^2 + 1)          # IC50,MK IIV 77.7% CV -> omega^2 = log(1.603729) = 0.47225
-    etaltheta     ~ fixed(log(0.51^2 + 1))     # theta IIV 51% CV FIX -> omega^2 = log(1.2601) = 0.23120
+    etalfold_increase_glucose_t2dm     ~ fixed(log(0.51^2 + 1))     # theta IIV 51% CV FIX -> omega^2 = log(1.2601) = 0.23120
 
     # =====================================================================
     # Residual error (Peng 2014: "model for healthy subjects was adopted
@@ -243,7 +236,7 @@ Peng_2014_MK3577_t2dm <- function() {
     iss       <- exp(liss + etaliss)    # healthy reference I_ss (subject-typical)
     iprg      <- exp(liprg)
 
-    theta     <- exp(ltheta + etaltheta)
+    fold_increase_glucose_t2dm     <- exp(lfold_increase_glucose_t2dm + etalfold_increase_glucose_t2dm)
 
     # ---------------------------------------------------------------------
     # T2DM baselines derived from theta (Peng 2014 Eqs. 7, 8, 10). Eq. 7:
@@ -258,9 +251,9 @@ Peng_2014_MK3577_t2dm <- function() {
     # reference); for the typical theta = 1 the formula gives GN_SSP
     # approximately 84 pg/mL, consistent with hyperglucagonemia.
     # ---------------------------------------------------------------------
-    gssp      <- (1 + theta) * gss
-    issp      <- iss * (1 + theta)^iprg
-    gnss_ratio_arg <- 2 * (1 + theta) * (clg + clgi_t * issp) /
+    gssp      <- (1 + fold_increase_glucose_t2dm) * gss
+    issp      <- iss * (1 + fold_increase_glucose_t2dm)^iprg
+    gnss_ratio_arg <- 2 * (1 + fold_increase_glucose_t2dm) * (clg + clgi_t * issp) /
                      (clg + clgi_t * iss) - 1
     gnssp     <- gnss * gnss_ratio_arg^(1 / gprg3)
 

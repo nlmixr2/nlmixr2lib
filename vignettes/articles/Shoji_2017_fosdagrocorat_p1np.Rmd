@@ -50,7 +50,7 @@ The same information is available programmatically via the model's
 | `dledk50_pred`          | `log(45.9/40.1)` | Table 2 P1NP, "EDK50 Prednisone" |
 | `hill` | `fixed(1)` | Table 2 P1NP, "c FIX" (Discussion: c=0.920 caused instability) |
 | `lrbmax` | `log(0.0479)` /mg | Table 2 P1NP, "RBmax" |
-| `lt50`   | `log(1.13)` weeks | Table 2 P1NP, "T50" |
+| `lt50_rebound`   | `log(1.13)` weeks | Table 2 P1NP, "T50" |
 | `slp`    | `0.162` ng/mL/week | Table 2 P1NP, "SLP" |
 | `etalkel+etaledk50+etalbl` block | `omega^2` 0.9025, 0.4290, 0.2172; cov per Table 2 q-correlations | Table 2 P1NP, "IIV %CV" and "q" rows |
 | `etaslp` | `0.928^2 = 0.8612` | Table 2 P1NP, "IIV SD [g_SLP] = 0.928" |

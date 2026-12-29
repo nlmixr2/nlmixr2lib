@@ -19,7 +19,7 @@ Barnett_2018_coproporphyrin_I <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lki")
+  paper_specific_parameters <- c("lki_oatp1b_rifampicin")
 
   compartmentData <- list(
     central = list(analyte = "coproporphyrin I", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -77,7 +77,7 @@ Barnett_2018_coproporphyrin_I <- function() {
     lclb    <- log(12.3);  label("CPI biliary clearance CLb,CPI; baseline (L/h)")          # Table 1, CPI row 'CL b,CPI' = 12.3 (SE 10%)
     lcl_renal    <- log(1.64);  label("CPI renal clearance CLr,CPI (L/h)")                      # Table 1, CPI row 'CL R,CPI' = 1.64 (SE 6%)
     lvc     <- log(6.59);  label("CPI volume of distribution Vcpi; baseline phase (L)")    # Table 1, CPI row 'V CPI (L)' = 6.59 (SE 12%)
-    lki     <- log(1.15);  label("Total rifampicin OATP1B inhibition constant KiCPI (umol/L)")  # Table 1, CPI row 'Ki CPI (uM) c' = 1.15 (SE 9%); footnote c notes the unbound Ki = 0.13 umol/L after correction by RIF fu = 0.11.
+    lki_oatp1b_rifampicin     <- log(1.15);  label("Total rifampicin OATP1B inhibition constant KiCPI (umol/L)")  # Table 1, CPI row 'Ki CPI (uM) c' = 1.15 (SE 9%); footnote c notes the unbound Ki = 0.13 umol/L after correction by RIF fu = 0.11.
 
     # Binary RIF-coadministration covariate effect on Vcpi: the paper
     # reports Vcpi reducing from 6.59 L (baseline) to 3.4 L during the
@@ -91,7 +91,7 @@ Barnett_2018_coproporphyrin_I <- function() {
     etalclb  ~ 0.02024   # Table 1, CPI IIV CLb    = 14.3% CV (RSE 63.8%); log(1 + 0.143^2) = 0.02024
     etalcl_renal  ~ 0.00898   # Table 1, CPI IIV CLr    =  9.5% CV (RSE 31.9%); log(1 + 0.095^2) = 0.00898
     etalvc   ~ log(1 + 0.352^2)  # Table 1, CPI IIV Vcpi   = 35.2% CV (RSE 24.7%)
-    etalki   ~ 0.03473   # Table 1, CPI IIV KiCPI  = 18.8% CV (RSE 40.6%); log(1 + 0.188^2) = 0.03473
+    etalki_oatp1b_rifampicin   ~ 0.03473   # Table 1, CPI IIV KiCPI  = 18.8% CV (RSE 40.6%); log(1 + 0.188^2) = 0.03473
 
     # IOV -- Barnett 2018 reports a single shared IOV variance on ksyn
     # and on CLb,CPI across the three study occasions. First occasion's
@@ -128,13 +128,13 @@ Barnett_2018_coproporphyrin_I <- function() {
     cl_b <- exp(lclb  + etalclb  + iov_clb)
     cl_r <- exp(lcl_renal  + etalcl_renal)
     vc   <- exp(lvc   + etalvc) * (1 + cov_rif_vc * CONMED_RIF)
-    ki   <- exp(lki   + etalki)
+    ki_oatp1b_rifampicin   <- exp(lki_oatp1b_rifampicin   + etalki_oatp1b_rifampicin)
 
     # Rifampicin competitive inhibition of biliary CPI clearance
     # (Barnett 2018 Eq. 4). CP_RIF_UM is the instantaneous rifampicin
     # plasma concentration in umol/L; setting it to 0 outside the RIF
     # window collapses cl_b_eff to cl_b (baseline Eq. 3).
-    cl_b_eff <- cl_b / (1 + CP_RIF_UM / ki)
+    cl_b_eff <- cl_b / (1 + CP_RIF_UM / ki_oatp1b_rifampicin)
 
     # ODE system. central is the CPI amount in plasma (nmol);
     # urine is the cumulative CPI amount eliminated via the renal

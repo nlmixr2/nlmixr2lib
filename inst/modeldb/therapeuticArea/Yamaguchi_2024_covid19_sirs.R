@@ -609,7 +609,7 @@ Yamaguchi_2024_covid19_sirs <- function() {
     )
   )
 
-  paper_specific_parameters <- c("omega", "sir", "trt")
+  paper_specific_parameters <- c("omega", "sir", "trt", "birth_rate")
   units <- list(
     time = "year",
     dosing = "no dosing events (population-level transmission model)",
@@ -646,7 +646,7 @@ Yamaguchi_2024_covid19_sirs <- function() {
     label("Recovery rate gamma = 1 / (5.64 d) (1/year)") # Table S3: average duration of infection 1/gamma = 5.64 d -> 365/5.64 /year
     omega <- fixed(2.027778)
     label("Immunity-loss rate omega, 6-month-immunity scenario (1/year)") # Table S3: immune duration 1/omega = 180 d (6 mo) -> 365/180 /year; override to 365/360 = 1.013889 for the 1-year scenario [24,25]
-    mu <- fixed(0.0125)
+    birth_rate <- fixed(0.0125)
     label("Birth rate into the youngest band mu = 1/80 (1/year)") # Table S3: natural birth rate mu = 1/80 /year (i = 1), 80-year life expectancy
     alpha <- fixed(0.2)
     label("Aging rate between 5-year bands alpha = 1 / (5 y) (1/year)") # Table S3: average rate of aging alpha = reverse of the 5-year age interval = 1/5 /year
@@ -735,7 +735,7 @@ Yamaguchi_2024_covid19_sirs <- function() {
     # rate alpha moves each state up one band (oldest band ages out). The
     # printed Eq. (e) omits the -alpha*susprim_i aging-out term that the
     # other four equations and the Li 2021 code carry; it is restored here.
-    d/dt(spr01) <- mu * 1 + 0 - phi01*spr01 - alpha*spr01
+    d/dt(spr01) <- birth_rate * 1 + 0 - phi01*spr01 - alpha*spr01
     d/dt(ipr01) <- 0 + phi01*spr01 - gamma*ipr01 - alpha*ipr01
     d/dt(rec01) <- 0 + gamma*(ipr01 + inp01) - omega*rec01 - alpha*rec01
     d/dt(snp01) <- omega*rec01 + 0 - phi01*snp01 - alpha*snp01

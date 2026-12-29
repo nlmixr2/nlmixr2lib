@@ -81,7 +81,7 @@ Zitzmann_2026_bemnifosbuvir <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkappa")
+  paper_specific_parameters <- c("lkappa", "lk_assembly_secretion")
 
   population <- list(
     species = "human",
@@ -105,13 +105,13 @@ Zitzmann_2026_bemnifosbuvir <- function() {
     label("Loss rate of infected cells delta (1/day)") # Table S6: delta = 0.44 [0.36, 0.54] 1/d
     lkel_virus <- log(12.31)
     label("Plasma virion clearance rate c (1/day)") # Table S6: c = 12.31 [10.43, 14.53] 1/d
-    ltau <- log(0.22)
+    ltlag_effect <- log(0.22)
     label("Pharmacological delay tau before the drug effect starts (day)") # Table S6: tau_v = 0.22 [0.20, 0.24] days
     lalpha_r <- fixed(log(40))
     label("Maximum intracellular HCV RNA production rate alpha_R; RNA (copies/day)") # Table S6: alpha_R = 40 (Fixed); Methods: 'alpha_R = 40 viral RNA copies/d ... fixed based on previous studies'
-    lrho <- fixed(log(8.18))
+    lk_assembly_secretion <- fixed(log(8.18))
     label("Virion assembly and secretion rate rho (1/day)") # Table S6: rho = 8.18 1/d (Fixed)
-    lmu <- fixed(log(1))
+    lkdeg_vrna <- fixed(log(1))
     label("Baseline intracellular HCV RNA degradation rate mu (1/day)") # Table S6: mu = 1 1/d (Fixed)
 
     # Modes of action (Table S6 / Table S4 model 42 / Table 2 best-fitting row)
@@ -167,10 +167,10 @@ Zitzmann_2026_bemnifosbuvir <- function() {
     v0 <- exp(lrbase + etalrbase)
     delta <- exp(ldelta + etaldelta)
     kel_virus <- exp(lkel_virus)
-    tau <- exp(ltau)
+    tlag_effect <- exp(ltlag_effect)
     alpha_r <- exp(lalpha_r)
-    rho <- exp(lrho)
-    mu <- exp(lmu)
+    k_assembly_secretion <- exp(lk_assembly_secretion)
+    kdeg_vrna <- exp(lkdeg_vrna)
     eps_alpha <- expit(logiteps_alpha + cov_dose_bemnifosbuvir_mgd300_eps_alpha * dose300 +
       cov_dose_bemnifosbuvir_mgd600_eps_alpha * dose600 + etalogiteps_alpha)
     eps_s <- expit(logiteps_s + etalogiteps_s)
@@ -185,19 +185,19 @@ Zitzmann_2026_bemnifosbuvir <- function() {
     # Eq. (1) and the definitions under it: N is the pre-treatment
     # steady-state intracellular-RNA scaling, A_R the residual RNA production
     # rate and B the on-treatment intracellular RNA loss rate.
-    n_ss <- rho * (alpha_r + delta) / (delta * (rho + mu + delta))
+    n_ss <- k_assembly_secretion * (alpha_r + delta) / (delta * (k_assembly_secretion + kdeg_vrna + delta))
     a_r <- alpha_r * (1 - eps_alpha)
-    b_rna <- rho * (1 - eps_s) + kappa * mu
-    pref <- (1 - eps_s) * kel_virus * rho / n_ss
+    b_rna <- k_assembly_secretion * (1 - eps_s) + kappa * kdeg_vrna
+    pref <- (1 - eps_s) * kel_virus * k_assembly_secretion / n_ss
     term3 <- a_r / ((b_rna - gamma) * delta * (kel_virus - delta - gamma))
-    term2 <- (n_ss / rho - a_r / ((b_rna - gamma) * delta)) / (kel_virus - b_rna - delta)
+    term2 <- (n_ss / k_assembly_secretion - a_r / ((b_rna - gamma) * delta)) / (kel_virus - b_rna - delta)
     c3_vl <- pref * term3
     c2_vl <- pref * term2
     c1_vl <- 1 - c2_vl - c3_vl
 
     # Viral load is V0 until the pharmacological delay has elapsed; the three
     # coefficients sum to 1, so the solution is continuous at t = tau.
-    t_eff <- (t - tau) * (t > tau)
+    t_eff <- (t - tlag_effect) * (t > tlag_effect)
     vl <- v0 * (c1_vl * exp(-kel_virus * t_eff) + c2_vl * exp(-(b_rna + delta) * t_eff) +
       c3_vl * exp(-(gamma + delta) * t_eff))
 

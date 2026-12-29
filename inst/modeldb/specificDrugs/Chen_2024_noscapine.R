@@ -355,7 +355,7 @@ Chen_2024_noscapine <- function() {
     # anchor at F = 1, so this term applies only when
     # FORM_NOSCAPINE_TEST = 1.
     # ------------------------------------------------------------------
-    lf1 <- log(0.828); label("Log relative bioavailability F1 of the test suspension vs reference (fraction)")     # Table 4: F1 = 82.8% (RSE 5.4%; SIR median 83.1, 95% CI 75.2-92.2)
+    cov_form_noscapine_test_frel <- log(0.828); label("Log relative bioavailability F1 of the test suspension vs reference (fraction)")     # Table 4: F1 = 82.8% (RSE 5.4%; SIR median 83.1, 95% CI 75.2-92.2)
 
     # ------------------------------------------------------------------
     # Semi-physiologic liver compartment. Both constants were held FIXED
@@ -414,7 +414,7 @@ Chen_2024_noscapine <- function() {
     #   (3,1)      -0.175     Table 4 covariance(D1, V/F)  = -0.175 (RSE 92.6%)
     #   (4,1)       0.162     Table 4 covariance(D1, F1)   = 0.162  (RSE 131%)
     #   (3,2), (4,2), (4,3) = fixed(0): not reported, i.e. not in the $OMEGA BLOCK
-    etald1 + etalcl + etalvc + etalf1 ~
+    etald1 + etalcl + etalvc + etacov_form_noscapine_test_frel ~
       c(1.809534,
         0.109,     0.283922,
         -0.175,    fixed(0),   0.078095,
@@ -487,7 +487,7 @@ Chen_2024_noscapine <- function() {
     # Relative bioavailability: the reference suspension is the anchor at
     # F = 1 exactly, so the F1 term (and its inter-individual
     # variability) applies only on test-formulation dose records.
-    frel <- exp((lf1 + etalf1) * FORM_NOSCAPINE_TEST)
+    frel <- exp((cov_form_noscapine_test_frel + etacov_form_noscapine_test_frel) * FORM_NOSCAPINE_TEST)
 
     # ------------------------------------------------------------------
     # 3. ODE system (Fig. 1). The dose is released zero-order into the

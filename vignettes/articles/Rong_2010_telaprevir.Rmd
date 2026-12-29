@@ -100,7 +100,7 @@ tibble::tribble(
   ~Parameter, ~Symbol, ~`Monotherapy (Table 2)`, ~`Combination (Table 3)`, ~Source,
   "Target-cell max proliferation", "rhoT (1/day)", "2.00", "1.25", "Table 2/3 Average",
   "Infected-cell loss", "delta (1/day)", "0.44", "0.46", "Table 2/3 Average",
-  "Mutation probability", "mu", "6.14e-6", "6.14e-6 (fixed)", "Table 2 / Methods",
+  "Mutation probability", "f_virus_resistant", "6.14e-6", "6.14e-6 (fixed)", "Table 2 / Methods",
   "Efficacy vs sensitive", "eps_s", "0.99860", "0.99930 (total)", "Table 2/3 Average",
   "Efficacy vs resistant", "eps_r", "0.011", "0.82 (total)", "Table 2/3 Average",
   "Infection rate", "beta (mL/virion/day)", "8.88e-8", "5.49e-8", "Table 2/3 Average",
@@ -162,7 +162,7 @@ initial condition) with each patient's parameters is a strong end-to-end check.
 
 ```{r table2-reproduction}
 pts <- tibble::tribble(
-  ~pt,  ~rhoT, ~delta, ~mu,      ~eps_s,   ~eps_r, ~beta,    ~ps,    ~r,   ~inf_base, ~hep_inc,
+  ~pt,  ~rhoT, ~delta, ~f_virus_resistant,      ~eps_s,   ~eps_r, ~beta,    ~ps,    ~r,   ~inf_base, ~hep_inc,
   1002, 1.91,  0.52,   2.68e-6,  0.99943,  0.001,  4.30e-8,  44.36,  0.80, 16,        32,
   1018, 2.38,  0.41,   13.91e-6, 0.99982,  0.036,  0.58e-8,  131.08, 0.70, 16,        11,
   3006, 2.50,  0.50,   5.98e-6,  0.99548,  0.003,  11.21e-8, 6.60,   0.97, 11,        7,
@@ -172,7 +172,7 @@ pts <- tibble::tribble(
 sim_patient <- function(row) {
   m <- mod_mono |>
     rxode2::ini(
-      lrho_t = log(row$rhoT), ldelta = log(row$delta), lmu = log(row$mu),
+      lrho_t = log(row$rhoT), ldelta = log(row$delta), lf_virus_resistant = log(row$f_virus_resistant),
       eps_s = row$eps_s, eps_r = row$eps_r, lbetainf = log(row$beta),
       lp = log(row$ps), r_fit = row$r
     )
@@ -219,7 +219,7 @@ the two resistance levels Figure 2 uses (V36A/M, ~3.5-fold, r = 0.98; A156V/T,
 fig2_mod <- function(eps_r, r) {
   mod_mono |>
     rxode2::ini(
-      lmu = log(1e-4), ldelta = log(0.14), lc = log(6.2),
+      lf_virus_resistant = log(1e-4), ldelta = log(0.14), lc = log(6.2),
       eps_s = 0.9997, eps_r = eps_r, r_fit = r
     )
 }

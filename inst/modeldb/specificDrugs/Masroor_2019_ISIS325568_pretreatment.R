@@ -37,7 +37,7 @@ Masroor_2019_ISIS325568_pretreatment <- function() {
     "target_gcgr_liver",
     "complex_gcgr_liver"
   )
-  paper_specific_parameters <- c("lkrec")
+  paper_specific_parameters <- c("lk_recycling_gcgr")
 
   # The three challenge infusions (Table 3) are dosed into these states.
   dosing <- c("glucose", "insulin", "glucagon")
@@ -119,7 +119,7 @@ Masroor_2019_ISIS325568_pretreatment <- function() {
     # Literature constants held equal for all subjects
     lkon <- fixed(log(0.0036)); label("Glucagon-receptor association rate constant kon (1/pmol/h)") # Table 2 'kon' = 3.6e-3; supplement Table 7 footnote 6e-5 1/pmol/min
     lkoff <- fixed(log(14.4)); label("Glucagon-receptor dissociation rate constant koff (1/h)") # Table 2 'koff' = 14.4; Methods 0.24 1/min
-    lkrec <- fixed(log(0.18)); label("Recycling rate constant of the internalized receptor krec (1/h)") # Table 2 'krec' = 0.18; Methods 0.003 1/min
+    lk_recycling_gcgr <- fixed(log(0.18)); label("Recycling rate constant of the internalized receptor krec (1/h)") # Table 2 'krec' = 0.18; Methods 0.003 1/min
     kint_free <- fixed(0); label("Internalization rate constant of the free receptor kin prime (1/h)") # Table 2 'kin prime' = 0; Methods: collapsed to zero and set to 0
 
     # Distribution volumes used to convert the infusion rates (Table 3)
@@ -146,7 +146,7 @@ Masroor_2019_ISIS325568_pretreatment <- function() {
     v_liver_interstitial <- exp(lv_liver_interstitial)
     kon <- exp(lkon)
     koff <- exp(lkoff)
-    krec <- exp(lkrec)
+    k_recycling_gcgr <- exp(lk_recycling_gcgr)
     v_glucose <- exp(lv_glucose)
     v_insulin <- exp(lv_insulin)
     v_glucagon <- exp(lv_glucagon)
@@ -154,8 +154,8 @@ Masroor_2019_ISIS325568_pretreatment <- function() {
     # Pre-challenge steady state of the receptor sub-model at E = bl_glucagon
     # (Eq 6 / Eq 7d-7e).
     kbind0 <- kon * v_liver_interstitial * bl_glucagon
-    r0 <- krec * (koff + kint) /
-      ((kint_free + krec) * (koff + kint) + (kint + krec) * kbind0)
+    r0 <- k_recycling_gcgr * (koff + kint) /
+      ((kint_free + k_recycling_gcgr) * (koff + kint) + (kint + k_recycling_gcgr) * kbind0)
     re0 <- kbind0 * r0 / (koff + kint)
 
     # Pre-challenge glucose: positive root of Eq 9 (HGP = total glucose
@@ -190,7 +190,7 @@ Masroor_2019_ISIS325568_pretreatment <- function() {
     d/dt(glucagon) <- -kdeg_glucagon * glucagon
     d/dt(target_gcgr_liver) <- -kon * v_liver_interstitial * GNc * target_gcgr_liver +
       koff * complex_gcgr_liver - kint_free * target_gcgr_liver +
-      krec * (1 - target_gcgr_liver - complex_gcgr_liver)
+      k_recycling_gcgr * (1 - target_gcgr_liver - complex_gcgr_liver)
     d/dt(complex_gcgr_liver) <- kon * v_liver_interstitial * GNc * target_gcgr_liver -
       (koff + kint) * complex_gcgr_liver
 

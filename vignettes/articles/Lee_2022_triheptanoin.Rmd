@@ -68,7 +68,7 @@ table collects them.
 |---|---|---|
 | Structure: 1-compartment, two parallel first-order absorption compartments, lag on the second | n/a | Figure 1; Results, Model Development |
 | `lka` (Ka1) | 0.425 1/h | Table 3 |
-| `lka2` (Ka2) | 0.507 1/h | Table 3 |
+| `lka_depot2` (Ka2) | 0.507 1/h | Table 3 |
 | `ltlag2` (Lag2) | 3.74 h | Table 3 |
 | `logitfrac` (1 - F1) | F1 = 0.562 | Table 3; logit form in Table 3 footnote b |
 | `lcl` (CL/F0, LC-FAOD) | 471 L/h | Table 3 |

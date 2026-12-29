@@ -59,12 +59,12 @@ The same information is available programmatically via
 | `lv_bound` (VB/fbp) | 20.3 L | Supplementary Table S1 |
 | `lk12` (K24) | 0.406 1/h | Supplementary Table S1 |
 | `lk21` (K42) | 0.0263 1/h | Supplementary Table S1 |
-| `lk23` (K23) | 0.394 1/h | Supplementary Table S1 |
+| `lk_central_bound` (K23) | 0.394 1/h | Supplementary Table S1 |
 | `lkel_bound` (K30) | 0.033 1/h | Supplementary Table S1 |
 | `etalka_ip` | 24.5% CV -> 0.05829 | Supplementary Table S1 |
 | `etalk12` | 35.6% CV -> 0.1193 | Supplementary Table S1 |
 | `etalk21` | 9.1% CV -> 0.00825 | Supplementary Table S1 |
-| `etalk23` | 6.4% CV -> 0.004088 | Supplementary Table S1 |
+| `etalk_central_bound` | 6.4% CV -> 0.004088 | Supplementary Table S1 |
 | `etalv_bound` | 18.2% CV -> 0.03259 | Supplementary Table S1 |
 | No IIV on VIP, VUF, K30 | -- | Results 'Pharmacokinetics of ultrafiltered cisplatin' |
 | `propSd_Cip` | 0.142 | Supplementary Table S1 (epsilon peritoneal 14.2%) |

@@ -47,8 +47,8 @@ Gall_2023_doxorubicin_mouse <- function() {
   paper_specific_parameters <- c(
     "slope_diarrhea_logistic",
     "gam",
-    "kadj",
-    "kper"
+    "scale_dose_central",
+    "k12"
   )
 
   units <- list(
@@ -112,11 +112,11 @@ Gall_2023_doxorubicin_mouse <- function() {
     # mg/kg intravenous dose is scaled to its ng/mL plasma increment through
     # f(central) = kadj.
     # ==================================================================
-    kadj <- 1045.473
+    scale_dose_central <- 1045.473
     label("Dose-to-concentration adjustment constant Ka (ng*kg/mg/mL)") # Table 2, Ka = 1045 +/- 23.49
     kedoxo <- 0.9746
     label("Doxorubicin plasma elimination rate KeDoxo (1/h)") # Table 2, KeDoxo = 0.9746 +/- 0.0196
-    kper <- 2.138
+    k12 <- 2.138
     label("Doxorubicin plasma-to-peripheral transfer rate Kper (1/h)") # Table 2, Kper = 2.138 +/- 0.0453
     kfromper <- 0.2347
     label("Doxorubicin peripheral-to-plasma transfer rate Kfromper (1/h)") # Table 2, Kfromper = 0.2347 +/- 0.0040
@@ -186,9 +186,9 @@ Gall_2023_doxorubicin_mouse <- function() {
     clcitru <- kcitru * vss^2 / citss
 
     # --- Doxorubicin plasma PK (Eqs S8-S9). -----------------------------
-    d/dt(central) <- -(kedoxo + kper) * central + kfromper * peripheral1
-    d/dt(peripheral1) <- kper * central - kfromper * peripheral1
-    f(central) <- kadj
+    d/dt(central) <- -(kedoxo + k12) * central + kfromper * peripheral1
+    d/dt(peripheral1) <- k12 * central - kfromper * peripheral1
+    f(central) <- scale_dose_central
 
     # --- Drug effects on proliferative cells: linear in unbound
     # doxorubicin concentration (Eqs S19-S20, doxorubicin branch). --------

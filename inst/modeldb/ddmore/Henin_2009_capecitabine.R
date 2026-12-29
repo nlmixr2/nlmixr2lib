@@ -27,9 +27,9 @@ Henin_2009_capecitabine <- function() {
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
   paper_specific_parameters <- c(
-    "b00",
-    "b10",
-    "b20",
+    "logite0_pdv0",
+    "logite0_pdv1",
+    "logite0_pdv2",
     "lemax1",
     "lemax2"
   )
@@ -77,12 +77,12 @@ Henin_2009_capecitabine <- function() {
 
   ini({
     # K-PD compartment (capecitabine effect-rate kinetics)
-    lk     <- log(0.102)  ; label("KPD elimination rate constant K (1/week)")                                                          # Output_real_HFSmodel.lst FINAL THETA TH 1 (TVK)
+    lkel     <- log(0.102)  ; label("KPD elimination rate constant K (1/week)")                                                          # Output_real_HFSmodel.lst FINAL THETA TH 1 (TVK)
 
     # Markov-state-conditional cumulative log-odds intercepts for P(grade <= 0)
-    b00    <- 4.14        ; label("Cumulative log-odds intercept B00 for grade <= 0 given previous grade 0 (unitless)")             # Output_real_HFSmodel.lst FINAL THETA TH 2 (B00)
-    b10    <- 0.855       ; label("Cumulative log-odds intercept B10 for grade <= 0 given previous grade 1 (unitless)")             # Output_real_HFSmodel.lst FINAL THETA TH 3 (B10)
-    b20    <- 1.47        ; label("Cumulative log-odds intercept B20 for grade <= 0 given previous grade 2 (unitless)")             # Output_real_HFSmodel.lst FINAL THETA TH 4 (B20)
+    logite0_pdv0    <- 4.14        ; label("Cumulative log-odds intercept B00 for grade <= 0 given previous grade 0 (unitless)")             # Output_real_HFSmodel.lst FINAL THETA TH 2 (B00)
+    logite0_pdv1    <- 0.855       ; label("Cumulative log-odds intercept B10 for grade <= 0 given previous grade 1 (unitless)")             # Output_real_HFSmodel.lst FINAL THETA TH 3 (B10)
+    logite0_pdv2    <- 1.47        ; label("Cumulative log-odds intercept B20 for grade <= 0 given previous grade 2 (unitless)")             # Output_real_HFSmodel.lst FINAL THETA TH 4 (B20)
 
     # Markov-state-conditional Emax of capecitabine effect on cumulative log-odds
     lemax0 <- log(3.17)   ; label("Maximum log-odds reduction EMAX0 by drug effect, previous grade 0 (unitless)")                   # Output_real_HFSmodel.lst FINAL THETA TH 5 (EMAX0)
@@ -104,15 +104,15 @@ Henin_2009_capecitabine <- function() {
     # intercept (added to b00, b10, b20 alike). The "etab00" name is associated with b00 to satisfy the eta+typical
     # naming convention; mechanistically the same draw shifts every Markov-state intercept (the NONMEM source
     # statement "IIV=ETA(2)+(BCLCR-75.5)*TCLCR" is added to A0 and A1 regardless of SWM1).
-    etalk + etab00 ~ fixed(c(0.802, 0.735, 1.50))                                                                                       # Output_real_HFSmodel.lst FINAL OMEGA BLOCK(2) : var(ETA1)=0.802, cov=0.735, var(ETA2)=1.50
+    etalkel + etalogite0_pdv0 ~ fixed(c(0.802, 0.735, 1.50))                                                                                       # Output_real_HFSmodel.lst FINAL OMEGA BLOCK(2) : var(ETA1)=0.802, cov=0.735, var(ETA2)=1.50
   })
 
   model({
     # 1. K-PD compartment: dose into central, first-order elimination at rate k.
     #    central holds the "delayed exposure" amount (mg); central * k is the
     #    instantaneous K-PD effective rate (mg/week) that drives the Emax.
-    k <- exp(lk + etalk)
-    d/dt(central) <- -k * central
+    kel <- exp(lkel + etalkel)
+    d/dt(central) <- -kel * central
 
     # 2. Per-Markov-state Emax and cumulative-logit increments (back-transformed from log)
     emax0 <- exp(lemax0)
@@ -124,7 +124,7 @@ Henin_2009_capecitabine <- function() {
     bb21  <- exp(lb21)
 
     # 3. K-PD effective rate (mg/week)
-    effrate <- k * central
+    effrate <- kel * central
 
     # 4. Per-Markov-state Emax effect (logit units): shrinks the cumulative-logit intercept.
     eff_s0 <- emax0 * effrate / (effrate + ed50)
@@ -132,14 +132,14 @@ Henin_2009_capecitabine <- function() {
     eff_s2 <- emax2 * effrate / (effrate + ed50)
 
     # 5. Random + covariate intercept shift, added to all three state-conditional log-odds.
-    iiv <- etab00 + cov_crcl_b * (CRCL - 75.5)
+    iiv <- etalogite0_pdv0 + cov_crcl_b * (CRCL - 75.5)
 
     # 6. Cumulative log-odds A0 (P(grade <= 0)) and A1 (P(grade <= 1)) per Markov state.
-    a0_s0 <- b00 - eff_s0 + iiv
+    a0_s0 <- logite0_pdv0 - eff_s0 + iiv
     a1_s0 <- a0_s0 + bb01
-    a0_s1 <- b10 - eff_s1 + iiv
+    a0_s1 <- logite0_pdv1 - eff_s1 + iiv
     a1_s1 <- a0_s1 + bb11
-    a0_s2 <- b20 - eff_s2 + iiv
+    a0_s2 <- logite0_pdv2 - eff_s2 + iiv
     a1_s2 <- a0_s2 + bb21
 
     # 7. Cumulative probabilities and per-grade probabilities, exposed per Markov state

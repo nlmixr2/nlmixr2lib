@@ -85,14 +85,14 @@ Palmer_2014_anakinra_qsp <- function() {
     "kmla",
     "kmlr",
     "kms_isc",
-    "kxg",
+    "k_uptake_glucose_insulin_independent",
     "kxgi",
     "kxi",
     "lambda_a1c",
     "tgl",
     "vf_pi",
     "vfg_pi",
-    "vh",
+    "hill_insulin_secretion",
     "vha",
     "vhr",
     "vla",
@@ -277,11 +277,11 @@ Palmer_2014_anakinra_qsp <- function() {
     # --- Glucose-insulin-proinsulin algebraic QSS (Supplement 4 Eqs 1-3, Table S2, Supplement 5) ---
     # Internal min^-1 time units cancel in the algebraic steady-state ratios.
     tgl  <- fixed(0.025405);              label("Basal insulin-independent glucose output Tgl (mM/min)")             # Table S2 Tgl = 0.0254 mM/min; Supplement 5 exact SS = 0.025405
-    kxg  <- fixed(0.000016);              label("Insulin-independent glucose uptake rate constant Kxg (1/min)")      # Table S2 Kxg = 0.000016 min^-1 (Topp 2000); Supplement 5
+    k_uptake_glucose_insulin_independent  <- fixed(0.000016);              label("Insulin-independent glucose uptake rate constant Kxg (1/min)")      # Table S2 Kxg = 0.000016 min^-1 (Topp 2000); Supplement 5
     kxgi <- fixed(0.0000224047285936624); label("Diseased insulin sensitivity Kxgi; healthy is 0.0001 (1/(pM*min))") # Table S2 Kxgi (diseased) = 0.0000224; Supplement 5 dParamsCalc = 2.2404728593662437e-5
     kxi  <- fixed(0.05);                  label("Plasma insulin clearance rate constant Kxi (1/min)")                # Table S2 Kxi = 0.05 min^-1 (de Gaetano 2008); Supplement 5
     gh   <- fixed(9);                     label("Glucose half-maximal concentration for insulin secretion Gh (mM)")  # Table S2 Gh = 9 mM (de Gaetano 2008); Supplement 5
-    vh   <- fixed(4);                     label("Hill exponent for glucose-stimulated insulin secretion vh (unitless)") # Table S2 vh = 4 (de Gaetano 2008); Supplement 5
+    hill_insulin_secretion   <- fixed(4);                     label("Hill exponent for glucose-stimulated insulin secretion vh (unitless)") # Table S2 vh = 4 (de Gaetano 2008); Supplement 5
 
     # --- HbA1c 12-transit RBC sub-model (Supplement 4 Step 1, Supplement 5 paramsHbA1C) ---
     ktr_rbc    <- fixed(12 / 100);  label("RBC transit rate constant Ktr; 12 compartments over 100-day lifespan (1/day)") # Supplement 5 paramsHbA1C Ktr -> 12/100 (Lledo-Garcia 2012, 2013)
@@ -398,33 +398,33 @@ Palmer_2014_anakinra_qsp <- function() {
     # Eight unrolled Newton-Raphson steps converge to < 1e-13 mM across the physiological domain.
     A_gi <- kxgi * (1 + f_pi) * (beta_cell * isc / kxi)
     g <- bl_glucose
-    r1 <- (g / gh)^vh; h1 <- r1 / (1 + r1); dh1 <- vh * r1 / (g * (1 + r1)^2)
-    g <- g - (g * (kxg + A_gi * h1) - tgl) / (kxg + A_gi * (h1 + g * dh1))
+    r1 <- (g / gh)^hill_insulin_secretion; h1 <- r1 / (1 + r1); dh1 <- hill_insulin_secretion * r1 / (g * (1 + r1)^2)
+    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h1) - tgl) / (k_uptake_glucose_insulin_independent + A_gi * (h1 + g * dh1))
     if (g < 0.01) g <- 0.01
-    r2 <- (g / gh)^vh; h2 <- r2 / (1 + r2); dh2 <- vh * r2 / (g * (1 + r2)^2)
-    g <- g - (g * (kxg + A_gi * h2) - tgl) / (kxg + A_gi * (h2 + g * dh2))
+    r2 <- (g / gh)^hill_insulin_secretion; h2 <- r2 / (1 + r2); dh2 <- hill_insulin_secretion * r2 / (g * (1 + r2)^2)
+    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h2) - tgl) / (k_uptake_glucose_insulin_independent + A_gi * (h2 + g * dh2))
     if (g < 0.01) g <- 0.01
-    r3 <- (g / gh)^vh; h3 <- r3 / (1 + r3); dh3 <- vh * r3 / (g * (1 + r3)^2)
-    g <- g - (g * (kxg + A_gi * h3) - tgl) / (kxg + A_gi * (h3 + g * dh3))
+    r3 <- (g / gh)^hill_insulin_secretion; h3 <- r3 / (1 + r3); dh3 <- hill_insulin_secretion * r3 / (g * (1 + r3)^2)
+    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h3) - tgl) / (k_uptake_glucose_insulin_independent + A_gi * (h3 + g * dh3))
     if (g < 0.01) g <- 0.01
-    r4 <- (g / gh)^vh; h4 <- r4 / (1 + r4); dh4 <- vh * r4 / (g * (1 + r4)^2)
-    g <- g - (g * (kxg + A_gi * h4) - tgl) / (kxg + A_gi * (h4 + g * dh4))
+    r4 <- (g / gh)^hill_insulin_secretion; h4 <- r4 / (1 + r4); dh4 <- hill_insulin_secretion * r4 / (g * (1 + r4)^2)
+    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h4) - tgl) / (k_uptake_glucose_insulin_independent + A_gi * (h4 + g * dh4))
     if (g < 0.01) g <- 0.01
-    r5 <- (g / gh)^vh; h5 <- r5 / (1 + r5); dh5 <- vh * r5 / (g * (1 + r5)^2)
-    g <- g - (g * (kxg + A_gi * h5) - tgl) / (kxg + A_gi * (h5 + g * dh5))
+    r5 <- (g / gh)^hill_insulin_secretion; h5 <- r5 / (1 + r5); dh5 <- hill_insulin_secretion * r5 / (g * (1 + r5)^2)
+    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h5) - tgl) / (k_uptake_glucose_insulin_independent + A_gi * (h5 + g * dh5))
     if (g < 0.01) g <- 0.01
-    r6 <- (g / gh)^vh; h6 <- r6 / (1 + r6); dh6 <- vh * r6 / (g * (1 + r6)^2)
-    g <- g - (g * (kxg + A_gi * h6) - tgl) / (kxg + A_gi * (h6 + g * dh6))
+    r6 <- (g / gh)^hill_insulin_secretion; h6 <- r6 / (1 + r6); dh6 <- hill_insulin_secretion * r6 / (g * (1 + r6)^2)
+    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h6) - tgl) / (k_uptake_glucose_insulin_independent + A_gi * (h6 + g * dh6))
     if (g < 0.01) g <- 0.01
-    r7 <- (g / gh)^vh; h7 <- r7 / (1 + r7); dh7 <- vh * r7 / (g * (1 + r7)^2)
-    g <- g - (g * (kxg + A_gi * h7) - tgl) / (kxg + A_gi * (h7 + g * dh7))
+    r7 <- (g / gh)^hill_insulin_secretion; h7 <- r7 / (1 + r7); dh7 <- hill_insulin_secretion * r7 / (g * (1 + r7)^2)
+    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h7) - tgl) / (k_uptake_glucose_insulin_independent + A_gi * (h7 + g * dh7))
     if (g < 0.01) g <- 0.01
-    r8 <- (g / gh)^vh; h8 <- r8 / (1 + r8); dh8 <- vh * r8 / (g * (1 + r8)^2)
-    g <- g - (g * (kxg + A_gi * h8) - tgl) / (kxg + A_gi * (h8 + g * dh8))
+    r8 <- (g / gh)^hill_insulin_secretion; h8 <- r8 / (1 + r8); dh8 <- hill_insulin_secretion * r8 / (g * (1 + r8)^2)
+    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h8) - tgl) / (k_uptake_glucose_insulin_independent + A_gi * (h8 + g * dh8))
     if (g < 0.01) g <- 0.01
 
     glucose    <- g
-    hill_g     <- (glucose / gh)^vh / (1 + (glucose / gh)^vh)
+    hill_g     <- (glucose / gh)^hill_insulin_secretion / (1 + (glucose / gh)^hill_insulin_secretion)
     insulin    <- (beta_cell * isc / kxi) * hill_g
     proinsulin <- 10 * f_pi * insulin
     pi_i_ratio <- 10 * f_pi

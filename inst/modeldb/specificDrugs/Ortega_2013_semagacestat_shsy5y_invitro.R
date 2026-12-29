@@ -36,7 +36,14 @@ Ortega_2013_semagacestat_shsy5y_invitro <- function() {
   # compartment role; app and c99 follow Ramakrishnan_2023_amyloid_qsp.
   paper_specific_compartments <- c("app", "c99", "c83", "abeta", "p3")
 
-  paper_specific_parameters <- c("km2", "vmax1", "vmax3", "vmax4", "vmax5")
+  paper_specific_parameters <- c(
+    "km_beta_secretase",
+    "vmax_alpha_secretase_app",
+    "vmax3",
+    "vmax4",
+    "vmax5",
+    "ki_gamma_secretase"
+  )
   units <- list(
     time = "h",
     dosing = "(no dosing; CONC_SEMAGACESTAT_NM is the applied in-vitro semagacestat concentration in nM)",
@@ -112,16 +119,16 @@ Ortega_2013_semagacestat_shsy5y_invitro <- function() {
   ini({
     # Supplemental Table S2a: Km in arbitrary concentration units (a.c.u.),
     # Vm in a.c.u. per second (the units stated for Table S1a).
-    vmax1 <- 1.003; label("Vm1, alpha-secretase APP -> C83 maximum rate (conc_unit/s)") # Table S2a row v_r1,alpha Vm 1.003
-    km1 <- 0.007834; label("Km1, alpha-secretase Michaelis constant for APP (conc_unit)") # Table S2a row v_r1,alpha Km 0.007834
+    vmax_alpha_secretase_app <- 1.003; label("Vm1, alpha-secretase APP -> C83 maximum rate (conc_unit/s)") # Table S2a row v_r1,alpha Vm 1.003
+    km_alpha_secretase_app <- 0.007834; label("Km1, alpha-secretase Michaelis constant for APP (conc_unit)") # Table S2a row v_r1,alpha Km 0.007834
     vmax_beta_secretase <- 0.03; label("Vm2, beta-secretase APP -> C99 maximum rate (conc_unit/s)") # Table S2a row v_r2,beta Vm 0.03
-    km2 <- 4.283; label("Km2, beta-secretase Michaelis constant for APP (conc_unit)") # Table S2a row v_r2,beta Km 4.283
+    km_beta_secretase <- 4.283; label("Km2, beta-secretase Michaelis constant for APP (conc_unit)") # Table S2a row v_r2,beta Km 4.283
     vmax3 <- 1.523; label("Vm3, gamma-secretase C83 -> p3 maximum rate (conc_unit/s)") # Table S2a row v_r3,gamma Vm 1.523
     km3 <- 1.999; label("Km3, gamma-secretase Michaelis constant for C83 (conc_unit)") # Table S2a row v_r3,gamma Km 1.999
     vmax4 <- 4.947; label("Vm4, gamma-secretase C99 -> A-beta maximum rate (conc_unit/s)") # Table S2a row v_r4,gamma Vm 4.947
     km4 <- 3.68; label("Km4, gamma-secretase Michaelis constant for C99 (conc_unit)") # Table S2a row v_r4,gamma Km 3.68
     vmax5 <- 0.7025; label("Vm5, alpha-secretase C99 -> C83 maximum rate (conc_unit/s)") # Table S2a row v_r5,alpha Vm 0.7025
-    km5 <- 0.002928; label("Km5, alpha-secretase Michaelis constant for C99 (conc_unit)") # Table S2a row v_r5,alpha Km 0.002928
+    km_alpha_secretase_c99 <- 0.002928; label("Km5, alpha-secretase Michaelis constant for C99 (conc_unit)") # Table S2a row v_r5,alpha Km 0.002928
 
     # Not printed in the paper; back-solved by the maintainers. vr0 = 1
     # reproduces the HEK curves of Figure 3, and with these Table S2
@@ -131,7 +138,7 @@ Ortega_2013_semagacestat_shsy5y_invitro <- function() {
     # Supplemental Table S2b, LY450139 row. Kiu1 and Kiu2 are reported as
     # 'Large', i.e. no uncompetitive inhibition; they are omitted from the
     # rate laws below (their limit as Ki -> infinity).
-    kic <- 0.1152; label("Kic (KX), dissociation constant of free gamma-secretase for semagacestat (nM)") # Table S2b row LY450139 Kic 0.1152
+    ki_gamma_secretase <- 0.1152; label("Kic (KX), dissociation constant of free gamma-secretase for semagacestat (nM)") # Table S2b row LY450139 Kic 0.1152
   })
   model({
     # Supplemental Table S2a gives rates per second; the model clock is hours.
@@ -146,13 +153,13 @@ Ortega_2013_semagacestat_shsy5y_invitro <- function() {
     c83(0) <- 3.7917913
 
     # Table 1: alpha-secretase with APP and C99 competing (r1, r5).
-    den_alpha <- 1 + app / km1 + c99 / km5
-    v1 <- vmax1 * (app / km1) / den_alpha
-    v5 <- vmax5 * (c99 / km5) / den_alpha
+    den_alpha <- 1 + app / km_alpha_secretase_app + c99 / km_alpha_secretase_c99
+    v1 <- vmax_alpha_secretase_app * (app / km_alpha_secretase_app) / den_alpha
+    v5 <- vmax5 * (c99 / km_alpha_secretase_c99) / den_alpha
     # Table 1: beta-secretase (r2).
-    v2 <- vmax_beta_secretase * (app / km2) / (1 + app / km2)
+    v2 <- vmax_beta_secretase * (app / km_beta_secretase) / (1 + app / km_beta_secretase)
     # Table 2 with Ki1 = Ki2 = infinity: competitive inhibition only.
-    f_kx <- 1 + gsi / kic
+    f_kx <- 1 + gsi / ki_gamma_secretase
     den_gamma <- 1 + (c83 / km3) / f_kx + (c99 / km4) / f_kx
     v3 <- (vmax3 / f_kx) * (c83 / km3) / den_gamma
     v4 <- (vmax4 / f_kx) * (c99 / km4) / den_gamma

@@ -119,8 +119,8 @@ trace <- tibble::tribble(
   "leuk/SPD", "NRMbld,TN",         3.4941826,      32.9,      "Table 1",
   "leuk/SPD", "NRMbld,RR",         2.8503700,      17.3,      "Table 1",
   "leuk/SPD", "NRMLN",             0.7843116,      2.19,      "Table 1",
-  "leuk/SPD", "kp",               -5.4811627,      0.00416,   "Table 1",
-  "leuk/SPD", "kh",               -0.7571987,      0.469,     "Table 1",
+  "leuk/SPD", "kgrow",               -5.4811627,      0.00416,   "Table 1",
+  "leuk/SPD", "k_cll_blood_cll_subpop3",               -0.7571987,      0.469,     "Table 1",
   "leuk/SPD", "kd,bld",           -4.8761701,      0.00763,   "Table 1",
   "leuk/SPD", "kd,tiss",          -1.7320378,      0.177,     "Table 1",
   "leuk/SPD", "IAUC50,pBTK",       3.5299932,      34.1,      "Table 1",
@@ -195,7 +195,7 @@ concentration bookkeeping.
 | `leukocyte` | 10^9 cells/L | `(cll_bld + nrmbld) / v_blood`, vbld = 5 L |
 | `tumorSpd` | cm^2 | |
 | `sbp`, `dbp` | mmHg | |
-| `kp`, `kh`, `kd_bld`, `kd_tiss`, `kdist`, `kdtch`, `kout_pbtk`, `lambda_dec` | 1/day | |
+| `kgrow`, `k_cll_blood_cll_subpop3`, `kd_bld`, `kd_tiss`, `kdist`, `kdtch`, `kout_pbtk`, `lambda_dec` | 1/day | |
 | `sc_cells_spd` | cm^2 / 10^9 cells | bridges the two measurement scales |
 | `sc_spd_cells` | 10^9 cells / cm^2 | reciprocal |
 | `s_alive`, `s_dropout`, `s_death`, `sur` | probability | |
@@ -309,11 +309,11 @@ stopifnot(isTRUE(all.equal(range(simFree$pbtk), c(1, 1), tolerance = 1e-8)))
 # 2. the blood pool flux balance holds at t = 0
 row0 <- simFree[simFree$time == 0, ]
 influx  <- row0$kdist * row0$cll_subpop3 * row0$sc_spd_cells
-efflux  <- (row0$kh + row0$kd_bld) * row0$cll_bld
+efflux  <- (row0$k_cll_blood_cll_subpop3 + row0$kd_bld) * row0$cll_bld
 stopifnot(isTRUE(all.equal(influx, efflux, tolerance = 1e-8)))
 
 # 3. the predicted tissue growth rate matches the algebra above
-predictedGrowth <- row0$spdbase * (row0$kp - row0$kd_bld * row0$cllbld0 / row0$clltiss0)
+predictedGrowth <- row0$spdbase * (row0$kgrow - row0$kd_bld * row0$cllbld0 / row0$clltiss0)
 
 tibble::tibble(
   Check = c("pBtk range without drug", "blood-pool influx at t=0",

@@ -52,7 +52,7 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     "le20",
     "logitbeta_ratio",
     "lsigma_adapt",
-    "lt0",
+    "ltarget0",
     "lt_adapt"
   )
 
@@ -165,7 +165,7 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     label("Free-virus clearance rate c (1/day)") # Methods 'Population fitting' and Supplement Table C: c = 10 per day, fixed
     lkgrow_target_cell <- log(0.79)
     label("Maximum target-cell proliferation rate r (1/day)") # Supplement Table C: r = 0.79
-    lt0 <- fixed(log(8e7))
+    ltarget0 <- fixed(log(8e7))
     label("Initial target cells T(0), also the carrying capacity TM (cells)") # Methods 'Population fitting': T(0) = 8 x 10^7 cells and TM = T(0); Supplement Table C: TM = 8 x 10^7
     le10 <- fixed(log(1))
     label("Initial BAM-sensitive eclipse cells E1(0) (cells)") # Methods 'Population fitting': E1(0) = 1 cell
@@ -216,7 +216,7 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     p_virus <- exp(lp_virus + etalp_virus)
     kel_virus <- exp(lkel_virus)
     kgrow_target_cell <- exp(lkgrow_target_cell + etalkgrow_target_cell)
-    T0 <- exp(lt0)
+    T0 <- exp(ltarget0)
     TM <- T0
     E10 <- exp(le10)
     E20 <- exp(le20 + etale20)

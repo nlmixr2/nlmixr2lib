@@ -75,7 +75,7 @@ Farinre_2025_siv_viralDecay_monkey <- function() {
   )
 
   paper_specific_parameters <- c(
-    "b1",
+    "kdecay_fast",
     "log10a",
     "log10v0"
   )
@@ -123,13 +123,13 @@ Farinre_2025_siv_viralDecay_monkey <- function() {
     log10a <- -4.4
     label("Proportion of infected cells in long-lived state on log10 scale (unitless)") # Table 2, row 'Proportion of infected cells in long-lived state' log10(A) = -4.4 [-5.0, -3.9]
 
-    b1 <- 0.72
+    kdecay_fast <- 0.72
     label("First-phase viral decay rate constant on ART alone (1/day)") # Table 2, row 'First phase decay rate' b1 (ART) = 0.72 [0.68, 0.77] /day
 
-    cov_conmed_sivrhmabs_b1 <- 0.65
+    cov_conmed_sivrhmabs_kdecay_fast <- 0.65
     label("Additive shift in first-phase viral decay rate b1 with SIV Env RhmAbs (1/day)") # Table 2, row 'First phase decay rate' SIV RhmAbs treatment effect = 0.65 [0.59, 0.71] /day (p < 0.001)
 
-    cov_conmed_nogapendekin_b1 <- -0.79
+    cov_conmed_nogapendekin_kdecay_fast <- -0.79
     label("Additive shift in first-phase viral decay rate b1 with N-803 (1/day)") # Table 2, row 'First phase decay rate' N-803 treatment effect = -0.79 [-0.85, -0.74] /day (p < 0.001)
 
     b2 <- 0.064
@@ -146,7 +146,7 @@ Farinre_2025_siv_viralDecay_monkey <- function() {
     # effect on b2 (dropped during model selection because delta BIC < 2).
     etalog10v0 ~ 0.823106^2 # Authors' GitHub PAVE_biphasic_decay_final/populationParameters.txt: omega_x0 = 0.823106 (normal SD, RSE 19.9%)
     etalog10a ~ 0.768404^2 # Authors' GitHub PAVE_biphasic_decay_final/populationParameters.txt: omega_a = 0.768404 (normal SD, RSE 28.6%)
-    etab1 ~ 0.059973^2 # Authors' GitHub PAVE_biphasic_decay_final/populationParameters.txt: omega_b1 = 0.059973 (normal SD, RSE 73.7%)
+    etakdecay_fast ~ 0.059973^2 # Authors' GitHub PAVE_biphasic_decay_final/populationParameters.txt: omega_b1 = 0.059973 (normal SD, RSE 73.7%)
 
     # Constant additive residual error SD on log10 plasma SIV RNA viral load
     # (PAVE_biphasic_decay_final.mlxtran: errorModel = constant(a_)).
@@ -159,10 +159,10 @@ Farinre_2025_siv_viralDecay_monkey <- function() {
     # log10(A), and b1; no random effect on b2).
     log10v0_i <- log10v0 + etalog10v0
     log10a_i <- log10a + etalog10a
-    b1_i <- b1 +
-      cov_conmed_sivrhmabs_b1 * CONMED_SIVRHMABS +
-      cov_conmed_nogapendekin_b1 * CONMED_NOGAPENDEKIN +
-      etab1
+    b1_i <- kdecay_fast +
+      cov_conmed_sivrhmabs_kdecay_fast * CONMED_SIVRHMABS +
+      cov_conmed_nogapendekin_kdecay_fast * CONMED_NOGAPENDEKIN +
+      etakdecay_fast
     b2_i <- b2 + cov_conmed_nogapendekin_b2 * CONMED_NOGAPENDEKIN
 
     # Biphasic exponential decay of plasma SIV RNA viral load (Eq. 1 and

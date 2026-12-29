@@ -141,7 +141,7 @@ pk_tab <- bind_rows(lapply(names(pk_ui), function(l) {
   tibble::tibble(
     line = l,
     kEF = exp(th[["lkef"]]),
-    kFE = exp(th[["lkfe"]]),
+    kFE = exp(th[["lk_intracellular_free_conc_dox"]]),
     kFB = exp(th[["lkfb"]]),
     vE = exp(th[["lvext"]]),
     vI = exp(th[["lvint"]])

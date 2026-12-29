@@ -90,7 +90,7 @@ SDs below are their square roots.
 | Model | Parameter | Value | Source |
 |-------|-----------|-------|--------|
 | creatinine | `lrbase`, `cov_sexf_rbase`, `cov_age_rbase`, `cov_uric_acid_rbase` | log(0.59), 0.68, 0.23, 0.032 | Supplemental Table 1, theta1-theta4 |
-| creatinine | `emax`, `lthalfrec`, `lthalfon`, `lec50` | 0.0797, log(0.994 d), log(123 d), log(0.0607) | Supplemental Table 1, theta5-theta8 |
+| creatinine | `emax`, `lthalf_onset_creatinine`, `lthalfon`, `lec50` | 0.0797, log(0.994 d), log(123 d), log(0.0607) | Supplemental Table 1, theta5-theta8 |
 | creatinine | `etalrbase`, `etaemax`, `propSd` | 0.108, 0.0035, sqrt(0.00574) | Supplemental Table 1 |
 | fpg | `lrbase_placebo`, `lrbase_dapa`, `cov_t_diag_diab_rbase` | log(160), log(159), 0.0274 | Supplemental Table 2, theta1, theta7, theta9 |
 | fpg | `alpha_pbo`, `lbeta_pbo`, `ltd_pbo` | 0.0386, log(0.927), log(42.5 d) | Supplemental Table 2, theta2-theta4 |

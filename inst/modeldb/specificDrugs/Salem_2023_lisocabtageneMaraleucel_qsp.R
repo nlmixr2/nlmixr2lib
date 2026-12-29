@@ -62,7 +62,7 @@ Salem_2023_lisocabtageneMaraleucel_qsp <- function() {
     "tumor_bm"
   )
   paper_specific_parameters <- c(
-    "lrm",
+    "lk_carte_cartm",
     "pct_cd4",
     "pct_cd8"
   )
@@ -187,7 +187,7 @@ Salem_2023_lisocabtageneMaraleucel_qsp <- function() {
     label("Maximum first-order expansion rate constant of CD8+ CAR T cells, KmaxExpCD8 (1/day)") # Table 2 Liso-cel: KmaxExpCD8 = 2.14 (5.4% RSE)
     lkexp_max_cd4 <- log(1.92)
     label("Maximum first-order expansion rate constant of CD4+ CAR T cells, KmaxExpCD4 (1/day)") # Table 2 Liso-cel: KmaxExpCD4 = 1.92 (5.8% RSE)
-    lrm <- log(0.000007)
+    lk_carte_cartm <- log(0.000007)
     label("Net first-order effector-to-memory conversion rate constant, Rm (1/day)") # Table 2 Liso-cel: Rm = 0.000007 (52% RSE)
     lkel_m <- log(0.024)
     label("First-order elimination rate constant of memory CAR T cells from blood, Kelm (1/day)") # Table 2 Liso-cel: Kelm = 0.024 (44% RSE)
@@ -251,7 +251,7 @@ Salem_2023_lisocabtageneMaraleucel_qsp <- function() {
     # ---- Individual parameters ----
     kexp_max_cd8 <- exp(lkexp_max_cd8)
     kexp_max_cd4 <- exp(lkexp_max_cd4)
-    rm <- exp(lrm)
+    k_carte_cartm <- exp(lk_carte_cartm)
     kel_m <- exp(lkel_m)
     k12 <- exp(lk12)
     k21 <- exp(lk21)
@@ -302,19 +302,19 @@ Salem_2023_lisocabtageneMaraleucel_qsp <- function() {
 
     # ---- CAR T-cell kinetics in cell numbers (Appendix S1 Eqs. 6-17) ----
     d/dt(carte_cd8_pb) <- -k12 * carte_cd8_pb + k21 * carte_cd8_bm - kel_e * carte_cd8_pb +
-      kexp_cd8_pb * carte_cd8_pb - rm * carte_cd8_pb
+      kexp_cd8_pb * carte_cd8_pb - k_carte_cartm * carte_cd8_pb
     d/dt(cartm_cd8_pb) <- -k12 * cartm_cd8_pb + k21 * cartm_cd8_bm - kel_m * cartm_cd8_pb +
-      rm * carte_cd8_pb
+      k_carte_cartm * carte_cd8_pb
     d/dt(carte_cd4_pb) <- -k12 * carte_cd4_pb + k21 * carte_cd4_bm - kel_e * carte_cd4_pb +
-      kexp_cd4_pb * carte_cd4_pb - rm * carte_cd4_pb
+      kexp_cd4_pb * carte_cd4_pb - k_carte_cartm * carte_cd4_pb
     d/dt(cartm_cd4_pb) <- -k12 * cartm_cd4_pb + k21 * cartm_cd4_bm - kel_m * cartm_cd4_pb +
-      rm * carte_cd4_pb
+      k_carte_cartm * carte_cd4_pb
     d/dt(carte_cd8_bm) <- k12 * carte_cd8_pb - k21 * carte_cd8_bm + kexp_cd8_bm * carte_cd8_bm -
-      rm * carte_cd8_bm
-    d/dt(cartm_cd8_bm) <- k12 * cartm_cd8_pb - k21 * cartm_cd8_bm + rm * carte_cd8_bm
+      k_carte_cartm * carte_cd8_bm
+    d/dt(cartm_cd8_bm) <- k12 * cartm_cd8_pb - k21 * cartm_cd8_bm + k_carte_cartm * carte_cd8_bm
     d/dt(carte_cd4_bm) <- k12 * carte_cd4_pb - k21 * carte_cd4_bm + kexp_cd4_bm * carte_cd4_bm -
-      rm * carte_cd4_bm
-    d/dt(cartm_cd4_bm) <- k12 * cartm_cd4_pb - k21 * cartm_cd4_bm + rm * carte_cd4_bm
+      k_carte_cartm * carte_cd4_bm
+    d/dt(cartm_cd4_bm) <- k12 * cartm_cd4_pb - k21 * cartm_cd4_bm + k_carte_cartm * carte_cd4_bm
 
     # ---- CAR-CD19 complexes (Appendix S1 Eqs. 22-23, 34-35) ----
     d/dt(complex_cd8_pb) <- kon_d * car_free_cd8_pb * ag_free_pb - koff_d * complex_cd8_pb

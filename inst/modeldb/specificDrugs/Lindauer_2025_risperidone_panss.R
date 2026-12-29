@@ -118,7 +118,7 @@ Lindauer_2025_risperidone_panss <- function() {
     )
   )
 
-  paper_specific_parameters <- c("llambda")
+  paper_specific_parameters <- c("lhaz_base", "lwtscale_placebo", "shape_placebo")
 
   compartmentData <- list(
     cumhaz = list(
@@ -154,9 +154,9 @@ Lindauer_2025_risperidone_panss <- function() {
   ini({
     # Placebo sub-model; time in days
     lrbase <- log(92.9); label("Typical baseline PANSS total score in US patients; PANSS points (unitless)") # Table 2 'BL' = 92.9
-    ltd <- log(8.32); label("Time constant of the Weibull placebo response TD at PANSS_BL = 95 (day)") # Table 2 'TD' = 8.32
+    lwtscale_placebo <- log(8.32); label("Time constant of the Weibull placebo response TD at PANSS_BL = 95 (day)") # Table 2 'TD' = 8.32
     pmax <- 0.117; label("Maximal placebo effect as a fractional reduction from baseline (fraction)") # Table 2 'PMAX' = 0.117
-    pow <- 1.39; label("Weibull shape parameter of the placebo response (unitless)") # Table 2 'POW' = 1.39
+    shape_placebo <- 1.39; label("Weibull shape parameter of the placebo response (unitless)") # Table 2 'POW' = 1.39
 
     # Drug sub-model
     emax <- 0.0661; label("Maximal drug effect as an additional fractional reduction from baseline (fraction)") # Table 2 'EMAX' = 0.0661
@@ -167,13 +167,13 @@ Lindauer_2025_risperidone_panss <- function() {
     # Covariate effects
     cov_ukr_bl <- 0.0727; label("Fractional increase in baseline PANSS for patients enrolled in Ukraine vs the USA (fraction)") # Table 2 'COUNTRY~BL' = 7.27%
     cov_injsite_arm_kthl <- -0.691; label("Fractional change in KTHL for a deltoid vs gluteal injection (fraction)") # Table 2 'Inj.Site~KTHL' = -69.1%
-    cov_panss_bl_td <- 0.0566; label("Fractional change in TD per PANSS point of observed baseline above 95 (unitless)") # Table 2 'BL~TD' = 5.66%
+    cov_panss_bl_wtscale_placebo <- 0.0566; label("Fractional change in TD per PANSS point of observed baseline above 95 (unitless)") # Table 2 'BL~TD' = 5.66%
 
     # IIV: exponential on TD, BL and KTHL (variance = log(1 + CV^2));
     # additive on PMAX, EMAX and DRIFT (variance = SD^2). Covariances are
     # r * sqrt(var_i * var_j) from the Table 2 correlation coefficients.
     # Order TD, BL, PMAX, EMAX, DRIFT, KTHL as in the control stream BLOCK(6).
-    etaltd + etalrbase + etapmax + etaemax + etaslope_time + etalkthl ~ c(
+    etalwtscale_placebo + etalrbase + etapmax + etaemax + etaslope_time + etalkthl ~ c(
       log(1 + 0.583^2),
       -0.264 * sqrt(log(1 + 0.583^2) * log(1 + 0.0651^2)), log(1 + 0.0651^2),
       -0.294 * sqrt(log(1 + 0.583^2) * 0.12^2), 0.146 * sqrt(log(1 + 0.0651^2) * 0.12^2), 0.12^2,
@@ -185,7 +185,7 @@ Lindauer_2025_risperidone_panss <- function() {
     addSd <- 4.78; label("Additive residual error on PANSS total score; PANSS points (unitless)") # Table 2 'addRUV' = 4.78
 
     # Dropout model (simulation only): h = BHAZ * exp(beta_PANSS * PANSS + beta_USA * USA)
-    llambda <- log(4.572e-5); label("Baseline dropout hazard BHAZ (1/day)") # Appendix S1 table 'BHAZ (10e-5/day)' = 4.572
+    lhaz_base <- log(4.572e-5); label("Baseline dropout hazard BHAZ (1/day)") # Appendix S1 table 'BHAZ (10e-5/day)' = 4.572
     cov_panss_haz <- 0.049; label("Log-hazard coefficient of dropout per PANSS point (unitless)") # Appendix S1 table 'beta_PANSS' = 0.049
     cov_region_usa_haz <- 0.996; label("Log-hazard coefficient of dropout for US enrollment (unitless)") # Appendix S1 table 'beta_USA' = 0.996
   })
@@ -196,7 +196,7 @@ Lindauer_2025_risperidone_panss <- function() {
     active <- CAV > 0
 
     bl <- exp(lrbase + etalrbase) * (1 + cov_ukr_bl * ukr)
-    td <- exp(ltd + etaltd) * (1 + cov_panss_bl_td * (PANSS_BL - 95))
+    wtscale_placebo <- exp(lwtscale_placebo + etalwtscale_placebo) * (1 + cov_panss_bl_wtscale_placebo * (PANSS_BL - 95))
     pmax_i <- pmax + etapmax
     emax_i <- emax + etaemax
     drift_i <- slope_time * active + etaslope_time
@@ -206,13 +206,13 @@ Lindauer_2025_risperidone_panss <- function() {
 
     # Placebo (Weibull) and drug (Emax with first-order onset) effects; t is
     # time since the first injection in days
-    placebo_eff <- pmax_i * (1 - exp(-(t / td)^pow))
+    placebo_eff <- pmax_i * (1 - exp(-(t / wtscale_placebo)^shape_placebo))
     drug_eff <- emax_i * CAV / (ec50 + CAV) * (1 - exp(-kt * t))
 
     panss <- bl * (1 - placebo_eff - drug_eff) + drift_i * t
 
     # Dropout hazard on the predicted PANSS (constant baseline hazard)
-    hazard <- exp(llambda + cov_panss_haz * panss + cov_region_usa_haz * REGION_USA)
+    hazard <- exp(lhaz_base + cov_panss_haz * panss + cov_region_usa_haz * REGION_USA)
     d/dt(cumhaz) <- hazard
     sur <- exp(-cumhaz)
 

@@ -63,11 +63,12 @@ Ugolkov_2026_bcell_mouse_qsp <- function() {
     "igg_blood"
   )
   paper_specific_parameters <- c(
-    "k11",
-    "k4",
-    "k6",
-    "k8",
-    "lk9"
+    "k_asc_ln_asc_blood",
+    "k_naive_spleen_naive_blood",
+    "k_naive_blood_naive_ln",
+    "k_asc_spleen_asc_blood",
+    "lk_asc_blood_asc_spleen",
+    "k_t1_spleen_t1_blood"
   )
 
   units <- list(
@@ -192,9 +193,9 @@ Ugolkov_2026_bcell_mouse_qsp <- function() {
     # --- Non-activated B cell migration rate constants that were NOT derived
     #     from steady state (Table 1, "Rate constant of migration"). The other
     #     four (k1, k3, k5, k7) are computed in model() from the anchors above.
-    k2 <- fixed(1.01)  ; label("T1 B cell migration, spleen to blood (1/day)")        # Table 1 k2 = 1.01, calculated from ref 59
-    k4 <- fixed(10.08) ; label("Naive B cell migration, spleen to blood (1/day)")     # Table 1 k4 = 10.08, calculated from ref 60
-    k6 <- fixed(4.9)   ; label("Naive B cell migration, blood to lymph nodes (1/day)")# Table 1 k6 = 4.9, calculated from ref 60
+    k_t1_spleen_t1_blood <- fixed(1.01)  ; label("T1 B cell migration, spleen to blood (1/day)")        # Table 1 k2 = 1.01, calculated from ref 59
+    k_naive_spleen_naive_blood <- fixed(10.08) ; label("Naive B cell migration, spleen to blood (1/day)")     # Table 1 k4 = 10.08, calculated from ref 60
+    k_naive_blood_naive_ln <- fixed(4.9)   ; label("Naive B cell migration, blood to lymph nodes (1/day)")# Table 1 k6 = 4.9, calculated from ref 60
 
     # --- Other homeostasis rate constants (Table 1, "Other rate constants").
     ksyn_imm <- fixed(20)   ; label("Immature B cell generation rate in bone marrow (10^6 cell/day)")     # Table 1 ksyn_imm = 20 * 10^6 cell/day, calculated from ref 61; code ksyn_imm = 20 "#(cell / 10^6)/day"
@@ -209,9 +210,9 @@ Ugolkov_2026_bcell_mouse_qsp <- function() {
 
     # --- ASC migration rate constants that were NOT estimated
     #     (Table 1, "Rate constant of ASC migration").
-    k8  <- fixed(2.52)  ; label("ASC migration, spleen to blood (1/day)")            # Table 1 k8 = 2.52, calculated from ref 63
+    k_asc_spleen_asc_blood  <- fixed(2.52)  ; label("ASC migration, spleen to blood (1/day)")            # Table 1 k8 = 2.52, calculated from ref 63
     k10 <- fixed(143.60); label("ASC migration, blood to lymph nodes (1/day)")       # Table 1 k10 = 143.60, assumed on ref 64
-    k11 <- fixed(2.72)  ; label("ASC migration, lymph nodes to blood (1/day)")       # Table 1 k11 = 2.72, calculated from ref 63
+    k_asc_ln_asc_blood <- fixed(2.72)  ; label("ASC migration, lymph nodes to blood (1/day)")       # Table 1 k11 = 2.72, calculated from ref 63
     k14 <- fixed(0.02)  ; label("ASC migration, peripheral tissues to blood (1/day)")# Table 1 k14 = 0.02, assumed on refs 50, 51; Results: set equal to k12 because ASC persist in these compartments
 
     # --- IgG production and elimination (Table 1, "Other rate constants").
@@ -227,7 +228,7 @@ Ugolkov_2026_bcell_mouse_qsp <- function() {
 
     # --- The 5 ESTIMATED parameters (Table 1; RSE column). All were fitted on
     #     the log scale, so they are the only log-transformed entries here.
-    lk9      <- log(8.53)  ; label("ASC migration, blood to spleen (1/day)")                       # Table 1 k9 = 8.53, RSE 13.14%, estimated from refs 33-38
+    lk_asc_blood_asc_spleen      <- log(8.53)  ; label("ASC migration, blood to spleen (1/day)")                       # Table 1 k9 = 8.53, RSE 13.14%, estimated from refs 33-38
     lk12     <- log(0.02)  ; label("ASC migration, bone marrow to blood (1/day)")                  # Table 1 k12 = 0.02, RSE 23.23%, estimated from refs 33-38
     lk13     <- log(16.26) ; label("ASC migration, blood to peripheral tissues (1/day)")           # Table 1 k13 = 16.26, RSE 23.55%, estimated from refs 33-38
     lkmat_3  <- log(294.19); label("Effective ASC generation rate constant from naive B cells (1/day)") # Table 1 kmat_3 = 294.19, RSE 11.39%, estimated from refs 33-38
@@ -238,7 +239,7 @@ Ugolkov_2026_bcell_mouse_qsp <- function() {
     # ===================================================================
     # 1. Estimated parameters back-transformed from the log scale.
     # ===================================================================
-    k9     <- exp(lk9)
+    k_asc_blood_asc_spleen     <- exp(lk_asc_blood_asc_spleen)
     k12    <- exp(lk12)
     k13    <- exp(lk13)
     kmat_3 <- exp(lkmat_3)
@@ -256,8 +257,8 @@ Ugolkov_2026_bcell_mouse_qsp <- function() {
     # ===================================================================
     kmat_1 <- ksyn_imm / bl_imm_bone                                             # Supp Eq 1  -> 10.15 (Table 1 kmat_1 = 10.15)
     k1     <- (kmat_1 * bl_imm_bone) / bl_t1_bone                                # Supp Eq 2  -> 26.32 (Table 1 k1 = 26.32)
-    k3     <- (k1 * bl_t1_bone + k2 * bl_t1_spleen) / bl_t1_blood                # Supp Eq 3  -> 6111  (Table 1 k3 = 6111)
-    kmat_2 <- (k3 * bl_t1_blood - k2 * bl_t1_spleen) / bl_t1_spleen              # Supp Eq 4  -> 4.55  (Table 1 kmat_2 = 4.55)
+    k3     <- (k1 * bl_t1_bone + k_t1_spleen_t1_blood * bl_t1_spleen) / bl_t1_blood                # Supp Eq 3  -> 6111  (Table 1 k3 = 6111)
+    kmat_2 <- (k3 * bl_t1_blood - k_t1_spleen_t1_blood * bl_t1_spleen) / bl_t1_spleen              # Supp Eq 4  -> 4.55  (Table 1 kmat_2 = 4.55)
 
     # Supp Eq 5. Two notes on this one line, both detailed in the vignette
     # Errata:
@@ -273,11 +274,11 @@ Ugolkov_2026_bcell_mouse_qsp <- function() {
     #      ((4.9 * 24.30 - 0.05 * 1.90) / 1.90 = 62.62), which is not what any
     #      printed equation says, and which breaks the model's published
     #      behaviour.
-    k7 <- (k6 * bl_naive_blood - kdeg_ln * bl_naive_spleen) / bl_naive_ln        # Supp Eq 5 / code line k7 = (k6 * NaiveBlood_ss - kdeg_ln * NaiveSpleen)/(NaiveLN_ss)
+    k7 <- (k_naive_blood_naive_ln * bl_naive_blood - kdeg_ln * bl_naive_spleen) / bl_naive_ln        # Supp Eq 5 / code line k7 = (k6 * NaiveBlood_ss - kdeg_ln * NaiveSpleen)/(NaiveLN_ss)
 
-    k5 <- (k7 * bl_naive_ln - k6 * bl_naive_blood + k4 * bl_naive_spleen) /
+    k5 <- (k7 * bl_naive_ln - k_naive_blood_naive_ln * bl_naive_blood + k_naive_spleen_naive_blood * bl_naive_spleen) /
       bl_naive_blood                                                             # Supp Eq 6
-    kdeg_spl <- (kmat_2 * bl_t1_spleen - k4 * bl_naive_spleen + k5 * bl_naive_blood) /
+    kdeg_spl <- (kmat_2 * bl_t1_spleen - k_naive_spleen_naive_blood * bl_naive_spleen + k5 * bl_naive_blood) /
       bl_naive_spleen                                                            # Supp Eq 7
 
     # Antigen transit rate constant. The chain has six transfers
@@ -292,13 +293,13 @@ Ugolkov_2026_bcell_mouse_qsp <- function() {
     # ===================================================================
     d/dt(imm_bone)     <- ksyn_imm - kmat_1 * imm_bone                           # Supp Eq 8
     d/dt(t1_bone)      <- kmat_1 * imm_bone - k1 * t1_bone                       # Supp Eq 9
-    d/dt(t1_blood)     <- k1 * t1_bone + k2 * t1_spleen - k3 * t1_blood          # Supp Eq 10
-    d/dt(t1_spleen)    <- k3 * t1_blood - k2 * t1_spleen - kmat_2 * t1_spleen    # Supp Eq 11
-    d/dt(naive_blood)  <- k4 * naive_spleen - k5 * naive_blood +
-      k7 * naive_ln - k6 * naive_blood                                           # Supp Eq 12
+    d/dt(t1_blood)     <- k1 * t1_bone + k_t1_spleen_t1_blood * t1_spleen - k3 * t1_blood          # Supp Eq 10
+    d/dt(t1_spleen)    <- k3 * t1_blood - k_t1_spleen_t1_blood * t1_spleen - kmat_2 * t1_spleen    # Supp Eq 11
+    d/dt(naive_blood)  <- k_naive_spleen_naive_blood * naive_spleen - k5 * naive_blood +
+      k7 * naive_ln - k_naive_blood_naive_ln * naive_blood                                           # Supp Eq 12
     d/dt(naive_spleen) <- kmat_2 * t1_spleen - kdeg_spl * naive_spleen -
-      k4 * naive_spleen + k5 * naive_blood                                       # Supp Eq 13
-    d/dt(naive_ln)     <- k6 * naive_blood - k7 * naive_ln - kdeg_ln * naive_ln  # Supp Eq 14
+      k_naive_spleen_naive_blood * naive_spleen + k5 * naive_blood                                       # Supp Eq 13
+    d/dt(naive_ln)     <- k_naive_blood_naive_ln * naive_blood - k7 * naive_ln - kdeg_ln * naive_ln  # Supp Eq 14
 
     # ===================================================================
     # 4. Antigen forcing function and transit chain.
@@ -348,14 +349,14 @@ Ugolkov_2026_bcell_mouse_qsp <- function() {
     #    days post-immunization (Methods, citing ref 36).
     # ===================================================================
     d/dt(asc_spleen) <- kmat_3 * antigen * naive_spleen -
-      k8 * asc_spleen + k9 * asc_blood                                           # Supp Eq 22
+      k_asc_spleen_asc_blood * asc_spleen + k_asc_blood_asc_spleen * asc_blood                                           # Supp Eq 22
     d/dt(asc_ln)     <- kmat_3 * antigen * (naive_ln * 22) -
-      k11 * asc_ln + k10 * asc_blood                                             # Supp Eq 23
+      k_asc_ln_asc_blood * asc_ln + k10 * asc_blood                                             # Supp Eq 23
     d/dt(asc_bone)   <- (vmax * asc_blood) / (khalf + asc_blood) -
       k12 * asc_bone                                                             # Supp Eq 24
-    d/dt(asc_blood)  <- k11 * asc_ln + k8 * asc_spleen + k12 * asc_bone +
+    d/dt(asc_blood)  <- k_asc_ln_asc_blood * asc_ln + k_asc_spleen_asc_blood * asc_spleen + k12 * asc_bone +
       k14 * asc_peripheral -
-      (k9 + k10 + k13 + vmax / (khalf + asc_blood)) * asc_blood                  # Supp Eq 25
+      (k_asc_blood_asc_spleen + k10 + k13 + vmax / (khalf + asc_blood)) * asc_blood                  # Supp Eq 25
     d/dt(asc_peripheral) <- k13 * asc_blood - k14 * asc_peripheral               # Supp Eq 26
 
     # ===================================================================

@@ -64,10 +64,10 @@ comments in `inst/modeldb/specificDrugs/Lu_2014_sglt_qsp.R`):
 | `lv_bladder`                | `log(0.2)` L | Lu 2014 Table 2 (Brown et al. 2011) |
 | `lgfr`               | `log(6.65)` L/h | Lu 2014 Table 2 (DeFronzo et al. 2013 healthy baseline range midpoint) |
 | `lkx`                | `log(0.83)` L/h | Lu 2014 Table 2 (DeFronzo et al. 2013 healthy baseline range midpoint) |
-| `lvmax1`             | `log(20.0)` mmol/h | Lu 2014 Table 2 calibrated |
+| `lvmax_sglt1`             | `log(20.0)` mmol/h | Lu 2014 Table 2 calibrated |
 | `lvmax2`             | `log(93.5)` mmol/h | Lu 2014 Table 2 calibrated (healthy) |
 | `cov_t2dm_vmax2`       | `0.176` | Lu 2014 Table 2: Vmax2 = 110 vs 93.5 mmol/h |
-| `lkm1`               | `log(0.5)` mmol/L | Lu 2014 Table 2 calibrated |
+| `lkm_sglt1`               | `log(0.5)` mmol/L | Lu 2014 Table 2 calibrated |
 | `lkm_sglt2`               | `log(4.0)` mmol/L | Lu 2014 Table 2 calibrated |
 | `lki1`               | `log(400)` nmol/L | Lu 2014 Table 3 (dapagliflozin, Hummel et al. 2011) |
 | `lki2`               | `log(0.3)` nmol/L | Lu 2014 Table 3 (dapagliflozin, calibrated; Hummel et al. 2011 starting point 6 nM) |

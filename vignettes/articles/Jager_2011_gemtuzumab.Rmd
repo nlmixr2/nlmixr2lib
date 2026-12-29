@@ -74,17 +74,17 @@ listing.
 | nlmixr2 parameter | Value      | DDMORE source location                                              |
 |-------------------|------------|---------------------------------------------------------------------|
 | `lvc`             | log(5.42)  | `parObj$STRUCTURAL$POP_v1`                                          |
-| `lk`              | log(0.0135)| `parObj$STRUCTURAL$POP_k`                                           |
+| `lkel_central`              | log(0.0135)| `parObj$STRUCTURAL$POP_k`                                           |
 | `lkm`             | log(0.00757)| `parObj$STRUCTURAL$POP_km`                                         |
 | `lkn`             | log(0.0185)| `parObj$STRUCTURAL$POP_kn`                                          |
-| `lkb`             | log(9.24e5)| `parObj$STRUCTURAL$POP_kb`                                          |
+| `lkon`             | log(9.24e5)| `parObj$STRUCTURAL$POP_kb`                                          |
 | `lku`             | log(310)   | `parObj$STRUCTURAL$POP_ku`                                          |
-| `lki`             | log(0.624) | `parObj$STRUCTURAL$POP_ki`                                          |
+| `lkint`             | log(0.624) | `parObj$STRUCTURAL$POP_ki`                                          |
 | `lke`             | log(0.199) | `parObj$STRUCTURAL$POP_ke`                                          |
 | `lrp`             | log(823)   | `parObj$STRUCTURAL$POP_rp`                                          |
 | `lalph`           | log(0.0755)| `parObj$STRUCTURAL$POP_alph`                                        |
-| `ln0`             | log(1.32e-5)| `parObj$STRUCTURAL$POP_n0`                                         |
-| `etalki`          | 0.258^2     | `parObj$VARIABILITY$omega_ki` (sd, type is sd)                      |
+| `lrbase_cells`             | log(1.32e-5)| `parObj$STRUCTURAL$POP_n0`                                         |
+| `etalkint`          | 0.258^2     | `parObj$VARIABILITY$omega_ki` (sd, type is sd)                      |
 | `etalke`          | 0.281^2     | `parObj$VARIABILITY$omega_ke` (sd, type is sd)                      |
 | `etalrp`          | 0.611^2     | `parObj$VARIABILITY$omega_rp` (sd, type is sd)                      |
 | `addSd`           | 0.000583   | `parObj$STRUCTURAL$a` (additive residual error)                     |
@@ -256,7 +256,7 @@ The following assumptions and deviations apply.
   2. All parameters were estimated simultaneously in Monolix, in
      contrast with Jager 2011's step-wise estimation. As a result, the
      parObj values for parameters that exist in both formulations
-     (e.g., `kb`, `ku`, `ki`, `ke`, `rp`, `k`, `alph`, `n0`, `v1`)
+     (e.g., `kon`, `ku`, `kint`, `ke`, `rp`, `kel_central`, `alph`, `rbase_cells`, `v1`)
      differ from the values reported in the original publication.
 
   The packaged model reproduces the DDMORE bundle's Monolix-re-fit
@@ -278,7 +278,7 @@ The following assumptions and deviations apply.
   `Cc = amt / vc ~= 9.22`, which is consistent with a clinical mg-scale
   gemtuzumab ozogamicin bolus (typical adult IV ~6-18 mg) and a
   central volume `v1 = 5.42 L`. Receptor units (`target`, `complex`,
-  `rp`) and cell-count units (`cells`, `n0`) are MDL-native and are
+  `rp`) and cell-count units (`cells`, `rbase_cells`) are MDL-native and are
   mechanism-specific scalings rather than physical receptor or cell
   numbers; the inline constants `nav = 6.02214` (Avogadro / 1e23) and
   `vblood = 4.8 L` in the `central` ODE convert the per-cell binding
@@ -290,7 +290,7 @@ The following assumptions and deviations apply.
   every individual `omega_X` for those six parameters is `0.0` (`type is sd`).
   Mathematically, a correlation among zero-variance random effects has
   no effect on simulation; the packaged model omits the correlation
-  block and applies IIV only to `ki`, `ke`, and `rp` (the three etas
+  block and applies IIV only to `kint`, `ke`, and `rp` (the three etas
   whose `omega_X` parObj sd is non-zero).
 * **Compartment name `cells` is non-canonical.**
   `nlmixr2lib::checkModelConventions()` flags `cells` as not in the

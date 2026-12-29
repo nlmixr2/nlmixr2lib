@@ -47,7 +47,9 @@ Krishnan_2021_docetaxel_multistate <- function() {
     "lscale12",
     "lscale13",
     "lshape12",
-    "lshape13"
+    "lshape13",
+    "lk_s_response_s_progression",
+    "cov_sld_relative_change_previous_k_s_response_s_progression"
   )
 
   units <- list(
@@ -255,7 +257,7 @@ Krishnan_2021_docetaxel_multistate <- function() {
     label("Log Weibull scale of the hazard stable -> progression (1/week)") # Table 3: Scale_13 = 0.0206 (RSE 10%)
     lshape13 <- log(1.99)
     label("Log Weibull shape of the hazard stable -> progression (unitless)") # Table 3: Shape_13 = 1.99 (RSE 14%)
-    lk23 <- log(0.0372)
+    lk_s_response_s_progression <- log(0.0372)
     label("Log hazard response -> progression lambda23 (1/week)") # Table 3: lambda23 = 0.0372 /week (RSE 10%)
     lk34_secondline <- log(0.171)
     label("Log hazard progression -> second line in the second-line subpopulation (1/week)") # Table 3: row 'lambda45_POP1', transition 'Progression -> Second line' = 0.171 /week (RSE 17%)
@@ -268,7 +270,7 @@ Krishnan_2021_docetaxel_multistate <- function() {
 
     cov_rcfb_sld_k12 <- -6.42
     label("Log-hazard coefficient of RCFB_SLD on stable -> response (unitless)") # Table 3: betaCHBo on lambda12 = -6.42 (RSE 16%), HR 1.90 per 10% decrease
-    cov_sld_relative_change_previous_k23 <- 1.36
+    cov_sld_relative_change_previous_k_s_response_s_progression <- 1.36
     label("Log-hazard coefficient of SLD_RELATIVE_CHANGE_PREVIOUS on response -> progression (unitless)") # Table 3: betadSLDo on lambda23 = 1.36 (RSE 34%), HR 1.14 per 10% increase
     cov_ttp_k35 <- -0.0477
     label("Log-hazard coefficient of T_PROGRESSION on progression/second line -> death (1/week)") # Table 3: betaTTP on lambda35 = -0.0477 (RSE 16%), HR 0.95 per week
@@ -307,7 +309,7 @@ Krishnan_2021_docetaxel_multistate <- function() {
     k12 <- scale12 * shape12 * (scale12 * (t + 1e-16))^(shape12 - 1) *
       exp(cov_rcfb_sld_k12 * (RCFB_SLD + 0.142))
     k13 <- scale13 * shape13 * (scale13 * (t + 1e-16))^(shape13 - 1)
-    k23 <- exp(lk23) * exp(cov_sld_relative_change_previous_k23 * SLD_RELATIVE_CHANGE_PREVIOUS)
+    k_s_response_s_progression <- exp(lk_s_response_s_progression) * exp(cov_sld_relative_change_previous_k_s_response_s_progression * SLD_RELATIVE_CHANGE_PREVIOUS)
     k34 <- MIX_SECOND_LINE * exp(lk34_secondline) +
       (1 - MIX_SECOND_LINE) * exp(lk34_nosecondline)
     k35 <- exp(lk35) * exp(cov_ttp_k35 * T_PROGRESSION)
@@ -331,9 +333,9 @@ Krishnan_2021_docetaxel_multistate <- function() {
     # Equations 3-7; every patient starts in stable disease.
     d/dt(s_stable) <- -s_stable * (k12 + k13 + k15)
     s_stable(0) <- 1
-    d/dt(s_response) <- s_stable * k12 - s_response * (k23 + k25)
+    d/dt(s_response) <- s_stable * k12 - s_response * (k_s_response_s_progression + k25)
     s_response(0) <- 0
-    d/dt(s_progression) <- s_stable * k13 + s_response * k23 - s_progression * (k34 + k35)
+    d/dt(s_progression) <- s_stable * k13 + s_response * k_s_response_s_progression - s_progression * (k34 + k35)
     s_progression(0) <- 0
     d/dt(s_second_line) <- s_progression * k34 - s_second_line * k45
     s_second_line(0) <- 0

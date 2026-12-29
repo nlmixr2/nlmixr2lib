@@ -16,7 +16,7 @@ Patel_2025_radamts13_count_thrombocytopenia <- function() {
 
   # `etab1` carries the between-subject variability on a paper-mechanistic
   # count-model baseline rather than on a standard PK structural parameter.
-  paper_specific_etas <- c("etab1")
+  paper_specific_etas <- c("etalrbase_count")
 
   units <- list(
     time = "n/a (the count is accumulated over a whole prophylaxis period, roughly 6 months; the model has no time argument and no ODE states)",
@@ -35,7 +35,7 @@ Patel_2025_radamts13_count_thrombocytopenia <- function() {
     )
   )
 
-  paper_specific_parameters <- c("b1")
+  paper_specific_parameters <- c("lrbase_count")
 
   population <- list(
     species = "human",
@@ -58,7 +58,7 @@ Patel_2025_radamts13_count_thrombocytopenia <- function() {
     # exp(1.40)), which fixes the scale unambiguously. Because the reported
     # value is already a log, the canonical `l<name> <- log(<value>)` form
     # collapses to a bare assignment here.
-    b1 <- 1.40; label("Log baseline expected thrombocytopenia count per period at zero ADAMTS13 activity (count)")  # Table S5, Thrombocytopenia counts: B1 = 1.40 (RSE 35.1%), untransformed 4.05
+    lrbase_count <- 1.40; label("Log baseline expected thrombocytopenia count per period at zero ADAMTS13 activity (count)")  # Table S5, Thrombocytopenia counts: B1 = 1.40 (RSE 35.1%), untransformed 4.05
 
     # ---- Sigmoid Emax drug effect ----
     emax_count <- 0.918;  label("Maximum fractional reduction in the expected thrombocytopenia count (fraction)")  # Table S5: Emax = 0.918 (RSE 4.25%). Quoted in Results as "Emax: 91.8% reduction in thrombocytopenia event counts"
@@ -75,12 +75,12 @@ Patel_2025_radamts13_count_thrombocytopenia <- function() {
     # zero as well as the long-tailed distribution of PBT" that the paper
     # credits this random effect with describing (Results, 'Exposure-response
     # count modeling'). See the vignette's Assumptions and deviations section.
-    etab1 ~ 3.67  # Table S5, Thrombocytopenia counts: BSV on B1 = 3.67 (RSE 35.0%)
+    etalrbase_count ~ 3.67  # Table S5, Thrombocytopenia counts: BSV on B1 = 3.67 (RSE 35.0%)
   })
 
   model({
     # 1. Subject-specific baseline expected count at zero ADAMTS13 activity.
-    lam0 <- exp(b1 + etab1)
+    lam0 <- exp(lrbase_count + etalrbase_count)
 
     # 2. Sigmoid Emax inhibition by average ADAMTS13 activity. CAV = 0 gives
     #    drug = 0 exactly (0^gamma = 0), so a placebo or untreated record

@@ -47,7 +47,7 @@ Verner_2013_pcb153_pregnancy <- function() {
     "age_delivery",
     "birthweight",
     "cord_plasma_lipids",
-    "dose",
+    "dose_pcb153_daily",
     "gestational_age",
 
     "half_life_yr",
@@ -131,7 +131,7 @@ Verner_2013_pcb153_pregnancy <- function() {
     # Daily oral intake per kg body weight. The acslX script back-calculates
     # this per individual (DOSE = target_level * 0.01 / level_at_0.01) because
     # the system is linear in dose; the default is the script's starting dose.
-    dose <- fixed(0.01) ; label("Daily oral intake; per kg body weight (ug/kg/day)") # acslX DOSE (back-solved per individual)
+    dose_pcb153_daily <- fixed(0.01) ; label("Daily oral intake; per kg body weight (ug/kg/day)") # acslX DOSE (back-solved per individual)
 
     # --- Individual maternal physiology (acslX CONSTANT block) ------------
     age_delivery <- fixed(25) ; label("Age of mother at delivery (year)")                 # acslX AGE_DELIVERY = 25.00
@@ -264,7 +264,7 @@ Verner_2013_pcb153_pregnancy <- function() {
     #    recovered by partitioning `body` by lipid mass.
     # =====================================================================
     kel <- log(2) / (half_life_yr * 8760)          # elimination rate (1/h)
-    rao <- bw * dose / 24                            # intake rate (ug/h)
+    rao <- bw * dose_pcb153_daily / 24                            # intake rate (ug/h)
 
     v_total <- maternal_lipids + fetal_lipids        # combined lipid pool (kg)
     c_lipid <- body / v_total                        # common lipid concentration (ug/kg lipid)

@@ -138,7 +138,7 @@ antibody) or Table 3 (unconjugated DXd). The table below collates them.
 |------------------------|--------------:|--------------------------------|
 | `lkrel` -> Krel        | 0.72 1/d (= 0.030 1/h) | Table 3 (converted h -> d) |
 | `lcl_dxd` -> CLDXd     | 137.112 L/d (= 5.713 L/h) | Table 3 (converted h -> d) |
-| `ltheta` -> Factor1    | 0.648         | Table 3 (theta, factor 1 cycles >= 2) |
+| `lf_pir_late` -> Factor1    | 0.648         | Table 3 (theta, factor 1 cycles >= 2) |
 | `lbeta` -> beta        | 4.32 1/d (= 0.180 1/h) | Table 3 (converted h -> d)    |
 | `cov_wt_krel`            | -0.467        | Table 3 (Weight-Krel)          |
 | `cov_hepmild_cl_dxd`     | -0.294 (mult. 0.706) | Table 3 (Hepatic mild-CLDXd) |

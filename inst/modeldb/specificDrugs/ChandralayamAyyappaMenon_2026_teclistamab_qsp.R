@@ -75,7 +75,7 @@ ChandralayamAyyappaMenon_2026_teclistamab_qsp <- function() {
     "complex_cd3cd4_sbcma_cd38_bonemarrow",
     "complex_cd3cd8_sbcma_cd38_bonemarrow"
   )
-  paper_specific_parameters <- c("vtight")
+  paper_specific_parameters <- c("vtight", "fold_kon_avidity")
 
   compartmentData <- list(
     depot = list(
@@ -417,7 +417,7 @@ ChandralayamAyyappaMenon_2026_teclistamab_qsp <- function() {
     kd_cd38   <- fixed(1);       label("Placeholder CD38 affinity, unused (nM)")                     # not applicable: teclistamab does not bind CD38
     koff_cd38 <- fixed(0);       label("Teclistamab CD38 dissociation rate constant; ZERO - no CD38 arm (1/s)")  # Methods: teclistamab modelled "using only BCMA and CD3 binding parameters"
 
-    kai <- fixed(1); label("Avidity factor for second tumour-antigen arm (unitless)")                # Data S1, KAI
+    fold_kon_avidity <- fixed(1); label("Avidity factor for second tumour-antigen arm (unitless)")                # Data S1, KAI
 
     # ================================================================
     # Receptor internalisation - system parameters, identical for both
@@ -643,7 +643,7 @@ ChandralayamAyyappaMenon_2026_teclistamab_qsp <- function() {
       kint_bcma_d * drug_bcma -
       (kon_cd3_d * drug_bcma * u_cd3cd4 - koff_cd3_d * trimer_cd3cd4_bcma) -
       (kon_cd3_d * u_cd3cd8 * drug_bcma - koff_cd3_d * trimer_cd3cd8_bcma) -
-      (kai * kon_cd38_d * u_cd38 * drug_bcma - koff_cd38_d * trimer_bcma_cd38) -
+      (fold_kon_avidity * kon_cd38_d * u_cd38 * drug_bcma - koff_cd38_d * trimer_bcma_cd38) -
       (kon_bcma_d * drug_bcma * u_sbcma - koff_bcma_d * complex_sbcma_cd38)
 
     d/dt(drug_cd38) <-
@@ -651,47 +651,47 @@ ChandralayamAyyappaMenon_2026_teclistamab_qsp <- function() {
       kint_cd38_d * drug_cd38 -
       (kon_cd3_d * drug_cd38 * u_cd3cd4 - koff_cd3_d * trimer_cd3cd4_cd38) -
       (kon_cd3_d * drug_cd38 * u_cd3cd8 - koff_cd3_d * trimer_cd3cd8_cd38) -
-      (kai * kon_bcma_d * drug_cd38 * u_bcma - koff_bcma_d * trimer_bcma_cd38)
+      (fold_kon_avidity * kon_bcma_d * drug_cd38 * u_bcma - koff_bcma_d * trimer_bcma_cd38)
 
     d/dt(trimer_cd3cd8_cd38) <-
       (kon_cd38_d * u_cd38 * drug_cd3cd8 - koff_cd38_d * trimer_cd3cd8_cd38) +
       (kon_cd3_d * drug_cd38 * u_cd3cd8 - koff_cd3_d * trimer_cd3cd8_cd38) -
-      (kai * kon_bcma_d * trimer_cd3cd8_cd38 * u_bcma - koff_bcma_d * tetramer_cd3cd8) -
+      (fold_kon_avidity * kon_bcma_d * trimer_cd3cd8_cd38 * u_bcma - koff_bcma_d * tetramer_cd3cd8) -
       kint_x_d * trimer_cd3cd8_cd38
 
     d/dt(trimer_cd3cd8_bcma) <-
       (kon_bcma_d * drug_cd3cd8 * u_bcma - koff_bcma_d * trimer_cd3cd8_bcma) +
       (kon_cd3_d * u_cd3cd8 * drug_bcma - koff_cd3_d * trimer_cd3cd8_bcma) -
-      2 * (kai * kon_cd38_d * trimer_cd3cd8_bcma * u_cd38 - koff_cd38_d * tetramer_cd3cd8) -
+      2 * (fold_kon_avidity * kon_cd38_d * trimer_cd3cd8_bcma * u_cd38 - koff_cd38_d * tetramer_cd3cd8) -
       kint_x_d * trimer_cd3cd8_bcma
 
     d/dt(trimer_cd3cd4_bcma) <-
       (kon_bcma_d * drug_cd3cd4 * u_bcma - koff_bcma_d * trimer_cd3cd4_bcma) +
       (kon_cd3_d * drug_bcma * u_cd3cd4 - koff_cd3_d * trimer_cd3cd4_bcma) -
-      (kai * kon_cd38_d * trimer_cd3cd4_bcma * u_cd38 - koff_cd38_d * tetramer_cd3cd4) -
+      (fold_kon_avidity * kon_cd38_d * trimer_cd3cd4_bcma * u_cd38 - koff_cd38_d * tetramer_cd3cd4) -
       kint_x_d * trimer_cd3cd4_bcma
 
     d/dt(trimer_cd3cd4_cd38) <-
       (kon_cd38_d * drug_cd3cd4 * u_cd38 - koff_cd38_d * trimer_cd3cd4_cd38) +
       (kon_cd3_d * drug_cd38 * u_cd3cd4 - koff_cd3_d * trimer_cd3cd4_cd38) -
-      (kai * kon_bcma_d * trimer_cd3cd4_cd38 * u_bcma - koff_bcma_d * tetramer_cd3cd4) -
+      (fold_kon_avidity * kon_bcma_d * trimer_cd3cd4_cd38 * u_bcma - koff_bcma_d * tetramer_cd3cd4) -
       kint_x_d * trimer_cd3cd4_cd38
 
     d/dt(tetramer_cd3cd8) <-
-      (kai * kon_cd38_d * trimer_cd3cd8_bcma * u_cd38 - koff_cd38_d * tetramer_cd3cd8) +
-      (kai * kon_bcma_d * u_bcma * trimer_cd3cd8_cd38 - koff_bcma_d * tetramer_cd3cd8) +
+      (fold_kon_avidity * kon_cd38_d * trimer_cd3cd8_bcma * u_cd38 - koff_cd38_d * tetramer_cd3cd8) +
+      (fold_kon_avidity * kon_bcma_d * u_bcma * trimer_cd3cd8_cd38 - koff_bcma_d * tetramer_cd3cd8) +
       (kon_cd3_d * trimer_bcma_cd38 * u_cd3cd8 - koff_cd3_d * tetramer_cd3cd8) -
       kint_x_d * tetramer_cd3cd8
 
     d/dt(tetramer_cd3cd4) <-
-      (kai * kon_cd38_d * trimer_cd3cd4_bcma * u_cd38 - koff_cd38_d * tetramer_cd3cd4) +
-      (kai * kon_bcma_d * trimer_cd3cd4_cd38 * u_bcma - koff_bcma_d * tetramer_cd3cd4) +
+      (fold_kon_avidity * kon_cd38_d * trimer_cd3cd4_bcma * u_cd38 - koff_cd38_d * tetramer_cd3cd4) +
+      (fold_kon_avidity * kon_bcma_d * trimer_cd3cd4_cd38 * u_bcma - koff_bcma_d * tetramer_cd3cd4) +
       (kon_cd3_d * trimer_bcma_cd38 * u_cd3cd4 - koff_cd3_d * tetramer_cd3cd4) -
       kint_x_d * tetramer_cd3cd4
 
     d/dt(trimer_bcma_cd38) <-
-      (kai * kon_bcma_d * drug_cd38 * u_bcma - koff_bcma_d * trimer_bcma_cd38) +
-      (kai * kon_cd38_d * u_cd38 * drug_bcma - koff_cd38_d * trimer_bcma_cd38) -
+      (fold_kon_avidity * kon_bcma_d * drug_cd38 * u_bcma - koff_bcma_d * trimer_bcma_cd38) +
+      (fold_kon_avidity * kon_cd38_d * u_cd38 * drug_bcma - koff_cd38_d * trimer_bcma_cd38) -
       (kon_cd3_d * trimer_bcma_cd38 * u_cd3cd4 - koff_cd3_d * tetramer_cd3cd4) -
       (kon_cd3_d * trimer_bcma_cd38 * u_cd3cd8 - koff_cd3_d * tetramer_cd3cd8) -
       kint_bcma_d * trimer_bcma_cd38
@@ -807,7 +807,7 @@ ChandralayamAyyappaMenon_2026_teclistamab_qsp <- function() {
       kint_bcma_d * drug_bcma_bonemarrow -
       (kon_cd3_d * drug_bcma_bonemarrow * u_cd3cd4_bm - koff_cd3_d * trimer_cd3cd4_bcma_bonemarrow) -
       (kon_cd3_d * u_cd3cd8_bm * drug_bcma_bonemarrow - koff_cd3_d * trimer_cd3cd8_bcma_bonemarrow) -
-      (kai * kon_cd38_d * u_cd38_bm * drug_bcma_bonemarrow - koff_cd38_d * trimer_bcma_cd38_bonemarrow) -
+      (fold_kon_avidity * kon_cd38_d * u_cd38_bm * drug_bcma_bonemarrow - koff_cd38_d * trimer_bcma_cd38_bonemarrow) -
       (kon_bcma_d * drug_bcma_bonemarrow * u_sbcma_bm - koff_bcma_d * complex_sbcma_cd38_bonemarrow)
 
     d/dt(drug_cd38_bonemarrow) <-
@@ -815,47 +815,47 @@ ChandralayamAyyappaMenon_2026_teclistamab_qsp <- function() {
       kint_cd38_d * drug_cd38_bonemarrow -
       (kon_cd3_d * drug_cd38_bonemarrow * u_cd3cd4_bm - koff_cd3_d * trimer_cd3cd4_cd38_bonemarrow) -
       (kon_cd3_d * drug_cd38_bonemarrow * u_cd3cd8_bm - koff_cd3_d * trimer_cd3cd8_cd38_bonemarrow) -
-      (kai * kon_bcma_d * drug_cd38_bonemarrow * u_bcma_bm - koff_bcma_d * trimer_bcma_cd38_bonemarrow)
+      (fold_kon_avidity * kon_bcma_d * drug_cd38_bonemarrow * u_bcma_bm - koff_bcma_d * trimer_bcma_cd38_bonemarrow)
 
     d/dt(trimer_cd3cd8_cd38_bonemarrow) <-
       (kon_cd38_d * u_cd38_bm * drug_cd3cd8_bonemarrow - koff_cd38_d * trimer_cd3cd8_cd38_bonemarrow) +
       (kon_cd3_d * drug_cd38_bonemarrow * u_cd3cd8_bm - koff_cd3_d * trimer_cd3cd8_cd38_bonemarrow) -
-      (kai * kon_bcma_d * trimer_cd3cd8_cd38_bonemarrow * u_bcma_bm - koff_bcma_d * tetramer_cd3cd8_bonemarrow) -
+      (fold_kon_avidity * kon_bcma_d * trimer_cd3cd8_cd38_bonemarrow * u_bcma_bm - koff_bcma_d * tetramer_cd3cd8_bonemarrow) -
       kint_x_d * trimer_cd3cd8_cd38_bonemarrow
 
     d/dt(trimer_cd3cd8_bcma_bonemarrow) <-
       (kon_bcma_d * drug_cd3cd8_bonemarrow * u_bcma_bm - koff_bcma_d * trimer_cd3cd8_bcma_bonemarrow) +
       (kon_cd3_d * u_cd3cd8_bm * drug_bcma_bonemarrow - koff_cd3_d * trimer_cd3cd8_bcma_bonemarrow) -
-      2 * (kai * kon_cd38_d * trimer_cd3cd8_bcma_bonemarrow * u_cd38_bm - koff_cd38_d * tetramer_cd3cd8_bonemarrow) -
+      2 * (fold_kon_avidity * kon_cd38_d * trimer_cd3cd8_bcma_bonemarrow * u_cd38_bm - koff_cd38_d * tetramer_cd3cd8_bonemarrow) -
       kint_x_d * trimer_cd3cd8_bcma_bonemarrow
 
     d/dt(trimer_cd3cd4_bcma_bonemarrow) <-
       (kon_bcma_d * drug_cd3cd4_bonemarrow * u_bcma_bm - koff_bcma_d * trimer_cd3cd4_bcma_bonemarrow) +
       (kon_cd3_d * drug_bcma_bonemarrow * u_cd3cd4_bm - koff_cd3_d * trimer_cd3cd4_bcma_bonemarrow) -
-      (kai * kon_cd38_d * trimer_cd3cd4_bcma_bonemarrow * u_cd38_bm - koff_cd38_d * tetramer_cd3cd4_bonemarrow) -
+      (fold_kon_avidity * kon_cd38_d * trimer_cd3cd4_bcma_bonemarrow * u_cd38_bm - koff_cd38_d * tetramer_cd3cd4_bonemarrow) -
       kint_x_d * trimer_cd3cd4_bcma_bonemarrow
 
     d/dt(trimer_cd3cd4_cd38_bonemarrow) <-
       (kon_cd38_d * drug_cd3cd4_bonemarrow * u_cd38_bm - koff_cd38_d * trimer_cd3cd4_cd38_bonemarrow) +
       (kon_cd3_d * drug_cd38_bonemarrow * u_cd3cd4_bm - koff_cd3_d * trimer_cd3cd4_cd38_bonemarrow) -
-      (kai * kon_bcma_d * trimer_cd3cd4_cd38_bonemarrow * u_bcma_bm - koff_bcma_d * tetramer_cd3cd4_bonemarrow) -
+      (fold_kon_avidity * kon_bcma_d * trimer_cd3cd4_cd38_bonemarrow * u_bcma_bm - koff_bcma_d * tetramer_cd3cd4_bonemarrow) -
       kint_x_d * trimer_cd3cd4_cd38_bonemarrow
 
     d/dt(tetramer_cd3cd8_bonemarrow) <-
-      (kai * kon_cd38_d * trimer_cd3cd8_bcma_bonemarrow * u_cd38_bm - koff_cd38_d * tetramer_cd3cd8_bonemarrow) +
-      (kai * kon_bcma_d * u_bcma_bm * trimer_cd3cd8_cd38_bonemarrow - koff_bcma_d * tetramer_cd3cd8_bonemarrow) +
+      (fold_kon_avidity * kon_cd38_d * trimer_cd3cd8_bcma_bonemarrow * u_cd38_bm - koff_cd38_d * tetramer_cd3cd8_bonemarrow) +
+      (fold_kon_avidity * kon_bcma_d * u_bcma_bm * trimer_cd3cd8_cd38_bonemarrow - koff_bcma_d * tetramer_cd3cd8_bonemarrow) +
       (kon_cd3_d * trimer_bcma_cd38_bonemarrow * u_cd3cd8_bm - koff_cd3_d * tetramer_cd3cd8_bonemarrow) -
       kint_x_d * tetramer_cd3cd8_bonemarrow
 
     d/dt(tetramer_cd3cd4_bonemarrow) <-
-      (kai * kon_cd38_d * trimer_cd3cd4_bcma_bonemarrow * u_cd38_bm - koff_cd38_d * tetramer_cd3cd4_bonemarrow) +
-      (kai * kon_bcma_d * trimer_cd3cd4_cd38_bonemarrow * u_bcma_bm - koff_bcma_d * tetramer_cd3cd4_bonemarrow) +
+      (fold_kon_avidity * kon_cd38_d * trimer_cd3cd4_bcma_bonemarrow * u_cd38_bm - koff_cd38_d * tetramer_cd3cd4_bonemarrow) +
+      (fold_kon_avidity * kon_bcma_d * trimer_cd3cd4_cd38_bonemarrow * u_bcma_bm - koff_bcma_d * tetramer_cd3cd4_bonemarrow) +
       (kon_cd3_d * trimer_bcma_cd38_bonemarrow * u_cd3cd4_bm - koff_cd3_d * tetramer_cd3cd4_bonemarrow) -
       kint_x_d * tetramer_cd3cd4_bonemarrow
 
     d/dt(trimer_bcma_cd38_bonemarrow) <-
-      (kai * kon_bcma_d * drug_cd38_bonemarrow * u_bcma_bm - koff_bcma_d * trimer_bcma_cd38_bonemarrow) +
-      (kai * kon_cd38_d * u_cd38_bm * drug_bcma_bonemarrow - koff_cd38_d * trimer_bcma_cd38_bonemarrow) -
+      (fold_kon_avidity * kon_bcma_d * drug_cd38_bonemarrow * u_bcma_bm - koff_bcma_d * trimer_bcma_cd38_bonemarrow) +
+      (fold_kon_avidity * kon_cd38_d * u_cd38_bm * drug_bcma_bonemarrow - koff_cd38_d * trimer_bcma_cd38_bonemarrow) -
       (kon_cd3_d * trimer_bcma_cd38_bonemarrow * u_cd3cd4_bm - koff_cd3_d * tetramer_cd3cd4_bonemarrow) -
       (kon_cd3_d * trimer_bcma_cd38_bonemarrow * u_cd3cd8_bm - koff_cd3_d * tetramer_cd3cd8_bonemarrow) -
       kint_bcma_d * trimer_bcma_cd38_bonemarrow

@@ -508,7 +508,7 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
     "c149r",
     "c14f",
     "c14r",
-    "c15",
+    "k_rp_sh_rp_shp",
     "c150",
     "c151f",
     "c151r",
@@ -1378,7 +1378,7 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
     "kb_tmt_erk_mekpp",
     "kb_tmt_mekpp",
     "kdf",
-    "kdr",
+    "koff_braf",
     "kf_erk_tmt_mekpp",
     "kf_erkpp_ap1_528",
     "kf_rasgtppkp_phob_528",
@@ -3785,7 +3785,7 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
 
     # Dabrafenib (DBF) and trametinib (TMT) binding rate constants
     kdf <- fixed(0.000106); label("Dabrafenib-B-Raf association rate constant (1/(nM*s))") # Supplement Appendix S1 kdf = 0.106e-3 nM^-1 s^-1 (Hamis et al. 2021); main_NLPC_DBF_effects.m k1_drug
-    kdr <- fixed(5.93e-05); label("Dabrafenib-B-Raf dissociation rate constant (1/s)") # Supplement Appendix S1 kdr = 0.593e-4 s^-1 (Hamis et al. 2021); main_NLPC_DBF_effects.m k2_drug
+    koff_braf <- fixed(5.93e-05); label("Dabrafenib-B-Raf dissociation rate constant (1/s)") # Supplement Appendix S1 kdr = 0.593e-4 s^-1 (Hamis et al. 2021); main_NLPC_DBF_effects.m k2_drug
     kf_tmt_mekpp <- fixed(0.000106); label("Trametinib-p-p-MEK association rate constant (1/(nM*s))") # Supplement Appendix S1 kf = 0.106e-3 nM^-1 s^-1 (Hamis et al. 2021); f_add_drug_Raf_from_file.m cd_3
     kb_tmt_mekpp <- fixed(0.0012296); label("Trametinib-p-p-MEK dissociation rate constant (1/s)") # Supplement Appendix S1 kb = 0.12296e-2 s^-1 (Hamis et al. 2021); f_add_drug_Raf_from_file.m cd_4
     kf_tmt_erk_mekpp <- fixed(0.0012296); label("Trametinib binding to ERK-p-p-MEK association rate constant; published MATLAB code value (1/(nM*s))") # Published MATLAB code f_add_drug_Raf_from_file.m line 81 evaluates cd_4 = 1.2296e-3; Supplement Appendix S1 prints kf = 0.106e-3
@@ -3814,7 +3814,7 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
     c13r <- fixed(0.0001); label("CR-CRN rate constant c13r for G_S <-> Grb + SOS (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 18
     c14f <- fixed(0.09); label("CR-CRN rate constant c14f for RP + Shc <-> RP_Sh (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 19
     c14r <- fixed(0.6); label("CR-CRN rate constant c14r for RP + Shc <-> RP_Sh (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 20
-    c15 <- fixed(6); label("CR-CRN rate constant c15 for RP_Sh -> RP_ShP (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 21
+    k_rp_sh_rp_shp <- fixed(6); label("CR-CRN rate constant c15 for RP_Sh -> RP_ShP (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 21
     c16f <- fixed(0.3); label("CR-CRN rate constant c16f for RP_ShP <-> ShP + RP (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 22
     c16r <- fixed(0.0009); label("CR-CRN rate constant c16r for RP_ShP <-> ShP + RP (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 23
     c17f <- fixed(0.003); label("CR-CRN rate constant c17f for RP_ShP + Grb <-> RP_ShP_G (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 24
@@ -4762,7 +4762,7 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
     v_18 <- c13r * Grb * SOS
     v_19 <- c14f * RP * Shc
     v_20 <- c14r * RP_Sh
-    v_21 <- c15 * RP_Sh
+    v_21 <- k_rp_sh_rp_shp * RP_Sh
     v_22 <- c16f * RP_ShP
     v_23 <- c16r * ShP * RP
     v_24 <- c17f * RP_ShP * Grb
@@ -5596,7 +5596,7 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
 
     # Dabrafenib (DBF) and trametinib (TMT) mass-action fluxes (Supplement Appendix S1; f_add_drug_Raf_from_file.m)
     v_dbf_f <- kdf * Raf * DBF
-    v_dbf_r <- kdr * DBF_Raf
+    v_dbf_r <- koff_braf * DBF_Raf
     v_dbf_deg <- kdeg_dbf * DBF
     v_tmt1_f <- kf_tmt_mekpp * MEKPP * TMT
     v_tmt1_r <- kb_tmt_mekpp * TMT_MEKPP

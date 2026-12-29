@@ -129,7 +129,7 @@ alongside the rounded values printed in Tables 1--3 and Table S1).
 | `fr_escape` (fraction) | 0.02 (fixed) | 0.02 (fixed) | 0.02 (fixed) | 0.02 (fixed) | 0.02 (fixed) | Table 1 `FRescape` (Liu et al.) |
 | `lkdeg_mrna` (1/h) | 0.0693 (fixed) | 0.0693 (fixed) | 0.0693 (fixed) | 0.0693 (fixed) | 0.0693 (fixed) | Table 1 `kdegmRNA` (Yang et al.) |
 | `lkdeg` (1/h) | 152.8 (fixed) | 152.8 (fixed) | 152.8 (fixed) | 152.8 (fixed) | 152.8 (fixed) | Deposit `kdeg` (Sepp et al. 2019) |
-| `lkrec` (1/h) | -- | -- | -- | 11.7 (fixed) | 11.7 (fixed) | Deposit `krec_IgG` (Sepp et al. 2019) |
+| `lk_recycling_fcrn` (1/h) | -- | -- | -- | 11.7 (fixed) | 11.7 (fixed) | Deposit `krec_IgG` (Sepp et al. 2019) |
 | `lfcrn` (mol/L) | -- | -- | -- | 9e-6 (fixed) | 9e-6 (fixed) | Deposit `C_FcRn` (Sepp et al. 2019) |
 | `lkon` (1/M/h) | -- | -- | -- | 1e9 (fixed) | 1e9 (fixed) | Deposit `kon_FcRn` (Sepp et al. 2019) |
 | `mw_kda` (kDa) | 55 | 100 | 150 | 146.195918 (Table 2: 150) | 150 | Table 2; deposit `MWkDa_Drug` |

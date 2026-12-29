@@ -43,7 +43,7 @@ Andrean_2025_doxorubicin_invitro <- function() {
   paper_specific_compartments <- c("conc_dox", "intracellular_free", "intracellular_bound")
   paper_specific_parameters <- c(
     "lkbf",
-    "lkfe",
+    "lk_conc_dox_intracellular_free",
     "lvext",
     "lvint"
   )
@@ -109,7 +109,7 @@ Andrean_2025_doxorubicin_invitro <- function() {
     # Cellular PK sub-model parameters (Andrean 2025 Table 1, taken from Doshmanziari 2023 [12])
     lvmax <- fixed(log(1.65e4))  ; label("Maximum P-gp-mediated efflux velocity Vmax, taken from Doshmanziari 2023 (nM/h)")  # Table 1, Vmax = 1.65e4 nM/h
     lkm   <- fixed(log(464))     ; label("DNA-bound doxorubicin threshold concentration for P-gp efflux kth, taken from Doshmanziari 2023 (nM)")  # Table 1, kth = 464 nM
-    lkfe  <- fixed(log(5.63e-4)) ; label("Extracellular-to-free-intracellular uptake rate constant kFE, taken from Doshmanziari 2023 (1/h)")  # Table 1, kFE = 5.63e-4 1/h
+    lk_conc_dox_intracellular_free  <- fixed(log(5.63e-4)) ; label("Extracellular-to-free-intracellular uptake rate constant kFE, taken from Doshmanziari 2023 (1/h)")  # Table 1, kFE = 5.63e-4 1/h
     lkbf  <- fixed(log(1.22))    ; label("Free-to-DNA-bound intracellular binding rate constant KBF, taken from Doshmanziari 2023 (1/h)")  # Table 1, KBF = 1.22 1/h
     lvext <- fixed(log(100))     ; label("Extracellular culture-medium volume VE, taken from Doshmanziari 2023 (uL)")  # Table 1, VE = 100 uL
     lvint <- fixed(log(0.07))    ; label("Total intracellular volume VI, taken from Doshmanziari 2023 (uL)")  # Table 1, VI = 0.07 uL
@@ -127,7 +127,7 @@ Andrean_2025_doxorubicin_invitro <- function() {
     # 1. Back-transformed structural parameters
     vmax    <- exp(lvmax)
     km      <- exp(lkm)
-    kfe     <- exp(lkfe)
+    k_conc_dox_intracellular_free     <- exp(lk_conc_dox_intracellular_free)
     kbf     <- exp(lkbf)
     vext    <- exp(lvext)
     vint    <- exp(lvint)
@@ -152,8 +152,8 @@ Andrean_2025_doxorubicin_invitro <- function() {
     kd  <- emax * xb_pos / (ec50 + xb_pos)
 
     # 4. Coupled 4-ODE cellular PK/PD system (Eqs. 1 and 3)
-    d/dt(conc_dox)            <- kef * (vint / vext) * intracellular_free - kfe * conc_dox
-    d/dt(intracellular_free)  <- kfe * (vext / vint) * conc_dox - kef * intracellular_free - kbf * intracellular_free
+    d/dt(conc_dox)            <- kef * (vint / vext) * intracellular_free - k_conc_dox_intracellular_free * conc_dox
+    d/dt(intracellular_free)  <- k_conc_dox_intracellular_free * (vext / vint) * conc_dox - kef * intracellular_free - kbf * intracellular_free
     d/dt(intracellular_bound) <- kbf * intracellular_free - kdecay * intracellular_bound
     d/dt(cells)               <- kgrow * cells * (1 - cells / popmax) - kd * cells
 

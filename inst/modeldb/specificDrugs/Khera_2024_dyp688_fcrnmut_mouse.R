@@ -63,6 +63,8 @@ Khera_2024_dyp688_fcrnmut_mouse <- function() {
     notes = "Khera 2024 Results 'PK-TGI modeling of mouse tumors' and Supplementary Figure S6 / Supplementary Table 2. The number of animals in the FcRn-mut PK fit is not reported."
   )
 
+  paper_specific_parameters <- c("f_inactive_adc")
+
   ini({
     # Supplementary Table 2 'FcRn-mut PK fitting parameters'. Values printed
     # with an RSE were estimated; those without one equal the DYP688 mouse
@@ -77,7 +79,7 @@ Khera_2024_dyp688_fcrnmut_mouse <- function() {
     label("Peripheral-to-central distribution rate constant k21 (1/h)") # Supplementary Table 2, k21 = 0.036 (RSE '-')
     lkdec <- fixed(log(0.013))
     label("On-antibody inactivation rate constant of each active payload ki.a. (1/h)") # Supplementary Table 2, kia = 0.013 (RSE '-')
-    fr <- 0.0082
+    f_inactive_adc <- 0.0082
     label("Fraction of inactive ADC in the dose fr (fraction)") # Supplementary Table 2, fr = 0.0082 (RSE 1.67%)
     xfr <- fixed(0.99)
     label("Fraction of the inactive dose fraction carried as ADC with no active payload xfr (fraction)") # Supplementary Table 2, xfr = 0.99 (RSE '-')
@@ -121,9 +123,9 @@ Khera_2024_dyp688_fcrnmut_mouse <- function() {
     d/dt(dar1_peripheral1) <- k12 * dar1_central - k21 * dar1_peripheral1 + 2 * kdec * dar2_peripheral1 - kdec * dar1_peripheral1
     d/dt(dar0_peripheral1) <- k12 * dar0_central - k21 * dar0_peripheral1 + kdec * dar1_peripheral1
 
-    f(dar2_central) <- 1 - fr
-    f(dar1_central) <- (1 - xfr) * fr
-    f(dar0_central) <- xfr * fr
+    f(dar2_central) <- 1 - f_inactive_adc
+    f(dar1_central) <- (1 - xfr) * f_inactive_adc
+    f(dar0_central) <- xfr * f_inactive_adc
 
     c_dar2 <- 1000 * dar2_central / vc
     c_dar1 <- 1000 * dar1_central / vc

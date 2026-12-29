@@ -14,7 +14,7 @@ Wilbaux_2015_prostate <- function() {
   paper_specific_compartments <- c("chemo", "hormo", "latent_tumor", "ctc", "chemo_d", "hormo_d", "latent_tumor_d")
   paper_specific_parameters <- c(
     "lpsa0",
-    "lw1"
+    "lsd_log_psa"
   )
 
   units <- list(
@@ -167,7 +167,7 @@ Wilbaux_2015_prostate <- function() {
     # NONMEM .mod $ERROR: Y = LOG(PSA) + W1 * ERR(1) with $SIGMA 1 FIX,
     # i.e. additive residual on log(PSA) with SD = W1. Paper reports
     # PSA res error = 0.3.
-    lw1 <- log(0.300); label("Log of exponential residual-error SD W1 on log-transformed PSA (unitless)") # .lst FINAL TH14 = 3.00E-01; paper Table 1 PSA res error = 0.3
+    lsd_log_psa <- log(0.300); label("Log of exponential residual-error SD W1 on log-transformed PSA (unitless)") # .lst FINAL TH14 = 3.00E-01; paper Table 1 PSA res error = 0.3
 
     # ------------------------------------------------------------------
     # Inter-individual variability -- full BLOCK(9) correlated $OMEGA on
@@ -251,7 +251,7 @@ Wilbaux_2015_prostate <- function() {
     k0_ind    <- k0   + etak0                   # additive ETA on linear scale
     lag5_ind  <- lag5 + etalag5                 # additive ETA on linear scale
     ovdp      <- exp(lovdp + etalovdp)
-    w1        <- exp(lw1)                       # no IIV (OMEGA fix at 1e-7)
+    sd_log_psa        <- exp(lsd_log_psa)                       # no IIV (OMEGA fix at 1e-7)
 
     # Latent-variable production rate. .mod $PK: KINTS = TS0 * KOUTTS /
     # (TH / (1 + TH)) = TS0 * KOUTTS * (1 + SFLV) / SFLV.

@@ -34,11 +34,7 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
   vignette <- "Esmaeili_2024_nirmatrelvir_covid19"
 
   paper_specific_compartments <- c("refractory", "eclipse")
-  paper_specific_parameters <- c(
-    "lprf",
-    "lt0",
-    "lv0"
-  )
+  paper_specific_parameters <- c("lprf", "ltarget0", "lvirus0", "lk_refractory_target", "lk_target_refractory")
 
   units <- list(
     time = "day",
@@ -176,9 +172,9 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
     label("Viral infectivity beta (mL/copies/day)") # Table S1 'log10 beta' = -7.31; deposit log10beta_pop = -7.30607
     lp <- log(10^2.73847)
     label("Virion production rate per productively infected cell pi (copies/mL/cell/day)") # Table S1 'log10 pi' = 2.74; deposit log10pi_pop = 2.73847
-    lrho <- log(10^-1.62033)
+    lk_refractory_target <- log(10^-1.62033)
     label("Reversion rate of refractory to susceptible cells rho (1/day)") # Table S1 'log10 rho' = -1.62; deposit log10rho_pop = -1.62033
-    lphi <- log(10^-5.29267)
+    lk_target_refractory <- log(10^-5.29267)
     label("Conversion rate of susceptible to refractory cells phi (1/cell/day)") # Table S1 'log10 phi' = -5.29; deposit log10phi_pop = -5.29267
     ldelta <- log(1.37931)
     label("Infected-cell clearance rate delta (1/day)") # Table S1 'delta' = 1.38; deposit delta_pop = 1.37931
@@ -189,9 +185,9 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
     logitt_detection <- log(2.07532 / (20 - 2.07532))
     label("Delay from infection to detection tzero, logit of tzero on (0, 20) days (unitless)") # Table S1 't0' = 2.08, 'logit[0,20]'; deposit tzero_pop = 2.07532
 
-    cov_omicron_phi <- 0.323549
+    cov_omicron_k_target_refractory <- 0.323549
     label("Omicron shift in log10 phi, log10 scale (unitless)") # Table S1 row 'Deviation from log10 phi' = 0.324; deposit beta_log10phi_tCat_LineageBroad_G_Omicron = 0.323549
-    cov_unknownvariant_phi <- 1.52550
+    cov_unknownvariant_k_target_refractory <- 1.52550
     label("Undetermined-lineage shift in log10 phi, log10 scale (unitless)") # deposit beta_log10phi_tCat_LineageBroad_G_None = 1.52550 (not printed in Table S1)
     cov_omicron_tau <- -0.364109
     label("Omicron shift in log tau, log scale (unitless)") # Table S1 row 'Deviation from tau' = -0.364; deposit beta_tau_tCat_LineageBroad_G_Omicron = -0.364109
@@ -200,9 +196,9 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
     cov_vacc_tau <- -0.141255
     label("Two-or-more-dose vaccination shift in log tau, log scale (unitless)") # Table S1 row 'Deviation from tau' = -0.141; deposit beta_tau_tCat_VaccStatus_G_Boosted_Second_dose = -0.141255
 
-    lv0 <- fixed(log(97))
+    lvirus0 <- fixed(log(97))
     label("Viral inoculum at infection V0 (copies/mL)") # Table S1 'V0' = 97 (fixed); Methods 'We fix the level of inoculum (V0) at 97 copies/ml'
-    lt0 <- fixed(log(1e7))
+    ltarget0 <- fixed(log(1e7))
     label("Susceptible cells at infection S0 (cells)") # Table S1 'S0' = 1 x 10^7; Methods 'We start the simulations with 10^7 susceptible cells'
     lkel_virus <- fixed(log(15))
     label("Free-virus clearance rate gamma (1/day)") # Table S1 'gamma' = 15 (Goyal et al.); Methods 'gamma = 15'
@@ -233,12 +229,12 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
 
     # ---- IIV ----
     etalbeta ~ 0.0116506 # Table S1 log10 beta random-effect SD 0.047 (deposit 0.0468769) x log(10), squared
-    etalp + etalphi + etaldelta ~ c(
+    etalp + etalk_target_refractory + etaldelta ~ c(
       0.529643,
       0.371338, 7.61999,
       0.134380, -0.380018, 0.319114
     ) # Table S1 SDs log10 pi 0.316, log10 phi 1.2 (x log(10)), delta 0.565; deposit corr_log10pi_log10phi 0.184842, corr_log10pi_delta 0.326866, corr_log10phi_delta -0.243699
-    etaltau_adapt + etalrho ~ c(
+    etaltau_adapt + etalk_refractory_target ~ c(
       0.212716,
       -0.555761, 5.01245
     ) # Table S1 SDs tau 0.461, log10 rho 0.972 (x log(10)); deposit corr_tau_log10rho -0.538223
@@ -263,8 +259,8 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
     # log10 scale in the source, hence the log(10) factor.
     beta <- exp(lbeta + etalbeta)
     p <- exp(lp + etalp)
-    rho <- exp(lrho + etalrho)
-    phi <- exp(lphi + log(10) * (cov_omicron_phi * SARS_VARIANT_OMICRON + cov_unknownvariant_phi * SARS_VARIANT_UNKNOWN) + etalphi)
+    k_refractory_target <- exp(lk_refractory_target + etalk_refractory_target)
+    k_target_refractory <- exp(lk_target_refractory + log(10) * (cov_omicron_k_target_refractory * SARS_VARIANT_OMICRON + cov_unknownvariant_k_target_refractory * SARS_VARIANT_UNKNOWN) + etalk_target_refractory)
     delta <- exp(ldelta + etaldelta)
     m_adapt <- exp(lm_adapt + etalm_adapt)
     tau_adapt <- exp(ltau_adapt + cov_omicron_tau * SARS_VARIANT_OMICRON + cov_unknownvariant_tau * SARS_VARIANT_UNKNOWN + cov_vacc_tau * SARS_VACCINE_GE2DOSES + etaltau_adapt)
@@ -302,14 +298,14 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot + k21 * peripheral1 - (kel + k12) * central
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(target) <- -beta * target * virus_pos - phi * infected * target + rho * refractory
-    d/dt(refractory) <- phi * infected * target - rho * refractory
+    d/dt(target) <- -beta * target * virus_pos - k_target_refractory * infected * target + k_refractory_target * refractory
+    d/dt(refractory) <- k_target_refractory * infected * target - k_refractory_target * refractory
     d/dt(eclipse) <- beta * target * virus_pos - ktr_eclipse * eclipse
     d/dt(infected) <- ktr_eclipse * eclipse - delta * infected - madapt_t * infected
     d/dt(virus) <- (1 - eps) * p * infected - kel_virus * virus
 
-    target(0) <- exp(lt0)
-    virus(0) <- exp(lv0)
+    target(0) <- exp(ltarget0)
+    virus(0) <- exp(lvirus0)
 
     # 5. Outputs
     log10_viral_load <- log10(virus_pos + 1e-300)

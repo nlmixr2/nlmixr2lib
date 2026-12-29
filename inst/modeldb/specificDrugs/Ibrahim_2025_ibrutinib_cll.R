@@ -43,7 +43,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     "cll_bld"
   )
   paper_specific_parameters <- c(
-    "lkh",
+    "lk_cll_blood_cll_subpop3",
     "llambda_dec",
     "lslp2",
     "lslp3",
@@ -214,9 +214,9 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     label("Logit of the fraction of the normal lymphocyte count relative to the normal leukocyte count (unitless)")  # Table 1 f_lymphocyte = 0.310 (95% CI 0.253-0.374); Data S1 codes it on the logit scale
 
     # --- CLL cell kinetics ---------------------------------------------
-    lkp        <- log(0.124 / 30)
+    lkgrow        <- log(0.124 / 30)
     label("Log proliferation rate constant of CLL cells (1/day)")  # Table 1 kp = 0.124 month^-1 (95% CI 0.102-0.153); /30 days = 0.004133/day
-    lkh        <- log(0.573)
+    lk_cll_blood_cll_subpop3        <- log(0.573)
     label("Log homing rate constant of CLL cells from peripheral blood back to lymphoid tissue (1/day)")  # Table 1 kh = 0.573 (95% CI 0.485-0.678)
     lkd_bld    <- log(0.0153)
     label("Log natural death rate constant of CLL cells in peripheral blood, treatment-naive patients (1/day)")  # Table 1 kd,bld,TN = 0.0153 (95% CI 0.0119-0.0196)
@@ -294,8 +294,8 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     etalv_spleen_normal       ~ 0.316354   # Table 1 SPLEENnrm CV% = 61 -> ln(1 + 0.61^2) = 0.316354
     etalogitf_slow_detaching         ~ 2.74188    # Table 1 f1 CV% = 381 -> ln(1 + 3.81^2) = 2.74188
     etalogit_f2         ~ 1.09463    # Table 1 f2 CV% = 141 -> ln(1 + 1.41^2) = 1.09463
-    etalkp              ~ 0.75308    # Table 1 kp CV% = 106 -> ln(1 + 1.06^2) = 0.75308
-    etalkh              ~ 3.72440    # Table 1 kh CV% = 636 -> ln(1 + 6.36^2) = 3.72440
+    etalkgrow              ~ 0.75308    # Table 1 kp CV% = 106 -> ln(1 + 1.06^2) = 0.75308
+    etalk_cll_blood_cll_subpop3              ~ 3.72440    # Table 1 kh CV% = 636 -> ln(1 + 6.36^2) = 3.72440
     etalauc50_pbtk     ~ 2.99621    # Table 1 IAUC50,pBtk CV% = 436 -> ln(1 + 4.36^2) = 2.99621
     etalkd_tiss         ~ 1.64131    # Table 1 kd,tiss CV% = 204 -> ln(1 + 2.04^2) = 1.64131
     etallambda_dec      ~ 1.20639    # Table 1 lambda_dec CV% = 153 -> ln(1 + 1.53^2) = 1.20639
@@ -364,8 +364,8 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     # algebraically identical.
     spdnrm <- exp(lspdnrm + etalspdnrm) * exp(etalspdnrm_rad)
 
-    kp      <- exp(lkp + etalkp)
-    kh      <- exp(lkh + etalkh)
+    kgrow      <- exp(lkgrow + etalkgrow)
+    k_cll_blood_cll_subpop3      <- exp(lk_cll_blood_cll_subpop3 + etalk_cll_blood_cll_subpop3)
     kd_tiss <- exp(lkd_tiss + etalkd_tiss)
     slp2    <- exp(lslp2)
     slp3    <- exp(lslp3)
@@ -424,7 +424,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     # Detachment rate constant was assumed equal to the proliferation rate
     # constant (Table 1 footnote c: "kdtch was assumed to be equal to kp";
     # Data S1 run8634_eff `krdt <- kp1`).
-    kdtch <- kp
+    kdtch <- kgrow
 
     eff_prol  <- slp1 * resist * pbtk_eff     # inhibition of CLL proliferation
     eff_death <- kd_tiss * resist * pbtk_eff  # ibrutinib-induced death of cll_subpop3
@@ -437,7 +437,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     # baseline in the absence of ibrutinib (Data S1 run8634_eff:
     # `crdlnbas = frc2*clnbas; krd = (kh + kdb1)*(cbldbas/crdlnbas)`).
     cll_subpop3_base <- f2 * clltiss0
-    kdist            <- (kh + kd_bld) * (cllbld0 / cll_subpop3_base)
+    kdist            <- (k_cll_blood_cll_subpop3 + kd_bld) * (cllbld0 / cll_subpop3_base)
 
     # ------------------------------------------------------------------
     # 4. ODE system (Data S1 run8634_eff). All four CLL states are carried
@@ -449,26 +449,26 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     pbtk(0)    <- pbtk_base
 
     # stroma-attached colony 1 (fast detachment; slp2)
-    d/dt(cll_subpop1) <- kp * (1 - eff_prol) * cll_subpop1 -
+    d/dt(cll_subpop1) <- kgrow * (1 - eff_prol) * cll_subpop1 -
       kdtch * (1 + eff_dtch1) * cll_subpop1
     cll_subpop1(0)    <- clltiss0 * (1 - f2) * (1 - f1)
 
     # stroma-attached colony 2 (slow detachment; slp3)
-    d/dt(cll_subpop2) <- kp * (1 - eff_prol) * cll_subpop2 -
+    d/dt(cll_subpop2) <- kgrow * (1 - eff_prol) * cll_subpop2 -
       kdtch * (1 + eff_dtch2) * cll_subpop2
     cll_subpop2(0)    <- clltiss0 * (1 - f2) * f1
 
     # released / activated tissue pool that exits to blood
-    d/dt(cll_subpop3) <- kp * (1 - eff_prol) * cll_subpop3 +
+    d/dt(cll_subpop3) <- kgrow * (1 - eff_prol) * cll_subpop3 +
       kdtch * (1 + eff_dtch1) * cll_subpop1 +
       kdtch * (1 + eff_dtch2) * cll_subpop2 +
-      kh * (1 - eff_home) * cll_bld -
+      k_cll_blood_cll_subpop3 * (1 - eff_home) * cll_bld -
       (kdist + eff_death) * cll_subpop3
     cll_subpop3(0)    <- clltiss0 * f2
 
     # resting CLL pool in peripheral blood
     d/dt(cll_bld) <- kdist * cll_subpop3 -
-      kh * (1 - eff_home) * cll_bld -
+      k_cll_blood_cll_subpop3 * (1 - eff_home) * cll_bld -
       kd_bld * cll_bld
     cll_bld(0)    <- cllbld0
 

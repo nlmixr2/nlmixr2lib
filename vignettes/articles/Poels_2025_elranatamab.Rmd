@@ -286,7 +286,7 @@ doubling_time <- function(sim) {
   late <- sim[sim$time >= 1000, ]
   log(2) / coef(lm(log(late$tumorBurden) ~ late$time))[[2]] / 24
 }
-dt_expected_days <- log(2) / exp(th[["lkg0"]]) / 24
+dt_expected_days <- log(2) / exp(th[["ltumor_exp_growth"]]) / 24
 untreated_low <- solve_untreated(seq(0, 3000, by = 10),
                                  params = c(lmm0 = log(4500)))
 dt_low_days <- doubling_time(untreated_low)
@@ -707,7 +707,7 @@ vp_params <- data.frame(
   lbcma_density = log(runif_pct(n_vp, 1.259e4, 0.25)),
   lbeta_resis   = log(runif_fold(n_vp, 0.1, 2)),
   lalpha_resis  = log(runif_fold(n_vp, 0.5, 2)),
-  lkg0          = log(runif_fold(n_vp, 3.32e-4, 10)),
+  ltumor_exp_growth          = log(runif_fold(n_vp, 3.32e-4, 10)),
   lkg1          = log(runif_fold(n_vp, 1500, 10)),
   lalpha_kill   = log(runif_fold(n_vp, 0.02, 10)),
   ltau_mm       = log(stats::runif(n_vp, 24, 30)),

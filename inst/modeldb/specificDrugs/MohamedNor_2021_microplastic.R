@@ -30,10 +30,10 @@ MohamedNor_2021_microplastic <- function() {
     "intakeFood",
     "intakeAir",
     "fdep",
-    "fabs",
+    "fa",
     "fanFood",
     "ktis",
-    "kloss",
+    "kfeces",
     "Mstool"
   )
 
@@ -102,7 +102,7 @@ MohamedNor_2021_microplastic <- function() {
     intakeAir <- fixed(537.4); label("Microplastic inhalation intake rate before deposition (particles/day)")  # Table S6, median Ca (10^1.56 /m3) * median InR (14.8 m3/day), adult
 
     fdep <- fixed(0.83); label("Fraction of inhaled microplastic deposited in the nasopharynx and swallowed (fraction)")  # Methods text (ref 39)
-    fabs <- fixed(0.003); label("Intestinal absorbed fraction of 1-10 um microplastic (fraction)")  # Methods text: fabs = 0.3%
+    fa <- fixed(0.003); label("Intestinal absorbed fraction of 1-10 um microplastic (fraction)")  # Methods text: fabs = 0.3%
     fanFood <- fixed(0.753); label("Fraction of food microplastic in the absorbable 1-10 um range (fraction)")  # eq 4 with alpha_food = 1.60 -> 75.3% (Results text)
 
     # Biliary excretion rate constant, tissue back to gut. Kept on the
@@ -113,7 +113,7 @@ MohamedNor_2021_microplastic <- function() {
     # Egestion (faecal loss) rate constant from the gut. Triangular on
     # stool frequency; midpoint of the adult range used as the typical
     # value.
-    kloss <- fixed(1.7); label("Egestion loss rate constant from the gut (1/day)")  # Table S6, adult stool frequency triangular(0.4, 3), midpoint
+    kfeces <- fixed(1.7); label("Egestion loss rate constant from the gut (1/day)")  # Table S6, adult stool frequency triangular(0.4, 3), midpoint
 
     # Daily stool mass, used only to convert the gut egestion flux to a
     # stool concentration for validation. Midpoint of the adult range.
@@ -133,14 +133,14 @@ MohamedNor_2021_microplastic <- function() {
     # eq 1 (gut) and eq 2 (tissue) of Mohamed Nor et al. 2021. Air MP is
     # already in the 1-10 um range, so its size fraction (fa,n) is 1; only
     # the food stream carries fanFood.
-    gutInFood <- (1 - fabs * fanFood) * intakeFood
-    gutInAir <- (1 - fabs) * fdep * intakeAir
-    tisInFood <- fabs * fanFood * intakeFood
-    tisInAir <- fabs * fdep * intakeAir
+    gutInFood <- (1 - fa * fanFood) * intakeFood
+    gutInAir <- (1 - fa) * fdep * intakeAir
+    tisInFood <- fa * fanFood * intakeFood
+    tisInAir <- fa * fdep * intakeAir
 
     # Amounts in particles/capita. Gut and tissue start at 0 (birth); the
     # constant intake drives accumulation to steady state.
-    d/dt(gut) <- gutInFood + gutInAir + ktis * tissue - kloss * gut
+    d/dt(gut) <- gutInFood + gutInAir + ktis * tissue - kfeces * gut
     d/dt(tissue) <- tisInFood + tisInAir - ktis * tissue
 
     # Observables. gutMP / tissueMP are the accumulated amounts; stoolConc
@@ -148,7 +148,7 @@ MohamedNor_2021_microplastic <- function() {
     # against empirical stool data (Schwabl et al. 2019).
     gutMP <- gut
     tissueMP <- tissue
-    stoolConc <- kloss * gut / Mstool
+    stoolConc <- kfeces * gut / Mstool
 
     stoolConc ~ prop(propSd)
   })

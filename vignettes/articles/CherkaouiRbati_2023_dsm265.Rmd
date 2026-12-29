@@ -74,7 +74,7 @@ files (supplement, Step 1-5 projects). The table below collects the key origins.
 | `lhill_liver`/`lhill_blood` (h) | 10 (fixed) | Table 3 / Table S1 |
 | `lkin` (k_in)        | 0.0771 1/h (fixed) | Table 3 / Table S1 |
 | `lklb` (k_LB)        | 6 1/h (fixed) | Table 3 |
-| `lt50` (T50)         | 144 h (fixed) | Table 3 |
+| `lt50_release_liver` (T50)         | 144 h (fixed) | Table 3 |
 | `lsigtliver` (sigma_LB) | 0.1 h (fixed) | Table 3 |
 | `lfinc` (F_inc)      | 0.00119 (fixed) | Table 3 / Table S3 |
 | `lrhogr` / `lrhoec50` (correlation scalings) | 1 (fixed) | Table 3 (rho = 1) |

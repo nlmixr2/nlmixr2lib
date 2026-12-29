@@ -73,9 +73,9 @@ Gavina_2026_oralContraceptive_qsp <- function() {
     "beta1_dng",
     "beta1_ee",
     "c1_rcf",
-    "c2",
-    "c3",
-    "c4",
+    "k_rcf_grf",
+    "k_grf_domf",
+    "k_domf_sc1",
     "c_fsh_estradiol",
     "c_fsh_progesterone",
     "c_lh_estradiol",
@@ -89,9 +89,9 @@ Gavina_2026_oralContraceptive_qsp <- function() {
     "exp_rcf_grf",
     "f_dng",
     "f_ee",
-    "h0",
-    "h1",
-    "h2",
+    "rbase_inhibin",
+    "slope_domf_inhibin",
+    "slope_lut2_inhibin",
     "h3",
     "init_domf",
     "init_fsh",
@@ -106,19 +106,21 @@ Gavina_2026_oralContraceptive_qsp <- function() {
     "init_rplh",
     "init_sc1",
     "init_sc2",
-    "k3",
-    "k4",
+    "k_lut3_lut4",
+    "kdeg_lut4",
     "k_fsh",
     "k_lh",
     "ki_fsh_inh",
     "ki_lh_p",
-    "p1",
-    "p2",
+    "slope_lut3_p4",
+    "slope_lut4_p4",
     "rba_dng",
     "rba_ee",
     "v0_lh",
     "v1_lh",
-    "w_fsh"
+    "w_fsh",
+    "k_lut1_lut2",
+    "k_lut2_lut3"
   )
 
   compartmentData <- list(
@@ -222,15 +224,15 @@ Gavina_2026_oralContraceptive_qsp <- function() {
     b_rcf <- fixed(0.0453); label("Inactive-to-recruited follicle transition factor (L*ug/(IU*day))") # 2026 Table A b 0.0453
     c1_rcf <- fixed(0.1036); label("Recruited-follicle self-growth factor (L/(IU*day))") # 2026 Table A c1 0.1036
     q_rcf <- fixed(5.11); label("P4 inhibition constant for recruited-follicle growth (ng/mL)") # 2026 Table A q 5.11
-    c2 <- fixed(0.0577); label("Recruited-to-growing follicle transfer factor ((L/IU)^0.9505/day)") # 2026 Table A c2 0.0577
-    c3 <- fixed(0.017); label("Growing-to-dominant follicle transfer factor (L/(IU*day))") # 2026 Table A c3 0.0170
-    c4 <- fixed(1.14); label("Dominant-follicle-to-ovulation transfer factor ((L/IU)^0.1615/day)") # 2026 Table A c4 1.14
+    k_rcf_grf <- fixed(0.0577); label("Recruited-to-growing follicle transfer factor ((L/IU)^0.9505/day)") # 2026 Table A c2 0.0577
+    k_grf_domf <- fixed(0.017); label("Growing-to-dominant follicle transfer factor (L/(IU*day))") # 2026 Table A c3 0.0170
+    k_domf_sc1 <- fixed(1.14); label("Dominant-follicle-to-ovulation transfer factor ((L/IU)^0.1615/day)") # 2026 Table A c4 1.14
     d_sc1 <- fixed(0.7537); label("Scaling stage 1 to stage 2 transfer rate (1/day)") # 2026 Table A d1 0.7537 (Sc1->Sc2)
     d_sc2 <- fixed(0.6866); label("Scaling stage 2 to luteal 1 transfer rate (1/day)") # 2026 Table A d2 0.6866 (Sc2->Lut1)
-    k1 <- fixed(0.6699); label("Luteal 1 to luteal 2 transfer rate (1/day)") # 2026 Table A k1 0.6699
-    k2 <- fixed(0.6388); label("Luteal 2 to luteal 3 transfer rate (1/day)") # 2026 Table A k2 0.6388
-    k3 <- fixed(0.9191); label("Luteal 3 to luteal 4 transfer rate (1/day)") # 2026 Table A k3 0.9191
-    k4 <- fixed(1.88); label("Luteal 4 degradation rate (1/day)") # 2026 Table A k4 1.88
+    k_lut1_lut2 <- fixed(0.6699); label("Luteal 1 to luteal 2 transfer rate (1/day)") # 2026 Table A k1 0.6699
+    k_lut2_lut3 <- fixed(0.6388); label("Luteal 2 to luteal 3 transfer rate (1/day)") # 2026 Table A k2 0.6388
+    k_lut3_lut4 <- fixed(0.9191); label("Luteal 3 to luteal 4 transfer rate (1/day)") # 2026 Table A k3 0.9191
+    kdeg_lut4 <- fixed(1.88); label("Luteal 4 degradation rate (1/day)") # 2026 Table A k4 1.88
     exp_rcf_grf <- fixed(0.9505); label("LH exponent for recruited-to-growing transition (unitless)") # 2026 Table A alpha 0.9505
     exp_domf_ov <- fixed(0.1615); label("LH exponent for dominant-to-ovulation transition (unitless)") # 2026 Table A gamma 0.1615
 
@@ -239,11 +241,11 @@ Gavina_2026_oralContraceptive_qsp <- function() {
     e1 <- fixed(2.69e-5); label("Growing-follicle contribution to E2 (ng/(mL*ug))") # 2026 Table A e1 0.0269 /L in pg/mL -> 2.69e-5 in ng/mL
     e2 <- fixed(0.0004196); label("Dominant-follicle contribution to E2 (ng/(mL*ug))") # 2026 Table A e2 0.4196 /L in pg/mL -> 4.196e-4 ng/mL
     e3 <- fixed(0.0004923); label("Luteal-4 contribution to E2 (ng/(mL*ug))") # 2026 Table A e3 0.4923 /L in pg/mL -> 4.923e-4 ng/mL
-    p1 <- fixed(0.0032); label("Luteal-3 contribution to P4 (ng/(mL*ug))") # 2026 Table A p1 0.0032
-    p2 <- fixed(0.1188); label("Luteal-4 contribution to P4 (ng/(mL*ug))") # 2026 Table A p2 0.1188
-    h0 <- fixed(0.6606); label("Minimum inhibin level (IU/mL)") # 2026 Table A h0 0.6606
-    h1 <- fixed(0.0193); label("Dominant-follicle contribution to inhibin (IU/(mL*ug))") # 2026 Table A h1 0.0193
-    h2 <- fixed(0.0159); label("Luteal-2 contribution to inhibin (IU/(mL*ug))") # code dde_model.jl Inh = h0 + h1 DomF + h2 Lut2 + h3 Lut3; 2026 Eq 16; Table A mislabels the stage as Lut3
+    slope_lut3_p4 <- fixed(0.0032); label("Luteal-3 contribution to P4 (ng/(mL*ug))") # 2026 Table A p1 0.0032
+    slope_lut4_p4 <- fixed(0.1188); label("Luteal-4 contribution to P4 (ng/(mL*ug))") # 2026 Table A p2 0.1188
+    rbase_inhibin <- fixed(0.6606); label("Minimum inhibin level (IU/mL)") # 2026 Table A h0 0.6606
+    slope_domf_inhibin <- fixed(0.0193); label("Dominant-follicle contribution to inhibin (IU/(mL*ug))") # 2026 Table A h1 0.0193
+    slope_lut2_inhibin <- fixed(0.0159); label("Luteal-2 contribution to inhibin (IU/(mL*ug))") # code dde_model.jl Inh = h0 + h1 DomF + h2 Lut2 + h3 Lut3; 2026 Eq 16; Table A mislabels the stage as Lut3
     h3 <- fixed(0.0119); label("Luteal-3 contribution to inhibin (IU/(mL*ug))") # code dde_model.jl; 2026 Eq 16 h3 Lut3; Table A mislabels the stage as Lut4
     # p0 (minimum P4) is written in printed Eq 15 but tabulated in neither
     # Gavina 2026 nor 2023; the authors' code omits the term, i.e. p0 = 0.
@@ -322,14 +324,14 @@ Gavina_2026_oralContraceptive_qsp <- function() {
 
     # --- Quasi-steady-state serum hormones (Eqs 14, 15, 16) -----------------
     E2 <- (e0 + e1 * GrF + e2 * DomF + e3 * Lut4) * circ_e2 + e2exo
-    P4 <- (p1 * Lut3 + p2 * Lut4) * circ_p4 + p4exo
-    Inh <- h0 + h1 * DomF + h2 * Lut2 + h3 * Lut3
+    P4 <- (slope_lut3_p4 * Lut3 + slope_lut4_p4 * Lut4) * circ_p4 + p4exo
+    Inh <- rbase_inhibin + slope_domf_inhibin * DomF + slope_lut2_inhibin * Lut2 + h3 * Lut3
 
     # Delayed inhibin (Eq 3 feedback). Inhibin is a linear combination of
     # states, so Inh(t - tau) equals h0 plus the same coefficients on the
     # delayed states (exact, no approximation).
-    inh_delayed <- h0 + h1 * delay(DomF, tau_inh) +
-      h2 * delay(Lut2, tau_inh) + h3 * delay(Lut3, tau_inh)
+    inh_delayed <- rbase_inhibin + slope_domf_inhibin * delay(DomF, tau_inh) +
+      slope_lut2_inhibin * delay(Lut2, tau_inh) + h3 * delay(Lut3, tau_inh)
 
     lh_pow_a <- LH^exp_rcf_grf
     lh_pow_g <- LH^exp_domf_ov
@@ -343,15 +345,15 @@ Gavina_2026_oralContraceptive_qsp <- function() {
     d/dt(FSH) <- (1 / v_blood) * k_fsh * (1 + c_fsh_progesterone * P4) * RPFSH / (1 + c_fsh_estradiol * E2^2) - a_fsh * FSH
 
     # --- Follicular and luteal dynamics (Eqs 5-13) --------------------------
-    d/dt(RcF) <- (b_rcf + c1_rcf * RcF) * FSH / (1 + P4 / q_rcf) - c2 * lh_pow_a * RcF
-    d/dt(GrF) <- c2 * lh_pow_a * RcF - c3 * LH * GrF
-    d/dt(DomF) <- c3 * LH * GrF - c4 * lh_pow_g * DomF
-    d/dt(Sc1) <- c4 * lh_pow_g * DomF - d_sc1 * Sc1
+    d/dt(RcF) <- (b_rcf + c1_rcf * RcF) * FSH / (1 + P4 / q_rcf) - k_rcf_grf * lh_pow_a * RcF
+    d/dt(GrF) <- k_rcf_grf * lh_pow_a * RcF - k_grf_domf * LH * GrF
+    d/dt(DomF) <- k_grf_domf * LH * GrF - k_domf_sc1 * lh_pow_g * DomF
+    d/dt(Sc1) <- k_domf_sc1 * lh_pow_g * DomF - d_sc1 * Sc1
     d/dt(Sc2) <- d_sc1 * Sc1 - d_sc2 * Sc2
-    d/dt(Lut1) <- d_sc2 * Sc2 - k1 * Lut1
-    d/dt(Lut2) <- k1 * Lut1 - k2 * Lut2
-    d/dt(Lut3) <- k2 * Lut2 - k3 * Lut3
-    d/dt(Lut4) <- k3 * Lut3 - k4 * Lut4
+    d/dt(Lut1) <- d_sc2 * Sc2 - k_lut1_lut2 * Lut1
+    d/dt(Lut2) <- k_lut1_lut2 * Lut1 - k_lut2_lut3 * Lut2
+    d/dt(Lut3) <- k_lut2_lut3 * Lut2 - k_lut3_lut4 * Lut3
+    d/dt(Lut4) <- k_lut3_lut4 * Lut3 - kdeg_lut4 * Lut4
 
     # --- EE two-compartment oral PK -----------------------------------------
     d/dt(ee_depot) <- -ka_ee * ee_depot

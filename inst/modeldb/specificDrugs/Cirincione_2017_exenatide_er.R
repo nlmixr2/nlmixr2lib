@@ -14,7 +14,7 @@ Cirincione_2017_exenatide_er <- function() {
   )
   vignette <- "Cirincione_2017_exenatide_er"
   depends <- c("Cirincione_2017_exenatide")
-  paper_specific_etas <- c("etalktr2", "etalf1", "etalfrelSD")
+  paper_specific_etas <- c("etalktr2", "etalfdepot", "etalfrelSD")
   paper_specific_residual_sds <- c("expSdSD", "expSdMD")
 
   units <- list(time = "day", dosing = "ug", concentration = "pg/mL")
@@ -23,7 +23,7 @@ Cirincione_2017_exenatide_er <- function() {
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
   paper_specific_parameters <- c(
-    "lf2",
+    "lf_transit1",
     "lktr1",
     "lktr2",
     "lntr1",
@@ -88,8 +88,8 @@ Cirincione_2017_exenatide_er <- function() {
     lntr1   <- log(0.570);   label("Transit-chain 1 number of transit compartments (unitless)")             # Table II combined: N1 = 0.570 (RSE 17.2%)
     lktr2   <- log(0.591);   label("Transit-chain 2 first-order rate constant (1/day)")                         # Table II combined: ktr2 = 0.591 /day (RSE 17.9%)
     lntr2   <- log(26.1);    label("Transit-chain 2 number of transit compartments (unitless)")             # Table II combined: N2 = 26.1 (RSE 19.6%)
-    lf1     <- log(0.0118);  label("Fraction of bioavailable dose in initial first-order release (fraction)")    # Table II combined: f1 = 1.18% (RSE 8.56%)
-    lf2     <- log(0.480);   label("Fraction of bioavailable dose absorbed via transit-chain 1 (fraction)")      # Table II combined: f2 = 48.0% (RSE 8.77%); f3 = 1 - f1 - f2 = 0.508 is derived per Methods (f3 = 1 - (f1 + f2))
+    lfdepot     <- log(0.0118);  label("Fraction of bioavailable dose in initial first-order release (fraction)")    # Table II combined: f1 = 1.18% (RSE 8.56%)
+    lf_transit1     <- log(0.480);   label("Fraction of bioavailable dose absorbed via transit-chain 1 (fraction)")      # Table II combined: f2 = 48.0% (RSE 8.77%); f3 = 1 - f1 - f2 = 0.508 is derived per Methods (f3 = 1 - (f1 + f2))
     lfrel_sd <- log(0.0886);  label("Relative bioavailability vs IR formulation, single-dose study (fraction)")   # Table II combined: f_rel(single-dose study) = 8.86% (RSE 7.56%)
     lfrel_md <- log(0.155);   label("Relative bioavailability vs IR formulation, multi-dose study (fraction)")    # Table II combined: f_rel(MD study) = 15.5% (RSE 5.93%)
 
@@ -108,7 +108,7 @@ Cirincione_2017_exenatide_er <- function() {
     # nlmixr2 variance = log(1 + CV^2).
     etalka     ~ log(1 + 0.539^2)  # ka IIV 53.9% (RSE 37.6%) -- Table II combined right
     etalktr2   ~ 0.0292  # ktr2 IIV 17.2% (RSE 20.9%); log(1 + 0.172^2) = 0.0292 -- Table II combined right
-    etalf1     ~ log(1 + 0.667^2)  # f1 IIV 66.7% (RSE 23.4%) -- Table II combined right
+    etalfdepot     ~ log(1 + 0.667^2)  # f1 IIV 66.7% (RSE 23.4%) -- Table II combined right
     etalfrel_sd ~ 0.1755  # f_rel(single-dose study) IIV 43.8% (RSE 20.1%); log(1 + 0.438^2) = 0.1755 -- Table II combined right
 
     # Residual error -- log-normal on the observation, study-specific magnitude (Table II combined right).
@@ -123,11 +123,11 @@ Cirincione_2017_exenatide_er <- function() {
     ntr1   <- exp(lntr1)
     ktr2   <- exp(lktr2 + etalktr2)
     ntr2   <- exp(lntr2)
-    f1     <- exp(lf1   + etalf1)
-    f2     <- exp(lf2)
+    fdepot     <- exp(lfdepot   + etalfdepot)
+    f_transit1     <- exp(lf_transit1)
     # Third absorption fraction is derived structurally (Methods p. 488: f3 = 1 - (f1 + f2)),
     # so the total ER bioavailability across the three parallel processes equals f_rel.
-    f3     <- 1 - f1 - f2
+    f3     <- 1 - fdepot - f_transit1
 
     # Study-specific relative bioavailability (single-dose study vs multi-dose study)
     frelSD <- exp(lfrel_sd + etalfrel_sd)
@@ -167,7 +167,7 @@ Cirincione_2017_exenatide_er <- function() {
 
     in_t1 <- 0
     if (td > 0) {
-      in_t1 <- (f2 * frel) * pd *
+      in_t1 <- (f_transit1 * frel) * pd *
         exp((ntr1 + 1) * log(ktr1) + ntr1 * log(td) - ktr1 * td - lgamma(ntr1 + 1))
     }
 
@@ -186,7 +186,7 @@ Cirincione_2017_exenatide_er <- function() {
     # Bioavailability: only f1 * frel fraction of the administered dose enters depot for
     # process 1; processes 2 and 3 deliver their (f2 * frel) and (f3 * frel) fractions
     # directly via in_t1 and in_t2.
-    f(depot) <- f1 * frel
+    f(depot) <- fdepot * frel
 
     # Observation: central (ug) / vc (L) = ug/L = ng/mL; multiply by 1000 to report in pg/mL
     # matching Table II's Km (567 pg/mL) and the published concentration figures.

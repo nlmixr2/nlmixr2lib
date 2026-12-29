@@ -33,7 +33,7 @@ ParraGuillen_2021_V937_invivo <- function() {
 
   paper_specific_parameters <- c(
     "kvir",
-    "vs",
+    "v_serum",
     "fvas",
     "rf",
     "ratio",
@@ -113,7 +113,7 @@ ParraGuillen_2021_V937_invivo <- function() {
     label("First-order viral degradation (elimination) rate from serum (1/day)") # Table 2 (KVIR = 232 1/day, RSE 14%; t1/2 ~ 4.3 min)
     q_tumor <- fixed(144)
     label("Blood flow to the tumour (mL/day)") # Table 2 (QTUM = 144 mL/day); literature value Baxter 1995
-    vs <- fixed(0.974)
+    v_serum <- fixed(0.974)
     label("Serum volume (mL)") # Table 2 (VS = 0.974 mL); literature value Baxter 1995 / Mitruka 1981
     fvas <- fixed(0.07)
     label("Fraction of baseline tumour volume that is vascular (fraction)") # Table 2 (FVAS = 0.07); literature value Baxter 1995
@@ -158,7 +158,7 @@ ParraGuillen_2021_V937_invivo <- function() {
     infect <- FMOI * beta * uTC * VLVAS
 
     # Serum <-> tumour-vasculature exchange (minimum physiological model).
-    exch <- q_tumor * (VLS / vs - VLVAS / (rf * VVAS))
+    exch <- q_tumor * (VLS / v_serum - VLVAS / (rf * VVAS))
 
     # ODEs (eqs 4-7). alpha and beta are fixed from the in vitro model.
     d/dt(VLS) <- -exch - kvir * VLS
@@ -170,8 +170,8 @@ ParraGuillen_2021_V937_invivo <- function() {
     uTC(0) <- tc0_i * CELLS_PER_MM3
 
     # Observables. i.v. doses VLS (serum); i.t. doses VLVAS (tumour vasculature).
-    serum_tcid <- VLS / vs # serum viral load (TCID50/mL)
-    serum_copies <- VLS / vs * ratio # serum viral load (copies/mL)
+    serum_tcid <- VLS / v_serum # serum viral load (TCID50/mL)
+    serum_copies <- VLS / v_serum * ratio # serum viral load (copies/mL)
     vas_tcid <- VLVAS / VVAS # tumour-vasculature viral load (TCID50/mL)
     tumor_rna <- (VLVAS + alpha * iTC) * ratio / rnavol # tumour viral load (copies/ug RNA); normalization uncertain, see Errata
     tumor_size <- (uTC + iTC) / CELLS_PER_MM3 # tumour size (mm3)

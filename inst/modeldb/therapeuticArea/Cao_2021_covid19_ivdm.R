@@ -36,10 +36,7 @@ Cao_2021_covid19_ivdm <- function() {
     concentration = "virus copies/mL; target and infected cells cells/mL; output log10 copies/mL"
   )
 
-  paper_specific_parameters <- c(
-    "lt0",
-    "lv0"
-  )
+  paper_specific_parameters <- c("ltarget0", "lvirus0", "lk_production_virus")
 
   compartmentData <- list(
     target = list(
@@ -105,15 +102,15 @@ Cao_2021_covid19_ivdm <- function() {
   )
 
   ini({
-    lt0 <- log(5.76e3)
+    ltarget0 <- log(5.76e3)
     label("Initial target-cell density T0, lambda (cells/mL)") # Table 1 'lambda_pop' = 5.76e+3; SI Methods T0 = lambda_pop
-    lv0 <- fixed(log(10))
+    lvirus0 <- fixed(log(10))
     label("Initial free-virus concentration V0 (copies/mL)") # SI Methods V0 = 10 copies/mL; model_22.txt VL_0 = 10
     lbeta <- log(5.97e-5)
     label("Viral infectivity beta (mL/virion/day)") # Table 1 'beta_pop' = 5.97e-5
     ldelta <- log(0.994)
     label("Infected-cell death rate delta in mild cases (1/day)") # Table 1 'delta_pop' = 0.994
-    lrho <- log(3.84e3)
+    lk_production_virus <- log(3.84e3)
     label("Viral production rate p (virions/cell/day)") # Table 1 'p_pop' = 3.84e+3
     lkel_virus <- log(25.4)
     label("Viral clearance rate c (1/day)") # Table 1 'c_pop' = 25.4
@@ -133,7 +130,7 @@ Cao_2021_covid19_ivdm <- function() {
     label("Antiviral efficacy epsilon: fractional inhibition of viral production; 0 = untreated (fraction)") # Eq. 1 (1 - epsilon)*p; model_22.txt DEFF = 0.0
 
     etaldelta ~ 0.171396 # Table 1 omega_delta = 0.414 (SD); variance 0.414^2
-    etalrho ~ 2.9584 # Table 1 omega_p = 1.72 (SD); variance 1.72^2
+    etalk_production_virus ~ 2.9584 # Table 1 omega_p = 1.72 (SD); variance 1.72^2
     etalkel_virus ~ 1.5129 # Table 1 omega_c = 1.23 (SD); variance 1.23^2
     etaldelta_t50 ~ 0.470596 # Table 1 omega_T50 = 0.686 (SD); variance 0.686^2
 
@@ -142,14 +139,14 @@ Cao_2021_covid19_ivdm <- function() {
   })
 
   model({
-    T0 <- exp(lt0)
-    V0 <- exp(lv0)
+    T0 <- exp(ltarget0)
+    V0 <- exp(lvirus0)
     beta <- exp(lbeta)
     # SI Results: delta_moderate = delta_pop*exp(beta_moderate),
     # delta_severe = delta_pop*exp(beta_severe); mild is the reference.
     delta <- exp(ldelta + cov_dis_covid19_mod_delta * DIS_COVID19_MOD +
       cov_dis_covid19_sev_delta * DIS_COVID19_SEV + etaldelta)
-    rho <- exp(lrho + etalrho)
+    k_production_virus <- exp(lk_production_virus + etalk_production_virus)
     kel_virus <- exp(lkel_virus + etalkel_virus)
     delta_t50 <- exp(ldelta_t50 + etaldelta_t50)
 
@@ -173,7 +170,7 @@ Cao_2021_covid19_ivdm <- function() {
     virus_pos <- max(virus, 0)
     d/dt(target) <- -beta * virus_pos * target
     d/dt(infected) <- beta * virus_pos * target - delta_eff * (infected - 1e-200)
-    d/dt(virus) <- (1 - imax_rho) * rho * infected - kel_virus * (virus - 1e-200)
+    d/dt(virus) <- (1 - imax_rho) * k_production_virus * infected - kel_virus * (virus - 1e-200)
 
     # SI Methods / model_22.txt: T(0) = lambda_pop, I(0) = 1 cell/mL,
     # V(0) = 10 copies/mL at symptom onset.

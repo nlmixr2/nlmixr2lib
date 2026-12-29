@@ -33,8 +33,8 @@ Rubinson_2017_anthrax_protective_antigen <- function() {
   )
   vignette <- "Rubinson_2017_anthrax_protective_antigen"
   paper_specific_parameters <- c(
-    "ln0",
-    "llam",
+    "lrbase",
+    "ltlag_growth_gompertz",
     "lmum",
     "lpa_plateau",
     "llam2",
@@ -76,9 +76,9 @@ Rubinson_2017_anthrax_protective_antigen <- function() {
     # Human extrapolated typical PA kinetic parameters (Rubinson 2017 Table A3,
     # Human Median column). All marked fixed() as extrapolated/inherited rather
     # than estimated from human concentration data.
-    ln0 <- fixed(log(1.20))
+    lrbase <- fixed(log(1.20))
     label("Initial plasma protective antigen concentration at time zero, N0 (ng/mL)") # Rubinson 2017 Table A3 Human Median 'N0' = 1.20 ng/mL (min 0.98, max 1.59; carried from monkey)
-    llam <- fixed(log(112))
+    ltlag_growth_gompertz <- fixed(log(112))
     label("Lag time for the first protective antigen growth phase, lambda (h)") # Rubinson 2017 Table A3 Human Median 'lambda' = 112 h (min 89, max 136; extrapolated via Table A2)
     lmum <- fixed(log(0.332))
     label("Maximum specific growth rate for the first phase, mu_m (1/h)") # Rubinson 2017 Table A3 Human Median 'mu_m' = 0.332 1/h (min 0.198, max 0.465; extrapolated via Table A2)
@@ -108,8 +108,8 @@ Rubinson_2017_anthrax_protective_antigen <- function() {
 
   model({
     # Individual PA kinetic parameters
-    n0 <- exp(ln0)
-    lam <- exp(llam)
+    rbase <- exp(lrbase)
+    tlag_growth_gompertz <- exp(ltlag_growth_gompertz)
     mum <- exp(lmum)
     pa_plateau <- exp(lpa_plateau + etalpa_plateau)
     lam2 <- exp(llam2)
@@ -121,7 +121,7 @@ Rubinson_2017_anthrax_protective_antigen <- function() {
 
     # First growth phase: Zwietering modified Gompertz equation (Corey 2013 Eq. 8)
     e_const <- exp(1)
-    alpha <- log(n0) + pa_plateau * exp(-exp((mum * e_const / pa_plateau) * (lam - t_eff) + 1))
+    alpha <- log(rbase) + pa_plateau * exp(-exp((mum * e_const / pa_plateau) * (tlag_growth_gompertz - t_eff) + 1))
 
     # Second exponential growth phase after second lag time lam2 (Corey 2013 Eq. 9)
     beta <- 0

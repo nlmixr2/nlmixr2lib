@@ -80,7 +80,7 @@ Lin_2022_aducanumab_qsp <- function() {
     "mab_aolig_fcr_bisf",
     "mab_aplaq_fcr_bisf"
   )
-  paper_specific_parameters <- c("lkcleave")
+  paper_specific_parameters <- c("lk_cleavage_bace")
 
   units <- list(
     time = "day",
@@ -354,7 +354,7 @@ Lin_2022_aducanumab_qsp <- function() {
     # gives (kclearBACE + kcleave) * BACE = 1.08306e-3.
     lksynthbace_plasma <- log(1.08306e-03 * 86400); label("BACE synthesis rate in plasma ksynthBACE_plasma (nmol/day)") # Code 0.0011 nmol/s (display-rounded); Table S2 1.10e-3 'Fitted'; value back-solved from S3 steady state
     lksynthbace_bisf <- log(1.0365e-04 * 86400); label("BACE synthesis rate in brain ISF ksynthBACE_bisf (nmol/day)") # Code 1.0365e-04 nmol/s; Table S2 1.04e-04 'Fitted'
-    lkcleave <- log(2.0e-07 * 86400); label("Cleavage of BACE to soluble BACE kcleave (1/day)") # Code 2.0000e-07 /s; Table S2 2.00e-7 'Fitted to BACEs data'
+    lk_cleavage_bace <- log(2.0e-07 * 86400); label("Cleavage of BACE to soluble BACE kcleave (1/day)") # Code 2.0000e-07 /s; Table S2 2.00e-7 'Fitted to BACEs data'
     lkclearbaces <- log(6.4180e-05 * 86400); label("Soluble BACE clearance rate constant kclearBACEs (1/day)") # Code 6.4180e-05 /s; Table S2 6.42e-5 'Fitted to BACEs data'
 
     # ---- Gamma-secretase synthesis and degradation ----------------------
@@ -454,7 +454,7 @@ Lin_2022_aducanumab_qsp <- function() {
     kclearbace <- exp(lkclearbace)
     ksynthbace_plasma <- exp(lksynthbace_plasma)
     ksynthbace_bisf <- exp(lksynthbace_bisf)
-    kcleave <- exp(lkcleave)
+    k_cleavage_bace <- exp(lk_cleavage_bace)
     kclearbaces <- exp(lkclearbaces)
     kcleargamma <- exp(lkcleargamma)
     ksynthgamma_plasma <- exp(lksynthgamma_plasma)
@@ -575,14 +575,14 @@ Lin_2022_aducanumab_qsp <- function() {
     d/dt(central) <- -kclearmab * central - r_mab_abeta_p - r_mab_aolig_p -
       k12 * central + k21 * peripheral1 - t_mab_pc - t_mab_pb
     d/dt(app_plasma) <- ksynthapp_plasma - kclearapp * app_plasma - r_app_bace_p
-    d/dt(bace_plasma) <- ksynthbace_plasma - kclearbace * bace_plasma - kcleave * bace_plasma -
+    d/dt(bace_plasma) <- ksynthbace_plasma - kclearbace * bace_plasma - k_cleavage_bace * bace_plasma -
       r_app_bace_p + kcatbace * app_bace_plasma
     d/dt(app_bace_plasma) <- r_app_bace_p - kcatbace * app_bace_plasma
     d/dt(ctfb_plasma) <- kcatbace * app_bace_plasma - r_ctfb_gamma_p
     d/dt(gamma_plasma) <- ksynthgamma_plasma - kcleargamma * gamma_plasma - r_ctfb_gamma_p +
       kcatgamma * ctfb_gamma_plasma
     d/dt(ctfb_gamma_plasma) <- r_ctfb_gamma_p - kcatgamma * ctfb_gamma_plasma
-    d/dt(baces_plasma) <- kcleave * bace_plasma - kclearbaces * baces_plasma - t_baces_pc - t_baces_pb
+    d/dt(baces_plasma) <- k_cleavage_bace * bace_plasma - kclearbaces * baces_plasma - t_baces_pc - t_baces_pb
     d/dt(abeta_plasma) <- kcatgamma * ctfb_gamma_plasma - kclearabeta_plasma * abeta_plasma -
       r_m2g_p - t_abeta_pc - t_abeta_pb - r_mab_abeta_p
     d/dt(aolig_plasma) <- -kclearaolig_plasma * aolig_plasma + r_m2g_p - t_aolig_pc -
@@ -602,14 +602,14 @@ Lin_2022_aducanumab_qsp <- function() {
     # -- Brain ISF ---------------------------------------------------------
     d/dt(mab_bisf) <- t_mab_pb - t_mab_bc - r_mab_abeta_b - r_mab_aolig_b - r_mab_aplaq_b
     d/dt(app_bisf) <- ksynthapp_bisf - kclearapp * app_bisf - r_app_bace_b
-    d/dt(bace_bisf) <- ksynthbace_bisf - kclearbace * bace_bisf - kcleave * bace_bisf -
+    d/dt(bace_bisf) <- ksynthbace_bisf - kclearbace * bace_bisf - k_cleavage_bace * bace_bisf -
       r_app_bace_b + kcatbace * app_bace_bisf
     d/dt(app_bace_bisf) <- r_app_bace_b - kcatbace * app_bace_bisf
     d/dt(ctfb_bisf) <- kcatbace * app_bace_bisf - r_ctfb_gamma_b
     d/dt(gamma_bisf) <- ksynthgamma_bisf - kcleargamma * gamma_bisf - r_ctfb_gamma_b +
       kcatgamma * ctfb_gamma_bisf
     d/dt(ctfb_gamma_bisf) <- r_ctfb_gamma_b - kcatgamma * ctfb_gamma_bisf
-    d/dt(baces_bisf) <- kcleave * bace_bisf - kclearbaces * baces_bisf + t_baces_pb - t_baces_bc
+    d/dt(baces_bisf) <- k_cleavage_bace * bace_bisf - kclearbaces * baces_bisf + t_baces_pb - t_baces_bc
     d/dt(abeta_bisf) <- kcatgamma * ctfb_gamma_bisf - kclearabeta_bisf * abeta_bisf - r_m2g_b +
       t_abeta_pb - t_abeta_bc - r_mab_abeta_b
     d/dt(aolig_bisf) <- -kclearaolig_bisf * aolig_bisf + r_m2g_b - r_g2p_b + t_aolig_pb -

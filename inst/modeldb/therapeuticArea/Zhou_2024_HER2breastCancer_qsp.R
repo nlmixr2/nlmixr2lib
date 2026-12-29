@@ -107,23 +107,24 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
   )
   paper_specific_parameters <- c(
     "erk_0",
-    "k1off",
-    "k1on",
-    "k2off",
-    "k2on",
-    "kd1",
-    "kd2",
-    "kd4",
-    "km11",
-    "km2",
-    "km6",
-    "km7",
-    "km8",
-    "km9",
+    "koff_egf_egfr",
+    "kon_egf_egfr",
+    "koff_egf_egfr_her2",
+    "kon_egf_egfr_her2",
+    "kdeg_egfr",
+    "kdeg_her2",
+    "kdeg_her4",
+    "ec50_hill_activation_pi3k_akt",
+    "ec50_hill_kdeg_lapatinib_egf_egfr_her2",
+    "ec50_hill_kdeg_lapatinib_her2_her3",
+    "ic50_hill_lapatinib_nrg1_her3_her2",
+    "ec50_hill_kdeg_lapatinib_nrg1_her3_her2",
+    "ec50_hill_activation_raf_erk",
     "n2",
     "n6",
     "n9",
-    "p3"
+    "k_adc_central_adc_ex",
+    "conc_reference_hill"
   )
 
   units <- list(
@@ -387,18 +388,18 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     # -----------------------------------------------------------------
     ks2 <- fixed(10.29 * 1440) ; label("Synthesis rate of HER2 (nmol/L/day)")                        # Parameters: ks2 = 10.29 nM/min (SKBR3); NCI-N87 3.057, ZR-75-1 0.46
     ks3 <- fixed(45 * 1440)    ; label("Maximum synthesis rate of HER3 (nmol/L/day)")                # Parameters: ks3 = 45 nM/min (SKBR3); NCI-N87 20.9, ZR-75-1 19
-    kd1 <- fixed(0.0018 * 1440); label("Degradation rate constant of EGFR (1/day)")                  # Parameters: kd1 = 0.0018 /min, PMID 8617810
-    kd2 <- fixed(0.0013 * 1440); label("Degradation rate constant of HER2 (1/day)")                  # Parameters: kd2 = 0.0013 /min, PMID 34725188
+    kdeg_egfr <- fixed(0.0018 * 1440); label("Degradation rate constant of EGFR (1/day)")                  # Parameters: kd1 = 0.0018 /min, PMID 8617810
+    kdeg_her2 <- fixed(0.0013 * 1440); label("Degradation rate constant of HER2 (1/day)")                  # Parameters: kd2 = 0.0013 /min, PMID 34725188
     kd3 <- fixed(0.31 * 1440)  ; label("Degradation rate constant of HER3 (1/day)")                  # Parameters: kd3 = 0.31 /min, fitted
-    kd4 <- fixed(0.0021 * 1440); label("Degradation rate constant of HER4 (1/day)")                  # Parameters: kd4 = 0.0021 /min, PMID 8617810
+    kdeg_her4 <- fixed(0.0021 * 1440); label("Degradation rate constant of HER4 (1/day)")                  # Parameters: kd4 = 0.0021 /min, PMID 8617810
 
     # -----------------------------------------------------------------
     # Ligand binding, dimerisation and phosphorylation (per min -> day)
     # -----------------------------------------------------------------
-    k1on  <- fixed(0.0618 * 1440); label("EGF binding to EGFR association rate (L/nmol/day)")        # Parameters: k1on = 0.0618 /nM/min, PMID 30796217
-    k1off <- fixed(0.34 * 1440)  ; label("EGF:EGFR dissociation rate constant (1/day)")              # Parameters: k1off = 0.34 /min, PMID 30796217
-    k2on  <- fixed(0.6 * 1440)   ; label("EGF:EGFR to HER2 dimerisation rate (L/nmol/day)")          # Parameters: k2on = 0.6 /nM/min, PMID 16533841 and fitting
-    k2off <- fixed(1.2 * 1440)   ; label("EGF:EGFR/HER2 dissociation rate constant (1/day)")         # Parameters: k2off = 1.2 /min
+    kon_egf_egfr  <- fixed(0.0618 * 1440); label("EGF binding to EGFR association rate (L/nmol/day)")        # Parameters: k1on = 0.0618 /nM/min, PMID 30796217
+    koff_egf_egfr <- fixed(0.34 * 1440)  ; label("EGF:EGFR dissociation rate constant (1/day)")              # Parameters: k1off = 0.34 /min, PMID 30796217
+    kon_egf_egfr_her2  <- fixed(0.6 * 1440)   ; label("EGF:EGFR to HER2 dimerisation rate (L/nmol/day)")          # Parameters: k2on = 0.6 /nM/min, PMID 16533841 and fitting
+    koff_egf_egfr_her2 <- fixed(1.2 * 1440)   ; label("EGF:EGFR/HER2 dissociation rate constant (1/day)")         # Parameters: k2off = 1.2 /min
     k3on  <- fixed(0.07 * 1440)  ; label("EGF:EGFR/HER2 phosphorylation rate constant (1/day)")      # Parameters: k3on = 0.07 /min
     k3off <- fixed(0.02 * 1440)  ; label("EGF:EGFR/HER2 dephosphorylation rate constant (1/day)")    # Parameters: k3off = 0.02 /min
     k4on  <- fixed(0.2 * 1440)   ; label("HER2 homodimerisation rate constant (L/nmol/day)")         # Parameters: k4on = 0.2 /nM/min
@@ -426,10 +427,10 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     # Dimer degradation (per minute -> per day)
     # -----------------------------------------------------------------
     kd12    <- fixed(1 * 1440)      ; label("TKI-induced degradation rate of EGF:EGFR/HER2 (1/day)")      # Parameters: kd12 = 1 /min, fitted
-    kd22    <- fixed(1 * 1440)      ; label("TKI-induced degradation rate of HER2/HER2 (1/day)")          # Parameters: kd22 = 1 /min, fitted
+    kdeg_tki_her2_her2    <- fixed(1 * 1440)      ; label("TKI-induced degradation rate of HER2/HER2 (1/day)")          # Parameters: kd22 = 1 /min, fitted
     kd23_1  <- fixed(1 * 1440)      ; label("TKI-induced degradation rate of NRG1:HER3/HER2 (1/day)")     # Parameters: kd23_1 = 1 /min, fitted
     kd23_2  <- fixed(0.125 * 1440)  ; label("TKI-induced degradation rate of HER2/HER3 (1/day)")          # Parameters: kd23_2 = 0.125 /min, fitted
-    kd24    <- fixed(1 * 1440)      ; label("TKI-induced degradation rate of NRG1:HER4/HER2 (1/day)")     # Parameters: kd24 = 1 /min, fitted
+    kdeg_tki_nrg1_her4_her2    <- fixed(1 * 1440)      ; label("TKI-induced degradation rate of NRG1:HER4/HER2 (1/day)")     # Parameters: kd24 = 1 /min, fitted
     kd12p   <- fixed(0.01 * 1440)   ; label("Degradation rate of phospho-EGF:EGFR/HER2 (1/day)")          # Parameters: kd12p = 0.01 /min, fitted
     kd22p   <- fixed(0.008 * 1440)  ; label("Degradation rate of phospho-HER2/HER2 (1/day)")              # Parameters: kd22p = 0.008 /min, fitted
     kd23p_1 <- fixed(0.0003 * 1440) ; label("Degradation rate of phospho-NRG1:HER3/HER2 (1/day)")         # Parameters: kd23p_1 = 0.0003 /min, fitted
@@ -470,17 +471,17 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     # -----------------------------------------------------------------
     hill_her3_feedback  <- fixed(1)      ; label("Hill coefficient for the HER3 negative feedback (unitless)")                 # Parameters: kE3, fitted
     kme3 <- fixed(10)     ; label("Hill constant for the HER3 negative feedback (unitless)")                    # Parameters: kmE3, fitted
-    km1  <- fixed(1000)   ; label("Hill constant, lapatinib inhibition of EGF:EGFR/HER2 phosphorylation (unitless)")   # Parameters: km1, fitted
-    km2  <- fixed(1000)   ; label("Hill constant, lapatinib-induced degradation of EGF:EGFR/HER2 (unitless)")   # Parameters: km2, fitted
+    ic50_hill_lapatinib_egf_egfr_her2  <- fixed(1000)   ; label("Hill constant, lapatinib inhibition of EGF:EGFR/HER2 phosphorylation (unitless)")   # Parameters: km1, fitted
+    ec50_hill_kdeg_lapatinib_egf_egfr_her2  <- fixed(1000)   ; label("Hill constant, lapatinib-induced degradation of EGF:EGFR/HER2 (unitless)")   # Parameters: km2, fitted
     km3  <- fixed(5000)   ; label("Hill constant, lapatinib inhibition of HER2/HER2 phosphorylation (unitless)")# Parameters: km3, fitted
     km4  <- fixed(500)    ; label("Hill constant, lapatinib-induced degradation of HER2/HER2 (unitless)")       # Parameters: km4, fitted
-    km5  <- fixed(2500)   ; label("Hill constant, lapatinib inhibition of HER2/HER3 phosphorylation (unitless)")# Parameters: km5, fitted
-    km6  <- fixed(500)    ; label("Hill constant, lapatinib-induced degradation of HER2/HER3 (unitless)")       # Parameters: km6, fitted
-    km7  <- fixed(150000) ; label("Hill constant, lapatinib inhibition of NRG1:HER3/HER2 phosphorylation (unitless)")  # Parameters: km7, fitted
-    km8  <- fixed(100000) ; label("Hill constant, lapatinib-induced degradation of NRG1:HER3/HER2 (unitless)")  # Parameters: km8, fitted
-    km9  <- fixed(0.5)    ; label("Hill constant, phospho-Raf activation of ERK (unitless)")                    # Parameters: km9, fitted
+    ic50_hill_lapatinib_her2_her3  <- fixed(2500)   ; label("Hill constant, lapatinib inhibition of HER2/HER3 phosphorylation (unitless)")# Parameters: km5, fitted
+    ec50_hill_kdeg_lapatinib_her2_her3  <- fixed(500)    ; label("Hill constant, lapatinib-induced degradation of HER2/HER3 (unitless)")       # Parameters: km6, fitted
+    ic50_hill_lapatinib_nrg1_her3_her2  <- fixed(150000) ; label("Hill constant, lapatinib inhibition of NRG1:HER3/HER2 phosphorylation (unitless)")  # Parameters: km7, fitted
+    ec50_hill_kdeg_lapatinib_nrg1_her3_her2  <- fixed(100000) ; label("Hill constant, lapatinib-induced degradation of NRG1:HER3/HER2 (unitless)")  # Parameters: km8, fitted
+    ec50_hill_activation_raf_erk  <- fixed(0.5)    ; label("Hill constant, phospho-Raf activation of ERK (unitless)")                    # Parameters: km9, fitted
     km10 <- fixed(40000)  ; label("Hill constant, 5-FU stimulation of tumour cell death (unitless)")            # Parameters: km10 = 40000 (SKBR3 and in vivo); NCI-N87 1000, ZR-75-1 127090
-    km11 <- fixed(10)     ; label("Hill constant, phospho-PI3K activation of AKT (unitless)")                   # Parameters: km11, fitted
+    ec50_hill_activation_pi3k_akt <- fixed(10)     ; label("Hill constant, phospho-PI3K activation of AKT (unitless)")                   # Parameters: km11, fitted
     km12 <- fixed(1)      ; label("Hill constant, PTEN inhibition of AKT activation (unitless)")                # Parameters: km12, fitted
     km13 <- fixed(1)      ; label("Hill constant, phospho-ERK / AKT / BTK stimulation of tumour growth (unitless)")  # Parameters: km13 = 1 (SKBR3 in vivo); BT-474 1.3, NCI-N87 0.0741, ZR-75-1 0.0675
     km14 <- fixed(0.07)   ; label("Hill constant, payload stimulation of tumour cell death (unitless)")         # Parameters: km14 = 0.07 in vivo/in vitro (T-DM1, SKBR3); T-DXd 0.066; in vivo BT-474 CDX 0.35; in vitro T-DM1 BT-474 0.04, NCI-N87 0.6279, ZR-75-1 5.0835
@@ -548,9 +549,9 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     # -----------------------------------------------------------------
     kp_tumor_lap <- fixed(0.04)    ; label("Lapatinib tumour partition coefficient (unitless)")                            # Parameters: p1, fitted
     kp_tumor_pyr <- fixed(0.5)     ; label("Pyrotinib tumour partition coefficient (unitless)")                            # Parameters: p2, fitted
-    p3 <- fixed(3.5e-13) ; label("Rate of ADC entering the tumour microenvironment (1/day)")          # Parameters: p3 = 3.5e-13 (T-DM1); T-DXd 1e-14
+    k_adc_central_adc_ex <- fixed(3.5e-13) ; label("Rate of ADC entering the tumour microenvironment (1/day)")          # Parameters: p3 = 3.5e-13 (T-DM1); T-DXd 1e-14
     kp_tumor_fluorouracil <- fixed(35)      ; label("5-FU tumour partition coefficient (unitless)")                                 # Parameters: p4, fitted
-    s0 <- fixed(1)       ; label("Dimensionalising divisor for Hill-function arguments (nmol/L)")     # Parameters: s0
+    conc_reference_hill <- fixed(1)       ; label("Dimensionalising divisor for Hill-function arguments (nmol/L)")     # Parameters: s0
     rx <- fixed(1)       ; label("Tumour-present switch, 1 when a tumour exists and 0 otherwise (unitless)")     # Parameters: Rx
     pten <- fixed(1)     ; label("PTEN level; constant (nmol/L)")                                     # Species: Cell.PTEN initial amount 1 nM, no ODE
 
@@ -602,8 +603,8 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     k12_pyr   <- cld_pyr / vc
     k21_pyr   <- cld_pyr / vp_pyr
     kcl_pyr   <- cl_pyr / vc
-    ks1       <- kd1 * e1_0
-    ks4       <- kd4 * e4_0
+    ks1       <- kdeg_egfr * e1_0
+    ks4       <- kdeg_her4 * e4_0
 
     # =================================================================
     # Repeated assignments.  Supplementary Table S1 sheet Species notes
@@ -655,45 +656,45 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
 
     # ---- ErbB receptor turnover -------------------------------------
     v23 <- ks1 * v_tumor_cell
-    v24 <- (kd1 * E1) * v_tumor_cell
+    v24 <- (kdeg_egfr * E1) * v_tumor_cell
     v25 <- ks2 * v_tumor_cell
-    v26 <- (kd2 * E2) * v_tumor_cell
-    v27 <- (ks3 * (1 - (feedback / s0)^hill_her3_feedback / (kme3 + (feedback / s0)^hill_her3_feedback))) * v_tumor_cell
+    v26 <- (kdeg_her2 * E2) * v_tumor_cell
+    v27 <- (ks3 * (1 - (feedback / conc_reference_hill)^hill_her3_feedback / (kme3 + (feedback / conc_reference_hill)^hill_her3_feedback))) * v_tumor_cell
     v28 <- (kd3 * E3) * v_tumor_cell
     v29 <- ks4 * v_tumor_cell
-    v30 <- (kd4 * E4) * v_tumor_cell
+    v30 <- (kdeg_her4 * E4) * v_tumor_cell
 
     # ---- EGF / EGFR / HER2 arm --------------------------------------
-    v31 <- (k1on * EGF * E1) * v_tumor_cell - (k1off * EGF_E1) * v_tumor_cell
-    v32 <- (k2on * EGF_E1 * E2) * v_tumor_cell - (k2off * EGF_E1_E2) * v_tumor_cell
+    v31 <- (kon_egf_egfr * EGF * E1) * v_tumor_cell - (koff_egf_egfr * EGF_E1) * v_tumor_cell
+    v32 <- (kon_egf_egfr_her2 * EGF_E1 * E2) * v_tumor_cell - (koff_egf_egfr_her2 * EGF_E1_E2) * v_tumor_cell
     v33 <- (k3on *
-              (1 - (lap_tumor / s0)^n1 / (km1 + (lap_tumor / s0)^n1)) *
-              (1 - (pyr_tumor / s0)^n15 / (km15 + (pyr_tumor / s0)^n15)) *
+              (1 - (lap_tumor / conc_reference_hill)^n1 / (ic50_hill_lapatinib_egf_egfr_her2 + (lap_tumor / conc_reference_hill)^n1)) *
+              (1 - (pyr_tumor / conc_reference_hill)^n15 / (km15 + (pyr_tumor / conc_reference_hill)^n15)) *
               EGF_E1_E2 - k3off * EGF_E1_E2p) * v_tumor_cell
-    v34 <- (kd12 * ((lap_tumor / s0)^n2 / (km2 + (lap_tumor / s0)^n2) +
-                      (pyr_tumor / s0)^n22 / (km22 + (pyr_tumor / s0)^n22)) *
+    v34 <- (kd12 * ((lap_tumor / conc_reference_hill)^n2 / (ec50_hill_kdeg_lapatinib_egf_egfr_her2 + (lap_tumor / conc_reference_hill)^n2) +
+                      (pyr_tumor / conc_reference_hill)^n22 / (km22 + (pyr_tumor / conc_reference_hill)^n22)) *
               EGF_E1_E2) * v_tumor_cell
     v35 <- (kd12p * EGF_E1_E2p) * v_tumor_cell
 
     # ---- HER2 homodimer arm -----------------------------------------
     v36 <- (k4on * E2 * E2) * v_tumor_cell - (k4off * E2_E2) * v_tumor_cell
     v37 <- (k5on *
-              (1 - (lap_tumor / s0)^n3 / (km3 + (lap_tumor / s0)^n3)) *
-              (1 - (pyr_tumor / s0)^n16 / (km16 + (pyr_tumor / s0)^n16)) *
+              (1 - (lap_tumor / conc_reference_hill)^n3 / (km3 + (lap_tumor / conc_reference_hill)^n3)) *
+              (1 - (pyr_tumor / conc_reference_hill)^n16 / (km16 + (pyr_tumor / conc_reference_hill)^n16)) *
               E2_E2 - k5off * E2_E2p) * v_tumor_cell
-    v38 <- (kd22 * ((lap_tumor / s0)^n4 / (km4 + (lap_tumor / s0)^n4) +
-                      (pyr_tumor / s0)^n23 / (km23 + (pyr_tumor / s0)^n23)) *
+    v38 <- (kdeg_tki_her2_her2 * ((lap_tumor / conc_reference_hill)^n4 / (km4 + (lap_tumor / conc_reference_hill)^n4) +
+                      (pyr_tumor / conc_reference_hill)^n23 / (km23 + (pyr_tumor / conc_reference_hill)^n23)) *
               E2_E2) * v_tumor_cell
     v39 <- (kd22p * E2_E2p) * v_tumor_cell
 
     # ---- ligand-independent HER2/HER3 arm ---------------------------
     v40 <- (k6on * E2 * E3) * v_tumor_cell - (k6off * E2_E3) * v_tumor_cell
     v41 <- (k7on *
-              (1 - (lap_tumor / s0)^n5 / (km5 + (lap_tumor / s0)^n5)) *
-              (1 - (pyr_tumor / s0)^n17 / (km17 + (pyr_tumor / s0)^n17)) *
+              (1 - (lap_tumor / conc_reference_hill)^n5 / (ic50_hill_lapatinib_her2_her3 + (lap_tumor / conc_reference_hill)^n5)) *
+              (1 - (pyr_tumor / conc_reference_hill)^n17 / (km17 + (pyr_tumor / conc_reference_hill)^n17)) *
               E2_E3 - k7off * E2_E3p) * v_tumor_cell
-    v42 <- (kd23_2 * ((lap_tumor / s0)^n6 / (km6 + (lap_tumor / s0)^n6) +
-                        (pyr_tumor / s0)^n24 / (km24 + (pyr_tumor / s0)^n24)) *
+    v42 <- (kd23_2 * ((lap_tumor / conc_reference_hill)^n6 / (ec50_hill_kdeg_lapatinib_her2_her3 + (lap_tumor / conc_reference_hill)^n6) +
+                        (pyr_tumor / conc_reference_hill)^n24 / (km24 + (pyr_tumor / conc_reference_hill)^n24)) *
               E2_E3) * v_tumor_cell
     v43 <- (kd23p_2 * E2_E3p) * v_tumor_cell
 
@@ -701,11 +702,11 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     v44 <- (k8on * NRG1 * E3) * v_tumor_cell - (k8off * NRG1_E3) * v_tumor_cell
     v45 <- (k9on * NRG1_E3 * E2) * v_tumor_cell - (k9off * NRG1_E2_E3) * v_tumor_cell
     v46 <- (k10on *
-              (1 - (lap_tumor / s0)^n7 / (km7 + (lap_tumor / s0)^n7)) *
-              (1 - (pyr_tumor / s0)^n18 / (km18 + (pyr_tumor / s0)^n18)) *
+              (1 - (lap_tumor / conc_reference_hill)^n7 / (ic50_hill_lapatinib_nrg1_her3_her2 + (lap_tumor / conc_reference_hill)^n7)) *
+              (1 - (pyr_tumor / conc_reference_hill)^n18 / (km18 + (pyr_tumor / conc_reference_hill)^n18)) *
               NRG1_E2_E3 - k10off * NRG1_E2_E3p) * v_tumor_cell
-    v47 <- (kd23_1 * ((lap_tumor / s0)^n8 / (km8 + (lap_tumor / s0)^n8) +
-                        (pyr_tumor / s0)^n25 / (km25 + (pyr_tumor / s0)^n25)) *
+    v47 <- (kd23_1 * ((lap_tumor / conc_reference_hill)^n8 / (ec50_hill_kdeg_lapatinib_nrg1_her3_her2 + (lap_tumor / conc_reference_hill)^n8) +
+                        (pyr_tumor / conc_reference_hill)^n25 / (km25 + (pyr_tumor / conc_reference_hill)^n25)) *
               NRG1_E2_E3) * v_tumor_cell
     v48 <- (kd23p_1 * NRG1_E2_E3p) * v_tumor_cell
 
@@ -713,9 +714,9 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     v49 <- (k11on * NRG1 * E4) * v_tumor_cell - (k11off * NRG1_E4) * v_tumor_cell
     v50 <- (k12on * NRG1_E4 * E2) * v_tumor_cell - (k12off * NRG1_E2_E4) * v_tumor_cell
     v51 <- (k13on *
-              (1 - (pyr_tumor / s0)^n19 / (km19 + (pyr_tumor / s0)^n19)) *
+              (1 - (pyr_tumor / conc_reference_hill)^n19 / (km19 + (pyr_tumor / conc_reference_hill)^n19)) *
               NRG1_E2_E4 - k13off * NRG1_E2_E4p) * v_tumor_cell
-    v52 <- (kd24 * ((pyr_tumor / s0)^n20 / (km20 + (pyr_tumor / s0)^n20)) *
+    v52 <- (kdeg_tki_nrg1_her4_her2 * ((pyr_tumor / conc_reference_hill)^n20 / (km20 + (pyr_tumor / conc_reference_hill)^n20)) *
               NRG1_E2_E4) * v_tumor_cell
     v53 <- (kd24p * NRG1_E2_E4p) * v_tumor_cell
 
@@ -723,23 +724,23 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     v54 <- (kon_raf * Raf * (w6 * EGF_E1_E2p + w7 * E2_E2p + w8 * E2_E3p +
                                w9 * NRG1_E2_E3p + w10 * NRG1_E2_E4p)) * v_tumor_cell
     v55 <- (koff_raf * Raf_p) * v_tumor_cell
-    v56 <- (kon_erk * ERK * ((Raf_p / s0)^n9 / (km9 + (Raf_p / s0)^n9))) * v_tumor_cell
+    v56 <- (kon_erk * ERK * ((Raf_p / conc_reference_hill)^n9 / (ec50_hill_activation_raf_erk + (Raf_p / conc_reference_hill)^n9))) * v_tumor_cell
     v57 <- (koff_erk * ERK_p) * v_tumor_cell
     v58 <- (kon_pi3k * PI3K * (w1 * EGF_E1_E2p + w2 * E2_E2p + w3 * E2_E3p +
                                  w4 * NRG1_E2_E3p + w5 * NRG1_E2_E4p)) * v_tumor_cell
     v59 <- (koff_pi3k * PI3K_p) * v_tumor_cell
-    v60 <- (kon_akt * AKT * ((PI3K_p / s0)^n11 / (km11 + (PI3K_p / s0)^n11)) *
-              (1 - ((pten / s0)^n12 / (km12 + (pten / s0)^n12)))) * v_tumor_cell
+    v60 <- (kon_akt * AKT * ((PI3K_p / conc_reference_hill)^n11 / (ec50_hill_activation_pi3k_akt + (PI3K_p / conc_reference_hill)^n11)) *
+              (1 - ((pten / conc_reference_hill)^n12 / (km12 + (pten / conc_reference_hill)^n12)))) * v_tumor_cell
     v61 <- (koff_akt * AKT_p) * v_tumor_cell
     v62 <- (kfb1 * AKT_p) * v_tumor_cell
     v63 <- (kfb2 * feedback) * v_tumor_cell
     v64 <- (kon_btk * BTK *
-              (w16 * NRG1_E2_E3p / s0 + w17 * NRG1_E2_E4p / s0)^n21 /
-              (km21 + (w16 * NRG1_E2_E3p / s0 + w17 * NRG1_E2_E4p / s0)^n21)) * v_tumor_cell
+              (w16 * NRG1_E2_E3p / conc_reference_hill + w17 * NRG1_E2_E4p / conc_reference_hill)^n21 /
+              (km21 + (w16 * NRG1_E2_E3p / conc_reference_hill + w17 * NRG1_E2_E4p / conc_reference_hill)^n21)) * v_tumor_cell
     v65 <- (koff_btk * BTK_p) * v_tumor_cell
 
     # ---- ADC trafficking in the tumour ------------------------------
-    v66 <- (rx * p3 * adc_central) * vc
+    v66 <- (rx * k_adc_central_adc_ex * adc_central) * vc
     v67 <- (kon_adc * ADC_ex * E2) * v_tumor_cell - (koff_adc * ADC_E2) * v_tumor_cell
     v68 <- (kint_ADC * ADC_E2) * v_tumor_cell
     v69 <- (kdeg_ADC_1 * ADC_E2_int) * v_tumor_cell
@@ -753,12 +754,12 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     v77 <- (kcl_PL * PL_ex) * v_tumor_cell
 
     # ---- tumour growth and death ------------------------------------
-    growthDrive <- w11 * ERK_p / s0 + w12 * AKT_p / s0 + w13 * BTK_p / s0
+    growthDrive <- w11 * ERK_p / conc_reference_hill + w12 * AKT_p / conc_reference_hill + w13 * BTK_p / conc_reference_hill
     v78 <- umax * growthDrive^n13 / (km13 + growthDrive^n13) *
       (1 - Cells / cellsmax) * Cells
     v79 <- dmax * (1 +
-                     w14 * (PL_cell / s0)^n14 / (km14 + (PL_cell / s0)^n14) +
-                     w15 * (fu_tumor / s0)^n10 / (km10 + (fu_tumor / s0)^n10)) * Cells
+                     w14 * (PL_cell / conc_reference_hill)^n14 / (km14 + (PL_cell / conc_reference_hill)^n14) +
+                     w15 * (fu_tumor / conc_reference_hill)^n10 / (km10 + (fu_tumor / conc_reference_hill)^n10)) * Cells
 
     # =================================================================
     # ODE system (Table S1 sheet Equations)

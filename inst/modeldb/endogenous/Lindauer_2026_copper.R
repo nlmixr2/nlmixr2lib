@@ -429,7 +429,7 @@ Lindauer_2026_copper <- function() {
     # Cold-copper biomarkers (Data S2 model.campsis; molar mass 63.5 g/mol,
     # liver 1500 g wet weight with 75% water)
     Cncc <- plasma_ncc / v_plasma
-    cu_total_umol_l <- 1000 * Cc / 63.5
+    copper_total_umol_l <- 1000 * Cc / 63.5
     ncc_umol_l <- 1000 * Cncc / 63.5
     rec <- 100 * Cncc / Cc
     liver_ug_g <- 1000 * liver_total / (1500 * (1 - 0.75))

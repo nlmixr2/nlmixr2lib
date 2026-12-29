@@ -104,7 +104,7 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
   )
   paper_specific_parameters <- c(
     "fb",
-    "fent",
+    "fu_enterocyte",
     "gamma_ent"
   )
 
@@ -476,7 +476,7 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     label("Rifampicin unbound fraction in blood (fraction)") # Table 1 Rifampicin f_B 0.0778
     fh_rif <- fixed(0.0814)
     label("Rifampicin unbound fraction in hepatocytes (fraction)") # Table 1 Rifampicin f_hepatocytes 0.0814
-    fent_rif <- fixed(0.115)
+    fu_enterocyte_rifampicin <- fixed(0.115)
     label("Rifampicin unbound fraction in enterocytes (fraction)") # Table 1 Rifampicin f_enterocytes 0.115
     sfkp_rif <- fixed(6.65)
     label("Rifampicin common scaling factor on in silico Kp values (unitless)") # Table 1 Rifampicin SF_Kp 6.65
@@ -527,9 +527,9 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     label("Quinidine stomach-to-duodenum transit rate constant (1/h)") # Table 1 Quinidine k_stomach 5 (initial); Table S2B fitted 6.0
     fb <- fixed(0.218)
     label("Quinidine unbound fraction in blood (fraction)") # Table 1 Quinidine f_B 0.218
-    rb <- fixed(0.919)
+    bpr <- fixed(0.919)
     label("Quinidine blood-to-plasma concentration ratio (unitless)") # Table 1 Quinidine R_B 0.919
-    fent <- fixed(0.215)
+    fu_enterocyte <- fixed(0.215)
     label("Quinidine unbound fraction in enterocytes (fraction)") # Table 1 Quinidine f_enterocytes 0.215
     frenal <- fixed(0.856)
     label("Quinidine unbound fraction in renal cells (fraction)") # Table 1 Quinidine f_renal cell 0.856
@@ -724,20 +724,20 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     d/dt(skin_rif) <- qs * (c_b_rif - c_s_rif / pc_skin_rif)
     d/dt(adipose_rif) <- qa * (c_b_rif - c_a_rif / pc_adipose_rif)
     d/dt(serosa_rif) <- qser * (c_b_rif - c_ser_rif / pc_serosa_rif)
-    d/dt(duodenum_muc_rif) <- qmd * (c_b_rif - c_md_rif) + fent_rif * psd_rif / gamma_ent_rif * c_ed_rif - fb_rif * psd_rif * c_md_rif
-    d/dt(jejunum_muc_rif) <- qmj * (c_b_rif - c_mj_rif) + fent_rif * psj_rif / gamma_ent_rif * c_ej_rif - fb_rif * psj_rif * c_mj_rif
-    d/dt(ileum_muc_rif) <- qmi * (c_b_rif - c_mi_rif) + fent_rif * psi_rif / gamma_ent_rif * c_ei_rif - fb_rif * psi_rif * c_mi_rif
+    d/dt(duodenum_muc_rif) <- qmd * (c_b_rif - c_md_rif) + fu_enterocyte_rifampicin * psd_rif / gamma_ent_rif * c_ed_rif - fb_rif * psd_rif * c_md_rif
+    d/dt(jejunum_muc_rif) <- qmj * (c_b_rif - c_mj_rif) + fu_enterocyte_rifampicin * psj_rif / gamma_ent_rif * c_ej_rif - fb_rif * psj_rif * c_mj_rif
+    d/dt(ileum_muc_rif) <- qmi * (c_b_rif - c_mi_rif) + fu_enterocyte_rifampicin * psi_rif / gamma_ent_rif * c_ei_rif - fb_rif * psi_rif * c_mi_rif
     d/dt(duodenum_ent_rif) <- psd_rif * c_ld_rif + fb_rif * psd_rif * c_md_rif -
-      fent_rif * (2 * psd_rif / gamma_ent_rif + cmd_rif * (1 + fm_ugt * (enzyme_ugt_duodenum - 1))) * c_ed_rif
+      fu_enterocyte_rifampicin * (2 * psd_rif / gamma_ent_rif + cmd_rif * (1 + fm_ugt * (enzyme_ugt_duodenum - 1))) * c_ed_rif
     d/dt(jejunum_ent_rif) <- psj_rif * c_lj_rif + fb_rif * psj_rif * c_mj_rif -
-      fent_rif * (2 * psj_rif / gamma_ent_rif + cmj_rif * (1 + fm_ugt * (enzyme_ugt_jejunum - 1))) * c_ej_rif
+      fu_enterocyte_rifampicin * (2 * psj_rif / gamma_ent_rif + cmj_rif * (1 + fm_ugt * (enzyme_ugt_jejunum - 1))) * c_ej_rif
     d/dt(ileum_ent_rif) <- psi_rif * c_li_rif + fb_rif * psi_rif * c_mi_rif -
-      fent_rif * (2 * psi_rif / gamma_ent_rif + cmi_rif * (1 + fm_ugt * (enzyme_ugt_ileum - 1))) * c_ei_rif
-    d/dt(duodenum_lumen_rif) <- -psd_rif * c_ld_rif - kt_duodenum * duodenum_lumen_rif + fent_rif * psd_rif / gamma_ent_rif * c_ed_rif
+      fu_enterocyte_rifampicin * (2 * psi_rif / gamma_ent_rif + cmi_rif * (1 + fm_ugt * (enzyme_ugt_ileum - 1))) * c_ei_rif
+    d/dt(duodenum_lumen_rif) <- -psd_rif * c_ld_rif - kt_duodenum * duodenum_lumen_rif + fu_enterocyte_rifampicin * psd_rif / gamma_ent_rif * c_ed_rif
     d/dt(jejunum_lumen_rif) <- kt_duodenum * duodenum_lumen_rif - psj_rif * c_lj_rif - kt_jejunum * jejunum_lumen_rif +
-      fent_rif * psj_rif / gamma_ent_rif * c_ej_rif
+      fu_enterocyte_rifampicin * psj_rif / gamma_ent_rif * c_ej_rif
     d/dt(ileum_lumen_rif) <- kt_jejunum * jejunum_lumen_rif - psi_rif * c_li_rif - kt_ileum * ileum_lumen_rif +
-      fent_rif * psi_rif / gamma_ent_rif * c_ei_rif
+      fu_enterocyte_rifampicin * psi_rif / gamma_ent_rif * c_ei_rif
 
     # ------------------------------------------------------------------
     # 3. Induction turnover (Supplementary Material S1 Eq. 1): UGT (gut +
@@ -748,9 +748,9 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     uh3 <- fh_rif * c_hc3_rif
     uh4 <- fh_rif * c_hc4_rif
     uh5 <- fh_rif * c_hc5_rif
-    ued <- fent_rif * c_ed_rif
-    uej <- fent_rif * c_ej_rif
-    uei <- fent_rif * c_ei_rif
+    ued <- fu_enterocyte_rifampicin * c_ed_rif
+    uej <- fu_enterocyte_rifampicin * c_ej_rif
+    uei <- fu_enterocyte_rifampicin * c_ei_rif
     ub <- fb_rif * c_b_rif
     d/dt(enzyme_ugt_liver1) <- kdeg_liver * (1 + emax_ugt * uh1 / (ec50_rif + uh1) - enzyme_ugt_liver1)
     d/dt(enzyme_ugt_liver2) <- kdeg_liver * (1 + emax_ugt * uh2 / (ec50_rif + uh2) - enzyme_ugt_liver2)
@@ -856,7 +856,7 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     ps_vcc <- ps_ccv * gamma_inf_cc
     ps_cct <- ps_dif_cc * sf_renal * WT
     ps_tcc <- ps_cct * gamma_eff_cc
-    fp <- fb * rb
+    fp <- fb * bpr
 
     c_b <- central / vb
     c_l1 <- liver1 / vliv5
@@ -905,12 +905,12 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
 
     # Enterocyte apical efflux: passive + saturable induced/inhibited P-gp;
     # enterocyte metabolism: saturable induced CYP3A + non-CYP3A.
-    effd <- fent * (psd / gamma_ent + pgpd * km_pgp * pgp_duodenum / (km_pgp * inh_d + fent * c_ed) + npgpd) * c_ed
-    effj <- fent * (psj / gamma_ent + pgpj * km_pgp * pgp_jejunum / (km_pgp * inh_j + fent * c_ej) + npgpj) * c_ej
-    effi <- fent * (psi / gamma_ent + pgpi * km_pgp * pgp_ileum / (km_pgp * inh_i + fent * c_ei) + npgpi) * c_ei
-    metd <- fent * cm3d * km_cyp3a * enzyme_3a4_duodenum / (km_cyp3a + fent * c_ed) * c_ed
-    metj <- fent * cm3j * km_cyp3a * enzyme_3a4_jejunum / (km_cyp3a + fent * c_ej) * c_ej
-    meti <- fent * cm3i * km_cyp3a * enzyme_3a4_ileum / (km_cyp3a + fent * c_ei) * c_ei
+    effd <- fu_enterocyte * (psd / gamma_ent + pgpd * km_pgp * pgp_duodenum / (km_pgp * inh_d + fu_enterocyte * c_ed) + npgpd) * c_ed
+    effj <- fu_enterocyte * (psj / gamma_ent + pgpj * km_pgp * pgp_jejunum / (km_pgp * inh_j + fu_enterocyte * c_ej) + npgpj) * c_ej
+    effi <- fu_enterocyte * (psi / gamma_ent + pgpi * km_pgp * pgp_ileum / (km_pgp * inh_i + fu_enterocyte * c_ei) + npgpi) * c_ei
+    metd <- fu_enterocyte * cm3d * km_cyp3a * enzyme_3a4_duodenum / (km_cyp3a + fu_enterocyte * c_ed) * c_ed
+    metj <- fu_enterocyte * cm3j * km_cyp3a * enzyme_3a4_jejunum / (km_cyp3a + fu_enterocyte * c_ej) * c_ej
+    meti <- fu_enterocyte * cm3i * km_cyp3a * enzyme_3a4_ileum / (km_cyp3a + fu_enterocyte * c_ei) * c_ei
 
     eff_pc <- frenal * (pgp_pc * km_pgp * pgp_kidney / (km_pgp * inh_k + frenal * c_pt_c) + npgp_pc + ps_pct) * c_pt_c
 
@@ -929,20 +929,20 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     d/dt(skin) <- qs * (c_b - c_s / pc_skin)
     d/dt(adipose) <- qa * (c_b - c_a / pc_adipose)
     d/dt(serosa) <- qser * (c_b - c_ser / pc_serosa)
-    d/dt(duodenum_muc) <- qmd * (c_b - c_md) + fent * psd / gamma_ent * c_ed - fb * psd * c_md
-    d/dt(jejunum_muc) <- qmj * (c_b - c_mj) + fent * psj / gamma_ent * c_ej - fb * psj * c_mj
-    d/dt(ileum_muc) <- qmi * (c_b - c_mi) + fent * psi / gamma_ent * c_ei - fb * psi * c_mi
-    d/dt(duodenum_ent) <- psd * c_ld + fb * psd * c_md - fent * psd / gamma_ent * c_ed - effd - metd
-    d/dt(jejunum_ent) <- psj * c_lj + fb * psj * c_mj - fent * psj / gamma_ent * c_ej - effj - metj
-    d/dt(ileum_ent) <- psi * c_li + fb * psi * c_mi - fent * psi / gamma_ent * c_ei - effi - meti
+    d/dt(duodenum_muc) <- qmd * (c_b - c_md) + fu_enterocyte * psd / gamma_ent * c_ed - fb * psd * c_md
+    d/dt(jejunum_muc) <- qmj * (c_b - c_mj) + fu_enterocyte * psj / gamma_ent * c_ej - fb * psj * c_mj
+    d/dt(ileum_muc) <- qmi * (c_b - c_mi) + fu_enterocyte * psi / gamma_ent * c_ei - fb * psi * c_mi
+    d/dt(duodenum_ent) <- psd * c_ld + fb * psd * c_md - fu_enterocyte * psd / gamma_ent * c_ed - effd - metd
+    d/dt(jejunum_ent) <- psj * c_lj + fb * psj * c_mj - fu_enterocyte * psj / gamma_ent * c_ej - effj - metj
+    d/dt(ileum_ent) <- psi * c_li + fb * psi * c_mi - fu_enterocyte * psi / gamma_ent * c_ei - effi - meti
     d/dt(stomach) <- -kstomach * stomach
     d/dt(duodenum_lumen) <- kstomach * stomach - psd * c_ld - kt_duodenum * duodenum_lumen + effd
     d/dt(jejunum_lumen) <- kt_duodenum * duodenum_lumen - psj * c_lj - kt_jejunum * jejunum_lumen + effj
     d/dt(ileum_lumen) <- kt_jejunum * jejunum_lumen - psi * c_li - kt_ileum * ileum_lumen + effi
     d/dt(a_feces) <- kt_ileum * ileum_lumen
 
-    d/dt(glom_b) <- qr * c_b - qr_gp * c_glom_b - fp * qgfr * c_glom_b / rb
-    d/dt(glom_u) <- fp * qgfr * c_glom_b / rb - qgfr * c_glom_u
+    d/dt(glom_b) <- qr * c_b - qr_gp * c_glom_b - fp * qgfr * c_glom_b / bpr
+    d/dt(glom_u) <- fp * qgfr * c_glom_b / bpr - qgfr * c_glom_u
     d/dt(pt_b) <- qr_gp * c_glom_b - qr_pd * c_pt_b + frenal * ps_pcv * c_pt_c - fb * (ps_act_vpc + ps_vpc) * c_pt_b
     d/dt(pt_c) <- -frenal * ps_pcv * c_pt_c + fb * (ps_act_vpc + ps_vpc) * c_pt_b - eff_pc + ps_tpc * c_pt_u
     d/dt(pt_u) <- qgfr * c_glom_u - qu_pd * c_pt_u + eff_pc - ps_tpc * c_pt_u

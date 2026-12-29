@@ -21,7 +21,7 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
-    "llambda0",
+    "lkgrow",
     "llambda1"
   )
 
@@ -80,7 +80,7 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     # The perfusion rate is 0.53 mL/min over a 500 mL working volume,
     # giving a first-order washout of 0.53 / 500 * 60 = 0.0636 /h. Held
     # FIXED at this Methods-derived value.
-    lkde <- fixed(log(0.0636))
+    lkel_dasatinib_everolimus <- fixed(log(0.0636))
     label("DE bioreactor washout rate kde; from BelloCell perfusion mechanics (1/h)")  # Ande 2018 Methods (3DD Cell Culture System Calibration)
 
     # ===================================================================
@@ -115,7 +115,7 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     # lambda0*R / (1 + (lambda0*R/lambda1)^psi)^(1/psi) - kd*deltaC3*R.
     # psi controls the smoothness of the exponential -> linear switch
     # (psi = 20 makes it nearly a hard threshold).
-    llambda0 <- log(0.0077)
+    lkgrow <- log(0.0077)
     label("Exponential tumor-growth rate constant lambda0 (1/h)")  # Ande 2018 Table 3
     llambda1 <- log(7.3)
     label("Linear tumor-growth rate constant lambda1 (cells/h)")  # Ande 2018 Table 3
@@ -131,7 +131,7 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     # (treatment arm) and 1.557e8 (control arm). Not reported in any table --
     # digitized from Figure 6B initial points. digitized from Figure 6B
     # initial cell count (~151 million cells)
-    lr0 <- log(1.51e8)
+    ltumor0 <- log(1.51e8)
     label("Initial JIMT-1 cell count at start of PK/PD experiment R0 (cells)")  # Ande 2018 Figure 6B (initial point of treatment arm)
 
     # ===================================================================
@@ -172,15 +172,15 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     vc       <- exp(lvc)
     q        <- exp(lq)
     vp       <- exp(lvp)
-    kde      <- exp(lkde)
+    kel_dasatinib_everolimus      <- exp(lkel_dasatinib_everolimus)
     ktr      <- exp(lktr)
     spac     <- exp(lspac)
     sde      <- exp(lsde)
-    lambda0  <- exp(llambda0)
+    kgrow  <- exp(lkgrow)
     lambda1  <- exp(llambda1)
     psi      <- exp(lpsi)
     kd       <- exp(lkd)
-    r0       <- exp(lr0)
+    tumor0       <- exp(ltumor0)
     pac_mw   <- exp(lpac_mw)
 
     # ===================================================================
@@ -214,7 +214,7 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     # discontinuities).
     ind_dose  <- (time >= 24.0) * (time < 96.0)
     ind_post  <- (time >= 96.0)
-    conc_de   <- 50 * ind_dose + 50 * ind_post * exp(-kde * (time - 96.0))
+    conc_de   <- 50 * ind_dose + 50 * ind_post * exp(-kel_dasatinib_everolimus * (time - 96.0))
 
     # ===================================================================
     # 5. Caspase-3 signal-transduction chain (Ande 2018 Eqs 14-18)
@@ -239,8 +239,8 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     # dR/dt = lambda0*R / (1 + (lambda0*R/lambda1)^psi)^(1/psi)
     #         - kd * (transit5 - 1) * R
     delta_casp <- transit5 - 1
-    grow_num   <- lambda0 * tumor
-    grow_den   <- (1 + (lambda0 * tumor / lambda1) ^ psi) ^ (1 / psi)
+    grow_num   <- kgrow * tumor
+    grow_den   <- (1 + (kgrow * tumor / lambda1) ^ psi) ^ (1 / psi)
     d/dt(tumor) <- grow_num / grow_den - kd * delta_casp * tumor
 
     # ===================================================================
@@ -253,7 +253,7 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     transit3(0)    <- 1
     transit4(0)    <- 1
     transit5(0)    <- 1
-    tumor(0)       <- r0
+    tumor(0)       <- tumor0
 
     # ===================================================================
     # 8. Observation variables (multi-output)

@@ -38,10 +38,12 @@ Liu_2023_bintrafuspAlfa_multistate <- function() {
     "s_death"
   )
   paper_specific_parameters <- c(
-    "lk26",
+    "lk_s_response_s_death",
     "lk46",
     "lscale13",
-    "lshape13"
+    "lshape13",
+    "lk_s_response_s_progression",
+    "lk_s_response_s_unknown"
   )
 
   units <- list(
@@ -175,11 +177,11 @@ Liu_2023_bintrafuspAlfa_multistate <- function() {
     label("Log Weibull shape of the hazard stable disease -> progression (unitless)") # Table 2 final model: shape13 = 0.427 (0.247, 0.631)
     lk14 <- log(0.012)
     label("Log hazard stable disease -> unknown k14 (1/week)") # Table 2 final model: k14 = 0.012 (0.006, 0.023)
-    lk23 <- log(0.013)
+    lk_s_response_s_progression <- log(0.013)
     label("Log hazard response -> progression k23 (1/week)") # Table 2 final model: k23 = 0.013 (0.008, 0.022)
-    lk24 <- log(0.003)
+    lk_s_response_s_unknown <- log(0.003)
     label("Log hazard response -> unknown k24 (1/week)") # Table 2 final model: k24 = 0.003 (0.001, 0.008)
-    lk26 <- log(0.002)
+    lk_s_response_s_death <- log(0.002)
     label("Log hazard response -> death k26 (1/week)") # Table 2 final model: k26 = 0.002 (0.0008, 0.006)
     lscale36 <- log(0.023)
     label("Log Weibull scale of the hazard progression -> death (1/week)") # Table 2 final model: scale36 = 0.023 (0.015, 0.044)
@@ -240,9 +242,9 @@ Liu_2023_bintrafuspAlfa_multistate <- function() {
 
     k12 <- exp(lk12)
     k14 <- exp(lk14)
-    k23 <- exp(lk23)
-    k24 <- exp(lk24)
-    k26 <- exp(lk26)
+    k_s_response_s_progression <- exp(lk_s_response_s_progression)
+    k_s_response_s_unknown <- exp(lk_s_response_s_unknown)
+    k_s_response_s_death <- exp(lk_s_response_s_death)
     k46 <- exp(lk46)
     # Dropout completely at random from stable, progression and unknown
     # (k15 = k35 = k45); no response -> dropout transition was observed, so
@@ -254,15 +256,15 @@ Liu_2023_bintrafuspAlfa_multistate <- function() {
     # Equations 1-6; all patients start in stable disease at the first dose.
     d/dt(s_stable) <- -s_stable * (k12 + k13 + k14 + k15 + k16)
     s_stable(0) <- 1
-    d/dt(s_response) <- s_stable * k12 - s_response * (k23 + k24 + k26)
+    d/dt(s_response) <- s_stable * k12 - s_response * (k_s_response_s_progression + k_s_response_s_unknown + k_s_response_s_death)
     s_response(0) <- 0
-    d/dt(s_progression) <- s_stable * k13 + s_response * k23 - s_progression * (k35 + k36)
+    d/dt(s_progression) <- s_stable * k13 + s_response * k_s_response_s_progression - s_progression * (k35 + k36)
     s_progression(0) <- 0
-    d/dt(s_unknown) <- s_stable * k14 + s_response * k24 - s_unknown * (k45 + k46)
+    d/dt(s_unknown) <- s_stable * k14 + s_response * k_s_response_s_unknown - s_unknown * (k45 + k46)
     s_unknown(0) <- 0
     d/dt(s_dropout) <- s_stable * k15 + s_progression * k35 + s_unknown * k45
     s_dropout(0) <- 0
-    d/dt(s_death) <- s_stable * k16 + s_response * k26 + s_progression * k36 + s_unknown * k46
+    d/dt(s_death) <- s_stable * k16 + s_response * k_s_response_s_death + s_progression * k36 + s_unknown * k46
     s_death(0) <- 0
 
     # Marginal state-occupancy probabilities (Figure 2 VPC panels). The

@@ -98,29 +98,29 @@ at_h <- function(d, col, h) d[[col]][which.min(abs(d$time - h))]
 ```
 
 The formulations are distinguished entirely by the release and switch
-parameters. `tsl` selects the TSL systemic-plasma liposome balance
+parameters. `flag_thermosensitive_liposome` selects the TSL systemic-plasma liposome balance
 (Equation 1) over the Stealth balance (Equation 2); `is_free` puts the bolus
 into free plasma instead of the liposomal pool; `rrel_heat` is the
 heat-triggered tumor release rate that is active only inside the heating
 window `[theat_on, theat_off)`; `rrel_base_sys` is the body-temperature leak
-(`R37`); `clip` is the liposome clearance; `k5ci` is 1 for DOX-sensitive and
+(`R37`); `clip` is the liposome clearance; `slope_efflux` is 1 for DOX-sensitive and
 10 for MDR cells.
 
 ```{r formulations}
 k_rel <- 1 / 454.4 # Stealth release, 1/tau (tau = 454.4 h, Table 1)
 tau_e <- 10.9 / 60 # TSL-e optimal release time constant, 10.9 min -> h
 forms <- list(
-  "Free-DOX" = c(is_free = 1, k5ci = 1),
+  "Free-DOX" = c(is_free = 1, slope_efflux = 1),
   "Stealth (Doxil)" = c(
-    tsl = 0, is_free = 0, rrel_base_tumor = k_rel, rrel_heat = 0,
-    rrel_base_sys = k_rel, rrel_heat_sys = 0, clip = 0.0339, k5ci = 1
+    flag_thermosensitive_liposome = 0, is_free = 0, rrel_base_tumor = k_rel, rrel_heat = 0,
+    rrel_base_sys = k_rel, rrel_heat_sys = 0, clip = 0.0339, slope_efflux = 1
   ),
-  "TSL-i (fast)" = c(k5ci = 1), # model defaults
-  "TSL-i (slow)" = c(rrel_heat = 90, k5ci = 1), # slow TSL-i R = 0.025 1/s = 90 1/h
+  "TSL-i (fast)" = c(slope_efflux = 1), # model defaults
+  "TSL-i (slow)" = c(rrel_heat = 90, slope_efflux = 1), # slow TSL-i R = 0.025 1/s = 90 1/h
   "TSL-e" = c(
-    tsl = 1, is_free = 0, rrel_base_tumor = 0, rrel_heat = 1 / tau_e,
+    flag_thermosensitive_liposome = 1, is_free = 0, rrel_base_tumor = 0, rrel_heat = 1 / tau_e,
     rrel_base_sys = 0, rrel_heat_sys = 1 / tau_e, clip = 0.0339,
-    theat_on = 24, theat_off = 24.5, k5ci = 1
+    theat_on = 24, theat_off = 24.5, slope_efflux = 1
   )
 )
 sims <- lapply(forms, solve_form)

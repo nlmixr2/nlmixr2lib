@@ -38,7 +38,7 @@ exponential, variable binomial and double-gamma absorption models
 (Supplementary Information section 2), they selected a **dual-depot parallel
 first-order absorption model**: fraction `F1` of the dose is absorbed from a
 first depot at rate `ka1` after a lag `Tlag1`, and the remaining `1 - F1` from a
-second depot at rate `ka2` after a lag `Tlag2`. Both depots feed a
+second depot at rate `ka_depot2` after a lag `Tlag2`. Both depots feed a
 two-compartment disposition model with first-order elimination. The final model
 improved the objective function by 187 points over the base model
 (OFV 30082.76 to 29895.08, Supplementary Information section 2).
@@ -76,7 +76,7 @@ pointing at its origin. They are collected here for review.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lka` (ka1) | 4.02 1/h | Table 3, "ka1 (h-1)", RSE 11.4% |
-| `lka2` (ka2) | 4.34 1/h | Table 3, "ka2 (h-1)", RSE 15.6% |
+| `lka_depot2` (ka2) | 4.34 1/h | Table 3, "ka2 (h-1)", RSE 15.6% |
 | `lfdepot` (F1) | 0.51 | Table 3, "F1", RSE 3.7% |
 | `ltlag` (Tlag1) | 0.22 h | Table 3, "Tlag1 (h)", RSE 8.93% |
 | `ltlag2` (Tlag2) | 0.92 h | Table 3, "Tlag2 (h)", RSE 7.63% |
@@ -85,7 +85,7 @@ pointing at its origin. They are collected here for review.
 | `lq` (Q/F) | 1.93 L/h | Table 3, "Q/F (L.h-1)", RSE 4.25% |
 | `lvp` (Vp/F) | 10.22 L | Table 3, "Vp/F (L)", RSE 3.21% |
 | `cov_fed_highfat_ka` | -2.04 | Table 3, "Food_ka1", RSE 8% |
-| `cov_fed_highfat_ka2` | -1.08 | Table 3, "Food_ka2", RSE 19.9% |
+| `cov_fed_highfat_ka_depot2` | -1.08 | Table 3, "Food_ka2", RSE 19.9% |
 | `cov_fed_highfat_tlag` | 0.73 | Table 3, "Food_Tlag1", RSE 18.2% |
 | `cov_wt_vc` | 0.58 | Table 3, "WT_Vc/F", RSE 27.9% |
 | `cov_wt_vp` | 1.15 | Table 3, "WT_Vp/F", RSE 22.5% |
@@ -492,7 +492,7 @@ fed arm (+24%). Each traces to a property of the published model rather than to
 the transcription, and no parameter was adjusted to improve any comparison.
 
 **The 20 mg fed AUC stars are a deliberate feature of the published model.**
-Stepwise covariate modelling retained food only on `ka1`, `ka2` and `Tlag1` --
+Stepwise covariate modelling retained food only on `ka1`, `ka_depot2` and `Tlag1` --
 never on `CL/F` and never on bioavailability -- so the model predicts
 *identical* AUC fasted and fed by construction, whereas the observed 20 mg data
 showed a significant food effect on AUC (p = 0.0021 in Table 2). That the

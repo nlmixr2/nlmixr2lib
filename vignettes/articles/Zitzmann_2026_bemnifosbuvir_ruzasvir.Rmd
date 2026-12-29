@@ -78,10 +78,10 @@ $\varepsilon_s$.
 | $V_0$ | `lrbase` = log(10^6.48) IU/mL | Table 3 (6.48 log10 IU/mL, RSE 0.79%) |
 | $\delta$ | `ldelta` = log(0.269) /day | Table 2, model B24 (0.269); Table 3 rounds to 0.27 |
 | $c$ | `lkel_virus` = log(19.62) /day | Table 3 |
-| $\tau_v$ | `ltau` = log(1.8/24) day | Table 3 (1.8 h) |
+| $\tau_v$ | `ltlag_effect` = log(1.8/24) day | Table 3 (1.8 h) |
 | $\alpha_R$ | `lalpha_r` = log(40), fixed | Table 3; Methods |
-| $\rho$ | `lrho` = log(8.18) /day, fixed | Table 3; Methods |
-| $\mu$ | `lmu` = log(1) /day, fixed | Table 3; Methods |
+| $\rho$ | `lk_assembly_secretion` = log(8.18) /day, fixed | Table 3; Methods |
+| $\mu$ | `lkdeg_vrna` = log(1) /day, fixed | Table 3; Methods |
 | $\varepsilon_\alpha$ F0-F3 / F4 | `logiteps_alpha` = logit(0.9859); `cov_dis_cirrhosis_eps_alpha` = logit(0.9935) - logit(0.9859) | Table 3; Table 2 B24; Table S5 B24 |
 | $\varepsilon_s$ F0-F3 / F4 | `logiteps_s` = logit(0.9978); `cov_dis_cirrhosis_eps_s` = logit(0.9904) - logit(0.9978) | Table 3; Table 2 B24; Table S5 B24 |
 | $\kappa$ | `lkappa` = log(1.705) | Table S5 B24 (1.705); Table 3 rounds to 1.70 |
@@ -157,7 +157,7 @@ phase <- sim_typ |>
   slice(1) |>
   ungroup() |>
   mutate(
-    second_phase_rate = kappa * mu + delta,
+    second_phase_rate = kappa * kdeg_vrna + delta,
     D1_h = log(c1_vl / c2_vl) / (kel_virus - (b_rna + delta)) * 24,
     D2_h = log(c2_vl / c3_vl) / (b_rna + gamma) * 24
   )
@@ -235,7 +235,7 @@ params_ind <- ind |>
     lrbase = log(10^log10V0),
     ldelta = log(delta),
     lkel_virus = log(c),
-    ltau = log(tau),
+    ltlag_effect = log(tlag_effect),
     logiteps_alpha = qlogis(eps_alpha),
     logiteps_s = qlogis(eps_s),
     lkappa = log(kappa),

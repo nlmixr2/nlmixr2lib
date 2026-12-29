@@ -46,7 +46,7 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
     "inhibition"
   )
   paper_specific_parameters <- c(
-    "ki",
+    "ki_atpase",
     "pbsf"
   )
 
@@ -190,8 +190,8 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
     ktr_colon    <- fixed(0.001); label("Colon transit rate constant k5 (1/min)")     # Table 1 k5
 
     # ---- PD: H+/K+-ATPase inhibition (Eqs 21-22) --------------------------
-    kd       <- fixed(0.00246); label("Dissociation rate constant of vonoprazan from H+/K+-ATPase (1/min)") # Methods 'kd was estimated to be 0.00246 min-1' (t1/2 4.7 h)
-    ki       <- fixed(0.035);   label("Unbound concentration at 50% maximal inhibition KI (uM)")           # Methods 'KI value was set to 35 nM'
+    koff       <- fixed(0.00246); label("Dissociation rate constant of vonoprazan from H+/K+-ATPase (1/min)") # Methods 'kd was estimated to be 0.00246 min-1' (t1/2 4.7 h)
+    ki_atpase       <- fixed(0.035);   label("Unbound concentration at 50% maximal inhibition KI (uM)")           # Methods 'KI value was set to 35 nM'
     imax     <- fixed(5.0);     label("Maximal increase in intragastric pH Imax (unitless)")              # Results 'I max was set to 5.0' (human)
     ph_basal <- fixed(2.0);     label("Basal (predose) intragastric pH (unitless)")                       # Results 'basal pH (predose) was assumed to be 2.0'
 
@@ -214,7 +214,7 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
     ka_ileum    <- 2 * peff / r_ileum
 
     # Binding rate constant k = kd / KI (Supplementary Eq 5).
-    kon <- kd / ki
+    kon <- koff / ki_atpase
 
     # ================= Concentrations (mg/mL; blood for the pools) =======
     c_venous   <- venous / v_venous
@@ -302,7 +302,7 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
     # ================= PD: H+/K+-ATPase inhibition (Eq 22) ===============
     # Unbound extravascular stomach concentration in uM drives binding.
     cu_stomach_um <- fu * c_ev_stomach * 1e6 / mw
-    d/dt(inhibition) <- kon * cu_stomach_um * (imax - inhibition) - kd * inhibition
+    d/dt(inhibition) <- kon * cu_stomach_um * (imax - inhibition) - koff * inhibition
 
     # ================= Outputs ===========================================
     Cc <- 1e6 * c_venous / bpr            # venous plasma, ng/mL (supplement Cvenous / Rb)

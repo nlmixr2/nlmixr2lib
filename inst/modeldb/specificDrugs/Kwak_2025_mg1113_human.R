@@ -7,7 +7,7 @@ Kwak_2025_mg1113_human <- function() {
   paper_specific_parameters <- c(
     "kdegm",
     "kdegs",
-    "kloss",
+    "k_loss_depot",
     "mtfpi_b",
     "stfpi_b"
   )
@@ -103,7 +103,7 @@ Kwak_2025_mg1113_human <- function() {
     k_depot_transit1   <- fixed(9.609);      label("Depot-to-transit transfer rate constant (1/day)")               # Kwak 2025 Table 3, Human column; monkey 20.32 scaled by (70/3.5)^-0.25; paper symbol k01
     k_depot_central    <- fixed(4.189e-8);   label("Depot-to-central direct absorption rate constant (1/day)")      # Kwak 2025 Table 3, Human column; scaled from a monkey value judged non-identifiable; paper symbol k02
     k_transit1_central <- fixed(0.1907);     label("Transit-to-central transfer rate constant (1/day)")             # Kwak 2025 Table 3, Human column; monkey 0.4033 scaled by (70/3.5)^-0.25; paper symbol k12
-    kloss              <- fixed(1.489e-7);   label("Loss rate constant of MG1113 at the depot compartment (1/day)")      # Kwak 2025 Table 3, Human column; scaled from a monkey value judged non-identifiable
+    k_loss_depot              <- fixed(1.489e-7);   label("Loss rate constant of MG1113 at the depot compartment (1/day)")      # Kwak 2025 Table 3, Human column; scaled from a monkey value judged non-identifiable
 
     # -- MG1113 elimination (Kwak 2025 Table 3, Human column) --
     lkel   <- fixed(log(0.2148)); label("First-order elimination rate constant of MG1113 from the central compartment (1/day)")  # Kwak 2025 Table 3, Human column; monkey 0.4543 scaled by (70/3.5)^-0.25
@@ -141,7 +141,7 @@ Kwak_2025_mg1113_human <- function() {
     cper  <- peripheral1 / vp
 
     # 4. ODE system
-    d/dt(depot)       <- -(k_depot_transit1 + k_depot_central + kloss) * depot
+    d/dt(depot)       <- -(k_depot_transit1 + k_depot_central + k_loss_depot) * depot
     d/dt(transit1)    <- k_depot_transit1 * depot - k_transit1_central * transit1
 
     d/dt(central)     <- k_depot_central * depot +

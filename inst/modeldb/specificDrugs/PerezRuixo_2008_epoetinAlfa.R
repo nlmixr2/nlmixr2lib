@@ -219,7 +219,7 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     lt_precursor_lifespan   <- log(118);    label("Mean lifespan of precursor cells Tp (h)")                        # Table II Model D, Original dataset
     lsc50 <- log(7.61);   label("EPO concentration for 50% of max progenitor production SC50 (IU/L)")  # Table II Model D, Original dataset
     lec50 <- log(56.3);   label("EPO concentration for 50% of max signal EC50 (IU/L)")            # Table II Model D, Original dataset
-    ltau  <- log(4.89);   label("Signal transduction transit time tau (h)")                       # Table II Model D, Original dataset
+    lmtt_signal_transit  <- log(4.89);   label("Signal transduction transit time tau (h)")                       # Table II Model D, Original dataset
 
     # =================================================================
     # PD IIVs (Perez-Ruixo 2008 Table II Model D, IIV (omega) [%] block,
@@ -281,7 +281,7 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     t_precursor_lifespan   <- exp(lt_precursor_lifespan   + etalt_precursor_lifespan)
     sc50 <- exp(lsc50 + etalsc50)
     ec50 <- exp(lec50)
-    tau  <- exp(ltau)
+    mtt_signal_transit  <- exp(lmtt_signal_transit)
 
     # ---------------------------------------------------------------
     # 2. Derived structural quantities
@@ -314,7 +314,7 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     # Per-compartment first-order transfer rates.
     k_p      <- np / t_precursor_lifespan           # precursor age transfer (h^-1)
     k_r      <- nr / tr           # baseline reticulocyte age transfer (h^-1)
-    rate_sig <- 1 / tau           # signal transit rate (h^-1)
+    rate_sig <- 1 / mtt_signal_transit           # signal transit rate (h^-1)
 
     # ---------------------------------------------------------------
     # 3. PK ODEs (Perez-Ruixo 2008 eqs 1-3). Two-compartment with linear

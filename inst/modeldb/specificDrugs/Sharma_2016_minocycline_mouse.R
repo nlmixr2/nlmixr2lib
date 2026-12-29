@@ -96,7 +96,7 @@ Sharma_2016_minocycline_mouse <- function() {
     label("Transfer rate constant from the central amount to the effect compartment K12 (1/h)")
     # Table 4, 'K12/K21' Minocycline = 1.08e-5 / 1.49e-3; time unit not printed, read as 1/h (the PK time unit)
 
-    lke1 <- log(1.49e-3)
+    lk_effect_central <- log(1.49e-3)
     label("Transfer rate constant from the effect compartment back to central K21 (1/h)")
     # Table 4, 'K12/K21' Minocycline = 1.08e-5 / 1.49e-3
 
@@ -139,7 +139,7 @@ Sharma_2016_minocycline_mouse <- function() {
     vc <- exp(lvc + etalvc)
     kel <- cl / vc
     k1e <- exp(lk1e)
-    ke1 <- exp(lke1)
+    k_effect_central <- exp(lk_effect_central)
     ec50 <- exp(lec50)
     emax <- exp(lemax)
     # Methods: Vf proportional to the central volume of distribution
@@ -149,8 +149,8 @@ Sharma_2016_minocycline_mouse <- function() {
     # central, so K12 also removes drug from central (negligible here,
     # K12 / kel = 4.5e-5).
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - kel * central - k1e * central + ke1 * effect
-    d/dt(effect) <- k1e * central - ke1 * effect
+    d/dt(central) <- ka * depot - kel * central - k1e * central + k_effect_central * effect
+    d/dt(effect) <- k1e * central - k_effect_central * effect
 
     Cc <- central / vc
 

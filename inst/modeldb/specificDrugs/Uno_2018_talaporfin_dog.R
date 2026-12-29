@@ -19,7 +19,7 @@ Uno_2018_talaporfin_dog <- function() {
     "PMCID:PMC6466385."
   )
   vignette <- "Uno_2018_talaporfin_dog"
-  paper_specific_parameters <- c("lk32", "rmyo")
+  paper_specific_parameters <- c("lk_peripheral2_peripheral1", "rmyo")
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
 
   covariateData <- list()
@@ -72,8 +72,8 @@ Uno_2018_talaporfin_dog <- function() {
     lkel <- log(1.18); label("Plasma elimination rate constant k10 (1/h)")  # Fig. 5 plot panel: k10 = 1.18 h^-1
     lk12 <- log(4.37); label("Plasma-to-interstitial-space transfer rate constant k12 (1/h)")  # Fig. 5 plot panel: k12 = 4.37 h^-1
     lk21 <- log(7.85); label("Interstitial-space-to-plasma transfer rate constant k21 (1/h)")  # Fig. 5 plot panel: k21 = 7.85 h^-1
-    lk23 <- log(6.41); label("Interstitial-space-to-cell transfer rate constant k23 (1/h)")  # Fig. 5 plot panel: k23 = 6.41 h^-1
-    lk32 <- log(0.75); label("Cell-to-interstitial-space transfer rate constant k32 (1/h)")  # Fig. 5 plot panel: k32 = 0.75 h^-1
+    lk_peripheral1_peripheral2 <- log(6.41); label("Interstitial-space-to-cell transfer rate constant k23 (1/h)")  # Fig. 5 plot panel: k23 = 6.41 h^-1
+    lk_peripheral2_peripheral1 <- log(0.75); label("Cell-to-interstitial-space transfer rate constant k32 (1/h)")  # Fig. 5 plot panel: k32 = 0.75 h^-1
 
     # Compartment volumes (held constant during optimization, Sections 2.3 & 3.1, Fig. 4)
     lvc  <- fixed(log(394)); label("Plasma compartment volume V1 (mL)")  # Section 3.1 & Fig. 4: V1 = 394 mL (7.7% blood vol of 9.3 kg x 55% plasma)
@@ -94,8 +94,8 @@ Uno_2018_talaporfin_dog <- function() {
     kel <- exp(lkel)
     k12 <- exp(lk12)
     k21 <- exp(lk21)
-    k23 <- exp(lk23)
-    k32 <- exp(lk32)
+    k_peripheral1_peripheral2 <- exp(lk_peripheral1_peripheral2)
+    k_peripheral2_peripheral1 <- exp(lk_peripheral2_peripheral1)
     vc  <- exp(lvc)
     vp  <- exp(lvp)
     vp2 <- exp(lvp2)
@@ -103,8 +103,8 @@ Uno_2018_talaporfin_dog <- function() {
     # 2. Catenary 3-compartment mass-balance ODEs (Eqs. 2-4, Fig. 3 & Fig. 4)
     # States are amounts in ug: central = V1*C1, peripheral1 = V2*C2, peripheral2 = V3*C3
     d/dt(central)     <- -(kel + k12) * central + k21 * peripheral1
-    d/dt(peripheral1) <- k12 * central - (k21 + k23) * peripheral1 + k32 * peripheral2
-    d/dt(peripheral2) <- k23 * peripheral1 - k32 * peripheral2
+    d/dt(peripheral1) <- k12 * central - (k21 + k_peripheral1_peripheral2) * peripheral1 + k_peripheral2_peripheral1 * peripheral2
+    d/dt(peripheral2) <- k_peripheral1_peripheral2 * peripheral1 - k_peripheral2_peripheral1 * peripheral2
 
     # 3. Compartment concentrations (ug/mL) and myocardial observables (Eqs. 1, 5-7)
     Cc    <- central / vc

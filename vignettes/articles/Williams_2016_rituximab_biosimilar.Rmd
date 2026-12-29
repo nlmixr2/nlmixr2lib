@@ -95,7 +95,7 @@ condensed reference -- the model file is the authoritative record.
 |-------|-----------|-------|--------|
 | DAS28cfb | `lpmax` = 1.08 (transformed 2.95 DAS28) | Estimate 1.08, SE 0.0603 | Supp Table S1, With Baseline Covariates column, "PMAX" row |
 | DAS28cfb | `lemax` = -0.0579 (transformed 0.944 Frac) | Estimate -0.0579, SE 0.107 | Supp Table S1, "Emax" row |
-| DAS28cfb | `lthalfrec` = 0.466 (kp half-life 1.59 weeks) | Estimate 0.466, SE 0.238 | Supp Table S1, "Onset (kp)" row |
+| DAS28cfb | `lthalf_onset_placebo` = 0.466 (kp half-life 1.59 weeks) | Estimate 0.466, SE 0.238 | Supp Table S1, "Onset (kp)" row |
 | DAS28cfb | `lec50` = 2.20 (EC50 9.05 ug/mL) | Estimate 2.20, SE 0.798 | Supp Table S1, "EC50" row |
 | DAS28cfb | Correlated IIV block (etalpmax, etalemax) | 32.5 %CV, 31.4 %CV, rho = -0.301 | Supp Table S1, Var(eta1), Var(eta2), rho(eta1,eta2) rows |
 | DAS28cfb | `etaCS` (subject-level additive) | SD 0.475 DAS28 | Supp Table S1, "SD(eta3)" row |

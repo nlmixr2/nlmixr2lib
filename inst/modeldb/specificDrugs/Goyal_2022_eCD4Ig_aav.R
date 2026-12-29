@@ -43,7 +43,7 @@ Goyal_2022_eCD4Ig_aav <- function() {
   paper_specific_compartments <- c("vaav", "iaav", "ada", "nk")
 
   paper_specific_parameters <- c(
-    "b50",
+    "km_ada_elimination",
     "rd",
     "lambdad",
     "betaAAV",
@@ -54,7 +54,7 @@ Goyal_2022_eCD4Ig_aav <- function() {
     "n50",
     "ktb",
     "kbd",
-    "cb",
+    "kel",
     "cd",
     "dAAV",
     "deltaAAV",
@@ -108,13 +108,13 @@ Goyal_2022_eCD4Ig_aav <- function() {
     # --- Estimated parameters: medians of the 8 fits (Table S11) ---
     kbt <- fixed(156.3)
     label("Blood-to-tissue transfer rate kbt (1/day)") # Table S11 median: kbt = 156.3
-    b50 <- fixed(1.6)
+    km_ada_elimination <- fixed(1.6)
     label("eCD4Ig concentration for half-maximal ADA-mediated clearance b50 (ug/mL)") # Table S11 median: b50 = 1.6
     rd <- fixed(311.15)
     label("Maximum ADA production rate rd (not stated)") # Table S11 median: rd = 311.15
     lambdad <- fixed(9.1)
     label("Basal ADA production rate lambdad (not stated)") # Table S11 median: lambda_d = 9.1
-    tau <- fixed(17.3)
+    tlag_ada <- fixed(17.3)
     label("Delay before ADA induction/exhaustion tau (day)") # Table S11 median: tau = 17.3
     ec50_ada_feedback <- fixed(33.55)
     label("eCD4Ig concentration for half-maximal ADA-production feedback d50 (ug/mL)") # Table S11 median: d50 = 33.55
@@ -140,7 +140,7 @@ Goyal_2022_eCD4Ig_aav <- function() {
     label("Maximum ADA-mediated eCD4Ig clearance rate kbd (1/day)") # Table S11: kbd = 0.07 (all animals)
 
     # --- Fixed constants (Table S10 / S11 captions) ---
-    cb <- fixed(0.37)
+    kel <- fixed(0.37)
     label("eCD4Ig blood clearance rate cb (1/day)") # Table S11 caption: c_b = 0.37 (fixed from step 1)
     cd <- fixed(0.0495)
     label("ADA clearance rate cd (1/day)") # Table S11 caption: c_d = 0.0495 (fixed)
@@ -166,14 +166,14 @@ Goyal_2022_eCD4Ig_aav <- function() {
   model({
     fb <- 60 * WT
 
-    rt <- rd * (t >= tau)
-    st <- kexhaustion_ada * (t >= tau)
+    rt <- rd * (t >= tlag_ada)
+    st <- kexhaustion_ada * (t >= tlag_ada)
 
     d/dt(vaav) <- -betaAAV * vaav * TAAV - dAAV * vaav
     d/dt(iaav) <- betaAAV * vaav * TAAV - deltaAAV * iaav - deltaN * nk * iaav
     d/dt(central) <- pAAV * iaav - kbt * central + ktb * peripheral1 -
-      kbd * central * ada / (1 + central / (b50 * fb)) -
-      cb * central
+      kbd * central * ada / (1 + central / (km_ada_elimination * fb)) -
+      kel * central
     d/dt(peripheral1) <- kbt * central - ktb * peripheral1
     d/dt(ada) <- lambdad + rt * central / (ec50_ada_feedback * fb + central) -
       st * central / (e50 * fb + central) - cd * ada

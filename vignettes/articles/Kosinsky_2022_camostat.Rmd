@@ -26,7 +26,7 @@ The paper contributes two packaged models:
 
 * **`Kosinsky_2022_camostat_invitro`** -- the in-vitro PD model fit to cell-free
   recombinant TMPRSS2 activity and SARS-2-S pseudovirus entry (Hoffmann et al.
-  2020 data). It estimates the inhibition constant `ki`, the half-maximal
+  2020 data). It estimates the inhibition constant `ki_inact_tmprss2`, the half-maximal
   activity `ki50`, and the Hill coefficient.
 * **`Kosinsky_2022_camostat_pkpd`** -- the in-vivo semi-mechanistic PK/PD model:
   one-compartment FOY-251 PK driving a TMPRSS2 covalent-inhibition turnover
@@ -73,7 +73,7 @@ In-vivo PK/PD model (`Kosinsky_2022_camostat_pkpd`):
 | `lvc` (Vd)           | 22.36 L    | Table 1 (RSE 7.07%) |
 | `lkel` (kel)         | 1.22 1/h   | Table 1 (RSE 4.70%) |
 | `propSd`             | 0.14       | Table 1 (RSE 17.3%) |
-| `lki` (ki)           | 45638.51 nM | Table 2 (RSE 7.46%) |
+| `lki_inact_tmprss2` (ki)           | 45638.51 nM | Table 2 (RSE 7.46%) |
 | `kcat` (fixed)       | 400 1/h    | Table 2 (fixed) |
 | `kdis` (fixed)       | 0.049 1/h  | Table 2 (fixed; 14 h complex half-life) |
 | `kdeg` (fixed)       | 0.0575 1/h | Methods = log(2)/12 h (assumed enzyme half-life) |
@@ -83,7 +83,7 @@ In-vivo PK/PD model (`Kosinsky_2022_camostat_pkpd`):
 | `d/dt(target)`, `d/dt(complex)` | n/a | Equation 5 |
 | `viralentry` (Hill)  | n/a        | Equation 4 |
 
-In-vitro model (`Kosinsky_2022_camostat_invitro`): the same `ki` (estimated),
+In-vitro model (`Kosinsky_2022_camostat_invitro`): the same `ki_inact_tmprss2` (estimated),
 `kcat`/`kdis` (fixed), `ki50`, and `hill`, with additive residual error
 `addSd_tmprss2` = 0.0346 (Table 2 a1 = 3.46%) and `addSd_viralentry` = 0.0758
 (Table 2 a2 = 7.58%); in-vitro ODEs are Equation 3 and the viral-entry link is
@@ -351,7 +351,7 @@ thalf
   `kdeg` = 0.0575 1/h was computed by the authors from an assumed 12 h enzyme
   half-life (no literature estimate was available); `ksynt` = `kdeg` follows
   from the baseline activity being 1 (Equation 5).
-- **PD parameters shared across the two models.** `ki`, `kcat`, `kdis`,
+- **PD parameters shared across the two models.** `ki_inact_tmprss2`, `kcat`, `kdis`,
   `ki50`, and `hill` were estimated (or fixed) in the in-vitro model and reused
   as fixed inputs in the in-vivo PK/PD model, exactly as the authors did.
 - **No between-subject variability.** The model was fit to digitised literature

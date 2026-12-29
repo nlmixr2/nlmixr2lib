@@ -65,11 +65,11 @@ table below collects the structure.
 | `konI`, `koffI` (1HE:T-DM1) | 0.89, 0.04 | Table 2 (Bordeau 2021) |
 | `konA`, `koffA` (trastuzumab:HER2) | 2.6, 1.3 | Table 2 (Bostrom 2011) |
 | `konD`, `koffD`, `tub` (DM1:tubulin) | 0.018, 0.55, 14750 | Table 2 (Shah 2012; Goldmacher 2015) |
-| `kloss`, `kint`, `rbase_target` | 0.14, 0.049, 2075 | Table 2 |
+| `k_efflux_dm1`, `kint`, `rbase_target` | 0.14, 0.049, 2075 | Table 2 |
 | `kgex`, `kkill_max`, `km`, `killmin` | 3e-3, 0.014, 800, 120 | Table 2 (Menezes 2020) |
 | `hct`, `fvol_tumor_void` | 0.45, 0.24 | Table 2 |
 | layer volumes `v_tumor_layer_a..vle`, surfaces `saa..sad`, `w`, `vsa` | Table 1 | Table 1 |
-| `dmab`, `dinh`, `p1`, `p2` | 4.7e-4, 5.1e-2, 1.0e-3, 1.7e-3 | Tables 1-2 |
+| `dmab`, `dinh`, `perm_vascular_mab`, `perm_vascular_1he` | 4.7e-4, 5.1e-2, 1.0e-3, 1.7e-3 | Tables 1-2 |
 | `tv0_mm3` (initial tumor volume) | 250 | Methods / Figure 7 |
 
 # Dosing helper

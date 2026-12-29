@@ -80,7 +80,7 @@ collects the same provenance for review.
 | `lvc` (simvastatin V4/F) | log(199 L) | Jin 2014 Table III |
 | `lvp` (simvastatin V5/F) | log(2710 L) | Jin 2014 Table III |
 | `lq` (simvastatin Q/F) | log(199 L/h) | Jin 2014 Table III |
-| `lka1`, `lka2`, `lka3` | log(0.00126, 0.964, 0.179 1/h) | Jin 2014 Table III |
+| `lka_depot1`, `lka_depot2`, `lka_depot3` | log(0.00126, 0.964, 0.179 1/h) | Jin 2014 Table III |
 | `lba1`, `lba2` | log(0.636, 0.662) | Jin 2014 Table III (see Errata) |
 | `llag2`, `llag3d` | log(0.142, 0.787 h) | Jin 2014 Table III |
 | `ldur1`, `ld2`, `ldur3` | log(0.102, 0.502, 1.38 h) | Jin 2014 Table III |

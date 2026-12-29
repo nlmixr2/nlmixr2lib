@@ -26,7 +26,7 @@ Frohlich_2018_mRNA_translation <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lt0")
+  paper_specific_parameters <- c("ltlag_mrna")
 
   compartmentData <- list(
     mrna = list(analyte = "mRNA", units = NA_character_, specimen = "not applicable", verified = FALSE),
@@ -68,7 +68,7 @@ Frohlich_2018_mRNA_translation <- function() {
     lkdeg_egfp     <- log(0.03031);    label("eGFP protein degradation rate (1/h)")                          # results_ribo.mat M_pbeta:  log10 = -1.5184
     lkdeg_d2egfp   <- log(0.10546);    label("d2eGFP protein degradation rate (1/h)")                        # results_ribo.mat M_pbetad2: log10 = -0.9769
     lk2_m0_scale   <- log(6.198e8);    label("Translation rate x m0 x fluorescence scale; a.u./(h * complex_normunit) (not stated)")  # results_ribo.mat M_k2_m0_scale: log10 = 8.7923
-    lt0            <- log(0.87294);    label("Effective transfection-onset time; after start of imaging (h)") # results_ribo.mat M_t0:     log10 = -0.0590
+    ltlag_mrna            <- log(0.87294);    label("Effective transfection-onset time; after start of imaging (h)") # results_ribo.mat M_t0:     log10 = -0.0590
     loffset        <- log(8.1489);     label("Fluorescence background offset (unitless)")                        # results_ribo.mat M_offset: log10 =  0.9111
     lk1_m0         <- log(2010.07);    label("Ribosome-mRNA binding rate constant x m0; 1/(h * ribosome_normunit) (not stated)")  # results_ribo.mat M_k1_m0:  log10 = 3.3032
     lfracr0_m0     <- log(6.235e-7);   label("Initial free-ribosome concentration / m0 ratio; ribosome_normunit (unitless)")     # results_ribo.mat M_frac_R0_m0: log10 = -6.2052
@@ -83,7 +83,7 @@ Frohlich_2018_mRNA_translation <- function() {
     etalkdeg_egfp    ~ 5.30190 * 0.21267   # exp(-1.5480) = 0.21267 -> 1.1276
     etalkdeg_d2egfp  ~ 5.30190 * 0.06133   # exp(-2.7914) = 0.06133 -> 0.3252
     etalk2_m0_scale  ~ 5.30190 * 0.14599   # exp(-1.9242) = 0.14599 -> 0.7741
-    etalt0           ~ 5.30190 * 0.02848   # exp(-3.5587) = 0.02848 -> 0.1510
+    etaltlag_mrna           ~ 5.30190 * 0.02848   # exp(-3.5587) = 0.02848 -> 0.1510
     etalk1_m0        ~ 5.30190 * 10.5161   # exp( 2.3529) = 10.5161 -> 55.7556
     etalfracr0_m0    ~ 5.30190 * 0.01972   # exp(-3.9263) = 0.01972 -> 0.1045
     etalk2           ~ 5.30190 * 0.29135   # exp(-1.2332) = 0.29135 -> 1.5446
@@ -111,7 +111,7 @@ Frohlich_2018_mRNA_translation <- function() {
                    etalkdeg_egfp * (1 - STUDY_d2eGFP) + etalkdeg_d2egfp  * STUDY_d2eGFP
     kdeg_gfp    <- exp(lkdeg_gfp_i)
     k2_m0_scale <- exp(lk2_m0_scale + etalk2_m0_scale)
-    t0          <- exp(lt0          + etalt0)
+    tlag_mrna          <- exp(ltlag_mrna          + etaltlag_mrna)
     offset      <- exp(loffset)
     k1_m0       <- exp(lk1_m0       + etalk1_m0)
     fracr0_m0   <- exp(lfracr0_m0   + etalfracr0_m0)
@@ -136,7 +136,7 @@ Frohlich_2018_mRNA_translation <- function() {
     # i.e. mrna jumps by 1 at t = t0 in the normalised model). Encoded as a
     # dosing event of amount 1 to the 'mrna' compartment in the source data;
     # the per-cell onset time t0 is realised via alag(mrna) = t0.
-    alag(mrna) <- t0
+    alag(mrna) <- tlag_mrna
 
     # Observable: log fluorescence intensity (paper: y = log(scale * GFP + offset);
     # in the identifiable transformed model the scale factor is absorbed into

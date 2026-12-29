@@ -46,7 +46,7 @@ Gupta_2025_erenumab_rat <- function() {
   )
   paper_specific_parameters <- c(
     "beta_md",
-    "delta_nd"
+    "emax_activation_nd"
   )
 
   # Study-specific variance terms: Gupta 2025 estimated IIV on Vd/F and the
@@ -171,7 +171,7 @@ Gupta_2025_erenumab_rat <- function() {
     # --- Immune-cell model: literature values (Table 2 part C, Table S1), fixed ---
     beta_nd <- fixed(0.0924); label("Death rate of naive dendritic cells (1/day)") # Table 2 C 'betaND 0.0924'
     nd0 <- fixed(3700); label("Initial number of naive dendritic cells (cells/uL)") # Table 2 C 'ND0 3700'
-    delta_nd <- fixed(1.5); label("Maximum activation rate of naive dendritic cells (1/day)") # Table 2 C 'deltaND 1.5'
+    emax_activation_nd <- fixed(1.5); label("Maximum activation rate of naive dendritic cells (1/day)") # Table 2 C 'deltaND 1.5'
     ec50 <- fixed(9.85); label("Erenumab monomer concentration for half-maximal naive DC activation (ug/mL)") # Table 2 C 'EC50monomer 9.85'
     beta_md <- fixed(0.2310); label("Death rate of mature dendritic cells (1/day)") # Table 2 C 'betaMD 0.2310'
     nthlp0 <- fixed(723); label("Initial number of naive CD4+ T-helper cells (cells/uL)") # Table 2 C 'NThlp,0 723'
@@ -285,7 +285,7 @@ Gupta_2025_erenumab_rat <- function() {
 
     # Fraction of mature DCs available to co-operate with T cells (Equation 9).
     D <- MD / (MD + NThlp + AThlp + NTreg + ATreg)
-    act_nd <- delta_nd * Cc / (ec50_ind + Cc)
+    act_nd <- emax_activation_nd * Cc / (ec50_ind + Cc)
 
     # 8. ODE system.
     d/dt(depot) <- -ka * depot

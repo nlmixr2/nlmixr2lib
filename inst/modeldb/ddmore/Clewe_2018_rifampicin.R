@@ -17,7 +17,7 @@ Clewe_2018_rifampicin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("kfn")
+  paper_specific_parameters <- c("k_fbugs_nbugs")
 
   compartmentData <- list(
     Fbugs = list(
@@ -110,12 +110,12 @@ Clewe_2018_rifampicin <- function() {
     # GPDI interaction parameters were fit on the combination data.
     kgrow      <- fixed(0.796)        ; label("Exponential growth-rate constant kG of the F (fast-multiplying) subpopulation (1/day)")          # .mod $THETA(1) FIX
     kfslin  <- fixed(0.166 / 100)  ; label("Time-dependent F-to-S transfer-rate slope kFSLIN; KFS = kfslin * t (1/day^2)")                   # .mod $THETA(2)/100 FIX
-    kfn     <- fixed(0.897 / 1e6)  ; label("First-order F-to-N transfer rate kFN (1/day)")                                                    # .mod $THETA(3)/1e6 FIX
+    k_fbugs_nbugs     <- fixed(0.897 / 1e6)  ; label("First-order F-to-N transfer rate kFN (1/day)")                                                    # .mod $THETA(3)/1e6 FIX
     ksf     <- fixed(0.145 / 10)   ; label("First-order S-to-F transfer rate kSF (1/day)")                                                    # .mod $THETA(4)/10 FIX
     ksn     <- fixed(0.186)        ; label("First-order S-to-N transfer rate kSN (1/day)")                                                    # .mod $THETA(5) FIX
     kns     <- fixed(0.123 / 100)  ; label("First-order N-to-S transfer rate kNS (1/day)")                                                    # .mod $THETA(6)/100 FIX
     f0      <- fixed(209 * 1000)   ; label("Initial F (fast-multiplying) bacterial number F0 (CFU/mL)")                                     # .mod $THETA(7)*1000 FIX
-    s0      <- fixed(324 * 1000)   ; label("Initial S (slow-multiplying) bacterial number S0 (CFU/mL)")                                     # .mod $THETA(8)*1000 FIX
+    rbase_sbugs      <- fixed(324 * 1000)   ; label("Initial S (slow-multiplying) bacterial number S0 (CFU/mL)")                                     # .mod $THETA(8)*1000 FIX
 
     # ---- CONMED_INH_CC (H) exposure-response (FIXED from mono-data fit) ----
     hfdemax <- fixed(22.2209)      ; label("CONMED_INH_CC Emax on Fbugs; FD; 1/h-equivalent killing-rate scalar inside the Bliss combination (1/h)")        # .mod $THETA(9) FIX
@@ -295,14 +295,14 @@ Clewe_2018_rifampicin <- function() {
     # are unchanged.
     # ====================================================================
     Fbugs(0) <- f0
-    Sbugs(0) <- s0
+    Sbugs(0) <- rbase_sbugs
     Nbugs(0) <- 1e-5         # .mod $PK A_0(3) = 0.00001
     aron(0)  <- 0            # .mod $PK A_0(5) = 0
     aroff(0) <- 1            # .mod $PK A_0(6) = 1
 
-    d/dt(Fbugs) <- Fbugs * fg * growthfunc + ksf * Sbugs - kfs * Fbugs - kfn * Fbugs - fd * Fbugs
+    d/dt(Fbugs) <- Fbugs * fg * growthfunc + ksf * Sbugs - kfs * Fbugs - k_fbugs_nbugs * Fbugs - fd * Fbugs
     d/dt(Sbugs) <- kfs * Fbugs + kns * Nbugs - ksn * Sbugs - ksf * Sbugs - sd * Sbugs
-    d/dt(Nbugs) <- ksn * Sbugs + kfn * Fbugs - kns * Nbugs - nd * Nbugs
+    d/dt(Nbugs) <- ksn * Sbugs + k_fbugs_nbugs * Fbugs - kns * Nbugs - nd * Nbugs
     d/dt(aron)  <- k_resistance_on * aroff * CONMED_INH_CC - k_resistance_off * aron
     d/dt(aroff) <- k_resistance_off * aron - k_resistance_on * aroff * CONMED_INH_CC
 

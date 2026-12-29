@@ -7,7 +7,7 @@ LoPresti_2022_zoledronicAcid_model2_pulse <- function() {
     "lkeff_medium",
     "keff_intracellular",
     "lrho_zy",
-    "kxg",
+    "kdeg_ipp_irreducible",
     "lkxgu",
     "lkbuz",
     "lkubg",
@@ -63,7 +63,7 @@ LoPresti_2022_zoledronicAcid_model2_pulse <- function() {
     lrho_zy <- log(14.91); label("Conversion factor from medium ZA concentration to intracellular ZA content rhoZY (pmol/mg/uM)") # Table 2: rhoZY = 14.91 pmol/mgprot/uM
 
     # IPP antigen dynamics sub-model: Lo Presti 2022 Table 3, Model 2 'Pulse' column
-    kxg <- 0; label("Irreducible IPP elimination rate constant at zero unbound enzyme kXG (1/h)") # Table 3: kXG = 0 /h (estimated at zero)
+    kdeg_ipp_irreducible <- 0; label("Irreducible IPP elimination rate constant at zero unbound enzyme kXG (1/h)") # Table 3: kXG = 0 /h (estimated at zero)
     lkxgu <- log(0.224); label("IPP elimination rate constant per percent of unbound FPPS kXGU (1/h/%)") # Table 3: kXGU = 0.224 /h/% (kXGtot = 22.44 /h implies 0.2244)
     lrbase <- log(0.988); label("Drug-free baseline intracellular IPP G0 (pmol/mg)") # Table 3: G0 = 0.988 pmol/mgprot
     lkbuz <- log(0.150); label("Second-order rate constant of FPPS complex formation from intracellular ZA and unbound enzyme kBUZ (mg/pmol/h)") # Table 3: kBUZ = 0.150 /h/(pmol/mgprot)
@@ -88,7 +88,7 @@ LoPresti_2022_zoledronicAcid_model2_pulse <- function() {
     # Section 2.2: kG = (kXGU * U(t0) + kXG) * G0 = kXGtot * G0, the production
     # rate that holds IPP at G0 with all enzyme unbound (Table 3: kXGtot =
     # 22.44 /h, kG = 22.18 pmol/mgprot/h).
-    kxgtot <- kxgu * fpps_total + kxg
+    kxgtot <- kxgu * fpps_total + kdeg_ipp_irreducible
     kin <- kxgtot * rbase
 
     # Eq 1 and Eq 2. The chi_pulse * delta(t - t*) * (Y - Y*+) term of Eq 1
@@ -108,7 +108,7 @@ LoPresti_2022_zoledronicAcid_model2_pulse <- function() {
       kubg * exp(-lambda_ubg * ipp) * fpps_bound
 
     # Eq 6
-    d/dt(ipp) <- kin - (kxgu * fpps_unbound + kxg) * ipp
+    d/dt(ipp) <- kin - (kxgu * fpps_unbound + kdeg_ipp_irreducible) * ipp
     ipp(0) <- rbase
   })
 }

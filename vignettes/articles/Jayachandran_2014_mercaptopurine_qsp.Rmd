@@ -81,12 +81,12 @@ The table below collects the structural equations and parameters in one place.
 | `km_memp` (pmol) | 3.28e5 | Table 1 (Km) |
 | `kte` (1/day) | 0.0714 | Table 1 |
 | `kme` (1/day) | 0.06 | Table 1 |
-| `e`, `emax` (U/mL) | 13, 26 | Table 1 |
-| `vpt`, `vpm` | 1, 1 | Table 1 (unit-consistency factors) |
+| `activity_tpmt`, `emax` (U/mL) | 13, 26 | Table 1 |
+| `stoich_central_rbc_tgn`, `vpm` | 1, 1 | Table 1 (unit-consistency factors) |
 | Leukopoiesis ODEs | Eqn. 4 | p. 7 |
 | Leukocyte feedback `kpl(L)` | Eqn. 5 | p. 7 |
 | Leukocyte drug effect `ELdrug` | Eqn. 6 | p. 7 |
-| `kpl_max`, `rho`, `gammal` | 0.3287, 8.2e9, 0.4368 | Table 2 |
+| `kpl_max`, `ic50_circ_wbc`, `gammal` | 0.3287, 8.2e9, 0.4368 | Table 2 |
 | `ELmax`, `ECL50` | 0.0782, 84 | Table 2 |
 | `ktl`, `kdl` | 0.1207, 0.5346 | Table 2 |
 | Erythropoiesis / MCV ODEs | Eqn. 7 | p. 8 |
@@ -94,7 +94,7 @@ The table below collects the structural equations and parameters in one place.
 | Erythroid drug effect `ERdrug` | Eqn. 9 | p. 9 |
 | `kpr_max`, `psi`, `gammar` | 1.4, 4.02e11, 0.1 | Table 3 |
 | `ERmax`, `ECR50` | 0.0022, 82.2 | Table 3 |
-| `ktr`, `kdr`, `alpha`, `M0` | 0.702, 0.0085, 0.055, 85 | Table 3 |
+| `ktr`, `kdeg_erythrocytes`, `alpha`, `rbase_mcv` | 0.702, 0.0085, 0.055, 85 | Table 3 |
 | leukocyte unit conversion `conv_wbc` (kg/L) | 15.5 | Results 3.1.2 |
 
 **Units table (ODE dimensional check).** 6-MP amounts (`depot`, `central`) are
@@ -190,14 +190,14 @@ average-patient values.
 # TPMT pharmacogenomics shifts the active-metabolite exposure (Figure 12)
 
 Patients with lower TPMT activity methylate less 6-MP, so a larger fraction
-reaches the active 6-TGN pathway. Lowering `e` (actual TPMT activity) raises the
+reaches the active 6-TGN pathway. Lowering `activity_tpmt` (actual TPMT activity) raises the
 6-TGN plateau, which is the mechanistic basis for the paper's TPMT-guided dose
 reduction.
 
 ```{r tpmt}
 tpmt_levels <- c(low = 6.5, median = 13, high = 19.5)
 tgn_by_tpmt <- sapply(tpmt_levels, function(ei) {
-  m2 <- rxode2::rxSolve(mod, ev, params = c(e = ei), returnType = "data.frame")
+  m2 <- rxode2::rxSolve(mod, ev, params = c(activity_tpmt = ei), returnType = "data.frame")
   m2$tgn[nrow(m2)]
 })
 tgn_by_tpmt

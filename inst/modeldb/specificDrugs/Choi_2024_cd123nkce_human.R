@@ -26,7 +26,7 @@ Choi_2024_cd123nkce_human <- function() {
     "nkcell_central",
     "cd123cell_central"
   )
-  paper_specific_parameters <- c("tcmax")
+  paper_specific_parameters <- c("popmax")
 
   compartmentData <- list(
     central = list(analyte = "CD123-NKCE", units = "nmol/kg", specimen = "plasma", verified = TRUE),
@@ -135,7 +135,7 @@ Choi_2024_cd123nkce_human <- function() {
     # CD123+ AML cell growth (Table 1 AML)
     lkgrow <- fixed(log(0.0288))
     label("First-order growth rate constant of CD123+ AML cells (1/h)") # Table 1 AML: kg = 0.0288 (footnote i: doubling time 24 h)
-    tcmax <- fixed(3252)
+    popmax <- fixed(3252)
     label("Maximum capacity of CD123+ cells in blood (cells/uL)") # Table 1 AML: TCmax = 3252 (footnote q: 95% above baseline)
 
     # NK-cell redistribution (Table 1 AML)
@@ -217,7 +217,7 @@ Choi_2024_cd123nkce_human <- function() {
     kkill <- kmax * synapse^hill / (ec50^hill + synapse^hill)
 
     # CD123+ AML cells: logistic growth to TCmax minus synapse killing (Table S2 'ddt_TA')
-    d/dt(cd123cell_central) <- kgrow * cd123cell_central * (1 - cd123cell_central / tcmax) -
+    d/dt(cd123cell_central) <- kgrow * cd123cell_central * (1 - cd123cell_central / popmax) -
       kkill * cd123cell_central
     cd123cell_central(0) <- rbase_cd123
 

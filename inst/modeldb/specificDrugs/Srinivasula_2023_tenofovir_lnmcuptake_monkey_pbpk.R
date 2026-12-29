@@ -35,7 +35,7 @@ Srinivasula_2023_tenofovir_lnmcuptake_monkey_pbpk <- function() {
   covariateData <- list()
 
   paper_specific_parameters <- c(
-    "kslope",
+    "k_transition_art",
     "lk_int_lnode_pbmc",
     "lk_int_lnode_pbmc_late",
     "lk_pbmc_int_lnode",
@@ -113,7 +113,7 @@ Srinivasula_2023_tenofovir_lnmcuptake_monkey_pbpk <- function() {
 
     # Logistic-in-time transition shared by every time-varying parameter
     t50_transition <- fixed(45); label("Time at which the parameter change is halfway, HW (day)") # Supplement 'The halfway value of 45 days'
-    kslope <- fixed(0.12); label("Steepness S of the logistic transition (1/day)") # Supplement 'a slope of 0.12'
+    k_transition_art <- fixed(0.12); label("Steepness S of the logistic transition (1/day)") # Supplement 'a slope of 0.12'
   })
   model({
     # Fixed physiology of the typical animal (Suppl. Table 5): body weight
@@ -144,7 +144,7 @@ Srinivasula_2023_tenofovir_lnmcuptake_monkey_pbpk <- function() {
     # Empirical logistic time course (Supplement): Y = Bottom + (Top - Bottom)
     # / (1 + exp(-S * (t - HW))) with t in days, Bottom the value at ART
     # initiation and Top the value at month 3. Model time is in minutes.
-    f_art <- expit(kslope * (t / 1440 - t50_transition))
+    f_art <- expit(k_transition_art * (t / 1440 - t50_transition))
     cl <- exp(lcl) + (exp(lcl_late) - exp(lcl)) * f_art
     kin_int_lnode <- exp(lkin_int_lnode) + (exp(lkin_int_lnode_late) - exp(lkin_int_lnode)) * f_art
     kmet_tfvmp <- exp(lkmet_tfvmp) + (exp(lkmet_tfvmp_late) - exp(lkmet_tfvmp)) * f_art

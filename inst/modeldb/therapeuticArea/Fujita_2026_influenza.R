@@ -50,7 +50,7 @@ Fujita_2026_influenza <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lv0")
+  paper_specific_parameters <- c("lrbase_virus")
 
   compartmentData <- list(
     target = list(
@@ -105,7 +105,7 @@ Fujita_2026_influenza <- function() {
     label("Maximum rate constant for viral replication gamma, influenza A (1/day)") # S8 Table: gamma population value 14.7 day^-1
     ldelta <- log(5.18)
     label("Death rate of infected cells delta, influenza A (1/day)") # S8 Table: delta population value 5.18 day^-1
-    lv0 <- log(0.492)
+    lrbase_virus <- log(0.492)
     label("Viral titre at inoculation V(0), influenza A (TCID50/mL)") # S8 Table: V(0) population value 0.492 TCID50/mL
 
     cov_influenza_b_beta <- 1.65
@@ -123,7 +123,7 @@ Fujita_2026_influenza <- function() {
     etalbeta ~ 7.1824 # S8 Table: beta 2.68; 2.68^2
     etalgamma ~ 0.00912025 # S8 Table: gamma 9.55 x 10^-2; 0.0955^2
     etaldelta ~ 0.168921 # S8 Table: delta 0.411; 0.411^2
-    etalv0 ~ 3.8416 # S8 Table: V(0) 1.96; 1.96^2
+    etalrbase_virus ~ 3.8416 # S8 Table: V(0) 1.96; 1.96^2
 
     addSd <- fixed(0)
     label("Additive residual SD on log10 viral titre; not reported (log10 TCID50/mL)")
@@ -133,7 +133,7 @@ Fujita_2026_influenza <- function() {
     beta <- exp(lbeta + cov_influenza_b_beta * INFLUENZA_B + etalbeta)
     gamma <- exp(lgamma + cov_influenza_b_gamma * INFLUENZA_B + etalgamma)
     delta <- exp(ldelta + cov_influenza_b_delta * INFLUENZA_B + etaldelta)
-    V0 <- exp(lv0 + cov_influenza_b_V0 * INFLUENZA_B + etalv0)
+    V0 <- exp(lrbase_virus + cov_influenza_b_V0 * INFLUENZA_B + etalrbase_virus)
 
     # Equation 1: target-cell fraction f and viral titre V, with free virus
     # in quasi-steady state with infected cells.

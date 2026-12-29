@@ -330,7 +330,7 @@ DDMODEL00000228 to reproduce the self-consistency overlay directly.
   STUDY level, so the three-slot structure carries no additional
   information beyond a single-eta per parameter with variance 0.0338
   (APAPBL) or 0.0538 (T50). This translation uses one `etalapapbl` and
-  one `etalt50`. The bundle's simulated dataset uses STUDY = 6
+  one `etalt50_lag_gastric_emptying`. The bundle's simulated dataset uses STUDY = 6
   uniformly, which suppresses the per-study selector entirely; the
   packaged single-eta form matches that simulated-dataset interpretation
   natively without requiring a STUDY covariate column.

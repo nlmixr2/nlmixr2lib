@@ -203,11 +203,11 @@ Yoon_2023_vancomycin <- function() {
     lktr   <- log(0.0129);  label("Transit rate constant of the CRP cascade in the absence of pneumonia (1/h)")  # Yoon 2023 Table 4 theta_ktr = 0.0129 (RSE 4.90%)
     lkout  <- fixed(log(0.0365)); label("First-order elimination rate constant of circulating CRP (1/h)")        # Yoon 2023 Results 3.3: "kCRP was fixed at 0.0365 h-1 based on the prior knowledge that CRP's half-life was 19 h"; log(2)/19 = 0.0365. Table 4 prints "0.365 FIX", a decimal-point slip - see vignette Errata.
     lrbase <- log(110);     label("Initial circulating CRP concentration (mg/L)")                                # Yoon 2023 Table 4 CRP0 = 110 (RSE 8.4%)
-    lkdis  <- log(0.00192); label("First-order disease-progression rate constant (1/h)")                         # Yoon 2023 Table 4 kD = 0.00192 (RSE 29.2%)
+    lkprog  <- log(0.00192); label("First-order disease-progression rate constant (1/h)")                         # Yoon 2023 Table 4 kD = 0.00192 (RSE 29.2%)
     scrp   <- 102;          label("Scaling factor of disease severity on CRP production (unitless)")             # Yoon 2023 Table 4 SCRP = 102 (RSE 6.56%)
 
     cov_dis_pneumonia_ktr <- 0.0058;   label("Additive change in the CRP transit rate constant with pneumonia (1/h)")  # Yoon 2023 Table 4 thetaPNE = 0.0058 (RSE 17.2%)
-    cov_auc_kdis          <- 0.000239; label("Coefficient of cumulative vancomycin AUC on the drug effect (L/(mg*h))") # Yoon 2023 Table 4 alpha = 0.000239 (RSE 8.12%)
+    cov_auc_kprog          <- 0.000239; label("Coefficient of cumulative vancomycin AUC on the drug effect (L/(mg*h))") # Yoon 2023 Table 4 alpha = 0.000239 (RSE 8.12%)
 
     # ------------------------------------------------------------------
     # Between-subject variability. Table 3 and Table 4 report these on the
@@ -216,7 +216,7 @@ Yoon_2023_vancomycin <- function() {
     # ------------------------------------------------------------------
     etalcl    ~ log(1 + 0.291^2)  # Yoon 2023 Table 3 omega2 CL  CV 29.1% (RSE 4.18%)
     etalvp    ~ 0.703147  # log(1 + 1.010^2); Yoon 2023 Table 3 omega2 V2  CV 101%  (RSE 8.04%)
-    etalkdis  ~ log(1 + 1.476^2)  # Yoon 2023 Table 4 omega2 KD  CV 147.6% (RSE 19.5%)
+    etalkprog  ~ log(1 + 1.476^2)  # Yoon 2023 Table 4 omega2 KD  CV 147.6% (RSE 19.5%)
     etalrbase ~ log(1 + 1.072^2)  # Yoon 2023 Table 4 omega2 CRP0 CV 107.2% (RSE 7.65%)
 
     # ------------------------------------------------------------------
@@ -289,7 +289,7 @@ Yoon_2023_vancomycin <- function() {
     ktr   <- exp(lktr) + cov_dis_pneumonia_ktr * DIS_PNEUMONIA
     kcrp  <- exp(lkout)
     crp0  <- exp(lrbase + etalrbase)
-    kdis  <- exp(lkdis + etalkdis)
+    kprog  <- exp(lkprog + etalkprog)
 
     # 6. Micro-constants.
     kel <- cl / vc
@@ -310,7 +310,7 @@ Yoon_2023_vancomycin <- function() {
     #    which is exactly where Figure 6 shows the dose arms separating.
     d/dt(auc_total) <- Cc
 
-    edrug <- cov_auc_kdis * auc_total
+    edrug <- cov_auc_kprog * auc_total
 
     # 9. CRP cascade (Yoon 2023 Eq. 9-13). Kin = Kout = ktr, "assumed for
     #    numerical simplicity" (Methods section 2.5).
@@ -318,7 +318,7 @@ Yoon_2023_vancomycin <- function() {
     d/dt(transit1) <- ktr * (prol - transit1)
     d/dt(transit2) <- ktr * (transit1 - transit2)
     d/dt(crp)      <- ktr * transit2 - kcrp * crp
-    d/dt(severity) <- kdis * severity * (1 - edrug)
+    d/dt(severity) <- kprog * severity * (1 - edrug)
 
     # 10. Initial conditions. Disease severity starts at 1 and the
     #     proliferation and transit chain starts at the steady state that

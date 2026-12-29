@@ -40,7 +40,7 @@ Bousema_2010_malaria_gametocyte_density_tanzania <- function() {
   )
 
   paper_specific_compartments <- c("gametocyte_sequestered", "gametocyte_circulating")
-  paper_specific_parameters <- c("ls3")
+  paper_specific_parameters <- c("lrbase_gametocyte_sequestered")
 
   compartmentData <- list(
     gametocyte_sequestered = list(
@@ -111,7 +111,7 @@ Bousema_2010_malaria_gametocyte_density_tanzania <- function() {
     lg3_act <- log(1.88); label("Circulating gametocyte density on day 3, G3, ACT arm (parasites/uL)") # Table 2 G3 ACT 1.88 (0.37-9.52)
     lg3_actpq <- log(0.07); label("Circulating gametocyte density on day 3, G3, ACT-PQ arm (parasites/uL)") # Table 2 G3 ACT-PQ 0.07 (0.01-0.86)
 
-    ls3 <- log(0.0013); label("Sequestered gametocyte pool on day 3 later released, S3, both arms (parasites/uL)") # Table 2 S3 Tanzania 0.0013 (0.0001-0.0237); Additional file 1 best-fit row 0.0013 (ln -6.64)
+    lrbase_gametocyte_sequestered <- log(0.0013); label("Sequestered gametocyte pool on day 3 later released, S3, both arms (parasites/uL)") # Table 2 S3 Tanzania 0.0013 (0.0001-0.0237); Additional file 1 best-fit row 0.0013 (ln -6.64)
 
     etalg3 ~ fixed(0) # Methods: patient random effect on overall log density; variance not reported
 
@@ -125,9 +125,9 @@ Bousema_2010_malaria_gametocyte_density_tanzania <- function() {
     # One patient random effect scales the whole density (both pools), as in
     # the Methods: 'random effects for each patient in overall density'.
     g3 <- exp(lg3_act * (1 - TRT_PRIMAQUINE) + lg3_actpq * TRT_PRIMAQUINE + etalg3)
-    s3 <- exp(ls3 + etalg3)
+    rbase_gametocyte_sequestered <- exp(lrbase_gametocyte_sequestered + etalg3)
 
-    gametocyte_sequestered(0) <- s3
+    gametocyte_sequestered(0) <- rbase_gametocyte_sequestered
     gametocyte_circulating(0) <- g3
 
     d/dt(gametocyte_sequestered) <- -rho * gametocyte_sequestered

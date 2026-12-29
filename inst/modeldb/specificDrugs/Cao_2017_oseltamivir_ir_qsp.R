@@ -67,8 +67,8 @@ Cao_2017_oseltamivir_ir_qsp <- function() {
     "delta_f",
     "delta_l",
 
-    "delta_p",
-    "delta_s",
+    "kdeath_plasma_b",
+    "kdeg_ab_short",
     "delta_v",
     "g_t",
     "kappa_e",
@@ -281,13 +281,13 @@ Cao_2017_oseltamivir_ir_qsp <- function() {
     label("Exponent of B-cell multiplication factor, pB (unitless)") # Table 1: pB = 2.08 (dimensionless exponent in exp(pB); Supplement code typo 20.8)
     delta_e <- fixed(0.57)
     label("Death rate of effector CD8+ T cells, deltaE (1/day)") # Table 1: deltaE = 0.57 /day; Supplement Section 3 line 9
-    delta_p <- fixed(0.5)
+    kdeath_plasma_b <- fixed(0.5)
     label("Death rate of plasma B cells, deltaP (1/day)") # Table 1: deltaP = 0.5 /day; Supplement Section 3 line 6
     p_s <- fixed(12)
     label("Short-lived antibody production rate per plasma B cell, pS ((pg/mL)/cell/day)") # Table 1: pS = 12 [uA]/cell/day; Supplement Section 3 line 6
     p_l <- fixed(4)
     label("Long-lived antibody production rate per plasma B cell, pL ((pg/mL)/cell/day)") # Table 1: pL = 4 [uA]/cell/day; Supplement Section 3 line 6
-    delta_s <- fixed(2)
+    kdeg_ab_short <- fixed(2)
     label("Short-lived antibody consumption rate, deltaS (1/day)") # Table 1: deltaS = 2 /day; Supplement Section 3 line 6
     delta_l <- fixed(0.015)
     label("Long-lived antibody consumption rate, deltaL (1/day)") # Table 1: deltaL = 0.015 /day; Supplement Section 3 line 7
@@ -358,8 +358,8 @@ Cao_2017_oseltamivir_ir_qsp <- function() {
     d/dt(cd8_naive) <- -beta_cn * (virus_pos / (virus_pos + h_c)) * cd8_naive
     d/dt(cd8_effector) <- stim_cd8 - delta_e * cd8_effector
     d/dt(bcell_naive) <- -beta_bn * (virus_pos / (virus_pos + h_b)) * bcell_naive
-    d/dt(plasma_b) <- stim_bcell - delta_p * plasma_b
-    d/dt(ab_short) <- p_s * plasma_b - delta_s * ab_short
+    d/dt(plasma_b) <- stim_bcell - kdeath_plasma_b * plasma_b
+    d/dt(ab_short) <- p_s * plasma_b - kdeg_ab_short * ab_short
     d/dt(ab_long) <- p_l * plasma_b - delta_l * ab_long
 
     # Initial conditions -- Section 2.2:

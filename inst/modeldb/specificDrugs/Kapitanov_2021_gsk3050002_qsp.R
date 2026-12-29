@@ -57,7 +57,7 @@ Kapitanov_2021_gsk3050002_qsp <- function() {
     "fsc",
     "kpst",
     "tp0",
-    "vs"
+    "v_soa"
   )
 
   compartmentData <- list(
@@ -110,7 +110,7 @@ Kapitanov_2021_gsk3050002_qsp <- function() {
 
     # --- SoA geometry / drug distribution (Drug Distribution Parameters).
     kpuu_site_of_action <- fixed(0.20); label("SoA:plasma free-drug concentration ratio (fraction)") # text: measured skin:plasma drug ratio 20%
-    vs <- fixed(1.125); label("Interstitial SoA (skin) volume VS (L)")           # text: interstitial skin volume 1.125 L (Shah and Betts 2012)
+    v_soa <- fixed(1.125); label("Interstitial SoA (skin) volume VS (L)")           # text: interstitial skin volume 1.125 L (Shah and Betts 2012)
 
     # --- Drug-target binding (Binding Parameters). Bivalent scheme.
     kon <- fixed(86.4); label("Drug-target association rate kon (1/nM/day)")     # Binding Parameters: kon = 1e6 M^-1 s^-1 (Foote and Eisen 1995) = 86.4 1/nM/day
@@ -146,7 +146,7 @@ Kapitanov_2021_gsk3050002_qsp <- function() {
     kel <- cl / vc
     ksp <- q / vp
     ktp <- q / vp
-    kps <- kpuu_site_of_action * (q / vp) * (vs / vc)
+    kps <- kpuu_site_of_action * (q / vp) * (v_soa / vc)
     kpt <- q / vc - kps
     kpsc <- kps
     kspc <- ksp
@@ -160,8 +160,8 @@ Kapitanov_2021_gsk3050002_qsp <- function() {
     #    skin synthesis. The SoA->plasma rate follows from the drug-free skin
     #    balance (Eq 16, no drug, kdeg_ccl20s = 0).
     # ===================================================================
-    ksyn_ccl20s <- kdeg_ccl20p * tp0 * (vc / vs)
-    kspt <- (kpst * (vc / vs) * tp0 + ksyn_ccl20s) / ts0
+    ksyn_ccl20s <- kdeg_ccl20p * tp0 * (vc / v_soa)
+    kspt <- (kpst * (vc / v_soa) * tp0 + ksyn_ccl20s) / ts0
 
     # ===================================================================
     # 3. Free antibody: plasma, peripheral tissue, SoA (skin). Eqs 1-3 with
@@ -169,31 +169,31 @@ Kapitanov_2021_gsk3050002_qsp <- function() {
     # ===================================================================
     d/dt(depot) <- -ka * depot
     d/dt(central) <- fsc * ka * depot / vc +
-      ksp * (vs / vc) * drug_soa + ktp * (vt / vc) * peripheral1 -
+      ksp * (v_soa / vc) * drug_soa + ktp * (vt / vc) * peripheral1 -
       kps * central - kpt * central +
       koff * complex_plasma - 2 * kon * central * ccl20_plasma - kel * central
     d/dt(peripheral1) <- kpt * (vc / vt) * central - ktp * peripheral1
-    d/dt(drug_soa) <- kps * (vc / vs) * central - ksp * drug_soa +
+    d/dt(drug_soa) <- kps * (vc / v_soa) * central - ksp * drug_soa +
       koff * complex_soa - 2 * kon * drug_soa * ccl20_soa
 
     # ===================================================================
     # 4. Single mAb:CCL20 complex in plasma and SoA. Eqs 13-14.
     # ===================================================================
-    d/dt(complex_plasma) <- kspc * (vs / vc) * complex_soa - kpsc * complex_plasma +
+    d/dt(complex_plasma) <- kspc * (v_soa / vc) * complex_soa - kpsc * complex_plasma +
       2 * kon * central * ccl20_plasma - koff * complex_plasma -
       kon * complex_plasma * ccl20_plasma + 2 * koff * complex2_plasma -
       kelc * complex_plasma
-    d/dt(complex_soa) <- kpsc * (vc / vs) * complex_plasma - kspc * complex_soa +
+    d/dt(complex_soa) <- kpsc * (vc / v_soa) * complex_plasma - kspc * complex_soa +
       2 * kon * drug_soa * ccl20_soa - koff * complex_soa -
       kon * complex_soa * ccl20_soa + 2 * koff * complex2_soa
 
     # ===================================================================
     # 5. Double mAb:(CCL20)2 complex in plasma and SoA. Eqs 17-18.
     # ===================================================================
-    d/dt(complex2_plasma) <- kspc * (vs / vc) * complex2_soa - kpsc * complex2_plasma +
+    d/dt(complex2_plasma) <- kspc * (v_soa / vc) * complex2_soa - kpsc * complex2_plasma +
       kon * complex_plasma * ccl20_plasma - 2 * koff * complex2_plasma -
       kelc * complex2_plasma
-    d/dt(complex2_soa) <- kpsc * (vc / vs) * complex2_plasma - kspc * complex2_soa +
+    d/dt(complex2_soa) <- kpsc * (vc / v_soa) * complex2_plasma - kspc * complex2_soa +
       kon * complex_soa * ccl20_soa - 2 * koff * complex2_soa
 
     # ===================================================================
@@ -201,11 +201,11 @@ Kapitanov_2021_gsk3050002_qsp <- function() {
     #    with plasma synthesis 0 (skin-only synthesis) and SoA degradation 0
     #    (plasma-only elimination).
     # ===================================================================
-    d/dt(ccl20_plasma) <- kspt * (vs / vc) * ccl20_soa - kpst * ccl20_plasma +
+    d/dt(ccl20_plasma) <- kspt * (v_soa / vc) * ccl20_soa - kpst * ccl20_plasma +
       koff * complex_plasma - 2 * kon * central * ccl20_plasma -
       kon * complex_plasma * ccl20_plasma + 2 * koff * complex2_plasma -
       kdeg_ccl20p * ccl20_plasma
-    d/dt(ccl20_soa) <- kpst * (vc / vs) * ccl20_plasma - kspt * ccl20_soa +
+    d/dt(ccl20_soa) <- kpst * (vc / v_soa) * ccl20_plasma - kspt * ccl20_soa +
       koff * complex_soa - 2 * kon * drug_soa * ccl20_soa -
       kon * complex_soa * ccl20_soa + 2 * koff * complex2_soa +
       ksyn_ccl20s - kdeg_ccl20s * ccl20_soa

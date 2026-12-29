@@ -39,7 +39,7 @@ Stocks_2025_covid19Vaccine_singlecell_qsp <- function() {
   # the plasmablast state carries phi_s in those units and decays, so its
   # instantaneous value is the antibody production rate. There is no drug and
   # no dosing event; vaccination enters as the initial plasmablast amount.
-  paper_specific_parameters <- c("lbl_ab", "lmu_a", "lmu_s", "lphi_s")
+  paper_specific_parameters <- c("lbl_ab", "lmu_a", "lkdeath_plasmablast", "lphi_s")
   units <- list(
     time = "day",
     dosing = "none (vaccination enters as the initial plasmablast amount phi_s, not as a dosing event)",
@@ -107,13 +107,13 @@ Stocks_2025_covid19Vaccine_singlecell_qsp <- function() {
     # positive-constrained estimated quantity. There is no phi_l: the
     # single-cell model sets phi_l = 0 (equation A 3).
     lphi_s <- log(170); label("Short-lived plasma cell (plasmablast) productive capacity; AU/mL/day (not stated)") # Table 2 Phi_s = 170 [126-234]
-    lmu_s <- log(0.0164); label("Short-lived plasma cell (plasmablast) decay rate (1/day)") # Table 2 mu_s = 0.0164 [0.0100-0.0366]
+    lkdeath_plasmablast <- log(0.0164); label("Short-lived plasma cell (plasmablast) decay rate (1/day)") # Table 2 mu_s = 0.0164 [0.0100-0.0366]
     lmu_a <- log(0.0171); label("Antibody decay rate (1/day)") # Table 2 mu_a = 0.0171 [0.00992-0.0367]
     lbl_ab <- log(21.1); label("Antibody level at the time of the second dose; AU/mL (not stated)") # Table 2 A0 = 21.1 [7.05-58.8]
   })
   model({
     phi_s <- exp(lphi_s)
-    mu_s <- exp(lmu_s)
+    kdeath_plasmablast <- exp(lkdeath_plasmablast)
     mu_a <- exp(lmu_a)
     bl_ab <- exp(lbl_ab)
 
@@ -122,7 +122,7 @@ Stocks_2025_covid19Vaccine_singlecell_qsp <- function() {
     # the antibody has no persistent production source and decays to zero.
     # The plasmablast state starts at phi_s and the antibody at the initial
     # level A0 = bl_ab (zero for a first-dose group).
-    d/dt(plasmablast) <- -mu_s * plasmablast
+    d/dt(plasmablast) <- -kdeath_plasmablast * plasmablast
     d/dt(antibody) <- plasmablast - mu_a * antibody
 
     plasmablast(0) <- phi_s

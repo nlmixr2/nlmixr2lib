@@ -55,7 +55,7 @@ Besbassi_2026_blinatumomab_qsp <- function() {
     "lkdegil1b",
     "lkdegil6",
     "lkdegtnf",
-    "lkdiff",
+    "lk_tcell_activated_tcell_producing",
     "lkexhaust",
     "lkmfb",
     "lkmrecruit",
@@ -151,7 +151,7 @@ Besbassi_2026_blinatumomab_qsp <- function() {
     label("Activated T cell proliferation rate constant, kprolif (1/h)") # Table 1, kprolif = 0.03 1/h
     lkexhaust <- fixed(log(0.005))
     label("Cytokine-producing -> exhausted (AICD) rate constant, kexhaust (1/h)") # Table 1, kexhaust = 0.005 1/h
-    lkdiff <- fixed(log(0.03))
+    lk_tcell_activated_tcell_producing <- fixed(log(0.03))
     label("Activated -> cytokine-producing differentiation rate constant, kdiff (1/h)") # Table 1, kdiff = 0.03 1/h
     ltactmax <- fixed(log(5000))
     label("Logistic ceiling on activated T cells, Tact,max (cells/uL)") # Table 1, Tact,max = 5000 cells/uL
@@ -235,7 +235,7 @@ Besbassi_2026_blinatumomab_qsp <- function() {
     kact <- exp(lkact)
     kprolif <- exp(lkprolif)
     kexhaust <- exp(lkexhaust)
-    kdiff <- exp(lkdiff)
+    k_tcell_activated_tcell_producing <- exp(lk_tcell_activated_tcell_producing)
     tactmax <- exp(ltactmax)
     kprodifng <- exp(lkprodifng)
     kprodtnf <- exp(lkprodtnf)
@@ -308,8 +308,8 @@ Besbassi_2026_blinatumomab_qsp <- function() {
       kact * fact * tcell_resting
     d/dt(tcell_activated) <- kact * fact * tcell_resting +
       kprolif * tcell_activated * max(1 - tcell_activated / tactmax, 0) -
-      kdiff * tcell_activated - kdeathact * tcell_activated
-    d/dt(tcell_producing) <- kdiff * tcell_activated -
+      k_tcell_activated_tcell_producing * tcell_activated - kdeathact * tcell_activated
+    d/dt(tcell_producing) <- k_tcell_activated_tcell_producing * tcell_activated -
       kexhaust * tcell_producing - kdeathcyt * tcell_producing
     d/dt(tcell_exhausted) <- kexhaust * tcell_producing -
       kdeathexh * tcell_exhausted

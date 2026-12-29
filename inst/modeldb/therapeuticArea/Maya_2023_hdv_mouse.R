@@ -33,7 +33,7 @@ Maya_2023_hdv_mouse <- function() {
   vignette <- "Maya_2023_hdv_mouse"
 
   paper_specific_compartments <- c("virus_bound")
-  paper_specific_parameters <- c("lkl")
+  paper_specific_parameters <- c("lkel_virus_bound")
 
   # HDV inoculation as a bolus into virus.
   dosing <- "virus"
@@ -122,7 +122,7 @@ Maya_2023_hdv_mouse <- function() {
     label("Dissociation off-rate of bound virus koff (1/h)") # Table 3: koff = 0.11 1/hour (SE 0.02)
     lkel_virus <- log(1.18)
     label("Clearance rate of free virus from circulation c (1/h)") # Table 3: c = 1.18 1/hour (SE 0.11); t1/2 = 35 min
-    lkl <- log(0.07)
+    lkel_virus_bound <- log(0.07)
     label("Loss-after-binding rate kl in hNTCP mice (1/h)") # Table 3: kl = 0.07 1/hour (SE 0.04), hNTCP only; kl = 0 for NRG
 
     # ========================================================================
@@ -137,7 +137,7 @@ Maya_2023_hdv_mouse <- function() {
     etalkon ~ 0.9801 # Table 3: omega(kon) = 0.99 -> 0.99^2
     etalkoff ~ 0.0529 # Table 3: omega(koff) = 0.23 -> 0.23^2
     etalkel_virus ~ 0.1936 # Table 3: omega(c) = 0.44 -> 0.44^2
-    etalkl ~ 0.0049 # Table 3: omega(kl) = 0.07 -> 0.07^2 (hNTCP only)
+    etalkel_virus_bound ~ 0.0049 # Table 3: omega(kl) = 0.07 -> 0.07^2 (hNTCP only)
 
     # ========================================================================
     # Residual (measurement) error. The paper assumes additive Gaussian error
@@ -158,7 +158,7 @@ Maya_2023_hdv_mouse <- function() {
     kel_virus <- exp(lkel_virus + etalkel_virus)
     # Loss-after-binding is present only in hNTCP transgenic mice; the covariate
     # gate makes kl exactly 0 for non-transgenic NRG mice.
-    kl <- STRAIN_HNTCP_TG * exp(lkl + etalkl)
+    kel_virus_bound <- STRAIN_HNTCP_TG * exp(lkel_virus_bound + etalkel_virus_bound)
 
     # Binding-compartment ODEs (Maya 2023 Fig. 5B):
     #   dVf/dt = koff*Vb - (kon + c)*Vf + R(t)
@@ -166,7 +166,7 @@ Maya_2023_hdv_mouse <- function() {
     # The inoculation source term R(t) is supplied as bolus dosing events into
     # the 'virus' compartment (see f(virus) below).
     d/dt(virus) <- koff * virus_bound - (kon + kel_virus) * virus
-    d/dt(virus_bound) <- kon * virus - (koff + kl) * virus_bound
+    d/dt(virus_bound) <- kon * virus - (koff + kel_virus_bound) * virus_bound
 
     # Each inoculation deposits the baseline load V0 (= estimated Vf(0)); a unit
     # dose in the event table is scaled to v0 by bioavailability.

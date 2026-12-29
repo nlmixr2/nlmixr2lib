@@ -130,7 +130,7 @@ Reinecke_2018_levonorgestrel_lngIus8 <- function() {
     # KOUT were fixed to the final iv-oral estimates (Table S2 footnote f).
     lrbase_shbg <- log(51.5)             ; label("Baseline SHBG serum concentration SBL_IUS at 66 kg (nmol/L)")     # Table S2, final comprehensive model, SBL_IUS = 51.5 (50.6-52.4)
     lkout_shbg  <- fixed(log(0.00313))   ; label("First-order elimination rate constant of SHBG KOUT (1/h)")        # Table S2, final comprehensive model, KOUT = 0.00313, fixed to the final iv-oral value (footnote f)
-    ltau        <- fixed(log(13.7))      ; label("Delay time constant tau of the levonorgestrel effect on SHBG (h)")# Table S2, final comprehensive model, tau = 13.7, fixed to the final iv-oral value (footnote f)
+    lmtt_effect        <- fixed(log(13.7))      ; label("Delay time constant tau of the levonorgestrel effect on SHBG (h)")# Table S2, final comprehensive model, tau = 13.7, fixed to the final iv-oral value (footnote f)
     lri         <- fixed(log(0.232))     ; label("Linear inhibition factor RI of SHBG synthesis by delayed LNG (L/nmol)") # Table S2, final comprehensive model, R_I = 0.232, fixed to the final iv-oral value (footnote f)
 
     # Body-weight power exponents.
@@ -177,7 +177,7 @@ Reinecke_2018_levonorgestrel_lngIus8 <- function() {
     k23 <- q / vc
     k32 <- q / vp
 
-    tau        <- exp(ltau)
+    mtt_effect        <- exp(lmtt_effect)
     ri         <- exp(lri)
     rbase_shbg <- exp(lrbase_shbg + cov_wt_rbase_shbg * log(WT / wtRef) + etalrbase_shbg)
     kout_shbg  <- exp(lkout_shbg)
@@ -200,7 +200,7 @@ Reinecke_2018_levonorgestrel_lngIus8 <- function() {
     d/dt(depot)       <- -input1 - input2
     d/dt(central)     <-  input1 + input2 - (k20 + k23) * fuLNG * central + k32 * peripheral1
     d/dt(peripheral1) <-  k23 * fuLNG * central - k32 * peripheral1
-    d/dt(effect)      <- (1 / tau) * A3nM - (1 / tau) * effect
+    d/dt(effect)      <- (1 / mtt_effect) * A3nM - (1 / mtt_effect) * effect
     d/dt(shbg)        <-  kin_shbg * (1 - inh) - kout_shbg * shbg
 
     f(depot) <- fdepot

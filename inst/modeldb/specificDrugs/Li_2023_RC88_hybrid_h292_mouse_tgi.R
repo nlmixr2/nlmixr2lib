@@ -77,7 +77,7 @@ Li_2023_RC88_hybrid_h292_mouse_tgi <- function() {
     # Hybrid model, Table S4 column 'H292-MSLN-9C8'.
     ltumor_lin_growth <- log(7.17); label("Linear tumor growth rate Kgrow (mm^3/h)") # Table S4: Kgrow = 7.17 mm^3/h (-)
     ltumor_exp_growth <- log(0.005); label("Exponential tumor growth rate KgEx (1/h)") # Table S4: KgEx = 0.005 1/h (-)
-    ltau <- log(146); label("Transit time of each dying-cell compartment t (h)") # Table S4: t = 146 h (92.7%)
+    lmtt_damaged_cells <- log(146); label("Transit time of each dying-cell compartment t (h)") # Table S4: t = 146 h (92.7%)
     lkkill <- log(0.012); label("Maximum kill rate Kmax (1/h)") # Table S4: Kmax = 0.012 1/h (86.7%)
     lkc50 <- log(3.20); label("RC88 concentration giving half-maximal kill KC50 (ug/mL)") # Table S4: KC50 = 3.20 ug/mL (129%)
     ltsmax <- log(57365); label("Tumor carrying capacity Emax (mm^3)") # Table S4: Emax = 57365 mm^3 (-)
@@ -101,7 +101,7 @@ Li_2023_RC88_hybrid_h292_mouse_tgi <- function() {
     vmax <- exp(lvmax)
     tumorLinGrowth <- exp(ltumor_lin_growth)
     tumorExpGrowth <- exp(ltumor_exp_growth)
-    tau <- exp(ltau)
+    mtt_damaged_cells <- exp(lmtt_damaged_cells)
     kmax <- exp(lkkill)
     kc50 <- exp(lkc50)
     tsmax <- exp(ltsmax)
@@ -122,9 +122,9 @@ Li_2023_RC88_hybrid_h292_mouse_tgi <- function() {
     kkill <- kmax * Cc / (kc50 + Cc)
 
     d/dt(cycling_cells) <- (kg - kkill) * cycling_cells
-    d/dt(damaged_cells1) <- kkill * cycling_cells - damaged_cells1 / tau
-    d/dt(damaged_cells2) <- damaged_cells1 / tau - damaged_cells2 / tau
-    d/dt(damaged_cells3) <- damaged_cells2 / tau - damaged_cells3 / tau
+    d/dt(damaged_cells1) <- kkill * cycling_cells - damaged_cells1 / mtt_damaged_cells
+    d/dt(damaged_cells2) <- damaged_cells1 / mtt_damaged_cells - damaged_cells2 / mtt_damaged_cells
+    d/dt(damaged_cells3) <- damaged_cells2 / mtt_damaged_cells - damaged_cells3 / mtt_damaged_cells
 
     cycling_cells(0) <- rbase_tumor
 

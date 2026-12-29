@@ -134,7 +134,7 @@ S2; ODE structure is from Ide 2020 supplement 7 NONMEM control stream.
 | `lvp` (VP_REF, L)                    | log(2.01)                   | Table 2, "VPREF, L = 2.01" |
 | `lvmax` (VMAX_REF, μg/mL/day)        | log(12.2)                   | Table 2, "Vmax,REF, μg/mL/day = 12.2"; reference includes MCPROT = 0 g/dL (supplement S2 abbreviation list) |
 | `lkm` (KM, μg/mL)                    | log(298)                    | Table 2, "KM, μg/mL = 298" |
-| `lrmax` (RMAX, μg/mL)                | log(832)                    | Table 2, "RMAX, μg/mL = 832" |
+| `lrbase_target_peripheral1` (RMAX, μg/mL)                | log(832)                    | Table 2, "RMAX, μg/mL = 832" |
 | `lkirrev` (KINT_REF, /day/(μg/mL))     | log(0.207e-3)               | Table 2, "KINT, 10⁻³/day/μg/mL = 0.207"; reference includes Ld coadministration |
 | `cov_wt_cl`, `cov_wt_vc`, `cov_wt_q`, `cov_wt_vp` | 1.33, 0.348, 0.75 (FIXED), 0.623 | Table 2, CLWT / VCWT / QWT / VPWT |
 | `cov_age_cl`, `cov_crcl_cl`, `cov_ldh_cl`, `cov_alb_cl` | 0.179, 0.121, 0.0816, -0.346 | Table 2, CLAGE / CLeGFR / CLLDH / CLALB |

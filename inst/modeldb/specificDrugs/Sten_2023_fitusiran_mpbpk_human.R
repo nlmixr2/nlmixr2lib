@@ -36,7 +36,7 @@ Sten_2023_fitusiran_mpbpk_human <- function() {
     "risc",
     "protein"
   )
-  paper_specific_parameters <- c("krec")
+  paper_specific_parameters <- c("k_recycling_asgpr")
 
   compartmentData <- list(
     depot = list(analyte = "GalNAc-conjugated siRNA", units = "mg", specimen = "administration site", verified = TRUE),
@@ -107,7 +107,7 @@ Sten_2023_fitusiran_mpbpk_human <- function() {
     koff <- fixed(1.32); label("GalNAc-ASGPR dissociation rate constant koff (1/h)") # ESM code: koff = 1.32
     kon <- fixed(0.53); label("GalNAc-ASGPR association rate constant kon (1/(nM*h))") # ESM code: kon = 0.53
     kint_ref <- fixed(2.4); label("Internalization rate constant of bound ASGPR in the 28 g reference mouse kint (1/h)") # ESM code: kint = 2.4 (mouse), scaled as 2.4/(28/BW_g)^-0.25 in the other species
-    krec <- fixed(13.8); label("Endosomal ASGPR recycling rate constant krec (1/h)") # ESM code: krec = 13.8
+    k_recycling_asgpr <- fixed(13.8); label("Endosomal ASGPR recycling rate constant krec (1/h)") # ESM code: krec = 13.8
     kdeg_rendo <- fixed(1.53); label("Endosomal ASGPR degradation rate constant kdegR (1/h)") # ESM code: kdegR = 1.53
     kcle <- fixed(1.32); label("GalNAc cleavage rate constant from the siRNA in the endosome kcle (1/h)") # ESM code: kcle = 1.32
 
@@ -208,13 +208,13 @@ Sten_2023_fitusiran_mpbpk_human <- function() {
     d/dt(liver_deep) <- kassl * is_liver * (v_liver_interstitial / 1000) - kdisl * liver_deep
     # Free cell-surface ASGPR (nM)
     d/dt(target) <- ksyn - kdeg * target - kon * is_liver * target + koff * complex +
-      krec * target_endo * fvol
+      k_recycling_asgpr * target_endo * fvol
     # siRNA-bound cell-surface ASGPR (nM)
     d/dt(complex) <- kon * is_liver * target - koff * complex - kint * complex
     # siRNA-bound endosomal ASGPR (nM)
     d/dt(complex_endo) <- kint * complex / fvol - kcle * complex_endo
     # Free endosomal ASGPR (nM)
-    d/dt(target_endo) <- kcle * complex_endo - krec * target_endo - kdeg_rendo * target_endo
+    d/dt(target_endo) <- kcle * complex_endo - k_recycling_asgpr * target_endo - kdeg_rendo * target_endo
     # Free endosomal siRNA (nM)
     d/dt(liver_endo) <- kcle * complex_endo - kesc * liver_endo - kdeg_endo * liver_endo
     # Free cytoplasmic siRNA (nM)

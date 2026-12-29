@@ -41,10 +41,10 @@ Schropp_2019_bsab_tmdd_full <- function() {
   # membrane-borne species on two unnamed cell types, not anything drawn into a
   # sampled matrix.
   paper_specific_parameters <- c(
-    "lkoff1",
-    "lkoff2",
-    "lkon1",
-    "lkon2"
+    "lkoff_target_a",
+    "lkoff_target_b",
+    "lkon_target_a",
+    "lkon_target_b"
   )
 
   compartmentData <- list(
@@ -119,10 +119,10 @@ Schropp_2019_bsab_tmdd_full <- function() {
     # from the first-binding rates rather than carried as separate parameters,
     # exactly as the authors' NONMEM stream S6 fixes THETA(6)=THETA(4),
     # THETA(7)=THETA(5), THETA(8)=THETA(2), THETA(9)=THETA(3).
-    lkon1 <- fixed(log(10)); label("Association rate constant, free BsAb to free receptor A (1/(nM*day))")   # Table 2 simulation block, k_on1 = 10 1/(nM day)
-    lkoff1 <- fixed(log(0.01)); label("Dissociation rate constant of the BsAb-receptor A binary complex (1/day)")  # Table 2 simulation block, k_off1 = 0.01 1/day
-    lkon2 <- fixed(log(1)); label("Association rate constant, free BsAb to free receptor B (1/(nM*day))")    # Table 2 simulation block, k_on2 = 1 1/(nM day)
-    lkoff2 <- fixed(log(0.01)); label("Dissociation rate constant of the BsAb-receptor B binary complex (1/day)")  # Table 2 simulation block, k_off2 = 0.01 1/day
+    lkon_target_a <- fixed(log(10)); label("Association rate constant, free BsAb to free receptor A (1/(nM*day))")   # Table 2 simulation block, k_on1 = 10 1/(nM day)
+    lkoff_target_a <- fixed(log(0.01)); label("Dissociation rate constant of the BsAb-receptor A binary complex (1/day)")  # Table 2 simulation block, k_off1 = 0.01 1/day
+    lkon_target_b <- fixed(log(1)); label("Association rate constant, free BsAb to free receptor B (1/(nM*day))")    # Table 2 simulation block, k_on2 = 1 1/(nM day)
+    lkoff_target_b <- fixed(log(0.01)); label("Dissociation rate constant of the BsAb-receptor B binary complex (1/day)")  # Table 2 simulation block, k_off2 = 0.01 1/day
 
     # ---- Target turnover ------------------------------------------------------
     # R_A(0) = ksynA/kdegA = 10 nM and R_B(0) = ksynB/kdegB = 100 nM (Eq 9),
@@ -155,15 +155,15 @@ Schropp_2019_bsab_tmdd_full <- function() {
     k21 <- exp(lk21)
     fdepot <- exp(lfdepot)
 
-    kon1 <- exp(lkon1)
-    koff1 <- exp(lkoff1)
-    kon2 <- exp(lkon2)
-    koff2 <- exp(lkoff2)
+    kon_target_a <- exp(lkon_target_a)
+    koff_target_a <- exp(lkoff_target_a)
+    kon_target_b <- exp(lkon_target_b)
+    koff_target_b <- exp(lkoff_target_b)
     # Cross-linking rates, per the Table 2 footnote (alpha = 1).
-    kon3 <- kon2
-    koff3 <- koff2
-    kon4 <- kon1
-    koff4 <- koff1
+    kon3 <- kon_target_b
+    koff3 <- koff_target_b
+    kon4 <- kon_target_a
+    koff4 <- koff_target_a
 
     ksyna <- exp(lksyna)
     kdega <- exp(lkdega)
@@ -186,8 +186,8 @@ Schropp_2019_bsab_tmdd_full <- function() {
     # events, distribution to the periphery, and s.c. input.
     d/dt(central) <-
       -kel * central -
-      kon1 * central * target_a + koff1 * complex_a -
-      kon2 * central * target_b + koff2 * complex_b -
+      kon_target_a * central * target_a + koff_target_a * complex_a -
+      kon_target_b * central * target_b + koff_target_b * complex_b -
       k12 * central + k21 * peripheral1 / vc +
       ka * depot_sc / vc
 
@@ -195,23 +195,23 @@ Schropp_2019_bsab_tmdd_full <- function() {
     # the cross-linking reaction that converts the B binary complex to trimer.
     d/dt(target_a) <-
       ksyna - kdega * target_a -
-      kon1 * central * target_a + koff1 * complex_a -
+      kon_target_a * central * target_a + koff_target_a * complex_a -
       kon4 * target_a * complex_b + koff4 * trimer
 
     # Eq 4: free receptor B, the structural mirror of Eq 3.
     d/dt(target_b) <-
       ksynb - kdegb * target_b -
-      kon2 * central * target_b + koff2 * complex_b -
+      kon_target_b * central * target_b + koff_target_b * complex_b -
       kon3 * target_b * complex_a + koff3 * trimer
 
     # Eq 5: BsAb-receptor A binary complex.
     d/dt(complex_a) <-
-      kon1 * central * target_a - (koff1 + kinta) * complex_a -
+      kon_target_a * central * target_a - (koff_target_a + kinta) * complex_a -
       kon3 * target_b * complex_a + koff3 * trimer
 
     # Eq 6: BsAb-receptor B binary complex.
     d/dt(complex_b) <-
-      kon2 * central * target_b - (koff2 + kintb) * complex_b -
+      kon_target_b * central * target_b - (koff_target_b + kintb) * complex_b -
       kon4 * target_a * complex_b + koff4 * trimer
 
     # Eq 7: the ternary complex, formed from EITHER binary complex by

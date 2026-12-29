@@ -63,7 +63,7 @@ The same information is available programmatically via
 | `cov_xdr_hl` pre-XDR/XDR effect on HL | +28.1% (95% CI 9.1-51.5) | Svensson 2017 Table 2 |
 | `lec50_bdq` bedaquiline EC50 for HL effect | 1.42 mg/L (95% CI 1.00-2.05) | Svensson 2017 Table 2 |
 | `emax_bdq` bedaquiline maximum effect on HL | 1 FIX (= -100%) | Svensson 2017 Table 2 |
-| `lambda_bc` Box-Cox shape | 0.66 (95% CI 0.34-1.05) | Svensson 2017 Table 2 |
+| `boxcox_hl` Box-Cox shape | 0.66 (95% CI 0.34-1.05) | Svensson 2017 Table 2 |
 | `etalhl` IIV on log HL (variance) | 0.33 (95% CI 0.25-0.45) | Svensson 2017 Table 2 |
 | `expSd_MBL` residual log-scale SD (= sqrt of IOV_sputum variance) | 1.926 = sqrt(3.71) | Svensson 2017 Table 2 (IOV_sputum variance 3.71, 95% CI 3.29-4.38) |
 | Equation 1 (MBL_i(TAST) = MBL_0 * (mTTP_0_i/mTTP_0_p)^COVTTP * exp(-ln(2)/HL_i * TAST)) | n/a | Svensson 2017 Equation 1, page 3400 |

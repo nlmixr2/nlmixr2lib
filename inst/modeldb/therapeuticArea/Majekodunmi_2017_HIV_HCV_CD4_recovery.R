@@ -120,8 +120,8 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
   )
 
   paper_specific_parameters <- c(
-    "intercept",
-    "krec"
+    "e0_cd4",
+    "k_recovery_cd4"
   )
 
   population <- list(
@@ -161,39 +161,39 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
     # ---------- Intercept (pre-ART CD4 z score) ----------
     # Renamed from the paper's symbol 'int' to avoid the C reserved word
     # int (rxode2 transpiles to C); the eta pairs as 'etaintercept'.
-    intercept <- -2.42
+    e0_cd4 <- -2.42
     label("Typical pre-ART CD4 z score, for a Ukrainian child starting ART at 4.3 y (unitless)")
     # Majekodunmi 2017 Table 2 Int 'Estimate' = -2.42
 
-    cov_age_intercept <- -0.29
+    cov_age_e0_cd4 <- -0.29
     label("Linear-additive effect of age at ART start on int, per year above 4.3 y (1/year)")
     # Majekodunmi 2017 Table 2 Int:age 'Estimate' = -0.29
 
-    cov_region_poland_intercept <- 0.44
+    cov_region_poland_e0_cd4 <- 0.44
     label("Additive shift on int for Polish EPPICC cohort; Ukraine reference (unitless)")
     # Majekodunmi 2017 Table 2 Int:Poland 'Estimate' = 0.44
 
-    cov_region_russia_intercept <- 0.69
+    cov_region_russia_e0_cd4 <- 0.69
     label("Additive shift on int for Russian EPPICC cohort; Ukraine reference (unitless)")
     # Majekodunmi 2017 Table 2 Int:Russia 'Estimate' = 0.69
 
-    cov_region_switzerland_intercept <- 0.02
+    cov_region_switzerland_e0_cd4 <- 0.02
     label("Additive shift on int for Swiss EPPICC cohort; Ukraine reference (unitless)")
     # Majekodunmi 2017 Table 2 Int:Switzerland 'Estimate' = 0.02
 
-    cov_region_uk_intercept <- -17.5
+    cov_region_uk_e0_cd4 <- -17.5
     label("Additive shift on int for UK EPPICC cohort; Ukraine reference (unitless)")
     # Majekodunmi 2017 Table 2 Int: United Kingdom 'Estimate' = -17.5 (n = 2; reproduced verbatim, magnitude likely a small-sample artifact -- see vignette Assumptions)
 
-    cov_region_spain_intercept <- 2.89
+    cov_region_spain_e0_cd4 <- 2.89
     label("Additive shift on int for Spanish EPPICC cohort; Ukraine reference (unitless)")
     # Majekodunmi 2017 Table 2 Int:Spain 'Estimate' = 2.89
 
-    cov_region_germany_intercept <- 0.34
+    cov_region_germany_e0_cd4 <- 0.34
     label("Additive shift on int for German EPPICC cohort; Ukraine reference (unitless)")
     # Majekodunmi 2017 Table 2 Int:Germany 'Estimate' = 0.34
 
-    cov_region_italy_intercept <- -3.63
+    cov_region_italy_e0_cd4 <- -3.63
     label("Additive shift on int for Italian EPPICC cohort; Ukraine reference (unitless)")
     # Majekodunmi 2017 Table 2 Int:Italy 'Estimate' = -3.63
 
@@ -207,11 +207,11 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
     # under additive normal IIV with SD 0.62; the typical-value trajectory
     # is unaffected). Renamed from the paper's symbol c to avoid shadowing
     # R's built-in c() combine function.
-    krec <- 1.55
+    k_recovery_cd4 <- 1.55
     label("Typical CD4 z-score recovery-rate constant for an HIV-monoinfected child (1/year)")
     # Majekodunmi 2017 Table 2 c 'Estimate' = 1.55 (ln(2)/1.55 = 0.45 year half-recovery time, matching the paper text '5 months (0.45 years)')
 
-    cov_hcv_pos_krec <- -0.77
+    cov_hcv_pos_k_recovery_cd4 <- -0.77
     label("Fractional shift on krec for HCV coinfection; krec_coinf = krec_mono * (1 + cov_hcv_pos_krec) (unitless)")
     # Majekodunmi 2017 Table 2 C:Coinf 'Estimate' = -0.77; verifies against paper text 'reduced recovery rate of 0.357 per year' (1.55 * (1 - 0.77) = 0.357) and '2 years' coinfected half-recovery time (ln(2)/0.357 = 1.94 yr)
 
@@ -220,8 +220,8 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
     # additive normal etas on the natural (z-score) scale for asy and int;
     # additive normal on the linear (1/year) scale for krec.
     etaasy  ~ 1.83  # Majekodunmi 2017 Table 2 Variance of REs (Asy) = 1.83
-    etaintercept ~ 4.78  # Majekodunmi 2017 Table 2 Variance of REs (Int) = 4.78
-    etakrec ~ 0.39  # Majekodunmi 2017 Table 2 Variance of REs (c)   = 0.39
+    etae0_cd4 ~ 4.78  # Majekodunmi 2017 Table 2 Variance of REs (Int) = 4.78
+    etak_recovery_cd4 ~ 0.39  # Majekodunmi 2017 Table 2 Variance of REs (c)   = 0.39
 
     # ---------- Residual error ----------
     # The paper reports 'Residual error 1.43 +/- 0.16'. The 1.43 is the SD
@@ -255,16 +255,16 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
     # Linear-additive age effect centred at 4.3 years, plus EPPICC-country
     # shifts with Ukraine as the implicit reference (all REGION_* = 0
     # reproduces the Ukrainian intercept). Additive eta on z-score scale.
-    intercept_indiv <- intercept +
-                 cov_age_intercept * (AGE - 4.3) +
-                 cov_region_poland_intercept      * REGION_POLAND      +
-                 cov_region_russia_intercept      * REGION_RUSSIA      +
-                 cov_region_switzerland_intercept * REGION_SWITZERLAND +
-                 cov_region_uk_intercept          * REGION_UK          +
-                 cov_region_spain_intercept       * REGION_SPAIN       +
-                 cov_region_germany_intercept     * REGION_GERMANY     +
-                 cov_region_italy_intercept       * REGION_ITALY       +
-                 etaintercept
+    intercept_indiv <- e0_cd4 +
+                 cov_age_e0_cd4 * (AGE - 4.3) +
+                 cov_region_poland_e0_cd4      * REGION_POLAND      +
+                 cov_region_russia_e0_cd4      * REGION_RUSSIA      +
+                 cov_region_switzerland_e0_cd4 * REGION_SWITZERLAND +
+                 cov_region_uk_e0_cd4          * REGION_UK          +
+                 cov_region_spain_e0_cd4       * REGION_SPAIN       +
+                 cov_region_germany_e0_cd4     * REGION_GERMANY     +
+                 cov_region_italy_e0_cd4       * REGION_ITALY       +
+                 etae0_cd4
 
     # ----- 3. Individual krec (recovery-rate constant, 1/year) -----
     # Multiplicative fractional reduction for HCV coinfection: when
@@ -273,7 +273,7 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
     # (krec + etakrec) * 0.23 (typical-value 0.357). Additive normal
     # IIV; for stochastic simulation the user may wish to truncate krec
     # at a small positive value (see vignette).
-    krec_indiv <- (krec + etakrec) * (1 + cov_hcv_pos_krec * HCV_POS)
+    krec_indiv <- (k_recovery_cd4 + etak_recovery_cd4) * (1 + cov_hcv_pos_k_recovery_cd4 * HCV_POS)
 
     # ----- 4. CD4 z-score trajectory (single declared observation Cc) -----
     # Asymptotic recovery: starts at intercept_indiv at t = 0, trends to

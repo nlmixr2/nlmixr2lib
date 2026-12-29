@@ -97,8 +97,8 @@ below collect every equation, parameter, and dimensional unit in one place.
 | `lV0_trachea` (`V_T,0`) | `log(8.0e7)` copies/mL | Table 1 (RSE 9%); S8 Text rebuttal |
 | `ldelta` (`delta`) | `log(1.9)` 1/day | Table 1 (RSE 9%); S4 Text Table B |
 | `lc` (`c`) | `fixed(log(10))` 1/day | Table 1 and Methods, "Fixed parameters" |
-| `mu` | `fixed(1e-4)` (fraction) | Methods, "Fixed parameters"; S3 Text Tables B-C; S8 Text rebuttal (see Assumptions regarding Table 1 typo) |
-| `lk` (`k`) | `fixed(log(3))` 1/day | Table 1 and Methods, "Fixed parameters" (8 h eclipse phase) |
+| `f_virus_infectious` | `fixed(1e-4)` (fraction) | Methods, "Fixed parameters"; S3 Text Tables B-C; S8 Text rebuttal (see Assumptions regarding Table 1 typo) |
+| `lk_eclipse_infected` (`k_eclipse_infected`) | `fixed(log(3))` 1/day | Table 1 and Methods, "Fixed parameters" (8 h eclipse phase) |
 | `lT0_nasopharynx` (`T_N,0`) | `fixed(log(1.98e4))` cells/mL | Table 1 and Methods (0.1% ACE2+TMPRSS2+) |
 | `lT0_trachea` (`T_T,0`) | `fixed(log(1.88e4))` cells/mL | Table 1 and Methods (0.1% ACE2+TMPRSS2+) |
 | `etalbeta` (shared IIV on `beta_N`, `beta_T`) | `(0.3 * log(10))^2 = 0.4772` | Table 1 (SD 0.3, RSE 33%) + S2 Text (`beta = 10^(bet)`) |
@@ -106,7 +106,7 @@ below collect every equation, parameter, and dimensional unit in one place.
 | `etaldelta` (IIV on `delta`) | `0.2^2 = 0.04` | Table 1 (SD 0.2, RSE 37%); Eq. (7); S2 Text |
 | `addSd_log10_viral_load_nasopharynx` (`sigma_N`) | `1.19` log10 copies/mL | Table 1 (RSE 6%); Eq. (6) |
 | `addSd_log10_viral_load_trachea` (`sigma_T`) | `1.06` log10 copies/mL | Table 1 (RSE 6%); Eq. (6) |
-| `imax_beta`, `imax_p`, `imax_mu`, `inoculum_scale` | `fixed(0)` / `fixed(1)` | Methods, "Simulations of a prophylactic treatment"; Figure 6; S6 Text |
+| `imax_beta`, `imax_p`, `imax_f_infectious`, `inoculum_scale` | `fixed(0)` / `fixed(1)` | Methods, "Simulations of a prophylactic treatment"; Figure 6; S6 Text |
 
 ## Dimensional analysis
 
@@ -378,7 +378,7 @@ and 99% efficacy clears nasopharyngeal virus in `3.48` days at `10^6` pfu and
 ## S6 Text: Alternative antiviral mechanisms of action
 
 S6 Text compares prophylaxis blocking viral production (`imax_p`, Figure A) and
-reducing the infectious fraction (`imax_mu`, Figure B) alongside blocking viral
+reducing the infectious fraction (`imax_f_infectious`, Figure B) alongside blocking viral
 entry (`imax_beta`, Figure 6).
 
 ```{r s6-mechanisms, fig.width = 8.5, fig.height = 4.2}
@@ -390,7 +390,7 @@ scen_s6 <- tidyr::expand_grid(
     id = dplyr::row_number(),
     imax_beta = ifelse(mechanism == "Block entry (beta)", efficacy, 0),
     imax_p = ifelse(mechanism == "Block production (p)", efficacy, 0),
-    imax_mu = ifelse(mechanism == "Reduce infectious fraction (mu)", efficacy, 0),
+    imax_f_infectious = ifelse(mechanism == "Reduce infectious fraction (mu)", efficacy, 0),
     efficacy_label = factor(paste0(round(efficacy * 100), "%"), levels = c("0%", "90%", "99%"))
   )
 
@@ -602,7 +602,7 @@ stopifnot(
   Table 1 prints `mu = 10^-3 (fixed)`, whereas the Methods section ("Fixed
   parameters"), the S3 Text sensitivity tables (Tables B and C, row `c = 10,
   mu = 10^-4`), and the published peer-review rebuttal (S8 Text, responses to
-  Reviewers 2 and 3) explicitly state that `mu` was revised from `10^-3` to
+  Reviewers 2 and 3) explicitly state that `f_virus_infectious` was revised from `10^-3` to
   `10^-4` during peer review. Only `mu = 1e-4` reproduces the reported basic
   reproduction numbers (`R0,N = 5.6`, `R0,T = 3.8`; `mu = 1e-3` gives `60` and
   `39`) and the prophylactic trajectories of Figure 6 (`99%` efficacy clears
@@ -644,13 +644,13 @@ stopifnot(
   and `LOD = 180` copies/mL while S1 Data uses `8514` and `181` copies/mL; the
   difference is `< 0.003 log10` units.
 * **Excluded exploratory models.** Hydroxychloroquine effect models (S1 Text;
-  no efficacy detected), sensitivity analyses varying `c`, `mu`, and ACE2+
+  no efficacy detected), sensitivity analyses varying `c`, `f_virus_infectious`, and ACE2+
   target-cell fraction (S3 Text), intermediate model-selection runs (S4 Text),
   and alternative innate-immune / target-cell-proliferation models (S5 Text;
   explicitly rejected by the authors on statistical and biological grounds) are
   not packaged separately.
 * **Prophylactic simulation modifiers.** Parameters `imax_beta`, `imax_p`,
-  `imax_mu` (all `fixed(0)`), and `inoculum_scale` (`fixed(1)`) are included to
+  `imax_f_infectious` (all `fixed(0)`), and `inoculum_scale` (`fixed(1)`) are included to
   support direct replication of Figure 6 and S6 Text; at their defaults the
   model reduces identically to the fitted untreated natural-history model.
 * **Errata check.** The PMC JATS XML record (`PMC8007039.1`, PLoS Comput Biol

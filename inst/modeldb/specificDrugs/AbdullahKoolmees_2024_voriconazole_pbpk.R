@@ -96,7 +96,7 @@ AbdullahKoolmees_2024_voriconazole_pbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("tind")
+  paper_specific_parameters <- c("tstart_induction")
 
   compartmentData <- list(
     depot = list(analyte = "voriconazole", units = "mg", specimen = "administration site", verified = TRUE),
@@ -236,7 +236,7 @@ AbdullahKoolmees_2024_voriconazole_pbpk <- function() {
     km_cyp3a4_ind  <- fixed(181.45); label("CYP3A4 Michaelis constant under flucloxacillin induction (uM)")   # Table 5; supplement Km_3A4_mRNA
     km_cyp2c9_ind  <- fixed(13.33);  label("CYP2C9 Michaelis constant under flucloxacillin induction (uM)")   # Table 5; supplement Km_2C9_mRNA
 
-    tind <- fixed(24); label("Time after simulation start at which flucloxacillin CYP induction begins (h)")  # supplement `if (t < 24) ... else ...`; Table 5 header 't > 24'
+    tstart_induction <- fixed(24); label("Time after simulation start at which flucloxacillin CYP induction begins (h)")  # supplement `if (t < 24) ... else ...`; Table 5 header 't > 24'
 
     # Fold decrease in CYP Vmax during a severe infectious-disease episode.
     finf_cyp2c19 <- fixed(1.79); label("Fold decrease in CYP2C19 Vmax during severe infection (unitless)")  # Table 5 'Decrease in Vmax activity (fold)'
@@ -302,7 +302,7 @@ AbdullahKoolmees_2024_voriconazole_pbpk <- function() {
     # Flucloxacillin binds PXR, which upregulates CYP3A4 / CYP2C9 /
     # CYP2C19; the source implements the induction as a step change of the
     # Michaelis constants once time exceeds tind.
-    induced <- CONMED_FLUCLOXACILLIN * (t >= tind)
+    induced <- CONMED_FLUCLOXACILLIN * (t >= tstart_induction)
     km_cyp2c19_eff <- km_cyp2c19 + induced * (km_cyp2c19_ind - km_cyp2c19)
     km_cyp3a4_eff  <- km_cyp3a4  + induced * (km_cyp3a4_ind  - km_cyp3a4)
     km_cyp2c9_eff  <- km_cyp2c9  + induced * (km_cyp2c9_ind  - km_cyp2c9)

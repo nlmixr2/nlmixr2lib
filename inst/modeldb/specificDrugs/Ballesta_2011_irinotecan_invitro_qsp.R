@@ -43,7 +43,7 @@ Ballesta_2011_irinotecan_invitro_qsp <- function() {
     "VeffCPT",
     "VeffCPTvera",
     "VeffSN",
-    "Vin",
+    "v_intracellular",
     "Vout",
     "Vugt",
     "ampABCcpt",
@@ -54,11 +54,11 @@ Ballesta_2011_irinotecan_invitro_qsp <- function() {
     "kdprot",
     "kdtop",
     "kentry",
-    "kf1",
-    "kf2",
+    "kon_dna_top1",
+    "kon_dna_top1_sn38",
     "kftop",
-    "kr1",
-    "kr2",
+    "koff_dna_top1",
+    "koff_dna_top1_sn38",
     "kupCPT",
     "kupSN",
     "phiABCcpt",
@@ -178,10 +178,10 @@ Ballesta_2011_irinotecan_invitro_qsp <- function() {
     Kugt <- 2.69; label("SN38 glucuronidation Michaelis constant (uM)") # Table 2 'Kugt' 2.69 +/- 0.9 uM
 
     # --- DNA / TOP1 / SN38 complex kinetics (Table 2) ---
-    kf1 <- 0.75; label("DNA/TOP1 complex formation rate constant (1/(uM*h))") # Table 2 'kf1' 0.75 +/- 0.21 uM-1 h-1
-    kr1 <- 118.33; label("DNA/TOP1 complex dissociation rate constant (1/h)") # Table 2 'kr1' 118.33 +/- 35.12 h-1
-    kf2 <- 2432.42; label("DNA/TOP1/SN38 complex formation rate constant (1/(uM*h))") # Table 2 'kf2' 2432.42 +/- 967.28 uM-1 h-1
-    kr2 <- 2.56; label("DNA/TOP1/SN38 complex dissociation rate constant (1/h)") # Table 2 'kr2' 2.56 +/- 0.77 h-1
+    kon_dna_top1 <- 0.75; label("DNA/TOP1 complex formation rate constant (1/(uM*h))") # Table 2 'kf1' 0.75 +/- 0.21 uM-1 h-1
+    koff_dna_top1 <- 118.33; label("DNA/TOP1 complex dissociation rate constant (1/h)") # Table 2 'kr1' 118.33 +/- 35.12 h-1
+    kon_dna_top1_sn38 <- 2432.42; label("DNA/TOP1/SN38 complex formation rate constant (1/(uM*h))") # Table 2 'kf2' 2432.42 +/- 967.28 uM-1 h-1
+    koff_dna_top1_sn38 <- 2.56; label("DNA/TOP1/SN38 complex dissociation rate constant (1/h)") # Table 2 'kr2' 2.56 +/- 0.77 h-1
     kIrr <- 0.0035; label("Irreversible complex formation rate constant (1/h)") # Table 2 'kIrr' 0.0035 +/- 0.0025 h-1
     kentry <- 10.42; label("DNA TOP1-entry-site spacing in base pairs (unitless)") # Table 2 'kentry' 10.42 +/- 3.1 base pairs
     kftop <- 0.018; label("TOP1 protein formation rate (uM/h)") # Table 2 'kftop' 0.018 +/- 0.009 uM h-1
@@ -204,7 +204,7 @@ Ballesta_2011_irinotecan_invitro_qsp <- function() {
     phiABCcpt <- fixed(15.967); label("ABC_CPT circadian phase (h)") # Table 1 ABCB1 phase 15 h 58 min (dominant CPT11 effluxer; matches Figure 7A)
     phiABCsn <- fixed(13.6); label("ABC_SN circadian phase (h)") # Table 1 ABCG2 phase 13 h 36 min (dominant SN38 effluxer; matches Figure 7A)
     Vout <- fixed(2.5e-3); label("Extracellular medium volume (L)") # Model description: Vout = 2.5e-3 L
-    Vin <- fixed(8e-6); label("Total intracellular volume (L)") # Model description: 8e-12 L/cell x 1e6 cells = 8e-6 L
+    v_intracellular <- fixed(8e-6); label("Total intracellular volume (L)") # Model description: 8e-12 L/cell x 1e6 cells = 8e-6 L
   })
 
   model({
@@ -213,7 +213,7 @@ Ballesta_2011_irinotecan_invitro_qsp <- function() {
 
     # --- Volume scaling: an intracellular-referenced molar flux changes the
     # large extracellular pool by the factor Vin/Vout (Eqs. 1, 3, 6 LHS) ---
-    vratio <- Vin / Vout
+    vratio <- v_intracellular / Vout
 
     # --- DNA TOP1-binding-site capacity (Text S1 section 3.1):
     # entry site every kentry bp; 3.2e9 bp/cell / (Avogadro * kentry * Vcell),
@@ -249,19 +249,19 @@ Ballesta_2011_irinotecan_invitro_qsp <- function() {
     d/dt(cpt11_in) <- kupCPT * cpt11_out - efflux_cpt - activ_cpt
     d/dt(sn38_out) <- vratio * (-kupSN * sn38_out + efflux_sn)
     d/dt(sn38_in) <- kupSN * sn38_out - efflux_sn + activ_cpt - glucuro_sn -
-      kf2 * dnatop1 * sn38_in + kr2 * compl
+      kon_dna_top1_sn38 * dnatop1 * sn38_in + koff_dna_top1_sn38 * compl
     d/dt(sn38g_out) <- vratio * (-kupSN * sn38g_out + efflux_sng)
     d/dt(sn38g_in) <- kupSN * sn38g_out - efflux_sng + glucuro_sn
-    d/dt(top1) <- kftop - kdtop * top1 - kf1 * top1 * DNAfree +
-      kr1 * dnatop1 + kr2 * compl
-    d/dt(dnatop1) <- kf1 * top1 * DNAfree - kf2 * dnatop1 * sn38_in - kr1 * dnatop1
-    d/dt(compl) <- kf2 * dnatop1 * sn38_in - kr2 * compl - kIrr * compl
+    d/dt(top1) <- kftop - kdtop * top1 - kon_dna_top1 * top1 * DNAfree +
+      koff_dna_top1 * dnatop1 + koff_dna_top1_sn38 * compl
+    d/dt(dnatop1) <- kon_dna_top1 * top1 * DNAfree - kon_dna_top1_sn38 * dnatop1 * sn38_in - koff_dna_top1 * dnatop1
+    d/dt(compl) <- kon_dna_top1_sn38 * dnatop1 * sn38_in - koff_dna_top1_sn38 * compl - kIrr * compl
     d/dt(icompl) <- kIrr * compl
 
     # --- Drug-free steady-state baseline (pre-exposure): TOP1 at kftop/kdtop,
     # about one third bound to DNA (Text S1) ---
     top1(0) <- kftop / kdtop
-    dnatop1(0) <- kf1 * (kftop / kdtop) * DNAtot / (kr1 + kf1 * (kftop / kdtop))
+    dnatop1(0) <- kon_dna_top1 * (kftop / kdtop) * DNAtot / (koff_dna_top1 + kon_dna_top1 * (kftop / kdtop))
 
     # --- Observables ---
     Ccpt11_out <- cpt11_out

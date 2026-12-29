@@ -42,7 +42,7 @@ Yuan_2019_concizumab <- function() {
     "fsc",
     "kdegm",
     "kdegs",
-    "krec",
+    "k_recycling_fcrn",
     "ltot",
     "mtfpi_b",
     "stfpi_b",
@@ -165,7 +165,7 @@ Yuan_2019_concizumab <- function() {
     # Endosome / FcRn parameters (Yuan 2019 Table 2, calibrated in Yuan 2018 with adalimumab)
     clup             <- fixed(1.48);    label("Endothelial nonspecific pinocytosis clearance into endosome 2 (L/day)")          # Yuan 2019 Table 2 (Yuan 2018)
     cle              <- fixed(5.75);    label("Lysosomal catabolism clearance from endosomes (L/day)")                          # Yuan 2019 Table 2 (Yuan 2018)
-    krec             <- fixed(124.7);   label("FcRn-bound antibody recycling rate from endosomes to plasma (1/day)")            # Yuan 2019 Table 2 (Hopkins and Trowbridge 1983)
+    k_recycling_fcrn             <- fixed(124.7);   label("FcRn-bound antibody recycling rate from endosomes to plasma (1/day)")            # Yuan 2019 Table 2 (Hopkins and Trowbridge 1983)
     ve1              <- fixed(0.0035);  label("Endosome volume for mTFPI-mediated endocytosis (L)")                        # Yuan 2019 Table 2 (Li 2014): 0.005% of 70 kg body weight = 0.0035 L
     ve2              <- fixed(0.0035);  label("Endosome volume for nonspecific pinocytosis (L)")                           # Yuan 2019 Table 2 (Li 2014): 0.005% of 70 kg body weight = 0.0035 L
     fcrn_b           <- fixed(49800);   label("FcRn baseline concentration in endosomes (nM)")                                  # Yuan 2019 Table 2 (Shah and Betts 2012)
@@ -257,8 +257,8 @@ Yuan_2019_concizumab <- function() {
                  (1 - sigma_leaky) * l2 * c_ap +
                  ltot * c_a_lm -
                  clup * c_ap +
-                 krec * fcrna_e1 +
-                 krec * fcrna_e2
+                 k_recycling_fcrn * fcrna_e1 +
+                 k_recycling_fcrn * fcrna_e2
 
     # Eq. (3) Free soluble TFPI in plasma
     d/dt(stfpi_p) <- -rsp_bind_plasma +
@@ -272,7 +272,7 @@ Yuan_2019_concizumab <- function() {
                       (1 - sigma_leaky) * l2 * c_astfpi_p +
                       ltot * c_astfpi_lm -
                       clup * c_astfpi_p +
-                      krec * fcrnastfpi_e2
+                      k_recycling_fcrn * fcrnastfpi_e2
 
     # Eq. (5) Free membrane-bound TFPI in plasma
     d/dt(mtfpi_p) <- -rmp_bind_plasma +
@@ -300,11 +300,11 @@ Yuan_2019_concizumab <- function() {
 
     # Eq. (10) Free FcRn in endosome 1
     d/dt(fcrn_e1) <- -re1_fcrn_bind +
-                     krec * fcrna_e1
+                     k_recycling_fcrn * fcrna_e1
 
     # Eq. (11) FcRn-bound antibody in endosome 1
     d/dt(fcrna_e1) <- re1_fcrn_bind -
-                      krec * fcrna_e1
+                      k_recycling_fcrn * fcrna_e1
 
     # Eq. (12) Free antibody in endosome 2
     d/dt(a_e2) <- -re2_target_bind -
@@ -327,17 +327,17 @@ Yuan_2019_concizumab <- function() {
     # Eq. (15) Free FcRn in endosome 2
     d/dt(fcrn_e2) <- -re2_fcrn_free -
                      re2_fcrn_astfpi +
-                     krec * (fcrna_e2 + fcrnastfpi_e2)
+                     k_recycling_fcrn * (fcrna_e2 + fcrnastfpi_e2)
 
     # Eq. (16) FcRn-bound antibody in endosome 2
     d/dt(fcrna_e2) <- re2_fcrn_free -
                       re2_target_on_fcrnab -
-                      krec * fcrna_e2
+                      k_recycling_fcrn * fcrna_e2
 
     # Eq. (17) FcRn-bound antibody-sTFPI complex in endosome 2
     d/dt(fcrnastfpi_e2) <- re2_fcrn_astfpi +
                            re2_target_on_fcrnab -
-                           krec * fcrnastfpi_e2
+                           k_recycling_fcrn * fcrnastfpi_e2
 
     # Eq. (18) Free antibody in tight tissue
     d/dt(a_t) <- (1 - sigma_tight) * l1 * c_ap -

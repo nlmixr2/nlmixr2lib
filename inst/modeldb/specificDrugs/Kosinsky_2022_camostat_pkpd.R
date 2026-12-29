@@ -46,7 +46,7 @@ Kosinsky_2022_camostat_pkpd <- function() {
   # (e.g. 200 mg = 404431 nmol). The MW is a standard chemical constant
   # (PubChem CID 5284360), documented in the vignette; the paper reports
   # only FOY-251 MW = 313 g/mol (Methods).
-  paper_specific_parameters <- c("lki")
+  paper_specific_parameters <- c("lki_inact_tmprss2")
 
   compartmentData <- list(
     depot = list(
@@ -112,7 +112,7 @@ Kosinsky_2022_camostat_pkpd <- function() {
     # in-vitro fit (Kosinsky_2022_camostat_invitro; Table 2) plus the
     # assumed enzyme turnover. In-vivo ODEs are Equation 5 of Methods.
     # ---------------------------------------------------------------------
-    lki <- fixed(log(45638.51))
+    lki_inact_tmprss2 <- fixed(log(45638.51))
     label("FOY-251 TMPRSS2 half-saturation / inhibition constant ki (nM)") # Table 2 Ki = 45638.51 nM (= 45.6 uM; RSE 7.46%)
     kcat <- fixed(400)
     label("FOY-251 covalent-binding catalytic rate kcat (1/h)") # Table 2 kcat = 400 (fixed)
@@ -142,7 +142,7 @@ Kosinsky_2022_camostat_pkpd <- function() {
     kel <- exp(lkel)
 
     # PD constants.
-    ki <- exp(lki)
+    ki_inact_tmprss2 <- exp(lki_inact_tmprss2)
     ksp <- exp(lki50)
 
     # 4. PK ODE system (Equation 1). FOY-251 amount in nmol.
@@ -155,7 +155,7 @@ Kosinsky_2022_camostat_pkpd <- function() {
 
     # TMPRSS2 covalent inhibition with turnover (Equation 5). target and
     # complex are relative to baseline enzyme activity (target(0) = 1).
-    bind <- kcat * target * Cc / (Cc + ki)
+    bind <- kcat * target * Cc / (Cc + ki_inact_tmprss2)
     d/dt(target) <- kdeg * (1 - target) - bind + kdis * complex
     d/dt(complex) <- -kdeg * complex + bind - kdis * complex
     target(0) <- 1

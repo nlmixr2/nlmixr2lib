@@ -33,7 +33,7 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
     "lkr_il6",
     "lkr_tcz",
     "llambda_il6",
-    "lmu_s",
+    "lemax_il6_ps_min",
     "lrt_d",
     "lrt_e",
     "lrt_s",
@@ -186,7 +186,7 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
     ps_max       <- fixed(0.90);        label("Maximum CSC self-renewal probability PSmax (fraction)") # Table 2: PSmax = 0.90
     lp_ns        <- log(728455);        label("Half-maximal niche stem cell count PNs (unitless)") # Table 3: PNs = 728455 dimensionless (Best fit to data)
     hill_niche   <- fixed(2.6);         label("Hill exponent for niche regulation of CSC self-renewal n (unitless)") # Table 3: n = 2.6 (Assumed)
-    lmu_s        <- log(0.04);          label("IL-6 modulation factor on minimum CSC self-renewal muS (unitless)") # Table 3: mu = 0.04 (Best fit to data)
+    lemax_il6_ps_min        <- log(0.04);          label("IL-6 modulation factor on minimum CSC self-renewal muS (unitless)") # Table 3: mu = 0.04 (Best fit to data)
     lgamma_il6   <- log(2.38);          label("IL-6 pro-survival effect parameter on tumor cell death gamma_i (unitless)") # Table 3: gamma_i = 2.38 (Best fit to data)
 
     # --- IL-6 secretion, decay, receptor density, and binding (Tables 2 and 3) ---
@@ -223,7 +223,7 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
     delta_d    <- exp(ldelta_d)
 
     p_ns       <- exp(lp_ns)
-    mu_s       <- exp(lmu_s)
+    emax_il6_ps_min       <- exp(lemax_il6_ps_min)
     gamma_il6  <- exp(lgamma_il6)
 
     kf_il6     <- exp(lkf_il6)
@@ -248,7 +248,7 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
     phi_s_tcz <- ifelse(csc > 1e-12, tcz_csc / (rt_s * csc), 0)
 
     # 4. CSC self-renewal probability (Eqs 5-6)
-    ps_min <- mu_s * (ps_max - ps_min_star) * phi_s + ps_min_star
+    ps_min <- emax_il6_ps_min * (ps_max - ps_min_star) * phi_s + ps_min_star
     csc_pos <- max(csc, 0)
     p_s    <- (ps_max - ps_min) * (p_ns^hill_niche / (p_ns^hill_niche + csc_pos^hill_niche)) + ps_min
 

@@ -96,6 +96,8 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     notes = "Khera 2024 Methods 'Preclinical in vivo study design' and Results 'PK-TGI modeling of mouse tumors'. Groups of 4-6 animals randomised at mean tumour volumes of approximately 150-400 mm^3. Vehicle-only Gompertz fit: 13 animals, 110 tumour-volume observations; PK-TGI fit: 24 animals, 616 observations, 71 doses (Supplementary Material Monolix output). Flat, unmeasurable tumours at 3 and 6 mg/kg were censored as BLOQ."
   )
 
+  paper_specific_parameters <- c("f_inactive_adc")
+
   ini({
     # PK layer: values held constant in the PK-TGI Monolix run (Supplement
     # 'Mouse PK-TGI model results summary', 04_TS0CatCov_...mlxtran), i.e.
@@ -111,7 +113,7 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     label("On-antibody inactivation rate constant of each active payload ki.a. (1/h)") # Supplement PK-TGI Monolix output kia1_pop = 0.013 (no SE); Table 1
     lvc <- fixed(log(1.53))
     label("Plasma volume of distribution Vc (mL)") # Supplement PK-TGI Monolix output Vc_pop = 1.53 (no SE); Table 1
-    fr <- fixed(0.027)
+    f_inactive_adc <- fixed(0.027)
     label("Fraction of inactive ADC in the dose fr (fraction)") # Supplement PK-TGI Monolix output fr_pop = 0.027 (no SE); Table 1
     xfr <- fixed(0.99)
     label("Fraction of the inactive dose fraction carried as ADC with no active payload xfr (fraction)") # Supplement PK-TGI Monolix output xfr_pop = 0.99 (no SE)
@@ -131,7 +133,7 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     label("Log-scale shift in kkill for the 3 mg/kg dose level (unitless)") # PK-TGI Monolix output beta_kkill_Dose_3 = 0.719 (RSE 75.3%); Table 3 0.72
     cov_dose6_kkill <- 1.18
     label("Log-scale shift in kkill for the 6 mg/kg dose level (unitless)") # PK-TGI Monolix output beta_kkill_Dose_6 = 1.18 (RSE 51.7%); Table 3 1.18
-    ltau <- log(699)
+    lmtt_effect <- log(699)
     label("Signal-distribution transit time tau (h)") # PK-TGI Monolix output tau_pop = 699 (RSE 0.0182%); Table 3 698.87 h
 
     # IIV (Monolix SD of the log-scale random effect; variances = omega^2).
@@ -145,7 +147,7 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     etalkdec ~ fixed(0.005625) # PK-TGI Monolix output omega_kia1 = 0.075 (no SE)
     etalvc ~ fixed(0.0009) # PK-TGI Monolix output omega_Vc = 0.03 (no SE)
     etalkkill ~ 0.804609 # PK-TGI Monolix output omega_kkill = 0.897 (RSE 19.4%); Table 3 IISD 0.9
-    etaltau ~ fixed(0.01) # PK-TGI Monolix output omega_tau = 0.1 (no SE); Table 3 IISD 0.1
+    etalmtt_effect ~ fixed(0.01) # PK-TGI Monolix output omega_tau = 0.1 (no SE); Table 3 IISD 0.1
 
     # Residual error: Monolix constant error on the log scale (lognormal).
     expSd <- 0.734
@@ -160,7 +162,7 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     vc <- exp(lvc + etalvc)
     beta <- exp(lbeta)
     tsmax <- exp(ltsmax)
-    tau <- exp(ltau + etaltau)
+    mtt_effect <- exp(lmtt_effect + etalmtt_effect)
 
     # Categorical dose-level covariate on log(kkill) (Monolix: lognormal
     # kkill with categorical covariate Dose, reference 1.5 mg/kg).
@@ -178,9 +180,9 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     d/dt(dar1_peripheral1) <- k12 * dar1_central - k21 * dar1_peripheral1 + 2 * kdec * dar2_peripheral1 - kdec * dar1_peripheral1
     d/dt(dar0_peripheral1) <- k12 * dar0_central - k21 * dar0_peripheral1 + kdec * dar1_peripheral1
 
-    f(dar2_central) <- 1 - fr
-    f(dar1_central) <- (1 - xfr) * fr
-    f(dar0_central) <- xfr * fr
+    f(dar2_central) <- 1 - f_inactive_adc
+    f(dar1_central) <- (1 - xfr) * f_inactive_adc
+    f(dar0_central) <- xfr * f_inactive_adc
 
     # Conjugated active payload in plasma, nM (EXPOSURE = Active_P =
     # 2 * ADC_2P_C / Vc + ADC_1P_C / Vc; states in nmol, vc in mL).
@@ -189,7 +191,7 @@ Khera_2024_dyp688_mouse_tgi <- function() {
 
     # Signal distribution: one transit compartment from the kill rate
     # kkill * max(0, EXPOSURE) to the effective kill rate K1 (K1_0 = 0).
-    d/dt(effect) <- (kkill * max(0, active_payload) - effect) / tau
+    d/dt(effect) <- (kkill * max(0, active_payload) - effect) / mtt_effect
 
     # Gompertz growth with first-order kill. The authors bound log() away
     # from zero with max(1e-6, TS) and stop growth above 1e12 mm^3.

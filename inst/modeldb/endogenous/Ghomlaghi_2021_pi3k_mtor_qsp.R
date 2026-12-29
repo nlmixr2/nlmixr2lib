@@ -66,13 +66,13 @@ Ghomlaghi_2021_pi3k_mtor_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "kf1",
-    "kr1",
-    "ki1",
-    "kf2",
-    "km2",
-    "ki2",
-    "kr2",
+    "vmax_insr_pinsr",
+    "k_pinsr_insr",
+    "slope_inhibition_pmtorc1_insr",
+    "k_irs_pirs",
+    "km_irs_pirs",
+    "slope_inhibition_ps6k1_irs",
+    "k_pirs_irs",
     "kf3",
     "kr3",
     "kf4",
@@ -82,21 +82,21 @@ Ghomlaghi_2021_pi3k_mtor_qsp <- function() {
     "kf6",
     "kr6",
     "kf7",
-    "km7",
+    "km_akt_pakt308",
     "kr7",
     "kf8",
-    "km8",
+    "km_akt_pakt473",
     "kr8",
-    "km9",
+    "km_pakt473_ppakt",
     "kf11a",
     "kf11b",
-    "km11",
+    "km_mtorc2_pmtorc2",
     "kr11",
     "kf12a",
     "kf12b",
     "kr12",
     "kf13",
-    "ki13",
+    "slope_inhibition_tsc2_mtorc1",
     "kr13",
     "kf14",
     "kr14",
@@ -215,16 +215,16 @@ Ghomlaghi_2021_pi3k_mtor_qsp <- function() {
     # =====================================================================
 
     # --- R1: InsR <-> pInsR (with pmTORC1 negative feedback via Grb10) ---
-    kf1   <- 801.67806      ; label("INSR phosphorylation maximal rate constant kf1 (nM/min)")               # S1 File Model 4 Set 1 'kf1'
-    km1   <- 1.8492686      ; label("INSR phosphorylation Michaelis constant km1 (nM)")                      # S1 File Model 4 Set 1 'km1'
-    kr1   <- 0.13835664     ; label("pINSR dephosphorylation rate constant kr1 (1/min)")                      # S1 File Model 4 Set 1 'kr1'
-    ki1   <- 0.00091201084  ; label("pmTORC1 feedback inhibition constant on INSR ki1 (1/nM)")               # S1 File Model 4 Set 1 'ki1'
+    vmax_insr_pinsr   <- 801.67806      ; label("INSR phosphorylation maximal rate constant kf1 (nM/min)")               # S1 File Model 4 Set 1 'kf1'
+    km_insr_pinsr   <- 1.8492686      ; label("INSR phosphorylation Michaelis constant km1 (nM)")                      # S1 File Model 4 Set 1 'km1'
+    k_pinsr_insr   <- 0.13835664     ; label("pINSR dephosphorylation rate constant kr1 (1/min)")                      # S1 File Model 4 Set 1 'kr1'
+    slope_inhibition_pmtorc1_insr   <- 0.00091201084  ; label("pmTORC1 feedback inhibition constant on INSR ki1 (1/nM)")               # S1 File Model 4 Set 1 'ki1'
 
     # --- R2: IRS <-> pIRS (with pS6K1 negative feedback) -----------------
-    kf2   <- 6.0394863      ; label("IRS1/2 phosphorylation catalytic rate constant kf2 (1/min)")            # S1 File Model 4 Set 1 'kf2'
-    km2   <- 13.031668      ; label("IRS1/2 phosphorylation Michaelis constant km2 (nM)")                    # S1 File Model 4 Set 1 'km2'
-    ki2   <- 550.8077       ; label("pS6K1 feedback inhibition constant on IRS1/2 ki2 (1/nM)")               # S1 File Model 4 Set 1 'ki2'
-    kr2   <- 0.053210826    ; label("pIRS1/2 dephosphorylation rate constant kr2 (1/min)")                   # S1 File Model 4 Set 1 'kr2'
+    k_irs_pirs   <- 6.0394863      ; label("IRS1/2 phosphorylation catalytic rate constant kf2 (1/min)")            # S1 File Model 4 Set 1 'kf2'
+    km_irs_pirs   <- 13.031668      ; label("IRS1/2 phosphorylation Michaelis constant km2 (nM)")                    # S1 File Model 4 Set 1 'km2'
+    slope_inhibition_ps6k1_irs   <- 550.8077       ; label("pS6K1 feedback inhibition constant on IRS1/2 ki2 (1/nM)")               # S1 File Model 4 Set 1 'ki2'
+    k_pirs_irs   <- 0.053210826    ; label("pIRS1/2 dephosphorylation rate constant kr2 (1/min)")                   # S1 File Model 4 Set 1 'kr2'
 
     # --- R3: OTUD7B <-> act.OTUD7B (activated by pIRS1/2 in Model 4) -----
     kf3   <- 10000          ; label("OTUD7B activation catalytic rate constant by pIRS1/2 kf3 (1/min)")      # S1 File Model 4 Set 1 'kf3'
@@ -246,18 +246,18 @@ Ghomlaghi_2021_pi3k_mtor_qsp <- function() {
 
     # --- R7-R10: Dual AKT phosphorylation (Thr308 by pIRS, Ser473 by pmTORC2)
     kf7   <- 0.44157045     ; label("AKT Thr308 phosphorylation rate constant by pIRS1/2 kf7 (1/min)")       # S1 File Model 4 Set 1 'kf7'
-    km7   <- 10.914403      ; label("AKT Thr308 phosphorylation Michaelis constant km7 (nM)")                # S1 File Model 4 Set 1 'km7'
+    km_akt_pakt308   <- 10.914403      ; label("AKT Thr308 phosphorylation Michaelis constant km7 (nM)")                # S1 File Model 4 Set 1 'km7'
     kr7   <- 0.19906733     ; label("AKT Thr308 dephosphorylation rate constant kr7 (1/min)")                # S1 File Model 4 Set 1 'kr7'
     kf8   <- 303.38912      ; label("AKT Ser473 phosphorylation rate constant by pmTORC2 kf8 (1/min)")       # S1 File Model 4 Set 1 'kf8'
-    km8   <- 29.785164      ; label("AKT Ser473 phosphorylation Michaelis constant km8 (nM)")                # S1 File Model 4 Set 1 'km8'
+    km_akt_pakt473   <- 29.785164      ; label("AKT Ser473 phosphorylation Michaelis constant km8 (nM)")                # S1 File Model 4 Set 1 'km8'
     kr8   <- 2654.6056      ; label("AKT Ser473 dephosphorylation rate constant kr8 (1/min)")                # S1 File Model 4 Set 1 'kr8'
-    km9   <- 1059.2537      ; label("pAKT-S473 Thr308 phosphorylation Michaelis constant km9 (nM)")          # S1 File Model 4 Set 1 'km9'
+    km_pakt473_ppakt   <- 1059.2537      ; label("pAKT-S473 Thr308 phosphorylation Michaelis constant km9 (nM)")          # S1 File Model 4 Set 1 'km9'
     km10  <- 0.083368118    ; label("pAKT-T308 Ser473 phosphorylation Michaelis constant km10 (nM)")         # S1 File Model 4 Set 1 'km10'
 
     # --- R11: mTORC2 <-> pmTORC2 (positive feedback from pAKT308 & ppAKT)
     kf11a <- 9354.0567      ; label("mTORC2 activation rate constant by pAKT-T308 kf11a (1/min)")            # S1 File Model 4 Set 1 'kf11a'
     kf11b <- 0.13182567     ; label("mTORC2 activation rate constant by ppAKT kf11b (1/min)")                # S1 File Model 4 Set 1 'kf11b'
-    km11  <- 257.03958      ; label("mTORC2 activation Michaelis constant km11 (nM)")                        # S1 File Model 4 Set 1 'km11'
+    km_mtorc2_pmtorc2  <- 257.03958      ; label("mTORC2 activation Michaelis constant km11 (nM)")                        # S1 File Model 4 Set 1 'km11'
     kr11  <- 1757.9236      ; label("pmTORC2 inactivation rate constant kr11 (1/min)")                       # S1 File Model 4 Set 1 'kr11'
 
     # --- R12: TSC2 <-> pTSC2 (inhibited by pAKT308 & ppAKT) --------------
@@ -268,7 +268,7 @@ Ghomlaghi_2021_pi3k_mtor_qsp <- function() {
 
     # --- R13: mTORC1 <-> pmTORC1 (inhibited by unphosphorylated TSC2) ----
     kf13  <- 0.1599558      ; label("mTORC1 activation rate constant kf13 (1/min)")                          # S1 File Model 4 Set 1 'kf13'
-    ki13  <- 3.8370725      ; label("TSC2 inhibition constant on mTORC1 activation ki13 (1/nM)")             # S1 File Model 4 Set 1 'ki13'
+    slope_inhibition_tsc2_mtorc1  <- 3.8370725      ; label("TSC2 inhibition constant on mTORC1 activation ki13 (1/nM)")             # S1 File Model 4 Set 1 'ki13'
     kr13  <- 0.015100802    ; label("pmTORC1 inactivation rate constant kr13 (1/min)")                       # S1 File Model 4 Set 1 'kr13'
 
     # --- R14: S6K1 <-> pS6K1 (phosphorylated by pmTORC1) -----------------
@@ -304,19 +304,19 @@ Ghomlaghi_2021_pi3k_mtor_qsp <- function() {
     #    OTUD7B in R3, the R9/R10 km9/km10 pairing, and pmTORC1 catalysis
     #    in R14; see vignette Assumptions and deviations).
     # ===================================================================
-    r1  <- kf1 * insr * (ins + ins_basal) / ((km1 + insr) * (1 + ki1 * pmtorc1)) - kr1 * pinsr
-    r2  <- kf2 * irs * pinsr / ((km2 + irs) * (1 + ki2 * ps6k1)) - kr2 * pirs
+    r1  <- vmax_insr_pinsr * insr * (ins + ins_basal) / ((km_insr_pinsr + insr) * (1 + slope_inhibition_pmtorc1_insr * pmtorc1)) - k_pinsr_insr * pinsr
+    r2  <- k_irs_pirs * irs * pinsr / ((km_irs_pirs + irs) * (1 + slope_inhibition_ps6k1_irs * ps6k1)) - k_pirs_irs * pirs
     r3  <- kf3 * pirs * otud7b / (km3 + otud7b) - kr3 * aotud7b
     r4  <- kf4 * aotud7b * ubi_mlst8 / (km4 + ubi_mlst8) - kr4 * mlst8 * traf2
     r5  <- kf5 * ubi_mlst8 * raptor - kr5 * mtorc1
     r6  <- kf6 * sin1 * mlst8 - kr6 * mtorc2
-    r7  <- kf7 * pirs * akt / (km7 + akt) - kr7 * pakt308
-    r8  <- kf8 * pmtorc2 * akt / (km8 + akt) - kr8 * pakt473
-    r9  <- kf7 * pirs * pakt473 / (km9 + pakt473) - kr7 * ppakt
+    r7  <- kf7 * pirs * akt / (km_akt_pakt308 + akt) - kr7 * pakt308
+    r8  <- kf8 * pmtorc2 * akt / (km_akt_pakt473 + akt) - kr8 * pakt473
+    r9  <- kf7 * pirs * pakt473 / (km_pakt473_ppakt + pakt473) - kr7 * ppakt
     r10 <- kf8 * pmtorc2 * pakt308 / (km10 + pakt308) - kr8 * ppakt
-    r11 <- (kf11a * pakt308 + kf11b * ppakt) * mtorc2 / (km11 + mtorc2) - kr11 * pmtorc2
+    r11 <- (kf11a * pakt308 + kf11b * ppakt) * mtorc2 / (km_mtorc2_pmtorc2 + mtorc2) - kr11 * pmtorc2
     r12 <- tsc2 * (kf12a * pakt308 + kf12b * ppakt) / (km12 + tsc2) - kr12 * ptsc2
-    r13 <- kf13 * mtorc1 / (1 + ki13 * tsc2) - kr13 * pmtorc1
+    r13 <- kf13 * mtorc1 / (1 + slope_inhibition_tsc2_mtorc1 * tsc2) - kr13 * pmtorc1
     r14 <- kf14 * pmtorc1 * (s6k1 / (km14 + s6k1)) - kr14 * ps6k1
 
     # ===================================================================

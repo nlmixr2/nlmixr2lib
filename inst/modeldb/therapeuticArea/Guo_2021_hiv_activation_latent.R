@@ -34,7 +34,7 @@ Guo_2021_hiv_activation_latent <- function() {
     "lpvir",
     "alpha_lat",
     "scale_density_infected",
-    "r2",
+    "scale_kernel_switch",
     "a_eps",
     "llatmax"
   )
@@ -198,7 +198,7 @@ Guo_2021_hiv_activation_latent <- function() {
     alpha_lat <- fixed(0.001); label("Death rate of completely latent infected cells alpha(0) (1/day)") # Section 5.1: alpha(0) = 0.001 day-1, alpha(x) = 1.001 - 0.001^x
     beta1 <- fixed(0.8); label("Location of the status density of newly infected cells beta(x) (unitless)") # Section 5.1, Eq. 11: beta1 = 0.8
     scale_density_infected <- fixed(0.2); label("Scale of the status density of newly infected cells beta(x) (unitless)") # Section 5.1, Eq. 11: r1 = 0.2
-    r2 <- fixed(0.1); label("Scale of the status-switch kernel gamma(y, x) (unitless)") # Section 5.1, Eq. 12 and Table 1: r2 = 0.1
+    scale_kernel_switch <- fixed(0.1); label("Scale of the status-switch kernel gamma(y, x) (unitless)") # Section 5.1, Eq. 12 and Table 1: r2 = 0.1
     eps_free <- fixed(1); label("Overall drug efficacy blocking cell-free virus infection xi (fraction)") # Section 5.3: 'we assume xi = 1 in the simulation'
     a_eps <- fixed(0.2); label("Decay constant of the cell-to-cell efficacy eps(y) = exp(-a y) (unitless)") # Section 5.4 and Figure 3: a = 0.2 (a = 0.1 also shown); Figure 2 uses a = 1.05687 and 1.05686 with p = 0
     p <- fixed(1); label("Maximum homeostatic proliferation rate of latent cells p (1/day)") # Section 5.4, Eq. 14: p = 1 day-1 (Rong and Perelson 2009c); 0 gives model (13)
@@ -224,25 +224,25 @@ Guo_2021_hiv_activation_latent <- function() {
     # Switch kernel gamma(y, x) = exp(-(y - x)^2 / (2 r2^2)) / (sqrt(2 pi) r2)
     # (Eq. 12) depends only on |y - x| = k h. g<k> is the bin-to-bin switch
     # rate (1/day) between bins k apart (kernel value times the bin width).
-    g1 <- h * exp(-(1 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g2 <- h * exp(-(2 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g3 <- h * exp(-(3 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g4 <- h * exp(-(4 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g5 <- h * exp(-(5 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g6 <- h * exp(-(6 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g7 <- h * exp(-(7 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g8 <- h * exp(-(8 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g9 <- h * exp(-(9 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g10 <- h * exp(-(10 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g11 <- h * exp(-(11 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g12 <- h * exp(-(12 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g13 <- h * exp(-(13 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g14 <- h * exp(-(14 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g15 <- h * exp(-(15 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g16 <- h * exp(-(16 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g17 <- h * exp(-(17 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g18 <- h * exp(-(18 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g19 <- h * exp(-(19 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
+    g1 <- h * exp(-(1 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g2 <- h * exp(-(2 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g3 <- h * exp(-(3 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g4 <- h * exp(-(4 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g5 <- h * exp(-(5 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g6 <- h * exp(-(6 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g7 <- h * exp(-(7 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g8 <- h * exp(-(8 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g9 <- h * exp(-(9 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g10 <- h * exp(-(10 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g11 <- h * exp(-(11 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g12 <- h * exp(-(12 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g13 <- h * exp(-(13 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g14 <- h * exp(-(14 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g15 <- h * exp(-(15 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g16 <- h * exp(-(16 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g17 <- h * exp(-(17 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g18 <- h * exp(-(18 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g19 <- h * exp(-(19 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
 
     # beta(x) = B(x) / int_0^1 B(x) dx with B the normal density of location
     # beta1 and scale r1 (Eq. 11). bw<i> = beta(x_i) * h is the fraction of new

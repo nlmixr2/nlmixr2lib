@@ -97,7 +97,7 @@ Song_2024_dexamethasone_sheep <- function() {
   paper_specific_parameters <- c(
     "cortbl",
     "dspcbl",
-    "gr"
+    "rtot_gr"
   )
 
   ini({
@@ -127,7 +127,7 @@ Song_2024_dexamethasone_sheep <- function() {
     label("Apparent fetal volume Vf/F (L)") # Table 1 Vf/F = 0.492 L (CV 20%)
 
     # --- Cort/DEX-GR binding and cortisol turnover (Table 2, eqs 5-7).
-    gr <- fixed(627)
+    rtot_gr <- fixed(627)
     label("Glucocorticoid receptor abundance per mg protein GR (fmol/mg)") # Table 2 GR = 627 fmol/mg protein FIX (ref 28)
     cortbl <- fixed(18.29)
     label("Baseline cortisol Cortbl (nmol/L)") # Table 2 Cortbl = 18.29 FIX at GD123 (ref 28); varies with gestational age via Figure 2A
@@ -183,9 +183,9 @@ Song_2024_dexamethasone_sheep <- function() {
 
     # Steroid-receptor complex (eq 5), its endogenous level (eq 8) and the
     # positive change that drives DSPC (eq 9, delta-SR floored at zero).
-    sr <- (gr * CfnM / kd_dex + gr * cort / kd_cort) /
+    sr <- (rtot_gr * CfnM / kd_dex + rtot_gr * cort / kd_cort) /
       (1 + CfnM / kd_dex + cort / kd_cort)
-    sr0 <- gr * cortbl / (kd_cort + cortbl)
+    sr0 <- rtot_gr * cortbl / (kd_cort + cortbl)
     dsr <- sr - sr0
     dsrp <- (dsr + abs(dsr)) / 2
 

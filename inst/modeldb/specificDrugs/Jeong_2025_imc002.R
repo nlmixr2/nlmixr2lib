@@ -21,7 +21,7 @@ Jeong_2025_imc002 <- function() {
 
   paper_specific_parameters <- c(
     "lc_fcrn_t",
-    "lkrec",
+    "lk_recycling_fcrn",
     "lkup"
   )
 
@@ -106,7 +106,7 @@ Jeong_2025_imc002 <- function() {
     # ---- IMC-002 / FcRn binding in the peripheral space (quasi-steady state) ---------
     lkss     <- fixed(log(0.117)) ; label("Quasi-steady-state dissociation constant of IMC-002 for FcRn (umol/L)")   # Table 2 row "KD,FcRn (uM)" 0.117 (fixed); Data S1 $THETA 9 FIX ("KSS1")
     lc_fcrn_t <- fixed(log(0.291)) ; label("Total FcRn concentration in the peripheral space; literature value from Li 2018 human in-vitro data (umol/L)") # Table 2 row "FcRn (uM)" 0.291 (fixed); sec. 3.2 cites ref. 15; Data S1 $THETA 10 FIX
-    lkrec    <- log(0.0142) ; label("Recycling rate constant of the IMC-002-FcRn complex back into central (1/h)")      # Table 2 row "Krec (1/h)" 0.0142 (RSE 11%); Data S1 $THETA 11
+    lk_recycling_fcrn    <- log(0.0142) ; label("Recycling rate constant of the IMC-002-FcRn complex back into central (1/h)")      # Table 2 row "Krec (1/h)" 0.0142 (RSE 11%); Data S1 $THETA 11
 
     # ---- IIV. Log-normal on Vc and CL, correlated. -----------------------------------
     # Table 2 reports the two variances (omega-Vc 0.037 RSE 35%, omega-CL 0.319 RSE 45%)
@@ -138,7 +138,7 @@ Jeong_2025_imc002 <- function() {
     kint     <- exp(lkint)
     kss      <- exp(lkss)
     c_fcrn_t <- exp(lc_fcrn_t)
-    krec     <- exp(lkrec)
+    k_recycling_fcrn     <- exp(lk_recycling_fcrn)
 
     # 2. Micro-constants. Data S1 $PK: Kel = CL/VC and Kon = Koff/KCD47.
     kel   <- cl / vc
@@ -165,7 +165,7 @@ Jeong_2025_imc002 <- function() {
     #    asymmetric between the drug and receptor equations.
     d/dt(central) <- -kup * central - kel * central -
       k1 * central * target + k2 * complex * vc +
-      krec * ccpx_p * vp
+      k_recycling_fcrn * ccpx_p * vp
     d/dt(target) <- ksyn - kdeg * target -
       k1 * (central / vc) * target + k2 * complex
     #    The complex elimination term is written as Kel,D-R complex * A(3)/Vc in BOTH
@@ -173,7 +173,7 @@ Jeong_2025_imc002 <- function() {
     #    acts on the complex concentration divided by Vc. Reproduced verbatim: the
     #    estimate was obtained under this form, so rescaling it would change the model.
     d/dt(complex) <- k1 * (central / vc) * target - k2 * complex - kint * complex / vc
-    d/dt(peripheral1) <- kup * central - krec * ccpx_p * vp
+    d/dt(peripheral1) <- kup * central - k_recycling_fcrn * ccpx_p * vp
 
     # 5. Initial conditions. Data S1 $PK: A_0(2) = BASE, A_0(3) = 0, A_0(4) = 0;
     #    paper sec. 3.2: AR_CD47(t=0) = BASE, ADR_CD47(t=0) = 0, Ap(t=0) = 0.

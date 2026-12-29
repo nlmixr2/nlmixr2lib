@@ -158,7 +158,7 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     lv_tumor_initial <- log(2e-4); label("Initial tumor volume V_tumor_i (L)")                # 200 mm^3 typical mouse xenograft start (2e-4 L = 200 mm^3)
 
     lkkill_max <- log(0.31 / 24); label("Maximum tumor kill rate kkill_max; N87+T-DM1 (1/h)")  # Table S2c N87+T-DM1: 0.31 /day = 0.01292 /h
-    ltau      <- log(0.25 * 24); label("Kill transduction delay tau; N87+T-DM1 (h)")           # Table S2c: 0.25 day = 6 hour
+    lmtt_damaged      <- log(0.25 * 24); label("Kill transduction delay tau; N87+T-DM1 (h)")           # Table S2c: 0.25 day = 6 hour
     lkc50     <- log(485); label("Kill half-max concentration kc50; N87+T-DM1 (nM)")               # Table S2c: 485 nM
     lhill    <- fixed(log(1)); label("Hill coefficient n_Hill - N87+T-DM1 (unitless)")                        # Table S2c: 1
 
@@ -219,7 +219,7 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     Vtumor_i   <- exp(lv_tumor_initial)
 
     kkill_max <- exp(lkkill_max)
-    tau_kill <- exp(ltau)
+    tau_kill <- exp(lmtt_damaged)
     kc50     <- exp(lkc50)
     nHill    <- exp(lhill)
     tdouble  <- exp(ltdouble)

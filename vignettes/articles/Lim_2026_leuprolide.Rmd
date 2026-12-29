@@ -108,13 +108,13 @@ comments as supporting evidence but are not the encoded values.
 | `lcl` (CL/F) | 181 L/day (%RSE 34.9) | Table 2 |
 | `lvc` (Vd/F) | 7.11 L (%RSE 35.2) | Table 2 |
 | `lka` (Ka1) | 0.441 1/day (%RSE 7.81) | Table 2 |
-| `lka2` (Ka2) | 0.00879 1/day (%RSE 29.6) | Table 2 |
+| `lka_depot2` (Ka2) | 0.00879 1/day (%RSE 29.6) | Table 2 |
 | `logitffo` (FRAC) | 0.920 (%RSE 3.77) | Table 2; Fig. 1 `F1` |
 | `lmtt` (MTT) | 34.1 day (%RSE 8.89) | Table 2 |
 | `lntr` (N) | 3, fixed | Table 2 ("3 (FIXED)"); Results paragraph on the structural model |
 | `etalcl`, `etalvc` block | 0.163 / 0.127 / 0.323 | Table 2, IIV CL/F, covariance of CL/F and Vd/F, IIV Vd/F |
 | `etalka` | 0.0217 | Table 2, IIV Ka1 |
-| `etalka2` | 0.432 | Table 2, IIV Ka2 |
+| `etalka_depot2` | 0.432 | Table 2, IIV Ka2 |
 | `etalmtt` | 0.0763 | Table 2, IIV MTT |
 | `propSd` | sqrt(0.132) = 0.3633 | Table 2, proportional residual error (a variance; see Errata) |
 | `Ka1_i = theta1 * exp(eta1_i)` etc. | n/a | Results, structural-model equation block |
@@ -138,7 +138,7 @@ th <- setNames(ui$theta, names(ui$theta))
 cl_t <- exp(th[["lcl"]])
 vc_t <- exp(th[["lvc"]])
 ka_t <- exp(th[["lka"]])
-ka2_t <- exp(th[["lka2"]])
+ka2_t <- exp(th[["lka_depot2"]])
 mtt_t <- exp(th[["lmtt"]])
 ntr_t <- exp(th[["lntr"]])
 ffo_t <- 1 / (1 + exp(-th[["logitffo"]]))
@@ -316,7 +316,7 @@ sim_typical |>
   dplyr::filter(time > 0, time <= 180) |>
   dplyr::mutate(
     `Immediate route (Ka1 out of depot)` = ka * depot / vc,
-    `Delayed route (Ka2 out of depot2)` = ka2 * depot2 / vc
+    `Delayed route (Ka2 out of depot2)` = ka_depot2 * depot2 / vc
   ) |>
   tidyr::pivot_longer(
     c("Immediate route (Ka1 out of depot)", "Delayed route (Ka2 out of depot2)"),
@@ -351,7 +351,7 @@ ind_pars <- sim_single |>
   dplyr::summarise(
     AGE = dplyr::first(AGE), WT = dplyr::first(WT),
     cl = dplyr::first(cl), vc = dplyr::first(vc),
-    ka = dplyr::first(ka), ka2 = dplyr::first(ka2), mtt = dplyr::first(mtt),
+    ka = dplyr::first(ka), ka_depot2 = dplyr::first(ka_depot2), mtt = dplyr::first(mtt),
     .groups = "drop"
   )
 
@@ -556,8 +556,8 @@ auc_chk <- res |>
 hl_chk <- res |>
   dplyr::filter(PPTESTCD == "half.life") |>
   dplyr::select(id, treatment, hl = PPORRES) |>
-  dplyr::left_join(ind_pars |> dplyr::select(id, ka2), by = "id") |>
-  dplyr::mutate(ratio = hl * ka2 / log(2))
+  dplyr::left_join(ind_pars |> dplyr::select(id, ka_depot2), by = "id") |>
+  dplyr::mutate(ratio = hl * ka_depot2 / log(2))
 
 cmax_chk <- res |>
   dplyr::filter(PPTESTCD == "cmax") |>

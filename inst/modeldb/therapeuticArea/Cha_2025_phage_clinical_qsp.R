@@ -206,13 +206,13 @@ Cha_2025_phage_clinical_qsp <- function() {
     label("Logit of the PP-A-resistant bacterial fraction, strain 24_11 (unitless)") # pbi_cocktail lgfrB_pop = -3.41
 
     # ---- Co-resistance correlation (logit-normal) and IC scaling ---------
-    ltheta <- log(0.165535644803623 / (1 - 0.165535644803623))
+    logitfrac_dual_resistant <- log(0.165535644803623 / (1 - 0.165535644803623))
     label("Logit of co-resistance correlation theta (unitless)") # pbi_cocktail theta_pop = 0.1655
     lerr1 <- fixed(log(1))
     label("Log initial-condition scaling err1, typical value 1 (unitless)") # pbi_cocktail err1_pop = 1 fixed
 
     # ---- Inter-individual variability (pbi_cocktail omega; SD) -----------
-    etaltheta ~ 1.69891306572972^2 # pbi_cocktail omega_theta = 1.699
+    etalogitfrac_dual_resistant ~ 1.69891306572972^2 # pbi_cocktail omega_theta = 1.699
     etalerr1 ~ 1.49234398304607^2 # pbi_cocktail omega_err1 = 1.492
 
     # ---- Residual error (proportional on OD600) --------------------------
@@ -276,7 +276,7 @@ Cha_2025_phage_clinical_qsp <- function() {
     kinfM_MPA <- 10^log10kinfm_mpa
     kinfW_PPA <- 10^(log10kinfw_ppa + dkPPA)
     kinfM_PPA <- 10^log10kinfm_ppa
-    theta <- expit(ltheta + etaltheta)
+    theta <- expit(logitfrac_dual_resistant + etalogitfrac_dual_resistant)
     err1 <- exp(lerr1 + etalerr1)
 
     # Genotype fractions (Eqs S31-S37): per-phage resistant fractions and a

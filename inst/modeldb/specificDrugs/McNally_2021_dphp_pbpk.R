@@ -383,7 +383,7 @@ McNally_2021_dphp_pbpk <- function() {
     label("Gut cmt1 -> cmt2 transfer switch; 1 = on (unitless)") # MCSim Gutswitch (final model = 1)
     lymphswitch <- fixed(1)
     label("Lymph-to-blood and gut-to-bowel switch; 1 = on (unitless)") # MCSim Lymphswitch (final model = 1)
-    tau <- fixed(8)
+    tlag_bile <- fixed(8)
     label("Enterohepatic bile-transit delay, liver to gut (h)") # MCSim Dynamics tau = 8
 
     # =====================================================================
@@ -464,8 +464,8 @@ McNally_2021_dphp_pbpk <- function() {
     # =====================================================================
     # Enterohepatic bile-transit delays (DDE; solve with method='dop853')
     # =====================================================================
-    Ali_lag <- delay(Ali, tau)
-    AliM_lag <- delay(AliM, tau)
+    Ali_lag <- delay(Ali, tlag_bile)
+    AliM_lag <- delay(AliM, tlag_bile)
 
     # =====================================================================
     # DPHP tissue and venous-equilibrium concentrations (mg/L)

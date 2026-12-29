@@ -33,7 +33,7 @@ long-term dynamics after treatment stops: tumor regrowth at a reduced rate,
 and eradication.
 
 * Untreated growth is **exponential**: proliferating cells `V1`
-  (`cycling_cells`) grow at `kg` and leave at `kk` into a three-stage
+  (`cycling_cells`) grow at `kg` and leave at `kdeath` into a three-stage
   natural-death transit chain `V2`-`V4` (`damaged_cells1`-`damaged_cells3`).
 * At each radiation fraction a fraction
   `F(D, C) = 1 - exp[-(1 + a C)(alpha D + beta D^2)]` of the proliferating cells
@@ -72,17 +72,17 @@ The same information is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lkgrow` (growth rate kg) | 0.40 1/day | Table 1 |
-| `lkk` (kill rate kk) | 0.26 1/day | Table 1 |
-| `lv0` (V1(0) = V0) | 27.0 mm^3 | Table 1 |
+| `lkdeath` (kill rate kk) | 0.26 1/day | Table 1 |
+| `lrbase_cycling_cells` (V1(0) = V0) | 27.0 mm^3 | Table 1 |
 | `lgamma_rad` (gamma) | 4.0 kGy^-1 = 0.0040 1/Gy | Table 1 |
 | `lalpha` (LQ alpha) | 54.0 kGy^-1 = 0.054 1/Gy | Table 1 |
 | `abratio` (alpha/beta, fixed) | 10 Gy | Methods, "Computational methods" |
 | `lbRad` (enhancement of LQ kill; Eq. 3 symbol a) | 0.15 mL/ug | Table 1 row "b" (letters swapped; see Assumptions) |
 | `lb_rad_tot` (enhancement of IR_Tot; Eq. 7 symbol b) | 0.42 mL/ug | Table 1 row "a"; Figs. 5 and 6 |
-| `lke` (radiosensitizer elimination, fixed) | ln(2)/3 h^-1 = 5.55 1/day | Results, "Exposure to radiosensitizer" (half-life 3 h) |
+| `lkel` (radiosensitizer elimination, fixed) | ln(2)/3 h^-1 = 5.55 1/day | Results, "Exposure to radiosensitizer" (half-life 3 h) |
 | `lvf` (radiosensitizer V/F, fixed) | 11.95 L/kg | Fig. 3 peaks 2.09 / 8.39 ug/mL (digitized); text: 2 and 8 ug/mL |
 | `radDose` (per fraction) | 2 Gy | Methods |
-| `etalv0`, `etalgamma_rad`, `etalalpha` | BSV 50%, 46%, 42% | Table 1 |
+| `etalrbase_cycling_cells`, `etalgamma_rad`, `etalalpha` | BSV 50%, 46%, 42% | Table 1 |
 | `propSd`, `addSd` | 24%, 6.9 mm^3 | Table 1 (sigma a, sigma b) |
 | PK `dC/dt = -ke C`, `C(0) = D F / V` | n/a | Eq. 1 |
 | V1 growth and LQ transfer | n/a | Eqs. 2-3 |
@@ -121,14 +121,14 @@ solve_typ <- function(events, ...) {
 
 # Typical values used by the closed-form checks below
 kgrow <- 0.40
-kk <- 0.26
+kdeath <- 0.26
 gam <- 0.0040
 alpha <- 0.054
 beta <- alpha / 10
 bRad <- 0.15
 bRadTot <- 0.42
 vf <- 11.95
-ke <- log(2) / 3 * 24
+kel <- log(2) / 3 * 24
 
 tx_days <- unlist(lapply(0:5, function(w) 2 + 7 * w + 0:4))
 
@@ -260,7 +260,7 @@ end_knet <- typ |>
   select(arm, knet)
 c_peak <- c(A = 0, B = 0, C = 25 / vf, D = 100 / vf)
 irr <- c(A = 0, B = 1, C = 1, D = 1)
-closed <- kgrow * exp(-gam * 60 * irr * (1 + bRadTot * c_peak)) - kk
+closed <- kgrow * exp(-gam * 60 * irr * (1 + bRadTot * c_peak)) - kdeath
 fig5 <- tibble::tibble(
   arm = names(closed),
   simulated = end_knet$knet[match(names(closed), end_knet$arm)],
@@ -299,7 +299,7 @@ Setting `knet = 0` gives the TSE curve `D = log(kg / kk) / (gamma (1 + b C))`
 were digitized from the curve in Fig. 6 (left).
 
 ```{r figure-6}
-tse <- function(C) log(kgrow / kk) / (gam * (1 + bRadTot * C))
+tse <- function(C) log(kgrow / kdeath) / (gam * (1 + bRadTot * C))
 fig6 <- tibble::tibble(
   C = c(1, 2, 3, 4, 6, 8, 10, 12, 14.5),
   D_fig6 = c(74.6, 57.2, 46.7, 39.3, 30.0, 24.1, 20.0, 17.3, 14.7)
@@ -465,7 +465,7 @@ in all mice at 100 mg/kg).
 
 ```{r eradication}
 ir_tot <- c(B = 60, C = 60 * (1 + bRadTot * 25 / vf), D = 60 * (1 + bRadTot * 100 / vf))
-p_erad <- 1 - pnorm(log(log(kgrow / kk) / ir_tot / gam) / 0.46)
+p_erad <- 1 - pnorm(log(log(kgrow / kdeath) / ir_tot / gam) / 0.46)
 sim_erad <- vpc |>
   filter(time == 60, arm != "A") |>
   group_by(arm) |>
@@ -527,7 +527,7 @@ half to two-thirds are eradicated at 25 mg/kg, and nearly all at 100 mg/kg.
   and Table 1.
 - **Radiosensitizer PK.** The paper gives no PK parameter estimates, only the
   one-compartment form without absorption (Eq. 1), a 3 h half-life, and peaks
-  of about 2 and 8 ug/mL. `ke` is ln(2)/3 per hour. `V/F` = 11.95 L/kg comes
+  of about 2 and 8 ug/mL. `kel` is ln(2)/3 per hour. `V/F` = 11.95 L/kg comes
   from the peaks drawn in Fig. 3 (2.09 and 8.39 ug/mL, digitized by the
   maintainers; their ratio is 4.0, consistent with linear PK). The text's
   rounded peaks would give 12.5 L/kg. Both PK parameters are fixed, because

@@ -56,7 +56,10 @@ Lingas_2021_lassa_viraldynamics <- function() {
     "lvol",
     "lT0",
     "ldF",
-    "ldose_inoculum"
+    "ldose_inoculum",
+    "lk_target_refractory",
+    "lf_virus_infectious",
+    "lk_eclipse_infected"
   )
 
   units <- list(
@@ -174,15 +177,15 @@ Lingas_2021_lassa_viraldynamics <- function() {
   ini({
     lbasic_reproduction_number <- log(38.6)
     label("Basic reproduction number R0 (unitless)") # Table 2 (model averaging): R0 = 38.6 (95% CI 37.9-39.3)
-    lphi <- log(0.43)
+    lk_target_refractory <- log(0.43)
     label("Maximal rate of conversion to refractory cells phi (1/day)") # Table 2: phi = 0.43 (0.31-0.54) 1/day
     ldelta <- log(0.11)
     label("Loss rate of productively infected cells delta (1/day)") # Table 2: delta = 1.1 x 10^-1 = 0.11 (0.105-0.112) 1/day
     lp <- log(58600)
     label("Viral production rate per infected cell p (copies/cell/day)") # Table 2: p = 5.86 x 10^4 (2.01-12.4 x 10^4) RNA copies/cell/day
-    ltheta <- log(121.8)
+    lec50_refractory_immune <- log(121.8)
     label("Immune-effector level for half-maximal refractory effect theta (unitless)") # Table 2: theta = 121.8 (0-393.7)
-    lmu <- log(0.005)
+    lf_virus_infectious <- log(0.005)
     label("Proportion of produced virus that is infectious mu (fraction)") # Table 2: mu = 0.005 (0.004-0.006)
     lEC50FPV <- log(2.89)
     label("Favipiravir EC50 (ug/mL)") # Table 2: EC50_FPV = 2.89 (1.44-4.55) ug/mL
@@ -193,7 +196,7 @@ Lingas_2021_lassa_viraldynamics <- function() {
     label("Favipiravir concentration-effect Hill coefficient kappa (unitless)") # Methods / Table 2: kappa varied 1-5, best single model kappa = 5 (Fig 3)
     lk_inoculum_transport <- fixed(log(0.05))
     label("Inoculum transport rate to the infection site a (1/day)") # Table 2 (fixed): a = 0.05 1/day
-    lk <- fixed(log(4))
+    lk_eclipse_infected <- fixed(log(4))
     label("Eclipse-to-productive transition rate k (1/day)") # Table 2 (fixed): k = 4 1/day
     lc <- fixed(log(20))
     label("Virus clearance rate in plasma c (1/day)") # Table 2 (fixed): c = 20 1/day
@@ -223,15 +226,15 @@ Lingas_2021_lassa_viraldynamics <- function() {
 
   model({
     R0 <- exp(lbasic_reproduction_number)
-    phi <- exp(lphi)
+    k_target_refractory <- exp(lk_target_refractory)
     delta <- exp(ldelta + etaldelta)
     p <- exp(lp + etalp)
-    theta <- exp(ltheta)
-    mu <- exp(lmu)
+    ec50_refractory_immune <- exp(lec50_refractory_immune)
+    f_virus_infectious <- exp(lf_virus_infectious)
     EC50FPV <- exp(lEC50FPV + etalEC50FPV)
     EC50RBV <- exp(lEC50RBV)
     a <- exp(lk_inoculum_transport)
-    k <- exp(lk)
+    k_eclipse_infected <- exp(lk_eclipse_infected)
     c <- exp(lc)
     ct <- exp(lct)
     vol <- exp(lvol)
@@ -241,7 +244,7 @@ Lingas_2021_lassa_viraldynamics <- function() {
 
     # R0 = beta*mu*p*T0 / (c*delta) (Eq 7), solved for the infection rate beta.
     # delta and p carry IIV, so beta is individual.
-    beta <- R0 * c * delta / (mu * p * T0)
+    beta <- R0 * c * delta / (f_virus_infectious * p * T0)
 
     # Emax concentration-effect on infectivity (Eq 7-8); sigmoid for FPV,
     # kappa=1 for RBV. Covariates default to 0 (untreated) -> efficacy 0.
@@ -250,13 +253,13 @@ Lingas_2021_lassa_viraldynamics <- function() {
     # Eq 10b: treatment makes produced virus non-infectious; the effective
     # infectious fraction is mu*(1-eps). With one drug per animal the other
     # covariate is 0, so this reduces to mu*(1-eps_active); untreated -> mu.
-    infFrac <- mu * (1 - epsFPV) * (1 - epsRBV)
+    infFrac <- f_virus_infectious * (1 - epsFPV) * (1 - epsRBV)
 
     # Eqs 1-6 / 9 / 10b. Immune effector renders target cells refractory at
     # rate phi*F/(F+theta).
-    d/dt(target) <- -beta * virus_inf * target - phi * target * immune / (immune + theta)
-    d/dt(eclipse) <- beta * virus_inf * target - k * eclipse
-    d/dt(infected) <- k * eclipse - delta * infected
+    d/dt(target) <- -beta * virus_inf * target - k_target_refractory * target * immune / (immune + ec50_refractory_immune)
+    d/dt(eclipse) <- beta * virus_inf * target - k_eclipse_infected * eclipse
+    d/dt(infected) <- k_eclipse_infected * eclipse - delta * infected
     d/dt(virus_inf) <- (a / vol) * D * exp(-(a + ct) * t) +
       p * infFrac * infected - c * virus_inf
     d/dt(virus_non) <- p * (1 - infFrac) * infected - c * virus_non

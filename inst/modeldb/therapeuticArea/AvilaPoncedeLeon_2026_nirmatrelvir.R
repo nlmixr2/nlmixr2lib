@@ -21,10 +21,7 @@ AvilaPoncedeLeon_2026_nirmatrelvir <- function() {
   units <- list(time = "day", dosing = "mg", concentration = "ng/mL")
 
   paper_specific_compartments <- c("S", "Ecl", "Icell", "Rref", "Vpfu", "Vni")
-  paper_specific_parameters <- c(
-    "k_central_lung",
-    "pvir"
-  )
+  paper_specific_parameters <- c("k_central_lung", "pvir", "f_virus_infectious", "k_s_rref", "k_rref_s")
 
   compartmentData <- list(
     depot = list(analyte = "nirmatrelvir", units = "mg", specimen = "administration site", verified = TRUE),
@@ -91,10 +88,10 @@ AvilaPoncedeLeon_2026_nirmatrelvir <- function() {
     # beta, pvir, phi, rho reported on log10 scale; stored back-transformed.
     beta <- 0.00123027 ; label("Viral infectivity rate (mL/PFU/day)")       # Table 1 nasal = 10^-2.91 (lung = 10^-2.14 = 0.00724436)
     delta <- 2.96      ; label("Productively infected cell death rate (1/day)")      # Table 1 nasal (lung = 3.07)
-    mu <- 0.0075       ; label("Infectious fraction of produced virus (fraction)")   # Table 1 nasal (lung = 0.018)
+    f_virus_infectious <- 0.0075       ; label("Infectious fraction of produced virus (fraction)")   # Table 1 nasal (lung = 0.018)
     pvir <- 63.0957    ; label("Viral production rate per infected cell (1/day)")     # Table 1 nasal = 10^1.8 (lung = 10^1.26 = 18.197)
-    phi <- 2.34423e-5  ; label("Rate of conversion of susceptible to refractory cells (1/cell/day)")  # Table 1 nasal = 10^-4.63 (lung = 10^-4.34 = 4.57088e-5)
-    rho <- 0.0114815   ; label("Rate of reversion of refractory to susceptible cells (1/day)")  # Table 1 nasal = 10^-1.94 (lung = 10^-1.98 = 0.0104713)
+    k_s_rref <- 2.34423e-5  ; label("Rate of conversion of susceptible to refractory cells (1/cell/day)")  # Table 1 nasal = 10^-4.63 (lung = 10^-4.34 = 4.57088e-5)
+    k_rref_s <- 0.0114815   ; label("Rate of reversion of refractory to susceptible cells (1/day)")  # Table 1 nasal = 10^-1.94 (lung = 10^-1.98 = 0.0104713)
     ktr_eclipse <- fixed(4)   ; label("Eclipse-to-productive transition rate (1/day)")      # Methods, fixed
     kel_virus <- fixed(15)  ; label("Free-virus clearance rate (1/day)")                  # Methods, fixed
 
@@ -119,12 +116,12 @@ AvilaPoncedeLeon_2026_nirmatrelvir <- function() {
     # the authors' selected model (Table S1 'Eclipse refractory'; the displayed
     # Methods equation showing a delta*Vpfu clearance is an internal
     # inconsistency -- see the vignette Errata).
-    d/dt(S) <- -beta * Vpfu * S - phi * Icell * S + rho * Rref
+    d/dt(S) <- -beta * Vpfu * S - k_s_rref * Icell * S + k_rref_s * Rref
     d/dt(Ecl) <- beta * Vpfu * S - ktr_eclipse * Ecl
     d/dt(Icell) <- ktr_eclipse * Ecl - delta * Icell
-    d/dt(Rref) <- phi * Icell * S - rho * Rref
-    d/dt(Vpfu) <- (1 - eff) * mu * pvir * Icell - kel_virus * Vpfu
-    d/dt(Vni) <- (1 - eff) * (1 - mu) * pvir * Icell - kel_virus * Vni
+    d/dt(Rref) <- k_s_rref * Icell * S - k_rref_s * Rref
+    d/dt(Vpfu) <- (1 - eff) * f_virus_infectious * pvir * Icell - kel_virus * Vpfu
+    d/dt(Vni) <- (1 - eff) * (1 - f_virus_infectious) * pvir * Icell - kel_virus * Vni
 
     # ---- Initial conditions (time 0 = intranasal infection) ---------------
     S(0) <- 2.6e6  # susceptible cells/mL (Methods)

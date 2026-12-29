@@ -25,7 +25,7 @@ Carreno_2026_belantamab_mprotein_bpd <- function() {
   vignette <- "Carreno_2026_belantamab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
 
-  paper_specific_parameters <- c("llambda")
+  paper_specific_parameters <- c("lk_resistance_on")
 
   compartmentData <- list(
     central = list(analyte = "belantamab mafodotin", units = "mg", specimen = "plasma", verified = TRUE),
@@ -221,7 +221,7 @@ Carreno_2026_belantamab_mprotein_bpd <- function() {
     # ------------------------------------------------------------------
     lkgrow <- -5.18; label("Log M-protein growth rate constant KGR (1/day)") # Table S4 BPd: TVKGR = -5.18 (3.94 %RSE)
     lkd <- -3.23; label("Log M-protein kill rate constant KDEATH (1/day)") # Table S4 BPd: TVKDEATH = -3.23 (3.24 %RSE)
-    llambda <- -5.25; label("Log resistance rate constant LAM (1/day)") # Table S4 BPd: TVLAM = -5.25 (2.18 %RSE)
+    lk_resistance_on <- -5.25; label("Log resistance rate constant LAM (1/day)") # Table S4 BPd: TVLAM = -5.25 (2.18 %RSE)
     lslope <- 0.432; label("Log slope S of the kill term 1 - exp(-S * C) (mL/ug)") # Table S4 BPd: TVE50 = 0.432 (12.7 %RSE)
     la50 <- log(0.996); label("M-protein concentration halving the growth rate, A50 (g/L)") # Table S4 BPd: TVA50 = 0.996 g/L (7.02 %RSE)
     ltsmax <- fixed(log(150)); label("Logistic carrying capacity of serum M-protein (g/L)") # File S2 $DES: KGR * (1 - A(4)/150); not estimated
@@ -244,7 +244,7 @@ Carreno_2026_belantamab_mprotein_bpd <- function() {
     # M-protein IIV (Table S4 BPd). The 3x3 block is listed in NONMEM
     # lower-triangle order; the fourth entry is printed as a second
     # 'Covariance (KGR~KDEATH)' but sits in the KGR~LAM position.
-    etalkgrow + etalkd + etallambda ~ c(
+    etalkgrow + etalkd + etalk_resistance_on ~ c(
       1.45,
       0.533, 0.816,
       0.0457, 0.745, 0.947
@@ -284,7 +284,7 @@ Carreno_2026_belantamab_mprotein_bpd <- function() {
     #    IgG covariate).
     kgrow <- exp(lkgrow + etalkgrow)
     kd <- exp(lkd + etalkd)
-    lambda <- exp(llambda + etallambda)
+    k_resistance_on <- exp(lk_resistance_on + etalk_resistance_on)
     slope <- exp(lslope + etalslope)
     a50 <- exp(la50 + etala50)
     tsmax <- exp(ltsmax)
@@ -301,7 +301,7 @@ Carreno_2026_belantamab_mprotein_bpd <- function() {
     Cc <- central / vc
 
     allee <- mprotein / (mprotein + a50)
-    kill <- kd * (1 - exp(-slope * Cc)) * exp(-lambda * t)
+    kill <- kd * (1 - exp(-slope * Cc)) * exp(-k_resistance_on * t)
     d/dt(mprotein) <- kgrow * (1 - mprotein / tsmax) * allee * mprotein - kill * mprotein
 
     # 4. Initial M-protein: baseline value floored at 5 g/L (File S2).

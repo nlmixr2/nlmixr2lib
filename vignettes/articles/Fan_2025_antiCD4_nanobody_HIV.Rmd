@@ -170,7 +170,7 @@ table below collects them.
 | `etalvc` | 0.082 | 0.68 | Table 1, row `omega V3` (variance; footnote a) |
 | `propSd` | `sqrt(0.82)` | `sqrt(0.053)` | Table 1, row `sigma 1` (variance; footnote a) |
 | `addSd` | `sqrt(0.04)` | not reported | Table 1, row `sigma 2` (variance; footnote a) |
-| `lkpv` | 0.041 /h | 0.027 /h | Table 2, row `k PV (1/h)` |
+| `lkgrow_infected` | 0.041 /h | 0.027 /h | Table 2, row `k PV (1/h)` |
 | `lkcv` | 0.025 /h | 0.0072 /h | Table 2, row `k CV (1/h)` |
 | `lbeta_virus` | 8.12e-7 /h | 2.09e-7 /h | Table 2, row `beta (1/h)` |
 | `llambda_virus` | 0.81 | 2.001 | Table 2, row `lambda` |

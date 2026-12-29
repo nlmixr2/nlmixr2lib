@@ -218,6 +218,8 @@ Ramakrishnan_2019_bortezomib_u266 <- function() {
     notes = "Data from Ramakrishnan and Mager 2018 (J Pharmacol Exp Ther 365:734-751). Protein data truncated at 24 h for model development (complete cell death by 24-30 h); cell proliferation followed to 96 h."
   )
 
+  paper_specific_parameters <- c("gamma_p21_pp53")
+
   ini({
     # Bortezomib loss from the medium -- main text Methods: 'mono-exponential
     # decay with a half-life of 144 hours'; Data S2 code KDEG = 0.0048135208.
@@ -247,7 +249,7 @@ Ramakrishnan_2019_bortezomib_u266 <- function() {
     label("pp53 degradation rate constant kdpp53 (1/h)") # Table 1 U266 'k dpp53' = 0.3222
     lkdeg_p21 <- log(4.709)
     label("p21 degradation rate constant kdp21 (1/h)") # Table 1 U266 'k dp21' = 4.709 (289 %CV)
-    gamma_p21 <- fixed(2.5)
+    gamma_p21_pp53 <- fixed(2.5)
     label("Power coefficient on pp53 stimulation of p21 synthesis (unitless)") # Table 1 U266 'gamma p21' = 2.500*
     lktr_pbad <- log(0.08116)
     label("pBAD transit rate constant ktpBAD (1/h)") # Table 1 U266 'k tpBAD' = 0.08116
@@ -334,7 +336,7 @@ Ramakrishnan_2019_bortezomib_u266 <- function() {
 
     # Eqs. 12-13: pp53 stimulated by pJNK; p21 by pp53^gamma; both inhibited by pAKT.
     d/dt(pp53) <- kdeg_pp53 / pakt * pjnk - kdeg_pp53 * pp53
-    r_p21 <- kdeg_p21 / pakt * pp53^gamma_p21 - kdeg_p21 * p21
+    r_p21 <- kdeg_p21 / pakt * pp53^gamma_p21_pp53 - kdeg_p21 * p21
     d/dt(p21) <- r_p21
 
     # Eqs. 14-16: pJNK accelerates loss of the first pBAD compartment.

@@ -85,9 +85,9 @@ Jin_2014_simvastatin <- function() {
     lq   <- log(199);    label("Apparent simvastatin inter-compartmental clearance Q (L/h)")  # Jin 2014 Table III: Q = 199 L/h (RSE 23.9 %)
 
     # Parent absorption -- Table III
-    lka1   <- log(0.00126); label("Absorption rate constant from depot 1 Ka1 (1/h)")          # Jin 2014 Table III: Ka1 = 0.00126 1/h (RSE 54.6 %)
-    lka2   <- log(0.964);   label("Absorption rate constant from depot 2 Ka2 (1/h)")          # Jin 2014 Table III: Ka2 = 0.964 1/h (RSE 0.3 %)
-    lka3   <- log(0.179);   label("Absorption rate constant from depot 3 Ka3 (1/h)")          # Jin 2014 Table III: Ka3 = 0.179 1/h (RSE 8.2 %)
+    lka_depot1   <- log(0.00126); label("Absorption rate constant from depot 1 Ka1 (1/h)")          # Jin 2014 Table III: Ka1 = 0.00126 1/h (RSE 54.6 %)
+    lka_depot2   <- log(0.964);   label("Absorption rate constant from depot 2 Ka2 (1/h)")          # Jin 2014 Table III: Ka2 = 0.964 1/h (RSE 0.3 %)
+    lka_depot3   <- log(0.179);   label("Absorption rate constant from depot 3 Ka3 (1/h)")          # Jin 2014 Table III: Ka3 = 0.179 1/h (RSE 8.2 %)
     lba1   <- log(0.636);   label("Relative bioavailability parameter BA1 (unitless)")        # Jin 2014 Table III: BA1 = 0.636 (RSE 49.4 %); F1 = 1/(1+BA1+BA2)
     lba2   <- log(0.662);   label("Relative bioavailability parameter BA2 (unitless)")        # Jin 2014 Table III: BA2 = 0.662 (RSE 13.2 %); F2 = BA1/(1+BA1+BA2), F3 = BA2/(1+BA1+BA2)
     llag2  <- log(0.142);   label("Absorption lag time of depot 2 ALAG2 (h)")                 # Jin 2014 Table III: ALAG2 = 0.142 h (RSE 6.9 %)
@@ -112,9 +112,9 @@ Jin_2014_simvastatin <- function() {
     etalvc + etalcl + etalq ~ c(0.4849,
                                 0.2613,  0.3664,
                                -0.0939, -0.1825, 0.6293)                            # Jin 2014 Table III: IIV %CV V_central 79.0 / CL 66.5 / Q 93.6; CORR V_central-CL 0.62, V_central-Q -0.17, CL-Q -0.38
-    etalka1   ~ log(1 + 0.471^2)  # Jin 2014 Table III: IIV Ka1 = 47.1 % CV
-    etalka2   ~ log(1 + 0.439^2)  # Jin 2014 Table III: IIV Ka2 = 43.9 % CV
-    etalka3   ~ 0.2231                                                              # Jin 2014 Table III: IIV Ka3 = 50.0 % CV -> log(1 + 0.500^2)
+    etalka_depot1   ~ log(1 + 0.471^2)  # Jin 2014 Table III: IIV Ka1 = 47.1 % CV
+    etalka_depot2   ~ log(1 + 0.439^2)  # Jin 2014 Table III: IIV Ka2 = 43.9 % CV
+    etalka_depot3   ~ 0.2231                                                              # Jin 2014 Table III: IIV Ka3 = 50.0 % CV -> log(1 + 0.500^2)
     etalba1   ~ log(1 + 0.476^2)  # Jin 2014 Table III: IIV BA1 = 47.6 % CV
     etalba2   ~ 0.1874                                                              # Jin 2014 Table III: IIV BA2 = 45.4 % CV -> log(1 + 0.454^2)
     etallag2  ~ log(1 + 0.464^2)  # Jin 2014 Table III: IIV ALAG2 = 46.4 % CV
@@ -147,9 +147,9 @@ Jin_2014_simvastatin <- function() {
 
     # Individual parameters (lognormal IIV; correlated block for the
     # parent V_central + CL + Q is set in ini()).
-    ka1  <- exp(lka1  + etalka1)
-    ka2  <- exp(lka2  + etalka2)
-    ka3  <- exp(lka3  + etalka3)
+    ka_depot1  <- exp(lka_depot1  + etalka_depot1)
+    ka_depot2  <- exp(lka_depot2  + etalka_depot2)
+    ka_depot3  <- exp(lka_depot3  + etalka_depot3)
     cl   <- exp(lcl   + etalcl)
     vc   <- exp(lvc   + etalvc)
     q    <- exp(lq    + etalq)
@@ -196,10 +196,10 @@ Jin_2014_simvastatin <- function() {
     # vignette converts oral milligram doses to nmol via the
     # simvastatin lactone molecular weight (418.57 g/mol) before
     # entering the event table.
-    d/dt(depot1)            <- -ka1 * depot1
-    d/dt(depot2)            <- -ka2 * depot2
-    d/dt(depot3)            <- -ka3 * depot3
-    d/dt(central)           <- ka1 * depot1 + ka2 * depot2 + ka3 * depot3 -
+    d/dt(depot1)            <- -ka_depot1 * depot1
+    d/dt(depot2)            <- -ka_depot2 * depot2
+    d/dt(depot3)            <- -ka_depot3 * depot3
+    d/dt(central)           <- ka_depot1 * depot1 + ka_depot2 * depot2 + ka_depot3 * depot3 -
                                kel * central -
                                k_c_to_p1 * central + k_p1_to_c * peripheral1 +
                                k_acid_to_parent * central_acid

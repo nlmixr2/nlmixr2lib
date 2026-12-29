@@ -50,7 +50,7 @@ Wang_2024_risperidone_consta <- function() {
   )
 
   paper_specific_parameters <- c(
-    "ld3",
+    "ldur_depot2",
     "logitfburst"
   )
 
@@ -119,7 +119,7 @@ Wang_2024_risperidone_consta <- function() {
 
     # --- Middle release ----------------------------------------------
     ltlag_mid <- log(0.0417); label("Lag time ALAG3 of the middle release (day)")  # Wang 2024 Table 2 Consta: ALAG3 = 0.0417 day (%RSE 119)
-    ld3 <- log(23.9); label("Zero-order duration D3 of the middle release into the second depot (day)")  # Wang 2024 Table 2 Consta: D3 = 23.9 day (%RSE 1.93)
+    ldur_depot2 <- log(23.9); label("Zero-order duration D3 of the middle release into the second depot (day)")  # Wang 2024 Table 2 Consta: D3 = 23.9 day (%RSE 1.93)
     lka_mid <- log(0.0830); label("First-order absorption rate constant K32 from the middle-release depot into the central compartment (1/day)")  # Wang 2024 Table 2 Consta: K32 = 0.0830 /day (%RSE 7.39)
 
     # --- Release fractions -------------------------------------------
@@ -158,7 +158,7 @@ Wang_2024_risperidone_consta <- function() {
     etalogitfburst ~ fixed(0)  # Wang 2024 Table 2 Consta: IIV on F2 reported as 0.67 with no scale; see the note above
     etaltlag_main ~ fixed(0)  # Wang 2024 Table 2 Consta: IIV on ALAG1 reported as 0.87 with no scale; see the note above
     etaltlag_mid ~ fixed(0)  # Wang 2024 Table 2 Consta: IIV on ALAG3 'Fix to 0'
-    etald3 ~ fixed(0)  # Wang 2024 Table 2 Consta: IIV on D3 'Fix to 0'
+    etaldur_depot2 ~ fixed(0)  # Wang 2024 Table 2 Consta: IIV on D3 'Fix to 0'
     etalka_mid ~ fixed(0)  # Wang 2024 Table 2 Consta: IIV on K32 'Fix to 0'
 
     # --- Residual error ----------------------------------------------
@@ -174,7 +174,7 @@ Wang_2024_risperidone_consta <- function() {
     ka <- exp(lka + etalka + cov_study102_ka * STUDY_CT_USA_102)
     ka_mid <- exp(lka_mid + etalka_mid)
     d2 <- exp(ld2 + etald2)
-    d3 <- exp(ld3 + etald3)
+    dur_depot2 <- exp(ldur_depot2 + etaldur_depot2)
     tlag_main <- exp(ltlag_main + etaltlag_main)
     tlag_mid <- exp(ltlag_mid + etaltlag_mid)
 
@@ -226,7 +226,7 @@ Wang_2024_risperidone_consta <- function() {
     dur(central) <- d2
     f(depot2) <- fmid
     alag(depot2) <- tlag_mid
-    dur(depot2) <- d3
+    dur(depot2) <- dur_depot2
 
     # ==================================================================
     # 5. Observation. Dose is in mg and vc in L, so central / vc is

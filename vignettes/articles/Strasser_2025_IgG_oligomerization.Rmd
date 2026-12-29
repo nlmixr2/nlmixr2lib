@@ -78,8 +78,8 @@ is the monovalently antigen-bound monomer (paper's `y1`); `olig1b`-`olig11b` are
 the bivalently nucleated oligomer chain `y1b`-`y11b` of main-text Equation (5),
 growing from a bivalently bound monomer (`olig1b`) to a hexamer
 (`olig10b`/`olig11b`) by alternately recruiting an IgG from solution through an
-Fc-Fc interaction (rate `k2`) and binding that IgG to a surface epitope (rates
-`k3`, `k4`). A bulk-to-surface mass-transport term (`kT`) replenishes
+Fc-Fc interaction (rate `kon_fc`) and binding that IgG to a surface epitope (rates
+`kon_fab_recruited`, `kon_fab_oligomer_growth`). A bulk-to-surface mass-transport term (`kT`) replenishes
 `igg_surf`, which is partially depleted by binding -- this is the two-compartment
 feature that reproduces the mass-transport limitation of the real experiment.
 
@@ -99,19 +99,19 @@ the table below collects the structural equations and the IgG1 parameters.
 | Screening diameters `d1`=8.8 nm, `d2`=23 nm, `gamma`=1.6, `Delta`=2.9 nm | -- | main text |
 | Surface-compartment factor `alpha` = 1/(6.022e8) M | -- | main text |
 | `kon_fab` (k1 = 1.7*kon,Fab) | 0.6e4 1/(M*s) | Table 1 |
-| `km1` = koff,Fab | 2.1e-1 1/s | Table 1 |
-| `km2` = koff,Fc | 1.5 1/s | Table 1 |
+| `koff_fab` = koff,Fab | 2.1e-1 1/s | Table 1 |
+| `koff_fc` = koff,Fc | 1.5 1/s | Table 1 |
 | `k1b` | 3.2e-4 um^2/s | Table 1 |
-| `k2` = kon,Fc | 5.7e5 1/(M*s) | Table 1 |
-| `k3` | 2.5e-4 um^2/s | Table 1 |
-| `k4` | 6.5e-4 um^2/s | Table 1 |
+| `kon_fc` = kon,Fc | 5.7e5 1/(M*s) | Table 1 |
+| `kon_fab_recruited` | 2.5e-4 um^2/s | Table 1 |
+| `kon_fab_oligomer_growth` | 6.5e-4 um^2/s | Table 1 |
 | `kT` | 3.5e-1 1/s | Table 1 |
 | `adens` (0.85% / 2.5% DNP prefactor) | 2.0 / 1.5 | Table 1 |
 | `nE430G` (E430G multiplier on k3, k4) | 1.9 | Table 1 |
 | `epi_density` (5% DNP) | 8.1e4 1/um^2 | Methods |
 
 IgG3 and IgG4 take their values from Table 2 (see each sibling file); notably
-IgG3 has a much lower `km2` = koff,Fc = 0.07/s (stronger, longer-lived Fc-Fc
+IgG3 has a much lower `koff_fc` = koff,Fc = 0.07/s (stronger, longer-lived Fc-Fc
 interaction) and both were fitted at 5% DNP only, under a larger-droplet setup
 with a slower mass transport `kT` = 0.093/s.
 
@@ -296,7 +296,7 @@ sub_tab |>
 ## 6. The E430G Fc mutation enhances oligomerization (Figure 5)
 
 The hexamer-enhancing E430G point mutation increases the epitope-binding rates
-`k3`, `k4` (through `nE430G`), so wild type vs. E430G should raise the
+`kon_fab_recruited`, `kon_fab_oligomer_growth` (through `nE430G`), so wild type vs. E430G should raise the
 C1-activating fraction.
 
 ```{r e430g}
@@ -362,7 +362,7 @@ cat(sprintf("Washout: olig_total %.1f (t=180s) -> %.1f (t=3600s)\n",
   how the paper fitted the data.
 - **Starred rates.** Main-text Equation (5) uses `k3*` and `k4*` at the
   epitope-binding steps of the modelled upper branch; Table 1/2 report the
-  fitted upper-branch values as `k3` and `k4`, which the files use at those
+  fitted upper-branch values as `kon_fab_recruited` and `kon_fab_oligomer_growth`, which the files use at those
   positions (the un-starred lower-branch rates are not populated because the
   lower branch is neglected at these antigen densities).
 - **Units.** Surface densities in 1/um^2, `igg_surf` in M, time in seconds, as

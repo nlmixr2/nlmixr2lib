@@ -91,11 +91,11 @@ entry. The table below groups them by block; the per-entry comments in
 |---|---|---|
 | Tissue-layer state variables | 220 states | SI Table S1 |
 | Tissue-layer initial values | `NP0IS` ... `NB0_17`, `NT0` | SI Table S2 |
-| General / mRNA / injection site | `kdmrna`, `VLN`, `VBL`, `kdeg`, `KmRNA`, `SFmRNA`, `mrnamax`, `ksat`, `kslope`, `expAg` | SI Table S3 |
+| General / mRNA / injection site | `kdmrna`, `VLN`, `VBL`, `kdeg`, `KmRNA`, `SFmRNA`, `mrnamax`, `ksat`, `width_switch_mrna`, `expAg` | SI Table S3 |
 | APC kinetics (4 populations x 7) | `k*NP`, `k*MN`, `k*mDC`, `k*pDC` | SI Table S3, fitted on Liang 2017 |
 | DC antigen-exposure transitions | `ktrM*`, `ktrH*`, `katrH*`, `katrM*`, `katrL*`, `NmaxMHC*` | SI Table S3, derived via SI Section S3 from the molecular layer |
 | T-cell kinetics | `KNT`, `KMT`, `kdt*T`, `fAT`, `kact_nt`, `kact_mt`, `kprol_at` | SI Table S3 |
-| B-cell kinetics | `BRN`, `KaMid`, `KR`, `kact*B`, `kprolAB*`, `kdt*`, `g1`, `g2`, `CCN`, `delayB`, `kln2blpc` | SI Table S3 |
+| B-cell kinetics | `BRN`, `KaMid`, `KR`, `kact*B`, `kprolAB*`, `kdt*`, `f_differentiation_bcell_memory`, `f_differentiation_plasma_short_lived`, `CCN`, `delayB`, `kln2blpc` | SI Table S3 |
 | Antibody | `kprod_ab`, `kdeg_ab`, `MWAb` | SI Table S3 (`MWAb` from the published code) |
 | Over-60 / mRNA-1273 recalibrations | the 12 lymph-node parameters | SI Table S9 (see Errata: its column headers are transposed) |
 | Tissue-layer equations | 66 ODEs | SI Section S1.4, equations 1-66 |
@@ -293,17 +293,17 @@ stopifnot(abs(mx / nmax - 1) < 0.10)
 ```{r bnt-arms}
 tEnd2 <- 21 + 38 * 7   # 38 weeks after the second dose
 tEnd3 <- 291 + 38 * 7  # 38 weeks after the third dose
-g2 <- seq(0, tEnd2, by = 1)
+f_differentiation_plasma_short_lived <- seq(0, tEnd2, by = 1)
 g3 <- seq(0, tEnd3, by = 1)
 
 bntLabels <- c("10 ug, d0/d21", "20 ug, d0/d21", "30 ug, d0/d21",
                "30 ug, d0/d21/d291", "30 ug, d0/d70 (extended)")
 bnt <- solveArms(mods$general, list(
-  arm(1, 10, c(0, 21),        g2),
-  arm(2, 20, c(0, 21),        g2),
-  arm(3, 30, c(0, 21),        g2),
+  arm(1, 10, c(0, 21),        f_differentiation_plasma_short_lived),
+  arm(2, 20, c(0, 21),        f_differentiation_plasma_short_lived),
+  arm(3, 30, c(0, 21),        f_differentiation_plasma_short_lived),
   arm(4, 30, c(0, 21, 291),   g3),
-  arm(5, 30, c(0, 70),        g2)
+  arm(5, 30, c(0, 70),        f_differentiation_plasma_short_lived)
 ), bntLabels)
 
 protective <- 4422.11  # ng/mL, Giorgi 2021 convalescent-serum GMC (main text Fig. 5)

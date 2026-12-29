@@ -127,7 +127,7 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
     # ---- Serum TNF target engagement (Table 2; eq. 16-21) ----
     lkdeg <- log(12.8); label("Degradation rate constant of free TNF in serum kdeg (1/h)") # Table 2: kdeg = 12.8 hr-1 (RSE 17.9%)
     lkint <- log(0.866); label("Elimination rate constant of CNTO 5048-TNF complex in serum kint (1/h)") # Table 2: kint = 0.866 hr-1 (RSE 0.554%)
-    lr0 <- fixed(log(0.00222)); label("Baseline TNF concentration in serum of IBD mice R0 (nM)") # Table 2: R0 = 2.22 pM (fixed) = 0.00222 nM
+    lrbase_target <- fixed(log(0.00222)); label("Baseline TNF concentration in serum of IBD mice R0 (nM)") # Table 2: R0 = 2.22 pM (fixed) = 0.00222 nM
     lkss <- log(1.88); label("Quasi-equilibrium binding constant of CNTO 5048 and TNF in serum Kss (nM)") # Table 2: Kss = 1.88 nM (RSE 34.1%)
 
     # ---- Colon TNF target engagement (Table 2; eq. 22-35) ----
@@ -170,15 +170,15 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
     kdeg <- exp(lkdeg)
     kint <- exp(lkint)
     kss <- exp(lkss)
-    r0 <- DIS_TCT_COLITIS * exp(lr0)
-    ksyn <- kdeg * r0
+    rbase_target <- DIS_TCT_COLITIS * exp(lrbase_target)
+    ksyn <- kdeg * rbase_target
     kdeg_colon <- exp(lkdeg_colon)
     kint_colon <- exp(lkint_colon)
     kss_colon <- exp(lkss_colon)
     r0_colon <- DIS_TCT_COLITIS * exp(lr0_colon)
     ksyn_colon <- kdeg_colon * r0_colon
 
-    total_target(0) <- r0
+    total_target(0) <- rbase_target
     total_target_colon1(0) <- r0_colon
     total_target_colon2(0) <- r0_colon
 

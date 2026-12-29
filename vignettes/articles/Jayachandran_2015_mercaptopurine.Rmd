@@ -37,17 +37,17 @@ The model has three states (paper Eq 7, Table 1):
 
 - `depot` -- 6-MP amount in the gut (pmol), absorbed at rate `ka`;
 - `central` -- 6-MP amount in plasma (pmol), eliminated at rate `kel` and
-  converted to 6-TGN by a single Michaelis-Menten pathway (maximum rate `kcm`,
+  converted to 6-TGN by a single Michaelis-Menten pathway (maximum rate `vmax_central_rbc_tgn`,
   constant `km_tgn`);
 - `rbc_tgn` -- 6-TGN concentration in peripheral red cells (pmol/8e8 RBCs),
   eliminated at rate `kme`.
 
-The maximum conversion rate `kcm` embeds the patient's thiopurine
+The maximum conversion rate `vmax_central_rbc_tgn` embeds the patient's thiopurine
 methyltransferase (TPMT) activity: the paper writes `kcm = kcm_max * (1 - e/emax)`
 (Eqs 8-9), so a patient with high TPMT activity diverts more 6-MP to the
-methylated (inactive) pathway and produces less 6-TGN. Because `kcm` is the
+methylated (inactive) pathway and produces less 6-TGN. Because `vmax_central_rbc_tgn` is the
 quantity actually estimated from 6-TGN data, and the paper's Sobol' global
-sensitivity analysis (Table 3) identifies `kcm` as the only sensitive,
+sensitivity analysis (Table 3) identifies `vmax_central_rbc_tgn` as the only sensitive,
 patient-estimable parameter, this is where the packaged model carries
 inter-individual variability.
 
@@ -71,13 +71,13 @@ the structural fit reproduced here.
 | --- | --- | --- |
 | `ka` (6-MP absorption) | Table 2, `kab` | 4.2 /day |
 | `kel` (6-MP plasma elimination) | Table 2, `kel` | 3.8 /day |
-| `kcm` (max 6-MP to 6-TGN conversion) | Table 2, `kcm` | 39.4 pmol/day |
+| `vmax_central_rbc_tgn` (max 6-MP to 6-TGN conversion) | Table 2, `vmax_central_rbc_tgn` | 39.4 pmol/day |
 | `km_tgn` (Michaelis-Menten constant) | Table 2, `K` | 15.11 pmol |
 | `kme` (6-TGN elimination) | Table 2, `kme` | 0.08 /day |
 | `vcm` (stoichiometric coefficient) | Table 1 (unit-consistency factor) | 1 |
-| IIV on `kcm` | Table 2 covariance, Var(`kcm`) = 382 | omega^2 = ln(1 + 382/39.4^2) = 0.22 |
+| IIV on `vmax_central_rbc_tgn` | Table 2 covariance, Var(`vmax_central_rbc_tgn`) = 382 | omega^2 = ln(1 + 382/39.4^2) = 0.22 |
 | 6-MP metabolism ODEs | Eq 7 | three states |
-| TPMT effect on `kcm` | Eqs 8-9 | `kcm = kcm_max*(1 - e/emax)` |
+| TPMT effect on `vmax_central_rbc_tgn` | Eqs 8-9 | `kcm = kcm_max*(1 - e/emax)` |
 | Residual error | Eqs 3-4 (additive, no numeric sigma) | fixed at 0 |
 
 ## Structural verification: closed-form steady state
@@ -95,12 +95,12 @@ and the steady-state 6-TGN concentration follows from the red-cell balance
 infusion must reproduce this value to numerical precision.
 
 ```{r steady-state}
-pars <- c(ka = 4.2, kel = 3.8, kcm = 39.4, km_tgn = 15.11, kel_rbc_tgn = 0.08, vcm = 1)
+pars <- c(ka = 4.2, kel = 3.8, vmax_central_rbc_tgn = 39.4, km_tgn = 15.11, kel_rbc_tgn = 0.08, vcm = 1)
 
 tgn_ss_closed <- function(Rin, p = pars) {
-  b <- p[["kel"]] * p[["km_tgn"]] + p[["kcm"]] - Rin
+  b <- p[["kel"]] * p[["km_tgn"]] + p[["vmax_central_rbc_tgn"]] - Rin
   xc <- (-b + sqrt(b^2 + 4 * p[["kel"]] * Rin * p[["km_tgn"]])) / (2 * p[["kel"]])
-  unname(p[["vcm"]] * p[["kcm"]] * xc / (p[["km_tgn"]] + xc) / p[["kel_rbc_tgn"]])
+  unname(p[["vcm"]] * p[["vmax_central_rbc_tgn"]] * xc / (p[["km_tgn"]] + xc) / p[["kel_rbc_tgn"]])
 }
 
 rin_grid <- c(60, 100, 140, 180)
@@ -129,7 +129,7 @@ The saturable conversion caps 6-TGN at its asymptote `vcm*kcm/kel_rbc_tgn`
 dose can push 6-TGN above this bound.
 
 ```{r asymptote}
-asymptote <- pars[["vcm"]] * pars[["kcm"]] / pars[["kel_rbc_tgn"]]
+asymptote <- pars[["vcm"]] * pars[["vmax_central_rbc_tgn"]] / pars[["kel_rbc_tgn"]]
 stopifnot(all(chk$solved < asymptote))
 ```
 
@@ -165,7 +165,7 @@ stopifnot(tgn_final > 235, tgn_final < 400)
 The paper's central message is that, without any patient-specific measurement,
 6-TGN at a fixed dose spans a wide range across the population -- the authors
 quote roughly 50-650 pmol/8e8 RBCs -- which precludes individualisation. We
-reproduce this by simulating a cohort that draws `kcm` from its prior
+reproduce this by simulating a cohort that draws `vmax_central_rbc_tgn` from its prior
 (inter-individual variability omega^2 = 0.22 on the log scale).
 
 ```{r population-cr}
@@ -209,7 +209,7 @@ As the paper demonstrates (Fig 8), measuring a downstream marker -- TPMT enzyme
 activity, and ultimately a single 6-TGN concentration -- collapses this
 population band toward a patient-specific prediction, enabling the model
 predictive control dose optimisation of Fig 9. The packaged model carries the
-population prior on `kcm`; narrowing it to an individual is the Bayesian updating
+population prior on `vmax_central_rbc_tgn`; narrowing it to an individual is the Bayesian updating
 step of the paper's workflow.
 
 ## Assumptions and deviations
@@ -220,21 +220,21 @@ step of the paper's workflow.
   implied by a stoichiometric coefficient and the same convention the authors'
   companion 2014 systems-pharmacology paper states explicitly (its Table 1 fixes
   the analogous coefficients at 1 as unit-consistency factors). The absolute
-  6-TGN level is set jointly by `kcm` and `vcm`; with `vcm` fixed at 1, the
-  estimated `kcm` carries the production scale.
+  6-TGN level is set jointly by `vmax_central_rbc_tgn` and `vcm`; with `vcm` fixed at 1, the
+  estimated `vmax_central_rbc_tgn` carries the production scale.
 - **Inter-individual variability.** Table 2 reports a full 5x5 prior covariance
-  matrix for (`kab`, `kel`, `kcm`, `K`, `kme`). The matrix is on the natural
+  matrix for (`kab`, `kel`, `vmax_central_rbc_tgn`, `K`, `kme`). The matrix is on the natural
   scale (reading it as log-scale would imply implausibly large coefficients of
   variation). The paper's own Sobol' sensitivity analysis and model reduction
-  (Table 3) conclude that `kcm` is the only sensitive, patient-estimable
-  parameter -- `kme` is near-non-identifiable (0.96 correlation with `kcm`) --
-  so the packaged model carries IIV on `kcm` alone and fixes the remaining
-  parameters at their prior means. The `kcm` variability is converted to the log
+  (Table 3) conclude that `vmax_central_rbc_tgn` is the only sensitive, patient-estimable
+  parameter -- `kme` is near-non-identifiable (0.96 correlation with `vmax_central_rbc_tgn`) --
+  so the packaged model carries IIV on `vmax_central_rbc_tgn` alone and fixes the remaining
+  parameters at their prior means. The `vmax_central_rbc_tgn` variability is converted to the log
   scale by the log-normal moment relation, omega^2 = ln(1 + 382/39.4^2) = 0.22.
 - **Residual error.** The paper assumes additive, normally distributed
   measurement error on 6-TGN (Eqs 3-4) but reports no numeric standard
   deviation, so the additive residual error is held at zero; the population band
-  above reflects between-patient `kcm` variability only.
+  above reflects between-patient `vmax_central_rbc_tgn` variability only.
 - **Dosing units.** 6-MP doses and the gut/plasma states are in pmol, as in the
   paper; the daily dose used here (140 pmol/day) was chosen to centre the typical
   patient on the 300 pmol/8e8 RBCs 6-TGN target and is illustrative, not a
@@ -243,7 +243,7 @@ step of the paper's workflow.
   (Eqs 8-9) and the TPMT-activity-group priors (cohort D3) are part of the
   paper's online dosing workflow but are not encoded as a covariate because
   `kcm_max` and the population-typical TPMT activity are not jointly reported for
-  the structural fit; `kcm` is carried directly as the effective conversion rate.
+  the structural fit; `vmax_central_rbc_tgn` is carried directly as the effective conversion rate.
 - **No NCA validation.** Standard non-compartmental analysis is not applicable:
   the observed quantity is an intracellular turnover metabolite (6-TGN), not a
   plasma drug concentration, so the model is validated structurally against its

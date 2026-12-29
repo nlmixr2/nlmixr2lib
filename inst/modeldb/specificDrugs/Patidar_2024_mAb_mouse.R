@@ -66,13 +66,7 @@ Patidar_2024_mAb_mouse <- function() {
     "a_l",
     "atc_l"
   )
-  paper_specific_parameters <- c(
-    "alpha_l",
-    "ltot",
-    "ve1",
-    "ve2",
-    "x_j"
-  )
+  paper_specific_parameters <- c("alpha_l", "ltot", "ve1", "ve2", "x_j", "f_recycling_vascular")
 
   units <- list(time = "h", dosing = "nmol", concentration = "nM")
   dosing <- "a_p"
@@ -186,7 +180,7 @@ Patidar_2024_mAb_mouse <- function() {
     vis2   <- fixed(1.3539e-3); label("Interstitial fluid volume in leaky tissue (L)")                                  # Patidar 2024 Suppl. Table 1: 1.3539 mL (Shah 2012)
     sigma_tight <- fixed(0.9);  label("Vascular reflection coefficient, tight tissue (unitless)")                       # Patidar 2024 Suppl. Table 1, estimated (Results: "The estimated sigma1 and sigma2 values are 0.9 and 0.86")
     sigma_leaky <- fixed(0.86); label("Vascular reflection coefficient, leaky tissue (unitless)")                       # Patidar 2024 Suppl. Table 1, estimated (Results: "The estimated sigma1 and sigma2 values are 0.9 and 0.86")
-    fr     <- fixed(0.715);    label("Fraction of endosomal recycling directed to vascular space (unitless)")           # Patidar 2024 Suppl. Table 1 (Shah 2012)
+    f_recycling_vascular     <- fixed(0.715);    label("Fraction of endosomal recycling directed to vascular space (unitless)")           # Patidar 2024 Suppl. Table 1 (Shah 2012)
     fcrn_b <- fixed(40000);    label("Total FcRn concentration in endosomes (nM)")                                      # Patidar 2024 Suppl. Table 1: 40 uM (Shah 2012)
     gfr    <- fixed(0.0167);   label("Glomerular filtration rate (L/h)")                                                # Patidar 2024 Suppl. Table 1 (Shah 2012)
 
@@ -448,12 +442,12 @@ Patidar_2024_mAb_mouse <- function() {
     # =====================================================================
     d/dt(a_v1) <- (1 - sigma_tight) * q_lymph_tight * a_p / vv1 -
                   flux_tp1 / vv1 +
-                  fr * krec * ve1 / vv1 * fcrna_e1 -
+                  f_recycling_vascular * krec * ve1 / vv1 * fcrna_e1 -
                   spino1 * kup_per_h * a_v1 -
                   bind_v1 - bind_r1 - bind_m1
 
     d/dt(atc_v1) <- (1 - sigma_tight) * q_lymph_tight * atc_p / vv1 +
-                    fr * krec * ve1 / vv1 * fcrnatc_e1 -
+                    f_recycling_vascular * krec * ve1 / vv1 * fcrnatc_e1 -
                     spino1 * kup_per_h * atc_v1 +
                     bind_v1
 
@@ -496,24 +490,24 @@ Patidar_2024_mAb_mouse <- function() {
     # =====================================================================
     d/dt(a_is1) <- -(1 - sigma_large) * q_lymph_tight * a_is1 / vis1_eff -
                    spino1 * kup_per_h * a_is1 +
-                   (1 - fr) * krec * ve1 / vis1_eff * fcrna_e1 +
+                   (1 - f_recycling_vascular) * krec * ve1 / vis1_eff * fcrna_e1 +
                    flux_tp1 / vis1_eff
 
     d/dt(atc_is1) <- -(1 - sigma_large) * q_lymph_tight * atc_is1 / vis1_eff -
                      spino1 * kup_per_h * atc_is1 +
-                     (1 - fr) * krec * ve1 / vis1_eff * fcrnatc_e1
+                     (1 - f_recycling_vascular) * krec * ve1 / vis1_eff * fcrnatc_e1
 
     # =====================================================================
     # Leaky tissue -- vascular space (Patidar 2024 eqs. A24-A29)
     # =====================================================================
     d/dt(a_v2) <- (1 - sigma_leaky) * q_lymph_leaky * a_p / vv2 -
                   (cl_renal * a_v2 + flux_tp2) / vv2 +
-                  fr * krec * ve2 / vv2 * fcrna_e2 -
+                  f_recycling_vascular * krec * ve2 / vv2 * fcrna_e2 -
                   spino2 * kup_per_h * a_v2 -
                   bind_v2 - bind_r2 - bind_m2
 
     d/dt(atc_v2) <- (1 - sigma_leaky) * q_lymph_leaky * atc_p / vv2 +
-                    fr * krec * ve2 / vv2 * fcrnatc_e2 -
+                    f_recycling_vascular * krec * ve2 / vv2 * fcrnatc_e2 -
                     spino2 * kup_per_h * atc_v2 +
                     bind_v2
 
@@ -548,12 +542,12 @@ Patidar_2024_mAb_mouse <- function() {
     # =====================================================================
     d/dt(a_is2) <- -(1 - sigma_large) * q_lymph_leaky * a_is2 / vis2_eff -
                    spino2 * kup_per_h * a_is2 +
-                   (1 - fr) * krec * ve2 / vis2_eff * fcrna_e2 +
+                   (1 - f_recycling_vascular) * krec * ve2 / vis2_eff * fcrna_e2 +
                    flux_tp2 / vis2_eff
 
     d/dt(atc_is2) <- -(1 - sigma_large) * q_lymph_leaky * atc_is2 / vis2_eff -
                      spino2 * kup_per_h * atc_is2 +
-                     (1 - fr) * krec * ve2 / vis2_eff * fcrnatc_e2
+                     (1 - f_recycling_vascular) * krec * ve2 / vis2_eff * fcrnatc_e2
 
     # =====================================================================
     # Lymph compartment (Patidar 2024 eqs. A38-A39)

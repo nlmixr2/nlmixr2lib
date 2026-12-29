@@ -58,7 +58,7 @@ Chou_2021_pfos_rat_lactational_pbpk <- function() {
     "auc_plasma_pup"
   )
   paper_specific_parameters <- c(
-    "lkefflux",
+    "lk_ptc_plasma",
     "lkunabs"
   )
 
@@ -171,7 +171,7 @@ Chou_2021_pfos_rat_lactational_pbpk <- function() {
     lrafbaso             <- fixed(log(1.90));    label("Relative activity factor, basolateral transporters (unitless)")   # RMod LRatPBPK 'RAFbaso' = 1.90
     lrafapi              <- fixed(log(4.15));    label("Relative activity factor, apical transporters (unitless)")        # RMod LRatPBPK 'RAFapi' = 4.15
     lkdif                <- fixed(log(5.1e-4));  label("Dam diffusion rate, kidney blood to proximal tubule cells (L/h)") # RMod LRatPBPK 'Kdif' = 5.1e-4
-    lkefflux             <- fixed(log(2.09));    label("Dam efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # RMod LRatPBPK 'KeffluxC' = 2.09
+    lk_ptc_plasma             <- fixed(log(2.09));    label("Dam efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # RMod LRatPBPK 'KeffluxC' = 2.09
 
     # ---- Nursing-pup chemical parameters ----
     lfu_pup       <- fixed(log(0.022));   label("Free fraction of PFOS in pup plasma (unitless)")            # RMod LRatPBPK 'Free_pup' = 0.022
@@ -213,7 +213,7 @@ Chou_2021_pfos_rat_lactational_pbpk <- function() {
     RAFbaso   <- exp(lrafbaso)
     RAFapi    <- exp(lrafapi)
     Kdif      <- exp(lkdif)
-    KeffluxC  <- exp(lkefflux)
+    KeffluxC  <- exp(lk_ptc_plasma)
     fu_pup    <- exp(lfu_pup)
     PL_pup    <- exp(lkp_liver_pup)
     PK_pup    <- exp(lkp_kidney_pup)

@@ -56,7 +56,9 @@ Goncalves_2021_sarscov2_macaque <- function() {
     "lV0_trachea",
     "lT0_nasopharynx",
     "lT0_trachea",
-    "inoculum_scale"
+    "inoculum_scale",
+    "f_virus_infectious",
+    "lk_eclipse_infected"
   )
 
   units <- list(
@@ -183,9 +185,9 @@ Goncalves_2021_sarscov2_macaque <- function() {
     # Structural parameters held constant (Methods 'Fixed parameters' and Table 1)
     lc <- fixed(log(10))
     label("Free virus clearance rate c (1/day)") # Table 1 and Methods: c = 10 1/d
-    mu <- fixed(1e-4)
+    f_virus_infectious <- fixed(1e-4)
     label("Fraction of infectious virions mu (fraction)") # Methods, S3 Text Tables B-C, and S8 Text rebuttal: mu = 10^-4 (Table 1 prints 10^-3 as an un-updated carry-over typo)
-    lk <- fixed(log(3))
+    lk_eclipse_infected <- fixed(log(3))
     label("Eclipse-to-productive transition rate k (1/day)") # Table 1 and Methods: k = 3 1/d (8 h eclipse phase)
     lT0_nasopharynx <- fixed(log(1.98e4))
     label("Initial susceptible epithelial target cell density in nasopharynx T_N0 (cells/mL)") # Table 1 and Methods: T_N,0 = 1.98e4 cells/mL (0.1% ACE2+TMPRSS2+)
@@ -197,7 +199,7 @@ Goncalves_2021_sarscov2_macaque <- function() {
     label("Prophylactic antiviral efficacy blocking viral entry beta; 0 = untreated (fraction)") # Figure 6: efficacy 0, 0.90, 0.99 on beta
     imax_p <- fixed(0)
     label("Prophylactic antiviral efficacy blocking viral production p; 0 = untreated (fraction)") # S6 Text Figure A: efficacy 0, 0.90, 0.99 on p
-    imax_mu <- fixed(0)
+    imax_f_infectious <- fixed(0)
     label("Prophylactic antiviral efficacy reducing infectious virion fraction mu; 0 = untreated (fraction)") # S6 Text Figure B: efficacy 0, 0.90, 0.99 on mu
     inoculum_scale <- fixed(1)
     label("Multiplicative inoculum scaling factor relative to 10^6 pfu challenge; 1 = 10^6 pfu (unitless)") # Figure 6: 1 (10^6 pfu), 0.1 (10^5 pfu), 0.01 (10^4 pfu)
@@ -228,7 +230,7 @@ Goncalves_2021_sarscov2_macaque <- function() {
     V0_trachea <- exp(lV0_trachea) * inoculum_scale
     delta <- exp(ldelta + etaldelta)
     c <- exp(lc)
-    k <- exp(lk)
+    k_eclipse_infected <- exp(lk_eclipse_infected)
     T0_nasopharynx <- exp(lT0_nasopharynx)
     T0_trachea <- exp(lT0_trachea)
 
@@ -237,7 +239,7 @@ Goncalves_2021_sarscov2_macaque <- function() {
     beta_trachea_eff <- beta_trachea * (1 - imax_beta)
     p_nasopharynx_eff <- p_nasopharynx * (1 - imax_p)
     p_trachea_eff <- p_trachea * (1 - imax_p)
-    mu_eff <- mu * (1 - imax_mu)
+    mu_eff <- f_virus_infectious * (1 - imax_f_infectious)
 
     # 3. Derived epidemiological summary quantities (Methods, Eqs. before Eq. 1)
     R0_nasopharynx <- beta_nasopharynx_eff * p_nasopharynx_eff * T0_nasopharynx * mu_eff / (c * delta)
@@ -248,15 +250,15 @@ Goncalves_2021_sarscov2_macaque <- function() {
     # 4. Target-cell-limited ODE system with eclipse phase (Eqs. 1-5; g = 0)
     # Nasopharyngeal compartment
     d/dt(target_nasopharynx) <- -beta_nasopharynx_eff * target_nasopharynx * virus_nasopharynx
-    d/dt(eclipse_nasopharynx) <- beta_nasopharynx_eff * target_nasopharynx * virus_nasopharynx - k * eclipse_nasopharynx
-    d/dt(infected_nasopharynx) <- k * eclipse_nasopharynx - delta * infected_nasopharynx
+    d/dt(eclipse_nasopharynx) <- beta_nasopharynx_eff * target_nasopharynx * virus_nasopharynx - k_eclipse_infected * eclipse_nasopharynx
+    d/dt(infected_nasopharynx) <- k_eclipse_infected * eclipse_nasopharynx - delta * infected_nasopharynx
     d/dt(virus_nasopharynx) <- p_nasopharynx_eff * infected_nasopharynx * mu_eff - c * virus_nasopharynx
     d/dt(virus_ni_nasopharynx) <- p_nasopharynx_eff * infected_nasopharynx * (1 - mu_eff) - c * virus_ni_nasopharynx
 
     # Tracheal compartment
     d/dt(target_trachea) <- -beta_trachea_eff * target_trachea * virus_trachea
-    d/dt(eclipse_trachea) <- beta_trachea_eff * target_trachea * virus_trachea - k * eclipse_trachea
-    d/dt(infected_trachea) <- k * eclipse_trachea - delta * infected_trachea
+    d/dt(eclipse_trachea) <- beta_trachea_eff * target_trachea * virus_trachea - k_eclipse_infected * eclipse_trachea
+    d/dt(infected_trachea) <- k_eclipse_infected * eclipse_trachea - delta * infected_trachea
     d/dt(virus_trachea) <- p_trachea_eff * infected_trachea * mu_eff - c * virus_trachea
     d/dt(virus_ni_trachea) <- p_trachea_eff * infected_trachea * (1 - mu_eff) - c * virus_ni_trachea
 
@@ -264,14 +266,14 @@ Goncalves_2021_sarscov2_macaque <- function() {
     target_nasopharynx(0) <- T0_nasopharynx
     eclipse_nasopharynx(0) <- 0
     infected_nasopharynx(0) <- 0
-    virus_nasopharynx(0) <- V0_nasopharynx * mu
-    virus_ni_nasopharynx(0) <- V0_nasopharynx * (1 - mu)
+    virus_nasopharynx(0) <- V0_nasopharynx * f_virus_infectious
+    virus_ni_nasopharynx(0) <- V0_nasopharynx * (1 - f_virus_infectious)
 
     target_trachea(0) <- T0_trachea
     eclipse_trachea(0) <- 0
     infected_trachea(0) <- 0
-    virus_trachea(0) <- V0_trachea * mu
-    virus_ni_trachea(0) <- V0_trachea * (1 - mu)
+    virus_trachea(0) <- V0_trachea * f_virus_infectious
+    virus_ni_trachea(0) <- V0_trachea * (1 - f_virus_infectious)
 
     # 6. Observations and residual error (Eq. 6 and S2 Text: log10 total viral load floored at -5)
     viral_load_nasopharynx <- virus_nasopharynx + virus_ni_nasopharynx

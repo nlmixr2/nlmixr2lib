@@ -17,7 +17,7 @@ Bouhaddou_2020_iadademstat_invitro <- function() {
   # and the proliferating / quiescent cell pools of the epigenetic switch
   # (named as in Mazzocco_2015_temozolomide.R).
   paper_specific_compartments <- c("roc", "lsd1b", "grp", "prolif", "quiesc")
-  paper_specific_parameters <- c("ki")
+  paper_specific_parameters <- c("ki_inact_lsd1")
 
   dosing <- "roc"
 
@@ -79,7 +79,7 @@ Bouhaddou_2020_iadademstat_invitro <- function() {
     # ==================================================================
     # Target engagement -- Eqs. 6-9, Table S2 'Value in vitro'.
     # ==================================================================
-    ki <- fixed(19)
+    ki_inact_lsd1 <- fixed(19)
     label("Inhibitory constant Ki; measured (nM)") # Table S2 Ki = 19 (Experiment)
     lkinact <- log(0.87052)
     label("Maximal inactivation rate constant kinact (1/h)") # Table S2 kinact = 0.87052
@@ -105,7 +105,7 @@ Bouhaddou_2020_iadademstat_invitro <- function() {
     # ==================================================================
     # Cell growth and epigenetic switch -- Eqs. 13-20, Table S2.
     # ==================================================================
-    lkp <- log(0.023)
+    lkgrow <- log(0.023)
     label("Intrinsic growth rate constant of proliferating cells kP (1/h)") # Table S2 kP in vitro = 0.023
     lk50p <- log(100000)
     label("Proliferating-cell number giving half-maximal growth k50P (cells)") # Table S2 k50P = 100000
@@ -142,7 +142,7 @@ Bouhaddou_2020_iadademstat_invitro <- function() {
     km_lsd1b <- exp(lkm_lsd1b)
     lsd1tot <- exp(llsd1tot)
     lsd1u <- abs(lsd1tot - lsd1b)
-    d/dt(lsd1b) <- kinact * roc / (ki + roc) * lsd1u -
+    d/dt(lsd1b) <- kinact * roc / (ki_inact_lsd1 + roc) * lsd1u -
       vmax_lsd1b / (km_lsd1b + lsd1b) * lsd1b
     TE <- lsd1b / lsd1tot * 100
 
@@ -157,14 +157,14 @@ Bouhaddou_2020_iadademstat_invitro <- function() {
 
     # Cell growth and epigenetic switch, Eqs. 13-20. BM = 1 - GRP (Eq. 18);
     # abs() as in RunModelVitro.m ('To prevent this from going negative').
-    kp <- exp(lkp)
+    kgrow <- exp(lkgrow)
     k50p <- exp(lk50p)
     kmaxpq <- exp(lkmaxpq)
     kmaxqp <- exp(lkmaxqp)
     bm_grp <- abs(1 - grp)
     bmpq <- bm_grp
     bmqp <- 1 - bm_grp
-    vp <- kp * (1 - prolif / (k50p + prolif)) * prolif
+    vp <- kgrow * (1 - prolif / (k50p + prolif)) * prolif
     vpq <- kmaxpq * bmpq^hill_pq / (k50pq^hill_pq + bmpq^hill_pq) * prolif
     vqp <- kmaxqp * (bmqp^hill_qp / (k50qp^hill_qp + bmqp^hill_qp) + bs) * quiesc
     d/dt(prolif) <- vp - vpq + vqp

@@ -73,13 +73,13 @@ readModelDb("Daryaee_2016_PT119")()$population
 # Source trace
 
 Every default `ini()` value is the PT119 output column of Table 2 (in vitro PAE
-global fit). `k4` is stored in 1/h (the table reports 1/min).
+global fit). `koff` is stored in 1/h (the table reports 1/min).
 
 | Parameter | File value | Source |
 |-----------|-----------|--------|
-| `k4` | 0.96 /h | Table 2, PT119 output `k4` = 0.016 /min x 60 |
+| `koff` | 0.96 /h | Table 2, PT119 output `koff` = 0.016 /min x 60 |
 | `pm_ki` | 0.041 /uM | Table 2, PT119 output `pm/Kappi` |
-| `m` | 0.45 | Table 2, PT119 output `M (Km/[S])` |
+| `ratio_km_substrate` | 0.45 | Table 2, PT119 output `M (Km/[S])` |
 | `kgrow` (lambda) | 1.2 /h | Table 2, PT119 output `lambda (kgrowth)` |
 | `kkillmax` (epsilon) | 2.1 /h | Table 2, PT119 output `epsilon (kkillmax)` |
 | `linoc` | log(1e6) | Methods: log-phase culture diluted 100-fold (~1e6 CFU/mL at exposure) |
@@ -104,11 +104,11 @@ printed equation.
 
 The paper fits the same structure to four saFabI inhibitors in vitro (Table 2)
 and to two of them in vivo (Table 4). All reuse `CP_PT119_UM` with their own
-values; `k4` is given here in 1/h.
+values; `koff` is given here in 1/h.
 
 ```{r parsets}
 invitro <- tibble::tribble(
-  ~compound, ~k4_h,     ~pm_ki, ~m,   ~kgrowth, ~kkill, ~mic_uM, ~tR_h, ~PAE_obs_h,
+  ~compound, ~k4_h,     ~pm_ki, ~ratio_km_substrate,   ~kgrowth, ~kkill, ~mic_uM, ~tR_h, ~PAE_obs_h,
   "PT55",    0.36 * 60, 0.017,  0.88, 1.2,      1.8,       39,      0.04,  0.25,
   "PT447",   0.017 * 60, 0.01,  0.80, 1.2,      1.7,       8,       0.50,  0.91,
   "PT119",   0.016 * 60, 0.041, 0.45, 1.2,      2.1,       2,       1.78,  1.03,
@@ -117,7 +117,7 @@ invitro <- tibble::tribble(
 knitr::kable(invitro, caption = "In vitro PAE fits (Table 2 output), with Table 1 tR and PAE.")
 
 invivo <- tibble::tribble(
-  ~compound, ~dose_mgkg, ~k4_h,      ~pm_ki, ~m,  ~kgrowth, ~kkill, ~fu,  ~Vd_Lkg, ~CL_Lhkg, ~ka_h,
+  ~compound, ~dose_mgkg, ~k4_h,      ~pm_ki, ~ratio_km_substrate,  ~kgrowth, ~kkill, ~fu,  ~Vd_Lkg, ~CL_Lhkg, ~ka_h,
   "PT55",    100,        0.42 * 60,  0.04,   0.2, 0.73,     1.5,       0.05, 33,      20.0,     3.5,
   "PT119",   100,        0.022 * 60, 0.001,  0.1, 0.66,     1.67,      0.01, 40,      7.4,      1.7
 )
@@ -138,11 +138,11 @@ The numerical solve must match it.
 ```{r closed-form}
 mod <- readModelDb("Daryaee_2016_PT119")
 
-k4 <- 0.96; pm_ki <- 0.041; m <- 0.45; kgrowth <- 1.2; kkill <- 2.1
-beta <- 1 + m; N0 <- 1e6; es0 <- 0.6896552
+koff <- 0.96; pm_ki <- 0.041; ratio_km_substrate <- 0.45; kgrowth <- 1.2; kkill <- 2.1
+beta <- 1 + ratio_km_substrate; N0 <- 1e6; es0 <- 0.6896552
 C <- 8 # uM (4x MIC for PT119)
-kappa <- k4 * (1 + C * pm_ki / beta)
-esss <- (k4 / beta) / kappa
+kappa <- koff * (1 + C * pm_ki / beta)
+esss <- (koff / beta) / kappa
 tt <- seq(0, 8, by = 0.05)
 
 sim <- rxode2::rxSolve(
@@ -187,9 +187,9 @@ cat("Drug-free net growth rate:", round(net_rate, 4), "/h (es held at 1/beta).\n
 ## 3. Residence time governs the post-antibiotic effect (Fig 3)
 
 The paper's central claim is that longer `tR` gives a longer PAE. After the drug
-is removed the complex fraction recovers toward `1/beta` at rate `k4`, so a
-smaller `k4` (longer `tR = 1/k4`) keeps growth suppressed for longer. Starting
-from a common engaged state (`[ES]0 = 0.2`) and varying only `k4`, the modelled
+is removed the complex fraction recovers toward `1/beta` at rate `koff`, so a
+smaller `koff` (longer `tR = 1/k4`) keeps growth suppressed for longer. Starting
+from a common engaged state (`[ES]0 = 0.2`) and varying only `koff`, the modelled
 PAE -- the extra time to regrow 1 log10 relative to the drug-free control --
 increases monotonically with `tR`. (The 1000-fold washout dilution is a constant
 log offset that cancels in this difference.)
@@ -206,11 +206,11 @@ t_plus1 <- function(bact) {
 solve0 <- function(es_start, k4_h) {
   rxode2::rxSolve(
     mod, data.frame(id = 1L, time = tt2, CP_PT119_UM = 0, evid = 0L),
-    params = c(es0 = es_start, k4 = k4_h),
+    params = c(es0 = es_start, koff = k4_h),
     covsInterpolation = "locf", returnType = "data.frame"
   )$bact
 }
-t_ctrl <- t_plus1(solve0(1 / beta, k4))
+t_ctrl <- t_plus1(solve0(1 / beta, koff))
 pae_tr <- tibble(tR_h = c(0.1, 0.5, 1, 2, 4, 6)) |>
   mutate(
     k4_h = 1 / tR_h,
@@ -231,7 +231,7 @@ Compound-to-compound rank is not a clean function of `tR` alone, because
 `epsilon` and `M` differ between compounds and also shape the PAE -- SKTS1's low
 `epsilon` (0.9/h) shortens its PAE despite the longest `tR`, and the paper's own
 Figure 3 shows the same scatter (PT55 lies below the fitted line). The controlled
-`k4`-only sweep above isolates the pure residence-time effect; absolute PAE is
+`koff`-only sweep above isolates the pure residence-time effect; absolute PAE is
 not expected to match, because the paper fit a separate `[ES]0` for every drug
 concentration and those values are not tabulated.
 
@@ -239,11 +239,11 @@ concentration and those values are not tabulated.
 # Both control and treated solves use the compound's own parameters; only es0
 # differs (uninhibited equilibrium for the control, a common engaged 0.2 for the
 # treated regrowth phase).
-pae_one <- function(k4_h, pm_ki, m, kgrowth, kkill, es_start) {
+pae_one <- function(k4_h, pm_ki, ratio_km_substrate, kgrowth, kkill, es_start) {
   t_plus1(
     rxode2::rxSolve(
       mod, data.frame(id = 1L, time = tt2, CP_PT119_UM = 0, evid = 0L),
-      params = c(es0 = es_start, k4 = k4_h, pm_ki = pm_ki, m = m,
+      params = c(es0 = es_start, koff = k4_h, pm_ki = pm_ki, ratio_km_substrate = ratio_km_substrate,
                  kgrow = kgrowth, kkill = kkill),
       covsInterpolation = "locf", returnType = "data.frame"
     )$bact
@@ -253,8 +253,8 @@ pae_cmpd <- invitro |>
   rowwise() |>
   mutate(
     PAE_model_h =
-      pae_one(k4_h, pm_ki, m, kgrowth, kkill, 0.2) -
-      pae_one(k4_h, pm_ki, m, kgrowth, kkill, 1 / (1 + m))
+      pae_one(k4_h, pm_ki, ratio_km_substrate, kgrowth, kkill, 0.2) -
+      pae_one(k4_h, pm_ki, ratio_km_substrate, kgrowth, kkill, 1 / (1 + ratio_km_substrate))
   ) |>
   ungroup()
 pt55 <- pae_cmpd$PAE_model_h[pae_cmpd$compound == "PT55"]
@@ -321,10 +321,10 @@ the molecular weight supplies the free plasma concentration profile through
   and the in vivo fits (Table 4) are provided above as switchable parameter sets
   (`rxSolve(params = ...)`); the maintainers chose PT119 as the default because
   it is the long-residence-time compound carried through to the in vivo studies.
-- **`k4` units.** Table 2 reports `k4` in 1/min; the model stores it in 1/h
+- **`koff` units.** Table 2 reports `koff` in 1/min; the model stores it in 1/h
   (x 60) so it is consistent with `lambda` and `epsilon`, which eqn S14 uses as
   per-hour rate constants. The residence-time seed `tR = 1.78 h` (Table 1)
-  corresponds to the input `k4` of 0.009 /min; the fitted output is 0.016 /min.
+  corresponds to the input `koff` of 0.009 /min; the fitted output is 0.016 /min.
 - **`lambda` and `epsilon` units.** Reported as "log10 /h" but used as
   natural-base rate constants in eqn S14; reproduced as printed.
 - **Apparent inhibition constant Kappi.** Enters only through the fitted

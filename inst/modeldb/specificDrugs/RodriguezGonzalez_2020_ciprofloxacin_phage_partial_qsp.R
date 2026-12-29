@@ -29,14 +29,15 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_partial_qsp <- function() {
   )
   vignette <- "RodriguezGonzalez_2020_ciprofloxacin_phage_qsp"
   paper_specific_parameters <- c(
-    "kc",
+    "tsmax_bacteria",
     "mu1",
     "mu2",
-    "delta_p",
-    "ki",
+    "f_adsorption_bact_a",
+    "tsmax_immune",
     "bp0",
     "ba0",
-    "i0"
+    "immune0",
+    "k_adsorption_phage"
   )
 
   units <- list(time = "h", dosing = "PFU/g or ug/mL", concentration = "ug/mL")
@@ -110,7 +111,7 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_partial_qsp <- function() {
     label("Maximum growth rate of phage-sensitive bacteria rP (1/h)") # Table 2 'rP' = 0.75 h^-1; extended_model/immunocompetent/simRHM_WT.m p.r = 0.75
     kgrow_antibiotic_sensitive <- fixed(0.675)
     label("Maximum growth rate of antibiotic-sensitive bacteria rA (1/h)") # Table 3 'rA' = 0.675 h^-1; extended_model/immunocompetent/simRHM_WT.m p.rp = 0.675
-    kc <- fixed(1e10)
+    tsmax_bacteria <- fixed(1e10)
     label("Bacterial carrying capacity KC (CFU/g)") # Table 2 'KC' = 1e10 CFU/g; extended_model/immunocompetent/simRHM_WT.m p.Kc = 1e10
     mu1 <- fixed(2.85e-8)
     label("Mutation probability from BP to BA per cell division mu1 (fraction)") # Table 3 'mu1' = 2.85e-8; extended_model/immunocompetent/simRHM_WT.m p.m = 2.85e-8
@@ -118,11 +119,11 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_partial_qsp <- function() {
     label("Mutation probability from BA to BP per cell division mu2 (fraction)") # Table 3 'mu2' = 2.85e-8; extended_model/immunocompetent/simRHM_WT.m p.m2 = 2.85e-8
 
     # --- Phage infection (HM model), partial resistance factor, burst size, and decay ---
-    phi <- fixed(5.4e-8)
+    k_adsorption_phage <- fixed(5.4e-8)
     label("Nonlinear phage adsorption rate in HM model phi_tilde ((g/PFU)^0.6/h)") # Table 2 HM model 'phi_tilde' = 5.4e-8 (g/PFU)^gamma h^-1; extended_model/immunocompetent/simRHM_WT.m p.phi = 5.4e-8
     gamma <- fixed(0.6)
     label("Power-law exponent in HM phage infection rate gamma (unitless)") # Table 2 HM model 'gamma' = 0.6; extended_model/immunocompetent/simRHM_WT.m p.g = 0.6
-    delta_p <- fixed(0.1)
+    f_adsorption_bact_a <- fixed(0.1)
     label("Relative phage infection factor for partially resistant BA deltaP (fraction)") # Fig. S7 caption 'deltaP = 0.1'; extended_model/immunocompetent/RHM_WT.m delta_P = 1/10
     beta <- fixed(100)
     label("Phage burst size beta (unitless)") # Table 2 'beta' = 100; extended_model/immunocompetent/rhmODE.m uses p.beta = 100 directly in dP/dt
@@ -136,9 +137,9 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_partial_qsp <- function() {
     label("Bacterial density at half-maximal immune killing efficiency KD (CFU/g)") # Table 2 'KD' = 4.1e7 CFU/g; extended_model/immunocompetent/simRHM_WT.m p.Kd = 4.1e7
     alpha <- fixed(0.97)
     label("Maximum growth rate of innate immune response alpha (1/h)") # Table 2 'alpha' = 0.97 h^-1; extended_model/immunocompetent/simRHM_WT.m p.a = 0.97
-    ki <- fixed(2.4e7)
+    tsmax_immune <- fixed(2.4e7)
     label("Maximum capacity of innate immune response KI (cell/g)") # Table 2 'KI' = 2.4e7 cell/g; extended_model/immunocompetent/RHM_WT.m Ki = 2.4e7
-    kn <- fixed(1e7)
+    ec50_activation_immune <- fixed(1e7)
     label("Bacterial density at half-maximal immune growth rate KN (CFU/g)") # Table 2 'KN' = 1e7 CFU/g; extended_model/immunocompetent/simRHM_WT.m p.Kn = 1e7
 
     # --- Ciprofloxacin PD (both strains) and PK elimination (Table 3) ---
@@ -158,7 +159,7 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_partial_qsp <- function() {
     label("Initial phage-sensitive bacterial density BP0 (CFU/g)") # Table 2 'B0' = 7.4e7 CFU/g; extended_model/immunocompetent/RHM_WT.m B = 7.4e7
     ba0 <- fixed(0)
     label("Initial antibiotic-sensitive bacterial density BA0 (CFU/g)") # extended_model/immunocompetent/RHM_WT.m Ba = 0 for BP inoculum
-    i0 <- fixed(2.7e6)
+    immune0 <- fixed(2.7e6)
     label("Initial innate immune response density I0 (cell/g)") # Table 2 'I0' = 2.7e6 cell/g (set i0 = 0 for immunodeficient/neutropenic host)
   })
 
@@ -168,7 +169,7 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_partial_qsp <- function() {
     bact_p(0) <- bp0
     bact_a(0) <- ba0
     phage(0) <- 0
-    immune(0) <- i0
+    immune(0) <- immune0
     central(0) <- 0
 
     bp <- max(bact_p, 0)
@@ -179,19 +180,19 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_partial_qsp <- function() {
     btot <- bp + ba
 
     # Phage infection rate (heterogeneous mixing model)
-    fp <- phi * ph^gamma
+    fp <- k_adsorption_phage * ph^gamma
 
     imm_kill <- kkill_immune * im / (1 + btot / kd_imm)
     ab_kill_a <- kkill * ab^hill / (ec50^hill + ab^hill)
     ab_kill_p <- kkill * ab^hill / (ec50_bp^hill + ab^hill)
-    growth_p <- kgrow_phage_sensitive * bp * (1 - btot / kc)
-    growth_a <- kgrow_antibiotic_sensitive * ba * (1 - btot / kc)
+    growth_p <- kgrow_phage_sensitive * bp * (1 - btot / tsmax_bacteria)
+    growth_a <- kgrow_antibiotic_sensitive * ba * (1 - btot / tsmax_bacteria)
 
     # Partial resistance ODEs (Text S2 Eqs. S21-S25; extended_model/immunocompetent/rhmODE.m)
     d/dt(bact_p) <- growth_p * (1 - mu1) + mu2 * growth_a - imm_kill * bp - bp * fp - ab_kill_p * bp
-    d/dt(bact_a) <- growth_a * (1 - mu2) + mu1 * growth_p - imm_kill * ba - ab_kill_a * ba - delta_p * ba * fp
-    d/dt(phage) <- beta * bp * fp + delta_p * beta * ba * fp - kdecay_phage * ph
-    d/dt(immune) <- alpha * im * (1 - im / ki) * (btot / (btot + kn))
+    d/dt(bact_a) <- growth_a * (1 - mu2) + mu1 * growth_p - imm_kill * ba - ab_kill_a * ba - f_adsorption_bact_a * ba * fp
+    d/dt(phage) <- beta * bp * fp + f_adsorption_bact_a * beta * ba * fp - kdecay_phage * ph
+    d/dt(immune) <- alpha * im * (1 - im / tsmax_immune) * (btot / (btot + ec50_activation_immune))
     d/dt(central) <- -kel * ab
 
     Cc <- ab

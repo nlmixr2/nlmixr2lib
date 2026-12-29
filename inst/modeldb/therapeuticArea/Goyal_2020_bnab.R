@@ -171,7 +171,7 @@ Goyal_2020_bnab <- function() {
     label("Precursor proliferation rate omega (1/day/cell)") # Table S2: log10 omega = -4.55
     lq <- fixed(log(2.4e-5))
     label("Precursor-to-effector differentiation rate q (1/day)") # Table S2: q = 2.4e-5
-    lphi <- fixed(log(100))
+    lec50_kill_effector <- fixed(log(100))
     label("Effector level for half-maximal killing phi (cells)") # Methods: phi = 100 cells (fixed)
     ldeltaE <- fixed(log(1))
     label("Effector-cell death rate deltaE (1/day)") # Methods: deltaE = 1 1/day (fixed)
@@ -198,7 +198,7 @@ Goyal_2020_bnab <- function() {
     mkill <- exp(lmkill)
     omega <- exp(lomega)
     q <- exp(lq)
-    phi <- exp(lphi)
+    ec50_kill_effector <- exp(lec50_kill_effector)
     deltaE <- exp(ldeltaE)
     rcoef <- exp(lrcoef)
     S0 <- exp(lcells_susceptible0)
@@ -219,7 +219,7 @@ Goyal_2020_bnab <- function() {
     eff <- CB / (CB + EC50)
 
     innate_percell <- delta * infected^kexp
-    acquired_percell <- mkill * effector^rcoef / (effector^rcoef + phi^rcoef)
+    acquired_percell <- mkill * effector^rcoef / (effector^rcoef + ec50_kill_effector^rcoef)
 
     # =======================================================================
     # Viral dynamics with drug-inhibited infectivity (Goyal 2020 fig. S1 /

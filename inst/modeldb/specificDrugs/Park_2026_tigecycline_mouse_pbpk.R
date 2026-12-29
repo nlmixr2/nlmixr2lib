@@ -188,7 +188,7 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     # ===================================================================
     cl_t <- fixed(0.054); label("Total plasma clearance (L/h)") # Mlxtran CL_T = 0.054 L/hr (2.16 L/hr/kg x 0.025 kg)
     fh <- fixed(0.65); label("Hepatic fraction of clearance (fraction)") # Mlxtran Fh = 0.65 (FDA Clin Pharm Rev & mass balance)
-    fr <- fixed(0.35); label("Renal fraction of clearance (fraction)") # Mlxtran Fr = 0.35 (FDA Clin Pharm Rev & mass balance)
+    fe <- fixed(0.35); label("Renal fraction of clearance (fraction)") # Mlxtran Fr = 0.35 (FDA Clin Pharm Rev & mass balance)
     bpr <- fixed(1); label("Blood-to-plasma ratio (unitless)") # Mlxtran mo_bp = 1 (mouse)
     fu_elf <- fixed(1); label("Unbound fraction in ELF (fraction)") # Supplement: fu_elf = 1 (negligible ELF albumin)
     fsc <- fixed(1); label("Subcutaneous bioavailability (fraction)") # Mlxtran F = 1 (SC bioavailability ~100%)
@@ -253,7 +253,7 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
 
     # Hepatic and renal clearances (fractions of total plasma clearance).
     cl_h <- cl_t * fh
-    cl_r <- cl_t * fr
+    cl_r <- cl_t * fe
 
     # ODE system (states are concentrations; each equation is the Mlxtran
     # amount-rate numerator divided by the compartment volume).
