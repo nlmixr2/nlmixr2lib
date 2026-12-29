@@ -1,0 +1,16 @@
+names:
+- m14
+role: 'Generic M14 metabolite suffix used by parent + metabolite popPK / toxicokinetic
+  extractions in which the source paper names the metabolite "M14". In `Gu_2017_SN30000_mouse.R`
+  M14 is the 1-oxide (mono-N-oxide) of the hypoxia-activated benzotriazine di-oxide
+  SN30000, the principal reductive metabolite formed by one-electron reduction of the
+  4-N-oxide moiety; it is the sole metabolic clearance route of the parent (fm = 1)
+  and is itself the proximate hub that forms the nor-oxide (M13) and the 1-oxide acid
+  (M18). Drives the `central_m14` / `peripheral1_m14` / `depot_m14` compartments and
+  the `lcl_m14` / `lvc_m14` / `lvp_m14` / `lq_m14` / `lka_m14` parameters. The specific
+  chemical entity is recorded per model in the model file''s `description` and
+  `compartmentData`, not in the suffix.'
+example_models:
+- Gu_2017_SN30000_mouse.R
+gloss: canonical paper-named M14 metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

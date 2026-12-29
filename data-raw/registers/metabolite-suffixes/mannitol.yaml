@@ -1,0 +1,16 @@
+names:
+- mannitol
+role: 'Mannitol co-administered SECOND ANALYTE suffix, for models in which a mannitol
+  tracer is dosed alongside the parent drug and fitted simultaneously as a marker of
+  renal / circulatory function. Mannitol is not a metabolite of the parent; it keeps
+  its own one-compartment disposition (`central_mannitol`, `lcl_mannitol`, `lvc_mannitol`)
+  exactly as the registered `naloxone` and `ha` co-analyte suffixes do, so the parent
+  retains the unsuffixed canonical names. In `Gu_2017_SN30000_mouse.R` 3H-mannitol is
+  co-administered i.p. with SN30000 as a renal-function marker; its plasma half-life
+  lengthens at high SN30000 doses (temperature-driven reduction of `cl_mannitol`),
+  which is what lets the model attribute the parent''s non-linear PK to reversible
+  hypothermia rather than to saturable metabolism.'
+example_models:
+- Gu_2017_SN30000_mouse.R
+gloss: canonical mannitol co-administered-tracer sibling-drug suffix
+section: Metabolite / sibling-drug / payload suffixes

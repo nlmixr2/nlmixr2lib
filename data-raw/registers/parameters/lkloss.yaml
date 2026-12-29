@@ -1,0 +1,30 @@
+names:
+- lkloss
+type: log-transformed-pk
+role: 'Route-neutral first-order loss-rate constant for a competing first-pass loss of
+  drug out of an extravascular DOSING DEPOT, running in parallel with the absorptive
+  route (`lka`) out of that same depot and so reducing bioavailability: F_depot =
+  ka / (ka + kloss) (1 / time). It is a loss from the dosing compartment before the
+  drug reaches the systemic circulation -- NOT a systemic elimination clearance of
+  drug already in `central`. The bare counterpart inside `model` is `kloss`.'
+source_aliases:
+- alias: Kloss
+  note: '`Kloss` / `KLoss` -- Gu 2017 SN30000 (Supplementary Table 13, Figure 9); the
+    first-pass loss term from the intraperitoneal dosing compartment, labelled "first
+    pass metabolism of SN30000".'
+  from: bullet
+example_models:
+- Gu_2017_SN30000_mouse.R
+notes: 'Sibling of `lkgutex`, which names the SAME structural role (a loss competing with
+  absorption out of the dosing compartment, F = ka / (ka + k)) but is scoped specifically
+  to first-pass gut-wall extraction out of an ORAL absorption compartment. `lkloss` is
+  the route-neutral form for dosing routes that are not oral/gut -- e.g. the intraperitoneal
+  depot of `Gu_2017_SN30000_mouse.R`, where "gut extraction" would be the wrong anatomy.
+  Use `lkgutex` when the loss is specifically gut-wall first-pass extraction after oral
+  dosing; use `lkloss` otherwise. Distinct from `lka` (the competing absorptive route out
+  of the same depot) and from `lcl` / `lcl_<metab>` (systemic elimination of drug already
+  absorbed). Operator ruling 2026-12-29 (sidecar answer on oasweep_PMC5554537): mint
+  `lkloss` rather than widen `lkgutex`, since broadening the gut-specific entry would
+  retroactively change what `kgutex` asserts in every model that uses it.'
+gloss: canonical log-transformed first-pass dosing-depot loss rate constant
+section: Log-transformed structural PK parameters

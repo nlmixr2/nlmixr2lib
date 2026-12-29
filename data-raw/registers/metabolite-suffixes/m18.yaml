@@ -1,0 +1,14 @@
+names:
+- m18
+role: 'Generic M18 metabolite suffix used by parent + metabolite popPK / toxicokinetic
+  extractions in which the source paper names the metabolite "M18". In `Gu_2017_SN30000_mouse.R`
+  M18 is the 1-oxide alkanoic acid of SN30000 (morpholine side-chain oxidised to a
+  propionic acid), the major late plasma metabolite; it is formed from the 1-oxide
+  M14 via a formation clearance (`lcl_form_m18`) and carried as a one-compartment
+  disposition with slow elimination. Drives the `central_m18` compartment and the
+  `lcl_m18` / `lvc_m18` parameters. The specific chemical entity is recorded per model
+  in the model file''s `description` and `compartmentData`, not in the suffix.'
+example_models:
+- Gu_2017_SN30000_mouse.R
+gloss: canonical paper-named M18 metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

@@ -1,0 +1,14 @@
+names:
+- m13
+role: 'Generic M13 metabolite suffix used by parent + metabolite popPK / toxicokinetic
+  extractions in which the source paper names the metabolite "M13". In `Gu_2017_SN30000_mouse.R`
+  M13 is the nor-oxide of SN30000, formed by further reduction of the 1-oxide M14;
+  it is a downstream reductive metabolite carried as its own two-compartment disposition
+  fed by a formation clearance from M14 (`lcl_form_m13`). Drives the `central_m13` /
+  `peripheral1_m13` compartments and the `lcl_m13` / `lvc_m13` / `lvp_m13` / `lq_m13`
+  parameters. The specific chemical entity is recorded per model in the model file''s
+  `description` and `compartmentData`, not in the suffix.'
+example_models:
+- Gu_2017_SN30000_mouse.R
+gloss: canonical paper-named M13 metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

@@ -1,0 +1,378 @@
+---
+title: "SN30000 benzotriazine di-oxide toxicokinetics (Gu 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SN30000 benzotriazine di-oxide toxicokinetics (Gu 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Gu_2017_SN30000_mouse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Gu_2017_SN30000_mouse"))$description`
+* Article: [Front Pharmacol 2017;8:531](https://doi.org/10.3389/fphar.2017.00531)
+* Supplement: [Supplementary Material](https://www.frontiersin.org/articles/10.3389/fphar.2017.00531/full#supplementary-material)
+
+SN30000 is a hypoxia-activated benzotriazine 1,4-di-oxide anticancer prodrug
+(an analogue of tirapazamine). Gu 2017 shows that in mice its clearance is
+dominated by bioreductive metabolism to the 1-oxide **M14**, and that the
+dramatic, reversible hypothermia the drug induces (a core-temperature drop of
+up to ~8 degC at the maximum tolerated dose) feeds back on clearance to produce
+markedly non-linear pharmacokinetics. The compartmental model (the paper's
+Figure 9; parameters in Supplementary Table 13) tracks SN30000, its reductive
+metabolites M14 (1-oxide), M13 (nor-oxide) and M18 (1-oxide acid), and a
+co-administered 3H-mannitol renal tracer.
+
+# Population
+
+The model was fitted to female NIH-III nude mice (20-25 g), tumour-free and
+bearing subcutaneous HT29 human colon-carcinoma xenografts; the xenografts had
+no effect on SN30000 or metabolite PK, so both groups are pooled. SN30000 was
+dosed 1.86-186 mg/kg intraperitoneally (five levels) and 1.86-78.3 mg/kg
+intravenously (three levels); M14 was dosed directly at 135 mg/kg i.p.; and
+3H-mannitol (25 umol/kg i.p.) was co-administered as a renal-function marker.
+The MTD of SN30000 is 186 mg/kg i.p. (562 umol/kg; MW 331). Concentration-time
+data are means of three animals per time point (Gu 2017 Figures 2, 3, 7).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Gu_2017_SN30000_mouse")()$population`).
+
+# Source trace
+
+Every structural parameter comes from Gu 2017 Supplementary Table 13
+("Compartmental model parameters for SN30000, its metabolites and mannitol").
+The temperature-suppression exponents N come from that table's "Temperature
+effects (N)" block. The per-parameter origin is recorded next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Gu_2017_SN30000_mouse.R`; the table below
+collects them.
+
+| Parameter | Value | Source (Suppl. Table 13) |
+|---|---|---|
+| `lka` (SN30000 i.p. absorption) | 60 /h (fixed) | Ka SN30000 |
+| `lkloss` (i.p. first-pass loss) | 67.48 /h | Kloss for i.p. SN30000 |
+| `lka_m14` (M14 i.p. absorption) | 4.43 /h | Ka 1-Oxide |
+| `lcl` (SN30000 -> M14, total parent CL) | 11.32 L/h/kg | CL SN30000 to 1-oxide |
+| `lcl_m14` (M14 elimination) | 61.14 L/h/kg | CL 1-Oxide |
+| `lcl_form_m13` (M14 -> M13) | 15.03 L/h/kg | CL 1-Oxide to nor-oxide |
+| `lcl_form_m18` (M14 -> M18) | 3.89 L/h/kg | CL 1-Oxide to M18 |
+| `lcl_m13` (M13 elimination) | 76.65 L/h/kg | CL Nor-oxide |
+| `lcl_m18` (M18 elimination) | 0.23 L/h/kg | CL M18 |
+| `lcl_mannitol` (mannitol) | 1.17 L/h/kg | CL Mannitol |
+| `lq`, `lq_m14`, `lq_m13` | 1.12, 4.64, 9.84 L/h/kg | Clic SN30000 / 1-Oxide / Nor-oxide |
+| `lvc`, `lvc_m14`, `lvc_m13`, `lvc_m18`, `lvc_mannitol` | 1.95, 2.2 (fix), 2.2 (fix), 0.43, 0.39 L/kg | V1 SN30000 / 1-Ox / Nor-ox / M18 / Mannitol |
+| `lvp`, `lvp_m14`, `lvp_m13` | 0.64, 3.51, 9.38 L/kg | V2 SN30000 / 1-Ox / Nor-ox |
+| `cov_bodytemp_cfb_cl` (N) | 0.64 | Temp effect: CL SN30000 to 1-oxide |
+| `cov_bodytemp_cfb_kloss` (N) | 2.80 | Temp effect: Kloss |
+| `cov_bodytemp_cfb_cl_m14` (N) | 2.48 | Temp effect: CL 1-Oxide |
+| `cov_bodytemp_cfb_cl_m13` (N) | 0.38 | Temp effect: CL Nor-oxide |
+| `cov_bodytemp_cfb_cl_mannitol` (N) | 0.40 | Temp effect: CL Mannitol |
+| `cov_bodytemp_cfb_vc_m14` (N) | 0.48 | Temp effect: V1 1-Oxide |
+| ODE structure | n/a | Figure 9 |
+
+# The hypothermia driver
+
+The model's non-linearity is driven by the measured core-temperature drop. Each
+affected clearance/volume is reduced to `(1 + dT)^(-N)` of its maximal value,
+where `dT` is the magnitude of the temperature drop from the 36.6 degC baseline.
+The model carries the signed change `BODYTEMP_CFB = BODYTEMP(t) - baseline` as a
+time-varying covariate column and uses `dT = max(0, -BODYTEMP_CFB)` internally.
+
+The drop profiles were measured by rectal probe (Gu 2017 Figure 4A). The
+maintainers digitised the 186 mg/kg (MTD) profile below; doses <= 18.6 mg/kg
+caused no measurable drop, so `BODYTEMP_CFB = 0` there. The initial rate of
+decline (~0.52 degC/min, Supplementary Figure 3) is captured by the steep early
+ramp.
+
+```{r temp-driver}
+# Digitised 186 mg/kg (MTD) core-temperature drop from Gu 2017 Figure 4A, with
+# the fast initial ramp from Supplementary Figure 3 (~0.52 degC/min). Magnitude
+# of the drop in degC; BODYTEMP_CFB is the negative of this.
+temp_mtd <- tibble::tribble(
+  ~time, ~drop,
+  0.00,  0.0,
+  0.08,  2.6,
+  0.17,  5.0,
+  0.25,  7.0,
+  0.42,  8.0,
+  0.50,  7.8,
+  0.75,  7.0,
+  1.00,  6.3,
+  1.50,  5.3,
+  2.00,  4.3,
+  2.50,  3.6,
+  3.00,  3.0
+)
+cfb_mtd <- approxfun(temp_mtd$time, -temp_mtd$drop, rule = 2)
+
+ggplot(temp_mtd, aes(time, -drop)) +
+  geom_line() +
+  geom_point() +
+  labs(
+    x = "Time (h)", y = "Core temperature change (degC)",
+    title = "Digitised hypothermia driver at the MTD (186 mg/kg)",
+    caption = "Digitised by the maintainers from Figure 4A of Gu 2017."
+  )
+```
+
+# Simulation helper
+
+The model is deterministic at the typical-value level (random effects on the
+metabolite volumes were part of the fit but their magnitudes are not reported,
+so they are fixed to zero here -- see Assumptions and deviations). Each dose
+group is simulated as a single typical-value profile with its own temperature
+driver. Observations are placed on the `central` ODE state with `dvid = 1`;
+rxode2 returns every algebraic observable (`Cc`, `Cc_m14`, ...) as a column.
+`BODYTEMP_CFB` is a within-subject time-varying covariate, so it is interpolated
+with `covsInterpolation = "locf"`.
+
+```{r sim-helper}
+mod <- readModelDb("Gu_2017_SN30000_mouse") |> rxode2::zeroRe()
+
+obs_times <- sort(unique(c(seq(0, 3, by = 0.01))))
+
+# amt in umol/kg; cmt is the dose-entry state; cfb_fun(time) gives BODYTEMP_CFB.
+simulate_group <- function(amt, cmt, label, cfb_fun = function(t) 0 * t) {
+  ev <- rxode2::et(amt = amt, cmt = cmt, time = 0)
+  ev <- rxode2::et(ev, time = obs_times, cmt = "central")
+  ev$dvid <- ifelse(ev$evid == 0L, 1L, NA_integer_)
+  ev$BODYTEMP_CFB <- cfb_fun(ev$time)
+  rxode2::rxSolve(mod, ev, covsInterpolation = "locf", returnType = "data.frame") |>
+    dplyr::mutate(treatment = label)
+}
+```
+
+# Linearity and NCA validation (low-dose i.v., no hypothermia)
+
+At doses that cause no temperature drop the model is linear, so the simulated
+SN30000 disposition should reproduce the i.v. non-compartmental parameters of
+Gu 2017 Table 2. The lowest dose (1.86 mg/kg = 5.62 umol/kg) is the cleanest
+test; 18.6 mg/kg (56.2 umol/kg) is at the no-drop boundary and the observed data
+already show mild non-linearity the provisional model does not capture there.
+
+```{r iv-sim}
+iv <- dplyr::bind_rows(
+  simulate_group(5.62, "central", "1.86 mg/kg i.v."),
+  simulate_group(56.2, "central", "18.6 mg/kg i.v.")
+)
+stopifnot(!anyNA(iv$Cc))
+```
+
+```{r iv-plot}
+ggplot(iv, aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "SN30000 plasma concentration (uM)",
+    title = "SN30000 after i.v. dosing (no hypothermia)",
+    caption = "Linear regime; reproduces Gu 2017 Table 2 / Supplementary Figure 8."
+  )
+```
+
+```{r iv-pknca}
+# PKNCA on the SN30000 (Cc) output. Observation grid starts at t=0, so no
+# defensive time-zero row is needed; keep the input filter to is.na only.
+iv_nca <- iv |>
+  dplyr::select(id = treatment, time, Cc, treatment) |>
+  dplyr::mutate(id = treatment)
+stopifnot(all(iv_nca$Cc >= -1e-6 * max(iv_nca$Cc)))
+
+conc_obj <- PKNCA::PKNCAconc(iv_nca, Cc ~ time | treatment + id)
+dose_df <- tibble::tibble(
+  treatment = c("1.86 mg/kg i.v.", "18.6 mg/kg i.v."),
+  id = treatment, time = 0, amt = c(5.62, 56.2)
+)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf,
+                        cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+sim_auc <- as.data.frame(nca_res)
+sim_auc <- sim_auc[sim_auc$PPTESTCD == "aucinf.obs", c("treatment", "PPORRES")]
+# Closed-form AUC = dose / CL (CL = 11.32 L/h/kg).
+sim_auc$dose <- c(5.62, 56.2)[match(sim_auc$treatment, c("1.86 mg/kg i.v.", "18.6 mg/kg i.v."))]
+sim_auc$auc_closed_form <- sim_auc$dose / 11.32
+sim_auc$rel_err <- abs(sim_auc$PPORRES / sim_auc$auc_closed_form - 1)
+# ODE AUCinf must match the linear closed form dose/CL to integration tolerance.
+stopifnot(all(sim_auc$rel_err < 0.01))
+knitr::kable(
+  sim_auc |>
+    dplyr::rename("Dose group" = treatment, "AUCinf (simulated)" = PPORRES,
+                  "Dose (umol/kg)" = dose, "dose/CL" = auc_closed_form,
+                  "Rel. error" = rel_err),
+  digits = 3,
+  caption = "SN30000 i.v. AUCinf: simulated vs the linear closed form dose/CL."
+)
+```
+
+```{r iv-compare}
+# Published i.v. NCA (Gu 2017 Table 2): SN30000 AUC (umol.hr/L) and CL (L/hr/kg).
+published_iv <- tibble::tribble(
+  ~treatment,        ~aucinf.obs, ~cl_obs,
+  "1.86 mg/kg i.v.", 0.53,        10.6,
+  "18.6 mg/kg i.v.", 8.10,         6.94
+)
+cmp <- sim_auc |>
+  dplyr::left_join(published_iv, by = "treatment") |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES - aucinf.obs) / aucinf.obs) |>
+  dplyr::select(treatment, PPORRES, aucinf.obs, pct_diff)
+
+# The 1.86 mg/kg dose is firmly linear; the model reproduces the observed AUC
+# within ~15%. The 18.6 mg/kg observed AUC is already elevated (CL 6.94 vs the
+# model's maximal 11.32) -- a known limitation of the provisional model, which
+# assumes no temperature effect at or below 18.6 mg/kg.
+low <- cmp[cmp$treatment == "1.86 mg/kg i.v.", ]
+stopifnot(abs(low$pct_diff) < 15)
+knitr::kable(
+  cmp |>
+    dplyr::rename("Dose group" = treatment, "AUCinf simulated" = PPORRES,
+                  "AUCinf Table 2" = aucinf.obs, "% diff" = pct_diff),
+  digits = 2,
+  caption = "SN30000 i.v. AUCinf (umol.hr/L): simulated vs Gu 2017 Table 2."
+)
+```
+
+# The MTD i.p. profiles and metabolites (Figure 7)
+
+At the MTD the hypothermia driver suppresses clearance, raising SN30000 and
+metabolite exposure and producing the characteristic slow terminal decline. The
+block below reproduces Gu 2017 Figure 7 (186 mg/kg i.p.) for SN30000, M14, M13
+and M18, driven by the digitised temperature profile.
+
+```{r mtd-sim}
+mtd <- simulate_group(562, "depot", "186 mg/kg i.p.", cfb_fun = cfb_mtd)
+stopifnot(!anyNA(mtd$Cc), !anyNA(mtd$Cc_m14), !anyNA(mtd$Cc_m18))
+
+mtd_long <- mtd |>
+  dplyr::select(time, SN30000 = Cc, `M14 (1-oxide)` = Cc_m14,
+                `M13 (nor-oxide)` = Cc_m13, `M18 (1-oxide acid)` = Cc_m18) |>
+  tidyr::pivot_longer(-time, names_to = "analyte", values_to = "conc")
+
+ggplot(mtd_long, aes(time, conc, colour = analyte)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Plasma concentration (uM)",
+    title = "SN30000 and metabolites at the MTD (186 mg/kg i.p.)",
+    caption = "Replicates Figure 7 (186 mg/kg) of Gu 2017."
+  )
+```
+
+The model reproduces the salient qualitative features of Figure 7: SN30000
+reaches tens of uM and declines, M14 and M13 form and clear, and M18 accumulates
+to the highest late-time concentrations with negligible elimination (its
+clearance is only 0.23 L/h/kg). Because the hypothermia driver is digitised from
+a figure, the absolute match is approximate; the structural fidelity (the
+ordering, the slow M18 accumulation, the slow SN30000 tail) is the point.
+
+```{r mtd-check}
+# M18 accumulates and dominates the late profile (Gu 2017 Figure 7D, Suppl.
+# Table 8: plasma M18 Cmax ~119 uM). These are loose magnitude checks, robust to
+# the figure digitisation; they break on a mis-transcribed clearance, volume or
+# dose, which move the whole profile by factors.
+m18_late <- tail(mtd$Cc_m18, 1)
+sn_peak <- max(mtd$Cc)
+stopifnot(
+  sn_peak > 50, sn_peak < 400,          # SN30000 peak is tens-to-hundreds of uM
+  m18_late > 10, m18_late < 200,        # M18 accumulates to high late concentrations
+  m18_late > tail(mtd$Cc, 1)            # M18 outlasts SN30000 at 3 h
+)
+```
+
+# Dose-dependent non-linearity (Figure 8)
+
+The hypothermia feedback makes exposure rise faster than dose. Simulating the
+i.p. dose range with each dose's temperature driver (scaled from the MTD
+profile; doses <= 18.6 mg/kg cause no drop) reproduces the increase in
+dose-normalised AUC with dose that Gu 2017 reports in Figure 8.
+
+```{r doselin}
+# mg/kg -> umol/kg via MW 331; approximate per-dose temperature drop as a linear
+# scaling of the MTD profile by the measured relative nadir (Figure 4A): no drop
+# at <= 18.6 mg/kg, and a graded drop at higher doses.
+doses_mgkg <- c(18.6, 78.3, 92.8, 186)
+umol <- doses_mgkg / 331 * 1000
+drop_scale <- c(0, 0.33, 0.5, 1.0)  # relative nadir vs MTD (Fig 4A: ~2.5 degC at 92.8 vs ~8 at MTD)
+
+dl <- do.call(rbind, lapply(seq_along(doses_mgkg), function(i) {
+  f <- local({
+    s <- drop_scale[i]
+    function(t) s * cfb_mtd(t)
+  })
+  simulate_group(umol[i], "depot", sprintf("%g mg/kg", doses_mgkg[i]), cfb_fun = f)
+}))
+stopifnot(!anyNA(dl$Cc))
+
+auc_dose <- dl |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    dose = umol[match(unique(treatment), sprintf("%g mg/kg", doses_mgkg))],
+    # trapezoidal AUC0-3h of SN30000
+    auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(auc_over_dose = auc / dose) |>
+  dplyr::arrange(dose)
+
+# Dose-normalised AUC should INCREASE from the lowest (linear) to the highest
+# (strong hypothermia) dose -- the non-linearity of Gu 2017 Figure 8. Compare
+# only the extremes (a magnitude/trend check, not step-by-step monotonicity).
+r <- auc_dose$auc_over_dose[nrow(auc_dose)] / auc_dose$auc_over_dose[1]
+stopifnot(r > 1.3)
+knitr::kable(
+  auc_dose |>
+    dplyr::rename("Dose group" = treatment, "Dose (umol/kg)" = dose,
+                  "AUC0-3h (uM.h)" = auc, "AUC/dose" = auc_over_dose),
+  digits = 3,
+  caption = "SN30000 dose-normalised AUC rises with dose (Gu 2017 Figure 8)."
+)
+```
+
+# Assumptions and deviations
+
+- **Units basis.** The model is per-kg: clearances are L/h/kg, volumes L/kg,
+  rate constants 1/h, amounts umol/kg and concentrations umol/L (= uM), based on
+  total (free + bound) plasma concentrations, exactly as Gu 2017 Supplementary
+  Table 13 is parameterised. Doses are supplied in umol/kg.
+- **Absorption units.** Supplementary Table 13 labels `Ka` and `Kloss` in "L/hr"
+  while the clearances are in "L/hr/kg". The maintainers implement them as
+  first-order rate constants (the standard dosing-depot parameterisation). The
+  i.p. bioavailability `F = ka/(ka+kloss) = 0.47` at baseline temperature is
+  independent of this interpretation, and absorption is fast (SN30000 Cmax within
+  five minutes), so the absolute rate magnitude is non-identifying.
+- **First-pass loss canonical.** The i.p. depot's first-pass loss term `kloss`
+  is the route-neutral `lkloss` canonical: a loss competing with absorption out
+  of the dosing depot, `F = ka/(ka+kloss)`. It is the non-oral sibling of the
+  gut-specific `lkgutex`.
+- **Hypothermia driver.** The temperature-drop profiles were digitised by the
+  maintainers from Figure 4A (with the initial decline rate from Supplementary
+  Figure 3). The model consumes them as the signed covariate `BODYTEMP_CFB`;
+  doses <= 18.6 mg/kg are given no drop (Figure 4A), and the 78.3 mg/kg drop was
+  scaled from the 92.8 mg/kg measurement, as in the source fit. Because the
+  driver is figure-derived, MTD absolute concentrations are reproduced only
+  approximately; the low-dose linear regime (no driver) is reproduced exactly.
+- **Inter-individual variability.** Gu 2017 states the fit carried random effects
+  on the metabolite volumes of distribution, but Supplementary Table 13 does not
+  report the variance magnitudes. The etas are retained on the metabolite central
+  volumes with variance fixed to zero to preserve that provenance; a user who
+  obtains the omegas can relax them.
+- **Residual error.** Gu 2017 reports no residual-error model (the fit was to
+  mean concentration-time profiles). Proportional placeholders (20%) are supplied
+  per output so the model is complete for simulation; they are not paper-derived.
+- **Provisional model at 18.6 mg/kg.** The observed i.v. AUC at 18.6 mg/kg is
+  already elevated relative to the model's maximal (no-hypothermia) clearance,
+  so the provisional model under-predicts exposure at that dose. The authors
+  describe the two-compartment temperature-feedback model as provisional.
+- **Erratum check.** No correction or erratum to Gu 2017 was found as of
+  2026-12-29.

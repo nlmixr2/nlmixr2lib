@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Gu 2017 SN30000 ([doi:10.3389/fphar.2017.00531](https://doi.org/10.3389/fphar.2017.00531)) -- temperature-dependent multi-metabolite toxicokinetics in mice.
+
 - Covariate-effect parameters are now named `cov_<covariate>_<parameter>`
   (`cov_wt_cl`) instead of `e_<covariate>_<parameter>` (`e_wt_cl`), in every
   model, article and naming register. rxode2 model piping takes a new name that
