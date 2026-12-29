@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Kim 2025 oral enavogliflozin three-compartment population PK model (`Kim_2025_enavogliflozin`, PAGE 33 Abstr 11506) -- Korean healthy volunteers, T2DM patients, and patients with renal or hepatic impairment.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
