@@ -17,6 +17,8 @@
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
+- Add Jeon 2016 rocuronium + cisatracurium neuromuscular-block interaction surfaces ([doi:10.4097/kjae.2016.69.4.341](https://doi.org/10.4097/kjae.2016.69.4.341)) -- Greco and Minto response-surface models for the T1% and TOF-ratio endpoints (four model files) in adult surgical patients.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add FDA 2018 sargramostim population PK models (`FDA_2018_sargramostim_final` and `FDA_2018_sargramostim_revised`, [BLA 103362/S-5240 review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2018/103362Orig1s5240.pdf)) -- healthy adults (Studies 15367 and 309404; Study 309404 alone) supporting H-ARS adult and pediatric dose selection.

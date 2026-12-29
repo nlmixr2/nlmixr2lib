@@ -1,0 +1,25 @@
+names:
+- NMB
+role: >-
+  Train-of-four (TOF) ratio neuromuscular-block PD output: the ratio of the fourth to
+  the first evoked twitch (T4/T1) of train-of-four peripheral-nerve stimulation,
+  carried on the x100 scale with a fitted baseline E0 near 100 (0 = complete
+  neuromuscular blockade / no fourth twitch, E0 = full recovery). A measure of
+  neuromuscular-block fade and recovery. Algebraic PD output driven by effect-site
+  neuromuscular-blocker concentration through an inhibitory sigmoid Emax; in a two-drug
+  interaction model the driver is a Greco or Minto response surface of the two
+  effect-site concentrations.
+example_models:
+- Kleijn_2011_sugammadex_rocuronium.R
+- Jeon_2016_rocuronium_cisatracurium_greco_tof.R
+- Jeon_2016_rocuronium_cisatracurium_minto_tof.R
+notes: >-
+  The upper-case clinical abbreviation (NMB = neuromuscular block), used on the T4/T1
+  x100 scale in Kleijn_2011_sugammadex_rocuronium.R (baseline E0 = 104). Distinct from
+  t1tc / t1pct, which measure single-twitch (T1) depression rather than the TOF fade
+  ratio: a deep block abolishes the fourth twitch (NMB -> 0) before the first, so NMB
+  and the T1 readouts are different neuromuscular endpoints and are not interconvertible.
+  Registered when the single-output Jeon 2016 TOF models were added; it had been in use
+  in the multi-output Kleijn 2011 model without an entry.
+gloss: canonical train-of-four (T4/T1) ratio neuromuscular-block PD output (x100 scale)
+section: Paper-specific PD-endpoint output states

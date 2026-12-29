@@ -13190,6 +13190,14 @@ navbar:
         href: articles/FDA_2008_rocuronium.html
       - text: "Rocuronium beagle (Li 2025)"
         href: articles/Li_2025_rocuronium_beagle.html
+      - text: "Rocuronium cisatracurium greco t1 (Jeon 2016)"
+        href: articles/Jeon_2016_rocuronium_cisatracurium.html
+      - text: "Rocuronium cisatracurium greco tof (Jeon 2016)"
+        href: articles/Jeon_2016_rocuronium_cisatracurium.html
+      - text: "Rocuronium cisatracurium minto t1 (Jeon 2016)"
+        href: articles/Jeon_2016_rocuronium_cisatracurium.html
+      - text: "Rocuronium cisatracurium minto tof (Jeon 2016)"
+        href: articles/Jeon_2016_rocuronium_cisatracurium.html
       - text: "Rocuronium mepcv (Chae 2024)"
         href: articles/Chae_2024_rocuronium.html
       - text: "Roflumilast (Facius 2018)"
@@ -18885,6 +18893,7 @@ articles:
   - articles/Jeon_2012_C3G
   - articles/Jeon_2013_interferonAlfa2a
   - articles/Jeon_2014_piperacillin
+  - articles/Jeon_2016_rocuronium_cisatracurium
   - articles/Jeon_2025_efineptakin_alfa
   - articles/Jeon_2026_carboplatin
   - articles/Jeong_2020_tiropramide
