@@ -143,9 +143,9 @@ Williams_2026_cabozantinib <- function() {
     logitffo <- fixed(logit(0.708)); label("Logit of F1, the fraction of the dose on the depot pathway (unitless)") # Table 2 F1 = 0.708 (fix); control stream LGF = LOG(THETA(10)/(1-THETA(10)))
 
     # Covariate effects (Table 2)
-    e_wt_cl <- 0.0885; label("Power exponent of WT/78 on CL/F (unitless)") # Table 2 'Weight on CL/F' = 0.0885 (RSE 49.1%)
-    e_wt_vc_vp <- 1.04; label("Power exponent of WT/78 on V2/F and V3/F (unitless)") # Table 2 'Weight on V2/F, weight on V3/F' = 1.04 (RSE 4.69%)
-    e_sexf_cl <- -0.201; label("Fractional change in CL/F for females (unitless)") # Table 2 'Sex on CL/F' = -0.201 (RSE 9.22%)
+    cov_wt_cl <- 0.0885; label("Power exponent of WT/78 on CL/F (unitless)") # Table 2 'Weight on CL/F' = 0.0885 (RSE 49.1%)
+    cov_wt_vc_vp <- 1.04; label("Power exponent of WT/78 on V2/F and V3/F (unitless)") # Table 2 'Weight on V2/F, weight on V3/F' = 1.04 (RSE 4.69%)
+    cov_sexf_cl <- -0.201; label("Fractional change in CL/F for females (unitless)") # Table 2 'Sex on CL/F' = -0.201 (RSE 9.22%)
 
     # IIV (Table 2 omega^2). Ka, D1 and F1 etas act only in healthy volunteers
     # (control stream ETA(4), ETA(5), ETA(6) multiplied by HV).
@@ -166,10 +166,10 @@ Williams_2026_cabozantinib <- function() {
 
   model({
     # Covariate effects (Supplementary Material control stream $PK)
-    cl <- exp(lcl + etalcl) * (1 + e_sexf_cl * SEXF) * (WT / 78)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 78)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (1 + cov_sexf_cl * SEXF) * (WT / 78)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 78)^cov_wt_vc_vp
     q <- exp(lq)
-    vp <- exp(lvp) * (WT / 78)^e_wt_vc_vp
+    vp <- exp(lvp) * (WT / 78)^cov_wt_vc_vp
 
     # Absorption: IIV switched on for healthy volunteers only
     ka <- exp(lka + etalka * DIS_HEALTHY)

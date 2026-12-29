@@ -166,31 +166,31 @@ Cirincione_2018_apixaban_asian_subgroups <- function() {
     # Covariate effects: Table 3, 'stage 2 final ad hoc model' column;
     # functional forms from Table S2 Eqs. [1a]-[1e], which are written for
     # exactly this ad hoc parameterisation, and Supplemental File S2.
-    e_dosetime_evening_ka <- -0.436
+    cov_dosetime_evening_ka <- -0.436
     label("Fractional change in ka for an evening dose vs a morning or afternoon dose; theta10 (unitless)")
-    e_crcl_cl_renal <- fixed(1)
+    cov_crcl_cl_renal <- fixed(1)
     label("Power exponent on (cCrCL capped at 150 / 80) for CLR/F; theta7 (unitless)")
-    e_age_cl_nonrenal <- -0.414
+    cov_age_cl_nonrenal <- -0.414
     label("Power exponent on (AGE / 65) for CLNR/F; theta14 (unitless)")
-    e_sexf_cl_nonrenal <- -0.227
+    cov_sexf_cl_nonrenal <- -0.227
     label("Fractional change in CLNR/F for female vs male; theta15 (unitless)")
-    e_race_japanese_cl <- -0.151
+    cov_race_japanese_cl <- -0.151
     label("Fractional change in total CL/F for Japanese vs non-Asian; theta24 (unitless)")
-    e_race_korean_cl <- 0.0325
+    cov_race_korean_cl <- 0.0325
     label("Fractional change in total CL/F for Korean vs non-Asian; theta25 (unitless)")
-    e_race_asian_oth_cl <- -0.0427
+    cov_race_asian_oth_cl <- -0.0427
     label("Fractional change in total CL/F for other Asian vs non-Asian; theta16 (unitless)")
-    e_dis_nvaf_cl <- -0.145
+    cov_dis_nvaf_cl <- -0.145
     label("Fractional change in total CL/F for NVAF subjects vs healthy subjects; theta17 (unitless)")
-    e_dis_acs_cl <- -0.212
+    cov_dis_acs_cl <- -0.212
     label("Fractional change in total CL/F for ACS subjects vs healthy subjects; theta18 (unitless)")
-    e_conmed_cyp3a4_pgp_inh_cl <- -0.140
+    cov_conmed_cyp3a4_pgp_inh_cl <- -0.140
     label("Fractional change in total CL/F with a concomitant strong or moderate CYP3A4/P-gp inhibitor; theta19 (unitless)")
-    e_wt_vc <- 0.792
+    cov_wt_vc <- 0.792
     label("Power exponent on (WT / 70) for Vc/F; theta11 (unitless)")
-    e_dis_nvaf_vc <- -0.0530
+    cov_dis_nvaf_vc <- -0.0530
     label("Fractional change in Vc/F for NVAF subjects vs healthy subjects; theta12 (unitless)")
-    e_dis_acs_vc <- -0.184
+    cov_dis_acs_vc <- -0.184
     label("Fractional change in Vc/F for ACS subjects vs healthy subjects; theta13 (unitless)")
 
     # Dose-dependent relative bioavailability: Eq. 4 and Table S2 Eqs.
@@ -222,34 +222,34 @@ Cirincione_2018_apixaban_asian_subgroups <- function() {
   model({
     # Absorption rate, Table S2 Eq. [1a]: only the evening window shifts ka;
     # the afternoon effect was not evaluable and is pooled with morning.
-    ka <- exp(lka + etalka) * (1 + e_dosetime_evening_ka * DOSETIME_EVENING)
+    ka <- exp(lka + etalka) * (1 + cov_dosetime_evening_ka * DOSETIME_EVENING)
 
     # Renal clearance arm, Eq. 1 / Table S2 Eq. [1b]. cCrCL is capped at
     # 150 mL/min before forming the ratio, reproducing the control stream's
     # FLG branch rather than extrapolating Cockcroft-Gault past its range.
     crclFlag <- (CRCL >= 150)
     crclEff <- (1 - crclFlag) * CRCL + crclFlag * 150
-    cl_renal <- exp(lcl_renal) * (crclEff / 80)^e_crcl_cl_renal
+    cl_renal <- exp(lcl_renal) * (crclEff / 80)^cov_crcl_cl_renal
 
     # Nonrenal clearance arm, Table S2 Eq. [1c].
-    cl_nonrenal <- exp(lcl_nonrenal) * (AGE / 65)^e_age_cl_nonrenal *
-      (1 + e_sexf_cl_nonrenal * SEXF)
+    cl_nonrenal <- exp(lcl_nonrenal) * (AGE / 65)^cov_age_cl_nonrenal *
+      (1 + cov_sexf_cl_nonrenal * SEXF)
 
     # Total apparent clearance, Table S2 Eq. [1d]. The three mutually
     # exclusive Asian indicators replace the single Asian effect of the
     # stage 2 final model; all three zero selects the non-Asian reference.
     cl <- (cl_renal + cl_nonrenal) *
-      (1 + e_race_asian_oth_cl * RACE_ASIAN_OTH) *
-      (1 + e_race_japanese_cl * RACE_JAPANESE) *
-      (1 + e_race_korean_cl * RACE_KOREAN) *
-      (1 + e_dis_nvaf_cl * DIS_NVAF) *
-      (1 + e_dis_acs_cl * DIS_ACS) *
-      (1 + e_conmed_cyp3a4_pgp_inh_cl * CONMED_CYP3A4_PGP_INH)
+      (1 + cov_race_asian_oth_cl * RACE_ASIAN_OTH) *
+      (1 + cov_race_japanese_cl * RACE_JAPANESE) *
+      (1 + cov_race_korean_cl * RACE_KOREAN) *
+      (1 + cov_dis_nvaf_cl * DIS_NVAF) *
+      (1 + cov_dis_acs_cl * DIS_ACS) *
+      (1 + cov_conmed_cyp3a4_pgp_inh_cl * CONMED_CYP3A4_PGP_INH)
 
     # Typical apparent volumes, Table S2 Eqs. [1e], [1h], [1i].
-    vcTypical <- exp(lvc) * (WT / 70)^e_wt_vc *
-      (1 + e_dis_nvaf_vc * DIS_NVAF) *
-      (1 + e_dis_acs_vc * DIS_ACS)
+    vcTypical <- exp(lvc) * (WT / 70)^cov_wt_vc *
+      (1 + cov_dis_nvaf_vc * DIS_NVAF) *
+      (1 + cov_dis_acs_vc * DIS_ACS)
     q <- exp(lq)
     vp <- exp(lvp)
 

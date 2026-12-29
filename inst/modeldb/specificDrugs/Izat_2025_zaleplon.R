@@ -65,7 +65,7 @@ Izat_2025_zaleplon <- function() {
         "cohort (Appendix S1 Table S10 tabulates every zaleplon result",
         "under an F and an M row). This is the only covariate effect",
         "anywhere in the paper. Men are the reference category, so the",
-        "effect parameter e_sexf_cl carries the female-to-male clearance",
+        "effect parameter cov_sexf_cl carries the female-to-male clearance",
         "ratio."
       ),
       units = "(binary)",
@@ -197,7 +197,7 @@ Izat_2025_zaleplon <- function() {
     # Female-to-male clearance ratio, applied multiplicatively:
     #   52.51 / 71.58 = 0.733585  ->  log(0.733585) = -0.309812
     # Table 1 gives CLiv = 52.51 L/h [22.5% CV] (i.v., female).
-    e_sexf_cl <- fixed(log(0.733585))
+    cov_sexf_cl <- fixed(log(0.733585))
     label("Multiplicative effect of female sex on CL; log ratio; women/men (unitless)")
     # Derived from Izat 2025 Table 1, zaleplon column: 52.51 L/h female
     # divided by 71.58 L/h male. Cross-checked against Appendix S1
@@ -218,7 +218,7 @@ Izat_2025_zaleplon <- function() {
     #    SEXF = 1 for women, 0 for men; men are the reference category.
     # ------------------------------------------------------------------
     vc <- exp(lvc)
-    cl <- exp(lcl + e_sexf_cl * SEXF)
+    cl <- exp(lcl + cov_sexf_cl * SEXF)
 
     # ------------------------------------------------------------------
     # 2. Micro-constant for elimination.

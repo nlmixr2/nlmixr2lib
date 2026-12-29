@@ -20,7 +20,7 @@ Danielak_2017_clopidogrel <- function() {
     "parent <-> H4 flux carries 1:1 molar / mass-equivalent stoichiometry.",
     "Inter-individual variability is reported on ka, V/F, CL/F, and FM",
     "with a covariance between ka and V/F. The only retained covariate is",
-    "CYP2C19*2 carriage on FM (linear-deviation effect, e_cyp2c19_s2_fm =",
+    "CYP2C19*2 carriage on FM (linear-deviation effect, cov_cyp2c19_s2_fm =",
     "-0.45); carriers convert 45% less of the absorbed dose to the active",
     "H4 metabolite. Bioavailability F was assumed to be unity (typical",
     "value 1, not estimated because no IV clopidogrel data exist).",
@@ -48,7 +48,7 @@ Danielak_2017_clopidogrel <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no CYP2C19*2 allele -- *1/*1, *1/*17, or *17/*17).",
-      notes = "Time-fixed germline genotype determined by PCR-RFLP for rs4244285 (Danielak 2017 Methods 'Determination of genetic polymorphisms'). Pooled het + hom because the Danielak 2017 cohort had no *2/*2 homozygous-poor-metabolizers (n = 0 PM in the n = 63 cohort; Table 1 phenotype distribution lists only UM, EM, and IM). Linear-deviation effect on FM via the source equation FM = TVFM * (1 + e_cyp2c19_s2_fm * CYP2C19_S2_CARRIER) -- carriers convert 45% less of the absorbed clopidogrel to the active H4 thiol metabolite, giving a 36.7% lower predicted AUC of H4 vs non-carriers (Danielak 2017 Results page 1628 and Figure 4b).",
+      notes = "Time-fixed germline genotype determined by PCR-RFLP for rs4244285 (Danielak 2017 Methods 'Determination of genetic polymorphisms'). Pooled het + hom because the Danielak 2017 cohort had no *2/*2 homozygous-poor-metabolizers (n = 0 PM in the n = 63 cohort; Table 1 phenotype distribution lists only UM, EM, and IM). Linear-deviation effect on FM via the source equation FM = TVFM * (1 + cov_cyp2c19_s2_fm * CYP2C19_S2_CARRIER) -- carriers convert 45% less of the absorbed clopidogrel to the active H4 thiol metabolite, giving a 36.7% lower predicted AUC of H4 vs non-carriers (Danielak 2017 Results page 1628 and Figure 4b).",
       source_name = "CYP2C19*2"
     )
   )
@@ -128,7 +128,7 @@ Danielak_2017_clopidogrel <- function() {
     # CYP2C19*2_i). Danielak 2017 Table 2 final-model footnote b:
     # "FM = TVFM * (1 + CYP2C19 * COV)" with COV = -0.45.
 
-    e_cyp2c19_s2_fm <- -0.45
+    cov_cyp2c19_s2_fm <- -0.45
     label("Linear-deviation coefficient for CYP2C19*2 carriage on FM (unitless)")  # Danielak 2017 Table 2 final-model 'Effect of CYP2C19*2 on FM (COV)' = -0.45 (carriers convert 45% less of the absorbed clopidogrel to active H4)
 
     # ------------------------------------------------------------------
@@ -189,13 +189,13 @@ Danielak_2017_clopidogrel <- function() {
     # ------------------------------------------------------------------
     # FM uses the linear-deviation covariate form from Danielak 2017
     # Table 2 footnote b: FM_i = TVFM_i * (1 + COV * CYP2C19_S2_CARRIER_i)
-    # where TVFM_i = exp(lfm + etalfm) and COV = e_cyp2c19_s2_fm.
+    # where TVFM_i = exp(lfm + etalfm) and COV = cov_cyp2c19_s2_fm.
 
     ka       <- exp(lka + etalka)
     vc       <- exp(lvc + etalvc)
     cl       <- exp(lcl + etalcl)
     fm       <- exp(lfm + etalfm) *
-                (1 + e_cyp2c19_s2_fm * CYP2C19_S2_CARRIER)
+                (1 + cov_cyp2c19_s2_fm * CYP2C19_S2_CARRIER)
     vc_h4    <- exp(lvc_h4)
     cl_h4    <- exp(lcl_h4)
 

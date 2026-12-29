@@ -120,18 +120,18 @@ Bukkems_2022_factorviii_thrombinPotential <- function() {
     lq  <- log(2.27) ; label("Inter-compartmental clearance Q (dL/h)")                     # Table 2: Q = 2.27 dL/h (RSE 44.5%)
     lvp <- log(5.63) ; label("Peripheral volume V2 (dL)")                                  # Table 2: V2 = 5.63 dL (RSE 19.2%)
 
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT / 75) on CL (unitless)")   # Table 2 footer: CL = theta_CL * (Weight / 75)^0.75 ...; Supplementary Eq. 3
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent of (WT / 75) on V1 (unitless)")   # Table 2 footer: V1 = theta_V1 * (Weight / 75) ...; Supplementary Eq. 3
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT / 75) on CL (unitless)")   # Table 2 footer: CL = theta_CL * (Weight / 75)^0.75 ...; Supplementary Eq. 3
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent of (WT / 75) on V1 (unitless)")   # Table 2 footer: V1 = theta_V1 * (Weight / 75) ...; Supplementary Eq. 3
 
-    e_vwf_cl <- -0.52 ; label("Power exponent of (VWF / 100) on CL (unitless)")            # Table 2: VWF exponent on CL = -0.52 (RSE 26.6%)
-    e_form_fviii_recomb_fulllength_cl <- 1.27 ; label("Multiplicative factor on CL for full-length recombinant products (unitless)")   # Table 2: Full-length recombinant product on CL (%) = 127
-    e_form_fviii_recomb_fulllength_vc <- 1.17 ; label("Multiplicative factor on V1 for full-length recombinant products (unitless)")   # Table 2: Full-length recombinant product on V1 (%) = 117
-    e_ada_pos_cl <- 1.49 ; label("Multiplicative factor on CL for NLTIA inhibitor-positive patients (unitless)")   # Table 2: Positive NLTIA on CL (%) = 149
-    e_ada_pos_vc <- 1.14 ; label("Multiplicative factor on V1 for NLTIA inhibitor-positive patients (unitless)")   # Table 2: Positive NLTIA on V1 (%) = 114
+    cov_vwf_cl <- -0.52 ; label("Power exponent of (VWF / 100) on CL (unitless)")            # Table 2: VWF exponent on CL = -0.52 (RSE 26.6%)
+    cov_form_fviii_recomb_fulllength_cl <- 1.27 ; label("Multiplicative factor on CL for full-length recombinant products (unitless)")   # Table 2: Full-length recombinant product on CL (%) = 127
+    cov_form_fviii_recomb_fulllength_vc <- 1.17 ; label("Multiplicative factor on V1 for full-length recombinant products (unitless)")   # Table 2: Full-length recombinant product on V1 (%) = 117
+    cov_ada_pos_cl <- 1.49 ; label("Multiplicative factor on CL for NLTIA inhibitor-positive patients (unitless)")   # Table 2: Positive NLTIA on CL (%) = 149
+    cov_ada_pos_vc <- 1.14 ; label("Multiplicative factor on V1 for NLTIA inhibitor-positive patients (unitless)")   # Table 2: Positive NLTIA on V1 (%) = 114
 
-    e_assay_osa_cc     <- 1.20   ; label("Typical multiplicative factor on predicted FVIII activity for CSA- vs OSA-assayed samples (unitless)")   # Table 2: Correction factor CSA = 1.20 (RSE 3.5%)
-    e_assay_osa_propsd <- 0.9375 ; label("Multiplicative factor on the proportional residual SD for CSA- vs OSA-assayed samples (unitless)") # Table 2: proportional error CSA 10.5% / OSA 11.2% = 0.9375
-    e_assay_osa_addsd  <- 1.0313 ; label("Multiplicative factor on the additive residual SD for CSA- vs OSA-assayed samples (unitless)")     # Table 2: additive error CSA 4.28 / OSA 4.15 IU/dL = 1.0313
+    cov_assay_osa_cc     <- 1.20   ; label("Typical multiplicative factor on predicted FVIII activity for CSA- vs OSA-assayed samples (unitless)")   # Table 2: Correction factor CSA = 1.20 (RSE 3.5%)
+    cov_assay_osa_propsd <- 0.9375 ; label("Multiplicative factor on the proportional residual SD for CSA- vs OSA-assayed samples (unitless)") # Table 2: proportional error CSA 10.5% / OSA 11.2% = 0.9375
+    cov_assay_osa_addsd  <- 1.0313 ; label("Multiplicative factor on the additive residual SD for CSA- vs OSA-assayed samples (unitless)")     # Table 2: additive error CSA 4.28 / OSA 4.15 IU/dL = 1.0313
 
     # ---- PD layer: normalized thrombin potential (Table 2) ----
     le0   <- log(37.5) ; label("Baseline normalized thrombin potential; % of normal pooled plasma (%)")                       # Table 2: Baseline effect = 37.5% of NPP (RSE 13.1%)
@@ -139,13 +139,13 @@ Bukkems_2022_factorviii_thrombinPotential <- function() {
     lec50 <- log(13.9) ; label("FVIII activity producing half the maximal thrombin potential effect (IU/dL)")             # Table 2: EC50 = 13.9 IU/dL (RSE 21.2%)
     lhill <- log(1.62) ; label("Hill coefficient of the thrombin potential Emax relationship (unitless)")                 # Table 2: Hill coefficient = 1.62 (RSE 20.8%)
 
-    e_wt_emax <- -0.28 ; label("Power exponent of (WT / 75) on the thrombin potential Emax (unitless)")                  # Table 2: Coefficient bodyweight on Emax = -0.28 (RSE 21.0%); bootstrap 95% CI -0.42 to -0.11
-    e_dis_hemophilia_a_mild_emax <- 0.709 ; label("Multiplicative factor on the thrombin potential Emax for mild hemophilia A (unitless)")   # Table 2: Mild haemophilia on Emax (% of severe) = 70.9 (RSE 15.9%)
+    cov_wt_emax <- -0.28 ; label("Power exponent of (WT / 75) on the thrombin potential Emax (unitless)")                  # Table 2: Coefficient bodyweight on Emax = -0.28 (RSE 21.0%); bootstrap 95% CI -0.42 to -0.11
+    cov_dis_hemophilia_a_mild_emax <- 0.709 ; label("Multiplicative factor on the thrombin potential Emax for mild hemophilia A (unitless)")   # Table 2: Mild haemophilia on Emax (% of severe) = 70.9 (RSE 15.9%)
 
     # ---- Random effects: omega^2 = log(CV^2 + 1) (Table 2 abbreviations) ----
     etalcl + etalvc ~ c(0.156785,
                         0.026770, 0.024045)   # Table 2: IIV CL = 41.2%, IIV V1 = 15.6%, correlation IIV V1 and CL = 43.6%
-    etae_assay_osa_cc ~ 0.032236              # Table 2: IIV correction factor CSA = 18.1%; log(1 + 0.181^2)
+    etacov_assay_osa_cc ~ 0.032236              # Table 2: IIV correction factor CSA = 18.1%; log(1 + 0.181^2)
     etale0   ~ 0.161033                       # Table 2: IIV baseline effect (thrombin potential) = 41.8% [Shr 15.7%]; log(1 + 0.418^2)
     etalec50 ~ 0.573462                       # Table 2: IIV EC50 (thrombin potential) = 88.0% [Shr 15.5%]; log(1 + 0.880^2)
     etalemax ~ 0.051112                       # Table 2: IIV Emax (thrombin potential) = 22.9% [Shr 17.5%]; log(1 + 0.229^2)
@@ -161,10 +161,10 @@ Bukkems_2022_factorviii_thrombinPotential <- function() {
     # ---- PK ----
     ws <- WT / 75
 
-    cl <- exp(lcl + etalcl) * ws^e_wt_cl * (VWF / 100)^e_vwf_cl *
-      e_form_fviii_recomb_fulllength_cl^FORM_FVIII_RECOMB_FULLLENGTH * e_ada_pos_cl^ADA_POS
-    vc <- exp(lvc + etalvc) * ws^e_wt_vc *
-      e_form_fviii_recomb_fulllength_vc^FORM_FVIII_RECOMB_FULLLENGTH * e_ada_pos_vc^ADA_POS
+    cl <- exp(lcl + etalcl) * ws^cov_wt_cl * (VWF / 100)^cov_vwf_cl *
+      cov_form_fviii_recomb_fulllength_cl^FORM_FVIII_RECOMB_FULLLENGTH * cov_ada_pos_cl^ADA_POS
+    vc <- exp(lvc + etalvc) * ws^cov_wt_vc *
+      cov_form_fviii_recomb_fulllength_vc^FORM_FVIII_RECOMB_FULLLENGTH * cov_ada_pos_vc^ADA_POS
     q  <- exp(lq)
     vp <- exp(lvp)
 
@@ -179,11 +179,11 @@ Bukkems_2022_factorviii_thrombinPotential <- function() {
     fviii_bl <- 100 * FVIII_BL
 
     assay_csa <- 1 - ASSAY_OSA
-    cf_csa    <- e_assay_osa_cc * exp(etae_assay_osa_cc)
+    cf_csa    <- cov_assay_osa_cc * exp(etacov_assay_osa_cc)
     Cc <- fviii * cf_csa^assay_csa + fviii_bl
 
-    propSd_eff <- propSd * e_assay_osa_propsd^assay_csa
-    addSd_eff  <- addSd * e_assay_osa_addsd^assay_csa
+    propSd_eff <- propSd * cov_assay_osa_propsd^assay_csa
+    addSd_eff  <- addSd * cov_assay_osa_addsd^assay_csa
     Cc ~ add(addSd_eff) + prop(propSd_eff)
 
     # ---- PD: normalized thrombin potential (% of normal pooled plasma) ----
@@ -192,8 +192,8 @@ Bukkems_2022_factorviii_thrombinPotential <- function() {
     # the one-stage FVIII activity including the endogenous baseline
     # (Equation 1).
     e0   <- exp(le0 + etale0)
-    emax <- exp(lemax + etalemax) * ws^e_wt_emax *
-      e_dis_hemophilia_a_mild_emax^DIS_HEMOPHILIA_A_MILD
+    emax <- exp(lemax + etalemax) * ws^cov_wt_emax *
+      cov_dis_hemophilia_a_mild_emax^DIS_HEMOPHILIA_A_MILD
     ec50 <- exp(lec50 + etalec50)
     hill <- exp(lhill)
 

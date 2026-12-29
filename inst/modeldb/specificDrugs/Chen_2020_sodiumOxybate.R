@@ -49,8 +49,8 @@ Chen_2020_sodiumOxybate <- function() {
       type = "binary",
       reference_category = "0 (fasted)",
       notes = paste(
-        "Per-dose. ka is multiplied by (1 + e_fed_ka * FED) with",
-        "e_fed_ka = -0.681 (Table S4 'Food effect on Ka'), i.e. a 68% lower ka",
+        "Per-dose. ka is multiplied by (1 + cov_fed_ka * FED) with",
+        "cov_fed_ka = -0.681 (Table S4 'Food effect on Ka'), i.e. a 68% lower ka",
         "when fed, which the Discussion quotes as 'a reduction of ~70% in Ka'.",
         "In the paediatric study the first nightly dose (> 2 h after a light",
         "dinner) was coded fed and the second nightly dose (4 h later) fasted",
@@ -73,8 +73,8 @@ Chen_2020_sodiumOxybate <- function() {
         "night-time studies (29 paediatric + 13 healthy + 13 narcolepsy).",
         "Both nightly doses of a bedtime regimen therefore carry",
         "DOSETIME_EVENING = 1, the second one included although it falls",
-        "after midnight. Vmax is multiplied by (1 + e_dosetime_evening_vmax *",
-        "DOSETIME_EVENING), e_dosetime_evening_vmax = -0.177 (Table S4",
+        "after midnight. Vmax is multiplied by (1 + cov_dosetime_evening_vmax *",
+        "DOSETIME_EVENING), cov_dosetime_evening_vmax = -0.177 (Table S4",
         "'Diurnal effect on Vmax'). The paper names neither the reference",
         "category nor the functional form; the orientation (pm lowers Vmax)",
         "is the one that reproduces the paediatric night-time NCA of Table 2,",
@@ -241,12 +241,12 @@ Chen_2020_sodiumOxybate <- function() {
     lk21 <- log(0.536); label("Peripheral-to-central rate constant K32 (1/h)") # Table S4 'K32 (h-1) 0.536'; bootstrap median 0.536 (0.449, 0.633)
     lfdepot <- fixed(log(1)); label("Oral bioavailability F (fraction)") # Table S4 'F (NA) 1.00 (Fixed)'
 
-    e_fed_ka <- -0.681; label("Fractional change in ka in the fed state (unitless)") # Table S4 'Food effect on Ka (NA) -0.681'; bootstrap median -0.682 (-0.741, -0.61)
-    e_wt_vc <- 0.650; label("Allometric exponent of body weight on Vc (unitless)") # Table S4 'Allometric scaling exponent on VC 0.650'; bootstrap median 0.649
-    e_wt_vmax <- 0.633; label("Allometric exponent of body weight on Vmax (unitless)") # Table S4 'Allometric scaling exponent on Vmax 0.633'; bootstrap median 0.619
-    e_dosetime_evening_vmax <- -0.177; label("Fractional change in Vmax with night-time dosing (unitless)") # Table S4 'Diurnal effect on Vmax -0.177'; bootstrap median -0.177 (-0.2438, -0.1106)
-    e_pediatric_vc <- 0.201; label("Log-scale shift in Vc for the paediatric (7-17 y) category (unitless)") # Table S4 'Pediatric age category (7-17 y) on VC 0.201'; bootstrap median 0.193 (0.0897, 0.3213)
-    e_child_vc <- -0.328; label("Additional log-scale shift in Vc for the child (7-11 y) category (unitless)") # Table S4 'Child age category (7-11 y) on VC -0.328'; bootstrap median -0.318 (-0.518, -0.124)
+    cov_fed_ka <- -0.681; label("Fractional change in ka in the fed state (unitless)") # Table S4 'Food effect on Ka (NA) -0.681'; bootstrap median -0.682 (-0.741, -0.61)
+    cov_wt_vc <- 0.650; label("Allometric exponent of body weight on Vc (unitless)") # Table S4 'Allometric scaling exponent on VC 0.650'; bootstrap median 0.649
+    cov_wt_vmax <- 0.633; label("Allometric exponent of body weight on Vmax (unitless)") # Table S4 'Allometric scaling exponent on Vmax 0.633'; bootstrap median 0.619
+    cov_dosetime_evening_vmax <- -0.177; label("Fractional change in Vmax with night-time dosing (unitless)") # Table S4 'Diurnal effect on Vmax -0.177'; bootstrap median -0.177 (-0.2438, -0.1106)
+    cov_pediatric_vc <- 0.201; label("Log-scale shift in Vc for the paediatric (7-17 y) category (unitless)") # Table S4 'Pediatric age category (7-17 y) on VC 0.201'; bootstrap median 0.193 (0.0897, 0.3213)
+    cov_child_vc <- -0.328; label("Additional log-scale shift in Vc for the child (7-11 y) category (unitless)") # Table S4 'Child age category (7-11 y) on VC -0.328'; bootstrap median -0.318 (-0.518, -0.124)
 
     etalvmax ~ 0.133437 # log(1 + 0.377^2); Table S4 IIV on Vmax 37.7%
     etalkm ~ 0.158067 # log(1 + 0.414^2); Table S4 IIV on Km 41.4%
@@ -267,11 +267,11 @@ Chen_2020_sodiumOxybate <- function() {
     iov_vmax <- (OCC == 1) * etaiov_vmax_1 + (OCC == 2) * etaiov_vmax_2
     iov_km <- (OCC == 1) * etaiov_km_1 + (OCC == 2) * etaiov_km_2
 
-    ka <- exp(lka + etalka) * (1 + e_fed_ka * FED)
-    vc <- exp(lvc + etalvc) * (WT / wtRef)^e_wt_vc *
-      exp(e_pediatric_vc * (CHILD + ADOLESCENT) + e_child_vc * CHILD)
-    vmax <- exp(lvmax + etalvmax + iov_vmax) * (WT / wtRef)^e_wt_vmax *
-      (1 + e_dosetime_evening_vmax * DOSETIME_EVENING)
+    ka <- exp(lka + etalka) * (1 + cov_fed_ka * FED)
+    vc <- exp(lvc + etalvc) * (WT / wtRef)^cov_wt_vc *
+      exp(cov_pediatric_vc * (CHILD + ADOLESCENT) + cov_child_vc * CHILD)
+    vmax <- exp(lvmax + etalvmax + iov_vmax) * (WT / wtRef)^cov_wt_vmax *
+      (1 + cov_dosetime_evening_vmax * DOSETIME_EVENING)
     km <- exp(lkm + etalkm + iov_km)
     k12 <- exp(lk12)
     k21 <- exp(lk21)

@@ -10,7 +10,7 @@ Balis_2025_busulfan <- function() {
       units = "m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Selected by the Phoenix NLME Stepwise Covariate Search as a covariate on both CL and V, in preference to body weight (Balis 2025 Methods, 'Pharmacokinetic analysis'; Supplemental Table 6). Entered as a power effect normalized to the cohort median 0.81 m^2 (Methods: 'Covariates were normalized to median values of BSA (0.81 m2) and body weight (20.5 kg)'). Phoenix names the two exponents dCLdBSA and dVdBSA; here they are e_bsa_cl and e_bsa_vc. The paper does not state which BSA formula was used to compute the column, only that weight, height and BSA were abstracted from the medical record (Supplemental Table 1).",
+      notes = "Selected by the Phoenix NLME Stepwise Covariate Search as a covariate on both CL and V, in preference to body weight (Balis 2025 Methods, 'Pharmacokinetic analysis'; Supplemental Table 6). Entered as a power effect normalized to the cohort median 0.81 m^2 (Methods: 'Covariates were normalized to median values of BSA (0.81 m2) and body weight (20.5 kg)'). Phoenix names the two exponents dCLdBSA and dVdBSA; here they are cov_bsa_cl and cov_bsa_vc. The paper does not state which BSA formula was used to compute the column, only that weight, height and BSA were abstracted from the medical record (Supplemental Table 1).",
       source_name = "BSA"
     )
   )
@@ -43,8 +43,8 @@ Balis_2025_busulfan <- function() {
     lvc <- log(14.4); label("Central volume of distribution at BSA 0.81 m^2 (L)")              # Balis 2025 Supplemental Table 6: tvV = 14.4 L (RSE 0.91%; bootstrap 14.3). 14.4 / 0.81 = 17.8 L/m^2, matching Table 3
 
     # Covariate effects -- power form on (BSA / 0.81 m^2), both estimated
-    e_bsa_cl <- 1.14; label("Power exponent of (BSA / 0.81 m^2) on CL (unitless)")             # Balis 2025 Supplemental Table 6: dCLdBSA = 1.14 (RSE 2.20%; bootstrap 1.14)
-    e_bsa_vc <- 1.33; label("Power exponent of (BSA / 0.81 m^2) on Vc (unitless)")             # Balis 2025 Supplemental Table 6: dVdBSA = 1.33 (RSE 1.46%; bootstrap 1.34)
+    cov_bsa_cl <- 1.14; label("Power exponent of (BSA / 0.81 m^2) on CL (unitless)")             # Balis 2025 Supplemental Table 6: dCLdBSA = 1.14 (RSE 2.20%; bootstrap 1.14)
+    cov_bsa_vc <- 1.33; label("Power exponent of (BSA / 0.81 m^2) on Vc (unitless)")             # Balis 2025 Supplemental Table 6: dVdBSA = 1.33 (RSE 1.46%; bootstrap 1.34)
 
     # IIV -- exponential on CL and V (Balis 2025 Methods: Vi = tvV * exp(etaV), CLi = tvCL * exp(etaCL))
     etalcl ~ 0.0572  # Balis 2025 Supplemental Table 6 caption: Omega matrix variance for hCL = 0.0572 (CV 24.3%; the earlier supplement revision reports the same quantity as 24.0% and Figure 2 reports a 23% C.V. for BSA-normalized CLi)
@@ -62,8 +62,8 @@ Balis_2025_busulfan <- function() {
     # gives CL 2.14 L/h and V 6.19 L against the reported 2.12 L/h and 6.24 L,
     # and at the <=1 year BSA (0.342 m^2) it gives CL 1.65 L/h and V 4.58 L
     # against the reported 1.46 L/h and 4.55 L.
-    cl <- exp(lcl + etalcl) * (BSA / 0.81)^e_bsa_cl
-    vc <- exp(lvc + etalvc) * (BSA / 0.81)^e_bsa_vc
+    cl <- exp(lcl + etalcl) * (BSA / 0.81)^cov_bsa_cl
+    vc <- exp(lvc + etalvc) * (BSA / 0.81)^cov_bsa_vc
 
     kel <- cl / vc
 

@@ -63,7 +63,7 @@ The table below collects all parameters and structural equations in one place.
 | `lq` (`Q`) | `log(0.61)` (0.61 L/h; RSE 23%, 95% CI 0.44-0.88) | Results text & Table S2, final model |
 | `lvc` (`Vc;130kg`) | `log(7.3)` (7.3 L at 130 kg; RSE 4.0%, 95% CI 6.8-7.8) | Results text & Table S2, final model |
 | `lvp` (`Vp`) | `log(12)` (12 L; RSE 8.4%, 95% CI 10.0-13.8) | Results text & Table S2, final model |
-| `e_wt_vc` | `fixed(1)` (linear proportionality `TBW / 130`) | Results text, Table S2 (`Vc;130kg * TBW/130`), Figure S2B |
+| `cov_wt_vc` | `fixed(1)` (linear proportionality `TBW / 130`) | Results text, Table S2 (`Vc;130kg * TBW/130`), Figure S2B |
 | `etalcl` | `0.132895` (`log(0.377^2 + 1)`, CV 37.7%, RSE 16%, CI 29.0-50.9%) | Table S2 & footnote c (`CV = sqrt(exp(omega^2) - 1)`) |
 | `etalq` | `0.842646` (`log(1.15^2 + 1)`, CV 115%, RSE 13%, CI 81.5-167%) | Table S2 & footnote c |
 | `etalvc` | `0.018865` (`log(0.138^2 + 1)`, CV 13.8%, RSE 17%, CI 9.17-19.2%) | Table S2 & footnote c |
@@ -71,7 +71,7 @@ The table below collects all parameters and structural equations in one place.
 | `propSd` | `0.096` (9.6%; RSE 5.7%, 95% CI 8.7-10.8%) | Table S2 (`sigma_prop`) |
 | `cl <- exp(lcl + etalcl)` | n/a | Methods (log-normal IIV), Results (no weight effect on CL), Table S2 |
 | `q <- exp(lq + etalq)` | n/a | Methods & Table S2 |
-| `vc <- exp(lvc + etalvc) * (WT / 130)^e_wt_vc` | n/a | Results, Table S2 (`Vc;130kg * TBW/130`), Figure S2B |
+| `vc <- exp(lvc + etalvc) * (WT / 130)^cov_wt_vc` | n/a | Results, Table S2 (`Vc;130kg * TBW/130`), Figure S2B |
 | `vp <- exp(lvp + etalvp)` | n/a | Methods & Table S2 |
 | `d/dt(central) <- -(kel + k12) * central + k21 * peripheral1` | n/a | Standard 2-compartment IV model (Methods & Results) |
 | `d/dt(peripheral1) <- k12 * central - k21 * peripheral1` | n/a | Standard 2-compartment IV model (Methods & Results) |
@@ -622,7 +622,7 @@ trajectories of Wasmann et al. (2020).
   agreement with earlier studies in normal-weight adults (Bekersky 2002;
   Wurthwein 2012). The same 60-180 kg range is used here to replicate Figure 1.
 - **Linear weight scaling exponent encoding**: `Vc = 7.3 * (WT / 130)` is
-  encoded using `e_wt_vc <- fixed(1)` and `(WT / 130)^e_wt_vc`, which is
+  encoded using `cov_wt_vc <- fixed(1)` and `(WT / 130)^cov_wt_vc`, which is
   algebraically identical and preserves fixed-vs-estimated provenance in `ini()`.
 - **Errata check**: A literature check of PubMed (PMID 31588493), EuropePMC
   (PMC7201409), and Crossref (`doi:10.1093/cid/ciz885`) on 2026-12-25 found no

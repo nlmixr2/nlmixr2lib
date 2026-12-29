@@ -113,9 +113,9 @@ Table S2 "Final joint model" column except where noted.
 | `lbmax_pb` (Bmax)    | 55.2 mg/L | Table S2, `Bmax_pop` [10.7% RSE]; bootstrap 33.5-80.1 |
 | `lkd_pb` (kd)        | 12.7 mg/L | Table S2, `kd_pop` [10.1% RSE]; bootstrap 7.1-21.2 |
 | `lns_pb` (NS)        | 0.5 | Table S2, `NS_pop` [18.6% RSE]; bootstrap 0.4-1.0 |
-| `e_crcl_cl`          | 1.2 | Table S2, `GFR_CL` [5.0% RSE]; bootstrap 0.9-1.4 |
-| `e_wt_vc`            | 1.0 (fixed) | Table S2, `Weight_V (fixed)`; no RSE, bootstrap n/a |
-| `e_alb_ns`           | 2.4 | Table S2, `Albumin_NS` [12.0% RSE]; bootstrap 1.8-3.9 |
+| `cov_crcl_cl`          | 1.2 | Table S2, `GFR_CL` [5.0% RSE]; bootstrap 0.9-1.4 |
+| `cov_wt_vc`            | 1.0 (fixed) | Table S2, `Weight_V (fixed)`; no RSE, bootstrap n/a |
+| `cov_alb_ns`           | 2.4 | Table S2, `Albumin_NS` [12.0% RSE]; bootstrap 1.8-3.9 |
 | CRCL reference       | 80.1634 mL/min | Table S2 legend, `GFR_mean` (weighted mean eGFR-CG) |
 | WT reference         | 70 kg | Table S2 Covariate Relationships, literal denominator of the V equation |
 | ALB reference        | 24.0844 g/L | Table S2 legend, `Albumin_mean` (weighted mean albumin) |

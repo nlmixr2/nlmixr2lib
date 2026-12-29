@@ -70,11 +70,11 @@ from Table 2 (identical to the "Final Model" column of Table S2).
 | `lvp` | log(18.7) L/70 kg | Table 2, V2 |
 | `lq2` | log(1.92) L/min/70 kg | Table 2, Q3 |
 | `lvp2` | log(18) L/70 kg | Table 2, V3 |
-| `e_wt_cl_q` | fixed(0.75) | Methods Eq. 1; Figure S3 `ASCL = (WT/70)**0.75` |
-| `e_wt_vc_vp` | fixed(1) | Methods Eq. 1; Figure S3 `ASV = (WT/70)**1` |
-| `e_sexf_cl` | log(1.1) | Table 2, female:male ratio on CL; Figure S3 `THETA(10)**SEX` |
-| `e_race_black_cl` | log(0.87) | Table 2, African Americans vs. Asians and whites on CL |
-| `e_race_black_vc_vp` | log(0.839) | Table 2, "effect on Vss"; Figure S3 applies `COEFFV` to V1, V2 and V3 |
+| `cov_wt_cl_q` | fixed(0.75) | Methods Eq. 1; Figure S3 `ASCL = (WT/70)**0.75` |
+| `cov_wt_vc_vp` | fixed(1) | Methods Eq. 1; Figure S3 `ASV = (WT/70)**1` |
+| `cov_sexf_cl` | log(1.1) | Table 2, female:male ratio on CL; Figure S3 `THETA(10)**SEX` |
+| `cov_race_black_cl` | log(0.87) | Table 2, African Americans vs. Asians and whites on CL |
+| `cov_race_black_vc_vp` | log(0.839) | Table 2, "effect on Vss"; Figure S3 applies `COEFFV` to V1, V2 and V3 |
 | `cfven_max` | fixed(1) | Table 2, Rmax; Methods Eq. 3 |
 | `cfven_t50` | fixed(1.63) min | Table 2, T50; Methods Eq. 3 |
 | `cfven` | fixed(1.28) | Table 2, Ratio2; Methods Eq. 3 (after dose) |

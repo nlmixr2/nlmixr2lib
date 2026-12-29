@@ -175,12 +175,12 @@ Zhang_2026_imatinib <- function() {
     lvc <- fixed(log(229)); label("Apparent volume of distribution V/F (L)") # Zhang 2026 Table 5, V/F = 229 L (fixed); Equation 'V/F (L) = 229'
 
     # Power body-weight effect on CL/F, reference 60 kg (final-model equation).
-    e_wt_cl <- 0.942; label("Power exponent of (WT / 60) on CL/F (unitless)") # Zhang 2026 Table 5, 'Body-weight on CL/F' = 0.942 (RSE 20.7%)
+    cov_wt_cl <- 0.942; label("Power exponent of (WT / 60) on CL/F (unitless)") # Zhang 2026 Table 5, 'Body-weight on CL/F' = 0.942 (RSE 20.7%)
 
     # ABCG2 rs2231142 multiplicative factors relative to GG (final-model
     # equation: 0.886^TT x 0.775^GT).
-    e_abcg2_het_cl <- 0.775; label("CL/F multiplicative factor for ABCG2 rs2231142 GT heterozygote (unitless)") # Zhang 2026 Table 5, 'ABCG2 rs2231142 GT on CL/F' = 0.775 (RSE 6.6%)
-    e_abcg2_hom_cl <- 0.886; label("CL/F multiplicative factor for ABCG2 rs2231142 TT homozygous variant (unitless)") # Zhang 2026 Table 5, 'ABCG2 rs2231142 TT on CL/F' = 0.886 (RSE 19.8%)
+    cov_abcg2_het_cl <- 0.775; label("CL/F multiplicative factor for ABCG2 rs2231142 GT heterozygote (unitless)") # Zhang 2026 Table 5, 'ABCG2 rs2231142 GT on CL/F' = 0.775 (RSE 6.6%)
+    cov_abcg2_hom_cl <- 0.886; label("CL/F multiplicative factor for ABCG2 rs2231142 TT homozygous variant (unitless)") # Zhang 2026 Table 5, 'ABCG2 rs2231142 TT on CL/F' = 0.886 (RSE 19.8%)
 
     # Exponential IIV on CL/F (final-model equation e^etaCL). Table 5 reports
     # 'IIV CL/F 37.4%' (RSE 7.5%, shrinkage 5%), read as a CV%:
@@ -194,10 +194,10 @@ Zhang_2026_imatinib <- function() {
   model({
     # Covariate factors on CL/F (Zhang 2026 final-model equation):
     # CL/F = 9.77 x (WT/60)^0.942 x 0.886^TT x 0.775^GT x e^etaCL
-    wt_factor <- (WT / 60)^e_wt_cl
+    wt_factor <- (WT / 60)^cov_wt_cl
     abcg2_factor <-
-      e_abcg2_het_cl^SNP_ABCG2_RS2231142_HET *
-      e_abcg2_hom_cl^SNP_ABCG2_RS2231142_HOM
+      cov_abcg2_het_cl^SNP_ABCG2_RS2231142_HET *
+      cov_abcg2_hom_cl^SNP_ABCG2_RS2231142_HOM
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) * wt_factor * abcg2_factor

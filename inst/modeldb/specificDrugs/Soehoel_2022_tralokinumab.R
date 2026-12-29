@@ -65,12 +65,12 @@ Soehoel_2022_tralokinumab <- function() {
     addSd <- 0.238; label("Additive residual error (ug/mL)")
     propSd <- 0.216; label("Proportional residual error (fraction)")
 
-    e_wt_vc_vp <- 0.783; label("Effect of body weight on central and peripheral volumes (unitless)")
-    e_wt_cl_q <- 0.873; label("Effect of body weight on clearance and intercompartmental clearance (unitless)")
-    e_non_ecztra_cl <- 0.344; label("Effect of non-ECZTRA trials on clearance (unitless)")
-    e_non_ecztra_vc <- 0.258; label("Effect of non-ECZTRA trials on central volume (unitless)")
-    e_dilution_fdepot <- 0.354; label("Effect of dilution on bioavailability (unitless)")
-    e_dilution_ka <- -0.519; label("Effect of dilution trials on absorption rate (unitless)")
+    cov_wt_vc_vp <- 0.783; label("Effect of body weight on central and peripheral volumes (unitless)")
+    cov_wt_cl_q <- 0.873; label("Effect of body weight on clearance and intercompartmental clearance (unitless)")
+    cov_non_ecztra_cl <- 0.344; label("Effect of non-ECZTRA trials on clearance (unitless)")
+    cov_non_ecztra_vc <- 0.258; label("Effect of non-ECZTRA trials on central volume (unitless)")
+    cov_dilution_fdepot <- 0.354; label("Effect of dilution on bioavailability (unitless)")
+    cov_dilution_ka <- -0.519; label("Effect of dilution trials on absorption rate (unitless)")
 
     # Variance-covariance matrix for (etalvc, etalcl); Table 2 reports
     # IIV via CV% = sqrt(exp(omega^2) - 1) * 100%, so omega^2 = log(1 + CV^2).
@@ -81,12 +81,12 @@ Soehoel_2022_tralokinumab <- function() {
                         0.61 * sqrt(log(1 + 0.401^2) * log(1 + 0.313^2)), log(1 + 0.313^2))
   })
   model({
-    fdepot <- exp(lfdepot)*(1 + e_dilution_fdepot*DILUTION)
-    ka <- exp(lka)*(1 + e_dilution_ka*DILUTION)
-    cl <- exp(lcl + etalcl)*(WT/75)^e_wt_cl_q * (1 + e_non_ecztra_cl*NON_ECZTRA)
-    vc <- exp(lvc + etalvc)*(WT/75)^e_wt_vc_vp * (1 + e_non_ecztra_vc*NON_ECZTRA)
-    q <- exp(lq)*(WT/75)^e_wt_cl_q
-    vp <- exp(lvp)*(WT/75)^e_wt_vc_vp
+    fdepot <- exp(lfdepot)*(1 + cov_dilution_fdepot*DILUTION)
+    ka <- exp(lka)*(1 + cov_dilution_ka*DILUTION)
+    cl <- exp(lcl + etalcl)*(WT/75)^cov_wt_cl_q * (1 + cov_non_ecztra_cl*NON_ECZTRA)
+    vc <- exp(lvc + etalvc)*(WT/75)^cov_wt_vc_vp * (1 + cov_non_ecztra_vc*NON_ECZTRA)
+    q <- exp(lq)*(WT/75)^cov_wt_cl_q
+    vp <- exp(lvp)*(WT/75)^cov_wt_vc_vp
 
     # No unit conversion is required to change mg/L (dosing amount/central
     # volume unit) to ug/mL (measurement unit)

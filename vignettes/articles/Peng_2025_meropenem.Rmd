@@ -62,7 +62,7 @@ collects them in one place for review.
 | `CL_CRRT = Q_uf * Sc` | n/a | Methods, "Quantification of Meropenem and Its CRRT Clearance", p. 1107 |
 | One-compartment, linear elimination | n/a | Results, "Population Pharmacokinetic Analysis", p. 1109; Discussion p. 1113 |
 | `lcl` (theta_CLbody) | 2.89 L/h (RSE 10.4%) | Table 2, final-model column |
-| `e_crcl_cl` (theta_CLCR) | 0.0183 per mL/min (RSE 19.1%) | Table 2, final-model column |
+| `cov_crcl_cl` (theta_CLCR) | 0.0183 per mL/min (RSE 19.1%) | Table 2, final-model column |
 | `lvc` (theta_V) | 26.0 L (RSE 12.7%) | Table 2, final-model column |
 | `etalcl` | 42.1 %CV -> omega^2 = 0.163174 | Table 2, final-model column; %CV formula in the Table 2 footnote |
 | eta on `vc` | fixed to zero (omitted) | Results p. 1109: "the variability of this population parameter was fixed at zero" |

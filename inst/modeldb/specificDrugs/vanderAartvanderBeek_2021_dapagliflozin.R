@@ -99,12 +99,12 @@ vanderAartvanderBeek_2021_dapagliflozin <- function() {
     # Allometric exponents: fixed (Results 'fixed power coefficients'),
     # values not printed. 0.75 on CL/F is pinned by the Results AUC at 50 kg
     # versus 150 kg; the others are the conventional values.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL/F (unitless)") # Results: fixed allometric scaling; 0.75 back-solved from AUC 1100.3 (50 kg) vs 483.0 (150 kg)
-    e_wt_q <- fixed(0.75); label("Allometric exponent of WT/70 on Q/F (unitless)") # Results: fixed allometric scaling; conventional 0.75 (not printed)
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V2/F (unitless)") # Results: fixed allometric scaling; conventional 1 (not printed)
-    e_wt_vp <- fixed(1); label("Allometric exponent of WT/70 on V3/F (unitless)") # Results: fixed allometric scaling; conventional 1 (not printed)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL/F (unitless)") # Results: fixed allometric scaling; 0.75 back-solved from AUC 1100.3 (50 kg) vs 483.0 (150 kg)
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of WT/70 on Q/F (unitless)") # Results: fixed allometric scaling; conventional 0.75 (not printed)
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V2/F (unitless)") # Results: fixed allometric scaling; conventional 1 (not printed)
+    cov_wt_vp <- fixed(1); label("Allometric exponent of WT/70 on V3/F (unitless)") # Results: fixed allometric scaling; conventional 1 (not printed)
 
-    e_crcl_cl <- 0.6; label("Power exponent of measured GFR/50 on CL/F (unitless)") # Table 2 covariate effects: mGFR = 0.6 (RSE 9.8%)
+    cov_crcl_cl <- 0.6; label("Power exponent of measured GFR/50 on CL/F (unitless)") # Table 2 covariate effects: mGFR = 0.6 (RSE 9.8%)
 
     # IIV: Table 2 'IIV (CV%)'; the CV definition is not stated, so the
     # log-normal relation omega^2 = log(1 + CV^2) is used. V3/F has no IIV
@@ -120,10 +120,10 @@ vanderAartvanderBeek_2021_dapagliflozin <- function() {
 
   model({
     wt_ratio <- WT / 70
-    cl <- exp(lcl + etalcl) * wt_ratio^e_wt_cl * (CRCL / 50)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * wt_ratio^e_wt_vc
-    q <- exp(lq + etalq) * wt_ratio^e_wt_q
-    vp <- exp(lvp) * wt_ratio^e_wt_vp
+    cl <- exp(lcl + etalcl) * wt_ratio^cov_wt_cl * (CRCL / 50)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * wt_ratio^cov_wt_vc
+    q <- exp(lq + etalq) * wt_ratio^cov_wt_q
+    vp <- exp(lvp) * wt_ratio^cov_wt_vp
     mtt <- exp(lmtt + etalmtt)
     ntr <- exp(lntr + etalntr)
 

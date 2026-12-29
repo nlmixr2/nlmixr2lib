@@ -84,8 +84,8 @@ Gasthuys_2023_paracetamol_human <- function() {
     # Both exponents are reported as [FIX], and Methods 4.2 states the
     # exponent was fixed to 0.75 for clearance and 1 for volumes.
     # ======================================================================
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)")  # Gasthuys 2023 Table 3: beta_WTonCL = 0.75 [FIX]
-    e_wt_vc <- fixed(1);    label("Allometric exponent on Vd/F (unitless)")  # Gasthuys 2023 Table 3: beta_WTonVd = 1 [FIX]
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)")  # Gasthuys 2023 Table 3: beta_WTonCL = 0.75 [FIX]
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on Vd/F (unitless)")  # Gasthuys 2023 Table 3: beta_WTonVd = 1 [FIX]
 
     # ======================================================================
     # Random effects -- Gasthuys 2023 Table 3.
@@ -140,8 +140,8 @@ Gasthuys_2023_paracetamol_human <- function() {
     d2   <- exp(ld2 + etald2)
     tlag <- exp(ltlag + etaltlag)
 
-    cl <- exp(lcl + etalcl) * (WT / wtref)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / wtref)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / wtref)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / wtref)^cov_wt_vc
 
     kel <- cl / vc
 

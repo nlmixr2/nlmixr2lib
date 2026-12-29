@@ -98,14 +98,14 @@ layer).
 | Apparent intercompartmental CL | `lq` | `log(16.4 * 24)` L/day | L2022 Table 1: Q/F 16.4 L/h (RSE 7.3%) |
 | Apparent peripheral volume | `lvp` | `log(196)` L | L2022 Table 1: V2/F 196 L (RSE 11.6%) |
 | Zero-order input duration | `ld1` | `log(1.26 / 24)` day | L2022 Table 1: D1 1.26 h (RSE 7.6%) |
-| Allometric exponent, flows | `e_wt_cl` | 0.75 fixed | L2024 "Pharmacokinetic model"; L2022 Eq. 1 |
-| Allometric exponent, volumes | `e_wt_vc` | 1 fixed | L2024 "Pharmacokinetic model"; L2022 Eq. 1 |
+| Allometric exponent, flows | `cov_wt_cl` | 0.75 fixed | L2024 "Pharmacokinetic model"; L2022 Eq. 1 |
+| Allometric exponent, volumes | `cov_wt_vc` | 1 fixed | L2024 "Pharmacokinetic model"; L2022 Eq. 1 |
 | IIV on CL/F, V1/F, covariance | `etalcl`, `etalvc` | `log(1 + 0.222^2)`, `log(1 + 0.290^2)`, cov 0.0483 | L2022 Table 1 (CV%, footnotes b and c) |
 | IIV on D1 | `etald1` | `log(1 + 0.380^2)` | L2022 Table 1: 38.0% CV (RSE 13.6%) |
 | Proportional residual error, PK | `propSd` | 0.183 fixed | L2022 Table 1 (footnote d) |
 | Effect-site rate constant | `lke0` | `log(0.0065)` /day | L2024 Table 1: Ke0 0.0065 /day (RSE 7.92%) |
 | Baseline score at age 5 | `lrbase` | `log(48.51)` | L2024 Table 1: E0 48.51 (RSE 1.66%) |
-| Age exponent on E0 | `e_age_rbase` | -0.21 | L2024 Table 1: beta_age -0.21 (RSE 18.4%); footnote gives the 5-year normalization |
+| Age exponent on E0 | `cov_age_rbase` | -0.21 | L2024 Table 1: beta_age -0.21 (RSE 18.4%); footnote gives the 5-year normalization |
 | Linear drug-effect slope | `lslope` | `log(0.0022 * 1000)` score per (ug/mL) | L2024 Table 1: Deff 0.0022 L/ug (RSE 37.5%); see [Errata] |
 | Natural progression slope | `dp_slope` | 0.015 score/day | L2024 Table 1: Kprog 0.015 /day (RSE 12.0%) |
 | IIV on Ke0 | `etalke0` | `0.21^2` | L2024 Table 1: Omega Ke0 0.21 (RSE 22.3%) |
@@ -155,7 +155,7 @@ tibble::tibble(
 ```
 
 All three agree. The half-life check confirms the `Ke0` units are per day, the
-age check confirms the sign and reference of `e_age_rbase`, and the AUC identity
+age check confirms the sign and reference of `cov_age_rbase`, and the AUC identity
 confirms the L/h to L/day conversion on `lcl`.
 
 # PK layer: reproducing the upstream adult model
@@ -558,7 +558,7 @@ knitr::kable(treated_summary)
 The simulated medians exceed the published ones by more than an order of
 magnitude. The discrepancy is confined entirely to `Deff`: the PK layer
 reproduces Lee 2022 (above), the progression layer reproduces Lee 2024's placebo
-arm (above), and `Ke0` and `e_age_rbase` reproduce their published derived
+arm (above), and `Ke0` and `cov_age_rbase` reproduce their published derived
 quantities (above). The value of `Deff` that would be needed to hit each
 published median, given this model's own effect-site concentrations and
 progression slope, is:

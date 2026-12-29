@@ -52,11 +52,11 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl` (CL, L/h) at 1 kg, 26 weeks BGA, 2 weeks PNA, normal renal function | `log(0.015)` | Wade 2008 Table 3: theta_CL = 0.015 L/h (RSE 5.9%) |
 | `lvc` (V, L) at 1 kg | `log(1.024)` | Wade 2008 Table 3: theta_V  = 1.024 L (RSE 3.8%) |
-| `e_wt_cl` (allometric exponent on CL) | `0.75` (fixed) | Wade 2008 Table 2: CL base model row, `CL = theta_CL * (wt)^0.75` |
-| `e_wt_vc` (allometric exponent on V) | `1.0` (fixed) | Wade 2008 Table 2: base model row, `V = theta_V * (wt)^1` |
-| `e_ga_cl` (exponent on (GA/26)) | `1.739` | Wade 2008 Table 3: theta_CL-BGA = 1.739 (RSE 18%) |
-| `e_pna_cl` (exponent on (PNA/2 weeks)) | `0.237` | Wade 2008 Table 3: theta_CL-PNA = 0.237 (RSE 24%) |
-| `e_creat_cl` (exponent on SCRT for CL when CR = 1) | `-4.896` | Wade 2008 Table 3: theta_CL-SCRT = -4.896 (RSE 22%) |
+| `cov_wt_cl` (allometric exponent on CL) | `0.75` (fixed) | Wade 2008 Table 2: CL base model row, `CL = theta_CL * (wt)^0.75` |
+| `cov_wt_vc` (allometric exponent on V) | `1.0` (fixed) | Wade 2008 Table 2: base model row, `V = theta_V * (wt)^1` |
+| `cov_ga_cl` (exponent on (GA/26)) | `1.739` | Wade 2008 Table 3: theta_CL-BGA = 1.739 (RSE 18%) |
+| `cov_pna_cl` (exponent on (PNA/2 weeks)) | `0.237` | Wade 2008 Table 3: theta_CL-PNA = 0.237 (RSE 24%) |
+| `cov_creat_cl` (exponent on SCRT for CL when CR = 1) | `-4.896` | Wade 2008 Table 3: theta_CL-SCRT = -4.896 (RSE 22%) |
 | `CR` (renal-impairment switch derived inside model) | `(CREAT > 1) * 1` | Wade 2008 Methods: dichotomous renal indicator, CR = 1 when measured SCR > 1 mg/dL, else 0 |
 | `etalcl + etalvc ~ c(0.11, 0.014, 0.057)` | variance block | Wade 2008 Table 3: omega^2(CL) = 0.11, omega^2(V) = 0.057, cov(CL,V) = 0.014 |
 | `propSd` (proportional residual SD) | `0.1643` | Wade 2008 Table 3 Sigma 1 (prospective PK) = 0.027 variance -> SD = sqrt(0.027) |

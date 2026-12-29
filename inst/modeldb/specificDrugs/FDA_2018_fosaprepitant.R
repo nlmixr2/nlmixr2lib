@@ -131,15 +131,15 @@ FDA_2018_fosaprepitant <- function() {
     lfdepot <- log(0.918); label("Relative oral bioavailability (fraction)") # Table 44 p. 90: F1 = 0.918 (SE 0.0803, RSE 8.7%)
 
     # Fixed allometric exponents -- Section 4.3.1.3 p. 87; Table 44 p. 90
-    e_wt_cl_q <- fixed(0.75); label("Allometric body-weight exponent on CL and Q (unitless)") # Table 44 p. 90: (WT/70)^0.75
-    e_wt_vc_vp <- fixed(1); label("Allometric body-weight exponent on V2 and V3 (unitless)") # Table 44 p. 90: (WT/70)
+    cov_wt_cl_q <- fixed(0.75); label("Allometric body-weight exponent on CL and Q (unitless)") # Table 44 p. 90: (WT/70)^0.75
+    cov_wt_vc_vp <- fixed(1); label("Allometric body-weight exponent on V2 and V3 (unitless)") # Table 44 p. 90: (WT/70)
 
     # Covariate effects -- Table 44 p. 90; Section 4.3.1.3 p. 88
-    e_dose_cl <- -0.253; label("Power exponent of aprepitant-equivalent dose on CL, reference 80 mg (unitless)") # Table 44 p. 90: Dose_CL = -0.253 (SE 0.0410, RSE 16.2%)
-    e_age_vc <- -0.205; label("Power exponent of age on V2, reference 8 years (unitless)") # Table 44 p. 90: AGE_V2 = -0.205 (SE 0.0424, RSE 20.7%)
-    e_form_aprepitant_suspension_ka <- 0.369; label("Log-scale shift in Ka for the Study P134 oral suspension vs capsule (unitless)") # Table 44 p. 90: Form_Ka (suspension, study 134) = 0.369 (SE 0.374, RSE 101.3%)
-    e_form_aprepitant_suspension_excipients_ka <- 0.821; label("Log-scale shift in Ka for the Study P148 suspension for excipients vs capsule (unitless)") # Table 44 p. 90: Form_Ka (Excipients, study 148) = 0.821 (SE 0.407, RSE 49.6%)
-    e_form_fosaprepitant_reduced_edta_cl <- -0.295; label("Log-scale shift in CL for the reduced-EDTA IV fosaprepitant formulation (unitless)") # Table 44 p. 90: EDTA_CL (study 029) = -0.295 (SE 0.0645, RSE 21.9%)
+    cov_dose_cl <- -0.253; label("Power exponent of aprepitant-equivalent dose on CL, reference 80 mg (unitless)") # Table 44 p. 90: Dose_CL = -0.253 (SE 0.0410, RSE 16.2%)
+    cov_age_vc <- -0.205; label("Power exponent of age on V2, reference 8 years (unitless)") # Table 44 p. 90: AGE_V2 = -0.205 (SE 0.0424, RSE 20.7%)
+    cov_form_aprepitant_suspension_ka <- 0.369; label("Log-scale shift in Ka for the Study P134 oral suspension vs capsule (unitless)") # Table 44 p. 90: Form_Ka (suspension, study 134) = 0.369 (SE 0.374, RSE 101.3%)
+    cov_form_aprepitant_suspension_excipients_ka <- 0.821; label("Log-scale shift in Ka for the Study P148 suspension for excipients vs capsule (unitless)") # Table 44 p. 90: Form_Ka (Excipients, study 148) = 0.821 (SE 0.407, RSE 49.6%)
+    cov_form_fosaprepitant_reduced_edta_cl <- -0.295; label("Log-scale shift in CL for the reduced-EDTA IV fosaprepitant formulation (unitless)") # Table 44 p. 90: EDTA_CL (study 029) = -0.295 (SE 0.0645, RSE 21.9%)
 
     # Inter-individual variability -- Table 44 p. 90; printed estimates are omega^2
     # (footnote: IIV CV% = 100% x (omega^2)^0.5). IIV Tlag = 0 fixed is omitted.
@@ -161,15 +161,15 @@ FDA_2018_fosaprepitant <- function() {
 
     ka <- exp(
       lka +
-        e_form_aprepitant_suspension_ka * FORM_APREPITANT_SUSPENSION +
-        e_form_aprepitant_suspension_excipients_ka * FORM_APREPITANT_SUSPENSION_EXCIPIENTS +
+        cov_form_aprepitant_suspension_ka * FORM_APREPITANT_SUSPENSION +
+        cov_form_aprepitant_suspension_excipients_ka * FORM_APREPITANT_SUSPENSION_EXCIPIENTS +
         etalka
     )
-    cl <- exp(lcl + e_form_fosaprepitant_reduced_edta_cl * FORM_FOSAPREPITANT_REDUCED_EDTA + etalcl) *
-      (WT / 70)^e_wt_cl_q * (DOSE / 80)^e_dose_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp * (AGE / 8)^e_age_vc
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + cov_form_fosaprepitant_reduced_edta_cl * FORM_FOSAPREPITANT_REDUCED_EDTA + etalcl) *
+      (WT / 70)^cov_wt_cl_q * (DOSE / 80)^cov_dose_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp * (AGE / 8)^cov_age_vc
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
     fdepot <- exp(lfdepot + etalfdepot)
     tlag <- form_capsule * exp(ltlag)
 

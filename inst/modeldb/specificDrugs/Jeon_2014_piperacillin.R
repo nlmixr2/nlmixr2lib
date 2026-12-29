@@ -18,7 +18,7 @@ Jeon_2014_piperacillin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLCR. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 132 mL/min (cohort mean per Jeon 2014 Table 1; rounded from 132.1 mL/min in the paper text). The effect is applied to CL as a multiplicative renal scaling on the structural intercept: TVCL = exp(lcl) * (CRCL / 132) + e_dai_cl * DAY_AFTER_INJURY.",
+      notes = "Source column CLCR. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 132 mL/min (cohort mean per Jeon 2014 Table 1; rounded from 132.1 mL/min in the paper text). The effect is applied to CL as a multiplicative renal scaling on the structural intercept: TVCL = exp(lcl) * (CRCL / 132) + cov_dai_cl * DAY_AFTER_INJURY.",
       source_name = "CLCR"
     ),
     DIS_SEPSIS = list(
@@ -26,7 +26,7 @@ Jeon_2014_piperacillin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Source column 'sepsis'. 1 = active sepsis at PK sampling (12 of 50 patients per Table 1), 0 = no sepsis. Time-fixed at the PK-sampling window in this paper. Jeon 2014 Methods do not name a formal sepsis diagnostic-criteria reference; the indicator reflects the attending clinician's diagnosis. Used as an additive shift on central volume: TVV1 = exp(lvc) + e_sepsis_vc * DIS_SEPSIS, so septic patients have V1 = 25.3 + 14.8 = 40.1 L versus 25.3 L in non-septic patients (capillary leakage / interstitial edema).",
+      notes = "Source column 'sepsis'. 1 = active sepsis at PK sampling (12 of 50 patients per Table 1), 0 = no sepsis. Time-fixed at the PK-sampling window in this paper. Jeon 2014 Methods do not name a formal sepsis diagnostic-criteria reference; the indicator reflects the attending clinician's diagnosis. Used as an additive shift on central volume: TVV1 = exp(lvc) + cov_sepsis_vc * DIS_SEPSIS, so septic patients have V1 = 25.3 + 14.8 = 40.1 L versus 25.3 L in non-septic patients (capillary leakage / interstitial edema).",
       source_name = "sepsis"
     ),
     DAY_AFTER_INJURY = list(
@@ -34,7 +34,7 @@ Jeon_2014_piperacillin <- function() {
       units = "days",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column DAI. Continuous integer days since the burn injury (cohort mean 12.8 days, range 2-68 per Jeon 2014 Table 1). Paper-specific covariate (NOT a registered canonical in inst/references/covariate-columns.md) by the maintainers' decision (2026-06-07): treated as a paper-specific column inside this single model only. checkModelConventions() will note the absence of a canonical entry, which is expected. Used as an additive linear effect on CL: TVCL = exp(lcl) * (CRCL / 132) + e_dai_cl * DAY_AFTER_INJURY with e_dai_cl = -0.0874 L/h per day (CL decreases as the hypermetabolic phase resolves). A future continuous-days-since-burn covariate canonical (suggested name POSTBURN_DAYS, proposed for the Han 2013 fluconazole model) may motivate promoting this concept when a second burn-cohort extraction reuses it."
+      notes = "Source column DAI. Continuous integer days since the burn injury (cohort mean 12.8 days, range 2-68 per Jeon 2014 Table 1). Paper-specific covariate (NOT a registered canonical in inst/references/covariate-columns.md) by the maintainers' decision (2026-06-07): treated as a paper-specific column inside this single model only. checkModelConventions() will note the absence of a canonical entry, which is expected. Used as an additive linear effect on CL: TVCL = exp(lcl) * (CRCL / 132) + cov_dai_cl * DAY_AFTER_INJURY with cov_dai_cl = -0.0874 L/h per day (CL decreases as the hypermetabolic phase resolves). A future continuous-days-since-burn covariate canonical (suggested name POSTBURN_DAYS, proposed for the Han 2013 fluconazole model) may motivate promoting this concept when a second burn-cohort extraction reuses it."
     )
   )
 
@@ -67,8 +67,8 @@ Jeon_2014_piperacillin <- function() {
     # multiplicative renal scaling (CRCL/132) without an estimated slope -- the
     # reference 132 mL/min is the cohort mean per Table 1. Sepsis and
     # DAY_AFTER_INJURY enter as additive shifts inside the structural arithmetic.
-    e_dai_cl    <- -0.0874; label("Linear DAY_AFTER_INJURY effect on CL (L/h/day)")  # Jeon 2014 Table 2 theta5 = -0.0874 L/h
-    e_sepsis_vc <- 14.8;    label("Additive sepsis effect on central volume V1 (L)")     # Jeon 2014 Table 2 theta6 = 14.8 L
+    cov_dai_cl    <- -0.0874; label("Linear DAY_AFTER_INJURY effect on CL (L/h/day)")  # Jeon 2014 Table 2 theta5 = -0.0874 L/h
+    cov_sepsis_vc <- 14.8;    label("Additive sepsis effect on central volume V1 (L)")     # Jeon 2014 Table 2 theta6 = 14.8 L
 
     # Inter-individual variability. Paper reports CV; convert to log-normal
     # variance via omega^2 = log(CV^2 + 1). IIV on CL and V1 are correlated
@@ -92,8 +92,8 @@ Jeon_2014_piperacillin <- function() {
     # intercept and an additive DAY_AFTER_INJURY shift, wrapped in exp(etalcl)
     # for log-normal IIV. V1 has an additive sepsis shift wrapped in exp(etalvc).
     # No IIV on V2.
-    cl <- (exp(lcl) * (CRCL / 132) + e_dai_cl * DAY_AFTER_INJURY) * exp(etalcl)
-    vc <- (exp(lvc) + e_sepsis_vc * DIS_SEPSIS) * exp(etalvc)
+    cl <- (exp(lcl) * (CRCL / 132) + cov_dai_cl * DAY_AFTER_INJURY) * exp(etalcl)
+    vc <- (exp(lvc) + cov_sepsis_vc * DIS_SEPSIS) * exp(etalvc)
     vp <- exp(lvp)
     q  <- exp(lq + etalq)
 

@@ -69,13 +69,13 @@ naming its source location. They are collected here for review.
 | `lq` | 1.01 L/h | Table 2, row `Q/F, L/h` |
 | `ltlag_hnp` | 0.385 h | Table 2, row `Alag1, h` |
 | `ltlag_mm` | 0.206 h | Table 2, row `Alag1 MM patient, h` |
-| `e_mm_cl` | 0.913 | Table 2, row `CL/F MM patient/HNP` |
-| `e_mm_vc` | 1.20 | Table 2, row `V2/F MM patient/HNP` |
-| `e_mm_vp` | 8.46 | Table 2, row `V3/F MM patient/HNP` |
-| `e_mm_q` | 3.71 | Table 2, row `Q/F MM patient/HNP` |
-| `e_wt_vc` | 0.686 | Table 2, row `Effect of weight on V2F`; Results "Covariate Analysis" final equation |
-| `e_tpro_vc` | 0.00609 per g/L | Table 2, row `Effect of TPT on V2F`; same final equation |
-| `e_sexf_cl` | -0.234 | Table 2, row `Effect of sex on CL/F`; Results "females had 23.4% lower CL/F" |
+| `cov_mm_cl` | 0.913 | Table 2, row `CL/F MM patient/HNP` |
+| `cov_mm_vc` | 1.20 | Table 2, row `V2/F MM patient/HNP` |
+| `cov_mm_vp` | 8.46 | Table 2, row `V3/F MM patient/HNP` |
+| `cov_mm_q` | 3.71 | Table 2, row `Q/F MM patient/HNP` |
+| `cov_wt_vc` | 0.686 | Table 2, row `Effect of weight on V2F`; Results "Covariate Analysis" final equation |
+| `cov_tpro_vc` | 0.00609 per g/L | Table 2, row `Effect of TPT on V2F`; same final equation |
+| `cov_sexf_cl` | -0.234 | Table 2, row `Effect of sex on CL/F`; Results "females had 23.4% lower CL/F" |
 | `etalvc` variance | 0.0352 | Table 2, row `v2 V2/F` |
 | `etalvc`:`etalcl` covariance | 0.0599 | Table 2, row `v V2/F : v CL/F` |
 | `etalcl` variance | 0.168 | Table 2, row `v2 CL/F` |
@@ -441,7 +441,7 @@ paper's own printed quantities: the typical Cmax and Tmax read off Figure 2A,
 and `AUC(0-inf) = Dose / (CL/F)` computed from the *published* apparent
 clearances (8.52 L/h for healthy participants, 8.52 x 0.913 = 7.78 L/h for
 patients). Because the reference AUCs come from the published numbers rather
-than from the fitted model object, this row goes red if `lcl` or `e_mm_cl` is
+than from the fitted model object, this row goes red if `lcl` or `cov_mm_cl` is
 mis-transcribed.
 
 ```{r nca-compare}

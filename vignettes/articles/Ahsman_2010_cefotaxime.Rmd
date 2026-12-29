@@ -71,10 +71,10 @@ below collects them in one place for review.
 | `lcl` (CTX CL at ref WT, L/h)                           | 0.36  | Table 2 |
 | `lvc_dact` (DACT Vc in CTX-equiv, L)                    | 11.0  | Table 2 |
 | `lcl_dact` (DACT CL in CTX-equiv, L/h)                  | 1.46  | Table 2 |
-| `e_wt_cl` (WT exponent on CTX CL)                       | 0.56  | Table 2 |
-| `e_q_cvvh_cl_dact` (Q_CVVH exponent on DACT CL)         | 0.72  | Table 2 |
-| `e_t_post_ecmo_cl` (T_POST_ECMO exponent on CTX CL)     | 0.16  | Table 2 |
-| `e_t_post_ecmo_cl_dact` (T_POST_ECMO exponent on DACT CL) | 0.53 | Table 2 |
+| `cov_wt_cl` (WT exponent on CTX CL)                       | 0.56  | Table 2 |
+| `cov_q_cvvh_cl_dact` (Q_CVVH exponent on DACT CL)         | 0.72  | Table 2 |
+| `cov_t_post_ecmo_cl` (T_POST_ECMO exponent on CTX CL)     | 0.16  | Table 2 |
+| `cov_t_post_ecmo_cl_dact` (T_POST_ECMO exponent on DACT CL) | 0.53 | Table 2 |
 | IIV CV% CTX Vc / CL                                     | 35.4 / 36.1 | Table 2 |
 | IIV CV% DACT Vc / CL (CTX-equiv)                        | 59.8 / 51.4 | Table 2 |
 | Proportional residual (t_dose > 1 h)                    | 0.327 | Table 2 |

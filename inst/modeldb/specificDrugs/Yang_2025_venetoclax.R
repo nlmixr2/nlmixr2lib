@@ -192,7 +192,7 @@ Yang_2025_venetoclax <- function() {
     # Results 'PopPK Analysis', displayed equation:
     #     CL/F = tvCL/F * [ALB / 38.4]^(ALB on CL/F)
     # where 38.4 g/L is the median albumin of the development cohort (Table 1).
-    e_alb_cl <- -1.49; label("Serum-albumin power exponent on CL/F (unitless)")                      # Table 2: ALB on CL/F = -1.49 (SE 0.33; RSE -22.19%; 95% CI -2.15 to -0.84; bootstrap median -1.49)
+    cov_alb_cl <- -1.49; label("Serum-albumin power exponent on CL/F (unitless)")                      # Table 2: ALB on CL/F = -1.49 (SE 0.33; RSE -22.19%; 95% CI -2.15 to -0.84; bootstrap median -1.49)
 
     # ======================================================================
     # Inter-individual variability
@@ -260,7 +260,7 @@ Yang_2025_venetoclax <- function() {
     # ---- Individual parameters -------------------------------------------
     # Results 'PopPK Analysis': CL/F = tvCL/F * [ALB / 38.4]^(ALB on CL/F).
     ka   <- exp(lka + etalka)
-    cl   <- exp(lcl + etalcl) * (ALB / 38.4)^e_alb_cl
+    cl   <- exp(lcl + etalcl) * (ALB / 38.4)^cov_alb_cl
     vc   <- exp(lvc + etalvc)
     vp   <- exp(lvp + etalvp)
     q    <- exp(lq)

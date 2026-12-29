@@ -7,7 +7,8 @@ Zhou_2025_teicoplanin <- function() {
     "CL = 0.711 * (CrCL / 17)^0.198 L/h. Between-subject variability is",
     "exponential on CL and Vc only; the inter-compartmental clearance CLd and",
     "the peripheral volume Vp carry no random effect. Residual error is",
-    "proportional. The cohort is severely renally impaired early after",
+    "lognormal (the paper's 'proportional' error on log-transformed data).",
+    "The cohort is severely renally impaired early after",
     "transplantation (median baseline CrCL 9 mL/min), so the reported CL is",
     "lower and the total volume of distribution (Vc + Vp = 46.6 L) smaller",
     "than in the critically ill teicoplanin cohorts of Wang 2023 and Wi 2017.",
@@ -275,7 +276,7 @@ Zhou_2025_teicoplanin <- function() {
 
     # ------------------------------------------------------------------
     # Covariate effect: POWER exponent of real-time Cockcroft-Gault CrCL on
-    # CL, normalised to 17 mL/min. Applied in model() as (CRCL / 17)^e_crcl_cl,
+    # CL, normalised to 17 mL/min. Applied in model() as (CRCL / 17)^cov_crcl_cl,
     # matching the printed equation exactly.
     #
     # The Results prose calls this 'a proportional model'; the equation printed
@@ -283,7 +284,7 @@ Zhou_2025_teicoplanin <- function() {
     # covariateData[[CRCL]]$notes for why the magnitude of 0.198 also rules out
     # a per-mL/min linear slope.
     # ------------------------------------------------------------------
-    e_crcl_cl <- 0.198; label("Power exponent of real-time CrCL on CL (unitless)")  # Zhou 2025 Table 2 row 'CrCLCL', the influence coefficient of CrCL on CL = 0.198 (SE 30%; bootstrap median 0.196, 90% CI 0.073-0.319)
+    cov_crcl_cl <- 0.198; label("Power exponent of real-time CrCL on CL (unitless)")  # Zhou 2025 Table 2 row 'CrCLCL', the influence coefficient of CrCL on CL = 0.198 (SE 30%; bootstrap median 0.196, 90% CI 0.073-0.319)
 
     # ------------------------------------------------------------------
     # Between-subject variability, exponential (Methods: 'The inter-individual
@@ -314,14 +315,10 @@ Zhou_2025_teicoplanin <- function() {
     # model with first-order elimination with proportional residual variability
     # and interindividual variability').
     #
-    # Phoenix parameterises its proportional error on the log scale as
-    # ln Y_ij = ln F_ij + eps_1,ij (the second of the three candidate forms
-    # printed in Methods), which is formally exponential rather than
-    # proportional. At an SD of 0.146 the two forms differ by well under 1% in
-    # the simulated concentration distribution, and the canonical nlmixr2lib
-    # encoding of a residual the source labels 'proportional' is prop(propSd).
-    # ------------------------------------------------------------------
-    propSd <- 0.146; label("Proportional residual error (fraction)")  # Zhou 2025 Table 2: proportional residual = 14.6% (SE 14%; bootstrap median 14.3%, 90% CI 10.4-18.2), encoded as a fraction
+    # Methods write the residual on log-transformed concentrations,
+    # ln Y_ij = ln F_ij + eps_1,ij (the second of the three candidate forms),
+    # which is a lognormal residual.
+    expSd <- 0.146; label("Residual SD on the log scale (unitless)")  # Zhou 2025 Table 2: proportional residual = 14.6% (SE 14%; bootstrap median 14.3%, 90% CI 10.4-18.2), log-scale SD
   })
 
   model({
@@ -329,7 +326,7 @@ Zhou_2025_teicoplanin <- function() {
     # column CRCL, raw mL/min) enters CL only, as the power term normalised to
     # 17 mL/min printed in the Zhou 2025 Results equation block. Vc carries
     # log-normal IIV with no covariate; CLd and Vp carry neither.
-    cl <- exp(lcl + etalcl) * (CRCL / 17)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 17)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q  <- exp(lq)
     vp <- exp(lvp)
@@ -349,6 +346,6 @@ Zhou_2025_teicoplanin <- function() {
     d/dt(peripheral1) <-                  k12 * central - k21 * peripheral1
 
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

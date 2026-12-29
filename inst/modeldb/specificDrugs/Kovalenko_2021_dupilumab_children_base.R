@@ -45,7 +45,7 @@ Kovalenko_2021_dupilumab_children_base <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on central volume Vc, (WT/75)^e_wt_vc.  Methods: 'When weight was explored as a covariate, the central value was set to 75 kg in the primary analyses' (chosen for comparability across the age populations, not the cohort median).",
+      notes = "Power effect on central volume Vc, (WT/75)^cov_wt_vc.  Methods: 'When weight was explored as a covariate, the central value was set to 75 kg in the primary analyses' (chosen for comparability across the age populations, not the cohort median).",
       source_name = "weight"
     )
   )
@@ -79,7 +79,7 @@ Kovalenko_2021_dupilumab_children_base <- function() {
     lfdepot <- fixed(log(0.642)); label("Subcutaneous bioavailability F (fraction)")            # Table 1 children: F = 0.642 (fixed)
 
     # Covariate effect
-    e_wt_vc <- 0.864; label("Power exponent of WT/75 on Vc (unitless)")                          # Table 1 children: Vc ~ weight = 0.864 (SE 0.0371)
+    cov_wt_vc <- 0.864; label("Power exponent of WT/75 on Vc (unitless)")                          # Table 1 children: Vc ~ weight = 0.864 (SE 0.0371)
 
     # IIV (Supp. Table 2 children): SD(ln Vc) = 0.305, SD(ln ke) = 0.409,
     # Corr(ln ke, ln Vc) = -0.871.  Variances 0.305^2, 0.409^2;
@@ -92,7 +92,7 @@ Kovalenko_2021_dupilumab_children_base <- function() {
     addSd  <- fixed(0.03);  label("Additive residual error (mg/L)")                              # Supp. Table 2 children: sigma_add = 0.03 mg/L (fixed)
   })
   model({
-    vc   <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
+    vc   <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
     kel  <- exp(lkel + etalkel)
     vmax <- exp(lvmax)
     k12  <- exp(lk12)

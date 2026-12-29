@@ -134,8 +134,8 @@ Green_2003_enoxaparin <- function() {
     # units of L h^-1 70 kg^-1 and L 70 kg^-1, i.e. the exponent is fixed to 1
     # by construction; no per-parameter uncertainty is reported for the
     # exponent). Wrap in fixed() to make the structural assumption explicit.
-    e_lbw_cl <- fixed(1); label("Linear exponent of LBM on CL; by Table 3 unit convention (unitless)") # Green 2003 Table 3 unit convention (CL per 70 kg LBW)
-    e_wt_vc  <- fixed(1); label("Linear exponent of WT on Vc; by Table 3 unit convention (unitless)")  # Green 2003 Table 3 unit convention (V2 per 70 kg WT)
+    cov_lbw_cl <- fixed(1); label("Linear exponent of LBM on CL; by Table 3 unit convention (unitless)") # Green 2003 Table 3 unit convention (CL per 70 kg LBW)
+    cov_wt_vc  <- fixed(1); label("Linear exponent of WT on Vc; by Table 3 unit convention (unitless)")  # Green 2003 Table 3 unit convention (V2 per 70 kg WT)
 
     # Inter-individual variability. Green 2003 reports BSV as %CV with a
     # log-normal model (P_j = P_pop * exp(eta_j)); for log-normal, the variance
@@ -157,8 +157,8 @@ Green_2003_enoxaparin <- function() {
     # The exponents are fixed to 1 by the paper's unit convention (Table 3),
     # so they appear in fixed() form in ini() and are kept symbolic here for
     # source-trace transparency.
-    cl <- exp(lcl + etalcl) * (LBM / 70)^e_lbw_cl
-    vc <- exp(lvc + etalvc) * (WT  / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (LBM / 70)^cov_lbw_cl
+    vc <- exp(lvc + etalvc) * (WT  / 70)^cov_wt_vc
     ka <- exp(lka)
     vp <- exp(lvp)
     q  <- exp(lq)

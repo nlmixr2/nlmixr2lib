@@ -191,9 +191,9 @@ Roberts_2025_meropenem <- function() {
     # theta_INTENSITY bootstrap 0.43 (0.13-0.74); 0.48 with RSE 15.1% has Wald
     # CI 0.34-0.62, matching the theta_SLED bootstrap 0.46 (0.31-0.66). The
     # equation pairing is used (vignette Errata).
-    e_rrt_crrt_effluent_flow_cl_crrt <- 0.39; label("Power exponent of RRT intensity/4 L/h on CLRRT (unitless)") # Supplement 1 p. 8 equation exponent 0.39 (Table D row theta_SLED, transposed)
-    e_rrt_sled_status_cl_crrt <- 0.48; label("Exponential effect of SLED (vs CRRT) on CLRRT (unitless)") # Supplement 1 p. 8 equation exp(0.48*SLED) (Table D row theta_INTENSITY, transposed)
-    e_urine_vol_24h_cl <- 0.61; label("Exponential effect of urine output >= 500 mL/24h on CLbody (unitless)") # Table D: theta_URINE_OUTPUT 0.61 (RSE 20.0%)
+    cov_rrt_crrt_effluent_flow_cl_crrt <- 0.39; label("Power exponent of RRT intensity/4 L/h on CLRRT (unitless)") # Supplement 1 p. 8 equation exponent 0.39 (Table D row theta_SLED, transposed)
+    cov_rrt_sled_status_cl_crrt <- 0.48; label("Exponential effect of SLED (vs CRRT) on CLRRT (unitless)") # Supplement 1 p. 8 equation exp(0.48*SLED) (Table D row theta_INTENSITY, transposed)
+    cov_urine_vol_24h_cl <- 0.61; label("Exponential effect of urine output >= 500 mL/24h on CLbody (unitless)") # Table D: theta_URINE_OUTPUT 0.61 (RSE 20.0%)
 
     # Inter-individual variability -- Table D, reported as SD (Monolix omega);
     # variance = SD^2.
@@ -224,10 +224,10 @@ Roberts_2025_meropenem <- function() {
     # RRT clearance, gated off between SLED sessions. Intensity in L/h.
     intensity <- RRT_CRRT_EFFLUENT_FLOW / 1000
     cl_crrt <- RRT_CRRT_ACTIVE * exp(lcl_crrt + etalcl_crrt + etaiov_lcl_crrt) *
-      (intensity / 4)^e_rrt_crrt_effluent_flow_cl_crrt *
-      exp(e_rrt_sled_status_cl_crrt * RRT_SLED_STATUS)
+      (intensity / 4)^cov_rrt_crrt_effluent_flow_cl_crrt *
+      exp(cov_rrt_sled_status_cl_crrt * RRT_SLED_STATUS)
 
-    cl <- exp(lcl + etalcl + etaiov_lcl + e_urine_vol_24h_cl * urine_ge500) + cl_crrt
+    cl <- exp(lcl + etalcl + etaiov_lcl + cov_urine_vol_24h_cl * urine_ge500) + cl_crrt
     vc <- exp(lvc + etalvc + etaiov_lvc)
     vp <- exp(lvp + etalvp + etaiov_lvp)
     q <- exp(lq + etalq + etaiov_lq)

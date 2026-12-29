@@ -82,18 +82,18 @@ probit-transformed parameter.
 | `lic50` (IC50) | 4.74 (114 ng/mL) | Table 3, IC50 |
 | `lke0` (KEO) | -2.32 (0.0982 1/h) | Table 3, KEO |
 | `lcprel` (CPREL) | -1.20 (0.301; printed 0.303) | Table 3, CP REL |
-| `e_dose_glpg1690_mgd_cl` | 0.000415 per mg/day | Table 3, CL(DOSE) |
-| `e_dis_ipf_vc` | 5.59 (+559%) | Table 3, VP2 in IPF patients |
-| `e_form_capsule_ka` | 0.162 (+16.2%) | Table 3, KA (capsule) |
-| `e_conmed_rifampicin_ka` | 1.17 (+117%) | Table 3, KA with DDI |
-| `e_conmed_rifampicin_fdepot` | -2.31 (F = 9.94%) | Table 3, Relative bioavailability F1 with DDI |
-| `e_lpac182_bl_ic50` | -0.473 | Table 3, IC50 (LPA C18:2 BL), footnote c |
-| `e_lpac182_bl_imax` | 0.5805 | Table 3, Imax (LPA C18:2 BL), footnote d |
-| `e_occ2_imax` | -0.36 (83.33%) | Table 3, Imax at occasion 2 of the FIH study, SAD part |
-| `e_occ3_imax` | -0.4504 (80.97%) | Table 3, Imax at occasion 3 of the FIH study, SAD part |
-| `e_day14_imax` | 0.2043 (93.72%) | Table 3, Imax at day 14 and later of the FIH study, MAD part |
-| `e_dis_ipf_ruv` | 0.209 (+23.3% variance) | Table 3, GLPG1690 RUV in patients with IPF |
-| `e_dis_ipf_ruv_lpaC182` | 0.500 (+64.9% variance) | Table 3, Plasma LPA C18:2 RUV in patients with IPF |
+| `cov_dose_glpg1690_mgd_cl` | 0.000415 per mg/day | Table 3, CL(DOSE) |
+| `cov_dis_ipf_vc` | 5.59 (+559%) | Table 3, VP2 in IPF patients |
+| `cov_form_capsule_ka` | 0.162 (+16.2%) | Table 3, KA (capsule) |
+| `cov_conmed_rifampicin_ka` | 1.17 (+117%) | Table 3, KA with DDI |
+| `cov_conmed_rifampicin_fdepot` | -2.31 (F = 9.94%) | Table 3, Relative bioavailability F1 with DDI |
+| `cov_lpac182_bl_ic50` | -0.473 | Table 3, IC50 (LPA C18:2 BL), footnote c |
+| `cov_lpac182_bl_imax` | 0.5805 | Table 3, Imax (LPA C18:2 BL), footnote d |
+| `cov_occ2_imax` | -0.36 (83.33%) | Table 3, Imax at occasion 2 of the FIH study, SAD part |
+| `cov_occ3_imax` | -0.4504 (80.97%) | Table 3, Imax at occasion 3 of the FIH study, SAD part |
+| `cov_day14_imax` | 0.2043 (93.72%) | Table 3, Imax at day 14 and later of the FIH study, MAD part |
+| `cov_dis_ipf_ruv` | 0.209 (+23.3% variance) | Table 3, GLPG1690 RUV in patients with IPF |
+| `cov_dis_ipf_ruv_lpaC182` | 0.500 (+64.9% variance) | Table 3, Plasma LPA C18:2 RUV in patients with IPF |
 | `etalcl`, `etalvc` block | 0.294, 0.357, 0.877 | Table 3, BSV variance column (correlation 70.3%) |
 | `etalka` | 0.0194 | Table 3, KA BSV variance |
 | `etalic50` | 0.129 | Table 3, IC50 BSV variance |

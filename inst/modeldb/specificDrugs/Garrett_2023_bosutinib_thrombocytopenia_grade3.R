@@ -82,9 +82,9 @@ Garrett_2023_bosutinib_thrombocytopenia_grade3 <- function() {
 
   ini({
     logit_ref <- -1.5; label("Logit of P(grade > 2 thrombocytopenia) at zero covariates (unitless)") # Table S8 Intercept -1.5 (95% CI -4.4, 1.3); Results equation
-    e_cav_logit <- 0.008; label("Log-odds of grade > 2 thrombocytopenia per ng/mL of Cavg28 (mL/ng)") # Table S8 'Cavg28, ng/mL' 0.008 (0.002, 0.01); Results equation
-    e_plt_base_logit <- -0.06; label("Log-odds of grade > 2 thrombocytopenia per unit increase in log(baseline platelets) (unitless)") # Table S8 'log(BPLTS)' -0.06 (-0.5, 0.4); Results equation
-    e_age_logit <- -0.03; label("Log-odds of grade > 2 thrombocytopenia per year of age (1/year)") # Table S8 'Age, years' -0.03 (printed CI -0.04, 0.007); Results equation
+    cov_cav_logit <- 0.008; label("Log-odds of grade > 2 thrombocytopenia per ng/mL of Cavg28 (mL/ng)") # Table S8 'Cavg28, ng/mL' 0.008 (0.002, 0.01); Results equation
+    cov_plt_base_logit <- -0.06; label("Log-odds of grade > 2 thrombocytopenia per unit increase in log(baseline platelets) (unitless)") # Table S8 'log(BPLTS)' -0.06 (-0.5, 0.4); Results equation
+    cov_age_logit <- -0.03; label("Log-odds of grade > 2 thrombocytopenia per year of age (1/year)") # Table S8 'Age, years' -0.03 (printed CI -0.04, 0.007); Results equation
 
     # Placeholder residual, not from the source: the likelihood is Bernoulli.
     addSd_prob_thrombocytopenia_grade3 <- fixed(0.001); label("Placeholder additive residual SD on prob_thrombocytopenia_grade3; the source likelihood is Bernoulli (fraction)") # not from source; see the vignette Assumptions and deviations
@@ -92,9 +92,9 @@ Garrett_2023_bosutinib_thrombocytopenia_grade3 <- function() {
 
   model({
     logit_thrombocytopenia_grade3 <- logit_ref +
-      e_plt_base_logit * log(PLT_BASE) +
-      e_age_logit * AGE +
-      e_cav_logit * CAV
+      cov_plt_base_logit * log(PLT_BASE) +
+      cov_age_logit * AGE +
+      cov_cav_logit * CAV
     prob_thrombocytopenia_grade3 <- expit(logit_thrombocytopenia_grade3)
     prob_thrombocytopenia_grade3 ~ add(addSd_prob_thrombocytopenia_grade3)
   })

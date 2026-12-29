@@ -59,8 +59,8 @@ The same information is available programmatically via
 | `lq` (Q at 82.9 kg) | 37.9 L/h | ESM Table S1 |
 | `lvp` (V2 at 82.9 kg) | 470 L | ESM Table S1 |
 | `lcmpr` (Kp, milk:plasma) | 1.36 | ESM Table S1; main text 3.4 |
-| `e_wt_cl` (CL, Q) | 0.75 (fixed) | ESM 'PopPK Model Development'; Table S1 footnote |
-| `e_wt_vc` (V1, V2) | 1 (fixed) | ESM 'PopPK Model Development'; Table S1 footnote |
+| `cov_wt_cl` (CL, Q) | 0.75 (fixed) | ESM 'PopPK Model Development'; Table S1 footnote |
+| `cov_wt_vc` (V1, V2) | 1 (fixed) | ESM 'PopPK Model Development'; Table S1 footnote |
 | Reference weight | 82.9 kg | ESM Table S1 footnote; Table 1 median |
 | `etalcl` variance | 0.0435 (21.1% CV) | ESM Table S1; ESM 'Final PopPK Model' |
 | `etalcl`/`etalvc` covariance | 0.106 | ESM Table S1 |

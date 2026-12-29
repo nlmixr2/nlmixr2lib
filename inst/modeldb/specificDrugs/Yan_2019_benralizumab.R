@@ -55,7 +55,7 @@ Yan_2019_benralizumab <- function() {
         "Discussion state the same effect as a percentage -- 'the presence of ADAs increased",
         "benralizumab CL by 124%' -- which fixes 2.24 as the back-transformed exp(theta) factor of",
         "the categorical fractional-change model in Methods 2.5.6 Eq. 4, not as a fitted log-scale",
-        "coefficient. It is encoded below as e_ada_cl = log(2.24). Adding ADA status to the model",
+        "coefficient. It is encoded below as cov_ada_cl = log(2.24). Adding ADA status to the model",
         "gave a >4000-unit drop in objective function (Yan 2019 Results 3.3 and Table 4, Model 7),",
         "making it the single most influential covariate in the analysis. ADA status was assessed at",
         "each predesignated sampling visit and is therefore time-varying in the source dataset;",
@@ -439,15 +439,15 @@ Yan_2019_benralizumab <- function() {
     # Covariate effects. Continuous covariates enter as (COV/REF)^beta and
     # categorical covariates as exp(beta * indicator), per Yan 2019 Eqs. 3 and
     # 4 (Methods 2.5.6). Table 5 prints the categorical effect already
-    # back-transformed as a fraction, so e_ada_cl is written as log(2.24).
+    # back-transformed as a fraction, so cov_ada_cl is written as log(2.24).
     # ------------------------------------------------------------------------
-    e_wt_cl <- 0.807
+    cov_wt_cl <- 0.807
     label("Power exponent of WT/70 on CL (unitless)") # Yan 2019 Table 5, 'Body weight on CL, power' = 0.807 (90% CI 0.751-0.864)
-    e_wt_vc <- 0.803
+    cov_wt_vc <- 0.803
     label("Power exponent of WT/70 on Vc (unitless)") # Yan 2019 Table 5, 'Body weight on Vc, power' = 0.803 (90% CI 0.627-0.979)
-    e_wt_vp <- 0.528
+    cov_wt_vp <- 0.528
     label("Power exponent of WT/70 on Vp (unitless)") # Yan 2019 Table 5, 'Body weight on Vp, power' = 0.528 (90% CI 0.351-0.706)
-    e_ada_cl <- log(2.24)
+    cov_ada_cl <- log(2.24)
     label("Log-scale effect of ADA positivity on CL; 2.24-fold, i.e. +124%, on CL (unitless)") # Yan 2019 Table 5, 'ADAs on CL, fraction' = 2.24 (90% CI 2.18-2.3); abstract '+124%'
 
     # ------------------------------------------------------------------------
@@ -503,10 +503,10 @@ Yan_2019_benralizumab <- function() {
     # model carried one, but Table 5 reports the final exponent as 0 with no
     # confidence interval.
     cl <- exp(lcl + etalcl) *
-      (WT / 70)^e_wt_cl *
-      exp(e_ada_cl * ADA_POS)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+      (WT / 70)^cov_wt_cl *
+      exp(cov_ada_cl * ADA_POS)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
     q <- exp(lq + etalq)
     ka <- exp(lka + etalka)
 

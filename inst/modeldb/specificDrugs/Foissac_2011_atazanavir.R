@@ -43,7 +43,7 @@ Foissac_2011_atazanavir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (boosted atazanavir/ritonavir; the cohort's most common regimen)",
-      notes = "1 = subject receives low-dose ritonavir (typically 100 mg q.d.) as a pharmacokinetic booster of atazanavir; 0 = unboosted ATV. The Foissac 2011 cohort included 39 ATV/r-treated children and 9 ATV-only-treated children (3 subjects received both regimens successively). The typical CL/F reported in Table 2 (7.1 L/h at 70 kg) is the RTV-positive reference, so the model uses the polarity-flipped indicator (1 - CONMED_RTV) to apply the theta_NO_RTV effect of +0.80 only when ritonavir is absent: CL/F = exp(lcl) * (1 + e_no_rtv_cl * (1 - CONMED_RTV)) * (WT/70)^0.75. Without RTV, CL/F is multiplied by 1.80 (giving 12.8 L/h at 70 kg per Table 2 footnote).",
+      notes = "1 = subject receives low-dose ritonavir (typically 100 mg q.d.) as a pharmacokinetic booster of atazanavir; 0 = unboosted ATV. The Foissac 2011 cohort included 39 ATV/r-treated children and 9 ATV-only-treated children (3 subjects received both regimens successively). The typical CL/F reported in Table 2 (7.1 L/h at 70 kg) is the RTV-positive reference, so the model uses the polarity-flipped indicator (1 - CONMED_RTV) to apply the theta_NO_RTV effect of +0.80 only when ritonavir is absent: CL/F = exp(lcl) * (1 + cov_no_rtv_cl * (1 - CONMED_RTV)) * (WT/70)^0.75. Without RTV, CL/F is multiplied by 1.80 (giving 12.8 L/h at 70 kg per Table 2 footnote).",
       source_name = "RTV"
     ),
     CONMED_TDF = list(
@@ -51,7 +51,7 @@ Foissac_2011_atazanavir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant TDF)",
-      notes = "1 = subject receives concomitant TDF (typically 300 mg q.d.) as part of the NRTI backbone of the antiretroviral regimen; 0 = no TDF. 21 of the 39 ATV/r-treated children also received TDF (Foissac 2011 Results, Demographic data). TDF increases ATV/r apparent oral clearance by 25%: CL/F = exp(lcl) * (1 + e_tdf_cl * CONMED_TDF) * (WT/70)^0.75. With TDF (and RTV), CL/F is multiplied by 1.25 (giving 8.9 L/h at 70 kg per Table 2 footnote).",
+      notes = "1 = subject receives concomitant TDF (typically 300 mg q.d.) as part of the NRTI backbone of the antiretroviral regimen; 0 = no TDF. 21 of the 39 ATV/r-treated children also received TDF (Foissac 2011 Results, Demographic data). TDF increases ATV/r apparent oral clearance by 25%: CL/F = exp(lcl) * (1 + cov_tdf_cl * CONMED_TDF) * (WT/70)^0.75. With TDF (and RTV), CL/F is multiplied by 1.25 (giving 8.9 L/h at 70 kg per Table 2 footnote).",
       source_name = "TDF"
     )
   )
@@ -117,17 +117,17 @@ Foissac_2011_atazanavir <- function() {
     # 0.75 for clearance and 1 for volume of distribution'. Held FIXED at
     # those theoretical values rather than estimated.
     # ===================================================================
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)") # Methods: PWR = 0.75 for CL (allometric theory)
-    e_wt_vc  <- fixed(1);    label("Allometric exponent on V/F (unitless)") # Methods: PWR = 1    for V  (allometric theory)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)") # Methods: PWR = 0.75 for CL (allometric theory)
+    cov_wt_vc  <- fixed(1);    label("Allometric exponent on V/F (unitless)") # Methods: PWR = 1    for V  (allometric theory)
 
     # ===================================================================
     # Covariate effects on CL/F (linear-deviation form per Table 2 footnote)
-    #   CL/F = exp(lcl) * (1 + e_no_rtv_cl * (1 - CONMED_RTV))
-    #                   * (1 + e_tdf_cl    * CONMED_TDF)
+    #   CL/F = exp(lcl) * (1 + cov_no_rtv_cl * (1 - CONMED_RTV))
+    #                   * (1 + cov_tdf_cl    * CONMED_TDF)
     #                   * (WT/70)^0.75
     # ===================================================================
-    e_no_rtv_cl <- 0.80; label("CL/F fractional change when ritonavir is absent (unitless)") # Table 2: theta_NO_RTV (CL/F) = 0.80, RSE 24%
-    e_tdf_cl    <- 0.25; label("CL/F fractional change when TDF is co-administered (unitless)") # Table 2: theta_TDF (CL/F) = 0.25, RSE 37%
+    cov_no_rtv_cl <- 0.80; label("CL/F fractional change when ritonavir is absent (unitless)") # Table 2: theta_NO_RTV (CL/F) = 0.80, RSE 24%
+    cov_tdf_cl    <- 0.25; label("CL/F fractional change when TDF is co-administered (unitless)") # Table 2: theta_TDF (CL/F) = 0.25, RSE 37%
 
     # ===================================================================
     # Between-subject variability. The paper reports BSV expressed as the
@@ -149,10 +149,10 @@ Foissac_2011_atazanavir <- function() {
     # Individual structural parameters with allometric body-weight scaling
     # and the two co-medication effects on CL/F (Table 2 footnote).
     cl <- exp(lcl + etalcl) *
-          (1 + e_no_rtv_cl * (1 - CONMED_RTV)) *
-          (1 + e_tdf_cl    * CONMED_TDF) *
-          (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+          (1 + cov_no_rtv_cl * (1 - CONMED_RTV)) *
+          (1 + cov_tdf_cl    * CONMED_TDF) *
+          (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka)
 
     # Micro-constant

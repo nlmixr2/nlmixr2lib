@@ -73,9 +73,9 @@ tibble::tribble(
   "V3/F (`lvp`)",                "254 L",                                        "Brochot 2015 Table 3",
   "KA (`lka`)",                  "0.528 1/h",                                    "Brochot 2015 Table 3",
   "Frel (`lfdepot`, fixed)",     "1.18 (log = 0.1655)",                          "Brochot 2015 Table 3; NONMEM $THETA(8) FIX",
-  "WT exponent on CL (`e_wt_cl`)","0.504",                                       "Brochot 2015 Table 3, 'Influence of WT on CL/F'",
-  "WT exponent on V2 (`e_wt_vc`)","0.774",                                       "Brochot 2015 Table 3, 'Influence of WT on V2/F'",
-  "KAFF (`e_aag_cl`, fixed)",    "0.0304 dL/mg = 3.04 L/g",                      "Brochot 2015 Table 3 (unit converted for canonical AAG in g/L)",
+  "WT exponent on CL (`cov_wt_cl`)","0.504",                                       "Brochot 2015 Table 3, 'Influence of WT on CL/F'",
+  "WT exponent on V2 (`cov_wt_vc`)","0.774",                                       "Brochot 2015 Table 3, 'Influence of WT on V2/F'",
+  "KAFF (`cov_aag_cl`, fixed)",    "0.0304 dL/mg = 3.04 L/g",                      "Brochot 2015 Table 3 (unit converted for canonical AAG in g/L)",
   "IIV CLint/F (`etalcl`)",      "28% CV (OMEGA = 0.0784)",                      "Brochot 2015 Table 3 IIV column",
   "IIV Q/F (`etalq`)",           "64% CV (OMEGA = 0.4096)",                      "Brochot 2015 Table 3 IIV column",
   "IIV KA (`etalka`)",           "50% CV (OMEGA = 0.25)",                        "Brochot 2015 Table 3 IIV column",
@@ -83,7 +83,7 @@ tibble::tribble(
   "d/dt(depot)",                  "-ka * depot",                                 "Two-compartment first-order absorption (paper Methods, 'Model')",
   "d/dt(central)",                "ka*depot - (cl+q)/vc*central + q/vp*peripheral1", "Two-compartment structure (paper Methods, 'Model')",
   "d/dt(peripheral1)",            "q/vc*central - q/vp*peripheral1",             "Two-compartment structure",
-  "CL/F individual equation",     "CLint/(1+e_aag_cl*AAG) * (WT/70)^0.504 * exp(eta)", "Brochot 2015 Equation 2 (with Frel applied as F(depot))",
+  "CL/F individual equation",     "CLint/(1+cov_aag_cl*AAG) * (WT/70)^0.504 * exp(eta)", "Brochot 2015 Equation 2 (with Frel applied as F(depot))",
   "V2/F individual equation",     "V2 * (WT/70)^0.774",                          "Brochot 2015 Equation 3 (with Frel applied as F(depot))",
   "Bioavailability",              "F(depot) = 1.18",                             "NONMEM supplement $PK F1 = THETA(8) = 1.18"
 ) |>
@@ -333,7 +333,7 @@ nca_summary_wide |>
   these values.
 - **AAG unit conversion.** The paper reports AAG in mg/dL and KAFF = 0.0304 dL/mg. The
   packaged model uses the canonical AAG covariate in g/L (100 mg/dL = 1 g/L), so KAFF
-  is converted to `e_aag_cl = 3.04 L/g`. Numerically the two encodings produce identical
+  is converted to `cov_aag_cl = 3.04 L/g`. Numerically the two encodings produce identical
   1 / (1 + KAFF * AAG) values.
 - **Frel encoding.** Brochot 2015 Equation 2 writes CL/Fi = (structural terms) / Frel;
   the supplement NONMEM control stream places `F1 = THETA(8) = 1.18` as bioavailability

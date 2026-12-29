@@ -66,8 +66,8 @@ mg/h; Km and concentrations in ug/mL (= mg/L).
 | `lvp` (V2)                                      | `log(1.84)` L               | Table 3 V2 = 1.84 L (RSE 9.0%) |
 | `lvmax` (Vmax)                                  | `log(0.456)` mg/h           | Table 3 Vmax = 0.456 mg/h (RSE 13.7%) |
 | `lkm` (Km)                                      | `log(4.0)` ug/mL            | Table 3 Km = 4.0 mg/L = 4.0 ug/mL (RSE 29.8%) |
-| `e_wt_vc` (linear coef on V1)                   | `0.0044` per kg             | Table 3 V1_WT = +0.44% per kg (RSE 35.2%) |
-| `e_wt_cl` (linear coef on CLL)                  | `0.0087` per kg             | Table 3 CLL_WT = +0.87% per kg (RSE 28.2%) |
+| `cov_wt_vc` (linear coef on V1)                   | `0.0044` per kg             | Table 3 V1_WT = +0.44% per kg (RSE 35.2%) |
+| `cov_wt_cl` (linear coef on CLL)                  | `0.0087` per kg             | Table 3 CLL_WT = +0.87% per kg (RSE 28.2%) |
 | `var(etalcl)`                                   | `log(1 + 0.240^2) = 0.05600`| Table 3 IIV CLL = 24.0% CV (RSE 20.5%) |
 | `var(etalvc)`                                   | `log(1 + 0.219^2) = 0.04685`| Table 3 IIV V1 = 21.9% CV (RSE 20.3%) |
 | `var(etalvp)`                                   | `log(1 + 0.616^2) = 0.32169`| Table 3 IIV V2 = 61.6% CV (RSE 27.6%) |

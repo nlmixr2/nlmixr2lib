@@ -192,9 +192,9 @@ Courlet_2023_cabamiquine <- function() {
     lmtime <- log(25.05);         label("Depot emptying time MTIME, onset of the recycling release (h)")          # Suppl. Material 1 row 'Depot emptying time (h) = 25.05 (RSE 13.0%)'
     lfdepot <- fixed(log(1));     label("Reference relative oral bioavailability F (fraction)")                   # Apparent-parameter anchor; Suppl. Material 1 reports IIV on F but no typical value
 
-    e_wt_cl   <- fixed(0.75); label("Allometric exponent on CL/F, Q2/F and Q3/F with body weight (unitless)")     # Suppl. Material 1 rows 'Weight on CL/F = 0.75 Fixed', 'Weight on Q2/F = 0.75 Fixed', 'Weight on Q3/F = 0.75 Fixed'
-    e_wt_vc   <- fixed(1);    label("Allometric exponent on V2/F, V3/F and V4/F with body weight (unitless)")     # Suppl. Material 1 rows 'Weight on V2/F = 1 Fixed', 'Weight on V3/F = 1 Fixed', 'Weight on V4/F = 1 Fixed'
-    e_dose_vc <- -0.50;       label("Power exponent of administered dose on V2/F (unitless)")                     # Suppl. Material 1 row 'Dose on V2/F = -0.50 (RSE 5.18%)' (the main text quotes -0.530; see vignette Errata)
+    cov_wt_cl   <- fixed(0.75); label("Allometric exponent on CL/F, Q2/F and Q3/F with body weight (unitless)")     # Suppl. Material 1 rows 'Weight on CL/F = 0.75 Fixed', 'Weight on Q2/F = 0.75 Fixed', 'Weight on Q3/F = 0.75 Fixed'
+    cov_wt_vc   <- fixed(1);    label("Allometric exponent on V2/F, V3/F and V4/F with body weight (unitless)")     # Suppl. Material 1 rows 'Weight on V2/F = 1 Fixed', 'Weight on V3/F = 1 Fixed', 'Weight on V4/F = 1 Fixed'
+    cov_dose_vc <- -0.50;       label("Power exponent of administered dose on V2/F (unitless)")                     # Suppl. Material 1 row 'Dose on V2/F = -0.50 (RSE 5.18%)' (the main text quotes -0.530; see vignette Errata)
 
     # =========================================================================
     # PD layer -- blood stage. Values are Courlet 2023 Table 1 ("Parameter
@@ -208,7 +208,7 @@ Courlet_2023_cabamiquine <- function() {
     lhill   <- fixed(log(19));    label("Hill coefficient gamma of the killing sigmoid (unitless)")               # Table 1 row 'Hill coefficient (gamma) a = 19' (footnote a; Methods: 'The Hill coefficient was fixed to a value obtained during previous analyses (12)')
     lkt     <- fixed(log(0.030)); label("Killing-onset delay rate constant kt; ln(2)/kt = 23.1 h (1/h)")          # Table 1 row 'Delay rate constant (k t /h) a = 0.030' (footnote a; Results: 'an inverse-exponential model with a typical half-life of 23.1 h before maximal killing')
     lec50   <- log(7.60);         label("Blood-stage EC50 in the IBSM population, EC50,b,IBSM (ng/mL)")           # Table 1 row 'EC 50,b,IBSM (ng/mL) = 7.60 (RSE 10.2%)'
-    e_spzch_ec50 <- 0.83;         label("Fractional reduction of the blood-stage EC50 in the SpzCh population (unitless)") # Table 1 footnote c: 'EC50,b,SpzCh = EC50,b,IBSM x (1 - theta x SpzCh) ... The effect parameter (i.e., theta) was estimated to be 0.83 with RSE 0.4%.' Check: 7.60 * (1 - 0.83) = 1.29 = the tabulated EC50,b,SpzCh
+    cov_spzch_ec50 <- 0.83;         label("Fractional reduction of the blood-stage EC50 in the SpzCh population (unitless)") # Table 1 footnote c: 'EC50,b,SpzCh = EC50,b,IBSM x (1 - theta x SpzCh) ... The effect parameter (i.e., theta) was estimated to be 0.83 with RSE 0.4%.' Check: 7.60 * (1 - 0.83) = 1.29 = the tabulated EC50,b,SpzCh
 
     # =========================================================================
     # PD layer -- liver stage. Table 1 footnote b marks the parameters that
@@ -273,13 +273,13 @@ Courlet_2023_cabamiquine <- function() {
     # 1. Individual PK parameters (see Courlet_2023_cabamiquine_pk.R for the
     #    standalone PK model and its documentation).
     # =========================================================================
-    allcl <- (WT / 70)^e_wt_cl
-    allv  <- (WT / 70)^e_wt_vc
+    allcl <- (WT / 70)^cov_wt_cl
+    allv  <- (WT / 70)^cov_wt_vc
 
     cl  <- exp(lcl + etalcl) * allcl
     q   <- exp(lq)           * allcl
     q2  <- exp(lq2)          * allcl
-    vc  <- exp(lvc + etalvc) * allv * DOSE_CABAMIQUINE_MG^e_dose_vc
+    vc  <- exp(lvc + etalvc) * allv * DOSE_CABAMIQUINE_MG^cov_dose_vc
     vp  <- exp(lvp)          * allv
     vp2 <- exp(lvp2)         * allv
 
@@ -329,7 +329,7 @@ Courlet_2023_cabamiquine <- function() {
     inoculum    <- exp(linoculum)
     v_blood      <- exp(lv_blood)
 
-    ec50 <- exp(lec50 + etalec50) * (1 - e_spzch_ec50 * STUDY_SPZCH)
+    ec50 <- exp(lec50 + etalec50) * (1 - cov_spzch_ec50 * STUDY_SPZCH)
 
     # =========================================================================
     # 3. PK input. Explicit Savic 2007 transit density (the rxode2 transit()

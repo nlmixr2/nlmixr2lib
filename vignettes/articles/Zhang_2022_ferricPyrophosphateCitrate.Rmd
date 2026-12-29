@@ -80,21 +80,21 @@ table collects them.
 | all | IIV `P_i = P_TV * exp(eta_i)` | n/a | Methods Eq. 1 |
 | M1 | `lcl` | log(0.477 L/h) | Table 2, M1 CL |
 | M1 | `lvc` | log(3.62 L) | Table 2, M1 Vd |
-| M1 | `e_lbm_vc` | 3.26 | Table 2, M1 'LBM on Vd'; footnote a `(LBM/55.24)^3.26` |
-| M1 | `e_iron_bl_vc` | 0.000771 per ng/mL | Table 2, M1 'Fe.av on Vd (x10^-4)' 7.71; footnote a `1 + 0.000771 x (Fe.av - 1110)` |
-| M1 | `e_sexf_vc` | 1.80 | Table 2, M1 'theta sex on Vd'; footnote a `COVfemale = 1 + theta = 2.8` |
+| M1 | `cov_lbm_vc` | 3.26 | Table 2, M1 'LBM on Vd'; footnote a `(LBM/55.24)^3.26` |
+| M1 | `cov_iron_bl_vc` | 0.000771 per ng/mL | Table 2, M1 'Fe.av on Vd (x10^-4)' 7.71; footnote a `1 + 0.000771 x (Fe.av - 1110)` |
+| M1 | `cov_sexf_vc` | 1.80 | Table 2, M1 'theta sex on Vd'; footnote a `COVfemale = 1 + theta = 2.8` |
 | M1 | `etalcl`, `etalvc` | 0.428^2, 0.338^2 | Table 2, M1 omega1 42.8%, omega2 33.8% |
 | M1 | `addSd` | 174 ng/mL | Table 2, M1 sigma (add) |
 | M2 | `lcl` | log(0.982 L/h) | Table 2, M2 CL/F |
 | M2 | `lvc` | log(3.32 L) | Table 2, M2 Vd/F |
-| M2 | `e_iron_bl_cl` | -0.000728 per ng/mL | Table 2, M2 'Fe baseline on CL/F (x10^-4)' -7.28; footnote b `1 - 0.000728 x (Fe baseline - 642.00)` |
-| M2 | `e_lbm_vc` | 0.726 | Table 2, M2 'LBM on Vd/F'; footnote b `(LBM/56.28)^0.726` |
+| M2 | `cov_iron_bl_cl` | -0.000728 per ng/mL | Table 2, M2 'Fe baseline on CL/F (x10^-4)' -7.28; footnote b `1 - 0.000728 x (Fe baseline - 642.00)` |
+| M2 | `cov_lbm_vc` | 0.726 | Table 2, M2 'LBM on Vd/F'; footnote b `(LBM/56.28)^0.726` |
 | M2 | `etalcl`, `etalvc` | 0.415^2, 0.181^2 | Table 2, M2 omega1 41.5%, omega2 18.1% |
 | M2 | `propSd`, `addSd` | 0.236, 0.0220 ng/mL (fixed) | Table 2, M2 sigma1, sigma2 |
 | M3 | `lcl` | log(1.02 L/h) | Table 2, M3 CL/F |
 | M3 | `lvc` | log(3.57 L) | Table 2, M3 Vd/F |
-| M3 | `e_iron_bl_cl` | -0.000702 per ng/mL | Table 2, M3 'Fe baseline on CL/F (x10^-4)' -7.02; footnote c `1 - 0.000702 x (Fe baseline - 660.80)` |
-| M3 | `e_lbm_vc` | 1.14 | Table 2, M3 'LBM on Vd/F'; footnote c `(LBM/55.85)^1.14` |
+| M3 | `cov_iron_bl_cl` | -0.000702 per ng/mL | Table 2, M3 'Fe baseline on CL/F (x10^-4)' -7.02; footnote c `1 - 0.000702 x (Fe baseline - 660.80)` |
+| M3 | `cov_lbm_vc` | 1.14 | Table 2, M3 'LBM on Vd/F'; footnote c `(LBM/55.85)^1.14` |
 | M3 | `etalcl`, `etalvc` | 0.366^2, 0.210^2 | Table 2, M3 omega1 36.6%, omega2 21.0% |
 | M3 | `propSd`, `addSd` | 0.271, 0.0710 ng/mL (fixed) | Table 2, M3 sigma1, sigma2 |
 | M2, M3 | Combined error `Y = F(1 + eps1) + eps2` | n/a | Methods Eq. 4; Results |

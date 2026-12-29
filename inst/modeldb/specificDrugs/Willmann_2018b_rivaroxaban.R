@@ -67,7 +67,7 @@ Willmann_2018b_rivaroxaban <- function() {
 
     # Formulation effect on ka: log-shift for undiluted suspension relative to
     # the tablet / diluted-suspension reference.
-    e_undilsusp_ka <- log(0.208 / 0.717);  label("Log-ratio shift on ka for undiluted oral suspension (unitless)")  # Willmann 2018 Table 1: ka(undiluted suspension) = 0.208 1/h, RSE 15.4%; log-shift = log(0.208/0.717) = -1.238
+    cov_undilsusp_ka <- log(0.208 / 0.717);  label("Log-ratio shift on ka for undiluted oral suspension (unitless)")  # Willmann 2018 Table 1: ka(undiluted suspension) = 0.208 1/h, RSE 15.4%; log-shift = log(0.208/0.717) = -1.238
 
     # Relative bioavailability shift for the 20 mg-equivalent dose vs the
     # 10 mg-equivalent reference (which has F1 = 1 by definition in the paper).
@@ -78,8 +78,8 @@ Willmann_2018b_rivaroxaban <- function() {
     # Results paragraph ("the scaling exponent of V with body weight was
     # estimated to be not significantly different from 1; therefore, it was
     # fixed to 1, consistent with the allometric theory").
-    e_wt_cl <- 0.323;         label("Allometric exponent on CL with body weight (unitless)")  # Willmann 2018 Table 1: CL exponent = 0.323, RSE 27.1%
-    e_wt_vc <- fixed(1.0);    label("Allometric exponent on central V with body weight (unitless)")  # Willmann 2018 Table 1: V exponent fixed at 1, consistent with allometric theory
+    cov_wt_cl <- 0.323;         label("Allometric exponent on CL with body weight (unitless)")  # Willmann 2018 Table 1: CL exponent = 0.323, RSE 27.1%
+    cov_wt_vc <- fixed(1.0);    label("Allometric exponent on central V with body weight (unitless)")  # Willmann 2018 Table 1: V exponent fixed at 1, consistent with allometric theory
 
     # IIV - Willmann 2018 reports CV% (Table 1 footer "b"; exponential IIV
     # model per Methods "exponential inter-individual variability (IIV)").
@@ -103,7 +103,7 @@ Willmann_2018b_rivaroxaban <- function() {
 
     # Absorption rate constant: tablet / diluted-suspension typical value,
     # log-shifted for the undiluted-suspension arm.
-    ka <- exp(lka + etalka + e_undilsusp_ka * FORM_UNDIL_SUSP)
+    ka <- exp(lka + etalka + cov_undilsusp_ka * FORM_UNDIL_SUSP)
 
     # Individual PK parameters with allometric scaling on CL and central V
     # (Willmann 2018 Methods "Development of a first PopPK model in
@@ -111,8 +111,8 @@ Willmann_2018b_rivaroxaban <- function() {
     # weight relative to a body weight of 70 kg"; "Scaling of Vp and Q with
     # body weight did not improve the fit and led to implausibly large
     # values of Vp").
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl
-    vc <- exp(lvc) * (WT / ref_wt)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl
+    vc <- exp(lvc) * (WT / ref_wt)^cov_wt_vc
     q  <- exp(lq)
     vp <- exp(lvp)
 

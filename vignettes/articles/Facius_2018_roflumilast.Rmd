@@ -117,18 +117,18 @@ REACT and OPTIMIZE data (combined dataset)") unless noted.
 | `lvp_noxide` (N-oxide peripheral V6)          | log(12.4 L) FIXED   | Online Resource Table S2 "V6 (L)" |
 | `lf5`        (N-oxide pre-systemic relative bioavailability) | log(0.0649) FIXED | Online Resource Table S2 "F5 (-)" |
 | `lratio_ka`  (KAm / KAp)                       | log(0.635) FIXED    | Online Resource Table S2 "RatioKAm/KAp" |
-| `e_pat_ka`        (Phase II-III on KA)        | -0.733 (SE 1.73 percent points)  | Online Resource Table S2 "Effect on KA (%)" |
-| `e_pat_cl`        (Phase II-III on CLp)       | -0.552 (SE 1.08 percent points)  | Online Resource Table S2 "Effect on CLp (%)" |
-| `e_pat_cl_noxide` (Phase II-III on CLm)       | -0.244 (SE 1.46 percent points)  | Online Resource Table S2 "Effect on CLm (%)" |
-| `e_pat_vc_noxide` (Phase II-III on V3)        | -0.207 (SE 8.47 percent points)  | Online Resource Table S2 "Effect on V3 (%)" |
+| `cov_pat_ka`        (Phase II-III on KA)        | -0.733 (SE 1.73 percent points)  | Online Resource Table S2 "Effect on KA (%)" |
+| `cov_pat_cl`        (Phase II-III on CLp)       | -0.552 (SE 1.08 percent points)  | Online Resource Table S2 "Effect on CLp (%)" |
+| `cov_pat_cl_noxide` (Phase II-III on CLm)       | -0.244 (SE 1.46 percent points)  | Online Resource Table S2 "Effect on CLm (%)" |
+| `cov_pat_vc_noxide` (Phase II-III on V3)        | -0.207 (SE 8.47 percent points)  | Online Resource Table S2 "Effect on V3 (%)" |
 | Box-Cox shape lambda on CLp / CLm etas        | 0.704 (SE 0.0651) | Online Resource Table S2 (documented; not encoded -- see Errata) |
 | `allov`            (WT allometric power on all volumes)  | 1.22  (SE 0.121)  | Online Resource Table S2 "WT on all volume terms" |
-| `e_smk_cl`         (smoke linear on CLp)      | 0.151 (SE 0.0372) | Online Resource Table S2 "Smok on CLp" |
-| `e_wt_cl_noxide`   (WT power on CLm)          | 0.273 (SE 0.0406) | Online Resource Table S2 "WT on CLm" |
-| `e_smk_cl_noxide`  (smoke linear on CLm)      | 0.151 (SE 0.0253) | Online Resource Table S2 "Smok on CLm" |
-| `e_age_cl`         (AGE power on CLp)         | -0.611 (SE 0.138) | Online Resource Table S2 "AGE on CLp" |
-| `e_age_cl_noxide`  (AGE power on CLm)         | -0.531 (SE 0.0829)| Online Resource Table S2 "AGE on CLm" |
-| `e_sex_m_cl_noxide`(male linear on CLm)       | -0.112 (SE 0.0186)| Online Resource Table S2 "Sex on CLm" |
+| `cov_smk_cl`         (smoke linear on CLp)      | 0.151 (SE 0.0372) | Online Resource Table S2 "Smok on CLp" |
+| `cov_wt_cl_noxide`   (WT power on CLm)          | 0.273 (SE 0.0406) | Online Resource Table S2 "WT on CLm" |
+| `cov_smk_cl_noxide`  (smoke linear on CLm)      | 0.151 (SE 0.0253) | Online Resource Table S2 "Smok on CLm" |
+| `cov_age_cl`         (AGE power on CLp)         | -0.611 (SE 0.138) | Online Resource Table S2 "AGE on CLp" |
+| `cov_age_cl_noxide`  (AGE power on CLm)         | -0.531 (SE 0.0829)| Online Resource Table S2 "AGE on CLm" |
+| `cov_sex_m_cl_noxide`(male linear on CLm)       | -0.112 (SE 0.0186)| Online Resource Table S2 "Sex on CLm" |
 | IIV omega^2(CLp)                              | 0.227 (CV 50.5%)  | Online Resource Table S2 Random effects |
 | IIV omega^2(CLm)                              | 0.273 (CV 56.0%)  | Online Resource Table S2 Random effects |
 | IIV cov(CLp, CLm)                              | 0.163             | Online Resource Table S2 Random effects |

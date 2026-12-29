@@ -73,18 +73,18 @@ Li_2025_patritumabDeruxtecan_discontinuation <- function() {
     # Least-squares fit of 1 - (1 - h)^(182.625 / 21) to the Table 4
     # population-simulated 6-month rates 4.7 / 7.4 / 9.0 / 10 % at
     # 3.2 / 4.8 / 5.6 / 6.4 mg/kg Q3W, with h = expit(logit_ref +
-    # e_cav_logit * log(dose / 5.6)) (fitted 4.8 / 7.4 / 8.8 / 10.1).
+    # cov_cav_logit * log(dose / 5.6)) (fitted 4.8 / 7.4 / 8.8 / 10.1).
     # Hold-out: the up-titration regimen predicts 9.2 % against the printed
     # 9.3 (6.4, 13).
     logit_ref <- -4.5444; label("Logit of the per-cycle treatment-discontinuation hazard at the reference DXd Cavg (unitless)") # back-solved from Table 4 discontinuation row; h = 0.0105 per cycle at 2.1 ng/mL
-    e_cav_logit <- 1.1383; label("Change in the per-cycle hazard logit per unit natural log of the cycle DXd Cavg (unitless)") # back-solved from Table 4 discontinuation row 4.7/7.4/9.0/10 across 3.2-6.4 mg/kg
+    cov_cav_logit <- 1.1383; label("Change in the per-cycle hazard logit per unit natural log of the cycle DXd Cavg (unitless)") # back-solved from Table 4 discontinuation row 4.7/7.4/9.0/10 across 3.2-6.4 mg/kg
 
     addSd_prob_treatment_discontinuation <- fixed(0.001); label("Placeholder additive residual SD on the cumulative event probability (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
     # 2.1 ng/mL: Table S5 median Cycle 1 DXd Cavg at 5.6 mg/kg Q3W.
-    logit_haz_cycle <- logit_ref + e_cav_logit * log(CAV / 2.1)
+    logit_haz_cycle <- logit_ref + cov_cav_logit * log(CAV / 2.1)
     haz_cycle <- expit(logit_haz_cycle)
     # Discrete per-cycle hazard spread evenly over the 21-day Q3W cycle, so
     # each whole cycle multiplies survival by exactly (1 - haz_cycle).

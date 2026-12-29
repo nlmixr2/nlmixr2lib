@@ -62,9 +62,9 @@ collects them.
 | `lvc` (V/F per kg) | 1.40 L/kg | Table III theta1 |
 | `lcl` (CL/F per kg, reference child) | 0.0283 L/kg/h | Table III theta2; Discussion ('Average CL/F for children >2 years old was 0.0283 L/kg/h') |
 | `lka` (absorption rate constant) | 2.66 1/h | Table III theta3 |
-| `e_conmed_rifabutin_cl` | 0.496 (49.6% increase) | Table III theta4 and footnote |
-| `e_race_black_cl` | 0.386 (38.6% increase) | Table III theta5 and footnote |
-| `e_age_lt2_cl` | 0.380 (38.0% increase, AGE < 2 years) | Table III theta6 and footnote; Results (categorical age retained) |
+| `cov_conmed_rifabutin_cl` | 0.496 (49.6% increase) | Table III theta4 and footnote |
+| `cov_race_black_cl` | 0.386 (38.6% increase) | Table III theta5 and footnote |
+| `cov_age_lt2_cl` | 0.380 (38.0% increase, AGE < 2 years) | Table III theta6 and footnote; Results (categorical age retained) |
 | Covariate combination on CL/F | product of the three `(1 + theta)` factors | not printed; see Assumptions and deviations |
 | `etalcl` | 0.493^2 = 0.2430 | Table III CL/F interpatient variability 49.3 %CV |
 | `etalvc` | 0.298^2 = 0.0888 | Table III V/F interpatient variability 29.8 %CV |
@@ -88,11 +88,11 @@ factors <- tidyr::expand_grid(
   age_lt2 = 0:1
 ) |>
   mutate(
-    multiplicative = (1 + th[["e_conmed_rifabutin_cl"]] * CONMED_RIFABUTIN) *
-      (1 + th[["e_race_black_cl"]] * RACE_BLACK) *
-      (1 + th[["e_age_lt2_cl"]] * age_lt2),
-    additive = 1 + th[["e_conmed_rifabutin_cl"]] * CONMED_RIFABUTIN +
-      th[["e_race_black_cl"]] * RACE_BLACK + th[["e_age_lt2_cl"]] * age_lt2,
+    multiplicative = (1 + th[["cov_conmed_rifabutin_cl"]] * CONMED_RIFABUTIN) *
+      (1 + th[["cov_race_black_cl"]] * RACE_BLACK) *
+      (1 + th[["cov_age_lt2_cl"]] * age_lt2),
+    additive = 1 + th[["cov_conmed_rifabutin_cl"]] * CONMED_RIFABUTIN +
+      th[["cov_race_black_cl"]] * RACE_BLACK + th[["cov_age_lt2_cl"]] * age_lt2,
     cl_per_kg = cl_ref * multiplicative
   )
 

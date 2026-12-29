@@ -32,7 +32,7 @@ notes: 'This is the library-wide convention for proportional-odds models; the nu
   values differenced into increments, and the source trace should say so. The between-subject
   eta of such a model usually enters the linear predictor once and is shared by every
   threshold, so it is `etalogite0`; a drug or covariate term enters the same linear
-  predictor, conventionally as `e_<predictor>_<endpoint>`. The model''s per-grade
+  predictor, conventionally as `cov_<predictor>_<endpoint>`. The model''s per-grade
   probabilities `p0 = P(Y <= 0)`, `p<m> = P(Y <= m) - P(Y <= m-1)` feed the rxode2
   ordinal endpoint `<score> ~ c(p0, p1, ..., p<K-1>)`, whose simulated category `k`
   is grade `k - 1`; use this unnamed form, because the named form `c(p0 = 0, ...)`

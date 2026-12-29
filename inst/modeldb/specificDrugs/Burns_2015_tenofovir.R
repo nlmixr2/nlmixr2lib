@@ -64,7 +64,7 @@ Burns_2015_tenofovir <- function() {
         "Vc from 24.28% to 19.3% CV. Cohort weight mean 79.6 kg, range 43-145 kg",
         "(Supplementary Table S1); over that range Vc/F spans about 321-541 L.",
         "The published equation's minus-sign form is preserved verbatim in",
-        "model(), with e_wt_vc = -2.16 as tabulated in Table 1, rather than",
+        "model(), with cov_wt_vc = -2.16 as tabulated in Table 1, rather than",
         "being algebraically re-centred, so that the coefficient in ini()",
         "matches the coefficient in the paper's own table."
       ),
@@ -224,7 +224,7 @@ Burns_2015_tenofovir <- function() {
     # of -1.78 and a 95% CI of -3.37 to -0.16, i.e. wholly negative, so the
     # sign is settled by the bootstrap column as well as by the abstract's
     # rendering of the equation.
-    e_wt_vc <- -2.16; label("Linear weight effect on Vc/F, entering as Vc = Vc_73kg + e_wt_vc * (73 - WT) (L/kg)")  # Table 1 final model (cov WT on Vc = -2.16, 34.52% RSE)
+    cov_wt_vc <- -2.16; label("Linear weight effect on Vc/F, entering as Vc = Vc_73kg + cov_wt_vc * (73 - WT) (L/kg)")  # Table 1 final model (cov WT on Vc = -2.16, 34.52% RSE)
 
     # ---- Adherence-adjustment bioavailability on the self-administered
     # (preclinic) dose. Both the point value and its variance were FIXED by
@@ -272,7 +272,7 @@ Burns_2015_tenofovir <- function() {
     #    typical central volume, then the exponential between-subject term is
     #    applied to the covariate-adjusted typical value.
     ka <- exp(lka + etalka)
-    vc <- (exp(lvc) + e_wt_vc * (73 - WT)) * exp(etalvc)
+    vc <- (exp(lvc) + cov_wt_vc * (73 - WT)) * exp(etalvc)
     kel <- exp(lkel + etalkel)
     k12 <- exp(lk12)
     k21 <- exp(lk21)

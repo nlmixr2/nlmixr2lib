@@ -251,17 +251,17 @@ Zhang_2021_ceftolozane <- function() {
     # Categorical effects are printed as fold-changes raised to the 0/1
     # indicator; stored here as their logs and exponentiated in model().
     # =====================================================================
-    e_crcl_cl <- 0.701; label("Power exponent of CrCL/100 on ceftolozane CL (unitless)") # Table 2: 0.701 (RSE 4.32%)
-    e_wt_vc <- 0.684; label("Power exponent of WT/70 on ceftolozane Vc (unitless)") # Table 2: 0.684 (RSE 9.69%)
-    e_wt_vp <- 0.484; label("Power exponent of WT/70 on ceftolozane Vp (unitless)") # Table 2: 0.484 (RSE 16.3%)
-    e_esrd_cl <- log(0.320); label("ESRD effect on ceftolozane CL; log fold-change (unitless)") # Table 2: 0.320 (RSE 10.9%)
-    e_cuti_cl <- log(1.18); label("cUTI effect on ceftolozane CL; log fold-change (unitless)") # Table 2: 1.18 (RSE 2.99%)
-    e_ciai_cl <- log(1.43); label("cIAI effect on ceftolozane CL; log fold-change (unitless)") # Table 2: 1.43 (RSE 2.99%)
-    e_cuti_vc <- log(1.25); label("cUTI effect on ceftolozane Vc; log fold-change (unitless)") # Table 2: 1.25 (RSE 3.52%)
-    e_ciai_vc <- log(1.59); label("cIAI effect on ceftolozane Vc; log fold-change (unitless)") # Table 2: 1.59 (RSE 4.97%)
-    e_pneumonia_vc <- log(2.00); label("Pneumonia effect on ceftolozane Vc; log fold-change (unitless)") # Table 2: 2.00 (RSE 3.29%)
-    e_other_infect_vc <- log(2.14); label("Other-infection effect on ceftolozane Vc; log fold-change (unitless)") # Table 2: 2.14 (RSE 14.8%)
-    e_esrd_vc <- log(1.30); label("ESRD effect on ceftolozane Vc; log fold-change (unitless)") # Table 2: 1.30 (RSE 11.7%)
+    cov_crcl_cl <- 0.701; label("Power exponent of CrCL/100 on ceftolozane CL (unitless)") # Table 2: 0.701 (RSE 4.32%)
+    cov_wt_vc <- 0.684; label("Power exponent of WT/70 on ceftolozane Vc (unitless)") # Table 2: 0.684 (RSE 9.69%)
+    cov_wt_vp <- 0.484; label("Power exponent of WT/70 on ceftolozane Vp (unitless)") # Table 2: 0.484 (RSE 16.3%)
+    cov_esrd_cl <- log(0.320); label("ESRD effect on ceftolozane CL; log fold-change (unitless)") # Table 2: 0.320 (RSE 10.9%)
+    cov_cuti_cl <- log(1.18); label("cUTI effect on ceftolozane CL; log fold-change (unitless)") # Table 2: 1.18 (RSE 2.99%)
+    cov_ciai_cl <- log(1.43); label("cIAI effect on ceftolozane CL; log fold-change (unitless)") # Table 2: 1.43 (RSE 2.99%)
+    cov_cuti_vc <- log(1.25); label("cUTI effect on ceftolozane Vc; log fold-change (unitless)") # Table 2: 1.25 (RSE 3.52%)
+    cov_ciai_vc <- log(1.59); label("cIAI effect on ceftolozane Vc; log fold-change (unitless)") # Table 2: 1.59 (RSE 4.97%)
+    cov_pneumonia_vc <- log(2.00); label("Pneumonia effect on ceftolozane Vc; log fold-change (unitless)") # Table 2: 2.00 (RSE 3.29%)
+    cov_other_infect_vc <- log(2.14); label("Other-infection effect on ceftolozane Vc; log fold-change (unitless)") # Table 2: 2.14 (RSE 14.8%)
+    cov_esrd_vc <- log(1.30); label("ESRD effect on ceftolozane Vc; log fold-change (unitless)") # Table 2: 1.30 (RSE 11.7%)
 
     # =====================================================================
     # ELF LINK PARAMETERS -- Table 3, ceftolozane. Reference: healthy.
@@ -271,7 +271,7 @@ Zhang_2021_ceftolozane <- function() {
     # =====================================================================
     lk_central_elf <- log(0.808); label("Ceftolozane plasma-to-ELF rate constant K1E, healthy (1/h)") # Table 3: K1E = 0.808 /h (RSE 11.6%)
     lke0 <- log(1.56); label("Ceftolozane ELF elimination rate constant KE0, healthy (1/h)") # Table 3: KE0 = 1.56 /h (RSE 8.97%)
-    e_pneumonia_elf <- log(0.0339); label("Pneumonia effect on ceftolozane K1E and KE0, shared; log fold-change (unitless)") # Table 3 equations: 0.0339^Pneu on both
+    cov_pneumonia_elf <- log(0.0339); label("Pneumonia effect on ceftolozane K1E and KE0, shared; log fold-change (unitless)") # Table 3 equations: 0.0339^Pneu on both
 
     # =====================================================================
     # BETWEEN-SUBJECT VARIABILITY -- Table 2 / Table 3 'Magnitude'.
@@ -307,27 +307,27 @@ Zhang_2021_ceftolozane <- function() {
   model({
     # 1. Individual plasma parameters (Table 2 equations).
     cl <- exp(
-      lcl + etalcl + e_cuti_cl * DIS_CUTI + e_ciai_cl * DIS_CIAI +
-        e_esrd_cl * RENALIMP_ESRD
-    ) * (CRCL / 100)^e_crcl_cl
+      lcl + etalcl + cov_cuti_cl * DIS_CUTI + cov_ciai_cl * DIS_CIAI +
+        cov_esrd_cl * RENALIMP_ESRD
+    ) * (CRCL / 100)^cov_crcl_cl
     vc <- exp(
-      lvc + etalvc + e_cuti_vc * DIS_CUTI + e_ciai_vc * DIS_CIAI +
-        e_pneumonia_vc * DIS_PNEUMONIA + e_other_infect_vc * DIS_OTHER_INFECT +
-        e_esrd_vc * RENALIMP_ESRD
-    ) * (WT / 70)^e_wt_vc
+      lvc + etalvc + cov_cuti_vc * DIS_CUTI + cov_ciai_vc * DIS_CIAI +
+        cov_pneumonia_vc * DIS_PNEUMONIA + cov_other_infect_vc * DIS_OTHER_INFECT +
+        cov_esrd_vc * RENALIMP_ESRD
+    ) * (WT / 70)^cov_wt_vc
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
 
     # 2. ELF link parameters (Table 3 equations). K1E carries a separate
     #    IIV for healthy participants and pneumonia patients (Methods:
     #    'estimating IIV with K1E separately for healthy participants and
     #    patients with pneumonia'); KE0 has no IIV ('NE').
     k_central_elf <- exp(
-      lk_central_elf + e_pneumonia_elf * DIS_PNEUMONIA +
+      lk_central_elf + cov_pneumonia_elf * DIS_PNEUMONIA +
         etalk_central_elf * (1 - DIS_PNEUMONIA) +
         etalk_central_elf_pneumonia * DIS_PNEUMONIA
     )
-    ke0 <- exp(lke0 + e_pneumonia_elf * DIS_PNEUMONIA)
+    ke0 <- exp(lke0 + cov_pneumonia_elf * DIS_PNEUMONIA)
 
     # 3. Micro-constants.
     kel <- cl / vc

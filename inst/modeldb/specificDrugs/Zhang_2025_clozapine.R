@@ -216,15 +216,15 @@ Zhang_2025_clozapine <- function() {
     # Allometric exponents. Methods, Formula (c): "F is the allometric
     # coefficient: 0.75 for the CL/F and 1 for the V/F", citing Anderson &
     # Holford 2008. Asserted, not estimated -- neither appears in Table 3.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F for WT/70, from Anderson & Holford 2008 (unitless)") # Methods Formula (c) and Results Formula (f) exponent 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent on V/F for WT/70, from Anderson & Holford 2008 (unitless)") # Methods Formula (c) and Results Formula (g) exponent 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F for WT/70, from Anderson & Holford 2008 (unitless)") # Methods Formula (c) and Results Formula (f) exponent 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V/F for WT/70, from Anderson & Holford 2008 (unitless)") # Methods Formula (c) and Results Formula (g) exponent 1
 
     # Comedication effects on CL/F, in the linear-shift form of Methods
     # Formula (e), G_i = TV(G) * (1 + Z * H_i). Formula (f) prints the
     # assembled terms (1 - 0.449 * ZOP) and (1 - 0.35 * ZOL); Results,
     # Evaluation, states the 44.9% and 35% decreases in words.
-    e_zop_cl <- -0.449; label("Proportional change in CL/F with concomitant zopiclone (fraction)") # Table 3: theta_ZOP = -0.449 (SE 5.6%; bootstrap median -0.454 [-0.552, -0.295])
-    e_zol_cl <- -0.35; label("Proportional change in CL/F with concomitant zolpidem (fraction)") # Table 3: theta_ZOL = -0.35 (SE 7.7%; bootstrap median -0.35 [-0.41, -0.29])
+    cov_zop_cl <- -0.449; label("Proportional change in CL/F with concomitant zopiclone (fraction)") # Table 3: theta_ZOP = -0.449 (SE 5.6%; bootstrap median -0.454 [-0.552, -0.295])
+    cov_zol_cl <- -0.35; label("Proportional change in CL/F with concomitant zolpidem (fraction)") # Table 3: theta_ZOL = -0.35 (SE 7.7%; bootstrap median -0.35 [-0.41, -0.29])
 
     # Between-subject variability. Methods Formula (a) is
     # A_i = TV(A) * exp(eta_i), log-normal IIV. Table 3 labels the row
@@ -249,9 +249,9 @@ Zhang_2025_clozapine <- function() {
     #      CL/F = 26.1 * (weight/70)^0.75 * (1 - 0.449 * ZOP) * (1 - 0.35 * ZOL)
     #      V/F  = 246  * (weight/70)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl *
-      (1 + e_zop_cl * CONMED_ZOPICLONE) * (1 + e_zol_cl * CONMED_ZOLPIDEM)
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl *
+      (1 + cov_zop_cl * CONMED_ZOPICLONE) * (1 + cov_zol_cl * CONMED_ZOLPIDEM)
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     # 2. Micro-constants
     kel <- cl / vc

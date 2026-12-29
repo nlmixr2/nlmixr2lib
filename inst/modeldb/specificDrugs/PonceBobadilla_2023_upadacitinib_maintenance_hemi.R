@@ -124,13 +124,13 @@ PonceBobadilla_2023_upadacitinib_maintenance_hemi <- function() {
     # p-values are as printed.
     logite0 <- -2.4
     label("Logit of the probability of histo-endoscopic mucosal improvement at Week 52 for a reference placebo patient (unitless)") # OSM Table 7 Intercept = -2.4 (95% CI -3.01, -1.79)
-    e_cav_hemi <- 0.526
+    cov_cav_hemi <- 0.526
     label("Log-odds shift per unit of log(1 + CAV), CAV in ng/mL (unitless)") # OSM Table 7 log(1+CAVG) = 0.526 (95% CI 0.353, 0.698), p < 0.05
-    e_biologic_ir_hemi <- -0.0883
+    cov_biologic_ir_hemi <- -0.0883
     label("Log-odds shift for biologic-intolerant or inadequate responders (unitless)") # OSM Table 7 Bio-IR (yes versus no) = -0.0883 (95% CI -0.543, 0.367), p not significant
-    e_conmed_steroid_hemi <- -0.138
+    cov_conmed_steroid_hemi <- -0.138
     label("Log-odds shift for corticosteroid use at maintenance Week 0 (unitless)") # OSM Table 7 corticosteroid use (yes versus no) = -0.138 (95% CI -0.619, 0.343), p not significant
-    e_clinical_remission_bl_hemi <- 1.01
+    cov_clinical_remission_bl_hemi <- 1.01
     label("Log-odds shift for clinical remission at maintenance Week 0 (unitless)") # OSM Table 7 Clinical Remission at Week 0 of Study 3 (yes versus no) = 1.01 (95% CI 0.560, 1.47), p < 0.05
 
     # The source maximises a Bernoulli likelihood on a 0/1 outcome; this
@@ -142,10 +142,10 @@ PonceBobadilla_2023_upadacitinib_maintenance_hemi <- function() {
   model({
     # OSM Methods: logit P = alpha + f(Cavg) + sum(beta_j * x_j).
     logit_hemi <- logite0 +
-      e_cav_hemi * log(1 + CAV) +
-      e_biologic_ir_hemi * BIOLOGIC_IR +
-      e_conmed_steroid_hemi * CONMED_STEROID +
-      e_clinical_remission_bl_hemi * CLINICAL_REMISSION_BL
+      cov_cav_hemi * log(1 + CAV) +
+      cov_biologic_ir_hemi * BIOLOGIC_IR +
+      cov_conmed_steroid_hemi * CONMED_STEROID +
+      cov_clinical_remission_bl_hemi * CLINICAL_REMISSION_BL
     prob_hemi <- expit(logit_hemi)
     prob_hemi ~ add(addSd_prob_hemi)
   })

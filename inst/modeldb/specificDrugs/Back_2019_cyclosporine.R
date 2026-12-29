@@ -39,8 +39,8 @@ Back_2019_cyclosporine <- function() {
     lcl <- log(21.3); label("Clearance at 70 kg (L/h)") # Back 2019 Table 3 CsA: CL = 21.3 L/hr (RSE 4.4%)
     lvc <- log(218); label("Volume of distribution at 70 kg (L)") # Back 2019 Table 3 CsA: Vd = 218 L (RSE 25.5%)
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Back 2019 Eq 8 (CsA branch): exponent printed as 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vd (unitless)") # Back 2019 Eq 7: exponent printed as 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Back 2019 Eq 8 (CsA branch): exponent printed as 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vd (unitless)") # Back 2019 Eq 7: exponent printed as 1
 
     # IIV reported as CV%; omega^2 = log(CV^2 + 1)
     etalcl ~ 0.02783 # Back 2019 Table 3 CsA: IIV CL 16.8% CV
@@ -50,8 +50,8 @@ Back_2019_cyclosporine <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(central) <- -kel * central

@@ -85,17 +85,17 @@ Basu_2020_bevacizumab <- function() {
     # to children using an allometric exponent of 0.75 for clearance as well as
     # intercompartmental-clearance and an exponent of 1 for the central and
     # peripheral volumes of distribution').
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Supplement Section 6.1: 0.75 for CL and Q
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Supplement Section 6.1: 1 for Vc and Vp
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Supplement Section 6.1: 0.75 for CL and Q
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Supplement Section 6.1: 1 for Vc and Vp
   })
 
   model({
     wt_ratio <- WT / 70
 
-    cl <- exp(lcl) * wt_ratio^e_wt_cl_q
-    q <- exp(lq) * wt_ratio^e_wt_cl_q
-    vc <- exp(lvc) * wt_ratio^e_wt_vc_vp
-    vp <- exp(lvp) * wt_ratio^e_wt_vc_vp
+    cl <- exp(lcl) * wt_ratio^cov_wt_cl_q
+    q <- exp(lq) * wt_ratio^cov_wt_cl_q
+    vc <- exp(lvc) * wt_ratio^cov_wt_vc_vp
+    vp <- exp(lvp) * wt_ratio^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

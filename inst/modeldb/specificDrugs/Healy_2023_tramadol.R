@@ -40,7 +40,7 @@ Healy_2023_tramadol <- function() {
     # used in the simulation scenarios'. 95% CI in each comment.
     lvc <- log(3.12)
     label("Weight-independent part of the central volume (L)") # Table S3 theta1, 'V = theta1 + theta2 * (WT/19.64) (L)' = 3.12 (0.4-7)
-    e_wt_vc <- 4.89
+    cov_wt_vc <- 4.89
     label("Central volume per unit of WT/19.64 (L)") # Table S3 theta2 = 4.89 (1.75-11)
     lcl_form_m1 <- log(0.51)
     label("Apparent formation clearance of O-desmethyltramadol (M1), Clf (L/h)") # Table S3 theta3, 'Clf (L/h)' = 0.51 (0.21-1.2)
@@ -68,7 +68,7 @@ Healy_2023_tramadol <- function() {
   })
   model({
     # Table S3: V = theta1 + theta2 * (WT/19.64); Cle = theta4 * WT/19.64.
-    vc <- (exp(lvc) + e_wt_vc * (WT / 19.64)) * exp(etalvc)
+    vc <- (exp(lvc) + cov_wt_vc * (WT / 19.64)) * exp(etalvc)
     cl_e <- exp(lcl + etalcl) * (WT / 19.64)
     cl_form_m1 <- exp(lcl_form_m1 + etalcl_form_m1)
     # Supplement Figure S3: Cle and Clf are separate outflows from the

@@ -160,30 +160,30 @@ Wu_2025_idecabtageneVicleucel_auc <- function() {
     # percent change is reproduced (vignette). The dose is not centred:
     # Figure 1's reference-patient line runs 13.1186 + 0.0022 * dose.
     lauc_ref <- 13.1186; label("Natural log of AUC0-28D (day*copies/ug) for the reference patient at zero dose (unitless)") # Table S4 Intercept 13.1186 (SE 0.7565)
-    e_dose_idecel_lauc <- 0.0022; label("Slope of log(AUC0-28D) per 10^6 CAR+ T cells of actual dose (1/(10^6 cells))") # Table S4 'Actual dose (x10^6 cells)' 0.0022 (SE 0.0016)
-    e_ferritin_bl_lauc <- 0.0458; label("Slope of log(AUC0-28D) per unit log(ferritin / 163 ug/L) (unitless)") # Table S4 'Log(baseline ferritin)' 0.0458 (SE 0.0793)
-    e_wt_lauc <- -0.0111; label("Slope of log(AUC0-28D) per kg of body weight above 75 kg (1/kg)") # Table S4 'Baseline body weight (kg)' -0.0111 (SE 0.0049)
-    e_sbcma_lauc <- 0.1615; label("Slope of log(AUC0-28D) per unit log(soluble BCMA / 144.5 ng/mL) (unitless)") # Table S4 'Log(baseline soluble BCMA)' 0.1615 (SE 0.0854)
-    e_form_idecel_b_lauc <- -0.3939; label("Shift in log(AUC0-28D) for Formulation B vs A (unitless)") # Table S4 'Product Attributes (Formulation B vs A)' -0.3939 (SE 0.1985)
-    e_line_4l_lauc <- -0.1576; label("Shift in log(AUC0-28D) for 3 vs 2 prior MM regimens (unitless)") # Table S4 'No. of prior MM regimens (3 vs 2)' -0.1576 (SE 0.2093)
-    e_line_5l_lauc <- -0.2029; label("Shift in log(AUC0-28D) for 4 vs 2 prior MM regimens (unitless)") # Table S4 'No. of prior MM regimens (4 vs 2)' -0.2029 (SE 0.2203)
-    e_il15_lauc <- 0.5157; label("Slope of log(AUC0-28D) per unit log(IL-15 / 43 pg/mL) (unitless)") # Table S4 'Log(baseline IL-15)' 0.5157 (SE 0.1596)
-    e_emd_lauc <- -0.5036; label("Shift in log(AUC0-28D) for baseline extramedullary plasmacytoma (unitless)") # Table S4 'Baseline extramedullary plasmacytoma (Yes vs No)' -0.5036 (SE 0.2089)
-    e_ada_pos_lauc <- 0.4621; label("Shift in log(AUC0-28D) for post-infusion ADA positivity (unitless)") # Table S4 'Post-infusion ADA positive (Yes vs No)' 0.4621 (SE 0.1847)
+    cov_dose_idecel_lauc <- 0.0022; label("Slope of log(AUC0-28D) per 10^6 CAR+ T cells of actual dose (1/(10^6 cells))") # Table S4 'Actual dose (x10^6 cells)' 0.0022 (SE 0.0016)
+    cov_ferritin_bl_lauc <- 0.0458; label("Slope of log(AUC0-28D) per unit log(ferritin / 163 ug/L) (unitless)") # Table S4 'Log(baseline ferritin)' 0.0458 (SE 0.0793)
+    cov_wt_lauc <- -0.0111; label("Slope of log(AUC0-28D) per kg of body weight above 75 kg (1/kg)") # Table S4 'Baseline body weight (kg)' -0.0111 (SE 0.0049)
+    cov_sbcma_lauc <- 0.1615; label("Slope of log(AUC0-28D) per unit log(soluble BCMA / 144.5 ng/mL) (unitless)") # Table S4 'Log(baseline soluble BCMA)' 0.1615 (SE 0.0854)
+    cov_form_idecel_b_lauc <- -0.3939; label("Shift in log(AUC0-28D) for Formulation B vs A (unitless)") # Table S4 'Product Attributes (Formulation B vs A)' -0.3939 (SE 0.1985)
+    cov_line_4l_lauc <- -0.1576; label("Shift in log(AUC0-28D) for 3 vs 2 prior MM regimens (unitless)") # Table S4 'No. of prior MM regimens (3 vs 2)' -0.1576 (SE 0.2093)
+    cov_line_5l_lauc <- -0.2029; label("Shift in log(AUC0-28D) for 4 vs 2 prior MM regimens (unitless)") # Table S4 'No. of prior MM regimens (4 vs 2)' -0.2029 (SE 0.2203)
+    cov_il15_lauc <- 0.5157; label("Slope of log(AUC0-28D) per unit log(IL-15 / 43 pg/mL) (unitless)") # Table S4 'Log(baseline IL-15)' 0.5157 (SE 0.1596)
+    cov_emd_lauc <- -0.5036; label("Shift in log(AUC0-28D) for baseline extramedullary plasmacytoma (unitless)") # Table S4 'Baseline extramedullary plasmacytoma (Yes vs No)' -0.5036 (SE 0.2089)
+    cov_ada_pos_lauc <- 0.4621; label("Shift in log(AUC0-28D) for post-infusion ADA positivity (unitless)") # Table S4 'Post-infusion ADA positive (Yes vs No)' 0.4621 (SE 0.1847)
   })
 
   model({
     lauc0_28 <- lauc_ref +
-      e_dose_idecel_lauc * DOSE_IDECEL_MCELLS +
-      e_ferritin_bl_lauc * log(FERRITIN_BL / 163) +
-      e_wt_lauc * (WT - 75) +
-      e_sbcma_lauc * log(SBCMA / 144.5) +
-      e_form_idecel_b_lauc * FORM_IDECEL_B +
-      e_line_4l_lauc * LINE_4L +
-      e_line_5l_lauc * LINE_5L +
-      e_il15_lauc * log(IL15 / 43) +
-      e_emd_lauc * DIS_EMD +
-      e_ada_pos_lauc * ADA_POS
+      cov_dose_idecel_lauc * DOSE_IDECEL_MCELLS +
+      cov_ferritin_bl_lauc * log(FERRITIN_BL / 163) +
+      cov_wt_lauc * (WT - 75) +
+      cov_sbcma_lauc * log(SBCMA / 144.5) +
+      cov_form_idecel_b_lauc * FORM_IDECEL_B +
+      cov_line_4l_lauc * LINE_4L +
+      cov_line_5l_lauc * LINE_5L +
+      cov_il15_lauc * log(IL15 / 43) +
+      cov_emd_lauc * DIS_EMD +
+      cov_ada_pos_lauc * ADA_POS
 
     auc0_28 <- exp(lauc0_28)
   })

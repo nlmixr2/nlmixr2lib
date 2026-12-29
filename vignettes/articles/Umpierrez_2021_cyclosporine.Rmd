@@ -65,7 +65,7 @@ below collects them in one place for review.
 | `lq` (Q/F) | log(17.0 L/h) | Table 2 |
 | `lvc` (V1) | log(17.9 L) | Table 2 |
 | `lvp` (V2) | log(400 L) | Table 2 |
-| `e_crcl_cl` | -0.204 | Table 2 row 'beta CL-CLCr'; Results equation (8) |
+| `cov_crcl_cl` | -0.204 | Table 2 row 'beta CL-CLCr'; Results equation (8) |
 | CRCL reference 98.62 mL/min | n/a | Table 1 (Group A mean); Results text below equation (8) |
 | `etalcl` | 0.14704 = log(1 + 0.398^2) | Table 2 'IIV Cl (%)' = 39.8; Methods equation (2) |
 | `etalq` | 0.24922 = log(1 + 0.532^2) | Table 2 'IIV Q (%)' = 53.2; Methods equation (2) |

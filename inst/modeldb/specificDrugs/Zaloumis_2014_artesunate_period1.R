@@ -51,7 +51,7 @@ Zaloumis_2014_artesunate_period1 <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female)",
-      notes = "Source column SEX is coded 1 = male, 0 = female; SEXF = 1 - SEX. Male volume is V * (1 + e_male_vc), so the typical values exp(lcl) and exp(lvc) are for a female patient (Table 3 footnote c).",
+      notes = "Source column SEX is coded 1 = male, 0 = female; SEXF = 1 - SEX. Male volume is V * (1 + cov_male_vc), so the typical values exp(lcl) and exp(lvc) are for a female patient (Table 3 footnote c).",
       source_name = "SEX"
     ),
     HGB = list(
@@ -59,7 +59,7 @@ Zaloumis_2014_artesunate_period1 <- function() {
       units = "g/dL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear-deviation effect on CL centred on the median 8.8 g/dL: CL * (1 + e_hgb_cl * (HGB - 8.8)) (NONMEM code CLHB; Table 3 footnote). Baseline value, time-fixed.",
+      notes = "Linear-deviation effect on CL centred on the median 8.8 g/dL: CL * (1 + cov_hgb_cl * (HGB - 8.8)) (NONMEM code CLHB; Table 3 footnote). Baseline value, time-fixed.",
       source_name = "HB"
     ),
     BODYTEMP = list(
@@ -67,7 +67,7 @@ Zaloumis_2014_artesunate_period1 <- function() {
       units = "degC",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear-deviation effect on CL centred on the median 38.2 degC: CL * (1 + e_bodytemp_cl * (BODYTEMP - 38.2)) (NONMEM code CLTEMP; Table 3 footnote). Baseline value, time-fixed.",
+      notes = "Linear-deviation effect on CL centred on the median 38.2 degC: CL * (1 + cov_bodytemp_cl * (BODYTEMP - 38.2)) (NONMEM code CLTEMP; Table 3 footnote). Baseline value, time-fixed.",
       source_name = "TEMP"
     ),
     STUDY_KRISHNA2001 = list(
@@ -145,20 +145,20 @@ Zaloumis_2014_artesunate_period1 <- function() {
     # Fixed allometric exponents and maturation constants (Supplementary
     # NONMEM code 2: CL = (TVCL/3.1)*(WGT/15)**0.75*EXP(-0.082*AGEmth) +
     # TVCL*(WGT/15)**0.75*(1 - EXP(-0.082*AGEmth)); V = TVV*(WGT/15)).
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL (unitless)") # Supplementary NONMEM code 2: (WGT/WGTmed)**0.75
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V (unitless)") # Supplementary NONMEM code 2: TVV*(WGT/WGTmed)
     cl_pna_famp <- fixed(1 / 3.1 - 1)
     label("Fractional difference of CL at age 0 from mature CL (unitless)") # Supplementary NONMEM code 2: TVCL/3.1 at age 0 -> 1/3.1 - 1 = -0.677
     lcl_pna_kdes <- fixed(log(0.082))
     label("Rate of CL maturation with age (1/month)") # Supplementary NONMEM code 2: EXP(-0.082*AGEmth), AGEmth = AGE*12
 
-    e_hgb_cl <- -0.04
+    cov_hgb_cl <- -0.04
     label("Fractional change in CL per g/dL of hemoglobin above 8.8 g/dL (1/(g/dL))") # Table 3 'Only received i.v. ARS at baseline': beta CL,HB = -0.04 (%RSE 36.22)
-    e_bodytemp_cl <- 0.07
+    cov_bodytemp_cl <- 0.07
     label("Fractional change in CL per degC of body temperature above 38.2 degC (1/degC)") # Table 3 'Only received i.v. ARS at baseline': beta CL,TEMP = 0.07 (%RSE 37.47)
-    e_male_vc <- -0.15
+    cov_male_vc <- -0.15
     label("Fractional change in V for males vs females (unitless)") # Table 3 'Only received i.v. ARS at baseline': beta V,MALE = -0.15 (%RSE 35.03)
 
     # Table 3 reports SDs and the correlation: var = SD^2, cov = cor*SD_CL*SD_V
@@ -187,10 +187,10 @@ Zaloumis_2014_artesunate_period1 <- function() {
     age_mo <- AGE * 12
     mat_cl <- 1 + cl_pna_famp * exp(-exp(lcl_pna_kdes) * age_mo)
 
-    cl <- exp(lcl + etalcl) * (WT / 15)^e_wt_cl * mat_cl *
-      (1 + e_hgb_cl * (HGB - 8.8)) *
-      (1 + e_bodytemp_cl * (BODYTEMP - 38.2))
-    vc <- exp(lvc + etalvc) * (WT / 15)^e_wt_vc * (1 + e_male_vc * (1 - SEXF))
+    cl <- exp(lcl + etalcl) * (WT / 15)^cov_wt_cl * mat_cl *
+      (1 + cov_hgb_cl * (HGB - 8.8)) *
+      (1 + cov_bodytemp_cl * (BODYTEMP - 38.2))
+    vc <- exp(lvc + etalvc) * (WT / 15)^cov_wt_vc * (1 + cov_male_vc * (1 - SEXF))
 
     kel <- cl / vc
 

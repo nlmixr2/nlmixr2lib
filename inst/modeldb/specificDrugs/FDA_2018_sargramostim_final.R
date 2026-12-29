@@ -26,7 +26,7 @@ FDA_2018_sargramostim_final <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline body weight; power-function covariate on CL/F and V/F centered at 76.8 kg: (WT / 76.8)^e_wt_cl and (WT / 76.8)^e_wt_vc (Table 37, p. 115). For pediatric bridging simulations (Section 6.2.3, p. 94; Tables 28-29), the applicant replaced the estimated adult exponents with fixed allometric exponents of 0.75 on CL/F (sensitivity 0.5 and 1.0) and 1.0 on V/F.",
+      notes = "Baseline body weight; power-function covariate on CL/F and V/F centered at 76.8 kg: (WT / 76.8)^cov_wt_cl and (WT / 76.8)^cov_wt_vc (Table 37, p. 115). For pediatric bridging simulations (Section 6.2.3, p. 94; Tables 28-29), the applicant replaced the estimated adult exponents with fixed allometric exponents of 0.75 on CL/F (sensitivity 0.5 and 1.0) and 1.0 on V/F.",
       source_name = "WT"
     )
   )
@@ -51,8 +51,8 @@ FDA_2018_sargramostim_final <- function() {
     ltlag <- log(0.083); label("SC absorption lag time ALAG1 (h)") # Table 37 (p. 115, PDF p. 168): ALAG1 = 0.083 h (RSE 10.5%, bootstrap 0.084 [0.067, 0.102])
 
     # Body weight covariate exponents (Table 37, p. 115; PDF p. 168)
-    e_wt_cl <- 1.11; label("Body weight power exponent on CL/F (unitless)") # Table 37 (p. 115, PDF p. 168): (WT/76.8)^COV, CL/F = 1.11 (RSE 15.4%, bootstrap 1.14 [0.755, 1.50])
-    e_wt_vc <- 1.90; label("Body weight power exponent on V/F (unitless)") # Table 37 (p. 115, PDF p. 168): (WT/76.8)^COV, V/F = 1.90 (RSE 11.2%, bootstrap 1.91 [1.44, 2.43])
+    cov_wt_cl <- 1.11; label("Body weight power exponent on CL/F (unitless)") # Table 37 (p. 115, PDF p. 168): (WT/76.8)^COV, CL/F = 1.11 (RSE 15.4%, bootstrap 1.14 [0.755, 1.50])
+    cov_wt_vc <- 1.90; label("Body weight power exponent on V/F (unitless)") # Table 37 (p. 115, PDF p. 168): (WT/76.8)^COV, V/F = 1.90 (RSE 11.2%, bootstrap 1.91 [1.44, 2.43])
 
     # Inter-individual variability, omega^2 = log(CV^2 + 1) (Table 37, p. 115; PDF p. 168)
     etalcl ~ 0.1010 # Table 37: IIV (CL/F) = 32.6% CV (RSE 14.4%, shrinkage 2.28%); log(0.326^2 + 1) = 0.1010
@@ -67,8 +67,8 @@ FDA_2018_sargramostim_final <- function() {
 
   model({
     # Individual PK parameters (Table 37)
-    cl <- exp(lcl + etalcl) * (WT / 76.8)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 76.8)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 76.8)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 76.8)^cov_wt_vc
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag + etaltlag)
 

@@ -18,7 +18,7 @@ example_models:
 - Ternant_2017_ctni.R
 - Ternant_2017_ckmb.R
 notes: 'Reference: enters the founding models as an uncentred exponential term, `BTOT
-  = BTOT0 * exp(e_aar_btot * AREA_AT_RISK_PCT)`, so the tabulated BTOT is the value
+  = BTOT0 * exp(cov_aar_btot * AREA_AT_RISK_PCT)`, so the tabulated BTOT is the value
   at an area at risk of 0. Ternant 2017 cohort median 34.8% (IQR 27.0-46.5) for CK
   and cTnI and 37.4% (IQR 30.5-45.7) for CK-MB (Table 1). General scope. Spelled out
   rather than abbreviated, with `AAR` kept as the source alias. Other modalities (SPECT

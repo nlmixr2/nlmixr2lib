@@ -81,8 +81,8 @@ and Methods 2.2-2.3.
 | `lvp` (Pvox/F) | 1931.53 L (RSE 5.61%) | Table 2, "Volume of sulfoxide in the PC, [Pvox (L)]" |
 | `lcl_abzson` (Clon/F) | 22.87 L/h (RSE 5.38%) | Table 2, "Clearance of albendazole sulfone, [Clon (L h-1)]" |
 | `lvc_abzson` (Von/F) | 11.51 L (RSE 26.9%) | Table 2, "Volume of albendazole sulfone in the CC, [Von (L)]" |
-| `e_region_tanzania_cl` | 0.56 (RSE 18.2%) | Table 2, "Clox-Country (Tanzania)"; applied per Methods 2.3 Eq. 2 |
-| `e_region_tanzania_cl_abzson` | 0.38 (RSE 17.5%) | Table 2, "Clon-Country (Tanzania)"; applied per Methods 2.3 Eq. 2 |
+| `cov_region_tanzania_cl` | 0.56 (RSE 18.2%) | Table 2, "Clox-Country (Tanzania)"; applied per Methods 2.3 Eq. 2 |
+| `cov_region_tanzania_cl_abzson` | 0.38 (RSE 17.5%) | Table 2, "Clon-Country (Tanzania)"; applied per Methods 2.3 Eq. 2 |
 | `etalvc` | omega 0.52 (RSE 16.0%) -> var 0.2704 | Table 2, "BSV on volume of ALB-OX in the CP" |
 | `etalcl` | omega 0.11 (RSE 33.3%) -> var 0.0121 | Table 2, "Variability on clearance of ALB-OX in the CP" |
 | `etalq` | omega 0.69 (RSE 12.3%) -> var 0.4761 | Table 2, "Variability on intercompartmental clearance of ALB-OX" |

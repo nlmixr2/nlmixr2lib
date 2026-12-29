@@ -106,9 +106,9 @@ the SC dose is 200 mg every 7 days.
 
 ```{r typical-cavg}
 typ_cl <- function(ffm, alb, igg, china) {
-  exp(ini_pk[["lcl"]]) * (ffm / 40.486)^ini_pk[["e_ffm_cl"]] *
-    (alb / 41)^ini_pk[["e_alb_cl"]] * (igg / 14.7)^ini_pk[["e_igg_cl"]] *
-    ini_pk[["e_region_china_cl"]]^china
+  exp(ini_pk[["lcl"]]) * (ffm / 40.486)^ini_pk[["cov_ffm_cl"]] *
+    (alb / 41)^ini_pk[["cov_alb_cl"]] * (igg / 14.7)^ini_pk[["cov_igg_cl"]] *
+    ini_pk[["cov_region_china_cl"]]^china
 }
 fsc <- plogis(ini_pk[["logitfdepot"]])
 
@@ -149,7 +149,7 @@ stopifnot(all(abs(c(typ$pct_iv, typ$pct_sc)) < 10))
 The typical participant lands within 1-5% of every Table 4 median, which
 confirms the CL equation, its covariate references and the bioavailability.
 The Mainland-Chinese-to-Caucasian ratio of CL at equal covariates is
-`r ini_pk[["e_region_china_cl"]]`, the 28% the paper reports.
+`r ini_pk[["cov_region_china_cl"]]`, the 28% the paper reports.
 
 Bioavailability is an exact property of the linear model: the SC/IV ratio of
 the dose-normalised AUC after a single dose must equal F.

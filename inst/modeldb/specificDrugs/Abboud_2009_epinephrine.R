@@ -30,7 +30,7 @@ Abboud_2009_epinephrine <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on CL: CL_i = CL * (WT/70)^e_wt_cl with reference 70 kg per Abboud 2009 Table 3 footnote; the body-weight exponent is estimated at 0.60 (not fixed at the canonical allometric 0.75).",
+      notes = "Power effect on CL: CL_i = CL * (WT/70)^cov_wt_cl with reference 70 kg per Abboud 2009 Table 3 footnote; the body-weight exponent is estimated at 0.60 (not fixed at the canonical allometric 0.75).",
       source_name = "BW"
     ),
     SAPS_II = list(
@@ -38,7 +38,7 @@ Abboud_2009_epinephrine <- function() {
       units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on CL: CL_i = CL * (SAPS_II/50)^e_saps_ii_cl with reference 50 units per Abboud 2009 Table 3 footnote; the exponent is -0.67 so higher disease severity is associated with lower epinephrine clearance. Units: points.",
+      notes = "Power effect on CL: CL_i = CL * (SAPS_II/50)^cov_saps_ii_cl with reference 50 units per Abboud 2009 Table 3 footnote; the exponent is -0.67 so higher disease severity is associated with lower epinephrine clearance. Units: points.",
       source_name = "SAPS II"
     )
   )
@@ -70,8 +70,8 @@ Abboud_2009_epinephrine <- function() {
 
     # Covariate effects from Abboud 2009 Table 3 (final relationship for CL
     # in the Results section): CL_i = 127 * (BW/70)^0.60 * (SAPS II/50)^-0.67.
-    e_wt_cl      <-  0.60; label("Power exponent of (WT/70) on CL (unitless)")          # Table 3
-    e_saps_ii_cl <- -0.67; label("Power exponent of (SAPS_II/50) on CL (unitless)") # Table 3
+    cov_wt_cl      <-  0.60; label("Power exponent of (WT/70) on CL (unitless)")          # Table 3
+    cov_saps_ii_cl <- -0.67; label("Power exponent of (SAPS_II/50) on CL (unitless)") # Table 3
 
     # Inter-individual variability (lognormal, exponential per Methods:
     # "BSVs were assumed to be exponential"). Table 3 reports the square
@@ -96,7 +96,7 @@ Abboud_2009_epinephrine <- function() {
     # IIV is on CL and on the endogenous production rate R0; V has no IIV
     # (the Methods retained only omega^2_CL initially, and only BSV for CL and
     # R0 could be accurately estimated once the residual error was fixed).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (SAPS_II / 50)^e_saps_ii_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (SAPS_II / 50)^cov_saps_ii_cl
     vc <- exp(lvc)
     rbase <- exp(lrbase + etalrbase)
 

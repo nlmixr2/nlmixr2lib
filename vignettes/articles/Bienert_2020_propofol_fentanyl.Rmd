@@ -107,8 +107,8 @@ tv <- exp(th[c(
 )])
 names(tv) <- sub("^l", "", names(tv))
 alpha_co <- function(age, study) {
-  tv[["slope_co"]] * (1 + th[["e_age_slope_co"]] * (age - 60)) *
-    (1 + th[["e_study_slope_co"]] * study)
+  tv[["slope_co"]] * (1 + th[["cov_age_slope_co"]] * (age - 60)) *
+    (1 + th[["cov_study_slope_co"]] * study)
 }
 co_closed <- function(t, age, study) {
   tv[["rbase_co"]] + alpha_co(age, study) * pmin(t, 300) / 60

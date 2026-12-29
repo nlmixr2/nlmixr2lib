@@ -90,9 +90,9 @@ end of supplement Appendix S1.
 | `lvc` | `log(122)` | Table 2, `Central volume V1 (L)` = 122 (RSE 9%) |
 | `lq` | `log(0.358)` | Table 2, `Inter-compartmental clearance Q (L/h)` = 0.358 (RSE 13%) |
 | `lvp` | `log(16.8)` | Table 2, `Peripheral volume V2 (L)` = 16.8 (RSE 9%) |
-| `e_wt_cl_q` | `fixed(0.75)` | Table 2, `Weight effect on CL` and `Weight effect on Q`, both "0.75 FIXED"; control stream `(WTBL/70)**0.75` |
-| `e_wt_vc_vp` | `fixed(1)` | Table 2, `Weight effect on V1` and `Weight effect on V2`, both "1 FIXED"; control stream `(WTBL/70)**1` |
-| `e_dis_healthy_cl` | `1 / 0.899` = 1.112 | Table 2, `Patient effect on CL -> * theta_PTNT` = 0.899 (RSE 10%); control stream `THETA(9)**PTNT`. Reciprocal because the canonical column is `DIS_HEALTHY = 1 - PTNT` |
+| `cov_wt_cl_q` | `fixed(0.75)` | Table 2, `Weight effect on CL` and `Weight effect on Q`, both "0.75 FIXED"; control stream `(WTBL/70)**0.75` |
+| `cov_wt_vc_vp` | `fixed(1)` | Table 2, `Weight effect on V1` and `Weight effect on V2`, both "1 FIXED"; control stream `(WTBL/70)**1` |
+| `cov_dis_healthy_cl` | `1 / 0.899` = 1.112 | Table 2, `Patient effect on CL -> * theta_PTNT` = 0.899 (RSE 10%); control stream `THETA(9)**PTNT`. Reciprocal because the canonical column is `DIS_HEALTHY = 1 - PTNT` |
 | `etalcl` | `log(1 + 0.414^2)` = 0.1582 | Table 2, `ETA_CL` = 41.4% CV (RSE 51%, shrinkage 26%) |
 | `etalvc` | `log(1 + 0.707^2)` = 0.4054 | Table 2, `ETA_V1` = 70.7% CV (RSE 21%, shrinkage 7%) |
 | no IIV on Q, V2 | -- | Control stream `$OMEGA 0 FIX` for Q and V2; Results section 3.3 ("Inter-individual variability was introduced only on CL and V1") |

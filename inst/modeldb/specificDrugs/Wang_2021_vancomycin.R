@@ -186,13 +186,13 @@ Wang_2021_vancomycin <- function() {
     label("Intercompartmental clearance (L/h)") # Wang 2021 Table 2: Q = 7.72 L/h (RSE 18%)
 
     # Covariate effects (Wang 2021 Eq. 1-2)
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on (WT/70) for the patient arm of CL (unitless)") # Wang 2021 Eq. 1: (WT/70)^0.75; not among the Table 2 estimates
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on (WT/70) for Vc (unitless)") # Wang 2021 Eq. 2: Vc = Vc,POP x (WT/70); not among the Table 2 estimates
-    e_alb_cl <- 5.52
+    cov_alb_cl <- 5.52
     label("Exponent on (29/ALB) for the patient arm of CL (unitless)") # Wang 2021 Table 2: alpha, ALB effect on CL = 5.52 (RSE 20%); Eq. 1 (29/ALB)^alpha
-    e_effl_cl_crrt <- 0.0377
+    cov_effl_cl_crrt <- 0.0377
     label("Slope of the hemofiltration arm of CL on the weight-normalized ultrafiltration rate (L/h/(mL/kg/h))") # Wang 2021 Table 2: beta, UFR effect on CL = 0.0377 (RSE 14%); Eq. 1 + UFR x beta
 
     # Inter-individual variability. Table 2 footnote: for variability terms the
@@ -211,11 +211,11 @@ Wang_2021_vancomycin <- function() {
     # Wang 2021 Eq. 1: CL = CLPOP * (WT/70)^0.75 * (29/ALB)^alpha + UFR * beta.
     # The exponential IIV (Sect. 4.5.2, P = Ppop * exp(eta)) multiplies the
     # typical total clearance.
-    cl_pat <- exp(lcl) * (WT / 70)^e_wt_cl * (29 / ALB)^e_alb_cl
-    cl_crrt <- e_effl_cl_crrt * ufr
+    cl_pat <- exp(lcl) * (WT / 70)^cov_wt_cl * (29 / ALB)^cov_alb_cl
+    cl_crrt <- cov_effl_cl_crrt * ufr
     cl <- (cl_pat + cl_crrt) * exp(etalcl)
     # Eq. 2-4
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     vp <- exp(lvp)
     q <- exp(lq)
 

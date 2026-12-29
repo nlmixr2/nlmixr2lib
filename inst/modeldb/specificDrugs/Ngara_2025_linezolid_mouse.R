@@ -59,7 +59,7 @@ Ngara_2025_linezolid_mouse <- function() {
     lfdepot <- fixed(log(1))  ; label("Relative oral bioavailability F without BTZ-043, structural anchor (fraction)")    # Table 2 'F = 1' (footnote a: fixed parameter value)
 
     # BTZ-043 drug-drug interaction covariate effect on relative bioavailability F
-    e_conmed_btz043_fdepot <- 0.34 ; label("Multiplicative factor on linezolid relative bioavailability F during BTZ-043 coadministration (unitless)") # Table 2 'FT, % = 34 (14% RSE)'; Results: '0.34-fold decrease in linezolid bioavailability'
+    cov_conmed_btz043_fdepot <- 0.34 ; label("Multiplicative factor on linezolid relative bioavailability F during BTZ-043 coadministration (unitless)") # Table 2 'FT, % = 34 (14% RSE)'; Results: '0.34-fold decrease in linezolid bioavailability'
 
     # Residual unexplained variability (no IIV estimated in combotherapy PK)
     propSd <- 0.47 ; label("Proportional residual error on linezolid plasma concentration (fraction)")                    # Table 2 'Proportional error, CV % = 47 (20% RSE)'
@@ -77,7 +77,7 @@ Ngara_2025_linezolid_mouse <- function() {
     d/dt(central) <-  ka * depot - kel * central
 
     # 3. Bioavailability (Table 2 footnote: F = Typicalvalue * FT)
-    f(depot) <- exp(lfdepot) * e_conmed_btz043_fdepot^CONMED_BTZ043
+    f(depot) <- exp(lfdepot) * cov_conmed_btz043_fdepot^CONMED_BTZ043
 
     # 4. Observation and residual error
     Cc <- central / vc

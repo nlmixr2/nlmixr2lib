@@ -85,9 +85,9 @@ Every `ini()` entry carries an in-file comment naming its source location in
 | `lq_p1_p2` (Q3, one-way) | 1.87 L/h, fixed | Table 3, Q3 row (Fixed) |
 | `lvp2` (V3) | 1.31 L, fixed | Table 3, V3 row (Fixed) |
 | `lq_p2_c` (Qpc, one-way) | 0.0157 L/h | Table 3, Qpc row (RSE 11.6%) |
-| `e_wt_cl` | 0.896 | Table 3, "Effect of WT on CL" (theta10, footnote a) |
-| `e_wt_vc` | 0.661 | Table 3, "Effect of WT on V1" (theta11, footnote b) |
-| `e_wt_vmax` | 0.463 | Table 3, "Effect of WT on Vm" (theta12, footnote c) |
+| `cov_wt_cl` | 0.896 | Table 3, "Effect of WT on CL" (theta10, footnote a) |
+| `cov_wt_vc` | 0.661 | Table 3, "Effect of WT on V1" (theta11, footnote b) |
+| `cov_wt_vmax` | 0.463 | Table 3, "Effect of WT on Vm" (theta12, footnote c) |
 | Reference weight 70.5 kg | - | Table 3 footnotes a-c |
 | `etalcl` | 0.0907 (CV 30.8%) | Table 3, omega^2 CL |
 | `etalvc` | 0.0184 (CV 13.6%) | Table 3, omega^2 V1 |
@@ -116,9 +116,9 @@ ini_tab <- rxode2::rxode2(mod_fun)$iniDf
 
 th <- setNames(ini_tab$est, ini_tab$name)
 allo <- function(wt) c(
-  CL   = exp(th[["lcl"]])   * (wt / 70.5)^th[["e_wt_cl"]],
-  V1   = exp(th[["lvc"]])   * (wt / 70.5)^th[["e_wt_vc"]],
-  Vmax = exp(th[["lvmax"]]) * (wt / 70.5)^th[["e_wt_vmax"]]
+  CL   = exp(th[["lcl"]])   * (wt / 70.5)^th[["cov_wt_cl"]],
+  V1   = exp(th[["lvc"]])   * (wt / 70.5)^th[["cov_wt_vc"]],
+  Vmax = exp(th[["lvmax"]]) * (wt / 70.5)^th[["cov_wt_vmax"]]
 )
 
 ref <- allo(68.1)

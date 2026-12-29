@@ -101,16 +101,16 @@ Quesada_2025_niraparib_dlt <- function() {
     ctrough_cut <- fixed(686); label("Day-8 niraparib Cmin,ss threshold separating the fourth quartile from Q1-Q3 (ng/mL)") # Results, Exposure-DLT relationship: 'fourth quartile of Cmin,ss (>=686 ng/ml)'
     bmi_cut <- fixed(25); label("Body mass index threshold (kg/m^2)") # Table S3: BMI categories '< 25' (reference) and '>= 25'
 
-    e_ctrough_cut_haz <- log(8.74); label("Log hazard ratio for a first DLT, day-8 Cmin,ss >= 686 ng/mL versus Q1-Q3 (unitless)") # Table S3 multivariate: Cmin,ss at day 8 Q4 vs Q1-Q3, HR 8.74 (95% CI 3.25-23.47), P < 0.0001
-    e_bmi_cut_haz <- log(0.26); label("Log hazard ratio for a first DLT, BMI >= 25 versus < 25 kg/m^2 (unitless)") # Table S3 multivariate: BMI >= 25, HR 0.26 (95% CI 0.11-0.64), P = 0.003
-    e_dose_low_haz <- log(0.89); label("Log hazard ratio for a first DLT, 200 mg versus 300 mg starting dose (unitless)") # Table S3 multivariate: starting dose 200 vs 300 mg, HR 0.89 (95% CI 0.32-2.50), P = 0.82
+    cov_ctrough_cut_haz <- log(8.74); label("Log hazard ratio for a first DLT, day-8 Cmin,ss >= 686 ng/mL versus Q1-Q3 (unitless)") # Table S3 multivariate: Cmin,ss at day 8 Q4 vs Q1-Q3, HR 8.74 (95% CI 3.25-23.47), P < 0.0001
+    cov_bmi_cut_haz <- log(0.26); label("Log hazard ratio for a first DLT, BMI >= 25 versus < 25 kg/m^2 (unitless)") # Table S3 multivariate: BMI >= 25, HR 0.26 (95% CI 0.11-0.64), P = 0.003
+    cov_dose_low_haz <- log(0.89); label("Log hazard ratio for a first DLT, 200 mg versus 300 mg starting dose (unitless)") # Table S3 multivariate: starting dose 200 vs 300 mg, HR 0.89 (95% CI 0.32-2.50), P = 0.82
   })
 
   model({
     aboveCut <- (CTROUGH >= ctrough_cut)
     highBmi <- (BMI >= bmi_cut)
 
-    lhr <- e_ctrough_cut_haz * aboveCut + e_bmi_cut_haz * highBmi + e_dose_low_haz * DOSE_LOW
+    lhr <- cov_ctrough_cut_haz * aboveCut + cov_bmi_cut_haz * highBmi + cov_dose_low_haz * DOSE_LOW
     hr <- exp(lhr)
   })
 }

@@ -19,8 +19,8 @@ Lee_2016_raltegravir <- function() {
     "is reported on CL/F, MTT, F, V/F, kmet (FMET), and CL_GLU with a",
     "single off-diagonal covariance between CL/F and V/F (correlation",
     "0.567). The residual error was reported as additive on log-transformed",
-    "observations for both raltegravir and glucuronide, which maps to a",
-    "proportional residual on the linear-concentration scale. No baseline",
+    "observations for both raltegravir and glucuronide (lognormal residual).",
+    "No baseline",
     "covariates (age, sex, weight, body surface area, serum albumin /",
     "creatinine / bilirubin / liver enzymes, ethnicity, or UGT1A1 * 6 /",
     "* 28 / * 60 and CYP3A5 * 3 genotypes) were retained in the final",
@@ -173,12 +173,10 @@ Lee_2016_raltegravir <- function() {
     # ------------------------------------------------------------------
     # The paper Methods (p. 5) state the residual was best described by
     # an additive model on log-transformed data for both raltegravir and
-    # glucuronide. A NONMEM additive-on-log-scale residual maps to an
-    # nlmixr2 proportional residual on the linear-concentration scale
-    # (the standing convention). Table 2 gives
-    # SD values directly: sigma_RAL = 0.15, sigma_GLU = 0.18.
-    propSd      <- 0.15; label("Proportional residual SD for raltegravir parent; SD on log scale (fraction)") # Table 2: sigma_RAL = 0.15 (RSE 3.2%); paper Methods: additive on log-transformed
-    propSd_gluc <- 0.18; label("Proportional residual SD for raltegravir glucuronide; SD on log scale (fraction)") # Table 2: sigma_GLU = 0.18 (RSE 2.6%); paper Methods: additive on log-transformed
+    # glucuronide. Table 2 gives SD values directly: sigma_RAL = 0.15,
+    # sigma_GLU = 0.18.
+    expSd      <- 0.15; label("Residual SD on the log scale for raltegravir parent (unitless)") # Table 2: sigma_RAL = 0.15 (RSE 3.2%); paper Methods: additive on log-transformed
+    expSd_gluc <- 0.18; label("Residual SD on the log scale for raltegravir glucuronide (unitless)") # Table 2: sigma_GLU = 0.18 (RSE 2.6%); paper Methods: additive on log-transformed
   })
 
   model({
@@ -230,7 +228,7 @@ Lee_2016_raltegravir <- function() {
     Cc      <- central / vc
     Cc_gluc <- central_gluc / vc_gluc
 
-    Cc      ~ prop(propSd)
-    Cc_gluc ~ prop(propSd_gluc)
+    Cc      ~ lnorm(expSd)
+    Cc_gluc ~ lnorm(expSd_gluc)
   })
 }

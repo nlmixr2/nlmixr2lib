@@ -71,10 +71,10 @@ from Table 3 (final-model estimates) and the final-model equations of Section
 | `lvp` (V2, L) | log(16.18) | log(33.00) | log(19.13) | Table 3; Section 3.2 equations |
 | `lcl` (CL, L/h) | log(1.00) | log(1.68) | log(2.36) | Table 3; Section 3.2 equations |
 | `lq` (Q, L/h) | log(0.97) | log(3.15) | log(1.89) | Table 3; Section 3.2 equations |
-| `e_bsa_vc` | 1 (fixed, theta1) | 1 (fixed, theta5) | 1 (fixed, theta9) | Table 3 |
-| `e_bsa_vp` | 1 (fixed, theta2) | 1 (fixed, theta6) | 1 (fixed, theta10) | Table 3 |
-| `e_bsa_cl` | 1.49 (theta3) | 1.42 (theta7) | 1.33 (theta11) | Table 3 |
-| `e_bsa_q` | 0.75 (fixed, theta4) | 0.75 (fixed, theta8) | 0.75 (fixed, theta12) | Table 3 |
+| `cov_bsa_vc` | 1 (fixed, theta1) | 1 (fixed, theta5) | 1 (fixed, theta9) | Table 3 |
+| `cov_bsa_vp` | 1 (fixed, theta2) | 1 (fixed, theta6) | 1 (fixed, theta10) | Table 3 |
+| `cov_bsa_cl` | 1.49 (theta3) | 1.42 (theta7) | 1.33 (theta11) | Table 3 |
+| `cov_bsa_q` | 0.75 (fixed, theta4) | 0.75 (fixed, theta8) | 0.75 (fixed, theta12) | Table 3 |
 | `etalvc` (variance) | 1.0504^2 | 0.6511^2 | 1.1620^2 | Table 3 omega_V1 (%) |
 | `etalcl` (variance) | 0.2884^2 | 0.3537^2 | 0.4320^2 | Table 3 omega_CL (%) |
 | `addSd` (mg/L) | 7.29 | 5.33 | 3.81 | Table 3 sigma |

@@ -156,12 +156,12 @@ Edwards_2016_obeticholicAcid_pbpk <- function() {
     # Log-scale multiplicative deviations, applied as exp(effect) per the
     # Supplemental Table 2 equations. Estimated on Study 2 while the 22
     # healthy-volunteer structural parameters were held fixed.
-    e_hepimp_mild_uptake <- -0.132;  label("Effect of mild hepatic impairment on hepatic uptake of OCA and conjugates; log scale (unitless)")     # Suppl Table 4
-    e_hepimp_mod_uptake  <- -1.86;   label("Effect of moderate hepatic impairment on hepatic uptake of OCA and conjugates; log scale (unitless)") # Suppl Table 4
-    e_hepimp_sev_uptake  <- -2.37;   label("Effect of severe hepatic impairment on hepatic uptake of OCA and conjugates; log scale (unitless)")   # Suppl Table 4
-    e_hepimp_mild_tauro  <- 0.00481; label("Effect of mild hepatic impairment on OCA tauro-conjugation; log scale (unitless)")     # Suppl Table 4
-    e_hepimp_mod_tauro   <- 1.05;    label("Effect of moderate hepatic impairment on OCA tauro-conjugation; log scale (unitless)") # Suppl Table 4
-    e_hepimp_sev_tauro   <- 1.56;    label("Effect of severe hepatic impairment on OCA tauro-conjugation; log scale (unitless)")   # Suppl Table 4
+    cov_hepimp_mild_uptake <- -0.132;  label("Effect of mild hepatic impairment on hepatic uptake of OCA and conjugates; log scale (unitless)")     # Suppl Table 4
+    cov_hepimp_mod_uptake  <- -1.86;   label("Effect of moderate hepatic impairment on hepatic uptake of OCA and conjugates; log scale (unitless)") # Suppl Table 4
+    cov_hepimp_sev_uptake  <- -2.37;   label("Effect of severe hepatic impairment on hepatic uptake of OCA and conjugates; log scale (unitless)")   # Suppl Table 4
+    cov_hepimp_mild_tauro  <- 0.00481; label("Effect of mild hepatic impairment on OCA tauro-conjugation; log scale (unitless)")     # Suppl Table 4
+    cov_hepimp_mod_tauro   <- 1.05;    label("Effect of moderate hepatic impairment on OCA tauro-conjugation; log scale (unitless)") # Suppl Table 4
+    cov_hepimp_sev_tauro   <- 1.56;    label("Effect of severe hepatic impairment on OCA tauro-conjugation; log scale (unitless)")   # Suppl Table 4
 
     # ---- Between-subject variability ------------------------------------
     # Supplemental Table 3 reports BSV on only two parameters, as %CV from
@@ -207,12 +207,12 @@ Edwards_2016_obeticholicAcid_pbpk <- function() {
     f3_mult <- 1 + HEPIMP_MILD * (0.910 - 1) + HEPIMP_MOD * (0.635 - 1) + HEPIMP_SEV * (0.554 - 1)
     vl_mult <- 1 + HEPIMP_MILD * (0.891 - 1) + HEPIMP_MOD * (0.710 - 1) + HEPIMP_SEV * (0.610 - 1)
 
-    uptake_eff <- HEPIMP_MILD * e_hepimp_mild_uptake +
-      HEPIMP_MOD * e_hepimp_mod_uptake +
-      HEPIMP_SEV * e_hepimp_sev_uptake
-    tauro_eff <- HEPIMP_MILD * e_hepimp_mild_tauro +
-      HEPIMP_MOD * e_hepimp_mod_tauro +
-      HEPIMP_SEV * e_hepimp_sev_tauro
+    uptake_eff <- HEPIMP_MILD * cov_hepimp_mild_uptake +
+      HEPIMP_MOD * cov_hepimp_mod_uptake +
+      HEPIMP_SEV * cov_hepimp_sev_uptake
+    tauro_eff <- HEPIMP_MILD * cov_hepimp_mild_tauro +
+      HEPIMP_MOD * cov_hepimp_mod_tauro +
+      HEPIMP_SEV * cov_hepimp_sev_tauro
 
     # ===================== Individual parameters =========================
     f3   <- exp(lq_portal_sinusoidal) * f3_mult   # portal -> sinusoidal

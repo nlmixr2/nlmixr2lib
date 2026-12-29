@@ -24,8 +24,8 @@ example_models:
 - Kim_2026_zolpidem.R
 - Kim_2026_zolpidem_dsst.R
 - Kim_2026_zolpidem_vas.R
-notes: 'Reference: enters either as a ratio power term `(CRT_BL / <ref>)^e_crt_bl_<param>`
-  or as a centered linear term `1 + e_crt_bl_<param> * (CRT_BL - <ref>)`. Reference
+notes: 'Reference: enters either as a ratio power term `(CRT_BL / <ref>)^cov_crt_bl_<param>`
+  or as a centered linear term `1 + cov_crt_bl_<param> * (CRT_BL - <ref>)`. Reference
   value observed: 438.5 msec (Kim 2026 cohort median in 30 healthy Korean volunteers).
   Member of the `_BL` per-subject-baseline suffix family, on the `QTC_BL` precedent
   -- a derived per-subject instrument readout taken before dosing that enters PD parameters

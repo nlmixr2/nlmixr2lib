@@ -84,14 +84,14 @@ Chen_2025_tarlatamab_os_ctrough <- function() {
     # coefficient is log(0.839) = -0.17554. NO BASELINE HAZARD IS ENCODED:
     # a Cox regression leaves h0(t) unspecified, so it is a quantity the
     # fit never produced rather than an unreported parameter.
-    e_ctrough_haz <- log(0.839); label("Log hazard ratio for death per natural-log unit of Ctrough, first cycle (unitless)") # Supplemental Table 2 OS 'HR' 0.839, SE 0.0253, 95% CI [0.791, 0.890]
+    cov_ctrough_haz <- log(0.839); label("Log hazard ratio for death per natural-log unit of Ctrough, first cycle (unitless)") # Supplemental Table 2 OS 'HR' 0.839, SE 0.0253, 95% CI [0.791, 0.890]
   })
 
   model({
     # Relative hazard against a patient with CTROUGH = 1 ng/mL. Only
     # ratios of hr between two exposures are meaningful; the subject
     # hazard is h0(t) * hr for any baseline h0(t) the user supplies.
-    lhr <- e_ctrough_haz * log(CTROUGH)
+    lhr <- cov_ctrough_haz * log(CTROUGH)
     hr <- exp(lhr)
   })
 }

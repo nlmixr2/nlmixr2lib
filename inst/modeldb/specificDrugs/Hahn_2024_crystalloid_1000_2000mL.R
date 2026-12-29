@@ -61,13 +61,13 @@ Hahn_2024_crystalloid_1000_2000mL <- function() {
     lk_peripheral2_peripheral1 <- log(0.0072560295);  label("Slow- to fast-exchange interstitial catenary rate constant (1/min)")                 # Supplement Section 7, tvk32 = 0.0072560295 (SE 0.00064336281)
 
     # Covariate effects (Supplementary Material Section 7 Phoenix output)
-    e_wt_vc                                          <-  0.75159155;  label("Power exponent of body weight on central plasma volume (unitless)")                       # Supplement Section 7, dVdBodyweight = 0.75159155 (SE 0.05969336)
-    e_form_crystalloid_saline_kel                    <- -1.2740473;   label("Exponential effect of 0.9% saline on urinary elimination rate constant (unitless)")       # Supplement Section 7, dKedNacL11 = -1.2740473 (SE 0.19572225)
-    e_infusion_k21                                   <- -1.0062981;   label("Exponential inhibition of k21 during infusion (unitless)")                                # Supplement Section 7, dK21dTimecov1 = -1.0062981 (SE 0.040597121)
-    e_infusion_0to15_k_peripheral1_peripheral2       <- -3.4995385;   label("Exponential inhibition of k_peripheral1_peripheral2 during 0-15 min of infusion (unitless)") # Supplement Section 7, dk23dTimeCov3 row 1 = -3.4995385 (SE 0.2616565)
-    e_infusion_15to20_k_peripheral1_peripheral2      <- -3.499795;    label("Exponential inhibition of k_peripheral1_peripheral2 during 15-20 min of infusion (unitless)") # Supplement Section 7, dk23dTimeCov3 row 2 = -3.499795 (SE 0.26818458)
-    e_infusion_20toend_k_peripheral1_peripheral2     <- -2.268694;    label("Exponential inhibition of k_peripheral1_peripheral2 from 20 min to end of infusion (unitless)") # Supplement Section 7, dk23dTimeCov3 row 3 = -2.268694 (SE 0.072670403)
-    e_postinfusion_0to20_k_peripheral1_peripheral2   <- -0.10508258;  label("Exponential inhibition of k_peripheral1_peripheral2 during 0-20 min post-infusion (unitless)") # Supplement Section 7, dk23dTimeCov3 row 4 = -0.10508258 (SE 0.0032822341)
+    cov_wt_vc                                          <-  0.75159155;  label("Power exponent of body weight on central plasma volume (unitless)")                       # Supplement Section 7, dVdBodyweight = 0.75159155 (SE 0.05969336)
+    cov_form_crystalloid_saline_kel                    <- -1.2740473;   label("Exponential effect of 0.9% saline on urinary elimination rate constant (unitless)")       # Supplement Section 7, dKedNacL11 = -1.2740473 (SE 0.19572225)
+    cov_infusion_k21                                   <- -1.0062981;   label("Exponential inhibition of k21 during infusion (unitless)")                                # Supplement Section 7, dK21dTimecov1 = -1.0062981 (SE 0.040597121)
+    cov_infusion_0to15_k_peripheral1_peripheral2       <- -3.4995385;   label("Exponential inhibition of k_peripheral1_peripheral2 during 0-15 min of infusion (unitless)") # Supplement Section 7, dk23dTimeCov3 row 1 = -3.4995385 (SE 0.2616565)
+    cov_infusion_15to20_k_peripheral1_peripheral2      <- -3.499795;    label("Exponential inhibition of k_peripheral1_peripheral2 during 15-20 min of infusion (unitless)") # Supplement Section 7, dk23dTimeCov3 row 2 = -3.499795 (SE 0.26818458)
+    cov_infusion_20toend_k_peripheral1_peripheral2     <- -2.268694;    label("Exponential inhibition of k_peripheral1_peripheral2 from 20 min to end of infusion (unitless)") # Supplement Section 7, dk23dTimeCov3 row 3 = -2.268694 (SE 0.072670403)
+    cov_postinfusion_0to20_k_peripheral1_peripheral2   <- -0.10508258;  label("Exponential inhibition of k_peripheral1_peripheral2 during 0-20 min post-infusion (unitless)") # Supplement Section 7, dk23dTimeCov3 row 4 = -0.10508258 (SE 0.0032822341)
 
     # Inter-individual variability (Supplementary Material Section 18 Phoenix ranef line; remaining terms truncated in source)
     etalvc  ~ 0.30355015  # Supplement Section 18 Phoenix code ranef 'nV' = 0.30355015
@@ -87,22 +87,22 @@ Hahn_2024_crystalloid_1000_2000mL <- function() {
     in_inf   <- (t_since >= 0) * (t_since < tinf_min)
 
     if (t_since >= 0 && t_since < 15) {
-      k23_win <- e_infusion_0to15_k_peripheral1_peripheral2
+      k23_win <- cov_infusion_0to15_k_peripheral1_peripheral2
     } else if (t_since >= 15 && t_since < 20) {
-      k23_win <- e_infusion_15to20_k_peripheral1_peripheral2
+      k23_win <- cov_infusion_15to20_k_peripheral1_peripheral2
     } else if (t_since >= 20 && t_since < tinf_min) {
-      k23_win <- e_infusion_20toend_k_peripheral1_peripheral2
+      k23_win <- cov_infusion_20toend_k_peripheral1_peripheral2
     } else if (t_since >= tinf_min && t_since < tinf_min + 20) {
-      k23_win <- e_postinfusion_0to20_k_peripheral1_peripheral2
+      k23_win <- cov_postinfusion_0to20_k_peripheral1_peripheral2
     } else {
       k23_win <- 0
     }
 
     # 2. Individual volume-kinetic parameters
-    vc                        <- exp(lvc + etalvc) * (WT / 73)^e_wt_vc
-    kel                       <- exp(lkel + etalkel) * exp(e_form_crystalloid_saline_kel * FORM_CRYSTALLOID_SALINE)
+    vc                        <- exp(lvc + etalvc) * (WT / 73)^cov_wt_vc
+    kel                       <- exp(lkel + etalkel) * exp(cov_form_crystalloid_saline_kel * FORM_CRYSTALLOID_SALINE)
     k12                       <- exp(lk12 + etalk12)
-    k21                       <- exp(lk21 + etalk21) * exp(e_infusion_k21 * in_inf)
+    k21                       <- exp(lk21 + etalk21) * exp(cov_infusion_k21 * in_inf)
     k_peripheral1_peripheral2 <- exp(lk_peripheral1_peripheral2) * exp(k23_win)
     k_peripheral2_peripheral1 <- exp(lk_peripheral2_peripheral1)
 

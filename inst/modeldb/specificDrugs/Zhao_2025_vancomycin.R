@@ -185,14 +185,14 @@ Zhao_2025_vancomycin <- function() {
     # non-diuretic subject sitting at all three reference values -- which is
     # exactly the "typical CL value of 0.14 L/hour" the Results paragraph
     # after equation 7 reports.
-    e_wt_cl <- 1.13; label("Body-weight power exponent on clearance (unitless)")                     # Zhao 2025 Table 3 "WTonCL": 1.13 (RSE 5.64%); bootstrap 1.15 (95% CI 1.01-1.36)
-    e_creat_cl <- -0.15; label("Serum-creatinine power exponent on clearance (unitless)")            # Zhao 2025 Table 3 "Scr on CL": -0.15 (RSE printed as -31.34%); bootstrap -0.15 (95% CI -0.25 to -0.017)
-    e_fluid_in_24h_cl <- 0.14; label("Daily-fluid-input power exponent on clearance (unitless)")     # Zhao 2025 Table 3 "DFI on CL": 0.14 (RSE 27.03%); bootstrap 0.13 (95% CI printed as "-0.087 to -0.21", a sign typo for 0.087 to 0.21 given the positive point estimate)
-    e_conmed_diuretic_cl <- -0.20; label("Log-scale shift in clearance with a concomitant diuretic (unitless)")  # Zhao 2025 Table 3 "DA on CL": -0.20 (RSE printed as -20.03%); bootstrap -0.20 (95% CI -0.39 to -0.051); text after equation 6: "When diuretics were used concomitantly, A = -0.20, and when diuretics were not used, A = 0"
+    cov_wt_cl <- 1.13; label("Body-weight power exponent on clearance (unitless)")                     # Zhao 2025 Table 3 "WTonCL": 1.13 (RSE 5.64%); bootstrap 1.15 (95% CI 1.01-1.36)
+    cov_creat_cl <- -0.15; label("Serum-creatinine power exponent on clearance (unitless)")            # Zhao 2025 Table 3 "Scr on CL": -0.15 (RSE printed as -31.34%); bootstrap -0.15 (95% CI -0.25 to -0.017)
+    cov_fluid_in_24h_cl <- 0.14; label("Daily-fluid-input power exponent on clearance (unitless)")     # Zhao 2025 Table 3 "DFI on CL": 0.14 (RSE 27.03%); bootstrap 0.13 (95% CI printed as "-0.087 to -0.21", a sign typo for 0.087 to 0.21 given the positive point estimate)
+    cov_conmed_diuretic_cl <- -0.20; label("Log-scale shift in clearance with a concomitant diuretic (unitless)")  # Zhao 2025 Table 3 "DA on CL": -0.20 (RSE printed as -20.03%); bootstrap -0.20 (95% CI -0.39 to -0.051); text after equation 6: "When diuretics were used concomitantly, A = -0.20, and when diuretics were not used, A = 0"
 
     # Covariate effect on central volume. Body weight is the only covariate
     # retained on V (backward-elimination step 5, "No effect chosen").
-    e_wt_vc <- 1.07; label("Body-weight power exponent on central volume (unitless)")  # Zhao 2025 Table 3 "WTonV": 1.07 (RSE 7.61%); bootstrap 1.07 (95% CI 0.92-1.22)
+    cov_wt_vc <- 1.07; label("Body-weight power exponent on central volume (unitless)")  # Zhao 2025 Table 3 "WTonV": 1.07 (RSE 7.61%); bootstrap 1.07 (95% CI 0.92-1.22)
 
     # Interindividual variability. Zhao 2025 Table 3 reports IIV on the "%CV"
     # scale (the Table 3 abbreviation footnote defines "%CV, coefficient of
@@ -229,14 +229,14 @@ Zhao_2025_vancomycin <- function() {
     # CONMED_DIURETIC a 0/1 indicator. The diuretic term is the paper's e^A
     # with A = -0.20 * CONMED_DIURETIC, an 18.1% reduction in clearance.
     cl <- exp(lcl + etalcl) *
-      (WT / 2.12)^e_wt_cl *
-      (CREAT / 30.52)^e_creat_cl *
-      (FLUID_IN_24H / 367.18)^e_fluid_in_24h_cl *
-      exp(e_conmed_diuretic_cl * CONMED_DIURETIC)
+      (WT / 2.12)^cov_wt_cl *
+      (CREAT / 30.52)^cov_creat_cl *
+      (FLUID_IN_24H / 367.18)^cov_fluid_in_24h_cl *
+      exp(cov_conmed_diuretic_cl * CONMED_DIURETIC)
 
     # Central volume, Zhao 2025 equation 7 with the Table 3 exponent restored.
     # No interindividual variability was retained on V.
-    vc <- exp(lvc) * (WT / 2.12)^e_wt_vc
+    vc <- exp(lvc) * (WT / 2.12)^cov_wt_vc
 
     kel <- cl / vc
 

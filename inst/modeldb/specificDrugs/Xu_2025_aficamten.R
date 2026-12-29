@@ -155,22 +155,22 @@ Xu_2025_aficamten <- function() {
 
     # Body-weight power exponents, normalised to a standard 80 kg. One exponent
     # is shared by CL/F and Q/F, a second by Vc/F and Vp/F.
-    e_wt_cl_q  <- 0.586; label("Body-weight power exponent on CL/F and Q/F (unitless)")   # Xu 2025 Table 1
-    e_wt_vc_vp <- 0.882; label("Body-weight power exponent on Vc/F and Vp/F (unitless)")  # Xu 2025 Table 1
+    cov_wt_cl_q  <- 0.586; label("Body-weight power exponent on CL/F and Q/F (unitless)")   # Xu 2025 Table 1
+    cov_wt_vc_vp <- 0.882; label("Body-weight power exponent on Vc/F and Vp/F (unitless)")  # Xu 2025 Table 1
 
     # Categorical covariate effects, all proportional: P = theta * (1 + e * Q)
     # (Xu 2025 Figure S1).
-    e_dis_healthy_cl <-  0.356; label("Effect of healthy status (vs oHCM) on CL/F (fraction)")  # Xu 2025 Table 1
-    e_sexf_cl        <- -0.128; label("Effect of female sex (vs male) on CL/F (fraction)")      # Xu 2025 Table 1
-    e_dis_healthy_vp <-  0.266; label("Effect of healthy status (vs oHCM) on Vp/F (fraction)")  # Xu 2025 Table 1
-    e_sexf_vp        <- -0.193; label("Effect of female sex (vs male) on Vp/F (fraction)")      # Xu 2025 Table 1
+    cov_dis_healthy_cl <-  0.356; label("Effect of healthy status (vs oHCM) on CL/F (fraction)")  # Xu 2025 Table 1
+    cov_sexf_cl        <- -0.128; label("Effect of female sex (vs male) on CL/F (fraction)")      # Xu 2025 Table 1
+    cov_dis_healthy_vp <-  0.266; label("Effect of healthy status (vs oHCM) on Vp/F (fraction)")  # Xu 2025 Table 1
+    cov_sexf_vp        <- -0.193; label("Effect of female sex (vs male) on Vp/F (fraction)")      # Xu 2025 Table 1
 
-    # Food effects. e_fed_ka is the effect of the FASTED state and is applied to
+    # Food effects. cov_fed_ka is the effect of the FASTED state and is applied to
     # (1 - FED); the fed / unspecified arm is the reference.
-    e_fed_ka             <-  0.170;  label("Effect of fasted dosing (FED = 0, vs fed reference) on Ka (fraction)")  # Xu 2025 Table 1 "Fasted on Ka"
-    e_fed_highfat_ka     <- -0.365;  label("Effect of a high-fat meal on Ka (fraction)")                            # Xu 2025 Table 1
-    e_fed_highfat_tlag   <-  0.115;  label("Effect of a high-fat meal on Tlag (fraction)")                          # Xu 2025 Table 1
-    e_fed_highfat_fdepot <-  0.0687; label("Effect of a high-fat meal on relative bioavailability F1 (fraction)")   # Xu 2025 Table 1
+    cov_fed_ka             <-  0.170;  label("Effect of fasted dosing (FED = 0, vs fed reference) on Ka (fraction)")  # Xu 2025 Table 1 "Fasted on Ka"
+    cov_fed_highfat_ka     <- -0.365;  label("Effect of a high-fat meal on Ka (fraction)")                            # Xu 2025 Table 1
+    cov_fed_highfat_tlag   <-  0.115;  label("Effect of a high-fat meal on Tlag (fraction)")                          # Xu 2025 Table 1
+    cov_fed_highfat_fdepot <-  0.0687; label("Effect of a high-fat meal on relative bioavailability F1 (fraction)")   # Xu 2025 Table 1
 
     # Inter-individual variability, reported as omega^2 (variance) on the log
     # scale; the source's %CV is sqrt(exp(omega^2) - 1) * 100 (Xu 2025 Table 1
@@ -188,20 +188,20 @@ Xu_2025_aficamten <- function() {
   })
   model({
     # 1. Derived covariate multipliers (proportional form, Xu 2025 Figure S1/S3)
-    cl_cov <- (1 + e_dis_healthy_cl * DIS_HEALTHY) * (1 + e_sexf_cl * SEXF)
-    vp_cov <- (1 + e_dis_healthy_vp * DIS_HEALTHY) * (1 + e_sexf_vp * SEXF)
-    ka_cov <- (1 + e_fed_ka * (1 - FED)) * (1 + e_fed_highfat_ka * FED_HIGHFAT)
+    cl_cov <- (1 + cov_dis_healthy_cl * DIS_HEALTHY) * (1 + cov_sexf_cl * SEXF)
+    vp_cov <- (1 + cov_dis_healthy_vp * DIS_HEALTHY) * (1 + cov_sexf_vp * SEXF)
+    ka_cov <- (1 + cov_fed_ka * (1 - FED)) * (1 + cov_fed_highfat_ka * FED_HIGHFAT)
 
     # 2. Individual parameters (body weight normalised to a standard 80 kg)
-    cl <- exp(lcl + etalcl) * (WT / 80)^e_wt_cl_q  * cl_cov
-    vc <- exp(lvc + etalvc) * (WT / 80)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 80)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 80)^e_wt_vc_vp * vp_cov
+    cl <- exp(lcl + etalcl) * (WT / 80)^cov_wt_cl_q  * cl_cov
+    vc <- exp(lvc + etalvc) * (WT / 80)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 80)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 80)^cov_wt_vc_vp * vp_cov
     ka <- exp(lka + etalka) * ka_cov
 
     # Formulation selects the lag time; a high-fat meal lengthens it
     tlag <- (exp(ltlag_tab) * (1 - FORM_CAPSULE) + exp(ltlag_cap) * FORM_CAPSULE) *
-      (1 + e_fed_highfat_tlag * FED_HIGHFAT)
+      (1 + cov_fed_highfat_tlag * FED_HIGHFAT)
 
     # 3. Micro-constants
     kel <- cl / vc
@@ -214,7 +214,7 @@ Xu_2025_aficamten <- function() {
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     # 5. Bioavailability and lag time
-    f(depot)    <- exp(lfdepot) * (1 + e_fed_highfat_fdepot * FED_HIGHFAT)
+    f(depot)    <- exp(lfdepot) * (1 + cov_fed_highfat_fdepot * FED_HIGHFAT)
     alag(depot) <- tlag
 
     # 6. Observation. Dose in mg and vc in L give mg/L = ug/mL; the factor of

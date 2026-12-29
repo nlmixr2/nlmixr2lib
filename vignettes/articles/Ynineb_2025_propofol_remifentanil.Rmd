@@ -99,7 +99,7 @@ no_trap <- c(risk_a1 = 1e9)
 | `k3t = Clt / Vt`, `kt3 = Clt / V3` | Eq. 4 | Ynineb 2025 |
 | `Vt = V3 * BMI / 100`, `Clt = Cl3 / R` | Eq. 5 | Ynineb 2025 |
 | `R = sum a_i sin(b_i BMI + c_i)`; `risk_a1`..`risk_c3` | Eq. 6, Table 3 | Ynineb 2025 (also companion Table A.6) |
-| Schnider `lcl`, `e_wt_cl`, `e_lbm_cl`, `e_ht_cl`, `lvc`, `lq`, `e_age_q`, `lvp`, `e_age_vp`, `lq2`, `lvp2` | Cl1 = 1.89 + 0.0456 (WT - 77) - 0.0681 (LBM - 59) + 0.0264 (HT - 177); V1 = 4.27; Cl2 = 1.29 - 0.024 (AGE - 53); V2 = 18.9 - 0.391 (AGE - 53); Cl3 = 0.836; V3 = 238 | Companion Eq. 6; reproduces Tables 5 and 8 |
+| Schnider `lcl`, `cov_wt_cl`, `cov_lbm_cl`, `cov_ht_cl`, `lvc`, `lq`, `cov_age_q`, `lvp`, `cov_age_vp`, `lq2`, `lvp2` | Cl1 = 1.89 + 0.0456 (WT - 77) - 0.0681 (LBM - 59) + 0.0264 (HT - 177); V1 = 4.27; Cl2 = 1.29 - 0.024 (AGE - 53); V2 = 18.9 - 0.391 (AGE - 53); Cl3 = 0.836; V3 = 238 | Companion Eq. 6; reproduces Tables 5 and 8 |
 | James lean body mass | female 1.07 WT - 148 (WT/HT)^2; male 1.1 WT - 128 (WT/HT)^2 | Companion Eqs. 7-8 |
 | `lke0` (propofol k1e = ke0) | 1.2 1/min (patient 5428); 0.456 1/min (patient 21) | Table 8, row 1; Table 5 |
 | Remifentanil `lcl_remifentanil`, `lq_remifentanil`, `lq2_remifentanil`, `lvp_remifentanil`, `lvp2_remifentanil`, `lke0_remifentanil` | 2.329, 1.4179, 0.0523 L/min; 8.5082, 5.42 L; 0.448 1/min | Table 8, row 2 (patient 5428) |

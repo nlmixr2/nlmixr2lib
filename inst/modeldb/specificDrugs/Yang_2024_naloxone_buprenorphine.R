@@ -157,7 +157,7 @@ Yang_2024_naloxone_buprenorphine <- function() {
     label("Naloxone transit absorption rate constant (1/min)")            # (A) THETA 1 = 0.696; Table S4
     lcl_naloxone <- fixed(log(3.26))
     label("Naloxone apparent clearance at 70 kg (L/min)")                # (A) THETA 2 = 3.26; Table S4
-    e_wt_cl_naloxone <- fixed(0.538)
+    cov_wt_cl_naloxone <- fixed(0.538)
     label("Allometric exponent of body weight on naloxone CL/F (unitless)")    # (A) THETA 3 = 0.538; Table S4
     lvc_naloxone <- fixed(log(404))
     label("Naloxone apparent central volume (L)")                        # (A) THETA 4 = 404; Table S4
@@ -241,7 +241,7 @@ Yang_2024_naloxone_buprenorphine <- function() {
   model({
     # ---- Naloxone individual parameters
     ktr_naloxone <- exp(lktr_naloxone + etalktr_naloxone)
-    cl_naloxone <- exp(lcl_naloxone + etalcl_naloxone) * (WT / 70)^e_wt_cl_naloxone
+    cl_naloxone <- exp(lcl_naloxone + etalcl_naloxone) * (WT / 70)^cov_wt_cl_naloxone
     vc_naloxone <- exp(lvc_naloxone + etalvc_naloxone)
     q_naloxone <- exp(lq_naloxone)
     vp_naloxone <- exp(lvp_naloxone)

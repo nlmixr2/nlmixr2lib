@@ -64,10 +64,10 @@ table collects them.
 | `lvc` | log(48.7) L | Table 2, VC/F |
 | `lq` | log(35.1) L/h | Table 2, Q/F |
 | `lvp` | log(314) L | Table 2, VP/F |
-| `e_bsa_cl`, `e_bsa_q`, `e_bsa_vp`, `e_bsa_vc` | 1.11, 2.20, 3.84, 2.41 | Table 2, '- BSA' rows; Table 1 theta8-theta11 |
-| `e_tpro_vc` | -3.1 | Table 2, 'VC/F - TP'; Table 1 theta12 |
-| `e_sexf_vp` | 0.751 | Table 2, 'VP/F - SEX'; Table 1 theta13 |
-| `e_tumtp_nf1_fdepot` | 1.29 | Table 2, F1 and its footnote; Table 1 |
+| `cov_bsa_cl`, `cov_bsa_q`, `cov_bsa_vp`, `cov_bsa_vc` | 1.11, 2.20, 3.84, 2.41 | Table 2, '- BSA' rows; Table 1 theta8-theta11 |
+| `cov_tpro_vc` | -3.1 | Table 2, 'VC/F - TP'; Table 1 theta12 |
+| `cov_sexf_vp` | 0.751 | Table 2, 'VP/F - SEX'; Table 1 theta13 |
+| `cov_tumtp_nf1_fdepot` | 1.29 | Table 2, F1 and its footnote; Table 1 |
 | `etalcl`, `etalvc`, `etalq`, `etalvp` | 0.03546, 0.39315, 0.06541, 0.06787 | Table 2 IIV 19%, 69.4%, 26%, 26.5% as log(1 + CV^2) |
 | `propSd` | 0.258 | Table 2, proportional residual 25.8% |
 | Size scaling `(BSA/1.66)^theta` on CL/F, Vc/F, Q/F, Vp/F | n/a | Table 1; Methods 2.4.2 (median BSA 1.66 m^2) |

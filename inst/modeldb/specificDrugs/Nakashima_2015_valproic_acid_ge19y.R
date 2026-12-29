@@ -169,7 +169,7 @@ Nakashima_2015_valproic_acid_ge19y <- function() {
         "all-age Eq 6 and -4.75 in the <= 18 y Eq 7). Unlike the other two ",
         "models, this term does NOT modify the exposure slope: as printed, ",
         "Eq 8's only concentration-dependent term is the A/A one -- see the ",
-        "ini() block note on e_snp_scn1a_rs3812718_aa_slope. Full-cohort ",
+        "ini() block note on cov_snp_scn1a_rs3812718_aa_slope. Full-cohort ",
         "genotype frequencies G/G 11.7%, G/A 53.2%, A/A 35.1% (Table 1); ",
         "with only 21 patients in this subgroup the G/G reference group is ",
         "very small and no subgroup genotype counts are reported."
@@ -188,7 +188,7 @@ Nakashima_2015_valproic_acid_ge19y <- function() {
         "understand: G/G and G/A adults have NO concentration-response at ",
         "all under Eq 8 as printed, so their predicted probability is ",
         "constant in dose. See the extended note on ",
-        "e_snp_scn1a_rs3812718_aa_slope in ini() for why the literal ",
+        "cov_snp_scn1a_rs3812718_aa_slope in ini() for why the literal ",
         "reading is also the only parenthesisation consistent with the ",
         "printed signs, and for the absence of any source anchor to test ",
         "it. Full-cohort prevalence 27 of 77 (35.1%; Table 1)."
@@ -311,14 +311,14 @@ Nakashima_2015_valproic_acid_ge19y <- function() {
     lcl   <- fixed(log(0.559))  ; label("Apparent oral clearance at a 1000 mg/day dose in a male on no other AED, from Ogusu 2014 (L/h)")  # Ogusu 2014 Eq 7 and Table 2 (CL/F 0.559 L/h)
     ltlag <- fixed(log(3.00))   ; label("Absorption lag time, from Ogusu 2014 (h)")                                     # Ogusu 2014 Eq 8 and Table 2 ("3.00 (Fixed)")
 
-    e_dose_vc <- fixed(1.52)    ; label("Power exponent on (DOSE_VPA_MGD/1000) for apparent volume, from Ogusu 2014 (unitless)")    # Ogusu 2014 Eq 6 and Table 2 "Dose on Vd/F"
-    e_dose_cl <- fixed(0.596)   ; label("Power exponent on (DOSE_VPA_MGD/1000) for apparent clearance, from Ogusu 2014 (unitless)") # Ogusu 2014 Eq 7 and Table 2 "Dose on CL/F"
+    cov_dose_vc <- fixed(1.52)    ; label("Power exponent on (DOSE_VPA_MGD/1000) for apparent volume, from Ogusu 2014 (unitless)")    # Ogusu 2014 Eq 6 and Table 2 "Dose on Vd/F"
+    cov_dose_cl <- fixed(0.596)   ; label("Power exponent on (DOSE_VPA_MGD/1000) for apparent clearance, from Ogusu 2014 (unitless)") # Ogusu 2014 Eq 7 and Table 2 "Dose on CL/F"
 
-    e_sexf_cl <- fixed(0.917)   ; label("Fold-change in apparent clearance for female vs male, from Ogusu 2014 (unitless)")               # Ogusu 2014 Eq 7 and Table 2 "Gender on CL/F"
-    e_cbz_cl  <- fixed(1.19)    ; label("Fold-change in apparent clearance with concomitant carbamazepine, from Ogusu 2014 (unitless)")   # Ogusu 2014 Eq 7 and Table 2 "CBZ on CL/F"
-    e_pb_cl   <- fixed(1.12)    ; label("Fold-change in apparent clearance with concomitant phenobarbital, from Ogusu 2014 (unitless)")   # Ogusu 2014 Eq 7 and Table 2 "PB on CL/F"
-    e_pht_cl  <- fixed(1.43)    ; label("Fold-change in apparent clearance with concomitant phenytoin, from Ogusu 2014 (unitless)")       # Ogusu 2014 Eq 7 and Table 2 "PHT on CL/F"
-    e_clb_cl  <- fixed(0.906)   ; label("Fold-change in apparent clearance with concomitant clobazam, from Ogusu 2014 (unitless)")        # Ogusu 2014 Eq 7 and Table 2 "CLB on CL/F"
+    cov_sexf_cl <- fixed(0.917)   ; label("Fold-change in apparent clearance for female vs male, from Ogusu 2014 (unitless)")               # Ogusu 2014 Eq 7 and Table 2 "Gender on CL/F"
+    cov_cbz_cl  <- fixed(1.19)    ; label("Fold-change in apparent clearance with concomitant carbamazepine, from Ogusu 2014 (unitless)")   # Ogusu 2014 Eq 7 and Table 2 "CBZ on CL/F"
+    cov_pb_cl   <- fixed(1.12)    ; label("Fold-change in apparent clearance with concomitant phenobarbital, from Ogusu 2014 (unitless)")   # Ogusu 2014 Eq 7 and Table 2 "PB on CL/F"
+    cov_pht_cl  <- fixed(1.43)    ; label("Fold-change in apparent clearance with concomitant phenytoin, from Ogusu 2014 (unitless)")       # Ogusu 2014 Eq 7 and Table 2 "PHT on CL/F"
+    cov_clb_cl  <- fixed(0.906)   ; label("Fold-change in apparent clearance with concomitant clobazam, from Ogusu 2014 (unitless)")        # Ogusu 2014 Eq 7 and Table 2 "CLB on CL/F"
 
     etalka   ~ fixed(7.77e-7)   # Ogusu 2014 Table 2 'omega^2 on Ka'
     etalvc   ~ fixed(1.83e-7)   # Ogusu 2014 Table 2 'omega^2 on Vd/F'
@@ -355,7 +355,7 @@ Nakashima_2015_valproic_acid_ge19y <- function() {
     #     only; Fig 1's visual predictive check is the all-age model; and
     #     Eq 8 has no parameter table.
     #  3. Eq 8 also has no base slope term of its own -- there is no
-    #     e_ctrough_logit here, unlike Eqs 6 and 7 -- which is itself a
+    #     cov_ctrough_logit here, unlike Eqs 6 and 7 -- which is itself a
     #     consequence of the missing grouping.
     #
     # A user who wants the alternative reading (all three genotype terms
@@ -369,11 +369,11 @@ Nakashima_2015_valproic_acid_ge19y <- function() {
     # ==================================================================
 
     logit_ref     <- 10.3       ; label("Logit of the probability of an over-50% seizure-frequency reduction for an adult with SCN1A G/G and no concomitant clonazepam (unitless)")  # Nakashima 2015 Eq 8, intercept 10.3
-    e_czp_logit   <- -2.56      ; label("Log-odds shift on the logit intercept with concomitant clonazepam (unitless)")   # Nakashima 2015 Eq 8, CZP term -2.56
-    e_snp_scn1a_rs3812718_ga_logit <- -9.88 ; label("Log-odds shift on the logit intercept for SCN1A rs3812718 G/A vs G/G (unitless)")  # Nakashima 2015 Eq 8, SCN1A G/A term -9.88; NOT a slope term as printed (see the block comment above)
+    cov_czp_logit   <- -2.56      ; label("Log-odds shift on the logit intercept with concomitant clonazepam (unitless)")   # Nakashima 2015 Eq 8, CZP term -2.56
+    cov_snp_scn1a_rs3812718_ga_logit <- -9.88 ; label("Log-odds shift on the logit intercept for SCN1A rs3812718 G/A vs G/G (unitless)")  # Nakashima 2015 Eq 8, SCN1A G/A term -9.88; NOT a slope term as printed (see the block comment above)
 
     # The ONLY concentration-dependent term in Eq 8 as printed.
-    e_snp_scn1a_rs3812718_aa_slope <- -14.3 ; label("Log-odds per 100 ug/mL of predicted steady-state trough VPA, applying to SCN1A rs3812718 A/A adults only (1/(100 ug/mL))")  # Nakashima 2015 Eq 8, "- 14.3^{SCN1A AA} x Predicted trough concentration of VPA"; the trailing concentration factor attaches to this term alone because Eq 8 carries no parentheses
+    cov_snp_scn1a_rs3812718_aa_slope <- -14.3 ; label("Log-odds per 100 ug/mL of predicted steady-state trough VPA, applying to SCN1A rs3812718 A/A adults only (1/(100 ug/mL))")  # Nakashima 2015 Eq 8, "- 14.3^{SCN1A AA} x Predicted trough concentration of VPA"; the trailing concentration factor attaches to this term alone because Eq 8 carries no parentheses
 
     # Between-subject variability on the logit, read as a variance on the
     # logit scale, consistent with the all-age model (see
@@ -393,13 +393,13 @@ Nakashima_2015_valproic_acid_ge19y <- function() {
     dosescale <- DOSE_VPA_MGD / 1000
 
     ka   <- exp(lka + etalka)
-    vc   <- exp(lvc + etalvc) * dosescale^e_dose_vc
-    cl   <- exp(lcl + etalcl) * dosescale^e_dose_cl *
-      e_sexf_cl^SEXF *
-      e_cbz_cl^CONMED_CBZ *
-      e_pb_cl^CONMED_PB *
-      e_pht_cl^CONMED_PHT *
-      e_clb_cl^CONMED_CLB
+    vc   <- exp(lvc + etalvc) * dosescale^cov_dose_vc
+    cl   <- exp(lcl + etalcl) * dosescale^cov_dose_cl *
+      cov_sexf_cl^SEXF *
+      cov_cbz_cl^CONMED_CBZ *
+      cov_pb_cl^CONMED_PB *
+      cov_pht_cl^CONMED_PHT *
+      cov_clb_cl^CONMED_CLB
     tlag <- exp(ltlag + etaltlag)
 
     kel <- cl / vc
@@ -414,12 +414,12 @@ Nakashima_2015_valproic_acid_ge19y <- function() {
     # ---- PD layer: Nakashima 2015 Eq 8, encoded exactly as printed ----
     # Concentration-INDEPENDENT part.
     logit_int <- logit_ref + etalogit_ref +
-      e_czp_logit * CONMED_CZP +
-      e_snp_scn1a_rs3812718_ga_logit * SNP_SCN1A_RS3812718_GA
+      cov_czp_logit * CONMED_CZP +
+      cov_snp_scn1a_rs3812718_ga_logit * SNP_SCN1A_RS3812718_GA
 
     # Concentration-DEPENDENT part: the A/A term only, because Eq 8 is
     # printed without parentheses (see the ini() block comment).
-    logit_slope <- e_snp_scn1a_rs3812718_aa_slope * SNP_SCN1A_RS3812718_AA
+    logit_slope <- cov_snp_scn1a_rs3812718_aa_slope * SNP_SCN1A_RS3812718_AA
 
     logit_seizure50 <- logit_int + logit_slope * (Cc / 100)
 

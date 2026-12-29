@@ -186,13 +186,13 @@ Ngo_2024_rifampicin <- function() {
 
     # Fixed allometric exponents: 'CL-WT cov = (WT/70)^0.75; V-WT cov =
     # (WT/70)^1' (Table 2 footnote a; 'standard allometric scaling', Results).
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on CL/F (unitless)") # Table 2 footnote a
-    e_wt_vc <- fixed(1) ; label("Allometric exponent of body weight on V/F (unitless)") # Table 2 footnote a
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on CL/F (unitless)") # Table 2 footnote a
+    cov_wt_vc <- fixed(1) ; label("Allometric exponent of body weight on V/F (unitless)") # Table 2 footnote a
 
     # Covariate effects as fractional changes from the reference group.
-    e_race_asian_cl <- -0.101 ; label("Fractional change in CL/F, Asian vs Black/mixed race (unitless)") # Table 2 row 'Asian relative to Black/mixed race' = -10.1% (RSE 21.9%)
-    e_sexf_cl <- -0.229 ; label("Fractional change in CL/F, female vs male (unitless)") # Table 2 row 'Female relative to male' (CL/F) = -22.9% (RSE 15.5%)
-    e_sexf_vc <- -0.207 ; label("Fractional change in V/F, female vs male (unitless)") # Table 2 row 'Female relative to male' (V/F) = -20.7% (RSE 17.2%)
+    cov_race_asian_cl <- -0.101 ; label("Fractional change in CL/F, Asian vs Black/mixed race (unitless)") # Table 2 row 'Asian relative to Black/mixed race' = -10.1% (RSE 21.9%)
+    cov_sexf_cl <- -0.229 ; label("Fractional change in CL/F, female vs male (unitless)") # Table 2 row 'Female relative to male' (CL/F) = -22.9% (RSE 15.5%)
+    cov_sexf_vc <- -0.207 ; label("Fractional change in V/F, female vs male (unitless)") # Table 2 row 'Female relative to male' (V/F) = -20.7% (RSE 17.2%)
 
     # Between-subject variability. Table 2 reports IIV as CV%, converted with
     # omega^2 = log(1 + CV^2); the correlations (printed as %) give the
@@ -213,8 +213,8 @@ Ngo_2024_rifampicin <- function() {
   model({
     # Allometric size scaling centred at 70 kg (Table 2 footnote a) with
     # fractional covariate shifts for sex and Asian race.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (1 + e_race_asian_cl * RACE_ASIAN) * (1 + e_sexf_cl * SEXF)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (1 + e_sexf_vc * SEXF)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (1 + cov_race_asian_cl * RACE_ASIAN) * (1 + cov_sexf_cl * SEXF)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (1 + cov_sexf_vc * SEXF)
     mtt <- exp(lmtt + etalmtt)
 
     # Supplementary Figure S1: dose -> 4 transit compartments -> absorption

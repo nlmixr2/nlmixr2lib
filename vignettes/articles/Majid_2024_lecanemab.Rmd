@@ -80,15 +80,15 @@ collects them for review.
 | `lvp` (V2) | 2.00 L | Table 1, "V 2 (L)"; printed V2 equation |
 | `lq` (Q) | 0.00718 L/h | Table 1, "Q (L/h)" |
 | `lfcentral` | fixed log(1) | Supplement Text S1 `$PK`: `F1=1` (Process A anchor, no THETA) |
-| `e_processb_f` | 0.904 | Table 1, "F (comparability) for process B"; printed F equation |
-| `e_wt_cl` | 0.353 | Table 1, "Weight ~ CL (exponent)" |
-| `e_alb_cl` | -0.374 | Table 1, "Albumin ~ CL (exponent)" |
-| `e_female_cl` | 0.791 | Table 1, "Females ~ CL (ratio to males)" |
-| `e_ada_cl` | 1.13 | Table 1, "ADApositive ~ CL (ratio to ADAnegative)" |
-| `e_wt_vc` | 0.513 | Table 1, "Weight ~ V 1 (exponent)" |
-| `e_female_vc` | 0.868 | Table 1, "Females ~ V 1 (ratio to males)" |
-| `e_japanese_vc` | 0.920 | Table 1, "Japanese ethnicity ~ V 1 (ratio to non-Japanese)" |
-| `e_japanese_vp` | 0.671 | Table 1, "Japanese ethnicity ~ V 2 (ratio to non-Japanese)" |
+| `cov_processb_f` | 0.904 | Table 1, "F (comparability) for process B"; printed F equation |
+| `cov_wt_cl` | 0.353 | Table 1, "Weight ~ CL (exponent)" |
+| `cov_alb_cl` | -0.374 | Table 1, "Albumin ~ CL (exponent)" |
+| `cov_female_cl` | 0.791 | Table 1, "Females ~ CL (ratio to males)" |
+| `cov_ada_cl` | 1.13 | Table 1, "ADApositive ~ CL (ratio to ADAnegative)" |
+| `cov_wt_vc` | 0.513 | Table 1, "Weight ~ V 1 (exponent)" |
+| `cov_female_vc` | 0.868 | Table 1, "Females ~ V 1 (ratio to males)" |
+| `cov_japanese_vc` | 0.920 | Table 1, "Japanese ethnicity ~ V 1 (ratio to non-Japanese)" |
+| `cov_japanese_vp` | 0.671 | Table 1, "Japanese ethnicity ~ V 2 (ratio to non-Japanese)" |
 | `etalcl`, `etalvc` block | 0.121801 / 0.006131 / 0.014884 | Table 1 IIV block (34.9%, R = 0.144, 12.2%); supplement Text S1 `$OMEGA BLOCK(2)` |
 | `etalvp` | 0.894916 | Table 1 IIV block (94.6%) |
 | `etalfcentral` | 0.007242 | Table 1 IIV block (8.51%) |
@@ -96,9 +96,9 @@ collects them for review.
 | `addSd` | 1.12 ug/mL | Table 1, "Additive (SD; ug/mL)" |
 | CL / V1 / V2 / F covariate equations | n/a | Printed equation block immediately below Table 1; confirmed line-for-line by supplement Text S1 `$PK` |
 | `logit_ref` (INT) | -4.89 | Table 2, "Intercept (INT)" |
-| `e_cmax_ariae` (SLP) | 0.00666 per ug/mL | Table 2, "Slope of lecanemab exposure effect" |
-| `e_apoe4_het_ariae` | 0.640 | Table 2, "Cov APOE4 Hetero" |
-| `e_apoe4_hom_ariae` | 1.91 | Table 2, "Cov APOE4 Homo" |
+| `cov_cmax_ariae` (SLP) | 0.00666 per ug/mL | Table 2, "Slope of lecanemab exposure effect" |
+| `cov_apoe4_het_ariae` | 0.640 | Table 2, "Cov APOE4 Hetero" |
+| `cov_apoe4_hom_ariae` | 1.91 | Table 2, "Cov APOE4 Homo" |
 | ARIA-E logit equation | n/a | Table 2 header row; supplement Text S2 `$PRED` |
 
 The IIV column of Table 1 is labelled "%CV", but the table footnote defines that

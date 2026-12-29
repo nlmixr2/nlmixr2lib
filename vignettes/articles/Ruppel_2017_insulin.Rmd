@@ -61,7 +61,7 @@ entry. "Stream" means the authors' NONMEM control stream in the supplement
 | `lka_sc` (ka,sc1, depot to transit) | 0.34 1/h | Table S1 |
 | `lktr` (ka,sc2, transit to central) | 0.86 1/h | Table S1 |
 | `lka_lung` (ka,TI,0 at 70 kg) | 1.64 1/h | Table S1 |
-| `e_wt_ka_lung` (gamma_WT) | -1.7 | Table S1; footnote equation ka,TI = ka,TI,0 (WT/70)^gamma_WT |
+| `cov_wt_ka_lung` (gamma_WT) | -1.7 | Table S1; footnote equation ka,TI = ka,TI,0 (WT/70)^gamma_WT |
 | `lfdepot_lung` (F_TI relative to RHI) | 0.25 | Table S1 |
 | `lvc` (V4) | 4.5 L | Table S1 |
 | `lvp` (V5) | 56.4486 L, fixed | Table S1 (56.4, no CI); PK stream `$THETA 56.448600 FIX` |

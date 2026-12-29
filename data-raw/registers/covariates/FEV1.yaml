@@ -16,7 +16,7 @@ description: 'Baseline forced expiratory volume in 1 second (FEV1) reported as a
 example_models:
 - Tortorici_2017_a1pi.R
 - Bartels_2021_mometasoneFuroate.R
-notes: 'Reference: used with linear-deviation forms `(theta + e_fev1_param * (FEV1
+notes: 'Reference: used with linear-deviation forms `(theta + cov_fev1_param * (FEV1
   - ref))` or power forms `(FEV1 / ref)^exponent`. Reference values observed: 1.6
   L (Tortorici 2017, population median across the RAPID-RCT/RAPID-OLE A1-PI augmentation
   cohort); 2 L (Bartels 2021 Table 3, asthma). Distinct from FEV1 percent-predicted

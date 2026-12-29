@@ -157,27 +157,27 @@ Lin_2024_casirivimab <- function() {
     # separate bioavailability term... and fixed exponents... to classical
     # allometric exponents (0.75 for CL and 1 for Vc) for children < 6 years
     # of age." For adults / pediatrics >= 6 years the exponents are estimated.
-    e_wt_cl <- 0.7959;  label("Body-weight exponent on CL for adults and pediatrics >= 6 years (unitless)")  # Lin 2024 Table 2: theta13 (Weight on CL)
-    e_wt_vc <- 0.5392;  label("Body-weight exponent on Vc for adults and pediatrics >= 6 years (unitless)")  # Lin 2024 Table 2: theta14 (Weight on Vc)
+    cov_wt_cl <- 0.7959;  label("Body-weight exponent on CL for adults and pediatrics >= 6 years (unitless)")  # Lin 2024 Table 2: theta13 (Weight on CL)
+    cov_wt_vc <- 0.5392;  label("Body-weight exponent on Vc for adults and pediatrics >= 6 years (unitless)")  # Lin 2024 Table 2: theta14 (Weight on Vc)
 
     # Other covariate effects on CL (reference values: AGE 45, ALB 43 g/L,
     # SARS_VLOAD 6.4 log10 copies/mL, CRP 5.48 mg/L, NLR 2.11; SEXF=0,
     # RACE_WHITE=0, HEPIMP_MILD=0, SARS_SEROPOS=0, OXYSUP_LOW=OXYSUP_HIGH=0).
-    e_age_cl       <-  0.07037;  label("Power exponent: age effect on CL, (AGE/45)^e_age_cl (unitless)")  # Lin 2024 Table 2: theta15 (Age on CL)
-    e_sexf_cl      <- -0.08051;  label("Casirivimab fractional change in CL for female vs male reference (unitless)")  # Lin 2024 Table 2: theta16 (Sex on CL, casirivimab)
-    e_white_cl     <- -0.09478;  label("Fractional change in CL for White vs non-White reference (unitless)")  # Lin 2024 Table 2: theta17 (Race on CL, shared)
-    e_alb_cl       <- -1.078;    label("Casirivimab power exponent: albumin on CL, (ALB/43)^e_alb_cl (unitless)")  # Lin 2024 Table 2: theta18 (Albumin on CL, casirivimab)
-    e_hepimp_cl    <-  0.06602;  label("Fractional change in CL for mild hepatic impairment vs reference (unitless)")  # Lin 2024 Table 2: theta19 (Hepatic impairment on CL, shared)
-    e_vload_cl     <- -0.00754;  label("Power exponent: SARS-CoV-2 viral load on CL, (SARS_VLOAD/6.4)^e_vload_cl (unitless)")  # Lin 2024 Table 2: theta20 (Viral load on CL, shared)
-    e_seropos_cl   <-  0.07315;  label("Fractional change in CL for SARS-CoV-2 seropositive vs seronegative (unitless)")  # Lin 2024 Table 2: theta21 (Serostatus on CL, shared)
-    e_crp_cl       <-  0.02252;  label("Power exponent: CRP on CL, (CRP/5.48)^e_crp_cl (unitless)")  # Lin 2024 Table 2: theta22 (CRP on CL, shared)
-    e_nlr_cl       <-  0.02883;  label("Power exponent: NLR on CL, (NLR/2.11)^e_nlr_cl (unitless)")  # Lin 2024 Table 2: theta24 (NLR on CL, shared)
-    e_oxylow_cl    <-  0.1064;   label("Fractional change in CL for low-flow supplemental oxygen vs none (unitless)")  # Lin 2024 Table 2: theta25 (Low oxygen supply on CL, shared)
-    e_oxyhigh_cl   <-  0.3802;   label("Fractional change in CL for high-flow supplemental oxygen / ventilation vs none (unitless)")  # Lin 2024 Table 2: theta26 (High oxygen supply on CL, shared)
+    cov_age_cl       <-  0.07037;  label("Power exponent: age effect on CL, (AGE/45)^cov_age_cl (unitless)")  # Lin 2024 Table 2: theta15 (Age on CL)
+    cov_sexf_cl      <- -0.08051;  label("Casirivimab fractional change in CL for female vs male reference (unitless)")  # Lin 2024 Table 2: theta16 (Sex on CL, casirivimab)
+    cov_white_cl     <- -0.09478;  label("Fractional change in CL for White vs non-White reference (unitless)")  # Lin 2024 Table 2: theta17 (Race on CL, shared)
+    cov_alb_cl       <- -1.078;    label("Casirivimab power exponent: albumin on CL, (ALB/43)^cov_alb_cl (unitless)")  # Lin 2024 Table 2: theta18 (Albumin on CL, casirivimab)
+    cov_hepimp_cl    <-  0.06602;  label("Fractional change in CL for mild hepatic impairment vs reference (unitless)")  # Lin 2024 Table 2: theta19 (Hepatic impairment on CL, shared)
+    cov_vload_cl     <- -0.00754;  label("Power exponent: SARS-CoV-2 viral load on CL, (SARS_VLOAD/6.4)^cov_vload_cl (unitless)")  # Lin 2024 Table 2: theta20 (Viral load on CL, shared)
+    cov_seropos_cl   <-  0.07315;  label("Fractional change in CL for SARS-CoV-2 seropositive vs seronegative (unitless)")  # Lin 2024 Table 2: theta21 (Serostatus on CL, shared)
+    cov_crp_cl       <-  0.02252;  label("Power exponent: CRP on CL, (CRP/5.48)^cov_crp_cl (unitless)")  # Lin 2024 Table 2: theta22 (CRP on CL, shared)
+    cov_nlr_cl       <-  0.02883;  label("Power exponent: NLR on CL, (NLR/2.11)^cov_nlr_cl (unitless)")  # Lin 2024 Table 2: theta24 (NLR on CL, shared)
+    cov_oxylow_cl    <-  0.1064;   label("Fractional change in CL for low-flow supplemental oxygen vs none (unitless)")  # Lin 2024 Table 2: theta25 (Low oxygen supply on CL, shared)
+    cov_oxyhigh_cl   <-  0.3802;   label("Fractional change in CL for high-flow supplemental oxygen / ventilation vs none (unitless)")  # Lin 2024 Table 2: theta26 (High oxygen supply on CL, shared)
 
     # Covariate effects on Vc.
-    e_sexf_vc      <- -0.1092;   label("Casirivimab fractional change in Vc for female vs male reference (unitless)")  # Lin 2024 Table 2: theta28 (Sex on Vc, casirivimab)
-    e_alb_vc       <- -0.4167;   label("Power exponent: albumin on Vc, (ALB/43)^e_alb_vc (unitless)")  # Lin 2024 Table 2: theta30 (Albumin on Vc, shared)
+    cov_sexf_vc      <- -0.1092;   label("Casirivimab fractional change in Vc for female vs male reference (unitless)")  # Lin 2024 Table 2: theta28 (Sex on Vc, casirivimab)
+    cov_alb_vc       <- -0.4167;   label("Power exponent: albumin on Vc, (ALB/43)^cov_alb_vc (unitless)")  # Lin 2024 Table 2: theta30 (Albumin on Vc, shared)
 
     # Inter-individual variability (omega^2 = log(CV^2 + 1) for log-normal
     # random effects). The source paper (Lin 2024) shares the same eta values
@@ -188,38 +188,37 @@ Lin_2024_casirivimab <- function() {
     etalka ~ log(1 + 0.7828^2)  # 78.28 percent CV, Lin 2024 Table 2 IIV in KA narrative plus 95 percent CI midpoint 78.05 to 78.51; the printed table point estimate 72.28 lies outside its own CI and is treated as a typesetting typo
 
     # Residual variability. NONMEM "additive on log-transformed data" with
-    # estimate 23.52 corresponds to a proportional error in linear space
-    # with sigma ~= 0.2352 (Lin 2024 page 1939 narrative + Methods Eq. for
-    # ln(Y_ij) = ln(C_ij) + e_ij).
-    propSd <- 0.2352; label("Casirivimab proportional residual error (fraction)")  # Lin 2024 Table 2: residual variability 23.52
+    # estimate 23.52, i.e. SD 0.2352 on the log scale (Lin 2024 page 1939
+    # narrative + Methods Eq. for ln(Y_ij) = ln(C_ij) + e_ij).
+    expSd <- 0.2352; label("Residual SD on the log scale, casirivimab (unitless)")  # Lin 2024 Table 2: residual variability 23.52
   })
   model({
     # Pediatric switch: subjects < 6 years use the fixed allometric exponents
     # 0.75 (CL) / 1.0 (Vc) and the higher SC bioavailability term, per Lin
     # 2024 page 1939 final-model description.
     PED <- (AGE < 6)
-    e_wt_cl_eff <- e_wt_cl * (1 - PED) + 0.75 * PED
-    e_wt_vc_eff <- e_wt_vc * (1 - PED) + 1.0  * PED
+    cov_wt_cl_eff <- cov_wt_cl * (1 - PED) + 0.75 * PED
+    cov_wt_vc_eff <- cov_wt_vc * (1 - PED) + 1.0  * PED
     fdepot      <- exp(lfdepot) * (1 - PED) + exp(lfdepot_ped) * PED
 
     # Multiplicative covariate effects on CL (Lin 2024 Eq. 1 for casirivimab).
-    cl_cov <- (AGE / 45)^e_age_cl *
-              (1 + e_sexf_cl    * SEXF) *
-              (1 + e_white_cl   * RACE_WHITE) *
-              (ALB / 43)^e_alb_cl *
-              (1 + e_hepimp_cl  * HEPIMP_MILD) *
-              (SARS_VLOAD / 6.4)^e_vload_cl *
-              (1 + e_seropos_cl * SARS_SEROPOS) *
-              (CRP / 5.48)^e_crp_cl *
-              (NLR / 2.11)^e_nlr_cl *
-              (1 + e_oxylow_cl  * OXYSUP_LOW) *
-              (1 + e_oxyhigh_cl * OXYSUP_HIGH)
+    cl_cov <- (AGE / 45)^cov_age_cl *
+              (1 + cov_sexf_cl    * SEXF) *
+              (1 + cov_white_cl   * RACE_WHITE) *
+              (ALB / 43)^cov_alb_cl *
+              (1 + cov_hepimp_cl  * HEPIMP_MILD) *
+              (SARS_VLOAD / 6.4)^cov_vload_cl *
+              (1 + cov_seropos_cl * SARS_SEROPOS) *
+              (CRP / 5.48)^cov_crp_cl *
+              (NLR / 2.11)^cov_nlr_cl *
+              (1 + cov_oxylow_cl  * OXYSUP_LOW) *
+              (1 + cov_oxyhigh_cl * OXYSUP_HIGH)
 
     # Multiplicative covariate effects on Vc (Lin 2024 Eq. 3 for casirivimab).
-    vc_cov <- (1 + e_sexf_vc * SEXF) * (ALB / 43)^e_alb_vc
+    vc_cov <- (1 + cov_sexf_vc * SEXF) * (ALB / 43)^cov_alb_vc
 
-    cl <- exp(lcl + etalcl) * (WT / 81.6)^e_wt_cl_eff * cl_cov
-    vc <- exp(lvc + etalvc) * (WT / 81.6)^e_wt_vc_eff * vc_cov
+    cl <- exp(lcl + etalcl) * (WT / 81.6)^cov_wt_cl_eff * cl_cov
+    vc <- exp(lvc + etalvc) * (WT / 81.6)^cov_wt_vc_eff * vc_cov
     q  <- exp(lq)
     vp <- exp(lvp)
     ka <- exp(lka + etalka)
@@ -237,6 +236,6 @@ Lin_2024_casirivimab <- function() {
     # Concentration: dose in mg, volume in L -> mg/L (the bioanalytical assay
     # in Lin 2024 reports mg/L; LLOQ 0.156 mg/L for both mAbs).
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

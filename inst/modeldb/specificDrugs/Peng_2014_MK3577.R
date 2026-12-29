@@ -236,14 +236,14 @@ Peng_2014_MK3577 <- function() {
     # =====================================================================
     # Residual error (Peng 2014 Table III "Description" column for the
     # residual rows). Glucose and glucagon were log-transformed during
-    # estimation so an additive residual on log-scale corresponds to a
-    # proportional residual in linear space (RESG and RESGN reported as
-    # %CV). Insulin was not log-transformed; the combined error model
+    # estimation and the residual error was additive on that log scale (RESG
+    # and RESGN reported as %CV, used as the log-scale SD). Insulin was not
+    # log-transformed; the combined error model
     # collapsed to additive (RESI reported as uU/mL SD).
     # =====================================================================
-    propSd_Gc  <- 0.0754              ; label("Proportional residual SD on glucose concentration (fraction)")   # Peng 2014 Table III: RESG = 7.54% (%RSE 8.1)
+    expSd_Gc   <- 0.0754              ; label("Residual SD on the log scale, glucose (unitless)")   # Peng 2014 Table III: RESG = 7.54% (%RSE 8.1)
     addSd_Ic   <- 1.38                ; label("Additive residual SD on insulin concentration (uU/mL)")           # Peng 2014 Table III: RESI = 1.38 uU/mL (%RSE 7.4)
-    propSd_GNc <- 0.303               ; label("Proportional residual SD on glucagon concentration (fraction)")   # Peng 2014 Table III: RESGN = 30.3% (%RSE 5.0)
+    expSd_GNc  <- 0.303               ; label("Residual SD on the log scale, glucagon (unitless)")   # Peng 2014 Table III: RESGN = 30.3% (%RSE 5.0)
   })
 
   model({
@@ -359,8 +359,8 @@ Peng_2014_MK3577 <- function() {
     Ic  <- ci
     GNc <- cgn
 
-    Gc  ~ prop(propSd_Gc)
+    Gc  ~ lnorm(expSd_Gc)
     Ic  ~ add(addSd_Ic)
-    GNc ~ prop(propSd_GNc)
+    GNc ~ lnorm(expSd_GNc)
   })
 }

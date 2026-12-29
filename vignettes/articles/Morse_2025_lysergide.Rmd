@@ -98,7 +98,7 @@ parameter value across all three models.
 | PK / PD | `lcl` (`CL/F`) | `log(7.78)` (7.78 L/h/70 kg) | Table 1 (95% CI 6.75, 8.77) |
 | PK / PD | `lvc` (`V1/F`) | `log(32.9)` (32.9 L/70 kg) | Table 1 (95% CI 30.1, 36.0) |
 | PK / PD | `lthalf_abs` (`T1/2 ABS`) | `log(0.47)` (0.47 h; `ka = ln(2)/tabs`) | Table 1 `T_ABS` (95% CI 0.36, 0.57); Methods defines `T1/2 ABS` |
-| PK / PD | `e_wt_cl`, `e_wt_vc` | `fixed(0.75)`, `fixed(1)` | Methods, Eq. (1) |
+| PK / PD | `cov_wt_cl`, `cov_wt_vc` | `fixed(0.75)`, `fixed(1)` | Methods, Eq. (1) |
 | PK / PD | `etalcl`, `etalvc`, `etalthalf_abs`, `etaRUV` | `0.1369`, `0.1089`, `0.1521`, `0.0256` | Table 1 PPVs `0.37`, `0.33`, `0.39`, `0.16` (`PPV^2`) |
 | PK / PD | `propSd`, `addSd` | `0.146` (14.6%), `0.001` ug/L | Table 1 (95% CI 7.1-17.5%, 0.001-0.009 ug/L) |
 | HR / VAS | Eq. 2: `T1/2eq = ln(2) / keq` | `d/dt(effect) = keq * (Cc - effect)` | Methods, Eq. (2), p. 978 |

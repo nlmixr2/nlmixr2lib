@@ -17,7 +17,7 @@ example_models:
 - Koele_2025_bedaquiline_QTcTBT.R
 - Koele_2025_bedaquiline_QTcF.R
 notes: 'Reference: continuous, entering **linearly and centred at the 10.54 mg*h/L
-  cohort median**, `e_auc_bedaquiline_m2_emax * (AUC_BEDAQUILINE_M2 - 10.54)`. Reference
+  cohort median**, `cov_auc_bedaquiline_m2_emax * (AUC_BEDAQUILINE_M2 - 10.54)`. Reference
   values observed: Koele 2025 Tables S5 and S6 give arm medians of 10.1-12.4 mg*h/L
   (overall range 0.622-23.5). Member of the `AUC_<DRUG>` family; the metabolite is
   spelled as a `_M2` suffix on the parent INN because M2 has no INN of its own and

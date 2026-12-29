@@ -68,12 +68,12 @@ pointing at its origin. They are collected here for review.
 | `lcl` (Clp/F, sunitinib)                  | 24576 mL/h    | Table 6, final model, `tvClp` |
 | `lvc_su12662` (V2/F, SU12662)             | 916641 mL     | Table 6, final model, `tvV2` |
 | `lcl_su12662` (Clm/F, SU12662)            | 53614 mL/h    | Table 6, final model, `tvClm`; also the intercept of the "final equation" (p. 14114) |
-| `e_wt_cl_su12662`                         | 0.538         | Table 6, `dClmdBW`; reference weight 68.3 kg from Methods equation 4 |
-| `e_snp_abcb1_rs2032582_tg_cl_su12662`     | 0.314         | Table 6, `dClmdZ31`; final equation term `(1 - 0.314 * (Z3 = 1))` |
-| `e_snp_abcb1_rs2032582_gg_cl_su12662`     | 0.269         | Table 6, `dClmdZ32`; final equation term `(1 - 0.269 * (Z3 = 2))` |
-| `e_snp_abcb1_rs2032582_tt_cl_su12662`     | 0.308         | Table 6, `dClmdZ33`; final equation term `(1 - 0.308 * (Z3 = 3))` |
-| `e_snp_abcb1_rs2032582_ag_cl_su12662`     | 0.0368        | Table 6, `dClmdZ34`; final equation term `(1 - 0.0368 * (Z3 = 4))` |
-| `e_snp_abcb1_rs2032582_gt_cl_su12662`     | 0.0456        | Table 6, `dClmdZ35`; final equation term `(1 - 0.0456 * (Z3 = 5))` |
+| `cov_wt_cl_su12662`                         | 0.538         | Table 6, `dClmdBW`; reference weight 68.3 kg from Methods equation 4 |
+| `cov_snp_abcb1_rs2032582_tg_cl_su12662`     | 0.314         | Table 6, `dClmdZ31`; final equation term `(1 - 0.314 * (Z3 = 1))` |
+| `cov_snp_abcb1_rs2032582_gg_cl_su12662`     | 0.269         | Table 6, `dClmdZ32`; final equation term `(1 - 0.269 * (Z3 = 2))` |
+| `cov_snp_abcb1_rs2032582_tt_cl_su12662`     | 0.308         | Table 6, `dClmdZ33`; final equation term `(1 - 0.308 * (Z3 = 3))` |
+| `cov_snp_abcb1_rs2032582_ag_cl_su12662`     | 0.0368        | Table 6, `dClmdZ34`; final equation term `(1 - 0.0368 * (Z3 = 4))` |
+| `cov_snp_abcb1_rs2032582_gt_cl_su12662`     | 0.0456        | Table 6, `dClmdZ35`; final equation term `(1 - 0.0456 * (Z3 = 5))` |
 | `propSd` (sunitinib)                      | 0.31          | Table 6, final model, `tvCMultStdev` |
 | `addSd` (sunitinib)                       | 0.0751 ng/mL  | Table 6, final model, `stdev0` |
 | `propSd_su12662`                          | 0.242         | Table 6, final model, `tvC2MultStdev` |

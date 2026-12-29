@@ -94,12 +94,12 @@ Every `ini()` value is carried with an in-file comment in
 | Model | Parameter | Value | SE | Source location |
 |---|---|---|---|---|
 | OS | `mu_os_int` | 1.855 | 0.0613 | Table 2, row "Intercept" |
-| OS | `e_dcr_mu_os` | 0.939 | 0.0646 | Table 2, row "DCR" |
-| OS | `e_alb_lt35_mu_os` | -0.270 | 0.0601 | Table 2, row "Albumin < 3.5 (g/dL)" |
+| OS | `cov_dcr_mu_os` | 0.939 | 0.0646 | Table 2, row "DCR" |
+| OS | `cov_alb_lt35_mu_os` | -0.270 | 0.0601 | Table 2, row "Albumin < 3.5 (g/dL)" |
 | OS | `lsigma_os` | -0.370 | 0.0308 | Table 2, row "Log (scale)" |
 | PFS | `mu_pfs_int` | 0.466 | 0.0477 | Table 3, row "Intercept" |
-| PFS | `e_dcr_mu_pfs` | 1.378 | 0.0525 | Table 3, row "DCR" |
-| PFS | `e_bev_mu_pfs` | 0.232 | 0.0429 | Table 3, row "Bevacizumab" |
+| PFS | `cov_dcr_mu_pfs` | 1.378 | 0.0525 | Table 3, row "DCR" |
+| PFS | `cov_bev_mu_pfs` | 0.232 | 0.0429 | Table 3, row "Bevacizumab" |
 | PFS | `lsigma_pfs` | -0.641 | 0.0282 | Table 3, row "Log (scale)" |
 | both | AFT log-normal form, `survreg` | n/a | | Methods, "Survival Model Development"; Results, "Overall Survival Model" and "PFS Model" |
 | both | Week-8 DCR definition (CR + PR + SD vs PD) | n/a | | Methods, "Response Metrics" |

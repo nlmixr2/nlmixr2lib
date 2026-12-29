@@ -217,7 +217,7 @@ test_that("checkNamingRegisters enforces the covariate ALL-CAPS convention", {
   dir.create(file.path(tmp, "inst", "references"), recursive = TRUE)
   dir.create(file.path(tmp, "inst", "modeldb"), recursive = TRUE)
   writeLines(
-    "cl <- exp(lcl) * (1 + e_mixedCase * mixedCase + e * LEGACY_ok)",
+    "cl <- exp(lcl) * (1 + cov_mixedCase * mixedCase + e * LEGACY_ok)",
     file.path(tmp, "inst", "modeldb", "Real_2020_drug.R")
   )
 

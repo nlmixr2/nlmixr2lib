@@ -75,14 +75,14 @@ below collects them in one place for review.
 | `lvc` | V1 2.94 L/70 kg | Eaton 2025 Table 2 |
 | `lq` | Q 0.268 L/min/70 kg | Eaton 2025 Table 2 |
 | `lvp` | V2 9.51 L/70 kg | Eaton 2025 Table 2 |
-| `e_wt_cl_q` | 0.75 | Eaton 2025 Methods Eq. 1; supplement `FSZCL = (WT/70)**0.75` |
-| `e_wt_vc_vp` | 1 | Eaton 2025 Methods Eq. 1; supplement `FSZV = WT/70` |
+| `cov_wt_cl_q` | 0.75 | Eaton 2025 Methods Eq. 1; supplement `FSZCL = (WT/70)**0.75` |
+| `cov_wt_vc_vp` | 1 | Eaton 2025 Methods Eq. 1; supplement `FSZV = WT/70` |
 | `le0` | E0 0.681 min | Eaton 2025 Table 3 |
 | `lemax` | Emax 180 min FIX | Eaton 2025 Table 3; supplement `$THETA (100,180.,300) FIX` |
 | `lec50` | Ce50 64.2 mg/L | Eaton 2025 Table 3 |
 | `lhill` | N 1 FIX | Eaton 2025 Table 3 |
 | `lke0` | T1/2keo 1.04 min, ke0 = ln(2)/1.04 | Eaton 2025 Table 3; supplement `KEQ = LN2/TEQ` |
-| `e_wt_ke0` | -0.25 | supplement `FSZT = (WT/70)**0.25` applied to T1/2keo |
+| `cov_wt_ke0` | -0.25 | supplement `FSZT = (WT/70)**0.25` applied to T1/2keo |
 | `lkel_ida` | KIDA 0.0218 1/min | Eaton 2025 Table 3 |
 | `ldur_ida` | DURIDA 0.0751 min | Eaton 2025 Table 3; supplement `D4 = DURIDA` |
 | `lslope_ida` | SLOPEIDA 8.24 min per unit dose | Eaton 2025 Table 3 |

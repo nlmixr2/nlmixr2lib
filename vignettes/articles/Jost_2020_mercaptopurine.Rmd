@@ -71,7 +71,7 @@ Table 5, in-sample / whole-data-set column).
 | kme/k20 | `e_fmet` | 0.78 | Table 2 (kme = 9.9216 1/day) |
 | FM3 | `lfm3` | 0.019 | Table 2 |
 | F | `lfdepot` | 0.22 | Table 2 |
-| CL6tgn | `lcl_tgn`, `e_bsa_cl_tgn` | 0.219 * BSA^1.16 L/day | Table 2 / Equation 2 |
+| CL6tgn | `lcl_tgn`, `cov_bsa_cl_tgn` | 0.219 * BSA^1.16 L/day | Table 2 / Equation 2 |
 | kma | `lkout` | 2.3765 1/day | Table 2 |
 | Base | `lrbase_anc` | 2.34 G/L | Table 5 in-sample |
 | ktr (= kprol) | `lktr` | 0.148 1/day | Table 5 in-sample |

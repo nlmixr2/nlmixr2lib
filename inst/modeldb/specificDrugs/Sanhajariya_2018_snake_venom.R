@@ -53,7 +53,7 @@ Sanhajariya_2018_snake_venom <- function() {
     # exists in the structural model). See vignette 'Assumptions and
     # deviations' for the semantic-stretch note on naming lfdepot.
     lfdepot                     <- fixed(log(1));    label("Bioavailability anchor for Viperidae bites; reference (unitless)")   # Table A1: F1 (Viperidae) = 1 FIX
-    e_snakefamily_elapid_fdepot <- log(0.569);       label("Log-multiplicative effect on F1 for Elapidae vs Viperidae (unitless)")     # Table A1: F1 (Elapidae) = 0.569 (RSE 43 %)
+    cov_snakefamily_elapid_fdepot <- log(0.569);       label("Log-multiplicative effect on F1 for Elapidae vs Viperidae (unitless)")     # Table A1: F1 (Elapidae) = 0.569 (RSE 43 %)
 
     # IIV (CV %) reported in Table A1 'Covariate Model' column. Converted
     # to log-normal variance via omega^2 = log(1 + CV^2).
@@ -76,7 +76,7 @@ Sanhajariya_2018_snake_venom <- function() {
     cl     <- exp(lcl + etalcl)
     vc     <- exp(lvc + etalvc)
     d1     <- exp(ld1 + etald1)
-    fdepot <- exp(lfdepot + e_snakefamily_elapid_fdepot * SNAKEFAMILY_ELAPID + etalfdepot)
+    fdepot <- exp(lfdepot + cov_snakefamily_elapid_fdepot * SNAKEFAMILY_ELAPID + etalfdepot)
 
     kel <- cl / vc
 

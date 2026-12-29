@@ -35,7 +35,7 @@ Li_2015_pomalidomide <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Multiplicative effect on CL/F via (1 + e_sexf_cl * SEXF) with e_sexf_cl = -0.234, i.e. female CL/F is 23.4% lower than male. The paper's own final covariate equation is written as a two-branch expression, 8.45 for male participants and 8.45 * (1 - 0.234) for female participants, which is the same linear indicator form as its generic categorical-covariate Equation 5. Sex was the only demographic covariate retained on CL/F and the paper judges it not clinically relevant.",
+      notes = "Multiplicative effect on CL/F via (1 + cov_sexf_cl * SEXF) with cov_sexf_cl = -0.234, i.e. female CL/F is 23.4% lower than male. The paper's own final covariate equation is written as a two-branch expression, 8.45 for male participants and 8.45 * (1 - 0.234) for female participants, which is the same linear indicator form as its generic categorical-covariate Equation 5. Sex was the only demographic covariate retained on CL/F and the paper judges it not clinically relevant.",
       source_name = "sex"
     ),
     DIS_MM = list(
@@ -148,15 +148,15 @@ Li_2015_pomalidomide <- function() {
     # ---- Disease-state (multiple myeloma vs healthy) ratios ----
     # Each is a MULTIPLICATIVE RATIO of the MM typical value to the healthy
     # typical value, applied as ratio^DIS_MM (DIS_MM is 0/1).
-    e_mm_cl   <- 0.913      ; label("Ratio of CL/F in multiple myeloma to healthy participants (unitless)")  # Table 2: 'CL/F MM patient/HNP' = 0.913 -> MM CL/F = 8.52 * 0.913 = 7.78 L/h (Discussion)
-    e_mm_vc   <- 1.20       ; label("Ratio of V2/F in multiple myeloma to healthy participants (unitless)")  # Table 2: 'V2/F MM patient/HNP' = 1.20 -> MM V2/F = 58.3 * 1.20 = 69.9 L (Discussion)
-    e_mm_vp   <- 8.46       ; label("Ratio of V3/F in multiple myeloma to healthy participants (unitless)")  # Table 2: 'V3/F MM patient/HNP' = 8.46 -> MM V3/F = 8.45 * 8.46 = 71.5 L (Results)
-    e_mm_q    <- 3.71       ; label("Ratio of Q/F in multiple myeloma to healthy participants (unitless)")   # Table 2: 'Q/F MM patient/HNP' = 3.71 -> MM Q/F = 1.01 * 3.71 = 3.75 L/h (Results)
+    cov_mm_cl   <- 0.913      ; label("Ratio of CL/F in multiple myeloma to healthy participants (unitless)")  # Table 2: 'CL/F MM patient/HNP' = 0.913 -> MM CL/F = 8.52 * 0.913 = 7.78 L/h (Discussion)
+    cov_mm_vc   <- 1.20       ; label("Ratio of V2/F in multiple myeloma to healthy participants (unitless)")  # Table 2: 'V2/F MM patient/HNP' = 1.20 -> MM V2/F = 58.3 * 1.20 = 69.9 L (Discussion)
+    cov_mm_vp   <- 8.46       ; label("Ratio of V3/F in multiple myeloma to healthy participants (unitless)")  # Table 2: 'V3/F MM patient/HNP' = 8.46 -> MM V3/F = 8.45 * 8.46 = 71.5 L (Results)
+    cov_mm_q    <- 3.71       ; label("Ratio of Q/F in multiple myeloma to healthy participants (unitless)")   # Table 2: 'Q/F MM patient/HNP' = 3.71 -> MM Q/F = 1.01 * 3.71 = 3.75 L/h (Results)
 
     # ---- Covariate effects ----
-    e_wt_vc   <- 0.686      ; label("Power exponent on (WT / 78.3) for V2/F (unitless)")             # Table 2: 'Effect of weight on V2F' = 0.686; Results final covariate equation V2/F = 58.3 * (WT/78.3)^0.686 * (1 + 0.00609 * (TPT - 73.0))
-    e_tpro_vc <- 0.00609    ; label("Linear coefficient on (TPRO - 73.0) for V2/F (1/(g/L))")        # Table 2: 'Effect of TPT on V2F' = 0.00609; same Results equation
-    e_sexf_cl <- -0.234     ; label("Fractional change in CL/F for female vs male (unitless)")       # Table 2: 'Effect of sex on CL/F' = -0.234; Results: females have 23.4% lower CL/F
+    cov_wt_vc   <- 0.686      ; label("Power exponent on (WT / 78.3) for V2/F (unitless)")             # Table 2: 'Effect of weight on V2F' = 0.686; Results final covariate equation V2/F = 58.3 * (WT/78.3)^0.686 * (1 + 0.00609 * (TPT - 73.0))
+    cov_tpro_vc <- 0.00609    ; label("Linear coefficient on (TPRO - 73.0) for V2/F (1/(g/L))")        # Table 2: 'Effect of TPT on V2F' = 0.00609; same Results equation
+    cov_sexf_cl <- -0.234     ; label("Fractional change in CL/F for female vs male (unitless)")       # Table 2: 'Effect of sex on CL/F' = -0.234; Results: females have 23.4% lower CL/F
 
     # ---- Interindividual variability ----
     # Log-normal IIV, P_i = P * exp(eta_i) (Equation 1). Table 2 reports the
@@ -189,16 +189,16 @@ Li_2015_pomalidomide <- function() {
     ka <- exp(lka + etalka)
 
     cl <- exp(lcl + etalcl) *
-      (1 + e_sexf_cl * SEXF) *
-      e_mm_cl^DIS_MM
+      (1 + cov_sexf_cl * SEXF) *
+      cov_mm_cl^DIS_MM
 
     vc <- exp(lvc + etalvc) *
-      (WT / 78.3)^e_wt_vc *
-      (1 + e_tpro_vc * (TPRO - 73.0)) *
-      e_mm_vc^DIS_MM
+      (WT / 78.3)^cov_wt_vc *
+      (1 + cov_tpro_vc * (TPRO - 73.0)) *
+      cov_mm_vc^DIS_MM
 
-    vp <- exp(lvp) * e_mm_vp^DIS_MM
-    q  <- exp(lq)  * e_mm_q^DIS_MM
+    vp <- exp(lvp) * cov_mm_vp^DIS_MM
+    q  <- exp(lq)  * cov_mm_q^DIS_MM
 
     # Absorption lag: two absolute estimates selected by disease state.
     tlag <- exp(ltlag_hnp) * (1 - DIS_MM) + exp(ltlag_mm) * DIS_MM

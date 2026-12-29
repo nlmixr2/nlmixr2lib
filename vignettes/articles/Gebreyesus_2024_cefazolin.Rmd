@@ -65,8 +65,8 @@ The same information is available programmatically via
 | `lvp` | log(1.61) L | Table 3 'Peripheral volume of distribution'; S3 `THETA(5)` |
 | `q_blood_circuit` | 336 L/h, fixed | Table 3 'Intercompartmental clearance for CPB compartment'; S3 `THETA(7)` |
 | `fcircuit` | 0.679 | Table 3 'Scaling factor for the CPB compartment'; S3 `THETA(8)` |
-| `e_wt_cl_q` | 0.75, fixed | S1 'Population pharmacokinetic modelling'; S3 `ALLMCL_WT`, `ALLMQ2` |
-| `e_wt_vc_vp` | 1, fixed | S1; S3 `ALLMV_WT` |
+| `cov_wt_cl_q` | 0.75, fixed | S1 'Population pharmacokinetic modelling'; S3 `ALLMCL_WT`, `ALLMQ2` |
+| `cov_wt_vc_vp` | 1, fixed | S1; S3 `ALLMV_WT` |
 | `etalcl` | 0.0523 | S3 `$OMEGA` (Table 3: 23.2% CV) |
 | `etalvc` | 0.033 | S3 `$OMEGA` (Table 3: 18.3% CV) |
 | `etalvp` | 0.0779 | S3 `$OMEGA` (Table 3: 28.5% CV) |

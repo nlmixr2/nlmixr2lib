@@ -10,7 +10,7 @@ Steffens_2025_amikacin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLCR. Estimated by the Cockcroft-Gault equation in raw mL/min (Steffens 2025 Section 4.3), NOT BSA-normalized to mL/min/1.73 m^2. Stored under the canonical CRCL column per inst/references/covariate-columns.md, which admits raw mL/min when the source paper applies no BSA normalization; the same convention is used by the sibling amikacin model Delattre_2010_amikacin.R. Entered UNCENTERED on the log scale: log(CL) = log(1.49) + 0.004 * CRCL, so exp(lcl) is CL extrapolated to CRCL = 0 rather than CL at a typical patient. See the ini() comment on e_crcl_cl for the reconciliation that establishes the uncentered form. Population median 79.01 mL/min, range 12.97-517.97 (Steffens 2025 Table 1).",
+      notes = "Source column CLCR. Estimated by the Cockcroft-Gault equation in raw mL/min (Steffens 2025 Section 4.3), NOT BSA-normalized to mL/min/1.73 m^2. Stored under the canonical CRCL column per inst/references/covariate-columns.md, which admits raw mL/min when the source paper applies no BSA normalization; the same convention is used by the sibling amikacin model Delattre_2010_amikacin.R. Entered UNCENTERED on the log scale: log(CL) = log(1.49) + 0.004 * CRCL, so exp(lcl) is CL extrapolated to CRCL = 0 rather than CL at a typical patient. See the ini() comment on cov_crcl_cl for the reconciliation that establishes the uncentered form. Population median 79.01 mL/min, range 12.97-517.97 (Steffens 2025 Table 1).",
       source_name = "CLCR"
     )
   )
@@ -88,7 +88,7 @@ Steffens_2025_amikacin <- function() {
     lvc <- log(23.18); label("Central volume of distribution (L)")           # Steffens 2025 Table 2: Vd = 23.18 L (RSE 23.73%)
 
     # Covariate effect: exponential (log-linear), uncentered, on CL.
-    e_crcl_cl <- 0.004; label("Exponential CRCL effect on CL (1/(mL/min))")  # Steffens 2025 Table 2: beta CrCl on Cl = 0.004 (RSE 57.15%)
+    cov_crcl_cl <- 0.004; label("Exponential CRCL effect on CL (1/(mL/min))")  # Steffens 2025 Table 2: beta CrCl on Cl = 0.004 (RSE 57.15%)
 
     # Inter-individual variability. Table 2 prints omega as the log-scale SD
     # with the lognormal %CV in parentheses; ini() takes the VARIANCE, so each
@@ -109,7 +109,7 @@ Steffens_2025_amikacin <- function() {
     # Individual PK parameters. CRCL enters CL exponentially and uncentered,
     # so CL rises from 1.49 L/h at anuria to 2.04 L/h at the population median
     # CRCL of 79.01 mL/min.
-    cl <- exp(lcl + e_crcl_cl * CRCL + etalcl)
+    cl <- exp(lcl + cov_crcl_cl * CRCL + etalcl)
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

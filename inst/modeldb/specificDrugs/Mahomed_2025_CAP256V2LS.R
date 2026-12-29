@@ -121,8 +121,8 @@ Mahomed_2025_CAP256V2LS <- function() {
     #
     # EDP (recombinant human hyaluronidase) effects on CL and V2 are reported as
     # multiplicative factors ('x if EDP') on the linear scale.
-    e_edp_cl <- 0.378 ; label("Multiplicative effect of EDP coadministration on CL (unitless)")  # Table S6: 'x if EDP' 0.378 (RSE 12.3%); Supplementary Results, 'reduction in central clearance of CAP256V2LS (x0.38)'
-    e_edp_vc <- 0.41  ; label("Multiplicative effect of EDP coadministration on V2 (unitless)")  # Table S6: 'x if EDP' 0.41 (RSE 31.4%); Supplementary Results, 'volume of distribution (0.41)'
+    cov_edp_cl <- 0.378 ; label("Multiplicative effect of EDP coadministration on CL (unitless)")  # Table S6: 'x if EDP' 0.378 (RSE 12.3%); Supplementary Results, 'reduction in central clearance of CAP256V2LS (x0.38)'
+    cov_edp_vc <- 0.41  ; label("Multiplicative effect of EDP coadministration on V2 (unitless)")  # Table S6: 'x if EDP' 0.41 (RSE 31.4%); Supplementary Results, 'volume of distribution (0.41)'
 
     # The EDP effect on F1 is reported in Table S6 as an EFFECTIVE reduction
     # factor of 0.452 on the back-transformed fraction (Supplementary Results:
@@ -134,7 +134,7 @@ Mahomed_2025_CAP256V2LS <- function() {
     # simulations: Table S3 gives a single-dose SC AUC of 152.2 (no EDP) versus
     # 166.3 (EDP) ug/mL*week, which the multiplicative reading reproduces to
     # within 1% while a logit-additive reading of 0.452 would predict ~380.
-    e_edp_fdepot <- log(0.712 * 0.452 / (1 - 0.712 * 0.452)) - log(0.712 / (1 - 0.712))  ; label("Effect of EDP coadministration on logit F1 (unitless)")  # Table S6: F1 'x if EDP' 0.452 (RSE 12.3%)
+    cov_edp_fdepot <- log(0.712 * 0.452 / (1 - 0.712 * 0.452)) - log(0.712 / (1 - 0.712))  ; label("Effect of EDP coadministration on logit F1 (unitless)")  # Table S6: F1 'x if EDP' 0.452 (RSE 12.3%)
 
     # Occasion effect on F1: Table S6 reports F1 'if OCC=2' as 1, FIXED. The
     # underlying fitted quantity is a fixed additive offset on the logit scale;
@@ -145,7 +145,7 @@ Mahomed_2025_CAP256V2LS <- function() {
     # Dose/CL with F1 = 1 (217.7 vs 213.7 no-EDP; 567.8 vs 565.4 with EDP),
     # i.e. both the first-occasion F1 and the EDP factor are washed out on the
     # second and later occasions.
-    e_occ2_fdepot <- fixed(20) ; label("Additive offset on logit F1 for dosing occasions 2 and later (unitless)")  # Table S6: F1 'if OCC=2' = 1 FIXED; Table S2 base model prints the logit-scale offset as '+ if OCC=2  20  FIXED'
+    cov_occ2_fdepot <- fixed(20) ; label("Additive offset on logit F1 for dosing occasions 2 and later (unitless)")  # Table S6: F1 'if OCC=2' = 1 FIXED; Table S2 base model prints the logit-scale offset as '+ if OCC=2  20  FIXED'
 
     # Inter-individual variability. The final model carries IIV on CL and F1
     # only; the IIV on V2 quoted in the main text belongs to the base model
@@ -168,14 +168,14 @@ Mahomed_2025_CAP256V2LS <- function() {
     # 2. Individual parameters. EDP effects enter as the multiplicative factors
     #    printed in Table S6 ('x if EDP'), raised to the 0/1 indicator.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * e_edp_cl^CONMED_HYALURONIDASE
-    vc <- exp(lvc)          * e_edp_vc^CONMED_HYALURONIDASE
+    cl <- exp(lcl + etalcl) * cov_edp_cl^CONMED_HYALURONIDASE
+    vc <- exp(lvc)          * cov_edp_vc^CONMED_HYALURONIDASE
     q  <- exp(lq)
     vp <- exp(lvp)
 
     fdepot <- expit(logitfdepot +
-                      e_edp_fdepot  * CONMED_HYALURONIDASE +
-                      e_occ2_fdepot * occ2 +
+                      cov_edp_fdepot  * CONMED_HYALURONIDASE +
+                      cov_occ2_fdepot * occ2 +
                       etalogitfdepot)
 
     # 3. Micro-constants.

@@ -297,12 +297,12 @@ Tobin_2026_atomoxetine <- function() {
     # allometric scaling exponents'. Neither appears in Table 3's estimate
     # column.
     # ========================================================================
-    e_wt_vc <- fixed(1.0)
+    cov_wt_vc <- fixed(1.0)
     label("Allometric exponent on Vc/F for body weight centred at 70 kg (unitless)")
     # Tobin 2026 Equation (3) and Equation (4); Results 'Covariate Model'
     # ('a typical weight of 70 kg on Vc/F (exponent: 1.0)').
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on CL/F for body weight centred at 70 kg (unitless)")
     # Tobin 2026 Equation (3); Results 'Covariate Model' ('and CL/F
     # (exponent: 0.75)'). The centring weight is 70 kg, not the 10 kg shown
@@ -317,14 +317,14 @@ Tobin_2026_atomoxetine <- function() {
     # factors multiply. Held on the log scale so the factors compose
     # additively inside model(); the linear-scale value is in each comment.
     # ========================================================================
-    e_cyp2d6_pm_vc_cl <- log(3.02)
+    cov_cyp2d6_pm_vc_cl <- log(3.02)
     label("Log relative bioavailability of CYP2D6 poor metabolizers, dividing Vc/F and CL/F (unitless)")
     # Tobin 2026 Table 3: Frel CYP2D6,PM = 3.02 (95% CI 2.38-3.77; RSE
     # 11.67%). Results 'Covariate Model': 'The relative bioavailabilities of
     # CYP2D6 PMs and IMs were estimated as 3.02 and 1.33, respectively,
     # compared to NMs'. log(3.02) = 1.1053.
 
-    e_cyp2d6_im_vc_cl <- log(1.33)
+    cov_cyp2d6_im_vc_cl <- log(1.33)
     label("Log relative bioavailability of CYP2D6 intermediate metabolizers, dividing Vc/F and CL/F (unitless)")
     # Tobin 2026 Table 3: relative bioavailability of CYP2D6 IMs = 1.33
     # (95% CI 0.95-2.01; RSE 20.97%). The Table 3 parameter label is
@@ -334,7 +334,7 @@ Tobin_2026_atomoxetine <- function() {
     # 1, so this effect is imprecisely estimated; the point estimate is
     # retained as published.
 
-    e_cyp2c19_pm_vc_cl <- log(2.32)
+    cov_cyp2c19_pm_vc_cl <- log(2.32)
     label("Log relative bioavailability of CYP2C19 poor metabolizers, dividing Vc/F and CL/F (unitless)")
     # Tobin 2026 Table 3: Frel CYP2C19,PM = 2.32 (95% CI 1.65-3.24; RSE
     # 18.27%). Results 'Covariate Model': 'the relative bioavailability of
@@ -345,7 +345,7 @@ Tobin_2026_atomoxetine <- function() {
     # the multiplicative factor (1 + E_CYP2D6) in Tobin 2026 Equation (5),
     # with E_CYP2D6,NM = 0.
     # ========================================================================
-    e_cyp2d6_pm_cl <- -0.81
+    cov_cyp2d6_pm_cl <- -0.81
     label("Proportional effect of CYP2D6 poor-metabolizer status on CL/F, applied as (1 + effect) (unitless)")
     # Tobin 2026 Table 3: E_CYP2D6,PM = -0.81 (95% CI -0.84 to -0.78; RSE
     # 1.95%). Discussion 'Impact of Covariates': 'This effect was estimated
@@ -415,9 +415,9 @@ Tobin_2026_atomoxetine <- function() {
     #    CYP2D6 intermediate metabolizers, so the product term is exercised.
     #    Normal and ultrarapid CYP2D6 metabolizers give frel = 1.
     # ----------------------------------------------------------------------
-    frel <- exp(e_cyp2d6_pm_vc_cl * CYP2D6_PM +
-                  e_cyp2d6_im_vc_cl * CYP2D6_IM +
-                  e_cyp2c19_pm_vc_cl * CYP2C19_PM)
+    frel <- exp(cov_cyp2d6_pm_vc_cl * CYP2D6_PM +
+                  cov_cyp2d6_im_vc_cl * CYP2D6_IM +
+                  cov_cyp2c19_pm_vc_cl * CYP2C19_PM)
 
     # ----------------------------------------------------------------------
     # 2. Individual parameters.
@@ -430,9 +430,9 @@ Tobin_2026_atomoxetine <- function() {
     # ----------------------------------------------------------------------
     ka <- exp(lka + etalka)
     d1 <- exp(ld1 + etald1)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc / frel
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl / frel *
-      (1 + e_cyp2d6_pm_cl * CYP2D6_PM)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc / frel
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl / frel *
+      (1 + cov_cyp2d6_pm_cl * CYP2D6_PM)
 
     # ----------------------------------------------------------------------
     # 3. Micro-constant.

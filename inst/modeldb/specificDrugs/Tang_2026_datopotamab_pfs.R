@@ -95,14 +95,14 @@ Tang_2026_datopotamab_pfs <- function() {
     # endpoint (Cox regression in R 4.3).
     # ==================================================================
     tumsz_ref <- fixed(55); label("Median baseline tumor size used to normalise TUMSZ (mm)") # Tang 2026 Results: 'compared to the median tumor size of 55 mm'
-    e_tumsz_haz <- 0.28; label("Log hazard ratio for progression or death per unit of median-normalised baseline tumor size (unitless)") # Tang 2026 Results, PFS CPH equation: e^(0.28 Baseline tumor size)
+    cov_tumsz_haz <- 0.28; label("Log hazard ratio for progression or death per unit of median-normalised baseline tumor size (unitless)") # Tang 2026 Results, PFS CPH equation: e^(0.28 Baseline tumor size)
   })
 
   model({
     # The 'reference' patient for ratios is the median patient
     # (TUMSZ = 55 mm, lhr = 0.28); hr itself is relative to a
     # hypothetical TUMSZ = 0.
-    lhr <- e_tumsz_haz * TUMSZ / tumsz_ref
+    lhr <- cov_tumsz_haz * TUMSZ / tumsz_ref
     hr <- exp(lhr)
   })
 }

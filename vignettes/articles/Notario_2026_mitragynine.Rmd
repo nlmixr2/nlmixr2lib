@@ -332,7 +332,7 @@ so it is left blank in the reference.
   pooled mean concentration-time curve (secondary data digitised from
   Mongar et al.), so inter-individual variability could not be
   estimated. The packaged model carries posterior-median typical values
-  and a proportional residual only. The paper's uncertainty bands
+  and a log-scale residual only. The paper's uncertainty bands
   (Figures 5-6; the min/max columns of Tables 3-4) come from sampling
   200 parameter sets from the **posterior** (parameter uncertainty), not
   from a population IIV distribution; that posterior covariance is not
@@ -353,12 +353,12 @@ so it is left blank in the reference.
   volumes are in L, giving mg/L; each observable multiplies by 1000 to
   report ng/mL, the concentration unit of Notario 2026 (Tables 2-4,
   Figures 5-6).
-- **Residual model simplification.** Notario 2026 Equation 11 combines a
-  data-derived observed-SD floor (`sigma_obs`, specific to each digitised
-  mean point) with a proportional term (`sigma_prop`). Only the
-  proportional component is a transferable model parameter, so the
-  packaged residual is `prop(propSd)` / `prop(propSd_7oh)` using the
-  posterior-median `sigma_prop` values.
+- **Residual model simplification.** Notario 2026 Equations 11-12 give
+  log-normal observations with log-scale SD
+  `sqrt(sigma_prop^2 + (sigma_obs / Cpred)^2)`, where `sigma_obs` is specific
+  to each digitised mean point. Only `sigma_prop` is a transferable model
+  parameter, so the packaged residual is `lnorm(expSd)` / `lnorm(expSd_7oh)`
+  using the posterior-median `sigma_prop` values.
 - **Posterior predictive check (Figure 5) not reproduced.** The observed
   mean +/- SD data points come from the digitised Mongar et al. dataset,
   which is not redistributed here, so the observed-vs-predicted overlay

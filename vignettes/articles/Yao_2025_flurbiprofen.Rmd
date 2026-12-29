@@ -93,11 +93,11 @@ source is the CSF compartment volume and is encoded `lv_csf`, following the
 | `lcl` (CL, plasma) | 16.7 L/h | 11.8 L/h | Table 2 / Table 3; Discussion restates as 16.67 and 11.76 L/h |
 | `lv_csf` (Vp, CSF) | 32.6 L | 79.1 L | Table 2 / Table 3; abstract restates as the "CSF Vd" |
 | `lq` (Q, plasma-CSF) | 0.39 L/h | 0.45 L/h | Table 2 / Table 3; abstract restates as the "CSF CL" |
-| `e_bsa_vc` (BSA on Vc) | not retained | 1.37 | Table 3 "BSA on Vc"; Methods Eq. I power form on median-normalised covariate |
-| `e_snp_abcb1_rs1045642_ga_cl` | -1.52 | not retained | Table 2 "ABCB1 (rs1045642) on CL", GA row |
-| `e_snp_abcb1_rs1045642_gg_cl` | 0.19 | not retained | Table 2 "ABCB1 (rs1045642) on CL", GG row |
-| `e_snp_por_rs1057868_ga_cl` | not retained | -0.29 | Table 3 "POR (rs1057868) on CL", GA row |
-| `e_snp_por_rs1057868_gg_cl` | not retained | -2.01 | Table 3 "POR (rs1057868) on CL", GG row |
+| `cov_bsa_vc` (BSA on Vc) | not retained | 1.37 | Table 3 "BSA on Vc"; Methods Eq. I power form on median-normalised covariate |
+| `cov_snp_abcb1_rs1045642_ga_cl` | -1.52 | not retained | Table 2 "ABCB1 (rs1045642) on CL", GA row |
+| `cov_snp_abcb1_rs1045642_gg_cl` | 0.19 | not retained | Table 2 "ABCB1 (rs1045642) on CL", GG row |
+| `cov_snp_por_rs1057868_ga_cl` | not retained | -0.29 | Table 3 "POR (rs1057868) on CL", GA row |
+| `cov_snp_por_rs1057868_gg_cl` | not retained | -2.01 | Table 3 "POR (rs1057868) on CL", GG row |
 | `etalvc` (IIV on Vc) | omega = 0.13 | omega = 0.03 | Table 2 / Table 3, "Interindividual variability" block |
 | `etalcl` (IIV on CL) | omega = 0.16 | omega = 0.12 | Table 2 / Table 3 |
 | `etalv_csf` (IIV on Vp) | omega = 0.25 | omega = 0.22 | Table 2 / Table 3 |

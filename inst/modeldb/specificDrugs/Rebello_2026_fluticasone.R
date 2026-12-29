@@ -121,8 +121,8 @@ Rebello_2026_fluticasone <- function() {
     lvp2 <- log(1070); label("Apparent peripheral2 volume Vp2/F for a 62 kg subject (L)") # Table 5 'Vp2/F' population predicted 1070.0 L
 
     # ---- Allometric exponents (fixed; Results and supplement DIFFEQ) ----
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on (WT/62) for CL/F, CLD/F and CLD2/F (unitless)") # Results 'expected allometric exponents of 1 and 0.75'; supplement (R(5)/62)**0.75
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on (WT/62) for Vc/F, Vp/F and Vp2/F (unitless)") # Results 'expected allometric exponents of 1 and 0.75'; supplement (R(5)/62)**1
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on (WT/62) for CL/F, CLD/F and CLD2/F (unitless)") # Results 'expected allometric exponents of 1 and 0.75'; supplement (R(5)/62)**0.75
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on (WT/62) for Vc/F, Vp/F and Vp2/F (unitless)") # Results 'expected allometric exponents of 1 and 0.75'; supplement (R(5)/62)**1
 
     # ---- Absorption, formulation 1 (Table 4, supplement 'R' parameters) ----
     lka_f1 <- log(1.15); label("Central-lung absorption rate constant kaINHD1c, formulation 1 (1/h)") # Table 4 'kaINHD1c' population predicted 1.15 1/h
@@ -180,12 +180,12 @@ Rebello_2026_fluticasone <- function() {
     f1 <- 1 - FORM_FP_F2
 
     # Disposition with allometric scaling around 62 kg (supplement DIFFEQ).
-    cl <- exp(lcl + etalcl) * (WT / 62)^e_wt_cl_q
-    q <- exp(lq + etalq) * (WT / 62)^e_wt_cl_q
-    q2 <- exp(lq2 + etalq2) * (WT / 62)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 62)^e_wt_vc_vp
-    vp <- exp(lvp + etalvp) * (WT / 62)^e_wt_vc_vp
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 62)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 62)^cov_wt_cl_q
+    q <- exp(lq + etalq) * (WT / 62)^cov_wt_cl_q
+    q2 <- exp(lq2 + etalq2) * (WT / 62)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 62)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 62)^cov_wt_vc_vp
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 62)^cov_wt_vc_vp
 
     # Formulation-specific absorption parameters. Each subject carries one
     # set per formulation (the crossover gives every subject both).

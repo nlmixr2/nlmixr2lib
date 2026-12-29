@@ -61,7 +61,7 @@ collects every value used in the packaged model.
 | `lvp`                           | log(120 L)                    | Table II row "V4/F (L)" (RSE 12.4 %)                                |
 | `lq`                            | log(21.9 L/h)                 | Table II row "Q/F (L/h)" (RSE 14.4 %)                               |
 | `lka`                           | log(1.26 1/h)                 | Table II row "Ka (h^-1)" (RSE 7.21 %)                               |
-| `e_renalimp_mod_ka`             | -0.744                        | Table II row "Moderate renal impairment on Ka" (RSE 11.6 %)         |
+| `cov_renalimp_mod_ka`             | -0.744                        | Table II row "Moderate renal impairment on Ka" (RSE 11.6 %)         |
 | `lvc_cdb4453`                   | log(1 L) (FIXED)              | Table II row "V3/F (L)" = 1; Methods "V3/F was fixed to 1 L"        |
 | `lcl_cdb4453`                   | log(2.43 L/h)                 | Table II row "CLM/F (L/h)" (RSE 15.1 %)                             |
 | `lfmetest`                      | log(0.201 1/L)                | Table II row "Fmet est (L^-1)" (RSE 16.8 %)                         |
@@ -71,8 +71,8 @@ collects every value used in the packaged model.
 | `etalq` (variance)              | 0.457                         | Table II row "IIV-Q/F"  (67.6 % CV)                                 |
 | `etalka` (variance)             | 0.280                         | Table II row "IIV-Ka"   (52.9 % CV)                                 |
 | `etalfmetest` (variance)        | 0.196                         | Table II row "IIV-Fmet est" (44.3 % CV)                             |
-| `propSd` (parent)               | 0.378                         | Table II row "Telapristone (nmol/L)" RV  (RSE 15.8 %; log-error)    |
-| `propSd_cdb4453` (metabolite)   | 0.109                         | Table II row "CDB-4453 (nmol/L)"     RV  (RSE 18.6 %; log-error)    |
+| `expSd` (parent)               | 0.378                         | Table II row "Telapristone (nmol/L)" RV  (RSE 15.8 %; log-error)    |
+| `expSd_cdb4453` (metabolite)   | 0.109                         | Table II row "CDB-4453 (nmol/L)"     RV  (RSE 18.6 %; log-error)    |
 | Mixture probability P(high CL)  | 0.251                         | Table II row "Probability" (RSE 61.0 %; CI 0.038-0.534)             |
 | ODE structure                   | parent 2-cmt + metab 1-cmt    | Figure 2 (model diagram) and Methods "Population Pharmacokinetic Analysis" |
 | Telapristone-acetate MW (g/mol) | 505.6                         | Methods "Data Handling" (cites AMA USAN telapristone-acetate)       |

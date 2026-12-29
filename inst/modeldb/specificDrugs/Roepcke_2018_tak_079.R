@@ -54,7 +54,7 @@ Roepcke_2018_tak_079 <- function() {
       notes = paste(
         "Per-subject route covariate carrying the paper's route-of-administration",
         "effect on central volume of distribution. IV is the reference category",
-        "(Vc = exp(lvc) = 0.141 L); SC scales Vc by (1 - e_route_iv_vc) = 0.303",
+        "(Vc = exp(lvc) = 0.141 L); SC scales Vc by (1 - cov_route_iv_vc) = 0.303",
         "-> 0.043 L, ca. 70% smaller (Roepcke 2018 Results Section 3.2 and",
         "Table 2 'ROUT on V_C'). SC data come from the four lower single-dose",
         "groups (<= 1 mg/kg) in studies 7 and 8. For simulation, set",
@@ -136,8 +136,8 @@ Roepcke_2018_tak_079 <- function() {
 
     # Route-of-administration effect on Vc: source paper models Vc_SC =
     # Vc_IV * (1 - 0.697). With canonical ROUTE_IV=1 (IV, reference), rewrite
-    # as Vc = Vc_typical * (1 - e_route_iv_vc * (1 - ROUTE_IV)).
-    e_route_iv_vc <- 0.697;  label("Fractional reduction of Vc when SC administered; SC vs IV reference (unitless)")  # Table 2: ROUT on V_C = 0.697 (%SE 6.51); Berkeley Madonna 0.696753
+    # as Vc = Vc_typical * (1 - cov_route_iv_vc * (1 - ROUTE_IV)).
+    cov_route_iv_vc <- 0.697;  label("Fractional reduction of Vc when SC administered; SC vs IV reference (unitless)")  # Table 2: ROUT on V_C = 0.697 (%SE 6.51); Berkeley Madonna 0.696753
 
     # =========================================================================
     # PK IIV (Table 2 %CV column). Reported as exponential-BSV %CV;
@@ -227,7 +227,7 @@ Roepcke_2018_tak_079 <- function() {
     # typical value; IV is the reference (ROUTE_IV = 1).
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (1 - e_route_iv_vc * (1 - ROUTE_IV))
+    vc <- exp(lvc + etalvc) * (1 - cov_route_iv_vc * (1 - ROUTE_IV))
     q  <- exp(lq)
     vp <- exp(lvp + etalvp)
 

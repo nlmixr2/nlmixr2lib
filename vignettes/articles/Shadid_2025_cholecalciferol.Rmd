@@ -85,9 +85,9 @@ below collects every parameter and equation in one place.
 | `lemax` (Emax) | `log(18)` (unitless) | Table 2 (`Emax = 18`, RSE 2%) |
 | `led50` (E50) | `log(75)` (nmol) | Table 2 (`E50 = 75`, RSE 3%; printed `(IU)` in error, verified as nmol via Discussion `Fapp = 15.1, 3.6, 1.9`) |
 | `hill` (n) | `-1.58` (unitless) | Table 2 (`n = -1.58`, RSE 2%) |
-| `e_ega_cl` (theta_GA) | `0.016` (1/week) | Table 2 (`theta_GA = 0.016`, RSE 9%) |
-| `e_wt_cl` (theta_WT) | `0.176` (unitless) | Table 2 (`theta_WT = 0.176`, RSE 9%) |
-| `e_d25oh_bl_cl` (theta_BASE) | `-0.408` (unitless) | Table 2 (`theta_BASE = -0.408`, RSE 2%) |
+| `cov_ega_cl` (theta_GA) | `0.016` (1/week) | Table 2 (`theta_GA = 0.016`, RSE 9%) |
+| `cov_wt_cl` (theta_WT) | `0.176` (unitless) | Table 2 (`theta_WT = 0.176`, RSE 9%) |
+| `cov_d25oh_bl_cl` (theta_BASE) | `-0.408` (unitless) | Table 2 (`theta_BASE = -0.408`, RSE 2%) |
 | `etalcl` (IIV on CL) | `0.1936` (`0.44^2`) | Table 2 (`IIV on CL (%) = 44`, RSE 2%, shrinkage 1%); Monolix log-scale SD confirmed by Table S4 (`0.41 [-7%]`) |
 | `propSd` | `fixed(0.025)` (fraction) | Methods and Table 2 (`Proportional error (%) = 2.5 (fixed)`) |
 | `Fapp = Emax * Dose^n / (E50^n + Dose^n)` | n/a | Table 2 Hill equation, rewritten as `emax / (1 + (podo(depot) / ed50)^(-hill))` |

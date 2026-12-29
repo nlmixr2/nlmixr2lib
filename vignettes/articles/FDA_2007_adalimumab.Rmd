@@ -69,18 +69,18 @@ Page numbers are those of the Humira PM review.
 | PK/PD | `lka` (Ka, fixed) | 0.648 1/day | Table 1, p. 87 (fixed from the RA population PK analysis) |
 | PK/PD | `lcl` (CL/F) | 12.7 mL/h = 0.3048 L/day | Table 1, p. 87 |
 | PK/PD | `lvc` (V/F at 72 kg) | 9.39 L | Table 1, p. 87 |
-| PK/PD | `e_wt_vc` | 0.126 L/kg, `V/F = 9.39 + 0.126 (WT - 72)` | Table 1, p. 87 |
+| PK/PD | `cov_wt_vc` | 0.126 L/kg, `V/F = 9.39 + 0.126 (WT - 72)` | Table 1, p. 87 |
 | PK/PD | `etalcl`, `etalvc` | 0.227, 0.123 (variances) | Table 1, p. 87; SDs 0.476 and 0.351 in Table 3, p. 90 |
 | PK/PD | `propSd` | form only; magnitude not reported | p. 87 text |
 | PK/PD | Indirect response `dR/dt = Kin (1 - Imax C/(IC50 + C)) - Kout R`, `CDAI = R * BL_CDAI`, `Kout = Kin` | n/a | Equations 1-2, p. 86 |
 | PK/PD | `lkin` (Kin) | 0.175 1/day | Table 2, p. 88 |
 | PK/PD | `lic50` | 45.6 ug/mL | Table 2, p. 88 |
-| PK/PD | `e_crp_ic50` | -5.74, `IC50 = 45.6 - 5.74 (ln CRP + 3.82)` | Table 2, p. 88 |
+| PK/PD | `cov_crp_ic50` | -5.74, `IC50 = 45.6 - 5.74 (ln CRP + 3.82)` | Table 2, p. 88 |
 | PK/PD | `limax` (Imax, fixed) | 1 | Table 2, p. 88 |
 | PK/PD | `etalic50` | 2.29 (variance) | Table 2, p. 88; SD 1.513 in Table 3, p. 90 |
 | PK/PD | `addSd_cdai` | form only; magnitude not reported | p. 88 text |
 | Longitudinal | `dCDAI(t) = CDAImax,i (1 - exp(-k_i t))`, `CDAImax,i = slope * BSL + eta`, `k_i = k exp(eta)` | n/a | p. 103; control stream p. 115 |
-| Longitudinal | `e_score_cdai_emax` | -0.362 | Table 5, p. 103 |
+| Longitudinal | `cov_score_cdai_emax` | -0.362 | Table 5, p. 103 |
 | Longitudinal | `lkonset` (k) | 0.453 1/week | Table 5, p. 103 |
 | Longitudinal | `etaemax` | 85.3 SD -> 7276.09 | Table 5, p. 103 |
 | Longitudinal | `etalkonset` | 91.4 CV% -> 0.914^2 = 0.835 | Table 5, p. 103 |

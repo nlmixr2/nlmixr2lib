@@ -76,7 +76,7 @@ table below collects them for review.
 | Atazanavir proportional residual | 27.0% (RSE 7.4%) | Table 2, "Final model" |
 | Atazanavir additive residual | 0.07 mg/L (RSE 14.2%) | Table 2, "Final model" |
 | Ritonavir proportional residual | 28.0% (RSE 3.5%) | Table 2, "Final model" |
-| Exponential inhibition equation | `CL_ATV(t) = exp(lcl) * exp(-e_crtv_cl * C_RTV(t))` | Methods, "Final model" paragraph |
+| Exponential inhibition equation | `CL_ATV(t) = exp(lcl) * exp(-cov_crtv_cl * C_RTV(t))` | Methods, "Final model" paragraph |
 | Savic transit absorption form | `transit(n, MTT, F=1) -> depot -> ka * depot -> central` | Methods, "Basic models for ATV and RTV" |
 
 # Virtual cohort
@@ -265,14 +265,14 @@ mean RTV concentration.
 
 ```{r inhibition-curve}
 crtv_grid <- seq(0, 1.5, length.out = 200)
-e_crtv_cl <- 0.296
+cov_crtv_cl <- 0.296
 inhib_df <- tibble::tibble(
   C_RTV   = crtv_grid,
-  factor  = exp(-e_crtv_cl * crtv_grid),
+  factor  = exp(-cov_crtv_cl * crtv_grid),
   pct_red = 100 * (1 - factor)
 )
 mean_crtv <- 0.63
-inhib_at_mean <- 100 * (1 - exp(-e_crtv_cl * mean_crtv))
+inhib_at_mean <- 100 * (1 - exp(-cov_crtv_cl * mean_crtv))
 
 ggplot(inhib_df, aes(C_RTV, pct_red)) +
   geom_line(linewidth = 0.8) +
@@ -419,7 +419,7 @@ knitr::kable(
 - **Inhibition functional form.** The paper does not render the
   exponential equation as printable text (it does not survive plain-text
   extraction of the PDF). The packaged form
-  `CL_ATV(t) = exp(lcl) * exp(-e_crtv_cl * C_RTV(t))` is the standard
+  `CL_ATV(t) = exp(lcl) * exp(-cov_crtv_cl * C_RTV(t))` is the standard
   exponential-inhibition convention and reproduces the paper's reported
   ~18% reduction in ATV CL at the cohort-mean C_RTV = 0.63 mg/L
   (simulated reduction 17.0%). Linear and Imax/IC50 inhibition forms

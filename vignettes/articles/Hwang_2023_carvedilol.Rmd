@@ -72,7 +72,7 @@ collects them in one place for review.
 | `lvc` (Vc/F) | 440 L | Table 2, Vc/F (RSE 35%) |
 | `lvp` (Vp/F) | 754 L | Table 2, Vp/F (RSE 2.3%) |
 | `lq` (Q/F) | 41.3 L/h | Table 2, Q/F (RSE 5.1%) |
-| `e_cyp2d6_star10_hom_cl` | 0.328 | Table 2 "IM-2 effect on CL/F" (RSE 14.6%); Table 2 footnote a gives `CL/F = 153*(1-0.328*GT)`, `GT = 1` for IM-2 |
+| `cov_cyp2d6_star10_hom_cl` | 0.328 | Table 2 "IM-2 effect on CL/F" (RSE 14.6%); Table 2 footnote a gives `CL/F = 153*(1-0.328*GT)`, `GT = 1` for IM-2 |
 | Exponential IIV `P_i = P_TV * exp(eta_i)` | n/a | Equation (1) |
 | `etaltlag` | CV 56.8% -> `omega^2` 0.2796 | Table 2, `omega_Tlag` (RSE 12.9%, shrinkage 7%) |
 | `etalcl` | CV 14.6% -> `omega^2` 0.0211 | Table 2, `omega_CL/F` (RSE 9.8%, shrinkage 11%) |

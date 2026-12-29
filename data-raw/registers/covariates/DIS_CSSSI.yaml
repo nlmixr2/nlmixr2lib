@@ -25,7 +25,7 @@ notes: 'Sibling to `DIS_HABP`, `DIS_VABP`, `DIS_CUTI`, `DIS_BACTEREMIA` and `DIS
   rather than a type-of-infection cohort indicator: a model may legitimately carry
   both, `DIS_CSSSI` selecting the cSSSI cohort against a non-cSSSI reference and `DIS_INFECT_CSSSI_SEV`
   stratifying severity inside it. Covariate-effect naming drops the `DIS_` prefix:
-  `e_csssi_<param>`. Scope `specific` until a second model ratifies it.'
+  `cov_csssi_<param>`. Scope `specific` until a second model ratifies it.'
 gloss: canonical for complicated skin and skin-structure infection infection-type
   indicator
 section: Disease state (cross-population indicators)

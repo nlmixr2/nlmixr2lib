@@ -230,8 +230,8 @@ th <- nlme$theta
 iiv_sd <- sqrt(diag(nlme$omega))
 typical_logit <- function(parameter, seropos, tozinameran) {
   base <- th[[paste0("logit", parameter)]]
-  e_c <- th[[paste0("e_sars_seropos_", parameter)]]
-  e_d_name <- paste0("e_trt_tozinameran_", parameter)
+  e_c <- th[[paste0("cov_sars_seropos_", parameter)]]
+  e_d_name <- paste0("cov_trt_tozinameran_", parameter)
   e_d <- if (e_d_name %in% names(th)) th[[e_d_name]] else 0
   base + e_c * seropos + e_d * tozinameran
 }

@@ -82,11 +82,11 @@ The table below collects them in one place for review.
 | `lvc_dfdu`                     | log(46 L)                   | Table 3 row V_C,dFdU/F (estimate 46); page 330 covariate equation          |
 | `lq_dfdu`                      | log(0.2 L/min)              | Table 3 row Q_dFdU/F (estimate 0.2)                                        |
 | `lvp_dfdu`                     | log(192 L)                  | Table 3 row V_P,dFdU/F (estimate 192)                                      |
-| `e_crcl_cl_dfdu`               | +0.48                       | Page 330 equation: CL_dFdU/F = 0.04 * (1 + 0.48 * CRCL/70)                 |
-| `e_bsa_vc_dfdu`                | +0.93                       | Page 330 equation: V_C,dFdU/F = 46 * (BSA/1.73)^0.93 * ...                 |
-| `e_gemox_vc_dfdu`              | 0.65                        | Page 330 equation: ... * 0.65^GEMOX                                        |
-| `e_oxgem_vc_dfdu`              | 0.54                        | Page 330 equation: ... * 0.54^OXGEM                                        |
-| `e_tumtp_nsclc_vc_dfdu`        | 1.24                        | Page 330 equation: ... * 1.24^NSCLC                                        |
+| `cov_crcl_cl_dfdu`               | +0.48                       | Page 330 equation: CL_dFdU/F = 0.04 * (1 + 0.48 * CRCL/70)                 |
+| `cov_bsa_vc_dfdu`                | +0.93                       | Page 330 equation: V_C,dFdU/F = 46 * (BSA/1.73)^0.93 * ...                 |
+| `cov_gemox_vc_dfdu`              | 0.65                        | Page 330 equation: ... * 0.65^GEMOX                                        |
+| `cov_oxgem_vc_dfdu`              | 0.54                        | Page 330 equation: ... * 0.54^OXGEM                                        |
+| `cov_tumtp_nsclc_vc_dfdu`        | 1.24                        | Page 330 equation: ... * 1.24^NSCLC                                        |
 | `etalcl`                       | omega^2 = 0.0918            | Table 3 BSV CL_gem 31% CV -> log(1 + 0.31^2)                               |
 | `etalvc`                       | omega^2 = 0.1417            | Table 3 BSV V_C,gem 39% CV -> log(1 + 0.39^2)                              |
 | `etalq`                        | omega^2 = 0.1770            | Table 3 BSV Q_gem 44% CV -> log(1 + 0.44^2)                                |

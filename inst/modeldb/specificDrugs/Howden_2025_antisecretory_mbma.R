@@ -154,11 +154,11 @@ Howden_2025_antisecretory_mbma <- function() {
     label("Log of the pH > 4 holding-time ratio giving half-maximal effect at week 8 (%)") # Table S2 E_HTR,50 Week 8 = 26.9% (RSE 21.6%)
     lec50_wk4 <- log(45.7)
     label("Log of the pH > 4 holding-time ratio giving half-maximal effect at week 4 (%)") # Table S2 E_HTR,50 Week 4 = 45.7% (RSE 22.0%)
-    e_trt_approved_ec50 <- -0.465
+    cov_trt_approved_ec50 <- -0.465
     label("Fractional change in EC50 for a NON-approved regimen, applied when TRT_APPROVED = 0 (fraction)") # Table S2 E_HTR,50 'Non-approval effect' = -46.5% (RSE 4.5%)
-    e_trt_pcab_ec50 <- -0.308
+    cov_trt_pcab_ec50 <- -0.308
     label("Fractional change in EC50 for a potassium-competitive acid blocker (fraction)") # Table S2 E_HTR,50 'P-CAB effect' = -30.8% (RSE 45.1%)
-    e_trt_h2ra_ec50 <- 0.413
+    cov_trt_h2ra_ec50 <- 0.413
     label("Fractional change in EC50 for an H2-receptor antagonist (fraction)") # Table S2 E_HTR,50 'H2RA effect' = 41.3% (RSE 21.8%)
     lhill <- log(1.31)
     label("Log of the Emax-model shape (Hill) coefficient (unitless)") # Table S2 Gamma = 1.31 (RSE 33.5%)
@@ -166,9 +166,9 @@ Howden_2025_antisecretory_mbma <- function() {
     label("Between-drug variability: healing-rate increase above 50% for a +1 SD drug effect at SE_ARM = 1; percentage points (%)") # Table S2 BDV '% at HR=50%, SE=1' = 8.1 (RSE 27.8%)
     btv_pct <- 6.86
     label("Between-treatment variability: healing-rate increase above 50% for a +1 SD treatment effect at SE_ARM = 1; percentage points (%)") # Table S2 BTV '% at HR=50%, SE=1' = 6.86 (RSE 25.8%)
-    e_trt_approved_btv <- 2.05
+    cov_trt_approved_btv <- 2.05
     label("Fractional change in the between-treatment SD for an approved regimen, applied when TRT_APPROVED = 1 (fraction)") # Table S2 BTV 'Non-approval effect' = 205% (RSE 48.7%); applied on APPR = 1 per the Final Model Code
-    e_trt_h2ra_btv <- -0.71
+    cov_trt_h2ra_btv <- -0.71
     label("Fractional change in the between-treatment SD for an H2-receptor antagonist (fraction)") # Table S2 BTV 'H2RA effect' = -71% (RSE 13.0%)
 
     # $OMEGA (1 FIX): the drug-level random effect is a standard normal
@@ -187,9 +187,9 @@ Howden_2025_antisecretory_mbma <- function() {
     wk4 <- 0
     if (time < 6) wk4 <- 1
     ec50 <- exp(lec50_wk8 * (1 - wk4) + lec50_wk4 * wk4) *
-      (1 + e_trt_approved_ec50 * (1 - TRT_APPROVED)) *
-      (1 + e_trt_pcab_ec50 * TRT_PCAB) *
-      (1 + e_trt_h2ra_ec50 * TRT_H2RA)
+      (1 + cov_trt_approved_ec50 * (1 - TRT_APPROVED)) *
+      (1 + cov_trt_pcab_ec50 * TRT_PCAB) *
+      (1 + cov_trt_h2ra_ec50 * TRT_H2RA)
     hill <- exp(lhill)
 
     # Sigmoid Emax on the logit scale (MU in the Final Model Code)
@@ -201,8 +201,8 @@ Howden_2025_antisecretory_mbma <- function() {
     # logit SD = logit((value + 50) / 100).
     sdDrug <- log((bdv_pct + 50) / (50 - bdv_pct))
     sdTrt <- log((btv_pct + 50) / (50 - btv_pct)) *
-      (1 + e_trt_approved_btv * TRT_APPROVED) *
-      (1 + e_trt_h2ra_btv * TRT_H2RA)
+      (1 + cov_trt_approved_btv * TRT_APPROVED) *
+      (1 + cov_trt_h2ra_btv * TRT_H2RA)
 
     logit_ee_healing <- mu + SE_ARM * sdDrug * eta_drug_mu
     ee_healing <- 100 * expit(logit_ee_healing)

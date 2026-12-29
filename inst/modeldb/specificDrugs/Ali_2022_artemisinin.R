@@ -101,9 +101,9 @@ Ali_2022_artemisinin <- function() {
     # Allometric exponents fixed to the theory-based values (Methods 'using the
     # suggested exponents of 1 for volumes of distribution and 3/4 for
     # clearance terms'; Table 2 footnote a equation).
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)") # Table 2 footnote a: 'CL/F = theta_pop * (wt/55)^0.75 for artemisinin'
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V/F (unitless)") # Table 2 footnote a: 'V/F = theta_pop * (wt/55) for naphthoquine and artemisinin'
 
     # IIV reported as approximate %CV = sqrt(omega^2) * 100 (Table 2 footnote
@@ -120,8 +120,8 @@ Ali_2022_artemisinin <- function() {
     label("Proportional residual error (fraction)") # Table 2 'Proportional error (%)' = 30.7 (26.2-34.7)
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 55)^e_wt_cl
-    vc <- exp(lvc) * (WT / 55)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 55)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 55)^cov_wt_vc
     ka <- exp(lka + etalka)
     mtt <- exp(lmtt + etalmtt)
     ntr <- exp(lntr)

@@ -144,9 +144,9 @@ Mann_2022_carfentanil_iv <- function() {
     label("Biophase equilibration rate k1; faster than fentanyl (1/min)") # FDA: useFasterBiophaseEquilibriumForCarfentanil = yes -> k1 = 10/min (replaces fentanyl 0.18/min).
 
     # Fixed allometric exponents (inherited from Algera 2021 fentanyl PK)
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Body-weight allometric exponent on CL and Q (unitless)")  # Inherited from fentanyl PK; Mann 2022 carfentanil uses same WT scaling
-    e_wt_vc  <- fixed(1)
+    cov_wt_vc  <- fixed(1)
     label("Body-weight allometric exponent on V1, V2, V3 (unitless)") # Inherited from fentanyl PK
 
     # IIV -- same omega^2 values as fentanyl (Mann 2022 Supplement 1 Table
@@ -171,12 +171,12 @@ Mann_2022_carfentanil_iv <- function() {
     wt_ratio <- WT / 70
 
     # Individual structural parameters
-    cl  <- exp(lcl  + etalcl)  * wt_ratio^e_wt_cl
-    vc  <- exp(lvc  + etalvc)  * wt_ratio^e_wt_vc
-    vp  <- exp(lvp  + etalvp)  * wt_ratio^e_wt_vc
-    vp2 <- exp(lvp2 + etalvp2) * wt_ratio^e_wt_vc
-    q   <- exp(lq   + etalq)   * wt_ratio^e_wt_cl
-    q2  <- exp(lq2  + etalq2)  * wt_ratio^e_wt_cl
+    cl  <- exp(lcl  + etalcl)  * wt_ratio^cov_wt_cl
+    vc  <- exp(lvc  + etalvc)  * wt_ratio^cov_wt_vc
+    vp  <- exp(lvp  + etalvp)  * wt_ratio^cov_wt_vc
+    vp2 <- exp(lvp2 + etalvp2) * wt_ratio^cov_wt_vc
+    q   <- exp(lq   + etalq)   * wt_ratio^cov_wt_cl
+    q2  <- exp(lq2  + etalq2)  * wt_ratio^cov_wt_cl
     k1  <- exp(lk1)
 
     # Carfentanil free base 394.5 g/mol per FDA delaymymod.c (Mmass

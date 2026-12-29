@@ -101,7 +101,7 @@ dosing and 0.25, 0.5, 1 and 2-3 h after it at the baseline and week-8 visits.
 | logit p = beta0 + betaD + sum(beta_m X_m) | -- | Methods, "Data analysis and modelling" |
 | betaD = Emax C / (E50 + C) or slope * C | -- | Methods, "Data analysis and modelling" |
 | Intercept `logite0`, `emax_*`, `led50_*` / `lec50_*`, `lslope_*` | per model | Table 2 |
-| `e_crp_*`, `e_score_mayo_*`, `e_biologic_ir_*` | per model | Table 2 |
+| `cov_crp_*`, `cov_score_mayo_*`, `cov_biologic_ir_*` | per model | Table 2 |
 | Mayo score divisor 12, CRP divisor 7 mg/L | -- | identified by the maintainers (section "Covariate scaling") |
 
 Table 2 transcribed (point estimate and 95% CI as printed):
@@ -354,9 +354,9 @@ score, does not.
 coh <- make_cohort(200)
 placebo_rate <- function(endpoint, mayo_div, crp_div) {
   th <- mod_er[[paste0(endpoint, "_dose")]]$theta
-  crp_term <- if (endpoint == "endoimp") 0 else th[[paste0("e_crp_", endpoint)]] * coh$CRP / crp_div
-  tnf_term <- if (endpoint == "endoimp") th[["e_biologic_ir_endoimp"]] * coh$BIOLOGIC_IR else 0
-  eta <- th[["logite0"]] + th[[paste0("e_score_mayo_", endpoint)]] * coh$SCORE_MAYO / mayo_div +
+  crp_term <- if (endpoint == "endoimp") 0 else th[[paste0("cov_crp_", endpoint)]] * coh$CRP / crp_div
+  tnf_term <- if (endpoint == "endoimp") th[["cov_biologic_ir_endoimp"]] * coh$BIOLOGIC_IR else 0
+  eta <- th[["logite0"]] + th[[paste0("cov_score_mayo_", endpoint)]] * coh$SCORE_MAYO / mayo_div +
     crp_term + tnf_term
   sum(coh$w * expit(eta))
 }
@@ -411,8 +411,8 @@ fisher_halfwidth <- function(mayo_div, crp_div) {
   for (d in as.numeric(names(arm_n))) {
     f <- coh$SCORE_MAYO / mayo_div
     g <- coh$CRP / crp_div
-    eta <- th[["logite0"]] + emax * d / (e50 + d) + th[["e_crp_clinrem"]] * g +
-      th[["e_score_mayo_clinrem"]] * f
+    eta <- th[["logite0"]] + emax * d / (e50 + d) + th[["cov_crp_clinrem"]] * g +
+      th[["cov_score_mayo_clinrem"]] * f
     p <- expit(eta)
     # gradient of eta wrt (intercept, Emax, log E50, CRP coef, Mayo coef)
     X <- cbind(1, d / (e50 + d), -emax * d * e50 / (e50 + d)^2, g, f)

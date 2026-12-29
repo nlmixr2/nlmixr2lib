@@ -62,7 +62,7 @@ Jin_2024_parkinson_progression <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male).",
-      notes = "Enters the disease-time progression factor additively: ftdis = 1 + e_sexf_ftdis * SEXF + ...; women progress 21.6% slower (Jin 2024 Results; Table 2 column 'Sex: Women').",
+      notes = "Enters the disease-time progression factor additively: ftdis = 1 + cov_sexf_ftdis * SEXF + ...; women progress 21.6% slower (Jin 2024 Results; Table 2 column 'Sex: Women').",
       source_name = "Sex"
     ),
     SNP_LRRK2_RS34637584 = list(
@@ -105,7 +105,7 @@ Jin_2024_parkinson_progression <- function() {
     # Typical values: authors' final-model simulation program
     # (Data S1 Simultation_Finalmodel.R, $THETA). They round to Jin 2024
     # Table 2 except gomp_beta_asyn (Table 2 -7.72e-5) and the third digits
-    # of gomp_gamma_scopaaut / gomp_gamma_asyn and e_snp_lrrk2_rs34637584_ftdis;
+    # of gomp_gamma_scopaaut / gomp_gamma_asyn and cov_snp_lrrk2_rs34637584_ftdis;
     # see the vignette Assumptions and deviations section.
     gomp_alpha_updrs <- fixed(-2.4517); label("Gompertz alpha, MDS-UPDRS total: log-standardized level at disease time 0; the value that puts the score at 10 at onset (unitless)") # Data S1 THETA(1) -2.4517 FIXED; Table 2 alpha MDS-UPDRS -2.45 (fixed)
     gomp_alpha_scopaaut <- -1.6802; label("Gompertz alpha, SCOPA-AUT: log-standardized level at disease time 0 (unitless)") # Data S1 THETA(2); Table 2 -1.68
@@ -122,9 +122,9 @@ Jin_2024_parkinson_progression <- function() {
     gomp_gamma_datscan <- 0.069864; label("Gompertz gamma, DaTSCAN SBR: curvature rate (1/year)") # Data S1 THETA(11); Table 2 0.0698
     gomp_gamma_asyn <- -0.079492; label("Gompertz gamma, CSF alpha-synuclein: curvature rate (1/year)") # Data S1 THETA(12); Table 2 -0.0797
 
-    e_sexf_ftdis <- -0.216; label("Additive effect of female sex on the disease-time progression factor (unitless)") # Data S1 THETA(13) -2.16E-01; Results dT,Sex = -0.216
-    e_snp_lrrk2_rs34637584_ftdis <- -0.254; label("Additive effect of LRRK2 G2019S carriage on the disease-time progression factor (unitless)") # Data S1 THETA(14) -2.54E-01; Results dT,G2019S = -0.254 (Table 2 -0.255)
-    e_snp_lrrk2_rs76904798_ftdis <- -0.104; label("Additive effect of LRRK2 rs76904798 carriage on the disease-time progression factor (unitless)") # Data S1 THETA(15) -1.04E-01; Results dT,rs76904798 = -0.104
+    cov_sexf_ftdis <- -0.216; label("Additive effect of female sex on the disease-time progression factor (unitless)") # Data S1 THETA(13) -2.16E-01; Results dT,Sex = -0.216
+    cov_snp_lrrk2_rs34637584_ftdis <- -0.254; label("Additive effect of LRRK2 G2019S carriage on the disease-time progression factor (unitless)") # Data S1 THETA(14) -2.54E-01; Results dT,G2019S = -0.254 (Table 2 -0.255)
+    cov_snp_lrrk2_rs76904798_ftdis <- -0.104; label("Additive effect of LRRK2 rs76904798 carriage on the disease-time progression factor (unitless)") # Data S1 THETA(15) -1.04E-01; Results dT,rs76904798 = -0.104
 
     # Residual error: $SIGMA holds variances on the log-standardized scale
     # (Data S1 0.29943 0.2489 0.13736 0.21598; Table 2 'Residuals' 0.299,
@@ -147,9 +147,9 @@ Jin_2024_parkinson_progression <- function() {
   model({
     # Disease-time progression factor dT (Methods, Equation 1; Data S1
     # covt = 1 + THETA(13)*Sex + THETA(14)*G2019S + THETA(15)*rs76904798).
-    ftdis <- 1 + e_sexf_ftdis * SEXF +
-      e_snp_lrrk2_rs34637584_ftdis * SNP_LRRK2_RS34637584 +
-      e_snp_lrrk2_rs76904798_ftdis * SNP_LRRK2_RS76904798
+    ftdis <- 1 + cov_sexf_ftdis * SEXF +
+      cov_snp_lrrk2_rs34637584_ftdis * SNP_LRRK2_RS34637584 +
+      cov_snp_lrrk2_rs76904798_ftdis * SNP_LRRK2_RS76904798
     # time is disease time (years since onset); dT rescales it.
     tdis_scaled <- ftdis * time
 

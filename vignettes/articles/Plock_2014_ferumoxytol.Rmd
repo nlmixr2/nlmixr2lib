@@ -69,7 +69,7 @@ collects all parameters of the published final model in one place.
 | `vslopeup_hemodial` (VSLOPEUP, V1 recovery after haemodialysis) | derived: `vslope_hemodial` x 3 h / 3 h | Section 3.2 ('Volume was fixed to return to pre-dialysis values within 3 h after dialysis end'); not estimated |
 | `WGT` linear effect on V1 | 0.614 %/kg (centered at 80 kg) | Table 4 (RSE 24.9%) |
 | Female fractional change on V1 | -18.3% | Table 4 (RSE 16.7%) |
-| `e_rrt_hemodial_weight_loss_vc` (WLO linear effect on initial V1, centred at 0 kg) | 7.22 %/kg of intradialytic weight loss | Table 4 (RSE 23.4%); Methods Eq. 1 |
+| `cov_rrt_hemodial_weight_loss_vc` (WLO linear effect on initial V1, centred at 0 kg) | 7.22 %/kg of intradialytic weight loss | Table 4 (RSE 23.4%); Methods Eq. 1 |
 | Additive residual error | 1.40 ug/mL | Table 4 (RSE 20.1%) |
 | Proportional residual error | 7.85 %CV | Table 4 (RSE 1.4%) |
 | BSV Vmax | 17.5 %CV -> omega^2 = log(1 + 0.175^2) = 0.03017 | Table 4 (RSE 18.2%) |

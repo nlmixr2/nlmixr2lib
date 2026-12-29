@@ -386,11 +386,11 @@ Ding_2026_lumefantrine <- function() {
     # allowing for quantification of the IIV in the absorption process."
 
     # ---- Allometric exponents ----------------------------------------
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric WT exponent on all apparent clearance parameters; CL/F and Q/F of both analytes (unitless)")
     # Ding 2026 Methods, 'Covariates model': clearance exponent fixed 0.75
 
-    e_wt_vc <- fixed(1.00)
+    cov_wt_vc <- fixed(1.00)
     label("Allometric WT exponent on all apparent volume parameters; Vc/F and Vp/F of both analytes (unitless)")
     # Ding 2026 Methods, 'Covariates model': volume exponent fixed 1.0
 
@@ -403,12 +403,12 @@ Ding_2026_lumefantrine <- function() {
     # the Discussion states the temperature effect's direction in words
     # ("reduced bioavailability in patients with high baseline body
     # temperature").
-    e_para_f <- -0.116
+    cov_para_f <- -0.116
     label("Linear fractional change in relative bioavailability per log10 unit of admission parasitaemia above 10^4.56 parasites/uL (unitless)")
     # Ding 2026 Table 4: Baseline parasite density on F (%) = -11.6
     # (%RSE 26.4; SIR median -11.6, 95% CI -18.0 to -5.6)
 
-    e_dose_f <- -0.0647
+    cov_dose_f <- -0.0647
     label("Linear fractional change in relative bioavailability per mg/kg of lumefantrine dose above 9.8 mg/kg (1/(mg/kg))")
     # Ding 2026 Table 4: Dose (mg/kg) on F = -6.47 (%RSE 14.3; SIR median
     # -6.54, 95% CI -8.50 to -4.82). Read as a PERCENTAGE per mg/kg, like
@@ -423,19 +423,19 @@ Ding_2026_lumefantrine <- function() {
     # established: the sibling Kloprogge_2018_lumefantrine.R, which is
     # reference 34 of this paper, fits it as a saturable Emax term.
 
-    e_bodytemp_f <- -0.122
+    cov_bodytemp_f <- -0.122
     label("Linear fractional change in relative bioavailability per degC of admission body temperature above 37.5 degC (1/degC)")
     # Ding 2026 Table 4: Baseline temperature on F (%) = -12.2 (%RSE 16.4;
     # SIR median -12.4, 95% CI -16.2 to -8.43)
 
     # ---- Covariate effect on the lumefantrine central volume ---------
-    e_study_tactcv_vc <- -0.281
+    cov_study_tactcv_vc <- -0.281
     label("Proportional change in apparent lumefantrine central volume in the TACT-CV trial relative to TRACII (unitless)")
     # Ding 2026 Table 4: Study effect (TACT) on VC/F LF (%) = -28.1
     # (%RSE 14.7; SIR median -27.7, 95% CI -36.3 to -20.0)
 
     # ---- Covariate effect on desbutyl-lumefantrine clearance ---------
-    e_age_cl_desbutlum <- 10.1
+    cov_age_cl_desbutlum <- 10.1
     label("Age at half of full maturation of apparent desbutyl-lumefantrine clearance (year)")
     # Ding 2026 Table 4: Age on CL/F DLF (year) = 10.1 (%RSE 9.2; SIR
     # median 9.8, 95% CI 8.1-11.7). The Results and Discussion narrative
@@ -498,17 +498,17 @@ Ding_2026_lumefantrine <- function() {
     # 97.5, 95% CI 77.1-122; eta shrinkage 73.6%)
 
     # ---- Residual unexplained variability ----------------------------
-    # As for the sibling models, the paper's additive-on-log-scale residual
-    # maps to a proportional residual in linear concentration space, and
+    # As for the sibling models, the paper's residual is additive on
+    # log-transformed concentrations, and
     # the Table 4 footnote states "RUV is the residual error variance", so
     # the tabulated number is a variance and the SD is its square root.
-    propSd <- sqrt(0.297)
-    label("Proportional residual SD for lumefantrine plasma concentration; SD on log scale (unitless)")
+    expSd <- sqrt(0.297)
+    label("Residual SD on the log scale, lumefantrine plasma concentration (unitless)")
     # Ding 2026 Table 4: RUV = 0.297 (variance; %RSE 6.5; SIR median 0.304,
     # 95% CI 0.270-0.344; epsilon shrinkage 24.3%)
 
-    propSd_desbutlum <- sqrt(0.178)
-    label("Proportional residual SD for desbutyl-lumefantrine plasma concentration; SD on log scale (unitless)")
+    expSd_desbutlum <- sqrt(0.178)
+    label("Residual SD on the log scale, desbutyl-lumefantrine plasma concentration (unitless)")
     # Ding 2026 Table 4: RUV = 0.178 (variance; %RSE 5.5; SIR median 0.177,
     # 95% CI 0.160-0.199; epsilon shrinkage 0.1%)
   })
@@ -543,26 +543,26 @@ Ding_2026_lumefantrine <- function() {
     # malaria models. The dose term uses the milligram-per-kilogram dose of
     # the current dose event.
     doseMgKg <- DOSE / WT
-    f_para   <- 1 + e_para_f     * (log10(max(PARA, 1)) - 4.56)
-    f_dose   <- 1 + e_dose_f     * (doseMgKg - 9.8)
-    f_temp   <- 1 + e_bodytemp_f * (BODYTEMP - 37.5)
+    f_para   <- 1 + cov_para_f     * (log10(max(PARA, 1)) - 4.56)
+    f_dose   <- 1 + cov_dose_f     * (doseMgKg - 9.8)
+    f_temp   <- 1 + cov_bodytemp_f * (BODYTEMP - 37.5)
 
     # Individual PK parameters. Allometric weight scaling on all apparent
     # clearances (exponent 0.75) and apparent volumes (exponent 1) centred
     # on the 45 kg reference of the Table 4 footnote. The lumefantrine
     # central volume additionally carries the proportional study effect,
     # and desbutyl-lumefantrine clearance carries the age maturation.
-    cl <- exp(lcl)         * (WT / 45)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 45)^e_wt_vc *
-          (1 + e_study_tactcv_vc * STUDY_TACTCV)
-    q  <- exp(lq)  * (WT / 45)^e_wt_cl
-    vp <- exp(lvp) * (WT / 45)^e_wt_vc
+    cl <- exp(lcl)         * (WT / 45)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 45)^cov_wt_vc *
+          (1 + cov_study_tactcv_vc * STUDY_TACTCV)
+    q  <- exp(lq)  * (WT / 45)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 45)^cov_wt_vc
 
-    cl_desbutlum <- exp(lcl_desbutlum + etalcl_desbutlum) * (WT / 45)^e_wt_cl *
-              (AGE / (e_age_cl_desbutlum + AGE))
-    vc_desbutlum <- exp(lvc_desbutlum + etalvc_desbutlum) * (WT / 45)^e_wt_vc
-    q_desbutlum  <- exp(lq_desbutlum)  * (WT / 45)^e_wt_cl
-    vp_desbutlum <- exp(lvp_desbutlum) * (WT / 45)^e_wt_vc
+    cl_desbutlum <- exp(lcl_desbutlum + etalcl_desbutlum) * (WT / 45)^cov_wt_cl *
+              (AGE / (cov_age_cl_desbutlum + AGE))
+    vc_desbutlum <- exp(lvc_desbutlum + etalvc_desbutlum) * (WT / 45)^cov_wt_vc
+    q_desbutlum  <- exp(lq_desbutlum)  * (WT / 45)^cov_wt_cl
+    vp_desbutlum <- exp(lvp_desbutlum) * (WT / 45)^cov_wt_vc
 
     # Micro-rate constants (1/h).
     kel     <- cl / vc
@@ -610,9 +610,8 @@ Ding_2026_lumefantrine <- function() {
     Cc     <- 1000 * central     / vc
     Cc_desbutlum <- 1000 * central_desbutlum / vc_desbutlum
 
-    # Proportional residual error on the linear-concentration scale, the
-    # linear-space equivalent of the paper's additive-on-log-scale error.
-    Cc     ~ prop(propSd)
-    Cc_desbutlum ~ prop(propSd_desbutlum)
+    # Additive residual error on log-transformed concentrations.
+    Cc     ~ lnorm(expSd)
+    Cc_desbutlum ~ lnorm(expSd_desbutlum)
   })
 }

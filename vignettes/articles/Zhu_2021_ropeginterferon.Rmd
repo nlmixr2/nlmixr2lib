@@ -67,7 +67,7 @@ table collects them.
 | `lkint` | fixed(log(0.0788)) 1/h | Table 2 (Fixed); Results, Base Model |
 | `lkdeg` | log(0.544) 1/h | Table 2, kdeg |
 | `lkd` | fixed(log(0.142)) ng/mL | Table 2 (Fixed); Results, Base Model |
-| `e_wt_cl` | 0.927 | Table 2 'Impact of body weight'; Equation 15 |
+| `cov_wt_cl` | 0.927 | Table 2 'Impact of body weight'; Equation 15 |
 | `etalcl`, `etalvc`, `etalka` | 35.7%, 90.8%, 63.5% CV | Table 2, Between subject variability |
 | `propSd`, `addSd` | 0.187, 0.342 ng/mL | Table 2, Residual unexplained variability; Equation 12 |
 | `d/dt(depot)` | | Equation 2 |

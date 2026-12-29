@@ -88,7 +88,7 @@ place.
 | `lemax` (`Emax`) | `log(389.7)` | unitless | Table 2: Emax = 389.7 (RSE 15.5%) |
 | `led50` (`ED50`) | `log(1.31)` | mg | Table 2: ED50 = 1.31 mg (RSE 58.2%) |
 | `hill` (`gamma`) | `6.65` | unitless | Table 2: gamma = 6.65 (RSE 21.8%) |
-| `e_immunoglobulin_a_ed50` | `1.39` | unitless | Table 2: IgA on ED50 = 1.39 (RSE 17.2%) |
+| `cov_immunoglobulin_a_ed50` | `1.39` | unitless | Table 2: IgA on ED50 = 1.39 (RSE 17.2%) |
 | `etalkel` | `0.017797` | variance | Table 2: omega_Ke = 13.4% (RSE 15.2%, shrinkage 44.2%); `log(0.134^2 + 1)` |
 | `etalkin` | `0.133555` | variance | Table 2: omega_in = 37.8% (RSE 11.6%, shrinkage 21.3%); `log(0.378^2 + 1)` |
 | `etalkout` | `0.060155` | variance | Table 2: omega_out = 24.9% (RSE 17.6%, shrinkage 46.4%); `log(0.249^2 + 1)` |

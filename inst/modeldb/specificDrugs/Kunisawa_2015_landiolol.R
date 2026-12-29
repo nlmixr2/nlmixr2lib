@@ -59,10 +59,10 @@ Kunisawa_2015_landiolol <- function() {
     ltlag <- log(0.01055); label("Lag time on central (h)")                                        # Table 2 (PAD column): TVALAG = 0.633 min (SE 0.000173) = 0.633 / 60 = 0.01055 h
 
     # Body-weight scaling exponents -- fixed at 1 because the source paper reports parameters per-kg (linear scaling), not estimated allometric exponents
-    e_wt_cl <- fixed(1); label("Body-weight scaling exponent on CL; linear normalization (unitless)")       # Table 2 reports CL in mL/min/kg (linear per-kg scaling)
-    e_wt_vc <- fixed(1); label("Body-weight scaling exponent on Vc; linear normalization (unitless)")       # Table 2 reports V1 in mL/kg (linear per-kg scaling)
-    e_wt_q  <- fixed(1); label("Body-weight scaling exponent on Q; linear normalization (unitless)")        # Table 2 reports Q in mL/min/kg (linear per-kg scaling)
-    e_wt_vp <- fixed(1); label("Body-weight scaling exponent on Vp; linear normalization (unitless)")       # Table 2 reports V2 in mL/kg (linear per-kg scaling)
+    cov_wt_cl <- fixed(1); label("Body-weight scaling exponent on CL; linear normalization (unitless)")       # Table 2 reports CL in mL/min/kg (linear per-kg scaling)
+    cov_wt_vc <- fixed(1); label("Body-weight scaling exponent on Vc; linear normalization (unitless)")       # Table 2 reports V1 in mL/kg (linear per-kg scaling)
+    cov_wt_q  <- fixed(1); label("Body-weight scaling exponent on Q; linear normalization (unitless)")        # Table 2 reports Q in mL/min/kg (linear per-kg scaling)
+    cov_wt_vp <- fixed(1); label("Body-weight scaling exponent on Vp; linear normalization (unitless)")       # Table 2 reports V2 in mL/kg (linear per-kg scaling)
 
     # IIV -- exponential error model on CL only (Results + Table 2). V1, Q, V2, and ALAG were
     # tested with random effects but not retained in the final model.
@@ -78,10 +78,10 @@ Kunisawa_2015_landiolol <- function() {
 
   model({
     # Individual structural parameters with linear body-weight scaling to a 70 kg reference.
-    cl   <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc   <- exp(lvc)          * (WT / 70)^e_wt_vc
-    q    <- exp(lq)           * (WT / 70)^e_wt_q
-    vp   <- exp(lvp)          * (WT / 70)^e_wt_vp
+    cl   <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc   <- exp(lvc)          * (WT / 70)^cov_wt_vc
+    q    <- exp(lq)           * (WT / 70)^cov_wt_q
+    vp   <- exp(lvp)          * (WT / 70)^cov_wt_vp
     lagt <- exp(ltlag)
 
     # Micro-constants

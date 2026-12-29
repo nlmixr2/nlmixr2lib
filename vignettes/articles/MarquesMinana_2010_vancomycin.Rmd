@@ -53,8 +53,8 @@ in one place for review.
 |-----------------------------|---------------|-----------------|
 | `lcl` (theta1, CL coefficient on PMA*wt) | log(1.92e-3)  | Table 3 theta1 = 1.92e-3 L/h/kg/(week of PMA); 95% CI 1.72e-3, 2.12e-3 |
 | `lvc` (theta3, V_d per kg)               | log(0.572)    | Table 3 theta3 = 0.572 L/kg; 95% CI 0.505, 0.639 |
-| `e_amx_cl` (theta2, AMX effect on CL)    | 0.650         | Table 3 theta2 = 0.650; 95% CI 0.391, 0.909 |
-| `e_spi_vc` (theta4, SPI effect on V_d)   | 0.344         | Table 3 theta4 = 0.344; 95% CI 0.242, 0.446 |
+| `cov_amx_cl` (theta2, AMX effect on CL)    | 0.650         | Table 3 theta2 = 0.650; 95% CI 0.391, 0.909 |
+| `cov_spi_vc` (theta4, SPI effect on V_d)   | 0.344         | Table 3 theta4 = 0.344; 95% CI 0.242, 0.446 |
 | `etalcl` (35.6% CV additive IIV on CL, applied as cl = exp(lcl)*... + etalcl) | 1.616e-3 (L/h)^2 | Table 3 w_CL (CV%) = 35.6; converted as SD = 0.356 * typical CL (0.1129 L/h) = 0.0402 L/h, variance = SD^2 |
 | `etalvc` (19.3% CV additive IIV on V_d, applied as vc = exp(lvc)*... + etalvc) | 3.522e-2 L^2  | Table 3 w_V_d (CV%) = 19.3; converted as SD = 0.193 * typical V (0.9724 L) = 0.1877 L, variance = SD^2 |
 | `addSd` (additive residual SD)           | 2.69 mg/L     | Table 3 sigma = 2.69 microgram/mL; 95% CI 0.73, 3.73 |

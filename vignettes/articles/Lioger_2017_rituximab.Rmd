@@ -383,7 +383,7 @@ about 15% (base 4.7 L, final 4.1 L). None of the discrepancies exceed 20%.
 - **Sex encoding.** Lioger 2017 uses female as the reference category (women
   are 82.8% of the cohort). Because the nlmixr2lib canonical column is `SEXF`
   (1 = female, 0 = male), the model derives `sex_male = 1 - SEXF` inline in
-  `model()` and applies `exp(e_sexmale_vc * sex_male)`. The typical V1 = 4.1 L
+  `model()` and applies `exp(cov_sexmale_vc * sex_male)`. The typical V1 = 4.1 L
   reported in Table 2 corresponds to a median-BSA female at first course; a
   median-BSA male at first course has `V1 = 4.1 * exp(0.37) ~= 5.94 L`.
 - **Reference values for time-varying covariates.** Lioger 2017 states that

@@ -182,19 +182,19 @@ Eissing_2027_finerenone_potassium <- function() {
     tslope_active <- -0.00386; label("Annual proportional disease-progression slope on serum K, active arm (1/year)") # Table S2 'TSLOPE in active treatment arm (/year)' = -0.00386; code TH11
 
     # Covariate effects
-    e_egfr_baseK <- -0.0274; label("Power exponent of (CRCL_BASE / 61) on baseline serum K (unitless)") # Table S2 'Effect of EGFREPI0 on BSL' = -0.0274; code TH12
-    e_egfr_emax <- -0.339; label("Power exponent of (CRCL_BASE / 61) on Emax (unitless)") # Table S2 'Effect of EGFREPI0 on Emax' = -0.339; code TH13
-    e_jap_baseK_pct <- fixed(-3.13); label("Japanese percent shift on baseline serum K (%)") # Table S2 'Relative difference in BSL with Japanese ethnicity (%)' = -3.13 FIX; code TH14
-    e_af_baseK <- -0.0124; label("Multiplicative deviation on baseline K for atrial fibrillation (unitless)") # Table S2 'Effect of Atrial Fibrillation on BSL' = -0.0124; code TH16
-    e_thiazide_baseK <- -0.0138; label("Multiplicative deviation on baseline K for thiazide diuretics (unitless)") # Table S2 'Effect of co-medication thiazide diuretics on BSL' = -0.0138; code TH17
-    e_ras_baseK <- 0.0202; label("Multiplicative deviation on baseline K for RAS blockers (unitless)") # Table S2 'Effect of co-medication RAS blockers on BSL' = 0.0202; code TH18
-    e_ksupp_baseK <- -0.0252; label("Multiplicative deviation on baseline K for potassium supplements (unitless)") # Table S2 'Effect of co-medication potassium supplements on BSL' = -0.0252; code TH19
-    e_dm_baseK <- 0.0123; label("Multiplicative deviation on baseline K for diabetes mellitus (unitless)") # Table S2 'Effect of Diabetes Mellitus on BSL' = 0.0123; code TH20
-    e_sexf_baseK <- -0.00746; label("Multiplicative deviation on baseline K for female sex (unitless)") # Table S2 'Effect of female sex on BSL' = -0.00746; code TH21
-    e_timehf_baseK <- -0.00724; label("Multiplicative deviation on baseline K for a HF event <= 270 days before randomization (unitless)") # Table S2 'Effect of Timing of last HF event prior to randomization on BSL' = -0.00724; code TH22 (HFE 1-4)
-    e_age_emax <- 0.653; label("Power exponent of (AGE / 73) on Emax (unitless)") # Table S2 'Effect of Age on Emax' = 0.653; code TH23
-    e_timehf_emax <- 0.119; label("Multiplicative deviation on Emax for a HF event <= 180 days before randomization (unitless)") # Table S2 'Effect of Timing of last HF event prior to randomization on Emax' = 0.119; code TH24 (HFE 1-3)
-    e_uacr_emax <- 0.0441; label("Power exponent of (UACR / 18) on Emax (unitless)") # Table S2 'Effect of UACR0 on Emax' = 0.0441; code TH25
+    cov_egfr_baseK <- -0.0274; label("Power exponent of (CRCL_BASE / 61) on baseline serum K (unitless)") # Table S2 'Effect of EGFREPI0 on BSL' = -0.0274; code TH12
+    cov_egfr_emax <- -0.339; label("Power exponent of (CRCL_BASE / 61) on Emax (unitless)") # Table S2 'Effect of EGFREPI0 on Emax' = -0.339; code TH13
+    cov_jap_baseK_pct <- fixed(-3.13); label("Japanese percent shift on baseline serum K (%)") # Table S2 'Relative difference in BSL with Japanese ethnicity (%)' = -3.13 FIX; code TH14
+    cov_af_baseK <- -0.0124; label("Multiplicative deviation on baseline K for atrial fibrillation (unitless)") # Table S2 'Effect of Atrial Fibrillation on BSL' = -0.0124; code TH16
+    cov_thiazide_baseK <- -0.0138; label("Multiplicative deviation on baseline K for thiazide diuretics (unitless)") # Table S2 'Effect of co-medication thiazide diuretics on BSL' = -0.0138; code TH17
+    cov_ras_baseK <- 0.0202; label("Multiplicative deviation on baseline K for RAS blockers (unitless)") # Table S2 'Effect of co-medication RAS blockers on BSL' = 0.0202; code TH18
+    cov_ksupp_baseK <- -0.0252; label("Multiplicative deviation on baseline K for potassium supplements (unitless)") # Table S2 'Effect of co-medication potassium supplements on BSL' = -0.0252; code TH19
+    cov_dm_baseK <- 0.0123; label("Multiplicative deviation on baseline K for diabetes mellitus (unitless)") # Table S2 'Effect of Diabetes Mellitus on BSL' = 0.0123; code TH20
+    cov_sexf_baseK <- -0.00746; label("Multiplicative deviation on baseline K for female sex (unitless)") # Table S2 'Effect of female sex on BSL' = -0.00746; code TH21
+    cov_timehf_baseK <- -0.00724; label("Multiplicative deviation on baseline K for a HF event <= 270 days before randomization (unitless)") # Table S2 'Effect of Timing of last HF event prior to randomization on BSL' = -0.00724; code TH22 (HFE 1-4)
+    cov_age_emax <- 0.653; label("Power exponent of (AGE / 73) on Emax (unitless)") # Table S2 'Effect of Age on Emax' = 0.653; code TH23
+    cov_timehf_emax <- 0.119; label("Multiplicative deviation on Emax for a HF event <= 180 days before randomization (unitless)") # Table S2 'Effect of Timing of last HF event prior to randomization on Emax' = 0.119; code TH24 (HFE 1-3)
+    cov_uacr_emax <- 0.0441; label("Power exponent of (UACR / 18) on Emax (unitless)") # Table S2 'Effect of UACR0 on Emax' = 0.0441; code TH25
 
     # Residual-model refinement: Japanese subjects scale the proportional
     # residual variance. (The source also estimates a -2.23% mean offset of
@@ -226,16 +226,16 @@ Eissing_2027_finerenone_potassium <- function() {
     # Typical baseline potassium with covariate effects (NONMEM TVBSL).
     # TimeHFBSL carries the effect only when a HF event occurred <= 270 days
     # before randomization (sentinel value above the band = no event = ref).
-    timehf_baseK <- 1 + e_timehf_baseK * (T_LAST_HF <= 270)
+    timehf_baseK <- 1 + cov_timehf_baseK * (T_LAST_HF <= 270)
     baseK_typ <- exp(lbasek) *
-      (CRCL_BASE / ref_egfr)^e_egfr_baseK *
-      (1 + RACE_JAPANESE * e_jap_baseK_pct / 100) *
-      (1 + DIS_AF * e_af_baseK) *
-      (1 + CONMED_THIAZIDE * e_thiazide_baseK) *
-      (1 + CONMED_RAS_INHIBITOR * e_ras_baseK) *
-      (1 + CONMED_POTASSIUM_SUPP * e_ksupp_baseK) *
-      (1 + DIS_DIAB * e_dm_baseK) *
-      (1 + SEXF * e_sexf_baseK) *
+      (CRCL_BASE / ref_egfr)^cov_egfr_baseK *
+      (1 + RACE_JAPANESE * cov_jap_baseK_pct / 100) *
+      (1 + DIS_AF * cov_af_baseK) *
+      (1 + CONMED_THIAZIDE * cov_thiazide_baseK) *
+      (1 + CONMED_RAS_INHIBITOR * cov_ras_baseK) *
+      (1 + CONMED_POTASSIUM_SUPP * cov_ksupp_baseK) *
+      (1 + DIS_DIAB * cov_dm_baseK) *
+      (1 + SEXF * cov_sexf_baseK) *
       timehf_baseK
 
     # Box-Cox-transformed individual baseline (NONMEM ETATR / BSL).
@@ -247,12 +247,12 @@ Eissing_2027_finerenone_potassium <- function() {
 
     # Typical Emax with covariate effects (NONMEM TVEMAX); Emax carries a
     # proportional IIV.
-    timehf_emax <- 1 + e_timehf_emax * (T_LAST_HF <= 180)
+    timehf_emax <- 1 + cov_timehf_emax * (T_LAST_HF <= 180)
     emax_typ <- exp(lemax) *
-      (CRCL_BASE / ref_egfr)^e_egfr_emax *
-      (AGE / ref_age)^e_age_emax *
+      (CRCL_BASE / ref_egfr)^cov_egfr_emax *
+      (AGE / ref_age)^cov_age_emax *
       timehf_emax *
-      (UACR / ref_uacr)^e_uacr_emax
+      (UACR / ref_uacr)^cov_uacr_emax
     emax <- emax_typ * (1 + etalemax)
     ec50 <- exp(lec50)
     hill <- exp(lhill)

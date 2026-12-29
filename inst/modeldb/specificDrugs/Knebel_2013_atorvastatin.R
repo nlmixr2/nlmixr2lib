@@ -235,7 +235,7 @@ Knebel_2013_atorvastatin <- function() {
     # level and was fixed to 1; Tanner Stage 1 is estimated relative to it.
     # -----------------------------------------------------------------
     lfdepot           <- fixed(log(1)); label("Relative bioavailability F1 for Tanner Stage 2 or above (unitless)") # Knebel 2013 Table 2: F1-Tanner Stage 2 (theta11) = 1, precision NA (reference level)
-    e_tanner_1_fdepot <- 0.752;         label("Relative bioavailability F1 for Tanner Stage 1, vs Tanner Stage 2 or above (unitless)") # Knebel 2013 Table 2: F1-Tanner Stage 1 (theta12) = 0.752, bootstrap 95% CI (0.577, 1.01)
+    cov_tanner_1_fdepot <- 0.752;         label("Relative bioavailability F1 for Tanner Stage 1, vs Tanner Stage 2 or above (unitless)") # Knebel 2013 Table 2: F1-Tanner Stage 1 (theta12) = 0.752, bootstrap 95% CI (0.577, 1.01)
 
     # -----------------------------------------------------------------
     # Fixed allometric exponents on body weight, reference 70 kg (Knebel
@@ -246,14 +246,14 @@ Knebel_2013_atorvastatin <- function() {
     # (Results), and "CLm/fm, Vcm/fm, Qm/fm and Vpm/fm were allometrically
     # scaled by weight using a power model with fixed exponents".
     # -----------------------------------------------------------------
-    e_wt_cl      <- fixed(0.75); label("Allometric exponent of (WT/70) on CL/F (unitless)")     # Knebel 2013 Supplemental Equation S2, CL/F line: log(WT/70) * 0.75
-    e_wt_vc      <- fixed(1);    label("Allometric exponent of (WT/70) on Vc/F (unitless)")     # Knebel 2013 Supplemental Equation S2, Vc/F line: log(WT/70)
-    e_wt_q       <- fixed(0.75); label("Allometric exponent of (WT/70) on Q/F (unitless)")      # Knebel 2013 Supplemental Equation S2, Q/F line: log(WT/70) * 0.75
-    e_wt_vp      <- fixed(1);    label("Allometric exponent of (WT/70) on Vp/F (unitless)")     # Knebel 2013 Supplemental Equation S2, Vp/F line: log(WT/70)
-    e_wt_cl_oatv <- fixed(0.75); label("Allometric exponent of (WT/70) on CLm/fm (unitless)")   # Knebel 2013 Supplemental Equation S2, CLm/fm line: log(WT/70) * 0.75
-    e_wt_vc_oatv <- fixed(1);    label("Allometric exponent of (WT/70) on Vcm/fm (unitless)")   # Knebel 2013 Supplemental Equation S2, Vcm/fm line: log(WT/70)
-    e_wt_q_oatv  <- fixed(0.75); label("Allometric exponent of (WT/70) on Qm/fm (unitless)")    # Knebel 2013 Supplemental Equation S2, Qm/fm line: log(WT/70) * 0.75
-    e_wt_vp_oatv <- fixed(1);    label("Allometric exponent of (WT/70) on Vpm/fm (unitless)")   # Knebel 2013 Supplemental Equation S2, Vpm/fm line: log(WT/70)
+    cov_wt_cl      <- fixed(0.75); label("Allometric exponent of (WT/70) on CL/F (unitless)")     # Knebel 2013 Supplemental Equation S2, CL/F line: log(WT/70) * 0.75
+    cov_wt_vc      <- fixed(1);    label("Allometric exponent of (WT/70) on Vc/F (unitless)")     # Knebel 2013 Supplemental Equation S2, Vc/F line: log(WT/70)
+    cov_wt_q       <- fixed(0.75); label("Allometric exponent of (WT/70) on Q/F (unitless)")      # Knebel 2013 Supplemental Equation S2, Q/F line: log(WT/70) * 0.75
+    cov_wt_vp      <- fixed(1);    label("Allometric exponent of (WT/70) on Vp/F (unitless)")     # Knebel 2013 Supplemental Equation S2, Vp/F line: log(WT/70)
+    cov_wt_cl_oatv <- fixed(0.75); label("Allometric exponent of (WT/70) on CLm/fm (unitless)")   # Knebel 2013 Supplemental Equation S2, CLm/fm line: log(WT/70) * 0.75
+    cov_wt_vc_oatv <- fixed(1);    label("Allometric exponent of (WT/70) on Vcm/fm (unitless)")   # Knebel 2013 Supplemental Equation S2, Vcm/fm line: log(WT/70)
+    cov_wt_q_oatv  <- fixed(0.75); label("Allometric exponent of (WT/70) on Qm/fm (unitless)")    # Knebel 2013 Supplemental Equation S2, Qm/fm line: log(WT/70) * 0.75
+    cov_wt_vp_oatv <- fixed(1);    label("Allometric exponent of (WT/70) on Vpm/fm (unitless)")   # Knebel 2013 Supplemental Equation S2, Vpm/fm line: log(WT/70)
 
     # -----------------------------------------------------------------
     # Inter-individual variability. Exponential (log-normal) IIV on CL/F,
@@ -303,14 +303,14 @@ Knebel_2013_atorvastatin <- function() {
     # -----------------------------------------------------------------
     ref_wt <- 70
 
-    wt_cl      <- (WT / ref_wt)^e_wt_cl
-    wt_vc      <- (WT / ref_wt)^e_wt_vc
-    wt_q       <- (WT / ref_wt)^e_wt_q
-    wt_vp      <- (WT / ref_wt)^e_wt_vp
-    wt_cl_oatv <- (WT / ref_wt)^e_wt_cl_oatv
-    wt_vc_oatv <- (WT / ref_wt)^e_wt_vc_oatv
-    wt_q_oatv  <- (WT / ref_wt)^e_wt_q_oatv
-    wt_vp_oatv <- (WT / ref_wt)^e_wt_vp_oatv
+    wt_cl      <- (WT / ref_wt)^cov_wt_cl
+    wt_vc      <- (WT / ref_wt)^cov_wt_vc
+    wt_q       <- (WT / ref_wt)^cov_wt_q
+    wt_vp      <- (WT / ref_wt)^cov_wt_vp
+    wt_cl_oatv <- (WT / ref_wt)^cov_wt_cl_oatv
+    wt_vc_oatv <- (WT / ref_wt)^cov_wt_vc_oatv
+    wt_q_oatv  <- (WT / ref_wt)^cov_wt_q_oatv
+    wt_vp_oatv <- (WT / ref_wt)^cov_wt_vp_oatv
 
     # -----------------------------------------------------------------
     # 2. Individual parameters. Etas sit on CL/F, Vc/F and CLm/fm only.
@@ -385,10 +385,10 @@ Knebel_2013_atorvastatin <- function() {
     # -----------------------------------------------------------------
     # 6. Relative bioavailability. The power form reproduces the paper's
     #    two-level categorical exactly: the factor is
-    #    e_tanner_1_fdepot = 0.752 when TANNER_1 = 1 and 1 when
+    #    cov_tanner_1_fdepot = 0.752 when TANNER_1 = 1 and 1 when
     #    TANNER_1 = 0 (Knebel 2013 Table 2, F1 rows).
     # -----------------------------------------------------------------
-    f(depot) <- exp(lfdepot) * e_tanner_1_fdepot^TANNER_1
+    f(depot) <- exp(lfdepot) * cov_tanner_1_fdepot^TANNER_1
 
     # -----------------------------------------------------------------
     # 7. Observations. Both are plasma molar concentrations.

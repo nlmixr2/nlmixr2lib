@@ -45,8 +45,8 @@ Equations from Ouerdani 2015 Methods Equation 1 (clinical fit with `n = 0.5`); p
 | `lk_cyto0` (a0)                | `log(0.0032)`        | Table 1 clinical a = 0.0032 (RSE 2%)                                          |
 | `lk_res` (d)                   | `log(0.0153)`        | Table 1 clinical d = 0.0153 (RSE 3%)                                          |
 | `lK0`                          | `log(329)`           | Table 1 clinical K0 = 329 (RSE 25%); IIV fixed to 0                           |
-| `e_auc_pazo_k_aa` (b_c)        | `0.142`              | Table 1 clinical b_c = 0.142 (RSE 7%)                                         |
-| `e_auc_pazo_k_cyto` (b_a)      | `0.125`              | Table 1 clinical b_a = 0.125 (RSE 14%)                                        |
+| `cov_auc_pazo_k_aa` (b_c)        | `0.142`              | Table 1 clinical b_c = 0.142 (RSE 7%)                                         |
+| `cov_auc_pazo_k_cyto` (b_a)      | `0.125`              | Table 1 clinical b_a = 0.125 (RSE 14%)                                        |
 | `n`                            | `fixed(0.5)`         | Results: clinical fit uses n = 0.5 (vs n = 1 in the paired mouse fit)         |
 | `etalk_tumor`                  | `0.6724` (= 0.82^2)  | Table 1 clinical IIV on k = 82% (RSE 35%)                                     |
 | `etalk_aa0`                    | `0.0961` (= 0.31^2)  | Table 1 clinical IIV on c0 = 31% (RSE 51%)                                    |

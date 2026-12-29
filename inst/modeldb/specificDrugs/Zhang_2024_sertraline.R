@@ -208,7 +208,7 @@ Zhang_2024_sertraline <- function() {
     # generic Eq. (3) is written with a plus sign and Table 2 reports the
     # unsigned magnitude. See the AGE entry in covariateData for the full
     # sign reconciliation.
-    e_age_cl <- 0.0068
+    cov_age_cl <- 0.0068
     label("Linear fractional decrease in CL/F per year of age above the 22-year median (1/year)")  # Zhang 2024 Table 2: theta_CL-AGE = 0.0068, RSE 24%; bootstrap median 0.0063 (95% CI 0.004-0.0104)
 
     # Inter-individual variability. Table 2 reports IIV as CV% (10% on CL/F,
@@ -240,7 +240,7 @@ Zhang_2024_sertraline <- function() {
     # Individual parameters. Age enters CL/F on the median-centred linear scale
     # of Zhang 2024 Eq. (3), with the sign of the printed final-model equation.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (1 - e_age_cl * (AGE - 22))
+    cl <- exp(lcl + etalcl) * (1 - cov_age_cl * (AGE - 22))
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

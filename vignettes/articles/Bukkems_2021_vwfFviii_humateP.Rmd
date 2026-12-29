@@ -94,11 +94,11 @@ Every equation and parameter value in the model file traces to the article
 | `lrbase_fviii` (baseline FVIII, no VWF) | 0.64 IU/mL | Table 2, final model |
 | `lec50` (IC50) | 1.10 IU/mL | Table 2, final model |
 | `imax` | 1 (fixed) | Table 2 |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Supplemental Methods Eq. 3; Table 2 footnote |
-| `e_tsurg_cl` (surgery duration / 68 min on CL VWF) | -0.29 | Table 2; footnote formula |
-| `e_dis_von_willebrand_type2_rbase`, `e_dis_von_willebrand_type3_rbase` | 0.39, 0.18 | Table 2; footnote formula |
-| `e_asa_ge3_rbase` | 1.53 | Table 2; footnote formula |
-| `e_dis_von_willebrand_type2_cl_fviii`, `e_dis_von_willebrand_type3_cl_fviii` | 0.44, 0.34 | Table 2; footnote formula |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Supplemental Methods Eq. 3; Table 2 footnote |
+| `cov_tsurg_cl` (surgery duration / 68 min on CL VWF) | -0.29 | Table 2; footnote formula |
+| `cov_dis_von_willebrand_type2_rbase`, `cov_dis_von_willebrand_type3_rbase` | 0.39, 0.18 | Table 2; footnote formula |
+| `cov_asa_ge3_rbase` | 1.53 | Table 2; footnote formula |
+| `cov_dis_von_willebrand_type2_cl_fviii`, `cov_dis_von_willebrand_type3_cl_fviii` | 0.44, 0.34 | Table 2; footnote formula |
 | IIV CL VWF, V VWF, CL FVIII | 49.9, 27.6, 85.4 CV% | Table 2 |
 | IIV baseline FVIII, baseline VWF; correlation | 27.8, 85.2 CV%; 32.4% | Table 2 |
 | `propSd_Cfviii`, `addSd_Cfviii` | 18.7%, 0.13 IU/mL | Table 2; supplemental Eq. 2 |

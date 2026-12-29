@@ -69,9 +69,9 @@ Janssen_2025_rifapentine <- function() {
     lfdepot <- fixed(log(1))
     label("Reference bioavailability F (unitless)") # Table 2, F = 1 (Fixed)
 
-    e_susp_mtt <- -0.222
+    cov_susp_mtt <- -0.222
     label("Fractional change in MTT for suspended tablets (unitless)") # Table 2, Effect of suspension form on MTT = -22.2% (90% CI -28.7 to -15)
-    e_susp_iovmtt <- -0.458
+    cov_susp_iovmtt <- -0.458
     label("Fractional change in the IOV of MTT for suspended tablets (unitless)") # Table 2, Effect of suspension form on MTT variation = -45.8% (90% CI -57.1 to -34.8)
 
     # IIV and IOV variances from Table 2 %CV via omega^2 = log(1 + CV^2)
@@ -121,8 +121,8 @@ Janssen_2025_rifapentine <- function() {
 
     # ESM 2: MTT = TVMTT * (1 + THETA(4)) * EXP(IOV * (1 + THETA(5))) for a
     # suspension; the IOV deviation is scaled, not the variance.
-    mtt <- exp(lmtt + iov_mtt * (1 + e_susp_iovmtt * FORM_SUSPENSION)) *
-      (1 + e_susp_mtt * FORM_SUSPENSION)
+    mtt <- exp(lmtt + iov_mtt * (1 + cov_susp_iovmtt * FORM_SUSPENSION)) *
+      (1 + cov_susp_mtt * FORM_SUSPENSION)
 
     # ESM 2 uses the Savic analytical transit input with NN = 4 into a depot
     # absorbed at KA = KTR = (NN + 1) / MTT. The explicit chain below is the

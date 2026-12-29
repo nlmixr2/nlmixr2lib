@@ -94,10 +94,10 @@ Kyhl_2016_nalmefene <- function() {
 
     lcl <- log(60.4); label("Clearance (L/h)")
     etalcl ~ sqrt(log((18.7/100)^2 + 1))
-    e_lbm_cl <- 0.626; label("Lean body mass on CL (power) (unitless)")
+    cov_lbm_cl <- 0.626; label("Lean body mass on CL (power) (unitless)")
     lvc <- log(266); label("Volume of distribution, central compartment (L)")
     etalvc ~ sqrt(log((66.6/100)^2 + 1))
-    e_age_vc <- -2.11; label("Effect of age on central volume of distribution (L/year)")
+    cov_age_vc <- -2.11; label("Effect of age on central volume of distribution (L/year)")
     lq <- log(109); label("Inter‐compartmental clearance (L/h)")
     etalq ~ sqrt(log((44.5/100)^2 + 1))
     lvp <- log(537); label("Volume of distribution, peripheral compartment (L)")
@@ -105,7 +105,7 @@ Kyhl_2016_nalmefene <- function() {
 
     lf_oral <- log(0.406); label("Absolute oral bioavailability (fraction)")
     etalf_oral ~ sqrt(log((20.1/100)^2 + 1))
-    e_fed_f_oral <- 0.294; label("Multiplicative effect of fed state on oral bioavailability (unitless)")
+    cov_fed_f_oral <- 0.294; label("Multiplicative effect of fed state on oral bioavailability (unitless)")
 
     propSd <- 0.094; label("Proportional residual error (fraction)")
     addSd_Cc_ria <- 0.0255; label("Additive residual error for radioimmunoassay; RIA (ng/mL)")
@@ -118,12 +118,12 @@ Kyhl_2016_nalmefene <- function() {
     ka_tablet <- exp(lka_tablet + etalka_tablet)
     ka_solution <- exp(lka_solution)
     ka <- ka_tablet*FORM_TABLET + ka_solution*(1 - FORM_TABLET)
-    cl <- exp(lcl + etalcl) * (LBM/56.28)^e_lbm_cl
-    vc <- exp(lvc + etalvc) + e_age_vc*(AGE - 28)
+    cl <- exp(lcl + etalcl) * (LBM/56.28)^cov_lbm_cl
+    vc <- exp(lvc + etalvc) + cov_age_vc*(AGE - 28)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 
-    f_oral <- exp(lf_oral + etalf_oral) * (1 + e_fed_f_oral*FED)
+    f_oral <- exp(lf_oral + etalf_oral) * (1 + cov_fed_f_oral*FED)
 
     kel <- cl/vc
     k12 <- q/vc

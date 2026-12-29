@@ -185,9 +185,9 @@ Wijk_2024_isoniazid <- function() {
     lq_liver <- fixed(log(90))
     label("Hepatic blood flow at the reference fat-free mass of 56.1 kg (L/h)") # Table 2 QH row with footnote d (90 L/h at 56.1 kg FFM); control stream THETA(14) = 90 FIX
 
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on clearance terms (unitless)") # Methods 'allometric exponents for clearances and volumes fixed to 0.75 and 1'; control stream ALLMCL_FFM = (FFM/TVFFM)**0.75
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on volume terms (unitless)") # Methods; control stream ALLMV_FFM = (FFM/TVFFM)
 
     # Table 2 percentages are omega standard deviations on the log scale;
@@ -224,11 +224,11 @@ Wijk_2024_isoniazid <- function() {
     lclint_typ <- NAT2_SLOW * lclint_slow + nat2_int * lclint_int +
       NAT2_RAPID * lclint_rapid
 
-    clint <- exp(lclint_typ + etalclint) * (FFM / 43.4)^e_ffm_cl
-    vc <- exp(lvc) * (FFM / 43.4)^e_ffm_vc
-    vp <- exp(lvp) * (FFM / 43.4)^e_ffm_vc
-    q <- exp(lq) * (FFM / 43.4)^e_ffm_cl
-    q_liver <- exp(lq_liver) * (FFM / 56.1)^e_ffm_cl
+    clint <- exp(lclint_typ + etalclint) * (FFM / 43.4)^cov_ffm_cl
+    vc <- exp(lvc) * (FFM / 43.4)^cov_ffm_vc
+    vp <- exp(lvp) * (FFM / 43.4)^cov_ffm_vc
+    q <- exp(lq) * (FFM / 43.4)^cov_ffm_cl
+    q_liver <- exp(lq_liver) * (FFM / 56.1)^cov_ffm_cl
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     fdepot <- exp(lfdepot + iov_fdepot)

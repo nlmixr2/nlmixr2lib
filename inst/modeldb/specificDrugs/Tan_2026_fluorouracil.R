@@ -10,7 +10,7 @@ Tan_2026_fluorouracil <- function() {
       units = "m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect (BSA / 1.94)^e_bsa_vmax on Vmax; 1.94 m^2 is the cohort median (Results 'The median BSA was 1.94 m2'; Table 2 footnote 'TVVmax typical value of Vmax for a BSA of 1.94 m2'). The BSA formula is not stated in the paper.",
+      notes = "Power effect (BSA / 1.94)^cov_bsa_vmax on Vmax; 1.94 m^2 is the cohort median (Results 'The median BSA was 1.94 m2'; Table 2 footnote 'TVVmax typical value of Vmax for a BSA of 1.94 m2'). The BSA formula is not stated in the paper.",
       source_name = "BSA"
     )
   )
@@ -43,7 +43,7 @@ Tan_2026_fluorouracil <- function() {
     lq <- log(52.4); label("Intercompartmental clearance Q (L/h)") # Table 2 'Q (L/h)' 52.4; ESM THETA(5)
     lvmax <- log(1900); label("Maximum elimination rate Vmax at BSA 1.94 m^2 (mg/h)") # Table 2 'TVVmax (mg/h)' 1900; ESM THETA(6)
     lkm <- log(8.04); label("Michaelis-Menten constant Km (mg/L)") # Table 2 'KM (mg/L)' 8.04; ESM THETA(7)
-    e_bsa_vmax <- 1.14; label("Power exponent of (BSA / 1.94) on Vmax (unitless)") # Table 2 'EXPO' 1.14; ESM THETA(8)
+    cov_bsa_vmax <- 1.14; label("Power exponent of (BSA / 1.94) on Vmax (unitless)") # Table 2 'EXPO' 1.14; ESM THETA(8)
 
     etalvmax ~ 0.10 # Table 2 'ETA_Vmax (omega2)' 0.10; ESM $OMEGA 0.10
 
@@ -56,7 +56,7 @@ Tan_2026_fluorouracil <- function() {
     vc <- exp(lvc)
     vp <- exp(lvp)
     q <- exp(lq)
-    vmax <- exp(lvmax + etalvmax) * (BSA / 1.94)^e_bsa_vmax
+    vmax <- exp(lvmax + etalvmax) * (BSA / 1.94)^cov_bsa_vmax
     km <- exp(lkm)
 
     k12 <- q / vc

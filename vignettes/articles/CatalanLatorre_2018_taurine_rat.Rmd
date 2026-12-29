@@ -67,7 +67,7 @@ table below collects them in one place for review.
 | Vmr (`lvmr`)              | 16.9 (CV 457%)                       | Table 3                               |
 | Kmr (`lkmr`)              | 96.1 mg/L (CV 190%)                  | Table 3                               |
 | ka (`lka`)                | 1.19 1/h (CV 18.2%)                  | Table 3                               |
-| FVms_DN -> e_mal_nourish_vms | 0.906 -> -0.094 (CV 15.1%)        | Table 3 + Eq. 3 (multiplicative form) |
+| FVms_DN -> cov_mal_nourish_vms | 0.906 -> -0.094 (CV 15.1%)        | Table 3 + Eq. 3 (multiplicative form) |
 | IIV Q0  (CV)              | 25.7%                                | Table 3                               |
 | IIV Vc  (CV)              | 50.6%                                | Table 3                               |
 | IIV K12 (CV)              | 120.4%                               | Table 3                               |
@@ -255,8 +255,8 @@ highest at 100 mg).
 # Effect of malnutrition
 
 The covariate model is encoded as
-`vms_eff = vms * (1 + e_mal_nourish_vms * MAL_NOURISH)` with
-`e_mal_nourish_vms = -0.094` so that
+`vms_eff = vms * (1 + cov_mal_nourish_vms * MAL_NOURISH)` with
+`cov_mal_nourish_vms = -0.094` so that
 `MAL_NOURISH = 1` (UN) reduces `vms_eff` to 90.6% of its WN value,
 reproducing the paper's `FVms_DN = 0.906` multiplier (Eq. 3, Fig. 2
 caption). The expected consequences:

@@ -84,8 +84,8 @@ for review.
 | `lvp` (V_P) | 20.80 L (RSE 27%) | Table 2 |
 | `lq` (Q), **fixed** | 5.08 L/h | Table 2 (footnote c) |
 | `lkoa` (K0A) | 0.0288 (RSE 9%) | Table 2; units resolved below |
-| `e_crcl_cl_renal`, **fixed** | 0.0723 per (mL/min) | Table 2, Covariates (footnote c) |
-| `e_tsfd_vc` | 0.0008 per min (RSE 24%) | Table 2, Covariates |
+| `cov_crcl_cl_renal`, **fixed** | 0.0723 per (mL/min) | Table 2, Covariates (footnote c) |
+| `cov_tsfd_vc` | 0.0008 per min (RSE 24%) | Table 2, Covariates |
 | `etalvc` (IIV V_C) | 62.10 %CV -> omega^2 = log(0.621^2 + 1) = 0.326163 | Table 2, Random effects |
 | `addSd` | 30.58 ug/mL | Table 2, Random effects (additive SD) |
 | Renal arm `CL_Renal * (1 + theta_CLCR * CLCR)` | n/a | Table 2 footnote a |

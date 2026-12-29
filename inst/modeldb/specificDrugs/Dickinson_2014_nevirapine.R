@@ -128,8 +128,8 @@ Dickinson_2014_nevirapine <- function() {
     lvc <- log(114); label("Apparent volume of distribution V/F (L)") # Table 1 final model V/F = 114 L (RSE 22.8%)
     lka <- log(0.578); label("First-order absorption rate constant ka (1/h)") # Table 1 final model ka = 0.578 1/h (RSE 26.1%)
 
-    e_983tt_516tt_cl <- -0.696; label("Additive shift on CL/F for CYP2B6 983TT/516TT (L/h)") # Table 1 final model theta1 = -0.696 (RSE 36.6%); -23.0% vs reference (Results 'Multiple SNP analysis')
-    e_983tc_cl <- -1.08; label("Additive shift on CL/F for CYP2B6 983TC with 516GG or GT (L/h)") # Table 1 final model theta2 = -1.08 (RSE 22.3%); -35.8% vs reference (Results 'Multiple SNP analysis')
+    cov_983tt_516tt_cl <- -0.696; label("Additive shift on CL/F for CYP2B6 983TT/516TT (L/h)") # Table 1 final model theta1 = -0.696 (RSE 36.6%); -23.0% vs reference (Results 'Multiple SNP analysis')
+    cov_983tc_cl <- -1.08; label("Additive shift on CL/F for CYP2B6 983TC with 516GG or GT (L/h)") # Table 1 final model theta2 = -1.08 (RSE 22.3%); -35.8% vs reference (Results 'Multiple SNP analysis')
 
     etalcl ~ 0.104657 # Table 1 final model IIV CL/F 33.2% CV (RSE 27.4%); log(1 + 0.332^2)
 
@@ -154,7 +154,7 @@ Dickinson_2014_nevirapine <- function() {
     iov_cl <- oc1 * etaiov_lcl_1 + oc2 * etaiov_lcl_2 + oc3 * etaiov_lcl_3
 
     # CL/F_ij = (CL0 + theta1*GEN1 + theta2*GEN2) * exp(eta_i + kappa_ij)
-    tvcl <- exp(lcl) + e_983tt_516tt_cl * hom_516 + e_983tc_cl * het_983
+    tvcl <- exp(lcl) + cov_983tt_516tt_cl * hom_516 + cov_983tc_cl * het_983
     cl <- tvcl * exp(etalcl + iov_cl)
     vc <- exp(lvc)
     ka <- exp(lka)

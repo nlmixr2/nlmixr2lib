@@ -92,11 +92,11 @@ Campagne_2018_tacrolimus <- function() {
 
     # CYP3A5*3/*6/*7 metabolic composite on CL/F (Table 2 footnote:
     # CL/Fi = theta_CL/F x theta2^H1 x theta3^H2).
-    e_cyp3a5_het_cl <- 1.45; label("CL/F factor, CYP3A5 composite intermediate metabolizer (unitless)") # Table 2 'CIM_CYP3A5 theta2' 1.45 (RSE 9.90%)
-    e_cyp3a5_hom_cl <- 2.25; label("CL/F factor, CYP3A5 composite extensive metabolizer (unitless)") # Table 2 'CEM_CYP3A5 theta3' 2.25 (RSE 13.6%)
+    cov_cyp3a5_het_cl <- 1.45; label("CL/F factor, CYP3A5 composite intermediate metabolizer (unitless)") # Table 2 'CIM_CYP3A5 theta2' 1.45 (RSE 9.90%)
+    cov_cyp3a5_hom_cl <- 2.25; label("CL/F factor, CYP3A5 composite extensive metabolizer (unitless)") # Table 2 'CEM_CYP3A5 theta3' 2.25 (RSE 13.6%)
 
     # TBW on V/F: exponent fixed at 1 (Discussion 'allometric coefficient of 1').
-    e_wt_vc <- fixed(1); label("Power exponent of (TBW / 85.9 kg) on V/F (unitless)") # Results equation V/Fi = 234 x (TBW/85.9)^1; Table 2 footnote
+    cov_wt_vc <- fixed(1); label("Power exponent of (TBW / 85.9 kg) on V/F (unitless)") # Results equation V/Fi = 234 x (TBW/85.9)^1; Table 2 footnote
 
     # Between-subject variability, Table 2 CV%; omega^2 = log(1 + CV^2).
     # No correlation between random effects was significant (Results).
@@ -110,9 +110,9 @@ Campagne_2018_tacrolimus <- function() {
 
   model({
     cl <- exp(lcl + etalcl) *
-      e_cyp3a5_het_cl^CYP3A5_STAR1_HET *
-      e_cyp3a5_hom_cl^CYP3A5_STAR1_HOM
-    vc <- exp(lvc + etalvc) * (WT / 85.9)^e_wt_vc
+      cov_cyp3a5_het_cl^CYP3A5_STAR1_HET *
+      cov_cyp3a5_hom_cl^CYP3A5_STAR1_HOM
+    vc <- exp(lvc + etalvc) * (WT / 85.9)^cov_wt_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp)
     ka <- exp(lka + etalka)

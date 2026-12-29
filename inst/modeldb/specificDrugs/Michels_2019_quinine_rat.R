@@ -88,10 +88,10 @@ Michels_2019_quinine_rat <- function() {
     lq <- log(1.98); label("Intercompartmental clearance of free quinine (L/h/kg)") # Table 4: Q pop = 1.98 (RSE 44.1%)
     lvp <- log(0.956); label("Peripheral volume of free quinine and NCEUD (L/kg)") # Table 4: V2 pop = 0.956 (RSE 42%)
 
-    e_form_nceud_vc <- -1.29; label("NCEUD effect on log central volume (unitless)") # Table 4: beta_V1_CATNCEUD = -1.29 (RSE 18%)
-    e_form_ncp80_q <- -1.71; label("NCP80 effect on log intercompartmental clearance (unitless)") # Table 4: beta_Q_CATNCP80 = -1.71 (RSE 32.3%)
-    e_form_nceud_q <- -3.59; label("NCEUD effect on log intercompartmental clearance (unitless)") # Table 4: beta_Q_CATNCEUD = -3.59 (RSE 15.5%)
-    e_form_ncp80_vp <- 1.91; label("NCP80 effect on log peripheral volume (unitless)") # Table 4: beta_V2_NCP80 = 1.91 (RSE 32.3%)
+    cov_form_nceud_vc <- -1.29; label("NCEUD effect on log central volume (unitless)") # Table 4: beta_V1_CATNCEUD = -1.29 (RSE 18%)
+    cov_form_ncp80_q <- -1.71; label("NCP80 effect on log intercompartmental clearance (unitless)") # Table 4: beta_Q_CATNCP80 = -1.71 (RSE 32.3%)
+    cov_form_nceud_q <- -3.59; label("NCEUD effect on log intercompartmental clearance (unitless)") # Table 4: beta_Q_CATNCEUD = -3.59 (RSE 15.5%)
+    cov_form_ncp80_vp <- 1.91; label("NCP80 effect on log peripheral volume (unitless)") # Table 4: beta_V2_NCP80 = 1.91 (RSE 32.3%)
 
     # Table 4 'Interindividual Variability' column. Monolix 4.3 reports omega,
     # the SD of the log-normal eta, so the variance is omega^2.
@@ -105,14 +105,14 @@ Michels_2019_quinine_rat <- function() {
 
   model({
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + e_form_nceud_vc * FORM_QUININE_NCEUD + etalvc)
+    vc <- exp(lvc + cov_form_nceud_vc * FORM_QUININE_NCEUD + etalvc)
     q <- exp(
       lq +
-        e_form_ncp80_q * FORM_QUININE_NCP80 +
-        e_form_nceud_q * FORM_QUININE_NCEUD +
+        cov_form_ncp80_q * FORM_QUININE_NCP80 +
+        cov_form_nceud_q * FORM_QUININE_NCEUD +
         etalq
     )
-    vp <- exp(lvp + e_form_ncp80_vp * FORM_QUININE_NCP80 + etalvp)
+    vp <- exp(lvp + cov_form_ncp80_vp * FORM_QUININE_NCP80 + etalvp)
 
     kel <- cl / vc
     k12 <- q / vc

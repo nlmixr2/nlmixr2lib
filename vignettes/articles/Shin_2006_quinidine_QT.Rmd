@@ -68,9 +68,9 @@ the table collects them for review.
 | `lE0` -- typical baseline QTc (male reference) | `log(408)` | Shin 2006 Table 3 'Adjusted model' E0 = 408 + 34*(1-SEX), SE 7.9 |
 | `lEmax` -- typical DeltaEmax (Korean reference) | `log(136)` | Shin 2006 Table 3 'Adjusted model' DEmax = 136*fETHN + Cfemale, SE 18.7 |
 | `lEC50` -- typical EC50 | `log(3.13)` uM | Shin 2006 Table 3 'Adjusted model' EC50 = 3.13 uM, SE 0.71 |
-| `e_sexf_E0` | `34` ms | Shin 2006 Table 3 footnote: E0 += 34 ms for females |
-| `e_white_Emax` | `0.26` | Shin 2006 Table 3 footnote: fETHN = 1 Korean / 1.26 Caucasian |
-| `e_white_sexf_Emax` | `106` ms | Shin 2006 Table 3 footnote: Cfemale = 106 only for Caucasian female |
+| `cov_sexf_E0` | `34` ms | Shin 2006 Table 3 footnote: E0 += 34 ms for females |
+| `cov_white_Emax` | `0.26` | Shin 2006 Table 3 footnote: fETHN = 1 Korean / 1.26 Caucasian |
+| `cov_white_sexf_Emax` | `106` ms | Shin 2006 Table 3 footnote: Cfemale = 106 only for Caucasian female |
 | `etale0` -- IIV variance | `0.004` | Shin 2006 Table 3 'Adjusted model' omega^2 E0, SE 0.002 |
 | `etalemax` -- IIV variance | `0.0002` | Shin 2006 Table 3 'Adjusted model' omega^2 Emax, SE 0.004 |
 | `etalec50` -- IIV variance | `0.48` | Shin 2006 Table 3 'Adjusted model' omega^2 EC50, SE 0.20 |

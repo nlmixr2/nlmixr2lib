@@ -52,7 +52,7 @@ deJager_2025_meropenem_cfu <- function() {
     # the natural-log CFU scale (Table S1 footnotes divide each by ln(10)).
     lrbase_cfu <- log(13.3); label("Baseline sputum bacterial load, natural-log scale (ln CFU/mL)") # Table S1 'Baseline CFU 13.3 (RSE 3%)'; footnote a: 13.3/ln(10) = 5.78 log10 CFU/mL
     lslope_cfu <- log(0.2); label("Rate of decline of ln CFU (1/day)") # Table S1 'Slope 0.2 (RSE 15%)'; footnote b: 0.2/ln(10) = 0.087 log10 CFU/mL/day
-    e_blcfu_lslope_cfu <- 0.411; label("Baseline log10 CFU on the slope; fractional change per log10 unit from 5.9 log10 CFU/mL (unitless)") # Table S1 'Baseline CFU on slope 0.411 (RSE 39%)'
+    cov_blcfu_lslope_cfu <- 0.411; label("Baseline log10 CFU on the slope; fractional change per log10 unit from 5.9 log10 CFU/mL (unitless)") # Table S1 'Baseline CFU on slope 0.411 (RSE 39%)'
 
     # IIV: Table S1 prints omega2 '(%CV)'; read as 100 * SD, variance = (v/100)^2.
     etalrbase_cfu ~ 0.043264 # Table S1 'omega2 baseline (%CV) 20.8 (RSE 13%, shrinkage 3%)': 0.208^2
@@ -70,7 +70,7 @@ deJager_2025_meropenem_cfu <- function() {
     # SLOPE1 = THETA(2) * (1 + THETA(3) * (BBLCFU - 5.9)) * EXP(ETA(2)).
     rbase_cfu <- exp(lrbase_cfu + etalrbase_cfu)
     slope_cfu <- exp(lslope_cfu + etalslope_cfu) *
-      (1 + e_blcfu_lslope_cfu * (SPUTUM_BL_LOG10CFU - 5.9))
+      (1 + cov_blcfu_lslope_cfu * (SPUTUM_BL_LOG10CFU - 5.9))
 
     # IPRED = LOG10(EXP(INTERCEPT1) * EXP(-SLOPE1 * TIME)); time is days
     # since the start of treatment.

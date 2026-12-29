@@ -263,7 +263,7 @@ Parkinson_2025_balcinrenone <- function() {
     label("First-order absorption rate constant KA at a 150 mg dose (1/h)")
     # Table 1: KA = 0.381 1/h (95% CI 0.339-0.423; bootstrap median 0.380,
     # bootstrap RSE 4.80%). Reported at the 150 mg reference dose; see
-    # e_dose_balcinrenone_mg_ka for the dose dependence.
+    # cov_dose_balcinrenone_mg_ka for the dose dependence.
 
     ld1 <- log(0.631)
     label("Zero-order input duration into the depot D1; fasted state (h)")
@@ -277,7 +277,7 @@ Parkinson_2025_balcinrenone <- function() {
     label("Relative bioavailability F1 in the fasted state (unitless)")
     # Supplement 'Final NONMEM Model' $THETA line 6: `1 FIX ; 6. F1`. F1 is
     # a fixed anchor of 1 in the fasted reference state; only the fed-state
-    # deviation e_fed_fdepot was estimated. F1 is a RELATIVE bioavailability
+    # deviation cov_fed_fdepot was estimated. F1 is a RELATIVE bioavailability
     # -- the absolute oral bioavailability of balcinrenone is 52% per the
     # ADME study (Introduction; Lindmark 2023 doi:10.1124/dmd.122.001240) --
     # so CL/F and the volumes are apparent parameters throughout.
@@ -287,13 +287,13 @@ Parkinson_2025_balcinrenone <- function() {
     # NONMEM Model'. Both exponents were fixed at their canonical values
     # rather than estimated; body weight was not selected by the SCM search.
     # ========================================================================
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on (WT/70) shared by CL/F and Q/F (unitless)")
     # Supplement 'Final NONMEM Model': ALLOCL = (BWT/70)**0.75, applied to
     # both TVCL and TVQ. Results 3.2: 'allometric scaling with the fixed
     # exponents (0.75 for clearance and 1.0 for volume of distribution)'.
 
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on (WT/70) shared by Vc/F and Vp/F (unitless)")
     # Supplement 'Final NONMEM Model': ALLOV = (BWT/70)**1, applied to both
     # TVVC and TVVP.
@@ -304,7 +304,7 @@ Parkinson_2025_balcinrenone <- function() {
     # multiplicative form (1 + theta * indicator), following the
     # (1 + THETA(n)) branches of the supplement's control stream.
     # ========================================================================
-    e_crcl_cl <- 0.435
+    cov_crcl_cl <- 0.435
     label("Power exponent on (baseline eGFR / 57.68) for CL/F (unitless)")
     # Table 1 CL/F~eGFR = 0.435 (95% CI 0.232-0.638; bootstrap median 0.433,
     # bootstrap RSE 29.00%). Table 1 footnote:
@@ -312,7 +312,7 @@ Parkinson_2025_balcinrenone <- function() {
     # 57.68 in the supplement's final control stream (CLBEGFR block), which
     # Table 1 rounds to 57.7; the difference changes CL/F by 0.02%.
 
-    e_study_balcinrenone_phase1_cl <- 1.06
+    cov_study_balcinrenone_phase1_cl <- 1.06
     label("Fractional increase in CL/F for phase 1 study participants (unitless)")
     # Table 1 CL/F~Study = 1.06 (95% CI 0.685-1.44; bootstrap median 1.058,
     # bootstrap RSE 19.04%). Supplement control stream: CLPTSFLAG = 1 when
@@ -321,27 +321,27 @@ Parkinson_2025_balcinrenone <- function() {
     # (95% CI 1.68-2.46) CL/F difference of Results 3.3, i.e. 0.48-fold
     # AUCss.
 
-    e_fed_fdepot <- 0.134
+    cov_fed_fdepot <- 0.134
     label("Fractional increase in relative bioavailability F1 in the fed state (unitless)")
     # Table 1 F1~Food = 0.134 (95% CI 0.0593-0.208; bootstrap median 0.136,
     # bootstrap RSE 37.88%). Table 1 footnote: 'Fed state F1 = 1 + F1~Food'.
     # 1 + 0.134 = 1.134 reproduces the 1.13-fold (95% CI 1.06-1.21) fed-vs-
     # fasted AUCss ratio of Results 3.3.
 
-    e_fed_d1 <- 0.521
+    cov_fed_d1 <- 0.521
     label("Fractional increase in the zero-order duration D1 in the fed state (unitless)")
     # Table 1 D1~Food = 0.521 (95% CI 0.251-0.791; bootstrap median 0.528,
     # bootstrap RSE 75.47%). Results 3.2: 'longer duration in the fed state'.
     # Fed D1 = 0.631 * 1.521 = 0.960 h.
 
-    e_fed_q <- -0.790
+    cov_fed_q <- -0.790
     label("Fractional change in Q/F in the fed state (unitless)")
     # Table 1 Q/F~Food = -0.790 (95% CI -0.817 to -0.764; bootstrap median
     # -0.792, bootstrap RSE 4.68%). Results 3.2: 'lower intercompartmental
     # clearance in the fed state'. Fed Q/F = 9.53 * 0.210 = 2.00 L/h; this
     # is what produces the lower fed-state Ctrough reported in Results 3.3.
 
-    e_dose_balcinrenone_mg_ka <- -0.262
+    cov_dose_balcinrenone_mg_ka <- -0.262
     label("Power exponent on (dose / 150 mg) for KA (unitless)")
     # Table 1 KA~Dose = -0.262 (95% CI -0.331 to -0.192; bootstrap median
     # -0.261, bootstrap RSE 23.15%). Table 1 footnote:
@@ -421,24 +421,24 @@ Parkinson_2025_balcinrenone <- function() {
     #    is the all-zero record, exactly as in the control stream.
     # ----------------------------------------------------------------------
     cl <- exp(lcl + etalcl) *
-      (WT / 70)^e_wt_cl_q *
-      (CRCL / 57.68)^e_crcl_cl *
-      (1 + e_study_balcinrenone_phase1_cl * STUDY_BALCINRENONE_PHASE1)
+      (WT / 70)^cov_wt_cl_q *
+      (CRCL / 57.68)^cov_crcl_cl *
+      (1 + cov_study_balcinrenone_phase1_cl * STUDY_BALCINRENONE_PHASE1)
 
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
 
     q <- exp(lq + etalq) *
-      (WT / 70)^e_wt_cl_q *
-      (1 + e_fed_q * FED)
+      (WT / 70)^cov_wt_cl_q *
+      (1 + cov_fed_q * FED)
 
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     ka <- exp(lka + etalka) *
-      (DOSE_BALCINRENONE_MG / 150)^e_dose_balcinrenone_mg_ka
+      (DOSE_BALCINRENONE_MG / 150)^cov_dose_balcinrenone_mg_ka
 
-    fdepot <- exp(lfdepot + etalfdepot) * (1 + e_fed_fdepot * FED)
+    fdepot <- exp(lfdepot + etalfdepot) * (1 + cov_fed_fdepot * FED)
 
-    d1 <- exp(ld1 + etald1) * (1 + e_fed_d1 * FED)
+    d1 <- exp(ld1 + etald1) * (1 + cov_fed_d1 * FED)
 
     # ----------------------------------------------------------------------
     # 2. Micro-constants. The control stream uses ADVAN5 with

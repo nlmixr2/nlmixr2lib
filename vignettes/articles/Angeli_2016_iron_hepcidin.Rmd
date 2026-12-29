@@ -65,14 +65,14 @@ the full provenance for review.
 | `drel` typical               | 5.74 d          | Table III, Model with covariates |
 | `tbeg` (rebound start)       | day 2 (fixed)   | Methods p. 494 (grid search across days 1-5) |
 | `dloss` (menses length)      | per-subject     | Methods p. 494 (fixed to observed values) |
-| `e_conmed_birthcontrol_kout_iron` | -0.20      | Table V (paper's beta_NOCONTRA = +0.20; canonical encoding inverts the indicator) |
-| `e_bmi_krel_iron`            | -3.31 (power)   | Table V |
-| `e_hgb_krel_iron`            | +6.93 (power)   | Table V |
-| `e_higham_ksyn_hep`          | +0.66 (power)   | Table V |
-| `e_higham_kout_hep`          | +0.83 (power)   | Table V |
-| `e_ferritin_bl_kout_hep`     | -0.60 (power)   | Table V |
-| `e_ht_krel_hep`              | +32.70 (power)  | Table V |
-| `e_ferritin_bl_krel_hep`     | -1.95 (power)   | Table V |
+| `cov_conmed_birthcontrol_kout_iron` | -0.20      | Table V (paper's beta_NOCONTRA = +0.20; canonical encoding inverts the indicator) |
+| `cov_bmi_krel_iron`            | -3.31 (power)   | Table V |
+| `cov_hgb_krel_iron`            | +6.93 (power)   | Table V |
+| `cov_higham_ksyn_hep`          | +0.66 (power)   | Table V |
+| `cov_higham_kout_hep`          | +0.83 (power)   | Table V |
+| `cov_ferritin_bl_kout_hep`     | -0.60 (power)   | Table V |
+| `cov_ht_krel_hep`              | +32.70 (power)  | Table V |
+| `cov_ferritin_bl_krel_hep`     | -1.95 (power)   | Table V |
 | IIV `etalksyn_iron` (15% CV) | 0.0223 var      | Table III variability column |
 | IIV `etalkrel_iron` (55% CV) | 0.2643 var      | Table III variability column |
 | IIV `etalkloss`    (95% CV)  | 0.6432 var      | Table III variability column |

@@ -60,13 +60,13 @@ review:
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lka` (Ka, fasted)                                  | 1.08 h^-1                       | Table 4 (RSE 21.14 %) |
-| `e_fed_ka` (FED on log-Ka)                          | log(1.03 / 1.08) = -0.0474      | Table 4 ("unknown/fed" Ka = 1.03 h^-1) |
+| `cov_fed_ka` (FED on log-Ka)                          | log(1.03 / 1.08) = -0.0474      | Table 4 ("unknown/fed" Ka = 1.03 h^-1) |
 | `logitf` (logit of F, fasted)                       | logit(0.456) = -0.1765          | Table 4 (RSE 7.03 %); footnote d "Variance on a logit scale" |
-| `e_fed_logitf` (FED on logit-F)                     | logit(0.4) - logit(0.456) = -0.229 | Table 4 ("unknown/fed" F = 0.4) |
+| `cov_fed_logitf` (FED on logit-F)                     | logit(0.4) - logit(0.456) = -0.229 | Table 4 ("unknown/fed" F = 0.4) |
 | `lmtt_fed` (lag time approximation, fed)            | log(0.910 h) = -0.0943          | Table 4 mean transit time (fed state) = 0.910 h |
 | `lcl_renal_typ` (CLR at typical CRCL)               | log(22.2) = 3.100               | Table 4 CLR coefficient 3.52 dimensionless; CLR = 22.2 L/h at CLCR = 6.31 L/h = 105.2 mL/min |
 | `lcl_nonrenal` (CLNR, monotherapy)                  | log(23.4) = 3.153               | Table 4 (RSE 9.58 %) |
-| `e_ifn_clnr` (IFN beta-1a fractional CLNR increase) | 0.21                            | Table 4 ("Fold increase in CLNR in the presence of IFN beta-1a" = 1.21) |
+| `cov_ifn_clnr` (IFN beta-1a fractional CLNR increase) | 0.21                            | Table 4 ("Fold increase in CLNR in the presence of IFN beta-1a" = 1.21) |
 | `lvc` (V1)                                          | log(44.0) = 3.784               | Table 4 (RSE 22.77 %) |
 | `lq` (Q3)                                           | log(14.3) = 2.660               | Table 4 (RSE 7.73 %) |
 | `lq2` (Q4)                                          | log(53.7) = 3.983               | Table 4 (RSE 19.06 %) |

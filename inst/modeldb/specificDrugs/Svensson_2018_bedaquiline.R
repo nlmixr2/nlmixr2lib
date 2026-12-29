@@ -38,7 +38,7 @@ Svensson_2018_bedaquiline <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (tablets swallowed whole; the typical-value MAT reference in Svensson 2018 Table 2)",
-      notes = "Per-dose-occasion (not per-subject) formulation indicator. Multiplicative effect on the typical mean absorption time MAT relative to the whole-tablet reference: MAT_susp = MAT_whole * (1 + e_susp_mat * FORM_SUSPENSION) with the +23% point estimate from Svensson 2018 Table 2 ('Effect of suspending on MAT (%) = 23'). The same paper found no statistically significant difference in relative bioavailability (95% nonparametric CI 94-108%, predefined bioequivalence criteria 80-125%), so F = 1 is held identically across formulations; only MAT shifts. Sibling formulation indicator under the FORM_* family alongside FORM_TABLET (Kyhl 2016 / Tikiso 2021 tablet vs liquid solution), FORM_CAPSULE, FORM_POWDER, and the various drug-product-version indicators (FORM_SAR_DP2, FORM_ISA_P2F2, FORM_LINAG_TAB1, FORM_VISMO_PHASEI).",
+      notes = "Per-dose-occasion (not per-subject) formulation indicator. Multiplicative effect on the typical mean absorption time MAT relative to the whole-tablet reference: MAT_susp = MAT_whole * (1 + cov_susp_mat * FORM_SUSPENSION) with the +23% point estimate from Svensson 2018 Table 2 ('Effect of suspending on MAT (%) = 23'). The same paper found no statistically significant difference in relative bioavailability (95% nonparametric CI 94-108%, predefined bioequivalence criteria 80-125%), so F = 1 is held identically across formulations; only MAT shifts. Sibling formulation indicator under the FORM_* family alongside FORM_TABLET (Kyhl 2016 / Tikiso 2021 tablet vs liquid solution), FORM_CAPSULE, FORM_POWDER, and the various drug-product-version indicators (FORM_SAR_DP2, FORM_ISA_P2F2, FORM_LINAG_TAB1, FORM_VISMO_PHASEI).",
       source_name = "FORM"
     )
   )
@@ -97,10 +97,10 @@ Svensson_2018_bedaquiline <- function() {
     lfdepot <- fixed(log(1))  ; label("Bioavailability F; 1 because CL and V are apparent F-relative values; relative F whole vs suspension was bioequivalent within 80-125% per Svensson 2018 Results (fraction)")
 
     # Formulation covariate effect. Encoded as additive-fractional on MAT:
-    # MAT_typ = MAT_whole * (1 + e_susp_mat * FORM_SUSPENSION). At
+    # MAT_typ = MAT_whole * (1 + cov_susp_mat * FORM_SUSPENSION). At
     # FORM_SUSPENSION = 1 the typical MAT is 23% longer than at
     # FORM_SUSPENSION = 0.
-    e_susp_mat <- 0.23        ; label("Effect of suspending tablets on typical MAT; +23% relative to whole tablets (fraction)") # Svensson 2018 Table 2 'Effect of suspending on MAT (%) = 23' (RSE 43.0%; 95% CI 2.1-48%, P = 0.03)
+    cov_susp_mat <- 0.23        ; label("Effect of suspending tablets on typical MAT; +23% relative to whole tablets (fraction)") # Svensson 2018 Table 2 'Effect of suspending on MAT (%) = 23' (RSE 43.0%; 95% CI 2.1-48%, P = 0.03)
 
     # Inter-individual variability (between-subject, BSV). Final estimates
     # converted from the paper's CV% notation via omega^2 = log(1 + CV^2)
@@ -136,7 +136,7 @@ Svensson_2018_bedaquiline <- function() {
   model({
     # 1. Derived terms.  Formulation effect on the typical MAT.  IIV on MAT
     #    (etalmat) is applied around the formulation-adjusted typical.
-    mat_form <- 1 + e_susp_mat * FORM_SUSPENSION
+    mat_form <- 1 + cov_susp_mat * FORM_SUSPENSION
 
     # 2. Individual PK parameters.
     mat   <- exp(lmat + etalmat) * mat_form

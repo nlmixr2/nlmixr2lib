@@ -147,19 +147,19 @@ Downes_2022_tobramycin <- function() {
     # [WT/70]^0.75 on CL and Q and a bare (WT/70) on V1 and V2, with no
     # exponent row, no %RSE and no bootstrap CI, so both are structural
     # assumptions rather than estimates.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on (WT/70) for CL and Q (unitless)")   # Downes 2022 Table 2 footnote: [WT/70]^0.75 on TVCL and TVQ
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent on (WT/70) for Vc and Vp (unitless)")  # Downes 2022 Table 2 footnote: (WT/70) on TVV1 and TVV2
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent on (WT/70) for CL and Q (unitless)")   # Downes 2022 Table 2 footnote: [WT/70]^0.75 on TVCL and TVQ
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent on (WT/70) for Vc and Vp (unitless)")  # Downes 2022 Table 2 footnote: (WT/70) on TVV1 and TVV2
 
     # Covariate effects on clearance, all estimated (each has a %RSE and a
     # bootstrap 95% CI in Table 2), so none is wrapped in fixed().
-    e_age_cl  <- 0.136; label("Power exponent on (AGE/2.7) for CL (unitless)")   # Downes 2022 Table 2: theta AGE 0.136 (%RSE 12.1)
-    e_crcl_cl <- 0.246; label("Power exponent on (CRCL/128) for CL (unitless)")  # Downes 2022 Table 2: theta GFR 0.246 (%RSE 32.4)
+    cov_age_cl  <- 0.136; label("Power exponent on (AGE/2.7) for CL (unitless)")   # Downes 2022 Table 2: theta AGE 0.136 (%RSE 12.1)
+    cov_crcl_cl <- 0.246; label("Power exponent on (CRCL/128) for CL (unitless)")  # Downes 2022 Table 2: theta GFR 0.246 (%RSE 32.4)
 
     # Exponentiated-switch form, matching the Table 2 footnote's (theta VAN ^
     # VAN): the factor multiplies CL when the indicator is 1 and is inert when
     # it is 0. 1 - 0.708 = 0.292 reproduces the 29.2% CL reduction quoted in
     # the Results text.
-    e_conmed_vancomycin_cl <- 0.708; label("Multiplicative factor on CL when CONMED_VANCOMYCIN = 1 (unitless)")  # Downes 2022 Table 2: theta VAN 0.708 (%RSE 19.1)
+    cov_conmed_vancomycin_cl <- 0.708; label("Multiplicative factor on CL when CONMED_VANCOMYCIN = 1 (unitless)")  # Downes 2022 Table 2: theta VAN 0.708 (%RSE 19.1)
 
     # Between-subject variability. Downes 2022 Materials and Methods
     # ('Base model') specifies exponential BSV, and Table 2 footnote c states
@@ -210,11 +210,11 @@ Downes_2022_tobramycin <- function() {
     # exponential covariate normalized to the population median" -- and is the
     # only reading under which the four weight-normalized typical values
     # quoted in the Results text reproduce from the Table 2 thetas.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q * (AGE / 2.7)^e_age_cl *
-      (CRCL / 128)^e_crcl_cl * e_conmed_vancomycin_cl^CONMED_VANCOMYCIN
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp)          * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q * (AGE / 2.7)^cov_age_cl *
+      (CRCL / 128)^cov_crcl_cl * cov_conmed_vancomycin_cl^CONMED_VANCOMYCIN
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp)          * (WT / 70)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q  / vc

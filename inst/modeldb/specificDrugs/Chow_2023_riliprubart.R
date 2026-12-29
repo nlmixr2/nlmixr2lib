@@ -130,7 +130,7 @@ Chow_2023_riliprubart <- function() {
     lka <- log(0.0102); label("First-order SC absorption rate constant (1/h)") # Table 3 'Typical value of Ka' = 0.0102 1/h
     lfdepot <- log(0.754); label("SC bioavailability (fraction)") # Table 3 'Typical value of F' = 0.754
     ltlag <- log(2.48); label("SC absorption lag time (h)") # Table 3 'Typical value of LAG' = 2.48 h
-    e_wt_vp <- 1.06; label("Power exponent of body weight on V2 (unitless)") # Table 3 'Power coefficient of weight on V2' = 1.06
+    cov_wt_vp <- 1.06; label("Power exponent of body weight on V2 (unitless)") # Table 3 'Power coefficient of weight on V2' = 1.06
 
     # IIV -- Table 3 reports CV%; omega^2 = log(1 + CV^2).
     etalcl ~ 0.21598 # Table 3 IIV CL 49.1% CV
@@ -162,7 +162,7 @@ Chow_2023_riliprubart <- function() {
   model({
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
     q <- exp(lq + etalq)
     ka <- exp(lka + etalka)
     fdepot <- exp(lfdepot + etalfdepot)

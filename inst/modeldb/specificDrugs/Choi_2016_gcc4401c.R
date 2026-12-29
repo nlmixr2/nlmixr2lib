@@ -146,7 +146,7 @@ Choi_2016_gcc4401c <- function() {
     label("Absorption lag time, ALAG1 (h)") # Table 2(a) ALAG1 = 0.20 (RSE 11.1%; 95% CI 0.16-0.24)
     lvc <- log(55.7)
     label("Central volume of distribution in a 75 kg subject, Vc (L)") # Table 2(a) Vc = 55.7 (RSE 5.8%; 95% CI 49.4-62.0)
-    e_wt_vc <- 0.67
+    cov_wt_vc <- 0.67
     label("Power exponent of body weight on Vc, normalised to 75 kg (unitless)") # Table 2(a) 'H for WT and Vc' = 0.67 (RSE 50.2%); Eq. 5
     lvp <- log(27.8)
     label("Peripheral volume of distribution, Vp (L)") # Table 2(a) Vp = 27.8 (RSE 7.0%; 95% CI 24.0-31.6)
@@ -160,7 +160,7 @@ Choi_2016_gcc4401c <- function() {
     label("Maximum fractional inhibition of renal clearance, IMAX (unitless)") # Table 2(a) IMAX = 0.88 (RSE 7.5%; 95% CI 0.75-1.00); NONMEM bound (0, 0.9, 1)
     lic50 <- log(166.0)
     label("Plasma concentration at half-maximal inhibition of renal clearance, IC50 (ng/mL)") # Table 2(a) IC50 = 166.0 (RSE 37.1%; 95% CI 45.3-286.7)
-    e_study_smad_vc <- 0.82
+    cov_study_smad_vc <- 0.82
     label("Ratio of measured plasma concentration in the S&MAD study to the SAD study; equivalently the apparent Vc is divided by this factor in the S&MAD study (unitless)") # Table 2(a) 'Assay' = 0.82 (RSE 4.6%; 95% CI 0.74-0.89); Eqs. 7-8
 
     # ---- PK inter-individual variability (Table 2(a); variances on the
@@ -389,7 +389,7 @@ Choi_2016_gcc4401c <- function() {
     ka <- exp(lka + etalka)
     d1 <- exp(ld1 + iov_d1)
     tlag <- exp(ltlag + iov_tlag)
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc # Eq. 5
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc # Eq. 5
     vp <- exp(lvp + etalvp)
     q <- exp(lq)
     cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
@@ -400,7 +400,7 @@ Choi_2016_gcc4401c <- function() {
     # Study-specific concentration scaling. The control stream sets
     # S2 = Vc/1000 and, for the S&MAD study, S2 = (Vc/1000)/0.82, i.e. the
     # predicted concentration is multiplied by 0.82 (Eqs. 7-8).
-    assay_smad <- 1 - STUDY_SMAD * (1 - e_study_smad_vc)
+    assay_smad <- 1 - STUDY_SMAD * (1 - cov_study_smad_vc)
 
     # =====================================================================
     # 3. Micro-constants and the saturable renal elimination. `Cc` is

@@ -91,7 +91,7 @@ is **not** the source of any packaged value.
 trace <- tibble::tribble(
   ~Parameter,            ~Value,      ~`Source location`,
   "lka",                 "1.02 /h (fixed)",   "Table 2, 'Absorption rate constant fasted'",
-  "e_fed_ka",            "-0.47549",  "Derived: Table 2 ka fed 0.535 / ka fasted 1.02 - 1",
+  "cov_fed_ka",            "-0.47549",  "Derived: Table 2 ka fed 0.535 / ka fasted 1.02 - 1",
   "ltlag",               "0.411 h (fixed)",   "Table 2, 'Lag-time'",
   "lvc",                 "81.2 L (fixed)",    "Table 2, 'V2'",
   "lvp",                 "40.1 L (fixed)",    "Table 2, 'V3'",
@@ -104,7 +104,7 @@ trace <- tibble::tribble(
   "lcl_dm3412",          "0.420 L/h", "Table 2, 'CLMET1'",
   "lvc_dm3411",          "2.44 L",    "Table 2, 'V6'",
   "lcl_dm3411",          "3.33 L/h",  "Table 2, 'CLMET2'",
-  "e_bmi_vc_dm3411",     "-0.0107",   "Table 2, 'Body mass index on V6' (equation form not printed; see Errata)",
+  "cov_bmi_vc_dm3411",     "-0.0107",   "Table 2, 'Body mass index on V6' (equation form not printed; see Errata)",
   "etalka",              "1.72678 (fixed)",   "Table 2 IIV 215% (fixed); log(2.15^2 + 1)",
   "etalvc",              "0.23688",   "Table 2 IIV 51.7%; log(0.517^2 + 1)",
   "etalvp",              "0.44917 (fixed)",   "Table 2 IIV 75.3% (fixed); log(0.753^2 + 1)",
@@ -625,7 +625,7 @@ distribution is unstratified: it cannot be read as a phenotype prediction.
 3. **The BMI-on-V6 equation form and centring value are not printed.** Table 2
    gives the coefficient -0.0107 but the paper never writes the covariate
    equation. The packaged model uses the linear-deviation form
-   `vc_dm3411 * (1 + e_bmi_vc_dm3411 * (BMI - 26))`, which is the form
+   `vc_dm3411 * (1 + cov_bmi_vc_dm3411 * (BMI - 26))`, which is the form
    documented for `BMI` in `inst/references/covariate-columns.md`, with the
    reference 26 kg/m^2 taken as the population PK analysis set's median BMI
    (Table 1). A power form `(BMI/26)^-0.0107` is excluded because it would move
@@ -636,9 +636,9 @@ distribution is unstratified: it cannot be read as a phenotype prediction.
    at the extreme BMI of 57. As shown above, this covariate does not affect
    DM-3411 exposure at all under either form.
 
-4. **`e_fed_ka` is a re-parameterisation, not a printed coefficient.** Table 2
+4. **`cov_fed_ka` is a re-parameterisation, not a printed coefficient.** Table 2
    reports two absorption rate constants rather than a fractional effect. The
-   packaged `e_fed_ka = 0.535 / 1.02 - 1 = -0.47549` reproduces both printed
+   packaged `cov_fed_ka = 0.535 / 1.02 - 1 = -0.47549` reproduces both printed
    values exactly and matches the canonical `FED` linear-deviation convention.
    The Discussion cautions that the food effect "appeared to be driven by
    individuals from a multiple-ascending dose study" and that a dedicated

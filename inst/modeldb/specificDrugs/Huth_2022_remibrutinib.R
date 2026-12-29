@@ -301,27 +301,27 @@ Huth_2022_remibrutinib <- function() {
     #   ketoconazole 0.059 < ritonavir 0.111 (strong) < erythromycin 0.342
     #   (moderate) < fluvoxamine 0.889 (weak) < 1 < efavirenz 2.253
     #   (moderate inducer) < rifampicin 4.802 (strong inducer).
-    e_conmed_ketoconazole_cyp3a4 <- fixed(log(0.05948467))
+    cov_conmed_ketoconazole_cyp3a4 <- fixed(log(0.05948467))
     label("log relative CYP3A4 activity with ketoconazole (unitless)")
     # Back-solved from Table 3 'Ketoconazole, 200 mg b.i.d.', 100 mg q.d.
     # p.o. AUC ratio 4.17.
-    e_conmed_rtv_cyp3a4 <- fixed(log(0.1108602))
+    cov_conmed_rtv_cyp3a4 <- fixed(log(0.1108602))
     label("log relative CYP3A4 activity with ritonavir (unitless)")
     # Back-solved from Table 3 'Ritonavir, 100 mg b.i.d.', 20 mg s.d. i.v.
     # AUC ratio 1.51.
-    e_conmed_erythromycin_cyp3a4 <- fixed(log(0.3423519))
+    cov_conmed_erythromycin_cyp3a4 <- fixed(log(0.3423519))
     label("log relative CYP3A4 activity with erythromycin (unitless)")
     # Back-solved from Table 3 'Erythromycin, 500 mg b.i.d.', 100 mg q.d.
     # p.o. AUC ratio 2.40.
-    e_conmed_fluvoxamine_cyp3a4 <- fixed(log(0.8892981))
+    cov_conmed_fluvoxamine_cyp3a4 <- fixed(log(0.8892981))
     label("log relative CYP3A4 activity with fluvoxamine (unitless)")
     # Back-solved from Table 3 'Fluvoxamine, 50 mg q.d.', 100 mg q.d. p.o.
     # AUC ratio 1.13.
-    e_conmed_rifampicin_cyp3a4 <- fixed(log(4.801831))
+    cov_conmed_rifampicin_cyp3a4 <- fixed(log(4.801831))
     label("log relative CYP3A4 activity with rifampicin (unitless)")
     # Back-solved from Table 3 'Rifampicin, 600 mg q.d.', 100 mg q.d. p.o.
     # AUC ratio 0.11.
-    e_conmed_efv_cyp3a4 <- fixed(log(2.253033))
+    cov_conmed_efv_cyp3a4 <- fixed(log(2.253033))
     label("log relative CYP3A4 activity with efavirenz (unitless)")
     # Back-solved from Table 3 'Efavirenz, 600 mg q.d.', 100 mg q.d. p.o.
     # AUC ratio 0.36.
@@ -345,12 +345,12 @@ Huth_2022_remibrutinib <- function() {
     # terms are additive on the log scale.
     # ------------------------------------------------------------------
     a3a4 <- exp(
-      e_conmed_ketoconazole_cyp3a4 * CONMED_KETOCONAZOLE +
-        e_conmed_rtv_cyp3a4 * CONMED_RTV +
-        e_conmed_erythromycin_cyp3a4 * CONMED_ERYTHROMYCIN +
-        e_conmed_fluvoxamine_cyp3a4 * CONMED_FLUVOXAMINE +
-        e_conmed_rifampicin_cyp3a4 * CONMED_RIFAMPICIN +
-        e_conmed_efv_cyp3a4 * CONMED_EFV
+      cov_conmed_ketoconazole_cyp3a4 * CONMED_KETOCONAZOLE +
+        cov_conmed_rtv_cyp3a4 * CONMED_RTV +
+        cov_conmed_erythromycin_cyp3a4 * CONMED_ERYTHROMYCIN +
+        cov_conmed_fluvoxamine_cyp3a4 * CONMED_FLUVOXAMINE +
+        cov_conmed_rifampicin_cyp3a4 * CONMED_RIFAMPICIN +
+        cov_conmed_efv_cyp3a4 * CONMED_EFV
     )
 
     # ------------------------------------------------------------------

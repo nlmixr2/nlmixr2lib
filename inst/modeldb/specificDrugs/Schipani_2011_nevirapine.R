@@ -74,10 +74,10 @@ Schipani_2011_nevirapine <- function() {
     # Final-model equation: TVCL = theta0 + theta_BW * (BW - 72.5)
     #                            + theta_516GT * X_516GT + theta_516TT * X_516TT
     #                            + theta_983TC * X_983TC
-    e_wt_cl      <-  0.018 ; label("Linear-additive shift on CL/F per 1 kg above 72.5 kg (L/h/kg)")          # Schipani 2011 Table 2: theta_BW = 0.018 (RSE 32.8%); +0.18 L/h per +10 kg, +5%/10 kg
-    e_516gt_cl   <- -0.5   ; label("Linear-additive shift on CL/F for CYP2B6 516GT heterozygotes (L/h)")     # Schipani 2011 Table 2: theta_516GT = -0.5 (RSE 27.3%); 14% lower CL/F vs 516GG reference
-    e_516tt_cl   <- -1.3   ; label("Linear-additive shift on CL/F for CYP2B6 516TT homozygotes (L/h)")       # Schipani 2011 Table 2: theta_516TT = -1.3 (RSE 16.7%); 37% lower CL/F vs 516GG reference
-    e_983tc_cl   <- -1.4   ; label("Linear-additive shift on CL/F for CYP2B6 983TC heterozygotes (L/h)")     # Schipani 2011 Table 2: theta_983TC = -1.4 (RSE 13.2%); 40% lower CL/F vs 983TT reference
+    cov_wt_cl      <-  0.018 ; label("Linear-additive shift on CL/F per 1 kg above 72.5 kg (L/h/kg)")          # Schipani 2011 Table 2: theta_BW = 0.018 (RSE 32.8%); +0.18 L/h per +10 kg, +5%/10 kg
+    cov_516gt_cl   <- -0.5   ; label("Linear-additive shift on CL/F for CYP2B6 516GT heterozygotes (L/h)")     # Schipani 2011 Table 2: theta_516GT = -0.5 (RSE 27.3%); 14% lower CL/F vs 516GG reference
+    cov_516tt_cl   <- -1.3   ; label("Linear-additive shift on CL/F for CYP2B6 516TT homozygotes (L/h)")       # Schipani 2011 Table 2: theta_516TT = -1.3 (RSE 16.7%); 37% lower CL/F vs 516GG reference
+    cov_983tc_cl   <- -1.4   ; label("Linear-additive shift on CL/F for CYP2B6 983TC heterozygotes (L/h)")     # Schipani 2011 Table 2: theta_983TC = -1.4 (RSE 13.2%); 40% lower CL/F vs 983TT reference
 
     # ---- IIV (only CL/F has IIV in the final model; absorption and V/F do not) ----
     # Schipani 2011 Table 2: IIV CL/F = 31% CV in the final model (RSE 10.8%)
@@ -101,10 +101,10 @@ Schipani_2011_nevirapine <- function() {
     #    matching the Schipani 2011 final equation. exp(lcl) recovers the
     #    reference-cohort CL/F (3.51 L/h) at BW = 72.5 kg, 516GG, 983TT.
     tvcl <- exp(lcl) +
-            e_wt_cl    * (WT - 72.5) +
-            e_516gt_cl * het_516 +
-            e_516tt_cl * hom_516 +
-            e_983tc_cl * het_983
+            cov_wt_cl    * (WT - 72.5) +
+            cov_516gt_cl * het_516 +
+            cov_516tt_cl * hom_516 +
+            cov_983tc_cl * het_983
 
     # 3. Individual PK parameters
     cl <- tvcl * exp(etalcl)

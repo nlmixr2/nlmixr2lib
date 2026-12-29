@@ -94,10 +94,10 @@ Stitt_2026_tranexamicAcid <- function() {
     # 95% CI in Table 1, and the Supporting Information states outright that
     # "theta_allometric was fixed at 0.75 for clearance parameters and 1 for
     # volume parameters". A single shared exponent is applied to each pair, so
-    # the shared-exponent naming convention (e_<cov>_<param1>_<param2>) is used.
-    e_wt_cl_q  <- fixed(0.75)
+    # the shared-exponent naming convention (cov_<cov>_<param1>_<param2>) is used.
+    cov_wt_cl_q  <- fixed(0.75)
     label("Allometric exponent on (WT/70) shared by CL and Q (unitless)")                       # Stitt 2026 Equations 1 and 3; Supporting Information "Adult Population PK Model" and "Scaling Adult Population PK Model to Children"
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on (WT/70) shared by V1 and V2 (unitless)")                      # Stitt 2026 Equations 2 and 4; Supporting Information (same sections)
 
     # Covariate effects on clearance. All three were estimated (Table 1 reports
@@ -105,11 +105,11 @@ Stitt_2026_tranexamicAcid <- function() {
     # NIRS are median-normalized but IL-8 is NOT -- see covariateData$IL8$notes
     # for the arithmetic that confirms the un-normalized form against the
     # paper's own Table 3 output.
-    e_plt_cl  <-  0.468
+    cov_plt_cl  <-  0.468
     label("Power exponent on (PLT/196) for CL (unitless)")                                      # Stitt 2026 Equation 1; Table 1 "PLT on CL" 0.468 (RSE 14.6%, 95% CI 0.335-0.601)
-    e_sto2_cl <- -0.29
+    cov_sto2_cl <- -0.29
     label("Power exponent on (STO2/88) for CL (unitless)")                                      # Stitt 2026 Equation 1; Table 1 "NIRS on CL" -0.29 (RSE 15.7%, 95% CI -0.379 to -0.201)
-    e_il8_cl  <- -0.0873
+    cov_il8_cl  <- -0.0873
     label("Power exponent on un-normalized IL8 (pg/mL) for CL (unitless)")                      # Stitt 2026 Equation 1: -0.0873. Table 1 prints -0.0887 (RSE 25.9%, 95% CI -0.134 to -0.0436).
 
     # Inter-individual variability, on the VARIANCE scale. Stitt 2026 Table 1
@@ -150,11 +150,11 @@ Stitt_2026_tranexamicAcid <- function() {
     # Individual parameters, exactly as printed in Stitt 2026 Equations 1-4.
     # All four covariate terms act on clearance; the volumes and the
     # inter-compartmental clearance carry allometric weight scaling only.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q *
-      (PLT / 196)^e_plt_cl * (STO2 / 88)^e_sto2_cl * IL8^e_il8_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq  + etalq)  * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q *
+      (PLT / 196)^cov_plt_cl * (STO2 / 88)^cov_sto2_cl * IL8^cov_il8_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq  + etalq)  * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     # Micro-constants for the explicit two-compartment system.
     kel <- cl / vc

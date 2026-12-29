@@ -97,8 +97,8 @@ Snelder_2020_finerenone <- function() {
     ltlag <- fixed(log(0.215)); label("Absorption lag time (h)") # ESM Table S1 'Lag time, h' = 0.215 (fixed)
     lfdepot <- fixed(log(1)); label("Relative bioavailability at median eGFR-MDRD (fraction)") # ESM Table S1 'F' = 1 (fixed)
 
-    e_wt_vc <- 0.449; label("Slope of Vc/F on log(WT) - log(88.5 kg) (unitless)") # ESM Table S1 final model 'SLVcBW (BW effect)' = 0.449
-    e_crcl_cl <- 0.101; label("Slope of CL/F (and inverse F) on log(eGFR-MDRD) - log(63.53) (unitless)") # ESM Table S1 final model 'SLCLeGFR (eGFR effect)' = 0.101
+    cov_wt_vc <- 0.449; label("Slope of Vc/F on log(WT) - log(88.5 kg) (unitless)") # ESM Table S1 final model 'SLVcBW (BW effect)' = 0.449
+    cov_crcl_cl <- 0.101; label("Slope of CL/F (and inverse F) on log(eGFR-MDRD) - log(63.53) (unitless)") # ESM Table S1 final model 'SLCLeGFR (eGFR effect)' = 0.101
 
     etalka ~ 0.585 # ESM Table S1 final model 'omega2 Ka (IIV)' = 0.585
     etalcl + etalvc ~ c(0.2, 0.0928, 0.0927) # ESM Table S1 final model 'omega2 CL/F' = 0.2, 'omega2 CL/F x V/F' = 0.0928, 'omega2 V/F' = 0.0927
@@ -108,8 +108,8 @@ Snelder_2020_finerenone <- function() {
   model({
     # Covariate factors, linear in the log-covariate (ESM Table S1 formulae);
     # medians of the pooled ARTS-DN + ARTS-DN Japan dataset
-    cov_crcl <- 1 + e_crcl_cl * (log(CRCL) - log(63.53))
-    cov_wt <- 1 + e_wt_vc * (log(WT) - log(88.5))
+    cov_crcl <- 1 + cov_crcl_cl * (log(CRCL) - log(63.53))
+    cov_wt <- 1 + cov_wt_vc * (log(WT) - log(88.5))
 
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) * cov_crcl

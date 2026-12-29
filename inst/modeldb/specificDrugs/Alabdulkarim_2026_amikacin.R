@@ -89,7 +89,7 @@ Alabdulkarim_2026_amikacin <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Enters CL as (CREAT / TSCR)^e_creat_cl, where TSCR is the",
+        "Enters CL as (CREAT / TSCR)^cov_creat_cl, where TSCR is the",
         "age-expected typical serum creatinine computed INSIDE the model",
         "from postnatal age with the Ceriotti 2008 second-order fractional",
         "polynomial printed as Methods Eq. 3:",
@@ -108,7 +108,7 @@ Alabdulkarim_2026_amikacin <- function() {
       type = "binary",
       reference_category = "0 (no concomitant glycopeptide)",
       notes = paste(
-        "Enters CL as exp(e_conmed_glycopeptide_cl * CONMED_GLYCOPEPTIDE)",
+        "Enters CL as exp(cov_conmed_glycopeptide_cl * CONMED_GLYCOPEPTIDE)",
         "(Code S1: exp(... + beta.glycopeptide * glycopeptide)), i.e. an",
         "18.6% lower clearance with a glycopeptide. Table 2 prints the",
         "effect as (glycopeptides)^beta, which is undefined for a 0/1",
@@ -181,11 +181,11 @@ Alabdulkarim_2026_amikacin <- function() {
     # Code S1 tvp = 3.40976623849171 (log scale; exp = 30.26 L); Table 2 'V2 (L/70 kg)' = 30.26
 
     # Allometric exponents, fixed a priori
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent of body weight on CL and Q (unitless)")
     # Methods Eq. 1 and Table 2 footnote: fixed 0.75 for CL and Q; Code S1 beta.wt.cl = fix(0.75)
 
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent of body weight on V1 and V2 (unitless)")
     # Methods Eq. 1 and Table 2 footnote: fixed 1.0 for V1 and V2; Code S1 beta.wt.v = fix(1)
 
@@ -199,7 +199,7 @@ Alabdulkarim_2026_amikacin <- function() {
     # Methods 'Covariate model' and Eq. 2: Hill coefficient fixed to 3.4
 
     # Serum creatinine relative to the Ceriotti age-expected value
-    e_creat_cl <- -0.72449
+    cov_creat_cl <- -0.72449
     label("Exponent of (CREAT / age-expected typical creatinine) on CL (unitless)")
     # Code S1 beta.cr.cl = -0.72449; Table 2 'beta Scr (CL)' = -0.73
 
@@ -214,7 +214,7 @@ Alabdulkarim_2026_amikacin <- function() {
     label("Postnatal maturation rate constant of CL, hN; of postnatal age (1/day)")
     # Code S1 hN = 0.2839214638671; Table 2 'hN (CL)' = 0.28
 
-    e_conmed_glycopeptide_cl <- -0.20576
+    cov_conmed_glycopeptide_cl <- -0.20576
     label("Exponential effect of concomitant glycopeptide use on CL (unitless)")
     # Code S1 beta.glycopeptide = -0.20576; Table 2 'beta glycopeptides (CL)' = -0.21
 
@@ -248,19 +248,19 @@ Alabdulkarim_2026_amikacin <- function() {
 
     # Methods Eq. 3 (Ceriotti 2008) and Eq. 4
     creat_typ <- -2.37330 - 12.91367 * log(pna_years) + 23.93581 * pna_years^0.5
-    f_creat <- (CREAT / creat_typ)^e_creat_cl
+    f_creat <- (CREAT / creat_typ)^cov_creat_cl
 
     # Methods Eq. 5
     cl_pna_kdes <- exp(lcl_pna_kdes)
     f_pna <- 1 + cl_pna_famp * exp(-cl_pna_kdes * pna_days)
 
-    f_glyco <- exp(e_conmed_glycopeptide_cl * CONMED_GLYCOPEPTIDE)
+    f_glyco <- exp(cov_conmed_glycopeptide_cl * CONMED_GLYCOPEPTIDE)
 
     # 2. Individual parameters (Table 2 equations; Code S1 model block)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q * f_pma * f_creat * f_pna * f_glyco
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q * f_pma * f_creat * f_pna * f_glyco
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     # 3. Micro-constants
     kel <- cl / vc

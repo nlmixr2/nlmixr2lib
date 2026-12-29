@@ -71,9 +71,9 @@ Every value is from the final model (Table 4) unless noted.
 | `ltlag` | 1.45 h | Table 4 'tlag' |
 | `lq` | 3.34 L/h | Table 4 'Q/F' |
 | `lvp` | 18.3 L | Table 4 'Vp/F' |
-| `e_cyp2c19_im_cl` | 0.64 | Results: *1/*2 CL/F = 8 L/h; 8 / 12.5 |
-| `e_cyp2c19_pm_cl` | 0.2944 | Results and Abstract: *2/*2 CL/F = 3.68 L/h; 3.68 / 12.5 |
-| `e_cyp2c19_um_cl` | 2.4904 | Results and Abstract: *17/*17 CL/F = 31.13 L/h; 31.13 / 12.5 |
+| `cov_cyp2c19_im_cl` | 0.64 | Results: *1/*2 CL/F = 8 L/h; 8 / 12.5 |
+| `cov_cyp2c19_pm_cl` | 0.2944 | Results and Abstract: *2/*2 CL/F = 3.68 L/h; 3.68 / 12.5 |
+| `cov_cyp2c19_um_cl` | 2.4904 | Results and Abstract: *17/*17 CL/F = 31.13 L/h; 31.13 / 12.5 |
 | `etalcl` | 0.12135 | Table 4 'etaCL/F' 35.92 %CV, `log(1 + CV^2)` |
 | `etalvc` | 0.81537 | Table 4 'etaV/F' 112.25 %CV, `log(1 + CV^2)` |
 | `etalka` | 0.0036295 | Table 4 'etaka' 6.03 %CV, `log(1 + CV^2)` |

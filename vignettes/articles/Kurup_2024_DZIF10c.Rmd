@@ -101,8 +101,8 @@ used here.
 | `lvc` (Vc) | 3.08 L | Table 1, `Vc (L)` |
 | `lq` (Q2, central <-> peripheral) | 0.0359 L/h | Table 1, `Q2 (L/h)` |
 | `lvp` (Vp) | 4.36 L | Table 1, `VP (L)` |
-| `e_wt_cl_q` (allometric exponent, all clearances) | 0.85, fixed | Methods "Covariate analyses"; supplement eq. 11; `$PK ACL = 0.85` |
-| `e_wt_vc_vp` (allometric exponent, all volumes) | 1, fixed | Methods "Covariate analyses"; supplement eq. 11; `$PK AV = 1` |
+| `cov_wt_cl_q` (allometric exponent, all clearances) | 0.85, fixed | Methods "Covariate analyses"; supplement eq. 11; `$PK ACL = 0.85` |
+| `cov_wt_vc_vp` (allometric exponent, all volumes) | 1, fixed | Methods "Covariate analyses"; supplement eq. 11; `$PK AV = 1` |
 | `etalvc` | 26.7% | Table 1, `IIV in VC (%)`, shrinkage 28.3% |
 | `etalq` | 67.1% | Table 1, `IIV in Q2 (%)`, shrinkage 35.0% |
 | seven fixed IIVs (F1m, F1h, Q1, VL, CL_L, CL, Vp) | variance 0.0225 | Methods "Interindividual and residual variability"; supplement `$OMEGA` `0.0225 FIX` rows |

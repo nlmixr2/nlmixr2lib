@@ -150,24 +150,24 @@ BravoPadros_2026_odronextamab <- function() {
     # Covariate effects (Table 2); equation forms from the Appendix S1
     # control stream: continuous covariates enter as power functions of
     # covariate / median, categorical ones as fractional changes (1 + theta).
-    e_wt_cl <- 0.854; label("Power exponent of baseline weight on CL (unitless)") # Table 2: body weight effect on CL = 0.854
-    e_alb_cl <- -0.933; label("Power exponent of time-varying albumin on CL (unitless)") # Table 2: albumin effect on CL = -0.933
-    e_igg_cl <- 0.118; label("Power exponent of baseline IgG on CL (unitless)") # Table 2: IgG effect on CL = 0.118
-    e_ifng_cl <- 0.0274; label("Power exponent of baseline IFN gamma on CL (unitless)") # Table 2: IFN gamma effect on CL = 0.0274
-    e_il10_cl <- -0.0717; label("Power exponent of baseline IL-10 on CL (unitless)") # Table 2: IL-10 effect on CL = -0.0717
-    e_wt_vc_vp <- 0.372; label("Power exponent of baseline weight on Vc and Vp (unitless)") # Table 2: body weight effect on Vc and Vp = 0.372
-    e_alb_base_vc_vp <- -0.561; label("Power exponent of baseline albumin on Vc and Vp (unitless)") # Table 2: albumin effect on Vc and Vp = -0.561
-    e_sexf_vc_vp <- -0.186; label("Fractional change in Vc and Vp for female patients (unitless)") # Table 2: female sex effect on Vc and Vp = -0.186
-    e_lymph_abs_vc_vp <- 0.0895; label("Power exponent of baseline lymphocyte count on Vc and Vp (unitless)") # Table 2: lymphocyte count effect on Vc and Vp = 0.0895
-    e_ann_arbor_lt4_vmax <- -0.285; label("Fractional change in Vmax,0 for Ann Arbor stage I-III (unitless)") # Table 2: Ann Arbor stage < 4 effect on Vmax,0 = -0.285
-    e_lymph_abs_vmax <- 0.313; label("Power exponent of baseline lymphocyte count on Vmax,0 (unitless)") # Table 2: lymphocyte count effect on Vmax,0 = 0.313
-    e_tumtp_fl_vmax <- -0.252; label("Fractional change in Vmax,0 for follicular lymphoma (unitless)") # Table 2: FL effect on Vmax,0 = -0.252
-    e_prior_cart_vmax <- -0.201; label("Fractional change in Vmax,0 after prior CAR T therapy (unitless)") # Table 2: prior CAR T effect on Vmax,0 = -0.201
-    e_tumsz_vmax <- 0.0601; label("Power exponent of baseline tumour size on Vmax,0 (unitless)") # Table 2: tumor size effect on Vmax,0 = 0.0601
-    e_tumtp_fl_vmax_exp_kdes <- -0.891; label("Fractional change in Kv for follicular lymphoma (unitless)") # Table 2: FL effect on Kv = -0.891
-    e_tumtp_other_nhl_vmax_exp_kdes <- -0.844; label("Fractional change in Kv for other B-NHL (unitless)") # Table 2: other B-NHL type effect on Kv = -0.844
-    e_tumtp_fl_vmax_exp_finf <- -0.133; label("Fractional change in Rv for follicular lymphoma (unitless)") # Table 2: FL effect on Rv = -0.133
-    e_tumtp_other_nhl_vmax_exp_finf <- -0.292; label("Fractional change in Rv for other B-NHL (unitless)") # Table 2: other B-NHL type effect on Rv = -0.292
+    cov_wt_cl <- 0.854; label("Power exponent of baseline weight on CL (unitless)") # Table 2: body weight effect on CL = 0.854
+    cov_alb_cl <- -0.933; label("Power exponent of time-varying albumin on CL (unitless)") # Table 2: albumin effect on CL = -0.933
+    cov_igg_cl <- 0.118; label("Power exponent of baseline IgG on CL (unitless)") # Table 2: IgG effect on CL = 0.118
+    cov_ifng_cl <- 0.0274; label("Power exponent of baseline IFN gamma on CL (unitless)") # Table 2: IFN gamma effect on CL = 0.0274
+    cov_il10_cl <- -0.0717; label("Power exponent of baseline IL-10 on CL (unitless)") # Table 2: IL-10 effect on CL = -0.0717
+    cov_wt_vc_vp <- 0.372; label("Power exponent of baseline weight on Vc and Vp (unitless)") # Table 2: body weight effect on Vc and Vp = 0.372
+    cov_alb_base_vc_vp <- -0.561; label("Power exponent of baseline albumin on Vc and Vp (unitless)") # Table 2: albumin effect on Vc and Vp = -0.561
+    cov_sexf_vc_vp <- -0.186; label("Fractional change in Vc and Vp for female patients (unitless)") # Table 2: female sex effect on Vc and Vp = -0.186
+    cov_lymph_abs_vc_vp <- 0.0895; label("Power exponent of baseline lymphocyte count on Vc and Vp (unitless)") # Table 2: lymphocyte count effect on Vc and Vp = 0.0895
+    cov_ann_arbor_lt4_vmax <- -0.285; label("Fractional change in Vmax,0 for Ann Arbor stage I-III (unitless)") # Table 2: Ann Arbor stage < 4 effect on Vmax,0 = -0.285
+    cov_lymph_abs_vmax <- 0.313; label("Power exponent of baseline lymphocyte count on Vmax,0 (unitless)") # Table 2: lymphocyte count effect on Vmax,0 = 0.313
+    cov_tumtp_fl_vmax <- -0.252; label("Fractional change in Vmax,0 for follicular lymphoma (unitless)") # Table 2: FL effect on Vmax,0 = -0.252
+    cov_prior_cart_vmax <- -0.201; label("Fractional change in Vmax,0 after prior CAR T therapy (unitless)") # Table 2: prior CAR T effect on Vmax,0 = -0.201
+    cov_tumsz_vmax <- 0.0601; label("Power exponent of baseline tumour size on Vmax,0 (unitless)") # Table 2: tumor size effect on Vmax,0 = 0.0601
+    cov_tumtp_fl_vmax_exp_kdes <- -0.891; label("Fractional change in Kv for follicular lymphoma (unitless)") # Table 2: FL effect on Kv = -0.891
+    cov_tumtp_other_nhl_vmax_exp_kdes <- -0.844; label("Fractional change in Kv for other B-NHL (unitless)") # Table 2: other B-NHL type effect on Kv = -0.844
+    cov_tumtp_fl_vmax_exp_finf <- -0.133; label("Fractional change in Rv for follicular lymphoma (unitless)") # Table 2: FL effect on Rv = -0.133
+    cov_tumtp_other_nhl_vmax_exp_finf <- -0.292; label("Fractional change in Rv for other B-NHL (unitless)") # Table 2: other B-NHL type effect on Rv = -0.292
 
     # Between-subject variability on Vc, Vmax,0 and Vp only (diagonal
     # $OMEGA, Appendix S1); none on CL (Results text).
@@ -187,33 +187,33 @@ BravoPadros_2026_odronextamab <- function() {
     igg_umol <- IGG * 1e6 / 150000
 
     cl <- exp(lcl) *
-      (WT / 72.6)^e_wt_cl *
-      (ALB / 38.7)^e_alb_cl *
-      (igg_umol / 38.2)^e_igg_cl *
-      (IFNG / 3.66)^e_ifng_cl *
-      (IL10 / 3.01)^e_il10_cl
+      (WT / 72.6)^cov_wt_cl *
+      (ALB / 38.7)^cov_alb_cl *
+      (igg_umol / 38.2)^cov_igg_cl *
+      (IFNG / 3.66)^cov_ifng_cl *
+      (IL10 / 3.01)^cov_il10_cl
 
-    cov_v <- (WT / 72.6)^e_wt_vc_vp *
-      (ALB_BASE / 38.7)^e_alb_base_vc_vp *
-      (lymph_e9 / 0.792)^e_lymph_abs_vc_vp *
-      (1 + e_sexf_vc_vp * SEXF)
+    cov_v <- (WT / 72.6)^cov_wt_vc_vp *
+      (ALB_BASE / 38.7)^cov_alb_base_vc_vp *
+      (lymph_e9 / 0.792)^cov_lymph_abs_vc_vp *
+      (1 + cov_sexf_vc_vp * SEXF)
     vc <- exp(lvc + etalvc) * cov_v
     vp <- exp(lvp + etalvp) * cov_v
     q <- exp(lq)
 
     vmax <- exp(lvmax + etalvmax) *
-      (lymph_e9 / 0.792)^e_lymph_abs_vmax *
-      (TUMSZ / 2930)^e_tumsz_vmax *
-      (1 + e_prior_cart_vmax * PRIOR_CART) *
-      (1 + e_tumtp_fl_vmax * TUMTP_FL) *
-      (1 + e_ann_arbor_lt4_vmax * ANN_ARBOR_LT4)
+      (lymph_e9 / 0.792)^cov_lymph_abs_vmax *
+      (TUMSZ / 2930)^cov_tumsz_vmax *
+      (1 + cov_prior_cart_vmax * PRIOR_CART) *
+      (1 + cov_tumtp_fl_vmax * TUMTP_FL) *
+      (1 + cov_ann_arbor_lt4_vmax * ANN_ARBOR_LT4)
     km <- exp(lkm)
     vmax_exp_kdes <- exp(lvmax_exp_kdes) *
-      (1 + e_tumtp_fl_vmax_exp_kdes * TUMTP_FL) *
-      (1 + e_tumtp_other_nhl_vmax_exp_kdes * TUMTP_OTHER_NHL)
+      (1 + cov_tumtp_fl_vmax_exp_kdes * TUMTP_FL) *
+      (1 + cov_tumtp_other_nhl_vmax_exp_kdes * TUMTP_OTHER_NHL)
     vmax_exp_finf <- exp(lvmax_exp_finf) *
-      (1 + e_tumtp_fl_vmax_exp_finf * TUMTP_FL) *
-      (1 + e_tumtp_other_nhl_vmax_exp_finf * TUMTP_OTHER_NHL)
+      (1 + cov_tumtp_fl_vmax_exp_finf * TUMTP_FL) *
+      (1 + cov_tumtp_other_nhl_vmax_exp_finf * TUMTP_OTHER_NHL)
 
     # Eq. 3, dVmax/dt = -Kv * Vmax * (1 - Vmax,asym / Vmax) with
     # Vmax(0) = Vmax,0 and Vmax,asym = Rv * Vmax,0, solved in closed form;

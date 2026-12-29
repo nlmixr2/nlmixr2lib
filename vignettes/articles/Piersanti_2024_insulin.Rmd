@@ -107,9 +107,9 @@ height_m <- sqrt(76.8 / 26.5) # height implied by the mean weight and BMI
 bsa <- 0.20247 * height_m^0.725 * 76.8^0.425
 ts <- th[["thalf_short_normal"]]
 fa <- th[["famp_normal"]]
-tl <- th[["thalf_long_intercept"]] + th[["e_age_thalfLong"]] * age
-vcp_male <- th[["vc_intercept_male"]] + th[["e_bsa_vc_male"]] * bsa
-vcp_female <- th[["vc_intercept_female"]] + th[["e_bsa_vc_female"]] * bsa
+tl <- th[["thalf_long_intercept"]] + th[["cov_age_thalfLong"]] * age
+vcp_male <- th[["vc_intercept_male"]] + th[["cov_bsa_vc_male"]] * bsa
+vcp_female <- th[["vc_intercept_female"]] + th[["cov_bsa_vc_female"]] * bsa
 k_return <- log(2) * (fa / tl + (1 - fa) / ts) # paper k12
 k_elim <- (log(2) / ts) * (log(2) / tl) / k_return # paper k01
 k_out <- log(2) / ts + log(2) / tl - k_return - k_elim # paper k21

@@ -90,13 +90,13 @@ printed in the electronic supplementary material.
 | `limax` (max auto-inhibition) | 1 (fixed) | Table 2, "Maximum achievable autoinhibition effect" |
 | `lic50` (auto-inhibition IC50) | 1.1 mg/L (fixed) | Table 2, "IC50,auto-inhibition"; Sect. 3.2 |
 | `fm` (formation fraction) | 1 (fixed) | Table 2 footnote b; ESM S1 legend "fm, formation fraction was assumed 1" |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Sect. 2.3; ESM S3 `(WT/3.5)**0.75`, `(WT/3.5)**1` |
-| `e_pna_cl`, `e_pna_cl_oxy` | 3, 1.35 (fixed) | Table 2, "Maximum fold of increase in All / Oxy CL_Postnatal" |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Sect. 2.3; ESM S3 `(WT/3.5)**0.75`, `(WT/3.5)**1` |
+| `cov_pna_cl`, `cov_pna_cl_oxy` | 3, 1.35 (fixed) | Table 2, "Maximum fold of increase in All / Oxy CL_Postnatal" |
 | `tm50_cl`, `hill_cl` | 4.2 days, 2.98 (fixed) | Table 2, "Postnatal age at 50% of maximum recovery effect", "Hill coefficient" |
-| `e_cpb_on_cl`, `e_cpb_on_vp` | 1.46, 1.47 | Table 2, "All E_CL,CPB", "All E_Vd,CPB" |
-| `e_cpb_on_cl_oxy`, `e_cpb_on_vc_oxy` | 0.54, 1.3 | Table 2, "Oxy E_CL,CPB", "Oxy E_Vd,CPB" |
-| `e_cpb_post_cl`, `e_cpb_post_vp` | 2.33, 1.42 | Table 2, "All E_CL,Postop", "All E_Vd,Postop" |
-| `e_cpb_post_cl_oxy`, `e_cpb_post_vc_oxy` | 0.23, 1.48 | Table 2, "Oxy E_CL,Postop", "Oxy E_Vd,Postop" |
+| `cov_cpb_on_cl`, `cov_cpb_on_vp` | 1.46, 1.47 | Table 2, "All E_CL,CPB", "All E_Vd,CPB" |
+| `cov_cpb_on_cl_oxy`, `cov_cpb_on_vc_oxy` | 0.54, 1.3 | Table 2, "Oxy E_CL,CPB", "Oxy E_Vd,CPB" |
+| `cov_cpb_post_cl`, `cov_cpb_post_vp` | 2.33, 1.42 | Table 2, "All E_CL,Postop", "All E_Vd,Postop" |
+| `cov_cpb_post_cl_oxy`, `cov_cpb_post_vc_oxy` | 0.23, 1.48 | Table 2, "Oxy E_CL,Postop", "Oxy E_Vd,Postop" |
 | `etalcl`, `etalvc_oxy` | 36%, 42% CV | Table 2 "BSV All CL", "BSV Oxy Vd"; footnote gives `CV% = sqrt(omega^2)*100` |
 | `etaiov_cl_*`, `etaiov_cl_oxy_*` | 18%, 43% CV | Table 2 "BOV All CL", "BOV Oxy CL"; ESM S3 `BOV_CLA`, `BOV_CLO` |
 | `propSd`, `propSd_oxy` | 0.25, 0.16 | Table 2 "Residual proportional error" rows |

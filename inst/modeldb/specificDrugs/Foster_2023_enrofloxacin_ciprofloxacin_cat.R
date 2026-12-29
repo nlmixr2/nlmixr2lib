@@ -215,11 +215,11 @@ Foster_2023_enrofloxacin_ciprofloxacin_cat <- function() {
     # alternative is impossible for either: exp(0.7 * (8.8 - 3.8)) = 33-fold
     # on the volume of the largest cat, and exp(0.51 * (400 - 137.6)) = 10^58
     # on the formation clearance at the top of Figure 5's BUN axis.
-    e_wt_vc <- 0.7; label("Body-weight power exponent on the enrofloxacin volume (unitless)")  # Table 3: dVd Enrofloxacin-Weight = 0.7 (SE 0.15, CV% 20.0)
+    cov_wt_vc <- 0.7; label("Body-weight power exponent on the enrofloxacin volume (unitless)")  # Table 3: dVd Enrofloxacin-Weight = 0.7 (SE 0.15, CV% 20.0)
     # The Abstract prints this effect to two decimals ("effect 0.51, SE 0.08")
     # where Table 3 rounds it to 0.5; 0.08 / 0.51 = 15.7% reproduces the
     # printed CV% of 15.5 better than 0.08 / 0.5 = 16.0%, so 0.51 is used.
-    e_bun_cl_met <- 0.51; label("Blood-urea-nitrogen power exponent on the metabolic formation clearance (unitless)")  # Abstract: "Blood urea nitrogen concentration influenced the metabolic generation of ciprofloxacin from enrofloxacin (effect 0.51, SE 0.08, P < .01)"; Table 3 dCl ... BUN = 0.5 (SE 0.08)
+    cov_bun_cl_met <- 0.51; label("Blood-urea-nitrogen power exponent on the metabolic formation clearance (unitless)")  # Abstract: "Blood urea nitrogen concentration influenced the metabolic generation of ciprofloxacin from enrofloxacin (effect 0.51, SE 0.08, P < .01)"; Table 3 dCl ... BUN = 0.5 (SE 0.08)
 
     # =====================================================================
     # Between-subject variability
@@ -254,9 +254,9 @@ Foster_2023_enrofloxacin_ciprofloxacin_cat <- function() {
     #    and BUN scales the metabolic formation clearance; the two urinary
     #    clearances and the ciprofloxacin volume carry no covariate
     #    (Foster 2023 Table 3).
-    vc <- exp(lvc + etalvc) * (WT / 3.8)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 3.8)^cov_wt_vc
     cl_nonmet <- exp(lcl_nonmet + etalcl_nonmet)
-    cl_met <- exp(lcl_met + etalcl_met) * (BUN / 137.6)^e_bun_cl_met
+    cl_met <- exp(lcl_met + etalcl_met) * (BUN / 137.6)^cov_bun_cl_met
     vc_cipro <- exp(lvc_cipro + etalvc_cipro)
     cl_cipro <- exp(lcl_cipro + etalcl_cipro)
 

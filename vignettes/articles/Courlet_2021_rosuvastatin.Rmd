@@ -76,14 +76,14 @@ For the PD model, 403 non-HDL-cholesterol values were available (253 before and
 | `lrbase` | `log(3.6)` mmol/L | Table 2 |
 | `lic50` | `log(15.8)` ng/mL | Table 2 |
 | `etalrbase`, `etalic50` | 0.0392207, 0.703147 | Table 2 (CV 20%, 101%), `log(1 + CV^2)` |
-| `e_conmed_antiretroviral_lipid_adverse_rbase` | 0.12 | Table 2 (theta ARV) |
-| `e_conmed_etravirine_rbase` | -0.14 | Table 2 (theta ETV) |
-| `e_age_rbase` | -0.81 | Table 2 (theta age) |
+| `cov_conmed_antiretroviral_lipid_adverse_rbase` | 0.12 | Table 2 (theta ARV) |
+| `cov_conmed_etravirine_rbase` | -0.14 | Table 2 (theta ETV) |
+| `cov_age_rbase` | -0.81 | Table 2 (theta age) |
 | `baseline = 3.6 x (1 + 0.12 ARV) x (1 - 0.14 ETV) x (1 - 0.81 (age - 60)/60)` | n/a | Table 2 footnote "Final model" |
 | `propSd_nonhdlc` | 0.42 | Table 2 (proportional residual error 42%) |
 | Boosted-PI model: `lcl`, `lvc`, `lvp`, `lq` | 124 L/h, 275 L, 1680 L, 67 L/h | ESM 5 |
 | Boosted-PI model: `etalcl`, `etalvc` | 0.231191, 0.215192 | ESM 5 (CV 51%, 49%) |
-| Boosted-PI model: `e_conmed_boosted_protease_inhibitor_vc` | -0.65 | ESM 5 (`Vc = 275 x (1 - 0.65 x boosted PIs)`) |
+| Boosted-PI model: `cov_conmed_boosted_protease_inhibitor_vc` | -0.65 | ESM 5 (`Vc = 275 x (1 - 0.65 x boosted PIs)`) |
 
 # Covariate effects on baseline non-HDL-cholesterol
 
