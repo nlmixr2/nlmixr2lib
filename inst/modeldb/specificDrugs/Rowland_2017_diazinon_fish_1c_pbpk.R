@@ -12,7 +12,7 @@ Rowland_2017_diazinon_fish_1c_pbpk <- function() {
     "from Additional file 1 Section 3.3 (p. 16). Deterministic (no fitted",
     "IIV or residual error). Encodes the figure-reproducing tissue:blood",
     "partition coefficient (without the printed +0.72 intercept) and",
-    "k_met in uL/s per the Section 3.3 ODE and Section 6.3 rTK equation;",
+    "cl_metabolic (the paper's kmet) in uL/s per the Section 3.3 ODE and Section 6.3 rTK equation;",
     "see the shared vignette for source-trace details and 1,2-dichloroethane",
     "comparison.",
     sep = " "
@@ -94,7 +94,7 @@ Rowland_2017_diazinon_fish_1c_pbpk <- function() {
     # -----------------------------------------------------------------
     log_kow <- fixed(3.81)
     label("Base-10 log octanol-water partition coefficient log10(Kow) (unitless)") # Supplement Sec. 3.1 p. 12: diazinon log10 Kow = 3.81
-    kmet <- fixed(2.679e-6)
+    cl_metabolic <- fixed(2.679e-6)
     label("Whole-body metabolic clearance parameter kmet (uL/s)") # Supplement Sec. 3.3 Table p. 16: kmet = 2.679e-6; ODE and Sec. 6.3 require uL/s
     c_water <- fixed(10)
     label("Constant ambient water exposure concentration CH2O (umol/L)") # Supplement Sec. 3.1 p. 12: CH2O = 10 uM
@@ -118,7 +118,7 @@ Rowland_2017_diazinon_fish_1c_pbpk <- function() {
 
     d/dt(central) <- q_gill * c_water -
       (q_gill / pbw) * Cc -
-      (kmet / kp_body) * Cc
+      (cl_metabolic / kp_body) * Cc
 
     # Deterministic PBTK model: no fitted IIV or residual-error model.
   })

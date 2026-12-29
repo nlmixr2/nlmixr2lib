@@ -117,7 +117,7 @@ trace_7c <- tibble::tribble(
   "l_gonads", "Lgon", "0.076", "fraction", "Additional file 1, Sec. 3.1 Table p. 11 (female)",
   "l_other", "Loth", "0.046", "fraction", "Additional file 1, Sec. 3.1 Table p. 11 (female)",
   "log_kow", "log10(Kow)", "3.81", "unitless", "Additional file 1, Sec. 3.1 p. 12 (diazinon; DCE = 1.48)",
-  "kmet", "kmet", "6.944444e-5", "uL/s", "Additional file 1, Sec. 3.1 p. 12 (0.25/3600; Eqs. S6 & S17 require uL/s)",
+  "cl_metabolic", "kmet", "6.944444e-5", "uL/s", "Additional file 1, Sec. 3.1 p. 12 (0.25/3600; Eqs. S6 & S17 require uL/s)",
   "c_water", "CH2O", "10", "umol/L", "Additional file 1, Sec. 3.1 p. 12 (constant exposure)"
 )
 trace_7c |>
@@ -140,7 +140,7 @@ trace_1c <- tibble::tribble(
   "l_body", "LCt", "0.050847", "fraction", "Additional file 1, Sec. 3.3 Table p. 16",
   "w_body", "WCt", "0.628169", "fraction", "Additional file 1, Sec. 3.3 Table p. 16",
   "log_kow", "log10(Kow)", "3.81", "unitless", "Additional file 1, Sec. 3.1 p. 12 (diazinon)",
-  "kmet", "kmet", "2.679e-6", "uL/s", "Additional file 1, Sec. 3.3 Table p. 16 (ODE & Sec. 6.3 require uL/s)",
+  "cl_metabolic", "kmet", "2.679e-6", "uL/s", "Additional file 1, Sec. 3.3 Table p. 16 (ODE & Sec. 6.3 require uL/s)",
   "c_water", "CH2O", "10", "umol/L", "Additional file 1, Sec. 3.1 p. 12"
 )
 trace_1c |>
@@ -164,10 +164,10 @@ dim_tab <- tibble::tribble(
   ~Model, ~Equation, ~LHS_units, ~RHS_terms, ~Status,
   "7C", "c_i = a_i / v_i", "pmol/uL = umol/L", "pmol / uL", "Consistent",
   "7C", "d/dt(a_i) = q_i * (c_arterial - c_i / kp_i)", "pmol/s", "(uL/s) * (pmol/uL)", "Consistent (Eq. S5)",
-  "7C", "d/dt(a_liver) = ... - k_met * (c_liver / kp_liver)", "pmol/s", "(uL/s) * (pmol/uL)", "Consistent with k_met in uL/s (Eq. S6)",
+  "7C", "d/dt(a_liver) = ... - cl_metabolic * (c_liver / kp_liver)", "pmol/s", "(uL/s) * (pmol/uL)", "Consistent with cl_metabolic in uL/s (Eq. S6)",
   "7C", "d/dt(a_arterial) = alpha_gill * q_gill * c_water - q_cardiac * (c_arterial - c_venous)", "pmol/s", "(1)*(uL/s)*(pmol/uL) - (uL/s)*(pmol/uL)", "Consistent (Eq. S7)",
   "7C", "d/dt(a_venous) = -alpha_gill * (q_gill / pbw) * c_venous - sum(q_i*(...))", "pmol/s", "(uL/s) * (pmol/uL)", "Consistent (Eqs. S8-S9)",
-  "1C", "d/dt(central) = q_gill * c_water - (q_gill / pbw) * Cc - (k_met / kp_body) * Cc", "pmol/s", "(uL/s) * (pmol/uL)", "Consistent with k_met in uL/s (Sec. 3.3)"
+  "1C", "d/dt(central) = q_gill * c_water - (q_gill / pbw) * Cc - (cl_metabolic / kp_body) * Cc", "pmol/s", "(uL/s) * (pmol/uL)", "Consistent with cl_metabolic in uL/s (Sec. 3.3)"
 )
 dim_tab |>
   dplyr::rename(
@@ -193,7 +193,7 @@ cancellation, and perturbation-recovery.
 # Closed-form steady states from Additional file 1 Eqs. S17-S23 (7C)
 # and Section 6.3 (1C), evaluated with the figure-reproducing alpha_gill
 # and kp_i definitions.
-analytic_7c_ss <- function(log_kow = 3.81, kmet = 6.944444e-5, c_water = 10) {
+analytic_7c_ss <- function(log_kow = 3.81, cl_metabolic = 6.944444e-5, c_water = 10) {
   q_brn <- 0.010175; q_gon <- 0.01221; q_ppt <- 0.12469
   q_rpt <- 0.034225; q_liv <- 0.0037;  q_gill <- 9.167
   q_car <- q_brn + q_gon + q_ppt + q_rpt + q_liv
@@ -216,10 +216,10 @@ analytic_7c_ss <- function(log_kow = 3.81, kmet = 6.944444e-5, c_water = 10) {
   kp_rpt <- kp_ppt
 
   q_hep <- q_gon + q_rpt + q_liv
-  d1 <- q_car * (alpha * q_gill * (q_hep + kmet) + pbw * kmet * q_hep)
-  d2 <- alpha * q_gill * (q_hep + kmet) * (alpha * q_gill + pbw * q_car)
+  d1 <- q_car * (alpha * q_gill * (q_hep + cl_metabolic) + pbw * cl_metabolic * q_hep)
+  d2 <- alpha * q_gill * (q_hep + cl_metabolic) * (alpha * q_gill + pbw * q_car)
   d3 <- alpha * q_gill * q_hep * (alpha * q_gill + pbw * q_car)
-  d4 <- alpha * q_gill * (q_hep * q_car + kmet * (q_brn + q_ppt)) * pbw
+  d4 <- alpha * q_gill * (q_hep * q_car + cl_metabolic * (q_brn + q_ppt)) * pbw
 
   c_art <- (d2 / d1) * c_water
   c_ven <- (d4 / d1) * c_water
@@ -238,11 +238,11 @@ analytic_7c_ss <- function(log_kow = 3.81, kmet = 6.944444e-5, c_water = 10) {
   )
 }
 
-analytic_1c_ss <- function(log_kow = 3.81, kmet = 2.679e-6, c_water = 10) {
+analytic_1c_ss <- function(log_kow = 3.81, cl_metabolic = 2.679e-6, c_water = 10) {
   q_gill <- 14.8789577
   pbw <- 10^(0.78 * log_kow - 0.82)
   kp_body <- 0.628169 + 10^(0.74 * log_kow + log10(0.050847))
-  c_body <- (q_gill * pbw * kp_body * c_water) / (pbw * kmet + q_gill * kp_body)
+  c_body <- (q_gill * pbw * kp_body * c_water) / (pbw * cl_metabolic + q_gill * kp_body)
   c(c_body = c_body, pbw = pbw, kp_body = kp_body)
 }
 
@@ -252,15 +252,15 @@ ev_ss <- rxode2::et(c(0, 1e4, 1e6, 1e7, 5e7))
 sim_7c_dz <- rxode2::rxSolve(ui_7c, ev_ss, rtol = 1e-10, atol = 1e-12, maxsteps = 1e6)
 sim_1c_dz <- rxode2::rxSolve(ui_1c, ev_ss, rtol = 1e-10, atol = 1e-12, maxsteps = 1e6)
 
-# 1,2-Dichloroethane (log_kow = 1.48, kmet = 9/3600 * 1.0717e-3 = 2.67925e-6 uL/s)
+# 1,2-Dichloroethane (log_kow = 1.48, cl_metabolic = 9/3600 * 1.0717e-3 = 2.67925e-6 uL/s)
 sim_7c_dc <- rxode2::rxSolve(
   ui_7c, ev_ss,
-  params = c(log_kow = 1.48, kmet = 2.67925e-6),
+  params = c(log_kow = 1.48, cl_metabolic = 2.67925e-6),
   rtol = 1e-10, atol = 1e-12, maxsteps = 1e6
 )
 sim_1c_dc <- rxode2::rxSolve(
   ui_1c, ev_ss,
-  params = c(log_kow = 1.48, kmet = 2.67925e-6),
+  params = c(log_kow = 1.48, cl_metabolic = 2.67925e-6),
   rtol = 1e-10, atol = 1e-12, maxsteps = 1e6
 )
 
@@ -337,7 +337,7 @@ drift_1c <- max(abs(hold_1c$c_body / ana_1c_dz[["c_body"]] - 1))
 stopifnot(drift_7c < 1e-6, drift_1c < 1e-6)
 
 # Mass-balance flux cancellation at steady state:
-# Sum of all 7 ODEs = alpha_gill * q_gill * (c_water - c_venous / pbw) - kmet * c_liver / kp_liver
+# Sum of all 7 ODEs = alpha_gill * q_gill * (c_water - c_venous / pbw) - cl_metabolic * c_liver / kp_liver
 gill_net_7c <- ana_7c_dz[["alpha_gill"]] * 9.167 * (10 - ana_7c_dz[["c_venous"]] / ana_7c_dz[["pbw"]])
 met_loss_7c <- 6.944444e-5 * ana_7c_dz[["c_liver"]] / ana_7c_dz[["kp_liver"]]
 flux_err_7c <- abs(gill_net_7c - met_loss_7c) / met_loss_7c
@@ -461,7 +461,7 @@ set.seed(20170311)
 n_mc <- 100L
 t_fig3 <- c(0, 10^seq(0, 7, length.out = 71))
 
-run_mc_7c <- function(log_kow, kmet, chem_label, n = n_mc, cv = 0.2) {
+run_mc_7c <- function(log_kow, cl_metabolic, chem_label, n = n_mc, cv = 0.2) {
   sdlog <- sqrt(log(1 + cv^2))
   draw <- function(mu) mu * stats::rlnorm(n, meanlog = -0.5 * sdlog^2, sdlog = sdlog)
   ptab <- tibble::tibble(
@@ -480,7 +480,7 @@ run_mc_7c <- function(log_kow, kmet, chem_label, n = n_mc, cv = 0.2) {
     v_rapidly_perfused = draw(53.585),
     v_liver = draw(22.506),
     log_kow = log_kow,
-    kmet = kmet
+    cl_metabolic = cl_metabolic
   )
   ev <- tidyr::crossing(ptab, time = t_fig3) |>
     dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "a_arterial")
@@ -500,7 +500,7 @@ run_mc_7c <- function(log_kow, kmet, chem_label, n = n_mc, cv = 0.2) {
     dplyr::mutate(Model = "7 Compartment", Chemical = chem_label)
 }
 
-run_mc_1c <- function(log_kow, kmet, chem_label, n = n_mc, cv = 0.2) {
+run_mc_1c <- function(log_kow, cl_metabolic, chem_label, n = n_mc, cv = 0.2) {
   sdlog <- sqrt(log(1 + cv^2))
   draw <- function(mu) mu * stats::rlnorm(n, meanlog = -0.5 * sdlog^2, sdlog = sdlog)
   ptab <- tibble::tibble(
@@ -510,7 +510,7 @@ run_mc_1c <- function(log_kow, kmet, chem_label, n = n_mc, cv = 0.2) {
     l_body = draw(0.050847),
     w_body = draw(0.628169),
     log_kow = log_kow,
-    kmet = kmet
+    cl_metabolic = cl_metabolic
   )
   ev <- tidyr::crossing(ptab, time = t_fig3) |>
     dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central")
@@ -584,9 +584,9 @@ state and decays under `c_water = 10 uM`.
 ```{r figure-5-and-s2}
 # Replicates Figure 5 (diazinon) and Figure S2 (1,2-dichloroethane) relaxation
 # half-lives for the 7C and 1C models.
-calc_relax_t50 <- function(log_kow, k_met_7c, k_met_1c) {
-  ss10_7 <- analytic_7c_ss(log_kow, k_met_7c, 10)
-  ss101_7 <- analytic_7c_ss(log_kow, k_met_7c, 10.1)
+calc_relax_t50 <- function(log_kow, cl_metabolic_7c, cl_metabolic_1c) {
+  ss10_7 <- analytic_7c_ss(log_kow, cl_metabolic_7c, 10)
+  ss101_7 <- analytic_7c_ss(log_kow, cl_metabolic_7c, 10.1)
   inits101_7 <- c(
     a_arterial = 5.716 * ss101_7[["c_arterial"]],
     a_venous = 11.431 * ss101_7[["c_venous"]],
@@ -600,7 +600,7 @@ calc_relax_t50 <- function(log_kow, k_met_7c, k_met_1c) {
   rel7 <- rxode2::rxSolve(
     ui_7c, rxode2::et(t_grid),
     inits = inits101_7,
-    params = c(log_kow = log_kow, kmet = k_met_7c, c_water = 10),
+    params = c(log_kow = log_kow, cl_metabolic = cl_metabolic_7c, c_water = 10),
     rtol = 1e-10, atol = 1e-12, maxsteps = 1e6
   ) |> as.data.frame()
 
@@ -616,12 +616,12 @@ calc_relax_t50 <- function(log_kow, k_met_7c, k_met_1c) {
     10^(log10(t1) + (0.5 - f1) / (f2 - f1) * (log10(t2) - log10(t1)))
   }, numeric(1))
 
-  ss10_1 <- analytic_1c_ss(log_kow, k_met_1c, 10)
-  ss101_1 <- analytic_1c_ss(log_kow, k_met_1c, 10.1)
+  ss10_1 <- analytic_1c_ss(log_kow, cl_metabolic_1c, 10)
+  ss101_1 <- analytic_1c_ss(log_kow, cl_metabolic_1c, 10.1)
   rel1 <- rxode2::rxSolve(
     ui_1c, rxode2::et(t_grid),
     inits = c(central = 1071.7 * ss101_1[["c_body"]]),
-    params = c(log_kow = log_kow, kmet = k_met_1c, c_water = 10),
+    params = c(log_kow = log_kow, cl_metabolic = cl_metabolic_1c, c_water = 10),
     rtol = 1e-10, atol = 1e-12, maxsteps = 1e6
   ) |> as.data.frame()
   frac1 <- (rel1$c_body - ss10_1[["c_body"]]) / (ss101_1[["c_body"]] - ss10_1[["c_body"]])
@@ -685,12 +685,12 @@ ggplot2::ggplot(
 Using the analytical inversions from Additional file 1 Sections 6.1 and 6.3 for
 a fixed whole-body target concentration `C_tot = 10 uM`, the ratio of predicted
 environmental concentrations (`C_H2O,7C / C_H2O,1C`) across `log10 Kow` and
-`kmet` reproduces Figure 6b, including the step discontinuity at
+`cl_metabolic` reproduces Figure 6b, including the step discontinuity at
 `log10 Kow = 4.7` induced by the `-0.281` intercept in `alpha_gill`.
 
 ```{r figure-6b}
 # Replicates Figure 6b of Rowland et al. (2017): log10(PEC_7C / PEC_1C)
-# over log10 Kow in [-2, 10] and log10 kmet in [-7, -2].
+# over log10 Kow in [-2, 10] and log10 cl_metabolic in [-7, -2].
 grid_rtk <- tidyr::crossing(
   log_kow = seq(-2, 10, by = 0.25),
   log_kmet = seq(-7, -2, by = 0.25)
@@ -710,7 +710,7 @@ ggplot2::ggplot(grid_rtk, ggplot2::aes(x = log_kow, y = log_kmet, fill = log10_p
   ggplot2::scale_fill_viridis_c(name = "log10(PEC 7C / PEC 1C)") +
   ggplot2::labs(
     x = "log10 Kow",
-    y = "log10 kmet (uL/s)",
+    y = "log10 cl_metabolic (uL/s)",
     title = "Figure 6b: Ratio of 7C to 1C reverse-toxicokinetic environmental predictions",
     caption = "Replicates Figure 6b of Rowland et al. (2017). White contour marks ratio = 1 (log10 = 0); note the step at log10 Kow = 4.7."
   ) +
@@ -754,12 +754,12 @@ ggplot2::ggplot(grid_rtk, ggplot2::aes(x = log_kow, y = log_kmet, fill = log10_p
    diazinon) reproduces all seven compartments of Figure S7 and all 16
    relaxation half-life peaks in Figures 5b and S2B to within ~5%. The
    maintainers encoded this figure-reproducing form.
-4. **Dimensional units of `kmet`**: Additional file 1 tables (pp. 11-12, 16)
+4. **Dimensional units of `cl_metabolic` (the paper's `kmet`)**: Additional file 1 tables (pp. 11-12, 16)
    report `kmet` in `s^-1` (diazinon `0.25 hr^-1`, 1,2-dichloroethane
    `9 hr^-1 kg^-1`, 1C `2.679e-6 s^-1`), whereas ODEs (Eq. S6, Sec. 3.3) divide
    `kmet` by compartment volume and steady-state equations (Eqs. S17-S23,
    Sec. 6.3) add `kmet` directly to blood flows in `uL/s`. The maintainers
-   treated the `s^-1` table label as a unit misprint and encoded `kmet` in
+   treated the `s^-1` table label as a unit misprint and encoded `cl_metabolic` in
    `uL/s` per the equations (`0.25 / 3600 = 6.944444e-5 uL/s` for 7C diazinon;
    `2.679e-6 uL/s` for 1C per Table p. 16). Note that `2.679e-6` corresponds
    numerically to 1,2-dichloroethane (`9 / 3600 * 0.0010717 kg = 2.67925e-6`);

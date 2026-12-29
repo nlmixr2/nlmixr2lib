@@ -36,7 +36,7 @@ VanDeVyver_2022_DP47TCB_rat_pbpk <- function() {
     "logitsigma_bbb",
     "logitsigma_bcsfb",
     "logitsigma_csf_isf",
-    "lt",
+    "q_peripheral_tissue_lymph",
     "qb_csf",
     "qb_isf",
     "k_clupt",
@@ -122,8 +122,8 @@ VanDeVyver_2022_DP47TCB_rat_pbpk <- function() {
     # Physiological flows (L/h)
     q_peripheral_tissue <- fixed(2.88); label("Peripheral tissue plasma flow rate (L/h)") # Table 1: Qt = 2.88 L/h (Chang 2019 / Bloomingdale 2021)
     q_brain <- fixed(0.0653); label("Brain plasma flow rate (L/h)") # Table 1: Qb = 0.0653 L/h (Chang 2019 / Bloomingdale 2021)
-    lt <- fixed(0.0058); label("Peripheral tissue lymph flow rate (L/h)") # Table 1: Lt = 0.0058 L/h (Chang 2019 / Bloomingdale 2021)
-    lq_brain_lymph <- fixed(1.62e-4); label("Brain lymph flow rate (L/h)") # Table 1: Lb = 1.62e-4 L/h (QBCSF + QBISF; Chang 2019)
+    q_peripheral_tissue_lymph <- fixed(0.0058); label("Peripheral tissue lymph flow rate (L/h)") # Table 1: Lt = 0.0058 L/h (Chang 2019 / Bloomingdale 2021)
+    q_brain_lymph <- fixed(1.62e-4); label("Brain lymph flow rate (L/h)") # Table 1: Lb = 1.62e-4 L/h (QBCSF + QBISF; Chang 2019)
     qb_csf <- fixed(1.32e-4); label("CSF production and circulation flow rate (L/h)") # Table 1: QBCSF = 1.32e-4 L/h (Chang 2019)
     qb_isf <- fixed(3.0e-5); label("Brain ISF production and circulation flow rate (L/h)") # Table 1: QBISF = 3.0e-5 L/h (Chang 2019)
 
@@ -181,9 +181,9 @@ VanDeVyver_2022_DP47TCB_rat_pbpk <- function() {
     #    systemic/tissue ODEs from Bloomingdale 2021 Fig. 2 Eqs. 1-5, 13-14;
     #    brain/CSF ODEs from Chang 2019 Eqs. 4, 7, 11-14 with brain endosomes
     #    removed and sigma_CSF_ISF applied to CSF-ISF transfer).
-    d/dt(central) <- (q_peripheral_tissue - lt) * c_tv + (q_brain - lq_brain_lymph) * c_bv + (lt + lq_brain_lymph) * c_l -
+    d/dt(central) <- (q_peripheral_tissue - q_peripheral_tissue_lymph) * c_tv + (q_brain - q_brain_lymph) * c_bv + (q_peripheral_tissue_lymph + q_brain_lymph) * c_l -
       q_peripheral_tissue * c_p - q_brain * c_p
-    d/dt(tissue_vasc) <- q_peripheral_tissue * c_p - (q_peripheral_tissue - lt) * c_tv - (1 - sigma_tv) * lt * c_tv -
+    d/dt(tissue_vasc) <- q_peripheral_tissue * c_p - (q_peripheral_tissue - q_peripheral_tissue_lymph) * c_tv - (1 - sigma_tv) * q_peripheral_tissue_lymph * c_tv -
       clup_t * c_tv + clup_t * fr * c_teb
     d/dt(tissue_endo_u) <- clup_t * (c_tv + c_ti) +
       v_tissue_e * (-kon_fcrn * c_teu * c_fcrn + koff_fcrn * c_teb - kdeg * c_teu)
@@ -191,12 +191,12 @@ VanDeVyver_2022_DP47TCB_rat_pbpk <- function() {
       clup_t * c_teb
     d/dt(tissue_fcrn) <- -v_tissue_e * (kon_fcrn * c_teu * c_fcrn - koff_fcrn * c_teb) +
       clup_t * c_teb
-    d/dt(tissue_isf) <- (1 - sigma_tv) * lt * c_tv - (1 - sigma_tl) * lt * c_ti +
+    d/dt(tissue_isf) <- (1 - sigma_tv) * q_peripheral_tissue_lymph * c_tv - (1 - sigma_tl) * q_peripheral_tissue_lymph * c_ti +
       clup_t * (1 - fr) * c_teb - clup_t * c_ti
-    d/dt(lymph) <- (1 - sigma_tl) * lt * c_ti + (1 - sigma_csf) * qb_csf * c_sas +
-      (1 - sigma_bisf) * qb_isf * c_bi - (lt + lq_brain_lymph) * c_l
+    d/dt(lymph) <- (1 - sigma_tl) * q_peripheral_tissue_lymph * c_ti + (1 - sigma_csf) * qb_csf * c_sas +
+      (1 - sigma_bisf) * qb_isf * c_bi - (q_peripheral_tissue_lymph + q_brain_lymph) * c_l
 
-    d/dt(brain_vascular) <- q_brain * c_p - (q_brain - lq_brain_lymph) * c_bv -
+    d/dt(brain_vascular) <- q_brain * c_p - (q_brain - q_brain_lymph) * c_bv -
       (1 - sigma_bbb) * qb_isf * c_bv - (1 - sigma_bcsfb) * qb_csf * c_bv
     d/dt(brain_isf) <- (1 - sigma_bbb) * qb_isf * c_bv - (1 - sigma_bisf) * qb_isf * c_bi -
       (1 - sigma_csf_isf) * qb_isf * c_bi + (1 - sigma_csf_isf) * qb_isf * c_sas
@@ -204,9 +204,9 @@ VanDeVyver_2022_DP47TCB_rat_pbpk <- function() {
       f_lv * (1 - sigma_csf_isf) * qb_isf * c_bi - (f_lv * qb_csf + f_lv * qb_isf) * c_lv
     d/dt(brain_csf_tfv) <- (1 - f_lv) * (1 - sigma_bcsfb) * qb_csf * c_bv +
       (1 - f_lv) * (1 - sigma_csf_isf) * qb_isf * c_bi +
-      (f_lv * qb_csf + f_lv * qb_isf) * c_lv - lq_brain_lymph * c_tfv
-    d/dt(brain_csf_cm) <- lq_brain_lymph * (c_tfv - c_cm)
-    d/dt(brain_csf_sas) <- lq_brain_lymph * c_cm - (1 - sigma_csf) * qb_csf * c_sas -
+      (f_lv * qb_csf + f_lv * qb_isf) * c_lv - q_brain_lymph * c_tfv
+    d/dt(brain_csf_cm) <- q_brain_lymph * (c_tfv - c_cm)
+    d/dt(brain_csf_sas) <- q_brain_lymph * c_cm - (1 - sigma_csf) * qb_csf * c_sas -
       (1 - sigma_csf_isf) * qb_isf * c_sas
 
     # 5. Initial condition for free FcRn in peripheral tissue endosomes
