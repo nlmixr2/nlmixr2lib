@@ -1,0 +1,21 @@
+names:
+- FRAC_EPITHELIAL
+type: continuous
+scope: specific
+units: (fraction)
+description: >-
+  Area fraction (0-1) of a tissue region of interest (ROI) occupied by
+  epithelial or stromal cells, scored by a blinded veterinary pathologist on an
+  H&E section co-registered with a MALDI drug-abundance map. An ROI AREA
+  fraction from tissue histology of a single lesion section, NOT a whole-organ
+  epithelial fraction. Screened in the Blanc 2018 covariate search but NOT
+  retained in the final model.
+example_models:
+- Blanc_2018_moxifloxacin.R
+notes: >-
+  Founding example Blanc 2018 (eLife, PMC6249001). Screened-and-rejected
+  covariate, registered and carried in covariatesDataExcluded. Covers epithelial
+  and stromal cells together as scored on H&E. The value is the
+  pathologist-scored area fraction of one histology ROI.
+gloss: canonical for ROI epithelial/stromal area fraction from tissue histology
+section: Tissue histology composition

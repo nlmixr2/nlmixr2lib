@@ -1,0 +1,25 @@
+names:
+- FRAC_NECROSIS
+type: continuous
+scope: specific
+units: (fraction)
+description: >-
+  Area fraction (0-1) of a tissue region of interest (ROI) occupied by necrotic
+  (caseous) tissue, scored by a blinded veterinary pathologist on an H&E section
+  co-registered with a MALDI drug-abundance map. An ROI AREA fraction from tissue
+  histology of a single lesion section, NOT a whole-organ necrosis fraction. In
+  the final Blanc 2018 model it enters as a four-level categorical effect derived
+  from the fraction by thresholds (none = 0; low 0 < f <= 0.05; medium
+  0.05 < f < 0.9; high f >= 0.9), retained as a weak positive driver of
+  moxifloxacin abundance.
+example_models:
+- Blanc_2018_moxifloxacin.R
+notes: >-
+  Founding example Blanc 2018 (eLife, PMC6249001). Supplied as the continuous
+  area fraction; the model() block categorises it into none/low/medium/high
+  with multiplicative effects (cov_necrosis_low_abund, cov_necrosis_med_abund,
+  cov_necrosis_high_abund). The category boundaries are from the source Methods
+  (no / <5% / 5-90% / >=90% necrosis). Distinct from FRAC_HISTIOCYTE and the
+  other ROI composition fractions; the fractions need not sum to 1 per ROI.
+gloss: canonical for ROI necrotic (caseous) area fraction from tissue histology
+section: Tissue histology composition

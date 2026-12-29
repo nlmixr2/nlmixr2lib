@@ -1,0 +1,23 @@
+names:
+- FRAC_LYMPHOCYTE
+type: continuous
+scope: specific
+units: (fraction)
+description: >-
+  Area fraction (0-1) of a tissue region of interest (ROI) occupied by
+  lymphocytes (and plasma cells), scored by a blinded veterinary pathologist on
+  an H&E section co-registered with a MALDI drug-abundance map. An ROI AREA
+  fraction from tissue histology of a single lesion section, NOT a whole-organ
+  or blood lymphocyte fraction. Screened in the Blanc 2018 covariate search but
+  NOT retained in the final model (no significant association with moxifloxacin
+  abundance).
+example_models:
+- Blanc_2018_moxifloxacin.R
+notes: >-
+  Founding example Blanc 2018 (eLife, PMC6249001). Screened-and-rejected
+  covariate: part of what makes the fit replicable, so it is registered and
+  carried in the model file's covariatesDataExcluded rather than in model().
+  Distinct from blood lymphocyte counts / percentages; the value is the
+  pathologist-scored area fraction of one histology ROI.
+gloss: canonical for ROI lymphocyte area fraction from tissue histology
+section: Tissue histology composition
