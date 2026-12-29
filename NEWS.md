@@ -2,6 +2,26 @@
 
 # development version
 
+- New `checkUnits()` and `addUnits()` track the physical units of any
+  rxode2/nlmixr2 model. Given the units at the model's boundary (`time`, the
+  dose unit of each dosed compartment, the unit of each output variable) and any
+  per-parameter override, `checkUnits()` walks the `model({})` expressions,
+  infers a unit for every symbol, validates every `+`, `-`, `*`, `/`,
+  comparison and transcendental call, and returns a data frame with an `issue`
+  column. `addUnits()` inserts the conversion constants the arithmetic needs as
+  bare literals (`Cc <- central/vc * 1000`), explains each one in the new
+  `unitConversions` metadata, and writes the unit of every resolved symbol
+  into `units`. Needs the `units` package (now in Suggests) and its udunits-2
+  system library.
+
+- The `units` metadata block may now name the dosed compartments and the
+  output variables directly, `units <- list(time = "h", depot = "mg",
+  Cc = "ng/mL")`, alongside a `dosing <- c("depot")` line. `checkModelConventions()`
+  accepts this form, and when `units` is installed validates it with
+  `checkUnits()`. The `list(time =, dosing =, concentration =)` form the
+  library uses today is still accepted; migrating the library is a separate
+  step.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
