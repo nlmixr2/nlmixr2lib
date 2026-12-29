@@ -816,6 +816,8 @@ navbar:
         href: articles/Urien_2013_anakinra.html
       - text: "Anakinra qsp (Palmer 2014)"
         href: articles/Palmer_2014_anakinra_qsp.html
+      - text: "Anastrozole (vanderHeijden 2023)"
+        href: articles/vanderHeijden_2023_gemcitabine_anastrozole.html
       - text: "Anastrozole fda (FDA 2008)"
         href: articles/FDA_2008_anastrozole.html
       - text: "Anastrozole sponsor (FDA 2008)"
@@ -6738,6 +6740,8 @@ navbar:
         href: articles/Jiang_2008_gemcitabine.html
       - text: "Gemcitabine (MartinLiberal 2014)"
         href: articles/MartinLiberal_2014_gemcitabine.html
+      - text: "Gemcitabine (vanderHeijden 2023)"
+        href: articles/vanderHeijden_2023_gemcitabine_anastrozole.html
       - text: "Gemifloxacin (Landersdorfer 2009)"
         href: articles/Landersdorfer_2009_gemifloxacin.html
       - text: "GenericMab allometricAll mbma (vandenBerg 2025)"
@@ -22827,7 +22831,7 @@ articles:
   - articles/vanderGaag_2026_piflufolastat_pbpk
   - articles/vanderHeijden_2022_dalteparin
   - articles/vanderHeijden_2023_alectinib
-  - articles/vanderHoek_2022_telmisartan
+  - articles/vanderHeijden_2023_gemcitabine_anastrozole
   - articles/vanderLaan_2021_lamivudine_abacavir
   - articles/vanderLaan_2023_levofloxacin
   - articles/vanderMeijden_2023_polymyxinB

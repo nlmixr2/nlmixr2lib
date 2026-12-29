@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Plum-Morschel 2023 once-weekly basal insulin icodec two-compartment subcutaneous population PK model (`PlumMorschel_2023_icodec`, [doi:10.1007/s40261-022-01243-6](https://doi.org/10.1007/s40261-022-01243-6)) -- adults with type 2 diabetes mellitus across thigh, abdomen, and upper-arm subcutaneous injection regions (NCT04582448).
+- Add van der Heijden 2023 gemcitabine and anastrozole ([doi:10.1111/cts.13446](https://doi.org/10.1111/cts.13446)) -- adults with solid tumors (gemcitabine/dFdU) and healthy adult men (anastrozole) Phase 0 microdose studies.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
