@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Li 2023 toripalimab ([doi:10.3389/fphar.2022.1069818](https://doi.org/10.3389/fphar.2022.1069818)) -- adults with advanced solid tumors or lymphoma.
+- Add Van Den Broek 2023 amoxicillin and ciprofloxacin ([doi:10.1093/jac/dkac401](https://doi.org/10.1093/jac/dkac401)) -- hospitalized, non-critically ill febrile adults on general wards.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
