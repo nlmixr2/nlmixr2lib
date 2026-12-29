@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Ziolkowski 2020 chlortetracycline, tetracycline, minocycline, and tigecycline IV and oral models ([doi:10.1016/j.psj.2020.06.038](https://doi.org/10.1016/j.psj.2020.06.038)) -- healthy Ross broiler chickens.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
