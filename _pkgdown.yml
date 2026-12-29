@@ -11068,6 +11068,10 @@ navbar:
         href: articles/Lin_2022_PF05251749.html
       - text: "PF05251749 750mg (Lin 2022)"
         href: articles/Lin_2022_PF05251749.html
+      - text: "PF05251749 QTcF lme (Huh 2020)"
+        href: articles/Huh_2020_PF05251749_QTc.html
+      - text: "PF05251749 QTcF nlme (Huh 2020)"
+        href: articles/Huh_2020_PF05251749_QTc.html
       - text: "PF06648671 (Ahn 2020)"
         href: articles/Ahn_2020_PF06648671.html
       - text: "PF06751979 (Qiu 2019)"
@@ -18760,6 +18764,7 @@ articles:
   - articles/Hughes_2024_vancomycin
   - articles/Hughes_2025_clofazimine
   - articles/Hughes_2025_ervogastat_clesacostat
+  - articles/Huh_2020_PF05251749_QTc
   - articles/Huh_2021_sorafenib
   - articles/Huh_2024_ritlecitinib
   - articles/Huh_2025_ritlecitinib_safety

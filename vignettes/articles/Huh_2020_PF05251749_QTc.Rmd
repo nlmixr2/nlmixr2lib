@@ -1,0 +1,476 @@
+---
+title: "PF-05251749 concentration-QTc with a circadian rhythm (Huh 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PF-05251749 concentration-QTc with a circadian rhythm (Huh 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+rxode2::rxSetSeed(20200112)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Huh_2020_PF05251749_QTcF_nlme")()$reference`
+* Article: <https://doi.org/10.1002/psp4.12483>
+
+PF-05251749 is a brain-penetrant dual inhibitor of casein kinase 1 delta and
+epsilon, regulators of the circadian clock. Because the drug may itself shift
+the circadian rhythm of the QT interval, Huh et al. (2020) analysed the pooled
+electrocardiograms of the single- (B8001001) and multiple-ascending-dose
+(B8001002) phase I studies with two concentration-QTc models, both packaged
+here:
+
+1. **`Huh_2020_PF05251749_QTcF_lme`** -- the prespecified linear mixed-effects
+   (LME) model of the absolute Fridericia-corrected QT interval (Eq. 1,
+   estimates in Table 1):
+
+   $$
+   \mathrm{QTcF}_{ij} = \mathrm{QTcF}_0 + \eta_{i1} + \mathrm{NMTM}_m
+     + \mathrm{SEXF} + \mathrm{P1002} + (\mathrm{slope} + \eta_{i2})\,C_{ij}
+     + \epsilon_{ij}
+   $$
+
+   with one free fixed effect `NMTM_m` for each of 25 nominal times since the
+   first dose, relative to the day-1 pre-dose reference.
+
+2. **`Huh_2020_PF05251749_QTcF_nlme`** -- the final nonlinear mixed-effects
+   (NLME) model 1 of Table 2, in which a two-harmonic cosine of the 24-hour
+   clock time `t` replaces the nominal-time effects:
+
+   $$
+   \mathrm{QTcF}_{ij} = (\mathrm{QTcF}_0 + \mathrm{SEXF} + \mathrm{P1002})
+     \, e^{\eta_{i1}} \, \mathrm{circ}(t) + (\mathrm{slope} + \eta_{i2})\,C_{ij}
+     + \epsilon_{ij},
+   \qquad
+   \mathrm{circ}(t) = 1 + A_1 \cos\frac{2\pi (t - \phi_1)}{24}
+     + A_2 \cos\frac{4\pi (t - \phi_2)}{24}
+   $$
+
+Both models are PD-only: the PF-05251749 plasma concentration is the
+time-varying covariate `CP_PF05251749_NGML` (0 on placebo). The NLME model
+reads the clock time from `TCLOCK`; the LME model reads the nominal time since
+the first dose from `NTIME_FIRSTDOSE`. Models 2-5 of Table 2, which add a drug
+effect on the circadian phase or period, were not supported by the data and
+are not packaged; the paper's simulation scenarios that use such effects are
+reproduced below by transforming the clock time supplied to the final model.
+
+# Population
+
+128 healthy adults: 32 in the single-ascending-dose study B8001001 (3-1000 mg
+single oral doses or placebo in a crossover design, plus a 500 mg
+cerebrospinal-fluid cohort and a 500 mg milled/unmilled bioavailability cohort)
+and 96 in the multiple-ascending-dose study B8001002 (50-750 mg once daily for
+14 days or placebo, dosed in the morning or the evening) (Table S1). Triplicate
+12-lead ECGs, matched to PK samples, were taken at pre-dose, 0.5, 1.5, 2.5, 4,
+8, 12, 24 and 48 h in B8001001 and at pre-dose, 0.5, 1.5, 3, 5 and 24 h on days
+1, 7 and 14, at 1.5 h on days 4 and 10 and at 48 h after the day-14 dose in
+B8001002. The paper does not report age, weight or race. The Supplementary
+data sets, which carry the analysis design, list 129 subjects, 15 of them
+female (all in B8001002).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| LME structure | intercept, 25 nominal-time effects, sex and study shifts, linear slope; additive random effects on intercept and slope; additive residual | Eq. 1; Methods 'LME model development' |
+| `e0` (QTcF0, LME) | 410 ms | Table 1 |
+| `e_ntime_firstdose0p5_e0` ... `e_ntime_firstdose360_e0` | -2.60 ... -0.149 ms (25 levels) | Table 1 'NMTM' rows |
+| `e_sexf_e0`, `e_study_b8001002_e0` (LME) | 16.5 ms; -19.9 ms | Table 1 'SEXF', 'P1002' |
+| `slope` (LME) | 0.00136 ms per ng/mL | Table 1 |
+| `etae0`, `etaslope` (LME) | SDs 15.0 ms and 0.00169 ms per ng/mL; covariance not reported | Table 1 and footnote a |
+| `addSd` (LME) | 6.61 ms | Table 1 |
+| NLME structure | covariate shifts inside the log-normal baseline, both multiplied by `circ`; linear slope | Methods 'NLME model development'; Supplementary model codes 1 and 2; Supplementary R simulation scripts |
+| `le0` (QTcF0, NLME) | log(410) ms | Table 2 model 1 |
+| `e_sexf_e0`, `e_study_b8001002_e0` (NLME) | 16.5 ms; -17.7 ms | Table 2 model 1 |
+| `e0_circ_famp1`, `tacro1` | A1 = 0.00732; phi1 = 25.1 h | Table 2 model 1 |
+| `e0_circ_famp2`, `tacro2` | A2 = 0.00899; phi2 = 12.9 h | Table 2 model 1 |
+| `slope` (NLME) | 0.00121 ms per ng/mL | Table 2 model 1 |
+| `etale0`, `etaslope` (NLME) | SDs 0.0382 (log scale) and 0.00178 ms per ng/mL | Table 2 model 1; model code 1 `$OMEGA` 0.00146 |
+| `addSd` (NLME) | 6.79 ms | Table 2 model 1 |
+| Validation targets | supplementary simulated QTcF (data set 1); Figure 2 circadian curves; upper 90% CI of DeltaDeltaQTcF at the supratherapeutic Cmax (8.28 ms LME, 7.64 ms NLME; Discussion) with Cmax = 4292 ng/mL | Supplementary data set 1 and R scripts; Figure 2; Discussion |
+
+# The linear mixed-effects model
+
+```{r lme-setup}
+mod_lme <- readModelDb("Huh_2020_PF05251749_QTcF_lme")
+mod_lme_typ <- rxode2::zeroRe(mod_lme)
+ini_lme <- rxode2::rxode2(mod_lme)$theta
+
+ntfd_levels <- c(
+  0, 0.5, 1.5, 2.5, 3, 4, 5, 8, 12, 24, 48, 73.5, 144, 144.5, 145.5, 147,
+  149, 168, 217.5, 312, 312.5, 313.5, 315, 317, 336, 360
+)
+ntfd_param <- paste0("e_ntime_firstdose", sub(".", "p", format(ntfd_levels[-1], trim = TRUE, drop0trailing = TRUE), fixed = TRUE), "_e0")
+stopifnot(all(ntfd_param %in% names(ini_lme)))
+ntfd_coef <- c(0, unname(ini_lme[ntfd_param]))
+
+lme_events <- function(conc, ntfd, sexf = 0, b8001002 = 0) {
+  n <- max(length(conc), length(ntfd), length(sexf), length(b8001002))
+  data.frame(
+    id = 1L, time = seq_len(n), evid = 0L, amt = 0,
+    CP_PF05251749_NGML = rep_len(conc, n),
+    NTIME_FIRSTDOSE = rep_len(ntfd, n),
+    SEXF = rep_len(sexf, n),
+    STUDY_B8001002 = rep_len(b8001002, n)
+  )
+}
+
+solve_typ <- function(model, ev) {
+  as.data.frame(rxode2::rxSolve(model, events = ev, omega = NA))
+}
+```
+
+## Structural checks
+
+At zero concentration the typical prediction of a male in B8001001 is exactly
+`QTcF0 + NMTM_m` at each nominal time; a female adds 16.5 ms and study
+B8001002 subtracts 19.9 ms at every time point, and the drug adds
+`slope * C`. These identities of the encoding are asserted at machine
+precision. They also confirm that each nominal time picks its own level,
+including the close 144/144.5 h and 312/312.5 h slots.
+
+```{r lme-structural}
+pbo <- solve_typ(mod_lme_typ, lme_events(0, ntfd_levels))$QTcF
+stopifnot(isTRUE(all.equal(pbo, 410 + ntfd_coef, tolerance = 1e-12)))
+
+fem2 <- solve_typ(mod_lme_typ, lme_events(0, ntfd_levels, sexf = 1, b8001002 = 1))$QTcF
+stopifnot(isTRUE(all.equal(fem2 - pbo, rep(16.5 - 19.9, length(pbo)), tolerance = 1e-10)))
+
+act <- solve_typ(mod_lme_typ, lme_events(4292, ntfd_levels))$QTcF
+stopifnot(isTRUE(all.equal(act - pbo, rep(0.00136 * 4292, length(pbo)), tolerance = 1e-10)))
+
+# A nominal time that is not a Table 1 level carries no time effect.
+off_grid <- solve_typ(mod_lme_typ, lme_events(0, c(1, 6, 100)))$QTcF
+stopifnot(isTRUE(all.equal(off_grid, rep(410, 3), tolerance = 1e-12)))
+
+data.frame(
+  `Nominal time since first dose (h)` = ntfd_levels,
+  `Placebo QTcF, male B8001001 (ms)` = pbo,
+  `Placebo QTcF, female B8001002 (ms)` = fem2,
+  check.names = FALSE
+) |>
+  knitr::kable(digits = 2, caption = "Typical drug-free QTcF of the LME model by nominal time (Table 1).")
+```
+
+## Stochastic cohort
+
+200 drug-free male B8001001 participants per nominal time illustrate the
+spread the random intercept and the residual produce. The check is on the
+centre and the spread, which are stable across rxode2 builds: the median of
+each nominal-time group sits on the typical value, and the between-participant
+SD recovers `sqrt(15.0^2 + 6.61^2) = 16.4` ms within 15%.
+
+```{r lme-stochastic}
+n_sub <- 200L
+lme_ev <- merge(data.frame(id = seq_len(n_sub)), data.frame(NTIME_FIRSTDOSE = ntfd_levels), by = NULL) |>
+  dplyr::arrange(id, NTIME_FIRSTDOSE) |>
+  dplyr::mutate(
+    time = NTIME_FIRSTDOSE, evid = 0L, amt = 0,
+    CP_PF05251749_NGML = 0, SEXF = 0L, STUDY_B8001002 = 0L
+  )
+lme_sim <- as.data.frame(rxode2::rxSolve(mod_lme, events = lme_ev))
+stopifnot(!anyNA(lme_sim$sim))
+
+lme_sum <- lme_sim |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(median = stats::median(sim), sd = stats::sd(sim), .groups = "drop") |>
+  dplyr::mutate(typical = (410 + ntfd_coef)[match(time, ntfd_levels)])
+
+stopifnot(
+  # Centre: the SD of a 200-subject median is about 1.5 ms.
+  abs(median(lme_sum$median - lme_sum$typical)) < 1.5,
+  # Spread: random intercept plus residual.
+  abs(median(lme_sum$sd / sqrt(15^2 + 6.61^2) - 1)) < 0.15
+)
+```
+
+# The nonlinear mixed-effects model
+
+```{r nlme-setup}
+mod_nlme <- readModelDb("Huh_2020_PF05251749_QTcF_nlme")
+mod_nlme_typ <- rxode2::zeroRe(mod_nlme)
+
+nlme_events <- function(tclock, conc = 0, sexf = 0, b8001002 = 0) {
+  n <- max(length(tclock), length(conc), length(sexf), length(b8001002))
+  data.frame(
+    id = 1L, time = seq_len(n), evid = 0L, amt = 0,
+    TCLOCK = rep_len(tclock, n),
+    CP_PF05251749_NGML = rep_len(conc, n),
+    SEXF = rep_len(sexf, n),
+    STUDY_B8001002 = rep_len(b8001002, n)
+  )
+}
+
+circ_closed <- function(t) {
+  1 + 0.00732 * cos(2 * pi * (t - 25.1) / 24) + 0.00899 * cos(4 * pi * (t - 12.9) / 24)
+}
+```
+
+## Known answer: the authors' simulated data
+
+Supplementary data set 1 holds QTcF simulated by the authors' own R script
+(Supplementary R simulation scripts) from the final NLME model with the
+simulation slope `2 x 0.00121 = 0.00242` ms per ng/mL, together with each
+subject's drawn random effects (`ETA1`, `ETA2`) and residual (`ERR`). Eight
+rows covering both sexes, both studies and concentrations up to 6360 ng/mL are
+copied below. Supplying the same random effects to the packaged model with the
+slope set to 0.00242 reproduces `MQTF0 - ERR` to the 1e-6 ms printed precision.
+The check pins the placement of the sex and study shifts inside the
+multiplicative random effect and the circadian factor, which the
+Methods equation leaves ambiguous (see Assumptions and deviations).
+
+```{r nlme-known-answer}
+ka_rows <- read.csv(text = "
+STID,PROT,SEX,TIME,CON1,ETA1,ETA2,ERR,MQTF0
+1001,1001,1,6.2,0,-0.0306248284055305,0.000943427034005339,-6.49964952439116,388.476675745711
+1001,1001,1,7.25,2.04,-0.0306248284055305,0.000943427034005339,1.64371017618853,395.655565588816
+2001,1002,1,7.67,0,-0.0455874109608298,0.00164038025268992,-0.152104406640038,371.158124473551
+2001,1002,1,8.33,287,-0.0455874109608298,0.00164038025268992,-5.97560661961784,366.670607734134
+2015,1002,2,8.28,0,0.011342535615211,0.000752102429414117,-1.29516568648935,408.45969944068
+2015,1002,2,9.08,1300,0.011342535615211,0.000752102429414117,-6.89632868014291,407.643768784883
+1015,1001,1,9.78,6360,-0.0285593543367729,-0.000556606539821598,-10.2895951759225,397.910347395609
+2078,1002,2,18.53,6340,-0.00231789182611605,0.00327706778656338,0.284546606813497,440.215628447875
+")
+
+ka_ev <- data.frame(
+  id = seq_len(nrow(ka_rows)), time = 0, evid = 0L, amt = 0,
+  TCLOCK = ka_rows$TIME,
+  CP_PF05251749_NGML = ka_rows$CON1,
+  SEXF = as.integer(ka_rows$SEX == 2),
+  STUDY_B8001002 = as.integer(ka_rows$PROT == 1002),
+  etale0 = ka_rows$ETA1,
+  etaslope = ka_rows$ETA2
+)
+mod_nlme_sim_slope <- mod_nlme |> rxode2::ini(slope = 0.00242)
+ka_pred <- as.data.frame(rxode2::rxSolve(mod_nlme_sim_slope, events = ka_ev, omega = NA, sigma = NA))$QTcF
+ka_target <- ka_rows$MQTF0 - ka_rows$ERR
+stopifnot(max(abs(ka_pred - ka_target)) < 1e-5)
+
+data.frame(
+  Subject = ka_rows$STID, `Clock time (h)` = ka_rows$TIME,
+  `Conc (ng/mL)` = ka_rows$CON1, `Authors (MQTF0 - ERR)` = ka_target,
+  `Packaged model` = ka_pred, check.names = FALSE
+) |>
+  knitr::kable(digits = 4, caption = "Packaged NLME model against the authors' simulated QTcF (Supplementary data set 1).")
+```
+
+## Circadian rhythm and its modification (Figure 2)
+
+The typical drug-free QTcF of a male in B8001001 is `410 * circ(t)`. It peaks
+at 416.7 ms just before 01:00, falls to 406.2 ms at about 07:40, rises to a
+secondary peak of 410.7 ms near 13:00 and has its lowest value, 405.9 ms, at
+about 18:00. These values match the red "no delay" curve of Figure 2, and the
+packaged model matches the closed form at machine precision.
+
+Figure 2 also shows the rhythm changes used in the paper's simulation study.
+A phase delay of `d` hours replaces `t - phi` by `t - phi - d`, which is the
+packaged model evaluated at `TCLOCK = t - d`. A period lengthened `L`-fold
+replaces `(t - phi) / 24` by `(t - phi * L) / (24 L)`, which is the packaged
+model evaluated at `TCLOCK = t / L`. Both scenario families are therefore
+drawn with the final model and a transformed clock.
+
+```{r fig2, fig.width = 8, fig.height = 4, fig.cap = "Replicates Figure 2 of Huh 2020: typical drug-free QTcF of a male in study B8001001 under phase delays of 0-5 h (left) and period lengthening of 1.0- to 1.5-fold (right)."}
+tgrid <- seq(0, 24, by = 0.05)
+base_typ <- solve_typ(mod_nlme_typ, nlme_events(tgrid))$QTcF
+stopifnot(isTRUE(all.equal(base_typ, 410 * circ_closed(tgrid), tolerance = 1e-12)))
+
+ext <- c(
+  peak = max(base_typ[tgrid < 4]),
+  trough1 = min(base_typ[tgrid > 4 & tgrid < 11]),
+  peak2 = max(base_typ[tgrid > 10 & tgrid < 16]),
+  trough2 = min(base_typ[tgrid > 15 & tgrid < 22])
+)
+stopifnot(
+  abs(ext[["peak"]] - 416.7) < 0.1, abs(ext[["trough1"]] - 406.2) < 0.1,
+  abs(ext[["peak2"]] - 410.7) < 0.1, abs(ext[["trough2"]] - 405.9) < 0.1
+)
+
+delay <- dplyr::bind_rows(lapply(0:5, function(d) {
+  data.frame(t = tgrid, QTcF = solve_typ(mod_nlme_typ, nlme_events(tgrid - d))$QTcF, scenario = paste0(d, " h delay"))
+}))
+lengthen <- dplyr::bind_rows(lapply(c(1, 1.1, 1.2, 1.3, 1.4, 1.5), function(L) {
+  data.frame(t = tgrid, QTcF = solve_typ(mod_nlme_typ, nlme_events(tgrid / L))$QTcF, scenario = paste0(L, "-fold period"))
+}))
+# A 5 h delay moves the main peak 5 h later; lengthening leaves t = 0 unchanged.
+stopifnot(
+  abs(tgrid[which.max(delay$QTcF[delay$scenario == "5 h delay"])] - (tgrid[which.max(base_typ)] + 5)) < 0.06,
+  isTRUE(all.equal(lengthen$QTcF[lengthen$t == 0], rep(base_typ[1], 6)))
+)
+
+dplyr::bind_rows(
+  dplyr::mutate(delay, panel = "Phase delay"),
+  dplyr::mutate(lengthen, panel = "Period lengthening")
+) |>
+  dplyr::mutate(panel = factor(panel, c("Phase delay", "Period lengthening"))) |>
+  ggplot(aes(t, QTcF, colour = scenario)) +
+  geom_line() +
+  facet_wrap(~panel) +
+  coord_cartesian(ylim = c(400, 430)) +
+  labs(x = "24 hr clock time (h)", y = "QTcF interval (ms)", colour = NULL) +
+  theme_bw()
+```
+
+## Concentration-DeltaDeltaQTcF (Figure 1)
+
+In both models the placebo-corrected change from baseline is `slope * C`:
+the baseline, the time effects or circadian rhythm and the covariate shifts
+cancel between an active and a placebo record at the same time. At the mean
+steady-state Cmax of the 750 mg supratherapeutic dose, 4292 ng/mL
+(Supplementary R simulation scripts, `SS750Cmax`), the mean effect is 5.8 ms
+(LME) and 5.2 ms (NLME). The upper bound of the two-sided 90% confidence
+interval follows from the slope and its relative standard error as
+`slope * (1 + 1.645 * RSE) * Cmax`: 8.33 ms for the LME model (Table 1, RSE
+26.0%) and 7.62 ms for the NLME model (Table 2, RSE 28.4%), within 1% of the
+8.28 ms and 7.64 ms reported in the Discussion. Both lie below the 10 ms
+threshold of regulatory concern.
+
+```{r fig1, fig.width = 7, fig.height = 3.5, fig.cap = "Replicates the LME and NLME panels of Figure 1 of Huh 2020: typical DeltaDeltaQTcF with the 90% confidence band from the slope RSE. The dashed vertical line is the supratherapeutic steady-state Cmax (4292 ng/mL) and the dotted line the 10 ms threshold."}
+cmax_supra <- 4292
+conc_grid <- seq(0, 6000, by = 100)
+
+dd_lme <- solve_typ(mod_lme_typ, lme_events(conc_grid, 24))$QTcF - solve_typ(mod_lme_typ, lme_events(0, 24))$QTcF
+dd_nlme <- solve_typ(mod_nlme_typ, nlme_events(13, conc_grid))$QTcF - solve_typ(mod_nlme_typ, nlme_events(13, 0))$QTcF
+stopifnot(
+  isTRUE(all.equal(dd_lme, 0.00136 * conc_grid, tolerance = 1e-10)),
+  isTRUE(all.equal(dd_nlme, 0.00121 * conc_grid, tolerance = 1e-10))
+)
+
+upper <- c(
+  LME = 0.00136 * (1 + qnorm(0.95) * 0.260) * cmax_supra,
+  NLME = 0.00121 * (1 + qnorm(0.95) * 0.284) * cmax_supra
+)
+reported <- c(LME = 8.28, NLME = 7.64)
+stopifnot(all(abs(upper / reported - 1) < 0.01), all(upper < 10))
+
+data.frame(
+  Model = names(upper),
+  `Mean DeltaDeltaQTcF at 4292 ng/mL (ms)` = c(0.00136, 0.00121) * cmax_supra,
+  `Upper 90% CI, reproduced (ms)` = upper,
+  `Upper 90% CI, reported (ms)` = reported,
+  check.names = FALSE
+) |>
+  knitr::kable(digits = 2)
+
+dplyr::bind_rows(
+  data.frame(conc = conc_grid, dd = dd_lme, rse = 0.260, model = "LME model"),
+  data.frame(conc = conc_grid, dd = dd_nlme, rse = 0.284, model = "NLME model")
+) |>
+  dplyr::mutate(lo = dd * (1 - qnorm(0.95) * rse), hi = dd * (1 + qnorm(0.95) * rse)) |>
+  ggplot(aes(conc, dd)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.3, fill = "steelblue") +
+  geom_line(colour = "navy") +
+  geom_vline(xintercept = cmax_supra, linetype = "dashed") +
+  geom_hline(yintercept = 10, linetype = "dotted") +
+  facet_wrap(~model) +
+  labs(x = "PF-05251749 concentration (ng/mL)", y = "DeltaDeltaQTcF (ms)") +
+  theme_bw()
+```
+
+## Stochastic cohort
+
+200 drug-free male B8001001 participants observed hourly over a day show
+the spread produced by the log-normal baseline IIV and the residual. The
+median follows the typical rhythm, and the between-participant SD at each
+clock time recovers `sqrt((410 x 0.0382)^2 + 6.79^2) = 17.1` ms within 15%.
+
+```{r nlme-stochastic}
+nlme_ev <- merge(data.frame(id = seq_len(n_sub)), data.frame(TCLOCK = 0:23), by = NULL) |>
+  dplyr::arrange(id, TCLOCK) |>
+  dplyr::mutate(
+    time = TCLOCK, evid = 0L, amt = 0,
+    CP_PF05251749_NGML = 0, SEXF = 0L, STUDY_B8001002 = 0L
+  )
+nlme_sim <- as.data.frame(rxode2::rxSolve(mod_nlme, events = nlme_ev))
+stopifnot(!anyNA(nlme_sim$sim))
+
+nlme_sum <- nlme_sim |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    median = stats::median(sim), sd = stats::sd(sim),
+    p05 = stats::quantile(sim, 0.05), p95 = stats::quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(typical = 410 * circ_closed(time))
+
+stopifnot(
+  abs(median(nlme_sum$median - nlme_sum$typical)) < 1.5,
+  abs(median(nlme_sum$sd / sqrt((410 * 0.0382)^2 + 6.79^2) - 1)) < 0.15
+)
+
+ggplot(nlme_sum, aes(time, median)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  geom_line(aes(y = typical), linetype = "dashed") +
+  labs(
+    x = "24 hr clock time (h)", y = "Drug-free QTcF (ms)",
+    caption = "Solid: simulated median; band: 5th-95th percentile; dashed: typical value."
+  ) +
+  theme_bw()
+```
+
+# PKNCA
+
+Both models take the PF-05251749 concentration as an input and contain no
+dosing or PK, so there is no concentration-time profile to analyse and PKNCA
+does not apply. The only exposure the checks use, the 4292 ng/mL mean
+steady-state Cmax of 750 mg once daily, is quoted from the authors'
+supplementary simulation scripts. A two-compartment reduction of the Simcyp
+model of the same drug is packaged as `Lin_2022_PF05251749_400mg` and
+`Lin_2022_PF05251749_750mg` and can supply concentrations to these models.
+
+# Assumptions and deviations
+
+* **Placement of the NLME covariate shifts.** The Methods equation for model 1
+  reads `QTcF0 * exp(eta) * circ + COV + ...`, with the sex and study shifts
+  added outside the random effect and the circadian factor. The
+  Supplementary NONMEM model codes write the baseline as
+  `BL = EXP(LOG(THETA(1) + SEXF*THETA(2) + PROT2*THETA(8)) + ETA(1))` and
+  multiply all of it by the circadian factor, and the authors' R simulation
+  script does the same. The packaged model follows the code. On the
+  Supplementary data set 1 the code form reproduces the authors' simulated
+  QTcF to 1e-6 ms, while the printed form misses by up to 2.3 ms. For a
+  typical subject the two forms differ by at most 0.3 ms.
+* **NMTM369.** Table 1 lists a nominal time of 369 h. Table S1 schedules the
+  last B8001002 ECG 48 h after the day-14 dose, i.e. at 312 + 48 = 360 h, and
+  the Supplementary data sets carry that slot (day 14, 48 h) and no 369 h
+  record. The other 24 Table 1 levels match the scheduled times exactly. The
+  effect (-0.149 ms) is therefore attached to 360 h.
+* **Nominal time since first dose.** Eq. 1 indexes the time effects by the
+  nominal time since the first dose; it is supplied as `NTIME_FIRSTDOSE`
+  = 24 x (study day - 1) + the nominal hour after that day's dose. Each
+  crossover period of the single-dose study counts as day 1 (Supplementary
+  data sets, `DAYP = 1`). A value that is not a Table 1 level carries no time
+  effect.
+* **LME random-effect covariance.** The Methods state that an unstructured
+  covariance matrix was used, but Table 1 reports only the two SDs. The
+  covariance is set to zero.
+* **Random-effect scale.** Tables 1 and 2 print the inter-subject variability
+  as SDs (their footnote computes the RSEs on the variance); the model codes'
+  `$OMEGA` initial values (0.00146 and 0.000003) match the squared Table 2
+  SDs, so the variances are the squared printed values.
+* **Clock time.** `TCLOCK` is the 24-hour clock time of each ECG, as in the
+  Supplementary data sets (5.6-23.5 h). The printed phase phi1 = 25.1 h is kept
+  as estimated; it is equivalent to 1.1 h.
+* **Not packaged.** NLME models 2-5 (drug-induced phase delay or period
+  lengthening, by treatment or by concentration) were rejected by the authors
+  and are not packaged. The white-paper LME model of DeltaQTcF has no printed
+  estimates. The simulation study (Figures 3-6) re-estimates the models on
+  1000 simulated trials per scenario to compare their bias and error rates; it
+  evaluates analysis methods, not the drug, and is not reproduced. Its
+  period-lengthening script multiplies the period by
+  `DMAX * C / (EC50 + C)`, a fold that tends to 0 rather than 1 as the
+  concentration falls (placebo records give NaN and are reset to the
+  unchanged rhythm), so it differs from the Figure 2 scenarios; Figure 2 is
+  reproduced above with fixed folds.
+* **Population.** Age, weight and race are not reported. The female
+  percentage comes from the Supplementary data set 1 (15 of 129 subjects),
+  which lists one subject more than the 128 of Table S1.
