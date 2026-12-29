@@ -1,0 +1,547 @@
+---
+title: "Cosibelimab (Plock 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cosibelimab (Plock 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Plock_2023_cosibelimab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Plock_2023_cosibelimab"))$description`
+* Abstract: [PAGE 31 (2023) Abstr 10300](https://www.page-meeting.org/?abstract=10300)
+* Poster PDF: [10300-abstract.pdf](https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/10300-abstract.pdf)
+
+# Population
+
+The population PK model was developed from a Phase 1, open-label, multicenter,
+multiregional, dose-escalation and cohort-expansion study (NCT03212404) of
+intravenous cosibelimab (anti-PD-L1 IgG1 monoclonal antibody) in subjects with
+advanced cancers, including metastatic and locally advanced cutaneous squamous
+cell carcinoma (cSCC) and other solid tumors. A total of 2527 evaluable PK
+samples from 206 subjects informed the analysis (dense PK sampling on cycle 1
+day 1 followed by sparse sampling in later cycles). Subjects received fixed
+60-minute IV infusions of 200 mg Q2W (n = 1), 400 mg Q2W (n = 1), 800 mg Q2W
+(n = 169), or 1200 mg Q3W (n = 35). Baseline demographic summary statistics
+(age, body weight, sex balance, race proportions, serum albumin, and target
+lesion diameter) were not reported in the PAGE 2023 abstract or poster.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Plock_2023_cosibelimab")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Plock_2023_cosibelimab.R`. The table below
+collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (`CL`) | `log(0.238)` (0.238 L/day, RSE 2.70%) | Poster Table 1; Abstract Results |
+| `lvc` (`V1`) | `log(3.58)` (3.58 L, RSE 2.40%) | Poster Table 1; Abstract Results |
+| `lq` (`Q`) | `log(0.456)` (0.456 L/day, RSE 7.90%) | Poster Table 1 |
+| `lvp` (`V2`) | `log(2.31)` (2.31 L, RSE 6.10%) | Poster Table 1; Abstract Results |
+| `e_wt_cl_q` | `0.722` (RSE 19.70%) | Poster Table 1 ('WT on Clearance'); Poster Results text (all CL parameters) |
+| `e_wt_vc_vp` | `0.395` (RSE 11.60%) | Poster Table 1 ('WT on Volume'); Poster Results text (all volume parameters) |
+| `e_alb_cl` | `-1.04` (RSE 18.20%) | Poster Table 1 ('Albumin effect Clearance'; footnote: time-varying ALB) |
+| `e_tum_sld_cl` | `0.172` (RSE 15.30%) | Poster Table 1 ('DIAM effect Clearance'; footnote: time-varying target lesion diameter) |
+| `e_race_asian_cl` | `0.384` (RSE 11%) | Poster Table 1 ('Clearance difference Asians'); Abstract Results (27% lower AUC in Asians) |
+| `e_sexf_vc` | `-0.178` (RSE 17.90%) | Poster Table 1 ('V1 difference females') |
+| `etalcl` variance | `0.0905` (30.8% CV, RSE 14.90%) | Poster Table 1 ('IIV on CL'; CV% = sqrt(exp(omega^2) - 1) * 100) |
+| `cov(etalcl, etalvc)` | `0.0135` (RSE 46.50%) | Poster Table 1 ('Covariance CL-V1') |
+| `etalvc` variance | `0.0277` (16.8% CV, RSE 23.80%) | Poster Table 1 ('IIV on V1') |
+| `etalvp` variance | `0.248` (53.0% CV, RSE 32.70%) | Poster Table 1 ('IIV on V2') |
+| `expSd` | `0.3225` (`sqrt(0.104)`, RSE 9.70% on variance scale) | Poster Table 1 ('Additive res. error = 0.104', log-transformed data) and Figure 3 pcVPC |
+| `d/dt(central)`, `d/dt(peripheral1)` | 2-compartment linear IV model | Poster Results text; Abstract Results |
+
+# Virtual cohort
+
+Original observed data are not publicly available, and baseline demographic
+summary tables were not printed in the PAGE 2023 abstract or poster. Following
+Poster Table 2 (where the same study population was simulated under both
+dosing regimens), we construct a 100-subject virtual adult oncology cohort
+centered at the model's reference covariate values (`WT` median 70 kg, `ALB`
+mean 40 g/L, `TUM_SLD` median 70 mm, 15% Asian, 40% female) and simulate each
+virtual subject under both 800 mg Q2W and 1200 mg Q3W as 60-minute IV infusions
+(`dur = 1/24` day), assigning disjoint simulation `id` values per regimen.
+
+```{r cohort}
+set.seed(20231030)
+
+n_sub <- 100L
+base_cohort <- tibble::tibble(
+  subj_id    = seq_len(n_sub),
+  WT         = pmin(pmax(rlnorm(n_sub, log(70), 0.20), 45), 120),
+  ALB        = pmin(pmax(rnorm(n_sub, 40, 4.0), 25), 52),
+  TUM_SLD    = pmin(pmax(rlnorm(n_sub, log(70), 0.50), 15), 250),
+  RACE_ASIAN = as.integer(rbinom(n_sub, 1L, 0.15)),
+  SEXF       = as.integer(rbinom(n_sub, 1L, 0.40))
+)
+
+make_regimen_events <- function(cohort, dose_mg, ii_days, n_doses, obs_times,
+                                treatment_label, id_offset = 0L) {
+  dose_times <- seq(0, by = ii_days, length.out = n_doses)
+  doses <- cohort |>
+    dplyr::mutate(id = subj_id + id_offset) |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      amt       = dose_mg,
+      dur       = 1 / 24,
+      evid      = 1L,
+      cmt       = "central",
+      treatment = treatment_label
+    )
+  obs <- cohort |>
+    dplyr::mutate(id = subj_id + id_offset) |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt       = NA_real_,
+      dur       = NA_real_,
+      evid      = 0L,
+      cmt       = "central",
+      treatment = treatment_label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Multi-dose observation grid through 210 days (5040 h) matching Poster Figure 4,
+# with dense sampling after dose 1 (for Figure 3) and over the steady-state
+# intervals day 168-182 (Q2W) and day 168-189 (Q3W) for Table 2 / PKNCA.
+obs_md_q2w <- sort(unique(c(
+  0, 1 / 24, 0.07, 0.25, 0.7, 1, 3, 7, 13.99,
+  seq(14, 168, by = 14) - 0.01,
+  seq(14, 168, by = 14) + 1 / 24,
+  seq(14, 168, by = 2),
+  seq(168, 182, by = 0.25),
+  168 + 1 / 24,
+  seq(182, 210, by = 2),
+  196 - 0.01, 196 + 1 / 24, 210
+)))
+
+obs_md_q3w <- sort(unique(c(
+  0, 1 / 24, 0.07, 0.25, 0.7, 1, 3, 7, 14, 20.99,
+  seq(21, 168, by = 21) - 0.01,
+  seq(21, 168, by = 21) + 1 / 24,
+  seq(21, 168, by = 2),
+  seq(168, 189, by = 0.25),
+  168 + 1 / 24,
+  seq(189, 210, by = 2),
+  189 - 0.01, 189 + 1 / 24, 210
+)))
+
+events_md <- dplyr::bind_rows(
+  make_regimen_events(base_cohort, 800,  14, 15L, obs_md_q2w, "800 mg Q2W",  id_offset = 0L),
+  make_regimen_events(base_cohort, 1200, 21, 10L, obs_md_q3w, "1200 mg Q3W", id_offset = n_sub)
+)
+stopifnot(!anyDuplicated(unique(events_md[, c("id", "time", "evid")])))
+
+# Single-dose grid (0 to 105 days) for terminal half-life and AUC0-inf NCA.
+obs_sd <- sort(unique(c(
+  0, 1 / 24, 0.1, 0.25, 0.5, 1, 2, 4, 7, 10, 14, 21, 28, 35, 42, 56, 70, 84, 105
+)))
+events_sd <- dplyr::bind_rows(
+  make_regimen_events(base_cohort, 800,  14, 1L, obs_sd, "800 mg Q2W",  id_offset = 0L),
+  make_regimen_events(base_cohort, 1200, 21, 1L, obs_sd, "1200 mg Q3W", id_offset = n_sub)
+)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Plock_2023_cosibelimab")
+
+sim_md <- rxode2::rxSolve(
+  mod,
+  events = events_md,
+  keep   = c("treatment", "subj_id", "WT", "ALB", "TUM_SLD", "RACE_ASIAN", "SEXF")
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_md$Cc),
+  all(sim_md$Cc >= -1e-6 * max(sim_md$Cc))
+)
+
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep   = c("treatment", "subj_id", "WT", "ALB", "TUM_SLD", "RACE_ASIAN", "SEXF")
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+```
+
+We also run a deterministic (`rxode2::zeroRe()`) check of the two headline
+covariate effects reported in the abstract: Asians had 27% lower AUC compared
+with non-Asians, and low body weight increased AUC by 33.1%.
+
+```{r covariate-check}
+mod_typ <- rxode2::zeroRe(mod)
+cov_scenarios <- tibble::tibble(
+  id         = 1:3,
+  scenario   = c("Reference (70 kg, non-Asian)", "Asian (70 kg)", "Low body weight (47 kg)"),
+  WT         = c(70, 70, 47),
+  ALB        = c(40, 40, 40),
+  TUM_SLD    = c(70, 70, 70),
+  RACE_ASIAN = c(0L, 1L, 0L),
+  SEXF       = c(0L, 0L, 0L)
+)
+ev_cov_dose <- cov_scenarios |>
+  dplyr::mutate(time = 0, amt = 800, dur = 1 / 24, evid = 1L, cmt = "central")
+ev_cov_obs <- cov_scenarios |>
+  tidyr::crossing(time = c(0, 1 / 24, 1, 7, 14, 28, 56, 84, 112)) |>
+  dplyr::mutate(amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central")
+ev_cov <- dplyr::bind_rows(ev_cov_dose, ev_cov_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_cov <- rxode2::rxSolve(mod_typ, events = ev_cov, keep = "scenario") |>
+  as.data.frame()
+stopifnot(!anyNA(sim_cov$Cc))
+
+cov_tbl <- sim_cov |>
+  dplyr::group_by(id, scenario) |>
+  dplyr::summarise(
+    cl_day      = dplyr::first(cl),
+    auc_inf_typ = 800 / dplyr::first(cl),
+    .groups     = "drop"
+  ) |>
+  dplyr::mutate(
+    auc_pct_change = 100 * (auc_inf_typ / auc_inf_typ[id == 1] - 1)
+  )
+
+# Exact deterministic check: Asian CL = 1.384 * CL_ref -> -27.75% AUC
+asian_pct <- cov_tbl$auc_pct_change[cov_tbl$id == 2]
+stopifnot(abs(asian_pct - (-27.7457)) < 0.05)
+
+cov_tbl |>
+  dplyr::select(scenario, cl_day, auc_inf_typ, auc_pct_change) |>
+  dplyr::rename(
+    "Scenario"               = scenario,
+    "Typical CL (L/day)"     = cl_day,
+    "AUC0-inf (ug*day/mL)"   = auc_inf_typ,
+    "Change vs reference (%)" = auc_pct_change
+  ) |>
+  knitr::kable(
+    digits  = c(0, 4, 1, 1),
+    caption = "Deterministic covariate impact on single-dose 800 mg AUC0-inf (reference: 70 kg, 40 g/L ALB, 70 mm DIAM, non-Asian male)."
+  )
+```
+
+# Replicate published figures
+
+## Figure 3 -- Log-scale concentration-time profile by dose
+
+Poster Figure 3 displays the prediction-corrected visual predictive check
+(`ln(ug/mL)` vs log-scale time after first dose in weeks) for 800 mg Q2W and
+1200 mg Q3W. The plot below summarizes simulated observations (including
+between-subject variability and log-scale residual error `expSd = 0.3225`,
+corresponding to variance `0.104`) over 0.01 to 30 weeks.
+
+```{r figure-3}
+# Replicates Figure 3 of Plock 2023 (log-scale simulated profiles by dose).
+vpc_df <- sim_md |>
+  dplyr::filter(time >= 0.07) |>
+  dplyr::mutate(
+    time_weeks = time / 7,
+    ln_conc    = log(sim)
+  ) |>
+  dplyr::group_by(treatment, time_weeks) |>
+  dplyr::summarise(
+    Q05 = quantile(ln_conc, 0.05),
+    Q50 = quantile(ln_conc, 0.50),
+    Q95 = quantile(ln_conc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = time_weeks, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#3B7EA1", alpha = 0.25) +
+  geom_line(color = "#1B4F72", linewidth = 0.7) +
+  facet_wrap(~treatment) +
+  scale_x_log10() +
+  coord_cartesian(ylim = c(0, 6.8)) +
+  labs(
+    x       = "Time after first dose (weeks)",
+    y       = "Cosibelimab (ln(ug/mL))",
+    title   = "Figure 3 -- Simulated log-scale concentration-time profile by regimen",
+    caption = "Replicates Figure 3 of Plock 2023 (median and 90% prediction interval including log-scale residual error)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4 -- Visual comparison between 800 mg Q2W and 1200 mg Q3W
+
+Poster Figure 4 compares the simulated median and 90% prediction interval of
+cosibelimab concentrations (ug/mL) over 0 to 5000 hours for 800 mg Q2W versus
+1200 mg Q3W.
+
+```{r figure-4}
+# Replicates Figure 4 of Plock 2023: 800 mg Q2W vs 1200 mg Q3W over 0-5000 hours.
+fig4_df <- sim_md |>
+  dplyr::mutate(time_h = time * 24) |>
+  dplyr::filter(time_h <= 5000) |>
+  dplyr::group_by(treatment, time_h) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(fig4_df, aes(x = time_h, y = Q50, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.22, color = NA) +
+  geom_line(linewidth = 0.6) +
+  scale_color_manual(values = c("1200 mg Q3W" = "#4E79A7", "800 mg Q2W" = "#E15759")) +
+  scale_fill_manual(values = c("1200 mg Q3W" = "#4E79A7", "800 mg Q2W" = "#E15759")) +
+  labs(
+    x       = "Time (hours)",
+    y       = "Cosibelimab concentrations (ug/mL)",
+    color   = "Treatment",
+    fill    = "Treatment",
+    title   = "Figure 4 -- Visual comparison between 800 mg Q2W and 1200 mg Q3W",
+    caption = "Replicates Figure 4 of Plock 2023 (median and 90% prediction interval)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run two PKNCA evaluations: (1) single-dose NCA (0 to 105 days) to estimate
+terminal half-life (`half.life`), `cmax`, `tmax`, and `aucinf.obs`; and
+(2) steady-state NCA over a complete dosing interval (`day 168-182` for 800 mg
+Q2W; `day 168-189` for 1200 mg Q3W) to compute `cmax`, `cmin`, `cav`, and
+`auclast` and evaluate the 1200 mg Q3W / 800 mg Q2W geometric mean ratios
+reported in Poster Table 2.
+
+```{r pknca}
+# 1. Single-dose NCA (Recipe 1)
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+sim_sd_nca <- sim_sd |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |> dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_df <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+nca_sd_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+)
+
+# 2. Steady-state NCA (Recipe 3: day 168-182 for Q2W, day 168-189 for Q3W)
+stopifnot(
+  !anyNA(sim_md$Cc),
+  all(sim_md$Cc >= -1e-6 * max(sim_md$Cc))
+)
+sim_ss_nca <- sim_md |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_ss_df <- events_md |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_ss_obj <- PKNCA::PKNCAconc(
+  sim_ss_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+dose_ss_obj <- PKNCA::PKNCAdose(
+  dose_ss_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_ss <- data.frame(
+  treatment = c("800 mg Q2W", "1200 mg Q3W"),
+  start     = c(168, 168),
+  end       = c(182, 189),
+  cmax      = TRUE,
+  cmin      = TRUE,
+  cav       = TRUE,
+  auclast   = TRUE
+)
+nca_ss_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_ss_obj, dose_ss_obj, intervals = intervals_ss)
+)
+```
+
+## Comparison against published NCA and Table 2 GMRs
+
+The abstract and poster report a predicted median terminal half-life of 17.4
+days across both dosing regimens and geometric mean steady-state exposure ratios
+(1200 mg Q3W vs 800 mg Q2W) in Poster Table 2.
+
+```{r nca_compare}
+published_sd <- tibble::tribble(
+  ~treatment,    ~half.life,
+  "800 mg Q2W",  17.4,
+  "1200 mg Q3W", 17.4
+)
+
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_sd_res,
+  reference     = published_sd,
+  by            = "treatment",
+  units         = c(half.life = "day"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sd,
+  caption = "Simulated vs. published terminal half-life (Plock 2023 Abstract and Poster Results). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Steady-state regimen GMR comparison against Poster Table 2
+ss_tbl <- as.data.frame(nca_ss_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cav", "cmax", "cmin")) |>
+  dplyr::mutate(
+    subj_id = ifelse(treatment == "800 mg Q2W", id, id - n_sub)
+  ) |>
+  dplyr::select(subj_id, treatment, PPTESTCD, PPORRES)
+
+sd_t12 <- as.data.frame(nca_sd_res$result) |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::mutate(
+    subj_id = ifelse(treatment == "800 mg Q2W", id, id - n_sub)
+  ) |>
+  dplyr::select(subj_id, treatment, PPTESTCD, PPORRES)
+
+gmr_sim <- dplyr::bind_rows(ss_tbl, sd_t12) |>
+  tidyr::pivot_wider(names_from = treatment, values_from = PPORRES) |>
+  dplyr::mutate(log_ratio = log(`1200 mg Q3W` / `800 mg Q2W`)) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(
+    sim_gmr = exp(mean(log_ratio)),
+    .groups = "drop"
+  )
+
+gmr_ref <- tibble::tribble(
+  ~PPTESTCD,   ~metric,                 ~ref_gmr, ~ref_ci,
+  "cav",       "Steady-state Cavg",     1.02,     "0.94 - 1.09",
+  "cmax",      "Steady-state Cmax",     1.27,     "1.21 - 1.33",
+  "cmin",      "Steady-state Cmin",     0.85,     "0.76 - 0.95",
+  "half.life", "Terminal t1/2",         1.00,     "0.93 - 1.07"
+)
+
+gmr_cmp <- gmr_ref |>
+  dplyr::left_join(gmr_sim, by = "PPTESTCD") |>
+  dplyr::mutate(pct_diff = 100 * (sim_gmr / ref_gmr - 1))
+
+# Verify all simulated GMRs agree with Poster Table 2 within 20%
+# (deterministic ratios are 1.00, 1.23, 0.86, 1.00 vs 1.02, 1.27, 0.85, 1.00;
+# realised stochastic % diffs across 1 and 4 solver threads were within +/-5%,
+# and 20% leaves >4.5 SE headroom for unpaired n = 100 eta draws while still
+# catching a wrong dose, dosing interval, clearance, or volume).
+stopifnot(
+  !anyNA(gmr_cmp$sim_gmr),
+  all(abs(gmr_cmp$pct_diff) < 20)
+)
+
+gmr_cmp |>
+  dplyr::select(metric, ref_gmr, ref_ci, sim_gmr, pct_diff) |>
+  dplyr::rename(
+    "Exposure metric"             = metric,
+    "Published GMR (Table 2)"     = ref_gmr,
+    "Published 95% CI"            = ref_ci,
+    "Simulated GMR (1200Q3W/800Q2W)" = sim_gmr,
+    "% diff"                      = pct_diff
+  ) |>
+  knitr::kable(
+    digits  = c(0, 2, 0, 2, 1),
+    caption = "Simulated vs. published geometric mean ratios (1200 mg Q3W / 800 mg Q2W) at steady state (Poster Table 2)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Source scope (conference abstract + poster):** This model was extracted from
+  the PAGE 31 (2023) conference abstract (Abstr 10300) and its accompanying
+  poster PDF (`10300-abstract.pdf`). No full peer-reviewed journal article or
+  published erratum superseding the PAGE 2023 poster was available in the source
+  archive at the time of extraction. All structural parameters, covariate
+  effects, between-subject variability variances/covariance, and residual error
+  were reported in Poster Table 1; no `fixed(0)` placeholders were required.
+- **Unprinted continuous-covariate reference values:** Neither the abstract nor
+  the poster printed the reference values used to normalize `WT`, `ALB`, or
+  `DIAM` (`TUM_SLD`). The maintainers adopted rounded standard reference values
+  of `70 kg` for baseline body weight (`WT`), `40 g/L` (4.0 g/dL) for serum
+  albumin (`ALB`), and `70 mm` for target lesion diameter (`TUM_SLD`).
+- **Unprinted covariate functional forms:** Poster Table 1 reports parameter
+  estimates without printing explicit covariate equations. Power functions
+  `(COV / ref)^theta` were implemented for the continuous covariates `WT`,
+  `ALB`, and `TUM_SLD` (standard in oncology mAb popPK and the only physically
+  consistent form for `e_alb_cl = -1.04` and `e_tum_sld_cl = 0.172`). Fractional
+  shifts `(1 + theta * indicator)` were implemented for the binary indicators
+  `RACE_ASIAN` on CL (`+0.384`) and `SEXF` on V1 (`-0.178`); for `RACE_ASIAN`,
+  `1 / (1 + 0.384) = 0.7225` (-27.7% AUC), closely matching the abstract's
+  reported 27% lower AUC in Asians.
+- **Allometric weight scaling on Q and V2:** The poster text states that
+  baseline body weight was incorporated on all clearance and volume parameters
+  with estimated allometric exponents, and Table 1 lists `WT on Clearance = 0.722`
+  and `WT on Volume = 0.395`. Accordingly, `0.722` is applied to both `CL` and
+  `Q` (`e_wt_cl_q`) and `0.395` to both `V1` and `V2` (`e_wt_vc_vp`).
+- **Residual error scale:** The poster states that the model was fitted to
+  log-transformed concentrations and lists `Additive res. error = 0.104`
+  (RSE 9.70%) in the Random effects section of Table 1, whose footnote notes
+  that RSE values are on the variance scale. Treating `0.104` as a natural-log
+  variance yields `expSd = sqrt(0.104) = 0.3225` in `Cc ~ lnorm(expSd)`, which
+  reproduces the 5th-to-95th percentile spread of Poster Figure 3 (`pcVPC`);
+  treating `0.104` as a standard deviation would underpredict the Figure 3
+  prediction interval width by nearly half.
+- **Assay specimen and virtual-cohort demographics:** Neither the abstract nor
+  the poster specified whether cosibelimab was assayed in serum or plasma
+  (`compartmentData` sets `specimen = "serum"` for `central` and `"tissue"` for
+  `peripheral1` with `verified = FALSE`), nor did they tabulate cohort
+  demographics. The virtual cohort uses representative adult oncology
+  distributions with `ALB` and `TUM_SLD` held constant at baseline across the
+  simulation window (all event tables follow `locf` semantics).
