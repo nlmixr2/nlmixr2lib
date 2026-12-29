@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Trujillo-de Santiago 2014 norelgestromin and ethinylestradiol ([PMC3985262](https://pmc.ncbi.nlm.nih.gov/articles/PMC3985262/)) -- healthy adult women using the Ortho Evra transdermal contraceptive patch.
+- Add Polepally 2014 lamotrigine ([doi:10.1002/acn3.29](https://doi.org/10.1002/acn3.29)) -- women with epilepsy and/or psychiatric disorders before pregnancy, during pregnancy, and postpartum.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
