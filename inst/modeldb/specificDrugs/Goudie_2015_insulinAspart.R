@@ -154,7 +154,7 @@ Goudie_2015_insulinAspart <- function() {
       ),
       source_name = "j"
     ),
-    PROFILE = list(
+    MEAL_PROFILE = list(
       description = paste(
         "Meal-profile index within a woman (1-4: visit 1 dinner, visit 1",
         "breakfast, visit 2 dinner, visit 2 breakfast)",
@@ -164,7 +164,7 @@ Goudie_2015_insulinAspart <- function() {
       type = "categorical",
       reference_category = NULL,
       notes = paste(
-        "Consumed by the within-visit random effects '~ ... | PROFILE' in",
+        "Consumed by the within-visit random effects '~ ... | MEAL_PROFILE' in",
         "ini() (sigma_theta of the three-level visit model). Not referenced",
         "in model(). rxode2 needs at least two distinct values in the event",
         "table.",
@@ -196,7 +196,7 @@ Goudie_2015_insulinAspart <- function() {
   )
 
   # Within-visit (meal-profile) random effects nest below the visit level
-  # (`| PROFILE`); their typical values are the study-stratified parameters.
+  # (`| MEAL_PROFILE`); their typical values are the study-stratified parameters.
   paper_specific_etas <- c(
     "etalka_profile",
     "etalcl_profile",
@@ -353,10 +353,10 @@ Goudie_2015_insulinAspart <- function() {
     etaiov_rbase_slope ~ 0.00087 | OCC # Figure 6 a, 'Between visit' label 8.7 (x 1e4)
     etaiov_rbase ~ 1900 | OCC # Figure 6 b, 'Between visit' label 19 (x 1e-2)
 
-    etalka_profile ~ 0.026 | PROFILE # Figure 6 log tmax, 'Residual' (within-visit) label 26 (x 1e3)
-    etalcl_profile ~ 0.022 | PROFILE # Figure 6 log MCR, 'Residual' label 22 (x 1e3)
-    etarbase_slope_profile ~ 0.0051 | PROFILE # Figure 6 a, 'Residual' label 51 (x 1e4)
-    etarbase_profile ~ 100 | PROFILE # Figure 6 b, 'Residual' label 1.0 (x 1e-2)
+    etalka_profile ~ 0.026 | MEAL_PROFILE # Figure 6 log tmax, 'Residual' (within-visit) label 26 (x 1e3)
+    etalcl_profile ~ 0.022 | MEAL_PROFILE # Figure 6 log MCR, 'Residual' label 22 (x 1e3)
+    etarbase_slope_profile ~ 0.0051 | MEAL_PROFILE # Figure 6 a, 'Residual' label 51 (x 1e4)
+    etarbase_profile ~ 100 | MEAL_PROFILE # Figure 6 b, 'Residual' label 1.0 (x 1e-2)
 
     # Section 3.1.2: sigma^2 = kappa^2 + lambda^2 mu^2 with profile-specific
     # kappa and lambda treated as nuisance parameters and never summarised;

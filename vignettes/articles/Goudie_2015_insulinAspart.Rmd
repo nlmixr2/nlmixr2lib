@@ -71,7 +71,7 @@ U/h. Median basal rate 0.6 (IQR 0.1-1.2) U/h; median prandial bolus 8.9
 (6.5-12) U.
 
 ```{r population}
-str(readModelDb("Goudie_2015_insulinAspart")()$population)
+str(rxode2::rxode2(readModelDb("Goudie_2015_insulinAspart"))$population)
 ```
 
 # Source trace
@@ -96,7 +96,7 @@ str(readModelDb("Goudie_2015_insulinAspart")()$population)
 | Covariate centres 22 weeks, 18 years, 9.3 U/h, 55 U/day | -- | Table 1 means |
 | `etalka`, `etalcl`, `etarbase_slope`, `etarbase` | 0.013, 0.020, 0.00048, 420 | Figure 6, three-level (visit) with covariates, 'Between woman' bar labels |
 | `etaiov_lka`, `etaiov_lcl`, `etaiov_rbase_slope`, `etaiov_rbase` (`| OCC`) | 0.033, 0.035, 0.00087, 1900 | Figure 6, 'Between visit' bar labels |
-| `etalka_profile`, `etalcl_profile`, `etarbase_slope_profile`, `etarbase_profile` (`| PROFILE`) | 0.026, 0.022, 0.0051, 100 | Figure 6, 'Residual' (within-visit) bar labels |
+| `etalka_profile`, `etalcl_profile`, `etarbase_slope_profile`, `etarbase_profile` (`| MEAL_PROFILE`) | 0.026, 0.022, 0.0051, 100 | Figure 6, 'Residual' (within-visit) bar labels |
 | `addSd`, `propSd` | 0, fixed | Section 3.1.2: profile-specific nuisance parameters, not summarised |
 | `t_end` = `T_MEAL` + 300 min | -- | Section 3.1.1 ('t_end (5 h post-meal)') |
 
@@ -186,8 +186,8 @@ bolus_events <- function(i) {
   ev$MEAL_BREAKFAST <- typ$breakfast[i]
   ev$T_MEAL <- t_meal
   # Zeroed random effects; the nesting columns still need two levels.
-  ev$PROFILE <- ifelse(ev$time > t_meal + 600, 2L, 1L)
-  ev$OCC <- ev$PROFILE
+  ev$MEAL_PROFILE <- ifelse(ev$time > t_meal + 600, 2L, 1L)
+  ev$OCC <- ev$MEAL_PROFILE
   cbind(ev, centre)
 }
 ev_bolus <- dplyr::bind_rows(lapply(seq_len(nrow(typ)), bolus_events))
@@ -304,8 +304,8 @@ ev_basal$cmt <- "depot"
 ev_basal$STUDY_ASPART_PREGNANCY2 <- 0
 ev_basal$MEAL_BREAKFAST <- 0
 ev_basal$T_MEAL <- t_meal
-ev_basal$PROFILE <- c(1L, 1L, 2L, 2L)
-ev_basal$OCC <- ev_basal$PROFILE
+ev_basal$MEAL_PROFILE <- c(1L, 1L, 2L, 2L)
+ev_basal$OCC <- ev_basal$MEAL_PROFILE
 ev_basal <- cbind(ev_basal, centre)
 
 sim_basal <- as.data.frame(rxode2::rxSolve(mod_typ, ev_basal, returnType = "data.frame")) |>
@@ -367,7 +367,7 @@ receives the preceding dinner bolus.
 t_dinner <- 1080 # 18:00, day 1
 t_breakfast <- 1860 # 07:00, day 2
 prof <- tibble::tibble(
-  PROFILE = 1:4,
+  MEAL_PROFILE = 1:4,
   label = c("Visit 1 dinner", "Visit 1 breakfast", "Visit 2 dinner", "Visit 2 breakfast"),
   OCC = c(1L, 1L, 2L, 2L),
   MEAL_BREAKFAST = c(0, 1, 0, 1),
@@ -391,14 +391,14 @@ fig3_events <- function(p) {
   }
   obs <- data.frame(time = seq(p$T_MEAL - 30, t_end, by = 5), amt = 0, rate = 0, evid = 0L)
   ev <- rbind(doses, obs)
-  ev$id <- p$PROFILE
+  ev$id <- p$MEAL_PROFILE
   ev$cmt <- "depot"
   ev$label <- p$label
   ev$STUDY_ASPART_PREGNANCY2 <- 0
   ev$MEAL_BREAKFAST <- p$MEAL_BREAKFAST
   ev$T_MEAL <- p$T_MEAL
   ev$OCC <- p$OCC
-  ev$PROFILE <- p$PROFILE
+  ev$MEAL_PROFILE <- p$MEAL_PROFILE
   ev <- cbind(ev, centre)
   ev$EGA <- p$EGA
   ev$INSULIN_BOLUS_PEAK_RATE <- max(doses$amt[-1]) # U delivered in the peak hour
@@ -442,7 +442,7 @@ positive, so the residual term sits lower before the meal.
 # Stochastic cohort and variance components
 
 The three nested random effects are drawn per woman (`id`), per visit
-(`OCC`) and per meal profile (`PROFILE`). Each simulated woman has two visits
+(`OCC`) and per meal profile (`MEAL_PROFILE`). Each simulated woman has two visits
 with a dinner and a breakfast profile each. To keep every profile's
 parameters constant over its whole input history, as in the paper, the four
 profiles of a woman are laid out on consecutive four-day blocks of the time
@@ -477,17 +477,17 @@ sim_cohort <- as.data.frame(rxode2::rxSolve(mod, ev_cohort,
 ))
 
 # One draw per (woman, visit) and per (woman, profile): checks that rxode2
-# nests OCC and PROFILE below the subject.
+# nests OCC and MEAL_PROFILE below the subject.
 nlmixr2lib:::assertDrawsPerLevel(sim_cohort,
   eta = c("etaiov_lka", "etaiov_lcl", "etaiov_rbase_slope", "etaiov_rbase"), by = "OCC"
 )
 nlmixr2lib:::assertDrawsPerLevel(sim_cohort,
   eta = c("etalka_profile", "etalcl_profile", "etarbase_slope_profile", "etarbase_profile"),
-  by = "PROFILE"
+  by = "MEAL_PROFILE"
 )
 
 pars <- sim_cohort |>
-  dplyr::group_by(id, OCC, PROFILE) |>
+  dplyr::group_by(id, OCC, MEAL_PROFILE) |>
   dplyr::summarise(
     log_tmax = log(tmax[1]), log_mcr = log(mcr[1]),
     a = rbase_slope[1], b = rbase[1], .groups = "drop"
@@ -595,7 +595,7 @@ ggplot(vpc, aes(tam, p50)) +
   its bar (to two significant figures). The between-woman, between-visit and
   within-visit ('Residual') components of the three-level (visit) model with
   covariates are used as the variances of the woman-level etas, the
-  `| OCC` (visit) etas and the `| PROFILE` (meal-profile) etas. The
+  `| OCC` (visit) etas and the `| MEAL_PROFILE` (meal-profile) etas. The
   parameters have independent random effects, as in the paper.
 - **Residual error not reported.** The observation error combined additive
   and proportional terms with profile-specific SDs that were treated as
@@ -614,7 +614,7 @@ ggplot(vpc, aes(tam, p50)) +
   3 shows the breakfast boluses at about 07:00; this article uses 07:00.
 - **Simulating several profiles of a woman.** The paper integrated each
   profile from midnight before day 1 with that profile's parameters. A single
-  continuous record per woman that switches `PROFILE` within one admission
+  continuous record per woman that switches `MEAL_PROFILE` within one admission
   changes ka and MCR instantly while the depots still hold the previous
   profile's insulin, so the cohort above places the profiles on separate
   blocks of the time axis instead.
