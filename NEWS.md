@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Tratensek 2021 rituximab two-compartment QSS TMDD population PK model (`Tratensek_2021_rituximab`, PAGE 29 (2021) Abstr 9852, [www.page-meeting.org/?abstract=9852](https://www.page-meeting.org/?abstract=9852)) -- newly diagnosed diffuse large B-cell lymphoma (DLBCL) patients receiving R-CHOP (re-analysis of the 29-patient Rozman 2017 dataset with `PFS_EVENT` on `ksyn`; unreported IIV and residual error encoded as `fixed(0)`).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
