@@ -13,7 +13,9 @@ source_aliases:
   note: '`Disease_progression` -- Krishnan 2021 Table 3 (footnote: ''20% increase
     in SLD from tumor nadir and an absolute increase of 5 mm'').'
   from: bullet
-example_models: Krishnan_2021_docetaxel_newlesion.R
+example_models:
+- Krishnan_2021_docetaxel_newlesion.R
+- Grisic_2022_avelumab_dropout.R
 notes: Evaluated at scans; between scans it carries the last scan's value. Covers
   only the target-lesion SLD criterion; the appearance of a new lesion, the other
   RECIST progression criterion, is `NEW_LESION`. Distinct from `PFS_EVENT` (a progression-free-survival

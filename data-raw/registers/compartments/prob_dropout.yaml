@@ -13,6 +13,7 @@ example_models:
 - Liu_2023_bintrafuspAlfa_multistate_dose.R
 - Krishnan_2021_docetaxel_newlesion.R
 - Samtani_2015_bapineuzumab_dropout.R
+- Grisic_2022_avelumab_dropout.R
 notes: A probability output in `[0, 1]`. Distinct from the landmark responder-fraction
   outputs of the form `prob_dropout_wk26` in `Hanzel_2022_vedolizumab.R`, which are
   discrete-time Markov quantities at a fixed visit rather than a continuous-time state

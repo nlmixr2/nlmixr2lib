@@ -1,0 +1,28 @@
+names:
+- RCFB_SLD_PRED
+type: continuous
+scope: general
+units: (fraction)
+description: 'Model-predicted relative (fractional) change from baseline in tumor size
+  at the record''s time, `(SLD(t) - SLD(0)) / SLD(0)`, where `SLD(t)` is the sum
+  of longest target-lesion diameters (RECIST) predicted by a tumor-size model and
+  `SLD(0)` its baseline. Negative values are tumor shrinkage. TIME-VARYING. A MODEL
+  PREDICTION supplied from an upstream tumor-size model, not an observed quantity.
+  Units: fraction of baseline.'
+source_aliases:
+- alias: CBTS
+  note: '`CBTS` -- Grisic 2022 (doi:10.1158/1078-0432.CCR-21-2662) Eq. 7, ''relative
+    change from baseline TS'' in the visit-level dropout logit.'
+  from: bullet
+example_models: Grisic_2022_avelumab_dropout.R
+notes: 'Reference: enters a logit linearly with no centring in the founding model.
+  The model-predicted sibling of `RCFB_SLD`, which is the OBSERVED relative change
+  from baseline at the most recent assessment; keep the two apart, because a coefficient
+  fitted on a smooth prediction does not apply to a noisy observation. The `_PRED`
+  suffix follows `SLD_PRED` (model-predicted SLD in mm). Distinct from the landmark
+  entries `RCFB6_SLD` and `RCFB8_SLD`, which are one value per subject at a fixed
+  week. A model that consumes it needs the upstream tumor model solved first (or solved
+  in the same run), with the fractional change computed from its prediction.'
+gloss: canonical for the time-varying model-predicted relative change from baseline
+  in tumor sum-of-longest-diameters
+section: Oncology

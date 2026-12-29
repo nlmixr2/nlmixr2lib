@@ -1294,12 +1294,16 @@ navbar:
         href: articles/Liu_2025_avatrombopag.html
       - text: "Avb001 (Clark 2026)"
         href: articles/Clark_2026_avb001.html
+      - text: "Avelumab (Grisic 2022)"
+        href: articles/Grisic_2022_avelumab.html
       - text: "Avelumab (Masters 2022)"
         href: articles/Masters_2022_avelumab.html
       - text: "Avelumab (Wilkins 2019)"
         href: articles/Wilkins_2019_avelumab.html
       - text: "Avelumab (vanderWalt 2025)"
         href: articles/vanderWalt_2025_avelumab.html
+      - text: "Avelumab dropout (Grisic 2022)"
+        href: articles/Grisic_2022_avelumab.html
       - text: "AvenacosideA liquid (Armeni 2025)"
         href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
       - text: "AvenacosideA solid (Armeni 2025)"
@@ -18437,6 +18441,7 @@ articles:
   - articles/Grimm_2023
   - articles/Grimsley_1999_vancomycin
   - articles/Grisic_2020_cetuximab
+  - articles/Grisic_2022_avelumab
   - articles/Groenendaal_2007_morphine_brain_rat
   - articles/Groenendaal_2007_morphine_rat_eeg
   - articles/Groothuis_2023_BYON3521

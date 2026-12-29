@@ -24,7 +24,8 @@ notes: 'Reference: enters a log-hazard linearly, centred on the population media
   assessment''s value. The time-varying sibling of the landmark entries `RCFB6_SLD`
   and `RCFB8_SLD`, which are one value per subject at a fixed week; do not supply
   a landmark value here. Distinct from `SLD_RELATIVE_CHANGE_PREVIOUS` (change between
-  the two most recent assessments) and from model-predicted tumor metrics.'
+  the two most recent assessments) and from model-predicted tumor metrics; the
+  model-predicted sibling of this OBSERVED quantity is `RCFB_SLD_PRED`.'
 gloss: canonical for the time-varying past-observed relative change from baseline
   in tumor sum-of-longest-diameters
 section: Oncology
