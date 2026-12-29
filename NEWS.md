@@ -2,6 +2,10 @@
 
 # development version
 
+- Removed the forced `method = "lsoda"` override from the
+  `HillMcManus_2021_febuxostat_allopurinol` article; the default `liblsoda`
+  solver reproduces every displayed result and solves all four chunks cleanly.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
