@@ -1,0 +1,25 @@
+names:
+- OSMOLALITY
+type: continuous
+scope: general
+units: mOsm/kg
+description: Plasma (or serum) osmolality, the measured osmolar concentration of the
+  plasma water. Time-varying when serial samples are taken, as in rehydration studies
+  where osmolality falls from a hyperosmolar start toward its normal range. The matrix
+  (plasma or serum) is stated in the description rather than the name, as for `CHLORIDE`,
+  `CALCIUM` and `BICARBONATE`; urine osmolality is a different quantity and would take
+  its own entry.
+source_aliases:
+- alias: OSM
+  note: '`OSM` (time-varying observed osmolality) and `OSMf` (first observed value,
+    used to set the initial steady state) -- Otto 2023 Appendix S1 copeptin control
+    stream `$INPUT`.'
+  from: bullet
+example_models: Otto_2023_copeptin.R
+notes: 'Reference: used as a difference from an individual reference osmolality,
+  `exp(beta * (OSMOLALITY - osmolality_ref))`, in `Otto_2023_copeptin.R`, where the
+  observed values are linearly interpolated between samples (solve with `covsInterpolation
+  = "linear"`). Spelled out per the naming ruling for new covariate columns (2026-11-25);
+  the source abbreviation `OSM` was declined.'
+gloss: canonical for plasma osmolality
+section: Renal / hepatic function

@@ -1,0 +1,18 @@
+names:
+- losmolality_ref
+- osmolality_ref
+type: paper-named-param
+role: Log of the individual reference (physiological set-point) plasma osmolality
+  (mOsm/kg) from which an osmolality-driven response is measured, as in `exp(beta *
+  (OSMOLALITY - osmolality_ref))`. Inside `model()` the bare name is `osmolality_ref`.
+source_aliases:
+- alias: Osmref
+  note: '`Osmref` -- Otto 2023 Table 1 (CM3) and Eq. 7; `TVREF = THETA(4)` / `REF`
+    in the Appendix S1 copeptin control stream.'
+  from: bullet
+example_models: Otto_2023_copeptin.R
+notes: A member of the `<quantity>_ref` family beside `alb_ref` and `creat_ref`, spelled
+  out to match the `OSMOLALITY` covariate. Estimated with log-normal between-subject
+  variability, hence the log-scale primary.
+gloss: canonical reference plasma osmolality
+section: Paper-named mechanistic parameters

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Catozzi 2023 oxaliplatin ex vivo whole-blood interspecies (mouse, rat, human) and in vivo whole-body human PBPK models (`Catozzi_2023_oxaliplatin_exvivo_pbpk`, `Catozzi_2023_oxaliplatin_pbpk`; [doi:10.1002/psp4.12895](https://doi.org/10.1002/psp4.12895)) -- dynamic plasma and red-blood-cell platinum binding/unbinding scaled across species and extended to liver and non-eliminating organs in patients with advanced solid tumors.
+- Add Otto 2023 copeptin and aldosterone turnover models ([doi:10.1002/psp4.12891](https://doi.org/10.1002/psp4.12891)) -- children with type 1 diabetes during intravenous rehydration for diabetic ketoacidosis.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
