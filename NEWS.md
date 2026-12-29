@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Encinas 2021 bilastine ([PAGE 29 Abstr 9618](https://www.page-meeting.org/?abstract=9618)) -- healthy adult volunteers receiving ophthalmic and intravenous bilastine.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
