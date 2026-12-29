@@ -83,7 +83,7 @@ were built on a random 70% of the data and validated on the remaining 30%.
 |------|-----------------|-------|
 | PGA model structure | Figure S3 | `LGk = PEFFk + VARA + BLM + TLS + DUR + BLPT + TREFF + AGEFF + DRUG + RUN`, `Pk = expit(LGk)` |
 | PGA thresholds `logite0`, `logitstep1-3` | Table S3, baseline intercepts | -14.6, 2.28, 2.01, 2.75 |
-| Placebo effect `AA * (1 - exp(-gamma * t))` | Figure S3; Table S3 | `pmax` = 7.69, `kpbo` = 0.0401 1/day |
+| Placebo effect `AA * (1 - exp(-gamma * t))` | Figure S3; Table S3 | `pmax` = 7.69, `kplacebo` = 0.0401 1/day |
 | Drug term `theta(8) * dose * t` | Figure S3; Table S3 | `slope_drug` = 0.000428 |
 | Post-treatment slopes, placebo / active | Figure S3 theta(7), theta(11); Table S3 | -0.000278, 0.000883 |
 | Baseline PGA `theta(12)^PGA` | Figure S3; Table S3 | 1.25 |
@@ -543,8 +543,11 @@ published run-in group sizes; nothing was fitted.
   Table 2), mTLSS and episode duration at the Figure S3 medians, whereas the
   paper resampled BAP01346 subjects. Their distributions are not published.
 * **Sex coding (triglycerides).** The control stream adds THETA(12) = -0.251
-  when `SEX = 1` without printing the coding. It is read as female
-  (`SEXF = 1`), because fasting triglycerides are lower in women than in men.
+  mmol/L when `SEX = 1`, but neither the paper nor the supplement prints how
+  SEX was coded. The sign was used to infer it: the shift lowers baseline
+  triglycerides, and fasting triglycerides are lower in women than in men, so
+  `SEX = 1` is read as female (`SEXF = 1`). This is an assumption, and the
+  coding has been queued as a question to the authors.
 * **Food effect on AL1.** The control stream keeps `A1 = A0 + THETA(6)` for fed
   samples, but Table S6 has no THETA(6) row and the Methods name food only as
   an effect on the baseline. THETA(6) is fixed at 0.

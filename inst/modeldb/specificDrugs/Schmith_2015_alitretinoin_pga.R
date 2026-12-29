@@ -123,7 +123,7 @@ Schmith_2015_alitretinoin_pga <- function() {
     # Placebo effect AA * (1 - exp(-gamma * t)), t = days since first dose
     lpmax <- log(7.69)
     label("Maximal placebo effect on the cumulative logits; AA (unitless)") # Table S3 'Placebo effect Intercept' = 7.69 (RSE 3.6%)
-    lkpbo <- log(0.0401)
+    lkplacebo <- log(0.0401)
     label("Placebo-onset rate constant; gamma (1/day)") # Table S3 'Placebo effect slope related to time' = 0.0401 (RSE 5.3%)
 
     # Drug and post-treatment time slopes
@@ -161,7 +161,7 @@ Schmith_2015_alitretinoin_pga <- function() {
   })
   model({
     pmax <- exp(lpmax)
-    kpbo <- exp(lkpbo)
+    kplacebo <- exp(lkplacebo)
     # Phase: treatment while t <= T_TRT, then post-treatment with time since
     # the last dose t - T_TRT.
     post <- 0
@@ -176,7 +176,7 @@ Schmith_2015_alitretinoin_pga <- function() {
 
     # Placebo effect AA * (1 - exp(-gamma * t)); t is time since the first
     # dose, so the plateau carries into the post-treatment phase.
-    placebo_eff <- pmax * (1 - exp(-kpbo * t))
+    placebo_eff <- pmax * (1 - exp(-kplacebo * t))
     agef <- (AGE / 49)^e_age_pga
 
     # Treatment phase (Figure S3): BLM + TLS + DUR + AGEFF + DRUG + RUN + eta
