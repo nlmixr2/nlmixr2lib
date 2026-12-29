@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Algharably 2025 busulfan ([PAGE 33 Abstr 11319](https://www.page-meeting.org/?abstract=11319)) -- pediatric patients undergoing hematopoietic stem cell transplantation.
+- Add Bevers 2025 dolutegravir (PAGE 33 Abstr 11346, [www.page-meeting.org/?abstract=11346](https://www.page-meeting.org/?abstract=11346)) -- children aged 3 months to 18 years with HIV, with or without rifampicin-based tuberculosis co-treatment (ODYSSEY, CHAPAS-4, and EMPIRICAL).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
