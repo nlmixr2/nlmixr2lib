@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Assmus 2022 (PAGE 30 Abstr 10186) preclinical DNDI-6148 population PK/PD models in Balb/c mice (`Assmus_2022_dndi6148_mouse`) and Golden Syrian hamsters (`Assmus_2022_dndi6148_hamster`) for visceral leishmaniasis.
+- Add Okour 2023 ambrisentan ([PAGE 31 Abstr 10285](https://www.page-meeting.org/?abstract=10285)) -- paediatric patients aged 8 to <18 years with pulmonary arterial hypertension.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
