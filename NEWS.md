@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Billat 2023 bisphenol A, AF, F, and S zebrafish eleutheroembryo whole-body PBPK models (`Billat_2023_bisphenolA_zebrafish_pbpk`, `Billat_2023_bisphenolAF_zebrafish_pbpk`, `Billat_2023_bisphenolF_zebrafish_pbpk`, `Billat_2023_bisphenolS_zebrafish_pbpk`; [doi:10.1007/s11356-022-22741-2](https://doi.org/10.1007/s11356-022-22741-2)) -- 12-compartment dynamic diffusion and Arrhenius temperature-scaled organogenesis model in *Danio rerio* eleutheroembryos (0-144 hpf) with pre-hatch chorion barrier and well-wall polymer binding.
+- Add Al Jalali 2023 vancomycin population PK model (`AlJalali_2023_vancomycin`, [Al Jalali et al. 2023](https://doi.org/10.1007/s40262-022-01190-7)) -- two-compartment IV model in healthy adult male volunteers jointly modelling total plasma, ultrafiltrate, raw intravascular microdialysate, and retrodialysis relative recovery.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

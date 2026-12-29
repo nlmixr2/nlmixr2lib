@@ -16136,6 +16136,8 @@ navbar:
         href: articles/Abramavicius_2021_vancomycin.html
       - text: "Vancomycin (Ahmed 2024)"
         href: articles/Ahmed_2024_vancomycin.html
+      - text: "Vancomycin (AlJalali 2023)"
+        href: articles/AlJalali_2023_vancomycin.html
       - text: "Vancomycin (Alqahtani 2018)"
         href: articles/Alqahtani_2018_vancomycin.html
       - text: "Vancomycin (Alqurain 2024)"
@@ -17237,7 +17239,7 @@ articles:
   - articles/AlHroot_2025_fosfomycin
   - articles/AlHuniti_2016_naloxegol
   - articles/AlHuniti_2017_naloxegol
-  - articles/AlKofahi_2021_hydrocortisone
+  - articles/AlJalali_2023_vancomycin
   - articles/AlQurain_2022_tramadol
   - articles/AlSallami_2016_unfractionatedHeparin
   - articles/AlYacoub_2025_naloxone
