@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Jamois 2019 obinutuzumab progression-free survival Cox proportional-hazards exposure-response model (`Jamois_2019_obinutuzumab_pfs`, [doi:10.1111/bcp.13920](https://doi.org/10.1111/bcp.13920)) -- companion relative-hazard model to `Jamois_2019_obinutuzumab` from GALLIUM first-line follicular lymphoma (Figure 5; registers `SNP_FCGR2B_RS1050501_HET`).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

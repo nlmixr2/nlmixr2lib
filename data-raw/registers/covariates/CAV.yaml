@@ -193,6 +193,7 @@ example_models:
 - Gibiansky_2019_obinutuzumab_pfs.R
 - Gibiansky_2019_obinutuzumab_pfs_tertile.R
 - Gibiansky_2019_obinutuzumab_os.R
+- Jamois_2019_obinutuzumab_pfs.R
 - Mohamed_2021_upadacitinib_easi75.R
 - Mohamed_2021_upadacitinib_easi90.R
 - Mohamed_2021_upadacitinib_iga01.R
