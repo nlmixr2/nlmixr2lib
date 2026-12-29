@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Jiang 2021 total glucosides of paeony ([doi:10.1080/13880209.2021.1937232](https://doi.org/10.1080/13880209.2021.1937232)) -- six direct-effect sigmoid Emax models relating serum paeoniflorin or albiflorin to serum total bile acids in CCl4-injured hepatic-injury rats.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

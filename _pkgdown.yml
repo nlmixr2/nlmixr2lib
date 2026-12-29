@@ -384,6 +384,12 @@ navbar:
         href: articles/Alshehri_2026_albendazole.html
       - text: "Albendazole (PillayFuentesLorente 2024)"
         href: articles/PillayFuentesLorente_2024_albendazole.html
+      - text: "Albiflorin high rat (Jiang 2021)"
+        href: articles/Jiang_2021_total_glucosides_of_paeony.html
+      - text: "Albiflorin low rat (Jiang 2021)"
+        href: articles/Jiang_2021_total_glucosides_of_paeony.html
+      - text: "Albiflorin middle rat (Jiang 2021)"
+        href: articles/Jiang_2021_total_glucosides_of_paeony.html
       - text: "Albinterferon (Riggs 2012)"
         href: articles/Riggs_2012_albinterferon.html
       - text: "Albinterferon svr gt1 (Riggs 2012)"
@@ -11182,6 +11188,12 @@ navbar:
         href: articles/Ippolito_2024b_pacmilimab_qsp.html
       - text: "Padsevonil (Koole 2023)"
         href: articles/Koole_2023_padsevonil.html
+      - text: "Paeoniflorin high rat (Jiang 2021)"
+        href: articles/Jiang_2021_total_glucosides_of_paeony.html
+      - text: "Paeoniflorin low rat (Jiang 2021)"
+        href: articles/Jiang_2021_total_glucosides_of_paeony.html
+      - text: "Paeoniflorin middle rat (Jiang 2021)"
+        href: articles/Jiang_2021_total_glucosides_of_paeony.html
       - text: "Palbociclib (Buijs 2025)"
         href: articles/Buijs_2025_palbociclib.html
       - text: "Palbociclib (Courlet 2022)"
@@ -18922,6 +18934,7 @@ articles:
   - articles/Jiang_2016_harmaline_meodmt_mouse
   - articles/Jiang_2019_iopamidol
   - articles/Jiang_2021_ivosidenib
+  - articles/Jiang_2021_total_glucosides_of_paeony
   - articles/Jiang_2022_voriconazole
   - articles/Jiang_2023_imatinib
   - articles/Jiang_2024_daraxonrasib
