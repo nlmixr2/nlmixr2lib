@@ -773,7 +773,6 @@ articles:
   - articles/Cao_2013_siltuximab
   - articles/Cao_2013_tefibazumab
   - articles/Cao_2013_visilizumab
-  - articles/Cao_2015_marbofloxacin
   - articles/Cao_2017_dha_artemisinin_stress_model
   - articles/Cao_2017_oseltamivir_influenza
   - articles/Cao_2021_covid19_ivdm
@@ -1820,7 +1819,6 @@ articles:
   - articles/Gottipati_2017_parkinson_irt
   - articles/Gotz_2025_fosfomycin
   - articles/Gouda_2022_molnupiravir
-  - articles/Goudie_2015_insulinAspart
   - articles/Goulooze_2020_DRL17822
   - articles/Goulooze_2021_iatrogenicWithdrawal
   - articles/Goulooze_2022_finerenone
@@ -2633,7 +2631,6 @@ articles:
   - articles/Kletting_2016_lu177psmaIT_pbpk
   - articles/Kletting_2019_lu177psmaIT_pbpkpd
   - articles/Klima_2026_tamoxifen
-  - articles/Klitgaard_2006_eptacogAlfa
   - articles/Kloft_2003_carboplatin
   - articles/Kloft_2004_sibrotuzumab
   - articles/Kloos_2021_pegasparaginase
@@ -3360,7 +3357,6 @@ articles:
   - articles/Mestareehi_2026_cefquinome
   - articles/Methaneethorn_2019_lithium
   - articles/MethvenJeknic_2026_attrcm
-  - articles/Meyer_2023_nafld_fibrosis
   - articles/Mezochow_2019_rifampicin
   - articles/Mi_2021_cefquinome
   - articles/Mi_2022_ceftiofur
@@ -4246,7 +4242,6 @@ articles:
   - articles/Schmid_2021_nintedanib_exposure_safety
   - articles/Schmidt_2009_oxazolidinones
   - articles/Schmidt_2020_camptothecin
-  - articles/Schmith_2015_alitretinoin_che
   - articles/Schmitt_2018_vinflunine
   - articles/Schmitz_2021_cefazolin
   - articles/Schmulenson_2020_capecitabine_hfs
@@ -5426,7 +5421,6 @@ articles:
   - articles/Ye_2025_mycophenolic_acid
   - articles/Yellepeddi_2025_sotalol
   - articles/Yeung_2025_indomethacin
-  - articles/Yiew_2020_fluidVolumeKinetics_cat
   - articles/Yim_2005_etanercept
   - articles/Yin_2020_pexidartinib
   - articles/Yin_2021_mitotane
@@ -5609,7 +5603,6 @@ articles:
   - articles/Zhao_2012_abacavir
   - articles/Zhao_2012_cefuroxime_dog
   - articles/Zhao_2013_abacavir
-  - articles/Zhao_2014_azithromycin_chloroquine
   - articles/Zhao_2014_ciprofloxacin
   - articles/Zhao_2014_vancomycin
   - articles/Zhao_2015_teicoplanin
@@ -5687,7 +5680,6 @@ articles:
   - articles/Zhou_2026_tacrolimus
   - articles/Zhu_2013_ganitumab
   - articles/Zhu_2014_tacrolimus
-  - articles/Zhu_2015_rilotumumab
   - articles/Zhu_2017_lebrikizumab
   - articles/Zhu_2018_asunaprevir
   - articles/Zhu_2019_ipatasertib_exposure_response

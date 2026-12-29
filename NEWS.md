@@ -92,10 +92,6 @@
   is now probed with the primary dose at day 0 and the booster at day 21, the
   source's median interval, and is no longer exempt from the gate.
 
-- Add Meyer 2023 NAFLD / NASH fibrosis progression and pioglitazone ([doi:10.3389/fmed.2023.1130890](https://doi.org/10.3389/fmed.2023.1130890)) -- adults with biopsy-proven NAFLD or NASH.
-
-- Add Klitgaard 2006 eptacog alfa (rFVIIa) ([doi:10.1186/cc4977](https://doi.org/10.1186/cc4977)) -- adult trauma patients with severe bleeding.
-
 - Add Groen 1995 carboplatin thrombocytopenia exposure-response ([doi:10.1038/bjc.1995.448](https://doi.org/10.1038/bjc.1995.448)) -- adults with locally inoperable stage III non-small-cell lung cancer on continuous carboplatin infusion with radiotherapy.
 
 - Add Widmer 2008 imatinib unbound-exposure toxicity and response ([doi:10.1038/sj.bjc.6604355](https://doi.org/10.1038/sj.bjc.6604355)) -- adults with chronic myeloid leukaemia or gastrointestinal stromal tumours.
@@ -108,21 +104,11 @@
 
 - Add Levitt 2004 PKQuest whole-body and antecubital-vein (arm) PBPK models for ethanol, thiopental, 99mTc-DTPA, and R-ketamine ([doi:10.1186/1472-6904-4-2](https://doi.org/10.1186/1472-6904-4-2)) -- simultaneous arterial and peripheral-vein blood/plasma disposition in adult volunteers and patients.
 
-- Add Zhao 2014 azithromycin and chloroquine ([doi:10.1186/1475-2875-13-36](https://doi.org/10.1186/1475-2875-13-36)) -- healthy adults and children with uncomplicated falciparum malaria taking the fixed-dose combination tablet.
-
 - Add Drusano 2014 linezolid + rifampicin hollow-fiber infection model QSP/PK-PD model with in-ODE Greco URSA root-finding ([doi:10.1371/journal.pone.0101311](https://doi.org/10.1371/journal.pone.0101311)) -- in vitro log-phase *Mycobacterium tuberculosis* H37Rv across 16 monotherapy and combination regimens.
 
 - Add Toyn 2014 BMS-869780 ([doi:10.1155/2014/431858](https://doi.org/10.1155/2014/431858)) — preclinical gamma-secretase-modulator PK/PD of brain Abeta1-42 lowering in 3xTg mice and Sprague-Dawley rats (two models).
 
-- Add Schmith 2015 alitretinoin PGA and triglyceride longitudinal dose-response models ([doi:10.1002/psp4.24](https://doi.org/10.1002/psp4.24)) -- adults with severe chronic hand eczema refractory to potent topical corticosteroids.
-
-- Add Zhu 2015 rilotumumab ([doi:10.1038/bjc.2014.649](https://doi.org/10.1038/bjc.2014.649)) -- adults with advanced solid tumours and with gastric or oesophagogastric junction adenocarcinoma on ECX.
-
 - Add Wang 2015 adenovirus-vaccine CD8+ T-cell tumor-control QSP model ([doi:10.1186/s12918-015-0168-9](https://doi.org/10.1186/s12918-015-0168-9)) -- preclinical mouse B16F10 melanoma.
-
-- Add Cao 2015 marbofloxacin in vivo PK/PD, AUC0-24h/MIC and AUC0-24h/MPC ([doi:10.3389/fmicb.2015.00759](https://doi.org/10.3389/fmicb.2015.00759)) -- Pasteurella multocida in tissue cages of calves after single intramuscular doses of 0.3-2.8 mg/kg.
-
-- Add Goudie 2015 insulin aspart ([doi:10.1002/sim.6536](https://doi.org/10.1002/sim.6536)) -- pregnant women with type 1 diabetes on insulin pump therapy.
 
 - Add Navid 2013 acetaminophen whole-body PBPK with NAPQI/glutathione hepatotoxicity ([doi:10.1186/2193-9616-1-14](https://doi.org/10.1186/2193-9616-1-14)) -- deterministic reference-adult human model with chronic-use, alcohol, and fasting scenarios.
 
@@ -279,8 +265,6 @@
 - Add Goyal 2020 SARS-CoV-2 within-host viral dynamics, remdesivir and broadly neutralizing antibody QSP models ([doi:10.1126/sciadv.abc7112](https://doi.org/10.1126/sciadv.abc7112)) -- untreated COVID-19 patients (Singapore, Germany, South Korea, France) with coupled antiviral PK/PD.
 
 - Add Morse 2020 dexmedetomidine ([doi:10.3390/jcm9113480](https://doi.org/10.3390/jcm9113480)) -- a universal three-compartment model for neonates through obese adults.
-
-- Add Yiew 2020 Plasma-Lyte A, 5% hypertonic saline and 6% tetrastarch 130/0.4 volume kinetics ([doi:10.3389/fvets.2020.587564](https://doi.org/10.3389/fvets.2020.587564)) -- healthy conscious cats (registers the time-varying covariate `MAP`).
 
 - Add van Wijk 2020 isoniazid ([doi:10.1111/bph.15247](https://doi.org/10.1111/bph.15247)) — a fitted PK/PD model in *Mycobacterium marinum*-infected zebrafish larvae and its translation to humans with pulmonary tuberculosis.
 
