@@ -2,6 +2,13 @@
 
 # development version
 
+- **Breaking for users of the affected models:** the mean arterial pressure
+  covariate columns are spelled out. `MAP` is now `MEAN_ARTERIAL_PRESSURE` in
+  `Busse_2022_meropenem`, whose effect parameter becomes
+  `cov_mean_arterial_pressure_cl_nonrenal`, and `MAP_BL` is
+  `MEAN_ARTERIAL_PRESSURE_BL` in `Hammer_2008_fenoldopam`. Values and equations
+  are unchanged, and the old names stay in the register as source aliases.
+
 - **Breaking for users of the affected models:** the serum immunoglobulin
   covariate columns are renamed to the spelled-out form of `IMMUNOGLOBULIN_A`:
   `IGG` is now `IMMUNOGLOBULIN_G`, `IGM` is `IMMUNOGLOBULIN_M` and `IGE` is

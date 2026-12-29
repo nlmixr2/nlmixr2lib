@@ -12,7 +12,7 @@ notes: 'Reference: additive Emax baseline anchor, `tapping = TAPPING_RATE_BL + E
   * Ce^gamma / (EC50^gamma + Ce^gamma)`. Reference values observed: about 50-200 taps/min
   in the two representative subjects of Mao 2013 Figure 1 (keys 20 cm apart). General
   scope: finger tapping is a standard objective motor test across Parkinson''s disease
-  and CNS pharmacology studies. A member of the `_BL` anchor class (`HR_BL`, `MAP_BL`,
+  and CNS pharmacology studies. A member of the `_BL` anchor class (`HR_BL`, `MEAN_ARTERIAL_PRESSURE_BL`,
   `OFFTIME_BL`) -- a baseline that is data, not an estimated parameter. The tapping
   protocol (key spacing, duration, arm) changes the scale, so a model''s covariateData
   notes should state the protocol.'

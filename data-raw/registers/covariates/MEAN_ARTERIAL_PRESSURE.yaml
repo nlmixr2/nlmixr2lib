@@ -1,4 +1,5 @@
-names: MEAN_ARTERIAL_PRESSURE
+names:
+- MEAN_ARTERIAL_PRESSURE
 type: continuous
 scope: general
 units: mmHg
@@ -10,12 +11,17 @@ description: 'Subject mean arterial blood pressure, in mmHg. May be time-varying
   start of treatment, and this column when the value is the one in force at each record.'
 source_aliases:
 - alias: MAP
-  note: '`MAP` -- the near-universal clinical abbreviation; same orientation, no value
-    transformation.'
+  note: '`MAP` -- the near-universal clinical abbreviation, and the source column of
+    Busse 2022 (Table 1, time-varying; Table 2 row `MAP_CLnonfilt`); same orientation,
+    no value transformation.'
   from: bullet
-example_models: Hahn_2020_ringerLactate.R
+example_models:
+- Hahn_2020_ringerLactate.R
+- Busse_2022_meropenem.R
 notes: 'Reference: used with linear-deviation forms `(1 + e * (MEAN_ARTERIAL_PRESSURE
-  - ref))` or power scaling `(MEAN_ARTERIAL_PRESSURE / ref)^exponent`. General scope
+  - ref))` or power scaling `(MEAN_ARTERIAL_PRESSURE / ref)^exponent`. Reference
+  values observed: 75 mmHg (Busse 2022, close to the 75.4 mmHg cohort median of per-patient
+  medians). General scope
   because mean arterial pressure is a universally applicable vital sign. Sibling of
   `HR`, `SBP` and `DBP`. The corresponding model *output* state of haemodynamic PD
   models is `map` in `data-raw/registers/compartments/` -- this column is an input, not a prediction,

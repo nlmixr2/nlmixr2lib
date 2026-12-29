@@ -65,7 +65,7 @@ Every volume scales with (ABW / 70.5) and every flow with (ABW / 70.5)^0.75.
 Clearance is the sum of a renally filtered part and a non-filtered part
 (Results equation):
 
-    CL = 5.48 * CLCRCG_ABW / 87.9 + 4.99 * (ABW / 70.5)^0.75 * (1 + 0.00618 * (MAP - 75))
+    CL = 5.48 * CLCRCG_ABW / 87.9 + 4.99 * (ABW / 70.5)^0.75 * (1 + 0.00618 * (MEAN_ARTERIAL_PRESSURE - 75))
 
 Meropenem plasma protein binding is about 2%, so plasma concentrations are
 treated as unbound. The concentration in the interstitial space fluid (ISF) of
@@ -95,7 +95,7 @@ stopifnot(abs(100 * frac_nonren - 47.7) < 0.05)
 | CL split, linear CLCRCG_ABW, allometric ABW | -- | Results equation for V, Q and CL; Table 2 footnotes c, d |
 | `lcl_renal` | log(5.48) L/h | Table 2 'CLRfilt scaled via CLCRCG_ABW' |
 | `lcl_nonrenal` | log(4.99) L/h | Table 2 'CLnonfilt scaled via ABW' |
-| `cov_map_cl_nonrenal` | 0.00618 /mmHg | Table 2 'MAP_CLnonfilt' 0.618%, footnote e (per mmHg from 75 mmHg, linear) |
+| `cov_mean_arterial_pressure_cl_nonrenal` | 0.00618 /mmHg | Table 2 'MAP_CLnonfilt' 0.618%, footnote e (per mmHg from 75 mmHg, linear) |
 | `lvc` | log(7.24) L | Table 2 'V1 scaled via ABW' |
 | `lq` | log(31.3) L/h | Table 2 'Q1 scaled via ABW' |
 | `lvp` | log(9.39) L | Table 2 'V2 scaled via ABW' |
@@ -152,7 +152,7 @@ subject_events <- function(id, regimen, ABW, CRCL, obs_times) {
   obs <- tibble(time = obs_times, amt = 0, rate = 0, evid = 0L, dvid = 1L)
   bind_rows(doses, obs) |>
     mutate(
-      id = id, cmt = "central", ABW = ABW, CRCL = CRCL, MAP = 75,
+      id = id, cmt = "central", ABW = ABW, CRCL = CRCL, MEAN_ARTERIAL_PRESSURE = 75,
       INTRA_ANESTHESIA = 1L, DIS_OBESE = 0L, MD_CATHETER = 1L
     ) |>
     arrange(time, desc(evid))
@@ -563,7 +563,7 @@ md_events <- bind_rows(
   mutate(
     amt = ifelse(is.na(amt), 0, amt), rate = ifelse(is.na(rate), 0, rate),
     evid = ifelse(is.na(evid), 0L, evid), cmt = "central",
-    ABW = 60.3, CRCL = 76.0, MAP = ifelse(time < 4, 72.7, 85.0),
+    ABW = 60.3, CRCL = 76.0, MEAN_ARTERIAL_PRESSURE = ifelse(time < 4, 72.7, 85.0),
     INTRA_ANESTHESIA = as.integer(time < 4), DIS_OBESE = 0L
   ) |>
   arrange(id, time, desc(evid), dvid, MD_CATHETER)
@@ -613,7 +613,7 @@ sim_md |>
   effect; its steady-state ratio of 2.68 = 1 / 0.372 shows that this
   corresponds to `INTRA_ANESTHESIA = 1` here, and the simulations above use it.
 * **Mean arterial pressure** is time-varying in the data but not stated for the
-  paper's simulations; MAP = 75 mmHg (the reference, where the term vanishes)
+  paper's simulations; MEAN_ARTERIAL_PRESSURE = 75 mmHg (the reference, where the term vanishes)
   is used for them.
 * **Intracatheter variability** of the relative recovery (logit-scale variance
   0.515, Table 2) varies from one dialysate sample to the next within a

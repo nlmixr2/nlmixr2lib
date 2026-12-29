@@ -45,12 +45,12 @@ Busse_2022_meropenem <- function() {
       notes = "Busse 2022 CLCRCG_ABW: Cockcroft-Gault creatinine clearance with adjusted body weight as the weight term, in mL/min (not normalised to 1.73 m^2). Reference 87.9 mL/min, the median of all 30 patients (Table 1; Table 2 footnote c). Enters the renally filtered clearance CLRfilt linearly through the origin, CLRfilt = 5.48 * CRCL / 87.9. Cohort range 51.3-188 mL/min. Selected over Cockcroft-Gault on ideal, lean and total body weight and over BSA-de-indexed MDRD and CKD-EPI eGFR (Supplementary Table S2).",
       source_name = "CLCRCG_ABW"
     ),
-    MAP = list(
+    MEAN_ARTERIAL_PRESSURE = list(
       description = "Mean arterial blood pressure, time-varying",
       units = "mmHg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying (Table 1 footnote a): intra-anaesthetic per-patient median 72.7 mmHg (range 50.0-105) and post-anaesthetic median 85.0 mmHg (48.3-130). Enters the non-filtered clearance linearly, CLnonfilt * (1 + 0.00618 * (MAP - 75)), 75 mmHg being the reference printed in Table 2 footnote e. Set MAP = 75 to reproduce the paper's simulations, which do not state a MAP value.",
+      notes = "Time-varying (Table 1 footnote a): intra-anaesthetic per-patient median 72.7 mmHg (range 50.0-105) and post-anaesthetic median 85.0 mmHg (48.3-130). Enters the non-filtered clearance linearly, CLnonfilt * (1 + 0.00618 * (MEAN_ARTERIAL_PRESSURE - 75)), 75 mmHg being the reference printed in Table 2 footnote e. Set MEAN_ARTERIAL_PRESSURE = 75 to reproduce the paper's simulations, which do not state a MAP value.",
       source_name = "MAP"
     ),
     INTRA_ANESTHESIA = list(
@@ -96,10 +96,10 @@ Busse_2022_meropenem <- function() {
 
   ini({
     # Clearance split (Table 2; Results equation). Typical values at
-    # CLCRCG_ABW = 87.9 mL/min, ABW = 70.5 kg and MAP = 75 mmHg.
+    # CLCRCG_ABW = 87.9 mL/min, ABW = 70.5 kg and MEAN_ARTERIAL_PRESSURE = 75 mmHg.
     lcl_renal <- log(5.48); label("Renally filtered clearance CLRfilt at CRCL 87.9 mL/min (L/h)") # Table 2 'CLRfilt scaled via CLCRCG_ABW' = 5.48 L/h (RSE 29.0%)
     lcl_nonrenal <- log(4.99); label("Non-filtered clearance CLnonfilt at ABW 70.5 kg and MAP 75 mmHg (L/h)") # Table 2 'CLnonfilt scaled via ABW' = 4.99 L/h (RSE 32.5%)
-    cov_map_cl_nonrenal <- 0.00618; label("Linear MAP effect on CLnonfilt, fractional change per mmHg from 75 mmHg (1/mmHg)") # Table 2 'MAP_CLnonfilt' = 0.618% per mmHg (RSE 37.1%), footnote e
+    cov_mean_arterial_pressure_cl_nonrenal <- 0.00618; label("Linear MAP effect on CLnonfilt, fractional change per mmHg from 75 mmHg (1/mmHg)") # Table 2 'MAP_CLnonfilt' = 0.618% per mmHg (RSE 37.1%), footnote e
 
     # Distribution (Table 2; serial model of Figure 2). Values at ABW 70.5 kg.
     lvc <- log(7.24); label("Central volume V1 at ABW 70.5 kg (L)") # Table 2 'V1 scaled via ABW' = 7.24 L (RSE 10.7%)
@@ -153,7 +153,7 @@ Busse_2022_meropenem <- function() {
     # Clearance: renally filtered part linear in CLCRCG_ABW plus a
     # non-filtered part scaled by ABW and mean arterial pressure
     cl_renal <- exp(lcl_renal) * (CRCL / 87.9)
-    cl_nonrenal <- exp(lcl_nonrenal) * abw_q * (1 + cov_map_cl_nonrenal * (MAP - 75))
+    cl_nonrenal <- exp(lcl_nonrenal) * abw_q * (1 + cov_mean_arterial_pressure_cl_nonrenal * (MEAN_ARTERIAL_PRESSURE - 75))
     cl <- (cl_renal + cl_nonrenal) * exp(etalcl)
 
     vc <- exp(lvc + etalvc) * abw_v
