@@ -236,9 +236,9 @@ Wallenburg_2022_piperacillin_tazobactam <- function() {
     ffm_male <- 9270 * WT / (6680 + 216 * bmi)
     ffm_female <- 9270 * WT / (8780 + 244 * bmi)
     ffm <- SEXF * ffm_female + (1 - SEXF) * ffm_male
-    allo_cl <- (ffm / 58.2)^cov_ffm_cl
-    allo_q <- (ffm / 58.2)^cov_ffm_q
-    allo_v <- (ffm / 58.2)^cov_ffm_vc
+    allom_cl <- (ffm / 58.2)^cov_ffm_cl
+    allom_q <- (ffm / 58.2)^cov_ffm_q
+    allom_v <- (ffm / 58.2)^cov_ffm_vc
 
     # Renal clearance is linear in measured creatinine clearance (Eq. 1) and
     # carries the occasion-level random effect. Eq. 2 writes tazobactam
@@ -249,15 +249,15 @@ Wallenburg_2022_piperacillin_tazobactam <- function() {
     cl_renal <- cov_crcl_cl_renal * CRCL * exp(etaiov_lcl_renal)
     cl_renal_taz <- cov_crcl_cl_renal_taz * CRCL * exp(etaiov_lcl_renal)
 
-    cl_nonren <- exp(lcl_nonrenal + etalcl_nonrenal) * allo_cl
-    vc <- exp(lvc + etalvc) * allo_v
-    vp <- exp(lvp + etalvp) * allo_v
-    q <- exp(lq) * allo_q
+    cl_nonren <- exp(lcl_nonrenal + etalcl_nonrenal) * allom_cl
+    vc <- exp(lvc + etalvc) * allom_v
+    vp <- exp(lvp + etalvp) * allom_v
+    q <- exp(lq) * allom_q
 
-    cl_nonren_taz <- exp(lcl_nonrenal_taz + etalcl_nonrenal) * allo_cl
-    vc_taz <- exp(lvc_taz + etalvc) * allo_v
-    vp_taz <- exp(lvp_taz + etalvp) * allo_v
-    q_taz <- exp(lq_taz) * allo_q
+    cl_nonren_taz <- exp(lcl_nonrenal_taz + etalcl_nonrenal) * allom_cl
+    vc_taz <- exp(lvc_taz + etalvc) * allom_v
+    vp_taz <- exp(lvp_taz + etalvp) * allom_v
+    q_taz <- exp(lq_taz) * allom_q
 
     cl <- cl_nonren + cl_renal
     cl_taz <- cl_nonren_taz + cl_renal_taz

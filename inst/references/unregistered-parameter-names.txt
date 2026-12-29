@@ -851,7 +851,6 @@ clupt3
 cluri
 clwt
 cmat_la
-cmax
 cmic
 cmilk
 cmrna_min
@@ -1782,11 +1781,6 @@ fat
 fatigue_base2
 fatigue_base3
 faucmic_split
-fb_0
-fb_apc
-fb_npc
-fb_sn38
-fb_sn38g
 fbclint_dam
 fbclint_twiv
 fbclint_twpo
@@ -4457,9 +4451,6 @@ lfactor_assay_correction
 lfadapt_fof
 lfadapt_lzd
 lfaed
-lfb_co
-lfb_hr
-lfb_tpr
 lfbw
 lfc0
 lfc1
@@ -6767,7 +6758,6 @@ moa_gabs
 moa_gsen
 moa_incr
 mon0
-mpc
 mpcad
 mpl_male_delta
 mr_aca
