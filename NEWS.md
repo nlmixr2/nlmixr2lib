@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 2007 terbinafine ([NDA 022071 Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/022071_Terbinafine_Clinpharm_PREA.pdf)) -- children aged 3-12 years with tinea capitis and healthy adult volunteers.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

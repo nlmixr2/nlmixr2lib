@@ -14840,6 +14840,8 @@ navbar:
         href: articles/Xin_2021_teprotumumab.html
       - text: "Teprotumumab proptosis (Xin 2021)"
         href: articles/Xin_2021_teprotumumab.html
+      - text: "Terbinafine (FDA 2007)"
+        href: articles/FDA_2007_terbinafine.html
       - text: "Terbutaline (Miller 2016)"
         href: articles/Miller_2016_gammarus_bioconcentration.html
       - text: "Terfenadine (McAleer 2019)"
@@ -18084,6 +18086,7 @@ articles:
   - articles/FDA_2007_aripiprazole
   - articles/FDA_2007_metoprolol
   - articles/FDA_2007_oxaliplatin
+  - articles/FDA_2007_terbinafine
   - articles/FDA_2007_valsartan
   - articles/FDA_2008_anastrozole
   - articles/FDA_2008_argatroban
