@@ -94,6 +94,22 @@ test_that("checkNamingRegisters detects each defect class it claims to", {
   expect_identical(issues$detail[issues$check == "duplicate-canonical"], "also in DUP.yaml")
 })
 
+test_that("a register with no `type` field is not asked for one", {
+  # The qualifier schema gives choices for `type_qualifier` and has no `type`.
+  # Reading the choices with `$type` partial-matched `type_qualifier`, so every
+  # entry was reported as having no type.
+  tmp <- .registerFixture(
+    list(
+      qualifiers = list(
+        "uptake.yaml" = list(names = "uptake", type_qualifier = "process", role = "r", example_models = .real)
+      )
+    ),
+    model = "x <- lcl_liver_uptake"
+  )
+  issues <- checkNamingRegisters(tmp)
+  expect_identical(issues$check, character(0))
+})
+
 test_that("checkNamingRegisters reads the citations of the preamble and the policy notes", {
   tmp <- .registerFixture(list(compartments = list()), model = "x <- 1")
   dir <- file.path(tmp, "data-raw", "registers", "compartments")
@@ -188,7 +204,7 @@ test_that("the registers of the installed package are read from its data", {
   registers <- nlmixr2lib:::.registersFromPackage()
   expect_identical(
     names(registers),
-    c("covariates", "parameters", "stratum-levels", "compartments", "metabolite-suffixes")
+    c("covariates", "parameters", "stratum-levels", "compartments", "metabolite-suffixes", "qualifiers")
   )
   for (nm in names(registers)) {
     reg <- registers[[nm]]

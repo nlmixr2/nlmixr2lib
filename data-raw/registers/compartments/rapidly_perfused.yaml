@@ -1,0 +1,10 @@
+names:
+- rapidly_perfused
+role: 'The lumped rapidly perfused tissues of a flow-limited PBPK model: the well-perfused
+  organs that the model does not carry individually.'
+example_models:
+- Amice_2021_nicotine_pbpk.R
+- Bigonne_2025_bisphenolA_pbpk.R
+- Boger_2018_inhaled_pbpk.R
+gloss: 'place word: rapidly perfused'
+section: Whole-organ and tissue places

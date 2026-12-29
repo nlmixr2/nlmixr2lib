@@ -1,0 +1,10 @@
+names:
+- inhibition
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: inhibition.'
+example_models:
+- Ballard_2020_nav17_olfaction_rhesus.R
+- Ballard_2021_MK2075_human.R
+- BoivinChampeaux_2026_hepatitisB_qsp.R
+gloss: process word
+section: Processes

@@ -2,6 +2,10 @@
 
 # development version
 
+- Add a qualifier-word register (`data-raw/registers/qualifiers/`, compiled to `qualifierRegister`): the 70 process, direction, pathway, binding-state and sub-place words that follow a quantity or a place in a parameter or state name, each with the slot it fills. Add the 32 shared place words the compartment register lacked (`bone_marrow`, `lymph_node`, `rapidly_perfused`, `bile`, `rbc` and others). A name built from registered words, such as `lcl_liver_influx`, is then read from its words. A test keeps these lists in step with the spelling table `checkModelConventions()` uses.
+
+- `checkNamingRegisters()` no longer asks for a `type` in a register whose schema defines only `type_qualifier`.
+
 - Add Ohashi 2018 serum insulin and C-peptide hepatic/peripheral clearance ([doi:10.1038/s41540-018-0051-6](https://doi.org/10.1038/s41540-018-0051-6)) -- adults with normal glucose tolerance, borderline type, and type 2 diabetes during a consecutive hyperglycemic and hyperinsulinemic-euglycemic clamp.
 
 - Add Park 2018 remifentanil probability of adequate sedation ([doi:10.17245/jdapm.2018.18.5.295](https://doi.org/10.17245/jdapm.2018.18.5.295)) -- ASA I-II adults undergoing maxillary plate removal under dexmedetomidine sedation.

@@ -1,0 +1,9 @@
+names:
+- removal
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: removal.'
+example_models:
+- Cruikshank_2026_estradiol_qsp.R
+- Rikard_2021_wound_angiogenesis_mouse.R
+gloss: process word
+section: Processes

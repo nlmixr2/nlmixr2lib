@@ -1,0 +1,10 @@
+names:
+- absorption
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: absorption.'
+example_models:
+- Dogra_2021_covid19_hamster_qsp.R
+- Doi_2017_nc6004.R
+- Elias_2025_glimepiride_pbpk.R
+gloss: process word
+section: Processes

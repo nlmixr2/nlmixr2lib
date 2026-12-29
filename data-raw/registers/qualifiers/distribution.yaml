@@ -1,0 +1,10 @@
+names:
+- distribution
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: distribution.'
+example_models:
+- Amrite_2008_celecoxib_rat.R
+- Sadeghipour_2020_affibody_mouse.R
+- Wang_2021_atezolizumab_nabpaclitaxel_qsp.R
+gloss: process word
+section: Processes

@@ -1,0 +1,10 @@
+names:
+- resistance
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: resistance.'
+example_models:
+- Aubry_2023_ceftazidime_avibactam_colistin_NARA1182.R
+- Aubry_2025_ceftazidime_avibactam_colistin_inoculumEffect.R
+- Clewe_2018_rifampicin.R
+gloss: process word
+section: Processes

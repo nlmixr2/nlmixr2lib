@@ -100,7 +100,8 @@
     "parameterRegister",
     "stratumLevelRegister",
     "compartmentRegister",
-    "metaboliteSuffixRegister"
+    "metaboliteSuffixRegister",
+    "qualifierRegister"
   )
   out <- lapply(objects, function(nm) {
     reg <- .registerData(nm)
@@ -320,7 +321,9 @@ checkNamingRegisters <- function(root = NULL) {
 
   rows <- lapply(names(registers), function(register) {
     reg <- registers[[register]]
-    choices <- reg$schema$fields$type$choices
+    # `[[`, not `$`: partial matching would read the choices of `type_qualifier`
+    # as the choices of `type` in a register whose schema has no `type` field.
+    choices <- reg$schema$fields[["type"]]$choices
     prose <- setdiff(unlist(lapply(reg$prose, .allMatches, pat = .modelCitationPattern)), onDisk)
     c(
       list(.registerDuplicateRows(reg$entries, register)),

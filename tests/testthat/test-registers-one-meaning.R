@@ -18,6 +18,7 @@
     `stratum-levels` = "stratumLevelRegister",
     compartments = "compartmentRegister",
     `metabolite-suffixes` = "metaboliteSuffixRegister",
+    qualifiers = "qualifierRegister",
     covariates = "covariateRegister"
   )
   owners <- list()

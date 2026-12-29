@@ -1,0 +1,10 @@
+names:
+- formation
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: formation.'
+example_models:
+- Augustin_2023_warfarin_qsp.R
+- Gadkar_2022_pi3kiColitis_qsp.R
+- Lee_2023_patritumab.R
+gloss: process word
+section: Processes

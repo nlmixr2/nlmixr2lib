@@ -1,0 +1,10 @@
+names:
+- vein
+type_qualifier: sub-place
+role: A vein as a place in a flow scheme. The pooled venous blood compartment is `venous`.
+example_models:
+- Ashraf_2018_s_ketamine_ticlopidine.R
+- Chen_2021_neutrophil_qsp.R
+- CherkaouiRbati_2017_midazolam_qsp.R
+gloss: sub-place word
+section: Sub-places

@@ -1,0 +1,14 @@
+names:
+- unbound
+type_qualifier: binding-state
+role: Drug that is not bound to protein or tissue at the named site. Written last, after what
+  it qualifies (`<site>_unbound`).
+source_aliases:
+- alias: free
+  note: '`free` -- retired word for the same thing; write `unbound`.'
+example_models:
+- Almquist_2016_ticagrelor.R
+- Bjornsson_2011_naproxcinod.R
+- Chen_2017_atenolol_rat.R
+gloss: binding-state word
+section: Binding states

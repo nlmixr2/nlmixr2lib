@@ -1,0 +1,13 @@
+names:
+- vascular
+type_qualifier: sub-place
+role: The vascular (blood-containing) sub-space of an organ (`<organ>_vascular`).
+source_aliases:
+- alias: vasc
+  note: '`vasc` -- short spelling; write `vascular`.'
+example_models:
+- Ayyar_2024_givosiran.R
+- Bloomingdale_2021_mab_brain_mpbpk_human.R
+- Campbell_2023_manganese_human_pbpk.R
+gloss: sub-place word
+section: Sub-places

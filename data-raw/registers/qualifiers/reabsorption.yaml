@@ -1,0 +1,10 @@
+names:
+- reabsorption
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: reabsorption.'
+example_models:
+- Felmlee_2010_ghb_rat.R
+- Hallow_2017_renal_bp_qsp.R
+- Iulini_2024_pfhxs_pbpk.R
+gloss: process word
+section: Processes

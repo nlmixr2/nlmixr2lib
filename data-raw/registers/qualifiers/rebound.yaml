@@ -1,0 +1,9 @@
+names:
+- rebound
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: rebound.'
+example_models:
+- Mainou_2026_shiv_rebound_qsp.R
+- Shoji_2017_fosdagrocorat_oc.R
+gloss: process word
+section: Processes

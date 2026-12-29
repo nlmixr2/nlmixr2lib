@@ -1,0 +1,9 @@
+names:
+- synthesis
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: synthesis.'
+example_models:
+- Hallow_2017_renal_bp_qsp.R
+- Yu_2024_endothelin1_qsp.R
+gloss: process word
+section: Processes

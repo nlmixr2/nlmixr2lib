@@ -1,0 +1,10 @@
+names:
+- filtration
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: filtration.'
+example_models:
+- Hallow_2017_renal_bp_qsp.R
+- Inauen_2026_pfos_cattle_pbpk.R
+- Sharma_2023_nitrofurantoin_human_pbpk.R
+gloss: process word
+section: Processes
