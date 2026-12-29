@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Van Den Broek 2023 amoxicillin and ciprofloxacin ([doi:10.1093/jac/dkac401](https://doi.org/10.1093/jac/dkac401)) -- hospitalized, non-critically ill febrile adults on general wards.
+- Add Billat 2023 bisphenol A, AF, F, and S zebrafish eleutheroembryo whole-body PBPK models (`Billat_2023_bisphenolA_zebrafish_pbpk`, `Billat_2023_bisphenolAF_zebrafish_pbpk`, `Billat_2023_bisphenolF_zebrafish_pbpk`, `Billat_2023_bisphenolS_zebrafish_pbpk`; [doi:10.1007/s11356-022-22741-2](https://doi.org/10.1007/s11356-022-22741-2)) -- 12-compartment dynamic diffusion and Arrhenius temperature-scaled organogenesis model in *Danio rerio* eleutheroembryos (0-144 hpf) with pre-hatch chorion barrier and well-wall polymer binding.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -1962,10 +1962,14 @@ navbar:
         href: articles/Sturm_2020_bisphenolA_sheep.html
       - text: "BisphenolA total sheep (Sturm 2020)"
         href: articles/Sturm_2020_bisphenolA_sheep.html
+      - text: "BisphenolA zebrafish pbpk (Billat 2023)"
+        href: articles/Billat_2023_bisphenols_zebrafish_pbpk.html
       - text: "BisphenolAF pbpk (Bigonne 2025)"
         href: articles/Bigonne_2025_bisphenols_pbpk.html
       - text: "BisphenolAF pbpk (Karrer 2018)"
         href: articles/Karrer_2018_bisphenols_pbpk.html
+      - text: "BisphenolAF zebrafish pbpk (Billat 2023)"
+        href: articles/Billat_2023_bisphenols_zebrafish_pbpk.html
       - text: "BisphenolB pbpk (Bigonne 2025)"
         href: articles/Bigonne_2025_bisphenols_pbpk.html
       - text: "BisphenolE pbpk (Bigonne 2025)"
@@ -1974,12 +1978,16 @@ navbar:
         href: articles/Bigonne_2025_bisphenols_pbpk.html
       - text: "BisphenolF pbpk (Karrer 2018)"
         href: articles/Karrer_2018_bisphenols_pbpk.html
+      - text: "BisphenolF zebrafish pbpk (Billat 2023)"
+        href: articles/Billat_2023_bisphenols_zebrafish_pbpk.html
       - text: "BisphenolM pbpk (Bigonne 2025)"
         href: articles/Bigonne_2025_bisphenols_pbpk.html
       - text: "BisphenolS pbpk (Bigonne 2025)"
         href: articles/Bigonne_2025_bisphenols_pbpk.html
       - text: "BisphenolS pbpk (Karrer 2018)"
         href: articles/Karrer_2018_bisphenols_pbpk.html
+      - text: "BisphenolS zebrafish pbpk (Billat 2023)"
+        href: articles/Billat_2023_bisphenols_zebrafish_pbpk.html
       - text: "Bitopertin (Rognas 2025)"
         href: articles/Rognas_2025_bitopertin.html
       - text: "Bivalent mab mpbpk (Spinosa 2026)"
