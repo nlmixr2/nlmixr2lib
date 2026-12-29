@@ -162,14 +162,20 @@ stopifnot(
 
 The paper does not publish individual data. A 200-patient cohort is drawn
 with TBW, eGFR and the first dose per kg from log-normal distributions with
-the Table 1 and Section 2.1 medians and interquartile ranges. Between-subject
-random effects are drawn in base R from the model's own `omega`, so the
-cohort is identical on every rxode2 build, and passed to the typical-value
-model as data columns.
+the Table 1 and Section 2.1 medians and interquartile ranges. The log-normal
+eGFR has a long upper tail, so eGFR values outside 5-180 mL/min/1.73 m^2 are
+rejected and redrawn. Between-subject random effects are drawn in base R from
+the model's own `omega`, so the cohort is identical on every rxode2 build,
+and passed to the typical-value model as data columns.
 
 ```{r cohort}
-lnorm_iqr <- function(n, med, q1, q3) {
-  med * exp(rnorm(n, 0, log(q3 / q1) / (2 * qnorm(0.75))))
+lnorm_iqr <- function(n, med, q1, q3, lo = 0, hi = Inf) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- med * exp(rnorm(2 * n, 0, log(q3 / q1) / (2 * qnorm(0.75))))
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
 }
 draw_eta <- function(n) {
   data.frame(
@@ -184,7 +190,7 @@ n_sub <- 200
 cohort <- data.frame(
   id = seq_len(n_sub),
   WT = lnorm_iqr(n_sub, 76.5, 62.0, 88.5),
-  CRCL = lnorm_iqr(n_sub, 70.0, 41.9, 111.5),
+  CRCL = lnorm_iqr(n_sub, 70.0, 41.9, 111.5, lo = 5, hi = 180),
   dose_kg = lnorm_iqr(n_sub, 27.7, 22.6, 29.9)
 ) |>
   mutate(dose = dose_kg * WT) |>
@@ -267,9 +273,11 @@ stopifnot(
 )
 ```
 
-The centre is reproduced. The simulated 90% interval is wider than the
-Figure 3 band, chiefly because the cohort's dose per kg and covariates are
-drawn from summary statistics rather than taken from the patients.
+The centre is reproduced. The simulated 5th-95th percentile interval is
+`r round(vpc_cmp$simulated[1])`-`r round(vpc_cmp$simulated[3])` mg/L against
+about 41-118 mg/L in Figure 3. The tails are not gated: the virtual cohort's
+doses and covariates are drawn from summary statistics rather than taken from
+the patients, and the NPAG distribution is approximated.
 
 # Replicate Figure 4: the dosing nomogram
 
@@ -350,13 +358,20 @@ nomogram |>
                 "Model (mg/kg)" = sim_mgkg, "Figure 4 (mg/kg)" = paper_mgkg,
                 "Difference (%)" = pct_diff) |>
   knitr::kable(digits = 1, caption = "Nomogram doses against Figure 4.")
-range(nomogram$dose)
-range(nomogram$sim_mgkg)
+dose_range <- range(nomogram$dose)
+mgkg_range <- range(nomogram$sim_mgkg)
 ```
 
 The abstract quotes optimal doses of 1700-4200 mg and 28.4-49.0 mg/kg across
-the nomogram. The gates below assert on the centre and a robust quantile of
-the per-point differences, and on the curve for the median TBW.
+the nomogram; the packaged model gives
+`r round(dose_range[1], -1)`-`r round(dose_range[2], -1)` mg and
+`r round(mgkg_range[1], 1)`-`r round(mgkg_range[2], 1)` mg/kg. The model's
+nomogram runs a median `r round(median(nomogram$pct_diff), 1)`% above Figure 4.
+The 90%-attainment dose is set by the lower tail of the C1h distribution,
+and the discrete NPAG distribution behind Figure 4 is not published, so a
+log-normal that matches only its medians and median absolute deviations is
+not expected to reproduce that tail exactly. The gates below assert on the centre and a robust
+quantile of the per-point differences, and on the curve for the median TBW.
 
 ```{r fig4-gates}
 by_wt <- nomogram |>
@@ -480,7 +495,8 @@ stopifnot(
   is the model's input.
 * **Virtual cohort.** TBW, eGFR and dose per kg are drawn from log-normal
   distributions matched to the published medians and interquartile ranges,
-  independently of one another. The paper's patient-level covariates and
+  independently of one another, with eGFR restricted to 5-180 mL/min/1.73
+  m^2 (the paper gives no range). The paper's patient-level covariates and
   doses are not published.
 * **Digitised values.** The Figure 3 percentiles at the 1 h bin were read
   from the figure by the maintainers, and the three Figure 4 curves were
