@@ -7250,6 +7250,8 @@ navbar:
         href: articles/Pei_2016_iloperidone.html
       - text: "Im depot (Jung 2023)"
         href: articles/Jung_2023_fractal_kinetics.html
+      - text: "Imatinib (Baalbaki 2023)"
+        href: articles/Baalbaki_2023_imatinib.html
       - text: "Imatinib (Chien 2022)"
         href: articles/Chien_2022_imatinib.html
       - text: "Imatinib (Demetri 2009)"
@@ -7300,6 +7302,10 @@ navbar:
         href: articles/Yang_2025_imatinib_external_evaluation.html
       - text: "Imatinib demographic (Widmer 2006)"
         href: articles/Widmer_2006_imatinib.html
+      - text: "Imatinib o2lib auc (Baalbaki 2023)"
+        href: articles/Baalbaki_2023_imatinib.html
+      - text: "Imatinib o2lib ctrough (Baalbaki 2023)"
+        href: articles/Baalbaki_2023_imatinib.html
       - text: "Imatinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Imc002 (Jeong 2025)"
@@ -17138,6 +17144,7 @@ articles:
   - articles/Azechi_2024_tamibarotene_pediatric
   - articles/Aziz_2025_T2DM_egfr
   - articles/Azzariti_2023_fluoroquinolone_timekill
+  - articles/Baalbaki_2023_imatinib
   - articles/Baaz_2023_panitumumab_folfox
   - articles/Baaz_2023_radiation_radiosensitizer_mouse
   - articles/Babaev_2025a_losartan
