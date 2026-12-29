@@ -50,7 +50,7 @@ example_models:
 notes: <free text>
 ```
 
-**Continuous references are read from the equations, not stored.** The reference of a continuous covariate (the 70 in `(WT / 70)^e_wt_cl`) is returned by `covariateReferences(<model>)` in the covariate's input units, one row per effect; do not copy it into `covariateData` (`reference_category` stays `NULL` on a continuous or count entry). A model's `notes` may still state the reference with its source ("Reference 70 kg, Table 2 footnote") -- it must agree with the equation.
+**Continuous references are read from the equations, not stored.** The reference of a continuous covariate (the 70 in `(WT / 70)^cov_wt_cl`) is returned by `covariateReferences(<model>)` in the covariate's input units, one row per effect; do not copy it into `covariateData` (`reference_category` stays `NULL` on a continuous or count entry). A model's `notes` may still state the reference with its source ("Reference 70 kg, Table 2 footnote") -- it must agree with the equation.
 
 `checkModelConventions()` reports an error for an effect whose form it cannot read, unless the entry says why the covariate has no reference: `no_reference = "<why>"` (a physiological input to PBPK organ volumes, an input to an in-model fat-free mass or creatinine clearance, a clock time for a circadian rhythm). A `no_reference` on an entry whose effects are all readable is also an error. A value to use when simulating without the covariate (a PBPK species body weight, an individual lag of 0) goes in `default_value`, a number in the entry's `units`. A `covariateData` entry may carry only `description`, `units`, `type`, `source_name`, `source_alias`, `notes`, `reference_category`, `negative_value`, `no_reference` and `default_value`.
 

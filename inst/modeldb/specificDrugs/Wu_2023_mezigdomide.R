@@ -156,13 +156,13 @@ Wu_2023_mezigdomide <- function() {
 
     # Covariate effects on the log scale (Methods equations for log F, log ka
     # and log Tlag; Figure 3a beta values).
-    e_fed_highfat_fdepot <- 0.234; label("High-fat-meal effect on log F (unitless)")  # Figure 3a, 'beta F,FOOD' = 0.234 (RSE 12.9%)
-    e_form_mezigdomide_b_fdepot <- -0.236; label("Formulation B effect on log F (unitless)")  # Figure 3a, 'beta F,FORMU' = -0.236 (RSE 7.88%)
-    e_conmed_ppi_fdepot <- -1.06; label("PPI effect on log F (unitless)")  # Figure 3a, 'beta F,PPI' = -1.06 (RSE 2.18%)
-    e_fed_highfat_tlag <- 1.11; label("High-fat-meal effect on log Tlag (unitless)")  # Figure 3a, 'beta Tlag,FOOD' = 1.11 (RSE 8.09%)
-    e_fed_highfat_ka <- -1.15; label("High-fat-meal effect on log ka (unitless)")  # Figure 3a, 'beta ka,FOOD' = -1.15 (RSE 17.3%)
-    e_conmed_ppi_forma_ka <- -0.592; label("PPI effect on log ka with formulation A (unitless)")  # Figure 3a, 'beta ka,PPIA' = -0.592 (RSE 32.2%)
-    e_conmed_ppi_formb_ka <- -1.99; label("PPI effect on log ka with formulation B (unitless)")  # Figure 3a, 'beta ka,PPIB' = -1.99 (RSE 9.48%)
+    cov_fed_highfat_fdepot <- 0.234; label("High-fat-meal effect on log F (unitless)")  # Figure 3a, 'beta F,FOOD' = 0.234 (RSE 12.9%)
+    cov_form_mezigdomide_b_fdepot <- -0.236; label("Formulation B effect on log F (unitless)")  # Figure 3a, 'beta F,FORMU' = -0.236 (RSE 7.88%)
+    cov_conmed_ppi_fdepot <- -1.06; label("PPI effect on log F (unitless)")  # Figure 3a, 'beta F,PPI' = -1.06 (RSE 2.18%)
+    cov_fed_highfat_tlag <- 1.11; label("High-fat-meal effect on log Tlag (unitless)")  # Figure 3a, 'beta Tlag,FOOD' = 1.11 (RSE 8.09%)
+    cov_fed_highfat_ka <- -1.15; label("High-fat-meal effect on log ka (unitless)")  # Figure 3a, 'beta ka,FOOD' = -1.15 (RSE 17.3%)
+    cov_conmed_ppi_forma_ka <- -0.592; label("PPI effect on log ka with formulation A (unitless)")  # Figure 3a, 'beta ka,PPIA' = -0.592 (RSE 32.2%)
+    cov_conmed_ppi_formb_ka <- -1.99; label("PPI effect on log ka with formulation B (unitless)")  # Figure 3a, 'beta ka,PPIB' = -1.99 (RSE 9.48%)
 
     # Inter-individual variability. Figure 3a reports standard deviations
     # (omega); variances are omega^2 and the CL-V1 covariance is
@@ -203,11 +203,11 @@ Wu_2023_mezigdomide <- function() {
     ppi_formb <- CONMED_PPI * FORM_MEZIGDOMIDE_B
 
     # Individual parameters (Methods, final-model covariate equations).
-    ka <- exp(lka + e_fed_highfat_ka * FED_HIGHFAT + e_conmed_ppi_forma_ka * ppi_forma +
-      e_conmed_ppi_formb_ka * ppi_formb + iov_ka)
-    tlag <- exp(ltlag + e_fed_highfat_tlag * FED_HIGHFAT + iov_tlag)
-    fdepot <- exp(lfdepot + e_fed_highfat_fdepot * FED_HIGHFAT + e_conmed_ppi_fdepot * CONMED_PPI +
-      e_form_mezigdomide_b_fdepot * FORM_MEZIGDOMIDE_B)
+    ka <- exp(lka + cov_fed_highfat_ka * FED_HIGHFAT + cov_conmed_ppi_forma_ka * ppi_forma +
+      cov_conmed_ppi_formb_ka * ppi_formb + iov_ka)
+    tlag <- exp(ltlag + cov_fed_highfat_tlag * FED_HIGHFAT + iov_tlag)
+    fdepot <- exp(lfdepot + cov_fed_highfat_fdepot * FED_HIGHFAT + cov_conmed_ppi_fdepot * CONMED_PPI +
+      cov_form_mezigdomide_b_fdepot * FORM_MEZIGDOMIDE_B)
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)

@@ -85,7 +85,7 @@ Kim_2025_infliximab_aubourg <- function() {
     lq         <- log(1.992); label("Inter-compartmental clearance (L/day)")            # Data S1 model #1 $THETA6 = 1.992 L/day; Table S2 "1.992"
 
     # Covariate effect
-    e_wt_vc <- 0.22; label("Power exponent of body weight on Vc, WT/60 scaling (unitless)")  # Data S1 model #1 $THETA7 = 0.22
+    cov_wt_vc <- 0.22; label("Power exponent of body weight on Vc, WT/60 scaling (unitless)")  # Data S1 model #1 $THETA7 = 0.22
 
     # Inter-individual variability. The source control stream states
     # "$OMEGA ; Interindividual standard deviation OMEGA = (%CV/100)**2", i.e.
@@ -110,7 +110,7 @@ Kim_2025_infliximab_aubourg <- function() {
     #   Vp (L)     = 4.5
     #   Q  (L/day) = 1.992
     cl <- exp(lcl_female * SEXF + lcl_male * (1 - SEXF) + etalcl)
-    vc <- exp(lvc_female * SEXF + lvc_male * (1 - SEXF) + etalvc) * (WT / 60)^e_wt_vc
+    vc <- exp(lvc_female * SEXF + lvc_male * (1 - SEXF) + etalvc) * (WT / 60)^cov_wt_vc
     vp <- exp(lvp)
     q  <- exp(lq)
 

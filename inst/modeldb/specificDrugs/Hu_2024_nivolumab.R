@@ -220,48 +220,48 @@ Hu_2024_nivolumab <- function() {
     cl_time_hill <- 2.32;        label("HILL - sigmoidicity of the time-on-CL function (unitless)")                            # Hu 2024 Table 4: HILL = 2.32
 
     # Continuous covariate effects (power form (cov / reference)^exponent).
-    e_wt_cl   <- 0.630;  label("Power exponent of baseline body weight on CL, also applied to Q (unitless)") # Hu 2024 Table 4: CL_WTB = 0.630
-    e_egfr_cl <- 0.0982; label("Power exponent of baseline eGFR on CL (unitless)")                           # Hu 2024 Table 4: CL_eGFR = 0.0982
-    e_lbm_vc  <- 0.932;  label("Power exponent of lean body mass on VC, also applied to VP (unitless)")      # Hu 2024 Table 4: VC_LBM = 0.932
+    cov_wt_cl   <- 0.630;  label("Power exponent of baseline body weight on CL, also applied to Q (unitless)") # Hu 2024 Table 4: CL_WTB = 0.630
+    cov_egfr_cl <- 0.0982; label("Power exponent of baseline eGFR on CL (unitless)")                           # Hu 2024 Table 4: CL_eGFR = 0.0982
+    cov_lbm_vc  <- 0.932;  label("Power exponent of lean body mass on VC, also applied to VP (unitless)")      # Hu 2024 Table 4: VC_LBM = 0.932
 
     # Categorical covariate effects on baseline CL (exponential form
     # exp(theta * indicator); all indicators are 0 / 1).
-    e_sexf_cl     <- -0.0998; label("Exponential coefficient of female sex on CL (unitless)")                              # Hu 2024 Table 4: CL_SEX = -0.0998
-    e_ecog_cl     <-  0.166;  label("Exponential coefficient of ECOG performance status > 0 on CL (unitless)")             # Hu 2024 Table 4: CL_PS = 0.166
-    e_black_cl    <-  0.0693; label("Exponential coefficient of Black / African American race on CL (unitless)")           # Hu 2024 Table 4: CL_RAAA = 0.0693 (95% CI spans zero)
-    e_asian_cl    <-  0.00333; label("Exponential coefficient of Asian race on CL (unitless)")                             # Hu 2024 Table 4: CL_RAAS = 0.00333 (RSE 1090%)
-    e_ipi1q3w_cl  <-  0.0973; label("Exponential coefficient of ipilimumab 1 mg/kg q3w coadministration on CL (unitless)") # Hu 2024 Table 4: CL_I1Q3 = 0.0973
-    e_ipi3q3w_cl  <-  0.349;  label("Exponential coefficient of ipilimumab 3 mg/kg q3w coadministration on CL (unitless)") # Hu 2024 Table 4: CL_I3Q3 = 0.349
-    e_bv_cl       <-  0.132;  label("Exponential coefficient of brentuximab vedotin coadministration on CL (unitless)")    # Hu 2024 Table 4: CL_BVCO = 0.132
+    cov_sexf_cl     <- -0.0998; label("Exponential coefficient of female sex on CL (unitless)")                              # Hu 2024 Table 4: CL_SEX = -0.0998
+    cov_ecog_cl     <-  0.166;  label("Exponential coefficient of ECOG performance status > 0 on CL (unitless)")             # Hu 2024 Table 4: CL_PS = 0.166
+    cov_black_cl    <-  0.0693; label("Exponential coefficient of Black / African American race on CL (unitless)")           # Hu 2024 Table 4: CL_RAAA = 0.0693 (95% CI spans zero)
+    cov_asian_cl    <-  0.00333; label("Exponential coefficient of Asian race on CL (unitless)")                             # Hu 2024 Table 4: CL_RAAS = 0.00333 (RSE 1090%)
+    cov_ipi1q3w_cl  <-  0.0973; label("Exponential coefficient of ipilimumab 1 mg/kg q3w coadministration on CL (unitless)") # Hu 2024 Table 4: CL_I1Q3 = 0.0973
+    cov_ipi3q3w_cl  <-  0.349;  label("Exponential coefficient of ipilimumab 3 mg/kg q3w coadministration on CL (unitless)") # Hu 2024 Table 4: CL_I3Q3 = 0.349
+    cov_bv_cl       <-  0.132;  label("Exponential coefficient of brentuximab vedotin coadministration on CL (unitless)")    # Hu 2024 Table 4: CL_BVCO = 0.132
 
     # Patient-population (tumor type x age band) effects on baseline CL,
     # relative to the adult melanoma reference (Hu 2024 Results, CL0TV
     # equation; Appendix File S2 assigns each term by POPN and the AGE
     # bands <= 11 and 12-17 years).
-    e_hl_cl      <- -0.382; label("Exponential coefficient of adult lymphoma on CL (unitless)")                          # Hu 2024 Table 4: CL_HL = -0.382
-    e_gbm_cl     <- -0.578; label("Exponential coefficient of adult CNS tumor (glioblastoma) on CL (unitless)")          # Hu 2024 Table 4: CL_GBM = -0.578
-    e_oth_cl     <-  0.00699; label("Exponential coefficient of adult other solid tumors on CL (unitless)")              # Hu 2024 Table 4: CL_OTH = 0.00699 (RSE 529%)
-    e_pedst_cl   <- -0.580; label("Exponential coefficient of young pediatric (< 12 y) solid tumors on CL (unitless)")   # Hu 2024 Table 4: CL_PEDST = -0.580
-    e_adost_cl   <- -0.223; label("Exponential coefficient of adolescent (12-17 y) solid tumors on CL (unitless)")       # Hu 2024 Table 4: CL_ADOST = -0.223
-    e_pedhl_cl   <- -0.411; label("Exponential coefficient of pediatric (< 18 y) lymphoma on CL (unitless)")             # Hu 2024 Table 4: CL_PEDHL = -0.411
-    e_pedcnst_cl <- -0.801; label("Exponential coefficient of pediatric (< 18 y) CNS tumors on CL (unitless)")           # Hu 2024 Table 4: CL_PEDCNST = -0.801
+    cov_hl_cl      <- -0.382; label("Exponential coefficient of adult lymphoma on CL (unitless)")                          # Hu 2024 Table 4: CL_HL = -0.382
+    cov_gbm_cl     <- -0.578; label("Exponential coefficient of adult CNS tumor (glioblastoma) on CL (unitless)")          # Hu 2024 Table 4: CL_GBM = -0.578
+    cov_oth_cl     <-  0.00699; label("Exponential coefficient of adult other solid tumors on CL (unitless)")              # Hu 2024 Table 4: CL_OTH = 0.00699 (RSE 529%)
+    cov_pedst_cl   <- -0.580; label("Exponential coefficient of young pediatric (< 12 y) solid tumors on CL (unitless)")   # Hu 2024 Table 4: CL_PEDST = -0.580
+    cov_adost_cl   <- -0.223; label("Exponential coefficient of adolescent (12-17 y) solid tumors on CL (unitless)")       # Hu 2024 Table 4: CL_ADOST = -0.223
+    cov_pedhl_cl   <- -0.411; label("Exponential coefficient of pediatric (< 18 y) lymphoma on CL (unitless)")             # Hu 2024 Table 4: CL_PEDHL = -0.411
+    cov_pedcnst_cl <- -0.801; label("Exponential coefficient of pediatric (< 18 y) CNS tumors on CL (unitless)")           # Hu 2024 Table 4: CL_PEDCNST = -0.801
 
     # Categorical covariate effects on VC (exponential form). The age-band
     # effects on VC apply to every tumor type (Appendix File S2 gates them on
     # AGE alone).
-    e_sexf_vc <-  0.0195; label("Exponential coefficient of female sex on VC (unitless)")                       # Hu 2024 Table 4: VC_SEX = 0.0195 (RSE 95.5%)
-    e_ped_vc  <- -0.277;  label("Exponential coefficient of young pediatric age (< 12 y) on VC (unitless)")     # Hu 2024 Table 4: VC_PED = -0.277
-    e_ado_vc  <- -0.273;  label("Exponential coefficient of adolescent age (12-17 y) on VC (unitless)")         # Hu 2024 Table 4: VC_ADO = -0.273
+    cov_sexf_vc <-  0.0195; label("Exponential coefficient of female sex on VC (unitless)")                       # Hu 2024 Table 4: VC_SEX = 0.0195 (RSE 95.5%)
+    cov_ped_vc  <- -0.277;  label("Exponential coefficient of young pediatric age (< 12 y) on VC (unitless)")     # Hu 2024 Table 4: VC_PED = -0.277
+    cov_ado_vc  <- -0.273;  label("Exponential coefficient of adolescent age (12-17 y) on VC (unitless)")         # Hu 2024 Table 4: VC_ADO = -0.273
 
     # Additive covariate effects on Emax (Hu 2024 Results, EMAX_i equation).
     # Pediatric solid-tumor and pediatric lymphoma Emax offsets were assumed
     # equal to adult melanoma and fixed at zero (Methods; Appendix File S2
     # THETA(38) and THETA(39) = 0 FIX), so no term appears for them here.
-    e_ecog_cl_time_max    <- -0.157; label("Additive effect of ECOG performance status > 0 on Emax (unitless)")      # Hu 2024 Table 4: EMAX_PS = -0.157
-    e_ipico_cl_time_max   <- -0.124; label("Additive effect of any ipilimumab coadministration on Emax (unitless)")  # Hu 2024 Table 4: EMAX_IPICO = -0.124
-    e_hl_cl_time_max      <-  0.132; label("Additive effect of adult lymphoma on Emax (unitless)")                   # Hu 2024 Table 4: EMAX_HL = 0.132
-    e_oth_cl_time_max     <-  0.118; label("Additive effect of adult other solid tumors on Emax (unitless)")         # Hu 2024 Table 4: EMAX_OTH = 0.118
-    e_pedcnst_cl_time_max <-  0.696; label("Additive effect of pediatric (< 18 y) CNS tumors on Emax (unitless)")    # Hu 2024 Table 4: EMAX_PEDCNST = 0.696
+    cov_ecog_cl_time_max    <- -0.157; label("Additive effect of ECOG performance status > 0 on Emax (unitless)")      # Hu 2024 Table 4: EMAX_PS = -0.157
+    cov_ipico_cl_time_max   <- -0.124; label("Additive effect of any ipilimumab coadministration on Emax (unitless)")  # Hu 2024 Table 4: EMAX_IPICO = -0.124
+    cov_hl_cl_time_max      <-  0.132; label("Additive effect of adult lymphoma on Emax (unitless)")                   # Hu 2024 Table 4: EMAX_HL = 0.132
+    cov_oth_cl_time_max     <-  0.118; label("Additive effect of adult other solid tumors on Emax (unitless)")         # Hu 2024 Table 4: EMAX_OTH = 0.118
+    cov_pedcnst_cl_time_max <-  0.696; label("Additive effect of pediatric (< 18 y) CNS tumors on Emax (unitless)")    # Hu 2024 Table 4: EMAX_PEDCNST = 0.696
 
     # Inter-individual variability. CL and VC form a log-normal 2x2 block.
     # Q and VP form a second 2x2 block declared "$OMEGA BLOCK(2) SAME" in the
@@ -295,38 +295,38 @@ Hu_2024_nivolumab <- function() {
     # solid-tumor effect is split at 12 years while the pediatric lymphoma and
     # pediatric CNS-tumor effects pool the whole < 18-year range.
     cl_pop <-
-      e_hl_cl      * TUMTP_LYMPH    * adult +
-      e_gbm_cl     * TUMTP_CNS_PRIM * adult +
-      e_oth_cl     * TUMTP_OTHER    * adult +
-      e_pedst_cl   * TUMTP_OTHER    * ped +
-      e_adost_cl   * TUMTP_OTHER    * ado +
-      e_pedhl_cl   * TUMTP_LYMPH    * child +
-      e_pedcnst_cl * TUMTP_CNS_PRIM * child
+      cov_hl_cl      * TUMTP_LYMPH    * adult +
+      cov_gbm_cl     * TUMTP_CNS_PRIM * adult +
+      cov_oth_cl     * TUMTP_OTHER    * adult +
+      cov_pedst_cl   * TUMTP_OTHER    * ped +
+      cov_adost_cl   * TUMTP_OTHER    * ado +
+      cov_pedhl_cl   * TUMTP_LYMPH    * child +
+      cov_pedcnst_cl * TUMTP_CNS_PRIM * child
 
     # 2. Individual parameters.
     cl0 <- exp(lcl + etalcl) *
-      (WT   / 75)^e_wt_cl *
-      (CRCL / 90)^e_egfr_cl *
-      exp(e_sexf_cl    * SEXF) *
-      exp(e_ecog_cl    * ECOG_GE1) *
-      exp(e_black_cl   * RACE_BLACK) *
-      exp(e_asian_cl   * RACE_ASIAN) *
-      exp(e_ipi1q3w_cl * CONMED_IPI_1Q3W) *
-      exp(e_ipi3q3w_cl * CONMED_IPI_3Q3W) *
-      exp(e_bv_cl      * CONMED_BRENTUXIMAB) *
+      (WT   / 75)^cov_wt_cl *
+      (CRCL / 90)^cov_egfr_cl *
+      exp(cov_sexf_cl    * SEXF) *
+      exp(cov_ecog_cl    * ECOG_GE1) *
+      exp(cov_black_cl   * RACE_BLACK) *
+      exp(cov_asian_cl   * RACE_ASIAN) *
+      exp(cov_ipi1q3w_cl * CONMED_IPI_1Q3W) *
+      exp(cov_ipi3q3w_cl * CONMED_IPI_3Q3W) *
+      exp(cov_bv_cl      * CONMED_BRENTUXIMAB) *
       exp(cl_pop)
 
     vc <- exp(lvc + etalvc) *
-      (LBM / 55)^e_lbm_vc *
-      exp(e_sexf_vc * SEXF) *
-      exp(e_ped_vc  * ped) *
-      exp(e_ado_vc  * ado)
+      (LBM / 55)^cov_lbm_vc *
+      exp(cov_sexf_vc * SEXF) *
+      exp(cov_ped_vc  * ped) *
+      exp(cov_ado_vc  * ado)
 
     # Q inherits the body-weight exponent of CL and VP the lean-body-mass
     # exponent of VC (Hu 2024 Figure 1 caption: "estimates of which were fixed
     # to be similar to those of CL and VC, respectively").
-    q  <- exp(lq  + etalq)  * (WT  / 75)^e_wt_cl
-    vp <- exp(lvp + etalvp) * (LBM / 55)^e_lbm_vc
+    q  <- exp(lq  + etalq)  * (WT  / 75)^cov_wt_cl
+    vp <- exp(lvp + etalvp) * (LBM / 55)^cov_lbm_vc
 
     # 3. Time-varying clearance. Adult CNS-tumor (glioblastoma) subjects have
     # stationary CL: the source control stream zeroes the whole Emax term,
@@ -336,11 +336,11 @@ Hu_2024_nivolumab <- function() {
 
     cl_time_max_i <- (1 - emax_stationary) *
       (cl_time_max +
-         e_ecog_cl_time_max    * ECOG_GE1 +
-         e_ipico_cl_time_max   * CONMED_IPI_ANY +
-         e_hl_cl_time_max      * TUMTP_LYMPH    * adult +
-         e_oth_cl_time_max     * TUMTP_OTHER    * adult +
-         e_pedcnst_cl_time_max * TUMTP_CNS_PRIM * child +
+         cov_ecog_cl_time_max    * ECOG_GE1 +
+         cov_ipico_cl_time_max   * CONMED_IPI_ANY +
+         cov_hl_cl_time_max      * TUMTP_LYMPH    * adult +
+         cov_oth_cl_time_max     * TUMTP_OTHER    * adult +
+         cov_pedcnst_cl_time_max * TUMTP_CNS_PRIM * child +
          etacl_time_max)
 
     cl_t50       <- exp(lcl_t50)

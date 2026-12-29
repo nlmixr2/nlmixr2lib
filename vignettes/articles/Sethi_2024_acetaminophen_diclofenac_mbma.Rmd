@@ -123,11 +123,11 @@ source_trace <- tibble::tribble(
   "64.7 (fixed)",
   "Figure 2 caption: 'assuming a typical placebo response (64.7 mg)'",
 
-  "e_acetaminophen_e0 (mg)",
+  "cov_acetaminophen_e0 (mg)",
   "-18.93",
   "Table 3 e.ace = -18.9 [-31.4, -6.43], RSE 29%; Supplementary Table S5 prints the same quantity as -18.93 (-29.47, -8.33)",
 
-  "e_diclofenac_e0 (mg)",
+  "cov_diclofenac_e0 (mg)",
   "-28.41",
   "Table 3 e.dic = -28.4 [-40.7, -16.2], RSE 19%; Supplementary Table S5 prints the same quantity as -28.41 (-39.15, -17.68)",
 

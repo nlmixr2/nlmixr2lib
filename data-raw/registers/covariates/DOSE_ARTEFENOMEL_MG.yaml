@@ -28,7 +28,7 @@ example_models:
 - AbdRahman_2024_artefenomel_piperaquine.R
 - Andrews_2021_artefenomel.R
 - Andrews_2021_artefenomel_fullstudy.R
-notes: 'Reference: enters as `(DOSE_ARTEFENOMEL_MG / 500)^e_dose_cl` with reference
+notes: 'Reference: enters as `(DOSE_ARTEFENOMEL_MG / 500)^cov_dose_cl` with reference
   dose 500 mg (the highest study dose, at which the typical CL/F of 40.9 L/h is reported).
   Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings: `DOSE_CIPARGAMIN_MG`,
   `DOSE_CABAMIQUINE_MG`). Populate this column and the dose-record `amt` with the

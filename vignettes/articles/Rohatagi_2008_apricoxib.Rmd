@@ -119,9 +119,9 @@ comment naming its source location. The table below collects them.
 | `lvc`, `lvp`, `lq` | log(166), log(483), log(75) | Kastrissios 2006 Table IV (Vc/F, Vp/F, Q/F) |
 | `lcl`, `lcl_highdose` | log(34.1), log(19.5) | Kastrissios 2006 Table IV (CL/F, 2-200 mg and 400-800 mg rows) |
 | `lka`, `ltlag`, `led50` | log(0.542), log(0.236), log(221) | Kastrissios 2006 Table IV (KA, TLAG, D50 for F) |
-| `e_evening_fdepot`, `e_sexf_cl` | 0.351, 0.325 | Kastrissios 2006 Table IV (KFrel-PM Dose, KCL/F-SEX) |
-| `e_cyp2d6_pmim_cl`, `e_cyp2c9_rh_cl` | -1.01, -0.163 | Kastrissios 2006 Table IV (KCL/F-CYP2D6, KCL/F-CYP2C9) |
-| `e_wt_vc` | 0.831 | Kastrissios 2006 Table IV (KVc/F-WT), equation 8 reference 73.3 kg |
+| `cov_evening_fdepot`, `cov_sexf_cl` | 0.351, 0.325 | Kastrissios 2006 Table IV (KFrel-PM Dose, KCL/F-SEX) |
+| `cov_cyp2d6_pmim_cl`, `cov_cyp2c9_rh_cl` | -1.01, -0.163 | Kastrissios 2006 Table IV (KCL/F-CYP2D6, KCL/F-CYP2C9) |
+| `cov_wt_vc` | 0.831 | Kastrissios 2006 Table IV (KVc/F-WT), equation 8 reference 73.3 kg |
 | PK `eta`s | 0.127 / 0.234 / 0.229 / 0.125 / 0.052 / 0.002 | Kastrissios 2006 Table IV omega^2 rows |
 | `propSd` | sqrt(0.069) | Kastrissios 2006 Table IV sigma^2 = 0.069 |
 
@@ -740,8 +740,8 @@ claims <- tibble::tribble(
 
   "Male typical CL/F, 2-200 mg",
   "Methods (PK layer)", "47.2 L/h",
-  sprintf("%.1f L/h", exp(theta[["lcl"]] + theta[["e_sexf_cl"]])),
-  abs(exp(theta[["lcl"]] + theta[["e_sexf_cl"]]) - 47.2) < 0.3, FALSE,
+  sprintf("%.1f L/h", exp(theta[["lcl"]] + theta[["cov_sexf_cl"]])),
+  abs(exp(theta[["lcl"]] + theta[["cov_sexf_cl"]]) - 47.2) < 0.3, FALSE,
 
   "CL/F reduction above 200 mg",
   "Methods (PK layer)", "43%",
@@ -750,18 +750,18 @@ claims <- tibble::tribble(
 
   "CL/F reduction, CYP2D6 poor/intermediate",
   "Methods (PK layer)", "64%",
-  sprintf("%.1f%%", 100 * (1 - exp(theta[["e_cyp2d6_pmim_cl"]]))),
-  abs((1 - exp(theta[["e_cyp2d6_pmim_cl"]])) - 0.64) < 0.02, FALSE,
+  sprintf("%.1f%%", 100 * (1 - exp(theta[["cov_cyp2d6_pmim_cl"]]))),
+  abs((1 - exp(theta[["cov_cyp2d6_pmim_cl"]])) - 0.64) < 0.02, FALSE,
 
   "CL/F reduction, CYP2C9 reduced hydroxylator",
   "Methods (PK layer)", "15%",
-  sprintf("%.1f%%", 100 * (1 - exp(theta[["e_cyp2c9_rh_cl"]]))),
-  abs((1 - exp(theta[["e_cyp2c9_rh_cl"]])) - 0.15) < 0.01, FALSE,
+  sprintf("%.1f%%", 100 * (1 - exp(theta[["cov_cyp2c9_rh_cl"]]))),
+  abs((1 - exp(theta[["cov_cyp2c9_rh_cl"]])) - 0.15) < 0.01, FALSE,
 
   "Bioavailability increase for a night-time dose",
   "Methods (PK layer)", "42%",
-  sprintf("%.1f%%", 100 * (exp(theta[["e_evening_fdepot"]]) - 1)),
-  abs((exp(theta[["e_evening_fdepot"]]) - 1) - 0.42) < 0.01, FALSE,
+  sprintf("%.1f%%", 100 * (exp(theta[["cov_evening_fdepot"]]) - 1)),
+  abs((exp(theta[["cov_evening_fdepot"]]) - 1) - 0.42) < 0.01, FALSE,
 
   # Frel at the published 221 mg dose, using the D50 actually stored in ini().
   "Relative bioavailability at a 221 mg dose",
@@ -777,8 +777,8 @@ claims <- tibble::tribble(
 
   "Vc/F increase per 10% weight increase",
   "Methods (PK layer)", "about 8%",
-  sprintf("%.1f%%", 100 * (1.10^theta[["e_wt_vc"]] - 1)),
-  abs((1.10^theta[["e_wt_vc"]] - 1) - 0.08) < 0.01, FALSE,
+  sprintf("%.1f%%", 100 * (1.10^theta[["cov_wt_vc"]] - 1)),
+  abs((1.10^theta[["cov_wt_vc"]] - 1) - 0.08) < 0.01, FALSE,
 
   # Realised 79.1 / 81.6 / 77.6 ng/mL at 1 / 2 / 8 solver threads, i.e. 9 to 11
   # percent below the published 87. The 30 percent bound sits well outside that

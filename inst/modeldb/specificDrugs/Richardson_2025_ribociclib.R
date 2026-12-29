@@ -50,7 +50,7 @@ Richardson_2025_ribociclib <- function() {
       reference_category = NULL,
       notes = paste(
         "Enters as a power model on CL, Vp and Q, normalised to a reference",
-        "dose: P = TVP * (DOSE / 600)^e_dose_P. The authors' NONMEM data set",
+        "dose: P = TVP * (DOSE / 600)^cov_dose_P. The authors' NONMEM data set",
         "carried DOSE and a separate DOSEREF column and the model term was",
         "MU(P) = LOG(TVP) + LOG(DOSE/DOSEREF) * THETA(cov_P) (template.txt and",
         "FinalControlFile.mod in the Code Availability repository). The numeric",
@@ -59,7 +59,7 @@ Richardson_2025_ribociclib <- function() {
         "the therapeutic ribociclib dose) is used here as the reference so that",
         "the tabulated typical values apply at 600 mg. See the validation",
         "vignette Assumptions and deviations section - a different reference",
-        "dose D rescales each affected typical value by (600 / D)^e_dose_P and",
+        "dose D rescales each affected typical value by (600 / D)^cov_dose_P and",
         "leaves the shape of the dose dependence unchanged.",
         sep = " "
       ),
@@ -104,9 +104,9 @@ Richardson_2025_ribociclib <- function() {
     # Dose effects: power model on (DOSE / 600). Taken from the published
     # NONMEM output, which carries one more significant figure than the
     # rounded values (-0.49, -0.61, -0.75) in Supplementary Table 2.
-    e_dose_cl <- -0.493 ; label("Power exponent on (DOSE / 600) for CL (unitless)")  # FinalResultFile.lst THETA3 = -4.93E-01; Suppl Table 2 -0.49
-    e_dose_vp <- -0.606 ; label("Power exponent on (DOSE / 600) for Vp (unitless)")  # FinalResultFile.lst THETA9 = -6.06E-01; Suppl Table 2 -0.61
-    e_dose_q  <- -0.747 ; label("Power exponent on (DOSE / 600) for Q (unitless)")   # FinalResultFile.lst THETA10 = -7.47E-01; Suppl Table 2 -0.75
+    cov_dose_cl <- -0.493 ; label("Power exponent on (DOSE / 600) for CL (unitless)")  # FinalResultFile.lst THETA3 = -4.93E-01; Suppl Table 2 -0.49
+    cov_dose_vp <- -0.606 ; label("Power exponent on (DOSE / 600) for Vp (unitless)")  # FinalResultFile.lst THETA9 = -6.06E-01; Suppl Table 2 -0.61
+    cov_dose_q  <- -0.747 ; label("Power exponent on (DOSE / 600) for Q (unitless)")   # FinalResultFile.lst THETA10 = -7.47E-01; Suppl Table 2 -0.75
 
     # IIV -- diagonal log-normal variances, taken directly from the OMEGA
     # matrix of the published NONMEM output. Supplementary Table 2 reports
@@ -130,10 +130,10 @@ Richardson_2025_ribociclib <- function() {
     # Individual parameters. The dose effect is a power model on the dose
     # normalised to the 600 mg reference dose, equivalent to the authors'
     # MU(P) = LOG(TVP) + LOG(DOSE/DOSEREF) * THETA(cov_P).
-    cl <- exp(lcl + etalcl) * (DOSE / 600)^e_dose_cl
+    cl <- exp(lcl + etalcl) * (DOSE / 600)^cov_dose_cl
     vc <- exp(lvc + etalvc)
-    vp <- exp(lvp + etalvp) * (DOSE / 600)^e_dose_vp
-    q  <- exp(lq  + etalq)  * (DOSE / 600)^e_dose_q
+    vp <- exp(lvp + etalvp) * (DOSE / 600)^cov_dose_vp
+    q  <- exp(lq  + etalq)  * (DOSE / 600)^cov_dose_q
 
     tlag <- exp(ltlag + etaltlag)
     d1   <- exp(ld1   + etald1)

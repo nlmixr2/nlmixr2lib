@@ -118,17 +118,17 @@ LiricRajlic_2024_mRNA6231 <- function() {
     # Fixed body-weight exponents, reference 2.5 kg (Table 2, equations 7-11;
     # text 'Extrapolation to humans': exponents fixed at 0.85, 0.65, 1 and
     # -0.25).
-    e_wt_ka <- fixed(-0.25)
+    cov_wt_ka <- fixed(-0.25)
     label("Allometric exponent of body weight on ka (unitless)") # Table 2, equation 7
-    e_wt_cl_transit <- fixed(0.65)
+    cov_wt_cl_transit <- fixed(0.65)
     label("Allometric exponent of body weight on CLt (unitless)") # Table 2, equation 9
-    e_wt_v_transit <- fixed(1.00)
+    cov_wt_v_transit <- fixed(1.00)
     label("Allometric exponent of body weight on Vt (unitless)") # Table 2, equation 10
-    e_wt_vc <- fixed(1.00)
+    cov_wt_vc <- fixed(1.00)
     label("Allometric exponent of body weight on V (unitless)") # Table 2, equation 10
-    e_wt_cl <- fixed(0.85)
+    cov_wt_cl <- fixed(0.85)
     label("Allometric exponent of body weight on CLIL2 (unitless)") # Table 2, equation 8
-    e_wt_ksyn <- fixed(-0.25)
+    cov_wt_ksyn <- fixed(-0.25)
     label("Allometric exponent of body weight on IL2kp (unitless)") # Table 2, equation 11
 
     # ------------------------------------------------- Interindividual ------
@@ -149,12 +149,12 @@ LiricRajlic_2024_mRNA6231 <- function() {
   model({
     # 1. Allometric body-weight scaling, reference 2.5 kg (Table 2, eqs. 7-11)
     wtr <- WT / 2.5
-    ka <- exp(lka) * wtr^e_wt_ka
-    cl_transit <- exp(lcl_transit) * wtr^e_wt_cl_transit
-    v_transit <- exp(lv_transit) * wtr^e_wt_v_transit
-    vc <- exp(lvc) * wtr^e_wt_vc
-    cl <- exp(lcl + etalcl) * wtr^e_wt_cl
-    ksyn <- exp(lksyn + etalksyn) * wtr^e_wt_ksyn
+    ka <- exp(lka) * wtr^cov_wt_ka
+    cl_transit <- exp(lcl_transit) * wtr^cov_wt_cl_transit
+    v_transit <- exp(lv_transit) * wtr^cov_wt_v_transit
+    vc <- exp(lvc) * wtr^cov_wt_vc
+    cl <- exp(lcl + etalcl) * wtr^cov_wt_cl
+    ksyn <- exp(lksyn + etalksyn) * wtr^cov_wt_ksyn
 
     # 2. Weight-independent individual parameters
     km_syn <- exp(lkm_syn)

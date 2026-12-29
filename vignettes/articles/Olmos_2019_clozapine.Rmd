@@ -83,8 +83,8 @@ collects them in one place.
 | `lcl_norcloz` | `log(53.6)` | Table 2, row 3 / "Norclozapine apparent elimination clearance", 53.6 (RSE 6%) |
 | `lvc` | `log(750)`, fixed | Methods 2.3, apparent V/F of clozapine at 70 kg, from Golden and Honigfeld [30] |
 | `lvc_norcloz` | `log(1860)`, fixed | Methods 2.3, apparent V/F of norclozapine at 70 kg, from Golden and Honigfeld [30] |
-| `e_wt_cl`, `e_wt_cl_norcloz` | `0.75`, fixed | Methods Eq. (2), `CLapi = CLap * (BWi/70)^0.75`, "fixing this value to the allometric standard of 0.75" |
-| `e_wt_vc`, `e_wt_vc_norcloz` | `1`, fixed | Methods Eq. (1), `Vi = V * (BWi/70)`, "a proportional centered model" |
+| `cov_wt_cl`, `cov_wt_cl_norcloz` | `0.75`, fixed | Methods Eq. (2), `CLapi = CLap * (BWi/70)^0.75`, "fixing this value to the allometric standard of 0.75" |
+| `cov_wt_vc`, `cov_wt_vc_norcloz` | `1`, fixed | Methods Eq. (1), `Vi = V * (BWi/70)`, "a proportional centered model" |
 | `lfdepot_leponex` | `log(1)`, fixed | Methods 2.3: "F was fixed to 1 for Leponex" |
 | `lfdepot_luverina` | `log(0.892)` | Table 2, "F Luverina" / relative bioavailability of Luverina vs Leponex, 0.892 (RSE 6%) |
 | `etalcl` | `0.171841` | Table 2, "BSV CLap CZP (%)" = 43.3; `omega^2 = log(1 + 0.433^2)` |

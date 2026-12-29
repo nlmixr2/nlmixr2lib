@@ -105,7 +105,7 @@ Every `ini()` value carries an in-file comment in
 | `lcl_cpq` | log(1.50) L/h at 70 kg | Table 2, CLCPQ |
 | `age50_fdepot` | 4.27 years | Table 2, F50; Results |
 | `lq_liver` | fixed log(49.5) L/h at 70 kg | Methods |
-| `e_wt_cl`, `e_wt_vc` | fixed 0.75, 1 | Methods; Table 2 footnote |
+| `cov_wt_cl`, `cov_wt_vc` | fixed 0.75, 1 | Methods; Table 2 footnote |
 | `etalvc` | log(1 + 0.829^2) | Table 2, VPQ IIV 82.9% |
 | `etalclint_hepatic_mao` | log(1 + 0.653^2) | Table 2, CLint,MAO IIV 65.3% |
 | `propSd`, `addSd` | 0.327, fixed 2 ng/mL | Table 2, residual error PQ |

@@ -69,8 +69,8 @@ str(readModelDb("FDA_2008_tipranavir")()$population)
 | `lka` | log(0.76) 1/h | Table 13 'Ka (theta1)' = 0.76 (SE 12.0%) |
 | `lcl` | log(1.25) L/h | Table 13 'CL (theta2)' = 1.25 (SE 4.7%) |
 | `lvc` | log(13.0) L | Table 13 'V (theta3)' printed 1.30 (SE 10.5%); encoded x10, see Assumptions |
-| `e_wt_cl` | 0.83 | Table 13 '(WTkg/70)^theta4' = 0.83 (SE 6.1%) |
-| `e_wt_vc` | 0.88 | Table 13 '(WTkg/70)^theta5' = 0.88 (SE 10.4%) |
+| `cov_wt_cl` | 0.83 | Table 13 '(WTkg/70)^theta4' = 0.83 (SE 6.1%) |
+| `cov_wt_vc` | 0.88 | Table 13 '(WTkg/70)^theta5' = 0.88 (SE 10.4%) |
 | Reference weight | 70 kg | Review p. 58, 'normalized by the reference weight of 70 kg' |
 | IIV on ka | none | Table 13 'Omega_ka' = 0 (fixed) |
 | `etalcl` | 0.35 (variance) | Table 13 'Omega_CL' = 0.35 (SE 15.3%) |

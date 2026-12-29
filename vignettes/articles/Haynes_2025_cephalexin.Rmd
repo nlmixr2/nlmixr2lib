@@ -87,10 +87,10 @@ of the same work is **not** the source.
 | `lka` (Ka) | 1.32 1/h (RSE 21.2%, CI 0.88-1.97) | Table 2, "Absorption rate constant (Ka, 1/h)" |
 | `lvc` (Vd/F) | 30.63 L/70 kg (RSE 5.64%, CI 27.43-34.20) | Table 2, "Apparent volume of distribution (Vd/F, L/70kg)" |
 | `lcl` (CL/F) | 6.33 L/h/70 kg (RSE 4.49%, CI 5.80-6.91) | Table 2, "Apparent clearance (Cl/F, L/h/70kg)" |
-| `e_pna_ka` | 0.92 (RSE 33.0%, CI 0.32-1.52) | Table 2, "beta PNA_Ka" |
-| `e_page_cl` | 2.92 (RSE 19.7%, CI 1.79-4.05) | Table 2, "beta PMA_CL" |
-| `e_wt_cl` | 0.75, fixed | Table 2 "beta WT_CL" (no RSE); Results "exponent fixed to 0.75" |
-| `e_wt_vc` | 1.00, fixed | Table 2 "beta WT_V" (no RSE); Results "linear scaling ... exponent fixed to 1.0" |
+| `cov_pna_ka` | 0.92 (RSE 33.0%, CI 0.32-1.52) | Table 2, "beta PNA_Ka" |
+| `cov_page_cl` | 2.92 (RSE 19.7%, CI 1.79-4.05) | Table 2, "beta PMA_CL" |
+| `cov_wt_cl` | 0.75, fixed | Table 2 "beta WT_CL" (no RSE); Results "exponent fixed to 0.75" |
+| `cov_wt_vc` | 1.00, fixed | Table 2 "beta WT_V" (no RSE); Results "linear scaling ... exponent fixed to 1.0" |
 | `etaltlag` | SD 0.74 -> var 0.5476 (RSE 20.9%, CI 0.50-1.10) | Table 2, "IIV for Tlag" |
 | `etalka` | SD 0.63 -> var 0.3969 (RSE 24.2%, CI 0.40-0.99) | Table 2, "IIV for Ka" |
 | `etalcl` | SD 0.20 -> var 0.04 (RSE 18.5%, CI 0.14-0.29) | Table 2, "IIV for Cl/F" |

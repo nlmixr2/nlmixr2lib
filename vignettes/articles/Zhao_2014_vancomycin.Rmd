@@ -54,9 +54,9 @@ place for review.
 |----------------------|----------------------|-------------------------------------------------------|
 | `lvc` (V)            | 119 L                | Table 3, row "theta1"                                 |
 | `lcl` (CL)           | 4.37 L/h             | Table 3, row "theta3"                                 |
-| `e_wt_vc`            | 0.838                | Table 3, row "theta2"                                 |
-| `e_wt_cl`            | 0.677                | Table 3, row "theta4"                                 |
-| `e_crcl_cl`          | 1.03                 | Table 3, row "theta5" (RF factor)                     |
+| `cov_wt_vc`            | 0.838                | Table 3, row "theta2"                                 |
+| `cov_wt_cl`            | 0.677                | Table 3, row "theta4"                                 |
+| `cov_crcl_cl`          | 1.03                 | Table 3, row "theta5" (RF factor)                     |
 | `etalvc` (77.0% CV)  | 0.46556              | Table 3, IIV row "V"                                  |
 | `etalcl` (34.8% CV)  | 0.11431              | Table 3, IIV row "CL"                                 |
 | `propSd`             | 0.053 (5.3%)         | Table 3, row "Proportional"                           |

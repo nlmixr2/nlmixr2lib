@@ -72,16 +72,16 @@ The same information is available programmatically via
 | `lq` | log(0.58) | log(0.58) | Table S6, Q (L/day) |
 | `lvp` | log(2.32) | log(2.32) | Table S6, V2 (L) |
 | `lfdepot` | fixed(log(0.88)) | fixed(log(0.88)) | Table S6, F (fixed) |
-| `e_alt_vc`, `e_wt_vc` | -0.22, 1.16 | -0.22, 1.16 | Table S6, betaV1_logBALT, betaV1_logBWGT |
-| `e_alb_cl`, `e_hdlc_cl`, `e_wt_cl` | -1.02, -0.34, 0.49 | -1.02, -0.34, 0.49 | Table S6, betaCl_logBALB, betaCl_logBHDLC, betaCl_logBWGT |
+| `cov_alt_vc`, `cov_wt_vc` | -0.22, 1.16 | -0.22, 1.16 | Table S6, betaV1_logBALT, betaV1_logBWGT |
+| `cov_alb_cl`, `cov_hdlc_cl`, `cov_wt_cl` | -1.02, -0.34, 0.49 | -1.02, -0.34, 0.49 | Table S6, betaCl_logBALB, betaCl_logBHDLC, betaCl_logBWGT |
 | `etalvc + etalcl` | c(0.5184, 0.067392, 0.185161) | same | Table S6, omega_V1 0.72, omega_Cl 0.42, scale 0.13 (Equations s1-s2) |
 | `addSd`, `propSd` (Cc) | 0.091 ug/mL, 0.23 | same | Table S6, a and b |
 | `lrbase` | log(5.89) | log(6.21) (square root) | Table 3 / Table 4, R0 |
-| `e_crp_rbase` | 0.0649 | 0.0204 | Tables 3 / 4, betaR0_logBCRP |
+| `cov_crp_rbase` | 0.0649 | 0.0204 | Tables 3 / 4, betaR0_logBCRP |
 | `lkout` | log(0.141) | log(0.0911) | Tables 3 / 4, kout (1/day) |
 | `logitimax` | logit(0.495) | logit(0.438) | Tables 3 / 4, Imax |
-| `e_region_latinamerica_imax` | 0.381 | 0.347 | Tables 3 / 4, betaImax_RGN2=1 |
-| `e_adalimumab_imax` | (none) | 0.418 | Table 4, betaImax_ADLMTRTc=1 |
+| `cov_region_latinamerica_imax` | 0.381 | 0.347 | Tables 3 / 4, betaImax_RGN2=1 |
+| `cov_adalimumab_imax` | (none) | 0.418 | Table 4, betaImax_ADLMTRTc=1 |
 | `lic50` | log(0.576) | log(0.992) | Tables 3 / 4, IC50 (ug/mL) |
 | `lceq_mtx` | log(0.72) | log(2.07) | Tables 3 / 4, DMARD (ug/mL) |
 | `lceq_adalimumab` | log(4.18) | (derived) | Table 3, PADLM (ug/mL) |

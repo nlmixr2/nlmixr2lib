@@ -68,12 +68,12 @@ Bastida_2018_tocilizumab <- function() {
     # Covariate effects on linear CL - Bastida 2018 Table 2 ("Covariate effects" section)
     # combined with the closed-form equation reproduced in Results (p719):
     #   CL = 0.0104 * (WT/62)^0.360 * (1 + 0.131 * (CRP - 0.484))
-    # Weight enters as a power-of-ratio (WT/62)^e_wt_cl with reference 62 kg;
-    # CRP enters as a linear additive offset (1 + e_crp_cl * (CRP - 0.484)) with
+    # Weight enters as a power-of-ratio (WT/62)^cov_wt_cl with reference 62 kg;
+    # CRP enters as a linear additive offset (1 + cov_crp_cl * (CRP - 0.484)) with
     # reference 0.484 mg/dL. The reference 62 kg and 0.484 mg/dL are read directly
     # off the equation in the paper.
-    e_wt_cl  <- 0.360; label("Power exponent of WT/62 on linear CL (unitless)")             # Bastida 2018 Table 2, WT(kg) on CL
-    e_crp_cl <- 0.131; label("Linear coefficient of (CRP - 0.484 mg/dL) on linear CL (1/(mg/dL))")  # Bastida 2018 Table 2, CRP (mg dL-1) on CL
+    cov_wt_cl  <- 0.360; label("Power exponent of WT/62 on linear CL (unitless)")             # Bastida 2018 Table 2, WT(kg) on CL
+    cov_crp_cl <- 0.131; label("Linear coefficient of (CRP - 0.484 mg/dL) on linear CL (1/(mg/dL))")  # Bastida 2018 Table 2, CRP (mg dL-1) on CL
 
     # Inter-individual variability - Bastida 2018 Table 2 ("Interindividual variability"
     # section) reports CV% on the linear-parameter scale for CL and V; no off-diagonal
@@ -95,8 +95,8 @@ Bastida_2018_tocilizumab <- function() {
     # Individual PK parameters with the Bastida 2018 final-model covariate equations.
     # CL = 0.0104 * (WT/62)^0.360 * (1 + 0.131 * (CRP - 0.484))   [Results, p719]
     cl   <- exp(lcl + etalcl) *
-            (WT / 62)^e_wt_cl *
-            (1 + e_crp_cl * (CRP - 0.484))
+            (WT / 62)^cov_wt_cl *
+            (1 + cov_crp_cl * (CRP - 0.484))
     vc   <- exp(lvc + etalvc)
     vmax <- exp(lvmax)
     km   <- exp(lkm)

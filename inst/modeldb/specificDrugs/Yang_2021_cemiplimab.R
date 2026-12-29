@@ -93,15 +93,15 @@ Yang_2021_cemiplimab <- function() {
 
     # Covariate effects on shared CL/Q (Yang 2021 Final PopPK model
     # Eqs. for CL_i and Q_i; all power-form). Same exponent on CL and Q.
-    e_wt_cl_q  <-  0.477;   label("Power exponent of WT on shared CL/Q (unitless)")                          # Yang 2021 Table 3: WGT_ON_CLQ = 0.477
-    e_alb_cl_q <- -0.926;   label("Power exponent of ALB on shared CL/Q (unitless)")                         # Yang 2021 Table 3: ALB_ON_CLQ = -0.926
-    e_igg_cl_q <-  0.184;   label("Power exponent of IGG on shared CL/Q (unitless)")                         # Yang 2021 Table 3: IGG_ON_CLQ = 0.184
-    e_alt_cl_q <- -0.0795;  label("Power exponent of ALT on shared CL/Q (unitless)")                         # Yang 2021 Table 3: ALT_ON_CLQ = -0.0795
+    cov_wt_cl_q  <-  0.477;   label("Power exponent of WT on shared CL/Q (unitless)")                          # Yang 2021 Table 3: WGT_ON_CLQ = 0.477
+    cov_alb_cl_q <- -0.926;   label("Power exponent of ALB on shared CL/Q (unitless)")                         # Yang 2021 Table 3: ALB_ON_CLQ = -0.926
+    cov_igg_cl_q <-  0.184;   label("Power exponent of IGG on shared CL/Q (unitless)")                         # Yang 2021 Table 3: IGG_ON_CLQ = 0.184
+    cov_alt_cl_q <- -0.0795;  label("Power exponent of ALT on shared CL/Q (unitless)")                         # Yang 2021 Table 3: ALT_ON_CLQ = -0.0795
 
     # Covariate effects on shared V2/V3 (Yang 2021 Final PopPK model
     # Eqs. for V2_i and V3_i; all power-form). Same exponents on V2 and V3.
-    e_wt_vc_vp  <-  0.970;   label("Power exponent of WT on shared V2/V3 (unitless)")                         # Yang 2021 Table 3: WGT_ON_VSS = 0.970
-    e_bmi_vc_vp <- -0.560;   label("Power exponent of BMI on shared V2/V3 (unitless)")                        # Yang 2021 Table 3: BMI_ON_VSS = -0.560
+    cov_wt_vc_vp  <-  0.970;   label("Power exponent of WT on shared V2/V3 (unitless)")                         # Yang 2021 Table 3: WGT_ON_VSS = 0.970
+    cov_bmi_vc_vp <- -0.560;   label("Power exponent of BMI on shared V2/V3 (unitless)")                        # Yang 2021 Table 3: BMI_ON_VSS = -0.560
 
     # Inter-individual variability (Yang 2021 Table 3). The paper estimated a
     # SHARED IIV on CL and Q (etalcl, used in the eta of both CL_i and Q_i)
@@ -113,11 +113,12 @@ Yang_2021_cemiplimab <- function() {
     etacl_time_max ~ 0.228                                                                                        # Yang 2021 Table 3: omega^2_Emax = 0.228 (Emax_i = EMAX_REF * exp(eta))
     etalcl_t50 ~ 0.610                                                                                        # Yang 2021 Table 3: omega^2_T50  = 0.610 (T50_i  = T50_REF  * exp(eta))
 
-    # Residual error (Yang 2021 Final PopPK model: log-transformed
-    # additive-plus-proportional, Y = F + F*ERR(1) + ERR(2)). RUVCV maps
-    # to nlmixr2 propSd; RUVSD maps to addSd in the same units as Cc.
-    propSd <- 0.188;  label("Proportional residual error (fraction)")                                       # Yang 2021 Table 3: RUVCV = 0.188
-    addSd  <- 1.48;   label("Additive residual error (mg/L)")                                               # Yang 2021 Table 3: RUVSD = 1.48 mg/L
+    # Residual error (Yang 2021 Final PopPK model: additive and proportional
+    # residual error on the log scale). The source prints no weighting; RUVSD is
+    # in mg/L, so the log-scale SD is sqrt(RUVCV^2 + (RUVSD/Cc)^2).
+    expSd <- 0.188; label("Residual SD on the log scale (unitless)") # Yang 2021 Table 3: RUVCV = 0.188
+    addSd <- 1.48; label("Additive arm of the log-scale residual SD (mg/L)") # Yang 2021 Table 3: RUVSD = 1.48 mg/L
+    powExp <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")
   })
   model({
     # Individual baseline parameters with covariate adjustments (Yang 2021
@@ -127,24 +128,24 @@ Yang_2021_cemiplimab <- function() {
     # Table 2 medians: WT 76.2 kg, ALB 38 g/L, IGG 9.65 g/L, ALT 20 IU/L,
     # BMI 26.5 kg/m^2.
     cl_base <- exp(lcl + etalcl) *
-      (WT  / 76.2)^e_wt_cl_q *
-      (ALB / 38)^e_alb_cl_q *
-      (IGG / 9.65)^e_igg_cl_q *
-      (ALT / 20)^e_alt_cl_q
+      (WT  / 76.2)^cov_wt_cl_q *
+      (ALB / 38)^cov_alb_cl_q *
+      (IGG / 9.65)^cov_igg_cl_q *
+      (ALT / 20)^cov_alt_cl_q
 
     q <- exp(lq + etalcl) *
-      (WT  / 76.2)^e_wt_cl_q *
-      (ALB / 38)^e_alb_cl_q *
-      (IGG / 9.65)^e_igg_cl_q *
-      (ALT / 20)^e_alt_cl_q
+      (WT  / 76.2)^cov_wt_cl_q *
+      (ALB / 38)^cov_alb_cl_q *
+      (IGG / 9.65)^cov_igg_cl_q *
+      (ALT / 20)^cov_alt_cl_q
 
     vc <- exp(lvc + etalvc) *
-      (WT  / 76.2)^e_wt_vc_vp *
-      (BMI / 26.5)^e_bmi_vc_vp
+      (WT  / 76.2)^cov_wt_vc_vp *
+      (BMI / 26.5)^cov_bmi_vc_vp
 
     vp <- exp(lvp + etalvc) *
-      (WT  / 76.2)^e_wt_vc_vp *
-      (BMI / 26.5)^e_bmi_vc_vp
+      (WT  / 76.2)^cov_wt_vc_vp *
+      (BMI / 26.5)^cov_bmi_vc_vp
 
     # Time-varying clearance (Yang 2021 Final PopPK model Eq. for CL_i).
     # Multiplicative IIV on Emax (Emax_i = EMAX_REF * exp(eta)) and on T50
@@ -162,6 +163,6 @@ Yang_2021_cemiplimab <- function() {
 
     # Dose in mg and volumes in L -> central/vc has units mg/L.
     Cc <- central / vc
-    Cc ~ add(addSd) + prop(propSd)
+    Cc ~ lnorm(expSd) + pow(addSd, powExp)
   })
 }

@@ -17,7 +17,7 @@ source_aliases:
   from: bullet
 example_models: Yano_1993_theophylline.R
 notes: 'Reference: used as a continuous covariate in exponential / log-linear effect
-  forms `exp(e_paco2_param * PACO2)` or centered `exp(e_paco2_param * (PACO2 - ref))`.
+  forms `exp(cov_paco2_param * PACO2)` or centered `exp(cov_paco2_param * (PACO2 - ref))`.
   Reference values observed: 42.5 mmHg (Yano 1993 stable chronic airway obstruction
   cohort mean; also the laboratory normal-range midpoint of 35-45 mmHg in adults).
   Companion to arterial PaO2, arterial blood pH, serum bicarbonate, and base excess

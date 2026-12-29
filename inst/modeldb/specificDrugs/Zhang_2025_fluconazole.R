@@ -41,7 +41,7 @@ Zhang_2025_fluconazole <- function() {
 
   covariateData <- list(
     WT = list(
-      description = "Total body weight, scaling the central compartment volume as (WT/70)^e_wt_vc.",
+      description = "Total body weight, scaling the central compartment volume as (WT/70)^cov_wt_vc.",
       units = "kg",
       type = "continuous",
       reference_category = NULL,
@@ -248,7 +248,7 @@ Zhang_2025_fluconazole <- function() {
     lv_crrt  <- log(23.50);  label("CRRT compartment volume (L)")                             # Table 2, Vcrrt = 23.50 (RSE 12%, SIR 95% CI 18.21-28.82)
     lq      <- log(38.80);  label("Intercompartmental clearance between central and CRRT compartments (L/h)")  # Table 2, Q = 38.80 (RSE 25%, SIR 95% CI 20.07-48.95)
 
-    e_wt_vc <- 0.799;       label("Power exponent on (WT/70) for central volume (unitless)")  # Table 2, "WT on Vc" = 0.799 (RSE 7%, SIR 95% CI 0.690-0.914); supplement $PK THETA(6)
+    cov_wt_vc <- 0.799;       label("Power exponent on (WT/70) for central volume (unitless)")  # Table 2, "WT on Vc" = 0.799 (RSE 7%, SIR 95% CI 0.690-0.914); supplement $PK THETA(6)
 
     # IIV. Table 2 heads this block "Interindividual variability (omega^2)", so the tabulated
     # values are variances on the log scale and are used directly. Approximate CVs from
@@ -270,7 +270,7 @@ Zhang_2025_fluconazole <- function() {
     # DIS_ARF = 0 gives exp(lcl_nrf + etalcl), reproducing the supplement's $PK IF-block exactly.
     cl     <- exp(lcl_arf * DIS_ARF + lcl_nrf * (1 - DIS_ARF) + etalcl)
 
-    vc     <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc     <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     v_crrt  <- exp(lv_crrt + etalv_crrt)
     q      <- exp(lq + etalq)
 

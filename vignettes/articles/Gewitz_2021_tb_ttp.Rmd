@@ -112,13 +112,13 @@ typ_rif <- function(cov) {
   data.frame(
     rbase = exp(est(ini_rif, "lrbase")),
     rmax = exp(est(ini_rif, "lrmax")) *
-      est(ini_rif, "e_chest_xray_extent_limited_rmax")^cov$CHEST_XRAY_EXTENT_LIMITED *
-      est(ini_rif, "e_chest_xray_extent_extensive_rmax")^cov$CHEST_XRAY_EXTENT_EXTENSIVE *
-      est(ini_rif, "e_smear_low_rmax")^cov$SPUTUM_SMEAR_LOW,
+      est(ini_rif, "cov_chest_xray_extent_limited_rmax")^cov$CHEST_XRAY_EXTENT_LIMITED *
+      est(ini_rif, "cov_chest_xray_extent_extensive_rmax")^cov$CHEST_XRAY_EXTENT_EXTENSIVE *
+      est(ini_rif, "cov_smear_low_rmax")^cov$SPUTUM_SMEAR_LOW,
     alpha = exp(est(ini_rif, "lalpha")),
     t50 = exp(est(ini_rif, "lt50")) *
-      est(ini_rif, "e_cough_nonproductive_t50")^cov$COUGH_NONPRODUCTIVE *
-      est(ini_rif, "e_cough_none_t50")^cov$COUGH_NONE
+      est(ini_rif, "cov_cough_nonproductive_t50")^cov$COUGH_NONPRODUCTIVE *
+      est(ini_rif, "cov_cough_none_t50")^cov$COUGH_NONE
   )
 }
 typ_rpt <- function(cov, auc_divisor = 1000) {
@@ -127,10 +127,10 @@ typ_rpt <- function(cov, auc_divisor = 1000) {
     rmax = exp(est(ini_rpt, "lrmax")),
     alpha = exp(est(ini_rpt, "lalpha")),
     t50 = exp(est(ini_rpt, "lt50")) *
-      (1 - est(ini_rpt, "e_auc_t50") * cov$AUC_RIFAPENTINE / auc_divisor) *
-      est(ini_rpt, "e_nonafrica_t50")^(1 - cov$REGION_AFRICA) *
-      est(ini_rpt, "e_smear_low_t50")^cov$SPUTUM_SMEAR_LOW *
-      est(ini_rpt, "e_cough_nonproductive_none_t50")^(cov$COUGH_NONPRODUCTIVE + cov$COUGH_NONE)
+      (1 - est(ini_rpt, "cov_auc_t50") * cov$AUC_RIFAPENTINE / auc_divisor) *
+      est(ini_rpt, "cov_nonafrica_t50")^(1 - cov$REGION_AFRICA) *
+      est(ini_rpt, "cov_smear_low_t50")^cov$SPUTUM_SMEAR_LOW *
+      est(ini_rpt, "cov_cough_nonproductive_none_t50")^(cov$COUGH_NONPRODUCTIVE + cov$COUGH_NONE)
   )
 }
 ```

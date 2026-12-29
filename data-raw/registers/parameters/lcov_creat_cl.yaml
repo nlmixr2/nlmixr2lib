@@ -1,5 +1,5 @@
 names:
-- le_creat_cl
+- lcov_creat_cl
 type: paper-named-param
 role: Log-transformed exponential serum-creatinine effect coefficient on clearance.
 example_models:

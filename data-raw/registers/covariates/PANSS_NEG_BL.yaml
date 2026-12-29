@@ -14,7 +14,7 @@ source_aliases:
     ''DisSev'' in Table S2.'
   from: bullet
 example_models: Periclou_2020_cariprazine_panss_neg.R
-notes: 'Reference: normalised power `(PANSS_NEG_BL / 24)^e_panss_neg_bl_<param>` in
+notes: 'Reference: normalised power `(PANSS_NEG_BL / 24)^cov_panss_neg_bl_<param>` in
   the founding model (24 points). Member of the `_BL` per-subject-baseline instrument-readout
   family, sibling of `PANSS_BL` (total) and `PANSS_POS_BL`; the model''s output on
   the same subscale is `PANSS_neg`.'

@@ -230,13 +230,13 @@ Prohn_2021_letermovir_healthy <- function() {
     # ------------------------------------------------------------------
     # Covariate effects
     # ------------------------------------------------------------------
-    e_wt_clmax <- 0.566
+    cov_wt_clmax <- 0.566
     label("Power exponent of body weight on CLmax, normalised at 65.8 kg (unitless)")  # Table 2 'Weight effect on clearance Vmax' CLmax-wt 0.566 (RSE 26.4%, CI 0.376-0.741)
-    e_wt_vd <- 0.667
+    cov_wt_vd <- 0.667
     label("Power exponent of body weight on all four volumes, normalised at 65.8 kg (unitless)")  # Table 2 'Weight effect on Vd' Vd-wt 0.667 (RSE 10.9%, CI 0.452-0.854)
-    e_asian_vd <- -0.281
-    label("Fractional effect of Asian race on all four volumes (unitless)")  # Table 2 'Asian effect on Vd' Vd-jpn -0.281 (RSE 8.80%, CI -0.334 to -0.227); enters as (1 + e_asian_vd * RACE_ASIAN), i.e. 28.1% lower Vd
-    e_dose_mtt <- 0.344
+    cov_asian_vd <- -0.281
+    label("Fractional effect of Asian race on all four volumes (unitless)")  # Table 2 'Asian effect on Vd' Vd-jpn -0.281 (RSE 8.80%, CI -0.334 to -0.227); enters as (1 + cov_asian_vd * RACE_ASIAN), i.e. 28.1% lower Vd
+    cov_dose_mtt <- 0.344
     label("Fractional effect of dose on mean transit time, normalised at 240 mg (unitless)")  # Table 2 'Dose effect on MTT' MTTdose 0.344 (RSE 11.5%, CI 0.258-0.433)
 
     # ------------------------------------------------------------------
@@ -277,7 +277,7 @@ Prohn_2021_letermovir_healthy <- function() {
     # V(1..4) = V(1..4)base * (1 + Vdjpn) * (WT/65.8)^Vdwt. One shared factor
     # multiplies all four volumes; the Asian term is a linear fractional shift
     # and the weight term is a power.
-    vdcov <- (1 + e_asian_vd * RACE_ASIAN) * (WT / 65.8)^e_wt_vd
+    vdcov <- (1 + cov_asian_vd * RACE_ASIAN) * (WT / 65.8)^cov_wt_vd
 
     vc  <- exp(lvc  + etalvc) * vdcov
     vp  <- exp(lvp  + etalvp) * vdcov
@@ -285,7 +285,7 @@ Prohn_2021_letermovir_healthy <- function() {
     vp3 <- exp(lvp3)          * vdcov
 
     # CLmax = CLmbase * (WT/65.8)^CLMwt
-    clmax <- exp(lclmax + etalclmax) * (WT / 65.8)^e_wt_clmax
+    clmax <- exp(lclmax + etalclmax) * (WT / 65.8)^cov_wt_clmax
     q1max <- exp(lq + etalq)
     q2    <- exp(lq2)
     q3    <- exp(lq3)
@@ -296,7 +296,7 @@ Prohn_2021_letermovir_healthy <- function() {
 
     # MTT = TVMTT * (1 + DOSE/240 * MTTdose); see covariateData$DOSE for how
     # the form was identified from the source's own 1.4 h value at 240 mg.
-    mtt <- exp(lmtt + etalmtt) * (1 + DOSE / 240 * e_dose_mtt)
+    mtt <- exp(lmtt + etalmtt) * (1 + DOSE / 240 * cov_dose_mtt)
     ntr <- exp(lntr)
     ktr <- (ntr + 1) / mtt
 

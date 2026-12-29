@@ -91,16 +91,16 @@ column of the same table is a nested precursor with a 70 kg allometric reference
 | `lka` (Ka, epoetin delta) | 0.0554 1/h | Table III final model, theta3 (16% SE; 95% CI 0.0405, 0.199) |
 | `lfdepot` (F1, epoetin delta) | 0.708 | Table III final model, theta4 (38% SE; 95% CI 0.337, 2.12) |
 | `lrbase` (Bepo) | 6.71 mIU/mL | Table III final model, theta5 (7% SE; 95% CI 5.72, 7.70) |
-| `e_wt_cl` | 0.75, fixed | Results and equation (3); Table III row `*(WT/35)^0.75` shows NA in every estimate column |
-| `e_wt_vc` | 1, fixed | Results and equation (3); Table III row `*(WT/35)^1` shows NA in every estimate column |
-| `e_age_cl` | 0.999 | Table III final model, theta8 (54% SE; 95% CI -0.0690, 2.1) |
-| `e_sexf_cl` | 0.923 | Table III final model, theta9 (18% SE; 95% CI 0.594, 1.32) |
-| `e_age_vc` | 2.89 | Table III final model, theta13 (29% SE; 95% CI 0.0281, 4.95) |
-| `e_sexf_vc` | 0.994 | Table III final model, theta10 (39% SE; 95% CI 0.370, 2.31) |
-| `e_hemodial_vc` | 4.53 | Table III final model, theta11 (45% SE; 95% CI 1.65, 16.5) |
-| `e_perit_dial_vc` | 2.48 | Table III final model, theta12 (39% SE; 95% CI 1.08, 6.13) |
-| `e_epoalfa_ka` | 1.23 | Table III final model, theta6 (14% SE; 95% CI 0.495, 1.62); Results quotes relative Ka = 123% |
-| `e_epoalfa_fdepot` | 0.544 | Table III final model, theta7 (19% SE; 95% CI 0.368, 0.824); Results quotes relative F1 = 54.4% |
+| `cov_wt_cl` | 0.75, fixed | Results and equation (3); Table III row `*(WT/35)^0.75` shows NA in every estimate column |
+| `cov_wt_vc` | 1, fixed | Results and equation (3); Table III row `*(WT/35)^1` shows NA in every estimate column |
+| `cov_age_cl` | 0.999 | Table III final model, theta8 (54% SE; 95% CI -0.0690, 2.1) |
+| `cov_sexf_cl` | 0.923 | Table III final model, theta9 (18% SE; 95% CI 0.594, 1.32) |
+| `cov_age_vc` | 2.89 | Table III final model, theta13 (29% SE; 95% CI 0.0281, 4.95) |
+| `cov_sexf_vc` | 0.994 | Table III final model, theta10 (39% SE; 95% CI 0.370, 2.31) |
+| `cov_hemodial_vc` | 4.53 | Table III final model, theta11 (45% SE; 95% CI 1.65, 16.5) |
+| `cov_perit_dial_vc` | 2.48 | Table III final model, theta12 (39% SE; 95% CI 1.08, 6.13) |
+| `cov_epoalfa_ka` | 1.23 | Table III final model, theta6 (14% SE; 95% CI 0.495, 1.62); Results quotes relative Ka = 123% |
+| `cov_epoalfa_fdepot` | 0.544 | Table III final model, theta7 (19% SE; 95% CI 0.368, 0.824); Results quotes relative F1 = 54.4% |
 | `etalcl` | 0.387 | Table III final model, Omega(1,1) (29% SE; CV% = 62.2; 95% CI 0.184, 0.671) |
 | `etalvc` | 1.41 | Table III final model, Omega(2,2) (33% SE; CV% = 119; 95% CI 0.481, 2.51) |
 | `expSd` | sqrt(0.245) = 0.49497 | Table III final model, sigma(1,1) = 0.245 (13% SE; CV% = 49.5; 95% CI 0.184, 0.308) |

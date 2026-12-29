@@ -183,9 +183,9 @@ Centanni_2026_vincristine <- function() {
     lvc <- log(14.5); label("Central volume at 70 kg (L)") # Table 2 Vc = 14.5 L (RSE 19%)
     lq <- log(71.6); label("Intercompartmental clearance at 70 kg (L/h)") # Table 2 Q = 71.6 L/h (RSE 9%)
     lvp <- log(541.5); label("Peripheral volume at 70 kg, Dutch (L)") # Table 2 Vp = 541.5 L (RSE 13%)
-    e_region_kenya_cl_vp <- -0.786; label("Exponential effect of Kenyan cohort on CL and Vp (unitless)") # Table 2 'Kenyan nationality on CL' and 'on Vp' = -0.786 (RSE 26%), one shared THETA(7) in supplement 2
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL and Q (unitless)") # Methods 'Pharmacokinetic Model': 0.75 for clearance parameters
-    e_wt_vc <- fixed(1); label("Allometric exponent of weight on Vc and Vp (unitless)") # Methods 'Pharmacokinetic Model': 1 for distribution parameters
+    cov_region_kenya_cl_vp <- -0.786; label("Exponential effect of Kenyan cohort on CL and Vp (unitless)") # Table 2 'Kenyan nationality on CL' and 'on Vp' = -0.786 (RSE 26%), one shared THETA(7) in supplement 2
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL and Q (unitless)") # Methods 'Pharmacokinetic Model': 0.75 for clearance parameters
+    cov_wt_vc <- fixed(1); label("Allometric exponent of weight on Vc and Vp (unitless)") # Methods 'Pharmacokinetic Model': 1 for distribution parameters
     ltlag <- fixed(log(0.02)); label("Lag time of an infusion (h)") # supplement 2 $THETA(6) ALAG1 = 0.02 FIX (h); Table 2 prints 'LAG (min) 2 (FIX)'
     lvmax_bind <- log(7.17); label("Maximum rate of saturable uptake into the binding compartment, Bmax (mg/h)") # Table 2 Bmax = 7.17 'mg' (RSE 38%); amount per hour in supplement 2 $DES
     lkm_bind <- log(5.03); label("Central amount giving half-maximal uptake into the binding compartment, Kb (ug)") # Table 2 Kb = 5.03 ug (RSE 44%)
@@ -209,7 +209,7 @@ Centanni_2026_vincristine <- function() {
     b2b1_cs_vipn <- -3.583; label("Logit increment from grade >= 1 to grade >= 2, constipation and sensory subscores (unitless)") # Table 2 'B2|0 (constipation/sensory)' = -3.583
     emax_nm_vipn <- 8.697; label("Maximum effect of the occasion AUC on the logit scale, neuralgia and motor (unitless)") # Table 2 'Emax (neuralgia/motor)' = 8.697
     emax_cs_vipn <- 9.149; label("Maximum effect of the occasion AUC on the logit scale, constipation and sensory (unitless)") # Table 2 'Emax (constipation/sensory)' = 9.149
-    e_region_kenya_emax_vipn <- fixed(20); label("Kenyan Emax parameter; Kenyan Emax = exp(-100 x value) (unitless)") # Table 2 'Kenyan Emax parameter' = 20 (FIX)
+    cov_region_kenya_emax_vipn <- fixed(20); label("Kenyan Emax parameter; Kenyan Emax = exp(-100 x value) (unitless)") # Table 2 'Kenyan Emax parameter' = 20 (FIX)
     auc50_vipn <- 2.587; label("Occasion AUC giving half the maximum effect (ng*h/mL)") # Table 2 'AUC50 (ng*h/mL)' = 2.587
 
     # Censoring model, Table 2 (Equation 2; supplement 2 'LG_P3')
@@ -225,10 +225,10 @@ Centanni_2026_vincristine <- function() {
     inf <- 0
     if (TINF > 0) inf <- 1
 
-    cl <- exp(lcl + etalcl + e_region_kenya_cl_vp * REGION_KENYA) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp + e_region_kenya_cl_vp * REGION_KENYA) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl + cov_region_kenya_cl_vp * REGION_KENYA) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp + cov_region_kenya_cl_vp * REGION_KENYA) * (WT / 70)^cov_wt_vc
     tlag <- exp(ltlag + etaltlag)
     vmax_bind <- exp(lvmax_bind)
     # Kb is reported in ug; the model amounts are in mg
@@ -260,8 +260,8 @@ Centanni_2026_vincristine <- function() {
     emax_nm <- emax_nm_vipn
     emax_cs <- emax_cs_vipn
     if (REGION_KENYA == 1) {
-      emax_nm <- exp(-100 * e_region_kenya_emax_vipn)
-      emax_cs <- exp(-100 * e_region_kenya_emax_vipn)
+      emax_nm <- exp(-100 * cov_region_kenya_emax_vipn)
+      emax_cs <- exp(-100 * cov_region_kenya_emax_vipn)
     }
     prev_vipn <- 0
     if (PREV_AE_SCORE > 0) prev_vipn <- 1

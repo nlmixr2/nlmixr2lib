@@ -90,26 +90,26 @@ column "Final estimate".
 | `lcrcl50` | 45.3 mL/min/1.73 m^2 | Table 2, "Baseline CLCR50 (ml/min/1.73 m2)" |
 | `lhill` | 2.49 | Table 2, "Hill coefficient" |
 | Sigmoidal Hill form of CL_R vs CL_CR | n/a | Results "(iv) Final population PK model", paragraph 2 |
-| `e_wt_cl` | 0.529 | Table 2, "CL-weight power" |
-| `e_ap_cl` | 0.130 | Table 2, "Proportional increase for AP patients" |
-| `e_bsi_cl` | -0.189 | Table 2, "Proportional increase for BSI patients" |
+| `cov_wt_cl` | 0.529 | Table 2, "CL-weight power" |
+| `cov_ap_cl` | 0.130 | Table 2, "Proportional increase for AP patients" |
+| `cov_bsi_cl` | -0.189 | Table 2, "Proportional increase for BSI patients" |
 | `lvc` | 9.10 L | Table 2, Vc "Coefficient" |
-| `e_bsa_vc` | 1.23 | Table 2, "Vc-BSA power" |
-| `e_cutiap_vc` | 1.05 | Table 2, Vc "Proportional increase for cUTI and AP patients" |
-| `e_bsihabp_vc` | 1.55 | Table 2, Vc "Proportional increase for BSI and HABP/VABP patients" |
+| `cov_bsa_vc` | 1.23 | Table 2, "Vc-BSA power" |
+| `cov_cutiap_vc` | 1.05 | Table 2, Vc "Proportional increase for cUTI and AP patients" |
+| `cov_bsihabp_vc` | 1.55 | Table 2, Vc "Proportional increase for BSI and HABP/VABP patients" |
 | `lq` (the paper's CLd1) | 8.05 L/h | Table 2, CLd1 "Coefficient" |
-| `e_cutiap_q` | -0.831 | Table 2, CLd1 "Proportional increase for cUTI and AP patients" |
+| `cov_cutiap_q` | -0.831 | Table 2, CLd1 "Proportional increase for cUTI and AP patients" |
 | `lvp` (the paper's Vp1) | 8.71 L | Table 2, Vp1 "Coefficient" |
-| `e_bsa_vp` | 1.17 | Table 2, "Vp1-BSA power" |
-| `e_age_vp` | 0.00954 /year | Table 2, "Vp1-age slope" |
-| `e_cutiap_vp` | -0.437 | Table 2, Vp1 "Proportional increase for cUTI and AP patients" |
+| `cov_bsa_vp` | 1.17 | Table 2, "Vp1-BSA power" |
+| `cov_age_vp` | 0.00954 /year | Table 2, "Vp1-age slope" |
+| `cov_cutiap_vp` | -0.437 | Table 2, Vp1 "Proportional increase for cUTI and AP patients" |
 | `lq2` (the paper's CLd2) | 0.199 L/h | Table 2, CLd2 "Coefficient" |
-| `e_ht_q2` | 3.38 | Table 2, "CLd2-height power" |
-| `e_cutiap_q2` | -0.299 | Table 2, CLd2 "Proportional increase for cUTI and AP patients" |
-| `e_bsihabp_q2` | 2.86 | Table 2, CLd2 "Proportional increase for BSI and HABP/VABP patients" |
+| `cov_ht_q2` | 3.38 | Table 2, "CLd2-height power" |
+| `cov_cutiap_q2` | -0.299 | Table 2, CLd2 "Proportional increase for cUTI and AP patients" |
+| `cov_bsihabp_q2` | 2.86 | Table 2, CLd2 "Proportional increase for BSI and HABP/VABP patients" |
 | `lvp2` (the paper's Vp2) | 6.98 L | Table 2, Vp2 "Coefficient" |
-| `e_wt_vp2` | 1.62 | Table 2, "Vp2-weight power" |
-| `e_inotrope_vp2` | 3.90 | Table 2, Vp2 "Proportional increase for vasopressor use" |
+| `cov_wt_vp2` | 1.62 | Table 2, "Vp2-weight power" |
+| `cov_inotrope_vp2` | 3.90 | Table 2, Vp2 "Proportional increase for vasopressor use" |
 | `sieving` | 0.734 | Table 2, CLCRRT "Sieving coefficient"; re-estimated in final refinement from the base-model 0.926 (Results "(iii) Final covariate model refinement") |
 | CRRT CL = SC x (UFR + DFR), additive on residual CL, only while CRRT operative | n/a | Materials and Methods "(i) Development of the structural population PK model"; Results "(iv) Final population PK model" |
 | `etalcl`, `etalvc`, `etalvp` block | 0.103 / 0.211 / 0.0678 with covariances 0.0931, 0.0734, 0.0649 | Table 2, omega-squared rows and the three "Covariance between ..." rows |

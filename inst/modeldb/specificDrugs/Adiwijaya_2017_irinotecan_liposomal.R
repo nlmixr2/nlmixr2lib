@@ -290,25 +290,25 @@ Adiwijaya_2017_irinotecan_liposomal <- function() {
 
     # --- Total irinotecan: covariate effects (supplement Equation S1; log-scale,
     #     continuous covariates median-centred, categorical as 0/1 indicators)
-    e_bsa_vc <- 0.416
+    cov_bsa_vc <- 0.416
     label("Effect of BSA on V1; median-centred at 1.70 m^2 (1/m^2)") # Adiwijaya 2017 Table S 6, theta{V1,BSA} = 0.416 1/m2
-    e_study_napoli1_vc <- -0.172
+    cov_study_napoli1_vc <- -0.172
     label("Effect of NAPOLI-1 study / manufacturing site on V1 (unitless)") # Adiwijaya 2017 Table S 6, theta{V1,mfg==NAPOLI} = -0.172 (relative to mfg==PEI)
-    e_race_asian_cl <- 0.647
+    cov_race_asian_cl <- 0.647
     label("Effect of East Asian race on irinotecan CL (unitless)") # Adiwijaya 2017 Table S 6, theta{CL,race==Asian} = 0.647 (relative to race==non-Asian)
-    e_conmed_fluorouracil_cl <- 0.075
+    cov_conmed_fluorouracil_cl <- 0.075
     label("Effect of 5-FU coadministration on irinotecan CL (unitless)") # Adiwijaya 2017 Table S 6, theta{CL,treatment contain 5FU} = 0.075
-    e_study_napoli1_cl <- -0.189
+    cov_study_napoli1_cl <- -0.189
     label("Effect of NAPOLI-1 study / manufacturing site on irinotecan CL (unitless)") # Adiwijaya 2017 Table S 6, theta{CL,mfg==NAPOLI} = -0.189
-    e_lmet_cl <- -0.075
+    cov_lmet_cl <- -0.075
     label("Effect of baseline liver metastases on irinotecan CL (unitless)") # Adiwijaya 2017 Table S 6, theta{CL,liver metastasis} = -0.075
-    e_alt_cl <- 0.016
+    cov_alt_cl <- 0.016
     label("Effect of log10 ALT on irinotecan CL; median-centred at 25 U/L (unitless)") # Adiwijaya 2017 Table S 6, theta{CL,ALT} = 0.016 per unit change of log10 ALT
-    e_alb_cl <- -1.79
+    cov_alb_cl <- -1.79
     label("Effect of log10 albumin on irinotecan CL; median-centred at 40 g/L (unitless)") # Adiwijaya 2017 Table S 6, theta{CL,albumin} = -1.79 per unit change of log10 albumin
-    e_tbili_cl <- -0.0670
+    cov_tbili_cl <- -0.0670
     label("Effect of log10 total bilirubin on irinotecan CL; median-centred at 7 umol/L (unitless)") # Adiwijaya 2017 Table S 6, theta{CL,bilirubin} = -0.0670 per unit change of log10 bilirubin
-    e_crcl_cl <- 0.003
+    cov_crcl_cl <- 0.003
     label("Effect of creatinine clearance on irinotecan CL; median-centred at 81.6 mL/min (1/(mL/min))") # Adiwijaya 2017 Table S 6, theta{CL,creatinine clearance} = 0.003 min/mL
 
     # --- SN-38: structural, Table S 7 'Estimated Values (Final Model)'
@@ -320,31 +320,31 @@ Adiwijaya_2017_irinotecan_liposomal <- function() {
     label("Encapsulated-SN-38 to total-irinotecan mass ratio fSN38; w/w (unitless)") # Adiwijaya 2017 Table S 7, fSN38 = 0.090 ng (SN-38)/ug (irinotecan) = 9.0e-5 w/w; consistent with the Methods statement that the eSN38 fraction of tIRI was estimated to be 0.01% (in vitro 0.015%)
 
     # --- SN-38: covariate effects (supplement Equation S1, as above)
-    e_race_asian_cl_sn38 <- -0.161
+    cov_race_asian_cl_sn38 <- -0.161
     label("Effect of East Asian race on SN-38 CL (unitless)") # Adiwijaya 2017 Table S 7, theta{CL_SN38,race==Asian} = -0.161 (relative to race == non Asian)
-    e_ugt1a1_star28_hom_cl_sn38 <- -1.46e-05
+    cov_ugt1a1_star28_hom_cl_sn38 <- -1.46e-05
     label("Effect of UGT1A1*28 7/7 homozygosity on SN-38 CL (unitless)") # Adiwijaya 2017 Table S 7, theta{CL_SN38,UGT1A1*28==homozygous} = -1.46E-05 (relative to non-homozygous)
-    e_conmed_fluorouracil_cl_sn38 <- -1.53e-04
+    cov_conmed_fluorouracil_cl_sn38 <- -1.53e-04
     label("Effect of 5-FU coadministration on SN-38 CL (unitless)") # Adiwijaya 2017 Table S 7, theta{CL_SN38,treatment contains 5FU} = -1.53E-04
-    e_lmet_cl_sn38 <- -0.002
+    cov_lmet_cl_sn38 <- -0.002
     label("Effect of baseline liver metastases on SN-38 CL (unitless)") # Adiwijaya 2017 Table S 7, theta{CL_SN38,liver metastasis = YES} = -0.002
-    e_alt_cl_sn38 <- -1.09e-05
+    cov_alt_cl_sn38 <- -1.09e-05
     label("Effect of log10 ALT on SN-38 CL; median-centred at 25 U/L (unitless)") # Adiwijaya 2017 Table S 7, theta{CL_SN38,ALT} = -1.09E-05 per unit change of log10 ALT
-    e_alb_cl_sn38 <- -0.207
+    cov_alb_cl_sn38 <- -0.207
     label("Effect of log10 albumin on SN-38 CL; median-centred at 40 g/L (unitless)") # Adiwijaya 2017 Table S 7, theta{CL_SN38,albumin} = -0.207 per unit change of log10 albumin
-    e_tbili_cl_sn38 <- -0.852
+    cov_tbili_cl_sn38 <- -0.852
     label("Effect of log10 total bilirubin on SN-38 CL; median-centred at 7 umol/L (unitless)") # Adiwijaya 2017 Table S 7, theta{CL_SN38,bilirubin} = -0.852 per unit change of log10 bilirubin
-    e_crcl_cl_sn38 <- -5.64e-05
+    cov_crcl_cl_sn38 <- -5.64e-05
     label("Effect of creatinine clearance on SN-38 CL; median-centred at 81.6 mL/min (1/(mL/min))") # Adiwijaya 2017 Table S 7, theta{CL_SN38,CRCL} = -5.64E-05 min/mL
-    e_study_napoli1_kmet <- 3.79e-05
+    cov_study_napoli1_kmet <- 3.79e-05
     label("Effect of NAPOLI-1 study / manufacturing site on the SN-38 formation rate (unitless)") # Adiwijaya 2017 Table S 7, theta{Kcov,mfg==NAPOLI} = 3.79E-05
-    e_cl_kmet <- 2.095
+    cov_cl_kmet <- 2.095
     label("Effect of log10 individual irinotecan CL on the SN-38 formation rate; centred at the typical 13.6 L/week (unitless)") # Adiwijaya 2017 Table S 7, theta{Kcov,tIRI_logCL} = 2.095 per unit change of log10 tIRI CL
-    e_vc_kmet <- -0.867
+    cov_vc_kmet <- -0.867
     label("Effect of log10 individual irinotecan V1 on the SN-38 formation rate; centred at the typical 4.60 L (unitless)") # Adiwijaya 2017 Table S 7, theta{Kcov,tIRI_logV1} = -0.867 per unit change of log10 tIRI V1
-    e_bsa_kmet <- -1.121
+    cov_bsa_kmet <- -1.121
     label("Effect of BSA on the SN-38 formation rate; median-centred at 1.70 m^2 (1/m^2)") # Adiwijaya 2017 Table S 7, theta{Kcov,BSA} = -1.121 1/m2
-    e_study_napoli1_fsn38 <- -0.615
+    cov_study_napoli1_fsn38 <- -0.615
     label("Effect of NAPOLI-1 study / manufacturing site on the encapsulated-SN-38 fraction (unitless)") # Adiwijaya 2017 Table S 7, theta{fSN38,mfg==NAPOLI} = -0.615
 
     # --- Inter-individual variability (exponential, per Equation S1)
@@ -387,19 +387,19 @@ Adiwijaya_2017_irinotecan_liposomal <- function() {
     # 2. Individual parameters, total irinotecan
     vc <- exp(
       lvc + etalvc +
-        e_bsa_vc * bsa_c +
-        e_study_napoli1_vc * STUDY_NAPOLI1
+        cov_bsa_vc * bsa_c +
+        cov_study_napoli1_vc * STUDY_NAPOLI1
     )
     cl <- exp(
       lcl + etalcl +
-        e_race_asian_cl * RACE_ASIAN +
-        e_conmed_fluorouracil_cl * CONMED_FLUOROURACIL +
-        e_study_napoli1_cl * STUDY_NAPOLI1 +
-        e_lmet_cl * LMET +
-        e_alt_cl * alt_c +
-        e_alb_cl * alb_c +
-        e_tbili_cl * tbili_c +
-        e_crcl_cl * crcl_c
+        cov_race_asian_cl * RACE_ASIAN +
+        cov_conmed_fluorouracil_cl * CONMED_FLUOROURACIL +
+        cov_study_napoli1_cl * STUDY_NAPOLI1 +
+        cov_lmet_cl * LMET +
+        cov_alt_cl * alt_c +
+        cov_alb_cl * alb_c +
+        cov_tbili_cl * tbili_c +
+        cov_crcl_cl * crcl_c
     )
     vp <- exp(lvp)
     q <- exp(lq)
@@ -414,25 +414,25 @@ Adiwijaya_2017_irinotecan_liposomal <- function() {
     #    value, which is the reading that reproduces the published uSN38 Cmax.
     cl_sn38 <- exp(
       lcl_sn38 + etalcl_sn38 +
-        e_race_asian_cl_sn38 * RACE_ASIAN +
-        e_ugt1a1_star28_hom_cl_sn38 * UGT1A1_STAR28_HOM +
-        e_conmed_fluorouracil_cl_sn38 * CONMED_FLUOROURACIL +
-        e_lmet_cl_sn38 * LMET +
-        e_alt_cl_sn38 * alt_c +
-        e_alb_cl_sn38 * alb_c +
-        e_tbili_cl_sn38 * tbili_c +
-        e_crcl_cl_sn38 * crcl_c
+        cov_race_asian_cl_sn38 * RACE_ASIAN +
+        cov_ugt1a1_star28_hom_cl_sn38 * UGT1A1_STAR28_HOM +
+        cov_conmed_fluorouracil_cl_sn38 * CONMED_FLUOROURACIL +
+        cov_lmet_cl_sn38 * LMET +
+        cov_alt_cl_sn38 * alt_c +
+        cov_alb_cl_sn38 * alb_c +
+        cov_tbili_cl_sn38 * tbili_c +
+        cov_crcl_cl_sn38 * crcl_c
     )
     kmet <- exp(
       lkmet + etalkmet +
-        e_study_napoli1_kmet * STUDY_NAPOLI1 +
-        e_cl_kmet * (log10(cl) - log10(13.6)) +
-        e_vc_kmet * (log10(vc) - log10(4.60)) +
-        e_bsa_kmet * bsa_c
+        cov_study_napoli1_kmet * STUDY_NAPOLI1 +
+        cov_cl_kmet * (log10(cl) - log10(13.6)) +
+        cov_vc_kmet * (log10(vc) - log10(4.60)) +
+        cov_bsa_kmet * bsa_c
     )
     fsn38 <- exp(
       lfsn38 + etalfsn38 +
-        e_study_napoli1_fsn38 * STUDY_NAPOLI1
+        cov_study_napoli1_fsn38 * STUDY_NAPOLI1
     )
 
     # 4. Micro-constants. The unencapsulated-SN-38 compartment shares the

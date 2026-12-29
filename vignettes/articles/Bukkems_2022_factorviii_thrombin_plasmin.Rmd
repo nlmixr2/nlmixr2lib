@@ -88,13 +88,13 @@ block of final-model equations printed beneath Table 2.
 | `lvc` (V1) | 27.7 dL at 75 kg | Table 2 (RSE 5.8%) |
 | `lq` (Q) | 2.27 dL/h | Table 2 (RSE 44.5%) |
 | `lvp` (V2) | 5.63 dL | Table 2 (RSE 19.2%) |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed); reference 75 kg; Q and V2 unscaled | Table 2 footer; Supplementary Methods Eq. 3 |
-| `e_vwf_cl` | -0.52, reference 100% | Table 2 and footer |
-| `e_form_fviii_recomb_fulllength_cl` / `_vc` | 1.27 / 1.17 | Table 2 and footer |
-| `e_ada_pos_cl` / `_vc` | 1.49 / 1.14 | Table 2 and footer |
-| `e_assay_osa_cc`, `etae_assay_osa_cc` | 1.20, IIV 18.1% | Table 2; footer "CSA activity = OSA activity * 1.20" |
-| `e_assay_osa_propsd` | 0.9375 = 10.5% / 11.2% | Table 2, proportional error CSA / OSA |
-| `e_assay_osa_addsd` | 1.0313 = 4.28 / 4.15 IU/dL | Table 2, additive error CSA / OSA |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed); reference 75 kg; Q and V2 unscaled | Table 2 footer; Supplementary Methods Eq. 3 |
+| `cov_vwf_cl` | -0.52, reference 100% | Table 2 and footer |
+| `cov_form_fviii_recomb_fulllength_cl` / `_vc` | 1.27 / 1.17 | Table 2 and footer |
+| `cov_ada_pos_cl` / `_vc` | 1.49 / 1.14 | Table 2 and footer |
+| `cov_assay_osa_cc`, `etacov_assay_osa_cc` | 1.20, IIV 18.1% | Table 2; footer "CSA activity = OSA activity * 1.20" |
+| `cov_assay_osa_propsd` | 0.9375 = 10.5% / 11.2% | Table 2, proportional error CSA / OSA |
+| `cov_assay_osa_addsd` | 1.0313 = 4.28 / 4.15 IU/dL | Table 2, additive error CSA / OSA |
 | `etalcl`, `etalvc`, correlation | 41.2%, 15.6%, 43.6% | Table 2 |
 | `propSd`, `addSd` (OSA) | 11.2%, 4.15 IU/dL | Table 2 |
 | Endogenous baseline in the observation | `(C_pred + baseline FVIII) * (1 + eps_prop) + eps_add` | Supplementary Methods Eq. 2; Results 3.1 |
@@ -105,7 +105,7 @@ block of final-model equations printed beneath Table 2.
 | Thrombin peak height: `etalec50`, `etalemax`, `addSd_thrombinPeak` | 55.1%, 37.3%, 11.2% NPP | Table 2 |
 | Thrombin potential: `E = Ebase + Emax * C^n / (EC50^n + C^n)` | n/a | Table 2 footer |
 | Thrombin potential: `le0`, `lemax`, `lec50`, `lhill` | 37.5% NPP, 72.5% NPP, 13.9 IU/dL, 1.62 | Table 2 |
-| Thrombin potential: `e_wt_emax`, `e_dis_hemophilia_a_mild_emax` | -0.28 (reference 75 kg), 0.709 | Table 2 and footer |
+| Thrombin potential: `cov_wt_emax`, `cov_dis_hemophilia_a_mild_emax` | -0.28 (reference 75 kg), 0.709 | Table 2 and footer |
 | Thrombin potential: `etale0`, `etalec50`, `etalemax`, `addSd_thrombinPotential` | 41.8%, 88.0%, 22.9%, 8.62% NPP | Table 2 |
 | Plasmin peak height: `E = Ebase * (1 - Imax * C^n / (IC50^n + C^n))` | n/a | Table 2 footer |
 | Plasmin peak height: `le0`, `limax`, `lec50`, `lhill` | 125% NPP, 1 FIX, 614 IU/dL, 1 FIX | Table 2 (continued) |

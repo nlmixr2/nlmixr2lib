@@ -123,7 +123,7 @@ Kovanda_2017_isavuconazole <- function() {
     # (F = F1 x (1 - MUC) + F12 x MUC); it is re-expressed here as the F1
     # baseline times (1 + e * DIS_MUCOSITIS), which is the same function:
     # (0.983 / 0.998) - 1 = -0.01503.
-    e_dis_mucositis_fdepot <- -0.01503; label("Fractional effect of mucositis on oral bioavailability (unitless)")
+    cov_dis_mucositis_fdepot <- -0.01503; label("Fractional effect of mucositis on oral bioavailability (unitless)")
     # Derived from Table 2, 'F (%)' mucositis median = 98.3 (mean 86.0 +/- 18.5, range 50.3-99.7, CV 21%) vs nonmucositis median 99.8; Abstract '98.3% and 99.8%'
 
     # ------------------------------------------------------------------------
@@ -163,7 +163,7 @@ Kovanda_2017_isavuconazole <- function() {
     d/dt(central) <- ka * depot - kel * central
 
     # F = F1 x (1 - MUC) + F12 x MUC, with F12 = F1 x (1 + e).
-    f(depot) <- exp(lfdepot) * (1 + e_dis_mucositis_fdepot * DIS_MUCOSITIS)
+    f(depot) <- exp(lfdepot) * (1 + cov_dis_mucositis_fdepot * DIS_MUCOSITIS)
     alag(depot) <- tlag
 
     Cc <- central / vc

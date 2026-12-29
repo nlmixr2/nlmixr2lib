@@ -117,9 +117,9 @@ Kawuma_2023_tenofovir <- function() {
     # exponents for clearance and volume were fixed to 0.75 and 1,
     # respectively"). Applied to all clearance and all volume parameters
     # (Results: "applied to all clearance and volume parameters").
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on WT/70 shared by CL and Q (unitless)")      # Methods, Table 2 footnote c
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on WT/70 shared by Vc and Vp (unitless)")     # Methods, Table 2 footnote c
 
     # =========================================================================
@@ -205,8 +205,8 @@ Kawuma_2023_tenofovir <- function() {
     iov_ka_taf <- oc1 * etaiov_ka_taf_1 + oc2 * etaiov_ka_taf_2
 
     # ---- 2. Allometric size terms, reference 70 kg -------------------------
-    wt_cl_q <- (WT / 70)^e_wt_cl_q
-    wt_vc_vp <- (WT / 70)^e_wt_vc_vp
+    wt_cl_q <- (WT / 70)^cov_wt_cl_q
+    wt_vc_vp <- (WT / 70)^cov_wt_vc_vp
 
     # ---- 3. Individual parameters ------------------------------------------
     cl <- exp(lcl + etalcl) * wt_cl_q

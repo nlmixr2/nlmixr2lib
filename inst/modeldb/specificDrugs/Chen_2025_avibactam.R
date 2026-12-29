@@ -24,7 +24,7 @@ Chen_2025_avibactam <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Raw Cockcroft-Gault mL/min, NOT BSA-normalized. Stored under the canonical CRCL column per inst/references/covariate-columns.md, which accepts raw mL/min when the source paper applies no BSA normalization (same convention as Delattre_2010_amikacin.R, Chen_2023_nemonoxacin.R and the sibling combination-product pair Chandorkar_2015_ceftolozane.R / Chandorkar_2015_tazobactam.R). Reference value 71.3 mL/min = the cohort median (Chen 2025 Table 1; the paper states 71.3 is the median value of CrCL immediately below Eq. 3-4). Both analytes were fitted to the SAME 45 subjects, so unlike Chandorkar 2015 the two models share one centring constant. Cohort range 13.9-337.1 mL/min. Effect on CL is a median-normalized power form (CRCL / 71.3)^e_crcl_cl; the paper's typeset Eq. 3 places the fraction bar under CrCL^0.41 only, which cannot be the fitted form -- see the model file comment on e_crcl_cl and the validation vignette's Assumptions and deviations section. CrCL was the SOLE covariate retained after stepwise forward inclusion / backward elimination.",
+      notes = "Raw Cockcroft-Gault mL/min, NOT BSA-normalized. Stored under the canonical CRCL column per inst/references/covariate-columns.md, which accepts raw mL/min when the source paper applies no BSA normalization (same convention as Delattre_2010_amikacin.R, Chen_2023_nemonoxacin.R and the sibling combination-product pair Chandorkar_2015_ceftolozane.R / Chandorkar_2015_tazobactam.R). Reference value 71.3 mL/min = the cohort median (Chen 2025 Table 1; the paper states 71.3 is the median value of CrCL immediately below Eq. 3-4). Both analytes were fitted to the SAME 45 subjects, so unlike Chandorkar 2015 the two models share one centring constant. Cohort range 13.9-337.1 mL/min. Effect on CL is a median-normalized power form (CRCL / 71.3)^cov_crcl_cl; the paper's typeset Eq. 3 places the fraction bar under CrCL^0.41 only, which cannot be the fitted form -- see the model file comment on cov_crcl_cl and the validation vignette's Assumptions and deviations section. CrCL was the SOLE covariate retained after stepwise forward inclusion / backward elimination.",
       source_name = "CrCL"
     )
   )
@@ -164,7 +164,7 @@ Chen_2025_avibactam <- function() {
     lvc <- log(18.25); label("Volume of distribution (L)")           # Chen 2025 Table 3: tvV = 18.25 L (RSE 13.80%; bootstrap median 18.51, 95% CI 14.40-24.33); also Eq. 4
 
     # Median-normalized power effect of creatinine clearance on CL:
-    #   CL = tvCL * (CRCL / 71.3)^e_crcl_cl * exp(etalcl)
+    #   CL = tvCL * (CRCL / 71.3)^cov_crcl_cl * exp(etalcl)
     # NOT wrapped in fixed(): the table's "dCLdCrCL" row is labelled a
     # "fixed-parameter coefficient", but in Phoenix NLME "fixed parameter"
     # means a FIXED EFFECT (a THETA) as opposed to a random effect. The row
@@ -182,7 +182,7 @@ Chen_2025_avibactam <- function() {
     # external comparison (Discussion: a cohort averaging eGFR 50 mL/min
     # reported CL_AVI 4.9 L/h; this model gives 2.68 L/h at CRCL 50, the same
     # order of magnitude, whereas the literal reading gives 0.22 L/h).
-    e_crcl_cl <- 0.41; label("CRCL exponent on CL (unitless)")  # Chen 2025 Table 3: dCLdCrCL = 0.41 (RSE 29.08%; bootstrap median 0.44, 95% CI 0.17-0.69); also Eq. 3
+    cov_crcl_cl <- 0.41; label("CRCL exponent on CL (unitless)")  # Chen 2025 Table 3: dCLdCrCL = 0.41 (RSE 29.08%; bootstrap median 0.44, 95% CI 0.17-0.69); also Eq. 3
 
     # Inter-individual variability. Chen 2025 Table 3 headers the rows
     # "omega^2 CL" / "omega^2 V", but the tabulated numbers are STANDARD
@@ -209,7 +209,7 @@ Chen_2025_avibactam <- function() {
     # Individual PK parameters. CL carries the median-normalized power-form
     # creatinine-clearance effect (Chen 2025 Eq. 3); V has no covariate
     # (Chen 2025 Eq. 4).
-    cl <- exp(lcl + etalcl) * (CRCL / 71.3)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 71.3)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

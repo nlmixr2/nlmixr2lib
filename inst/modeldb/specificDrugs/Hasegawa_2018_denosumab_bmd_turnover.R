@@ -64,7 +64,7 @@ Hasegawa_2018_denosumab_bmd_turnover <- function() {
     label("Peripheral volume of distribution (L)") # nonlinear_lumped.mod THETA(25) = 1360 FIX (mL)
     lka <- fixed(log(0.212 / 24))
     label("Subcutaneous absorption rate constant at 71.5 kg (1/h)") # nonlinear_lumped.mod THETA(26) = 0.212 FIX (1/day)
-    e_wt_ka <- fixed(-0.577)
+    cov_wt_ka <- fixed(-0.577)
     label("Power exponent of (WT/71.5) on ka, evaluated at a body weight of 66 kg (unitless)") # nonlinear_lumped.mod: KA = TVKA*(66/71.5)**(-0.577)
     lfdepot <- fixed(log(0.638))
     label("Subcutaneous bioavailability (fraction)") # nonlinear_lumped.mod THETA(27) = 0.638 FIX
@@ -95,7 +95,7 @@ Hasegawa_2018_denosumab_bmd_turnover <- function() {
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp)
-    ka <- exp(lka) * (66 / 71.5)^e_wt_ka
+    ka <- exp(lka) * (66 / 71.5)^cov_wt_ka
     kint <- exp(lkint)
     kss <- exp(lkss)
     rbase_target <- exp(lrbase_target)

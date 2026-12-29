@@ -161,7 +161,7 @@ Qin_2025_ropeginterferon_ast_increase <- function() {
     # exp(0.143564) = 1.154, so the odds of a titration-phase AST
     # increase rise by 15.4% per ng/mL, i.e. by
     # exp(0.143564*10) = 4.20-fold per 10 ng/mL.
-    e_cav_logit <- 0.143564 ; label("Log-odds of a titration-phase AST increase per 1 ng/mL increase in average total serum ropeg concentration over the titration phase (unitless)")  # Qin 2025 Results 3.4 running text: exposure beta = 0.143564, standard error 0.0453, p = 0.001546 -- significant
+    cov_cav_logit <- 0.143564 ; label("Log-odds of a titration-phase AST increase per 1 ng/mL increase in average total serum ropeg concentration over the titration phase (unitless)")  # Qin 2025 Results 3.4 running text: exposure beta = 0.143564, standard error 0.0453, p = 0.001546 -- significant
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli
@@ -174,7 +174,7 @@ Qin_2025_ropeginterferon_ast_increase <- function() {
 
   model({
     # ----- Linear predictor, Qin 2025 Equation (3) -----
-    logit_ast_increase <- logit_ref + e_cav_logit * CAV
+    logit_ast_increase <- logit_ref + cov_cav_logit * CAV
 
     prob_ast_increase <- expit(logit_ast_increase)
 

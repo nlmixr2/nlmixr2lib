@@ -137,15 +137,15 @@ Lin_2024_alectinib <- function() {
     # 'time' is months since treatment start (Figure S2 axis). Posterior
     # means are reported; they are the point estimates used here.
     e0 <- 20.8122 ; label("Intercept of the transformed trough concentration at time 0 and dose 0; 0 to 100 scale (unitless)") # Figure S7, (Intercept) Mean 20.8122 (StDev 3.9342)
-    e_dose_ttc <- 7.2847 ; label("Change in transformed trough concentration per 150 mg capsule of alectinib per administration; 0 to 100 scale (unitless)") # Figure S7, dose Mean 7.2847 (StDev 1.0003)
+    cov_dose_ttc <- 7.2847 ; label("Change in transformed trough concentration per 150 mg capsule of alectinib per administration; 0 to 100 scale (unitless)") # Figure S7, dose Mean 7.2847 (StDev 1.0003)
     slope_time <- -0.1946 ; label("Linear time slope of the transformed trough concentration; 0 to 100 scale per month (1/month)") # Figure S7, time Mean -0.1946 (StDev 0.0644)
 
     # Survival sub-model: JMbayes2 'Survival Outcome', Figure S7.
     # Coefficients are log hazard ratios; Table 2 prints the hazard
     # ratios 2.225, 1.094 and 0.891 = exp() of these.
-    e_prior_alki_haz <- 0.7997 ; label("Log hazard ratio of progression for prior ALK-inhibitor use (unitless)") # Figure S7, alkyes Mean 0.7997; Table 2 HR 2.225 (95% CI 1.046-4.853)
-    e_ttc_haz <- 0.0894 ; label("Log hazard ratio of progression per unit of the current transformed trough concentration (unitless)") # Figure S7, value(effect) Mean 0.0894; Table 2 HR 1.094 (0.991-1.202)
-    e_ttcavg_haz <- -0.1150 ; label("Log hazard ratio of progression per unit of the average transformed trough concentration since treatment start (unitless)") # Figure S7, area(effect) Mean -0.1150; Table 2 HR 0.891 (0.805-0.988)
+    cov_prior_alki_haz <- 0.7997 ; label("Log hazard ratio of progression for prior ALK-inhibitor use (unitless)") # Figure S7, alkyes Mean 0.7997; Table 2 HR 2.225 (95% CI 1.046-4.853)
+    cov_ttc_haz <- 0.0894 ; label("Log hazard ratio of progression per unit of the current transformed trough concentration (unitless)") # Figure S7, value(effect) Mean 0.0894; Table 2 HR 1.094 (0.991-1.202)
+    cov_ttcavg_haz <- -0.1150 ; label("Log hazard ratio of progression per unit of the average transformed trough concentration since treatment start (unitless)") # Figure S7, area(effect) Mean -0.1150; Table 2 HR 0.891 (0.805-0.988)
 
     # Random effects: Figure S7 'Random-effects covariance matrix':
     # StdDev (Intr) 11.4834, time 0.2490, Corr -0.0501.
@@ -164,7 +164,7 @@ Lin_2024_alectinib <- function() {
     dose_caps <- DOSE_ALECTINIB_MG / 150
     e0_i <- e0 + etae0
     slope_time_i <- slope_time + etaslope_time
-    ttc_hat <- e0_i + e_dose_ttc * dose_caps + slope_time_i * t
+    ttc_hat <- e0_i + cov_dose_ttc * dose_caps + slope_time_i * t
 
     # Cumulative area under the trajectory from treatment start; JMbayes2
     # area() divides it by t, giving the average ttc over [0, t] (Lin 2024
@@ -179,7 +179,7 @@ Lin_2024_alectinib <- function() {
 
     # Log relative hazard of progression or death (proportional hazards;
     # baseline hazard not published).
-    lhr <- e_prior_alki_haz * PRIOR_ALKI + e_ttc_haz * ttc_hat + e_ttcavg_haz * ttc_avg
+    lhr <- cov_prior_alki_haz * PRIOR_ALKI + cov_ttc_haz * ttc_hat + cov_ttcavg_haz * ttc_avg
     hr <- exp(lhr)
 
     ttc <- ttc_hat

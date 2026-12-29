@@ -32,7 +32,7 @@ Choe_2012_busulfan <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = male",
-      notes = "Canonical SEXF encoding (1 = female). The source paper used SEX with 1 = male, 0 = female (Choe 2012 Results, p. 276); the relationship is SEX_paper = 1 - SEXF. The published Vd structural value 3.610 * ABW^0.5 corresponds to the female reference, with male Vd a +10.5% deviation. The model preserves the female-reference structural value by applying the sex effect via (1 + e_sexf_vc * (1 - SEXF)).",
+      notes = "Canonical SEXF encoding (1 = female). The source paper used SEX with 1 = male, 0 = female (Choe 2012 Results, p. 276); the relationship is SEX_paper = 1 - SEXF. The published Vd structural value 3.610 * ABW^0.5 corresponds to the female reference, with male Vd a +10.5% deviation. The model preserves the female-reference structural value by applying the sex effect via (1 + cov_sexf_vc * (1 - SEXF)).",
       source_name = "SEX"
     )
   )
@@ -68,17 +68,17 @@ Choe_2012_busulfan <- function() {
     # paper: "Simplified power model with the power terms fixed at 0.5 was
     # fitted to the data and estimation of power terms as unknown parameters
     # was found not to improve the model compared to fixing the power term."
-    e_wt_cl <- fixed(0.5) ; label("Allometric exponent of WT on CL (unitless)")   # Choe 2012 Results, p. 276
-    e_wt_vc <- fixed(0.5) ; label("Allometric exponent of WT on Vd (unitless)")   # Choe 2012 Results, p. 276
+    cov_wt_cl <- fixed(0.5) ; label("Allometric exponent of WT on CL (unitless)")   # Choe 2012 Results, p. 276
+    cov_wt_vc <- fixed(0.5) ; label("Allometric exponent of WT on Vd (unitless)")   # Choe 2012 Results, p. 276
 
     # Sex effect on Vd. The paper parameterised Vd as theta2 * ABW^0.5 *
     # (1 + SEX * theta3) with SEX = 1 for male, 0 for female and theta3 =
     # 0.105 (estimated). The female reference value is therefore the
     # unmodified theta2 * ABW^0.5, and the male Vd is 10.5% larger. With the
     # canonical SEXF (1 = female, 0 = male), the same effect is applied as
-    # (1 + e_sexf_vc * (1 - SEXF)) so the structural value preserves the
+    # (1 + cov_sexf_vc * (1 - SEXF)) so the structural value preserves the
     # published female reference. The coefficient itself stays at 0.105.
-    e_sexf_vc <- 0.105 ; label("Sex effect on Vd; applied on (1 - SEXF) to preserve female reference (unitless)")  # Choe 2012 Table 3 (theta3 = 0.105)
+    cov_sexf_vc <- 0.105 ; label("Sex effect on Vd; applied on (1 - SEXF) to preserve female reference (unitless)")  # Choe 2012 Table 3 (theta3 = 0.105)
 
     # Inter-individual variability. Reported as CV% in Table 2: 16% on CL and
     # 9% on Vd. Converted to the internal log-normal variance scale via
@@ -96,12 +96,12 @@ Choe_2012_busulfan <- function() {
 
   model({
     # Size scaling on actual body weight, reference 65 kg.
-    size_cl <- (WT / 65)^e_wt_cl
-    size_vc <- (WT / 65)^e_wt_vc
+    size_cl <- (WT / 65)^cov_wt_cl
+    size_vc <- (WT / 65)^cov_wt_vc
 
     # Sex effect on Vd: female reference (SEXF = 1) -> multiplier = 1;
     # male (SEXF = 0) -> multiplier = 1 + 0.105 = 1.105.
-    sex_vc <- 1 + e_sexf_vc * (1 - SEXF)
+    sex_vc <- 1 + cov_sexf_vc * (1 - SEXF)
 
     # Individual PK parameters.
     cl <- exp(lcl + etalcl) * size_cl

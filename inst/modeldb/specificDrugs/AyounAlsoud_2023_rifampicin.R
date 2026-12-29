@@ -188,7 +188,7 @@ AyounAlsoud_2023_rifampicin <- function() {
     # carried from Svensson 2018 for stochastic simulation of Cc.
     # =========================================================================
     addSd_log_cfu <- 0.624; label("Combined additive residual SD on natural-log(F+S)/mL CFU (unitless)") # Table 1 eps = 59.4% + eps_repl = 19.1%, combined sqrt(0.594^2 + 0.191^2)
-    propSd <- 0.2356; label("Proportional residual error on plasma rifampicin Cc; carried from Svensson 2018 (fraction)") # Svensson 2018 SIGMA(1,1) = 0.2356^2
+    expSd <- 0.2356; label("Residual SD on the log scale, plasma rifampicin Cc (unitless)") # carried from Svensson 2018 SIGMA(1,1) = 0.2356^2 (additive on log concentration)
   })
 
   model({
@@ -267,7 +267,7 @@ AyounAlsoud_2023_rifampicin <- function() {
     nonm(0) <- 0
 
     # --- 9. Observations.
-    #     - Cc: plasma rifampicin concentration (mg/L), proportional residual.
+    #     - Cc: plasma rifampicin concentration (mg/L), lognormal residual.
     #     - log_cfu: NATURAL log of the culturable (fast + slow) sub-states.
     #       Ayoun Alsoud 2023 Eq. 5 prints log10(F + S), but that reading sits
     #       ~3.3 log10 units below the paper's own Figure 2; the natural-log
@@ -275,7 +275,7 @@ AyounAlsoud_2023_rifampicin <- function() {
     #       across all six dose arms (see vignette Errata). The non-multiplying
     #       state is non-culturable and excluded, per Clewe 2016 / Svensson 2016.
     log_cfu <- log(fast + slow + 1e-6)
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
     log_cfu ~ add(addSd_log_cfu)
   })
 }

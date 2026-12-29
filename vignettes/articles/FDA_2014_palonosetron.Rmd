@@ -66,10 +66,10 @@ str(rxode2::rxode(readModelDb("FDA_2014_palonosetron"))$population)
 | `lvc` (V1 at 33 kg) | 27.5 L | Figure 9, THETA 2 |
 | `lq` (Q at 33 kg) | 47.6 L/h | Figure 9, THETA 3 |
 | `lvp` (V2 at 33 kg) | 130 L | Figure 9, THETA 4 |
-| `e_wt_vp` | 1.10 | Figure 9, THETA 5 'WT-V2' |
-| `e_wt_cl` | 0.715 | Figure 9, THETA 6 'WT-CL' |
-| `e_wt_q` | 1.37 | Figure 9, THETA 7 'WT-Q' |
-| `e_wt_vc` | 0.855 | Figure 9, THETA 8 'WT-V1' |
+| `cov_wt_vp` | 1.10 | Figure 9, THETA 5 'WT-V2' |
+| `cov_wt_cl` | 0.715 | Figure 9, THETA 6 'WT-CL' |
+| `cov_wt_q` | 1.37 | Figure 9, THETA 7 'WT-Q' |
+| `cov_wt_vc` | 0.855 | Figure 9, THETA 8 'WT-V1' |
 | `etalcl` | 0.306 (CV 55.3%) | Figure 9, OMEGA(1,1) |
 | `etalvc` | 3.14 (CV 177%) | Figure 9, OMEGA(2,2) |
 | `etalq` | 1.50 (CV 122%) | Figure 9, OMEGA(3,3) |

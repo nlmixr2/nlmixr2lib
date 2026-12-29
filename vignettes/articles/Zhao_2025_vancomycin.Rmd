@@ -195,11 +195,11 @@ place for review.
 | IIV model                     | exponential | Equation 1, `P_i = P_TV * exp(eta_i)`                                      |
 | `lcl` (CL)                    | 0.14 L/h    | Table 3, final model row "CL (L/hour)" (RSE 3.15%)                          |
 | `lvc` (V)                     | 1.04 L      | Table 3, final model row "V (L)" (RSE 4.28%)                                |
-| `e_wt_cl`                     | 1.13        | Table 3, final model row "WTonCL(L/hour)" (RSE 5.64%)                        |
-| `e_creat_cl`                  | -0.15       | Table 3, final model row "Scr on CL (L/hour)" (RSE 31.34%)                   |
-| `e_fluid_in_24h_cl`           | 0.14        | Table 3, final model row "DFI on CL (L/hour)" (RSE 27.03%)                   |
-| `e_conmed_diuretic_cl`        | -0.20       | Table 3 row "DA on CL"; text after equation 6: "When diuretics were used concomitantly, A = -0.20" |
-| `e_wt_vc`                     | 1.07        | Table 3, final model row "WTonV(L)" (RSE 7.61%)                              |
+| `cov_wt_cl`                     | 1.13        | Table 3, final model row "WTonCL(L/hour)" (RSE 5.64%)                        |
+| `cov_creat_cl`                  | -0.15       | Table 3, final model row "Scr on CL (L/hour)" (RSE 31.34%)                   |
+| `cov_fluid_in_24h_cl`           | 0.14        | Table 3, final model row "DFI on CL (L/hour)" (RSE 27.03%)                   |
+| `cov_conmed_diuretic_cl`        | -0.20       | Table 3 row "DA on CL"; text after equation 6: "When diuretics were used concomitantly, A = -0.20" |
+| `cov_wt_vc`                     | 1.07        | Table 3, final model row "WTonV(L)" (RSE 7.61%)                              |
 | `etalcl` (4.97% CV)           | 0.00246704  | Table 3, final model row "CL (%CV)"; also stated in prose in Results         |
 | `propSd`                      | 0.180       | Table 3, final model row "Proportional (%CV)" = 18.0 (RSE 5.76%)             |
 | WT reference 2.12 kg          |             | Equation 6 and equation 7 (cohort mean)                                      |

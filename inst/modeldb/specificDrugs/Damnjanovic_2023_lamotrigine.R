@@ -67,19 +67,19 @@ Damnjanovic_2023_lamotrigine <- function() {
 
     # Weight on V/F. This exponent was ESTIMATED (SE and RSE are both printed),
     # unlike the fixed 1 / 0.75 pair used for levetiracetam and valproic acid.
-    e_wt_vc <- 2.83;          label("Power exponent: WT on V/F, referenced to 37.1 kg (unitless)")   # Table 2(b): beta_V_logBW = 2.83 (SE 0.52, RSE 18.4%, p < 0.001)
+    cov_wt_vc <- 2.83;          label("Power exponent: WT on V/F, referenced to 37.1 kg (unitless)")   # Table 2(b): beta_V_logBW = 2.83 (SE 0.52, RSE 18.4%, p < 0.001)
 
     # Lamotrigine's own total daily dose on CL/F, exponential-linear and
     # untransformed (see the covariateData note and the vignette Errata for why
     # the covariate is not mean-centred: the paper never reports a mean daily dose).
-    e_dose_ltg_cl <- 0.0056;  label("Effect of total daily lamotrigine dose on CL/F; exponential-linear (1/(mg/day))")  # Table 2(b): beta_Cl_DailyDose = 0.0056 (SE 0.0007, RSE 13.0%, p < 0.001)
+    cov_dose_ltg_cl <- 0.0056;  label("Effect of total daily lamotrigine dose on CL/F; exponential-linear (1/(mg/day))")  # Table 2(b): beta_Cl_DailyDose = 0.0056 (SE 0.0007, RSE 13.0%, p < 0.001)
 
     # Valproate comedication on CL/F. Table 2(b) prints the SE for this row as
     # "-0.13", which is impossible - a standard error cannot be negative. The
     # magnitude is confirmed by the printed RSE: 0.61 * 0.222 = 0.135, so the
     # leading minus is a typesetting carry-over from the estimate above it. Only
     # the point estimate is used by the model, so this does not change any value.
-    e_conmed_vpa_cl <- -0.61; label("Effect of concomitant valproate on CL/F; log-scale shift (unitless)")     # Table 2(b): beta_Cl_Regimen = -0.61 (SE printed as -0.13, RSE 22.2%, p < 0.001)
+    cov_conmed_vpa_cl <- -0.61; label("Effect of concomitant valproate on CL/F; log-scale shift (unitless)")     # Table 2(b): beta_Cl_Regimen = -0.61 (SE printed as -0.13, RSE 22.2%, p < 0.001)
 
     # IIV. Monolix reports omega as the STANDARD DEVIATION of the log-scale random
     # effect; nlmixr2's ini() takes VARIANCES, so each omega is squared:
@@ -101,14 +101,14 @@ Damnjanovic_2023_lamotrigine <- function() {
     ka <- exp(lka)
 
     # Weight on V/F only. Table 2(b) carries NO weight term on CL/F.
-    vc <- exp(lvc + etalvc) * (WT / 37.1)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 37.1)^cov_wt_vc
 
     # CL/F covariate model on the log-parameter scale, as Monolix parameterises a
     # lognormal parameter: log(Cl_i) = log(Cl_pop) + beta_dose * DailyDose
     #                                 + beta_regimen * VPA + eta_i
     cl <- exp(lcl + etalcl) *
-      exp(e_dose_ltg_cl * DOSE_LTG_MGD) *
-      exp(e_conmed_vpa_cl * CONMED_VPA)
+      exp(cov_dose_ltg_cl * DOSE_LTG_MGD) *
+      exp(cov_conmed_vpa_cl * CONMED_VPA)
 
     kel <- cl / vc
 

@@ -74,8 +74,8 @@ Bellon_2020_fibrinogen <- function() {
     lvc <- log(0.0960);  label("Volume of distribution for a 1 kg patient (L)")               # Table 2 Theta2 = 0.0960 (V (L) = Theta2 * WT^Theta4); eq. 5
 
     # Estimated allometric exponents (Bellon 2020 Table 2; Discussion paragraph 1).
-    e_wt_cl <- 0.556; label("Allometric exponent of body weight on CL (unitless)")            # Table 2 Theta3 = 0.556 (RSE 9.7%)
-    e_wt_vc <- 0.808; label("Allometric exponent of body weight on V (unitless)")             # Table 2 Theta4 = 0.808 (RSE 5.7%)
+    cov_wt_cl <- 0.556; label("Allometric exponent of body weight on CL (unitless)")            # Table 2 Theta3 = 0.556 (RSE 9.7%)
+    cov_wt_vc <- 0.808; label("Allometric exponent of body weight on V (unitless)")             # Table 2 Theta4 = 0.808 (RSE 5.7%)
 
     # Inter-individual variability: exponential (log-normal) model, variances
     # as printed in Table 2 (the printed CV column is sqrt(omega^2): sqrt(0.0387)
@@ -90,8 +90,8 @@ Bellon_2020_fibrinogen <- function() {
     propSd <- 0.1095; label("Proportional residual error (fraction)")                         # Table 2 sigma^2 = 0.0120 (CV 11.0%)
   })
   model({
-    cl <- exp(lcl + etalcl) * WT^e_wt_cl
-    vc <- exp(lvc + etalvc) * WT^e_wt_vc
+    cl <- exp(lcl + etalcl) * WT^cov_wt_cl
+    vc <- exp(lvc + etalvc) * WT^cov_wt_vc
 
     kel <- cl / vc
 

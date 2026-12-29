@@ -149,7 +149,7 @@ Kim_2021_YH12852 <- function() {
     label("Apparent intercompartmental clearance Q/F (L/h)") # Table 1: Q 137.4 L/hr
     lka <- log(0.48)
     label("First-order absorption rate constant Ka (1/h)") # Table 1: Ka 0.48 1/hr
-    e_wt_vp <- 0.93
+    cov_wt_vp <- 0.93
     label("Power exponent of body weight on V3/F (unitless)") # Table 1: 'BWT effect on V2/F' 0.93; applied to V3 per Results text and control stream
 
     # ---- GEBT 13C PD (Kim 2021 Table 1; Equations 1-4) ----------------------
@@ -161,7 +161,7 @@ Kim_2021_YH12852 <- function() {
     label("Rate constant of 13C transfer blood->lung and lung->air, K56 = Kout (1/h)") # Table 1: K56, Kout 0.78 1/hr
     lslp_kge <- log(0.0009)
     label("Linear slope of plasma YH12852 on the stomach emptying rate, SLP (1/h/(pg/mL))") # Table 1: SLP 0.0009
-    e_t10_slp <- 3.57
+    cov_t10_slp <- 3.57
     label("Power exponent of baseline gastric emptying t10 on SLP (unitless)") # Table 1: t10 effect on SLP 3.57
 
     # ---- Between-subject variability ----------------------------------------
@@ -220,13 +220,13 @@ Kim_2021_YH12852 <- function() {
     cl <- exp(lcl + etalcl + iov_cl)
     vc <- exp(lvc + etalvc + iov_vc)
     q <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp) * (WT / 59.25)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 59.25)^cov_wt_vp
     ka <- exp(lka + etalka + iov_ka)
 
     f13c <- exp(lf13c + etalf13c)
     kge <- exp(lkge)
     k13c <- exp(lk13c + etalk13c)
-    slp_kge <- exp(lslp_kge + etalslp_kge) * (GE_T10_BL / 30)^e_t10_slp
+    slp_kge <- exp(lslp_kge + etalslp_kge) * (GE_T10_BL / 30)^cov_t10_slp
 
     # ---- 3. Micro-constants ------------------------------------------------
     kel <- cl / vc

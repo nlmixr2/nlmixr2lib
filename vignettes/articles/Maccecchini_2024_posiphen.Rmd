@@ -64,13 +64,13 @@ str(rxode2::rxode(readModelDb("Maccecchini_2024_posiphen"))$population)
 | `lq` (Q/F, L/h) | 57.1 | Figure S1a 'Q (L.hr)' |
 | `lvp` (V2/F, L) | 401 | Figure S1a 'V2 (L)' |
 | `lfdepot` | fixed at 1 | Relative bioavailability is 1 at the reference dose (Figure 5c) |
-| `e_dose_ka` | 0.472 | Figure S1a 'Effect of Dose on Ka' |
-| `e_dose_fdepot` | 0.312 | Figure S1a 'Effect of Dose on Relative Bio' |
-| `e_dose_km` | 0.0967 | Figure S1a 'Effect of Dose on Km' |
-| `e_sexf_ka` | 1.4 | Figure S1a 'Effect of Female Sex on Ka' |
-| `e_sexf_km` | 1.33 | Figure S1a 'Effect of Female Sex on Km' |
-| `e_bmi_vc` | -1.51 | Figure S1a 'Effect of BMI on V1' |
-| `e_fasted_ka` | -0.675 | Figure S1a 'FASTKA' |
+| `cov_dose_ka` | 0.472 | Figure S1a 'Effect of Dose on Ka' |
+| `cov_dose_fdepot` | 0.312 | Figure S1a 'Effect of Dose on Relative Bio' |
+| `cov_dose_km` | 0.0967 | Figure S1a 'Effect of Dose on Km' |
+| `cov_sexf_ka` | 1.4 | Figure S1a 'Effect of Female Sex on Ka' |
+| `cov_sexf_km` | 1.33 | Figure S1a 'Effect of Female Sex on Km' |
+| `cov_bmi_vc` | -1.51 | Figure S1a 'Effect of BMI on V1' |
+| `cov_fasted_ka` | -0.675 | Figure S1a 'FASTKA' |
 | Continuous covariate form `P * (cov / ref)^theta` | -- | Supplement S1 'Covariate Models', continuous equation |
 | Categorical covariate form `P * theta^cov` (sex) | -- | Supplement S1 'Covariate Models', categorical equation |
 | Fasting effect `ka * (1 + FASTKA * (1 - FED))` | -- | Not printed; see Assumptions |

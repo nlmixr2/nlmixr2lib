@@ -85,12 +85,12 @@ Shiau_2026_vancomycin <- function() {
     # names the structure "clearance adjusted for allometric scaling
     # (weight^0.75)". Both are therefore canonical fixed allometric exponents,
     # not estimated parameters.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on (WT/28.4) for CL and Q (unitless)")   # Shiau 2026 Table 1 equations: (Wt/28.4)^0.75 on Cl and on Q
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent on (WT/28.4) for Vc and Vp (unitless)")  # Shiau 2026 Table 1 equations: (Wt/28.4)^1 on V1 and on V2
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent on (WT/28.4) for CL and Q (unitless)")   # Shiau 2026 Table 1 equations: (Wt/28.4)^0.75 on Cl and on Q
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent on (WT/28.4) for Vc and Vp (unitless)")  # Shiau 2026 Table 1 equations: (Wt/28.4)^1 on V1 and on V2
 
     # Renal-function effect on clearance. Estimated (it carries its own S.E. /
     # R.S.E. row), so it is not wrapped in fixed().
-    e_crcl_cl <- 0.85; label("Power exponent on (CRCL/96) for CL (unitless)")  # Shiau 2026 Table 1 'Theta_U25 GFR': 0.85 (S.E. 0.064, R.S.E. 7.6%, P2.5-P97.5 0.72-0.97)
+    cov_crcl_cl <- 0.85; label("Power exponent on (CRCL/96) for CL (unitless)")  # Shiau 2026 Table 1 'Theta_U25 GFR': 0.85 (S.E. 0.064, R.S.E. 7.6%, P2.5-P97.5 0.72-0.97)
 
     # Between-subject variability. Shiau 2026 Table 1 heads this block
     # 'Standard Deviation of the Random Effects' and prints omega directly as a
@@ -121,10 +121,10 @@ Shiau_2026_vancomycin <- function() {
     #   V1_i = V1 * (Wt/28.4)^1                         * exp(eta_V1)
     #   Q_i  = Q  * (Wt/28.4)^0.75                      * exp(eta_Q)
     #   V2_i = V2 * (Wt/28.4)^1                         * exp(eta_V2)
-    cl <- exp(lcl + etalcl) * (WT / 28.4)^e_wt_cl_q * (CRCL / 96)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 28.4)^e_wt_vc_vp
-    q  <- exp(lq  + etalq)  * (WT / 28.4)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 28.4)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 28.4)^cov_wt_cl_q * (CRCL / 96)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 28.4)^cov_wt_vc_vp
+    q  <- exp(lq  + etalq)  * (WT / 28.4)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 28.4)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q  / vc

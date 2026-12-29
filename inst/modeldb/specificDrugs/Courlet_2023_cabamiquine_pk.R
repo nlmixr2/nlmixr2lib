@@ -71,7 +71,7 @@ Courlet_2023_cabamiquine_pk <- function() {
       notes = paste(
         "Per-subject single oral dose. Enters the model as an empirical",
         "power effect on the apparent central volume,",
-        "V2/F = 2363 * (WT/70)^1 * DOSE_CABAMIQUINE_MG^e_dose_vc, which the",
+        "V2/F = 2363 * (WT/70)^1 * DOSE_CABAMIQUINE_MG^cov_dose_vc, which the",
         "authors introduced to describe the observed greater-than-dose-",
         "proportional exposure (Results 'Population PK modeling': 'it was",
         "ultimately necessary to include an empirical covariate effect of",
@@ -172,15 +172,15 @@ Courlet_2023_cabamiquine_pk <- function() {
     # Fixed allometric exponents, applied to the apparent clearances and the
     # apparent volumes. The paper does not state the reference weight; the
     # conventional 70 kg is used (see vignette Assumptions and deviations).
-    e_wt_cl   <- fixed(0.75); label("Allometric exponent on CL/F, Q2/F and Q3/F with body weight (unitless)")     # Suppl. Material 1 rows 'Weight on CL/F = 0.75 Fixed', 'Weight on Q2/F = 0.75 Fixed', 'Weight on Q3/F = 0.75 Fixed'
-    e_wt_vc   <- fixed(1);    label("Allometric exponent on V2/F, V3/F and V4/F with body weight (unitless)")     # Suppl. Material 1 rows 'Weight on V2/F = 1 Fixed', 'Weight on V3/F = 1 Fixed', 'Weight on V4/F = 1 Fixed'
+    cov_wt_cl   <- fixed(0.75); label("Allometric exponent on CL/F, Q2/F and Q3/F with body weight (unitless)")     # Suppl. Material 1 rows 'Weight on CL/F = 0.75 Fixed', 'Weight on Q2/F = 0.75 Fixed', 'Weight on Q3/F = 0.75 Fixed'
+    cov_wt_vc   <- fixed(1);    label("Allometric exponent on V2/F, V3/F and V4/F with body weight (unitless)")     # Suppl. Material 1 rows 'Weight on V2/F = 1 Fixed', 'Weight on V3/F = 1 Fixed', 'Weight on V4/F = 1 Fixed'
 
     # Empirical dose effect on the apparent central volume. The main text
     # quotes -0.530 for this coefficient; Supplementary Material 1 -- the
     # parameter table of record, and the artefact the main text points the
     # reader to -- reports -0.50 with RSE 5.18%. The supplement value is
     # used; the conflict is recorded in the vignette Errata.
-    e_dose_vc <- -0.50;       label("Power exponent of administered dose on V2/F (unitless)")                     # Suppl. Material 1 row 'Dose on V2/F = -0.50 (RSE 5.18%)'
+    cov_dose_vc <- -0.50;       label("Power exponent of administered dose on V2/F (unitless)")                     # Suppl. Material 1 row 'Dose on V2/F = -0.50 (RSE 5.18%)'
 
     # =========================================================================
     # Inter-individual variability. Supplementary Material 1 reports IIV as
@@ -210,13 +210,13 @@ Courlet_2023_cabamiquine_pk <- function() {
     #    apparent clearances (exponent 0.75) and the apparent volumes
     #    (exponent 1); the empirical dose power term applies to V2/F only.
     # =========================================================================
-    allcl <- (WT / 70)^e_wt_cl
-    allv  <- (WT / 70)^e_wt_vc
+    allcl <- (WT / 70)^cov_wt_cl
+    allv  <- (WT / 70)^cov_wt_vc
 
     cl    <- exp(lcl + etalcl) * allcl
     q     <- exp(lq)           * allcl
     q2    <- exp(lq2)          * allcl
-    vc    <- exp(lvc + etalvc) * allv * DOSE_CABAMIQUINE_MG^e_dose_vc
+    vc    <- exp(lvc + etalvc) * allv * DOSE_CABAMIQUINE_MG^cov_dose_vc
     vp    <- exp(lvp)          * allv
     vp2   <- exp(lvp2)         * allv
 

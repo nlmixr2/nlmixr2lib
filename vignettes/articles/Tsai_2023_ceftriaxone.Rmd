@@ -85,7 +85,7 @@ file reproduced in the supplementary data.
 | `lk2` (Koff) | 206.37 1/h | Table 2, Mean column (SD 48.38, CV 23.44%, median 202.36) |
 | `lk12` (Kcp) | 15.37 1/h | Table 2, Mean column (SD 7.24, CV 47.10%, median 17.01) |
 | `lk21` (Kpc) | 0.78 1/h | Table 2, Mean column (SD 0.50, CV 64.05%, median 0.55) |
-| `e_tbili_cl` | 0.5 (fixed) | Table S2 secondary variables: `CL=CL_nHD*(14.1/Bili)**0.5`; same form in Results |
+| `cov_tbili_cl` | 0.5 (fixed) | Table S2 secondary variables: `CL=CL_nHD*(14.1/Bili)**0.5`; same form in Results |
 | bilirubin reference 14.1 umol/L | constant | Table S2 secondary variables (hard-coded; derivation not stated) |
 | `bmax_per_g_alb` = 16.7 mg/g | constant | Table S2 secondary variables: `Bmax1=Alb*Vc*16.7` |
 | All seven `eta` variances | omega^2 = log(CV^2+1) | Table 2, CV% column (see Assumptions) |

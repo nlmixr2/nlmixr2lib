@@ -67,7 +67,7 @@ str(mod()$population)
 | `lkurine` (k34) | log(0.0468 1/h) | Table 1 |
 | `lcl` (CL) | log(28 L/h) | Table 1 |
 | `lurprod` (UR_PROD) | log(0.0467 L/h) | Table 1 |
-| `e_exercise_urprod` | -0.153 | Table 1, effect form (1 + physical x theta) in the legend |
+| `cov_exercise_urprod` | -0.153 | Table 1, effect form (1 + physical x theta) in the legend |
 | `etalcl` | 0.1416 (39% CV) | Table 1 |
 | `etalurprod` (uncorrected) | 0.4367 (74% CV) | Table 1 |
 | `etalurprod_usg` (USG-corrected) | 0.1349 (38% CV) | Table 1 |
@@ -105,7 +105,7 @@ derived <- tibble::tibble(
     log(2) / ke,
     tmax_eq5(exp(th[["lka_lung"]])),
     tmax_eq5(exp(th[["lka_oral"]])),
-    exp(th[["lurprod"]]) * (1 + th[["e_exercise_urprod"]]),
+    exp(th[["lurprod"]]) * (1 + th[["cov_exercise_urprod"]]),
     ke - exp(th[["lkurine"]])
   ),
   paper = c(NA, 5, 0.17, 1.8, 0.0396, NA)
@@ -496,7 +496,7 @@ ggplot(f5_sum, aes(offset, q50)) +
        title = "800 ug inhaled b.i.d. at steady state (cf. Figure 5)")
 
 # Typical-value check: exercise scales the urine concentration by exactly
-# 1 / (1 + e_exercise_urprod) = 1.18 at every time, because it acts only on
+# 1 / (1 + cov_exercise_urprod) = 1.18 at every time, because it acts only on
 # the volume denominator.
 typ5 <- rxode2::rxSolve(rxode2::zeroRe(mod),
                         events = f5_events |> dplyr::filter(id %in% c(1L, N_PER_ARM + 1L)),
@@ -505,7 +505,7 @@ typ5 <- rxode2::rxSolve(rxode2::zeroRe(mod),
   dplyr::select(condition, time, urineSal) |>
   tidyr::pivot_wider(names_from = condition, values_from = urineSal)
 ratio <- typ5[["Physical exercise"]] / typ5[["Reference (rest, USG-corrected)"]]
-stopifnot(all(abs(ratio - 1 / (1 + th[["e_exercise_urprod"]])) < 1e-6))
+stopifnot(all(abs(ratio - 1 / (1 + th[["cov_exercise_urprod"]])) < 1e-6))
 ```
 
 # Comparison with the published simulations

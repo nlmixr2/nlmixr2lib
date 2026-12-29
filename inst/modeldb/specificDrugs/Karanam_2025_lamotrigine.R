@@ -205,11 +205,11 @@ Karanam_2025_lamotrigine <- function() {
 
     # Allometric scaling -- Methods p. 35 ('only CL/F was scaled allometrically');
     # exponent and 70 kg reference not printed in Table 2 or Table S1 (standing defaults).
-    e_wt_cl <- fixed(0.75); label("Allometric body-weight exponent on total CL/F; assumed standard default (unitless)") # Methods p. 35 allometric scaling on CL/F; exponent 0.75 assumed (not printed)
+    cov_wt_cl <- fixed(0.75); label("Allometric body-weight exponent on total CL/F; assumed standard default (unitless)") # Methods p. 35 allometric scaling on CL/F; exponent 0.75 assumed (not printed)
 
     # Covariate effects on baseline nonpregnant CL_BL -- Karanam 2025 Table 2
-    e_conmed_estrogen_cl <- 0.333; label("Fractional increase in baseline CL/F with estrogen-containing hormonal medications (fraction)") # Table 2 'Estrogen-based medications (%)' = 33.3 (28% RSE; bootstrap 95% CI 13.5-53.0)
-    e_conmed_eiaed_cl <- 0.839; label("Fractional increase in baseline CL/F with enzyme-inducing antiseizure medications (fraction)") # Table 2 'Enzyme-inducing ASM (%)' = 83.9 (28% RSE; bootstrap 95% CI 62.8-96.3)
+    cov_conmed_estrogen_cl <- 0.333; label("Fractional increase in baseline CL/F with estrogen-containing hormonal medications (fraction)") # Table 2 'Estrogen-based medications (%)' = 33.3 (28% RSE; bootstrap 95% CI 13.5-53.0)
+    cov_conmed_eiaed_cl <- 0.839; label("Fractional increase in baseline CL/F with enzyme-inducing antiseizure medications (fraction)") # Table 2 'Enzyme-inducing ASM (%)' = 83.9 (28% RSE; bootstrap 95% CI 62.8-96.3)
 
     # Inter-individual variability -- Karanam 2025 Table 2 (exponential IIV; omega^2 = log(1 + CV^2))
     etalcl ~ log(1 + 0.359^2) # Table 2 'BSV CLBL (%)' = 35.9 (8% RSE; shrinkage 10%; bootstrap 95% CI 29.8-39.21); omega^2 = 0.1212
@@ -223,8 +223,8 @@ Karanam_2025_lamotrigine <- function() {
   model({
     # 1. Baseline nonpregnant apparent oral clearance (L/h) with comedication effects
     cl_bl <- exp(lcl + etalcl) *
-      (1 + e_conmed_estrogen_cl * CONMED_ESTROGEN) *
-      (1 + e_conmed_eiaed_cl * CONMED_EIAED)
+      (1 + cov_conmed_estrogen_cl * CONMED_ESTROGEN) *
+      (1 + cov_conmed_eiaed_cl * CONMED_EIAED)
 
     # 2. Gestational Emax increment and postpartum mono-exponential return (L/h)
     #    Zero in the 9.04% no-change subpopulation (MIX_NO_PREGNANCY_CLEARANCE_CHANGE == 1)
@@ -241,7 +241,7 @@ Karanam_2025_lamotrigine <- function() {
     cl_preg <- (1 - MIX_NO_PREGNANCY_CLEARANCE_CHANGE) * cl_preg_active
 
     # 3. Total apparent oral clearance (L/h), allometrically scaled to 70 kg nonpregnant WT
-    cl <- (cl_bl + cl_preg) * (WT / 70)^e_wt_cl
+    cl <- (cl_bl + cl_preg) * (WT / 70)^cov_wt_cl
 
     # 4. Steady-state infusion concentration: Cpred = (DOSE_LTG_MGD / 24) / (CL/F)
     #    (mg/h) / (L/h) = mg/L = ug/mL

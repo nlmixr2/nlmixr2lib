@@ -66,8 +66,8 @@ Garmann_2017_BAY81_8973 <- function() {
     # Covariate effects: power-form (allometric-style) effect of LBW on CL and Vc,
     # both centered at the median LBW of 51.1 kg. Form (Garmann 2017 Table 2
     # footnote): TV_par = theta_par * (LBW / 51.1)^theta_xx.
-    e_lbw_cl <- 0.610; label("Power exponent of LBW on CL (unitless)") # Garmann 2017 Table 2: 0.610 (95% CI 0.45-0.75)
-    e_lbw_vc <- 0.950; label("Power exponent of LBW on Vc (unitless)") # Garmann 2017 Table 2: 0.950 (95% CI 0.89-1.02)
+    cov_lbw_cl <- 0.610; label("Power exponent of LBW on CL (unitless)") # Garmann 2017 Table 2: 0.610 (95% CI 0.45-0.75)
+    cov_lbw_vc <- 0.950; label("Power exponent of LBW on Vc (unitless)") # Garmann 2017 Table 2: 0.950 (95% CI 0.89-1.02)
 
     # Inter-individual variability. Garmann 2017 reports BSV as %CV with the
     # log-normal model P_j = P_pop * exp(eta_j); for log-normal, the variance on
@@ -90,8 +90,8 @@ Garmann_2017_BAY81_8973 <- function() {
   })
   model({
     # LBW power scaling on CL and Vc with reference 51.1 kg.
-    cl <- exp(lcl + etalcl) * (LBM / 51.1)^e_lbw_cl
-    vc <- exp(lvc + etalvc) * (LBM / 51.1)^e_lbw_vc
+    cl <- exp(lcl + etalcl) * (LBM / 51.1)^cov_lbw_cl
+    vc <- exp(lvc + etalvc) * (LBM / 51.1)^cov_lbw_vc
     q  <- exp(lq)
     vp <- exp(lvp)
 

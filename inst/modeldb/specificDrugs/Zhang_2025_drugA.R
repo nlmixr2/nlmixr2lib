@@ -204,7 +204,7 @@ Zhang_2025_drugA <- function() {
     label("Effect-compartment (signaling) equilibration rate constant (1/day)")
     # Table S1 Keo = 0.0469 /day; Data S4 PD $THETA(7) 0.0469 (K50).
 
-    e_region_china_ic50 <- fixed(2.6)
+    cov_region_china_ic50 <- fixed(2.6)
     label("Ratio of IC50 in Region X patients to IC50 in typical patients (unitless)")
     # Data S4 PD $THETA(8) COV_CN, entered as COV_CN**(POP-1) and set to
     # the scenario value via "COV_CN_VALUE FIX"; the MCMP generating
@@ -291,7 +291,7 @@ Zhang_2025_drugA <- function() {
     rbase <- exp(lrbase + etalrbase)
     ksyn0 <- exp(lksyn)
     imax  <- exp(limax)
-    ic50  <- exp(lic50 + etalic50) * e_region_china_ic50^REGION_CHINA
+    ic50  <- exp(lic50 + etalic50) * cov_region_china_ic50^REGION_CHINA
     ke0   <- exp(lke0 + etalke0)
     pmax  <- exp(lpmax)
     kplacebo   <- exp(lkplacebo)

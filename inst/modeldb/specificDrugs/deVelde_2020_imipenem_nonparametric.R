@@ -141,7 +141,7 @@ deVelde_2020_imipenem_nonparametric <- function() {
     # Ke(cov) is itself a random parameter in NPAG, so it carries its own
     # eta below (log-normal on the coefficient, as Downes_2023_vancomycin_full
     # does for its Pmetrics covariate slope). =====
-    e_crcl_kel <- 0.658; label("Power exponent on (CRCL/119) for kel (unitless)")  # Table 2 Pmetrics: Ke(cov) mean = 0.658 (bootstrap median 0.791, 95% CI 0.516-1.000)
+    cov_crcl_kel <- 0.658; label("Power exponent on (CRCL/119) for kel (unitless)")  # Table 2 Pmetrics: Ke(cov) mean = 0.658 (bootstrap median 0.791, 95% CI 0.516-1.000)
 
     # ===== Between-subject variability. The Pmetrics CV% is SD/mean of the
     # discrete support-point distribution (Sect. 2.4), a genuine descriptive
@@ -153,7 +153,7 @@ deVelde_2020_imipenem_nonparametric <- function() {
     etalk12      ~ 0.506422  # Table 2 Pmetrics: Kcp CV 81.2%; log(0.812^2 + 1)
     etalk21      ~ 0.417657  # Table 2 Pmetrics: Kpc CV 72.0%; log(0.720^2 + 1)
     etalvc       ~ 0.166765  # Table 2 Pmetrics: Vc CV 42.6%; log(0.426^2 + 1)
-    etae_crcl_kel ~ 0.265976 # Table 2 Pmetrics: Ke(cov) CV 55.2%; log(0.552^2 + 1)
+    etacov_crcl_kel ~ 0.265976 # Table 2 Pmetrics: Ke(cov) CV 55.2%; log(0.552^2 + 1)
 
     # ===== Residual error -- gamma model, Eqs. 3 and 5:
     #   error = gamma x (C0 + C1 x OBS), with C2 = C3 = 0
@@ -168,8 +168,8 @@ deVelde_2020_imipenem_nonparametric <- function() {
 
   model({
     # ----- Individual PK parameters (Eq. 10) -----
-    e_crcl_kel_i <- e_crcl_kel * exp(etae_crcl_kel)
-    kel <- exp(lkel + etalkel) * (CRCL / 119)^e_crcl_kel_i
+    cov_crcl_kel_i <- cov_crcl_kel * exp(etacov_crcl_kel)
+    kel <- exp(lkel + etalkel) * (CRCL / 119)^cov_crcl_kel_i
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
     vc  <- exp(lvc + etalvc)

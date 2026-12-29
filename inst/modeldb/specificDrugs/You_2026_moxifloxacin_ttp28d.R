@@ -133,17 +133,17 @@ You_2026_moxifloxacin_ttp28d <- function() {
     # Covariate effects, PsN stepwise-covariate linear form:
     # P * (1 + theta) for a binary covariate, P * (1 + theta * (x - centre))
     # for a continuous one.
-    e_nocavity_aexp <- 0.154; label("Absence of lung cavitation on A_exp (unitless)") # Table S3 'Absence of cavities on A_exp 0.154 (RSE 16.9%)'
-    e_smoke_aexp <- 0.0559; label("Smoking on A_exp (unitless)") # Table S3 'Smoking on A_exp 0.0559 (RSE 33.1%)'
-    e_age_bexp <- -0.00662; label("Age on B_exp; fractional change per year from 31.3 years (1/year)") # Table S3 'Age on B_exp -0.00662 (RSE 17.7%)'
-    e_nocavity_bexp <- 0.129; label("Absence of lung cavitation on B_exp (unitless)") # Table S3 'Absence of cavity on B_exp 0.129 (RSE 39.2%)'
-    e_asian_bexp <- -0.121; label("Asian race on B_exp (unitless)") # Table S3 'Asian race on B_exp -0.121 (RSE 26.5%)'
-    e_sexf_bexp <- 0.401; label("Female sex on B_exp (unitless)") # Table S3 'Female sex on B_exp 0.401 (RSE 34.4%)'
-    e_wt_bexp <- 0.00793; label("Body weight on B_exp; fractional change per kg from 51.0 kg (1/kg)") # Table S3 'Weight on B_exp 0.00793 (RSE 19.3%)'
-    e_black_bexp <- 0.1; label("Black race on B_exp (unitless)") # Table S3 'Black race on B_exp 0.1 (RSE 20.6%)'
-    e_ttpbase_alphaexp <- 0.00388; label("Baseline TTP on alpha_exp; fractional change per h from 126.8 h (1/h)") # Table S3 'Baseline TTP on alpha_exp 0.00388 (RSE 18%)'
-    e_black_alphaexp <- -0.184; label("Black race on alpha_exp (unitless)") # Table S3 'Black race on alpha_exp -0.184 (RSE 29.2%)'
-    e_sexf_alphaexp <- -0.336; label("Female sex on alpha_exp (unitless)") # Table S3 'Female sex on alpha_exp -0.336 (RSE 28.6%)'
+    cov_nocavity_aexp <- 0.154; label("Absence of lung cavitation on A_exp (unitless)") # Table S3 'Absence of cavities on A_exp 0.154 (RSE 16.9%)'
+    cov_smoke_aexp <- 0.0559; label("Smoking on A_exp (unitless)") # Table S3 'Smoking on A_exp 0.0559 (RSE 33.1%)'
+    cov_age_bexp <- -0.00662; label("Age on B_exp; fractional change per year from 31.3 years (1/year)") # Table S3 'Age on B_exp -0.00662 (RSE 17.7%)'
+    cov_nocavity_bexp <- 0.129; label("Absence of lung cavitation on B_exp (unitless)") # Table S3 'Absence of cavity on B_exp 0.129 (RSE 39.2%)'
+    cov_asian_bexp <- -0.121; label("Asian race on B_exp (unitless)") # Table S3 'Asian race on B_exp -0.121 (RSE 26.5%)'
+    cov_sexf_bexp <- 0.401; label("Female sex on B_exp (unitless)") # Table S3 'Female sex on B_exp 0.401 (RSE 34.4%)'
+    cov_wt_bexp <- 0.00793; label("Body weight on B_exp; fractional change per kg from 51.0 kg (1/kg)") # Table S3 'Weight on B_exp 0.00793 (RSE 19.3%)'
+    cov_black_bexp <- 0.1; label("Black race on B_exp (unitless)") # Table S3 'Black race on B_exp 0.1 (RSE 20.6%)'
+    cov_ttpbase_alphaexp <- 0.00388; label("Baseline TTP on alpha_exp; fractional change per h from 126.8 h (1/h)") # Table S3 'Baseline TTP on alpha_exp 0.00388 (RSE 18%)'
+    cov_black_alphaexp <- -0.184; label("Black race on alpha_exp (unitless)") # Table S3 'Black race on alpha_exp -0.184 (RSE 29.2%)'
+    cov_sexf_alphaexp <- -0.336; label("Female sex on alpha_exp (unitless)") # Table S3 'Female sex on alpha_exp -0.336 (RSE 28.6%)'
 
     # IIV, variances (Table S2/S3 footnotes: omega2 on the variance scale).
     etala_exp ~ 0.0788 # Table S3 'omega2 intercept 0.0788 (RSE 7.2%, shrinkage 18%)'
@@ -166,21 +166,21 @@ You_2026_moxifloxacin_ttp28d <- function() {
     ttpbase_h <- TTP_MGIT_BASE * 24
 
     aexp_i <- exp(la_exp) *
-      (1 + e_nocavity_aexp * (1 - LUNG_CAVITY)) *
-      (1 + e_smoke_aexp * SMOKE) *
+      (1 + cov_nocavity_aexp * (1 - LUNG_CAVITY)) *
+      (1 + cov_smoke_aexp * SMOKE) *
       exp(etala_exp)
     alpha_i <- alpha_tv *
-      (1 + e_ttpbase_alphaexp * (ttpbase_h - 126.8)) *
-      (1 + e_black_alphaexp * RACE_BLACK) *
-      (1 + e_sexf_alphaexp * SEXF) *
+      (1 + cov_ttpbase_alphaexp * (ttpbase_h - 126.8)) *
+      (1 + cov_black_alphaexp * RACE_BLACK) *
+      (1 + cov_sexf_alphaexp * SEXF) *
       exp(etalalpha_exp)
     bexp_i <- b_tv *
-      (1 + e_age_bexp * (AGE - 31.3)) *
-      (1 + e_nocavity_bexp * (1 - LUNG_CAVITY)) *
-      (1 + e_asian_bexp * RACE_ASIAN) *
-      (1 + e_sexf_bexp * SEXF) *
-      (1 + e_wt_bexp * (WT - 51.0)) *
-      (1 + e_black_bexp * RACE_BLACK) *
+      (1 + cov_age_bexp * (AGE - 31.3)) *
+      (1 + cov_nocavity_bexp * (1 - LUNG_CAVITY)) *
+      (1 + cov_asian_bexp * RACE_ASIAN) *
+      (1 + cov_sexf_bexp * SEXF) *
+      (1 + cov_wt_bexp * (WT - 51.0)) *
+      (1 + cov_black_bexp * RACE_BLACK) *
       exp(etalb_exp)
 
     # Equation 3 with a negative exponent: TTP rises from A_exp towards

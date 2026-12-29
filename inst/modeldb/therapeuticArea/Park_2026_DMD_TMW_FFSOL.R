@@ -54,14 +54,14 @@ Park_2026_DMD_TMW_FFSOL <- function() {
   )
 
   paper_specific_parameters <- c(
-    "e_ff_sol_bl_old_emax_ff_sol",
-    "e_walk_run_vel_bl_old_hill_walk_run_vel",
-    "e_walk_run_vel_bl_old_rmax_walk_run_vel",
-    "e_walk_run_vel_bl_old_t50max_walk_run_vel",
-    "e_walk_run_vel_bl_young_e0_ff_sol",
-    "e_walk_run_vel_bl_young_hill_walk_run_vel",
-    "e_walk_run_vel_bl_young_rmax_walk_run_vel",
-    "e_walk_run_vel_bl_young_t50max_walk_run_vel"
+    "cov_ff_sol_bl_old_emax_ff_sol",
+    "cov_walk_run_vel_bl_old_hill_walk_run_vel",
+    "cov_walk_run_vel_bl_old_rmax_walk_run_vel",
+    "cov_walk_run_vel_bl_old_t50max_walk_run_vel",
+    "cov_walk_run_vel_bl_young_e0_ff_sol",
+    "cov_walk_run_vel_bl_young_hill_walk_run_vel",
+    "cov_walk_run_vel_bl_young_rmax_walk_run_vel",
+    "cov_walk_run_vel_bl_young_t50max_walk_run_vel"
   )
 
   population <- list(
@@ -97,18 +97,18 @@ Park_2026_DMD_TMW_FFSOL <- function() {
 
     # Covariate effects (Supplement S1 Equation S1.4): power terms of the
     # baseline scores centred on the age-group medians, exp(beta) for steroid use.
-    e_walk_run_vel_bl_old_t50max_walk_run_vel <- 0.19; label("Power exponent of baseline TMW velocity (old group) on DPT50,TFT (unitless)") # Table 2 'TMW-SOL' column, row 'beta_DPT50,TFT_logtBSTFTOLD' = 0.19 (RSE 31.7%)
-    e_walk_run_vel_bl_young_t50max_walk_run_vel <- 0.63; label("Power exponent of baseline TMW velocity (young group) on DPT50,TFT (unitless)") # Table 2 'TMW-SOL' column, row 'beta_DPT50,TFT_logtBSTFTYOUNG' = 0.63 (RSE 36.2%)
-    e_walk_run_vel_bl_old_hill_walk_run_vel <- -2.37; label("Power exponent of baseline TMW velocity (old group) on gammaTFT (unitless)") # Table 2 'TMW-SOL' column, row 'beta_gammaTFT_logBSTFTOLD' = -2.37 (RSE 16.2%)
-    e_walk_run_vel_bl_young_hill_walk_run_vel <- -2.87; label("Power exponent of baseline TMW velocity (young group) on gammaTFT (unitless)") # Table 2 'TMW-SOL' column, row 'beta_gammaTFT_logBSTFTYOUNG' = -2.87 (RSE 43.9%)
-    e_walk_run_vel_bl_old_rmax_walk_run_vel <- 0.99; label("Power exponent of baseline TMW velocity (old group) on Gmax,TFT (unitless)") # Table 2 'TMW-SOL' column, row 'beta_Gmax,TFT_logtBSTFTOLD' = 0.99 (RSE 4.86%)
-    e_walk_run_vel_bl_young_rmax_walk_run_vel <- 1.05; label("Power exponent of baseline TMW velocity (young group) on Gmax,TFT (unitless)") # Table 2 'TMW-SOL' column, row 'beta_Gmax,TFT_logtBSTFTYOUNG' = 1.05 (RSE 10.5%)
-    e_ff_sol_bl_old_emax_ff_sol <- 0.38; label("Power exponent of baseline FF-SOL (old group) on DPmax,FF (unitless)") # Table 2 'TMW-SOL' column, row 'beta_DPmax,FF_logtBSFFOLD' = 0.38 (RSE 31.6%)
-    e_conmed_steroid_t50max_ff_sol <- 0.14; label("Steroid use effect on DPT50,FF, exp(beta) (unitless)") # Table 2 'TMW-SOL' column, row 'beta_DPT50,FF_STERUSE_1' = 0.14 (RSE 39.2%)
-    e_ff_sol_bl_young_t50max_ff_sol <- -0.18; label("Power exponent of baseline FF-SOL (young group) on DPT50,FF (unitless)") # Table 2 'TMW-SOL' column, row 'beta_DPT50,FF_logtBSFFYOUNG' = -0.18 (RSE 36.1%)
-    e_walk_run_vel_bl_young_e0_ff_sol <- -0.44; label("Power exponent of baseline TMW velocity (young group) on S0FF (unitless)") # Table 2 'TMW-SOL' column, row 'beta_S0FF_logtBSTFTYOUNG' = -0.44 (RSE 37.3%)
-    e_ff_sol_bl_old_e0_ff_sol <- 0.92; label("Power exponent of baseline FF-SOL (old group) on S0FF (unitless)") # Table 2 'TMW-SOL' column, row 'beta_S0FF_logtBSFFOLD' = 0.92 (RSE 4.79%)
-    e_ff_sol_bl_young_e0_ff_sol <- 0.76; label("Power exponent of baseline FF-SOL (young group) on S0FF (unitless)") # Table 2 'TMW-SOL' column, row 'beta_S0FF_logtBSFFYOUNG' = 0.76 (RSE 9.81%)
+    cov_walk_run_vel_bl_old_t50max_walk_run_vel <- 0.19; label("Power exponent of baseline TMW velocity (old group) on DPT50,TFT (unitless)") # Table 2 'TMW-SOL' column, row 'beta_DPT50,TFT_logtBSTFTOLD' = 0.19 (RSE 31.7%)
+    cov_walk_run_vel_bl_young_t50max_walk_run_vel <- 0.63; label("Power exponent of baseline TMW velocity (young group) on DPT50,TFT (unitless)") # Table 2 'TMW-SOL' column, row 'beta_DPT50,TFT_logtBSTFTYOUNG' = 0.63 (RSE 36.2%)
+    cov_walk_run_vel_bl_old_hill_walk_run_vel <- -2.37; label("Power exponent of baseline TMW velocity (old group) on gammaTFT (unitless)") # Table 2 'TMW-SOL' column, row 'beta_gammaTFT_logBSTFTOLD' = -2.37 (RSE 16.2%)
+    cov_walk_run_vel_bl_young_hill_walk_run_vel <- -2.87; label("Power exponent of baseline TMW velocity (young group) on gammaTFT (unitless)") # Table 2 'TMW-SOL' column, row 'beta_gammaTFT_logBSTFTYOUNG' = -2.87 (RSE 43.9%)
+    cov_walk_run_vel_bl_old_rmax_walk_run_vel <- 0.99; label("Power exponent of baseline TMW velocity (old group) on Gmax,TFT (unitless)") # Table 2 'TMW-SOL' column, row 'beta_Gmax,TFT_logtBSTFTOLD' = 0.99 (RSE 4.86%)
+    cov_walk_run_vel_bl_young_rmax_walk_run_vel <- 1.05; label("Power exponent of baseline TMW velocity (young group) on Gmax,TFT (unitless)") # Table 2 'TMW-SOL' column, row 'beta_Gmax,TFT_logtBSTFTYOUNG' = 1.05 (RSE 10.5%)
+    cov_ff_sol_bl_old_emax_ff_sol <- 0.38; label("Power exponent of baseline FF-SOL (old group) on DPmax,FF (unitless)") # Table 2 'TMW-SOL' column, row 'beta_DPmax,FF_logtBSFFOLD' = 0.38 (RSE 31.6%)
+    cov_conmed_steroid_t50max_ff_sol <- 0.14; label("Steroid use effect on DPT50,FF, exp(beta) (unitless)") # Table 2 'TMW-SOL' column, row 'beta_DPT50,FF_STERUSE_1' = 0.14 (RSE 39.2%)
+    cov_ff_sol_bl_young_t50max_ff_sol <- -0.18; label("Power exponent of baseline FF-SOL (young group) on DPT50,FF (unitless)") # Table 2 'TMW-SOL' column, row 'beta_DPT50,FF_logtBSFFYOUNG' = -0.18 (RSE 36.1%)
+    cov_walk_run_vel_bl_young_e0_ff_sol <- -0.44; label("Power exponent of baseline TMW velocity (young group) on S0FF (unitless)") # Table 2 'TMW-SOL' column, row 'beta_S0FF_logtBSTFTYOUNG' = -0.44 (RSE 37.3%)
+    cov_ff_sol_bl_old_e0_ff_sol <- 0.92; label("Power exponent of baseline FF-SOL (old group) on S0FF (unitless)") # Table 2 'TMW-SOL' column, row 'beta_S0FF_logtBSFFOLD' = 0.92 (RSE 4.79%)
+    cov_ff_sol_bl_young_e0_ff_sol <- 0.76; label("Power exponent of baseline FF-SOL (young group) on S0FF (unitless)") # Table 2 'TMW-SOL' column, row 'beta_S0FF_logtBSFFYOUNG' = 0.76 (RSE 9.81%)
 
     # Between-subject variability: Table 2 prints omega as the SD of the
     # log-normal random effect; variances are omega^2. Correlated etas are one block.
@@ -145,25 +145,25 @@ Park_2026_DMD_TMW_FFSOL <- function() {
     old <- 1 - young
 
     rmax_walk_run_vel <- exp(lrmax_walk_run_vel + etalrmax_walk_run_vel) *
-      (WALK_RUN_VEL_BL / 1.724)^(e_walk_run_vel_bl_old_rmax_walk_run_vel * old) *
-      (WALK_RUN_VEL_BL / 1.818)^(e_walk_run_vel_bl_young_rmax_walk_run_vel * young)
+      (WALK_RUN_VEL_BL / 1.724)^(cov_walk_run_vel_bl_old_rmax_walk_run_vel * old) *
+      (WALK_RUN_VEL_BL / 1.818)^(cov_walk_run_vel_bl_young_rmax_walk_run_vel * young)
     k_growth_walk_run_vel <- exp(lk_growth_walk_run_vel)
     imax_walk_run_vel <- exp(limax_walk_run_vel)
     t50max_walk_run_vel <- exp(lt50max_walk_run_vel + etalt50max_walk_run_vel) *
-      (WALK_RUN_VEL_BL / 1.724)^(e_walk_run_vel_bl_old_t50max_walk_run_vel * old) *
-      (WALK_RUN_VEL_BL / 1.818)^(e_walk_run_vel_bl_young_t50max_walk_run_vel * young)
+      (WALK_RUN_VEL_BL / 1.724)^(cov_walk_run_vel_bl_old_t50max_walk_run_vel * old) *
+      (WALK_RUN_VEL_BL / 1.818)^(cov_walk_run_vel_bl_young_t50max_walk_run_vel * young)
     hill_walk_run_vel <- exp(lhill_walk_run_vel + etalhill_walk_run_vel) *
-      (WALK_RUN_VEL_BL / 1.724)^(e_walk_run_vel_bl_old_hill_walk_run_vel * old) *
-      (WALK_RUN_VEL_BL / 1.818)^(e_walk_run_vel_bl_young_hill_walk_run_vel * young)
+      (WALK_RUN_VEL_BL / 1.724)^(cov_walk_run_vel_bl_old_hill_walk_run_vel * old) *
+      (WALK_RUN_VEL_BL / 1.818)^(cov_walk_run_vel_bl_young_hill_walk_run_vel * young)
     e0_ff_sol <- exp(le0_ff_sol + etale0_ff_sol) *
-      (WALK_RUN_VEL_BL / 1.818)^(e_walk_run_vel_bl_young_e0_ff_sol * young) *
-      (FF_SOL_BL / 0.09)^(e_ff_sol_bl_old_e0_ff_sol * old) *
-      (FF_SOL_BL / 0.06)^(e_ff_sol_bl_young_e0_ff_sol * young)
+      (WALK_RUN_VEL_BL / 1.818)^(cov_walk_run_vel_bl_young_e0_ff_sol * young) *
+      (FF_SOL_BL / 0.09)^(cov_ff_sol_bl_old_e0_ff_sol * old) *
+      (FF_SOL_BL / 0.06)^(cov_ff_sol_bl_young_e0_ff_sol * young)
     emax_ff_sol <- exp(lemax_ff_sol + etalemax_ff_sol) *
-      (FF_SOL_BL / 0.09)^(e_ff_sol_bl_old_emax_ff_sol * old)
+      (FF_SOL_BL / 0.09)^(cov_ff_sol_bl_old_emax_ff_sol * old)
     t50max_ff_sol <- exp(lt50max_ff_sol + etalt50max_ff_sol) *
-      exp(e_conmed_steroid_t50max_ff_sol * CONMED_STEROID) *
-      (FF_SOL_BL / 0.06)^(e_ff_sol_bl_young_t50max_ff_sol * young)
+      exp(cov_conmed_steroid_t50max_ff_sol * CONMED_STEROID) *
+      (FF_SOL_BL / 0.06)^(cov_ff_sol_bl_young_t50max_ff_sol * young)
     hill_ff_sol <- exp(lhill_ff_sol + etalhill_ff_sol)
 
     # Park 2026 Equation 1: Gmax * (1 - exp(-g * Age)) * (1 - DPmax * Age^gamma /

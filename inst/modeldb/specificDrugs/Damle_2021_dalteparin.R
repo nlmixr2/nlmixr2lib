@@ -28,7 +28,7 @@ Damle_2021_dalteparin <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on CL/F, (AGE / 12)^e_age_cl with e_age_cl = -0.0687, reference 12 years (cohort median, Table 1). The youngest subject in the analysis data set was about 0.04 years (15 days); age must be strictly positive.",
+      notes = "Power effect on CL/F, (AGE / 12)^cov_age_cl with cov_age_cl = -0.0687, reference 12 years (cohort median, Table 1). The youngest subject in the analysis data set was about 0.04 years (15 days); age must be strictly positive.",
       source_name = "AGE"
     ),
     SEXF = list(
@@ -36,7 +36,7 @@ Damle_2021_dalteparin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female)",
-      notes = "Damle 2021 codes SEX = 1 for male and applies theta14 = 1.03 to CL/F as theta14^I(SEX = male); encoded here as e_sexm_cl^(1 - SEXF). The bootstrap 95% CI of theta14 (0.908-1.2) includes 1 and the sex effect was dropped from the reduced model used for the paper's dose simulations.",
+      notes = "Damle 2021 codes SEX = 1 for male and applies theta14 = 1.03 to CL/F as theta14^I(SEX = male); encoded here as cov_sexm_cl^(1 - SEXF). The bootstrap 95% CI of theta14 (0.908-1.2) includes 1 and the sex effect was dropped from the reduced model used for the paper's dose simulations.",
       source_name = "SEX"
     ),
     DIS_CANCER_PED = list(
@@ -44,7 +44,7 @@ Damle_2021_dalteparin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (with cancer)",
-      notes = "Damle 2021 codes CANCERST = 1 for patients WITHOUT cancer and applies theta15 = 0.885 to CL/F as theta15^I(CANCERST = without cancer); encoded here as e_nocancer_cl^(1 - DIS_CANCER_PED), so the reference patient has cancer. 48.3% of the cohort had cancer (Table 1). The bootstrap 95% CI of theta15 (0.744-1.02) includes 1 and the cancer effect was dropped from the reduced model used for the paper's dose simulations.",
+      notes = "Damle 2021 codes CANCERST = 1 for patients WITHOUT cancer and applies theta15 = 0.885 to CL/F as theta15^I(CANCERST = without cancer); encoded here as cov_nocancer_cl^(1 - DIS_CANCER_PED), so the reference patient has cancer. 48.3% of the cohort had cancer (Table 1). The bootstrap 95% CI of theta15 (0.744-1.02) includes 1 and the cancer effect was dropped from the reduced model used for the paper's dose simulations.",
       source_name = "CANCERST"
     )
   )
@@ -75,11 +75,11 @@ Damle_2021_dalteparin <- function() {
     lvc <- log(7.18); label("Apparent volume V/F for a 43 kg patient (L)") # Table 2 V/F theta2 = 7180 mL
 
     # Covariate effects
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 2 WT in CL/F theta6 = 0.75 (fixed)
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Table 2 WT in V/F theta7 = 1 (fixed)
-    e_age_cl <- -0.0687; label("Power exponent of age (years / 12) on CL/F (unitless)") # Table 2 AGE in CL/F theta8 = -0.0687
-    e_sexm_cl <- 1.03; label("Multiplicative factor on CL/F for male sex (unitless)") # Table 2 SEX = 1 in CL/F theta14 = 1.03
-    e_nocancer_cl <- 0.885; label("Multiplicative factor on CL/F for patients without cancer (unitless)") # Table 2 CANCERST = 1 in CL/F theta15 = 0.885
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 2 WT in CL/F theta6 = 0.75 (fixed)
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Table 2 WT in V/F theta7 = 1 (fixed)
+    cov_age_cl <- -0.0687; label("Power exponent of age (years / 12) on CL/F (unitless)") # Table 2 AGE in CL/F theta8 = -0.0687
+    cov_sexm_cl <- 1.03; label("Multiplicative factor on CL/F for male sex (unitless)") # Table 2 SEX = 1 in CL/F theta14 = 1.03
+    cov_nocancer_cl <- 0.885; label("Multiplicative factor on CL/F for patients without cancer (unitless)") # Table 2 CANCERST = 1 in CL/F theta15 = 0.885
 
     # eta(V/F) = theta5 * eta(CL/F): perfect correlation, SD ratio theta5.
     # Encoded as a structural scaling of etalcl (same form as Hirt 2009
@@ -95,9 +95,9 @@ Damle_2021_dalteparin <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 43)^e_wt_cl * (AGE / 12)^e_age_cl *
-      e_sexm_cl^(1 - SEXF) * e_nocancer_cl^(1 - DIS_CANCER_PED)
-    vc <- exp(lvc + vc_eta_scale * etalcl) * (WT / 43)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 43)^cov_wt_cl * (AGE / 12)^cov_age_cl *
+      cov_sexm_cl^(1 - SEXF) * cov_nocancer_cl^(1 - DIS_CANCER_PED)
+    vc <- exp(lvc + vc_eta_scale * etalcl) * (WT / 43)^cov_wt_vc
 
     kel <- cl / vc
 

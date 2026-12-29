@@ -70,16 +70,16 @@ table below collects them in one place.
 | `logitfdepot` (BIO, logit-transformed) | logit(0.858) = 1.799 | Table 1, Final model (Eq. 6, footnote g) |
 | `lth_cl_d3og` (CLM coefficient) | 0.0799 (L/h)/(mL/min) | Table 1, Final model |
 | `lvc_d3og` (V2M at WT=70, normal HF) | 2.26 L | Table 1, Final model |
-| `e_crcl_cl_form_d3og` (CRCL on CLP_M15) | 0.00502 per mL/min, centered at 80.14 | Table 1, Final model |
-| `e_hepsev_cl_form_d3og` (Child-Pugh C on CLP_M15) | -0.422 | Table 1, Final model |
-| `e_age_cl_nonren` (age on CLP_other) | -0.0204 per year, centered at 53.5 | Table 1, Final model |
-| `e_hepsev_vc_d3og` (Child-Pugh C on V2M) | +1.33 | Table 1, Final model |
-| `e_hepmodsev_vp` (Child-Pugh B,C on V3P) | -0.600 | Table 1, Final model |
-| `e_hepmodsev_cl_d3og` (Child-Pugh B,C on CLM) | -0.293 | Table 1, Final model |
-| `e_female_cl` (SEXF on total CLP) | -0.167 | Table 1, Final model |
-| `e_female_cl_d3og` (SEXF on CLM) | -0.196 | Table 1, Final model |
-| `e_wt_cl_form_d3og`, `e_wt_cl_nonrenal` | 0.75 (FIXED) | Table 2 footnote a: a priori allometric (BBWT/70)^(3/4) on CL |
-| `e_wt_vc`, `e_wt_vp`, `e_wt_vc_d3og` | 1.0 (FIXED) | Table 2: a priori allometric (BBWT/70)^1 on volumes |
+| `cov_crcl_cl_form_d3og` (CRCL on CLP_M15) | 0.00502 per mL/min, centered at 80.14 | Table 1, Final model |
+| `cov_hepsev_cl_form_d3og` (Child-Pugh C on CLP_M15) | -0.422 | Table 1, Final model |
+| `cov_age_cl_nonren` (age on CLP_other) | -0.0204 per year, centered at 53.5 | Table 1, Final model |
+| `cov_hepsev_vc_d3og` (Child-Pugh C on V2M) | +1.33 | Table 1, Final model |
+| `cov_hepmodsev_vp` (Child-Pugh B,C on V3P) | -0.600 | Table 1, Final model |
+| `cov_hepmodsev_cl_d3og` (Child-Pugh B,C on CLM) | -0.293 | Table 1, Final model |
+| `cov_female_cl` (SEXF on total CLP) | -0.167 | Table 1, Final model |
+| `cov_female_cl_d3og` (SEXF on CLM) | -0.196 | Table 1, Final model |
+| `cov_wt_cl_form_d3og`, `cov_wt_cl_nonrenal` | 0.75 (FIXED) | Table 2 footnote a: a priori allometric (BBWT/70)^(3/4) on CL |
+| `cov_wt_vc`, `cov_wt_vp`, `cov_wt_vc_d3og` | 1.0 (FIXED) | Table 2: a priori allometric (BBWT/70)^1 on volumes |
 | IIV block (CLP_M15, V2M) | var=0.1270, cov=0.0855, var=0.1822 | Table 1, IIV row (CV 36.8% / 44.7%, r = 0.562) |
 | IIV.CLP_other | 0.0935 (log(1+0.313^2)) | Table 1, IIV row CV 31.3% |
 | IIV.CLP_renal | 0.3244 (log(1+0.619^2)) | Table 1, IIV row CV 61.9% |
@@ -386,7 +386,7 @@ reference covariates (WT = 80 kg vs Phase I mean closer to 84 kg, etc.).
   states that "In females, CLP and CLM were 16.7 and 19.6% lower" -- where
   CLP refers to total dapagliflozin clearance, the sum of CLP_renal,
   CLP_M15, and CLP_other. We implement this by multiplying each of the
-  three components by `(1 + e_female_cl * SEXF)`, which gives the same
+  three components by `(1 + cov_female_cl * SEXF)`, which gives the same
   16.7% reduction to the total. This matches the NONMEM convention of
   applying a single typical-value coefficient to the parent-clearance
   expression as a whole.

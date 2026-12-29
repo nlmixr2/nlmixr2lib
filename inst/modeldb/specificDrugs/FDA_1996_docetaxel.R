@@ -96,13 +96,13 @@ FDA_1996_docetaxel <- function() {
     # theta9*ALB) * (1 - theta14*HEP12).
     lcl <- log(22.1)
     label("Clearance intercept per m^2 body surface area at AAG = AGE = ALB = 0, theta1 (L/h/m^2)") # Table 12 run 43: theta1 = 22.1 (CV 26.9%)
-    e_aag_cl <- -3.55
+    cov_aag_cl <- -3.55
     label("Linear AAG coefficient in the per-m^2 clearance regression, theta7 (L/h/m^2/(g/L))") # Table 12 run 43: theta7 = -3.55 (CV 30.4%)
-    e_age_cl <- -0.095
+    cov_age_cl <- -0.095
     label("Linear age coefficient in the per-m^2 clearance regression, theta8 (L/h/m^2/year)") # Table 12 run 43: theta8 = -0.095 (CV 49.4%)
-    e_alb_cl <- 0.225
+    cov_alb_cl <- 0.225
     label("Linear albumin coefficient in the per-m^2 clearance regression, theta9 (L/h/m^2/(g/L))") # Table 12 run 43: theta9 = 0.225 (CV 44.9%)
-    e_hepimp_cl <- 0.334
+    cov_hepimp_cl <- 0.334
     label("Fractional decrease in clearance when HEP12 = 1, theta14 (fraction)") # Table 12 run 43: theta14 = 0.334 (CV 16.1%)
 
     lvc <- log(8.31)
@@ -132,8 +132,8 @@ FDA_1996_docetaxel <- function() {
   model({
     # Clearance regression, reviewer page 63 (model No. 5).
     cl <- BSA *
-      (exp(lcl) + e_aag_cl * AAG + e_age_cl * AGE + e_alb_cl * ALB) *
-      (1 - e_hepimp_cl * HEPIMP) *
+      (exp(lcl) + cov_aag_cl * AAG + cov_age_cl * AGE + cov_alb_cl * ALB) *
+      (1 - cov_hepimp_cl * HEPIMP) *
       exp(etalcl)
     vc <- exp(lvc + etalvc)
     k12 <- exp(lk12)

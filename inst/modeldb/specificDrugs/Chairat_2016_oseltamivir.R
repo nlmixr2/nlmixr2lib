@@ -44,7 +44,7 @@ Chairat_2016_oseltamivir <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear covariate on apparent oseltamivir carboxylate clearance CL/FOC: CL/FOC = exp(lcl_oselcarb) * (1 + e_crcl_cl_oselcarb * (CRCL - 73)). The 0.00384 per mL/min coefficient is 3.84% per 10 mL/min, i.e. Chairat 2016 Table 1 covariate-effect row and Eq. 11. Centering 73 mL/min is the population median CLCR(FFM) used by the paper; the cohort range was 48.0-114 mL/min (Chairat 2016 Discussion paragraph 3).",
+      notes = "Linear covariate on apparent oseltamivir carboxylate clearance CL/FOC: CL/FOC = exp(lcl_oselcarb) * (1 + cov_crcl_cl_oselcarb * (CRCL - 73)). The 0.00384 per mL/min coefficient is 3.84% per 10 mL/min, i.e. Chairat 2016 Table 1 covariate-effect row and Eq. 11. Centering 73 mL/min is the population median CLCR(FFM) used by the paper; the cohort range was 48.0-114 mL/min (Chairat 2016 Discussion paragraph 3).",
       source_name = "CLCR(FFM)"
     )
   )
@@ -78,7 +78,7 @@ Chairat_2016_oseltamivir <- function() {
     # Covariate effect on CL/FOC (Chairat 2016 Eq. 11 and Table 1 row "Effect
     # of CLCR on CL/FOC (% change per 10 units of CLCR)" = 3.84). The
     # coefficient stored here is in /mL/min units (= 0.0384 per 10 mL/min).
-    e_crcl_cl_oselcarb <- 0.00384; label("Linear effect of CLCR on CL/FOC; around 73 mL/min (1/(mL/min))")  # Chairat 2016 Table 1 / Eq. 11: 3.84% per 10 mL/min around 73 mL/min
+    cov_crcl_cl_oselcarb <- 0.00384; label("Linear effect of CLCR on CL/FOC; around 73 mL/min (1/(mL/min))")  # Chairat 2016 Table 1 / Eq. 11: 3.84% per 10 mL/min around 73 mL/min
 
     # Random effects (Chairat 2016 Table 1). The paper reports BSV (IIV) and
     # BOV (interoccasion variability, IOV) as %CV computed by NONMEM as
@@ -119,7 +119,7 @@ Chairat_2016_oseltamivir <- function() {
     cl     <- exp(lcl     + etalcl)
     vc     <- exp(lvc     + etalvc)
     km     <- exp(lkm     + etalkm)
-    cl_oselcarb  <- exp(lcl_oselcarb)                * (1 + e_crcl_cl_oselcarb * (CRCL - crcl_ref))
+    cl_oselcarb  <- exp(lcl_oselcarb)                * (1 + cov_crcl_cl_oselcarb * (CRCL - crcl_ref))
     vc_oselcarb  <- exp(lvc_oselcarb  + etalvc_oselcarb)
     fbio   <- exp(lfdepot + etalfdepot)
 

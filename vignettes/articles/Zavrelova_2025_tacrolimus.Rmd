@@ -69,8 +69,8 @@ below collects them in one place.
 | `CL = 7.94 * exp(-0.0085 * age) * exp(-0.26 [if repeated Tx])` | n/a | Results 3.5; Abstract |
 | `lvc` (Vd_pop) | 127.1 L | Table 4 (RSE 7.9%) |
 | `lcl` (CL_pop) | 7.94 L/h | Table 4 (RSE 15.3%) |
-| `e_age_cl` (beta_CL_age) | -0.0085 /year | Table 4 (RSE 32.2%) |
-| `e_hctprior_cl` (beta_CL_repeated Tx) | -0.26 | Table 4 (RSE 37.2%) |
+| `cov_age_cl` (beta_CL_age) | -0.0085 /year | Table 4 (RSE 32.2%) |
+| `cov_hctprior_cl` (beta_CL_repeated Tx) | -0.26 | Table 4 (RSE 37.2%) |
 | `etalvc` (Omega_Vd) | 0.45 SD -> 0.2025 var | Table 4 (RSE 18.6%) |
 | `etalcl` (Omega_CL) | 0.29 SD -> 0.0841 var | Table 4 (RSE 8.6%) |
 | `addSd` (Constant) | 0.0018 mg/L = 1.8 ng/mL | Table 4 (RSE 15.6%) |

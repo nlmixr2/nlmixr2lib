@@ -13,7 +13,7 @@ description: 1 = subject's ICU admission etiology is a medical reason (sepsis, p
   individuals (per Georges 2009 Discussion).
 reference_category: 0 (other admission etiology -- ICU_ADM_POLYTRAUMA = 1 or ICU_ADM_POSTSURG
   = 1). When this stratum is chosen as the multiplicative-effect reference (as in
-  Georges 2009), `e_icu_adm_medical_<param> = 0` is implicit and only the two non-reference
+  Georges 2009), `cov_icu_adm_medical_<param> = 0` is implicit and only the two non-reference
   effects are estimated.
 example_models: Georges_2009_ceftazidime.R
 notes: See `ICU_ADM_POLYTRAUMA` for shared scope rationale. Specific scope. The Georges

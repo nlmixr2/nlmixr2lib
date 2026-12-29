@@ -66,9 +66,9 @@ information is in the model's `population` metadata.
 | `lka` (Ka) | `fixed(log(0.68))` 1/h | Methods 'Population pharmacokinetic modeling'; Table II |
 | `lcl` (CL/F at 70 kg, POD 51.5 d) | `log(29.2)` L/h | Table II; Results Equation F |
 | `lvc` (V/F at 70 kg) | `log(6550)` L | Table II; Results Equation G |
-| `e_wt_cl` | `fixed(0.75)` | Methods Equation C (reference 26) |
-| `e_wt_vc` | `fixed(1)` | Methods Equation C (reference 26) |
-| `e_pod_cl` | `0.749` | Table II 'theta POD'; Equation F |
+| `cov_wt_cl` | `fixed(0.75)` | Methods Equation C (reference 26) |
+| `cov_wt_vc` | `fixed(1)` | Methods Equation C (reference 26) |
+| `cov_pod_cl` | `0.749` | Table II 'theta POD'; Equation F |
 | POD reference | 51.5 days | Equation F; Table I median |
 | IIV CL/F | `etalcl ~ 0.627^2` | Table II 'omega CL/F' = 0.627, read as SD (see below) |
 | IIV V/F | `etalvc ~ 0.998^2` | Table II 'omega V/F' = 0.998, read as SD (see below) |

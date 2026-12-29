@@ -196,15 +196,15 @@ Hughes_2025_ervogastat <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability of the tablet formulations (unitless)") # Code S1 POPF1 = POPF2 = 1*FORMFREL; structural anchor, no THETA
 
     # Allometric exponents, fixed (Table S3 'Fixed'; Code S1 '0.75 FIX', '1.00 FIX')
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL/F and Q/F (unitless)") # Code S1 THETA(12) TVALLMCL = 0.75 FIX
-    e_wt_vc <- fixed(1.00); label("Allometric exponent of WT/70 on Vc/F and Vp/F (unitless)") # Code S1 THETA(13) TVALLMVD = 1.00 FIX
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL/F and Q/F (unitless)") # Code S1 THETA(12) TVALLMCL = 0.75 FIX
+    cov_wt_vc <- fixed(1.00); label("Allometric exponent of WT/70 on Vc/F and Vp/F (unitless)") # Code S1 THETA(13) TVALLMVD = 1.00 FIX
 
     # Covariate effects (Code S1: categorical effects enter as 1 + theta)
-    e_dose_cl <- -0.156342; label("Power exponent of effective total daily dose / 300 mg on CL/F (unitless)") # Code S1 THETA(14) TVDOSTCL = -0.156342; Table S3 = -0.156
-    e_susp_amt_fo <- 2.33717; label("Suspension fractional change in the first-order amount cap (fraction)") # Code S1 THETA(15) TVFORMAK1 = 2.33717; Table S3 = 2.34
-    e_susp_fdepot <- -0.0655178; label("Suspension fractional change in relative bioavailability (fraction)") # Code S1 THETA(16) TVFORMFREL = -0.0655178; Table S3 = -0.0655
-    e_hepimp_cl <- -0.268740; label("Any hepatic impairment fractional change in CL/F (fraction)") # Code S1 THETA(17) TVPTST123CL = -0.268740; Table S3 = -0.269
-    e_nafld_cl <- -0.184998; label("NAFLD or presumed NASH fractional change in CL/F (fraction)") # Code S1 THETA(18) TVPTST45CL = -0.184998; Table S3 = -0.185
+    cov_dose_cl <- -0.156342; label("Power exponent of effective total daily dose / 300 mg on CL/F (unitless)") # Code S1 THETA(14) TVDOSTCL = -0.156342; Table S3 = -0.156
+    cov_susp_amt_fo <- 2.33717; label("Suspension fractional change in the first-order amount cap (fraction)") # Code S1 THETA(15) TVFORMAK1 = 2.33717; Table S3 = 2.34
+    cov_susp_fdepot <- -0.0655178; label("Suspension fractional change in relative bioavailability (fraction)") # Code S1 THETA(16) TVFORMFREL = -0.0655178; Table S3 = -0.0655
+    cov_hepimp_cl <- -0.268740; label("Any hepatic impairment fractional change in CL/F (fraction)") # Code S1 THETA(17) TVPTST123CL = -0.268740; Table S3 = -0.269
+    cov_nafld_cl <- -0.184998; label("NAFLD or presumed NASH fractional change in CL/F (fraction)") # Code S1 THETA(18) TVPTST45CL = -0.184998; Table S3 = -0.185
 
     # IIV (Code S1 $OMEGA variances; Table S3 prints omega as SD 0.309 / 0.316)
     etalcl ~ 0.0952774 # Code S1 $OMEGA PPVCL = 0.0952774; Table S3 omega CL/F 0.309
@@ -218,19 +218,19 @@ Hughes_2025_ervogastat <- function() {
 
   model({
     # Allometric scaling referenced to 70 kg (Code S1 ALLMCL / ALLMVD)
-    allomCl <- (WT / 70)^e_wt_cl
-    allomV <- (WT / 70)^e_wt_vc
+    allomCl <- (WT / 70)^cov_wt_cl
+    allomV <- (WT / 70)^cov_wt_vc
 
     # Formulation effects (Code S1 FORMAK1 / FORMFREL)
-    frel <- exp(lfdepot) * (1 + e_susp_fdepot * FORM_ERVOGASTAT_SUSP)
+    frel <- exp(lfdepot) * (1 + cov_susp_fdepot * FORM_ERVOGASTAT_SUSP)
 
     # Clearance dose effect on the bioavailability-adjusted daily dose
     # (Code S1 EFFDOST = DOST1 * FORMFREL; skipped when DOST1 is 0)
     cl_dose <- 1
-    if (DOSE_ERVOGASTAT_MGD > 0) cl_dose <- (DOSE_ERVOGASTAT_MGD * frel / 300)^e_dose_cl
+    if (DOSE_ERVOGASTAT_MGD > 0) cl_dose <- (DOSE_ERVOGASTAT_MGD * frel / 300)^cov_dose_cl
 
     cl <- exp(lcl + etalcl) * allomCl * cl_dose *
-      (1 + e_hepimp_cl * HEPIMP) * (1 + e_nafld_cl * DIS_NAFLD)
+      (1 + cov_hepimp_cl * HEPIMP) * (1 + cov_nafld_cl * DIS_NAFLD)
     vc <- exp(lvc + etalvc) * allomV
     q <- exp(lq) * allomCl
     vp <- exp(lvp) * allomV
@@ -241,7 +241,7 @@ Hughes_2025_ervogastat <- function() {
     # Split of each dose: up to amt_fo mg first-order from the depot, the
     # rest zero-order into central at r_central mg/h after a lag (Supplement
     # Equation S1; Code S1 caps FK1 at 0.999 rather than 1).
-    amt_fo <- exp(lamt_fo) * (1 + e_susp_amt_fo * FORM_ERVOGASTAT_SUSP)
+    amt_fo <- exp(lamt_fo) * (1 + cov_susp_amt_fo * FORM_ERVOGASTAT_SUSP)
     ffo <- amt_fo / DOSE_ERVOGASTAT_MG
     if (amt_fo > DOSE_ERVOGASTAT_MG) ffo <- 0.999
 

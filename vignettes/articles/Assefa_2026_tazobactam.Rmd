@@ -68,9 +68,9 @@ reported.
 | `lq` | log(12.68 L/h) | Table 3 |
 | `lvp` | log(9.96 L) | Table 3 |
 | `lfu` | log(0.94) | Table 3 |
-| `e_crcl_cl` | 0.92 on (eGFR / 80) | Table 3; Results display equation |
-| `e_wt_cl` | 0.67 on (WT / 74) | Table 3; Results display equation |
-| `e_conmed_ceftolozane_cl` | 0.57 (exp: x1.77) | Table 3; Results display equation and text '77% higher' |
+| `cov_crcl_cl` | 0.92 on (eGFR / 80) | Table 3; Results display equation |
+| `cov_wt_cl` | 0.67 on (WT / 74) | Table 3; Results display equation |
+| `cov_conmed_ceftolozane_cl` | 0.57 (exp: x1.77) | Table 3; Results display equation and text '77% higher' |
 | `etalcl` | log(0.3253^2 + 1) = 0.10046 | Table 3 'IIVCL (%)' 32.53 |
 | `propSd_Cu` | 0.30 | Table 3 'ProportionFree' 30.0% |
 | `addSd` | 0.18 mg/L | Table 3 'AdditiveTotal' |

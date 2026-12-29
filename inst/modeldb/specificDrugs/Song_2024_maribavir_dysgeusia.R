@@ -103,7 +103,7 @@ Song_2024_maribavir_dysgeusia <- function() {
 
     logit_ref <- 0.8056; label("Logit of the taste-disturbance probability at zero maribavir average concentration (unitless)")  # Figure S1.3 fitted curve, digitised; intercept 0.805631 (not printed)
 
-    e_cav_logit <- -0.07977; label("Log-odds of taste disturbance per 1 ug/mL increase in maribavir average concentration (1/(ug/mL))")  # Figure S1.3 fitted curve, digitised; slope -0.0797684 per ug/mL (not printed; p = 0.00202 printed in the panel)
+    cov_cav_logit <- -0.07977; label("Log-odds of taste disturbance per 1 ug/mL increase in maribavir average concentration (1/(ug/mL))")  # Figure S1.3 fitted curve, digitised; slope -0.0797684 per ug/mL (not printed; p = 0.00202 printed in the panel)
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.
@@ -111,7 +111,7 @@ Song_2024_maribavir_dysgeusia <- function() {
   })
 
   model({
-    logit_dysgeusia <- logit_ref + e_cav_logit * CAV
+    logit_dysgeusia <- logit_ref + cov_cav_logit * CAV
 
     prob_dysgeusia <- expit(logit_dysgeusia)
 

@@ -12,7 +12,7 @@ example_models:
 - Tanigawara_2012_garenoxacin_cure_cart.R
 notes: 'Reference: the consuming model multiplies it by a fixed unbound fraction and
   divides by the per-subject `MIC` column, then enters the common logarithm of that
-  ratio into the logit (`logit_ref + e_log10faucmic_success * log10(fu * AUC_GARENOXACIN
+  ratio into the logit (`logit_ref + cov_log10faucmic_success * log10(fu * AUC_GARENOXACIN
   / MIC)`). Population mean 104 ug*h/mL at 400 mg once daily in the founding paper
   (Figure 2). Specific scope; garenoxacin-specific, spelled out as a member of the
   `AUC_<DRUG>` family (`AUC_POLYMYXINB`, `AUC_ETHAMBUTOL`). The absolute-AUC form

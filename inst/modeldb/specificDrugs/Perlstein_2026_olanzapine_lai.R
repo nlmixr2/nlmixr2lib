@@ -59,7 +59,7 @@ Perlstein_2026_olanzapine_lai <- function() {
         "parameter values at the dose = 0; TD_1 and TD1_1, dose dependent changes').",
         "Because this file parameterises the release processes by their rate scalers ra / ra2",
         "(= 1 / release time), the effect is applied on the reciprocal:",
-        "ra2 = 1 / (1 / ra2_0 + e_dose_ra2 * DOSE_TV44749_MG), which is algebraically identical",
+        "ra2 = 1 / (1 / ra2_0 + cov_dose_ra2 * DOSE_TV44749_MG), which is algebraically identical",
         "to the paper's printed additive form and preserves the printed 0.0939 h/mg exactly.",
         "Doses studied: 70 and 105 mg (healthy, subtherapeutic), 283, 318, 425, 531 and 566 mg",
         "(patients). Must be supplied on every record, dose and observation alike, because it",
@@ -164,12 +164,12 @@ Perlstein_2026_olanzapine_lai <- function() {
     # Allometric body-weight exponents. ESTIMATED in the final model, not
     # fixed at 0.75 / 1 -- Table 1 reports an RSE for each, and a fixed
     # exponent has no RSE. See covariateData$WT and the vignette Errata.
-    e_wt_cl <- 0.31;   label("Body-weight allometric exponent on CL/F (unitless)")   # Table 1: CL_P = 0.31 (RSE 86.8%)
-    e_wt_vc <- 0.364;  label("Body-weight allometric exponent on V/F (unitless)")    # Table 1: V_P = 0.364 (RSE 110.7%)
+    cov_wt_cl <- 0.31;   label("Body-weight allometric exponent on CL/F (unitless)")   # Table 1: CL_P = 0.31 (RSE 86.8%)
+    cov_wt_vc <- 0.364;  label("Body-weight allometric exponent on V/F (unitless)")    # Table 1: V_P = 0.364 (RSE 110.7%)
 
     # Linear dose effect on the second-process release time (see
     # covariateData$DOSE_TV44749_MG for the reciprocal bookkeeping).
-    e_dose_ra2 <- 0.0939; label("Linear effect of TV-44749 dose on the second-process release time TD1 = TD1_0 + e_dose_ra2*DOSE (h/mg)")  # Table 1: TD1_1 = 0.0939 (RSE 41.4%)
+    cov_dose_ra2 <- 0.0939; label("Linear effect of TV-44749 dose on the second-process release time TD1 = TD1_0 + cov_dose_ra2*DOSE (h/mg)")  # Table 1: TD1_1 = 0.0939 (RSE 41.4%)
 
     # Published Emax dopamine D2 receptor occupancy layer, inherited from
     # Mamo 2008 (the paper's reference 13) rather than estimated here, so both
@@ -214,7 +214,7 @@ Perlstein_2026_olanzapine_lai <- function() {
     ra   <- exp(lra   + etalra)
     gam1 <- exp(lgam1 + etalgam1)
     gam2 <- exp(lgam2 + etalgam2)
-    ra2  <- 1 / (1 / exp(lra2 + etalra2) + e_dose_ra2 * DOSE_TV44749_MG)
+    ra2  <- 1 / (1 / exp(lra2 + etalra2) + cov_dose_ra2 * DOSE_TV44749_MG)
 
     # Fraction into the first release process, back-transformed from the
     # logit scale so that IIV is additive on the logit and frel is bounded.
@@ -227,8 +227,8 @@ Perlstein_2026_olanzapine_lai <- function() {
 
     # 2. Individual disposition parameters, allometrically scaled to the
     #    70 kg reference weight.
-    cl  <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc  <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl  <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc  <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
 

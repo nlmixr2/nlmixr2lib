@@ -107,12 +107,12 @@ str(readModelDb("Krishnan_2021_docetaxel")()$population)
 | `etalrbase_lesion`, `etalrbase_lesion_other` | 0.40^2, 0.67^2 | Table 2 ILV CV% |
 | `expSd` | 0.205 (log scale) | Table 2 RUV; control stream `Y = IPRED + W*EPS(1)` |
 | New-lesion and dropout logits, P = exp(DR) / (1 + exp(DR)) | Equation 5 | Methods, New lesion appearance and dropout |
-| `logitp_new_lesion`, `e_ld_largest_p_new_lesion`, `e_liver_lesions_ge3_p_new_lesion`, `e_time_p_new_lesion` | -7.07, 0.488, 0.481, 0.502 | Table 3 |
-| `logitp_dropout`, `e_new_lesion_p_dropout`, `e_progression_sld_p_dropout` | -4.59, 2.88, 1.99 | Table 3 |
+| `logitp_new_lesion`, `cov_ld_largest_p_new_lesion`, `cov_liver_lesions_ge3_p_new_lesion`, `cov_time_p_new_lesion` | -7.07, 0.488, 0.481, 0.502 | Table 3 |
+| `logitp_dropout`, `cov_new_lesion_p_dropout`, `cov_progression_sld_p_dropout` | -4.59, 2.88, 1.99 | Table 3 |
 | Progression = SLD 20% and 5 mm above nadir | definition | Table 3 footnote |
 | Weibull hazard of death with log-linear predictors | form | Methods, Overall survival model; Table S2 |
 | `llam_haz`, `lalfa_haz` | 1.55e-3 /week, 0.993 | Table S2 (lambda_OS printed as 1.55; see below) |
-| `e_new_lesion_haz`, `e_ttg_sld_haz`, `e_sld_haz` | 0.927, -0.0134 /week, 0.311 | Table S2 |
+| `cov_new_lesion_haz`, `cov_ttg_sld_haz`, `cov_sld_haz` | 0.927, -0.0134 /week, 0.311 | Table S2 |
 | log(SLD) as the SLD predictor | transform | Table S1, 'SLD time course (SLDt) (log-transformed)' |
 
 # Exactness of the shared-exposure reduction

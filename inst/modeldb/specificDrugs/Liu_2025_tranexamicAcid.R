@@ -196,8 +196,8 @@ Liu_2025_tranexamicAcid <- function() {
     # distribution parameter was typically 1". Table 3's final row and Table 4's
     # "Covariate effect" column print them as literal exponents with no %RSE, so
     # both are encoded as fixed().
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on (WT/70) for CL1 and CL2 (unitless)")  # Liu 2025 Table 4 "Covariate effect" (BW/70)^0.75
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent on (WT/70) for V1 and V2 (unitless)")    # Liu 2025 Table 4 "Covariate effect" (BW/70)^1
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent on (WT/70) for CL1 and CL2 (unitless)")  # Liu 2025 Table 4 "Covariate effect" (BW/70)^0.75
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent on (WT/70) for V1 and V2 (unitless)")    # Liu 2025 Table 4 "Covariate effect" (BW/70)^1
 
     # Between-subject variability. Liu 2025 Methods, "Random Effect Model":
     # "The between-subject variability (BSV) [...] in random effects [was]
@@ -246,10 +246,10 @@ Liu_2025_tranexamicAcid <- function() {
     # applies it to all four disposition parameters:
     #   CL1 = CL1_typical x (BW/70)^0.75    CL2 = CL2_typical x (BW/70)^0.75
     #   V1  = V1_typical  x (BW/70)^1       V2  = V2_typical  x (BW/70)^1
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    q  <- exp(lq  + etalq)  * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    q  <- exp(lq  + etalq)  * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     # Micro-constants for the explicit two-compartment system.
     kel <- cl / vc

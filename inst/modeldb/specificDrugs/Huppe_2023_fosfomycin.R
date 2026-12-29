@@ -227,7 +227,7 @@ Huppe_2023_fosfomycin <- function() {
     # Linear, uncentered effect of measured urinary creatinine clearance on the
     # renal arm: CL_Renal = theta_CLRenal * (1 + theta_CLCR * CLCR). FIXED
     # (footnote c; RSE reported as "-").
-    e_crcl_cl_renal <- fixed(0.0723); label("Linear effect of urinary creatinine clearance on renal clearance (1/(mL/min))")  # Huppe 2023 Table 2 (fixed, footnote c)
+    cov_crcl_cl_renal <- fixed(0.0723); label("Linear effect of urinary creatinine clearance on renal clearance (1/(mL/min))")  # Huppe 2023 Table 2 (fixed, footnote c)
 
     # Linear increase of central volume with time since first dose:
     # V_C = theta_VC * (1 + theta_TSFD * TSFD) * exp(eta_VC), RSE 24%. TSFD is in
@@ -235,7 +235,7 @@ Huppe_2023_fosfomycin <- function() {
     # of distribution at time since first dose of 0 min", and every time in the
     # paper (120 min infusion, 15-360 min sampling, AUC in ug*min/mL, t1/2 in min)
     # is in minutes. model() converts the model's hour-based time accordingly.
-    e_tsfd_vc <- 0.0008; label("Linear increase of central volume per minute since the first dose (1/min)")  # Huppe 2023 Table 2
+    cov_tsfd_vc <- 0.0008; label("Linear increase of central volume per minute since the first dose (1/min)")  # Huppe 2023 Table 2
 
     # IIV. Table 2 reports "IIV V_C (%CV) = 62.10" for an exponential random
     # effect (Methods: "Interindividual variability was implemented using
@@ -270,7 +270,7 @@ Huppe_2023_fosfomycin <- function() {
     # ---- 2. Individual parameters -------------------------------------------
     # Renal arm: linear, uncentered in measured urinary creatinine clearance,
     # switched off entirely in anuric patients (Huppe 2023 Table 2 footnote a).
-    cl_renal <- diuresis * exp(lcl_renal) * (1 + e_crcl_cl_renal * CRCL)
+    cl_renal <- diuresis * exp(lcl_renal) * (1 + cov_crcl_cl_renal * CRCL)
 
     koa <- exp(lkoa)
 
@@ -307,7 +307,7 @@ Huppe_2023_fosfomycin <- function() {
     cl <- cl_renal + cl_cvvhd
 
     # Central volume grows linearly with time since the first dose.
-    vc <- exp(lvc + etalvc) * (1 + e_tsfd_vc * tsfd_min)
+    vc <- exp(lvc + etalvc) * (1 + cov_tsfd_vc * tsfd_min)
     vp <- exp(lvp)
     q  <- exp(lq)
 

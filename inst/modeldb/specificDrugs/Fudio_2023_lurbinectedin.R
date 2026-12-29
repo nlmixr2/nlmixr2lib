@@ -155,33 +155,33 @@ Fudio_2023_lurbinectedin <- function() {
     lvp2 <- log(462.2)
     label("Deep peripheral volume V3 in males at AAG 121 mg/dL and BSA 1.76 m^2 (L)") # Table S1 'V3 (L)' = 462.2 (RSE 2.28%)
 
-    e_aag_cl <- -0.68
+    cov_aag_cl <- -0.68
     label("Power exponent of AAG/121 mg/dL on CL (unitless)") # Table S1 'CL-AAG' = -0.68 (RSE 5.43%)
-    e_alb_cl <- 0.61
+    cov_alb_cl <- 0.61
     label("Power exponent of albumin/4 g/dL on CL (unitless)") # Table S1 'CL-Albumin' = 0.61 (RSE 21.07%)
-    e_conmed_cyp3a4_inh_mod_cl <- -0.14
+    cov_conmed_cyp3a4_inh_mod_cl <- -0.14
     label("Fractional change in CL with a moderate CYP3A inhibitor (unitless)") # Table S1 'CL-Moderate inhibitor' = -0.14 (RSE 25.74%)
-    e_conmed_cyp3a4_inh_strong_cl <- -0.33
+    cov_conmed_cyp3a4_inh_strong_cl <- -0.33
     label("Fractional change in CL with a strong CYP3A inhibitor (unitless)") # Table S1 'CL-Strong inhibitor' = -0.33 (RSE 18.23%)
-    e_aag_vc <- -1.18
+    cov_aag_vc <- -1.18
     label("Power exponent of AAG/121 mg/dL on V1 (unitless)") # Table S1 'V1-AAG' = -1.18 (RSE 7.49%)
-    e_bsa_vc <- 1.03
+    cov_bsa_vc <- 1.03
     label("Linear centred effect of (BSA - 1.76 m^2) on V1 (1/m^2)") # Table S1 'V1-BSA' = 1.03 (RSE 13.66%)
-    e_aag_vp <- -0.63
+    cov_aag_vp <- -0.63
     label("Power exponent of AAG/121 mg/dL on V2 (unitless)") # Table S1 'V2-AAG' = -0.63 (RSE 6.93%)
-    e_bsa_vp <- 0.49
+    cov_bsa_vp <- 0.49
     label("Linear centred effect of (BSA - 1.76 m^2) on V2 (1/m^2)") # Table S1 'V2-BSA' = 0.49 (RSE 16.39%)
-    e_aag_vp2 <- -0.61
+    cov_aag_vp2 <- -0.61
     label("Power exponent of AAG/121 mg/dL on V3 (unitless)") # Table S1 'V3-AAG' = -0.61 (RSE 6.7%)
-    e_bsa_vp2 <- 2.02
+    cov_bsa_vp2 <- 2.02
     label("Power exponent of BSA/1.76 m^2 on V3 (unitless)") # Table S1 'V3-BSA' = 2.02 (RSE 7.3%)
-    e_sexf_vp2 <- -0.29
+    cov_sexf_vp2 <- -0.29
     label("Fractional change in V3 in females (unitless)") # Table S1 'V3-Female' = -0.29 (RSE 9.38%)
-    e_aag_q2 <- -0.64
+    cov_aag_q2 <- -0.64
     label("Power exponent of AAG/121 mg/dL on Q3 (unitless)") # Table S1 'Q3-AAG' = -0.64 (RSE 5.11%)
-    e_bsa_q2 <- 1.13
+    cov_bsa_q2 <- 1.13
     label("Power exponent of BSA/1.76 m^2 on Q3 (unitless)") # Table S1 'Q3-BSA' = 1.13 (RSE 10.34%)
-    e_sexf_q2 <- -0.25
+    cov_sexf_q2 <- -0.25
     label("Fractional change in Q3 in females (unitless)") # Table S1 'Q3-Female' = -0.25 (RSE 8.42%)
 
     kd_aag <- fixed(83.0)
@@ -210,16 +210,16 @@ Fudio_2023_lurbinectedin <- function() {
     # Fernandez-Teruel 2022 Eqs. 2-6 forms. AAG is carried in g/L, so
     # AAG / 1.21 is the source's AAG / 121 (mg/dL); ALB is carried in g/L, so
     # ALB / 40 is the source's ALB / 4 (g/dL).
-    cl <- exp(lcl + etalcl) * (AAG / 1.21)^e_aag_cl * (ALB / 40)^e_alb_cl *
-      (1 + e_conmed_cyp3a4_inh_mod_cl * CONMED_CYP3A4_INH_MOD) *
-      (1 + e_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG)
-    vc <- exp(lvc + etalvc) * (AAG / 1.21)^e_aag_vc * (1 + e_bsa_vc * (BSA - 1.76))
-    vp <- exp(lvp + etalvp) * (AAG / 1.21)^e_aag_vp * (1 + e_bsa_vp * (BSA - 1.76))
+    cl <- exp(lcl + etalcl) * (AAG / 1.21)^cov_aag_cl * (ALB / 40)^cov_alb_cl *
+      (1 + cov_conmed_cyp3a4_inh_mod_cl * CONMED_CYP3A4_INH_MOD) *
+      (1 + cov_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG)
+    vc <- exp(lvc + etalvc) * (AAG / 1.21)^cov_aag_vc * (1 + cov_bsa_vc * (BSA - 1.76))
+    vp <- exp(lvp + etalvp) * (AAG / 1.21)^cov_aag_vp * (1 + cov_bsa_vp * (BSA - 1.76))
     q <- exp(lq)
-    vp2 <- exp(lvp2 + etalvp2) * (AAG / 1.21)^e_aag_vp2 * (BSA / 1.76)^e_bsa_vp2 *
-      (1 + e_sexf_vp2 * SEXF)
-    q2 <- exp(lq2 + etalq2) * (AAG / 1.21)^e_aag_q2 * (BSA / 1.76)^e_bsa_q2 *
-      (1 + e_sexf_q2 * SEXF)
+    vp2 <- exp(lvp2 + etalvp2) * (AAG / 1.21)^cov_aag_vp2 * (BSA / 1.76)^cov_bsa_vp2 *
+      (1 + cov_sexf_vp2 * SEXF)
+    q2 <- exp(lq2 + etalq2) * (AAG / 1.21)^cov_aag_q2 * (BSA / 1.76)^cov_bsa_q2 *
+      (1 + cov_sexf_q2 * SEXF)
 
     kel <- cl / vc
     k12 <- q / vc

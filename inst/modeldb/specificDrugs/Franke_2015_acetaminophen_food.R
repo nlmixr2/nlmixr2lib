@@ -116,7 +116,7 @@ Franke_2015_acetaminophen_food <- function() {
     # Body-weight power exponent, printed as '**0.75' inside the CL/F equation
     # with no standard error or confidence interval. V2/F carries an exponent
     # of 1, written as a bare (WT/72.3) ratio and so coded directly in model().
-    e_wt_cl <- fixed(0.75); label("Body-weight power exponent on CL/F (unitless)")  # printed CL/F equation, '((WT/72.3)**0.75)'
+    cov_wt_cl <- fixed(0.75); label("Body-weight power exponent on CL/F (unitless)")  # printed CL/F equation, '((WT/72.3)**0.75)'
 
     # Sex factors. The authors write 'theta9**SEX' and 'theta8**SEX' with
     # men = 0 and women = 1, then fill the equations in as '(1 or 0.278)' and
@@ -124,8 +124,8 @@ Franke_2015_acetaminophen_food <- function() {
     # applied to women. Table 5 labels these rows '(L/hour)' and '(L)', which
     # cannot be right for a dimensionless multiplier -- the same units-carried-
     # down artefact that affects the Ka rows below.
-    e_sexf_cl <- 0.278; label("Female multiplicative factor on CL/F (unitless)")  # Table 5 final model, APAP row 'CL/F sex'; same value in the printed CL/F equation
-    e_sexf_vc <- 0.295; label("Female multiplicative factor on V2/F (unitless)")  # Table 5 final model, APAP row 'V/F sex'; same value in the printed V2/F equation
+    cov_sexf_cl <- 0.278; label("Female multiplicative factor on CL/F (unitless)")  # Table 5 final model, APAP row 'CL/F sex'; same value in the printed CL/F equation
+    cov_sexf_vc <- 0.295; label("Female multiplicative factor on V2/F (unitless)")  # Table 5 final model, APAP row 'V/F sex'; same value in the printed V2/F equation
 
     # Meal-type factors on Ka. The authors define KADIET = 1 for fasting,
     # theta6 for low fat, theta7 for high fat (legend beneath the food-effect
@@ -134,8 +134,8 @@ Franke_2015_acetaminophen_food <- function() {
     # and APAP decreased 39% and 20% ... low-fat' and '48% and 18% ...
     # high-fat'. Table 5's '(hour-1)' label on these rows is the same units-
     # carried-down artefact noted above.
-    e_fed_lowfat_ka <- 0.802; label("Low-fat-meal multiplicative factor on Ka (unitless)")  # Table 5 final model, APAP row 'Ka low fat'; same value in the printed Ka equation
-    e_fed_highfat_ka <- 0.825; label("High-fat-meal multiplicative factor on Ka (unitless)")  # Table 5 final model, APAP row 'Ka high fat'; same value in the printed Ka equation
+    cov_fed_lowfat_ka <- 0.802; label("Low-fat-meal multiplicative factor on Ka (unitless)")  # Table 5 final model, APAP row 'Ka low fat'; same value in the printed Ka equation
+    cov_fed_highfat_ka <- 0.825; label("High-fat-meal multiplicative factor on Ka (unitless)")  # Table 5 final model, APAP row 'Ka high fat'; same value in the printed Ka equation
 
     # IIV. Table 5 reports no variability rows, but the authors' filled-in
     # equations substitute the log-scale variance into the exp() that carries
@@ -165,15 +165,15 @@ Franke_2015_acetaminophen_food <- function() {
     # Mutually exclusive meal indicators; both 0 selects the fasted reference,
     # reproducing the authors' three-level KADIET factor. Acetaminophen carries
     # a meal term on Ka only, unlike oxycodone which also carries one on V/F.
-    kadiet <- 1 + (e_fed_lowfat_ka - 1) * FED_LOWFAT + (e_fed_highfat_ka - 1) * FED_HIGHFAT
+    kadiet <- 1 + (cov_fed_lowfat_ka - 1) * FED_LOWFAT + (cov_fed_highfat_ka - 1) * FED_HIGHFAT
 
     # The authors' 'theta**SEX' power form, written directly. SEXF is 0 for men
     # and 1 for women, so this is 1 for men and the estimate for women.
-    sexcl <- e_sexf_cl^SEXF
-    sexvc <- e_sexf_vc^SEXF
+    sexcl <- cov_sexf_cl^SEXF
+    sexvc <- cov_sexf_vc^SEXF
 
     # 2. Individual parameters
-    cl <- exp(lcl + etalcl) * sexcl * (WT / 72.3)^e_wt_cl
+    cl <- exp(lcl + etalcl) * sexcl * (WT / 72.3)^cov_wt_cl
     vc <- exp(lvc + etalvc) * sexvc * (WT / 72.3)
     ka <- exp(lka + etalka) * kadiet
     q <- exp(lq)

@@ -68,7 +68,7 @@ Li_2024b_immunoglobulin <- function() {
     # than a clearance, so lkel is used instead of lcl.
     lkel     <- log(0.05832); label("First-order elimination rate constant (1/day)")    # van der Zeeuw 2026 Table 4: Kel = 0.05832
     lvc      <- log(6.48);    label("Volume of distribution at LBM 56.54 kg (L)")       # van der Zeeuw 2026 Table 4: Vc = 6.48 (LBM/56.54)^2.17
-    e_lbm_vc <- 2.17;         label("Allometric exponent on Vc (unitless)")             # van der Zeeuw 2026 Table 4: (LBM/56.54)^2.17
+    cov_lbm_vc <- 2.17;         label("Allometric exponent on Vc (unitless)")             # van der Zeeuw 2026 Table 4: (LBM/56.54)^2.17
 
     # Endogenous IgG. van der Zeeuw 2026 section 3.2.2.5 reports that a typical
     # endogenous IgG value was estimated, but no point estimate appears in
@@ -125,7 +125,7 @@ Li_2024b_immunoglobulin <- function() {
   })
   model({
     kel   <- exp(lkel)
-    vc    <- exp(lvc + etalvc) * (LBM / 56.54)^e_lbm_vc
+    vc    <- exp(lvc + etalvc) * (LBM / 56.54)^cov_lbm_vc
     rbase <- exp(lrbase + etalrbase)
     kout  <- exp(lkout)
     ec50  <- exp(lec50)

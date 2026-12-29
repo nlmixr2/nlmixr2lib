@@ -11,9 +11,9 @@ source_aliases:
     `logite0`. When one paper fits several parallel univariate regressions of the
     same endpoint against different exposure predictors, suffix by endpoint and predictor
     -- `logite0_<endpoint>_<predictor>` -- in the same way multi-output residual SDs
-    are suffixed by output. The matching slope is a normal `e_<predictor>_<endpoint>`
+    are suffixed by output. The matching slope is a normal `cov_<predictor>_<endpoint>`
     covariate-effect parameter. Used in `Assmus_2025_benznidazole_mouse.R` (`logite0_cure_auc`
-    / `e_auc_cure` and `logite0_cure_tmic` / `e_tmic_cure`, Assmus 2025 Table 4).'
+    / `cov_auc_cure` and `logite0_cure_tmic` / `cov_tmic_cure`, Assmus 2025 Table 4).'
   from: bullet
 - alias: beta_0
   note: '`beta_0` -- the lowest cumulative threshold of a proportional-odds ordered-categorical

@@ -145,9 +145,9 @@ Zhou_2022_alisertib <- function() {
     lvp <- log(32.3); label("Apparent peripheral volume V2/F (L)") # Table 2, V2/F 32.3 L, SE 20.2%
     lktr <- log(2.35); label("Transit-compartment rate constant Ktr (1/h)") # Table 2, Ktr 2.35 1/h, SE 9.7%
 
-    e_form_ect_fdepot <- 0.671; label("Relative bioavailability of the enteric-coated tablet versus powder-in-capsule (fraction)") # Table 2, FECT 67.1%, SE 12.5%
-    e_bsa_cl <- 0.742; label("Power exponent of BSA on CL/F (unitless)") # Table 2, BSACL 0.742, SE 19.5%
-    e_bsa_vc <- 1.47; label("Power exponent of BSA on V1/F (unitless)") # Table 2, BSAV1 1.47, SE 22.2%
+    cov_form_ect_fdepot <- 0.671; label("Relative bioavailability of the enteric-coated tablet versus powder-in-capsule (fraction)") # Table 2, FECT 67.1%, SE 12.5%
+    cov_bsa_cl <- 0.742; label("Power exponent of BSA on CL/F (unitless)") # Table 2, BSACL 0.742, SE 19.5%
+    cov_bsa_vc <- 1.47; label("Power exponent of BSA on V1/F (unitless)") # Table 2, BSAV1 1.47, SE 22.2%
 
     # Table 2 'BSV (ratio)' is read as the log-scale SD, as in the
     # authors' companion adult model (Zhou 2018, which reads 0.518 back
@@ -163,8 +163,8 @@ Zhou_2022_alisertib <- function() {
 
   model({
     # BSA reference 1.25 m^2 (Table 1 cohort mean); not printed in the source.
-    cl <- exp(lcl + etalcl) * (BSA / 1.25)^e_bsa_cl
-    vc <- exp(lvc + etalvc) * (BSA / 1.25)^e_bsa_vc
+    cl <- exp(lcl + etalcl) * (BSA / 1.25)^cov_bsa_cl
+    vc <- exp(lvc + etalvc) * (BSA / 1.25)^cov_bsa_vc
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
     ktr <- exp(lktr + etalktr)
@@ -182,7 +182,7 @@ Zhou_2022_alisertib <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # Enteric-coated tablet relative bioavailability (Table 2, FECT).
-    f(transit1) <- e_form_ect_fdepot^FORM_ALISERTIB_ECT
+    f(transit1) <- cov_form_ect_fdepot^FORM_ALISERTIB_ECT
 
     # mg/L -> nmol/L with the molar mass 518.92 g/mol printed in Methods.
     Cc <- central / vc / 518.92 * 1e6

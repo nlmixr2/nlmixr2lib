@@ -63,10 +63,10 @@ table collects them.
 | `lvc` | `log(4.91)` L | Table 2, Vd1_pop |
 | `lq` | `log(0.28 * 60)` = log(16.8 L/h) | Table 2, Q_pop = 0.28 (printed 'L/h', fitted per minute) |
 | `lvp` | `log(22.07)` L | Table 2, Vd2_pop |
-| `e_crcl_cl` | 0.49 per mL/s/1.73 m^2 | Table 2, beta_CL_eGFR |
-| `e_bsa_vc` | 0.51 per m^2 | Table 2, beta_Vd1_BSA |
-| `e_cpbstd_vp` | -0.77 | Table 2, beta_Vd2_ECC |
-| `e_cpbmini_vp` | -0.79 | Table 2, beta_Vd2_MiECC |
+| `cov_crcl_cl` | 0.49 per mL/s/1.73 m^2 | Table 2, beta_CL_eGFR |
+| `cov_bsa_vc` | 0.51 per m^2 | Table 2, beta_Vd1_BSA |
+| `cov_cpbstd_vp` | -0.77 | Table 2, beta_Vd2_ECC |
+| `cov_cpbmini_vp` | -0.79 | Table 2, beta_Vd2_MiECC |
 | `etalcl` | 0.35^2 = 0.1225 | Table 2, omega_CL (SD) |
 | `etalvc` | 0.10^2 = 0.01 | Table 2, omega_Vd1 (SD) |
 | `etalq` | 0.77^2 = 0.5929 | Table 2, omega_Q (SD) |

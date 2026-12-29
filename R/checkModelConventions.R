@@ -26,8 +26,10 @@
 #' `central`); that every ODE state can leave zero, through an input term in
 #' its `d/dt()`, a non-zero initial condition, or a dose; that no model()
 #' statement is a bare expression (an operator-led continuation line that R
-#' parses as a statement of its own); that no covariate effect `e_<cov>_<param>`
-#' is offset by a constant inside an exponent, as in `(WT / 65)^(1 + e_wt_cl)`
+#' parses as a statement of its own); that no residual SD labelled as being on
+#' the log scale is used in `prop()` rather than `lnorm()` (category
+#' `log_scale_residual`); that no covariate effect `cov_<cov>_<param>`
+#' is offset by a constant inside an exponent, as in `(WT / 65)^(1 + cov_wt_cl)`
 #' (category `offset_covariate_exponent`); and, in a source tree, that the article
 #' of a model with a below-subject `eta ~ variance | G` eta calls the internal
 #' `assertDrawsPerLevel()` on its simulation (category `nesting_assertion`).
@@ -78,6 +80,10 @@ checkModelConventions <- function(model, verbose = TRUE) {
 # `packageDir` is the source directory of the package whose inst/modeldb holds
 # the model, when the caller knows it; otherwise .resolveModel() finds it.
 .checkOneModel <- function(model, verbose, packageDir = NULL) {
+  # The checks walk a model's expressions recursively. A sum of several hundred
+  # terms is that many calls deep, which reaches R's default nesting limit.
+  oldOpts <- options(expressions = max(50000L, getOption("expressions")))
+  on.exit(options(oldOpts), add = TRUE)
   resolved <- .resolveModel(model)
   ui <- resolved$ui
   model_name <- resolved$name
@@ -100,6 +106,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
     .checkUnits(ui, conv),
     .checkDeprecatedNames(ui, conv),
     .checkFixedLabelAgreement(ui, conv),
+    .checkLogScaleResidual(ui, conv),
     .checkTimeVaryingClearanceNames(ui, conv),
     .checkCompartmentData(ui, conv),
     .checkFmFamily(ui, conv),
@@ -524,7 +531,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
   if (.isPkParam(name, conv)) {
     return("canonical_pk")
   }
-  if (grepl(conv$covEffectPattern, name) && startsWith(name, "e_")) {
+  if (grepl(conv$covEffectPattern, name) && startsWith(name, "cov_")) {
     return("cov_effect")
   }
   if (!is.null(.parseStratifiedName(name, conv))) {
@@ -565,7 +572,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
   #     whose typical-value parameter is a paper-mechanistic structural
   #     equation rather than a 1-to-1 `lX` ini parameter; the
   #     "no matching fixed-effect parameter" check is skipped.
-  #   paper_specific_residual_sds <- c("propSd_vact_l1", ...) -- residual
+  #   paper_specific_residual_sds <- c("expSd_vact_l1", ...) -- residual
   #     SD names with paper-specific multi-token output suffixes that
   #     the canonical propSd_<output> matcher does not recognise.
   meta <- as.list(ui$meta)
@@ -1657,6 +1664,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
         )
       )
     }
+    issues <- rbind(issues, .checkRetiredCovEffectPrefix(nm, conv))
     issues <- rbind(issues, .checkDeprecatedVolumeOrVmaxName(nm, conv))
     issues <- rbind(issues, .checkDeprecatedAdcSuffix(nm, conv))
     issues <- rbind(issues, .checkDeprecatedCovEffectSuffix(nm, conv))
@@ -1725,7 +1733,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
 
 # Flag the parent `_adc` suffix: a parent-side ADC parameter should drop
 # the `_adc` since the parent uses canonical names. Detect both
-# parameter names (lcl_adc) and covariate-effect names (e_wt_cl_adc).
+# parameter names (lcl_adc) and covariate-effect names (cov_wt_cl_adc).
 .checkDeprecatedAdcSuffix <- function(nm, conv) {
   issues <- .emptyIssues()
   if (endsWith(nm, "_adc")) {
@@ -1751,27 +1759,91 @@ checkModelConventions <- function(model, verbose = TRUE) {
   issues
 }
 
+# `ini()` parameters that start with `e_` and are not covariate effects: drug
+# effects, extraction ratios and rate constants (`e_V_IgA_l` is the elimination
+# rate of virus by IgA). The list is shared with
+# data-raw/rename-covariate-effect-prefix.R, which leaves them alone.
+.notCovariateEffect <- c(
+  "e_a2",
+  "e_dmax",
+  "e_ece_biget",
+  "e_ehc",
+  "e_EPi_CTL_l",
+  "e_EPi_CTL_ua",
+  "e_fm",
+  "e_fmet",
+  "e_fmpag",
+  "e_inter",
+  "e_kill",
+  "e_pow_kelm6g",
+  "e_pow_keluxp",
+  "e_raf",
+  "e_renal",
+  "e_switch",
+  "e_V_Ig_ua",
+  "e_V_IgA_l",
+  "e_V_IgG_l",
+  "e_V_IgM_l"
+)
+
+# Flag a covariate effect spelled with the retired `e_` prefix. rxode2 model
+# piping recognises `cov` as the start of a parameter name (see
+# `rxode2::rxSetPipingAuto()`) and not `e_`, so `e_wt_cl` added by piping is
+# taken for a covariate. The prefix is matched on its own and under the `l`,
+# `eta`, `etal`, `etaiov` and `etaiovl` forms.
+.checkRetiredCovEffectPrefix <- function(nm, conv) {
+  issues <- .emptyIssues()
+  lead <- regmatches(nm, regexpr("^(eta(iov_?)?)?l?(?=e_)", nm, perl = TRUE))
+  if (length(lead) == 0L) {
+    return(issues)
+  }
+  base <- substring(nm, nchar(lead) + 1L)
+  if (base %in% .notCovariateEffect) {
+    return(issues)
+  }
+  rbind(
+    issues,
+    .issue(
+      "deprecated_names",
+      "error",
+      nm,
+      sprintf(
+        "'%s' uses the retired covariate-effect prefix 'e_', which rxode2 model piping takes for a covariate.",
+        nm
+      ),
+      sprintf(
+        paste0(
+          "Rename to '%scov_%s'. If it is not a covariate effect, ",
+          "use a name that does not start with 'e_'."
+        ),
+        lead,
+        substring(base, 3L)
+      )
+    )
+  )
+}
+
 # Flag covariate-effect names whose parameter token is a deprecated
 # numbered or synthesized form. Examples of expected renames: the
 # deprecated tokens "v" and "v1" become "vc" (e.g. an effect named
-# e_wt_v should become e_wt_vc) and "v2" becomes "vp" (verify against
+# cov_wt_v should become cov_wt_vc) and "v2" becomes "vp" (verify against
 # the source paper); the run-together tokens "clq" and "vcvp" become
 # "cl_q" and "vc_vp" with an underscore separator; "clinf" and "clt"
 # become "cl_ss" and "cl_time" respectively; and "vss" and "clss"
 # become "vc_vp" and "cl_ss".
 .checkDeprecatedCovEffectSuffix <- function(nm, conv) {
   issues <- .emptyIssues()
-  if (!startsWith(nm, "e_")) {
+  if (!startsWith(nm, "cov_")) {
     return(issues)
   }
   if (!grepl(conv$covEffectPattern, nm)) {
     return(issues)
   }
-  # Reverse-order: e_<param>_<cov>(_<extra>)*. Detect when the FIRST
+  # Reverse-order: cov_<param>_<cov>(_<extra>)*. Detect when the FIRST
   # token is a bare PK parameter (cl, vc, vp, q, ka, ...) and the SECOND
   # token (or the joined remainder for compound covariates) maps to a
-  # known canonical covariate. The canonical order is e_<cov>_<param>.
-  rest <- substr(nm, 3, nchar(nm))
+  # known canonical covariate. The canonical order is cov_<cov>_<param>.
+  rest <- substring(nm, nchar("cov_") + 1L)
   parts <- strsplit(rest, "_", fixed = TRUE)[[1]]
   if (length(parts) >= 2) {
     first <- parts[1]
@@ -1802,11 +1874,11 @@ checkModelConventions <- function(model, verbose = TRUE) {
           sprintf(
             paste0(
               "'%s' looks like a reversed-order covariate effect ",
-              "(e_<param>_<cov>); the canonical order is e_<cov>_<param>."
+              "(cov_<param>_<cov>); the canonical order is cov_<cov>_<param>."
             ),
             nm
           ),
-          sprintf("Rename to e_<cov>_<param>; verify the covariate identity in the source.")
+          sprintf("Rename to cov_<cov>_<param>; verify the covariate identity in the source.")
         )
       )
       return(issues)
@@ -2160,6 +2232,92 @@ checkModelConventions <- function(model, verbose = TRUE) {
   issues
 }
 
+# Log-scale residual labels -------------------------------------------------
+#
+# An error that is additive on log-transformed data is `lnorm(expSd)`:
+# log(DV) = log(Cc) + eps. `prop(propSd)` is DV = Cc * (1 + eps), whose
+# likelihood, simulated spread and support (it allows negative values) differ,
+# so a label that places the SD on the log scale contradicts a `prop()` term.
+#
+# The SDs are read from the `prop()` call and followed through the model()
+# assignments, because a stratified SD
+# (`propSd <- propSd_a * X + propSd_b * (1 - X)`) has no error type of its own
+# in `iniDf`. `propT()` is proportional to the log-transformed prediction, so
+# it is not reported.
+.logScaleResidualPattern <- paste0(
+  "(?<!not )(?<!un-)(?:",
+  "\\b(?:log|ln)[- ](?:scale|additive|transformed)\\b|",
+  "\\blogarithmic(?:ally)?[- ](?:scale|transformed)\\b|",
+  "\\blog-?normal (?:residual|error)\\b|",
+  "\\bLTBS\\b)"
+)
+
+# Symbols in the arguments of every `prop()` / `propF()` call of an expression.
+# Beside `lnorm()`, `prop()` is a part of the log-scale SD and is left out.
+.propArgSymbols <- function(e, acc = character(0)) {
+  if (!is.call(e)) {
+    return(acc)
+  }
+  if (is.name(e[[1]]) && as.character(e[[1]]) %in% c("prop", "propF")) {
+    return(unlist(lapply(as.list(e)[-1], .symbolsIn, acc = acc)))
+  }
+  for (i in seq_along(e)) {
+    if (is.call(e[[i]])) acc <- .propArgSymbols(e[[i]], acc)
+  }
+  acc
+}
+
+# `nms` and every symbol their model() definitions lead to.
+.followDefinitions <- function(nms, exprs) {
+  found <- unique(nms)
+  todo <- found
+  while (length(todo)) {
+    used <- character(0)
+    for (e in exprs) {
+      if (any(.assignedNamesIn(e) %in% todo)) used <- .symbolsIn(e, used)
+    }
+    todo <- setdiff(used, found)
+    found <- c(found, todo)
+  }
+  found
+}
+
+.checkLogScaleResidual <- function(ui, conv) {
+  issues <- .emptyIssues()
+  ini <- ui$iniDf
+  exprs <- tryCatch(ui$lstExpr, error = function(e) NULL)
+  if (is.null(ini) || !all(c("name", "label") %in% names(ini)) || !length(exprs)) {
+    return(issues)
+  }
+  # Only the residual lines are walked: a mechanistic model can sum thousands of
+  # terms, which is deeper than R lets an R function recurse.
+  fns <- lapply(exprs, all.names)
+  isProp <- vapply(fns, function(x) any(c("prop", "propF") %in% x) && !("lnorm" %in% x), NA)
+  inProp <- unlist(lapply(exprs[isProp], .propArgSymbols))
+  bad <- which(
+    ini$name %in%
+      .followDefinitions(inProp, exprs) &
+      grepl("Sd", ini$name, fixed = TRUE) &
+      grepl(.logScaleResidualPattern, ini$label, ignore.case = TRUE, perl = TRUE)
+  )
+  for (i in bad) {
+    issues <- rbind(
+      issues,
+      .issue(
+        "log_scale_residual",
+        "error",
+        ini$name[[i]],
+        sprintf("Label of '%s' puts the residual SD on the log scale, but it is used in `prop()`.", ini$name[[i]]),
+        paste(
+          "If the source fitted log-transformed data or writes an exponential",
+          "error, use `lnorm(expSd)`; otherwise reword the label."
+        )
+      )
+    )
+  }
+  issues
+}
+
 # Fraction-metabolised pathway family (`fm_<pathway>`) -----------------------
 #
 # `fm` has been registered as a canonical for a long time, but the `<pathway>`
@@ -2193,8 +2351,10 @@ checkModelConventions <- function(model, verbose = TRUE) {
   if (!is.call(e)) {
     return(acc)
   }
-  if (is.name(e[[1]]) && as.character(e[[1]]) %in% c("<-", "=") && length(e) >= 2L && is.name(e[[2]])) {
-    acc <- c(acc, as.character(e[[2]]))
+  # A value holds no further assignment, and it can be a sum of thousands of
+  # terms, deeper than R lets an R function recurse.
+  if (is.name(e[[1]]) && as.character(e[[1]]) %in% c("<-", "=") && length(e) >= 2L) {
+    return(if (is.name(e[[2]])) c(acc, as.character(e[[2]])) else acc)
   }
   # `e[[i]]` is tested in place: bound to a variable, an empty argument such
   # as the one in `x[, 1]` errors when the variable is read.
@@ -3157,15 +3317,15 @@ checkModelConventions <- function(model, verbose = TRUE) {
 
 # Covariate exponent with a numeric offset ----------------------------------
 #
-# Everywhere in the library `e_<cov>_<param>` is the power exponent on the
-# parameter itself, `(WT / 70)^e_wt_cl`. A source equation written per
-# kilogram invites `(WT / 65)^(1 + e_wt_cl)`, where `e_wt_cl` is the exponent
-# on the per-kg parameter and the exponent on CL is `1 + e_wt_cl`. Anything
+# Everywhere in the library `cov_<cov>_<param>` is the power exponent on the
+# parameter itself, `(WT / 70)^cov_wt_cl`. A source equation written per
+# kilogram invites `(WT / 65)^(1 + cov_wt_cl)`, where `cov_wt_cl` is the exponent
+# on the per-kg parameter and the exponent on CL is `1 + cov_wt_cl`. Anything
 # that reads the theta by name -- allometric rescaling to another weight, a
 # covariate-effect summary -- then gets the wrong value: -0.313 instead of
 # 0.687 for the Fasanmade infliximab CL.
 #
-# Flagged: an exponent that is an `e_` parameter plus or minus a numeric
+# Flagged: an exponent that is a `cov_` parameter plus or minus a numeric
 # constant, in either order -- `^(1 + e)`, `^(e + 1)`, `^(e - 1)`, `^(1 - e)`,
 # `^(0.75 + e)`, `^(-1 + e)`.
 #
@@ -3190,12 +3350,12 @@ checkModelConventions <- function(model, verbose = TRUE) {
 }
 
 .isCovEffectSymbol <- function(x) {
-  is.name(x) && grepl("^e_", as.character(x))
+  is.name(x) && grepl("^cov_", as.character(x))
 }
 
-# For an exponent of the form `const +/- e_x` or `e_x +/- const`, the effect
+# For an exponent of the form `const +/- cov_x` or `cov_x +/- const`, the effect
 # name, the sign it enters with and the constant offset, so the exponent is
-# `sign * e_x + offset`; NULL for any other exponent.
+# `sign * cov_x + offset`; NULL for any other exponent.
 .offsetExponentParts <- function(ex) {
   ex <- .stripExprParens(ex)
   if (!is.call(ex) || length(ex) != 3L || !is.name(ex[[1]])) {
@@ -3307,6 +3467,9 @@ checkModelConventions <- function(model, verbose = TRUE) {
   for (e in exprs) {
     hits <- .offsetExponentOffenders(e, hits)
   }
+  # A derived multiplier may also start with `cov_`; only an estimated exponent
+  # is a coefficient.
+  hits <- Filter(function(h) h$param %in% ui$iniDf$name, hits)
   seen <- character(0)
   for (h in hits) {
     key <- paste(h$param, h$expr)
@@ -3326,9 +3489,9 @@ checkModelConventions <- function(model, verbose = TRUE) {
           substr(h$expr, 1, 120)
         ),
         paste(
-          "Write the power term as `(COV / ref)^e_<cov>_<param>` and fold the",
-          "offset into the value in ini(), e.g. `e_wt_cl <- 1 + (-0.313)` for a",
-          "per-kg source exponent of -0.313, so `e_<cov>_<param>` is the",
+          "Write the power term as `(COV / ref)^cov_<cov>_<param>` and fold the",
+          "offset into the value in ini(), e.g. `cov_wt_cl <- 1 + (-0.313)` for a",
+          "per-kg source exponent of -0.313, so `cov_<cov>_<param>` is the",
           "exponent on the parameter as it is everywhere else in the library.",
           "`COV * (COV / ref)^(e - 1)` is accepted: it equals",
           "`ref * (COV / ref)^e`."

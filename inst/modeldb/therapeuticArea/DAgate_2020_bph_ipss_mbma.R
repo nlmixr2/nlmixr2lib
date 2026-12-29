@@ -188,15 +188,15 @@ DAgate_2020_bph_ipss_mbma <- function() {
     label("Half-life of the placebo effect in non-drinkers (month)")
     # Table 2 'T1/2, placebo t1/2' 7.263 months; control stream THETA(3) 218 days / 30 = 7.27.
 
-    e_t_sympt_bph_delta_pbo <- fixed(-0.025)
+    cov_t_sympt_bph_delta_pbo <- fixed(-0.025)
     label("Linear effect of BPH symptom duration on the placebo magnitude (1/year)")
     # Table 2 'BPHDUR on magnitude of placebo effect' -0.025; control stream THETA(4) -0.0245, centred at 4.00.
 
-    e_ipss_bl_disp <- fixed(0.027)
+    cov_ipss_bl_disp <- fixed(0.027)
     label("Linear effect of baseline IPSS on DISP (unitless)")
     # Table 2 'IPSSb on disease progression rate' 0.027; control stream THETA(6) 0.0267, centred at 16.00.
 
-    e_alcohol_use_thalf_pbo <- fixed(-0.135)
+    cov_alcohol_use_thalf_pbo <- fixed(-0.135)
     label("Fractional change in the placebo half-life for alcohol users (unitless)")
     # Table 2 'Alcohol user status at baseline on placebo t1/2' -0.135; control stream THETA(7) -0.135.
 
@@ -272,9 +272,9 @@ DAgate_2020_bph_ipss_mbma <- function() {
 
     # Control stream: DISP and DELTp carry their etas only when ARM = 0;
     # T12p carries its eta in every arm.
-    disp <- exp(ldisp + etaldisp * pbo) * (1 + e_ipss_bl_disp * (IPSS_BL - 16))
-    delta_pbo <- exp(ldelta_pbo + etaldelta_pbo * pbo) * (1 + e_t_sympt_bph_delta_pbo * (T_SYMPT_BPH - 4))
-    thalf_pbo <- exp(lthalf_pbo + etalthalf_pbo) * (1 + e_alcohol_use_thalf_pbo * ALCOHOL_USE)
+    disp <- exp(ldisp + etaldisp * pbo) * (1 + cov_ipss_bl_disp * (IPSS_BL - 16))
+    delta_pbo <- exp(ldelta_pbo + etaldelta_pbo * pbo) * (1 + cov_t_sympt_bph_delta_pbo * (T_SYMPT_BPH - 4))
+    thalf_pbo <- exp(lthalf_pbo + etalthalf_pbo) * (1 + cov_alcohol_use_thalf_pbo * ALCOHOL_USE)
 
     delta_tamsulosin <- exp(ldelta_tamsulosin + etaldelta_tamsulosin)
     delta_dutasteride <- exp(ldelta_dutasteride + etaldelta_dutasteride)

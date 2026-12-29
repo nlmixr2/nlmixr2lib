@@ -96,9 +96,9 @@ Li_2021_ganciclovir <- function() {
     lvc <- log(11.35); label("Central volume of distribution at WT = 12.0 kg (L)") # Yang 2023 Table 3 (Li 2021): Vc = 11.35 * (BW/12.0)^0.80
 
     # Covariate effects. All three exponents are non-canonical estimated values.
-    e_crcl_cl <- 0.92; label("Power exponent of kidney function KF = CRCL/120 on CL (unitless)") # Yang 2023 Table 3 (Li 2021): KF^0.92
-    e_wt_cl   <- 1.02; label("Power exponent of WT on CL; reference 12.0 kg (unitless)")         # Yang 2023 Table 3 (Li 2021): (BW/12.0)^1.02
-    e_wt_vc   <- 0.80; label("Power exponent of WT on Vc; reference 12.0 kg (unitless)")         # Yang 2023 Table 3 (Li 2021): (BW/12.0)^0.80
+    cov_crcl_cl <- 0.92; label("Power exponent of kidney function KF = CRCL/120 on CL (unitless)") # Yang 2023 Table 3 (Li 2021): KF^0.92
+    cov_wt_cl   <- 1.02; label("Power exponent of WT on CL; reference 12.0 kg (unitless)")         # Yang 2023 Table 3 (Li 2021): (BW/12.0)^1.02
+    cov_wt_vc   <- 0.80; label("Power exponent of WT on Vc; reference 12.0 kg (unitless)")         # Yang 2023 Table 3 (Li 2021): (BW/12.0)^0.80
 
     # Between-subject variability. Yang 2023 Methods: %CV = sqrt(omega^2) * 100%,
     # so variance = (BSV% / 100)^2.
@@ -113,8 +113,8 @@ Li_2021_ganciclovir <- function() {
     # Derived kidney-function ratio KF, normalized to 120 mL/min/1.73 m^2.
     kf <- CRCL / 120
 
-    cl <- exp(lcl + etalcl) * kf^e_crcl_cl * (WT / 12.0)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 12.0)^e_wt_vc
+    cl <- exp(lcl + etalcl) * kf^cov_crcl_cl * (WT / 12.0)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 12.0)^cov_wt_vc
 
     kel <- cl / vc
 

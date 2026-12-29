@@ -21,8 +21,8 @@ example_models:
 - Kim_2026_zolpidem_crt.R
 - Kim_2026_zolpidem_vas.R
 - Kim_2026_zolpidem.R
-notes: 'Reference: enters either as a ratio power term `(DSST_BL / <ref>)^e_dsst_bl_<param>`
-  or as a centered linear term `1 + e_dsst_bl_<param> * (DSST_BL - <ref>)`. Reference
+notes: 'Reference: enters either as a ratio power term `(DSST_BL / <ref>)^cov_dsst_bl_<param>`
+  or as a centered linear term `1 + cov_dsst_bl_<param> * (DSST_BL - <ref>)`. Reference
   value observed: 72.5 score (Kim 2026 cohort median in 30 healthy Korean volunteers).
   Member of the `_BL` per-subject-baseline suffix family, registered alongside `CRT_BL`
   and `VAS_SEDATION_BL` from the same founding paper. Deliberately NOT named `SCORE_DSST_BL`:

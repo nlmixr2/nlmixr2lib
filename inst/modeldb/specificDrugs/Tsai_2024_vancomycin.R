@@ -72,19 +72,19 @@ Tsai_2024_vancomycin <- function() {
   ini({
     # Table 2 (final model). Vc = theta1, or theta1 x exp(theta2) if CRRT.
     lvc <- log(13.49); label("Central volume off CRRT (L)") # Table 2: theta1 = 13.49 L (RSE 6.70%)
-    e_crrt_vc <- 0.54; label("Log-scale CRRT effect on Vc (unitless)") # Table 2: theta2 = 0.54 (RSE 15.12%)
+    cov_crrt_vc <- 0.54; label("Log-scale CRRT effect on Vc (unitless)") # Table 2: theta2 = 0.54 (RSE 15.12%)
 
     # CL = theta3 x Cr^theta5 x (BW/70)^theta6, or theta4 x (BW/70)^theta6 if CRRT.
     lcl <- log(2.85); label("Clearance off CRRT at CREAT = 1 mg/dL and 70 kg (L/h)") # Table 2: theta3 = 2.85 L/h (RSE 7.24%)
     lcl_crrt <- log(2.30); label("Clearance on CRRT at 70 kg (L/h)") # Table 2: theta4 = 2.30 L/h (RSE 15.43%)
-    e_creat_cl <- -0.69; label("Power exponent of serum creatinine on off-CRRT CL (unitless)") # Table 2: theta5 = -0.69 (RSE 13.48%)
-    e_wt_cl <- 0.73; label("Power exponent of body weight on CL (unitless)") # Table 2: theta6 = 0.73 (RSE 32.76%)
+    cov_creat_cl <- -0.69; label("Power exponent of serum creatinine on off-CRRT CL (unitless)") # Table 2: theta5 = -0.69 (RSE 13.48%)
+    cov_wt_cl <- 0.73; label("Power exponent of body weight on CL (unitless)") # Table 2: theta6 = 0.73 (RSE 32.76%)
 
     lvp <- log(32.68); label("Peripheral volume (L)") # Table 2: theta7 = 32.68 L (RSE 9.42%)
 
     # Q = theta8, or theta8 x exp(theta9) if tMCS.
     lq <- log(18.81); label("Intercompartmental clearance without tMCS (L/h)") # Table 2: theta8 = 18.81 L/h (RSE 11.58%)
-    e_mcs_temp_q <- -0.66; label("Log-scale tMCS effect on Q (unitless)") # Table 2: theta9 = -0.66 (RSE 22.29%)
+    cov_mcs_temp_q <- -0.66; label("Log-scale tMCS effect on Q (unitless)") # Table 2: theta9 = -0.66 (RSE 22.29%)
 
     # IIV: exponential; Table 2 prints omega as the VARIANCE (footnote IIV% =
     # sqrt(exp(omega) - 1), reproduced to within the rounding of the printed
@@ -97,12 +97,12 @@ Tsai_2024_vancomycin <- function() {
     addSd <- 1.39; label("Additive residual error (mg/L)") # Table 2: residual variability (additive) = 1.39
   })
   model({
-    cl_noncrrt <- exp(lcl + etalcl) * CREAT^e_creat_cl * (WT / 70)^e_wt_cl
-    cl_crrt <- exp(lcl_crrt + etalcl) * (WT / 70)^e_wt_cl
+    cl_noncrrt <- exp(lcl + etalcl) * CREAT^cov_creat_cl * (WT / 70)^cov_wt_cl
+    cl_crrt <- exp(lcl_crrt + etalcl) * (WT / 70)^cov_wt_cl
     cl <- (1 - RRT_CRRT_ACTIVE) * cl_noncrrt + RRT_CRRT_ACTIVE * cl_crrt
-    vc <- exp(lvc + e_crrt_vc * RRT_CRRT_ACTIVE)
+    vc <- exp(lvc + cov_crrt_vc * RRT_CRRT_ACTIVE)
     vp <- exp(lvp + etalvp)
-    q <- exp(lq + e_mcs_temp_q * MCS_TEMP_STATUS + etalq)
+    q <- exp(lq + cov_mcs_temp_q * MCS_TEMP_STATUS + etalq)
 
     kel <- cl / vc
     k12 <- q / vc

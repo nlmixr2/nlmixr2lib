@@ -115,7 +115,7 @@ Babel_2026_telisotuzumab_orr <- function() {
     # 6.30 ug/mL at 1.9 mg/kg, inside the Figure 2 observed range.
     # ==================================================================
     logit_ref  <- -5.292; label("Logit of the response probability at CavgADC = 1 ug/mL (unitless)")                           # digitised from Babel 2026 Figure 2; no printed value exists
-    e_cav_orr  <- 2.450;  label("Log-odds of overall response per e-fold increase in conjugate CavgADC (unitless)")             # digitised from Babel 2026 Figure 2; no printed value exists
+    cov_cav_orr  <- 2.450;  label("Log-odds of overall response per e-fold increase in conjugate CavgADC (unitless)")             # digitised from Babel 2026 Figure 2; no printed value exists
 
     # ==================================================================
     # The source fits a binomial logistic regression with an exact
@@ -134,7 +134,7 @@ Babel_2026_telisotuzumab_orr <- function() {
     # value below the observed range, which is why it is large and
     # negative and should not be read as a reference-patient
     # probability.
-    logit_orr_central <- logit_ref + e_cav_orr * log(CAV)
+    logit_orr_central <- logit_ref + cov_cav_orr * log(CAV)
     prob_orr_central  <- expit(logit_orr_central)
 
     # Deterministic probability of overall response by Independent

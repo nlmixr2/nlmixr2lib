@@ -111,10 +111,10 @@ Thakkar_2017_amifampridine <- function() {
     lvc_acdap <- log(36);   label("3-Ac DAP apparent volume Vm/F3ACDAP (L)")                     # Table 2 Final: Vm/F3ACDAP = 36 L (RSE 10.7%)
 
     # Allometric / SCR exponents
-    e_wt_cl       <- fixed(0.75); label("Allometric exponent of WT on CL/F (unitless)")          # Methods Eq 3: fixed at 0.75 per allometric convention
-    e_wt_vp       <- fixed(1);    label("Linear exponent of WT on Vp/F (unitless)")              # Methods Eq 4: fixed at 1 (volume scales linearly with WT)
-    e_wt_cl_acdap <- fixed(0.75); label("Allometric exponent of WT on CLm/F3ACDAP (unitless)")   # Methods Eq 3: fixed at 0.75 per allometric convention
-    e_creat_cl_acdap <- 0.7;      label("Power exponent of SCR ratio on CLm/F3ACDAP (unitless)") # Table 2 Final: SCR exponent = 0.7 (RSE 31.8%); applied as (0.8/SCR)^0.7
+    cov_wt_cl       <- fixed(0.75); label("Allometric exponent of WT on CL/F (unitless)")          # Methods Eq 3: fixed at 0.75 per allometric convention
+    cov_wt_vp       <- fixed(1);    label("Linear exponent of WT on Vp/F (unitless)")              # Methods Eq 4: fixed at 1 (volume scales linearly with WT)
+    cov_wt_cl_acdap <- fixed(0.75); label("Allometric exponent of WT on CLm/F3ACDAP (unitless)")   # Methods Eq 3: fixed at 0.75 per allometric convention
+    cov_creat_cl_acdap <- 0.7;      label("Power exponent of SCR ratio on CLm/F3ACDAP (unitless)") # Table 2 Final: SCR exponent = 0.7 (RSE 31.8%); applied as (0.8/SCR)^0.7
 
     # =====================================================================
     # PK IIV - omega^2 = log(CV^2 + 1) for log-normal eta on log-transformed
@@ -179,13 +179,13 @@ Thakkar_2017_amifampridine <- function() {
     # Serum creatinine enters CLm/F3ACDAP through (0.8/CREAT)^0.7.
     # ------------------------------------------------------------
     ka       <- exp(lka + etalka)
-    cl       <- exp(lcl + etalcl) * (WT / 82)^e_wt_cl
+    cl       <- exp(lcl + etalcl) * (WT / 82)^cov_wt_cl
     vc       <- exp(lvc + etalvc)
     q        <- exp(lq  + etalq)
-    vp       <- exp(lvp + etalvp) * (WT / 82)^e_wt_vp
+    vp       <- exp(lvp + etalvp) * (WT / 82)^cov_wt_vp
     cl_acdap <- exp(lcl_acdap + etalcl_acdap) *
-                (WT / 82)^e_wt_cl_acdap *
-                (0.8 / CREAT)^e_creat_cl_acdap
+                (WT / 82)^cov_wt_cl_acdap *
+                (0.8 / CREAT)^cov_creat_cl_acdap
     vc_acdap <- exp(lvc_acdap)
 
     # ------------------------------------------------------------

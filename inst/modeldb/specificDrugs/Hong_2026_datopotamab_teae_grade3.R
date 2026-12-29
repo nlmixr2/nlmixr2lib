@@ -73,7 +73,7 @@ Hong_2026_datopotamab_teae_grade3 <- function() {
     # model-predicted median gives the values below, with a largest
     # residual of 0.004 on the probability scale.
     logite0 <- -1.092; label("Logit of the grade 3 or worse TEAE probability at zero DXd exposure (unitless)") # back-solved from the Figure 4 top-left drug-effect curve
-    e_cav_logit <- 1.441; label("Change in the logit per unit of DXd Cav (1/(ng/mL))") # back-solved from the Figure 4 top-left drug-effect curve
+    cov_cav_logit <- 1.441; label("Change in the logit per unit of DXd Cav (1/(ng/mL))") # back-solved from the Figure 4 top-left drug-effect curve
 
     # The source likelihood is Bernoulli with no residual error; the
     # placeholder below only lets the nlmixr2 observation machinery accept
@@ -82,7 +82,7 @@ Hong_2026_datopotamab_teae_grade3 <- function() {
   })
 
   model({
-    logit_teae_grade3 <- logite0 + e_cav_logit * CAV
+    logit_teae_grade3 <- logite0 + cov_cav_logit * CAV
     prob_teae_grade3 <- expit(logit_teae_grade3)
     prob_teae_grade3 ~ add(addSd_prob_teae_grade3)
   })

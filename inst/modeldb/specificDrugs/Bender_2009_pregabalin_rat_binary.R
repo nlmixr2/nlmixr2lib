@@ -151,7 +151,7 @@ Bender_2009_pregabalin_rat_binary <- function() {
     #     CL = theta_CL * (1 - SLDB * theta_SLD)
     # Encoded as the unitless proportional reduction fraction.
     # ------------------------------------------------------------
-    e_sild_cl <- 0.302 ; label("Proportional reduction in CL when sildenafil is coadministered (fraction)")  # Table IV: theta_SLD = 0.302 (RSE 23.05%)
+    cov_sild_cl <- 0.302 ; label("Proportional reduction in CL when sildenafil is coadministered (fraction)")  # Table IV: theta_SLD = 0.302 (RSE 23.05%)
 
     # ------------------------------------------------------------
     # Between-subject variability (BSV, "omega^2_1" in Bender 2009
@@ -202,9 +202,9 @@ Bender_2009_pregabalin_rat_binary <- function() {
     # 2. Individual PK parameters. Log-normal IIV on CL/Vc/Q and
     #    log-normal BOV on CL/Vc. The binary sildenafil covariate
     #    multiplicatively reduces typical CL by the fraction
-    #    e_sild_cl when CONMED_SILDENAFIL = 1.
+    #    cov_sild_cl when CONMED_SILDENAFIL = 1.
     # ------------------------------------------------------------
-    cl <- exp(lcl + etalcl + iov_cl) * (1 - e_sild_cl * CONMED_SILDENAFIL)
+    cl <- exp(lcl + etalcl + iov_cl) * (1 - cov_sild_cl * CONMED_SILDENAFIL)
     vc <- exp(lvc + etalvc + iov_vc)
     q  <- exp(lq  + etalq)
     vp <- exp(lvp)

@@ -147,7 +147,7 @@ GilbertSandoval_2020_aflatoxinB1_human_pbpk <- function() {
     fvol_blood            <- fixed(0.079)   ; label("Blood volume, fraction of body weight (fraction)")                 # Table S1 (7.9%) / SI1 'VBc = 0.079'
 
     qc_per_kg           <- fixed(15)      ; label("Cardiac output allometric coefficient (L/h/kg^0.74)")              # Table S1 (15) / SI1 'QC = 15*BW^0.74'
-    e_wt_flow           <- fixed(0.74)    ; label("Allometric exponent on cardiac output (unitless)")                 # Table S1 / SI1 'BW^0.74'
+    cov_wt_flow           <- fixed(0.74)    ; label("Allometric exponent on cardiac output (unitless)")                 # Table S1 / SI1 'BW^0.74'
     fq_liver            <- fixed(0.227)   ; label("Liver blood flow, fraction of cardiac output (fraction)")          # Table S1 (22.7%) / SI1 'QLc = 0.227'
     fq_fat              <- fixed(0.052)   ; label("Fat blood flow, fraction of cardiac output (fraction)")            # Table S1 (5.2%) / SI1 'QFc = 0.052'
     fq_kidney           <- fixed(0.175)   ; label("Kidney blood flow, fraction of cardiac output (fraction)")         # Table S1 (17.5%) / SI1 'QKc = 0.175'
@@ -206,7 +206,7 @@ GilbertSandoval_2020_aflatoxinB1_human_pbpk <- function() {
     v_slowly_perfused  <- fvol_slowly_perfused  * WT
     v_blood            <- fvol_blood            * WT
 
-    qc                 <- qc_per_kg * WT^e_wt_flow
+    qc                 <- qc_per_kg * WT^cov_wt_flow
     q_liver            <- fq_liver            * qc
     q_fat              <- fq_fat              * qc
     q_kidney           <- fq_kidney           * qc

@@ -64,10 +64,10 @@ The same information is available programmatically via
 | `lvp2` | 3.28 L | Table 3 theta4 |
 | `lq` (Q2, to V2) | 0.288 L/h | Table 3 theta5 |
 | `lq2` (Q3, to V3) | 2.11 L/h | Table 3 theta6 |
-| `e_alb_cl`, `e_crcl_cl`, `e_wt_cl` | -0.477, 0.273, 0.391 | Table 3 theta7-theta9 |
-| `e_alb_vc`, `e_wt_vc` | -0.340, 0.683 | Table 3 theta10-theta11 |
-| `e_age_vp`, `e_alb_vp`, `e_wt_vp` | 0.486, -0.413, 0.365 | Table 3 theta12-theta14 |
-| `e_alb_vp2`, `e_wt_vp2` | -0.551, 0.518 | Table 3 theta16-theta17 |
+| `cov_alb_cl`, `cov_crcl_cl`, `cov_wt_cl` | -0.477, 0.273, 0.391 | Table 3 theta7-theta9 |
+| `cov_alb_vc`, `cov_wt_vc` | -0.340, 0.683 | Table 3 theta10-theta11 |
+| `cov_age_vp`, `cov_alb_vp`, `cov_wt_vp` | 0.486, -0.413, 0.365 | Table 3 theta12-theta14 |
+| `cov_alb_vp2`, `cov_wt_vp2` | -0.551, 0.518 | Table 3 theta16-theta17 |
 | `etalcl`, `etalvp` block | 0.0489, 0.0823, 0.153 | Table 3 omega1.1, omega2.1, omega2.2; block structure from Table S3 Run 1005 |
 | `etalvc`, `etalvp2` block | 0.0566, 0.111, 0.437 | Table 3 omega3.3, omega4.3, omega4.4 |
 | `propSd` | 0.190 (= sqrt(0.0362)) | Table 3 sigma1.1 (variance) |

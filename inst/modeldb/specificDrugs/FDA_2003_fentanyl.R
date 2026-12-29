@@ -127,9 +127,9 @@ FDA_2003_fentanyl <- function() {
     #   Vd/f = 36.2 + 10.4*wt
     #   CL/f = 10.8 + 13.5*BSA
     lcl <- log(10.8); label("BSA-independent intercept of apparent clearance CL/F (L/h)") # FDA review p. 11 (PDF p. 147): 'CL/f = 10.8 + 13.5*BSA'
-    e_bsa_cl <- 13.5; label("Linear BSA slope on apparent clearance CL/F (L/h/m^2)") # FDA review p. 11 (PDF p. 147): 'CL/f = 10.8 + 13.5*BSA'
+    cov_bsa_cl <- 13.5; label("Linear BSA slope on apparent clearance CL/F (L/h/m^2)") # FDA review p. 11 (PDF p. 147): 'CL/f = 10.8 + 13.5*BSA'
     lvc <- log(36.2); label("Weight-independent intercept of apparent volume V/F (L)") # FDA review p. 11 (PDF p. 147): 'Vd/f = 36.2 + 10.4*wt'
-    e_wt_vc <- 10.4; label("Linear WT slope on apparent volume V/F (L/kg)") # FDA review p. 11 (PDF p. 147): 'Vd/f = 36.2 + 10.4*wt'
+    cov_wt_vc <- 10.4; label("Linear WT slope on apparent volume V/F (L/kg)") # FDA review p. 11 (PDF p. 147): 'Vd/f = 36.2 + 10.4*wt'
 
     # Residual error is not reported in the review (the NONMEM appendix 6.4
     # listed in its table of contents is not part of the released package).
@@ -138,8 +138,8 @@ FDA_2003_fentanyl <- function() {
   model({
     # Apparent clearance and volume (FDA review p. 11, PDF p. 147); both are
     # apparent (divided by the unknown transdermal bioavailability).
-    cl <- exp(lcl) + e_bsa_cl * BSA
-    vc <- exp(lvc) + e_wt_vc * WT
+    cl <- exp(lcl) + cov_bsa_cl * BSA
+    vc <- exp(lvc) + cov_wt_vc * WT
 
     kel <- cl / vc
 

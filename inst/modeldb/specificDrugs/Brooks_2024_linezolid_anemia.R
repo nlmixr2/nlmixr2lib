@@ -77,9 +77,9 @@ Brooks_2024_linezolid_anemia <- function() {
     label("Increment from logit P(grade <= 2) to logit P(grade <= 3); zeta_3 - zeta_2 (unitless)") # Brooks 2024 Supplemental Equation 1, (-6.1892) - (-7.6916) = 1.5024
 
     # Covariate log-odds slopes for higher DAIDS anemia grade (beta in polr: OR = exp(beta))
-    e_hgb_bl_anemia <- -0.96964
+    cov_hgb_bl_anemia <- -0.96964
     label("Log-odds slope of higher anemia grade per baseline hemoglobin increase (dL/g)") # Brooks 2024 Supplemental Equation 1 (-0.96964) and Table 3 Multivariable OR = 0.379 (95% CI 0.276-0.505; P < 0.001)
-    e_auc_linezolid_total_anemia <- 0.01152
+    cov_auc_linezolid_total_anemia <- 0.01152
     label("Log-odds slope of higher anemia grade per linezolid daily AUC0-24 increase (L/(mg*h))") # Brooks 2024 Supplemental Equation 1 (+0.01152) and Table 3 Multivariable OR = 1.012 (95% CI 1.007-1.017; P = 0.0136)
   })
 
@@ -88,7 +88,7 @@ Brooks_2024_linezolid_anemia <- function() {
     #   logit(P(Y <= m)) = zeta_m - (beta_HGB * HGB_BL + beta_AUC * AUC_LINEZOLID_TOTAL)
     # Higher baseline HGB (negative beta) increases P(Y <= m) (lower anemia risk);
     # higher daily linezolid AUC (positive beta) decreases P(Y <= m) (higher anemia risk).
-    lp <- logite0 - (e_hgb_bl_anemia * HGB_BL + e_auc_linezolid_total_anemia * AUC_LINEZOLID_TOTAL)
+    lp <- logite0 - (cov_hgb_bl_anemia * HGB_BL + cov_auc_linezolid_total_anemia * AUC_LINEZOLID_TOTAL)
     pcum0 <- expit(lp)
     pcum1 <- expit(lp + logitstep1)
     pcum2 <- expit(lp + logitstep1 + logitstep2)

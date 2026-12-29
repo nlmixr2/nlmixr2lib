@@ -83,7 +83,7 @@ model also returns each item's expected subscore `escore_<segment>_<item>` and
 their sum `escore_sescd`.
 
 The control stream also contains a logistic **dropout** submodel for the end of
-induction, `prob_dropout = expit(logitp_dropout + e_score_cdai_delta_p_dropout *
+induction, `prob_dropout = expit(logitp_dropout + cov_score_cdai_delta_p_dropout *
 SCORE_CDAI_DELTA)`, the probability that a subject does not enter maintenance
 given the change in CDAI from baseline at week 14. The authors used it to decide
 which simulated subjects enter maintenance in their visual predictive checks.
@@ -97,7 +97,7 @@ which simulated subjects enter maintenance in their visual predictive checks.
 | `pmax` | -0.329 | Table 1 'R MaxPL'; THETA(41) |
 | `lthalf_pbo` | log(13.8 week) | Table 1 'T50 PL'; THETA(42) |
 | `logitp_dropout` | 4.36 | Table 1 'Intercept Dropout End of Induction'; THETA(43) |
-| `e_score_cdai_delta_p_dropout` | 0.0607 per CDAI point | Table 1 'Slope Dropout End of Induction'; THETA(44) |
+| `cov_score_cdai_delta_p_dropout` | 0.0607 per CDAI point | Table 1 'Slope Dropout End of Induction'; THETA(44) |
 | `etaprobitbase_ileum` ... `_rectum` | 0.712, 0.521, 1.07, 0.923, 1.11 | Table 1 'IIVBASE' rows (variances); $OMEGA 1-5 |
 | `etalsd` | 0.0923 | Table 1 'IIVSD IRT'; $OMEGA 6, exponential on SD |
 | `etapmax` | 0.648 | Table 1 'IIV RMaxPL'; $OMEGA 7, additive on RMaxPL |
@@ -408,7 +408,7 @@ ggplot(drop_typ, aes(SCORE_CDAI_DELTA, prob_dropout)) +
   theme_bw()
 
 p_ini <- setNames(ini_df$est, ini_df$name)
-cdai_half <- -p_ini[["logitp_dropout"]] / p_ini[["e_score_cdai_delta_p_dropout"]]
+cdai_half <- -p_ini[["logitp_dropout"]] / p_ini[["cov_score_cdai_delta_p_dropout"]]
 cdai_half
 stopifnot(abs(cdai_half - (-70)) < 5)
 ```

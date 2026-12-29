@@ -21,7 +21,7 @@ example_models:
 - Rodier_2022_osimertinib_os_auc.R
 - Rodier_2022_osimertinib_pfs_auc.R
 notes: 'Reference: enters the founding models on the natural-log scale, uncentred:
-  `e_auc * log(AUC_OSIMERTINIB)`. Zero exposure (placebo) gives a probability of exactly
+  `cov_auc * log(AUC_OSIMERTINIB)`. Zero exposure (placebo) gives a probability of exactly
   0. Calibration: Johnson 2024 Figure 2A AUCss quartile boundaries 6584.57, 9689.56,
   12910.9 and 21683.3 nM*h; the typical 80 mg patient of `Johnson_2025_osimertinib`
   (CL/F 14.3 L/h) has 11 200 nM*h. Member of the `AUC_<DRUG>` family, with the INN

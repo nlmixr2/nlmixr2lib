@@ -217,9 +217,9 @@ Ooi_2026_elafibranor_alptb <- function() {
     # ==================================================================
     # COVARIATE EFFECTS -- Table 2
     # ==================================================================
-    e_hepimp_rbase_alp <- 0.277
+    cov_hepimp_rbase_alp <- 0.277
     label("Proportional increase in baseline ALP with any NCI hepatic impairment (fraction)")  # Table 2 'NCI hepatic impairment score on BASE ALP (proportional increase)' 0.277 [RSE 28.8%]
-    e_lsm_rbase_tbili <- 0.333
+    cov_lsm_rbase_tbili <- 0.333
     label("Power exponent of baseline liver stiffness on baseline total bilirubin (unitless)") # Table 2 'Liver stiffness on BASE TB (power)' 0.333 [RSE 20.6%]
 
     # ==================================================================
@@ -283,9 +283,9 @@ Ooi_2026_elafibranor_alptb <- function() {
     # 2. Baselines and turnover rates
     # ------------------------------------------------------------------
     rbase_alp <- exp(lrbase_alp + etalrbase_alp) *
-      (1 + e_hepimp_rbase_alp * HEPIMP)
+      (1 + cov_hepimp_rbase_alp * HEPIMP)
     rbase_tbili <- exp(lrbase_tbili + etalrbase_tbili) *
-      (LSM / 8.1)^e_lsm_rbase_tbili
+      (LSM / 8.1)^cov_lsm_rbase_tbili
 
     kout_alp <- log(2) / exp(lthalfrec_alp)
     kout_tbili <- log(2) / exp(lthalfrec_tbili)

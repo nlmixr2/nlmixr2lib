@@ -74,17 +74,17 @@ Periclou_2021_cariprazine_initial <- function() {
     label("First-order absorption rate constant, Ka (1/h)") # Suppl Table 3 'Ka 0.578 (0.501, 0.683)'
     lcl <- log(22.8)
     label("Cariprazine apparent clearance CL/F for a non-Black non-Asian patient with IBW 64.5 kg (L/h)") # Suppl Table 3 'CL/F 22.8 (22.3, 23.3)'; Suppl Eq A1
-    e_ibw_cl <- 0.183
+    cov_ibw_cl <- 0.183
     label("Linear effect of (IBW - 64.5) on cariprazine CL/F (L/h/kg)") # Suppl Table 3 'Linear effect of IBW (L/h/kg) 0.183'
-    e_black_cl <- -1.76
+    cov_black_cl <- -1.76
     label("Additive shift on cariprazine CL/F for Black race (L/h)") # Suppl Table 3 'Additional shift in black patients (L/h) -1.76'
-    e_asian_cl <- -4.01
+    cov_asian_cl <- -4.01
     label("Additive shift on cariprazine CL/F for Asian race (L/h)") # Suppl Table 3 'Additional shift in Asian patients (L/h) -4.01'
     lvc <- log(454)
     label("Cariprazine apparent central volume Vc/F for IBW 64.5 kg after the second and later doses (L)") # Suppl Table 3 'VC/F 454 (397, 515)'; Suppl Eq A2
-    e_fd_vc <- fixed(1.47)
+    cov_fd_vc <- fixed(1.47)
     label("Proportional shift on cariprazine Vc/F after the first dose (fraction)") # Suppl Table 3 'Proportional shift in Vc for first dose 1.47 FIXED'
-    e_ibw_vc <- 8.55
+    cov_ibw_vc <- 8.55
     label("Linear effect of (IBW - 64.5) on cariprazine Vc/F (L/kg)") # Suppl Table 3 'Linear effect of IBW (L/kg) 8.55'
     lq <- log(92.3)
     label("Cariprazine apparent intercompartmental clearance Q/F (L/h)") # Suppl Table 3 'Q/F 92.3 (66.5, 126)'
@@ -94,31 +94,31 @@ Periclou_2021_cariprazine_initial <- function() {
     # DCAR (Supplemental Equations A3-A4)
     lcl_dcar <- log(70.9)
     label("DCAR apparent clearance DCL/F for a non-Black male with IBW 64.5 kg (L/h)") # Suppl Table 3 'DCL/F 70.9 (69.0, 72.7)'; Suppl Eq A3
-    e_ibw_cl_dcar <- 1.33
+    cov_ibw_cl_dcar <- 1.33
     label("Linear effect of (IBW - 64.5) on DCAR CL/F (L/h/kg)") # Suppl Table 3 'Linear effect of IBW (L/h/kg) 1.33'
-    e_black_cl_dcar <- 24.4
+    cov_black_cl_dcar <- 24.4
     label("Additive shift on DCAR CL/F for Black race (L/h)") # Suppl Table 3 'Additional shift in black patients (L/h) 24.4'
-    e_sexf_cl_dcar <- 2.03
+    cov_sexf_cl_dcar <- 2.03
     label("Additive shift on DCAR CL/F for female sex (L/h)") # Suppl Table 3 'Additional shift in female patients (L/h) 2.03'
     lvc_dcar <- log(176)
     label("DCAR apparent central volume DVC/F for IBW 64.5 kg (L)") # Suppl Table 3 'DVC/F 176 (159, 198)'; Suppl Eq A4
-    e_ibw_vc_dcar <- 3.16
+    cov_ibw_vc_dcar <- 3.16
     label("Power exponent of IBW/64.5 on DCAR Vc/F (unitless)") # Suppl Table 3 'Power effect of IBW 3.16'
 
     # DDCAR (Supplemental Equations A5-A6)
     lcl_ddcar <- log(6.74)
     label("DDCAR apparent clearance DDCL/F for a non-Black patient with IBW 64.5 kg (L/h)") # Suppl Table 3 'DDCL/F 6.74 (6.46, 7.04)'; Suppl Eq A5
-    e_ibw_cl_ddcar <- 1.12
+    cov_ibw_cl_ddcar <- 1.12
     label("Power exponent of IBW/64.5 on DDCAR CL/F (unitless)") # Suppl Table 3 'Power effect of IBW 1.12'
-    e_black_cl_ddcar <- 4.23
+    cov_black_cl_ddcar <- 4.23
     label("Additive shift on DDCAR CL/F for Black race (L/h)") # Suppl Table 3 'Additional shift in black patients (L/h) 4.23'
     lvc_ddcar <- log(2220)
     label("DDCAR apparent central volume DDVC/F for a non-Black 40-year-old with IBW 64.5 kg (L)") # Suppl Table 3 'DDVC/F 2220 (2120, 2316)'; Suppl Eq A6
-    e_age_vc_ddcar <- 27.4
+    cov_age_vc_ddcar <- 27.4
     label("Linear effect of (AGE - 40) on DDCAR Vc/F (L/year)") # Suppl Table 3 'Linear effect of Age (L/y) 27.4'
-    e_ibw_vc_ddcar <- 39.7
+    cov_ibw_vc_ddcar <- 39.7
     label("Linear effect of (IBW - 64.5) on DDCAR Vc/F (L/kg)") # Suppl Table 3 'Linear effect of IBW (L/kg) 39.7'
-    e_black_vc_ddcar <- 1180
+    cov_black_vc_ddcar <- 1180
     label("Additive shift on DDCAR Vc/F for Black race (L)") # Suppl Table 3 'Additional shift in black patients (L) 1180'; Suppl Eq A6 prints it as a multiplier, see model()
 
     # IIV: Supplemental Table 3 reports %CV; converted to log-normal variance
@@ -150,25 +150,25 @@ Periclou_2021_cariprazine_initial <- function() {
     # Cariprazine (Suppl Eq A1-A2)
     d1 <- exp(ld1)
     ka <- exp(lka + etalka)
-    cl <- (exp(lcl) + e_ibw_cl * ibwc + e_black_cl * RACE_BLACK + e_asian_cl * RACE_ASIAN) *
+    cl <- (exp(lcl) + cov_ibw_cl * ibwc + cov_black_cl * RACE_BLACK + cov_asian_cl * RACE_ASIAN) *
       exp(etalcl)
-    vc <- (exp(lvc) + e_ibw_vc * ibwc) * (1 + e_fd_vc * fd) * exp(etalvc)
+    vc <- (exp(lvc) + cov_ibw_vc * ibwc) * (1 + cov_fd_vc * fd) * exp(etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
 
     # DCAR (Suppl Eq A3-A4)
-    cl_dcar <- (exp(lcl_dcar) + e_ibw_cl_dcar * ibwc + e_black_cl_dcar * RACE_BLACK + e_sexf_cl_dcar * SEXF) *
+    cl_dcar <- (exp(lcl_dcar) + cov_ibw_cl_dcar * ibwc + cov_black_cl_dcar * RACE_BLACK + cov_sexf_cl_dcar * SEXF) *
       exp(etalcl_dcar)
-    vc_dcar <- exp(lvc_dcar + etalvc_dcar) * ibwn^e_ibw_vc_dcar
+    vc_dcar <- exp(lvc_dcar + etalvc_dcar) * ibwn^cov_ibw_vc_dcar
 
     # DDCAR (Suppl Eq A5-A6). Eq A6 is printed as
     # '2220 + 27.4 x (Age - 40) + 39.7 x (IBW - 64.5) x (1180 x Black)', which
     # would make the volume collapse to 2220 L plus an age term in every
     # non-Black patient; Supplemental Table 3 lists 1180 L as an 'Additional
     # shift in black patients (L)', so the Black term is encoded additively.
-    cl_ddcar <- (exp(lcl_ddcar) * ibwn^e_ibw_cl_ddcar + e_black_cl_ddcar * RACE_BLACK) * exp(etalcl_ddcar)
-    vc_ddcar <- (exp(lvc_ddcar) + e_age_vc_ddcar * (AGE - 40) + e_ibw_vc_ddcar * ibwc +
-      e_black_vc_ddcar * RACE_BLACK) *
+    cl_ddcar <- (exp(lcl_ddcar) * ibwn^cov_ibw_cl_ddcar + cov_black_cl_ddcar * RACE_BLACK) * exp(etalcl_ddcar)
+    vc_ddcar <- (exp(lvc_ddcar) + cov_age_vc_ddcar * (AGE - 40) + cov_ibw_vc_ddcar * ibwc +
+      cov_black_vc_ddcar * RACE_BLACK) *
       exp(etalvc_ddcar)
 
     kel <- cl / vc

@@ -184,8 +184,8 @@ Parasrampuria_2025_temsavir_resp1log_day8 <- function() {
     lec50 <- log(78.8)  ; label("Steady-state temsavir Ctau producing half of the maximal logit shift, EC50 (ng/mL)")  # Parasrampuria 2025 Table 4, > 1 log10 column, EC50 = 78.8 ng/mL (RSE 81.4%), bootstrap 95% CI 18.6-408
 
     # ----- Covariate effects on the logit -----
-    e_hiv_vload_logit <- 0.848  ; label("Change in the logit per 1 log10 c/mL increase in baseline plasma HIV-1 RNA above 4.65 log10 c/mL (unitless)")  # Parasrampuria 2025 Table 4, > 1 log10 column, "Effect of Baseline Plasma HIV-1 RNA" = 0.848 (RSE 19.5%), bootstrap 95% CI 0.608-1.17
-    e_cd4_abs_logit   <- -0.781 ; label("Change in the logit for a baseline CD4+ count below 20 cells/mm3 (unitless)")  # Parasrampuria 2025 Table 4, > 1 log10 column, "Effect of Baseline CD4 +" = -0.781 (RSE 45.4%), bootstrap 95% CI -1.44 to -0.213
+    cov_hiv_vload_logit <- 0.848  ; label("Change in the logit per 1 log10 c/mL increase in baseline plasma HIV-1 RNA above 4.65 log10 c/mL (unitless)")  # Parasrampuria 2025 Table 4, > 1 log10 column, "Effect of Baseline Plasma HIV-1 RNA" = 0.848 (RSE 19.5%), bootstrap 95% CI 0.608-1.17
+    cov_cd4_abs_logit   <- -0.781 ; label("Change in the logit for a baseline CD4+ count below 20 cells/mm3 (unitless)")  # Parasrampuria 2025 Table 4, > 1 log10 column, "Effect of Baseline CD4 +" = -0.781 (RSE 45.4%), bootstrap 95% CI -1.44 to -0.213
 
     # ----- No between-subject variability, no residual error -----
     # The source is a logistic regression fitted to binary Day 8
@@ -212,8 +212,8 @@ Parasrampuria_2025_temsavir_resp1log_day8 <- function() {
     # Table 4 Note, verbatim.
     logit_hivrna_decr1log <- e0 -
       (emax * CTROUGH) / (ec50 + CTROUGH) +
-      e_hiv_vload_logit * hivRnaLog10Ctr +
-      e_cd4_abs_logit * bslCd4Low
+      cov_hiv_vload_logit * hivRnaLog10Ctr +
+      cov_cd4_abs_logit * bslCd4Low
 
     prob_hivrna_decr1log <- expit(logit_hivrna_decr1log)
 

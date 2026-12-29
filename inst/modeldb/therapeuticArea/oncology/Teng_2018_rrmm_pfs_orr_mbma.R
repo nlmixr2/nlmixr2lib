@@ -127,7 +127,7 @@ Teng_2018_rrmm_pfs_orr_mbma <- function() {
     # 'PFS (months) = -23.46 + 0.56*ORR' (also printed in the Figure 1a panel).
     # Both are OLS point estimates, so neither is fixed.
     int_mpfs   <- -23.46 ; label("Intercept of median PFS at an ORR of 0%; an extrapolation, see the 50-85% supported range (month)") # Teng 2018 Results and Figure 1a, beta0 = -23.46
-    e_orr_mpfs <- 0.56   ; label("Change in median PFS per percentage point of overall response rate (month/%)")                         # Teng 2018 Results and Figure 1a, beta1 = 0.56
+    cov_orr_mpfs <- 0.56   ; label("Change in median PFS per percentage point of overall response rate (month/%)")                         # Teng 2018 Results and Figure 1a, beta1 = 0.56
 
     # Not printed: Teng 2018 reports only R^2 = 0.84. Derived as the OLS
     # residual standard error (10 degrees of freedom) of refitting
@@ -139,7 +139,7 @@ Teng_2018_rrmm_pfs_orr_mbma <- function() {
 
   model({
     # Teng 2018 Methods 'MBMA': PFS = beta0 + beta1 * ORR, ORR in percent.
-    mpfs <- int_mpfs + e_orr_mpfs * RESP_ORR_PCT
+    mpfs <- int_mpfs + cov_orr_mpfs * RESP_ORR_PCT
 
     # Teng 2018 Methods 'MBMA' steps 1-2: the observed phase II ORR is taken
     # as the truth with a normal-approximation binomial error,
@@ -149,7 +149,7 @@ Teng_2018_rrmm_pfs_orr_mbma <- function() {
     # propagated; the regression's own parameter and residual uncertainty
     # are not part of this layer of the paper's framework.
     orrFrac <- RESP_ORR_PCT / 100
-    mpfs_se <- e_orr_mpfs * 100 * sqrt(orrFrac * (1 - orrFrac) / N_ARM)
+    mpfs_se <- cov_orr_mpfs * 100 * sqrt(orrFrac * (1 - orrFrac) / N_ARM)
 
     mpfs ~ add(addSd)
   })

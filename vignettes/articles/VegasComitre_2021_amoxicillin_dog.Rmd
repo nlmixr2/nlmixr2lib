@@ -75,8 +75,8 @@ The same information is available programmatically via
 | `lvp` (V2, superficial) | 0.174 L/kg | Table 4 |
 | `lq2` (Cl3, deep) | 0.0373 L/h/kg | Table 4 |
 | `lvp2` (V3, deep) | 0.0776 L/kg | Table 4 |
-| `e_dis_critill_cl` | -0.829 | Table 4, theta(Health) on Cl; footnote: sick Cl = healthy Cl x exp(-0.829) |
-| `e_dis_critill_q` | -9.946 | Table 4, theta(Health) on Cl2 |
+| `cov_dis_critill_cl` | -0.829 | Table 4, theta(Health) on Cl; footnote: sick Cl = healthy Cl x exp(-0.829) |
+| `cov_dis_critill_q` | -9.946 | Table 4, theta(Health) on Cl2 |
 | `etalcl` | 0.0399935 (20.2% CV) | Table 4, BSV Cl |
 | `etalvc` | 0.309251 (60.2% CV) | Table 4, BSV V1 |
 | `etalq` | 0.164606 (42.3% CV) | Table 4, BSV Cl2 |
@@ -101,9 +101,9 @@ both.
 ```{r typical}
 tv <- with(as.list(ui$theta), c(
   cl_healthy = exp(lcl),
-  cl_sick = exp(lcl + e_dis_critill_cl),
+  cl_sick = exp(lcl + cov_dis_critill_cl),
   q_healthy = exp(lq),
-  q_sick = exp(lq + e_dis_critill_q)
+  q_sick = exp(lq + cov_dis_critill_q)
 ))
 signif(tv, 3)
 stopifnot(

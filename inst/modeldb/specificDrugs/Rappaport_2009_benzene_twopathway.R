@@ -138,11 +138,11 @@ Rappaport_2009_benzene_twopathway <- function() {
     # an observation-level residual-error structure. The text notes a
     # 'roughly 5-fold range of metabolite levels among nonsmoking females
     # at a given air concentration' (Results, Figure 2). A placeholder
-    # proportional residual SD of 0.3 (fixed) is carried so the model is
+    # log-scale residual SD of 0.3 (fixed) is carried so the model is
     # nlmixr2-fit-compatible; see vignette Assumptions and deviations.
     # ====================================================================
-    propSd <- fixed(0.3)
-    label("Placeholder proportional residual SD on total metabolites; unreported in source (fraction)")
+    expSd <- fixed(0.3)
+    label("Placeholder residual SD on the log scale, total metabolites; unreported in source (unitless)")
   })
 
   model({
@@ -169,6 +169,6 @@ Rappaport_2009_benzene_twopathway <- function() {
       emax_lowaff * CONC_BENZENE_PPM / (ec50_lowaff + CONC_BENZENE_PPM) +
       emax_highaff * CONC_BENZENE_PPM / (ec50_highaff + CONC_BENZENE_PPM)
 
-    effect ~ prop(propSd)
+    effect ~ lnorm(expSd)
   })
 }

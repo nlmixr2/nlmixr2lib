@@ -69,12 +69,12 @@ Leroux_2021_vancomycin_cystatinc <- function() {
     lvc <- log(0.48); label("Volume of distribution at reference weight (L)") # Leroux 2021 Table 4: VTV = 0.48 L (RSE 40.3%)
 
     # Allometric exponents fixed a priori (Leroux 2021 Results 'Model Building').
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Leroux 2021 Results and Table 4: (CW/1925)^0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent on V (unitless)") # Leroux 2021 Results and Table 4: V = VTV x (CW/1925)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Leroux 2021 Results and Table 4: (CW/1925)^0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V (unitless)") # Leroux 2021 Results and Table 4: V = VTV x (CW/1925)
 
-    e_page_cl <- 1.72; label("Power exponent of postmenstrual age on CL (unitless)") # Leroux 2021 Table 4: Effage = (PMA/34)^k1, k1 = 1.72 (RSE 19.7%)
-    e_cysc_cl <- 0.97; label("Power exponent of (1.43/serum cystatin C) on CL (unitless)") # Leroux 2021 Table 4: Effkidney = (1/(SCYS/1.43))^k2, k2 = 0.97 (RSE 20.1%)
-    e_mech_vent_cl <- 0.69; label("CL ratio, mechanically ventilated vs not (unitless)") # Leroux 2021 Table 4: Effventilation = k3 = 0.69 (RSE 9.5%)
+    cov_page_cl <- 1.72; label("Power exponent of postmenstrual age on CL (unitless)") # Leroux 2021 Table 4: Effage = (PMA/34)^k1, k1 = 1.72 (RSE 19.7%)
+    cov_cysc_cl <- 0.97; label("Power exponent of (1.43/serum cystatin C) on CL (unitless)") # Leroux 2021 Table 4: Effkidney = (1/(SCYS/1.43))^k2, k2 = 0.97 (RSE 20.1%)
+    cov_mech_vent_cl <- 0.69; label("CL ratio, mechanically ventilated vs not (unitless)") # Leroux 2021 Table 4: Effventilation = k3 = 0.69 (RSE 9.5%)
 
     # IIV on CL only (exponential model): 30.3% CV -> log(1 + 0.303^2)
     etalcl ~ 0.08784 # Leroux 2021 Table 4: IIV CL = 30.3 % (RSE 24.6%)
@@ -88,8 +88,8 @@ Leroux_2021_vancomycin_cystatinc <- function() {
     #   V  = VTV x (CW/1925)
     # Effventilation = k3 for ventilated patients and 1 otherwise, which for a
     # 0/1 indicator is k3^MECH_VENT. CW in grams in the paper; WT in kg here.
-    cl <- exp(lcl + etalcl) * (WT / 1.925)^e_wt_cl * (PAGE / 34)^e_page_cl * (1.43 / CYSC)^e_cysc_cl * e_mech_vent_cl^MECH_VENT
-    vc <- exp(lvc) * (WT / 1.925)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 1.925)^cov_wt_cl * (PAGE / 34)^cov_page_cl * (1.43 / CYSC)^cov_cysc_cl * cov_mech_vent_cl^MECH_VENT
+    vc <- exp(lvc) * (WT / 1.925)^cov_wt_vc
 
     kel <- cl / vc
     d/dt(central) <- -kel * central

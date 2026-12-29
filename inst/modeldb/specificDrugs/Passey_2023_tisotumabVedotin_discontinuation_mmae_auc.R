@@ -44,7 +44,7 @@ Passey_2023_tisotumabVedotin_discontinuation_mmae_auc <- function() {
 
   ini({
     logit_ref <- -1.157; label("Logit of the probability of discontinuation at AUC_TISOTUMAB_MMAE = 0 ng*day/mL (unitless)") # back-solved by the maintainers (not a printed value): mean fitted probability = 60/272 over the Figure S1 exposure quantiles
-    e_auc_tisotumab_mmae_logit <- -0.002; label("Log-odds of discontinuation per ng*day/mL increase in Cycle-1 MMAE AUC (1/(ng*day/mL))") # Passey 2023 Table 1, 'discontinuation' base model: coefficient -0.002 (SE 0.004, p = 0.653); full covariate model 0.004 (SE 0.006, p = 0.493) not packaged
+    cov_auc_tisotumab_mmae_logit <- -0.002; label("Log-odds of discontinuation per ng*day/mL increase in Cycle-1 MMAE AUC (1/(ng*day/mL))") # Passey 2023 Table 1, 'discontinuation' base model: coefficient -0.002 (SE 0.004, p = 0.653); full covariate model 0.004 (SE 0.006, p = 0.493) not packaged
 
     # The source is a Bernoulli-likelihood logistic regression with no
     # random effect and no residual error; the placeholder below exists only
@@ -55,7 +55,7 @@ Passey_2023_tisotumabVedotin_discontinuation_mmae_auc <- function() {
   model({
     # Linear predictor, linear and uncentred in the exposure metric
     # (Passey 2023 supplementary code: glm(y ~ x, family = binomial)).
-    logit_treatment_discontinuation <- logit_ref + e_auc_tisotumab_mmae_logit * AUC_TISOTUMAB_MMAE
+    logit_treatment_discontinuation <- logit_ref + cov_auc_tisotumab_mmae_logit * AUC_TISOTUMAB_MMAE
     prob_treatment_discontinuation <- expit(logit_treatment_discontinuation)
     prob_treatment_discontinuation ~ add(addSd_prob_treatment_discontinuation)
   })

@@ -241,8 +241,8 @@ Sulaiman_2026_piperacillin_tazobactam <- function() {
     # The 71 mL/min normaliser is a published constant, not an estimated
     # parameter, so it is fixed() here.
     # =====================================================================
-    e_crcl_cl     <- 0.87; label("Power exponent of (CRCL / 71) on piperacillin clearance (unitless)") # Table 2 "CLcr effect on CLpip" = 0.87 (%RSE 10.2; bootstrap median 0.89, 95% CI 0.74-1.09); exponent form from the printed equation
-    e_crcl_cl_taz <- 0.90; label("Power exponent of (CRCL / 71) on tazobactam clearance (unitless)")   # Table 2 "CLcr effect on CLtaz" = 0.9 (%RSE 10.8; bootstrap median 0.96, 95% CI 0.77-1.18); exponent form from the printed equation
+    cov_crcl_cl     <- 0.87; label("Power exponent of (CRCL / 71) on piperacillin clearance (unitless)") # Table 2 "CLcr effect on CLpip" = 0.87 (%RSE 10.2; bootstrap median 0.89, 95% CI 0.74-1.09); exponent form from the printed equation
+    cov_crcl_cl_taz <- 0.90; label("Power exponent of (CRCL / 71) on tazobactam clearance (unitless)")   # Table 2 "CLcr effect on CLtaz" = 0.9 (%RSE 10.8; bootstrap median 0.96, 95% CI 0.77-1.18); exponent form from the printed equation
     crcl_ref_cl <- fixed(71); label("Reference Cockcroft-Gault creatinine clearance for the covariate normalisation (mL/min)") # Results: "normalized to the population median value of 71 mL/min"; the printed equations divide by 71 (Table 1 reports the cohort median as 70 -- see the CRCL covariateData note)
 
     # =====================================================================
@@ -319,10 +319,10 @@ Sulaiman_2026_piperacillin_tazobactam <- function() {
     #    term on Cockcroft-Gault creatinine clearance; the volumes carry
     #    no covariate (Results: CLcr on CL was the only retained effect).
     # ------------------------------------------------------------------
-    cl <- exp(lcl + etalcl + iov_cl) * (CRCL / crcl_ref_cl)^e_crcl_cl
+    cl <- exp(lcl + etalcl + iov_cl) * (CRCL / crcl_ref_cl)^cov_crcl_cl
     vc <- exp(lvc + etalvc + iov_vc)
 
-    cl_taz <- exp(lcl_taz + etalcl_taz + iov_cl_taz) * (CRCL / crcl_ref_cl)^e_crcl_cl_taz
+    cl_taz <- exp(lcl_taz + etalcl_taz + iov_cl_taz) * (CRCL / crcl_ref_cl)^cov_crcl_cl_taz
     vc_taz <- exp(lvc_taz + etalvc_taz + iov_vc_taz)
 
     # ------------------------------------------------------------------

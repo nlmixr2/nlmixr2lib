@@ -165,9 +165,9 @@ Lindauer_2025_risperidone_panss <- function() {
     lkthl <- log(8.96); label("Half-life of the drug-effect onset delay KTHL, gluteal injection (day)") # Table 2 'KTHL' = 8.96
 
     # Covariate effects
-    e_ukr_bl <- 0.0727; label("Fractional increase in baseline PANSS for patients enrolled in Ukraine vs the USA (fraction)") # Table 2 'COUNTRY~BL' = 7.27%
-    e_injsite_arm_kthl <- -0.691; label("Fractional change in KTHL for a deltoid vs gluteal injection (fraction)") # Table 2 'Inj.Site~KTHL' = -69.1%
-    e_panss_bl_td <- 0.0566; label("Fractional change in TD per PANSS point of observed baseline above 95 (unitless)") # Table 2 'BL~TD' = 5.66%
+    cov_ukr_bl <- 0.0727; label("Fractional increase in baseline PANSS for patients enrolled in Ukraine vs the USA (fraction)") # Table 2 'COUNTRY~BL' = 7.27%
+    cov_injsite_arm_kthl <- -0.691; label("Fractional change in KTHL for a deltoid vs gluteal injection (fraction)") # Table 2 'Inj.Site~KTHL' = -69.1%
+    cov_panss_bl_td <- 0.0566; label("Fractional change in TD per PANSS point of observed baseline above 95 (unitless)") # Table 2 'BL~TD' = 5.66%
 
     # IIV: exponential on TD, BL and KTHL (variance = log(1 + CV^2));
     # additive on PMAX, EMAX and DRIFT (variance = SD^2). Covariances are
@@ -186,8 +186,8 @@ Lindauer_2025_risperidone_panss <- function() {
 
     # Dropout model (simulation only): h = BHAZ * exp(beta_PANSS * PANSS + beta_USA * USA)
     llambda <- log(4.572e-5); label("Baseline dropout hazard BHAZ (1/day)") # Appendix S1 table 'BHAZ (10e-5/day)' = 4.572
-    e_panss_haz <- 0.049; label("Log-hazard coefficient of dropout per PANSS point (unitless)") # Appendix S1 table 'beta_PANSS' = 0.049
-    e_region_usa_haz <- 0.996; label("Log-hazard coefficient of dropout for US enrollment (unitless)") # Appendix S1 table 'beta_USA' = 0.996
+    cov_panss_haz <- 0.049; label("Log-hazard coefficient of dropout per PANSS point (unitless)") # Appendix S1 table 'beta_PANSS' = 0.049
+    cov_region_usa_haz <- 0.996; label("Log-hazard coefficient of dropout for US enrollment (unitless)") # Appendix S1 table 'beta_USA' = 0.996
   })
 
   model({
@@ -195,12 +195,12 @@ Lindauer_2025_risperidone_panss <- function() {
     ukr <- 1 - REGION_USA
     active <- CAV > 0
 
-    bl <- exp(lrbase + etalrbase) * (1 + e_ukr_bl * ukr)
-    td <- exp(ltd + etaltd) * (1 + e_panss_bl_td * (PANSS_BL - 95))
+    bl <- exp(lrbase + etalrbase) * (1 + cov_ukr_bl * ukr)
+    td <- exp(ltd + etaltd) * (1 + cov_panss_bl_td * (PANSS_BL - 95))
     pmax_i <- pmax + etapmax
     emax_i <- emax + etaemax
     drift_i <- slope_time * active + etaslope_time
-    kthl <- exp(lkthl + etalkthl) * (1 + e_injsite_arm_kthl * INJSITE_ARM)
+    kthl <- exp(lkthl + etalkthl) * (1 + cov_injsite_arm_kthl * INJSITE_ARM)
     ec50 <- exp(lec50)
     kt <- log(2) / kthl
 
@@ -212,7 +212,7 @@ Lindauer_2025_risperidone_panss <- function() {
     panss <- bl * (1 - placebo_eff - drug_eff) + drift_i * t
 
     # Dropout hazard on the predicted PANSS (constant baseline hazard)
-    hazard <- exp(llambda + e_panss_haz * panss + e_region_usa_haz * REGION_USA)
+    hazard <- exp(llambda + cov_panss_haz * panss + cov_region_usa_haz * REGION_USA)
     d/dt(cumhaz) <- hazard
     sur <- exp(-cumhaz)
 

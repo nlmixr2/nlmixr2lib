@@ -60,10 +60,10 @@ Hennig_2015_phenytoin <- function() {
     logitfdepot <- log(0.63 / (1 - 0.63));  label("Logit-transformed oral bioavailability; logit-scale; F = 0.63 (unitless)")  # Table 2: F1 = 63 percent (logit-transformed in NONMEM run186 to keep F in [0,1])
 
     # Covariate effects
-    e_wt_cl   <- fixed(0.75); label("Allometric exponent on CL (unitless)")  # Methods p357 and p360 final equation: CL_i = CL * (WT/70)^0.75
-    e_wt_vc   <- fixed(1);    label("Allometric exponent on V2 (unitless)")  # Methods p360: V2_i = V2 * (WT/70)
-    e_wt_vp   <- fixed(1);    label("Allometric exponent on V3 (unitless)")  # Methods p360: V3_i = 2.8 * (WT/70)
-    e_alb_pub <- 0.00737;     label("Linear slope of PUB on (ALB - 35) (1/(g/L))")   # Table 2 and equation p360: PUB = 8.23 * (1 + 0.00737 * (ALB - 35))
+    cov_wt_cl   <- fixed(0.75); label("Allometric exponent on CL (unitless)")  # Methods p357 and p360 final equation: CL_i = CL * (WT/70)^0.75
+    cov_wt_vc   <- fixed(1);    label("Allometric exponent on V2 (unitless)")  # Methods p360: V2_i = V2 * (WT/70)
+    cov_wt_vp   <- fixed(1);    label("Allometric exponent on V3 (unitless)")  # Methods p360: V3_i = 2.8 * (WT/70)
+    cov_alb_pub <- 0.00737;     label("Linear slope of PUB on (ALB - 35) (1/(g/L))")   # Table 2 and equation p360: PUB = 8.23 * (1 + 0.00737 * (ALB - 35))
 
     # IIV. Hennig 2015 reports CV percent equivalent to 100 * sqrt(omega^2) for
     # log-normal etas; values below are omega^2 derived from Table 2 final-model
@@ -89,16 +89,16 @@ Hennig_2015_phenytoin <- function() {
 
   model({
     # Individual PK parameters with allometric weight scaling (reference 70 kg)
-    cl  <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc  <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp  <- exp(lvp)          * (WT / 70)^e_wt_vp
+    cl  <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc  <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp  <- exp(lvp)          * (WT / 70)^cov_wt_vp
     ka  <- exp(lka + etalka)
     teq <- exp(lteq)
     keq <- log(2) / teq
     q   <- vp * keq
 
     # Albumin effect on the partition coefficient (linear about reference 35 g/L)
-    pub <- exp(lpub + etalpub) * (1 + e_alb_pub * (ALB - 35))
+    pub <- exp(lpub + etalpub) * (1 + cov_alb_pub * (ALB - 35))
 
     # Logit-transformed bioavailability (kept in [0, 1] regardless of eta value).
     # Split the mu-reference onto its own line so nlmixr2 recognises etalogitfdepot

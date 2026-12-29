@@ -97,9 +97,9 @@ minimisations) agreed closely with all of them.
 | `lka` | `log(1.41)` | Table 2, `Ka (h-1)` = 1.41, %RSE 38.6%, 95% CI 0.344-2.48 |
 | `ltlag` | `log(0.562)` | Table 2, `Lag time (h)` = 0.562, %RSE 33.6%, 95% CI 0.192-0.932 |
 | `lfdepot` | `fixed(log(1))` | Table 2, `F` = "1 (fixed)"; Results, "The bioavailability (F) was fixed to 1" |
-| `e_wt_cl` | `fixed(0.75)` | Methods, "The allometric exponents were fixed to the values of 0.75 and 1 for CL/F and V/F, respectively"; 60 kg reference from the Results CL/F equation |
-| `e_wt_vc` | `fixed(1)` | Methods, as above |
-| `e_tbili_cl` | `-0.297` | Table 2, `CL-Bilirubin` = -0.297, %RSE 9.7%, 95% CI -0.347 to -0.240; Results equation |
+| `cov_wt_cl` | `fixed(0.75)` | Methods, "The allometric exponents were fixed to the values of 0.75 and 1 for CL/F and V/F, respectively"; 60 kg reference from the Results CL/F equation |
+| `cov_wt_vc` | `fixed(1)` | Methods, as above |
+| `cov_tbili_cl` | `-0.297` | Table 2, `CL-Bilirubin` = -0.297, %RSE 9.7%, 95% CI -0.347 to -0.240; Results equation |
 | `etalcl` | `0.0358313` | Table 2, `IIV-CL` = 19.1 %CV, 95% CI 12.8-23.7; `omega^2 = log(1 + 0.191^2)` |
 | `etaiov_fdepot_*` | `0.5992957` | Table 2, `IOV-F1` = 90.6 %CV, 95% CI 86.9-94.1; `omega^2 = log(1 + 0.906^2)` |
 | `etaiov_ka_*` | `0.2393318` | Table 2, `IOV-Ka` = 52.0 %CV, 95% CI 28.1-67.9; `omega^2 = log(1 + 0.520^2)` |

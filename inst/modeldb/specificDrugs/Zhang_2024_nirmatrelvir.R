@@ -143,14 +143,14 @@ Zhang_2024_nirmatrelvir <- function() {
     label("First-order absorption rate constant (1/h)")                            # Table 2, "Ka, h-1" = 0.80 (fixed); Results, Model Development: "The V/F and Ka values were set at 39 L and 0.8 h-1"
 
     # Allometric exponents, fixed a priori rather than estimated.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)")                 # Methods, Model Development: "clearance terms multiplied by (WT/70)^0.75"; Results equation "CL/F = 3.41 x (WT/70)^0.75 x (CRCL/52.9)^theta x exp(eta)"
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V/F (unitless)")                  # Methods, Model Development: "volume terms multiplied by (WT/70)"; Discussion: "allometric scaling in CL/F ((WT/70)^0.75) and V/F (WT/70)"
 
     # Covariate effect.
-    e_crcl_cl <- 0.429
+    cov_crcl_cl <- 0.429
     label("Power exponent of creatinine clearance on CL/F, referenced to 52.9 mL/min (unitless)")  # Table 2, "Effect of CrCl on CL/F" = 0.429 (RSE 28.00%; bootstrap median 0.40, 2.5-97.5th 0.21-0.81); reference 52.9 from the Results equation "(CRCL/52.9)^theta"
 
     # Interindividual variability. Table 2 reports IIV on CL/F under the
@@ -175,8 +175,8 @@ Zhang_2024_nirmatrelvir <- function() {
   model({
     # Individual parameters.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (CRCL / 52.9)^e_crcl_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (CRCL / 52.9)^cov_crcl_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     # Micro-constant.
     kel <- cl / vc

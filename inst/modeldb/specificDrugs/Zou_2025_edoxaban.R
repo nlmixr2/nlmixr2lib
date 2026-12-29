@@ -233,8 +233,8 @@ Zou_2025_edoxaban <- function() {
     #   0.75 FIX ; 9 ALLMCL BW      (applied to CL and Q)
     #   1 FIX    ; 10 ALLMV BW      (applied to Vc and Vp)
     # =====================================================================
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)")     # Table 1 'Fixed exponents for body weight-based scaling': 0.75 (CL/F and Q/F)
-    e_wt_vc_vp <- fixed(1.00); label("Allometric exponent on Vc/F and Vp/F (unitless)")    # Table 1 'Fixed exponents for body weight-based scaling': 1.0
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)")     # Table 1 'Fixed exponents for body weight-based scaling': 0.75 (CL/F and Q/F)
+    cov_wt_vc_vp <- fixed(1.00); label("Allometric exponent on Vc/F and Vp/F (unitless)")    # Table 1 'Fixed exponents for body weight-based scaling': 1.0
 
     # =====================================================================
     # Renal-function and maturation covariate effects on CL/F. Table 1
@@ -246,7 +246,7 @@ Zou_2025_edoxaban <- function() {
     # "The values of time to half maturation (TM50) and Hill coefficient
     # were fixed as 47.7 weeks and 3.40, respectively.").
     # =====================================================================
-    e_crcl_cl <- 0.268;      label("Exponent on (CRCL / 110) for CL/F (unitless)")                # Table 1: eGFR effect on clearance = 0.268 (RSE 16%)
+    cov_crcl_cl <- 0.268;      label("Exponent on (CRCL / 110) for CL/F (unitless)")                # Table 1: eGFR effect on clearance = 0.268 (RSE 16%)
     tmat50    <- fixed(47.7); label("Postmenstrual age at 50% renal maturation, TM50; Rhodin 2009 (week)")  # Table 1: TM50 = 47.7 (Fixed); Rhodin 2009
     hill_mat  <- fixed(3.40); label("Hill coefficient of the renal maturation function; Rhodin 2009 (unitless)")  # Table 1: HILL = 3.40 (Fixed); Rhodin 2009
 
@@ -331,14 +331,14 @@ Zou_2025_edoxaban <- function() {
     fmat <- PAGE^hill_mat / (tmat50^hill_mat + PAGE^hill_mat)
 
     # Renal-function power term, reference 110 mL/min/1.73 m^2.
-    fegfr <- (CRCL / 110)^e_crcl_cl
+    fegfr <- (CRCL / 110)^cov_crcl_cl
 
     # --- 2. Individual PK parameters --------------------------------------
     # Allometric size on the 70 kg reference, per the supplement $PK block.
-    cl  <- exp(lcl  + etalcl)  * (WT / 70)^e_wt_cl_q  * fegfr * fmat
-    vc  <- exp(lvc  + etalvc)  * (WT / 70)^e_wt_vc_vp
-    q   <- exp(lq   + etalq)   * (WT / 70)^e_wt_cl_q
-    vp  <- exp(lvp)            * (WT / 70)^e_wt_vc_vp
+    cl  <- exp(lcl  + etalcl)  * (WT / 70)^cov_wt_cl_q  * fegfr * fmat
+    vc  <- exp(lvc  + etalvc)  * (WT / 70)^cov_wt_vc_vp
+    q   <- exp(lq   + etalq)   * (WT / 70)^cov_wt_cl_q
+    vp  <- exp(lvp)            * (WT / 70)^cov_wt_vc_vp
     ka  <- exp(lka  + etalka)
     ktr <- exp(lktr + etalktr)
 

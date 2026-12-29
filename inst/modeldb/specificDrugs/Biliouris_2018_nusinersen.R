@@ -170,8 +170,8 @@ Biliouris_2018_nusinersen <- function() {
 
     # ---- Body-weight scaling exponent on all rate constants ----
     # From simulation-file description ("scale exp -0.08"); rate constants
-    # are multiplied by (WT/2.8)^e_wt_k, e_wt_k = -0.08.
-    e_wt_k <- fixed(-0.08); label("Body-weight scaling exponent applied to all rate constants (unitless)")   # Description header: "scale exp -0.08"; $PK: `* 1/((WT/2.8)**0.08)`
+    # are multiplied by (WT/2.8)^cov_wt_k, cov_wt_k = -0.08.
+    cov_wt_k <- fixed(-0.08); label("Body-weight scaling exponent applied to all rate constants (unitless)")   # Description header: "scale exp -0.08"; $PK: `* 1/((WT/2.8)**0.08)`
 
     # ------------------------------------------------------------------
     # Inter-individual variability -- $OMEGA FIX block (variances on log
@@ -217,9 +217,9 @@ Biliouris_2018_nusinersen <- function() {
   model({
     # ---- Weight-scaling factors ----
     # Volumes:  V = TVV * (WT / 2.8)
-    # Rate consts: K = TVK * (WT / 2.8)^e_wt_k, with e_wt_k = -0.08.
+    # Rate consts: K = TVK * (WT / 2.8)^cov_wt_k, with cov_wt_k = -0.08.
     wt_ratio <- WT / 2.8
-    wt_kfac  <- wt_ratio^e_wt_k
+    wt_kfac  <- wt_ratio^cov_wt_k
 
     # ---- V_CSF: age-based physiological override (mL) ----
     # AGE < 0.25         -> 120

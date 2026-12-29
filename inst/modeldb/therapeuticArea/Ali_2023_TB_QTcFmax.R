@@ -36,7 +36,7 @@ Ali_2023_TB_QTcFmax <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters the intercept linearly as e_age_e0 * (AGE - 2.83), centred at 2.83 years (Ali 2023 Table 4 footnote equations). The cohort median at enrolment was 3.9 years (Table 1).",
+      notes = "Enters the intercept linearly as cov_age_e0 * (AGE - 2.83), centred at 2.83 years (Ali 2023 Table 4 footnote equations). The cohort median at enrolment was 3.9 years (Table 1).",
       source_name = "age"
     ),
     CONMED_CLOFAZIMINE = list(
@@ -102,9 +102,9 @@ Ali_2023_TB_QTcFmax <- function() {
     # Ali 2023 Table 4 (final model of the maximum absolute QTcF).
     e0 <- 380
     label("Typical QTcFmax at 2.83 years without clofazimine+moxifloxacin (ms)") # Table 4 'Typical QTcFmax, thetaTYP (ms)' = 380 (RSE 0.7%)
-    e_clofazimine_moxifloxacin_e0 <- 13.0
+    cov_clofazimine_moxifloxacin_e0 <- 13.0
     label("Additive increase in QTcFmax with clofazimine and moxifloxacin together (ms)") # Table 4 'Effect of taking both clofazimine and moxifloxacin on QTcFmax, thetaCFZ+MFX (ms)' = 13.0 (RSE 26.9%)
-    e_age_e0 <- 3.8
+    cov_age_e0 <- 3.8
     label("Additive effect of age on QTcFmax, per year from 2.83 years (ms/year)") # Table 4 'Effect of age on QTcFmax, thetaage (ms/yr)' = 3.8 (RSE 12.8%)
 
     # Variability is additive on the ms scale (Methods); Table 4 reports SDs.
@@ -125,8 +125,8 @@ Ali_2023_TB_QTcFmax <- function() {
     # literally would give 380 * 14 ms. The Results text ('CFZ+MFX was
     # significantly associated with a 13.0-ms increase in QTcFmax') makes
     # it an additive 13.0 ms increase gated by the indicator.
-    QTcF <- e0 + etae0 + e_clofazimine_moxifloxacin_e0 * cfz_mfx +
-      e_age_e0 * (AGE - age_ref)
+    QTcF <- e0 + etae0 + cov_clofazimine_moxifloxacin_e0 * cfz_mfx +
+      cov_age_e0 * (AGE - age_ref)
     QTcF ~ add(addSd)
   })
 }

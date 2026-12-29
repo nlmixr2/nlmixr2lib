@@ -72,15 +72,15 @@ collects them.
 | PK final | `lka` | log(1.29) 1/h | Table 2 |
 | PK final | `lcl` | log(1.24) L/h | Table 2 |
 | PK final | `lvc` | log(34.3) L | Table 2 (footnote equation prints 3.43, a typo) |
-| PK final | `e_age_cl` | -0.418 | Table 2, theta CL,age; reference 68 years |
-| PK final | `e_wt_cl` | 0.75 (fixed) | Table 2 footnote b; Eq. 2; reference 70 kg |
-| PK final | `e_crcl_cl` | 0.164 | Table 2; reference 100 mL/min |
-| PK final | `e_tbili_cl` | -0.072 | Table 2 (footnote equation prints -0.075); reference 0.6 mg/dL |
-| PK final | `e_wt_vc` | 1 (fixed) | Table 2 footnote b; Eq. 3 |
-| PK final | `e_sexf_vc` | 0.850 | Table 2, theta V,sex (female / male) |
-| PK final | `e_wt_ka` | 1.28 | Table 2; reference 70 kg |
-| PK final | `e_alb_ka` | 2.37 | Table 2; reference 4.0 g/dL |
-| PK final | `e_dose_1p25mg_fdepot`, `e_dose_5mg_fdepot`, `e_dose_10mg_fdepot` | 1.08, 0.867, 0.793 | Table 2 and footnote (F = 1 at 2.5 mg) |
+| PK final | `cov_age_cl` | -0.418 | Table 2, theta CL,age; reference 68 years |
+| PK final | `cov_wt_cl` | 0.75 (fixed) | Table 2 footnote b; Eq. 2; reference 70 kg |
+| PK final | `cov_crcl_cl` | 0.164 | Table 2; reference 100 mL/min |
+| PK final | `cov_tbili_cl` | -0.072 | Table 2 (footnote equation prints -0.075); reference 0.6 mg/dL |
+| PK final | `cov_wt_vc` | 1 (fixed) | Table 2 footnote b; Eq. 3 |
+| PK final | `cov_sexf_vc` | 0.850 | Table 2, theta V,sex (female / male) |
+| PK final | `cov_wt_ka` | 1.28 | Table 2; reference 70 kg |
+| PK final | `cov_alb_ka` | 2.37 | Table 2; reference 4.0 g/dL |
+| PK final | `cov_dose_1p25mg_fdepot`, `cov_dose_5mg_fdepot`, `cov_dose_10mg_fdepot` | 1.08, 0.867, 0.793 | Table 2 and footnote (F = 1 at 2.5 mg) |
 | PK final | `etalka`, `etalcl`, `etalvc` | 0.867, 0.061, 0.043 | ESM Table 3 run 10 (reproduce the Table 2 CVs 117%, 25.1%, 21.0%) |
 | PK final | `propSd`, `addSd` | 0.257, 7.27 ug/L | Table 2 |
 | PK/PD | `lka`, `lcl`, `lvc` | log(1.5), log(1.3), log(38.9) | Table 1 (PK base model) |
@@ -89,11 +89,11 @@ collects them.
 | PK/PD | `propSd`, `addSd` | 0.2602, 7.81 ug/L | Table 1 |
 | PK/PD | `lkin` | log(77.4) pg/mL/day | Table 3, TVkin |
 | PK/PD | `lrbase` | log(3140) pg/mL | Table 3, [NT-proBNP]baseline |
-| PK/PD | `e_rbase_kin` | 0.347 | Table 3, theta kin,NT-proBNP; Eq. 6 |
+| PK/PD | `cov_rbase_kin` | 0.347 | Table 3, theta kin,NT-proBNP; Eq. 6 |
 | PK/PD | `lkout_max` | log(0.157) 1/day | Table 3 |
 | PK/PD | `emax` | 0.95 (fixed) | Table 3 |
 | PK/PD | `lec50` | log(439) pg/mL | Table 3 |
-| PK/PD | `e_auc_kin` | 0.0176 L/h/mg | Table 3, ATRT; Eq. 6 |
+| PK/PD | `cov_auc_kin` | 0.0176 L/h/mg | Table 3, ATRT; Eq. 6 |
 | PK/PD | `etalkin`, `etalrbase` | 0.163, 0.953 | Table 3 |
 | PK/PD | `expSd_ntprobnp` | sqrt(0.145) = 0.38079 | Table 3, additive error variance on log NT-proBNP |
 | PK/PD | `d/dt(ntprobnp) = kin - kout * ntprobnp` | -- | Eq. 4 |

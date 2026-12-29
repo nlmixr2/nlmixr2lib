@@ -142,9 +142,9 @@ entry. Collected here for review.
 | `lkbm` (k2g) | 0.0039 /h, fixed | Suppl. Material 1, "Central to depot transfer rate constant (k2g /h)" |
 | `lkehc` (kg1) | 15 /h, fixed | Suppl. Material 1, "Depot to absorption transfer rate constant (kg1 /h)"; footnote "Fixed to a high number; transfer is near-instant" |
 | `lmtime` (MTIME) | 25.05 h | Suppl. Material 1, "Depot emptying time (h)" (RSE 13.0%) |
-| `e_wt_cl` | 0.75, fixed | Suppl. Material 1, "Weight on CL/F", "Weight on Q2/F", "Weight on Q3/F" |
-| `e_wt_vc` | 1, fixed | Suppl. Material 1, "Weight on V2/F", "Weight on V3/F", "Weight on V4/F" |
-| `e_dose_vc` | -0.50 | Suppl. Material 1, "Dose on V2/F" (RSE 5.18%) -- see Errata |
+| `cov_wt_cl` | 0.75, fixed | Suppl. Material 1, "Weight on CL/F", "Weight on Q2/F", "Weight on Q3/F" |
+| `cov_wt_vc` | 1, fixed | Suppl. Material 1, "Weight on V2/F", "Weight on V3/F", "Weight on V4/F" |
+| `cov_dose_vc` | -0.50 | Suppl. Material 1, "Dose on V2/F" (RSE 5.18%) -- see Errata |
 | IIV CL/F, V2/F, ka, k2g, ktr, MTT, F | 27, 25, 340, 82, 25, 110, 23 %CV | Suppl. Material 1, "IIV on ..." rows; footnote "reported as coefficient of variation (%)" |
 | `propSd` | 17% | Suppl. Material 1, "Residual error (%)" (RSE 1.88%) |
 
@@ -155,7 +155,7 @@ entry. Collected here for review.
 | `lp0` (P0) | 0.03 parasites/mL, fixed | Table 1, "Baseline parasitemia", footnote a |
 | `lemax` (kki) | 0.21 /h, fixed | Table 1, "Parasite killing rate", footnote a |
 | `lec50` (EC50,b,IBSM) | 7.60 ng/mL | Table 1 (RSE 10.2%) |
-| `e_spzch_ec50` (theta) | 0.83 | Table 1 footnote c: `EC50,b,SpzCh = EC50,b,IBSM x (1 - theta x SpzCh)`, RSE 0.4% |
+| `cov_spzch_ec50` (theta) | 0.83 | Table 1 footnote c: `EC50,b,SpzCh = EC50,b,IBSM x (1 - theta x SpzCh)`, RSE 0.4% |
 | `lec50_liver` (EC50,l) | 0.66 ng/mL | Table 1 (RSE 19.9%) |
 | `lkgrow` (kgr,b) | 0.064 /h, fixed | Table 1, footnote a |
 | `lkgrow_liver` (kgr,l) | 0.072 /h, fixed | Table 1, footnote b; Fig. 2 "kgr,l fixed to ln(30000)/(6x24) = 0.072 h^-1" |
@@ -650,7 +650,7 @@ volumes but never states the reference weight. The packaged models use 70 kg. Al
 simulations here use WT = 70 kg, so the choice does not affect any result shown.
 
 **Reference dose of the dose-on-V2/F term (maintainer decision).** The empirical
-power effect `V2/F = 2363 * (WT/70)^1 * DOSE^e_dose_vc` has no reported centering
+power effect `V2/F = 2363 * (WT/70)^1 * DOSE^cov_dose_vc` has no reported centering
 dose. The packaged model uses the **uncentred** dose in mg, i.e. an implicit
 reference dose of 1 mg, giving V2/F = 167 L at 200 mg. The alternative -- centring
 on a typical study dose, leaving V2/F = 2363 L -- implies a steady-state volume of

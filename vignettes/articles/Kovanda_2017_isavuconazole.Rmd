@@ -65,7 +65,7 @@ str(rxode2::rxode(readModelDb("Kovanda_2017_isavuconazole"))$population)
 | `lvc` | log(349.8 L) | Table 2, V/F, nonmucositis median |
 | `ltlag` | log(1.0 h) | Table 2, lag time, nonmucositis median |
 | `lfdepot` (F1) | log(0.998) | Table 2, F, nonmucositis median; Abstract |
-| `e_dis_mucositis_fdepot` | -0.01503 | Derived: F12 / F1 - 1 = 0.983 / 0.998 - 1; Table 2, F, mucositis median; Abstract |
+| `cov_dis_mucositis_fdepot` | -0.01503 | Derived: F12 / F1 - 1 = 0.983 / 0.998 - 1; Table 2, F, mucositis median; Abstract |
 | `etalka` | 0.191942 | Table 2, Ka CV 46% (nonmucositis), log(CV^2 + 1) |
 | `etalcl` | 0.199588 | Table 2, CL/F CV 47% (nonmucositis), log(CV^2 + 1) |
 | `etalvc` | 0.239332 | Table 2, V/F CV 52% (nonmucositis), log(CV^2 + 1) |

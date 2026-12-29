@@ -109,8 +109,8 @@ Wang_2019_methotrexate <- function() {
     lka <- fixed(log(1.69)); label("Absorption rate constant (1/h)") # Table 3 theta3 'Ka' = 1.69 FIX (unit printed 'h/L', a typo for 1/h)
     lfdepot <- fixed(log(0.704)); label("Oral bioavailability (fraction)") # Table 3 theta4 'F' = 0.704 FIX; final-model equation 'F = 0.704'
 
-    e_snp_slco1b1_rs2306283_hom_cl <- 0.805; label("Clearance multiplier for SLCO1B1 388G/G (unitless)") # Table 3 theta5 'RS2306283 on CL' = 0.805; equation 'RS230 = 1'
-    e_snp_slco1b1_rs2306283_het_cl <- 0.647; label("Clearance multiplier for SLCO1B1 388A/G (unitless)") # Table 3 theta6 'RS2306283 on CL' = 0.647; equation 'RS230 = 2'
+    cov_snp_slco1b1_rs2306283_hom_cl <- 0.805; label("Clearance multiplier for SLCO1B1 388G/G (unitless)") # Table 3 theta5 'RS2306283 on CL' = 0.805; equation 'RS230 = 1'
+    cov_snp_slco1b1_rs2306283_het_cl <- 0.647; label("Clearance multiplier for SLCO1B1 388A/G (unitless)") # Table 3 theta6 'RS2306283 on CL' = 0.647; equation 'RS230 = 2'
 
     etalcl ~ fixed(0.167) # Table 3 'omega CL' = 0.167 FIX, NONMEM OMEGA variance; omega V, Ka, F are 0 FIX and omitted
 
@@ -125,8 +125,8 @@ Wang_2019_methotrexate <- function() {
     # reproduced by the base-model CL/F (5.98 L/h) and the Discussion's
     # quoted genotype reductions; see the vignette Errata.
     cl <- exp(lcl + etalcl) *
-      e_snp_slco1b1_rs2306283_hom_cl^SNP_SLCO1B1_RS2306283_HOM *
-      e_snp_slco1b1_rs2306283_het_cl^SNP_SLCO1B1_RS2306283_HET
+      cov_snp_slco1b1_rs2306283_hom_cl^SNP_SLCO1B1_RS2306283_HOM *
+      cov_snp_slco1b1_rs2306283_het_cl^SNP_SLCO1B1_RS2306283_HET
     vc <- exp(lvc)
     ka <- exp(lka)
     fdepot <- exp(lfdepot)

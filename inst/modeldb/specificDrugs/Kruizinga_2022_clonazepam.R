@@ -133,8 +133,8 @@ Kruizinga_2022_clonazepam <- function() {
     lq <- log(61.37); label("Intercompartmental clearance at 70 kg (L/h)") # Table 2 'theta Q' = 61.37 (RSE 18.3%)
     lvp <- log(130.6); label("Peripheral volume of distribution at 70 kg (L)") # Table 2 'theta VD peripheral' = 130.6 (RSE 9.9%)
     lfdepot <- fixed(log(1)); label("Relative bioavailability of the oral solution (fraction)") # Methods 2.4: no bioavailability could be estimated from oral-only data; only IIV on F plasma
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL and Q (unitless)") # Methods 2.4 and Table 2 footnote: (WGT/70)^0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of weight on Vc and Vp (unitless)") # Methods 2.4 and Table 2 footnote: (WGT/70)^1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL and Q (unitless)") # Methods 2.4 and Table 2 footnote: (WGT/70)^0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of weight on Vc and Vp (unitless)") # Methods 2.4 and Table 2 footnote: (WGT/70)^1
 
     # Saliva kinetics (Kruizinga 2022 Table 2 and Equations 1-3)
     lfcontam_saliva <- log(0.033e-3); label("Fraction of the dose deposited in the saliva contamination compartment (fraction)") # Table 2 'theta F saliva' = 0.033 per mille (RSE 14.5%)
@@ -160,10 +160,10 @@ Kruizinga_2022_clonazepam <- function() {
     ka_fastabs <- exp(lka_fastabs)
     ka <- ka_slow * (1 - MIX_FAST_ABS) + ka_fastabs * MIX_FAST_ABS
 
-    cl <- exp(lcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
     fdepot <- exp(lfdepot + etalfdepot)
 
     fcontam_saliva <- exp(lfcontam_saliva + etalfcontam_saliva)

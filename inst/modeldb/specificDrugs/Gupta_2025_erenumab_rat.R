@@ -162,9 +162,9 @@ Gupta_2025_erenumab_rat <- function() {
     lka <- log(0.91); label("Absorption rate constant for monomeric erenumab (1/day)") # Table 1 'Ka, day-1 0.91 (7.94)'
     lcl <- log(1.83); label("Apparent clearance CL/F for monomeric erenumab, ADA-negative (mL/day)") # Table 1 'Base CL/F, mL/day 1.83 (3.82)'
     lvc <- log(32.6); label("Apparent volume of distribution Vd/F (mL)") # Table 1 'Base Vd/F, mL 32.6 (3.74)'
-    e_aggregate_cl <- 2.40; label("Multiplicative effect of erenumab aggregates on CL/F (unitless)") # Table 1 'theta aggregation, CL 2.40 (5.60)'
-    e_aggregate_ka <- 0.12; label("Multiplicative effect of erenumab aggregates on ka (unitless)") # Table 1 'theta aggregation, Ka 0.12 (13.6)'
-    e_ada_cl <- 0.37; label("Exponent of the ADA S/N effect on CL/F (unitless)") # Table 1 'theta ADA Exponent in ADA effect on CL/F 0.37 (3.27)'
+    cov_aggregate_cl <- 2.40; label("Multiplicative effect of erenumab aggregates on CL/F (unitless)") # Table 1 'theta aggregation, CL 2.40 (5.60)'
+    cov_aggregate_ka <- 0.12; label("Multiplicative effect of erenumab aggregates on ka (unitless)") # Table 1 'theta aggregation, Ka 0.12 (13.6)'
+    cov_ada_cl <- 0.37; label("Exponent of the ADA S/N effect on CL/F (unitless)") # Table 1 'theta ADA Exponent in ADA effect on CL/F 0.37 (3.27)'
     sn_cutoff <- fixed(2); label("ADA-positivity S/N cut-off, Study 1 (unitless)") # Section 2.1 'S/N ratio of greater than 2 ... for Study 1'; Equation 4 SNcutoff
     sn_cutoff_s2 <- fixed(1.5); label("ADA-positivity S/N cut-off, Study 2 (unitless)") # Section 2.1 '... and 1.5 ... for Study 2'; Equation 4 SNcutoff
 
@@ -246,8 +246,8 @@ Gupta_2025_erenumab_rat <- function() {
 
     # 2. Individual erenumab PK parameters (Equations 1 and 3). Vd/F IIV is
     #    study-specific.
-    ka <- exp(lka + iov_ka) * e_aggregate_ka^FORM_ERENUMAB_AGGREGATE
-    cl_base <- exp(lcl + etalcl) * e_aggregate_cl^FORM_ERENUMAB_AGGREGATE
+    ka <- exp(lka + iov_ka) * cov_aggregate_ka^FORM_ERENUMAB_AGGREGATE
+    cl_base <- exp(lcl + etalcl) * cov_aggregate_cl^FORM_ERENUMAB_AGGREGATE
     vc <- exp(lvc + etalvc * (1 - STUDY_ERENUMAB_S2) + etalvc_s2 * STUDY_ERENUMAB_S2)
 
     # 3. Individual immune-model parameters.
@@ -267,7 +267,7 @@ Gupta_2025_erenumab_rat <- function() {
     #    The model-predicted S/N closes the PK / ADA loop of Figure 2.
     sn_cut <- sn_cutoff * (1 - STUDY_ERENUMAB_S2) + sn_cutoff_s2 * STUDY_ERENUMAB_S2
     ada_fac <- 1
-    if (ada_sn > sn_cut) ada_fac <- (ada_sn / sn_cut)^e_ada_cl
+    if (ada_sn > sn_cut) ada_fac <- (ada_sn / sn_cut)^cov_ada_cl
     cl <- cl_base * ada_fac
     kel <- cl / vc
 

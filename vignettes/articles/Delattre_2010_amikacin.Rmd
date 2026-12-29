@@ -76,14 +76,14 @@ column.
 | `lvc` (V1)                                        | log(19.2)         | Table 2 row "V1"; final model |
 | `lvp` (V2)                                        | log(9.38)         | Table 2 row "V2"; final model |
 | `lq`  (Q)                                         | log(4.38)         | Table 2 row "Q"; final model |
-| `e_crcl_cl` (theta_CL-CLCR)                       | 1.42              | Table 2 row "theta_CL-CLCR"; final model |
+| `cov_crcl_cl` (theta_CL-CLCR)                       | 1.42              | Table 2 row "theta_CL-CLCR"; final model |
 | `etalcl ~ 0.30045`                                | log(0.592^2 + 1)  | Table 2 row "CL (CV)" final model = 59.2% |
 | `etalvc ~ 0.14226`                                | log(0.391^2 + 1)  | Table 2 row "V1 (CV)" final model = 39.1% |
 | `etalvp ~ 0.17403`                                | log(0.436^2 + 1)  | Table 2 row "V2 (CV)" final model = 43.6% |
 | `etalq  ~ 0.02751`                                | log(0.167^2 + 1)  | Table 2 row "Q (CV)"  final model = 16.7% |
 | `propSd <- 0.268`                                 | 0.268             | Table 2 row "Proportional error (CV)" |
 | `addSd  <- 1.03`                                  | 1.03 mg/L         | Table 2 row "Additive error (SD)" |
-| `cl <- (exp(lcl) + e_crcl_cl * (CRCL / 55.5)) * exp(etalcl)` | n/a | Methods Eq. [5] linear covariate model with median-normalized CRCL (maintainer-resolved interpretation; see Assumptions) |
+| `cl <- (exp(lcl) + cov_crcl_cl * (CRCL / 55.5)) * exp(etalcl)` | n/a | Methods Eq. [5] linear covariate model with median-normalized CRCL (maintainer-resolved interpretation; see Assumptions) |
 | `d/dt(central) ... d/dt(peripheral1)`             | n/a               | Methods page 753 ("two-compartment model with first-order elimination"); Table 2 parameterization (V1, V2, Q, CL) |
 | `Cc ~ add(addSd) + prop(propSd)`                  | n/a               | Methods Eq. [4] combined error model |
 
@@ -369,7 +369,7 @@ are possible:
   `CRCL`, with the raw / non-BSA-normalized status documented in the
   per-model `covariateData[[CRCL]]$units` and `notes` fields. Reference
   value 55.5 mL/min (population median) is paper-derived; do NOT compare
-  the magnitude of `e_crcl_cl = 1.42 L/h` against the BSA-normalized
+  the magnitude of `cov_crcl_cl = 1.42 L/h` against the BSA-normalized
   reference values listed in the canonical entry (80, 90, or 100
   mL/min/1.73 m^2) -- the units differ.
 

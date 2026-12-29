@@ -184,9 +184,9 @@ Rossouw_2026_pyrazinamide <- function() {
     lfdepot <- fixed(log(1))
     label("Oral bioavailability (unitless)") # Table 3 bioavailability = 1 fixed; control stream THETA(4) = 1 FIX
 
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on clearance (unitless)") # Methods 'fixed allometric exponents (0.75 for clearances and 1 for volumes)'; control stream ALLMCL_FFM
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on volume (unitless)") # Methods; control stream ALLMV_FFM
 
     # Table 3 percentages are sqrt(exp(omega^2) - 1) of the control stream
@@ -218,8 +218,8 @@ Rossouw_2026_pyrazinamide <- function() {
     iov_ka <- oc1 * etaiov_ka_1 + oc2 * etaiov_ka_2
     iov_mtt <- oc1 * etaiov_mtt_1 + oc2 * etaiov_mtt_2
 
-    cl <- exp(lcl + etalcl) * (FFM / 45)^e_ffm_cl
-    vc <- exp(lvc) * (FFM / 45)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 45)^cov_ffm_cl
+    vc <- exp(lvc) * (FFM / 45)^cov_ffm_vc
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)

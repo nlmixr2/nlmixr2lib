@@ -181,17 +181,17 @@ Chigutsa_2025_tirzepatide <- function() {
     lfdepot <- fixed(log(0.8))
     label("Log of subcutaneous bioavailability (fraction)")                     # Schneck 2024 Table 3: bioavailability 0.8 fixed
 
-    e_wt_cl <- fixed(0.8)
+    cov_wt_cl <- fixed(0.8)
     label("Allometric exponent on the body-size descriptor for CL and Q (unitless)")   # Schneck 2024 Table 3 (0.8 fixed); Suppl S1 CLWT = AVLC**0.8
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on the body-size descriptor for Vc and Vp (unitless)")  # Schneck 2024 Table 3 (1 fixed); Suppl S1 VDWT = AVLV
     # The fat-mass fractions come from the upstream PK model, NOT from the
     # stale constants hard-coded in Chigutsa 2025 Supplementary Material S1
     # (FATCL = 0.711, FATVD = 0.417). Three independent lines of evidence
     # give 1 and 0.482 instead; see the vignette Errata for the full audit.
-    e_fatfrac_cl <- fixed(1)
+    cov_fatfrac_cl <- fixed(1)
     label("Fraction of fat mass entering the body-size descriptor for CL and Q (unitless)") # Schneck 2024 Table 3 reports no fat fraction on CL (fixed to 1) and states the estimate "approached a value of 1"; Chigutsa 2025 Methods: "CL best correlated with total body weight (fat-free mass plus fat mass)"
-    e_fatfrac_vc <- fixed(0.482)
+    cov_fatfrac_vc <- fixed(0.482)
     label("Fraction of fat mass entering the body-size descriptor for Vc and Vp (unitless)") # Schneck 2024 Table 3: "Fraction of fat mass with effect on volume of distribution 0.482 (0.447, 0.524)"; Chigutsa 2025 Methods rounds it to "48%"
 
     # ================================================================
@@ -229,21 +229,21 @@ Chigutsa_2025_tirzepatide <- function() {
     # Covariate effects -- all fractional, applied as (1 + theta * IND),
     # matching TVE0 = THETA(1)*(1+THETA(8)*FEMALE)*(1+THETA(15)*ASIAN)
     # and the analogous lines in Supplementary Material S1.
-    e_sexf_rbase_ffm <- -0.312
+    cov_sexf_rbase_ffm <- -0.312
     label("Fractional change in baseline fat-free mass in females relative to males (unitless)")      # Chigutsa 2025 Table 1: -0.312 (1.55% RSE)
-    e_sexf_rbase_fat <- 0.0539
+    cov_sexf_rbase_fat <- 0.0539
     label("Fractional change in baseline fat mass in females relative to males (unitless)")           # Chigutsa 2025 Table 1: 0.0539 (35.8% RSE)
-    e_sexf_imax_ffm <- 1.78
+    cov_sexf_imax_ffm <- 1.78
     label("Fractional change in Imax for fat-free mass in females relative to males (unitless)")      # Chigutsa 2025 Table 1: 1.78 (18.88% RSE)
-    e_sexf_imax_fat <- 0.809
+    cov_sexf_imax_fat <- 0.809
     label("Fractional change in Imax for fat mass in females relative to males (unitless)")           # Chigutsa 2025 Table 1: 0.809 (24.1% RSE)
-    e_sexf_ic50_ffm <- 1.14
+    cov_sexf_ic50_ffm <- 1.14
     label("Fractional change in IC50 for fat-free mass in females relative to males (unitless)")      # Chigutsa 2025 Table 1: 1.14 (18.9% RSE)
-    e_sexf_ic50_fat <- 2.05
+    cov_sexf_ic50_fat <- 2.05
     label("Fractional change in IC50 for fat mass in females relative to males (unitless)")           # Chigutsa 2025 Table 1: 2.05 (24.1% RSE)
-    e_asian_rbase_ffm <- -0.110
+    cov_asian_rbase_ffm <- -0.110
     label("Fractional change in baseline fat-free mass in Asians relative to non-Asians (unitless)")  # Chigutsa 2025 Table 1: -0.110 (8.37% RSE)
-    e_asian_rbase_fat <- -0.254
+    cov_asian_rbase_fat <- -0.254
     label("Fractional change in baseline fat mass in Asians relative to non-Asians (unitless)")       # Chigutsa 2025 Table 1: -0.254 (7.91% RSE)
 
     # ================================================================
@@ -319,14 +319,14 @@ Chigutsa_2025_tirzepatide <- function() {
     #   TVFIC50 = THETA(11)*(1+THETA(14)*FEMALE)
     # with the log-normal random effect applied after the covariates.
     rbase_ffm <- exp(lrbase_ffm + etalrbase_ffm) *
-      (1 + e_sexf_rbase_ffm * SEXF) * (1 + e_asian_rbase_ffm * RACE_ASIAN)
+      (1 + cov_sexf_rbase_ffm * SEXF) * (1 + cov_asian_rbase_ffm * RACE_ASIAN)
     rbase_fat <- exp(lrbase_fat + etalrbase_fat) *
-      (1 + e_sexf_rbase_fat * SEXF) * (1 + e_asian_rbase_fat * RACE_ASIAN)
+      (1 + cov_sexf_rbase_fat * SEXF) * (1 + cov_asian_rbase_fat * RACE_ASIAN)
 
-    imax_ffm <- exp(limax_ffm + etalimax_ffm) * (1 + e_sexf_imax_ffm * SEXF)
-    imax_fat <- exp(limax_fat + etalimax_fat) * (1 + e_sexf_imax_fat * SEXF)
-    ic50_ffm <- exp(lic50_ffm + etalic50_ffm) * (1 + e_sexf_ic50_ffm * SEXF)
-    ic50_fat <- exp(lic50_fat + etalic50_fat) * (1 + e_sexf_ic50_fat * SEXF)
+    imax_ffm <- exp(limax_ffm + etalimax_ffm) * (1 + cov_sexf_imax_ffm * SEXF)
+    imax_fat <- exp(limax_fat + etalimax_fat) * (1 + cov_sexf_imax_fat * SEXF)
+    ic50_ffm <- exp(lic50_ffm + etalic50_ffm) * (1 + cov_sexf_ic50_ffm * SEXF)
+    ic50_fat <- exp(lic50_fat + etalic50_fat) * (1 + cov_sexf_ic50_fat * SEXF)
 
     kout <- exp(lkout + etalkout)
 
@@ -343,10 +343,10 @@ Chigutsa_2025_tirzepatide <- function() {
     # FFMV / FATV were the time-varying body-composition columns; here the
     # model's own ODE states supply them, so weight reduction feeds back
     # on clearance and volume as treatment proceeds.
-    avlc <- (ffm + fat * e_fatfrac_cl) / 70
-    avlv <- (ffm + fat * e_fatfrac_vc) / 70
-    clwt <- avlc^e_wt_cl
-    vdwt <- avlv^e_wt_vc
+    avlc <- (ffm + fat * cov_fatfrac_cl) / 70
+    avlv <- (ffm + fat * cov_fatfrac_vc) / 70
+    clwt <- avlc^cov_wt_cl
+    vdwt <- avlv^cov_wt_vc
 
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) * clwt

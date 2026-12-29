@@ -3,10 +3,10 @@ names:
 type: log-transformed-pk
 role: Log of the asymptote (1 / time) that the oral absorption rate constant approaches
   as the post-dose fasting time `DUR_POSTDOSE_FAST` grows, in `ka = ((ka - ka_postdosefast_inf)
-  * exp(-e_postdosefast_ka * (DUR_POSTDOSE_FAST - Tref)) + ka_postdosefast_inf) *
+  * exp(-cov_postdosefast_ka * (DUR_POSTDOSE_FAST - Tref)) + ka_postdosefast_inf) *
   exp(etalka)`, where the ordinary `lka` is the value at the reference fasting time
   `Tref`. The bare form `ka_postdosefast_inf` is used inside `model()`. The companion
-  rate `e_postdosefast_ka` (1 / min) follows the `e_<covariate>_<parameter>` covariate-effect
+  rate `cov_postdosefast_ka` (1 / min) follows the `cov_<covariate>_<parameter>` covariate-effect
   family.
 example_models: Overgaard_2021_semaglutide.R
 notes: Ratified by the maintainers 2026-12-07 with the Overgaard 2021 extraction (PMC8505367).

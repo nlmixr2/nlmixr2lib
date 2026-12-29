@@ -73,8 +73,8 @@ one place.
 | `lvc` (Vc/F) | 251 L | Table 2 (RSE 9.0%) |
 | `lvp` (Vp1/F) | 309 L | Table 2 (RSE 4.7%) |
 | `lvp2` (Vp2/F) | 224 L | Table 2 (RSE 7.5%) |
-| `e_wt_cl_q` | 0.542 | Table 2, effect of body weight on CL/F, Q1/F, Q2/F |
-| `e_wt_vc_vp` | 0.844 | Table 2, effect of body weight on Vc/F, Vp1/F, Vp2/F |
+| `cov_wt_cl_q` | 0.542 | Table 2, effect of body weight on CL/F, Q1/F, Q2/F |
+| `cov_wt_vc_vp` | 0.844 | Table 2, effect of body weight on Vc/F, Vp1/F, Vp2/F |
 | `logitffo` (F1) | 0.625 | Table 2; F2 = 1 - F1 (Figure 2) |
 | `lka` (Ka) | 0.917 1/h | Table 2 (RSE 11.3%) |
 | `ltlag` (ALAG1) | 0.233 h | Table 2 (RSE 12.7%) |

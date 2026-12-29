@@ -34,7 +34,7 @@ Sherer_2012_AAA <- function() {
       units = "mm",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject; the value is the screening ultrasound diameter (men's HIMS cohort: 30-49 mm small AAA inclusion criterion). Enters the typical-value regressions as the proportional term AAA_DIAM / 32.7, where 32.7 mm is the cohort median baseline diameter (Sherer 2012 Table 1). The same column also seeds the ODE state at t = 0 indirectly via beta0 = e_aaadiam_b0 * (AAA_DIAM / 32.7) + etabeta0.",
+      notes = "Time-fixed per subject; the value is the screening ultrasound diameter (men's HIMS cohort: 30-49 mm small AAA inclusion criterion). Enters the typical-value regressions as the proportional term AAA_DIAM / 32.7, where 32.7 mm is the cohort median baseline diameter (Sherer 2012 Table 1). The same column also seeds the ODE state at t = 0 indirectly via beta0 = cov_aaadiam_b0 * (AAA_DIAM / 32.7) + etabeta0.",
       source_name = "Y(0)"
     ),
     DDIMER = list(
@@ -93,38 +93,38 @@ Sherer_2012_AAA <- function() {
     # ============================================================
 
     # ---------------- Beta0 (baseline AAA size, mm) ----------------
-    # Equation (Sherer 2012 page 2): beta_bar_0 = e_aaadiam_b0 * (Y(0) / median(Y(0)))
+    # Equation (Sherer 2012 page 2): beta_bar_0 = cov_aaadiam_b0 * (Y(0) / median(Y(0)))
     # The slope is reported in Results as "10.0 mm per 10 mm
     # increase" (95% CrI 9.95-10.01 mm), i.e. a proportional
     # coefficient of approximately 1.0 between observed baseline
     # diameter and beta0. The Table 3 value of 32.6 mm equals the
     # value of beta_bar_0 evaluated at Y(0) = median(Y(0)) = 32.7
     # mm.
-    e_aaadiam_b0 <- 32.6  ; label("Baseline AAA size parameter at median Y(0) = 32.7 mm (mm)")  # Table 3 row 1 (median 32.6, 95% CrI 32.5-32.7)
+    cov_aaadiam_b0 <- 32.6  ; label("Baseline AAA size parameter at median Y(0) = 32.7 mm (mm)")  # Table 3 row 1 (median 32.6, 95% CrI 32.5-32.7)
 
     # ---------------- Beta1 (baseline growth rate, mm/year) --------
     # Equation: beta_bar_1 = b1_int
-    #                       + e_aaadiam_b1 * (Y(0) / median(Y(0)))
-    #                       + e_ddimer_b1  * (log10(C) / median(log10(C)))
+    #                       + cov_aaadiam_b1 * (Y(0) / median(Y(0)))
+    #                       + cov_ddimer_b1  * (log10(C) / median(log10(C)))
     # Population baseline growth rate at median covariates is
-    # b1_int + e_aaadiam_b1 + e_ddimer_b1 = -1.61 + 2.03 + 0.90
+    # b1_int + cov_aaadiam_b1 + cov_ddimer_b1 = -1.61 + 2.03 + 0.90
     # = 1.32 mm/year (matches Sherer 2012 Discussion p. 4: "a
     # relatively low baseline growth rate to the measurement
     # variability ratio (1.32 mm/year vs. 0.97 mm)").
     b1_int        <- -1.61 ; label("Beta1 offset from covariate effects (mm/year)")                       # Table 3 row 2 (median -1.61, 95% CrI -3.08, -0.30)
-    e_aaadiam_b1  <-  2.03 ; label("Beta1 effect of (Y(0)/median Y(0)) (mm/year)")                        # Table 3 row 3 (median 2.03, 95% CrI 0.87, 3.40)
-    e_ddimer_b1   <-  0.90 ; label("Beta1 effect of (log10 D-dimer / median log10 D-dimer) (mm/year)")    # Table 3 row 4 (median 0.90, 95% CrI 0.11, 1.64)
+    cov_aaadiam_b1  <-  2.03 ; label("Beta1 effect of (Y(0)/median Y(0)) (mm/year)")                        # Table 3 row 3 (median 2.03, 95% CrI 0.87, 3.40)
+    cov_ddimer_b1   <-  0.90 ; label("Beta1 effect of (log10 D-dimer / median log10 D-dimer) (mm/year)")    # Table 3 row 4 (median 0.90, 95% CrI 0.11, 1.64)
 
     # ---------------- Beta2 (first derivative of growth rate
     # with size, 1/year) -------------------------------------------
     # Equation: beta_bar_2 = b2_int
-    #                       + e_aaadiam_b2 * (Y(0) / median(Y(0)))
-    #                       + e_ddimer_b2  * (log10(C) / median(log10(C)))
-    #                       + e_diab_b2    * Diabetes
+    #                       + cov_aaadiam_b2 * (Y(0) / median(Y(0)))
+    #                       + cov_ddimer_b2  * (log10(C) / median(log10(C)))
+    #                       + cov_diab_b2    * Diabetes
     b2_int        <- -1.05 ; label("Beta2 offset from covariate effects (1/year)")                        # Table 3 row 5 (median -1.05, 95% CrI -1.52, -0.53)
-    e_aaadiam_b2  <-  0.59 ; label("Beta2 effect of (Y(0)/median Y(0)) (1/year)")                         # Table 3 row 6 (median 0.59, 95% CrI 0.11, 1.03)
-    e_ddimer_b2   <-  0.37 ; label("Beta2 effect of (log10 D-dimer / median log10 D-dimer) (1/year)")     # Table 3 row 7 (median 0.37, 95% CrI 0.13, 0.62)
-    e_diab_b2     <- -0.32 ; label("Beta2 effect for diabetes (DIS_DIAB = 1) (1/year)")                       # Table 3 row 8 (median -0.32, 95% CrI -0.45, -0.18)
+    cov_aaadiam_b2  <-  0.59 ; label("Beta2 effect of (Y(0)/median Y(0)) (1/year)")                         # Table 3 row 6 (median 0.59, 95% CrI 0.11, 1.03)
+    cov_ddimer_b2   <-  0.37 ; label("Beta2 effect of (log10 D-dimer / median log10 D-dimer) (1/year)")     # Table 3 row 7 (median 0.37, 95% CrI 0.13, 0.62)
+    cov_diab_b2     <- -0.32 ; label("Beta2 effect for diabetes (DIS_DIAB = 1) (1/year)")                       # Table 3 row 8 (median -0.32, 95% CrI -0.45, -0.18)
 
     # ---------------- Random effects ------------------------------
     # MVN(0, Sigma) on the additive deviations of (beta0, beta1,
@@ -132,7 +132,7 @@ Sherer_2012_AAA <- function() {
     # "multivariate normal distribution ... covariance matrix").
     # The etas are named to pair with the ini() anchor for each
     # individual-level parameter so checkModelConventions() can
-    # match them: etae_aaadiam_b0 sits next to e_aaadiam_b0 (the
+    # match them: etacov_aaadiam_b0 sits next to cov_aaadiam_b0 (the
     # purely-proportional regression slope for beta0), etab1_int
     # next to b1_int, etab2_int next to b2_int. Inside model() each
     # eta is added at the end of the typical-value regression so
@@ -142,7 +142,7 @@ Sherer_2012_AAA <- function() {
     # cov(beta0,beta1), var(beta1); cov(beta0,beta2),
     # cov(beta1,beta2), var(beta2). Values from Sherer 2012
     # Table 3 'Parameter covariance matrix' rows.
-    etae_aaadiam_b0 + etab1_int + etab2_int ~ c(
+    etacov_aaadiam_b0 + etab1_int + etab2_int ~ c(
       0.19,
       0.30,  1.11,
      -0.06, -0.15,  0.10
@@ -166,13 +166,13 @@ Sherer_2012_AAA <- function() {
     ddimer_norm  <- log10(DDIMER) / ref_log10_ddimer
 
     # ----- Subject-specific structural parameters. The random
-    # deviation (etae_aaadiam_b0, etab1_int, etab2_int) is added at
+    # deviation (etacov_aaadiam_b0, etab1_int, etab2_int) is added at
     # the end of each typical-value regression so the eta attaches
     # to the full beta_i, not to the single ini() anchor parameter
     # whose name it shares for convention-pairing purposes.
-    beta0 <- e_aaadiam_b0 * aaadiam_norm + etae_aaadiam_b0
-    beta1 <- b1_int + e_aaadiam_b1 * aaadiam_norm + e_ddimer_b1 * ddimer_norm + etab1_int
-    beta2 <- b2_int + e_aaadiam_b2 * aaadiam_norm + e_ddimer_b2 * ddimer_norm + e_diab_b2 * DIS_DIAB + etab2_int
+    beta0 <- cov_aaadiam_b0 * aaadiam_norm + etacov_aaadiam_b0
+    beta1 <- b1_int + cov_aaadiam_b1 * aaadiam_norm + cov_ddimer_b1 * ddimer_norm + etab1_int
+    beta2 <- b2_int + cov_aaadiam_b2 * aaadiam_norm + cov_ddimer_b2 * ddimer_norm + cov_diab_b2 * DIS_DIAB + etab2_int
 
     # ----- AAA growth ODE (Sherer 2012 Methods page 7,
     # 'First derivative of AAA growth rate with size is constant').

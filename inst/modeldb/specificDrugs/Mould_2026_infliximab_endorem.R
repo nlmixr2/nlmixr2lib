@@ -69,12 +69,12 @@ Mould_2026_infliximab_endorem <- function() {
     # parameters'. Logistic regression in R 3.6.3 on the individual initial
     # clearance; no omega or sigma is estimated.
     logit_ref <- 1.70; label("Logit of mucosal healing at zero initial clearance (unitless)") # Supplementary Table 1 '(Intercept)' 1.70 (SE 0.654)
-    e_cl_indiv_logit <- -6.75; label("Log-odds of mucosal healing per L/day of individual initial infliximab clearance (day/L)") # Supplementary Table 1 'CL' -6.75 (SE 1.99), P = 0.000697
+    cov_cl_indiv_logit <- -6.75; label("Log-odds of mucosal healing per L/day of individual initial infliximab clearance (day/L)") # Supplementary Table 1 'CL' -6.75 (SE 1.99), P = 0.000697
 
     addSd_prob_endorem <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
   model({
-    logit_endorem <- logit_ref + e_cl_indiv_logit * CL_INDIV
+    logit_endorem <- logit_ref + cov_cl_indiv_logit * CL_INDIV
     prob_endorem <- expit(logit_endorem)
     prob_endorem ~ add(addSd_prob_endorem)
   })

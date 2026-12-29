@@ -57,7 +57,7 @@ collects them.
 | `lvc` (Vc/F) | 189 L | Table 2 'Vc/F' |
 | `lvp` (Vp/F) | 1573 L | Table 2 'Vp/F' |
 | `lq` (Q/F) | 12.7 L/h | Table 2 'Q/F' |
-| `e_dose_cl` | -0.55 | Table 2 'Dose on CL/F' = 0.55; footnote c prints the exponent as -0.55 |
+| `cov_dose_cl` | -0.55 | Table 2 'Dose on CL/F' = 0.55; footnote c prints the exponent as -0.55 |
 | `lkgrow` (G) | 0.06 1/h, fixed | Table 3 'G' (= Table S6) |
 | `lemax` (D) | 0.20 1/h | Table 3 'D' |
 | `lec50` (EC50) | 6.19 ng/mL | Table 3 'EC50' |

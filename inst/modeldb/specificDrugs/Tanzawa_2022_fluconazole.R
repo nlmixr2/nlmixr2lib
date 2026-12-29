@@ -109,14 +109,14 @@ Tanzawa_2022_fluconazole <- function() {
     # Allometric exponents, fixed by design (Methods: 'CL was scaled using
     # allometric weight (WT^0.75) and V was scaled using weight (WT^1.0) as a
     # default structure model').
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL (unitless)") # Methods, PK analysis
-    e_wt_vc <- fixed(1.0); label("Allometric exponent of weight on V (unitless)") # Methods, PK analysis
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL (unitless)") # Methods, PK analysis
+    cov_wt_vc <- fixed(1.0); label("Allometric exponent of weight on V (unitless)") # Methods, PK analysis
 
     # Covariate power exponents on CL (Table 3 final model; Table 3 footnote a:
     # CL = theta_CL * (PMA/29)^theta_PMA * (SCr/0.64)^theta_SCr * (ALP/958)^theta_ALP).
-    e_page_cl <- 1.52; label("Power exponent of postmenstrual age on CL (unitless)") # Table 3 theta_PMA = 1.52 (bootstrap median 1.53)
-    e_creat_cl <- -0.17; label("Power exponent of serum creatinine on CL (unitless)") # Table 3 theta_SCr = -0.17 (bootstrap 95% CI -0.31 to -0.08)
-    e_alp_cl <- 0.10; label("Power exponent of alkaline phosphatase on CL (unitless)") # Table 3 theta_ALP = 0.10 (bootstrap median 0.10)
+    cov_page_cl <- 1.52; label("Power exponent of postmenstrual age on CL (unitless)") # Table 3 theta_PMA = 1.52 (bootstrap median 1.53)
+    cov_creat_cl <- -0.17; label("Power exponent of serum creatinine on CL (unitless)") # Table 3 theta_SCr = -0.17 (bootstrap 95% CI -0.31 to -0.08)
+    cov_alp_cl <- 0.10; label("Power exponent of alkaline phosphatase on CL (unitless)") # Table 3 theta_ALP = 0.10 (bootstrap median 0.10)
 
     # IIV (exponential). Table 3 reports CV% only; omega^2 = log(1 + CV^2).
     # No IIV on kc (Results: removed because its shrinkage was 0.9).
@@ -137,8 +137,8 @@ Tanzawa_2022_fluconazole <- function() {
 
     # Individual parameters: CL in L/h and V in L after allometric weight scaling
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * WT^e_wt_cl * page_ratio^e_page_cl * creat_ratio^e_creat_cl * alp_ratio^e_alp_cl
-    vc <- exp(lvc + etalvc) * WT^e_wt_vc
+    cl <- exp(lcl + etalcl) * WT^cov_wt_cl * page_ratio^cov_page_cl * creat_ratio^cov_creat_cl * alp_ratio^cov_alp_cl
+    vc <- exp(lvc + etalvc) * WT^cov_wt_vc
 
     kel <- cl / vc
 

@@ -136,18 +136,18 @@ S2; ODE structure is from Ide 2020 supplement 7 NONMEM control stream.
 | `lkm` (KM, μg/mL)                    | log(298)                    | Table 2, "KM, μg/mL = 298" |
 | `lrmax` (RMAX, μg/mL)                | log(832)                    | Table 2, "RMAX, μg/mL = 832" |
 | `lkirrev` (KINT_REF, /day/(μg/mL))     | log(0.207e-3)               | Table 2, "KINT, 10⁻³/day/μg/mL = 0.207"; reference includes Ld coadministration |
-| `e_wt_cl`, `e_wt_vc`, `e_wt_q`, `e_wt_vp` | 1.33, 0.348, 0.75 (FIXED), 0.623 | Table 2, CLWT / VCWT / QWT / VPWT |
-| `e_age_cl`, `e_crcl_cl`, `e_ldh_cl`, `e_alb_cl` | 0.179, 0.121, 0.0816, -0.346 | Table 2, CLAGE / CLeGFR / CLLDH / CLALB |
-| `e_combo_len_dex_cl`                      | log(0.74)                   | Table 2, CLLd = 0.74; encoded as exp(*(COMBO_LEN_DEX - 1)) so the paper's reference (Ld+) yields factor 1 |
-| `e_combo_len_dex_kirrev`                    | log(10.1)                   | Table 2, KINTLd = 10.1; encoded as exp(*(COMBO_LEN_DEX - 1)) |
-| `e_sexf_cl`, `e_sexf_vc`             | log(1.06), log(0.808)       | Table 2, CLSEX / VCSEX |
-| `e_race_asian_cl`, `e_race_asian_vc` | log(0.897), log(0.853)      | Table 2, CLRACE / VCRACE |
-| `e_hepimp_cl`                        | log(0.91)                   | Table 2, CLHEP |
-| `e_ecog_ge1_cl`, `e_ecog_ge2_cl`     | log(1.03), log(1.15)        | Table 2, CLECOG>0 / CLECOG>1 |
-| `e_b2m_ge2_cl`, `e_b2m_ge35_cl`      | log(1.11), log(1.01)        | Table 2, CLB2MICG≥0.20 / CLB2MICG≥0.35 (mg/dL thresholds; mg/L equivalents 2.0 / 3.5) |
-| `e_b2m_ge2_vc`, `e_b2m_ge35_vc`      | log(1.05), log(1.07)        | Table 2, VCB2MICG≥0.20 / VCB2MICG≥0.35 |
-| `e_line_1l_cl`, `e_line_1l_vmax`     | log(0.921), log(1.01)       | Table 2, CLLINE=0 / VMAXLINE=0 |
-| `e_mcprot_vmax`                      | 0.277                       | Table 2, VMAXMCPROT = 0.277 (un-log-transformed; coefficient of MCPROT in g/dL inside exp(·)) |
+| `cov_wt_cl`, `cov_wt_vc`, `cov_wt_q`, `cov_wt_vp` | 1.33, 0.348, 0.75 (FIXED), 0.623 | Table 2, CLWT / VCWT / QWT / VPWT |
+| `cov_age_cl`, `cov_crcl_cl`, `cov_ldh_cl`, `cov_alb_cl` | 0.179, 0.121, 0.0816, -0.346 | Table 2, CLAGE / CLeGFR / CLLDH / CLALB |
+| `cov_combo_len_dex_cl`                      | log(0.74)                   | Table 2, CLLd = 0.74; encoded as exp(*(COMBO_LEN_DEX - 1)) so the paper's reference (Ld+) yields factor 1 |
+| `cov_combo_len_dex_kirrev`                    | log(10.1)                   | Table 2, KINTLd = 10.1; encoded as exp(*(COMBO_LEN_DEX - 1)) |
+| `cov_sexf_cl`, `cov_sexf_vc`             | log(1.06), log(0.808)       | Table 2, CLSEX / VCSEX |
+| `cov_race_asian_cl`, `cov_race_asian_vc` | log(0.897), log(0.853)      | Table 2, CLRACE / VCRACE |
+| `cov_hepimp_cl`                        | log(0.91)                   | Table 2, CLHEP |
+| `cov_ecog_ge1_cl`, `cov_ecog_ge2_cl`     | log(1.03), log(1.15)        | Table 2, CLECOG>0 / CLECOG>1 |
+| `cov_b2m_ge2_cl`, `cov_b2m_ge35_cl`      | log(1.11), log(1.01)        | Table 2, CLB2MICG≥0.20 / CLB2MICG≥0.35 (mg/dL thresholds; mg/L equivalents 2.0 / 3.5) |
+| `cov_b2m_ge2_vc`, `cov_b2m_ge35_vc`      | log(1.05), log(1.07)        | Table 2, VCB2MICG≥0.20 / VCB2MICG≥0.35 |
+| `cov_line_1l_cl`, `cov_line_1l_vmax`     | log(0.921), log(1.01)       | Table 2, CLLINE=0 / VMAXLINE=0 |
+| `cov_mcprot_vmax`                      | 0.277                       | Table 2, VMAXMCPROT = 0.277 (un-log-transformed; coefficient of MCPROT in g/dL inside exp(·)) |
 | ω² CL / VC / Q / VP / Rmax / KINT / KM | 0.156 / 0.0355 / 0.427 / 0.137 / 0.193 / 1.84 / 0.392 | Table 2, Interindividual variability |
 | ω² VMAX                              | 1e-4 (FIXED)                | Table 2, footnote d |
 | `sdL`, `sdH`, `sd50` (residual SD)   | 2.78, 0.0984, 5.56          | Table 2, Intraindividual variability |

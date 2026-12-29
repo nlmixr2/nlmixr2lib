@@ -93,10 +93,10 @@ str(mod_pd$population, give.attr = FALSE)
 | `lvc` (Vc/F) | 39.4 L | Table 3 |
 | `lq` (Q/F) | 6.63 L/h | Table 3 |
 | `lvp` (Vp/F) | 68.1 L | Table 3 |
-| `e_crcl_cl` | 0.233 (ref 90 mL/min) | Table 3; Equation 4 |
-| `e_tpro_cl` | -0.417 (ref 7.0 g/dL) | Table 3; Equation 4 |
-| `e_tbili_cl` | -0.0681 (ref 0.8 mg/dL) | Table 3; Equation 4 |
-| `e_bsa_cl` | 0.610 (ref 1.73 m^2) | Table 3; Equation 4 |
+| `cov_crcl_cl` | 0.233 (ref 90 mL/min) | Table 3; Equation 4 |
+| `cov_tpro_cl` | -0.417 (ref 7.0 g/dL) | Table 3; Equation 4 |
+| `cov_tbili_cl` | -0.0681 (ref 0.8 mg/dL) | Table 3; Equation 4 |
+| `cov_bsa_cl` | 0.610 (ref 1.73 m^2) | Table 3; Equation 4 |
 | `etalcl` | omega^2 = 0.0533 | Table 3 |
 | `propSd` (PK) | sqrt(0.0596) = 0.2441 | Table 3 (sigma^2) |
 | GFR in mL/min de-normalised by Du Bois BSA | -- | Results, 'Demographics and laboratory variables' |
@@ -104,8 +104,8 @@ str(mod_pd$population, give.attr = FALSE)
 | `lec50` | 1590 ng*h/mL | Table 2 |
 | `lemax` (FAC <= 18000) | 72.3 g/24 h (FPG 100 mg/dL, GFR 90 mL/min) | Table 2; Equation 2 |
 | `lemax_hifac` (FAC > 18000) | 107 g/24 h | Table 2; Equation 3 |
-| `e_fpg_emax` | 1.37 | Table 2; Equation 2 |
-| `e_crcl_emax` | 0.623 | Table 2; Equation 2 |
+| `cov_fpg_emax` | 1.37 | Table 2; Equation 2 |
+| `cov_crcl_emax` | 0.623 | Table 2; Equation 2 |
 | FAC threshold | 18000 mg/dL x mL/min (preset, not estimated) | Results, 'Exploratory assessment of PD' |
 | `addSd` (PD) | 352 mg = 0.352 g/24 h | Table 2; Results text |
 | `propSd` (PD) | 0.198 | Table 2 |

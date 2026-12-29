@@ -62,18 +62,18 @@ Strydom_2024_linezolid_mouse_rat_dog <- function() {
     lq <- log(0.06); label("Intercompartmental clearance at the 3.8 kg median weight (L/h)") # Appendix A Table 1B 'Q (L/hr)' = 0.06 (23.1)
     lka <- fixed(log(10)); label("Absorption rate constant (1/h)") # Appendix A Table 1B 'ka (hr-1)' = 10 FIX
     lfdepot <- log(0.82); label("Oral bioavailability relative to IV (fraction)") # Appendix A Table 1B 'F' = 0.82 (8.31)
-    e_wt_clint <- 0.67; label("Allometric exponent of body weight on CLint (unitless)") # Appendix A Table 1B 'beta-scaling factor' CLint = 0.67 (1.72)
-    e_wt_q <- 0.5; label("Allometric exponent of body weight on Q (unitless)") # Appendix A Table 1B 'beta-scaling factor' Q = 0.5 (19.1)
-    e_wt_vc_vp <- 0.9; label("Allometric exponent of body weight on Vc and Vp (unitless)") # Appendix A Table 1B 'beta-scaling factor' Vc = 0.9 (7.09), Vp = 0.9 (13.6); text '0.9 for both volumes'
+    cov_wt_clint <- 0.67; label("Allometric exponent of body weight on CLint (unitless)") # Appendix A Table 1B 'beta-scaling factor' CLint = 0.67 (1.72)
+    cov_wt_q <- 0.5; label("Allometric exponent of body weight on Q (unitless)") # Appendix A Table 1B 'beta-scaling factor' Q = 0.5 (19.1)
+    cov_wt_vc_vp <- 0.9; label("Allometric exponent of body weight on Vc and Vp (unitless)") # Appendix A Table 1B 'beta-scaling factor' Vc = 0.9 (7.09), Vp = 0.9 (13.6); text '0.9 for both volumes'
 
     propSd <- fixed(0); label("Proportional residual SD on Cc; not reported (fraction)")
   })
   model({
     # Allometric scaling around the median weight (Appendix A Eq. 6).
-    clint <- exp(lclint) * (WT / 3.8)^e_wt_clint
-    q <- exp(lq) * (WT / 3.8)^e_wt_q
-    vc <- exp(lvc) * (WT / 3.8)^e_wt_vc_vp
-    vp <- exp(lvp) * (WT / 3.8)^e_wt_vc_vp
+    clint <- exp(lclint) * (WT / 3.8)^cov_wt_clint
+    q <- exp(lq) * (WT / 3.8)^cov_wt_q
+    vc <- exp(lvc) * (WT / 3.8)^cov_wt_vc_vp
+    vp <- exp(lvp) * (WT / 3.8)^cov_wt_vc_vp
     km <- exp(lkm)
     ka <- exp(lka)
 

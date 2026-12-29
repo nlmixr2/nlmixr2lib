@@ -53,9 +53,9 @@ The same information is available programmatically via
 |----------------------|-------|-----------------|
 | `lcl` (CL, 27.8 kg, eGFR 209.4) | 6.184 L/h | Table 2, Final model, CL row (bootstrap median 6.186) |
 | `lvc` (V, 27.8 kg) | 18.942 L | Table 2, Final model, V row (bootstrap median 19.129) |
-| `e_crcl_cl` | 1.627 | Table 2, 'EGFR on CL' row |
-| `e_wt_cl` (held constant) | 0.75 | Table 2 footnote equation `(WGT/27.8)^0.75` |
-| `e_wt_vc` (held constant) | 1 | Table 2 footnote equation `(WGT/27.8)^1` |
+| `cov_crcl_cl` | 1.627 | Table 2, 'EGFR on CL' row |
+| `cov_wt_cl` (held constant) | 0.75 | Table 2 footnote equation `(WGT/27.8)^0.75` |
+| `cov_wt_vc` (held constant) | 1 | Table 2 footnote equation `(WGT/27.8)^1` |
 | `etalcl` variance | log(1 + 0.452^2) = 0.186 | Table 2, IIV CL = 45.2% |
 | `etalvc` variance | log(1 + 0.567^2) = 0.279 | Table 2, IIV V = 56.7% |
 | `etaiov_cl_1..3` variance | log(1 + 0.20^2) = 0.0392 | Table 2, IOV CL = 20.0% |

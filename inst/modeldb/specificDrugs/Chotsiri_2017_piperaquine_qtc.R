@@ -226,11 +226,11 @@ Chotsiri_2017_piperaquine_qtc <- function() {
     label("Relative bioavailability F for the typical subject (unitless)")
     # Chotsiri 2017 Table 2: F (%) = '100 Fixed'
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F, Q1/F and Q2/F, referenced to 64 kg (unitless)")
     # Chotsiri 2017 Methods, Equation 3: clearance exponent 3/4
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on Vc/F, Vp1/F and Vp2/F, referenced to 64 kg (unitless)")
     # Chotsiri 2017 Methods, Equation 4: volume exponent 1
 
@@ -319,8 +319,8 @@ Chotsiri_2017_piperaquine_qtc <- function() {
     iov_fdepot <- (OCC == 1) * etaiov_fdepot_1 + (OCC == 2) * etaiov_fdepot_2
     iov_mtt <- (OCC == 1) * etaiov_mtt_1 + (OCC == 2) * etaiov_mtt_2
 
-    allom_cl <- (WT / 64)^e_wt_cl
-    allom_v <- (WT / 64)^e_wt_vc
+    allom_cl <- (WT / 64)^cov_wt_cl
+    allom_v <- (WT / 64)^cov_wt_vc
 
     mtt <- exp(lmtt + iov_mtt)
 

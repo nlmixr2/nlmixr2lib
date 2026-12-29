@@ -120,13 +120,13 @@ Cho_2017_melphalan <- function() {
 
     # Covariate coefficients retained in the final model but not printed in the
     # paper or its supplement (Supplementary Table 1 gives only the dOFV).
-    e_crcl_cl <- fixed(0); label("Power exponent of CRCL on CL; unreported in source (unitless)") # unreported in source; placeholder (Supplementary Table 1 'Creatinine clearance on CL')
-    e_hct_cl <- fixed(0); label("Power exponent of HCT on CL; unreported in source (unitless)") # unreported in source; placeholder (Supplementary Table 1 'Hematocrit on CL')
-    e_snp_slc7a5_rs4240803_vp <- fixed(0); label("Exponential effect per SLC7A5 rs4240803 minor allele on V2; unreported in source (unitless)") # unreported in source; placeholder (Supplementary Table 1 'SLC7A5 genotype on V2')
-    e_ffm_cl <- fixed(0); label("Allometric exponent of FFM on CL; unreported in source (unitless)") # unreported in source; placeholder (Supplementary Table 1 'Fat free mass in allometric scale')
-    e_ffm_vc <- fixed(0); label("Allometric exponent of FFM on V1; unreported in source (unitless)") # unreported in source; placeholder (Supplementary Table 1 'Fat free mass in allometric scale')
-    e_ffm_q <- fixed(0); label("Allometric exponent of FFM on Q; unreported in source (unitless)") # unreported in source; placeholder (Supplementary Table 1 'Fat free mass in allometric scale')
-    e_ffm_vp <- fixed(0); label("Allometric exponent of FFM on V2; unreported in source (unitless)") # unreported in source; placeholder (Supplementary Table 1 'Fat free mass in allometric scale')
+    cov_crcl_cl <- fixed(0); label("Power exponent of CRCL on CL; unreported in source (unitless)") # unreported in source; placeholder (Supplementary Table 1 'Creatinine clearance on CL')
+    cov_hct_cl <- fixed(0); label("Power exponent of HCT on CL; unreported in source (unitless)") # unreported in source; placeholder (Supplementary Table 1 'Hematocrit on CL')
+    cov_snp_slc7a5_rs4240803_vp <- fixed(0); label("Exponential effect per SLC7A5 rs4240803 minor allele on V2; unreported in source (unitless)") # unreported in source; placeholder (Supplementary Table 1 'SLC7A5 genotype on V2')
+    cov_ffm_cl <- fixed(0); label("Allometric exponent of FFM on CL; unreported in source (unitless)") # unreported in source; placeholder (Supplementary Table 1 'Fat free mass in allometric scale')
+    cov_ffm_vc <- fixed(0); label("Allometric exponent of FFM on V1; unreported in source (unitless)") # unreported in source; placeholder (Supplementary Table 1 'Fat free mass in allometric scale')
+    cov_ffm_q <- fixed(0); label("Allometric exponent of FFM on Q; unreported in source (unitless)") # unreported in source; placeholder (Supplementary Table 1 'Fat free mass in allometric scale')
+    cov_ffm_vp <- fixed(0); label("Allometric exponent of FFM on V2; unreported in source (unitless)") # unreported in source; placeholder (Supplementary Table 1 'Fat free mass in allometric scale')
 
     etalcl ~ 0.075999 # Table 3 covariate model IPVCL = 28.1 %CV; omega^2 = log(1 + 0.281^2); shared with V2 via vp_eta_scale
     etalvc ~ 0.070869 # Table 3 covariate model IPVV1 = 27.1 %CV; omega^2 = log(1 + 0.271^2)
@@ -138,10 +138,10 @@ Cho_2017_melphalan <- function() {
     # Covariate scaling; every exponent is a fixed(0) placeholder, so each
     # factor is 1 and the model returns the final-model typical values.
     ffm_ratio <- FFM / 60
-    cov_cl <- ffm_ratio^e_ffm_cl * (CRCL / 90)^e_crcl_cl * (HCT / 32.5)^e_hct_cl
-    cov_vc <- ffm_ratio^e_ffm_vc
-    cov_q <- ffm_ratio^e_ffm_q
-    cov_vp <- ffm_ratio^e_ffm_vp * exp(e_snp_slc7a5_rs4240803_vp * SNP_SLC7A5_RS4240803_A_COUNT)
+    cov_cl <- ffm_ratio^cov_ffm_cl * (CRCL / 90)^cov_crcl_cl * (HCT / 32.5)^cov_hct_cl
+    cov_vc <- ffm_ratio^cov_ffm_vc
+    cov_q <- ffm_ratio^cov_ffm_q
+    cov_vp <- ffm_ratio^cov_ffm_vp * exp(cov_snp_slc7a5_rs4240803_vp * SNP_SLC7A5_RS4240803_A_COUNT)
 
     cl <- exp(lcl + etalcl) * cov_cl
     vc <- exp(lvc + etalvc) * cov_vc

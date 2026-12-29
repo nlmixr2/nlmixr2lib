@@ -138,13 +138,13 @@ Han_2022_cabotegravir <- function() {
     lvp <- log(2.43); label("Apparent peripheral volume V3/F at 76.6 kg (L)") # Table 3 'V3/F (L) 2.43', 90% CI 2.26-2.66
 
     # --- Covariate effects -----------------------------------------------
-    e_wt_cl_q <- 0.618; label("Power exponent of baseline weight on CL/F and Q/F (unitless)") # Table 3 'BWT on CL/F and Q/F 0.618', 90% CI 0.562-0.68
-    e_wt_vc_vp <- 0.702; label("Power exponent of baseline weight on V2/F and V3/F (unitless)") # Table 3 'BWT on V2/F and V3/F 0.702', 90% CI 0.622-0.79
-    e_smoke_cl <- 0.174; label("Fractional change in CL/F for current smokers (unitless)") # Table 3 'Smoke on CL/F 17.4%', 90% CI 14.7%-20%
-    e_sexf_ka_im <- -0.509; label("Fractional change in KALA for women (unitless)") # Table 3 'Female on KALA 50.9%', a reduction per the Results 3.2 equation '(1 - 50.9% if female)'
-    e_bmi_ka_im <- -0.766; label("Power exponent of BMI on KALA, reference 25.4 kg/m^2 (unitless)") # Table 3 'BMI exponent on KALA 0.766'; negative sign from Discussion (KALA 28.6% lower at BMI 32.5 than 20.9)
-    e_inj_split_ka_im <- 0.478; label("Fractional change in KALA for a split LA dose (unitless)") # Table 3 'Split on KALA 47.8%', 90% CI 36.9%-60.2%
-    e_needle_len_in_ka_im <- 0.478; label("Power exponent of needle length on KALA, reference 1.5 inch (unitless)") # Table 3 'NDL exponent on KALA 0.478', 90% CI 0.184-0.747
+    cov_wt_cl_q <- 0.618; label("Power exponent of baseline weight on CL/F and Q/F (unitless)") # Table 3 'BWT on CL/F and Q/F 0.618', 90% CI 0.562-0.68
+    cov_wt_vc_vp <- 0.702; label("Power exponent of baseline weight on V2/F and V3/F (unitless)") # Table 3 'BWT on V2/F and V3/F 0.702', 90% CI 0.622-0.79
+    cov_smoke_cl <- 0.174; label("Fractional change in CL/F for current smokers (unitless)") # Table 3 'Smoke on CL/F 17.4%', 90% CI 14.7%-20%
+    cov_sexf_ka_im <- -0.509; label("Fractional change in KALA for women (unitless)") # Table 3 'Female on KALA 50.9%', a reduction per the Results 3.2 equation '(1 - 50.9% if female)'
+    cov_bmi_ka_im <- -0.766; label("Power exponent of BMI on KALA, reference 25.4 kg/m^2 (unitless)") # Table 3 'BMI exponent on KALA 0.766'; negative sign from Discussion (KALA 28.6% lower at BMI 32.5 than 20.9)
+    cov_inj_split_ka_im <- 0.478; label("Fractional change in KALA for a split LA dose (unitless)") # Table 3 'Split on KALA 47.8%', 90% CI 36.9%-60.2%
+    cov_needle_len_in_ka_im <- 0.478; label("Power exponent of needle length on KALA, reference 1.5 inch (unitless)") # Table 3 'NDL exponent on KALA 0.478', 90% CI 0.184-0.747
 
     # --- Between-subject variability -------------------------------------
     # Table 3 reports IIV on every parameter except Q/F and V3/F. Results 3.2
@@ -168,14 +168,14 @@ Han_2022_cabotegravir <- function() {
     # categorical ones; the final-model equations are in Results 3.2.
     ka_oral <- exp(lka_oral + etalka_oral)
     ka_im <- exp(lka_im + etalka_im) *
-      (1 + e_sexf_ka_im * SEXF) *
-      (1 + e_inj_split_ka_im * INJ_SPLIT) *
-      (BMI / 25.4)^e_bmi_ka_im *
-      (NEEDLE_LEN_IN / 1.5)^e_needle_len_in_ka_im
-    cl <- exp(lcl + etalcl) * (WT / 76.6)^e_wt_cl_q * (1 + e_smoke_cl * SMOKE)
-    vc <- exp(lvc + etalvc) * (WT / 76.6)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 76.6)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 76.6)^e_wt_vc_vp
+      (1 + cov_sexf_ka_im * SEXF) *
+      (1 + cov_inj_split_ka_im * INJ_SPLIT) *
+      (BMI / 25.4)^cov_bmi_ka_im *
+      (NEEDLE_LEN_IN / 1.5)^cov_needle_len_in_ka_im
+    cl <- exp(lcl + etalcl) * (WT / 76.6)^cov_wt_cl_q * (1 + cov_smoke_cl * SMOKE)
+    vc <- exp(lvc + etalvc) * (WT / 76.6)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 76.6)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 76.6)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

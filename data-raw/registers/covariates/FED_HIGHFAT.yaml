@@ -51,7 +51,7 @@ notes: 'Distinct from `FED` (binary fed-vs-fasted): `FED_HIGHFAT` carries the sp
   When a paper reports a high-fat-meal arm and a separate fasted-healthy arm (e.g.,
   Goel 2016), use `FED_HIGHFAT` for the high-fat semantic and the existing `FED` +
   `DIS_HEALTHY` indicators for the composite healthy-fasted effect (Goel 2016 applies
-  the e_healthy_fast_f effect via `(DIS_HEALTHY * (1 - FED))`); the retired `HV_FAST`
+  the cov_healthy_fast_f effect via `(DIS_HEALTHY * (1 - FED))`); the retired `HV_FAST`
   composite indicator was deleted on 2026-05-11. Sibling of `FED_LOWFAT` for the low-fat-meal
   end of the meal-type spectrum.'
 gloss: canonical for high-fat-meal-at-dosing indicator

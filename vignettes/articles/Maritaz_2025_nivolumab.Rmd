@@ -66,10 +66,10 @@ The per-parameter provenance is recorded inline next to each `ini()` entry in
 | `lvc` (`VC_pop`) | `log(3.52)` L (SE 0.2, RSE 5.8%) | Additional file 1, Table S10 |
 | `lq` (`Q_pop`, fixed) | `fixed(log(0.032))` L/h (blank SE/RSE) | Additional file 1, Table S10; fixed from Bajaj 2017 |
 | `lvp` (`VP_pop`, fixed) | `fixed(log(2.78))` L (blank SE/RSE) | Additional file 1, Table S10; fixed from Bajaj 2017 |
-| `e_conmed_ipi_any_cl` (`Beta_Cl_infusion modality (IV)`) | `0.82` (SE 0.2, RSE 24.5%), applied to `1 - CONMED_IPI_ANY` | Additional file 1, Table S10 and Table S11 (`Beta_Cl_IV`) |
-| `e_tumtp_mel_cl` (`Beta_Cl_Tumor type`) | `1.21` (SE 0.18, RSE 14.7%), applied to `TUMTP_MEL` | Additional file 1, Table S10 |
-| `e_ecog_ge1_cl` (`Beta_Cl_ECOG PS`) | `0.38` (SE 0.18, RSE 47.3%), applied to `ECOG_GE1` | Additional file 1, Table S10 |
-| `e_sexf_cl` (`Beta_Cl_Sex`) | `0.59` (SE 0.11, RSE 19.2%), applied to `1 - SEXF` | Additional file 1, Table S10 |
+| `cov_conmed_ipi_any_cl` (`Beta_Cl_infusion modality (IV)`) | `0.82` (SE 0.2, RSE 24.5%), applied to `1 - CONMED_IPI_ANY` | Additional file 1, Table S10 and Table S11 (`Beta_Cl_IV`) |
+| `cov_tumtp_mel_cl` (`Beta_Cl_Tumor type`) | `1.21` (SE 0.18, RSE 14.7%), applied to `TUMTP_MEL` | Additional file 1, Table S10 |
+| `cov_ecog_ge1_cl` (`Beta_Cl_ECOG PS`) | `0.38` (SE 0.18, RSE 47.3%), applied to `ECOG_GE1` | Additional file 1, Table S10 |
+| `cov_sexf_cl` (`Beta_Cl_Sex`) | `0.59` (SE 0.11, RSE 19.2%), applied to `1 - SEXF` | Additional file 1, Table S10 |
 | `etalcl` (`Omega_Cl` SD = 0.25) | `0.25^2` = 0.0625 (SE 0.077, RSE 31.1%) | Additional file 1, Table S10 (Monolix SD squared) |
 | `etalvc` (`Omega_VC` SD = 0.29) | `0.29^2` = 0.0841 (SE 0.048, RSE 16.7%) | Additional file 1, Table S10 (Monolix SD squared) |
 | `etalvp` (`Omega_VP` SD = 0.1, fixed) | `fixed(0.1^2)` = 0.01 (blank SE/RSE) | Additional file 1, Table S10 (Monolix SD squared; blank SE/RSE) |

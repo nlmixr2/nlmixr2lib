@@ -151,18 +151,18 @@ Vanobberghen_2016_tribendimidine <- function() {
 
     # Allometric exponents, fixed at the canonical values. Present in the final
     # control stream but absent from Table 1 because they were not estimated.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on both clearances (unitless)") # Materials and Methods, 'exponents of 0.75 and 1 for clearance and volume parameters'; File S1 $PK (WEIGHT/51.50)**0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent on both central volumes (unitless)") # Materials and Methods, as above; File S1 $PK (WEIGHT/51.50)**1.00
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on both clearances (unitless)") # Materials and Methods, 'exponents of 0.75 and 1 for clearance and volume parameters'; File S1 $PK (WEIGHT/51.50)**0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent on both central volumes (unitless)") # Materials and Methods, as above; File S1 $PK (WEIGHT/51.50)**1.00
 
     # Age on clearance, linear and centered on 52 years. Table 1 reports the
     # effect per 10 years older, so the per-year slope is one tenth of it.
-    e_age_cl <- -0.0127; label("Linear age effect on dADT CL/F, per year older (fraction)") # Table 1, 'Age on dADT CL/F, per 10 yr older' = -12.7% (95% CI -19.9 to -8.08) => -0.127 per decade = -0.0127 per year
-    e_age_cl_adadt <- -0.0212; label("Linear age effect on adADT CL/F, per year older (fraction)") # Table 1, 'Age on adADT CL/F, per 10 yr older' = -21.2% (95% CI -42.1 to -3.72) => -0.212 per decade = -0.0212 per year
+    cov_age_cl <- -0.0127; label("Linear age effect on dADT CL/F, per year older (fraction)") # Table 1, 'Age on dADT CL/F, per 10 yr older' = -12.7% (95% CI -19.9 to -8.08) => -0.127 per decade = -0.0127 per year
+    cov_age_cl_adadt <- -0.0212; label("Linear age effect on adADT CL/F, per year older (fraction)") # Table 1, 'Age on adADT CL/F, per 10 yr older' = -21.2% (95% CI -42.1 to -3.72) => -0.212 per decade = -0.0212 per year
 
     # 200-mg-tablet formulation effects, multiplicative on the 50-mg reference.
-    e_tab200_mtt <- 0.401; label("200-mg-tablet effect on mean transit time; fraction longer (unitless)") # Table 1, 'Formulation on mean transit time' = 40.1% (95% CI 2.96-96.9)
-    e_tab200_vc <- 1.13; label("200-mg-tablet effect on dADT central volume; fraction larger (unitless)") # Table 1, 'Formulation on dADT V_C/F' = 113% (95% CI 53.0-196)
-    e_tab200_vc_adadt <- 3.64; label("200-mg-tablet effect on adADT central volume; fraction larger (unitless)") # Table 1, 'Formulation on adADT V_C/F' = 364% (95% CI 141-499)
+    cov_tab200_mtt <- 0.401; label("200-mg-tablet effect on mean transit time; fraction longer (unitless)") # Table 1, 'Formulation on mean transit time' = 40.1% (95% CI 2.96-96.9)
+    cov_tab200_vc <- 1.13; label("200-mg-tablet effect on dADT central volume; fraction larger (unitless)") # Table 1, 'Formulation on dADT V_C/F' = 113% (95% CI 53.0-196)
+    cov_tab200_vc_adadt <- 3.64; label("200-mg-tablet effect on adADT central volume; fraction larger (unitless)") # Table 1, 'Formulation on adADT V_C/F' = 364% (95% CI 141-499)
 
     # Interindividual variability. Table 1 footnote d gives the printed % CV as
     # sqrt(exp(omega^2) - 1) * 100, which inverts to omega^2 = log(1 + CV^2).
@@ -192,21 +192,21 @@ Vanobberghen_2016_tribendimidine <- function() {
   model({
     # Multiplicative covariate factors. Age is linear and centered on 52 years;
     # the formulation indicator is 0 for the 50-mg-tablet reference.
-    cl_age <- 1 + e_age_cl * (AGE - 52)
-    cl_age_adadt <- 1 + e_age_cl_adadt * (AGE - 52)
-    mtt_form <- 1 + e_tab200_mtt * FORM_TRI_TAB200
-    vc_form <- 1 + e_tab200_vc * FORM_TRI_TAB200
-    vc_form_adadt <- 1 + e_tab200_vc_adadt * FORM_TRI_TAB200
+    cl_age <- 1 + cov_age_cl * (AGE - 52)
+    cl_age_adadt <- 1 + cov_age_cl_adadt * (AGE - 52)
+    mtt_form <- 1 + cov_tab200_mtt * FORM_TRI_TAB200
+    vc_form <- 1 + cov_tab200_vc * FORM_TRI_TAB200
+    vc_form_adadt <- 1 + cov_tab200_vc_adadt * FORM_TRI_TAB200
 
     # Individual parameters. Allometric scaling is on disposition only; mean
     # transit time carries no weight term in the control stream.
     mtt <- exp(lmtt + etalmtt) * mtt_form
     ktr <- 7 / mtt # n = 6 transit compartments fixed, so KTR = (n + 1) / MTT
 
-    cl <- exp(lcl + etalcl) * (WT / 51.5)^e_wt_cl * cl_age
-    vc <- exp(lvc + etalvc) * (WT / 51.5)^e_wt_vc * vc_form
-    cl_adadt <- exp(lcl_adadt + etalcl_adadt) * (WT / 51.5)^e_wt_cl * cl_age_adadt
-    vc_adadt <- exp(lvc_adadt + etalvc_adadt) * (WT / 51.5)^e_wt_vc * vc_form_adadt
+    cl <- exp(lcl + etalcl) * (WT / 51.5)^cov_wt_cl * cl_age
+    vc <- exp(lvc + etalvc) * (WT / 51.5)^cov_wt_vc * vc_form
+    cl_adadt <- exp(lcl_adadt + etalcl_adadt) * (WT / 51.5)^cov_wt_cl * cl_age_adadt
+    vc_adadt <- exp(lvc_adadt + etalvc_adadt) * (WT / 51.5)^cov_wt_vc * vc_form_adadt
 
     kel <- cl / vc
     kel_adadt <- cl_adadt / vc_adadt

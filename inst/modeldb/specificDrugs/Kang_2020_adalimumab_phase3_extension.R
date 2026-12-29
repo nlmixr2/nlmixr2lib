@@ -52,7 +52,7 @@ Kang_2020_adalimumab_phase3_extension <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (ADA-positive). NOTE: this model's reference subject is ADA-POSITIVE at a titre of 16, not ADA-negative -- see notes.",
-      notes = "Time-varying. Kang 2020 Equation 5 writes the covariate as ADA-, an indicator taking the value 1 for a negative ADA test and 0 for a positive test; this file carries the canonical ADA_POS orientation and forms the paper's indicator inside model() as (1 - ADA_POS). The reference covariate set for the typical CL/F is an ADA-POSITIVE subject at a titre of 16 (Section 3.3), so exp(e_ada_neg_cl) = 0.654 is the multiplicative CL/F factor applied to ADA-negative subjects; Section 3.3 states this as clearance being approximately 34.6% lower in the absence of ADA. A typical ADA-negative 70 kg patient therefore has CL/F = 0.0195 * 0.654 = 0.0128 L/h (0.31 L/day). ADA appeared during treatment in 52% of subjects in this study (Section 3.1).",
+      notes = "Time-varying. Kang 2020 Equation 5 writes the covariate as ADA-, an indicator taking the value 1 for a negative ADA test and 0 for a positive test; this file carries the canonical ADA_POS orientation and forms the paper's indicator inside model() as (1 - ADA_POS). The reference covariate set for the typical CL/F is an ADA-POSITIVE subject at a titre of 16 (Section 3.3), so exp(cov_ada_neg_cl) = 0.654 is the multiplicative CL/F factor applied to ADA-negative subjects; Section 3.3 states this as clearance being approximately 34.6% lower in the absence of ADA. A typical ADA-negative 70 kg patient therefore has CL/F = 0.0195 * 0.654 = 0.0128 L/h (0.31 L/day). ADA appeared during treatment in 52% of subjects in this study (Section 3.1).",
       source_name = "ADA-"
     ),
     ADA_TITER = list(
@@ -143,19 +143,19 @@ Kang_2020_adalimumab_phase3_extension <- function() {
 
     # Allometric exponents on body weight, held at the canonical 0.75 / 1
     # rather than estimated.
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent on (WT/70) for CL/F (unitless)")    # Section 3.3 "allometrically scaled by WT with the fixed coefficients", per Section 3.2.1; Table 4 row label (WT/70)^0.75
-    e_wt_q  <- fixed(0.75) ; label("Allometric exponent on (WT/70) for Q/F (unitless)")     # Section 3.3; Table 4 row label (WT/70)^0.75
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent on (WT/70) for Vc/F (unitless)")    # Section 3.3; Table 4 row label (WT/70)^1
-    e_wt_vp <- fixed(1)    ; label("Allometric exponent on (WT/70) for Vp/F (unitless)")    # Section 3.3; Table 4 row label (WT/70)^1
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent on (WT/70) for CL/F (unitless)")    # Section 3.3 "allometrically scaled by WT with the fixed coefficients", per Section 3.2.1; Table 4 row label (WT/70)^0.75
+    cov_wt_q  <- fixed(0.75) ; label("Allometric exponent on (WT/70) for Q/F (unitless)")     # Section 3.3; Table 4 row label (WT/70)^0.75
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent on (WT/70) for Vc/F (unitless)")    # Section 3.3; Table 4 row label (WT/70)^1
+    cov_wt_vp <- fixed(1)    ; label("Allometric exponent on (WT/70) for Vp/F (unitless)")    # Section 3.3; Table 4 row label (WT/70)^1
 
     # Full covariate model on CL/F (Equation 5). The reference is an
     # ADA-POSITIVE subject at a titre of 16 with CRP 3 mg/L, ALB 43 g/L and
     # rheumatoid factor 47 IU/mL.
-    e_ada_neg_cl   <- log(0.654) ; label("Effect of a negative ADA test on log CL/F versus an ADA titre of 16, log-scale (unitless)")  # Table 4: (ADA-) * exp(theta7) = 0.654 (95% CI 0.619, 0.69); Section 3.3 "clearances would be approximately ... 34.6% (the extension study) lower than that with the ADA titre value of 16"
-    e_ada_titer_cl <- 0.165      ; label("Power exponent on (ADA_TITER/16) for CL/F (unitless)")                              # Table 4: (ADA/16)^theta8 = 0.165 (95% CI 0.145, 0.187)
-    e_crp_cl       <- 0.0747     ; label("Power exponent on (CRP/3) for CL/F (unitless)")                                     # Table 4: (CRP/3)^theta9 = 0.0747 (95% CI 0.0538, 0.095)
-    e_alb_cl       <- -0.655     ; label("Power exponent on (ALB/43) for CL/F (unitless)")                                    # Table 4: (ALB/43)^theta10 = -0.655 (95% CI -0.95, -0.372)
-    e_rf_cl        <- 0.0562     ; label("Power exponent on (RHEUMATOID_FACTOR/47) for CL/F (unitless)")                      # Table 4: (BRF/47)^theta11 = 0.0562 (95% CI 0.031, 0.0802)
+    cov_ada_neg_cl   <- log(0.654) ; label("Effect of a negative ADA test on log CL/F versus an ADA titre of 16, log-scale (unitless)")  # Table 4: (ADA-) * exp(theta7) = 0.654 (95% CI 0.619, 0.69); Section 3.3 "clearances would be approximately ... 34.6% (the extension study) lower than that with the ADA titre value of 16"
+    cov_ada_titer_cl <- 0.165      ; label("Power exponent on (ADA_TITER/16) for CL/F (unitless)")                              # Table 4: (ADA/16)^theta8 = 0.165 (95% CI 0.145, 0.187)
+    cov_crp_cl       <- 0.0747     ; label("Power exponent on (CRP/3) for CL/F (unitless)")                                     # Table 4: (CRP/3)^theta9 = 0.0747 (95% CI 0.0538, 0.095)
+    cov_alb_cl       <- -0.655     ; label("Power exponent on (ALB/43) for CL/F (unitless)")                                    # Table 4: (ALB/43)^theta10 = -0.655 (95% CI -0.95, -0.372)
+    cov_rf_cl        <- 0.0562     ; label("Power exponent on (RHEUMATOID_FACTOR/47) for CL/F (unitless)")                      # Table 4: (BRF/47)^theta11 = 0.0562 (95% CI 0.031, 0.0802)
 
     # IIV: full 5x5 block on log CL/F, log Vc/F, log Q/F, log Vp/F and log ka.
     # Table 4 reports variances (IIV rows) and covariances (COV rows)
@@ -208,14 +208,14 @@ Kang_2020_adalimumab_phase3_extension <- function() {
     # because the sparse Phase 3 data did not support covariates on the other
     # disposition parameters (Section 2.3).
     cl <- exp(lcl + etalcl +
-                e_ada_neg_cl * (1 - ADA_POS) +
-                e_ada_titer_cl * log(adaTitreRatio) +
-                e_crp_cl * log(CRP / 3) +
-                e_alb_cl * log(ALB / 43) +
-                e_rf_cl  * log(RHEUMATOID_FACTOR / 47)) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q  <- exp(lq  + etalq)  * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+                cov_ada_neg_cl * (1 - ADA_POS) +
+                cov_ada_titer_cl * log(adaTitreRatio) +
+                cov_crp_cl * log(CRP / 3) +
+                cov_alb_cl * log(ALB / 43) +
+                cov_rf_cl  * log(RHEUMATOID_FACTOR / 47)) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q  <- exp(lq  + etalq)  * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
     ka <- exp(lka + etalka)
     d1 <- exp(ld1)
 

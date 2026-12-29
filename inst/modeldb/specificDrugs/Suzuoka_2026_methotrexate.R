@@ -129,10 +129,10 @@ Suzuoka_2026_methotrexate <- function() {
     lvp <- log(1.07); label("Peripheral volume of distribution (L)") # Table 2 theta4 = 1.07 (95% CI 0.778-1.36)
 
     # Covariate exponents (power models centred on the cohort medians).
-    e_bsa_cl <- 0.357; label("Power exponent of BSA on CL (unitless)") # Table 2 theta5 = 0.357 (95% CI 0.229-0.485)
-    e_hydration_rate_bsa_cl <- 0.107; label("Power exponent of hydration rate on CL (unitless)") # Table 2 theta6 = 0.107 (95% CI 0-0.370)
-    e_age_q <- 0.753; label("Power exponent of age on Q (unitless)") # Table 2 theta7 = 0.753 (95% CI 0.397-1.11)
-    e_hydration_rate_bsa_q <- 0.176; label("Power exponent of hydration rate on Q (unitless)") # Table 2 theta8 = 0.176 (95% CI 0.104-0.248)
+    cov_bsa_cl <- 0.357; label("Power exponent of BSA on CL (unitless)") # Table 2 theta5 = 0.357 (95% CI 0.229-0.485)
+    cov_hydration_rate_bsa_cl <- 0.107; label("Power exponent of hydration rate on CL (unitless)") # Table 2 theta6 = 0.107 (95% CI 0-0.370)
+    cov_age_q <- 0.753; label("Power exponent of age on Q (unitless)") # Table 2 theta7 = 0.753 (95% CI 0.397-1.11)
+    cov_hydration_rate_bsa_q <- 0.176; label("Power exponent of hydration rate on Q (unitless)") # Table 2 theta8 = 0.176 (95% CI 0.104-0.248)
 
     # Between-course variability, exponential. Table 2 reports CV%;
     # converted with omega^2 = log(1 + CV^2). Table 4 records the IIV on Vc
@@ -149,9 +149,9 @@ Suzuoka_2026_methotrexate <- function() {
     # Individual PK parameters, Table 2 / Eqs 11-12. HYDRATION_RATE_BSA is
     # time-varying, so CL and Q change from the time the hydration rate
     # changes.
-    cl <- exp(lcl + etalcl) * (BSA / 0.74)^e_bsa_cl * (HYDRATION_RATE_BSA / 129)^e_hydration_rate_bsa_cl
+    cl <- exp(lcl + etalcl) * (BSA / 0.74)^cov_bsa_cl * (HYDRATION_RATE_BSA / 129)^cov_hydration_rate_bsa_cl
     vc <- exp(lvc)
-    q <- exp(lq) * (AGE / 6)^e_age_q * (HYDRATION_RATE_BSA / 129)^e_hydration_rate_bsa_q
+    q <- exp(lq) * (AGE / 6)^cov_age_q * (HYDRATION_RATE_BSA / 129)^cov_hydration_rate_bsa_q
     vp <- exp(lvp + etalvp)
 
     kel <- cl / vc

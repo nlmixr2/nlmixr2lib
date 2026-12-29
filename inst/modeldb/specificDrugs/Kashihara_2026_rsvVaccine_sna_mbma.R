@@ -187,13 +187,13 @@ Kashihara_2026_rsvVaccine_sna_mbma <- function() {
     # significant.' All three 95% CIs exclude zero. The LRTD 3+ slope is the
     # steepest, which is the paper's central finding that protection against
     # the most severe endpoint rises fastest with neutralizing titer.
-    e_sna_tve_ari <- 0.323
+    cov_sna_tve_ari <- 0.323
     label("Change in transformed VE against RSV-ARI per doubling of the vaccine-to-placebo RSV-A SNA ratio; negative effect size per log2 ratio (unitless)")  # Kashihara 2026 Table 3, row 'SNA slope on RSV-ARI', primary CCA: 0.323, SE 0.110, 95% CI [0.109, 0.537]
 
-    e_sna_tve_lrtd2 <- 0.285
+    cov_sna_tve_lrtd2 <- 0.285
     label("Change in transformed VE against RSV-LRTD 2+ per doubling of the vaccine-to-placebo RSV-A SNA ratio; negative effect size per log2 ratio (unitless)")  # Kashihara 2026 Table 3, row 'SNA slope on RSV-LRTD2+', primary CCA: 0.285, SE 0.110, 95% CI [0.070, 0.501]
 
-    e_sna_tve_lrtd3 <- 0.517
+    cov_sna_tve_lrtd3 <- 0.517
     label("Change in transformed VE against RSV-LRTD 3+ per doubling of the vaccine-to-placebo RSV-A SNA ratio; negative effect size per log2 ratio (unitless)")  # Kashihara 2026 Table 3, row 'SNA slope on RSV-LRTD3+', primary CCA: 0.517, SE 0.117, 95% CI [0.289, 0.745]
 
     # ----- Between-trial variability ----------------------------------------
@@ -248,9 +248,9 @@ Kashihara_2026_rsvVaccine_sna_mbma <- function() {
     # The single between-trial eta is shared across all three severity
     # levels of a trial, per the subscript on eta_i in Equation 1.
     # ======================================================================
-    tve_ari   <- tve_ref_ari   + e_sna_tve_ari   * sna + eta_study_tve
-    tve_lrtd2 <- tve_ref_lrtd2 + e_sna_tve_lrtd2 * sna + eta_study_tve
-    tve_lrtd3 <- tve_ref_lrtd3 + e_sna_tve_lrtd3 * sna + eta_study_tve
+    tve_ari   <- tve_ref_ari   + cov_sna_tve_ari   * sna + eta_study_tve
+    tve_lrtd2 <- tve_ref_lrtd2 + cov_sna_tve_lrtd2 * sna + eta_study_tve
+    tve_lrtd3 <- tve_ref_lrtd3 + cov_sna_tve_lrtd3 * sna + eta_study_tve
 
     # ======================================================================
     # 3. Back-transformation to percent (Kashihara 2026 Methods 2.2.1)

@@ -73,11 +73,11 @@ table below collects every parameter and structural equation in one place.
 | `lvc` (`Vc`) | `log(3.19)` L (RSE 1%; bootstrap 3.19, 95% CI 3.191-3.192) | Table 2, row `Vc (L)` (informative `$PRIOR` from Rosario 2015) |
 | `lq` (`Q`) | `log(0.120)` L/day (RSE 3.8%; bootstrap 0.120, 95% CI 0.119-0.120) | Table 2, row `Q (L/day)` (informative `$PRIOR` from Rosario 2015) |
 | `lvp` (`Vp`) | `log(1.66)` L (RSE 1.8%; bootstrap 1.66, 95% CI 1.65-1.66) | Table 2, row `Vp (L)` (informative `$PRIOR` from Rosario 2015) |
-| `e_prior_tnf_cl` (`ATNF` on `CL`) | `0.264` (RSE 28.3%; bootstrap 0.263, 95% CI 0.105-0.453; 95% Wald CI 0.117-0.411) | Table 2, row `ATNF`; Equation (1); Results Section 3 |
+| `cov_prior_tnf_cl` (`ATNF` on `CL`) | `0.264` (RSE 28.3%; bootstrap 0.263, 95% CI 0.105-0.453; 95% Wald CI 0.117-0.411) | Table 2, row `ATNF`; Equation (1); Results Section 3 |
 | `etalcl` (`IIVCL`) | `0.026541` (`log(0.164^2 + 1)` from 16.4% CV; RSE 25.3%; bootstrap 15.9%, 95% CI 7.91-32.3%) | Table 2, row `IIVCL (%)`; Methods Section 2.4 |
 | `etalvc` (`IIVVc`) | `0.035098` (`log(0.189^2 + 1)` from 18.9% CV; RSE 2.8%; bootstrap 18.9%, 95% CI 18.9-18.9%) | Table 2, row `IIVVc (%)` (informative `$PRIOR` from Rosario 2015) |
 | `propSd` | `0.458` fraction (RSE 11.1%; bootstrap 0.453, 95% CI 0.226-0.520) | Table 2, row `Proportional residual error`; Results Section 3 |
-| `cl <- exp(lcl + etalcl) * (1 + e_prior_tnf_cl * PRIOR_TNF)` | Fractional shift on `CL` | Equation (1): `TVCL = 0.159 * (1 + 0.264 * ATNF)`; Methods Section 2.4 |
+| `cl <- exp(lcl + etalcl) * (1 + cov_prior_tnf_cl * PRIOR_TNF)` | Fractional shift on `CL` | Equation (1): `TVCL = 0.159 * (1 + 0.264 * ATNF)`; Methods Section 2.4 |
 | Two-compartment linear ODEs (`central`, `peripheral1`) | `kel = cl/vc`, `k12 = q/vc`, `k21 = q/vp` | Methods Section 2.4 (bi-exponential linear model; non-linear CL omitted) |
 | `Cc <- central / vc` | `mg / L = ug / mL` | Methods Section 2.2 (300 mg 30-min IV infusion; serum ELISA in ug/mL) |
 

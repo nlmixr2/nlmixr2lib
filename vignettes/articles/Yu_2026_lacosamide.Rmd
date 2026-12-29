@@ -69,9 +69,9 @@ The same information is available programmatically via
 | `lka` (Ka) | 6.47 1/h, fixed | Table 2 (`Ka 6.47 FIXED`); Methods "Base model" |
 | `lcl` (CL/F) | 1.86 L/h | Table 2 (SE 0.114, RSE 6.13%) |
 | `lvc` (V/F) | 0.6 L/kg, fixed | Table 2 (`V 0.6 FIXED`); Methods "Base model" |
-| `e_conmed_cbz_cl` | 1.48 | Table 2 "CBZ on CL/F" (RSE 4.71%, 95% CI 1.34-1.62) |
-| `e_sexf_cl` | 0.875 | Table 2 "SEX on CL/F" (RSE 4.31%, 95% CI 0.801-0.949) |
-| `e_crcl_cl` | 0.311 | Table 2 "CRCL on CL/F" (RSE 24.4%, 95% CI 0.162-0.460) |
+| `cov_conmed_cbz_cl` | 1.48 | Table 2 "CBZ on CL/F" (RSE 4.71%, 95% CI 1.34-1.62) |
+| `cov_sexf_cl` | 0.875 | Table 2 "SEX on CL/F" (RSE 4.31%, 95% CI 0.801-0.949) |
+| `cov_crcl_cl` | 0.311 | Table 2 "CRCL on CL/F" (RSE 24.4%, 95% CI 0.162-0.460) |
 | CRCL centering constant | 119 mL/min | Printed CL/F equation (Results); Table 2 footnote control stream |
 | `etalcl` | 0.041 (variance) | Table 2 "omega CL" (RSE 32.4%, shrinkage 21.4%); bootstrap 0.0392 (Table 3) |
 | `propSd` | sqrt(0.066) = 0.257 | Table 2 "sigma (proportional)" (RSE 26.8%); bootstrap 0.0662 (Table 3) |

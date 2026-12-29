@@ -6,7 +6,7 @@ Jolling_2019_tanimilast_QTcF <- function() {
     "parts of two phase I studies (first-in-human CCD-1006-PR-0048 and",
     "Extension CCD-06001AA1-08). The endpoint is the observed",
     "Fridericia-corrected QT interval (QTcF, ms): QTcF = rbase * (1 +",
-    "e_male_rbase * (1 - SEXF)) * (1 + e_study_chf6001_ext_sad_rbase *",
+    "cov_male_rbase * (1 - SEXF)) * (1 + cov_study_chf6001_ext_sad_rbase *",
     "STUDY_CHF6001_EXT_SAD) * (1 + sum of 24-, 12- and 6-h cosines with",
     "fractional amplitudes rbase_circ_famp1..3 and acrophases tacro1..3)",
     "+ slope * CP_TANIMILAST_NGML, with a 24-h mean baseline of 409 ms,",
@@ -57,7 +57,7 @@ Jolling_2019_tanimilast_QTcF <- function() {
       reference_category = "1 (female)",
       notes = paste(
         "Code S2: 'IF(SEX.EQ.1) BASESEX=THETA(10)' with THETA(10) the fractional change in BASE for males (Table 2 '% difference in BASE for males' = -3.33), so the source SEX = 1 is male and SEXF = 1 - SEX.",
-        "The model applies the male shift as (1 + e_male_rbase * (1 - SEXF)); females (SEXF = 1) carry the reference baseline.",
+        "The model applies the male shift as (1 + cov_male_rbase * (1 - SEXF)); females (SEXF = 1) carry the reference baseline.",
         "All 74 first-in-human subjects were male; 12 of 48 Extension subjects were female (Table S1)."
       ),
       source_name = "SEX (1 = male)"
@@ -164,11 +164,11 @@ Jolling_2019_tanimilast_QTcF <- function() {
     label("Linear concentration-QTcF slope SL (ms/(ng/mL))")
     # Table 2 'Slope (10-3 ms/pg/mL)' = 0.191 (SE 0.228) = 0.191 ms per ng/mL
 
-    e_male_rbase <- -0.0333
+    cov_male_rbase <- -0.0333
     label("Fractional change in BASE for males, ThetaSEX (fraction)")
     # Table 2 '% difference in BASE for males' = -3.33 (SE 0.848)
 
-    e_study_chf6001_ext_sad_rbase <- 0.0383
+    cov_study_chf6001_ext_sad_rbase <- 0.0383
     label("Fractional change in BASE in the Extension single-ascending-dose part, ThetaSTUPART (fraction)")
     # Table 2 '% difference in BASE for SAD in Extension' = 3.83 (SE 1.12)
 
@@ -187,8 +187,8 @@ Jolling_2019_tanimilast_QTcF <- function() {
     # Individual baseline with the multiplicative covariate factors
     # (Results equation; Code S2 BASECOV).
     rbase <- exp(lrbase + etalrbase) *
-      (1 + e_male_rbase * (1 - SEXF)) *
-      (1 + e_study_chf6001_ext_sad_rbase * STUDY_CHF6001_EXT_SAD)
+      (1 + cov_male_rbase * (1 - SEXF)) *
+      (1 + cov_study_chf6001_ext_sad_rbase * STUDY_CHF6001_EXT_SAD)
 
     famp1 <- rbase_circ_famp1 * exp(etarbase_circ_famp1)
     famp2 <- rbase_circ_famp2 * exp(etarbase_circ_famp2)

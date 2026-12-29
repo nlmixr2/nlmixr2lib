@@ -68,13 +68,13 @@ collects them.
 | `lvc` | 7.41 L | Table 2, final model, Vc; Eq. 4 |
 | `lq` | 6.45 L/h | Table 2, final model, Q |
 | `lvp` | 9.33 L | Table 2, final model, Vp |
-| `e_crcl_cl` | 0.29 | Table 2, CL-CLcr; Eq. 3 exponent |
+| `cov_crcl_cl` | 0.29 | Table 2, CL-CLcr; Eq. 3 exponent |
 | `crcl_ref_cl` | 2.62 L/h (fixed) | Eq. 3 denominator; Section 3.2.3 (PopPK-cohort median CLcr) |
-| `e_pyridoxic_acid_bl_cl` | -0.042 L/h per ng/mL | Table 2, CL-PDA; Eq. 3 |
+| `cov_pyridoxic_acid_bl_cl` | -0.042 L/h per ng/mL | Table 2, CL-PDA; Eq. 3 |
 | `lpyridoxic_acid_bl_hinge` | 26.5 ng/mL | Section 3.2.3 (PDA cutoff estimated as a structural parameter); Eq. 3 |
-| `e_alb_vc` | -3.67 | Table 2, Vc-ALB; Eq. 4 exponent |
+| `cov_alb_vc` | -3.67 | Table 2, Vc-ALB; Eq. 4 exponent |
 | `alb_ref_vc` | 31.4 g/L (fixed) | Eq. 4 denominator; Section 3.2.3 (PopPK-cohort median ALB) |
-| `e_dis_arf_vc` | 2.02 | Table 2, Vc-GROUP; Eq. 4 (x2.02 AKI, x4.08 = 2.02^2 CRRT) |
+| `cov_dis_arf_vc` | 2.02 | Table 2, Vc-GROUP; Eq. 4 (x2.02 AKI, x4.08 = 2.02^2 CRRT) |
 | `etalcl` variance | 0.264^2 = 0.0697 | Table 2, IIV on CL 26.4% (see Assumptions) |
 | `etalvc` variance | 0.227^2 = 0.0515 | Table 2, IIV on Vc 22.7% |
 | `etalq` variance | 1.086^2 = 1.179 | Table 2, IIV on Q 108.6% |

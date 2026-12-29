@@ -104,9 +104,9 @@ table collects them for review.
 | `ldgb` (DGB, fixed)                                    | 1.00 h             | fixed(log(1.00))    | Table 2 (fixed)       |
 | `lk72` (k72, fixed)                                    | 10.0 1/h           | fixed(log(10.0))    | Table 2 (fixed)       |
 | `lk57` (k57)                                           | 0.0796 1/h         | log(0.0796)         | Table 2               |
-| `e_crcl_cl_mpag` (CRCL exponent on CL fMPAG)           | 1.36               | 1.36                | Table 2 covariate effects |
-| `e_alb_bmax` (ALB exponent on BMAX)                    | 1.39               | 1.39                | Table 2 covariate effects |
-| `e_csa_k57` (CsA multiplier on k57)                    | 0.002              | 0.002               | Table 2 covariate effects |
+| `cov_crcl_cl_mpag` (CRCL exponent on CL fMPAG)           | 1.36               | 1.36                | Table 2 covariate effects |
+| `cov_alb_bmax` (ALB exponent on BMAX)                    | 1.39               | 1.39                | Table 2 covariate effects |
+| `cov_csa_k57` (CsA multiplier on k57)                    | 0.002              | 0.002               | Table 2 covariate effects |
 | `etaltlag` IPV TLAG (eta variance)                     | 161% CV            | log(1+1.61^2)=1.279 | Table 2               |
 | `etalvc`   IPV Vc fMPA                                 |  97% CV            | log(1+1.16^2)=0.853 | Table 2 (IPV Vc=116%) |
 | `etalcl`   IPV CL fMPA                                 |  97% CV            | log(1+0.97^2)=0.663 | Table 2               |
@@ -114,10 +114,10 @@ table collects them for review.
 | `etalcl_mpag` IPV CL fMPAG                             | 106% CV            | log(1+1.06^2)=0.753 | Table 2               |
 | `etaltgb` IPV TGB                                      | 141% CV (additive in source; packaged as log-normal) | log(1+1.41^2)=1.095 | Table 2               |
 | `etalk57` IPV k57 (FIXED)                              |  71% CV (fixed)    | fixed(log(1+0.71^2))=fixed(0.408) | Table 2 |
-| `propSd` (residual error on tMPA, log-additive)        | 0.52               | 0.52                | Table 2 additive error tMPA  |
-| `propSd_fMPA` (residual error on fMPA)                 | 0.993              | 0.993               | Table 2 additive error fMPA  |
-| `propSd_mpag` (residual error on tMPAG)                | 0.186              | 0.186               | Table 2 additive error tMPAG |
-| `propSd_fMPAG` (residual error on fMPAG)               | 0.551              | 0.551               | Table 2 additive error fMPAG |
+| `expSd` (residual error on tMPA, log-additive)        | 0.52               | 0.52                | Table 2 additive error tMPA  |
+| `expSd_fMPA` (residual error on fMPA)                 | 0.993              | 0.993               | Table 2 additive error fMPA  |
+| `expSd_mpag` (residual error on tMPAG)                | 0.186              | 0.186               | Table 2 additive error tMPAG |
+| `expSd_fMPAG` (residual error on fMPAG)               | 0.551              | 0.551               | Table 2 additive error fMPAG |
 | Competitive binding ODE: d(bMPA)/dt = k24 * fMPA * (BMAX - bMPA - bMPAG) - k42 * bMPA   | n/a | encoded | Eq. 1-7, page 545 (paper) |
 | Mass-balance MPA -> MPAG conversion (1:1 molar)        | n/a                | kel * central -> d(central_mpag)/dt | Methods, page 545 |
 | Gallbladder accumulation and emptying                  | n/a                | k57 * central_mpag - k72 * gallbladder * indicator(TGB <= tpost <= TGB + DGB) | Methods, page 545 |
@@ -585,11 +585,10 @@ source.
   mmol/L (Table 2). The Methods section ("Residual variability ...
   described using an additional error model for logarithmically
   transformed data") indicates this is a NONMEM LTBS pattern: an
-  additive error on the log-transformed observation, which
-  corresponds to a proportional error on the linear-scale observation
-  with CV approximately equal to the log-scale SD. The packaged model
-  encodes the four values as proportional residual SDs (`propSd`,
-  `propSd_fMPA`, `propSd_mpag`, `propSd_fMPAG`). The relative
+  additive error on the log-transformed observation. The packaged
+  model uses `lnorm()` for each analyte, with the four values as SDs on
+  the log scale (`expSd`, `expSd_fMPA`, `expSd_mpag`,
+  `expSd_fMPAG`). The relative
   magnitudes (tMPAG smallest, then tMPA, then fMPAG, then fMPA
   largest) are consistent with the relative difficulty of measuring
   the four analytes (the bulk total concentrations are easier than

@@ -121,11 +121,11 @@ Ali_2022_naphthoquine <- function() {
     # Allometric exponents fixed to the theory-based values (Methods 'using the
     # suggested exponents of 1 for volumes of distribution and 3/4 for
     # clearance terms'; Table 2 footnote a equations).
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on CL/F (unitless)") # Table 2 footnote a: 'CL/F = theta_pop * (FFM/45)^0.75 for naphthoquine'
-    e_wt_q <- fixed(0.75)
+    cov_wt_q <- fixed(0.75)
     label("Allometric exponent of body weight on Q/F (unitless)") # Methods: 'exponents of ... 3/4 for clearance terms'; Table 2 footnote a: all clearances except naphthoquine CL scaled by body weight
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on Vc/F and Vp/F (unitless)") # Table 2 footnote a: 'V/F = theta_pop * (wt/55) for naphthoquine and artemisinin'
 
     # IIV reported as approximate %CV = sqrt(omega^2) * 100 (Table 2 footnote
@@ -142,10 +142,10 @@ Ali_2022_naphthoquine <- function() {
     label("Proportional residual error (fraction)") # Table 2 'Proportional error (%)' = 25.1 (22.2-27.6)
   })
   model({
-    cl <- exp(lcl + etalcl) * (FFM / 45)^e_ffm_cl
-    vc <- exp(lvc) * (WT / 55)^e_wt_vc
-    q <- exp(lq) * (WT / 55)^e_wt_q
-    vp <- exp(lvp) * (WT / 55)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (FFM / 45)^cov_ffm_cl
+    vc <- exp(lvc) * (WT / 55)^cov_wt_vc
+    q <- exp(lq) * (WT / 55)^cov_wt_q
+    vp <- exp(lvp) * (WT / 55)^cov_wt_vc
     ka <- exp(lka + etalka)
     mtt <- exp(lmtt + etalmtt)
     ntr <- exp(lntr)

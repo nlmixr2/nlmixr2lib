@@ -108,8 +108,8 @@ Kumpulainen_2010_flurbiprofen <- function() {
     # intercompartmental clearances Q2, Q and QCSF carry no WT
     # scaling in Table 2 and are encoded the same way here.
     # ============================================================
-    e_wt_cl    <- fixed(0.75); label("Allometric exponent on CL (unitless)")                                # Table 2: CL (l/h) * (WT/70)^0.75; Discussion: "the exponents were fixed to 1 and 0.75 in this study"
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent shared across all volumes V_central / V_shallow / V_deep / V_CSF (unitless)") # Table 2: V_central / V_shallow / V_deep all * (WT/70); Results: V_CSF "also scaled by weight"
+    cov_wt_cl    <- fixed(0.75); label("Allometric exponent on CL (unitless)")                                # Table 2: CL (l/h) * (WT/70)^0.75; Discussion: "the exponents were fixed to 1 and 0.75 in this study"
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent shared across all volumes V_central / V_shallow / V_deep / V_CSF (unitless)") # Table 2: V_central / V_shallow / V_deep all * (WT/70); Results: V_CSF "also scaled by weight"
 
     # ============================================================
     # Inter-individual variability - Kumpulainen 2010 Table 2.
@@ -160,11 +160,11 @@ Kumpulainen_2010_flurbiprofen <- function() {
     # weight in Table 2; the (WT/70) factor appears only on the CL
     # and V rows in the source table, so it is applied here only
     # to cl and all volumes.
-    cl    <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc    <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp    <- exp(lvp)          * (WT / 70)^e_wt_vc_vp
-    vp2   <- exp(lvp2)         * (WT / 70)^e_wt_vc_vp
-    v_csf  <- exp(lv_csf)        * (WT / 70)^e_wt_vc_vp
+    cl    <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc    <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp    <- exp(lvp)          * (WT / 70)^cov_wt_vc_vp
+    vp2   <- exp(lvp2)         * (WT / 70)^cov_wt_vc_vp
+    v_csf  <- exp(lv_csf)        * (WT / 70)^cov_wt_vc_vp
     q     <- exp(lq)
     q2    <- exp(lq2)
     ka    <- exp(lka + etalka)

@@ -135,7 +135,7 @@ Chae_2019_bloodPressure <- function() {
     le0_dbp <- log(69.5)
     label("24 h mean diastolic blood pressure (mesor) (mmHg)")
     # Table 2, 'Mesor (mmHg) DBP' = 69.5 (RSE 2%)
-    e_wt_e0_sbp <- 0.0067
+    cov_wt_e0_sbp <- 0.0067
     label("Exponential effect of body weight on the SBP mesor, centred on 70 kg (1/kg)")
     # Table 2, 'theta' = 0.0067 (RSE 22%); Equation 4
 
@@ -224,7 +224,7 @@ Chae_2019_bloodPressure <- function() {
 
   model({
     # Mesors (Equation 4 for the weight effect on SBP)
-    e0_sbp <- exp(le0_sbp + e_wt_e0_sbp * (WT - 70) + etale0_sbp)
+    e0_sbp <- exp(le0_sbp + cov_wt_e0_sbp * (WT - 70) + etale0_sbp)
     e0_dbp <- exp(le0_dbp + etale0_dbp)
 
     # Class-specific cosinor parameters; the amplitude etas act on dippers only

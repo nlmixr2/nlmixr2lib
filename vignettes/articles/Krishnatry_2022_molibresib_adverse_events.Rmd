@@ -78,17 +78,17 @@ The same information is available programmatically, e.g.
 | `lgamma` | log(0.157) | Table 3b 'Feedback power term' |
 | `lec50` | log(4.85) umol/L TAM | Table 3b 'Drug effect EC50' |
 | `lemax` | fixed(-0.001) | Supplementary Text S1 `$THETA -0.001 FIX ; EMAX; LOG`; Table 2a Run 209 |
-| `e_tumtp_gist_gamma` | 0.370 | Table 3b 'Feedback GIST'; Text S1 `IF(CANCER.EQ.3)` |
-| `e_tumtp_nut_hrpc_gamma` | -0.306 | Table 3b 'Feedback NC, prostate'; Text S1 `IF(CANCER.GE.7)` |
+| `cov_tumtp_gist_gamma` | 0.370 | Table 3b 'Feedback GIST'; Text S1 `IF(CANCER.EQ.3)` |
+| `cov_tumtp_nut_hrpc_gamma` | -0.306 | Table 3b 'Feedback NC, prostate'; Text S1 `IF(CANCER.GE.7)` |
 | `etalrbase`, `etalktr`, `etalgamma`, `etalec50` | 0.121, 0.0171, 0.218, 0.383 | Table 3b omega^2 rows |
 | `expSd` | sqrt(0.0763) | Table 3b sigma; Text S1 `$ERROR Y = LOG(A(13)) + EPS(1)` |
 | Platelet ODEs | n/a | Figure 1b; Text S1 `$DES` `DADT(9)`-`DADT(13)` |
 | `e0` (INT) | -4.00 ms | Table 4a (CI midpoint) |
-| `e_qtc_bl_e0` (DM) | -0.221 ms/ms | Table 4a (CI midpoint of -0.318, -0.124) |
+| `cov_qtc_bl_e0` (DM) | -0.221 ms/ms | Table 4a (CI midpoint of -0.318, -0.124) |
 | `pow_gsk3529246_occ145`, `_occ2`, `_occ3` | 0.2545, 0.3945, 0.3335 | Table 4a P145 / P2 / P3 (CI midpoints) |
 | `etae0`, `etaiov_e0`, `addSd` | 7.84^2, 7.12^2, 9.18 ms | Table 4a IIV / IOV / RUV (SDs) |
 | dQTcF equation | n/a | Figure S1b |
-| GI `logit_ref`, `e_conc_logit` | see each file | Table S3, rows named in each file |
+| GI `logit_ref`, `cov_conc_logit` | see each file | Table S3, rows named in each file |
 
 # Platelets (thrombocytopenia)
 

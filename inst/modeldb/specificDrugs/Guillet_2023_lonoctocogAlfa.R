@@ -74,8 +74,8 @@ Guillet_2023_lonoctocogAlfa <- function() {
     # distribution these values imply.
     lrbase <- fixed(log(0.76)); label("Endogenous (basal) FVIII activity (IU/dL)") # Table 2 BASE 0.76 IU/dL (RSE '-')
 
-    e_wt_cl <- 0.64; label("Power exponent of body weight on CL, centred at 68 kg (unitless)") # Table 2 'WT effect on CL' 0.64 (RSE 15.1%)
-    e_wt_vc <- 0.87; label("Power exponent of body weight on V1, centred at 68 kg (unitless)") # Table 2 'WT effect on V1' 0.87 (RSE 9.7%)
+    cov_wt_cl <- 0.64; label("Power exponent of body weight on CL, centred at 68 kg (unitless)") # Table 2 'WT effect on CL' 0.64 (RSE 15.1%)
+    cov_wt_vc <- 0.87; label("Power exponent of body weight on V1, centred at 68 kg (unitless)") # Table 2 'WT effect on V1' 0.87 (RSE 9.7%)
 
     # IIV, log-normal. Table 2 footnote a: 'Values shown represent the variance
     # of the random effect'. Reproducing the Figure 4 trough medians, 90% PIs
@@ -91,8 +91,8 @@ Guillet_2023_lonoctocogAlfa <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (WT / 68)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 68)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 68)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 68)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
     rbase <- exp(lrbase + etalrbase)

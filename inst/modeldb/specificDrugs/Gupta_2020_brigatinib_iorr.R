@@ -78,7 +78,7 @@ Gupta_2020_brigatinib_iorr <- function() {
     # response'.
     # The column headed SD is the standard error of the estimate.
     logit_ref <- -4.7783; label("Logit of the probability of intracranial objective response at a time-averaged AUC of 1 ng*h/mL (unitless)") # Table 2, iORR, until best intracranial response: Intercept -4.7783 (SD 3.4094), P = 0.161
-    e_auc_logit <- 0.5605; label("Log-odds of intracranial objective response per unit natural log of the time-averaged AUC (unitless)") # Table 2, iORR, until best intracranial response: Log (time-averaged AUC until best intracranial response) 0.5605 (SD 0.3615), P = 0.121
+    cov_auc_logit <- 0.5605; label("Log-odds of intracranial objective response per unit natural log of the time-averaged AUC (unitless)") # Table 2, iORR, until best intracranial response: Log (time-averaged AUC until best intracranial response) 0.5605 (SD 0.3615), P = 0.121
 
     # The source is a binomial logistic regression (Bernoulli likelihood,
     # no random effects). The tiny additive residual below exists only so
@@ -90,7 +90,7 @@ Gupta_2020_brigatinib_iorr <- function() {
   model({
     # The exposure enters as the natural log of the time-averaged AUC in
     # ng*h/mL; AUC_BRIG_EVT is in ug*h/mL/day.
-    logit_icorr <- logit_ref + e_auc_logit * log(1000 * AUC_BRIG_EVT)
+    logit_icorr <- logit_ref + cov_auc_logit * log(1000 * AUC_BRIG_EVT)
 
     prob_icorr <- expit(logit_icorr)
 

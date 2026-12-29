@@ -61,14 +61,14 @@ The same information is available programmatically via
 |----------------------|-------|-----------------|
 | `lcl_int` (CL intercept) | `log(0.636)` L/h | Table 3, theta1 |
 | `lvc` (V at SEXF = 0.309) | `log(10.925)` L | Table 3, theta2 |
-| `e_crcl_cl` | 0.109 L/h per 100 mL/min | Table 3, theta5 (kCrCl); Eq 1 |
-| `e_sexf_vc` | -2.524 L | Table 3, theta6 (kSex); Eq 2 |
+| `cov_crcl_cl` | 0.109 L/h per 100 mL/min | Table 3, theta5 (kCrCl); Eq 1 |
+| `cov_sexf_vc` | -2.524 L | Table 3, theta6 (kSex); Eq 2 |
 | `etacl` (additive, variance) | 0.027 (L/h)^2 | Table 3, IIV Cl; Eq 1 `+ eta` |
 | `addSd` | 3.805 mg/L | Table 3, theta3 |
 | `propSd` | 0.296 | Table 3, theta4 |
 | `propSdHigh` | -0.546 | Table 3, theta7 ("Error Slope for Higher iPRED") |
-| CL equation | `exp(lcl_int) + e_crcl_cl * (CRCL - 63.35) / 100 + etacl` | Eq 1 |
-| V equation | `exp(lvc) - e_sexf_vc * (SEXF - 0.309)` | Eq 2; Sex coding in Results 2.3 |
+| CL equation | `exp(lcl_int) + cov_crcl_cl * (CRCL - 63.35) / 100 + etacl` | Eq 1 |
+| V equation | `exp(lvc) - cov_sexf_vc * (SEXF - 0.309)` | Eq 2; Sex coding in Results 2.3 |
 | Residual SD | `addSd + propSd * Cc` below 80 mg/L; `abs(propSdHigh) * Cc` at or above | Results 2.3, paragraph after Table 3 |
 | `d/dt(central) <- -kel * central` | n/a | Results 2.3 ("one-compartment first-order elimination") |
 

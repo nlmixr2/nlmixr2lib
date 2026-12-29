@@ -87,11 +87,11 @@ Nakatani_2013_E2110_direct_rat <- function() {
     lcl <- log(15.16); label("Apparent clearance CL/F per kg, males (L/h/kg)") # Figure 6 male line, read back; not printed
     lq <- log(5.305); label("Apparent intercompartmental clearance Q/F per kg, males (L/h/kg)") # Figure 6 male line, read back; not printed
     lvp <- log(7.742); label("Apparent peripheral volume V2/F per kg, males (L/kg)") # Figure 6 male line, read back; not printed
-    e_sexf_ka <- log(1.344 / 2.352); label("Log-scale effect of female sex on ka (unitless)") # Figure 6 female line, read back: ka 1.344 1/h
-    e_sexf_vc <- log(3.339 / 9.628); label("Log-scale effect of female sex on V1/F (unitless)") # Figure 6 female line, read back: V1/F 3.339 L/kg
-    e_sexf_cl <- log(1.830 / 15.16); label("Log-scale effect of female sex on CL/F (unitless)") # Figure 6 female line, read back: CL/F 1.830 L/h/kg
-    e_sexf_q <- log(2.161 / 5.305); label("Log-scale effect of female sex on Q/F (unitless)") # Figure 6 female line, read back: Q/F 2.161 L/h/kg
-    e_sexf_vp <- log(2.537 / 7.742); label("Log-scale effect of female sex on V2/F (unitless)") # Figure 6 female line, read back: V2/F 2.537 L/kg
+    cov_sexf_ka <- log(1.344 / 2.352); label("Log-scale effect of female sex on ka (unitless)") # Figure 6 female line, read back: ka 1.344 1/h
+    cov_sexf_vc <- log(3.339 / 9.628); label("Log-scale effect of female sex on V1/F (unitless)") # Figure 6 female line, read back: V1/F 3.339 L/kg
+    cov_sexf_cl <- log(1.830 / 15.16); label("Log-scale effect of female sex on CL/F (unitless)") # Figure 6 female line, read back: CL/F 1.830 L/h/kg
+    cov_sexf_q <- log(2.161 / 5.305); label("Log-scale effect of female sex on Q/F (unitless)") # Figure 6 female line, read back: Q/F 2.161 L/h/kg
+    cov_sexf_vp <- log(2.537 / 7.742); label("Log-scale effect of female sex on V2/F (unitless)") # Figure 6 female line, read back: V2/F 2.537 L/kg
 
     # PD: direct hyperbolic Emax on plasma concentration (Equation 4).
     lemax <- fixed(log(100)); label("Maximum receptor occupancy Emax (%)") # Results: ROmax held at 100 because 3 and 10 mg/kg gave full occupancy
@@ -105,11 +105,11 @@ Nakatani_2013_E2110_direct_rat <- function() {
   })
 
   model({
-    ka <- exp(lka + e_sexf_ka * SEXF)
-    vc <- exp(lvc + e_sexf_vc * SEXF)
-    cl <- exp(lcl + e_sexf_cl * SEXF)
-    q <- exp(lq + e_sexf_q * SEXF)
-    vp <- exp(lvp + e_sexf_vp * SEXF)
+    ka <- exp(lka + cov_sexf_ka * SEXF)
+    vc <- exp(lvc + cov_sexf_vc * SEXF)
+    cl <- exp(lcl + cov_sexf_cl * SEXF)
+    q <- exp(lq + cov_sexf_q * SEXF)
+    vp <- exp(lvp + cov_sexf_vp * SEXF)
 
     emax <- exp(lemax)
     ec50_mpfc <- exp(lec50_mpfc)

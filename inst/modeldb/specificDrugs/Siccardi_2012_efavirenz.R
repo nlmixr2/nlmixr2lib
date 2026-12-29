@@ -200,10 +200,10 @@ Siccardi_2012_efavirenz <- function() {
     # The paper prints the three resulting typical values instead of
     # theta1 and theta2, so each shift below is an exact difference of
     # printed values.
-    e_516gt_cl <- 9.7 - 13.3
+    cov_516gt_cl <- 9.7 - 13.3
     label("Linear-additive shift on CL/F for CYP2B6 516GT heterozygotes (L/h)")  # Siccardi 2012 Table 2, Population PK column: CL/F 516GT = 9.7 L/h (RSE 12%) vs 13.3 L/h for 516GG, i.e. -3.6 L/h (27.1% lower); the Discussion reports the corresponding IVIVE decrement as 26%.
 
-    e_516tt_cl <- 2.6 - 13.3
+    cov_516tt_cl <- 2.6 - 13.3
     label("Linear-additive shift on CL/F for CYP2B6 516TT homozygotes (L/h)")  # Siccardi 2012 Table 2, Population PK column: CL/F 516TT = 2.6 L/h (RSE 41%) vs 13.3 L/h for 516GG, i.e. -10.7 L/h (80.5% lower). Only 10 subjects were 516TT; the Discussion states the IVIVE arm underestimated this effect (IVIVE decrement 54%) and flags the disagreement.
 
     # ---- Pharmacodynamics: two binary logistic exposure-response models
@@ -220,13 +220,13 @@ Siccardi_2012_efavirenz <- function() {
     logite0_supp <- -8.38
     label("Logit of the probability of viral suppression at C8-16h = 1 ng/mL (unitless)")  # Siccardi 2012 Results, 'PD of dose reduction' (below Equation 1): 'For viral suppression, A = -8.38 ... with a SE of 100% for A'.
 
-    e_c816_supp <- 3.12
+    cov_c816_supp <- 3.12
     label("Log-odds of viral suppression per 10-fold increase in C8-16h (unitless)")  # Siccardi 2012 Results, 'PD of dose reduction': 'B = 3.12 ... 42% for B'; corroborated by the reported odds ratio for log10 C8-16h, OR = 22.6 (95% CI 1.37-372, P = 0.029), since exp(3.12) = 22.65.
 
     logite0_cns <- -6.65
     label("Logit of the probability of CNS side effects at C8-16h = 1 ng/mL (unitless)")  # Siccardi 2012 Results, 'PD of dose reduction': 'For CNS side effects, A = -6.65 ... with an SE of 43% for A'.
 
-    e_c816_cns <- 1.68
+    cov_c816_cns <- 1.68
     label("Log-odds of CNS side effects per 10-fold increase in C8-16h (unitless)")  # Siccardi 2012 Results, 'PD of dose reduction': 'B = 1.68 ... 51% for B'; corroborated by the reported odds ratio for log10 C8-16h, OR = 5.4 (95% CI 1.01-28.7, P = 0.05), since exp(1.68) = 5.37.
 
     # ---- Inter-individual variability ---------------------------------
@@ -255,8 +255,8 @@ Siccardi_2012_efavirenz <- function() {
     hom_516 <- (SNP_CYP2B6_RS3745274_T_COUNT == 2)
 
     tvcl <- exp(lcl) +
-      e_516gt_cl * het_516 +
-      e_516tt_cl * hom_516
+      cov_516gt_cl * het_516 +
+      cov_516tt_cl * hom_516
 
     ka <- exp(lka)
     cl <- tvcl * exp(etalcl)
@@ -296,8 +296,8 @@ Siccardi_2012_efavirenz <- function() {
     # 7. Exposure-response (Siccardi 2012 Equation 1). Two independent
     #    binary logistic regressions on log10(C8-16h).
     lc816 <- log10(max(c816, 1e-12))
-    psupp <- expit(logite0_supp + e_c816_supp * lc816)
-    pcns  <- expit(logite0_cns  + e_c816_cns  * lc816)
+    psupp <- expit(logite0_supp + cov_c816_supp * lc816)
+    pcns  <- expit(logite0_cns  + cov_c816_cns  * lc816)
 
     # 8. Residual error: proportional structure, magnitude unpublished.
     Cc ~ prop(propSd)

@@ -191,7 +191,7 @@ PradoVelasco_2020_tacrolimus <- function() {
     ltcirc_shift <- fixed(log(0.7)); label("Time shift of the circadian waveform relative to the morning dose (h)") # Table 3 'thetatchr' = 0.7 h, RSE printed as '-' (not estimated)
 
     # Covariate effect
-    e_bsa_q <- 1.17; label("Power exponent of BSA on Cld (unitless)") # Results 'Fitting and evaluation of PK model': 'estimated exponent thetac for exponential correlation (Eq. (9)) was 1.17'
+    cov_bsa_q <- 1.17; label("Power exponent of BSA on Cld (unitless)") # Results 'Fitting and evaluation of PK model': 'estimated exponent thetac for exponential correlation (Eq. (9)) was 1.17'
 
     # IIV (Table 3 'Interindividual variabilities', variances of exponential etas)
     etalcl ~ 0.10 # Table 3 'IIVCl' = 0.10 (RSE 20%); Results: CV 31%
@@ -213,7 +213,7 @@ PradoVelasco_2020_tacrolimus <- function() {
     tcirc_shift <- exp(ltcirc_shift + etaltcirc_shift)
     vc <- exp(lvc)
     vp <- exp(lvp)
-    q <- exp(lq) * (BSA / 1.328443)^e_bsa_q
+    q <- exp(lq) * (BSA / 1.328443)^cov_bsa_q
 
     # 24-h periodic trapezoidal waveform fw(t - tchr) (Eq. (1), Figure 1):
     # 1 over the diurnal phase (0-10 h), linear 2-h ramp down to rchr

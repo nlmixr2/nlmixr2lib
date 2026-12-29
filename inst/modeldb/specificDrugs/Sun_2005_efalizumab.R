@@ -90,12 +90,12 @@ Sun_2005_efalizumab <- function() {
     # Covariate effects on CL/F (Results, final CL/F equation):
     # CL/F = thetaCL (BW/91.0)^thetaBW (1 + thetaOBS OBS) (PASI/17.1)^thetaPASI
     #        (LYM/1.82)^thetaLYM (AGE/44)^thetaAGE (1 + thetaDOSE DOSE)
-    e_wt_cl <- 0.754; label("Power exponent of body weight on CL/F (unitless)") # Table I 'thetaWT' 0.754
-    e_obese_cl <- 0.0997; label("Fractional change in CL/F for obese subjects (fraction)") # Table I 'thetaOBS' 0.0997
-    e_pasi_cl <- 0.220; label("Power exponent of baseline PASI on CL/F (unitless)") # Table I 'thetaPASI' 0.220
-    e_lymph_cl <- 0.165; label("Power exponent of lymphocyte count on CL/F (unitless)") # Table I 'thetaLYM' 0.165
-    e_age_cl <- 0.218; label("Power exponent of age on CL/F (unitless)") # Table I 'thetaAGE' 0.218
-    e_dose_high_cl <- -0.240; label("Fractional change in CL/F for the 2 mg/kg/wk dose group (fraction)") # Table I 'thetaDOSE' -0.240
+    cov_wt_cl <- 0.754; label("Power exponent of body weight on CL/F (unitless)") # Table I 'thetaWT' 0.754
+    cov_obese_cl <- 0.0997; label("Fractional change in CL/F for obese subjects (fraction)") # Table I 'thetaOBS' 0.0997
+    cov_pasi_cl <- 0.220; label("Power exponent of baseline PASI on CL/F (unitless)") # Table I 'thetaPASI' 0.220
+    cov_lymph_cl <- 0.165; label("Power exponent of lymphocyte count on CL/F (unitless)") # Table I 'thetaLYM' 0.165
+    cov_age_cl <- 0.218; label("Power exponent of age on CL/F (unitless)") # Table I 'thetaAGE' 0.218
+    cov_dose_high_cl <- -0.240; label("Fractional change in CL/F for the 2 mg/kg/wk dose group (fraction)") # Table I 'thetaDOSE' -0.240
 
     # IIV, exponential model. Table I rows 'omega, %' are omega x 100 (the SD of
     # eta), the same square-root convention Methods states for the sigma rows,
@@ -111,12 +111,12 @@ Sun_2005_efalizumab <- function() {
   })
   model({
     cl <- exp(lcl + etalcl) *
-      (WT / 91)^e_wt_cl *
-      (1 + e_obese_cl * DIS_OBESE) *
-      (PASI_BL / 17.1)^e_pasi_cl *
-      (LYMPH_ABS / 1820)^e_lymph_cl *
-      (AGE / 44)^e_age_cl *
-      (1 + e_dose_high_cl * DOSE_HIGH)
+      (WT / 91)^cov_wt_cl *
+      (1 + cov_obese_cl * DIS_OBESE) *
+      (PASI_BL / 17.1)^cov_pasi_cl *
+      (LYMPH_ABS / 1820)^cov_lymph_cl *
+      (AGE / 44)^cov_age_cl *
+      (1 + cov_dose_high_cl * DOSE_HIGH)
     vc <- exp(lvc + etalvc)
     ka <- exp(lka + etalka)
 

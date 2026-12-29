@@ -180,8 +180,8 @@ Duwal_2018_dolutegravir <- function() {
     lvc <- log(17.7); label("Apparent central volume of distribution Vc/F for a 70 kg healthy individual (L)") # Table 2, Vc/Fbio = 17.7 L
     lq <- log(0.0082); label("Apparent intercompartmental clearance Q/F for a 70 kg healthy individual (L/h)") # Table 2, Q/Fbio = 0.0082 L/h
     lvp <- log(0.73); label("Apparent peripheral volume of distribution Vp/F for a 70 kg healthy individual (L)") # Table 2, Vp/Fbio = 0.73 L
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT/70 on CL/F and Q/F; assumed standard (unitless)") # Results 'Pharmacokinetics of oral dolutegravir', allometric scaling centred on 70 kg
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of WT/70 on Vc/F and Vp/F; assumed standard (unitless)") # Results 'Pharmacokinetics of oral dolutegravir', allometric scaling centred on 70 kg
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT/70 on CL/F and Q/F; assumed standard (unitless)") # Results 'Pharmacokinetics of oral dolutegravir', allometric scaling centred on 70 kg
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of WT/70 on Vc/F and Vp/F; assumed standard (unitless)") # Results 'Pharmacokinetics of oral dolutegravir', allometric scaling centred on 70 kg
 
     # ---- Direct PD effect (Methods 'Pharmacodynamic parameters', Eq. 9) ----
     lic50 <- fixed(log(89)); label("Protein-binding-adjusted plasma IC50 for integrase inhibition (nM)") # Methods 'Pharmacodynamic parameters', IC50 = 89 nM (CV 25.3%, ref 23)
@@ -219,8 +219,8 @@ Duwal_2018_dolutegravir <- function() {
 
   model({
     # ---- 1. Individual PK parameters ----------------------------------------
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v <- (WT / 70)^e_wt_vc_vp
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v <- (WT / 70)^cov_wt_vc_vp
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) * wt_cl
     vc <- exp(lvc + etalvc) * wt_v

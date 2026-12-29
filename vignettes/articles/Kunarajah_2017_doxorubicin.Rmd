@@ -61,13 +61,13 @@ paper) are flagged.
 | `lcl_form` (Qm formation CL)               | 32.1 L/h/1.8 m^2 FIX           | Table 2 row 9 FIX; Appendix THETA(13) FIX            |
 | `lcl_doxol` (CLm)                     | 19.9 L/h/1.8 m^2               | Table 2 row 7; Appendix THETA(11)                    |
 | `lvc_doxol` (V4)                      | 508 L/1.8 m^2                  | Table 2 row 8; Appendix THETA(12)                    |
-| `e_age_cl` (age-on-CL exponent)       | 0.736 FIX                      | Table 2 row 10 FIX; Appendix THETA(9) FIX            |
-| `e_bsa_clvc` (BSA linear coefficient) | 0.465 FIX                      | Table 2 row 11 FIX; Appendix THETA(10) FIX           |
+| `cov_age_cl` (age-on-CL exponent)       | 0.736 FIX                      | Table 2 row 10 FIX; Appendix THETA(9) FIX            |
+| `cov_bsa_clvc` (BSA linear coefficient) | 0.465 FIX                      | Table 2 row 11 FIX; Appendix THETA(10) FIX           |
 | `lkdeg` (cTnI degradation)            | 0.6 1/h                        | Table 2 row 12; Appendix THETA(16)                   |
 | `lemax` (cTnI Emax)                   | 0.15                           | Table 2 row 14; Appendix THETA(19)                   |
 | `lec50` (cTnI EC50)                   | 11.8 ug/L                      | Table 2 row 15; Appendix THETA(20)                   |
 | `lrbase_ctni` (Cbase cTnI for PCAMT=90)  | 0.021 ug/L (= 20.5 pg/mL)      | Table 2 row 13; Appendix THETA(17); paper text p.6   |
-| `e_pcamt_bl_ctni`                     | 0.00308 per mg/m^2 (~0.31%)    | Table 2 row 16; Appendix THETA(21); paper text p.6   |
+| `cov_pcamt_bl_ctni`                     | 0.00308 per mg/m^2 (~0.31%)    | Table 2 row 16; Appendix THETA(21); paper text p.6   |
 | Proportional residual SD doxorubicin  | 0.203                          | Table 2; Appendix THETA(3)                           |
 | Additive residual SD doxorubicin      | 0.24 ug/L                      | Table 2; Appendix THETA(4)                           |
 | Proportional residual SD doxorubicinol| 0.229                          | Table 2; Appendix THETA(14)                          |
@@ -205,7 +205,7 @@ ggplot(filter(sim_long, analyte == "Troponin I"),
   labs(x = "Time after dose (h)", y = "cTnI (ug/L)",
        colour = "Prior anthracycline\ncumulative dose",
        title  = "Replicates Figure 1 of Kunarajah 2017 (Troponin I panel, typical-value)",
-       caption = "Dashed line at 0.04 ug/L marks the assay's positive-leak threshold (paper Section: Measurement of cTnI). Subjects with prior anthracycline exposure start at a higher baseline because of the e_pcamt_bl_ctni shift; subsequent dynamics depend on the doxorubicin + doxorubicinol Emax stimulation.")
+       caption = "Dashed line at 0.04 ug/L marks the assay's positive-leak threshold (paper Section: Measurement of cTnI). Subjects with prior anthracycline exposure start at a higher baseline because of the cov_pcamt_bl_ctni shift; subsequent dynamics depend on the doxorubicin + doxorubicinol Emax stimulation.")
 ```
 
 ## Figure 2 --model schematic correspondence
@@ -215,7 +215,7 @@ The packaged model maps onto Fig 2 as follows:
 ```{r figure-2-correspondence}
 schematic <- tibble::tribble(
   ~`Fig 2 box / arrow`,                           ~`nlmixr2lib state / parameter`,
-  "Doxorubicin Central V1 (~BSA)",                "central; lvc, e_bsa_clvc",
+  "Doxorubicin Central V1 (~BSA)",                "central; lvc, cov_bsa_clvc",
   "Doxorubicin Peripheral V2 (~BSA)",             "peripheral1; lvp",
   "Doxorubicin Peripheral V3 (~BSA)",             "peripheral2; lvp2",
   "Q2 / Q3 (~BSA)",                               "lq, lq2",

@@ -56,7 +56,7 @@ Hallik_2020_dobutamine_map <- function() {
     # effect'); CL is the fully mature value for a 1618 g neonate.
     lcl <- log(37.2); label("Clearance for a 1618 g neonate at full maturation (L/h)")  # Table 5 MAP row 'CL (L h-1 1618-g-1)' = 37.2 (SE 2.88)
     lvc <- log(4.88); label("Volume of distribution for a 1618 g neonate (L)")  # Table 5 MAP row 'V (L 1618-g-1)' = 4.88 (SE 0.958)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of birth weight on CL (unitless)")  # Equation 1 literal exponent 0.75
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of birth weight on CL (unitless)")  # Equation 1 literal exponent 0.75
     # Methods 2.3: PKPD models used 'the final linear PK structural model with
     # Hill coefficient and PMA50 fixed to values estimated from PK data (Table 2)'.
     ltmat50 <- fixed(log(37.4)); label("Postmenstrual age at 50% of mature CL (week)")  # Table 2 'PMA 50 (weeks)' = 37.4, fixed per Methods 2.3
@@ -86,7 +86,7 @@ Hallik_2020_dobutamine_map <- function() {
     hill_mat <- exp(lhill_mat)
     fmat <- PAGE^hill_mat / (tmat50^hill_mat + PAGE^hill_mat)
 
-    cl <- exp(lcl + etalcl) * (WT_BIRTH / 1.618)^e_wt_cl * fmat
+    cl <- exp(lcl + etalcl) * (WT_BIRTH / 1.618)^cov_wt_cl * fmat
     vc <- exp(lvc + vc_eta_scale * etalcl) * (WT_BIRTH / 1.618)
 
     kel <- cl / vc

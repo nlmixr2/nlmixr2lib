@@ -6,8 +6,8 @@ Chen_2021_inotuzumabOzogamicin_crcri_er <- function() {
     "B-cell acute lymphoblastic leukemia (ALL) treated with inotuzumab ",
     "ozogamicin (InO) (Chen 2021, n = 234 pooled from phase I/II Study 1010 ",
     "and phase III INO-VATE). The probability of CR/CRi is ",
-    "expit(logit_ref + e_blast_cd22_pct_logit * BLAST_CD22_PCT + ",
-    "e_cav_logit * log(CAV)), where CAV is the individual average InO plasma ",
+    "expit(logit_ref + cov_blast_cd22_pct_logit * BLAST_CD22_PCT + ",
+    "cov_cav_logit * log(CAV)), where CAV is the individual average InO plasma ",
     "concentration (cAUC / timeframe up to the time of event or end of ",
     "treatment, in ng/mL) derived from the upstream Garrett 2019 population ",
     "PK model (modellib('Garrett_2019_inotuzumab')), and BLAST_CD22_PCT is ",
@@ -158,8 +158,8 @@ Chen_2021_inotuzumabOzogamicin_crcri_er <- function() {
     # unaffected and confirmed by Figure 1a.
     # ==================================================================
     logit_ref              <- -11.202 ; label("Logit of CR/CRi probability at Cavg = 1 ng/mL and 0% CD22-positive blasts (unitless)")          # Chen 2021 Table 3, CR/CRi ER model, Intercept = -11.202 (P < 0.0001)
-    e_blast_cd22_pct_logit <-   0.051 ; label("Log-odds of CR/CRi per 1 percentage-point increase in baseline CD22-positive blasts (unitless)") # Chen 2021 Table 3, CR/CRi ER model, 'Baseline CD22+, %' = 0.051 (OR 1.052, P = 0.0007)
-    e_cav_logit            <-   2.108 ; label("Log-odds of CR/CRi per unit increase in natural-log InO Cavg (unitless)")                        # Chen 2021 Table 3, CR/CRi ER model, 'Log(Cavg), ng/mL' = 2.108 (OR 8.229, P < 0.0001)
+    cov_blast_cd22_pct_logit <-   0.051 ; label("Log-odds of CR/CRi per 1 percentage-point increase in baseline CD22-positive blasts (unitless)") # Chen 2021 Table 3, CR/CRi ER model, 'Baseline CD22+, %' = 0.051 (OR 1.052, P = 0.0007)
+    cov_cav_logit            <-   2.108 ; label("Log-odds of CR/CRi per unit increase in natural-log InO Cavg (unitless)")                        # Chen 2021 Table 3, CR/CRi ER model, 'Log(Cavg), ng/mL' = 2.108 (OR 8.229, P < 0.0001)
 
     # ==================================================================
     # Source likelihood is Bernoulli (no residual variance estimated).
@@ -172,8 +172,8 @@ Chen_2021_inotuzumabOzogamicin_crcri_er <- function() {
     # Linear predictor (Chen 2021 Results p. 186 and Table 3).
     # CAV is in ng/mL (natural log, uncentred); BLAST_CD22_PCT is in % (0-100).
     logit_crcri <- logit_ref +
-      e_blast_cd22_pct_logit * BLAST_CD22_PCT +
-      e_cav_logit * log(CAV)
+      cov_blast_cd22_pct_logit * BLAST_CD22_PCT +
+      cov_cav_logit * log(CAV)
 
     prob_crcri <- expit(logit_crcri)
 

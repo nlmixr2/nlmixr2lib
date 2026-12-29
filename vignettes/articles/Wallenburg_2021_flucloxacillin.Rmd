@@ -78,13 +78,13 @@ model from `WT`, `HT` and `SEXF` with the Janmahasatian equation.
 | `CL = theta_CLnon-renal + CLCR*theta_CLrenal` | -- | Results Equation 4 |
 | Allometric scaling to FFM 58.2 kg, exponents 0.75 / 1 | fixed | Methods, Pharmacokinetic analysis |
 | `lcl_nonrenal` | 16.7 L/h | Table 2, urinary CLCR (final model) |
-| `e_crcl_cl` | 0.32 L/h per mL/min | Table 2, urinary CLCR (final model) |
+| `cov_crcl_cl` | 0.32 L/h per mL/min | Table 2, urinary CLCR (final model) |
 | `lvc` (V1) | 64.3 L | Table 2, final model |
 | `lq` (Q) | 29.7 L/h | Table 2, final model |
 | `lvp` (V2) | 33.2 L | Table 2, final model |
 | `lkd_pb` (Kd) | 20.3 mg/L | Table 2, final model |
 | `lbmax_pb` (theta_Bmax) | 72.8 mg/L | Table 2, final model |
-| `e_alb_bmax_pb` (theta_albumin) | 3.47 mg/L per g/L | Table 2, final model |
+| `cov_alb_bmax_pb` (theta_albumin) | 3.47 mg/L per g/L | Table 2, final model |
 | `etalcl` | 64.4% -> `log(1 + 0.644^2)` | Table 2, IIV CL |
 | `etalvc` | 153% -> `log(1 + 1.53^2)` | Table 2, IIV V1 |
 | `etalbmax_pb` | 25.5% -> `log(1 + 0.255^2)` | Table 2, IIV Bmax |

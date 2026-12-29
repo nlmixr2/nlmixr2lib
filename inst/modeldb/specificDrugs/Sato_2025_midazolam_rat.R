@@ -80,7 +80,7 @@ Sato_2025_midazolam_rat <- function() {
     # Power-of-indicator ECMO multiplier on V1: the printed equation
     # theta_i = theta_pop * dic * exp(eta) read as theta_pop * dic^ECMO.
     # Discussion: 'ECMO induced an increase in V1 (0.66 vs. 0.22 L)'.
-    e_ecmo_status_vc <- 3.02; label("Multiplicative factor on V1 for ECMO_STATUS = 1 (unitless)") # Table 3: dic (ECMO) = 3.02 (RSE 41.7%)
+    cov_ecmo_status_vc <- 3.02; label("Multiplicative factor on V1 for ECMO_STATUS = 1 (unitless)") # Table 3: dic (ECMO) = 3.02 (RSE 41.7%)
 
     # IIV reported as CV%; omega^2 = log(CV^2 + 1) for the exponential model.
     etalcl ~ 0.617225 # Table 3: omega CL = 92.4 CV% -> log(0.924^2 + 1)
@@ -90,7 +90,7 @@ Sato_2025_midazolam_rat <- function() {
   })
   model({
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * e_ecmo_status_vc^ECMO_STATUS
+    vc <- exp(lvc + etalvc) * cov_ecmo_status_vc^ECMO_STATUS
     vp <- exp(lvp)
     q <- exp(lq)
 

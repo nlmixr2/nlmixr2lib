@@ -59,13 +59,13 @@ Moore_2016_vancomycin <- function() {
     lvp <- log(32.3); label("Typical peripheral volume Vp at WT = 95 kg (L)") # Moore 2016 Table 2: V2 = 32.3 L, RSE 11.8%
 
     # Additive linear covariate effects centered on the cohort median:
-    #   CL_typ = exp(lcl) + e_crcl_cl * (CRCL - 84)
-    #   Vc_typ = exp(lvc) + e_wt_vc   * (WT   - 95)
-    #   Vp_typ = exp(lvp) + e_wt_vp   * (WT   - 95)
+    #   CL_typ = exp(lcl) + cov_crcl_cl * (CRCL - 84)
+    #   Vc_typ = exp(lvc) + cov_wt_vc   * (WT   - 95)
+    #   Vp_typ = exp(lvp) + cov_wt_vp   * (WT   - 95)
     # Q has no covariates (Moore 2016 Table 2; not listed).
-    e_crcl_cl <- 0.0154 ; label("Additive slope of CL on (CRCL - 84) (L/h/(mL/min))")  # Moore 2016 Table 2: CLCRCL = 0.0154, RSE 21.3%
-    e_wt_vc   <- 0.00638; label("Additive slope of Vc on (WT - 95) (L/kg)")          # Moore 2016 Table 2: V1WT   = 0.00638, RSE 98%
-    e_wt_vp   <- 0.0169 ; label("Additive slope of Vp on (WT - 95) (L/kg)")          # Moore 2016 Table 2: V2WT   = 0.0169, RSE 14.6%
+    cov_crcl_cl <- 0.0154 ; label("Additive slope of CL on (CRCL - 84) (L/h/(mL/min))")  # Moore 2016 Table 2: CLCRCL = 0.0154, RSE 21.3%
+    cov_wt_vc   <- 0.00638; label("Additive slope of Vc on (WT - 95) (L/kg)")          # Moore 2016 Table 2: V1WT   = 0.00638, RSE 98%
+    cov_wt_vp   <- 0.0169 ; label("Additive slope of Vp on (WT - 95) (L/kg)")          # Moore 2016 Table 2: V2WT   = 0.0169, RSE 14.6%
 
     # Inter-individual variability (Moore 2016 Table 2 "Intersubject
     # variability" column reports apparent %CV computed as
@@ -90,9 +90,9 @@ Moore_2016_vancomycin <- function() {
     # exponential IIV term -- Moore 2016 Methods: "ISV was modeled using
     # exponential functions" with covariates "described using a linear
     # approach centered around the median covariate."
-    cl <- (exp(lcl) + e_crcl_cl * (CRCL - 84)) * exp(etalcl)
-    vc <- (exp(lvc) + e_wt_vc   * (WT   - 95)) * exp(etalvc)
-    vp <-  exp(lvp) + e_wt_vp   * (WT   - 95)
+    cl <- (exp(lcl) + cov_crcl_cl * (CRCL - 84)) * exp(etalcl)
+    vc <- (exp(lvc) + cov_wt_vc   * (WT   - 95)) * exp(etalvc)
+    vp <-  exp(lvp) + cov_wt_vp   * (WT   - 95)
     q  <-  exp(lq)
 
     kel <- cl / vc

@@ -181,13 +181,13 @@ Lo_2021_revefenacin <- function() {
     lfdepot <- fixed(log(1))
     label("Relative bioavailability of the nebulized dose at the reference dose (unitless)") # Results 3.2: F1 carries the Study 1 and dose covariate terms only; reference value not estimated
 
-    e_study0059_fdepot <- 0.553
+    cov_study0059_fdepot <- 0.553
     label("Multiplicative factor on relative bioavailability for Study 0059 (unitless)") # Table 2 'Study 1 effect on F1' = 0.553 (RSE 7.09%)
-    e_dose_fdepot <- 0.0987
+    cov_dose_fdepot <- 0.0987
     label("Power exponent of dose / 175 ug on relative bioavailability (unitless)") # Table 2 'Dose effect on F1' = 0.0987 (RSE 4.80%)
-    e_age_cl <- -0.559
+    cov_age_cl <- -0.559
     label("Power exponent of age / 64 years on revefenacin CL/F (unitless)") # Table 2 'Age effect on CL/F' = -0.559 (RSE 26.0%)
-    e_wt_q <- 0.485
+    cov_wt_q <- 0.485
     label("Power exponent of weight / 81.2 kg on revefenacin Q/F (unitless)") # Table 2 'Weight effect on Q/F' = 0.485 (RSE 12.4%)
 
     # Table 2 prints IIV as omega SD x 100 (the NONMEM '%CV' convention):
@@ -221,9 +221,9 @@ Lo_2021_revefenacin <- function() {
     # represent this correlation'.
     vc_thrx195518_eta_scale <- 1.45
     label("Scale of the THRX-195518 clearance random effect carried by V3/F (unitless)") # Table 2 'Correlation between CLmet and V3' = 1.45 (RSE 7.46%)
-    e_age_cl_thrx195518 <- -0.777
+    cov_age_cl_thrx195518 <- -0.777
     label("Power exponent of age / 64 years on THRX-195518 CLmet/F (unitless)") # Table 2 'Age effect on CLmet/F' = -0.777 (RSE 13.1%)
-    e_wt_fm <- -0.406
+    cov_wt_fm <- -0.406
     label("Power exponent of weight / 81.2 kg on the fraction metabolized Fmet (unitless)") # Table 2 'Weight effect on Fmet' = -0.406 (RSE 18.1%)
 
     etalcl_thrx195518 ~ 0.13 # Table 2 IIV 36.0%; FDA review 'Metabolite Apparent Clearance Variance' = 0.13
@@ -251,18 +251,18 @@ Lo_2021_revefenacin <- function() {
     wt_ref <- WT / 81.2
     dose_ref <- DOSE_REVEFENACIN_UG / 175
 
-    cl <- exp(lcl + etalcl) * age_ref^e_age_cl
+    cl <- exp(lcl + etalcl) * age_ref^cov_age_cl
     vc <- exp(lvc + etalvc)
-    q <- exp(lq + etalq) * wt_ref^e_wt_q
+    q <- exp(lq + etalq) * wt_ref^cov_wt_q
     vp <- exp(lvp + etalvp)
     ka <- exp(lka)
-    fdepot <- exp(lfdepot + etalfdepot) * dose_ref^e_dose_fdepot * e_study0059_fdepot^STUDY_0059
+    fdepot <- exp(lfdepot + etalfdepot) * dose_ref^cov_dose_fdepot * cov_study0059_fdepot^STUDY_0059
 
-    cl_thrx195518 <- exp(lcl_thrx195518 + etalcl_thrx195518) * age_ref^e_age_cl_thrx195518
+    cl_thrx195518 <- exp(lcl_thrx195518 + etalcl_thrx195518) * age_ref^cov_age_cl_thrx195518
     vc_thrx195518 <- exp(lvc_thrx195518 + vc_thrx195518_eta_scale * etalcl_thrx195518)
     q_thrx195518 <- exp(lq_thrx195518)
     vp_thrx195518 <- exp(lvp_thrx195518)
-    fmet <- fm * wt_ref^e_wt_fm
+    fmet <- fm * wt_ref^cov_wt_fm
 
     kel <- cl / vc
     k12 <- q / vc

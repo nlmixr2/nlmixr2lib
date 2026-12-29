@@ -166,7 +166,7 @@ Supporting source locations for the encoding conventions:
 | `Yuen_1995` CMV coefficient 0.41 (0 for CMV-shedding, 0.41 for retinitis) | Yang 2023 Table 3 footnote: "CMV: CMV = 0 for CMV-shedding patients and 0.41 for patients with CMV retinitis" |
 | BSV reported as %CV with omega = %CV/100 (so variance = (%CV/100)^2) | Yang 2023 Section 2.2: "BSV ... was recorded as the coefficient of variation (CV), and %CV = sqrt(omega^2) * 100%" |
 | BSV is exponential in every included study | Yang 2023 Section 3.2.1: "BSV was described by an exponential model in all the included studies." |
-| Exponential residual error encoded as proportional in linear space | Yang 2023 Section 3.2.1 residual-error tabulation; exponential residual on the natural scale = additive on the log scale = `prop()` in nlmixr2 |
+| Exponential residual error encoded as log-normal (`lnorm`) in `Zhao_2009` and `Acosta_2007` | Yang 2023 Section 3.2.1 residual-error tabulation; `lnorm` is the form the source writes and simulates, while NONMEM's first-order methods estimate it as if it were proportional |
 | Absorption of VGCV is first-order in every related study | Yang 2023 Section 3.2.1: "Absorption of VGCV in all related studies was described as a first-order absorption process." |
 | Lalagkas 2023 and Caldes 2009 converted VGCV doses to GCV equivalents (x 0.72) | Yang 2023 Section 3.2.1 and Table 3 footnote `*` |
 | Covariate units (CKD-EPI, CrCL, CLcr, ASCC, SCR, BSA, GENDER coding) | Yang 2023 Table 3 footnote |

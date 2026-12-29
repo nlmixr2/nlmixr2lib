@@ -85,12 +85,12 @@ Papachristos_2020_bevacizumab_pk <- function() {
     lvp <- log(2.39);  label("Peripheral volume of distribution (L)")           # Table 1 row V2pop
 
     # Allometric / covariate effects on log-CL (paper formula: CL = CLpop * (WT/70)^allo * exp(e * cat))
-    e_wt_cl <- 1.04;  label("Allometric exponent on CL for log(WT/70) (unitless)")  # Table 1 row "log(weight/70) on CL"
-    e_icam1_rs1799969_cl <- -0.423; label("ICAM-1 rs1799969 mutant effect on log-CL (unitless)")  # Table 1 row "ICAM-1 rs1799969 mutant on CL"
+    cov_wt_cl <- 1.04;  label("Allometric exponent on CL for log(WT/70) (unitless)")  # Table 1 row "log(weight/70) on CL"
+    cov_icam1_rs1799969_cl <- -0.423; label("ICAM-1 rs1799969 mutant effect on log-CL (unitless)")  # Table 1 row "ICAM-1 rs1799969 mutant on CL"
 
     # Covariate effects on log-Q
-    e_vegfa_rs1570360_q <-  0.378; label("VEGF-A rs1570360 mutant effect on log-Q (unitless)")  # Table 1 row "VEGF-A rs1570360 mutant on Q"
-    e_vegfa_rs699947_q  <- -0.429; label("VEGF-A rs699947 mutant effect on log-Q (unitless)")   # Table 1 row "VEGF-A rs699947 mutant on Q"
+    cov_vegfa_rs1570360_q <-  0.378; label("VEGF-A rs1570360 mutant effect on log-Q (unitless)")  # Table 1 row "VEGF-A rs1570360 mutant on Q"
+    cov_vegfa_rs699947_q  <- -0.429; label("VEGF-A rs699947 mutant effect on log-Q (unitless)")   # Table 1 row "VEGF-A rs699947 mutant on Q"
 
     # IIV (exponential model: P = Ppop * exp(eta), eta ~ N(0, omega^2))
     # Variances are squares of the SDs reported in Table 1; correlation rho(CL,Q) = -0.999 maps to
@@ -105,10 +105,10 @@ Papachristos_2020_bevacizumab_pk <- function() {
   })
   model({
     # Individual PK parameters
-    # log(CL_i) = lcl + e_wt_cl * log(WT/70) + e_icam * SNP_ICAM1_RS1799969 + etalcl  (Papachristos 2020 sec. 2.2 equation)
-    cl <- exp(lcl + e_wt_cl * log(WT / 70) + e_icam1_rs1799969_cl * SNP_ICAM1_RS1799969 + etalcl)
+    # log(CL_i) = lcl + cov_wt_cl * log(WT/70) + e_icam * SNP_ICAM1_RS1799969 + etalcl  (Papachristos 2020 sec. 2.2 equation)
+    cl <- exp(lcl + cov_wt_cl * log(WT / 70) + cov_icam1_rs1799969_cl * SNP_ICAM1_RS1799969 + etalcl)
     vc <- exp(lvc + etalvc)
-    q  <- exp(lq + e_vegfa_rs1570360_q * SNP_VEGFA_RS1570360 + e_vegfa_rs699947_q * SNP_VEGFA_RS699947 + etalq)
+    q  <- exp(lq + cov_vegfa_rs1570360_q * SNP_VEGFA_RS1570360 + cov_vegfa_rs699947_q * SNP_VEGFA_RS699947 + etalq)
     vp <- exp(lvp + etalvp)
 
     # Two-compartment linear PK with IV-infusion dosing into central

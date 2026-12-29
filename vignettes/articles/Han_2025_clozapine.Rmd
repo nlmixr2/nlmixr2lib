@@ -69,9 +69,9 @@ below collects them in one place for review.
 | `lcl` (CL/F at 70 kg, no zopiclone) | 29.6 L/h | Table 3 and Equation (6); SE 6.5%, bootstrap median 29.4 [26.1, 33.9] |
 | `lvc` (V/F at 70 kg) | 308 L | Table 3 and Equation (7); SE 14.4%, bootstrap median 309 [230, 421] |
 | `lka` (absorption rate constant) | 1.3 1/h, **fixed** | Table 3 prints "1.3 (fixed)"; Methods, Model building, citing refs 25-26 (Li 2012; Shang 2014) |
-| `e_wt_cl` (allometric exponent, CL/F) | 0.75, **fixed** | Methods, Equation (3), citing Anderson & Holford 2008; assembled in Equation (6) |
-| `e_wt_vc` (allometric exponent, V/F) | 1, **fixed** | Methods, Equation (3); assembled in Equation (7) |
-| `e_zop_cl` (zopiclone effect on CL/F) | -0.254 | Table 3 (theta_ZOP), SE 30.8%, bootstrap median -0.241 [-0.408, -0.009]; assembled in Equation (6) |
+| `cov_wt_cl` (allometric exponent, CL/F) | 0.75, **fixed** | Methods, Equation (3), citing Anderson & Holford 2008; assembled in Equation (6) |
+| `cov_wt_vc` (allometric exponent, V/F) | 1, **fixed** | Methods, Equation (3); assembled in Equation (7) |
+| `cov_zop_cl` (zopiclone effect on CL/F) | -0.254 | Table 3 (theta_ZOP), SE 30.8%, bootstrap median -0.241 [-0.408, -0.009]; assembled in Equation (6) |
 | `etalcl` (IIV on CL/F) | 0.348 as an **SD** (variance 0.348^2) | Table 3 (omega_CL/F), SE 11.3%, bootstrap median 0.342 [0.264, 0.422]; scale settled below |
 | `propSd` (proportional residual error) | 0.257 | Table 3 (sigma_1), SE 6.6%, bootstrap median 0.254 [0.220, 0.289]; form from Methods Equation (2) |
 | Structural model: 1-compartment, first-order oral absorption | n/a | Methods, Model building ("CL/F, V/F, and Ka ... were the main pharmacokinetic parameters") |

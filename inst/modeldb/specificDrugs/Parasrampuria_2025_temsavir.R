@@ -298,13 +298,13 @@ Parasrampuria_2025_temsavir <- function() {
     # Allometry: both exponents carry "Fixed (NA)" in Table 2 with no RSE
     # and no bootstrap CI, so both are wrapped in fixed(). The 0.75 / 1
     # pair is the standard theory-based allometric choice.
-    e_wt_cl_q  <- fixed(0.75) ; label("Body-weight allometric exponent shared by CL/F and Q/F, referenced to 72 kg (unitless)")   # Parasrampuria 2025 Table 2, "Effect of WT on CL/F and Q/F" = 0.75 Fixed (NA)
-    e_wt_vc_vp <- fixed(1)    ; label("Body-weight allometric exponent shared by V2/F and V3/F, referenced to 72 kg (unitless)")  # Parasrampuria 2025 Table 2, "Effect of WT on V2/F and V3/F" = 1 Fixed (NA)
+    cov_wt_cl_q  <- fixed(0.75) ; label("Body-weight allometric exponent shared by CL/F and Q/F, referenced to 72 kg (unitless)")   # Parasrampuria 2025 Table 2, "Effect of WT on CL/F and Q/F" = 0.75 Fixed (NA)
+    cov_wt_vc_vp <- fixed(1)    ; label("Body-weight allometric exponent shared by V2/F and V3/F, referenced to 72 kg (unitless)")  # Parasrampuria 2025 Table 2, "Effect of WT on V2/F and V3/F" = 1 Fixed (NA)
 
     # CYP3A perpetrator effects, both multiplicative on CL/F and both
     # estimated (they are theta8 and theta7 in the Table 2 Note).
-    e_conmed_cyp3a4_ind_mod_cl    <- 1.41  ; label("Multiplicative effect of a concomitant moderate CYP3A inducer on CL/F; 1.41 -> 41% higher CL/F (unitless)")     # Parasrampuria 2025 Table 2, "Effect of CYP3A Inducer on CL/F" = 1.41 (RSE 2.39%), bootstrap 95% CI 1.25-1.58; Results 3.1 quotes it as a "41% increase"
-    e_conmed_cyp3a4_inh_strong_cl <- 0.721 ; label("Multiplicative effect of a concomitant strong CYP3A inhibitor on CL/F; 0.721 -> 28% lower CL/F (unitless)")     # Parasrampuria 2025 Table 2, "Effect of CYP3A Inhibitor on CL/F" = 0.721 (RSE 1.57%), bootstrap 95% CI 0.687-0.764; Results 3.1 quotes it as a "28% decrease"
+    cov_conmed_cyp3a4_ind_mod_cl    <- 1.41  ; label("Multiplicative effect of a concomitant moderate CYP3A inducer on CL/F; 1.41 -> 41% higher CL/F (unitless)")     # Parasrampuria 2025 Table 2, "Effect of CYP3A Inducer on CL/F" = 1.41 (RSE 2.39%), bootstrap 95% CI 1.25-1.58; Results 3.1 quotes it as a "41% increase"
+    cov_conmed_cyp3a4_inh_strong_cl <- 0.721 ; label("Multiplicative effect of a concomitant strong CYP3A inhibitor on CL/F; 0.721 -> 28% lower CL/F (unitless)")     # Parasrampuria 2025 Table 2, "Effect of CYP3A Inhibitor on CL/F" = 0.721 (RSE 1.57%), bootstrap 95% CI 0.687-0.764; Results 3.1 quotes it as a "28% decrease"
 
     # ----- Inter-individual variability -----
     # Diagonals back-transformed from the Table 2 CV% via
@@ -347,12 +347,12 @@ Parasrampuria_2025_temsavir <- function() {
     # 1.41 * 0.721 = 1.017, i.e. near-cancellation -- which is what
     # Table 5's "600 mg BID + CYP3A inducer + CYP3A inhibitor" row
     # shows (median Ctau 414 vs 433 ng/mL dosed alone).
-    cl <- exp(lcl + etalcl) * (WT / 72)^e_wt_cl_q *
-      e_conmed_cyp3a4_inh_strong_cl^CONMED_CYP3A4_INH_STRONG *
-      e_conmed_cyp3a4_ind_mod_cl^CONMED_CYP3A4_IND_MOD
-    vc <- exp(lvc + etalvc) * (WT / 72)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 72)^e_wt_cl_q
-    vp <- exp(lvp)          * (WT / 72)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 72)^cov_wt_cl_q *
+      cov_conmed_cyp3a4_inh_strong_cl^CONMED_CYP3A4_INH_STRONG *
+      cov_conmed_cyp3a4_ind_mod_cl^CONMED_CYP3A4_IND_MOD
+    vc <- exp(lvc + etalvc) * (WT / 72)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 72)^cov_wt_cl_q
+    vp <- exp(lvp)          * (WT / 72)^cov_wt_vc_vp
 
     ka <- exp(lka + etalka)
     d1 <- exp(ld1)

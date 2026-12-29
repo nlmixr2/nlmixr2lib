@@ -81,19 +81,19 @@ columns are "Healthy volunteers model" (HV) and "Integrated model" (Int.).
 | `lvc` (Vc/F, L) | 10.9 | 10.9 FIX | Table 2 |
 | `lq` (Q/F, L/h) | 4.40 | 4.4 FIX | Table 2 |
 | `lvp` (Vp/F, L) | 50.9 | 50.9 FIX | Table 2 |
-| `e_dose_15mg_fdepot`, `e_dose_20mg_fdepot` | 0.867, 0.608 | FIX | Table 2 |
-| `e_fed_fdepot` (F1 x (1 + 0.244) fed) | 0.244 | FIX | Table 2; Results 3.2.1 |
-| `e_fed_d1` (D1 x 4.90 fed) | 4.90 | FIX | Table 2; Results 3.2.1 |
-| `e_fed_ka` (ka x 0.830 fed) | 0.830 | FIX | Table 2; Results 3.2.1 |
-| `e_crcl_cl` ((CRCL/95)^e) | -- | 0.61003 | Supplementary Table S3 footnote a; Table 2 prints exp(0.61003) = 1.84 |
-| `e_bmi_vc` ((BMI/22.85)^e) | 1.364 | FIX | Supplementary Table S3 footnote b; Table 2 1.36 |
+| `cov_dose_15mg_fdepot`, `cov_dose_20mg_fdepot` | 0.867, 0.608 | FIX | Table 2 |
+| `cov_fed_fdepot` (F1 x (1 + 0.244) fed) | 0.244 | FIX | Table 2; Results 3.2.1 |
+| `cov_fed_d1` (D1 x 4.90 fed) | 4.90 | FIX | Table 2; Results 3.2.1 |
+| `cov_fed_ka` (ka x 0.830 fed) | 0.830 | FIX | Table 2; Results 3.2.1 |
+| `cov_crcl_cl` ((CRCL/95)^e) | -- | 0.61003 | Supplementary Table S3 footnote a; Table 2 prints exp(0.61003) = 1.84 |
+| `cov_bmi_vc` ((BMI/22.85)^e) | 1.364 | FIX | Supplementary Table S3 footnote b; Table 2 1.36 |
 | `lrbase_PT` (E0, s) | 11.4 | FIX | Table 2 |
 | `lslope_PT` (K1) | 0.00180 | FIX | Table 2 |
 | `lgamma_PT` (P1) | 1.37 | FIX | Table 2 |
-| `e_wt_rbase_PT`, `e_tchol_rbase_PT` | -0.159, -0.0794 | FIX | Table 2 |
+| `cov_wt_rbase_PT`, `cov_tchol_rbase_PT` | -0.159, -0.0794 | FIX | Table 2 |
 | `lslope_antiFXa` (K2) | 0.513 | FIX | Table 2 |
 | `lgamma_antiFXa` (P2) | 1.10 | FIX | Table 2 |
-| `e_fed_slope_antiFXa` (K2 x (1 + 0.116) fed) | 0.116 | FIX | Table 2 |
+| `cov_fed_slope_antiFXa` (K2 x (1 + 0.116) fed) | 0.116 | FIX | Table 2 |
 | IIV D1, F1, CL, Vc, Q, Vp (%CV) | 183, 15.5, 21.9, 53.8, 77.9, 68.1 | CL 47.1, rest FIX | Table 2 |
 | IIV E0, K1, K2 (%CV) | 6.90, 24.9, 11.0 | FIX | Table 2 |
 | PK residual (prop, add ng/mL) | 21.0%, 1.87 | 21.0%, 1.95 | Table 2; Supplementary Table S2 |

@@ -86,17 +86,17 @@ text.
 | `fumin` (fixed) | 0.0997 | 0.0260 | theta12, S1 / S2; Equations 16, 17 |
 | `fumax` (fixed) | 0.259 | 0.194 | theta13, S1 / S2; Equations 16, 18 |
 | `cup50` (mg/L, fixed) | 1.35 | 0.814 | theta14, S1 / S2; Equations 16, 19 |
-| `e_fed_ka2` | 0.445 | 0.513 | theta17, S1 / S2; Equation 8 |
-| `e_fed_fdepot` | 0.763 | 0.802 | theta18, S1 / S2; Equation 9 |
-| `e_fed_ka` | 0.0541 | 0.0525 | theta19, S1 / S2; Equation 7 |
-| `e_alb_cl` (per g/dL) | 0.214 | 0.2 | theta20, S1 / S2 printed as 1 + theta; Equation 1 |
-| `e_phase2_cl` | 0.827 | 0.707 | theta21, S1 / S2 printed as 1 + theta; Equation 1 |
-| `e_phase1_cl` | 0.766 | 0.710 | theta22, S1 / S2 printed as 1 + theta; Equation 1 |
-| `e_phase2_q` | 0.44 | 0.192 | theta23, S1 / S2 printed as 1 + theta; Equation 3 |
-| `e_phase1_q` | 1.12 | 0.788 | theta24, S1 / S2 printed as 1 + theta; Equation 3 |
-| `e_phase2_vp` | 0.985 | 0.28 | theta25, S1 / S2 printed as 1 + theta; Equation 4 |
-| `e_phase1_vp` | 1.75 | 0.889 | theta26, S1 / S2 printed as 1 + theta; Equation 4 |
-| `e_wt_vp` (per kg) | 0.0129 | 0.00637 | theta27, S1 / S2 printed as 1 + theta; Equation 4 |
+| `cov_fed_ka2` | 0.445 | 0.513 | theta17, S1 / S2; Equation 8 |
+| `cov_fed_fdepot` | 0.763 | 0.802 | theta18, S1 / S2; Equation 9 |
+| `cov_fed_ka` | 0.0541 | 0.0525 | theta19, S1 / S2; Equation 7 |
+| `cov_alb_cl` (per g/dL) | 0.214 | 0.2 | theta20, S1 / S2 printed as 1 + theta; Equation 1 |
+| `cov_phase2_cl` | 0.827 | 0.707 | theta21, S1 / S2 printed as 1 + theta; Equation 1 |
+| `cov_phase1_cl` | 0.766 | 0.710 | theta22, S1 / S2 printed as 1 + theta; Equation 1 |
+| `cov_phase2_q` | 0.44 | 0.192 | theta23, S1 / S2 printed as 1 + theta; Equation 3 |
+| `cov_phase1_q` | 1.12 | 0.788 | theta24, S1 / S2 printed as 1 + theta; Equation 3 |
+| `cov_phase2_vp` | 0.985 | 0.28 | theta25, S1 / S2 printed as 1 + theta; Equation 4 |
+| `cov_phase1_vp` | 1.75 | 0.889 | theta26, S1 / S2 printed as 1 + theta; Equation 4 |
+| `cov_wt_vp` (per kg) | 0.0129 | 0.00637 | theta27, S1 / S2 printed as 1 + theta; Equation 4 |
 | `lkin_elf` (1/h) | 2.71 | n/a | theta28 KELF,in, S1; Figure 2 |
 | `lkout_elf` (1/h) | 0.51 | n/a | theta29 KELF,out, S1; Figure 2 |
 | `lpenratio_elf` | n/a | 3.45 | **back-solved from Table S6** -- S2 prints 2.71; see Errata |

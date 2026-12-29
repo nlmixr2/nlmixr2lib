@@ -111,7 +111,7 @@ Scott_2023_emtricitabine <- function() {
     lq <- log(13.8); label("Apparent intercompartmental clearance Q/F (L/h)") # Table 3 'Q/F (L/h)' 13.8 (RSE 22%)
     lvp <- log(190); label("Apparent peripheral volume V3/F (L)") # Table 3 'V3/F (L/h)' 190 (RSE 18%); the 'L/h' unit is a misprint for L
 
-    e_preg_cl <- 0.631; label("Fractional increase in CL/F during pregnancy (fraction)") # Table 3 'CL/F increment during pregnancy (%)' 63.1% (RSE 23)
+    cov_preg_cl <- 0.631; label("Fractional increase in CL/F during pregnancy (fraction)") # Table 3 'CL/F increment during pregnancy (%)' 63.1% (RSE 23)
 
     # Exponential BSV on KA, CL/F, Q/F and V3/F only (Methods 'Model
     # development'; no BSV on V2/F). Table 3 reports %CV, converted with
@@ -128,7 +128,7 @@ Scott_2023_emtricitabine <- function() {
 
   model({
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (1 + e_preg_cl * PREG)
+    cl <- exp(lcl + etalcl) * (1 + cov_preg_cl * PREG)
     vc <- exp(lvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

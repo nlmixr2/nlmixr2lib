@@ -68,10 +68,10 @@ Martial_2017_micafungin <- function() {
     # Discussion (page 1203): "Based on our data (n = 20 patients), the true
     # exponent is not identifiable and using an empirical estimate would not
     # allow for extrapolation beyond our dataset."
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL (unitless)")                        # Martial 2017 Section 2.4 (Methods)
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent on V1 (unitless)")                        # Martial 2017 Section 2.4 (Methods)
-    e_wt_q  <- fixed(0.75) ; label("Allometric exponent on Q (unitless)")                         # Martial 2017 Section 2.4 (Methods)
-    e_wt_vp <- fixed(1)    ; label("Allometric exponent on V2 (unitless)")                        # Martial 2017 Section 2.4 (Methods)
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL (unitless)")                        # Martial 2017 Section 2.4 (Methods)
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent on V1 (unitless)")                        # Martial 2017 Section 2.4 (Methods)
+    cov_wt_q  <- fixed(0.75) ; label("Allometric exponent on Q (unitless)")                         # Martial 2017 Section 2.4 (Methods)
+    cov_wt_vp <- fixed(1)    ; label("Allometric exponent on V2 (unitless)")                        # Martial 2017 Section 2.4 (Methods)
 
     # Inter-individual variability (log-normal). The paper reports IIV as
     # %CV; the internal variance is omega^2 = log(CV^2 + 1). IIV was retained
@@ -111,10 +111,10 @@ Martial_2017_micafungin <- function() {
     # model retained no other covariates -- albumin, CVVH, and SOFA score
     # were screened in stepwise forward addition / backward elimination
     # but none produced an OFV drop greater than 3.84 (Section 3.2).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q  <- exp(lq)           * (WT / 70)^e_wt_q
-    vp <- exp(lvp)          * (WT / 70)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q  <- exp(lq)           * (WT / 70)^cov_wt_q
+    vp <- exp(lvp)          * (WT / 70)^cov_wt_vp
 
     # Micro-constants for the 2-compartment IV ODE.
     kel <- cl / vc

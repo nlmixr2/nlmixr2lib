@@ -155,17 +155,17 @@ Ji_2022_pemigatinib <- function() {
     label("Apparent intercompartmental clearance Q/F (L/h)") # Table 4 Q/F 16.0 L/h
 
     # Covariate effects
-    e_phosbinder_cl <- 0.141
+    cov_phosbinder_cl <- 0.141
     label("Fractional CL/F increase when NOT on a phosphate binder (unitless)") # Table 4 'Phosphate binder on CL' 0.141; Equation I (1 + 0.141 x (1 - BINDER))
-    e_sex_cl <- 0.190
+    cov_sex_cl <- 0.190
     label("Sex coefficient on CL/F applied as (1 + e x (1 - SEXN)) (unitless)") # Table 4 'Sex (male vs female) on CL' 0.190; Equation I
-    e_sex_ka <- 0.565
+    cov_sex_ka <- 0.565
     label("Sex coefficient on ka applied as (1 - e x (1 - SEXN)) (unitless)") # Equation IV (1 - 0.565 x (1 - SEXN)); not tabulated in Table 4
-    e_ppi_vc <- -0.244
+    cov_ppi_vc <- -0.244
     label("Fractional Vc/F change when NOT on a PPI (unitless)") # Table 4 'Proton pump inhibitor on Vc/F' -0.244; Equation II (1 - 0.244 x (1 - PPI))
-    e_wt_vc <- 0.738
+    cov_wt_vc <- 0.738
     label("Power exponent of (WT/73.3) on Vc/F (unitless)") # Table 4 'Body weight (median = 73.3 kg) on Vc/F' 0.738; Equation II
-    e_wt_vp <- 1.22
+    cov_wt_vp <- 1.22
     label("Power exponent of (WT/73.3) on Vp/F (unitless)") # Table 4 'Body weight on Vp/F' 1.22; Equation III
 
     # IIV -- Table 4 '%CV' is 100 x sqrt(omega^2) (the 95% CI of the ka
@@ -186,14 +186,14 @@ Ji_2022_pemigatinib <- function() {
     sexn <- 1 + SEXF
 
     # 2. Individual PK parameters
-    ka <- exp(lka + etalka) * (1 - e_sex_ka * (1 - sexn))
+    ka <- exp(lka + etalka) * (1 - cov_sex_ka * (1 - sexn))
     cl <- exp(lcl + etalcl) *
-      (1 + e_phosbinder_cl * (1 - CONMED_PHOSBINDER)) *
-      (1 + e_sex_cl * (1 - sexn))
+      (1 + cov_phosbinder_cl * (1 - CONMED_PHOSBINDER)) *
+      (1 + cov_sex_cl * (1 - sexn))
     vc <- exp(lvc + etalvc) *
-      (WT / 73.3)^e_wt_vc *
-      (1 + e_ppi_vc * (1 - CONMED_PPI))
-    vp <- exp(lvp) * (WT / 73.3)^e_wt_vp
+      (WT / 73.3)^cov_wt_vc *
+      (1 + cov_ppi_vc * (1 - CONMED_PPI))
+    vp <- exp(lvp) * (WT / 73.3)^cov_wt_vp
     q <- exp(lq)
 
     # 3. Micro-constants

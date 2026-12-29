@@ -220,42 +220,42 @@ Nicolas_2019_alirocumab <- function() {
     # Covariate effects on the PD parameters - Nicolas 2019 Table 2 and the
     # four displayed equations of Sect. 3.2 (reproduced verbatim in the Table 2
     # footnotes a-d).
-    e_dis_healthy_kout <- 0.00997 * 24
+    cov_dis_healthy_kout <- 0.00997 * 24
     label("Kout in patients, DIS_HEALTHY = 0 (1/day)")
     # Nicolas 2019 Table 2 'Effect of DISST on Kout' 0.00997 /h. Footnote a:
     # Kout = 0.00395*(1-DISST) + 0.00997*DISST, so this is the patient Kout in
     # full, NOT an increment added to the healthy-volunteer value.
-    e_tpcsk9_base_ec50 <- 0.00219
+    cov_tpcsk9_base_ec50 <- 0.00219
     label("Additive slope of total baseline PCSK9 on EC50; uncentred (mg/L/(ng/mL))")
     # Nicolas 2019 Table 2 'Effect of TBSPCSK9 on EC50'.
-    e_conmed_statin_hi_ec50 <- 1.21
+    cov_conmed_statin_hi_ec50 <- 1.21
     label("Multiplicative factor on EC50 for a high-intensity statin (unitless)")
     # Nicolas 2019 Table 2 'Effect of HDSTATIN on EC50'; footnote b applies it
     # as 1.21^HDSTATIN.
-    e_tpcsk9_emax <- 0.000331
+    cov_tpcsk9_emax <- 0.000331
     label("Additive slope of (TPCSK9 - 3340 ng/mL) on the Emax core (1/(ng/mL))")
     # Nicolas 2019 Table 2 'Effect of TPCSK9 on Emax' 0.000331. The Sect. 3.2
     # displayed equation prints '0.0003331'; that extra digit is a typesetting
     # error - Table 2, the Table 2 footnote c, the bootstrap column
     # (0.000328, 95% CI 0.000266-0.000418) and every Emax value in ESM Table 3
     # all reproduce only with 0.000331.
-    e_sexf_emax <- 0.703
+    cov_sexf_emax <- 0.703
     label("Multiplicative factor on the Emax core for female sex (unitless)")
     # Nicolas 2019 Table 2 'Effect of SEX on Emax'; footnote c applies it as
     # 0.703^SEX with SEX = 1 for female.
-    e_age_emax <- 0.415
+    cov_age_emax <- 0.415
     label("Power exponent of AGE/60 years on the Emax core (unitless)")
     # Nicolas 2019 Table 2 'Effect of AGE on Emax'.
-    e_wt_emax <- 0.313
+    cov_wt_emax <- 0.313
     label("Power exponent of WT/82.5 kg on the Emax core (unitless)")
     # Nicolas 2019 Table 2 'Effect of WEIGHT on Emax'.
-    e_pcsk9_emax <- 0.00156
+    cov_pcsk9_emax <- 0.00156
     label("Additive slope of (free baseline PCSK9 - 265 ng/mL) on Emax (1/(ng/mL))")
     # Nicolas 2019 Table 2 'Effect of FBSPCSK9 on Emax'.
-    e_conmed_statin_emax <- 0.408
+    cov_conmed_statin_emax <- 0.408
     label("Additive effect of concomitant statin on Emax (unitless)")
     # Nicolas 2019 Table 2 'Effect of STATIN on Emax'.
-    e_pcsk9_hill <- 0.00340
+    cov_pcsk9_hill <- 0.00340
     label("Additive slope of (free baseline PCSK9 - 265 ng/mL) on the Hill coefficient (1/(ng/mL))")
     # Nicolas 2019 Table 2 'Effect of FBSPCSK9 on c'; footnote d.
 
@@ -315,13 +315,13 @@ Nicolas_2019_alirocumab <- function() {
 
     # Kout: two-level switch on disease state. Written with DIS_HEALTHY, the
     # canonical inverse of the paper's DISST (see covariateData).
-    kout_tv <- exp(lkout) * DIS_HEALTHY + e_dis_healthy_kout * (1 - DIS_HEALTHY)
+    kout_tv <- exp(lkout) * DIS_HEALTHY + cov_dis_healthy_kout * (1 - DIS_HEALTHY)
     kout <- kout_tv * exp(etalkout)
 
     # EC50: TPCSK9_BASE enters UNCENTRED and additively, then a multiplicative
     # high-intensity-statin factor.
-    ec50_tv <- (exp(lec50) + e_tpcsk9_base_ec50 * TPCSK9_BASE) *
-      e_conmed_statin_hi_ec50^CONMED_STATIN_HI
+    ec50_tv <- (exp(lec50) + cov_tpcsk9_base_ec50 * TPCSK9_BASE) *
+      cov_conmed_statin_hi_ec50^CONMED_STATIN_HI
     ec50 <- ec50_tv * exp(etalec50)
 
     # Emax. The parenthesisation below is the paper's as printed, and is NOT
@@ -335,16 +335,16 @@ Nicolas_2019_alirocumab <- function() {
     # is the one place in the paper that does NOT reconcile with this form; it
     # matches a sex-outermost reading instead. ESM Table 3 and the two printed
     # equations outvote it - see the vignette's Errata section.)
-    emax_tv <- (exp(lemax) + e_tpcsk9_emax * (TPCSK9 - 3340)) *
-      e_sexf_emax^SEXF *
-      (AGE / 60)^e_age_emax *
-      (WT / 82.5)^e_wt_emax +
-      e_pcsk9_emax * (PCSK9 - 265) +
-      e_conmed_statin_emax * CONMED_STATIN
+    emax_tv <- (exp(lemax) + cov_tpcsk9_emax * (TPCSK9 - 3340)) *
+      cov_sexf_emax^SEXF *
+      (AGE / 60)^cov_age_emax *
+      (WT / 82.5)^cov_wt_emax +
+      cov_pcsk9_emax * (PCSK9 - 265) +
+      cov_conmed_statin_emax * CONMED_STATIN
     emax <- emax_tv * exp(etalemax)
 
     # Hill coefficient (the paper's gamma).
-    hill_tv <- exp(lhill) + e_pcsk9_hill * (PCSK9 - 265)
+    hill_tv <- exp(lhill) + cov_pcsk9_hill * (PCSK9 - 265)
     hill <- hill_tv * exp(etalhill)
 
     # -------------------------------------------------------------------

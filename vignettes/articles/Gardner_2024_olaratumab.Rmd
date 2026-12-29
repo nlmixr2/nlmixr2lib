@@ -181,9 +181,9 @@ mod_prev <- mod_typ |>
     lvc = log(3.43),
     lvp = log(1.62),
     lq = log(0.0458),
-    e_wt_cl = 0.518,
-    e_wt_vc = 0.612,
-    e_tumsz_cl = 0.00106
+    cov_wt_cl = 0.518,
+    cov_wt_vc = 0.612,
+    cov_tumsz_cl = 0.00106
   )
 mod_mo <- rxode2::zeroRe(rxode2::rxode(readModelDb("Mo_2018_olaratumab")))
 ```

@@ -206,15 +206,15 @@ Kemal_2026_nemtabrutinib <- function() {
     # (paper Section 3.2 and NONMEM code, THETA(8) and THETA(9) FIX).
     # Reference weight 73.5 kg.
     # =================================================================
-    e_wt_cl <- fixed(0.331);  label("Body weight power exponent on CL/F; ref 73.5 kg (unitless)")   # Table 2, fixed after initial WT-only fit
-    e_wt_vc <- fixed(0.807);  label("Body weight power exponent on Vc/F; ref 73.5 kg (unitless)")   # Table 2, fixed after initial WT-only fit
+    cov_wt_cl <- fixed(0.331);  label("Body weight power exponent on CL/F; ref 73.5 kg (unitless)")   # Table 2, fixed after initial WT-only fit
+    cov_wt_vc <- fixed(0.807);  label("Body weight power exponent on Vc/F; ref 73.5 kg (unitless)")   # Table 2, fixed after initial WT-only fit
 
     # =================================================================
     # Continuous covariate power exponents (log-linear) on CL.
     # Reference values: age 68 years, albumin 41.2 g/L.
     # =================================================================
-    e_age_cl <- -0.503; label("Age power exponent on CL/F; ref 68 y (unitless)")           # Table 2 (95% CI -0.774 to -0.231; RSE 27.6%)
-    e_alb_cl <- -0.395; label("Baseline albumin power exponent on CL/F; ref 41.2 g/L (unitless)") # Table 2 (95% CI -0.688 to -0.101; RSE 38.0%)
+    cov_age_cl <- -0.503; label("Age power exponent on CL/F; ref 68 y (unitless)")           # Table 2 (95% CI -0.774 to -0.231; RSE 27.6%)
+    cov_alb_cl <- -0.395; label("Baseline albumin power exponent on CL/F; ref 41.2 g/L (unitless)") # Table 2 (95% CI -0.688 to -0.101; RSE 38.0%)
 
     # =================================================================
     # Categorical covariate fractional effects on CL (multiplicative,
@@ -223,31 +223,31 @@ Kemal_2026_nemtabrutinib <- function() {
     # retains all indicators regardless of statistical significance
     # (paper Section 2.2.2).
     # =================================================================
-    e_sexf_cl         <- -0.133;   label("Sex effect on CL/F: female vs male reference (fraction)")             # Table 2 (95% CI -0.198 to -0.0680; RSE 24.9%)
-    e_race_black_cl   <-  0.0533;  label("Race effect on CL/F: Black vs White reference (fraction)")            # Table 2 (95% CI -0.210 to 0.317; RSE 252%)
-    e_race_asian_cl   <- -0.117;   label("Race effect on CL/F: Asian vs White reference (fraction)")            # Table 2 (95% CI -0.242 to 0.00921; RSE 55.1%)
-    e_dis_bcellnhl_cl <- -0.166;   label("Disease effect on CL/F: B-cell NHL vs CLL/SLL reference (fraction)")  # Table 2 (95% CI -0.262 to -0.0701; RSE 29.5%)
-    e_dis_wm_cl       <-  0.0718;  label("Disease effect on CL/F: Waldenstrom vs CLL/SLL reference (fraction)") # Table 2 (95% CI -0.0969 to 0.241; RSE 120%)
-    e_dis_other_cl    <- -0.0244;  label("Disease effect on CL/F: other heme malignancy vs CLL/SLL (fraction)") # Table 2 (95% CI -0.106 to 0.0576; RSE 171%)
-    e_renmild_cl      <-  0.0537;  label("Renal impairment effect on CL/F: mild vs normal (fraction)")          # Table 2 (95% CI -0.0421 to 0.149; RSE 91.0%)
-    e_renmod_cl       <- -0.00186; label("Renal impairment effect on CL/F: moderate vs normal (fraction)")      # Table 2 (95% CI -0.111 to 0.107; RSE 2982%)
-    e_hepmild_cl      <-  0.00401; label("Hepatic impairment effect on CL/F: mild vs normal (fraction)")        # Table 2 (95% CI -0.0897 to 0.0977; RSE 1192%)
-    e_cyp3a4indmod_cl <-  0.0220;  label("CYP3A4 induction effect on CL/F: moderate inducer vs none (fraction)") # Table 2 (95% CI -0.175 to 0.219; RSE 458%)
-    e_cyp3a4inhstr_cl <- -0.0119;  label("CYP3A4 inhibition effect on CL/F: strong inhibitor vs none (fraction)") # Table 2 (95% CI -0.193 to 0.169; RSE 774%)
+    cov_sexf_cl         <- -0.133;   label("Sex effect on CL/F: female vs male reference (fraction)")             # Table 2 (95% CI -0.198 to -0.0680; RSE 24.9%)
+    cov_race_black_cl   <-  0.0533;  label("Race effect on CL/F: Black vs White reference (fraction)")            # Table 2 (95% CI -0.210 to 0.317; RSE 252%)
+    cov_race_asian_cl   <- -0.117;   label("Race effect on CL/F: Asian vs White reference (fraction)")            # Table 2 (95% CI -0.242 to 0.00921; RSE 55.1%)
+    cov_dis_bcellnhl_cl <- -0.166;   label("Disease effect on CL/F: B-cell NHL vs CLL/SLL reference (fraction)")  # Table 2 (95% CI -0.262 to -0.0701; RSE 29.5%)
+    cov_dis_wm_cl       <-  0.0718;  label("Disease effect on CL/F: Waldenstrom vs CLL/SLL reference (fraction)") # Table 2 (95% CI -0.0969 to 0.241; RSE 120%)
+    cov_dis_other_cl    <- -0.0244;  label("Disease effect on CL/F: other heme malignancy vs CLL/SLL (fraction)") # Table 2 (95% CI -0.106 to 0.0576; RSE 171%)
+    cov_renmild_cl      <-  0.0537;  label("Renal impairment effect on CL/F: mild vs normal (fraction)")          # Table 2 (95% CI -0.0421 to 0.149; RSE 91.0%)
+    cov_renmod_cl       <- -0.00186; label("Renal impairment effect on CL/F: moderate vs normal (fraction)")      # Table 2 (95% CI -0.111 to 0.107; RSE 2982%)
+    cov_hepmild_cl      <-  0.00401; label("Hepatic impairment effect on CL/F: mild vs normal (fraction)")        # Table 2 (95% CI -0.0897 to 0.0977; RSE 1192%)
+    cov_cyp3a4indmod_cl <-  0.0220;  label("CYP3A4 induction effect on CL/F: moderate inducer vs none (fraction)") # Table 2 (95% CI -0.175 to 0.219; RSE 458%)
+    cov_cyp3a4inhstr_cl <- -0.0119;  label("CYP3A4 inhibition effect on CL/F: strong inhibitor vs none (fraction)") # Table 2 (95% CI -0.193 to 0.169; RSE 774%)
 
     # Fractional effects on Vc.
-    e_sexf_vc         <- -0.0901;  label("Sex effect on Vc/F: female vs male reference (fraction)")             # Table 2 (95% CI -0.124 to -0.0565; RSE 19.1%)
-    e_race_black_vc   <-  0.102;   label("Race effect on Vc/F: Black vs White reference (fraction)")            # Table 2 (95% CI -0.0724 to 0.277; RSE 87.2%)
-    e_race_asian_vc   <- -0.116;   label("Race effect on Vc/F: Asian vs White reference (fraction)")            # Table 2 (95% CI -0.181 to -0.0516; RSE 28.3%)
-    e_dis_bcellnhl_vc <-  0.00224; label("Disease effect on Vc/F: B-cell NHL vs CLL/SLL reference (fraction)")  # Table 2 (95% CI -0.0674 to 0.0719; RSE 1590%)
-    e_dis_wm_vc       <-  0.152;   label("Disease effect on Vc/F: Waldenstrom vs CLL/SLL reference (fraction)") # Table 2 (95% CI 0.0717 to 0.232; RSE 26.9%)
-    e_dis_other_vc    <- -0.0200;  label("Disease effect on Vc/F: other heme malignancy vs CLL/SLL (fraction)") # Table 2 (95% CI -0.0598 to 0.0198; RSE 102%)
+    cov_sexf_vc         <- -0.0901;  label("Sex effect on Vc/F: female vs male reference (fraction)")             # Table 2 (95% CI -0.124 to -0.0565; RSE 19.1%)
+    cov_race_black_vc   <-  0.102;   label("Race effect on Vc/F: Black vs White reference (fraction)")            # Table 2 (95% CI -0.0724 to 0.277; RSE 87.2%)
+    cov_race_asian_vc   <- -0.116;   label("Race effect on Vc/F: Asian vs White reference (fraction)")            # Table 2 (95% CI -0.181 to -0.0516; RSE 28.3%)
+    cov_dis_bcellnhl_vc <-  0.00224; label("Disease effect on Vc/F: B-cell NHL vs CLL/SLL reference (fraction)")  # Table 2 (95% CI -0.0674 to 0.0719; RSE 1590%)
+    cov_dis_wm_vc       <-  0.152;   label("Disease effect on Vc/F: Waldenstrom vs CLL/SLL reference (fraction)") # Table 2 (95% CI 0.0717 to 0.232; RSE 26.9%)
+    cov_dis_other_vc    <- -0.0200;  label("Disease effect on Vc/F: other heme malignancy vs CLL/SLL (fraction)") # Table 2 (95% CI -0.0598 to 0.0198; RSE 102%)
 
     # Fractional effects on bioavailability F.
-    e_dose_lt30_f <- -0.151;  label("Low-dose (<30 mg) effect on F: fractional shift vs >=30 mg reference (unitless)")     # Table 2 (95% CI -0.225 to -0.0777; RSE 24.8%)
-    e_ppi_f       <-  0.00232; label("PPI effect on F (fraction)")                                              # Table 2 (95% CI -0.0392 to 0.0438; RSE 915%)
-    e_h2ra_f      <-  0.0264;  label("H2 antagonist effect on F (fraction)")                                    # Table 2 (95% CI -0.0419 to 0.0946; RSE 132%)
-    e_antacid_f   <- -0.0360;  label("Antacid effect on F (fraction)")                                          # Table 2 (95% CI -0.0873 to 0.0154; RSE 72.8%)
+    cov_dose_lt30_f <- -0.151;  label("Low-dose (<30 mg) effect on F: fractional shift vs >=30 mg reference (unitless)")     # Table 2 (95% CI -0.225 to -0.0777; RSE 24.8%)
+    cov_ppi_f       <-  0.00232; label("PPI effect on F (fraction)")                                              # Table 2 (95% CI -0.0392 to 0.0438; RSE 915%)
+    cov_h2ra_f      <-  0.0264;  label("H2 antagonist effect on F (fraction)")                                    # Table 2 (95% CI -0.0419 to 0.0946; RSE 132%)
+    cov_antacid_f   <- -0.0360;  label("Antacid effect on F (fraction)")                                          # Table 2 (95% CI -0.0873 to 0.0154; RSE 72.8%)
 
     # =================================================================
     # Inter-individual variability (log-normal). Table 2 reports CV%;
@@ -281,29 +281,29 @@ Kemal_2026_nemtabrutinib <- function() {
     # given in the Table 2 footnote.
     # =================================================================
     cov_cl <-
-      (WT  / 73.5)^e_wt_cl  *
-      (AGE / 68  )^e_age_cl *
-      (ALB / 41.2)^e_alb_cl *
-      (1 + e_sexf_cl         * SEXF)         *
-      (1 + e_race_black_cl   * RACE_BLACK)   *
-      (1 + e_race_asian_cl   * RACE_ASIAN)   *
-      (1 + e_dis_bcellnhl_cl * DIS_BCELLNHL) *
-      (1 + e_dis_wm_cl       * DIS_WM)       *
-      (1 + e_dis_other_cl    * DIS_OTHER_HEME) *
-      (1 + e_renmild_cl      * RENALIMP_MILD) *
-      (1 + e_renmod_cl       * RENALIMP_MOD)  *
-      (1 + e_hepmild_cl      * HEPIMP_MILD)   *
-      (1 + e_cyp3a4indmod_cl * CONMED_CYP3A4_IND_MOD) *
-      (1 + e_cyp3a4inhstr_cl * CONMED_CYP3A4_INH_STRONG)
+      (WT  / 73.5)^cov_wt_cl  *
+      (AGE / 68  )^cov_age_cl *
+      (ALB / 41.2)^cov_alb_cl *
+      (1 + cov_sexf_cl         * SEXF)         *
+      (1 + cov_race_black_cl   * RACE_BLACK)   *
+      (1 + cov_race_asian_cl   * RACE_ASIAN)   *
+      (1 + cov_dis_bcellnhl_cl * DIS_BCELLNHL) *
+      (1 + cov_dis_wm_cl       * DIS_WM)       *
+      (1 + cov_dis_other_cl    * DIS_OTHER_HEME) *
+      (1 + cov_renmild_cl      * RENALIMP_MILD) *
+      (1 + cov_renmod_cl       * RENALIMP_MOD)  *
+      (1 + cov_hepmild_cl      * HEPIMP_MILD)   *
+      (1 + cov_cyp3a4indmod_cl * CONMED_CYP3A4_IND_MOD) *
+      (1 + cov_cyp3a4inhstr_cl * CONMED_CYP3A4_INH_STRONG)
 
     cov_vc <-
-      (WT / 73.5)^e_wt_vc *
-      (1 + e_sexf_vc         * SEXF)           *
-      (1 + e_race_black_vc   * RACE_BLACK)     *
-      (1 + e_race_asian_vc   * RACE_ASIAN)     *
-      (1 + e_dis_bcellnhl_vc * DIS_BCELLNHL)   *
-      (1 + e_dis_wm_vc       * DIS_WM)         *
-      (1 + e_dis_other_vc    * DIS_OTHER_HEME)
+      (WT / 73.5)^cov_wt_vc *
+      (1 + cov_sexf_vc         * SEXF)           *
+      (1 + cov_race_black_vc   * RACE_BLACK)     *
+      (1 + cov_race_asian_vc   * RACE_ASIAN)     *
+      (1 + cov_dis_bcellnhl_vc * DIS_BCELLNHL)   *
+      (1 + cov_dis_wm_vc       * DIS_WM)         *
+      (1 + cov_dis_other_vc    * DIS_OTHER_HEME)
 
     # Low-dose (< 30 mg) indicator uses the current DOSE regressor; both
     # the paper and NONMEM code define this on the dose value.
@@ -311,10 +311,10 @@ Kemal_2026_nemtabrutinib <- function() {
     if (DOSE < 30) dose_lt30 <- 1
 
     cov_f <-
-      (1 + e_dose_lt30_f * dose_lt30) *
-      (1 + e_ppi_f       * CONMED_PPI) *
-      (1 + e_h2ra_f      * CONMED_H2RA) *
-      (1 + e_antacid_f   * CONMED_ANTACID)
+      (1 + cov_dose_lt30_f * dose_lt30) *
+      (1 + cov_ppi_f       * CONMED_PPI) *
+      (1 + cov_h2ra_f      * CONMED_H2RA) *
+      (1 + cov_antacid_f   * CONMED_ANTACID)
 
     # PK parameters.
     cl     <- exp(lcl + etalcl) * cov_cl
