@@ -32,7 +32,7 @@ packaged here as `McCarthy_2016_mefloquine_mouse`:
 2. a parasite growth-and-kill model (Table 2 and the Results-section ODE) in
    which parasitaemia grows at a fixed first-order rate `G` and is killed by a
    sigmoid-Emax term whose maximum rate ramps up from zero with a first-order
-   onset `(1 - exp(-kkill_lag * t))`, reproducing the characteristic ~24 h delay
+   onset `(1 - exp(-klag * t))`, reproducing the characteristic ~24 h delay
    before parasitaemia falls.
 
 * Citation: `r rxode2::rxode(readModelDb("McCarthy_2016_mefloquine_mouse"))$reference`
@@ -73,7 +73,7 @@ str(readModelDb("McCarthy_2016_mefloquine_mouse")()$population)
 | `lfdepot` | 0.56 | Table 1, F |
 | `propSd` | sqrt(0.0319) = 0.1786 | Table 1, Sigma PK (variance) |
 | `etalka`, `etalvc`, `etalcl` | 0.28, 0.61, 0.065 | Table 1, Eta rows (variances) |
-| Growth-and-kill ODE with onset `(1 - exp(-kkill_lag * t))` | n/a | PK/PD modeling; Results-section ODE |
+| Growth-and-kill ODE with onset `(1 - exp(-klag * t))` | n/a | PK/PD modeling; Results-section ODE |
 | `lkgrow` (`G`) | 0.0312 1/h | Table 2, G |
 | `lemax` (`Dmax`) | 0.189 1/h | Table 2, Dmax |
 | `lkkill_lag` (`k`) | 0.00892 1/h | Table 2, k |
@@ -102,7 +102,7 @@ rows, so one event table drives both the PK and the PD checks.
 ```{r setup-sim}
 mod_typ <- rxode2::zeroRe(mod)
 
-# Fixed first dose at t = 0: the kill-onset term (1 - exp(-kkill_lag * t)) is a
+# Fixed first dose at t = 0: the kill-onset term (1 - exp(-klag * t)) is a
 # function of time since the first dose.
 make_events <- function(dose, obs_times, n_doses = 4L, ii = 24) {
   dose_rows <- tibble::tibble(
@@ -338,7 +338,7 @@ stopifnot(abs(auc70 / auc1 - 70) < 0.5)
 * **Sigmoid denominator.** The Results-section ODE prints the kill term
   denominator as `IC50 + C^H`; the standard Hill form `IC50^H + C^H` is used,
   which reproduces Figures 1B and 1C. Recorded as an author query.
-* **Kill-onset time origin.** The onset term `(1 - exp(-kkill_lag * t))` uses `t`, the
+* **Kill-onset time origin.** The onset term `(1 - exp(-klag * t))` uses `t`, the
   time since the first dose, so simulations must place the first dose at
   `t = 0`.
 * **Units.** Doses are in mg/kg and volumes in L/kg (the paper's mL/kg divided by

@@ -435,7 +435,7 @@ net_mouse <- function(n) p_m$kgrowth - p_m$kdeath - p_m$knmax * n / (p_m$n50 + n
 cf <- tibble::tribble(
   ~quantity, ~published, ~model,
   "In vitro doubling time (h)", 0.377, log(2) / p_v$kgrowth,
-  "kgrow_lag half-life (h)", 2.39, log(2) / p_v$kgrow_lag,
+  "klag half-life (h)", 2.39, log(2) / p_v$kgrow_lag,
   "In vitro initial bacterial half-life at 0.3 x 10^6 N/mL (h)", 5.73, -log(2) / net_vitro(0.3e6),
   "In vitro initial bacterial half-life at 0.5 x 10^6 N/mL (h)", 0.724, -log(2) / net_vitro(0.5e6),
   "In vivo initial bacterial half-life at 0.3 x 10^6 N/mL (h)", 5.72, -log(2) / net_mouse(0.3e6),

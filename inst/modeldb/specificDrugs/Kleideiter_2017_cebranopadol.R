@@ -83,8 +83,8 @@ Kleideiter_2017_cebranopadol <- function() {
       description = "Film-coated tablet formulation indicator",
       units = "(binary)",
       type = "binary",
-      reference_category = "1 (tablet is the typical-value reference for ka, k_transit2_central, and bioavailability)",
-      notes = "Kleideiter 2017 has three formulation strata: tablet (reference), oral solution, and liquid-filled capsules. FORM_TABLET = 1 for tablet, FORM_CAPSULE = 1 for capsule, both = 0 indicates oral solution. Tablet is the reference category; absorption-rate, k_transit2_central, and bioavailability covariate effects are zero at FORM_TABLET = 1, FORM_CAPSULE = 0.",
+      reference_category = "1 (tablet is the typical-value reference for ka, klag, and bioavailability)",
+      notes = "Kleideiter 2017 has three formulation strata: tablet (reference), oral solution, and liquid-filled capsules. FORM_TABLET = 1 for tablet, FORM_CAPSULE = 1 for capsule, both = 0 indicates oral solution. Tablet is the reference category; absorption-rate, klag, and bioavailability covariate effects are zero at FORM_TABLET = 1, FORM_CAPSULE = 0.",
       source_name = "FORMULATION"
     ),
     FORM_CAPSULE = list(
@@ -165,8 +165,8 @@ Kleideiter_2017_cebranopadol <- function() {
     # Tablet is the reference (effect = 0 when FORM_TABLET = 1, FORM_CAPSULE = 0).
     cov_form_sol_lka    <- 1.0341 ; label("Oral-solution effect on log(ka) - additive log shift = log(2.43 / 0.864) (unitless)")   # Table 13 "Oral solution 2.43 h^-1" (absorption rate)
     cov_form_cap_lka    <- 0.8829 ; label("Capsule effect on log(ka) - additive log shift = log(2.09 / 0.864) (unitless)")          # Table 13 "Capsules 2.09 h^-1"
-    cov_form_sol_lk_transit2_central  <- -0.1221; label("Oral-solution effect on log(k_transit2_central) - additive log shift = log(0.077 / 0.087) (unitless)") # Table 13 "Oral solution 0.077 h^-1" (k_transit2_central)
-    cov_form_cap_lk_transit2_central  <- -0.1221; label("Capsule effect on log(k_transit2_central) - additive log shift = log(0.077 / 0.087) (unitless)")       # Table 13 "Capsules 0.077 h^-1"
+    cov_form_sol_lk_transit2_central  <- -0.1221; label("Oral-solution effect on log(klag) - additive log shift = log(0.077 / 0.087) (unitless)") # Table 13 "Oral solution 0.077 h^-1" (klag)
+    cov_form_cap_lk_transit2_central  <- -0.1221; label("Capsule effect on log(klag) - additive log shift = log(0.077 / 0.087) (unitless)")       # Table 13 "Capsules 0.077 h^-1"
 
     # Bioavailability multipliers (categorical; multiplicative on F).
     # Reference is tablet + LBP/OA patient (F = 1.0).
@@ -232,7 +232,7 @@ Kleideiter_2017_cebranopadol <- function() {
     # Section 3.2.7 prose: "A two-compartment disposition model with two lagged transition
     # compartments and a first-order elimination process best describes cebranopadol data."
     # The paper does not write out the ODEs; the implemented arrangement places ka on the
-    # depot -> transit1 -> transit2 chain (Erlang-style transit) and k_transit2_central on the final
+    # depot -> transit1 -> transit2 chain (Erlang-style transit) and klag on the final
     # transit2 -> central step. See vignette "Assumptions and deviations" for the
     # rationale and an enumeration of alternative interpretations.
     d/dt(depot)       <- -ka * depot

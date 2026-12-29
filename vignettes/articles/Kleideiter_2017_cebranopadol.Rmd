@@ -68,7 +68,7 @@ Per-parameter origins are recorded next to each `ini()` entry in `inst/modeldb/s
 | IIV on CL | omega^2 = 0.412 | Table 13 IIV column |
 | IIV on Vc | omega^2 = 0.559 | Table 13 IIV column |
 | IIV on ka | omega^2 = 0.519 | Table 13 IIV column |
-| IIV on k_transit2_central | omega^2 = 0.0626 | Table 13 IIV column |
+| IIV on klag | omega^2 = 0.0626 | Table 13 IIV column |
 | Residual error sigma | NOT reported | See "Assumptions and deviations" |
 
 # Virtual cohort

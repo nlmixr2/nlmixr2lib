@@ -6,7 +6,7 @@ Thorsted_2023_neutrophil_invitro <- function() {
     "phagocytosis and digestion of bacteria (Thorsted 2023), in vitro arm.",
     "Bacteria follow the Nielsen 2007 growing / resting system with an added",
     "growth-lag state: all bacteria start in bact_lag, move to the growing",
-    "state bact_susceptible (kgrow_lag), replicate (kgrowth) and move to the",
+    "state bact_susceptible (klag), replicate (kgrowth) and move to the",
     "resting state bact_resting at kSR = (L + S + R) * (kgrowth - kdeath) /",
     "Bmax, with natural death (kdeath) from every state. A static neutrophil",
     "concentration (neut_tube) phagocytoses bacteria from all three states",
@@ -113,7 +113,7 @@ Thorsted_2023_neutrophil_invitro <- function() {
     # ---- Bacterial dynamics, in vitro (Table 2, Final model) ---------------
     lkgrow <- log(1.84); label("Bacterial first-order growth rate constant, in vitro (1/h)") # Table 2: kgrowth (in vitro) = 1.84 1/h, RSE 15%
     lkdeath <- fixed(log(0.179)); label("Bacterial first-order natural death rate constant (1/h)") # Table 2: kdeath = 0.179 1/h, Fixed (from Nielsen 2007)
-    lkgrow_lag <- log(0.290); label("Bacterial first-order growth-lag rate constant, L to S (1/h)") # Table 2: kgrow_lag = 0.290 1/h, RSE 40%
+    lkgrow_lag <- log(0.290); label("Bacterial first-order growth-lag rate constant, L to S (1/h)") # Table 2: klag = 0.290 1/h, RSE 40%
     lbmax <- fixed(log(2.5e9)); label("Maximum system bacterial capacity (CFU/mL)") # Table 2: Bmax = 2.5 x 10^9 CFU/mL, Fixed (highest digitized CFU)
 
     # ---- Neutrophil-mediated killing, in vitro (Table 2, Final model) ------

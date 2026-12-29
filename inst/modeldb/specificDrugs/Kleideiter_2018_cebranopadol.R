@@ -70,7 +70,7 @@ Kleideiter_2018_cebranopadol <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (the typical-value reference is the film-coated tablet, with the sibling FORM_SOLUTION canonical also at 0 in the reference state).",
-      notes = "Multiplicative effects: on Ka (ratio 2.09 / 0.864 = 2.42), on k_transit2_central (ratio 0.077 / 0.087 = 0.885), and on bioavailability F (factor 1.174 vs the tablet reference); Kleideiter 2018 Table 13.",
+      notes = "Multiplicative effects: on Ka (ratio 2.09 / 0.864 = 2.42), on klag (ratio 0.077 / 0.087 = 0.885), and on bioavailability F (factor 1.174 vs the tablet reference); Kleideiter 2018 Table 13.",
       source_name = "FORM"
     ),
     FORM_SOLUTION = list(
@@ -78,7 +78,7 @@ Kleideiter_2018_cebranopadol <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (the typical-value reference is the film-coated tablet, with the sibling FORM_CAPSULE canonical also at 0 in the reference state).",
-      notes = "Multiplicative effects: on Ka (ratio 2.43 / 0.864 = 2.81), on k_transit2_central (ratio 0.077 / 0.087 = 0.885), and on bioavailability F (factor 1.045 vs the tablet reference); Kleideiter 2018 Table 13.",
+      notes = "Multiplicative effects: on Ka (ratio 2.43 / 0.864 = 2.81), on klag (ratio 0.077 / 0.087 = 0.885), and on bioavailability F (factor 1.045 vs the tablet reference); Kleideiter 2018 Table 13.",
       source_name = "FORM"
     ),
     CYP2C9_EM = list(
@@ -151,7 +151,7 @@ Kleideiter_2018_cebranopadol <- function() {
     lvp    <- log(6750);     label("Apparent peripheral volume of distribution at the reference covariate set (L)")      # Kleideiter 2018 Table 13 'Volume peripheral compartment Reference value'
     lq     <- log(84.2);     label("Apparent inter-compartmental clearance at the reference covariate set (L/h)")         # Kleideiter 2018 Table 13 'Intercompartmental clearance'
     lka    <- log(0.864);    label("Absorption rate constant at the reference covariate set (1/h)")                        # Kleideiter 2018 Table 13 'Absorption rate constant Reference value'
-    lk_transit2_central  <- log(0.087);    label("Transition-compartment rate constant at the reference covariate set (1/h)")          # Kleideiter 2018 Table 13 'k_transit2_central Reference value'
+    lk_transit2_central  <- log(0.087);    label("Transition-compartment rate constant at the reference covariate set (1/h)")          # Kleideiter 2018 Table 13 'klag Reference value'
 
     # Covariate effects on CL (Kleideiter 2018 Table 13)
     cov_male_cl   <- 1.176;    label("Male-vs-female CL ratio (87.4 / 74.3); applied as ratio^(1 - SEXF) (unitless)")                       # Kleideiter 2018 Table 13: Male CL 87.4 vs Female CL 74.3 = 1.176
@@ -170,9 +170,9 @@ Kleideiter_2018_cebranopadol <- function() {
     cov_solution_ka <- 2.813;  label("Oral-solution-vs-tablet Ka ratio (2.43 / 0.864); applied as ratio^FORM_SOLUTION (unitless)")          # Kleideiter 2018 Table 13: Oral solution 2.43 vs Reference 0.864 = 2.813
     cov_capsule_ka  <- 2.419;  label("Capsule-vs-tablet Ka ratio (2.09 / 0.864); applied as ratio^FORM_CAPSULE (unitless)")                 # Kleideiter 2018 Table 13: Capsules 2.09 vs Reference 0.864 = 2.419
 
-    # Covariate effects on k_transit2_central (Kleideiter 2018 Table 13)
-    cov_solution_k_transit2_central <- 0.885; label("Oral-solution-vs-tablet k_transit2_central ratio (0.077 / 0.087); applied as ratio^FORM_SOLUTION (unitless)")      # Kleideiter 2018 Table 13: Oral solution 0.077 vs Reference 0.087 = 0.885
-    cov_capsule_k_transit2_central  <- 0.885; label("Capsule-vs-tablet k_transit2_central ratio (0.077 / 0.087); applied as ratio^FORM_CAPSULE (unitless)")             # Kleideiter 2018 Table 13: Capsules 0.077 vs Reference 0.087 = 0.885
+    # Covariate effects on klag (Kleideiter 2018 Table 13)
+    cov_solution_k_transit2_central <- 0.885; label("Oral-solution-vs-tablet klag ratio (0.077 / 0.087); applied as ratio^FORM_SOLUTION (unitless)")      # Kleideiter 2018 Table 13: Oral solution 0.077 vs Reference 0.087 = 0.885
+    cov_capsule_k_transit2_central  <- 0.885; label("Capsule-vs-tablet klag ratio (0.077 / 0.087); applied as ratio^FORM_CAPSULE (unitless)")             # Kleideiter 2018 Table 13: Capsules 0.077 vs Reference 0.087 = 0.885
 
     # Covariate effects on bioavailability F (Kleideiter 2018 Table 13)
     # The structural F is fixed at 1 at the reference covariate set; covariate-driven
@@ -196,7 +196,7 @@ Kleideiter_2018_cebranopadol <- function() {
     etalcl    ~ 0.412     # Kleideiter 2018 Table 13: CL omega^2 = 0.412 (RSE 10.1%)
     etalvc    ~ 0.559     # Kleideiter 2018 Table 13: Vc omega^2 = 0.559 (RSE 20.6%)
     etalka    ~ 0.519     # Kleideiter 2018 Table 13: Ka omega^2 = 0.519 (RSE 11.2%)
-    etalk_transit2_central  ~ 0.0626    # Kleideiter 2018 Table 13: k_transit2_central omega^2 = 0.0626 (RSE 18.8%)
+    etalk_transit2_central  ~ 0.0626    # Kleideiter 2018 Table 13: klag omega^2 = 0.0626 (RSE 18.8%)
 
     # Residual error. The paper (Kleideiter 2018 Section 2.4.1, Eq. 2) reports the
     # error model as additive on log-transformed cebranopadol concentrations,
@@ -246,10 +246,10 @@ Kleideiter_2018_cebranopadol <- function() {
     # ODE system. Structural interpretation of the absorption chain (Kleideiter 2018
     # Section 3.2.7: "two lagged transition compartments"): the dose enters the depot,
     # the formulation-dependent first-order rate Ka governs the depot -> transit1 step
-    # (dissolution-limited absorption), and the transit-compartment rate k_transit2_central governs
+    # (dissolution-limited absorption), and the transit-compartment rate klag governs
     # both subsequent first-order steps transit1 -> transit2 -> central. See vignette
     # Assumptions and deviations for the rationale and for the alternative reading
-    # (k_transit2_central at depot + transit1, Ka at transit2 -> central) that the paper text could
+    # (klag at depot + transit1, Ka at transit2 -> central) that the paper text could
     # also support.
     d/dt(depot)       <- -ka * depot
     d/dt(transit1)      <-  ka  * depot  - k_transit2_central * transit1

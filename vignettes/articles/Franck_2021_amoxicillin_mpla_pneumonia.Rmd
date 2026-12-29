@@ -92,7 +92,7 @@ below collects them.
 | `cov_tmic_haz`, `cov_conmed_mpla_haz` | -0.926 1/h, -1.32 | Table 2; Supplementary Eq. 7 |
 | `mic` | 0.016 ug/mL, fixed | Section 2.1 |
 | `addSd_log_cfu_lung`, `addSd_log_cfu_spleen` | 1.12, 1.81 log10 CFU | Table 1 (SD scale) |
-| Lung ODE | `kg (1 - exp(-kgrow_lag t)) N - kkill N - E(Ce,lung) N` | Supplementary Eq. 2, Figure 1 |
+| Lung ODE | `kg (1 - exp(-klag t)) N - kkill N - E(Ce,lung) N` | Supplementary Eq. 2, Figure 1 |
 | Spleen ODE | Savic transit input `N_lung ktr (ktr t)^n exp(-ktr t) / n!` minus `kAMX Ce,spleen^H N` minus `kMPLA N` | Supplementary Section S2 (Savic + Stirling), Figure 1 |
 | Hazard | `SA / (((t - PT)^2 / SW^2)^gamma + 1) * exp(beta_TMIC T>MIC + beta_MPLA MPLA)` | Supplementary Eqs. 6-7 |
 

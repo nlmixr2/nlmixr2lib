@@ -71,12 +71,12 @@ str(ui_pk$population)
 | FDiss,stomach | `1 - Imax * t^H_s / (TGET^H_s + t^H_s)` | Eq 4 |
 | FDiss,intestine | `Dissmax * t^H_i/(Ttrans1^H_i + t^H_i) * (1 - t^H_i/(Ttrans2^H_i + t^H_i))` | Eq 5 |
 | Ttrans1, Ttrans2 | TGET + TITT; TGET + TITT + TCTT | Eqs 6-7 |
-| Lumen, gut | `dXLumen/dt = diss - k_gut_lumen_gut*XLumen`; `dXGut/dt = k_gut_lumen_gut*XLumen - ka*XGut` | Eqs 8-9 |
+| Lumen, gut | `dXLumen/dt = diss - klag*XLumen`; `dXGut/dt = klag*XLumen - ka*XGut` | Eqs 8-9 |
 | Disposition | two-compartment, CL and CLD | Eqs 10-11 |
 | V1, V2 | 22 L (BSV 0.157), 31 L (BSV 0.751) | Table 4 |
 | CL | 9.97 L/h (BSV 0.2) | Table 4, row printed as CLD (see Errata) |
 | CLD | 49.2 L/h (BSV 0.379) | Table 4, row printed as CL (see Errata) |
-| k_gut_lumen_gut, ka | 3.13 1/h (0.497), 4.37 1/h (0.952) | Table 4 |
+| klag, ka | 3.13 1/h (0.497), 4.37 1/h (0.952) | Table 4 |
 | TGET, Imax, Hillstomach | 0.73 h (0.385), 0.992 (0.0027), 16.7 (0.0316) | Table 4 |
 | TITT, TCTT | 2.18 h (0.434), 4.1 h (0.11) | Table 4 |
 | Dissmax, Hillintestine | 0.115 (0.359), 13.1 (0.0316) | Table 4 |

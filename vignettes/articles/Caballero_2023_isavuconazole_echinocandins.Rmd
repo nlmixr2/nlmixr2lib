@@ -48,9 +48,9 @@ The state `log_cfu` is the log10 viable count N itself (the paper's Nmax is in
 log CFU/mL and the control streams compare the prediction `A(1)` with the
 log CFU/mL observations directly):
 
-dN/dt = [kgrow (1 - N / Nmax) (1 - exp(-kgrow_lag t)) - E] N
+dN/dt = [kgrow (1 - N / Nmax) (1 - exp(-klag t)) - E] N
 
-The factor (1 - exp(-kgrow_lag t)) (the paper's alpha) delays growth at the start
+The factor (1 - exp(-klag t)) (the paper's alpha) delays growth at the start
 of the experiment. Each drug kills through a sigmoid Emax term,
 E_d = Emax_d C_d^h_d / (EC50_d^h_d + C_d^h_d), and the two kill rates combine
 through the empirical interaction function of Mohamed et al. 2016 (Equation 3):

@@ -7,7 +7,7 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
     "submodel with the MPLA x dose clearance interaction, fixed at its typical",
     "values. Separate first-order effect compartments link serum amoxicillin to",
     "lung and spleen. Lung bacteria grow with a delayed onset",
-    "(kg * (1 - exp(-kgrow_lag * t))), are removed by treatment-unrelated killing",
+    "(kg * (1 - exp(-klag * t))), are removed by treatment-unrelated killing",
     "and natural death (kkill, multiplied by 1.40 under MPLA) and by a steep",
     "sigmoidal amoxicillin Emax kill (Hill 20). Bacteria reach the spleen by a",
     "Savic gamma-kernel transit (n = 23, MTT = 40.8 h) scaled by the current",
@@ -157,7 +157,7 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
     lkgrow <- log(0.477)
     label("First-order bacterial growth rate constant in lung kg (1/h)") # Table 1: kg = 0.477 1/h (RSE 7.00%)
     lkgrow_lag <- log(0.0595)
-    label("First-order rate constant for the delayed onset of lung growth kgrow_lag (1/h)") # Table 1: kgrow_lag = 0.0595 1/h (RSE 46.2%)
+    label("First-order rate constant for the delayed onset of lung growth klag (1/h)") # Table 1: klag = 0.0595 1/h (RSE 46.2%)
     lkdeath_lung <- log(0.274)
     label("Treatment-unrelated killing and natural death rate constant in lung kkill,lung (1/h)") # Table 1: kkill,lung = 0.274 1/h (RSE 20.3%)
     lntr <- log(23.0)

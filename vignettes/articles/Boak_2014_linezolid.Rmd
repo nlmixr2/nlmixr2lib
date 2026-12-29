@@ -64,7 +64,7 @@ collects them in one place for review.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | One-compartment PK with serial 3-lag absorption chain feeding a gut and central compartment (Eqs 1-5) | structural | Fig 1; Methods "Population pharmacokinetic model structure" |
-| `ltlag` (T_lag; ktr_lat = 3/T_lag per lat compartment) | 69.2 min | Table 2 |
+| `ltlag` (T_lag; k_lag = 3/T_lag per lat compartment) | 69.2 min | Table 2 |
 | `lthalf_abs` (T_abs1/2; ka = ln(2)/T_abs1/2 for depot -> central) | 10.3 min | Table 2 |
 | `lcl_nonrenal` (CL_NR at WT_STD 65 kg) | 4.55 L/h | Table 2 |
 | `lcl_renal` (CL_R at WT_STD 65 kg, RF = 1) | 2.17 L/h | Table 2 |

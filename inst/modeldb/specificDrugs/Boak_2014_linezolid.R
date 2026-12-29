@@ -193,9 +193,9 @@ Boak_2014_linezolid <- function() {
   ini({
     # ---- PK structural parameters (Boak 2014 Table 2) ----
     # Absorption chain: dose -> lat1 -> lat2 -> lat3 -> depot -> central.
-    # ktr_lat = 3 / T_lag (per-compartment rate for the lat chain, so total mean
+    # k_lag = 3 / T_lag (per-compartment rate for the lat chain, so total mean
     # transit through the three lat compartments equals T_lag).
-    ltlag       <- log(69.2)   ; label("Mean absorption lag time; ktr_lat = 3/T_lag applied per lat compartment (min)")   # Boak 2014 Table 2 (T_lag)
+    ltlag       <- log(69.2)   ; label("Mean absorption lag time; k_lag = 3/T_lag applied per lat compartment (min)")   # Boak 2014 Table 2 (T_lag)
     lthalf_abs       <- log(10.3)   ; label("Absorption half-life; ka = ln(2)/Tabs applied to depot -> central (min)")       # Boak 2014 Table 2 (T_abs1/2)
 
     # Composite total clearance CL = F_Size_CL * (CL_NR + CL_R * RF); CL_NR

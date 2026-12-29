@@ -99,7 +99,7 @@ Bulitta_2010_colistin_URMC2 <- function() {
     label("First-order natural death rate constant; kd; Meagher 2004 ref 45 (1/h)")  # Bulitta 2010 Table 1 footnote (a)
 
     thalf_grow_lag <- 0.967
-    label("Growth-lag half-life; t1/2(kgrow_lag); kgrow_lag = ln(2)/thalf_grow_lag (h)")  # Bulitta 2010 Table 1, URMC2
+    label("Growth-lag half-life; t1/2(klag); klag = ln(2)/t12_klag (h)")  # Bulitta 2010 Table 1, URMC2
 
     log10_popmax <- 9.16
     label("log10 maximum population size; POPmax without signal inhibition (log10 CFU/mL)")  # Bulitta 2010 Table 1, URMC2

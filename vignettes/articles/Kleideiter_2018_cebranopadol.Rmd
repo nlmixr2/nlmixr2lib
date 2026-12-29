@@ -98,7 +98,7 @@ below collects them in one place for review.
 | `lvp` (Vp/F, L) | log(6750) | Kleideiter 2018 Table 13 Volume peripheral compartment Reference value |
 | `lq` (Q/F, L/h) | log(84.2) | Kleideiter 2018 Table 13 Intercompartmental clearance |
 | `lka` (Ka, 1/h) | log(0.864) | Kleideiter 2018 Table 13 Absorption rate constant Reference value |
-| `lk_transit2_central` (k_transit2_central, 1/h) | log(0.087) | Kleideiter 2018 Table 13 k_transit2_central Reference value |
+| `lk_transit2_central` (klag, 1/h) | log(0.087) | Kleideiter 2018 Table 13 klag Reference value |
 | `cov_male_cl` | 1.176 | Kleideiter 2018 Table 13 Male CL 87.4 / Female CL 74.3 |
 | `cov_em_cl` | 1.109 | Kleideiter 2018 Table 13 CYP2C9 EM CL 82.4 / Reference CL 74.3 |
 | `cov_pim_cl` | 0.790 | Kleideiter 2018 Table 13 CYP2C9 PIM CL 58.7 / Reference CL 74.3 |
@@ -108,8 +108,8 @@ below collects them in one place for review.
 | `cov_wt_vp` | 0.604 | Kleideiter 2018 Table 13 Effect of body weight (exponential) on Vp |
 | `cov_solution_ka` | 2.813 | Kleideiter 2018 Table 13 Oral-solution Ka 2.43 / Reference Ka 0.864 |
 | `cov_capsule_ka` | 2.419 | Kleideiter 2018 Table 13 Capsules Ka 2.09 / Reference Ka 0.864 |
-| `cov_solution_k_transit2_central` | 0.885 | Kleideiter 2018 Table 13 Oral-solution k_transit2_central 0.077 / Reference k_transit2_central 0.087 |
-| `cov_capsule_k_transit2_central` | 0.885 | Kleideiter 2018 Table 13 Capsules k_transit2_central 0.077 / Reference k_transit2_central 0.087 |
+| `cov_solution_k_transit2_central` | 0.885 | Kleideiter 2018 Table 13 Oral-solution klag 0.077 / Reference klag 0.087 |
+| `cov_capsule_k_transit2_central` | 0.885 | Kleideiter 2018 Table 13 Capsules klag 0.077 / Reference klag 0.087 |
 | `cov_solution_f` | 1.045 | Kleideiter 2018 Table 13 Bioavailability Oral solution |
 | `cov_capsule_f` | 1.174 | Kleideiter 2018 Table 13 Bioavailability Capsules |
 | `cov_healthy_f` | 0.837 | Kleideiter 2018 Table 13 Bioavailability Healthy volunteers |
@@ -118,7 +118,7 @@ below collects them in one place for review.
 | IIV CL (omega^2) | 0.412 (RSE 10.1%) | Kleideiter 2018 Table 13 IIV column |
 | IIV Vc (omega^2) | 0.559 (RSE 20.6%) | Kleideiter 2018 Table 13 IIV column |
 | IIV Ka (omega^2) | 0.519 (RSE 11.2%) | Kleideiter 2018 Table 13 IIV column |
-| IIV k_transit2_central (omega^2) | 0.0626 (RSE 18.8%) | Kleideiter 2018 Table 13 IIV column |
+| IIV klag (omega^2) | 0.0626 (RSE 18.8%) | Kleideiter 2018 Table 13 IIV column |
 | `expSd` | 0.35 (approximated; see Assumptions) | Class-typical popPK value; Kleideiter 2018 does not report a residual-error magnitude in Table 13 or the Results narrative |
 | Equations: 2-cmt + 2 transit + 1st-order elimination | n/a | Kleideiter 2018 Methods 2.4.1 + Results 3.2.7 |
 

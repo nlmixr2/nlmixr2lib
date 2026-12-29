@@ -12,7 +12,7 @@ Kim_2019_sildenafil_dog <- function() {
     "the colon (after the intestinal transit time TITT) and falling again",
     "after the colon transit time TCTT. The resulting second absorption window",
     "produces the secondary plasma peaks and the reduced bioavailability of",
-    "the slower SR tablets. Dissolved drug passes lumen -> gut (k_gut_lumen_gut) -> central",
+    "the slower SR tablets. Dissolved drug passes lumen -> gut (klag) -> central",
     "(ka) into a two-compartment disposition model. The printed Table 4 rows",
     "for the systemic and distribution clearances are transposed; the model",
     "uses CL = 9.97 L/h and CLD = 49.2 L/h, the only assignment that reproduces",
@@ -130,7 +130,7 @@ Kim_2019_sildenafil_dog <- function() {
     lvp <- log(31); label("Peripheral volume of distribution V2 (L)") # Table 4 V2 = 31 L
 
     # ---- Post-dissolution transfer and absorption (Table 4) ---------------
-    lk_gut_lumen_gut <- log(3.13); label("Transfer rate constant of dissolved drug from lumen to gut k_gut_lumen_gut (1/h)") # Table 4 k_gut_lumen_gut = 3.13 1/h
+    lk_gut_lumen_gut <- log(3.13); label("Transfer rate constant of dissolved drug from lumen to gut klag (1/h)") # Table 4 klag = 3.13 1/h
     lka <- log(4.37); label("Absorption rate constant from gut to central ka (1/h)") # Table 4 ka = 4.37 1/h
 
     # ---- Time-varying dissolved fraction FDiss,total (Eqs 3-7, Table 4) --
@@ -160,7 +160,7 @@ Kim_2019_sildenafil_dog <- function() {
     etalq ~ 0.143641 # Table 4 BSV 0.379 (printed on the CL row; rows transposed) -> 0.379^2
     etalvc ~ 0.024649 # Table 4 V1 BSV 0.157 -> 0.157^2
     etalvp ~ 0.564001 # Table 4 V2 BSV 0.751 -> 0.751^2
-    etalk_gut_lumen_gut ~ 0.247009 # Table 4 k_gut_lumen_gut BSV 0.497 -> 0.497^2
+    etalk_gut_lumen_gut ~ 0.247009 # Table 4 klag BSV 0.497 -> 0.497^2
     etalka ~ 0.906304 # Table 4 ka BSV 0.952 -> 0.952^2
     etalt50_gastric_emptying ~ 0.148225 # Table 4 TGET BSV 0.385 -> 0.385^2
     etalimax ~ 0.00000729 # Table 4 Imax BSV 0.0027 -> 0.0027^2
