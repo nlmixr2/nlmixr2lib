@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Klitgaard 2006 eptacog alfa (rFVIIa) ([doi:10.1186/cc4977](https://doi.org/10.1186/cc4977)) -- adult trauma patients with severe bleeding.
+- Add Klitgaard 2006 eptacog alfa (rFVIIa) ([doi:10.1186/cc4977](https://doi.org/10.1186/cc4977)) -- adult trauma patients with severe bleeding (ratifies the new `TRANSF_RBC_POSTDOSE` covariate canonical, red blood cell units transfused after the first dose).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
