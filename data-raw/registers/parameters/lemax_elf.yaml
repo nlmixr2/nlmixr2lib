@@ -16,7 +16,9 @@ notes: Registered 2026-09-19 with the Dimelow 2018 extraction as a per-output-su
   a PD *effect increment*; the `_elf` suffix is what marks this as a concentration
   in a named matrix rather than an effect on an endpoint. Pairs one-to-one with `lkm_elf`.
   Do not reuse for a saturable *elimination* ceiling -- that is `vmax_<process>`,
-  a rate rather than a concentration.
+  a rate rather than a concentration. Like its red-cell sibling `lemax_rbc`, this
+  is a maximum attainable concentration in a named matrix and not an Emax-model
+  (drug-effect) parameter.
 gloss: canonical maximum attainable ELF concentration of a saturable plasma-to-ELF
   link
 section: Paper-named mechanistic parameters

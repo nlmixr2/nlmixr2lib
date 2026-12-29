@@ -1,0 +1,23 @@
+names:
+- lemax_rbc
+- emax_rbc
+type: paper-named-param
+role: Asymptotic maximum (plateau) concentration of drug or active metabolite in the
+  intracellular red-cell pool (`rbc_<analyte>`) during sustained repeated dosing, in
+  the model's concentration units. Enters an empirical rise-to-maximum accumulation
+  as `d/dt(rbc_<analyte>) = kacc_rbc * (emax_rbc - rbc_<analyte>)`, the ODE form of
+  `y = emax_rbc * (1 - exp(-kacc_rbc * t))`. Inside `model()` the bare name is `emax_rbc`;
+  `lemax_rbc` is used in `ini()`.
+example_models: Morrison_2021_methotrexate.R
+notes: This is a maximum attainable CONCENTRATION in a named matrix, not an Emax-model
+  (drug-effect) parameter. The `emax` stem is shared with the PD effect increment only
+  because the `lemax_<output>` family names a zero-origin plateau; the `_rbc` matrix
+  suffix is what marks this as a red-cell concentration, exactly as `_elf` does for
+  `lemax_elf`. The accumulation starts from zero (or from the current red-cell level),
+  so plateau and increment coincide, which is why this is an `lemax_<output>` member
+  and not an `lrmax_<output>` one. Pairs with `lkacc_rbc` (the approach rate) and,
+  for a switched on/off-treatment model, with `lkeff_rbc` for washout. Distinct from
+  `lvmax_rbc`, which is a saturable red-cell uptake RATE, not a concentration.
+gloss: canonical asymptotic maximum red-cell analyte concentration under sustained
+  dosing
+section: Paper-named mechanistic parameters
