@@ -1,0 +1,517 @@
+---
+title: "Buprenorphine exposure-response in opioid use disorder (Laffont 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Buprenorphine exposure-response in opioid use disorder (Laffont 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+# Pin the thread count as well as the seed: rxode2 draws random effects in
+# parallel, so the simulated cohort otherwise depends on the core count.
+rxode2::setRxThreads(1L)
+rxode2::rxSetSeed(20221052)
+set.seed(20221052)
+```
+
+# Model and source
+
+* Citation: Laffont CM, Ngaimisi E, Gopalakrishnan M, Ivaturi V, Young M,
+  Greenwald MK, Heidbreder C. Buprenorphine exposure levels to optimize
+  treatment outcomes in opioid use disorder. Front Pharmacol. 2022;13:1052113.
+* Article: <https://doi.org/10.3389/fphar.2022.1052113>
+* Supplementary Material (model equations):
+  <https://www.frontiersin.org/articles/10.3389/fphar.2022.1052113/full#supplementary-material>
+
+Laffont et al. (2022) analysed two trials of monthly subcutaneous
+extended-release buprenorphine (BUP-XR, SUBLOCADE) in adults with moderate to
+severe opioid use disorder: a phase 2 opioid-blockade study (NCT02044094, 39
+participants) and the pivotal phase 3 double-blind placebo-controlled efficacy
+study (NCT02357901, 489 participants in the exposure-response analyses). This
+is the pre-fentanyl predecessor of Lohmer 2026 (same group, same phase 3
+study); it contributes four exposure-response models:
+
+| Model | Study | Endpoint | Structure |
+|---|---|---|---|
+| `Laffont_2022_buprenorphine_hydromorphoneReinforcement` | Phase 2 | Hydromorphone dose units chosen over money (0 / 1-3 / 4-6 / 7-11 / 12) | Proportional-odds, sigmoid-Emax blockade of a dose-specific hydromorphone effect |
+| `Laffont_2022_buprenorphine_opioidUse` | Phase 3 | Weekly opioid use (abstinent when urine screen and self-report both negative) | Mixed-effects logistic, Emax in buprenorphine concentration |
+| `Laffont_2022_buprenorphine_craving` | Phase 3 | Current craving on the 0-100 mm Opioid Craving VAS (0 / 1-5 / 6-20 / >20 mm) | Proportional-odds, Emax in buprenorphine concentration |
+| `Laffont_2022_buprenorphine_dropout` | Phase 3 | Treatment discontinuation | Gompertz hazard with last-observed craving category |
+
+None of the four re-estimates pharmacokinetics. The authors drove the
+exposure-response models with individual predicted plasma concentrations from
+the Jones 2021 BUP-XR population PK model, packaged as
+`Jones_2021_buprenorphine`, which this article chains into the three
+concentration-driven models and then feeds simulated craving into the dropout
+model.
+
+```{r load-models}
+mod_pk <- rxode2::rxode(readModelDb("Jones_2021_buprenorphine"))
+mod_reinf <- rxode2::rxode(readModelDb("Laffont_2022_buprenorphine_hydromorphoneReinforcement"))
+mod_use <- rxode2::rxode(readModelDb("Laffont_2022_buprenorphine_opioidUse"))
+mod_crav <- rxode2::rxode(readModelDb("Laffont_2022_buprenorphine_craving"))
+mod_drop <- rxode2::rxode(readModelDb("Laffont_2022_buprenorphine_dropout"))
+```
+
+# Population
+
+The phase 2 study enrolled 39 non-treatment-seeking adults (89.7% male, mean
+age 34.6 years, 74.4% injecting opioid users) who were stabilised on
+transmucosal buprenorphine and then given two monthly 300-mg BUP-XR
+injections, with weekly intramuscular placebo / 6-mg / 18-mg hydromorphone
+challenges and afternoon drug-versus-money choice sessions. The phase 3 study
+randomised participants 2:2:1 to BUP-XR 300/300 mg, 300/100 mg or placebo
+every 4 weeks for 24 weeks; 489 of 504 enrolled entered the exposure-response
+analyses (66.3% male, mean age ~40 years, 26.1% Black/African American, 43.8%
+injecting users). Baseline characteristics are in Supplementary Table S3.
+
+Each model's `population` metadata carries the same information, e.g.
+`readModelDb("Laffont_2022_buprenorphine_opioidUse")()$population`.
+
+# Source trace
+
+Model equations come from the Supplementary Material; parameter values from
+Tables 1-4. Every `ini()` value carries the same reference as an in-file
+comment.
+
+**Hydromorphone reinforcement (`..._hydromorphoneReinforcement`, Table 1)**
+
+| Parameter | Value | Source |
+|---|---|---|
+| `logite0` | -0.273 | Table 1 alpha1 |
+| `logitstep1`, `logitstep2`, `logitstep3` | 1.55, 1.91, 1.46 | Table 1 delta1-3 |
+| `lbase_hydromorphone_6mg/18mg` | log(5.19), log(4.80) | Table 1 BASE 6/18 mg |
+| `lec50_hydromorphone_6mg/18mg` | log(0.720), log(1.44) | Table 1 EC50 6/18 mg |
+| `hill` | 2.04 | Table 1 gamma |
+| `lemax` | fixed log(1) | Table 1 Emax = 1 fixed |
+| `etalogite0`, `etalbase_hydromorphone`, `etalec50` | 1.63^2; log(1+0.551^2); log(1+0.498^2) | Table 1 IIV |
+
+**Opioid use (`..._opioidUse`, Table 2)**
+
+| Parameter | Value | Source |
+|---|---|---|
+| `logite0` | -3.30 | Table 2 alpha |
+| `e_regimen_maint_100mg_logite0` | 0.794 | Table 2 relative intercept 300/100 |
+| `e_oprd1_rs678849_het/hom_logite0` | 0.133, 0.309 | Table 2 beta_alpha OPRD1 TC/TT |
+| `lemax` | log(4.86) | Table 2 Emax |
+| `e_employed_emax`, `e_race_black_emax` | 0.427, -0.311 | Table 2 beta_Emax EMPLY / RACE |
+| `lec50` | log(1.21) | Table 2 EC50 |
+| `e_opioid_route_injection_ec50` | 2.57 | Table 2 beta_EC50 INJUSE |
+| `e_oprd1_rs678849_het/hom_ec50` | -0.713, -0.937 | Table 2 beta_EC50 OPRD1 TC/TT |
+| `e_race_black_ec50` | -0.113 | Table 2 beta_EC50 RACE |
+| `etalogite0`, `etalemax`, `etalec50` | 2.64^2; log(1+0.387^2); log(1+1.51^2) | Table 2 IIV |
+
+**Opioid craving (`..._craving`, Table 3)**
+
+| Parameter | Value | Source |
+|---|---|---|
+| `logite0` | -2.41 | Table 3 alpha1 (300/300 and PBO) |
+| `e_regimen_maint_100mg_logite0` | 0.776 = -1.87/-2.41 | Table 3 alpha1 (300/100) |
+| `logitstep1`, `logitstep2` | 2.28, 1.85 | Table 3 delta1, delta2 |
+| `lemax` | log(2.87) | Table 3 Emax |
+| `e_bmi_emax` | 0.853 | Table 3 beta_Emax BMI (power) |
+| `lec50` | log(2.45) | Table 3 EC50 |
+| `etalogite0`, `etalemax` | 2.10^2; log(1+1.01^2) | Table 3 IIV |
+
+**Dropout (`..._dropout`, Table 4)**
+
+| Parameter | Value | Source |
+|---|---|---|
+| `lhaz_base_drug/placebo` | log(0.00459), log(0.0102) 1/day | Table 4 beta0 TRT/PBO |
+| `lkhaz_drug/placebo` | log(0.00763), log(0.00895) 1/day | Table 4 ke TRT/PBO |
+| `e_opioid_craving_cat2-4_haz_drug` | 0.869, 1.29, 2.60 | Table 4 beta1,TRT 2-4 |
+| `e_opioid_craving_cat2-4_haz_placebo` | 0.472, 0.534, 1.72 | Table 4 beta1,PBO 2-4 |
+| `e_race_black_haz` | 0.602 | Table 4 beta2 |
+| `e_age_haz_placebo` | -1.64 | Table 4 beta3,PBO |
+| `e_score_cgis_haz_placebo` | 3.86 | Table 4 beta4,PBO |
+
+# Phase 2: blockade of hydromorphone reinforcing effects
+
+Thirty-nine participants receive two monthly 300-mg BUP-XR injections. The
+Jones 2021 PK model gives the sustained ~2-3 ng/mL plasma concentrations
+(Figure 2A). The reinforcement model is then evaluated across a grid of fixed
+buprenorphine concentrations and the two hydromorphone challenge doses, to
+replicate the concentration-response curve of Figure 3B (percentage of
+sessions with a high number, 7-12, of hydromorphone units chosen over money).
+
+```{r reinf-cohort}
+n_phase2 <- 120
+ph2 <- data.frame(
+  id = seq_len(n_phase2),
+  WT = exp(rnorm(n_phase2, log(79.6), 0.14)),
+  BMI = pmin(pmax(rnorm(n_phase2, 25.4, 3), 18), 40)
+)
+
+# Concentration-response grid: each subject solved at every (concentration,
+# challenge-dose) combination. Concentration enters as a covariate.
+conc_grid <- c(0, 0.5, 1.25, 1.75, 2.5, 3.5, 5.5)
+reinf_events <- bind_rows(lapply(seq_len(nrow(ph2)), function(i) {
+  bind_rows(lapply(c(6, 18), function(hd) {
+    data.frame(
+      id = ph2$id[i] * 1000 + hd,
+      time = seq_along(conc_grid) - 1,
+      CP_BPN_NGML = conc_grid,
+      DOSE_HYDROMORPHONE_MG = hd,
+      evid = 0
+    )
+  }))
+}))
+# The reinforcement model is purely algebraic (no ODE state); each record is
+# an evaluation point.
+sim_reinf <- rxode2::rxSolve(
+  mod_reinf, events = reinf_events,
+  keep = c("CP_BPN_NGML", "DOSE_HYDROMORPHONE_MG"),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_reinf$prob_hydromorphone_units_12))
+
+reinf_hi <- sim_reinf |>
+  mutate(
+    hi = prob_hydromorphone_units_7_11 + prob_hydromorphone_units_12,
+    dose = ifelse(DOSE_HYDROMORPHONE_MG > 12, "18 mg", "6 mg")
+  ) |>
+  group_by(dose, CP_BPN_NGML) |>
+  summarise(pct_hi = 100 * mean(hi), .groups = "drop")
+```
+
+```{r fig3b, fig.cap = "Replicates Figure 3B of Laffont 2022: percentage of sessions with a high number (7-12) of hydromorphone units chosen over money, by buprenorphine concentration and hydromorphone challenge dose. Cohort mean of simulated individual probabilities."}
+ggplot(reinf_hi, aes(CP_BPN_NGML, pct_hi, colour = dose)) +
+  geom_line() +
+  geom_point() +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(x = "Buprenorphine (ng/mL)", y = "High number (7-12) of units (%)", colour = "Hydromorphone") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+At zero buprenorphine the model chooses many hydromorphone units in most
+sessions, and by 2-3 ng/mL the high-units percentage falls to the 12-16% range
+of Figure 3B. The 18-mg challenge needs more buprenorphine than the 6-mg
+challenge (twice the EC50).
+
+```{r check-reinf}
+hi0_18 <- reinf_hi$pct_hi[reinf_hi$dose == "18 mg" & reinf_hi$CP_BPN_NGML == 0]
+hi0_6 <- reinf_hi$pct_hi[reinf_hi$dose == "6 mg" & reinf_hi$CP_BPN_NGML == 0]
+hi_plateau_18 <- reinf_hi$pct_hi[reinf_hi$dose == "18 mg" & reinf_hi$CP_BPN_NGML == 2.5]
+hi_plateau_6 <- reinf_hi$pct_hi[reinf_hi$dose == "6 mg" & reinf_hi$CP_BPN_NGML == 2.5]
+stopifnot(
+  # High choice at zero buprenorphine, low at the 2-3 ng/mL plateau.
+  hi0_18 > 60, hi0_6 > 60,
+  hi_plateau_18 < 35, hi_plateau_6 < 35,
+  # The 18-mg challenge is harder to block than the 6-mg challenge at 1 ng/mL.
+  reinf_hi$pct_hi[reinf_hi$dose == "18 mg" & reinf_hi$CP_BPN_NGML == 1.25] >
+    reinf_hi$pct_hi[reinf_hi$dose == "6 mg" & reinf_hi$CP_BPN_NGML == 1.25]
+)
+```
+
+## Phase 2 pharmacokinetics (Jones 2021, NCA)
+
+The two 300-mg injections give the sustained profile of Figure 2A. As a check
+on the exposure, this is the NCA of the second dosing interval (Day 29-57).
+
+```{r pk-phase2}
+ph2_dose_times <- c(0, 28 * 24)
+ph2_pk_events <- bind_rows(lapply(seq_len(nrow(ph2)), function(i) {
+  s <- ph2[i, ]
+  doses <- data.frame(
+    id = s$id, time = rep(ph2_dose_times, each = 2), amt = 300,
+    evid = 1, cmt = rep(c("depot_fast1", "depot_slow1"), length(ph2_dose_times))
+  )
+  obs <- data.frame(id = s$id, time = seq(0, 56 * 24, by = 12), amt = 0, evid = 0, cmt = "central")
+  bind_rows(doses, obs) |>
+    mutate(WT = s$WT, BMI = s$BMI, FORM_BPN_FILM = 1, DOSE_BPN_SL_MG = 0)
+})) |>
+  arrange(id, time, desc(evid))
+sim_pk2 <- rxode2::rxSolve(mod_pk, events = ph2_pk_events, returnType = "data.frame")
+stopifnot(!anyNA(sim_pk2$Cc), all(sim_pk2$Cc >= -1e-6 * max(sim_pk2$Cc)))
+sim_pk2 |>
+  filter(time >= 35 * 24) |>
+  group_by(id) |>
+  summarise(plateau = median(Cc), .groups = "drop") |>
+  summarise(`Median plateau Cc, Day 35-57 (ng/mL)` = signif(median(plateau), 3)) |>
+  knitr::kable()
+```
+
+```{r pknca-phase2}
+int2 <- sim_pk2 |>
+  filter(time >= 28 * 24, time <= 56 * 24) |>
+  mutate(tad = time - 28 * 24)
+dose2 <- int2 |> distinct(id) |> mutate(tad = 0, dose = 300)
+pk_obj2 <- PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(int2, Cc ~ tad | id),
+  PKNCA::PKNCAdose(dose2, dose ~ tad | id),
+  intervals = data.frame(start = 0, end = 672, cmax = TRUE, cav = TRUE, cmin = TRUE)
+)
+summary(PKNCA::pk.nca(pk_obj2))
+```
+
+# Phase 3: opioid use, craving and treatment retention
+
+The phase 3 cohort has three arms. The Jones 2021 model supplies the
+concentration trajectories; the opioid-use and craving models are driven by
+them. Baseline covariates are drawn to the frequencies of Supplementary Table
+S3.
+
+```{r cohort3}
+n_per_arm <- 150
+draw3 <- function(arm, n, id0) {
+  data.frame(
+    id = id0 + seq_len(n),
+    arm = arm,
+    REGIMEN_MAINT_100MG = as.integer(arm == "300/100 mg"),
+    PLACEBO = as.integer(arm == "placebo"),
+    EMPLOYED = rbinom(n, 1, 0.34),
+    RACE_BLACK = rbinom(n, 1, 0.261),
+    OPIOID_ROUTE_INJECTION = rbinom(n, 1, 0.438),
+    AGE = pmin(pmax(rnorm(n, 39.8, 11), 18), 65),
+    BMI = pmin(pmax(rnorm(n, 25.5, 4.3), 18), 40),
+    WT = exp(rnorm(n, log(76.5), 0.2))
+  )
+}
+# OPRD1 rs678849: CC ~0.36, TC ~0.43, TT ~0.21 (of genotyped; Table S3).
+assign_oprd1 <- function(df) {
+  g <- sample(c("CC", "TC", "TT"), nrow(df), replace = TRUE, prob = c(0.36, 0.43, 0.21))
+  df$SNP_OPRD1_RS678849_HET <- as.integer(g == "TC")
+  df$SNP_OPRD1_RS678849_HOM <- as.integer(g == "TT")
+  df
+}
+arms3 <- c("300/300 mg", "300/100 mg", "placebo")
+cohort3 <- bind_rows(lapply(seq_along(arms3), function(i) {
+  draw3(arms3[i], n_per_arm, (i - 1) * n_per_arm)
+})) |>
+  assign_oprd1()
+```
+
+```{r pk3}
+dose_times3 <- (0:5) * 672
+dose_amts3 <- function(arm) {
+  switch(arm,
+    "300/300 mg" = rep(300, 6),
+    "300/100 mg" = c(300, 300, rep(100, 4))
+  )
+}
+active3 <- cohort3 |> filter(PLACEBO == 0)
+pk3_events <- bind_rows(lapply(seq_len(nrow(active3)), function(i) {
+  s <- active3[i, ]
+  doses <- data.frame(
+    id = s$id, time = rep(dose_times3, each = 2), amt = rep(dose_amts3(s$arm), each = 2),
+    evid = 1, cmt = rep(c("depot_fast1", "depot_slow1"), length(dose_times3))
+  )
+  obs <- data.frame(id = s$id, time = seq(0, 24 * 168, by = 24), amt = 0, evid = 0, cmt = "central")
+  bind_rows(doses, obs) |>
+    mutate(WT = s$WT, BMI = s$BMI, FORM_BPN_FILM = 1, DOSE_BPN_SL_MG = 0)
+})) |>
+  arrange(id, time, desc(evid))
+sim_pk3 <- rxode2::rxSolve(mod_pk, events = pk3_events, returnType = "data.frame") |>
+  select(id, time, Cc)
+stopifnot(!anyNA(sim_pk3$Cc))
+
+conc3 <- sim_pk3 |>
+  rename(CP_BPN_NGML = Cc) |>
+  right_join(
+    bind_rows(lapply(seq_len(nrow(cohort3)), function(i) {
+      data.frame(id = cohort3$id[i], time = seq(0, 24 * 168, by = 24))
+    })),
+    by = c("id", "time")
+  ) |>
+  mutate(CP_BPN_NGML = ifelse(is.na(CP_BPN_NGML), 0, CP_BPN_NGML)) |>
+  left_join(cohort3, by = "id")
+stopifnot(!anyNA(conc3$CP_BPN_NGML))
+```
+
+## Opioid use and craving concentration-response (Figure 4)
+
+Figure 4 of Laffont 2022 plots the percentage of observations meeting each
+criterion against binned buprenorphine concentration, pooled across arms. The
+simulated cohort mean of the individual probabilities reproduces the plateau:
+about 60% negative opioid use and 85% craving at or below 5 mm at 2-3 ng/mL.
+
+```{r pd3}
+sim_use3 <- rxode2::rxSolve(mod_use, events = conc3 |> mutate(evid = 0), keep = "arm", returnType = "data.frame")
+sim_crav3 <- rxode2::rxSolve(mod_crav, events = conc3 |> mutate(evid = 0), keep = "arm", returnType = "data.frame")
+stopifnot(!anyNA(sim_use3$prob_opioid_abstinence), !anyNA(sim_crav3$prob_opioid_craving_0))
+
+bin_cr <- function(df, value) {
+  df |>
+    mutate(bin = cut(CP_BPN_NGML, breaks = c(-Inf, 0.3, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, Inf))) |>
+    group_by(bin) |>
+    summarise(mid = median(CP_BPN_NGML), pct = 100 * mean({{ value }}), .groups = "drop") |>
+    filter(!is.na(bin))
+}
+# rxSolve returns the CP_BPN_NGML covariate as an output column.
+use_cr <- sim_use3 |>
+  bin_cr(prob_opioid_abstinence)
+crav_cr <- sim_crav3 |>
+  mutate(le5 = prob_opioid_craving_0 + prob_opioid_craving_1_5) |>
+  bin_cr(le5)
+```
+
+```{r fig4, fig.cap = "Replicates Figure 4A (negative opioid use) and 4B (craving <= 5 mm) of Laffont 2022: cohort-mean probability vs binned buprenorphine concentration."}
+bind_rows(
+  use_cr |> mutate(measure = "Negative opioid use"),
+  crav_cr |> mutate(measure = "Craving <= 5 mm")
+) |>
+  ggplot(aes(mid, pct, colour = measure)) +
+  geom_line() +
+  geom_point() +
+  geom_vline(xintercept = c(2, 3), linetype = "dashed", colour = "grey60") +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(x = "Buprenorphine (ng/mL)", y = "Observations meeting criterion (%)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r check-pd3}
+use_plateau <- mean(use_cr$pct[use_cr$mid >= 2 & use_cr$mid <= 3.5])
+crav_plateau <- mean(crav_cr$pct[crav_cr$mid >= 2 & crav_cr$mid <= 3.5])
+stopifnot(
+  # Figure 4A: ~60% negative opioid use at the 2-3 ng/mL plateau.
+  abs(use_plateau - 60) < 15,
+  # Figure 4B: ~85% craving <= 5 mm at the plateau.
+  abs(crav_plateau - 85) < 15,
+  # Efficacy rises with concentration.
+  use_cr$pct[which.min(abs(use_cr$mid - 0.2))] < use_plateau
+)
+```
+
+## Treatment retention (dropout)
+
+A craving category is drawn for every participant at each weekly visit from
+the simulated category probabilities and carried forward; the dropout model
+then integrates the hazard. Observed dropout was 33-34% with BUP-XR and 64%
+with placebo over the 24-week (168-day) trial, i.e. survival about 0.66 and
+0.36 at Day 168.
+
+```{r dropout3}
+visits <- sim_crav3 |>
+  left_join(conc3 |> select(id, time), by = c("id", "time")) |>
+  mutate(week = time / 168) |>
+  filter(week %in% 0:24) |>
+  mutate(
+    u = runif(n()),
+    le0 = prob_opioid_craving_0,
+    le5 = prob_opioid_craving_0 + prob_opioid_craving_1_5,
+    le20 = le5 + prob_opioid_craving_6_20,
+    cat = 1 + (u > le0) + (u > le5) + (u > le20),
+    day = week * 7
+  ) |>
+  select(id, day, cat)
+
+drop_events <- bind_rows(lapply(seq_len(nrow(cohort3)), function(i) {
+  data.frame(id = cohort3$id[i], time = seq(0, 168, by = 1))
+})) |>
+  left_join(visits, by = c("id", "time" = "day")) |>
+  group_by(id) |>
+  tidyr::fill(cat, .direction = "down") |>
+  ungroup() |>
+  mutate(OPIOID_CRAVING_CAT = ifelse(is.na(cat), 1, cat), evid = 0, cmt = "cumhaz") |>
+  select(-cat) |>
+  left_join(cohort3 |> select(id, arm, AGE, RACE_BLACK, PLACEBO), by = "id")
+# CGI-S baseline is time-fixed per subject: ~82% at CGI-S >= 4 (Table S3).
+cohort3$SCORE_CGIS <- ifelse(runif(nrow(cohort3)) < 0.18, 3L, 4L)
+drop_events <- drop_events |>
+  left_join(cohort3 |> select(id, SCORE_CGIS), by = "id")
+
+sim_drop3 <- rxode2::rxSolve(mod_drop, events = drop_events, keep = "arm", returnType = "data.frame")
+stopifnot(!anyNA(sim_drop3$sur))
+surv3 <- sim_drop3 |>
+  mutate(group = ifelse(arm == "placebo", "Placebo", "BUP-XR")) |>
+  group_by(group, time) |>
+  summarise(survival = mean(sur), .groups = "drop")
+```
+
+```{r fig-dropout, fig.cap = "Simulated treatment retention by group (mean survival). Horizontal marks: the observed Day-168 retention of Laffont 2022 (0.66 BUP-XR, 0.36 placebo)."}
+ggplot(surv3, aes(time, survival, colour = group)) +
+  geom_line() +
+  geom_point(data = data.frame(group = c("BUP-XR", "Placebo"), time = 168, survival = c(0.66, 0.36)), size = 3) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(x = "Time (days)", y = "Survival", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r check-dropout}
+s168 <- surv3 |> filter(time == 168)
+stopifnot(
+  abs(s168$survival[s168$group == "BUP-XR"] - 0.66) < 0.12,
+  abs(s168$survival[s168$group == "Placebo"] - 0.36) < 0.15,
+  # Placebo drops out faster than BUP-XR.
+  s168$survival[s168$group == "Placebo"] < s168$survival[s168$group == "BUP-XR"]
+)
+```
+
+The typical-value hazard shows the craving effect directly: a participant with
+craving above 20 mm throughout has about three times the hazard of one at 1-5
+mm.
+
+```{r dropout-typical}
+typ <- expand.grid(time = c(0, 84, 168), OPIOID_CRAVING_CAT = 1:4) |>
+  mutate(id = OPIOID_CRAVING_CAT, AGE = 40, RACE_BLACK = 0, PLACEBO = 0, SCORE_CGIS = 4L, evid = 0, cmt = "cumhaz") |>
+  arrange(id, time)
+sim_typ <- rxode2::rxSolve(mod_drop, events = typ, returnType = "data.frame")
+sim_typ |>
+  filter(time == 168) |>
+  transmute(`Craving category` = c("0 mm", "1-5 mm", "6-20 mm", "> 20 mm")[id], `Survival at Day 168` = round(sur, 3)) |>
+  knitr::kable()
+```
+
+# Assumptions and deviations
+
+* **Fractional covariate effects.** Table 2 reports "fractional change /
+  increase / decrease in" the intercept, Emax and EC50. These are applied as
+  `theta * (1 + beta * COV)` for the binary covariates (employment, race,
+  injection route, OPRD1 genotype), reproducing the Results numbers (EC50
+  3.6-fold higher with injection; 71% / 94% lower with OPRD1 TC / TT; Emax 43%
+  higher when employed and 31% lower in African Americans). For a binary
+  covariate this equals a power multiplier.
+* **Intercept factors for the 300/100-mg arm.** In opioid use the 300/100-mg
+  "relative intercept" 0.794 multiplies alpha (-3.30 x 0.794 = -2.62 gives the
+  6.8% drug-free abstinence of the Results versus 3.6% otherwise). In craving
+  Table 3 reports two separate intercepts (-1.87 for 300/100 vs -2.41); the
+  model carries their ratio 0.776 as the multiplicative factor, reproducing
+  both printed values.
+* **OPRD1 rs678849.** Carried as the paired indicators
+  `SNP_OPRD1_RS678849_HET` (TC) and `_HOM` (TT) with CC as the reference
+  (both 0).
+* **BMI power model on craving Emax.** Table 3 gives a power coefficient 0.853
+  with no stated reference BMI; the cohort median (~25 kg/m^2, Supplementary
+  Table S3) is used as the normalising value, `(BMI/25)^0.853`. The effect
+  explained only ~1% of the variability.
+* **Log-normal variability.** Tables 1-3 report CV% with the footnote
+  `CV% = 100 * sqrt(exp(omega^2) - 1)`, so the variances use
+  `omega^2 = log(1 + CV^2)`. The intercept variabilities are additive and
+  reported as SDs, so their variances are the squared SDs.
+* **Reinforcement model BASE and EC50 by challenge dose.** Table 1 estimates
+  separate BASE and EC50 for the 6-mg and 18-mg hydromorphone challenges; the
+  model selects them from `DOSE_HYDROMORPHONE_MG` (a placebo challenge, 0 mg,
+  has no hydromorphone effect so BASE = 0). These dose-specific parameters are
+  declared as `paper_specific_parameters`.
+* **Dropout craving coefficients and CGI-S.** Table 4 gives separate craving
+  hazard multipliers for BUP-XR and placebo, a common race multiplier, and
+  placebo-only age `(AGE/38)^-1.64` and `3.86^(CGI-S <= 3)` terms. CGI-S is
+  carried as the full 1-7 score (`SCORE_CGIS`) and dichotomised in the model;
+  the baseline draw here puts ~82% of participants at CGI-S >= 4 (Supplementary
+  Table S3). The paper does not state how missing CGI-S or craving values were
+  handled.
+* **Exposure for this article.** The authors used individual predictions from
+  the Jones 2021 model; here the published Jones 2021 typical values and
+  variability drive the simulation, without the transmucosal run-in (its
+  concentrations wash out within days). Body weight and BMI, needed by the PK
+  model, are drawn around the Jones 2021 cohort.
+* **Comparison targets.** The concentration-response plateaus (Figures 3B and
+  4) and the Day-168 retention are the paper's reported summary values; Figure
+  4 pools observations across arms, matched here by a cohort mean of the
+  individual probabilities. Values read from figures carry reading error of a
+  few percentage points.
+```

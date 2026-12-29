@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Laffont 2022 buprenorphine exposure-response models ([doi:10.3389/fphar.2022.1052113](https://doi.org/10.3389/fphar.2022.1052113)) -- adults with moderate-to-severe opioid use disorder on extended-release BUP-XR: phase 2 hydromorphone-reinforcement blockade, and phase 3 opioid use, craving and treatment-retention models.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
