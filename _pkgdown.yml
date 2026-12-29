@@ -16280,6 +16280,8 @@ navbar:
         href: articles/Iyaniwura_2025_vebicorvir.html
       - text: "Vedolizumab (DAmbrosio 2024)"
         href: articles/DAmbrosio_2024_vedolizumab.html
+      - text: "Vedolizumab (Duvnjak 2026)"
+        href: articles/Duvnjak_2026_vedolizumab.html
       - text: "Vedolizumab (Hanzel 2022)"
         href: articles/Hanzel_2022_vedolizumab.html
       - text: "Vedolizumab (Markovic 2024)"
@@ -18105,7 +18107,7 @@ articles:
   - articles/Duong_2026_cobimetinib
   - articles/Dupont_2025_amikacin
   - articles/Durairaj_2018_palbociclib_QTc
-  - articles/Duthaler_2021_ivermectin_mosquito
+  - articles/Duvnjak_2026_vedolizumab
   - articles/Duwal_2018_dolutegravir
   - articles/Duwal_2019_efavirenz
   - articles/Dvorackova_2023_posaconazole

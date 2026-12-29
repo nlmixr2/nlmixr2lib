@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cole 2024 levonorgestrel ([doi:10.3390/ph17121640](https://doi.org/10.3390/ph17121640)) -- healthy women using Norplant, Sino-Implant, or Jadelle subdermal contraceptive implants (registers `pearl_index`).
+- Add Duvnjak 2026 integrated sequential maternal serum albumin-trend and vedolizumab population PK model (`Duvnjak_2026_vedolizumab`, [Clin Pharmacol Ther. 2026;119(2):457-469](https://doi.org/10.1002/cpt.70145)) -- pregnant patients with inflammatory bowel disease (Crohn's disease or ulcerative colitis) extending Rosario 2015 with gestational albumin trajectory effects on CL and Vc and a third-trimester gestational-age effect on CL.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
