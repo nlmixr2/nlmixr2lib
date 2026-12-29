@@ -1,4 +1,5 @@
-names: FPG
+names:
+- FPG
 type: continuous
 scope: general
 units: mmol/L
