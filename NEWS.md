@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Williams 2022 fentanyl ([doi:10.1002/cpt.2506](https://doi.org/10.1002/cpt.2506)) -- pediatric patients recovering in the ICU after congenital heart surgery (registers the covariate `SCORE_STAT`).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

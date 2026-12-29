@@ -6028,6 +6028,8 @@ navbar:
         href: articles/Oosten_2016_fentanyl.html
       - text: "Fentanyl (Shenoy 2024)"
         href: articles/Shenoy_2024_morphine_fentanyl.html
+      - text: "Fentanyl (Williams 2022)"
+        href: articles/Williams_2022_fentanyl.html
       - text: "Fentanyl (Wu 2022)"
         href: articles/Wu_2022_fentanyl.html
       - text: "Fentanyl horse (Reed 2024)"
@@ -21526,6 +21528,7 @@ articles:
   - articles/Willemze_2008_ciclosporin
   - articles/Williams_2012_valproic_acid_pediatric
   - articles/Williams_2016_rituximab_biosimilar
+  - articles/Williams_2022_fentanyl
   - articles/Williams_2026_cabozantinib
   - articles/Williamson_2026_tazobactam
   - articles/Willmann_2018a_rivaroxaban
