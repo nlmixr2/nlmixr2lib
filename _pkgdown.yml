@@ -8380,12 +8380,20 @@ navbar:
         href: articles/Wang_2012_levetiracetam.html
       - text: "Levetiracetam dog (Munana 2018)"
         href: articles/Munana_2018_levetiracetam_dog.html
+      - text: "Levetiracetam doseresponse (FDA 2008)"
+        href: articles/FDA_2008_levetiracetam.html
+      - text: "Levetiracetam exposureresponse (FDA 2008)"
+        href: articles/FDA_2008_levetiracetam.html
       - text: "Levetiracetam lassen (MarstrandJoergensen 2024)"
         href: articles/MarstrandJoergensen_2024_levetiracetam.html
+      - text: "Levetiracetam n01288 (FDA 2008)"
+        href: articles/FDA_2008_levetiracetam.html
       - text: "Levetiracetam numerical (MarstrandJoergensen 2024)"
         href: articles/MarstrandJoergensen_2024_levetiracetam.html
       - text: "Levetiracetam rat (Coles 2023)"
         href: articles/Coles_2023_levetiracetam_rat.html
+      - text: "Levetiracetam reviewer (FDA 2008)"
+        href: articles/FDA_2008_levetiracetam.html
       - text: "Levetiracetam seizure adult (FDA 2005)"
         href: articles/FDA_2005_levetiracetam.html
       - text: "Levetiracetam seizure pediatric (FDA 2005)"
@@ -18088,6 +18096,7 @@ articles:
   - articles/FDA_2008_anastrozole
   - articles/FDA_2008_argatroban
   - articles/FDA_2008_eplerenone
+  - articles/FDA_2008_levetiracetam
   - articles/FDA_2008_pemetrexed_cisplatin
   - articles/FDA_2008_rocuronium
   - articles/FDA_2008_tipranavir

@@ -10,8 +10,10 @@ FDA_2008_levetiracetam_exposureresponse <- function() {
     "steady-state AUC over the 12-hour dosing interval imputed from the",
     "sponsor's N01288 population PK model. E = E0 + Emax x AUC / (AUC50 +",
     "AUC) with E0 = 36.6%, Emax = 38% and AUC50 = 662 mg*h/L, estimated",
-    "separately for each age group and identical in all three. Log-normal IIV",
-    "on E0 and AUC50; the review prints no residual error estimate."
+    "separately for each age group and identical in all three. The output",
+    "seizurefreqcfb is the NEGATIVE of the printed percentage reduction",
+    "(negative = fewer seizures). Log-normal IIV on E0 and AUC50; the review",
+    "prints no residual error estimate."
   )
   reference <- paste(
     "U.S. Food and Drug Administration (FDA), Center for Drug Evaluation and",
@@ -67,7 +69,7 @@ FDA_2008_levetiracetam_exposureresponse <- function() {
     etale0 ~ 0.177241 # Table 14, Model No. 236: IIV on E0 42.10% -> 0.421^2
     etalauc50 ~ 19.201924 # Table 14, Model No. 236: IIV on E50 438.20% -> 4.382^2
 
-    addSd <- fixed(0); label("Additive residual SD on the percentage reduction; not reported in the review (%)") # Equation 1 defines epsilon ~ N(0, sigma^2); sigma^2 not printed in Table 14
+    addSd <- fixed(0); label("Additive residual SD of seizurefreqcfb, the negated percentage reduction; not reported in the review (%)") # Equation 1 defines epsilon ~ N(0, sigma^2); sigma^2 not printed in Table 14
   })
 
   model({
@@ -76,8 +78,11 @@ FDA_2008_levetiracetam_exposureresponse <- function() {
     auc50 <- exp(lauc50 + etalauc50)
 
     # Equation 1, with the steady-state dosing-interval AUC as the exposure.
-    seizure_freq_reduction <- e0 +
-      emax * AUC_LEVETIRACETAM / (auc50 + AUC_LEVETIRACETAM)
-    seizure_freq_reduction ~ add(addSd)
+    # The review's response is the percentage REDUCTION (positive = fewer
+    # seizures); seizurefreqcfb is the percent CHANGE (negative = fewer
+    # seizures), so the printed Emax expression is negated.
+    seizurefreqcfb <- -(e0 +
+      emax * AUC_LEVETIRACETAM / (auc50 + AUC_LEVETIRACETAM))
+    seizurefreqcfb ~ add(addSd)
   })
 }

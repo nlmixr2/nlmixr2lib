@@ -7,8 +7,11 @@ FDA_2008_levetiracetam_doseresponse <- function() {
     "aged 1 month to 4 years (N01009), children aged 4-16 years (N159) and",
     "adults (N051, N052, N132, N138), in the Office of Clinical Pharmacology",
     "pediatric review of NDA 21-035 (2008). E = E0 + Emax x DOSE / (ED50 +",
-    "DOSE) with E0 = 36.7%, Emax = 38% and an ED50 estimated per age group:",
-    "437 mg (1 month-4 years), 943 mg (4-16 years) and 2953 mg (adults). The",
+    "DOSE) with E0 = 36.7%, Emax = 38% and an ED50 estimated per age band:",
+    "437 mg (infant band, 1 month to under 4 years), 943 mg (child band, 4 to",
+    "under 16 years) and 2953 mg (adult band, 16 years and above). The output",
+    "seizurefreqcfb is the NEGATIVE of the printed percentage reduction",
+    "(negative = fewer seizures). The",
     "reviewer used the differing ED50s to show that dose-response results from",
     "older children cannot be extrapolated to children under 4 years, and",
     "superseded this model with the exposure-response model",
@@ -69,33 +72,37 @@ FDA_2008_levetiracetam_doseresponse <- function() {
   ini({
     le0 <- log(36.7); label("Typical percentage reduction at zero dose, placebo effect E0 (%)") # Table 14, Dose-Response (Model No. 226): E0 = 36.7 %
     lemax <- log(38); label("Maximal drug-related percentage reduction Emax (%)") # Table 14, Model No. 226: Emax = 38 %
-    led50_ped_lt4 <- log(437); label("Daily dose giving half of Emax, children 1 month to 4 years (mg/day)") # Table 14, Model No. 226: E50 (1M - 4 Yr) = 437 mg
-    led50_ped_4to16 <- log(943); label("Daily dose giving half of Emax, children 4 to 16 years (mg/day)") # Table 14, Model No. 226: E50 (4-16 Yr) = 943 mg
-    led50_adult <- log(2953); label("Daily dose giving half of Emax, adults 16 years and above (mg/day)") # Table 14, Model No. 226: E50 (Adults) = 2953 mg
+    led50_infant <- log(437); label("Daily dose giving half of Emax, infant band = 1 month to under 4 years (mg/day)") # Table 14, Model No. 226: E50 (1M - 4 Yr) = 437 mg
+    led50_child <- log(943); label("Daily dose giving half of Emax, child band = 4 to under 16 years (mg/day)") # Table 14, Model No. 226: E50 (4-16 Yr) = 943 mg
+    led50_adult <- log(2953); label("Daily dose giving half of Emax, adult band = 16 years and above (mg/day)") # Table 14, Model No. 226: E50 (Adults) = 2953 mg
 
     # Equation 2: Par_i = TVPar * exp(eta), eta ~ N(0, omega^2). Table 14
     # percentages read as sqrt(omega^2) x 100 (see the vignette).
     etale0 ~ 0.174724 # Table 14, Model No. 226: IIV on E0 41.80% -> 0.418^2
     etaled50 ~ 19.695844 # Table 14, Model No. 226: IIV on E50 443.80% -> 4.438^2
 
-    addSd <- fixed(0); label("Additive residual SD on the percentage reduction; not reported in the review (%)") # Equation 1 defines epsilon ~ N(0, sigma^2); sigma^2 not printed in Table 14
+    addSd <- fixed(0); label("Additive residual SD of seizurefreqcfb, the negated percentage reduction; not reported in the review (%)") # Equation 1 defines epsilon ~ N(0, sigma^2); sigma^2 not printed in Table 14
   })
 
   model({
     e0 <- exp(le0 + etale0)
     emax <- exp(lemax)
 
-    age_lt4 <- AGE < 4
-    age_adult <- AGE >= 16
-    age_4to16 <- 1 - age_lt4 - age_adult
-    led50 <- led50_ped_lt4 * age_lt4 +
-      led50_ped_4to16 * age_4to16 +
-      led50_adult * age_adult
+    # Age bands of the review: infant = 1 month to under 4 years, child = 4 to
+    # under 16 years, adult = 16 years and above.
+    band_infant <- AGE < 4
+    band_adult <- AGE >= 16
+    band_child <- 1 - band_infant - band_adult
+    led50 <- led50_infant * band_infant +
+      led50_child * band_child +
+      led50_adult * band_adult
     ed50 <- exp(led50 + etaled50)
 
-    # Equation 1, with the total daily dose as the exposure.
-    seizure_freq_reduction <- e0 +
-      emax * DOSE_LEV_MGD / (ed50 + DOSE_LEV_MGD)
-    seizure_freq_reduction ~ add(addSd)
+    # Equation 1, with the total daily dose as the exposure. The review's
+    # response is the percentage REDUCTION (positive = fewer seizures);
+    # seizurefreqcfb is the percent CHANGE (negative = fewer seizures), so
+    # the printed Emax expression is negated.
+    seizurefreqcfb <- -(e0 + emax * DOSE_LEV_MGD / (ed50 + DOSE_LEV_MGD))
+    seizurefreqcfb ~ add(addSd)
   })
 }

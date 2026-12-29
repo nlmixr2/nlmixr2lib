@@ -8,6 +8,8 @@ role: 'Percent change from the subject''s own baseline in the number of seizures
 example_models:
 - FDA_2005_levetiracetam_seizure_pediatric.R
 - FDA_2005_levetiracetam_seizure_adult.R
+- FDA_2008_levetiracetam_doseresponse.R
+- FDA_2008_levetiracetam_exposureresponse.R
 notes: The `cfb` suffix follows the `<state>cfb` change-from-baseline rule (`crcfb`,
   `ocsdosecfb`), and like `crcfb` this is a PERCENT change. The seizure type is not
   carried in the name (the founding models count partial-onset seizures) and belongs
