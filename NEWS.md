@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Chasseloup 2024 (PAGE 32 Abstr 11246) joint parent-metabolite population PK model for oral bedaquiline and M2 (`Chasseloup_2024_bedaquiline`) in adult healthy volunteers and pulmonary TB patients.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
