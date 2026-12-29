@@ -15462,6 +15462,24 @@ navbar:
         href: articles/Gu_2025_heart_failure_pbpk.html
       - text: "ToremifeneUp sertralineDown (Xu 2024)"
         href: articles/Xu_2024_twpd_antiviral_combinations.html
+      - text: "Toripalimab (Li 2023)"
+        href: articles/Li_2023_toripalimab.html
+      - text: "Toripalimab discontinuation combo (Li 2023)"
+        href: articles/Li_2023_toripalimab.html
+      - text: "Toripalimab discontinuation mono (Li 2023)"
+        href: articles/Li_2023_toripalimab.html
+      - text: "Toripalimab orr (Li 2023)"
+        href: articles/Li_2023_toripalimab.html
+      - text: "Toripalimab pfs (Li 2023)"
+        href: articles/Li_2023_toripalimab.html
+      - text: "Toripalimab teae grade3 combo (Li 2023)"
+        href: articles/Li_2023_toripalimab.html
+      - text: "Toripalimab teae grade3 mono (Li 2023)"
+        href: articles/Li_2023_toripalimab.html
+      - text: "Toripalimab trae grade3 combo (Li 2023)"
+        href: articles/Li_2023_toripalimab.html
+      - text: "Toripalimab trae grade3 mono (Li 2023)"
+        href: articles/Li_2023_toripalimab.html
       - text: "Torsemide (Jeong 2022)"
         href: articles/Jeong_2022_torsemide.html
       - text: "Torsemide pbpk (Jeong 2022)"
@@ -19953,6 +19971,7 @@ articles:
   - articles/Li_2023_amisulpride
   - articles/Li_2023_granisetron
   - articles/Li_2023_ornidazole
+  - articles/Li_2023_toripalimab
   - articles/Li_2024_RBD1016
   - articles/Li_2024_ceftazidime
   - articles/Li_2024_norepinephrine
