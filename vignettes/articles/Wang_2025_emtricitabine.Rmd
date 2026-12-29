@@ -1,0 +1,759 @@
+---
+title: "Emtricitabine (Wang 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Emtricitabine (Wang 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wang_2025_emtricitabine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wang_2025_emtricitabine"))$description`
+* Abstract: [PAGE 33 (2025) Abstr 11742](https://www.page-meeting.org/?abstract=11742)
+* Poster: [PAGE 2025 Poster IV-083 (PDF)](https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/2025/11742.pdf)
+
+# Population
+
+The analysis pooled 4597 emtricitabine (FTC) plasma concentration observations
+from 437 children and adolescents aged 2 to <18 years with HIV-1 across six
+Phase 2/3 Gilead studies (GS-US-216-0128, GS-US-292-0106, GS-US-292-1515,
+GS-US-311-1269, GS-US-380-1474, and GS-US-236-0112). Baseline demographics
+from Poster Table 1 are summarized below:
+
+* **Age**: mean 11.6 years (SD 3.83), median 12.0 years (range 3 to 17 years).
+* **Body weight**: mean 40.2 kg (SD 17.5), median 37.6 kg (range 14.1 to 123 kg);
+  weight-band distribution: >=35 kg in 252 (57.7%), 25 to <35 kg in 106 (24.3%),
+  and 14 to <25 kg in 79 (18.1%) participants.
+* **Sex**: 238 female (54.5%), 199 male (45.5%).
+* **Race**: Black or African American 333 (76.2%), Asian 66 (15.1%), Other 29
+  (6.6%), White 9 (2.1%).
+* **HIV treatment status**: 337 (77.1%) HIV treatment naive; 100 (22.9%) HIV
+  treatment experienced and virologically suppressed.
+* **Renal function (Schwartz eGFR)**: mean 155 mL/min/1.73 m^2 (SD 28.3),
+  median 152 mL/min/1.73 m^2 (range 89.0 to 283).
+* **Combination antiretroviral regimens**: E/C/F/TAF 176 (40.3%, reference),
+  B/F/TAF 122 (27.9%), E/C/F/TDF 50 (11.4%), ATV/co + F/TAF 29 (6.6%),
+  LPV/r + F/TAF 23 (5.3%), DRV/co + F/TAF 22 (5.0%), F/TAF + other unboosted
+  13 (3.0%), ATV/r + F/TAF 1 (0.2%), and DRV/r + F/TAF 1 (0.2%).
+* **Weight-band dosing**: oral FTC 120 mg once daily (QD) for 14 to <25 kg,
+  and 200 mg QD for >=25 kg.
+
+The same information is available programmatically via
+`rxode2::rxode(readModelDb("Wang_2025_emtricitabine"))$population`.
+
+# Source trace
+
+Every parameter estimate and structural equation in
+`inst/modeldb/specificDrugs/Wang_2025_emtricitabine.R` traces to the PAGE 33
+(2025) abstract and Poster IV-083 as listed below.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (CL/F, 40 kg, E/C/F/TAF) | `log(12.1)` L/h (95% CI 11.6, 12.7) | Poster Table 2; Abstract Results |
+| `lvc` (Vc/F, 40 kg) | `log(64.4)` L (95% CI 61.4, 67.5) | Poster Table 2; Abstract Results |
+| `lq` (Q/F, 40 kg) | `log(1.80)` L/h (95% CI 1.63, 1.98) | Poster Table 2 |
+| `lvp` (Vp/F, 40 kg) | `log(133)` L (95% CI 102, 173) | Poster Table 2 |
+| `lmtt` (MTT) | `log(0.696)` h (95% CI 0.586, 0.826) | Poster Table 2; Abstract Results |
+| `lka` (KA) | `log(3.75)` 1/h (95% CI 2.76, 5.11) | Poster Table 2 |
+| `ntr` (transit compartments) | `fixed(5)` | Abstract Results; Poster Model Development |
+| `e_wt_cl_q` (allometry CL/Q) | `fixed(0.75)` (ref 40 kg) | Abstract Results; Poster Table 2 footnote; Figure 1 |
+| `e_wt_vc_vp` (allometry Vc/Vp) | `fixed(1)` (ref 40 kg) | Abstract Results; Poster Table 2 footnote; Figure 1 |
+| `e_trt_bftaf_cl` (CL/F ~ B/F/TAF) | `1.14` (95% CI 1.07, 1.22) | Poster Table 2 |
+| `e_trt_ecftdf_cl` (CL/F ~ E/C/F/TDF) | `0.934` (95% CI 0.859, 1.01) | Poster Table 2 |
+| `e_trt_boosted_atv_ftaf_cl` (CL/F ~ boosted ATV + F/TAF) | `0.945` (95% CI 0.865, 1.03) | Poster Table 2 |
+| `e_trt_boosted_drv_ftaf_cl` (CL/F ~ boosted DRV + F/TAF) | `0.879` (95% CI 0.787, 0.982) | Poster Table 2 |
+| `e_trt_lpvr_ftaf_cl` (CL/F ~ LPV/r + F/TAF) | `1.28` (95% CI 1.15, 1.42) | Poster Table 2 |
+| `e_trt_other_ftaf_cl` (CL/F ~ other + F/TAF) | `1.12` (95% CI 0.958, 1.32) | Poster Table 2 |
+| `etalcl` (IIV CL/F variance) | `0.0464` (CV 21.8%, 95% CI 0.0367-0.0561, shrinkage 9.25%) | Poster Table 2 |
+| `etalvc` (IIV Vc/F variance) | `0.0496` (CV 22.5%, 95% CI 0.0222-0.0770, shrinkage 37.4%) | Poster Table 2 |
+| `etalmtt` (IIV MTT variance) | `1.36` (CV 170%, 95% CI 1.07-1.64, shrinkage 16.1%) | Poster Table 2 |
+| `propSd` (proportional RUV) | `0.458` (95% CI 0.436, 0.480) | Poster Table 2; verified against Figure 2 pcVPC |
+| 2-cmt + 5 transit + first-order absorption ODEs | `ktr = (ntr + 1) / mtt`, `depot -> transit1..transit5 -> transit6 -> central <-> peripheral1` | Abstract Results; Poster Model Development; verified against Figure 1 Cmax ratios |
+| Concentration scaling | `Cc = 1000 * central / vc` (mg/L to ng/mL) | Poster Figures 2 and 3 (ng/mL and ng*h/mL) |
+
+# Virtual cohort and simulation setup
+
+Original study observations are not publicly available. Below we construct:
+
+1. A **deterministic covariate grid** matching the Poster Figure 1 forest-plot
+   reference (40 kg on B/F/TAF, 200 mg QD), body-weight extremes (68.8 kg and
+   17 kg), and all combination treatment regimens at steady state (15 daily
+   doses; final interval 336 to 360 h).
+2. A **pediatric weight-band VPC cohort** (100 virtual participants per weight
+   band: 14 to <25 kg at 120 mg QD, 25 to <35 kg at 200 mg QD, and >=35 kg at
+   200 mg QD) to replicate Poster Figure 2.
+3. A **weight-continuum exposure cohort** (120 virtual participants per
+   regimen spanning 14 to 85 kg, dosed 120 mg QD for 14 to <25 kg and 200 mg
+   QD for >=25 kg) to replicate Poster Figure 3 for boosted ATV + F/TAF,
+   boosted DRV + F/TAF, and LPV/r + F/TAF.
+
+```{r helpers}
+mod <- readModelDb("Wang_2025_emtricitabine")
+mod_typical <- rxode2::zeroRe(mod)
+
+# Map regimen label to the six mutually exclusive binary indicators
+# (E/C/F/TAF is the Table 2 reference when all six indicators equal 0).
+regimen_flags <- tibble::tribble(
+  ~regimen,                   ~TRT_BFTAF, ~TRT_ECFTDF, ~TRT_BOOSTED_ATV_FTAF, ~TRT_BOOSTED_DRV_FTAF, ~TRT_LPVR_FTAF, ~TRT_OTHER_FTAF,
+  "E/C/F/TAF",                0,          0,           0,                     0,                     0,              0,
+  "B/F/TAF",                  1,          0,           0,                     0,                     0,              0,
+  "E/C/F/TDF",                0,          1,           0,                     0,                     0,              0,
+  "Boosted ATV + F/TAF",      0,          0,           1,                     0,                     0,              0,
+  "Boosted DRV + F/TAF",      0,          0,           0,                     1,                     0,              0,
+  "LPV/r + F/TAF",            0,          0,           0,                     0,                     1,              0,
+  "F/TAF + Other (unboosted)",0,          0,           0,                     0,                     0,              1
+)
+
+# Build a multi-dose steady-state event table with disjoint subject IDs and
+# named compartments ("depot" for dosing, "central" for observations).
+make_ss_events <- function(subj_df, obs_tad, n_days = 15L) {
+  dose_times <- seq(0, (n_days - 1L) * 24, by = 24)
+  start_ss <- (n_days - 1L) * 24
+
+  doses <- subj_df |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(evid = 1L, cmt = "depot")
+
+  obs <- subj_df |>
+    tidyr::crossing(time = start_ss + obs_tad) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+```
+
+# Replicate published figures
+
+## Figure 1: Forest plot of covariate effects on steady-state AUCtau and Cmax
+
+Poster Figure 1 displays steady-state `AUCtau` and `Cmax` median ratios
+relative to a 40 kg subject receiving B/F/TAF at 200 mg QD. Note that while
+Table 2 parameterizes CL/F with E/C/F/TAF as the estimation reference, Figure 1
+re-references exposure ratios to B/F/TAF (`AUC_regimen / AUC_BFTAF = 1.14 / theta_regimen`).
+
+```{r figure-1}
+fig1_scenarios <- tibble::tribble(
+  ~scenario,                   ~WT,  ~amt, ~regimen,
+  "Reference (40 kg, B/F/TAF)",40.0, 200,  "B/F/TAF",
+  "68.8 kg (200 mg)",          68.8, 200,  "B/F/TAF",
+  "17 kg (200 mg)",            17.0, 200,  "B/F/TAF",
+  "17 kg (120 mg)",            17.0, 120,  "B/F/TAF",
+  "LPV/r + F/TAF",             40.0, 200,  "LPV/r + F/TAF",
+  "F/TAF + Other (unboosted)", 40.0, 200,  "F/TAF + Other (unboosted)",
+  "E/C/F/TDF",                 40.0, 200,  "E/C/F/TDF",
+  "E/C/F/TAF",                 40.0, 200,  "E/C/F/TAF",
+  "Boosted DRV + F/TAF",       40.0, 200,  "Boosted DRV + F/TAF",
+  "Boosted ATV + F/TAF",       40.0, 200,  "Boosted ATV + F/TAF"
+) |>
+  dplyr::mutate(id = dplyr::row_number()) |>
+  dplyr::left_join(regimen_flags, by = "regimen")
+
+obs_grid_fine <- sort(unique(c(
+  seq(0, 4, by = 0.05),
+  seq(4, 24, by = 0.25)
+)))
+ev_fig1 <- make_ss_events(fig1_scenarios, obs_tad = obs_grid_fine, n_days = 15L)
+stopifnot(!anyDuplicated(unique(ev_fig1[, c("id", "time", "evid")])))
+
+sim_fig1 <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_fig1,
+  keep = c("scenario", "WT", "regimen"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_fig1$Cc),
+  all(sim_fig1$Cc >= -1e-6 * max(sim_fig1$Cc))
+)
+
+# Steady-state NCA via PKNCA over the final 24 h dosing interval (336 to 360 h)
+conc_fig1 <- sim_fig1 |>
+  dplyr::filter(time >= 336, time <= 360) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, scenario)
+
+dose_fig1 <- ev_fig1 |>
+  dplyr::filter(evid == 1L, time == 336) |>
+  dplyr::select(id, time, amt, scenario)
+
+nca_fig1 <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_fig1, Cc ~ time | scenario + id, concu = "ng/mL", timeu = "h"),
+    PKNCA::PKNCAdose(dose_fig1, amt ~ time | scenario + id, doseu = "mg"),
+    intervals = data.frame(
+      start = 336,
+      end = 360,
+      cmax = TRUE,
+      tmax = TRUE,
+      auclast = TRUE,
+      cmin = TRUE
+    )
+  )
+)
+
+fig1_metrics <- as.data.frame(nca_fig1$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax")) |>
+  dplyr::select(scenario, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+ref_auc <- fig1_metrics$auclast[fig1_metrics$scenario == "Reference (40 kg, B/F/TAF)"]
+ref_cmax <- fig1_metrics$cmax[fig1_metrics$scenario == "Reference (40 kg, B/F/TAF)"]
+
+fig1_published <- tibble::tribble(
+  ~scenario,                   ~pub_auc_ratio, ~pub_cmax_ratio,
+  "68.8 kg (200 mg)",          0.666,          0.598,
+  "17 kg (200 mg)",            1.90,           2.25,
+  "LPV/r + F/TAF",             0.891,          0.976,
+  "F/TAF + Other (unboosted)", 1.02,           1.00,
+  "E/C/F/TDF",                 1.22,           1.04,
+  "E/C/F/TAF",                 1.14,           1.03,
+  "Boosted DRV + F/TAF",       1.29,           1.06,
+  "Boosted ATV + F/TAF",       1.21,           1.04
+)
+
+fig1_cmp <- fig1_metrics |>
+  dplyr::mutate(
+    sim_auc_ratio = auclast / ref_auc,
+    sim_cmax_ratio = cmax / ref_cmax
+  ) |>
+  dplyr::inner_join(fig1_published, by = "scenario") |>
+  dplyr::mutate(
+    auc_pct_diff = 100 * (sim_auc_ratio - pub_auc_ratio) / pub_auc_ratio,
+    cmax_pct_diff = 100 * (sim_cmax_ratio - pub_cmax_ratio) / pub_cmax_ratio
+  )
+
+# Deterministic check: every simulated ratio matches Poster Figure 1 within 1.5%
+# (measured max absolute error <= 0.5%).
+stopifnot(
+  nrow(fig1_cmp) == 8L,
+  all(abs(fig1_cmp$auc_pct_diff) < 1.5),
+  all(abs(fig1_cmp$cmax_pct_diff) < 1.5)
+)
+
+fig1_cmp |>
+  dplyr::select(
+    scenario, pub_auc_ratio, sim_auc_ratio, auc_pct_diff,
+    pub_cmax_ratio, sim_cmax_ratio, cmax_pct_diff
+  ) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Poster AUCtau ratio" = pub_auc_ratio,
+    "Simulated AUCtau ratio" = sim_auc_ratio,
+    "AUCtau % diff" = auc_pct_diff,
+    "Poster Cmax ratio" = pub_cmax_ratio,
+    "Simulated Cmax ratio" = sim_cmax_ratio,
+    "Cmax % diff" = cmax_pct_diff
+  ) |>
+  knitr::kable(
+    digits = c(0, 3, 3, 2, 3, 3, 2),
+    caption = "Simulated vs. Poster Figure 1 steady-state AUCtau and Cmax ratios relative to 40 kg B/F/TAF 200 mg QD."
+  )
+```
+
+```{r figure-1-plot, fig.cap = "Replicates Figure 1 of Wang 2025: simulated steady-state AUCtau and Cmax ratios relative to a 40 kg reference subject receiving B/F/TAF 200 mg QD (open triangles show Poster Figure 1 published point estimates)."}
+fig1_long <- fig1_cmp |>
+  dplyr::select(scenario, sim_auc_ratio, pub_auc_ratio, sim_cmax_ratio, pub_cmax_ratio) |>
+  tidyr::pivot_longer(
+    cols = -scenario,
+    names_to = c("source", "metric"),
+    names_pattern = "(sim|pub)_(auc|cmax)_ratio",
+    values_to = "ratio"
+  ) |>
+  dplyr::mutate(
+    source = ifelse(source == "sim", "Simulated", "Poster Figure 1"),
+    metric = ifelse(metric == "auc", "Steady-state AUCtau ratio", "Steady-state Cmax ratio"),
+    scenario = factor(scenario, levels = rev(fig1_published$scenario))
+  )
+
+ggplot(fig1_long, aes(x = ratio, y = scenario, color = source, shape = source)) +
+  geom_vline(xintercept = 1, linetype = "dashed", color = "grey40") +
+  annotate("rect", xmin = 0.8, xmax = 1.25, ymin = -Inf, ymax = Inf, alpha = 0.12, fill = "grey50") +
+  geom_point(size = 2.8, position = position_dodge(width = 0.35)) +
+  facet_wrap(~metric, scales = "free_x") +
+  scale_shape_manual(values = c("Simulated" = 16, "Poster Figure 1" = 2)) +
+  labs(
+    x = "Ratio relative to 40 kg B/F/TAF 200 mg QD",
+    y = NULL,
+    color = NULL,
+    shape = NULL,
+    title = "Figure 1 -- Covariate effects on steady-state FTC AUCtau and Cmax"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 2: Prediction-corrected VPC by baseline body-weight band
+
+Poster Figure 2 shows steady-state concentration-time profiles over 0 to 30 h
+after the last dose stratified by the three pediatric weight bands (`>=35 kg`,
+`25 to <35 kg`, and `14 to <25 kg`). Here we simulate 100 virtual participants
+per weight band on the reference regimen (E/C/F/TAF; 120 mg QD for 14 to <25 kg
+and 200 mg QD for >=25 kg) with both inter-individual variability and
+proportional residual error.
+
+```{r figure-2, fig.height = 6, fig.cap = "Replicates Figure 2 of Wang 2025: steady-state simulated FTC concentration-time percentiles (5th, 50th, 95th) by baseline body-weight band over 0 to 30 h post-dose."}
+set.seed(202511742L)
+n_vpc_arm <- 100L
+
+make_vpc_cohort <- function(n, wt_min, wt_max, dose_mg, band_label, id_offset) {
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = stats::runif(n, min = wt_min, max = wt_max),
+    amt = dose_mg,
+    weight_band = band_label,
+    regimen = "E/C/F/TAF"
+  ) |>
+    dplyr::left_join(regimen_flags, by = "regimen")
+}
+
+subj_vpc <- dplyr::bind_rows(
+  make_vpc_cohort(n_vpc_arm, 35, 80, 200, ">= 35 kg (200 mg QD)", 0L),
+  make_vpc_cohort(n_vpc_arm, 25, 35, 200, "25 to < 35 kg (200 mg QD)", n_vpc_arm),
+  make_vpc_cohort(n_vpc_arm, 14, 25, 120, "14 to < 25 kg (120 mg QD)", 2L * n_vpc_arm)
+)
+
+obs_tad_vpc <- c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 20, 24, 28, 30)
+ev_vpc <- make_ss_events(subj_vpc, obs_tad = obs_tad_vpc, n_days = 15L)
+stopifnot(!anyDuplicated(unique(ev_vpc[, c("id", "time", "evid")])))
+
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = ev_vpc,
+  keep = c("weight_band", "WT")
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_vpc$Cc),
+  all(sim_vpc$Cc >= -1e-6 * max(sim_vpc$Cc))
+)
+
+vpc_summary <- sim_vpc |>
+  dplyr::mutate(
+    tad = time - 336,
+    weight_band = factor(
+      weight_band,
+      levels = c(">= 35 kg (200 mg QD)", "25 to < 35 kg (200 mg QD)", "14 to < 25 kg (120 mg QD)")
+    ),
+    # Linear proportional residual error (propSd = 0.458) produces rare
+    # non-positive simulated observations (~1.6%); floor only for log10 plotting
+    # while checking IPRED (Cc) strictly above.
+    sim_pos = pmax(sim, 1)
+  ) |>
+  dplyr::group_by(weight_band, tad) |>
+  dplyr::summarise(
+    ipred_p05 = stats::quantile(Cc, 0.05),
+    ipred_p50 = stats::quantile(Cc, 0.50),
+    ipred_p95 = stats::quantile(Cc, 0.95),
+    obs_p05 = stats::quantile(sim_pos, 0.05),
+    obs_p50 = stats::quantile(sim_pos, 0.50),
+    obs_p95 = stats::quantile(sim_pos, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_summary, aes(x = tad)) +
+  geom_ribbon(aes(ymin = obs_p05, ymax = obs_p95), fill = "steelblue", alpha = 0.22) +
+  geom_ribbon(aes(ymin = ipred_p05, ymax = ipred_p95), fill = "grey30", alpha = 0.25) +
+  geom_line(aes(y = obs_p50), color = "black", linewidth = 0.8) +
+  geom_line(aes(y = obs_p05), linetype = "dashed", color = "steelblue4") +
+  geom_line(aes(y = obs_p95), linetype = "dashed", color = "steelblue4") +
+  facet_wrap(~weight_band, ncol = 1) +
+  scale_y_log10(breaks = c(10, 100, 1000, 10000)) +
+  coord_cartesian(ylim = c(3, 10000)) +
+  labs(
+    x = "Time After Last Dose (h)",
+    y = "FTC Concentration (ng/mL)",
+    title = "Figure 2 -- Simulated steady-state concentration-time profiles by weight band",
+    subtitle = "Blue ribbon/dashed lines: 5th-95th percentiles with RUV; grey ribbon: IPRED 5th-95th; solid line: median"
+  ) +
+  theme_bw()
+```
+
+## Figure 3: Population simulations of steady-state FTC AUCtau vs body weight
+
+Poster Figure 3 displays loess-smoothed percentiles (5th, 25th, 50th, 75th,
+and 95th) of steady-state FTC `AUCtau` versus body weight (14 to 85 kg) under
+weight-band dosing (120 mg QD for 14 to <25 kg, 200 mg QD for >=25 kg) for
+boosted ATV + F/TAF, boosted DRV + F/TAF, and LPV/r + F/TAF. We simulate 120
+virtual participants per regimen across the weight range and compute
+steady-state `AUCtau` via PKNCA.
+
+```{r figure-3, fig.width = 8.5, fig.height = 4, fig.cap = "Replicates Figure 3 of Wang 2025: population-simulated steady-state FTC AUCtau versus body weight for boosted ATV + F/TAF, boosted DRV + F/TAF, and LPV/r + F/TAF under weight-band dosing (120 mg QD for 14 to <25 kg; 200 mg QD for >=25 kg)."}
+set.seed(202511743L)
+n_fig3_arm <- 120L
+fig3_regimens <- c("Boosted ATV + F/TAF", "Boosted DRV + F/TAF", "LPV/r + F/TAF")
+
+# Stratified weight grid covering 14 to 85 kg so both dose bands are well represented
+wt_grid_fn <- function(n) {
+  c(
+    stats::runif(round(n * 0.30), 14, 24.9),
+    stats::runif(round(n * 0.25), 25, 34.9),
+    stats::runif(n - round(n * 0.30) - round(n * 0.25), 35, 85)
+  )
+}
+
+subj_fig3 <- dplyr::bind_rows(lapply(seq_along(fig3_regimens), function(i) {
+  reg <- fig3_regimens[[i]]
+  wt_vals <- wt_grid_fn(n_fig3_arm)
+  tibble::tibble(
+    id = (i - 1L) * n_fig3_arm + seq_len(n_fig3_arm),
+    WT = wt_vals,
+    amt = ifelse(wt_vals < 25, 120, 200),
+    regimen = reg
+  ) |>
+    dplyr::left_join(regimen_flags, by = "regimen")
+}))
+
+obs_tad_fig3 <- c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 20, 24)
+ev_fig3 <- make_ss_events(subj_fig3, obs_tad = obs_tad_fig3, n_days = 15L)
+stopifnot(!anyDuplicated(unique(ev_fig3[, c("id", "time", "evid")])))
+
+sim_fig3 <- rxode2::rxSolve(
+  mod,
+  events = ev_fig3,
+  keep = c("regimen", "WT")
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_fig3$Cc),
+  all(sim_fig3$Cc >= -1e-6 * max(sim_fig3$Cc))
+)
+
+conc_fig3 <- sim_fig3 |>
+  dplyr::filter(time >= 336, time <= 360) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, regimen)
+
+dose_fig3 <- ev_fig3 |>
+  dplyr::filter(evid == 1L, time == 336) |>
+  dplyr::select(id, time, amt, regimen)
+
+nca_fig3 <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_fig3, Cc ~ time | regimen + id, concu = "ng/mL", timeu = "h"),
+    PKNCA::PKNCAdose(dose_fig3, amt ~ time | regimen + id, doseu = "mg"),
+    intervals = data.frame(start = 336, end = 360, auclast = TRUE, cmax = TRUE)
+  )
+)
+
+fig3_auc <- as.data.frame(nca_fig3$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(subj_fig3 |> dplyr::select(id, WT, amt), by = "id") |>
+  dplyr::mutate(
+    wt_bin = cut(
+      WT,
+      breaks = c(14, 18, 22, 25, 30, 35, 45, 55, 65, 75, 85),
+      include.lowest = TRUE,
+      right = FALSE
+    ),
+    regimen = factor(regimen, levels = fig3_regimens)
+  )
+
+fig3_quant <- fig3_auc |>
+  dplyr::group_by(regimen, wt_bin) |>
+  dplyr::summarise(
+    wt_mid = stats::median(WT),
+    q05 = stats::quantile(PPORRES, 0.05),
+    q25 = stats::quantile(PPORRES, 0.25),
+    q50 = stats::quantile(PPORRES, 0.50),
+    q75 = stats::quantile(PPORRES, 0.75),
+    q95 = stats::quantile(PPORRES, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(fig3_quant, aes(x = wt_mid)) +
+  geom_vline(xintercept = c(14, 25, 35), linetype = "dashed", color = "grey75") +
+  geom_line(aes(y = q05), color = "firebrick", linetype = "dashed") +
+  geom_line(aes(y = q25), color = "firebrick", linetype = "dashed") +
+  geom_line(aes(y = q75), color = "firebrick", linetype = "dashed") +
+  geom_line(aes(y = q95), color = "firebrick", linetype = "dashed") +
+  geom_line(aes(y = q50), color = "steelblue4", linewidth = 0.9) +
+  facet_wrap(~regimen, nrow = 1) +
+  scale_x_continuous(breaks = c(14, 25, 35, 50, 75)) +
+  scale_y_continuous(limits = c(0, 32000), breaks = c(10000, 20000, 30000)) +
+  labs(
+    x = "Body Weight (kg)",
+    y = "Emtricitabine Steady-state AUCtau (ng/mL*h)",
+    title = "Figure 3 -- Population simulations for steady-state FTC AUCtau vs body weight",
+    subtitle = "Blue solid line: median; red dashed lines: 5th, 25th, 75th, and 95th percentiles"
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run PKNCA steady-state validation across all seven modeled antiretroviral
+regimens for a typical 40 kg participant receiving 200 mg QD, plus a
+single-dose PKNCA summary (`Cmax`, `Tmax`, `AUC0-inf`, and terminal half-life)
+by weight band.
+
+## Steady-state PKNCA across all seven antiretroviral regimens
+
+For a linear two-compartment model at steady state, the exact analytical
+`AUCtau` is `Dose / (CL/F)`. We compare PKNCA steady-state `AUCtau` for all
+seven regimens (40 kg, 200 mg QD) against the exact theoretical values using
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r pknca-ss-regimens}
+reg_all_subj <- regimen_flags |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    WT = 40.0,
+    amt = 200,
+    treatment = regimen
+  )
+
+ev_reg_all <- make_ss_events(reg_all_subj, obs_tad = obs_grid_fine, n_days = 15L)
+stopifnot(!anyDuplicated(unique(ev_reg_all[, c("id", "time", "evid")])))
+
+sim_reg_all <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_reg_all,
+  keep = c("treatment"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_reg_all$Cc),
+  all(sim_reg_all$Cc >= -1e-6 * max(sim_reg_all$Cc))
+)
+
+conc_reg_all <- sim_reg_all |>
+  dplyr::filter(time >= 336, time <= 360) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_reg_all <- ev_reg_all |>
+  dplyr::filter(evid == 1L, time == 336) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_reg_all <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_reg_all, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+    PKNCA::PKNCAdose(dose_reg_all, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = data.frame(
+      start = 336,
+      end = 360,
+      cmax = TRUE,
+      tmax = TRUE,
+      cmin = TRUE,
+      auclast = TRUE,
+      cav = TRUE
+    )
+  )
+)
+
+# Exact analytical steady-state AUCtau = Dose (ng) / (CL/F in mL/h)
+ref_ss_auc <- tibble::tribble(
+  ~treatment,                 ~auclast,
+  "E/C/F/TAF",                200000 / (12.1 * 1.000),
+  "B/F/TAF",                  200000 / (12.1 * 1.140),
+  "E/C/F/TDF",                200000 / (12.1 * 0.934),
+  "Boosted ATV + F/TAF",      200000 / (12.1 * 0.945),
+  "Boosted DRV + F/TAF",      200000 / (12.1 * 0.879),
+  "LPV/r + F/TAF",            200000 / (12.1 * 1.280),
+  "F/TAF + Other (unboosted)",200000 / (12.1 * 1.120)
+)
+
+cmp_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_reg_all,
+  reference = ref_ss_auc,
+  by = "treatment",
+  units = c(auclast = "ng*h/mL"),
+  tolerance_pct = 2
+)
+
+# Verify steady-state AUCtau matches theoretical Dose/(CL/F) within 1%
+# (measured discrepancy ~0.2% from finite 15-day run-in and trapezoidal grid).
+pct_vals <- as.numeric(gsub("[^0-9.-]", "", cmp_ss[["% diff"]]))
+stopifnot(
+  nrow(cmp_ss) == 7L,
+  all(abs(pct_vals) < 1.0)
+)
+
+knitr::kable(
+  cmp_ss,
+  caption = "Steady-state PKNCA AUCtau vs. analytical Dose/(CL/F) for a 40 kg subject receiving 200 mg QD across all seven modeled regimens."
+)
+```
+
+## Single-dose PKNCA summary by weight band
+
+To characterize single-dose `Cmax`, `Tmax`, `AUC0-inf`, and terminal half-life
+in the pediatric population, we simulate a single oral FTC dose (120 mg for
+14 to <25 kg, 200 mg for 25 to <35 kg and >=35 kg) over 168 h on the reference
+E/C/F/TAF regimen (50 virtual participants per weight band).
+
+```{r pknca-single-dose}
+set.seed(202511744L)
+n_sd_arm <- 50L
+
+subj_sd <- dplyr::bind_rows(
+  make_vpc_cohort(n_sd_arm, 14, 25, 120, "14 to <25 kg (120 mg)", 0L),
+  make_vpc_cohort(n_sd_arm, 25, 35, 200, "25 to <35 kg (200 mg)", n_sd_arm),
+  make_vpc_cohort(n_sd_arm, 35, 80, 200, ">=35 kg (200 mg)", 2L * n_sd_arm)
+) |>
+  dplyr::mutate(treatment = weight_band)
+
+obs_sd <- c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48, 72, 96, 120, 144, 168)
+doses_sd <- subj_sd |> dplyr::mutate(time = 0, evid = 1L, cmt = "depot")
+obs_rows_sd <- subj_sd |>
+  tidyr::crossing(time = obs_sd) |>
+  dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+ev_sd <- dplyr::bind_rows(doses_sd, obs_rows_sd) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(ev_sd[, c("id", "time", "evid")])))
+
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = ev_sd,
+  keep = c("treatment", "WT")
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+
+sim_nca_sd <- sim_sd |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee a time = 0 row per (id, treatment) for PKNCA AUC0-inf anchoring
+sim_nca_sd <- dplyr::bind_rows(
+  sim_nca_sd,
+  sim_nca_sd |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_nca_sd,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  doses_sd |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd))
+
+sd_summary <- as.data.frame(nca_sd$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+# Sanity bounds on simulated pediatric single-dose medians across thread counts:
+# Cmax is in the ~1500-3500 ng/mL range and AUC0-inf is ~12000-25000 ng*h/mL.
+stopifnot(
+  nrow(sd_summary) == 3L,
+  all(sd_summary$cmax > 1000 & sd_summary$cmax < 4500),
+  all(sd_summary$aucinf.obs > 9000 & sd_summary$aucinf.obs < 32000),
+  all(sd_summary$half.life > 30 & sd_summary$half.life < 90)
+)
+
+sd_summary |>
+  dplyr::rename(
+    "Weight band (dose)" = treatment,
+    "Median Cmax (ng/mL)" = cmax,
+    "Median Tmax (h)" = tmax,
+    "Median AUC0-inf (ng*h/mL)" = aucinf.obs,
+    "Median t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    digits = c(0, 0, 2, 0, 1),
+    caption = "Simulated single-dose FTC PKNCA medians by pediatric weight band on E/C/F/TAF (n = 50 per band)."
+  )
+```
+
+# Assumptions and deviations
+
+* **Conference abstract and poster source**: No full peer-reviewed journal
+  article or DOI accompanies PAGE 33 (2025) Abstract 11742. All model
+  parameters and structural details are drawn from the PAGE abstract and
+  Poster IV-083. No erratum or corrigendum was identified as of 2026-12-29.
+* **Table 2 random-effect column header ("SD" vs. OMEGA variance)**: Poster
+  Table 2 heads the random-effect estimate column as `SD` with footnote
+  `CV% is derived from SD: sqrt(exp(SD^2)-1) x 100%`. However, the three IIV
+  values (`0.0464` for CL/F, `0.0496` for Vc/F, and `1.36` for MTT) satisfy
+  `sqrt(exp(val) - 1) x 100% = 21.8%, 22.5%, 170.2%`, matching the printed
+  `CV%` column and reproducing the 5th-95th percentile spread of Poster
+  Figure 3 (`exp(+/-1.645 * sqrt(0.0464))` gives 0.70 to 1.43 around the
+  median). The packaged model therefore encodes `0.0464`, `0.0496`, and `1.36`
+  as log-normal OMEGA variances. Conversely, the residual error entry
+  `sigma = 0.458` (95% CI 0.436, 0.480) is encoded as a linear proportional
+  residual SD (`propSd = 0.458`), which reproduces the 5th-95th percentile
+  bands in Poster Figure 2 (interpreting `0.458` as a variance would imply
+  SD = 67.7% and negative 5th percentiles at every sampling time).
+* **Parameters without reported IIV**: Poster Table 2 leaves the Random Effect
+  columns blank for `Q/F`, `Vp/F`, and `KA`. Consistent with standard
+  two-compartment oral popPK practice, no IIV terms are included on those
+  parameters (no `fixed(0)` placeholder etas are needed because all estimated
+  IIVs and residual error in the final model were reported in Poster Table 2).
+* **Reference treatment reconciliation (Table 2 vs. Figure 1)**: Poster Table 2
+  and the abstract define `E/C/F/TAF` (the largest cohort, 40.3%) as the
+  reference treatment (`CL/F = 12.1 L/h` at 40 kg) and report a `1.14`
+  multiplier on `CL/F` for `B/F/TAF`. Poster Figure 1 plots exposure ratios
+  relative to `B/F/TAF` (where `E/C/F/TAF` shows an `AUCtau` ratio of `1.14`,
+  consistent with `1.14 / 1.00`). Both are mutually consistent; the packaged
+  model keeps `E/C/F/TAF` as the structural reference per Table 2.
+* **Figure 1 caption discrepancy for the 17 kg scenario**: The Poster Figure 1
+  caption states that an FTC dose of 120 mg was simulated for the 17 kg
+  subject, whereas the printed 17 kg `AUCtau` ratio (`1.90`) and `Cmax` ratio
+  (`2.25`) match a 200 mg QD dose (`(40 / 17)^0.75 = 1.901`, identical dose to
+  the 40 kg reference). At 120 mg QD, the model gives an `AUCtau` ratio of
+  `1.14` and a `Cmax` ratio of `1.35`. The Figure 1 replication table above
+  evaluates the 200 mg scenario to match the plotted values.
+* **Transit-compartment chain encoding**: The source describes "five transit
+  compartments followed by first-order absorption". The packaged model
+  implements this as an explicit ODE chain (`depot -> transit1 -> transit2 ->
+  transit3 -> transit4 -> transit5 -> transit6 -> central`) with `ktr = (5 + 1) / MTT`
+  and first-order exit `ka` from `transit6` into `central`. This matches the
+  Savic 5-transit-compartment impulse response (reproducing Poster Figure 1
+  `Cmax` ratios to 3 significant figures) while preserving exact dose mass
+  balance across repeated daily dosing even for large individual MTT draws.
+* **Virtual cohort approximation**: Original NHANES sampling weights and
+  study-specific observation times are not reproduced; virtual cohorts use
+  uniform weight draws within Table 1 bands with baseline body weight held
+  constant over the 15-day steady-state window.
