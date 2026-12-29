@@ -381,7 +381,7 @@ Jiang_2023_imatinib <- function() {
     # Cross-check on the exponent: Jiang 2023 Discussion reports that a 50%
     # reduction in RBC gives a 29% drop in CL/F; 0.5^0.49 = 0.712, i.e. a
     # 28.8% drop. Consistent.
-    e_rbc_cl <- 0.49; label("Power exponent of (RBC / 3.7) on CL/F (unitless)")  # Jiang 2023 Table 3, RBC = 0.49 (RSE 38%; bootstrap median 0.48, 95% CI 0.10-0.89)
+    cov_rbc_cl <- 0.49; label("Power exponent of (RBC / 3.7) on CL/F (unitless)")  # Jiang 2023 Table 3, RBC = 0.49 (RSE 38%; bootstrap median 0.48, 95% CI 0.10-0.89)
 
     # ----- ABCG2 rs2231142 genotype effects on CL/F (Jiang 2023 Table 3) --
     # Multiplicative factors relative to the GG wild-type reference, whose
@@ -389,8 +389,8 @@ Jiang_2023_imatinib <- function() {
     # the power-of-binary-indicator form of Jiang 2023 Equation 8:
     #   P = TV(P) * theta1^heterozygous * theta2^homozygous
     # with the paired indicators both zero for GG.
-    e_abcg2_het_cl <- 0.879; label("CL/F multiplicative factor for ABCG2 rs2231142 GT heterozygote (unitless)")       # Jiang 2023 Table 3, rs2231142 GT = 0.879 (RSE 5%; bootstrap median 0.877, 95% CI 0.785-0.968)
-    e_abcg2_hom_cl <- 0.976; label("CL/F multiplicative factor for ABCG2 rs2231142 TT homozygous variant (unitless)")  # Jiang 2023 Table 3, rs2231142 TT = 0.976 (RSE 9%; bootstrap median 0.976, 95% CI 0.801-1.582)
+    cov_abcg2_het_cl <- 0.879; label("CL/F multiplicative factor for ABCG2 rs2231142 GT heterozygote (unitless)")       # Jiang 2023 Table 3, rs2231142 GT = 0.879 (RSE 5%; bootstrap median 0.877, 95% CI 0.785-0.968)
+    cov_abcg2_hom_cl <- 0.976; label("CL/F multiplicative factor for ABCG2 rs2231142 TT homozygous variant (unitless)")  # Jiang 2023 Table 3, rs2231142 TT = 0.976 (RSE 9%; bootstrap median 0.976, 95% CI 0.801-1.582)
 
     # ----- Inter-individual variability (Jiang 2023 Table 3) -----
     # Exponential IIV on CL/F only (Jiang 2023 Equation 1:
@@ -420,15 +420,15 @@ Jiang_2023_imatinib <- function() {
     # ----- 1. Covariate factors on CL/F -----
     # Power-form RBC effect, referenced to the cohort central value
     # 3.7 x 10^12/L (Jiang 2023 final-model equation, p. 814).
-    rbc_factor <- (RBC / 3.7)^e_rbc_cl
+    rbc_factor <- (RBC / 3.7)^cov_rbc_cl
 
     # Three-level ABCG2 rs2231142 genotype factor in power-of-binary form.
     # The paired indicators are mutually exclusive, so at most one exponent
     # is 1; for the GG wild-type reference both are 0 and the factor
     # collapses to exactly 1 (matching Table 3's fixed GG value of 1).
     abcg2_factor <-
-      e_abcg2_het_cl^SNP_ABCG2_RS2231142_HET *
-      e_abcg2_hom_cl^SNP_ABCG2_RS2231142_HOM
+      cov_abcg2_het_cl^SNP_ABCG2_RS2231142_HET *
+      cov_abcg2_hom_cl^SNP_ABCG2_RS2231142_HOM
 
     # ----- 2. Individual parameters -----
     ka <- exp(lka)

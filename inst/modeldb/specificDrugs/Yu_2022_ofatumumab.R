@@ -151,22 +151,22 @@ Yu_2022_ofatumumab <- function() {
     lvb      <- log(3.7);      label("Peripheral B cell compartment volume Vb (L)")                                         # Yu 2022 Table 3
 
     # ---- Covariate effects (Yu 2022 Table 3 + covariate equations) -----------
-    e_wt_ka       <- -0.457; label("Power exponent of (WT/70) on ka (unitless)")                                            # Yu 2022 Table 3
-    e_wt_vc       <-  1.2;   label("Power exponent of (WT/70) on Vc (unitless)")                                            # Yu 2022 Table 3
-    e_wt_ksyn0    <- -1.52;  label("Power exponent of (WT/70) on ksyn0 (unitless)")                                         # Yu 2022 Table 3
-    e_wt_cl       <-  1.52;  label("Power exponent of (WT/70) on CL (unitless)")                                            # Yu 2022 Table 3
-    e_wt_b0       <-  0.271; label("Power exponent of (WT/70) on B0 (unitless)")                                            # Yu 2022 Table 3
-    e_wt_kout     <- -0.624; label("Power exponent of (WT/70) on kout (unitless)")                                          # Yu 2022 Table 3
-    e_age_b0      <- -0.282; label("Power exponent of (AGE/38) on B0 (unitless)")                                           # Yu 2022 Table 3
-    e_blbc_emax   <-  0.275; label("Power exponent of (BLBCELL/200) on Emax (unitless)")                                    # Yu 2022 Table 3
-    e_iv_rbase_target       <-  0.987; label("Exponential effect of IV administration route on R0 (unitless)")                        # Yu 2022 Table 3
-    e_iv_cl       <- -1.07;  label("Exponential effect of IV administration route on CL (unitless)")                        # Yu 2022 Table 3
-    e_iv_q        <- -2.31;  label("Exponential effect of IV administration route on Q (unitless)")                         # Yu 2022 Table 3
-    e_iv_ksyninf  <-  2.49;  label("Exponential effect of IV administration route on ksyn_inf (unitless)")                  # Yu 2022 Table 3
-    e_ai_kep      <-  0.713; label("Exponential effect of AI device on k_e(P) (unitless)")                                  # Yu 2022 Table 3
-    e_ai_rbase_target       <- -0.544; label("Exponential effect of AI device on R0 (unitless)")                                      # Yu 2022 Table 3
-    e_aplios_emax <-  0.503; label("Exponential effect of APLIOS study on Emax (unitless)")                                 # Yu 2022 Table 3
-    e_mirror_kout <- -0.554; label("Exponential effect of MIRROR study on kout (unitless)")                                 # Yu 2022 Table 3
+    cov_wt_ka       <- -0.457; label("Power exponent of (WT/70) on ka (unitless)")                                            # Yu 2022 Table 3
+    cov_wt_vc       <-  1.2;   label("Power exponent of (WT/70) on Vc (unitless)")                                            # Yu 2022 Table 3
+    cov_wt_ksyn0    <- -1.52;  label("Power exponent of (WT/70) on ksyn0 (unitless)")                                         # Yu 2022 Table 3
+    cov_wt_cl       <-  1.52;  label("Power exponent of (WT/70) on CL (unitless)")                                            # Yu 2022 Table 3
+    cov_wt_b0       <-  0.271; label("Power exponent of (WT/70) on B0 (unitless)")                                            # Yu 2022 Table 3
+    cov_wt_kout     <- -0.624; label("Power exponent of (WT/70) on kout (unitless)")                                          # Yu 2022 Table 3
+    cov_age_b0      <- -0.282; label("Power exponent of (AGE/38) on B0 (unitless)")                                           # Yu 2022 Table 3
+    cov_blbc_emax   <-  0.275; label("Power exponent of (BLBCELL/200) on Emax (unitless)")                                    # Yu 2022 Table 3
+    cov_iv_rbase_target       <-  0.987; label("Exponential effect of IV administration route on R0 (unitless)")                        # Yu 2022 Table 3
+    cov_iv_cl       <- -1.07;  label("Exponential effect of IV administration route on CL (unitless)")                        # Yu 2022 Table 3
+    cov_iv_q        <- -2.31;  label("Exponential effect of IV administration route on Q (unitless)")                         # Yu 2022 Table 3
+    cov_iv_ksyninf  <-  2.49;  label("Exponential effect of IV administration route on ksyn_inf (unitless)")                  # Yu 2022 Table 3
+    cov_ai_kep      <-  0.713; label("Exponential effect of AI device on k_e(P) (unitless)")                                  # Yu 2022 Table 3
+    cov_ai_rbase_target       <- -0.544; label("Exponential effect of AI device on R0 (unitless)")                                      # Yu 2022 Table 3
+    cov_aplios_emax <-  0.503; label("Exponential effect of APLIOS study on Emax (unitless)")                                 # Yu 2022 Table 3
+    cov_mirror_kout <- -0.554; label("Exponential effect of MIRROR study on kout (unitless)")                                 # Yu 2022 Table 3
 
     # ---- Inter-individual variability ---------------------------------------
     # Yu 2022 reports IIV as the SD of the log-normal random effect (or logit
@@ -235,25 +235,25 @@ Yu_2022_ofatumumab <- function() {
     # Covariate forms per Yu 2022 covariate equations (Methods, Final Model
     # Description). Continuous covariates enter as power scaling on the median
     # reference; categorical covariates enter as exp(beta * [indicator]).
-    ka       <- exp(lka       + etalka)       * (WT / 70)^e_wt_ka
+    ka       <- exp(lka       + etalka)       * (WT / 70)^cov_wt_ka
     logit_f  <- logitfdepot + etalogitfdepot
     fdepot   <- expit(logit_f)
-    vc       <- exp(lvc       + etalvc)       * (WT / 70)^e_wt_vc
-    kep      <- exp(lkep      + etalkep)      * exp(e_ai_kep      * DEVICE_AI)
-    cl       <- exp(lcl       + etalcl)       * (WT / 70)^e_wt_cl    * exp(e_iv_cl       * ROUTE_IV)
-    q        <- exp(lq        + etalq)                               * exp(e_iv_q        * ROUTE_IV)
+    vc       <- exp(lvc       + etalvc)       * (WT / 70)^cov_wt_vc
+    kep      <- exp(lkep      + etalkep)      * exp(cov_ai_kep      * DEVICE_AI)
+    cl       <- exp(lcl       + etalcl)       * (WT / 70)^cov_wt_cl    * exp(cov_iv_cl       * ROUTE_IV)
+    q        <- exp(lq        + etalq)                               * exp(cov_iv_q        * ROUTE_IV)
     vp       <- exp(lvp)
-    rbase_target       <- exp(lrbase_target       + etalrbase_target)       * exp(e_ai_rbase_target        * DEVICE_AI) * exp(e_iv_rbase_target       * ROUTE_IV)
-    ksyn0    <- exp(lksyn0    + etalksyn0)    * (WT / 70)^e_wt_ksyn0
-    ksyninf  <- exp(lksyninf  + etalksyninf)                         * exp(e_iv_ksyninf  * ROUTE_IV)
+    rbase_target       <- exp(lrbase_target       + etalrbase_target)       * exp(cov_ai_rbase_target        * DEVICE_AI) * exp(cov_iv_rbase_target       * ROUTE_IV)
+    ksyn0    <- exp(lksyn0    + etalksyn0)    * (WT / 70)^cov_wt_ksyn0
+    ksyninf  <- exp(lksyninf  + etalksyninf)                         * exp(cov_iv_ksyninf  * ROUTE_IV)
     kd       <- exp(lkd)
     koff     <- exp(lkoff)
     kdes     <- exp(lkdes     + etalkdes)
-    b0_ind   <- exp(lb0       + etalb0)       * (WT / 70)^e_wt_b0    * (AGE / 38)^e_age_b0
-    emax     <- exp(lemax     + etalemax)     * (BLBCELL / 200)^e_blbc_emax * exp(e_aplios_emax * STUDY_APLIOS)
+    b0_ind   <- exp(lb0       + etalb0)       * (WT / 70)^cov_wt_b0    * (AGE / 38)^cov_age_b0
+    emax     <- exp(lemax     + etalemax)     * (BLBCELL / 200)^cov_blbc_emax * exp(cov_aplios_emax * STUDY_APLIOS)
     ec50     <- exp(lec50     + etalec50)
     hill    <- exp(lhill    + etalhill)
-    kout     <- exp(lkout     + etalkout)     * (WT / 70)^e_wt_kout  * exp(e_mirror_kout * STUDY_MIRROR)
+    kout     <- exp(lkout     + etalkout)     * (WT / 70)^cov_wt_kout  * exp(cov_mirror_kout * STUDY_MIRROR)
     q_b_cell       <- exp(lq_b_cell)
     vb       <- exp(lvb       + etalvb)
 

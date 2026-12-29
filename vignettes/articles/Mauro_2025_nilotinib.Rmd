@@ -147,24 +147,24 @@ following supplement page, plus four low-fat-meal rows.
 | `ltlag2` (secondary depot lag) | 5.35 h | Suppl. Table 2, Typical Values |
 | `lfdepot2` (fraction of F1 re-absorbed) | 1 - 0.888 | Suppl. Table 2, Typical Values |
 | `lfdepot` (capsule F1 anchor) | 1 (fixed) | Suppl. Info F1 equations |
-| `e_form_tablet_fdepot` | 0.988 | Suppl. Table 2, Covariate Effects |
-| `e_dose_fdepot` | -0.701 | Suppl. Table 2, Covariate Effects |
-| `e_form_tablet_d1` | -0.423 | Suppl. Table 2, Covariate Effects |
-| `e_wt_cl` | -0.727 | Suppl. Table 2, Covariate Effects |
-| `e_hfmeal_cap_fdepot` | 1.81 | Suppl. Table 2, "Food (modified fasted) effect on F1 for nilotinib capsules" |
-| `e_hfmeal05h_tab{50,142,190,240,300}_fdepot` | 0.166, 0.484, 0.617, 0.748, 0.614 | Suppl. Table 2, "Food (fed) effect on F1 at <dose> for nilotinib tablets" |
-| `e_hfmeal2h_tab142_fdepot` | 0.585 | Suppl. Table 2, "Food (modified fasted) effect on F1 at 142 mg for nilotinib tablets" |
-| `e_hfmeal2h_tab190_fdepot` | 0.603 | Suppl. Table 2, row labelled "... at 190 mg for nilotinib capsules" (label typo; see Errata) |
-| `e_fed_tab_d1`, `e_fed_cap_d1` | 2.91, 0.746 | Suppl. Table 2, "Food effect on D1 ..." |
-| `e_fed_tab_tlag`, `e_fed_cap_tlag` | 2.98, 7.79 | Suppl. Table 2, "Food effect on ALAG1 ..." |
-| `e_fed_vc`, `e_fed_q` | -0.248, 2.07 | Suppl. Table 2, "Food effect on V1 / Q" |
-| `e_sexf_cl` | -0.227 | Suppl. Table 2, "Sex (female) covariate effect on CL" |
-| `e_sexf_fdepot` | 0.116 | Suppl. Table 2, "Sex (female*) covariate effect on F1" + footnote |
+| `cov_form_tablet_fdepot` | 0.988 | Suppl. Table 2, Covariate Effects |
+| `cov_dose_fdepot` | -0.701 | Suppl. Table 2, Covariate Effects |
+| `cov_form_tablet_d1` | -0.423 | Suppl. Table 2, Covariate Effects |
+| `cov_wt_cl` | -0.727 | Suppl. Table 2, Covariate Effects |
+| `cov_hfmeal_cap_fdepot` | 1.81 | Suppl. Table 2, "Food (modified fasted) effect on F1 for nilotinib capsules" |
+| `cov_hfmeal05h_tab{50,142,190,240,300}_fdepot` | 0.166, 0.484, 0.617, 0.748, 0.614 | Suppl. Table 2, "Food (fed) effect on F1 at <dose> for nilotinib tablets" |
+| `cov_hfmeal2h_tab142_fdepot` | 0.585 | Suppl. Table 2, "Food (modified fasted) effect on F1 at 142 mg for nilotinib tablets" |
+| `cov_hfmeal2h_tab190_fdepot` | 0.603 | Suppl. Table 2, row labelled "... at 190 mg for nilotinib capsules" (label typo; see Errata) |
+| `cov_fed_tab_d1`, `cov_fed_cap_d1` | 2.91, 0.746 | Suppl. Table 2, "Food effect on D1 ..." |
+| `cov_fed_tab_tlag`, `cov_fed_cap_tlag` | 2.98, 7.79 | Suppl. Table 2, "Food effect on ALAG1 ..." |
+| `cov_fed_vc`, `cov_fed_q` | -0.248, 2.07 | Suppl. Table 2, "Food effect on V1 / Q" |
+| `cov_sexf_cl` | -0.227 | Suppl. Table 2, "Sex (female) covariate effect on CL" |
+| `cov_sexf_fdepot` | 0.116 | Suppl. Table 2, "Sex (female*) covariate effect on F1" + footnote |
 | `etalcl + etalvc` block | 0.108, 0.0628, 0.144 | Suppl. Table 2, Between Subject Variability |
 | `etaiov_vc_*` (IOV on V1) | 0.157 | Suppl. Table 2, Inter-Occasion Variability |
 | `propSd`, `addSd` | 0.230, 36.6 ng/mL | Suppl. Table 2, Residual Error |
-| `e_lfmeal2h_tab_fdepot`, `e_lfmeal2h_cap_fdepot` | 0.294, 0.512 | Suppl. Table 3, low-fat-meal rows (+ Suppl. Info text "29.4% and 51.2% for nilotinib tablets and capsules respectively") |
-| `e_lfmeal2h_tab_d1`, `e_lfmeal2h_cap_tlag` | 0.948, 3.25 | Suppl. Table 3, low-fat-meal rows (+ Suppl. Info text "an effect on D1 for nilotinib tablets and on lag-time for capsules") |
+| `cov_lfmeal2h_tab_fdepot`, `cov_lfmeal2h_cap_fdepot` | 0.294, 0.512 | Suppl. Table 3, low-fat-meal rows (+ Suppl. Info text "29.4% and 51.2% for nilotinib tablets and capsules respectively") |
+| `cov_lfmeal2h_tab_d1`, `cov_lfmeal2h_cap_tlag` | 0.948, 3.25 | Suppl. Table 3, low-fat-meal rows (+ Suppl. Info text "an effect on D1 for nilotinib tablets and on lag-time for capsules") |
 
 # Virtual cohort
 
@@ -709,7 +709,7 @@ fixed 70 kg weight and the paper's resampled subjects, not to sampling noise.
   identically-placed row in Suppl. Table 3 reads "for nilotinib **tablets**", and
   capsules already carry a separate, non-dose-specific effect of 1.81 in the same
   table. The value is encoded as a tablet effect
-  (`e_hfmeal2h_tab190_fdepot`). Reading it as a capsule effect would give
+  (`cov_hfmeal2h_tab190_fdepot`). Reading it as a capsule effect would give
   capsules two conflicting high-fat estimates and would leave the 190 mg tablet
   2 h condition with none, and would break the reproduction of the published
   +52.2% AUCss increase for 190 mg tablets.

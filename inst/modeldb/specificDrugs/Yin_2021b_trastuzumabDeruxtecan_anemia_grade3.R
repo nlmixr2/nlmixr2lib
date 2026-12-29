@@ -116,12 +116,12 @@ Yin_2021b_trastuzumabDeruxtecan_anemia_grade3 <- function() {
     #   + 0.476 * Cavg (if Asian-Japan) + 0.458 * Cavg (if Asian-non-Japan)
     #   + 0.38 (if age >= 60 years)
     logite0 <- -4.52; label("Logit of the grade 3 or worse anemia probability at zero DXd exposure for the reference patient (unitless)") # Table S5 'Grade >= 3 anemia, Intercept' = -4.52 (SE 0.421)
-    e_cav_logit <- 0.694; label("Change in the logit per unit of released DXd Cavg for non-Asian patients (1/(ng/mL))") # Table S5 'Grade >= 3 anemia, Slope' = 0.694 (SE 0.189)
-    e_ecog_ge1_logit <- -0.81; label("Logit shift for ECOG performance status of 1 or more (unitless)") # Table S5 'Grade >= 3 anemia, ECOG PS on intercept' = -0.81 (SE 0.288)
-    e_hgb_lt120_logit <- 1.47; label("Logit shift for baseline hemoglobin below 120 g/L (unitless)") # Table S5 'Grade >= 3 anemia, Baseline Hgb level on intercept' = 1.47 (SE 0.297)
-    e_asian_japan_cav_logit <- 0.476; label("Additional slope on released DXd Cavg for Asian-Japan patients (1/(ng/mL))") # Table S5 'Grade >= 3 anemia, Asian-Japan on slope' = 0.476 (SE 0.150)
-    e_asian_nonjapan_cav_logit <- 0.458; label("Additional slope on released DXd Cavg for Asian-non-Japan patients (1/(ng/mL))") # Table S5 'Grade >= 3 anemia, Asian-non-Japan on slope' = 0.458 (SE 0.229)
-    e_age_ge60_logit <- 0.380; label("Logit shift for age of 60 years or more (unitless)") # Table S5 'Grade >= 3 anemia, Age on intercept' = 0.380 (SE 0.138); Figure 4b plots 0.047 for this row, see vignette
+    cov_cav_logit <- 0.694; label("Change in the logit per unit of released DXd Cavg for non-Asian patients (1/(ng/mL))") # Table S5 'Grade >= 3 anemia, Slope' = 0.694 (SE 0.189)
+    cov_ecog_ge1_logit <- -0.81; label("Logit shift for ECOG performance status of 1 or more (unitless)") # Table S5 'Grade >= 3 anemia, ECOG PS on intercept' = -0.81 (SE 0.288)
+    cov_hgb_lt120_logit <- 1.47; label("Logit shift for baseline hemoglobin below 120 g/L (unitless)") # Table S5 'Grade >= 3 anemia, Baseline Hgb level on intercept' = 1.47 (SE 0.297)
+    cov_asian_japan_cav_logit <- 0.476; label("Additional slope on released DXd Cavg for Asian-Japan patients (1/(ng/mL))") # Table S5 'Grade >= 3 anemia, Asian-Japan on slope' = 0.476 (SE 0.150)
+    cov_asian_nonjapan_cav_logit <- 0.458; label("Additional slope on released DXd Cavg for Asian-non-Japan patients (1/(ng/mL))") # Table S5 'Grade >= 3 anemia, Asian-non-Japan on slope' = 0.458 (SE 0.229)
+    cov_age_ge60_logit <- 0.380; label("Logit shift for age of 60 years or more (unitless)") # Table S5 'Grade >= 3 anemia, Age on intercept' = 0.380 (SE 0.138); Figure 4b plots 0.047 for this row, see vignette
 
     # The source likelihood is Bernoulli with no residual error; the
     # placeholder below only lets the nlmixr2 observation machinery accept
@@ -137,13 +137,13 @@ Yin_2021b_trastuzumabDeruxtecan_anemia_grade3 <- function() {
     age_ge60 <- 0
     if (AGE >= 60) age_ge60 <- 1
 
-    slope_cav <- e_cav_logit +
-      e_asian_japan_cav_logit * asian_japan +
-      e_asian_nonjapan_cav_logit * asian_nonjapan
+    slope_cav <- cov_cav_logit +
+      cov_asian_japan_cav_logit * asian_japan +
+      cov_asian_nonjapan_cav_logit * asian_nonjapan
     logit_anemia <- logite0 + slope_cav * CAV +
-      e_ecog_ge1_logit * ECOG_GE1 +
-      e_hgb_lt120_logit * hgb_lt120 +
-      e_age_ge60_logit * age_ge60
+      cov_ecog_ge1_logit * ECOG_GE1 +
+      cov_hgb_lt120_logit * hgb_lt120 +
+      cov_age_ge60_logit * age_ge60
     prob_anemia <- expit(logit_anemia)
     prob_anemia ~ add(addSd_prob_anemia)
   })

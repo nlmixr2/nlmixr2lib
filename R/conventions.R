@@ -340,12 +340,12 @@
   # not a deviant SD name.
   residualError = c("propSd", "addSd", "expSd", "powExp"),
   transformPrefixes = c("l", "logit", "probit"),
-  # Covariate-effect names match e_<cov>(_<continuation>)+_<param>.
+  # Covariate-effect names match cov_<cov>(_<continuation>)+_<param>.
   # The pattern accepts up to 6 underscore-separated tokens after the
-  # leading "e_" to accommodate compound covariates (RACE_BLACK,
+  # leading "cov_" to accommodate compound covariates (RACE_BLACK,
   # ADA_POSITIVE, FORM_CHO_PHASE2). Semantic interpretation of the
   # trailing tokens is handled by .classifyCovEffect().
-  covEffectPattern = "^e_[A-Za-z0-9]+(_[A-Za-z0-9]+){1,5}$",
+  covEffectPattern = "^cov_[A-Za-z0-9]+(_[A-Za-z0-9]+){1,5}$",
   # Lowercase paper / payload names allowed as a third-token suffix on
   # parameters and compartments for a non-parent species. The set is
   # extended whenever a new ADC payload, target binding partner, or
@@ -742,10 +742,10 @@
   # Third-token suffixes for the two coefficients of a power-function
   # body-weight-dependent exponent (BDE) on a covariate effect, where the
   # exponent itself varies with the covariate:
-  #   cl <- tvcl * (WT / ref)^((e_wt_cl_bdecoef * WT)^e_wt_cl_bdeexp)
+  #   cl <- tvcl * (WT / ref)^((cov_wt_cl_bdecoef * WT)^cov_wt_cl_bdeexp)
   # `bdecoef` is the coefficient a (1 / covariate units) and `bdeexp` the
   # power b (unitless) of Admiraal 2019 alemtuzumab Eq. 7. Distinct from a
-  # fixed exponent `e_wt_cl`, and from the sigmoidal Emax-type BDE of
+  # fixed exponent `cov_wt_cl`, and from the sigmoidal Emax-type BDE of
   # Wang 2013 morphine, which has four parameters (`lkmin`, `lkdec`,
   # `lkhal`, `lhill`). Maintainer ruling.
   bdeShapeTokens = c("bdecoef", "bdeexp"),
@@ -794,30 +794,30 @@
 
   # Exact parameter names retired by issues #474-#477, mapped to their
   # replacement. Each was a spelling that defeated name-based discovery:
-  # a consumer looking for allometric exponents by `e_wt_*`, for logit-scale
+  # a consumer looking for allometric exponents by `cov_wt_*`, for logit-scale
   # bioavailability, or for TMDD constants by case-normalised stems would
   # silently miss these models. Keeping the map here (rather than in prose)
   # means `checkModelConventions()` reports an error-severity issue if one
   # reappears, and `buildModelDb()` aborts on it (see
   # `.conventionErrorsStopIfAny`) rather than merely printing a count.
   renamedParameters = c(
-    # #474 allometric exponents -> e_wt_<param>
-    allo_cl = "e_wt_cl",
-    allo_q = "e_wt_q",
-    allo_vc = "e_wt_vc",
-    allovc = "e_wt_vc",
-    allovp = "e_wt_vp",
+    # #474 allometric exponents -> cov_wt_<param>
+    allo_cl = "cov_wt_cl",
+    allo_q = "cov_wt_q",
+    allo_vc = "cov_wt_vc",
+    allovc = "cov_wt_vc",
+    allovp = "cov_wt_vp",
     # `allo_v` survived the #474 sweep because it is spelled with a bare `v`
     # rather than `vc` / `vp`. Retired 2026-09-09. The replacement depends on
-    # what the exponent actually drives: `e_<cov>_vc` for a single volume,
-    # `e_<cov>_vc_vp` for a shared one (the established name even when three
+    # what the exponent actually drives: `cov_<cov>_vc` for a single volume,
+    # `cov_<cov>_vc_vp` for a shared one (the established name even when three
     # volumes share it), and the covariate is not always WT -- the retired uses
     # included FFM and LBM. A model() DERIVED MULTIPLIER that merely raises a
     # ratio to an already-canonical exponent is not this parameter at all and
     # takes `allom_v`.
-    allo_v = "e_wt_vc / e_wt_vc_vp (or e_ffm_/e_lbm_ per the driving covariate); a derived multiplier is allom_v",
-    dCLdWT = "e_wt_cl",
-    dVdWT = "e_wt_vc",
+    allo_v = "cov_wt_vc / cov_wt_vc_vp (or cov_ffm_/cov_lbm_ per the driving covariate); a derived multiplier is allom_v",
+    dCLdWT = "cov_wt_cl",
+    dVdWT = "cov_wt_vc",
     # #475 logit-scale fractions: F vs absorption-pathway split
     logitf1 = "logitfdepot (bioavailability) or logitffo/logitfburst (pathway split)",
     logitfr = "logitffo (first-order arm) or logitfburst (burst/rapid-release)",
@@ -1658,7 +1658,7 @@
 
 # TRUE when `stem` can carry a stratum suffix: a registered parameter name of
 # any Type (also with a metabolite suffix, or as the `l` / `logit` transform of
-# a registered bare or paper-named name), or a covariate effect `e_<cov>_<param>`.
+# a registered bare or paper-named name), or a covariate effect `cov_<cov>_<param>`.
 .isStratumStem <- function(stem, conv) {
   reg <- c(conv$pkParams, conv$pkBareParams, conv$paperNamedParams)
   if (stem %in% reg || .isPkParam(stem, conv) || .isPkBareParam(stem, conv)) {
@@ -1669,13 +1669,13 @@
       return(TRUE)
     }
   }
-  startsWith(stem, "e_") && grepl(conv$covEffectPattern, stem)
+  startsWith(stem, "cov_") && grepl(conv$covEffectPattern, stem)
 }
 
 # Parse a subgroup-stratified name. Returns NULL, or a list with `kind`
 # ("parameter" or "residual"), `stem`, `output` (residual only; NA otherwise),
 # `level` and `stratifier`.
-#   <stem>_<level>                   lcl_female, cl_time_max_mono, e_wt_cl_iv
+#   <stem>_<level>                   lcl_female, cl_time_max_mono, cov_wt_cl_iv
 #   <err>_<output>_<level>           propSd_Cc_iv, expSd_m1_phase3
 # A name that is itself registered is never stratified (`lka_brain` is the
 # nose-to-brain rate constant, not ka in brain cancer). The longest stem wins,
@@ -2157,12 +2157,12 @@
 
 # TRUE when a fixed-effect name is covered by parameter-names.md: a registered
 # name, a member of a registered family (its stem is registered), a name of a
-# model lineage, or a covariate effect `e_<cov>_<param>`.
+# model lineage, or a covariate effect `cov_<cov>_<param>`.
 .isRegisteredParameterName <- function(name, conv, stems = .registeredParameterStems()) {
   if (name %in% stems$exact || .isRegisteredStem(name, stems, conv)) {
     return(TRUE)
   }
-  if (startsWith(name, "e_") && grepl(conv$covEffectPattern, name)) {
+  if (startsWith(name, "cov_") && grepl(conv$covEffectPattern, name)) {
     return(TRUE)
   }
   # Stratum-suffixed (`lcl_female`) and metabolite-suffixed (`lcl_m1`) names
@@ -2398,7 +2398,7 @@
 }
 
 # TRUE when `name` ends with `_<param>` for any bare PK parameter.
-# Used to detect shared-exponent covariate effects like e_wt_cl_q.
+# Used to detect shared-exponent covariate effects like cov_wt_cl_q.
 .endsWithBarePkParam <- function(name, conv) {
   for (p in conv$pkBareParams) {
     if (endsWith(name, paste0("_", p))) return(TRUE)
@@ -2407,27 +2407,27 @@
 }
 
 # Classify a covariate-effect name by its trailing suffix. Returns one of:
-#   "two_token"  - matches e_<cov>_<param> with no third-token suffix
-#   "metabolite" - matches e_<cov>_<param>_<metab>
-#   "shared"     - matches e_<cov>_<param>_<param2> (shared exponent)
-#   "component"  - matches e_<cov>_<param>_<component> (multi-CL arm)
-#   "bde"        - matches e_<cov>_<param>_bdecoef / _bdeexp (coefficient
+#   "two_token"  - matches cov_<cov>_<param> with no third-token suffix
+#   "metabolite" - matches cov_<cov>_<param>_<metab>
+#   "shared"     - matches cov_<cov>_<param>_<param2> (shared exponent)
+#   "component"  - matches cov_<cov>_<param>_<component> (multi-CL arm)
+#   "bde"        - matches cov_<cov>_<param>_bdecoef / _bdeexp (coefficient
 #                  or power of a body-weight-dependent exponent)
-#   "stratum"    - matches e_<cov>_<param>_<level> for a registered stratum
+#   "stratum"    - matches cov_<cov>_<param>_<level> for a registered stratum
 #                  level (one estimate of the effect per subgroup)
 #   "unknown"    - has a third-token suffix that doesn't match any
 #                  registered category
 .classifyCovEffect <- function(name, conv) {
-  if (!startsWith(name, "e_")) {
+  if (!startsWith(name, "cov_")) {
     return(NA_character_)
   }
   if (!grepl(conv$covEffectPattern, name)) {
     return(NA_character_)
   }
-  # A single `<cov>_<param>` pair after the leading `e_` has no third-token
+  # A single `<cov>_<param>` pair after the leading `cov_` has no third-token
   # suffix. Test this first: its final token is itself a bare PK parameter,
   # so the suffix checks below would otherwise call it "shared".
-  rest <- substr(name, 3, nchar(name))
+  rest <- substring(name, nchar("cov_") + 1L)
   parts <- strsplit(rest, "_", fixed = TRUE)[[1]]
   if (length(parts) == 2) {
     return("two_token")

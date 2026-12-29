@@ -23,6 +23,6 @@ notes: General scope. GA trial entry criteria commonly impose a minimum patch si
   for multifocal lesions (Crass 2025 required at least one lesion >= 1.25 mm^2 if
   GA was multifocal), so the multifocal stratum is not simply "any number of small
   patches"; record the per-paper entry criterion in `covariateData[[DIS_GA_UNIFOCAL]]$notes`.
-  The covariate-effect parameter form is `e_unifocal_<param>`.
+  The covariate-effect parameter form is `cov_unifocal_<param>`.
 gloss: canonical for unifocal vs multifocal geographic atrophy lesion indicator
 section: 'Ophthalmology: geographic atrophy lesion characteristics'

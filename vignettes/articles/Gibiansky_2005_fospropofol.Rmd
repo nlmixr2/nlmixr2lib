@@ -109,9 +109,9 @@ from the Methods / Error Models section.
 | `lk10_ppf` (K10_PR)            | log(0.655) -> 0.655 1/min          | Table 1: K10_PR = 0.655, RSE 8.0% |
 | `lk12_ppf` (K12_PR)            | log(0.732) -> 0.732 1/min          | Table 1: K12_PR = 0.732, RSE 11% |
 | `lk21_ppf` (K21_PR)            | log(0.0383) -> 0.0383 1/min        | Table 1: K21_PR = 0.0383, RSE 20% |
-| `e_lbm_vc` (LBM on Vc_GPI)     | 0.0194 per kg from 55              | Table 1 / Results: 1.8%/kg (Table 1 prints 0.194, see Errata below) |
-| `e_lbm_cl` (LBM on CL_GPI)     | 0.0270 per kg from 55              | Table 1 / Results: 2.5%/kg (Table 1 prints 0.270, see Errata below) |
-| `e_lbm_vc_ppf` (LBM on Vc_PR)  | 0.0155 per kg from 55              | Table 1 / Results: 1.4%/kg (Table 1 prints 0.155, see Errata below) |
+| `cov_lbm_vc` (LBM on Vc_GPI)     | 0.0194 per kg from 55              | Table 1 / Results: 1.8%/kg (Table 1 prints 0.194, see Errata below) |
+| `cov_lbm_cl` (LBM on CL_GPI)     | 0.0270 per kg from 55              | Table 1 / Results: 2.5%/kg (Table 1 prints 0.270, see Errata below) |
+| `cov_lbm_vc_ppf` (LBM on Vc_PR)  | 0.0155 per kg from 55              | Table 1 / Results: 1.4%/kg (Table 1 prints 0.155, see Errata below) |
 | `etalvc` variance              | 0.0727 (CV 27.5%)                  | Table 2: omega^2(Vc_GPI), RSE 29% |
 | `etalka_ppf` variance          | 1.0 (CV 131%, near boundary)       | Table 2: omega^2(K_GPI-PR), RSE 23% |
 | `etalk12` variance             | 1.04 (CV 135%, near boundary)      | Table 2: omega^2(K12_GPI), RSE 49% |
@@ -120,9 +120,10 @@ from the Methods / Error Models section.
 | cov(`etalka_ppf`, `etalk12`)   |  0.271 (R =  0.266)                | Table 2: omega(K_GPI-PR, K12_GPI), RSE 46% |
 | cov(`etalk12`, `etalvc_ppf`)   | -0.136 (R = -0.504)                | Table 2: omega(K12_GPI, Vc_PR), RSE 48% |
 | `addSd` (GPI add residual)     | 2.74 ug/mL                         | Table 2: sigma^2_GPI_ADD = 7.52, SD = 2.74, RSE 44% |
-| `propSd` (GPI prop residual)   | 0.40 (CV 40.0%)                    | Table 2: sigma^2_GPI_PROP = 0.16, RSE 20% |
+| `expSd` (GPI log-scale residual) | 0.40 (CV 40.0%)                    | Table 2: sigma^2_GPI_PROP = 0.16, RSE 20% |
 | `addSd_ppf` (PR add residual)  | 0.104 ug/mL                        | Table 2: sigma^2_PR_ADD = 0.0109, SD = 0.104, RSE 33% |
-| `propSd_ppf` (PR prop)         | 0.378 (CV 37.8%)                   | Table 2: sigma^2_PR_PROP = 0.143, RSE 12% |
+| `expSd_ppf` (PR log residual) | 0.378 (CV 37.8%)                   | Table 2: sigma^2_PR_PROP = 0.143, RSE 12% |
+| `powExp`, `powExp_ppf`         | -1 (fixed)                         | Methods: W^2 = theta1 / F^2 + theta2 |
 | ODE: `d/dt(central)`           | `-kel*central - k12*central + k21*peripheral1` | Figure 2 + Results |
 | ODE: `d/dt(peripheral1)`       | `k12*central - k21*peripheral1`    | Figure 2 + Results |
 | ODE: `d/dt(delay)`             | `kel*central - ka_ppf*delay`       | Figure 2 + Results (intermediate compartment) |

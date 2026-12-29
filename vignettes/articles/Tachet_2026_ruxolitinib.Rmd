@@ -74,14 +74,14 @@ some asymmetric and extended-interval schedules.
 | `lka` | log(3.24) 1/h, fixed | Table 2 'k a (h-1)' = 3.24 FIX |
 | `lvc` | log(69) L at 73 kg | Table 2 'V pop (L)' = 69 |
 | `lcl` | log(14) L/h | Table 2 'CLpop' = 14 (unit misprinted as L) |
-| `e_wt_vc` | 1, fixed | Table 2 'beta V,BW' = 1 FIX; footnote BWmedian = 73 kg |
-| `e_conmed_cyp3a4_inh_strong_cl` | -0.50 | Table 2 'beta CL,CYP3A/2C9 inhibitors'; Results: 39% reduction |
+| `cov_wt_vc` | 1, fixed | Table 2 'beta V,BW' = 1 FIX; footnote BWmedian = 73 kg |
+| `cov_conmed_cyp3a4_inh_strong_cl` | -0.50 | Table 2 'beta CL,CYP3A/2C9 inhibitors'; Results: 39% reduction |
 | `etalcl` | 0.12825 = log(1 + 0.37^2) | Table 2 'omega CL (CV, %)' = 37 |
 | `propSd` | 0.42 | Table 2 'sigma prop (CV, %)' = 42 |
 | V/F equation | 69 * (WT/73)^1 | Table 2 footnote, 'Final model' |
 | CL/F equation | 14 * exp(-0.50 * INH + eta) | Table 2 footnote, 'Final model' |
-| `e_ctrough_logit` | log(1.51) per doubling of Cmin | Results, 'Exploratory PK/PD analysis' |
-| `e_auc_ruxolitinib_logit` | log(1.88) per doubling of AUC24 | Results, 'Exploratory PK/PD analysis' |
+| `cov_ctrough_logit` | log(1.51) per doubling of Cmin | Results, 'Exploratory PK/PD analysis' |
+| `cov_auc_ruxolitinib_logit` | log(1.88) per doubling of AUC24 | Results, 'Exploratory PK/PD analysis' |
 | `logit_ref` (Cmin model) | -2.40 | Not printed; reconstructed from Figure 3 (below) |
 | `logit_ref` (AUC24 model) | -7.53 | Not printed; reconstructed from Figure 3 (below) |
 | Validation targets | Median Cmin, PI90, % above 21 ng/mL per regimen | Table 3; Figure 2; Results, 'Model-based simulations' |

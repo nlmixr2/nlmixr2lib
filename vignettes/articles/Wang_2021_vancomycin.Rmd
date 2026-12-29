@@ -70,10 +70,10 @@ Each `ini()` value carries an in-file comment pointing to its source in
 | `lvc` (Vc) | `log(16.9)` L | Table 2, Vc (RSE 11%) |
 | `lvp` (Vp) | `log(25.9)` L | Table 2, Vp (RSE 19%) |
 | `lq` (Q) | `log(7.72)` L/h | Table 2, Q (RSE 18%) |
-| `e_alb_cl` (alpha) | `5.52` | Table 2, alpha ALB effect on CL (RSE 20%) |
-| `e_effl_cl_crrt` (beta) | `0.0377` L/h per mL/kg/h | Table 2, beta UFR effect on CL (RSE 14%); Discussion: CL rises 0.0377 L/h per 1 mL/(kg h) |
-| `e_wt_cl` | `fixed(0.75)` | Eq. 1, `(WT/70)^0.75` |
-| `e_wt_vc` | `fixed(1)` | Eq. 2, `Vc = Vc,POP x (WT/70)` |
+| `cov_alb_cl` (alpha) | `5.52` | Table 2, alpha ALB effect on CL (RSE 20%) |
+| `cov_effl_cl_crrt` (beta) | `0.0377` L/h per mL/kg/h | Table 2, beta UFR effect on CL (RSE 14%); Discussion: CL rises 0.0377 L/h per 1 mL/(kg h) |
+| `cov_wt_cl` | `fixed(0.75)` | Eq. 1, `(WT/70)^0.75` |
+| `cov_wt_vc` | `fixed(1)` | Eq. 2, `Vc = Vc,POP x (WT/70)` |
 | `etalcl` | `0.0647` (variance) | Table 2, IIV CL (RSE 28%); footnote: RSE of the variance estimate |
 | `propSd` | `sqrt(0.0507) = 0.2252` | Table 2, RV (proportional) (RSE 22%), a variance |
 | CL | `(CLPOP (WT/70)^0.75 (29/ALB)^alpha + UFR beta) exp(eta)` | Eq. 1; Sect. 4.5.2 for the exponential IIV |

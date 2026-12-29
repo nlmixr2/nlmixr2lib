@@ -198,7 +198,7 @@ Huang_2026_colistinSulfate <- function() {
     lvp <- log(58.70); label("Peripheral volume of distribution (L)")            # Table 2 final V2 58.70 L (RSE 4.2%; bootstrap median 59.17, 95% CI 48.24-74.65)
     lq <- log(47.10); label("Inter-compartmental clearance (L/h)")               # Table 2 final Q 47.10 L/h (RSE 6.3%; bootstrap median 49.72, 95% CI 28.49-91.98)
 
-    e_crcl_cl <- 0.648; label("Power exponent of CrCL on CL (unitless)")         # Table 2 final thetaCrCL 0.648 (RSE 12.9%; bootstrap median 0.64, 95% CI 0.42-0.93); final-model equation exponent
+    cov_crcl_cl <- 0.648; label("Power exponent of CrCL on CL (unitless)")         # Table 2 final thetaCrCL 0.648 (RSE 12.9%; bootstrap median 0.64, 95% CI 0.42-0.93); final-model equation exponent
 
     # IIV on CL only ('IIV was supported only on CL'). Table 2 prints IIV-CL
     # as 46.70 %CV. Encoded as omega^2 = 0.467^2 = 0.2181 (the NONMEM
@@ -217,7 +217,7 @@ Huang_2026_colistinSulfate <- function() {
   model({
     # Creatinine clearance on CL as a power function centred on the cohort
     # median (76.9 mL/min). V1, V2 and Q carry no covariate and no IIV.
-    cl <- exp(lcl + etalcl) * (CRCL / 76.9)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 76.9)^cov_crcl_cl
     vc <- exp(lvc)
     vp <- exp(lvp)
     q <- exp(lq)

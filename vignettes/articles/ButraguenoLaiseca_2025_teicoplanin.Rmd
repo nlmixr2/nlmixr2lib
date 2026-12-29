@@ -73,11 +73,11 @@ below collects them in one place for review.
 | `lvc` (theta_V1) | 1.56 L | Table 2 (RSE 17%; SIR 95% CI 1.03-1.98) |
 | `lvp` (theta_V2) | 3.03 L | Table 2 (RSE 30%; SIR 95% CI 2.10-4.53) |
 | `lq` (theta_CLD) | 0.292 L/h | Table 2 (RSE 53%; SIR 95% CI 0.167-0.614) |
-| `e_wt_cl_renal` | 0.75 (fixed) | Results, Covariate selection ("exponents of 1 and 0.75 for V1 and CLR") |
-| `e_wt_vc` | 1 (fixed) | Results, Covariate selection |
+| `cov_wt_cl_renal` | 0.75 (fixed) | Results, Covariate selection ("exponents of 1 and 0.75 for V1 and CLR") |
+| `cov_wt_vc` | 1 (fixed) | Results, Covariate selection |
 | reference weight | 8 kg | Table 2 Parameter model column `(WGT/8)`; cohort median weight, Results |
-| `e_filt_sa_med_cl_hemodialysis` | 3.58 | Table 2, theta_FILT Med (RSE 13%; SIR 95% CI 2.78-4.40) |
-| `e_filt_sa_large_cl_hemodialysis` | 5.04 | Table 2, theta_FILT Large (RSE 14%; SIR 95% CI 3.80-6.26) |
+| `cov_filt_sa_med_cl_hemodialysis` | 3.58 | Table 2, theta_FILT Med (RSE 13%; SIR 95% CI 2.78-4.40) |
+| `cov_filt_sa_large_cl_hemodialysis` | 5.04 | Table 2, theta_FILT Large (RSE 14%; SIR 95% CI 3.80-6.26) |
 | theta_FILT Small = 1 (reference) | 1 | Table 2 |
 | `etalcl_renal` | 30.4% CV | Table 2 IIV column (RSE 32%; eta-shrinkage 33%) |
 | `etalcl_hemodialysis` | 14.1% CV | Table 2 IIV column (RSE 19%; eta-shrinkage 45%) |
@@ -110,8 +110,8 @@ ref_wt      <- 8
 
 # Discussion: "The model predicts an increase in 0.016 L/h and 0.19 L,
 # respectively, for an increment of 1 kg of body weight."
-d_clr_dwt <- theta_clr * th[["e_wt_cl_renal"]] / ref_wt   # d/dWT at WT = 8 kg
-d_v1_dwt  <- theta_v1  * th[["e_wt_vc"]]       / ref_wt
+d_clr_dwt <- theta_clr * th[["cov_wt_cl_renal"]] / ref_wt   # d/dWT at WT = 8 kg
+d_v1_dwt  <- theta_v1  * th[["cov_wt_vc"]]       / ref_wt
 
 # Discussion: "the estimate of CLKRT (0.119 L/h) was 30% lower than CLR".
 pct_lower <- 100 * (theta_clr - theta_clkrt) / theta_clr
@@ -126,8 +126,8 @@ structural <- tibble::tibble(
   ),
   Model = c(
     d_clr_dwt, d_v1_dwt, pct_lower,
-    theta_clkrt * th[["e_filt_sa_med_cl_hemodialysis"]],
-    theta_clkrt * th[["e_filt_sa_large_cl_hemodialysis"]]
+    theta_clkrt * th[["cov_filt_sa_med_cl_hemodialysis"]],
+    theta_clkrt * th[["cov_filt_sa_large_cl_hemodialysis"]]
   ),
   Published = c(0.016, 0.19, 30, 0.119 * 3.58, 0.119 * 5.04),
   Source = c(
@@ -175,9 +175,9 @@ plasma_flow <- 50 * 0.06 * (1 - 29.3 / 100)   # mL/min -> L/h, times plasma frac
 tibble::tibble(
   `Filter` = c("Small (0.2 m2)", "Medium (0.6 m2)", "Large (1.2 m2)"),
   `CLKRT (L/h)` = theta_clkrt *
-    c(1, th[["e_filt_sa_med_cl_hemodialysis"]], th[["e_filt_sa_large_cl_hemodialysis"]]),
+    c(1, th[["cov_filt_sa_med_cl_hemodialysis"]], th[["cov_filt_sa_large_cl_hemodialysis"]]),
   `Extraction ratio` = theta_clkrt *
-    c(1, th[["e_filt_sa_med_cl_hemodialysis"]], th[["e_filt_sa_large_cl_hemodialysis"]]) / plasma_flow
+    c(1, th[["cov_filt_sa_med_cl_hemodialysis"]], th[["cov_filt_sa_large_cl_hemodialysis"]]) / plasma_flow
 ) |>
   dplyr::mutate(dplyr::across(where(is.numeric), \(x) signif(x, 3))) |>
   dplyr::mutate(`Cpost / Cpre` = signif(1 - `Extraction ratio`, 3)) |>

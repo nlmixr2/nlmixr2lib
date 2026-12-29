@@ -18,7 +18,7 @@ Li_2021_vancomycin_all <- function() {
       units = "umol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Li 2021 Table 2 (Model 3 group): median 18.95 umol/L (range 8-147). Enters CL as exp(e_creat_cl * CREAT / 19) (Table 7 header equation 'e**[theta5*SCR/19]'). This form is NOT centred: at CREAT = 19 umol/L the factor is exp(-0.377) = 0.686, not 1.",
+      notes = "Li 2021 Table 2 (Model 3 group): median 18.95 umol/L (range 8-147). Enters CL as exp(cov_creat_cl * CREAT / 19) (Table 7 header equation 'e**[theta5*SCR/19]'). This form is NOT centred: at CREAT = 19 umol/L the factor is exp(-0.377) = 0.686, not 1.",
       source_name = "SCR"
     )
   )
@@ -52,9 +52,9 @@ Li_2021_vancomycin_all <- function() {
     lcl <- log(0.707); label("CL coefficient theta1 at WT = 3.45 kg before the creatinine factor (L/h)") # Li 2021 Table 7: theta1 = 0.707 (RSE 7.1%)
     lvc <- log(3.39); label("Typical V at WT = 3.45 kg (L)") # Li 2021 Table 7: theta2 = 3.39 (RSE 7%)
 
-    e_wt_cl <- 1.23; label("Power exponent of WT/3.45 on CL (unitless)") # Li 2021 Table 7: theta3 = 1.23 (RSE 5.3%)
-    e_wt_vc <- 1.29; label("Power exponent of WT/3.45 on V (unitless)") # Li 2021 Table 7: theta4 = 1.29 (RSE 8.1%)
-    e_creat_cl <- -0.377; label("Exponential coefficient of CREAT/19 on CL (unitless)") # Li 2021 Table 7: theta5 = -0.377 (RSE 13%)
+    cov_wt_cl <- 1.23; label("Power exponent of WT/3.45 on CL (unitless)") # Li 2021 Table 7: theta3 = 1.23 (RSE 5.3%)
+    cov_wt_vc <- 1.29; label("Power exponent of WT/3.45 on V (unitless)") # Li 2021 Table 7: theta4 = 1.29 (RSE 8.1%)
+    cov_creat_cl <- -0.377; label("Exponential coefficient of CREAT/19 on CL (unitless)") # Li 2021 Table 7: theta5 = -0.377 (RSE 13%)
 
     # IIV on CL. Table 7 'BSV_CL' = 0.311 is read as the SD of eta (omega), so
     # the variance is 0.311^2 = 0.096721. See the vignette for why the
@@ -65,8 +65,8 @@ Li_2021_vancomycin_all <- function() {
     propSd <- 0.335; label("Proportional residual error (fraction)") # Li 2021 Table 7: PROP_RV = 0.335 (RSE 11.1%)
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 3.45)^e_wt_cl * exp(e_creat_cl * CREAT / 19)
-    vc <- exp(lvc) * (WT / 3.45)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 3.45)^cov_wt_cl * exp(cov_creat_cl * CREAT / 19)
+    vc <- exp(lvc) * (WT / 3.45)^cov_wt_vc
 
     kel <- cl / vc
 

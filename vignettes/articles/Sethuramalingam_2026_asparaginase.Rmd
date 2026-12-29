@@ -74,8 +74,8 @@ metadata.
 | `lka` (ka, 1/h) | log(0.054) | log(0.020) | Table 3, final `ka_pop` |
 | `lvc` (V, L) | log(5.43) | log(1.31) | Table 3, final `V_pop` |
 | `lcl` (CL, L/h) | log(0.32) | log(0.004) | Table 3, final `Cl_pop` |
-| `e_bsa_vc` | 1.86 | 2.03 | Table 3, final `beta_V_logtBSA` |
-| `e_bsa_cl` | 0.14 | 1.40 | Table 3, final `beta_Cl_logtBSA` |
+| `cov_bsa_vc` | 1.86 | 2.03 | Table 3, final `beta_V_logtBSA` |
+| `cov_bsa_cl` | 0.14 | 1.40 | Table 3, final `beta_Cl_logtBSA` |
 | BSA centring value (m^2) | 0.80 | 0.64 | Table 1 arm median (see Assumptions) |
 | `etalka` variance | 0.15^2 | 0.41^2 | Table 3, final `omega_ka` (SD) |
 | `etalvc` variance | 1.13^2 | 0.42^2 | Table 3, final `omega_V` (SD) |
@@ -88,8 +88,8 @@ The individual parameters are
 
 ```
 ka = exp(lka + etalka)
-V  = exp(lvc + etalvc + e_bsa_vc * log(BSA / BSA_ref))
-CL = exp(lcl + etalcl + e_bsa_cl * log(BSA / BSA_ref))
+V  = exp(lvc + etalvc + cov_bsa_vc * log(BSA / BSA_ref))
+CL = exp(lcl + etalcl + cov_bsa_cl * log(BSA / BSA_ref))
 Cc = central / V          (IU / L = IU/L of asparaginase activity)
 ```
 

@@ -99,10 +99,10 @@ Agerso_2004_desmopressin <- function() {
     # reports the relationship as a percentage change per 1 mL/min change
     # in CRCL evaluated at the population median CRCL = 60 mL/min.
     # Encoded here as a linear multiplicative model:
-    #   CL_r  = CL_r_ref  * (1 + e_crcl_cl_renal  * (CRCL - 60))
-    #   CL_nr = CL_nr_ref * (1 + e_crcl_cl_nonren * (CRCL - 60))
-    e_crcl_cl_renal  <- 0.0174;   label("CRCL effect on CL_r (1/(mL/min))")   # Table 1: 1.74% per 1 mL/min (RSE 2%)
-    e_crcl_cl_nonrenal <- 0.00933;  label("CRCL effect on CL_nr (1/(mL/min))")  # Table 1: 0.933% per 1 mL/min (RSE 12%)
+    #   CL_r  = CL_r_ref  * (1 + cov_crcl_cl_renal  * (CRCL - 60))
+    #   CL_nr = CL_nr_ref * (1 + cov_crcl_cl_nonren * (CRCL - 60))
+    cov_crcl_cl_renal  <- 0.0174;   label("CRCL effect on CL_r (1/(mL/min))")   # Table 1: 1.74% per 1 mL/min (RSE 2%)
+    cov_crcl_cl_nonrenal <- 0.00933;  label("CRCL effect on CL_nr (1/(mL/min))")  # Table 1: 0.933% per 1 mL/min (RSE 12%)
 
     # --- IIV (log-normal). omega^2 = log(CV^2 + 1).
     # CL_r has a separate, uncorrelated eta (CV 24%, RSE 58%).
@@ -128,8 +128,8 @@ Agerso_2004_desmopressin <- function() {
     # components via a linear (1 + e * (CRCL - 60)) multiplier; the
     # remaining structural parameters are unaffected (the paper found no
     # other significant covariates).
-    crcl_effect_renal  <- 1 + e_crcl_cl_renal  * (CRCL - 60)
-    crcl_effect_nonren <- 1 + e_crcl_cl_nonrenal * (CRCL - 60)
+    crcl_effect_renal  <- 1 + cov_crcl_cl_renal  * (CRCL - 60)
+    crcl_effect_nonren <- 1 + cov_crcl_cl_nonrenal * (CRCL - 60)
 
     cl_renal  <- exp(lcl_renal  + etalcl_renal)  * crcl_effect_renal
     cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * crcl_effect_nonren

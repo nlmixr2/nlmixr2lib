@@ -115,7 +115,7 @@ VarelaGonzalezAller_2025_fludarabine <- function() {
         "clearance intercept by level: theta_CART=1 = 4.4 L/h (RSE 1.2%),",
         "theta_CART=2 = 3.9 L/h (RSE 0.9%). Re-expressed here as an axi-cel",
         "referenced binary indicator with a multiplicative power-form factor",
-        "e_tisacel_cl_nonren = 3.9/4.4 = 0.8864, which reproduces both",
+        "cov_tisacel_cl_nonren = 3.9/4.4 = 0.8864, which reproduces both",
         "printed thetas exactly. IMPORTANT semantic caveat: the CAR T-cell",
         "product is infused on day 0, whereas fludarabine is given on days -5",
         "to -3 and the entire PK sampling window closes 30 min before the",
@@ -360,13 +360,13 @@ VarelaGonzalezAller_2025_fludarabine <- function() {
     # estimate row and no RSE, and Methods 2.3.2 explored 'power relationships
     # with both estimated and fixed allometric [26] exponents' (ref 26 =
     # Anderson & Holford 2009, the theory-based 0.75 / 1 pair).
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent of body weight on all clearance arms (unitless)") # Table 2 footnote 'f(WGT) = (WGT/70)^3/4'
-    e_wt_vc_vp <- fixed(1.0);  label("Allometric exponent of body weight on all volumes (unitless)")        # Table 2 footnote 'g(WGT) = WGT/70'
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent of body weight on all clearance arms (unitless)") # Table 2 footnote 'f(WGT) = (WGT/70)^3/4'
+    cov_wt_vc_vp <- fixed(1.0);  label("Allometric exponent of body weight on all volumes (unitless)")        # Table 2 footnote 'g(WGT) = WGT/70'
 
     # CAR T-cell product effect on the non-renal clearance arm, re-expressed
     # from the paper's two-level categorical intercept onto an axi-cel
     # reference: 3.9 / 4.4 = 0.886364, so 4.4 x 0.886364 = 3.9 exactly.
-    e_tisacel_cl_nonrenal <- 3.9 / 4.4; label("Tisagenlecleucel multiplicative factor on the non-renal clearance arm; power-form base (unitless)") # Table 2 row 'CL': theta_CART=2 = 3.9 (RSE 0.9%) relative to theta_CART=1 = 4.4
+    cov_tisacel_cl_nonrenal <- 3.9 / 4.4; label("Tisagenlecleucel multiplicative factor on the non-renal clearance arm; power-form base (unitless)") # Table 2 row 'CL': theta_CART=2 = 3.9 (RSE 0.9%) relative to theta_CART=1 = 4.4
 
     # Inter-individual variability. Table 2 reports IIV as %CV and the note
     # printed above Table 2 gives the transform explicitly: 'Interindividual
@@ -410,17 +410,17 @@ VarelaGonzalezAller_2025_fludarabine <- function() {
     # same fixed allometric weight exponent, exactly as printed above Table 2:
     # CL = [CL_non-renal + CL_renal] x f(WGT). The correlated log-normal BSV
     # multiplies the combined total, matching the single CL row in Table 2.
-    cl_nonrenal <- exp(lcl_nonrenal) * e_tisacel_cl_nonrenal^CONMED_TISACEL
+    cl_nonrenal <- exp(lcl_nonrenal) * cov_tisacel_cl_nonrenal^CONMED_TISACEL
     cl_renal  <- exp(lcl_renal)  * (CRCL / 96)
-    cl        <- (cl_nonrenal + cl_renal) * (WT / 70)^e_wt_cl_q * exp(etalcl)
+    cl        <- (cl_nonrenal + cl_renal) * (WT / 70)^cov_wt_cl_q * exp(etalcl)
 
     # Distribution clearances and volumes. Volumes scale with g(WGT) = WGT/70;
     # distribution clearances with f(WGT) = (WGT/70)^(3/4).
-    q   <- exp(lq)   * (WT / 70)^e_wt_cl_q
-    q2  <- exp(lq2)  * (WT / 70)^e_wt_cl_q
-    vc  <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp  <- exp(lvp)  * (WT / 70)^e_wt_vc_vp
-    vp2 <- exp(lvp2) * (WT / 70)^e_wt_vc_vp
+    q   <- exp(lq)   * (WT / 70)^cov_wt_cl_q
+    q2  <- exp(lq2)  * (WT / 70)^cov_wt_cl_q
+    vc  <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp  <- exp(lvp)  * (WT / 70)^cov_wt_vc_vp
+    vp2 <- exp(lvp2) * (WT / 70)^cov_wt_vc_vp
 
     # Micro-rate constants for the three-compartment mammillary form.
     kel <- cl / vc

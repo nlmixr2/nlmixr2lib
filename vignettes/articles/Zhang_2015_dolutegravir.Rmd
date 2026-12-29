@@ -57,14 +57,14 @@ Per-parameter origin (also recorded as in-file comments next to each
 | `lvc`                                             | `log(17.4)`      | Zhang 2015 Table 3: V/F = 17.4 L (95% CI 16.5-18.3) |
 | `ltlag`                                           | `log(0.263)`     | Zhang 2015 Table 3: ALAG = 0.263 h (95% CI 0.0942-0.432) |
 | `lfdepot`                                         | `fixed(log(1))`  | Reference-F anchor at the 25 / 50 mg dose in males (structural, not paper-reported) |
-| `e_wt_cl`                                         | 0.438            | Zhang 2015 Table 3 footnote: CL/F ~ WT power exponent (95% CI 0.293-0.583) |
-| `e_wt_vc`                                         | 0.768            | Zhang 2015 Table 3 footnote: V/F ~ WT power exponent (95% CI 0.605-0.931) |
-| `e_age_cl`                                        | 0.193            | Zhang 2015 Table 3 footnote: CL ~ AGE power exponent (95% CI 0.103-0.283) |
-| `e_tbili_cl`                                      | -0.211           | Zhang 2015 Table 3 footnote: CL ~ BILIRUBIN power exponent (95% CI -0.269 to -0.153) |
-| `e_smoke_cl`                                      | `log(1.16)`      | Zhang 2015 Table 3 footnote: CL ~ SMOKING = 1.16 (95% CI 1.10-1.22) |
-| `e_ing111521_cl`                                  | `log(1.35)`      | Zhang 2015 Table 3 footnote: CL/F ~ proof-of-concept = 1.35 (95% CI 1.22-1.48) |
-| `e_sexf_fdepot`                                   | `log(1.21)`      | Zhang 2015 Table 3 footnote: F ~ GENDER = 1.21 (95% CI 1.13-1.29) |
-| `e_dose_10mg_fdepot`                              | `log(1.24)`      | Zhang 2015 Table 3 footnote: F ~ 10 mg = 1.24 (95% CI 1.17-1.31) |
+| `cov_wt_cl`                                         | 0.438            | Zhang 2015 Table 3 footnote: CL/F ~ WT power exponent (95% CI 0.293-0.583) |
+| `cov_wt_vc`                                         | 0.768            | Zhang 2015 Table 3 footnote: V/F ~ WT power exponent (95% CI 0.605-0.931) |
+| `cov_age_cl`                                        | 0.193            | Zhang 2015 Table 3 footnote: CL ~ AGE power exponent (95% CI 0.103-0.283) |
+| `cov_tbili_cl`                                      | -0.211           | Zhang 2015 Table 3 footnote: CL ~ BILIRUBIN power exponent (95% CI -0.269 to -0.153) |
+| `cov_smoke_cl`                                      | `log(1.16)`      | Zhang 2015 Table 3 footnote: CL ~ SMOKING = 1.16 (95% CI 1.10-1.22) |
+| `cov_ing111521_cl`                                  | `log(1.35)`      | Zhang 2015 Table 3 footnote: CL/F ~ proof-of-concept = 1.35 (95% CI 1.22-1.48) |
+| `cov_sexf_fdepot`                                   | `log(1.21)`      | Zhang 2015 Table 3 footnote: F ~ GENDER = 1.21 (95% CI 1.13-1.29) |
+| `cov_dose_10mg_fdepot`                              | `log(1.24)`      | Zhang 2015 Table 3 footnote: F ~ 10 mg = 1.24 (95% CI 1.17-1.31) |
 | `etalcl`                                          | 0.0551           | Zhang 2015 Table 3: omega^2_CL = 0.0551 (95% CI 0.0451-0.0651; 23.5% CV) |
 | `etalvc`                                          | 0.0188           | Zhang 2015 Table 3: omega^2_V = 0.0188 (95% CI 0.00794-0.0297; 13.7% CV) |
 | `etalka`                                          | 0.224            | Zhang 2015 Table 3: omega^2_ka = 0.224 (95% CI 0.0535-0.395; 50.1% CV) |

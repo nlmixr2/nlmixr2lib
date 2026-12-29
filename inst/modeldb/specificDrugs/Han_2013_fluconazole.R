@@ -101,13 +101,13 @@ Han_2013_fluconazole <- function() {
     lvc              <- log(50.3);  label("V proportionality at WT = 65 kg, no edema, >=30 days postburn (L)")         # Han 2013 Table 3: theta5 = 50.3 L per (WT/65) (RSE 6.8%; bootstrap mean 50.6, 95% CI 43.9-59.0)
 
     # Covariate effects on the non-RRT CL arm (additive, L/h).
-    e_crcl_cl            <- 0.557;  label("CL slope per (CLCR/120) on non-RRT arm (L/h)")                              # Han 2013 Table 3: theta4 = 0.557 L/h per unit (CLCR/120) (RSE 28.9%; bootstrap mean 0.593, 95% CI 0.180-0.993)
-    e_dis_burn_recent_cl <- 0.504;  label("CL shift if within 30 postburn days (L/h)")                                 # Han 2013 Table 3: theta7 = 0.504 L/h (RSE 36.3%; bootstrap mean 0.580, 95% CI 0.293-0.946)
-    e_dis_sepsis_cl      <- -0.369; label("CL shift if sepsis (L/h)")                                                  # Han 2013 Table 3: theta9 = -0.369 L/h (RSE 45.0%; bootstrap mean -0.390, 95% CI -0.0649 to -0.730)
+    cov_crcl_cl            <- 0.557;  label("CL slope per (CLCR/120) on non-RRT arm (L/h)")                              # Han 2013 Table 3: theta4 = 0.557 L/h per unit (CLCR/120) (RSE 28.9%; bootstrap mean 0.593, 95% CI 0.180-0.993)
+    cov_dis_burn_recent_cl <- 0.504;  label("CL shift if within 30 postburn days (L/h)")                                 # Han 2013 Table 3: theta7 = 0.504 L/h (RSE 36.3%; bootstrap mean 0.580, 95% CI 0.293-0.946)
+    cov_dis_sepsis_cl      <- -0.369; label("CL shift if sepsis (L/h)")                                                  # Han 2013 Table 3: theta9 = -0.369 L/h (RSE 45.0%; bootstrap mean -0.390, 95% CI -0.0649 to -0.730)
 
     # Covariate effects on the V model (additive, L).
-    e_dis_edema_vc       <- 13.6;   label("V shift if clinical edema (L)")                                             # Han 2013 Table 3: theta6 = 13.6 L (RSE 33.3%; bootstrap mean 13.5, 95% CI 5.35-22.6)
-    e_dis_burn_recent_vc <- 9.61;   label("V shift if within 30 postburn days (L)")                                    # Han 2013 Table 3: theta8 = 9.61 L (RSE 43.1%; bootstrap mean 9.44, 95% CI 0.37-17.7)
+    cov_dis_edema_vc       <- 13.6;   label("V shift if clinical edema (L)")                                             # Han 2013 Table 3: theta6 = 13.6 L (RSE 33.3%; bootstrap mean 13.5, 95% CI 5.35-22.6)
+    cov_dis_burn_recent_vc <- 9.61;   label("V shift if within 30 postburn days (L)")                                    # Han 2013 Table 3: theta8 = 9.61 L (RSE 43.1%; bootstrap mean 9.44, 95% CI 0.37-17.7)
 
     # Between-subject variability (Han 2013 Table 3 "Random effects (estimates, %CV)").
     # omega^2 on the internal log-normal scale is log((CV/100)^2 + 1).
@@ -134,9 +134,9 @@ Han_2013_fluconazole <- function() {
     # the RRT arm. Each arm carries its own multiplicative log-normal IIV (etalcl
     # on non-RRT, etalcl_rrt on RRT) per Han 2013 Table 3.
     cl_norrt <- (exp(lcl) +
-                   e_crcl_cl            * (CRCL / 120) +
-                   e_dis_burn_recent_cl * DIS_BURN_RECENT +
-                   e_dis_sepsis_cl      * DIS_SEPSIS) * exp(etalcl)
+                   cov_crcl_cl            * (CRCL / 120) +
+                   cov_dis_burn_recent_cl * DIS_BURN_RECENT +
+                   cov_dis_sepsis_cl      * DIS_SEPSIS) * exp(etalcl)
     cl_rrt   <- exp(lcl_rrt) * exp(etalcl_rrt)
     cl       <- (1 - RRT_CRRT_STATUS) * cl_norrt + RRT_CRRT_STATUS * cl_rrt
 
@@ -144,8 +144,8 @@ Han_2013_fluconazole <- function() {
     # Table 3 footnote b -- not estimable in the full model). Multiplicative
     # log-normal IIV via etalvc.
     vc <- ((WT / 65) * exp(lvc) +
-             e_dis_edema_vc       * DIS_EDEMA +
-             e_dis_burn_recent_vc * DIS_BURN_RECENT) * exp(etalvc)
+             cov_dis_edema_vc       * DIS_EDEMA +
+             cov_dis_burn_recent_vc * DIS_BURN_RECENT) * exp(etalvc)
 
     kel <- cl / vc
 

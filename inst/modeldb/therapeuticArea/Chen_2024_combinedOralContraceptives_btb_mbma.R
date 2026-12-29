@@ -326,13 +326,13 @@ Chen_2024_combinedOralContraceptives_btb_mbma <- function() {
     label("Initial-phase BTB decline rate alpha at the 0.48 umol reference progestin dose (1/month)")
     # Table 2, Fixed effect parameters, "alpha" = 0.922 (RSE 35.4%;
     # bootstrap median 1.050, 95% CI 0.032-1.813). Eq. 5 carries the
-    # molar-progestin-dose power term; see e_dose_progestin_umol_alpha.
+    # molar-progestin-dose power term; see cov_dose_progestin_umol_alpha.
 
     lb_btb <- log(0.0134)
     label("Second-phase BTB intercept B at the 30 ug reference EE dose; fraction of women, 0-1 (fraction)")
     # Table 2, Fixed effect parameters, "B" = 0.0134 (RSE 34.2%;
     # bootstrap median 0.014, 95% CI 0.006-0.021). Eq. 6 carries the
-    # EE-dose power term; see e_dose_ee_ug_b.
+    # EE-dose power term; see cov_dose_ee_ug_b.
 
     lbeta_btb <- log(0.0524)
     label("Second-phase BTB decline rate beta (1/month)")
@@ -351,12 +351,12 @@ Chen_2024_combinedOralContraceptives_btb_mbma <- function() {
     # typical value of alpha at 0.922 * 0.576 = 0.531 rather than the
     # 0.922 Table 2 reports at the reference dose.
 
-    e_dose_ee_ug_b <- -2.45
+    cov_dose_ee_ug_b <- -2.45
     label("Power exponent of (DOSE_EE_UG / 30) on the second-phase intercept B (unitless)")
     # Table 2, Fixed effect parameters, "EE dose on B" = -2.45 (RSE
     # 32.6%; bootstrap median -2.422, 95% CI -3.873 to -1.028).
 
-    e_dose_progestin_umol_alpha <- 0.576
+    cov_dose_progestin_umol_alpha <- 0.576
     label("Power exponent of (DOSE_PROGESTIN_UMOL / 0.48) on the initial-phase decline rate alpha (unitless)")
     # Table 2, Fixed effect parameters, "Progestin dose by MW on alpha"
     # = 0.576 (RSE 22.4%; bootstrap median 0.573, 95% CI -0.231 to
@@ -455,12 +455,12 @@ Chen_2024_combinedOralContraceptives_btb_mbma <- function() {
     # Eq. 5 - molar progestin dose as a power effect on alpha,
     # normalized to the 0.48 umol reference.
     alpha_btb <- exp(lalpha_btb + eta_isv_alpha) *
-      (DOSE_PROGESTIN_UMOL / 0.48)^e_dose_progestin_umol_alpha
+      (DOSE_PROGESTIN_UMOL / 0.48)^cov_dose_progestin_umol_alpha
 
     # Eq. 6 - EE dose as a power effect on B, normalized to the 30 ug
     # reference. The exponent is negative, so lower EE raises B.
     b_btb <- exp(lb_btb + eta_isv_b) *
-      (DOSE_EE_UG / 30)^e_dose_ee_ug_b
+      (DOSE_EE_UG / 30)^cov_dose_ee_ug_b
 
     # Eq. 7 - no covariate on beta.
     beta_btb <- exp(lbeta_btb + eta_isv_beta)

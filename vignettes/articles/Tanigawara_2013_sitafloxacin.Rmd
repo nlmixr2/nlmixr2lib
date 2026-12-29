@@ -84,18 +84,18 @@ str(mod_pk()$population, give.attr = FALSE)
 | Residual error `C = C* + epsilon` (additive) | -- | Methods, second equation |
 | `lcl`: (CL/F)/CLcr | 2.58 | Table 2 |
 | CLcr unit conversion `x 60 / 1000` | mL/min to L/h | Table 2 CL/F equation |
-| `e_dis_healthy_cl`: status on CL/F | 1.27 | Table 2; CL/F equation 'healthy volunteer' |
+| `cov_dis_healthy_cl`: status on CL/F | 1.27 | Table 2; CL/F equation 'healthy volunteer' |
 | `lvc`: V/F | 1.72 L/kg | Table 2 |
-| `e_age_ge65_vc`: age on V/F | 1.28 | Table 2; V/F equation 'age >= 65' |
+| `cov_age_ge65_vc`: age on V/F | 1.28 | Table 2; V/F equation 'age >= 65' |
 | `lka`: ka (fed) | 1.67 1/h | Table 2; ka equation '1.67 (fed)' |
-| `e_fasted_ka`: food on ka | 2.31 | Table 2; ka equation '1.67 x 2.31 (fasted)' |
+| `cov_fasted_ka`: food on ka | 2.31 | Table 2; ka equation '1.67 x 2.31 (fasted)' |
 | omega^2 CL/F, V/F, covariance | 0.0757, 0.087, 0.0522 | Table 2 |
 | omega^2 ka | 4.57 | Table 2 |
 | `addSd` | sqrt(0.00923) = 0.0961 mg/L | Table 2 sigma^2 |
 | `fu` (both PD models) | 0.388 | Methods, 'PK exposure values' |
 | Logistic form `1 / (1 + exp(-b0 - b1 x index))`, fAUC0-24/MIC per 10 units | -- | Figure 3 '[Model]' |
-| `e_faucmic_eradication` | log(1.48) | Figure 3 table, odds ratio 1.48 |
-| `e_fcmaxmic_eradication` | log(1.77) | Figure 3 table, odds ratio 1.77 |
+| `cov_faucmic_eradication` | log(1.48) | Figure 3 table, odds ratio 1.48 |
+| `cov_fcmaxmic_eradication` | log(1.77) | Figure 3 table, odds ratio 1.77 |
 | `logit_ref` (fAUC0-24/MIC model) | -1.05 | Not printed; digitised from Figure 3 (below) |
 | `logit_ref` (fCmax/MIC model) | -0.84 | Not printed; digitised from Figure 3 (below) |
 

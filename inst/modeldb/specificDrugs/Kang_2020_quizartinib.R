@@ -213,29 +213,29 @@ Kang_2020_quizartinib <- function() {
     label("Quizartinib relative bioavailability F1, healthy volunteer reference (unitless)") # eq 2: F1 = 1 * (1 - flagPATIENT) + ...; reference level fixed at 1 (no IV data)
 
     # Quizartinib covariate effects
-    e_dis_aml_fdepot <- 0.599
+    cov_dis_aml_fdepot <- 0.599
     label("Quizartinib relative F1 for AML patients vs healthy volunteers (unitless)") # Table 3 'F1 (relative F1 for patients)' = 0.599, RSE 3.26%; eq 2
-    e_cyp3a4_inh_strong_fdepot <- 0.136
+    cov_cyp3a4_inh_strong_fdepot <- 0.136
     label("Fractional change in quizartinib F1 with strong CYP3A inhibitors (unitless)") # Table 3: 0.136, RSE 14.6%; eq 2
     lfdepot_ac220019 <- log(0.913)
     label("Quizartinib relative F1 in study AC220-019, fasted (unitless)") # Table 3 'F1 (relative F1 for study 019 [fasted])' = 0.913, RSE 1.86%; eq 3
-    e_fed_fdepot <- 0.0509
+    cov_fed_fdepot <- 0.0509
     label("Fractional change in study AC220-019 F1 when fed (unitless)") # Table 3: 0.0509, RSE 52.0%; eq 3
-    e_fed_ka <- -0.512
+    cov_fed_ka <- -0.512
     label("Fractional change in healthy-volunteer ka when fed (unitless)") # Table 3: -0.512, RSE 8.75%; eq 1
-    e_dis_aml_cl <- 0.0820
+    cov_dis_aml_cl <- 0.0820
     label("Fractional change in quizartinib CL for AML patients (unitless)") # Table 3: 0.0820, RSE 29.1%; eq 4 prints 0.082
-    e_cyp3a4_inh_strong_cl <- -0.441
+    cov_cyp3a4_inh_strong_cl <- -0.441
     label("Fractional change in quizartinib CL with strong CYP3A inhibitors (unitless)") # Table 3: -0.441, RSE 3.86%; eq 4
-    e_alb_vc <- -0.725
+    cov_alb_vc <- -0.725
     label("Power exponent of (ALB/4.1 g/dL) on quizartinib Vc (unitless)") # Table 3: -0.725, RSE 12.6%; eq 5
-    e_bsa_vc <- 1.46
+    cov_bsa_vc <- 1.46
     label("Power exponent of (BSA/1.9 m^2) on quizartinib Vc (unitless)") # Table 3: 1.46, RSE 7.16%; eq 5
-    e_bsa_q <- 0.970
+    cov_bsa_q <- 0.970
     label("Power exponent of (BSA/1.9 m^2) on quizartinib Q1 (unitless)") # Table 3: 0.970, RSE 23.3%; eq 7
-    e_bsa_vp <- 1.50
+    cov_bsa_vp <- 1.50
     label("Power exponent of (BSA/1.9 m^2) on quizartinib Vp1 (unitless)") # Table 3: 1.50, RSE 10.9%; eq 6
-    e_age_vp <- 0.453
+    cov_age_vp <- 0.453
     label("Power exponent of (AGE/44 years) on quizartinib Vp1 (unitless)") # Table 3: 0.453, RSE 10.7%; eq 6
 
     # ------------------------------------------------------------------
@@ -252,13 +252,13 @@ Kang_2020_quizartinib <- function() {
     fmet <- fixed(0.5)
     label("Fraction of quizartinib clearance converted to AC886 fMET (unitless)") # Table 4: 0.500 FIXED; Results: geometric mean AC886/quizartinib AUC ratio in study 2689-CL-2004
 
-    e_bsa_cl_ac886 <- 1.60
+    cov_bsa_cl_ac886 <- 1.60
     label("Power exponent of (BSA/1.9 m^2) on AC886 CL (unitless)") # Table 4: 1.60, RSE 12.5%; eq 9
-    e_race_black_cl_ac886 <- 0.586
+    cov_race_black_cl_ac886 <- 0.586
     label("Fractional change in AC886 CL for Black or African American race (unitless)") # Table 4: 0.586, RSE 14.1%; eq 9
-    e_cyp3a4_inh_strong_cl_ac886 <- 0.106
+    cov_cyp3a4_inh_strong_cl_ac886 <- 0.106
     label("Fractional change in AC886 CL with strong CYP3A inhibitors (unitless)") # Table 4: 0.106, RSE 27.7%; eq 9
-    e_cyp3a4_inh_strong_vc_ac886 <- 1.92
+    cov_cyp3a4_inh_strong_vc_ac886 <- 1.92
     label("Fractional change in AC886 Vc with strong CYP3A inhibitors (unitless)") # Table 4: 1.92, RSE 19.3%; eq 8
 
     # ------------------------------------------------------------------
@@ -333,23 +333,23 @@ Kang_2020_quizartinib <- function() {
     # QUIZARTINIB individual parameters -- eqs 1-7
     # ------------------------------------------------------------------
     # eq 1: ka = 0.874 * (1 - PAT) * (1 + FED * -0.512) + 1.68 * PAT
-    ka <- (exp(lka) * (1 - DIS_AML) * (1 + e_fed_ka * FED) + exp(lka_aml) * DIS_AML) * exp(etalka)
+    ka <- (exp(lka) * (1 - DIS_AML) * (1 + cov_fed_ka * FED) + exp(lka_aml) * DIS_AML) * exp(etalka)
 
     # eq 4: both fractional changes sit inside one additive bracket
     cl <- exp(lcl + etalcl + iov_cl) *
-      (1 + e_dis_aml_cl * DIS_AML + e_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG)
-    vc <- exp(lvc + etalvc + iov_vc) * (alb_gdl / ref_alb)^e_alb_vc * (BSA / ref_bsa)^e_bsa_vc
-    vp <- exp(lvp + etalvp) * (BSA / ref_bsa)^e_bsa_vp * (AGE / ref_age)^e_age_vp
-    q <- exp(lq + etalq) * (BSA / ref_bsa)^e_bsa_q
+      (1 + cov_dis_aml_cl * DIS_AML + cov_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG)
+    vc <- exp(lvc + etalvc + iov_vc) * (alb_gdl / ref_alb)^cov_alb_vc * (BSA / ref_bsa)^cov_bsa_vc
+    vp <- exp(lvp + etalvp) * (BSA / ref_bsa)^cov_bsa_vp * (AGE / ref_age)^cov_age_vp
+    q <- exp(lq + etalq) * (BSA / ref_bsa)^cov_bsa_q
     q2 <- exp(lq2)
     vp2 <- exp(lvp2)
     d1 <- exp(ld1 + etald1)
     tlag <- exp(ltlag + etaltlag)
 
     # eqs 2 and 3: study AC220-019 has its own F1 in place of eq 2
-    f_main <- exp(lfdepot) * ((1 - DIS_AML) + e_dis_aml_fdepot * DIS_AML) *
-      (1 + e_cyp3a4_inh_strong_fdepot * CONMED_CYP3A4_INH_STRONG)
-    f_ac220019 <- exp(lfdepot_ac220019) * (1 + e_fed_fdepot * FED)
+    f_main <- exp(lfdepot) * ((1 - DIS_AML) + cov_dis_aml_fdepot * DIS_AML) *
+      (1 + cov_cyp3a4_inh_strong_fdepot * CONMED_CYP3A4_INH_STRONG)
+    f_ac220019 <- exp(lfdepot_ac220019) * (1 + cov_fed_fdepot * FED)
     fdepot <- (f_main * (1 - STUDY_AC220019) + f_ac220019 * STUDY_AC220019) *
       exp(etalfdepot + iov_fdepot)
 
@@ -357,9 +357,9 @@ Kang_2020_quizartinib <- function() {
     # AC886 individual parameters -- eqs 8 and 9
     # ------------------------------------------------------------------
     iiv_cl_ac886 <- DIS_AML * etalcl_ac886_aml + (1 - DIS_AML) * etalcl_ac886_nonaml
-    cl_ac886 <- exp(lcl_ac886 + iiv_cl_ac886) * (BSA / ref_bsa)^e_bsa_cl_ac886 *
-      (1 + e_race_black_cl_ac886 * RACE_BLACK + e_cyp3a4_inh_strong_cl_ac886 * CONMED_CYP3A4_INH_STRONG)
-    vc_ac886 <- exp(lvc_ac886 + etalvc_ac886) * (1 + e_cyp3a4_inh_strong_vc_ac886 * CONMED_CYP3A4_INH_STRONG)
+    cl_ac886 <- exp(lcl_ac886 + iiv_cl_ac886) * (BSA / ref_bsa)^cov_bsa_cl_ac886 *
+      (1 + cov_race_black_cl_ac886 * RACE_BLACK + cov_cyp3a4_inh_strong_cl_ac886 * CONMED_CYP3A4_INH_STRONG)
+    vc_ac886 <- exp(lvc_ac886 + etalvc_ac886) * (1 + cov_cyp3a4_inh_strong_vc_ac886 * CONMED_CYP3A4_INH_STRONG)
     vp_ac886 <- exp(lvp_ac886)
     q_ac886 <- exp(lq_ac886)
 

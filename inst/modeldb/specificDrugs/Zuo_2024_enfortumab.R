@@ -185,17 +185,17 @@ Zuo_2024_enfortumab <- function() {
     lq2 <- log(0.0397); label("ADC intercompartmental clearance to the second peripheral compartment Q3 (L/h)") # Table 1 final: Q3 = 0.0397 L/h (RSE 2.6%)
     lvp2 <- log(3.42); label("ADC second peripheral volume V3 (L)") # Table 1 final: V3 = 3.42 L (RSE 2.9%)
 
-    e_wt_cl <- 0.572; label("Power exponent of body weight on CLA, Q2 and Q3 (unitless)") # Table 1 final: Weight ~ CLA, Q2, Q3 = 0.572 (RSE 9.0%)
-    e_wt_vc <- 0.607; label("Power exponent of body weight on V1, V2 and V3 (unitless)") # Table 1 final: Weight ~ V1, V2, V3 = 0.607 (RSE 8.0%)
-    e_age_cl <- -0.325; label("Power exponent of age on CLA (unitless)") # Table 1 final: Age ~ CLA = -0.325 (RSE 17%)
-    e_alb_cl <- -0.507; label("Power exponent of albumin on CLA (unitless)") # Table 1 final: Albumin ~ CLA = -0.507 (RSE 16%)
-    e_form_processa_cl <- -0.110; label("Proportional change in CLA for manufacturing process A (unitless)") # Table 1 final: Manufacturer process (A) ~ CLA = -0.110 (RSE 14%)
-    e_sexf_cl <- -0.138; label("Proportional change in CLA for female sex (unitless)") # Table 1 final: Sex (female) ~ CLA = -0.138 (RSE 14%)
-    e_tumsz_cl <- 0.0555; label("Power exponent of baseline tumour SOD on CLA (unitless)") # Table 1 final: SOD ~ CLA = 0.0555 (RSE 22%)
-    e_hgb_vc <- -0.380; label("Power exponent of hemoglobin on V1 (unitless)") # Table 1 final: Hemoglobin ~ V1 = -0.380 (RSE 17%)
-    e_sexf_vc <- -0.148; label("Proportional change in V1 for female sex (unitless)") # Table 1 final: Sex (female) ~ V1 = -0.148 (RSE 14%)
-    e_assay_intertek_vp2 <- -0.355; label("Proportional change in V3 for the Intertek analytical laboratory (unitless)") # Table 1 final: Analytic laboratory (Intertek) ~ V3 = -0.355 (RSE 7.8%)
-    e_sexf_vp2 <- -0.139; label("Proportional change in V3 for female sex (unitless)") # Table 1 final: Sex (female) ~ V3 = -0.139 (RSE 28%)
+    cov_wt_cl <- 0.572; label("Power exponent of body weight on CLA, Q2 and Q3 (unitless)") # Table 1 final: Weight ~ CLA, Q2, Q3 = 0.572 (RSE 9.0%)
+    cov_wt_vc <- 0.607; label("Power exponent of body weight on V1, V2 and V3 (unitless)") # Table 1 final: Weight ~ V1, V2, V3 = 0.607 (RSE 8.0%)
+    cov_age_cl <- -0.325; label("Power exponent of age on CLA (unitless)") # Table 1 final: Age ~ CLA = -0.325 (RSE 17%)
+    cov_alb_cl <- -0.507; label("Power exponent of albumin on CLA (unitless)") # Table 1 final: Albumin ~ CLA = -0.507 (RSE 16%)
+    cov_form_processa_cl <- -0.110; label("Proportional change in CLA for manufacturing process A (unitless)") # Table 1 final: Manufacturer process (A) ~ CLA = -0.110 (RSE 14%)
+    cov_sexf_cl <- -0.138; label("Proportional change in CLA for female sex (unitless)") # Table 1 final: Sex (female) ~ CLA = -0.138 (RSE 14%)
+    cov_tumsz_cl <- 0.0555; label("Power exponent of baseline tumour SOD on CLA (unitless)") # Table 1 final: SOD ~ CLA = 0.0555 (RSE 22%)
+    cov_hgb_vc <- -0.380; label("Power exponent of hemoglobin on V1 (unitless)") # Table 1 final: Hemoglobin ~ V1 = -0.380 (RSE 17%)
+    cov_sexf_vc <- -0.148; label("Proportional change in V1 for female sex (unitless)") # Table 1 final: Sex (female) ~ V1 = -0.148 (RSE 14%)
+    cov_assay_intertek_vp2 <- -0.355; label("Proportional change in V3 for the Intertek analytical laboratory (unitless)") # Table 1 final: Analytic laboratory (Intertek) ~ V3 = -0.355 (RSE 7.8%)
+    cov_sexf_vp2 <- -0.139; label("Proportional change in V3 for female sex (unitless)") # Table 1 final: Sex (female) ~ V3 = -0.139 (RSE 28%)
 
     # Free MMAE, Zuo 2024 Table 2, final model.
     lcl_mmae <- log(2.1); label("MMAE clearance CLM (L/h)") # Table 2 final: CLM = 2.1 L/h (RSE 3.2%)
@@ -211,21 +211,21 @@ Zuo_2024_enfortumab <- function() {
     mw <- fixed(146664.1); label("Enfortumab vedotin molecular weight (Da)") # Choules 2024 Table 1: 146,664.1 Da (not in Zuo 2024)
     mw_mmae <- fixed(717.98); label("MMAE molecular weight (Da)") # Choules 2024 Table 2: 717.98 Da (not in Zuo 2024)
 
-    e_wt_cl_mmae <- fixed(0.75); label("Allometric exponent of body weight on CLM and QM (unitless)") # Table 2: Weight ~ CLM, QM = 0.75 fixed
-    e_wt_vc_mmae <- fixed(1); label("Allometric exponent of body weight on VM and VMP (unitless)") # Table 2: Weight ~ VM, VMP = 1 fixed
-    e_alb_cl_mmae <- 1.42; label("Power exponent of albumin on CLM (unitless)") # Table 2 final: Albumin ~ CLM = 1.42 (RSE 13%)
-    e_ecog0_cl_mmae <- 0.218; label("Proportional change in CLM for ECOG PS 0 (unitless)") # Table 2 final: ECOG PS 0 ~ CLM = 0.218 (RSE 20%)
-    e_hgb_cl_mmae <- 1.14; label("Power exponent of hemoglobin on CLM (unitless)") # Table 2 final: Hemoglobin ~ CLM = 1.14 (RSE 14%)
-    e_form_processa_cl_mmae <- 0.231; label("Proportional change in CLM for manufacturing process A (unitless)") # Table 2 final: Manufacturer process (A) ~ CLM = 0.231 (RSE 20%)
-    e_tbili_cl_mmae <- -0.233; label("Power exponent of total bilirubin on CLM (unitless)") # Table 2 final: Bilirubin ~ CLM = -0.233 (RSE 17%)
-    e_alb_vc_mmae <- 1.26; label("Power exponent of albumin on VM (unitless)") # Table 2 final: Albumin ~ VM = 1.26 (RSE 17%)
-    e_form_processa_vc_mmae <- -0.255; label("Proportional change in VM for manufacturing process A (unitless)") # Table 2 final: Manufacturer process (A) ~ VM = -0.255 (RSE 14%)
-    e_tumsz_vc_mmae <- -0.161; label("Power exponent of baseline tumour SOD on VM (unitless)") # Table 2 final: SOD ~ VM = -0.161 (RSE 22%)
-    e_alb_vp_mmae <- 1.38; label("Power exponent of albumin on VMP (unitless)") # Table 2 final: Albumin ~ VMP = 1.38 (RSE 24%)
-    e_ecog0_vp_mmae <- 0.321; label("Proportional change in VMP for ECOG PS 0 (unitless)") # Table 2 final: ECOG PS 0 ~ VMP = 0.321 (RSE 26%)
-    e_hgb_vp_mmae <- 1.61; label("Power exponent of hemoglobin on VMP (unitless)") # Table 2 final: Hemoglobin ~ VMP = 1.61 (RSE 19%)
-    e_form_processa_vp_mmae <- 1.04; label("Proportional change in VMP for manufacturing process A (unitless)") # Table 2 final: Manufacturer process (A) ~ VMP = 1.04 (RSE 10%)
-    e_sexf_vp_mmae <- 0.563; label("Proportional change in VMP for female sex (unitless)") # Table 2 final: Sex (female) ~ VMP = 0.563 (RSE 15%)
+    cov_wt_cl_mmae <- fixed(0.75); label("Allometric exponent of body weight on CLM and QM (unitless)") # Table 2: Weight ~ CLM, QM = 0.75 fixed
+    cov_wt_vc_mmae <- fixed(1); label("Allometric exponent of body weight on VM and VMP (unitless)") # Table 2: Weight ~ VM, VMP = 1 fixed
+    cov_alb_cl_mmae <- 1.42; label("Power exponent of albumin on CLM (unitless)") # Table 2 final: Albumin ~ CLM = 1.42 (RSE 13%)
+    cov_ecog0_cl_mmae <- 0.218; label("Proportional change in CLM for ECOG PS 0 (unitless)") # Table 2 final: ECOG PS 0 ~ CLM = 0.218 (RSE 20%)
+    cov_hgb_cl_mmae <- 1.14; label("Power exponent of hemoglobin on CLM (unitless)") # Table 2 final: Hemoglobin ~ CLM = 1.14 (RSE 14%)
+    cov_form_processa_cl_mmae <- 0.231; label("Proportional change in CLM for manufacturing process A (unitless)") # Table 2 final: Manufacturer process (A) ~ CLM = 0.231 (RSE 20%)
+    cov_tbili_cl_mmae <- -0.233; label("Power exponent of total bilirubin on CLM (unitless)") # Table 2 final: Bilirubin ~ CLM = -0.233 (RSE 17%)
+    cov_alb_vc_mmae <- 1.26; label("Power exponent of albumin on VM (unitless)") # Table 2 final: Albumin ~ VM = 1.26 (RSE 17%)
+    cov_form_processa_vc_mmae <- -0.255; label("Proportional change in VM for manufacturing process A (unitless)") # Table 2 final: Manufacturer process (A) ~ VM = -0.255 (RSE 14%)
+    cov_tumsz_vc_mmae <- -0.161; label("Power exponent of baseline tumour SOD on VM (unitless)") # Table 2 final: SOD ~ VM = -0.161 (RSE 22%)
+    cov_alb_vp_mmae <- 1.38; label("Power exponent of albumin on VMP (unitless)") # Table 2 final: Albumin ~ VMP = 1.38 (RSE 24%)
+    cov_ecog0_vp_mmae <- 0.321; label("Proportional change in VMP for ECOG PS 0 (unitless)") # Table 2 final: ECOG PS 0 ~ VMP = 0.321 (RSE 26%)
+    cov_hgb_vp_mmae <- 1.61; label("Power exponent of hemoglobin on VMP (unitless)") # Table 2 final: Hemoglobin ~ VMP = 1.61 (RSE 19%)
+    cov_form_processa_vp_mmae <- 1.04; label("Proportional change in VMP for manufacturing process A (unitless)") # Table 2 final: Manufacturer process (A) ~ VMP = 1.04 (RSE 10%)
+    cov_sexf_vp_mmae <- 0.563; label("Proportional change in VMP for female sex (unitless)") # Table 2 final: Sex (female) ~ VMP = 0.563 (RSE 15%)
 
     # IIV is reported as CV%; omega^2 = log(1 + CV^2). No covariances are
     # reported.
@@ -247,27 +247,27 @@ Zuo_2024_enfortumab <- function() {
     tbili_mgdl <- TBILI / 17.1 # SI umol/L -> mg/dL, the unit of the published reference
     ecog0 <- 1 - ECOG_GE1
 
-    cov_cl <- (WT / 75)^e_wt_cl * (AGE / 68)^e_age_cl * (ALB / 39)^e_alb_cl *
-      (1 + e_form_processa_cl * FORM_ENFORTUMAB_PROCESSA) *
-      (1 + e_sexf_cl * SEXF) * (TUMSZ / 65)^e_tumsz_cl
-    cov_q <- (WT / 75)^e_wt_cl
-    cov_vc <- (WT / 75)^e_wt_vc * (HGB / 112)^e_hgb_vc * (1 + e_sexf_vc * SEXF)
-    cov_vp <- (WT / 75)^e_wt_vc
-    cov_vp2 <- (WT / 75)^e_wt_vc * (1 + e_assay_intertek_vp2 * ASSAY_LAB_INTERTEK) *
-      (1 + e_sexf_vp2 * SEXF)
+    cov_cl <- (WT / 75)^cov_wt_cl * (AGE / 68)^cov_age_cl * (ALB / 39)^cov_alb_cl *
+      (1 + cov_form_processa_cl * FORM_ENFORTUMAB_PROCESSA) *
+      (1 + cov_sexf_cl * SEXF) * (TUMSZ / 65)^cov_tumsz_cl
+    cov_q <- (WT / 75)^cov_wt_cl
+    cov_vc <- (WT / 75)^cov_wt_vc * (HGB / 112)^cov_hgb_vc * (1 + cov_sexf_vc * SEXF)
+    cov_vp <- (WT / 75)^cov_wt_vc
+    cov_vp2 <- (WT / 75)^cov_wt_vc * (1 + cov_assay_intertek_vp2 * ASSAY_LAB_INTERTEK) *
+      (1 + cov_sexf_vp2 * SEXF)
 
-    cov_cl_mmae <- (WT / 75)^e_wt_cl_mmae * (ALB / 39)^e_alb_cl_mmae *
-      (1 + e_ecog0_cl_mmae * ecog0) * (HGB / 112)^e_hgb_cl_mmae *
-      (1 + e_form_processa_cl_mmae * FORM_ENFORTUMAB_PROCESSA) *
-      (tbili_mgdl / 0.4)^e_tbili_cl_mmae
-    cov_q_mmae <- (WT / 75)^e_wt_cl_mmae
-    cov_vc_mmae <- (WT / 75)^e_wt_vc_mmae * (ALB / 39)^e_alb_vc_mmae *
-      (1 + e_form_processa_vc_mmae * FORM_ENFORTUMAB_PROCESSA) *
-      (TUMSZ / 65)^e_tumsz_vc_mmae
-    cov_vp_mmae <- (WT / 75)^e_wt_vc_mmae * (ALB / 39)^e_alb_vp_mmae *
-      (1 + e_ecog0_vp_mmae * ecog0) * (HGB / 112)^e_hgb_vp_mmae *
-      (1 + e_form_processa_vp_mmae * FORM_ENFORTUMAB_PROCESSA) *
-      (1 + e_sexf_vp_mmae * SEXF)
+    cov_cl_mmae <- (WT / 75)^cov_wt_cl_mmae * (ALB / 39)^cov_alb_cl_mmae *
+      (1 + cov_ecog0_cl_mmae * ecog0) * (HGB / 112)^cov_hgb_cl_mmae *
+      (1 + cov_form_processa_cl_mmae * FORM_ENFORTUMAB_PROCESSA) *
+      (tbili_mgdl / 0.4)^cov_tbili_cl_mmae
+    cov_q_mmae <- (WT / 75)^cov_wt_cl_mmae
+    cov_vc_mmae <- (WT / 75)^cov_wt_vc_mmae * (ALB / 39)^cov_alb_vc_mmae *
+      (1 + cov_form_processa_vc_mmae * FORM_ENFORTUMAB_PROCESSA) *
+      (TUMSZ / 65)^cov_tumsz_vc_mmae
+    cov_vp_mmae <- (WT / 75)^cov_wt_vc_mmae * (ALB / 39)^cov_alb_vp_mmae *
+      (1 + cov_ecog0_vp_mmae * ecog0) * (HGB / 112)^cov_hgb_vp_mmae *
+      (1 + cov_form_processa_vp_mmae * FORM_ENFORTUMAB_PROCESSA) *
+      (1 + cov_sexf_vp_mmae * SEXF)
 
     cl <- exp(lcl + etalcl) * cov_cl
     vc <- exp(lvc + etalvc) * cov_vc

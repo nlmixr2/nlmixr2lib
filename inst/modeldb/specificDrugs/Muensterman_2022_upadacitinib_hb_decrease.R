@@ -111,11 +111,11 @@ Muensterman_2022_upadacitinib_hb_decrease <- function() {
     label("Average concentration giving half the maximum logit effect at the centring age (ng/mL)")
     # Table S5 Hb decrease 'EC50' = 102 (95% CI 19.2; 539)
 
-    e_age_ec50 <- -2.51
+    cov_age_ec50 <- -2.51
     label("Power exponent of age on EC50 (unitless)")
     # Table S5 Hb decrease 'Age on EC50' = -2.51 (95% CI -4.39; -0.63)
 
-    e_hgb_logit <- 0.50
+    cov_hgb_logit <- 0.50
     label("Logit shift per g/dL of baseline hemoglobin above the centring value (unitless)")
     # Table S5 Hb decrease 'Baseline HBG on Intercept' = 0.50 (printed 95% CI '0.28; -0.71', read as 0.28; 0.71 since the interval is symmetric about 0.50 only with a positive upper bound)
 
@@ -131,9 +131,9 @@ Muensterman_2022_upadacitinib_hb_decrease <- function() {
     ref_age <- 52 # years
     ref_hgb <- 14 # g/dL
     emax <- exp(lemax)
-    ec50 <- exp(lec50) * (AGE / ref_age)^e_age_ec50
+    ec50 <- exp(lec50) * (AGE / ref_age)^cov_age_ec50
     logit_hb_decrease_2g <- logit_ref +
-      e_hgb_logit * (HGB - ref_hgb) +
+      cov_hgb_logit * (HGB - ref_hgb) +
       emax * CAV / (ec50 + CAV)
     prob_hb_decrease_2g <- expit(logit_hb_decrease_2g)
     prob_hb_decrease_2g ~ add(addSd_prob_hb_decrease_2g)

@@ -52,8 +52,8 @@ Hong_2006_amphotericinB_liposomal <- function() {
     # model expressions in Hong 2006 (text following Table 3 and the "TABLE 2 model 9"
     # entry: CL = theta_1 * EXP(theta_5 * (WT - 21)) and V1 = theta_2 * EXP(theta_6 *
     # (WT - 21))). The coefficient carries units of 1/kg.
-    e_wt_cl <- 0.0152; label("Exponential coefficient on (WT-21) for CL (1/kg)")  # Hong 2006 Table 3 row theta_5 (RSE 12%)
-    e_wt_vc <- 0.0241; label("Exponential coefficient on (WT-21) for V1 (1/kg)")  # Hong 2006 Table 3 row theta_6 (RSE 29%)
+    cov_wt_cl <- 0.0152; label("Exponential coefficient on (WT-21) for CL (1/kg)")  # Hong 2006 Table 3 row theta_5 (RSE 12%)
+    cov_wt_vc <- 0.0241; label("Exponential coefficient on (WT-21) for V1 (1/kg)")  # Hong 2006 Table 3 row theta_6 (RSE 29%)
 
     # Inter-individual variability. The "%" values in Hong 2006 Table 3 are the
     # log-scale SD (omega) expressed as a percent (so omega^2 ~ ("%"/100)^2);
@@ -97,8 +97,8 @@ Hong_2006_amphotericinB_liposomal <- function() {
     # Individual PK parameters. CL and V1 scale exponentially with (WT - 21) per the
     # Hong 2006 full model. Q and V2 carry no covariates (the paper found no
     # physiological / clinical rationale to screen them).
-    cl <- exp(lcl + e_wt_cl * (WT - 21) + etalcl) * cl_bov_mult
-    vc <- exp(lvc + e_wt_vc * (WT - 21) + etalvc) * vc_bov_mult
+    cl <- exp(lcl + cov_wt_cl * (WT - 21) + etalcl) * cl_bov_mult
+    vc <- exp(lvc + cov_wt_vc * (WT - 21) + etalvc) * vc_bov_mult
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)
 

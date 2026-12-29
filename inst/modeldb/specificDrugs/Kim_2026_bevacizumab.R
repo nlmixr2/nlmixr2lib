@@ -35,8 +35,8 @@ Kim_2026_bevacizumab <- function() {
       reference_category = "1 (female; Kim 2026 codes SEX = 0 for female and 1 for male)",
       notes = paste(
         "Kim 2026 Eqs. 5-6 apply exp(theta * SEX) with SEX = 1 for males (Table 2 footnote). The",
-        "model derives male = 1 - SEXF and applies exp(e_male_cl * male) to CL and",
-        "exp(e_male_vc * male) to V1, which keeps the paper's female reference."
+        "model derives male = 1 - SEXF and applies exp(cov_male_cl * male) to CL and",
+        "exp(cov_male_vc * male) to V1, which keeps the paper's female reference."
       ),
       source_name = "SEX (0 = female, 1 = male)"
     ),
@@ -156,17 +156,17 @@ Kim_2026_bevacizumab <- function() {
     lq <- log(0.0274)
     label("Intercompartmental clearance (L/h)") # Table 2 'theta_Q (mL/h)' = 27.4 mL/h
 
-    e_wt_cl <- 0.369
+    cov_wt_cl <- 0.369
     label("Power exponent of (WT/70.9) on CL (unitless)") # Table 2 'Body weight on CL' = 0.369; Eq. 5
-    e_alb_vc <- 0.078
+    cov_alb_vc <- 0.078
     label("Power exponent of (ALB/42.3) on V1 (unitless)") # Table 2 'Albumin effect on V1' = 0.078; Eq. 6
-    e_male_cl <- 0.308
+    cov_male_cl <- 0.308
     label("Exponential coefficient of male sex on CL (unitless)") # Table 2 'Sex effect on CL' = 0.308; Eq. 5
-    e_male_vc <- 0.553
+    cov_male_vc <- 0.553
     label("Exponential coefficient of male sex on V1 (unitless)") # Table 2 'Sex effect on V1' = 0.553; Eq. 6
-    e_cancer_cl <- 0.226
+    cov_cancer_cl <- 0.226
     label("Exponential coefficient of NSCLC disease status on CL (unitless)") # Table 2 'LC effect on CL' = 0.226; Eq. 5
-    e_cancer_vc <- 0.632
+    cov_cancer_vc <- 0.632
     label("Exponential coefficient of NSCLC disease status on V1 (unitless)") # Table 2 'LC effect on V1' = 0.632; Eq. 6
 
     # Table 2 omega^2 CL 0.102, V1 0.0828, V2 0.0805; covariances CL-V1 0.0795, CL-V2 0.0677, V1-V2 0.0727
@@ -186,11 +186,11 @@ Kim_2026_bevacizumab <- function() {
     male <- 1 - SEXF
 
     cl <- exp(lcl + etalcl) *
-      (WT / 70.9)^e_wt_cl *
-      exp(e_male_cl * male + e_cancer_cl * DIS_CANCER)
+      (WT / 70.9)^cov_wt_cl *
+      exp(cov_male_cl * male + cov_cancer_cl * DIS_CANCER)
     vc <- exp(lvc + etalvc) *
-      (ALB / 42.3)^e_alb_vc *
-      exp(e_male_vc * male + e_cancer_vc * DIS_CANCER)
+      (ALB / 42.3)^cov_alb_vc *
+      exp(cov_male_vc * male + cov_cancer_vc * DIS_CANCER)
     vp <- exp(lvp + etalvp)
     q <- exp(lq)
 

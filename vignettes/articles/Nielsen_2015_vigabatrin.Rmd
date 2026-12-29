@@ -61,24 +61,24 @@ in `inst/modeldb/specificDrugs/Nielsen_2015_vigabatrin.R`. Collected here:
 | nlmixr2 parameter | Value | Nielsen 2015 source |
 |---|---|---|
 | `lrbase` | -1.070 | Table 3 "LN lambda - Adults" (SE 0.0394); Eq. 10b |
-| `e_age_rbase` | -0.4180 | Table 3 "Age on LN lambda" (SE 0.0592); Eq. 10b |
+| `cov_age_rbase` | -0.4180 | Table 3 "Age on LN lambda" (SE 0.0592); Eq. 10b |
 | `lovdp` | 0.0924 | Table 3 "LN OVDP - Adults" (SE 0.0195); Eq. 1 |
-| `e_study_118_ovdp` | -0.6710 | Table 3 "D LN OVDP - Study 118" (SE 0.0412) |
-| `e_study_192_ovdp` | -0.9400 | Table 3 "D LN OVDP - Study 192" (SE 0.0743) |
-| `e_study_221_ovdp` | -1.4200 | Table 3 "D LN OVDP - Study 221" (SE 0.0730) |
+| `cov_study_118_ovdp` | -0.6710 | Table 3 "D LN OVDP - Study 118" (SE 0.0412) |
+| `cov_study_192_ovdp` | -0.9400 | Table 3 "D LN OVDP - Study 192" (SE 0.0743) |
+| `cov_study_221_ovdp` | -1.4200 | Table 3 "D LN OVDP - Study 221" (SE 0.0730) |
 | `astime` | -0.1560 | Table 3 "AS - Adults" (SE 0.2430); Eq. 10c |
-| `e_study_118_astime` | 0.1200 | Table 3 "D AS - Study 118" (SE 0.4060) |
-| `e_study_192_astime` | -0.5840 | Table 3 "D AS - Study 192" (SE 0.3780) |
-| `e_study_221_astime` | -0.3740 | Table 3 "D AS - Study 221" (SE 0.3640) |
+| `cov_study_118_astime` | 0.1200 | Table 3 "D AS - Study 118" (SE 0.4060) |
+| `cov_study_192_astime` | -0.5840 | Table 3 "D AS - Study 192" (SE 0.3780) |
+| `cov_study_221_astime` | -0.3740 | Table 3 "D AS - Study 221" (SE 0.3640) |
 | `lktime` | -5.000 | Table 3 "LN k" (SE 0.2780); Eq. 10d |
 | `laquad` | -1.2900 | Table 3 "LN a" (SE 0.2280); Eq. 10f |
 | `lblin` | -0.1220 | Table 3 "LN b" (SE 0.1180); Eq. 10f |
-| `e_wt_dosenorm` | -0.6080 | Table 3 "WT on DNORM" (SE 0.1740); Eq. 10e |
+| `cov_wt_dosenorm` | -0.6080 | Table 3 "WT on DNORM" (SE 0.1740); Eq. 10e |
 | `boxcox_baseline_rate` | 0.7450 | Table 3 "SHAPE - Adults" (SE 0.1040); Eq. 9 |
 | `lsd_rbase` | -0.3190 | Table 3 "LN v - lambda - Adults" (SE 0.0552) |
-| `e_study_118_sd_rbase` | 0.5860 | Table 3 "D LN v - lambda - Study 118" (SE 0.0867) |
-| `e_study_192_sd_rbase` | 0.8860 | Table 3 "D LN v - lambda - Study 192" (SE 0.1220) |
-| `e_study_221_sd_rbase` | 0.3580 | Table 3 "D LN v - lambda - Study 221" (SE 0.0989) |
+| `cov_study_118_sd_rbase` | 0.5860 | Table 3 "D LN v - lambda - Study 118" (SE 0.0867) |
+| `cov_study_192_sd_rbase` | 0.8860 | Table 3 "D LN v - lambda - Study 192" (SE 0.1220) |
+| `cov_study_221_sd_rbase` | 0.3580 | Table 3 "D LN v - lambda - Study 221" (SE 0.0989) |
 | `etaastime` | var 4.0068 | Table 3 "LN v - AS" = 0.6940 (SE 0.2130); var = exp(2 x 0.694) |
 | `etalblin` | var 0.7603 | Table 3 "LN v - b" = -0.1370 (SE 0.0699); var = exp(2 x -0.137) |
 | `etalrbase` | fixed 1 | standard normal; rescaled in `model()` by the study-dependent SD |
@@ -138,13 +138,13 @@ share no code, so this checks that the model file evaluates the source equations
 ```{r closed-form}
 TH <- list(lrbase = -1.07, e_age = -0.418, astime = -0.156,
            d118 = 0.12, d192 = -0.584, d221 = -0.374,
-           lktime = -5, laquad = -1.29, lblin = -0.122, e_wt = -0.608)
+           lktime = -5, laquad = -1.29, lblin = -0.122, cov_wt = -0.608)
 
 closed_lambda <- function(AGE, WT, DOSE, tday, s118 = 0, s192 = 0, s221 = 0) {
   rbase <- exp(TH$lrbase + TH$e_age * (log(AGE) - log(24)))
   AS <- TH$astime + TH$d118 * s118 + TH$d192 * s192 + TH$d221 * s221
   ftime <- exp(AS * (1 - exp(-exp(TH$lktime) * tday)) * (tday >= 1))
-  x <- DOSE * (WT / 60)^TH$e_wt / 3000
+  x <- DOSE * (WT / 60)^TH$cov_wt / 3000
   fdrug <- exp(exp(TH$laquad) * x^2 - exp(TH$lblin) * x)
   rbase * ftime * fdrug
 }

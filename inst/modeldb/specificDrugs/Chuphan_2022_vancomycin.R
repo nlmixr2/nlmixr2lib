@@ -96,13 +96,13 @@ Chuphan_2022_vancomycin <- function() {
     # Allometric exponents. Results: 'Allometric weight scaling with a fixed
     # exponent of 0.75 for CL and 1 for volume of distribution (Vd) was used';
     # Table 2 prints (weight/14)^0.75 on CL and (weight/14) on Vd.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/14) for CL (unitless)") # Table 2 CL equation; Results fixed 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent on (WT/14) for Vd (unitless)") # Table 2 Vd equation; Results fixed 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/14) for CL (unitless)") # Table 2 CL equation; Results fixed 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent on (WT/14) for Vd (unitless)") # Table 2 Vd equation; Results fixed 1
 
     # Renal function on CL. Table 2 prints CL = theta1 * (weight/14)^0.75 *
     # (eGFR/108.9) with no exponent and no further theta, so the eGFR ratio
     # enters with a fixed power of 1.
-    e_crcl_cl <- fixed(1); label("Power exponent on (CRCL/108.9) for CL (unitless)") # Table 2 CL equation: (eGFR/108.9), no exponent
+    cov_crcl_cl <- fixed(1); label("Power exponent on (CRCL/108.9) for CL (unitless)") # Table 2 CL equation: (eGFR/108.9), no exponent
 
     # Between-subject variability. Methods: 'Interindividual variability was
     # described by exponential model'; Table 2 reports %CV with no stated
@@ -118,8 +118,8 @@ Chuphan_2022_vancomycin <- function() {
     # Individual PK parameters (Chuphan 2022 Table 2):
     #   CL (L/h) = 1.66 * (WT/14)^0.75 * (eGFR/108.9)
     #   Vd (L)   = 12.7 * (WT/14)
-    cl <- exp(lcl + etalcl) * (WT / 14)^e_wt_cl * (CRCL / 108.9)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 14)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 14)^cov_wt_cl * (CRCL / 108.9)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 14)^cov_wt_vc
 
     kel <- cl / vc
 

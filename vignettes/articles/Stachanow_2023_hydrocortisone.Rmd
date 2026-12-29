@@ -87,7 +87,7 @@ collected here.
 | `ltmax_abs` (Vmax) | 21388 nmol/h | Stachanow 2022 Table 1 |
 | `lkt_abs` (Km) | 4810 nmol (fixed) | Stachanow 2022 Table 1 |
 | `lfdepot` (F) | 1 (fixed) | Stachanow 2022 Table 1 |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed) | Stachanow 2022 Methods; supplement `$PK` |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (fixed) | Stachanow 2022 Methods; supplement `$PK` |
 | `lkcbg` (Kd for CBG) | 9.71 nmol/L (fixed) | Stachanow 2022 Table 1 |
 | `nsalb` (NSAlb) | 4.15 (fixed) | Stachanow 2022 Table 1 |
 | `lbs_cbg` (binding sites per CBG) | 1 (fixed) | Stachanow 2022 supplement `$THETA` 6 |

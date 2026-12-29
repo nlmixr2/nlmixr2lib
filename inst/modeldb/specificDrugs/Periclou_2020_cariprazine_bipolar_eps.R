@@ -65,9 +65,9 @@ Periclou_2020_cariprazine_bipolar_eps <- function() {
   )
 
   ini({
-    # Table S4 'EPS without Akathisia or Restlessness'; Eq. 2.6. Logit(p) = logit_ref + e_cav_time_scaled_logit * CAV_TIME_SCALED
+    # Table S4 'EPS without Akathisia or Restlessness'; Eq. 2.6. Logit(p) = logit_ref + cov_cav_time_scaled_logit * CAV_TIME_SCALED
     logit_ref <- -2.235; label("Logit of the probability of extrapyramidal symptoms without akathisia or restlessness on placebo (CAV_TIME_SCALED = 0) (unitless)") # Table S4 'EPS without Akathisia or Restlessness', 'Logit intercept' = -2.235; expit = 0.0967
-    e_cav_time_scaled_logit <- 0.1447; label("Change in the logit of the probability of extrapyramidal symptoms without akathisia or restlessness per nM/day of TCave (1/(nM/day))") # Table S4 'EPS without Akathisia or Restlessness', 'Slope for TCave term' = 0.1447; 'Power for TCave term' = 1 (not estimated)
+    cov_cav_time_scaled_logit <- 0.1447; label("Change in the logit of the probability of extrapyramidal symptoms without akathisia or restlessness per nM/day of TCave (1/(nM/day))") # Table S4 'EPS without Akathisia or Restlessness', 'Slope for TCave term' = 0.1447; 'Power for TCave term' = 1 (not estimated)
 
     # The source is a logistic regression with one record per patient
     # (Bernoulli likelihood, no random effect, no residual). This tiny
@@ -77,7 +77,7 @@ Periclou_2020_cariprazine_bipolar_eps <- function() {
   })
 
   model({
-    logit_eps_no_akathisia <- logit_ref + e_cav_time_scaled_logit * CAV_TIME_SCALED
+    logit_eps_no_akathisia <- logit_ref + cov_cav_time_scaled_logit * CAV_TIME_SCALED
     prob_eps_no_akathisia <- expit(logit_eps_no_akathisia)
 
     prob_eps_no_akathisia ~ add(addSd_prob_eps_no_akathisia)

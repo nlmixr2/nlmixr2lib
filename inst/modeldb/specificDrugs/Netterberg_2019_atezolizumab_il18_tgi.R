@@ -169,9 +169,9 @@ Netterberg_2019_atezolizumab_il18_tgi <- function() {
     label("Rate constant for the waning AUC effect on tumor shrinkage lambdaDrug (1/week)") # Table 1: lambdaDrug = 0.0609 1/week (RSE 8.7%)
     lkshr_il18 <- log(0.00282)
     label("Tumor shrinkage rate constant per unit IL-18 relative change at day 21 (1/week)") # Table 1: KShr,IL-18 = 0.00282 (RSE 14.1%)
-    e_lmet_rgrowth <- 8.48
+    cov_lmet_rgrowth <- 8.48
     label("Fractional change in RGrowth with liver metastases at baseline, as 1 + theta (unitless)") # Table 1: theta Rgrowth-LiverMets = 8.48 (RSE 8.5%)
-    e_met_ge3_rbase_tumor_size <- 0.927
+    cov_met_ge3_rbase_tumor_size <- 0.927
     label("Fractional change in SLD0 with more than two metastatic sites, as 1 + theta (unitless)") # Table 1: theta SLD0-Mets = 0.927 (RSE 27%)
     kshr_drug_smoke_never <- fixed(0)
     label("AUC-related tumor shrinkage rate constant in never smokers (L/mg/day/week)") # Table 1: theta KShr,Drug-Non-Smoking = 0 fixed
@@ -179,7 +179,7 @@ Netterberg_2019_atezolizumab_il18_tgi <- function() {
     # Dropout model (Table 1, dropout model; Eq. 5)
     lhaz_base <- log(0.0306)
     label("Constant baseline dropout hazard h0 (1/week)") # Table 1: h0 = 0.0306 1/week (RSE 1.8%)
-    e_tumor_size_rcfb_hazard <- 1.56
+    cov_tumor_size_rcfb_hazard <- 1.56
     label("Coefficient of the predicted relative change from baseline tumor size on the log dropout hazard (unitless)") # Table 1: beta = 1.56 (RSE 8.8%)
 
     # IIV: Table 1 / Table S3 report IIV as CV% of log-normal etas; variances
@@ -194,14 +194,13 @@ Netterberg_2019_atezolizumab_il18_tgi <- function() {
     etalkshr_drug ~ 0.931219 # Table 1: IIV KShr,Drug 124% -> log(1 + 1.24^2)
     etalkshr_il18 ~ 1.453117 # Table 1: IIV KShr,IL-18 181% -> log(1 + 1.81^2)
 
-    # Residual error: log-transformed data with additive error on the log
-    # scale, encoded as proportional error.
+    # Residual error. The IL-18 and tumor size data were log-transformed with the
+    # residual error on the log scale (Methods, 'Model development'). The source
+    # states no transformation for the atezolizumab PK residual.
     propSd <- 0.187
     label("Proportional residual error, atezolizumab serum concentration (fraction)") # Supplementary Table S3: residual error 18.7% (RSE 6.6%)
-    propSd_il18 <- 0.223
-    label("Proportional residual error, plasma IL-18 (fraction)") # Table 1: IL-18 residual error 22.3% (RSE 2.5%)
-    propSd_tumor_size <- 0.134
-    label("Proportional residual error, tumor size SLD (fraction)") # Table 1: TGI residual error 13.4% (RSE 2.1%)
+    expSd_il18 <- 0.223; label("Residual SD on the log scale, IL-18 (unitless)") # Table 1: IL-18 residual error 22.3% (RSE 2.5%)
+    expSd_tumor_size <- 0.134; label("Residual SD on the log scale, tumor size SLD (unitless)") # Table 1: TGI residual error 13.4% (RSE 2.1%)
   })
   model({
     # Individual PK parameters
@@ -226,8 +225,8 @@ Netterberg_2019_atezolizumab_il18_tgi <- function() {
 
     # Individual tumor-model parameters (per week)
     rbase_tumor_size <- exp(lrbase_tumor_size + etalrbase_tumor_size) *
-      (1 + e_met_ge3_rbase_tumor_size * MET_GE3)
-    rgrowth <- exp(lrgrowth + etalrgrowth) * (1 + e_lmet_rgrowth * LMET)
+      (1 + cov_met_ge3_rbase_tumor_size * MET_GE3)
+    rgrowth <- exp(lrgrowth + etalrgrowth) * (1 + cov_lmet_rgrowth * LMET)
     kshr_drug <- (1 - SMOKE_NEVER) * exp(lkshr_drug + etalkshr_drug) +
       SMOKE_NEVER * kshr_drug_smoke_never
     lambda_drug <- exp(llambda_drug)
@@ -274,12 +273,12 @@ Netterberg_2019_atezolizumab_il18_tgi <- function() {
     # Dropout (Eq. 5): constant baseline hazard and the predicted relative
     # change from baseline tumor size as predictor.
     tumor_size_rcfb <- (tumor_size - rbase_tumor_size) / rbase_tumor_size
-    hazard <- haz_base / 7 * exp(e_tumor_size_rcfb_hazard * tumor_size_rcfb)
+    hazard <- haz_base / 7 * exp(cov_tumor_size_rcfb_hazard * tumor_size_rcfb)
     d/dt(cumhaz) <- hazard
     surv_dropout <- exp(-cumhaz)
 
     Cc ~ prop(propSd)
-    il18 ~ prop(propSd_il18)
-    tumor_size ~ prop(propSd_tumor_size)
+    il18 ~ lnorm(expSd_il18)
+    tumor_size ~ lnorm(expSd_tumor_size)
   })
 }

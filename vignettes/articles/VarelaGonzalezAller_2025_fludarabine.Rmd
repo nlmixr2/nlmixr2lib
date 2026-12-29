@@ -81,15 +81,15 @@ block printed immediately above Table 2 on page 9.
 |----------------------|-------|-----------------|
 | `CL = [CL_non-renal + CL_renal] * f(WGT)` | n/a | Equation block above Table 2, p. 9; Table 2 `CL` Description column |
 | `lcl_nonrenal` (axi-cel non-renal arm) | 4.4 L/h (RSE 1.2%) | Table 2, `CL` row, `theta_CART=1` |
-| `e_tisacel_cl_nonren` | 3.9 / 4.4 = 0.8864 | Table 2, `CL` row, `theta_CART=2` = 3.9 (RSE 0.9%) |
+| `cov_tisacel_cl_nonren` | 3.9 / 4.4 = 0.8864 | Table 2, `CL` row, `theta_CART=2` = 3.9 (RSE 0.9%) |
 | `lcl_renal` (renal arm at CRCL 96) | 1.7 L/h (RSE 1.0%) | Table 2, `CL` row, `theta_CRCL`; `CL_renal = theta_CRCL * CRCL/96` |
 | `lvc` (V1) | 41.2 L (RSE 9.3%) | Table 2, `V1` row, `theta_V1` |
 | `lvp` (V2, shallow) | 14.5 L (RSE 14.0%) | Table 2, `V2` row, `theta_V2` |
 | `lvp2` (V3, deep) | 10.8 L (RSE 3.0%) | Table 2, `V3` row, `theta_V3` |
 | `lq` (CLD2) | 4.8 L/h (RSE 5.3%) | Table 2, `CLD2` row, `theta_CLD2` |
 | `lq2` (CLD3) | 3.6 L/h (RSE 0.1%) | Table 2, `CLD3` row, `theta_CLD3` |
-| `e_wt_cl_q` | 0.75, fixed | Table 2 footnote `f(WGT) = (WGT/70)^3/4` |
-| `e_wt_vc_vp` | 1.0, fixed | Table 2 footnote `g(WGT) = WGT/70` |
+| `cov_wt_cl_q` | 0.75, fixed | Table 2 footnote `f(WGT) = (WGT/70)^3/4` |
+| `cov_wt_vc_vp` | 1.0, fixed | Table 2 footnote `g(WGT) = WGT/70` |
 | `etalcl` variance | 0.0851 (from 29.8% CV) | Table 2 `IIV on CL (%)` = 29.8 (RSE 25.1, shrinkage 8.9) |
 | `etalvc` variance | 0.1143 (from 34.8% CV) | Table 2 `IIV on V1 (%)` = 34.8 (RSE 3.6, shrinkage 18.3) |
 | `etalcl`-`etalvc` covariance | 0.0888 (rho = 0.9) | Note printed above Table 2; Results 3.3 block covariance matrix |

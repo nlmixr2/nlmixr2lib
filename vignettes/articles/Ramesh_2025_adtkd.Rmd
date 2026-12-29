@@ -107,10 +107,10 @@ so the paper's covariate exponents keep their published signs.
 | UMOD eGFR | `lt50max` (DPT50) | log(39.76) years | Table 2A TV_DPT50 |
 | UMOD eGFR | `hill` (gamma1) | 1.12 | Table 2A TV_gamma1 |
 | UMOD eGFR | `hill_late` (gamma2) | 6.34 | Table 2A TV_gamma2 |
-| UMOD eGFR | `e_age_base_t50max` | 0.93 | Table 2A beta_AFCV_DPT50 |
-| UMOD eGFR | `e_crcl_base_hill_late` | -0.68 | Table 2A beta_eGFR_FCV_gamma2 |
-| UMOD eGFR | `e_age_base_hill_late` | 1.14 | Table 2A beta_AFCV_gamma2 |
-| UMOD eGFR | `e_crcl_base_e0` | 1 | Table 2A beta_eGFR_FCV_DP0 |
+| UMOD eGFR | `cov_age_base_t50max` | 0.93 | Table 2A beta_AFCV_DPT50 |
+| UMOD eGFR | `cov_crcl_base_hill_late` | -0.68 | Table 2A beta_eGFR_FCV_gamma2 |
+| UMOD eGFR | `cov_age_base_hill_late` | 1.14 | Table 2A beta_AFCV_gamma2 |
+| UMOD eGFR | `cov_crcl_base_e0` | 1 | Table 2A beta_eGFR_FCV_DP0 |
 | UMOD eGFR | IIV DPT50 / gamma1 / gamma2 / DP0 | 7.61 / 194 / 98.93 / 12.97 %CV | Table 2A omega rows, variance log(1 + CV^2) |
 | UMOD eGFR | correlation gamma1-DP0 | -0.88 | Table 2A |
 | UMOD eGFR | `addSd`, `propSd` | 0.33, 0.11 | Table 2A error model (Monolix `combined1`) |
@@ -119,22 +119,22 @@ so the paper's covariate exponents keep their published signs.
 | MUC1 eGFR | `lt50max` (DPT50) | log(38.36) years | Table 2A TV_DPT50 |
 | MUC1 eGFR | `lhill` (gamma1) | log(0.9) | Table 2A TV_gamma1 |
 | MUC1 eGFR | `lhill_late` (gamma2) | log(10.23) | Table 2A TV_gamma2 |
-| MUC1 eGFR | `e_crcl_base_t50max` | 0.04 | Table 2A beta_eGFR_FCV_DPT50 |
-| MUC1 eGFR | `e_age_base_t50max` | 0.97 | Table 2A beta_AFCV_DPT50 |
-| MUC1 eGFR | `e_crcl_base_hill` | -0.67 | Table 2A beta_eGFR_FCV_gamma1 |
-| MUC1 eGFR | `e_crcl_base_hill_late` | -1.13 | Table 2A beta_eGFR_FCV_gamma2 |
-| MUC1 eGFR | `e_age_base_hill_late` | 0.28 | Table 2A beta_AFCV_gamma2 |
-| MUC1 eGFR | `e_crcl_base_e0` | 0.96 | Table 2A beta_eGFR_FCV_DP0 |
+| MUC1 eGFR | `cov_crcl_base_t50max` | 0.04 | Table 2A beta_eGFR_FCV_DPT50 |
+| MUC1 eGFR | `cov_age_base_t50max` | 0.97 | Table 2A beta_AFCV_DPT50 |
+| MUC1 eGFR | `cov_crcl_base_hill` | -0.67 | Table 2A beta_eGFR_FCV_gamma1 |
+| MUC1 eGFR | `cov_crcl_base_hill_late` | -1.13 | Table 2A beta_eGFR_FCV_gamma2 |
+| MUC1 eGFR | `cov_age_base_hill_late` | 0.28 | Table 2A beta_AFCV_gamma2 |
+| MUC1 eGFR | `cov_crcl_base_e0` | 0.96 | Table 2A beta_eGFR_FCV_DP0 |
 | MUC1 eGFR | IIV DPT50 / gamma1 / gamma2 / DP0 | 7.63 / 21.6 / 74 / 9.5 %CV | Table 2A omega rows, variance log(1 + CV^2) |
 | MUC1 eGFR | correlation gamma1-DP0 | -0.63 | Table 2A |
 | MUC1 eGFR | `propSd` | 0.12 | Table 2A error model (Monolix `proportional`) |
 | UMOD KF | `llam_haz` | log(1/54.32) | Table 2B Te |
 | UMOD KF | `lalfa_haz` (p) | log(8.69) | Table 2B p |
-| UMOD KF | `e_male_te` | -0.07 | Table 2B beta_Te_Male |
-| UMOD KF | `e_age_base_te` | 0.59 | Table 2B beta_Te_AFCV |
+| UMOD KF | `cov_male_te` | -0.07 | Table 2B beta_Te_Male |
+| UMOD KF | `cov_age_base_te` | 0.59 | Table 2B beta_Te_AFCV |
 | MUC1 KF | `llam_haz` | log(1/51.54) | Table 2B Te |
 | MUC1 KF | `lalfa_haz` (p) | log(6.82) | Table 2B p |
-| MUC1 KF | `e_age_base_te` | 0.81 | Table 2B beta_Te_AFCV |
+| MUC1 KF | `cov_age_base_te` | 0.81 | Table 2B beta_Te_AFCV |
 | all | eGFR centring 43.4044, age centring 35.2138 | | Supplementary S2 `logtBL_EGFR`, `logtBL_VA` |
 | eGFR | asymmetric sigmoid | | Equation 1; Supplementary S2 `Asymmetrical_Model_Code` |
 | KF | Weibull hazard | | Equation 2; Supplementary S1 Table S1.2 |

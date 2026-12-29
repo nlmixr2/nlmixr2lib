@@ -72,13 +72,13 @@ comment. The table below collects the entries in one place.
 | `lka` (typical absorption rate constant) | 2.41 1/h | Table 4 row "ka (l/h)" |
 | `lcl` (CL/F structural coefficient at reference covariates) | 83.4 mL/min | Table 4 row "CL/F coefficient (ml/min)" |
 | `lvc` (V/F structural coefficient at WT=79.3 kg, female) | 67.1 L | Table 4 row "V/F coefficient (liters)" |
-| `e_crcl_cl` (CRCL-CL power exponent) | 0.436 | Table 4 row "CRCL-CL power" |
-| `e_ibw_cl` (IBW-CL additive slope) | 0.764 mL/min/kg | Table 4 row "IBW-CL slope" |
-| `e_obese_cl` (additive CL shift for obese subjects) | 10.9 mL/min | Table 4 row "Additive shift in CL for obesity" |
-| `e_age_cl` (Age-CL additive slope) | 0.301 mL/min/yr | Table 4 row "Age-CL slope" |
-| `e_pseu_cl` (proportional CL shift for concomitant pseudoephedrine) | -0.144 | Table 4 row "Proportional shift in CL for concomitant pseudoephedrine use" |
-| `e_wt_vc` (WTKG-V power exponent) | 0.635 | Table 4 row "WTKG-V power" |
-| `e_sexm_vc` (additive V shift for males) | 17.7 L | Table 4 row "Additive shift in V for males" |
+| `cov_crcl_cl` (CRCL-CL power exponent) | 0.436 | Table 4 row "CRCL-CL power" |
+| `cov_ibw_cl` (IBW-CL additive slope) | 0.764 mL/min/kg | Table 4 row "IBW-CL slope" |
+| `cov_obese_cl` (additive CL shift for obese subjects) | 10.9 mL/min | Table 4 row "Additive shift in CL for obesity" |
+| `cov_age_cl` (Age-CL additive slope) | 0.301 mL/min/yr | Table 4 row "Age-CL slope" |
+| `cov_pseu_cl` (proportional CL shift for concomitant pseudoephedrine) | -0.144 | Table 4 row "Proportional shift in CL for concomitant pseudoephedrine use" |
+| `cov_wt_vc` (WTKG-V power exponent) | 0.635 | Table 4 row "WTKG-V power" |
+| `cov_sexm_vc` (additive V shift for males) | 17.7 L | Table 4 row "Additive shift in V for males" |
 | CL/F covariate equation | full equation | Results, "Final model" paragraph |
 | V/F covariate equation | full equation | Results, "Final model" paragraph |
 | IIV CL/F (CV%) | 25.5% | Table 4 IIV column |
@@ -321,7 +321,7 @@ driven by the 25.5% / 18.8% IIV.
   `CONMED_PSEUDOEPHEDRINE = 0` in the typical-value panel. A separate
   comparison is not made because the paper does not tabulate Table 9 with
   pseudoephedrine on; the effect is encoded in the model file via
-  `e_pseu_cl = -0.144` and is exercised when a user simulates with the
+  `cov_pseu_cl = -0.144` and is exercised when a user simulates with the
   flag set.
 - **Bioavailability F = 1.** Van Wart 2004 tested fed vs fasted as a
   bioavailability covariate and did not retain it (F_fed = 98.2%, P =

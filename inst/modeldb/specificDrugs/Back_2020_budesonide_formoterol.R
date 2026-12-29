@@ -38,7 +38,7 @@ Back_2020_budesonide_formoterol <- function() {
     "depot_oral_formoterol"
   )
 
-  paper_specific_parameters <- c("e_eosinophil_cationic_protein_sputum_asthma_control_test")
+  paper_specific_parameters <- c("cov_eosinophil_cationic_protein_sputum_asthma_control_test")
 
   compartmentData <- list(
     depot_lung_budesonide = list(
@@ -203,8 +203,8 @@ Back_2020_budesonide_formoterol <- function() {
     # Asthma Control Test disease-progression model (Eq. 1, Table 2)
     lrbase_asthma_control_test <- fixed(log(19.70)); label("Baseline Asthma Control Test score, BASE_ACT; score points (unitless)") # Table 2: 19.70 '*' fixed
     slope_placebo_asthma_control_test <- fixed(-0.00083); label("Natural disease-progression slope of the ACT score, -alpha; score points per hour (1/h)") # Table 2: alpha 0.00083 '*' fixed (from literature placebo data); entered with a negative sign, ACT = BASE - alpha * time
-    e_eosinophil_cationic_protein_sputum_asthma_control_test <- 0.00008; label("ACT offset per unit decrease of sputum ECP from baseline, beta1; score points per ng/mL (mL/ng)") # Table 2: beta1 0.00008 (RSE 46.9%)
-    e_fev1pp_asthma_control_test <- 0.644; label("ACT offset per unit increase of FEV1 from baseline, beta2; score points per percent of predicted (1/%)") # Table 2: beta2 0.644 (RSE 80.9%)
+    cov_eosinophil_cationic_protein_sputum_asthma_control_test <- 0.00008; label("ACT offset per unit decrease of sputum ECP from baseline, beta1; score points per ng/mL (mL/ng)") # Table 2: beta1 0.00008 (RSE 46.9%)
+    cov_fev1pp_asthma_control_test <- 0.644; label("ACT offset per unit increase of FEV1 from baseline, beta2; score points per percent of predicted (1/%)") # Table 2: beta2 0.644 (RSE 80.9%)
 
     # IIV: Table 2 CV% converted with omega^2 = log(CV^2 + 1); NONMEM estimates, not the bootstrap ones
     etalvc_budesonide ~ 0.6262 # Table 2: budesonide Vc IIV 93.3% CV
@@ -301,8 +301,8 @@ Back_2020_budesonide_formoterol <- function() {
 
     # Eq. 1; time is hours since the first dose of the active treatment period
     asthma_control_test <- rbase_asthma_control_test + slope_placebo_asthma_control_test * t +
-      e_eosinophil_cationic_protein_sputum_asthma_control_test * (rbase_eosinophil_cationic_protein_sputum - eosinophil_cationic_protein_sputum) +
-      e_fev1pp_asthma_control_test * (fev1pp - rbase_fev1pp)
+      cov_eosinophil_cationic_protein_sputum_asthma_control_test * (rbase_eosinophil_cationic_protein_sputum - eosinophil_cationic_protein_sputum) +
+      cov_fev1pp_asthma_control_test * (fev1pp - rbase_fev1pp)
 
     Cc_budesonide ~ prop(propSd_budesonide)
     Cc_formoterol ~ prop(propSd_formoterol)

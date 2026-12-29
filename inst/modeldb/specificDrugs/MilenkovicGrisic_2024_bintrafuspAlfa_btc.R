@@ -103,17 +103,17 @@ MilenkovicGrisic_2024_bintrafuspAlfa_btc <- function() {
 
     # Covariate effects, Table 1. Power exponents for the continuous covariates
     # and fractional changes for the categorical ones (see covariateData notes).
-    e_vaf_rbase    <-  0.106  ; label("Power exponent of minor allele frequency on BTS (unitless)")          # Table 1: Minor allele frequency on baseline TS = 0.106, RSE 26.2
-    e_tdiag_rbase  <- -0.151  ; label("Power exponent of time since diagnosis on BTS (unitless)")           # Table 1: Time since diagnosis on baseline TS = -0.151, RSE 35.9
-    e_ast_rbase    <-  0.189  ; label("Power exponent of AST on BTS (unitless)")                            # Table 1: AST on baseline TS = 0.189, RSE 54
-    e_crp_rbase    <-  0.0777 ; label("Power exponent of CRP on BTS (unitless)")                            # Table 1: CRP on baseline TS = 0.0777, RSE 43.8
-    e_asian_rbase  <- -0.2    ; label("Fractional change in BTS for Asian race (unitless)")                 # Table 1: Asian race on baseline TS = -0.2, RSE 35.2
-    e_auc_kse      <-  0.339  ; label("Linear slope of median-normalised dynamic AUC on ks (unitless)")     # Table 1: AUC effect = 0.339, RSE 15.9
-    e_idh1_kse     <-  2.13   ; label("Fractional change in ks for IDH1 mutation (unitless)")               # Table 1: IDH1 mutation on ks = 2.13, RSE 55.4
-    e_vaf_p        <-  0.262  ; label("Power exponent of minor allele frequency on kg (unitless)")          # Table 1: Minor allele frequency on kg = 0.262, RSE 33.2
-    e_idh1_p       <-  1.17   ; label("Fractional change in kg for IDH1 mutation (unitless)")               # Table 1: IDH1 mutation on kg = 1.17, RSE 51.5
-    e_crp_p        <-  0.152  ; label("Power exponent of CRP on kg (unitless)")                             # Table 1: CRP on kg = 0.152, RSE 55.1
-    e_mutburden_blood_p   <-  0.629  ; label("Fractional change in kg for blood TMB at or above the median (unitless)") # Table 1: Blood tumor mutational burden on kg = 0.629, RSE 70.1
+    cov_vaf_rbase    <-  0.106  ; label("Power exponent of minor allele frequency on BTS (unitless)")          # Table 1: Minor allele frequency on baseline TS = 0.106, RSE 26.2
+    cov_tdiag_rbase  <- -0.151  ; label("Power exponent of time since diagnosis on BTS (unitless)")           # Table 1: Time since diagnosis on baseline TS = -0.151, RSE 35.9
+    cov_ast_rbase    <-  0.189  ; label("Power exponent of AST on BTS (unitless)")                            # Table 1: AST on baseline TS = 0.189, RSE 54
+    cov_crp_rbase    <-  0.0777 ; label("Power exponent of CRP on BTS (unitless)")                            # Table 1: CRP on baseline TS = 0.0777, RSE 43.8
+    cov_asian_rbase  <- -0.2    ; label("Fractional change in BTS for Asian race (unitless)")                 # Table 1: Asian race on baseline TS = -0.2, RSE 35.2
+    cov_auc_kse      <-  0.339  ; label("Linear slope of median-normalised dynamic AUC on ks (unitless)")     # Table 1: AUC effect = 0.339, RSE 15.9
+    cov_idh1_kse     <-  2.13   ; label("Fractional change in ks for IDH1 mutation (unitless)")               # Table 1: IDH1 mutation on ks = 2.13, RSE 55.4
+    cov_vaf_p        <-  0.262  ; label("Power exponent of minor allele frequency on kg (unitless)")          # Table 1: Minor allele frequency on kg = 0.262, RSE 33.2
+    cov_idh1_p       <-  1.17   ; label("Fractional change in kg for IDH1 mutation (unitless)")               # Table 1: IDH1 mutation on kg = 1.17, RSE 51.5
+    cov_crp_p        <-  0.152  ; label("Power exponent of CRP on kg (unitless)")                             # Table 1: CRP on kg = 0.152, RSE 55.1
+    cov_mutburden_blood_p   <-  0.629  ; label("Fractional change in kg for blood TMB at or above the median (unitless)") # Table 1: Blood tumor mutational burden on kg = 0.629, RSE 70.1
 
     # IIV: Table 1 reports %CV; omega^2 = log(1 + CV^2). Off-diagonals are
     # corr * sqrt(omega_i^2 * omega_j^2) from the Table 1 correlations.
@@ -136,17 +136,17 @@ MilenkovicGrisic_2024_bintrafuspAlfa_btc <- function() {
     # 365 days since diagnosis, AST 30 U/L, CRP 10 mg/L). Categorical
     # covariates: (1 + theta), as reproduced from Figure 3e-g. AUC: linear
     # in the median-normalised dynamic AUC.
-    cov_rbase <- (CTDNA_VAF / 1)^e_vaf_rbase *
-      (T_DIAG_CANCER / 365)^e_tdiag_rbase *
-      (AST / 30)^e_ast_rbase *
-      (CRP / 10)^e_crp_rbase *
-      (1 + e_asian_rbase * RACE_ASIAN)
-    cov_kse <- (1 + e_auc_kse * (AUC_BINTRAFUSP_REL - 1)) *
-      (1 + e_idh1_kse * TUM_IDH1_MUT)
-    cov_p <- (CTDNA_VAF / 1)^e_vaf_p *
-      (CRP / 10)^e_crp_p *
-      (1 + e_idh1_p * TUM_IDH1_MUT) *
-      (1 + e_mutburden_blood_p * TUM_MUTATIONAL_BURDEN_BLOOD_HIGH)
+    cov_rbase <- (CTDNA_VAF / 1)^cov_vaf_rbase *
+      (T_DIAG_CANCER / 365)^cov_tdiag_rbase *
+      (AST / 30)^cov_ast_rbase *
+      (CRP / 10)^cov_crp_rbase *
+      (1 + cov_asian_rbase * RACE_ASIAN)
+    cov_kse <- (1 + cov_auc_kse * (AUC_BINTRAFUSP_REL - 1)) *
+      (1 + cov_idh1_kse * TUM_IDH1_MUT)
+    cov_p <- (CTDNA_VAF / 1)^cov_vaf_p *
+      (CRP / 10)^cov_crp_p *
+      (1 + cov_idh1_p * TUM_IDH1_MUT) *
+      (1 + cov_mutburden_blood_p * TUM_MUTATIONAL_BURDEN_BLOOD_HIGH)
 
     rbase <- exp(lrbase + etalrbase) * cov_rbase
     kse <- exp(lkse + etalkse) * cov_kse

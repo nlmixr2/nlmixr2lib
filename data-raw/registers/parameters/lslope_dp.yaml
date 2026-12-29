@@ -28,6 +28,6 @@ notes: Documents a name already in use in the Mori 2018 and Kasai 2021 files. Di
   an absolute progression rate. The fractional form is recognisable by the slope multiplying
   the baseline (`S0 * (1 + alpha * t)`) rather than being added to it (`S0 + alpha
   * t`); check the units before reusing the name for an absolute slope. Covariate
-  effects that scale the whole trajectory multiply `rbase` and are named `e_<cov>_rbase`.
+  effects that scale the whole trajectory multiply `rbase` and are named `cov_<cov>_rbase`.
 gloss: canonical linear fractional disease-progression slope
 section: Paper-named mechanistic parameters

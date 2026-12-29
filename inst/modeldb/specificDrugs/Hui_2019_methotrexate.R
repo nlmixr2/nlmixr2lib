@@ -175,10 +175,10 @@ Hui_2019_methotrexate <- function() {
     lvp <- log(6.63); label("Peripheral volume of distribution (L)")                          # Wang 2023 Table 2: 'V2 (L) = 6.63 x e^eta_V2'
 
     # Covariate effects, all power exponents.
-    e_bsa_cl  <- 0.721; label("Power exponent of body surface area on CL (unitless)")           # Wang 2023 Table 2: exponent in '(BSA/0.735)^0.721'
-    e_crcl_cl <- 0.256; label("Power exponent of BSA-normalized eGFR on CL (unitless)")         # Wang 2023 Table 2: exponent in '(eGFR x 1.73/192 x BSA)^0.256'
-    e_bsa_vc  <- 0.985; label("Power exponent of body surface area on Vc (unitless)")           # Wang 2023 Table 2: exponent in '(BSA/0.735)^0.985'
-    e_age_q   <- 0.278; label("Power exponent of age on Q (unitless)")                          # Wang 2023 Table 2: exponent in '(Age/5.29)^0.278'
+    cov_bsa_cl  <- 0.721; label("Power exponent of body surface area on CL (unitless)")           # Wang 2023 Table 2: exponent in '(BSA/0.735)^0.721'
+    cov_crcl_cl <- 0.256; label("Power exponent of BSA-normalized eGFR on CL (unitless)")         # Wang 2023 Table 2: exponent in '(eGFR x 1.73/192 x BSA)^0.256'
+    cov_bsa_vc  <- 0.985; label("Power exponent of body surface area on Vc (unitless)")           # Wang 2023 Table 2: exponent in '(BSA/0.735)^0.985'
+    cov_age_q   <- 0.278; label("Power exponent of age on Q (unitless)")                          # Wang 2023 Table 2: exponent in '(Age/5.29)^0.278'
 
     # Between-subject variability, exponential. Wang 2023 Table 2 'IIV (%)'
     # column; converted with the log-normal identity omega^2 = log(1 + CV^2).
@@ -218,10 +218,10 @@ Hui_2019_methotrexate <- function() {
     # and by BSA and divided by 192. See covariateData$CRCL for why this
     # grouping is used and what the alternative would be.
     cl <- exp(lcl + etalcl + iovCl) *
-      (BSA / 0.735)^e_bsa_cl *
-      (CRCL * 1.73 * BSA / 192)^e_crcl_cl
-    vc <- exp(lvc) * (BSA / 0.735)^e_bsa_vc
-    q  <- exp(lq)  * (AGE / 5.29)^e_age_q
+      (BSA / 0.735)^cov_bsa_cl *
+      (CRCL * 1.73 * BSA / 192)^cov_crcl_cl
+    vc <- exp(lvc) * (BSA / 0.735)^cov_bsa_vc
+    q  <- exp(lq)  * (AGE / 5.29)^cov_age_q
     vp <- exp(lvp + etalvp)
 
     kel <- cl / vc

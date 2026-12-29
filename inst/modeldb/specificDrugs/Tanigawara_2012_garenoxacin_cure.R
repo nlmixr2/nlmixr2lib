@@ -4,7 +4,7 @@ Tanigawara_2012_garenoxacin_cure <- function() {
     "oral garenoxacin 400 mg once daily in Japanese patients with mild or",
     "moderate secondary infection of chronic respiratory disease (Tanigawara",
     "2012 phase III, n = 66 patients with an isolated pathogen and MIC). The",
-    "probability of cure is expit(logit_ref + e_log10faucmic_success x",
+    "probability of cure is expit(logit_ref + cov_log10faucmic_success x",
     "log10(fu x AUC_GARENOXACIN / MIC)), i.e. logistic in the common",
     "logarithm of the unbound AUC0-24/MIC ratio. There is no PK layer: the",
     "total steady-state AUC0-24 is a covariate column that can be generated",
@@ -92,7 +92,7 @@ Tanigawara_2012_garenoxacin_cure <- function() {
     # transformation)'. Figure 5 confirms the base-10 log: the curve passes
     # 39% at fAUC/MIC = 1 h, 75% at the 28 h CART split and 94% at 1000 h.
     logit_ref <- -0.4565; label("Logit of clinical cure at fAUC0-24/MIC = 1 h, i.e. log10 ratio of zero (unitless)") # Table 6 continuous model: intercept -0.4565 (SE 1.0317)
-    e_log10faucmic_success <- 1.0865; label("Log-odds of clinical cure per unit increase in log10(fAUC0-24/MIC) (unitless)") # Table 6 continuous model: coefficient 1.0865 (SE 0.4526), odds ratio 2.964, p = 0.0164
+    cov_log10faucmic_success <- 1.0865; label("Log-odds of clinical cure per unit increase in log10(fAUC0-24/MIC) (unitless)") # Table 6 continuous model: coefficient 1.0865 (SE 0.4526), odds ratio 2.964, p = 0.0164
 
     # Garenoxacin serum protein binding 75% (Discussion, citing Van Wart et
     # al.), so fu = 0.25; the paper uses it to turn the AUC0-24/MIC target of
@@ -107,7 +107,7 @@ Tanigawara_2012_garenoxacin_cure <- function() {
     # PK/PD index in hours: unbound AUC0-24 (ug*h/mL) over MIC (ug/mL).
     faucmic <- fu * AUC_GARENOXACIN / MIC
 
-    logit_clinical_success <- logit_ref + e_log10faucmic_success * log10(faucmic)
+    logit_clinical_success <- logit_ref + cov_log10faucmic_success * log10(faucmic)
     prob_clinical_success <- expit(logit_clinical_success)
 
     # Deterministic probability; sample outcomes downstream with

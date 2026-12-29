@@ -68,12 +68,12 @@ entry in `inst/modeldb/specificDrugs/Tobin_2026_atomoxetine.R`. Collected here:
 | `lka` (first-order absorption) | 27.35 1/h | Table 3, row `ka` |
 | `lvc` (Vc/F at 70 kg) | 175.94 L | Table 3, row `Vc/F` |
 | `lcl` (CL/F at 70 kg) | 39.03 L/h | Table 3, row `CL/F` |
-| `e_wt_vc` (allometric exponent, Vc/F) | 1.0 (fixed) | Equation (3), Equation (4); Results "Covariate Model" |
-| `e_wt_cl` (allometric exponent, CL/F) | 0.75 (fixed) | Equation (3); Results "Covariate Model" |
-| `e_cyp2d6_pm_vc_cl` (Frel, CYP2D6 PM) | 3.02 | Table 3, row `Frel CYP2D6,PM`; Results "Covariate Model" |
-| `e_cyp2d6_im_vc_cl` (Frel, CYP2D6 IM) | 1.33 | Table 3, row labelled `Frel CYP2C6,IM` (description reads "CYP2D6 IMs") |
-| `e_cyp2c19_pm_vc_cl` (Frel, CYP2C19 PM) | 2.32 | Table 3, row `Frel CYP2C19,PM` |
-| `e_cyp2d6_pm_cl` (CL/F effect, CYP2D6 PM) | -0.81 | Table 3, row `E CYP2D6,PM`; Discussion "Impact of Covariates" |
+| `cov_wt_vc` (allometric exponent, Vc/F) | 1.0 (fixed) | Equation (3), Equation (4); Results "Covariate Model" |
+| `cov_wt_cl` (allometric exponent, CL/F) | 0.75 (fixed) | Equation (3); Results "Covariate Model" |
+| `cov_cyp2d6_pm_vc_cl` (Frel, CYP2D6 PM) | 3.02 | Table 3, row `Frel CYP2D6,PM`; Results "Covariate Model" |
+| `cov_cyp2d6_im_vc_cl` (Frel, CYP2D6 IM) | 1.33 | Table 3, row labelled `Frel CYP2C6,IM` (description reads "CYP2D6 IMs") |
+| `cov_cyp2c19_pm_vc_cl` (Frel, CYP2C19 PM) | 2.32 | Table 3, row `Frel CYP2C19,PM` |
+| `cov_cyp2d6_pm_cl` (CL/F effect, CYP2D6 PM) | -0.81 | Table 3, row `E CYP2D6,PM`; Discussion "Impact of Covariates" |
 | `etald1` / `etalka` / `etalvc` / `etalcl` | 127.42 / 182.7 / 64.52 / 75.48 CV% | Table 3, BSV block |
 | `addSd` / `propSd` | 0.81 ng/mL / 21.39 CV% | Table 3, RUV block; Results "Structural Model" |
 | `d/dt(depot)`, `d/dt(central)`, `dur(depot)` | n/a | Results "Structural Model" (one compartment, zero-order transit into depot, first-order absorption, first-order elimination) |

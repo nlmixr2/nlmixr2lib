@@ -122,7 +122,7 @@ Moein_2025_etrolizumab_induction_endorem <- function() {
       reference_category = NULL,
       notes = paste0(
         "Linear effect on the logit, CENTERED at the reference score of ",
-        "12.0: e_sescd_endorem * (SCORE_SESCD - 12.0). The centering is ",
+        "12.0: cov_sescd_endorem * (SCORE_SESCD - 12.0). The centering is ",
         "load-bearing and is what makes the printed intercept a ",
         "probability AT the reference covariates -- Table S8 footnote b ",
         "defines the intercept patient as having 'SES-CD score: 12.0', ",
@@ -143,7 +143,7 @@ Moein_2025_etrolizumab_induction_endorem <- function() {
       reference_category = NULL,
       notes = paste0(
         "Linear effect on the logit, CENTERED at the INDUCTION ",
-        "reference score of 322: e_cdai_endorem * (SCORE_CDAI - 322). ",
+        "reference score of 322: cov_cdai_endorem * (SCORE_CDAI - 322). ",
         "Note that the reference differs between phases -- Table S8 ",
         "(induction) uses 322 while Table S9 (maintenance) uses 320 -- ",
         "so the maintenance companion models center at 320. Higher ",
@@ -197,14 +197,14 @@ Moein_2025_etrolizumab_induction_endorem <- function() {
     logite0 <- logit(0.0577); label("Logit of the probability of endoscopic remission at end of induction for the reference placebo patient (unitless)")  # Table S8: Intercept = 0.0577 (RSE 14.0%, P < 0.01), on the PROBABILITY scale per the Units line and footnote b
 
     # ----- Exposure slope (log-odds per ug/mL) -----
-    e_ctrough_endorem <- 0.0495; label("Log-odds of endoscopic remission at end of induction per ug/mL of single-dose week-4 trough (unitless)")  # Table S8 'ER effect' = 0.0495 (RSE 95.8%); main-text Table 2 gives the same value with P = 0.297
+    cov_ctrough_endorem <- 0.0495; label("Log-odds of endoscopic remission at end of induction per ug/mL of single-dose week-4 trough (unitless)")  # Table S8 'ER effect' = 0.0495 (RSE 95.8%); main-text Table 2 gives the same value with P = 0.297
 
     # ----- Covariate effects on the logit -----
-    e_tnfnaive_endorem <- 0.785;    label("Log-odds shift for TNF-naive vs TNF-experienced patients (unitless)")             # Table S8 'TNF-naive' = 0.785 (RSE 48.4%, P < 0.05)
-    e_ileum_endorem    <- -1.03;    label("Log-odds shift for ileum-only vs ileocolonic disease location (unitless)")        # Table S8 'Disease location Ileum only' = -1.03 (RSE 50.8%, P < 0.05)
-    e_colon_endorem    <- 0.881;    label("Log-odds shift for colon-only vs ileocolonic disease location (unitless)")        # Table S8 'Disease location Colon only' = 0.881 (RSE 46.9%, P < 0.05)
-    e_sescd_endorem    <- -0.113;   label("Log-odds shift per SES-CD point above the reference score of 12.0 (unitless)")    # Table S8 'SES-CD effect' = -0.113 (RSE 34.6%, P < 0.05); units 'LO per score'
-    e_cdai_endorem     <- -0.00578; label("Log-odds shift per CDAI point above the induction reference score of 322 (unitless)")  # Table S8 'CDAI effect' = -0.00578 (RSE 51.8%); units 'LO per score'
+    cov_tnfnaive_endorem <- 0.785;    label("Log-odds shift for TNF-naive vs TNF-experienced patients (unitless)")             # Table S8 'TNF-naive' = 0.785 (RSE 48.4%, P < 0.05)
+    cov_ileum_endorem    <- -1.03;    label("Log-odds shift for ileum-only vs ileocolonic disease location (unitless)")        # Table S8 'Disease location Ileum only' = -1.03 (RSE 50.8%, P < 0.05)
+    cov_colon_endorem    <- 0.881;    label("Log-odds shift for colon-only vs ileocolonic disease location (unitless)")        # Table S8 'Disease location Colon only' = 0.881 (RSE 46.9%, P < 0.05)
+    cov_sescd_endorem    <- -0.113;   label("Log-odds shift per SES-CD point above the reference score of 12.0 (unitless)")    # Table S8 'SES-CD effect' = -0.113 (RSE 34.6%, P < 0.05); units 'LO per score'
+    cov_cdai_endorem     <- -0.00578; label("Log-odds shift per CDAI point above the induction reference score of 322 (unitless)")  # Table S8 'CDAI effect' = -0.00578 (RSE 51.8%); units 'LO per score'
 
     # ----- No between-subject variability, no residual error -----
     addSd_prob_endorem <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
@@ -217,12 +217,12 @@ Moein_2025_etrolizumab_induction_endorem <- function() {
     # vanishes for a reference patient and logite0 alone remains.
     logit_endorem <-
       logite0 +
-      e_ctrough_endorem * CTROUGH +
-      e_tnfnaive_endorem * (1 - PRIOR_TNF) +
-      e_ileum_endorem * DISLOC_ILEUM +
-      e_colon_endorem * DISLOC_COLON +
-      e_sescd_endorem * (SCORE_SESCD - 12.0) +
-      e_cdai_endorem * (SCORE_CDAI - 322)
+      cov_ctrough_endorem * CTROUGH +
+      cov_tnfnaive_endorem * (1 - PRIOR_TNF) +
+      cov_ileum_endorem * DISLOC_ILEUM +
+      cov_colon_endorem * DISLOC_COLON +
+      cov_sescd_endorem * (SCORE_SESCD - 12.0) +
+      cov_cdai_endorem * (SCORE_CDAI - 322)
 
     prob_endorem <- expit(logit_endorem)
 

@@ -236,7 +236,7 @@ Gaohua_2015_lung_pbpk_isoniazid <- function() {
     # is a figure-derived quantity, not a published number, and must not be
     # used as a validation target.
     lcl_nonrenal  <- fixed(log(26.10)); label("Non-renal (NAT2) clearance in an extensive metaboliser (L/h)")  # figure-derived: back-solved from Supplementary Figure 2C; see the note above
-    e_nat2slow_cl_nonren <- fixed(-0.75); label("Fractional change in non-renal clearance in an NAT2 slow acetylator (unitless)")  # Appendix S2 (relative activity of the cytosolic enzyme in EM and PM subjects was 1 and 0.25)
+    cov_nat2slow_cl_nonren <- fixed(-0.75); label("Fractional change in non-renal clearance in an NAT2 slow acetylator (unitless)")  # Appendix S2 (relative activity of the cytosolic enzyme in EM and PM subjects was 1 and 0.25)
 
     peff_lung <- fixed(0.21e-4); label("Lung effective permeability (cm/s)")            # Table S2 "Lung effective permeability" (0.21 x 10^-4 cm/s); Results 'Data sources': estimated from the Calu-3:Caco-2 correlation, corrected for fni = 0.999 at pH 7.4
     fu_mass   <- fixed(0.984); label("Unbound fraction in the lung tissue mass (fraction)")            # Table S2 "Lung fu mass"; Methods reports the same value for isoniazid
@@ -268,7 +268,7 @@ Gaohua_2015_lung_pbpk_isoniazid <- function() {
     # Total systemic clearance.  The NAT2 cytosolic route carries the paper's
     # published relative activity: 1 in extensive metabolisers, 0.25 in poor
     # metabolisers (Appendix S2), i.e. a multiplier of (1 - 0.75 * NAT2_SLOW).
-    cl <- exp(lcl_renal) + exp(lcl_nonrenal) * (1 + e_nat2slow_cl_nonren * NAT2_SLOW)
+    cl <- exp(lcl_renal) + exp(lcl_nonrenal) * (1 + cov_nat2slow_cl_nonren * NAT2_SLOW)
 
     # =============== 3. Regional lung geometry ===============
     # PBR, mass and ELF split on the same proportions; a lobe and an airway

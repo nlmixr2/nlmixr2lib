@@ -5,7 +5,7 @@ Tanigawara_2012_garenoxacin_cure_cart <- function() {
     "moderate secondary infection of chronic respiratory disease (Tanigawara",
     "2012 phase III, n = 66), with the unbound AUC0-24/MIC ratio",
     "dichotomised at the CART-derived split of 28 h. The probability of cure",
-    "is expit(logit_ref + e_faucmic28_success x I(fu x AUC_GARENOXACIN / MIC",
+    "is expit(logit_ref + cov_faucmic28_success x I(fu x AUC_GARENOXACIN / MIC",
     "> 28)): 40.0% at or below the split and 91.8% above it. The",
     "continuous-index fit of the same data is",
     "Tanigawara_2012_garenoxacin_cure."
@@ -70,7 +70,7 @@ Tanigawara_2012_garenoxacin_cure_cart <- function() {
     # expit(-0.4055) = 0.400 (2/5) and expit(-0.4055 + 2.8214) = 0.918
     # (56/61).
     logit_ref <- -0.4055; label("Logit of clinical cure at fAUC0-24/MIC <= 28 h (unitless)") # Table 6 categorical model: intercept -0.4055 (SE 0.9129)
-    e_faucmic28_success <- 2.8214; label("Log-odds increment of clinical cure for fAUC0-24/MIC > 28 h (unitless)") # Table 6 categorical model: coefficient 2.8214 (SE 1.0253), odds ratio 16.80, p = 0.0059
+    cov_faucmic28_success <- 2.8214; label("Log-odds increment of clinical cure for fAUC0-24/MIC > 28 h (unitless)") # Table 6 categorical model: coefficient 2.8214 (SE 1.0253), odds ratio 16.80, p = 0.0059
 
     # CART split, a fixed breakpoint of the categorical regression rather
     # than one of its estimated coefficients.
@@ -85,7 +85,7 @@ Tanigawara_2012_garenoxacin_cure_cart <- function() {
     above_split <- 0
     if (faucmic > faucmic_split) above_split <- 1
 
-    logit_clinical_success <- logit_ref + e_faucmic28_success * above_split
+    logit_clinical_success <- logit_ref + cov_faucmic28_success * above_split
     prob_clinical_success <- expit(logit_clinical_success)
 
     prob_clinical_success ~ add(addSd_prob_clinical_success)

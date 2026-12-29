@@ -31,7 +31,7 @@ Buurman_2015_infliximab <- function() {
         "Canonical SEXF orientation is preserved (1 = female, 0 = male), while",
         "keeping Buurman 2015's verbatim female reference CL_pop = 0.199 L/day",
         "and male multiplier 1.345 (+34.5% higher CL in males) via",
-        "(1 + e_sexf_cl * (1 - SEXF)). Although the prose below Equation (2)",
+        "(1 + cov_sexf_cl * (1 - SEXF)). Although the prose below Equation (2)",
         "on p. 534 prints 'SEX is defined as 0 for males and 1 for females',",
         "Results (p. 533: 'CL for male patients was estimated to be 35% higher",
         "than in females'), Discussion (p. 537), Figures 5-6, and Table 4 all",
@@ -77,7 +77,7 @@ Buurman_2015_infliximab <- function() {
         "Time-invariant baseline Harvey-Bradshaw Index (Table 1a: median 6,",
         "range 3-24; 8 missing values imputed to the cohort median of 6 per",
         "Methods p. 531, including UC patients). Applied to central volume Vc",
-        "as (1 + e_score_hbi_vc)^(SCORE_HBI - 6) = 0.964^(SCORE_HBI - 6),",
+        "as (1 + cov_score_hbi_vc)^(SCORE_HBI - 6) = 0.964^(SCORE_HBI - 6),",
         "resolving the printed Equation (2) dropped-superscript typo",
         "('V_i = V_pop * 0.964 * (HBI - 6)') while staying strictly positive",
         "over the full lognormal(1.96, 0.53) simulation distribution and",
@@ -196,10 +196,10 @@ Buurman_2015_infliximab <- function() {
     # Equation (1) reports 3-significant-digit multipliers (1.345^SEX,
     # 1.722^ATI, 1.40^PERIOD) corresponding to Table 3's rounded percentages
     # (+35%, +72%, +40%).
-    e_trtph_maintenance_cl <-  0.40;   label("Fractional increase in CL during maintenance phase (fraction)")                       # Buurman 2015 Eq. 1: 1.40^PERIOD; Table 3 row 'theta_period' = +40% (RSE 11%, 95% CI 15-94%)
-    e_ada_cl               <-  0.722;  label("Fractional increase in CL with anti-infliximab antibodies (fraction)")                # Buurman 2015 Eq. 1: 1.722^ATI; Table 3 row 'theta_ATI' = +72% (RSE 35%, 95% CI 24-136%)
-    e_sexf_cl              <-  0.345;  label("Fractional increase in CL for male sex relative to female reference (fraction)")       # Buurman 2015 Eq. 1: 1.345^SEX; Table 3 row 'theta_sex' = +35% (RSE 34%, 95% CI 12-59%)
-    e_score_hbi_vc         <- -0.036;  label("Fractional change in Vc per baseline HBI point from median 6 (unitless)")              # Buurman 2015 Eq. 2: 0.964 (= 1 - 0.036); Table 3 row 'Theta_HBI' = -3.6% per HBI point (RSE 28%, 95% CI -7.5 to -0.4)
+    cov_trtph_maintenance_cl <-  0.40;   label("Fractional increase in CL during maintenance phase (fraction)")                       # Buurman 2015 Eq. 1: 1.40^PERIOD; Table 3 row 'theta_period' = +40% (RSE 11%, 95% CI 15-94%)
+    cov_ada_cl               <-  0.722;  label("Fractional increase in CL with anti-infliximab antibodies (fraction)")                # Buurman 2015 Eq. 1: 1.722^ATI; Table 3 row 'theta_ATI' = +72% (RSE 35%, 95% CI 24-136%)
+    cov_sexf_cl              <-  0.345;  label("Fractional increase in CL for male sex relative to female reference (fraction)")       # Buurman 2015 Eq. 1: 1.345^SEX; Table 3 row 'theta_sex' = +35% (RSE 34%, 95% CI 12-59%)
+    cov_score_hbi_vc         <- -0.036;  label("Fractional change in Vc per baseline HBI point from median 6 (unitless)")              # Buurman 2015 Eq. 2: 0.964 (= 1 - 0.036); Table 3 row 'Theta_HBI' = -3.6% per HBI point (RSE 28%, 95% CI -7.5 to -0.4)
 
     # Inter-individual variability (diagonal; no off-diagonal covariance
     # reported in Table 3; EBE shrinkage 3% for both CL and Vc).
@@ -222,13 +222,13 @@ Buurman_2015_infliximab <- function() {
     # Eq. (1): CL_i = CL_pop * 1.345^SEX * 1.722^ATI * 1.40^PERIOD.
     # For binary 0/1 indicators, (1 + e * cov) equals (1 + e)^cov identically.
     cl <- exp(lcl + etalcl) *
-      (1 + e_sexf_cl * sex_male) *
-      (1 + e_ada_cl * ADA_POS) *
-      (1 + e_trtph_maintenance_cl * TRTPH_MAINTENANCE)
+      (1 + cov_sexf_cl * sex_male) *
+      (1 + cov_ada_cl * ADA_POS) *
+      (1 + cov_trtph_maintenance_cl * TRTPH_MAINTENANCE)
 
     # Eq. (2): geometric/power form V_i = V_pop * 0.964^(HBI - 6), resolving
     # the printed dropped superscript 'V_i = V_pop * 0.964 * (HBI - 6)'.
-    vc <- exp(lvc + etalvc) * (1 + e_score_hbi_vc)^(SCORE_HBI - 6)
+    vc <- exp(lvc + etalvc) * (1 + cov_score_hbi_vc)^(SCORE_HBI - 6)
 
     q  <- exp(lq)
     vp <- exp(lvp)

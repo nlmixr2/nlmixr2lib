@@ -85,16 +85,16 @@ the two Methods equations (linear and sigmoid Emax logistic regression).
 | ORR | `logitemax` (Emax) | 2.29 | Figure 3a table |
 | ORR | `lec50` ('Log(EC50)') | 2.64 | Figure 3a table |
 | ORR | `lhill` ('H') | 3.25 | Figure 3a table; log scale, see Gate 1 |
-| ORR | `e_sexf_logit` | 1.78 | Figure 3a table, 'Sex (female vs male)' |
+| ORR | `cov_sexf_logit` | 1.78 | Figure 3a table, 'Sex (female vs male)' |
 | CR | `logit_ref` (intercept) | -9.81 | Figure 3b table |
-| CR | `e_auc_idecel_logit` (slope) | 0.67 | Figure 3b table |
-| CR | `e_mcprot_gt10_logit` | -1.68 | Figure 3b table, 'Baseline serum M protein level (> 10 g/L vs <= 10 g/L)' |
+| CR | `cov_auc_idecel_logit` (slope) | 0.67 | Figure 3b table |
+| CR | `cov_mcprot_gt10_logit` | -1.68 | Figure 3b table, 'Baseline serum M protein level (> 10 g/L vs <= 10 g/L)' |
 | CRS-toci | `logite0` (E0) | -2.37 | Figure 3c table |
 | CRS-toci | `logitemax` (Emax) | 0.44 | Figure 3c table |
 | CRS-toci | `lec50` ('Log(EC50)') | 2.61 | Figure 3c table |
 | CRS-toci | `lhill` ('H') | 4.67 | Figure 3c table; log scale, see Gate 1 |
 | CRS-steroids | `logit_ref` (intercept) | -11.1 | Figure 3d table |
-| CRS-steroids | `e_auc_idecel_logit` (slope) | 0.61 | Figure 3d table |
+| CRS-steroids | `cov_auc_idecel_logit` (slope) | 0.61 | Figure 3d table |
 | All | `addSd_prob_*` | 0.001 (fixed) | Not from the source (Bernoulli likelihood) |
 
 | Equation | Source |

@@ -80,8 +80,8 @@ Ouerdani_2015_pazopanib_mouse <- function() {
     # antiangiogenic exponent was estimated; the cytotoxic exponent was
     # initially estimated at 0.0002 and then fixed to 0 (paper text:
     # "the level of pazopanib exposure had no impact on the cytotoxic effect").
-    e_auc_pazo_k_aa   <- 0.332;        label("Power exponent of AUC_PAZO on antiangiogenic rate c (unitless)") # Ouerdani 2015 Table 1 preclinical b_c = 0.332 (RSE 15%)
-    e_auc_pazo_k_cyto <- fixed(0);     label("Power exponent of AUC_PAZO on cytotoxic rate a (unitless)")      # Ouerdani 2015 Table 1 preclinical b_a fixed to 0 (initially estimated at 0.0002, then fixed)
+    cov_auc_pazo_k_aa   <- 0.332;        label("Power exponent of AUC_PAZO on antiangiogenic rate c (unitless)") # Ouerdani 2015 Table 1 preclinical b_c = 0.332 (RSE 15%)
+    cov_auc_pazo_k_cyto <- fixed(0);     label("Power exponent of AUC_PAZO on cytotoxic rate a (unitless)")      # Ouerdani 2015 Table 1 preclinical b_a fixed to 0 (initially estimated at 0.0002, then fixed)
 
     # Empirical structural exponent on tumour-driven capacity growth dK/dt = b * P^n - c * K.
     # Fixed at 1 for the mouse fit per the paper (likelihood-profile-tested
@@ -131,8 +131,8 @@ Ouerdani_2015_pazopanib_mouse <- function() {
     # convention) would keep a non-zero cytotoxic rate active in vehicle
     # animals, which contradicts the paper's vehicle-arm tumour trajectory.
     if (AUC_PAZO > 0) {
-      cyto_rate <- a0 * AUC_PAZO^e_auc_pazo_k_cyto
-      aa_rate   <- c0 * AUC_PAZO^e_auc_pazo_k_aa
+      cyto_rate <- a0 * AUC_PAZO^cov_auc_pazo_k_cyto
+      aa_rate   <- c0 * AUC_PAZO^cov_auc_pazo_k_aa
     } else {
       cyto_rate <- 0
       aa_rate   <- 0

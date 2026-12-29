@@ -55,7 +55,7 @@ Prados_2014_cephalexin_dog <- function() {
       reference_category = "0 (male)",
       notes = paste(
         "Prados 2014 codes sex as '0 = female and 1 = male' (Methods 2.3), the reverse of",
-        "SEXF, so the paper's sex indicator is (1 - SEXF) and the coefficient e_male_kel",
+        "SEXF, so the paper's sex indicator is (1 - SEXF) and the coefficient cov_male_kel",
         "keeps the paper's sign: males eliminate cephalexin faster. Seven females and seven",
         "males, none castrated (Table 1; Discussion). Acts on ke only (Table 3 footnote a)."
       ),
@@ -122,11 +122,11 @@ Prados_2014_cephalexin_dog <- function() {
     #   Vd/F = 565 * exp(-0.25 * age) * exp(0.337 * breed)
     #   Ke   = 0.34 * exp(0.124 * sex) * exp(-0.154 * age)
     # with age 1 = aged, breed 1 = Beagle, sex 1 = male (Methods 2.3).
-    e_age_ge10_tlag <- 1.42; label("Effect of aged-dog status on log Tlag (unitless)") # Prados 2014 Table 3 footnote a: exp(1.42 x age)
-    e_age_ge10_vc <- -0.25; label("Effect of aged-dog status on log Vd/F (unitless)") # Prados 2014 Table 3 footnote a: exp(-0.25 x age)
-    e_strain_beagle_vc <- 0.337; label("Effect of Beagle breed on log Vd/F (unitless)") # Prados 2014 Table 3 footnote a: exp(0.337 x breed)
-    e_male_kel <- 0.124; label("Effect of male sex on log ke (unitless)") # Prados 2014 Table 3 footnote a: exp(0.124 x sex), sex 1 = male
-    e_age_ge10_kel <- -0.154; label("Effect of aged-dog status on log ke (unitless)") # Prados 2014 Table 3 footnote a: exp(-0.154 x age)
+    cov_age_ge10_tlag <- 1.42; label("Effect of aged-dog status on log Tlag (unitless)") # Prados 2014 Table 3 footnote a: exp(1.42 x age)
+    cov_age_ge10_vc <- -0.25; label("Effect of aged-dog status on log Vd/F (unitless)") # Prados 2014 Table 3 footnote a: exp(-0.25 x age)
+    cov_strain_beagle_vc <- 0.337; label("Effect of Beagle breed on log Vd/F (unitless)") # Prados 2014 Table 3 footnote a: exp(0.337 x breed)
+    cov_male_kel <- 0.124; label("Effect of male sex on log ke (unitless)") # Prados 2014 Table 3 footnote a: exp(0.124 x sex), sex 1 = male
+    cov_age_ge10_kel <- -0.154; label("Effect of aged-dog status on log ke (unitless)") # Prados 2014 Table 3 footnote a: exp(-0.154 x age)
 
     # Residual error -- Prados 2014 Table 3, 'Residual variability' rows of
     # the final model; 'combination error model' (Results). The proportional
@@ -139,10 +139,10 @@ Prados_2014_cephalexin_dog <- function() {
     # Typical-value model: Prados 2014 estimated exponential inter-individual
     # and inter-occasion variability on all four parameters (Results) but did
     # not report their magnitudes, so no random effects are carried.
-    tlag <- exp(ltlag + e_age_ge10_tlag * AGE_GE10)
+    tlag <- exp(ltlag + cov_age_ge10_tlag * AGE_GE10)
     ka <- exp(lka)
-    vc <- exp(lvc + e_age_ge10_vc * AGE_GE10 + e_strain_beagle_vc * STRAIN_BEAGLE) * WT
-    kel <- exp(lkel + e_male_kel * (1 - SEXF) + e_age_ge10_kel * AGE_GE10)
+    vc <- exp(lvc + cov_age_ge10_vc * AGE_GE10 + cov_strain_beagle_vc * STRAIN_BEAGLE) * WT
+    kel <- exp(lkel + cov_male_kel * (1 - SEXF) + cov_age_ge10_kel * AGE_GE10)
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central

@@ -75,9 +75,9 @@ The same information is available programmatically via
 | `lmtt` | 1.08 h | Table S3 "Mean transit time (h)", 0.837-1.33 |
 | `lntr` | 10.1 | Table S3 "Number of transit compartments", 7.66-14.5 |
 | `lfdepot` | 1, fixed | Table S3 "Relative bioavailability [F] = 1 fixed"; `$THETA(4) (1) FIX` |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1.0, fixed | Supplementary Methods para. 2; `$PK ALLMCL_WT`, `ALLMV_WT` |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1.0, fixed | Supplementary Methods para. 2; `$PK ALLMCL_WT`, `ALLMV_WT` |
 | Reference weight | 30 kg | Table S3 footnote b; `$PK TVWT = 30` |
-| `e_taf_fdepot` | -0.196 | Table S3 "Effect of FTC/TAF on bioavailability" -19.6% (-30.8%, -8.13%); `$THETA(14) = 0.804` |
+| `cov_taf_fdepot` | -0.196 | Table S3 "Effect of FTC/TAF on bioavailability" -19.6% (-30.8%, -8.13%); `$THETA(14) = 0.804` |
 | `etalcl` (BSV CL) | 21.1% CV -> 0.044521 | Table S3 "Clearance" BSV, 16.0-27.0; footnote c defines %CV = sqrt(omega^2) x 100 |
 | BOV on F (observed doses) | 22.1% CV -> 0.048841 | Table S3 "Bioavailability of observed doses", 17.2-28.6 |
 | BOV on F (pre-dose occasion) | 22.1% x 3.35 -> 0.548118 | Table S3 "Scaling factor for increased variability of pre-dose bioavailability" 3.35 (2.25, 4.86); `$PK BOVBIO = ETA(13)*PDBOVBIO` |

@@ -176,11 +176,11 @@ Zou_2020_leuprorelin <- function() {
     label("Growth rate GR of the drug-resistant PSA fraction (1/day)") # Table 2: GR = 6.54 x 10^-4 day^-1 (%CV 28.4)
 
     # Covariate effects (Table 2; functional forms Eqs 16-17).
-    e_hgb_rp <- 2.30
+    cov_hgb_rp <- 2.30
     label("Power exponent of hemoglobin (/13.6 g/dL) on RP (unitless)") # Table 2: theta HGB_RP = 2.30 (%CV 24.7)
-    e_psa_bl_kse <- 0.174
+    cov_psa_bl_kse <- 0.174
     label("Power exponent of baseline PSA (/8.5 ng/mL) on DS (unitless)") # Table 2: theta BAS_DS = 0.174 (%CV 24.5)
-    e_antiandrogen_kse <- 0.677
+    cov_antiandrogen_kse <- 0.677
     label("Exponential coefficient of antiandrogen use on DS (unitless)") # Table 2: theta AND_DS = 0.677 (%CV 30.0)
 
     # IIV: exponential (Eq 4); Table 2 reports the variances omega^2.
@@ -196,10 +196,10 @@ Zou_2020_leuprorelin <- function() {
   model({
     # Individual parameters (Eqs 4, 16, 17)
     kse <- exp(lkse + etalkse) *
-      (PSA_BL / 8.5)^e_psa_bl_kse *
-      exp(e_antiandrogen_kse * CONMED_ANTIANDROGEN)
+      (PSA_BL / 8.5)^cov_psa_bl_kse *
+      exp(cov_antiandrogen_kse * CONMED_ANTIANDROGEN)
     kge_sens <- exp(lkge_sens + etalkge_sens)
-    rp <- exp(lrp + etalrp) * (HGB / 13.6)^e_hgb_rp
+    rp <- exp(lrp + etalrp) * (HGB / 13.6)^cov_hgb_rp
     kge <- exp(lkge + etalkge)
 
     # Drug-resistant fraction of the baseline PSA (Methods: R = exp(-RP))

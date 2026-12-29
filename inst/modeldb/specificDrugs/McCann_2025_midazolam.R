@@ -281,9 +281,9 @@ McCann_2025_midazolam <- function() {
     # volumes) did not improve the fit significantly and disagreed with
     # reported values, so the fixed exponents were retained.
     # ================================================================
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on (WT / 70) for CL and Q (unitless)")    # Methods 'Population PK Analysis'; Supplementary Equation S2 and Table S4
-    e_wt_vc <- fixed(1.0)
+    cov_wt_vc <- fixed(1.0)
     label("Allometric exponent on (WT / 70) for V1 and V2 (unitless)")   # Methods 'Population PK Analysis'; Supplementary Equation S2 and Table S4
 
     # ================================================================
@@ -319,10 +319,10 @@ McCann_2025_midazolam <- function() {
     #   V2 = theta_V2 * (WT/70)
     # IIV is carried on CL only.
     # ----------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc)          * (WT / 70)^e_wt_vc
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl
-    vp <- exp(lvp)          * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc)          * (WT / 70)^cov_wt_vc
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp)          * (WT / 70)^cov_wt_vc
 
     # ----------------------------------------------------------------
     # Micro-constants.

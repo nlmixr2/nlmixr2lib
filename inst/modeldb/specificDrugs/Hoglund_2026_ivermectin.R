@@ -152,17 +152,17 @@ Hoglund_2026_ivermectin <- function() {
     label("Fraction of ivermectin metabolized directly to M6, Fr (fraction)") # Table 1 Fr = 23.9%; code FPS = 0.23941
 
     # --- Covariate effects on ivermectin (fractional change) ---
-    e_conmed_piperaquine_cl <- -0.40995
+    cov_conmed_piperaquine_cl <- -0.40995
     label("Fractional change in ivermectin CL/F with concomitant DHA-piperaquine (fraction)") # Table 1 DHA-PPQ_CL/F = -41.0%; code PPQ_CL_IVM_cov = -0.40995
-    e_conmed_piperaquine_mtt <- 0.32282
+    cov_conmed_piperaquine_mtt <- 0.32282
     label("Fractional change in ivermectin MTT with concomitant DHA-piperaquine (fraction)") # Table 1 DHA-PPQ_MTT = +32.3%; code PPQ_MTT_cov = 0.32282
-    e_sexf_vp <- 0.74614
+    cov_sexf_vp <- 0.74614
     label("Fractional increase in ivermectin Vp/F in females vs males (fraction)") # Table 1 Sex_Vp/F = +74.6%; code SEX_VP_IVM_cov = 0.74614
 
     # --- Allometric exponents (fixed; shared across parent and metabolites) ---
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on all apparent clearances (unitless)") # Methods: fixed 0.75 for clearance parameters, 60 kg reference
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on all apparent volumes (unitless)") # Methods: fixed 1 for volume parameters, 60 kg reference
 
     # --- Metabolite M1 (3"-O-demethyl ivermectin) structural PK ---
@@ -242,24 +242,24 @@ Hoglund_2026_ivermectin <- function() {
 
   model({
     # --- Individual ivermectin PK parameters ---
-    cl <- exp(lcl + etalcl) * (1 + e_conmed_piperaquine_cl * CONMED_PIPERAQUINE) * (WT / 60)^e_wt_cl
-    vc <- exp(lvc) * (WT / 60)^e_wt_vc
-    q <- exp(lq) * (WT / 60)^e_wt_cl
-    vp <- exp(lvp + etalvp) * (1 + e_sexf_vp * SEXF) * (WT / 60)^e_wt_vc
-    mtt <- exp(lmtt + etalmtt) * (1 + e_conmed_piperaquine_mtt * CONMED_PIPERAQUINE)
+    cl <- exp(lcl + etalcl) * (1 + cov_conmed_piperaquine_cl * CONMED_PIPERAQUINE) * (WT / 60)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 60)^cov_wt_vc
+    q <- exp(lq) * (WT / 60)^cov_wt_cl
+    vp <- exp(lvp + etalvp) * (1 + cov_sexf_vp * SEXF) * (WT / 60)^cov_wt_vc
+    mtt <- exp(lmtt + etalmtt) * (1 + cov_conmed_piperaquine_mtt * CONMED_PIPERAQUINE)
     ktr <- (ntr + 1) / mtt
 
     # --- Individual metabolite PK parameters ---
-    cl_m1 <- exp(lcl_m1 + etalcl_m1) * (WT / 60)^e_wt_cl
-    vc_m1 <- exp(lvc_m1 + etalvc_m1) * (WT / 60)^e_wt_vc
-    q_m1 <- exp(lq_m1) * (WT / 60)^e_wt_cl
-    vp_m1 <- exp(lvp_m1) * (WT / 60)^e_wt_vc
-    cl_m3 <- exp(lcl_m3 + etalcl_m3) * (WT / 60)^e_wt_cl
-    vc_m3 <- exp(lvc_m3 + etalvc_m3) * (WT / 60)^e_wt_vc
-    q_m3 <- exp(lq_m3) * (WT / 60)^e_wt_cl
-    vp_m3 <- exp(lvp_m3) * (WT / 60)^e_wt_vc
-    cl_m6 <- exp(lcl_m6 + etalcl_m6) * (WT / 60)^e_wt_cl
-    vc_m6 <- exp(lvc_m6) * (WT / 60)^e_wt_vc
+    cl_m1 <- exp(lcl_m1 + etalcl_m1) * (WT / 60)^cov_wt_cl
+    vc_m1 <- exp(lvc_m1 + etalvc_m1) * (WT / 60)^cov_wt_vc
+    q_m1 <- exp(lq_m1) * (WT / 60)^cov_wt_cl
+    vp_m1 <- exp(lvp_m1) * (WT / 60)^cov_wt_vc
+    cl_m3 <- exp(lcl_m3 + etalcl_m3) * (WT / 60)^cov_wt_cl
+    vc_m3 <- exp(lvc_m3 + etalvc_m3) * (WT / 60)^cov_wt_vc
+    q_m3 <- exp(lq_m3) * (WT / 60)^cov_wt_cl
+    vp_m3 <- exp(lvp_m3) * (WT / 60)^cov_wt_vc
+    cl_m6 <- exp(lcl_m6 + etalcl_m6) * (WT / 60)^cov_wt_cl
+    vc_m6 <- exp(lvc_m6) * (WT / 60)^cov_wt_vc
 
     # --- Micro-constants (molar flows) ---
     # Ivermectin elimination (cl/vc) splits into formation of M1, M3 and M6.

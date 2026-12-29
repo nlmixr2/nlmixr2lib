@@ -86,13 +86,13 @@ The full population schema is available via
 | `lvp_pyra`     (pyrimethamine V3/F)                   | log(51.224)           | Table 2, "Pyrimethamine Final" V3/F TV       |
 | `lalag_pyra`   (pyrimethamine ALAG)                   | log(0.394)            | Table 2, "Pyrimethamine Final" ALAG TV       |
 | `lfdepot_pyra` (pyrimethamine F)                      | fixed(log(1))         | Section 3.2, structural assumption           |
-| `e_preg_cl`     (sulfa CL/F additive shift PREG)      | 0.0284                | Table 2 Pregnancy-CL_b (sulfa)               |
-| `e_alb_cl`      (sulfa CL/F additive per g/L)         | 0.013                 | Table 2 Albumin-CL_a (sulfa)                 |
-| `e_preg_cl_pyra` (pyra CL/F additive shift PREG)      | 0.319                 | Table 2 Pregnancy-CL_b (pyra)                |
-| `e_age_cl_pyra`  (pyra CL/F additive per year AGE)    | 0.016                 | Table 2 Age-CL (pyra)                        |
-| `e_ga_vc`        (sulfa V2/F exponential per week GA) | 0.0093                | Table 2 Gestation-V2_c (sulfa)               |
-| `e_ga_vc_pyra`   (pyra V2/F exponential per week GA)  | 0.0079                | Table 2 Gestation-V2_c (pyra)                |
-| `e_wt_vc_pyra`   (pyra V2/F exponential per kg WT)    | 0.0084                | Table 2 Body weight-V2_d (pyra)              |
+| `cov_preg_cl`     (sulfa CL/F additive shift PREG)      | 0.0284                | Table 2 Pregnancy-CL_b (sulfa)               |
+| `cov_alb_cl`      (sulfa CL/F additive per g/L)         | 0.013                 | Table 2 Albumin-CL_a (sulfa)                 |
+| `cov_preg_cl_pyra` (pyra CL/F additive shift PREG)      | 0.319                 | Table 2 Pregnancy-CL_b (pyra)                |
+| `cov_age_cl_pyra`  (pyra CL/F additive per year AGE)    | 0.016                 | Table 2 Age-CL (pyra)                        |
+| `cov_ga_vc`        (sulfa V2/F exponential per week GA) | 0.0093                | Table 2 Gestation-V2_c (sulfa)               |
+| `cov_ga_vc_pyra`   (pyra V2/F exponential per week GA)  | 0.0079                | Table 2 Gestation-V2_c (pyra)                |
+| `cov_wt_vc_pyra`   (pyra V2/F exponential per kg WT)    | 0.0084                | Table 2 Body weight-V2_d (pyra)              |
 | `etalka`         (sulfa IIV ka, CV)                   | 1.026                 | Table 2 IIV_KA (sulfa, 102.6% CV)            |
 | `etalcl`         (sulfa IIV CL, CV)                   | 0.446                 | Table 2 IIV_CL (sulfa, 44.6% CV)             |
 | `etalq`          (sulfa IIV Q, CV)                    | 0.523                 | Table 2 IIV_Q (sulfa, 52.3% CV)              |

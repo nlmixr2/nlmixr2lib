@@ -14,7 +14,7 @@ Park_2025_testosterone_invitro <- function() {
     "absorption model (see Park_2025_rosiglitazone_invitro). HepaRG cells in",
     "the insert clear testosterone by a per-cell first-order metabolic",
     "clearance cl scaled non-proportionally by the seeded cell count,",
-    "cl = exp(lcl + e_cell_count_cl*log(CELL_COUNT)). The model is a",
+    "cl = exp(lcl + cov_cell_count_cl*log(CELL_COUNT)). The model is a",
     "deterministic typical-value structure; the source states a 30%",
     "metabolic-parameter variability for validation, encoded here as a fixed",
     "IIV on cl so that simulation reproduces the Figure 5B 90% prediction",
@@ -53,7 +53,7 @@ Park_2025_testosterone_invitro <- function() {
       description = paste(
         "Number of HepaRG cells seeded into the insert. Drives the per-cell",
         "metabolic clearance non-proportionally through",
-        "cl = exp(lcl + e_cell_count_cl*log(CELL_COUNT))."
+        "cl = exp(lcl + cov_cell_count_cl*log(CELL_COUNT))."
       ),
       units = "(count)",
       type = "continuous",
@@ -113,7 +113,7 @@ Park_2025_testosterone_invitro <- function() {
     # Per-cell metabolic clearance and its cell-count scaling exponent.
     lcl <- log(9.56e-6)
     label("Per-cell metabolic clearance of testosterone, meta (1/h/cell)") # Table 2 Testosterone meta final = 9.56e-6 (RSE 137.6%); Table 4 unit 1/h/cell
-    e_cell_count_cl <- 0.589
+    cov_cell_count_cl <- 0.589
     label("Cell-count scaling exponent on metabolic clearance (unitless)") # Table 2 Testosterone 'scaling factor' final = 0.589 (RSE 0.9%)
 
     # Insert volume, fixed to 1 so the state value equals its concentration.
@@ -133,7 +133,7 @@ Park_2025_testosterone_invitro <- function() {
     kamax <- exp(lkamax)
     ra <- exp(lra)
     gam1 <- exp(lgam1)
-    cl <- exp(lcl + e_cell_count_cl * log(CELL_COUNT) + etalcl)
+    cl <- exp(lcl + cov_cell_count_cl * log(CELL_COUNT) + etalcl)
     vc <- exp(lvc)
 
     # Weibull time factor: transfer rate is maximal at t = 0 and decays to 0 as

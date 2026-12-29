@@ -82,9 +82,9 @@ below collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl` (log CL at reference BW 3.3 kg, SCr 1 mg/dL)   | log(0.111) | Frymoyer 2013 Table 2, Final Model 'Typical Value of CL' = 0.111 L/h (RSE 4.2%) |
 | `lvc` (log Vc at reference BW 3.3 kg)                | log(1.56)  | Frymoyer 2013 Table 2, Final Model 'V' = 1.56 L (RSE 4.7%) |
-| `e_wt_birth_cl` (allometric BW exponent on CL)       | 0.75 (fixed) | Frymoyer 2013 Methods, "Population Pharmacokinetic Analysis" |
-| `e_wt_birth_vc` (allometric BW exponent on Vc)       | 1 (fixed)    | Frymoyer 2013 Methods, "Population Pharmacokinetic Analysis" |
-| `e_creat_cl` (power exponent on CREAT/1 for CL)      | -0.566       | Frymoyer 2013 Table 2 0.566 (RSE 21.9%); sign from the Table 2 footnote term (1/Cr)^0.566, consistent with Results: "a typical neonate with SCr 1.4 mg/dL had a clearance 27% lower than a neonate with SCr 0.8 mg/dL" |
+| `cov_wt_birth_cl` (allometric BW exponent on CL)       | 0.75 (fixed) | Frymoyer 2013 Methods, "Population Pharmacokinetic Analysis" |
+| `cov_wt_birth_vc` (allometric BW exponent on Vc)       | 1 (fixed)    | Frymoyer 2013 Methods, "Population Pharmacokinetic Analysis" |
+| `cov_creat_cl` (power exponent on CREAT/1 for CL)      | -0.566       | Frymoyer 2013 Table 2 0.566 (RSE 21.9%); sign from the Table 2 footnote term (1/Cr)^0.566, consistent with Results: "a typical neonate with SCr 1.4 mg/dL had a clearance 27% lower than a neonate with SCr 0.8 mg/dL" |
 | IIV CL (omega^2 = log(1 + 0.161^2))                  | 0.02559 (16.1% CV) | Frymoyer 2013 Table 2, Final Model 'Inter-individual variability of CL, %CV' (RSE 30.5%) |
 | `propSd` (proportional residual error)               | 0.162 (16.2% CV) | Frymoyer 2013 Table 2, Final Model 'Residual variability, %CV' (RSE 24.1%) |
 | Reference birth weight 3.3 kg                        | n/a | Frymoyer 2013 Table 2 footnote equation (Birthweight/3.3 kg)^0.75; Discussion "typical neonate in our study (BW 3.3kg, SCr 0.9 mg/dL)"; cohort median 3.32 kg per Table 1 |
@@ -672,7 +672,7 @@ stopifnot(
   correct ones.
 - **Sign of the SCr exponent.** Table 2 lists 0.566 against the
   footnote term (1/Cr)^0.566, so CL falls as SCr rises:
-  `e_creat_cl = -0.566` on `CREAT/1`. The Results agree: "a typical
+  `cov_creat_cl = -0.566` on `CREAT/1`. The Results agree: "a typical
   neonate with SCr 1.4 mg/dL had a clearance 27% lower than a neonate
   with SCr 0.8 mg/dL", and (1.4/0.8)^(-0.566) = 0.729.
 - **J Perinatol cohort covariates.** The follow-up reports birth weight

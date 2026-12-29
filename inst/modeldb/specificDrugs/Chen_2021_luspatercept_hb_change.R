@@ -3,7 +3,7 @@ Chen_2021_luspatercept_hb_change <- function() {
     "Linear exposure-response model relating the steady-state luspatercept AUC of the starting dose to the average change from baseline ",
     "in hemoglobin over the first 3-week dosing interval in adults with beta-thalassemia and a low transfusion burden ",
     "(< 12 RBC units/24 weeks) (Chen 2021, Figure 2A; n = 34 phase 2 patients with weekly hemoglobin during weeks 1-3). ",
-    "d_hb = d_hb_ref + e_auc_d_hb * AUCss with the printed slope 0.011 g/dL per ug*day/mL (R = 0.72) and an intercept ",
+    "d_hb = d_hb_ref + cov_auc_d_hb * AUCss with the printed slope 0.011 g/dL per ug*day/mL (R = 0.72) and an intercept ",
     "digitized from the fitted line in Figure 2A. There is no PK layer and no ODE: exposure is supplied as the AUC_LUSP ",
     "data column, which the source analysis derived as starting dose / individual CL/F from the companion population PK ",
     "model packaged as Chen_2021_luspatercept. One of four exposure-response models in the Chen_2021_luspatercept_* family."
@@ -52,7 +52,7 @@ Chen_2021_luspatercept_hb_change <- function() {
     # Chen 2021 Figure 2A: ordinary linear regression of the average weekly
     # hemoglobin change from baseline in cycle 1 on AUCss,
     #
-    #   d_hb = d_hb_ref + e_auc_d_hb * AUCss
+    #   d_hb = d_hb_ref + cov_auc_d_hb * AUCss
     #
     # The slope is printed in the panel. The intercept is not printed; it is
     # taken from the fitted line, which is drawn as a vector path in the PDF
@@ -63,7 +63,7 @@ Chen_2021_luspatercept_hb_change <- function() {
     # digitized scatter points gives 0.01069 and -0.303 with R = 0.722
     # (printed R = 0.72). See the vignette source trace.
     d_hb_ref <- -0.327; label("Average change from baseline in hemoglobin over weeks 1-3 extrapolated to zero luspatercept exposure (g/dL)")  # digitized from Figure 2A fitted line (not printed); see vignette
-    e_auc_d_hb <- 0.011; label("Slope of the average hemoglobin change over weeks 1-3 on luspatercept AUCss (g/dL/(ug*day/mL))")  # Figure 2A panel annotation: 'Slope = 0.011; R = 0.72; P < 0.0001'
+    cov_auc_d_hb <- 0.011; label("Slope of the average hemoglobin change over weeks 1-3 on luspatercept AUCss (g/dL/(ug*day/mL))")  # Figure 2A panel annotation: 'Slope = 0.011; R = 0.72; P < 0.0001'
 
     # Residual SD of the regression is not printed. The value below is the
     # residual standard error of an OLS refit to the 33 scatter points
@@ -72,7 +72,7 @@ Chen_2021_luspatercept_hb_change <- function() {
   })
 
   model({
-    d_hb <- d_hb_ref + e_auc_d_hb * AUC_LUSP
+    d_hb <- d_hb_ref + cov_auc_d_hb * AUC_LUSP
     d_hb ~ add(addSd_d_hb)
   })
 }

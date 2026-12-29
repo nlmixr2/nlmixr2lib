@@ -103,7 +103,7 @@ No errata were located on PubMed, the MDPI landing page, or Google Scholar
 | γ (Hill coefficient on sigmoid; **fixed at 1**)         | Eq. (3) of Methods §2.3 (maintainer decision)  | 1 (see Assumptions)              |
 | IIV on R~totp~                                          | Table 2, IIV row (final model; η-shrink. 14%)  | 135% CV                          |
 | IIV on K~out~                                           | Table 2, IIV row (final model; η-shrink. 21%)  | 197% CV                          |
-| Residual error (additive on log scale = proportional)   | Table 2, residual row (final model; ε-shrink. 4%) | 48%                          |
+| Residual error (additive on log scale, `expSd`)         | Table 2, residual row (final model; ε-shrink. 4%) | 48%                          |
 | V~ss~ = V~1~ + V~2~ (typical)                           | Table 2 footnote / Discussion §4               | 2.64 L                           |
 | **V~1~ change (D = 50 mg) [%] = 53** *(applied as 53 % decrease in V~1~ for 50 mg cohort — see Errata)* | Table 2, "V1 change (D = 50 mg)" row | `V1 * (1 − 0.53 * (DOSE == 50))` |
 
@@ -198,7 +198,7 @@ stopifnot(sum(d_sim$EVID == 1) == nrow(pop))
 ## Simulation
 
 Two passes: a stochastic simulation with the full IIV (η on R~totp~ and K~out~)
-plus 48% proportional residual error for VPC-style summaries and PKNCA, and a
+plus log-normal residual error (SD 0.48 on the log scale) for VPC-style summaries and PKNCA, and a
 typical-value simulation with `rxode2::zeroRe()` for the deterministic
 profiles in Figure 4.
 

@@ -86,7 +86,7 @@ for review.
 |---|---|---|
 | `lka` (ka) | 0.585 /h | Table 2, "Final model" column, KA (RSE 30%); restated in the Abstract ("TVKA = 0.585") |
 | `lcl` (BSA-independent CL term) | 12.5 L/h | Table 2, "Final model" column, CL (RSE 26%); Abstract ("TVCL = 12.5 + ...") |
-| `e_bsa_cl` (linear BSA slope on CL) | 9.71 L/h | Table 2, "Final model" column, theta BSA on CL (RSE 33%); Abstract ("... + 9.71 x (BSA/1.5)") |
+| `cov_bsa_cl` (linear BSA slope on CL) | 9.71 L/h | Table 2, "Final model" column, theta BSA on CL (RSE 33%); Abstract ("... + 9.71 x (BSA/1.5)") |
 | `lvc` (V/F) | 293 L | Table 2, "Final model" column, V (RSE 30%); Abstract ("TVV = 293") |
 | `etalcl` | 0.02729 (= 0.1652^2) | Table 2, "Final model" omega CL = 0.1652, a log-scale SD (see note below) |
 | `etalvc` | 0.04339 (= 0.2083^2) | Table 2, "Final model" omega V = 0.2083, a log-scale SD (see note below) |

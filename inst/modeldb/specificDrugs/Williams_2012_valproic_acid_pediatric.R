@@ -79,14 +79,14 @@ Williams_2012_valproic_acid_pediatric <- function() {
     # allometric values; reported without RSE in the Final Model column,
     # consistent with FIXED estimation)
     # ----------------------------------------------------------------
-    e_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q (unitless)")  # Williams 2012 Table I (WT power CL = 0.75, WT power Q = 0.75)
-    e_wt_vc_vp <- fixed(1.0);  label("Shared allometric exponent on Vc and Vp (unitless)") # Williams 2012 Table I (WT power Vc = 1.0, WT power Vp = 1.0)
+    cov_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q (unitless)")  # Williams 2012 Table I (WT power CL = 0.75, WT power Q = 0.75)
+    cov_wt_vc_vp <- fixed(1.0);  label("Shared allometric exponent on Vc and Vp (unitless)") # Williams 2012 Table I (WT power Vc = 1.0, WT power Vp = 1.0)
 
     # ----------------------------------------------------------------
     # Age effect on Vc (estimated; bootstrap 95% CI -0.378 to 0.211
     # spans zero per Williams 2012, "interpret with caution")
     # ----------------------------------------------------------------
-    e_age_vc <- -0.267; label("Power-law age exponent on Vc relative to AGE=8.5 (unitless)")      # Williams 2012 Table I (AGE power Vc = THETA11 = -0.267, 18.2% RSE)
+    cov_age_vc <- -0.267; label("Power-law age exponent on Vc relative to AGE=8.5 (unitless)")      # Williams 2012 Table I (AGE power Vc = THETA11 = -0.267, 18.2% RSE)
 
     # ----------------------------------------------------------------
     # IIV - Full block OMEGA on CL, Vc, Vp (Williams 2012 Table I, Final
@@ -120,10 +120,10 @@ Williams_2012_valproic_acid_pediatric <- function() {
     # 1. Individual PK parameters with allometric WT scaling and AGE
     #    power on Vc (Williams 2012 Final Model, Table I)
     ka  <- exp(lka)
-    cl  <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc  <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp * (AGE / 8.5)^e_age_vc
-    q   <- exp(lq)           * (WT / 70)^e_wt_cl_q
-    vp  <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl  <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc  <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp * (AGE / 8.5)^cov_age_vc
+    q   <- exp(lq)           * (WT / 70)^cov_wt_cl_q
+    vp  <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
     tlag <- exp(ltlag)
 
     # 2. Micro-constants

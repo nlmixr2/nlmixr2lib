@@ -53,7 +53,7 @@ Walker_2023_efzofitimod_ksqlung <- function() {
 
   ini({
     ksqlung_int <- 50.1; label("Intercept of the Week-24 KSQ-Lung regression: score at zero exposure (unitless)") # Supplementary Equation A.3 '+ 50.1'
-    e_cav_ksqlung <- 0.001935; label("Slope of Week-24 KSQ-Lung score per unit time-averaged AUC (1/(ng/mL))") # Supplementary Equation A.3 '0.001935 x AUC'
+    cov_cav_ksqlung <- 0.001935; label("Slope of Week-24 KSQ-Lung score per unit time-averaged AUC (1/(ng/mL))") # Supplementary Equation A.3 '0.001935 x AUC'
 
     # The source does not report the residual standard error of the
     # regression. The tiny fixed additive SD exists only so rxode2 has an
@@ -66,7 +66,7 @@ Walker_2023_efzofitimod_ksqlung <- function() {
     # zero exposure it gives 50.1 points, an 18% rise over the placebo
     # baseline of 42.4 and consistent with the Figure 6 intercept of about
     # +15%; read literally as a percent change it would give +50%.
-    ksqlung <- ksqlung_int + e_cav_ksqlung * CAV
+    ksqlung <- ksqlung_int + cov_cav_ksqlung * CAV
     ksqlung ~ add(addSd_ksqlung)
   })
 }

@@ -60,9 +60,9 @@ for review.
 |----------------------------------|-----------------|------------------------------------------------------------------|
 | `lcl` (CL at WT=70, CLCR=57)     | 7.63 L/h        | Table 2: CL/WT = 0.109 L/h/kg (RSE 8.57%); 0.109 * 70 = 7.63     |
 | `lvc` (V at WT=70)               | 19.6 L          | Table 2: V/WT = 0.280 L/kg (RSE 9.60%); 0.280 * 70 = 19.6        |
-| `e_wt_cl` (fixed = 1)            | 1               | Methods/Results: structural per-kg parameterisation CL/WT        |
-| `e_wt_vc` (fixed = 1)            | 1               | Methods/Results: structural per-kg parameterisation V/WT         |
-| `e_crcl_cl`                      | 0.688           | Table 2: theta_2 = 0.688 (RSE 22.9%); CL = 0.109 * WT * (CLCR/57)^0.688 |
+| `cov_wt_cl` (fixed = 1)            | 1               | Methods/Results: structural per-kg parameterisation CL/WT        |
+| `cov_wt_vc` (fixed = 1)            | 1               | Methods/Results: structural per-kg parameterisation V/WT         |
+| `cov_crcl_cl`                      | 0.688           | Table 2: theta_2 = 0.688 (RSE 22.9%); CL = 0.109 * WT * (CLCR/57)^0.688 |
 | `etalcl` (55.0% CV on CL)        | 0.26429         | Table 2: omega_CL = 55.0% (RSE 14.4%)                            |
 | `etalvc` (47.3% CV on V)         | 0.20190         | Table 2: omega_V  = 47.3% (RSE 21.6%)                            |
 | `propSd` (63.3% proportional)    | 0.633           | Table 2: sigma_Poisson = 0.633 (RSE 7.50%)                       |
@@ -385,7 +385,7 @@ The pattern matches Lee 2017's conclusions:
 - **Parameter encoding.** Lee 2017 parameterises CL and V as per-kg
   quantities (CL/WT = 0.109 L/h/kg, V/WT = 0.280 L/kg). This packaged
   model encodes them at WT = 70 kg (CL = 7.63 L/h, V = 19.6 L) with
-  fixed linear allometric exponents (`e_wt_cl = e_wt_vc = 1`),
+  fixed linear allometric exponents (`cov_wt_cl = cov_wt_vc = 1`),
   mathematically identical to the per-kg form and aligned with Figure 1
   which compares CL at a 70-kg body weight.
 - **Reference CLCR = 57 mL/min** in the structural CL equation is the

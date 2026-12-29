@@ -388,9 +388,9 @@ Kong_2025_piperacillin_tazobactam <- function() {
     # individual estimated size of the peripheral volume of distribution
     # (V2) with a fixed West-Brown-Enquist exponent of 0.75").
     # =====================================================================
-    e_wt_cl <- fixed(0.75); label("Body-weight allometric exponent on endogenous clearance (unitless)") # Methods 2.3: fixed West-Brown-Enquist 0.75 on clearance; ESM $PK 'FSIZE**0.75' on TVCL1 / TVCL3
-    e_wt_vc <- fixed(1.0);  label("Body-weight allometric exponent on all volumes of distribution (unitless)") # Methods 2.3: fixed West-Brown-Enquist 1.00 on volume; ESM $PK 'TVV1 = EXP(THETA(1)) * FSIZE' (exponent 1 implicit)
-    e_wt_q  <- fixed(0.75); label("Compartmental-allometry exponent of peripheral volume on inter-compartmental clearance (unitless)") # Methods 2.3: compartmental allometry, fixed exponent 0.75; ESM $PK 'TVQ2 = EXP(THETA(4)) * (V2SZ**0.75)'
+    cov_wt_cl <- fixed(0.75); label("Body-weight allometric exponent on endogenous clearance (unitless)") # Methods 2.3: fixed West-Brown-Enquist 0.75 on clearance; ESM $PK 'FSIZE**0.75' on TVCL1 / TVCL3
+    cov_wt_vc <- fixed(1.0);  label("Body-weight allometric exponent on all volumes of distribution (unitless)") # Methods 2.3: fixed West-Brown-Enquist 1.00 on volume; ESM $PK 'TVV1 = EXP(THETA(1)) * FSIZE' (exponent 1 implicit)
+    cov_wt_q  <- fixed(0.75); label("Compartmental-allometry exponent of peripheral volume on inter-compartmental clearance (unitless)") # Methods 2.3: compartmental allometry, fixed exponent 0.75; ESM $PK 'TVQ2 = EXP(THETA(4)) * (V2SZ**0.75)'
 
     # =====================================================================
     # Clearance maturation and decline with postmenstrual age -- FIXED to
@@ -414,7 +414,7 @@ Kong_2025_piperacillin_tazobactam <- function() {
     # Applies only when the patient is NOT on intermittent haemodialysis
     # (Eq. 2).
     # =====================================================================
-    le_creat_cl <- fixed(-1.06); label("Log serum-creatinine effect coefficient on endogenous clearance (dL/mg)") # ESM $THETA(14) -1.06 FIX -> exp = 0.3465 dL/mg; Table 3 theta_SCR = 0.346 dL/mg FIX
+    lcov_creat_cl <- fixed(-1.06); label("Log serum-creatinine effect coefficient on endogenous clearance (dL/mg)") # ESM $THETA(14) -1.06 FIX -> exp = 0.3465 dL/mg; Table 3 theta_SCR = 0.346 dL/mg FIX
 
     # =====================================================================
     # ESTIMATED from the ESKD data: residual endogenous clearance fraction
@@ -533,8 +533,8 @@ Kong_2025_piperacillin_tazobactam <- function() {
     #     clearance is the exponential term for patients NOT on
     #     intermittent haemodialysis and exactly 1 for patients on it.
     # ------------------------------------------------------------------
-    e_creat_cl <- exp(le_creat_cl)
-    f_scr <- (1 - RRT_HEMODIAL_STATUS) * exp(-e_creat_cl * (CREAT - creat_std)) +
+    cov_creat_cl <- exp(lcov_creat_cl)
+    f_scr <- (1 - RRT_HEMODIAL_STATUS) * exp(-cov_creat_cl * (CREAT - creat_std)) +
       RRT_HEMODIAL_STATUS
 
     # ------------------------------------------------------------------
@@ -558,19 +558,19 @@ Kong_2025_piperacillin_tazobactam <- function() {
     #    etalvc, etalvp and etalq are each used TWICE -- once per drug --
     #    implementing the parent model's shared random effects.
     # ------------------------------------------------------------------
-    vc     <- exp(lvc     + etalvc) * fsize^e_wt_vc
-    vc_taz <- exp(lvc_taz + etalvc) * fsize^e_wt_vc
+    vc     <- exp(lvc     + etalvc) * fsize^cov_wt_vc
+    vc_taz <- exp(lvc_taz + etalvc) * fsize^cov_wt_vc
 
-    cl <- exp(lcl + etalcl) * fsize^e_wt_cl *
+    cl <- exp(lcl + etalcl) * fsize^cov_wt_cl *
       (fmat / fmat_ref) * (fdec / fdec_ref) * f_scr * f_eskd
-    cl_taz <- exp(lcl_taz + etalcl_taz) * fsize^e_wt_cl *
+    cl_taz <- exp(lcl_taz + etalcl_taz) * fsize^cov_wt_cl *
       (fmat / fmat_ref) * (fdec_taz / fdec_taz_ref) * f_scr * f_eskd
 
-    vp     <- exp(lvp     + etalvp) * fsize^e_wt_vc
-    vp_taz <- exp(lvp_taz + etalvp) * fsize^e_wt_vc
+    vp     <- exp(lvp     + etalvp) * fsize^cov_wt_vc
+    vp_taz <- exp(lvp_taz + etalvp) * fsize^cov_wt_vc
 
-    q     <- exp(lq     + etalq) * (vp     / exp(lvp))^e_wt_q
-    q_taz <- exp(lq_taz + etalq) * (vp_taz / exp(lvp_taz))^e_wt_q
+    q     <- exp(lq     + etalq) * (vp     / exp(lvp))^cov_wt_q
+    q_taz <- exp(lq_taz + etalq) * (vp_taz / exp(lvp_taz))^cov_wt_q
 
     # ------------------------------------------------------------------
     # 3a. Dialyser clearance, Kong 2025 Eq. 5 and 6:

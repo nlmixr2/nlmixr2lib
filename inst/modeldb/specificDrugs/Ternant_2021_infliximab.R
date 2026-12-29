@@ -51,7 +51,7 @@ Ternant_2021_infliximab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female)",
-      notes = "Ternant 2021 codes SX with females as the reference category and estimates a log-additive shift for males: ln(theta_TV) = ln(theta_female) + beta_SX * SX_male (Methods 2.2.2). The model derives the male indicator as 1 - SEXF and applies exp(e_sexmale_vc * (1 - SEXF)) on V1 and exp(e_sexmale_cl * (1 - SEXF)) on CL.",
+      notes = "Ternant 2021 codes SX with females as the reference category and estimates a log-additive shift for males: ln(theta_TV) = ln(theta_female) + beta_SX * SX_male (Methods 2.2.2). The model derives the male indicator as 1 - SEXF and applies exp(cov_sexmale_vc * (1 - SEXF)) on V1 and exp(cov_sexmale_cl * (1 - SEXF)) on CL.",
       source_name = "SX"
     ),
     DIS_CD = list(
@@ -110,10 +110,10 @@ Ternant_2021_infliximab <- function() {
     lkdeg <- fixed(log(20)); label("TNF-alpha first-order elimination rate kout, shared by both compartments (1/day)") # Table 2 k out = 20 day-1 (fixed); Results 3.1 and Supplement Table S1 (value selected by AIC scan over 5-200 day-1)
 
     # ---- Covariate effects (Table 2 final model; Methods 2.2.2 forms) ----
-    e_wt_vc <- 0.33; label("Power exponent of (WT/65) on V1 (unitless)") # Table 2 'BW_V 1' = 0.33 (RSE 35%)
-    e_sexmale_vc <- 0.13; label("Log-additive shift on V1 for males vs female reference (unitless)") # Table 2 'SX_V 1' = 0.13 (RSE 40%)
-    e_sexmale_cl <- 0.36; label("Log-additive shift on CL for males vs female reference (unitless)") # Table 2 'SX_CL' = 0.36 (RSE 26%); Results 3.2 CL_males = 0.23 L/day
-    e_dis_uc_rbase_target <- 0.57; label("Log-additive shift on central baseline TNF-alpha R0_C for ulcerative colitis vs Crohn's disease (unitless)") # Table 2 'UC_R C 0' = 0.57 (RSE 47%); Results 3.2 R0_C = 5.8 nM in UC
+    cov_wt_vc <- 0.33; label("Power exponent of (WT/65) on V1 (unitless)") # Table 2 'BW_V 1' = 0.33 (RSE 35%)
+    cov_sexmale_vc <- 0.13; label("Log-additive shift on V1 for males vs female reference (unitless)") # Table 2 'SX_V 1' = 0.13 (RSE 40%)
+    cov_sexmale_cl <- 0.36; label("Log-additive shift on CL for males vs female reference (unitless)") # Table 2 'SX_CL' = 0.36 (RSE 26%); Results 3.2 CL_males = 0.23 L/day
+    cov_dis_uc_rbase_target <- 0.57; label("Log-additive shift on central baseline TNF-alpha R0_C for ulcerative colitis vs Crohn's disease (unitless)") # Table 2 'UC_R C 0' = 0.57 (RSE 47%); Results 3.2 R0_C = 5.8 nM in UC
 
     # ---- Inter-individual variability ----
     # Monolix reports omega as the SD of the normally distributed eta of an
@@ -142,13 +142,13 @@ Ternant_2021_infliximab <- function() {
 
     # ---- Individual parameters ----
     sexmale <- 1 - SEXF
-    cl <- exp(lcl + etalcl + e_sexmale_cl * sexmale)
-    vc <- exp(lvc + etalvc + e_sexmale_vc * sexmale) * (WT / 65)^e_wt_vc
+    cl <- exp(lcl + etalcl + cov_sexmale_cl * sexmale)
+    vc <- exp(lvc + etalvc + cov_sexmale_vc * sexmale) * (WT / 65)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q <- exp(lq)
 
     kss <- exp(lkss)
-    rbase_target <- exp(lrbase_target + etalrbase_target + e_dis_uc_rbase_target * DIS_UC)
+    rbase_target <- exp(lrbase_target + etalrbase_target + cov_dis_uc_rbase_target * DIS_UC)
     kint <- exp(lkint)
     kss_peripheral1 <- exp(lkss_peripheral1)
     rbase_target_peripheral1 <- exp(lrbase_target_peripheral1 + etalrbase_target_peripheral1)

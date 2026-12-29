@@ -171,10 +171,10 @@ Wang_2019_sirolimus <- function() {
     # Results, final covariate model:
     #   CL/F = theta_CL/F * EXP(theta_AGE * age) * EXP(theta_ALT * ALT) * EXP(theta_SEX * sex)
     #   V/F  = theta_V/F * EXP[theta_DTT * (DTT/10)]
-    e_age_cl <- 0.215; label("Exponential coefficient of AGE on CL/F (1/year)")                   # Table IV: theta AGE = 0.215 (SE 21.7%)
-    e_alt_cl <- 0.0108; label("Exponential coefficient of ALT on CL/F (L/U)")                     # Table IV: theta ALT = 0.0108 (SE 18%)
-    e_sexf_cl <- -0.818; label("Exponential coefficient of the sex code (1 + SEXF) on CL/F (unitless)")  # Table IV: theta SEX = -0.818 (SE 15.4%)
-    e_t_firstdose_vc <- 0.0783; label("Exponential coefficient of treatment duration (days/10) on V/F (unitless)")  # Table IV: theta DTT = 0.0783 (SE 7.8%)
+    cov_age_cl <- 0.215; label("Exponential coefficient of AGE on CL/F (1/year)")                   # Table IV: theta AGE = 0.215 (SE 21.7%)
+    cov_alt_cl <- 0.0108; label("Exponential coefficient of ALT on CL/F (L/U)")                     # Table IV: theta ALT = 0.0108 (SE 18%)
+    cov_sexf_cl <- -0.818; label("Exponential coefficient of the sex code (1 + SEXF) on CL/F (unitless)")  # Table IV: theta SEX = -0.818 (SE 15.4%)
+    cov_t_firstdose_vc <- 0.0783; label("Exponential coefficient of treatment duration (days/10) on V/F (unitless)")  # Table IV: theta DTT = 0.0783 (SE 7.8%)
 
     # IIV, exponential (Methods equation 1). Table IV omega rows are read
     # as SDs of eta, the convention of this group's papers, and squared
@@ -198,10 +198,10 @@ Wang_2019_sirolimus <- function() {
     dtt_days <- T_FIRSTDOSE / 24
 
     cl <- exp(lcl + etalcl) *
-      exp(e_age_cl * AGE) *
-      exp(e_alt_cl * ALT) *
-      exp(e_sexf_cl * sex_code)
-    vc <- exp(lvc + etalvc) * exp(e_t_firstdose_vc * dtt_days / 10)
+      exp(cov_age_cl * AGE) *
+      exp(cov_alt_cl * ALT) *
+      exp(cov_sexf_cl * sex_code)
+    vc <- exp(lvc + etalvc) * exp(cov_t_firstdose_vc * dtt_days / 10)
 
     kel <- cl / vc
 

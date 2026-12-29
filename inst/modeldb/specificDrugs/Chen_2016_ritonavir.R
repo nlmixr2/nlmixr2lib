@@ -41,7 +41,7 @@ Chen_2016_ritonavir <- function() {
         "postpartum visit', so EGA = 0 is the postpartum (non-pregnant)",
         "reference. Study visits were at 20-24 weeks (visit 1), 30 weeks",
         "(visit 2), 32 weeks (visit 3) and about 8 weeks postpartum",
-        "(visit 4). Enters CLu/F as exp(e_ega_cl * EGA) (control stream",
+        "(visit 4). Enters CLu/F as exp(cov_ega_cl * EGA) (control stream",
         "EXP(WEEK*THETA(6))). Time-varying across visits, constant within",
         "a visit.",
         sep = " "
@@ -145,11 +145,11 @@ Chen_2016_ritonavir <- function() {
 
     # Allometric exponents fixed (Methods: 'empirical allometric scaling
     # factors, 0.75 and 1'; control stream (WT/70)**0.75 and (WT/70)).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CLu/F (unitless)") # Methods 'LPV and RTV structural model'; S5 Part II CL = THETA(1) * (WT/70)**0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vu/F (unitless)") # Methods 'LPV and RTV structural model'; S5 Part II V = THETA(2)*(WT/70)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CLu/F (unitless)") # Methods 'LPV and RTV structural model'; S5 Part II CL = THETA(1) * (WT/70)**0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vu/F (unitless)") # Methods 'LPV and RTV structural model'; S5 Part II V = THETA(2)*(WT/70)
 
     # Gestational-week effect on CLu/F: control stream EXP(WEEK*THETA(6)).
-    e_ega_cl <- 0.0184; label("Exponential coefficient of gestational week on CLu/F (1/week)") # Table 2 RTV 'Coefficient of gestational week impact on CLu/F' = 0.0184; bootstrap 0.0188 (0.0129, 0.0262)
+    cov_ega_cl <- 0.0184; label("Exponential coefficient of gestational week on CLu/F (1/week)") # Table 2 RTV 'Coefficient of gestational week impact on CLu/F' = 0.0184; bootstrap 0.0188 (0.0129, 0.0262)
 
     # ==================================================================
     # Interindividual variability - correlated CLu/F and fu (control
@@ -214,8 +214,8 @@ Chen_2016_ritonavir <- function() {
     #   KA = THETA(3)*EXP(ETA(OCC_KA))
     #   FU = THETA(4)*EXP(ETA(OCC_FU))*EXP(ETA(2))
     #   ALAG1 = THETA(5); F1 = EXP(ETA(OCC_BIO))
-    cl <- exp(lcl + etalcl + e_ega_cl * EGA) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl + cov_ega_cl * EGA) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka + iov_ka)
     fu <- exp(lfu + etalfu + iov_fu)
     tlag <- exp(ltlag)

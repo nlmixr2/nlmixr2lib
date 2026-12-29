@@ -119,14 +119,14 @@ Hartman_2022_cefotaxime <- function() {
     # weight-scaled ('Q = TVQ').
 
     # --- Estimated allometric weight exponents ---
-    e_wt_cl <- 1.11
+    cov_wt_cl <- 1.11
     label("Power exponent of body weight on clearance; reference 10.95 kg (unitless)")
     # Hartman 2022 Table 2, 'Theta1' in CLi = CLpop * (WT/10.95)^Theta1:
     # 1.11 (RSE 8.5%); bootstrap median 1.106, 95% CI 0.901-1.362. Control
     # stream THETA(5) 'COV_WT_CL'. Estimated (Results: 'a power function
     # with estimated allometric exponents').
 
-    e_wt_vc <- 1.18
+    cov_wt_vc <- 1.18
     label("Power exponent of body weight on central volume; reference 10.95 kg (unitless)")
     # Hartman 2022 Table 2, 'Theta2' in V1i = V1pop * (WT/10.95)^Theta2:
     # 1.18 (RSE 9.3%); bootstrap median 1.11, 95% CI 0.683-1.647. Control
@@ -161,8 +161,8 @@ Hartman_2022_cefotaxime <- function() {
     # 1. Covariate terms (Hartman 2022 Table 2 equations; control stream
     #    'COV_WT_CL = (WT/WT_median)**THETA(5)',
     #    'COV_WT_V1 = (WT/WT_median)**THETA(6)', WT_median = 10.95)
-    f_wt_cl <- (WT / 10.95)^e_wt_cl
-    f_wt_vc <- (WT / 10.95)^e_wt_vc
+    f_wt_cl <- (WT / 10.95)^cov_wt_cl
+    f_wt_vc <- (WT / 10.95)^cov_wt_vc
 
     # 2. Individual parameters
     cl <- exp(lcl + etalcl) * f_wt_cl

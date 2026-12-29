@@ -91,17 +91,17 @@ review.
 | `lvp` (VPP/F) | 198 L | Table 1 theta 5 |
 | `lfrel_max` (FMAX) | 1.36 | Table 1 theta 6 |
 | `led50` (ED50) | 90.1 mg | Table 1 theta 7 |
-| `e_soln_ktr` | 1.51 | Table 1 theta 8 |
-| `e_fed_ktr` | -0.685 | Table 1 theta 9 |
-| `e_fed_fdepot` | -0.0646 | Table 1 theta 10 |
+| `cov_soln_ktr` | 1.51 | Table 1 theta 8 |
+| `cov_fed_ktr` | -0.685 | Table 1 theta 9 |
+| `cov_fed_fdepot` | -0.0646 | Table 1 theta 10 |
 | `lcl_htbz` (CLM) | 31.0 L/h | Table 1 theta 13 |
 | `fm` (FM) | 0.207 | Table 1 theta 14 |
 | `lq_htbz` (QM) | 1.27 L/h | Table 1 theta 15 |
 | `lvp_htbz` (VPM) | 97.8 L | Table 1 theta 16 |
-| `e_cyp2d6_pm_cl_htbz` | -0.516 | Table 1 theta 17 |
-| `e_cyp2d6_im_cl_htbz` | -0.281 | Table 1 theta 18 |
-| `e_wt_cl` | 0.602 | Table 1 theta 21 |
-| `e_wt_vc` | 1.04 | Table 1 theta 22 |
+| `cov_cyp2d6_pm_cl_htbz` | -0.516 | Table 1 theta 17 |
+| `cov_cyp2d6_im_cl_htbz` | -0.281 | Table 1 theta 18 |
+| `cov_wt_cl` | 0.602 | Table 1 theta 21 |
+| `cov_wt_vc` | 1.04 | Table 1 theta 22 |
 | `expSd_Cc_intensive` / `expSd_Cc_sparse` | 0.402 / 0.678 | Table 1 thetas 11, 12 |
 | `expSd_htbz_intensive` / `expSd_htbz_sparse` | 0.264 / 0.720 | Table 1 thetas 19, 20 |
 | IIV omega-squared on CLP/F, VC/F, KA, CLM | 0.150, 0.194, 0.187, 0.225 | Table 1 IIV block |

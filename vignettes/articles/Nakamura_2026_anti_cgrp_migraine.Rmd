@@ -119,10 +119,10 @@ arms |>
 | `emax_fremanezumab` | -1.97 day/month | Table 2 'E drug, Fremanezumab' |
 | `emax_galcanezumab` | -2.05 day/month | Table 2 'E drug, Galcanezumab' |
 | `emax_eptinezumab` | -1.60 day/month | Table 2 'E drug, Eptinezumab' |
-| `e_dose_high_emax_erenumab` | -0.303 day/month | Table 2 'delta ERE' |
-| `e_dose_high_emax_eptinezumab` | -0.391 day/month | Table 2 'delta EPT' |
-| `e_dose_high_emax_fremanezumab`, `_galcanezumab` | 0 (fixed) | Data S1 `THETA(117)`, `THETA(118)` '0 FIXED'; Table S2 Models 12-13 |
-| `e_migraine_days_bl_emax` | 0.512 | Table 2 'theta base' |
+| `cov_dose_high_emax_erenumab` | -0.303 day/month | Table 2 'delta ERE' |
+| `cov_dose_high_emax_eptinezumab` | -0.391 day/month | Table 2 'delta EPT' |
+| `cov_dose_high_emax_fremanezumab`, `_galcanezumab` | 0 (fixed) | Data S1 `THETA(117)`, `THETA(118)` '0 FIXED'; Table S2 Models 12-13 |
+| `cov_migraine_days_bl_emax` | 0.512 | Table 2 'theta base' |
 | Baseline reference 9.3 day/month | -- | Data S1 `BASED = (BASE/9.3)**THETA(5)` |
 | Step at first dose | -- | Data S1 `IF(TIME.GT.0) DEFF=E_DRUG` |
 | `addSd` | 0.788 (SD) | Table 2 'sigma'; Data S1 `EPS(1)` |
@@ -222,8 +222,8 @@ wrss <- function(p, d) sum(weighted_resid(drug_term(p, d), d)^2)
 ```{r refit}
 table2 <- c(
   emax_erenumab = -1.63, emax_fremanezumab = -1.97, emax_galcanezumab = -2.05,
-  emax_eptinezumab = -1.60, e_migraine_days_bl_emax = 0.512,
-  e_dose_high_emax_erenumab = -0.303, e_dose_high_emax_eptinezumab = -0.391
+  emax_eptinezumab = -1.60, cov_migraine_days_bl_emax = 0.512,
+  cov_dose_high_emax_erenumab = -0.303, cov_dose_high_emax_eptinezumab = -0.391
 )
 fit <- optim(c(-1, -1, -1, -1, 0.3, 0, 0), wrss, d = obs, method = "BFGS",
              control = list(maxit = 5000, reltol = 1e-14))

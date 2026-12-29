@@ -89,20 +89,20 @@ Kloft_2003_carboplatin <- function() {
     # Clearance (mL/min): CL = -124.4 + 0.408 * CLCR24h + 1.05 * Height
     # (Kloft 2003 Table 2 final model, Eq. 1).
     cl_int <- -124.4; label("Intercept of the CL regression (mL/min)") # Table 2 final model CL 'Intercept' = -124.4
-    e_crcl_cl <- 0.408; label("Slope of CL on 24-h urine creatinine clearance (unitless)") # Table 2 final model CL coefficient 'CLCR24h: 0.408'
-    e_ht_cl <- 1.05; label("Slope of CL on body height (mL/min/cm)") # Table 2 final model CL coefficient 'Height: 1.05'
+    cov_crcl_cl <- 0.408; label("Slope of CL on 24-h urine creatinine clearance (unitless)") # Table 2 final model CL coefficient 'CLCR24h: 0.408'
+    cov_ht_cl <- 1.05; label("Slope of CL on body height (mL/min/cm)") # Table 2 final model CL coefficient 'Height: 1.05'
 
     # Central volume (L): Vc = 12.9 + 0.091 * Weight (Table 2 final model)
     vc_int <- 12.9; label("Intercept of the Vc regression (L)") # Table 2 final model Vc 'Intercept' = 12.9
-    e_wt_vc <- 0.091; label("Slope of Vc on body weight (L/kg)") # Table 2 final model Vc coefficient 'Weight: 0.091'
+    cov_wt_vc <- 0.091; label("Slope of Vc on body weight (L/kg)") # Table 2 final model Vc coefficient 'Weight: 0.091'
 
     # k12 (1/h): k12 = -0.026 - 4.7e-4 * Weight + 7.5e-4 * Height
     #                  - 6.4e-4 * Age - 8.1e-5 * CLCR24h (Table 2 final model)
     k12_int <- -0.026; label("Intercept of the k12 regression (1/h)") # Table 2 final model k12 'Intercept' = -2.6 x 10^-2
-    e_wt_k12 <- -4.7e-4; label("Slope of k12 on body weight (1/h/kg)") # Table 2 final model k12 coefficient 'Weight: -4.7 x 10^-4'
-    e_ht_k12 <- 7.5e-4; label("Slope of k12 on body height (1/h/cm)") # Table 2 final model k12 coefficient 'Height: 7.5 x 10^-4'
-    e_age_k12 <- -6.4e-4; label("Slope of k12 on age (1/h/year)") # Table 2 final model k12 coefficient 'Age: -6.4 x 10^-4'
-    e_crcl_k12 <- -8.1e-5; label("Slope of k12 on 24-h urine creatinine clearance (1/h/(mL/min))") # Table 2 final model k12 coefficient 'CLCR24h: -8.1 x 10^-5'
+    cov_wt_k12 <- -4.7e-4; label("Slope of k12 on body weight (1/h/kg)") # Table 2 final model k12 coefficient 'Weight: -4.7 x 10^-4'
+    cov_ht_k12 <- 7.5e-4; label("Slope of k12 on body height (1/h/cm)") # Table 2 final model k12 coefficient 'Height: 7.5 x 10^-4'
+    cov_age_k12 <- -6.4e-4; label("Slope of k12 on age (1/h/year)") # Table 2 final model k12 coefficient 'Age: -6.4 x 10^-4'
+    cov_crcl_k12 <- -8.1e-5; label("Slope of k12 on 24-h urine creatinine clearance (1/h/(mL/min))") # Table 2 final model k12 coefficient 'CLCR24h: -8.1 x 10^-5'
 
     # k21 (1/h): no covariates
     k21 <- 0.023; label("Peripheral-to-central rate constant k21 (1/h)") # Table 2 final model k21 mean = 0.023
@@ -125,9 +125,9 @@ Kloft_2003_carboplatin <- function() {
   model({
     # Covariate regressions of Kloft 2003 Eq. 1 / Table 2, with the additive
     # random effects added on the parameters' natural scale.
-    cl_mlmin <- cl_int + e_crcl_cl * CRCL + e_ht_cl * HT + etacl
-    vc <- vc_int + e_wt_vc * WT + etavc
-    k12 <- k12_int + e_wt_k12 * WT + e_ht_k12 * HT + e_age_k12 * AGE + e_crcl_k12 * CRCL + etak12
+    cl_mlmin <- cl_int + cov_crcl_cl * CRCL + cov_ht_cl * HT + etacl
+    vc <- vc_int + cov_wt_vc * WT + etavc
+    k12 <- k12_int + cov_wt_k12 * WT + cov_ht_k12 * HT + cov_age_k12 * AGE + cov_crcl_k12 * CRCL + etak12
     k21_i <- k21 + etak21
 
     # CL is reported in mL/min and the rate constants in 1/h; convert CL to L/h

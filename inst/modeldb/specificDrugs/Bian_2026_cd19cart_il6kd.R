@@ -20,7 +20,7 @@ Bian_2026_cd19cart_il6kd <- function() {
       units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Measured on the manufactured CAR-T cell product (not on patient blood), one value per patient. Enters Tmax as a median-normalised power term (CD4CD8_RATIO / 1.95)^e_cd4cd8_tmax; 1.95 is the cohort median of Bian 2026 Table 1 (range 0.05-25.17). Methods state that continuous covariates were centred at their median value; the power form is the Phoenix NLME default for a centred continuous covariate and is the form consistent with the Figure 2 Tmax-eta trend (see vignette Assumptions and deviations).",
+      notes = "Measured on the manufactured CAR-T cell product (not on patient blood), one value per patient. Enters Tmax as a median-normalised power term (CD4CD8_RATIO / 1.95)^cov_cd4cd8_tmax; 1.95 is the cohort median of Bian 2026 Table 1 (range 0.05-25.17). Methods state that continuous covariates were centred at their median value; the power form is the Phoenix NLME default for a centred continuous covariate and is the form consistent with the Figure 2 Tmax-eta trend (see vignette Assumptions and deviations).",
       source_name = "CD4+/CD8+ T Cell ratio"
     )
   )
@@ -82,7 +82,7 @@ Bian_2026_cd19cart_il6kd <- function() {
     lbeta <- fixed(log(0.001)); label("Slow persistence rate constant after Tmax (1/day)") # Table 2, Beta = 0.001 1/day, fixed (Results, CAR-T cellular kinetics)
     lfb <- log(0.050); label("Fraction of Cmax declining at the slow rate beta (unitless)") # Table 2, FB = 0.050
 
-    e_cd4cd8_tmax <- 0.092; label("Power exponent of product CD4+/CD8+ ratio on Tmax (unitless)") # Table 2, 'Covariate effect on Tmax' CD4+/CD8+ T Cell ratio = 0.092
+    cov_cd4cd8_tmax <- 0.092; label("Power exponent of product CD4+/CD8+ ratio on Tmax (unitless)") # Table 2, 'Covariate effect on Tmax' CD4+/CD8+ T Cell ratio = 0.092
 
     # IIV: Table 2 omega values are standard deviations of the exponential
     # random effects (squared here to variances); see vignette for the
@@ -100,7 +100,7 @@ Bian_2026_cd19cart_il6kd <- function() {
   model({
     # Individual parameters (Phoenix exponential random effects)
     cmax <- exp(lcmax + etalcmax)
-    tmax <- exp(ltmax + etaltmax) * (CD4CD8_RATIO / 1.95)^e_cd4cd8_tmax
+    tmax <- exp(ltmax + etaltmax) * (CD4CD8_RATIO / 1.95)^cov_cd4cd8_tmax
     foldx <- exp(lfoldx + etalfoldx)
     alpha <- exp(lalpha)
     beta <- exp(lbeta)

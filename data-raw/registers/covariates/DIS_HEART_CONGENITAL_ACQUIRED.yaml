@@ -30,7 +30,7 @@ notes: 'Member of the `DIS_<CONDITION>` family, spelled out rather than the pape
   a congenital-only indicator separately if a future source distinguishes them. Distinct
   from `ICSHUNT_R2L` (a specific right-to-left intracardiac shunt anatomy), from `RACHS1`
   (a surgical-risk category) and from `DIS_CHD_PERCENT` (an arm-level percentage of
-  coronary heart disease in an MBMA). Covariate-effect parameter form `e_dis_heart_congenital_acquired_<param>`.
+  coronary heart disease in an MBMA). Covariate-effect parameter form `cov_dis_heart_congenital_acquired_<param>`.
   Scope: specific because the complement reference category is paper-defined.'
 gloss: canonical for pediatric congenital-or-acquired heart disease patient-type indicator
 section: Pediatric comorbidities

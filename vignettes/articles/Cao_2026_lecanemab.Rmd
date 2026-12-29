@@ -128,11 +128,11 @@ break one of the three counts.
 ```{r param-accounting}
 ui <- rxode2::rxode(readModelDb("Cao_2026_lecanemab"))
 
-# Structural parameters only: exclude covariate coefficients (e_*) and
+# Structural parameters only: exclude covariate coefficients (cov_*) and
 # residual-error terms (addSd_* / propSd_*), which the paper counts separately.
 iniDf <- ui$iniDf
 struct <- iniDf[!is.na(iniDf$ntheta) &
-                  !grepl("^(e_|addSd_|propSd_)", iniDf$name), ]
+                  !grepl("^(cov_|addSd_|propSd_)", iniDf$name), ]
 
 etaNames <- iniDf$name[is.na(iniDf$ntheta)]
 # etalpna -> lpNA, so the IIV can be matched back to its theta. Underscores are

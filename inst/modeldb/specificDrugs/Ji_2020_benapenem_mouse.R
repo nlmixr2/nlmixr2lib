@@ -78,8 +78,8 @@ Ji_2020_benapenem_mouse <- function() {
     lq <- log(0.09); label("Intercompartmental clearance (mL/h)") # Table 3: Q = 0.09 mL/h (RSE 36%)
     lvp <- log(1.65); label("Peripheral volume (mL)") # Table 3: V2 = 1.65 mL (RSE 34%)
 
-    e_dose_cl <- 1.46; label("Exponent of dose / 58.4 mg/kg in the CL dose term (unitless)") # Table 3: Dose_CL = 1.46 (RSE 4%); Equation 1
-    e_dose_vc <- 1.06; label("Exponent of dose / 58.4 mg/kg in the V1 dose term (unitless)") # Table 3: Dose_V1 = 1.06 (RSE 5%); Equation 2
+    cov_dose_cl <- 1.46; label("Exponent of dose / 58.4 mg/kg in the CL dose term (unitless)") # Table 3: Dose_CL = 1.46 (RSE 4%); Equation 1
+    cov_dose_vc <- 1.06; label("Exponent of dose / 58.4 mg/kg in the V1 dose term (unitless)") # Table 3: Dose_V1 = 1.06 (RSE 5%); Equation 2
 
     # Two-site plasma protein-binding model (Equation 9), mouse column of
     # Table 5. Fitted to in vitro binding data before the PK model was
@@ -98,8 +98,8 @@ Ji_2020_benapenem_mouse <- function() {
     propSd <- 0.301; label("Proportional residual error (fraction)") # Table 3: Prop. error = 30.1% (RSE 7%)
   })
   model({
-    cl <- exp(lcl + etalcl) * (1 + (DOSE_BENAPENEM_MGKG / 58.4)^e_dose_cl)
-    vc <- exp(lvc) * (1 + (DOSE_BENAPENEM_MGKG / 58.4)^e_dose_vc)
+    cl <- exp(lcl + etalcl) * (1 + (DOSE_BENAPENEM_MGKG / 58.4)^cov_dose_cl)
+    vc <- exp(lvc) * (1 + (DOSE_BENAPENEM_MGKG / 58.4)^cov_dose_vc)
     q <- exp(lq)
     vp <- exp(lvp)
 

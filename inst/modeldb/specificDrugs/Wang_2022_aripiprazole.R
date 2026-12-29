@@ -49,7 +49,7 @@ Wang_2022_aripiprazole <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female) -- see notes; the source parameterises the shift on men",
-      notes = "The source paper's covariate equation is written on a male indicator: AOM Ka = 0.000904 * (BMI/28)^-0.975 * (1 + 0.346 * Male) (Wang 2022 Table 1 footnote). The canonical column is SEXF (1 = female), so the effect is applied here as (1 + e_sexf_ka_im * (1 - SEXF)), i.e. women carry the reference AOM absorption rate constant and men are 34.6% faster. This reproduces the paper's own reported AOM absorption half-lives at BMI 28 kg/m^2 exactly: 0.693/0.000904 = 766.6 h = 31.9 days for women (paper: about 32 days) and 0.693/(0.000904 * 1.346) = 569.7 h = 23.7 days for men (paper: about 24 days). Same (1 - SEXF) inversion idiom as Sathe_2024_sacituzumab.R, Kuchimanchi_2024_dostarlimab.R and Zufferey_2018_fondaparinux.R. Sex was screened on oral Ka, CL/F and Vc/F and was not retained on any of them.",
+      notes = "The source paper's covariate equation is written on a male indicator: AOM Ka = 0.000904 * (BMI/28)^-0.975 * (1 + 0.346 * Male) (Wang 2022 Table 1 footnote). The canonical column is SEXF (1 = female), so the effect is applied here as (1 + cov_sexf_ka_im * (1 - SEXF)), i.e. women carry the reference AOM absorption rate constant and men are 34.6% faster. This reproduces the paper's own reported AOM absorption half-lives at BMI 28 kg/m^2 exactly: 0.693/0.000904 = 766.6 h = 31.9 days for women (paper: about 32 days) and 0.693/(0.000904 * 1.346) = 569.7 h = 23.7 days for men (paper: about 24 days). Same (1 - SEXF) inversion idiom as Sathe_2024_sacituzumab.R, Kuchimanchi_2024_dostarlimab.R and Zufferey_2018_fondaparinux.R. Sex was screened on oral Ka, CL/F and Vc/F and was not retained on any of them.",
       source_name = "Male"
     ),
     CYP2D6_PM = list(
@@ -132,8 +132,8 @@ Wang_2022_aripiprazole <- function() {
 
     # ---- AOM (intramuscular) absorption ----
     lka_im     <- log(0.000904)        ; label("First-order absorption rate constant out of the AOM injection-site depot at BMI 28 kg/m^2 in women (1/h)")  # Wang 2022 Table 1: IM Ka AOM first-order absorption rate = 0.000904 /h (%RSE 5.3)
-    e_bmi_ka_im <- -0.975              ; label("Power exponent on (BMI/28) for the AOM absorption rate constant (unitless)")     # Wang 2022 Table 1: IM Ka power for (BMI/28) = -0.975 (%RSE 11.5)
-    e_sexf_ka_im <- 0.346              ; label("Proportional increase in the AOM absorption rate constant in men, applied on (1 - SEXF) (unitless)")  # Wang 2022 Table 1: IM Ka proportional shift for men = 0.346 (%RSE 28.9)
+    cov_bmi_ka_im <- -0.975              ; label("Power exponent on (BMI/28) for the AOM absorption rate constant (unitless)")     # Wang 2022 Table 1: IM Ka power for (BMI/28) = -0.975 (%RSE 11.5)
+    cov_sexf_ka_im <- 0.346              ; label("Proportional increase in the AOM absorption rate constant in men, applied on (1 - SEXF) (unitless)")  # Wang 2022 Table 1: IM Ka proportional shift for men = 0.346 (%RSE 28.9)
     lfdepot_im <- log(1.48)            ; label("Bioavailability of the AOM injection relative to oral dosing (unitless)")        # Wang 2022 Table 1: F2 relative bioavailability for AOM = 1.48 (%RSE 4.9)
 
     # ---- Disposition ----
@@ -144,8 +144,8 @@ Wang_2022_aripiprazole <- function() {
     # implicit anchor F = 1, so these are apparent (CL/F) values.
     lcl_em     <- log(3.71)            ; label("Apparent oral clearance in CYP2D6 extensive metabolizers (L/h)")                # Wang 2022 Table 1: CL/F clearance for EM = 3.71 L/h (%RSE 4.0)
     lcl_pm     <- log(1.88)            ; label("Apparent oral clearance in CYP2D6 poor metabolizers (L/h)")                     # Wang 2022 Table 1: CL/F clearance for PM = 1.88 L/h (%RSE 6.9)
-    e_cyp2d6_inh_cl <- fixed(-0.511)   ; label("Proportional change in apparent oral clearance with a concomitant CYP2D6 inhibitor (unitless)")  # Wang 2022 Table 1: CL/F proportional change for CYP2D6 inhibitor = -0.511 (Fixed)
-    e_cyp3a4_inh_cl <- fixed(-0.237)   ; label("Proportional change in apparent oral clearance with a concomitant CYP3A4 inhibitor (unitless)")  # Wang 2022 Table 1: CL/F proportional change for CYP3A4 inhibitor = -0.237 (Fixed)
+    cov_cyp2d6_inh_cl <- fixed(-0.511)   ; label("Proportional change in apparent oral clearance with a concomitant CYP2D6 inhibitor (unitless)")  # Wang 2022 Table 1: CL/F proportional change for CYP2D6 inhibitor = -0.511 (Fixed)
+    cov_cyp3a4_inh_cl <- fixed(-0.237)   ; label("Proportional change in apparent oral clearance with a concomitant CYP3A4 inhibitor (unitless)")  # Wang 2022 Table 1: CL/F proportional change for CYP3A4 inhibitor = -0.237 (Fixed)
     lvc        <- log(93.4)            ; label("Apparent central volume of distribution (L)")                                   # Wang 2022 Table 1: Vc/F central volume = 93.4 L (%RSE 8.8)
     lq         <- fixed(log(0.591))    ; label("Apparent intercompartmental clearance to the first peripheral compartment (L/h)")  # Wang 2022 Table 1: Q1/F intercompartmental CL/F = 0.591 L/h (Fixed)
     lvp        <- fixed(log(118))      ; label("Apparent first peripheral volume of distribution (L)")                          # Wang 2022 Table 1: Vp1/F peripheral volume = 118 L (Fixed)
@@ -205,8 +205,8 @@ Wang_2022_aripiprazole <- function() {
     # indicator is (1 - SEXF). Women therefore carry the reference rate
     # constant and men are 34.6% faster.
     ka_im     <- exp(lka_im + etalka_im) *
-      (BMI / 28)^e_bmi_ka_im *
-      (1 + e_sexf_ka_im * (1 - SEXF))
+      (BMI / 28)^cov_bmi_ka_im *
+      (1 + cov_sexf_ka_im * (1 - SEXF))
     fdepot_im <- exp(lfdepot_im)
 
     # ---- Disposition ----
@@ -214,8 +214,8 @@ Wang_2022_aripiprazole <- function() {
     #   CL/F = (3.71 * EM + 1.88 * PM) * (1 - 0.511 * CYP2D6) * (1 - 0.237 * CYP3A4)
     # EM and PM are mutually exclusive indicators, so EM = 1 - CYP2D6_PM.
     cl  <- (exp(lcl_em) * (1 - CYP2D6_PM) + exp(lcl_pm) * CYP2D6_PM) *
-      (1 + e_cyp2d6_inh_cl * CONMED_CYP2D6_INH) *
-      (1 + e_cyp3a4_inh_cl * CONMED_CYP3A4_INH) *
+      (1 + cov_cyp2d6_inh_cl * CONMED_CYP2D6_INH) *
+      (1 + cov_cyp3a4_inh_cl * CONMED_CYP3A4_INH) *
       exp(etalcl)
     vc  <- exp(lvc + etalvc)
     q   <- exp(lq)

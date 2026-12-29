@@ -419,17 +419,17 @@ packaged coefficients.
 ```{r sensitivity}
 q <- list(
   cl_bc   = 0.127, cl_agc = 0.176, cl_oth = 0.148,
-  e_wt_cl = 0.967, e_ast_cl = 0.205, e_alb_cl = -0.998, e_lmet_cl = 0.152,
+  cov_wt_cl = 0.967, cov_ast_cl = 0.205, cov_alb_cl = -0.998, cov_lmet_cl = 0.152,
   vc_bc = 2.62, vc_agc = 3.63
 )
 
 cl_typ <- function(tumor = "BC", WT = 66, AST = 24, ALB = 4, LMET = 0) {
   cl0 <- switch(tumor, BC = q$cl_bc, AGC = q$cl_agc, Others = q$cl_oth)
   cl0 *
-    (WT / 66)^q$e_wt_cl *
-    (AST / 24)^q$e_ast_cl *
-    (ALB / 4)^q$e_alb_cl *
-    exp(q$e_lmet_cl * LMET)
+    (WT / 66)^q$cov_wt_cl *
+    (AST / 24)^q$cov_ast_cl *
+    (ALB / 4)^q$cov_alb_cl *
+    exp(q$cov_lmet_cl * LMET)
 }
 
 sensitivity <- tibble::tribble(

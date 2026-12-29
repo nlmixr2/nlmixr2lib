@@ -143,12 +143,12 @@ Shemesh_2019_atezolizumab <- function() {
     lvp <- log(1.36);  label("Peripheral volume (L)")                                      # Shemesh 2019 Table 2, V2 (L) 1.36
     lq  <- log(0.183); label("Intercompartmental clearance (L/day)")                       # Shemesh 2019 Table 2, Q (L/day) 0.183
 
-    e_wt_cl    <- 0.795; label("Power exponent of WT on CL (unitless)")                    # Shemesh 2019 Table 2, Weight on CL
-    e_alb_cl   <- -1.18; label("Power exponent of ALB on CL (unitless)")                   # Shemesh 2019 Table 2, Albumin on CL
-    e_tumsz_cl <- 0.122; label("Power exponent of TUMSZ on CL (unitless)")                 # Shemesh 2019 Table 2, Tumor burden on CL
-    e_ada_cl   <- 1.23;  label("Multiplicative factor on CL for ADA-positive (unitless)")  # Shemesh 2019 Table 2, Positive ADA on CL; theta^cov per Methods
-    e_wt_vc    <- 0.766; label("Power exponent of WT on V1 (unitless)")                    # Shemesh 2019 Table 2, Weight on V1
-    e_alb_vc   <- -0.566; label("Power exponent of ALB on V1 (unitless)")                  # Shemesh 2019 Table 2, Albumin on V1
+    cov_wt_cl    <- 0.795; label("Power exponent of WT on CL (unitless)")                    # Shemesh 2019 Table 2, Weight on CL
+    cov_alb_cl   <- -1.18; label("Power exponent of ALB on CL (unitless)")                   # Shemesh 2019 Table 2, Albumin on CL
+    cov_tumsz_cl <- 0.122; label("Power exponent of TUMSZ on CL (unitless)")                 # Shemesh 2019 Table 2, Tumor burden on CL
+    cov_ada_cl   <- 1.23;  label("Multiplicative factor on CL for ADA-positive (unitless)")  # Shemesh 2019 Table 2, Positive ADA on CL; theta^cov per Methods
+    cov_wt_vc    <- 0.766; label("Power exponent of WT on V1 (unitless)")                    # Shemesh 2019 Table 2, Weight on V1
+    cov_alb_vc   <- -0.566; label("Power exponent of ALB on V1 (unitless)")                  # Shemesh 2019 Table 2, Albumin on V1
 
     # BSV variances (log scale); CL-V1 covariance = 0.510 * sqrt(0.0458 * 0.0140)
     etalcl + etalvc ~ c(0.0458, 0.012914, 0.0140) # Shemesh 2019 Table 2, BSV CL 0.0458, BSV V1 0.0140, correlation 0.510
@@ -160,13 +160,13 @@ Shemesh_2019_atezolizumab <- function() {
   })
   model({
     cl <- exp(lcl + etalcl) *
-      (WT / 77)^e_wt_cl *
-      (ALB / 40)^e_alb_cl *
-      (TUMSZ / 63)^e_tumsz_cl *
-      e_ada_cl^ADA_POS
+      (WT / 77)^cov_wt_cl *
+      (ALB / 40)^cov_alb_cl *
+      (TUMSZ / 63)^cov_tumsz_cl *
+      cov_ada_cl^ADA_POS
     vc <- exp(lvc + etalvc) *
-      (WT / 77)^e_wt_vc *
-      (ALB / 40)^e_alb_vc
+      (WT / 77)^cov_wt_vc *
+      (ALB / 40)^cov_alb_vc
     vp <- exp(lvp + etalvp)
     q <- exp(lq)
 

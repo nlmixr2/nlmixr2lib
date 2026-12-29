@@ -121,9 +121,9 @@ Lim_2025_amikacin <- function() {
     # Power covariate exponents, both estimated (Lim 2025 Results, final model
     # equations). The paper reports no standard errors or bootstrap intervals
     # for any parameter, so none are recorded here.
-    e_wt_cl   <- 0.919; label("Power exponent of (WT/1 kg) on CL (unitless)")   # Lim 2025 Results, final model equation 1
-    e_page_cl <- 1.53;  label("Power exponent of (PMA/30 weeks) on CL (unitless)") # Lim 2025 Results, final model equation 1
-    e_wt_vc   <- 0.851; label("Power exponent of (WT/1 kg) on V (unitless)")    # Lim 2025 Results, final model equation 2
+    cov_wt_cl   <- 0.919; label("Power exponent of (WT/1 kg) on CL (unitless)")   # Lim 2025 Results, final model equation 1
+    cov_page_cl <- 1.53;  label("Power exponent of (PMA/30 weeks) on CL (unitless)") # Lim 2025 Results, final model equation 1
+    cov_wt_vc   <- 0.851; label("Power exponent of (WT/1 kg) on V (unitless)")    # Lim 2025 Results, final model equation 2
 
     # Between-subject variability. The CL equation carries the term
     # exp[eta ~ N(0, sigma^2 = 0.0188)]; the variance is already on the log
@@ -159,8 +159,8 @@ Lim_2025_amikacin <- function() {
     # Individual PK parameters (Lim 2025 Results, final model equations).
     # WT is the canonical kilogram-valued column; the paper's (WT/1,000) with
     # WT in grams is numerically identical to (WT_kg / 1 kg).
-    cl <- exp(lcl + etalcl) * (WT / 1)^e_wt_cl * (PAGE / 30)^e_page_cl
-    vc <- exp(lvc)          * (WT / 1)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 1)^cov_wt_cl * (PAGE / 30)^cov_page_cl
+    vc <- exp(lvc)          * (WT / 1)^cov_wt_vc
 
     kel <- cl / vc
 

@@ -18,7 +18,7 @@ Lee_2024_eculizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (healthy subject enrolled in the phase I study)",
-      notes = "Subject group was retained as a categorical covariate with separately estimated typical values for each category, on three parameters: Vc (Table 3: 3.47 L healthy versus 5.68 L PNH), baseline terminal complement activity E0 (Table 4: 85.90% healthy versus 101.00% PNH) and maximum inhibition Imax (Table 4: 0.93 healthy versus 0.88 PNH). Encoded here as log-scale shifts relative to the healthy typical value, so e_pnh_vc = log(5.68/3.47), e_pnh_rbase_tca = log(101.00/85.90) and e_pnh_imax_tca = log(0.88/0.93) reproduce the published patient typical values exactly. The efficacy (LDH) sub-model was fitted in PNH patients only.",
+      notes = "Subject group was retained as a categorical covariate with separately estimated typical values for each category, on three parameters: Vc (Table 3: 3.47 L healthy versus 5.68 L PNH), baseline terminal complement activity E0 (Table 4: 85.90% healthy versus 101.00% PNH) and maximum inhibition Imax (Table 4: 0.93 healthy versus 0.88 PNH). Encoded here as log-scale shifts relative to the healthy typical value, so cov_pnh_vc = log(5.68/3.47), cov_pnh_rbase_tca = log(101.00/85.90) and cov_pnh_imax_tca = log(0.88/0.93) reproduce the published patient typical values exactly. The efficacy (LDH) sub-model was fitted in PNH patients only.",
       source_name = "subject group (healthy subjects versus PNH patients)"
     )
   )
@@ -60,9 +60,9 @@ Lee_2024_eculizumab <- function() {
     #   Vc = theta2 * (WT/80.9)^theta8, with theta2 estimated separately for
     #        healthy subjects (3.47 L) and PNH patients (5.68 L)
     # -------------------------------------------------------------------------
-    e_wt_cl  <- 1.1400; label("Power exponent of body weight on CL; reference 80.9 kg (unitless)")  # Lee 2024 Table 3 (theta7)
-    e_wt_vc  <- 0.8630; label("Power exponent of body weight on Vc; reference 80.9 kg (unitless)")  # Lee 2024 Table 3 (theta8)
-    e_pnh_vc <- log(5.68 / 3.47); label("Log-scale shift of Vc in PNH patients relative to healthy subjects (unitless)")  # Lee 2024 Table 3 (theta2_pat 5.68 L vs theta2 3.47 L)
+    cov_wt_cl  <- 1.1400; label("Power exponent of body weight on CL; reference 80.9 kg (unitless)")  # Lee 2024 Table 3 (theta7)
+    cov_wt_vc  <- 0.8630; label("Power exponent of body weight on Vc; reference 80.9 kg (unitless)")  # Lee 2024 Table 3 (theta8)
+    cov_pnh_vc <- log(5.68 / 3.47); label("Log-scale shift of Vc in PNH patients relative to healthy subjects (unitless)")  # Lee 2024 Table 3 (theta2_pat 5.68 L vs theta2 3.47 L)
 
     # -------------------------------------------------------------------------
     # Inter-individual variability on PK parameters (Lee 2024 Table 3, %CV;
@@ -90,8 +90,8 @@ Lee_2024_eculizumab <- function() {
     lec50_tca  <- log(36.60); label("Serum eculizumab concentration achieving 50% of Imax, IC50 (ug/mL)")  # Lee 2024 Table 4 (IC50)
     lhill_tca  <- log(4.56);  label("Hill coefficient of the concentration-terminal complement activity relationship (unitless)")  # Lee 2024 Table 4 (H)
 
-    e_pnh_rbase_tca <- log(101.00 / 85.90); label("Log-scale shift of baseline terminal complement activity in PNH patients relative to healthy subjects (unitless)")  # Lee 2024 Table 4 (E0_pat 101.00% vs E0 85.90%)
-    e_pnh_imax_tca  <- log(0.88 / 0.93);    label("Log-scale shift of Imax in PNH patients relative to healthy subjects (unitless)")  # Lee 2024 Table 4 (Imax_pat 0.88 vs Imax 0.93)
+    cov_pnh_rbase_tca <- log(101.00 / 85.90); label("Log-scale shift of baseline terminal complement activity in PNH patients relative to healthy subjects (unitless)")  # Lee 2024 Table 4 (E0_pat 101.00% vs E0 85.90%)
+    cov_pnh_imax_tca  <- log(0.88 / 0.93);    label("Log-scale shift of Imax in PNH patients relative to healthy subjects (unitless)")  # Lee 2024 Table 4 (Imax_pat 0.88 vs Imax 0.93)
 
     # omega^2 = log(CV^2 + 1):
     #   15.29 % -> 0.0231093 (E0)
@@ -134,10 +134,10 @@ Lee_2024_eculizumab <- function() {
     WT_ref <- 80.9
 
     # 2. Individual PK parameters. Subject group enters Vc as a log-scale
-    #    shift so that exp(lvc + e_pnh_vc) reproduces the published PNH
+    #    shift so that exp(lvc + cov_pnh_vc) reproduces the published PNH
     #    typical value of 5.68 L exactly.
-    cl <- exp(lcl + etalcl) * (WT / WT_ref)^e_wt_cl
-    vc <- exp(lvc + e_pnh_vc * DIS_PNH + etalvc) * (WT / WT_ref)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / WT_ref)^cov_wt_cl
+    vc <- exp(lvc + cov_pnh_vc * DIS_PNH + etalvc) * (WT / WT_ref)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q  <- exp(lq)
 
@@ -151,8 +151,8 @@ Lee_2024_eculizumab <- function() {
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     # 5. Individual PD (terminal complement activity) parameters
-    rbase_tca <- exp(lrbase_tca + e_pnh_rbase_tca * DIS_PNH + etalrbase_tca)
-    imax_tca  <- exp(limax_tca + e_pnh_imax_tca * DIS_PNH + etalimax_tca)
+    rbase_tca <- exp(lrbase_tca + cov_pnh_rbase_tca * DIS_PNH + etalrbase_tca)
+    imax_tca  <- exp(limax_tca + cov_pnh_imax_tca * DIS_PNH + etalimax_tca)
     ec50_tca  <- exp(lec50_tca + etalec50_tca)
     hill_tca  <- exp(lhill_tca)
 

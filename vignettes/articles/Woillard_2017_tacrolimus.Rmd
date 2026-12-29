@@ -114,7 +114,7 @@ p <- list(
   vc = exp(theta[["lvc"]]),
   kel = exp(theta[["lkel"]]),
   C0 = exp(theta[["lrbase"]]),
-  thCYP3A = theta[["e_cyp3a_cluster_cc"]]
+  thCYP3A = theta[["cov_cyp3a_cluster_cc"]]
 )
 p$FAIV <- 1000 / p$vc
 

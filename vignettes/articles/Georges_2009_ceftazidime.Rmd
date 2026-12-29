@@ -60,16 +60,16 @@ place for review.
 | Equation / parameter                       | Value         | Source location                                            |
 |--------------------------------------------|---------------|------------------------------------------------------------|
 | `lcl` (CL intercept theta1)                | 2.24 L/h      | Table 2, "Theta 1 (liters/h)" row, Final model column      |
-| `e_crcl_cl` (CL slope on MDRD, theta2)     | 0.024 L/h/(mL/min) | Table 2, "Theta 2" row, Final model column            |
+| `cov_crcl_cl` (CL slope on MDRD, theta2)     | 0.024 L/h/(mL/min) | Table 2, "Theta 2" row, Final model column            |
 | `lvc` (V1 at MECH_VENT = 0, theta3)        | 18.90 L       | Table 2, "Theta 3 (liters)" row, Final model column        |
-| theta4 (V1 at MECH_VENT = 1, in e_mech_vent_vc) | 9.02 L   | Table 2, "Theta 4 (liters)" row, Final model column        |
-| `e_mech_vent_vc`                           | log(9.02/18.90) = -0.7397 | Computed from theta3 and theta4                |
+| theta4 (V1 at MECH_VENT = 1, in cov_mech_vent_vc) | 9.02 L   | Table 2, "Theta 4 (liters)" row, Final model column        |
+| `cov_mech_vent_vc`                           | log(9.02/18.90) = -0.7397 | Computed from theta3 and theta4                |
 | `lq` (Q intercompartmental, theta5)        | 15.20 L/h     | Table 2, "Theta 5 (liters/h)" row, Final model column      |
-| theta6 (V2 polytrauma, in e_icu_adm_polytrauma_vp) | 57.10 L | Table 2, "Theta 6 (liters)" row, Final model column      |
-| theta7 (V2 postsurg, in e_icu_adm_postsurg_vp)     | 25.70 L | Table 2, "Theta 7 (liters)" row, Final model column      |
+| theta6 (V2 polytrauma, in cov_icu_adm_polytrauma_vp) | 57.10 L | Table 2, "Theta 6 (liters)" row, Final model column      |
+| theta7 (V2 postsurg, in cov_icu_adm_postsurg_vp)     | 25.70 L | Table 2, "Theta 7 (liters)" row, Final model column      |
 | `lvp` (V2 at ICU_ADM_MEDICAL = 1, theta8)  | 13.60 L       | Table 2, "Theta 8 (liters)" row, Final model column        |
-| `e_icu_adm_polytrauma_vp`                  | log(57.10/13.60) = 1.4347 | Computed from theta6 and theta8                |
-| `e_icu_adm_postsurg_vp`                    | log(25.70/13.60) = 0.6364 | Computed from theta7 and theta8                |
+| `cov_icu_adm_polytrauma_vp`                  | log(57.10/13.60) = 1.4347 | Computed from theta6 and theta8                |
+| `cov_icu_adm_postsurg_vp`                    | log(25.70/13.60) = 0.6364 | Computed from theta7 and theta8                |
 | `etalcl` (omega CL variance)               | 0.09          | Table 2, "Omega CL" row, Final model column                |
 | `etalvc` (omega V1 variance)               | 0.12          | Table 2, "Omega V1" row, Final model column                |
 | `etalvp` (omega V2 variance)               | 0.11          | Table 2, "Omega V2" row, Final model column                |
@@ -326,12 +326,12 @@ table2 <- tibble::tibble(
                            57.10, 25.70, 13.60),
   packaged_value       = c(
     round(exp(ths[["lcl"]]),                                   2),
-    round(ths[["e_crcl_cl"]],                                  4),
+    round(ths[["cov_crcl_cl"]],                                  4),
     round(exp(ths[["lvc"]]),                                   2),
-    round(exp(ths[["lvc"]] + ths[["e_mech_vent_vc"]]),         2),
+    round(exp(ths[["lvc"]] + ths[["cov_mech_vent_vc"]]),         2),
     round(exp(ths[["lq"]]),                                    2),
-    round(exp(ths[["lvp"]] + ths[["e_icu_adm_polytrauma_vp"]]), 2),
-    round(exp(ths[["lvp"]] + ths[["e_icu_adm_postsurg_vp"]]),   2),
+    round(exp(ths[["lvp"]] + ths[["cov_icu_adm_polytrauma_vp"]]), 2),
+    round(exp(ths[["lvp"]] + ths[["cov_icu_adm_postsurg_vp"]]),   2),
     round(exp(ths[["lvp"]]),                                   2)
   )
 )

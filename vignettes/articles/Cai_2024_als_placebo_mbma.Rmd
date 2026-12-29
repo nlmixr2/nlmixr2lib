@@ -105,8 +105,8 @@ str(mod_fr()$population)
 | Additive residual weighted by `1 / sqrt(N)` | -- | Additional file 1 Eqs. 8-9 |
 | `lmu_logt` = log(mu) | 3.04 | Table 2, 'MU' |
 | `lsd_log_time` = log(sigma) | 0.916 | Table 2, 'SIGM' |
-| `e_t_sympt_als_haz` | 0.0317 per month, centred at 17.8 | Table 2, 'theta Duration'; Eq. 1 |
-| `e_conmed_riluzole_pct_haz` | -0.228 per unit proportion | Table 2, 'theta Riluzole'; Eq. 1 |
+| `cov_t_sympt_als_haz` | 0.0317 per month, centred at 17.8 | Table 2, 'theta Duration'; Eq. 1 |
+| `cov_conmed_riluzole_pct_haz` | -0.228 per unit proportion | Table 2, 'theta Riluzole'; Eq. 1 |
 | `eta_study_lmu_logt` (variance) | 0.072^2 | Table 2, 'eta (MU), %' (read as 100 * omega) |
 | `eta_study_lsdlogt` (variance) | 0.252^2 | Table 2, 'eta (SIGM), %' (read as 100 * omega) |
 | `addSd` (OS) | 0.693 | Table 2, 'epsilon add' (read as an SD) |

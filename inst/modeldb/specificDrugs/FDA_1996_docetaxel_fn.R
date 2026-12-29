@@ -51,9 +51,9 @@ FDA_1996_docetaxel_fn <- function() {
     # Reviewer page 15, SAS output of the final model.
     logit_ref <- -2.8369
     label("Logit of the cycle-1 febrile-neutropenia probability at AAG = 0 and AUC = 0 (unitless)") # p.15 INTERCPT -2.8369 (SE 0.6102)
-    e_aag_logit <- -1.6731
+    cov_aag_logit <- -1.6731
     label("Log-odds of febrile neutropenia per g/L of AAG (1/(g/L))") # p.15 AAG -1.6731 (SE 0.5430), odds ratio 0.188
-    e_auc_logit <- 0.3310
+    cov_auc_logit <- 0.3310
     label("Log-odds of febrile neutropenia per ug*h/mL of docetaxel AUC (1/(ug*h/mL))") # p.15 AUC 0.3310 (SE 0.0829), odds ratio 1.392
 
     # The source likelihood is Bernoulli; this placeholder exists only so
@@ -63,7 +63,7 @@ FDA_1996_docetaxel_fn <- function() {
   })
 
   model({
-    logit_febrile_neutropenia <- logit_ref + e_aag_logit * AAG + e_auc_logit * AUC_DOCETAXEL
+    logit_febrile_neutropenia <- logit_ref + cov_aag_logit * AAG + cov_auc_logit * AUC_DOCETAXEL
     prob_febrile_neutropenia <- expit(logit_febrile_neutropenia)
 
     prob_febrile_neutropenia ~ add(addSd_prob_febrile_neutropenia)

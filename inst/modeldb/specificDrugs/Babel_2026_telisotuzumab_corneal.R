@@ -104,7 +104,7 @@ Babel_2026_telisotuzumab_corneal <- function() {
     # gate.
     # ==================================================================
     logit_ref <- -9.786; label("Logit of the event probability at CavgADC = 1 ug/mL (unitless)")                                     # digitised from Babel 2026 Figure 4 (right panel); no printed value exists
-    e_cav_ce  <- 4.206;  label("Log-odds of grade 2 or worse corneal epitheliopathy per e-fold increase in conjugate CavgADC (unitless)") # digitised from Babel 2026 Figure 4 (right panel); no printed value exists
+    cov_cav_ce  <- 4.206;  label("Log-odds of grade 2 or worse corneal epitheliopathy per e-fold increase in conjugate CavgADC (unitless)") # digitised from Babel 2026 Figure 4 (right panel); no printed value exists
 
     # Binomial logistic regression with an exact Bernoulli likelihood:
     # no between-subject random effect and no residual error are
@@ -117,7 +117,7 @@ Babel_2026_telisotuzumab_corneal <- function() {
     # CAV is uncentred, so logit_ref is the logit at CavgADC = 1 ug/mL,
     # below the observed range; it is not a reference-patient
     # probability.
-    logit_corneal_epitheliopathy_grade2 <- logit_ref + e_cav_ce * log(CAV)
+    logit_corneal_epitheliopathy_grade2 <- logit_ref + cov_cav_ce * log(CAV)
     prob_corneal_epitheliopathy_grade2  <- expit(logit_corneal_epitheliopathy_grade2)
 
     prob_corneal_epitheliopathy_grade2 ~ add(addSd_prob_corneal_epitheliopathy_grade2)

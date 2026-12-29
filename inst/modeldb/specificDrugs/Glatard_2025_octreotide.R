@@ -242,8 +242,8 @@ Glatard_2025_octreotide <- function() {
     # "WT on V, Vp", both reported (FIX); Eqs 7-10 print the reference
     # weight of 75 kg explicitly.
     # ---------------------------------------------------------------
-    e_wt_cl_q  <- fixed(0.750); label("Allometric exponent of WT on CL and Q (unitless)")   # Table 3: 0.750 (FIX); Eqs 7-8
-    e_wt_vc_vp <- fixed(1.00);  label("Allometric exponent of WT on V and Vp (unitless)")   # Table 3: 1.00 (FIX); Eqs 9-10
+    cov_wt_cl_q  <- fixed(0.750); label("Allometric exponent of WT on CL and Q (unitless)")   # Table 3: 0.750 (FIX); Eqs 7-8
+    cov_wt_vc_vp <- fixed(1.00);  label("Allometric exponent of WT on V and Vp (unitless)")   # Table 3: 1.00 (FIX); Eqs 9-10
 
     # ---------------------------------------------------------------
     # Disposition -- Table 3. Values are for the 75 kg reference
@@ -279,8 +279,8 @@ Glatard_2025_octreotide <- function() {
     # Injection-site effect on MAT_fast -- Table 3 / Eq 11, entered as a
     # fractional change relative to the abdomen (Eq 5).
     # ---------------------------------------------------------------
-    e_injsite_thigh_matfast   <- -0.351; label("Fractional change in MAT_fast for injection in the thigh vs abdomen (unitless)")   # Table 3: -0.351 (RSE 14.6%); Eq 11
-    e_injsite_buttock_matfast <- -0.527; label("Fractional change in MAT_fast for injection in the buttock vs abdomen (unitless)") # Table 3: -0.527 (RSE 18.6%); Eq 11
+    cov_injsite_thigh_matfast   <- -0.351; label("Fractional change in MAT_fast for injection in the thigh vs abdomen (unitless)")   # Table 3: -0.351 (RSE 14.6%); Eq 11
+    cov_injsite_buttock_matfast <- -0.527; label("Fractional change in MAT_fast for injection in the buttock vs abdomen (unitless)") # Table 3: -0.527 (RSE 18.6%); Eq 11
 
     # ---------------------------------------------------------------
     # Pre-treatment baseline concentration -- the "fudge factor" of
@@ -322,15 +322,15 @@ Glatard_2025_octreotide <- function() {
   model({
     # ---- 1. Covariate terms -------------------------------------------------
     # Eqs 7-10: allometric scaling on a reference weight of 75 kg.
-    wt_cl_q  <- (WT / 75)^e_wt_cl_q
-    wt_vc_vp <- (WT / 75)^e_wt_vc_vp
+    wt_cl_q  <- (WT / 75)^cov_wt_cl_q
+    wt_vc_vp <- (WT / 75)^cov_wt_vc_vp
 
     # Eq 11: fractional change on MAT_fast, abdomen as reference. The
     # indicators are mutually exclusive, so this additive form reproduces
     # the paper's piecewise selection exactly.
     site_matfast <- 1 +
-      e_injsite_thigh_matfast   * INJSITE_THIGH +
-      e_injsite_buttock_matfast * INJSITE_BUTTOCK
+      cov_injsite_thigh_matfast   * INJSITE_THIGH +
+      cov_injsite_buttock_matfast * INJSITE_BUTTOCK
 
     # ---- 2. Individual parameters -------------------------------------------
     cl <- exp(lcl + etalcl) * wt_cl_q

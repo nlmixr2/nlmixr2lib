@@ -92,11 +92,11 @@ CohenWolkowiez_2012_metronidazole <- function() {
     # An estimated body-size exponent was tested by the authors and excluded for
     # lack of improvement in fit and imprecision (Cohen-Wolkowiez 2012 Results,
     # 'Population PK model building').
-    e_wt_cl <- fixed(1); label("Linear weight exponent on CL (unitless)")  # Cohen-Wolkowiez 2012 Table 3 (final model: linear (WT/1.5))
-    e_wt_vc <- fixed(1); label("Linear weight exponent on V (unitless)")   # Cohen-Wolkowiez 2012 Table 3 (final model: linear (WT/1.5))
+    cov_wt_cl <- fixed(1); label("Linear weight exponent on CL (unitless)")  # Cohen-Wolkowiez 2012 Table 3 (final model: linear (WT/1.5))
+    cov_wt_vc <- fixed(1); label("Linear weight exponent on V (unitless)")   # Cohen-Wolkowiez 2012 Table 3 (final model: linear (WT/1.5))
 
     # Power exponent on (PMA/32) for CL. Reference PMA 32 weeks = 32/4.35 months.
-    e_page_cl <- 2.49; label("Power exponent on (PMA/32) for CL (unitless)")  # Cohen-Wolkowiez 2012 Table 4: theta_CL-PMA = 2.49 (RSE 29.8%)
+    cov_page_cl <- 2.49; label("Power exponent on (PMA/32) for CL (unitless)")  # Cohen-Wolkowiez 2012 Table 4: theta_CL-PMA = 2.49 (RSE 29.8%)
 
     # Inter-individual variability (Cohen-Wolkowiez 2012 Table 4).
     # omega^2 = log(CV^2 + 1) for log-normal eta on log-transformed CL.
@@ -118,8 +118,8 @@ CohenWolkowiez_2012_metronidazole <- function() {
     page_ratio <- PAGE * 4.35 / 32
 
     # Individual PK parameters.
-    cl <- exp(lcl + etalcl) * (WT / 1.5)^e_wt_cl * page_ratio^e_page_cl
-    vc <- exp(lvc)          * (WT / 1.5)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 1.5)^cov_wt_cl * page_ratio^cov_page_cl
+    vc <- exp(lvc)          * (WT / 1.5)^cov_wt_vc
 
     kel <- cl / vc
 

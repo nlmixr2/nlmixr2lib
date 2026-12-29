@@ -81,7 +81,7 @@ reproduces the control stream's own `$OMEGA` (0.0473 for 22%).
 | `lkamax` Kamax | 4.76 1/day | Table 2 |
 | `lka_t50` T50 | 0.13 day | Table 2 |
 | `ka_time_hill` gamma | 5, held constant | Table 2 and footnote; control stream `VTAD**5` |
-| `e_rtv_f` venetoclax F with ritonavir | 1.19 | Table 2 'F1'; control stream `F1 = THETA(13)` for `TIME >= 7` |
+| `cov_rtv_f` venetoclax F with ritonavir | 1.19 | Table 2 'F1'; control stream `F1 = THETA(13)` for `TIME >= 7` |
 | `imax` | 0.892 | Table 2; Results |
 | `ic50` V_IC50 | 0.0008 mg/L | Table 2 |
 | `lcl_rtv` ritonavir CL/F | 1560 L/day | Table 2 |
@@ -107,7 +107,7 @@ reproduces the control stream's own `$OMEGA` (0.0473 for 22%).
 | `lka` digoxin Ka | 0.777 1/h | Table 3 |
 | `ltlag` digoxin lag | 0.536 h | Table 3 'D_ALAG' |
 | `fe` fraction excreted in urine | 0.438 | Table 3; control stream `DADT(6) = FE*CL2*CP2` |
-| `e_venetoclax_f` digoxin F with venetoclax | 1.08 | Table 3 digoxin 'F1'; control stream `F4 = THETA(14)` |
+| `cov_venetoclax_f` digoxin F with venetoclax | 1.08 | Table 3 digoxin 'F1'; control stream `F4 = THETA(14)` |
 | `lcl_venetoclax` CL | 4.47 L/h | Table 3 |
 | `lvc_venetoclax` V2 | 19.1 L | Table 3 |
 | `lq_venetoclax` Q | 1.28 L/h | Table 3 |

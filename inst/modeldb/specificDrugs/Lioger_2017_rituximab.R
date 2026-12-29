@@ -33,7 +33,7 @@ Lioger_2017_rituximab <- function() {
       units = "(binary)",
       type = "categorical",
       reference_category = "0 (male)",
-      notes = "Lioger 2017 uses female as the reference category (women are 82.8% of the cohort). The paper's categorical-covariate parameterisation is Ln(V1_TV) = Ln(V1_female) + beta_sex_on_male * SEXM, with beta_sex_on_male = 0.37 (V1 higher in men). Because the canonical column is SEXF (1 = female), the model derives SEXM = 1 - SEXF inline and applies exp(e_sexmale_vc * SEXM). Typical V1 = 4.1 L is the female-reference value from Table 2.",
+      notes = "Lioger 2017 uses female as the reference category (women are 82.8% of the cohort). The paper's categorical-covariate parameterisation is Ln(V1_TV) = Ln(V1_female) + beta_sex_on_male * SEXM, with beta_sex_on_male = 0.37 (V1 higher in men). Because the canonical column is SEXF (1 = female), the model derives SEXM = 1 - SEXF inline and applies exp(cov_sexmale_vc * SEXM). Typical V1 = 4.1 L is the female-reference value from Table 2.",
       source_name = "SEX"
     ),
     OCC = list(
@@ -96,9 +96,9 @@ Lioger_2017_rituximab <- function() {
     # (COV / med(COV))^beta (Methods 'Covariates'). Categorical sex enters
     # as Ln(V1_TV) = Ln(V1_female) + beta_sex_on_male * SEXM (women are the
     # reference category; men have larger V1).
-    e_bsa_vc     <- 1.0;  label("Power exponent of BSA on V1; V1 scales with (BSA/1.8)^e_bsa_vc (unitless)")             # Lioger 2017 Table 2 BSA on V1 = 1.0 (RSE 38%)
-    e_sexmale_vc <- 0.37; label("Additive shift on log-V1 for males vs. female reference; V1_male = V1_female * exp(e_sexmale_vc) (unitless)") # Lioger 2017 Table 2 Sex on V1 = 0.37 (RSE 34%)
-    e_rtc_vc     <- 0.41; label("Power exponent of rituximab treatment course on V1; V1 scales with (RTC/1)^e_rtc_vc (unitless)") # Lioger 2017 Table 2 RTC on V1 = 0.41 (RSE 19%)
+    cov_bsa_vc     <- 1.0;  label("Power exponent of BSA on V1; V1 scales with (BSA/1.8)^cov_bsa_vc (unitless)")             # Lioger 2017 Table 2 BSA on V1 = 1.0 (RSE 38%)
+    cov_sexmale_vc <- 0.37; label("Additive shift on log-V1 for males vs. female reference; V1_male = V1_female * exp(cov_sexmale_vc) (unitless)") # Lioger 2017 Table 2 Sex on V1 = 0.37 (RSE 34%)
+    cov_rtc_vc     <- 0.41; label("Power exponent of rituximab treatment course on V1; V1 scales with (RTC/1)^cov_rtc_vc (unitless)") # Lioger 2017 Table 2 RTC on V1 = 0.41 (RSE 19%)
 
     # Covariate effects on k10 (Lioger 2017 Table 2 "final estimate" column).
     # Both IgG and CD19+ counts are pre-course (time-varying) measurements
@@ -106,8 +106,8 @@ Lioger_2017_rituximab <- function() {
     # is hypothesised (Discussion) to reflect FcRn saturation at high
     # endogenous-IgG levels; the positive CD19 exponent reflects
     # target-mediated drug disposition via the CD20+ B-cell pool.
-    e_igg_kel    <- 0.50;  label("Power exponent of serum IgG on kel, the paper's k10; kel scales with (IGG/10)^e_igg_kel (unitless)")     # Lioger 2017 Table 2 IgG on k10 = 0.50 (RSE 19%)
-    e_cd19_kel   <- 0.035; label("Power exponent of CD19+ count on kel, the paper's k10; kel scales with (CD19_ABS/100)^e_cd19_kel (unitless)") # Lioger 2017 Table 2 CD19 on k10 = 0.035 (RSE 27%)
+    cov_igg_kel    <- 0.50;  label("Power exponent of serum IgG on kel, the paper's k10; kel scales with (IGG/10)^cov_igg_kel (unitless)")     # Lioger 2017 Table 2 IgG on k10 = 0.50 (RSE 19%)
+    cov_cd19_kel   <- 0.035; label("Power exponent of CD19+ count on kel, the paper's k10; kel scales with (CD19_ABS/100)^cov_cd19_kel (unitless)") # Lioger 2017 Table 2 CD19 on k10 = 0.035 (RSE 27%)
 
     # Inter-individual variability (Lioger 2017 Table 2 "omega" rows; the
     # legend states omega = interindividual standard deviation on the
@@ -134,8 +134,8 @@ Lioger_2017_rituximab <- function() {
 
     # Individual parameters. Reference subject: female, BSA = 1.8 m^2, first
     # course (RTC = 1), IgG = 10 g/L, CD19+ = 100 cells/mm^3.
-    vc  <- exp(lvc + etalvc) * (BSA / 1.8)^e_bsa_vc * exp(e_sexmale_vc * sex_male) * (OCC / 1)^e_rtc_vc
-    kel <- exp(lkel + etalkel) * (IGG / 10)^e_igg_kel * (CD19_ABS / 100)^e_cd19_kel
+    vc  <- exp(lvc + etalvc) * (BSA / 1.8)^cov_bsa_vc * exp(cov_sexmale_vc * sex_male) * (OCC / 1)^cov_rtc_vc
+    kel <- exp(lkel + etalkel) * (IGG / 10)^cov_igg_kel * (CD19_ABS / 100)^cov_cd19_kel
     k12 <- exp(lk12)
     k21 <- exp(lk21)
 

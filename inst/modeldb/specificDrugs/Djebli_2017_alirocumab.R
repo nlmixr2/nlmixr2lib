@@ -86,14 +86,14 @@ Djebli_2017_alirocumab <- function() {
     # ---- Allometric exponents (Djebli 2017 Sect. 3.6 equation; theory-based, FIXED) ----
     # P_i = TVP * (WT / WT_med)^EXP with EXP = 0.75 for CLL and Q and EXP = 1 for Vc. The paper
     # describes these as "theory-based allometric scaling" (i.e., FIXED at the canonical values).
-    e_wt_cl  <- fixed(0.75); label("Allometric exponent of WT/85 on linear clearance CL (unitless)")                    # Sect. 3.6 (theory-based allometric scaling on CLL)
-    e_wt_q   <- fixed(0.75); label("Allometric exponent of WT/85 on Q (unitless)")                      # Sect. 3.6 (theory-based allometric scaling on Q)
-    e_wt_vc  <- fixed(1.0);  label("Allometric exponent of WT/85 on Vc (unitless)")                     # Sect. 3.6 (theory-based allometric scaling on Vc)
+    cov_wt_cl  <- fixed(0.75); label("Allometric exponent of WT/85 on linear clearance CL (unitless)")                    # Sect. 3.6 (theory-based allometric scaling on CLL)
+    cov_wt_q   <- fixed(0.75); label("Allometric exponent of WT/85 on Q (unitless)")                      # Sect. 3.6 (theory-based allometric scaling on Q)
+    cov_wt_vc  <- fixed(1.0);  label("Allometric exponent of WT/85 on Vc (unitless)")                     # Sect. 3.6 (theory-based allometric scaling on Vc)
 
     # ---- Covariate effect: statin coadministration on CLL ----
     # CLL = TVCLL * COV1^STATIN; COV1 = 1.27 with statin coadministration (Table 4 final expanded
     # model). Implemented as a power of CONMED_STATIN: CLL = TVCLL * 1.27^CONMED_STATIN.
-    e_conmed_statin_cl <- 1.27; label("Multiplicative effect of CONMED_STATIN on linear clearance CL; CLL fold-change with statin (unitless)") # Table 4 expanded model column (COV1 STATIN on CLL 1.27, 95% CI 1.10-1.45)
+    cov_conmed_statin_cl <- 1.27; label("Multiplicative effect of CONMED_STATIN on linear clearance CL; CLL fold-change with statin (unitless)") # Table 4 expanded model column (COV1 STATIN on CLL 1.27, 95% CI 1.10-1.45)
 
     # ---- Inter-individual variability (Djebli 2017 Table 4 expanded model) ----
     # Paper reports exponential IIV with CV%; estimate column gives the omega^2 value with
@@ -134,9 +134,9 @@ Djebli_2017_alirocumab <- function() {
     nmol_per_mg     <- 1e6 / mw_alirocumab  # 1 mg = 1e6 / MW nmol ~ 6.939 nmol per mg
 
     # ---- Individual parameters (covariate model: allometric on CLL/Q/Vc, STATIN on CLL) ----
-    cl   <- exp(lcl + etalcl) * (WT / 85)^e_wt_cl * e_conmed_statin_cl^CONMED_STATIN
-    vc   <- exp(lvc + etalvc) * (WT / 85)^e_wt_vc
-    q    <- exp(lq + etalq)   * (WT / 85)^e_wt_q
+    cl   <- exp(lcl + etalcl) * (WT / 85)^cov_wt_cl * cov_conmed_statin_cl^CONMED_STATIN
+    vc   <- exp(lvc + etalvc) * (WT / 85)^cov_wt_vc
+    q    <- exp(lq + etalq)   * (WT / 85)^cov_wt_q
     vp   <- exp(lvp)
     ka   <- exp(lka + etalka)
     fdepot <- exp(lfdepot + etalfdepot)

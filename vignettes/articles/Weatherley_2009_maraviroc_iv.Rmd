@@ -81,7 +81,7 @@ collects them in one place for review.
 | IIV V2 (hV2 = 18.0%) | omega^2 = 0.03189 | Table 3 row "hV2 (%)" |
 | IIV Q3 (hQ3 = 18.8%) | omega^2 = 0.03473 | Table 3 row "hQ3 (%)" |
 | IIV V3 (hV3 = 16.9%) | omega^2 = 0.02816 | Table 3 row "hV3 (%)" |
-| `propSd`             | 0.109 (fraction)  | Table 3 row "Residual (%)" 10.9% (NONMEM EPS on log-transformed Y; equivalent to proportional in linear space) |
+| `expSd`              | 0.109 (unitless)  | Table 3 row "Residual (%)" 10.9% (NONMEM EPS on log-transformed Y) |
 | 4-compartment ODE    | n/a               | Methods p.650 ("Two-, three- and four-compartment models were fitted... using the general linear compartmental NONMEM subroutine ADVAN7"); four-compartment model selected (Results p.651, "106 points lower in objective function value than the three-compartment model") |
 | FOCE-I               | n/a               | Methods p.650 ("The FOCE method with INTERACTION was used") |
 | Log-transformed data | n/a               | Methods p.650 ("Iv plasma concentration vs time data were logarithmically transformed prior to analysis") |
@@ -328,15 +328,11 @@ knitr::kable(
   65 - 93 kg) lacks the spread to identify such effects from the IV-only
   data set. `covariateData = list()` reflects the paper's reporting.
 
-- **Residual error encoded as `propSd = 0.109`.** The paper fits residual
-  variability with NONMEM EPS on the log-transformed dependent variable
-  (Methods p.650, "proportional residual variability was modelled using
-  additive form on log transformed data"). The Table 3 value of 10.9% is
-  the on-log-scale CV%, which equals the linear-scale proportional residual
-  to first order. Encoding as `Cc ~ prop(propSd)` with `propSd = 0.109`
-  matches the paper to that approximation. For the 10.9% level the
-  difference between exp-normal (`~ lnorm(0.109)`) and proportional
-  (`~ prop(0.109)`) on the predicted concentration is negligible (<1%).
+- **Residual error.** The paper fits residual variability with NONMEM EPS on
+  the log-transformed dependent variable (Methods p.650, "proportional
+  residual variability was modelled using additive form on log transformed
+  data"). The model uses `Cc ~ lnorm(expSd)` with `expSd = 0.109`, the Table 3
+  value of 10.9%.
 
 - **IIV declared only where reported.** Table 3 reports IIV on CL, V1, V2,
   Q3, and V3 but not on V4, Q2, or Q4. The model file declares etas only on

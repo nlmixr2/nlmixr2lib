@@ -114,7 +114,7 @@ concentrations are in mg/L; time is in hours.
 | IIV%BL  = 25.9% CV | omega^2 = log(0.259^2 + 1) ~= 0.0649 | Diep 2026 Table 2 |
 | IIV%kout = 36.6% CV | omega^2 = log(0.366^2 + 1) ~= 0.1257 | Diep 2026 Table 2 |
 | IIV%IC50 = 83.1% CV | omega^2 = log(0.831^2 + 1) ~= 0.5251 | Diep 2026 Table 2 |
-| Residual on Cc | proportional, sigma_logadd = 0.296 (NONMEM additive-on-log-scale -> nlmixr2 proportional) | Diep 2026 Table 1 |
+| Residual on Cc | additive on the log scale, sigma_logadd = 0.296 (`lnorm()`) | Diep 2026 Table 1 |
 | Residual on pkk | proportional, sigma_prop = 0.159 | Diep 2026 Table 2 |
 
 # Covariate column naming
@@ -418,7 +418,7 @@ matching Diep 2026 Section 3.1's reported value of 31.4 days.
   Phoenix NLME `(1 + theta * COV)` linear-effect form for INJSITE_ARM,
   DEVICE_AI, and DIS_HAE on the affected parameters. The packaged model
   reproduces this exactly, with the multiplier expressions
-  (`1 + e_dis_hae_vc * DIS_HAE`, etc.) sitting in `model()` rather than
+  (`1 + cov_dis_hae_vc * DIS_HAE`, etc.) sitting in `model()` rather than
   being absorbed into a log-shifted typical-value parameter. The
   difference is presentational only: the typical-subject reference is
   the same.

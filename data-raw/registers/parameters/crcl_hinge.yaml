@@ -6,7 +6,7 @@ role: 'The segmented-regression KNOT of a piecewise-linear ("reverse hockey stic
   the rising linear arm meets the flat arm, in the units of the `CRCL` column it acts
   on (mL/min for a raw creatinine clearance, mL/min/1.73 m^2 for a BSA-normalised
   eGFR). Clamping the covariate axis at the knot expresses the whole relationship
-  as one expression, `cl <- cl_nonrenal + e_crcl_cl_renal * min(CRCL, crcl_hinge)`,
+  as one expression, `cl <- cl_nonrenal + cov_crcl_cl_renal * min(CRCL, crcl_hinge)`,
   in which the two arms meet CONTINUOUSLY at `CRCL = crcl_hinge`. `crcl_hinge` is
   the bare name used inside `model()`; the `ini()` entry is the log form `lcrcl_hinge`,
   back-transformed as `crcl_hinge <- exp(lcrcl_hinge)`, following the `pna50` / `lpna50`
@@ -23,7 +23,7 @@ notes: '`hinge` is the segmented-regression / spline term for the knot at which 
   shape from the register''s other breakpoints. It is not spelled `crcl50` -- there
   is no half-maximal point anywhere in this form, and the `*50` names in this register
   (`pna50`, `cl_t50`, `ec50`, `dr50`) all denote one. **The plateau is not a separate
-  parameter**: by continuity it is `cl_nonrenal + e_crcl_cl_renal * crcl_hinge`, and
+  parameter**: by continuity it is `cl_nonrenal + cov_crcl_cl_renal * crcl_hinge`, and
   a source that tabulates an intercept, a slope and a breakpoint but no plateau (as
   Li 2017 Table 5 does) is reporting this continuous hinge. Generalises as `<cov>_hinge`
   for the same shape on another covariate axis; `Zingmark_2003_clomethiazole.R` already

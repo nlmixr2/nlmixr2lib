@@ -90,8 +90,8 @@ Liu_2026_vancomycin <- function() {
     lv_joint_tissue <- log(0.076); label("Volume of the other joint-cavity tissues V3 (L)") # Table II 'theta V3' = 0.076 L (RSE 25.7%)
 
     # Covariate effects (Table II and the Results equations)
-    e_crcl_cl <- 0.762; label("Power exponent of CRCL on CL; reference 104 mL/min (unitless)") # Table II 'theta CLCR' = 0.762 (RSE 8.1%)
-    e_age_ps_synovial_efflux <- -0.204; label("Power exponent of age on PS2; reference 68 years (unitless)") # Table II 'theta age' = -0.204 (RSE 28.2%)
+    cov_crcl_cl <- 0.762; label("Power exponent of CRCL on CL; reference 104 mL/min (unitless)") # Table II 'theta CLCR' = 0.762 (RSE 8.1%)
+    cov_age_ps_synovial_efflux <- -0.204; label("Power exponent of age on PS2; reference 68 years (unitless)") # Table II 'theta age' = -0.204 (RSE 28.2%)
 
     # IIV: exponential (theta_i = theta * exp(eta_i), Methods); Table II reports
     # omega as %CV, converted to the log-scale variance log(1 + CV^2).
@@ -105,10 +105,10 @@ Liu_2026_vancomycin <- function() {
     propSd_Csynovial <- 0.193; label("Proportional residual error, synovial fluid (fraction)") # Table II 'eps Prop2' = 19.3 (RSE 17.2%)
   })
   model({
-    cl <- exp(lcl + etalcl) * (CRCL / 104)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 104)^cov_crcl_cl
     vc <- exp(lvc)
     ps_synovial_influx <- exp(lps_synovial_influx + etalps_synovial_influx)
-    ps_synovial_efflux <- exp(lps_synovial_efflux + etalps_synovial_efflux) * (AGE / 68)^e_age_ps_synovial_efflux
+    ps_synovial_efflux <- exp(lps_synovial_efflux + etalps_synovial_efflux) * (AGE / 68)^cov_age_ps_synovial_efflux
     q_joint_tissue <- exp(lq_joint_tissue)
     v_synovial <- exp(lv_synovial)
     v_joint_tissue <- exp(lv_joint_tissue)

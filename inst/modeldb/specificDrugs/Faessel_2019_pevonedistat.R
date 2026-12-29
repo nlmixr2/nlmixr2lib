@@ -214,13 +214,13 @@ Faessel_2019_pevonedistat <- function() {
 
     # Covariate effects. The two BSA exponents are each shared by a pair of
     # parameters, exactly as Faessel 2019 Table 3 footnotes a and b describe.
-    e_bsa_cl_q <- 1.33
+    cov_bsa_cl_q <- 1.33
     label("Shared power exponent on (BSA / 1.73) for CL and Q (unitless)") # Faessel 2019 Table 3, 'BSA on CL' = 'BSA on Q' = 1.33 (footnote a; SE 12.3%)
-    e_bsa_vc_vp <- 1.39
+    cov_bsa_vc_vp <- 1.39
     label("Shared power exponent on (BSA / 1.73) for Vc and Vp (unitless)") # Faessel 2019 Table 3, 'BSA on Vc' = 'BSA on Vp' = 1.39 (footnote b; SE 12.5%)
-    e_alb_q <- 1.45
+    cov_alb_q <- 1.45
     label("Power exponent on (ALB / 40) for Q (unitless)") # Faessel 2019 Table 3, 'Albumin on Q' = 1.45 (SE 34.7%)
-    e_conmed_carboplatin_paclitaxel_cl <- -0.441
+    cov_conmed_carboplatin_paclitaxel_cl <- -0.441
     label("Fractional change in CL on concomitant carboplatin + paclitaxel (unitless)") # Faessel 2019 Table 3, 'Carboplatin + paclitaxel on CL' = -0.441 (SE 8.8%); enters as (1 + theta * indicator)
 
     # IIV. Faessel 2019 Table 3 reports interindividual variability as %CV of a
@@ -253,11 +253,11 @@ Faessel_2019_pevonedistat <- function() {
     carboTax <- CONMED_CARBOPLATIN * CONMED_PACLITAXEL # doublet indicator
 
     # 2. Individual parameters
-    cl <- exp(lcl + etalcl) * bsaRatio^e_bsa_cl_q *
-      (1 + e_conmed_carboplatin_paclitaxel_cl * carboTax)
-    vc <- exp(lvc + etalvc) * bsaRatio^e_bsa_vc_vp
-    q <- exp(lq + etalq) * bsaRatio^e_bsa_cl_q * albRatio^e_alb_q
-    vp <- exp(lvp + etalvp) * bsaRatio^e_bsa_vc_vp
+    cl <- exp(lcl + etalcl) * bsaRatio^cov_bsa_cl_q *
+      (1 + cov_conmed_carboplatin_paclitaxel_cl * carboTax)
+    vc <- exp(lvc + etalvc) * bsaRatio^cov_bsa_vc_vp
+    q <- exp(lq + etalq) * bsaRatio^cov_bsa_cl_q * albRatio^cov_alb_q
+    vp <- exp(lvp + etalvp) * bsaRatio^cov_bsa_vc_vp
 
     # 3. Micro-constants
     kel <- cl / vc

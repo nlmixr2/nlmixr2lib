@@ -12,7 +12,7 @@ source_aliases:
 - alias: IV
   note: '`IV` -- used in `Zierhut_2008_osteoprotegerin.R` (DDMODEL00000233 `dataObj`
     column flagging IV vs SC cohort, switching the PK observation residual SD between
-    `propSd_Cc_iv` and `propSd_Cc_sc`).'
+    `expSd_Cc_iv` and `expSd_Cc_sc`).'
   from: bullet
 example_models:
 - Yu_2022_ofatumumab.R

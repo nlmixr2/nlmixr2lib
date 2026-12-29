@@ -154,8 +154,8 @@ Baiardi_2025_dalbavancin <- function() {
     # of distribution (V1, V2)." Neither appears in Table 2, consistent
     # with being fixed rather than estimated.
     # ------------------------------------------------------------------
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent of body weight on CL and Q (unitless)")   # Baiardi 2025 Results 2.2 (fixed a priori)
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent of body weight on V1 and V2 (unitless)")  # Baiardi 2025 Results 2.2 (fixed a priori)
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent of body weight on CL and Q (unitless)")   # Baiardi 2025 Results 2.2 (fixed a priori)
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent of body weight on V1 and V2 (unitless)")  # Baiardi 2025 Results 2.2 (fixed a priori)
 
     # ------------------------------------------------------------------
     # Plasma unbound fraction. Not estimated in the popPK fit; used by
@@ -191,10 +191,10 @@ Baiardi_2025_dalbavancin <- function() {
   model({
     # 1. Individual PK parameters. Allometric scaling on total body
     #    weight about the 70 kg size standard, exponents fixed a priori.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq  + etalq)  * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq  + etalq)  * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     # 2. Micro-constants.
     kel <- cl / vc

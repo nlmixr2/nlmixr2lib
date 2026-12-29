@@ -94,21 +94,21 @@ Jarugula_2025_apixaban <- function() {
     label("Shape factor for the reduction in F1 at doses above 2.5 mg; theta6 (unitless)") # Table 2 theta6 = 0.889
     logitifdepot50 <- -0.461
     label("Logit of the maximum reduction in F1 (reached at a 50-mg dose); theta7 (unitless)") # Table 2 theta7 = -0.461
-    e_form_capsule_fdepot <- fixed(1.1)
+    cov_form_capsule_fdepot <- fixed(1.1)
     label("Relative bioavailability of the sprinkle-capsule formulation; theta14 (unitless)") # Table 2 theta14 = 1.1 FIXED
 
     # Covariate effects: Table 2.
-    e_wt_vc <- 0.840
+    cov_wt_vc <- 0.840
     label("Power exponent on (WT / 67.4) for Vc/F; theta8 (unitless)") # Table 2 theta8 = 0.840
-    e_wt_cl <- 0.669
+    cov_wt_cl <- 0.669
     label("Power exponent on (WT / 67.4) for CL/F; theta9 (unitless)") # Table 2 theta9 = 0.669
-    e_age_q <- 0.719
+    cov_age_q <- 0.719
     label("Power exponent on (AGE / 25) for Q/F; theta10 (unitless)") # Table 2 theta10 = 0.719
-    e_ped9m_ka <- 1.53
+    cov_ped9m_ka <- 1.53
     label("Fractional change in ka for patients aged 9 months to <18 years; theta11 (unitless)") # Table 2 theta11 = 1.53
-    e_dis_all_ka <- -1.67
+    cov_dis_all_ka <- -1.67
     label("Exponential effect of the ALL/LL patient type on ka; theta16 (unitless)") # Table 2 theta16 = -1.67
-    e_dis_all_vc <- -0.564
+    cov_dis_all_vc <- -0.564
     label("Exponential effect of the ALL/LL patient type on Vc/F; theta17 (unitless)") # Table 2 theta17 = -0.564
 
     # Non-renal CL/F maturation function taken from the literature (Table 2
@@ -146,16 +146,16 @@ Jarugula_2025_apixaban <- function() {
     ped9m <- (AGE >= 0.75) * (AGE < 18)
 
     # Absorption rate constant, Table 2 equations.
-    ka <- exp(lka + etalka) * (1 + e_ped9m_ka * ped9m) * exp(e_dis_all_ka * DIS_ALL)
+    ka <- exp(lka + etalka) * (1 + cov_ped9m_ka * ped9m) * exp(cov_dis_all_ka * DIS_ALL)
 
     # Non-renal maturation of CL/F (control stream CLHMAT).
     hill <- exp(lhill)
     pna50 <- exp(lpna50)
     fmat <- fbirth_cl + (1 - fbirth_cl) * AGE^hill / (AGE^hill + pna50^hill)
 
-    cl <- exp(lcl + etalcl) * fmat * (WT / 67.4)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 67.4)^e_wt_vc * exp(e_dis_all_vc * DIS_ALL)
-    q <- exp(lq + etalq) * (AGE / 25)^e_age_q
+    cl <- exp(lcl + etalcl) * fmat * (WT / 67.4)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 67.4)^cov_wt_vc * exp(cov_dis_all_vc * DIS_ALL)
+    q <- exp(lq + etalq) * (AGE / 25)^cov_age_q
     vp <- exp(lvp + etalvp)
 
     d/dt(depot) <- -ka * depot
@@ -169,7 +169,7 @@ Jarugula_2025_apixaban <- function() {
     ifdepot50 <- expit(logitifdepot50)
     doseExcess <- (DOSE_APIXABAN_MG > 2.5) * (DOSE_APIXABAN_MG - 2.5)
     frel <- 1 - ifdepot50 * (doseExcess / 47.5)^gamma
-    fform <- 1 + (e_form_capsule_fdepot - 1) * FORM_CAPSULE
+    fform <- 1 + (cov_form_capsule_fdepot - 1) * FORM_CAPSULE
     f(depot) <- frel * fform
 
     # Dose in mg and volume in L give mg/L; x1000 reports ng/mL (control

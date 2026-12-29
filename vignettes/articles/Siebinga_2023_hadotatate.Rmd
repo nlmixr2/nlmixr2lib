@@ -107,8 +107,8 @@ is given for estimated values only.
 | `lbmax_kidney` (nmol/L) | 6.7 fixed | 6.7 fixed | Table 2, BMAX compartment 3 |
 | `lbmax_tumor` (nmol/L) | 30 fixed | 30 fixed | Table 2, BMAX compartment 4 |
 | `lbmax_sstr` (nmol/L) | 2.4 fixed | 2.4 fixed | Table 2, BMAX compartment 5 |
-| `e_tum_vol_total_kin_spleen` | 0.4 fixed | 0.4 fixed | Equation 4 coefficient; "the extent of this effect was based on previous PBPK simulations" |
-| `e_tum_vol_target_kin_tumor` | 1 fixed | 0.67 (RSE 17%) | Table 2 "Tumor volume on k14" |
+| `cov_tum_vol_total_kin_spleen` | 0.4 fixed | 0.4 fixed | Equation 4 coefficient; "the extent of this effect was based on previous PBPK simulations" |
+| `cov_tum_vol_target_kin_tumor` | 1 fixed | 0.67 (RSE 17%) | Table 2 "Tumor volume on k14" |
 | IIV on `kel` (CV%) | 31.6 fixed | 31.6 fixed | Table 2 IIV k10 |
 | IIV, 50% CV | on `kin_spleen`, `kin_kidney`, `kin_tumor` | on `bmax_spleen`, `bmax_kidney`, `bmax_tumor` | Table 2 IIV rows + footnote ** |
 | IIV, 31.6% CV | on `kin_sstr` | on `bmax_sstr` | Table 2 IIV row + footnote ** |

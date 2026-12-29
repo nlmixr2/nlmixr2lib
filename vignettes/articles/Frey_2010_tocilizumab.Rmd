@@ -64,15 +64,15 @@ creatinine clearance = 106 mL/min, and non-smoker.
 | `lvp` (V2)                                   | `log(2.9)` L      | Table II, "V2, L" row |
 | `lvmax` (Vmax)                               | `log(7.5)` mg/day | Table II, "VM, mg/d" row |
 | `lkm` (Km)                                   | `log(2.7)` ug/mL  | Table II, "KM, ug/mL" row |
-| `e_bsa_cl`  (BSA/1.8 exponent on CL)         | `0.7`             | Table II "BSA on CL" / Table III equation |
-| `e_sexf_cl` (female fractional change on CL) | `-0.16`           | Table II "Sex (female, %) on CL" = -16% |
-| `e_hdlc_cl` (HDLC/54 exponent on CL)         | `-0.2`            | Table II "HDL-C on CL" / Table III equation |
-| `e_lrf_cl`  (log(RF)/log(110) exponent on CL)| `0.1`             | Table II "Logarithm of RF on CL" / Table III |
-| `e_tpro_vc` (TPRO/74 exponent on Vc)         | `-1.1`            | Table II "Total protein on V1" / Table III |
-| `e_alb_vc`  (ALB/38 exponent on Vc)          | `0.7`             | Table II "Albumin on V1" / Table III |
-| `e_alb_vmax`  (ALB/38 exponent on Vmax)      | `-0.4`            | Table II "Albumin on VM" / Table III |
-| `e_crcl_vmax` (CRCL/106 exponent on Vmax)    | `0.2`             | Table II "Creatinine CL on VM" / Table III |
-| `e_smk_vmax`  (smoker fractional change on Vmax) | `0.11`        | Table II "Smoking on VM" = +11% |
+| `cov_bsa_cl`  (BSA/1.8 exponent on CL)         | `0.7`             | Table II "BSA on CL" / Table III equation |
+| `cov_sexf_cl` (female fractional change on CL) | `-0.16`           | Table II "Sex (female, %) on CL" = -16% |
+| `cov_hdlc_cl` (HDLC/54 exponent on CL)         | `-0.2`            | Table II "HDL-C on CL" / Table III equation |
+| `cov_lrf_cl`  (log(RF)/log(110) exponent on CL)| `0.1`             | Table II "Logarithm of RF on CL" / Table III |
+| `cov_tpro_vc` (TPRO/74 exponent on Vc)         | `-1.1`            | Table II "Total protein on V1" / Table III |
+| `cov_alb_vc`  (ALB/38 exponent on Vc)          | `0.7`             | Table II "Albumin on V1" / Table III |
+| `cov_alb_vmax`  (ALB/38 exponent on Vmax)      | `-0.4`            | Table II "Albumin on VM" / Table III |
+| `cov_crcl_vmax` (CRCL/106 exponent on Vmax)    | `0.2`             | Table II "Creatinine CL on VM" / Table III |
+| `cov_smk_vmax`  (smoker fractional change on Vmax) | `0.11`        | Table II "Smoking on VM" = +11% |
 | `var(etalcl)`                                | `log(1 + 0.39^2) = 0.1416` | Table II IIV section: CL CV 39% |
 | `var(etalvc)`                                | `log(1 + 0.37^2) = 0.1283` | Table II: V1 CV 37% |
 | `var(etalvp)`                                | `log(1 + 0.66^2) = 0.3616` | Table II: V2 CV 66% |
@@ -104,7 +104,7 @@ creatinine clearance = 106 mL/min, and non-smoker.
   natural-log scale using a power-of-ratio form
   `(LRF / 4.7)^0.1` where `LRF = log(RF)`. The canonical column
   `RHEUMATOID_FACTOR` carries the raw RF in U/mL; the model equation applies
-  the log transform internally as `(log(RHEUMATOID_FACTOR) / log(110))^e_lrf_cl`,
+  the log transform internally as `(log(RHEUMATOID_FACTOR) / log(110))^cov_lrf_cl`,
   which is algebraically identical to the paper's form because `log(110) ~= 4.7`.
 - **CRCL units.** Frey 2010 uses raw creatinine clearance in mL/min (the
   paper's Table III equation `VM = 7.5 * (CRCL/106)^0.2`), with reference

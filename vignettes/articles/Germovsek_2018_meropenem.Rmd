@@ -81,10 +81,10 @@ The table below collects them in one place; values come from Germovsek
 | `lvc` (Vc / 70 kg)                              | log(38.6)      | Table 2 row "V  (L/70 kg)",  Mean = 38.6                           |
 | `lcl_csf` (CL_CSF / 70 kg)                      | log(0.017)     | Table 2 row "CL_CSF (L/h/70 kg)", Mean = 0.017                     |
 | `logituptake` (CSF uptake, logit scale)         | 2.39           | Table 2 row "CSF uptake", Mean = 2.39 (logit footnote a)           |
-| `e_creat_cl` (re-signed (CREAT_REF/CREAT)^.40)  | 0.40           | Table 2 row "theta_creatinine" = -0.40 on (CREAT/CREAT_REF)        |
-| `e_csftpro_uptake` (CSF protein on logit)       | -0.17          | Table 2 row "theta_CSFproteins", Mean = -0.17 (logit footnote a)   |
-| `e_wt_cl` (allometric on CL)                    | fixed(0.632)   | Methods: "fixed to ... 0.632 for CL"                               |
-| `e_wt_vc` (allometric on Vc)                    | fixed(1.000)   | Methods: "fixed to 1 for central volume"                           |
+| `cov_creat_cl` (re-signed (CREAT_REF/CREAT)^.40)  | 0.40           | Table 2 row "theta_creatinine" = -0.40 on (CREAT/CREAT_REF)        |
+| `cov_csftpro_uptake` (CSF protein on logit)       | -0.17          | Table 2 row "theta_CSFproteins", Mean = -0.17 (logit footnote a)   |
+| `cov_wt_cl` (allometric on CL)                    | fixed(0.632)   | Methods: "fixed to ... 0.632 for CL"                               |
+| `cov_wt_vc` (allometric on Vc)                    | fixed(1.000)   | Methods: "fixed to 1 for central volume"                           |
 | `tmat50` (PMA at 50 % renal maturation)         | fixed(47.7)    | Methods reference 27 (Rhodin et al. 2009)                          |
 | `hill_mat` (Hill coefficient for renal mat.)    | fixed(3.4)     | Methods reference 27 (Rhodin et al. 2009)                          |
 | `v_csf` (fixed 0.15 L/70 kg)                     | 0.15 L/70 kg   | Methods: "CSF volume was fixed to 0.15 L/70 kg"                    |
@@ -526,7 +526,7 @@ knitr::kable(
   Table 2 reports theta_creatinine = -0.40 with the implicit convention
   `(CREAT / CREAT_REF)^theta`. The packaged model encodes this
   algebraically equivalent as `(CREAT_REF / CREAT)^0.40`
-  (`e_creat_cl = +0.40`) to match the Hennig 2013 tobramycin and
+  (`cov_creat_cl = +0.40`) to match the Hennig 2013 tobramycin and
   Llanos-Paez 2020 gentamicin conventions in nlmixr2lib. The
   per-subject behaviour is identical.
 

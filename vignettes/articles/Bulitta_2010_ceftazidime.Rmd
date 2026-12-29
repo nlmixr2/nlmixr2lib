@@ -65,10 +65,10 @@ place for review.
 | `lvp2` (V3, CF at 53 kg FFM)     | 3.16 L          | Table 3, "V3" row, NONMEM CF                                   |
 | `lq`   (CLic_shallow, both grp)  | 27.9 L/h        | Table 3, "CLic shallow" row, NONMEM                            |
 | `lq2`  (CLic_deep, both grp)     | 2.57 L/h        | Table 3, "CLic deep" row, NONMEM                               |
-| `e_ffm_cl`                       | 0.75 (fixed)    | Methods, "Body size model": clearance exponent fixed to 0.75   |
-| `e_ffm_vc`                       | 1.00 (fixed)    | Methods, "Body size model": volume exponent fixed to 1.0       |
-| `e_healthy_cl`                   | log(1/1.17)     | Table 4 row 5: FCYFCL = 1.17 for FFM allometric                |
-| `e_healthy_vc / vp / vp2`        | log(1/1.01)     | Table 4 row 5: FCYFVSS = 1.01 for FFM allometric               |
+| `cov_ffm_cl`                       | 0.75 (fixed)    | Methods, "Body size model": clearance exponent fixed to 0.75   |
+| `cov_ffm_vc`                       | 1.00 (fixed)    | Methods, "Body size model": volume exponent fixed to 1.0       |
+| `cov_healthy_cl`                   | log(1/1.17)     | Table 4 row 5: FCYFCL = 1.17 for FFM allometric                |
+| `cov_healthy_vc / vp / vp2`        | log(1/1.01)     | Table 4 row 5: FCYFVSS = 1.01 for FFM allometric               |
 | `etalcl`  (28% CV on CL)         | 0.07548         | Table 3, NONMEM CV(CL) -> log(0.28^2 + 1)                      |
 | `etalvc`  (45% CV on V1)         | 0.18438         | Table 3, NONMEM CV(V1) -> log(0.45^2 + 1)                      |
 | `etalvp`  (25% CV on V2)         | 0.06062         | Table 3, NONMEM CV(V2) -> log(0.25^2 + 1)                      |
@@ -245,8 +245,8 @@ table3 <- tibble::tibble(
 mod_params <- mod_typical$theta
 
 ffm_ref <- 53
-size_cl <- (ffm_ref / 53)^mod_params[["e_ffm_cl"]]
-size_v  <- (ffm_ref / 53)^mod_params[["e_ffm_vc"]]
+size_cl <- (ffm_ref / 53)^mod_params[["cov_ffm_cl"]]
+size_v  <- (ffm_ref / 53)^mod_params[["cov_ffm_vc"]]
 
 cf_calc <- c(
   CL = exp(mod_params[["lcl"]] )                            * size_cl,
@@ -257,10 +257,10 @@ cf_calc <- c(
   Q2 = exp(mod_params[["lq2"]] )                            * size_cl
 )
 hv_calc <- c(
-  CL = exp(mod_params[["lcl"]]  + mod_params[["e_healthy_cl"]] ) * size_cl,
-  V1 = exp(mod_params[["lvc"]]  + mod_params[["e_healthy_vc"]] ) * size_v,
-  V2 = exp(mod_params[["lvp"]]  + mod_params[["e_healthy_vp"]] ) * size_v,
-  V3 = exp(mod_params[["lvp2"]] + mod_params[["e_healthy_vp2"]]) * size_v,
+  CL = exp(mod_params[["lcl"]]  + mod_params[["cov_healthy_cl"]] ) * size_cl,
+  V1 = exp(mod_params[["lvc"]]  + mod_params[["cov_healthy_vc"]] ) * size_v,
+  V2 = exp(mod_params[["lvp"]]  + mod_params[["cov_healthy_vp"]] ) * size_v,
+  V3 = exp(mod_params[["lvp2"]] + mod_params[["cov_healthy_vp2"]]) * size_v,
   Q  = exp(mod_params[["lq"]]   )                                * size_cl,
   Q2 = exp(mod_params[["lq2"]]  )                                * size_cl
 )
@@ -402,8 +402,8 @@ scaling_df <- tibble::tibble(
 ) |>
   mutate(
     DIS_HEALTHY = as.integer(cohort == "HV"),
-    CL = exp(mod_params[["lcl"]] + DIS_HEALTHY * mod_params[["e_healthy_cl"]]) *
-         (FFM / 53)^mod_params[["e_ffm_cl"]]
+    CL = exp(mod_params[["lcl"]] + DIS_HEALTHY * mod_params[["cov_healthy_cl"]]) *
+         (FFM / 53)^mod_params[["cov_ffm_cl"]]
   )
 
 ggplot(scaling_df, aes(FFM, CL, colour = cohort)) +
@@ -425,7 +425,7 @@ ggplot(scaling_df, aes(FFM, CL, colour = cohort)) +
   the structural reference (`CL_CF = CL_HV * 1.17`). The packaged model
   uses the canonical `DIS_HEALTHY` covariate (1 = healthy, 0 = patient)
   with CF as the structural reference (typical-value parameters equal
-  the Table 3 CF column) and `e_healthy_<param> = log(1 / FCYF)`
+  the Table 3 CF column) and `cov_healthy_<param> = log(1 / FCYF)`
   shifting to the HV estimates when `DIS_HEALTHY = 1`. This preserves
   the published parameter values exactly while matching the existing
   `DIS_HEALTHY` precedent (Goel 2016 sonidegib, Nikanjam 2019
@@ -433,8 +433,8 @@ ggplot(scaling_df, aes(FFM, CL, colour = cohort)) +
 - **Shared FCYFVSS encoded as three separate parameters.** Bulitta 2010
   estimates a single FCYFVSS = 1.01 applied to V1, V2, and V3. The
   packaged model assigns the same value to three canonical covariate
-  effect parameters (`e_healthy_vc`, `e_healthy_vp`, `e_healthy_vp2`)
-  to satisfy the `e_<cov>_<param>` naming convention. If users re-fit
+  effect parameters (`cov_healthy_vc`, `cov_healthy_vp`, `cov_healthy_vp2`)
+  to satisfy the `cov_<cov>_<param>` naming convention. If users re-fit
   this model, the three coefficients should be tied to preserve the
   paper's parameterisation.
 - **Intercompartmental clearances are not stratified by disease group.**
@@ -450,8 +450,8 @@ ggplot(scaling_df, aes(FFM, CL, colour = cohort)) +
   rewrite the size-scaling lines in `model()`.
 - **Allometric exponents fixed.** The clearance exponent (0.75) and
   volume exponent (1.0) were both fixed during estimation (Bulitta 2010
-  Methods, "Body size model"); the packaged model wraps both `e_ffm_cl`
-  and `e_ffm_vc` in `fixed()` to preserve this status.
+  Methods, "Body size model"); the packaged model wraps both `cov_ffm_cl`
+  and `cov_ffm_vc` in `fixed()` to preserve this status.
 - **Renal function was not retained as a covariate.** Bulitta 2010
   Discussion: "A potential limitation of our model is that it did not
   account for renal function." All 15 subjects had normal renal

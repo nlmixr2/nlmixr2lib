@@ -32,7 +32,7 @@ You_2026_moxifloxacin_ttp14d <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (cavitation present, the most common level)",
-      notes = "Table S2 reports the effect of the ABSENCE of a cavity, so it enters as (1 + e_nocavity_abi * (1 - LUNG_CAVITY)). Source column CAVI (TB-PACTS RE domain REORRES, Y/N); missing values were replaced by the most frequent category (present).",
+      notes = "Table S2 reports the effect of the ABSENCE of a cavity, so it enters as (1 + cov_nocavity_abi * (1 - LUNG_CAVITY)). Source column CAVI (TB-PACTS RE domain REORRES, Y/N); missing values were replaced by the most frequent category (present).",
       source_name = "CAVI"
     ),
     SEXF = list(
@@ -121,15 +121,15 @@ You_2026_moxifloxacin_ttp14d <- function() {
     # Covariate effects, PsN stepwise-covariate linear form:
     # P * (1 + theta) for a binary covariate, P * (1 + theta * (x - centre))
     # for a continuous one, applied to A_bi and B_bi on their log scale.
-    e_nocavity_abi <- 0.124; label("Absence of lung cavitation on A_bi (unitless)") # Table S2 'Absence of cavity on A_bi 0.124 (RSE 13.5%)'
-    e_sexf_abi <- -0.00554; label("Female sex on A_bi (unitless)") # Table S2 'Female sex on A_bi -0.00554 (RSE 30.5%)'
-    e_smoke_abi <- 0.061; label("Smoking on A_bi (unitless)") # Table S2 'Smoking on A_bi 0.061 (RSE 23.8%)'
-    e_asian_bbi <- -0.0251; label("Asian race on B_bi (unitless)") # Table S2 'Asian race on B_bi -0.0251 (RSE 17.6%)'
-    e_racemissing_bbi <- -0.0144; label("Unreported race on B_bi (unitless)") # Table S2 'Unknown race on B_bi -0.0144 (RSE 35.2%)'
-    e_sexf_bbi <- 0.0223; label("Female sex on B_bi (unitless)") # Table S2 'Female sex on B_bi 0.0223 (RSE 21.9%)'
-    e_racemissing_betabi <- 0.963; label("Unreported race on beta_bi (unitless)") # Table S2 'Unknown race on beta_bi 0.963 (RSE 37.1%)'
-    e_age_betabi <- -0.00489; label("Age on beta_bi; fractional change per year from 31.3 years (1/year)") # Table S2 'Age on beta_bi -0.00489 (RSE 21.1%)'
-    e_smoke_betabi <- -0.0867; label("Smoking on beta_bi (unitless)") # Table S2 'Smoking on beta_bi v -0.0867 (RSE 28.8%)'
+    cov_nocavity_abi <- 0.124; label("Absence of lung cavitation on A_bi (unitless)") # Table S2 'Absence of cavity on A_bi 0.124 (RSE 13.5%)'
+    cov_sexf_abi <- -0.00554; label("Female sex on A_bi (unitless)") # Table S2 'Female sex on A_bi -0.00554 (RSE 30.5%)'
+    cov_smoke_abi <- 0.061; label("Smoking on A_bi (unitless)") # Table S2 'Smoking on A_bi 0.061 (RSE 23.8%)'
+    cov_asian_bbi <- -0.0251; label("Asian race on B_bi (unitless)") # Table S2 'Asian race on B_bi -0.0251 (RSE 17.6%)'
+    cov_racemissing_bbi <- -0.0144; label("Unreported race on B_bi (unitless)") # Table S2 'Unknown race on B_bi -0.0144 (RSE 35.2%)'
+    cov_sexf_bbi <- 0.0223; label("Female sex on B_bi (unitless)") # Table S2 'Female sex on B_bi 0.0223 (RSE 21.9%)'
+    cov_racemissing_betabi <- 0.963; label("Unreported race on beta_bi (unitless)") # Table S2 'Unknown race on beta_bi 0.963 (RSE 37.1%)'
+    cov_age_betabi <- -0.00489; label("Age on beta_bi; fractional change per year from 31.3 years (1/year)") # Table S2 'Age on beta_bi -0.00489 (RSE 21.1%)'
+    cov_smoke_betabi <- -0.0867; label("Smoking on beta_bi (unitless)") # Table S2 'Smoking on beta_bi v -0.0867 (RSE 28.8%)'
 
     # IIV, variances (Table S2 footnote: 'inter-individual variability on
     # variance scale'). One omega is reported for 'slope' with one shrinkage
@@ -151,19 +151,19 @@ You_2026_moxifloxacin_ttp14d <- function() {
     beta_tv <- exp(lbeta_bi) * (1 - moxi) + exp(lbeta_bi_moxi) * moxi
 
     abi_i <- a_bi *
-      (1 + e_nocavity_abi * (1 - LUNG_CAVITY)) *
-      (1 + e_sexf_abi * SEXF) *
-      (1 + e_smoke_abi * SMOKE) *
+      (1 + cov_nocavity_abi * (1 - LUNG_CAVITY)) *
+      (1 + cov_sexf_abi * SEXF) *
+      (1 + cov_smoke_abi * SMOKE) *
       exp(etaa_bi)
     bbi_i <- b_tv *
-      (1 + e_asian_bbi * RACE_ASIAN) *
-      (1 + e_racemissing_bbi * RACE_MISSING) *
-      (1 + e_sexf_bbi * SEXF)
+      (1 + cov_asian_bbi * RACE_ASIAN) *
+      (1 + cov_racemissing_bbi * RACE_MISSING) *
+      (1 + cov_sexf_bbi * SEXF)
     alpha_i <- alpha_tv * exp(etalslope_bi)
     beta_i <- beta_tv *
-      (1 + e_racemissing_betabi * RACE_MISSING) *
-      (1 + e_age_betabi * (AGE - 31.3)) *
-      (1 + e_smoke_betabi * SMOKE) *
+      (1 + cov_racemissing_betabi * RACE_MISSING) *
+      (1 + cov_age_betabi * (AGE - 31.3)) *
+      (1 + cov_smoke_betabi * SMOKE) *
       exp(etalslope_bi)
 
     # Equation 2 with positive exponents: TTP rises from about 127 h at

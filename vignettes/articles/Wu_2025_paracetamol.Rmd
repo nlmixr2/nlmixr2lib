@@ -58,21 +58,21 @@ collects the structural equations and key fixed / estimated parameters.
 | Volume scaling reference (PCM disposition) | 1080 g (= 1.08 kg) | Table 3 "Paracetamol" block |
 | Birth / current weight reference (formation CL, GFR) | 1750 g (= 1.75 kg) | Table 3 formation-CL rows; Wu 2024 GFR equation |
 | `lvp` typical V_P | 1.01 L | Table 3 TVvp |
-| `e_wt_vp` allometric exponent on V_P | 0.9781 | Table 3 theta_BWc(V_P) |
+| `cov_wt_vp` allometric exponent on V_P | 0.9781 | Table 3 theta_BWc(V_P) |
 | `lvpp` typical V_PP | 0.2707 L | Table 3 TVvpp |
-| `e_wt_vpp` exponent on V_PP (fixed 0) | 0 | Table 3 (FIXED) |
+| `cov_wt_vpp` exponent on V_PP (fixed 0) | 0 | Table 3 (FIXED) |
 | `lq` typical Q | 0.08921 L/h | Table 3 TVQ |
-| `e_wt_q` allometric exponent on Q | 2.212 | Table 3 theta_BWc(Q) |
+| `cov_wt_q` allometric exponent on Q | 2.212 | Table 3 theta_BWc(Q) |
 | `lka`, `ltlag`, `lfdepot` (rectal) | 0.275 /h, 0.0103 h, 0.96 | Table 3, fixed from Wang 2014 |
 | PTNA equation (formation CL) | per metabolite | Methods "PTNA Equation" / Eq. 8 |
-| `lclbirth_gluc`, `lclmax_gluc`, `lpna50_gluc`, `e_ga_pna50_gluc`, `lhill_gluc` | 0.007961 / 0.3378 L/h / 62.67 d / -4.625 / 1.553 | Table 3 PCM-GLU block |
+| `lclbirth_gluc`, `lclmax_gluc`, `lpna50_gluc`, `cov_ga_pna50_gluc`, `lhill_gluc` | 0.007961 / 0.3378 L/h / 62.67 d / -4.625 / 1.553 | Table 3 PCM-GLU block |
 | `lclbirth_sulf`, `lclmax_sulf`, `lpna50_sulf`, `lhill_sulf` | 0.1854 / 0.3787 L/h / 25.92 d / 1.955 | Table 3 PCM-SULF block (no-GA, theta_GAPNA50 = 0 FIXED) |
 | `lclbirth_cysmer`, `lclmax_cysmer`, `lpna50_cysmer`, `lhill_cysmer` | 0.02047 / 0.06377 L/h / 10.47 d / 2.972 | Table 3 PCM-OXI block (no-GA, theta_GAPNA50 = 0 FIXED) |
-| GFR PTNA: `lclbirth_gfr`, `lclmax_gfr`, `e_wt_gfr`, `lpna50_gfr`, `e_ga_pna50_gfr`, `lhill_gfr` | 1.26 / 8.98 mL/min, 0.738, 34 d, -3.61, 1.03 | Wu 2024 Eq. 1 (FIXED) -- mL/min pre-converted to L/h via x0.06 |
+| GFR PTNA: `lclbirth_gfr`, `lclmax_gfr`, `cov_wt_gfr`, `lpna50_gfr`, `cov_ga_pna50_gfr`, `lhill_gfr` | 1.26 / 8.98 mL/min, 0.738, 34 d, -3.61, 1.03 | Wu 2024 Eq. 1 (FIXED) -- mL/min pre-converted to L/h via x0.06 |
 | `lfrn_pcm`, `lfrn_gluc`, `lf_gluc_adult`, `lfrn_sulf`, `lfrn_cysmer` | 0.08486 / 0.4475 / 1.663 / 0.3059 / 0.7393 | Table 3 renal-elimination block |
-| PCM-SULF secretion (simplified PTNA, Hill = 1, CL_birth = 0): `lclmax_secr_sulf`, `lpna50_secr_sulf`, `e_ga_pna50_secr_sulf` | 11.92 mL/min, 80.03 d, -5.849 | Table 3 secretion sub-block (mL/min unit convention inherited from GFR) |
+| PCM-SULF secretion (simplified PTNA, Hill = 1, CL_birth = 0): `lclmax_secr_sulf`, `lpna50_secr_sulf`, `cov_ga_pna50_secr_sulf` | 11.92 mL/min, 80.03 d, -5.849 | Table 3 secretion sub-block (mL/min unit convention inherited from GFR) |
 | Metabolite volume fractions: `lf_vol_gluc`, `lf_vol_sulf`, `lf_vol_cysmer` | 0.3299 / 0.3476 / 0.7048 | Table 3 "Volume of distribution" block (V_G, V_S, V_O = fraction x V_P) |
-| Plasma residual SDs: `propSd`, `propSd_gluc`, `propSd_sulf`, `propSd_cysmer` | 0.2657 / 0.5101 / 0.2866 / 0.3947 | Table 3 residual-variance rows (variance reported -- SD = sqrt(variance)) |
+| Plasma residual SDs: `expSd`, `expSd_gluc`, `expSd_sulf`, `expSd_cysmer` | 0.2657 / 0.5101 / 0.2866 / 0.3947 | Table 3 residual-variance rows (variance reported -- SD = sqrt(variance)) |
 
 # Virtual cohort: four typical individuals
 

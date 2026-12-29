@@ -71,12 +71,12 @@ in-file comment giving its source. They are collected here.
 | One-compartment model, first-order elimination, IV bolus | -- | Methods "Pharmacometric analysis"; Results "Population pharmacokinetic model" |
 | `lcl` (CL at 5.7 kg, PMA 424 d) | log(0.0761 L/min) | Table 2, THETA(1) |
 | `lvc` (V at 5.7 kg, OPER 0) | log(27.1 L) | Table 2, THETA(2) |
-| `e_wt_cl` | 0.75, fixed | Table 2, fixed scaling parameters; Methods "Covariate analysis" |
-| `e_wt_vc` | 1, fixed | Table 2, fixed scaling parameters; Methods "Covariate analysis" |
-| `e_page_cl` | 0.503 | Table 2, THETA(3) |
-| `e_study_2008_007413_76_tof_vc` | -0.404 | Table 2, THETA(4) |
-| `e_study_2008_007413_76_vsd_avsd_vc` | -0.475 | Table 2, THETA(5) |
-| `e_study_2008_007413_76_glenn_vc` | -0.884 | Table 2, THETA(6) |
+| `cov_wt_cl` | 0.75, fixed | Table 2, fixed scaling parameters; Methods "Covariate analysis" |
+| `cov_wt_vc` | 1, fixed | Table 2, fixed scaling parameters; Methods "Covariate analysis" |
+| `cov_page_cl` | 0.503 | Table 2, THETA(3) |
+| `cov_study_2008_007413_76_tof_vc` | -0.404 | Table 2, THETA(4) |
+| `cov_study_2008_007413_76_vsd_avsd_vc` | -0.475 | Table 2, THETA(5) |
+| `cov_study_2008_007413_76_glenn_vc` | -0.884 | Table 2, THETA(6) |
 | `etalcl` variance | 0.208 | Table 2, OMEGA(1,1) |
 | `etalvc` variance | 0.0388 | Table 2, OMEGA(2,2) |
 | `propSd_neonate` | sqrt(0.0851) = 0.2917 | Table 2, SIGMA(1,1) |
@@ -113,9 +113,9 @@ derived <- tibble::tibble(
   ),
   Packaged = c(
     exp(th[["lcl"]]) * 60,
-    exp(th[["e_study_2008_007413_76_tof_vc"]]),
-    exp(th[["e_study_2008_007413_76_vsd_avsd_vc"]]),
-    exp(th[["e_study_2008_007413_76_glenn_vc"]]),
+    exp(th[["cov_study_2008_007413_76_tof_vc"]]),
+    exp(th[["cov_study_2008_007413_76_vsd_avsd_vc"]]),
+    exp(th[["cov_study_2008_007413_76_glenn_vc"]]),
     100 * sqrt(exp(om["etalcl", "etalcl"]) - 1),
     100 * sqrt(exp(om["etalvc", "etalvc"]) - 1),
     100 * th[["propSd_neonate"]],
@@ -394,11 +394,11 @@ nca_sim <- as.data.frame(nca_res) |>
 # Closed form, per subject, from the same covariates and typical parameters
 closed <- subjects |>
   mutate(
-    cl = exp(th[["lcl"]]) * (WT / 5.7)^0.75 * (PAGE * 30.4375 / 424)^th[["e_page_cl"]],
+    cl = exp(th[["lcl"]]) * (WT / 5.7)^0.75 * (PAGE * 30.4375 / 424)^th[["cov_page_cl"]],
     vc = exp(th[["lvc"]] +
-      th[["e_study_2008_007413_76_tof_vc"]] * STUDY_2008_007413_76_TOF +
-      th[["e_study_2008_007413_76_vsd_avsd_vc"]] * STUDY_2008_007413_76_VSD_AVSD +
-      th[["e_study_2008_007413_76_glenn_vc"]] * STUDY_2008_007413_76_GLENN) * (WT / 5.7),
+      th[["cov_study_2008_007413_76_tof_vc"]] * STUDY_2008_007413_76_TOF +
+      th[["cov_study_2008_007413_76_vsd_avsd_vc"]] * STUDY_2008_007413_76_VSD_AVSD +
+      th[["cov_study_2008_007413_76_glenn_vc"]] * STUDY_2008_007413_76_GLENN) * (WT / 5.7),
     aucinf.obs = 1000 * amt / cl,
     half.life = log(2) * vc / cl
   ) |>

@@ -211,7 +211,7 @@ Guidi_2019_artesunate <- function() {
 
     # Age effect on F1. Table 2 footnote form:
     #   F1 = F1_pop * (1 + theta_age_F1 * (AGE - MAGE) / MAGE), MAGE = 2.6 y
-    e_age_fdepot <- -0.68
+    cov_age_fdepot <- -0.68
     label("Effect of age on artesunate F1; fractional deviation from 2.6 years (unitless)") # Guidi 2019 Table 2: theta_age F1 = -0.68 (RSE 19%)
 
     # Treatment-day effect on F1. Table 2 footnote form:
@@ -224,7 +224,7 @@ Guidi_2019_artesunate <- function() {
     # the authoritative encoding (the prose quotes the coefficient
     # magnitude rather than the back-transformed ratio); it is reproduced
     # exactly here.
-    e_day2_fdepot <- -0.29
+    cov_day2_fdepot <- -0.29
     label("Effect of treatment day 2-3 on artesunate F1; multiplicative deviation (unitless)") # Guidi 2019 Table 2: theta_day F1 = -0.29 (RSE 54%)
 
     # ---- Artesunate disposition ---------------------------------------
@@ -259,9 +259,9 @@ Guidi_2019_artesunate <- function() {
     # estimated (Methods 'Covariate analysis': 'PWR the function power
     # fixed to 0.75 for clearances and 1 for volumes of distribution',
     # citing Holford 1996 [19]).
-    e_wt_cl_dihydroart <- fixed(0.75)
+    cov_wt_cl_dihydroart <- fixed(0.75)
     label("Allometric exponent on DHA clearance (unitless)") # Guidi 2019 Table 2 footnote d; Methods 'Covariate analysis'
-    e_wt_vc_dihydroart <- fixed(1)
+    cov_wt_vc_dihydroart <- fixed(1)
     label("Allometric exponent on DHA volume of distribution (unitless)") # Guidi 2019 Table 2 footnote d; Methods 'Covariate analysis'
 
     # ---- Between-subject variability ----------------------------------
@@ -296,17 +296,17 @@ Guidi_2019_artesunate <- function() {
     # 1. Relative bioavailability, carrying the age and treatment-day
     #    effects and all of the between-subject variability.
     fdepot <- exp(lfdepot + etalfdepot) *
-      (1 + e_age_fdepot * (AGE - 2.6) / 2.6) *
-      (1 + e_day2_fdepot * DAY2)
+      (1 + cov_age_fdepot * (AGE - 2.6) / 2.6) *
+      (1 + cov_day2_fdepot * DAY2)
 
     # 2. Individual parameters. AS disposition is not weight-scaled; DHA
     #    disposition is, on MBW = 12.2 kg.
     ka <- exp(lka)
     cl <- exp(lcl)
     vc <- exp(lvc)
-    cl_dihydroart <- exp(lcl_dihydroart) * (WT / 12.2)^e_wt_cl_dihydroart
+    cl_dihydroart <- exp(lcl_dihydroart) * (WT / 12.2)^cov_wt_cl_dihydroart
     vc_dihydroart <- exp(lvc_dihydroart + etalvc_dihydroart) *
-      (WT / 12.2)^e_wt_vc_dihydroart
+      (WT / 12.2)^cov_wt_vc_dihydroart
 
     # 3. Micro-constants. AS has no elimination pathway other than
     #    conversion to DHA, so kel is entirely a formation rate constant.

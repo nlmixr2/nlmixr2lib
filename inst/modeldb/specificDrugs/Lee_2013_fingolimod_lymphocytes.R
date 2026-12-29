@@ -59,7 +59,7 @@ Lee_2013_fingolimod_lymphocytes <- function() {
         "weekly interferon beta-1a dose); PLNDOSE = 0 is placebo and",
         "PLNDOSE = 0.5 or 1.25 is fingolimod. For TRT_IFNB1A = 1 the",
         "fractional lymphocyte reduction is the constant",
-        "e_trt_ifnb1a_rbase instead of the concentration-driven sigmoid."
+        "cov_trt_ifnb1a_rbase instead of the concentration-driven sigmoid."
       ),
       source_name = "PLNDOSE = 30"
     )
@@ -102,7 +102,7 @@ Lee_2013_fingolimod_lymphocytes <- function() {
     # 0.8 ng/mL (exp(0.28) = 1.32 ng/mL would give 1.33 x 10^9/L there).
     lrbase <- log(1.76)
     label("Mean steady-state lymphocyte count on placebo (10^9 cells/L)") # Table 2 Model 1: 'Mean lymphocyte counts for placebo (beta0)' = 1.76 (SE 0.18)
-    e_trt_ifnb1a_rbase <- 0.04
+    cov_trt_ifnb1a_rbase <- 0.04
     label("Fractional reduction of the lymphocyte count on interferon beta-1a (unitless)") # Table 2 Model 1: 'Mean lymphocyte counts for interferon beta-1a (beta1)' = 0.04 (SE 0.01); enters as f = beta1 in the Model 1 equations
     logitimax <- 1.38
     label("Logit of the maximum fractional lymphocyte reduction by fingolimod-phosphate (unitless)") # Table 2 Model 1: 'Emax' = 1.38 (SE 0.14), the logit-scale ltImax of the supplement code
@@ -128,7 +128,7 @@ Lee_2013_fingolimod_lymphocytes <- function() {
     # Model 1: f = 0 on placebo (CTROUGH = 0), the sigmoid Imax on
     # fingolimod, and beta1 on interferon beta-1a (CTROUGH = 0 there too).
     f_lymph <- imax * CTROUGH^hill / (ic50^hill + CTROUGH^hill) +
-      e_trt_ifnb1a_rbase * TRT_IFNB1A
+      cov_trt_ifnb1a_rbase * TRT_IFNB1A
 
     steady_state_lymphocyte_count <- rbase * (1 - f_lymph)
     steady_state_lymphocyte_count ~ add(addSd)

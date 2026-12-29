@@ -18,7 +18,7 @@ Su_2024_tigecycline <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CCr, computed by the Cockcroft-Gault equation (Su 2024 Methods, 'Patient inclusion, drug administration and sample collection'); raw mL/min, NOT BSA-normalized to mL/min/1.73 m^2. Stored under the canonical CRCL column per inst/references/covariate-columns.md, which accepts raw mL/min when the source paper does not apply BSA normalization. Reference value 77.0 mL/min (population median, Table 1). Entered as an ADDITIVE LINEAR term with divisive normalization, matching the paper's Eq. 1 (theta_i = theta_pop + theta_cov * cov_i / cov_median): TVCL = exp(lcl) + e_crcl_cl * (CRCL / 77).",
+      notes = "Source column CCr, computed by the Cockcroft-Gault equation (Su 2024 Methods, 'Patient inclusion, drug administration and sample collection'); raw mL/min, NOT BSA-normalized to mL/min/1.73 m^2. Stored under the canonical CRCL column per inst/references/covariate-columns.md, which accepts raw mL/min when the source paper does not apply BSA normalization. Reference value 77.0 mL/min (population median, Table 1). Entered as an ADDITIVE LINEAR term with divisive normalization, matching the paper's Eq. 1 (theta_i = theta_pop + theta_cov * cov_i / cov_median): TVCL = exp(lcl) + cov_crcl_cl * (CRCL / 77).",
       source_name = "CCr"
     ),
     WT = list(
@@ -96,12 +96,12 @@ Su_2024_tigecycline <- function() {
     # Covariate effects, Su 2024 Table 2. CCr enters CL additively and
     # linearly (Eq. 1); the remaining four are power terms (Eq. 3), three of
     # them acting on the base-10 logarithm of the covariate.
-    e_crcl_cl <- 3.28;   label("Renal CL slope per (CRCL / 77) (L/h)")                    # Su 2024 Table 2: theta_CLCR-CL = 3.28
-    e_wt_vc   <- 1.95;   label("Power exponent on (WT / 61) for V1 (unitless)")           # Su 2024 Table 2: theta_BW-V1 = 1.95
-    e_ggt_q   <- 0.956;  label("Power exponent on (log10(GGT) / 1.7) for Q (unitless)")   # Su 2024 Table 2: theta_GGT-Q = 0.956
-    e_tbili_q <- -0.912; label("Power exponent on (log10(TBILI) / 1.2) for Q (unitless)") # Su 2024 Table 2: theta_TBIL-Q = -0.912
-    e_wt_vp   <- 1.61;   label("Power exponent on (WT / 61) for V2 (unitless)")           # Su 2024 Table 2: theta_BW-V2 = 1.61
-    e_alb_vp  <- 4.52;   label("Power exponent on (log10(ALB) / 1.4) for V2 (unitless)")  # Su 2024 Table 2: theta_ALB-V2 = 4.52
+    cov_crcl_cl <- 3.28;   label("Renal CL slope per (CRCL / 77) (L/h)")                    # Su 2024 Table 2: theta_CLCR-CL = 3.28
+    cov_wt_vc   <- 1.95;   label("Power exponent on (WT / 61) for V1 (unitless)")           # Su 2024 Table 2: theta_BW-V1 = 1.95
+    cov_ggt_q   <- 0.956;  label("Power exponent on (log10(GGT) / 1.7) for Q (unitless)")   # Su 2024 Table 2: theta_GGT-Q = 0.956
+    cov_tbili_q <- -0.912; label("Power exponent on (log10(TBILI) / 1.2) for Q (unitless)") # Su 2024 Table 2: theta_TBIL-Q = -0.912
+    cov_wt_vp   <- 1.61;   label("Power exponent on (WT / 61) for V2 (unitless)")           # Su 2024 Table 2: theta_BW-V2 = 1.61
+    cov_alb_vp  <- 4.52;   label("Power exponent on (log10(ALB) / 1.4) for V2 (unitless)")  # Su 2024 Table 2: theta_ALB-V2 = 4.52
 
     # Inter-individual variability, Su 2024 Table 2 "Interindividual
     # variability" block, reported as omega (%). Exponential (log-normal)
@@ -139,10 +139,10 @@ Su_2024_tigecycline <- function() {
     # term on CRCL with divisive normalization (TVCL = intercept + slope *
     # CRCL / 77), wrapped in exp(etalcl) so the IIV is log-normal on the
     # whole clearance.
-    cl <- (exp(lcl) + e_crcl_cl * (CRCL / 77)) * exp(etalcl)
-    vc <- exp(lvc + etalvc) * (WT / 61)^e_wt_vc
-    q  <- exp(lq  + etalq)  * lgGgt^e_ggt_q * lgTbili^e_tbili_q
-    vp <- exp(lvp)          * (WT / 61)^e_wt_vp * lgAlb^e_alb_vp
+    cl <- (exp(lcl) + cov_crcl_cl * (CRCL / 77)) * exp(etalcl)
+    vc <- exp(lvc + etalvc) * (WT / 61)^cov_wt_vc
+    q  <- exp(lq  + etalq)  * lgGgt^cov_ggt_q * lgTbili^cov_tbili_q
+    vp <- exp(lvp)          * (WT / 61)^cov_wt_vp * lgAlb^cov_alb_vp
 
     # 3. Micro-constants
     kel <- cl / vc

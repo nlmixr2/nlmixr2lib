@@ -16,7 +16,7 @@ source_aliases:
   from: bullet
 example_models: Assmus_2025_benznidazole_mouse.R
 notes: 'Reference: enters as a power term normalised to the median dose of the satellite
-  PK study, `(DOSE_BZN_MGKG / 30)^e_dose_ka`. Assmus 2025 studied 10, 30 and 100 mg/kg
+  PK study, `(DOSE_BZN_MGKG / 30)^cov_dose_ka`. Assmus 2025 studied 10, 30 and 100 mg/kg
   in the satellite PK cohort (reference 30 mg/kg) and 10, 20, 30, 50 and 100 mg/kg
   per administration across the ten efficacy regimens. Specific scope until a second
   benznidazole model ratifies the canonical. Member of the `DOSE_<DRUG>_<UNITS>` drug-self-dose

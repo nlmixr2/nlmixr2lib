@@ -140,7 +140,7 @@ here. Every value is from Supplementary Table S3 unless noted.
 | `lfdepot_im` (FIM AL) | 0.571, fixed | row `FIM AL`, footnote b "Fixed at 57.1% from previous analysis" |
 | `lfdepot_ncd` (FIM AL~NCD~) | 1.12 | row `FIM ALNCD`, footnote c "ALNCD F estimated relative to AL" |
 | `lc0` (ARI(0)) | 0.378 ng/mL | row `ARI(0) (ng/mL)`, %RSE 14.8 |
-| `e_wt_vc` | 1, fixed | row `Weight ON VC/F`, footnotes a and f |
+| `cov_wt_vc` | 1, fixed | row `Weight ON VC/F`, footnotes a and f |
 | weight centering (70 kg) | 70 kg | Sect. 2.1.2, "fixed allometric exponents of 0.75 and 1 ... scaled to 70 kg" |
 | IIV variances (14 etas) | see model file | "Interindividual variability" block |
 | `propSdStdyAlncd` | sqrt(0.0359) | row `sigma2 prop Studies 1, 2, and 3` |

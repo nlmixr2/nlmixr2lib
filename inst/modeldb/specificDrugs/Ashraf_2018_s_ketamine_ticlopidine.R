@@ -275,9 +275,9 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
 
     # ---------------- Physiological parameters (Table 1) ----------------
     qh_coef <- fixed(3.75)
-    label("Hepatic blood flow coefficient in QH = qh_coef * WT^e_wt_qh (L/h/kg^0.75)") # Table 1, Q H = 3.75 * WTKG^0.75 (Brown 1997)
+    label("Hepatic blood flow coefficient in QH = qh_coef * WT^cov_wt_qh (L/h/kg^0.75)") # Table 1, Q H = 3.75 * WTKG^0.75 (Brown 1997)
 
-    e_wt_qh <- fixed(0.75)
+    cov_wt_qh <- fixed(0.75)
     label("Allometric exponent of body weight on hepatic blood flow (unitless)") # Table 1, Q H = 3.75 * WTKG^0.75 (Brown 1997)
 
     fq_portal <- fixed(0.75)
@@ -357,7 +357,7 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
     # 1. Physiological blood flows and volumes (Ashraf 2018 Table 1;
     #    control stream $PK "Physiological parameters")
     # =================================================================
-    qh <- qh_coef * WT^e_wt_qh
+    qh <- qh_coef * WT^cov_wt_qh
     qpv <- fq_portal * qh
     qha <- f_hepatic_artery_hepatic_flow * qh
     qint <- fq_intestinal * qh

@@ -56,10 +56,10 @@ str(readModelDb("Cole_2004_cr51edta")()$population)
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| Typical CL: `cl_tv = exp(lcl) + e_wt_cl * WT + e_creat_cl * CREAT` | -- | Table 3 "Creatinine model"; Discussion "GFR=36.76+1.91 x Wt-0.47 x SCr" |
+| Typical CL: `cl_tv = exp(lcl) + cov_wt_cl * WT + cov_creat_cl * CREAT` | -- | Table 3 "Creatinine model"; Discussion "GFR=36.76+1.91 x Wt-0.47 x SCr" |
 | `lcl` (intercept) | log(36.76) mL/min | Table 3 "Creatinine model" |
-| `e_wt_cl` | 1.91 mL/min per kg | Table 3 "Creatinine model" |
-| `e_creat_cl` | -0.47 mL/min per umol/L | Table 3 "Creatinine model" |
+| `cov_wt_cl` | 1.91 mL/min per kg | Table 3 "Creatinine model" |
+| `cov_creat_cl` | -0.47 mL/min per umol/L | Table 3 "Creatinine model" |
 | `etalcl` | log(1 + 0.28^2) | Results: CV of between-subject error on CL reduced "to 28%" |
 | Exponential between-subject error on CL: `cl = cl_tv * exp(etalcl)` | -- | Results: "between-subject variation in both clearance and Vd by an exponential error model" |
 | `gfr = cl` | -- | Methods: "51Cr-EDTA clearance was assumed to be an accurate measure of GFR" |

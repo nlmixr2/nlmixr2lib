@@ -96,12 +96,12 @@ Results prose disagree, the model uses the Table 2 / Table S4 value; see
 | `lcl_fviii` -- Cl FVIII:C at baseline VWF:Ag (mL/h) | 598.0 | Table 2 |
 | `limax` -- Imax | 1 (FIXED) | Table 2 |
 | `lec50` -- IC50, type 1/2A/2B/2M (IU/mL) | 1.00 | Table 2; Table S4 "IC50 1,2" |
-| `e_vwf_propeptide_c0` -- exponent (VWFpp/46) on baseline VWF:Ag | 0.24 | Table 2 |
-| `e_age_c0` -- exponent (AGE/40) on baseline VWF:Ag | 0.29 | Table 2 |
-| `e_wt_vc` -- exponent (WT/65) on V VWF:Ag | 0.76 | Table 2, Table S4 (prose 0.72) |
-| `e_blood_group_o_cl` -- log-shift Cl VWF:Ag in blood group O | 0.74 | Table 2, Table S4 (prose 0.75); exp(0.74)-1 = +109% |
-| `e_dis_vwd_2n_3_ec50` -- log-shift IC50 in type 2N/3 | -0.77 | Table 2; 1.00 * exp(-0.77) = 0.46 |
-| `e_dis_vwd_2a_2b_2m_cal_slope_vwfact` -- log-shift R_VWF in type 2A/B/M | -0.36 | Table 2; 0.61 * exp(-0.36) = 0.42 |
+| `cov_vwf_propeptide_c0` -- exponent (VWFpp/46) on baseline VWF:Ag | 0.24 | Table 2 |
+| `cov_age_c0` -- exponent (AGE/40) on baseline VWF:Ag | 0.29 | Table 2 |
+| `cov_wt_vc` -- exponent (WT/65) on V VWF:Ag | 0.76 | Table 2, Table S4 (prose 0.72) |
+| `cov_blood_group_o_cl` -- log-shift Cl VWF:Ag in blood group O | 0.74 | Table 2, Table S4 (prose 0.75); exp(0.74)-1 = +109% |
+| `cov_dis_vwd_2n_3_ec50` -- log-shift IC50 in type 2N/3 | -0.77 | Table 2; 1.00 * exp(-0.77) = 0.46 |
+| `cov_dis_vwd_2a_2b_2m_cal_slope_vwfact` -- log-shift R_VWF in type 2A/B/M | -0.36 | Table 2; 0.61 * exp(-0.36) = 0.42 |
 | `etalc0`, `etalc0_fviii` + correlation | 0.68, 0.37 SD; r 0.52 | Table 2 (omega printed as log-normal SD; CV% column confirms) |
 | `etalvc`, `etalcl`, `etalec50`, `etalcal_slope_vwfact` | 0.51, 0.51, 0.31, 0.26 SD | Table 2 |
 | `propSd`, `addSd` -- VWF:Ag RUV | 0.25, 0.11 | Table 2 |

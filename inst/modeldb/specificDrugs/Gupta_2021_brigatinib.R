@@ -110,7 +110,7 @@ Gupta_2021_brigatinib <- function() {
     lntr <- fixed(log(2.35)); label("Number of Savic transit compartments (unitless)") # Table 3, 2.35; footnote c: fixed at the population estimate in the final model
     lmtt <- log(0.9); label("Mean transit time (h)") # Table 3, mean transit time = 0.9 (RSE 3.6%)
 
-    e_alb_cl <- 0.661; label("Power exponent of albumin (ALB/38 g/L) on CL/F (unitless)") # Table 3, 'x (albumin/38)^0.661' (RSE 10.7%); Figure 1a
+    cov_alb_cl <- 0.661; label("Power exponent of albumin (ALB/38 g/L) on CL/F (unitless)") # Table 3, 'x (albumin/38)^0.661' (RSE 10.7%); Figure 1a
 
     # IIV: Table 3 reports sqrt(omega^2) x 100% (footnote a), so omega^2 = (CV/100)^2.
     # The CL/F - V1/F covariance 0.228 is reported on the variance scale (correlation 0.846).
@@ -123,7 +123,7 @@ Gupta_2021_brigatinib <- function() {
   })
   model({
     # Individual parameters (Section 2.2 Equation 1 exponential IIV; Figure 1a).
-    cl <- exp(lcl + etalcl) * (ALB / 38)^e_alb_cl
+    cl <- exp(lcl + etalcl) * (ALB / 38)^cov_alb_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp + etalvp)

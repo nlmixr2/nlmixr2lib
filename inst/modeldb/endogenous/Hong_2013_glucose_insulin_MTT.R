@@ -169,12 +169,11 @@ Hong_2013_glucose_insulin_MTT <- function() {
 
     # ---------------------------------------------------------------------
     # Residual error (Table II "Residual proportional error" column).
-    # As with the HGC model, the paper's "log-additive" form is
-    # implemented as proportional in linear space per the paper's own
-    # interpretation.
+    # As with the HGC model, the error is additive on log-transformed
+    # observations (lognormal residual).
     # ---------------------------------------------------------------------
-    propSd_Gc <- 0.0702                ; label("Proportional residual SD on MTT glucose concentration (fraction)")  # Hong 2013 Table II: sigma_G_MTT = 7.02%
-    propSd_Ic <- 0.302                 ; label("Proportional residual SD on MTT insulin concentration (fraction)")  # Hong 2013 Table II: sigma_I_MTT = 30.2%
+    expSd_Gc <- 0.0702                ; label("Residual SD on the log scale, MTT glucose concentration (unitless)")  # Hong 2013 Table II: sigma_G_MTT = 7.02%
+    expSd_Ic <- 0.302                 ; label("Residual SD on the log scale, MTT insulin concentration (unitless)")  # Hong 2013 Table II: sigma_I_MTT = 30.2%
   })
 
   model({
@@ -279,7 +278,7 @@ Hong_2013_glucose_insulin_MTT <- function() {
     Gc <- glucose_conc
     Ic <- insulin / vi
 
-    Gc ~ prop(propSd_Gc)
-    Ic ~ prop(propSd_Ic)
+    Gc ~ lnorm(expSd_Gc)
+    Ic ~ lnorm(expSd_Ic)
   })
 }

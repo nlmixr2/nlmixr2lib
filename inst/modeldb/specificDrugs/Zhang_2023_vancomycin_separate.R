@@ -60,7 +60,7 @@ Zhang_2023_vancomycin_separate <- function() {
       notes = paste(
         "Table 2 writes the adolescent sex effect as theta4^sex with",
         "theta4 = 1.21 and the text states males have 21% higher CL, so the",
-        "source 'sex' is 1 for males; encoded here as e_sexm_cl^(1 - SEXF).",
+        "source 'sex' is 1 for males; encoded here as cov_sexm_cl^(1 - SEXF).",
         "Applies to adolescents only."
       ),
       source_name = "sex (1 = male)"
@@ -152,9 +152,9 @@ Zhang_2023_vancomycin_separate <- function() {
     lvp <- log(52.8); label("Peripheral volume (L)") # Table 2: Vp = 52.8 L (RSE 12%)
 
     # Covariate effects
-    e_sexm_cl <- 1.21; label("CL multiplier for male vs female adolescents (unitless)") # Table 2: theta4 = 1.21 (RSE 4%)
-    e_age_cl <- -0.00990; label("Linear slope of (AGE - 68) on adult CL (1/year)") # Table 2: theta5 = -0.00990 (RSE 32%)
-    e_ibw_cl <- 0.842; label("Power exponent of (IBW/67) on adult CL (unitless)") # Table 2: theta6 = 0.842 (RSE 39%)
+    cov_sexm_cl <- 1.21; label("CL multiplier for male vs female adolescents (unitless)") # Table 2: theta4 = 1.21 (RSE 4%)
+    cov_age_cl <- -0.00990; label("Linear slope of (AGE - 68) on adult CL (1/year)") # Table 2: theta5 = -0.00990 (RSE 32%)
+    cov_ibw_cl <- 0.842; label("Power exponent of (IBW/67) on adult CL (unitless)") # Table 2: theta6 = 0.842 (RSE 39%)
 
     # Between-subject variability printed as CV%; omega^2 = log(1 + CV^2).
     etalcl ~ 0.0388 # Table 2: IIV CL 19.9% (RSE 8%); log(1 + 0.199^2) = 0.0388
@@ -173,8 +173,8 @@ Zhang_2023_vancomycin_separate <- function() {
     #   Vc_adults      = TVVc2
     # The adolescent standard-weight exponents were estimated at 1.09 (CL)
     # and 1.10 (Vc) and then fixed to 1 (Results), giving the linear terms.
-    cl_adol <- (IBW / 47) * e_sexm_cl^(1 - SEXF)
-    cl_adult <- (1 + e_age_cl * (AGE - 68)) * (IBW / 67)^e_ibw_cl
+    cl_adol <- (IBW / 47) * cov_sexm_cl^(1 - SEXF)
+    cl_adult <- (1 + cov_age_cl * (AGE - 68)) * (IBW / 67)^cov_ibw_cl
     cl <- exp(lcl + etalcl) * (ADOLESCENT * cl_adol + (1 - ADOLESCENT) * cl_adult)
     vc <- exp(lvc) * (ADOLESCENT * (IBW / 47) + (1 - ADOLESCENT))
     q <- exp(lq)

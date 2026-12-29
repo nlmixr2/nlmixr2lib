@@ -1,9 +1,9 @@
 names:
-- e_age_logit_trup
-- e_placebo_logit_trrescue
+- cov_age_logit_trup
+- cov_placebo_logit_trrescue
 type: paper-named-param
-role: '`e_age_logit_trup` is the slope of a scaled age term added to every upward
-  transition logit (`e_age_logit_trup * (AGE - 54) / 54` in the founding model); `e_placebo_logit_trrescue`
+role: '`cov_age_logit_trup` is the slope of a scaled age term added to every upward
+  transition logit (`cov_age_logit_trup * (AGE - 54) / 54` in the founding model); `cov_placebo_logit_trrescue`
   is an additive shift on the rescue logits for placebo subjects (`* PLACEBO`).'
 source_aliases:
 - alias: SLOPE

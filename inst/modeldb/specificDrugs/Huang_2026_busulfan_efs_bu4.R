@@ -65,8 +65,8 @@ Huang_2026_busulfan_efs_bu4 <- function() {
 
     # Log-CI midpoints: (log(1.09) + log(7.92)) / 2 = 1.0778 vs log(2.94) = 1.0784;
     # (log(1.05) + log(9.85)) / 2 = 1.1681 vs log(3.22) = 1.1694.
-    e_auc_busulfan_course_low_haz <- log(2.94); label("Log hazard ratio for an EFS event, cAUC4 days < 70 vs 70-90 mg*h/L; log scale; HR 2.94 (unitless)") # Table S2c multivariate HR 2.94 (95% CI 1.09-7.92), P = 0.03
-    e_auc_busulfan_course_high_haz <- log(3.22); label("Log hazard ratio for an EFS event, cAUC4 days > 90 vs 70-90 mg*h/L; log scale; HR 3.22 (unitless)") # Table S2c multivariate HR 3.22 (95% CI 1.05-9.85), P = 0.04
+    cov_auc_busulfan_course_low_haz <- log(2.94); label("Log hazard ratio for an EFS event, cAUC4 days < 70 vs 70-90 mg*h/L; log scale; HR 2.94 (unitless)") # Table S2c multivariate HR 2.94 (95% CI 1.09-7.92), P = 0.03
+    cov_auc_busulfan_course_high_haz <- log(3.22); label("Log hazard ratio for an EFS event, cAUC4 days > 90 vs 70-90 mg*h/L; log scale; HR 3.22 (unitless)") # Table S2c multivariate HR 3.22 (95% CI 1.05-9.85), P = 0.04
   })
 
   model({
@@ -75,8 +75,8 @@ Huang_2026_busulfan_efs_bu4 <- function() {
     caucLow <- (AUC_BUSULFAN_COURSE < cauc_lo)
     caucHigh <- (AUC_BUSULFAN_COURSE > cauc_hi)
 
-    lhr <- e_auc_busulfan_course_low_haz * caucLow +
-      e_auc_busulfan_course_high_haz * caucHigh
+    lhr <- cov_auc_busulfan_course_low_haz * caucLow +
+      cov_auc_busulfan_course_high_haz * caucHigh
     hr <- exp(lhr)
   })
 }

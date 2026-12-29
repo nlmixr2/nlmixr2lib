@@ -205,9 +205,9 @@ Kim_2022_tazobactam <- function() {
     lvp <- log(8.96); label("Typical peripheral volume at WT = 70 kg (L)") # Table 3: VP = 8.96 L (RSE 11.6%)
 
     # ===== Covariate effects =====
-    e_crcl_cl <- 0.0113; label("Exponential coefficient on (CRCL - 52.77) for CL (1/(mL/min/1.73 m^2))") # Table 3: theta2 = 0.0113 (RSE 13.9%)
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on (WT/70) for CL and Q (unitless)") # Results: k = 0.75 for clearance terms; control stream (WT/70)**0.75
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on (WT/70) for VC and VP (unitless)") # Results: k = 1 for volume terms; control stream (WT/70)
+    cov_crcl_cl <- 0.0113; label("Exponential coefficient on (CRCL - 52.77) for CL (1/(mL/min/1.73 m^2))") # Table 3: theta2 = 0.0113 (RSE 13.9%)
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on (WT/70) for CL and Q (unitless)") # Results: k = 0.75 for clearance terms; control stream (WT/70)**0.75
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on (WT/70) for VC and VP (unitless)") # Results: k = 1 for volume terms; control stream (WT/70)
 
     # ===== IIV (Kim 2022 Table 3) =====
     # theta_i = theta * exp(eta_i) (Methods). Table 3 prints IIV as %CV only;
@@ -226,12 +226,12 @@ Kim_2022_tazobactam <- function() {
 
   model({
     # ----- Individual PK parameters (Supplementary NONMEM $PK) -----
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q * exp(e_crcl_cl * (CRCL - 52.77))
-    vc_ecmo <- exp(lvc_ecmo + etalvc_ecmo) * (WT / 70)^e_wt_vc_vp
-    vc_nonecmo <- exp(lvc_nonecmo + etalvc_nonecmo) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q * exp(cov_crcl_cl * (CRCL - 52.77))
+    vc_ecmo <- exp(lvc_ecmo + etalvc_ecmo) * (WT / 70)^cov_wt_vc_vp
+    vc_nonecmo <- exp(lvc_nonecmo + etalvc_nonecmo) * (WT / 70)^cov_wt_vc_vp
     vc <- ECMO_STATUS * vc_ecmo + (1 - ECMO_STATUS) * vc_nonecmo
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
 
     # ----- Micro-constants -----
     kel <- cl / vc

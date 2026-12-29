@@ -81,8 +81,8 @@ Hsu_2021_alectinib_m4 <- function() {
     lcl_m4 <- log(217); label("Apparent M4 clearance CL/F at 75 kg (L/h)") # Table S2 CL/F: 5,205 L/day (217 L/h), RSE 3.10%
     lvc_m4 <- log(10093); label("Apparent M4 volume of distribution V/F at 75 kg (L)") # Table S2 V/F: 10,093 L, RSE 6.20%
 
-    e_wt_cl_m4 <- fixed(0.75); label("Allometric exponent of body weight on M4 CL/F (unitless)") # Table S2 'Effect of WT on CL/F' 0.75, footnote a: allometric coefficients fixed
-    e_wt_vc_m4 <- fixed(1); label("Allometric exponent of body weight on M4 V/F (unitless)") # Table S2 'Effect of WT on V/F' 1, footnote a: allometric coefficients fixed
+    cov_wt_cl_m4 <- fixed(0.75); label("Allometric exponent of body weight on M4 CL/F (unitless)") # Table S2 'Effect of WT on CL/F' 0.75, footnote a: allometric coefficients fixed
+    cov_wt_vc_m4 <- fixed(1); label("Allometric exponent of body weight on M4 V/F (unitless)") # Table S2 'Effect of WT on V/F' 1, footnote a: allometric coefficients fixed
 
     # Between-patient variability printed as CV%; converted with
     # omega^2 = log(1 + CV^2) because the table does not define its CV.
@@ -102,8 +102,8 @@ Hsu_2021_alectinib_m4 <- function() {
   model({
     k_m4_form <- exp(lk_m4_form + etalk_m4_form)
     d1_m4 <- exp(ld1_m4)
-    cl_m4 <- exp(lcl_m4 + etalcl_m4) * (WT / 75)^e_wt_cl_m4
-    vc_m4 <- exp(lvc_m4 + etalvc_m4) * (WT / 75)^e_wt_vc_m4
+    cl_m4 <- exp(lcl_m4 + etalcl_m4) * (WT / 75)^cov_wt_cl_m4
+    vc_m4 <- exp(lvc_m4 + etalvc_m4) * (WT / 75)^cov_wt_vc_m4
 
     kel_m4 <- cl_m4 / vc_m4
 

@@ -214,8 +214,8 @@ Jiang_2025_filgrastim <- function() {
     lka       <- log(0.56)                ; label("Log ka (first-order absorption rate from the absorption compartment) (1/h)")                  # Jiang 2025 Table 2 (ka = 0.56 1/h, RSE 5.00%; bootstrap median 0.56, 95% CI 0.389-0.767)
     lktr      <- log(0.25)                ; label("Log ktr_pk (transit rate constant of G-CSF from depot to the absorption compartment) (1/h)")  # Jiang 2025 Table 2 (ktr_pk = 0.25 1/h, RSE 4.52%; bootstrap median 0.23, 95% CI 0.180-0.328)
 
-    e_wt_cl   <- fixed(0.75)              ; label("Allometric exponent on (WT / 70 kg) for CL (unitless)")                                      # Jiang 2025 Table 2 (betaCL_logWT = 0.75 FIX) and Formula (4); theory-based allometry per reference 28
-    e_wt_vc   <- fixed(1)                 ; label("Allometric exponent on (WT / 70 kg) for V (unitless)")                                       # Jiang 2025 Table 2 (betaV_logWT = 1 FIX) and Formula (5); theory-based allometry per reference 28
+    cov_wt_cl   <- fixed(0.75)              ; label("Allometric exponent on (WT / 70 kg) for CL (unitless)")                                      # Jiang 2025 Table 2 (betaCL_logWT = 0.75 FIX) and Formula (4); theory-based allometry per reference 28
+    cov_wt_vc   <- fixed(1)                 ; label("Allometric exponent on (WT / 70 kg) for V (unitless)")                                       # Jiang 2025 Table 2 (betaV_logWT = 1 FIX) and Formula (5); theory-based allometry per reference 28
 
     # -----------------------------------------------------------------
     # CD34+ mobilisation (modified Friberg). Figure 1 annotates
@@ -287,8 +287,8 @@ Jiang_2025_filgrastim <- function() {
     # 2. Individual parameters. Formulas (4) and (5) in weight-normalised
     #    form at the 70 kg theory-based-allometry reference.
     # -----------------------------------------------------------------
-    vc        <- exp(lvc + etalvc) * (WT / 70) ^ e_wt_vc
-    cl        <- exp(lcl + etalcl) * (WT / 70) ^ e_wt_cl
+    vc        <- exp(lvc + etalvc) * (WT / 70) ^ cov_wt_vc
+    cl        <- exp(lcl + etalcl) * (WT / 70) ^ cov_wt_cl
     ka        <- exp(lka)
     ktr       <- exp(lktr + etalktr + iov_ktr)
 

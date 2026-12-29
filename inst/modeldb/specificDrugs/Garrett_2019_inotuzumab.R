@@ -171,13 +171,13 @@ Garrett_2019_inotuzumab <- function() {
     # CL2 and cl_exp_kdes are power models centered on the reference value;
     # the BSA effect on Vc is LINEAR in the centered deviation; the categorical
     # effects are additive fractional-change dummy variables (1 + theta * I).
-    e_bsa_cl_exp_inf <- 1.54; label("Power exponent of baseline BSA on cl_exp_inf (unitless)") # Garrett 2019 Table 2 ('CL1 / BBSA effect')
-    e_bsa_cl_exp_component <- 1.64; label("Power exponent of baseline BSA on cl_exp_component (unitless)") # Garrett 2019 Table 2 ('CL2 / BBSA effect')
-    e_bsa_vc <- 0.774; label("Linear coefficient of centered baseline BSA on Vc (1/m^2)") # Garrett 2019 Table 2 ('V1 / BBSA effect'); linear form per Online Resource 3 V1BBSA
-    e_all_cl_exp_inf <- -0.745; label("Fractional change in cl_exp_inf for B-cell ALL vs NHL (unitless)") # Garrett 2019 Table 2 ('CL1 / ALL effect')
-    e_all_cl_exp_kdes <- -0.860; label("Fractional change in cl_exp_kdes for B-cell ALL vs NHL (unitless)") # Garrett 2019 Table 2 ('kdes / ALL effect')
-    e_blstpb_cl_exp_kdes <- -0.0401; label("Power exponent of baseline peripheral-blood blast percentage on cl_exp_kdes, ALL only (unitless)") # Garrett 2019 Table 2 ('kdes / BLSTPB effect')
-    e_ritux_cl_exp_inf <- 0.155; label("Fractional change in cl_exp_inf in the ABSENCE of concomitant rituximab (unitless)") # Garrett 2019 Table 2 ('CL1 / RITX + InO effect')
+    cov_bsa_cl_exp_inf <- 1.54; label("Power exponent of baseline BSA on cl_exp_inf (unitless)") # Garrett 2019 Table 2 ('CL1 / BBSA effect')
+    cov_bsa_cl_exp_component <- 1.64; label("Power exponent of baseline BSA on cl_exp_component (unitless)") # Garrett 2019 Table 2 ('CL2 / BBSA effect')
+    cov_bsa_vc <- 0.774; label("Linear coefficient of centered baseline BSA on Vc (1/m^2)") # Garrett 2019 Table 2 ('V1 / BBSA effect'); linear form per Online Resource 3 V1BBSA
+    cov_all_cl_exp_inf <- -0.745; label("Fractional change in cl_exp_inf for B-cell ALL vs NHL (unitless)") # Garrett 2019 Table 2 ('CL1 / ALL effect')
+    cov_all_cl_exp_kdes <- -0.860; label("Fractional change in cl_exp_kdes for B-cell ALL vs NHL (unitless)") # Garrett 2019 Table 2 ('kdes / ALL effect')
+    cov_blstpb_cl_exp_kdes <- -0.0401; label("Power exponent of baseline peripheral-blood blast percentage on cl_exp_kdes, ALL only (unitless)") # Garrett 2019 Table 2 ('kdes / BLSTPB effect')
+    cov_ritux_cl_exp_inf <- 0.155; label("Fractional change in cl_exp_inf in the ABSENCE of concomitant rituximab (unitless)") # Garrett 2019 Table 2 ('CL1 / RITX + InO effect')
 
     # Inter-individual variability. Garrett 2019 Table 2 reports the IIV
     # 'Estimate' on the percent-CV scale (footnote c: 'interindividual
@@ -239,16 +239,16 @@ Garrett_2019_inotuzumab <- function() {
     # (1 = receiving rituximab, the reference) as (1 - CONMED_RITUX) so that
     # the published +0.155 coefficient is carried verbatim; see covariateData.
     cl_exp_inf <- exp(lcl_exp_inf + etalcl_exp_inf) *
-      (1 + e_all_cl_exp_inf * DIS_BCPALL) *
-      (BSA_BASE / 1.84)^e_bsa_cl_exp_inf *
-      (1 + e_ritux_cl_exp_inf * (1 - CONMED_RITUX))
+      (1 + cov_all_cl_exp_inf * DIS_BCPALL) *
+      (BSA_BASE / 1.84)^cov_bsa_cl_exp_inf *
+      (1 + cov_ritux_cl_exp_inf * (1 - CONMED_RITUX))
 
     # Vc takes the BSA effect as a LINEAR term in the centered deviation, not a
     # power term (Online Resource 3: V1BBSA = (1 + THETA(15) * (BBSA - 1.84))).
-    vc <- exp(lvc + etalvc) * (1 + e_bsa_vc * (BSA_BASE - 1.84))
+    vc <- exp(lvc + etalvc) * (1 + cov_bsa_vc * (BSA_BASE - 1.84))
 
     cl_exp_component <- exp(lcl_exp_component + etalcl_exp_component) *
-      (BSA_BASE / 1.84)^e_bsa_cl_exp_component
+      (BSA_BASE / 1.84)^cov_bsa_cl_exp_component
 
     # The BLSTPB effect applies to ALL patients only: peripheral-blood blast
     # percentage was not collected in the NHL studies, and Online Resource 3
@@ -257,8 +257,8 @@ Garrett_2019_inotuzumab <- function() {
     # DIS_BCPALL reproduces that branch without requiring a -99 sentinel: for
     # an NHL subject the power term is BLSTPB^0 = 1 for any supplied value.
     cl_exp_kdes <- exp(lcl_exp_kdes + etalcl_exp_kdes) *
-      (1 + e_all_cl_exp_kdes * DIS_BCPALL) *
-      (BLSTPB / 5.25)^(e_blstpb_cl_exp_kdes * DIS_BCPALL)
+      (1 + cov_all_cl_exp_kdes * DIS_BCPALL) *
+      (BLSTPB / 5.25)^(cov_blstpb_cl_exp_kdes * DIS_BCPALL)
 
     q <- exp(lq)
     vp <- exp(lvp)

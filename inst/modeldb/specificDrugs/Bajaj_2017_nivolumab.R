@@ -35,7 +35,7 @@ Bajaj_2017_nivolumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male) in the canonical column. The paper's own reference category is female (see notes).",
-      notes = "Bajaj 2017 encodes sex as a male-indicator (1 = male, 0 = female) with female as the reference category (Table 1 footnote: 'white female reference'). To store under the canonical SEXF (1 = female, 0 = male) while preserving Bajaj's female-reference CL_REF and VC_REF, the effect is applied in model() as exp(e_sex_cl * (1 - SEXF)) and exp(e_sex_vc * (1 - SEXF)), so SEXF = 1 yields factor 1 and SEXF = 0 yields the paper's male-vs-female exp-coefficient.",
+      notes = "Bajaj 2017 encodes sex as a male-indicator (1 = male, 0 = female) with female as the reference category (Table 1 footnote: 'white female reference'). To store under the canonical SEXF (1 = female, 0 = male) while preserving Bajaj's female-reference CL_REF and VC_REF, the effect is applied in model() as exp(cov_sex_cl * (1 - SEXF)) and exp(cov_sex_vc * (1 - SEXF)), so SEXF = 1 yields factor 1 and SEXF = 0 yields the paper's male-vs-female exp-coefficient.",
       source_name = "SEX"
     ),
     RACE_ASIAN = list(
@@ -86,11 +86,11 @@ Bajaj_2017_nivolumab <- function() {
 
     # Covariate effects on CL (Bajaj 2017 Table 1 and Eq. 7). Power on BW and
     # eGFR; exponential on ECOG_GE1, sex (applied to male-indicator), and RACE_ASIAN.
-    e_wt_cl         <-  0.566;  label("Power exponent of WT on CL (unitless)")                                          # Bajaj 2017 Table 1: CL_BW   = 0.566
-    e_crcl_cl       <-  0.186;  label("Power exponent of CRCL (eGFR) on CL (unitless)")                                 # Bajaj 2017 Table 1: CL_eGFR = 0.186
-    e_ecog_ge1_cl   <-  0.172;  label("Exponential coefficient of ECOG_GE1 on CL (unitless)")                           # Bajaj 2017 Table 1: CL_BPS  = 0.172
-    e_sex_cl        <-  0.165;  label("Exponential coefficient of male sex on CL; applied as (1 - SEXF) (unitless)")    # Bajaj 2017 Table 1: CL_SEX  = 0.165
-    e_race_asian_cl <- -0.125;  label("Exponential coefficient of RACE_ASIAN on CL (unitless)")                         # Bajaj 2017 Table 1: CL_RAAS = -0.125
+    cov_wt_cl         <-  0.566;  label("Power exponent of WT on CL (unitless)")                                          # Bajaj 2017 Table 1: CL_BW   = 0.566
+    cov_crcl_cl       <-  0.186;  label("Power exponent of CRCL (eGFR) on CL (unitless)")                                 # Bajaj 2017 Table 1: CL_eGFR = 0.186
+    cov_ecog_ge1_cl   <-  0.172;  label("Exponential coefficient of ECOG_GE1 on CL (unitless)")                           # Bajaj 2017 Table 1: CL_BPS  = 0.172
+    cov_sex_cl        <-  0.165;  label("Exponential coefficient of male sex on CL; applied as (1 - SEXF) (unitless)")    # Bajaj 2017 Table 1: CL_SEX  = 0.165
+    cov_race_asian_cl <- -0.125;  label("Exponential coefficient of RACE_ASIAN on CL (unitless)")                         # Bajaj 2017 Table 1: CL_RAAS = -0.125
 
     # Time-varying clearance (sigmoid Emax of time since first dose; Bajaj 2017
     # Table 1 and Eq. 8). Emax is the maximal fractional change in CL; at t >> T50,
@@ -104,8 +104,8 @@ Bajaj_2017_nivolumab <- function() {
 
     # Covariate effects on VC (Bajaj 2017 Table 1 and Eq. 10). Power on BW;
     # exponential on sex (applied to male-indicator).
-    e_wt_vc  <- 0.597; label("Power exponent of WT on VC (unitless)")                                                   # Bajaj 2017 Table 1: VC_BW  = 0.597
-    e_sex_vc <- 0.152; label("Exponential coefficient of male sex on VC; applied as (1 - SEXF) (unitless)")             # Bajaj 2017 Table 1: VC_SEX = 0.152
+    cov_wt_vc  <- 0.597; label("Power exponent of WT on VC (unitless)")                                                   # Bajaj 2017 Table 1: VC_BW  = 0.597
+    cov_sex_vc <- 0.152; label("Exponential coefficient of male sex on VC; applied as (1 - SEXF) (unitless)")             # Bajaj 2017 Table 1: VC_SEX = 0.152
 
     # Inter-individual variability (Bajaj 2017 Table 1). CL and VC are
     # log-normal with a single CL:VC covariance (correlation 0.352); VP is an
@@ -129,15 +129,15 @@ Bajaj_2017_nivolumab <- function() {
     # (Bajaj 2017 Eqs. 7 and 10; CL_REF and VC_REF are the paper's typical values
     # at WT = 80 kg, CRCL = 90 mL/min/1.73 m^2, ECOG_GE1 = 0, female, non-Asian).
     cl_base <- exp(lcl + etalcl) *
-      (WT   / 80)^e_wt_cl *
-      (CRCL / 90)^e_crcl_cl *
-      exp(e_ecog_ge1_cl   * ECOG_GE1) *
-      exp(e_sex_cl        * sex_male) *
-      exp(e_race_asian_cl * RACE_ASIAN)
+      (WT   / 80)^cov_wt_cl *
+      (CRCL / 90)^cov_crcl_cl *
+      exp(cov_ecog_ge1_cl   * ECOG_GE1) *
+      exp(cov_sex_cl        * sex_male) *
+      exp(cov_race_asian_cl * RACE_ASIAN)
 
     vc <- exp(lvc + etalvc) *
-      (WT / 80)^e_wt_vc *
-      exp(e_sex_vc * sex_male)
+      (WT / 80)^cov_wt_vc *
+      exp(cov_sex_vc * sex_male)
 
     # Time-varying clearance (Bajaj 2017 Eqs. 8 and 3). Additive IIV on Emax.
     cl_time_max_i <- cl_time_max + etacl_time_max

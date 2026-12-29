@@ -149,22 +149,22 @@ Roepcke_2023_rezafungin <- function() {
 
     # Body-surface-area power exponents, reference 1.9 m^2
     # (Roepcke 2023 Table 2 footnote a).
-    e_bsa_cl <- 0.882; label("Exponent of (BSA / 1.9 m^2) on CL (unitless)")                                                 # Roepcke 2023 Table 2 (16.4 %RSE)
-    e_bsa_vc <- 1.56;  label("Exponent of (BSA / 1.9 m^2) on V1 (unitless)")                                                 # Roepcke 2023 Table 2 (9.47 %RSE)
-    e_bsa_vp <- 1.17;  label("Exponent of (BSA / 1.9 m^2) on V23 (unitless)")                                                # Roepcke 2023 Table 2 (14.9 %RSE)
+    cov_bsa_cl <- 0.882; label("Exponent of (BSA / 1.9 m^2) on CL (unitless)")                                                 # Roepcke 2023 Table 2 (16.4 %RSE)
+    cov_bsa_vc <- 1.56;  label("Exponent of (BSA / 1.9 m^2) on V1 (unitless)")                                                 # Roepcke 2023 Table 2 (9.47 %RSE)
+    cov_bsa_vp <- 1.17;  label("Exponent of (BSA / 1.9 m^2) on V23 (unitless)")                                                # Roepcke 2023 Table 2 (14.9 %RSE)
 
     # Serum-albumin power exponent on the shared peripheral volume,
     # reference 3.2 g/dL. Table 2 prints the magnitude 0.708; the sign is
     # taken from the equation in Table 2 footnote a, which reads
     # V23 = 19.1 x (BSA/1.9)^1.17 x (ALB/3.2)^-0.708.
-    e_alb_vp <- -0.708; label("Exponent of (ALB / 3.2 g/dL) on V23 (unitless)")                                              # Roepcke 2023 Table 2 footnote a (11.4 %RSE)
+    cov_alb_vp <- -0.708; label("Exponent of (ALB / 3.2 g/dL) on V23 (unitless)")                                              # Roepcke 2023 Table 2 footnote a (11.4 %RSE)
 
     # Disease-state (healthy-vs-diseased) linear fractional shifts.
     # Table 2 lists the magnitudes 0.276 and 0.222 as 'proportional shift
     # ... for healthy'; footnote a prints them with an explicit minus sign
     # inside the (1 + theta x I_healthy) form used in model() below.
-    e_dis_healthy_cl <- -0.276; label("Proportional shift in CL for healthy subjects (fraction)")                            # Roepcke 2023 Table 2 footnote a (9.25 %RSE)
-    e_dis_healthy_vc <- -0.222; label("Proportional shift in V1 for healthy subjects (fraction)")                            # Roepcke 2023 Table 2 footnote a (18.1 %RSE)
+    cov_dis_healthy_cl <- -0.276; label("Proportional shift in CL for healthy subjects (fraction)")                            # Roepcke 2023 Table 2 footnote a (9.25 %RSE)
+    cov_dis_healthy_vc <- -0.222; label("Proportional shift in V1 for healthy subjects (fraction)")                            # Roepcke 2023 Table 2 footnote a (18.1 %RSE)
 
     # Correlated interindividual variability on CL, V1, and V23
     # (Roepcke 2023 Table 2). The paper reports the diagonal as apparent
@@ -197,12 +197,12 @@ Roepcke_2023_rezafungin <- function() {
 
     # 2. Individual parameters, following Roepcke 2023 Table 2 footnote a
     #    verbatim. Typical values are the diseased-state reference, so the
-    #    (1 + e_dis_healthy_* x DIS_HEALTHY) factors shift CL and V1 down
+    #    (1 + cov_dis_healthy_* x DIS_HEALTHY) factors shift CL and V1 down
     #    by 27.6% and 22.2% for healthy subjects. Q2 and Q3 carry neither
     #    covariate effects nor IIV (Table 2 lists them as 'NE').
-    cl  <- exp(lcl + etalcl) * (BSA / 1.9)^e_bsa_cl * (1 + e_dis_healthy_cl * DIS_HEALTHY)
-    vc  <- exp(lvc + etalvc) * (BSA / 1.9)^e_bsa_vc * (1 + e_dis_healthy_vc * DIS_HEALTHY)
-    vp  <- exp(lvp + etalvp) * (BSA / 1.9)^e_bsa_vp * (alb_gdL / 3.2)^e_alb_vp
+    cl  <- exp(lcl + etalcl) * (BSA / 1.9)^cov_bsa_cl * (1 + cov_dis_healthy_cl * DIS_HEALTHY)
+    vc  <- exp(lvc + etalvc) * (BSA / 1.9)^cov_bsa_vc * (1 + cov_dis_healthy_vc * DIS_HEALTHY)
+    vp  <- exp(lvp + etalvp) * (BSA / 1.9)^cov_bsa_vp * (alb_gdL / 3.2)^cov_alb_vp
     q   <- exp(lq)
     q2  <- exp(lq2)
 

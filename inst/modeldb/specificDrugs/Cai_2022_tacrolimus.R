@@ -93,12 +93,12 @@ Cai_2022_tacrolimus <- function() {
     lcl <- log(234); label("Apparent plasma clearance CL/F at AST 45 U/L, CYP3A5 nonexpresser, no triazole antifungal, before the dose factor (L/h)") # Table 4 CLpl/F = 234 L/h (RSE 45.7%)
     lvc <- log(11000); label("Apparent plasma volume V/F at POD = 0 (L)") # Table 4 Vpl/F = 11000 L (RSE 10.8%)
 
-    e_ast_cl <- -0.216; label("Power exponent of (AST / 45 U/L) on CL/F (unitless)") # Table 4 theta AST = -0.216 (RSE 19.8%)
-    e_dose_tac_cl_emax <- 3.51; label("Maximum multiplicative factor of the daily-dose Emax term on CL/F (unitless)") # Table 4 theta DDmax = 3.51 (RSE 55.8%)
-    e_dose_tac_cl_ed50 <- 2.44; label("Daily dose giving half of the Emax factor on CL/F (mg/day)") # Table 4 theta DD50 = 2.44 (RSE 25%)
-    e_cyp3a5_expr_cl <- 0.168; label("Fractional change in CL/F for CYP3A5 expressers (unitless)") # Table 4 theta CYP3A5*1 = 0.168 (RSE 37.1%)
-    e_conmed_azole_cl <- -0.575; label("Fractional change in CL/F with triazole antifungal co-therapy (unitless)") # Table 4 theta VRCZ = -0.575 (RSE 17%)
-    e_pod_vc <- 0.887; label("Exponential coefficient of POD / 15 on V/F (unitless)") # Table 4 theta POD = 0.887 (RSE 12.3%)
+    cov_ast_cl <- -0.216; label("Power exponent of (AST / 45 U/L) on CL/F (unitless)") # Table 4 theta AST = -0.216 (RSE 19.8%)
+    cov_dose_tac_cl_emax <- 3.51; label("Maximum multiplicative factor of the daily-dose Emax term on CL/F (unitless)") # Table 4 theta DDmax = 3.51 (RSE 55.8%)
+    cov_dose_tac_cl_ed50 <- 2.44; label("Daily dose giving half of the Emax factor on CL/F (mg/day)") # Table 4 theta DD50 = 2.44 (RSE 25%)
+    cov_cyp3a5_expr_cl <- 0.168; label("Fractional change in CL/F for CYP3A5 expressers (unitless)") # Table 4 theta CYP3A5*1 = 0.168 (RSE 37.1%)
+    cov_conmed_azole_cl <- -0.575; label("Fractional change in CL/F with triazole antifungal co-therapy (unitless)") # Table 4 theta VRCZ = -0.575 (RSE 17%)
+    cov_pod_vc <- 0.887; label("Exponential coefficient of POD / 15 on V/F (unitless)") # Table 4 theta POD = 0.887 (RSE 12.3%)
 
     # Table 4 BSV 'omega CLpl/F (%)' = 29.7 and 'omega Vpl/F (%)' = 59.2, read as
     # CV percent of a log-normal eta: omega^2 = log(CV^2 + 1).
@@ -117,11 +117,11 @@ Cai_2022_tacrolimus <- function() {
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (AST / 45)^e_ast_cl *
-      e_dose_tac_cl_emax * DOSE_TAC_MGD / (e_dose_tac_cl_ed50 + DOSE_TAC_MGD) *
-      (1 + e_cyp3a5_expr_cl * CYP3A5_EXPR) *
-      (1 + e_conmed_azole_cl * CONMED_AZOLE)
-    vc <- exp(lvc + etalvc) * exp(e_pod_vc * POD / 15)
+      (AST / 45)^cov_ast_cl *
+      cov_dose_tac_cl_emax * DOSE_TAC_MGD / (cov_dose_tac_cl_ed50 + DOSE_TAC_MGD) *
+      (1 + cov_cyp3a5_expr_cl * CYP3A5_EXPR) *
+      (1 + cov_conmed_azole_cl * CONMED_AZOLE)
+    vc <- exp(lvc + etalvc) * exp(cov_pod_vc * POD / 15)
 
     kel <- cl / vc
 

@@ -73,7 +73,7 @@ vandenHeuvel_2026_oxaliplatin <- function() {
     # Saturable plasma protein binding (Appendix $ERROR block)
     lbmax_pb <- fixed(log(0.95)); label("Maximum binding capacity Bmax at ALB = 29 g/L (mg/L)") # Table 5 Bmax = 0.95 'Fixed' (labelled umol/L); Appendix code THETA(7) = 0.95, used without unit conversion
     lkd_pb <- fixed(log(0.0663)); label("Binding dissociation constant Kd (mg/L)") # Appendix code THETA(9) = 0.0663 FIX; Table 5 prints Kd = 0.0633 'Fixed' (labelled umol/L)
-    e_alb_bmax_pb <- 0.0798; label("Linear effect of serum albumin on Bmax, centred on 29 g/L (L/g)") # Table 5 AlbBmax = 0.0798 (RSE 10.7%); Appendix code ALBBMAX = 1 + THETA(8) * (ALB - 29)
+    cov_alb_bmax_pb <- 0.0798; label("Linear effect of serum albumin on Bmax, centred on 29 g/L (L/g)") # Table 5 AlbBmax = 0.0798 (RSE 10.7%); Appendix code ALBBMAX = 1 + THETA(8) * (ALB - 29)
 
     # IIV (Appendix $OMEGA; Table 5 'CV%' = sqrt(omega) * 100)
     etalcl + etalvc ~ c(0.017, 0.0693, 0.283) # Appendix $OMEGA BLOCK(2) 0.017 / 0.0693 0.283; Table 5 CL 13%, V2 53.2%, correlation printed as 101.1%
@@ -100,7 +100,7 @@ vandenHeuvel_2026_oxaliplatin <- function() {
 
     # Saturable binding capacity with the linear albumin term
     # (Appendix $ERROR: BMAX * ALBBMAX, ALBBMAX = 1 + THETA(8) * (ALB - 29))
-    bmax_pb <- exp(lbmax_pb + etalbmax_pb) * (1 + e_alb_bmax_pb * (ALB - 29))
+    bmax_pb <- exp(lbmax_pb + etalbmax_pb) * (1 + cov_alb_bmax_pb * (ALB - 29))
     kd_pb <- exp(lkd_pb)
 
     kel <- cl / vc

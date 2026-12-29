@@ -122,10 +122,10 @@ Haynes_2025_cephalexin <- function() {
     # (Results 'Final Model': "exponent fixed to 0.75" / "linear scaling ...
     # exponent fixed to 1.0"), and Table 2 reports them with no RSE or CI,
     # confirming they were not estimated.
-    e_pna_ka <- 0.92; label("Power exponent of postnatal age on ka (unitless)")  # Haynes 2025 Table 2, 'beta PNA_Ka' = 0.92 (RSE 33.0%, 95% CI 0.32-1.52)
-    e_page_cl <- 2.92; label("Power exponent of postmenstrual age on CL/F (unitless)")  # Haynes 2025 Table 2, 'beta PMA_CL' = 2.92 (RSE 19.7%, 95% CI 1.79-4.05)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Haynes 2025 Table 2, 'beta WT_CL' = 0.75, no RSE reported; Results 'Final Model' states the exponent was fixed
-    e_wt_vc <- fixed(1.0); label("Allometric exponent of body weight on Vd/F (unitless)")  # Haynes 2025 Table 2, 'beta WT_V' = 1.00, no RSE reported; Results 'Final Model' states linear scaling with the exponent fixed to 1.0
+    cov_pna_ka <- 0.92; label("Power exponent of postnatal age on ka (unitless)")  # Haynes 2025 Table 2, 'beta PNA_Ka' = 0.92 (RSE 33.0%, 95% CI 0.32-1.52)
+    cov_page_cl <- 2.92; label("Power exponent of postmenstrual age on CL/F (unitless)")  # Haynes 2025 Table 2, 'beta PMA_CL' = 2.92 (RSE 19.7%, 95% CI 1.79-4.05)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Haynes 2025 Table 2, 'beta WT_CL' = 0.75, no RSE reported; Results 'Final Model' states the exponent was fixed
+    cov_wt_vc <- fixed(1.0); label("Allometric exponent of body weight on Vd/F (unitless)")  # Haynes 2025 Table 2, 'beta WT_V' = 1.00, no RSE reported; Results 'Final Model' states linear scaling with the exponent fixed to 1.0
 
     # Inter-individual variability. Haynes 2025 Table 2 reports these under
     # "Standard Deviation of the Random Effects" as a 'Value' column alongside
@@ -163,12 +163,12 @@ Haynes_2025_cephalexin <- function() {
     # 30.4375 days) rather than restating the paper's constant on a different
     # scale. Matches Zhao_2018_omeprazole.R / Bardhi_2026_ampicillin_foal.R.
     pnaDays <- PNA * 30.4375
-    ka <- exp(lka + etalka) * (pnaDays / 29.14)^e_pna_ka
+    ka <- exp(lka + etalka) * (pnaDays / 29.14)^cov_pna_ka
 
     # PAGE is carried in weeks for this model, matching the paper's 41.06-week
     # reference (see covariateData$PAGE$notes).
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (PAGE / 41.06)^e_page_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (PAGE / 41.06)^cov_page_cl
 
     kel <- cl / vc
 

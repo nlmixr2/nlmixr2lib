@@ -112,7 +112,7 @@ Zhou_2019_vancomycin <- function() {
 
     # Covariate effect (Zhou 2019 Eq. 9):
     #   CL (L/h) = 2.45 * (CLCR / 56.28)^0.542
-    e_crcl_cl <- 0.542
+    cov_crcl_cl <- 0.542
     label("Power exponent on (CRCL/56.28) for CL (unitless)") # Zhou 2019 Table 3: theta_3CLCR on CL = 0.542 (RSE 35.1%); bootstrap median 0.538, 95% CI (0.206, 0.878) in Table 4
 
     # Inter-individual variability, exponential per Eqs. (1)-(2):
@@ -142,7 +142,7 @@ Zhou_2019_vancomycin <- function() {
     # Individual PK parameters. CL scales with raw Cockcroft-Gault creatinine
     # clearance as a power function referenced to the cohort mean 56.28 mL/min
     # (Eq. 9); Vd has no retained covariate (Eq. 10).
-    cl <- exp(lcl + etalcl) * (CRCL / 56.28)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 56.28)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

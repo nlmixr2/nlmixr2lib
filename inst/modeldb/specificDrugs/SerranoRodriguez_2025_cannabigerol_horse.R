@@ -122,8 +122,8 @@ SerranoRodriguez_2025_cannabigerol_horse <- function() {
     lvc_gluc    <- log(0.0047);            label("Volume of distribution of CBG-G per body weight (L/kg)")                 # Table 1 & Supp Table 1: Vm = 0.0047 L/kg (95% CI 0.003-0.0075)
 
     # Covariate effects -- sesame oil vs micellar formulation (Eq. 7; Supplementary Table 1)
-    e_form_cbg_oil_ra   <- -1.18;          label("Log shift in Weibull absorption rate-scaling for oil vs micellar (unitless)") # Supp Table 1: Covka_formulation = -1.18 (95% CI -1.65 to -0.71); oil ka = 0.99*exp(-1.18) = 0.304 1/h (Table 1: 0.31)
-    e_form_cbg_oil_gam1 <- -0.82;          label("Log shift in Weibull absorption shape for oil vs micellar (unitless)")        # Supp Table 1: Covgamma_formulation = -0.82 (95% CI -1.06 to -0.58; beta in Table 1); oil beta = 1.59*exp(-0.82) = 0.700
+    cov_form_cbg_oil_ra   <- -1.18;          label("Log shift in Weibull absorption rate-scaling for oil vs micellar (unitless)") # Supp Table 1: Covka_formulation = -1.18 (95% CI -1.65 to -0.71); oil ka = 0.99*exp(-1.18) = 0.304 1/h (Table 1: 0.31)
+    cov_form_cbg_oil_gam1 <- -0.82;          label("Log shift in Weibull absorption shape for oil vs micellar (unitless)")        # Supp Table 1: Covgamma_formulation = -0.82 (95% CI -1.06 to -0.58; beta in Table 1); oil beta = 1.59*exp(-0.82) = 0.700
 
     # Inter-individual variability (Table 1 & Supp Table 1; diagonal omega^2)
     # For log-normal parameters: omega^2 = log(CV^2 + 1).
@@ -150,8 +150,8 @@ SerranoRodriguez_2025_cannabigerol_horse <- function() {
   model({
     # 1. Individual parameters (Eqs. 6-7; logit-normal F, log-normal remaining parameters)
     fdepot  <- expit(logitfdepot + etalogitfdepot + etaiov_logitfdepot)
-    ra      <- exp(lra + etalra + etaiov_lra + e_form_cbg_oil_ra * FORM_CBG_OIL)
-    gam1    <- exp(lgam1 + etalgam1 + etaiov_lgam1 + e_form_cbg_oil_gam1 * FORM_CBG_OIL)
+    ra      <- exp(lra + etalra + etaiov_lra + cov_form_cbg_oil_ra * FORM_CBG_OIL)
+    gam1    <- exp(lgam1 + etalgam1 + etaiov_lgam1 + cov_form_cbg_oil_gam1 * FORM_CBG_OIL)
     cl      <- exp(lcl + etalcl)
     vc      <- exp(lvc + etalvc)
     q       <- exp(lq)

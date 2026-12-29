@@ -6,7 +6,7 @@ role: '[+]-alpha-dihydrotetrabenazine ([+]-alpha-HTBZ, development code NBI-9878
   activity resides in this metabolite, so a valbenazine popPK model is necessarily
   a joint parent + metabolite model. Used as the metabolite suffix on compartments
   (`central_htbz`, `peripheral1_htbz`) and parameters (`lcl_htbz`, `lq_htbz`, `lvp_htbz`,
-  `e_cyp2d6_pm_cl_htbz`, `e_cyp2d6_im_cl_htbz`; residual `expSd_htbz_intensive` /
+  `cov_cyp2d6_pm_cl_htbz`, `cov_cyp2d6_im_cl_htbz`; residual `expSd_htbz_intensive` /
   `expSd_htbz_sparse`; output `Cc_htbz`). Founding example: `Nguyen_2025_valbenazine.R`.'
 example_models: Nguyen_2025_valbenazine.R
 notes: 'Direct structural analogue of `bibf` above -- both are the hydrolytic ester-cleavage

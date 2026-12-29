@@ -28,7 +28,7 @@ Cojutti_2025_ceftolozane <- function() {
         "de-indexed mL/min value, which is also the unit the Monte Carlo renal classes are stated",
         "in. Table 1 reports only the BSA-indexed CKD-EPI eGFR, median (IQR) 75.1 (32.5-105.7)",
         "mL/min/1.73 m^2, range 4.5-165.8. Reference value 60 mL/min (Supplement Table S3",
-        "footnote a 'eGFR/60'); see the e_crcl_cl comment in ini() for why 60 rather than the 100",
+        "footnote a 'eGFR/60'); see the cov_crcl_cl comment in ini() for why 60 rather than the 100",
         "printed under Table 2. Patients on renal replacement therapy were excluded."
       ),
       source_name = "ckdepi2021mlmin_bsa_dd"
@@ -118,7 +118,7 @@ Cojutti_2025_ceftolozane <- function() {
     #    over-predicted by 15-25 points with /100 (see the vignette).
     # The parameter-table side wins over the display equation; the vignette
     # Assumptions and deviations section shows the /100 sensitivity.
-    e_crcl_cl <- 0.71; label("Power exponent of (CRCL/60) on CL (unitless)") # Table 2: beta_CLTOL = 0.71 (RSE 13.9%)
+    cov_crcl_cl <- 0.71; label("Power exponent of (CRCL/60) on CL (unitless)") # Table 2: beta_CLTOL = 0.71 (RSE 13.9%)
 
     # IIV. Monolix reports omega as the SD of the log-normal random effect with
     # the CV in parentheses. Variances below use omega^2 = log(1 + CV^2) from
@@ -137,7 +137,7 @@ Cojutti_2025_ceftolozane <- function() {
   model({
     # Individual parameters. Clearance is a power function of the
     # BSA-de-indexed CKD-EPI 2021 eGFR centred at 60 mL/min.
-    cl <- exp(lcl + etalcl) * (CRCL / 60)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 60)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

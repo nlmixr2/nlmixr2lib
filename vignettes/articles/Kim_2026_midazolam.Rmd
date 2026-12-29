@@ -122,7 +122,7 @@ paper, whose two column pairs give the on-ECMO and post-ECMO estimates.
 | `lvc_1ohm` (Vc,1-OH, L) | 6.42 | 2.71 | Table 1, Fixed effects |
 | `lvp_1ohm` (Vp,1-OH, L) | 127 | 98 | Table 1, Fixed effects |
 | `lq_1ohm` (Q,1-OH, L/h) | 0.443 | 1.14 | Table 1, Fixed effects |
-| `e_q_ecmo_cl_1ohm` | 0.336 | n/a | Table 1, `theta ECMO flow rate on CL1-OH MDZ` |
+| `cov_q_ecmo_cl_1ohm` | 0.336 | n/a | Table 1, `theta ECMO flow rate on CL1-OH MDZ` |
 | centering median for `Q_ECMO` | 2.7 L/min | n/a | **Not published** -- back-solved from Fig. 1A (see Errata) |
 | covariate functional form | median-normalized proportional | n/a | **Not published** -- recovered by fitting Fig. 1A (see Errata) |
 | `etalcl_1ohm` | 0.246 | 0.574 | Table 1, Random effects (variance scale) |
@@ -764,8 +764,8 @@ sim_phase |>
   pump speed.
 
 * **`checkModelConventions()` emits one known false positive on this model.**
-  It flags `e_q_ecmo_cl_1ohm` as "a reversed-order covariate effect
-  (`e_<param>_<cov>`)". The name is in fact the canonical `e_<cov>_<param>`
+  It flags `cov_q_ecmo_cl_1ohm` as "a reversed-order covariate effect
+  (`cov_<param>_<cov>`)". The name is in fact the canonical `cov_<cov>_<param>`
   order, with covariate `q_ecmo` and parameter `cl_1ohm`. The heuristic
   misfires because it splits on underscores and finds that the first token,
   `q`, is a bare PK parameter name (intercompartmental clearance) while a

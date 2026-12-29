@@ -76,17 +76,17 @@ children had an ECG at visit 1, 50 at visit 2 and one at visit 3.
 |---|---|---|
 | DeltaQTcF structure | linear; additive BSV, BOV and residual error | Methods, equation 1; Table 3 footnote equations |
 | `e0` (DeltaQTcF) | 3.7 ms | Table 3 'thetaTYP' |
-| `e_clofazimine_moxifloxacin_e0` (DeltaQTcF) | 13.0 ms | Table 3 'thetaCFZ+MFX'; Results '13.0-ms (3.5-fold) increase' |
-| `e_age_e0` (DeltaQTcF) | 1.3 ms/year | Table 3 'thetaage' |
-| `e_qtc_bl_e0` | -3.4 ms per 10 ms | Table 3 'thetaQTcF0' |
+| `cov_clofazimine_moxifloxacin_e0` (DeltaQTcF) | 13.0 ms | Table 3 'thetaCFZ+MFX'; Results '13.0-ms (3.5-fold) increase' |
+| `cov_age_e0` (DeltaQTcF) | 1.3 ms/year | Table 3 'thetaage' |
+| `cov_qtc_bl_e0` | -3.4 ms per 10 ms | Table 3 'thetaQTcF0' |
 | Centring values | age 2.83 years; QTcF0 363 ms, scaled by 10 | Table 3 footnote equations |
 | `etae0` (DeltaQTcF) | SD 7.2 ms, variance 51.84 | Table 3 'etaBSV' |
 | `etaiov_e0_1` to `_3` | SD 9.2 ms, variance 84.64, shared | Table 3 'etaBOV'; Table S3A footnote (occasion = visit) |
 | `addSd` (DeltaQTcF) | 11.1 ms | Table 3 'epsilon' |
 | QTcFmax structure | linear; additive BSV and residual error | Table 4 footnote equations |
 | `e0` (QTcFmax) | 380 ms | Table 4 'thetaTYP' |
-| `e_clofazimine_moxifloxacin_e0` (QTcFmax) | 13.0 ms | Table 4 'thetaCFZ+MFX'; Results |
-| `e_age_e0` (QTcFmax) | 3.8 ms/year | Table 4 'thetaage' |
+| `cov_clofazimine_moxifloxacin_e0` (QTcFmax) | 13.0 ms | Table 4 'thetaCFZ+MFX'; Results |
+| `cov_age_e0` (QTcFmax) | 3.8 ms/year | Table 4 'thetaage' |
 | `etae0` (QTcFmax) | SD 18.5 ms, variance 342.25 | Table 4 'etaBSV' |
 | `addSd` (QTcFmax) | 14.2 ms | Table 4 'epsilon' |
 | `Ali_2023_TB_maxdQTcF` coefficients | intercept 14.5 ms; CFZ+MFX 13.4 ms; age 1.1 ms/year; QTcF0 -2.1 ms per 10 ms | Table S2 multivariate column and equation |

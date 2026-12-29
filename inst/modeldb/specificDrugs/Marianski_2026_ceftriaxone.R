@@ -174,7 +174,7 @@ Marianski_2026_ceftriaxone <- function() {
     # 'V2_i = V2_pop'. Note that the peripheral volume exceeds the central
     # volume by about 1.7-fold.
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on (WT / 27.4) for CL (unitless)")
     # Table 1 'Model parameterized as:' block prints
     # 'CL_i = CL_pop * (WT/27.4)^0.75 * (GFR/120)'. Fixed, not estimated:
@@ -183,11 +183,11 @@ Marianski_2026_ceftriaxone <- function() {
     # Fixed Effects block has no exponent row and reports no uncertainty for
     # either exponent.
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on (WT / 27.4) for V1 (unitless)")
     # Table 1 'Model parameterized as:' block prints
     # 'V1_i = V1_pop * (WT/27.4)^1'. Fixed for the same two reasons as
-    # e_wt_cl. The exponent of exactly 1 is the conventional allometric value
+    # cov_wt_cl. The exponent of exactly 1 is the conventional allometric value
     # for a volume.
 
     # ---------------------------------------------------------------------
@@ -265,8 +265,8 @@ Marianski_2026_ceftriaxone <- function() {
     # Allometric size factors. Named wt_<param> rather than allo_<param>:
     # allo_cl / allo_vc are RETIRED parameter names that an enumerating test
     # in test-checkModelConventions.R forbids anywhere in inst/modeldb.
-    wt_cl <- (WT / wt_ref)^e_wt_cl
-    wt_vc <- (WT / wt_ref)^e_wt_vc
+    wt_cl <- (WT / wt_ref)^cov_wt_cl
+    wt_vc <- (WT / wt_ref)^cov_wt_vc
 
     # CL_i = CL_pop * (WT/27.4)^0.75 * (GFR/120) * exp(eta_CL_i)
     # The renal term is a through-origin linear ratio: Table 1 prints

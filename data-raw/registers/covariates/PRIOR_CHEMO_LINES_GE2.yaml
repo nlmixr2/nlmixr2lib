@@ -12,8 +12,8 @@ source_aliases:
   note: '`PTT2` -- source spelling in `Puisset_2007_docetaxel.R`; no value transformation.'
   from: bullet
 example_models: Puisset_2007_docetaxel.R
-notes: 'Multiplicative effect on the drug-effect slope: slope = ... * e_prior_chemo_lines_ge2_slope^PRIOR_CHEMO_LINES_GE2
-  with e_prior_chemo_lines_ge2_slope = 1.69 (Puisset 2007 Table 3 final model). Patients
+notes: 'Multiplicative effect on the drug-effect slope: slope = ... * cov_prior_chemo_lines_ge2_slope^PRIOR_CHEMO_LINES_GE2
+  with cov_prior_chemo_lines_ge2_slope = 1.69 (Puisset 2007 Table 3 final model). Patients
   with >= 2 prior chemotherapy lines have a 69% higher Slope than less-pretreated
   patients, consistent with cumulative bone-marrow depletion. Source NM-TRAN column
   `PTT2` (Methods, page 291: ''PTT2 = 0 or = 1 if patients had less than two lines,

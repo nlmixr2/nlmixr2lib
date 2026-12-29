@@ -148,16 +148,16 @@ Carrothers_2020_dalbavancin <- function() {
     lq2 <- log(2.11); label("Intercompartmental clearance Q3, central-V3 (L/h)") # Table 3 theta6 Q3 = 2.11 L/h (RSE 10.8%)
 
     # Covariate power exponents: Table 3 theta7-theta17 (theta15 is not listed; see model() note).
-    e_alb_cl <- -0.477; label("Power exponent of albumin on CL (unitless)") # Table 3 theta7 CL-ALB = -0.477
-    e_crcl_cl <- 0.273; label("Power exponent of creatinine clearance on CL (unitless)") # Table 3 theta8 CL-CLCR = 0.273
-    e_wt_cl <- 0.391; label("Power exponent of body weight on CL (unitless)") # Table 3 theta9 CL-WT = 0.391
-    e_alb_vc <- -0.340; label("Power exponent of albumin on V1 (unitless)") # Table 3 theta10 V1-ALB = -0.340
-    e_wt_vc <- 0.683; label("Power exponent of body weight on V1 (unitless)") # Table 3 theta11 V1-WT = 0.683
-    e_age_vp <- 0.486; label("Power exponent of age on V2 (unitless)") # Table 3 theta12 V2-AGE = 0.486
-    e_alb_vp <- -0.413; label("Power exponent of albumin on V2 (unitless)") # Table 3 theta13 V2-ALB = -0.413
-    e_wt_vp <- 0.365; label("Power exponent of body weight on V2 (unitless)") # Table 3 theta14 V2-WT = 0.365
-    e_alb_vp2 <- -0.551; label("Power exponent of albumin on V3 (unitless)") # Table 3 theta16 V3-ALB = -0.551
-    e_wt_vp2 <- 0.518; label("Power exponent of body weight on V3 (unitless)") # Table 3 theta17 V3-WT = 0.518
+    cov_alb_cl <- -0.477; label("Power exponent of albumin on CL (unitless)") # Table 3 theta7 CL-ALB = -0.477
+    cov_crcl_cl <- 0.273; label("Power exponent of creatinine clearance on CL (unitless)") # Table 3 theta8 CL-CLCR = 0.273
+    cov_wt_cl <- 0.391; label("Power exponent of body weight on CL (unitless)") # Table 3 theta9 CL-WT = 0.391
+    cov_alb_vc <- -0.340; label("Power exponent of albumin on V1 (unitless)") # Table 3 theta10 V1-ALB = -0.340
+    cov_wt_vc <- 0.683; label("Power exponent of body weight on V1 (unitless)") # Table 3 theta11 V1-WT = 0.683
+    cov_age_vp <- 0.486; label("Power exponent of age on V2 (unitless)") # Table 3 theta12 V2-AGE = 0.486
+    cov_alb_vp <- -0.413; label("Power exponent of albumin on V2 (unitless)") # Table 3 theta13 V2-ALB = -0.413
+    cov_wt_vp <- 0.365; label("Power exponent of body weight on V2 (unitless)") # Table 3 theta14 V2-WT = 0.365
+    cov_alb_vp2 <- -0.551; label("Power exponent of albumin on V3 (unitless)") # Table 3 theta16 V3-ALB = -0.551
+    cov_wt_vp2 <- 0.518; label("Power exponent of body weight on V3 (unitless)") # Table 3 theta17 V3-WT = 0.518
 
     # IIV: Table 3 omegas are variances on the log scale (sqrt(0.0489) = 22% CV as printed).
     # Two blocks per supplement Table S3 Run 1005, 'Omega(CL + V2, V1 + V3)'.
@@ -177,10 +177,10 @@ Carrothers_2020_dalbavancin <- function() {
     # theta17 with no theta15; the values are mapped by NAME (V3-ALB, V3-WT), which is
     # unambiguous. The missing theta15 is consistent with the age-on-V3 effect removed in
     # supplement Run 1003.
-    cl <- exp(lcl + etalcl) * (alb_gdL / 3.7)^e_alb_cl * (CRCL / 100)^e_crcl_cl * (WT / 85.5)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (alb_gdL / 3.7)^e_alb_vc * (WT / 85.5)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (AGE / 47)^e_age_vp * (alb_gdL / 3.7)^e_alb_vp * (WT / 85.5)^e_wt_vp
-    vp2 <- exp(lvp2 + etalvp2) * (alb_gdL / 3.7)^e_alb_vp2 * (WT / 85.5)^e_wt_vp2
+    cl <- exp(lcl + etalcl) * (alb_gdL / 3.7)^cov_alb_cl * (CRCL / 100)^cov_crcl_cl * (WT / 85.5)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (alb_gdL / 3.7)^cov_alb_vc * (WT / 85.5)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (AGE / 47)^cov_age_vp * (alb_gdL / 3.7)^cov_alb_vp * (WT / 85.5)^cov_wt_vp
+    vp2 <- exp(lvp2 + etalvp2) * (alb_gdL / 3.7)^cov_alb_vp2 * (WT / 85.5)^cov_wt_vp2
     q <- exp(lq)
     q2 <- exp(lq2)
 

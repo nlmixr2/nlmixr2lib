@@ -156,12 +156,12 @@ Song_2024_maribavir_cmv_clearance_wk8 <- function() {
 
     logit_ref <- 1.58; label("Logit of the confirmed CMV clearance at week 8 probability at zero maribavir exposure with all risk factors at their reference level (unitless)")  # Table 5, Intercept 1.58 (SE 0.413), p < 0.001
 
-    e_auc_logit <- -0.131; label("Log-odds of confirmed CMV clearance at week 8 per 50 ug*h/mL increase in maribavir 0-24 h steady-state AUC (unitless)")  # Table 5, AUCss of maribavir - increment of 50 ug.h/mL, -0.131 (SE 0.0588), OR 0.877 (0.780, 0.982), p = 0.0233
+    cov_auc_logit <- -0.131; label("Log-odds of confirmed CMV clearance at week 8 per 50 ug*h/mL increase in maribavir 0-24 h steady-state AUC (unitless)")  # Table 5, AUCss of maribavir - increment of 50 ug.h/mL, -0.131 (SE 0.0588), OR 0.877 (0.780, 0.982), p = 0.0233
 
-    e_te_resist_mbv_ontx_logit <- -5.39; label("Log-odds of confirmed CMV clearance at week 8 for a treatment-emergent maribavir-resistance mutation detected during treatment (unitless)")  # Table 5, Treatment-emergent maribavir resistance on maribavir treatment -5.39 (SE 1.42), OR 0.00457, p < 0.001
-    e_cd8_pp65_mid_logit <- -0.304; label("Log-odds of confirmed CMV clearance at week 8 for the middle baseline CD8+CD69+ pp65 stimulation stratum versus the lowest stratum (unitless)")  # Table 5, Baseline CD8+CD69+ cell count >= 0.5% to < 2%, -0.304 (SE 0.492), p = 0.535; the printed OR 0.739 does not match exp(-0.304) = 0.738, and the estimate column is used
-    e_cd8_pp65_hi_logit <- 1.19; label("Log-odds of confirmed CMV clearance at week 8 for the highest baseline CD8+CD69+ pp65 stimulation stratum versus the lowest stratum (unitless)")  # Table 5, Baseline CD8+CD69+ cell count >= 2%, 1.19 (SE 0.630), OR 3.29, p = 0.0371
-    e_cd8_pp65_nr_logit <- -0.314; label("Log-odds of confirmed CMV clearance at week 8 for an unreported baseline CD8+CD69+ pp65 assay versus the lowest stratum (unitless)")  # Table 5, Baseline CD8+CD69+ cell count Not reported, -0.314 (SE 0.415), OR 0.730, p = 0.447
+    cov_te_resist_mbv_ontx_logit <- -5.39; label("Log-odds of confirmed CMV clearance at week 8 for a treatment-emergent maribavir-resistance mutation detected during treatment (unitless)")  # Table 5, Treatment-emergent maribavir resistance on maribavir treatment -5.39 (SE 1.42), OR 0.00457, p < 0.001
+    cov_cd8_pp65_mid_logit <- -0.304; label("Log-odds of confirmed CMV clearance at week 8 for the middle baseline CD8+CD69+ pp65 stimulation stratum versus the lowest stratum (unitless)")  # Table 5, Baseline CD8+CD69+ cell count >= 0.5% to < 2%, -0.304 (SE 0.492), p = 0.535; the printed OR 0.739 does not match exp(-0.304) = 0.738, and the estimate column is used
+    cov_cd8_pp65_hi_logit <- 1.19; label("Log-odds of confirmed CMV clearance at week 8 for the highest baseline CD8+CD69+ pp65 stimulation stratum versus the lowest stratum (unitless)")  # Table 5, Baseline CD8+CD69+ cell count >= 2%, 1.19 (SE 0.630), OR 3.29, p = 0.0371
+    cov_cd8_pp65_nr_logit <- -0.314; label("Log-odds of confirmed CMV clearance at week 8 for an unreported baseline CD8+CD69+ pp65 assay versus the lowest stratum (unitless)")  # Table 5, Baseline CD8+CD69+ cell count Not reported, -0.314 (SE 0.415), OR 0.730, p = 0.447
 
     # The source is a binomial logistic regression (Bernoulli likelihood, no
     # random effects). The tiny fixed additive residual exists only so
@@ -175,11 +175,11 @@ Song_2024_maribavir_cmv_clearance_wk8 <- function() {
     auc50 <- AUC_MBV_SS24 / 50
 
     logit_cmv_clearance_wk8 <- logit_ref +
-      e_auc_logit * auc50 +
-      e_te_resist_mbv_ontx_logit * TE_RESIST_MBV_ONTX +
-      e_cd8_pp65_mid_logit * CD8_PP65_MID +
-      e_cd8_pp65_hi_logit * CD8_PP65_HI +
-      e_cd8_pp65_nr_logit * CD8_PP65_NR
+      cov_auc_logit * auc50 +
+      cov_te_resist_mbv_ontx_logit * TE_RESIST_MBV_ONTX +
+      cov_cd8_pp65_mid_logit * CD8_PP65_MID +
+      cov_cd8_pp65_hi_logit * CD8_PP65_HI +
+      cov_cd8_pp65_nr_logit * CD8_PP65_NR
 
     prob_cmv_clearance_wk8 <- expit(logit_cmv_clearance_wk8)
 

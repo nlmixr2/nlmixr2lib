@@ -140,8 +140,8 @@ Lee_2025_levofloxacin <- function() {
     # divided by its cohort median (Methods 4.4: "(individual value/median
     # value)^theta ... The median value of each covariate in the study
     # population was used as the reference value for scaling").
-    e_crcl_cl <- 0.901; label("Power exponent of CrCl on CL (unitless)")    # Table 2, theta2 (RSE 16.8%)
-    e_lbm_vp  <- 1.75;  label("Power exponent of LBM on V2 (unitless)")     # Table 2, theta4 (RSE 12.5%)
+    cov_crcl_cl <- 0.901; label("Power exponent of CrCl on CL (unitless)")    # Table 2, theta2 (RSE 16.8%)
+    cov_lbm_vp  <- 1.75;  label("Power exponent of LBM on V2 (unitless)")     # Table 2, theta4 (RSE 12.5%)
 
     # Inter-individual variability. Lee 2025 Table 2 reports IIV on CL and Q
     # only (no IIV on V1 or V2). The table gives bare percentages under
@@ -169,10 +169,10 @@ Lee_2025_levofloxacin <- function() {
     # Individual PK parameters. Covariates enter as power functions centred on
     # the cohort medians (Lee 2025 Table 2 structural-model rows:
     # CL = theta1 * (CrCl/105.71)^theta2 and V2 = theta3 * (LBM/47.91)^theta4).
-    cl <- exp(lcl + etalcl) * (CRCL / 105.71)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 105.71)^cov_crcl_cl
     vc <- exp(lvc)
     q  <- exp(lq + etalq)
-    vp <- exp(lvp) * (LBM / 47.91)^e_lbm_vp
+    vp <- exp(lvp) * (LBM / 47.91)^cov_lbm_vp
 
     # Levofloxacin is given intravenously; dose records target `central`
     # directly (a 1-hour infusion in the source study), so there is no depot.

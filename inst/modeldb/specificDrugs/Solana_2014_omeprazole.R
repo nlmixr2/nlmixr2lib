@@ -52,10 +52,10 @@ Solana_2014_omeprazole <- function() {
     # in all PK parameters and does not estimate the exponents; they are taken
     # as the theoretical Anderson-Holford values held fixed (0.75 on
     # clearances, 1.00 on volumes) as is standard practice in paediatric popPK.
-    e_wt_cl <- fixed(0.75);  label("Allometric exponent of WT on CL (unitless)")   # Solana 2014 abstract Results paragraph; standard Anderson-Holford clearance exponent held fixed
-    e_wt_q  <- fixed(0.75);  label("Allometric exponent of WT on Q (unitless)")    # Solana 2014 abstract Results paragraph; standard Anderson-Holford clearance exponent held fixed
-    e_wt_vc <- fixed(1.00);  label("Allometric exponent of WT on Vc (unitless)")   # Solana 2014 abstract Results paragraph; standard Anderson-Holford volume exponent held fixed
-    e_wt_vp <- fixed(1.00);  label("Allometric exponent of WT on Vp (unitless)")   # Solana 2014 abstract Results paragraph; standard Anderson-Holford volume exponent held fixed
+    cov_wt_cl <- fixed(0.75);  label("Allometric exponent of WT on CL (unitless)")   # Solana 2014 abstract Results paragraph; standard Anderson-Holford clearance exponent held fixed
+    cov_wt_q  <- fixed(0.75);  label("Allometric exponent of WT on Q (unitless)")    # Solana 2014 abstract Results paragraph; standard Anderson-Holford clearance exponent held fixed
+    cov_wt_vc <- fixed(1.00);  label("Allometric exponent of WT on Vc (unitless)")   # Solana 2014 abstract Results paragraph; standard Anderson-Holford volume exponent held fixed
+    cov_wt_vp <- fixed(1.00);  label("Allometric exponent of WT on Vp (unitless)")   # Solana 2014 abstract Results paragraph; standard Anderson-Holford volume exponent held fixed
 
     # Between-patient variability (IIV) -- Solana 2014 abstract Results paragraph:
     # "Between-patient variability could only be associated with plasma clearance
@@ -80,10 +80,10 @@ Solana_2014_omeprazole <- function() {
   model({
     # Individual disposition parameters with fixed Anderson-Holford allometric
     # body-weight scaling on all four disposition parameters (reference 70 kg).
-    cl <- exp(lcl + etalcl) * (WT / 70) ^ e_wt_cl
-    q  <- exp(lq)           * (WT / 70) ^ e_wt_q
-    vc <- exp(lvc)          * (WT / 70) ^ e_wt_vc
-    vp <- exp(lvp)          * (WT / 70) ^ e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 70) ^ cov_wt_cl
+    q  <- exp(lq)           * (WT / 70) ^ cov_wt_q
+    vc <- exp(lvc)          * (WT / 70) ^ cov_wt_vc
+    vp <- exp(lvp)          * (WT / 70) ^ cov_wt_vp
 
     # Micro-constants for the linear two-compartment ODE
     kel <- cl / vc

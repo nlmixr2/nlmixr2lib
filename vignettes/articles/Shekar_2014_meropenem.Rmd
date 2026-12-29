@@ -81,7 +81,7 @@ covariate-model column (the "Model Mean" column).
 | Parameter / equation                              | Value             | Source location |
 |---------------------------------------------------|-------------------|-----------------|
 | `lcl` (typical CL on RRT)                         | log(5.1)          | Table 2 row "CL (L/h)", Model Mean = 5.1 |
-| `e_crcl_cl` (CrCL slope on CL off RRT)            | 1.89              | Table 2 row "CL_CRCL", Model Mean = 1.89 |
+| `cov_crcl_cl` (CrCL slope on CL off RRT)            | 1.89              | Table 2 row "CL_CRCL", Model Mean = 1.89 |
 | `lvc` (Vc)                                        | log(18.7)         | Table 2 row "Vc (L)", Model Mean = 18.7 |
 | `lvp` (Vp)                                        | log(13.2)         | Table 2 row "Vp (L)", Model Mean = 13.2 |
 | `lq`  (Q)                                         | log(21.0)         | Table 2 row "Q (L/h)", Model Mean = 21.0 |
@@ -90,7 +90,7 @@ covariate-model column (the "Model Mean" column).
 | `etalvp ~ 0.07915`                                | log(0.287^2 + 1)  | Table 2 row "Vp (L) BSV (% CV)" = 28.7 |
 | `propSd <- 0.137`                                 | 0.137             | Table 2 row "RUV (% CV)" = 13.7 |
 | `addSd  <- 2.3`                                   | 2.3 mg/L          | Table 2 row "RUV (SD, mg/L)" = 2.3 |
-| `tvcl <- exp(lcl)*RRT_CRRT_STATUS + e_crcl_cl*crcl_Lh*(1-RRT_CRRT_STATUS)` | n/a | Methods page 5 covariate equation (maintainer-resolved interpretation; see Assumptions) |
+| `tvcl <- exp(lcl)*RRT_CRRT_STATUS + cov_crcl_cl*crcl_Lh*(1-RRT_CRRT_STATUS)` | n/a | Methods page 5 covariate equation (maintainer-resolved interpretation; see Assumptions) |
 | `d/dt(central) ... d/dt(peripheral1)`             | n/a               | Methods "Two-compartment linear model with combined residual error and BSV on Vc, Vp and CL. Zero order input of drug into the central compartment." |
 | `Cc ~ add(addSd) + prop(propSd)`                  | n/a               | Methods "Residual unexplained variability (RUV) was modeled using a combined exponential and additive random error model." |
 
@@ -456,7 +456,7 @@ Cmin of 4.9 mg/L.
   theta as the Table 2 parameter `CL_CRCL = 1.89` (and the first theta as
   the Table 2 parameter `CL = 5.1`), giving
 
-  > `TVCL = exp(lcl) * RRT_CRRT_STATUS + e_crcl_cl * CrCL_in_Lh * (1 - RRT_CRRT_STATUS)`
+  > `TVCL = exp(lcl) * RRT_CRRT_STATUS + cov_crcl_cl * CrCL_in_Lh * (1 - RRT_CRRT_STATUS)`
   >
   > = `5.1 * RRT_CRRT_STATUS + 1.89 * CrCL_in_Lh * (1 - RRT_CRRT_STATUS)`
 
@@ -492,7 +492,7 @@ Cmin of 4.9 mg/L.
   `Delattre_2010_amikacin.R` (also raw Cockcroft-Gault), the model stores
   the source `CrCL` column under `CRCL`, with the raw / non-BSA-normalized
   status documented in the per-model `covariateData[[CRCL]]$units` and
-  `notes` fields. Do not compare the magnitude of `e_crcl_cl = 1.89`
+  `notes` fields. Do not compare the magnitude of `cov_crcl_cl = 1.89`
   against BSA-normalized reference values listed in the canonical entry --
   the units differ.
 

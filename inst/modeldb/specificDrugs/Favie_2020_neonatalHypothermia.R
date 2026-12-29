@@ -186,15 +186,15 @@ Favie_2020_neonatalHypothermia <- function() {
     lvp_gentamicin <- fixed(log(1.52)); label("Gentamicin peripheral volume Vp (L)") # Table S1 Gentamicin Vp = 1.52 FIX
 
     # ---- Body size and maturation (Methods 'Body size', 'Maturation') -----
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of birth weight on every CL and Q (unitless)") # Methods 'Body size': exponent 0.75 for clearance
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of birth weight on every volume (unitless)") # Methods 'Body size': exponent 1 for volume of distribution
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of birth weight on every CL and Q (unitless)") # Methods 'Body size': exponent 0.75 for clearance
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of birth weight on every volume (unitless)") # Methods 'Body size': exponent 1 for volume of distribution
     ga_tm50 <- fixed(54.2); label("Gestational age at 50% of mature clearance, TM50 (week)") # Methods 'Maturation': TM50 fixed to 54.2 weeks (Knosgaard et al.)
     ga_hill <- fixed(3.92); label("Hill coefficient of the gestational-age maturation function (unitless)") # Methods 'Maturation': Hill coefficient fixed to 3.92
 
     # ---- Postnatal-age (organ recovery) and temperature effects ------------
-    e_pna_cl_high <- 0.0123; label("Fractional increase in clearance per hour of life, high-clearance compounds (1/h)") # Table 3 / Table S1 'PNA high clearance' = 1.23 %/h
-    e_pna_cl_int <- 0.0054; label("Fractional increase in clearance per hour of life, intermediate-clearance compounds (1/h)") # Table 3 / Table S1 'PNA intermediate clearance' = 0.540 %/h
-    e_bodytemp_cl <- 0.0683; label("Fractional change in clearance per degC of body temperature, intermediate-clearance compounds (1/degC)") # Table 3 / Table S1 'TEMP intermediate clearance' = 6.83 %/degC
+    cov_pna_cl_high <- 0.0123; label("Fractional increase in clearance per hour of life, high-clearance compounds (1/h)") # Table 3 / Table S1 'PNA high clearance' = 1.23 %/h
+    cov_pna_cl_int <- 0.0054; label("Fractional increase in clearance per hour of life, intermediate-clearance compounds (1/h)") # Table 3 / Table S1 'PNA intermediate clearance' = 0.540 %/h
+    cov_bodytemp_cl <- 0.0683; label("Fractional change in clearance per degC of body temperature, intermediate-clearance compounds (1/degC)") # Table 3 / Table S1 'TEMP intermediate clearance' = 6.83 %/degC
 
     # ---- Common clearance random effect scaling (Table S1 'OMEGA structure')
     sd_ratio_cl <- fixed(1); label("Scale of the common clearance eta on morphine CL (unitless)") # Table S1 Morphine 'Common THETA on IIV Cl' = 1 FIX
@@ -233,7 +233,7 @@ Favie_2020_neonatalHypothermia <- function() {
     etalcl_amoxicillin ~ 0.163216 # Table S1 Amoxicillin 'IIV Cl, rsd' 40.4% -> 0.404^2
     etalcl_benzylpenicillin ~ 0.139876 # Table S1 Benzylpenicillin 'IIV Cl, rsd' 37.4% -> 0.374^2
     etalcl_gentamicin ~ 0.046656 # Table S1 Gentamicin 'IIV Cl, rsd' 21.6% -> 0.216^2
-    etae_pna_cl_high ~ 0.512656 # Table S1 'IIV -- high clearance, rsd' 71.6% -> 0.716^2
+    etacov_pna_cl_high ~ 0.512656 # Table S1 'IIV -- high clearance, rsd' 71.6% -> 0.716^2
     etalvc ~ fixed(0.463761) # Table S1 Morphine 'IIV V, rsd' 68.1 FIX -> 0.681^2
     etalvc_midazolam ~ fixed(0.933156) # Table S1 Midazolam 'IIV V, rsd' 96.6 FIX -> 0.966^2
     etalvc_hmg ~ fixed(0.837225) # Table S1 HMG 'IIV V, rsd' 91.5 FIX -> 0.915^2
@@ -290,16 +290,16 @@ Favie_2020_neonatalHypothermia <- function() {
 
     # Covariate terms (Table S1 'Final model')
     pna_h <- PNA * 24 * 30.4375
-    fsize_cl <- (WT_BIRTH / 3.5)^e_wt_cl_q
-    fsize_v <- (WT_BIRTH / 3.5)^e_wt_vc_vp
+    fsize_cl <- (WT_BIRTH / 3.5)^cov_wt_cl_q
+    fsize_v <- (WT_BIRTH / 3.5)^cov_wt_vc_vp
     fmat <- (GA^ga_hill / (GA^ga_hill + ga_tm50^ga_hill)) /
       (40^ga_hill / (40^ga_hill + ga_tm50^ga_hill))
-    ftemp <- 1 + e_bodytemp_cl * (BODYTEMP - 36.5)
+    ftemp <- 1 + cov_bodytemp_cl * (BODYTEMP - 36.5)
     # Log-normal IIV on the postnatal-age slope, one eta shared by both
     # groups with the intermediate group's SD scaled by 0.765 (correlation
     # fixed to 100%).
-    pna_slope_high <- e_pna_cl_high * exp(etae_pna_cl_high)
-    pna_slope_int <- e_pna_cl_int * exp(sd_ratio_e_pna_cl_int * etae_pna_cl_high)
+    pna_slope_high <- cov_pna_cl_high * exp(etacov_pna_cl_high)
+    pna_slope_int <- cov_pna_cl_int * exp(sd_ratio_e_pna_cl_int * etacov_pna_cl_high)
     fpna_high <- 1 + pna_slope_high * pna_h
     fpna_int <- 1 + pna_slope_int * pna_h
 

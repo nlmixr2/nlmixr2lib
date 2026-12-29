@@ -154,19 +154,19 @@ Zhou_2021_remimazolam <- function() {
     # Allometric exponents, fixed (Methods Eq. 1: 'fixed to 0.75 for CL and
     # intercompartmental clearances, Q2 and Q3, and 1.0 for V1 and volumes of
     # the peripheral compartments (V2 and V3)'; Figure S3 ASCL / ASV).
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on CL, Q2 and Q3 (unitless)") # Methods Eq. 1; Figure S3 'ASCL = (WT/70)**0.75'
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on V1, V2 and V3 (unitless)") # Methods Eq. 1; Figure S3 'ASV = (WT/70)**1'
 
     # Covariate effects, Table 2. The source enters each as THETA**indicator
     # (Figure S3), i.e. a multiplicative ratio; carried here as its log so
     # that exp(e * indicator) reproduces the ratio exactly.
-    e_sexf_cl <- log(1.1)
+    cov_sexf_cl <- log(1.1)
     label("Log female:male ratio of CL (unitless)") # Table 2: 'Sex effect on CL, female:male ratio' = 1.1 (2.5%); Figure S3 'SEXEFF = THETA(10)**SEX'
-    e_race_black_cl <- log(0.87)
+    cov_race_black_cl <- log(0.87)
     label("Log African-American:other ratio of CL (unitless)") # Table 2: 'Race, African Americans vs. Asians and whites, effect on CL' = 0.87 (2.9%); Figure S3 'RACEEFF1 = THETA(11)**RACE1'
-    e_race_black_vc_vp <- log(0.839)
+    cov_race_black_vc_vp <- log(0.839)
     label("Log African-American:other ratio of V1, V2 and V3 (unitless)") # Table 2: '... effect on Vss' = 0.839 (2.1%); Figure S3 'ASV = (WT/70)**1*COEFFV ;COEFFV is applicable to all volume items'
 
     # Venous:arterial concentration ratio (Methods Eqs. 3-4; Figure S3
@@ -208,10 +208,10 @@ Zhou_2021_remimazolam <- function() {
     mgL_to_ngmL <- 1000
 
     # Covariate multipliers (Figure S3 COEFFCL and COEFFV).
-    cov_cl <- exp(e_sexf_cl * SEXF + e_race_black_cl * RACE_BLACK)
-    cov_v <- exp(e_race_black_vc_vp * RACE_BLACK)
-    as_cl <- (WT / 70)^e_wt_cl_q
-    as_v <- (WT / 70)^e_wt_vc_vp * cov_v
+    cov_cl <- exp(cov_sexf_cl * SEXF + cov_race_black_cl * RACE_BLACK)
+    cov_v <- exp(cov_race_black_vc_vp * RACE_BLACK)
+    as_cl <- (WT / 70)^cov_wt_cl_q
+    as_v <- (WT / 70)^cov_wt_vc_vp * cov_v
 
     # Individual parameters. V1 carries its eta only for subjects from a
     # study with early sampling (Figure S3 IF (STDY...) V1=TVV1 ELSE

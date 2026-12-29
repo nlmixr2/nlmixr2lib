@@ -189,9 +189,9 @@ Chen_2021_lorlatinib_hypertriglyceridemia <- function() {
     logit_ref <- -5.113     ; label("Logit of the grade >= 3 hypertriglyceridemia probability for a non-Asian patient at TRIG = 0 mg/dL and TE = 0 days (unitless)")  # Chen 2021 Table 3, Intercept -5.113 (95% CI -6.4219, -3.9792), P < 0.0001
 
     # ----- Covariate effects on the logit -----
-    e_race_asian_logit  <- 1.011  ; label("Log-odds of grade >= 3 hypertriglyceridemia for Asian race vs the non-Asian reference (unitless)")  # Chen 2021 Table 3, Estimate 1.011 (0.2592, 1.7841), P = 0.0089; printed OR 2.749, consistent with the Estimate under the interval test above (exp(1.011) = 2.748)
-    e_t_firstdose_logit <- 0.003  ; label("Log-odds of grade >= 3 hypertriglyceridemia per additional day on study prior to the event (unitless)")  # Chen 2021 Table 3, Estimate 0.003 (0.0004, 0.0055), P = 0.0196; printed OR 1.003 = exp(0.003)
-    e_trig_logit        <- 0.018  ; label("Log-odds of grade >= 3 hypertriglyceridemia per 1 mg/dL increase in baseline triglycerides (unitless)")  # Chen 2021 Table 3, Estimate 0.018 (0.0130, 0.0243), P < 0.0001; printed OR 1.018 = exp(0.018)
+    cov_race_asian_logit  <- 1.011  ; label("Log-odds of grade >= 3 hypertriglyceridemia for Asian race vs the non-Asian reference (unitless)")  # Chen 2021 Table 3, Estimate 1.011 (0.2592, 1.7841), P = 0.0089; printed OR 2.749, consistent with the Estimate under the interval test above (exp(1.011) = 2.748)
+    cov_t_firstdose_logit <- 0.003  ; label("Log-odds of grade >= 3 hypertriglyceridemia per additional day on study prior to the event (unitless)")  # Chen 2021 Table 3, Estimate 0.003 (0.0004, 0.0055), P = 0.0196; printed OR 1.003 = exp(0.003)
+    cov_trig_logit        <- 0.018  ; label("Log-odds of grade >= 3 hypertriglyceridemia per 1 mg/dL increase in baseline triglycerides (unitless)")  # Chen 2021 Table 3, Estimate 0.018 (0.0130, 0.0243), P < 0.0001; printed OR 1.018 = exp(0.018)
 
     # ----- No between-subject variability, no residual error -----
     # The source is a generalized binomial logistic regression fitted
@@ -213,9 +213,9 @@ Chen_2021_lorlatinib_hypertriglyceridemia <- function() {
     # No exposure term: none of the nine candidate lorlatinib exposure
     # metrics was significant for this endpoint.
     logit_hypertriglyceridemia <- logit_ref +
-      e_race_asian_logit  * RACE_ASIAN +
-      e_t_firstdose_logit * te_days +
-      e_trig_logit        * TRIG
+      cov_race_asian_logit  * RACE_ASIAN +
+      cov_t_firstdose_logit * te_days +
+      cov_trig_logit        * TRIG
 
     prob_hypertriglyceridemia <- expit(logit_hypertriglyceridemia)
 

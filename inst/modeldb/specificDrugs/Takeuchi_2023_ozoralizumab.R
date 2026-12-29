@@ -34,7 +34,7 @@ Takeuchi_2023_ozoralizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male) in the canonical column. The paper's own reference category is female (see notes).",
-      notes = "Takeuchi 2023 encodes sex as a male-indicator (Male = 1 for male, 0 for female) with female as the reference category for the published TVCL = 9.20 mL/h and TVVd = 4.91 L. To store under the canonical SEXF (1 = female, 0 = male) while preserving Takeuchi's female-reference TVCL/TVVd, the effect is applied in model() as (1 + e_male_cl * (1 - SEXF)) and (1 + e_male_vc * (1 - SEXF)), so SEXF = 1 yields factor 1 and SEXF = 0 yields the paper's male-vs-female fractional increase. The cohort is 76% female (Table 2), consistent with female being the typical-patient reference.",
+      notes = "Takeuchi 2023 encodes sex as a male-indicator (Male = 1 for male, 0 for female) with female as the reference category for the published TVCL = 9.20 mL/h and TVVd = 4.91 L. To store under the canonical SEXF (1 = female, 0 = male) while preserving Takeuchi's female-reference TVCL/TVVd, the effect is applied in model() as (1 + cov_male_cl * (1 - SEXF)) and (1 + cov_male_vc * (1 - SEXF)), so SEXF = 1 yields factor 1 and SEXF = 0 yields the paper's male-vs-female fractional increase. The cohort is 76% female (Table 2), consistent with female being the typical-patient reference.",
       source_name = "SEX"
     ),
     CONMED_MTX = list(
@@ -42,7 +42,7 @@ Takeuchi_2023_ozoralizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant methotrexate) in the canonical column. The paper's own reference category is with-MTX (see notes).",
-      notes = "Takeuchi 2023 encodes MTX use as MTX = 1 for yes, 0 for no, with concomitant-MTX as the reference category for the published TVCL = 9.20 mL/h. The OHZORA trial mandated MTX co-administration and the NATSUZORA trial excluded it, so MTX = 1 corresponds to OHZORA enrollment. To store under the canonical CONMED_MTX (1 = on MTX, 0 = not) while preserving Takeuchi's with-MTX-reference TVCL, the effect is applied in model() as (1 + e_nomtx_cl * (1 - CONMED_MTX)), so CONMED_MTX = 1 (on MTX) yields factor 1 and CONMED_MTX = 0 (no MTX) yields a 12.6% increase in CL/F.",
+      notes = "Takeuchi 2023 encodes MTX use as MTX = 1 for yes, 0 for no, with concomitant-MTX as the reference category for the published TVCL = 9.20 mL/h. The OHZORA trial mandated MTX co-administration and the NATSUZORA trial excluded it, so MTX = 1 corresponds to OHZORA enrollment. To store under the canonical CONMED_MTX (1 = on MTX, 0 = not) while preserving Takeuchi's with-MTX-reference TVCL, the effect is applied in model() as (1 + cov_nomtx_cl * (1 - CONMED_MTX)), so CONMED_MTX = 1 (on MTX) yields factor 1 and CONMED_MTX = 0 (no MTX) yields a 12.6% increase in CL/F.",
       source_name = "MTX"
     ),
     ADA_POS = list(
@@ -86,19 +86,19 @@ Takeuchi_2023_ozoralizumab <- function() {
 
     # Covariate effects on CL/F (Takeuchi 2023 final-model equation, p. 422,
     # and Table 3, p. 421). Power form on continuous covariates; (1 + theta)
-    # multiplicative form on binary categoricals. e_male_* and e_nomtx_cl are
+    # multiplicative form on binary categoricals. cov_male_* and cov_nomtx_cl are
     # applied in model() as (1 - SEXF) and (1 - CONMED_MTX) so the canonical-
     # column reference-category flips do not change the published coefficients.
-    e_wt_cl     <- 0.847;  label("Power exponent of WT on CL/F (unitless)")                                            # Takeuchi 2023 Table 3: WT on CL/F = 0.847
-    e_egfr_cl   <- 0.191;  label("Power exponent of CRCL (eGFR) on CL/F (unitless)")                                   # Takeuchi 2023 Table 3: eGFR on CL/F = 0.191
-    e_nomtx_cl  <- 0.126;  label("Fractional change in CL/F when not on concomitant MTX (unitless)")                   # Takeuchi 2023 Table 3: MTX on CL/F = 0.126
-    e_male_cl   <- 0.117;  label("Fractional change in CL/F for male sex relative to female (unitless)")               # Takeuchi 2023 Table 3: Sex on CL/F = 0.117
-    e_ada_cl    <- 0.0967; label("Fractional change in CL/F for ADA-positive status (unitless)")                       # Takeuchi 2023 Table 3: ADA on CL/F = 0.0967
+    cov_wt_cl     <- 0.847;  label("Power exponent of WT on CL/F (unitless)")                                            # Takeuchi 2023 Table 3: WT on CL/F = 0.847
+    cov_egfr_cl   <- 0.191;  label("Power exponent of CRCL (eGFR) on CL/F (unitless)")                                   # Takeuchi 2023 Table 3: eGFR on CL/F = 0.191
+    cov_nomtx_cl  <- 0.126;  label("Fractional change in CL/F when not on concomitant MTX (unitless)")                   # Takeuchi 2023 Table 3: MTX on CL/F = 0.126
+    cov_male_cl   <- 0.117;  label("Fractional change in CL/F for male sex relative to female (unitless)")               # Takeuchi 2023 Table 3: Sex on CL/F = 0.117
+    cov_ada_cl    <- 0.0967; label("Fractional change in CL/F for ADA-positive status (unitless)")                       # Takeuchi 2023 Table 3: ADA on CL/F = 0.0967
 
     # Covariate effects on Vd/F (Takeuchi 2023 final-model equation, p. 422,
     # and Table 3, p. 421).
-    e_wt_vc     <- 0.469;  label("Power exponent of WT on Vd/F (unitless)")                                            # Takeuchi 2023 Table 3: WT on Vd/F = 0.469
-    e_male_vc   <- 0.134;  label("Fractional change in Vd/F for male sex relative to female (unitless)")               # Takeuchi 2023 Table 3: Sex on Vd/F = 0.134
+    cov_wt_vc     <- 0.469;  label("Power exponent of WT on Vd/F (unitless)")                                            # Takeuchi 2023 Table 3: WT on Vd/F = 0.469
+    cov_male_vc   <- 0.134;  label("Fractional change in Vd/F for male sex relative to female (unitless)")               # Takeuchi 2023 Table 3: Sex on Vd/F = 0.134
 
     # Inter-individual variability (log-normal etas, NONMEM exponential).
     # Block correlation between CL/F and Vd/F; eta on Ka was fixed to 0 in the
@@ -123,14 +123,14 @@ Takeuchi_2023_ozoralizumab <- function() {
     # Individual PK parameters (Takeuchi 2023 final-model equations, p. 422).
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (1 + e_ada_cl   * ADA_POS) *
-      (CRCL / 85.95)^e_egfr_cl *
-      (1 + e_nomtx_cl * no_mtx) *
-      (1 + e_male_cl  * sex_male) *
-      (WT / 56.65)^e_wt_cl
+      (1 + cov_ada_cl   * ADA_POS) *
+      (CRCL / 85.95)^cov_egfr_cl *
+      (1 + cov_nomtx_cl * no_mtx) *
+      (1 + cov_male_cl  * sex_male) *
+      (WT / 56.65)^cov_wt_cl
     vc <- exp(lvc + etalvc) *
-      (1 + e_male_vc * sex_male) *
-      (WT / 56.65)^e_wt_vc
+      (1 + cov_male_vc * sex_male) *
+      (WT / 56.65)^cov_wt_vc
 
     kel <- cl / vc
 

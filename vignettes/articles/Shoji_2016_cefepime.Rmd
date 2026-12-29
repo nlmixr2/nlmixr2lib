@@ -58,10 +58,10 @@ them in one place for review.
 | `mat_intercept` (maturation intercept, unitless) | `-0.09` (fixed) | Shoji 2016 Table 3 expression (hard-coded constant; not listed as a separate theta in Table 5) |
 | `mat_amplitude` (maturation amplitude, unitless) | `1.09` | Shoji 2016 Table 5: theta_6 = 1.09 +/- 0.087 |
 | `mat_rate` (maturation rate on PMA, 1/week) | `0.00958` | Shoji 2016 Table 3 expression (Table 5 theta_7 rounded to 0.010 +/- 0.003) |
-| `e_creat_cl` (CREAT exponent on CL) | `-0.392` | Shoji 2016 Table 5: theta_8 = -0.392 +/- 0.101 |
-| `e_ga_vc_vp` (shared GA exponent on Vc and Vp) | `-0.548` | Shoji 2016 Table 5: theta_9 = -0.548 +/- 0.221 (paper applies exponent to Vss; vc and vp are linear shares of Vss so the same exponent operates on both) |
-| `e_wt_cl_q` (shared allometric exponent on CL and Q) | `0.75` (fixed) | Shoji 2016 Methods "Pharmacokinetic analysis" paragraph |
-| `e_wt_vc_vp` (shared allometric exponent on Vc and Vp) | `1.00` (fixed) | Shoji 2016 Methods "Pharmacokinetic analysis" paragraph |
+| `cov_creat_cl` (CREAT exponent on CL) | `-0.392` | Shoji 2016 Table 5: theta_8 = -0.392 +/- 0.101 |
+| `cov_ga_vc_vp` (shared GA exponent on Vc and Vp) | `-0.548` | Shoji 2016 Table 5: theta_9 = -0.548 +/- 0.221 (paper applies exponent to Vss; vc and vp are linear shares of Vss so the same exponent operates on both) |
+| `cov_wt_cl_q` (shared allometric exponent on CL and Q) | `0.75` (fixed) | Shoji 2016 Methods "Pharmacokinetic analysis" paragraph |
+| `cov_wt_vc_vp` (shared allometric exponent on Vc and Vp) | `1.00` (fixed) | Shoji 2016 Methods "Pharmacokinetic analysis" paragraph |
 | `creat_ref` (reference SCR, mg/dL) | `0.6` | Shoji 2016 Table 1 cohort median; Table 3 denominator |
 | `ga_ref` (reference GA, weeks) | `30` | Shoji 2016 Table 3 expression denominator |
 | `etalcl` (omega_CL on log scale) | `0.09633` (31.8% CV) | Shoji 2016 Table 5: omega_CL 31.8% CV; omega^2 = log(1 + CV^2) |

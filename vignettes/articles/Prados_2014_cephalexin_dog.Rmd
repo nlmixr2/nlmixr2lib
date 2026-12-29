@@ -48,11 +48,11 @@ The same information is available programmatically via
 | `lka` (ka) | log(1.39 1/h) | Table 3, final model |
 | `lvc` (Vd/F, adult mixed breed) | log(0.565 L/kg) | Table 3, final model: 565 mL/kg |
 | `lkel` (ke, printed "ke/F", adult female) | log(0.340 1/h) | Table 3, final model |
-| `e_age_ge10_tlag` | 1.42 | Table 3 footnote a: `Tlag = 0.144 x exp(1.42 x age)` |
-| `e_age_ge10_vc` | -0.25 | Table 3 footnote a: `Vd/F = 565 x exp(-0.25 x age) x exp(0.337 x breed)` |
-| `e_strain_beagle_vc` | 0.337 | Table 3 footnote a |
-| `e_male_kel` | 0.124 | Table 3 footnote a: `Ke = 0.34 x exp(0.124 x sex) x exp(-0.154 x age)` |
-| `e_age_ge10_kel` | -0.154 | Table 3 footnote a |
+| `cov_age_ge10_tlag` | 1.42 | Table 3 footnote a: `Tlag = 0.144 x exp(1.42 x age)` |
+| `cov_age_ge10_vc` | -0.25 | Table 3 footnote a: `Vd/F = 565 x exp(-0.25 x age) x exp(0.337 x breed)` |
+| `cov_strain_beagle_vc` | 0.337 | Table 3 footnote a |
+| `cov_male_kel` | 0.124 | Table 3 footnote a: `Ke = 0.34 x exp(0.124 x sex) x exp(-0.154 x age)` |
+| `cov_age_ge10_kel` | -0.154 | Table 3 footnote a |
 | Covariate coding: age 1 = aged, breed 1 = Beagle, sex 1 = male | -- | Methods 2.3; Table 2 footnote |
 | `propSd` | 0.133 | Table 3, residual variability, proportional |
 | `addSd` | 0.100 ug/mL | Table 3, residual variability, additive (mg/L) |
@@ -80,11 +80,11 @@ groups <- tidyr::expand_grid(
     breed = ifelse(STRAIN_BEAGLE == 1, "Beagle", "mixed breed"),
     sex = ifelse(SEXF == 1, "female", "male"),
     group = paste(age_class, breed, sex),
-    tlag_h = exp(th[["ltlag"]] + th[["e_age_ge10_tlag"]] * AGE_GE10),
-    vd_mlkg = 1000 * exp(th[["lvc"]] + th[["e_age_ge10_vc"]] * AGE_GE10 +
-      th[["e_strain_beagle_vc"]] * STRAIN_BEAGLE),
-    kel_h = exp(th[["lkel"]] + th[["e_male_kel"]] * (1 - SEXF) +
-      th[["e_age_ge10_kel"]] * AGE_GE10),
+    tlag_h = exp(th[["ltlag"]] + th[["cov_age_ge10_tlag"]] * AGE_GE10),
+    vd_mlkg = 1000 * exp(th[["lvc"]] + th[["cov_age_ge10_vc"]] * AGE_GE10 +
+      th[["cov_strain_beagle_vc"]] * STRAIN_BEAGLE),
+    kel_h = exp(th[["lkel"]] + th[["cov_male_kel"]] * (1 - SEXF) +
+      th[["cov_age_ge10_kel"]] * AGE_GE10),
     thalf_h = log(2) / kel_h
   )
 

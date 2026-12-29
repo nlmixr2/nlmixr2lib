@@ -104,7 +104,7 @@ Lin_2021_asparaginaseErwiniaRecombinant <- function() {
     # row, with no separate RSE or CI, but it is not a conventional fixed value
     # (0.75 / 1) and Methods state body weight was screened and retained by
     # the OFV-drop criterion, so it is encoded as estimated.
-    e_wt_cl <- 0.863         ; label("Allometric exponent of body weight on CL (unitless)") # Lin 2021 Table 2 (CL row '146 x (WT/70)^0.863'); Results final CL equation
+    cov_wt_cl <- 0.863         ; label("Allometric exponent of body weight on CL (unitless)") # Lin 2021 Table 2 (CL row '146 x (WT/70)^0.863'); Results final CL equation
 
     # -----------------------------------------------------------------
     # Interindividual variability -- Lin 2021 Table 2 'BSV%' column; footnote
@@ -127,7 +127,7 @@ Lin_2021_asparaginaseErwiniaRecombinant <- function() {
 
   model({
     # 1. Individual parameters. Reference subject is 70 kg.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
     vc <- exp(lvc + etalvc)
     ka <- exp(lka)
     r_depot <- exp(lr_depot)

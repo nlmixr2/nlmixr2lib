@@ -10,7 +10,7 @@ description: 'Hoehn and Yahr stage of Parkinson''s disease as an ordinal categor
   numeric value. Per-patient and time-fixed at study entry. A pooled healthy-plus-patient
   analysis may extend the column downward with 0 = healthy subject so that one column
   spans both cohorts. Units: ordinal stage 0-5; 0 = healthy.'
-reference_category: 'n/a -- enters as a centred linear deviation `1 + e_dis_pd_hy_<param>
+reference_category: 'n/a -- enters as a centred linear deviation `1 + cov_dis_pd_hy_<param>
   * (DIS_PD_HY - ref)`. Reference value observed: 1.53 (Senek 2018, the mean over
   18 healthy subjects coded 0 and 18 patients of mean stage 3.2; Table 1 footnote).'
 source_aliases:

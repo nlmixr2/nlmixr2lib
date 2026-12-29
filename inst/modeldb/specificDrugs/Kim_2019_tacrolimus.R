@@ -121,9 +121,9 @@ Kim_2019_tacrolimus <- function() {
     lk32  <- log(0.583);       label("Tacrolimus peripheral-to-central rate constant k32 (1/h)") # Table 2 k32 = 0.583 1/h
     ltlag <- fixed(log(0.59)); label("Tacrolimus absorption lag time (h)")                    # Table 2 Lag time = 0.59 FIX
 
-    e_cyp3a5_cl <- 1.49; label("CYP3A5 expresser multiplier on tacrolimus CL/F (unitless)") # Table 2 CYP3A5 on CL TAC = 1.49; Eq. 1
+    cov_cyp3a5_cl <- 1.49; label("CYP3A5 expresser multiplier on tacrolimus CL/F (unitless)") # Table 2 CYP3A5 on CL TAC = 1.49; Eq. 1
     # MPA plasma concentration (ug/mL) lowers TAC CL/F as 1/exp(slope * Cmpa).
-    e_cmpa_cl <- 0.06; label("Inverse-exponential slope of MPA concentration on tacrolimus CL/F (mL/ug)") # Table 2 Interaction = 0.06; Eq. 1
+    cov_cmpa_cl <- 0.06; label("Inverse-exponential slope of MPA concentration on tacrolimus CL/F (mL/ug)") # Table 2 Interaction = 0.06; Eq. 1
 
     # Mycophenolic acid: 2-compartment, first-order absorption; dose is the
     # administered MMF amount (mg), so CL/F and V/F absorb F and MMF -> MPA.
@@ -133,11 +133,11 @@ Kim_2019_tacrolimus <- function() {
     lk56    <- log(1.75);        label("MPA central-to-peripheral rate constant k56 (1/h)") # Table 2 k56 = 1.75 1/h
     lk65    <- log(0.0089);      label("MPA peripheral-to-central rate constant k65 (1/h)") # Table 2 k65 = 0.0089 1/h
     fm_mpag  <- fixed(0.85);      label("Fraction of MPA metabolism forming MPAG; fMPA (fraction)")   # Table 2 f MPA = 0.85 FIX
-    e_ugt2b7_k59 <- 0.812;       label("UGT2B7 rs7439366 T-carrier multiplier on AcMPAG formation rate constant k59 (unitless)") # Table 2 UGT2B7 on k59 = 0.812
+    cov_ugt2b7_k59 <- 0.812;       label("UGT2B7 rs7439366 T-carrier multiplier on AcMPAG formation rate constant k59 (unitless)") # Table 2 UGT2B7 on k59 = 0.812
 
     # MPAG with enterohepatic recirculation through the gallbladder
     lvc_mpag <- log(1.76);        label("MPAG apparent volume V/F (L)")                      # Table 2 V MPAG = 1.76 L
-    e_slco1b3_vc_mpag <- 1.2;     label("SLCO1B3 rs4149117 T-carrier multiplier on MPAG volume (unitless)") # Table 2 SLCO1B3 on V MPAG = 1.2
+    cov_slco1b3_vc_mpag <- 1.2;     label("SLCO1B3 rs4149117 T-carrier multiplier on MPAG volume (unitless)") # Table 2 SLCO1B3 on V MPAG = 1.2
     lk70     <- log(0.103);       label("MPAG elimination rate constant k70 (1/h)")          # Table 2 k70 = 0.103 1/h
     lehc     <- fixed(log(0.367)); label("Fraction of MPAG elimination via the bile; EHC (fraction)")  # Table 2 EHC = 0.367 FIX
     lkehc     <- fixed(log(18.4)); label("Gallbladder emptying rate constant k84 (1/h)")      # Table 2 k84 = 18.4 FIX
@@ -176,7 +176,7 @@ Kim_2019_tacrolimus <- function() {
     k56    <- exp(lk56)
     k65    <- exp(lk65)
 
-    vc_mpag <- exp(lvc_mpag) * e_slco1b3_vc_mpag^SNP_SLCO1B3_RS4149117_T_CARRIER
+    vc_mpag <- exp(lvc_mpag) * cov_slco1b3_vc_mpag^SNP_SLCO1B3_RS4149117_T_CARRIER
     k70     <- exp(lk70)
     ehc     <- exp(lehc)
     kehc     <- exp(lkehc)
@@ -190,7 +190,7 @@ Kim_2019_tacrolimus <- function() {
     Cmpa <- central_mpa / vc_mpa
 
     # Eq. 1: CL/F of TAC = 21.9 * 1/exp(0.06 * Cmpa) * 1.49^CYP3A5
-    cl  <- exp(lcl + etalcl) / exp(e_cmpa_cl * Cmpa) * e_cyp3a5_cl^CYP3A5_EXPR
+    cl  <- exp(lcl + etalcl) / exp(cov_cmpa_cl * Cmpa) * cov_cyp3a5_cl^CYP3A5_EXPR
     kel <- cl / vc
 
     # MPA leaves the central compartment only by metabolism (Figure 2), so
@@ -198,7 +198,7 @@ Kim_2019_tacrolimus <- function() {
     # k59 alone. EHC = k78 / (k70 + k78) gives k78 = EHC * k70 / (1 - EHC).
     ke_mpa <- cl_mpa / vc_mpa
     k57    <- fm_mpag * ke_mpa
-    k59    <- (1 - fm_mpag) * ke_mpa * e_ugt2b7_k59^SNP_UGT2B7_RS7439366_T_CARRIER
+    k59    <- (1 - fm_mpag) * ke_mpa * cov_ugt2b7_k59^SNP_UGT2B7_RS7439366_T_CARRIER
     k78    <- ehc * k70 / (1 - ehc)
 
     # Gallbladder empties into the MPA GI compartment from MTIME1 to

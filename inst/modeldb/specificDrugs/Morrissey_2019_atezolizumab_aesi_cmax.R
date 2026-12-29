@@ -103,7 +103,7 @@ Morrissey_2019_atezolizumab_aesi_cmax <- function() {
     # range; only differences across the plotted range are supported.
     # ==================================================================
     logit_ref <- -0.851; label("Logit of the probability of an adverse event of special interest (any grade; conditions suggestive of autoimmune disorder) at CMAX = 0 (unitless)")  # digitised from Figure 3d (see comment block above)
-    e_cmax_logit <- -0.07196; label("Log-odds of an adverse event of special interest (any grade; conditions suggestive of autoimmune disorder) per 100 ug/mL increase in Cycle-1 Cmax (unitless)")  # digitised from Figure 3d; printed Wald P = 0.318 (not significant)
+    cov_cmax_logit <- -0.07196; label("Log-odds of an adverse event of special interest (any grade; conditions suggestive of autoimmune disorder) per 100 ug/mL increase in Cycle-1 Cmax (unitless)")  # digitised from Figure 3d; printed Wald P = 0.318 (not significant)
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression. The placeholder additive
@@ -114,7 +114,7 @@ Morrissey_2019_atezolizumab_aesi_cmax <- function() {
 
   model({
     # Linear predictor, linear and uncentred in the exposure metric.
-    logit_aesi <- logit_ref + e_cmax_logit * (CMAX / 100)
+    logit_aesi <- logit_ref + cov_cmax_logit * (CMAX / 100)
 
     prob_aesi <- expit(logit_aesi)
 

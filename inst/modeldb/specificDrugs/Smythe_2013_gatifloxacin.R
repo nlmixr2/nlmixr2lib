@@ -186,12 +186,12 @@ Smythe_2013_gatifloxacin <- function() {
     # Bioavailability: first-dose F is fixed at 1 (Table 2: 'F first dose
     # = 1 FIX'); steady-state F is reduced by 11.7% relative to first dose.
     lfdose1   <- fixed(log(1));    label("Bioavailability on the first dose (fraction)")                       # Smythe 2013 Table 2: F first dose = 1 FIX (not estimated)
-    e_ss_fbio <- -0.117;            label("Fractional change in bioavailability at steady state vs first dose (unitless)") # Smythe 2013 Table 2: F steady-state = -11.7% change from F_first (RSE 17.4%)
+    cov_ss_fbio <- -0.117;            label("Fractional change in bioavailability at steady state vs first dose (unitless)") # Smythe 2013 Table 2: F steady-state = -11.7% change from F_first (RSE 17.4%)
 
     # Covariate effects on ka. Centred / fractional forms per Table 2 footnote.
-    e_age_ka <-  0.032;     label("Fractional change in ka per +1 year of age above the cohort median 29 years (1/year)") # Smythe 2013 Table 2: AGE-ka = +3.2% per year from median 29 years (RSE 15.2%)
-    e_sex_ka <- -0.548;     label("Fractional change in ka for females (SEXF = 1) relative to males (SEXF = 0) (unitless)")# Smythe 2013 Table 2: SEX-ka = -54.8% female vs male (RSE 10.7%)
-    e_hiv_ka <-  0.619;     label("Fractional change in ka for HIV-positive (HIV_POS = 1) relative to HIV-negative (unitless)") # Smythe 2013 Table 2: HIV+ -ka = +61.9% (RSE 38.4%)
+    cov_age_ka <-  0.032;     label("Fractional change in ka per +1 year of age above the cohort median 29 years (1/year)") # Smythe 2013 Table 2: AGE-ka = +3.2% per year from median 29 years (RSE 15.2%)
+    cov_sex_ka <- -0.548;     label("Fractional change in ka for females (SEXF = 1) relative to males (SEXF = 0) (unitless)")# Smythe 2013 Table 2: SEX-ka = -54.8% female vs male (RSE 10.7%)
+    cov_hiv_ka <-  0.619;     label("Fractional change in ka for HIV-positive (HIV_POS = 1) relative to HIV-negative (unitless)") # Smythe 2013 Table 2: HIV+ -ka = +61.9% (RSE 38.4%)
 
     # IIV. Source reports IIV as CV%; converted to log-normal variance
     # omega^2 = log(CV^2 + 1). Smythe 2013 fits IIV exponentially for all
@@ -255,9 +255,9 @@ Smythe_2013_gatifloxacin <- function() {
     vc       <- exp(lvc + etalvc + iov_vc) * (FFM / 55)
     # Absorption rate constant ka with three covariate effects.
     ka       <- exp(lka) *
-                  (1 + e_age_ka * (AGE - 29)) *
-                  (1 + e_sex_ka * SEXF) *
-                  (1 + e_hiv_ka * HIV_POS)
+                  (1 + cov_age_ka * (AGE - 29)) *
+                  (1 + cov_sex_ka * SEXF) *
+                  (1 + cov_hiv_ka * HIV_POS)
     # Mean transit time and chain length. ktr derived as (N + 1)/MTT per
     # Smythe 2013 equation 1.
     mtt      <- exp(lmtt + iov_mtt)
@@ -269,7 +269,7 @@ Smythe_2013_gatifloxacin <- function() {
     # 4. Bioavailability. First-dose occasion gets the fixed F = 1; the
     # steady-state occasion gets F = 1 * (1 - 0.117) = 0.883. Encoded as
     # a fractional shift on the typical-value F driven by the oc2 indicator.
-    fbio     <- exp(lfdose1) * (1 + e_ss_fbio * oc2)
+    fbio     <- exp(lfdose1) * (1 + cov_ss_fbio * oc2)
 
     # 5. ODE system. Analytical Savic transit-compartment chain (rxode2
     # transit(n, mtt, bio) emits the gamma-PDF input rate accommodating

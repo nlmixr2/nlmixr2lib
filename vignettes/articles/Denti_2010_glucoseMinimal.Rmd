@@ -62,18 +62,18 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | Initial condition X(0)      | 0                                  | Denti 2010, Methods p. E951                                      |
 | Combined residual error     | proportional + additive            | Denti 2010, Methods p. E952                                      |
 | `lvd` (male reference)      | log(1.70 dL/kg)                    | Denti 2010, Table 5 covariate-model column (theta_VOL_MALE)      |
-| `e_sexf_vd`                 | log(1.65 / 1.70)                   | Denti 2010, Table 5 (theta_VOL_FEMALE = 1.65 dL/kg)              |
+| `cov_sexf_vd`                 | log(1.65 / 1.70)                   | Denti 2010, Table 5 (theta_VOL_FEMALE = 1.65 dL/kg)              |
 | `lsg`                       | log(0.0192 1/min)                  | Denti 2010, Table 5 (theta_SG)                                   |
 | `lsi`                       | log(5.83e-5 L/(min*pmol))          | Denti 2010, Table 5 (theta_SI)                                   |
 | `lp2`                       | log(0.0254 1/min)                  | Denti 2010, Table 5 (theta_P2)                                   |
-| `e_age_vd`                  | 0.00181                            | Denti 2010, Table 5 (theta_VOL~AGE)                              |
-| `e_bodyfat_vd`              | -0.0101                            | Denti 2010, Table 5 (theta_VOL~%TBF)                             |
-| `e_fpg_vd`                  | -0.00312                           | Denti 2010, Table 5 (theta_VOL~GBSL; sign confirmed by bootstrap CI -0.00484 to -0.00153) |
-| `e_age_si`                  | -0.00810                           | Denti 2010, Table 5 (theta_SI~AGE)                               |
-| `e_vaf_si`                  | -0.00208                           | Denti 2010, Table 5 (theta_SI~VAF)                               |
-| `e_insbl_si`                | -0.0282                            | Denti 2010, Table 5 (theta_SI~IBSL)                              |
-| `e_age_p2`                  | -0.0110                            | Denti 2010, Table 5 (theta_P2~AGE)                               |
-| `e_insbl_p2`                | -0.0150                            | Denti 2010, Table 5 (theta_P2~IBSL)                              |
+| `cov_age_vd`                  | 0.00181                            | Denti 2010, Table 5 (theta_VOL~AGE)                              |
+| `cov_bodyfat_vd`              | -0.0101                            | Denti 2010, Table 5 (theta_VOL~%TBF)                             |
+| `cov_fpg_vd`                  | -0.00312                           | Denti 2010, Table 5 (theta_VOL~GBSL; sign confirmed by bootstrap CI -0.00484 to -0.00153) |
+| `cov_age_si`                  | -0.00810                           | Denti 2010, Table 5 (theta_SI~AGE)                               |
+| `cov_vaf_si`                  | -0.00208                           | Denti 2010, Table 5 (theta_SI~VAF)                               |
+| `cov_insbl_si`                | -0.0282                            | Denti 2010, Table 5 (theta_SI~IBSL)                              |
+| `cov_age_p2`                  | -0.0110                            | Denti 2010, Table 5 (theta_P2~AGE)                               |
+| `cov_insbl_p2`                | -0.0150                            | Denti 2010, Table 5 (theta_P2~IBSL)                              |
 | `omega_SG` -> `var_sg`      | 21.0 % = omega x 100 -> 0.0441     | Denti 2010, Table 5 (omega_SG); Results text (see Errata)       |
 | `omega_VOL` -> `var_vd`     | 10.4 % = omega x 100 -> 0.010816   | Denti 2010, Table 5 (omega_VOL)                                  |
 | `omega_SI` -> `var_si`      | 47.5 % = omega x 100 -> 0.225625   | Denti 2010, Table 5 (omega_SI)                                   |

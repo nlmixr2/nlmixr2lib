@@ -108,9 +108,9 @@ reduces to checking every exponent and additive term:
 | `10^log10a_i` (`frac_long`) | `unitless` | Fraction in `(0, 1)`; `1 - frac_long` is unitless |
 | `log10((1 - frac_long) * exp(-b1_i * time) + frac_long * exp(-b2_i * time))` | `unitless` | Log10 of dimensionless decay factor |
 | `log10v0_i + log10(...)` | `log10 copies/mL` | Matches `units$concentration` and `addSd` |
-| `e_conmed_sivrhmabs_b1 * CONMED_SIVRHMABS` | `(1/day) * binary = 1/day` | Matches `b1` |
-| `e_conmed_nogapendekin_b1 * CONMED_NOGAPENDEKIN` | `(1/day) * binary = 1/day` | Matches `b1` |
-| `e_conmed_nogapendekin_b2 * CONMED_NOGAPENDEKIN` | `(1/day) * binary = 1/day` | Matches `b2` |
+| `cov_conmed_sivrhmabs_b1 * CONMED_SIVRHMABS` | `(1/day) * binary = 1/day` | Matches `b1` |
+| `cov_conmed_nogapendekin_b1 * CONMED_NOGAPENDEKIN` | `(1/day) * binary = 1/day` | Matches `b1` |
+| `cov_conmed_nogapendekin_b2 * CONMED_NOGAPENDEKIN` | `(1/day) * binary = 1/day` | Matches `b2` |
 
 ## Parameter source trace
 
@@ -130,10 +130,10 @@ sets of estimates are shown below for auditability.
 | `log10v0` (`log10(V0)`) | 6.9 log10 copies/mL | 6.9175 (3.27%) | Table 2 [6.5, 7.3] |
 | `log10a` (`log10(A)`) | -4.4 (unitless) | -4.4575 (6.19%) | Table 2 [-5.0, -3.9] |
 | `b1` (ART only) | 0.72 /day | 0.7204 (8.77%) | Table 2 [0.68, 0.77] |
-| `e_conmed_sivrhmabs_b1` | +0.65 /day | +0.6703 (17.4%) | Table 2 [0.59, 0.71], p < 0.001 |
-| `e_conmed_nogapendekin_b1` | -0.79 /day | -0.7959 (15.4%) | Table 2 [-0.85, -0.74], p < 0.001 |
+| `cov_conmed_sivrhmabs_b1` | +0.65 /day | +0.6703 (17.4%) | Table 2 [0.59, 0.71], p < 0.001 |
+| `cov_conmed_nogapendekin_b1` | -0.79 /day | -0.7959 (15.4%) | Table 2 [-0.85, -0.74], p < 0.001 |
 | `b2` (ART only) | 0.064 /day | 0.0616 (12.5%) | Table 2 [0.046, 0.082] |
-| `e_conmed_nogapendekin_b2` | -0.031 /day | -0.0285 (29.5%) | Table 2 [-0.050, -0.012], p = 0.001 |
+| `cov_conmed_nogapendekin_b2` | -0.031 /day | -0.0285 (29.5%) | Table 2 [-0.050, -0.012], p = 0.001 |
 | `etalog10v0` (variance) | `0.823106^2` = 0.6775 | `omega_x0` = 0.8231 (19.9%) | GitHub `populationParameters.txt` |
 | `etalog10a` (variance) | `0.768404^2` = 0.5904 | `omega_a` = 0.7684 (28.6%) | GitHub `populationParameters.txt` |
 | `etab1` (variance) | `0.059973^2` = 0.00360 | `omega_b1` = 0.0600 (73.7%) | GitHub `populationParameters.txt` |

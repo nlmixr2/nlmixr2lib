@@ -64,7 +64,7 @@ The table below collects the entries in one place.
 |----------------------|-------|-----------------|
 | `lcl` (CL at DBIL reference 2.6 umol/L) | 4.28 L/h | Table 2 (final model) |
 | `lvc` (Vd)                              | 93.4 L   | Table 2 (final model) |
-| `e_dbil_cl` (DBIL power exponent on CL) | -0.40    | Table 2 (final model); typical-value equation `CL = theta_CL * (DBIL/2.6)^theta_DBIL` |
+| `cov_dbil_cl` (DBIL power exponent on CL) | -0.40    | Table 2 (final model); typical-value equation `CL = theta_CL * (DBIL/2.6)^theta_DBIL` |
 | IIV CL (CV%)                            | 72.94%   | Table 2 row omega_CL |
 | IIV Vd (CV%)                            | 26.50%   | Table 2 row omega_Vd |
 | Proportional residual error             | 13.0%    | Table 2 row delta |

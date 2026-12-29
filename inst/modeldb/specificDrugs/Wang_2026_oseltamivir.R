@@ -102,11 +102,11 @@ Wang_2026_oseltamivir <- function() {
 
     # Oseltamivir carboxylate (OC) and conversion delay, Table 1 and Equations 12-14
     lktr <- log(6.15); label("Conversion-delay transit rate constant tau at 8 months (1/h)") # Table 1 tau1 = 6.15 (RSE 22.0%)
-    e_pna_ktr <- 0.0949; label("Additive slope of (PNA - 8 months) on tau (1/h/month)") # Table 1 tau2 = 0.0949 (RSE 21.1%); Equation 14
+    cov_pna_ktr <- 0.0949; label("Additive slope of (PNA - 8 months) on tau (1/h/month)") # Table 1 tau2 = 0.0949 (RSE 21.1%); Equation 14
     lcl_oselcarb <- log(5.93); label("OC apparent clearance CLm/fm at 8 kg (L/h)") # Table 1 CLm1 = 5.93 (RSE 6.94%)
-    e_wt_cl_oselcarb <- 0.151; label("Additive slope of (WT - 8 kg) on CLm/fm (L/h/kg)") # Table 1 CLm2 = 0.151 (RSE 6.85%); Equation 12
+    cov_wt_cl_oselcarb <- 0.151; label("Additive slope of (WT - 8 kg) on CLm/fm (L/h/kg)") # Table 1 CLm2 = 0.151 (RSE 6.85%); Equation 12
     lvc_oselcarb <- log(68.2); label("OC apparent volume Vm/fm at 8 kg (L)") # Table 1 Vm1 = 68.2 (RSE 11.7%)
-    e_wt_vc_oselcarb <- 0.182; label("Additive slope of (WT - 8 kg) on Vm/fm (L/kg)") # Table 1 Vm2 = 0.182 (RSE 5.51%); Equation 13
+    cov_wt_vc_oselcarb <- 0.182; label("Additive slope of (WT - 8 kg) on Vm/fm (L/kg)") # Table 1 Vm2 = 0.182 (RSE 5.51%); Equation 13
 
     # Viral dynamics, Table 1 and Equations 7-10. Rates are per day in the paper;
     # model() converts them to the model's hour time base.
@@ -154,9 +154,9 @@ Wang_2026_oseltamivir <- function() {
     k21 <- exp(lk21 + etalk21)
 
     # Conversion delay and OC: additive linear covariate effects (Equations 12-14)
-    ktr <- (exp(lktr) + e_pna_ktr * (PNA - ref_pna)) * exp(etalktr)
-    cl_oselcarb <- (exp(lcl_oselcarb) + e_wt_cl_oselcarb * (WT - ref_wt)) * exp(etalcl_oselcarb)
-    vc_oselcarb <- (exp(lvc_oselcarb) + e_wt_vc_oselcarb * (WT - ref_wt)) * exp(etalvc_oselcarb)
+    ktr <- (exp(lktr) + cov_pna_ktr * (PNA - ref_pna)) * exp(etalktr)
+    cl_oselcarb <- (exp(lcl_oselcarb) + cov_wt_cl_oselcarb * (WT - ref_wt)) * exp(etalcl_oselcarb)
+    vc_oselcarb <- (exp(lvc_oselcarb) + cov_wt_vc_oselcarb * (WT - ref_wt)) * exp(etalvc_oselcarb)
     kel_oselcarb <- cl_oselcarb / vc_oselcarb
 
     # Viral dynamics; per-day parameters converted to the hour time base

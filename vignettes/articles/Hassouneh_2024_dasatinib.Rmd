@@ -76,7 +76,7 @@ Hassouneh 2024. The table collects them in one place.
 | `lktr` (Ktr) | 18.8 1/h | Table 3, row "Ktr" (RSE 9.34%) |
 | `lmtt` (Mtt) | 0.48 h | Table 3, row "Mtt" (RSE 4.63%) |
 | `lka` (Ka) | 0.37 1/h at BMI 22.9 | Table 3, row "Ka" (RSE 4.8%); covariate equation above Table 3 |
-| `e_bmi_ka` | -0.85 | Table 3, row "beta BMI" (RSE 36.9%) |
+| `cov_bmi_ka` | -0.85 | Table 3, row "beta BMI" (RSE 36.9%) |
 | `lcl` (CL/F) | 273.14 L/h | Table 3, row "Cl" (RSE 7.37%) |
 | `lvc` (V1/F) | 18.98 L | Table 3, row "V1" (RSE 8.94%) |
 | `lq` (Q/F) | 64.62 L/h | Table 3, row "Q" (RSE 3.92%) |
@@ -169,7 +169,7 @@ cat(sprintf("N = Ktr*Mtt - 1 = %.4f transit compartments\nMtt = %.1f min\n",
 
 ```{r secondary}
 cl_pop <- 273.14; vc_pop <- 18.98; q_pop <- 64.62; vp_pop <- 487.9
-ka_pop <- 0.37; bmi_ref <- 22.9; e_bmi_ka_pop <- -0.85
+ka_pop <- 0.37; bmi_ref <- 22.9; cov_bmi_ka_pop <- -0.85
 dose_mg <- 140
 
 kel <- cl_pop / vc_pop; k12 <- q_pop / vc_pop; k21 <- q_pop / vp_pop
@@ -256,7 +256,7 @@ centered <- solve_typical(bmi_ref)
 # makes (BMI/22.9)^-0.85 equal to 22.9^-0.85, i.e. BMI = 22.9^2. This exercises
 # the packaged model unchanged rather than editing it.
 uncentered <- solve_typical(bmi_ref^2)
-stopifnot(abs(uncentered$ka / (ka_pop * bmi_ref^e_bmi_ka_pop) - 1) < 1e-10)
+stopifnot(abs(uncentered$ka / (ka_pop * bmi_ref^cov_bmi_ka_pop) - 1) < 1e-10)
 
 tibble::tibble(
   Reading = c("Centered: Ka = 0.37*(BMI/22.9)^-0.85",
@@ -310,7 +310,7 @@ for (z in typ) stopifnot(abs(z$auc / auc_ref_ngh - 1) < 1e-4)
 # GATE 2: BMI shifts Ka by exactly the published power law and leaves AUC alone
 # (the covariate is on absorption only, and absorption is complete).
 for (nm in names(typ)) {
-  stopifnot(abs(typ[[nm]]$ka / (ka_pop * (as.numeric(nm) / bmi_ref)^e_bmi_ka_pop) - 1) < 1e-10)
+  stopifnot(abs(typ[[nm]]$ka / (ka_pop * (as.numeric(nm) / bmi_ref)^cov_bmi_ka_pop) - 1) < 1e-10)
 }
 
 # GATE 3: the paper's central claim -- "the higher value of BMI, the lower the
@@ -784,7 +784,7 @@ cat(sprintf("cohort-median Cmax, occasion 1 : occasion 2 = %.4f (expected ~1)\n"
   `r sprintf("%.0f", centered$cmax)` ng/mL. See the dedicated section above for
   the numeric gate. This is the single largest interpretive decision in the
   extraction and a reader who disagrees can recover the literal reading by
-  setting `e_bmi_ka` to 0 and `lka` to `log(0.37 * 22.9^-0.85)`.
+  setting `cov_bmi_ka` to 0 and `lka` to `log(0.37 * 22.9^-0.85)`.
 * **The reference BMI is assumed to be the cohort median.** Table 2 gives a
   median of 22.9 kg/m^2 and a mean of 23.6 kg/m^2, and Monolix does not fix a
   centering convention. 22.9 is used; the mean would rescale the typical Ka by

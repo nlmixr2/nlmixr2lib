@@ -81,8 +81,10 @@ Jenkins_2023_piperonylbutoxide_dietary <- function() {
     # Exponential IIV; omega^2 = log(1 + CV^2).
     etalfcentral ~ 0.72314 # Table 2 'IIV Fchow' 103% CV; log(1 + 1.03^2) = 0.72314
 
-    propSd <- 0.826
-    label("Proportional residual error (fraction)") # Table 2 'Proportional Residual Error' 82.6% (chow and gavage)
+    # Residual error was additive on the log scale (Jenkins 2023 Base model
+    # development); Table 2 heads the row 'Proportional Residual Error'.
+    expSd <- 0.826
+    label("Residual SD on the log scale (unitless)") # Table 2 'Proportional Residual Error' 82.6% (chow and gavage)
   })
   model({
     cl <- exp(lcl)
@@ -96,6 +98,6 @@ Jenkins_2023_piperonylbutoxide_dietary <- function() {
 
     # Amount in mg, volume in mL -> mg/mL; x1e6 gives ng/mL (assay units).
     Cc <- 1e6 * central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

@@ -242,7 +242,7 @@ vanEsdonk_2020_bim23b065_gh <- function() {
     # ---- BIM23B065 (parent) PK: van Esdonk 2019 Table 2 ----
     lka <- log(2.41)
     label("Absorption rate constant intercept of the linear BMI relationship, ka at BMI = 0 (1/h)") # 2019 Table 2 'ka-intercept' 2.41 /h
-    e_bmi_ka <- -1.35
+    cov_bmi_ka <- -1.35
     label("Slope of ka per unit of BMI / 23.31 kg/m^2; ka = 2.41 - 1.35 * BMI / 23.31 (1/h)") # 2019 Table 2 'ka-slope' -1.35 /h/23.31 kg/m2
     lvc <- log(8.76)
     label("Central volume of distribution of BIM23B065 (L)") # 2019 Table 2 'Vcentral-parent' 8.76 L
@@ -342,7 +342,7 @@ vanEsdonk_2020_bim23b065_gh <- function() {
   })
   model({
     # ---- Individual PK parameters (van Esdonk 2019; OR6 $PK) ----
-    ka <- (exp(lka) + e_bmi_ka * BMI / 23.31) * exp(etalka)
+    ka <- (exp(lka) + cov_bmi_ka * BMI / 23.31) * exp(etalka)
     vc <- exp(lvc)
     vp <- exp(lvp)
     q <- exp(lq)

@@ -187,10 +187,10 @@ Assmus_2026_dndi6148 <- function() {
     # (exponent 0.75) and volume (exponent 1) parameters.' Neither appears in
     # the S1 Code $THETA block; both are hardcoded in $PK.
     # -----------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on apparent clearance (unitless)")  # Methods '(iii) Covariate model'; S1 Code $PK '((WT/70)**0.75)'
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on apparent volume (unitless)")  # Methods '(iii) Covariate model'; S1 Code $PK '((WT/70)**1.00)'
 
     # -----------------------------------------------------------------------
@@ -199,10 +199,10 @@ Assmus_2026_dndi6148 <- function() {
     # 'produced steep relationships at low doses' (Results). The coefficient
     # multiplies a dose difference in mg/kg, so its unit is kg/mg.
     # -----------------------------------------------------------------------
-    e_dose_fdepot <- -0.123
+    cov_dose_fdepot <- -0.123
     label("Exponential effect of weight-normalised dose on relative bioavailability (kg/mg)")  # Table 2 'theta Dose_F (dose effect on F)' = -0.123 (13.5% RSE); S1 Code $THETA 5
 
-    e_dose_cl <- -0.150
+    cov_dose_cl <- -0.150
     label("Exponential effect of weight-normalised dose on apparent clearance (kg/mg)")  # Table 2 'theta Dose_CL (dose effect on CL/F)' = -0.150 (12.8% RSE); S1 Code $THETA 6 '-0.15'
 
     # -----------------------------------------------------------------------
@@ -244,8 +244,8 @@ Assmus_2026_dndi6148 <- function() {
     # with Dose_median = 1.7 mg/kg (Results, 'Exponential functions centered on
     # the median dose (Dose_median = 1.7 mg/kg)'). S1 Code $PK writes the same
     # two terms as COV and COV2.
-    doseEffectFdepot <- exp(e_dose_fdepot * (DOSE_DNDI6148_MGKG - 1.7))
-    doseEffectCl     <- exp(e_dose_cl     * (DOSE_DNDI6148_MGKG - 1.7))
+    doseEffectFdepot <- exp(cov_dose_fdepot * (DOSE_DNDI6148_MGKG - 1.7))
+    doseEffectCl     <- exp(cov_dose_cl     * (DOSE_DNDI6148_MGKG - 1.7))
 
     # Reference weight 70 kg: Methods '(iii) Covariate model'.
     wtRatio <- WT / 70
@@ -258,8 +258,8 @@ Assmus_2026_dndi6148 <- function() {
     #   TVF1 = THETA(4) * COV                    ; F1 = TVF1 * EXP(ETA(4))
     # ETA(2) is dropped here because its omega is 0 FIX (see ini()).
     ka     <- exp(lka + etalka)
-    cl     <- exp(lcl + etalcl) * wtRatio^e_wt_cl * doseEffectCl
-    vc     <- exp(lvc)          * wtRatio^e_wt_vc
+    cl     <- exp(lcl + etalcl) * wtRatio^cov_wt_cl * doseEffectCl
+    vc     <- exp(lvc)          * wtRatio^cov_wt_vc
     fdepot <- exp(lfdepot + etalfdepot) * doseEffectFdepot
 
     # ---- 3. Micro-constants ----------------------------------------------

@@ -130,7 +130,7 @@ Reinecke_2018_levonorgestrel_ivOral <- function() {
     # its body-weight power exponent.
     # ------------------------------------------------------------------
     lfdepot      <- log(0.770)   ; label("Absolute oral bioavailability F_oral at 66 kg (fraction)")               # Table S2, final iv-oral model, F_oral = 0.770 (0.703-0.837) at median[WGHT] = 66 kg
-    e_wt_fdepot  <- -1.10        ; label("Body-weight power exponent on oral bioavailability, (WT/66)^e_wt_fdepot (unitless)") # Table S2, final iv-oral model, C_WGHT,Foral = -1.10 (-1.54 to -0.655)
+    cov_wt_fdepot  <- -1.10        ; label("Body-weight power exponent on oral bioavailability, (WT/66)^cov_wt_fdepot (unitless)") # Table S2, final iv-oral model, C_WGHT,Foral = -1.10 (-1.54 to -0.655)
 
     # ------------------------------------------------------------------
     # Inter-individual variability on clearance and on the SHBG baseline,
@@ -194,7 +194,7 @@ Reinecke_2018_levonorgestrel_ivOral <- function() {
     kin_shbg   <- rbase_shbg * kout_shbg
 
     # Absolute oral bioavailability with the body-weight power function.
-    fdepot <- exp(lfdepot + e_wt_fdepot * log(WT / wtRef))
+    fdepot <- exp(lfdepot + cov_wt_fdepot * log(WT / wtRef))
 
     # ------------------------------------------------------------------
     # Free fraction of levonorgestrel. A3nM is the molar total LNG

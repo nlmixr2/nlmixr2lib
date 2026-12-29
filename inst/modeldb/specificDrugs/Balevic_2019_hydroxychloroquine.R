@@ -115,7 +115,7 @@ Balevic_2019_hydroxychloroquine <- function() {
     ltlag <- fixed(log(0.39)); label("Absorption lag time (h)") # Methods 'Tlag ... to be 0.39 hr'; Eq. 5, fixed
     lcl <- log(51); label("Apparent clearance CL/F (L/h)") # Table 2 'CL/F (L/hr)' = 51 (RSE 8%)
     lvc <- log(1850); label("Apparent volume of distribution V/F for a 70 kg woman (L)") # Table 2 'V/F (L/70kg)' = 1850 (RSE 53%)
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V/F (unitless)") # Table 2 'dVdWT*' = 1, fixed; Table 1 model 3
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V/F (unitless)") # Table 2 'dVdWT*' = 1, fixed; Table 1 model 3
 
     # Table 2 'BSV CL (% CV)' = 44; omega^2 = log(1 + 0.44^2). Only CL/F
     # carries a random effect in the final model (Table 1 model 7).
@@ -131,7 +131,7 @@ Balevic_2019_hydroxychloroquine <- function() {
     ka <- exp(lka)
     tlag <- exp(ltlag)
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

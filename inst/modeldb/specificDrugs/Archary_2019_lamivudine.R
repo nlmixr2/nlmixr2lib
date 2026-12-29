@@ -77,20 +77,20 @@ Archary_2019_lamivudine <- function() {
     lvc  <- log(8.22);   label("Apparent central volume at 7 kg reference, TRIG = 5.3 mmol/L (L)") # Table 2
 
     # Allometric exponents (paper-fixed per Methods Section 2.3)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)")                     # Methods 2.3
-    e_wt_vc <- fixed(1);    label("Allometric exponent on Vc/F (unitless)")                     # Methods 2.3
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)")                     # Methods 2.3
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on Vc/F (unitless)")                     # Methods 2.3
 
     # Maturation function for CL/F (sigmoid Emax in age)
     mat_hill   <- 1.47; label("Hill coefficient of the CL/F sigmoid Emax age-maturation function (unitless)") # Table 2
     mat_age50  <- 0.25; label("Age at 50% mature CL/F; ~4 months (year)")                                   # Table 2
 
     # Triglyceride effect on Vc/F (linear deviation, ref 5.3 mmol/L)
-    e_trig_vc  <- -0.13; label("Linear-deviation slope of TRIG on Vc/F (1/(mmol/L))")            # Section 3.3 / Table 2 (-13.3% per +1 mmol/L)
+    cov_trig_vc  <- -0.13; label("Linear-deviation slope of TRIG on Vc/F (1/(mmol/L))")            # Section 3.3 / Table 2 (-13.3% per +1 mmol/L)
     trig_ref   <- 5.3;   label("Reference triglyceride concentration for Vc/F centring (mmol/L)") # Section 3.3
 
     # DAY14 effect on ka (multiplicative additive shift; encodes the day-1 -> day-14 step)
     # 0.34 / 0.30 - 1 = 0.1333
-    e_day14_ka <- 0.1333; label("Effect of DAY14 (post-ART rehabilitation) on ka (fraction)")    # Table 2 (day-14 0.34 vs day-1 0.30 /h)
+    cov_day14_ka <- 0.1333; label("Effect of DAY14 (post-ART rehabilitation) on ka (fraction)")    # Table 2 (day-14 0.34 vs day-1 0.30 /h)
 
     # IIV (omega^2 = log(CV^2 + 1))
     # Block omega for CL/F and Vc/F with correlation rho = 0.674
@@ -110,12 +110,12 @@ Archary_2019_lamivudine <- function() {
     maturation_cl <- AGE^mat_hill / (mat_age50^mat_hill + AGE^mat_hill)
 
     # Triglyceride effect on Vc/F (linear deviation around trig_ref)
-    trig_vc <- 1 + e_trig_vc * (TRIG - trig_ref)
+    trig_vc <- 1 + cov_trig_vc * (TRIG - trig_ref)
 
     # PK parameters (allometric weight scaling, day-14 ka step)
-    ka <- exp(lka) * (1 + e_day14_ka * DAY14)
-    cl <- exp(lcl + etalcl) * (WT / 7)^e_wt_cl * maturation_cl
-    vc <- exp(lvc + etalvc) * (WT / 7)^e_wt_vc * trig_vc
+    ka <- exp(lka) * (1 + cov_day14_ka * DAY14)
+    cl <- exp(lcl + etalcl) * (WT / 7)^cov_wt_cl * maturation_cl
+    vc <- exp(lvc + etalvc) * (WT / 7)^cov_wt_vc * trig_vc
 
     kel <- cl / vc
 

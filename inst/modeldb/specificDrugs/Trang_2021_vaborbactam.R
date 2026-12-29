@@ -151,15 +151,15 @@ Trang_2021_vaborbactam <- function() {
     label("Peripheral volume of distribution, phase 3 patient (L)") # Table 3, 'V p' = 1.77 L (%SEM 11.0)
 
     # Covariate effects.
-    e_ht_cl <- 2.24
+    cov_ht_cl <- 2.24
     label("Power exponent of height on CL (unitless)") # Table 3, 'Power coefficient of HTCM on CL' = 2.24 (%SEM 22.3)
-    e_phase1_cl <- 0.517
+    cov_phase1_cl <- 0.517
     label("Proportional shift in CL for phase 1 noninfected subjects (fraction)") # Table 3, 'Proportional shift with Phase on CL' = 0.517 (%SEM 30.8)
-    e_bsa_vc <- 1.50
+    cov_bsa_vc <- 1.50
     label("Power exponent of body surface area on Vc (unitless)") # Table 3, 'Power coefficient of BSA on V c' = 1.50 (%SEM 13.0)
-    e_phase1_vc <- -0.215
+    cov_phase1_vc <- -0.215
     label("Proportional shift in Vc for phase 1 noninfected subjects (fraction)") # Table 3, 'Proportional shift with Phase on V c' = -0.215 (%SEM 42.0)
-    e_phase1_vp <- 1.28
+    cov_phase1_vp <- 1.28
     label("Proportional shift in Vp for phase 1 noninfected subjects (fraction)") # Table 3, 'Proportional shift with Phase on V p' = 1.28 (%SEM 22.3)
 
     # IIV. Table 3 reports %CV; omega^2 = log(CV^2 + 1). The final model
@@ -198,11 +198,11 @@ Trang_2021_vaborbactam <- function() {
 
     # 2. Individual PK parameters. Phase and height scale total CL; the
     #    renal fraction is carried unchanged into the urine arm.
-    cl <- (cl_nonrenal + cl_renal) * (1 + e_phase1_cl * phase1) *
-      (HT / 168)^e_ht_cl * exp(etalcl)
-    vc <- exp(lvc + etalvc) * (1 + e_phase1_vc * phase1) * (BSA / 1.88)^e_bsa_vc
+    cl <- (cl_nonrenal + cl_renal) * (1 + cov_phase1_cl * phase1) *
+      (HT / 168)^cov_ht_cl * exp(etalcl)
+    vc <- exp(lvc + etalvc) * (1 + cov_phase1_vc * phase1) * (BSA / 1.88)^cov_bsa_vc
     q <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp) * (1 + e_phase1_vp * phase1)
+    vp <- exp(lvp + etalvp) * (1 + cov_phase1_vp * phase1)
 
     # 3. Micro-constants.
     kel <- cl / vc

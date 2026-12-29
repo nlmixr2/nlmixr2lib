@@ -106,8 +106,8 @@ Grafeneder_2024_clopidogrel <- function() {
     lcl <- log(18100)
     label("Total clopidogrel metabolic clearance out of the liver compartment in healthy volunteers (L/h)") # Grafeneder 2024 Table S1: CLCLO,HV = 18,100 L/h (%RSE 17.6); this is the parent's only elimination pathway
 
-    e_hemodial_cl <- -0.827
-    label("Relative difference in total clopidogrel clearance for hemodialysis patients; CLCLO = CLCLO_HV * (1 + e_hemodial_cl * RRT_HEMODIAL_STATUS) (unitless)") # Grafeneder 2024 Table S1: COV_CLCLO,HD = -0.827 (%RSE 5.3); footnote 'CLCLO = CLCLO,HV * (1 + COV_CLCLO,HD * HD)'
+    cov_hemodial_cl <- -0.827
+    label("Relative difference in total clopidogrel clearance for hemodialysis patients; CLCLO = CLCLO_HV * (1 + cov_hemodial_cl * RRT_HEMODIAL_STATUS) (unitless)") # Grafeneder 2024 Table S1: COV_CLCLO,HD = -0.827 (%RSE 5.3); footnote 'CLCLO = CLCLO,HV * (1 + COV_CLCLO,HD * HD)'
 
     lvc <- log(1930)
     label("Clopidogrel central volume; the hepatic volume VH is set equal to it (L)") # Grafeneder 2024 Table S1: VC,CLO = VH,CLO = 1,930 L (%RSE 19.7); Supplement Methods: 'The volume of the hepatic compartment was set to be the same as the central volume'
@@ -185,7 +185,7 @@ Grafeneder_2024_clopidogrel <- function() {
     vc <- exp(lvc + etalvc)
     vh <- vc
     vp <- exp(lvp)
-    cl <- exp(lcl + etalcl) * (1 + e_hemodial_cl * RRT_HEMODIAL_STATUS)
+    cl <- exp(lcl + etalcl) * (1 + cov_hemodial_cl * RRT_HEMODIAL_STATUS)
     q_liver <- exp(lq_liver)
     q <- exp(lq)
 

@@ -189,21 +189,20 @@ Johnson_2011_olanzapine_rat <- function() {
     # ----- Residual error -----
     # Methods, Modeling Tools:
     #   ln(Yobs) = ln(Ypred) + eps  for plasma + brain olanzapine
-    #     (log-additive error; here mapped to nlmixr2 prop(propSd) which is
-    #     the small-CV approximation of the log-normal error structure
-    #     -- the encoded SD equals the log-additive sigma published)
+    #     (additive on log-transformed data; called "proportional" in the
+    #     paper's text and tables)
     #   Yobs    = Ypred + eps        for D2RO (additive on the 0-1 D2RO scale)
-    # Plasma propSd = 0.141 matches Table III "Proportional error 0.141".
-    # Brain  propSd_Cbrain = 0.479 matches Table V "Proportional error (BC)
+    # Plasma expSd = 0.141 matches Table III "Proportional error 0.141".
+    # Brain  expSd_Cbrain = 0.479 matches Table V "Proportional error (BC)
     #   0.479"; sqrt-of-variance is NOT taken because the published value
     #   already matches the Discussion narrative "high residual variability
     #   (48%) for the brain concentrations".
     # D2RO addSd_D2RO = 0.136 matches Table V "Additive Error (D2RO) 0.136".
-    propSd        <- 0.141
-    label("Plasma olanzapine proportional residual SD; log-additive (fraction)")  # Table III: 0.141 (RSE 7%)
+    expSd <- 0.141
+    label("Residual SD on the log scale, plasma olanzapine (unitless)")  # Table III: 0.141 (RSE 7%)
 
-    propSd_Cbrain <- 0.479
-    label("Brain olanzapine proportional residual SD; log-additive (fraction)")   # Table V:  0.479 (RSE 6%); Discussion confirms 48% residual variability
+    expSd_Cbrain <- 0.479
+    label("Residual SD on the log scale, brain olanzapine (unitless)")   # Table V:  0.479 (RSE 6%); Discussion confirms 48% residual variability
 
     addSd_D2RO    <- 0.136
     label("D2 receptor occupancy additive residual SD; 0-1 scale (fraction)")     # Table V:  0.136 (RSE 5%)
@@ -282,8 +281,8 @@ Johnson_2011_olanzapine_rat <- function() {
     Cbrain <- Cbev      # brain (extravascular) olanzapine (mg/L)
     D2RO   <- effect    # fractional D2 receptor occupancy (0-1)
 
-    Cc     ~ prop(propSd)
-    Cbrain ~ prop(propSd_Cbrain)
+    Cc     ~ lnorm(expSd)
+    Cbrain ~ lnorm(expSd_Cbrain)
     D2RO   ~ add(addSd_D2RO)
   })
 }

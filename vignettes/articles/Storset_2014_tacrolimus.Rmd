@@ -72,10 +72,10 @@ below collects them in one place.
 | `lvc` (V1p/F at FFM 60 kg) | 6290 L | Table 2 footnote (original model equation) |
 | `lq` (Qp/F at FFM 60 kg)   | 1200 L/h | Table 2 footnote (original model equation) |
 | `lvp` (V2p/F at FFM 60 kg) | 32100 L | Table 2 footnote (original model equation) |
-| `e_ffm_cl` (allometric on CL/F, Q/F) | 0.75 fixed | Methods Equation 2 (theory-based 3/4) |
-| `e_ffm_vc` (allometric on V1/F, V2/F) | 1.00 fixed | Methods Equation 2 (theory-based 1) |
-| `e_cyp3a5_exp_cl` (CL effect) | log(1.30) | Table 2 (CYP3A5 expresser CL factor 1.30; 95% CI 1.13, 1.46) |
-| `e_cyp3a5_exp_fdepot` (F effect) | log(0.82) | Table 2 (CYP3A5 expresser F factor 0.82; 95% CI 0.71, 0.98) |
+| `cov_ffm_cl` (allometric on CL/F, Q/F) | 0.75 fixed | Methods Equation 2 (theory-based 3/4) |
+| `cov_ffm_vc` (allometric on V1/F, V2/F) | 1.00 fixed | Methods Equation 2 (theory-based 1) |
+| `cov_cyp3a5_exp_cl` (CL effect) | log(1.30) | Table 2 (CYP3A5 expresser CL factor 1.30; 95% CI 1.13, 1.46) |
+| `cov_cyp3a5_exp_fdepot` (F effect) | log(0.82) | Table 2 (CYP3A5 expresser F factor 0.82; 95% CI 0.71, 0.98) |
 | `lfday1` (day-1 F factor) | log(2.68) | Table 2 (Fday1 factor 2.68; 95% CI 2.28, 3.09) |
 | `pred_max` (Emax fractional reduction in F) | 0.67 | Table 2 (Predmax = -67%; 95% CI -41%, -89%) |
 | `pred_50` (prednisolone half-max dose) | 35 mg/day | Table 2 (Pred50; 95% CI 7, 50) |
