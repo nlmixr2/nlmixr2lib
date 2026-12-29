@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ji 2023 sugammadex ([doi:10.1111/cts.13429](https://doi.org/10.1111/cts.13429)) -- Korean children reversing rocuronium-induced intense neuromuscular blockade.
+- Add Salvaris 2022 busulfan ([doi:10.31547/bct-2021-019](https://doi.org/10.31547/bct-2021-019)) -- adults undergoing allogeneic hematopoietic stem cell transplantation with Bu/Cy conditioning.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
