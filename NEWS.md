@@ -2,7 +2,7 @@
 
 # development version
 
-- Add van Dyk 2025 ritonavir-boosted atazanavir pediatric population PK model (PAGE 33 Abstr 11722 and poster, <https://www.page-meeting.org/?abstract=11722>) -- interim fat-free-mass-scaled CHAPAS-4 and VirTUAL model (`vanDyk_2025_atazanavir`) with rifampicin simulation assumptions.
+- Add van Lieshout 2025 vancomycin and GW296115X host-directed therapy intracellular *Staphylococcus aureus* pharmacodynamic model ([PAGE 33 (2025) Abstr 11723](https://www.page-meeting.org/?abstract=11723)) -- in vitro HeLa cells infected with luminescent MRSA USA300 LAC JE2 across an 8x8 static concentration checkerboard (`vanLieshout_2025_vancomycin_gw296115x_invitro`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -16508,6 +16508,8 @@ navbar:
         href: articles/Downes_2023_vancomycin.html
       - text: "Vancomycin goti (Tong 2026)"
         href: articles/Tong_2026_vancomycin.html
+      - text: "Vancomycin gw296115x invitro (vanLieshout 2025)"
+        href: articles/vanLieshout_2025_vancomycin_gw296115x_invitro.html
       - text: "Vancomycin hoek (Downes 2023)"
         href: articles/Downes_2023_vancomycin.html
       - text: "Vancomycin hughes (Tong 2026)"
@@ -22954,6 +22956,7 @@ articles:
   - articles/vanHasselt_2015_eribulin
   - articles/vanHoogdalem_2020_busulfan
   - articles/vanIersel_2018_posaconazole
+  - articles/vanLieshout_2025_vancomycin_gw296115x_invitro
   - articles/vanLieshout_2026_bedaquiline
   - articles/vanMaanen_2025_amyloid
   - articles/vanMoort_2021_factorviii
