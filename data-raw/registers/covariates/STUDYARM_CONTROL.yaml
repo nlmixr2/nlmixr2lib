@@ -1,0 +1,25 @@
+names:
+- STUDYARM_CONTROL
+type: binary
+scope: general
+units: (binary)
+description: 1 = record from the within-trial control arm (patients with normal kidney
+  function undergoing elective surgery), 0 = any other arm of the same trial. Per-subject
+  (study-fixed) mutually-exclusive indicator of the trial arm a subject belongs to,
+  used to key an arm-specific typical parameter value in a single joint fit.
+reference_category: 0 (the other arms of the same trial).
+example_models: Jun_2021_propofol.R
+notes: 'Founding member of the `STUDYARM_<arm>` covariate family (operator ruling 2026-12-29):
+  a within-trial ARM indicator, deliberately parallel to the `STUDY_<id>` family but
+  distinct in meaning. `STUDY_<id>` names a distinct study or trial pooled into one
+  analysis (e.g. `STUDY_0059`, a Theravance protocol in `Lo_2021_revefenacin.R`); `STUDYARM_<arm>`
+  names one arm WITHIN a single trial, so a parameter can be estimated separately per
+  arm (a stratum-suffixed typical value such as `lec50_control`) without implying the
+  arms are separate studies. Distinct from the `TRT_<drug>` family, which flags that
+  a particular drug was given: an arm here is a patient group plus a procedure (normal
+  kidney function vs end-stage kidney disease, with or without a cervical epidural block),
+  not a drug. Mutually exclusive with the other `STUDYARM_` indicators of the same trial;
+  exactly one is 1 per subject. The lower-cased remainder `control` is the stratum level
+  that keys arm-specific parameters.'
+gloss: canonical within-trial control-arm (normal kidney function) indicator
+section: Formulation / assay / study
