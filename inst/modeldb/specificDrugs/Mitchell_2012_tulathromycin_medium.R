@@ -1,4 +1,4 @@
-Mitchell_2012_danofloxacin_medium <- function() {
+Mitchell_2012_tulathromycin_medium <- function() {
   description <- paste0(
     "In vitro (Mycoplasma mycoides subsp. mycoides Small Colony strain B237, artificial medium). ",
     "Static-concentration time-kill sigmoid Emax PK/PD-index model for the antimycoplasmal effect of ",
@@ -11,8 +11,8 @@ Mitchell_2012_danofloxacin_medium <- function() {
     "covariate AUC_TULA (24 h times the static concentration), divided by mic. The output log_cfu ",
     "is the 24 h count, log10 of the 1e7 CFU/mL starting titre plus E. No variance components were ",
     "estimated; addSd is fixed at 0 for typical-value simulation. Sibling models from the same paper: ",
-    "Mitchell_2012_danofloxacin_serum, Mitchell_2012_oxytetracycline_medium, ",
-    "Mitchell_2012_oxytetracycline_serum, Mitchell_2012_danofloxacin_medium, Mitchell_2012_danofloxacin_serum."
+    "Mitchell_2012_danofloxacin_medium, Mitchell_2012_danofloxacin_serum, ",
+    "Mitchell_2012_oxytetracycline_medium, Mitchell_2012_oxytetracycline_serum, Mitchell_2012_tulathromycin_serum."
   )
   reference <- paste(
     "Mitchell JD, McKellar QA, McKeever DJ. (2012).",
