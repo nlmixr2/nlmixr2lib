@@ -1,0 +1,24 @@
+names:
+- v_uptake
+role: 'Cellular drug uptake velocity observed in an in-vitro transporter uptake
+  concentration-response assay (for example pmol/min per 10^6 cells or pmol/min
+  per mg protein), typically modelled as the sum of a saturable Michaelis-Menten
+  carrier-mediated component and a linear non-saturable passive-diffusion component:
+  `v_uptake = vmax * S / (km + S) + cl_passive_diffusion * S`.'
+source_aliases:
+- alias: v
+  note: '`v` -- Bauer 2018 Supplementary Methods Eq. 1 ("uptake velocity of erlotinib
+    (pmol/min/10^6 cells)") and Figure 5c y-axis label.'
+  from: bullet
+example_models:
+- Bauer_2018_erlotinib_oatp2b1_invitro.R
+notes: 'Registered 2026-12-29 as an in-vitro assay output observation name alongside
+  `papp_ba` / `papp_ab` and `vbl_accum` so single-output static velocity models pass
+  `checkModelConventions()` without an unregistered-observation warning. Models
+  observing `v_uptake` describe a concentration-velocity curve from a cell-culture
+  uptake experiment (typically vector-control subtracted to isolate transporter-specific
+  uptake) rather than an in-vivo plasma concentration (`Cc`), and therefore carry no
+  inter-individual variability and typically fix residual error to zero when the
+  source reports only nonlinear-regression parameter standard errors.'
+gloss: canonical in-vitro cellular uptake velocity output
+section: Standard clinical PD-output biomarkers
