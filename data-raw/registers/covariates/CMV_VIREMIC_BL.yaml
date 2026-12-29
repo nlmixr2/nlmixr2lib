@@ -1,0 +1,28 @@
+names:
+- CMV_VIREMIC_BL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = cytomegalovirus viraemia was detectable (CMV viral load above the
+  assay detection limit) at the time of transplant / start of the modelled viraemic
+  episode, 0 = undetectable at that time. A detectable/undetectable dichotomy, not
+  a magnitude; it marks whether CMV was already replicating at baseline.
+reference_category: 0 (undetectable CMV viral load at transplant / episode start).
+example_models:
+- Duke_2021_cmv_dynamics.R
+notes: 'Founding use: Duke 2021 (PMC8618844) VE viral-dynamics model, where the covariate
+  shifts log(V0), the viral-load initial condition, so that the V0 population distribution
+  is bimodal (viraemic vs not viraemic at baseline). The sample is drawn at transplant
+  / episode start, before the modelled exposure, which is why the `_BL` (pre-exposure
+  baseline) suffix is used. **Distinct from `CMVDNA_HIGH`**: this column is a detectable-vs-undetectable
+  dichotomy (above vs below the assay detection limit), whereas `CMVDNA_HIGH` is a
+  high-vs-low/very-low threshold (>= 9100 IU/mL) on an already-detectable baseline
+  CMV DNA load -- different cut-points on the same kind of assay, so the two must not
+  be pooled. Also distinct from `DIS_CMV` (the disease-state indicator marking a transplant
+  recipient with CMV infection, which cannot express the timing distinction) and from
+  `CMV_PROPHY_PRIOR`. CMV DNA detection limits are assay-dependent (Duke 2021: 35.7
+  IU/mL), so a downstream user applying this column to another cohort must confirm
+  the assay. Scope: specific.'
+gloss: canonical for detectable CMV viraemia at transplant / episode-start baseline
+  indicator
+section: Infectious disease

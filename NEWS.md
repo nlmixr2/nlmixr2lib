@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Duke 2021 within-host CMV infection dynamics ([doi:10.3390/v13112292](https://doi.org/10.3390/v13112292)) — untreated cytomegalovirus viraemia after allogeneic haematopoietic cell transplantation.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
