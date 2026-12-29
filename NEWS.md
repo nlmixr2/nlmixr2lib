@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Liu 2024 nirmatrelvir in vitro SARS-CoV-2 target-cell-limited viral dynamic model (`Liu_2024_nirmatrelvir_invitro`, [PAGE 32 (2024) Abstr 11227](https://www.page-meeting.org/?abstract=11227)) -- ACE2-A549 cell monolayers under static nirmatrelvir exposure.
+- Add Chasseloup 2024 (PAGE 32 Abstr 11246) joint parent-metabolite population PK model for oral bedaquiline and M2 (`Chasseloup_2024_bedaquiline`) in adult healthy volunteers and pulmonary TB patients.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -1,0 +1,689 @@
+---
+title: "Bedaquiline and M2 (Chasseloup 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bedaquiline and M2 (Chasseloup 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("Chasseloup_2024_bedaquiline")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Abstract: [PAGE 32 (2024) Abstract 11246](https://www.page-meeting.org/?abstract=11246)
+* Poster: [PAGE 32 (2024) Poster PDF (Abstract 11246)](https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/abstract_11246.pdf)
+
+# Population
+
+The model-building dataset in Chasseloup et al. (PAGE 2024, Abstract 11246 and
+accompanying poster Methods) pooled 479 adult participants across 9 clinical
+studies: 111 healthy volunteers (HVs) from 6 Phase 1 studies (multiple-dose
+studies R207910-CDE-102 and C104; single-dose studies TMC207-TiDP13-C109,
+TMC207-TiDP13-C110, TMC207-TiDP13-C111, and TMC207-TBC1003) and 368 adult
+patients with pulmonary tuberculosis from 3 Phase 2 studies (Phase 2a
+drug-susceptible TB study TMC207-TiDP13-C202 and Phase 2b multidrug-resistant
+TB [MDR-TB] studies TMC207-TiDP13-C208 and TMC207-TiDP13-C209). The dataset
+contained 5,222 bedaquiline (BDQ) and 4,717 N-desmethyl metabolite (M2) plasma
+concentrations from subjects weighing 30 to 113 kg who received oral
+bedaquiline as solution or tablet (single doses of 100, 400, and 800 mg in HVs;
+400 mg once daily [QD] for 14 days; and the MDR-TB clinical regimen of 400 mg
+QD for 2 weeks followed by 200 mg three times weekly [TIW] for 22 weeks).
+
+External validation was performed on 282 adult MDR/rifampicin-resistant TB
+patients from the STREAM Stage 2 Phase 3 trial (weight 28 to 123.4 kg; 3,087
+BDQ and 3,068 M2 concentrations). Detailed demographic tabulations (age
+distribution, sex split, race breakdown) were not included in the conference
+abstract or poster. The same metadata are stored programmatically in
+`rxode2::rxode(readModelDb("Chasseloup_2024_bedaquiline"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/Chasseloup_2024_bedaquiline.R` and collected below.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL_PAR/F`) | `log(2.62)` (2.62 L/h; 4.4% RSE) | Poster Table 1, Final BDQ-M2 PK Model; Abstract Results |
+| `lvc` (`Vc,PAR/F`) | `log(117)` (117 L; 8.0% RSE) | Poster Table 1, Final BDQ-M2 PK Model |
+| `lq` (`CLp1/F`) | `log(23.3)` (23.3 L/h; 6.8% RSE) | Poster Table 1, Final BDQ-M2 PK Model |
+| `lvp` (`Vp1/F`) | `log(124)` (124 L; 5.0% RSE) | Poster Table 1, Final BDQ-M2 PK Model |
+| `lq2` (`CLp2/F`) | `log(8.61)` (8.61 L/h; 3.8% RSE) | Poster Table 1, Final BDQ-M2 PK Model |
+| `lvp2` (`Vp2/F`) | `log(2770)` (2770 L; 5.6% RSE) | Poster Table 1, Final BDQ-M2 PK Model |
+| `lq3` (`CLp3/F`) | `log(3.35)` (3.35 L/h; 4.3% RSE) | Poster Table 1, Final BDQ-M2 PK Model |
+| `lvp3` (`Vp3/F`) | `log(7670)` (7670 L; 3.0% RSE) | Poster Table 1, Final BDQ-M2 PK Model; Abstract Results |
+| `lka` (input-to-central rate) | `fixed(log(1000))` (1000 1/h) | Poster Figure 4 footnote `*` |
+| `logitfrel` (`FR1*`) | `log(1.06)` (FR1 = 1.06; 11.9% RSE; `FR1/(1+FR1) = 0.515`) | Poster Table 1 & footnote `*` |
+| `ld1` (`D1`) | `log(2.53)` (2.53 h; 4.0% RSE) | Poster Table 1, Final BDQ-M2 PK Model |
+| `ltlag` (`ALAG1_solution`) | `log(0.48)` (0.48 h; 10.6% RSE) | Poster Table 1, Final BDQ-M2 PK Model |
+| `ltlag_tablet` (`ALAG1_tablet`) | `log(0.921)` (0.921 h; 0.5% RSE) | Poster Table 1, Final BDQ-M2 PK Model |
+| `ld2` (`D2`) | `log(2.31)` (2.31 h; 5.8% RSE) | Poster Table 1, Final BDQ-M2 PK Model |
+| `ldtlag2` (`TLAG**`) | `log(0.815)` (0.815 h; 13.7% RSE; `ALAG2 = D1 + TLAG`) | Poster Table 1 & footnote `**`; Figure 4 |
+| `lfdepot` (`F_208,209`) | `fixed(log(1))` (1 fixed) | Poster Table 1, Final BDQ-M2 PK Model |
+| `fm` (`FM_TB`) | `0.542` (6.3% RSE) | Poster Table 1, Final BDQ-M2 PK Model |
+| `lcl_m2` (`CL_MET/Fm`) | `log(4.95)` (4.95 L/h; 6.9% RSE) | Poster Table 1, Final BDQ-M2 PK Model; Abstract Results |
+| `vc_m2` (`Vc,MET/Fm`) | Equal to `vc` (`Vc,PAR/F`) | Poster Table 1 (`Fixed to Vc,PAR/F`); Figure 4 caption |
+| `lq_m2` (`CLp1,MET/Fm`) | `log(104)` (104 L/h; 15.7% RSE) | Poster Table 1, Final BDQ-M2 PK Model |
+| `lvp_m2` (`Vp1,MET/Fm`) | `log(862)` (862 L; 6.7% RSE) | Poster Table 1, Final BDQ-M2 PK Model; Abstract Results |
+| `e_race_black_cl` | `0.711` (+71.1% on `CL_PAR/F` and `CL_MET/Fm`) | Poster Table 1 & footnote a |
+| `e_dis_healthy_cl` | `0.450` (+45.0% on `CL_PAR/F` for HVs or study C202) | Poster Table 1 & footnote b |
+| `e_sexf_vc` | `-0.258` (-25.8% on `Vc,PAR/F` for females) | Poster Table 1 (`Effect_Sex,Vc,PAR/F`) |
+| `e_study_cde102_c104_fdepot` | `1.49` (relative F for studies 102 and C104) | Poster Table 1 (`F_HV-MD`) |
+| `e_study_hvsd_c202_fdepot` | `1.93` (relative F for C109, C110, C111, C202, TBC1003) | Poster Table 1 (`F_HV-SD,DS-TB`) |
+| `e_dis_healthy_fm` | `0.481` (`FM_HV = FM_TB * (1 - 0.481)`) | Poster Table 1 & footnote d |
+| `etalcl`, `etalcl_m2`, corr | 44% CV, 45.3% CV, corr 0.908 (`omega^2 = log(1 + CV^2)`) | Poster Table 1 (BSV block) |
+| `etalvc` | 71.1% CV (`log(1 + 0.711^2)`) | Poster Table 1 (`BSV_Vc,PAR/F`) |
+| `etalogitfrel` | 97% CV (`log(1 + 0.97^2)`) | Poster Table 1 (`BSV_FR1`) |
+| `etalfdepot` | 36.9% CV (`log(1 + 0.369^2)`) | Poster Table 1 (`BSV_F`) |
+| `etafm` | 27.9% CV (`log(1 + 0.279^2)`) | Poster Table 1 (`BSV_FM`) |
+| `etalq_m2` | 158% CV (`log(1 + 1.58^2)`) | Poster Table 1 (`BSV_CLp1,MET/Fm`) |
+| `propSd_Cc_hv` | `0.239` (23.9% proportional SD) | Poster Table 1 (`RUV_BDQ,HV`) |
+| `propSd_Cc_patient` | `0.288` (28.8% proportional SD) | Poster Table 1 (`RUV_BDQ,TB`) |
+| `propSd_m2` | `0.248` (24.8% proportional SD) | Poster Table 1 (`RUV_M2`) |
+| ODE system & dual zero-order inputs | 7 states (`depot`, `central`, `peripheral1..3`, `central_m2`, `peripheral1_m2`) | Poster Figure 4 schematic and caption |
+
+# Virtual cohort
+
+Original individual-level data are not publicly available. Each oral dose is
+represented by two concurrent `rate = -2` dosing records carrying the full dose
+amount: one into `cmt = "depot"` (pathway 1, bioavailability `f_bio * frel`,
+duration `D1`, lag `ALAG1`) and one into `cmt = "central"` (pathway 2,
+bioavailability `f_bio * (1 - frel)`, duration `D2`, lag `D1 + TLAG`). All
+covariates are time-fixed per subject; event tables are constructed for
+`covsInterpolation = "locf"` and solved with `addlKeepsCov = FALSE`.
+
+Three simulation scenarios are constructed (all at <= 60 subjects per arm):
+
+1. **Single-dose HVs (Figure 1)**: 100, 400, and 800 mg oral tablet in HVs
+   (`DIS_HEALTHY = 1`, `STUDY_CDE102_C104 = 0`, `STUDY_C202 = 0`, `F = 1.93`).
+2. **Multiple-dose 400 mg QD x 14 days (Figures 2 and 3)**: HVs in multiple-dose
+   study CDE-102 (`DIS_HEALTHY = 1`, `STUDY_CDE102_C104 = 1`, `F = 1.49`) versus
+   MDR-TB patients in study C208 (`DIS_HEALTHY = 0`, `STUDY_CDE102_C104 = 0`,
+   `F = 1`).
+3. **MDR-TB 24-week regimen and washout (Figure 5 and Week 24 race comparison)**:
+   400 mg QD for 2 weeks (Days 1-14) followed by 200 mg TIW (Mon/Wed/Fri) for
+   22 weeks (Weeks 3-24), with washout through Day 420, stratified by non-Black
+   versus Black race (`RACE_BLACK = 0` vs `1`).
+
+```{r cohort}
+set.seed(20241124L)
+
+make_dual_dose_cohort <- function(
+  n,
+  dose_times,
+  dose_amts,
+  obs_times,
+  treatment,
+  dis_healthy = 0L,
+  study_cde102_c104 = 0L,
+  study_c202 = 0L,
+  form_tablet = 1L,
+  race_black = NULL,
+  sexf = NULL,
+  id_offset = 0L
+) {
+  ids <- id_offset + seq_len(n)
+  if (is.null(race_black)) race_black <- stats::rbinom(n, 1L, 0.3)
+  if (is.null(sexf)) sexf <- stats::rbinom(n, 1L, 0.5)
+  if (length(race_black) == 1L) race_black <- rep(as.integer(race_black), n)
+  if (length(sexf) == 1L) sexf <- rep(as.integer(sexf), n)
+
+  subj <- tibble::tibble(
+    id = ids,
+    RACE_BLACK = as.integer(race_black),
+    SEXF = as.integer(sexf),
+    FORM_TABLET = as.integer(form_tablet),
+    DIS_HEALTHY = as.integer(dis_healthy),
+    STUDY_CDE102_C104 = as.integer(study_cde102_c104),
+    STUDY_C202 = as.integer(study_c202),
+    treatment = treatment
+  )
+
+  dose_grid <- tibble::tibble(time = dose_times, amt = dose_amts)
+  d_depot <- tidyr::crossing(subj, dose_grid) |>
+    dplyr::mutate(evid = 1L, cmt = "depot", rate = -2, dvid = NA_integer_)
+  d_central <- tidyr::crossing(subj, dose_grid) |>
+    dplyr::mutate(evid = 1L, cmt = "central", rate = -2, dvid = NA_integer_)
+
+  obs <- tidyr::crossing(subj, tibble::tibble(time = obs_times)) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central", rate = 0, dvid = 1L)
+
+  dplyr::bind_rows(d_depot, d_central, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid), cmt)
+}
+
+# 1. Single-dose HVs (100, 400, 800 mg; 0 to 28 days = 672 h)
+obs_sd <- sort(unique(c(
+  0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 7, 8, 10, 12, 16, 20, 24,
+  36, 48, 72, 96, 120, 168, 240, 336, 504, 672
+)))
+ev_sd <- dplyr::bind_rows(
+  make_dual_dose_cohort(40L, 0, 100, obs_sd, "100 mg SD (HV)", dis_healthy = 1L, id_offset = 0L),
+  make_dual_dose_cohort(40L, 0, 400, obs_sd, "400 mg SD (HV)", dis_healthy = 1L, id_offset = 40L),
+  make_dual_dose_cohort(40L, 0, 800, obs_sd, "800 mg SD (HV)", dis_healthy = 1L, id_offset = 80L)
+)
+stopifnot(!anyDuplicated(ev_sd[, c("id", "time", "evid", "cmt")]))
+
+# 2. Multiple-dose 400 mg QD x 14 days (HVs study CDE-102 vs MDR-TB study C208)
+d_times_14 <- seq(0, 13 * 24, by = 24)
+d_amts_14 <- rep(400, length(d_times_14))
+obs_md14 <- sort(unique(c(
+  seq(0, 24, by = 1),
+  seq(312, 336, by = 1),
+  seq(348, 480, by = 12)
+)))
+ev_md14 <- dplyr::bind_rows(
+  make_dual_dose_cohort(
+    50L, d_times_14, d_amts_14, obs_md14, "HV (400 mg QD)",
+    dis_healthy = 1L, study_cde102_c104 = 1L, id_offset = 200L
+  ),
+  make_dual_dose_cohort(
+    50L, d_times_14, d_amts_14, obs_md14, "MDR-TB (400 mg QD)",
+    dis_healthy = 0L, study_cde102_c104 = 0L, id_offset = 250L
+  )
+)
+stopifnot(!anyDuplicated(ev_md14[, c("id", "time", "evid", "cmt")]))
+
+# 3. MDR-TB 24-week clinical regimen + washout to Day 420
+t_load <- seq(0, 13 * 24, by = 24)
+t_maint <- unlist(lapply(2:23, function(w) w * 168 + c(0, 48, 96)))
+d_times_tb <- c(t_load, t_maint)
+d_amts_tb <- c(rep(400, length(t_load)), rep(200, length(t_maint)))
+# Observation grid covering Day 1-420 for VPC + dense Week 24 (h 3864-4032) for AUC0-168
+obs_tb <- sort(unique(c(
+  0, 24, 72, 144, 240, 312, 318, 336,
+  seq(24 * 21, 24 * 154, by = 24 * 7),
+  seq(23 * 168, 24 * 168, by = 2),
+  seq(24 * 175, 24 * 420, by = 24 * 14)
+)))
+ev_tb <- dplyr::bind_rows(
+  make_dual_dose_cohort(
+    50L, d_times_tb, d_amts_tb, obs_tb, "MDR-TB non-Black",
+    dis_healthy = 0L, race_black = 0L, sexf = 0L, id_offset = 400L
+  ),
+  make_dual_dose_cohort(
+    50L, d_times_tb, d_amts_tb, obs_tb, "MDR-TB Black",
+    dis_healthy = 0L, race_black = 1L, sexf = 0L, id_offset = 450L
+  )
+)
+stopifnot(!anyDuplicated(ev_tb[, c("id", "time", "evid", "cmt")]))
+```
+
+# Simulation
+
+Both typical-value (`rxode2::zeroRe(mod)`) and stochastic (with full BSV block
+and diagonal etas) simulations are executed across the three cohorts.
+
+```{r simulate}
+mod_typ <- rxode2::zeroRe(mod)
+
+# Deterministic (typical-value) simulations for exact mechanistic checks
+ev_sd_typ <- dplyr::bind_rows(
+  make_dual_dose_cohort(1L, 0, 100, obs_sd, "100 mg SD (HV)", dis_healthy = 1L, race_black = 0L, sexf = 0L, id_offset = 1000L),
+  make_dual_dose_cohort(1L, 0, 400, obs_sd, "400 mg SD (HV)", dis_healthy = 1L, race_black = 0L, sexf = 0L, id_offset = 1001L),
+  make_dual_dose_cohort(1L, 0, 800, obs_sd, "800 mg SD (HV)", dis_healthy = 1L, race_black = 0L, sexf = 0L, id_offset = 1002L)
+)
+sim_sd_typ <- rxode2::rxSolve(
+  mod_typ, events = ev_sd_typ, keep = c("treatment"),
+  addlKeepsCov = FALSE, covsInterpolation = "locf",
+  maxsteps = 1e6, returnType = "data.frame"
+)
+
+ev_md14_typ <- dplyr::bind_rows(
+  make_dual_dose_cohort(
+    1L, d_times_14, d_amts_14, obs_md14, "HV (400 mg QD)",
+    dis_healthy = 1L, study_cde102_c104 = 1L, race_black = 0L, sexf = 0L, id_offset = 1100L
+  ),
+  make_dual_dose_cohort(
+    1L, d_times_14, d_amts_14, obs_md14, "MDR-TB (400 mg QD)",
+    dis_healthy = 0L, study_cde102_c104 = 0L, race_black = 0L, sexf = 0L, id_offset = 1101L
+  )
+)
+sim_md14_typ <- rxode2::rxSolve(
+  mod_typ, events = ev_md14_typ, keep = c("treatment"),
+  addlKeepsCov = FALSE, covsInterpolation = "locf",
+  maxsteps = 1e6, returnType = "data.frame"
+)
+
+ev_tb_typ <- dplyr::bind_rows(
+  make_dual_dose_cohort(
+    1L, d_times_tb, d_amts_tb, obs_tb, "MDR-TB non-Black",
+    dis_healthy = 0L, race_black = 0L, sexf = 0L, id_offset = 1200L
+  ),
+  make_dual_dose_cohort(
+    1L, d_times_tb, d_amts_tb, obs_tb, "MDR-TB Black",
+    dis_healthy = 0L, race_black = 1L, sexf = 0L, id_offset = 1201L
+  )
+)
+sim_tb_typ <- rxode2::rxSolve(
+  mod_typ, events = ev_tb_typ, keep = c("treatment", "RACE_BLACK"),
+  addlKeepsCov = FALSE, covsInterpolation = "locf",
+  maxsteps = 1e6, returnType = "data.frame"
+)
+
+# Stochastic VPC simulations
+sim_sd <- rxode2::rxSolve(
+  mod, events = ev_sd, keep = c("treatment"),
+  addlKeepsCov = FALSE, covsInterpolation = "locf",
+  maxsteps = 1e6, returnType = "data.frame"
+)
+sim_md14 <- rxode2::rxSolve(
+  mod, events = ev_md14, keep = c("treatment"),
+  addlKeepsCov = FALSE, covsInterpolation = "locf",
+  maxsteps = 1e6, returnType = "data.frame"
+)
+sim_tb <- rxode2::rxSolve(
+  mod, events = ev_tb, keep = c("treatment", "RACE_BLACK"),
+  addlKeepsCov = FALSE, covsInterpolation = "locf",
+  maxsteps = 1e6, returnType = "data.frame"
+)
+
+for (df_chk in list(sim_sd_typ, sim_md14_typ, sim_tb_typ, sim_sd, sim_md14, sim_tb)) {
+  stopifnot(
+    !anyNA(df_chk$Cc),
+    !anyNA(df_chk$Cc_m2),
+    all(df_chk$Cc >= -1e-6 * max(df_chk$Cc)),
+    all(df_chk$Cc_m2 >= -1e-6 * max(df_chk$Cc_m2))
+  )
+}
+```
+
+# Replicate published figures
+
+## Figure 1: Dose-normalized single-dose profiles in healthy volunteers
+
+```{r figure-1}
+# Replicates Figure 1 of Chasseloup 2024: Dose-normalized BDQ and M2 profiles
+# after single oral doses of 100, 400, and 800 mg in HVs.
+dose_map <- c("100 mg SD (HV)" = 100, "400 mg SD (HV)" = 400, "800 mg SD (HV)" = 800)
+
+fig1_df <- sim_sd_typ |>
+  dplyr::mutate(
+    dose_mg = unname(dose_map[as.character(treatment)]),
+    day = time / 24,
+    BDQ = Cc / dose_mg,
+    M2 = Cc_m2 / dose_mg
+  ) |>
+  dplyr::filter(time > 0) |>
+  tidyr::pivot_longer(cols = c("BDQ", "M2"), names_to = "analyte", values_to = "dn_conc")
+
+ggplot(fig1_df, aes(x = day, y = dn_conc, colour = treatment, linetype = analyte)) +
+  geom_line(linewidth = 0.8) +
+  scale_x_log10(breaks = c(0.1, 1, 10)) +
+  scale_y_log10() +
+  scale_linetype_manual(values = c(BDQ = "dashed", M2 = "solid")) +
+  labs(
+    x = "Time Since Last Dose (days, log scale)",
+    y = "Dose-Normalized Concentration (ng/mL/mg)",
+    colour = "Dose group",
+    linetype = "Analyte",
+    title = "Figure 1B replication: Dose-normalized BDQ and M2 in HVs (single dose)",
+    caption = "Replicates Figure 1B of Chasseloup 2024 (typical-value curves overlap exactly across 100, 400, and 800 mg; M2 peak ~100-fold lower than BDQ)."
+  ) +
+  theme_bw()
+```
+
+## Figures 2 and 3: Multiple-dose 400 mg QD (Dose 1 vs Dose 14, and HV vs MDR-TB)
+
+```{r figure-2-3}
+# Replicates Figure 2 (Dose 1 vs Dose 14 in HVs) and Figure 3 (Day 14 HV vs MDR-TB)
+fig2_df <- sim_md14_typ |>
+  dplyr::filter(treatment == "HV (400 mg QD)") |>
+  dplyr::mutate(
+    period = dplyr::case_when(
+      time <= 24 ~ "Dose 1",
+      time >= 312 ~ "Dose 14",
+      TRUE ~ NA_character_
+    ),
+    tad_days = dplyr::if_else(period == "Dose 1", time / 24, (time - 312) / 24)
+  ) |>
+  dplyr::filter(!is.na(period), tad_days > 0 | period == "Dose 14") |>
+  tidyr::pivot_longer(cols = c("Cc", "Cc_m2"), names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(analyte = dplyr::if_else(analyte == "Cc", "BDQ", "M2"))
+
+ggplot(fig2_df, aes(x = tad_days, y = pmax(conc, 0.1), colour = period, linetype = analyte)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10(limits = c(1, 10000)) +
+  scale_linetype_manual(values = c(BDQ = "dashed", M2 = "solid")) +
+  labs(
+    x = "Time Since Last Dose (days)",
+    y = "Concentration (ng/mL)",
+    colour = "Occasion",
+    linetype = "Analyte",
+    title = "Figure 2 replication: BDQ and M2 on Dose 1 vs Dose 14 (HVs, 400 mg QD)",
+    caption = "Replicates Figure 2 of Chasseloup 2024 (flat M2 profile with ~14-fold accumulation vs ~2-fold BDQ accumulation)."
+  ) +
+  theme_bw()
+
+fig3_df <- sim_md14 |>
+  dplyr::filter(time >= 312, time <= 336) |>
+  dplyr::mutate(tad_h = time - 312) |>
+  tidyr::pivot_longer(cols = c("Cc", "Cc_m2"), names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(analyte = dplyr::if_else(analyte == "Cc", "BDQ", "M2")) |>
+  dplyr::group_by(treatment, analyte, tad_h) |>
+  dplyr::summarise(
+    Q50 = stats::median(conc),
+    .groups = "drop"
+  )
+
+ggplot(fig3_df, aes(x = tad_h, y = Q50, colour = treatment, linetype = analyte)) +
+  geom_line(linewidth = 0.9) +
+  scale_x_continuous(breaks = c(0, 6, 12, 18, 24)) +
+  scale_linetype_manual(values = c(BDQ = "dashed", M2 = "solid")) +
+  labs(
+    x = "Time Since Last Dose (h)",
+    y = "Simulated Median Concentration (ng/mL)",
+    colour = "Population",
+    linetype = "Analyte",
+    title = "Figure 3B replication: Day 14 BDQ and M2 by population (400 mg QD)",
+    caption = "Replicates Figure 3B of Chasseloup 2024 (higher BDQ in HVs than MDR-TB; comparable flat M2 profiles)."
+  ) +
+  theme_bw()
+```
+
+## Figure 5: Simulated VPC in patients with MDR-TB over 420 days
+
+```{r figure-5}
+# Replicates Figure 5 of Chasseloup 2024: BDQ and M2 concentration-time VPC
+# over 24 weeks of dosing (400 mg QD x 2 wk, then 200 mg TIW x 22 wk) and washout.
+fig5_df <- sim_tb |>
+  dplyr::filter(treatment == "MDR-TB non-Black", time >= 24) |>
+  dplyr::mutate(day = time / 24) |>
+  tidyr::pivot_longer(cols = c("Cc", "Cc_m2"), names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(analyte = dplyr::if_else(analyte == "Cc", "A: Bedaquiline", "B: M2")) |>
+  dplyr::group_by(analyte, day) |>
+  dplyr::summarise(
+    Q10 = stats::quantile(conc, 0.10),
+    Q50 = stats::quantile(conc, 0.50),
+    Q90 = stats::quantile(conc, 0.90),
+    .groups = "drop"
+  )
+
+ggplot(fig5_df, aes(x = day, y = Q50)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.25, fill = "firebrick") +
+  geom_line(colour = "firebrick", linewidth = 0.8) +
+  facet_wrap(~analyte, scales = "free_y") +
+  scale_x_log10(breaks = c(10, 30, 100, 300)) +
+  scale_y_log10() +
+  labs(
+    x = "Time Since First Dose (days, log scale)",
+    y = "Simulated Concentration (ng/mL)",
+    title = "Figure 5 replication: Simulated median and 10th-90th percentiles in MDR-TB",
+    caption = "Replicates Figure 5 of Chasseloup 2024 (400 mg QD x 14 days then 200 mg TIW to Day 168, followed by washout)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+PKNCA is used to compute noncompartmental metrics for both bedaquiline (`Cc`)
+and M2 (`Cc_m2`) across three validation benchmarks reported in the abstract
+and poster:
+
+1. **Single-dose HV exposure (100, 400, 800 mg)**: verifies exact dose
+   proportionality and the ~100-fold lower M2 peak relative to BDQ.
+2. **Multiple-dose accumulation (400 mg QD, Dose 1 vs Dose 14 in HVs)**:
+   verifies the poster's reported 2-fold BDQ and 14-fold M2 accumulation.
+3. **Week 24 `AUC0-168` by Black race in MDR-TB patients**: verifies the
+   abstract's reported 31% lower BDQ and M2 `AUC0-168` at Week 24 in Black
+   versus non-Black participants.
+
+```{r pknca}
+# Helper: run PKNCA for a given analyte column and intervals, ensuring time=0
+# rows exist and using only one dose record per administration (cmt == "depot")
+# so dual-pathway dosing does not double-count the administered dose.
+run_pknca <- function(sim_df, ev_df, conc_col, intervals) {
+  conc_df <- sim_df |>
+    dplyr::transmute(id = id, time = time, Cc = pmax(.data[[conc_col]], 0), treatment = treatment) |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup()
+
+  conc_df <- dplyr::bind_rows(
+    conc_df,
+    conc_df |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1L, cmt == "depot") |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_df, Cc ~ time | treatment + id,
+    concu = "ng/mL", timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df, amt ~ time | treatment + id,
+    doseu = "mg"
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+# 1. Single-dose HV (typical-value and stochastic)
+iv_sd <- data.frame(start = 0, end = 672, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_sd_bdq <- run_pknca(sim_sd_typ, ev_sd_typ, "Cc", iv_sd)
+nca_sd_m2  <- run_pknca(sim_sd_typ, ev_sd_typ, "Cc_m2", iv_sd)
+
+sd_tbl <- dplyr::bind_rows(
+  as.data.frame(nca_sd_bdq$result) |> dplyr::mutate(analyte = "BDQ"),
+  as.data.frame(nca_sd_m2$result)  |> dplyr::mutate(analyte = "M2")
+) |>
+  dplyr::select(analyte, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    dose_mg = unname(dose_map[as.character(treatment)]),
+    cmax_per_mg = cmax / dose_mg
+  ) |>
+  dplyr::select(analyte, treatment, cmax, cmax_per_mg, tmax, auclast)
+
+sd_tbl |>
+  dplyr::rename(
+    "Analyte" = analyte,
+    "Regimen" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Cmax/Dose (ng/mL/mg)" = cmax_per_mg,
+    "Tmax (h)" = tmax,
+    "AUC0-672 (ng*h/mL)" = auclast
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical-value single-dose NCA in HVs (0-672 h) via PKNCA.")
+
+# Verify exact dose proportionality across 100, 400, 800 mg
+bdq_cmax_norm <- sd_tbl$cmax_per_mg[sd_tbl$analyte == "BDQ"]
+stopifnot(max(abs(bdq_cmax_norm / bdq_cmax_norm[1] - 1)) < 1e-4)
+
+# 2. Multiple-dose 400 mg QD accumulation in HVs (Dose 1 [0, 24] vs Dose 14 [312, 336])
+iv_acc <- data.frame(
+  start = c(0, 312),
+  end = c(24, 336),
+  cmax = TRUE,
+  auclast = TRUE
+)
+nca_acc_bdq <- run_pknca(sim_md14_typ, ev_md14_typ, "Cc", iv_acc)
+nca_acc_m2  <- run_pknca(sim_md14_typ, ev_md14_typ, "Cc_m2", iv_acc)
+
+acc_tbl <- dplyr::bind_rows(
+  as.data.frame(nca_acc_bdq$result) |> dplyr::mutate(analyte = "BDQ"),
+  as.data.frame(nca_acc_m2$result)  |> dplyr::mutate(analyte = "M2")
+) |>
+  dplyr::filter(treatment == "HV (400 mg QD)", PPTESTCD == "auclast") |>
+  dplyr::mutate(day = dplyr::if_else(start == 0, "Day1_AUC24", "Day14_AUC24")) |>
+  dplyr::select(analyte, day, PPORRES) |>
+  tidyr::pivot_wider(names_from = day, values_from = PPORRES) |>
+  dplyr::mutate(accum_ratio = Day14_AUC24 / Day1_AUC24)
+
+# 3. Week 24 AUC0-168 (h 3864 to 4032) by Black race in MDR-TB patients
+iv_wk24 <- data.frame(start = 23 * 168, end = 24 * 168, cmax = TRUE, auclast = TRUE)
+nca_wk24_bdq <- run_pknca(sim_tb_typ, ev_tb_typ, "Cc", iv_wk24)
+nca_wk24_m2  <- run_pknca(sim_tb_typ, ev_tb_typ, "Cc_m2", iv_wk24)
+
+wk24_tbl <- dplyr::bind_rows(
+  as.data.frame(nca_wk24_bdq$result) |> dplyr::mutate(analyte = "BDQ"),
+  as.data.frame(nca_wk24_m2$result)  |> dplyr::mutate(analyte = "M2")
+) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(analyte, treatment, PPORRES) |>
+  tidyr::pivot_wider(names_from = treatment, values_from = PPORRES) |>
+  dplyr::mutate(pct_lower_black = 100 * (1 - `MDR-TB Black` / `MDR-TB non-Black`))
+
+# Deterministic verification against published poster / abstract benchmarks:
+# Poster reports 2-fold BDQ and 14-fold M2 accumulation at Day 14 (400 mg QD);
+# Abstract reports 31% lower BDQ and M2 AUC0-168 at Week 24 in Black patients.
+bdq_accum <- acc_tbl$accum_ratio[acc_tbl$analyte == "BDQ"]
+m2_accum  <- acc_tbl$accum_ratio[acc_tbl$analyte == "M2"]
+bdq_black_drop <- wk24_tbl$pct_lower_black[wk24_tbl$analyte == "BDQ"]
+m2_black_drop  <- wk24_tbl$pct_lower_black[wk24_tbl$analyte == "M2"]
+stopifnot(
+  abs(bdq_accum - 2.0) < 0.25,
+  abs(m2_accum - 14.0) < 1.5,
+  abs(bdq_black_drop - 31) < 2.0,
+  abs(m2_black_drop - 31) < 2.0
+)
+
+# Stochastic cohort NCA summary (MDR-TB Week 24)
+nca_wk24_bdq_sto <- run_pknca(sim_tb, ev_tb, "Cc", iv_wk24)
+nca_wk24_m2_sto  <- run_pknca(sim_tb, ev_tb, "Cc_m2", iv_wk24)
+```
+
+## Comparison against published NCA and model benchmarks
+
+The abstract and poster do not include a full empirical NCA table, but report
+four quantitative exposure benchmarks: Day 14 accumulation ratios for BDQ
+(2-fold) and M2 (14-fold) after 400 mg QD in HVs, and Week 24 `AUC0-168`
+reductions in Black versus non-Black MDR-TB patients (31% lower for both BDQ
+and M2).
+
+```{r nca-compare}
+bench_tbl <- tibble::tibble(
+  Metric = c(
+    "BDQ Day 14 / Day 1 AUC0-24 accumulation ratio (HV, 400 mg QD)",
+    "M2 Day 14 / Day 1 AUC0-24 accumulation ratio (HV, 400 mg QD)",
+    "BDQ Week 24 AUC0-168 reduction, Black vs non-Black MDR-TB (%)",
+    "M2 Week 24 AUC0-168 reduction, Black vs non-Black MDR-TB (%)"
+  ),
+  Reference = c(2.0, 14.0, 31.0, 31.0),
+  Simulated = c(bdq_accum, m2_accum, bdq_black_drop, m2_black_drop)
+) |>
+  dplyr::mutate(
+    Pct_diff = 100 * (Simulated - Reference) / Reference
+  )
+
+bench_tbl |>
+  dplyr::rename(
+    "NCA parameter" = Metric,
+    "Reference" = Reference,
+    "Simulated" = Simulated,
+    "% diff" = Pct_diff
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Simulated (typical-value PKNCA) versus published Chasseloup 2024 exposure benchmarks."
+  )
+
+sto_summary <- dplyr::bind_rows(
+  as.data.frame(nca_wk24_bdq_sto$result) |> dplyr::mutate(analyte = "BDQ"),
+  as.data.frame(nca_wk24_m2_sto$result)  |> dplyr::mutate(analyte = "M2")
+) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(analyte, treatment) |>
+  dplyr::summarise(
+    median_auc = stats::median(PPORRES),
+    q05_auc = stats::quantile(PPORRES, 0.05),
+    q95_auc = stats::quantile(PPORRES, 0.95),
+    .groups = "drop"
+  )
+
+sto_summary |>
+  dplyr::rename(
+    "Analyte" = analyte,
+    "Cohort" = treatment,
+    "Median AUC0-168 (ng*h/mL)" = median_auc,
+    "5th pct (ng*h/mL)" = q05_auc,
+    "95th pct (ng*h/mL)" = q95_auc
+  ) |>
+  knitr::kable(
+    digits = 0,
+    caption = "Stochastic Week 24 AUC0-168 summary (n = 50 per cohort) via PKNCA."
+  )
+```
+
+# Assumptions and deviations
+
+- **Source scope (conference abstract and poster)**: This extraction is based
+  solely on Chasseloup et al., PAGE 32 (2024) Abstract 11246 and its
+  accompanying conference poster PDF (no peer-reviewed full manuscript or DOI
+  exists for this conference presentation as of December 2026). All structural,
+  covariate, BSV, and RUV estimates were reported in Poster Table 1 and Figure
+  4, so no `fixed(0)` placeholders for unreported IIV or residual error were
+  required. The two `fixed()` parameters in `ini()` (`lka = fixed(log(1000))`
+  and `lfdepot = fixed(log(1))`) mirror parameters explicitly fixed by the
+  authors.
+- **Poster Table 1 footnote errata**:
+  1. Footnotes a and b print `1 + 0.711^Effect` and `1 + 0.450^Effect` (which
+     would equal `2` when `Effect = 0`). The maintainers interpreted these as
+     typographical errors for `(1 + 0.711)^Effect = 1 + 0.711 * Effect` and
+     `(1 + 0.450)^Effect = 1 + 0.450 * Effect`, which directly reproduce the
+     abstract's 31% lower Week 24 BDQ and M2 `AUC0-168` in Black patients
+     (simulated: 31.8% and 31.2%).
+  2. Footnote c prints `1 + 0.450^Effect` for female sex on `Vc,PAR/F`, a
+     copy-paste error from footnote b; the tabulated estimate `-25.8%`
+     (`Effect_Sex,Vc,PAR/F`, 95% CI `-42.7%` to `-6.2%`) is implemented as
+     `1 - 0.258 * SEXF`.
+  3. Footnote b refers to "HV or study R207910-CDE-102" (redundant because
+     R207910-CDE-102 is an HV study), whereas the Table 1 row is labelled
+     `Effect_HV,202,CL_PAR/F` and described as "Effect of HVs or study C202 on
+     CL_PAR/F" (matching the prior McLeay 2014 model). The Table 1 row
+     definition (`DIS_HEALTHY = 1` or `STUDY_C202 = 1`) is implemented.
+  4. The abstract Results text (and poster body text) lists `164 L` for
+     `Vc,MET/Fm`, which is the prior BDQ model's `Vc,PAR/F` (`164 L` in Table 1).
+     Poster Table 1 and Figure 4 caption explicitly state that `Vc,MET/Fm` was
+     fixed to `Vc,PAR/F` (`117 L` in the final model), which is implemented via
+     `vc_m2 <- vc`.
+  5. The abstract states STREAM Stage 2 enrolled patients 15 years and older,
+     whereas the poster Methods state 16 years and older.
+- **Absorption parameterization (`FR1` and dual `rate = -2` dosing)**: Poster
+  Table 1 reports `FR1 = 1.06` (BSV 97% CV) with footnote `*` specifying
+  `FR1/(1+FR1)`. Under log-normal BSV `FR1_i = 1.06 * exp(eta)`,
+  `FR1_i / (1 + FR1_i)` is algebraically identical to
+  `expit(log(1.06) + etalogitfrel)`. Pathway 1 doses into `depot` with transfer
+  rate fixed to `1000 1/h` (matching Poster Figure 4), while Pathway 2 doses
+  directly into `central`; users must supply two concurrent `rate = -2` dose
+  records (`cmt = "depot"` and `cmt = "central"`) per oral administration.
+- **Cross-analyte residual error correlations omitted**: Poster Table 1 reports
+  residual error correlations between BDQ and M2 of `0.652` (HVs) and `0.492`
+  (MDR-TB). Because nlmixr2's `~ prop()` endpoint syntax does not represent
+  cross-endpoint residual error covariance, these correlations are omitted while
+  retaining the exact marginal proportional SDs (`0.239`, `0.288`, `0.248`).
+- **Molecular weight scaling**: Poster Figure 4 routes `CL_PAR/F * FM` directly
+  from BDQ central to M2 central without an explicit molecular-weight factor
+  (`541.48 / 555.50 = 0.975`), which is absorbed into the apparent `FM` and
+  `Fm`-scaled metabolite parameters.
+- **Virtual cohort assumptions and covariate interpolation**: Because the
+  abstract and poster do not tabulate baseline sex or race proportions, the
+  stochastic single-dose and 14-day cohorts assume 50% female and 30% Black
+  participants, while the Week 24 comparison stratifies non-Black and Black
+  male patients explicitly. All covariates are time-fixed per subject; solves
+  pass `addlKeepsCov = FALSE` and `covsInterpolation = "locf"`.
