@@ -30,6 +30,12 @@ source_aliases:
     in nmol/L, computed from covariates with the Overgaard 2021 formula); no value
     transformation.'
   from: bullet
+- alias: conc
+  note: '`conc` -- Cole 2024 Methods Equation 1 (`Plasma PK Concentration (pg/mL)`
+    in Table 1): timepoint-matched plasma levonorgestrel concentration driving the
+    Pearl Index concentration-response curve for subdermal implants (pg/mL); no value
+    transformation.'
+  from: bullet
 example_models:
 - FiedlerKelly_2020_fremanezumab_em.R
 - FiedlerKelly_2020_fremanezumab_cm.R
@@ -315,26 +321,9 @@ example_models:
 - Yin_2021b_trastuzumabDeruxtecan_orr.R
 - Yin_2021b_trastuzumabDeruxtecan_anemia.R
 - Yin_2021b_trastuzumabDeruxtecan_anemia_grade3.R
-- Chia_2022b_anifrolumab_bicla.R
-- Chia_2022b_anifrolumab_bicla_ifngshigh.R
-- Chia_2022b_anifrolumab_sri4.R
-- Chia_2022b_anifrolumab_sri4_ifngshigh.R
-- FDA_2021_avapritinib_teae.R
-- FDA_2021_avapritinib_mttr.R
-- RuizGarcia_2021_glasdegib_qt_prolonged.R
-- Lin_2020_glasdegib.R
-- Gupta_2022b_mobocertinib_orr.R
-- Gupta_2022b_mobocertinib_teae_grade3.R
-- Gupta_2022b_mobocertinib_trae_grade3.R
-- Gupta_2022b_mobocertinib_sae.R
-- Gupta_2022b_mobocertinib_diarrhea.R
-- Gupta_2022b_mobocertinib_nausea.R
-- Gupta_2022b_mobocertinib_paronychia.R
-- Gupta_2022b_mobocertinib_rash.R
-- Gupta_2022b_mobocertinib_stomatitis.R
-- Gupta_2022b_mobocertinib_vomiting.R
-- Gupta_2022b_mobocertinib_dose_reduction.R
-- Gupta_2022b_mobocertinib_visit_response.R
+- Cole_2024_levonorgestrel_norplant.R
+- Cole_2024_levonorgestrel_sinoImplant.R
+- Cole_2024_levonorgestrel_jadelle.R
 notes: 'Reference: used in Emax/EC50 (e.g., `Emax * CAV / (EC50 + CAV)`) or power
   (e.g., `(CAV / CavMedian)^exponent`) drug-effect terms. Set to 0 for placebo periods.
   Specific scope because the value is intrinsically tied to the modelled drug -- there
