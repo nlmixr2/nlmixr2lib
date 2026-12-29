@@ -10066,6 +10066,8 @@ navbar:
         href: articles/Yin_2021_mitotane.html
       - text: "Mitotane nogenotype (Yin 2021)"
         href: articles/Yin_2021_mitotane.html
+      - text: "Mitoxantrone (Brandon 2025)"
+        href: articles/Brandon_2025_mitoxantrone.html
       - text: "Mitoxantrone (Brandon 2026)"
         href: articles/Brandon_2026_mitoxantrone.html
       - text: "Mitoxantrone human pbpk (An 2012)"
@@ -17732,6 +17734,7 @@ articles:
   - articles/Braakman_2022_phenytoin
   - articles/Brain_2008_ifosfamide
   - articles/Bram_2026_node_lasso_model_development
+  - articles/Brandon_2025_mitoxantrone
   - articles/Brandon_2026_mitoxantrone
   - articles/Braniff_2025_lorlatinib_qsp
   - articles/Braune_2018_meropenem

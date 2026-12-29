@@ -40,6 +40,8 @@
 
 - Add Baalbaki 2023 imatinib ([doi:10.1016/j.ejps.2023.106418](https://doi.org/10.1016/j.ejps.2023.106418)) -- adults hospitalised with COVID-19 pooled with CML/GIST patients (AAG-binding popPK plus crude Cox models for liberation from oxygen).
 
+- Add Brandon 2025 mitoxantrone ([PAGE 33 (2025) Abstr 11355](https://www.page-meeting.org/?abstract=11355)) -- children with acute myeloid leukaemia.
+
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
 - Add Hethey 2021 aluminium ([doi:10.1007/s00204-021-03107-y](https://doi.org/10.1007/s00204-021-03107-y)) -- whole-body PBTK in rats and human adults.
