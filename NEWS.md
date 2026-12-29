@@ -2,7 +2,7 @@
 
 # development version
 
-- Add van Lieshout 2025 vancomycin and GW296115X host-directed therapy intracellular *Staphylococcus aureus* pharmacodynamic model ([PAGE 33 (2025) Abstr 11723](https://www.page-meeting.org/?abstract=11723)) -- in vitro HeLa cells infected with luminescent MRSA USA300 LAC JE2 across an 8x8 static concentration checkerboard (`vanLieshout_2025_vancomycin_gw296115x_invitro`).
+- Add van Maanen 2025 amyloid plaque turnover joint exposure-response model for verubecestat and four anti-amyloid mAbs (`vanMaanen_2025_amyloid_page11724`, PAGE 33 [2025] Abstr 11724 [www.page-meeting.org/?abstract=11724]) -- Alzheimer's disease patients (earlier conference-poster fit distinct from `vanMaanen_2025_amyloid`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
