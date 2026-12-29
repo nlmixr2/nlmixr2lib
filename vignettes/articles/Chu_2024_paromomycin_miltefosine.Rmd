@@ -120,7 +120,7 @@ tibble::tribble(
   "Paromomycin", "eGFR adjustment in PKDL (cov_crcl_cl)", "1 (fixed)", "Table 4 'Factor adjusting creatinine-based eGFR... In PKDL'; Eq. 2",
   "Paromomycin", "eGFR adjustment in VL (cov_dis_visceral_leishmaniasis_cl)", "1.44 (1.23-1.71)", "Table 4 'Factor adjusting creatinine-based eGFR... In VL'; Eq. 2",
   "Paromomycin", "BSV on Vc/F (etalvc)", "11% CV (6-15) -> omega^2 = 0.012027", "Table 4 'Between-subject variability in Vc/F'; Methods",
-  "Paromomycin", "BOV on adjusted eGFR (etaiov_e_crcl_cl_1/2)", "40% CV (35-49) -> omega^2 = 0.148420", "Table 4 'Between occasion variability in adjusted eGFR'; Supplement S1",
+  "Paromomycin", "BOV on adjusted eGFR (etaiov_cov_crcl_cl_1/2)", "40% CV (35-49) -> omega^2 = 0.148420", "Table 4 'Between occasion variability in adjusted eGFR'; Supplement S1",
   "Paromomycin", "Proportional residual error (propSd)", "17% CV (15-19) -> 0.17", "Table 4 'Residual proportional error'",
   "Paromomycin", "Equations: eGFRadjusted, CLR, CLreabsorption, dA_tubular/dt", "n/a", "Methods Eqs. 2-5 and Figure 1",
   "Miltefosine", "ka in PKDL (lka)", "5.43 1/day (4.54-6.26)", "Table 5 'ka PKDL' (printed 'L/day' typo); Results p. e1379 '5.43 day^-1'",

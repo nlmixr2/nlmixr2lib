@@ -237,9 +237,9 @@ Chu_2024_paromomycin <- function() {
     # Exponential variance model (Methods): omega^2 = log(1 + CV^2)
     etalvc ~ 0.012027
     # Table 4 'Between-subject variability in Vc/F': 11% CV (95% CI 6-15) -> log(1 + 0.11^2) = 0.012027
-    etaiov_e_crcl_cl_1 ~ 0.148420
+    etaiov_cov_crcl_cl_1 ~ 0.148420
     # Table 4 'Between occasion variability in adjusted eGFR': 40% CV (95% CI 35-49) -> log(1 + 0.40^2) = 0.148420 (occasion 1, Day 1)
-    etaiov_e_crcl_cl_2 ~ fixed(0.148420)
+    etaiov_cov_crcl_cl_2 ~ fixed(0.148420)
     # Table 4 'Between occasion variability in adjusted eGFR': 40% CV; shared variance on occasion 2 (Day 14)
 
     # Residual unexplained variability (Table 4)
@@ -251,7 +251,7 @@ Chu_2024_paromomycin <- function() {
     # 1. Occasion-level variability and adjusted absolute eGFR (L/h) -- Eq. 2
     oc1 <- (OCC == 1)
     oc2 <- (OCC == 2)
-    iov_egfr <- oc1 * etaiov_e_crcl_cl_1 + oc2 * etaiov_e_crcl_cl_2
+    iov_egfr <- oc1 * etaiov_cov_crcl_cl_1 + oc2 * etaiov_cov_crcl_cl_2
     egfr_adj <- CRCL * (BSA / 1.73) * 0.06 * cov_crcl_cl *
       (cov_dis_visceral_leishmaniasis_cl^DIS_VISCERAL_LEISHMANIASIS) *
       exp(iov_egfr)

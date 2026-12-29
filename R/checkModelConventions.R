@@ -80,6 +80,10 @@ checkModelConventions <- function(model, verbose = TRUE) {
 # `packageDir` is the source directory of the package whose inst/modeldb holds
 # the model, when the caller knows it; otherwise .resolveModel() finds it.
 .checkOneModel <- function(model, verbose, packageDir = NULL) {
+  # The checks walk a model's expressions recursively. A sum of several hundred
+  # terms is that many calls deep, which reaches R's default nesting limit.
+  oldOpts <- options(expressions = max(50000L, getOption("expressions")))
+  on.exit(options(oldOpts), add = TRUE)
   resolved <- .resolveModel(model)
   ui <- resolved$ui
   model_name <- resolved$name
@@ -1774,13 +1778,16 @@ checkModelConventions <- function(model, verbose = TRUE) {
 }
 
 # `ini()` parameters that start with `e_` and are not covariate effects: drug
-# effects, extraction ratios and rate constants. The list is shared with
+# effects, extraction ratios and rate constants (`e_V_IgA_l` is the elimination
+# rate of virus by IgA). The list is shared with
 # data-raw/rename-covariate-effect-prefix.R, which leaves them alone.
 .notCovariateEffect <- c(
   "e_a2",
   "e_dmax",
   "e_ece_biget",
   "e_ehc",
+  "e_EPi_CTL_l",
+  "e_EPi_CTL_ua",
   "e_fm",
   "e_fmet",
   "e_fmpag",
@@ -1790,17 +1797,21 @@ checkModelConventions <- function(model, verbose = TRUE) {
   "e_pow_keluxp",
   "e_raf",
   "e_renal",
-  "e_switch"
+  "e_switch",
+  "e_V_Ig_ua",
+  "e_V_IgA_l",
+  "e_V_IgG_l",
+  "e_V_IgM_l"
 )
 
 # Flag a covariate effect spelled with the retired `e_` prefix. rxode2 model
 # piping recognises `cov` as the start of a parameter name (see
 # `rxode2::rxSetPipingAuto()`) and not `e_`, so `e_wt_cl` added by piping is
 # taken for a covariate. The prefix is matched on its own and under the `l`,
-# `eta` and `etal` forms.
+# `eta`, `etal`, `etaiov` and `etaiovl` forms.
 .checkRetiredCovEffectPrefix <- function(nm, conv) {
   issues <- .emptyIssues()
-  lead <- regmatches(nm, regexpr("^(eta)?l?(?=e_)", nm, perl = TRUE))
+  lead <- regmatches(nm, regexpr("^(eta(iov_?)?)?l?(?=e_)", nm, perl = TRUE))
   if (length(lead) == 0L) {
     return(issues)
   }
@@ -2260,6 +2271,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
 )
 
 # Symbols in the arguments of every `prop()` / `propF()` call of an expression.
+# Beside `lnorm()`, `prop()` is a part of the log-scale SD and is left out.
 .propArgSymbols <- function(e, acc = character(0)) {
   if (!is.call(e)) {
     return(acc)
@@ -2295,7 +2307,11 @@ checkModelConventions <- function(model, verbose = TRUE) {
   if (is.null(ini) || !all(c("name", "label") %in% names(ini)) || !length(exprs)) {
     return(issues)
   }
-  inProp <- unlist(lapply(exprs, .propArgSymbols))
+  # Only the residual lines are walked: a mechanistic model can sum thousands of
+  # terms, which is deeper than R lets an R function recurse.
+  fns <- lapply(exprs, all.names)
+  isProp <- vapply(fns, function(x) any(c("prop", "propF") %in% x) && !("lnorm" %in% x), NA)
+  inProp <- unlist(lapply(exprs[isProp], .propArgSymbols))
   bad <- which(
     ini$name %in%
       .followDefinitions(inProp, exprs) &
@@ -2353,8 +2369,10 @@ checkModelConventions <- function(model, verbose = TRUE) {
   if (!is.call(e)) {
     return(acc)
   }
-  if (is.name(e[[1]]) && as.character(e[[1]]) %in% c("<-", "=") && length(e) >= 2L && is.name(e[[2]])) {
-    acc <- c(acc, as.character(e[[2]]))
+  # A value holds no further assignment, and it can be a sum of thousands of
+  # terms, deeper than R lets an R function recurse.
+  if (is.name(e[[1]]) && as.character(e[[1]]) %in% c("<-", "=") && length(e) >= 2L) {
+    return(if (is.name(e[[2]])) c(acc, as.character(e[[2]])) else acc)
   }
   # `e[[i]]` is tested in place: bound to a variable, an empty argument such
   # as the one in `x[, 1]` errors when the variable is read.

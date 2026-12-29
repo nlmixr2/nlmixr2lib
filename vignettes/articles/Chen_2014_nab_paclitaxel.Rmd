@@ -54,7 +54,7 @@ Per-parameter origin is recorded as in-file comments alongside each `ini()` entr
 | `lbase`       | log(4.28)    | Table 2: Baseline ANC = 4.28 x 10^9/L (95% CI 3.94-4.62; RSE 4.09%) |
 | `lgamma`      | log(0.187)   | Table 2: Feedback parameter = 0.187 (95% CI 0.171-0.203; RSE 4.44%) |
 | `cov_age_slope` | 0.501        | Table 2: Age on drug slope = 0.501 (95% CI 0.172-0.830; RSE 33.5%) |
-| `cov_alb_base`  | -0.998       | Table 2: Albumin on baseline ANC = -0.998 (95% CI -1.5 to -0.494; RSE 25.8%) |
+| `cov_alb_rbase`  | -0.998       | Table 2: Albumin on baseline ANC = -0.998 (95% CI -1.5 to -0.494; RSE 25.8%) |
 | `etalmtt`     | 0.0355       | Table 2: MTT IIV = 19.0% CV; log(1 + 0.190^2) |
 | `etalslope`   | 0.1689       | Table 2: Slope IIV = 42.9% CV; log(1 + 0.429^2) |
 | `etalbase`    | 0.1162       | Table 2: Baseline ANC IIV = 35.1% CV; log(1 + 0.351^2) |

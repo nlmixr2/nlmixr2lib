@@ -959,7 +959,8 @@
   residual parameters are renamed from `propSd*` to `expSd*`, so code that names
   them needs updating. Where the log-scale error combined a proportional and an
   additive part, the additive part is `pow(addSd, powExp)` with `powExp` fixed
-  at -1. `checkModelConventions()` now reports a residual SD that is labelled as
+  at -1; its SD is infinite at a zero prediction, so leave pre-dose rows out
+  when simulating residual error. `checkModelConventions()` now reports a residual SD that is labelled as
   being on the log scale but used in `prop()`.
 
 - The website has a model search page, linked from the Specific drug models menu. One free-text box matches drug and model names, authors (the full citation, so co-authors count), year, description and studied population; `author:`, `drug:` and `year:` prefixes (with ranges such as `year:2015-2020`) narrow a term, and results link to each model's article. Models can also be found by what they contain: `cov:`, `param:`, `cmt:`, `level:`, `metab:`, `specimen:` and `species:` search the naming registers, so `cov:weight` finds every model with a body-weight covariate whatever the source paper called it, and a plain word offers the concepts it could mean.

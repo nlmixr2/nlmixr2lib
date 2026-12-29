@@ -1412,6 +1412,12 @@ e3_tot
 e4_0
 e50_e3174
 e6apct
+e_EPi_CTL_l
+e_EPi_CTL_ua
+e_V_IgA_l
+e_V_IgG_l
+e_V_IgM_l
+e_V_Ig_ua
 e_a2
 e_ece_biget
 e_ehc

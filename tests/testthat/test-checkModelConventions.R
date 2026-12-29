@@ -4472,6 +4472,7 @@ test_that("the retired covariate-effect prefix is an error that names the replac
     e_wt_cl = "cov_wt_cl",
     le_wt_cl = "lcov_wt_cl",
     etae_wt_cl = "etacov_wt_cl",
+    etaiov_e_wt_cl_1 = "etaiov_cov_wt_cl_1",
     etale_wt_cl = "etalcov_wt_cl",
     e_sexf = "cov_sexf",
     e_drug_emax = "cov_drug_emax"
@@ -4554,6 +4555,59 @@ test_that("a log-scale residual SD is accepted in lnorm() and propT()", {
       d/dt(central) <- -cl / vc * central
       Cc <- central / vc
       Cc ~ lnorm(expSd) + propT(propSd)
+    })
+  }
+  expect_equal(nrow(.logScaleResidualIssues(mod)), 0L)
+})
+
+test_that("the log-scale residual check copes with a sum of thousands of terms", {
+  sum5000 <- str2lang(paste(c("total <- 0", rep("x", 5000)), collapse = " + "))
+  ui <- list(
+    iniDf = data.frame(name = "propSd", label = "Residual SD on the log scale (unitless)"),
+    lstExpr = list(sum5000, quote(total ~ prop(propSd)))
+  )
+  iss <- nlmixr2lib:::.checkLogScaleResidual(ui, nlmixr2lib:::.nlmixr2libConventions())
+  expect_equal(iss$name, "propSd")
+  expect_equal(iss$category, "log_scale_residual")
+})
+
+test_that("a model with a sum of hundreds of terms is checked at a low nesting limit", {
+  mod <- function() {
+    ini({
+      lcl <- 1; label("Clearance (L/hr)")
+      lvc <- 3; label("Central volume (L)")
+      propSd <- 0.3; label("Proportional residual error (fraction)")
+    })
+    model({
+      cl <- exp(lcl); vc <- exp(lvc)
+      total <- TERMS
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  terms <- str2lang(paste(rep("vc", 600), collapse = " + "))
+  body(mod) <- do.call(substitute, list(body(mod), list(TERMS = terms)))
+  ui <- suppressMessages(nlmixr2est::nlmixr(mod))
+  old <- options(expressions = 1000)
+  on.exit(options(old))
+  expect_s3_class(suppressWarnings(checkModelConventions(ui, verbose = FALSE)), "data.frame")
+  expect_equal(getOption("expressions"), 1000L)
+})
+
+test_that("prop() beside lnorm() is part of the log-scale SD", {
+  mod <- function() {
+    ini({
+      lcl <- 1
+      lvc <- 3
+      expSd <- 0.3; label("Residual SD on the log scale (unitless)")
+      propSd <- 0.1; label("Residual SD on the log scale per unit concentration (L/mg)")
+    })
+    model({
+      cl <- exp(lcl); vc <- exp(lvc)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ lnorm(expSd) + prop(propSd)
     })
   }
   expect_equal(nrow(.logScaleResidualIssues(mod)), 0L)
