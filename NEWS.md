@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Thoueille 2023 cabotegravir ([PAGE 31 Abstr 10475](https://www.page-meeting.org/?abstract=10475)) -- real-life people living with HIV in the Swiss HIV Cohort Study (SHCS-879) receiving oral lead-in and long-acting intramuscular cabotegravir (`Thoueille_2023_cabotegravir`).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
