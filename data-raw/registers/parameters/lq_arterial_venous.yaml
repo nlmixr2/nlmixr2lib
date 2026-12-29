@@ -1,0 +1,20 @@
+names:
+- lq_arterial_venous
+- q_arterial_venous
+type: log-transformed-pk
+role: Inter-compartmental clearance between a split `arterial` and `venous` central
+  compartment (volume / time), used in integrated arterial-venous microdialysis models
+  where arterial plasma and venous microdialysate are sampled from separate physiological
+  sites and modelled as two exchanging halves of the central space. The bare form
+  `q_arterial_venous` is used inside `model()`.
+source_aliases:
+- alias: QAV
+  note: '`QAV` -- Chen 2017 Table 1 and Figure 2, clearance between the arterial and
+    venous compartments; `Chen_2017_atenolol_rat.R`.'
+  from: bullet
+example_models: Chen_2017_atenolol_rat.R
+notes: Follows the two-endpoint `lq_<from>_<to>` family (`lq_p1_p2`, `lq_elf_lung`)
+  using the canonical compartment names `arterial` and `venous`. Distinct from `lq`
+  (central to first peripheral) and `lq2` (central to second peripheral).
+gloss: canonical log-transformed arterial-venous inter-compartmental clearance
+section: Log-transformed structural PK parameters
