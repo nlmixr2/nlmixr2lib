@@ -1,0 +1,6 @@
+names:
+- vas_pred
+role: Visual-analog-scale prediction PD output (Valitalo 2017 morphine).
+example_models: Valitalo_2017_morphine.R
+gloss: canonical visual-analog-scale prediction
+section: Paper-specific PD-endpoint output states

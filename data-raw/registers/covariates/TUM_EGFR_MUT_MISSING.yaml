@@ -1,0 +1,24 @@
+names:
+- TUM_EGFR_MUT_MISSING
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator for a subject whose tumour EGFR mutational status was
+  not determined. 1 = EGFR status unknown (no genotyping performed, or an inconclusive
+  result); 0 = EGFR status known, in which case the call is carried in `TUM_EGFR_MUT`.
+  Companion to `TUM_EGFR_MUT`, for source papers that retain "unknown EGFR" as a distinct
+  modelled category with its own estimated coefficient rather than imputing those
+  subjects into the wild-type reference.
+reference_category: 0 (EGFR status known). When `TUM_EGFR_MUT_MISSING == 1`, set `TUM_EGFR_MUT
+  = 0` and gate the mutant term inside `model` so the unknown subject receives only
+  its own coefficient.
+example_models: Chatterjee_2016_pembrolizumab.R
+notes: Follows the missing-data-indicator pattern established by `ADA_MISSING`, `CYP2C9_MISSING`
+  and `HEPIMP_MOD_OR_MISSING`; sibling of `PDL1_TUM_MISSING`. Use only when the source
+  paper explicitly fits a separate coefficient for the EGFR-unknown subgroup. As with
+  every missingness coefficient, the estimate describes who was left ungenotyped rather
+  than any tumour biology -- Chatterjee 2016's `+1.66` implies a HIGHER responding
+  tumour fraction in the unknown stratum than in wild type, which is a selection artefact
+  of which patients were sent for genotyping and must not be extrapolated.
+gloss: canonical for tumour-EGFR-status-missing indicator
+section: Oncology

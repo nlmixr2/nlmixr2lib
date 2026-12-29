@@ -1,0 +1,23 @@
+names:
+- prob_ae
+role: Probability (0..1) that an adverse event of any CTCAE grade and any attribution
+  is documented at a visit, pooled across all reported terms, in a static logistic
+  exposure-toxicity model.
+source_aliases:
+- alias: toxicity
+  note: '`toxicity` -- Tachet 2026 (''toxicity was defined as the occurrence of any
+    adverse event''; Figure 3 ''Non-toxic'' / ''Toxic'').'
+  from: header
+example_models:
+- Tachet_2026_ruxolitinib_ae_ctrough.R
+- Tachet_2026_ruxolitinib_ae_auc24.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **Distinct
+  from `prob_adr`**, whose endpoint counts only reactions attributed to the drug:
+  an any-adverse-event endpoint also counts events unrelated to the drug and so sits
+  at a higher event rate. Distinct from the graded composites `prob_teae_grade2` /
+  `prob_teae_grade3` / `prob_aeg34`, which apply a severity threshold, and from `prob_sae`.
+  The unit of analysis may be a visit rather than a patient (Tachet 2026 scores every
+  documented visit), so a probability from such a model is a per-assessment probability,
+  not a cumulative on-treatment incidence.'
+gloss: canonical any-adverse-event probability output
+section: Paper-specific PD-endpoint output states

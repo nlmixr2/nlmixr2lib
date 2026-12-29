@@ -1,0 +1,23 @@
+names:
+- cl_matspan
+type: bare-pk
+role: 'Absolute amount of the maturing parameter gained between postnatal age 0 and
+  full maturation, in that parameter''s own units, in the additive Anderson-Holford
+  form `cl <- cl_pna0 + cl_matspan * PNA^hill / (pna50^hill + PNA^hill)`. Log form
+  `lcl_matspan`. It is the SPAN, not the plateau: the asymptote is `cl_pna0 + cl_matspan`.'
+source_aliases:
+- alias: theta2
+  note: '`theta2` -- Kata 2025 Eq. 5 and Table 2, where the Table 2 footnote calls
+    it "the scaling factor".'
+  from: bullet
+example_models:
+- Kata_2025_ganciclovir_maturation.R
+- Kang_2026_abacavir.R
+notes: Ratified by the maintainers 2026-09-11 with the Kata 2025 ganciclovir extraction.
+  Named `matspan` rather than `max` precisely because it is not the maximum the parameter
+  reaches -- naming it `cl_time_max` or `cl_max` would invite a reader to use it as
+  a total clearance, the failure the `cl_exp_component` naming rule warns against.
+  Substitute the maturing parameter's own stem for other parameters; `Wu_2024_gfr_maturation.R`
+  uses `lgfrmax` for the analogous (there allometrically-scaled) plateau.
+gloss: canonical absolute span of a postnatal-age maturation
+section: Bare structural PK parameters

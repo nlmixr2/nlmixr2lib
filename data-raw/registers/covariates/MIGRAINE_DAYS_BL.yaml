@@ -1,0 +1,26 @@
+names:
+- MIGRAINE_DAYS_BL
+type: continuous
+scope: specific
+units: days/month
+description: Baseline number of migraine days per month, counted over the screening
+  / run-in period before first dose. Time-fixed per subject (no time-varying partner
+  column).
+source_aliases:
+- alias: MDBASE
+  note: '`MDBASE` -- sponsor NONMEM name in the FDA Clinical Pharmacology Review of
+    BLA 761119 (eptinezumab), Table 12; used in `Baker_2020_eptinezumab.R`.'
+  from: bullet
+example_models:
+- Baker_2020_eptinezumab.R
+- Schlachter_2026b_atogepant.R
+- Nakamura_2026_migraine_mbma.R
+notes: 'Reference: power model `(MIGRAINE_DAYS_BL / ref)^exponent`. Reference value
+  observed: 13 days/month (Baker 2020, population median of the pooled healthy + episodic
+  + chronic migraine eptinezumab cohort). Follows the `<X>_BL` baseline pattern and
+  is the spelled-out sibling of `ACUTE_MED_DAYS`. Healthy participants have no migraine
+  days; record in the model notes what value the source assigned them (Baker 2020
+  does not say; its model simulates the healthy reference subject at the 13-day reference
+  value).'
+gloss: canonical for baseline number of monthly migraine days
+section: Disease severity scores

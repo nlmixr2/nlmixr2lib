@@ -1,0 +1,26 @@
+names:
+- CP_ONATASERTIB_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous total plasma concentration of onatasertib (CC-223; an investigational
+  oral dual mTORC1/mTORC2 kinase inhibitor), supplied directly as a time-varying covariate
+  column rather than computed from a coupled PK model. Drives the direct inhibitory
+  (Imax) concentration-effect models of stimulated-blood phosphoprotein biomarkers
+  (pS6RP, p4EBP1, pAKT) in Bendell 2015.
+example_models: Bendell_2015_onatasertib.R
+notes: 'Reference: enters every term `-imax * CP_ONATASERTIB_NGML / (ec50 + CP_ONATASERTIB_NGML)`;
+  the EC50 values are printed in ng/mL, so no in-model unit rescaling is needed. Set
+  to 0 outside the drug-exposure window (every predicted change is then exactly 0).
+  Reference values observed: geometric mean Cmax 188, 269 and 319 ng/mL after a single
+  30, 45 and 60 mg dose and 293, 417 and 480 ng/mL on day 15 of once-daily dosing;
+  mean steady-state average concentration about 60 and 87 ng/mL at 30 and 45 mg/d
+  (Bendell 2015 Supporting Table S1 and Results). Specific scope; plasma matrix. Named
+  with the INN, spelled out per the 2026-11-25 ruling on new covariate names; the
+  source uses only the development code CC-223. Follows the `CP_<drug>_<units>` precedent
+  (`CP_SAPANISERTIB_NGML`, another mTORC1/mTORC2 inhibitor). Bendell 2015 reports
+  the PK only as summary parameters and no onatasertib popPK model exists in the registry,
+  so a downstream user must supply the concentration trajectory.'
+gloss: canonical for instantaneous onatasertib plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

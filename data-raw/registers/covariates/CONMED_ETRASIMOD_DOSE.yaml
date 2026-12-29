@@ -1,0 +1,34 @@
+names:
+- CONMED_ETRASIMOD_DOSE
+- CONMED_ETROLIZUMAB_DOSE
+- CONMED_MIRIKIZUMAB_DOSE
+- CONMED_OZANIMOD_DOSE
+type: continuous
+scope: specific
+units: mg
+description: 'One column per drug carrying the dose of that agent in a study arm,
+  and 0 for every arm not randomised to it. Arm-level, not subject-level. Well-formed
+  siblings of the biologic-DMARD, antipsoriatic and Crohn''s disease blocks of the
+  `CONMED_<drug>_DOSE` family, registered separately because these agents first appear
+  in the ulcerative colitis analysis of Yu 2024. Drug classes (Yu 2024 Table 1): integrin
+  beta7 inhibitor etrolizumab; IL-23 p19 inhibitor mirikizumab; S1P receptor modulators
+  ozanimod and etrasimod.'
+source_aliases:
+- alias: dose
+  note: '`dose` with the drug''s `flag` value -- Yu 2024 supplementary model code,
+    which selects each drug''s term with `(flag == k)` (6 etrolizumab, 8 mirikizumab,
+    13 ozanimod, 14 etrasimod).'
+  from: bullet
+example_models:
+- Yu_2024_ulcerativeColitis_clinrem_mbma.R
+- Yu_2024_ulcerativeColitis_clinresp_mbma.R
+- Yu_2024_ulcerativeColitis_endoimp_mbma.R
+notes: 'Reference: continuous. 0 means the arm did not receive that agent, which is
+  the value every column takes on a placebo arm. **Dose metric:** the per-administration
+  dose of the trial regimen (Yu 2024 Supplementary Table S1): etrolizumab 100 or 105
+  mg SC q4w, or 420 mg then 300 mg; mirikizumab 50, 200, 300 or 600 mg IV q4w; ozanimod
+  0.5 or 1 mg once daily; etrasimod 1 or 2 mg once daily. Only etrasimod reads the
+  magnitude. **At most one column positive per arm**, as in the sibling blocks.'
+gloss: canonical for the dose of a named biologic or small targeted molecule in an
+  ulcerative colitis dose-response meta-analysis
+section: Formulation / assay / study

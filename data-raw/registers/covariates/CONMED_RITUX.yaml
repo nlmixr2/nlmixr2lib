@@ -1,0 +1,29 @@
+names:
+- CONMED_RITUX
+type: binary
+scope: general
+units: (binary)
+description: 1 = on concomitant rituximab combination therapy (with or without backbone
+  chemotherapy), 0 = not on rituximab.
+reference_category: 0 (no concomitant rituximab; single-agent or non-rituximab combination).
+source_aliases:
+- alias: RITUX
+  note: '`RITUX` -- used in `Wu_2024_inotuzumab.R`.'
+  from: bullet
+example_models: Wu_2024_inotuzumab.R
+notes: 'Wu 2024 Table 3 footnote b explicitly flips the reference category vs. the
+  predecessor Garrett 2019 adult model: in Garrett 2019 the reference was "with rituximab"
+  (RITUX = 0 meant on-rituximab), whereas in Wu 2024 the reference is "without rituximab"
+  (RITUX = 0 means no concomitant rituximab). Future models that pool an analogous
+  rituximab-combination cohort with a single-agent reference should use this canonical
+  with the Wu 2024 sign convention; if a paper retains the Garrett 2019 reverse-coded
+  convention, document the value transformation in `covariateData[[CONMED_RITUX]]$notes`
+  (`CONMED_RITUX = 1 - source$RITUX`) rather than registering a second canonical.
+  `Li_2017_nhl_pfs_mbma.R` is the first consumer at the **study-arm** rather than
+  the subject level (the cohort''s regimen includes rituximab) and the first to need
+  the reverse-coded transformation in practice: its Table S1 tabulates `No rituximab
+  on lambda`, so the model multiplies the coefficient by `(1 - CONMED_RITUX)` while
+  the column keeps the canonical polarity. Siblings for the regimen levels that paper
+  pools alongside rituximab: `CONMED_CHOP`, `CONMED_BENDAMUSTINE`, `CONMED_NONCHEMO_OTHER`.'
+gloss: canonical for concomitant rituximab combination therapy
+section: Concomitant / prior medication

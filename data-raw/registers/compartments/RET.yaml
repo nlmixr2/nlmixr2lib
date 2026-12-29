@@ -1,0 +1,20 @@
+names:
+- RET
+role: Total reticulocyte count PD output. In a cascade model this is the algebraic
+  sum over the `reticulocytes<n>` age-transit chain; in a lumped model it is the single
+  circulating reticulocyte state observed directly.
+source_aliases:
+- alias: RET
+  note: '`RET` -- used in `Mukker_2026_tuvusertib_hematology.R` (Table 2) and in the
+    upstream Zhang 2017 baricitinib framework it inherits.'
+  from: bullet
+example_models: Mukker_2026_tuvusertib_hematology.R
+notes: Follows the uppercase **count-output** convention of `RBC` / `WBC` / `ANC`
+  rather than the lowercase biomarker convention of `hb` / `thb` / `ldh`, so that
+  a model carrying both counts reads consistently. The residual-error parameter is
+  correspondingly `addSd_RET`, matching `addSd_RBC`. Distinct from the four `ret_*`
+  maturity-by-location canonicals (`ret_imm_marrow` / `ret_mat_marrow` / `ret_imm_blood`
+  / `ret_mat_blood`), which are *states* in a different decomposition of the same
+  anatomical pool; `RET` is the observed total.
+gloss: canonical reticulocyte count
+section: Standard clinical PD-output biomarkers

@@ -1,0 +1,16 @@
+names:
+- vitreous_fellow
+role: Vitreous humor of the fellow (non-study) eye, in a model that carries both eyes
+  as separate states exchanging drug with plasma. It receives drug from the systemic
+  circulation after a dose into the study eye (`vitreous`), and it can also take its
+  own intravitreal dose, since trial protocols allow the fellow eye to be treated
+  as needed.
+source_aliases:
+- alias: A5
+  note: '`A5` -- Bihorel 2026 Figure 1 (''Fellow eye (A5, V5)'').'
+  from: bullet
+example_models: Bihorel_2026_aflibercept.R
+notes: The study eye keeps the bare `vitreous`, so single-eye ocular models need no
+  change. Name a matching fellow-eye retina or aqueous state the same way (`<tissue>_fellow`).
+gloss: canonical vitreous compartment of the untreated fellow eye
+section: Paper-specific PD-endpoint output states

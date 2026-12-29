@@ -1,0 +1,30 @@
+names:
+- CELL_COUNT
+type: continuous
+scope: general
+units: (count)
+description: Total number of cells seeded into an in-vitro culture vessel (well, insert,
+  chamber). An experimental-design input held constant per run, used to scale a per-cell
+  metabolic clearance, typically through a fractional-power term `cl = exp(lcl + e_cell_count_cl*log(CELL_COUNT))`
+  that captures a non-proportional relationship between cell number and metabolic
+  capacity.
+source_aliases:
+- alias: Cell_Count
+  note: '`Cell_Count` -- Park 2025 Supplementary data nlmixr2 code (`CL_meta = exp(lmeta
+    + sf*log(Cell_Count) + eta.meta)`).'
+  from: bullet
+example_models:
+- Park_2025_diclofenac_invitro.R
+- Park_2025_testosterone_invitro.R
+notes: 'Reference: enters a per-cell clearance as a log-power term, not as a centred
+  deviation. Reference values observed: Park 2025 seeded 1e5, 2e5 and 5e5 HepaRG cells
+  per insert. Seeded (baseline) cell count rather than a time-varying live-cell number;
+  the distinction is recorded here rather than in a separate `CELLS_SEEDED` name (the
+  register''s own baseline-vs-time-varying convention, as for `SCORE_BCVA`, `SCORE_EASI`).
+  Park 2025 found per-cell clearance was NOT proportional to cell number (1.56-fold
+  higher at 2e5 and 2.81-fold at 5e5 versus 1e5), attributed to density-dependent
+  proliferation, which the fractional power `e_cell_count_cl` (0.589-0.643) captures.
+  The paired effect parameter follows the derived `e_<cov>_<param>` form (`e_cell_count_cl`)
+  and is not itself a register entry.'
+gloss: canonical for the number of cells seeded in an in-vitro assay
+section: Formulation / assay / study

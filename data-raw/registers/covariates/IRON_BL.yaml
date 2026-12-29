@@ -1,0 +1,29 @@
+names:
+- IRON_BL
+type: continuous
+scope: general
+units: ng/mL
+description: 'Per-subject baseline serum total iron concentration (transferrin-bound
+  plus any non-transferrin-bound iron), measured before drug administration. Static
+  per-subject (or per-administration) covariate. The baseline definition varies by
+  paper -- a single pre-dose value, or an average over a drug-free baseline sampling
+  window when serum iron shows a marked diurnal fluctuation -- and MUST be recorded
+  per model in `covariateData[[IRON_BL]]$notes`. Units: Zhang 2022 reporting convention.
+  Clinical laboratories commonly report serum iron in ug/dL (1 ug/dL = 10 ng/mL) or
+  umol/L (1 umol/L = 55.845 ug/L = 55.845 ng/mL); convert before use. Document per-model
+  via `covariateData[[IRON_BL]]$units`.'
+example_models:
+- Zhang_2022_ferricPyrophosphateCitrate_iv.R
+- Zhang_2022_ferricPyrophosphateCitrate_dialysate.R
+- Zhang_2022_ferricPyrophosphateCitrate_predialyzer.R
+notes: 'Reference: used with linear-deviation forms `(1 + slope * (IRON_BL - ref))`.
+  Reference values observed: 1110 ng/mL (Zhang 2022 M1 healthy adults, median 6-h
+  pre-baseline average); 642.00 ng/mL (Zhang 2022 M2 CKD-5HD, median pre-dose value);
+  660.80 ng/mL (Zhang 2022 M3 CKD-5HD, median pre-dose value). Distinct from `FERRITIN_BL`
+  (the iron-storage protein, ug/L) and from transferrin saturation; serum iron is
+  the circulating transport pool. For iron-replacement products whose model output
+  is the drug-derived increment above the endogenous baseline, `IRON_BL` is the baseline
+  that must be added back to predict total serum iron. The covariate-effect parameter
+  form is `e_iron_bl_<param>`.'
+gloss: canonical for baseline (pre-dose) serum total iron concentration
+section: Hematology

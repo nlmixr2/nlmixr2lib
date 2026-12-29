@@ -40,6 +40,11 @@ Reinecke_2018_levonorgestrel_coc <- function() {
   )
   dosing <- c("depot", "depot_ethinylestradiol")
 
+  paper_specific_parameters <- c(
+    "lri",
+    "lrs"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "levonorgestrel", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "levonorgestrel", units = "mg", specimen = "serum", verified = TRUE),

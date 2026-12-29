@@ -1,0 +1,17 @@
+names:
+- ki50
+type: paper-named-param
+role: Bare counterpart of `lki50`; the half-maximal biomarker-response level on the
+  linear scale, for use inside `model`.
+source_aliases:
+- alias: KI50
+  note: '`KI50` -- Moein 2024 notation.'
+  from: bullet
+example_models:
+- Moein_2024_apitolisib_mouse.R
+- Moein_2024_apitolisib_human.R
+- Kosinsky_2022_camostat_invitro.R
+- Kosinsky_2022_camostat_pkpd.R
+gloss: canonical bare half-maximal upstream-biomarker level driving a downstream effect
+  rate
+section: Paper-named mechanistic parameters

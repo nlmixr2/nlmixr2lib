@@ -229,9 +229,9 @@ form in the model meets that definition:
 
 ```{r residual-check}
 w_at <- function(conc) {
-  theta[["sdL"]] - (theta[["sdL"]] - theta[["sdH"]]) * conc / (theta[["sd50"]] + conc)
+  theta[["sdl"]] - (theta[["sdl"]] - theta[["sdh"]]) * conc / (theta[["sd50"]] + conc)
 }
-stopifnot(abs(w_at(theta[["sd50"]]) - (theta[["sdL"]] + theta[["sdH"]]) / 2) < 1e-12)
+stopifnot(abs(w_at(theta[["sd50"]]) - (theta[["sdl"]] + theta[["sdh"]]) / 2) < 1e-12)
 knitr::kable(data.frame(
   `Concentration (ug/mL)` = c(1, 8.26, 100, 400),
   `Log-scale residual SD` = round(w_at(c(1, 8.26, 100, 400)), 3),

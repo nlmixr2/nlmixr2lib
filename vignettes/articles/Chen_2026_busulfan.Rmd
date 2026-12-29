@@ -1,0 +1,411 @@
+---
+title: "Busulfan (Chen 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Busulfan (Chen 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta}
+mod <- readModelDb("Chen_2026_busulfan")
+cat(rxode2::rxode(mod)$reference)
+```
+
+* Article: <https://doi.org/10.3389/fphar.2026.1974352>
+* No supplementary material was published with the article.
+
+Chen 2026 developed a two-compartment population PK model for intravenous
+busulfan in Chinese children receiving busulfan-based conditioning before
+allogeneic hematopoietic stem cell transplantation (HSCT). Body weight and
+age were included a priori. Clearance scales allometrically with body weight
+(exponent fixed at 0.75) and with a sigmoid maturation function of postnatal
+age. Central volume scales linearly with body weight, and the IIV on CL and
+V1 is correlated. The paper then used the model to estimate first-dose
+AUC0-6h, related it to mortality and acute GVHD, and ran Monte Carlo
+simulations to propose an age- and weight-stratified starting dose (Table 5).
+
+# Population
+
+A total of 290 children (< 18 years) treated at the Children's Hospital of
+Fudan University between August 2020 and January 2026 contributed 1543
+plasma concentrations (Methods; Table 1). The model was built on 210 of them
+(1223 samples) and evaluated on the other 80 (320 samples). In the
+model-building cohort the median age was 2.7 years (range 0.2-17.2), the
+median weight 12.5 kg (2.9-70.0), and 149 of 210 were boys. 272 of the 290
+children had a non-malignant disorder. Busulfan (Busulfex) was given at
+0.5-1.5 mg/kg per dose (median 1.0) as a 2 h infusion every 6 h for 12 doses.
+Before November 2021 samples were taken at 2, 2.5, 3, 4 and 6 h after the
+start of the first infusion, before the 6th or 12th dose, and over 8-12 h
+after the 12th dose; afterwards only at 2, 3, 4 and 6 h.
+
+```{r population-metadata}
+str(mod()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source. The
+table collects them, with the equations in `model()`.
+
+| Element | Value | Source |
+|---|---|---|
+| `lcl` (theta1) | log(12.4 L/h) | Table 3 |
+| `lvc` (theta2) | log(40.8 L) | Table 3 |
+| `lq` (theta3) | log(0.897 L/h) | Table 3 |
+| `lvp` (theta4) | log(1.27 L) | Table 3 |
+| `tm50_cl` (theta5, TM50) | 0.217 years | Table 3 |
+| `hill_cl` (theta6, gamma) | 0.6 | Table 3 |
+| `e_wt_cl` (k1) | 0.75, fixed | Methods Equation 3; Table 3 CL equation |
+| `etalcl` | 0.311^2 | Table 3 'CL (%CV)' = 31.1 |
+| `etalvc` | 0.269^2 | Table 3 'V1 (%CV)' = 26.9 |
+| cov(`etalcl`, `etalvc`) | 0.055 | Table 3; Results (correlation 0.661) |
+| `propSd` | 0.179 | Table 3 'Proportional (%CV)' = 17.9 |
+| CL = theta1 x (BW/70)^0.75 x 1 / (1 + (Age/theta5)^-theta6) | | Table 3; Equations 3-4 |
+| V1 = theta2 x BW/70 | | Table 3 |
+| Q = theta3, V2 = theta4 (no covariates) | | Table 3 |
+| P_i = P x exp(eta_i) | | Equation 1 |
+| Proportional residual error | | Results ('best described by a proportional error model'); Table 3 |
+
+# Closed-form checks
+
+With the random effects at zero, a 70 kg adult returns the Table 3 typical
+values. The maturation term is not yet complete at 30 years, because the
+Hill coefficient is shallow (0.6): `fmat` is 0.95 there, so CL equals
+12.4 x `fmat`.
+
+```{r closed-form}
+typ <- rxode2::zeroRe(mod)
+std_adult <- data.frame(
+  id = 1, time = c(0, 1), evid = c(1, 0), amt = c(1, 0), cmt = "central",
+  WT = 70, AGE = 30
+)
+s_std <- rxode2::rxSolve(typ, std_adult, returnType = "data.frame")
+s_std <- s_std[nrow(s_std), ]
+c(cl = s_std$cl, vc = s_std$vc, q = s_std$q, vp = s_std$vp, fmat = s_std$fmat)
+stopifnot(
+  abs(s_std$fmat - 1 / (1 + (30 / 0.217)^(-0.6))) < 1e-9,
+  abs(s_std$cl - 12.4 * s_std$fmat) < 1e-6,
+  abs(s_std$vc - 40.8) < 1e-6,
+  abs(s_std$q - 0.897) < 1e-6,
+  abs(s_std$vp - 1.27) < 1e-6
+)
+```
+
+The paper reports that clearance reaches half of its mature value at a
+postnatal age of 0.217 years (about 11 weeks).
+
+```{r maturation, fig.cap = "Maturation fraction of busulfan clearance against postnatal age (Equation 4, TM50 = 0.217 years, gamma = 0.6). The dashed lines mark the youngest and the median age of the model-building cohort (0.2 and 2.7 years, Table 1)."}
+age <- exp(seq(log(0.05), log(18), length.out = 200))
+ggplot(data.frame(age, fmat = 1 / (1 + (age / 0.217)^(-0.6))), aes(age, fmat)) +
+  geom_line() +
+  geom_vline(xintercept = c(0.2, 2.7), linetype = "dashed") +
+  scale_x_log10() +
+  labs(x = "Postnatal age (years)", y = "Fraction of mature CL")
+```
+
+# Typical-value check against the dosing table (Table 5)
+
+The paper's target is a first-dose AUC0-6h of 900-1350 uM x min, computed by
+the trapezoidal rule from 0 to 6 h after the start of the first 2 h infusion
+(Methods). Table 5 gives, for each age and weight stratum, the dose that
+reached 100% target attainment in the Monte Carlo simulation, and lower doses
+that fell short. For a child at the middle of each stratum, the typical-value
+AUC0-6h at the 100% dose should sit inside the target window, and at a
+lower dose with less than 50% attainment it should sit below 900 uM x min
+or near it.
+
+```{r table5}
+mw_busulfan <- 246.3 # g/mol
+to_umol_min <- 1000 / mw_busulfan * 60 # mg*h/L -> uM*min
+
+table5 <- data.frame(
+  age_band = c("0-1.0", "0-1.0", "1.1-2.0", "1.1-2.0", "2.1-6.0", "2.1-6.0",
+               "6.1-13.0", "6.1-13.0", "6.1-13.0", "13.1-18.0", "13.1-18.0"),
+  AGE = c(0.5, 0.5, 1.55, 1.55, 4.05, 4.05, 9.55, 9.55, 9.55, 15.55, 15.55),
+  wt_lo = c(2.9, 8.1, 5.9, 9.1, 6.9, 18.1, 14.4, 23.1, 34.1, 28.6, 50.1),
+  wt_hi = c(8.0, 12.4, 9.0, 13.2, 18.0, 28.1, 23.0, 34.0, 55.3, 50.0, 70.0),
+  dose_full = c(1.2, 1.1, 1.2, 1.1, 1.2, 1.0, 1.1, 1.0, 0.9, 0.95, 0.85),
+  dose_low = c(1.0, NA, NA, 1.0, NA, 0.95, NA, NA, 0.85, 0.9, 0.8),
+  pta_low = c(43.8, NA, NA, 50.0, NA, 46.7, NA, NA, 21.1, 57.1, 0)
+) |>
+  mutate(WT = (wt_lo + wt_hi) / 2, stratum = row_number())
+
+obs_grid <- seq(0, 6, by = 0.05)
+make_first_dose <- function(d) {
+  d <- d[!is.na(d$dose), ]
+  bind_rows(
+    d |> mutate(time = 0, evid = 1, amt = dose * WT, dur = 2),
+    d |> tidyr::crossing(time = obs_grid) |> mutate(evid = 0, amt = 0, dur = 0)
+  ) |>
+    mutate(cmt = "central") |>
+    arrange(id, time, desc(evid)) |>
+    as.data.frame()
+}
+trap_auc <- function(t, c) sum(diff(t) * (head(c, -1) + tail(c, -1)) / 2)
+
+t5_long <- bind_rows(
+  table5 |> mutate(which = "full", dose = dose_full),
+  table5 |> mutate(which = "low", dose = dose_low)
+) |>
+  filter(!is.na(dose)) |>
+  mutate(id = row_number())
+
+t5_sim <- rxode2::rxSolve(typ, make_first_dose(t5_long), returnType = "data.frame") |>
+  filter(!duplicated(paste(id, time))) |>
+  group_by(id) |>
+  summarise(auc06 = trap_auc(time, Cc) * to_umol_min, .groups = "drop")
+
+t5_res <- t5_long |>
+  left_join(t5_sim, by = "id") |>
+  select(stratum, which, age_band, WT, dose, auc06) |>
+  tidyr::pivot_wider(names_from = which, values_from = c(dose, auc06)) |>
+  left_join(table5 |> select(stratum, pta_low), by = "stratum")
+
+t5_res |>
+  transmute(
+    age_band, WT,
+    dose_full, auc06_full = round(auc06_full),
+    dose_low, pta_low, auc06_low = round(auc06_low)
+  ) |>
+  rename(
+    "Age band (y)" = age_band,
+    "Mid-stratum weight (kg)" = WT,
+    "100% dose (mg/kg)" = dose_full,
+    "Typical AUC0-6h at 100% dose (uM x min)" = auc06_full,
+    "Lower dose (mg/kg)" = dose_low,
+    "Table 5 attainment at lower dose (%)" = pta_low,
+    "Typical AUC0-6h at lower dose (uM x min)" = auc06_low
+  ) |>
+  knitr::kable(caption = "Typical-value first-dose AUC0-6h at the middle of each Table 5 stratum.")
+
+# Deterministic solves: a misread exponent, TM50 or volume moves these by far
+# more than the margins used here.
+stopifnot(
+  all(t5_res$auc06_full > 900 & t5_res$auc06_full < 1350),
+  all(t5_res$auc06_low[!is.na(t5_res$pta_low) & t5_res$pta_low < 50] < 950)
+)
+```
+
+Every recommended dose places the mid-stratum typical child inside the target
+window, close to its lower edge. The strata whose lower dose had less than
+50% attainment have a typical AUC0-6h between 842 and 913 uM x min at that
+dose, below or at the lower edge of the window.
+The paper's percentages themselves cannot be reproduced: the simulation drew
+from the 290 study patients, not from the model's IIV, and several strata
+contain few children (see Assumptions and deviations).
+
+# Virtual cohort
+
+The virtual cohort mimics the model-building cohort of Table 1. Age is
+log-normal around the median of 2.7 years and is redrawn until it falls in
+0.2-17.2 years. Weight is an approximate median weight-for-age curve with 15%
+log-normal variability, redrawn until it falls in 2.9-70 kg. Every child
+receives 1.0 mg/kg per dose, the median dose in Table 1.
+
+```{r cohort}
+set.seed(2026)
+rxode2::rxSetSeed(2026)
+n_sub <- 200
+
+weight_for_age <- function(age) {
+  approx(
+    x = c(0, 0.25, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18),
+    y = c(3.3, 6, 7.6, 9.6, 12.2, 14.3, 16.3, 18.3, 20.5, 25.4, 31.2, 39.5, 49, 56, 60),
+    xout = age, rule = 2
+  )$y
+}
+draw_in_range <- function(n, draw, lo, hi) {
+  out <- draw(n)
+  bad <- out < lo | out > hi
+  while (any(bad)) {
+    out[bad] <- draw(sum(bad))
+    bad <- out < lo | out > hi
+  }
+  out
+}
+
+cohort <- tibble(
+  id = seq_len(n_sub),
+  AGE = draw_in_range(n_sub, function(n) exp(rnorm(n, log(2.7), 1.0)), 0.2, 17.2)
+)
+cohort$WT <- vapply(
+  cohort$AGE,
+  function(a) draw_in_range(1, function(n) weight_for_age(a) * exp(rnorm(n, 0, 0.15)), 2.9, 70),
+  numeric(1)
+)
+cohort <- cohort |> mutate(dose = 1.0 * WT)
+
+cohort |>
+  summarise(
+    `Median age (y)` = median(AGE),
+    `Age range (y)` = paste(round(range(AGE), 1), collapse = "-"),
+    `Median weight (kg)` = median(WT),
+    `Weight range (kg)` = paste(round(range(WT), 1), collapse = "-")
+  ) |>
+  knitr::kable(digits = 1, caption = "Virtual cohort summary (compare Table 1: median 2.7 y and 12.5 kg).")
+```
+
+# Simulation
+
+Each child receives 1.0 mg/kg as a 2 h infusion every 6 h for 12 doses.
+Concentrations are recorded densely over the first dosing interval, before
+the 6th and 12th doses, and for 12 h after the 12th dose, matching the
+early sampling schedule.
+
+```{r simulate}
+dose_times <- seq(0, 66, by = 6)
+obs_times <- sort(unique(c(seq(0, 6, by = 0.25), 30, seq(66, 78, by = 0.25))))
+
+doses <- cohort |>
+  tidyr::crossing(time = dose_times) |>
+  mutate(evid = 1, amt = dose, dur = 2)
+obs <- cohort |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(evid = 0, amt = 0, dur = 0)
+ev <- bind_rows(doses, obs) |>
+  mutate(cmt = "central") |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+
+sim <- rxode2::rxSolve(mod, ev, keep = "dose", returnType = "data.frame")
+```
+
+```{r vpc, fig.cap = "Simulated busulfan concentrations (ng/mL; median and 5th-95th percentiles, with residual error) against time after the start of the first infusion, log time axis. Compare the prediction-corrected VPC in Figure 2 of Chen 2026, whose observed median is about 1200 ng/mL at 2 h and about 300 ng/mL at 6 h."}
+sim |>
+  filter(time > 0) |>
+  group_by(time) |>
+  summarise(
+    p05 = quantile(sim, 0.05) * 1000, p50 = median(sim) * 1000,
+    p95 = quantile(sim, 0.95) * 1000,
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  scale_x_log10() +
+  labs(x = "Time after start of first infusion (h)", y = "Busulfan (ng/mL)")
+```
+
+# PKNCA validation
+
+NCA runs on the individual predictions (`Cc`, without residual error) over
+the first dosing interval (0-6 h) and over the 12th interval (66-72 h).
+
+```{r pknca}
+treat <- "1.0 mg/kg q6h x12"
+conc_df <- sim |>
+  filter(!is.na(Cc)) |>
+  mutate(treatment = treat) |>
+  select(id, time, Cc, treatment)
+
+dose_df <- doses |>
+  filter(time %in% c(0, 66)) |>
+  mutate(treatment = treat) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = c(0, 66), end = c(6, 72),
+  cmax = TRUE, tmax = TRUE, auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+as.data.frame(nca_res$result) |>
+  group_by(start, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  mutate(Interval = ifelse(start == 0, "Dose 1 (0-6 h)", "Dose 12 (66-72 h)")) |>
+  select(Interval, cmax, tmax, auclast) |>
+  rename(
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC over the interval (mg*h/L)" = auclast
+  ) |>
+  knitr::kable(digits = 3, caption = "Median simulated NCA by dosing interval.")
+```
+
+The paper reports the first-dose AUC0-6h of the model-building cohort as a
+median of 917 uM x min (Table 1), from post hoc individual estimates at each
+child's actual dose.
+
+```{r nca-compare}
+sim_auc <- as.data.frame(nca_res$result) |>
+  filter(start == 0, PPTESTCD == "auclast") |>
+  mutate(treatment = treat)
+
+ref <- data.frame(treatment = treat, auclast = 917 / to_umol_min)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_auc[, c("treatment", "PPTESTCD", "PPORRES")],
+  reference = ref,
+  by = "treatment",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Median first-dose AUC0-6h against Table 1 (917 uM x min = 3.76 mg*h/L).")
+
+sim_auc_umol <- sim_auc$PPORRES * to_umol_min
+c(
+  median = median(sim_auc_umol),
+  pct_in_target = 100 * mean(sim_auc_umol >= 900 & sim_auc_umol <= 1350)
+)
+# Robust centre only: a misread clearance, volume or unit moves the median by
+# far more than 15%; the extremes depend on the cohort draw.
+stopifnot(abs(median(sim_auc_umol) / 917 - 1) < 0.15)
+```
+
+The simulated median first-dose AUC0-6h agrees with Table 1. About half of
+the virtual children reach the 900-1350 uM x min target at a flat
+1.0 mg/kg, in line with the 47.6% the paper reports under empirical dosing
+(Results), although the paper's patients were not all dosed at 1.0 mg/kg.
+
+# Assumptions and deviations
+
+* **IIV scale.** Table 3 gives IIV as 31.1 %CV (CL) and 26.9 %CV (V1), with
+  a covariance of 0.055 and a correlation of 0.661. These are read as
+  sqrt(omega^2), so omega^2 = 0.0967 and 0.0724. That reading reproduces the
+  printed covariance and correlation together
+  (0.661 x 0.311 x 0.269 = 0.0553). Reading them as log-normal CVs
+  (omega^2 = log(CV^2 + 1) = 0.0923 and 0.0699) would make the printed
+  covariance correspond to a correlation of 0.68 rather than 0.661.
+* **Residual error.** Equation 2 is written as a candidate form with an
+  exponential and an additive term. The Results state that a proportional
+  model was retained, and Table 3 lists only 'Proportional (%CV)' = 17.9,
+  so the model uses `prop(propSd)` with `propSd = 0.179`.
+* **Age is postnatal age in years.** Gestational age was not recorded, so the
+  paper used postnatal age as the maturation descriptor (Discussion). The
+  maturation function is shallow (gamma = 0.6) and reaches only about 95% of
+  its plateau by adulthood, so `lcl` is the CL of a fully mature 70 kg
+  individual and a 70 kg adult's predicted CL is slightly below 12.4 L/h.
+* **Molecular weight.** AUC is converted between mg*h/L and uM x min with a
+  busulfan molecular weight of 246.3 g/mol, which the paper does not state.
+* **Table 5 percentages not reproduced.** The paper's Monte Carlo simulation
+  resampled the 290 study patients within each stratum and reports target
+  attainment that jumps from 0% to 100% between doses 6% apart (for example
+  50.1-70 kg adolescents at 0.8 versus 0.85 mg/kg). That pattern reflects few
+  patients per stratum and their individual parameters, not the model's IIV,
+  so it cannot be reproduced from the published model alone. The vignette
+  checks the typical-value AUC at the middle of each stratum instead.
+* **Exposure-outcome analysis not encoded.** The associations of AUC0-6h with
+  mortality and acute GVHD are multivariable logistic regressions (Table 4).
+  Only odds ratios are reported, with no intercept, and neither association
+  is significant, so there is no simulable outcome model to extract.
+* **Virtual cohort.** Weights come from an approximate median weight-for-age
+  curve because only summary demographics are published, and every virtual
+  child receives the median dose of 1.0 mg/kg.
+* **Errata.** No erratum or correction for this article was found (checked
+  2026-12-24).

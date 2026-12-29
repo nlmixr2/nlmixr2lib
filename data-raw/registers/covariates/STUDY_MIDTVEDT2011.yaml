@@ -1,0 +1,15 @@
+names:
+- STUDY_MIDTVEDT2011
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the Midtvedt et al. 2011 study of conversion to once-daily
+  prolonged-release tacrolimus (Nephrol Dial Transplant 26:3767-3772; doi:10.1093/ndt/gfr153),
+  sub-study 3 of the pooled Oslo kidney-transplant tacrolimus analysis of Storset
+  2014; 0 = any other sub-study of that analysis. Subject- or occasion-level.
+reference_category: 0 (Storset 2014 sub-studies 1, 2 and 4).
+example_models: Storset_2014_tacrolimus_hematocrit.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. Acts on the residual
+  error only, so simulations of a new population set it to 0.
+gloss: canonical for the Midtvedt 2011 tacrolimus sub-study indicator in Storset 2014
+section: Formulation / assay / study

@@ -1,0 +1,9 @@
+names:
+- asyn
+role: Cerebrospinal-fluid alpha-synuclein concentration in pg/mL, back-transformed
+  from `asyn_z` as exp(asyn_z * SD + mean).
+example_models: Jin_2024_parkinson_progression.R
+notes: Ratified by the maintainers 2026-11-06. Algebraic; residual on `asyn_z`. Measured
+  in CSF, so not a plasma `Cc`-type state.
+gloss: canonical CSF alpha-synuclein concentration output
+section: Paper-specific PD-endpoint output states

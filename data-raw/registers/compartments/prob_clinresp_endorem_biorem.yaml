@@ -1,0 +1,27 @@
+names:
+- prob_clinresp_endorem_biorem
+role: Probability (0..1) that a patient with inflammatory bowel disease meets, at
+  the same landmark visit, a symptom-based clinical-response criterion AND an absolute
+  endoscopic-remission criterion AND one or more biochemical criteria (serum CRP and/or
+  faecal calprotectin), in a static logistic exposure-response model.
+source_aliases:
+- alias: composite
+  note: '`composite`, `Composite`, `combined endpoint` -- Mould 2026 Figure 1C and
+    Supplementary Table 4.'
+  from: header
+- alias: Composite
+  note: '`composite`, `Composite`, `combined endpoint` -- Mould 2026 Figure 1C and
+    Supplementary Table 4.'
+  from: header
+example_models: Mould_2026_infliximab_composite.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the
+  name lists its components in the order clinical, endoscopic, biochemical, reusing
+  the component canonicals `prob_clinresp`, `prob_endorem` and the `biorem` of `prob_clinbiorem`.
+  **Record every component criterion per model**: the founding model''s clinical criterion
+  is a 150-point CDAI drop, which is stricter than the usual 70- or 100-point CDAI
+  response. Because every component must be met, its rate in a population is bounded
+  above by the rate of each component; distinct from `prob_clinbiorem`, which has
+  no endoscopic criterion.'
+gloss: canonical clinical-response AND endoscopic-remission AND biochemical-remission
+  composite probability output
+section: Paper-specific PD-endpoint output states

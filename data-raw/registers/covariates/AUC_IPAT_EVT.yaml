@@ -1,0 +1,34 @@
+names:
+- AUC_IPAT_EVT
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Per-subject ipatasertib steady-state AUC over the once-daily 24 h dosing
+  interval, computed from the average ACTUAL daily dose up to and including the time
+  of the event of interest (tumour progression or the adverse event), or over the
+  whole treatment duration for a subject without the event, divided by the individual
+  apparent clearance from the ipatasertib population PK model (Zhu 2019 Methods, Response
+  and exposure data; source symbol `AUCss,event`). Dose interruptions and reductions
+  are folded in, so the averaging window is endpoint- AND subject-specific. Used as
+  the exposure driver of landmark logistic exposure-safety regressions and of a Cox
+  exposure-efficacy regression. Units: the x-axis label of Zhu 2019 Supporting Figure
+  S3; a once-daily 24 h AUC, so equivalently `ng*h/mL/day`.'
+example_models:
+- Zhu_2019_ipatasertib_diarrhea_grade2.R
+- Zhu_2019_ipatasertib_diarrhea_grade3.R
+- Zhu_2019_ipatasertib_rash_grade2.R
+- Zhu_2019_ipatasertib_rash_grade3.R
+- Zhu_2019_ipatasertib_rpfs.R
+notes: 'Reference: enters LINEARLY and uncentred (`logit_ref + slope * AUC_IPAT_EVT`,
+  or `log(HR) = slope * AUC_IPAT_EVT`); placebo subjects carry 0 and are part of the
+  fit, so the logistic intercept is the placebo log-odds. Zhu 2019 Supporting Figure
+  S3 plots the observed values out to roughly 6600 `ng*h/mL`. Member of the `AUC_<DRUG>`
+  family. The closest analogues are `AUC_BRIG_EVT` and `AUC_ALIS` (treatment-course
+  averages up to an event). Projecting a NOMINAL dose onto this metric requires the
+  endpoint-specific dose-intensity model of Zhu 2019 (Eqs. 1-2: a logistic model for
+  the probability of a dose intensity of at least 1 and a logit-normal model for the
+  dose intensity below 1, both linear in nominal dose). Do not substitute the nominal-dose
+  sibling `AUC_IPAT_SS`.'
+gloss: canonical for ipatasertib steady-state daily AUC based on the average actual
+  dose up to an event
+section: Drug exposure metrics

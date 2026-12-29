@@ -25,8 +25,7 @@ Xu_2020_jnj54175446 <- function() {
       description = "JNJ-54175446 dose level of the regimen (mg per administration)",
       units = "mg",
       type = "continuous",
-      reference_category = "150 mg (Fr normalisation dose)",
-      notes = "Drives the empirical dose effect on relative bioavailability, Fr = exp(-0.178 * DOSE / 150) * EFOOD (Xu 2020 Eq. 1; File S1 $PK 'F1=EXP(-Beta*(DOSE/150))*(1-FK0)*FNURT'). Set it to the per-administration dose (single dose in SAD, the once-daily dose in MAD); it is constant within a regimen. The model reads the dose level from this column rather than from the dose record because the zero-order arm is an infusion record, on which podo() returns a rate.",
+      notes = "Drives the empirical dose effect on relative bioavailability, Fr = exp(-0.178 * DOSE / 150) * EFOOD (Xu 2020 Eq. 1; File S1 $PK 'F1=EXP(-Beta*(DOSE/150))*(1-FK0)*FNURT'). Set it to the per-administration dose (single dose in SAD, the once-daily dose in MAD); it is constant within a regimen. The model reads the dose level from this column rather than from the dose record because the zero-order arm is an infusion record, on which podo() returns a rate. Reference: 150 mg (Fr normalisation dose).",
       source_name = "DOSE"
     ),
     FED = list(

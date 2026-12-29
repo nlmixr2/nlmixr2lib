@@ -1,0 +1,17 @@
+names:
+- clup_norm
+- fcrn_init
+- n_tcell
+- tmulti
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  clup_norm: endosomal pinocytosis clearance per unit endosomal volume.
+  fcrn_init: initial endosomal FcRn concentration.
+  n_tcell: blood T-cell concentration.
+  tmulti: initial tumor-to-blood target concentration ratio.
+example_models:
+- Lindauer_2017_pembrolizumab.R
+- Michelet_2025_BI754111_mpbpk.R
+gloss: canonical parameters shared by the Lindauer 2017 and Michelet 2025 models
+section: Parameters shared within one model lineage

@@ -1,0 +1,33 @@
+names:
+- FORM_COL_LIT
+type: binary
+scope: specific
+units: (binary)
+description: Colchicine (COL) formulation indicator. 1 = the dose was one of the colchicine
+  tablet products used in the published studies from which concentration-time data
+  were digitised into the analysis dataset; 0 = the colchicine tablets used in the
+  New Zealand Gout Study (the reference formulation). Per-dose-occasion in principle,
+  per-study in the source data.
+reference_category: 0 (the NZ Gout Study colchicine tablets).
+source_aliases:
+- alias: STUDY
+  note: '`STUDY` -- the analysis-dataset study index in the Wright 2025 final NONMEM
+    control stream (`IF(STUDY.EQ.1) FORM=1` for the NZ Gout Study; `IF(STUDY.GT.1)
+    FORM=1+THETA(11)` for the three literature-extracted studies), so `FORM_COL_LIT
+    = as.integer(STUDY > 1)`. The paper''s Table 2 names the coefficient theta_FORM
+    and glosses it as "bioavailability differences between data extracted from published
+    studies and the present dataset".'
+  from: header
+example_models: Wright_2025_colchicine.R
+notes: Specific scope because the contrast is between one named study's colchicine
+  tablets and the pooled tablet products of the studies Wright 2025 digitised (Thomas
+  1989, Ferron 1996, Rochdi 1994); it is not a generic dosage-form contrast and does
+  not interoperate with `FORM_TABLET` / `FORM_CAPSULE` / `FORM_SOLUTION`, which distinguish
+  dosage forms rather than products. Drug-specific member of the `FORM_<drug>_<formulation>`
+  branch of the `FORM_*` family, alongside `FORM_ASV_LIQUID` and `FORM_UPA_ER`. Set
+  to 0 when simulating the gout-patient population the model was built to describe
+  -- the literature arm exists only to stabilise the structural model against intensively
+  sampled profiles, and its coefficient is imprecise (RSE 54.8%, SIR 95% CI 0.14-1.17,
+  i.e. the 1.55 multiplier is not distinguishable from 1.14 or 2.17).
+gloss: canonical for the literature-extracted colchicine tablet formulation indicator
+section: Formulation / assay / study

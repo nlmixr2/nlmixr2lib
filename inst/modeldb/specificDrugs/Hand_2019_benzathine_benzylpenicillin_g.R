@@ -87,7 +87,6 @@ Hand_2019_benzathine_benzylpenicillin_g <- function() {
       description = "Body mass index at baseline; dichotomised inside model() at the 25 kg/m^2 threshold the paper selected, and applied to the slow absorption half-life t1/2,abs-2.",
       units = "kg/m^2",
       type = "continuous",
-      reference_category = "BMI < 25 kg/m^2 (the reference stratum, n = 10 of 18)",
       notes = paste(
         "The model consumes BMI as a CONTINUOUS column and forms the binary",
         "indicator internally, because the paper's covariate is explicitly a",
@@ -105,7 +104,8 @@ Hand_2019_benzathine_benzylpenicillin_g <- function() {
         "time-fixed at baseline. No other covariate relationship reached",
         "significance (Results: 'No other significant covariate relationships",
         "were identified').",
-        sep = " "
+        sep = " ",
+        "Reference: BMI < 25 kg/m^2 (the reference stratum, n = 10 of 18)."
       ),
       source_name = "BMI"
     )

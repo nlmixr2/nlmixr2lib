@@ -1,0 +1,271 @@
+---
+title: "Insulin overdose (Megarbane 2007)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Insulin overdose (Megarbane 2007)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Megarbane_2007_insulin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Megarbane_2007_insulin"))$description`
+* Article: [Crit Care 2007;11(5):R115](https://doi.org/10.1186/cc6168)
+
+Megarbane and colleagues studied 25 adults admitted to a single intensive care
+unit for intentional insulin self-poisoning, and in six of them (in whom the
+exogenous insulin could be isolated from endogenous secretion) characterised
+both the disappearance kinetics of plasma insulin and the toxicodynamic
+relationship between the plasma insulin concentration and the rate of
+intravenous glucose that had to be infused to keep the patient euglycaemic.
+
+The packaged model captures those two components:
+
+* **Toxicokinetics (Figure 4).** Exogenous plasma insulin disappears with
+  first-order kinetics; the decline is linear on a semi-logarithmic scale and
+  the terminal half-life is 3.8 h (median across the six patients). The paper
+  reports only a non-compartmental half-life (no volume or clearance), so the
+  model carries the measured plasma insulin concentration directly in a
+  unit-volume central compartment that is dosed in mIU/L.
+* **Toxicodynamics (Figure 5).** The glucose infusion rate (GIR) follows a
+  maximum-effect (Emax) function of the plasma insulin concentration,
+  `GIR = Emax * Cc / (EC50 + Cc)`, with `Emax = 29.5 g/h` and `EC50 = 46 mIU/L`.
+
+# Population
+
+The toxicokinetic / toxicodynamic analysis was performed in six deliberately
+insulin-poisoned adults (three nondiabetic, two type 1 diabetic, one type 2
+diabetic), a subset of the 25-patient ICU cohort (14 female, 11 male; median
+age 46 years) admitted between 1999 and 2005. The six analysed patients spanned
+ages 16-60 years and self-injected 100-1,500 IU of rapid-, intermediate- or
+slow-acting insulin; their maximal observed plasma insulin concentrations ranged
+from 197 to 9,053 mIU/L (Table 2 of the source). Glucose infusion was titrated
+to maintain blood glucose at 10-12 mmol/L.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Megarbane_2007_insulin")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Megarbane_2007_insulin.R`. The table below
+collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lkel` (insulin elimination) | `log(log(2)/3.8)` = `-1.702` (kel = 0.182 /h) | Terminal half-life median 3.8 h (Table 2 `T1/2`; Figure 4) |
+| `lemax` | `log(29.5)` | Emax median 29.5 (17.5 to 41.1) g/h (Table 2; Abstract) |
+| `lec50` | `log(46)` | EC50 median 46 (35 to 161) mIU/L (Table 2; Abstract) |
+| `d/dt(central) = -kel * central` | n/a | First-order insulin disappearance (Results, "Study of insulin kinetics"; Figure 4) |
+| `GIR = emax * Cc / (ec50 + Cc)` | n/a | Emax model `E = (Emax * C)/(EC50 + C)` (Results; Figure 5; Key messages) |
+| `propSd`, `addSd_GIR` | `fixed(0.1)`, `fixed(2)` | Placeholders; residual error not reported (per-patient fits summarised as medians, R^2 0.70-0.98) |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The replication below uses a
+single typical-value profile (the model carries no inter-individual variability,
+because the six per-patient estimates are reported only as medians). The profile
+starts from the highest observed maximal plasma insulin concentration
+(9,053 mIU/L, Patient 4) so that the simulated decline sweeps the full range of
+concentrations over which the Emax relationship was characterised.
+
+The model has two outputs (`Cc` and `GIR`); following the rxode2 convention for
+algebraic multi-output models, the dose record targets the `central` state and
+the observation records nominate the first endpoint with `dvid = 1L` while
+leaving `cmt` empty, so both outputs come back as columns.
+
+```{r cohort}
+c0 <- 9053 # mIU/L; maximal observed plasma insulin (Table 2, Patient 4)
+
+dose <- data.frame(
+  id = 1L, time = 0, amt = c0, evid = 1L,
+  cmt = "central", dvid = NA_integer_
+)
+obs <- data.frame(
+  id = 1L, time = seq(0, 40, by = 0.1), amt = 0, evid = 0L,
+  cmt = NA_character_, dvid = 1L
+)
+events <- dplyr::bind_rows(dose, obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Megarbane_2007_insulin")
+sim <- rxode2::rxSolve(mod, events = events) |>
+  as.data.frame() |>
+  dplyr::distinct(time, .keep_all = TRUE)
+head(sim[, c("time", "Cc", "GIR")])
+```
+
+# Replicate published figures
+
+## Figure 4 - plasma insulin toxicokinetics
+
+Plasma insulin declines log-linearly; the slope corresponds to a terminal
+half-life of 3.8 h.
+
+```{r figure-4}
+# Replicates Figure 4 of Megarbane 2007: semi-log plasma insulin vs time.
+ggplot(sim, aes(time, Cc)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Plasma insulin concentration (mIU/L)",
+    title = "Figure 4 - exogenous insulin toxicokinetics",
+    caption = "Replicates Figure 4 of Megarbane 2007 (one typical profile)."
+  )
+```
+
+## Figure 5 - glucose infusion rate vs plasma insulin (Emax)
+
+The glucose infusion rate follows an Emax function of the plasma insulin
+concentration, approaching `Emax` at high concentrations and falling to zero as
+insulin is cleared. The x-axis is reversed to match the published figure, which
+is drawn in the direction of the declining time course.
+
+```{r figure-5}
+# Replicates Figure 5 of Megarbane 2007: GIR vs plasma insulin concentration.
+ggplot(sim, aes(Cc, GIR)) +
+  geom_line() +
+  scale_x_reverse() +
+  labs(
+    x = "Plasma insulin concentration (mIU/L)", y = "Glucose infusion rate (g/h)",
+    title = "Figure 5 - toxicokinetic/toxicodynamic Emax relationship",
+    caption = "Replicates Figure 5 of Megarbane 2007 (E = Emax * C / (EC50 + C))."
+  )
+```
+
+The Emax relationship can be checked directly against the published point
+estimates: at a plasma insulin concentration equal to the EC50 (46 mIU/L) the
+glucose infusion rate is half of Emax, and at the highest observed concentration
+it is within a few percent of Emax.
+
+```{r emax-check}
+emax_pub <- 29.5 # g/h (Table 2 median)
+ec50_pub <- 46 # mIU/L (Table 2 median)
+
+# Cc declines monotonically, so interpolate GIR at exactly Cc = EC50
+# (grid-independent) rather than searching the simulated time grid.
+gir_at_ec50 <- stats::approx(sim$Cc, sim$GIR, xout = ec50_pub)$y
+gir_at_cmax <- max(sim$GIR)
+
+# Closed-form Emax: these are exact (deterministic solve), so the tolerances
+# are tight numerical bounds, not cohort-dependent envelopes.
+stopifnot(
+  abs(gir_at_ec50 - emax_pub / 2) < 0.1, # GIR(EC50) = Emax/2 = 14.75 g/h
+  gir_at_cmax > 0.95 * emax_pub, # GIR -> Emax at high insulin
+  gir_at_cmax <= emax_pub # GIR never exceeds Emax
+)
+c(gir_at_ec50 = gir_at_ec50, half_emax = emax_pub / 2, gir_at_cmax = gir_at_cmax)
+```
+
+# PKNCA validation
+
+PKNCA is used to recover the terminal half-life of the simulated plasma insulin
+decline, which should match the published 3.8 h. (The glucose infusion rate is a
+titrated therapeutic input described by the Emax relationship above, not a
+concentration-time profile, so it is validated analytically rather than by NCA.)
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L) |>
+  dplyr::select(id, time, Cc)
+
+# Guarantee a time = 0 anchor row (here the dosed peak concentration).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  tibble::tibble(id = 1L, time = 0, Cc = c0)
+) |>
+  dplyr::distinct(id, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | id)
+
+dose_df <- data.frame(id = 1L, time = 0, amt = c0)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | id)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_wide
+```
+
+## Comparison against published NCA
+
+```{r nca_compare}
+published_hl <- 3.8 # h (Table 2 median terminal half-life)
+sim_hl <- nca_wide[["half.life"]]
+
+comparison <- tibble::tibble(
+  Parameter = "Terminal half-life",
+  Simulated = round(sim_hl, 2),
+  Published = published_hl,
+  Units = "h"
+)
+
+# The half-life is exactly log(2)/kel by construction, so it must reproduce the
+# published value to numerical precision.
+stopifnot(abs(sim_hl - published_hl) < 0.05)
+
+comparison |>
+  dplyr::rename(
+    "NCA parameter" = Parameter,
+    "Simulated" = Simulated,
+    "Published (Megarbane 2007)" = Published
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. published terminal half-life of exogenous insulin.",
+    align = c("l", "r", "r", "l")
+  )
+```
+
+# Assumptions and deviations
+
+- **Unit-volume concentration state.** The paper reports insulin disposition by
+  a non-compartmental terminal half-life only, with no volume of distribution or
+  clearance. The maintainers therefore carry the measured plasma insulin
+  concentration directly in a unit-volume `central` compartment (dosed in
+  mIU/L); no structural PK layer (absorption, volume, clearance) is fitted,
+  because the source does not report one.
+- **Typical-value model, no inter-individual variability.** The six per-patient
+  Emax, EC50 and half-life estimates (Table 2) are summarised only as medians
+  (and inter-quartile ranges), with no variance components, so the model uses
+  the medians as typical values and carries no `eta` terms.
+- **Placeholder residual error.** The paper reports per-patient model fits by
+  `R^2` (0.70-0.98) but no residual-error magnitudes. The maintainers set the
+  proportional error on plasma insulin (`propSd`) and the additive error on the
+  glucose infusion rate (`addSd_GIR`) to fixed placeholder values; they do not
+  come from the paper and should not be read as estimated.
+- **`kel` derived from the reported half-life.** The elimination rate constant
+  is `kel = log(2) / 3.8 h` (`lkel = log(log(2)/3.8)`); the value 3.8 h is the
+  paper's median terminal half-life (Table 2), and `kel` itself is not printed
+  in the source.
+- **Representative replication profile.** Figures 4 and 5 are per-patient in the
+  source (six patients with different starting concentrations and half-lives).
+  The vignette replicates the shared structural relationships with a single
+  typical-value profile starting at the highest observed concentration, which is
+  sufficient to sweep the full Emax curve.
+- No correction or erratum to Megarbane 2007 was found as of 2026-12-24.

@@ -309,7 +309,7 @@ Niu_2017_veliparib <- function() {
     etalvc        ~ 0.071289  # var = 0.267^2 ; Niu 2017 Table 2 'omega Vc/F (CV%) = 26.7%' (%RSE 29.4; bootstrap median 26.7%, 95%CI 18.7-35.3%)
     etalvp        ~ 0.146689  # var = 0.383^2 ; Niu 2017 Table 2 'omega Vp/F (CV%) = 38.3%' (%RSE 47.6; bootstrap median 38.3%, 95%CI 29.0-47.3%)
     etalcl_renal  ~ 0.120409  # var = 0.347^2 ; Niu 2017 Table 2 'omega CLR/F (CV%) = 34.7%' (%RSE 29.5; bootstrap median 34.7%, 95%CI 27.2-45.2%)
-    etalcl_nonren ~ 0.221841  # var = 0.471^2 ; Niu 2017 Table 2 'omega CLNR/F (CV%) = 47.1%' (%RSE 27.9; bootstrap median 47.1%, 95%CI 34.6-57.4%)
+    etalcl_nonrenal ~ 0.221841  # var = 0.471^2 ; Niu 2017 Table 2 'omega CLNR/F (CV%) = 47.1%' (%RSE 27.9; bootstrap median 47.1%, 95%CI 34.6-57.4%)
     etalvc_m8     ~ 0.383161  # var = 0.619^2 ; Niu 2017 Table 2 'omega Vc_met (CV%) = 61.9%' (%RSE 35.5; bootstrap median 62.0%, 95%CI 47.2-76.7%)
     etalvp_m8     ~ 0.439569  # var = 0.663^2 ; Niu 2017 Table 2 'omega Vp_met (CV%) = 66.3%' (%RSE 31.7; bootstrap median 66.3%, 95%CI 42.4-85.4%)
     etalcl_m8     ~ 0.107584  # var = 0.328^2 ; Niu 2017 Table 2 'omega CLmet (CV%) = 32.8%' (%RSE 22.2; bootstrap median 32.8%, 95%CI 21.6-39.0%)
@@ -372,7 +372,7 @@ Niu_2017_veliparib <- function() {
     #    rows report.
     frenal    <- 1 - fm
     cl_renal  <- exp(lcl + etalcl_renal)  * frenal * (CRCL / 95)^e_crcl_cl_renal
-    cl_nonren <- exp(lcl + etalcl_nonren) * fm
+    cl_nonrenal <- exp(lcl + etalcl_nonrenal) * fm
 
     # 4. M8 disposition.
     vc_m8 <- exp(lvc_m8 + etalvc_m8)
@@ -387,10 +387,10 @@ Niu_2017_veliparib <- function() {
     d/dt(depot)          <- -ka * depot
     d/dt(central)        <-  ka * depot -
                              cl_renal  * central / vc -
-                             cl_nonren * central / vc -
+                             cl_nonrenal * central / vc -
                              q * central / vc + q * peripheral1 / vp
     d/dt(peripheral1)    <-  q * central / vc - q * peripheral1 / vp
-    d/dt(central_m8)     <-  cl_nonren * central / vc -
+    d/dt(central_m8)     <-  cl_nonrenal * central / vc -
                              cl_m8 * central_m8 / vc_m8 -
                              q_m8 * central_m8 / vc_m8 + q_m8 * peripheral1_m8 / vp_m8
     d/dt(peripheral1_m8) <-  q_m8 * central_m8 / vc_m8 - q_m8 * peripheral1_m8 / vp_m8

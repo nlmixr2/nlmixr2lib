@@ -1,0 +1,25 @@
+names:
+- T_OGTT
+type: continuous
+scope: specific
+units: min
+description: Time elapsed since the subject ingested the oral glucose load of an oral
+  glucose tolerance test (OGTT). Drives a closed-form gut glucose appearance rate
+  Ra(t) in an oral glucose minimal model whose published code evaluates Ra from the
+  record time.
+source_aliases:
+- alias: TIME
+  note: '`TIME` -- Liu 2026 Supplementary Appendix B.2 control stream, where `RA`
+    is computed in `$PK` from the record TIME (glucose load at TIME = 0).'
+  from: bullet
+example_models:
+- Liu_2026_empagliflozin_glucose.R
+- Liu_2026_dorzagliatinEmpagliflozin_glucose.R
+- Liu_2026_dorzagliatin_glucose.R
+notes: 'Reference: continuous regressor; 0 at the glucose load. Member of the `T_<event>`
+  family, carried in minutes like `T_ANAESTHESIA` and the other intra-operative and
+  minute-scale members, to match the minimal model''s time unit. With a dense record
+  grid, or `linear()` interpolation, the Ra it drives tends to the continuous published
+  equation.'
+gloss: canonical for time since ingestion of an oral glucose load
+section: Surgical history / disease state

@@ -1,0 +1,31 @@
+names:
+- DIS_ILD_ACUTE
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the record was taken at the time an episode of interstitial lung
+  disease (ILD) developed / was diagnosed during treatment; 0 = any other time, including
+  every record of a subject who never developed ILD and the pre-ILD records of a subject
+  who later did. **Time-varying WITHIN subject**: it marks the phase of an acute ILD
+  episode (typically drug-induced pneumonitis on a tyrosine kinase inhibitor), not
+  membership of an ILD cohort. Record per model how the source dated the ILD records
+  (sample drawn at diagnosis, or a window around it).'
+reference_category: 0 (at a time other than ILD development).
+source_aliases:
+- alias: PERI
+  note: '`PERI` -- the Kawata 2019 Table 2 indicator (''PERI is 0 at the time of no
+    ILD diagnosis and 1 at the time of ILD diagnosis''); the Online Resource calls
+    it ''ILD period'' (''at times other than ILD development'' vs ''at the time of
+    ILD development''). Same orientation, no value transformation.'
+  from: bullet
+example_models: Kawata_2019_gefitinib.R
+notes: Registered in the `DIS_<condition>` family on the pattern of `DIS_MALARIA_ACUTE`;
+  the `_ACUTE` suffix is load-bearing for the same reason. A subject-level "developed
+  ILD at any time" indicator is a different concept -- in Kawata 2019 that indicator
+  ('ILD status') was tested and not retained, while the period indicator was -- so
+  do not encode a cohort-membership flag in this column. Distinct from `DIS_SSC_ILD`,
+  a time-fixed aetiology label for chronic fibrosing ILD, and from `DIS_PNEUMONIA`
+  (infectious pneumonia comorbidity).
+gloss: canonical for record-at-interstitial-lung-disease-development (vs other times)
+  indicator
+section: Disease state (cross-population indicators)

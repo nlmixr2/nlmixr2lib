@@ -199,7 +199,7 @@ thresholds.
 # phenotypes: the modal cell, a highly sensitive cell, a combination-only cell,
 # and a fully resistant cell.
 check_cells <- tibble::tribble(
-  ~cellid, ~Bcl20, ~Bclxl0, ~Mcl10,  ~BIM0, ~PUMA0, ~NOXA0,   ~BAK0, ~BAXc0, ~Veneto_0, ~Veneto_5,
+  ~cellid, ~bcl20, ~bclxl0, ~mcl10,  ~bim0, ~puma0, ~noxa0,   ~bak0, ~baxc0, ~Veneto_0, ~Veneto_5,
      4272, 1356.45, 688.19, 424.63, 303.71, 133.76, 141.20,   29.62, 652.49,        10,      0.16,
       130,  804.00, 730.00,   2.00, 100.00, 175.00,  25.00,    0.00, 500.00,      0.08,      0.08,
      7383,  244.00,  50.00,  82.00,  50.00,   0.00,  50.00,  500.00, 500.00,       Inf,      5.00,
@@ -209,9 +209,9 @@ check_cells <- tibble::tribble(
 conc_ladder <- c(0, 0.08, 0.16, 0.32, 0.64, 1.3, 2.6, 5, 10, 20)
 
 sens_grid <- tidyr::crossing(
-  check_cells |> select(cellid, Bcl20, Bclxl0, Mcl10, BIM0, PUMA0, NOXA0, BAK0, BAXc0),
-  Bcl2_I0 = conc_ladder,
-  Mcl1_I0 = c(0, 5)
+  check_cells |> select(cellid, bcl20, bclxl0, mcl10, bim0, puma0, noxa0, bak0, baxc0),
+  bcl2_i0 = conc_ladder,
+  mcl1_i0 = c(0, 5)
 ) |>
   mutate(id = row_number())
 
@@ -232,9 +232,9 @@ fate <- sim_sens |>
   left_join(sens_grid, by = "id")
 
 threshold <- fate |>
-  group_by(cellid, Mcl1_I0) |>
+  group_by(cellid, mcl1_i0) |>
   summarise(
-    simulated = if (any(dead)) min(Bcl2_I0[dead]) else Inf,
+    simulated = if (any(dead)) min(bcl2_i0[dead]) else Inf,
     .groups = "drop"
   )
 ```
@@ -242,22 +242,22 @@ threshold <- fate |>
 ```{r celltheque-compare}
 reported <- check_cells |>
   select(cellid, `0` = Veneto_0, `5` = Veneto_5) |>
-  pivot_longer(-cellid, names_to = "Mcl1_I0", values_to = "deposited") |>
-  mutate(Mcl1_I0 = as.numeric(Mcl1_I0))
+  pivot_longer(-cellid, names_to = "mcl1_i0", values_to = "deposited") |>
+  mutate(mcl1_i0 = as.numeric(mcl1_i0))
 
 comparison <- threshold |>
-  left_join(reported, by = c("cellid", "Mcl1_I0")) |>
+  left_join(reported, by = c("cellid", "mcl1_i0")) |>
   # Element-wise on purpose: a whole-vector all.equal() here would collapse to a
   # single scalar and could mark every row as agreeing when only most of them do.
   mutate(agrees = (is.infinite(simulated) & is.infinite(deposited)) |
            (is.finite(simulated) & is.finite(deposited) &
               abs(simulated - deposited) < 1e-8)) |>
-  arrange(cellid, Mcl1_I0)
+  arrange(cellid, mcl1_i0)
 
 comparison |>
   rename(
     `Virtual cell` = cellid,
-    `A-1210477 (uM)` = Mcl1_I0,
+    `A-1210477 (uM)` = mcl1_i0,
     `Simulated threshold (uM)` = simulated,
     `Deposited threshold (uM)` = deposited,
     Agrees = agrees
@@ -276,8 +276,8 @@ is untouched by venetoclax alone yet dies at 5 uM in combination.
 ```{r pore-trajectory, fig.cap = "Pore formation after venetoclax exposure at 700 h for virtual cell 4272. The 10% threshold (dashed) is the MOMP / apoptosis criterion."}
 traj_grid <- check_cells |>
   filter(cellid == 4272) |>
-  select(Bcl20, Bclxl0, Mcl10, BIM0, PUMA0, NOXA0, BAK0, BAXc0) |>
-  tidyr::crossing(Bcl2_I0 = c(0, 0.64, 5, 10, 20)) |>
+  select(bcl20, bclxl0, mcl10, bim0, puma0, noxa0, bak0, baxc0) |>
+  tidyr::crossing(bcl2_i0 = c(0, 0.64, 5, 10, 20)) |>
   mutate(id = row_number())
 
 sim_traj <- rxode2::rxSolve(
@@ -285,13 +285,13 @@ sim_traj <- rxode2::rxSolve(
   atol = 1e-8, rtol = 1e-8, useLinCmt = FALSE
 ) |>
   as.data.frame() |>
-  left_join(traj_grid |> select(id, Bcl2_I0), by = "id")
+  left_join(traj_grid |> select(id, bcl2_i0), by = "id")
 
 stopifnot(n_ids(sim_traj) == nrow(traj_grid))
 
 sim_traj |>
   filter(time >= 690) |>
-  ggplot(aes(time, Pore, colour = factor(Bcl2_I0))) +
+  ggplot(aes(time, Pore, colour = factor(bcl2_i0))) +
   geom_line(linewidth = 0.8) +
   geom_hline(yintercept = 10, linetype = "dashed") +
   labs(x = "Time (h)", y = "Pore (% of total BAX + BAK)",
@@ -308,7 +308,7 @@ the deposit, together with each cell's pre-computed death thresholds.
 
 ```{r vt-composition}
 sudhl4_vt <- tibble::tribble(
-    ~cellid,        ~n,    ~Bcl20,   ~Bclxl0,    ~Mcl10,     ~BIM0,    ~PUMA0,    ~NOXA0,     ~BAK0,    ~BAXc0, ~Veneto_0, ~Veneto_15,    ~A11_0,   ~A11_15,
+    ~cellid,        ~n,    ~bcl20,   ~bclxl0,    ~mcl10,     ~bim0,    ~puma0,    ~noxa0,     ~bak0,    ~baxc0, ~Veneto_0, ~Veneto_15,    ~A11_0,   ~A11_15,
        4272,        11,   1356.45,    688.19,    424.63,    303.71,    133.76,     141.2,     29.62,    652.49,        10,       0.08,       Inf,       Inf,
        7383,         7,       244,        50,        82,        50,         0,        50,       500,       500,       Inf,       0.08,       Inf,       Inf,
        6868,         6,       468,        50,       146,        75,         0,         0,      1000,         0,       Inf,       0.08,       Inf,       Inf,
@@ -624,9 +624,9 @@ prints `Cl (L/h, RSE %)` alongside `V (L/kg)`. Clearance must be L/h/kg for
 **3. BAX/BAK turnover rate.** The Supplement prose says every BAX/BAK-containing
 compartment degrades with a "half-life = 22 h", which implies 0.0315 1/h. The
 deposited code -- which is what generated every published result -- uses
-`kelimBAXBAK = 0.014` 1/h, a half-life of 49.5 h. The extracted model follows
+`kelim_baxbak = 0.014` 1/h, a half-life of 49.5 h. The extracted model follows
 the code. Users wanting the prose value can override
-`kelimBAXBAK = log(2) / 22`.
+`kelim_baxbak = log(2) / 22`.
 
 **4. A-1210477 top concentration.** The Methods state A-1210477 was tested at
 "0, 5, 10, or 20 uM". Both the deposited assay dataset
@@ -645,7 +645,7 @@ free BCL-XL and activated BAK. Because this is the code that produced every
 published figure and every deposited cell-fate record -- which the extracted
 model reproduces exactly, see the celltheque check above -- the equation is
 retained verbatim rather than silently corrected. The structurally intended form
-would be `d/dt(Bclxl_BAKa) <- R37_complex_Bclxl_BAKa - Bclxl_BAKa * kelimBAXBAK * switchE`.
+would be `d/dt(Bclxl_BAKa) <- R37_complex_Bclxl_BAKa - Bclxl_BAKa * kelim_baxbak * switche`.
 
 **6. Mixed concentration units in the drug-effect term.** The deposited model
 computes both `Veneto_plasma` (mg/L) and `Veneto_plasma_microMolai` (uM) but
@@ -654,7 +654,7 @@ feeds the **mg/L** value into `Veneto_tumor`, which is then multiplied by
 868.44/1000 = 0.868. In practice this is absorbed by the plasma-to-tumor
 conversion factor, which the authors themselves describe as carrying "very high
 uncertainty" (they assume 0.3). Retained as deposited; noted so a downstream
-user does not treat `ratioTumor` as a purely physiological quantity. The
+user does not treat `ratio_tumor` as a purely physiological quantity. The
 in-vitro exposures (`Bcl2_I0` etc.) are unaffected -- they are in uM
 throughout.
 
@@ -672,10 +672,10 @@ throughout.
   These are carried as a single shared pair (`kforward_olig` / `kbackward_olig`).
   Likewise the per-partner dissociation constants, which are identical across
   every partner of a given antiapoptotic protein, are carried as
-  `kbackward_Bcl2` / `_Bclxl` / `_Mcl1`, and the six identical activator-effector
+  `kbackward_bcl2` / `_Bclxl` / `_Mcl1`, and the six identical activator-effector
   constants as `kforward_act` / `kbackward_act` / `k_activation`. No numeric
   value is changed by this consolidation.
-- **`ratioTumor` default.** Shipped as 1 (the deposited in-vitro default). The
+- **`ratio_tumor` default.** Shipped as 1 (the deposited in-vitro default). The
   in-vivo simulations in the paper set it to 0.3.
 - **Mouse PK covariate coefficients** are back-calculated as ratios
   (3.54/6.54, 3.56/6.54, 1.65/0.856) because the Supplement prints the resulting

@@ -1,0 +1,20 @@
+names:
+- NON_ECZTRA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = not the ECZTRA trial; 0 = ECZTRA.
+reference_category: 0 (enrolled in an ECZTRA phase 3 trial).
+source_aliases:
+- alias: nonECZTRA
+  note: '`nonECZTRA` (same orientation, no value transformation) -- the mixed-case
+    spelling used in `Soehoel_2022_tralokinumab.R`''s source paper, recorded in that
+    model''s `source_name` field.'
+  from: bullet
+example_models: Soehoel_2022_tralokinumab.R
+notes: Renamed from the source's mixed-case `nonECZTRA` on 2026-09-09, when the ALL-CAPS
+  convention became machine-enforced. `NON_ECZTRA` was taken over `STUDY_NON_ECZTRA`
+  because the model file's own rename note named it; the `STUDY_*` family names the
+  cohort a subject IS in, whereas this indicator is the complement of one.
+gloss: canonical for non-ECZTRA-trial indicator
+section: Formulation / assay / study

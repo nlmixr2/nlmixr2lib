@@ -1,0 +1,19 @@
+names:
+- SNP_SLCO3A1_RS8027174
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *SLCO3A1* rs8027174 single-nucleotide
+  polymorphism (g.91941607G>T; intron variant; encodes the OATP3A1 organic anion transporter).
+  1 = at least one variant (T) allele present (heterozygous G/T or homozygous T/T);
+  0 = homozygous G/G. Time-fixed per subject (germline genotype).
+reference_category: 0 (homozygous G/G).
+example_models:
+- Stillemans_2021_darunavir.R
+- Stillemans_2021b_darunavir.R
+notes: In the Stillemans 2021 Belgian HIV cohort 18 of 123 genotyped subjects were
+  G/T and none T/T (Table 2), so the indicator is effectively heterozygote-vs-G/G
+  there. Distinct from the other *SLCO3A1* SNP genotyped in that study, rs4294800
+  (g.91917464G>A), which was screened on CL and V but not retained.
+gloss: canonical for SLCO3A1 rs8027174 variant indicator
+section: Pharmacogenomic SNPs

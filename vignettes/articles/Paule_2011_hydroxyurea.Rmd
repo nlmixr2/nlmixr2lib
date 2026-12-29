@@ -366,7 +366,7 @@ knitr::kable(
   constants are reported in 1/h and CL/F is reported in L/h; the PD
   parameters are in 1/day. To run PK and PD on a single time scale we
   multiply each PK rate constant by 24 h/day (and CL/F by 24 h/day) when
-  declaring `lka`, `lcl`, `lkcp`, `lkpc`. The fundamental disposition is
+  declaring `lka`, `lcl`, `lk12`, `lk21`. The fundamental disposition is
   unchanged.
 - **HbF inhibition activation.** Paule 2011 found Imax saturated across
   the full studied dose range (Cc ~ 0.5-9 mg/L) and could not identify a

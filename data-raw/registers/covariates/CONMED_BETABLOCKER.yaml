@@ -1,0 +1,18 @@
+names:
+- CONMED_BETABLOCKER
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject was receiving a beta-adrenergic receptor blocker (e.g. bisoprolol,
+  carvedilol, metoprolol, nebivolol) as a co-medication at the record, 0 = no beta-blocker.
+  Pooled drug-class indicator; the agents are rarely recorded individually. Standard
+  background therapy in heart failure.
+reference_category: paper-specific; document per-model. In `Eissing_2027_finerenone_ntprobnp.R`
+  the reference is beta-blocker use (1) and the estimated effect is carried by the
+  NO-use group (0).
+example_models: Eissing_2027_finerenone_ntprobnp.R
+notes: Member of the drug-class arm of the `CONMED_<X>` family (`CONMED_STATIN`, `CONMED_CCB`,
+  `CONMED_DIURETIC`, `CONMED_RAS_INHIBITOR`, ...). A model needing a single named
+  agent registers `CONMED_<INN>` instead.
+gloss: canonical for concomitant beta-blocker coadministration indicator
+section: Formulation / assay / study

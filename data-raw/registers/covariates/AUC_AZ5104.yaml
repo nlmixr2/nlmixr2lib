@@ -1,0 +1,27 @@
+names:
+- AUC_AZ5104
+type: continuous
+scope: specific
+units: nmol*h/L
+description: 'Per-subject steady-state AUC over the 24 h dosing interval of AZ5104
+  (N-desmethyl osimertinib), from the individual apparent AZ5104 clearance of a joint
+  osimertinib / AZ5104 population PK model, supplied as a static exposure column to
+  exposure-response models that carry no PK layer. Units: From `Johnson_2025_osimertinib`
+  (fixed parent-to-metabolite fraction fm = 0.25, cl_az5104 in L/h): `AUC_AZ5104 =
+  0.25 * dose_mg / cl_az5104 * 1e6 / 499.62`, i.e. the molar steady-state formation
+  rate divided by the metabolite clearance.'
+source_aliases:
+- alias: AUCss
+  note: '`AUCss` (AZ5104) -- Johnson 2024 Methods and Tables S7 / S11.'
+  from: bullet
+example_models:
+- Johnson_2024_osimertinib_ild_az5104.R
+- Johnson_2024_osimertinib_lvef_az5104.R
+notes: 'Reference: enters the founding models on the natural-log scale, uncentred.
+  The typical 80 mg patient of `Johnson_2025_osimertinib` (CL/F of AZ5104 31.3 L/h)
+  has about 1280 nM*h. Member of the `AUC_<DRUG>` family; the development code is
+  used because AZ5104 has no INN. The fm = 0.25 conversion fraction is an identifiability
+  anchor of the PK model, so an AZ5104 AUC is only meaningful together with the PK
+  model that produced it.'
+gloss: canonical for steady-state AUC of AZ5104, the active osimertinib metabolite
+section: Drug exposure metrics

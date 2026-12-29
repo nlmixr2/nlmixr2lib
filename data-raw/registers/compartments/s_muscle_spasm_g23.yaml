@@ -1,0 +1,14 @@
+names:
+- s_muscle_spasm_g23
+role: Probability of pooled muscle-spasm grade 2/3 in the three-state continuous-time
+  Markov model; dimensionless.
+source_aliases:
+- alias: PR23
+  note: '`PR23` / `A(7)` -- Lu 2020 Model S1; `P(AE=2/3)` in Eq. 10.'
+  from: header
+example_models: Lu_2020_vismodegib_spasm_ctmm.R
+notes: Grades 2 and 3 are pooled because only 3 of 74 patients had grade 3 in the
+  founding study; the transitions to and from it include the non-neighbouring 0 <->
+  2/3 pair.
+gloss: 'canonical CTMM state: probability of grade 2 or 3 muscle spasm'
+section: Markov state-occupancy probabilities (`s_<state>` namespace)

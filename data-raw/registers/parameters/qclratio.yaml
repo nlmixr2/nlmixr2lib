@@ -1,0 +1,9 @@
+names:
+- qclratio
+type: paper-named-param
+role: Bare ratio of inter-compartmental clearance to total clearance.
+example_models:
+- Penney_2025_tce_tmdd_qsp.R
+- vanderVeer_2025_amikacin.R
+gloss: canonical bare ratio of inter-compartmental clearance to total clearance
+section: Paper-named mechanistic parameters

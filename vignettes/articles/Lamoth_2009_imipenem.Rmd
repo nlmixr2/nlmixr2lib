@@ -79,13 +79,13 @@ population pharmacokinetic model).
 
 | Parameter / equation                                            | Value             | Source location |
 |-----------------------------------------------------------------|-------------------|-----------------|
-| `lcl_nonren` (Non-renal CL intercept)                           | log(10.7)         | Table 2 row "Nonrenal CL" |
+| `lcl_nonrenal` (Non-renal CL intercept)                           | log(10.7)         | Table 2 row "Nonrenal CL" |
 | `lcl_renal` (Renal CL slope at CRCL = 100 mL/min)               | log(4.79)         | Table 2 row "Renal CL" (per 100 mL/min GFR) |
 | `lvc` (Central volume at 70 kg)                                 | log(33.5)         | Table 2 row "V (liters per 70 kg BW)" |
 | `e_wt_vc` (Linear WT exponent on Vc, fixed)                     | fixed(1)          | Results paragraph 3 ("V as a multiple of body weight"); Table 2 V row reported "per 70 kg BW" |
 | `etalcl ~ log(1 + 0.17^2)`                                      | 0.0285            | Table 2 row "Nonrenal CL" parenthetical "(17% +/- 6%)" -- BSV on total CL after the GFR covariate (see Assumptions and deviations) |
 | `propSd <- 0.59`                                                | 0.59              | Table 2 row "Residual error" "(59% +/- 7%)" -- proportional CV |
-| `cl <- (cl_nonren + cl_renal * CRCL / 100) * exp(etalcl)`       | n/a               | Results paragraph 3 (additive non-renal + GFR-linear renal CL model) |
+| `cl <- (cl_nonrenal + cl_renal * CRCL / 100) * exp(etalcl)`       | n/a               | Results paragraph 3 (additive non-renal + GFR-linear renal CL model) |
 | `vc <- exp(lvc) * (WT / 70)^e_wt_vc`                            | n/a               | Results paragraph 3 ("V as a multiple of body weight"); Table 2 V row reported "per 70 kg BW" |
 | `d/dt(central) <- -kel * central`                               | n/a               | Results paragraph 3 ("The simplest population pharmacokinetic model (one compartment, no covariate) ..."; "Introducing a second compartment ... did not result in a significant decrease of the objective function") |
 | `Cc ~ prop(propSd)`                                             | n/a               | Table 2 row "Residual error" (proportional model) |
@@ -388,7 +388,7 @@ knitr::kable(
   CRCL / 100) * exp(etalcl)`), giving a residual unexplained 17% CV on total
   CL that is consistent with the paper's narrative reduction from 26% to
   17%. An alternative reading would place ETA only on the non-renal arm
-  (`etalcl_nonren`); the placement of "(17% +/- 6%)" within the Nonrenal CL
+  (`etalcl_nonrenal`); the placement of "(17% +/- 6%)" within the Nonrenal CL
   row is consistent with that reading too. Without the underlying NONMEM
   control stream the two parameterizations cannot be distinguished from
   Table 2 alone; the present choice is the one that best reconciles the

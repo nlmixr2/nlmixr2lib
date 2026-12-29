@@ -41,7 +41,6 @@ Siccardi_2012_efavirenz <- function() {
       description = "Count of CYP2B6 c.516G>T (rs3745274, p.Q172H) T-alleles per subject (0/1/2). 0 = GG homozygous wild-type, 1 = GT heterozygous, 2 = TT homozygous variant.",
       units = "(count)",
       type = "continuous",
-      reference_category = "0 (516GG homozygous wild-type)",
       notes = paste(
         "Time-invariant germline genotype; the only covariate retained in the",
         "final population PK model (Siccardi 2012 Results, 'Population PK",
@@ -59,7 +58,8 @@ Siccardi_2012_efavirenz <- function() {
         "Results, 'Population PK model', n = 157): 41 subjects 516GT, 10",
         "subjects 516TT, therefore 106 subjects 516GG.",
         sep = " ",
-        "Units: 0/1/2 alleles per subject."
+        "Units: 0/1/2 alleles per subject.",
+        "Reference: 0 (516GG homozygous wild-type)."
       ),
       source_name = "CYP2B6 516 G>T genotype"
     )

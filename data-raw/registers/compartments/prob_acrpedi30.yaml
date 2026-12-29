@@ -1,0 +1,20 @@
+names:
+- prob_acrpedi30
+role: 'Probability (0..1) that a child with juvenile rheumatoid / idiopathic arthritis
+  meets the ACR Pediatric 30 criterion (JRA-30 Definition of Improvement: >= 30% improvement
+  in at least 3 of the 6 JRA core-set variables with > 30% worsening in at most one)
+  at a given visit, in a longitudinal logistic exposure-response model.'
+source_aliases:
+- alias: RESPO
+  note: '`RESPO` / `p(RESPO = 1)` -- FDA 2006 celecoxib pharmacometrics review.'
+  from: header
+example_models:
+- FDA_2006_celecoxib_er_auc.R
+- FDA_2006_celecoxib_er_dose.R
+notes: 'A probability, not a measured score; carries a placeholder additive residual
+  because the source likelihood is Bernoulli. Distinct from the adult `prob_acr20`
+  / `prob_acr50` / `prob_acr70`: the ACR Pedi criteria use a different core set (including
+  parent global assessment and CHAQ) and a different counting rule, so the two are
+  not interchangeable thresholds of one score.'
+gloss: canonical longitudinal ACR Pedi 30 (JRA-30 DOI) responder probability output
+section: Paper-specific PD-endpoint output states

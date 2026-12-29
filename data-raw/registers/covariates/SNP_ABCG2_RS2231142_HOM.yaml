@@ -1,0 +1,53 @@
+names:
+- SNP_ABCG2_RS2231142_HOM
+type: binary
+scope: general
+units: (binary)
+description: 'Binary genotype indicator for the *ABCG2* (BCRP) rs2231142 single-nucleotide
+  polymorphism (c.421C>A; exon 5; amino-acid Q141K / p.Gln141Lys; population MAF ~30-60%
+  in East Asians, ~5-15% in Caucasians and African-Americans). 1 = homozygous variant
+  (421A/A) carrier; 0 = otherwise (the union of heterozygous 421C/A and homozygous
+  wild-type 421C/C). This is a recessive-model encoding: heterozygotes are pooled
+  with wild-type homozygotes because Ueshima 2018 (the founding example) reported
+  that only the 421A/A stratum had a distinct typical-value covariate effect on apixaban
+  non-renal clearance. Time-fixed per subject (germline genotype).'
+reference_category: 0. In a recessive-model (`_HOM`-only) encoding the 0-level is
+  the union of homozygous wild-type 421C/C and heterozygous 421C/A. In a paired-indicator
+  encoding (`SNP_ABCG2_RS2231142_HET` also present) the reference group is the 421C/C
+  wild-type homozygote stratum, i.e. both indicators = 0.
+source_aliases:
+- alias: TT
+  note: '`TT` -- used in `Zhang_2026_imatinib.R` (Zhang 2026 final-model equation
+    exponent `TT`, G>T strand; Table 5 row `ABCG2 rs2231142 TT on CL/F`).'
+  from: bullet
+example_models:
+- Ueshima_2018_apixaban.R
+- Jiang_2023_imatinib.R
+- Toshimoto_2017_irinotecan_pbpk.R
+- Zhang_2026_imatinib.R
+- Vora_2021_oxypurinol.R
+notes: 'Distinct from `SNP_ABCG2_RS4148157` in two ways: (a) a different SNP (rs2231142
+  is the well-characterised coding Q141K variant in exon 5, whereas rs4148157 is an
+  intronic variant in intron 11 that is in strong linkage disequilibrium with rs2231142
+  and used by Roberts 2016 as a surrogate marker), (b) a different genetic model (recessive
+  421A/A-only in Ueshima 2018 vs dominant any-A-allele in Roberts 2016 rs4148157).
+  **Strand orientation:** papers report this SNP either as c.421C>A (dbSNP reference
+  orientation, variant allele A) or as G>T on the opposite strand (variant allele
+  T); the two are the same variant, so 421C/C = GG, 421C/A = GT, and 421A/A = TT.
+  Always map the paper''s genotype labels onto the reference-orientation strata before
+  assigning indicator values. **Genetic-model orientations:** use `SNP_ABCG2_RS2231142_HOM`
+  alone for a recessive encoding (Ueshima 2018); pair it with `SNP_ABCG2_RS2231142_HET`
+  when the source paper assigns a distinct typical-value effect to each of the three
+  genotype strata (Jiang 2023), following the `SLCO1B1_HAP15_HET` / `SLCO1B1_HAP15_HOM`
+  and `CYP3A5_STAR1_HET` / `CYP3A5_STAR1_HOM` precedents. The per-subject column value
+  is identical in both encodings (1 iff the subject is 421A/A); only the model''s
+  reference-category interpretation changes, which is why the paired form does not
+  need a separate canonical for the homozygote. When a future paper uses a dominant-model
+  encoding (any-A-allele = 1, pooling heterozygotes with homozygous variants into
+  a single carrier group), register a paired companion canonical `SNP_ABCG2_RS2231142_CARRIER`
+  so the two genetic-model orientations remain separate canonicals. The Q141K variant
+  impairs ABCG2 plasma-membrane localisation and function; it is the most commonly
+  studied ABCG2 pharmacogenetic SNP in popPK literature (substrates include apixaban,
+  rosuvastatin, sulfasalazine, topotecan, methotrexate).'
+gloss: canonical for ABCG2 rs2231142 (Q141K) homozygous-variant indicator
+section: Pharmacogenomic SNPs

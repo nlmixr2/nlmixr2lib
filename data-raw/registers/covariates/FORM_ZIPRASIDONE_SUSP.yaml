@@ -1,0 +1,19 @@
+names:
+- FORM_ZIPRASIDONE_SUSP
+type: binary
+scope: specific
+units: (binary)
+description: 1 = ziprasidone given as the oral suspension, 0 = ziprasidone capsule
+  (GEODON).
+reference_category: 0 (capsule).
+source_aliases:
+- alias: Formulation
+  note: '`Formulation` -- FDA review of NDA 20-825 pediatric supplement (2009), PDF
+    p. 30 (0 = capsule, 1 = oral suspension).'
+  from: bullet
+example_models: FDA_2009_ziprasidone_pooled_susp.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family. The oral suspension
+  is not bioequivalent to the capsule for Cmax under fasting conditions (review PDF
+  p. 52).
+gloss: canonical for the ziprasidone oral suspension indicator
+section: Formulation / assay / study

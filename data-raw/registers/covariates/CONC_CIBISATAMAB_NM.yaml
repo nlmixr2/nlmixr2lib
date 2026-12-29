@@ -1,0 +1,39 @@
+names:
+- CONC_CIBISATAMAB_NM
+type: continuous
+scope: specific
+units: nM
+description: Applied (time-invariant) concentration of the CEA x CD3 T-cell bispecific
+  cibisatamab in the medium of an in-vitro tumor-cell / PBMC / fibroblast co-culture,
+  supplied as an exogenous covariate that drives a downstream pharmacodynamic response
+  (the T-cell activation signal inducing 4-1BB expression in Sanchez 2023; the sigmoidal
+  tumor-cell killing rate in Van De Vyver 2022). Applied experimental concentration
+  in the in-vitro matrix; distinct from a state-derived plasma or tumor concentration
+  and from the `CP_<drug>` plasma-PD-driver family.
+source_aliases:
+- alias: CEA
+  note: '`CEA` -- the Monolix regressor of the deposited Sanchez 2023 Model 1 code
+    (cibisatamab is the CEA T-cell bispecific, CEA TCB).'
+  from: bullet
+- alias: TCB
+  note: '`TCB` -- the generic independent-variable name of the Van De Vyver 2022 dose-response
+    equations (Eq. 1, Eqs. 4-8).'
+  from: bullet
+example_models:
+- Sanchez_2023_ro7122290_invitro.R
+- VanDeVyver_2022_cibisatamab_cx1_invitro.R
+- VanDeVyver_2022_cibisatamab_mkn45_invitro.R
+notes: 'Reference: in Sanchez 2023 it enters the sigmoid Emax Signal `SignalMAX *
+  C^hill / (C^hill + EC50^hill)` of the 4-1BB expression model; in Van De Vyver 2022
+  it enters the killing rate `kmax * C / (EC50 + C)` (with the value converted nM
+  -> pM inside model(), because that paper''s Table S1 reports EC50 in pM). Set to
+  0 for the cibisatamab-free control well, where no drug effect acts and the tumor
+  pool grows logistically (and, in Sanchez 2023, basal 4-1BB synthesis stays switched
+  on). Specific scope because the value is bound to cibisatamab and to the in-vitro
+  co-culture design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>`
+  family (nM siblings `CONC_FOY251_NM`, `CONC_CEACAM5TCB_NM`). In Sanchez 2023 the
+  co-administered FAP-4-1BBL is not a covariate: it is dosed into the well''s free-drug
+  state because it binds and is depleted.'
+gloss: canonical for static in-vitro cibisatamab concentration driving a PD response
+  in a tumor-cell / PBMC co-culture
+section: Drug exposure metrics

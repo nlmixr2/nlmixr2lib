@@ -1,0 +1,13 @@
+names:
+- lhl
+- lmbl0
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lhl: log-transformed half-life of bacterial load decline.
+  lmbl0: log-transformed baseline bacterial load per inoculum.
+example_models:
+- Svensson_2017_bedaquiline.R
+- Tanneau_2020_bedaquiline.R
+gloss: canonical parameters shared by the Svensson 2017 and Tanneau 2020 models
+section: Parameters shared within one model lineage

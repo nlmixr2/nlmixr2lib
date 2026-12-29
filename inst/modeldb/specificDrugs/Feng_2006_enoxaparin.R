@@ -54,7 +54,7 @@ Feng_2006_enoxaparin <- function() {
     # Structural PK parameters at reference weight 70 kg and reference CrCL 80 mL/min
     # (4.8 L/h); Feng 2006 Table 2 Final-model column.
     lka      <- log(0.476);          label("Subcutaneous absorption rate (1/h)")                            # Feng 2006 Table 2 Final: Ka = 0.476 1/h (27.3% SE)
-    lcl_nr   <- fixed(log(0.229));   label("Non-renal clearance component theta_NR (L/h)")               # Feng 2006 Table 2 Final: theta_NR = 0.229 L/h (FIXED from Green 2003 ref [20])
+    lcl_nonrenal   <- fixed(log(0.229));   label("Non-renal clearance component theta_NR (L/h)")               # Feng 2006 Table 2 Final: theta_NR = 0.229 L/h (FIXED from Green 2003 ref [20])
     e_crcl_cl <- 0.744;              label("Renal CL slope per (CRCL_L_h / 4.8) i.e. per CRCL/80 mL/min (L/h)") # Feng 2006 Table 2 Final: theta_CrCL = 0.744 L/h (18.7% SE)
     lvc      <- log(6.78);           label("Central volume V2 at reference WT 70 kg (L)")             # Feng 2006 Table 2 Final: V2 = 6.78 L/70 kg (19.2% SE)
     lvp      <- log(6.19);           label("Peripheral volume V3 (L)")                                          # Feng 2006 Table 2 Final: V3 = 6.19 L (24.9% SE)
@@ -81,7 +81,7 @@ Feng_2006_enoxaparin <- function() {
     # the slope. The log-normal eta wraps the entire (intercept + slope * CRCL) sum.
     # Convert raw CRCL (mL/min) to L/h via x60/1000 = x0.06 implicitly inside the ratio:
     #   (CRCL_L_h / 4.8) = (0.06 * CRCL_mL_min / 4.8) = (CRCL / 80).
-    cl <- (exp(lcl_nr) + e_crcl_cl * (CRCL / 80)) * exp(etalcl)
+    cl <- (exp(lcl_nonrenal) + e_crcl_cl * (CRCL / 80)) * exp(etalcl)
 
     # 2. Volumes -- V2 scales linearly with WT/70 (no allometric exponent, per Feng
     # 2006 Results equation V2 = theta_2 * (weight/70) * exp(eta_V2)).

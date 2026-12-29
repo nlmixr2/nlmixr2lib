@@ -1,0 +1,14 @@
+names:
+- bcell_memory
+role: 'Antigen-specific memory B cells, in the units the source reports: a percentage
+  of total B cells by flow cytometry in the founding example, or a cell count in a
+  mechanistic humoral-response model. Distinct from the total B-lymphocyte pools `bcell`
+  / `bcell_periph`, which carry all B cells regardless of specificity.'
+example_models: Liao_2026_tozinameran_mbc.R
+notes: Named on the `bcell` stem with a spelled-out qualifier, like `bcell_periph`,
+  rather than the abbreviation `mbc`. `Dari_2023_ad26cov2s_selisa.R` and `Dari_2023_ad26cov2s_wtvna.R`
+  use the same state name for spike-specific memory B cells (cells) and list it under
+  `paper_specific_compartments`, which predates this entry. Ratified by the maintainers
+  with the Liao 2026 extraction (PMC13196138).
+gloss: canonical antigen-specific memory B-cell pool
+section: Cell populations and lymphoid tissues

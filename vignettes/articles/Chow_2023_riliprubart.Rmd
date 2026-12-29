@@ -1,0 +1,523 @@
+---
+title: "Riliprubart (Chow 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Riliprubart (Chow 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Chow_2023_riliprubart"))
+```
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: <https://doi.org/10.1111/cts.13481>
+* Open-access full text: <https://pmc.ncbi.nlm.nih.gov/articles/PMC10087070/>
+
+Riliprubart (development code SAR445088) is a humanized monoclonal
+antibody that binds the activated form of complement C1s and so inhibits the
+classical complement pathway while leaving the lectin and alternative pathways
+intact. Chow 2023 reports its first-in-human single and multiple ascending-dose
+study in healthy adults. The paper fits a two-compartment population PK model
+and two direct-response PK-PD models, one for classical-pathway activity by the
+Wieslab CP assay and one for complement-mediated hemolytic capacity (CH50).
+This model file holds the PK model and the CH50 PK-PD model: the PK layer
+predicts `Cc` (ug/mL) and the PD layer turns `Cc` into
+`complement_hemolytic_capacity` (CH50, U/mL). The Wieslab CP model is not
+included, because the paper does not publish its baseline or Imax estimates
+(see Assumptions and deviations).
+
+# Population
+
+The study was a single-centre, double-blind, randomized, placebo-controlled
+phase I trial of 93 healthy adults aged 18-50 years with body weight 45-110 kg
+and body mass index 18-32 kg/m^2. Part 1 gave single IV infusions of 2, 4, 8,
+16, 30 or 50 mg/kg (median infusion time 0.6 h) or single SC doses of 600 or
+1200 mg, plus 300 mg SC in a Japanese cohort; part 2 gave 300 or 600 mg SC
+once weekly for 4 weeks or 600 mg SC once daily for 3 days (Chow 2023 Methods,
+Study design). The population PK model was fitted to 1244 concentrations from
+the 70 participants who received riliprubart, and the CH50 PK-PD model to 963
+CH50 records from all 93 participants including placebo (Results). Of the 70
+riliprubart recipients 27 (38.6%) were women; cohort mean weights ranged from
+61.6 to 88.7 kg and the PK population's weights from 50.4 to 100.8 kg. Across
+both parts the participants were about 55% White, 24% Black or African
+American, 14% Asian and 6% of multiple races (Table 1).
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Two-compartment model, first-order SC absorption, linear elimination | -- | Results, Population PK modeling |
+| `lcl` (CL) | 2.12 mL/h = 0.00212 L/h | Table 3, 'Typical value of CL' |
+| `lvc` (V1) | 3053 mL = 3.053 L | Table 3, 'Typical value of V1' |
+| `lvp` (V2) | 2394 mL = 2.394 L | Table 3, 'Typical value of V2' |
+| `lq` (Q) | 14.9 mL/h = 0.0149 L/h | Table 3, 'Typical value of Q' |
+| `lka` (Ka) | 0.0102 1/h | Table 3, 'Typical value of Ka' |
+| `lfdepot` (F) | 0.754 | Table 3, 'Typical value of F'; Results 'bioavailability ... 75.4%' |
+| `ltlag` (LAG) | 2.48 h | Table 3, 'Typical value of LAG' |
+| `e_wt_vp`, `vp = V2 * (WT/70)^1.06` | 1.06 | Table 3, 'Power coefficient of weight on V2'; reference weight assumed |
+| `etalcl`, `etalvc`, `etalvp`, `etalq`, `etalka`, `etalfdepot` | 49.1, 37.4, 36.6, 60.6, 59.9, 75.0 %CV | Table 3, Interindividual variability (CV%) |
+| `propSd` | 0.0619 | Table 3, 'Proportional term' (printed 0.619; see Assumptions) |
+| `addSd` | 3.46 ug/mL | Table 3, 'Additive term'; Results 'RV = 3.46 ug/ml' |
+| CH50 direct sigmoid inhibitory model | -- | Results, PK/PD modeling ('direct response model with nonlinear effect') |
+| `le0` (Base) | 55.0 U/mL | Table 3, 'Typical value of base' |
+| `imax` (Imax) | 0.758 | Table 3, 'Typical value of Imax' |
+| `lic50` (IC50) | 16.6 ug/mL | Table 3, 'Typical value of IC50'; Abstract and Results |
+| `hill` (GAM) | 1.78 | Table 3, 'Typical value of GAM' |
+| `etale0`, `etalic50`, `etahill` | 32.1, 44.7, 70.4 %CV | Table 3, Interindividual variability (%CV) |
+| `addSd_complement_hemolytic_capacity` | 0.260 U/mL | Table 3, 'Additive term (U/ml)'; Results 'RV = 0.260 U/ml' |
+
+The between-subject variances are `omega^2 = log(1 + CV^2)` of the tabulated
+CV.
+
+# Typical-value checks
+
+The Results state that the total volume of distribution is 5.45 L and that the
+CH50 IC90 is 57.0 ug/mL. Both follow from the Table 3 estimates, and the
+terminal half-life of the typical 70 kg adult falls inside the 8-15 week range
+of the cohort-mean NCA half-lives.
+
+```{r typical}
+ini <- mod$theta
+cl <- exp(ini[["lcl"]])
+vc <- exp(ini[["lvc"]])
+vp <- exp(ini[["lvp"]])
+q <- exp(ini[["lq"]])
+kel <- cl / vc
+k12 <- q / vc
+k21 <- q / vp
+beta <- ((kel + k12 + k21) - sqrt((kel + k12 + k21)^2 - 4 * kel * k21)) / 2
+ic90 <- exp(ini[["lic50"]]) * 9^(1 / ini[["hill"]])
+typical <- data.frame(
+  Quantity = c(
+    "V1 + V2 (L)", "Terminal half-life (h)", "Terminal half-life (weeks)",
+    "CH50 IC90 (ug/mL)", "CH50 at full inhibition (U/mL)"
+  ),
+  Model = signif(c(
+    vc + vp, log(2) / beta, log(2) / beta / 168, ic90,
+    exp(ini[["le0"]]) * (1 - ini[["imax"]])
+  ), 4),
+  Paper = c("5.45", "-", "8-15 (cohort means)", "57.0", "-")
+)
+knitr::kable(typical, caption = "Typical-value quantities derived from Table 3.")
+stopifnot(
+  abs(vc + vp - 5.45) < 0.01,
+  abs(ic90 - 57.0) < 0.1,
+  log(2) / beta / 168 > 8, log(2) / beta / 168 < 15
+)
+```
+
+# Virtual cohorts
+
+Each simulated arm has 100 participants. Body weight is drawn from a normal
+distribution with the cohort's Table 1 mean and SD; draws outside the 45-110 kg
+inclusion range are redrawn rather than clamped. IV doses are given as a 0.6 h
+infusion (the median infusion time) and dosed per kg of the drawn weight. The
+sampling grid follows the normal times on the Figure 2 axis, out to 2520 h
+(day 106).
+
+```{r cohorts}
+draw_wt <- function(n, mean, sd) {
+  wt <- stats::rnorm(n, mean, sd)
+  bad <- wt < 45 | wt > 110
+  while (any(bad)) {
+    wt[bad] <- stats::rnorm(sum(bad), mean, sd)
+    bad <- wt < 45 | wt > 110
+  }
+  wt
+}
+
+obs_times <- c(
+  0, 0.6, 1.6, 4.6, 8.6, 24, 48, 72, 96, 120, 168, 240, 336, 504, 672,
+  840, 1008, 1344, 1848, 2520
+)
+
+# One arm: `dose_times` in h, `amt` in mg (IV: mg/kg x WT), route "iv" / "sc".
+make_arm <- function(arm, n, wt_mean, wt_sd, dose, route, dose_times, id0,
+                     times = obs_times) {
+  wt <- draw_wt(n, wt_mean, wt_sd)
+  ids <- id0 + seq_len(n)
+  amt <- if (route == "iv") dose * wt else rep(dose, n)
+  doses <- expand.grid(i = seq_len(n), time = dose_times) |>
+    dplyr::mutate(
+      id = ids[i], WT = wt[i], amt = amt[i], evid = 1L,
+      cmt = if (route == "iv") "central" else "depot",
+      rate = if (route == "iv") amt / 0.6 else 0
+    )
+  obs <- expand.grid(i = seq_len(n), time = times) |>
+    dplyr::mutate(
+      id = ids[i], WT = wt[i], amt = 0, evid = 0L, cmt = "central", rate = 0,
+      # Two endpoints (Cc and CH50): dvid = 1 on the central-state
+      # observation rows; both endpoint columns come back on every row.
+      dvid = 1L
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::select(-i) |>
+    dplyr::mutate(arm = arm) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Table 1 weights (mean, SD) per cohort.
+sad_design <- tibble::tribble(
+  ~arm,                     ~wt_mean, ~wt_sd, ~dose, ~route,
+  "2 mg/kg IV",             83.32,    8.88,   2,     "iv",
+  "4 mg/kg IV",             75.63,    11.98,  4,     "iv",
+  "8 mg/kg IV",             82.07,    8.62,   8,     "iv",
+  "16 mg/kg IV",            78.63,    13.89,  16,    "iv",
+  "30 mg/kg IV",            78.93,    10.76,  30,    "iv",
+  "50 mg/kg IV",            79.23,    21.42,  50,    "iv",
+  "600 mg SC",              88.73,    9.07,   600,   "sc",
+  "1200 mg SC",             68.95,    12.10,  1200,  "sc",
+  "300 mg SC (Japanese)",   61.63,    13.76,  300,   "sc"
+)
+
+n_arm <- 100
+rxode2::rxSetSeed(20230413)
+sad_events <- dplyr::bind_rows(lapply(seq_len(nrow(sad_design)), function(k) {
+  d <- sad_design[k, ]
+  make_arm(d$arm, n_arm, d$wt_mean, d$wt_sd, d$dose, d$route, 0, (k - 1) * n_arm)
+}))
+sad_sim <- rxode2::rxSolve(mod, events = sad_events, keep = "arm") |>
+  as.data.frame() |>
+  dplyr::mutate(arm = factor(arm, levels = sad_design$arm))
+```
+
+The SC bioavailability carries a 75% CV log-normal random effect on a typical
+value of 0.754, so the individual bioavailability exceeds 1 in a share of the
+simulated SC participants; the paper reports the same parameterization and
+does not bound it.
+
+```{r f-gt-1}
+f_share <- sad_sim |>
+  dplyr::filter(grepl("SC", arm)) |>
+  dplyr::distinct(id, fdepot) |>
+  dplyr::summarise(share_f_above_1 = mean(fdepot > 1))
+knitr::kable(f_share, digits = 2, caption = "Share of simulated SC participants with individual F > 1.")
+```
+
+# Replicate Figure 2: single-dose concentration-time profiles
+
+```{r fig2, fig.width = 8, fig.height = 4.5}
+sad_mean <- sad_sim |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(mean = mean(Cc), sd = stats::sd(Cc), .groups = "drop") |>
+  dplyr::mutate(route = ifelse(grepl("IV", arm), "(a) Single-dose IV", "(b) Single-dose SC"))
+ggplot(sad_mean, aes(time, mean, colour = arm)) +
+  geom_line() +
+  geom_point(size = 0.8) +
+  facet_wrap(~route, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Mean riliprubart concentration (ug/mL)", colour = NULL,
+    caption = "Replicates Figure 2a-b of Chow 2023 (simulated means)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation against Table 2 (single doses)
+
+Table 2 reports arithmetic-mean NCA parameters by cohort. The comparison below
+uses the arithmetic mean of the simulated per-participant PKNCA results. AUC is
+AUC0-inf from observed concentrations; the paper notes that its AUC
+extrapolations were 28-49%, so its AUC and half-life are less certain than its
+Cmax.
+
+```{r nca-sad}
+nca_conc <- sad_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, arm)
+nca_dose <- sad_events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, arm)
+sad_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_conc, Cc ~ time | arm + id),
+  PKNCA::PKNCAdose(nca_dose, amt ~ time | arm + id),
+  intervals = data.frame(
+    start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE,
+    half.life = TRUE
+  )
+))
+sad_sim_mean <- as.data.frame(sad_nca$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(arm, PPTESTCD) |>
+  dplyr::summarise(PPORRES = mean(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  dplyr::mutate(arm = as.character(arm))
+
+table2 <- tibble::tribble(
+  ~arm,                    ~cmax, ~aucinf.obs, ~half.life,
+  "2 mg/kg IV",            55.3,  96700,       2560,
+  "4 mg/kg IV",            111,   140000,      1610,
+  "8 mg/kg IV",            229,   322000,      2130,
+  "16 mg/kg IV",           464,   634000,      1890,
+  "30 mg/kg IV",           819,   1190000,     1970,
+  "50 mg/kg IV",           1180,  1390000,     1400,
+  "600 mg SC",             82.5,  198000,      1800,
+  "1200 mg SC",            185,   557000,      2050,
+  "300 mg SC (Japanese)",  51.2,  138000,      1630
+)
+cmp_sad <- nlmixr2lib::ncaComparisonTable(
+  simulated = sad_sim_mean,
+  reference = table2,
+  by = "arm",
+  units = c(cmax = "ug/mL", aucinf.obs = "h*ug/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_sad,
+  caption = "Simulated (arithmetic mean of 100 per arm) vs Chow 2023 Table 2 arithmetic means. * differs from reference by >20%."
+)
+
+pct <- cmp_sad |>
+  dplyr::mutate(
+    pct = as.numeric(gsub("[*%+]", "", `% diff`)),
+    route = ifelse(grepl("IV", arm), "IV", "SC")
+  )
+cmax_iv <- pct$pct[grepl("^Cmax", pct$`NCA parameter`) & pct$route == "IV"]
+cmax_sc <- pct$pct[grepl("^Cmax", pct$`NCA parameter`) & pct$route == "SC"]
+auc_all <- pct$pct[grepl("^AUC", pct$`NCA parameter`)]
+stopifnot(
+  length(cmax_iv) == 6, length(cmax_sc) == 3, length(auc_all) == 9,
+  # IV Cmax depends only on dose and V1: a mis-scaled volume, unit or dose
+  # moves every arm together.
+  abs(stats::median(cmax_iv)) < 10,
+  # SC means carry the log-normal F effect (mean F about 0.94; see below).
+  abs(stats::median(cmax_sc)) < 40,
+  # AUC0-inf is Dose x F / CL; the paper's values carry 28-49% extrapolation.
+  abs(stats::median(auc_all)) < 20
+)
+```
+
+The IV Cmax values agree with Table 2 to within about 10% at 2-30 mg/kg and
+about 20% in the 3-participant 50 mg/kg cohort, which pins the central volume
+and the dose units. The IV AUC0-inf values agree
+to within a few percent at 4-30 mg/kg; the 2 and 50 mg/kg cohorts (6 and 3
+participants, 28-49% extrapolated AUC) differ by about 20% and 45% in
+opposite directions. The simulated half-lives cluster around 2100-2300 h, while the
+cohort NCA means scatter from 1400 to 2560 h.
+
+The simulated SC arithmetic means run above Table 2, by about 13-33% for Cmax
+and 6-50% for AUC. The log-normal random effect on bioavailability accounts
+for part of this: with a 75% CV around a typical 0.754, the mean individual F
+is about 0.754 x exp(0.446 / 2) = 0.94, so arithmetic-mean SC exposure sits
+about 25% above the typical-value exposure. The single-dose SC cohorts had
+only 3-6 participants each, and the larger 600 mg weekly cohort below agrees
+with Table 2 to within a few percent, so the published data do not settle the
+form of this random effect (see Assumptions and deviations).
+
+# Multiple SC doses (Table 2, part 2; Figure 2c-d)
+
+```{r mad}
+mad_design <- tibble::tribble(
+  ~arm,                          ~wt_mean, ~wt_sd, ~dose, ~tau,
+  "300 mg SC once weekly x 4",   71.98,    14.07,  300,   168,
+  "600 mg SC once weekly x 4",   74.03,    9.45,   600,   168,
+  "600 mg SC once daily x 3",    80.92,    13.05,  600,   24
+)
+mad_times <- sort(unique(c(
+  obs_times, 504 + c(0.6, 4, 8, 24, 48, 72, 96, 120, 168), seq(0, 672, by = 24)
+)))
+rxode2::rxSetSeed(20230414)
+mad_events <- dplyr::bind_rows(lapply(seq_len(nrow(mad_design)), function(k) {
+  d <- mad_design[k, ]
+  n_dose <- if (d$tau == 168) 4 else 3
+  make_arm(
+    d$arm, n_arm, d$wt_mean, d$wt_sd, d$dose, "sc",
+    (seq_len(n_dose) - 1) * d$tau, 10000 + (k - 1) * n_arm, times = mad_times
+  )
+}))
+mad_sim <- rxode2::rxSolve(mod, events = mad_events, keep = "arm") |>
+  as.data.frame()
+
+weekly <- mad_sim |>
+  dplyr::filter(grepl("weekly", arm), !is.na(Cc)) |>
+  dplyr::select(id, time, Cc, arm)
+weekly_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(weekly, Cc ~ time | arm + id),
+  intervals = data.frame(
+    start = c(0, 504), end = c(168, 672), auclast = TRUE, cmax = FALSE
+  )
+))
+weekly_res <- as.data.frame(weekly_nca$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::mutate(interval = ifelse(start == 0, "day1", "day22")) |>
+  dplyr::select(arm, id, interval, PPORRES) |>
+  tidyr::pivot_wider(names_from = interval, values_from = PPORRES) |>
+  dplyr::left_join(
+    weekly |>
+      dplyr::filter(time %in% c(168, 672)) |>
+      dplyr::mutate(name = ifelse(time == 168, "cmin_first", "cmin_last")) |>
+      dplyr::select(arm, id, name, Cc) |>
+      tidyr::pivot_wider(names_from = name, values_from = Cc),
+    by = c("arm", "id")
+  ) |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    `First-dose Cmin (ug/mL)` = mean(cmin_first),
+    `Last-dose Cmin (ug/mL)` = mean(cmin_last),
+    `Day 1 AUC0-168 (h*ug/mL)` = mean(day1),
+    `Day 22 AUC0-168 (h*ug/mL)` = mean(day22),
+    `Accumulation ratio` = mean(day22 / day1),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(-arm, names_to = "Parameter", values_to = "Simulated")
+
+table2_mad <- tibble::tribble(
+  ~arm,                          ~Parameter,                     ~Paper,
+  "300 mg SC once weekly x 4",   "First-dose Cmin (ug/mL)",       37.8,
+  "300 mg SC once weekly x 4",   "Last-dose Cmin (ug/mL)",        144,
+  "300 mg SC once weekly x 4",   "Day 1 AUC0-168 (h*ug/mL)",      4460,
+  "300 mg SC once weekly x 4",   "Day 22 AUC0-168 (h*ug/mL)",     22800,
+  "300 mg SC once weekly x 4",   "Accumulation ratio",            5.50,
+  "600 mg SC once weekly x 4",   "First-dose Cmin (ug/mL)",       83.4,
+  "600 mg SC once weekly x 4",   "Last-dose Cmin (ug/mL)",        301,
+  "600 mg SC once weekly x 4",   "Day 1 AUC0-168 (h*ug/mL)",      10900,
+  "600 mg SC once weekly x 4",   "Day 22 AUC0-168 (h*ug/mL)",     49000,
+  "600 mg SC once weekly x 4",   "Accumulation ratio",            4.61
+)
+mad_cmp <- table2_mad |>
+  dplyr::left_join(weekly_res, by = c("arm", "Parameter")) |>
+  dplyr::mutate(`% diff` = round(100 * (Simulated / Paper - 1), 1), Simulated = signif(Simulated, 3))
+mad_cmp |>
+  dplyr::rename(Arm = arm, `Table 2 mean` = Paper) |>
+  knitr::kable(caption = "Weekly SC dosing: simulated (arithmetic mean of 100 per arm) vs Chow 2023 Table 2, part 2.")
+
+stopifnot(
+  nrow(mad_cmp) == 10, !anyNA(mad_cmp$Simulated),
+  abs(stats::median(mad_cmp$`% diff`)) < 20
+)
+```
+
+The 600 mg weekly arm reproduces every Table 2 value (troughs, day 1 and
+day 22 AUC0-168, accumulation ratio) to within about 5%. The 300 mg weekly
+arm runs about 20-35% above Table 2 in absolute exposure while matching its
+accumulation ratio; in Table 2 the 300 mg cohort's day 1 AUC0-168 is less than
+half the 600 mg cohort's (4460 vs 10900 h*ug/mL), whereas the model is
+dose-linear.
+
+```{r fig2cd, fig.width = 8, fig.height = 4}
+mad_sim |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(mean = mean(Cc), .groups = "drop") |>
+  ggplot(aes(time, mean, colour = arm)) +
+  geom_line() +
+  labs(
+    x = "Time after first dose (h)", y = "Mean riliprubart concentration (ug/mL)",
+    colour = NULL, caption = "Compare with Figure 2c-d of Chow 2023 (simulated means)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# CH50 PK-PD (Figure 3d-f)
+
+The CH50 model is a direct sigmoid inhibition of a per-participant baseline,
+`CH50 = Base * (1 - Imax * Cc^GAM / (IC50^GAM + Cc^GAM))`. The paper does not
+print the equation; this form is the one whose IC50 and GAM reproduce the
+reported IC90 of 57.0 ug/mL (typical-value check above), and with the Table 3
+Imax it bounds CH50 below at 24% of baseline. A placebo arm (no drug) holds at
+the baseline.
+
+```{r ch50, fig.width = 8, fig.height = 4.5}
+ch50_mean <- dplyr::bind_rows(
+  sad_sim |> dplyr::filter(arm %in% c("8 mg/kg IV", "16 mg/kg IV", "30 mg/kg IV", "50 mg/kg IV", "600 mg SC", "1200 mg SC")) |>
+    dplyr::mutate(arm = as.character(arm)),
+  mad_sim
+) |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(ch50 = stats::median(complement_hemolytic_capacity), .groups = "drop") |>
+  dplyr::mutate(panel = dplyr::case_when(
+    grepl("IV", arm) ~ "(d) Single IV",
+    grepl("x", arm) ~ "(f) Repeated SC",
+    TRUE ~ "(e) Single SC"
+  ))
+ggplot(ch50_mean, aes(time, ch50, colour = arm)) +
+  geom_line() +
+  geom_hline(yintercept = 10, linetype = "dashed") +
+  facet_wrap(~panel) +
+  labs(
+    x = "Time (h)", y = "Median CH50 (U/mL)", colour = NULL,
+    caption = "Compare with Figure 3d-f of Chow 2023; dashed line = assay LLOQ 10 U/mL."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+ch50_check <- sad_sim |>
+  dplyr::filter(arm == "50 mg/kg IV", time %in% c(0, 24)) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(median_ch50 = stats::median(complement_hemolytic_capacity))
+ch50_check
+stopifnot(
+  # Pre-dose median sits at the typical baseline of 55 U/mL.
+  abs(ch50_check$median_ch50[ch50_check$time == 0] / 55 - 1) < 0.1,
+  # 50 mg/kg IV saturates the inhibition: the median falls to near the
+  # Base x (1 - Imax) = 13.3 U/mL floor.
+  ch50_check$median_ch50[ch50_check$time == 24] < 20
+)
+```
+
+The simulated medians reproduce the shape of Figure 3d-f: a sustained fall
+towards the floor after 16-50 mg/kg IV, the 1200 mg SC dose and weekly 600 mg
+SC, with recovery as concentrations decline. The figure's means reach the
+10 U/mL assay limit, below the typical floor of 13.3 U/mL, because
+participants with a low baseline reach lower values and the plotted means
+include values at the limit.
+
+# Assumptions and deviations
+
+* **Reference weight for V2.** Table 3 gives a power exponent of 1.06 for body
+  weight on V2 but not the weight it is centred on. The model uses 70 kg, the
+  weight of the paper's own simulated patient population. The Results state
+  that the peripheral volume increased 2.3-fold from 50.4 to 100.8 kg; the
+  exponent of 1.06 gives 2^1.06 = 2.08-fold over that doubling of weight. The
+  table value is used.
+* **Proportional residual error.** Table 3 prints the PK proportional term as
+  0.619, but its 95% CI (0.0557, 0.0681) and its 5.02% RSE both centre on
+  0.0619, and the Results call the residual variability low. The model uses
+  0.0619 as a proportional SD (6.19%). The PK additive term (3.46 ug/mL) and
+  the CH50 additive term (0.260 U/mL) are used as SDs, as the Results text
+  quotes them; the CH50 term's CI (0.0501, 0.0856) is on the variance scale
+  (0.260^2 = 0.0676).
+* **Between-subject variability.** Table 3 gives IIV as CV%; all random effects
+  are taken as log-normal (exponential) with `omega^2 = log(1 + CV^2)`. The
+  table's 95% CIs for the PK IIV are on a different scale from the CV column
+  and are not used. The form of the random effect on bioavailability is not
+  stated. A log-normal effect is used, matching the CV% the table reports for
+  it like every other parameter; it lets an individual's F exceed 1 (about a
+  third of simulated SC participants) and puts the mean F near 0.94. A
+  logit-normal effect would bound F below 1 and lower the mean SC exposure by
+  roughly a fifth; the SC cohorts are too small to tell the two apart.
+  The random effect on the Hill coefficient is taken as exponential on the
+  natural-scale coefficient.
+* **CH50 equation.** The paper describes the CH50 model as a "direct response
+  model with nonlinear effect" and does not print it. The sigmoid fractional
+  inhibition of baseline used here is consistent with every reported value
+  (Base and IC50 in U/mL and ug/mL, unitless Imax and GAM, and
+  IC90 = IC50 x 9^(1/GAM) = 57.0 ug/mL).
+* **Wieslab classical-pathway (CP) PK-PD model not included.** The Results
+  report only its IC50 (96.4 ug/mL) and IC90 (458 ug/mL), which imply a Hill
+  coefficient of about 1.41, and the range of individual model baselines
+  (75.3-139%). Its typical baseline, Imax and variability are not published
+  anywhere in the article or its supplements, so it cannot be reproduced.
+* **Infusion duration.** IV doses are simulated as 0.6 h infusions, the median
+  in the Table 2 footnote.
+* **Figure 2 inconsistencies.** Figure 2b's concentration axis is about
+  10-fold higher than the Table 2 SC Cmax values (for example a 1200 mg mean
+  peak near 1800 ug/mL against a tabulated Cmax of 185 ug/mL), and the
+  Figure 2c legend appears to swap the 300 mg and 600 mg weekly curves (the
+  upper curve matches the 600 mg last-dose Cmin of 301 ug/mL). The tables are
+  used for validation.
+* **Errata.** A search of Europe PMC on 2026-12-09 found no erratum or
+  correction for this article.

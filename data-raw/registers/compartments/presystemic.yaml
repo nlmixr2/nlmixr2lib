@@ -1,0 +1,29 @@
+names:
+- presystemic
+role: Pre-systemic (gut-wall / portal) compartment for oral models that resolve first-pass
+  metabolism as an explicit structural step rather than folding it into bioavailability.
+  Absorbed drug lands here first and then drains by two or more competing first-order
+  routes -- typically intact parent onward to the parent's `central` compartment,
+  and pre-systemically formed metabolite directly into the metabolite's `central_<metab>`
+  compartment -- so the pre-systemic and systemic metabolite-formation pathways are
+  separately identifiable. Every absorption arm (zero-order, first-order, transit)
+  delivers into this state rather than into `central`.
+source_aliases:
+- alias: PSYS
+  note: '`PSYS` -- Monolix compartment name in `Koh_2025_aspirin.R` (Koh 2025 Appendix
+    1).'
+  from: bullet
+- alias: GUT
+  note: '`GUT` -- the authors'' own earlier, commented-out name for the same state
+    in the Koh 2025 Monolix source.'
+  from: bullet
+example_models:
+- Koh_2025_aspirin.R
+- Santiago_2020_buprenorphine.R
+notes: 'Deliberately distinct from the registered `gut`, which denotes a perfused
+  PBPK organ compartment with its own volume and blood flow; `presystemic` is a semi-mechanistic
+  pre-systemic pool with no physiologic volume and is not interchangeable with it.
+  Also distinct from `depot`: a depot holds drug that has not yet been absorbed, whereas
+  `presystemic` holds absorbed drug that has not yet reached the systemic circulation.'
+gloss: canonical pre-systemic first-pass compartment
+section: Standard drug-disposition compartments

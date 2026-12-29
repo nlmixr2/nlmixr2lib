@@ -1,0 +1,27 @@
+names:
+- MIX_LOW_EC50
+type: binary
+scope: general
+units: (binary)
+description: 'Per-subject latent mixture-model class indicator for a two-class mixture
+  on the EC50 of a concentration-effect relationship. 1 = subject classified to the
+  low-EC50 subpopulation (more sensitive: half-maximal effect at a lower concentration);
+  0 = subject classified to the high-EC50 subpopulation. Not a measured clinical covariate
+  -- the assignment is a posterior latent-class index from a NONMEM mixture block.
+  One assignment per subject, time-fixed.'
+reference_category: 0 (high-EC50 subpopulation).
+example_models: Barrett_2015_nitroprusside.R
+notes: 'Registered as a new member of the `MIX_*` family on the standing instruction
+  that mixture indicators from unrelated dichotomies register a new canonical name.
+  Population probability of `MIX_LOW_EC50 = 1` is recorded per model in `covariateData[[MIX_LOW_EC50]]$notes`;
+  in Barrett 2015 it is 1 - 0.699 = 0.301 (Table 2 ''Probability of high EC50 subpopulation'').
+  For population simulation draw `MIX_LOW_EC50 ~ Bernoulli(p)` per subject; for typical-value
+  simulation set it to the class of interest. Scope: general because a bimodal EC50
+  is a recurring PD mixture; a later paper with a mixture on EC50 should reuse this
+  name whatever the drug. Distinct from `MIX_FAST_ELIM` and the other PK-side mixture
+  indicators, which split a kinetic parameter, not the concentration-effect relationship.
+  The orientation (1 = the low-EC50 class) follows the class the source paper singles
+  out as the sensitive one, not the majority class.'
+gloss: 'canonical for binary mixture-model class indicator: low-EC50 (more drug-sensitive)
+  vs high-EC50 subpopulation'
+section: Occasion / period (IOV)

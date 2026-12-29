@@ -1,0 +1,413 @@
+---
+title: "Meropenem in critically ill adults (Sulaiman 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meropenem in critically ill adults (Sulaiman 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Sulaiman_2025_meropenem"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Sulaiman_2025_meropenem"))$description`
+* Article: <https://doi.org/10.1038/s41598-025-20630-5> (open access, PMC12572147)
+
+Sulaiman 2025 fitted a two-compartment model to total plasma meropenem in
+critically ill Malaysian adults sampled on day 1 (occasion 1) and day 3
+(occasion 2) of therapy, then used it for Monte Carlo probability-of-target-
+attainment (PTA) and toxicity simulations across sixteen dosing regimens and
+six eGFR levels (Supplementary Tables 3-5).
+
+# Population
+
+Thirty-seven ICU patients from three Malaysian centres (SASMEC, Hospital USM,
+UMMC; March 2017 - March 2018) contributed 337 plasma concentrations (Results;
+Table 1). Median age was 52 (IQR 40-62) years, weight 63 (60-70) kg, 46%
+female. Median Cockcroft-Gault CLcr was 68.6 (41.4-99.6) mL/min and median
+CKD-EPI eGFR 78.2 (48.7-112.9) mL/min/1.73 m^2; patients on renal replacement
+therapy or with CLcr < 30 mL/min were excluded. Pneumonia was the main
+infection (67.6%); 76% were mechanically ventilated. Most patients received
+1 g every 8 h as an extended (3-4 h, 54%) or continuous infusion after a 1 g
+loading dose (46%). Twenty-six patients were sampled on both occasions.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | 2-compartment, first-order elimination, IV | Results, Pharmacokinetic model building; Supplementary Table 1 |
+| `lcl` | log(7.40 L/h) | Table 4 |
+| `lvc` | log(7.5 L) | Table 4 |
+| `lvp` | log(17.92 L) | Table 4 |
+| `lq` | log(28.29 L/h) | Table 4 |
+| `e_crcl_cl` | 0.58, CL x (eGFR/97)^0.58 | Table 4; Results equation 1 |
+| `e_surg_24h_cl` | 0.51, CL x exp(0.51) if surgery | Table 4; Results equation 2 |
+| `etalcl` | 0.2715^2 | Table 4 BSV CL 27.15% |
+| `etalvc` | 0.9593^2 | Table 4 BSV V1 95.93% |
+| `etalq` | 0.9349^2 | Table 4 BSV Q 93.49% |
+| `etaiov_cl_1`, `etaiov_cl_2` | 0.2893^2 | Table 4 BOV CL 28.93% |
+| `addSd` | 1.33 mg/L | Table 4 |
+| `propSd` | 0.17 | Table 4 |
+| eGFR form | CKD-EPI, BSA-indexed | Supplementary Table 2 (model 3 vs model 4) |
+| Surgery definition | any surgery within 24 h before the first PK sample | Methods, Data collection |
+
+# Typical-value checks
+
+```{r typical}
+mod <- readModelDb("Sulaiman_2025_meropenem")
+ini_df <- rxode2::rxode(mod)$iniDf
+th <- setNames(ini_df$est, ini_df$name)
+
+cl_typ <- exp(th[["lcl"]])
+cl_surg <- cl_typ * exp(th[["e_surg_24h_cl"]])
+vss <- exp(th[["lvc"]]) + exp(th[["lvp"]])
+knitr::kable(data.frame(
+  Quantity = c("CL, eGFR 97, no surgery (L/h)", "CL, eGFR 97, surgery (L/h)", "Vss = V1 + V2 (L)"),
+  Model = signif(c(cl_typ, cl_surg, vss), 4),
+  `Paper (Discussion)` = c(7.37, 12.26, 28.41),
+  check.names = FALSE
+))
+
+# Deterministic arithmetic on the transcribed values.
+stopifnot(
+  abs(cl_typ - 7.40) < 1e-8,
+  abs(cl_surg / 12.26 - 1) < 0.01
+)
+```
+
+The Discussion quotes 7.37 L/h and 12.26 L/h; Table 4 prints 7.40 L/h, and
+7.37 x exp(0.51) = 12.27, so the Discussion numbers come from a CL of 7.37 that
+differs from Table 4 only in rounding. The Discussion's "volume of distribution
+(28.41 L)" does not equal V1 + V2 from Table 4 (25.42 L) or from the bootstrap
+medians (26.71 L); the model uses the Table 4 estimates.
+
+# Reproducing the published toxicity probabilities
+
+Supplementary Tables 3 and 5 report, for every regimen, the percentage of
+1000 simulated patients whose meropenem concentration reached the 45 mg/L
+toxicity threshold. For the continuous-infusion regimens the concentration is
+flat at the end of day 1, so the percentage depends only on clearance and its
+variability: P(C >= 45) = P(CL <= R / 45), with log CL normal with standard
+deviation sqrt(omega_CL^2 + omega_BOV^2). That makes these rows a sharp check
+of the clearance model, the eGFR exponent and reference, the surgery effect,
+and the omega scale.
+
+```{r tox-reference}
+egfr_levels <- c(30, 50, 70, 90, 110, 130)
+ci_regimens <- tibble::tribble(
+  ~regimen,                    ~ld_g, ~ci_g,
+  "1 g LD followed by 2 g CI", 1,     2,
+  "1 g LD followed by 3 g CI", 1,     3,
+  "2 g LD followed by 4 g CI", 2,     4,
+  "2 g LD followed by 6 g CI", 2,     6
+)
+# Supplementary Table 3 (Occasion 1), column T, continuous-infusion rows.
+tab3 <- tidyr::expand_grid(regimen = ci_regimens$regimen, CRCL = egfr_levels) |>
+  mutate(
+    SURG_24H = 0,
+    source = "Suppl. Table 3",
+    paper_pct = c(
+      1.0, 0.5, 0.3, 0.2, 0.0, 0.0,
+      17.9, 4.9, 1.7, 1.1, 0.7, 0.4,
+      49.1, 23.5, 11.0, 5.2, 2.9, 1.7,
+      82.8, 61.4, 41.1, 28.5, 20.2, 13.5
+    )
+  )
+# Supplementary Table 5 (Occasion 1), eGFR 97 mL/min, surgical vs not.
+tab5 <- tibble::tibble(
+  regimen = rep(ci_regimens$regimen, 2),
+  CRCL = 97,
+  SURG_24H = rep(c(1, 0), each = 4),
+  source = "Suppl. Table 5",
+  paper_pct = c(0.0, 0.0, 0.7, 2.8, 0.2, 0.9, 4.0, 25.3)
+)
+tox_ref <- bind_rows(tab3, tab5) |>
+  left_join(ci_regimens, by = "regimen") |>
+  mutate(arm = row_number())
+```
+
+## Closed form
+
+```{r tox-closed-form}
+omega_cl_total <- sqrt(ini_df$est[ini_df$name == "etalcl"] +
+  ini_df$est[ini_df$name == "etaiov_cl_1"])
+tox_cf <- tox_ref |>
+  mutate(
+    cl_typ = exp(th[["lcl"]]) * (CRCL / 97)^th[["e_crcl_cl"]] *
+      exp(th[["e_surg_24h_cl"]] * SURG_24H),
+    rate_mg_h = ci_g * 1000 / 24,
+    closed_form_pct = 100 * pnorm((log(rate_mg_h / 45) - log(cl_typ)) / omega_cl_total)
+  )
+```
+
+## Simulation
+
+The simulation follows the paper's regimen definitions: the loading dose is
+infused over 30 min, the continuous infusion starts at its end, and the
+concentration is read at 24 h (end of day 1, occasion 1). Each arm has 200
+virtual patients at the stated eGFR. The concentration is the individual
+prediction `Cc` (no residual error): the closed form above, which has no
+residual term, already matches the published percentages.
+
+```{r tox-sim}
+n_per_arm <- 200
+tox_events <- tox_ref |>
+  select(arm, CRCL, SURG_24H, ld_g, ci_g) |>
+  tidyr::crossing(sub = seq_len(n_per_arm)) |>
+  mutate(id = (arm - 1) * n_per_arm + sub, OCC = 1)
+ld <- tox_events |>
+  mutate(time = 0, amt = ld_g * 1000, rate = ld_g * 1000 / 0.5, evid = 1, cmt = "central")
+ci <- tox_events |>
+  mutate(time = 0.5, amt = ci_g * 1000, rate = ci_g * 1000 / 24, evid = 1, cmt = "central")
+obs <- tox_events |>
+  mutate(time = 24, amt = 0, rate = 0, evid = 0, cmt = "central")
+tox_ev <- bind_rows(ld, ci, obs) |>
+  select(id, time, amt, rate, evid, cmt, CRCL, SURG_24H, OCC, arm) |>
+  arrange(id, time, desc(evid))
+
+rxode2::rxSetSeed(20251029)
+tox_sim <- rxode2::rxSolve(mod, events = tox_ev, keep = "arm") |>
+  as.data.frame()
+stopifnot(!anyNA(tox_sim$Cc))
+
+tox_cmp <- tox_sim |>
+  group_by(arm) |>
+  summarise(sim_pct = 100 * mean(Cc >= 45), .groups = "drop") |>
+  right_join(tox_cf, by = "arm") |>
+  arrange(arm)
+
+tox_cmp |>
+  mutate(Surgery = ifelse(SURG_24H == 1, "yes", "no")) |>
+  select(source, regimen, CRCL, Surgery, paper_pct, closed_form_pct, sim_pct) |>
+  mutate(across(c(closed_form_pct, sim_pct), \(x) round(x, 1))) |>
+  dplyr::rename(
+    Source = source, Regimen = regimen, `eGFR (mL/min/1.73 m^2)` = CRCL,
+    `Paper % >= 45 mg/L` = paper_pct, `Closed form %` = closed_form_pct,
+    `Simulated % (n = 200)` = sim_pct
+  ) |>
+  knitr::kable()
+```
+
+```{r tox-plot, fig.height = 5}
+ggplot(tox_cmp, aes(paper_pct)) +
+  geom_abline(linetype = "dashed", colour = "grey50") +
+  geom_point(aes(y = closed_form_pct, shape = "Closed form"), size = 2) +
+  geom_point(aes(y = sim_pct, shape = "Simulated (n = 200/arm)"), size = 2, colour = "steelblue") +
+  labs(
+    x = "Published % of patients >= 45 mg/L (Suppl. Tables 3 and 5)",
+    y = "Model % of patients >= 45 mg/L", shape = NULL,
+    caption = "Replicates the toxicity column (T) of Supplementary Tables 3 and 5 of Sulaiman 2025."
+  ) +
+  theme_bw()
+```
+
+```{r tox-gate}
+d_cf <- tox_cmp$closed_form_pct - tox_cmp$paper_pct
+d_sim <- tox_cmp$sim_pct - tox_cmp$paper_pct
+stopifnot(
+  # Closed form vs fixed published numbers: deterministic. The published
+  # values carry Monte Carlo error from 1000 draws (SE up to 1.6 points), and
+  # the eGFR 30 rows are not yet at steady state at 24 h. A wrong clearance,
+  # exponent, reference eGFR or omega scale moves these by tens of points.
+  median(abs(d_cf)) < 2,
+  max(abs(d_cf)) < 7,
+  # Simulated cohort, 200 per arm: binomial SE up to 3.5 points, so assert on
+  # the centre and a robust quantile rather than the worst arm.
+  median(abs(d_sim)) < 5,
+  quantile(abs(d_sim), 0.9) < 10
+)
+```
+
+# Concentration-time profiles on occasion 1 and 2
+
+The two most common study regimens (Table 1) are simulated over three days in
+a virtual cohort resembling Table 1: CKD-EPI eGFR log-normal with median
+78.2 mL/min/1.73 m^2 and the Table 1 IQR, truncated to 30-180, and recent
+surgery in 28% of patients (8 of 29 assessable on occasion 1, Table 3).
+Day 1 is occasion 1 and days 2-3 are occasion 2, so each patient draws a new
+between-occasion clearance deviation on day 2.
+
+```{r cohort}
+set.seed(2025)
+n_arm <- 200
+draw_egfr <- function(n) {
+  sdlog <- log(112.9 / 48.7) / (2 * qnorm(0.75))
+  x <- rlnorm(4 * n, log(78.2), sdlog)
+  x <- x[x >= 30 & x <= 180]
+  x[seq_len(n)]
+}
+cohort <- tibble::tibble(
+  id = seq_len(2 * n_arm),
+  arm = rep(c("EI 1 g q8h (3 h)", "CI 3 g/day after 1 g LD"), each = n_arm),
+  CRCL = draw_egfr(2 * n_arm),
+  SURG_24H = rbinom(2 * n_arm, 1, 8 / 29)
+)
+
+obs_times <- sort(unique(c(seq(0, 24, by = 0.5), seq(48, 72, by = 0.5))))
+ei_doses <- cohort |>
+  filter(arm == "EI 1 g q8h (3 h)") |>
+  tidyr::crossing(time = seq(0, 64, by = 8)) |>
+  mutate(amt = 1000, rate = 1000 / 3, evid = 1)
+ci_doses <- cohort |>
+  filter(arm == "CI 3 g/day after 1 g LD") |>
+  tidyr::crossing(dose = 1:2) |>
+  mutate(
+    time = ifelse(dose == 1, 0, 0.5),
+    amt = ifelse(dose == 1, 1000, 3000 * 3),
+    rate = ifelse(dose == 1, 1000 / 0.5, 3000 / 24),
+    evid = 1
+  ) |>
+  select(-dose)
+obs_rows <- cohort |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(amt = 0, rate = 0, evid = 0)
+prof_ev <- bind_rows(ei_doses, ci_doses, obs_rows) |>
+  mutate(cmt = "central", OCC = ifelse(time < 24, 1, 2)) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, amt, rate, evid, cmt, CRCL, SURG_24H, OCC, arm)
+
+rxode2::rxSetSeed(20251030)
+prof <- rxode2::rxSolve(mod, events = prof_ev, keep = "arm") |>
+  as.data.frame()
+stopifnot(!anyNA(prof$Cc))
+```
+
+```{r profile-plot, fig.height = 5}
+prof_sum <- prof |>
+  mutate(day = ifelse(time < 24, "Day 1 (occasion 1)", "Day 3 (occasion 2)")) |>
+  group_by(arm, day, time) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p50 = quantile(sim, 0.5), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+ggplot(prof_sum, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue") +
+  geom_hline(yintercept = c(2, 45), linetype = "dashed", colour = "grey40") +
+  facet_grid(arm ~ day, scales = "free_x") +
+  labs(
+    x = "Time since first dose (h)", y = "Total meropenem (mg/L)",
+    caption = paste(
+      "Median and 5th-95th percentiles with residual error; dashed lines at",
+      "the 2 mg/L target and 45 mg/L toxicity threshold.",
+      "Compare Figure 1 of Sulaiman 2025."
+    )
+  ) +
+  theme_bw()
+```
+
+The observed concentrations in Figure 1 lie between 1.26 and 76.6 mg/L on
+occasion 1 and between 0.21 and 52.16 mg/L on occasion 2 (Results). The
+simulated 90% band of the regimens that dominated the study should sit inside
+that span.
+
+```{r profile-check}
+band <- prof |>
+  filter(time > 0) |>
+  mutate(occ = ifelse(time < 24, 1, 2)) |>
+  group_by(occ) |>
+  summarise(p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95))
+knitr::kable(band, digits = 2)
+stopifnot(
+  all(band$p50 > 5 & band$p50 < 40),
+  all(band$p05 > 0.2),
+  all(band$p95 < 80)
+)
+```
+
+# PKNCA validation
+
+Sulaiman 2025 reports no non-compartmental results, so PKNCA is used to check
+the model against its own clearance: over the day-3 extended-infusion dosing
+interval (64-72 h, close to steady state) AUC(0-tau) should equal
+dose / CL for each patient.
+
+```{r pknca}
+nca_conc <- prof |>
+  filter(arm == "EI 1 g q8h (3 h)", time >= 64, time <= 72) |>
+  mutate(treatment = arm) |>
+  select(id, time, Cc, treatment) |>
+  filter(!is.na(Cc))
+nca_dose <- ei_doses |>
+  filter(time == 64) |>
+  mutate(treatment = arm) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(
+  start = 64, end = 72, auclast = TRUE, cmax = TRUE, tmax = TRUE, cmin = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res)
+
+summary(nca_res)
+```
+
+```{r pknca-check}
+ind_cl <- prof |>
+  filter(arm == "EI 1 g q8h (3 h)", time == 72) |>
+  select(id, cl)
+auc_chk <- nca_tab |>
+  filter(PPTESTCD == "auclast") |>
+  left_join(ind_cl, by = "id") |>
+  mutate(ratio = PPORRES / (1000 / cl))
+# Same drawn parameters on both sides; residual difference is the remaining
+# approach to steady state plus trapezoidal error, so bound the centre and
+# a robust quantile.
+stopifnot(
+  abs(median(auc_chk$ratio) - 1) < 0.03,
+  quantile(abs(auc_chk$ratio - 1), 0.9) < 0.10
+)
+summary(auc_chk$ratio)
+```
+
+# Assumptions and deviations
+
+* **Omega scale.** Table 4 gives BSV and BOV as percentages. Monolix
+  estimates omega as the standard deviation of a normal eta, and the BOV
+  bootstrap interval is printed on that raw scale ("0.17 to 0.43" beside a
+  median of 34.12), so the percentages are read as 100 x omega and the model
+  variances are omega^2. The toxicity reproduction above independently
+  supports this for clearance.
+* **Residual error form.** The paper names a "combined error model" without
+  saying which Monolix variant; the model uses Monolix's default `combined1`
+  (SD = a + b x f). Only simulated observations (`sim`) depend on this.
+* **eGFR reference.** The CL equation normalises CKD-EPI eGFR to 97, which the
+  text calls the population median, whereas Table 1 reports a median of 78.2
+  mL/min/1.73 m^2 on ICU admission. The printed equation (97) is used; the
+  toxicity reproduction, which the authors ran at eGFR 30-130 and at 97,
+  matches with 97.
+* **eGFR units.** The text after the equation says "in mL/min", but
+  Supplementary Table 2 retains the indexed CKD-EPI eGFR (model 3) over the
+  non-indexed one (model 4), so the covariate is the BSA-indexed eGFR in
+  mL/min/1.73 m^2.
+* **Surgery.** A time-fixed per-patient indicator (surgery within 24 h before
+  the occasion-1 sample). The paper did not test whether the effect fades by
+  occasion 2, and its own simulations (Supplementary Table 5) apply it to both
+  occasions, as this model does.
+* **No BSV on V2.** BSV on V2 was dropped for a high RSE (Supplementary
+  Table 1, model 5), so `vp` has no eta.
+* **Occasions in simulation.** Day 1 is occasion 1 and later days occasion 2;
+  the study sampled only days 1 and 3, so day 2 is assigned to occasion 2 for
+  simulation.
+* **Toxicity timing.** The paper does not state at which time the 45 mg/L
+  threshold was evaluated. For continuous infusion the concentration is
+  nearly flat after a few hours, so the end of day 1 is used; the comparison
+  is not made for intermittent or extended infusions, where the answer
+  depends on that choice and on the unstated infusion duration within the
+  "3 to 6 hours" extended-infusion range.
+* **Virtual cohort.** eGFR is drawn log-normal from the Table 1 median and IQR
+  and truncated to 30-180; surgery prevalence 8/29 is taken from Table 3.

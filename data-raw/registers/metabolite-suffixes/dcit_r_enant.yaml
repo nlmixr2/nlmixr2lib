@@ -1,0 +1,21 @@
+names:
+- dcit_r_enant
+role: R-desmethylcitalopram (R-DCT), the R-enantiomer of the primary N-demethylated
+  metabolite of citalopram. Used for the compartment, parameter, observation and residual-SD
+  names of joint enantiomer-resolved parent-plus-metabolite citalopram popPK models
+  (`central_dcit_r_enant`, `lcl_dcit_r_enant`, `Cc_dcit_r_enant`, `propSd_dcit_r_enant`,
+  `e_wt_cl_dcit_r_enant`).
+example_models: Akil_2016_citalopram.R
+notes: 'Registered as a **single composite token** (`dcit_r_enant`) rather than as
+  a composable `dcit` plus the existing `r_enant`, because `checkModelConventions()`
+  strips exactly one registered suffix when validating a *parameter* name (`.isPkParam`
+  / `.isPkBareParam` are non-recursive, unlike `.matchesCompartment`). A two-layer
+  `lcl_dcit_r_enant` would therefore fail parameter validation while passing compartment
+  validation. The composite token keeps one grammar for all four analytes of a racemate-plus-metabolite
+  model: `_r_enant` / `_s_enant` for the parent enantiomers and `_dcit_r_enant` /
+  `_dcit_s_enant` for their metabolites, so the enantiomer label stays in the same
+  trailing position throughout. Paired with `dcit_s_enant`. A future citalopram model
+  that measures only racemic desmethylcitalopram should register a separate `dcit`
+  token rather than overloading either of these.'
+gloss: canonical R-desmethylcitalopram suffix
+section: Metabolite / sibling-drug / payload suffixes

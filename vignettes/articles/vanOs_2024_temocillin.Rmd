@@ -421,8 +421,8 @@ simPK$regimen <- factor(simPK$regimen, levels = pkRegimens)
 ```
 
 ```{r pknca}
+stopifnot(all(is.finite(simPK$Cc)))
 simNca <- simPK |>
-  dplyr::filter(!is.na(Cc)) |>
   dplyr::select(id, time, Cc, regimen)
 
 # Guarantee a time-zero record per (id, regimen); pre-dose concentration is 0.
@@ -545,8 +545,8 @@ ptaEvents <- dplyr::bind_rows(
 set.seed(20240720)
 simPta <- simStrain(strainModels[["ATCC 25922"]], ptaEvents)
 
+stopifnot(all(is.finite(simPta$Cu)))
 pta <- simPta |>
-  dplyr::filter(!is.na(Cu)) |>
   dplyr::group_by(regimen, id) |>
   dplyr::summarise(fT = 100 * mean(Cu > micTarget), .groups = "drop") |>
   dplyr::group_by(regimen) |>

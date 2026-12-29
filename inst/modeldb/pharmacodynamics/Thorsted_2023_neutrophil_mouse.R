@@ -62,6 +62,10 @@ Thorsted_2023_neutrophil_mouse <- function() {
     "log_anc",
     "log_neut_lung"
   )
+  paper_specific_parameters <- c(
+    "lnamp",
+    "lnsw"
+  )
 
   compartmentData <- list(
     depot = list(analyte = "cyclophosphamide", units = "mg", specimen = "administration site", verified = TRUE),
@@ -139,7 +143,7 @@ Thorsted_2023_neutrophil_mouse <- function() {
 
   ini({
     # ---- Bacterial dynamics, in vivo (Table 2, Final model) ----------------
-    lkgrowth <- log(0.502); label("Bacterial first-order growth rate constant, in vivo (1/h)") # Table 2: kgrowth (in vivo) = 0.502 1/h, RSE 18%
+    lkgrow <- log(0.502); label("Bacterial first-order growth rate constant, in vivo (1/h)") # Table 2: kgrowth (in vivo) = 0.502 1/h, RSE 18%
     lkdeath <- fixed(log(0.179)); label("Bacterial first-order natural death rate constant (1/h)") # Table 2: kdeath = 0.179 1/h, Fixed (shared with in vitro)
     lbmax <- fixed(log(2.5e9)); label("Maximum system bacterial capacity; per g lung (CFU/g)") # Table 2: Bmax = 2.5 x 10^9, Fixed (Data S2: BMAX shared by in vitro and in vivo)
 
@@ -182,7 +186,7 @@ Thorsted_2023_neutrophil_mouse <- function() {
   })
 
   model({
-    kgrowth <- exp(lkgrowth)
+    kgrowth <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     kn_max <- exp(lkn_max)

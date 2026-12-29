@@ -1,0 +1,32 @@
+names:
+- SCORE_GBS_DISABILITY
+type: continuous
+type_qualifier: ordinal integer
+scope: general
+units: (score)
+description: 'Guillain-Barre syndrome disability score (Hughes functional grading
+  scale, GBS-DS), the standard outcome and severity measure in Guillain-Barre syndrome.
+  Ordinal 0-6: 0 = healthy; 1 = minor symptoms, able to run; 2 = able to walk 10 m
+  unaided but unable to run; 3 = able to walk 10 m with an aid; 4 = bedridden or chair-bound;
+  5 = requires assisted ventilation for at least part of the day; 6 = dead. **A HIGHER
+  value is worse.** Store the raw score; any grouping a model uses (e.g. 0-2 / 3-4
+  / 5) is derived inside `model()` so the grouping stays visible. Units: GBS-DS points,
+  0-6.'
+source_aliases:
+- alias: GBS
+  note: '`GBS` -- the NONMEM `$INPUT` column in the Fokkink 2022 ESM control stream
+    (integer 0-5; CIDP patients coded -99).'
+  from: bullet
+example_models: Fokkink_2022_immunoglobulin.R
+notes: 'Reference: ordinal; each model''s reference grouping is read from its equation
+  by `covariateReferences()`; state it with its source in `covariateData[[SCORE_GBS_DISABILITY]]$notes`.
+  Baseline-versus-time-varying status is recorded per model in `covariateData[[SCORE_GBS_DISABILITY]]$notes`,
+  following the `SCORE_NIHSS` convention of not carrying a `_BL` suffix on the canonical
+  name. Member of the `SCORE_<INSTRUMENT>` family (`SCORE_NIHSS`, `SCORE_GCS`, `SCORE_MGADL`,
+  ...). The instrument is spelled out rather than registered as the `GBSDS` acronym.
+  A score of 6 (death) has no PK meaning; Fokkink 2022 disregarded it. Distinct from
+  the Medical Research Council sum score of limb strength (0-60, higher is better),
+  which GBS studies record alongside and which needs its own canonical if a model
+  uses it.'
+gloss: canonical for Guillain-Barre syndrome disability score (Hughes GBS-DS)
+section: Disease severity scores

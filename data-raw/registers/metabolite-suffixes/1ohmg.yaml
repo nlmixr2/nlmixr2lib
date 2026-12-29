@@ -1,0 +1,19 @@
+names:
+- 1ohmg
+role: 1'-hydroxymidazolam glucuronide (1-OH-MG), the UGT-formed conjugate of `1ohm`
+  and the renally cleared end product of the main midazolam pathway. It accumulates
+  in renal failure and keeps about a tenth of midazolam's sedative potency.
+source_aliases:
+- alias: METAB2
+  note: '`1-OH-MG`, `METAB2` (Smeets 2022 NONMEM `$MODEL` compartment).'
+  from: header
+example_models:
+- Franken_2017_midazolam.R
+- vanRongen_2015_midazolam.R
+- Smeets_2022_midazolam.R
+notes: A single composite token for the glucuronide of a named metabolite, following
+  the `sn38g` / `ohtamg` / `m3g` convention, so `endsWith(name, "_1ohm")` does not
+  match it. Distinct from the generic `gluc` suffix, which names a glucuronide of
+  the parent compound.
+gloss: canonical 1'-hydroxymidazolam-glucuronide suffix
+section: Per-paper additions (2026-05-28 naming audit)

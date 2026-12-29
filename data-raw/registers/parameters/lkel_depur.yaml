@@ -1,0 +1,19 @@
+names:
+- lkel_depur
+type: log-transformed-pk
+role: First-order elimination rate constant (1 / time) in force after the organism
+  is moved to uncontaminated medium at `tdepur`.
+source_aliases:
+- alias: kE2
+  note: '`kE2` -- Skip 2014 Table 2 (two-stage Cd model, decontamination phase).'
+  from: bullet
+- alias: kE3
+  note: '`kE3` -- Skip 2014 Table 3, model 3E2 (stage III).'
+  from: bullet
+example_models:
+- Skip_2014_cadmium.R
+- Skip_2014_nickel.R
+notes: Ratified 2026-11-25 with `lkassim`; see `lkassim_depur` for the `_depur` versus
+  `_late` distinction.
+gloss: canonical log-transformed elimination rate constant during the depuration phase
+section: Log-transformed structural PK parameters

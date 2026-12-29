@@ -1,0 +1,21 @@
+names:
+- vagina
+role: Vaginal mucosal tissue as a sampled drug-distribution compartment (biopsy homogenate),
+  used by HIV pre-exposure-prophylaxis tissue PK models. Holds parent drug; the intracellular
+  anabolite in the same tissue is the metabolite-suffixed state `vagina_<metab>` (`vagina_tfvdp`,
+  `vagina_ftctp`). The observation is `Cvagina` (`Cvagina_<metab>`), with residual
+  `propSd_Cvagina`.
+source_aliases:
+- alias: Vv
+  note: '`Vv` (parent) / `Vvtp` (metabolite) -- Leung 2023 Figure 1 and control-stream
+    compartments 4 and 7.'
+  from: bullet
+example_models:
+- Leung_2023_tenofovir.R
+- Leung_2023_emtricitabine.R
+notes: 'Ratified by the maintainers 2026-11-06 with the Leung 2023 extraction (PMC10725258),
+  together with `cervix` and `rectum`. A tissue, not a lumen or a dosing site: a vaginally
+  applied dose would go into a `depot_<site>` state. Its `compartmentData` specimen
+  is `tissue`.'
+gloss: canonical vaginal mucosal-tissue compartment
+section: Semi-physiological organ states

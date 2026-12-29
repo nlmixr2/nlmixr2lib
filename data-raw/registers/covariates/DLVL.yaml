@@ -1,0 +1,43 @@
+names:
+- DLVL
+type: categorical
+scope: specific
+units: (categorical)
+description: 'Integer dose-level / protocol-arm indicator carried per subject in the
+  DDMODEL00000281 lidocaine bundle''s simulated dataset (`Simulated_Lid_B04_ddmore.csv`).
+  Values 1-4 (or higher) flag distinct study-protocol dose / regimen tiers; the `NA_NA_lidocaine.R`
+  model binarises as `DLVL > 2` to switch the typical-value baselines for both the
+  GX elimination rate constant K30 and the lidocaine apparent central volume V1 between
+  a "low" (DLVL <= 2) and a "high" (DLVL > 2) regimen. Units: integer-coded categorical.'
+reference_category: the binary form `DLVL <= 2` is the reference (THETA(4) for K30
+  and THETA(14) for V1 in the source `.ctl`); `DLVL > 2` selects the higher-exposure
+  regimen (THETA(5) and THETA(15) respectively).
+source_aliases:
+- alias: DLVL
+  note: '`DLVL` -- the column header used in the DDMORE bundle''s `.ctl` `$INPUT`
+    and the Simulated_Lid_B04_ddmore.csv data file.'
+  from: header
+example_models:
+- NA_NA_lidocaine.R
+- Bursi_2017_lidocaine.R
+notes: 'The DDMODEL00000281 bundle''s linked publication -- recorded here as unidentifiable
+  when this entry was written -- has since been identified as Bursi et al. (2017)
+  Eur J Drug Metab Pharmacokinet 42(5):801-814, doi:10.1007/s13318-017-0400-7, extracted
+  as `Bursi_2017_lidocaine.R`. That paper supplies the physical meaning the integer
+  tiers previously lacked: DLVL is the **number of lidocaine 5% medicated plasters
+  applied simultaneously** (Fig. 1 legend, "DLVL dose level, i.e., number of plasters
+  applied simultaneously"), taking values 1, 2 or 3 under a protocol permitting up
+  to three non-overlapping plasters for at most 12 h per 24-h period. The `> 2` threshold
+  therefore separates the maximum recommended dose (three plasters) from one or two,
+  and the switch on both K30 and V1 encodes a real dose-nonlinearity: Results Sect.
+  3, "The influence of DLVL can be interpreted as a decrease of systemic bioavailability
+  when the dose, i.e., the number of plasters, increases." Because the plaster count
+  also sets the zero-order input rate (1800 ug/h per plaster), this covariate enters
+  a simulation twice -- once through the dose record and once as the covariate column
+  -- and the two must be kept consistent. Scope stays `specific` because the count
+  is meaningful only for this plaster product. The binary threshold `> 2` reproduces
+  both the paper''s Table 3 stratification and the bundle''s `.ctl` line `IF(DLVL.GT.2)P1=0`.
+  If a future model needs a different dose-level binarisation or a continuous treatment,
+  register a distinct canonical name rather than overloading `DLVL`.'
+gloss: canonical for source-protocol dose-level integer indicator
+section: Formulation / assay / study

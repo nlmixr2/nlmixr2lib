@@ -63,7 +63,7 @@ The same information is available programmatically via
 | `e_ntprobnp_rbase` | 0.108 | Table 2, 'Log(VLVOTg0) ~ log(NT-proBNP/736)' |
 | `lslope` (log kMAVA, ref.) | -5.66 | Table 2, 'Log(kMAVA.REF), log(1/(ng/mL))' |
 | `e_lvot_gradient_valsalva_bl_slope` | 0.438 | Table 2, 'Log(kMAVA) ~ log(VLVOTg0/69)' |
-| `lkpbo` | log(0.0373 /week) | Table 2, 'kPBO, 1/wk' |
+| `lkplacebo` | log(0.0373 /week) | Table 2, 'kPBO, 1/wk' |
 | `pbomax` | 0.8767 (fixed) | Table 2, 'VLVOTgPBOMAX', and footnote |
 | `etalrbase`, `etalslope` | 24.5%, 43.3% CV; r = 0.010 | Table 2, IIV rows |
 | `expSd_lvot_gradient_valsalva` | 0.468 | Table 2, 'Residual SD (exponential error)' |

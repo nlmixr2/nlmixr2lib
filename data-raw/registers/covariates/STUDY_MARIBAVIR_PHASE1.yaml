@@ -1,0 +1,38 @@
+names:
+- STUDY_MARIBAVIR_PHASE1
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the concentration record originates from a phase 1 maribavir study
+  in the Sun 2025 pooled population PK analysis (206 individuals, 4231 records: healthy
+  volunteers plus the hepatic-impairment, renal-impairment and stable-renal-transplant
+  cohorts, and the NCT05319353 Japanese-descended / non-Hispanic Caucasian study);
+  0 = the record originates from a phase 2/3 study (SHP620-202, -203, -302, -303,
+  which includes SOLSTICE and AURORA; 724 individuals, 3200 records). Used ONLY to
+  switch the proportional residual-error magnitude; it has no structural effect on
+  any PK parameter.'
+reference_category: 0 (phase 2/3 study).
+source_aliases:
+- alias: STUDY
+  note: '`STUDY` -- the NONMEM control-stream study-identifier column. The `$ERROR`
+    block selects the phase 2/3 proportional term with `IF(STUDY.EQ.202.OR.STUDY.EQ.203.OR.STUDY.EQ.303.OR.STUDY.EQ.302)`,
+    so the binary indicator is derived as `STUDY_MARIBAVIR_PHASE1 = 1` for any study
+    identifier outside that set.'
+  from: bullet
+example_models: Sun_2025_maribavir.R
+notes: 'Auto-approved member of the `STUDY_<id>` family, and a direct sibling of [[STUDY_NIPOCALIMAB_PHASE1]]
+  and [[STUDY_BALCINRENONE_PHASE1]] -- all three are phase-1-versus-later-phase cohort
+  indicators whose sole role is to switch a study-specific residual-error magnitude
+  in a pooled analysis. Sun 2025 attributes the difference to the different LC-MS
+  assays, with different lower limits of quantification, used in the phase 1 versus
+  the phase 2/3 studies (proportional residual variance 0.0705 vs 0.158, i.e. SD 0.266
+  vs 0.397). The paper-specific `MARIBAVIR` token is required because the generic
+  `PHASE1` name is ambiguous across pooled analyses that pick opposite reference categories;
+  see the `STUDY_NIPOCALIMAB_PHASE1` source-alias note. Distinct from [[DIS_CMV]],
+  which carries the healthy-versus-transplant-recipient contrast structurally on CL/F:
+  the two columns are correlated in the Sun 2025 dataset (every phase 1 participant
+  is `DIS_CMV = 0`) but encode different things, and a downstream user simulating
+  a phase 1 healthy cohort needs both set to their phase 1 values.'
+gloss: canonical for phase 1 study cohort indicator in the Sun 2025 maribavir pooled
+  analysis
+section: Formulation / assay / study

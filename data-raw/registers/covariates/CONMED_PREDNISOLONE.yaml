@@ -1,0 +1,23 @@
+names:
+- CONMED_PREDNISOLONE
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject was receiving systemic prednisolone at the observation;
+  0 = not. Time-varying at the sample level, typically switching to 0 when a post-transplant
+  steroid taper ends.
+reference_category: 0 (no concomitant prednisolone).
+source_aliases:
+- alias: PSL
+  note: '`PSL` -- used in `Komenkul_2026_tacrolimus.R` (Komenkul 2026 final-model
+    equation: ''PSL, prednisolone co-administration (0 = no, 1 = yes)''; the authors''
+    Phoenix code names the column `CPRE` / `CPSL`).'
+  from: bullet
+example_models: Komenkul_2026_tacrolimus.R
+notes: 'Auto-approved member of the `CONMED_<INN>` family (INN = prednisolone). Same
+  rule as [[CONMED_METHYLPREDNISOLONE]]: use this drug-specific indicator when a paper
+  singles prednisolone out with its own coefficient; use the class-level [[CONMED_STEROID]]
+  when corticosteroids are pooled, and [[PRED_DOSE]] when the prednisolone dose enters
+  the model.'
+gloss: canonical for concomitant prednisolone coadministration indicator
+section: Concomitant / prior medication

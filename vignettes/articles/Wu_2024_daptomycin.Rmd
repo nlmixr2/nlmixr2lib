@@ -51,7 +51,7 @@ Every value below is reproduced from the in-file `ini()` comments in
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lcl_nonren` | 0.229 L/h | Final covariate model equation, "others" branch intercept (p. 4); also Table 2 row `NR (L/h)` |
+| `lcl_nonrenal` | 0.229 L/h | Final covariate model equation, "others" branch intercept (p. 4); also Table 2 row `NR (L/h)` |
 | `lcl_renal` | 0.148 L/h at CCR = 54 | Final covariate model equation, "others" branch slope on (CCR/54) (p. 4). Conflicts with Table 2 row `R` = 0.152 and Discussion 0.14 -- see Errata |
 | `lcl_crrt` | 0.386 L/h | Final covariate model equation, "CRRT" branch (p. 4); also Table 2 row `CRRT (L/h)` |
 | `lvc` | 4.14 L | Final covariate model equation `VC (L) 4.14`; Table 2 row `V C (L)` |

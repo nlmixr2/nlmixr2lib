@@ -1,0 +1,24 @@
+names:
+- DIS_CHF_NYHA3
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject has moderate chronic heart failure classified as New York
+  Heart Association (NYHA) functional class III, 0 = otherwise. Time-fixed per subject.
+  Member of the mutually-exclusive `DIS_CHF_NYHA2` / `DIS_CHF_NYHA3` / `DIS_CHF_NYHA4`
+  trio prescribed by the `DIS_CHF` entry's Notes for papers that retain NYHA strata
+  in the final model; all three = 0 selects the non-heart-failure reference. NYHA
+  class I is not given its own indicator because published HF pharmacokinetic cohorts
+  almost never separate it from the healthy reference.
+reference_category: 0 (no heart failure, when `DIS_CHF_NYHA2`, `DIS_CHF_NYHA3` and
+  `DIS_CHF_NYHA4` are all 0).
+example_models: Gu_2025_digoxin_pbpk.R
+notes: Distinct from `DIS_CHF`, which is an unstratified compensated-CHF indicator;
+  use `DIS_CHF` when the source treats heart failure as a single binary and this trio
+  when it resolves NYHA classes. Distinct from the paediatric `SCORE_ROSS` severity
+  instrument (NYHA is adult-only) and from `DIS_HF_OR_LF_SEV` (which pools severe
+  heart failure with severe liver failure). The covariate-effect parameter form is
+  `e_nyha3_<param>`, dropping the `DIS_CHF_` prefix per the `DIS_CANCER -> e_cancer_<param>`
+  precedent.
+gloss: canonical for NYHA class III heart-failure indicator
+section: 'Ophthalmology: geographic atrophy lesion characteristics'

@@ -1,0 +1,25 @@
+names:
+- SNP_ICAM1_RS1799969
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *ICAM1* rs1799969 single-nucleotide
+  polymorphism (G > A; Gly241Arg / K469E in some references). 1 = at least one mutant
+  (A) allele present (heterozygous or homozygous mutant); 0 = homozygous wild-type
+  (GG).
+reference_category: 0 (homozygous wild-type).
+source_aliases:
+- alias: cat
+  note: '`cat` -- Papachristos 2020 (the paper writes the indicator as `cat` in the
+    CL covariate equation; no formal column name is given in the published narrative).'
+  from: bullet
+example_models:
+- Papachristos_2020_bevacizumab_pk.R
+- Papachristos_2020_bevacizumab_qss.R
+- Papachristos_2020_bevacizumab_pkpd.R
+notes: 'Time-fixed per subject. Mutant carrier rate in the Papachristos 2020 mCRC
+  cohort: 20% (`Notes` Table 1 of the paper). The biological mechanism by which the
+  *ICAM1* mutant slows bevacizumab clearance is unknown; the association is empirical
+  and may be specific to mCRC.'
+gloss: canonical for ICAM-1 rs1799969 mutant indicator
+section: Pharmacogenomic SNPs

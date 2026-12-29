@@ -1,0 +1,33 @@
+names:
+- AUC_AXATILIMAB_SS
+type: continuous
+scope: specific
+units: ug*day/mL
+description: 'Per-subject axatilimab area under the plasma concentration-time curve
+  at steady state over one 4-week treatment cycle (two Q2W doses or one Q4W dose;
+  AUCSS), supplied as a static drug-exposure covariate to exposure-safety models with
+  no PK layer. Yang 2025 simulated it from the empirical Bayes estimates of the axatilimab
+  population PK/PD model (`Yang_2024_axatilimab.R`) using each patient''s cycle-average
+  dose up to the time of first event. Units: equivalent to mg*day/L`. Document per-model
+  via `covariateData[[AUC_AXATILIMAB_SS]]$units`.'
+source_aliases:
+- alias: AUCSS
+  note: '`AUCSS` -- Yang 2025 variable name.'
+  from: bullet
+example_models:
+- Yang_2025_axatilimab_teae_grade3.R
+- Yang_2025_axatilimab_teae_dosemod.R
+- Yang_2025_axatilimab_aesi_grade3.R
+- Yang_2025_axatilimab_sae.R
+- Yang_2025_axatilimab_teae_drug_related.R
+- Yang_2025_axatilimab_amylase_lipase_increase.R
+- Yang_2025_axatilimab_cpk_increase.R
+- Yang_2025_axatilimab_liver_enzyme_increase.R
+- Yang_2025_axatilimab_periorbital_edema.R
+- Yang_2025_axatilimab_irr.R
+notes: 'Reference: enters uncentred and linearly on the logit. Calibration: safety
+  population median about 115-133 ug*day/mL depending on the endpoint (5th-95th percentile
+  about 18-1440; Yang 2025 Table 2). The cycle is 4 weeks (28 days) for both Q2W and
+  Q4W regimens, so the metric is comparable across regimens. Distinct from `AUC_AXATILIMAB_SD`.'
+gloss: canonical for axatilimab steady-state AUC over a 4-week treatment cycle
+section: Drug exposure metrics

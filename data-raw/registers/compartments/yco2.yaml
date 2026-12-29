@@ -1,0 +1,7 @@
+names:
+- yco2
+role: First-order-filtered peripheral-chemoreflex CO2 input signal (dimensionless);
+  modulates cerebral and peripheral blood flow with time-constant tau_co2.
+example_models: Mann_2022_respiratory_physiology.R
+gloss: canonical filtered peripheral CO2 chemoreflex signal
+section: Mann 2022 respiratory / cerebrovascular physiology states

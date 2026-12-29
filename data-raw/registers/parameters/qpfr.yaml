@@ -1,0 +1,27 @@
+names:
+- qpfr
+type: paper-named-param
+role: Net ultrafiltration rate removed from the patient (fluid removal prescription).
+  Contributes to `qfil` and is subtracted from the return-line flow. Zero in a bench
+  circuit that is not net-removing fluid.
+source_aliases:
+- alias: Q_PFR
+  note: '`Q_PFR`, `UFR`, `QUF`, `patient fluid removal`'
+  from: header
+- alias: UFR
+  note: '`Q_PFR`, `UFR`, `QUF`, `patient fluid removal`'
+  from: header
+- alias: QUF
+  note: '`Q_PFR`, `UFR`, `QUF`, `patient fluid removal`'
+  from: header
+example_models:
+- McKnite_2026_midazolam_crrt.R
+- Eloot_2016_urea.R
+notes: Papers sometimes tabulate the same quantity as `UFR` (ultrafiltration rate);
+  check whether the tabulated number is the *net* patient removal or the *gross* filtrate
+  flow before mapping it here, because the gross flow is `qfil`, not `qpfr`. In a
+  patient-side kinetic model with no circuit (Eloot 2016) `qpfr` is the rate at which
+  the patient's body-fluid volume falls while a session runs; pair it with `qgain`
+  for the interdialytic refill.
+gloss: canonical patient fluid removal rate
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

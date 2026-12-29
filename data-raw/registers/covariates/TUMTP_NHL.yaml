@@ -1,0 +1,28 @@
+names:
+- TUMTP_NHL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = non-Hodgkin lymphoma (NHL), 0 = otherwise. Time-fixed per subject.
+  When the same model also codes named NHL subtypes as their own mutually exclusive
+  levels (e.g. `TUMTP_DLBCL`, `TUMTP_PCNSL`), `TUMTP_NHL = 1` only for the NHL patients
+  outside those subtypes, so the indicator is then a paper-defined remainder and its
+  membership must be recorded per model.
+reference_category: 0. In `Cheng_2021_avadomide.R` the typical-value reference is
+  the healthy subject.
+source_aliases:
+- alias: NHL
+  note: '`NHL` level of a categorical tumor-type column (Cheng 2021 Table 1 ''Tumor''
+    row, alongside separate DLBCL and PCNSL levels) -- decompose into `TUMTP_NHL =
+    as.integer(tumor == "NHL")`.'
+  from: bullet
+example_models: Cheng_2021_avadomide.R
+notes: 'Follows the `TUMTP_<type>` pattern and the `TUMTP_LYMPH` entry''s recommendation
+  to register an NHL-specific canonical rather than overload the broader lymphoma
+  pool. Distinct from `TUMTP_OTHER_NHL`, whose definition excludes follicular lymphoma
+  as well as DLBCL: use that entry only when the paper''s residual NHL bucket is defined
+  as non-FL non-DLBCL. Distinct from `TUMTP_LYMPH`, which also pools Hodgkin lymphoma.
+  As with `TUMTP_PTCL_OTHER`, residual membership is comparable only within one decomposition,
+  so record the named strata in `covariateData[[TUMTP_NHL]]$notes`.'
+gloss: canonical for non-Hodgkin lymphoma tumor-type indicator
+section: Oncology

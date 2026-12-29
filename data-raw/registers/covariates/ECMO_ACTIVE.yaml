@@ -1,0 +1,33 @@
+names:
+- ECMO_ACTIVE
+type: binary
+scope: general
+units: (binary)
+description: 'Within-subject time-varying indicator for whether extracorporeal membrane
+  oxygenation support is currently running. 1 between the start and end of ECMO support;
+  0 before cannulation, after decannulation, and in subjects never supported. The
+  time-varying counterpart of the subject-level cohort flag `ECMO_STATUS`, mirroring
+  the `RRT_HEMODIAL_STATUS` / `RRT_HEMODIAL_ACTIVE` split: `ECMO_STATUS` marks an
+  ECMO patient on every record, `ECMO_ACTIVE` marks the records drawn while the circuit
+  is actually running.'
+reference_category: 0 (ECMO not running at this time point). For simulation of a non-ECMO
+  course leave it 0 throughout.
+source_aliases:
+- alias: ECMO
+  note: '`ECMO` -- the during-support `Fx~ECMO` factor of Eleveld 2025 (Table 2, estimated
+    on study CNS7056-010), applied only between the start and end of ECMO.'
+  from: bullet
+example_models: Eleveld_2025_remimazolam_ecmo_icu.R
+notes: Distinct from `ECMO_STATUS`, the SUBJECT-LEVEL ECMO-patient-cohort flag (set
+  on every record of a supported patient); use `ECMO_ACTIVE` only alongside `ECMO_STATUS`,
+  so the during-support step change and the whole-course cohort difference are separable
+  (exactly as `RRT_HEMODIAL_ACTIVE` is used only alongside, and separably from, a
+  subject-level renal-impairment class). Time resolution must be documented in each
+  model's `covariateData[[ECMO_ACTIVE]]$notes`. Distinct from `ECMO_PUMP_SPEED` /
+  `Q_ECMO` (circuit quantities rather than presence) and from `T_ECMO` / `T_POST_ECMO`
+  (time since cannulation / decannulation, modelling a gradual onset or recovery rather
+  than a step change). For a paper that pools ECMO with extracorporeal VAD, use `MCS_TEMP_STATUS`
+  instead.
+gloss: canonical for extracorporeal-membrane-oxygenation-active indicator (time-varying
+  per-session gate)
+section: Renal-replacement-therapy (RRT) family -- section-header policy

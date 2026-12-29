@@ -1,0 +1,22 @@
+kind: pattern
+pattern:
+- lrmax_<effect>
+type: paper-named-param
+role: >-
+  Log-transformed maximum rate (Rmax) of a named effect or biomarker process, as
+  `lrmax_<effect>` in `ini()` with `rmax_<effect> <- exp(lrmax_<effect>)` in
+  `model()`. The token is the effect or biomarker the paper names
+  (`lrmax_platelet_aggregation`, `lrmax_gastric_ph`, `lrmax_dopaminergic_input`).
+example_models:
+- Jost_2023_aspirin_platelet.R
+notes: >-
+  Registered as a shape rather than an enumeration because the token is the
+  paper's own biomarker label and not a member of a closed set. Twelve members
+  were enumerated when this entry was added and extractions were still proposing
+  more. An individually registered member still takes precedence, so an effect
+  needing its own role text keeps it. This entry registers the SHAPE only: the
+  `l` prefix still means log-transformed, so `lrmax_x` must be paired with
+  `rmax_x <- exp(lrmax_x)`, and a parameter whose own name begins with `l` is a
+  different question that the pattern does not settle.
+gloss: canonical log-transformed Rmax of a paper-named effect
+section: Paper-named mechanistic parameters

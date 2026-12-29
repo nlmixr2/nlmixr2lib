@@ -1,0 +1,13 @@
+names:
+- prob_teae_drug_related_grade3
+role: Probability (0..1) that a patient experiences any CTCAE grade >= 3 treatment-emergent
+  adverse event judged causally related to the study drug, in a static landmark exposure-safety
+  logistic model.
+example_models:
+- Shahraz_2026_savolitinib_safety_auc.R
+- Shahraz_2026_savolitinib_safety_cmax.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Grade-threshold
+  sibling of `prob_teae_drug_related`. Distinct from `prob_teae_grade3` (all causality)
+  and from the study-level `prob_trae_grade34` (grades 3-4 only, meta-regression).
+gloss: canonical grade >= 3 drug-related adverse-event probability output
+section: Paper-specific PD-endpoint output states

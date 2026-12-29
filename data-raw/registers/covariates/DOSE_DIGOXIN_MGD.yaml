@@ -1,0 +1,39 @@
+names:
+- DOSE_DIGOXIN_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: The patient's own total daily maintenance dose of oral digoxin, i.e.
+  the administered amount divided by the dosing interval, NOT normalised by body weight.
+  A `DOSE_<DRUG>_MGD` sibling of `DOSE_VPA_MGD`, registered rather than reusing that
+  entry per its own instruction. Unlike most members of the family, this column carries
+  the modelled drug's OWN dose as a model input rather than a co-medication's dose
+  intensity, because the founding model has no compartment to dose into (see Notes).
+source_aliases:
+- alias: Dosage
+  note: '`Dosage` -- Komatsu 2015 Table 1 row group, which tabulates the five observed
+    regimens by number of observations rather than as a named data column.'
+  from: bullet
+- alias: D
+  note: '`D` / `D_ij` -- the symbol in Komatsu 2015 Methods (Pharmacokinetics model)
+    for the administered amount in the steady-state identity `Css_ij = D_ij / (CL_ij
+    * tau_ij)`. Divide by the paper''s `tau_ij` to obtain the canonical daily dose.'
+  from: bullet
+example_models: Komatsu_2015_digoxin.R
+notes: 'Reference: not centred or normalised. In `Komatsu_2015_digoxin.R` it enters
+  the algebraic steady-state identity directly as the numerator, `Cc = 1000 * DOSE_DIGOXIN_MGD
+  / (24 * cl)`. Must be strictly positive. Collapsing the administered amount `D`
+  and the dosing interval `tau` into a single daily-dose column is algebraically identical
+  to carrying them separately, because a steady-state model can only ever use them
+  as the ratio `D/tau`; carrying one column avoids a second register entry for an
+  interval that is never used on its own. The reason the dose is a covariate column
+  at all, rather than an `amt` on an event record, is structural: Komatsu 2015 fit
+  only steady-state trough samples and therefore fit no absorption or disposition
+  process, so the model has no ODE state and no dosing event -- the dose is an algebraic
+  input. A digoxin model that DOES carry disposition structure (`Zhou_2010_digoxin.R`,
+  `Jelliffe_2014_digoxin.R`, `Gu_2025_digoxin_pbpk.R`) must dose through the event
+  table''s `amt` instead and must not use this column. Never name a dose covariate
+  column bare `DOSE`: `rxode2::etTrans` consumes a column of that name (any casing)
+  before `model` sees it. Promote to `general` if a second paper ratifies.'
+gloss: canonical for total daily oral digoxin dose
+section: Drug exposure metrics

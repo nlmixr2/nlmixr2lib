@@ -1,0 +1,29 @@
+names:
+- MIL_REGIMEN
+type: binary
+scope: specific
+units: (binary)
+description: 'Per-subject (time-fixed) binary indicator carrying the visceral-leishmaniasis
+  miltefosine treatment-arm assignment in the Dorlo 2017 Eastern African LEAP-0208
+  study. 1 = monotherapy arm (28 days oral miltefosine 2.5 mg/kg/day, maximum 150
+  mg/day); 0 = combination arm (single IV liposomal amphotericin B 10 mg/kg on day
+  1 plus 10 days oral miltefosine 2.5 mg/kg/day, maximum 150 mg/day). Used to select
+  the duration of the initial reduced-bioavailability window: 7 days for monotherapy,
+  1 day for the combination arm (Dorlo 2017 Table 2 footnote d).'
+reference_category: '0 (combination arm: single LAmB IV on day 1 + 10-day oral miltefosine).'
+example_models: Dorlo_2017_miltefosine.R
+notes: Specific scope because the miltefosine-vs-miltefosine+LAmB head-to-head and
+  the per-arm absorption-window durations are tied to the Dorlo 2017 design. The combination-arm
+  reduction window is shorter than the monotherapy window because the LAmB infusion
+  is hypothesised to accelerate the patients' overall physiological recovery (Discussion
+  paragraph 'Pharmacokinetics'); future Eastern African VL combination-with-LAmB miltefosine
+  popPK extractions that share the same regimen pair can extend this entry's example
+  list, while a contrast against a different miltefosine combination partner (e.g.,
+  paromomycin, fexinidazole) should register a sibling indicator. Distinct from `REGI_BID`
+  (within-monotherapy QD vs BID schedule) and from the `CONMED_*` family (the LAmB
+  co-administration in the combination arm is captured implicitly via the regimen
+  indicator rather than via an explicit concomitant-medication binary, because the
+  LAmB-driven effect modelled here is on the absorption-window duration rather than
+  on miltefosine clearance or distribution).
+gloss: canonical for miltefosine monotherapy vs combination-with-LAmB regimen indicator
+section: Formulation / assay / study

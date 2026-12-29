@@ -1,0 +1,21 @@
+names:
+- ORGVOL_LIVER
+type: continuous
+scope: general
+units: mL
+description: Measured total liver volume, typically delineated on CT or the CT component
+  of a SPECT/CT or PET/CT acquisition.
+example_models:
+- Budiansah_2025_dotatate_pbpk.R
+- HernandezLozano_2019_erlotinib_3c_aif.R
+notes: 'Reference: used directly as a physiologic input that sets a compartment''s
+  sub-volumes, its perfusion and its permeability-surface-area product; not a covariate-effect
+  coefficient. Member of the `ORGVOL_<ORGAN>` family; see `ORGVOL_KIDNEY` for the
+  family rationale. In the founding model the measured volume is split into vascular
+  (8.5 %) and interstitial (20 %) sub-volumes and multiplies the fitted hepatic sst2
+  binding-site density. Cohort range 1500-4876 mL, the upper end being a patient whose
+  liver was largely replaced by neuroendocrine metastases. Distinct from `LIVER_VOL_FRAC`
+  or any tumour-burden covariate: this is the whole organ including any intrahepatic
+  disease.'
+gloss: canonical for measured total liver volume
+section: Oncology

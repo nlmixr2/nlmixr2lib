@@ -1,0 +1,685 @@
+---
+title: "Glucose-insulin homeostasis in lean and obese mice (Brenner 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Glucose-insulin homeostasis in lean and obese mice (Brenner 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents and validates the two companion mouse glucose-insulin
+homeostasis models extracted from Brenner et al. (2017):
+
+- `Brenner_2017_glucose_insulin_mouse_lean` (lean chow-fed B6D2F1 mice, Table 2 Lean column)
+- `Brenner_2017_glucose_insulin_mouse_hfd` (high-fat-diet obese B6D2F1 mice, Table 2 HFD column)
+
+```{r model-meta, include = FALSE}
+ui_lean <- rxode2::rxode(readModelDb("Brenner_2017_glucose_insulin_mouse_lean"))
+ui_hfd  <- rxode2::rxode(readModelDb("Brenner_2017_glucose_insulin_mouse_hfd"))
+```
+
+* Citation: `r ui_lean$reference`
+* Lean model description: `r ui_lean$description`
+* HFD model description: `r ui_hfd$description`
+* Article: [Heliyon 3(6):e00310 (2017)](https://doi.org/10.1016/j.heliyon.2017.e00310) (open access: [PMC5463011](https://pmc.ncbi.nlm.nih.gov/articles/PMC5463011/))
+* Supplementary material: None published ("No additional information is available for this paper").
+
+# Population
+
+Brenner et al. (2017) studied 24 male B6D2F1 mice (F1 hybrids of C57BL/6 and
+DBA/2, aged 4-6 weeks at arrival) housed under controlled conditions
+(68-73 deg F, 12 h light-dark cycle) at Southern Illinois University
+Edwardsville. After a 1-week acclimation period, mice were divided into two
+cohorts (n = 12 per group) and fed for 3 months either:
+
+1. **Lean chow diet** (13.4% kcal fat per Methods; Abstract states 11% fat):
+   mean +/- SEM body weight 29.86 +/- 0.46 g and 5-h fasting blood glucose
+   121.91 +/- 2.26 mg/dL (Figure 1A-B).
+2. **High-fat diet (HFD)** (45% kcal fat): mean +/- SEM body weight
+   49.97 +/- 0.52 g and 5-h fasting blood glucose 213.08 +/- 10.35 mg/dL
+   (Figure 1A-B), exhibiting diet-induced obesity, fasting hyperglycemia,
+   hyperinsulinemia, and glucose intolerance.
+
+Following the 3-month diet period and a 5-h fast, each mouse underwent an
+intraperitoneal glucose tolerance test (IPGTT) with a single 1 g/kg IP bolus
+of glucose (typical dose 29.86 mg for lean mice and 49.97 mg for HFD mice).
+Tail-tip blood glucose was measured with a Contour glucose meter at 0 min,
+every 1 min from 1 to 16 min, every 2 min from 18 to 30 min, every 5 min from
+35 to 60 min, and every 15 min from 75 to 120 min. Fasting plasma insulin was
+assayed by radioimmunoassay (~300 pmol/L in lean mice, ~1000 pmol/L in HFD
+mice) solely as an initial value for numerical optimization. Using the
+three-ODE glucose-insulin homeostasis model of Lombarte et al. (2013)
+implemented in Arena/OptQuest, the authors minimized the sum of squared errors
+(SSE) separately for each individual mouse to estimate nine parameters per
+mouse (basal insulin, `Ipi`, `k0`, `k1`, `k2`, `k3`, `k4`, `k6`, and `ka`).
+Table 2 reports the cohort arithmetic mean +/- SEM for each diet group and
+Table 3 reports the 9x9 Pearson correlation matrices across the 12 individual
+fits per group. Because the two cohorts were fitted independently without a
+joint population covariate model, they are packaged as two separate model files
+following the authors' structure.
+
+The structured cohort metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("Brenner_2017_glucose_insulin_mouse_lean"))$population`
+and
+`rxode2::rxode(readModelDb("Brenner_2017_glucose_insulin_mouse_hfd"))$population`.
+
+# Source trace and dimensional analysis
+
+The per-parameter provenance is also recorded as inline comments in
+`inst/modeldb/endogenous/Brenner_2017_glucose_insulin_mouse_lean.R` and
+`inst/modeldb/endogenous/Brenner_2017_glucose_insulin_mouse_hfd.R`.
+
+## Equations and parameter comparison (paper vs. packaged models)
+
+```{r source-trace-table}
+th_lean <- exp(ui_lean$theta)
+th_hfd  <- exp(ui_hfd$theta)
+
+param_trace <- tibble::tribble(
+  ~Symbol, ~Model_param, ~Lean_paper, ~Lean_model, ~HFD_paper, ~HFD_model, ~P_value, ~Units, ~Source,
+  "G(0)", "lrbase_glucose (fixed)", "121.91 +/- 2.26", unname(th_lean["lrbase_glucose"]),
+    "213.08 +/- 10.35", unname(th_hfd["lrbase_glucose"]), "< 0.0001", "mg/dL", "Abstract, Results, Fig. 1B",
+  "Basal Insulin", "lrbase_insulin", "218.13 +/- 51.58", unname(th_lean["lrbase_insulin"]),
+    "790.95 +/- 83.65", unname(th_hfd["lrbase_insulin"]), "0.0001", "pmol/L", "Table 2, Fig. 6A",
+  "Ipi", "lipi", "490.53 +/- 62.34", unname(th_lean["lipi"]),
+    "850.37 +/- 105.13", unname(th_hfd["lipi"]), "0.0083", "pmol/L", "Table 2, Fig. 6B",
+  "k0", "lk0", "0.658 +/- 0.042", unname(th_lean["lk0"]),
+    "0.611 +/- 0.049", unname(th_hfd["lk0"]), "0.4423", "1/(dL*min)", "Table 2, Fig. 6C",
+  "k1", "lk1", "0.714 +/- 0.073", unname(th_lean["lk1"]),
+    "0.665 +/- 0.086", unname(th_hfd["lk1"]), "0.7449", "pmol*dL/(min*mg*L)", "Table 2, Fig. 6D",
+  "k2", "lk2", "0.04 +/- 0.007", unname(th_lean["lk2"]),
+    "0.01 +/- 0.003", unname(th_hfd["lk2"]), "0.0165", "mg*L/(dL*min*pmol)", "Table 2, Fig. 6E",
+  "k3", "lk3", "6.039 +/- 0.881", unname(th_lean["lk3"]),
+    "8.561 +/- 0.443", unname(th_hfd["lk3"]), "0.0447", "mg/(dL*min)", "Table 2, Fig. 6F",
+  "k4", "lk4", "0.057 +/- 0.008", unname(th_lean["lk4"]),
+    "0.029 +/- 0.006", unname(th_hfd["lk4"]), "0.0067", "mg*L/(dL*min*pmol)", "Table 2, Fig. 6G",
+  "k6", "lk6", "0.440 +/- 0.063", unname(th_lean["lk6"]),
+    "0.508 +/- 0.067", unname(th_hfd["lk6"]), "0.6197", "1/min", "Table 2, Fig. 6H",
+  "ka", "lka", "0.060 +/- 0.016", unname(th_lean["lka"]),
+    "0.042 +/- 0.012", unname(th_hfd["lka"]), "0.6598", "1/min", "Table 2, Fig. 6I"
+)
+
+# Confirm exact transcription of all 10 values in both models.
+stopifnot(
+  all(abs(param_trace$Lean_model - c(121.91, 218.13, 490.53, 0.658, 0.714, 0.04, 6.039, 0.057, 0.440, 0.060)) < 1e-10),
+  all(abs(param_trace$HFD_model  - c(213.08, 790.95, 850.37, 0.611, 0.665, 0.01, 8.561, 0.029, 0.508, 0.042)) < 1e-10)
+)
+
+param_trace |>
+  dplyr::mutate(
+    Lean_model = signif(Lean_model, 5),
+    HFD_model  = signif(HFD_model, 5)
+  ) |>
+  dplyr::rename(
+    "Paper symbol" = Symbol,
+    "Model parameter" = Model_param,
+    "Lean (paper mean +/- SEM)" = Lean_paper,
+    "Lean (model)" = Lean_model,
+    "HFD (paper mean +/- SEM)" = HFD_paper,
+    "HFD (model)" = HFD_model,
+    "P value" = P_value,
+    "Source location" = Source
+  ) |>
+  knitr::kable(
+    caption = "Source trace comparing Brenner et al. (2017) Table 2 and Figure 1B values against back-transformed ini() values in both packaged models."
+  )
+```
+
+## Dimensional analysis of Equations (1)-(3)
+
+Every state and rate constant in Table 1 of Brenner et al. (2017) cancels
+cleanly to match the left-hand side of each differential equation:
+
+```{r dimensional-analysis}
+dim_tbl <- tibble::tribble(
+  ~Equation, ~Term, ~Factor_units, ~Resulting_units, ~Target_LHS,
+  "Eq. (1): d/dt(glucose)", "-k4 * (insulin - ipi)", "[mg*L/(dL*min*pmol)] * [pmol/L]", "mg/(dL*min)", "mg/(dL*min)",
+  "Eq. (1): d/dt(glucose)", "-k2 * insulin", "[mg*L/(dL*min*pmol)] * [pmol/L]", "mg/(dL*min)", "mg/(dL*min)",
+  "Eq. (1): d/dt(glucose)", "-k3", "[mg/(dL*min)]", "mg/(dL*min)", "mg/(dL*min)",
+  "Eq. (1): d/dt(glucose)", "+k0 * depot_ip", "[1/(dL*min)] * [mg]", "mg/(dL*min)", "mg/(dL*min)",
+  "Eq. (2): d/dt(insulin)", "+k1 * glucose", "[pmol*dL/(min*mg*L)] * [mg/dL]", "pmol/(L*min)", "pmol/(L*min)",
+  "Eq. (2): d/dt(insulin)", "-k6 * insulin", "[1/min] * [pmol/L]", "pmol/(L*min)", "pmol/(L*min)",
+  "Eq. (3): d/dt(depot_ip)", "-ka * depot_ip", "[1/min] * [mg]", "mg/min", "mg/min"
+)
+
+dim_tbl |>
+  dplyr::rename(
+    "Factor units" = Factor_units,
+    "Term units" = Resulting_units,
+    "Required LHS units" = Target_LHS
+  ) |>
+  knitr::kable(
+    caption = "Term-by-term dimensional analysis of Brenner et al. (2017) Equations (1)-(3) using Table 1 units."
+  )
+```
+
+As an additional physiological sanity check on the dosing scale, dividing `ka`
+(`1/min`) by `k0` (`1/(dL*min)`) yields the apparent glucose distribution volume
+`V_G / F = ka / k0`: `0.060 / 0.658 = 0.0912 dL = 9.12 mL` in a 29.86 g lean
+mouse (~31% of body mass, matching murine extracellular fluid volume) and
+`0.042 / 0.611 = 0.0687 dL = 6.87 mL` in a 49.97 g HFD mouse (reflecting the
+lower water fraction of expanded adipose mass). This confirms that the IP
+glucose bolus `D` in Equation (3) is in total `mg` per mouse (`1 g/kg * BW`).
+
+# Steady-state and mass-balance / flux check
+
+In the absence of exogenous intraperitoneal glucose (`D = 0`), Equations (1)-(2)
+form a two-dimensional linear system with constant forcing `k4 * Ipi - k3`:
+
+$$
+\frac{dG}{dt} = -(k_4 + k_2) I + (k_4 I_{\text{pi}} - k_3), \qquad
+\frac{dI}{dt} = k_1 G - k_6 I.
+$$
+
+Setting both derivatives to zero yields a unique equilibrium `(G_ss, I_ss)`:
+
+$$
+I_{\text{ss}} = \frac{k_4 I_{\text{pi}} - k_3}{k_4 + k_2}, \qquad
+G_{\text{ss}} = \frac{k_6}{k_1} I_{\text{ss}}.
+$$
+
+Its Jacobian has trace `-k6 < 0` and determinant `k1 * (k4 + k2) > 0`, so
+`(G_ss, I_ss)` is globally asymptotically stable for all positive parameter
+values.
+
+```{r mass-balance-ss}
+calc_ss <- function(th, label) {
+  k1 <- unname(th["lk1"]); k2 <- unname(th["lk2"]); k3 <- unname(th["lk3"])
+  k4 <- unname(th["lk4"]); k6 <- unname(th["lk6"]); ipi <- unname(th["lipi"])
+  Iss <- (k4 * ipi - k3) / (k4 + k2)
+  Gss <- (k6 / k1) * Iss
+
+  # Individual fluxes at (Gss, Iss, D = 0)
+  flux_liver   <- -k4 * (Iss - ipi)
+  flux_ins_dep <- -k2 * Iss
+  flux_ins_ind <- -k3
+  net_dG       <- flux_liver + flux_ins_dep + flux_ins_ind
+
+  flux_secr  <- k1 * Gss
+  flux_clear <- -k6 * Iss
+  net_dI     <- flux_secr + flux_clear
+
+  # Eigenvalues of Jacobian J = [[0, -(k4+k2)], [k1, -k6]]
+  disc <- k6^2 - 4 * k1 * (k4 + k2)
+  regime <- if (disc < 0) "Underdamped (stable focus)" else "Overdamped (stable node)"
+  tau_slow <- if (disc < 0) 2 / k6 else 2 / (k6 - sqrt(disc))
+
+  tibble::tibble(
+    Cohort = label,
+    G0_paper = unname(th["lrbase_glucose"]),
+    G_ss = Gss,
+    I0_paper = unname(th["lrbase_insulin"]),
+    I_ss = Iss,
+    Hepatic_release = flux_liver,
+    Ins_dep_uptake = flux_ins_dep,
+    Ins_indep_uptake = flux_ins_ind,
+    Net_dG_dt = net_dG,
+    Ins_secretion = flux_secr,
+    Ins_clearance = flux_clear,
+    Net_dI_dt = net_dI,
+    Dynamics = regime,
+    Slow_tau_min = tau_slow
+  )
+}
+
+ss_tbl <- dplyr::bind_rows(
+  calc_ss(th_lean, "Lean"),
+  calc_ss(th_hfd,  "HFD")
+)
+
+# Symbolic flux balance at equilibrium must hold to machine precision.
+stopifnot(
+  all(abs(ss_tbl$Net_dG_dt) < 1e-12),
+  all(abs(ss_tbl$Net_dI_dt) < 1e-12)
+)
+
+ss_tbl |>
+  dplyr::select(Cohort, G0_paper, G_ss, I0_paper, I_ss, Hepatic_release, Ins_dep_uptake, Ins_indep_uptake, Net_dG_dt, Net_dI_dt) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ signif(.x, 4))) |>
+  dplyr::rename(
+    "G(0) paper (mg/dL)" = G0_paper,
+    "G_ss ODE (mg/dL)" = G_ss,
+    "I(0) paper (pmol/L)" = I0_paper,
+    "I_ss ODE (pmol/L)" = I_ss,
+    "Hepatic flux (mg/dL/min)" = Hepatic_release,
+    "Ins-dep flux (mg/dL/min)" = Ins_dep_uptake,
+    "Ins-indep flux (mg/dL/min)" = Ins_indep_uptake,
+    "Net dG/dt" = Net_dG_dt,
+    "Net dI/dt" = Net_dI_dt
+  ) |>
+  knitr::kable(
+    caption = "Analytical ODE equilibrium and steady-state mass balance (D = 0) compared with cohort initial conditions."
+  )
+```
+
+Notice an important feature of the published parameter set: for both cohorts,
+the Table 2 cohort means `(G(0), I(0))` do not sit identically at the ODE
+equilibrium `(G_ss, I_ss)` (`121.9 vs 139.3 mg/dL` and `218.1 vs 226.0 pmol/L`
+in lean mice; `213.1 vs 315.4 mg/dL` and `791.0 vs 412.8 pmol/L` in HFD mice).
+Two factors produce this difference: (1) Arena/OptQuest fitted all nine
+parameters per mouse without imposing algebraic steady-state equality at t = 0
+(visibly causing an initial dip in `I(t)` and an elevated 120-min glucose
+plateau in Figure 4 of Brenner et al.), and (2) Table 2 reports arithmetic
+means of correlated individual-mouse parameters (Table 3), so ratios such as
+`k6 / k1` evaluated at the means differ from the mean of individual ratios
+(Jensen's inequality).
+
+Next, we verify that initializing `(G(0), I(0))` at `(G_ss, I_ss)` via
+`rxode2::ini()` with `D = 0` holds the equilibrium without drift over 240 min:
+
+```{r ss-hold}
+ev_ss <- rxode2::et(amt = 0, time = 0, cmt = "depot_ip") |>
+  rxode2::et(seq(0, 240, by = 1))
+
+ui_lean_ss <- suppressMessages(
+  ui_lean |> rxode2::ini(
+    lrbase_glucose = log(ss_tbl$G_ss[1]),
+    lrbase_insulin = log(ss_tbl$I_ss[1])
+  )
+)
+ui_hfd_ss <- suppressMessages(
+  ui_hfd |> rxode2::ini(
+    lrbase_glucose = log(ss_tbl$G_ss[2]),
+    lrbase_insulin = log(ss_tbl$I_ss[2])
+  )
+)
+
+hold_lean <- rxode2::rxSolve(ui_lean_ss, ev_ss, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+hold_hfd <- rxode2::rxSolve(ui_hfd_ss, ev_ss, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+drift_tbl <- tibble::tibble(
+  Cohort = c("Lean", "HFD"),
+  Max_G_drift = c(
+    max(abs(hold_lean$Gc - ss_tbl$G_ss[1])),
+    max(abs(hold_hfd$Gc  - ss_tbl$G_ss[2]))
+  ),
+  Max_I_drift = c(
+    max(abs(hold_lean$Ic - ss_tbl$I_ss[1])),
+    max(abs(hold_hfd$Ic  - ss_tbl$I_ss[2]))
+  )
+)
+
+# Measured drift under LSODA at rtol = 1e-10, atol = 1e-12 is < 1e-12.
+stopifnot(
+  all(drift_tbl$Max_G_drift < 1e-8),
+  all(drift_tbl$Max_I_drift < 1e-8)
+)
+
+drift_tbl |>
+  dplyr::rename(
+    "Max |G(t) - G_ss| (mg/dL)" = Max_G_drift,
+    "Max |I(t) - I_ss| (pmol/L)" = Max_I_drift
+  ) |>
+  knitr::kable(
+    digits = 12,
+    caption = "Steady-state hold verification over 0-240 min with D = 0 when initialized at (G_ss, I_ss)."
+  )
+```
+
+# Perturbation-recovery check
+
+Displacing both glucose and insulin to `0.5x` and `2.0x` their respective ODE
+equilibria `(G_ss, I_ss)` with `D = 0` confirms global stability and highlights
+the altered feedback dynamics in obesity: lean mice exhibit fast underdamped
+recovery (damping time constant `r round(ss_tbl$Slow_tau_min[1], 1)` min),
+whereas HFD mice become overdamped (slow time constant
+`r round(ss_tbl$Slow_tau_min[2], 1)` min) owing to reduced `k2` and `k4`.
+
+```{r perturbation-recovery}
+ev_pert <- rxode2::et(amt = 0, time = 0, cmt = "depot_ip") |>
+  rxode2::et(seq(0, 180, by = 1))
+
+run_pert <- function(ui, Gss, Iss, cohort_label) {
+  dplyr::bind_rows(lapply(c(0.5, 2.0), function(mult) {
+    ui_p <- suppressMessages(
+      ui |> rxode2::ini(
+        lrbase_glucose = log(mult * Gss),
+        lrbase_insulin = log(mult * Iss)
+      )
+    )
+    s <- rxode2::rxSolve(ui_p, ev_pert, rtol = 1e-10, atol = 1e-12) |>
+      as.data.frame()
+    dplyr::tibble(
+      time = s$time,
+      Gc = s$Gc,
+      Ic = s$Ic,
+      Cohort = cohort_label,
+      Perturbation = paste0(mult, "x equilibrium"),
+      G_ss = Gss,
+      I_ss = Iss
+    )
+  }))
+}
+
+pert_df <- dplyr::bind_rows(
+  run_pert(ui_lean, ss_tbl$G_ss[1], ss_tbl$I_ss[1], "Lean"),
+  run_pert(ui_hfd,  ss_tbl$G_ss[2], ss_tbl$I_ss[2], "HFD")
+)
+
+# Assert both perturbed trajectories return within 0.1% of equilibrium by 180 min.
+pert_end <- pert_df |>
+  dplyr::filter(time == 180) |>
+  dplyr::mutate(
+    rel_err_G = abs(Gc - G_ss) / G_ss,
+    rel_err_I = abs(Ic - I_ss) / I_ss
+  )
+stopifnot(
+  all(pert_end$rel_err_G < 1e-3),
+  all(pert_end$rel_err_I < 1e-3)
+)
+
+ggplot(pert_df, aes(x = time, y = Gc, color = Perturbation)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(aes(yintercept = G_ss), linetype = "dashed", color = "grey40") +
+  facet_wrap(~ Cohort, scales = "free_y") +
+  labs(
+    x = "Time (min)",
+    y = "Plasma glucose (mg/dL)",
+    title = "Perturbation-recovery dynamics from 0.5x and 2.0x equilibrium (D = 0)",
+    subtitle = "Dashed lines mark the analytical ODE steady state G_ss"
+  ) +
+  theme_bw()
+```
+
+# Replicating published IPGTT dynamics (Figures 2, 4, 5, and 6)
+
+## IPGTT simulation (1 g/kg glucose IP)
+
+We simulate the 1 g/kg IPGTT for a typical lean mouse (body weight 29.86 g,
+bolus 29.86 mg into `depot_ip`) and a typical HFD mouse (body weight 49.97 g,
+bolus 49.97 mg into `depot_ip`) over 0-120 min, starting from each cohort's
+published fasting glucose and Table 2 basal insulin.
+
+```{r ipgtt-sim}
+ev_lean_ipgtt <- rxode2::et(amt = 29.86, time = 0, cmt = "depot_ip") |>
+  rxode2::et(seq(0, 120, by = 0.5))
+ev_hfd_ipgtt  <- rxode2::et(amt = 49.97, time = 0, cmt = "depot_ip") |>
+  rxode2::et(seq(0, 120, by = 0.5))
+
+sim_lean <- rxode2::rxSolve(ui_lean, ev_lean_ipgtt, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |>
+  dplyr::mutate(id = 1L, cohort = "Lean", dose_mg = 29.86)
+
+sim_hfd <- rxode2::rxSolve(ui_hfd, ev_hfd_ipgtt, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |>
+  dplyr::mutate(id = 2L, cohort = "HFD", dose_mg = 49.97)
+
+sim_ipgtt <- dplyr::bind_rows(sim_lean, sim_hfd) |>
+  dplyr::mutate(cohort = factor(cohort, levels = c("Lean", "HFD")))
+
+# Non-negativity check across all three states.
+stopifnot(
+  all(sim_ipgtt$Gc >= 0),
+  all(sim_ipgtt$Ic >= 0),
+  all(sim_ipgtt$depot_ip >= -1e-6 * max(sim_ipgtt$depot_ip))
+)
+
+sim_long <- sim_ipgtt |>
+  dplyr::select(time, cohort, Gc, Ic, depot_ip) |>
+  tidyr::pivot_longer(
+    cols = c(Gc, Ic, depot_ip),
+    names_to = "state",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    state = factor(
+      state,
+      levels = c("Gc", "Ic", "depot_ip"),
+      labels = c(
+        "Plasma glucose (mg/dL)",
+        "Plasma insulin (pmol/L)",
+        "Peritoneal glucose (mg)"
+      )
+    )
+  )
+
+ggplot(sim_long, aes(x = time, y = value, color = cohort)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~ state, scales = "free_y", ncol = 1) +
+  scale_color_manual(values = c("Lean" = "#1f77b4", "HFD" = "#d62728")) +
+  labs(
+    x = "Time after 1 g/kg IP glucose bolus (min)",
+    y = NULL,
+    color = "Diet cohort",
+    title = "Simulated IPGTT trajectories for typical lean and HFD B6D2F1 mice",
+    caption = "Replicates qualitative and quantitative dynamics of Figures 2A, 4, and 5B/5D of Brenner et al. (2017)."
+  ) +
+  theme_bw()
+```
+
+## PKNCA validation against published IPGTT metrics
+
+Brenner et al. (2017) report peak blood glucose (`215 +/- 13.3 mg/dL` in lean
+vs `414.6 +/- 34.5 mg/dL` in HFD), time to peak (`12 min` in lean vs `22 min`
+in HFD), and glucose AUC over 120 min (Figure 2B: ~7,500 vs ~20,200
+`mg/dL x 120 min`, ~2.7-fold higher in HFD). We compute `Cmax`, `Tmax`, and
+`AUC0-120` (both total and incremental above fasting `G(0)`) using `PKNCA`:
+
+```{r pknca-ipgtt}
+conc_tot_df <- sim_ipgtt |>
+  dplyr::filter(!is.na(Gc)) |>
+  dplyr::select(id, time, Gc, cohort)
+
+dose_ipgtt_df <- tibble::tibble(
+  id = c(1L, 2L),
+  cohort = factor(c("Lean", "HFD"), levels = c("Lean", "HFD")),
+  time = c(0, 0),
+  amt = c(29.86, 49.97)
+)
+
+iv_ipgtt <- data.frame(
+  start = 0,
+  end = 120,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+
+nca_tot <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_tot_df, Gc ~ time | cohort + id),
+    PKNCA::PKNCAdose(dose_ipgtt_df, amt ~ time | cohort + id),
+    intervals = iv_ipgtt
+  )
+)
+
+published_ipgtt <- tibble::tribble(
+  ~cohort, ~cmax, ~tmax,
+  "Lean",  215.0, 12.0,
+  "HFD",   414.6, 22.0
+)
+
+cmp_ipgtt <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_tot,
+  reference = published_ipgtt,
+  by = "cohort",
+  units = c(cmax = "mg/dL", tmax = "min", auclast = "mg*min/dL"),
+  tolerance_pct = 20
+)
+
+# Deterministic assertions:
+# - Lean peak glucose matches published 215 mg/dL within 5% (measured +1.4%).
+# - HFD exhibits higher peak glucose, delayed Tmax, and >2x total AUC0-120 vs Lean.
+nca_tot_wide <- as.data.frame(nca_tot) |>
+  dplyr::select(cohort, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+lean_row <- nca_tot_wide[nca_tot_wide$cohort == "Lean", ]
+hfd_row  <- nca_tot_wide[nca_tot_wide$cohort == "HFD", ]
+stopifnot(
+  nrow(lean_row) == 1L, nrow(hfd_row) == 1L,
+  abs(lean_row$cmax / 215.0 - 1) < 0.05,
+  hfd_row$cmax > lean_row$cmax,
+  hfd_row$tmax > lean_row$tmax,
+  hfd_row$auclast / lean_row$auclast > 2.0
+)
+
+knitr::kable(
+  cmp_ipgtt,
+  caption = "Simulated vs. published IPGTT glucose metrics (Results and Figure 2A of Brenner et al. 2017). * differs from observed cohort mean by >20% (see Assumptions and deviations)."
+)
+```
+
+For completeness, total `AUC(0-120)` is `r round(lean_row$auclast, 0)`
+`mg*min/dL` in Lean vs `r round(hfd_row$auclast, 0)` `mg*min/dL` in HFD
+(ratio `r round(hfd_row$auclast / lean_row$auclast, 2)`x, closely matching the
+~2.7x HFD/Lean ratio in Figure 2B). Incremental `AUC(0-120)` above each
+cohort's fasting baseline `G(0)` (computed via `PKNCA` on `pmax(Gc - G0, 0)`) is:
+
+```{r pknca-incremental}
+conc_inc_df <- sim_ipgtt |>
+  dplyr::mutate(
+    G0 = ifelse(cohort == "Lean", 121.91, 213.08),
+    dGc = pmax(Gc - G0, 0)
+  ) |>
+  dplyr::filter(!is.na(dGc)) |>
+  dplyr::select(id, time, dGc, cohort)
+
+nca_inc <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_inc_df, dGc ~ time | cohort + id),
+    PKNCA::PKNCAdose(dose_ipgtt_df, amt ~ time | cohort + id),
+    intervals = data.frame(start = 0, end = 120, auclast = TRUE)
+  )
+)
+
+as.data.frame(nca_inc) |>
+  dplyr::select(cohort, PPORRES) |>
+  dplyr::left_join(
+    nca_tot_wide |> dplyr::select(cohort, total_auc = auclast),
+    by = "cohort"
+  ) |>
+  dplyr::mutate(
+    total_auc = round(total_auc, 1),
+    PPORRES = round(PPORRES, 1)
+  ) |>
+  dplyr::rename(
+    "Cohort" = cohort,
+    "Incremental AUC0-120 above G(0) (mg*min/dL)" = PPORRES,
+    "Total AUC0-120 (mg*min/dL)" = total_auc
+  ) |>
+  knitr::kable(
+    caption = "Simulated total and incremental glucose AUC0-120 for Lean and HFD IPGTT (compare Figure 2B of Brenner et al. 2017)."
+  )
+```
+
+## Cohort parameter comparison (Figure 6 replication)
+
+Figure 6 of Brenner et al. (2017) contrasts the nine individually estimated
+parameters between lean and HFD mice. Five parameters differed significantly:
+basal insulin (`P = 0.0001`), `Ipi` (`P = 0.0083`), and `k3` (`P = 0.0447`)
+increased in HFD mice, whereas insulin-dependent tissue uptake `k2`
+(`P = 0.0165`) and hepatic glucose transfer `k4` (`P = 0.0067`) decreased.
+
+```{r figure-6, fig.height = 6.5}
+fig6_df <- tibble::tribble(
+  ~Parameter, ~Cohort, ~Mean, ~SEM, ~Sig,
+  "Basal Insulin (pmol/L)", "Lean", 218.13, 51.58, "P = 0.0001",
+  "Basal Insulin (pmol/L)", "HFD",  790.95, 83.65, "P = 0.0001",
+  "Ipi (pmol/L)",           "Lean", 490.53, 62.34, "P = 0.0083",
+  "Ipi (pmol/L)",           "HFD",  850.37, 105.13, "P = 0.0083",
+  "k0 (1/(dL*min))",        "Lean", 0.658, 0.042, "NS",
+  "k0 (1/(dL*min))",        "HFD",  0.611, 0.049, "NS",
+  "k1 (pmol*dL/(min*mg*L))","Lean", 0.714, 0.073, "NS",
+  "k1 (pmol*dL/(min*mg*L))","HFD",  0.665, 0.086, "NS",
+  "k2 (mg*L/(dL*min*pmol))","Lean", 0.040, 0.007, "P = 0.0165",
+  "k2 (mg*L/(dL*min*pmol))","HFD",  0.010, 0.003, "P = 0.0165",
+  "k3 (mg/(dL*min))",       "Lean", 6.039, 0.881, "P = 0.0447",
+  "k3 (mg/(dL*min))",       "HFD",  8.561, 0.443, "P = 0.0447",
+  "k4 (mg*L/(dL*min*pmol))","Lean", 0.057, 0.008, "P = 0.0067",
+  "k4 (mg*L/(dL*min*pmol))","HFD",  0.029, 0.006, "P = 0.0067",
+  "k6 (1/min)",             "Lean", 0.440, 0.063, "NS",
+  "k6 (1/min)",             "HFD",  0.508, 0.067, "NS",
+  "ka (1/min)",             "Lean", 0.060, 0.016, "NS",
+  "ka (1/min)",             "HFD",  0.042, 0.012, "NS"
+) |>
+  dplyr::mutate(
+    Cohort = factor(Cohort, levels = c("Lean", "HFD")),
+    Panel = paste0(Parameter, "\n[", Sig, "]")
+  )
+
+ggplot(fig6_df, aes(x = Cohort, y = Mean, color = Cohort)) +
+  geom_point(size = 2.6) +
+  geom_errorbar(aes(ymin = pmax(Mean - SEM, 0), ymax = Mean + SEM), width = 0.2) +
+  facet_wrap(~ Panel, scales = "free_y", ncol = 3) +
+  scale_color_manual(values = c("Lean" = "#1f77b4", "HFD" = "#d62728")) +
+  labs(
+    x = NULL,
+    y = "Cohort mean +/- SEM (n = 12)",
+    title = "Comparison of the 9 estimated homeostasis parameters between Lean and HFD mice",
+    caption = "Replicates Table 2 and Figure 6 of Brenner et al. (2017)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+# Assumptions and deviations
+
+- **Deterministic structure (no IIV or residual error):** Brenner et al. (2017)
+  fitted each of the 12 lean and 12 HFD mice individually by ordinary least
+  squares (SSE minimization in Arena/OptQuest) rather than using nonlinear
+  mixed-effects modeling. Neither residual-error magnitudes nor NLME random
+  effects were estimated or reported; therefore, both packaged models omit
+  `eta` and residual-error terms and reproduce the published cohort mean
+  parameters from Table 2.
+- **Measured fasting glucose initial condition:** Fasting blood glucose at
+  `t = 0` (`G(0)`) was measured experimentally rather than estimated by
+  OptQuest; it is encoded as `lrbase_glucose <- fixed(log(121.91))` (Lean) and
+  `lrbase_glucose <- fixed(log(213.08))` (HFD) so both models solve out of the
+  box with only an IP glucose dosing event into `depot_ip`. Users simulating a
+  mouse with a different fasting glucose can override `lrbase_glucose` via
+  `rxode2::ini()` (note that because `glucose(0)` is assigned inside `model()`,
+  passing `inits = c(glucose = ...)` to `rxSolve()` is overridden by `ini()`).
+- **Non-equilibrium initial conditions:** As verified in the steady-state
+  section, the Table 2 cohort means do not satisfy `dG/dt = 0` and `dI/dt = 0`
+  at `(G(0), I(0))`, because individual mouse optimization did not enforce
+  steady-state constraints at `t = 0`. Both packaged models faithfully retain the
+  published initial conditions (`glucose(0) <- rbase_glucose`,
+  `insulin(0) <- rbase_insulin`), matching the initial insulin transient and
+  120-min plateau seen in Figure 4 and Figure 5B/D of the source article.
+- **HFD typical-value peak glucose deviation (+27.5%):** Simulating the HFD
+  model at the Table 2 arithmetic mean parameters gives a peak plasma glucose
+  of 528.5 mg/dL at 25 min versus the published mean observed peak of
+  414.6 +/- 34.5 mg/dL at 22 min (whereas the Lean model reproduces the
+  published 215 +/- 13.3 mg/dL peak within +1.4% at 218.0 mg/dL). Two published
+  features explain this expected gap: (1) Table 3 documents strong correlations
+  among individual HFD fits (`r(k0, k1) = 0.686`, `r(k1, k4) = 0.667`,
+  `r(k2, k3) = -0.681`, `r(Basal Insulin, k4) = 0.629`), so evaluating the
+  nonlinear ODE at the arithmetic mean of individual parameters overpredicts
+  the mean of individual glucose curves (Jensen's inequality), and (2) Table 2
+  prints HFD `k2 = 0.01` to only one significant digit whereas the horizontal
+  mean line in Figure 6E sits near `0.014` (setting `k2 = 0.014` lowers the
+  simulated HFD peak from 528.5 to 495.2 mg/dL and shifts `Tmax` from 25 to
+  23 min). Table 2's printed `0.01` is preserved verbatim without tuning.
+- **Minor typographical discrepancies in the source article:**
+  1. Lean chow fat content is printed as 11% fat in the Abstract and 13.4% kcal
+     fat in Methods ("Animals").
+  2. Figure 4 labels the peritoneal glucose y-axis `Min^-1` instead of `mg` and
+     prints `(dI/dt)` / `(dG/dt)` in the titles of panels plotting `I(t)`
+     (`pmole/L`) and `G(t)` (`mg/dL`).
+  3. Figure 6F prints `k3` units as `mg l dl^-1 min^-1`, whereas Table 1 and
+     Table 2 correctly give `mg dl^-1 min^-1`.
+  4. Figure 2A plots the mean IPGTT curves to 90 min, whereas Methods,
+     Figure 2B, and Figure 5 span 0-120 min.
+- **Erratum check:** No erratum, corrigendum, or retraction notice was present
+  in the PMC full-text XML record (`PMC5463011`) as of 2026-12-25.

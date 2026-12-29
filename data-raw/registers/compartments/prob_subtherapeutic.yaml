@@ -1,0 +1,18 @@
+names:
+- prob_subtherapeutic
+role: Probability (0..1) that a patient's measured steady-state drug concentration
+  falls BELOW the lower limit of a stated therapeutic reference range, in a static
+  landmark logistic model whose predictors are dose and patient covariates rather
+  than a modelled concentration.
+example_models: He_2026_aripiprazole.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **The
+  analyte, the threshold and the sampling window are NOT part of the name** and must
+  be recorded in the model''s `description` and `units$concentration` (the founding
+  model: parent + active metabolite, 150 ng/mL, 12-24 h after the last once-daily
+  dose). Also record how the comparison group was defined: the founding analysis excluded
+  supratherapeutic samples before fitting, so its output is P(below range | not above
+  range), not an unconditional probability. Distinct from `Cc` and other concentration
+  outputs: no concentration is modelled. A supratherapeutic counterpart, if one is
+  needed, should be registered as its own `prob_supratherapeutic` entry.'
+gloss: canonical subtherapeutic-drug-concentration probability output
+section: Paper-specific PD-endpoint output states

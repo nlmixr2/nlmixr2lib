@@ -1,0 +1,31 @@
+names:
+- SPECIES_DUCK
+type: binary
+scope: general
+scope_qualifier: ducks are a recurring veterinary-pharmacology species and interspecies
+  meta-analyses of antiparasitic and antimicrobial drugs routinely pool avian with
+  mammalian cohorts.
+units: (binary)
+description: 1 = the subject is a domestic duck (*Anas platyrhynchos domesticus*);
+  0 = the subject belongs to another species in the same model. Time-fixed per subject.
+  An avian member of the `SPECIES_<NAME>` one-hot family; see `SPECIES_RABBIT` for
+  the family conventions (mutual exclusivity, all-indicators-zero selects the reference
+  species, per-species reference weights).
+reference_category: 0 (not a duck; in a model whose reference species is human, all
+  `SPECIES_*` indicators equal to 0 selects the human parameter set).
+source_aliases:
+- alias: SPECIES
+  note: '`SPECIES` (categorical column, level "duck") -- decomposed into a binary
+    indicator following the one-hot pattern of the `RACE_<GROUP>` family. Used in
+    `Cheng_2026_levamisole_2cm.R` / `Cheng_2026_levamisole_mpbpk.R`.'
+  from: bullet
+example_models:
+- Cheng_2026_levamisole_2cm.R
+- Cheng_2026_levamisole_mpbpk.R
+notes: Birds and mammals differ materially in basal metabolic rate and renal morphology,
+  and Cheng 2026 found ducks to be a clearance outlier that had to be dropped from
+  the simple allometric regression -- a reason to keep each avian species as its own
+  indicator rather than collapsing to a single `SPECIES_BIRD`. Pairs with `SPECIES_CHICKEN`.
+gloss: canonical for domestic duck species indicator in cross-species / animal-to-human
+  translation models
+section: Occasion / period (IOV)

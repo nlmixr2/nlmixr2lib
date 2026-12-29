@@ -1,0 +1,25 @@
+names:
+- STUDY_SHANGHAI_FIRST
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient recruited at Shanghai First People's Hospital; 0 = patient
+  recruited at Zhongshan Hospital Affiliated to Fudan University (Shanghai). The two
+  sites of the Wu 2026 oral contezolid pneumonia study. Selects between the site-specific
+  plasma proportional residual errors.
+reference_category: 0 (Zhongshan Hospital).
+source_aliases:
+- alias: site
+  note: '`site` -- Wu 2026 supplement Methods residual-error equation ''Plasma: Y
+    = F+F*ERR1*(1-site)+F*ERR2*site'', ''site is an indicator variable (0 for Zhongshan
+    Hospital, 1 for First Hospital)''.'
+  from: header
+example_models: Wu_2026_contezolid.R
+notes: Member of the auto-approved `STUDY_<id>` family, keyed on a recruiting centre
+  like [[STUDY_HUASHAN]] and [[STUDY_VANCO_CENTER2]]. Subject-level (time-fixed).
+  Residual error only, with no structural effect. ELF concentrations came from Zhongshan
+  only, so the ELF residual error does not depend on it. The paper does not report
+  how many patients each site enrolled.
+gloss: canonical for Wu 2026 contezolid Shanghai First People's Hospital recruiting-site
+  indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

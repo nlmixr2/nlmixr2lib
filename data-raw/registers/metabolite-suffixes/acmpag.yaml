@@ -1,0 +1,8 @@
+names:
+- acmpag
+role: Mycophenolic acid acyl-glucuronide (AcMPAG, the minor ~15% acyl-glucuronide
+  phase II metabolite of mycophenolic acid). Distinct from the 7-O-glucuronide `mpag`
+  suffix. Drives `central_acmpag` and the `propSd_acmpag` residual.
+example_models: Kim_2018_tacrolimus.R
+gloss: canonical MPA acyl-glucuronide suffix
+section: Metabolite / sibling-drug / payload suffixes

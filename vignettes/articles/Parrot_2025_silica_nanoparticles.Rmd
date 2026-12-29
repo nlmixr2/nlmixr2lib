@@ -1,0 +1,409 @@
+---
+title: "Silica nanoparticle biodistribution (Parrot 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Silica nanoparticle biodistribution (Parrot 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Parrot 2025 calibrated a single minimal physiologically based pharmacokinetic
+(mPBPK) structure to the biodistribution of silica nanoparticles (SiNPs). Six
+independent fits describe six physicochemically distinct SiNPs in mice, and a
+seventh fit -- an allometric extrapolation to a 70 kg human, recalibrated to
+clinical PET data -- describes Cornell dots (C dots). Because the seven
+parameter sets are independent, they are packaged as seven model files that
+share this vignette.
+
+```{r models}
+mouse_nps <- c(
+  "Meso"   = "Parrot_2025_silica_meso_mouse",
+  "MA"     = "Parrot_2025_silica_ma_mouse",
+  "Stober" = "Parrot_2025_silica_stober_mouse",
+  "SA"     = "Parrot_2025_silica_sa_mouse",
+  "AR8"    = "Parrot_2025_silica_ar8_mouse",
+  "8A"     = "Parrot_2025_silica_8a_mouse"
+)
+mod_human <- readModelDb("Parrot_2025_silica_cdots_human")
+```
+
+* Citation: `r rxode2::rxode(mod_human)$reference`
+* Article: <https://doi.org/10.5414/CP204837>
+* PubMed Central (open access): <https://pmc.ncbi.nlm.nih.gov/articles/PMC12825016/>
+
+```{r descriptions, echo = FALSE}
+tibble::tibble(
+  `NP code` = c(names(mouse_nps), "C dots"),
+  Model = c(unname(mouse_nps), "Parrot_2025_silica_cdots_human"),
+  `Test article` = c(
+    "Mesoporous nanosphere (120 nm, negative)",
+    "Aminated mesoporous nanosphere (120 nm, positive)",
+    "Stober non-porous nanosphere (115 nm, negative)",
+    "Aminated Stober nanosphere (115 nm, positive)",
+    "Mesoporous nanorod, aspect ratio 8 (negative)",
+    "Aminated mesoporous nanorod, aspect ratio 8 (positive)",
+    "Cornell dots (ultrasmall ~6 nm, human)"
+  )
+) |>
+  knitr::kable(caption = "The seven models contributed by Parrot 2025 (Table 1).")
+```
+
+# Population
+
+Mice received a single 20 mg/kg intravenous bolus of one of six `r "125"`I-radiolabelled
+SiNPs via the lateral tail vein; plasma, liver, spleen, lung and kidney
+concentrations (%ID/g) and urine and feces (%ID) were sampled at 5 min, 30 min,
+2 h, 24 h and 72 h (Materials and methods; the biodistribution data are from
+reference 31). The mononuclear phagocyte system (MPS) compartment lumps liver
+and spleen. Only the mean of n = 5 mice is available, so there is no residual
+variability to extract.
+
+The human data are first-in-human PET imaging of `r "124"`I-cRGDY-PEG-C dots
+(185 MBq, ~3.4 to 6.7 nmol) at 3, 24 and 72 h in five subjects (reference 33),
+reporting plasma, MPS, lung and kidney (%ID/g) and urine (%ID).
+
+The same information is available programmatically via each model's
+`population` metadata, e.g.
+`readModelDb("Parrot_2025_silica_meso_mouse")()$population`.
+
+# Source trace
+
+Every `ini()` entry in the seven model files carries an in-file comment naming
+its source location. The structural provenance is collected below.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `d/dt(plasma)` | n/a | Equation 1, Figure 1 |
+| `d/dt(mps)` | n/a | Equation 2, Figure 1 |
+| `d/dt(lung)` | n/a | Equation 3, Figure 1 |
+| `d/dt(kidney)` | n/a | Equation 4, Figure 1 |
+| `d/dt(other)` | n/a | Equation 5, Figure 1 |
+| `d/dt(urine)` | n/a | Equation 6, Figure 1 |
+| `d/dt(a_feces)` (mouse only) | n/a | Equation 7, Figure 1 |
+| Organ volumes `lvc`, `lv_mps`, `lv_lung`, `lv_kidney`, `lv_other` | 0.496 to 38453.9 mL | Table 2 (mouse / human columns) |
+| Fixed flows `lq_lung`, `lq_kidney` | 78 to 330000 mL/h | Table 2 (mouse / human columns) |
+| Unbound fractions `fu_lung`, `fu_mps`, `fu_kidney`, `fu_other` | 0.002 to 0.999 | Table 3 (per NP) |
+| Fitted flows `lq_mps`, `lq_other` | 0.032 to 165380 mL/h | Table 3 (per NP) |
+| Excretion rate constants `lkel_mps`, `kurine` | 2.67e-4 to 32.6 1/h | Table 3 (per NP) |
+| Allometric scaling of rate constants | exponent -0.25 | Equation 8 |
+
+The model is a perfusion-limited transport scheme: influx to each organ is
+`Q_i * Cp`, the unbound fraction `f_i` governs back-transfer `f_i * Q_i * C_i`
+to plasma, and the bound fraction is excreted first order,
+`(1 - f_i) * ke_i * A_i`, from the MPS into feces and from the kidneys into
+urine (Figure 1). The initial condition is 100% of the injected dose in plasma,
+so the models are dose-normalised and work in percent injected dose (%ID) and
+%ID/g.
+
+# Virtual cohort
+
+These models carry no between-subject variability and no residual error: Parrot
+2025 fitted them deterministically by nonlinear least squares to the mean
+biodistribution data, not by maximum likelihood. There is nothing to sample, and
+the "cohort" is a single typical animal (or human) per test article -- well
+inside the 200-per-arm cap. Each receives a dose-normalised bolus of 100 %ID
+into plasma.
+
+```{r cohort}
+DOSE <- 100 # %ID injected into plasma at t = 0
+grid <- seq(0, 72, by = 0.02)
+
+events <- rxode2::et(amt = DOSE, cmt = "plasma") |>
+  rxode2::et(grid) |>
+  as.data.frame()
+```
+
+# Simulation
+
+```{r simulate}
+solve_one <- function(mod) {
+  rxode2::rxSolve(mod, events, returnType = "data.frame",
+                  atol = 1e-10, rtol = 1e-8) |>
+    # rxSolve emits both the dose row and the observation row at t = 0; keep one.
+    dplyr::distinct(time, .keep_all = TRUE)
+}
+
+mouse_sim <- dplyr::bind_rows(lapply(names(mouse_nps), function(np) {
+  solve_one(readModelDb(mouse_nps[[np]])) |> dplyr::mutate(np = np)
+})) |>
+  dplyr::mutate(np = factor(np, levels = names(mouse_nps)))
+
+human_sim <- solve_one(mod_human)
+
+# Tissue concentrations (%ID/g) in long form for plotting.
+tissues <- c("cplasma", "cmps", "clung", "ckidney", "cother")
+tissue_label <- c(cplasma = "Plasma", cmps = "MPS", clung = "Lungs",
+                  ckidney = "Kidneys", cother = "Rest of body")
+
+mouse_long <- mouse_sim |>
+  dplyr::select(np, time, dplyr::all_of(tissues)) |>
+  tidyr::pivot_longer(dplyr::all_of(tissues), names_to = "tissue",
+                      values_to = "conc") |>
+  dplyr::mutate(tissue = factor(tissue_label[tissue], levels = tissue_label))
+```
+
+# Validation
+
+## Gate 1: the intravenous dose enters plasma as dose / Vp
+
+The injection places 100 %ID into the plasma compartment, so the initial plasma
+concentration must be exactly `DOSE / vplasma`. This is a closed-form identity,
+asserted exactly across all seven models.
+
+```{r gate-dose}
+c0_check <- function(mod, sim) {
+  vp <- exp(rxode2::rxode(mod)$theta[["lvc"]]) # plasma volume Vp = exp(lvc)
+  cp0 <- sim$cplasma[sim$time == 0][1]
+  c(cp0 = cp0, expected = DOSE / vp)
+}
+mouse_c0 <- vapply(names(mouse_nps), function(np) {
+  m <- readModelDb(mouse_nps[[np]])
+  s <- mouse_sim[mouse_sim$np == np, ]
+  diff(c0_check(m, s))
+}, numeric(1))
+human_c0 <- diff(c0_check(mod_human, human_sim))
+
+stopifnot(all(abs(mouse_c0) < 1e-8), abs(human_c0) < 1e-8)
+cat("Plasma(0) = DOSE / Vp holds for all seven models (max |error| =",
+    signif(max(abs(c(mouse_c0, human_c0))), 3), "%ID/g).\n")
+```
+
+## Gate 2: whole-body mass balance
+
+The model is closed: everything injected is either still in a tissue or has been
+excreted. The total %ID (five tissues plus urine, plus feces in the mouse
+seven-compartment model) must stay at 100 for all time. This is the strongest
+structural check on the coupling of the ODEs.
+
+```{r gate-mass-balance}
+mouse_total <- rowSums(mouse_sim[, c("plasma", "mps", "lung", "kidney",
+                                     "other", "urine", "a_feces")])
+human_total <- rowSums(human_sim[, c("plasma", "mps", "lung", "kidney",
+                                     "other", "urine")])
+
+stopifnot(
+  max(abs(mouse_total - 100)) < 1e-6,
+  max(abs(human_total - 100)) < 1e-6
+)
+cat(sprintf("Mass balance held to %.1e %%ID (mouse) and %.1e %%ID (human).\n",
+            max(abs(mouse_total - 100)), max(abs(human_total - 100))))
+```
+
+## Gate 3: the human model reproduces Figure 3
+
+Figure 3 shows six human compartments (no feces) with the C dots largely
+retained in the tissues over 72 h and only a trace excreted in urine. The
+packaged human model has no MPS-to-feces route; urine accumulates only through
+the very small renal rate constant (`ke_k = 2.67e-4 /h`). The reproduced profile
+has urine well under 1 %ID at 72 h and the tissues still holding the dose,
+exactly as published.
+
+```{r gate-human}
+h72 <- human_sim[nrow(human_sim), ]
+stopifnot(
+  # Only a trace reaches urine (Figure 3 urine panel tops out near 0.05 %ID).
+  h72$urine < 1,
+  # The dose is retained in the tissues, not excreted.
+  with(h72, plasma + mps + lung + kidney + other) > 95
+)
+cat(sprintf("Human 72 h: urine = %.3f %%ID; tissue-retained = %.1f %%ID.\n",
+            h72$urine, with(h72, plasma + mps + lung + kidney + other)))
+```
+
+## Gate 4: the lung-accumulation story (porosity)
+
+Parrot 2025 reports that the mesoporous particles (Meso, AR8) accumulate in the
+lungs far more than the non-porous particles (Stober, SA), with Meso the highest
+of all. This is reproduced by the model's lung exposure ranking.
+
+```{r gate-lung}
+lung_auc <- mouse_long |>
+  dplyr::filter(tissue == "Lungs") |>
+  dplyr::group_by(np) |>
+  dplyr::summarise(auc = sum(diff(time) *
+    (head(conc, -1) + tail(conc, -1)) / 2), .groups = "drop")
+
+ranked <- lung_auc |> dplyr::arrange(dplyr::desc(auc))
+stopifnot(
+  # Meso has the highest lung exposure of the six mouse NPs.
+  as.character(ranked$np[1]) == "Meso",
+  # The two mesoporous particles (Meso, AR8) both exceed the two non-porous
+  # ones (Stober, SA).
+  min(lung_auc$auc[lung_auc$np %in% c("Meso", "AR8")]) >
+    max(lung_auc$auc[lung_auc$np %in% c("Stober", "SA")])
+)
+cat("Lung exposure ranking (%ID*h/g):\n")
+print(ranked |> dplyr::mutate(auc = round(auc, 1)) |> as.data.frame())
+```
+
+# Replicate published figures
+
+## Figure 2: mouse tissue profiles
+
+```{r figure-2, fig.height = 6}
+mouse_long |>
+  dplyr::filter(time > 0, conc > 0) |>
+  ggplot(aes(time, conc, colour = np)) +
+  geom_line(linewidth = 0.6) +
+  facet_wrap(~tissue, scales = "free_y", ncol = 3) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Concentration (%ID/g)", colour = "SiNP",
+       title = "Figure 2 - mouse SiNP biodistribution",
+       caption = "Replicates the tissue panels of Figure 2 of Parrot 2025.") +
+  theme(legend.position = "top")
+```
+
+## Figure 3: human C dots profiles
+
+```{r figure-3, fig.height = 4}
+human_sim |>
+  dplyr::select(time, dplyr::all_of(tissues)) |>
+  tidyr::pivot_longer(dplyr::all_of(tissues), names_to = "tissue",
+                      values_to = "conc") |>
+  dplyr::mutate(tissue = factor(tissue_label[tissue], levels = tissue_label)) |>
+  dplyr::filter(time > 0, conc > 0) |>
+  ggplot(aes(time, conc)) +
+  geom_line(linewidth = 0.6, colour = "#2c7fb8") +
+  facet_wrap(~tissue, scales = "free_y", ncol = 3) +
+  labs(x = "Time (h)", y = "Concentration (%ID/g)",
+       title = "Figure 3 - human C dots biodistribution",
+       caption = "Replicates the tissue panels of Figure 3 of Parrot 2025.")
+```
+
+# PKNCA: organ exposure against Table 4
+
+Parrot 2025 Table 4 reports a non-compartmental analysis of the **observed mouse
+data** (not of the model) in ug/mL units. Converting the model output to the
+same units (1 %ID = 4 ug for the 20 mg/kg dose in a 0.02 kg mouse, so
+%ID/g x 4 = ug/mL) lets the model-derived AUC0-72 be compared with that table.
+
+```{r pknca}
+conc_nca <- mouse_long |>
+  dplyr::mutate(
+    compartment = dplyr::recode(as.character(tissue),
+      "Plasma" = "plasma", "MPS" = "mps", "Lungs" = "lung",
+      "Kidneys" = "kidney", "Rest of body" = "other"),
+    Cc = conc * 4 # %ID/g -> ug/mL
+  ) |>
+  dplyr::filter(compartment %in% c("plasma", "mps", "lung", "kidney")) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::distinct(np, compartment, time, .keep_all = TRUE)
+
+# The simulation grid starts at t = 0, so every (np, compartment) group has the
+# time-zero record PKNCA needs to anchor AUC0-t; assert rather than patch.
+stopifnot(
+  conc_nca |>
+    dplyr::group_by(np, compartment) |>
+    dplyr::summarise(has_zero = any(time == 0), .groups = "drop") |>
+    dplyr::pull(has_zero) |> all()
+)
+
+dose_nca <- conc_nca |>
+  dplyr::distinct(np, compartment) |>
+  dplyr::mutate(time = 0, amt = 100)
+
+o_conc <- PKNCA::PKNCAconc(as.data.frame(conc_nca), Cc ~ time | compartment / np)
+o_dose <- PKNCA::PKNCAdose(as.data.frame(dose_nca), amt ~ time | compartment + np)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(start = 0, end = 72, auclast = TRUE)
+))
+
+nca_res <- as.data.frame(nca) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(np, compartment, model = PPORRES)
+```
+
+```{r nca-compare}
+# Table 4 AUC0-72 (ug*h/mL), one row per NP per compartment.
+tab4 <- tibble::tribble(
+  ~np,     ~compartment, ~published,
+  "8A",    "plasma",   71,  "8A",    "lung",  710,  "8A",    "mps",  2430, "8A",    "kidney",  78,
+  "AR8",   "plasma",  110,  "AR8",   "lung", 2590,  "AR8",   "mps", 17200, "AR8",   "kidney", 210,
+  "MA",    "plasma",   60,  "MA",    "lung",  100,  "MA",    "mps",  6030, "MA",    "kidney",  52,
+  "Meso",  "plasma",  130,  "Meso",  "lung",11790,  "Meso",  "mps",  4290, "Meso",  "kidney", 270,
+  "SA",    "plasma",   38,  "SA",    "lung",  160,  "SA",    "mps",  8520, "SA",    "kidney",  55,
+  "Stober","plasma",   58,  "Stober","lung",  160,  "Stober","mps",  6450, "Stober","kidney", 120
+)
+
+cmp <- tab4 |>
+  dplyr::left_join(nca_res, by = c("np", "compartment")) |>
+  dplyr::mutate(`% diff` = round(100 * (model / published - 1), 0),
+                model = round(model, 0)) |>
+  dplyr::rename("SiNP" = np, "Compartment" = compartment,
+                "Model AUC0-72 (ug*h/mL)" = model,
+                "Table 4 AUC0-72 (ug*h/mL)" = published)
+
+knitr::kable(cmp, caption = paste(
+  "Model-derived vs published (Table 4) mouse organ AUC0-72.",
+  "Lung and MPS for the mesoporous/non-porous spheres (Meso, SA, Stober, 8A)",
+  "agree within ~10-15%; MA, AR8 and the fast plasma/kidney compartments",
+  "deviate -- see Assumptions and deviations."
+))
+
+# Gate the subset the published parameters do reproduce: MPS exposure for the
+# four sphere particles whose fit the paper reports as strongest.
+mps_ok <- cmp |>
+  dplyr::filter(Compartment == "mps", SiNP %in% c("Meso", "SA", "Stober", "8A"))
+stopifnot(all(abs(mps_ok$`% diff`) < 25))
+cat("MPS AUC0-72 for Meso/SA/Stober/8A reproduces Table 4 within 25%.\n")
+```
+
+# Assumptions and deviations
+
+- **Dose-normalised, %ID units.** Parrot 2025 initialises the model with 100% of
+  the injected dose in plasma and reports tissue burdens as %ID/g and excreta as
+  %ID. The packaged models keep those units and are dosed with 100 "%ID" into
+  plasma. For the mouse, `1 %ID = 4 ug` (a 20 mg/kg dose in a 0.02 kg mouse =
+  400 ug), so %ID/g x 4 gives the ug/mL of Table 4; this conversion is used only
+  for the NCA comparison. No comparable conversion is available for the human C
+  dots microdose, so no absolute human NCA is attempted.
+- **Tissue density taken as 1 g/mL.** Table 2 gives organ volumes in mL and the
+  data are per gram, so %ID/mL and %ID/g are treated as equal. Parrot 2025 makes
+  the same implicit assumption.
+- **No between-subject variability and no residual error.** The models were
+  fitted to the mean data by least squares (Numerical solution and parameter
+  estimation). Only n = 5 mean mouse profiles were available, so no variance
+  components exist to extract; the models are for typical-value simulation only.
+  `addSd` is `fixed(0)`.
+- **The human model has six compartments, not seven.** Figure 3 plots plasma,
+  MPS, lungs, kidneys, rest-of-body and urine -- there is no feces compartment,
+  and the C dots are retained in the tissues with only a trace in urine. Table 3
+  reports a scaled `ke,mps = 0.452 /h` for C dots, but applying the mouse
+  seven-compartment equations with that value sends essentially the whole dose
+  to feces, which contradicts Figure 3. Only the six-compartment structure (no
+  MPS-to-feces route; urine fed solely by the renal rate `ke_k`) reproduces the
+  published human profiles, so the human model drops the feces route and does
+  not use `ke_mps`. This was verified by the maintainers against Figure 3.
+- **The published Table 3 parameters do not fully reproduce the Table 4 data
+  NCA for every particle.** The implementation is faithful -- mass balance and
+  the dose-entry identity are exact, and the human fit reproduces Figure 3 to
+  the printed resolution. For the mouse, the MPS and lung exposures of the four
+  sphere particles (Meso, SA, Stober, 8A) reproduce Table 4 within ~10-15%, but
+  MA and AR8, and the fast plasma and kidney compartments generally, deviate
+  substantially. In particular the printed `Qmps = 0.032 mL/h` for MA makes the
+  MPS compartment almost unreachable in the model (model MPS AUC near zero,
+  against 6030 ug*h/mL in Table 4 and the paper's own text describing "moderate
+  MPS accumulation"), which reads like a misprint; and the fitted `Qmps` values
+  rank SA above AR8 for MPS influx, the opposite of the Table 4 ranking in which
+  AR8 has the highest MPS exposure. Table 4 is a non-compartmental analysis of
+  the sparse observed data, not of the model, and the nanorod (AR8, 8A) fits
+  carry the lowest Pearson coefficients in the paper (0.97-0.98). These
+  deviations are reproduced as published rather than tuned away; users who need
+  a particle whose MPS exposure matches Table 4 should treat the MA and AR8
+  parameter sets with caution.
+- **MPS lumps liver and spleen.** The paper models the two phagocytic organs as
+  one compartment with a single volume (Table 2) and a single unbound fraction
+  and excretion rate (Table 3).

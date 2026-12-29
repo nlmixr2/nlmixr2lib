@@ -1,0 +1,39 @@
+names:
+- DOSE_RTV_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: Concomitant ritonavir dose given per administration in mg per kg of body
+  weight (mg/kg). Per-dose-record covariate carried on the lopinavir (or other RTV-boosted
+  antiretroviral) dose row so the parent drug's bioavailability or clearance equation
+  can read the co-administered ritonavir dose at the moment of dosing. Time-varying
+  across cohort / regimen changes; constant within an inter-dose interval at steady
+  state. Distinct from the per-administration mg dose of ritonavir on the RTV dose-event
+  row -- this covariate is the value mg-divided-by-kg, available on every record so
+  the bioavailability formula can be evaluated without back-computing dose from the
+  event table.
+source_aliases:
+- alias: DoseRTV
+  note: '`DoseRTV` -- used in `Zhang_2012_lopinavir_ritonavir.R` (paper Equation 4
+    regressor; in the paper''s NONMEM dataset this is the per-dose individual ritonavir
+    mg/kg carried as a per-dose covariate column rather than a derived state).'
+  from: bullet
+example_models: Zhang_2012_lopinavir_ritonavir.R
+notes: 'Reference: enters as a linear-shift regressor in the LPV bioavailability formula
+  `F_LPV = 1 - RIF * CONMED_RIF + SLP * (DOSE_RTV_MGKG - DOSE_RTV_STD)` of Zhang 2012
+  Equation 4, with `DOSE_RTV_STD = 3 mg/kg` (the median ritonavir dose in the no-rifampicin
+  standard-LPV/r arm). The standard 4:1 LPV/r without rifampicin reference uses `DOSE_RTV_MGKG
+  = 3` so the linear-shift term vanishes; super-boosted 1:1 LPV/r at median LPV 14
+  mg/kg gives `DOSE_RTV_MGKG = 14`; double-dose 4:1 LPV/r at median LPV 23 mg/kg gives
+  `DOSE_RTV_MGKG = 5.75`. Specific scope because the absolute slope coefficient (0.021
+  / mg/kg in Zhang 2012) and the reference dose (3 mg/kg) are intrinsically tied to
+  the lopinavir-ritonavir-rifampicin pediatric integrated model. Drug-self-dose covariates
+  for other drugs should register sibling canonicals (e.g., `DOSE_<DRUG>_MGKG` for
+  per-administration or `DOSE_<DRUG>_MGKGD` for daily) rather than reuse this name.
+  Carrying ritonavir dose as an explicit covariate rather than reading it from the
+  RTV dose-event amount avoids tightly coupling the LPV bioavailability formula to
+  the rxode2 event-table structure and lets a downstream simulation user supply a
+  synthetic per-administration ritonavir dose without constructing matching event
+  records.'
+gloss: canonical for concomitant ritonavir per-administration dose per kg body weight
+section: Drug exposure metrics

@@ -84,7 +84,7 @@ Feldmuller_2025_zabedosertib <- function() {
     lbmax_pb <- log(14.9); label("Binding-partner ('AGP') concentration in plasma, i.e. binding capacity (uM)") # Table S4 'AGP' = 14.9 uM (RSE 8.00%)
 
     # Dose-dependent relative bioavailability (Supplementary Section 1.5 F1 equation)
-    ld50_fdepot <- log(204); label("Dose at which the relative bioavailability is reduced by 50% (mg)") # Table S4 'd50' = 204 mg (RSE 11.7%)
+    lfdepot_dose50 <- log(204); label("Dose at which the relative bioavailability is reduced by 50% (mg)") # Table S4 'd50' = 204 mg (RSE 11.7%)
     fmin_fdepot <- fixed(0.01); label("Lowest relative bioavailability at an infinitely high dose (fraction)") # Table S4 'f min' = 0.01, fixed
 
     # IRAK4 target-occupancy projection (Sections 2.11 and 3.5)
@@ -118,7 +118,7 @@ Feldmuller_2025_zabedosertib <- function() {
     kon_pb <- koff_pb / kd_pb
     bmax_pb <- exp(lbmax_pb + etalbmax_pb)
 
-    d50_fdepot <- exp(ld50_fdepot)
+    d50_fdepot <- exp(lfdepot_dose50)
 
     kd_irak4 <- exp(lkd_irak4)
     koff_irak4 <- exp(lkoff_irak4)

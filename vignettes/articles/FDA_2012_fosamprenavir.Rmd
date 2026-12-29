@@ -1,0 +1,799 @@
+---
+title: "Fosamprenavir in HIV-1-infected pediatric patients (FDA 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fosamprenavir in HIV-1-infected pediatric patients (FDA 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents and validates the two final population pharmacokinetic
+(popPK) models reported in the FDA Office of Clinical Pharmacology /
+Pharmacometrics Review of the Lexiva (fosamprenavir calcium) pediatric
+supplement (NDA 021548 SUPPL-28 for 700 mg tablets and NDA 022116 SUPPL-12 for
+50 mg/mL oral suspension; signed 2012-04-04, decision date 2012-04-27,
+Reference ID 3111767). Both models describe plasma amprenavir (APV)
+concentrations following oral administration of its prodrug fosamprenavir
+(FPV), dosed with or without low-dose ritonavir (RTV) boosting in
+HIV-1-infected infants, children, and adolescents:
+
+* `FDA_2012_fosamprenavir_sponsor` -- the **sponsor's** (ViiV Healthcare,
+  Population PK Study Report 2011N118856, `Run217.mod`) final population PK
+  model (review Section 3, Table 9, p. 57). Used by the sponsor for the
+  pediatric age-band and weight-band exposure simulations (Figures 8-9,
+  Tables 10-11).
+* `FDA_2012_fosamprenavir_reviewer` -- the **FDA pharmacometrics reviewer's**
+  (Jeffry Florian, Ph.D.) independent NONMEM 7.2 rerun of `Run217.mod` on the
+  same full pediatric dataset (`Model 1`; review Section 4, Table 13 column 3,
+  p. 71). Because the reviewer's rerun agreed closely with the sponsor's
+  bootstrap results (notably `AG50 = 13.5` months vs bootstrap `14.5` months
+  and sponsor point estimate `24.6` months), the reviewer selected `Model 1`
+  for the regulatory pediatric dosing simulations (Figures 13-15) that guided
+  the approved weight-band dosing nomogram.
+
+Metadata stored inside each packaged model:
+
+* Sponsor model citation: `r rxode2::rxode(readModelDb("FDA_2012_fosamprenavir_sponsor"))$reference`
+* Sponsor model description: `r rxode2::rxode(readModelDb("FDA_2012_fosamprenavir_sponsor"))$description`
+* Reviewer model citation: `r rxode2::rxode(readModelDb("FDA_2012_fosamprenavir_reviewer"))$reference`
+* Reviewer model description: `r rxode2::rxode(readModelDb("FDA_2012_fosamprenavir_reviewer"))$description`
+* FDA Review PDF: [NDA 021548/S-28 Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/21548%20fosamprenavir%20clinpharm%20bpca-prea.pdf)
+
+**Related model in nlmixr2lib:** An earlier interim pediatric fosamprenavir
+model fitted to 137 subjects (1,322 observations; ACOP 2008 poster) is packaged
+separately as `modellib("Fisher_2008_fosamprenavir")`. The 2012 FDA review
+models reflect an expanded 212-subject (2,446-sample) data cut incorporating
+infants down to 2 months of age in Study APV20002, with a streamlined covariate
+structure (dropping alpha-1-acid glycoprotein, sex, tablet relative
+bioavailability, and the non-Black non-White race contrast, and fixing `V3/F`
+at 8,000 L).
+
+# Population
+
+The pooled population PK dataset (`apv-nm.xpt`, review Table 8, p. 54; Table 12,
+p. 68) combined 212 HIV-1-infected pediatric patients contributing 2,446 plasma
+APV concentrations across 1,556 visits from three Phase 2, 48-week, open-label,
+multinational clinical trials:
+
+* **APV20002** (interim 24-week data): N = 51 infants/toddlers, 578 PK samples
+  (24%), overall median age 13 months (range 2-36; baseline median 6, range
+  2-24), median weight 8.9 kg (range 3.9-14.1; baseline median 6.6, range
+  3.2-11.1). In the full APV20002 safety cohort (N = 54, Section 4.1.2), 57%
+  were female and 81% were Black.
+* **APV20003** (final data): N = 59 children/adolescents, 518 PK samples (21%),
+  overall median age 118 months (range 26-234), median weight 32.3 kg (range
+  10.2-101).
+* **APV29005** (interim 24-week data): N = 102 children/adolescents, 1,350 PK
+  samples (55%), overall median age 108 months (range 24-228), median weight
+  31.3 kg (range 9.9-116).
+* **Combined cohort (N = 212):** overall median age 84 months (range 2-234;
+  baseline median 72, range 2-216), median weight 24 kg (range 3.9-116;
+  baseline median 21, range 3.2-103), median height 122 cm (range 51-190),
+  median BSA 0.92 m^2 (range 0.25-2.40), and median AAG 0.78 g/L (range
+  0.31-4.37; not evaluated as a covariate because AAG was missing for most
+  APV20002 subjects).
+
+Both `FDA_2012_fosamprenavir_sponsor` and `FDA_2012_fosamprenavir_reviewer`
+were fitted to this full 212-subject dataset (including both FPV/RTV and
+unboosted FPV dosing records). A sensitivity analysis by the FDA reviewer
+excluding unboosted records (`Model 2`, `Run1217.mod`; N = 192, 2,113 PK
+samples, Table 13 column 4) yielded similar parameter estimates and is not
+packaged as a separate model file.
+
+The structured population metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("FDA_2012_fosamprenavir_sponsor"))$population` and
+`rxode2::rxode(readModelDb("FDA_2012_fosamprenavir_reviewer"))$population`.
+
+# Source trace
+
+Both models share identical structural, allometric, and covariate equations
+(review Section 3, pp. 54-57, and Table 9 footnote c). The table below pairs
+every equation and `ini()` parameter with its exact value and source location
+in the FDA review, alongside the excluded sponsor bootstrap and reviewer
+sensitivity-analysis (`Model 2`) columns for provenance.
+
+| Equation / parameter | Sponsor (`Table 9`) | Reviewer `Model 1` (`Table 13 col 3`) | Source location & notes |
+|---|---|---|---|
+| Structural model: 2-cmt oral, 1st-order abs & elim | `depot`, `central`, `peripheral1` | Same | Section 3 Base Model Development (p. 54); FPV mg dose predicting plasma APV ug/mL |
+| Reference individual | >4 yr, 70 kg, non-Black, tablet or fasted suspension, unboosted (`CONMED_RTV = 0`) | Same (`PNA >= 2*AG50`) | Table 9 footnote c (p. 57); unboosted `CL/F (- RTV)` is the `lcl` anchor |
+| `lka` (`Ka1`, 1/h) | `log(0.682)` [RSE 16.3%] | `log(1.01)` [RSE 21%] | Table 9 (p. 57) / Table 13 col 3 (p. 71) |
+| `lcl` (`CL/F (- RTV)`, L/h) | `log(52.1)` [RSE 19.6%] | `log(65.8)` [RSE 12%] | Table 9 (p. 57) / Table 13 col 3 (p. 71) |
+| `e_conmed_rtv_cl` (`CL/F (+RTV) / CL/F (-RTV)`) | `0.5125` (`26.7 / 52.1`; 49% decrease) | `0.4195` (`27.6 / 65.8`; 58.1% decrease) | Derived from Table 9 `CL/F (+ RTV) = 26.7` [5.84%] / Table 13 col 3 `27.6` [6%] |
+| `lvc` (`V2/F`, L) | `log(134)` [RSE 27.4%] | `log(210)` [RSE 19%] | Table 9 (p. 57) / Table 13 col 3 (p. 71) |
+| `lq` (`Q/F`, L/h) | `log(74.2)` [RSE 12.0%] | `log(69.7)` [RSE 12%] | Table 9 (p. 57) / Table 13 col 3 (p. 71) |
+| `lvp` (`V3/F`, L) | `fixed(log(8000))` | `fixed(log(8000))` | Table 9 (p. 57) & Table 13 (p. 71): `8000 (FIXED)` (redacted in p. 54 prose, unredacted in Tables 9 and 13) |
+| `e_wt_cl_q` (`CL/F~WT, Q/F~WT`) | `fixed(0.75)` | `fixed(0.75)` | Table 9 / Table 13: `0.75 (FIXED)`, reference `WT = 70 kg` |
+| `e_wt_vc_vp` (`V2/F~WT, V3/F~WT`) | `fixed(1)` | `fixed(1)` | Table 9 / Table 13: `1.00 (FIXED)`, reference `WT = 70 kg` |
+| `f_age` equation on `CL/F` | `1 + AMAX * max(0, 1 - 0.5 * PNA / AG50)` | Same | Review p. 56 & Table 9 footnote c; clamped at 1 for `PNA >= 2 * AG50` |
+| `amax_cl` (`AMAX`, unitless) | `0.809` [RSE 38.3%] | `0.94` [RSE 21%] | Table 9 (p. 57) / Table 13 col 3 (p. 71) |
+| `ag50_cl` (`AG50`, months) | `24.6` [RSE 0.052%] | `13.5` [RSE 15%] | Table 9 (p. 57) / Table 13 col 3 (p. 71); bootstrap median 14.5 (9.00, 27.0) |
+| `e_race_black_cl` (`CL/F~Black Race`) | `0.876` [RSE 8.42%] | `0.89` [RSE 7%] | Table 9 (p. 57) / Table 13 col 3 (p. 71); `TVPi = theta1 * theta2^INDi` (p. 56) |
+| `e_fed_fdepot` (`Fsus,fed`) | `0.861` [RSE 6.21%] | `0.89` [RSE 6%] | Table 9 (p. 57) / Table 13 col 3 (p. 71); applied via `f(depot) = e_fed_fdepot^((1 - FORM_TABLET) * FED)` |
+| `etalcl` (IIV variance on `lcl`) | `0.199` [RSE 18.2%] (`CV = 44.6%`) | `0.1681` (`0.41^2`; Table 13: `41 [8]`) | Table 9 / Table 13 col 3 (Table 13 reports `100 * sqrt(omega^2)`) |
+| `etalvc` (IIV variance on `lvc`) | `0.252` [RSE 61.9%] (`CV = 50.2%`) | `0.09` (`0.30^2`; Table 13: `30 [32]`) | Table 9 / Table 13 col 3 |
+| `etalq` (IIV variance on `lq`) | `1.01` [RSE 34.9%] (`CV = 100%`) | `0.8281` (`0.91^2`; Table 13: `91 [17]`) | Table 9 / Table 13 col 3 |
+| `propSd` (proportional residual SD) | `0.505` (`sqrt(0.255)` [RSE 8.82%]) | `0.5` [RSE 5%] | Table 9 `sigma^2_prop = 0.255` (`CV = 50.5%`) / Table 13 col 3 `Prop = 0.5` |
+| `addSd` (additive residual SD, ug/mL) | `0.2702` (`sqrt(0.073)` [RSE 45.1%]) | `0.26` (Table 13: `26 [28]`) | Table 9 `sigma^2_add = 0.073` / Table 13 col 3 `Add = 26` (`100 * addSd`, verified against Table 9) |
+
+For completeness, the excluded sensitivity analysis removing RTV-negative
+subjects (`Model 2`, Table 13 col 4, N = 192, 2,113 samples) reported:
+`CL/F (+RTV) = 28 L/h`, `V2/F = 106 L`, `Q/F = 72.5 L/h`, `V3/F = 8000 L (FIXED)`,
+`Ka1 = 0.50 1/h`, `Fsus,fed = 0.95`, `AMAX = 1.04`, `AG50 = 16.5 months`,
+`CL/F~Black = 0.87`, IIV `CL = 41%`, `V2 = 40%`, `Q/F = 85%`, `Prop = 0.42`,
+and `Add = 61` (`0.61 ug/mL`).
+
+# Virtual cohort
+
+Original subject-level clinical data are not publicly available. Following the
+sponsor's simulation design (review Section 3, p. 62) and the reviewer's
+simulation plan (Section 4.3.4, p. 69), we construct two virtual pediatric
+cohorts using CDC 2000 sex-averaged weight-for-age reference curves:
+
+1. **Sponsor Table 11 / Figure 8 cohort** (`n = 150` virtual patients per age
+   band across five pediatric age bands, 750 subjects total): postnatal age
+   uniform within each band, body weight drawn uniformly from the CDC 25th to
+   75th percentile (interquartile range) at each subject's age, 50% Black /
+   50% non-Black, all dosed BID with ritonavir in the fed state, using oral
+   suspension (`FORM_TABLET = 0`) for `<12 years` and tablets (`FORM_TABLET = 1`)
+   for `12-<18 years`.
+2. **Reviewer Figure 13 / Figure 14 cohort** (`n = 35` virtual patients per
+   age grid point across 2 to 70 months): comparing Scenario 1 (`45/7 mg/kg`
+   for `<2 years`, `23/3 mg/kg` for `2-<6 years`), Scenario 2 (`45/7 mg/kg`
+   for `<2 years`, `30/3 mg/kg` for `2-<3 years`, `23/3 mg/kg` for
+   `3-<6 years`), and the FDA-approved weight-band dosing Scenario 4
+   (`<11 kg: 45/7`, `11-<15 kg: 30/3`, `15-<20 kg: 23/3`, `>=20 kg: 18/3 mg/kg`,
+   capped at `700 mg BID`).
+
+Because `V3/F = 8,000 L` produces a slow peripheral equilibration time constant
+(`V3/Q ~= 108 h`, terminal half-life ~12 days), all steady-state simulations
+use rxode2's exact steady-state dosing flag (`ss = 1, ii = 12`) with tight ODE
+tolerances (`rtol = 1e-8, atol = 1e-10, ssRtol = 1e-8, ssAtol = 1e-10, maxsteps = 1e6`).
+
+```{r cohort}
+set.seed(20120427)
+
+# CDC 2000 sex-averaged weight-for-age reference curves (kg) from 1 to 216 months
+cdc_anchors <- tibble::tribble(
+  ~pna_mo, ~q05,  ~q25,  ~q50,  ~q75,  ~q95,
+   1,       3.4,   3.9,   4.3,   4.8,   5.5,
+   3,       4.8,   5.4,   5.9,   6.5,   7.4,
+   6,       6.3,   7.1,   7.7,   8.5,   9.6,
+   9,       7.4,   8.3,   9.0,   9.9,  11.2,
+  12,       8.2,   9.2,  10.0,  10.9,  12.4,
+  18,       9.4,  10.6,  11.5,  12.5,  14.2,
+  24,      10.4,  11.6,  12.6,  13.7,  15.6,
+  30,      11.2,  12.4,  13.5,  14.7,  16.8,
+  36,      11.9,  13.2,  14.3,  15.6,  17.9,
+  48,      13.3,  14.8,  16.1,  17.7,  20.5,
+  60,      14.8,  16.5,  18.1,  20.0,  23.4,
+  72,      16.4,  18.4,  20.4,  22.6,  26.8,
+  84,      18.1,  20.5,  22.9,  25.5,  30.6,
+  96,      20.0,  22.8,  25.7,  29.0,  35.1,
+ 108,      22.2,  25.4,  28.9,  33.0,  40.5,
+ 120,      24.6,  28.4,  32.5,  37.5,  46.5,
+ 132,      27.4,  32.0,  36.8,  42.5,  53.0,
+ 144,      30.7,  36.2,  41.5,  48.0,  59.5,
+ 156,      34.6,  41.0,  46.8,  53.5,  65.8,
+ 168,      39.0,  46.0,  51.8,  58.5,  71.2,
+ 180,      43.0,  50.5,  56.0,  63.0,  75.5,
+ 192,      46.2,  54.0,  59.5,  66.5,  79.0,
+ 204,      48.5,  56.5,  62.0,  69.0,  81.5,
+ 216,      50.2,  58.0,  64.0,  71.0,  83.5
+)
+
+draw_cdc_iqr <- function(pna_mo) {
+  lo <- approx(cdc_anchors$pna_mo, cdc_anchors$q25, xout = pna_mo, rule = 2)$y
+  hi <- approx(cdc_anchors$pna_mo, cdc_anchors$q75, xout = pna_mo, rule = 2)$y
+  runif(length(pna_mo), lo, hi)
+}
+
+obs_times <- c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12)
+
+make_ageband_cohort <- function(n, pna_min, pna_max, dose_fn, form_tab,
+                                label, id_offset = 0L) {
+  pna <- runif(n, pna_min, pna_max)
+  wt  <- draw_cdc_iqr(pna)
+  blk <- rbinom(n, 1, 0.5)
+  amt <- dose_fn(pna, wt)
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    PNA = pna,
+    WT = wt,
+    RACE_BLACK = blk,
+    CONMED_RTV = 1,
+    FORM_TABLET = form_tab,
+    FED = 1,
+    treatment = label,
+    dose_amt = amt
+  )
+
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0, evid = 1L, cmt = "depot",
+      amt = dose_amt, ss = 1L, ii = 12
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L, cmt = "central",
+      amt = NA_real_, ss = 0L, ii = 0
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_arm <- 150L
+events_table11 <- dplyr::bind_rows(
+  make_ageband_cohort(
+    n_arm, 1, 6, function(a, w) pmin(45 * w, 700), 0,
+    "4wk-<6mo (45/7 mg/kg)", id_offset = 0L
+  ),
+  make_ageband_cohort(
+    n_arm, 6, 24, function(a, w) pmin(45 * w, 700), 0,
+    "6mo-<2yr (45/7 mg/kg)", id_offset = n_arm
+  ),
+  make_ageband_cohort(
+    n_arm, 24, 72, function(a, w) pmin(ifelse(a < 36, 30, 23) * w, 700), 0,
+    "2-<6yr (30/3 or 23/3 mg/kg)", id_offset = 2L * n_arm
+  ),
+  make_ageband_cohort(
+    n_arm, 72, 144, function(a, w) pmin(18 * w, 700), 0,
+    "6-<12yr (18/3 mg/kg)", id_offset = 3L * n_arm
+  ),
+  make_ageband_cohort(
+    n_arm, 144, 216, function(a, w) rep(700, length(w)), 1,
+    "12-<18yr (700/100 mg)", id_offset = 4L * n_arm
+  )
+)
+
+stopifnot(!anyDuplicated(unique(events_table11[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+First, we simulate the five Table 11 pediatric age-band regimens using the
+sponsor's final model (`FDA_2012_fosamprenavir_sponsor`) and run a
+deterministic (`rxode2::zeroRe()`) verification of the steady-state AUC
+identity and covariate effects on both models.
+
+```{r simulate-sponsor}
+mod_sponsor  <- rxode2::rxode(readModelDb("FDA_2012_fosamprenavir_sponsor"))
+mod_reviewer <- rxode2::rxode(readModelDb("FDA_2012_fosamprenavir_reviewer"))
+
+sim_sponsor_t11 <- rxode2::rxSolve(
+  mod_sponsor,
+  events = events_table11,
+  keep = c("treatment", "WT", "PNA", "dose_amt"),
+  maxsteps = 1e6,
+  rtol = 1e-8,
+  atol = 1e-10,
+  ssRtol = 1e-8,
+  ssAtol = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_sponsor_t11$Cc))
+stopifnot(all(sim_sponsor_t11$Cc >= -1e-6 * max(sim_sponsor_t11$Cc)))
+```
+
+Next, we run a deterministic typical-value verification on both packaged models
+to confirm exact reproduction of the published covariate multipliers and the
+steady-state mass-balance identity (`AUC(0-tau) = F * Dose / CL`).
+
+```{r verify-typical}
+typical_grid <- tibble::tibble(
+  id = 1:6,
+  profile = c(
+    "Reference (70 kg, 120 mo, unboosted, non-Black, tablet)",
+    "Boosted (+RTV, 70 kg, 120 mo, non-Black, tablet)",
+    "Boosted + Black race (70 kg, 120 mo, tablet)",
+    "Boosted + fed oral suspension (70 kg, 120 mo, non-Black)",
+    "Infant 6 mo (7.7 kg, boosted, non-Black, fed susp, 45 mg/kg)",
+    "Toddler 24 mo (12.6 kg, boosted, non-Black, fed susp, 30 mg/kg)"
+  ),
+  WT = c(70, 70, 70, 70, 7.7, 12.6),
+  PNA = c(120, 120, 120, 120, 6, 24),
+  CONMED_RTV = c(0, 1, 1, 1, 1, 1),
+  RACE_BLACK = c(0, 0, 1, 0, 0, 0),
+  FORM_TABLET = c(1, 1, 1, 0, 0, 0),
+  FED = c(0, 0, 0, 1, 1, 1),
+  dose_amt = c(700, 700, 700, 700, 45 * 7.7, 30 * 12.6)
+)
+
+ev_typical <- dplyr::bind_rows(
+  typical_grid |>
+    dplyr::mutate(time = 0, evid = 1L, cmt = "depot", amt = dose_amt, ss = 1L, ii = 12),
+  typical_grid |>
+    tidyr::crossing(time = seq(0, 12, by = 0.25)) |>
+    dplyr::mutate(evid = 0L, cmt = "central", amt = NA_real_, ss = 0L, ii = 0)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+solve_typical_check <- function(mod, label) {
+  out <- rxode2::rxSolve(
+    mod |> rxode2::zeroRe(),
+    events = ev_typical,
+    keep = c("profile", "WT", "PNA", "CONMED_RTV", "RACE_BLACK",
+             "FORM_TABLET", "FED", "dose_amt"),
+    maxsteps = 1e6,
+    rtol = 1e-10,
+    atol = 1e-12,
+    ssRtol = 1e-10,
+    ssAtol = 1e-12
+  ) |>
+    as.data.frame()
+  out |>
+    dplyr::group_by(id, profile, dose_amt) |>
+    dplyr::summarise(
+      cl = first(cl),
+      f_bio = first(ifelse(FORM_TABLET == 0 & FED == 1,
+                           exp(0) * ifelse(label == "Sponsor", 0.861, 0.89), 1)),
+      auc_analytic = first(dose_amt) * f_bio / first(cl),
+      auc_trap = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+      cmax = max(Cc),
+      ctau = Cc[which.max(time)],
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      model = label,
+      rel_err_auc = abs(auc_trap / auc_analytic - 1)
+    )
+}
+
+typ_sp <- solve_typical_check(mod_sponsor, "Sponsor")
+typ_rv <- solve_typical_check(mod_reviewer, "Reviewer")
+
+# Verify exact structural parameter values and steady-state AUC mass balance
+stopifnot(abs(typ_sp$cl[1] - 52.1) < 1e-3)
+stopifnot(abs(typ_sp$cl[2] - 26.7) < 0.02)
+stopifnot(abs(typ_sp$cl[3] / typ_sp$cl[2] - 0.876) < 1e-4)
+stopifnot(abs(typ_rv$cl[1] - 65.8) < 1e-3)
+stopifnot(abs(typ_rv$cl[2] - 27.6) < 0.02)
+stopifnot(abs(typ_rv$cl[3] / typ_rv$cl[2] - 0.89) < 1e-4)
+stopifnot(max(typ_sp$rel_err_auc) < 1e-2)
+stopifnot(max(typ_rv$rel_err_auc) < 1e-2)
+
+dplyr::bind_rows(typ_sp, typ_rv) |>
+  dplyr::select(model, profile, cl, auc_analytic, cmax, ctau) |>
+  dplyr::mutate(
+    cl = round(cl, 2),
+    auc_analytic = round(auc_analytic, 2),
+    cmax = round(cmax, 2),
+    ctau = round(ctau, 2)
+  ) |>
+  dplyr::rename(
+    "Model" = model,
+    "Typical profile" = profile,
+    "CL/F (L/h)" = cl,
+    "AUC0-12 (ug*h/mL)" = auc_analytic,
+    "Cmax (ug/mL)" = cmax,
+    "Ctau (ug/mL)" = ctau
+  ) |>
+  knitr::kable(
+    caption = "Typical-value (zeroRe) verification of covariate effects and steady-state exposure for the sponsor and FDA reviewer models."
+  )
+```
+
+We now simulate the pediatric dosing scenarios from the FDA reviewer's analysis
+(Figures 13 and 14, review pp. 73-74) across ages 1 to 72 months using both
+models so we can directly compare the impact of `AG50 = 24.6` vs `13.5` months
+and replicate the reviewer's Scenario 1, Scenario 2, and FDA-approved weight-band
+Scenario 4 curves.
+
+```{r simulate-scenarios}
+age_grid <- c(2, 4, 6, 9, 12, 18, 23, 24.5, 30, 35.5, 36.5, 48, 60, 70)
+n_per_age <- 35L
+
+build_scenario_events <- function(scenario_name, dose_rule, id_offset = 0L) {
+  rows <- lapply(seq_along(age_grid), function(k) {
+    a <- age_grid[k]
+    w_med <- approx(cdc_anchors$pna_mo, cdc_anchors$q50, xout = a, rule = 2)$y
+    w_05  <- approx(cdc_anchors$pna_mo, cdc_anchors$q05, xout = a, rule = 2)$y
+    w_95  <- approx(cdc_anchors$pna_mo, cdc_anchors$q95, xout = a, rule = 2)$y
+    sd_log <- (log(w_95) - log(w_05)) / (2 * 1.64485)
+    wt <- pmin(pmax(rlnorm(n_per_age, log(w_med), sd_log), w_05 * 0.85), w_95 * 1.15)
+    blk <- rbinom(n_per_age, 1, 0.5)
+    amt <- dose_rule(a, wt)
+    subj <- tibble::tibble(
+      id = id_offset + (k - 1L) * n_per_age + seq_len(n_per_age),
+      PNA = a,
+      WT = wt,
+      RACE_BLACK = blk,
+      CONMED_RTV = 1,
+      FORM_TABLET = 0,
+      FED = 1,
+      scenario = scenario_name,
+      age_bin = a,
+      dose_amt = amt
+    )
+    doses <- subj |>
+      dplyr::mutate(time = 0, evid = 1L, cmt = "depot", amt = dose_amt, ss = 1L, ii = 12)
+    obs <- subj |>
+      tidyr::crossing(time = obs_times) |>
+      dplyr::mutate(evid = 0L, cmt = "central", amt = NA_real_, ss = 0L, ii = 0)
+    dplyr::bind_rows(doses, obs)
+  })
+  dplyr::bind_rows(rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+stride <- length(age_grid) * n_per_age
+ev_scenarios <- dplyr::bind_rows(
+  build_scenario_events(
+    "Scenario 1 (45/7 <2yr; 23/3 2-<6yr)",
+    function(a, w) pmin(ifelse(a < 24, 45, 23) * w, 700),
+    id_offset = 0L
+  ),
+  build_scenario_events(
+    "Scenario 2 (45/7 <2yr; 30/3 2-<3yr; 23/3 3-<6yr)",
+    function(a, w) pmin(ifelse(a < 24, 45, ifelse(a < 36, 30, 23)) * w, 700),
+    id_offset = stride
+  ),
+  build_scenario_events(
+    "Scenario 4 (FDA weight-band: <11/11-15/15-20/>=20 kg)",
+    function(a, w) pmin(ifelse(w < 11, 45, ifelse(w < 15, 30, ifelse(w < 20, 23, 18))) * w, 700),
+    id_offset = 2L * stride
+  )
+)
+
+stopifnot(!anyDuplicated(unique(ev_scenarios[, c("id", "time", "evid")])))
+
+sim_rv_scen <- rxode2::rxSolve(
+  mod_reviewer,
+  events = ev_scenarios,
+  keep = c("scenario", "age_bin", "WT", "PNA"),
+  maxsteps = 1e6,
+  rtol = 1e-8,
+  atol = 1e-10,
+  ssRtol = 1e-8,
+  ssAtol = 1e-10
+) |>
+  as.data.frame()
+
+sim_sp_scen <- rxode2::rxSolve(
+  mod_sponsor,
+  events = ev_scenarios |> dplyr::filter(scenario != "Scenario 4 (FDA weight-band: <11/11-15/15-20/>=20 kg)"),
+  keep = c("scenario", "age_bin", "WT", "PNA"),
+  maxsteps = 1e6,
+  rtol = 1e-8,
+  atol = 1e-10,
+  ssRtol = 1e-8,
+  ssAtol = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_rv_scen$Cc), !anyNA(sim_sp_scen$Cc))
+```
+
+# Replicate published figures
+
+## Figure 3 (age-dependent clearance shift: Sponsor vs Reviewer Model 1)
+
+Figure 3 of the FDA review (p. 56) illustrates the elevated weight-normalized
+apparent clearance (`CL/F / (WT/70)^0.75`) in young children below `2 * AG50`.
+Because the sponsor's point estimate (`AG50 = 24.6` months, `AMAX = 0.809`)
+extends the age effect up to `49.2` months whereas the FDA reviewer's rerun
+(`AG50 = 13.5` months, `AMAX = 0.94`) reaches unity by `27.0` months, the two
+models diverge specifically across the 2-to-3-year window.
+
+```{r figure-3, fig.width = 7, fig.height = 4}
+age_curve <- tibble::tibble(PNA = seq(1, 72, by = 0.5)) |>
+  dplyr::mutate(
+    Sponsor = 1 + 0.809 * pmax(0, 1 - 0.5 * PNA / 24.6),
+    Reviewer = 1 + 0.94 * pmax(0, 1 - 0.5 * PNA / 13.5)
+  ) |>
+  tidyr::pivot_longer(c(Sponsor, Reviewer), names_to = "Model", values_to = "FAGE")
+
+ggplot(age_curve, aes(PNA, FAGE, color = Model)) +
+  geom_line(linewidth = 1) +
+  geom_vline(xintercept = c(24, 36), linetype = "dashed", color = "grey50") +
+  annotate("text", x = 30, y = 1.85, label = "2-<3 yr\nwindow", size = 3, color = "grey30") +
+  labs(
+    x = "Postnatal age (months)",
+    y = "Age multiplier on weight-normalized CL/F (FAGE)",
+    title = "Age effect on weight-normalized CL/F: Sponsor vs FDA Reviewer Model 1",
+    caption = "Illustrates the piecewise age function of Figure 3 / Table 9 (AG50 = 24.6 mo) vs Table 13 Model 1 (AG50 = 13.5 mo)."
+  ) +
+  theme_bw()
+```
+
+## Figure 8 (Sponsor model: Scenario 1 vs Scenario 2 age-band exposures)
+
+We compute per-subject steady-state `AUC(0-12)`, `Cmax`, and `Ctau` via PKNCA
+for the sponsor's Scenario 1 and Scenario 2 cohorts and plot the geometric mean
+and 90% prediction interval (5th to 95th percentile) against the observed adult
+FPV/RTV 700/100 mg BID reference (median AUC 37.4 ug*h/mL, Cmax 5.67 ug/mL,
+Ctau 2.21 ug/mL; 5th-95th intervals 22-64, 3.1-9.6, and 1.1-3.9).
+
+```{r figure-8, fig.width = 8, fig.height = 7}
+calc_scenario_nca <- function(sim_df, ev_df) {
+  conc_df <- sim_df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, scenario, age_bin)
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1) |>
+    dplyr::select(id, time, amt, scenario, age_bin)
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_df, Cc ~ time | scenario + age_bin + id,
+    concu = "ug/mL", timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df, amt ~ time | scenario + age_bin + id,
+    doseu = "mg"
+  )
+  intv <- data.frame(start = 0, end = 12, cmax = TRUE, auclast = TRUE, cmin = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intv))
+  as.data.frame(res$result)
+}
+
+nca_sp_scen <- calc_scenario_nca(
+  sim_sp_scen,
+  ev_scenarios |> dplyr::filter(scenario != "Scenario 4 (FDA weight-band: <11/11-15/15-20/>=20 kg)")
+)
+
+adult_refs <- tibble::tribble(
+  ~PPTESTCD, ~metric,              ~ref_med, ~ref_lo, ~ref_hi,
+  "auclast", "AUC(0-12) (ug*h/mL)",  37.4,    22.0,    64.0,
+  "cmax",    "Cmax (ug/mL)",          5.67,    3.1,     9.6,
+  "cmin",    "Ctau (ug/mL)",          2.21,    1.1,     3.9
+)
+
+sp_plot_df <- nca_sp_scen |>
+  dplyr::group_by(scenario, age_bin, PPTESTCD) |>
+  dplyr::summarise(
+    gmean = exp(mean(log(PPORRES), na.rm = TRUE)),
+    q05 = quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(adult_refs, by = "PPTESTCD")
+
+ggplot(sp_plot_df, aes(age_bin, gmean)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "steelblue", alpha = 0.2) +
+  geom_line(color = "steelblue", linewidth = 0.8) +
+  geom_point(color = "steelblue", size = 1.4) +
+  geom_hline(aes(yintercept = ref_med), linetype = "solid", color = "grey25") +
+  geom_hline(aes(yintercept = ref_lo), linetype = "dotted", color = "grey45") +
+  geom_hline(aes(yintercept = ref_hi), linetype = "dotted", color = "grey45") +
+  facet_grid(metric ~ scenario, scales = "free_y") +
+  labs(
+    x = "Postnatal age (months)",
+    y = "Predicted steady-state APV exposure",
+    title = "Figure 8 -- Sponsor model simulated APV exposures (Scenario 1 vs Scenario 2)",
+    caption = "Replicates Figure 8 of FDA Review (p. 63; Sponsor Report 2011N118856). Solid/dotted lines: observed adult median and 5th-95th percentiles."
+  ) +
+  theme_bw()
+```
+
+## Figures 13 and 14 (FDA Reviewer Model 1: Age-band and Weight-band scenarios)
+
+Replicating Figure 13 (p. 73) and Figure 14 (p. 74, right panel) using
+`FDA_2012_fosamprenavir_reviewer` (`Model 1`, `AG50 = 13.5` months) shows why
+the FDA reviewer found that 2-<3-year-old exposures were only modestly below
+adult medians under Scenario 1 and that the final weight-band nomogram
+(Scenario 4: `<11 kg: 45/7`, `11-<15 kg: 30/3`, `15-<20 kg: 23/3`,
+`>=20 kg: 18/3 mg/kg BID`) aligns pediatric exposures across age and weight.
+
+```{r figure-13-14, fig.width = 9, fig.height = 7}
+nca_rv_scen <- calc_scenario_nca(sim_rv_scen, ev_scenarios)
+
+rv_plot_df <- nca_rv_scen |>
+  dplyr::group_by(scenario, age_bin, PPTESTCD) |>
+  dplyr::summarise(
+    med = median(PPORRES, na.rm = TRUE),
+    q05 = quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(adult_refs, by = "PPTESTCD")
+
+ggplot(rv_plot_df, aes(age_bin, med)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "darkorange3", alpha = 0.2) +
+  geom_line(color = "darkorange3", linewidth = 0.8) +
+  geom_hline(aes(yintercept = ref_med), linetype = "dashed", color = "grey25") +
+  geom_hline(aes(yintercept = ref_lo), linetype = "solid", color = "grey55") +
+  geom_hline(aes(yintercept = ref_hi), linetype = "solid", color = "grey55") +
+  facet_grid(metric ~ scenario, scales = "free_y") +
+  labs(
+    x = "Postnatal age (months)",
+    y = "Predicted steady-state APV exposure (ug/mL or ug*h/mL)",
+    title = "Figures 13 & 14 -- FDA Reviewer Model 1 simulated APV exposures",
+    caption = "Replicates Figure 13 (Scenarios 1 & 2, p. 73) and Figure 14 right panel (FDA weight-band Scenario 4, p. 74). Median and 5th-95th percentiles vs adult reference."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run PKNCA on the five sponsor pediatric age-band regimens from Table 11
+(p. 64) over the steady-state 12-hour dosing interval (`start = 0, end = 12`).
+Because `ss = 1` produces a valid pre-dose steady-state trough at `time = 0`,
+we keep all non-`NA` rows (`!is.na(Cc)`) and defensively ensure a `time = 0`
+row exists for every `(id, treatment)`.
+
+```{r pknca}
+sim_nca <- sim_sponsor_t11 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+
+dose_df <- events_table11 |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start   = 0,
+  end     = 12,
+  cmax    = TRUE,
+  auclast = TRUE,
+  cmin    = TRUE
+)
+
+nca_res_sponsor <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+)
+```
+
+## Comparison against published NCA
+
+Table 11 of the FDA review (p. 64; Sponsor Report 2011N118856, p. 41) reports
+the 50th percentile (median) simulated steady-state `AUC(0-tau)`, `Cmax`, and
+`Ctau` for each of the five pediatric age bands under the sponsor's model. The
+combined side-by-side table below compares our PKNCA simulated medians against
+Table 11 using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+published_t11 <- tibble::tribble(
+  ~treatment,                    ~auclast, ~cmax, ~cmin,
+  "4wk-<6mo (45/7 mg/kg)",        32.8,     5.87,  1.63,
+  "6mo-<2yr (45/7 mg/kg)",        43.0,     7.11,  2.25,
+  "2-<6yr (30/3 or 23/3 mg/kg)",  37.6,     5.28,  2.21,
+  "6-<12yr (18/3 mg/kg)",         34.8,     4.62,  2.12,
+  "12-<18yr (700/100 mg)",        34.6,     4.37,  2.12
+)
+
+cmp_t11 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res_sponsor,
+  reference = published_t11,
+  by = "treatment",
+  units = c(auclast = "ug*h/mL", cmax = "ug/mL", cmin = "ug/mL"),
+  tolerance_pct = 20
+)
+
+# Thread-invariant sanity gate: all 15 pediatric age-band x metric medians
+# reproduce Table 11 well within 20% (observed ~0-10% across seeds/threads).
+pct_vals <- as.numeric(gsub("[%+*]", "", cmp_t11[["% diff"]]))
+stopifnot(length(pct_vals) == 15L, all(!is.na(pct_vals)), max(abs(pct_vals)) < 20)
+
+knitr::kable(
+  cmp_t11,
+  caption = "Sponsor model: simulated vs published FDA Review Table 11 median steady-state APV exposures across pediatric age bands. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+For the FDA reviewer's `Model 1` (`FDA_2012_fosamprenavir_reviewer`), the table
+below summarizes the simulated median (5th-95th percentile) steady-state
+exposures under the FDA-approved weight-band regimen (Scenario 4) alongside
+the historical adult reference (`AUC0-12 = 37.4 ug*h/mL`, `Cmax = 5.67 ug/mL`,
+`Ctau = 2.21 ug/mL`).
+
+```{r reviewer-summary}
+rv_s4_summary <- nca_rv_scen |>
+  dplyr::filter(scenario == "Scenario 4 (FDA weight-band: <11/11-15/15-20/>=20 kg)") |>
+  dplyr::mutate(
+    age_group = dplyr::case_when(
+      age_bin < 6  ~ "4wk-<6mo",
+      age_bin < 24 ~ "6mo-<2yr",
+      age_bin < 36 ~ "2-<3yr",
+      TRUE         ~ "3-<6yr"
+    ),
+    age_group = factor(age_group, levels = c("4wk-<6mo", "6mo-<2yr", "2-<3yr", "3-<6yr"))
+  ) |>
+  dplyr::group_by(age_group, PPTESTCD) |>
+  dplyr::summarise(
+    summary_str = sprintf(
+      "%.2f (%.2f-%.2f)",
+      median(PPORRES, na.rm = TRUE),
+      quantile(PPORRES, 0.05, na.rm = TRUE),
+      quantile(PPORRES, 0.95, na.rm = TRUE)
+    ),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary_str) |>
+  dplyr::select(age_group, auclast, cmax, cmin) |>
+  dplyr::rename(
+    "Age group" = age_group,
+    "AUC0-12 median (5th-95th, ug*h/mL)" = auclast,
+    "Cmax median (5th-95th, ug/mL)" = cmax,
+    "Ctau median (5th-95th, ug/mL)" = cmin
+  )
+
+knitr::kable(
+  rv_s4_summary,
+  caption = "FDA Reviewer Model 1 simulated steady-state APV exposures under the approved weight-band regimen (Scenario 4)."
+)
+```
+
+# Assumptions and deviations
+
+- **Two packaged models from one review:** Both the sponsor's final model
+  (`FDA_2012_fosamprenavir_sponsor`, Table 9) and the FDA pharmacometrics
+  reviewer's rerun (`FDA_2012_fosamprenavir_reviewer`, `Model 1`, Table 13
+  column 3) are packaged because each directly underpinned a major set of
+  pediatric dosing simulations in the review (Table 11 / Figure 8 vs
+  Figures 13-15) and they differ meaningfully in `AG50` (`24.6` vs `13.5`
+  months), `V2/F` (`134` vs `210` L), and `Ka1` (`0.682` vs `1.01` 1/h). The
+  sponsor's bootstrap estimates (Table 9 column 2) and the reviewer's RTV-only
+  sensitivity analysis (`Model 2`, Table 13 column 4) were not packaged as
+  separate models and are documented in the Source trace above.
+- **Scale of IIV and additive residual error in Table 13:** Table 9 reports the
+  sponsor's IIV terms as variances (`0.199`, `0.252`, `1.01`) with approximate
+  `CV% = 100 * sqrt(omega^2)` (`44.6%`, `50.2%`, `100%`) and additive residual
+  error as variance `sigma^2_add = 0.073` (`sqrt(0.073) = 0.270 ug/mL`;
+  bootstrap `0.068`, `sqrt(0.068) = 0.261 ug/mL`). Table 13 reprints those same
+  sponsor values as `45`, `50`, `100`, and `Add = 27` (bootstrap `26`),
+  confirming that Table 13 expresses IIV as `100 * sqrt(omega^2)` and `Add` as
+  `100 * addSd`. Accordingly, `FDA_2012_fosamprenavir_reviewer` encodes
+  `etalcl ~ 0.41^2 = 0.1681`, `etalvc ~ 0.30^2 = 0.09`,
+  `etalq ~ 0.91^2 = 0.8281`, `propSd = 0.5`, and `addSd = 0.26 ug/mL`.
+- **Peripheral volume `V3/F` redaction in prose:** The prose of Section 3
+  (p. 54) redacts the fixed `V3/F` value under `(b)(4)`, but both Table 9
+  (p. 57) and Table 13 (p. 71) print `V3/F = 8000 (FIXED)` unredacted.
+- **Partially vomited doses:** During clinical-trial data fitting, partially
+  vomited doses were assigned a bioavailability fixed to `0.5` (review p. 55).
+  Because this is a clinical-trial dose-adherence adjustment omitted from
+  Tables 9 and 13 and from all pediatric dosing simulations, it is not encoded
+  as a covariate column; users wishing to simulate a partially vomited dose
+  should halve the administered `amt` on that dosing record.
+- **Figure 13 y-axis unit typo in the source PDF:** Figure 13 (review p. 73)
+  labels its y-axes in `ng/mL` / `ng.hr/mL` while plotting numeric values
+  (`37`, `5.6`, `2.2`) that match the adult target exposures stated in
+  Section 4.3.4 (`AUC ~ 37 ug.hr/mL`, `Cmax ~ 5.6 ug/mL`, `Ctau ~ 2.2 ug/mL`)
+  and Table 11 (`ug/mL` and `ug.h/mL`). Concentrations in both packaged models
+  are in `ug/mL` (`mg/L`).
+- **Virtual cohort approximation:** Exact CDC growth-chart resampling tables
+  from the sponsor's simulation dataset are not included in the review; this
+  vignette uses sex-averaged CDC 2000 5th/25th/50th/75th/95th percentile
+  weight-for-age anchors interpolated by age. All 15 simulated Table 11 medians
+  reproduce the published values within 10%.
+- **Related model:** `modellib("Fisher_2008_fosamprenavir")` implements the
+  earlier interim pediatric analysis (N = 137) that included `AAG`, `SEXF`,
+  `RACE_NONBLACK_NONWHITE`, and `F_tab` effects and estimated `V3/F = 1,630 L`.

@@ -1,0 +1,16 @@
+names:
+- REGION_BOANE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = study site is Boane, Mozambique, 0 = otherwise. Sub-country study-site
+  indicator.
+reference_category: 0 (non-Boane sites; in de Kock 2018 the sulfadoxine reference
+  group is Magude, Bancoumana, Bela Vista, Catuane and Chileka).
+example_models: deKock_2018_sulfadoxinePyrimethamine.R
+notes: One of the four Allen et al. sites in the de Kock 2018 pool (Boane, Catuane,
+  Magude, Namaacha). Nested inside `REGION_MOZAMBIQUE`; a model that needs the country
+  contrast rather than the site contrast should use that column instead of summing
+  the site indicators.
+gloss: canonical for the Boane (Mozambique) study-site indicator
+section: Geographic / enrollment-country indicators

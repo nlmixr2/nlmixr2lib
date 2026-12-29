@@ -1,0 +1,28 @@
+names:
+- LUNG_CAVITY_GE4CM
+type: binary
+scope: general
+scope_qualifier: the 4 cm aggregate-diameter cut is the chest-radiograph cavity-size
+  grading used in TASK and PanACEA early-bactericidal-activity trials.
+units: (binary)
+description: 1 = single or multiple cavities with an aggregate diameter of 4 cm or
+  more on the baseline chest X-ray, 0 = no cavity, or single or multiple cavities
+  with an aggregate diameter below 4 cm. A baseline radiological marker of pulmonary
+  tuberculosis extent graded by cavity size rather than by the presence of any cavity.
+reference_category: 0 (no cavity or aggregate diameter < 4 cm). When a source estimates
+  the effect of the smaller-or-absent level (because large cavitation is its most
+  common level), enter the effect as `(1 - LUNG_CAVITY_GE4CM)` and keep the sign the
+  paper prints, as for `LUNG_CAVITY`.
+source_aliases:
+- alias: CAVMOD
+  note: '`CAVMOD` -- de Jager 2025 analysis-dataset column (Supplementary Text S2):
+    `CAVMOD = 2` (cavities >= 4 cm in aggregate, "Most common") -> 1; `CAVMOD = 1`
+    (no cavity or < 4 cm) -> 0.'
+  from: bullet
+example_models: deJager_2025_meropenem_ttp.R
+notes: Baseline, time-fixed. The threshold is in the name so that a different size
+  cut (for example a 2 cm or a CT-based grading) cannot collide silently under one
+  column; register such a cut as its own entry. Distinct from `LUNG_CAVITY` (any cavity
+  vs none).
+gloss: canonical for large lung cavitation (aggregate diameter >= 4 cm) on chest X-ray
+section: Infectious disease

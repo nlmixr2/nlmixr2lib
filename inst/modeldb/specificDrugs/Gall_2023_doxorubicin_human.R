@@ -43,6 +43,10 @@ Gall_2023_doxorubicin_human <- function() {
     "vapo",
     "citr"
   )
+  paper_specific_parameters <- c(
+    "b1",
+    "gam"
+  )
 
   units <- list(
     time = "h",
@@ -129,7 +133,7 @@ Gall_2023_doxorubicin_human <- function() {
     label("Steady-state proliferative-progenitor number p_ss (cells)") # Table 1: 19.446, human value [30]
     dss <- fixed(11.154)
     label("Steady-state non-proliferative crypt-cell number d_ss (cells)") # Table 1: 11.154, human value [30]
-    vss <- fixed(4 * 32.6)
+    n_villus_ss <- fixed(4 * 32.6)
     label("Steady-state villus-cell number v_ss (cells)") # Table 1: 4 x 32.6, scaled using the mouse villus/crypt ratio
 
     # ==================================================================
@@ -166,8 +170,8 @@ Gall_2023_doxorubicin_human <- function() {
     delta_sp <- lambda_s
     delta_pd <- lambda_p * (1 + gam / 2) + delta_sp * sss / pss
     delta_dv <- delta_pd * pss / dss
-    tau_v <- delta_dv * dss / vss
-    kcitru <- clcitru * citss / vss^2
+    tau_v <- delta_dv * dss / n_villus_ss
+    kcitru <- clcitru * citss / n_villus_ss^2
 
     # --- Drug effect: linear in unbound doxorubicin concentration
     # (Eqs S19-S20, doxorubicin branch). --------------------------------
@@ -176,7 +180,7 @@ Gall_2023_doxorubicin_human <- function() {
     kill <- kkill * doxo_unbound
 
     # --- Human epithelial cell dynamics (Eqs S10-S18). ------------------
-    feedback <- gam * vss / (vss + villus)
+    feedback <- gam * n_villus_ss / (n_villus_ss + villus)
     migration <- ((stem + prolif) / (sss + pss))^mm
     d/dt(stem) <- lambda_s * stem * (1 - arrest - kill) - delta_sp * stem * stem / sss
     d/dt(prolif) <- delta_sp * stem * stem / sss +
@@ -195,12 +199,12 @@ Gall_2023_doxorubicin_human <- function() {
     stem(0) <- sss
     prolif(0) <- pss
     nonprolif(0) <- dss
-    villus(0) <- vss
+    villus(0) <- n_villus_ss
     citr(0) <- citss
 
     # --- Clinical-readout observables. ----------------------------------
     vtot <- villus + varr + vapo
-    cellloss <- max(0, 1 - vtot / vss)
+    cellloss <- max(0, 1 - vtot / n_villus_ss)
     prob_diarrhea <- 1 - expit(b0 + b1 * cellloss / (cellloss + loss50))
   })
 }

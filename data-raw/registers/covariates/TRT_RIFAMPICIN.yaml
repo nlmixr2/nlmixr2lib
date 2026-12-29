@@ -1,0 +1,22 @@
+names:
+- TRT_RIFAMPICIN
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary treatment-group indicator: 1 = the animal was in a rifampicin-treated
+  group, 0 = the untreated (natural-growth) group. A per-subject property of the experimental
+  assignment.'
+reference_category: 0 (untreated / natural-growth group).
+source_aliases:
+- alias: DRUG
+  note: '`DRUG` -- Chen 2017 (PMC5376397) Electronic Supplementary Material S2 control
+    stream (`IF(DRUG.EQ.0) TVAF = THETA(8)`, selecting the untreated-mouse inoculum).'
+  from: bullet
+example_models: Chen_2017_TB_MTP_rifampicin_mouse.R
+notes: 'Specific scope. Well-formed member of the `TRT_<INN>` family established by
+  `TRT_EPHEDRINE`: use `TRT_<INN>` when the drug is the study treatment under investigation,
+  `CONMED_<INN>` when it is background co-medication, and a bare INN only for MBMA
+  trial-arm indicators. Here the indicator is needed because the baseline inoculum
+  (not a drug effect) differs between the treated and untreated groups.'
+gloss: canonical for rifampicin treatment-group indicator
+section: Formulation / assay / study

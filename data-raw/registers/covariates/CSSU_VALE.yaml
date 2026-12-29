@@ -1,0 +1,65 @@
+names:
+- CSSU_VALE
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Individual average **unbound** (free, non-protein-bound) plasma concentration
+  of valemetostat up to the event of interest -- the paper''s `Cavgtte`, "unbound
+  Cavg up to the time-to-event". Carried as a per-subject exposure metric that drives
+  a downstream exposure-response model; it is not an observation. Inoue 2025 simulated
+  each participant''s unbound concentration-time profile from the companion population
+  PK model using that participant''s actual dosing history and individual post hoc
+  PK parameter estimates, then averaged over the interval from first dose to the endpoint
+  event (or to the end of treatment for subjects without an event), so the value reflects
+  dose interruptions, dose reductions and differing follow-up. Because the averaging
+  window ends at the event, the window differs **between endpoints for the same subject**:
+  the Table S5 column is Cavg up to anemia, the Table S9 column is Cavg up to dose
+  reduction, and so on. Valemetostat is an oral EZH1/EZH2 dual inhibitor. Member of
+  the `CSS_<DRUG>` family alongside `CSS_RBV`, `CSS_NEMTA`, `CSS_ALBIFN`, `CSS_DFO`
+  and `CSS_LEC`, with the unboundness marked in the stem.'
+source_aliases:
+- alias: Cavgtte
+  note: '`Cavgtte` -- Inoue 2025 Tables S4-S10 and Figures S6/S8 axis labels. No value
+    transformation.'
+  from: bullet
+example_models:
+- Inoue_2025_valemetostat_orr_bicr.R
+- Inoue_2025_valemetostat_anemia.R
+- Inoue_2025_valemetostat_neutropenia.R
+- Inoue_2025_valemetostat_thrombocytopenia.R
+- Inoue_2025_valemetostat_teae_grade3.R
+- Inoue_2025_valemetostat_dose_reduction.R
+- Inoue_2025_valemetostat_dose_interruption.R
+- Inoue_2025_valemetostat.R
+notes: 'Reference: in six of the seven models it enters centred and scaled as `(CSSU_VALE
+  - m) / s`, with constants that differ between the efficacy and safety analysis sets
+  because they are different cohorts: **efficacy** (N = 119 PTCL patients) `m = 13.9`,
+  `s = 12.2` ng/mL; **safety** (N = 251 pooled PTCL + ATLL) `m = 17.7`, `s = 13.7`
+  ng/mL. The efficacy centre is the reference subject exposure printed in the Figure
+  S6 caption and the efficacy scale is printed in the Results narrative ("every 12.2
+  ng/mL increase"); the Figure S8 caption prints no reference subject, so the safety
+  constants were recovered by exact algebra from the forest panels. **One exception:**
+  the grade >= 3 neutropenia model (Table S6) does not standardize the exposure at
+  all. It uses the saturating variable `E = C / (ED50 + C)` with ED50 = 39.7 ng/mL,
+  both for the main exposure effect (coefficient Emax) and as the multiplier of every
+  interaction term, so `E = 0.313` at the reference exposure and its interaction terms
+  do not vanish at the reference subject. See `Inoue_2025_valemetostat_neutropenia.R`,
+  whose `ini()` records the scale-free binary-row evidence for that reading. Specific
+  scope; the concentration scale is drug-specific and the `CSS_<DRUG>` family exists
+  precisely so each drug keeps its own column. The **unboundness is marked in the
+  stem** (`CSSU_` rather than `CSS_`) following the maintainers'' decision of 2026-08-28
+  that established `AUCU_VALE` for the same drug, which deliberately left the plain
+  `AUC_VALE` free for a future total-exposure metric; `CSS_VALE` is likewise reserved
+  here for a total-concentration metric. A consuming model must not mix the two --
+  the Inoue 2025 coefficients are calibrated to unbound concentrations, which are
+  roughly 2.6% of total at the reference AAG, so feeding a total-concentration column
+  would mis-scale every exposure effect by more than an order of magnitude. Distinct
+  from `AUCU_VALE`, which is the Fukae 2024 metric: that one is an unbound **AUC over
+  the 24 h dosing interval at steady state** in ng*h/mL, whereas this is an unbound
+  **average concentration over the on-treatment window up to the event** in ng/mL.
+  The two are different quantities on different scales from different papers and are
+  not interchangeable; the numerical relationship `Cavg = AUCtau / tau` holds only
+  for a subject at true steady state with no interruptions.'
+gloss: canonical for unbound valemetostat average on-treatment plasma concentration
+  up to event from an upstream PK fit
+section: Drug exposure metrics

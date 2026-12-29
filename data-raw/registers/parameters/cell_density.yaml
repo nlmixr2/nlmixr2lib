@@ -1,0 +1,9 @@
+names:
+- cell_density
+type: paper-named-param
+role: Number of tumour cells per unit tumour volume.
+example_models:
+- Benzekry_2024_sunitinib_mouse.R
+- Bilous_2019_nsclc_bm_dormancy_patient1.R
+gloss: canonical number of tumour cells per unit tumour volume
+section: Paper-named mechanistic parameters

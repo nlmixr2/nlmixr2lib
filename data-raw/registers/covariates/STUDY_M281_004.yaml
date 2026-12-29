@@ -1,0 +1,21 @@
+names:
+- STUDY_M281_004
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in study MOM-M281-004 (Vivacity-MG; NCT03772587;
+  phase 2 in generalized myasthenia gravis); 0 = any other study in the Valenzuela
+  2025 pooled analysis. Used to switch the IgG-baseline scaling factor.
+reference_category: 0 (non-Vivacity-MG studies).
+source_aliases:
+- alias: NCT03772587
+  note: derived per subject from the trial identifier (`NCT03772587` -> 1, else ->
+    0).
+  from: header
+example_models: Valenzuela_2025_nipocalimab.R
+notes: Valenzuela 2025 estimated a slightly lower IgG baseline in MOM-M281-004 participants
+  (baseline scaled by `frigg0_m281_004 = 0.777` vs. 1 in other studies). Distinct
+  from the disease-state indicator implied by `gMG` -- it is specifically the Vivacity-MG
+  study flag because the IgG baseline factor was only estimated for that study.
+gloss: canonical for MOM-M281-004 (Vivacity-MG) study indicator
+section: Formulation / assay / study

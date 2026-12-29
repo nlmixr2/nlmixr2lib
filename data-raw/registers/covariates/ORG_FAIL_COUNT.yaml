@@ -1,0 +1,32 @@
+names:
+- ORG_FAIL_COUNT
+type: categorical
+scope: specific
+units: (count)
+description: Integer count of failing organs in a critically ill patient at a given
+  observation day, ascertained per-day and reported as the worst-of-day count. The
+  count is decomposed into mutually exclusive strata 0 / 1 / 2 / 3 / >=4 (Vet 2016
+  used the strata 0, 1, 2, 3, and 4-or-5) that select per-stratum typical clearance
+  values; the strata are not collapsed onto a single linear or power covariate effect
+  because the underlying organ-failure mechanisms (cardiovascular, pulmonary, renal,
+  hepatic, neurologic, hematologic) impair drug elimination heterogeneously.
+reference_category: 0 (no organs failing). Per-stratum typical CL values are estimated
+  for ORG_FAIL_COUNT = 1, 2, 3, and >=4; ORG_FAIL_COUNT = 0 sets the baseline typical
+  CL (frequently FIXED at the baseline value, as in Vet 2016).
+source_aliases:
+- alias: ORGF
+  note: '`ORGF` -- used in `Vet_2016_midazolam.R` (DDMODEL00000249 NMTRAN `$INPUT`
+    column; values 0..>=4). Renamed to canonical `ORG_FAIL_COUNT` when assembling
+    input data for the packaged model.'
+  from: bullet
+example_models: Vet_2016_midazolam.R
+notes: Specific scope because the variable is critical-care-population-bound (PICU
+  / ICU). Time-varying within subject (re-evaluated each ICU day). The Vet 2016 organ-failure
+  ascertainment follows the Wilkinson 1987 paediatric multiple organ system failure
+  (MOSF) criteria -- the per-paper criteria, once confirmed by the maintainers, should
+  be documented in each model's `covariateData[["ORG_FAIL_COUNT"]]$notes`. Decompose
+  inside `model()` into binary indicators (`orgf1 <- (ORG_FAIL_COUNT == 1)`, `orgf2
+  <- (ORG_FAIL_COUNT == 2)`, `orgf3 <- (ORG_FAIL_COUNT == 3)`, `orgf_ge4 <- (ORG_FAIL_COUNT
+  >= 4)`) and select per-stratum CL with mutually-exclusive multiplicative-flag arithmetic.
+gloss: canonical for number of organs failing in critically ill patients
+section: Critical-illness severity

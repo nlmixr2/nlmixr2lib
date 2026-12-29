@@ -174,7 +174,7 @@ Dong_2024_adefovir <- function() {
     # Structural parameters: Dong 2024 Table 3, 'Fixed effects'.
     ltlag <- log(0.122); label("Absorption lag time ALAG (h)") # Table 3, 'ALAG (h)' = 0.122 (RSE 17.2%)
     lvc <- log(235); label("Volume of distribution V (L)") # Table 3, 'V (L)' = 235 (RSE 14.1%)
-    lcl_nonren <- log(11.8); label("Linear nonrenal clearance CLNR (L/h)") # Table 3, 'CLNR (L/h)' = 11.8 (RSE 25.7%)
+    lcl_nonrenal <- log(11.8); label("Linear nonrenal clearance CLNR (L/h)") # Table 3, 'CLNR (L/h)' = 11.8 (RSE 25.7%)
     lkm <- log(0.170); label("Michaelis-Menten constant of renal elimination Km (umol/L)") # Table 3, 'Km (nmol/L)' = 170 = 0.170 umol/L (RSE 26.3%)
     lvmax <- log(2.40); label("Maximum renal elimination rate Vmax at AGFR 105 mL/min (umol/h)") # Table 3, 'Vmax (umol/h)' = 2.40 (RSE 23.5%)
 
@@ -222,7 +222,7 @@ Dong_2024_adefovir <- function() {
       CONMED_DIGOXIN_METFORMIN_PITAVASTATIN_SITAGLIPTIN + iov_ka)
     tlag <- exp(ltlag + iov_tlag)
     vc <- exp(lvc + etalvc + iov_vc)
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     km <- exp(lkm)
     vmax <- exp(lvmax + etalvmax) * (CRCL / 105)
 
@@ -231,7 +231,7 @@ Dong_2024_adefovir <- function() {
     conc <- central / vc
     renal_rate <- vmax * conc / (km + conc)
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - cl_nonren * conc - renal_rate
+    d/dt(central) <- ka * depot - cl_nonrenal * conc - renal_rate
     d/dt(urine) <- renal_rate
 
     f(depot) <- fdepot

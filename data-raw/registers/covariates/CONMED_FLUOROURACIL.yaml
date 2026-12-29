@@ -1,0 +1,23 @@
+names:
+- CONMED_FLUOROURACIL
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient is coadministered fluorouracil (5-FU), conventionally with
+  leucovorin (LV) as a biochemical modulator, alongside the modelled drug; 0 = the
+  modelled drug is given as monotherapy. 5-FU is a fluoropyrimidine antimetabolite
+  whose active anabolites inhibit thymidylate synthase and are incorporated into RNA
+  and DNA; it is cleared predominantly by dihydropyrimidine dehydrogenase. Registered
+  as a coadministration indicator because 5-FU/LV is a standard partner for irinotecan-class
+  and platinum-class cytotoxics, so the same column recurs across oncology popPK analyses
+  that test whether the partner regimen perturbs the modelled drug's disposition.
+reference_category: 0 (modelled drug given as monotherapy).
+example_models: Adiwijaya_2017_irinotecan_liposomal.R
+notes: 'Distinct from `CONMED_CAPECITABINE` should one be registered: capecitabine
+  is an oral 5-FU prodrug and a patient on it is not receiving the intravenous 5-FU/LV
+  regimen this indicator describes. When a source reports 5-FU and leucovorin as a
+  single combination arm -- the usual case -- record that in the per-model `covariateData[[CONMED_FLUOROURACIL]]$notes`
+  rather than adding a separate leucovorin column, because the two are not separately
+  identifiable.'
+gloss: canonical for concomitant fluorouracil (5-FU) coadministration indicator
+section: Concomitant / prior medication

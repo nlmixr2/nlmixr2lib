@@ -1,0 +1,13 @@
+names:
+- fl_blood
+- fl_rich
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  fl_blood: blood lipid fraction.
+  fl_rich: lipid fraction in richly perfused tissue.
+example_models:
+- Verner_2008_persistentOrganicPollutants_pbpk.R
+- Verner_2009_persistentOrganicPollutants_infant.R
+gloss: canonical parameters shared by the Verner 2008 and Verner 2009 models
+section: Parameters shared within one model lineage

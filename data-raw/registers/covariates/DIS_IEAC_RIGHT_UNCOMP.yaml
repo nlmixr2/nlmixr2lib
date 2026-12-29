@@ -1,0 +1,20 @@
+names:
+- DIS_IEAC_RIGHT_UNCOMP
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject's adjudicated final diagnosis is UNCOMPLICATED right-sided
+  infective endocarditis; 0 = otherwise. The lower-severity partner of `DIS_IEAC_RIGHT_COMP`.
+reference_category: 0 (all-zero across the set).
+example_models: Xu_2017_daptomycin.R
+notes: 'The founding source''s point estimate coincides with the complicated-RIE factor
+  at 1.3, but the two were estimated as separate thetas (16 and 17) on 13 and 5 subjects
+  respectively; keep the columns separate rather than collapsing them onto one shared
+  coefficient, or a re-fit cannot recover the published parameterisation. Names ratified
+  by the maintainers'' ruling 2026-09-21 (PMC5306496, with the spellings the maintainers
+  specified): the endocarditis levels carry the `DIS_IEAC_` prefix after the paper''s
+  adjudication-committee label, and the severity qualifiers are `_COMP` / `_UNCOMP`
+  rather than `_COMPLICATED` / `_UNCOMPLICATED`.'
+gloss: canonical for uncomplicated right-sided infective endocarditis adjudicated-diagnosis
+  indicator
+section: Disease state (cross-population indicators)

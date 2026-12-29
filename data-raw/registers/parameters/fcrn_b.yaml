@@ -1,0 +1,9 @@
+names:
+- fcrn_b
+type: paper-named-param
+role: Baseline endosomal FcRn concentration.
+example_models:
+- Patidar_2024_mAb_human.R
+- Yuan_2019_concizumab.R
+gloss: canonical baseline endosomal FcRn concentration
+section: Paper-named mechanistic parameters

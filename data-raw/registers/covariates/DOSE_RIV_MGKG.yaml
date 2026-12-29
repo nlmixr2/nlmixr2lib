@@ -1,0 +1,39 @@
+names:
+- DOSE_RIV_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: Per-administration rivaroxaban dose in mg per kg of body weight (mg/kg).
+  Per-dose-record covariate carried on the rivaroxaban dose row so the dose-dependent
+  relative oral bioavailability function can read the per-event mg/kg value at the
+  moment of dosing. Time-varying across study phase / regimen changes (single dose,
+  b.i.d., t.i.d.) and weight-band re-titrations; constant within an inter-dose interval
+  at steady state.
+source_aliases:
+- alias: DW
+  note: '`DW` (= `DOSE/WGHT` in supplement S2 $PK block) -- used in `Willmann_2021_rivaroxaban.R`
+    (supplement S2 NONMEM $PK block `DW = DOSE/WGHT; TF1 = F1MIN + (F1MAX - F1MIN)
+    * EXP(-LOG(2)/D50 * DW)`).'
+  from: bullet
+example_models: Willmann_2021_rivaroxaban.R
+notes: 'Reference: enters non-linearly as the input to the exponential decay function
+  `tf1 = f1min + (f1max - f1min) * exp(-log(2)/d50 * DOSE_RIV_MGKG)` of Willmann 2021
+  supplement S2 NONMEM $PK block, with `f1max = 1.25`, `f1min = 0.59`, `d50 = 14.4/82.48
+  = 0.1746` mg/kg, anchored to F1 = 1.0 at `DOSE_RIV_MGKG = 10/82.48 = 0.1213` mg/kg
+  (the median adult dose per the integrated adult popPK analysis in Willmann 2021
+  reference 19). Reference values observed: 0.1213 mg/kg (adult-anchor F1 = 1.0);
+  0.30 mg/kg (F1 = 0.791); 0.50 mg/kg (F1 = 0.681) -- Willmann 2021 Results p. 1199.
+  Bodyweight-normalised single rivaroxaban doses ranged 0.1-0.5 mg/kg across the EINSTEIN-Jr
+  pediatric program (Willmann 2021 Results p. 1199 and Figure 1). Specific scope because
+  the absolute constants `f1max`, `f1min`, and `d50` are intrinsically tied to the
+  dose-dependency function carried over from the integrated adult popPK analysis in
+  Willmann 2021 reference 19 and re-anchored to F1 = 1.0 at 10 mg/82.48 kg for the
+  pediatric extrapolation. Carrying rivaroxaban dose per kg as an explicit covariate
+  column (rather than back-computing from the rxode2 event-table amt and a body-weight
+  column) lets the bioavailability formula be evaluated on every record including
+  non-dose observation records. Mirrors the sibling drug-self-dose canonicals `DOSE_PHT_MGKGD`
+  (Yukawa 1990 daily phenytoin dose per kg) and `DOSE_RTV_MGKG` (Zhang 2012 per-administration
+  ritonavir dose per kg); pattern `DOSE_<DRUG>_MGKG` (per-administration) vs `DOSE_<DRUG>_MGKGD`
+  (daily).'
+gloss: canonical for per-administration rivaroxaban dose per kg body weight
+section: Drug exposure metrics

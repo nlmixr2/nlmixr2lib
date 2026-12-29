@@ -1,0 +1,20 @@
+names:
+- STUDY_1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in Study 1 (NCT00236600) of the Duong 2017 pooled
+  placebo T2DM analysis (newly diagnosed, treatment-naive, obese T2DM subjects; 6-week
+  placebo run-in followed by 60-week placebo treatment phase with an ancillary weight-loss
+  diet and exercise counselling arm); 0 = subject enrolled in Study 2 (NCT01071850)
+  or Study 3 (NCT01117584) of the same pool (advanced T2DM cohorts on stable diet
+  and exercise, no weight-loss counselling).
+reference_category: '0 (Studies 2 and 3 pooled -- the "advanced T2DM" reference: baseline
+  b-cell function logit b0 = 0.677 and no treatment-phase placebo effect on weight
+  (EFPL)).'
+example_models: Duong_2016_WHIG_T2DM.R
+notes: Follows the auto-approved `STUDY_<id>` canonical family. Distinct from the
+  Cirincione 2017 `STUDY1` (no underscore) which selects a different study in a different
+  pooled analysis. Subject-level (time-fixed).
+gloss: canonical for Duong 2017 Study-1 (newly diagnosed obese T2DM) cohort indicator
+section: Formulation / assay / study

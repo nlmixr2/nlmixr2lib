@@ -1,0 +1,18 @@
+names:
+- GGT
+type: continuous
+scope: general
+units: U/L
+description: 'Serum gamma-glutamyltransferase activity (baseline or time-varying);
+  hepatic / cholestatic biliary-enzyme marker. Units: SI; canonical as of 2026-06-19;
+  IU/L is used interchangeably. Document per-model via `covariateData[[GGT]]$units`.'
+example_models: Retlich_2015_linagliptin.R
+notes: 'Reference: used with linear-deviation form `1 + theta * (GGT - ref)` or power
+  scaling `(GGT / ref)^exponent`. Reference values observed: 33 U/L (Retlich 2015
+  popPK linagliptin median), 32.3 U/L (Retlich 2015 popPK/PD linagliptin median).
+  Liver-function / cholestasis marker; routine clinical-chemistry covariate. Commonly
+  tested alongside `ALT` / `AST` / `ALP` / `TBILI`. The piecewise above/below-threshold
+  form in Retlich 2015 reflects empirical saturation of the GGT-vs-DPP-4-activity
+  relationship at extreme values.'
+gloss: canonical for gamma-glutamyltransferase
+section: Renal-replacement-therapy (RRT) family -- section-header policy

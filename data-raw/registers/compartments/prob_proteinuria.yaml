@@ -1,0 +1,12 @@
+names:
+- prob_proteinuria
+role: Probability (0..1) that a patient experiences a proteinuria adverse event of
+  ANY CTCAE grade, in a static landmark exposure-safety logistic model.
+example_models: Liu_2024_saf189s_proteinuria.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct
+  from a modelled urinary-protein or urine-albumin-to-creatinine-ratio *state* in
+  a mechanistic renal model (for example the UACR endpoint of `Goulooze_2022_finerenone_uacr.R`):
+  this is the probability of crossing a categorical toxicity-grade threshold, not
+  a measured protein excretion.'
+gloss: canonical proteinuria adverse-event probability output
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,827 @@
+---
+title: "Levofloxacin in children for drug-resistant tuberculosis (White 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Levofloxacin in children for drug-resistant tuberculosis (White 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 4.8)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-load}
+mod <- rxode2::rxode(readModelDb("White_2024_levofloxacin"))
+```
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: [Clin Infect Dis 2024;78(3):756-764](https://doi.org/10.1093/cid/ciae024) (open access, PMC10954342)
+
+White et al. (2024) conducted an individual patient data meta-analysis (IPD-MA)
+pooling levofloxacin concentration and demographic data from 5 pediatric
+studies to characterize oral levofloxacin pharmacokinetics in children treated
+for or preventing rifampicin- or multidrug-resistant tuberculosis (RR/MDR-TB)
+and to optimize weight-banded dosing against the standard adult steady-state
+exposure target (AUC0-24 = 101 mg*h/L, Cmax = 11.9 mg/L at 750 mg daily).
+The final model is a one-compartment model with first-order absorption,
+absorption lag time (`ALAG`), linear elimination, fixed allometric body-weight
+scaling referenced to 13 kg, Hill-type postmenstrual-age maturation on
+clearance, a 28.7% lower relative bioavailability for nondispersible adult
+tablets versus 100 mg dispersible pediatric tablets, and three hierarchical
+levels of exponential random effects (between-subject, inter-occasion, and
+study-level).
+
+# Population
+
+Individual patient data were pooled from 242 children contributing 1,475 plasma
+levofloxacin concentrations across 5 studies in South Africa (4 studies,
+n = 218: Denti 2018 n = 109, MDR-PK2 n = 60, van der Laan 2023 n = 25,
+Garcia-Prats 2019 n = 24) and Pakistan (1 study, n = 24: Malik 2019) (Tables 1
+and 2). Thirty-one children contributed PK samples on more than one occasion;
+66 of 1,475 samples (4.5%, mostly pre-dose) were below the lower limit of
+quantification (0.20 mg/L in Malik 2019; 0.0781 mg/L in the South African
+studies) and imputed at LLOQ/2.
+
+Across the pooled cohort (Table 2):
+
+* **Age:** median 2.8 years, range 0.2 to 16.3 years (Table 2; the Abstract
+  prints 0.2 to 16.8 years). Ten infants were aged <6 months.
+* **Weight:** median 12.9 kg, range 4.0 to 48.5 kg (1 child <5 kg; 13 children
+  >30 kg).
+* **Sex:** 131 male (54.1%), 111 female (45.9%).
+* **Comorbidities and nutrition:** 20 children (8%) were living with HIV
+  (unavailable in Malik 2019); 68 children (28%) were malnourished (any WHO
+  z-score WAZ, HAZ, WHZ, or BMZ < -2).
+* **Dosing and sampling:** Once-daily oral levofloxacin (typically 15-20 mg/kg,
+  range 7.5-25 mg/kg across studies) as 100 mg dispersible tablets or whole or
+  crushed 250/500 mg nondispersible tablets, sampled at steady state after at
+  least 7 days of therapy.
+
+The same metadata is available programmatically via
+`readModelDb("White_2024_levofloxacin")()$population`:
+
+```{r population}
+str(mod$population)
+```
+
+# Source trace
+
+Every `ini()` value and structural equation is traced below to White et al.
+(2024) Table 3, Methods, and Results; matching in-file comments sit beside each
+entry in `inst/modeldb/specificDrugs/White_2024_levofloxacin.R`.
+
+| Equation / parameter | Value in model | Source location |
+|---|---|---|
+| `lcl` | `log(3.16)` L/h | Table 3, row `CL (L/h)`: 3.16 (RSE 4%, 95% CI 3.02-3.42), at 13 kg |
+| `lvc` | `log(17.0)` L | Table 3, row `V (L)`: 17.0 (RSE 4%, 95% CI 15.5-18.7), at 13 kg |
+| `lka` | `log(2.78)` 1/h | Table 3, row `Ka (1/h)`: 2.78 (RSE 9%, 95% CI 2.36-3.51) |
+| `ltlag` | `log(0.55)` h | Table 3, row `ALAG (h)`: 0.55 (RSE 7%, 95% CI 0.44-0.60) |
+| `lfdepot` | `fixed(log(1))` | Table 3, row `F dispersible tablet`: 1.0 (fixed, reference) |
+| `e_wt_cl` | `fixed(0.75)` | Table 3 footnotes a-b: allometric exponent 0.75 on `(WT / 13)` |
+| `e_wt_vc` | `fixed(1)` | Table 3 footnotes a, c: allometric exponent 1 on `(WT / 13)` |
+| `tm50_cl` | `8.94` months | Table 3, row `Maturation function for CL--PMA50 (mo)`: 8.94 (RSE 8%, 95% CI 7.94-11.1) |
+| `hill_cl` | `3.46` | Table 3, row `Maturation function for CL--Hill coefficient`: 3.46 (RSE 18%, 95% CI 2.88-5.01) |
+| `e_form_levofloxacin_nondispersible_fdepot` | `-0.287` | Table 3, row `Nondispersible tablet formulation on F (%)`: -28.7% (RSE 12%, 95% CI -37.8% to -21.1%) |
+| `etalcl` | `0.03879871` (= `log(1 + 0.1989^2)`) | Table 3, `Interindividual variability (%) CL`: 19.89% (RSE 12%, 95% CI 17.6-22.7%) |
+| `etaiov_lka` (`\| OCC`) | `1.278737` (= `log(1 + 1.61^2)`) | Table 3, `Interoccasion variability (%) Ka`: 161% (RSE 13%, 95% CI 131-178%) |
+| `etaiov_lfdepot` (`\| OCC`) | `0.1027741` (= `log(1 + 0.329^2)`) | Table 3, `Interoccasion variability (%) F`: 32.9% (RSE 19%, 95% CI 27.1-38.6%) |
+| `etaiov_ltlag` (`\| OCC`) | `0.1075702` (= `log(1 + 0.337^2)`) | Table 3, `Interoccasion variability (%) ALAG`: 33.7% (RSE 31%, 95% CI 29.7-43.3%) |
+| `etalcl_study` (`\| SIDN`) | `0.01753437` (= `log(1 + 0.133^2)`) | Table 3, `Study-level random effects (%) CL`: 13.3% (RSE 14%, 95% CI 10.5-15.0%) |
+| `etalfdepot_study` (`\| SIDN`) | `0.08839176` (= `log(1 + 0.304^2)`) | Table 3, `Study-level random effects (%) F`: 30.4% (RSE 14%, 95% CI 22.8-33.1%) |
+| `addSd` | `0.19` mg/L | Table 3, row `Additive error (mg/L)`: 0.19 (RSE 7%, 95% CI 0.17-0.22) |
+| `propSd` | `0.142` | Table 3, row `Proportional error (%)`: 14.2% (RSE 8%, 95% CI 11.4-16.3%) |
+| `mat_cl <- PAGE^hill_cl / (tm50_cl^hill_cl + PAGE^hill_cl)` | Hill maturation | Table 3 footnote b |
+| `cl <- exp(...) * (WT / 13)^0.75 * mat_cl` | Clearance equation | Table 3 footnote b; Methods 'Data Analyses' |
+| `vc <- exp(lvc) * (WT / 13)^1` | Volume equation | Table 3 footnote c |
+| `d/dt(depot)`, `d/dt(central)`, `alag(depot)`, `f(depot)` | 1-cmt oral + lag | Results 'Population Pharmacokinetics', paragraph 1 |
+| `Cc ~ add(addSd) + prop(propSd)` | Combined error | Methods 'Data Analyses'; Table 3 |
+
+# Virtual cohort helpers
+
+Original individual patient data are not publicly available. The helpers below
+approximate WHO median weight-for-age (sex-averaged from birth to 16.5 years)
+and encode the current WHO 2022 and model-informed optimized weight-band dosing
+regimens from White et al. (2024) Table 4.
+
+```{r cohort-helpers}
+# Approximate WHO/CDC sex-averaged median weight-for-age (kg); age in years.
+who_age_yr <- c(
+  0, 1/12, 2/12, 3/12, 4/12, 6/12, 9/12, 1, 1.5, 2, 3, 4, 5,
+  6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17
+)
+who_wt_kg <- c(
+  3.25, 4.35, 5.35, 6.10, 6.70, 7.60, 8.55, 9.25, 10.55, 11.85,
+  14.10, 16.20, 18.25, 20.35, 22.65, 25.20, 28.15, 31.55, 35.40,
+  39.80, 44.80, 49.60, 54.00, 57.60, 60.50
+)
+who_median_wt <- function(age_yr) stats::approx(who_age_yr, who_wt_kg, xout = age_yr, rule = 2)$y
+who_median_age <- function(wt_kg) stats::approx(who_wt_kg, who_age_yr, xout = wt_kg, rule = 2)$y
+
+# White 2024 Table 4 weight bands and doses (mg once daily).
+# Dispersible 100 mg tablets are defined up to 23.9 kg; nondispersible 250 mg
+# tablets span all 9 weight bands up to 45.9 kg.
+table4_doses <- tibble::tribble(
+  ~band,              ~wt_lo, ~wt_hi, ~age_lo, ~age_hi, ~disp_who, ~disp_opt, ~ndisp_who, ~ndisp_opt,
+  "3.0-4.9; <=3 mo",     3.0,    4.9,  0.02,    0.25,        50,        80,         50,        100,
+  "3.0-4.9; >3 mo",      3.0,    4.9,  0.26,    0.55,        50,       100,         50,        125,
+  "5.0-6.9",             5.0,    6.9,  0.15,    0.80,       100,       150,        125,        250,
+  "7.0-9.9",             7.0,    9.9,  0.40,    1.80,       150,       200,        125,        250,
+  "10.0-15.9",          10.0,   15.9,  1.20,    4.80,       200,       300,        250,        375,
+  "16.0-23.9",          16.0,   23.9,  3.50,    8.50,       300,       400,        375,        500,
+  "24.0-29.9",          24.0,   29.9,  7.00,   10.50,   NA_real_,  NA_real_,        500,        750,
+  "30.0-35.9",          30.0,   35.9,  9.00,   12.50,   NA_real_,  NA_real_,        750,        750,
+  "36.0-45.9",          36.0,   45.9, 10.50,   15.50,   NA_real_,  NA_real_,        750,        750
+)
+band_levels <- table4_doses$band
+```
+
+# Deterministic verification
+
+## Maturation milestones and steady-state identity
+
+White et al. (2024) state in the Abstract that clearance reaches 50% maturation
+at birth and 90% maturation at 8 months. With assumed 9-month term gestation
+(`PAGE = postnatal_months + 9`), `PAGE = 9` months at birth and `PAGE = 17`
+months at 8 months postnatal age. Furthermore, for a linear one-compartment model
+at steady state, `AUC0-24,ss = Dose * F / CL`, and at equal doses the
+nondispersible-to-dispersible exposure ratio must equal `1 - 0.287 = 0.713`.
+
+```{r deterministic-checks}
+mod_typ <- rxode2::zeroRe(mod)
+
+# Check maturation milestones (birth = 9 mo PMA; 8 mo postnatal = 17 mo PMA)
+pma_birth <- 9
+pma_8mo <- 17
+mat_birth <- pma_birth^3.46 / (8.94^3.46 + pma_birth^3.46)
+mat_8mo <- pma_8mo^3.46 / (8.94^3.46 + pma_8mo^3.46)
+c(mat_at_birth = mat_birth, mat_at_8mo = mat_8mo)
+stopifnot(abs(mat_birth - 0.50) < 0.02, abs(mat_8mo - 0.90) < 0.02)
+
+# Typical 13-kg, 2.8-year-old child (PAGE = 42.6 mo), 200 mg QD x 5 days,
+# comparing dispersible (id = 1) vs nondispersible (id = 2) formulations.
+obs_dense <- sort(unique(c(seq(96, 100, by = 0.02), seq(100, 120, by = 0.1))))
+doses_typ <- tibble::tibble(
+  id = rep(1:2, each = 5),
+  time = rep(seq(0, 96, by = 24), times = 2),
+  amt = 200,
+  evid = 1L,
+  cmt = "depot",
+  WT = 13.0,
+  PAGE = 2.8 * 12 + 9,
+  FORM_LEVOFLOXACIN_NONDISPERSIBLE = rep(c(0, 1), each = 5),
+  OCC = rep(c(1L, 1L, 1L, 1L, 2L), times = 2),
+  SIDN = rep(c(1L, 2L), each = 5)
+)
+obs_typ <- tidyr::crossing(id = 1:2, time = obs_dense) |>
+  dplyr::mutate(
+    amt = 0, evid = 0L, cmt = "central",
+    WT = 13.0, PAGE = 2.8 * 12 + 9,
+    FORM_LEVOFLOXACIN_NONDISPERSIBLE = ifelse(id == 1L, 0, 1),
+    OCC = 2L,
+    SIDN = id
+  )
+ev_typ <- dplyr::bind_rows(doses_typ, obs_typ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ <- as.data.frame(rxode2::rxSolve(
+  mod_typ, ev_typ,
+  rtol = 1e-10, atol = 1e-12,
+  addlKeepsCov = FALSE, covsInterpolation = "locf",
+  keep = c("FORM_LEVOFLOXACIN_NONDISPERSIBLE")
+))
+stopifnot(all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc, na.rm = TRUE)))
+
+# Steady-state PKNCA on the 96-120 h interval (shifted to time-after-dose 0-24 h)
+typ_conc <- sim_typ |>
+  dplyr::filter(!is.na(Cc), time >= 96) |>
+  dplyr::mutate(
+    tpd = time - 96,
+    Cc = pmax(Cc, 0),
+    treatment = ifelse(FORM_LEVOFLOXACIN_NONDISPERSIBLE == 1, "Nondispersible 200 mg", "Dispersible 200 mg")
+  ) |>
+  dplyr::select(id, tpd, Cc, treatment)
+typ_dose <- tibble::tibble(
+  id = 1:2,
+  tpd = 0,
+  amt = 200,
+  treatment = c("Dispersible 200 mg", "Nondispersible 200 mg")
+)
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(typ_conc, Cc ~ tpd | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(typ_dose, amt ~ tpd | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+))
+typ_wide <- as.data.frame(nca_typ$result) |>
+  dplyr::select(id, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+cl_typ <- unique(sim_typ$cl[sim_typ$id == 1L])[1]
+auc_cf_disp <- 200 / cl_typ
+auc_cf_ndisp <- 200 * (1 - 0.287) / cl_typ
+auc_num_disp <- typ_wide$auclast[typ_wide$id == 1L]
+auc_num_ndisp <- typ_wide$auclast[typ_wide$id == 2L]
+ratio_typ <- auc_num_ndisp / auc_num_disp
+
+c(
+  cl_typ = cl_typ,
+  auc_disp_pknca = auc_num_disp, auc_disp_cf = auc_cf_disp,
+  auc_ndisp_pknca = auc_num_ndisp, auc_ndisp_cf = auc_cf_ndisp,
+  ndisp_to_disp_ratio = ratio_typ
+)
+# Numeric steady-state check (5 daily doses gives >99.9% of steady state for t1/2 ~3.7 h)
+stopifnot(
+  abs(auc_num_disp / auc_cf_disp - 1) < 0.005,
+  abs(auc_num_ndisp / auc_cf_ndisp - 1) < 0.005,
+  abs(ratio_typ - 0.713) < 0.002
+)
+```
+
+At 13 kg and 2.8 years (`PAGE = 42.6` months), typical `CL/F` is
+`r sprintf("%.2f", cl_typ)` L/h (maturation fraction 0.996), steady-state
+`AUC0-24` at 200 mg matches `Dose * F / CL` to within 0.5%, and the
+nondispersible-to-dispersible exposure ratio is `r sprintf("%.3f", ratio_typ)`
+(matching `1 - 0.287 = 0.713`).
+
+# Simulation of pooled pediatric cohort and Figure 2 VPC
+
+To replicate the pooled population concentration-time profile (Figure 1 and
+Figure 2A of White 2024) and verify all three hierarchical random-effect levels
+(subject `id`, occasion `OCC`, and study `SIDN`), we simulate 150 virtual
+children distributed across the 5 studies (`SIDN = 1..5`) in proportion to
+Table 1 sample sizes (`n = 15, 68, 15, 15, 37`), with ages drawn to approximate
+Table 2 (median ~2.8 years, range 0.2-16.3 years) and weights drawn around the
+WHO median weight-for-age curve (truncated to 4.0-48.5 kg). Each child receives
+daily oral levofloxacin for 7 days (`OCC = 1` on days 1-6, `OCC = 2` on day 7
+PK sampling day), with formulation assigned per Table 1 (100% dispersible in
+Garcia-Prats 2019, 50/50 in van der Laan 2023, 100% nondispersible in the other
+three studies) and doses following the study-specific mg/kg regimens in Table 1.
+
+```{r vpc-simulation}
+set.seed(20240315)
+rxode2::rxSetSeed(20240315)
+
+n_vpc <- 150L
+study_counts <- c(15L, 68L, 15L, 15L, 37L) # proportional to 24, 109, 24, 25, 60
+study_names <- c("Malik 2019", "Denti 2018", "Garcia-Prats 2019", "van der Laan 2023", "MDR-PK2")
+
+# Study-specific age medians/ranges from Table 2
+make_study_kids <- function(sid, n_s, med_age, min_age, max_age, p_ndisp, id_start) {
+  ages <- numeric(0)
+  wts <- numeric(0)
+  while (length(ages) < n_s) {
+    a_cand <- exp(stats::rnorm(4L * n_s, log(med_age), 0.70))
+    w_cand <- who_median_wt(a_cand) * exp(stats::rnorm(4L * n_s, -0.06, 0.16))
+    keep_i <- a_cand >= min_age & a_cand <= max_age & w_cand >= 4.0 & w_cand <= 48.5
+    ages <- c(ages, a_cand[keep_i])
+    wts <- c(wts, w_cand[keep_i])
+  }
+  ages <- ages[seq_len(n_s)]
+  wts <- wts[seq_len(n_s)]
+  ndisp <- stats::rbinom(n_s, 1L, p_ndisp)
+  # Study dosing regimens from Table 1
+  mg_kg <- if (sid == 1L) {
+    ifelse(ages <= 5, stats::runif(n_s, 15, 20), stats::runif(n_s, 7.5, 10))
+  } else if (sid == 5L) {
+    stats::runif(n_s, 15, 25)
+  } else {
+    stats::runif(n_s, 15, 20)
+  }
+  dose_mg <- pmax(50, round(mg_kg * wts / 25) * 25)
+  tibble::tibble(
+    id = id_start + seq_len(n_s) - 1L,
+    SIDN = as.integer(sid),
+    study = study_names[sid],
+    AGE_yr = ages,
+    PAGE = ages * 12 + 9,
+    WT = wts,
+    FORM_LEVOFLOXACIN_NONDISPERSIBLE = as.numeric(ndisp),
+    dose_mg = dose_mg
+  )
+}
+
+id_starts <- c(1L, cumsum(study_counts)[-length(study_counts)] + 1L)
+vpc_kids <- dplyr::bind_rows(
+  make_study_kids(1L, study_counts[1], 5.0, 2.0, 10.0, 1.0, id_starts[1]),
+  make_study_kids(2L, study_counts[2], 2.1, 0.3,  8.7, 1.0, id_starts[2]),
+  make_study_kids(3L, study_counts[3], 2.1, 0.5,  4.6, 0.0, id_starts[3]),
+  make_study_kids(4L, study_counts[4], 2.6, 0.2,  6.0, 0.5, id_starts[4]),
+  make_study_kids(5L, study_counts[5], 4.1, 0.8, 16.3, 1.0, id_starts[5])
+)
+stopifnot(nrow(vpc_kids) == n_vpc, !anyDuplicated(vpc_kids$id))
+
+# Build dose-interval records: 6 run-in days (OCC = 1) + day 7 PK day (OCC = 2).
+# Observation records carry the covariate values of the dose opening their interval.
+doses_vpc <- vpc_kids |>
+  tidyr::crossing(day = 0:6) |>
+  dplyr::transmute(
+    id,
+    time = day * 24,
+    amt = dose_mg,
+    evid = 1L,
+    cmt = "depot",
+    WT, PAGE, FORM_LEVOFLOXACIN_NONDISPERSIBLE,
+    OCC = ifelse(day < 6, 1L, 2L),
+    SIDN, study, dose_mg
+  )
+
+obs_grid_vpc <- sort(unique(c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24)))
+obs_vpc <- vpc_kids |>
+  tidyr::crossing(tpd = obs_grid_vpc) |>
+  dplyr::transmute(
+    id,
+    time = 144 + tpd,
+    amt = 0,
+    evid = 0L,
+    cmt = "central",
+    WT, PAGE, FORM_LEVOFLOXACIN_NONDISPERSIBLE,
+    OCC = 2L,
+    SIDN, study, dose_mg
+  )
+
+ev_vpc <- dplyr::bind_rows(doses_vpc, obs_vpc) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(ev_vpc[, c("id", "time", "evid")])))
+
+sim_vpc <- as.data.frame(rxode2::rxSolve(
+  mod, ev_vpc,
+  omega = mod$omega,
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  keep = c("WT", "PAGE", "FORM_LEVOFLOXACIN_NONDISPERSIBLE", "study", "dose_mg")
+))
+
+# Verify 3-level nested random-effect draws:
+# OCC is below subject (distinct draw per subject-occasion pair);
+# SIDN is above subject (exactly 1 shared draw per study level).
+nlmixr2lib:::assertDrawsPerLevel(
+  sim_vpc,
+  eta = c("etaiov_lka", "etaiov_lfdepot", "etaiov_ltlag"),
+  by = "OCC"
+)
+nlmixr2lib:::assertDrawsPerLevel(
+  sim_vpc,
+  eta = c("etalcl_study", "etalfdepot_study"),
+  by = "SIDN",
+  n = 1L
+)
+
+stopifnot(all(sim_vpc$Cc >= -1e-6 * max(sim_vpc$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+# Replicate published figures
+
+## Figure 2A: Visual predictive check of steady-state concentrations
+
+```{r figure-2}
+# Replicates Figure 2A of White 2024: pooled steady-state concentration VPC.
+sim_vpc_ss <- sim_vpc |>
+  dplyr::filter(time >= 144, !is.na(Cc)) |>
+  dplyr::mutate(
+    tpd = time - 144,
+    Cc = pmax(Cc, 0),
+    formulation = ifelse(
+      FORM_LEVOFLOXACIN_NONDISPERSIBLE == 1,
+      "250/500-mg nondispersible tablets",
+      "100-mg dispersible tablets"
+    )
+  )
+
+vpc_sum <- sim_vpc_ss |>
+  dplyr::group_by(tpd) |>
+  dplyr::summarise(
+    q05 = stats::quantile(Cc, 0.05),
+    q50 = stats::median(Cc),
+    q95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_sum, aes(tpd, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "grey75", alpha = 0.5) +
+  geom_line(colour = "darkred", linewidth = 1) +
+  geom_line(aes(y = q05), colour = "darkred", linetype = "dashed") +
+  geom_line(aes(y = q95), colour = "darkred", linetype = "dashed") +
+  labs(
+    x = "Time after dose (h)",
+    y = "Levofloxacin concentration (mg/L)",
+    title = "Figure 2A -- Simulated steady-state concentration VPC (pooled cohort)",
+    caption = "Replicates Figure 2A of White 2024 (median solid, 5th-95th percentile band)."
+  ) +
+  theme_bw()
+```
+
+## Figure 1: Steady-state concentration profiles stratified by formulation
+
+```{r figure-1}
+# Replicates Figure 1 of White 2024: profiles stratified by tablet formulation.
+sim_vpc_ss |>
+  dplyr::group_by(formulation, tpd) |>
+  dplyr::summarise(
+    q25 = stats::quantile(Cc, 0.25),
+    q50 = stats::median(Cc),
+    q75 = stats::quantile(Cc, 0.75),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tpd, q50, colour = formulation, fill = formulation)) +
+  geom_ribbon(aes(ymin = q25, ymax = q75), alpha = 0.18, colour = NA) +
+  geom_line(linewidth = 1) +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)",
+    y = "Levofloxacin concentration (mg/L)",
+    colour = "Formulation",
+    fill = "Formulation",
+    title = "Figure 1 -- Median (IQR) steady-state profiles by formulation",
+    caption = "Replicates Figure 1 of White 2024 (dispersible vs nondispersible tablets)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 4: Simulated steady-state exposure under WHO vs model-informed dosing
+
+We simulate 180 virtual children per regimen/formulation arm (20 children per
+weight band across all 9 bands of Table 4, staying within the 200-per-arm cap)
+at steady state (5 daily doses, `OCC = 1` on days 1-4 and `OCC = 2` on day 5;
+subjects distributed across `SIDN = 1..5`). For the steady-state AUC comparison
+of Figure 4, White et al. (2024) evaluate `AUC24,ss` across weight bands
+against the adult target of 101 mg*h/L (750 mg daily), and Supplementary
+Figure 2 evaluates `Cmax,ss` against the adult target of 11.9 mg/L.
+
+```{r figure-4-sim}
+set.seed(20240404)
+rxode2::rxSetSeed(20240404)
+
+n_per_band <- 20L # 9 bands x 20 = 180 subjects per arm (<= 200 cap)
+
+# Build one base cohort of 20 children per weight band, then assign regimens.
+base_band_kids <- dplyr::bind_rows(lapply(seq_len(nrow(table4_doses)), function(i) {
+  row_i <- table4_doses[i, ]
+  wt_i <- stats::runif(n_per_band, row_i$wt_lo, row_i$wt_hi)
+  # Derive age consistent with band's age constraints and WHO weight-for-age
+  age_i <- if (i == 1L) {
+    stats::runif(n_per_band, row_i$age_lo, row_i$age_hi)
+  } else if (i == 2L) {
+    stats::runif(n_per_band, row_i$age_lo, row_i$age_hi)
+  } else {
+    pmin(pmax(who_median_age(wt_i) * exp(stats::rnorm(n_per_band, 0, 0.15)), row_i$age_lo), row_i$age_hi)
+  }
+  tibble::tibble(
+    band = row_i$band,
+    WT = wt_i,
+    PAGE = age_i * 12 + 9,
+    SIDN = ((seq_len(n_per_band) - 1L) %% 5L) + 1L
+  )
+})) |>
+  dplyr::left_join(table4_doses |> dplyr::select(band, disp_who, disp_opt, ndisp_who, ndisp_opt), by = "band")
+
+regimen_arms <- base_band_kids |>
+  tidyr::pivot_longer(
+    c(disp_who, disp_opt, ndisp_who, ndisp_opt),
+    names_to = c("form_code", "reg_code"),
+    names_sep = "_",
+    values_to = "dose_mg"
+  ) |>
+  dplyr::filter(!is.na(dose_mg)) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    FORM_LEVOFLOXACIN_NONDISPERSIBLE = as.numeric(form_code == "ndisp"),
+    formulation = ifelse(form_code == "disp", "Dispersible tablets, 100 mg", "Nondispersible tablets, 250 mg"),
+    regimen = ifelse(reg_code == "who", "WHO-recommended", "Model-informed"),
+    treatment = paste(formulation, "|", regimen)
+  )
+
+# Verify disjoint IDs across all arms
+stopifnot(!anyDuplicated(regimen_arms$id))
+
+doses_fig4 <- regimen_arms |>
+  tidyr::crossing(day = 0:4) |>
+  dplyr::transmute(
+    id,
+    time = day * 24,
+    amt = dose_mg,
+    evid = 1L,
+    cmt = "depot",
+    WT, PAGE, FORM_LEVOFLOXACIN_NONDISPERSIBLE,
+    OCC = ifelse(day < 4, 1L, 2L),
+    SIDN, band, formulation, regimen, treatment, dose_mg
+  )
+
+obs_grid_fig4 <- sort(unique(c(0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 6, 8, 12, 16, 20, 24)))
+obs_fig4 <- regimen_arms |>
+  tidyr::crossing(tpd = obs_grid_fig4) |>
+  dplyr::transmute(
+    id,
+    time = 96 + tpd,
+    amt = 0,
+    evid = 0L,
+    cmt = "central",
+    WT, PAGE, FORM_LEVOFLOXACIN_NONDISPERSIBLE,
+    OCC = 2L,
+    SIDN, band, formulation, regimen, treatment, dose_mg
+  )
+
+ev_fig4 <- dplyr::bind_rows(doses_fig4, obs_fig4) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(ev_fig4[, c("id", "time", "evid")])))
+
+sim_fig4 <- as.data.frame(rxode2::rxSolve(
+  mod, ev_fig4,
+  omega = mod$omega,
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  keep = c("band", "formulation", "regimen", "treatment", "dose_mg")
+))
+stopifnot(all(sim_fig4$Cc >= -1e-6 * max(sim_fig4$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+# PKNCA validation
+
+Steady-state NCA (`AUC0-24`, `Cmax`, `Tmax`) is computed with `PKNCA` on the
+last 24-hour dosing interval for both the pooled IPD-MA virtual cohort and the
+Table 4 weight-band dosing arms.
+
+```{r pknca}
+# 1. Pooled IPD-MA virtual cohort PKNCA (day 7, 144-168 h shifted to 0-24 h)
+vpc_conc_nca <- sim_vpc |>
+  dplyr::filter(!is.na(Cc), time >= 144) |>
+  dplyr::mutate(tpd = time - 144, Cc = pmax(Cc, 0), treatment = "Pooled IPD-MA cohort") |>
+  dplyr::select(id, tpd, Cc, treatment)
+
+# Ensure time=0 row exists for every subject
+vpc_conc_nca <- dplyr::bind_rows(
+  vpc_conc_nca,
+  vpc_conc_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(tpd = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, tpd, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, tpd)
+
+vpc_dose_nca <- vpc_kids |>
+  dplyr::transmute(id, tpd = 0, amt = dose_mg, treatment = "Pooled IPD-MA cohort")
+
+nca_vpc <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(vpc_conc_nca, Cc ~ tpd | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(vpc_dose_nca, amt ~ tpd | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+))
+
+# 2. Weight-band dosing arms PKNCA (day 5, 96-120 h shifted to 0-24 h)
+fig4_conc_nca <- sim_fig4 |>
+  dplyr::filter(!is.na(Cc), time >= 96) |>
+  dplyr::mutate(tpd = time - 96, Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, tpd, Cc, treatment, formulation, regimen, band)
+
+fig4_conc_nca <- dplyr::bind_rows(
+  fig4_conc_nca,
+  fig4_conc_nca |> dplyr::distinct(id, treatment, formulation, regimen, band) |> dplyr::mutate(tpd = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, tpd, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, tpd)
+
+fig4_dose_nca <- regimen_arms |>
+  dplyr::transmute(id, tpd = 0, amt = dose_mg, treatment, formulation, regimen, band)
+
+nca_fig4 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(fig4_conc_nca, Cc ~ tpd | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(fig4_dose_nca, amt ~ tpd | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+))
+
+fig4_nca_wide <- as.data.frame(nca_fig4$result) |>
+  dplyr::select(id, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    regimen_arms |> dplyr::select(id, band, formulation, regimen, dose_mg),
+    by = "id"
+  ) |>
+  dplyr::mutate(
+    band = factor(band, levels = band_levels),
+    regimen = factor(regimen, levels = c("WHO-recommended", "Model-informed"))
+  )
+```
+
+```{r figure-4-plot, fig.height = 5.2}
+# Replicates Figure 4 of White 2024: AUC0-24,ss by weight band.
+ggplot(fig4_nca_wide, aes(band, auclast, fill = regimen)) +
+  geom_boxplot(outlier.size = 0.6, alpha = 0.85) +
+  geom_hline(yintercept = 101, colour = "darkred", linewidth = 0.8) +
+  facet_wrap(~formulation, scales = "free_x") +
+  coord_cartesian(ylim = c(0, 220)) +
+  labs(
+    x = "Weight band (kg)",
+    y = "Levofloxacin AUC0-24,ss (mg*h/L)",
+    fill = "Dosing regimen",
+    title = "Figure 4 -- Steady-state AUC0-24: WHO vs model-informed dosing",
+    caption = "Replicates Figure 4 of White 2024. Horizontal line: adult median target AUC0-24 = 101 mg*h/L."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 35, hjust = 1), legend.position = "bottom")
+```
+
+```{r supp-figure-2-plot, fig.height = 5.2}
+# Replicates Supplementary Figure 2 of White 2024: Cmax,ss by weight band.
+ggplot(fig4_nca_wide, aes(band, cmax, fill = regimen)) +
+  geom_boxplot(outlier.size = 0.6, alpha = 0.85) +
+  geom_hline(yintercept = 11.9, colour = "darkred", linewidth = 0.8) +
+  facet_wrap(~formulation, scales = "free_x") +
+  coord_cartesian(ylim = c(0, 35)) +
+  labs(
+    x = "Weight band (kg)",
+    y = "Levofloxacin Cmax,ss (mg/L)",
+    fill = "Dosing regimen",
+    title = "Supplementary Figure 2 -- Steady-state Cmax: WHO vs model-informed dosing",
+    caption = "Replicates Supplementary Figure 2 of White 2024. Horizontal line: adult median Cmax = 11.9 mg/L."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 35, hjust = 1), legend.position = "bottom")
+```
+
+## Comparison against published NCA and exposure targets
+
+White et al. (2024) report a pooled observed median steady-state `AUC24` of
+51.2 mg*h/L (2.5th-97.5th percentile: 26.9-136 mg*h/L) across all dosing
+occasions (Results 'Population Pharmacokinetics'), and optimize pediatric
+weight-band doses to approach the adult reference `AUC24` of 101 mg*h/L and
+`Cmax` of 11.9 mg/L (Methods 'Exposure Evaluation').
+
+```{r nca-comparison}
+nca_all_res <- dplyr::bind_rows(
+  as.data.frame(nca_vpc$result) |> dplyr::select(treatment, PPTESTCD, PPORRES),
+  as.data.frame(nca_fig4$result) |>
+    dplyr::filter(treatment %in% c(
+      "Dispersible tablets, 100 mg | Model-informed",
+      "Nondispersible tablets, 250 mg | Model-informed"
+    )) |>
+    dplyr::select(treatment, PPTESTCD, PPORRES)
+)
+
+published_ref <- tibble::tribble(
+  ~treatment,                                         ~auclast, ~cmax,
+  "Pooled IPD-MA cohort",                             51.2,     NA_real_,
+  "Dispersible tablets, 100 mg | Model-informed",    101.0,     11.9,
+  "Nondispersible tablets, 250 mg | Model-informed", 101.0,     11.9
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_all_res,
+  reference = published_ref,
+  by = "treatment",
+  units = c(auclast = "mg*h/L", cmax = "mg/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated median steady-state NCA versus White 2024 pooled exposure (51.2 mg*h/L) and adult exposure targets (101 mg*h/L, 11.9 mg/L). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r band-summary-table}
+band_summary <- fig4_nca_wide |>
+  dplyr::group_by(formulation, regimen, band) |>
+  dplyr::summarise(
+    dose_mg = dplyr::first(dose_mg),
+    med_auc = round(stats::median(auclast), 1),
+    med_cmax = round(stats::median(cmax), 2),
+    med_tmax = round(stats::median(tmax), 2),
+    .groups = "drop"
+  )
+
+band_summary |>
+  dplyr::rename(
+    "Formulation" = formulation,
+    "Regimen" = regimen,
+    "Weight band (kg)" = band,
+    "Dose (mg)" = dose_mg,
+    "Median AUC0-24 (mg*h/L)" = med_auc,
+    "Median Cmax (mg/L)" = med_cmax,
+    "Median Tmax (h)" = med_tmax
+  ) |>
+  knitr::kable(
+    caption = "Simulated steady-state PKNCA medians by weight band, formulation, and dosing regimen (Table 4 doses)."
+  )
+
+# Cohort-level sanity checks on the centre of the exposure distributions.
+# Broad bounds keep the assertions stable across thread counts while still
+# catching any dose, bioavailability, clearance, or unit transcription error.
+med_disp_who <- stats::median(fig4_nca_wide$auclast[
+  fig4_nca_wide$formulation == "Dispersible tablets, 100 mg" &
+    fig4_nca_wide$regimen == "WHO-recommended"
+])
+med_disp_opt <- stats::median(fig4_nca_wide$auclast[
+  fig4_nca_wide$formulation == "Dispersible tablets, 100 mg" &
+    fig4_nca_wide$regimen == "Model-informed"
+])
+med_ndisp_who <- stats::median(fig4_nca_wide$auclast[
+  fig4_nca_wide$formulation == "Nondispersible tablets, 250 mg" &
+    fig4_nca_wide$regimen == "WHO-recommended"
+])
+med_ndisp_opt <- stats::median(fig4_nca_wide$auclast[
+  fig4_nca_wide$formulation == "Nondispersible tablets, 250 mg" &
+    fig4_nca_wide$regimen == "Model-informed"
+])
+med_pooled <- stats::median(as.data.frame(nca_vpc$result)$PPORRES[
+  as.data.frame(nca_vpc$result)$PPTESTCD == "auclast"
+])
+# Deterministic population-median AUC0-24 for the virtual pooled cohort (no random effects)
+vpc_cl_typ <- 3.16 * (vpc_kids$WT / 13)^0.75 *
+  (vpc_kids$PAGE^3.46 / (8.94^3.46 + vpc_kids$PAGE^3.46))
+vpc_f_typ <- 1 - 0.287 * vpc_kids$FORM_LEVOFLOXACIN_NONDISPERSIBLE
+med_pooled_typ <- stats::median(vpc_kids$dose_mg * vpc_f_typ / vpc_cl_typ)
+
+c(
+  pooled_typ = med_pooled_typ,
+  pooled_sim = med_pooled,
+  disp_who = med_disp_who, disp_opt = med_disp_opt,
+  ndisp_who = med_ndisp_who, ndisp_opt = med_ndisp_opt
+)
+# Because SIDN draws one shared study-level effect per study (30.4% CV on F,
+# 13.3% CV on CL) and only 5 studies exist (with Denti 2018 holding 45% of
+# subjects), a single 5-study stochastic draw can shift med_pooled substantially
+# across seeds/thread counts. Assert tightly on the typical-study cohort median
+# against the published 51.2 mg*h/L, and use >3-SD bounds on stochastic medians.
+stopifnot(
+  abs(med_pooled_typ / 51.2 - 1) < 0.20,
+  med_pooled > 20 && med_pooled < 130,
+  med_disp_who > 35 && med_disp_who < 95,
+  med_disp_opt > 60 && med_disp_opt < 145,
+  med_ndisp_who > 30 && med_ndisp_who < 90,
+  med_ndisp_opt > 55 && med_ndisp_opt < 140,
+  med_disp_opt > med_disp_who,
+  med_ndisp_opt > med_ndisp_who
+)
+```
+
+For the virtual pooled IPD-MA cohort, the typical-study median steady-state
+`AUC0-24` is `r sprintf("%.1f", med_pooled_typ)` mg*h/L, closely matching the
+published observed median of 51.2 mg*h/L across all dosing occasions. In a
+single 5-study stochastic realization, the simulated pooled median
+(`r sprintf("%.1f", med_pooled)` mg*h/L) can differ by more than 20% from 51.2
+mg*h/L (triggering a `*` flag in the comparison table above) because the
+study-level random effects (`30.4%` on `F`, `13.3%` on `CL`) apply one shared
+draw to all subjects within each study and the largest study (Denti 2018)
+accounts for 45% of the cohort.
+
+Consistent with White et al. (2024), current WHO weight-band dosing leaves
+simulated steady-state `AUC0-24` well below the adult target of 101 mg*h/L for
+children weighing <24 kg (around half the adult target in younger weight
+bands), whereas model-informed dosing raises median `AUC0-24` toward the 101
+mg*h/L target while keeping median `Cmax` close to the adult reference of
+11.9 mg/L. Note that for nondispersible tablets, the paper's Discussion
+explicitly notes that rounding to half-tablet increments leaves projected median
+exposures slightly below 101 mg*h/L in several bands (7.0-23.9 kg and
+30.0-45.9 kg), which is reflected in the pooled nondispersible median above.
+
+# Assumptions and deviations
+
+* **Postmenstrual age (`PAGE`).** The model equation in Table 3 footnote b uses
+  postmenstrual age (`PMA`) in months. Because individual gestational ages are
+  not reported, simulations assume term gestation (`PAGE = age_years * 12 + 9`),
+  which reproduces the Abstract's milestones of 50% maturation at birth
+  (`PAGE = 9` months -> 50.6%) and 90% maturation at 8 months postnatal age
+  (`PAGE = 17` months -> 90.3%).
+* **Random-effect variance conversion.** Methods state that interindividual,
+  interoccasion, and study-level random effects were modeled exponentially, and
+  Table 3 reports percentages without printing the variance formula. All
+  reported `%` values are converted via the exact log-normal relation
+  `omega^2 = log(1 + CV^2)`. For every random effect except Ka IOV (161%), this
+  differs by <= 2.7% in SD from the `CV^2` approximation; for Ka IOV, exact
+  log-normal conversion gives `omega^2 = 1.279` (`omega = 1.131`) rather than
+  an extreme `omega^2 = 2.592`.
+* **Three-level nested random effects and lagged-dose covariate pairing.**
+  Inter-occasion variability on `Ka`, `F`, and `ALAG` is encoded via
+  `etaiov_* ~ var | OCC` (below subject) and study-level random effects on `CL`
+  and `F` via `eta*_study ~ var | SIDN` (above subject). Event tables are built
+  by dosing interval so every observation record carries the covariate values
+  (`OCC`, `FORM_LEVOFLOXACIN_NONDISPERSIBLE`, `SIDN`, `WT`, `PAGE`) of the dose
+  that opened its interval, and every `rxSolve()` call passes
+  `addlKeepsCov = FALSE` and `covsInterpolation = "locf"` explicitly so lagged
+  bolus doses pair cleanly with their own occasion and formulation.
+* **Age range discrepancy in source.** White et al. (2024) print an age range
+  of `0.2-16.8` years in the Abstract versus `0.2-16.3` years in Table 2. Table
+  2 is used as authoritative in the virtual cohort and both figures are noted in
+  `population$age_range`.
+* **Screened-and-excluded covariates.** Nasogastric tube administration
+  (`ROUTE_NGT`), HIV status (`HIV_POS`), sex (`SEXF`), WHO nutritional z-scores
+  (`WAZ`, `HAZ`, `WHZ`, `BMIZ`), and treatment indication (TB disease vs TPT)
+  were screened in stepwise covariate modeling and not retained; the registered
+  canonical covariates are documented in `covariatesDataExcluded`.
+* **Virtual cohort approximation.** Virtual children are sampled around a
+  sex-averaged WHO weight-for-age curve rather than from the original 242
+  patients' covariate table. In addition, the Figure 4 simulations here include
+  all three random-effect levels (IIV, IOV, and study-level RE), so boxplot
+  spread is wider than a CL-IIV-only simulation while the medians track
+  White et al. (2024) Figure 4 closely.
+* **Errata check.** The open-access PMC JATS XML full text (PMC10954342, last
+  PMC change 2024-03-21, acquired 2026-12-18) and its supplementary archive
+  contain no erratum or correction notice.

@@ -1,0 +1,28 @@
+names:
+- nadir_lymphocyte_count
+role: 'Per-subject scalar endpoint: the lowest absolute lymphocyte count (ALC) observed
+  at any time after the first dose, in 10^3 cells/uL. Used as the observation variable
+  of exposure-response models that relate one exposure metric per subject (an average
+  concentration on day 1 after a single dose, or on the last day of a repeated-dose
+  regimen) to the lymphocyte sequestration produced by sphingosine-1-phosphate receptor
+  modulators. One observation per subject and no ODE state.'
+source_aliases:
+- alias: nALC
+  note: '`nALC` (Bihorel 2021) -- translate to `nadir_lymphocyte_count`.'
+  from: header
+- alias: nadir_lymphocyte_count
+  note: '`nALC` (Bihorel 2021) -- translate to `nadir_lymphocyte_count`.'
+  from: header
+example_models:
+- Bihorel_2021_BMS986166_nalc_sd.R
+- Bihorel_2021_BMS986166_nalc_md.R
+notes: 'A nadir summary, not a lymphocyte-count time course: a longitudinal circulating-lymphocyte
+  state belongs in `circ` (or `circ_<celltype>`) or `lymph`-type turnover models.
+  The maintainers ratified the spelled-out `lymphocyte_count` (2026-10-02) over the
+  laboratory abbreviation `alc`, so the name reads without a lookup; it is still the
+  ABSOLUTE count (10^3 cells/uL), not a percentage of white cells. `Watson_2019_fexinidazole.R`
+  also uses it, as one of twelve sigmoid exposure-response outputs of cumulative fexinidazole
+  sulfone AUlogC (`auc_log_central`) in chronic Chagas patients; there the nadir is
+  the lowest count over the whole follow-up rather than over a fixed window.'
+gloss: canonical nadir absolute lymphocyte count
+section: Standard clinical PD-output biomarkers

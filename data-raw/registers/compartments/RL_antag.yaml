@@ -1,0 +1,8 @@
+names:
+- RL_antag
+role: Fraction of the mu-opioid receptor pool bound by the opioid antagonist (0..1),
+  competing with `RL_op` for the shared free-receptor fraction `R_free = 1 - RL_op
+  - RL_antag`.
+example_models: Mann_2022_mu_receptor_binding.R
+gloss: canonical mu-opioid antagonist receptor-occupancy fraction
+section: Mann 2022 respiratory / cerebrovascular physiology states

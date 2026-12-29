@@ -1,0 +1,28 @@
+names:
+- SC_INJ_GROUP3
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subcutaneous dose belongs to category 3 of the source data set's
+  `SINJ` column; 0 = any other category (and IV dosing). The source does not define
+  what `SINJ` encodes (injection site, device, or patient subgroup) nor what level
+  3 is; the column is carried so the estimated effect stays selectable.
+reference_category: 0 (any other SINJ category).
+source_aliases:
+- alias: SINJ
+  note: '`SINJ` (`IF(SINJ.EQ.3) FF1 = THETA(17)`) -- Jamois 2025 Table S6; Table S1
+    labels the effect ''F SC,SJIT3''. Decompose: `SC_INJ_GROUP3 = as.integer(SINJ
+    == 3)`.'
+  from: bullet
+example_models:
+- Jamois_2025_tocilizumab_ra.R
+- Jamois_2025_tocilizumab_crs.R
+notes: 'Deliberately opaque: the name records only the source category, because the
+  meaning is unknown. If a later tocilizumab source defines `SINJ` (the Table S1 label
+  ''SJIT3'' may point to a juvenile-arthritis injection subgroup), register the defined
+  concept and retire this column in its favour. Belongs near the administration-technique
+  covariates `INJSITE_ARM` / `INJSITE_THIGH`, `INJ_SPLIT` and `NEEDLE_LEN_IN`, but
+  cannot be mapped to any of them. Ratified by the maintainers 2026-11-06.'
+gloss: canonical for the undefined subcutaneous-injection category SINJ = 3 indicator
+  (Jamois 2025 tocilizumab)
+section: Formulation / assay / study

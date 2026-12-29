@@ -1,0 +1,34 @@
+names:
+- pasiprobit
+role: 'Observation variable of a bounded-integer PASI model. The 73 integer PASI values
+  0-72 are ordered categories whose boundaries are `qnorm((1:72) / 73)`; `pasiprobit`
+  is the individual latent value on that probit scale, and the observed score is the
+  category it falls in after adding a normal error with the individual scaling SD
+  g: `PASI = floor(73 * pnorm(pasiprobit + g * eps))`, capped at 72. Encoded as `pasiprobit
+  ~ add(g)` so that rxode2 simulates the latent draw, and the integer score is recovered
+  with `floor(73 * pnorm(sim))`. Not an ODE state; it has no physical units.'
+source_aliases:
+- alias: IPRED
+  note: '`IPRED` -- Ooi 2023 Appendix S1 NONMEM `$ERROR` (`IPRED = LOG(A(1)/(1-A(1)))-PL`,
+    compared with the cut points `CO1`-`CO72`).'
+  from: header
+- alias: CO1
+  note: '`IPRED` -- Ooi 2023 Appendix S1 NONMEM `$ERROR` (`IPRED = LOG(A(1)/(1-A(1)))-PL`,
+    compared with the cut points `CO1`-`CO72`).'
+  from: header
+- alias: CO72
+  note: '`IPRED` -- Ooi 2023 Appendix S1 NONMEM `$ERROR` (`IPRED = LOG(A(1)/(1-A(1)))-PL`,
+    compared with the cut points `CO1`-`CO72`).'
+  from: header
+example_models: Ooi_2023_bevurogant_pasi.R
+notes: Used instead of the `probitNorm()` encoding of `Walsh_2024_buprenorphine_cows.R`
+  because rxode2 accepts only an estimated SD inside `probitNorm()`, so a scaling
+  SD carrying a random effect cannot be expressed there; `add()` accepts a calculated
+  SD. Estimating with this encoding needs the observed PASI moved to the probit scale,
+  which is not the exact interval likelihood of the bounded-integer model; the encoding
+  is exact for simulation. A model of the same kind for another score takes `<score>probit`.
+  Distinct from `pasi`, which holds the score on its 0-72 scale (in the founding model,
+  the median of the continuous relaxation, `probitInv(pasiprobit, 0, 73)`), and from
+  `latent_pasi`, the ODE state whose logit feeds this value.
+gloss: canonical latent PASI value on the probit scale of a bounded-integer model
+section: PASI psoriasis-severity score

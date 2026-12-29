@@ -1,0 +1,16 @@
+names:
+- prob_basdai50
+role: Probability (0..1) that a patient with axial spondyloarthritis achieves at least
+  50% improvement from baseline in the Bath Ankylosing Spondylitis Disease Activity
+  Index (BASDAI50).
+example_models:
+- Dumortier_2025_secukinumab_as_w16_basdai50.R
+- Dumortier_2025_secukinumab_as_w52_basdai50.R
+notes: A per-subject landmark probability in `[0, 1]`, evaluated once at a single
+  protocol visit from a scalar exposure metric; not a measured score. Follows the
+  `prob_<endpoint>` output shape. The founding models expose it with a small placeholder
+  additive residual so the nlmixr2 observation machinery accepts the model; the source
+  analysis maximises a Bernoulli likelihood. A relative change from baseline in a
+  patient-reported index.
+gloss: canonical BASDAI50 response probability output
+section: Paper-specific PD-endpoint output states

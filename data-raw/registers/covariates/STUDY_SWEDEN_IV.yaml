@@ -1,0 +1,23 @@
+names:
+- STUDY_SWEDEN_IV
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from one of the 4 Swedish horses given a single intravenous
+  dose of sodium benzylpenicillin (Olsen 2018 dataset), with no intramuscular administration;
+  0 = any other cohort pooled in the same meta-analysis. Subject-level (time-fixed).
+reference_category: 0 (the other cohorts; in the founding model the French cohort,
+  `Nationcode = 0`, is the reference when all `STUDY_*` indicators are 0).
+source_aliases:
+- alias: Nationcode
+  note: '`Nationcode` (''source of dataset'', level 1) -- Lallemand 2023 Supplementary
+    Data 2 Phoenix model; `STUDY_SWEDEN_IV = as.integer(Nationcode == 1)`.'
+  from: bullet
+example_models: Lallemand_2023_benzylpenicillin_horse.R
+notes: 'Well-formed member of the auto-approved `STUDY_<id>` family; the id is the
+  national cohort because the source codes its datasets by country and route. A separate
+  level from `STUDY_SWEDEN_IM`: Lallemand 2023 Section 2.2 gives no reason to assume
+  the two Swedish cohorts share a clearance. Mutually exclusive with `STUDY_SWEDEN_IM`,
+  `STUDY_USA1`, `STUDY_USA2` and `STUDY_JAPAN`.'
+gloss: canonical for the Swedish intravenous benzylpenicillin horse cohort indicator
+section: Formulation / assay / study

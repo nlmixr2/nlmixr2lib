@@ -1,0 +1,23 @@
+names:
+- CONMED_ATYPICAL_ANTIPSYCHOTIC
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the subject receives an atypical (second-generation) antipsychotic
+  in addition to the modelled antipsychotic, 0 = no second atypical antipsychotic.
+  A drug-CLASS indicator: the source does not name the individual agents, so the class
+  composition is paper-specific.'
+reference_category: 0 (no second atypical antipsychotic).
+source_aliases:
+- alias: ATA
+  note: '`ATA` -- Albitar 2021 NONMEM control stream (`COVATA*ATA`); `AAP` / ''Concomitant
+    AAP'' in the paper''s Tables 4 and 5.'
+  from: bullet
+example_models: Albitar_2021_clozapine.R
+notes: Member of the auto-approved `CONMED_<...>` family at class level, like `CONMED_AZOLE`
+  and `CONMED_AED`. For a single named agent use its INN member instead (`CONMED_ARIPIPRAZOLE`).
+  A clozapine model uses it for augmentation with ANOTHER atypical agent; the modelled
+  drug itself is never counted. Distinct from a typical (first-generation) antipsychotic
+  co-prescription, which the founding paper screened separately and did not retain.
+gloss: canonical for concomitant second atypical antipsychotic indicator
+section: Concomitant / prior medication

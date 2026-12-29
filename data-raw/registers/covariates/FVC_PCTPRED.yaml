@@ -1,0 +1,45 @@
+names:
+- FVC_PCTPRED
+type: continuous
+scope: specific
+units: '% predicted'
+description: 'Baseline forced vital capacity expressed as a percent of the sex / age
+  / height / ethnicity reference-equation predicted value (FVC% predicted). The percent-predicted
+  scaling normalises the absolute-litre FVC measurement against a healthy-reference
+  standard so a single covariate value is comparable across patient ages and body
+  sizes. The standard measure of disease severity in idiopathic pulmonary fibrosis
+  and other fibrosing interstitial lung diseases -- the LOWER the value, the more
+  severe the pulmonary-function impairment. Time-fixed at study entry / baseline.
+  In a model-based meta-analysis the value is the study ARM''s mean or median baseline
+  rather than an individual patient''s. Units: numeric percentage, e.g. 76.2 for the
+  Chan 2017 CAPACITY-2 arms; not a fraction 0.762.'
+example_models:
+- Chan_2017_ipf_fvc_mbma.R
+- Walker_2023_efzofitimod_fvcpp.R
+- Walker_2023_efzofitimod_fvcpp_mcid.R
+- Liu_2026_ipf_fvcpp_placebo_mbma.R
+- Tang_2020_nintedanib_exacerbation.R
+- Tang_2020_nintedanib_exacerbation_baseline.R
+notes: 'Reference: used with power-form effects `(FVC_PCTPRED / ref)^exponent` or
+  linear-deviation forms `(1 + e * (FVC_PCTPRED - ref))`. Reference values observed:
+  74 % (Chan 2017, the approximate median arm-level baseline across the 20-trial IPF
+  meta-analysis dataset). 77.36 % (Tang 2020, the INPULSIS median, centring a log-linear
+  hazard effect). Second member of the percent-predicted spirometry surface established
+  by `FEV1_PCTPRED`, and added as a member of that surface rather than as a newly-minted
+  concept: the construct, units, type and functional forms are identical and only
+  the spirometric volume differs (vital capacity rather than one-second expiratory
+  volume), exactly the relationship the output-side register already encodes between
+  the registered `fvcpp` and `fev1pp` states. Should a third member appear, promote
+  the pair to an explicit `<MEASURE>_PCTPRED` family heading. Distinct from the OUTPUT-side
+  canonicals `fvcpp` (absolute FVC percent predicted as a modelled state) and `fvcppcfb`
+  (its change from baseline) in `inst/references/compartment-names.md` -- use `FVC_PCTPRED`
+  only for the baseline value supplied as an input column, and note that a model may
+  legitimately carry both, as `Chan_2017_ipf_fvc_mbma.R` does. Also distinct from
+  an absolute-litre FVC, which has no canonical yet; register one following the `FEV1`
+  precedent if a model needs it. The reference equation used to derive the percent-predicted
+  value is paper-specific; document any non-default standard (Crapo 1981, Hankinson
+  1999 NHANES III, GLI 2012) in `covariateData[[FVC_PCTPRED]]$notes` per model. Scope:
+  specific until a second model ratifies the semantics; promote to general at that
+  point.'
+gloss: canonical for baseline FVC as percent of the predicted value
+section: Pulmonary / lung-disease biomarkers

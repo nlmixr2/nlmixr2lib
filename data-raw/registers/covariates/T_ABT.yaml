@@ -1,0 +1,29 @@
+names:
+- T_ABT
+type: continuous
+scope: specific
+units: weeks
+description: 'Time since the start of hormonal add-back therapy (ABT) -- an oestrogen
+  plus progestogen, or a progestogen alone, co-administered with a GnRH agonist or
+  antagonist to partially replenish circulating oestrogen and so prevent bone-mineral-density
+  loss and vasomotor symptoms during hypoestrogenaemia. 0 for subjects never receiving
+  add-back therapy, which zeroes any term built on it. Units: Document per-model via
+  `covariateData[[T_ABT]]$units`; days is the other common reporting unit.'
+example_models: Pohl_2022_linzagolix_e2.R
+notes: 'Reference: 0 (no add-back therapy). In Pohl 2022 this is the entire EDELWEISS
+  phase 2b population and therefore the whole dose-selection analysis; add-back therapy
+  (1 mg oestradiol / 0.5 mg norethisterone acetate) was given only in the phase 1
+  studies 16-OBE2109-011 and 17-OBE2109-008, which used concurrent and delayed add-back
+  arms respectively. Member of the `T_<event>` time-since-event family (`T_NUT_SUPP`,
+  `T_ECMO`, `T_POST_ECMO`, `T_POST_HEMODIAL`). A time-since-event column rather than
+  a binary flag because the published Pohl 2022 effect is a RATE (pg/mL per week),
+  so the covariate must carry elapsed time; a bare on/off indicator cannot express
+  it. This also handles the delayed-add-back arm of 17-OBE2109-008 correctly, where
+  dosing of linzagolix and of add-back therapy start at different times. Specific
+  scope because the column is meaningful only for GnRH-modulator models in endometriosis
+  and uterine fibroids. CAUTION for anyone reusing this column from Pohl 2022: the
+  functional form of the add-back term is not printed anywhere in that source -- the
+  Supporting Information equation omits the term entirely and only the tabulated pg/mL/week
+  unit implies an additive linear-in-time increment.'
+gloss: canonical for time elapsed on hormonal add-back therapy
+section: Renal-replacement-therapy (RRT) family -- section-header policy

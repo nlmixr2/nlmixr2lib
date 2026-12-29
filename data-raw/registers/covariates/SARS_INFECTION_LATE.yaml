@@ -1,0 +1,23 @@
+names:
+- SARS_INFECTION_LATE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject's breakthrough SARS-CoV-2 infection occurred late in
+  follow-up, 0 = otherwise (an early breakthrough infection, or no infection). In
+  the founding study "late" means between day 180 and day 360 after the booster dose;
+  the window is study-specific and is documented per model.
+reference_category: 0. With the sibling `SARS_UNINFECTED`, both indicators 0 = early
+  breakthrough infection (day 28 to day 180 in Ponce 2025), the reference level of
+  the source's three-level `Infection` covariate.
+example_models:
+- Ponce_2025_covid19Vaccine_wtIgG.R
+- Ponce_2025_covid19Vaccine_wtIgA.R
+- Ponce_2025_covid19Vaccine_ba1IgG.R
+- Ponce_2025_covid19Vaccine_ba1IgA.R
+notes: Specific scope. One of two decomposed indicators of a three-level categorical;
+  use with `SARS_UNINFECTED`, and supply the infection time itself as `T_INFECTION`.
+  The two indicators are mutually exclusive. Spelled out (`INFECTION`, not `INF`)
+  because the register already holds `INFLUENZA_*`, `INFARCT_*` and `INFUSION_*` columns.
+gloss: canonical for late SARS-CoV-2 breakthrough-infection indicator
+section: Infectious disease

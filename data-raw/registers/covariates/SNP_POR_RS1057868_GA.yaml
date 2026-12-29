@@ -1,0 +1,37 @@
+names:
+- SNP_POR_RS1057868_GA
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *POR* rs1057868 single-nucleotide polymorphism
+  (POR*28; conventionally written c.1508C>T, p.Ala503Val; encodes cytochrome P450
+  oxidoreductase, the flavoprotein that supplies electrons to microsomal CYP enzymes).
+  1 = subject's reported genotype is GA (heterozygous); 0 = otherwise. Paired with
+  `SNP_POR_RS1057868_GG`; both indicators are 0 for the AA reference group. Time-fixed
+  per subject (germline genotype). Named by the reported genotype letters rather than
+  by wild-type / variant status (see Notes).
+reference_category: 0 in combination with `SNP_POR_RS1057868_GG` = 0, i.e. the AA
+  genotype group (n = 17 of 67 in Yao 2025).
+example_models: Yao_2025_flurbiprofen_r.R
+notes: 'First *POR* entry in the register. Genotype-level (three-category) encoding
+  following the `SNP_ABCB1_RS1045642_GA` / `_GG` pattern. As with that pair, the wild-type
+  / variant orientation of the reported A / G alleles is unresolved: Yao 2025 reports
+  AA/GA/GG = 17/41/9 and writes the locus as "POR*28 (rs1057868)" but never states
+  which genotype is the wild type. Two readings conflict. (i) *POR* is transcribed
+  from the minus strand, so cDNA C = genomic G and cDNA T = genomic A, making GG the
+  c.1508CC wild type and AA the *28/*28 variant homozygote. (ii) The source''s own
+  mechanism narrative points the other way -- the Discussion attributes the reduced
+  clearance of the GA and GG groups to "compromised electron transfer from POR to
+  CYP450 enzymes", i.e. it treats G as the loss-of-function (*28) allele and therefore
+  AA as the wild type. The allele-frequency check cannot break the tie because this
+  locus **deviates from Hardy-Weinberg equilibrium** in the source cohort (the observed
+  A-allele frequency of 0.560 far exceeds the roughly 0.36-0.44 POR*28 frequency reported
+  for East Asian cohorts, and the authors attribute the deviation to their small sample
+  size). Because the model''s numerical predictions are identical under either reading,
+  the founding extraction encodes the covariates by reported genotype letter so that
+  no unverifiable wild-type claim is baked into the register. An extraction that needs
+  wild-type-anchored *POR* semantics must resolve the orientation against the source''s
+  genotyping assay first, and should register a separate wild-type-anchored canonical
+  rather than redefining this one.'
+gloss: canonical for POR rs1057868 (POR*28) heterozygous GA genotype indicator
+section: Pharmacogenomic SNPs

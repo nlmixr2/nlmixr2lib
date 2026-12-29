@@ -1,0 +1,40 @@
+names:
+- TRT_ABATACEPT
+- TRT_BARICITINIB
+- TRT_BELIMUMAB
+- TRT_GUSELKUMAB
+- TRT_INEBILIZUMAB
+- TRT_NINTEDANIB
+- TRT_RITUXIMAB
+- TRT_TOCILIZUMAB
+- TRT_TOFACITINIB
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary study-arm treatment indicators: 1 = the trial arm received the
+  named drug, 0 = it received the comparator (standard of care / placebo) or a different
+  drug. A property of the published trial arm in a model-based meta-analysis (MBMA),
+  not of an individual patient. Drug classes: abatacept (CTLA-4-Ig fusion protein,
+  T-cell co-stimulation blocker), baricitinib (JAK1/JAK2 inhibitor), belimumab (anti-BAFF
+  antibody), guselkumab (anti-IL-23 p19 antibody), inebilizumab (anti-CD19 B-cell-depleting
+  antibody), nintedanib (tyrosine-kinase inhibitor, antifibrotic), rituximab (anti-CD20
+  B-cell-depleting antibody), tocilizumab (anti-IL-6 receptor antibody), tofacitinib
+  (JAK1/JAK3 inhibitor).'
+reference_category: 0 (comparator arm, or an arm of a different drug).
+example_models:
+- Vaskeikina_2026_systemicSclerosis_mbma.R
+- Javidi_2026_psoriaticDisease_bridging_mbma.R
+notes: Specific scope. Named under the `TRT_<INN>` rule for MBMA trial-arm indicators
+  (maintainers' ruling of 2026-09-12, PMC12944528; see the `TRT_BENRALIZUMAB` entry
+  Notes). Five of the nine drugs also have a legacy bare-INN arm indicator for the
+  same concept (`ABATACEPT`, `NINTEDANIB`, `RITUXIMAB`, `TOCILIZUMAB`, `TOFACITINIB`,
+  used by `Chan_2017_ipf_fvc_mbma.R` and `Leil_2021_rheumatoidArthritis_das28_mbma.R`);
+  a migration of the bare-INN family should rename those to these names rather than
+  add further entries. Distinct from `CONMED_RITUX` (rituximab as background co-medication)
+  and from the `CONMED_<INN>_DOSE` dose-response columns. Use only where the drug
+  effect is not exposure-driven -- the founding model has no dose or concentration
+  term and pools every dose arm of a drug into one effect, so the indicator is what
+  switches the effect on. In the founding model the indicators are mutually exclusive
+  and all are 0 on a comparator arm.
+gloss: canonical for per-drug MBMA treatment-arm indicators of targeted therapies
+section: Formulation / assay / study

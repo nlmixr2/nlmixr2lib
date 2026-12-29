@@ -1,0 +1,26 @@
+names:
+- STUDY_WHO_SIMPSON2006
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the WHO crossover trial of intrarectal and intravenous
+  artesunate in Thai adults with moderately severe malaria (Bangkok, conducted 1996;
+  unpublished WHO report, a subset published in Simpson et al. 2006); 0 = record from
+  another study of the Zaloumis 2014 pooled analysis. Subject-level (time-fixed).
+reference_category: 0 (reference study Kremsner et al. 2012 in the founding models).
+source_aliases:
+- alias: STDY
+  note: '`STDY` (= 8) -- Zaloumis 2014 supplementary NONMEM code (`IF(STDY.EQ.8) ST8
+    = 1`); `STUDY_WHO_SIMPSON2006 = as.integer(STDY == 8)`. Zaloumis 2014 Tables 1-3
+    label the study simply "WHO".'
+  from: bullet
+example_models:
+- Zaloumis_2014_artesunate.R
+- Zaloumis_2014_artesunate_period1.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. The id carries
+  both the sponsor and the partial publication because the trial has no registry number
+  and the full data set was never published. Residual error only; leave at 0 for new
+  populations.
+gloss: canonical for the WHO Thai adult intrarectal/intravenous artesunate crossover
+  trial indicator
+section: Formulation / assay / study

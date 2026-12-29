@@ -1,0 +1,14 @@
+names:
+- lthalf_autocorr
+- thalf_autocorr
+type: paper-named-param
+role: Half-life (time) of the factor `1 - exp(-T_PREVOBS * log(2) / thalf_autocorr)`
+  that multiplies the per-record transition probabilities of a discrete-time hidden
+  Markov model, so that two closely spaced observations are less likely to straddle
+  a transition. Large gaps give a factor of 1.
+example_models: Leisegang_2024_satralizumab.R
+notes: Ratified by the maintainers 2026-12-24 (PMC11646947). Spelled with the register's
+  `thalf` token (cf. `lcl_exp_thalf`).
+gloss: canonical log-transformed half-life of the auto-correlation damping of hidden-Markov
+  transitions between serial observations
+section: Paper-named mechanistic parameters

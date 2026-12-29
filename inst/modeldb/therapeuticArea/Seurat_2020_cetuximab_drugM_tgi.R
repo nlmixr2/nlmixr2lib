@@ -37,6 +37,8 @@ Seurat_2020_cetuximab_drugM_tgi <- function() {
     concentration = "mm (the output tumor_size is the sum of the longest diameters of target lesions, not a drug concentration)"
   )
 
+  paper_specific_parameters <- c("lres")
+
   compartmentData <- list(
     tumor_size = list(
       analyte = "tumor size (sum of the longest diameters of target lesions)",

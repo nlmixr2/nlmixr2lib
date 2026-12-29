@@ -1,0 +1,10 @@
+names:
+- t_intervention
+type: paper-named-param
+role: Time of treatment or intervention initiation.
+example_models:
+- Deng_2025_mpxv_id_macaque_qsp.R
+- Dodds_2021_covid19_viralkinetic.R
+- Zhang_2023_covid19_tcle_immune.R
+gloss: canonical time of treatment or intervention initiation
+section: Paper-named mechanistic parameters

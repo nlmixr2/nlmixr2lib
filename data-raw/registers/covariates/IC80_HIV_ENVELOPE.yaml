@@ -1,0 +1,29 @@
+names:
+- IC80_HIV_ENVELOPE
+type: continuous
+scope: general
+units: ug/mL
+description: Concentration of an anti-HIV-1 neutralizing antibody that reduces infection
+  by 80% in the TZM-bl target-cell neutralization assay against an Env-pseudotyped
+  virus carrying the envelope of the virus a participant acquired. Supplied as a per-subject
+  (time-fixed) data column. With a serum antibody concentration `C` it gives the 80%
+  predicted titer `PT80 = C / IC80_HIV_ENVELOPE`, the AMP correlate of prevention
+  efficacy.
+source_aliases:
+- alias: IC80
+  note: '`IC80`, `gmt80ls`, `IC80(ls)` -- Reeves 2023 Methods (Eqs. 1, 3, 6) and Supplementary
+    Data 1 and 3 (least-sensitive acquired isolate); same orientation, no value transformation.'
+  from: bullet
+example_models: Reeves_2023_vrc01.R
+notes: 'Reference: paper-specific; state the centring value in `covariateData[[IC80_HIV_ENVELOPE]]$reference_category`
+  when the IC80 also enters as a covariate effect (the founding model centres log10
+  IC80 at 0.638, 4.35 ug/mL). The 80%-inhibition sibling of `IC50_HIV_ENVELOPE`, registered
+  with it because the founding model needs both columns from the same assay: the HIV
+  prevention literature reports bnAb potency as IC80 and defines the PT80 titer on
+  it. Values of 100 ug/mL are censored at the assay limit; a model that derives a
+  Hill exponent from the IC50/IC80 pair must say how it treats a censored IC80 (the
+  founding model substitutes the population mean exponent). Sensitive and resistant
+  viruses are conventionally split at IC80 = 1 ug/mL.'
+gloss: canonical for the neutralization IC80 of an antibody against the participant's
+  acquired HIV-1 envelope supplied as a data column
+section: Receptor-binding ligand selection and pharmacological-chain inputs

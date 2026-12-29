@@ -1,0 +1,17 @@
+names:
+- prob_crs_anti_il6
+role: Probability (0..1) that a patient develops cytokine release syndrome (CRS) that
+  is managed with an anti-IL-6 agent -- tocilizumab (anti-IL-6 receptor) OR siltuximab
+  (anti-IL-6) -- in a static landmark exposure-safety or dose-safety logistic model
+  of a single-infusion cell therapy. Defined by management, not by grade.
+example_models:
+- Wu_2025_idecabtageneVicleucel_crs_anti_il6.R
+- Wu_2025_idecabtageneVicleucel_dose_crs_anti_il6.R
+notes: A probability output in `[0, 1]`; regex-validated, so this entry is documentation
+  rather than a gate. Broader than `prob_crs_tocilizumab` (tocilizumab only), so the
+  two are not interchangeable even though siltuximab use is uncommon in practice;
+  see `prob_crs_tocilizumab` for why a treatment-defined CRS event is its own endpoint.
+  Overlaps `prob_crs_corticosteroid`; the two are not competing outcomes.
+gloss: canonical cytokine-release-syndrome-requiring-anti-IL-6-treatment probability
+  output
+section: MBMA placebo / drug arm output compartments

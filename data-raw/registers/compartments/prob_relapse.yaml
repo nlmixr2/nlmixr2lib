@@ -1,0 +1,15 @@
+names:
+- prob_relapse
+role: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; this
+  entry is documentation, not a gate. The probability that a patient has at least
+  one clinical relapse within one assessment period of stated length (Chang 2021:
+  4 weeks), driven by an exposure or target-engagement value at the end of that period.'
+example_models: Chang_2021_natalizumab_relapse.R
+notes: 'The period length belongs to the model and must be stated in its `description`;
+  a 4-week and a 12-week relapse probability are not interchangeable. Combining periods
+  into a cumulative probability needs the within-subject correlation of the fit: independent
+  periods give `1 - prod(1 - p_j)`, an upper bound when the correlation is positive.
+  Distinct from `relapse_count`, a Poisson count over the whole time on study, and
+  from an annualised relapse rate.'
+gloss: probability of a clinical relapse within an assessment period
+section: Paper-specific PD-endpoint output states

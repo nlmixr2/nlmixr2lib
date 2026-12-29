@@ -1,0 +1,22 @@
+names:
+- kmet
+type: paper-named-param
+role: First-order rate constant for in-vivo formation of an active metabolite from
+  the parent central compartment, used when the source paper parameterises metabolite
+  formation independently of the parent's total clearance.
+example_models:
+- Krause_2017_selexipag.R
+- Bertin_2026_levosimendan.R
+- Burns_2015_tenofovir.R
+- Ivaturi_2017_fludarabine.R
+- Li_2016_MAB2_deamidation.R
+notes: In `Li_2016_MAB2_deamidation.R` the conversion is chemical rather than metabolic
+  and acts at the same rate in the peripheral compartment as in central (`peripheral1`
+  to `peripheral1_deamid`), so there the constant drains both pools. Fraction-metabolised
+  is implicit (`kmet * Vc_parent / CL_parent`) rather than estimated as `fm`. Distinct
+  from `k_presystemic_central_sa` and its siblings, which describe PRE-systemic (first-pass)
+  metabolite formation out of the `presystemic` compartment rather than systemic conversion
+  out of `central`. Also has a log-transformed primary form `lkmet` (`Krause_2017_selexipag.R`,
+  `Koh_2025_aspirin.R`).
+gloss: canonical metabolite-formation rate constant
+section: Paper-named mechanistic parameters

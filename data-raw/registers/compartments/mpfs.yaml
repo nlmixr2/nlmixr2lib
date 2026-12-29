@@ -1,0 +1,21 @@
+names:
+- mpfs
+role: 'Median progression-free survival of a trial ARM, in months, as the algebraic
+  observation variable of a study-level model-based meta-analysis that predicts one
+  median per arm from arm-level characteristics (for example the arm''s response rate).
+  A scalar per arm with no time course: the model carries no ODE state, no dose and
+  no survival curve.'
+source_aliases:
+- alias: PFS
+  note: '`PFS` / `median PFS` (Teng 2018 regression `PFS (months) = -23.46 + 0.56*ORR`).'
+  from: header
+example_models:
+- Teng_2018_rrmm_pfs_orr_mbma.R
+- Teng_2018_rrmm_pfs_vgpr_mbma.R
+notes: 'An ARM-level summary, not a patient''s event time: never simulate it as an
+  individual PFS and never compare it with a per-patient `sur` curve without first
+  deriving that curve''s median. Distinct from `cumhaz_pfs` / `sur`, which are the
+  state and output of a patient-level time-to-event model. The overall-survival sibling
+  is the `mos` output of `Zierhut_2016_hcc_antiangiogenic_os_mbma.R`.'
+gloss: canonical study-arm median progression-free survival output
+section: Survival / dropout cumulative-hazard compartments

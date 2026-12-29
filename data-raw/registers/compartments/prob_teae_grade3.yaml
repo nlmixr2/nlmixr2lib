@@ -1,0 +1,36 @@
+names:
+- prob_teae_grade3
+role: Probability (0..1) that a patient experiences **any** CTCAE grade >= 3 treatment-emergent
+  adverse event, pooled across all preferred terms, in a static landmark exposure-safety
+  logistic model. The composite "any severe TEAE" endpoint is the standard whole-tolerability
+  summary in oncology exposure-safety analyses.
+example_models:
+- Fukae_2024_valemetostat_teae_grade3.R
+- Chen_2021_lorlatinib_teae_grade3.R
+- Babel_2026_telisotuzumab_teae.R
+- Chen_2021_luspatercept_teae_grade3.R
+- Suri_2019_brentuximab_teae.R
+- Yao_2025_acalabrutinib_teae_grade3.R
+- Yang_2025_axatilimab_teae_grade3.R
+- Li_2025_patritumabDeruxtecan_teae_grade3.R
+- Masters_2026_sasanlimab_teae_grade3.R
+- Sinnollareddy_2026_epcoritamab_bnhl_teae_grade3.R
+- Sinnollareddy_2026_epcoritamab_fl_teae_grade3.R
+- Chen_2025_tarlatamab_teae_grade3_cavg.R
+- Badawi_2024_venetoclax_teae_grade3.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Composite
+  and therefore not mutually exclusive with the laboratory-value endpoints (`prob_anemia`,
+  `prob_anc_decrease`, `prob_plt_decrease`), which are subsets of it; a model consuming
+  several of these simultaneously must not treat them as competing risks. Chen 2021
+  makes the same point for a different pair -- because hypercholesterolemia was the
+  most common adverse event in that trial, many of its grade >= 3 TEAEs *were* hypercholesterolemia
+  events, so `prob_teae_grade3` and its paper-specific sibling `prob_hypercholesterolemia`
+  overlap heavily there too. Babel 2026 supplies a third instance of the same overlap,
+  and the clearest statement of why the driver matters: there the composite endpoint
+  is the ONLY one of four that tracks the released MMAE PAYLOAD rather than the antibody-drug
+  conjugate, while its subset endpoint `prob_peripheral_neuropathy_grade3` tracks
+  the conjugate, so the two are neither competing risks nor driven by the same exposure
+  column. The canonical spans both Bayesian and frequentist fits of the endpoint;
+  the name refers to the endpoint definition, not to the estimation framework.'
+gloss: canonical any-severe-treatment-emergent-adverse-event probability output
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,264 @@
+---
+title: "KT-474 IRAK4 degradation exposure-response (Agarwal 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{KT-474 IRAK4 degradation exposure-response (Agarwal 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Agarwal S, McDonald AA, Campbell V, Chen D, Davis J, Rong H, Mishkin A, Slavin
+A, Gollerkeri A, Gollob JA. Pharmacokinetics and Pharmacodynamics of KT-474, a
+Novel Selective Interleukin-1 Receptor-Associated Kinase 4 (IRAK4) Degrader, in
+Healthy Adults. *Clin Transl Sci.* 2025;18(3):e70181.
+[doi:10.1111/cts.70181](https://doi.org/10.1111/cts.70181)
+
+KT-474 is an oral heterobifunctional degrader (a "molecular glue"-style
+bivalent molecule) of interleukin-1 receptor-associated kinase 4 (IRAK4), a
+kinase central to toll-like-receptor and IL-1-receptor signalling. In a
+first-in-human phase 1 study (NCT04772885) in healthy adults, KT-474 produced
+rapid, dose-dependent, and sustained degradation of IRAK4 protein in blood,
+measured by flow cytometry in three cell populations: peripheral blood
+mononuclear cells (PBMCs), monocytes, and lymphocytes.
+
+The paper's pharmacokinetics are summarised by non-compartmental analysis only,
+so there is no PK model to package. Its pharmacodynamic deliverable is a
+direct inhibitory Emax relationship between the time-matched plasma KT-474
+concentration and the IRAK4 level, fitted separately in each cell population
+(Agarwal 2025 Methods, "Statistical and PK-PD Analysis"):
+
+$$E = E_0 \left( 1 - \frac{C}{C + IC_{50}} \right)$$
+
+where $E$ is IRAK4 as a percent of baseline, $E_0$ is that percent at zero
+concentration, and $IC_{50}$ is the concentration giving a half-maximal IRAK4
+reduction. The three fits are packaged as three models, each driven by the
+plasma concentration supplied as the `CP_KT474_NGML` data column:
+
+| Model | Cell population | IC50 (ng/mL) | IC80 (ng/mL) | Source |
+|---|---|---|---|---|
+| `Agarwal_2025_kt474_irak4_pbmc` | PBMCs | 1.26 | 4.1 | Results, "PK-PD Relationship"; Figure 6 |
+| `Agarwal_2025_kt474_irak4_monocyte` | monocytes | 1.48 | 5.3 | Results, "PK-PD Relationship"; Figure 6 |
+| `Agarwal_2025_kt474_irak4_lymphocyte` | lymphocytes | 1.41 | 4.6 | Results, "PK-PD Relationship"; Figure 6 |
+
+The models carry no time dimension and no dose events; each is evaluated by
+supplying the concentration column. Their output is the percent change from
+baseline (`irak4_pbmccfb`, `irak4_monocytecfb`, `irak4_lymphocytecfb`), which is
+`E - 100` and therefore negative for IRAK4 reduction.
+
+# Population
+
+The study dosed 132 healthy adults (Agarwal 2025 Results, "Subject
+Characteristics"). Part A (single ascending doses) enrolled 72 subjects across
+nine cohorts (25-1600 mg fasted, 600 mg and 50 mg fed); Part B (multiple
+ascending doses) enrolled 60 subjects given 25-200 mg once daily for 14 days or
+200 mg twice weekly. Of the 132, 101 received KT-474 and 31 received placebo;
+the PK population was the 101 treated subjects and the PD population was all 132.
+Subjects were 41% female overall and predominantly Hispanic/Latino (75% in both
+parts), with a median age of about 38 years and a median BMI of about 26
+kg/m^2. Baseline body weight is not tabulated. The sponsor and the central flow
+cytometry laboratory are in the United States; the enrolling-site location is
+not stated.
+
+The PK-PD analysis set (paired plasma concentration and IRAK4 records) is not
+tabulated. Figure 6 shows several hundred pooled points per cell population,
+drawn from all doses and both study parts.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Inhibitory Emax structure | E = E0 (1 - C / (C + IC50)) | Methods, PK-PD equation |
+| IRAK4 scale | percent of baseline; plotted as change from baseline (E - 100) | Methods, IRAK4 degradation; Figure 6 y-axis |
+| PBMC IC50 / IC80 | 1.26 / 4.1 ng/mL | Results, "PK-PD Relationship"; Figure 6 |
+| Monocyte IC50 / IC80 | 1.48 / 5.3 ng/mL | Results, "PK-PD Relationship"; Figure 6 |
+| Lymphocyte IC50 / IC80 | 1.41 / 4.6 ng/mL | Results, "PK-PD Relationship"; Figure 6 |
+| E0 (each cell type) | back-calculated from IC50 and IC80 (see below) | derived |
+| Residual SD | not reported; `fixed(0)` | -- |
+| 80% IRAK4 reduction at 4.1-5.3 ng/mL | design target | Abstract; Results |
+| Single-dose plasma Cmax (25-1600 mg) | 3.49-62.0 ng/mL | Table S4 |
+| Steady-state 200 mg QD Cmax / Ctrough | 25.2 / 16.7 ng/mL | Table 1 |
+
+$E_0$ is the only parameter not printed. Under the inhibitory Emax equation, the
+concentration producing an 80% reduction (IRAK4 at 20% of baseline) satisfies
+$20 = E_0 \, IC_{50} / (IC_{80} + IC_{50})$, so
+$E_0 = 20\,(IC_{80}/IC_{50} + 1)$. The printed IC50/IC80 pairs give E0 = 85.08%
+(PBMCs), 91.62% (monocytes), and 85.25% (lymphocytes) -- all close to but below
+100%, consistent with Figure 6, where the fitted curve at the lowest
+concentrations sits a little below zero change. The models store E0 to five
+decimals so the IC80 identity below holds to rounding.
+
+# Evaluating the models
+
+Each model is algebraic, so one observation row per concentration is enough.
+
+```{r helpers}
+models <- c(
+  "Agarwal_2025_kt474_irak4_pbmc",
+  "Agarwal_2025_kt474_irak4_monocyte",
+  "Agarwal_2025_kt474_irak4_lymphocyte"
+)
+cell <- c(pbmc = "PBMCs", monocyte = "Monocytes", lymphocyte = "Lymphocytes")
+ic80_tab <- c(pbmc = 4.1, monocyte = 5.3, lymphocyte = 4.6)
+output <- c(
+  Agarwal_2025_kt474_irak4_pbmc = "irak4_pbmccfb",
+  Agarwal_2025_kt474_irak4_monocyte = "irak4_monocytecfb",
+  Agarwal_2025_kt474_irak4_lymphocyte = "irak4_lymphocytecfb"
+)
+ui <- lapply(setNames(models, models), function(m) rxode2::rxode2(readModelDb(m)))
+
+evalEr <- function(model, conc) {
+  d <- data.frame(id = seq_along(conc), time = 0, evid = 0, amt = 0,
+                  CP_KT474_NGML = conc)
+  # No between-subject variability, so a multi-row solve warns about a missing
+  # omega; each row is one concentration, not a subject.
+  out <- suppressWarnings(
+    rxode2::rxSolve(ui[[model]], d, returnType = "data.frame")
+  )
+  out[[output[[model]]]]
+}
+```
+
+## Closed-form gates
+
+At zero concentration each model returns `E0 - 100`. At the printed IC50 it
+returns half of the maximal reduction (`E0/2 - 100`). At the printed IC80 it
+must return exactly an 80% reduction (`-80`), which is the identity the E0
+back-calculation was built to satisfy -- a mis-transcribed IC50 or IC80 breaks
+it. Both sides use the same parameters, so the tolerance is numerical.
+
+```{r closed-form}
+gates <- do.call(rbind, lapply(models, function(m) {
+  nm <- sub("Agarwal_2025_kt474_irak4_", "", m)
+  p <- ui[[m]]$theta
+  ic50 <- exp(p[["lic50"]])
+  e0 <- p[["e0"]]
+  ic80 <- ic80_tab[[nm]]
+  pred <- evalEr(m, c(0, ic50, ic80))
+  data.frame(
+    cell = cell[[nm]],
+    IC50 = ic50, IC80 = ic80, E0 = e0,
+    at_zero = pred[1], expect_zero = e0 - 100,
+    at_ic50 = pred[2], expect_ic50 = e0 / 2 - 100,
+    at_ic80 = pred[3]
+  )
+}))
+knitr::kable(gates, digits = 3, row.names = FALSE,
+  caption = "Closed-form checks of the three packaged models (percent change from baseline).")
+stopifnot(
+  all(abs(gates$at_zero - gates$expect_zero) < 1e-8),
+  all(abs(gates$at_ic50 - gates$expect_ic50) < 1e-8),
+  # IC80 must give an 80% reduction; E0 is stored rounded to five decimals, so
+  # the recovered value is within that rounding of -80 (a mistyped IC50 / IC80
+  # would be off by whole percentage points).
+  all(abs(gates$at_ic80 - (-80)) < 1e-3)
+)
+```
+
+## Claims in the text
+
+Agarwal 2025 states that plasma concentrations of 4.1-5.3 ng/mL yield 80% IRAK4
+reductions across the three populations (Abstract; Results). The IC80 gate above
+pins that directly. Two further structural checks: the steady-state trough of
+16.7 ng/mL at 200 mg QD (Table 1) should sit well onto the plateau of near-
+complete degradation, and the lowest single-dose Cmax (3.49 ng/mL at 25 mg,
+Table S4) should already give a substantial reduction.
+
+```{r text-claims}
+check_conc <- c(16.7, 3.49) # 200 mg QD steady-state trough; 25 mg single-dose Cmax
+claims <- do.call(rbind, lapply(models, function(m) {
+  nm <- sub("Agarwal_2025_kt474_irak4_", "", m)
+  pred <- evalEr(m, check_conc)
+  data.frame(cell = cell[[nm]], at_16.7 = pred[1], at_3.49 = pred[2])
+}))
+claims |>
+  dplyr::rename(
+    "Cell population" = cell,
+    "IRAK4 CFB at 16.7 ng/mL (%)" = at_16.7,
+    "IRAK4 CFB at 3.49 ng/mL (%)" = at_3.49
+  ) |>
+  knitr::kable(digits = 1,
+    caption = "Predicted IRAK4 percent change from baseline at the 200 mg QD steady-state trough and the 25 mg single-dose Cmax.")
+stopifnot(
+  # Near-complete degradation at the 200 mg QD trough.
+  all(claims$at_16.7 < -85),
+  # Already a substantial reduction at the lowest single-dose peak.
+  all(claims$at_3.49 < -60)
+)
+```
+
+The 200 mg QD trough (16.7 ng/mL) is above three times the highest IC80 (5.3
+ng/mL), so all three models predict more than 85% degradation there, matching
+the paper's observed steady-state reductions of 88-95% by flow cytometry. Even
+the 25 mg single-dose Cmax sits above every IC80, consistent with robust IRAK4
+knockdown starting at the lowest doses.
+
+# Replicating the published curves (Figure 6)
+
+The curves below are the three packaged models evaluated over the 0-50 ng/mL
+x-axis of Figure 6. The vertical markers are the printed IC80 values. These are
+the fitted curves, not the individual pooled data of the figure.
+
+```{r figure6, fig.width = 7.5, fig.height = 3.2}
+curve_df <- do.call(rbind, lapply(models, function(m) {
+  nm <- sub("Agarwal_2025_kt474_irak4_", "", m)
+  x <- seq(0, 50, length.out = 400)
+  data.frame(cell = cell[[nm]], conc = x, response = evalEr(m, x))
+}))
+ic80_df <- data.frame(cell = unname(cell[names(ic80_tab)]), ic80 = unname(ic80_tab))
+curve_df$cell <- factor(curve_df$cell, levels = cell)
+ic80_df$cell <- factor(ic80_df$cell, levels = cell)
+
+ggplot(curve_df, aes(conc, response)) +
+  geom_vline(data = ic80_df, aes(xintercept = ic80),
+             linetype = "dashed", colour = "grey60") +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~cell) +
+  labs(
+    x = "KT-474 plasma concentration (ng/mL)",
+    y = "IRAK4 percent change from baseline (%)",
+    title = "Replicates Figure 6 of Agarwal 2025"
+  ) +
+  coord_cartesian(ylim = c(-100, 0)) +
+  theme_bw()
+```
+
+The curves drop steeply over the first few ng/mL and flatten near -90 to -100%
+by 10-20 ng/mL, reproducing the shape of Figure 6; the dashed lines mark where
+each curve crosses 80% reduction (IC80 = 4.1, 5.3, 4.6 ng/mL).
+
+# Assumptions and deviations
+
+- **No PK layer.** Agarwal 2025 reports non-compartmental PK only, so no KT-474
+  PK model is packaged and no NCA (PKNCA) cross-check is possible. The models
+  consume a plasma concentration supplied externally (observed, or predicted by
+  a future KT-474 popPK model); the single-dose Cmax (Table S4) and
+  steady-state Cmax/Ctrough (Table 1) are reproduced in the source trace for
+  orientation.
+- **E0 back-calculated.** The inhibitory Emax equation and the IC50 are printed,
+  but E0 is not. It is recovered from the printed IC50/IC80 pair under that
+  equation (`E0 = 20 * (IC80/IC50 + 1)`), which is exact and is pinned by the
+  IC80 closed-form gate. The recovered E0 values (85-92%) sit just below 100%,
+  matching Figure 6.
+- **No IIV or residual error.** The source fit is a naive-pooled Phoenix
+  WinNonlin fit with no reported between-subject variability or residual SD;
+  `addSd` is `fixed(0)`, so each model returns the typical-value curve.
+- **Full inhibition, no Hill coefficient.** The printed equation has a maximal
+  effect of E0 (IRAK4 driven to zero at infinite concentration) and no Hill
+  exponent; both are taken as written.
+- **Parent drug only.** The two equipotent diastereomers KT-5481 and KT-5482 are
+  measured separately in the paper and are not part of these IRAK4 models.
+- **Flow cytometry assay.** These fits use the flow cytometry IRAK4
+  measurement. The paper also reports a more sensitive mass-spectrometry assay
+  (deeper reductions, up to 98%); that is a different endpoint and is not
+  packaged here.
+```

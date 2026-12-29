@@ -1,0 +1,14 @@
+names:
+- lv_synovial
+type: log-transformed-pk
+role: Volume of the `synovial` compartment (volume). The bare form `v_synovial` is
+  used inside `model()`, `Csynovial <- synovial / v_synovial`.
+source_aliases:
+- alias: V2
+  note: '`V2` -- Liu 2026 Table II (''theta V2, L'' = 0.02, fixed).'
+  from: bullet
+example_models: Liu_2026_vancomycin.R
+notes: Member of the `lv_<compartment>` family (`lv_elf`, `lv_vitreous`). Ratified
+  2026-12-23 with the Liu 2026 extraction.
+gloss: canonical log-transformed synovial-fluid volume
+section: Paper-named mechanistic parameters

@@ -1,0 +1,16 @@
+names:
+- STUDY_VUMC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the Vanderbilt University Medical Center (VUMC) prospective
+  cohort of extremely preterm neonates given a single 0.2 mg/kg indomethacin prophylactic
+  dose at 12 h of life (April 2021 to March 2023); 0 = record from the Children's
+  Mercy Hospital (CMH) indomethacin cohort. Subject-level (time-fixed).
+reference_category: 0 (CMH).
+example_models: Yeung_2025_indomethacin_ivh.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. The site contrast
+  is confounded with the dosing regimen (single 0.2 mg/kg vs 0.1 mg/kg q24h x3).
+gloss: canonical for the Vanderbilt University Medical Center indomethacin cohort
+  indicator
+section: Formulation / assay / study

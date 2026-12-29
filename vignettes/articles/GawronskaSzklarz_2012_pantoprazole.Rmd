@@ -1,0 +1,376 @@
+---
+title: "Pantoprazole (Gawronska-Szklarz 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pantoprazole (Gawronska-Szklarz 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+ui <- rxode2::rxode(nlmixr2lib::readModelDb("GawronskaSzklarz_2012_pantoprazole"))
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Description: ", ui$description, "\n", sep = "")
+```
+
+* Article: <https://doi.org/10.1007/s00228-012-1252-3> (open access, PMC3419350)
+
+The article announces no supplementary material, and no erratum or
+corrigendum was found (checked 2026-12-24).
+
+# Population
+
+Gawronska-Szklarz 2012 genotyped 120 healthy, unrelated Caucasian volunteers
+of Polish nationality for the CYP2C19 *2 (rs4244285) and *17 (rs12248560)
+alleles, then gave a single 40 mg oral dose of pantoprazole to 32 of them,
+selected by genotype: six each of *1/*1, *1/*2, *1/*17, *2/*17 and *17/*17,
+and the only two *2/*2 subjects found (Methods, Subjects; Table 1). Fifteen of
+the 32 were female (three per group, except the two *2/*2 subjects, both
+male). Mean age per group was 22-24 years (range 20-26) and mean weight 66-88
+kg (range 52-96). Plasma pantoprazole was measured by HPLC-UV with a lower
+limit of quantification of 0.025 mg/L.
+
+The population model was fit in NONMEM V with the first-order (FO) method.
+Age, sex and body weight were screened and not retained.
+
+```{r population, echo = FALSE}
+pop <- ui$population
+tibble::tibble(
+  Field = names(pop),
+  Value = vapply(pop, function(x) paste(names(x), x, sep = if (is.null(names(x))) "" else " = ", collapse = "; "), character(1))
+) |>
+  knitr::kable(caption = "Population metadata carried in the model file.")
+```
+
+# Source trace
+
+Every value is from the final model (Table 4) unless noted.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Two-compartment model, first-order absorption, lag time (ADVAN4 TRANS4) | n/a | Methods 'Population pharmacokinetic modeling'; Results paragraph after Table 2 |
+| Exponential IIV, `P = TVP * exp(eta)` | n/a | Methods, first equation |
+| Combined residual error, `Cobs = Cpred (1 + eps1) + eps2` | n/a | Methods, second equation |
+| Genotype model `TVCL/F = theta1 * theta2^G1 * ... * theta6^G5` | n/a | Methods, third equation |
+| Final model keeps G1 (*1/*2), G4 (*2/*2), G5 (*17/*17); drops G2 (*1/*17), G3 (*2/*17) | n/a | Results; Table 3 |
+| `lcl` | 12.5 L/h | Table 4 'CL/F' |
+| `lvc` | 8.66 L | Table 4 'Vc/F' |
+| `lka` | 1.09 1/h | Table 4 'ka' |
+| `ltlag` | 1.45 h | Table 4 'tlag' |
+| `lq` | 3.34 L/h | Table 4 'Q/F' |
+| `lvp` | 18.3 L | Table 4 'Vp/F' |
+| `e_cyp2c19_im_cl` | 0.64 | Results: *1/*2 CL/F = 8 L/h; 8 / 12.5 |
+| `e_cyp2c19_pm_cl` | 0.2944 | Results and Abstract: *2/*2 CL/F = 3.68 L/h; 3.68 / 12.5 |
+| `e_cyp2c19_um_cl` | 2.4904 | Results and Abstract: *17/*17 CL/F = 31.13 L/h; 31.13 / 12.5 |
+| `etalcl` | 0.12135 | Table 4 'etaCL/F' 35.92 %CV, `log(1 + CV^2)` |
+| `etalvc` | 0.81537 | Table 4 'etaV/F' 112.25 %CV, `log(1 + CV^2)` |
+| `etalka` | 0.0036295 | Table 4 'etaka' 6.03 %CV, `log(1 + CV^2)` |
+| `etaltlag` | 0.00036857 | Table 4 'etatlag' 1.92 %CV, `log(1 + CV^2)` |
+| `propSd` | 0.4013 | Table 4 'sigma1' 40.13 %CV |
+| `addSd` | 0.07 mg/L | Table 4 'sigma2' 0.07 mg/L |
+
+# Virtual cohort
+
+One arm per genotype studied, 100 subjects each, a single 40 mg oral dose
+into `depot`. The three genotype indicators follow the final model: `*1/*1`,
+`*1/*17` and `*2/*17` are all coded 0. The sampling times are not reported;
+the grid below follows the time points visible in Figure 1, to 24 h.
+
+```{r cohort}
+genotypes <- tibble::tribble(
+  ~genotype, ~CYP2C19_IM, ~CYP2C19_PM, ~CYP2C19_UM,
+  "*1/*1",   0L, 0L, 0L,
+  "*1/*2",   1L, 0L, 0L,
+  "*1/*17",  0L, 0L, 0L,
+  "*2/*2",   0L, 1L, 0L,
+  "*2/*17",  0L, 0L, 0L,
+  "*17/*17", 0L, 0L, 1L
+) |>
+  mutate(genotype = factor(genotype, levels = genotype))
+
+# Escape the star-allele asterisks so markdown tables do not italicise them.
+md_geno <- function(x) gsub("*", "\\*", as.character(x), fixed = TRUE)
+
+n_per_arm <- 100L
+dose_mg <- 40
+obs_times <- c(0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 10, 12, 24)
+
+subjects <- genotypes |>
+  tidyr::crossing(rep = seq_len(n_per_arm)) |>
+  mutate(id = row_number()) |>
+  select(-rep)
+
+make_events <- function(subj, times) {
+  bind_rows(
+    subj |> mutate(time = 0, amt = dose_mg, evid = 1L, cmt = "depot"),
+    subj |> tidyr::crossing(time = times) |>
+      mutate(amt = NA_real_, evid = 0L, cmt = "central")
+  ) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- make_events(subjects, obs_times)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- nlmixr2lib::readModelDb("GawronskaSzklarz_2012_pantoprazole")
+rxode2::rxSetSeed(20120912)
+sim <- rxode2::rxSolve(mod, events, keep = "genotype", returnType = "data.frame")
+
+# Typical-value profiles on a fine grid, one subject per genotype.
+typ_subj <- genotypes |> mutate(id = row_number())
+typ_events <- make_events(typ_subj, seq(0, 24, by = 0.05))
+mod_typ <- rxode2::zeroRe(mod)
+typ <- rxode2::rxSolve(mod_typ, typ_events, keep = "genotype", returnType = "data.frame")
+```
+
+## Figure 1: mean concentration-time profiles by genotype
+
+```{r fig1, fig.cap = "Replicates Figure 1 of Gawronska-Szklarz 2012 (mean profiles by CYP2C19 genotype after 40 mg orally). Lines: typical-value predictions; points: median of 100 simulated subjects per genotype at the assumed sampling times. Log scale, 0.1-10 mg/L as in the source figure."}
+sim_med <- sim |>
+  group_by(genotype, time) |>
+  summarise(Cc = median(Cc), .groups = "drop")
+
+ggplot() +
+  geom_line(data = typ |> filter(Cc > 0.1), aes(time, Cc, colour = genotype)) +
+  geom_point(data = sim_med |> filter(Cc > 0.1), aes(time, Cc, colour = genotype)) +
+  scale_y_log10(limits = c(0.1, 10)) +
+  scale_x_continuous(breaks = seq(0, 24, by = 2)) +
+  labs(x = "Time (h)", y = "Pantoprazole concentration (mg/L)", colour = "CYP2C19") +
+  theme_bw()
+```
+
+As in the source figure, the *2/*2 profile stands apart with a long terminal
+phase, the *17/*17 profile falls fastest, and the heterozygous *17 carriers
+overlap the wild type (in the model they are identical to it).
+
+## Typical-value check against the published clearances
+
+A single oral dose with linear elimination has `AUC(0-inf) = Dose / (CL/F)`.
+The typical-value solve is integrated to 240 h and compared with
+`40 mg / CL/F`, using the genotype-specific CL/F printed in the Results
+(12.5, 8, 3.68 and 31.13 L/h).
+
+```{r typical-auc}
+long_events <- make_events(typ_subj, c(seq(0, 24, by = 0.01), seq(24.05, 240, by = 0.05)))
+typ_long <- rxode2::rxSolve(mod_typ, long_events, keep = "genotype", returnType = "data.frame")
+
+published_cl <- c(
+  "*1/*1" = 12.5, "*1/*2" = 8, "*1/*17" = 12.5,
+  "*2/*2" = 3.68, "*2/*17" = 12.5, "*17/*17" = 31.13
+)
+
+typ_auc <- typ_long |>
+  group_by(genotype) |>
+  arrange(time, .by_group = TRUE) |>
+  summarise(
+    auc_sim = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  mutate(
+    cl_published = published_cl[as.character(genotype)],
+    auc_expected = dose_mg / cl_published,
+    pct_diff = 100 * (auc_sim / auc_expected - 1)
+  )
+
+typ_auc |>
+  mutate(genotype = md_geno(genotype)) |>
+  dplyr::rename(
+    Genotype = genotype,
+    "Published CL/F (L/h)" = cl_published,
+    "Dose / CL/F (mg*h/L)" = auc_expected,
+    "Typical AUC0-240 (mg*h/L)" = auc_sim,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical-value AUC against Dose / CL/F per genotype.")
+
+# Same parameters on both sides, so the difference is integration error
+# plus the tail beyond 240 h; a mis-transcribed genotype factor moves it
+# by tens of percent.
+stopifnot(all(abs(typ_auc$pct_diff) < 0.5))
+```
+
+# PKNCA validation
+
+The paper's AUC is the linear trapezoidal AUC to the last observed
+concentration, so simulated concentrations below the 0.025 mg/L
+quantification limit are set to zero and trailing ones dropped before NCA.
+Individual predictions (`Cc`, without residual error) are used.
+
+```{r pknca}
+conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  mutate(Cc = if_else(Cc < 0.025, 0, Cc)) |>
+  select(id, time, Cc, genotype)
+
+dose_df <- events |>
+  filter(evid == 1L) |>
+  select(id, time, amt, genotype)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | genotype + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | genotype + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = TRUE,
+  cl.obs = TRUE, mrt.obs = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(
+  conc_obj, dose_obj,
+  intervals = intervals,
+  options = list(
+    auc.method = "linear",
+    conc.blq = list(first = "keep", middle = "drop", last = "drop")
+  )
+)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison with Table 2
+
+Table 2 reports arithmetic means of individual NCA estimates; the simulated
+values below are medians across 100 virtual subjects per genotype.
+
+```{r nca-compare}
+reference <- tibble::tribble(
+  ~genotype, ~cmax, ~tmax, ~auclast, ~half.life, ~cl.obs, ~mrt.obs,
+  "*1/*1",   1.61, 2.42,  3.00, 1.27, 15.22, 3.39,
+  "*1/*2",   2.13, 3.00,  4.38, 1.69,  9.55, 4.03,
+  "*1/*17",  1.30, 2.83,  2.13, 1.01, 19.71, 3.53,
+  "*2/*2",   1.91, 3.25, 15.18, 7.27,  2.64, 8.78,
+  "*2/*17",  1.86, 2.75,  3.56, 1.53, 11.55, 3.78,
+  "*17/*17", 1.30, 1.96,  1.87, 0.99, 24.41, 2.55
+) |>
+  mutate(genotype = factor(genotype, levels = levels(genotypes$genotype)))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "genotype",
+  units = c(cmax = "mg/L", tmax = "h", auclast = "mg*h/L", half.life = "h",
+            cl.obs = "L/h", mrt.obs = "h"),
+  tolerance_pct = 20
+)
+cmp |>
+  mutate(genotype = md_geno(genotype)) |>
+  dplyr::rename(Genotype = genotype) |>
+  knitr::kable(caption = "Simulated (median) versus Table 2 (mean) NCA by CYP2C19 genotype. * marks a difference above 20%.")
+```
+
+The model's typical distribution (alpha) and terminal (beta) half-lives
+follow from the micro-constants of the two-compartment model:
+
+```{r terminal-half-life}
+th <- c(cl = 12.5, vc = 8.66, q = 3.34, vp = 18.3)
+typ_thalf <- tibble::tibble(genotype = names(published_cl), cl = unname(published_cl)) |>
+  mutate(
+    kel = cl / th[["vc"]], k12 = th[["q"]] / th[["vc"]], k21 = th[["q"]] / th[["vp"]],
+    beta = ((kel + k12 + k21) - sqrt((kel + k12 + k21)^2 - 4 * kel * k21)) / 2,
+    alpha = kel * k21 / beta,
+    "Alpha t1/2 (h)" = log(2) / alpha,
+    "Terminal t1/2 (h)" = log(2) / beta,
+    genotype = md_geno(genotype)
+  ) |>
+  select(Genotype = genotype, "CL/F (L/h)" = cl, "Alpha t1/2 (h)", "Terminal t1/2 (h)")
+knitr::kable(typ_thalf, digits = 2, caption = "Typical-value distribution and terminal half-lives by genotype.")
+```
+
+```{r nca-gate}
+nca_long <- as.data.frame(nca_res$result)
+sim_cl <- nca_long |>
+  filter(PPTESTCD == "cl.obs") |>
+  group_by(genotype) |>
+  summarise(cl_median = median(PPORRES), .groups = "drop") |>
+  mutate(
+    cl_published = published_cl[as.character(genotype)],
+    pct_diff = 100 * (cl_median / cl_published - 1)
+  )
+sim_cl |>
+  mutate(genotype = md_geno(genotype)) |>
+  dplyr::rename(
+    Genotype = genotype, "Median simulated CL/F (L/h)" = cl_median,
+    "Published CL/F (L/h)" = cl_published, "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 2, caption = "Median simulated CL/F (Dose / AUCinf) against the published typical CL/F per genotype.")
+
+stopifnot(
+  # The median of a log-normal CL is its typical value; with 100 subjects
+  # per arm the sampling error of the median is about 5%, and a wrong
+  # genotype factor moves it by 35% or more.
+  all(abs(sim_cl$pct_diff) < 15)
+)
+```
+
+`Dose / AUCinf` recovers the published genotype-specific clearances, so the
+covariate model is encoded as printed. The rows that do not match Table 2
+are discussed below; none was tuned.
+
+# Assumptions and deviations
+
+- **Genotype factors are derived, not printed.** Table 4 reports only the
+  reference CL/F (12.5 L/h). The Results and Abstract print the typical CL/F
+  for *1/*2 (8 L/h), *2/*2 (3.68 L/h) and *17/*17 (31.13 L/h); the
+  multiplicative factors are those values divided by 12.5. The *1/*2 value is
+  printed to one significant figure, so its factor (0.64) carries that
+  rounding.
+- **Which genotypes are the reference.** Backward elimination removed the
+  *1/*17 and *2/*17 covariates (Results; Table 3), so both share the *1/*1
+  typical CL/F. The model therefore uses `CYP2C19_IM` for *1/*2 only and
+  `CYP2C19_UM` for *17/*17 only. CPIC would class *2/*17 as an intermediate
+  and *1/*17 as a rapid metabolizer; code both as 0 for this model.
+- **IIV scale.** Table 4 gives IIV as %CV. The variances use
+  `omega^2 = log(1 + CV^2)`. The paper's two statements about how much CL/F
+  variability genotype explains (92.95% to 35.92% CV; "57%" in the
+  Discussion) do not settle the convention: neither the SD-scale nor the
+  log-normal variance reduction equals 57%.
+- **'etaV/F' is the central volume.** Table 4 labels the second random effect
+  'etaV/F'; the Results state that random effects were on CL/F, Vc/F, ka and
+  tlag, so it is placed on Vc/F.
+- **Residual error.** sigma1 is given as %CV and sigma2 in mg/L; they are
+  used as the proportional and additive standard deviations.
+- **Sampling design and formulation.** Neither the sampling times nor the
+  pantoprazole formulation are reported. The simulation uses the time points
+  visible in Figure 1, which affects the simulated `tmax` and `Cmax`.
+- **Differences from Table 2.** None of these was tuned.
+  - *AUC and CL/F.* The population CL/F differs from the NCA CL/F of
+    several groups: 3.68 versus 2.64 L/h for the two *2/*2 subjects, and
+    31.13 versus 24.4 L/h for *17/*17. The simulated AUC of these groups
+    is therefore about a third lower than Table 2. With two *2/*2 subjects
+    and the FO method, the population estimate is not expected to reproduce
+    their individual NCA. The *1/*17 group (NCA CL/F 19.7 L/h) is simulated
+    at the pooled 12.5 L/h reference, because the final model has no *1/*17
+    term, so its simulated AUC is above the observed mean.
+  - *Cmax.* Simulated medians are 21-47% below the Table 2 means for four
+    of the six groups, the largest gap being *17/*17, where the model's high
+    clearance flattens the peak. The difference is in the typical
+    absorption and central-volume estimates together with the assumed
+    sampling grid; the population model was fitted with the FO method,
+    which does not guarantee that typical-value predictions match the
+    observed means.
+  - *tmax.* The simulated tmax can only take grid values (assumed, every
+    0.5 h around the peak), so the median lands on 2 or 2.5 h.
+  - *Half-life and MRT.* The model has a fast distribution phase
+    (alpha half-life 0.2-0.8 h) and a slow terminal phase (4.2-8.1 h;
+    table above). In the simulation the terminal phase stays above the
+    0.025 mg/L quantification limit long enough for PKNCA to fit it, so
+    the simulated half-life is about 2.5-3.5 times Table 2 for *1/*1, *1/*2,
+    *1/*17 and *2/*17, while *2/*2 and *17/*17 come within about 20%; the
+    simulated MRT is 10-45% longer than Table 2 in every group. The Table 2 half-lives outside *2/*2 (0.99-1.69 h)
+    lie between the model's two phases, which suggests the study's NCA
+    fitted a post-peak window where both phases contribute.

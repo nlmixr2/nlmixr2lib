@@ -1,0 +1,25 @@
+names:
+- TRIG
+type: continuous
+scope: general
+units: (model-specific)
+description: 'Serum triglyceride concentration (baseline or time-varying). Units:
+  mmol/L or mg/dL -- document the unit used in each model via `covariateData[[TRIG]]$units`
+  (1 mmol/L ~= 88.5 mg/dL for triglyceride).'
+example_models:
+- Archary_2019_lamivudine.R
+- Cazaubon_2019_mitotane.R
+- Friedrich_2014_evacetrapib_ldl.R
+notes: 'Reference: used with linear-deviation form `(1 + theta * (TRIG - ref))` or
+  power scaling `(TRIG / ref)^exponent`. Reference value observed: 5.3 mmol/L (Archary
+  2019 lamivudine equation centring -- the equation centring in the source is reported
+  as the cohort average; cohort median in Archary 2019 Table 1 is 2.2-2.3 mmol/L,
+  see model-file Errata). Cardiometabolic lipid-panel covariate. In Archary 2019 the
+  inverse triglyceride--Vc relationship is interpreted as a nutritional-status / hydrophilic-drug-distribution
+  surrogate: triglycerides rise during nutritional rehabilitation, and lamivudine
+  (a hydrophilic drug) shows decreasing apparent volume as nutritional status improves.
+  The linear-deviation form preserves the source''s published parameterization; per-model
+  `covariateData[[TRIG]]$units` is load-bearing because the centring reference and
+  slope are unit-specific.'
+gloss: canonical for serum triglyceride concentration
+section: Cardiometabolic / target biomarkers

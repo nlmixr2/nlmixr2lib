@@ -1,0 +1,22 @@
+names:
+- STUDY_PARKER1999
+type: binary
+scope: specific
+units: (binary)
+description: 1 = simulate the Parker et al. (1999) radiolabeled ET-1 bolus clearance
+  study (5 healthy subjects, 5-min venous infusion of tracer radiolabeled ET-1) in
+  the Hallow 2024 endothelin-1 QSP model; 0 = Hunter et al. (2017) Big ET-1 infusion
+  reference study (the default). Subject-level (time-fixed). Mutually exclusive with
+  `STUDY_KAASJAGER1997`.
+reference_category: 0 (Hunter 2017, `[ECE] = 98 nmol/L`).
+source_aliases:
+- alias: Parker
+  note: '`Parker` -- Hallow 2024 Table 1 row `[ECE]` (`Parker: 162.6 (2.5%) nmol/L`).'
+  from: bullet
+example_models: Hallow_2024_endothelin1_qsp.R
+notes: Auto-approved member of the `STUDY_<id>` family. Hallow 2024 Section 3.1 notes
+  that simultaneously fitting all three calibration studies required allowing `[ECE]`
+  to vary by study while sharing all other structural parameters. Sibling of `STUDY_KAASJAGER1997`
+  in the same paper.
+gloss: canonical for the Parker 1999 radiolabeled ET-1 bolus study indicator
+section: In-vitro signaling-network perturbation inputs

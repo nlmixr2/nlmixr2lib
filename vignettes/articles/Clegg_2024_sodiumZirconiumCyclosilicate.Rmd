@@ -109,10 +109,10 @@ collects them.
 | `lr_on` (r_on) | log(1503.36) 1/(mM h) | Figure S2c small-intestine k_on 69.6 /(M s), x 3.6 for units, x 6 in vivo (Methods; Figure 2) |
 | `lr_off` (r_off) | log(7704) 1/h | Figure S2c small-intestine k_off 2.14 /s |
 | `mw_szc` | 410 g/mol | Figure S2 legend ("ZS-9 molecular weight of 410 g/mol") |
-| `f_vb` | 0.048 L/kg | Table S1 (20% of ECF, 40% of TBW, 60% of weight); Figure 1 |
+| `fvol_blood` | 0.048 L/kg | Table S1 (20% of ECF, 40% of TBW, 60% of weight); Figure 1 |
 | `f_ve` | 0.110769 L/kg | Table S1 (8/13 of TIF, 75% of ECF) |
 | `f_vi` | 0.36 L/kg | Table S1 (60% of TBW); Figure 1 |
-| `vgi` | 3 L | Table S1; Figure 1; Methods |
+| `v_gut` | 3 L | Table S1; Figure 1; Methods |
 | `k_intake` | 100 mmol/day | Methods, Information sources |
 | `lr_d` (r_D) | log(1.05) 1/h | Figure 5 flow chart |
 | `k_dialysate` | 2 mmol/L | Results; Figure 5 flow chart |
@@ -132,8 +132,8 @@ amount and every term below is in mmol/h, except `gi_szc`, which is in g/h.
 |---|---|
 | `r_gb * gi_k`, `r_bg * blood_k`, `r_eb * tissue_ecf_k`, `r_be * blood_k`, ... | 1/h x mmol = mmol/h |
 | `r_f * m(t) * blood_k`, with `r_f = r_renal * eGFR / 60` | 1/h x (mL/min/1.73 m^2 / mL/min/1.73 m^2) x mmol = mmol/h |
-| `bind = (r_on * k_gi * szc_gi - r_off * kszc_gi) * vgi` | (1/(mM h) x mM x mM - 1/h x mM) x L = mmol/h |
-| `szc_gi = gi_szc / mw_szc * 1000 / vgi` | g / (g/mol) x (mmol/mol) / L = mM |
+| `bind = (r_on * k_gi * szc_gi - r_off * kszc_gi) * v_gut` | (1/(mM h) x mM x mM - 1/h x mM) x L = mmol/h |
+| `szc_gi = gi_szc / mw_szc * 1000 / v_gut` | g / (g/mol) x (mmol/mol) / L = mM |
 | `bind * mw_szc / 1000` in `d/dt(gi_szc)` | mmol/h x g/mol / (mmol/mol) = g/h |
 | `RRT_HEMODIAL_ACTIVE * r_d * (k_b - k_dialysate) * vb` | 1/h x mM x L = mmol/h |
 
@@ -221,7 +221,7 @@ p <- with(th, list(
   r_gb = exp(lr_gb), r_bg = exp(lr_bg), r_eb = exp(lr_eb),
   r_ei = exp(lr_ei), r_ie = exp(lr_ie), r_cl_k = exp(lr_cl_k),
   r_f = exp(lr_renal) * typ_egfr / 60, r_be_eb = r_be_eb,
-  vb = f_vb * typ_wt, ve = f_ve * typ_wt, vi = f_vi * typ_wt,
+  vb = fvol_blood * typ_wt, ve = f_ve * typ_wt, vi = f_vi * typ_wt,
   r_in = k_intake / 24
 ))
 bal <- with(p, {

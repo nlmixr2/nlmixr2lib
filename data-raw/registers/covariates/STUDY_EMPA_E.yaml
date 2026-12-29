@@ -1,0 +1,22 @@
+names:
+- STUDY_EMPA_E
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient enrolled in study E of the pooled empagliflozin analyses
+  of Riggs 2013 / Riggs 2014 (NCT00749190; phase IIb, randomised, double-blind, parallel-group,
+  12 weeks, 1 / 5 / 10 / 25 / 50 mg once daily, placebo or open-label sitagliptin,
+  on background metformin, multinational, n = 424 after excluding the open-label sitagliptin
+  arm); 0 = otherwise. Subject-level (time-fixed).
+reference_category: 0. One of the mutually exclusive five-member set `STUDY_EMPA_A`..
+  `STUDY_EMPA_E`.
+example_models: Riggs_2014_empagliflozin.R
+notes: 'Follows the auto-approved `STUDY_<id>` canonical family. Study E contributed
+  no urinary-glucose-excretion observations, so the UGE parameters fall back to the
+  study A reference. Its roughly two-fold higher AUC50 is the single largest inter-study
+  difference in the Riggs 2014 model and drives the paper''s sensitivity analysis:
+  the same 10 and 25 mg doses give 80 / 90 pct of maximal response on the pooled A
+  + B + D estimate but only 65 / 82 pct on the study E estimate. See [[STUDY_EMPA_A]]
+  for the naming rationale.'
+gloss: canonical for Riggs empagliflozin study E cohort indicator
+section: Molecule-level physicochemical / developability attributes

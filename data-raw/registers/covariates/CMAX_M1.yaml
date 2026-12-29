@@ -1,0 +1,26 @@
+names:
+- CMAX_M1
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Empirical-Bayes maximum plasma concentration (Cmax) reached during the
+  first month (or the first cycle) of dosing for the modelled drug, used as a per-subject
+  early-exposure covariate in PD / safety models that condition later-time outcomes
+  on early exposure. Continuous, time-invariant per subject (set once from the month-1
+  / cycle-1 PK simulation). Units: document per-model via `covariateData[[CMAX_M1]]$units`
+  if a different concentration unit is reported.'
+source_aliases:
+- alias: CMAXM1
+  note: '`CMAXM1` -- used in `Girard_2012_pimasertib.R`.'
+  from: bullet
+example_models: Girard_2012_pimasertib.R
+notes: 'Reference: used as an additive logit shift `(CMAX_M1 - CMAX_M1_REF) * theta`
+  (Girard 2012) or as a power scaling depending on the source. Reference value observed:
+  0 ng/mL (Girard 2012 sets `MED17 = 0` as the centering reference). Specific scope
+  because the value depends on the upstream drug-specific population-PK model used
+  to derive the empirical-Bayes Cmax. Sibling of the existing `CAV` (average dosing-interval
+  concentration); both are derived exposure metrics fed into downstream PD / safety
+  models. Document the upstream PK model in `covariateData[[CMAX_M1]]$notes` for any
+  future user.'
+gloss: canonical for maximum drug plasma concentration during month 1
+section: Drug exposure metrics

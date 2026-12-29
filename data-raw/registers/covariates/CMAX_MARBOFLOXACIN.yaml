@@ -1,0 +1,29 @@
+names:
+- CMAX_MARBOFLOXACIN
+type: continuous
+scope: specific
+units: ug/mL
+description: 'Marbofloxacin peak concentration (Cmax) in the central compartment of
+  an in-vitro dynamic (dilution) model after a single dose, held over the following
+  24 h window and used as the numerator of the Cmax/MIC index that drives an inhibitory
+  sigmoid Emax PK/PD-integration model. In Sun 2015''s one-compartment apparatus the
+  dose goes straight into the central compartment, so Cmax is the starting concentration.
+  Units: equivalently `mg/L`. Document per-model via `covariateData[[CMAX_MARBOFLOXACIN]]$units`
+  if a different concentration unit is reported.'
+source_aliases:
+- alias: Cmax
+  note: '`Cmax` -- numerator of the PK/PD index `Cmax/MIC` printed in Sun 2015 (Pharmacokinetics
+    and PK/PD analysis), Table 1 and Figure 3 (x axis `Cmax/MIC`).'
+  from: bullet
+example_models: Sun_2015_marbofloxacin_cmaxmic.R
+notes: 'Reference: set to 0 for the drug-free growth control so the sigmoid term vanishes
+  and the predicted 24 h change in log10 CFU/mL reduces to `e0`. Specific scope --
+  marbofloxacin-specific. Member of the `CMAX_<DRUG>` family (`CMAX_APTM`, `CMAX_AMIKACIN`,
+  `CMAX_DOXYCYCLINE`); INN spelled out as in its AUC twin `AUC_MARBOFLOXACIN`. Absolute
+  form plus a model `mic` parameter because the source reports the challenge-strain
+  MIC (0.015 mg/L), per the `AUCMIC_TYLO` rule. In Sun 2015 the arm at Cmax/MIC =
+  1 has AUC24h/MIC = 13.8, so in that apparatus AUC24h is about 13.8 h times this
+  peak.'
+gloss: canonical for marbofloxacin peak concentration, as the numerator of the Cmax/MIC
+  index
+section: Drug exposure metrics

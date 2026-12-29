@@ -1,0 +1,14 @@
+names:
+- gsd_bii
+type: paper-named-param
+role: The scaling standard deviation g() of a bounded-integer (BI) score in a joint
+  model where the score is simulated as an ordinal endpoint from `pnorm((cut - f)
+  / g)` rather than as a latent observation with additive error, so there is no residual-error
+  endpoint to attach `addSd_<score>probit` to. Linear scale as printed; log-normal
+  IIV enters as `gsd_<score> * exp(etagsd_<score>)`.
+example_models: Lyauk_2021_degarelix_joint_bi.R
+notes: In a single-scale BI model the same quantity is the residual SD of the latent
+  observation and is named `addSd_<score>probit` (e.g. `Lyauk_2021_degarelix_bii_bi.R`).
+  Extend as `gsd_<score>` for other scores.
+gloss: canonical BI scaling SD of a score that enters only through ordinal probabilities
+section: Paper-named mechanistic parameters

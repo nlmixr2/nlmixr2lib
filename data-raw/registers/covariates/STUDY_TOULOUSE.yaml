@@ -1,0 +1,27 @@
+names:
+- STUDY_TOULOUSE
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary indicator: 1 = patient enrolled at the Institut Claudius-Regaud
+  (Toulouse, n=37), 0 = Hopital Cochin (Paris, n=55). Captures a between-centre analytical
+  bias acknowledged by the authors rather than a clinical PD covariate.'
+reference_category: 0 (Paris cohort)
+source_aliases:
+- alias: CEN
+  note: '`CEN` -- source spelling in `Puisset_2007_docetaxel.R`; no value transformation.'
+  from: bullet
+example_models: Puisset_2007_docetaxel.R
+notes: 'Multiplicative effect on the drug-effect slope: slope = ... * e_study_toulouse_slope^STUDY_TOULOUSE
+  with e_study_toulouse_slope = 1.82 (Puisset 2007 Table 3 final model). Patients
+  enrolled in Toulouse have an 82% higher Slope than the Paris cohort, attributed
+  by the authors (Discussion, page 293) to an HPLC-assay underestimation of plasma
+  docetaxel in Toulouse and a coarser PK sampling schedule (4 sampling times vs 3)
+  that biased the Bayesian individual CL estimates upward. A simultaneous +70% CEN
+  effect appears on docetaxel CL in the same paper (Results: CL = 31.3 * (AAG/1.29)^(-0.412)
+  * 1.7^CEN, page 293). Source NM-TRAN column `CEN` (Methods, page 291: ''CEN = 0
+  or = 1 if data corresponded to Paris or Toulouse, respectively''). For typical-value
+  simulation, leave STUDY_TOULOUSE = 0 (Paris reference) since the effect is a study-level
+  artefact, not a generalisable PD covariate.'
+gloss: 'canonical for binary indicator: 1 = patient enrolled at the Institut Claudius-Regaud'
+section: Formulation / assay / study

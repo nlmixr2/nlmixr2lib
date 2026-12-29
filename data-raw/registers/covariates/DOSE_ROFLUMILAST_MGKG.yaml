@@ -1,0 +1,17 @@
+names:
+- DOSE_ROFLUMILAST_MGKG
+type: continuous
+scope: specific
+units: mg/kg/day
+description: The once-daily oral roflumilast dose received by the animal's treatment
+  group, normalised to body weight. Per-subject (per-group) covariate. 0 for animals
+  that did not receive roflumilast.
+example_models: Plock_2017_TAK648_mouse.R
+notes: 'Reference: none (continuous; 0 = no roflumilast). Well-formed member of the
+  auto-approved `DOSE_<DRUG>_<UNITS>` family. Roflumilast dosing produces exposure
+  to both roflumilast and its active metabolite roflumilast N-oxide; in the founding
+  model each analyte''s AUC is the dose divided by that analyte''s apparent clearance
+  after roflumilast dosing. Distinct from `CONMED_ROFLUMILAST_DOSE`, the human ug/day
+  total-daily-dose column of a COPD meta-analysis.'
+gloss: canonical for the once-daily roflumilast dose of the treatment group, in mg/kg/day
+section: Inflammation markers

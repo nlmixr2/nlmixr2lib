@@ -1,0 +1,6 @@
+names:
+- urine_vol
+role: Urine volume PD output.
+example_models: Heuberger_2018_salbutamol.R
+gloss: canonical urine-volume PD output
+section: PD output and regulatory states

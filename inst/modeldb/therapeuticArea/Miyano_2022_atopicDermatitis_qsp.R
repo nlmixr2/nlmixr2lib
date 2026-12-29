@@ -46,6 +46,19 @@ Miyano_2022_atopicDermatitis_qsp <- function() {
     "tslp",
     "ox40l"
   )
+  paper_specific_parameters <- c(
+    "lb1",
+    "ld3",
+    "lk15",
+    "lk17",
+    "lk19",
+    "lk25",
+    "lk26",
+    "lk3",
+    "lk7",
+    "lk8",
+    "lk9"
+  )
 
   units <- list(
     time = "week",
@@ -172,7 +185,7 @@ Miyano_2022_atopicDermatitis_qsp <- function() {
     ld8 <- -1.599  ; label("Log pathogen self-loss rate = pathogen production rate k4; elim-rate (1/week)")  # mu.csv row 19 (Table S5)
 
     # === Th cell subsets (dc2..dc5/dt) -- Eq. from AD_QSP_model.py L161-164 ===
-    lk5  <- 2.95   ; label("Log rate constant for pathogen-driven Th1 differentiation; log 1/week/pathogen (1/week)")   # mu.csv row 20
+    lk_pathogen_th1_differentiation  <- 2.95   ; label("Log rate constant for pathogen-driven Th1 differentiation; log 1/week/pathogen (1/week)")   # mu.csv row 20
     lk9  <- -3.32  ; label("Log strength of IFN-gamma promotion of Th1 differentiation; log 1/cytokine (unitless)")       # mu.csv row 21
     ld9  <- -0.5482; label("Log Th-cell elimination rate; shared across Th1/Th2/Th17/Th22 (1/week)")  # mu.csv row 22 (Table S5)
     lb9  <- -2.66  ; label("Log strength of OX40L inhibition of Th cell elimination; log 1/OX40L (unitless)")             # mu.csv row 23
@@ -249,7 +262,7 @@ Miyano_2022_atopicDermatitis_qsp <- function() {
     etalb8 ~ 0.002304  ; # sigma.csv row 18 (0.048)
     etald8 ~ 0.001274  ; # sigma.csv row 19 (0.0357)
     # Th cells
-    etalk5 ~ 0.001436  ; # sigma.csv row 20 (0.0379)
+    etalk_pathogen_th1_differentiation ~ 0.001436  ; # sigma.csv row 20 (0.0379)
     etalk9 ~ 0.988036  ; # sigma.csv row 21 (0.994)
     etald9 ~ 0.007797  ; # sigma.csv row 22 (0.0883)
     etalb9 ~ 0.090000  ; # sigma.csv row 23 (0.3)
@@ -329,7 +342,7 @@ Miyano_2022_atopicDermatitis_qsp <- function() {
     b7 <- exp(lb7 + etalb7)
     b8 <- exp(lb8 + etalb8)
     d8 <- exp(ld8 + etald8)
-    k5 <- exp(lk5 + etalk5)
+    k_pathogen_th1_differentiation <- exp(lk_pathogen_th1_differentiation + etalk_pathogen_th1_differentiation)
     k9 <- exp(lk9 + etalk9)
     d9 <- exp(ld9 + etald9)
     b9 <- exp(lb9 + etalb9)
@@ -416,7 +429,7 @@ Miyano_2022_atopicDermatitis_qsp <- function() {
     # Th cells: shared denominator (4 + k9*IFNg + k10*IL4) captures competitive
     # T-cell differentiation from a common naive-cell pool; d9 is shared
     # elimination modulated by OX40L (b9).
-    d/dt(th1)  <- k5 * pathogens * (1 + k9 * IFNg_eff) /
+    d/dt(th1)  <- k_pathogen_th1_differentiation * pathogens * (1 + k9 * IFNg_eff) /
                   (4 + k9 * IFNg_eff + k10 * IL4_eff) -
                   d9 * th1 / (1 + b9 * OX40_eff)
     d/dt(th2)  <- k6 * pathogens * (1 + k10 * IL4_eff) /

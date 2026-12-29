@@ -1,0 +1,21 @@
+names:
+- prob_immunosuppressant_increase
+role: 'Probability (0..1) that a patient records an increase in the measured blood
+  concentration of a concomitant immunosuppressant (typically a calcineurin inhibitor
+  such as tacrolimus or ciclosporin) as a treatment-emergent adverse event, in a static
+  landmark exposure-safety logistic model. The endpoint is a drug-drug-interaction
+  signal: it flags the modelled drug raising a co-administered immunosuppressant''s
+  exposure.'
+example_models: Sun_2025_maribavir_immunosuppressant_increase.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Registered
+  on first sighting as a well-formed member of the explicitly extensible adverse-event-term
+  family, not as a new modelling concept. The endpoint is an investigator-reported
+  adverse-event term. Unlike the other members of the family this is a PHARMACOKINETIC
+  interaction signal rather than a toxicity: it reports that a concomitant drug''s
+  concentration rose, not that the patient came to harm. Interpret alongside the relevant
+  `CONMED_*` covariates (e.g. `CONMED_CSA`) recording which immunosuppressant was
+  co-administered. A model quantifying the interaction itself should use a mechanistic
+  two-drug PK model rather than this probability output.'
+gloss: canonical raised-immunosuppressant-concentration adverse-event probability
+  output
+section: Paper-specific PD-endpoint output states

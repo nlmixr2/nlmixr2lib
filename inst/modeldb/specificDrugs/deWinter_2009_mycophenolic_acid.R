@@ -15,6 +15,14 @@ deWinter_2009_mycophenolic_acid <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "ldgb",
+    "lk56",
+    "lk57",
+    "lk65",
+    "ltgb"
+  )
+
   compartmentData <- list(
     depot = list(
       analyte = "mycophenolate mofetil (MMF)",

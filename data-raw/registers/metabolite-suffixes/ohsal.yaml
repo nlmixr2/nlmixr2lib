@@ -1,0 +1,37 @@
+names:
+- ohsal
+role: alpha-hydroxysalmeterol, the major metabolite of the long-acting beta-2 agonist
+  salmeterol, formed by extensive CYP3A4-mediated hydroxylation. Because parent salmeterol
+  accounts for less than 5% of the dose excreted in urine, the metabolite is the more
+  abundant urinary analyte and is of direct interest as an ancillary anti-doping marker.
+  MW 431.57 g/mol (salmeterol 415.57 plus one oxygen).
+source_aliases:
+- alias: METAB_PLASMA
+  note: '`alpha-hydroxysalmeterol`, `a-hydroxysalmeterol`, `OH-salmeterol`, `METAB_PLASMA`
+    / `METAB_URINE` (Thoueille 2026 Data S1 `$MODEL` compartment labels) -- all translate
+    to `ohsal`.'
+  from: header
+- alias: METAB_URINE
+  note: '`alpha-hydroxysalmeterol`, `a-hydroxysalmeterol`, `OH-salmeterol`, `METAB_PLASMA`
+    / `METAB_URINE` (Thoueille 2026 Data S1 `$MODEL` compartment labels) -- all translate
+    to `ohsal`.'
+  from: header
+- alias: ohsal
+  note: '`alpha-hydroxysalmeterol`, `a-hydroxysalmeterol`, `OH-salmeterol`, `METAB_PLASMA`
+    / `METAB_URINE` (Thoueille 2026 Data S1 `$MODEL` compartment labels) -- all translate
+    to `ohsal`.'
+  from: header
+example_models: Thoueille_2026_salmeterol.R
+notes: '`ahs` drops the drug and `ohs` drops nothing distinguishing it from a future
+  generic hydroxy suffix, which is why neither was chosen. Deliberately NOT a member
+  of the positional-hydroxy family (`3oh` / `5oh` / `7oh` / `8oh` / `9oh` / `11oh`),
+  because the published name gives the hydroxylation position as a Greek letter (alpha)
+  rather than a locant number, and `alphaoh` would be neither the paper''s spelling
+  nor a member of that numeric family. Distinct from `sulf` (the salbutamol sulphate
+  conjugate of `Heuberger_2018_salbutamol.R`), the sibling beta-2-agonist doping-control
+  model: both are urinary doping-control metabolites of an inhaled beta-2 agonist,
+  but they are different molecules formed by different routes (Phase I hydroxylation
+  versus Phase II sulphation) and each parent has exactly one registered metabolite
+  token.'
+gloss: canonical alpha-hydroxysalmeterol suffix
+section: Metabolite / sibling-drug / payload suffixes

@@ -1,0 +1,33 @@
+names:
+- MIX_INCREASING_CLEARANCE
+type: binary
+scope: general
+units: (binary)
+description: Per-subject latent mixture-model class indicator for a two-class mixture
+  in which one class's clearance (directly, or through a clearance-like transit rate)
+  increases as a function of time on treatment while the other class's stays constant.
+  1 = subject classified to the increasing-clearance subpopulation; 0 = subject classified
+  to the constant-clearance subpopulation. Not a measured clinical covariate -- the
+  class is a posterior assignment from a NONMEM mixture (`MIXNUM`). One assignment
+  per subject, time-fixed.
+reference_category: 0 (constant-clearance subpopulation).
+source_aliases:
+- alias: MIXNUM
+  note: '`MIXNUM` -- mixture subpopulation index in the Dam 2024 NONMEM run (Supplementary
+    2, Eq. 1: `HF_mix1 = 1`, `HF_mix2` a Hill function of time); `MIX_INCREASING_CLEARANCE
+    = as.integer(MIXNUM == 2)`.'
+  from: bullet
+example_models: Dam_2024_pegasparaginase.R
+notes: 'Registered as a new member of the `MIX_*` family on the standing instruction
+  that mixture indicators from unrelated dichotomies register a new canonical name.
+  Spelled out per the 2026-11-25 naming ruling. Distinct from `MIX_FAST_ELIM` (two
+  classes with different but CONSTANT clearances) and from `MIX_TRANSIENT_EXPR` /
+  `MIX_RAMP_REL` (time courses of an input, not of elimination). In Dam 2024 the increasing
+  class is the immunological inactivation phenotype of peg-asparaginase (anti-drug
+  antibodies accelerating elimination): it held 93% of the patients who later inactivated
+  the drug although the fit was not told the clinical outcome. Population probability
+  of `MIX_INCREASING_CLEARANCE = 1` is recorded per model in `covariateData[[MIX_INCREASING_CLEARANCE]]$notes`;
+  in Dam 2024 it is 1 - 0.755 = 0.245.'
+gloss: 'canonical for binary mixture-model class indicator: clearance that rises over
+  time on treatment vs constant clearance'
+section: Occasion / period (IOV)

@@ -1,0 +1,40 @@
+names:
+- tacro1
+- tacro2
+- tacro3
+type: paper-named-param
+role: Acrophase (time units; the time at which harmonic `<n>` peaks) of harmonic `<n>`
+  of a multi-harmonic cosine rhythm, paired with the amplitude `<param>_circ_famp<n>`.
+  Numbered members of the `tacro` family for a rhythm with more than one harmonic.
+  The time origin is the model's time axis unless the model says otherwise; when the
+  rhythm is driven by the wall-clock covariate `TCLOCK`, the acrophases are hours
+  since midnight.
+source_aliases:
+- alias: Tpeak
+  note: '`Tpeak`, `Tpeak2` / `Acrophase1`, `Acrophase2` -- Carreno 2025 Supplementary
+    Equation 1 and Table 2 (5.77 h and 21.7 h).'
+  from: bullet
+- alias: PIK
+  note: '`PIK`, `PIK2`, `PIK3` -- Jolling 2019 Table 2 and Code S2 (0 h fixed, 10.6
+    h and 21.3 h for the 24-, 12- and 6-h harmonics).'
+  from: bullet
+example_models:
+- Carreno_2025_linerixibat.R
+- Jolling_2019_tanimilast_QTcF.R
+- Abdelwahab_2026_bedaquiline_pretomanid_clofazimine.R
+- Vongjarudech_2025_bedaquiline_hr.R
+- vanEsdonk_2020_bim23b065_prl.R
+notes: Carried on the linear scale because the source estimates them untransformed;
+  use `ltacro<n>` if a future paper estimates them on the log scale. An acrophase
+  longer than its harmonic's period, such as Carreno 2025's 21.7 h on a 12-h harmonic,
+  is equivalent to the acrophase modulo the period; keep the printed value so it matches
+  the source table. Extended from `tacro1, tacro2` to a third harmonic with the Abdelwahab
+  2026 QTcF model; a model with more harmonics continues the numbering. Carried on
+  the linear scale because the source estimates them untransformed; use `ltacro<n>`
+  if a future paper estimates them on the log scale. An acrophase longer than its
+  harmonic's period, such as Carreno 2025's 21.7 h on a 12-h harmonic, is equivalent
+  to the acrophase modulo the period; keep the printed value so it matches the source
+  table. The time origin is the model's time axis (for Carreno 2025, time after the
+  first dose), not clock time, unless the model says otherwise.
+gloss: canonical bare acrophases of a multi-harmonic cosine rhythm
+section: Paper-named mechanistic parameters

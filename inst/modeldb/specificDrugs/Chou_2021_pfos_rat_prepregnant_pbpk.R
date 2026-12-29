@@ -43,6 +43,10 @@ Chou_2021_pfos_rat_prepregnant_pbpk <- function() {
     "rest",
     "feces"
   )
+  paper_specific_parameters <- c(
+    "lkefflux",
+    "lkunabs"
+  )
 
   compartmentData <- list(
     stomach = list(analyte = "PFOS", units = "mg", specimen = "administration site", verified = TRUE),
@@ -111,9 +115,9 @@ Chou_2021_pfos_rat_prepregnant_pbpk <- function() {
     lfu <- fixed(log(0.09)); label("Free fraction of PFOS in plasma (unitless)")  # Table 2 rat before-pregnancy 'Free' = 0.09
 
     lk0     <- fixed(log(1.000));   label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # Table 2 'K0C' = 1
-    lkabs   <- fixed(log(2.12));    label("Small-intestine absorption rate constant KabsC (1/h/kg^-0.25)") # Table 2 'KabsC' = 2.12
+    lka   <- fixed(log(2.12));    label("Small-intestine absorption rate constant KabsC (1/h/kg^-0.25)") # Table 2 'KabsC' = 2.12
     lkunabs <- fixed(log(7.05e-5)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h/kg^-0.25)")     # Table 2 'KunabsC' = 7.05e-5
-    lge     <- fixed(log(1.4));     label("Gastric emptying rate constant GEC (1/h/kg^0.25)")              # RMod.R PreG_RatPBPK 'GEC' = 1.4 (Yang et al. 2013)
+    lkst     <- fixed(log(1.4));     label("Gastric emptying rate constant GEC (1/h/kg^0.25)")              # RMod.R PreG_RatPBPK 'GEC' = 1.4 (Yang et al. 2013)
 
     lkp_liver   <- fixed(log(3.66)); label("Liver-to-plasma partition coefficient PL (unitless)")           # Table 2 rat 'PL' before-pregnancy = 3.66
     lkp_kidney  <- fixed(log(0.80)); label("Kidney-to-plasma partition coefficient PK (unitless)")          # Table 2 rat 'PK' = 0.80
@@ -146,9 +150,9 @@ Chou_2021_pfos_rat_prepregnant_pbpk <- function() {
     # =====================================================================
     fu      <- exp(lfu)
     K0C     <- exp(lk0)
-    KabsC   <- exp(lkabs)
+    KabsC   <- exp(lka)
     KunabsC <- exp(lkunabs)
-    GEC     <- exp(lge)
+    GEC     <- exp(lkst)
     PL      <- exp(lkp_liver)
     PK      <- exp(lkp_kidney)
     PF      <- exp(lkp_fat)

@@ -1,0 +1,6 @@
+names:
+- il1b
+role: IL-1beta binding-partner species suffix (canakinumab).
+example_models: AitOudhia_2012_canakinumab.R
+gloss: canonical IL-1beta binding-partner suffix
+section: Metabolite / sibling-drug / payload suffixes

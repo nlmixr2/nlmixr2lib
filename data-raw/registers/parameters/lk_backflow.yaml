@@ -1,0 +1,11 @@
+names:
+- lk_backflow
+- k_backflow
+type: log-transformed-pk
+role: Inverse standard deviation (1/day) of the Gaussian tubular back-flow `q_uf <-
+  qmax_uf * exp(-k_backflow^2 / 2 * (PNA - pnap)^2)`; it sets the width of the back-flow
+  peak.
+example_models: Krzyzanski_2023_creatinine.R
+notes: Ratified 2026-12-10. Not a first-order rate constant despite its units.
+gloss: canonical log-transformed time-scale factor of a Gaussian tubular back-flow
+section: Bare structural PK parameters

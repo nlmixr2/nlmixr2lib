@@ -1,0 +1,27 @@
+names:
+- TUMTP_MTC
+type: binary
+scope: general
+units: (binary)
+description: 1 = medullary thyroid carcinoma (MTC), 0 = other tumor types. Time-fixed
+  per subject. MTC is a distinct C-cell-derived thyroid malignancy (not papillary
+  / follicular / anaplastic thyroid cancer); cabozantinib and vandetanib are the principal
+  MTC-approved tyrosine-kinase inhibitors.
+reference_category: 0 = all other tumor types (per source paper; in Lacy 2018 the
+  implicit reference is healthy volunteer when paired with all other TUMTP_* indicators
+  = 0).
+source_aliases:
+- alias: POP
+  note: '`POP` (Lacy 2018 NONMEM categorical population indicator with levels HV /
+    RCC / CRPC / MTC / GB / Other) -- decompose into `TUMTP_MTC = as.integer(POP ==
+    "MTC")`.'
+  from: bullet
+example_models:
+- Lacy_2018_cabozantinib.R
+- FDA_2024_selpercatinib.R
+notes: 'Follows the `TUMTP_HODGKIN_CLASSICAL` / `TUMTP_GASTRIC` / `TUMTP_SCLC` / `TUMTP_NSCLC`
+  decomposition pattern. Scope: general because MTC is the approved indication for
+  Cometriq (cabozantinib capsule) and Caprelsa (vandetanib), and future TKI popPK
+  papers in MTC populations are likely to recur.'
+gloss: canonical for medullary thyroid carcinoma tumor-type indicator
+section: Oncology

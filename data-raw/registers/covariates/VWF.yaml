@@ -1,0 +1,26 @@
+names:
+- VWF
+type: continuous
+scope: general
+units: IU/dL
+description: 'Plasma concentration (or activity) of von Willebrand factor (VWF) --
+  the multimeric carrier protein that binds and protects circulating factor VIII (FVIII)
+  from proteolytic degradation and rapid clearance. Used as a covariate on FVIII (and
+  FVIII-Fc) clearance because the vast majority (>95%) of circulating FVIII is in
+  complex with VWF. Units: equivalent to % of pooled normal plasma; document per-model
+  via `covariateData[[VWF]]$units`. Some sources report `VWF:Ag` (antigen) versus
+  `VWF:RCo` (ristocetin cofactor activity); record which assay was used in `covariateData[[VWF]]$notes`.'
+example_models:
+- Nestorov_2014_factorviii.R
+- deJager_2020_factorviii.R
+- Bukkems_2023_lonoctocogAlfa.R
+- Bukkems_2023_lonoctocogAlfa_bleed.R
+notes: 'Reference: used with power scaling `(VWF / ref)^exponent`. Reference values
+  observed: 118 IU/dL (Nestorov 2014, study-population median); 165 IU/dL = 1.65 IU/mL
+  (de Jager 2020, VWF activity). Higher VWF protects FVIII from clearance, so the
+  exponent on CL is negative. VWF is time-varying within an individual (acute-phase
+  response, age, blood group, etc.), but most published population PK models use baseline-only
+  VWF when the within-subject dynamics are not characterized; document the per-model
+  convention in `covariateData[[VWF]]$notes`.'
+gloss: canonical for von Willebrand factor concentration
+section: Coagulation / hemostasis biomarkers

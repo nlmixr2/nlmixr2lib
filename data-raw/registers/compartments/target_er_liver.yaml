@@ -1,0 +1,12 @@
+names:
+- target_er_liver
+role: Unoccupied estrogen receptor in hepatocytes (nM), bound reversibly by free hepatocyte
+  ligand (`liver`); total receptor (free + complex) is conserved.
+example_models:
+- Sier_2017_estradiol_pbpk.R
+- Sier_2017_estradiol_liverode_pbpk.R
+notes: Receptor named explicitly in the `target_cd3_central` three-token form (maintainers'
+  ruling, 2026-09-21), so that a model with a second receptor in the same organ stays
+  unambiguous.
+gloss: canonical free estrogen receptor in liver cells
+section: Plasma-protein and receptor binding states in whole-body PBPK

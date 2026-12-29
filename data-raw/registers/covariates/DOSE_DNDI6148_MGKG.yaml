@@ -1,0 +1,57 @@
+names:
+- DOSE_DNDI6148_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: 'Administered oral dose of the benzoxaborole antileishmanial / antichagasic
+  DNDI-6148, weight-normalised to **mg/kg**, carried on each dose record. Time-fixed
+  per subject in both founding studies (each mouse stays on one dose level for the
+  whole 10-day course in Henninger 2026; Assmus 2026 is a single-ascending-dose first-in-human
+  study, so each participant receives exactly one dose). Required as a data column
+  because both papers make the weight-normalised dose level a covariate on relative
+  oral bioavailability -- Henninger 2026 as a power term, `F = (DOSE_DNDI6148_MGKG
+  / 6.25)^theta_dose` with `theta_dose = -0.34` (Table 1 footnote c), and Assmus 2026
+  as an exponential term on both `F` and apparent clearance (see Reference category)
+  -- and rxode2 model code cannot read the `amt` of the dose record it is scaling.
+  The unit token is `MGKG` rather than `MG` because both papers'' covariate terms
+  are written on the mg/kg scale and their reference values (6.25 mg/kg and 1.7 mg/kg
+  respectively) are mg/kg quantities; the absolute dose the `amt` column carries is
+  `DOSE_DNDI6148_MGKG * WT * 1000` in ug (Henninger, murine) or `DOSE_DNDI6148_MGKG
+  * WT` in mg (Assmus, human), which is a different number per subject. Units: Henninger
+  2026 expresses the murine dose levels as free base; Assmus 2026 expresses the human
+  dose levels as free acid equivalent (Methods, ''Study design''), the drug having
+  been administered as the arginine monohydrate salt. The distinction is a property
+  of each study''s dosing statement, not of the column, which always carries whatever
+  mg/kg quantity its model''s covariate term was estimated against.'
+source_aliases:
+- alias: dose
+  note: '`dose` -- Henninger 2026 Table 1 footnote c, `F = (dose / 6.25 mg/kg)^theta_dose`;
+    the source NMTRAN column name is not separately reported.'
+  from: bullet
+- alias: DOSE_P_KG
+  note: '`DOSE_P_KG` -- Assmus 2026 S1 Code `$PK`; the NMTRAN column name is given
+    verbatim in the published control stream.'
+  from: bullet
+example_models:
+- Henninger_2026_dndi6148_mouse.R
+- Assmus_2026_dndi6148.R
+notes: 'Reference: in both founding models, but the two centre the column differently
+  and each is **centred** so that its effect is exactly 1 at its own reference dose.
+  Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings: `DOSE_CABAMIQUINE_MG`,
+  `DOSE_CIPARGAMIN_MG`, `DOSE_TBPPI_MG`). `DNDI6148` drops the hyphen from the sponsor''s
+  `DNDI-6148` development code so the column name stays a valid R identifier; DNDI-6148
+  has no INN at the time of extraction. The dose-dependent bioavailability seen in
+  mice is **not** carried into Henninger 2026''s own human projection -- its Methods
+  2.2.5 excludes it, along with saturable clearance, from the allometrically scaled
+  human model, so the sibling `Henninger_2026_dndi6148_human.R` does not use this
+  covariate. Assmus 2026, fitting the actual first-in-human data, **does** find a
+  dose effect on bioavailability in humans, which retrospectively supports the murine
+  finding while estimating a different functional form on a different dose range;
+  the two models are independent fits and their coefficients are not interconvertible.
+  Distinct from the rxode2/nlmixr2 event column `amt`, which carries the absolute
+  administered amount but is not readable from `model`, and from the generic `DOSE`
+  canonical, which `etTrans` consumes and does not expose to `model`. Founded alongside
+  the Henninger 2026 DNDI-6148 extraction; second usage added with the Assmus 2026
+  extraction.'
+gloss: canonical for administered DNDI-6148 weight-normalised dose level
+section: Drug exposure metrics

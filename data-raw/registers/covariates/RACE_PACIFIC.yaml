@@ -1,0 +1,28 @@
+names:
+- RACE_PACIFIC
+type: binary
+scope: general
+units: (binary)
+description: 1 = Pacific peoples, the New Zealand / Australian census ethnicity grouping
+  that covers Samoan, Tongan, Cook Islands Maori, Niuean, Fijian, Tokelauan and other
+  Pacific Island heritage; 0 = otherwise. Used when a cohort reports Pacific peoples
+  as a distinct ethnicity stratum whose PK differs from the European / other reference.
+reference_category: 0 (non-Pacific; document the paper-specific reference composition
+  per model -- in Hishe 2023 the reference explicitly pools European / NZ European,
+  Maori, Chinese, Indian and Other).
+source_aliases:
+- alias: ETHNICITY
+  note: '`ETHNICITY` (coded 3 = Pacific Island) -- Hishe 2023 Appendix S2 `$PK`, `IF(ETHNICITY.EQ.3)
+    THEN FRACE=THETA(15) ; PACIFIC ISLAND ETHNICITY`.'
+  from: bullet
+example_models: Hishe_2023_oxypurinol.R
+notes: 'Distinct from an indigenous-New-Zealand (Maori) indicator: in the founding
+  Hishe 2023 model Maori subjects sit in the reference group, not in `RACE_PACIFIC`.
+  Distinct from `RACE_PAPUAN` (indigenous Melanesian New Guinea) and from the geographic
+  `REGION_ASIAPACIFIC` study-site indicator, which is a trial-operations region rather
+  than an ethnicity. The canonical uses the short census term `PACIFIC`; a US-style
+  "Native Hawaiian or Other Pacific Islander" stratum from a US cohort would map here
+  too when it is retained as an effect (several existing models carry it only as an
+  unretained `covariateData` race level).'
+gloss: canonical for Pacific peoples ethnicity indicator
+section: Race / ethnicity

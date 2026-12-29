@@ -122,7 +122,7 @@ Lim_2024_dihydroxyflavone_mouse <- function() {
     # Brain PK (Table 1, 'Brain PK'; sequential fit driven by plasma C1)
     lv_brain_hemi <- fixed(log(25))
     label("Volume of each brain hemisphere Vb,R = Vb,L (mL/kg)") # Table 1 'Vb,R and Vb,L' = 2.5% of body weight, held constant (25 g/kg, density 1 g/mL)
-    lqspec_brain <- fixed(log(0.54))
+    lq_brain_density <- fixed(log(0.54))
     label("Cerebral blood flow per gram of brain (mL/min/g)") # Table 1 'Qb,R and Qb,L' = 54 mL/min/100 g brain, held constant (Ek 2015)
     lkp_brain_right <- log(0.086)
     label("Right brain hemisphere-to-plasma partition coefficient Kp,R (unitless)") # Table 1 'Kp,R' = 0.086 (RSE 5.37%)
@@ -152,7 +152,7 @@ Lim_2024_dihydroxyflavone_mouse <- function() {
     vp <- exp(lvp)
 
     v_brain <- exp(lv_brain_hemi)
-    q_brain <- exp(lqspec_brain) * v_brain
+    q_brain <- exp(lq_brain_density) * v_brain
     kp_brain_right <- exp(lkp_brain_right + etalkp_brain_right)
     kp_brain_left <- kp_brain_right * exp(lrkp + etalrkp)
 

@@ -93,6 +93,13 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     "cd_c",
     "cd_u"
   )
+  paper_specific_parameters <- c(
+    "lam",
+    "qgfr",
+    "sa_u_cd",
+    "sa_u_dt",
+    "sa_u_pt"
+  )
 
   compartmentData <- list(
     intestine = list(analyte = "cimetidine", units = "ug", specimen = "administration site", verified = TRUE),
@@ -205,37 +212,37 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     # ---------------------------------------------------------------
     # Body physiology -- Table S2 (shared with the metformin model).
     # ---------------------------------------------------------------
-    vblood <- fixed(5.20)
+    v_blood <- fixed(5.20)
     label("Blood volume (L)") # Table S2: Vblood 5.20 L
-    vhc <- fixed(1.22)
+    v_hepatocyte <- fixed(1.22)
     label("Hepatocyte volume (L)") # Table S2: VHC 1.22 L
-    veh <- fixed(0.469)
+    v_liver_extracellular <- fixed(0.469)
     label("Hepatic extracellular volume (L)") # Table S2: VEH 0.469 L
-    vmuscle <- fixed(35.0)
+    v_muscle <- fixed(35.0)
     label("Muscle volume (L)") # Table S2: Vmuscle 35.0 L
-    vskin <- fixed(7.80)
+    v_skin <- fixed(7.80)
     label("Skin volume (L)") # Table S2: Vskin 7.80 L
-    vadipose <- fixed(10.0)
+    v_adipose <- fixed(10.0)
     label("Adipose volume (L)") # Table S2: Vadipose 10.0 L
-    vkidney <- fixed(0.28)
+    v_kidney <- fixed(0.28)
     label("Kidney volume (L)") # Table S2: Vr 0.28 L
-    qh <- fixed(87.0)
+    q_liver <- fixed(87.0)
     label("Hepatic blood flow (L/h)") # Table S2: Qh 87.0 L/h
-    qmuscle <- fixed(45.0)
+    q_muscle <- fixed(45.0)
     label("Muscle blood flow (L/h)") # Table S2: Qmuscle 45.0 L/h
-    qskin <- fixed(18.0)
+    q_skin <- fixed(18.0)
     label("Skin blood flow (L/h)") # Table S2: Qskin 18.0 L/h
-    qadipose <- fixed(15.6)
+    q_adipose <- fixed(15.6)
     label("Adipose blood flow (L/h)") # Table S2: Qadipose 15.6 L/h
 
     # ---------------------------------------------------------------
     # Kidney physiology -- Table S3 (shared with the metformin model).
     # ---------------------------------------------------------------
-    qr <- fixed(74.4)
+    q_kidney <- fixed(74.4)
     label("Renal blood flow (L/h)") # Table S3: Qr 74.4 L/h
     qgfr <- fixed(7.50)
     label("Glomerular filtration rate (L/h)") # Table S3: QGFR 7.50 L/h
-    qurine <- fixed(0.06)
+    q_urine <- fixed(0.06)
     label("Urine flow (L/h)") # Table S3: Qurine 0.06 L/h
     sa_r_pt <- fixed(0.81)
     label("Proximal-tubule basolateral surface area (m^2)") # Table S3: proximal tubule vessel 0.81 m^2
@@ -368,22 +375,22 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     vmax_mate <- vmax_mate_umol * mw
 
     qu1 <- qgfr
-    dqu <- (qgfr - qurine) / 5
+    dqu <- (qgfr - q_urine) / 5
     qu2 <- qu1 - dqu
     qu3 <- qu2 - dqu
     qu4 <- qu3 - dqu
     qu5 <- qu4 - dqu
-    qu6 <- qurine
-    qr1 <- qr - qu1
+    qu6 <- q_urine
+    qr1 <- q_kidney - qu1
     qr2 <- qr1 + dqu
     qr3 <- qr2 + dqu
     qr4 <- qr3 + dqu
     qr5 <- qr4 + dqu
-    qr6 <- qr - qu6
+    qr6 <- q_kidney - qu6
 
-    vr_b <- 0.30 * vkidney
-    vr_cell <- 0.24 * vkidney
-    vr_u <- 0.46 * vkidney
+    vr_b <- 0.30 * v_kidney
+    vr_cell <- 0.24 * v_kidney
+    vr_u <- 0.46 * v_kidney
     v_glom_b <- 5 / 129 * vr_b
     v_pt_b <- 17 / 129 * vr_b
     v_dt_b <- 11 / 129 * vr_b
@@ -396,12 +403,12 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     v_dt_c <- 11 / 124 * vr_cell
     v_cd_c <- 62 / 124 * vr_cell
 
-    c_blood <- blood / vblood
-    c_muscle <- muscle / vmuscle
-    c_skin <- skin / vskin
-    c_adipose <- adipose / vadipose
-    c_eh <- is_liver / veh
-    c_hc <- int_liver / vhc
+    c_blood <- blood / v_blood
+    c_muscle <- muscle / v_muscle
+    c_skin <- skin / v_skin
+    c_adipose <- adipose / v_adipose
+    c_eh <- is_liver / v_liver_extracellular
+    c_hc <- int_liver / v_hepatocyte
     c_glom_b <- glom_b / v_glom_b
     c_glom_u <- glom_u / v_glom_u
     c_pt1_b <- pt1_b / (v_pt_b / 3)
@@ -443,21 +450,21 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     alag(intestine) <- tlag
     d/dt(a_feces) <- ka * (1 - fafg) / fafg * intestine
 
-    d/dt(blood) <- qh * c_eh + qr6 * c_cd_b - qh * c_blood - qr * c_blood -
-      qmuscle * (c_blood - c_muscle / kp_muscle) -
-      qskin * (c_blood - c_skin / kp_skin) -
-      qadipose * (c_blood - c_adipose / kp_adipose)
-    d/dt(muscle) <- qmuscle * (c_blood - c_muscle / kp_muscle)
-    d/dt(skin) <- qskin * (c_blood - c_skin / kp_skin)
-    d/dt(adipose) <- qadipose * (c_blood - c_adipose / kp_adipose)
+    d/dt(blood) <- q_liver * c_eh + qr6 * c_cd_b - q_liver * c_blood - q_kidney * c_blood -
+      q_muscle * (c_blood - c_muscle / kp_muscle) -
+      q_skin * (c_blood - c_skin / kp_skin) -
+      q_adipose * (c_blood - c_adipose / kp_adipose)
+    d/dt(muscle) <- q_muscle * (c_blood - c_muscle / kp_muscle)
+    d/dt(skin) <- q_skin * (c_blood - c_skin / kp_skin)
+    d/dt(adipose) <- q_adipose * (c_blood - c_adipose / kp_adipose)
 
-    d/dt(is_liver) <- ka * intestine + qh * (c_blood - c_eh) + ps_h_difeff * c_hc -
+    d/dt(is_liver) <- ka * intestine + q_liver * (c_blood - c_eh) + ps_h_difeff * c_hc -
       fu * (ps_h_difinf + ps_act) * c_eh / rb
     d/dt(int_liver) <- fu * (ps_h_difinf + ps_act) * c_eh / rb -
       ps_h_difeff * c_hc - cl_met_h * c_hc
     d/dt(a_metab) <- cl_met_h * c_hc
 
-    d/dt(glom_b) <- qr * c_blood - qr1 * c_glom_b - fu * qu1 * c_glom_b / rb
+    d/dt(glom_b) <- q_kidney * c_blood - qr1 * c_glom_b - fu * qu1 * c_glom_b / rb
     d/dt(glom_u) <- qgfr * (fu * c_glom_b / rb - c_glom_u)
 
     d/dt(pt1_b) <- qr1 * c_glom_b + ps_r_pt_difeff / 3 * c_pt1_c - jo2_1 - joat_1 -

@@ -1,0 +1,6 @@
+names:
+- fpg_drug
+role: Fasting plasma glucose drug-arm output state.
+example_models: Li_2015_taspoglutide_mbma.R
+gloss: canonical fasting plasma glucose drug arm
+section: MBMA placebo / drug arm output compartments

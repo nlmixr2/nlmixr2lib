@@ -1,0 +1,20 @@
+names:
+- lkeff_elf
+- keff_elf
+type: paper-named-param
+role: First-order rate constant (1 / time) for loss of drug out of the canonical `elf`
+  compartment to a sink, with nothing returning to plasma. Enters as the `- keff_elf
+  * elf` term of the ELF ODE, paired with the `k_central_elf` influx that drains `central`;
+  the steady-state ELF:plasma concentration ratio is `k_central_elf / keff_elf` when
+  the ELF concentration is the ELF amount divided by `vc`. Use it only for a UNIDIRECTIONAL
+  ELF compartment; when ELF exchanges back with `central`, the transfer is the `k_central_elf`
+  / `k_elf_central` pair instead.
+example_models: Ganesan_2022_epetraborole.R
+notes: 'Pool-token sibling of `lkeff_milk` in the `keff_<pool>` family, whose Role
+  sentence describes the same quantity for the breast-milk compartment. Distinct from
+  `lke0`, which `Zhang_2021_tazobactam.R` uses for the elimination rate of an ELF
+  link compartment that does not deplete `central`: there the ELF is an effect-compartment-style
+  link, here the ELF is a real compartment through which drug leaves the body.'
+gloss: canonical first-order elimination rate constant out of the epithelial-lining-fluid
+  compartment
+section: Paper-named mechanistic parameters

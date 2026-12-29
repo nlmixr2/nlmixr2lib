@@ -1,0 +1,22 @@
+names:
+- lcl_exp_thalf
+type: log-transformed-pk
+role: 'Log of the half-life with which a time-varying clearance relaxes from its value
+  at t = 0 toward its asymptote in the `_exp_` family, `cl(t) = cl + (cl_exp_inf -
+  cl) * (1 - exp(-log(2) / cl_exp_thalf * t))` (time). The half-life counterpart of
+  the rate `lcl_exp_kdes`: `cl_exp_kdes = log(2) / cl_exp_thalf`.'
+source_aliases:
+- alias: HLtrans
+  note: '`HLtrans` -- Bender 2024 Table 2 and Table S3 `$DES` (written there with
+    0.693).'
+  from: bullet
+example_models: Bender_2024_mosunetuzumab.R
+notes: Maintainers' ruling 2026-12-02 (sidecar maint-tvcl-names request-001 q1). Use
+  it where the source estimated the half-life, so the printed estimate, its IIV and
+  any covariance with another eta keep the published values and signs; converting
+  to `lcl_exp_kdes = log(log(2) / thalf)` gives the same curves but flips the sign
+  of a covariance with the half-life eta. A source that estimated the rate uses `lcl_exp_kdes`,
+  and a source that printed a half-life with no random effect on it may use either
+  (Wojciechowski 2022 and O'Hanlon 2024 use `lcl_exp_kdes`).
+gloss: canonical log-transformed transition half-life of a time-varying clearance
+section: Log-transformed structural PK parameters

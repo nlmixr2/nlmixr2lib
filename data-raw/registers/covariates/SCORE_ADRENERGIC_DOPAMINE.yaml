@@ -1,0 +1,23 @@
+names:
+- SCORE_ADRENERGIC_DOPAMINE
+type: continuous
+scope: specific
+units: (score)
+description: 'Strength with which the vasoactive drug given during an experiment stimulates
+  dopamine receptors, as an activity code assigned per drug (Hahn 2026 Table 1): 0
+  = no effect, +3 = strong (dopamine itself scores 2). A continuous covariate on the
+  same activity-code scale as [[SCORE_ADRENERGIC_BETA1]]. Time-fixed per experiment.
+  Units: activity-code points.'
+source_aliases:
+- alias: Dopamin
+  note: '`Dopamin` -- the Phoenix PML covariate symbol in Hahn 2026 Supplementary
+    File 1; same activity-code quantity, no value transformation.'
+  from: bullet
+example_models: Hahn_2026_crystalloid_sheep.R
+notes: 'Reference: continuous. Member of the `SCORE_<instrument>` family; see [[SCORE_ADRENERGIC_BETA1]]
+  for the shared activity-code scheme. Registered even though its founding use is
+  a screened-but-unretained covariate, so that a later study which does retain a dopamine-receptor
+  effect has the canonical name available. Scope specific until a second paper ratifies
+  the column.'
+gloss: canonical for dopamine-receptor stimulation strength
+section: Critical-illness severity

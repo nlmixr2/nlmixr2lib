@@ -1,0 +1,15 @@
+names:
+- npa
+role: N-pentanoic acid (NPA) metabolite of the 5-fluoropentyl synthetic cannabinoid
+  cumyl-5F-P7AICA, formed by oxidative defluorination of the terminal fluoropentyl
+  chain to a carboxylic acid (parent MW 367.5, metabolite MW 379.5). The suffix names
+  the specific carboxylic-acid metabolite tracked alongside its parent in a toxicokinetic
+  model, not a general pentanoic-acid conjugate.
+source_aliases:
+- alias: NPA
+  note: '`NPA`, `M` (metabolite subscript, e.g. CLM / VPM / QM / VM) -- Walle 2025
+    Table 2 and SI differential equations.'
+  from: bullet
+example_models: Walle_2025_cumyl5FP7AICA_pig.R
+gloss: canonical N-pentanoic acid metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

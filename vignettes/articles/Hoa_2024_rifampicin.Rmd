@@ -1,0 +1,491 @@
+---
+title: "Rifampicin (Hoa 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifampicin (Hoa 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hoa_2024_rifampicin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hoa_2024_rifampicin"))$description`
+* Article: <https://doi.org/10.1016/j.ijantimicag.2023.107034> (open access,
+  CC BY-NC-ND)
+* Supplementary material (methods detail, Table S1 probability of target
+  attainment, Figures S1-S3) is the article's `mmc1.docx`.
+
+Hoa 2024 is a population pharmacokinetic (PK) analysis of rifampicin in Korean
+tuberculosis patients from the cPMTb prospective cohort, the same cohort that
+produced the pyrazinamide models
+[`Kim_2023_pyrazinamide`](Kim_2023_pyrazinamide.html) and
+[`Jayanti_2026_pyrazinamide`](Jayanti_2026_pyrazinamide.html). Patients had
+taken rifampicin for at least two weeks before sampling, so the model describes
+rifampicin **after autoinduction is complete**; it contains no induction or
+time-varying clearance and should not be used for the first days of treatment.
+
+The final model is a one-compartment model with first-order absorption and
+elimination. Total body weight enters CL/F and Vd/F allometrically (fixed
+exponents 0.75 and 1, 60 kg reference) and the *SLCO1B1* c.521T>C (rs4149056)
+genotype enters CL/F: wild-type (TT) patients clear rifampicin 16.6% faster than
+carriers of the variant C allele (TC or CC), which are pooled because only 2.1%
+of the cohort was CC.
+
+# Population
+
+The cPMTb cohort recruited adults (>= 18 years) with pulmonary or
+extrapulmonary tuberculosis at 22 Korean hospitals (NCT05280886); critically
+ill patients were excluded. Rifampicin was dosed once daily at 10 +/- 5 mg/kg,
+in practice 450 or 600 mg. One or two plasma samples per patient were drawn at
+random times 0-24 h after the last dose; the assay LLOQ was 0.2 ug/mL and
+below-LLOQ samples were imputed as half the LLOQ.
+
+Patients enrolled to 2021-11-24 were split 4:1 into a **training set of 510
+patients (545 concentrations)**, used to fit the model, and a test set; later
+enrolments joined the test set (359 patients, 372 concentrations in total).
+Training-set characteristics (Table 1): median age 59 years (18-96), median
+weight 57.5 kg (32.0-104.0), height 165 cm, 68.8% male, 91.2% dosed fasting.
+Across all 869 patients the rs4149056 genotypes were TT 75.7%, TC 22.2% and CC
+2.1% (Table 2).
+
+The same information is available programmatically via
+`readModelDb("Hoa_2024_rifampicin")` (the `population` element of the model
+function).
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Structure: one compartment, first-order absorption and elimination | -- | Results 3.2; Supplementary S.1 |
+| `lcl`: CL/F, 60 kg variant (TC/CC) patient | 6.05 L/h | Table 3 theta1; Results 3.2 ('6.05 (L/h) in the ... variant group') |
+| `e_slco1b1_wt_cl`: fractional CL/F increase, wild-type (TT) | 0.166 | Abstract and Discussion ('16.6% higher'); Results 3.2 (7.05 vs 6.05 L/h); Table 3 theta2 = 0.17 (rounded) |
+| `lvc`: Vd/F, 60 kg patient | 36.5 L | Table 3 theta3; Results 3.2 |
+| `lka`: ka | 1.52 1/h | Table 3 theta4; Results 3.2 |
+| `e_wt_cl`, `e_wt_vc`: allometric exponents (fixed) | 0.75, 1 | Table 3 equations '(WT/60)^0.75', '(WT/60)^1' |
+| Reference weight | 60 kg | Table 3 equations and footnote |
+| `etalcl`: IIV CL/F | 25.9% CV | Table 3 |
+| `etalvc`: IIV Vd/F | 41.7% CV | Table 3 |
+| `etalka`: IIV ka | 118.7% CV | Table 3 |
+| `addSd`: additive residual error | sqrt(1.77) mg/L | Table 3 'sigma^2 Add' = 1.77 and footnote ('variance of residual variability') |
+| `propSd`: proportional residual error | sqrt(0.18) | Table 3 'sigma^2 Prop' = 0.18 and footnote |
+| IIV model `P_i = theta_POP * exp(eta_i)` | -- | Supplementary S.1 |
+| Categorical covariate model `P = theta * (1 + theta_cov * cov)` | -- | Supplementary S.1; Table 3 |
+
+# Typical-value check against the closed form
+
+At steady state the AUC over one dosing interval equals dose / CL exactly, so a
+typical-value solve must reproduce it to numerical precision. This pins the
+clearance, the 60 kg allometric reference and the direction of the genotype
+effect.
+
+```{r typical}
+mod <- readModelDb("Hoa_2024_rifampicin")
+mod_typ <- rxode2::zeroRe(mod)
+
+tau <- 24
+dose_times <- seq(0, 6 * tau, by = tau)
+obs_times <- c(0, seq(6 * tau, 7 * tau, by = 0.1))
+
+typ_cov <- data.frame(
+  id = 1:2,
+  genotype = c("TT (wild-type)", "TC/CC (variant)"),
+  WT = 60,
+  SNP_SLCO1B1_RS4149056_HET = c(0L, 1L),
+  SNP_SLCO1B1_RS4149056_HOM = 0L
+)
+typ_ev <- bind_rows(
+  tidyr::crossing(id = typ_cov$id, time = dose_times) |>
+    mutate(amt = 600, evid = 1L, cmt = "depot"),
+  tidyr::crossing(id = typ_cov$id, time = obs_times) |>
+    mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  left_join(typ_cov, by = "id") |>
+  arrange(id, time, desc(evid))
+
+# Two typical patients solved together; the "no omega" warning is expected
+# after zeroRe() and is muffled.
+typ_sim <- withCallingHandlers(
+  rxode2::rxSolve(mod_typ, typ_ev, keep = "genotype", returnType = "data.frame"),
+  warning = function(w) {
+    if (grepl("multi-subject simulation without", conditionMessage(w), fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  }
+)
+
+typ_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(filter(typ_sim, !is.na(Cc)), Cc ~ time | genotype + id),
+  PKNCA::PKNCAdose(filter(typ_ev, evid == 1), amt ~ time | genotype + id),
+  intervals = data.frame(start = 6 * tau, end = 7 * tau, auclast = TRUE, cmax = TRUE)
+))
+typ_tab <- as.data.frame(typ_nca) |>
+  select(genotype, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  mutate(
+    cl_typical = c("TT (wild-type)" = 6.05 * 1.166, "TC/CC (variant)" = 6.05)[genotype],
+    auc_closed_form = 600 / cl_typical,
+    pct_diff = 100 * (auclast - auc_closed_form) / auc_closed_form
+  )
+typ_tab |>
+  dplyr::rename(
+    "Genotype" = genotype,
+    "Cmax,ss (mg/L)" = cmax,
+    "AUC0-24,ss (mg*h/L)" = auclast,
+    "Typical CL/F (L/h)" = cl_typical,
+    "600 / CL (mg*h/L)" = auc_closed_form,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+# The solve and the closed form share the same parameters, so the only
+# difference is trapezoidal error on a 0.1 h grid.
+stopifnot(all(abs(typ_tab$pct_diff) < 0.5))
+```
+
+The typical CL/F values are 7.05 L/h (TT) and 6.05 L/h (TC/CC), matching the
+Results text, and a 60 kg patient on 600 mg reaches a steady-state Cmax of
+about 12 mg/L.
+
+# Virtual cohort resembling the training set
+
+Fig. 4 of the paper summarises the post-hoc Cmax, AUC0-24 and CL/F of the
+training-set patients by genotype, normalised to a 600 mg dose. The cohort
+below draws body weight from a log-normal distribution with the training-set
+median (57.5 kg), truncated to the observed range (32-104 kg); the log-scale
+spread (0.18) is an assumption because only the median and range are
+published. 200 patients per genotype group receive 600 mg once daily for seven
+days, and the last dosing interval is analysed.
+
+```{r cohort}
+rxode2::rxSetSeed(20240101)
+set.seed(20240101)
+
+draw_weight <- function(n, lo, hi, median_wt = 57.5, sdlog = 0.18) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    w <- exp(rnorm(5 * n, log(median_wt), sdlog))
+    out <- c(out, w[w >= lo & w < hi])
+  }
+  out[seq_len(n)]
+}
+
+n_per_arm <- 200
+cohort <- data.frame(
+  id = seq_len(2 * n_per_arm),
+  genotype = rep(c("TT (wild-type)", "TC/CC (variant)"), each = n_per_arm),
+  WT = draw_weight(2 * n_per_arm, 32, 104)
+) |>
+  mutate(
+    SNP_SLCO1B1_RS4149056_HET = as.integer(genotype == "TC/CC (variant)"),
+    SNP_SLCO1B1_RS4149056_HOM = 0L
+  )
+
+obs_grid <- c(0, seq(6 * tau, 7 * tau, by = 0.25))
+cohort_ev <- bind_rows(
+  tidyr::crossing(id = cohort$id, time = dose_times) |>
+    mutate(amt = 600, evid = 1L, cmt = "depot"),
+  tidyr::crossing(id = cohort$id, time = obs_grid) |>
+    mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  left_join(cohort, by = "id") |>
+  arrange(id, time, desc(evid))
+
+cohort_sim <- rxode2::rxSolve(mod, cohort_ev, keep = "genotype", returnType = "data.frame")
+```
+
+## Steady-state profiles
+
+The individual-prediction profiles over the last dosing interval, with the
+5th-95th percentile band, cover the 0.2-26.5 mg/L range of the observed
+training concentrations (Fig. 1 of the paper).
+
+```{r profiles}
+cohort_sim |>
+  filter(time >= 6 * tau) |>
+  mutate(tad = time - 6 * tau) |>
+  group_by(genotype, tad) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, p50, colour = genotype, fill = genotype)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  labs(
+    x = "Time after dose (h)", y = "Rifampicin (mg/L)",
+    colour = NULL, fill = NULL,
+    caption = "Simulated steady state, 600 mg once daily; median and 5th-95th percentiles."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## PKNCA and comparison with Fig. 4
+
+```{r nca}
+nca_conc <- cohort_sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, genotype)
+nca_dose <- cohort_ev |>
+  filter(evid == 1) |>
+  select(id, time, amt, genotype)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_conc, Cc ~ time | genotype + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(nca_dose, amt ~ time | genotype + id, doseu = "mg"),
+  intervals = data.frame(
+    start = 6 * tau, end = 7 * tau,
+    cmax = TRUE, tmax = TRUE, auclast = TRUE, cmin = TRUE
+  )
+))
+
+# Fig. 4 medians (Results 3.2): Cmax and AUC0-24 normalised to 600 mg.
+fig4_ref <- data.frame(
+  genotype = c("TT (wild-type)", "TC/CC (variant)"),
+  cmax = c(12.7, 13.6),
+  auclast = c(86.0, 101.9)
+)
+nca_cmp <- nlmixr2lib::ncaComparisonTable(
+  nca_res, fig4_ref,
+  by = "genotype",
+  units = c(cmax = "mg/L", auclast = "mg*h/L")
+)
+knitr::kable(nca_cmp, caption = "Replicates the medians of Fig. 4A-B of Hoa 2024 (simulated median vs published post-hoc median).")
+```
+
+```{r nca-assert}
+nca_wide <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  group_by(genotype, PPTESTCD) |>
+  summarise(med = median(PPORRES), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  left_join(fig4_ref, by = "genotype", suffix = c("_sim", "_ref"))
+# The references are post-hoc medians of the real training cohort, whose
+# weight distribution per genotype is not published; the sampling error of a
+# 200-patient median is a few percent. A mis-transcribed clearance, volume or
+# genotype effect moves these medians by far more than the bounds.
+stopifnot(
+  # AUC0-24 at steady state is dose / CL, so its median carries the clearance,
+  # the genotype effect and the weight scaling directly.
+  all(abs(nca_wide$auclast_sim / nca_wide$auclast_ref - 1) < 0.15),
+  # Cmax also depends on the widely variable ka (118.7% CV).
+  all(abs(nca_wide$cmax_sim / nca_wide$cmax_ref - 1) < 0.20)
+)
+```
+
+```{r fig4, fig.height = 3.5}
+cl_ind <- cohort_sim |>
+  distinct(id, genotype, cl)
+cl_ind |>
+  group_by(genotype) |>
+  summarise(
+    "Median CL/F (L/h)" = median(cl),
+    "Q1" = quantile(cl, 0.25),
+    "Q3" = quantile(cl, 0.75)
+  ) |>
+  dplyr::rename("Genotype" = genotype) |>
+  knitr::kable(digits = 2, caption = "Simulated CL/F by genotype; the paper's post-hoc medians are 6.98 (IQR 6.13-7.91) L/h for TT and 5.89 (IQR 5.28-6.92) L/h for TC/CC (Results 3.2).")
+
+as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  mutate(PPTESTCD = recode(PPTESTCD, cmax = "Cmax,ss (mg/L)", auclast = "AUC0-24,ss (mg*h/L)")) |>
+  ggplot(aes(genotype, PPORRES, fill = genotype)) +
+  geom_boxplot(outlier.size = 0.5) +
+  facet_wrap(~PPTESTCD, scales = "free_y") +
+  scale_fill_manual(values = c("TT (wild-type)" = "skyblue", "TC/CC (variant)" = "steelblue4")) +
+  labs(x = NULL, y = NULL, caption = "Replicates Fig. 4A-B of Hoa 2024 (600 mg once daily).") +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+# Probability of target attainment by weight band (Table S1)
+
+The paper's dose recommendation rests on the probability that the steady-state
+Cmax reaches 8 ug/mL in each WHO weight band (Supplementary Table S1). Here 200
+virtual patients per weight band and genotype are simulated at 600 mg. The
+model is linear, so the individual Cmax at any other dose is the 600 mg Cmax
+scaled by dose / 600, which gives every dose column from one simulation.
+
+Weights within each band are drawn from the cohort's log-normal weight
+distribution (median 58.4 kg for the full cohort) truncated to the band; the
+<40 kg band starts at the cohort minimum of 28.8 kg and the >70 kg band ends at
+the cohort maximum of 109 kg.
+
+```{r pta}
+bands <- data.frame(
+  band = factor(c("<40 kg", "40-55 kg", "55-70 kg", ">70 kg"),
+    levels = c("<40 kg", "40-55 kg", "55-70 kg", ">70 kg")
+  ),
+  lo = c(28.8, 40, 55, 70),
+  hi = c(40, 55, 70, 109)
+)
+pta_cov <- tidyr::crossing(
+  bands,
+  genotype = c("TT", "TC & CC")
+) |>
+  rowwise() |>
+  reframe(
+    band = band, genotype = genotype,
+    WT = draw_weight(n_per_arm, lo, hi, median_wt = 58.4)
+  ) |>
+  mutate(
+    id = row_number(),
+    SNP_SLCO1B1_RS4149056_HET = as.integer(genotype == "TC & CC"),
+    SNP_SLCO1B1_RS4149056_HOM = 0L,
+    arm = paste(band, genotype)
+  )
+
+pta_ev <- bind_rows(
+  tidyr::crossing(id = pta_cov$id, time = dose_times) |>
+    mutate(amt = 600, evid = 1L, cmt = "depot"),
+  tidyr::crossing(id = pta_cov$id, time = obs_grid) |>
+    mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  left_join(pta_cov, by = "id") |>
+  arrange(id, time, desc(evid))
+
+pta_sim <- rxode2::rxSolve(mod, pta_ev, keep = c("arm", "band", "genotype"), returnType = "data.frame")
+
+pta_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(filter(pta_sim, !is.na(Cc)), Cc ~ time | arm + id),
+  PKNCA::PKNCAdose(filter(pta_ev, evid == 1), amt ~ time | arm + id),
+  intervals = data.frame(start = 6 * tau, end = 7 * tau, cmax = TRUE)
+))
+cmax600 <- as.data.frame(pta_nca) |>
+  filter(PPTESTCD == "cmax") |>
+  select(id, cmax600 = PPORRES) |>
+  left_join(distinct(pta_cov, id, band, genotype), by = "id")
+
+doses <- c(450, 600, 750, 900, 1050, 1200)
+pta_sim_tab <- tidyr::crossing(cmax600, dose = doses) |>
+  group_by(band, genotype, dose) |>
+  summarise(simulated = 100 * mean(cmax600 * dose / 600 >= 8), .groups = "drop")
+
+# Supplementary Table S1 of Hoa 2024 (% of patients with Cmax >= 8 ug/mL).
+pta_ref <- tibble::tribble(
+  ~band, ~genotype, ~d450, ~d600, ~d750, ~d900, ~d1050, ~d1200,
+  "<40 kg", "TT", 92.1, 97.9, 99.4, 99.8, 100, 100,
+  "<40 kg", "TC & CC", 94.4, 98.8, 99.7, 99.9, 100, 100,
+  "40-55 kg", "TT", 77.7, 92.4, 97.4, 99.1, 99.7, 99.9,
+  "40-55 kg", "TC & CC", 81.7, 94.6, 98.4, 99.5, 99.9, 100,
+  "55-70 kg", "TT", 55.0, 80.0, 91.6, 96.4, 98.5, 99.3,
+  "55-70 kg", "TC & CC", 59.3, 84.1, 94.1, 97.8, 99.2, 99.7,
+  ">70 kg", "TT", 23.9, 49.8, 71.0, 84.4, 91.8, 95.6,
+  ">70 kg", "TC & CC", 27.2, 55.4, 76.5, 88.5, 94.5, 97.4
+) |>
+  pivot_longer(starts_with("d"), names_to = "dose", values_to = "published") |>
+  mutate(
+    dose = as.numeric(sub("d", "", dose)),
+    band = factor(band, levels = levels(bands$band))
+  )
+
+pta_cmp <- left_join(pta_ref, pta_sim_tab, by = c("band", "genotype", "dose")) |>
+  mutate(diff = simulated - published)
+
+pta_cmp |>
+  mutate(cell = sprintf("%.1f / %.1f", published, simulated)) |>
+  select(band, genotype, dose, cell) |>
+  pivot_wider(names_from = dose, values_from = cell) |>
+  arrange(band) |>
+  dplyr::rename("Weight band" = band, "rs4149056" = genotype) |>
+  knitr::kable(caption = "Replicates Supplementary Table S1 of Hoa 2024: % of patients with steady-state Cmax >= 8 ug/mL, published / simulated, by daily dose (mg).")
+```
+
+```{r pta-assert}
+# Doses <= 600 mg in the three bands below 70 kg: these Table S1 cells need no
+# Cmax multiplier and no assumption about the upper weight tail.
+core <- filter(pta_cmp, dose <= 600, band != ">70 kg")
+knitr::kable(
+  core |>
+    dplyr::rename("Weight band" = band, "rs4149056" = genotype, "Dose (mg)" = dose,
+      "Published (%)" = published, "Simulated (%)" = simulated, "Difference (points)" = diff),
+  digits = 1
+)
+stopifnot(
+  abs(median(core$diff)) < 5,
+  quantile(abs(core$diff), 0.9) < 12
+)
+```
+
+For doses up to 600 mg in the three bands below 70 kg the simulated attainment
+agrees with Table S1 to within about six percentage points (the Monte Carlo
+standard error is up to about 3.5 points at 200 patients per arm), and, as in
+the paper, the two genotypes differ by only a few points, which is why the
+authors' dose recommendation does not depend on genotype. Two parts of the
+table are not expected to match exactly:
+
+* **Doses above 600 mg.** The paper corrected the simulated Cmax at doses above
+  600 mg with a previously published Cmax change multiplier for rifampicin's
+  more-than-proportional exposure (Methods 2.6, reference 23). The multiplier
+  values are not printed, and the packaged model, like the fitted one, is
+  linear in dose.
+* **The >70 kg band.** The band's weight distribution is not published. The
+  truncated log-normal used here places most patients just above 70 kg, which
+  gives higher attainment than Table S1; the paper's virtual patients were
+  evidently heavier on average. The Discussion notes the paper's own
+  disagreement in this band between simulated and observed Cmax (47.4% vs 12.2%
+  below target at 600 mg).
+
+```{r pta-plot}
+pta_cmp |>
+  pivot_longer(c(published, simulated), names_to = "source", values_to = "pta") |>
+  ggplot(aes(dose, pta, colour = genotype, linetype = source)) +
+  geom_line() +
+  geom_point(size = 1) +
+  geom_hline(yintercept = 90, linetype = "dotted") +
+  facet_wrap(~band, nrow = 1) +
+  labs(
+    x = "Daily dose (mg)", y = "% with Cmax >= 8 ug/mL",
+    colour = "rs4149056", linetype = NULL,
+    caption = "Replicates Supplementary Table S1 / Fig. S3 of Hoa 2024."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom", axis.text.x = element_text(angle = 90, vjust = 0.5))
+```
+
+# Assumptions and deviations
+
+* **Wild-type effect size.** Table 3 prints theta2 = 0.17; the Abstract and
+  Discussion give the unrounded 16.6% and the Results give typical CL/F values
+  of 7.05 and 6.05 L/h. The model uses 0.166, which reproduces all three.
+* **Genotype columns.** The paper pools TC and CC as the reference 'variant'
+  group. The model reads the library's two existing indicator columns
+  `SNP_SLCO1B1_RS4149056_HET` and `SNP_SLCO1B1_RS4149056_HOM` and treats a
+  patient as wild-type when both are 0; no separate CC effect exists.
+* **Inter-individual variability.** Table 3 reports %CV without a definition;
+  variances are taken as log(1 + CV^2) for the log-normal (exponential) random
+  effects described in Supplementary S.1. No covariances are reported, so the
+  omega matrix is diagonal.
+* **Residual error.** Table 3 labels both components sigma^2 and its footnote
+  defines sigma^2 as the variance of residual variability, so the standard
+  deviations are sqrt(1.77) = 1.33 mg/L and sqrt(0.18) = 0.42. The same
+  group's earlier pyrazinamide paper reported its residual error as a standard
+  deviation in concentration units (`Kim_2023_pyrazinamide`), so a reading of
+  1.77 mg/L and 0.18 as standard deviations cannot be excluded. No published
+  output separates the two readings: the Table S1 attainment is reproduced from
+  individual predictions without residual error, and adding residual error under
+  either reading moves the simulated attainment far from Table S1.
+* **Autoinduction.** All patients had received rifampicin for at least two
+  weeks; the model describes the induced steady state only.
+* **Virtual cohorts.** Body-weight spread (log-normal, sdlog 0.18) and the
+  within-band weight distributions are assumptions; only medians and ranges are
+  published. Genotypes are simulated as TT versus TC (the HOM column is 0
+  throughout), which is equivalent for the model because TC and CC share one
+  effect.
+* **Fig. 4 comparison.** The paper's Fig. 4 shows empirical-Bayes (post-hoc)
+  estimates of the training-set patients, which shrink toward the typical value;
+  the vignette compares them against fully simulated patients, so the medians
+  are expected to agree and the spreads are not.
+* **Errata.** No erratum or corrigendum was found for this article
+  (checked 2026-12-19).

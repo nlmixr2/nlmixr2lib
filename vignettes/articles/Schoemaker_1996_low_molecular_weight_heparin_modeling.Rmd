@@ -108,7 +108,7 @@ place for review.
 | CV(F) | 34.8% | `etalfdepot ~ 0.1211` | Table 4 |
 | CV(Base) | 16.6% | `etalrbase ~ 0.166^2` | Table 4 |
 | CV(APTT0) | 10.6% | `etalrbase_APTT ~ 0.01124` | Table 4 |
-| CV(I10) | 19.6% | `etalI10 ~ 0.03842` | Table 4 |
+| CV(I10) | 19.6% | `etali10 ~ 0.03842` | Table 4 |
 | s.d. residual anti-Xa | 0.0207 IU/mL | `addSd = 0.0207` | Table 4 footnote |
 | s.d. residual APTT | 1.70 s | `addSd_APTT = 1.70` | Table 4 footnote |
 

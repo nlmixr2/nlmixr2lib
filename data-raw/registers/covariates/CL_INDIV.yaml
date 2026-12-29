@@ -1,0 +1,39 @@
+names:
+- CL_INDIV
+type: continuous
+scope: specific
+units: L/h
+description: 'Individual point estimate of the modelled drug''s clearance, supplied
+  per-subject as a fixed data column. Used in sequential PK->PD models where the PK
+  structure has been fixed from a previously-published population PK analysis and
+  the per-subject empirical-Bayes (POSTHOC) clearances are passed through to drive
+  the PD layer rather than being re-estimated alongside the PD parameters. Units:
+  document per-model via `covariateData[[CL_INDIV]]$units`.'
+source_aliases:
+- alias: CLI
+  note: '`CLI` -- used in `Friberg_2002_paclitaxel.R` (NM-TRAN data column for per-subject
+    paclitaxel CL).'
+  from: header
+example_models:
+- Friberg_2002_paclitaxel.R
+- Wahlby_2004_paclitaxel_myelosuppression.R
+- Yarur_2025_ustekinumab_clinbiorem_cl.R
+- Yarur_2025_ustekinumab_ehi50_cl.R
+- Cerou_2024_amcenestrant.R
+- Cerou_2024_amcenestrant_ameera12.R
+- Du_2026_cendakimab.R
+- Eser_2021_infliximab_ada.R
+- Mould_2026_infliximab_endorem.R
+- Mould_2026_infliximab_crpnorm.R
+- Mould_2026_infliximab_ada.R
+- Mould_2026_infliximab_composite.R
+- Mould_2026_infliximab_ada_tte.R
+- FDA_1996_docetaxel_neutropenia.R
+notes: 'Reference: used directly inside `model` as `CL_INDIV` in place of an estimated
+  `cl <- exp(lcl + etalcl)`. Specific scope because the value is intrinsically tied
+  to the modelled drug -- there is no shared meaning across drugs. Each model''s `covariateData[[CL_INDIV]]$notes`
+  should state which upstream popPK source the EBE values come from (e.g., Henningsson
+  2001 paclitaxel popPK, fixed in the DDMORE encoding) and whether placebo periods
+  are present. Companion volumes are registered as `VC_INDIV` and `VP_INDIV`.'
+gloss: canonical for per-subject empirical-Bayes drug clearance
+section: Drug exposure metrics

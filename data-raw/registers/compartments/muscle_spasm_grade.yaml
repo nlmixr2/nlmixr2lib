@@ -1,0 +1,20 @@
+names:
+- muscle_spasm_grade
+role: 'Muscle-spasm adverse-event grade (NCI CTCAE) as an ordinal rxode2 endpoint,
+  `muscle_spasm_grade ~ c(p0, p1)`: rxode2 categories 1, 2 and 3 are grade 0 (none),
+  grade 1 and pooled grade 2/3.'
+source_aliases:
+- alias: DV
+  note: '`DV` (0 / 1 / 2 / 3, with 2 and 3 sharing one probability) -- Lu 2020 Model
+    S1.'
+  from: header
+example_models:
+- Lu_2020_vismodegib_spasm_po.R
+- Lu_2020_vismodegib_spasm_dtmm.R
+- Lu_2020_vismodegib_spasm_ctmm.R
+notes: Sibling endpoint of `hfs_grade` and `fatigue_grade`. A model that pools a different
+  set of grades documents the category mapping in its own file; a probability of a
+  landmark threshold (for example any grade at week 12) is a `prob_<endpoint>` output,
+  not this name.
+gloss: canonical muscle-spasm grade ordinal output
+section: Paper-specific PD-endpoint output states

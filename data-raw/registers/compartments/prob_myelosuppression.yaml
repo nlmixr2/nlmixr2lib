@@ -1,0 +1,15 @@
+names:
+- prob_myelosuppression
+role: Probability (0..1) that a patient develops drug-associated myelosuppression
+  defined as a COMPOSITE of laboratory thrombocytopenia OR anaemia (each a relative
+  fall from the on-treatment baseline), in a static landmark exposure-safety logistic
+  model with no time dimension.
+example_models: Wu_2022_linezolid_myelosuppression.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct
+  from `prob_plt_decrease` and `prob_anemia`, which are single-lineage CTCAE grade
+  >= 3 endpoints: this one is the union of a platelet endpoint and a haemoglobin endpoint,
+  each defined by a relative fall from baseline rather than a CTCAE grade, so it is
+  neither a subset nor a superset of either. Also distinct from the Friberg-chain
+  `circ` states, which carry a cell count through an ODE chain.'
+gloss: canonical composite linezolid-type myelosuppression probability output
+section: Paper-specific PD-endpoint output states

@@ -83,13 +83,13 @@ reported, so the simulations below are deterministic.
 | Quantity | HER2+ | Triple negative | Source |
 |---|---|---|---|
 | Initial tumor volume (mL), `lrbase_tumor` | 0.1 (assumed, fixed) | 0.0384 | Table 2 |
-| lambda0 (1/day), `ltumorExpGrowth` | 0.2 | 0.0393 | Table 2 |
-| lambda1 (g/day, read as mL/day), `ltumorLinGrowth` | 0.12 | 0.5457 | Table 2 |
+| lambda0 (1/day), `ltumor_exp_growth` | 0.2 | 0.0393 | Table 2 |
+| lambda1 (g/day, read as mL/day), `ltumor_lin_growth` | 0.12 | 0.5457 | Table 2 |
 | Psi, `psi` | 0.7 | 0.9985 | Table 2 |
 | Number of transit compartments | 3 | 4 | Table 2; Figure 1; Results 3.2 |
-| k1 (1/day), `ldamageTransit` | 0.39 | 0.0007 | Table 2 |
+| k1 (1/day), `ldamage_transit` | 0.39 | 0.0007 | Table 2 |
 | IC50 (uM), `lic50` | 0.0187 | 0.0001 | Table 2 |
-| Kmax (1/day), `lkmax` | 0.3683 | 0.0533 | Table 2 |
+| Kmax (1/day), `lkkill` | 0.3683 | 0.0533 | Table 2 |
 | Hill coefficient, `lhill` | 0.5 | 0.5 | Table 2 |
 | Drug input | total plasma concentration | total plasma concentration | Table 2; Figure 1 |
 | Drug effect `Kmax * Cp^H / (IC50^H + Cp^H)` | | | Figure 1 |

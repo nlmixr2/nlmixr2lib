@@ -26,6 +26,7 @@ Ma_2022_fluorouracil_sw620_biw_mouse_qsp <- function() {
     "dsb",
     "dsb_baseline"
   )
+  paper_specific_parameters <- c("k56")
 
   units <- list(
     time = "min",
@@ -274,7 +275,7 @@ Ma_2022_fluorouracil_sw620_biw_mouse_qsp <- function() {
     label("Relative DSB excess giving half-maximal damage EC50,damage (unitless)")  # Table 4, Model 6 -> footnote b: Model 3 value
     lambda_g <- 0.00028371
     label("Tumour growth rate lambda_g (1/min)")  # Table 4, Model 6
-    pmax <- 11.623
+    popmax <- 11.623
     label("Tumour carrying capacity Pmax (cm^3)")  # Table 4, Model 6
     lambda_d <- 3.4289e-05
     label("Natural tumour-cell death rate lambda_d (1/min)")  # Table 4, Model 6
@@ -402,7 +403,7 @@ Ma_2022_fluorouracil_sw620_biw_mouse_qsp <- function() {
     e_dsb <- emax_damage * dsb_deviation^gamma_tv / (ec50_damage^gamma_tv + dsb_deviation^gamma_tv)
     e_dsb_lag <- emax_damage * dsb_deviation_lag^gamma_tv / (ec50_damage^gamma_tv + dsb_deviation_lag^gamma_tv)
     cycling_cells(0) <- TUM_VOL / 1000
-    d/dt(cycling_cells) <- e_a * lambda_g * cycling_cells * (1 - cycling_cells / pmax) -
+    d/dt(cycling_cells) <- e_a * lambda_g * cycling_cells * (1 - cycling_cells / popmax) -
       (1 + e_dsb) * lambda_d * cycling_cells
     # Life-span model: cells damaged at t - Td,Tv leave the tumour at t.
     # Before Td,Tv the delayed DSB excess is 0, so the delayed term vanishes

@@ -1,0 +1,19 @@
+names:
+- CMAX_CYSMCMMAF
+type: continuous
+scope: specific
+units: ng/mL
+description: Maximum plasma concentration of cysteine-maleimidocaproyl monomethyl
+  auristatin F (cys-mcMMAF), the payload catabolite released from belantamab mafodotin,
+  after the first dose of Cycle 1, from individual post hoc PK estimates. Time-fixed
+  per subject.
+example_models: Papathanasiou_2026_belantamab_bcva_2050_one_eye.R
+notes: 'Reference: continuous, entered uncentred on the logit in the founding model.
+  Member of the `CMAX_<analyte>` family (`CMAX_APTM`, `CMAX_AMIKACIN`, `CMAX_NEMONOXACIN`).
+  The measured analyte is the cysteine adduct of the payload, not free MMAF, so it
+  is not spelled `CMAX_MMAF`. Plasma, Cycle 1, first dose. The same paper carries
+  the conjugate exposure as `CAV`; an absolute exposure column is analyte- and matrix-specific,
+  so the two are not interchangeable.'
+gloss: canonical for peak plasma concentration of the belantamab mafodotin payload
+  cys-mcMMAF
+section: Drug exposure metrics

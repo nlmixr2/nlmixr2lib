@@ -74,7 +74,7 @@ in `inst/modeldb/specificDrugs/Nielsen_2015_vigabatrin.R`. Collected here:
 | `laquad` | -1.2900 | Table 3 "LN a" (SE 0.2280); Eq. 10f |
 | `lblin` | -0.1220 | Table 3 "LN b" (SE 0.1180); Eq. 10f |
 | `e_wt_dosenorm` | -0.6080 | Table 3 "WT on DNORM" (SE 0.1740); Eq. 10e |
-| `bc_shape` | 0.7450 | Table 3 "SHAPE - Adults" (SE 0.1040); Eq. 9 |
+| `boxcox_baseline_rate` | 0.7450 | Table 3 "SHAPE - Adults" (SE 0.1040); Eq. 9 |
 | `lsd_rbase` | -0.3190 | Table 3 "LN v - lambda - Adults" (SE 0.0552) |
 | `e_study_118_sd_rbase` | 0.5860 | Table 3 "D LN v - lambda - Study 118" (SE 0.0867) |
 | `e_study_192_sd_rbase` | 0.8860 | Table 3 "D LN v - lambda - Study 192" (SE 0.1220) |

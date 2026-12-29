@@ -1,0 +1,25 @@
+names:
+- lvmax_lung
+- vmax_lung
+type: log-transformed-pk
+role: 'Maximum rate (amount / time) of saturable transfer of drug from the central
+  compartment into the canonical `lung` tissue compartment. Paired with `lkm_lung`;
+  both are meaningless alone. In the founding example the saturation is on the central
+  AMOUNT: `vmax_lung * central / (km_lung + central)`.'
+source_aliases:
+- alias: Kclmax
+  note: '`Kclmax` -- Liu 2020 Table 4 ("Maximum rate constant from the central compartment
+    to lung"; no unit printed, "h-1" in the Results text) and Equation 1. Equation
+    1 and the Figure 2 arrow `Kclmax/(Acl50 + A1)` multiplying A1 make the flux an
+    amount rate, so the value is carried in mg/h.'
+  from: bullet
+example_models: Liu_2020_hydroxychloroquine_monkey.R
+notes: A well-formed member of the `vmax_<process>` / `km_<process>` disambiguation
+  family (`vmax_rbc` / `km_rbc`, `vmax_saliva` / `km_saliva`, `vmax_reab` / `km_reab`),
+  with the destination token taken from the canonical `lung` compartment. Distinct
+  from the tissue-to-plasma partition coefficients `kp_lung` / `lkp_lung` and from
+  the epithelial-lining-fluid family (`lq_elf`, `km_elf`). With saturable uptake and
+  first-order return (`k_lung_central`) the lung amount plateaus at `vmax_lung / k_lung_central`
+  under sustained high central amounts, independent of dose.
+gloss: canonical maximum rate of saturable central-to-lung transfer
+section: Paper-named mechanistic parameters

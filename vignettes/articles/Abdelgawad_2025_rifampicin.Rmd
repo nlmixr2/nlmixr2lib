@@ -53,7 +53,7 @@ mod_typical <- rxode2::zeroRe(mod)
 # Published constants used throughout, transcribed once from Abdelgawad 2025
 # so no gate below can silently read its target out of the model object.
 pub <- list(
-  ppc            = 0.0593,   # Table 2, pseudo-partition coefficient
+  kp_csf            = 0.0593,   # Table 2, pseudo-partition coefficient
   thalf_eq       = 3.20,     # Table 2, equilibration half-life to CSF (h)
   f_prehepatic   = 0.934,    # Table 2, prehepatic oral bioavailability
   km             = 2.97,     # Table 2, Michaelis-Menten constant (mg/L)
@@ -149,10 +149,10 @@ stopifnot(abs(log(2) / exp(theta[["lke0"]]) - pub$thalf_eq) < 0.005)
 # 2. CLint,max = (Table 2 CLint,max * fu product) / (fu fixed to 0.2). All four
 #    strata must round-trip back to the printed products.
 clint_fu_back <- c(
-  std_d3   = exp(theta[["lclint_max_std_d3"]]),
-  std_d28  = exp(theta[["lclint_max_std_d28"]]),
-  high_d3  = exp(theta[["lclint_max_high_d3"]]),
-  high_d28 = exp(theta[["lclint_max_high_d28"]])
+  std_d3   = exp(theta[["lclint_hepatic_max_std_d3"]]),
+  std_d28  = exp(theta[["lclint_hepatic_max_std_d28"]]),
+  high_d3  = exp(theta[["lclint_hepatic_max_high_d3"]]),
+  high_d28 = exp(theta[["lclint_hepatic_max_high_d28"]])
 ) * 0.2
 stopifnot(length(clint_fu_back) == 4L)
 stopifnot(max(abs(clint_fu_back - pub$clint_fu)) < 0.05)
@@ -185,7 +185,7 @@ PPC divided by the unbound fraction in plasma, which the paper reports
 separately as 1 - 0.828.
 
 ```{r frac_free}
-frac_free <- pub$ppc / pub$fu_plasma
+frac_free <- pub$kp_csf / pub$fu_plasma
 stopifnot(abs(frac_free - pub$frac_free_csf) < 0.02)
 frac_free
 ```
@@ -275,7 +275,7 @@ ratio_tbl <- strata |>
 
 stopifnot(nrow(ratio_tbl) == 4L)
 # Numerical-quadrature error only; the identity is exact.
-stopifnot(max(abs(ratio_tbl$`CSF:plasma AUC ratio` - pub$ppc) / pub$ppc) < 0.005)
+stopifnot(max(abs(ratio_tbl$`CSF:plasma AUC ratio` - pub$kp_csf) / pub$kp_csf) < 0.005)
 
 ratio_tbl |>
   dplyr::rename("Regimen" = label) |>
@@ -316,13 +316,13 @@ fill <- dplyr::filter(infusion, time >= 1, time <= 10)
 stopifnot(nrow(fill) > 100L)
 # Guard: the window must be genuinely un-equilibrated, so the driving gap is
 # large compared with the rounding of the published PPC. Realised ratio ~0.5.
-equil_frac <- median(fill$Ccsf / (pub$ppc * fill$Cc))
+equil_frac <- median(fill$Ccsf / (pub$kp_csf * fill$Cc))
 stopifnot(equil_frac < 0.9)
 
 mid <- function(x) (utils::head(x, -1) + utils::tail(x, -1)) / 2
 ke0_recovered <- median(
   diff(fill$Ccsf) / diff(fill$time) /
-    (pub$ppc * mid(fill$Cc) - mid(fill$Ccsf))
+    (pub$kp_csf * mid(fill$Cc) - mid(fill$Ccsf))
 )
 # Deterministic (typical-value, zeroRe) quantity; realised 3.1979 h against the
 # printed 3.20 h. The bound still goes red on any mis-encoding of ke0 -- the

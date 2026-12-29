@@ -1,0 +1,49 @@
+names:
+- PARA
+type: continuous
+scope: specific
+units: parasites/uL
+description: Asexual Plasmodium parasite count per microlitre of blood. May be admission-only
+  (time-fixed) or time-varying with serial counts across follow-up (last-observation-carried-forward
+  is the typical NONMEM idiom in this lab's malaria models). Document time-varying
+  vs time-fixed mode in `covariateData[[PARA]]$notes` per model.
+source_aliases:
+- alias: PARA
+  note: '`PARA` -- used in `Kloprogge_2014_quinine.R` (raw parasitaemia in parasites/uL,
+    time-varying via last-observation-carried-forward across the 7-day quinine treatment
+    course), in `Kloprogge_2018_lumefantrine.R` (admission-only / time-fixed parasitaemia,
+    centered at the model-building geometric-mean 15,800 parasites/uL = log10 4.2),
+    in `Tarning_2012_dihydroartemisinin.R` (admission-only / time-fixed parasitaemia,
+    centered at the typical-patient log10(PARA) = 3.98 reported in the Table 4 footnote
+    of Tarning 2012 AAC), and in `Hien_2017_cipargamin.R` (admission-only / time-fixed
+    parasitaemia in parasites/uL, used to seed the initial-condition split of the
+    two-population parasite clearance PD model into sensitive and refractory subpools).'
+  from: bullet
+example_models:
+- Lill_2022_oral2cmt_malariaBliss.R
+- McCarthy_2016_artefenomel.R
+- Kloprogge_2014_quinine.R
+- Tchaparian_2016_lumefantrine_recurrence.R
+- Kloprogge_2018_lumefantrine.R
+- Tarning_2012_dihydroartemisinin.R
+- Ding_2024_piperaquine.R
+- Ding_2026_lumefantrine.R
+- Hien_2017_cipargamin.R
+notes: 'Reference: used with log-transformed linear forms `(1 + e * log10(PARA))`
+  or `(1 + e * (log10(PARA) - ref))` when the source paper applies the log transform
+  inside the model. Reference values observed: implicit log10(PARA) = 0 (i.e. PARA
+  = 1 parasite/uL) in Kloprogge 2014 (the linear form anchors F at the typical population
+  estimate when PARA = 1). Companion to `LNPC` -- both canonicals describe the same
+  biological quantity (asexual Plasmodium parasite count) but differ in the transform
+  location: `LNPC` is pre-transformed to natural log at dataset-assembly time and
+  used as `(LNPC - ref)`, whereas `PARA` is the raw count with the log transform applied
+  inside `model()`. Use `PARA` when the source paper reports the covariate coefficient
+  on the log10 scale (per log10 parasitaemia) and / or when parasitaemia is time-varying.
+  Use `LNPC` when the source dataset pre-computes the natural log at admission. Scope:
+  specific because the gating-at-1 convention and the log10-inside-model() idiom reflect
+  the Mahidol-Oxford malaria popPK lab''s specific implementation; a future malaria
+  PK model that uses a different gating threshold (e.g., LOQ-aware, or log base-e
+  inside the model) or a different reference value should document its own convention
+  in `covariateData[[PARA]]$notes`.'
+gloss: canonical for raw Plasmodium parasitaemia (parasites/uL)
+section: Infectious disease

@@ -71,6 +71,7 @@ Aoki_2024_intratarget_microdosing_pbpk <- function() {
     "auc_central",
     "auc_int_tumor"
   )
+  paper_specific_parameters <- c("wt")
 
   # Time in hours. The published code works in molar units throughout: the
   # tissue states hold concentrations in umol/L (micromolar) and the

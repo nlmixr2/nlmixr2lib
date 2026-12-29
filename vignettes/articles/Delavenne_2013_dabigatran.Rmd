@@ -1,0 +1,439 @@
+---
+title: "Dabigatran with clarithromycin (Delavenne 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dabigatran with clarithromycin (Delavenne 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Delavenne_2013_dabigatran"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Delavenne_2013_dabigatran"))$description`
+* Article (open access): <https://doi.org/10.1111/bcp.12055> (PMC3703233)
+
+Dabigatran etexilate (DE) is an oral prodrug of the direct thrombin inhibitor
+dabigatran, with a low and variable bioavailability that depends in part on
+intestinal P-glycoprotein (P-gp). Delavenne 2013 gave ten healthy men a single
+300 mg dose of DE alone and, in the other period of a two-way crossover, after
+three days of clarithromycin (a strong P-gp inhibitor), and modelled the
+dabigatran plasma concentration and the ecarin clotting time (ECT) jointly in
+MONOLIX. The final model has:
+
+1. **An inverse-Gaussian absorption input** with mean absorption time `MAT`
+   and relative dispersion `CV` (Methods, Pharmacokinetic model), which fitted
+   far better than first-order or zero-order absorption (objective function
+   758.6 versus 959.5 and 946.7).
+2. **Two-compartment disposition** (`CL`, `Q`, `Vc`, `Vp`).
+3. **A linear concentration-ECT relationship**, `ECT = ECT0 + K * C`.
+4. **A clarithromycin effect on bioavailability only.** `F` was fixed at 6.5%
+   for DE alone (no intravenous data) and estimated at 10.1% with
+   clarithromycin; the between-subject variability of `F` also rose, from 0.386
+   to 0.725 (Results, Testing the interaction).
+
+# Population
+
+Ten healthy male Caucasian volunteers, median (range) age 22 (18-33) years,
+height 180 (175-188) cm and weight 75 (64-82) kg, with normal coagulation
+tests and plasma creatinine 77 (72-95) umol/L (Results, Population
+description). Each took 300 mg DE (two Pradaxa 150 mg capsules) after an
+overnight fast in both periods, 6 days apart; in the clarithromycin period they
+had taken 500 mg clarithromycin twice daily for 3 days and took another 500 mg
+with the DE dose (Methods, Treatment procedure). Dabigatran concentration and
+ECT were sampled at 0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10 and 23.5 h after each DE
+dose. Weight, body mass index, lean body weight, height, age and creatinine
+clearance were screened as covariates and none was retained.
+
+The same information is available programmatically via
+`readModelDb("Delavenne_2013_dabigatran")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Inverse-Gaussian input `fA(t) = D F sqrt(MAT / (2 pi CV^2 t^3)) exp(-(t - MAT)^2 / (2 CV^2 MAT t))` | -- | Methods, Pharmacokinetic model equation |
+| Covariate model `ln(theta_i) = ln(mu) + beta Clari + eta + gamma Clari` | -- | Methods, Covariate model equation |
+| Linear ECT model | `ECT = ECT0 + K C` | Results, Population PK/PD model (printed as `K x C x ECT0`; see Assumptions) |
+| `lmat` (MAT) | log(1.65 h) | Table 1 |
+| `lcv_invgauss1` (CV) | log(0.622) | Table 1 |
+| `lfdepot` (F) | fixed(log(0.065)) | Table 1 'F 0.065 (fixed)'; Methods, Model development |
+| `e_conmed_clarithromycin_fdepot` (beta) | log(0.101 / 0.065) | Table 1 'F* 0.101' |
+| `lvc` (Vc) | log(48.3 L) | Table 1 |
+| `lvp` (Vp) | log(68.7 L) | Table 1 |
+| `lq` (Q) | log(20.6 L/h) | Table 1 |
+| `lcl` (CL) | log(14.8 L/h) | Table 1 |
+| `le0` (ECT0) | log(31.3 s) | Table 1 |
+| `lslope_dabigatran` (K) | log(0.435 s per ug/L) | Table 1 |
+| `etalmat`, `etalcv_invgauss1`, `etalfdepot`, `etalvc`, `etalslope_dabigatran` | 0.0722^2, 0.152^2, 0.386^2, 0.105^2, 0.178^2 | Table 1, 'Interpatient SD' |
+| `etalfdepot_conmed_clarithromycin` (gamma) | 0.725^2 - 0.386^2 = 0.3766 | Table 1 'F*' interpatient SD 0.725; Results, Testing the interaction |
+| `addSd`, `propSd` (concentration) | 4.65 ug/L, 0.105 | Table 1, Error model |
+| `propSd_ECT` | 0.078 | Table 1, Error model |
+
+## Implementation notes
+
+* **Absorption input.** The inverse-Gaussian density is applied as its hazard,
+  `pdf(t) / S(t)`, on the bioavailable amount in `depot` (`f(depot) = F`).
+  After one dose the depot holds `F * D * S(t)`, so the input rate is exactly
+  the paper's `F * D * pdf(t)`. With overlapping doses (not studied in the
+  paper) the hazard uses the time since the latest dose for the whole depot,
+  which conserves mass but is an approximation.
+* **Dose units.** Doses are entered in mg of dabigatran etexilate, as the
+  paper's `D`; the model applies `F` directly, with no molecular-weight
+  conversion to dabigatran (see Assumptions).
+* **Clarithromycin covariate.** `CONMED_CLARITHROMYCIN` is 1 on every record of
+  the clarithromycin period and 0 otherwise. In a crossover simulation the same
+  subject keeps its `etalfdepot` in both periods and adds
+  `etalfdepot_conmed_clarithromycin` only in the clarithromycin period.
+
+```{r model}
+mod <- readModelDb("Delavenne_2013_dabigatran")
+mod_typ <- rxode2::zeroRe(mod)
+
+dose_de <- 300 # mg dabigatran etexilate
+samp_times <- c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 23.5) # Methods, Sample collection
+p_start <- 240 # start of the second period (h); dabigatran is fully washed out
+
+# Event-table builder for a two-period crossover. The model declares two
+# endpoints (Cc and ECT), so observation rows sit on the `central` state and
+# carry dvid = 1; both observables come back as columns on every observation
+# row. Each record carries the CONMED_CLARITHROMYCIN value of its own period.
+make_events <- function(ids, obs_times) {
+  per <- function(start, clari) {
+    dose <- data.frame(
+      id = ids, time = start, evid = 1L, amt = dose_de, cmt = "depot",
+      dvid = NA_integer_, CONMED_CLARITHROMYCIN = clari
+    )
+    obs <- expand.grid(id = ids, tp = obs_times)
+    obs <- data.frame(
+      id = obs$id, time = start + obs$tp, evid = 0L, amt = 0, cmt = "central",
+      dvid = 1L, CONMED_CLARITHROMYCIN = clari
+    )
+    rbind(dose, obs)
+  }
+  ev <- rbind(per(0, 0L), per(p_start, 1L))
+  ev[order(ev$id, ev$time, -ev$evid), ]
+}
+add_period <- function(sim) {
+  sim |>
+    dplyr::mutate(
+      clari = as.integer(time >= p_start),
+      treatment = ifelse(clari == 1L, "DE + clarithromycin", "DE alone"),
+      tpd = time - clari * p_start
+    )
+}
+```
+
+# Deterministic checks
+
+## Inverse-Gaussian input and exposure
+
+For the typical subject the cumulative amount absorbed must equal
+`F * D` times the inverse-Gaussian cumulative distribution function, and
+AUC0-inf must equal `F * D / CL`. Both compare the solve against its own closed
+form, so the tolerance is the integrator's.
+
+```{r typical-checks}
+ig_cdf <- function(t, mat, cv) {
+  lam <- mat / cv^2
+  pnorm(sqrt(lam / t) * (t / mat - 1)) + exp(2 * lam / mat) * pnorm(-sqrt(lam / t) * (t / mat + 1))
+}
+grid <- c(seq(0, 24, by = 0.05), seq(24.5, 400, by = 0.5))
+typ <- rxode2::rxSolve(
+  mod_typ,
+  make_events(1L, grid) |> dplyr::filter(time < p_start),
+  returnType = "data.frame"
+)
+f_alone <- 0.065
+absorbed <- f_alone * dose_de - typ$depot # mg absorbed
+expected <- f_alone * dose_de * ig_cdf(pmax(typ$time, 1e-9), 1.65, 0.622)
+stopifnot(max(abs(absorbed - expected)) < 1e-4 * f_alone * dose_de)
+
+auc_typ <- sum(diff(typ$time) * (head(typ$Cc, -1) + tail(typ$Cc, -1)) / 2)
+auc_closed <- f_alone * dose_de / 14.8 * 1000 # ug*h/L
+stopifnot(abs(auc_typ / auc_closed - 1) < 0.005)
+
+typ_cl <- rxode2::rxSolve(
+  mod_typ,
+  make_events(1L, grid[grid < 200]) |> dplyr::filter(time >= p_start),
+  returnType = "data.frame"
+)
+auc_typ_cl <- sum(diff(typ_cl$time) * (head(typ_cl$Cc, -1) + tail(typ_cl$Cc, -1)) / 2)
+# The typical AUC ratio is the bioavailability ratio F*/F (Table 1).
+stopifnot(abs(auc_typ_cl / auc_typ - 0.101 / 0.065) < 0.005)
+
+# ECT before the dose is the baseline ECT0.
+stopifnot(abs(typ$ECT[typ$time == 0] - 31.3) < 1e-8)
+
+data.frame(
+  Quantity = c("Typical AUC0-inf alone (ug*h/L)", "F * D / CL (ug*h/L)",
+               "Typical AUC ratio with / without clarithromycin", "F* / F",
+               "Typical Cmax alone (ug/L)", "Typical tmax alone (h)"),
+  Value = signif(c(auc_typ, auc_closed, auc_typ_cl / auc_typ, 0.101 / 0.065,
+                   max(typ$Cc), typ$time[which.max(typ$Cc)]), 4)
+) |>
+  knitr::kable(caption = "Typical-subject checks against closed forms.")
+```
+
+# Virtual cohort
+
+The paper's subjects were ten young healthy men; the model has no continuous
+covariates, so a virtual cohort is defined only by the random effects. 200
+virtual subjects each complete both periods, so each carries the same
+`etalfdepot`, `etalmat`, `etalcv_invgauss1`, `etalvc` and `etalslope_dabigatran`
+in both periods.
+
+```{r cohort}
+rxode2::rxSetSeed(20130107)
+n_sub <- 200
+vpc_grid <- sort(unique(c(seq(0, 6, by = 0.1), seq(6.25, 23.5, by = 0.25))))
+sim <- rxode2::rxSolve(
+  mod, make_events(seq_len(n_sub), vpc_grid),
+  returnType = "data.frame", keep = "CONMED_CLARITHROMYCIN"
+) |>
+  add_period()
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$ECT))
+```
+
+# Absorption rate with and without clarithromycin (replicates Figure 1)
+
+```{r fig1, fig.cap = "Replicates Figure 1 of Delavenne 2013: median (solid) and 5th and 95th percentiles (dashed) of the dabigatran absorption rate without (A) and with (B) clarithromycin."}
+abs_rate <- sim |>
+  dplyr::filter(tpd <= 5) |>
+  dplyr::mutate(rate = hz_invgauss1 * depot * 1000) |> # ug/h
+  dplyr::group_by(treatment, tpd) |>
+  dplyr::summarise(
+    p05 = quantile(rate, 0.05), p50 = median(rate), p95 = quantile(rate, 0.95),
+    .groups = "drop"
+  )
+ggplot(abs_rate, aes(tpd)) +
+  geom_line(aes(y = p50)) +
+  geom_line(aes(y = p05), linetype = "dashed") +
+  geom_line(aes(y = p95), linetype = "dashed") +
+  facet_wrap(~treatment) +
+  labs(x = "Time after dose (h)", y = "Absorption rate (ug/h)")
+
+peak_rate <- abs_rate |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(peak_median = max(p50), t_peak = tpd[which.max(p50)])
+peak_rate |>
+  dplyr::rename("Period" = treatment, "Peak of the median rate (ug/h)" = peak_median,
+                "Time of the peak (h)" = t_peak) |>
+  knitr::kable(digits = c(0, 0, 1),
+             caption = "Peak of the median absorption rate (Figure 1: about 8,200 and 13,000 ug/h, both near 1 h).")
+```
+
+The median absorption rate peaks at about 1 h in both periods, as in Figure 1,
+which places the paper's `CV` as the coefficient of variation (`CV^2` = 0.387)
+rather than the relative variance (with `CV^2` = 0.622 the peak would move to
+about 0.73 h). The heights of the simulated peaks, about 11,000 and
+15,500 ug/h, are about 35% and 20% above the figure's (about 8,200 and
+13,000 ug/h); see Assumptions and deviations.
+
+# Visual predictive check (replicates Figure 2)
+
+```{r fig2, fig.cap = "Replicates Figure 2 of Delavenne 2013: median and 90% prediction interval of simulated dabigatran concentration and ECT, both periods pooled, including residual error."}
+# The simulated observation `sim` holds the Cc endpoint (dvid = 1); ECT with
+# residual error is drawn here from its proportional error model.
+vpc <- sim |>
+  dplyr::mutate(
+    conc_obs = sim,
+    ect_obs = ECT * (1 + 0.078 * stats::rnorm(dplyr::n()))
+  ) |>
+  tidyr::pivot_longer(c(conc_obs, ect_obs), names_to = "endpoint") |>
+  dplyr::mutate(endpoint = ifelse(endpoint == "conc_obs",
+                                  "Concentration (ug/L)", "ECT (s)")) |>
+  dplyr::group_by(endpoint, tpd) |>
+  dplyr::summarise(
+    p05 = quantile(value, 0.05), p50 = median(value), p95 = quantile(value, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(tpd)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "grey80") +
+  geom_line(aes(y = p50)) +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "Time after dose (h)", y = NULL)
+```
+
+Figure 2 shows a median concentration peak of about 200 ug/L near 2 h with an
+upper 90% bound of about 530 ug/L, and a median ECT peak of about 120 s with an
+upper bound near 270 s, returning to about 40 s at 23.5 h. The simulated
+medians match; the simulated upper bounds (about 620 ug/L and 310 s) sit above
+the figure's. The paper's VPC re-simulated the ten study subjects 1000 times,
+and the heavy upper tail here comes from the clarithromycin-period variability
+of F (SD 0.725), so a 200-subject cohort reaches further into it.
+
+```{r fig2-check}
+vpc_at <- function(ep, t, col) {
+  v <- vpc[[col]][vpc$endpoint == ep & abs(vpc$tpd - t) < 1e-9]
+  if (length(v) != 1L) stop("no unique VPC row for ", ep, " at ", t)
+  v
+}
+fig2 <- data.frame(
+  Quantity = c("Median concentration at 2 h (ug/L)", "95th percentile concentration at 2 h (ug/L)",
+               "Median ECT at 2 h (s)", "95th percentile ECT at 2 h (s)",
+               "Median ECT at 23.5 h (s)"),
+  Simulated = c(vpc_at("Concentration (ug/L)", 2, "p50"), vpc_at("Concentration (ug/L)", 2, "p95"),
+                vpc_at("ECT (s)", 2, "p50"), vpc_at("ECT (s)", 2, "p95"),
+                vpc_at("ECT (s)", 23.5, "p50")),
+  Figure2 = c(200, 530, 120, 270, 40)
+)
+knitr::kable(fig2, digits = 0, caption = "Simulated VPC versus values read from Figure 2.")
+# Medians only: the median ECT and concentration near the peak move by tens
+# of percent with a mis-transcribed F, CL, Vc or K.
+stopifnot(
+  abs(fig2$Simulated[1] / 200 - 1) < 0.3,
+  abs(fig2$Simulated[3] / 120 - 1) < 0.2,
+  abs(fig2$Simulated[5] / 40 - 1) < 0.2
+)
+```
+
+# PKNCA: Cmax and AUC with and without clarithromycin
+
+The paper reports the median (min-max) peak concentration and AUC of the ten
+subjects in each period (Results, Testing the interaction). The simulated
+cohort is analysed at the trial's sampling times with PKNCA; AUC is taken over
+the sampled interval, 0-23.5 h.
+
+```{r pknca}
+nca_conc <- sim |>
+  dplyr::filter(!is.na(Cc), tpd %in% samp_times) |>
+  dplyr::select(id, treatment, time = tpd, Cc)
+stopifnot(all(nca_conc$Cc >= -1e-9))
+nca_conc$Cc <- pmax(nca_conc$Cc, 0)
+nca_dose <- sim |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, dose = dose_de)
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id, concu = "ug/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(nca_dose, dose ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(start = 0, end = 23.5, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~auclast,
+  "DE alone", 174.4, 1220.5,
+  "DE + clarithromycin", 279.4, 1820.4
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  nca_res, published,
+  by = "treatment", params = c("cmax", "auclast"),
+  units = c(cmax = "ug/L", auclast = "ug*h/L"), tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated median versus the observed medians of Delavenne 2013 (Results, Testing the interaction). * differs by more than 20%.")
+```
+
+```{r pknca-check}
+nca_tab <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(med = median(PPORRES), .groups = "drop")
+med_of <- function(trt, p) {
+  v <- nca_tab$med[nca_tab$treatment == trt & nca_tab$PPTESTCD == p]
+  if (length(v) != 1L) stop("no unique NCA median for ", trt, " / ", p)
+  v
+}
+pct <- c(
+  med_of("DE alone", "cmax") / 174.4,
+  med_of("DE alone", "auclast") / 1220.5,
+  med_of("DE + clarithromycin", "cmax") / 279.4,
+  med_of("DE + clarithromycin", "auclast") / 1820.4
+) - 1
+# A 200-subject median has a sampling error of about 4% (alone) and 7%
+# (clarithromycin, F SD 0.725) and differs between rxode2 builds and thread
+# counts, so the tight check is on the centre of the four rows and each row
+# only has to rule out a gross error. A mis-transcribed F, CL or dose unit
+# moves every row together (a molar conversion of the dose lowers all four by
+# 25%).
+stopifnot(
+  abs(mean(pct)) < 0.12,
+  all(abs(pct) < 0.3)
+)
+```
+
+The simulated medians reproduce the paper's observed medians to within about
+10%. The clarithromycin-period rows are the noisiest: with an SD of 0.725 on
+log F, the median of 200 virtual subjects moves by several percent from one
+random draw to the next (between about -12% and +9% for these two rows over
+five seeds), and the paper's own value is the median of ten subjects. The clarithromycin/alone ratios (paper: +60.2% Cmax, +49.1% AUC) follow
+from the typical bioavailability ratio of 1.55.
+
+# Individual effect of clarithromycin
+
+Because the subject-level random effect `gamma` exists only in the
+clarithromycin period, the per-subject change in exposure varies widely, as the
+three subjects of Figure 3 show (no change, about a twofold and about a
+fourfold rise in peak concentration). Because `gamma` is independent of the
+subject's `eta`, the model also lets a minority of subjects (the lower
+percentiles below) have lower exposure with clarithromycin than without.
+
+```{r individual-ratio, fig.cap = "Distribution of the per-subject AUC0-23.5h ratio (clarithromycin / alone) in the virtual cohort."}
+ratio <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(id, treatment, PPORRES) |>
+  tidyr::pivot_wider(names_from = treatment, values_from = PPORRES) |>
+  dplyr::mutate(ratio = `DE + clarithromycin` / `DE alone`)
+ggplot(ratio, aes(ratio)) +
+  geom_histogram(bins = 30) +
+  scale_x_log10() +
+  labs(x = "AUC ratio, clarithromycin / alone (log scale)", y = "Subjects")
+knitr::kable(
+  data.frame(
+    Statistic = c("Median", "5th percentile", "95th percentile"),
+    Ratio = quantile(ratio$ratio, c(0.5, 0.05, 0.95))
+  ),
+  digits = 2, row.names = FALSE,
+  caption = "Per-subject AUC ratio (typical value 1.55)."
+)
+```
+
+# Assumptions and deviations
+
+* **ECT equation.** The paper prints `ECT = K x C_Dabi x ECT0`, which gives
+  0 s without drug and contradicts its own definition of ECT0 as the baseline
+  ECT. The model uses the additive form `ECT = ECT0 + K * C` of the "linear
+  relationship" the text describes; with Table 1's values it gives 31 s before
+  the dose and about 110-150 s at the typical peak concentration, matching
+  Figure 2 (about 31 s at time zero, a median peak near 120 s and 40 s at
+  23.5 h). The multiplicative form `ECT0 * (1 + K * C)` would give ECT in the
+  thousands of seconds.
+* **CV versus CV^2.** Table 1 labels the dispersion parameter `CV` (0.622),
+  while the absorption equation and the text use `CV^2`. The value is taken as
+  `CV`, so `CV^2` = 0.387; this puts the peak of the median absorption rate at
+  about 1 h as in Figure 1. The interpatient SD of 0.152 is applied to `CV`.
+* **Random effect on F with clarithromycin.** The covariate equation adds a
+  term `gamma * Clari` to the subject's random effect, and the text says the
+  variability of F "increased from 0.386 to 0.725". The Table 1 SD of 0.725 is
+  read as the total SD of `ln(F)` in the clarithromycin period, so `gamma` has
+  variance 0.725^2 - 0.386^2 = 0.3766 and is independent of `eta`. The paper
+  does not state how its software parameterised the extra term.
+* **Dose units.** `D` is entered as the 300 mg DE dose with no conversion to
+  dabigatran molar equivalents. This reproduces the paper's median peak
+  concentration and AUC in both periods; a molar conversion (300 mg DE about
+  225 mg dabigatran) would lower both by 25%. Figure 1, in contrast, plots
+  peak absorption rates about 35% below this model's (closer to the converted
+  dose). The figure's percentiles are close to the range of the ten subjects'
+  individual values rather than to a population simulation, so it is probably
+  drawn from the individual estimates; the medians of Results are used as the
+  reference.
+* **Residual error.** MONOLIX 4.1 parameterised its combined error model as
+  `a + b * f`, which is `combined1()` in nlmixr2.
+* **AUC interval.** The paper does not say which AUC it reports; the simulated
+  AUC is over the sampled 0-23.5 h interval.
+* **Clarithromycin as a period covariate.** The covariate is 1 for the whole
+  clarithromycin period; the model has no clarithromycin concentration and no
+  time course of P-gp inhibition, so it describes clarithromycin at the
+  studied regimen (500 mg twice daily for 3 days plus a dose with DE) only.
+* **No IOV.** The paper found no relevant inter-occasion variability, so none
+  is included.
+* **Supplement.** The online supporting information holds only goodness-of-fit
+  plots (Figure S1), with no parameter values; it was not needed.

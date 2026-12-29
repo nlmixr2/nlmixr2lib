@@ -1,0 +1,20 @@
+names:
+- ohp17_dbs
+role: '17-alpha-hydroxyprogesterone (17-OHP) concentration in a dried blood spot (whole
+  blood on filter paper), in nmol/L: the CAH biomarker suppressed by glucocorticoid
+  replacement. In the founding model it is the observed algebraic alias of an indirect-response
+  `effect` state whose synthesis is inhibited by total plasma cortisol, `ohp17_dbs
+  <- effect`, observed alongside plasma cortisol `Cc`.'
+source_aliases:
+- alias: IPRED
+  note: '`C17-OHP, DBS` -- Stachanow 2023 Figure 4 / Supplementary equations; `A(5)`
+    / `IPRED` in its NONMEM code.'
+  from: header
+example_models: Stachanow_2023_hydrocortisone.R
+notes: The matrix is part of the name because plasma 17-OHP runs several-fold higher
+  than DBS 17-OHP (median plasma / DBS ratio 9.29 in Stachanow 2023), so a plasma
+  or serum 17-OHP output must not reuse it. The paired observed-baseline covariate
+  is `OHP17_DBS_BL` in `covariate-columns.md`. Registered as documentation of a paper-named
+  output of a multi-output model.
+gloss: canonical 17-alpha-hydroxyprogesterone dried-blood-spot concentration output
+section: Paper-specific PD-endpoint output states

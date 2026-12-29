@@ -1,0 +1,26 @@
+names:
+- prob_endorem
+role: Probability (0..1) that a patient with inflammatory bowel disease achieves ENDOSCOPIC
+  REMISSION, defined as an absolute threshold on an endoscopic severity instrument,
+  in a static landmark exposure-response logistic model.
+example_models:
+- Moein_2025_etrolizumab_induction_endorem.R
+- Moein_2025_etrolizumab_maintenance_endorem.R
+- PonceBobadilla_2023_upadacitinib_induction_endorem.R
+- PonceBobadilla_2023_upadacitinib_maintenance_endorem.R
+- Mohamed_2020_upadacitinib_endorem.R
+- Mould_2026_infliximab_endorem.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **Record
+  the threshold per model**, including any anatomical qualifier: in the founding paper
+  endoscopic remission means a Simple Endoscopic Score for Crohn''s Disease <= 4,
+  tightened to <= 2 for patients with ileal-only disease, with no bowel segment scoring
+  above 1 in any subcategory. That ileal exception is why a disease-location covariate
+  can enter this endpoint''s model through the endpoint DEFINITION as well as through
+  biology, and it should not be mistaken for a purely biological covariate effect.
+  See `prob_endoimp` for why the absolute-threshold and relative-change endoscopic
+  endpoints are kept as two canonicals. `mucosal healing` is carried as a source alias
+  because older inflammatory-bowel-disease literature uses it for the same construct,
+  but it is a looser term and a paper using it should have its exact criterion recorded
+  rather than assumed.'
+gloss: canonical endoscopic-remission probability output
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,12 @@
+names:
+- prob_crs_stepup3
+role: Probability (0..1) of any-grade CRS within the dosing window of the THIRD step-up
+  dose of a T-cell-engaging bispecific regimen (for 3-step epcoritamab, the Cycle
+  1 Day 15 second intermediate dose of 3 mg, up to the Day 22 dose), in a static per-dose-window
+  exposure-safety logistic model.
+example_models: Sinnollareddy_2026_epcoritamab_3step_crs_dose3.R
+notes: Only regimens with three step-up doses have this window. See `prob_crs_stepup1`
+  and `prob_crs_stepup1_grade2`.
+gloss: canonical any-grade cytokine-release-syndrome-after-the-third-step-up-dose
+  probability output
+section: MBMA placebo / drug arm output compartments

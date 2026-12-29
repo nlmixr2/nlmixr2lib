@@ -38,6 +38,11 @@ Wang_2024_risperidone_rykindo <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ld3",
+    "logitfburst"
+  )
+
   compartmentData <- list(
     depot = list(
       analyte = "risperidone active moiety (risperidone + 9-OH-risperidone)",

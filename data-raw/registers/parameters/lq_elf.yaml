@@ -1,0 +1,24 @@
+names:
+- lq_elf
+type: log-transformed-pk
+role: 'Inter-compartmental clearance between a central compartment and the lung epithelial-lining-fluid
+  space (volume / time). Second member of the `lq_<destination>` family founded by
+  `lq_milk`, for the same reason: the bare `lq` / `lq2` mean exchange with `peripheral1`
+  / `peripheral2` specifically, so a lung-ELF exchange needs its own destination token.
+  The bare form `q_elf` is used inside `model`. Note that the exchange is generally
+  NOT symmetric in rate -- `q_elf` is a clearance applied to whichever compartment
+  the drug is leaving, so the ELF-to-central micro-constant is `q_elf / v_elf` while
+  the central-to-ELF one is `q_elf / vc`.'
+source_aliases:
+- alias: Q1
+  note: '`Q1` -- Kurup 2024 Table 1 ("Intercompartmental clearance ELF - central")
+    and supplement eqs. (1)-(4).'
+  from: header
+example_models:
+- Kurup_2024_DZIF10c.R
+- Li_2025_polymyxinB.R
+notes: Applies whether the ELF space is carried as the bare `elf` compartment alone
+  or as `elf` plus regional `elf_<region>` pools that share one volume; in the founding
+  example one clearance serves all three pools.
+gloss: canonical log-transformed central-to-lung-ELF inter-compartmental clearance
+section: Paper-named mechanistic parameters

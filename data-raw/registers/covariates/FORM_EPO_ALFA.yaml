@@ -1,0 +1,40 @@
+names:
+- FORM_EPO_ALFA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = epoetin alfa (recombinant human erythropoietin expressed in Chinese
+  hamster ovary (CHO) cells by insertion of the human EPO cDNA), 0 = epoetin delta
+  (recombinant human erythropoietin produced in a human cell line by activation of
+  the endogenous EPO gene, giving a human-cell glycosylation and carbohydrate profile).
+  Categorical drug-product covariate for population PK models fit jointly to both
+  products, whose PK differs in the rate and extent of subcutaneous absorption rather
+  than in disposition. Subject-level and time-fixed (each subject receives one product
+  for the whole study). Both products are quantified by the same erythropoietin ELISA,
+  so the indicator distinguishes the administered product and not the measured analyte.
+reference_category: 0 (epoetin delta; the product under study in the ratifying paper,
+  whose Ka and F1 are the base estimates the epoetin alfa factors multiply).
+source_aliases:
+- alias: TRT
+  note: '`TRT` -- treatment-arm column in `Knebel_2008_epoetinDelta.R` (Knebel 2008
+    Table III rows `*theta6^TRT[epoetin alfa]` on Ka and `*theta7^TRT[epoetin alfa]`
+    on F1; the epoetin alfa level is the non-reference category, so the mapping onto
+    `FORM_EPO_ALFA` needs no value transformation).'
+  from: bullet
+example_models: Knebel_2008_epoetinDelta.R
+notes: Follows the `FORM_<DRUG>_<FEATURE>` naming pattern; the closest precedent is
+  `FORM_GCSF_PEG`, which likewise encodes two distinct marketed recombinant-protein
+  products of the same parent cytokine as one binary covariate inside a single joint
+  fit, acting on the SC absorption and bioavailability parameters. Distinct from `ESAD`
+  (prior erythropoiesis-stimulating-agent dose at baseline, a continuous surrogate
+  for residual hematopoietic stimulation in ESA-switch models) -- `FORM_EPO_ALFA`
+  names which ESA is being administered and modelled, not how much of a previous one
+  the patient had. A future paper adding a third recombinant-erythropoietin product
+  (epoetin beta, darbepoetin alfa, methoxy-polyethylene-glycol epoetin beta) to a
+  joint fit should register its own sibling indicator (`FORM_EPO_BETA`,...) against
+  the same epoetin delta or epoetin alfa reference rather than widening this column
+  to a multi-level code. Auto-approved sibling of the `FORM_<DRUG>_<FEATURE>` family;
+  ratified alongside the Knebel 2008 epoetin delta extraction.
+gloss: canonical for epoetin alfa vs epoetin delta recombinant-erythropoietin product
+  indicator
+section: Formulation / assay / study

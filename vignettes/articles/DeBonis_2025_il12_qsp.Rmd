@@ -110,7 +110,7 @@ the files. Serum IL-12 is reported as `Cc = central / V_B * 70000` in pg/mL.
 | IC_pSTAT | complexes per cell for half-maximal STAT4 activation | `ic_pstat` |
 | F | absolute bioavailability (via k_DG) | `fdepot` |
 | beta | fraction of the nominal i.p. dose present at injection | `fdose_ip` |
-| V_L, V_B, V_P | lymph, blood, peritoneal volumes | `v_lnode`, `vc`, `v_ip` |
+| V_L, V_B, V_P | lymph, blood, peritoneal volumes | `v_lnode`, `vc`, `v_peritoneal_cavity` |
 
 # Source trace
 

@@ -1,0 +1,15 @@
+names:
+- cl_time_hyp
+- v_time_hyp
+type: paper-named-param
+role: Rate constant of the hyperbolic time course `cl <- cl0 / (1 + cl_time_hyp *
+  t)` (and
+source_aliases:
+- alias: beta_CL
+  note: '`beta_CL`, `beta_TIME,CL` / `beta_V`, `beta_TIME,Vc` -- Liu 2026 Supplementary
+    S2'
+  from: bullet
+example_models: Liu_2026_sunitinib.R
+notes: A further shape of the time-varying clearance family, beside the sigmoidal
+gloss: canonical rate of a hyperbolic decline in clearance or volume with time
+section: Bare structural PK parameters

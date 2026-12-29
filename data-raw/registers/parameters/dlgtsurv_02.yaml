@@ -1,0 +1,50 @@
+names:
+- dlgtsurv_02
+- dlgtsurv_03
+- dlgtsurv_04
+- dlgtsurv_05
+- dlgtsurv_06
+- dlgtsurv_07
+- dlgtsurv_08
+- dlgtsurv_09
+- dlgtsurv_10
+- dlgtsurv_11
+- dlgtsurv_12
+- dlgtsurv_13
+- dlgtsurv_14
+- dlgtsurv_15
+- dlgtsurv_16
+- dlgtsurv_17
+- dlgtsurv_18
+- dlgtsurv_19
+- dlgtsurv_20
+- dlgtsurv_21
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  dlgtsurv_02: step decrement in logit reference overall survival.
+  dlgtsurv_03: step decrement in logit reference overall survival.
+  dlgtsurv_04: step decrement in logit reference overall survival.
+  dlgtsurv_05: step decrement in logit reference overall survival.
+  dlgtsurv_06: step decrement in logit reference overall survival.
+  dlgtsurv_07: step decrement in logit reference overall survival.
+  dlgtsurv_08: step decrement in logit reference overall survival.
+  dlgtsurv_09: step decrement in logit reference overall survival.
+  dlgtsurv_10: step decrement in logit reference overall survival.
+  dlgtsurv_11: step decrement in logit reference overall survival.
+  dlgtsurv_12: step decrement in logit reference overall survival.
+  dlgtsurv_13: step decrement in logit reference overall survival.
+  dlgtsurv_14: step decrement in logit reference overall survival.
+  dlgtsurv_15: step decrement in logit reference overall survival.
+  dlgtsurv_16: step decrement in logit reference overall survival.
+  dlgtsurv_17: step decrement in logit reference overall survival.
+  dlgtsurv_18: step decrement in logit reference overall survival.
+  dlgtsurv_19: step decrement in logit reference overall survival.
+  dlgtsurv_20: step decrement in logit reference overall survival.
+  dlgtsurv_21: step decrement in logit reference overall survival.
+example_models:
+- Chen_2026_nsclc_os_mbma.R
+- Turner_2023_nsclc_os_mbma.R
+gloss: canonical parameters shared by the Chen 2026 and Turner 2023 models, part 1
+  of 2
+section: Parameters shared within one model lineage

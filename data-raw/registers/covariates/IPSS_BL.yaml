@@ -1,0 +1,36 @@
+names:
+- IPSS_BL
+type: continuous
+scope: general
+units: (score)
+description: 'Subject''s observed International Prostate Symptom Score (IPSS; the
+  sum of the seven symptom questions, 0-35, excluding the separate quality-of-life
+  item) at the baseline / randomisation visit, carried into a model as a time-fixed
+  per-subject covariate. Higher scores indicate more severe lower urinary tract symptoms
+  (0-7 mild, 8-19 moderate, 20-35 severe). Used in BPH / LUTS drug-disease models
+  both as the initial condition of the modelled `ipss` state and as a covariate on
+  disease-progression parameters. Distinct from the screening IPSS, which precedes
+  a placebo run-in and is a different quantity (regression to the mean between screening
+  and baseline). Units: IPSS points (0-35).'
+source_aliases:
+- alias: IPSS0
+  note: '`IPSS0` -- the `$INPUT` column in the D''Agate 2020 Supporting Information
+    control stream (`A_0(1) = obsIPSS`, `obsIPSS = IPSS0`).'
+  from: bullet
+- alias: IPSSb
+  note: '`IPSSb`, `B_VARIABLE` -- D''Agate 2020 Table 2 and Figure 2 labels.'
+  from: bullet
+example_models:
+- DAgate_2020_bph_ipss_mbma.R
+- DAgate_2021_bph_aurs_mbma.R
+notes: 'Reference: enters as a centred linear term `1 + e_ipss_bl_<param> * (IPSS_BL
+  - <ref>)`. Reference value observed: 16 points (D''Agate 2020 and D''Agate 2021
+  pooled-population median). Member of the `_BL` per-subject-baseline instrument-readout
+  family, on the `QTC_BL` / `CRT_BL` / `DSST_BL` precedent: an observed pre-treatment
+  readout of the same instrument the model predicts, used as a data column rather
+  than an estimated baseline parameter. A model that instead ESTIMATES the baseline
+  IPSS should use an `lrbase`-style parameter, not this column. A screening-visit
+  IPSS, if ever needed as a covariate, must be a separate canonical (e.g. `IPSS_SCR`),
+  never overloaded onto this one.'
+gloss: canonical for per-subject baseline International Prostate Symptom Score
+section: Molecule-level physicochemical / developability attributes

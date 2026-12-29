@@ -1,0 +1,685 @@
+---
+title: "Dapagliflozin HbA1c exposure-response in type 1 diabetes (Parkinson 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dapagliflozin HbA1c exposure-response in type 1 diabetes (Parkinson 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Parkinson_2019_dapagliflozin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Parkinson_2019_dapagliflozin"))$description`
+* Article: [Diabetes Obes Metab. 2019;21(6):1381-1387](https://doi.org/10.1111/dom.13664) ([PMC6594233](https://pmc.ncbi.nlm.nih.gov/articles/PMC6594233/))
+
+Parkinson et al. (2019) characterized the longitudinal relationship between
+steady-state dapagliflozin systemic exposure (AUC) and HbA1c response over 24
+weeks in adults with type 1 diabetes mellitus (T1DM) receiving once-daily
+dapagliflozin 5 mg, 10 mg, or placebo as an adjunct to adjustable insulin. The
+final model is a mixed-effects model for repeated measures (MMRM) with an Emax
+exposure-response component evaluated at the five scheduled post-baseline
+visits (weeks 4, 8, 12, 18, and 24). Maximum drug effect (`Emax`) at each visit
+is reparameterized through `E10`, the typical HbA1c reduction at the median
+10-mg steady-state AUC (`593 ng*h/mL`), paired with a single shared `EAUC50`
+estimated on the natural-log scale (`3.44`, i.e., `31.19 ng*h/mL`),
+study-specific placebo trajectories for DEPICT-1 and DEPICT-2, a power
+covariate effect of observed baseline HbA1c on `Emax`, log-normal
+inter-individual variability on baseline HbA1c and `Emax`, and additive
+residual error.
+
+```{r load-model}
+mod <- readModelDb("Parkinson_2019_dapagliflozin")
+mod
+```
+
+# Population
+
+The analysis pooled 1,591 adult patients with T1DM contributing 8,992 HbA1c
+observations across the 24-week short-term double-blind periods of two phase 3
+randomized, placebo-controlled trials (Tables 1, S1, and S2):
+
+* **DEPICT-1** (NCT02268214, study 229): 778 patients, 4,372 observations
+  (placebo n = 260, dapagliflozin 5 mg n = 259, dapagliflozin 10 mg n = 259).
+* **DEPICT-2** (NCT02460978, study 230): 813 patients, 4,620 observations
+  (placebo n = 272, dapagliflozin 5 mg n = 271, dapagliflozin 10 mg n = 270).
+
+Combined baseline characteristics (Table 1, median and range unless stated):
+age 43 years (18-75), 54.1% female (DEPICT-1 52.1%, DEPICT-2 56.0%), body
+weight 79.1 kg (44.6-184.8), BMI 27.3 kg/m^2 (18.2-65.8), eGFR 89.6
+(26.1-178.8; printed as mL/min/m^2 in Table 1), baseline HbA1c 8.4%
+(7.5-10.9%; DEPICT-1 8.4%, DEPICT-2 8.3%), fasting plasma glucose 9.81 mmol/L
+(1.33-30.87), and insulin administration via multiple daily injections in
+64.7% and insulin pump in 35.3% of patients. Most patients were White (exact
+percentages not tabulated).
+
+The same metadata are accessible programmatically from the packaged model via
+`readModelDb("Parkinson_2019_dapagliflozin")()$population`.
+
+```{r population}
+pop <- readModelDb("Parkinson_2019_dapagliflozin")()$population
+str(pop, max.level = 1)
+```
+
+# Source trace
+
+Every structural equation comes from the main-text Methods ("Model
+development") and Supporting Information ("Sigmoidal Emax model" and
+"Covariate effect of HbA1c baseline"). Every parameter value comes from
+Supporting Information Table S4, with study-code mapping confirmed against
+Supporting Figure S2.
+
+| Model element | Value / form | Source location |
+|---|---|---|
+| `Hba1c` (structural equation) | `rbase + placebo_eff - drug_eff` | Main text Methods; Supplement NONMEM code (`A1c = BL + PL - TRTEFF`) |
+| `temax` (reparameterization) | `e10 * (593 + auc50) / 593` | Table S4 footnote; Supplement NONMEM code (`AUC10 = 593`) |
+| `emax` (covariate + IIV) | `temax * exp(etaemax) * (HBA1C / 8.40)^e_hba1c_emax` | Supplement NONMEM code (`EMAXBHBA1C`, `TVEMAX`, `EMAX`) |
+| `drug_eff` | `emax * AUC_DAPA / (auc50 + AUC_DAPA)` | Main text Methods; Supplement NONMEM code (`TRTEFF`) |
+| `lrbase` | `log(8.46)` (8.46%, RSE 0.196%) | Table S4, row 'Baseline HbA1c' |
+| `e10_wk4` | `0.298` % (RSE 16.5%) | Table S4, row 'E10, week 4' |
+| `e10_wk8` | `0.473` % (RSE 7.88%) | Table S4, row 'E10, week 8' |
+| `e10_wk12` | `0.483` % (RSE 7.38%) | Table S4, row 'E10, week 12' |
+| `e10_wk18` | `0.465` % (RSE 6.14%) | Table S4, row 'E10, week 18' |
+| `e10_wk24` | `0.45` % (RSE 5.98%) | Table S4, row 'E10, week 24' |
+| `placebo_wk4_depict1` | `-0.183` % (RSE 17.9%) | Table S4, row 'Placebo, week 4 (study 229)'; Figure S2A |
+| `placebo_wk8_depict1` | `-0.087` % (RSE 33.2%) | Table S4, row 'Placebo, week 8 (study 229)'; Figure S2A |
+| `placebo_wk12_depict1` | `-0.09` % (RSE 30.6%) | Table S4, row 'Placebo, week 12 (study 229)'; Figure S2A |
+| `placebo_wk18_depict1` | `0.032` % (RSE 80.7%) | Table S4, row 'Placebo, week 18 (study 229)'; Figure S2A |
+| `placebo_wk24_depict1` | `0.004` % (RSE 307%) | Table S4, row 'Placebo, week 24 (study 229)'; Figure S2A |
+| `placebo_wk4_depict2` | `-0.168` % (RSE 20.6%) | Table S4, row 'Placebo, week 4 (study 230)'; Figure S2B |
+| `placebo_wk8_depict2` | `-0.055` % (RSE 49.7%) | Table S4, row 'Placebo, week 8 (study 230)'; Figure S2B |
+| `placebo_wk12_depict2` | `-0.026` % (RSE 102%) | Table S4, row 'Placebo, week 12 (study 230)'; Figure S2B |
+| `placebo_wk18_depict2` | `0.101` % (RSE 27%) | Table S4, row 'Placebo, week 18 (study 230)'; Figure S2B |
+| `placebo_wk24_depict2` | `0.049` % (RSE 58.9%) | Table S4, row 'Placebo, week 24 (study 230)'; Figure S2B |
+| `lauc50` | `3.44` (exp = 31.19 ng*h/mL; RSE 23.6%) | Table S4, row 'Log EAUC50'; main text 31.13 ng/mL*h (95% CI 6.35-152.68) |
+| `e_hba1c_emax` | `1.53` (RSE 27.4%) | Table S4, row 'Baseline HbA1c~Emax' |
+| `etalrbase` | `0.00582169` (`0.0763^2`, 7.63% CV, RSE 2.07%) | Table S4, row 'IIV baseline HbA1c (CV%)'; Supplement 'Variability' (`%CV = sqrt(omega^2)`) |
+| `etaemax` | `0.346921` (`0.589^2`, 58.9% CV, RSE 6.56%) | Table S4, row 'IIV Emax (CV%)'; Supplement 'Variability' (`%CV = sqrt(omega^2)`) |
+| `addSd` | `0.378` % (RSE 2.48%) | Table S4, row 'Error (additive)'; Main text Methods; Figures S4-S5 |
+
+# Validation strategy
+
+This is a PD-only longitudinal exposure-response model with no ODE states, no
+dosing events, and no plasma concentration-time profile. Steady-state
+dapagliflozin AUC enters directly as the time-fixed covariate `AUC_DAPA`
+(derived in the source from an upstream population PK analysis), so PKNCA
+pharmacokinetic NCA is not applicable. Instead, the model is verified against
+five quantitative targets reported in Parkinson et al. (2019):
+
+1. **Closed-form cross-check** of the packaged `rxode2` typical-value solve
+   against an independent implementation of the Supplement NONMEM equations
+   across all six visits, both trials, and three exposure levels.
+2. **Week-24 exposure-response and dose-response (Figure 2A and 2B)**: model
+   predictions at 5 mg (`-0.42%`) and 10 mg (`-0.45%`) compared against the
+   main-text values and observed trial means in Table 2.
+3. **Baseline HbA1c covariate effect (Figure 3 and Results text)**: exact
+   recovery of week-24 10-mg reductions at baseline HbA1c of 7.0% (`-0.34%`),
+   8.4% (`-0.45%`), and 9.0% (`-0.50%`), and the `Emax` ratios at 7.6% and
+   9.8% relative to 8.4%.
+4. **Longitudinal HbA1c time course (Supporting Figure S2)**: model-predicted
+   change from baseline over weeks 0-24 for placebo, 5 mg, and 10 mg in
+   DEPICT-1 and DEPICT-2.
+5. **Stochastic visual predictive check (Supporting Figures S4 and S5)**:
+   virtual cohort of 200 subjects per arm simulated with full IIV and additive
+   residual error across visits and exposures.
+
+# 1. Closed-form cross-check
+
+`parkinson_closed_form()` implements Table S4 and the Supplement NONMEM
+equations directly, independent of `inst/modeldb/`, and checks exact numerical
+agreement with `rxode2::zeroRe(mod)`.
+
+```{r closed-form}
+parkinson_closed_form <- function(auc, week, study_depict2 = 0, hba1c_bl = 8.40) {
+  bl <- 8.46
+  auc50 <- exp(3.44)
+  theta_hba1c <- 1.53
+
+  e10_map <- c(`0` = 0, `4` = 0.298, `8` = 0.473, `12` = 0.483, `18` = 0.465, `24` = 0.45)
+  pl1_map <- c(`0` = 0, `4` = -0.183, `8` = -0.087, `12` = -0.09, `18` = 0.032, `24` = 0.004)
+  pl2_map <- c(`0` = 0, `4` = -0.168, `8` = -0.055, `12` = -0.026, `18` = 0.101, `24` = 0.049)
+
+  wk_key <- as.character(week)
+  e10 <- unname(e10_map[wk_key])
+  pl <- ifelse(study_depict2 == 1, unname(pl2_map[wk_key]), unname(pl1_map[wk_key]))
+  emax <- e10 * (593 + auc50) / 593 * (hba1c_bl / 8.40)^theta_hba1c
+  drug_eff <- emax * auc / (auc50 + auc)
+  data.frame(
+    week = week,
+    study_depict2 = study_depict2,
+    auc = auc,
+    placebo_eff = pl,
+    drug_eff = drug_eff,
+    hba1c = bl + pl - drug_eff
+  )
+}
+
+mod_typical <- rxode2::zeroRe(mod)
+
+grid_cf <- tidyr::crossing(
+  STUDY_DEPICT2 = c(0L, 1L),
+  AUC_DAPA = c(0, 295, 593),
+  time = c(0, 4, 8, 12, 18, 24)
+) |>
+  mutate(
+    id = as.integer(interaction(STUDY_DEPICT2, AUC_DAPA, drop = TRUE)),
+    evid = 0L,
+    amt = 0,
+    cmt = NA_character_,
+    HBA1C = 8.40
+  ) |>
+  arrange(id, time)
+
+sim_cf <- as.data.frame(
+  rxode2::rxSolve(mod_typical, grid_cf, keep = c("STUDY_DEPICT2", "AUC_DAPA", "HBA1C"))
+)
+
+ref_cf <- parkinson_closed_form(
+  auc = sim_cf$AUC_DAPA,
+  week = sim_cf$time,
+  study_depict2 = sim_cf$STUDY_DEPICT2,
+  hba1c_bl = sim_cf$HBA1C
+)
+
+max_err_hba1c <- max(abs(sim_cf$Hba1c - ref_cf$hba1c))
+max_err_eff   <- max(abs(sim_cf$drug_eff - ref_cf$drug_eff))
+cat(sprintf("Max |model - closed form|: Hba1c = %.2e, drug_eff = %.2e\n",
+            max_err_hba1c, max_err_eff))
+
+# Deterministic cross-check: no random effects, exact algebraic identity.
+stopifnot(
+  max_err_hba1c < 1e-10,
+  max_err_eff   < 1e-10
+)
+```
+
+# 2. Week-24 exposure-response and dose-response (Figure 2)
+
+Parkinson et al. (2019) report typical model-predicted placebo-corrected HbA1c
+reductions at week 24 (for baseline HbA1c = 8.4%) of **-0.42%** (95% CI -0.47
+to -0.36) for dapagliflozin 5 mg and **-0.45%** (95% CI -0.50 to -0.40) for
+dapagliflozin 10 mg, with `EAUC50 = 31.13 ng*h/mL` (Table S4 `exp(3.44) =
+31.19 ng*h/mL`) and `Emax = 0.48%` (95% CI 0.41 to 0.60; derived from Table S4
+as `0.45 * (593 + exp(3.44)) / 593 = 0.474%`).
+
+```{r figure-2-data}
+auc_grid <- seq(0, 2000, by = 10)
+ev_er <- data.frame(
+  id = seq_along(auc_grid),
+  time = 24,
+  evid = 0L,
+  amt = 0,
+  cmt = NA_character_,
+  AUC_DAPA = auc_grid,
+  HBA1C = 8.40,
+  STUDY_DEPICT2 = 0L
+)
+sim_er <- as.data.frame(rxode2::rxSolve(mod_typical, ev_er, keep = c("AUC_DAPA"))) |>
+  mutate(pbo_corr_chg = -drug_eff)
+
+# Compare model predictions at Table 2 study mean AUCs against Table 2 observed
+# placebo-corrected week-24 HbA1c reductions.
+table2_obs <- tibble::tribble(
+  ~study,     ~dose_mg, ~auc_mean, ~obs_chg, ~obs_lo, ~obs_hi,
+  "DEPICT-1",  5,        293.0,    -0.42,    -0.56,   -0.28,
+  "DEPICT-1", 10,        593.7,    -0.45,    -0.58,   -0.31,
+  "DEPICT-2",  5,        297.4,    -0.37,    -0.49,   -0.26,
+  "DEPICT-2", 10,        590.2,    -0.42,    -0.53,   -0.30
+)
+
+ev_t2 <- table2_obs |>
+  mutate(
+    id = row_number(),
+    time = 24,
+    evid = 0L,
+    amt = 0,
+    cmt = NA_character_,
+    AUC_DAPA = auc_mean,
+    HBA1C = 8.40,
+    STUDY_DEPICT2 = ifelse(study == "DEPICT-2", 1L, 0L)
+  )
+sim_t2 <- as.data.frame(rxode2::rxSolve(mod_typical, ev_t2))
+table2_cmp <- table2_obs |>
+  mutate(
+    pred_chg = -sim_t2$drug_eff,
+    diff_from_obs = pred_chg - obs_chg
+  )
+
+table2_cmp |>
+  select(study, dose_mg, auc_mean, obs_chg, pred_chg, diff_from_obs) |>
+  rename(
+    "Study" = study,
+    "Dose (mg)" = dose_mg,
+    "Mean AUC (ng*h/mL)" = auc_mean,
+    "Observed placebo-corrected HbA1c change (%)" = obs_chg,
+    "Model predicted (%)" = pred_chg,
+    "Predicted - Observed (%)" = diff_from_obs
+  ) |>
+  knitr::kable(digits = 3, caption = "Week-24 placebo-corrected HbA1c change: model predictions vs Table 2 clinical observations (baseline HbA1c 8.4%).")
+
+# Deterministic checks against published main-text predictions (-0.42% at 5 mg,
+# -0.45% at 10 mg) and Table 2 observed 95% CIs.
+pred_5mg_d1  <- table2_cmp$pred_chg[table2_cmp$study == "DEPICT-1" & table2_cmp$dose_mg == 5]
+pred_10mg_d1 <- table2_cmp$pred_chg[table2_cmp$study == "DEPICT-1" & table2_cmp$dose_mg == 10]
+stopifnot(
+  abs(pred_5mg_d1 - (-0.42)) < 0.015,
+  abs(pred_10mg_d1 - (-0.45)) < 0.005,
+  all(table2_cmp$pred_chg >= table2_cmp$obs_lo & table2_cmp$pred_chg <= table2_cmp$obs_hi)
+)
+```
+
+```{r figure-2-plot, fig.height = 4}
+# Panel A: Exposure-response curve (Replicates Figure 2A of Parkinson 2019)
+p2a <- ggplot(sim_er, aes(x = AUC_DAPA, y = pbo_corr_chg)) +
+  geom_line(linewidth = 0.9, colour = "#222222") +
+  geom_vline(xintercept = c(295, 593), linetype = c("dashed", "dotted"),
+             colour = "grey45") +
+  annotate("text", x = 295, y = -0.05, label = "5 mg", hjust = -0.15, size = 3.2) +
+  annotate("text", x = 593, y = -0.05, label = "10 mg", hjust = -0.15, size = 3.2) +
+  coord_cartesian(ylim = c(-0.6, 0)) +
+  labs(
+    x = "Steady-state AUC (ng*h/mL)",
+    y = "Placebo-corrected HbA1c change at week 24 (%)",
+    title = "Figure 2A -- Exposure-response at week 24 (baseline HbA1c 8.4%)",
+    caption = "Replicates Figure 2A of Parkinson 2019 (typical-value curve)."
+  ) +
+  theme_minimal()
+p2a
+
+# Panel B: Dose-response curve derived using typical dose-proportional AUC
+# (CL/F = 20.5 L/h gives ~59.3 ng*h/mL per mg at the 10-mg median AUC of 593)
+dose_grid <- seq(0, 10, by = 0.25)
+ev_dr <- data.frame(
+  id = seq_along(dose_grid),
+  time = 24,
+  evid = 0L,
+  amt = 0,
+  cmt = NA_character_,
+  AUC_DAPA = dose_grid * 59.3,
+  HBA1C = 8.40,
+  STUDY_DEPICT2 = 0L
+)
+sim_dr <- as.data.frame(rxode2::rxSolve(mod_typical, ev_dr)) |>
+  mutate(dose_mg = dose_grid, pbo_corr_chg = -drug_eff)
+
+table2_plot <- table2_obs |>
+  mutate(dose_plot = dose_mg + ifelse(study == "DEPICT-1", -0.15, 0.15))
+
+p2b <- ggplot(sim_dr, aes(x = dose_mg, y = pbo_corr_chg)) +
+  geom_line(linewidth = 0.9, colour = "#222222") +
+  geom_errorbar(data = table2_plot,
+                aes(x = dose_plot, y = obs_chg, ymin = obs_lo, ymax = obs_hi,
+                    colour = study),
+                width = 0.25, inherit.aes = FALSE) +
+  geom_point(data = table2_plot,
+             aes(x = dose_plot, y = obs_chg, shape = study, colour = study),
+             size = 2.6, inherit.aes = FALSE) +
+  coord_cartesian(ylim = c(-0.6, 0)) +
+  scale_x_continuous(breaks = c(0, 5, 10)) +
+  labs(
+    x = "Dapagliflozin dose (mg)",
+    y = "Placebo-corrected HbA1c change at week 24 (%)",
+    colour = "Study", shape = "Study",
+    title = "Figure 2B -- Derived dose-response vs Table 2 clinical data",
+    caption = "Replicates Figure 2B of Parkinson 2019 (typical-value curve overlaid with observed Table 2 means and 95% CIs)."
+  ) +
+  theme_minimal()
+p2b
+```
+
+# 3. Baseline HbA1c covariate effect (Figure 3)
+
+Baseline HbA1c was the only retained covariate (`e_hba1c_emax = 1.53`,
+reference `8.40%`). The Results text states that following 10 mg dapagliflozin,
+patients with baseline HbA1c of **7.0%**, **8.4%**, and **9.0%** are predicted
+to achieve **-0.34%**, **-0.45%**, and **-0.50%** HbA1c reduction at week 24,
+respectively. Figure 3 displays the `Emax` ratio relative to the 8.4% reference
+patient for low (7.6%) and high (9.8%) baseline HbA1c.
+
+```{r figure-3}
+cov_benchmarks <- tibble::tribble(
+  ~hba1c_bl, ~published_chg_10mg,
+  7.0,       -0.34,
+  8.4,       -0.45,
+  9.0,       -0.50
+)
+
+ev_cov <- cov_benchmarks |>
+  mutate(
+    id = row_number(),
+    time = 24,
+    evid = 0L,
+    amt = 0,
+    cmt = NA_character_,
+    AUC_DAPA = 593,
+    HBA1C = hba1c_bl,
+    STUDY_DEPICT2 = 0L
+  )
+sim_cov <- as.data.frame(rxode2::rxSolve(mod_typical, ev_cov))
+cov_tbl <- cov_benchmarks |>
+  mutate(
+    model_chg_10mg = -sim_cov$drug_eff,
+    difference = model_chg_10mg - published_chg_10mg
+  )
+
+cov_tbl |>
+  rename(
+    "Baseline HbA1c (%)" = hba1c_bl,
+    "Published 10-mg week-24 change (%)" = published_chg_10mg,
+    "Model predicted (%)" = model_chg_10mg,
+    "Difference (%)" = difference
+  ) |>
+  knitr::kable(digits = 3, caption = "Effect of baseline HbA1c on 10-mg week-24 placebo-corrected HbA1c reduction.")
+
+# Deterministic benchmark checks (paper prints 2 decimal places).
+stopifnot(max(abs(cov_tbl$difference)) < 0.005)
+
+# Replicate Figure 3: Emax ratio for 7.6% and 9.8% vs 8.4% reference
+fig3_levels <- tibble::tibble(
+  label = factor(c("Low HbA1c (7.6%)", "High HbA1c (9.8%)"),
+                 levels = c("High HbA1c (9.8%)", "Low HbA1c (7.6%)")),
+  hba1c_bl = c(7.6, 9.8)
+)
+ev_f3 <- tibble::tibble(
+  id = 1:3,
+  time = 24,
+  evid = 0L,
+  amt = 0,
+  cmt = NA_character_,
+  AUC_DAPA = 593,
+  HBA1C = c(8.4, 7.6, 9.8),
+  STUDY_DEPICT2 = 0L
+)
+sim_f3 <- as.data.frame(rxode2::rxSolve(mod_typical, ev_f3))
+emax_ref <- sim_f3$emax[1]
+fig3_df <- fig3_levels |>
+  mutate(emax_ratio = sim_f3$emax[2:3] / emax_ref)
+
+# Exact power ratios: (7.6/8.4)^1.53 = 0.858, (9.8/8.4)^1.53 = 1.266
+stopifnot(
+  abs(fig3_df$emax_ratio[1] - (7.6 / 8.4)^1.53) < 1e-10,
+  abs(fig3_df$emax_ratio[2] - (9.8 / 8.4)^1.53) < 1e-10
+)
+
+ggplot(fig3_df, aes(x = emax_ratio, y = label)) +
+  geom_vline(xintercept = 1, linewidth = 0.6) +
+  geom_vline(xintercept = c(0.8, 1.25), linetype = "dashed", colour = "grey45") +
+  geom_point(shape = 18, size = 4) +
+  coord_cartesian(xlim = c(0.75, 1.45)) +
+  labs(
+    x = "Model-predicted typical Emax effect ratio (vs baseline HbA1c 8.4%)",
+    y = NULL,
+    title = "Figure 3 -- Covariate effect of baseline HbA1c on Emax",
+    caption = "Replicates Figure 3 of Parkinson 2019 (point estimates; published plot also overlays 95% parameter-uncertainty CIs)."
+  ) +
+  theme_minimal()
+```
+
+# 4. Longitudinal HbA1c time course in DEPICT-1 and DEPICT-2 (Figure S2)
+
+Supporting Figure S2 shows the model-predicted HbA1c change from baseline across
+weeks 0, 4, 8, 12, 18, and 24 for placebo, dapagliflozin 5 mg, and
+dapagliflozin 10 mg in DEPICT-1 (panel A) and DEPICT-2 (panel B), evaluated at
+baseline HbA1c = 8.4%.
+
+```{r figure-s2, fig.height = 4.2}
+arms_s2 <- tibble::tribble(
+  ~study,     ~STUDY_DEPICT2, ~arm,     ~AUC_DAPA,
+  "DEPICT-1", 0L,             "Placebo",   0.0,
+  "DEPICT-1", 0L,             "5 mg",    293.0,
+  "DEPICT-1", 0L,             "10 mg",   593.7,
+  "DEPICT-2", 1L,             "Placebo",   0.0,
+  "DEPICT-2", 1L,             "5 mg",    297.4,
+  "DEPICT-2", 1L,             "10 mg",   590.2
+) |>
+  mutate(id = row_number())
+
+ev_s2 <- arms_s2 |>
+  tidyr::crossing(time = c(0, 4, 8, 12, 18, 24)) |>
+  mutate(evid = 0L, amt = 0, cmt = NA_character_, HBA1C = 8.40) |>
+  arrange(id, time)
+
+sim_s2 <- as.data.frame(
+  rxode2::rxSolve(mod_typical, ev_s2, keep = c("study", "arm"))
+) |>
+  mutate(
+    chg_from_bl = Hba1c - rbase,
+    arm = factor(arm, levels = c("Placebo", "5 mg", "10 mg"))
+  )
+
+ggplot(sim_s2, aes(x = time, y = chg_from_bl, colour = arm)) +
+  geom_hline(yintercept = 0, linetype = "dotted", colour = "grey50") +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2) +
+  facet_wrap(~study) +
+  scale_colour_manual(values = c(Placebo = "#2244AA", `5 mg` = "#CC3311", `10 mg` = "#228833")) +
+  scale_x_continuous(breaks = c(0, 4, 8, 12, 18, 24)) +
+  labs(
+    x = "Time (weeks)",
+    y = "HbA1c change from baseline (%)",
+    colour = "Arm",
+    title = "Figure S2 -- Model-predicted HbA1c change over 24 weeks",
+    caption = "Replicates Supporting Figure S2 of Parkinson 2019 (typical-value curves at baseline HbA1c 8.4%)."
+  ) +
+  theme_minimal()
+```
+
+# 5. Virtual cohort and visual predictive check (Figures S4 and S5)
+
+Original patient-level data are not publicly available. Below we generate a
+virtual cohort of 200 subjects per treatment arm (600 total; 100 per study per
+arm, disjoint IDs) with baseline HbA1c sampled from a truncated normal
+distribution matching Table 1 (median 8.4%, range 7.5-10.9%) and log-normal
+steady-state AUC approximating Table 2 means and Figure 2A exposure density
+spread (~35% CV, centered around 295 ng*h/mL for 5 mg and 593 ng*h/mL for 10
+mg; 0 for placebo).
+
+```{r virtual-cohort}
+set.seed(20190614)
+
+make_arm <- function(n, arm_label, auc_mean, id_offset) {
+  # Split evenly between DEPICT-1 (0) and DEPICT-2 (1)
+  study_flag <- rep(c(0L, 1L), length.out = n)
+  hba1c_bl <- pmin(pmax(rnorm(n, mean = 8.4, sd = 0.65), 7.5), 10.9)
+  auc_val <- if (auc_mean == 0) {
+    rep(0, n)
+  } else {
+    # Log-normal exposure with ~35% CV matching Figure 2A density spread
+    sdlog <- 0.34
+    rlnorm(n, meanlog = log(auc_mean) - 0.5 * sdlog^2, sdlog = sdlog)
+  }
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    arm = arm_label,
+    STUDY_DEPICT2 = study_flag,
+    HBA1C = hba1c_bl,
+    AUC_DAPA = auc_val
+  )
+  subj |>
+    tidyr::crossing(time = c(0, 4, 8, 12, 18, 24)) |>
+    mutate(evid = 0L, amt = 0, cmt = NA_character_) |>
+    arrange(id, time)
+}
+
+events_vpc <- bind_rows(
+  make_arm(200L, "Placebo",   0,   id_offset =   0L),
+  make_arm(200L, "5 mg",    295,   id_offset = 200L),
+  make_arm(200L, "10 mg",   593,   id_offset = 400L)
+)
+stopifnot(!anyDuplicated(unique(events_vpc[, c("id", "time", "evid")])))
+
+sim_vpc <- as.data.frame(
+  rxode2::rxSolve(mod, events_vpc, keep = c("arm", "STUDY_DEPICT2", "AUC_DAPA", "HBA1C"))
+) |>
+  group_by(id) |>
+  mutate(
+    obs_hba1c = sim,
+    obs_bl = obs_hba1c[time == 0][1],
+    obs_chg = obs_hba1c - obs_bl
+  ) |>
+  ungroup()
+
+# Summary at week 24 across arms
+vpc_wk24 <- sim_vpc |>
+  filter(time == 24) |>
+  group_by(arm) |>
+  summarise(
+    n = n(),
+    q10_hba1c = quantile(obs_hba1c, 0.10),
+    q50_hba1c = quantile(obs_hba1c, 0.50),
+    q90_hba1c = quantile(obs_hba1c, 0.90),
+    q10_chg   = quantile(obs_chg, 0.10),
+    q50_chg   = quantile(obs_chg, 0.50),
+    q90_chg   = quantile(obs_chg, 0.90),
+    .groups = "drop"
+  ) |>
+  mutate(arm = factor(arm, levels = c("Placebo", "5 mg", "10 mg"))) |>
+  arrange(arm)
+
+vpc_wk24 |>
+  rename(
+    "Arm" = arm,
+    "N" = n,
+    "HbA1c 10th (%)" = q10_hba1c,
+    "HbA1c 50th (%)" = q50_hba1c,
+    "HbA1c 90th (%)" = q90_hba1c,
+    "Change 10th (%)" = q10_chg,
+    "Change 50th (%)" = q50_chg,
+    "Change 90th (%)" = q90_chg
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated week-24 absolute HbA1c and change from baseline percentiles (200 virtual subjects per arm, including IIV and additive residual error).")
+
+# Thread-count-safe cohort checks (wide headroom for Monte Carlo variation
+# across 200 subjects/arm, still tight enough to catch a broken sign, scale,
+# or error SD):
+pbo_row <- vpc_wk24 |> filter(arm == "Placebo")
+d10_row <- vpc_wk24 |> filter(arm == "10 mg")
+pbo_spread <- pbo_row$q90_chg - pbo_row$q10_chg  # theory ~ 2 * 1.2816 * sqrt(2) * 0.378 = 1.37%
+stopifnot(
+  all(is.finite(sim_vpc$obs_hba1c)),
+  # Placebo median absolute HbA1c near 8.46% + ~0.03% placebo drift
+  pbo_row$q50_hba1c > 8.1, pbo_row$q50_hba1c < 8.9,
+  # 10 mg placebo-adjusted median change clearly negative and near -0.45%
+  (d10_row$q50_chg - pbo_row$q50_chg) < -0.20,
+  (d10_row$q50_chg - pbo_row$q50_chg) > -0.80,
+  # Placebo 10th-90th percentile change spread matches additive SD 0.378%
+  # (~1.37% theoretical; rules out variance-vs-SD or proportional-error bugs)
+  pbo_spread > 0.95, pbo_spread < 1.85
+)
+```
+
+```{r figure-s4-s5, fig.height = 5}
+# Replicates Supporting Figures S4 and S5: simulated 10th, 50th, and 90th
+# percentiles vs AUC across scheduled visits (weeks 4, 8, 12, 18, 24).
+vpc_bins <- sim_vpc |>
+  filter(time > 0) |>
+  mutate(
+    visit = factor(paste("Week", time),
+                   levels = paste("Week", c(4, 8, 12, 18, 24))),
+    auc_bin = cut(
+      AUC_DAPA,
+      breaks = c(-1, 1, 200, 350, 500, 750, Inf),
+      labels = c("0", "1-200", "200-350", "350-500", "500-750", ">750")
+    )
+  ) |>
+  group_by(visit, auc_bin) |>
+  summarise(
+    auc_mid = median(AUC_DAPA),
+    hba1c_q10 = quantile(obs_hba1c, 0.10),
+    hba1c_q50 = quantile(obs_hba1c, 0.50),
+    hba1c_q90 = quantile(obs_hba1c, 0.90),
+    chg_q10   = quantile(obs_chg, 0.10),
+    chg_q50   = quantile(obs_chg, 0.50),
+    chg_q90   = quantile(obs_chg, 0.90),
+    .groups = "drop"
+  )
+
+ggplot(vpc_bins, aes(x = auc_mid)) +
+  geom_ribbon(aes(ymin = hba1c_q10, ymax = hba1c_q90), fill = "#99CCEE", alpha = 0.4) +
+  geom_line(aes(y = hba1c_q50), colour = "#CC3311", linewidth = 0.9) +
+  geom_line(aes(y = hba1c_q10), colour = "#2244AA", linetype = "dashed") +
+  geom_line(aes(y = hba1c_q90), colour = "#2244AA", linetype = "dashed") +
+  facet_wrap(~visit) +
+  labs(
+    x = "Median steady-state AUC in bin (ng*h/mL)",
+    y = "Simulated HbA1c (%)",
+    title = "Figure S4 -- Simulated VPC of absolute HbA1c vs AUC by visit",
+    caption = "Replicates Supporting Figure S4 of Parkinson 2019 (10th, 50th, and 90th percentiles from 600 virtual patients)."
+  ) +
+  theme_minimal()
+
+ggplot(vpc_bins, aes(x = auc_mid)) +
+  geom_hline(yintercept = 0, linetype = "dotted", colour = "grey50") +
+  geom_ribbon(aes(ymin = chg_q10, ymax = chg_q90), fill = "#99CCEE", alpha = 0.4) +
+  geom_line(aes(y = chg_q50), colour = "#CC3311", linewidth = 0.9) +
+  geom_line(aes(y = chg_q10), colour = "#2244AA", linetype = "dashed") +
+  geom_line(aes(y = chg_q90), colour = "#2244AA", linetype = "dashed") +
+  facet_wrap(~visit) +
+  labs(
+    x = "Median steady-state AUC in bin (ng*h/mL)",
+    y = "Simulated HbA1c change from baseline (%)",
+    title = "Figure S5 -- Simulated VPC of HbA1c change from baseline vs AUC by visit",
+    caption = "Replicates Supporting Figure S5 of Parkinson 2019 (10th, 50th, and 90th percentiles from 600 virtual patients)."
+  ) +
+  theme_minimal()
+```
+
+# Assumptions and deviations
+
+* **Upstream population PK not instantiated.** Steady-state dapagliflozin AUC
+  is supplied via the per-subject `AUC_DAPA` covariate (derived in the source
+  from a separate two-compartment population PK analysis of dapagliflozin in
+  T1DM, Melin et al. 2018, PAGE Abstr 8427, typical CL/F = 20.5 L/h). The
+  Supporting Information summarizes the popPK covariate structure qualitatively
+  without a full parameter table, and the exposure-response model itself does
+  not couple to PK ODEs. Users wishing to simulate subject-level dapagliflozin
+  exposures from doses can generate `AUC_DAPA` using a dapagliflozin population
+  PK model such as `modellib("vanderWalt_2013_dapagliflozin")`.
+* **`Log EAUC50` vs main-text back-transformation.** Table S4 reports
+  `Log EAUC50 = 3.44` (RSE 23.6%), which back-transforms to `exp(3.44) = 31.19
+  ng*h/mL`, whereas the main text reports `31.13 ng/mL*h` (95% CI 6.35 to
+  152.68, corresponding to `3.4382` before three-significant-figure rounding).
+  The packaged model uses the exact Table S4 estimate `lauc50 = 3.44`; the
+  0.18% difference changes predicted week-24 HbA1c reductions by less than
+  0.0002%.
+* **Residual error form (additive vs proportional prose slip).** The main-text
+  Methods ("Model development") and Table S4 ("Error (additive) = 0.378", RSE
+  2.48%) specify an additive residual error with SD = 0.378% HbA1c, and the
+  placebo-arm VPC bands in Supporting Figures S4 and S5 confirm an additive SD
+  of ~0.38% HbA1c. A single sentence in the Supporting Information prose
+  ("Variability") states "proportional error model"; Table S4 and the main text
+  govern, so `Hba1c ~ add(addSd)` with `addSd = 0.378` is used.
+* **IIV variance conversion.** Supporting Information ("Variability")
+  explicitly defines `%CV = 100 * sqrt(omega^2)` rather than
+  `sqrt(exp(omega^2) - 1)`. Accordingly, `etalrbase` is encoded as `0.0763^2 =
+  0.00582169` and `etaemax` as `0.589^2 = 0.346921`.
+* **Discrete visit mapping.** The source MMRM estimates separate parameters at
+  scheduled protocol visits (weeks 4, 8, 12, 18, and 24). Model time is in
+  weeks (`units$time = "week"`), with midpoint windows selecting each visit
+  (`time < 2` baseline; `[2, 6)` week 4; `[6, 10)` week 8; `[10, 15)` week 12;
+  `[15, 21)` week 18; `>= 21` week 24).
+* **Study indicator mapping.** Table S4 labels the study-specific placebo
+  parameters `study 229` and `study 230`. Comparison against Supporting Figure
+  S2 panels A (DEPICT-1) and B (DEPICT-2) confirms `study 229 = DEPICT-1`
+  (`STUDY_DEPICT2 = 0`) and `study 230 = DEPICT-2` (`STUDY_DEPICT2 = 1`).
+* **Virtual cohort and confidence intervals.** Parkinson et al. (2019) derived
+  95% CIs on Figures 2, 3, and S2 by sampling 10,000 (or 1,000 for Figure 3)
+  parameter vectors from the NONMEM variance-covariance matrix, which is not
+  printed in the publication. The typical-value curves in Figures 2, 3, and S2
+  above therefore show point predictions without parameter-uncertainty ribbons,
+  and the VPC in Figures S4-S5 uses a synthetic cohort of 200 subjects per arm
+  with log-normal AUCs approximating Table 2 and Figure 2A.
+* **Errata check.** No erratum or correction notice is recorded in the
+  published PMC JATS XML (PMC6594233.1) as of December 2026.

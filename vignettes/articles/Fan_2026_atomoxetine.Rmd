@@ -1,0 +1,548 @@
+---
+title: "Atomoxetine in Chinese children with ADHD (Fan 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Atomoxetine in Chinese children with ADHD (Fan 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Fan 2026 fitted four population PK models of oral atomoxetine to routine
+therapeutic drug monitoring (TDM) data, one for each level of patient
+information a clinic might hold:
+
+| Paper | Clinical scenario | nlmixr2lib model |
+|---|---|---|
+| Model I | body weight only | `Fan_2026_atomoxetine_bw` |
+| Model II | body weight + CYP2D6 rs1065852 genotype | `Fan_2026_atomoxetine_rs1065852` |
+| Model III | body weight + CYP2D6 activity score | `Fan_2026_atomoxetine_activity_score` |
+| Model IV | body weight + predicted CYP2D6 phenotype | `Fan_2026_atomoxetine_phenotype` |
+
+All four share one structure: one compartment, first-order absorption with ka
+fixed at 1/h, first-order elimination, allometric body-weight scaling with
+fixed exponents (0.75 on CL/F, 1 on V/F) centred at 30.7 kg, exponential
+inter-individual variability on CL/F and V/F, and proportional residual
+error.
+
+```{r models}
+mods <- c(
+  I = "Fan_2026_atomoxetine_bw",
+  II = "Fan_2026_atomoxetine_rs1065852",
+  III = "Fan_2026_atomoxetine_activity_score",
+  IV = "Fan_2026_atomoxetine_phenotype"
+)
+uis <- lapply(mods, function(m) rxode2::rxode(readModelDb(m)))
+```
+
+* Citation: `r uis$I$reference`
+* Article: [Pharmaceutics 2026;18(11):1401](https://doi.org/10.3390/pharmaceutics18111401)
+  (open access)
+
+# Population
+
+The model-building dataset held 247 routine plasma concentrations from 102
+Chinese children and adolescents with ADHD treated at the Children's Hospital
+of Nanjing Medical University between June 2021 and February 2024 (Fan 2026
+Table 1). Median age was 9.5 years (6.3-14.6), median body weight 30.7 kg
+(17.0-61.2), and 87.3% were male. Daily doses ranged from 10 to 75 mg
+(median 33 mg), given once daily in the morning (most patients), once daily
+in the evening, or twice daily (Table S1). Most samples were drawn about 2 h
+after a morning dose; evening-dose patients contributed samples 10.7-19 h
+after the dose.
+
+CYP2D6 was genotyped on a restricted panel (\*2, \*10, \*14). rs1065852
+(c.100C>T, the \*10 marker) was CC in 24.5%, CT in 47.1% and TT in 28.4% of
+patients. Activity scores were 0.5 (28.4%), 1.25 (47.1%), 1.5 (2.0%) and 2
+(22.5%), and the predicted phenotype was normal metabolizer (NM, 71.6%) or
+intermediate metabolizer (IM, 28.4%). There were no poor or ultrarapid
+metabolizers. A separate holdout dataset of 65 patients (one ~2 h sample
+each) was used only for evaluation.
+
+```{r population}
+str(uis$I$population)
+```
+
+# Source trace
+
+| Equation / parameter | Model I | Model II | Model III | Model IV | Source location |
+|---|---|---|---|---|---|
+| Structure | 1-cmt, first-order absorption | same | same | same | Section 2.5 (ADVAN2 TRANS2) |
+| `lka` | `fixed(log(1))` | same | same | same | Section 2.5; Table 2 'Ka 1 (FIX)' |
+| `lcl` (L/h) | `log(14.1)` | `log(17.1)` | `log(15.6)` | `log(17.1)` | Table 2 TVCL; Equations 1, 3, 5, 7 |
+| `lvc` (L) | `log(69.4)` | `log(67.6)` | `log(67.8)` | `log(67.6)` | Table 2 TVV; Equations 2, 4, 6, 8 |
+| `e_wt_cl`, `e_wt_vc` | `fixed(0.75)`, `fixed(1)` | same | same | same | Equations 1-8; Section 2.6 'Model B'; Supplementary Equations S9-S10 |
+| `e_cyp2d6_star10_hom_cl` | - | -0.645 | - | - | Table 2 theta rs1065852 TT; Equation 3 footnote; Table S2 |
+| `e_cyp2d6_cl` | - | - | 0.584 | - | Table 2 theta AS; Equation 5 `(AS/1.25)^0.584` |
+| `e_cyp2d6_im_cl` | - | - | - | -0.645 | Equation 7 footnote (theta CYP2D6 = -0.645 for IM); Table 2 Model II/IV |
+| `etalcl` (omega^2) | 0.436^2 | 0.156 | 0.410^2 | 0.156 | Table 2 IIV CL %CV; Table S2 omega^2 |
+| `etalvc` (omega^2) | 0.599^2 | 0.329 | 0.557^2 | 0.329 | Table 2 IIV V %CV; Table S2 omega^2 |
+| `propSd` | 0.268 | 0.267 | 0.267 | 0.267 | Table 2 proportional RV %CV; Table S2 sigma^2 0.0712 |
+| Residual model | proportional | same | same | same | Section 2.5; Supplementary Equation S4 |
+
+Table 2 gives inter-individual variability as a percentage. Table S2 prints
+the NONMEM variances of the Model II fit (omega^2 CL/F 0.156, V/F 0.329,
+sigma^2 0.0712) next to the Table 2 values of 39.5%, 57.4% and 26.7%. Since
+0.395^2 = 0.156, 0.574^2 = 0.329 and 0.267^2 = 0.0712, the percentage is
+100 x sqrt(omega^2), and Models I and III are converted the same way. The
+paper's statement that Models II and III reduced the CL/F variance relative
+to Model I by about 18% and 12% agrees: 0.156 / 0.436^2 = 0.82 and
+0.410^2 / 0.436^2 = 0.88.
+
+The typical apparent clearances implied by the covariate effects:
+
+```{r typical-cl}
+tv_cl <- tibble::tribble(
+  ~model, ~subgroup, ~cl,
+  "II/IV", "rs1065852 CC+CT / NM", 17.1,
+  "II/IV", "rs1065852 TT / IM", 17.1 * exp(-0.645),
+  "III", "AS 0.5", 15.6 * (0.5 / 1.25)^0.584,
+  "III", "AS 1.25", 15.6,
+  "III", "AS 1.5", 15.6 * (1.5 / 1.25)^0.584,
+  "III", "AS 2", 15.6 * (2 / 1.25)^0.584
+)
+tv_cl |>
+  dplyr::mutate(cl = round(cl, 2)) |>
+  dplyr::rename("Model" = model, "Subgroup" = subgroup, "CL/F at 30.7 kg (L/h)" = cl) |>
+  knitr::kable()
+```
+
+Models II and IV are the same equations with a different covariate column.
+In this cohort the only IM diplotype was CYP2D6\*10/\*10, so the IM group is
+exactly the rs1065852 TT group (Fan 2026 Section 3.2). The check below
+confirms that the two packaged models give identical predictions when the
+covariates agree.
+
+```{r ii-iv-equivalence}
+ev_eq <- data.frame(
+  id = rep(1:2, each = 3), time = rep(c(0, 2, 12), 2),
+  amt = rep(c(30, 0, 0), 2), evid = rep(c(1L, 0L, 0L), 2),
+  cmt = rep(c("depot", "central", "central"), 2),
+  WT = 30.7, CYP2D6_STAR10_HOM = rep(0:1, each = 3), CYP2D6_IM = rep(0:1, each = 3)
+)
+solve_tv <- function(ui, ev) {
+  suppressWarnings(rxode2::rxSolve(rxode2::zeroRe(ui), ev, returnType = "data.frame"))
+}
+eq2 <- solve_tv(uis$II, ev_eq)
+eq4 <- solve_tv(uis$IV, ev_eq)
+stopifnot(isTRUE(all.equal(eq2$Cc, eq4$Cc)))
+```
+
+# Virtual cohort and simulation
+
+Fan 2026 simulated once-daily dosing of 0.5, 0.8, 1.0, 1.1, 1.2, 1.3 and
+1.4 mg/kg/day to steady state and recorded the concentration 2 h after the
+dose (C2h), in body-weight bands of 17-<30, 30-<40 and 40-60 kg crossed with
+each model's genetic subgroups (Section 2.8). The paper does not describe how
+body weight was drawn within a band; weights here are uniform within each
+band.
+
+The simulation uses 200 virtual children per model, subgroup and weight band
+(21 strata, 4,200 children). Each receives 21 once-daily doses of 1 mg/kg so
+that even the slowest-eliminating subjects are at steady state, and is
+observed every 0.5 h over the last dosing interval. Because the model is
+linear, the C2h for any other mg/kg dose is the 1 mg/kg value times that
+dose, so each child supplies the C2h for all seven doses (the residual error
+term is proportional and scales the same way).
+
+```{r cohort}
+bands <- tibble::tribble(
+  ~band, ~wt_lo, ~wt_hi,
+  "17-<30 kg", 17, 30,
+  "30-<40 kg", 30, 40,
+  "40-60 kg", 40, 60
+)
+subgroups <- tibble::tribble(
+  ~model, ~subgroup, ~CYP2D6_STAR10_HOM, ~CYP2D6,
+  "I", "Weight-based", 0L, NA_real_,
+  "II", "CC+CT", 0L, NA_real_,
+  "II", "TT", 1L, NA_real_,
+  "III", "AS = 0.5", 0L, 0.5,
+  "III", "AS = 1.25", 0L, 1.25,
+  "III", "AS = 1.5", 0L, 1.5,
+  "III", "AS = 2", 0L, 2
+)
+strata <- tidyr::crossing(subgroups, bands)
+
+n_per <- 200
+tau <- 24
+n_dose <- 21
+t_last <- (n_dose - 1) * tau
+
+set.seed(20261224)
+subjects <- strata[rep(seq_len(nrow(strata)), each = n_per), ] |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    WT = stats::runif(dplyr::n(), wt_lo, wt_hi),
+    # Model III needs a numeric activity score on every row; only Model III
+    # reads it.
+    CYP2D6 = dplyr::coalesce(CYP2D6, 1.25)
+  )
+
+make_events <- function(subj) {
+  dose_rows <- subj[rep(seq_len(nrow(subj)), each = n_dose), ]
+  dose_rows$time <- rep(seq(0, by = tau, length.out = n_dose), nrow(subj))
+  dose_rows$amt <- dose_rows$WT # 1 mg/kg
+  dose_rows$evid <- 1L
+  dose_rows$cmt <- "depot"
+  obs_t <- t_last + seq(0, tau, by = 0.5)
+  obs_rows <- subj[rep(seq_len(nrow(subj)), each = length(obs_t)), ]
+  obs_rows$time <- rep(obs_t, nrow(subj))
+  obs_rows$amt <- 0
+  obs_rows$evid <- 0L
+  obs_rows$cmt <- "central"
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    as.data.frame()
+}
+
+rxode2::rxSetSeed(20261224)
+sims <- lapply(c("I", "II", "III"), function(m) {
+  subj <- dplyr::filter(subjects, model == m)
+  rxode2::rxSolve(
+    uis[[m]], make_events(subj),
+    keep = c("model", "subgroup", "band", "WT"),
+    returnType = "data.frame"
+  )
+})
+sim <- dplyr::bind_rows(sims) |>
+  dplyr::mutate(tad = time - t_last)
+```
+
+## Steady state and the closed form
+
+At steady state the one-compartment oral model has a closed-form
+concentration. Evaluated with each simulated child's own CL/F and V/F, it
+must agree with the ODE solution to numerical precision; this confirms that
+the dosing record reaches steady state and that the dose, volume and unit
+conversion (mg/L x 1000 = ng/mL) are wired correctly.
+
+```{r closed-form}
+css_oral <- function(dose, cl, v, ka, t, tau) {
+  k <- cl / v
+  1000 * dose / v * ka / (ka - k) *
+    (exp(-k * t) / (1 - exp(-k * tau)) - exp(-ka * t) / (1 - exp(-ka * tau)))
+}
+c2h <- sim |>
+  dplyr::filter(abs(tad - 2) < 1e-8) |>
+  dplyr::mutate(
+    closed = css_oral(WT, cl, vc, ka, 2, tau),
+    pct_diff = 100 * (Cc / closed - 1)
+  )
+summary(c2h$pct_diff)
+# Same drawn parameters on both sides, so only numerical error and the
+# residual approach to steady state after 20 dosing intervals separate them.
+stopifnot(
+  nrow(c2h) == nrow(subjects),
+  max(abs(c2h$pct_diff)) < 1
+)
+```
+
+# Replicates Figure 4: steady-state C2h by dose
+
+```{r c2h-doses}
+doses <- c(0.5, 0.8, 1.0, 1.1, 1.2, 1.3, 1.4)
+c2h_dose <- tidyr::crossing(c2h, dose = doses) |>
+  dplyr::mutate(
+    # `sim` carries the proportional residual error; Fan 2026's PTA counts
+    # simulated concentration outcomes, so the comparisons below use it.
+    c2h_obs = sim * dose,
+    c2h_ipred = Cc * dose,
+    model_lab = paste("Model", model),
+    subgroup = factor(subgroup, levels = subgroups$subgroup),
+    band = factor(band, levels = bands$band)
+  )
+```
+
+```{r figure4, fig.height = 8, fig.cap = "Replicates Figure 4 of Fan 2026: simulated steady-state C2h by dose, body-weight band and genetic subgroup (box = interquartile range, whiskers = 5th-95th percentiles). The dashed line marks the exploratory 268 ng/mL threshold."}
+c2h_dose |>
+  dplyr::group_by(model_lab, subgroup, band, dose) |>
+  dplyr::summarise(
+    p05 = quantile(c2h_obs, 0.05), p25 = quantile(c2h_obs, 0.25),
+    p50 = median(c2h_obs), p75 = quantile(c2h_obs, 0.75),
+    p95 = quantile(c2h_obs, 0.95), .groups = "drop"
+  ) |>
+  ggplot(aes(x = factor(dose), fill = subgroup)) +
+  geom_boxplot(
+    aes(ymin = p05, lower = p25, middle = p50, upper = p75, ymax = p95),
+    stat = "identity", position = position_dodge(width = 0.85), width = 0.8,
+    linewidth = 0.25
+  ) +
+  geom_hline(yintercept = 268, linetype = "dashed") +
+  facet_grid(model_lab ~ band) +
+  labs(x = "Dose (mg/kg/day)", y = "Simulated steady-state C2h (ng/mL)", fill = NULL) +
+  theme_bw(base_size = 9) +
+  theme(legend.position = "bottom")
+```
+
+# Replicates Table 5: probability of target attainment
+
+Fan 2026 defined the model-informed dose as the lowest evaluated dose giving
+at least a 75% probability that steady-state C2h is at least 268 ng/mL. With
+200 children per stratum a simulated PTA carries a Monte-Carlo standard error
+of about 3 percentage points, which is too coarse to compare with the
+published one-decimal values. Because steady-state C2h has the closed form
+verified above, the PTA is also computed from 20,000 draws per stratum,
+using the variances read from the packaged models (not retyped), so that
+the comparison tests the transcription rather than simulation noise.
+
+```{r pta-closed}
+draw_pta <- function(ui, cl_mult, wt_lo, wt_hi, n = 20000, resid = TRUE) {
+  th <- ui$theta
+  om <- ui$omega
+  wt <- stats::runif(n, wt_lo, wt_hi)
+  cl <- exp(th[["lcl"]] + stats::rnorm(n, 0, sqrt(om["etalcl", "etalcl"]))) *
+    (wt / 30.7)^th[["e_wt_cl"]] * cl_mult
+  v <- exp(th[["lvc"]] + stats::rnorm(n, 0, sqrt(om["etalvc", "etalvc"]))) *
+    (wt / 30.7)^th[["e_wt_vc"]]
+  eps <- stats::rnorm(n, 0, th[["propSd"]]) * resid
+  base <- css_oral(wt, cl, v, exp(th[["lka"]]), 2, tau) * (1 + eps)
+  vapply(doses, function(d) 100 * mean(base * d >= 268), numeric(1))
+}
+cl_mult <- function(m, subgroup) {
+  th <- uis[[m]]$theta
+  switch(subgroup,
+    "Weight-based" = 1,
+    "CC+CT" = 1,
+    "TT" = exp(th[["e_cyp2d6_star10_hom_cl"]]),
+    (as.numeric(sub("AS = ", "", subgroup)) / 1.25)^th[["e_cyp2d6_cl"]]
+  )
+}
+set.seed(268)
+pta <- strata |>
+  dplyr::rowwise() |>
+  dplyr::mutate(pta = list(tibble::tibble(
+    dose = doses,
+    pta = draw_pta(uis[[model]], cl_mult(model, subgroup), wt_lo, wt_hi)
+  ))) |>
+  dplyr::ungroup() |>
+  tidyr::unnest(pta)
+# The same PTA computed from individual predictions (no residual error).
+pta_ipred <- strata |>
+  dplyr::rowwise() |>
+  dplyr::mutate(pta = list(tibble::tibble(
+    dose = doses,
+    pta_ipred = draw_pta(uis[[model]], cl_mult(model, subgroup), wt_lo, wt_hi, resid = FALSE)
+  ))) |>
+  dplyr::ungroup() |>
+  tidyr::unnest(pta)
+```
+
+```{r table5}
+selected <- pta |>
+  dplyr::group_by(model, subgroup, band) |>
+  dplyr::summarise(
+    dose_sim = if (any(pta >= 75)) min(dose[pta >= 75]) else NA_real_,
+    pta_sim = if (any(pta >= 75)) pta[dose == min(dose[pta >= 75])] else NA_real_,
+    pta_14 = pta[dose == 1.4],
+    .groups = "drop"
+  )
+table5 <- tibble::tribble(
+  ~model, ~band, ~subgroup, ~dose_pub, ~pta_pub,
+  "I", "17-<30 kg", "Weight-based", 1.4, 77.1,
+  "I", "30-<40 kg", "Weight-based", 1.3, 75.3,
+  "I", "40-60 kg", "Weight-based", 1.3, 77.6,
+  "II", "17-<30 kg", "CC+CT", NA, NA,
+  "II", "17-<30 kg", "TT", 1.1, 75.8,
+  "II", "30-<40 kg", "CC+CT", 1.4, 76.4,
+  "II", "30-<40 kg", "TT", 1.1, 78.6,
+  "II", "40-60 kg", "CC+CT", 1.4, 79.1,
+  "II", "40-60 kg", "TT", 1.0, 75.0,
+  "III", "17-<30 kg", "AS = 0.5", 1.1, 75.3,
+  "III", "17-<30 kg", "AS = 1.25", 1.4, 76.3,
+  "III", "17-<30 kg", "AS = 1.5", NA, NA,
+  "III", "17-<30 kg", "AS = 2", NA, NA,
+  "III", "30-<40 kg", "AS = 0.5", 1.1, 78.3,
+  "III", "30-<40 kg", "AS = 1.25", 1.4, 79.3,
+  "III", "30-<40 kg", "AS = 1.5", 1.4, 76.4,
+  "III", "30-<40 kg", "AS = 2", NA, NA,
+  "III", "40-60 kg", "AS = 0.5", 1.1, 80.4,
+  "III", "40-60 kg", "AS = 1.25", 1.3, 77.0,
+  "III", "40-60 kg", "AS = 1.5", 1.4, 78.3,
+  "III", "40-60 kg", "AS = 2", NA, NA
+)
+t5 <- table5 |>
+  dplyr::left_join(selected, by = c("model", "band", "subgroup")) |>
+  # Simulated PTA at the dose Table 5 selected, the like-for-like comparison.
+  dplyr::left_join(
+    dplyr::rename(pta, dose_pub = dose, pta_at_pub = pta),
+    by = c("model", "band", "subgroup", "dose_pub")
+  )
+
+t5 |>
+  dplyr::mutate(
+    pta_at_pub = round(pta_at_pub, 1),
+    pta_14 = round(pta_14, 1),
+    dose_pub = ifelse(is.na(dose_pub), "not achieved", format(dose_pub)),
+    dose_sim = ifelse(is.na(dose_sim), "not achieved", format(dose_sim))
+  ) |>
+  dplyr::select(model, band, subgroup, dose_pub, pta_pub, pta_at_pub, dose_sim, pta_14) |>
+  dplyr::rename(
+    "Model" = model, "BW band" = band, "Genetic information" = subgroup,
+    "Dose, Table 5 (mg/kg/day)" = dose_pub, "PTA, Table 5 (%)" = pta_pub,
+    "PTA at that dose, simulated (%)" = pta_at_pub,
+    "Lowest dose with PTA >= 75%, simulated" = dose_sim,
+    "PTA at 1.4 mg/kg/day, simulated (%)" = pta_14
+  ) |>
+  knitr::kable(caption = "Lowest evaluated once-daily dose with PTA >= 75% for steady-state C2h >= 268 ng/mL, versus Fan 2026 Table 5.")
+```
+
+```{r table5-gate}
+achieved <- dplyr::filter(t5, !is.na(pta_pub))
+pta_diff <- achieved$pta_at_pub - achieved$pta_pub
+# Each simulated PTA carries a Monte-Carlo SE of about 0.3 percentage points
+# (20,000 draws). A mis-transcribed clearance, volume, variance or covariate
+# effect moves PTA by 5-20 points; Table 5 values that sit at 75.0-75.3%
+# can flip the selected dose by one step on noise alone, so the gate is on the
+# PTA at the published dose and on the count of dose disagreements.
+stopifnot(
+  abs(median(pta_diff)) < 1,
+  max(abs(pta_diff)) < 2.5,
+  # The strata Fan 2026 report as 'not achieved' stay below 75% at 1.4 mg/kg.
+  all(dplyr::filter(t5, is.na(dose_pub))$pta_14 < 75),
+  sum(!mapply(identical, t5$dose_pub, t5$dose_sim)) <= 2
+)
+```
+
+At the doses Table 5 selected, the simulated PTAs differ from the published
+values by at most `r round(max(abs(pta_diff)), 1)` percentage points
+(median `r round(median(pta_diff), 2)`). Where a published PTA sits within a
+point of 75% (for example 75.3% for activity score 0.5 at 17-<30 kg), the
+simulated lowest dose can move by one 0.1 mg/kg step on Monte-Carlo noise
+alone; the dose columns agree in
+`r sum(mapply(identical, t5$dose_pub, t5$dose_sim))` of `r nrow(t5)` strata.
+
+```{r pta-ipred}
+ipred_shift <- t5 |>
+  dplyr::filter(!is.na(pta_pub)) |>
+  dplyr::inner_join(
+    dplyr::rename(pta_ipred, dose_pub = dose),
+    by = c("model", "band", "subgroup", "dose_pub")
+  ) |>
+  dplyr::mutate(shift = pta_ipred - pta_pub)
+summary(ipred_shift$shift)
+```
+
+This agreement holds only when the proportional residual error is included
+in the simulated concentrations. Computed from individual predictions
+instead, the PTA at the published dose is a median
+`r round(median(ipred_shift$shift), 1)` percentage points above Table 5,
+which shows that the published PTA counts simulated observations rather
+than individual predictions.
+
+# PKNCA validation
+
+PKNCA is run over the last (steady-state) dosing interval for the first 25
+simulated children of each stratum (525 in total, to keep the article quick
+to build), grouped by model, subgroup and weight band. At steady state the
+AUC over a dosing interval equals dose / (CL/F), which gives a per-child
+reference for every row.
+
+```{r pknca}
+nca_ids <- subjects |>
+  dplyr::group_by(model, subgroup, band) |>
+  dplyr::slice_head(n = 25) |>
+  dplyr::pull(id)
+conc_df <- sim |>
+  dplyr::filter(!is.na(Cc), id %in% nca_ids) |>
+  dplyr::mutate(treatment = paste(model, subgroup, band, sep = " | ")) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_df <- subjects |>
+  dplyr::filter(id %in% nca_ids) |>
+  dplyr::mutate(
+    treatment = paste(model, subgroup, band, sep = " | "),
+    time = t_last, amt = WT
+  ) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = t_last, end = t_last + tau,
+  cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca <- as.data.frame(nca_res$result)
+```
+
+```{r nca-compare}
+auc_ref <- sim |>
+  dplyr::filter(abs(tad) < 1e-8) |>
+  dplyr::transmute(id, auc_ref = 1000 * WT / cl)
+auc_cmp <- nca |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::inner_join(auc_ref, by = "id") |>
+  dplyr::mutate(pct = 100 * (PPORRES / auc_ref - 1))
+
+nca |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "cmin", "auclast")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median = signif(median(PPORRES), 3), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::rename(
+    "Model | subgroup | BW band" = treatment, "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax, "Cmin (ng/mL)" = cmin, "AUCtau (ng*h/mL)" = auclast
+  ) |>
+  knitr::kable(caption = "Median steady-state NCA after 1 mg/kg once daily (individual predictions, 25 children per stratum).")
+
+summary(auc_cmp$pct)
+# Same drawn parameters on both sides; the difference is the integration
+# error of PKNCA's trapezoids on a 0.5 h grid around the peak. It is under 1%
+# for a typical child but reaches a few percent for children with a sharp,
+# early peak (fast elimination), so the gate uses the median and a robust
+# quantile rather than the largest error. A wrong dose, CL/F or unit factor
+# shifts every row by tens of percent.
+stopifnot(
+  nrow(auc_cmp) == length(nca_ids),
+  abs(median(auc_cmp$pct)) < 1,
+  quantile(abs(auc_cmp$pct), 0.9) < 3
+)
+```
+
+Fan 2026 report no NCA parameters, so the check is against dose / (CL/F)
+rather than a published table.
+
+# Assumptions and deviations
+
+* **Inter-individual variability scale.** Table 2's percentages are
+  100 x sqrt(omega^2), shown by the Model II variances in Table S2; the
+  Model I and III variances are the squares of their Table 2 percentages.
+* **Model IV.** Packaged as its own file because the paper presents it as the
+  model for a different clinical scenario (phenotype known). Its estimates
+  are those of Model II (Table 2 reports them jointly). `CYP2D6_IM = 0` means
+  normal metabolizer only: the cohort had no poor or ultrarapid metabolizers,
+  so the model says nothing about them.
+* **rs1065852.** Recessive coding (TT versus CC+CT) as retained by the
+  authors. The column `CYP2D6_STAR10_HOM` is 1 for rs1065852 T/T; in this
+  cohort every T/T patient had the \*10/\*10 diplotype on the \*2/\*10/\*14
+  panel. Carriers of other alleles that share the T variant (such as \*4)
+  were not identifiable with this panel.
+* **Activity score.** The power form `(AS / 1.25)^0.584` was fitted to scores
+  of 0.5-2 and goes to zero clearance at an activity score of 0; do not use
+  it outside the observed range.
+* **Absorption.** ka was fixed at 1/h because the sparse TDM samples did not
+  identify it (Section 2.5); the authors' sensitivity analysis with ka 0.5 or
+  2/h changed V/F (48.1 and 77.2 L for Model II, Table S2) but moved simulated
+  median C2h by at most 3.99%. Only the primary (ka = 1/h) fits are packaged.
+* **Covariates not retained.** Age (as a maturation term or age-dependent
+  exponent), sex and the serum biochemistry panel (ALB, ALT, AST, ALP, GGT,
+  total bilirubin) were screened and not retained; they are listed in
+  `covariatesDataExcluded`.
+* **Simulation design.** The paper gives no within-band body-weight
+  distribution or per-replicate cohort size for its 500 simulation
+  replicates. Weights are uniform within each band here; with this choice and
+  the proportional residual error included, the Table 5 PTAs are reproduced
+  within about 1 percentage point.
+* **Errata.** Europe PMC lists no erratum or correction linked to Fan 2026
+  as of 2026-12-24.

@@ -1,0 +1,6 @@
+names:
+- sld
+role: Sum of longest diameters RECIST-style TGI endpoint.
+example_models: Schindler_2016_sunitinib.R
+gloss: canonical sum of longest diameters PD output
+section: Lab values and endogenous biomarker compartments

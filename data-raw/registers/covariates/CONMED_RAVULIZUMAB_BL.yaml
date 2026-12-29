@@ -1,0 +1,25 @@
+names:
+- CONMED_RAVULIZUMAB_BL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject was receiving ravulizumab at the start of the modelled drug
+  (switching from ravulizumab, complement C5-inhibitor experienced); 0 = subject was
+  not on ravulizumab at baseline. **Time-fixed** per subject.
+reference_category: 0 (not on ravulizumab at baseline; in the founding model, C5-inhibitor-naive).
+source_aliases:
+- alias: SWITCH
+  note: '`SWITCH` -- Cosson 2025 supplement control stream `$INPUT` column, a multi-level
+    switch-status code (standard-dose eculizumab, high-dose eculizumab, ravulizumab);
+    the ravulizumab level maps here and the eculizumab levels map to `CONMED_ECULIZUMAB_BL`.'
+  from: bullet
+example_models: Cosson_2025_crovalimab.R
+notes: Ravulizumab is a long-acting humanised anti-C5 monoclonal antibody engineered
+  from eculizumab. Well-formed member of the auto-approved `CONMED_<INN>` family with
+  the register's `_BL` baseline suffix, the ravulizumab sibling of `CONMED_ECULIZUMAB_BL`.
+  A switch-from-C5-inhibitor indicator matters for anti-C5 antibodies that bind a
+  different C5 epitope than the prior agent (crovalimab vs eculizumab / ravulizumab),
+  because the residual prior antibody and the new one form drug-target-drug complexes
+  that are cleared faster.
+gloss: canonical for ravulizumab (complement C5 inhibitor) treatment status at baseline
+section: Concomitant / prior medication

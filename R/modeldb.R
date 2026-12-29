@@ -562,8 +562,15 @@ addFileToModelDb <- function(dir, file, modeldb) {
 # only the models that changed are re-checked, which is what a one-paper
 # extraction needs. .modeldbRecheckAll() turns that off, so the consolidation
 # merge re-checks every model against the merged registers.
-.addDirToModelDbCached <- function(dir, entries, workers = 1L, acc = NULL, chunkSize = NULL,
-                                   reloadRegisters = FALSE, conventionSig = NULL) {
+.addDirToModelDbCached <- function(
+  dir,
+  entries,
+  workers = 1L,
+  acc = NULL,
+  chunkSize = NULL,
+  reloadRegisters = FALSE,
+  conventionSig = NULL
+) {
   filesToLoad <-
     .collateListFiles(
       path = dir,
@@ -582,8 +589,7 @@ addFileToModelDb <- function(dir, file, modeldb) {
   for (i in seq_along(filesToLoad)) {
     cached <- entries[[filesToLoad[i]]]
     conventionStale <- !is.null(cached) && !identical(cached$conventionSig, conventionSig)
-    if (!is.null(cached) && identical(cached$hash, hashes[i]) &&
-        !(conventionStale && .modeldbRecheckAll())) {
+    if (!is.null(cached) && identical(cached$hash, hashes[i]) && !(conventionStale && .modeldbRecheckAll())) {
       message("modeldb cache hit: ", filesToLoad[i])
       row <- cached$row
       row$filename <- file.path(dir, filesToLoad[i])
@@ -985,9 +991,15 @@ addFileToModelDb <- function(dir, file, modeldb) {
     checkerHash = .modeldbFileHashes(
       file.path(packageDirectory, c("R/checkModelConventions.R", "R/conventions.R"))
     ),
-    registerHash = .modeldbFileHashes(
-      .collateGlob(file.path(packageDirectory, "inst/references/*.md"))
-    )
+    # The COMPILED registers, because those are what the checker reads. The
+    # markdown is frozen and no longer tracks the registers, so hashing it
+    # would leave a cached model un-rechecked after a register change. They
+    # rebuild byte-identically from identical YAML, so this does not churn.
+    registerHash = .modeldbFileHashes(c(
+      .collateGlob(file.path(packageDirectory, "data/*Register.rda")),
+      .collateGlob(file.path(packageDirectory, "inst/references/*.md")),
+      file.path(packageDirectory, "inst/references/unregistered-parameter-names.txt")
+    ))
   )
 }
 
@@ -1012,14 +1024,15 @@ addFileToModelDb <- function(dir, file, modeldb) {
 #   tools::R_user_dir()           the per-user cache directory otherwise
 #   <package>/data-raw            when neither can be created
 .modeldbCachePath <- function(packageDirectory) {
-  for (dir in c(Sys.getenv("NLMIXR2LIB_MODELDB_CACHE_DIR", ""),
-                tryCatch(tools::R_user_dir("nlmixr2lib", "cache"), error = function(e) ""))) {
+  for (dir in c(
+    Sys.getenv("NLMIXR2LIB_MODELDB_CACHE_DIR", ""),
+    tryCatch(tools::R_user_dir("nlmixr2lib", "cache"), error = function(e) "")
+  )) {
     if (!nzchar(dir)) {
       next
     }
     ok <- dir.exists(dir) ||
-      isTRUE(tryCatch(dir.create(dir, showWarnings = FALSE, recursive = TRUE),
-                      error = function(e) FALSE))
+      isTRUE(tryCatch(dir.create(dir, showWarnings = FALSE, recursive = TRUE), error = function(e) FALSE))
     if (ok && file.access(dir, mode = 2L) == 0L) {
       return(file.path(dir, "modeldb-cache.rds"))
     }

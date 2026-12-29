@@ -1,0 +1,38 @@
+names:
+- SNP_ABCB1_RS1045642_GA
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *ABCB1* rs1045642 single-nucleotide
+  polymorphism (conventionally written c.3435C>T; exon 26; synonymous Ile1145Ile;
+  encodes P-glycoprotein / MDR1). 1 = subject's reported genotype is GA (heterozygous);
+  0 = otherwise. Paired with `SNP_ABCB1_RS1045642_GG`; both indicators are 0 for the
+  AA reference group. Time-fixed per subject (germline genotype). Named by the **reported
+  genotype letters** rather than by wild-type / variant status, because the founding
+  source does not state which genotype is the wild type (see Notes).
+reference_category: 0 in combination with `SNP_ABCB1_RS1045642_GG` = 0, i.e. the AA
+  genotype group (n = 12 of 67 in Yao 2025).
+example_models: Yao_2025_flurbiprofen_s.R
+notes: 'Genotype-level (three-category) encoding, distinct from the pooled carrier
+  indicator `SNP_ABCB1_RS1045642` (1 = any T allele, reference = c.3435CC wild type)
+  and from the phased haplotype `ABCB1_HAP_TTT`. **The two encodings are NOT composable**:
+  `SNP_ABCB1_RS1045642` takes the wild-type homozygote as its reference, whereas this
+  pair takes the source''s AA group as reference, and the wild-type / variant orientation
+  of the reported A / G alleles is unresolved. Yao 2025 reports genotypes as AA/GA/GG
+  (12/40/15) while writing the SNP as "3435C > T" in its Methods, and never states
+  which of AA / GG is the wild type. Two readings are defensible: (i) *ABCB1* is transcribed
+  from the minus strand, so cDNA C = genomic G and cDNA T = genomic A, making GG the
+  c.3435CC wild type and AA the variant homozygote -- the observed A-allele frequency
+  of 0.478 is consistent with the reported 3435T frequency in Han Chinese cohorts;
+  (ii) the source intended A as the wild type and simply ordered genotypes alphabetically.
+  Reading (i) is the better supported for this locus, which would mean the source
+  used the **variant** homozygote as its reference category. Because the model''s
+  numerical predictions are identical under either reading, the founding extraction
+  encodes the covariates by reported genotype letter so that no unverifiable wild-type
+  claim is baked into the register; an extraction that needs wild-type-anchored semantics
+  must resolve the orientation against the source''s genotyping assay before pooling
+  with `SNP_ABCB1_RS1045642`. The `_HET` / `_HOM` suffix pair pre-authorised in the
+  `SNP_ABCB1_RS1045642` Notes was not used for exactly this reason: `_HOM` presupposes
+  which homozygote is the variant, and here the reference category is itself a homozygote.'
+gloss: canonical for ABCB1 rs1045642 heterozygous GA genotype indicator
+section: Pharmacogenomic SNPs

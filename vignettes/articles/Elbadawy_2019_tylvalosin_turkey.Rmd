@@ -1,0 +1,384 @@
+---
+title: "Tylvalosin in broiler turkeys (Elbadawy 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tylvalosin in broiler turkeys (Elbadawy 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Elbadawy_2019_tylvalosin_turkey"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Elbadawy_2019_tylvalosin_turkey"))$description`
+* Article: <https://doi.org/10.3389/fvets.2019.00355>
+
+Elbadawy 2019 gave tylvalosin, a 16-membered macrolide used against
+*Mycoplasma gallisepticum* and *M. synoviae*, to broiler turkeys as a single
+25 mg/kg dose intravenously and by crop gavage in a two-period crossover.
+The intravenous and oral profiles of each turkey were fitted together with a
+two-compartment model (Equation 2 for the intravenous bolus, Equation 3 for
+first-order oral absorption) in the curve-fitting program MULTI, and AUC,
+AUMC, clearance, MRT and Vdss were computed non-compartmentally. Table 1
+reports the means of the eight individual values.
+
+# Population
+
+Eight clinically healthy black broiler turkeys (4 male, 4 female), 11 weeks
+old and 5.2-6.5 kg, from a commercial farm in Egypt. Each received 25 mg/kg
+tylvalosin (as tartrate) into the right brachial vein and, after a 3-week
+washout, by intra-crop gavage (or the reverse order). Plasma was sampled from
+5 min to 24 h after each dose and assayed by HPLC-UV (LOQ 0.1 ug/mL).
+
+```{r population}
+str(rxode2::rxode(readModelDb("Elbadawy_2019_tylvalosin_turkey"))$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (V) | log(6.0082) L/kg | Derived: dose 25 mg/kg / Table 1 'CP0' 4.161 ug/mL (CP0 is 'dose/Vd', Table 1 footnote) |
+| `lcl` (Clt) | log(1.17) L/h/kg | Table 1, row 'Clt (L/h/kg)' (SD 0.232) |
+| `lvp` | log(3.2090) L/kg | Derived: Q / k21 from Table 1 'alpha' 1.87 1/h, 'beta' 0.122 1/h, 'Clt' and V |
+| `lq` | log(3.7594) L/h/kg | Derived: k12 x V from the same four values |
+| `lka` | log(0.745) 1/h | Table 1, row 'ka (h-1)' (SD 0.146) |
+| `lfdepot` | log(0.533) | Table 1, row 'F (%)' = 53.3 (SD 10.8) |
+| `propSd` | fixed(0) | Not reported (MULTI weighting not stated) |
+| Two-compartment disposition, IV bolus | n/a | Methods 'Assay of TVN Pharmacokinetic Profile', Equation 2 |
+| First-order oral absorption with F into the same disposition | n/a | Equation 3; Equations 2 and 3 fitted simultaneously per turkey |
+| Dose 25 mg/kg IV and PO | n/a | Methods 'Drug Administration and Blood Sampling' |
+| Mean curves (validation target) | n/a | Figure 1 theoretical lines, drawn from Equations 2 and 3 with the Table 1 parameters |
+
+# Back-calculation of the disposition parameters
+
+MULTI fitted V, k21, alpha and beta for each turkey; Table 1 prints alpha,
+beta and V (as CP0 = dose / V) but not k21. With V, alpha and beta fixed the
+two-compartment model has one free parameter left, and one more printed
+value pins it. The packaged model uses the Table 1 clearance:
+
+k10 = Clt / V, k21 = alpha beta / k10, k12 = alpha + beta - k10 - k21.
+
+```{r backsolve}
+mod <- readModelDb("Elbadawy_2019_tylvalosin_turkey")
+ui <- rxode2::rxode(mod)
+th <- setNames(ui$iniDf$est, ui$iniDf$name)
+
+dose <- 25
+alpha_t1 <- 1.87
+beta_t1 <- 0.122
+
+two_cmt_from_vk21 <- function(vc, k21, alpha = alpha_t1, beta = beta_t1) {
+  k10 <- alpha * beta / k21
+  k12 <- alpha + beta - k10 - k21
+  c(vc = vc, k10 = k10, k12 = k12, k21 = k21, cl = k10 * vc,
+    vp = vc * k12 / k21, q = k12 * vc)
+}
+
+vc_t1 <- dose / 4.161
+# Packaged anchor: the Table 1 clearance.
+pk_cl <- two_cmt_from_vk21(vc_t1, k21 = alpha_t1 * beta_t1 * vc_t1 / 1.17)
+# Alternatives: the Table 1 IV AUC (Dose / AUC) and the Table 1 Vdss.
+pk_auc <- two_cmt_from_vk21(vc_t1, k21 = alpha_t1 * beta_t1 * vc_t1 / (dose / 22.1))
+k21_vss <- uniroot(
+  function(k21) {
+    p <- two_cmt_from_vk21(vc_t1, k21)
+    p[["vc"]] + p[["vp"]] - 8.30
+  },
+  c(0.6, 1.9)
+)$root
+pk_vss <- two_cmt_from_vk21(vc_t1, k21_vss)
+
+packaged <- c(
+  vc = exp(th[["lvc"]]), cl = exp(th[["lcl"]]),
+  vp = exp(th[["lvp"]]), q = exp(th[["lq"]])
+)
+# The packaged values are the CL-anchored back-calculation, rounded to 5
+# significant figures.
+stopifnot(all(abs(packaged / pk_cl[names(packaged)] - 1) < 1e-4))
+
+secondary <- function(p) {
+  k10 <- p[["cl"]] / p[["vc"]]
+  k12 <- p[["q"]] / p[["vc"]]
+  k21 <- p[["q"]] / p[["vp"]]
+  s <- k10 + k12 + k21
+  alpha <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+  beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+  c(
+    cp0 = dose / p[["vc"]], alpha = alpha, beta = beta,
+    half_alpha = log(2) / alpha, half_beta = log(2) / beta,
+    auc = dose / p[["cl"]], cl = p[["cl"]], k21 = k21,
+    vss = p[["vc"]] + p[["vp"]], mrt = (p[["vc"]] + p[["vp"]]) / p[["cl"]]
+  )
+}
+
+table1 <- c(
+  cp0 = 4.161, alpha = 1.87, beta = 0.122, half_alpha = 0.382,
+  half_beta = 5.71, auc = 22.1, cl = 1.17, k21 = NA, vss = 8.30, mrt = 7.16
+)
+labels <- c(
+  cp0 = "CP0 (ug/mL)", alpha = "alpha (1/h)", beta = "beta (1/h)",
+  half_alpha = "t1/2 alpha (h)", half_beta = "t1/2 beta (h)",
+  auc = "AUC IV (ug*h/mL)", cl = "Clt (L/h/kg)", k21 = "k21 (1/h)",
+  vss = "Vdss (L/kg)", mrt = "MRT IV (h)"
+)
+sec_pkg <- secondary(packaged)
+anchors <- tibble(
+  parameter = labels[names(table1)],
+  table1 = table1,
+  packaged = signif(sec_pkg[names(table1)], 4),
+  auc_anchor = signif(secondary(pk_auc)[names(table1)], 4),
+  vss_anchor = signif(secondary(pk_vss)[names(table1)], 4)
+)
+anchors |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "Table 1 mean" = table1,
+    "Packaged (Clt anchor)" = packaged,
+    "AUC anchor" = auc_anchor,
+    "Vdss anchor" = vss_anchor
+  ) |>
+  knitr::kable(caption = "Secondary parameters of the packaged model and of the two alternative anchors for k21, vs. the Table 1 means.")
+
+stopifnot(
+  abs(sec_pkg[["alpha"]] / 1.87 - 1) < 1e-3,
+  abs(sec_pkg[["beta"]] / 0.122 - 1) < 1e-3,
+  abs(sec_pkg[["cp0"]] / 4.161 - 1) < 1e-3,
+  abs(sec_pkg[["cl"]] / 1.17 - 1) < 1e-3,
+  abs(sec_pkg[["auc"]] / 22.1 - 1) < 0.05,
+  abs(sec_pkg[["half_beta"]] / 5.71 - 1) < 0.05,
+  abs(sec_pkg[["vss"]] / 8.30 - 1) < 0.15
+)
+```
+
+Alpha, beta, CP0 and Clt are reproduced exactly by construction; the
+half-lives (5.68 h and 0.371 h) are within 3% of the Table 1 means of the
+individual half-lives. The remaining means cannot all be met at once because
+the mean of each individual ratio is not the ratio of the means: Table 1's
+own Clt (1.17 L/h/kg) is 3.5% above dose / mean AUC (1.13 L/h/kg). With the
+fitted V, alpha and beta, the Clt anchor puts Vdss 11% above the
+non-compartmental 8.30 L/kg. Anchoring on the AUC instead moves k21 from
+1.17 to 1.21 1/h; anchoring on Vdss moves it to 1.32 1/h but puts AUC 9%
+above Table 1. The Clt anchor sits between the two and is closest to the
+curves the authors drew (next section).
+
+# Replicate Figure 1
+
+Figure 1's solid lines are the authors' Equations 2 and 3 evaluated with the
+Table 1 parameters. The lines were digitised by the maintainers between the
+marker positions (tracing the line pixels of the published image) and are
+overlaid with the packaged typical-value profiles.
+
+```{r figure-1}
+fig1_lines <- tibble::tribble(
+  ~time, ~iv, ~po,
+  1.5, 2.03, 0.917,
+  3, 1.62, 0.927,
+  5, 1.27, 0.782,
+  7, 0.993, 0.622,
+  10, 0.687, 0.431,
+  14, 0.422, 0.270,
+  18, 0.259, 0.166,
+  22, 0.159, 0.102
+) |>
+  tidyr::pivot_longer(c(iv, po), names_to = "route", values_to = "digitised") |>
+  dplyr::mutate(route = toupper(route))
+
+t_grid <- sort(unique(c(seq(0, 2, by = 0.02), seq(2, 24, by = 0.1), fig1_lines$time)))
+make_events <- function(id, cmt, route) {
+  rbind(
+    data.frame(id = id, time = 0, amt = dose, evid = 1, cmt = cmt),
+    data.frame(id = id, time = t_grid, amt = 0, evid = 0, cmt = "central")
+  ) |>
+    dplyr::mutate(route = route)
+}
+ev_typ <- rbind(make_events(1L, "central", "IV"), make_events(2L, "depot", "PO"))
+sim_typ <- rxode2::rxSolve(mod, events = ev_typ, keep = "route") |>
+  as.data.frame()
+
+ggplot() +
+  geom_line(data = sim_typ, aes(time, Cc, colour = route)) +
+  geom_point(data = fig1_lines, aes(time, digitised, colour = route), shape = 1) +
+  scale_y_log10(limits = c(0.01, 10)) +
+  labs(
+    x = "Time after administration (h)",
+    y = "Tylvalosin plasma concentration (ug/mL)",
+    colour = "Route",
+    caption = "Replicates Figure 1 of Elbadawy 2019 (points: digitised theoretical lines; lines: packaged model)."
+  )
+
+fig1_cmp <- sim_typ |>
+  dplyr::filter(time %in% fig1_lines$time) |>
+  dplyr::select(route, time, Cc) |>
+  dplyr::inner_join(fig1_lines, by = c("route", "time")) |>
+  dplyr::mutate(pct_diff = 100 * (Cc / digitised - 1))
+stopifnot(nrow(fig1_cmp) == nrow(fig1_lines))
+
+fig1_cmp |>
+  dplyr::mutate(Cc = signif(Cc, 3), pct_diff = round(pct_diff, 1)) |>
+  dplyr::arrange(route, time) |>
+  dplyr::rename(
+    "Route" = route,
+    "Time (h)" = time,
+    "Figure 1 line (ug/mL)" = digitised,
+    "Packaged model (ug/mL)" = Cc,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Packaged typical-value profile vs. the digitised Figure 1 theoretical lines.")
+
+# The model runs a constant 7-9% above the authors' lines on both routes; the
+# lines imply a terminal intercept of 2.33 ug/mL (k21 about 1.10 1/h), below
+# the 2.50 ug/mL of the Clt anchor. A mis-transcribed volume, rate constant or
+# bioavailability would move the whole profile by tens of percent.
+stopifnot(
+  abs(median(fig1_cmp$pct_diff)) < 10,
+  quantile(abs(fig1_cmp$pct_diff), 0.9) < 12
+)
+```
+
+The terminal slope of the digitised intravenous line, ln(0.687 / 0.159) /
+12 h = 0.122 1/h, equals the Table 1 beta, and the line's back-extrapolation
+to time zero is consistent with CP0 = 4.161 ug/mL, which confirms that
+alpha, beta and V were read correctly. The lines' terminal intercept implies
+k21 of about 1.10 1/h, a value Table 1 does not print and that is therefore
+not used.
+
+# PKNCA validation
+
+NCA of the typical-value profiles on the study's sampling grid (0.083 to
+24 h), which mirrors the trapezoidal analysis of the paper. The per-kg dose
+makes clearance L/h/kg and volume L/kg.
+
+```{r pknca}
+t_obs <- c(0, 0.083, 0.167, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 24)
+ev_nca <- rbind(
+  data.frame(id = 1L, time = 0, amt = dose, evid = 1, cmt = "central"),
+  data.frame(id = 1L, time = t_obs, amt = 0, evid = 0, cmt = "central"),
+  data.frame(id = 2L, time = 0, amt = dose, evid = 1, cmt = "depot"),
+  data.frame(id = 2L, time = t_obs, amt = 0, evid = 0, cmt = "central")
+) |>
+  dplyr::mutate(treatment = ifelse(id == 1L, "25 mg/kg IV", "25 mg/kg PO"))
+sim_nca <- rxode2::rxSolve(mod, events = ev_nca, keep = "treatment") |>
+  as.data.frame()
+
+# The IV bolus concentration at time 0 is the back-extrapolated C0 that
+# PKNCA would otherwise estimate; the PO profile starts at 0.
+conc_df <- sim_nca |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, treatment, time, Cc)
+stopifnot(all(c(0, 24) %in% conc_df$time))
+
+dose_df <- data.frame(
+  id = c(1L, 2L),
+  treatment = c("25 mg/kg IV", "25 mg/kg PO"),
+  time = 0, amt = dose,
+  route = c("intravascular", "extravascular")
+)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "route")
+intervals <- data.frame(
+  treatment = c("25 mg/kg IV", "25 mg/kg PO"),
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE,
+  mrt.obs = TRUE,
+  cl.obs = c(TRUE, FALSE), vss.obs = c(TRUE, FALSE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tibble(
+  treatment = c("25 mg/kg IV", "25 mg/kg PO"),
+  cmax = c(NA, 1.08),
+  tmax = c(NA, 2.00),
+  aucinf.obs = c(22.1, 11.7),
+  half.life = c(5.71, NA),
+  mrt.obs = c(7.16, 9.47),
+  cl.obs = c(1.17, NA),
+  vss.obs = c(8.30, NA)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "ug/mL", tmax = "h", aucinf.obs = "h*ug/mL", half.life = "h",
+    mrt.obs = "h", cl.obs = "L/h/kg", vss.obs = "L/kg"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "NCA of the typical-value profiles vs. Table 1 (means of eight turkeys). * differs from reference by >20%."
+)
+
+nca_df <- as.data.frame(nca_res)
+nca_val <- function(trt, param) {
+  nca_df$PPORRES[nca_df$treatment == trt & nca_df$PPTESTCD == param]
+}
+auc_iv <- nca_val("25 mg/kg IV", "aucinf.obs")
+auc_po <- nca_val("25 mg/kg PO", "aucinf.obs")
+
+stopifnot(
+  # IV AUC: the sampled profile recovers the model's own Dose / CL.
+  abs(auc_iv / (dose / exp(th[["lcl"]])) - 1) < 0.03,
+  # Bioavailability: AUC ratio recovers F.
+  abs(auc_po / auc_iv / exp(th[["lfdepot"]]) - 1) < 0.03,
+  abs(auc_iv / 22.1 - 1) < 0.10,
+  abs(auc_po / 11.7 - 1) < 0.10,
+  abs(nca_val("25 mg/kg PO", "cmax") / 1.08 - 1) < 0.15,
+  nca_val("25 mg/kg PO", "tmax") == 2
+)
+```
+
+Oral Cmax is 7% below the Table 1 mean (a mean of individual maxima sits
+above the maximum of a mean curve), and Tmax falls on the 2 h sample as in
+every turkey of the study (Table 1 SD 0). The intravenous MRT and Vdss are
+about 10% above Table 1 for the reason given under the back-calculation;
+oral MRT is close to Table 1.
+
+# Assumptions and deviations
+
+- **Two-stage source, not a population fit.** Table 1 reports the means of
+  eight individual MULTI fits and non-compartmental values. No population
+  typical values, between-animal variances or residual-error magnitude
+  exist; the model is packaged as a fixed-parameter typical turkey with no
+  random effects and the proportional residual SD fixed at 0 (the MULTI
+  weighting scheme is not stated). The Table 1 caption gives the spread as
+  SD, while the Results text and Figure 1 caption say SE; neither is encoded
+  as between-animal variance.
+- **k21 not printed; back-calculated.** MULTI fitted V, k21, alpha and beta,
+  but Table 1 prints only V (via CP0), alpha and beta. k21 is back-calculated
+  from the Table 1 clearance (1.1715 1/h), giving Q = 3.7594 L/h/kg and a
+  peripheral volume of 3.2090 L/kg. The alternative anchors (AUC, Vdss) and
+  the k21 of about 1.10 1/h implied by the Figure 1 lines are compared above;
+  the packaged profile runs 7-9% above the authors' lines.
+- **Oral model.** The Methods text says the oral curves fitted a
+  one-compartment model, but Equation 3 is the two-compartment model with
+  first-order absorption and the two equations were fitted simultaneously to
+  each turkey's intravenous and oral data. Equation 3 is implemented: the
+  oral dose enters the same two-compartment disposition through `depot`.
+- **Bioavailability.** Table 1 F (53.3%) is the mean of the individual
+  AUC(PO)/AUC(IV) ratios (Methods); the ratio of the mean AUCs is 52.9%.
+- **Per-kg parameterisation.** All volumes and clearances are per kg body
+  weight as published, so doses are entered in mg/kg (25 mg/kg). There is no
+  body-weight covariate; the turkeys weighed 5.2-6.5 kg. The abstract's
+  "1.17 L/h" clearance is per kg (Table 1, L/h/kg).
+- **Vdss formula.** The Methods write Vdss = Clt / MRT; the Table 1 values
+  satisfy Vdss = Clt x MRT (1.17 x 7.16 = 8.38 L/kg), the standard
+  definition.
+- **Cmax in the Discussion.** The Discussion quotes an oral Cmax of
+  1.53 ug/mL; the Abstract, Results and Table 1 give 1.08 ug/mL, which is
+  used.
+- **Errata.** No correction notice for this article was found in Europe PMC
+  or on the journal site (checked 2026-12-25).

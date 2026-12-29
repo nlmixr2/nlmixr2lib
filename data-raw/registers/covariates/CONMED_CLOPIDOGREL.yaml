@@ -1,0 +1,16 @@
+names:
+- CONMED_CLOPIDOGREL
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject was receiving concomitant clopidogrel; 0 = not. Clopidogrel's
+  acyl-glucuronide metabolite is a strong time-dependent CYP2C8 inhibitor, so the
+  indicator is the usual way to screen a CYP2C8-substrate drug's clearance for that
+  interaction.
+reference_category: 0 (no concomitant clopidogrel).
+example_models:
+- Takada_2022_roxadustat.R
+- Koomen_2020_aleglitazar.R
+notes: Member of the `CONMED_<INN>` family. Distinct from the class-level `CONMED_ANTIPLATELET`.
+gloss: canonical for concomitant clopidogrel coadministration indicator
+section: Concomitant / prior medication

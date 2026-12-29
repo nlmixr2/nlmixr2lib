@@ -1,0 +1,28 @@
+names:
+- DOSE_LEVODOPA_EQUIVALENT_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Patient's total daily levodopa-equivalent dose (LEDD) summed across all
+  concomitant dopaminergic symptomatic therapies for Parkinson's disease (Tomlinson-style
+  conversion factors across levodopa, dopamine agonists, MAO-B inhibitors, COMT inhibitors,
+  and amantadine), in mg/day. Continuous, time-varying per-record covariate; `0` denotes
+  no symptomatic dopaminergic therapy (untreated / natural-history trajectory).
+source_aliases:
+- alias: LEDD
+  note: '`LEDD` -- Ribba 2024 Methods Eq. 1 and Supplementary Table 1 ("levodopa equivalent
+    daily dose").'
+  from: bullet
+example_models:
+- Ribba_2024_parkinson_updrs1.R
+- Ribba_2024_parkinson_updrs2.R
+- Ribba_2024_parkinson_updrs3.R
+notes: 'Reference: `0` = untreated; normalised by `dose_levodopa_equivalent_ref` (200
+  mg/day) in the founding models. Member of the `DOSE_<DRUG>_<UNITS>` family using
+  the `_MGD` daily-dose unit token (`DOSE_HYDROXYCHLOROQUINE_MGD`, `DOSE_PB_MGD`).
+  Because LEDD is a composite equivalent dose summing across multiple dopaminergic
+  drug classes rather than a single INN, it does not use `CONMED_<INN>_DOSE`. Ratified
+  by the maintainers 2026-12-19.'
+gloss: canonical for total daily levodopa-equivalent dose of dopaminergic symptomatic
+  therapy
+section: Drug exposure metrics

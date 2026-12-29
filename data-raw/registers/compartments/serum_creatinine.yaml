@@ -1,0 +1,26 @@
+names:
+- serum_creatinine
+role: Absolute serum creatinine concentration (mg/dL in US-convention papers) used
+  as a PD output, for example an empirical exposure-response model of the reversible
+  creatinine rise under an SGLT2 inhibitor. The output-name sibling of the `CREAT`
+  covariate column in `covariate-columns.md`. A percent-change-from-baseline creatinine
+  endpoint is a different quantity (`crcfb`), and a change-from-baseline endpoint
+  takes the `d_<name>` form (`d_serum_creatinine`). Spelled out per the 2026-10-08
+  maintainer ruling on output names (cf. `serum_phosphorus`).
+source_aliases:
+- alias: E
+  note: '`E` / `Y` -- the NONMEM effect and prediction variables in Koomen 2020 Supplement
+    1 (`E = BASELINE * (1 + DRUG)`, `Y = E * (1 + EPS(1))`).'
+  from: bullet
+- alias: SCr
+  note: '`SCr`, `Cr`, `serum creatinine` -- common clinical-laboratory and figure-axis
+    names.'
+  from: bullet
+example_models: Koomen_2020_dapagliflozin_creatinine.R
+notes: 'Not the `creatinine` metabolite-suffix token: that token names the modelled
+  creatinine arm of a joint probe-drug + creatinine model (`Cc_creatinine`, `central_creatinine`),
+  whereas this is the single output of a PD model with no creatinine compartments.
+  `SCR` / `scr` were not adopted because `SCR` is a covariate-column alias for measured
+  serum creatinine.'
+gloss: canonical serum creatinine PD output
+section: Lab values and endogenous biomarker compartments

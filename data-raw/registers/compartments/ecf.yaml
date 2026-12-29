@@ -1,0 +1,15 @@
+names:
+- ecf
+role: Brain / tumor extracellular-fluid compartment used by cerebral-microdialysis-based
+  CNS-distribution popPK models. Carries unbound drug delivered via influx (`clin`)
+  and efflux (`clef`) clearances.
+example_models:
+- Campagne_2019_cyclophosphamide_mouse.R
+- Daryani_2016_fluorouracil_mouse.R
+- Daryani_2016_fluorouracil.R
+- Daryani_2016_fluorouracil_scaled_adult.R
+notes: A model that does resolve an intracellular tumor space alongside the ECF keeps
+  `ecf` for the microdialysis-sampled fluid and uses `int_tumor` (the `pbpkSubCompartmentRegex`
+  intracellular form) for the intracellular pool, as in the Daryani 2016 models.
+gloss: canonical brain / tumor extracellular-fluid compartment
+section: Semi-physiological organ states

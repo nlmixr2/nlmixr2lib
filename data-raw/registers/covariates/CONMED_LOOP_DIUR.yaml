@@ -1,0 +1,16 @@
+names:
+- CONMED_LOOP_DIUR
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject was receiving a loop diuretic (e.g. furosemide, torasemide,
+  bumetanide) as a co-medication at the record, 0 = no loop diuretic. Sibling of `CONMED_THIAZIDE`,
+  used when a source resolves diuretics by class rather than pooling them in `CONMED_DIURETIC`.
+reference_category: paper-specific; document per-model. In `Eissing_2027_finerenone_ntprobnp.R`
+  the reference is loop-diuretic use (1) and the estimated effect is carried by the
+  NO-use group (0).
+example_models: Eissing_2027_finerenone_ntprobnp.R
+notes: Member of the `CONMED_<X>` family; the class-resolved sibling that `CONMED_DIURETIC`'s
+  notes anticipate. Distinct from the pooled `CONMED_DIURETIC`.
+gloss: canonical for concomitant loop-diuretic coadministration indicator
+section: Formulation / assay / study

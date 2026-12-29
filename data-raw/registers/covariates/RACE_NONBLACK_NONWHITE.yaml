@@ -1,0 +1,23 @@
+names:
+- RACE_NONBLACK_NONWHITE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = race is anything other than White or Black (composite that pools
+  Asian + Hispanic + American Indian + Other or analogous smaller-N groups from a
+  multi-level race classification), 0 = White or Black. Composite indicator used by
+  papers that collapse a multi-level race column into a three-level effective structure
+  with White as the reference, Black as a separate indicator, and "non-Black ethnic
+  origin" as the composite.
+reference_category: 0 = White or Black (the larger-N pooled reference group in the
+  source paper). Pair with `RACE_BLACK` on the same model so the two indicators are
+  mutually exclusive and the implicit White reference category is reproduced cleanly.
+example_models: Fisher_2008_fosamprenavir.R
+notes: Specific scope because the composite grouping is paper-defined and is mutually
+  exclusive with the decomposed `RACE_ASIAN`, `RACE_HISPANIC`, `RACE_AMIND`, `RACE_OTHER`
+  indicators in the same model (do not combine the composite indicator with its constituent
+  decompositions). Distinct from `RACE_ASIAN_AMIND_OTH` (Frey 2013 grouping; explicitly
+  excludes Hispanic) and from `RACE_BLACK_OTH` (Clegg 2024 grouping; includes Black
+  in the composite).
+gloss: canonical for the non-Black non-White composite race indicator
+section: Race / ethnicity

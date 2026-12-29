@@ -1,0 +1,15 @@
+names:
+- STUDY_DNDI_TYGERBERG
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the Tygerberg Hospital (Cape Town) site of the DNDi super-boosted
+  lopinavir/ritonavir study (NCT02348177); 0 = any other site or study. Subject-level
+  binary indicator.
+reference_category: 0 (any other site or study).
+example_models: Galileya_2023_pyrazinamide.R
+notes: 'A site within `STUDY_DNDI`, so `STUDY_DNDI_TYGERBERG = 1` implies `STUDY_DNDI
+  = 1`. A study-site effect: simulations of new patients set it to 0.'
+gloss: canonical for the Tygerberg site of the DNDi super-boosted lopinavir study
+  indicator
+section: Formulation / assay / study

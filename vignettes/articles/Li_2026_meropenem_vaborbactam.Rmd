@@ -74,7 +74,7 @@ table below collects them.
 
 | Equation / parameter | Meropenem | Vaborbactam | Source location |
 |---|---|---|---|
-| `lcl_nonren` (CLNR, L/h, held constant) | log(3.94) | log(0.164) | Tables 5 and 6, 'CLNR' |
+| `lcl_nonrenal` (CLNR, L/h, held constant) | log(3.94) | log(0.164) | Tables 5 and 6, 'CLNR' |
 | `lcl_renal_max` (CLRE, L/h) | log(10.9) | log(10.8) | Tables 5 and 6, 'Maximal renal clearance, CLRE' |
 | `lcrcl50` (CR50, mL/min) | log(75.5) | log(73.3) | Tables 5 and 6, 'CR50' |
 | `lhill` (HILL) | log(3.51) | log(3.26) | Tables 5 and 6, 'HILL' |

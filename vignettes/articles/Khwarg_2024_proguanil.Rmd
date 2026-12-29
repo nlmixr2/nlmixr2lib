@@ -91,8 +91,8 @@ table below collects them in one place for review.
 | `fu_fix` (fu) | 0.25 | Methods "Structural model" (refs 7, 24) |
 | `bpr_fix` (CB/CP) | 2.7 | Methods "Structural model" (refs 7, 24) |
 | `hct_fix` (hematocrit) | 0.45 | Methods "Structural model" / Equation 7 |
-| `lvh_70` (VH at 70 kg) | 1 L | Equation 5 |
-| `lqbh_70` (QBH at 70 kg) | 90 L/h | Equation 6 |
+| `lv_liver_70` (VH at 70 kg) | 1 L | Equation 5 |
+| `lq_liver_70` (QBH at 70 kg) | 90 L/h | Equation 6 |
 | `e_wt_vh` | 1 | Equation 5, `(body weight / 70 kg)` with no exponent |
 | `e_wt_qbh` | 0.75 | Equation 6, `(body weight / 70 kg)^0.75` |
 | `fub = fu / (CB/CP)` | n/a | Equation 3 |

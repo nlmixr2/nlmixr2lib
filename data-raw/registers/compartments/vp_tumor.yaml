@@ -1,0 +1,13 @@
+names:
+- vp_tumor
+role: Vascular (plasma) space of a tumour carried as an additional
+source_aliases:
+- alias: C_V_TUMOUR
+  note: '`C_V_TUMOUR` -- Fiandaca 2025 deposit notation (British spelling).'
+  from: bullet
+example_models:
+- Fiandaca_2025_mRNABiTE_scm.R
+- Fiandaca_2025_mRNABiTE_lcm.R
+notes: Uses the US spelling `tumor` to match the registered organ token
+gloss: canonical PBPK tumour vascular concentration
+section: PBPK vascular-concentration compartments (vp_<organ> namespace)

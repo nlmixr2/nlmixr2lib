@@ -1,0 +1,36 @@
+names:
+- PANSS_pos
+- PANSS_neg
+role: Positive and Negative Syndrome Scale positive (`PANSS_pos`, 7 items) and negative
+  (`PANSS_neg`, 7 items) subscale outputs, each the ABSOLUTE subscale score on the
+  7-49 scale, for a model that fits the subscales separately from the total `panss`.
+source_aliases:
+- alias: POS
+  note: '`POS`, `NEG`, `IPRED` -- Periclou 2020 subscale control streams; `PANSSP`
+    / `PANSSN` in the paper''s Eqs. 1.8-1.9.'
+  from: header
+- alias: NEG
+  note: '`POS`, `NEG`, `IPRED` -- Periclou 2020 subscale control streams; `PANSSP`
+    / `PANSSN` in the paper''s Eqs. 1.8-1.9.'
+  from: header
+- alias: IPRED
+  note: '`POS`, `NEG`, `IPRED` -- Periclou 2020 subscale control streams; `PANSSP`
+    / `PANSSN` in the paper''s Eqs. 1.8-1.9.'
+  from: header
+- alias: PANSSP
+  note: '`POS`, `NEG`, `IPRED` -- Periclou 2020 subscale control streams; `PANSSP`
+    / `PANSSN` in the paper''s Eqs. 1.8-1.9.'
+  from: header
+- alias: PANSSN
+  note: '`POS`, `NEG`, `IPRED` -- Periclou 2020 subscale control streams; `PANSSP`
+    / `PANSSN` in the paper''s Eqs. 1.8-1.9.'
+  from: header
+example_models:
+- Periclou_2020_cariprazine_panss_pos.R
+- Periclou_2020_cariprazine_panss_neg.R
+notes: Uppercase instrument prefix with a lowercase subscale suffix, as the `panss`
+  entry has always pointed to; the general-psychopathology subscale of the PillaReddy
+  family is `PANSS_gen`. Observed subscale baselines used as covariates are `PANSS_POS_BL`
+  / `PANSS_NEG_BL` in `covariate-columns.md`.
+gloss: canonical PANSS positive and negative subscale score outputs
+section: PANSS schizophrenia symptom score

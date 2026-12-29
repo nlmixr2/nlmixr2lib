@@ -1,0 +1,26 @@
+names:
+- CP_MOXIFLOXACIN_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of moxifloxacin (a fluoroquinolone
+  used as the positive control in thorough QT studies), supplied directly as a time-varying
+  covariate column rather than computed from a coupled PK model. Used in the PD-only
+  concentration-QTcF model of Green 2014, in which each ECG is paired with a time-matched
+  plasma sample.
+example_models: Green_2014_tafenoquine_QTcF.R
+notes: 'Reference: enters the direct-effect limb as `slope_moxifloxacin * (CP_MOXIFLOXACIN_NGML
+  / 1000)`; the published slope is in ms per ug/mL (Green 2014 Table 3), so the in-model
+  term divides by 1000 to convert ng/mL to ug/mL. Set to 0 for placebo and tafenoquine-only
+  records. Reference value observed: geometric-mean Cmax 1554 ng/mL after 400 mg with
+  food, median tmax 3 h; exposure was ~50% lower than fasted literature values because
+  the dose was given with food to maintain blinding (Green 2014 Table 2 and Discussion).
+  Specific scope; plasma matrix. Follows the established `CP_<drug>_<units>` family
+  of concentration-QTc PD drivers. Moxifloxacin is the ICH E14 assay-sensitivity positive
+  control: its concentration-QTcF slope (3.1 ms per ug/mL in Green 2014) is the benchmark
+  that confirms the study could detect a true QT effect. No moxifloxacin population
+  PK model exists in the registry, so a user must supply the trajectory. Pairs with
+  `CP_TAFENOQUINE_NGML` in the same model.'
+gloss: canonical for instantaneous moxifloxacin plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

@@ -1,0 +1,22 @@
+names:
+- AUC_COLISTIN
+type: continuous
+scope: specific
+units: ug*h/mL
+description: Individual steady-state 24 h area under the plasma concentration-time
+  curve of TOTAL colistin (the sum of colistin A and colistin B) after intravenous
+  colistin sulfate, used as the time-fixed exposure driver of an exposure-response
+  model, usually divided by the isolate `MIC` to form the AUCss,24h/MIC index.
+example_models: Huang_2026_colistinSulfate_clinical_success.R
+notes: 'Reference: enters the logit as `AUC_COLISTIN / MIC`, linearly and uncentred
+  (`logit_ref + e_apache_logit * APACHE_II + e_aucmic_logit * AUC_COLISTIN / MIC`,
+  slope 0.031 per unit of AUCss,24h/MIC in Huang 2026). Specific scope; colistin-specific
+  member of the `AUC_<DRUG>` family (`AUC_POLYMYXINB`, `AUC_GARENOXACIN`). Record
+  the AUC estimator per model. In the founding model it is the empirical-Bayes AUC
+  from the companion population PK model `Huang_2026_colistinSulfate.R` (daily dose
+  / individual CL at steady state). Do not supply a colistimethate (CMS) prodrug AUC
+  or a formed-colistin AUC estimated on a different assay basis without checking that
+  it is total colistin A + B.'
+gloss: canonical for steady-state daily AUC(0-24) of total colistin after colistin
+  sulfate
+section: Drug exposure metrics

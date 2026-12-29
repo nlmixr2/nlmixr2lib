@@ -1,0 +1,12 @@
+names:
+- prob_liver_enzyme_increase
+role: Probability (0..1) that a patient experiences a liver (hepatic) enzyme elevation
+  reported as a treatment-emergent adverse event (grouped adverse-event terms pooling
+  aminotransferase and related enzyme increases, any grade), in a static landmark
+  exposure-safety logistic model.
+example_models: Yang_2025_axatilimab_liver_enzyme_increase.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Grouped
+  across enzymes; distinct from the single-enzyme `prob_alt_increase*` / `prob_ast_increase*`
+  members.
+gloss: canonical any-grade liver-enzyme-elevation probability output
+section: Paper-specific PD-endpoint output states

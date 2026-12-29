@@ -1,0 +1,12 @@
+names:
+- karatio
+type: bare-pk
+role: Bare counterpart of `lkaratio`. Unitless multiplier of the elimination rate
+  constant used inside `model` as `karatio <- exp(lkaratio)` and `ka <- karatio *
+  kel`.
+example_models:
+- Silvola_2025_gabapentin_mpr.R
+- Silvola_2025_gabapentin_milkcmt.R
+notes: See `lkaratio` above for why this is not an alias of `ka`.
+gloss: canonical bare ratio of the absorption to the elimination rate constant
+section: Bare structural PK parameters

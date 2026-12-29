@@ -1,0 +1,22 @@
+names:
+- FORM_CRUSHED_OR_DISPERSED
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the tablets were crushed or dispersed before administration, whether
+  swallowed, given by oral syringe or given through a nasogastric tube; 0 = the tablets
+  were swallowed whole. Per-dose (or per-subject) binary indicator for a source paper
+  that pools every manipulated-tablet method into one level against whole tablets.
+reference_category: 0 (whole tablets; in Galileya 2023 also children whose method
+  of administration was not recorded).
+example_models: Galileya_2023_pyrazinamide.R
+notes: Broader than `FORM_CRUSHED_TABLET` (dry crushed tablet only, no liquid vehicle),
+  `FORM_SUSPENSION` (crushed and suspended) and `ROUTE_NGT` (nasogastric tube), which
+  a paper keeps apart when it estimates them separately. Galileya 2023 Table 2 records
+  five methods (whole; dispersed or crushed; crushed tablet and syringe; crushed tablet
+  and nasogastric tube; unknown) and the control stream carries one flag; the paper
+  does not print the mapping, so the extraction sets every crushed or dispersed method
+  to 1 and whole or unknown to 0.
+gloss: canonical for tablets crushed or dispersed before administration, by any route,
+  indicator
+section: Formulation / assay / study

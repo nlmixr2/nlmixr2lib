@@ -1,0 +1,29 @@
+names:
+- ethinylestradiol
+role: Ethinylestradiol drug-name suffix for the non-parent oestrogen arm of combined-oral-contraceptive
+  models, covering its full three-compartment PK cascade plus a biophase delay (`depot_ethinylestradiol`,
+  `central_ethinylestradiol`, `peripheral1_ethinylestradiol`, `peripheral2_ethinylestradiol`,
+  `effect_ethinylestradiol`) and the associated parameters (`lka_ethinylestradiol`,
+  `lcl_ethinylestradiol`, `lvc_ethinylestradiol`, `lvp_ethinylestradiol`, `lvp2_ethinylestradiol`,
+  `lq_ethinylestradiol`, `lq2_ethinylestradiol`, `ltau_ethinylestradiol`, `lfdepot_ethinylestradiol`,
+  `ltlag_ethinylestradiol`).
+source_aliases:
+- alias: EE
+  note: '`EE`, `ethinyl estradiol`, `ethinylestradiol`, `ethinyloestradiol`.'
+  from: header
+- alias: ethinylestradiol
+  note: '`EE`, `ethinyl estradiol`, `ethinylestradiol`, `ethinyloestradiol`.'
+  from: header
+- alias: ethinyloestradiol
+  note: '`EE`, `ethinyl estradiol`, `ethinylestradiol`, `ethinyloestradiol`.'
+  from: header
+example_models: Reinecke_2018_levonorgestrel_coc.R
+notes: 'Full INN name (lowercase), matching the precedent set by `sunitinib` / `irinotecan`
+  / `olaparib` for whole co-administered agents: semantic clarity wins over abbreviation
+  when the suffix names an entire sibling drug rather than a metabolite. Ethinylestradiol
+  is a sibling drug, not a metabolite -- it is co-formulated in a fixed-dose combination
+  and neither interconverts with nor derives from the progestin it accompanies. The
+  progestin (levonorgestrel) keeps the bare canonical names because it is the parent
+  analyte of the model.'
+gloss: canonical ethinylestradiol sibling-drug suffix
+section: K-PD virtual drug compartments

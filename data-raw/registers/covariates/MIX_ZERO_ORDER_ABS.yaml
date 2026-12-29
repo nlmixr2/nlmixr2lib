@@ -1,0 +1,29 @@
+names:
+- MIX_ZERO_ORDER_ABS
+type: binary
+scope: general
+units: (binary)
+description: 'Absorption-class indicator for a parallel zero-order / first-order absorption
+  model whose two classes differ in the fraction of the dose routed to the zero-order
+  input. 1 = the dose (or subject) belongs to the prevalent zero-order class, where
+  most of the dose enters by the zero-order route; 0 = the prevalent first-order class.
+  Not a measured clinical covariate: the class is either a latent `$MIXTURE` index
+  or assigned by the analysts from the shape of the concentration profiles. May change
+  between doses of one subject when the source assigns it per dose.'
+reference_category: 0 (the prevalent first-order class).
+example_models: Simeoli_2024_budesonide.R
+notes: Distinct from `MIX_FAST_ABS`, where only the first-order rate constant differs
+  between classes; from `MIX_LAGGED_ABS` (lag present vs absent) and `MIX_LONG_TLAG`
+  (a longer lag); and from `ABS_RAPID`, an observed Tmax phenotype that shifts a single
+  first-order rate. Here both classes absorb through both routes and only the split
+  differs, so the class moves Tmax and Cmax and leaves AUC unchanged. Simeoli 2024
+  describes 3 of 8 patients with a prevalent zero-order process (Results 3.2, Figure
+  S3 panels 1-3), but its Figure S3 also shows two patients whose sampled dose is
+  zero-order class after earlier first-order-class doses, and its Discussion says
+  the prevalent process may vary between doses; the paper reports no class probability.
+  The population frequency is recorded per model in `covariateData[[MIX_ZERO_ORDER_ABS]]$notes`.
+  Oriented like `MIX_FAST_ABS`, with the majority class as the reference 0. Ratified
+  by the maintainers alongside the Simeoli 2024 budesonide extraction.
+gloss: 'canonical for binary absorption-class indicator: prevalent zero-order vs prevalent
+  first-order input of a parallel zero-/first-order absorption model'
+section: Occasion / period (IOV)

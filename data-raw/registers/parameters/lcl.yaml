@@ -1,0 +1,8 @@
+names:
+- lcl
+type: log-transformed-pk
+role: Apparent total drug clearance from the central compartment (volume / time).
+notes: When clearance is decomposed (steady-state / time-varying / renal / non-renal),
+  use the multi-component forms `lcl_ss`, `lcl_time`, `lcl_renal`, `lcl_nonrenal`.
+gloss: canonical log-transformed total clearance
+section: Log-transformed structural PK parameters

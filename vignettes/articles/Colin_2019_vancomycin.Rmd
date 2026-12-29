@@ -1,0 +1,540 @@
+---
+title: "Vancomycin throughout life (Colin 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin throughout life (Colin 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Colin 2019 pooled 14 previously published vancomycin data sets, from preterm
+neonates to very elderly, critically ill and extremely obese adults, and
+fitted a single two-compartment population PK model in NONMEM (FOCE-I). Size
+enters through `WT/70` on both volumes, and clearance and Q are scaled
+allometrically to the individual central and peripheral volumes
+("compartmental allometry"). Clearance also carries a sigmoidal maturation
+function and a sigmoidal decline function of postmenstrual age (PMA), and an
+exponential serum-creatinine term centred on a PMA-standardised creatinine.
+Two study-specific effects were retained: higher clearance in the
+haematological-malignancy study (Buelga) and lower V1 and Q in the heel-prick
+sampled neonates (Lo).
+
+* Citation: `r rxode2::rxode(readModelDb("Colin_2019_vancomycin"))$reference`
+* Article: <https://doi.org/10.1007/s40262-018-0727-5> (open access)
+* Electronic Supplementary Material 2 prints the final NONMEM control stream
+  and output (run "Remove IIV_Q2", OFV 33837.6, matching Table 2 model 10).
+  The model file transcribes that stream and its final estimates.
+
+```{r model}
+mod <- readModelDb("Colin_2019_vancomycin")
+```
+
+# Population
+
+Table 1 lists the 14 component data sets (studies from 1989 to 2013 in
+Belgium, the UK, the Netherlands, Australia, the USA, Japan, Spain, France
+and Malaysia). After removing 10 outlying individuals the final run had 2544
+individuals and 8253 concentrations. By subgroup there were 559 preterm and
+term newborns (PMA < 0.87 years), 118 children and adolescents, 720 adults,
+512 elderly (65-80 years), 213 very elderly (80 years and over), 158
+underweight adults (BMI < 18.5 kg/m^2) and 274 obese adults (BMI > 30 kg/m^2).
+PMA ranged from 0.45 to 101 years, weight from 0.42 to 282 kg and serum
+creatinine from 0.15 to 9.75 mg/dL; about 44% were female. Patients on renal
+replacement therapy, haemodialysis, haemodiafiltration or ECMO were excluded.
+The same information is in `readModelDb("Colin_2019_vancomycin")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source. "CS"
+is the final control stream and output in ESM 2.
+
+| Quantity | Value | Source location |
+|----------|-------|-----------------|
+| `lcl`, `lvc`, `lvp`, `lq` | 1.67, 3.76, 3.73, 1.17 (log scale) | CS final THETA(1)-(4); Table 3 5.31 L/h, 42.9 L, 41.7 L, 3.22 L/h per 70 kg |
+| `ltdec50`, `ltmat50` | 4.12, -0.113 (log years) | CS final THETA(5)-(6); Table 3 AGE50 61.6 y, PMA50 46.4 wk |
+| `lhill_mat`, `lhill_dec` | 1.06, 0.807 (log scale) | CS final THETA(7)-(8); Table 3 gamma1 2.89, gamma2 2.24 |
+| `le_creat_cl` | -0.433 (log scale) | CS final THETA(9); Table 3 thetaSCR 0.649 |
+| `e_capillary_vc`, `e_capillary_q` | 0.312, 0.597 | CS final THETA(10)-(11); Table 3 thetaSTDY13_V1, thetaSTDY13_Q2 |
+| `e_heme_malig_cl` | 0.294 | CS final THETA(12); Table 3 thetaSTDY10 |
+| `e_wt_cl`, `e_wt_q` | 0.75 (fixed) | Eqs. 6 and 9; CS `(V1/RV1)**0.75`, `(V2/RV2)**0.75` |
+| `etalcl`, `etalvc`, `etalvp` | 0.0746, 0.0716, 0.684 | CS final `$OMEGA`; Table 3 IIV 27.9, 27.3, 97.9% CV |
+| `propSd`, `addSd` | 0.2145, 1.233 mg/L | square roots of CS final `$SIGMA` 0.046, 1.52; Table 3 21.5%, 1.23 mg/L |
+| Size, `Fsize = WT/70` | equation | Eq. 10; CS `Fsize` |
+| V1, V2 | equations | Eqs. 7-8; CS `TVV1`, `TVV2` |
+| CL, Q with compartmental allometry | equations | Eqs. 6 and 9; CS `TVCL`, `TVQ` |
+| Maturation and decline, normalised to `PMA_R = 35 + 40/52` y | equations | Eqs. 11-12; CS `Fmat/Fmat_R`, `Fage/Fage_R` |
+| Standardised creatinine | equation | Eq. 5; CS `LnSCRstd` |
+| Creatinine effect | equation | Eq. 13; CS `Fscr` |
+| Residual error, combined proportional + additive | equation | Methods 2.2; CS `Y = IPRED*(1+EPS(1)) + EPS(2)` |
+
+# Typical values against Table 3
+
+Table 3 prints the back-transformed estimates. The check rebuilds each
+printed number from the packaged `ini()` values.
+
+```{r typical-values}
+ini_value <- function(name) {
+  ie <- rxode2::rxode(mod)$iniDf
+  row <- ie[!is.na(ie$name) & ie$name == name, , drop = FALSE]
+  if (nrow(row) != 1L) stop("no unique ini() row for '", name, "'")
+  row$est
+}
+cv_pct <- function(omega2) 100 * sqrt(exp(omega2) - 1)
+
+typ <- tibble::tribble(
+  ~parameter, ~packaged, ~printed, ~digits,
+  "thetaCL (L/h/70 kg)", exp(ini_value("lcl")), 5.31, 2,
+  "thetaV1 (L/70 kg)", exp(ini_value("lvc")), 42.9, 1,
+  "thetaV2 (L/70 kg)", exp(ini_value("lvp")), 41.7, 1,
+  "thetaQ2 (L/h/70 kg)", exp(ini_value("lq")), 3.22, 2,
+  "PMA50 (weeks)", exp(ini_value("ltmat50")) * 52, 46.4, 1,
+  "gamma1", exp(ini_value("lhill_mat")), 2.89, 2,
+  "AGE50 (years)", exp(ini_value("ltdec50")), 61.6, 1,
+  "gamma2", exp(ini_value("lhill_dec")), 2.24, 2,
+  "thetaSCR (dL/mg)", exp(ini_value("le_creat_cl")), 0.649, 3,
+  "thetaSTDY10", ini_value("e_heme_malig_cl"), 0.294, 3,
+  "thetaSTDY13_V1", ini_value("e_capillary_vc"), 0.312, 3,
+  "thetaSTDY13_Q2", ini_value("e_capillary_q"), 0.597, 3,
+  "Additive residual SD (mg/L)", ini_value("addSd"), 1.23, 2
+) |>
+  mutate(rounded = round(packaged, digits), Match = abs(rounded - printed) < 1e-9)
+# Every printed estimate is the packaged value rounded to the printed digits.
+stopifnot(nrow(typ) == 13L, all(typ$Match))
+
+typ |>
+  select(-digits) |>
+  mutate(packaged = signif(packaged, 5)) |>
+  rename(Parameter = parameter, Packaged = packaged, `Table 3` = printed, Rounded = rounded) |>
+  knitr::kable(caption = "Packaged values against Table 3.")
+```
+
+The variability terms are compared separately, because Table 3's IIV column
+does not match the final `$OMEGA` of the printed run (see Assumptions and
+deviations):
+
+```{r iiv}
+iiv <- tibble::tibble(
+  Term = c("IIV CL (% CV)", "IIV V1 (% CV)", "IIV V2 (% CV)", "Proportional error (%)"),
+  `From final OMEGA / SIGMA` = c(
+    cv_pct(ini_value("etalcl")), cv_pct(ini_value("etalvc")), cv_pct(ini_value("etalvp")),
+    100 * ini_value("propSd")
+  ),
+  `From the run's initial OMEGA` = c(cv_pct(0.0749), cv_pct(0.0721), cv_pct(0.672), 100 * sqrt(0.046)),
+  `Table 3` = c(27.9, 27.3, 97.9, 21.5)
+)
+# The final estimates are within 1.5 CV points of Table 3; the initial
+# estimates of the printed run reproduce the IIV column to 0.1 point.
+stopifnot(
+  all(abs(iiv$`From final OMEGA / SIGMA` - iiv$`Table 3`) < 1.5),
+  all(abs(iiv$`From the run's initial OMEGA`[1:3] - iiv$`Table 3`[1:3]) < 0.06)
+)
+knitr::kable(iiv, digits = 2, caption = "Variability terms against Table 3.")
+```
+
+# Structural checks
+
+## Reference subject
+
+The control stream divides the maturation and decline functions by their
+values at `PMA_R = 35 + 40/52` years, so a 70-kg 35-year-old born at term
+whose creatinine equals the standardised value has `CL = exp(lcl)` = 5.31 L/h.
+The abstract gives 0.83 mg/dL as the standardised creatinine of that patient.
+
+```{r reference}
+pma_ref_yr <- 35 + 40 / 52
+scr_std <- function(pma_yr) exp(-1.22839 + log10(pma_yr) * 0.67190 + 6.27017 * exp(-3.10940 * pma_yr))
+
+# Typical-value solve: rxode2 warns that a multi-subject solve has no omega.
+solve_typical <- function(m, ev) {
+  suppressWarnings(rxode2::rxSolve(rxode2::zeroRe(m), events = ev, returnType = "data.frame"))
+}
+
+ref_ev <- data.frame(
+  id = 1:4, time = 0, evid = 0, amt = 0, cmt = "central",
+  WT = 70, PAGE = pma_ref_yr * 52, CREAT = scr_std(pma_ref_yr),
+  DIS_HEME_MALIG = c(0, 1, 0, 0), SAMPLE_CAPILLARY = c(0, 0, 1, 0)
+)
+ref_ev$CREAT[4] <- ref_ev$CREAT[4] + 0.2
+ref <- solve_typical(mod, ref_ev)
+
+ref_tab <- tibble::tibble(
+  Quantity = c(
+    "Standardised creatinine at the reference age (mg/dL)",
+    "CL, reference subject (L/h)",
+    "V1 / WT (L/kg)",
+    "V2 / WT (L/kg)",
+    "CL ratio, haematological malignancy",
+    "V1 ratio, heel-prick sampling",
+    "Q ratio, heel-prick sampling",
+    "CL change for creatinine +0.2 mg/dL (%)"
+  ),
+  Model = c(
+    ref$creat_std[1], ref$cl[1], ref$vc[1] / 70, ref$vp[1] / 70, ref$cl[2] / ref$cl[1],
+    ref$vc[3] / ref$vc[1], ref$q[3] / ref$q[1], 100 * (ref$cl[4] / ref$cl[1] - 1)
+  ),
+  Paper = c(0.83, 5.31, 0.61, 0.59, 1.294, 1 - 0.312, 1 - 0.597, -12.2),
+  Source = c(
+    "Abstract", "Table 3 thetaCL", "Discussion", "Discussion", "Results '+29.4%'",
+    "Results '-31.2%'", "Results '-59.7%'", "Discussion '-12.2%'"
+  )
+)
+# Deterministic: each quantity reproduces the printed value to its rounding.
+stopifnot(abs(ref_tab$Model - ref_tab$Paper) <= c(0.005, 0.005, 0.005, 0.01, 1e-8, 1e-8, 1e-8, 0.05))
+knitr::kable(ref_tab, digits = 3, caption = "Reference-subject checks.")
+```
+
+Heel-prick sampling lowers V1, and because clearance scales with the
+individual V1, it also lowers CL by `(1 - 0.312)^0.75` = `r round((1 - 0.312)^0.75, 3)`.
+That is how the control stream is written.
+
+## The paper's worked clearances use the unnormalised equation
+
+Eqs. 11-12 print the maturation and decline functions without the division
+by their reference values that the control stream applies. The clearances
+quoted in the abstract and Discussion were computed from the printed form:
+each equals the packaged model's clearance multiplied by
+`Fmat(PMA_R) * Fdecline(PMA_R)` = `r signif(ref$fmat_ref[1] * ref$fdec_ref[1], 4)`.
+
+```{r worked-examples}
+fref <- ref$fmat_ref[1] * ref$fdec_ref[1]
+wk <- data.frame(
+  id = 1:4, time = 0, evid = 0, amt = 0, cmt = "central",
+  WT = c(70, 65, 1.5, 70), PAGE = c(pma_ref_yr * 52, (60 + 40 / 52) * 52, 32, 61.6 * 52),
+  CREAT = c(0.83, 0.97, 0.64, scr_std(61.6)), DIS_HEME_MALIG = 0, SAMPLE_CAPILLARY = 0
+)
+wk_sim <- solve_typical(mod, wk)
+worked <- tibble::tibble(
+  Patient = c(
+    "35 years, 70 kg, creatinine 0.83 mg/dL",
+    "60 years, 65 kg, creatinine 0.97 mg/dL",
+    "32 weeks PMA, 1.5 kg, creatinine 0.64 mg/dL",
+    "PMA 61.6 years, 70 kg, standardised creatinine"
+  ),
+  `Packaged CL (L/h)` = wk_sim$cl,
+  `Printed-equation CL (L/h)` = wk_sim$cl * fref,
+  `Paper (L/h)` = c(4.10, 2.55, 0.0756, 2.66),
+  Source = c("Abstract", "Discussion", "Discussion", "Discussion ('50% of maximum')")
+)
+# The printed-equation form reproduces every worked value to its printed
+# rounding; the packaged (fitted) model is 1 / fref times higher.
+stopifnot(
+  all(abs(worked$`Printed-equation CL (L/h)` / worked$`Paper (L/h)` - 1) < 0.005)
+)
+knitr::kable(worked, digits = 4, caption = "Clearances quoted in the paper against the two forms.")
+```
+
+The fitted model is the control stream, and the paper's own dose evaluation
+(next sections) agrees with it, not with the printed equation.
+
+# Replicate Figure 1: standardised clearance throughout life
+
+Figure 1 plots the typical size-standardised clearance (L/h per 70 kg, at the
+standardised creatinine) against PMA. Its solid line peaks at about 5.3 L/h
+between 3 and 16 years and falls to about 2.7 L/h at 61.6 years, which is the
+printed-equation form. The packaged model gives the same shape scaled by
+1 / `r signif(fref, 4)`.
+
+```{r figure-1, fig.height = 4.5}
+pma_grid <- exp(seq(log(0.45), log(95), length.out = 120))
+fig1_ev <- data.frame(
+  id = seq_along(pma_grid), time = 0, evid = 0, amt = 0, cmt = "central",
+  WT = 70, PAGE = pma_grid * 52, CREAT = scr_std(pma_grid), DIS_HEME_MALIG = 0, SAMPLE_CAPILLARY = 0
+)
+fig1 <- solve_typical(mod, fig1_ev) |>
+  transmute(PMA = pma_grid, `Packaged model (control stream)` = cl, `Printed Eqs. 6, 11-12` = cl * fref) |>
+  pivot_longer(-PMA, names_to = "form", values_to = "clstd")
+
+printed <- fig1$clstd[fig1$form == "Printed Eqs. 6, 11-12"]
+# Discussion: '90% of adult clearance being reached by 2 years PMA' and
+# 'Between 3 and 16 years PMA, size-corrected clearance is highest
+# (> 5.05 L/h/70 kg)'.
+band_pma <- c(2, 3, 16, 17)
+band <- solve_typical(mod, data.frame(
+  id = seq_along(band_pma), time = 0, evid = 0, amt = 0, cmt = "central",
+  WT = 70, PAGE = band_pma * 52, CREAT = scr_std(band_pma), DIS_HEME_MALIG = 0, SAMPLE_CAPILLARY = 0
+))$cl * fref
+stopifnot(
+  abs(max(printed) - 5.26) < 0.02,
+  all((band > 5.05) == c(FALSE, TRUE, TRUE, FALSE)),
+  pma_grid[which(printed >= 0.9 * max(printed))[1]] < 2.1
+)
+
+ggplot(fig1, aes(PMA, clstd, linetype = form)) +
+  geom_line() +
+  scale_x_log10(breaks = c(0.4, 0.6, 1, 2, 4, 8, 20, 40, 80)) +
+  labs(
+    x = "PMA (years)", y = "CLstd (L/h/70 kg)", linetype = NULL,
+    title = "Typical standardised vancomycin clearance",
+    caption = "Replicates the solid line of Figure 1 of Colin 2019 (printed-equation form)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# Dosing evaluation: FDA label (Table S4)
+
+Colin 2019 computed each patient's steady-state `AUC24 = daily dose / CL`
+from the post hoc clearance and tabulated the fraction below 400, between 400
+and 700, and above 700 mg h/L for the FDA label posology (ESM Tables S2 and
+S4). The original data are not public, so the virtual cohorts below
+approximate each subgroup: 200 patients per subgroup, creatinine drawn
+log-normally around the model's own standardised creatinine for the
+patient's PMA (Eq. 5 was fitted to the observed creatinine), and the
+label dose applied with its Cockcroft-Gault adjustment in adults.
+
+```{r cohort}
+set.seed(2019)
+# rxSetSeed() fixes rxode2's draws for a given number of solver threads only;
+# the assertions below hold for any cohort the model can produce.
+rxode2::rxSetSeed(2019)
+n <- 200
+
+# Approximate median weight for age (both sexes) for the children.
+growth <- tibble::tribble(
+  ~age, ~wt,
+  0.00, 3.3, 0.25, 6.0, 0.50, 7.6, 1.00, 9.6, 2.00, 12.2, 3.00, 14.3,
+  5.00, 18.3, 7.00, 23.0, 10.00, 32.0, 13.00, 46.0, 15.00, 56.0, 18.00, 66.0
+)
+wt_for_age <- function(age) stats::approx(growth$age, growth$wt, xout = age, rule = 2)$y
+
+make_group <- function(group, age_yr, wt, pma_yr, pna_d = NA_real_) {
+  tibble::tibble(
+    group = group, AGE = age_yr, PNA_d = pna_d, WT = wt, PAGE = pma_yr * 52,
+    SEXF = rbinom(length(age_yr), 1, 0.45),
+    CREAT = scr_std(pma_yr) * exp(rnorm(length(age_yr), 0, 0.4))
+  )
+}
+adult_group <- function(group, lo, hi, wt_median, wt_sdlog) {
+  age <- runif(n, lo, hi)
+  make_group(group, age, wt_median * exp(rnorm(n, 0, wt_sdlog)), age + 40 / 52)
+}
+
+pma_nb <- runif(n, 0.45, 0.87)
+pna_nb <- runif(n, 1, 28)
+wt_nb <- stats::approx(c(0.45, 0.55, 0.65, 0.77, 0.87), c(0.7, 1.2, 2.0, 3.4, 4.5), xout = pma_nb)$y *
+  exp(rnorm(n, 0, 0.15))
+age_ch <- exp(runif(n, log(0.1), log(18)))
+
+cohort <- bind_rows(
+  make_group("Newborns", pna_nb / 365, pmax(wt_nb, 0.45), pma_nb, pna_nb),
+  make_group("Children & adolescents", age_ch, wt_for_age(age_ch) * exp(rnorm(n, 0, 0.15)), age_ch + 40 / 52),
+  adult_group("Adults", 18, 65, 72, 0.15),
+  adult_group("Elderly", 65, 80, 72, 0.15),
+  adult_group("Very elderly", 80, 95, 65, 0.15),
+  adult_group("Underweight adults", 18, 65, 48, 0.08),
+  adult_group("Obese adults", 18, 65, 115, 0.2)
+) |>
+  mutate(id = row_number(), DIS_HEME_MALIG = 0, SAMPLE_CAPILLARY = 0)
+
+# FDA label (ESM Table S2): neonates < 1 week 10 mg/kg q12h, < 1 month
+# 10 mg/kg q8h, children 10 mg/kg q6h, adults 500 mg q6h, or a once-daily
+# dose by Cockcroft-Gault eGFR band below 100 mL/min.
+adult_daily <- c(155, 310, 465, 620, 770, 925, 1080, 1235, 1390, 1545)
+cohort <- cohort |>
+  mutate(
+    egfr = WT * (140 - AGE) / (72 * CREAT) * ifelse(SEXF == 1, 0.85, 1),
+    adult = !group %in% c("Newborns", "Children & adolescents"),
+    tau = case_when(
+      group == "Newborns" & PNA_d < 7 ~ 12,
+      group == "Newborns" ~ 8,
+      group == "Children & adolescents" ~ 6,
+      egfr >= 100 ~ 6,
+      TRUE ~ 24
+    ),
+    dose = case_when(
+      !adult ~ 10 * WT,
+      egfr >= 100 ~ 500,
+      TRUE ~ adult_daily[pmin(pmax(floor(egfr / 10) + 1, 1), 10)]
+    ),
+    daily = dose * 24 / tau
+  )
+stopifnot(nrow(cohort) == 7L * n, !anyNA(cohort$daily))
+
+cohort |>
+  group_by(group) |>
+  summarise(
+    n = n(), `PMA (y)` = median(PAGE / 52), `Weight (kg)` = median(WT),
+    `Creatinine (mg/dL)` = median(CREAT), `Daily dose (mg)` = median(daily), .groups = "drop"
+  ) |>
+  knitr::kable(digits = 2, caption = "Virtual cohorts (medians).")
+```
+
+```{r table-s4}
+cl_ev <- cohort |> mutate(time = 0, evid = 0, amt = 0, cmt = "central")
+cl_sim <- rxode2::rxSolve(mod, events = cl_ev, keep = c("group", "daily"), returnType = "data.frame")
+stopifnot(nrow(cl_sim) == nrow(cohort), !anyNA(cl_sim$cl))
+
+fractions <- function(auc) c(lo = mean(auc < 400), target = mean(auc >= 400 & auc <= 700), hi = mean(auc > 700))
+attain <- cl_sim |>
+  mutate(auc_pkg = daily / cl, auc_printed = daily / (cl * fref)) |>
+  group_by(group) |>
+  summarise(
+    pkg_lo = fractions(auc_pkg)[["lo"]], pkg_target = fractions(auc_pkg)[["target"]],
+    pkg_hi = fractions(auc_pkg)[["hi"]], printed_lo = fractions(auc_printed)[["lo"]],
+    .groups = "drop"
+  )
+
+table_s4 <- tibble::tribble(
+  ~group, ~s4_lo, ~s4_target, ~s4_hi,
+  "Newborns", 0.32, 0.54, 0.14,
+  "Children & adolescents", 0.70, 0.25, 0.05,
+  "Adults", 0.69, 0.28, 0.03,
+  "Elderly", 0.58, 0.37, 0.05,
+  "Very elderly", 0.52, 0.40, 0.08,
+  "Underweight adults", 0.62, 0.34, 0.04,
+  "Obese adults", 0.56, 0.37, 0.07
+)
+cmp_s4 <- inner_join(table_s4, attain, by = "group")
+stopifnot(nrow(cmp_s4) == 7L)
+
+core <- cmp_s4$group %in% c("Adults", "Elderly", "Children & adolescents")
+dev_pkg <- sum(abs(cmp_s4$pkg_lo - cmp_s4$s4_lo)[core])
+dev_printed <- sum(abs(cmp_s4$printed_lo - cmp_s4$s4_lo)[core])
+# Under the printed equation every AUC is 1 / fref (about 1.3) times higher,
+# which moves the adult, elderly and paediatric fractions below 400 mg h/L by
+# 0.2-0.3 each. Summed over those three rows the packaged model missed by
+# 0.05-0.10 and the printed form by about 0.8 in the draws seen while writing
+# this check; the binomial SE of one row is about 0.035.
+stopifnot(dev_pkg < 0.25, dev_printed > 0.45)
+
+cmp_s4 |>
+  select(group, s4_lo, pkg_lo, printed_lo, s4_target, pkg_target, s4_hi, pkg_hi) |>
+  rename(
+    Subgroup = group, `Table S4 <400` = s4_lo, `Packaged <400` = pkg_lo,
+    `Printed-equation <400` = printed_lo, `Table S4 400-700` = s4_target,
+    `Packaged 400-700` = pkg_target, `Table S4 >700` = s4_hi, `Packaged >700` = pkg_hi
+  ) |>
+  knitr::kable(digits = 2, caption = "Fraction of patients by steady-state AUC24 band under the FDA label (original dosing) against ESM Table S4.")
+```
+
+The adult, elderly and paediatric rows match Table S4 to within a few
+percentage points under the packaged model, and miss by 20 to 35 points under
+the printed equation. The neonatal and obese rows depend most on the
+approximate virtual covariates (neonatal weight and creatinine, the obese
+weight distribution) and agree less closely.
+
+# Simulation and PKNCA validation
+
+Steady-state profiles at the FDA label regimen, 1-h infusions, for 50
+patients per subgroup. At steady state the AUC over one dosing interval
+equals dose / CL, which PKNCA should recover up to trapezoidal error.
+
+```{r simulate}
+pk_ids <- cohort |>
+  group_by(group) |>
+  slice_head(n = 50) |>
+  ungroup()
+doses <- pk_ids |>
+  mutate(time = 0, evid = 1L, amt = dose, rate = dose, ii = tau, ss = 1L, cmt = "central")
+obs_grid <- c(seq(0, 2, by = 0.1), seq(2.5, 24, by = 0.5))
+obs <- pk_ids |>
+  tidyr::crossing(time = obs_grid) |>
+  filter(time <= tau) |>
+  mutate(evid = 0L, amt = 0, rate = 0, ii = 0, ss = 0L, cmt = "central")
+ev_ss <- bind_rows(doses, obs) |> arrange(id, time, desc(evid))
+
+sim <- rxode2::rxSolve(mod, events = ev_ss, keep = c("group", "dose", "tau"), returnType = "data.frame")
+stopifnot(!anyNA(sim$Cc))
+```
+
+```{r profiles, fig.height = 5}
+sim |>
+  filter(time <= 12) |>
+  group_by(group, time) |>
+  summarise(Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95), .groups = "drop") |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~group) +
+  labs(
+    x = "Time after dose at steady state (h)", y = "Vancomycin (mg/L)",
+    caption = "Median and 90% interval of individual predictions (no residual error); first 12 h shown."
+  )
+```
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, group)
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | group + id)
+dose_obj <- PKNCA::PKNCAdose(
+  pk_ids |> mutate(time = 0, amt = dose) |> select(group, id, time, amt),
+  amt ~ time | group + id
+)
+intervals <- pk_ids |>
+  transmute(group, id, start = 0, end = tau, cmax = TRUE, cmin = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res) |>
+  select(group, id, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+mass <- nca_wide |>
+  left_join(sim |> distinct(group, id, cl, dose, tau), by = c("group", "id")) |>
+  mutate(pct_diff = 100 * (auclast / (dose / cl) - 1))
+stopifnot(nrow(mass) == 7L * 50L, !anyNA(mass$pct_diff))
+# Both sides use the same drawn parameters, so the difference is trapezoidal
+# error on the 0.1-0.5 h grid only.
+stopifnot(max(abs(mass$pct_diff)) < 2)
+
+mass |>
+  group_by(group) |>
+  summarise(
+    `Cmax (mg/L)` = median(cmax), `Cmin (mg/L)` = median(cmin),
+    `AUC24 (mg*h/L)` = median(auclast * 24 / tau),
+    `max abs(AUCtau vs dose/CL) (%)` = max(abs(pct_diff)), .groups = "drop"
+  ) |>
+  rename(Subgroup = group) |>
+  knitr::kable(digits = 2, caption = "PKNCA steady-state results (medians) and the dose/CL mass-balance check.")
+```
+
+Colin 2019 reports no NCA parameters, so there is no published NCA table to
+compare against; the dose evaluation against Table S4 above is the exposure
+check.
+
+# Assumptions and deviations
+
+- **Control stream over the printed equations.** The final NONMEM control
+  stream (ESM 2) divides the maturation and decline functions by their values
+  at a reference PMA of 35 + 40/52 years (`Fmat/Fmat_R`, `Fage/Fage_R`);
+  Eqs. 11-12 print them without that division. The model uses the stream,
+  with which the estimates were made, so `exp(lcl)` = 5.31 L/h is the
+  clearance of a 70-kg 35-year-old at the standardised creatinine. The
+  clearances quoted in the abstract (4.10 L/h) and Discussion (2.55, 0.0756
+  and 2.66 L/h) and the solid line of Figure 1 follow the printed equation and
+  are 0.771 times the fitted model's values. The paper's own dose evaluation
+  (ESM Table S4, computed from post hoc clearances) agrees with the stream,
+  as the comparison above shows, and in Figure 1 the post hoc clearances of
+  neonates and elderly patients sit above the plotted typical line.
+- **PMA units.** Table 3 gives PMA50 in weeks; the stream carries PMA in years
+  (`MAT50 = exp(-0.113)` = 0.893 years = 46.4 weeks). The model takes `PAGE`
+  in weeks and divides by 52, the conversion the stream uses for its
+  reference age.
+- **IIV estimates.** The final `$OMEGA` of the printed run (0.0746, 0.0716,
+  0.684) gives 27.8, 27.2 and 99.1% CV; Table 3 prints 27.9, 27.3 and 97.9%,
+  which are the run's initial estimates (0.0749, 0.0721, 0.672). The thetas,
+  shrinkage and OFV in Tables 2-3 match the final output, so the final
+  `$OMEGA` is used.
+- **Study effects as covariates.** The stream codes the haematological
+  malignancy effect as study 10 (Buelga) and the heel-prick effect as study
+  13 (Lo). They are exposed as `DIS_HEME_MALIG` and `SAMPLE_CAPILLARY`; both
+  rest on a single study each, and `SAMPLE_CAPILLARY` should be held constant
+  within a subject because it changes V1 (and through V1, CL).
+- **Q2 variability.** The eta on Q was fixed to 0 in the final model
+  (Table 2 model 10) and is omitted.
+- **Virtual cohorts.** Weights, creatinine and the neonatal age split are
+  approximations, not the study data; creatinine is centred on the model's
+  standardised value for each PMA. The Table S4 comparison is therefore
+  approximate, and the closest agreement is expected in the adult, elderly
+  and paediatric rows.
+- No erratum or correction notice for Colin 2019 was found as of 2026-12-10.

@@ -1,0 +1,26 @@
+names:
+- LSM
+type: continuous
+scope: general
+units: kPa
+description: Baseline liver stiffness measurement (LSM) obtained by vibration-controlled
+  transient elastography (FibroScan-type), the standard non-invasive surrogate for
+  hepatic fibrosis stage in chronic liver disease. Time-fixed per subject.
+source_aliases:
+- alias: LIVSTBL
+  note: '`LIVSTBL` (baseline liver stiffness) -- the NONMEM `$INPUT` column in Ooi
+    2026 Supplementary Datafiles S5 and S6; same quantity in kPa, no value transformation.'
+  from: bullet
+example_models: Ooi_2026_elafibranor_alptb.R
+notes: 'Reference: typically enters as a power term normalised to a cohort reference,
+  `(LSM / ref)^exponent`. Reference value observed: 8.1 kPa (Ooi 2026 Supplementary
+  Datafile S6 and the Figure S4 forest plots). A bare clinical-measurement abbreviation
+  in the same group as `ALB`, `ALT`, `ALP`, `TBILI` and `CRCL`, and registered at
+  general scope because liver stiffness is a standard hepatology measurement rather
+  than a paper-defined construct. Distinct from the categorical fibrosis-stage and
+  hepatic-impairment indicators (`HEPIMP`, `HEPIMP_MILD`, ...), which classify rather
+  than measure. When a source imputes a missing LSM by setting the covariate factor
+  to 1 (as Ooi 2026 does), supply the reference value instead so the power term evaluates
+  to 1.'
+gloss: canonical for liver stiffness measured by transient elastography
+section: Renal-replacement-therapy (RRT) family -- section-header policy

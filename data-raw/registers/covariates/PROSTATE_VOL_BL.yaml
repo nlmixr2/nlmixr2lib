@@ -1,0 +1,25 @@
+names:
+- PROSTATE_VOL_BL
+type: continuous
+scope: general
+units: mL
+description: 'Subject''s total prostate volume at the baseline visit, usually by transrectal
+  ultrasound, carried into a model as a time-fixed per-subject covariate. Used in
+  BPH disease-progression and outcome models. Units: equivalently cm^3; document per-model.'
+source_aliases:
+- alias: B_PV
+  note: '`B_PV` -- D''Agate 2021 Supporting Information Figure S3 label (''prostate
+    volume at baseline'').'
+  from: bullet
+- alias: PV
+  note: '`PV` -- D''Agate 2021 main-text abbreviation.'
+  from: bullet
+example_models: DAgate_2021_bph_aurs_mbma.R
+notes: 'Reference: enters as a centred term. Reference value observed: 48.5 mL (D''Agate
+  2021 pooled-population median). Member of the `<X>_BL` per-subject-baseline family.
+  Total gland volume; a transition-zone volume or an ultrasound-estimated prostate
+  weight is a different quantity and needs its own canonical. The organ is spelled
+  out (rather than `PV_BL`) because `PV` is an ambiguous pharmacometric abbreviation
+  (plasma volume, portal vein).'
+gloss: canonical for baseline prostate volume
+section: Drug exposure metrics

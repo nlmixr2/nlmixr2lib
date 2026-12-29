@@ -1,0 +1,30 @@
+names:
+- AUC_CIPROFLOXACIN
+type: continuous
+scope: specific
+units: h*ug/mL
+description: 'Ciprofloxacin area under the serum concentration-time curve from 0 to
+  24 h (AUC0-24), used as an additive term in the numerator of a combined parent-plus-metabolite
+  AUC0-24/MIC PK/PD index. In the founding models the ciprofloxacin is the active
+  metabolite formed after an oral enrofloxacin dose: Xiao 2018 measured enrofloxacin
+  and ciprofloxacin in the serum of *E. coli* O78-infected chicks by HPLC-fluorescence
+  after single oral enrofloxacin doses and derived both AUCs non-compartmentally in
+  WinNonlin 6.1. The consuming model adds it to `AUC_ENRO` and divides the sum by
+  its own `mic` parameter (both quinolones share the MIC against the challenge strain).
+  Units: equivalently `mg*h/L`.'
+example_models:
+- Xiao_2018_enrofloxacin_chicken_blood_enrcip.R
+- Xiao_2018_enrofloxacin_chicken_liver_enrcip.R
+- Xiao_2018_enrofloxacin_chicken_lung_enrcip.R
+notes: 'Reference: set to 0 (together with `AUC_ENRO`) for untreated control records
+  so the sigmoid term vanishes and the predicted change in log10 CFU reduces to `e0`.
+  Founding-model exposures: 0.61, 1.42 and 4.93 h*ug/mL after 1, 10 and 20 mg/kg enrofloxacin
+  (Xiao 2018 Table 3). Member of the `AUC_<DRUG>` family, with the drug spelled out
+  as in `AUC_DANOFLOXACIN_SERUM` and `AUC_MARBOFLOXACIN`. The same column serves ciprofloxacin
+  given as the parent drug; document the matrix and whether the ciprofloxacin is parent
+  or metabolite in `covariateData[[AUC_CIPROFLOXACIN]]$notes`. Single-dose, not steady-state:
+  the founding models were fitted against the single-dose AUC0-24 although the animals
+  were dosed once daily for three days.'
+gloss: canonical for the 24 h serum AUC of ciprofloxacin, including ciprofloxacin
+  formed from enrofloxacin
+section: Drug exposure metrics

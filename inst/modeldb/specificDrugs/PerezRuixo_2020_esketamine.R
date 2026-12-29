@@ -145,15 +145,15 @@ PerezRuixo_2020_esketamine <- function() {
     #   (3) PO solution via PO depot (depot3 -> liver, sequential zero-first-
     #       order with duration Dpo and rate ka_po and bioavailability Fgut).
     # Section 2.3 of Perez-Ruixo 2020 and Fig. 1 describe the structure.
-    logitFRn       <- log(0.54 / (1 - 0.54));  label("Logit-transformed per-spray fraction of nasal dose absorbed via nasal cavity; FRn = 0.54 (unitless)")  # Table 3: FRn = 0.54
+    logitfrn       <- log(0.54 / (1 - 0.54));  label("Logit-transformed per-spray fraction of nasal dose absorbed via nasal cavity; FRn = 0.54 (unitless)")  # Table 3: FRn = 0.54
     e_japanese_FRn <- 1.34;                    label("Multiplicative factor on FRn for Japanese race (unitless)")                                              # Table 3: Japanese on FRn = 1.34
-    dose_FRn_effect <- 0.62;                   label("Per-spray FRn reduction factor for the second and subsequent 28-mg sprays of a single nasal dose (unitless)") # Table 3: Dose on FRn = 0.62 (38% decrease for subsequent 28-mg sprays). NOT applied dynamically in this model() block; consumers simulating multi-spray doses (56, 84, 112 mg) must compute the per-dose effective FRn externally and either set N sequential single-spray events or override logitFRn via params (see vignette).
+    dose_frn_effect <- 0.62;                   label("Per-spray FRn reduction factor for the second and subsequent 28-mg sprays of a single nasal dose (unitless)") # Table 3: Dose on FRn = 0.62 (38% decrease for subsequent 28-mg sprays). NOT applied dynamically in this model() block; consumers simulating multi-spray doses (56, 84, 112 mg) must compute the per-dose effective FRn externally and either set N sequential single-spray events or override logitFRn via params (see vignette).
     lka_n          <- log(2.93);               label("Esketamine nasal-cavity first-order absorption rate constant ka_n (1/h)")     # Table 3: ka_n = 2.93 L/h (table units typo; rate constants have units 1/h)
-    lDsw           <- log(0.53);               label("Zero-order absorption duration of the swallowed nasal portion Dsw (h)")        # Table 3: Dsw = 0.53 h
+    ldsw           <- log(0.53);               label("Zero-order absorption duration of the swallowed nasal portion Dsw (h)")        # Table 3: Dsw = 0.53 h
     lka_sw         <- log(1.45);               label("Esketamine swallowed-nasal first-order absorption rate constant ka_sw (1/h)") # Table 3: ka_sw = 1.45 L/h (table units typo; rate constants have units 1/h)
-    lDpo           <- log(0.32);               label("Zero-order absorption duration of the PO solution dose Dpo (h)")               # Table 3: Dpo = 0.32 (table h/L typo; duration has units h)
+    ldpo           <- log(0.32);               label("Zero-order absorption duration of the PO solution dose Dpo (h)")               # Table 3: Dpo = 0.32 (table h/L typo; duration has units h)
     lka_oral         <- log(0.97);               label("Esketamine PO solution first-order absorption rate constant ka_po (1/h)")     # Table 3: ka_po = 0.97 L/h (table units typo; rate constants have units 1/h)
-    lFgut          <- log(0.64 / (1 - 0.64));  label("Logit-transformed fraction of swallowed (oral or intranasal) dose that escapes intestinal metabolism and reaches the hepato-portal system; Fgut = 0.64 (unitless)") # Table 3: Fgut = 0.64
+    logitf_gut_availability          <- log(0.64 / (1 - 0.64));  label("Logit-transformed fraction of swallowed (oral or intranasal) dose that escapes intestinal metabolism and reaches the hepato-portal system; Fgut = 0.64 (unitless)") # Table 3: Fgut = 0.64
 
     # ------------------- Esketamine disposition ------------------------------
     # Three-compartment esketamine with a hepato-portal (liver) compartment
@@ -163,13 +163,13 @@ PerezRuixo_2020_esketamine <- function() {
     # automatically through the bidirectional Qh exchange between central
     # and liver plus the kel + kmet first-order eliminations from liver.
     lvc            <- log(192);                label("Esketamine central volume of distribution Vc (L)")              # Table 3: Vc = 192 L
-    lq1            <- log(84.3);               label("Esketamine inter-compartmental clearance Q1 to peripheral1 (L/h)")  # Table 3: Q1 = 84.3 L/h
+    lq            <- log(84.3);               label("Esketamine inter-compartmental clearance Q1 to peripheral1 (L/h)")  # Table 3: Q1 = 84.3 L/h
     lvp            <- log(143);                label("Esketamine shallow peripheral volume of distribution Vp1 (L)")    # Table 3: Vp1 = 143 L
     lq2            <- log(37.6);               label("Esketamine inter-compartmental clearance Q2 to peripheral2 (L/h)")  # Table 3: Q2 = 37.6 L/h
     lvp2           <- log(417);                label("Esketamine deep peripheral volume of distribution Vp2 (L)")       # Table 3: Vp2 = 417 L
-    lqh            <- log(151);                label("Esketamine hepatic blood flow Qh (L/h)")                          # Table 3: Qh = 151 L/h
+    lq_liver            <- log(151);                label("Esketamine hepatic blood flow Qh (L/h)")                          # Table 3: Qh = 151 L/h
     e_age_qh       <- 2.19;                    label("Linear decrement of Qh per year of age above 60 (L/h/year)")      # Table 3: Age on Qh = -2.19 L/year (applied only for AGE > 60)
-    lvh            <- log(101);                label("Esketamine hepato-portal volume of distribution Vh (L)")          # Table 3: Vh = 101 L
+    lv_hepatoportal            <- log(101);                label("Esketamine hepato-portal volume of distribution Vh (L)")          # Table 3: Vh = 101 L
     lkel           <- log(1.11);               label("Esketamine hepatic elimination rate constant kel to other metabolites (1/h)")  # Table 3: kel = 1.11 L/h (table units typo; rate constants have units 1/h)
     e_asian_kel    <- 0.36;                    label("Multiplicative factor on kel for Asian race (unitless)")                          # Table 3: Asian on kel = 0.36 (64.0% decrease)
     lkmet          <- log(2.77);               label("Esketamine hepatic rate constant of metabolism to noresketamine kmet (1/h)")     # Table 3: kmet = 2.77 L/h (table units typo; rate constants have units 1/h)
@@ -209,14 +209,14 @@ PerezRuixo_2020_esketamine <- function() {
     # a numeric value becomes available (e.g. via author correspondence
     # to cperezru@its.jnj.com or a future erratum). See the vignette
     # Errata section for the full discussion.
-    etalogitFRn ~ 0.501             # Table 3 omega(FRn) = 70.8 (additive on logit); SD_logit ~ 0.708 -> variance 0.501
+    etalogitfrn ~ 0.501             # Table 3 omega(FRn) = 70.8 (additive on logit); SD_logit ~ 0.708 -> variance 0.501
     etalka_n    ~ log(1 + 0.615^2)  # Table 3 omega(ka_n) = 61.5 CV%
     etalka_sw   ~ 1.009             # Table 3 omega(ka_sw) = 132 CV%; omega^2 = log(1 + 1.32^2) = 1.009
     etalka_oral   ~ 1.009             # Table 3 omega(ka_po) = 132 CV%; same value as ka_sw (Table 3 row gives identical 132 CV%, 9.80 RSE)
     etalvc      ~ log(1 + 0.275^2)  # Table 3 omega(Vc) = 27.5 CV%
     etalvp      ~ 0.218             # Table 3 omega(Vp1) = 49.3 CV%; omega^2 = log(1 + 0.493^2) = 0.218
-    etalqh      ~ 0.0524            # Table 3 omega(Qh) = 23.2 CV%; omega^2 = log(1 + 0.232^2) = 0.0524
-    etalvh      ~ 0.113             # Table 3 omega(Vh) = 34.6 CV%; omega^2 = log(1 + 0.346^2) = 0.113
+    etalq_liver      ~ 0.0524            # Table 3 omega(Qh) = 23.2 CV%; omega^2 = log(1 + 0.232^2) = 0.0524
+    etalv_hepatoportal      ~ 0.113             # Table 3 omega(Vh) = 34.6 CV%; omega^2 = log(1 + 0.346^2) = 0.113
     etalkel     ~ 0.892             # Table 3 omega(kel) = 120 CV%; omega^2 = log(1 + 1.2^2) = 0.892
     etalkmet    ~ 0.0862            # Table 3 omega(kmet) reported (Section 2.4) but Estimate column blank; placeholder CV = 30% used (omega^2 = log(1 + 0.30^2) = 0.0862) - see vignette Errata
     etalvcn     ~ log(1 + 0.316^2)  # Table 3 omega(Vcn/F) = 31.6 CV%
@@ -244,25 +244,25 @@ PerezRuixo_2020_esketamine <- function() {
     # vignette demonstrates how to compute the per-dose effective FRn
     # externally for 56-/84-/112-mg doses by averaging across sprays:
     #   FRn_effective = FRn * (1 + (N_sprays - 1) * dose_FRn_effect) / N_sprays
-    FRn_logit <- logitFRn + etalogitFRn
+    FRn_logit <- logitfrn + etalogitfrn
     FRn_per_spray <- expit(FRn_logit)
     FRn <- FRn_per_spray * (e_japanese_FRn ^ RACE_JAPANESE)
-    dose_FRn_effect_export <- dose_FRn_effect  # documented in ini(); not applied dynamically
+    dose_FRn_effect_export <- dose_frn_effect  # documented in ini(); not applied dynamically
 
     # -------- Individual structural parameters -------------------------------
     ka_n   <- exp(lka_n   + etalka_n)
-    Dsw    <- exp(lDsw)
+    Dsw    <- exp(ldsw)
     ka_sw  <- exp(lka_sw  + etalka_sw)
-    Dpo    <- exp(lDpo)
+    Dpo    <- exp(ldpo)
     ka_po  <- exp(lka_oral  + etalka_oral)
-    Fgut   <- expit(lFgut)
+    f_gut_availability   <- expit(logitf_gut_availability)
     Vc     <- exp(lvc     + etalvc)
-    Q1     <- exp(lq1)
+    Q1     <- exp(lq)
     Vp     <- exp(lvp     + etalvp)
     Q2     <- exp(lq2)
     Vp2    <- exp(lvp2)
-    Qh     <- (exp(lqh) - e_age_qh * max(0, AGE - 60)) * exp(etalqh)
-    Vh     <- exp(lvh     + etalvh)
+    Qh     <- (exp(lq_liver) - e_age_qh * max(0, AGE - 60)) * exp(etalq_liver)
+    Vh     <- exp(lv_hepatoportal     + etalv_hepatoportal)
     kel    <- exp(lkel    + etalkel)  * (e_asian_kel ^ RACE_ASIAN)
     kmet   <- exp(lkmet   + etalkmet)
     Vcn    <- exp(lvcn    + etalvcn)
@@ -332,9 +332,9 @@ PerezRuixo_2020_esketamine <- function() {
     #   - IV dose: cmt = central, amt = IV-dose-mg, with rate / dur per the
     #     prescribed infusion.
     f(depot)    <- FRn
-    f(depot2)   <- (1 - FRn) * Fgut
+    f(depot2)   <- (1 - FRn) * f_gut_availability
     dur(depot2) <- Dsw
-    f(depot3)   <- Fgut
+    f(depot3)   <- f_gut_availability
     dur(depot3) <- Dpo
 
     # -------- Observations ---------------------------------------------------

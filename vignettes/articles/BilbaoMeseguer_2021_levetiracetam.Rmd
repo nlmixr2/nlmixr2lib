@@ -66,7 +66,7 @@ table collects them.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lcl_nonren` | log(3.5) L/h | Table 3, theta_nr (final model) |
+| `lcl_nonrenal` | log(3.5) L/h | Table 3, theta_nr (final model) |
 | `e_crcl_cl_renal` | 2.5 | Table 3, theta_r (final model) |
 | `lvc` | log(20.7) L | Table 3, V1 (final model) |
 | `lq` | log(31.9) L/h | Table 3, Q (final model) |
@@ -74,7 +74,7 @@ table collects them.
 | `etalcl` | log(0.327^2 + 1) | Table 3, IIV_CL 32.7% |
 | `etalvc` | log(0.561^2 + 1) | Table 3, IIV_V1 56.1% |
 | `propSd` | 0.223 | Table 3, RE_proportional 22.3% |
-| `cl <- (cl_nonren + (CRCL/120)^e_crcl_cl_renal) * exp(etalcl)` | -- | Section 3.3 final-model equation; Table 3 row header `CL = theta_nr + (CrCl/120)^theta_r` |
+| `cl <- (cl_nonrenal + (CRCL/120)^e_crcl_cl_renal) * exp(etalcl)` | -- | Section 3.3 final-model equation; Table 3 row header `CL = theta_nr + (CrCl/120)^theta_r` |
 | `vc <- exp(lvc + etalvc)` | -- | Section 3.3 final-model equation `V1 = 20.7 x exp(eta2)` |
 | two-compartment linear ODEs | -- | Section 3.3 ("two-compartment linear model ... CL, V1, V2 and Q") |
 | `Cc ~ prop(propSd)` | -- | Section 3.3 ("Residual variability was proportionally modelled") |

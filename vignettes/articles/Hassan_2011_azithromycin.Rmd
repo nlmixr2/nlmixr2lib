@@ -1,0 +1,350 @@
+---
+title: "Azithromycin (Hassan 2011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Azithromycin (Hassan 2011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hassan_2011_azithromycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hassan_2011_azithromycin"))$description`
+* Article: <https://doi.org/10.1177/0091270010382021> (open access at
+  <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4240745/>)
+
+Hassan 2011 is the first population PK analysis of azithromycin in preterm
+neonates. Its 12 infants were later pooled with two further cohorts in the
+re-analysis by Merchan 2015 (packaged separately as
+`Merchan_2015_azithromycin`, a different model in which all four
+disposition parameters are weight-scaled).
+
+# Population
+
+Fourteen mechanically ventilated infants born at 24 wk 0 d to 28 wk 6 d
+gestation were enrolled at the University of Maryland and the University of
+Virginia between February and December 2008 (Methods 'Study design and
+infant enrollment'). Table 1 summarises all 14: birth weight 855 +/- 276 g,
+gestational age 26 +/- 1 wk, postnatal age at dosing 47 +/- 28 h, 50% male,
+64% Black, 14% White, 7% each Hispanic, Asian and mixed race; 57% were
+Ureaplasma-positive before dosing. One infant was withdrawn before dosing and
+one was excluded from the PK analysis after receiving additional doses, so
+the PK dataset holds 12 infants with six sparse plasma samples each (windows
+0-1, 1-4, 6-8, 24-48, 48-96 and 96-144 h after the start of a 1-h infusion of
+10 mg/kg).
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Two-compartment model (ADVAN3 TRANS4) | n/a | Methods 'Pharmacokinetic data analysis' |
+| `lcl` (CL at 1 kg, L/h) | log(0.18) | Table 3: CL = 0.18 x WT^0.75 (8.2% RSE) |
+| `lvc` (V1, L) | log(0.93) | Table 3: V1 = 0.93 (12.1% RSE), no weight term |
+| `lq` (Q, L/h) | log(1.0) | Table 3: Q = 1.0 (13.2% RSE), no weight term |
+| `lvp` (V2 at 1 kg, L) | log(14.2) | Table 3: V2 = 14.2 x WT (9.2% RSE) |
+| `e_wt_cl` | fixed 0.75 | Methods equation TVCLi = TVCL * WTi^0.75; Results 'using an exponent of 0.75 for CL' |
+| `e_wt_vp` | fixed 1 | Methods equation TVVpi = TVVp * WTi; Results 'and 1 for V2' |
+| Reference weight | 1 kg (WT enters raw) | Table 3 footnote 'WT: body weight in kilograms'; Results half-life 'for a neonate weighing 1 kg' |
+| `etalcl` | 0.235^2 = 0.055225 | Table 3: ISV 23.5%; footnote: ISV = sqrt(omega^2) x 100 |
+| `etalvp` | 0.262^2 = 0.068644 | Table 3: ISV 26.2% |
+| No IIV on V1 and Q | n/a | Table 3: 'NE' (not estimated) |
+| `propSd` | 0.287 | Table 3: residual error 28.7%; Methods Yobs = Ypred * (1 + eps) |
+| 1-h IV infusion | n/a | Methods 'Pharmacokinetic study design' |
+
+## Which parameters are weight-scaled
+
+Only CL and V2 carry a body-weight term; V1 and Q do not. This is stated
+three times in the paper and the three agree: the Table 3 rows, the two
+Methods equations (which define a scaled typical value only for CL and
+V2), and the Results sentence 'The clearance (CL) and the volume of the
+peripheral compartment (V2) were allometrically scaled on body weight'. The
+model reproduces that structure as published; it is not an omission in a
+secondary transcription.
+
+# Virtual cohort
+
+Weight at dosing is not tabulated, so the cohort draws body weight from a
+log-normal distribution matching the Table 1 birth weight (mean 0.855 kg,
+coefficient of variation about 32%), truncated to 0.5-1.5 kg, as postnatal
+age at dosing was only about 2 days. Each dosing arm has 200 virtual
+infants. The single-dose arm reproduces the study design; the two
+three-day arms reproduce the Figure 3 simulations.
+
+```{r cohort}
+set.seed(20110901L)
+n_per_arm <- 200L
+
+draw_wt <- function(n) {
+  sdlog <- sqrt(log(1 + 0.32^2))
+  wt <- rlnorm(n, meanlog = log(0.855) - sdlog^2 / 2, sdlog = sdlog)
+  pmin(pmax(wt, 0.5), 1.5)
+}
+
+obs_times <- sort(unique(c(seq(0, 12, by = 0.25), seq(12, 168, by = 1))))
+
+make_arm <- function(n, dose_mg_per_kg, n_doses, treatment, id_offset) {
+  wt <- draw_wt(n)
+  ids <- id_offset + seq_len(n)
+  doses <- data.frame(
+    id = rep(ids, each = n_doses),
+    time = rep(seq(0, by = 24, length.out = n_doses), times = n),
+    amt = rep(dose_mg_per_kg * wt, each = n_doses),
+    evid = 1L,
+    cmt = "central",
+    WT = rep(wt, each = n_doses)
+  )
+  doses$rate <- doses$amt / 1 # 1-h infusion
+  obs <- data.frame(
+    id = rep(ids, each = length(obs_times)),
+    time = rep(obs_times, times = n),
+    amt = NA_real_,
+    rate = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    WT = rep(wt, each = length(obs_times))
+  )
+  out <- dplyr::bind_rows(doses, obs)
+  out$treatment <- treatment
+  dplyr::arrange(out, id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_arm(n_per_arm, 10, 1, "10 mg/kg single dose", 0L),
+  make_arm(n_per_arm, 10, 3, "10 mg/kg/day x 3 days", 1000L),
+  make_arm(n_per_arm, 20, 3, "20 mg/kg/day x 3 days", 2000L)
+)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Hassan_2011_azithromycin")
+sim <- rxode2::rxSolve(mod, events = events, keep = c("treatment", "WT")) |>
+  as.data.frame()
+```
+
+# Typical-value checks against the paper's derived quantities
+
+The Results give a typical half-life of 58 h for a 1-kg neonate. With the
+Table 3 typical values that number is ln(2) x (V1 + V2) / CL, the
+half-life implied by the steady-state volume. The terminal (beta-phase)
+half-life of the same parameters is longer, about 68 h; the paper's NCA
+harmonic-mean half-life, 61 h, falls between the two.
+
+```{r typical-checks}
+th <- rxode2::rxode(mod)$theta
+cl1 <- exp(th[["lcl"]])
+v1 <- exp(th[["lvc"]])
+q1 <- exp(th[["lq"]])
+v2 <- exp(th[["lvp"]])
+
+thalf_vss <- log(2) * (v1 + v2) / cl1
+k10 <- cl1 / v1
+k12 <- q1 / v1
+k21 <- q1 / v2
+s <- k10 + k12 + k21
+beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+thalf_terminal <- log(2) / beta
+auc_inf_1kg <- 10 / cl1 # 10 mg/kg x 1 kg / CL
+
+knitr::kable(
+  data.frame(
+    Quantity = c(
+      "t1/2 = ln2 x (V1+V2)/CL at 1 kg (h)",
+      "Terminal t1/2 at 1 kg (h)",
+      "AUCinf = dose/CL at 1 kg, 10 mg/kg (mg*h/L)"
+    ),
+    Published = c(58, NA, 56),
+    Model = signif(c(thalf_vss, thalf_terminal, auc_inf_1kg), 3)
+  ),
+  caption = "Typical-value quantities at WT = 1 kg (published values: Results 'Pharmacokinetics of azithromycin in preterm neonates')."
+)
+
+stopifnot(
+  abs(thalf_vss - 58) / 58 < 0.01,
+  abs(auc_inf_1kg - 56) / 56 < 0.02
+)
+```
+
+# Replicate published figures
+
+## Figure 2: single 10 mg/kg dose
+
+Figure 2 of Hassan 2011 shows the individual observed and post-hoc predicted
+profiles of the 12 infants. The observed data are not available; the panel
+below shows the simulated median and 90% prediction interval for the study
+dose, with the MIC50 (1 mg/L) of the Ureaplasma isolates. As in Figure 2,
+concentrations fall below the MIC50 within the first hours after the
+infusion.
+
+```{r figure-2, fig.width = 7, fig.height = 4.5}
+pi_summary <- function(d) {
+  d |>
+    dplyr::filter(!is.na(Cc), time > 0) |>
+    dplyr::group_by(treatment, time) |>
+    dplyr::summarise(
+      Q05 = quantile(Cc, 0.05),
+      Q50 = median(Cc),
+      Q95 = quantile(Cc, 0.95),
+      .groups = "drop"
+    )
+}
+
+single <- pi_summary(dplyr::filter(sim, treatment == "10 mg/kg single dose", time <= 144))
+ggplot(single, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "steelblue") +
+  geom_hline(yintercept = 1, linetype = "dotted") +
+  scale_y_log10() +
+  labs(
+    x = "Time after start of infusion (h)",
+    y = "Azithromycin Cc (mg/L)",
+    title = "Replicates Figure 2 of Hassan 2011 (single 10 mg/kg IV dose)",
+    caption = "Median and 5th-95th percentile of 200 virtual infants; dotted line: MIC50 = 1 mg/L."
+  )
+```
+
+## Figure 3: three-day regimens
+
+Figure 3 simulates 1000 neonates per regimen and plots the median and 90%
+prediction interval with the MIC50 (1 mg/L) and MIC90 (4 mg/L). The paper
+concludes that 10 mg/kg/day for 3 days does not keep concentrations above
+the MIC50 while 20 mg/kg/day for 3 days 'seems sufficient'.
+
+```{r figure-3, fig.width = 7, fig.height = 6}
+multi <- pi_summary(dplyr::filter(sim, treatment != "10 mg/kg single dose"))
+ggplot(multi, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "steelblue") +
+  geom_hline(yintercept = c(1, 4), linetype = "dotted") +
+  facet_wrap(~treatment, ncol = 1) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Azithromycin Cc (mg/L)",
+    title = "Replicates Figure 3 of Hassan 2011",
+    caption = "Median and 5th-95th percentile of 200 virtual infants per regimen; dotted lines: MIC50 = 1 and MIC90 = 4 mg/L."
+  )
+```
+
+Median trough concentrations (just before the next dose and at 72 h):
+
+```{r troughs}
+troughs <- sim |>
+  dplyr::filter(treatment != "10 mg/kg single dose", time %in% c(24, 48, 72)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(`Median Cc (mg/L)` = signif(median(Cc), 3), .groups = "drop") |>
+  dplyr::rename(Regimen = treatment, `Time (h)` = time)
+knitr::kable(troughs)
+```
+
+```{r trough-values, include = FALSE}
+tr <- function(arm, t) {
+  signif(troughs$`Median Cc (mg/L)`[troughs$Regimen == arm & troughs$`Time (h)` == t], 2)
+}
+```
+
+The model reproduces the ordering the paper describes: median troughs in the
+10 mg/kg/day arm stay below the 1 mg/L MIC50 throughout the three days
+(`r tr("10 mg/kg/day x 3 days", 72)` mg/L at 72 h), and doubling the dose
+doubles them (linear kinetics). In the 20 mg/kg/day arm the median trough is
+below the MIC50 before the second dose (`r tr("20 mg/kg/day x 3 days", 24)`
+mg/L at 24 h) and above it from the second dose onward
+(`r tr("20 mg/kg/day x 3 days", 48)` and `r tr("20 mg/kg/day x 3 days", 72)`
+mg/L at 48 and 72 h). The paper's statement that this regimen 'seems
+sufficient' is qualitative and its Figure 3 values are not tabulated, so the
+comparison stops at that ordering.
+
+# PKNCA validation
+
+The Results report a non-compartmental analysis of the 12 infants: harmonic
+mean half-life 61 h, mean AUC0-24 17 mg*h/L and mean AUCinf 56 mg*h/L. The
+same parameters are computed below for the single-dose arm. Simulated
+values are summarised with the same statistics as the paper (arithmetic
+mean for the AUCs, harmonic mean for the half-life) before the comparison.
+
+```{r pknca}
+single_sim <- sim |>
+  dplyr::filter(treatment == "10 mg/kg single dose", time <= 144, !is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+single_dose <- events |>
+  dplyr::filter(treatment == "10 mg/kg single dose", evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(single_sim, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(single_dose, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(
+  start = c(0, 0),
+  end = c(24, Inf),
+  auclast = c(TRUE, FALSE),
+  aucinf.obs = c(FALSE, TRUE),
+  half.life = c(FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tbl <- as.data.frame(nca_res$result)
+
+sim_summary <- nca_tbl |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    PPORRES = if (PPTESTCD[1] == "half.life") 1 / mean(1 / PPORRES) else mean(PPORRES),
+    .groups = "drop"
+  )
+
+reference <- data.frame(
+  treatment = "10 mg/kg single dose",
+  auclast = 17,
+  aucinf.obs = 56,
+  half.life = 61
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_summary, reference,
+  by = "treatment",
+  units = c(auclast = "mg*h/L", aucinf.obs = "mg*h/L", half.life = "h")
+)
+knitr::kable(cmp, caption = "Mean AUC0-24 (auclast over 0-24 h), mean AUCinf and harmonic-mean half-life: Hassan 2011 Results versus the simulated single-dose arm.")
+```
+
+```{r pknca-assert}
+sim_auc_inf <- sim_summary$PPORRES[sim_summary$PPTESTCD == "aucinf.obs"]
+stopifnot(abs(sim_auc_inf - 56) / 56 < 0.15)
+```
+
+AUCinf, AUC0-24 and the harmonic-mean half-life agree with the published
+NCA within a few percent. The simulated NCA half-life is estimated over the
+paper's 144-h sampling window and sits between the 58-h volume-based
+half-life and the 68-h terminal half-life of the typical parameters at 1 kg,
+as the paper's 61 h does.
+
+# Assumptions and deviations
+
+- **Residual error read as an SD.** Table 3 reports 'Residual Error (%)'
+  as 28.7 without a footnote; by analogy with the ISV footnote
+  (sqrt(variance) x 100) it is encoded as a proportional SD of 0.287.
+- **IIV variances from the ISV footnote.** Table 3 defines ISV as
+  sqrt(omega^2) x 100, so the variances are (ISV/100)^2 rather than
+  log(CV^2 + 1).
+- **Virtual-cohort body weight.** Weight at dosing is not reported; the
+  cohort uses the Table 1 birth-weight mean and SD, truncated to
+  0.5-1.5 kg.
+- **Covariates not retained.** Sex, race and other covariates could not be
+  examined robustly with 12 infants (Results), so the model has body weight
+  only.
+- **Published half-life definition.** The 58-h typical half-life in the
+  Results is reproduced exactly as ln(2) x (V1 + V2) / CL; it is not the
+  terminal half-life of the two-compartment model (about 68 h).
+- **Errata.** The PubMed record (PMID 21098694) lists no erratum or
+  correction for this article (checked December 2026).

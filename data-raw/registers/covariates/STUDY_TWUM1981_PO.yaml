@@ -1,0 +1,17 @@
+names:
+- STUDY_TWUM1981_PO
+type: binary
+scope: specific
+units: (binary)
+description: 1 = simulate the Twum-Barima 1981 oral quinidine arm (350 mg, 24 h after
+  rifampicin) of the Asaumi 2022 rifampicin P-gp DDI PBPK model; 0 = the Maeda 2011
+  study (default). Subject-level (time-fixed). Mutually exclusive with `STUDY_TWUM1981_IV`
+  and `STUDY_DAMKIER1999`.
+reference_category: 0 (Maeda 2011).
+example_models: Asaumi_2022_quinidine_rifampicin_pbpk.R
+notes: Auto-approved member of the `STUDY_<id>` family. The oral and intravenous arms
+  of the same Twum-Barima 1981 study carry different fitted SF_Kp and fB*CLint,all
+  values (Table S2B), so each is its own indicator. Sibling of `STUDY_TWUM1981_IV`,
+  `STUDY_DAMKIER1999` and `STUDY_TUBIC2006`.
+gloss: canonical for the Twum-Barima 1981 oral quinidine study arm indicator
+section: In-vitro signaling-network perturbation inputs

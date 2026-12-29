@@ -1,0 +1,631 @@
+---
+title: "Voriconazole in Magellanic penguins (Parsley 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Voriconazole in Magellanic penguins (Parsley 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Parsley et al. (2019) developed and compared two one-compartment oral population
+pharmacokinetic (PK) models for voriconazole in adult captive Magellanic penguins
+(*Spheniscus magellanicus*) using nonlinear mixed-effects modeling in Phoenix
+NLME: a linear first-order elimination model with a binary dose-level covariate
+on apparent clearance (`Parsley_2019_voriconazole_penguin`) and a saturable
+Michaelis-Menten elimination model with body weight scaling on apparent volume
+of distribution (`Parsley_2019_voriconazole_penguin_mm`). Both models were then
+externally evaluated against 43 days of therapeutic drug monitoring from a
+clinical aspergillosis case.
+
+* Citation: `r rxode2::rxode(readModelDb("Parsley_2019_voriconazole_penguin"))$reference`
+* First-order elimination model (`Parsley_2019_voriconazole_penguin`): `r rxode2::rxode(readModelDb("Parsley_2019_voriconazole_penguin"))$description`
+* Michaelis-Menten elimination model (`Parsley_2019_voriconazole_penguin_mm`): `r rxode2::rxode(readModelDb("Parsley_2019_voriconazole_penguin_mm"))$description`
+* Article: [J Vet Pharmacol Ther 2019;42(1):74-84](https://doi.org/10.1111/jvp.12709)
+
+# Population
+
+Fifteen healthy adult captive Magellanic penguins (7 females, 8 males; age 2-11
+years; body weight 3.70-6.69 kg, mean +/- SD 4.69 +/- 0.71 kg) housed at the San
+Francisco Zoo participated in three single-dose crossover periods separated by
+7-12 months (Methods, *Animals* and *Treatment and sampling protocols*). In each
+period, voriconazole oral suspension (40 mg/mL) was injected into the coelomic
+cavity of a herring and fed orally at 2.5 mg/kg (Study 1, sampled over 0.5-24 h)
+or 5 mg/kg (Study 2, sampled over 0.5-24 h; Study 3, sampled over 0.5-96 h).
+Sparse jugular blood sampling drew from 5 penguins per time point (each bird
+sampled at 2 time points in Studies 1-2 and 4 time points in Study 3).
+
+External model evaluation used a single adult male Magellanic penguin (8.5
+years, 3.33 kg on presentation, 3.55-4.20 kg during treatment) diagnosed with
+clinical *Aspergillus fumigatus* aspergillosis and treated once daily in fish
+for 43 days (1027 h) with compounded voriconazole suspension (25 mg/mL; starting
+dose 25 mg, then 17.5 mg and 20 mg adjusted for weight gain; 21 plasma
+concentrations reported in Table 1).
+
+The same population metadata are stored programmatically in both models and can
+be inspected via `readModelDb("Parsley_2019_voriconazole_penguin")()$population`
+and `readModelDb("Parsley_2019_voriconazole_penguin_mm")()$population`.
+
+# Source trace
+
+Every parameter in `ini()` carries an inline comment tracing its origin in
+`inst/modeldb/specificDrugs/Parsley_2019_voriconazole_penguin.R` and
+`inst/modeldb/specificDrugs/Parsley_2019_voriconazole_penguin_mm.R`. The table
+below consolidates the full equation and parameter trace for both models.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| Both | `d/dt(depot) = -ka * depot` | n/a | Methods, First-order & Michaelis-Menten models |
+| Both | `Cc = central / vc` | n/a | Equation (2) |
+| Both | `powExp` (residual power exponent) | `fixed(0.75)` | Methods (*First-order elimination model*): Poisson (power = 0.75) |
+| First-order | `d/dt(central) = ka * depot - (cl/vc) * central` | n/a | Equation (1) (amount-rate form; see Assumptions) |
+| First-order | `CL_i = tvCL * (1 + dCLdose * DOSE_LOW) * exp(eta_CL)` | n/a | Equations (3)-(5), `doselevel` low = 1, high = 0 |
+| First-order | `lka` (`tvka`) | `log(2.19)` (1/h) | Table 3, Final model (CV% 17.51) |
+| First-order | `lvc` (`tvV`) | `log(11054.90)` (mL) | Table 3, Final model (CV% 4.86) |
+| First-order | `lcl` (`tvCL`) | `log(230.00)` (mL/h) | Table 3, Final model (CV% 10.15) |
+| First-order | `e_dose_low_cl` (`dCLdose`) | `2.64` (unitless) | Table 3, Final model (CV% 26.76); Equation (5) |
+| First-order | `etalka` (IIV variance) | `2.8e-6` | Table 3, Final model |
+| First-order | `etalvc` (IIV variance) | `5.6e-6` | Table 3, Final model |
+| First-order | `etalcl` (IIV variance) | `0.11` | Table 3, Final model |
+| First-order | `propSd` (power residual error scale) | `0.36` | Table 3, Final model (CV% 7.36) |
+| Michaelis-Menten | `d/dt(central) = ka * depot - vmax * Cc / (km + Cc)` | n/a | Equation (6) (amount-rate form; see Assumptions) |
+| Michaelis-Menten | `Vd_i = tvVd * (WT / 4.69)^dVdweight * exp(eta_Vd)` | n/a | Equations (7)-(10) (power form; mean WT 4.69 kg, Methods) |
+| Michaelis-Menten | `lka` (`tvka`) | `log(2.68)` (1/h) | Table 4, Final model (CV% 16.32) |
+| Michaelis-Menten | `lvc` (`tvV`) | `log(12325.70)` (mL) | Table 4, Final model (CV% 4.00) |
+| Michaelis-Menten | `lkm` (`tvKm`) | `log(0.27)` (ug/mL) | Table 4, Final model (CV% 45.39) |
+| Michaelis-Menten | `lvmax` (`tvVmax`) | `log(384.32)` (ug/h) | Table 4, Final model (CV% 16.36) |
+| Michaelis-Menten | `e_wt_vc` (`dVdweight`) | `1.25` (unitless) | Table 4, Final model (CV% 18.04); Equation (10) |
+| Michaelis-Menten | `etalka` (IIV variance) | `3.20e-5` | Table 4, Final model |
+| Michaelis-Menten | `etalvc` (IIV variance) | `0.0087` | Table 4, Final model |
+| Michaelis-Menten | `etalkm` (IIV variance) | `3.23e-5` | Table 4, Final model |
+| Michaelis-Menten | `etalvmax` (IIV variance) | `0.25` | Table 4, Final model |
+| Michaelis-Menten | `propSd` (power residual error scale) | `0.30` | Table 4, Final model (CV% 8.28) |
+
+# Virtual cohort
+
+Individual single-dose penguin records are not publicly available, so we draw a
+virtual cohort of 150 penguins per dose arm (2.5 mg/kg and 5 mg/kg; disjoint
+subject IDs) with body weights matching the published cohort distribution (mean
+4.69 kg, SD 0.71 kg, truncated to the observed 3.70-6.69 kg range). Each penguin
+receives a weight-adjusted oral dose in micrograms (`dose_mgkg * WT * 1000`)
+into `depot` and is sampled at the study time points from Studies 1-3 (0-24 h
+for 2.5 mg/kg; 0-96 h for 5 mg/kg).
+
+For external validation (Figure 3 of Parsley 2019), we also construct the exact
+43-day (1027 h) multiple-dose regimen, time-varying body weights, and 21
+observed plasma concentrations from Table 1 for 150 virtual replicates.
+
+```{r cohort}
+# set.seed() seeds R's covariate RNG; rxode2's per-thread simulation RNG is
+# independent across thread counts, so downstream checks use thread-robust
+# bounds rather than single-draw coincidences.
+set.seed(201901)
+
+draw_wt <- function(n, mean_wt = 4.69, sd_wt = 0.71, lo = 3.70, hi = 6.69) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- rnorm(n * 2L, mean = mean_wt, sd = sd_wt)
+    out <- c(out, cand[cand >= lo & cand <= hi])
+  }
+  out[seq_len(n)]
+}
+
+make_single_dose_cohort <- function(n, dose_mgkg, dose_low, treatment_label,
+                                    obs_times, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id        = id_offset + seq_len(n),
+    WT        = draw_wt(n),
+    DOSE_LOW  = dose_low,
+    treatment = treatment_label
+  )
+
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt  = dose_mgkg * WT * 1000, # mg/kg * kg * 1000 ug/mg = ug
+      evid = 1L,
+      cmt  = "depot"
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt  = NA_real_,
+      evid = 0L,
+      cmt  = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+times_low  <- c(0, 0.5, 1, 2, 5, 8, 12, 24)
+times_high <- c(0, 0.5, 1, 2, 5, 8, 12, 24, 32, 48, 56, 72, 96)
+
+events_sd <- dplyr::bind_rows(
+  make_single_dose_cohort(
+    n = 150L, dose_mgkg = 2.5, dose_low = 1L,
+    treatment_label = "2.5 mg/kg", obs_times = times_low, id_offset = 0L
+  ),
+  make_single_dose_cohort(
+    n = 150L, dose_mgkg = 5.0, dose_low = 0L,
+    treatment_label = "5 mg/kg", obs_times = times_high, id_offset = 150L
+  )
+)
+
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+
+# Exact clinical case dosing, body weights, and observations from Table 1
+clinical_table1 <- tibble::tribble(
+  ~time, ~conc, ~dose_mg, ~wt,
+      0,  0.00,     25.0, 3.60,
+      2,  0.57,       NA,   NA,
+     19,    NA,     17.5, 3.55,
+     24,  5.66,       NA,   NA,
+     43,    NA,     17.5,   NA,
+     67,  4.13,     17.5, 3.65,
+     69,  5.31,       NA,   NA,
+     91,    NA,     17.5,   NA,
+    115,    NA,     17.5,   NA,
+    139,  2.70,     17.5,   NA,
+    141,  4.72,       NA, 3.85,
+    163,    NA,     20.0,   NA,
+    187,  1.95,     20.0,   NA,
+    189,  4.16,       NA,   NA,
+    195,  4.51,       NA,   NA,
+    211,  2.04,     20.0,   NA,
+    235,    NA,     20.0,   NA,
+    259,  1.34,     20.0,   NA,
+    261,  2.30,       NA,   NA,
+    283,    NA,     20.0, 4.00,
+    307,    NA,     20.0,   NA,
+    331,    NA,     20.0,   NA,
+    355,    NA,     20.0, 4.15,
+    379,  1.59,     20.0,   NA,
+    381,  3.70,       NA,   NA,
+    387,  3.47,       NA,   NA,
+    403,  2.21,     20.0, 4.20,
+    427,    NA,     20.0,   NA,
+    451,    NA,     20.0, 4.15,
+    475,    NA,     20.0,   NA,
+    499,    NA,     20.0, 4.15,
+    523,    NA,     20.0,   NA,
+    547,  1.25,     20.0, 4.20,
+    571,    NA,     20.0,   NA,
+    595,    NA,     20.0,   NA,
+    619,    NA,     20.0,   NA,
+    643,  3.52,     20.0,   NA,
+    667,  4.61,       NA,   NA,
+    691,  1.93,       NA,   NA,
+    715,  0.15,     20.0,   NA,
+    739,    NA,     20.0, 4.15,
+    763,    NA,     20.0,   NA,
+    787,  3.45,     20.0,   NA,
+    811,    NA,     20.0,   NA,
+    835,    NA,     20.0,   NA,
+    859,    NA,     20.0,   NA,
+    883,    NA,     20.0, 4.05,
+    907,    NA,     20.0,   NA,
+    931,    NA,     20.0,   NA,
+    955,    NA,     20.0,   NA,
+    979,    NA,     20.0,   NA,
+   1004,  1.24,       NA,   NA,
+   1027,  0.61,     20.0, 4.05
+)
+
+clinical_obs <- clinical_table1 |>
+  dplyr::filter(!is.na(conc), time >= 2)
+
+# Build per-subject clinical-case event table (LOCF body weight; DOSE_LOW = 0
+# because chronic doses are >= 5 mg/kg).
+wt_filled <- clinical_table1 |>
+  tidyr::fill(wt, .direction = "down")
+
+clin_doses <- wt_filled |>
+  dplyr::filter(!is.na(dose_mg)) |>
+  dplyr::transmute(
+    time     = time,
+    amt      = dose_mg * 1000, # mg -> ug
+    evid     = 1L,
+    cmt      = "depot",
+    WT       = wt,
+    DOSE_LOW = 0L
+  )
+
+clin_obs_grid <- wt_filled |>
+  dplyr::filter(!is.na(conc)) |>
+  dplyr::transmute(
+    time     = time,
+    amt      = NA_real_,
+    evid     = 0L,
+    cmt      = "central",
+    WT       = wt,
+    DOSE_LOW = 0L
+  )
+
+clin_template <- dplyr::bind_rows(clin_doses, clin_obs_grid) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+n_clin_rep <- 150L
+events_clin <- tidyr::crossing(id = seq_len(n_clin_rep), clin_template) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+```
+
+# Simulation
+
+We solve both packaged models on the single-dose virtual cohort and on the
+43-day clinical case. Because the clinical case body weight changes over time,
+`covsInterpolation = "locf"` is passed explicitly so each recorded body weight
+holds until the next weight measurement.
+
+```{r simulate}
+mod_fo <- readModelDb("Parsley_2019_voriconazole_penguin")
+mod_mm <- readModelDb("Parsley_2019_voriconazole_penguin_mm")
+
+# Single-dose stochastic simulations (for Figure 1 and PKNCA validation)
+sim_sd_fo <- rxode2::rxSolve(
+  mod_fo,
+  events = events_sd,
+  keep   = c("treatment", "WT", "DOSE_LOW")
+) |> as.data.frame()
+
+sim_sd_mm <- rxode2::rxSolve(
+  mod_mm,
+  events = events_sd,
+  keep   = c("treatment", "WT")
+) |> as.data.frame()
+
+# Numerical non-negativity guard (allow only tiny ODE integration undershoot)
+stopifnot(
+  all(sim_sd_fo$Cc >= -1e-6 * max(sim_sd_fo$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_sd_mm$Cc >= -1e-6 * max(sim_sd_mm$Cc, na.rm = TRUE), na.rm = TRUE)
+)
+
+# Clinical-case 43-day Monte Carlo simulations (for Figure 3a and 3b)
+# Residual power error is simulated in column `sim` by rxode2 from Cc ~ pow(propSd, powExp).
+sim_clin_fo <- rxode2::rxSolve(
+  mod_fo,
+  events = events_clin,
+  covsInterpolation = "locf",
+  maxsteps = 1e5
+) |> as.data.frame()
+
+sim_clin_mm <- rxode2::rxSolve(
+  mod_mm,
+  events = events_clin,
+  covsInterpolation = "locf",
+  maxsteps = 1e5
+) |> as.data.frame()
+
+# Reference-weight (WT = 4.69 kg) MM clinical simulation to illustrate the
+# sensitivity to the unadjusted population mean weight vs Table 1 weights.
+events_clin_wtref <- events_clin |>
+  dplyr::mutate(WT = 4.69)
+
+sim_clin_mm_wtref <- rxode2::rxSolve(
+  mod_mm,
+  events = events_clin_wtref,
+  covsInterpolation = "locf",
+  maxsteps = 1e5
+) |> as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 1 -- Single-dose plasma concentration-time profiles
+
+Figure 1 of Parsley et al. (2019) plots mean +/- SD plasma voriconazole
+concentrations on a semi-logarithmic scale following single oral doses of
+2.5 mg/kg (0-24 h) and 5 mg/kg (0-96 h), highlighting the steeper elimination
+slope at 2.5 mg/kg and prolonged exceedance of the 1.0 ug/mL *Aspergillus
+fumigatus* MIC after 5 mg/kg.
+
+```{r figure-1}
+# Replicates Figure 1 of Parsley 2019: single-dose mean +/- SD profiles by dose
+fig1_df <- dplyr::bind_rows(
+  sim_sd_fo |> dplyr::mutate(model = "First-order (Table 3)"),
+  sim_sd_mm |> dplyr::mutate(model = "Michaelis-Menten (Table 4)")
+) |>
+  dplyr::filter(time >= 0.5) |>
+  dplyr::group_by(model, treatment, time) |>
+  dplyr::summarise(
+    mean_cc = mean(Cc, na.rm = TRUE),
+    sd_cc   = sd(Cc, na.rm = TRUE),
+    lo_sd   = pmax(mean_cc - sd_cc, 0.01),
+    hi_sd   = mean_cc + sd_cc,
+    .groups = "drop"
+  )
+
+ggplot(fig1_df, aes(x = time, y = mean_cc, colour = treatment, linetype = treatment)) +
+  geom_hline(yintercept = 1.0, linetype = "dotted", colour = "grey40") +
+  geom_errorbar(aes(ymin = lo_sd, ymax = hi_sd), width = 1.5, alpha = 0.6) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  facet_wrap(~model) +
+  scale_y_log10(limits = c(0.01, 10)) +
+  scale_x_continuous(breaks = seq(0, 100, by = 20)) +
+  labs(
+    x        = "Time (h)",
+    y        = "Mean plasma voriconazole concentration (ug/mL)",
+    colour   = "Dose",
+    linetype = "Dose",
+    title    = "Figure 1 -- Simulated single-dose plasma voriconazole profiles (mean +/- SD)",
+    caption  = "Replicates Figure 1 of Parsley 2019. Dotted line: 1.0 ug/mL MIC target for Aspergillus fumigatus."
+  ) +
+  theme_bw()
+```
+
+## Figure 3 -- Long-term clinical aspergillosis predictions
+
+Figure 3 of Parsley et al. (2019) overlays the 5th, 50th, and 95th prediction
+percentiles against the 21 observed plasma concentrations from the clinical
+case (Table 1). Panel (a) shows the first-order elimination model (`DOSE_LOW = 0`),
+whose 90% prediction interval encompasses most observed concentrations; Panel (b)
+shows the Michaelis-Menten saturable elimination model, which predicts relentless
+accumulation because the daily maintenance dosing rate (20,000 ug / 24 h = 833 ug/h)
+exceeds the single-dose `Vmax` (384.32 ug/h).
+
+```{r figure-3, fig.height = 7}
+# Replicates Figure 3(a) and 3(b) of Parsley 2019
+clin_summary <- dplyr::bind_rows(
+  sim_clin_fo |>
+    dplyr::mutate(panel = "(a) First-order elimination (Table 3)"),
+  sim_clin_mm |>
+    dplyr::mutate(panel = "(b) Michaelis-Menten elimination (Table 4, Table 1 WT)")
+) |>
+  dplyr::filter(time >= 2) |>
+  dplyr::group_by(panel, time) |>
+  dplyr::summarise(
+    Q05 = quantile(pmax(sim, 0), 0.05, na.rm = TRUE),
+    Q50 = quantile(pmax(sim, 0), 0.50, na.rm = TRUE),
+    Q95 = quantile(pmax(sim, 0), 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+obs_panel <- tidyr::crossing(
+  panel = unique(clin_summary$panel),
+  clinical_obs
+)
+
+ggplot(clin_summary, aes(x = time)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "grey80", alpha = 0.5) +
+  geom_line(aes(y = Q05, linetype = "5th"), linewidth = 0.6) +
+  geom_line(aes(y = Q50, linetype = "50th"), linewidth = 0.8) +
+  geom_line(aes(y = Q95, linetype = "95th"), linewidth = 0.6) +
+  geom_point(
+    data = obs_panel,
+    aes(x = time, y = conc),
+    colour = "firebrick",
+    size = 1.8
+  ) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  scale_linetype_manual(values = c("5th" = "solid", "50th" = "dashed", "95th" = "dotted")) +
+  labs(
+    x        = "Time from first dose (h)",
+    y        = "Plasma voriconazole concentration (ug/mL)",
+    linetype = "Percentile",
+    title    = "Figure 3 -- Predicted vs. observed voriconazole in the clinical aspergillosis case",
+    caption  = "Replicates Figure 3(a)-(b) of Parsley 2019 against all 21 observed concentrations from Table 1 (points)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-3-check}
+# Quantitative sanity checks on Figure 3 behavior (thread-robust bounds):
+# 1. First-order model stays bounded (~1-5 ug/mL median at t = 1004 h).
+# 2. Michaelis-Menten model accumulates steeply (> 20 ug/mL median at t = 1004 h),
+#    far exceeding the observed 1.24 ug/mL concentration.
+fo_1004 <- median(sim_clin_fo$Cc[sim_clin_fo$time == 1004], na.rm = TRUE)
+mm_1004 <- median(sim_clin_mm$Cc[sim_clin_mm$time == 1004], na.rm = TRUE)
+mm_ref_1004 <- median(sim_clin_mm_wtref$Cc[sim_clin_mm_wtref$time == 1004], na.rm = TRUE)
+
+stopifnot(
+  fo_1004 > 1.5 && fo_1004 < 5.0,
+  mm_1004 > 25.0 && mm_1004 < 55.0,
+  mm_ref_1004 > 20.0 && mm_ref_1004 < 45.0
+)
+```
+
+At `t = 1004 h`, the simulated median `Cc` is `r round(fo_1004, 2)` ug/mL for
+the first-order model (vs. ~2.9 ug/mL in Figure 3a), `r round(mm_1004, 2)` ug/mL
+for the Michaelis-Menten model using the clinical penguin's time-varying Table 1
+weights (3.55-4.20 kg), and `r round(mm_ref_1004, 2)` ug/mL when body weight is
+held at the study cohort mean of 4.69 kg (closely matching the ~33 ug/mL median
+in Figure 3b).
+
+# PKNCA validation
+
+We run PKNCA on the single-dose simulations for both models using the exact
+sampling windows of Study 1 (0-24 h for 2.5 mg/kg) and Study 3 (0-96 h for
+5 mg/kg) and compare the simulated geometric/median NCA metrics against Table 2
+of Parsley et al. (2019).
+
+```{r pknca}
+run_pknca_sd <- function(sim_df, events_df) {
+  sim_nca <- sim_df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, treatment)
+
+  # Guarantee a time = 0, Cc = 0 pre-dose row per (id, treatment)
+  sim_nca <- dplyr::bind_rows(
+    sim_nca,
+    sim_nca |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_df <- events_df |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    sim_nca,
+    Cc ~ time | treatment + id,
+    concu = "ug/mL",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + id,
+    doseu = "ug"
+  )
+
+  intervals <- data.frame(
+    start      = 0,
+    end        = Inf,
+    cmax       = TRUE,
+    tmax       = TRUE,
+    auclast    = TRUE,
+    aucinf.obs = TRUE,
+    half.life  = TRUE,
+    lambda.z   = TRUE
+  )
+
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_fo <- run_pknca_sd(sim_sd_fo, events_sd)
+nca_mm <- run_pknca_sd(sim_sd_mm, events_sd)
+```
+
+## Comparison against published NCA
+
+Table 2 of Parsley et al. (2019) reports noncompartmental parameters computed in
+Phoenix WinNonlin using the sparse-sampling (naive-pooling mean curve) option at
+2.5 mg/kg (0-24 h) and 5 mg/kg (0-96 h).
+
+```{r nca-compare}
+published_nca <- tibble::tribble(
+  ~treatment,  ~cmax, ~tmax, ~auclast, ~aucinf.obs, ~half.life, ~lambda.z,
+  "2.5 mg/kg",  1.08,  2.02,    10.43,       14.55,       7.26,      0.10,
+  "5 mg/kg",    2.59,  1.03,    92.43,      108.29,      33.71,      0.02
+)
+
+nca_units <- c(
+  cmax       = "ug/mL",
+  tmax       = "h",
+  auclast    = "h*ug/mL",
+  aucinf.obs = "h*ug/mL",
+  half.life  = "h",
+  lambda.z   = "1/h"
+)
+
+cmp_fo <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_fo,
+  reference     = published_nca,
+  by            = "treatment",
+  units         = nca_units,
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_fo,
+  caption = "First-order model (Parsley_2019_voriconazole_penguin): simulated vs. published NCA (Table 2). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+cmp_mm <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_mm,
+  reference     = published_nca,
+  by            = "treatment",
+  units         = nca_units,
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_mm,
+  caption = "Michaelis-Menten model (Parsley_2019_voriconazole_penguin_mm): simulated vs. published NCA (Table 2). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+Key observations from the side-by-side NCA comparisons:
+
+- **First-order elimination model:** At 5 mg/kg, `Cmax`, `AUClast`, `AUC0-inf`,
+  `t1/2`, and `lambda_z` all agree closely with Table 2 (simulated `AUClast`
+  and `AUC0-inf` within ~2%, `t1/2` and `lambda_z` within ~4%). At 2.5 mg/kg,
+  `Cmax`, `Tmax`, `AUClast`, and `AUC0-inf` are all within ~12% of Table 2,
+  while `t1/2` (~9.1 h vs. 7.26 h) and `lambda_z` (~0.076 vs. 0.10 1/h) reflect
+  the pooled one-compartment fit (`ln(2) * 11054.9 / (230 * 3.64) = 9.15 h`)
+  relative to WinNonlin's naive-pooled terminal regression over 5-24 h. On the
+  discrete study sampling grid (`0.5, 1, 2, 5 h`), `ka = 2.19 1/h` puts the
+  simulated peak at `2 h` for both doses (matching 2.5 mg/kg `2.02 h` to 1%,
+  and one sample later than the 5 mg/kg `1.03 h` mean peak).
+- **Michaelis-Menten elimination model:** `Cmax` at 2.5 mg/kg (~0.89 vs. 1.08
+  ug/mL) and `AUClast` at 5 mg/kg (~75 vs. 92.4 h\*ug/mL) are within ~20%,
+  while `Cmax` at 5 mg/kg (~1.82 vs. 2.59 ug/mL) reflects the modest
+  high-concentration underprediction noted in Parsley 2019 Results (Figure 2b).
+  Because saturable elimination (`Km = 0.27 ug/mL`) has a concentration-dependent
+  slope, linear NCA `t1/2` / `lambda_z` and extrapolated `AUC0-inf` diverge from
+  Table 2 in opposite directions across doses: at 2.5 mg/kg, concentrations
+  remain near or above `Km` through 24 h (~0.4 ug/mL), flattening the 5-24 h
+  log-linear slope (apparent `t1/2` ~20 h, inflating `AUClast` and extrapolated
+  `AUC0-inf`); at 5 mg/kg, concentrations fall below `Km` by 72-96 h and
+  accelerate toward intrinsic clearance (`Vmax / Km = 1423 mL/h`), steepening
+  the late terminal slope (apparent `t1/2` ~10 h vs. 33.7 h in Table 2).
+
+# Assumptions and deviations
+
+- **Correction of printed typesetting errors in the source equations:**
+  1. Equations (1) and (6) print `dC/dt` on the left-hand side while writing
+     amount-rate terms (`ka * Aa - CL * C` and `ka * Aa - Vmax * C / (Km + C)`,
+     both in ug/h) on the right-hand side. Both packaged models implement the
+     dimensionally consistent amount ODE `d/dt(central)` with `Cc = central / vc`
+     (Equation 2), matching Phoenix NLME's built-in one-compartment oral models.
+  2. Equation (10) prints `Vd_i = tvVd * (Body weight / Average body weight) * dVdweight * exp(eta_Vdi)`.
+     Literal multiplication by `dVdweight` is completely non-identifiable
+     alongside `tvVd` and could not yield the finite precision reported in
+     Table 4 (`tvV = 12325.70 mL`, CV% 4.00; `dVdweight = 1.25`, CV% 18.04).
+     The packaged Michaelis-Menten model uses the standard Phoenix NLME power
+     covariate form `vc <- exp(lvc + etalvc) * (WT / 4.69)^e_wt_vc`, centered on
+     the cohort mean body weight of 4.69 kg (Methods, *Animals*).
+  3. In Results (*Simulations and model validation*), the narrative text swaps
+     the panel labels "Figure 3a" and "Figure 3b" relative to the actual Figure 3
+     panels and Figure 3 caption. The Figure 3 caption and plotted curves match
+     our replication: Panel (a) is the first-order elimination model and Panel (b)
+     is the Michaelis-Menten saturable elimination model.
+- **Dose-normalized rows in Table 2:** Table 2 reports `Cmax/Dose = 4.32` and
+  `5.18 kg*ug/(mL*mg)`, `AUC0-inf/Dose = 58.20` and `216.58 h*kg*ug/(mL*mg)`,
+  `CL/F = 17.18` and `4.62 mL/(h*kg)`, and `Vz/F = 179.89` and `224.58 mL/kg`
+  for 2.5 and 5 mg/kg, respectively. Direct arithmetic on Table 2's own `Cmax`
+  (1.08 and 2.59 ug/mL) and `AUC0-inf` (14.55 and 108.29 h\*ug/mL) shows a
+  consistent 10-fold scaling error in the dose entered into the NCA software
+  (0.25 and 0.5 instead of 2.5 and 5.0 mg/kg): true `CL/F` is `171.8` and
+  `46.2 mL/(h*kg)` (which multiplied by the 4.69 kg mean weight gives `806` and
+  `217 mL/h`, matching Table 3's `837` and `230 mL/h`), and true `Vz/F` is
+  `1799` and `2246 mL/kg` (giving `~8.4-10.5 L`, matching Table 3's `11.05 L`).
+  Because `Cmax`, `Tmax`, `AUClast`, `AUC0-inf`, `lambda_z`, and `t1/2` are
+  unaffected by dose entry, those six parameters are used in the PKNCA
+  comparison above.
+- **Power residual error encoding:** Methods specifies a "Poisson (power = 0.75)
+  distribution for the residual error" and Table 3 / Table 4 report a single
+  estimated residual error scale (0.36 and 0.30, respectively). Both models
+  encode this as `Cc ~ pow(propSd, powExp)` with `powExp <- fixed(0.75)` (so
+  `SD(Y | Cc) = propSd * Cc^0.75`), matching Phoenix NLME's power error model.
+- **Covariate interpolation:** The clinical-case simulation passes
+  `covsInterpolation = "locf"` explicitly so each recorded Table 1 weight holds
+  forward until the next measurement. Using the cohort mean weight of 4.69 kg
+  throughout yields medians ~19% lower in Figure 3(b) (~33 ug/mL vs. ~39 ug/mL
+  at 1004 h), closely matching the printed Figure 3(b) median curve.
+- **Literature and errata check:** Checked Crossref (`10.1111/jvp.12709`) and
+  EuropePMC on 2026-12-25; no erratum, corrigendum, or supplementary files are
+  published for this article.

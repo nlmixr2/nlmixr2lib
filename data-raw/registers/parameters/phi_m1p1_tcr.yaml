@@ -1,0 +1,60 @@
+names:
+- phi_m1p1_tcr
+- r_pdl1_ifng
+- r_pdl2apc
+- r_pdl2c1
+- r_resist
+- sa_tcell
+- sirpa_50
+- t0_cd3_total
+- t1_cd3_total
+- t_cd28_total
+- t_ctla4_syn
+- t_pd1_total
+- t_pdl1_total
+- tcr_p0_tot
+- tcr_p1_tot
+- tgf_50_ctl
+- tgf_50_reg
+- tgfb_50
+- tgfb_50_teff
+- tgfbase
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  phi_m1p1_tcr: conversion rate of maximally modified MHC-peptide-TCR complex to non-signalling.
+  r_pdl1_ifng: fold increase in PD-L1 expression induced by IFN-gamma.
+  r_pdl2apc: PD-L2 to PD-L1 ratio on APCs.
+  r_pdl2c1: PD-L2 to PD-L1 molecule ratio on C1 cancer cells.
+  r_resist: fold increase of drug EC50 in resistant cancer clones.
+  sa_tcell: surface area of a T cell.
+  sirpa_50: SIRPa occupancy for half-maximal inhibition of macrophage phagocytosis.
+  t0_cd3_total: number of CD3 molecules per regulatory T cell.
+  t1_cd3_total: number of CD3 molecules per effector T cell.
+  t_cd28_total: total CD28 expression on T cells.
+  t_ctla4_syn: CTLA4 expression on T cells.
+  t_pd1_total: total PD-1 receptor count on T cells.
+  t_pdl1_total: number of PD-L1 molecules per T cell.
+  tcr_p0_tot: total TCR density on naive T cells for P0.
+  tcr_p1_tot: total TCR density on naive T cells for P1.
+  tgf_50_ctl: half-maximal TGF-beta concentration for CD8 T-cell inhibition.
+  tgf_50_reg: half-maximal TGF-beta concentration for Th-to-Treg differentiation.
+  tgfb_50: half-maximal TGF-beta level for Treg differentiation, chemoresistance,
+    and macrophage polarization.
+  tgfb_50_teff: half-maximal TGF-beta level for CD8 T-cell inhibition.
+  tgfbase: baseline TGF-beta concentration in tumour.
+example_models:
+- Anbari_2023_atezolizumab_cibisatamab_qsp.R
+- Anbari_2024_tebentafusp_qsp.R
+- Arulraj_2023_pembrolizumab_qsp.R
+- Ippolito_2024_pacmilimab_qsp.R
+- Ippolito_2024b_pacmilimab_qsp.R
+- Ma_2020_atezolizumab_cibisatamab_qsp.R
+- RuizMartinez_2022_nivolumab_qsp.R
+- Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R
+- Wang_2021_atezolizumab_nabpaclitaxel_qsp.R
+- Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R
+- Yamada_2025_oncolyticVirus_human_qsp.R
+gloss: canonical parameters shared by the tumour-immunity quantitative systems pharmacology
+  models, part 12 of 13
+section: Parameters shared within one model lineage

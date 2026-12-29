@@ -1,0 +1,12 @@
+names:
+- lkoff_fcrn
+- koff_fcrn
+type: paper-named-param
+role: Drug-FcRn dissociation rate constant. `lkoff_fcrn` is the log-transformed form
+  used in `ini()`, `koff_fcrn` the value on the natural scale.
+example_models:
+- Bloomingdale_2021_mab_brain_mpbpk_human.R
+- Dua_2015_tmdd_fcrn_recycling.R
+- Pressly_2023_trastuzumab_mpbpk_fcrn.R
+gloss: canonical drug-FcRn dissociation rate constant, log-transformed and bare
+section: Paper-named mechanistic parameters

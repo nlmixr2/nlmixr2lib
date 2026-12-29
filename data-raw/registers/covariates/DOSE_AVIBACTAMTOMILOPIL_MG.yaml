@@ -1,0 +1,17 @@
+names:
+- DOSE_AVIBACTAMTOMILOPIL_MG
+type: continuous
+scope: general
+units: mg
+description: Milligram dose of the oral avibactam prodrug avibactam tomilopil in the
+  current administration, expressed as PRODRUG mass (not avibactam equivalents). Time-varying
+  across administrations of different size.
+example_models: Sahasrabudhe_2026_ceftibuten_avibactam.R
+notes: 'Reference: `Sahasrabudhe_2026_ceftibuten_avibactam.R` uses `(DOSE_AVIBACTAMTOMILOPIL_MG
+  / 1350)^e_dose_fdepot_avi` on avibactam relative bioavailability. Member of the
+  auto-approved `DOSE_<DRUG>_<UNITS>` family. The multi-word INN is run together.
+  Avibactam equivalents are 0.674 x the prodrug mass (molecular-weight ratio back-calculated
+  from Sahasrabudhe 2026 Table S11).'
+gloss: canonical for the avibactam tomilopil (prodrug) dose of the current administration
+  in milligrams
+section: Drug exposure metrics

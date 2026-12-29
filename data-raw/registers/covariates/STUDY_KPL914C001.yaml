@@ -1,0 +1,22 @@
+names:
+- STUDY_KPL914C001
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in the Phase 2 open-label pilot study KPL-914-C001
+  of rilonacept in recurrent pericarditis (N = 26, 256 PK observations; one subject
+  enrolled twice); 0 = subject enrolled in the Phase 3 double-blind randomized-withdrawal
+  RHAPSODY study KPL-914-C002 (N = 86 including 7 pediatric subjects aged 12-17 years,
+  512 PK observations). Subject-level (time-fixed).
+reference_category: 0 (Phase 3 study KPL-914-C002, where relative subcutaneous bioavailability
+  F = 1 FIX and observed exposures match the historical CAPS reference).
+example_models: FDA_2021_rilonacept.R
+notes: Member of the `STUDY_<id>` family with protocol hyphens dropped. Captures an
+  unexplained ~41% higher apparent bioavailability (and ~40-50% higher median observed
+  concentration) in Phase 2 KPL-914-C001 relative to Phase 3 KPL-914-C002 despite
+  identical formulation and assay; FDA reviewers noted less robust trough-collection
+  timing in C001 and confirmed C002 exposures match prior CAPS data, so standard simulations
+  for recurrent pericarditis labeling set `STUDY_KPL914C001 = 0`.
+gloss: canonical for the rilonacept Phase 2 open-label recurrent pericarditis study
+  KPL-914-C001 indicator
+section: In-vitro signaling-network perturbation inputs

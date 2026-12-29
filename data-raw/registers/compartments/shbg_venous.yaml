@@ -1,0 +1,12 @@
+names:
+- shbg_venous
+role: Unoccupied sex hormone-binding globulin in venous plasma (nM), depleted by ligand
+  association and restored by dissociation; total SHBG (free + complex) is conserved.
+example_models:
+- Sier_2017_estradiol_pbpk.R
+- Sier_2017_estradiol_liverode_pbpk.R
+notes: Location-resolved binding-protein pool. Distinct from the registered bare `shbg`,
+  which is an SHBG biomarker TURNOVER state (zero-order synthesis, first-order loss)
+  in a non-physiological model (Jensen 2023).
+gloss: canonical free SHBG in venous plasma
+section: Plasma-protein and receptor binding states in whole-body PBPK

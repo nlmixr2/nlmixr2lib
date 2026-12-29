@@ -1,0 +1,18 @@
+names:
+- FTMIC_LINEZOLID
+type: continuous
+scope: specific
+units: percent
+description: 'Percentage of the 24 h dosing period during which the linezolid concentration
+  exceeds the MIC of the challenge strain (%T>MIC), supplied to an exposure-response
+  model with no PK ODE of its own. A duration statistic already expressed relative
+  to the MIC, so it is carried whole with no `mic` parameter. Units: (0-100), the
+  scale of the fitted coefficients. Document per-model via `covariateData[[FTMIC_LINEZOLID]]$units`.'
+example_models: Srivastava_2017_linezolid_hfs_adr.R
+notes: 'Reference: set to 0 for non-treated control records. Founding-model exposures:
+  0, about 29, 33, 54.5, 83 and 100% (hollow-fiber free concentrations against an
+  MIC of 1 mg/L). Member of the `FTMIC_<DRUG>` family (`FTMIC_TZP`, `FTMIC_CEFQ`)
+  and on the same PERCENT scale; a fraction-scaled column would silently mis-scale
+  the quadratic, whose squared term makes the error grow with exposure.'
+gloss: canonical for the linezolid percentage-of-interval-above-MIC PK/PD index
+section: Drug exposure metrics

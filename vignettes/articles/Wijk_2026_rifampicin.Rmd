@@ -1,0 +1,480 @@
+---
+title: "Rifampicin exposure and time to positivity in tuberculosis (Wijk 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifampicin exposure and time to positivity in tuberculosis (Wijk 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Wijk et al. (2026) described the weekly MGIT liquid-culture time to
+positivity (TTP) of sputum over the first 12 weeks of standard first-line
+treatment in 402 South African patients with drug-susceptible pulmonary
+tuberculosis. The final NONMEM model is empirical: TTP rises exponentially
+from a baseline,
+
+$$\mathrm{TTP} = B0_{TTP} \cdot e^{k_{TTP} \cdot \mathrm{time}}$$
+
+(Equation 1), with time and TTP in days. Baseline smear grade and lung
+cavitation lower the baseline `B0TTP` (a higher initial bacterial load);
+lung cavitation and older age slow the rise `kTTP`, and a higher
+steady-state rifampicin plasma AUC0-24 speeds it. Cultures are read for
+at most 42 days, so TTP above 42 days is censored (the upper limit of
+quantification, handled with the M3 method in the source fit).
+
+The model has no differential equations and no dosing events. Rifampicin
+exposure enters as the per-subject covariate `AUC_RIF`, which the authors
+derived from the companion population PK model of the same cohort,
+`modellib("Wijk_2024_rifampicin")`.
+
+* Citation: `r rxode2::rxode(readModelDb("Wijk_2026_rifampicin"))$reference`
+* Article: <https://doi.org/10.1093/cid/ciaf586>
+
+```{r load}
+mod <- rxode2::rxode(readModelDb("Wijk_2026_rifampicin"))
+th <- mod$theta
+om <- diag(mod$omega)
+```
+
+# Population
+
+The Tuberculosis Treatment and Alcohol Use (TRUST) cohort enrolled
+patients aged 15 years and older starting treatment for
+rifampicin-susceptible pulmonary tuberculosis in Worcester, South Africa,
+from May 2017 to March 2024. Of 458 enrolled, 402 contributed TTP data
+(Table 1): 60% male, median age 37 (IQR 26-48) years, median weight 47.3
+kg and BMI 17.7 kg/m^2, 27% living with HIV, lung cavitation in 67% (25%
+without, 2% inconclusive, 6% missing), and baseline acid-fast-bacillus
+smear none 27%, scanty 13%, 1+ 19%, 2+ 15% and 3+ 26%. Treatment was the
+WHO weight-based regimen of rifampicin, isoniazid, pyrazinamide and
+ethambutol for 2 months followed by rifampicin and isoniazid for 4 months,
+directly observed on weekdays. The steady-state rifampicin AUC0-24 had a
+median of 24.1 (IQR 18.6-30.9) mg*h/L. Weekly sputum samples from baseline
+to week 12 gave 3348 non-contaminated cultures, 57% of them positive.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Structure `ttp = e0 * exp(kttp * time)` | -- | Equation 1; Supplementary H `$PRED` |
+| `le0` (B0TTP, no cavitation, none/scanty smear) | log(12.0658) day | Supplementary H `$THETA(1)`; Table 2 (12.1 days) |
+| `lkttp` (kTTP, no cavitation, age 38, log2 AUC 4.61) | log(0.0555681) 1/day | Supplementary H `$THETA(2)`; Table 2 (0.389/week) |
+| `e_lung_cavity_e0` | -0.184286 | Supplementary H `$THETA(5)`/`$THETA(1)` - 1; Table 2 (-18.7%) |
+| `e_lung_cavity_kttp` | -0.334964 | Supplementary H `$THETA(6)`/`$THETA(2)` - 1; Table 2 (-33.2%) |
+| `e_age_kttp`, centred at 38 years | -0.0102128 per year | Supplementary H `$THETA(7)`, `SLOPE_AGE`; Table 2 (-10.2%/10 y) |
+| `e_auc_rif_kttp`, centred at log2 AUC 4.61 | 0.15603 per doubling | Supplementary H `$THETA(8)`, `SLOPE_RIF_AUC_LOG2`; Table 2 (+15.6%/doubling) |
+| `e_sputum_smear_1plus_e0` | -0.302469 | Supplementary H `$THETA(9)`; Table 2 (-30.2%) |
+| `e_sputum_smear_ge2plus_e0` | -0.416236 | Supplementary H `$THETA(10)`; Table 2 (-41.6%) |
+| `etale0` variance | 0.057891 | Supplementary H `$OMEGA` 1; Table 2 (24.1 %CV) |
+| `etalkttp` variance | 0.291819 | Supplementary H `$OMEGA` 2; Table 2 (54.0 %CV) |
+| `propSd` | 0.288261 | Supplementary H `$THETA(3)`, `$SIGMA 1 FIX`, additive `$THETA(4)` 0 FIX; Table 2 (28.8%) |
+| Upper limit of quantification | 42 days | Methods; Supplementary H `ULOQ = 42` |
+
+## Agreement with Table 2
+
+Table 2 prints the same fit in rounded and rescaled form. kTTP is per week
+there, the variabilities are `sqrt(omega^2)` expressed as %CV, and the
+cavitation effects are percentages.
+
+```{r table2}
+tab2 <- data.frame(
+  parameter = c(
+    "B0TTP (days)", "kTTP (1/week)", "Proportional error (%)",
+    "Lung cavitation on B0TTP (%)", "Lung cavitation on kTTP (%)",
+    "Age on kTTP (%/10 y)", "Rifampicin AUC on kTTP (%/doubling)",
+    "Smear 1+ on B0TTP (%)", "Smear 2+/3+ on B0TTP (%)",
+    "BSV B0TTP (%CV)", "BSV kTTP (%CV)"
+  ),
+  table2 = c(12.1, 0.389, 28.8, -18.7, -33.2, -10.2, 15.6, -30.2, -41.6, 24.1, 54.0),
+  model = c(
+    exp(th[["le0"]]), 7 * exp(th[["lkttp"]]), 100 * th[["propSd"]],
+    100 * th[["e_lung_cavity_e0"]], 100 * th[["e_lung_cavity_kttp"]],
+    1000 * th[["e_age_kttp"]], 100 * th[["e_auc_rif_kttp"]],
+    100 * th[["e_sputum_smear_1plus_e0"]], 100 * th[["e_sputum_smear_ge2plus_e0"]],
+    100 * sqrt(om[["etale0"]]), 100 * sqrt(om[["etalkttp"]])
+  )
+)
+tab2 |>
+  dplyr::rename("Parameter" = parameter, "Table 2" = table2, "Model file" = model) |>
+  knitr::kable(digits = 3, caption = "Model-file values against Wijk 2026 Table 2.")
+```
+
+```{r table2-assert, include = FALSE}
+# Every row but the two cavitation effects agrees to Table 2's rounding;
+# those two differ by 0.3 percentage points (see Assumptions and deviations).
+# Tolerance is half a unit in the last printed digit.
+cav_rows <- grepl("cavitation", tab2$parameter)
+half_unit <- c(0.05, 0.0005, rep(0.05, 9))
+stopifnot(
+  all(abs(tab2$model - tab2$table2)[!cav_rows] <= half_unit[!cav_rows]),
+  all(abs(tab2$model - tab2$table2)[cav_rows] < 0.5)
+)
+```
+
+All rows agree to the printed precision except the two cavitation
+effects, which differ by 0.3 percentage points (see 'Assumptions and
+deviations').
+
+# Typical profiles (Figure 4)
+
+Figure 4 shows typical predicted profiles for two covariate sets: a
+favourable one (negative smear, no cavitation, younger age) and an
+unfavourable one (2+/3+ smear, cavitation, older age), each at low,
+median and high rifampicin exposure. The figure does not print the ages
+or the exposures. The maintainers read them off the figure: the ratio of
+the high and low slopes to the median slope is the same in both groups
+(1.21 and 0.80), as the model requires. That gives AUC0-24 of 61 and 10
+mg*h/L around a median of 24.4 mg*h/L (log2 = 4.61, the centring value).
+The median-exposure slopes then give ages of about 18 and 70 years. Those
+four numbers come from the week-2 (favourable) and final (unfavourable)
+points; the other points, and both baselines, are independent checks of
+the exponential form and the smear and cavitation effects.
+
+```{r fig4-digitised}
+# Read by eye from Wijk 2026 Figure 4 (time in weeks, TTP in days).
+fig4 <- dplyr::bind_rows(
+  data.frame(group = "Favourable", exposure = "High", week = 0:2, ttp_fig = c(12.07, 21.2, 37.3)),
+  data.frame(group = "Favourable", exposure = "Median", week = 0:2, ttp_fig = c(12.07, 19.2, 30.7)),
+  data.frame(group = "Favourable", exposure = "Low", week = 0:3, ttp_fig = c(12.07, 17.5, 25.5, 37.1)),
+  data.frame(
+    group = "Unfavourable", exposure = "High", week = 0:9,
+    ttp_fig = c(5.75, 7.1, 8.8, 10.8, 13.3, 16.4, 20.2, 24.9, 30.7, 37.8)
+  ),
+  data.frame(
+    group = "Unfavourable", exposure = "Median", week = 0:11,
+    ttp_fig = c(5.75, 6.9, 8.2, 9.7, 11.5, 13.7, 16.3, 19.3, 23.0, 27.4, 32.6, 38.8)
+  ),
+  data.frame(
+    group = "Unfavourable", exposure = "Low", week = 0:11,
+    ttp_fig = c(5.75, 6.7, 7.6, 8.7, 10.0, 11.5, 13.3, 15.2, 17.5, 20.1, 23.1, 26.6)
+  )
+)
+```
+
+```{r fig4-simulate}
+fig4_cov <- expand.grid(
+  group = c("Favourable", "Unfavourable"),
+  exposure = c("Low", "Median", "High"),
+  stringsAsFactors = FALSE
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    SPUTUM_SMEAR_1PLUS = 0,
+    SPUTUM_SMEAR_GE2PLUS = as.integer(group == "Unfavourable"),
+    LUNG_CAVITY = as.integer(group == "Unfavourable"),
+    AGE = ifelse(group == "Unfavourable", 70, 18),
+    AUC_RIF = c(Low = 10, Median = 2^4.61, High = 61)[exposure]
+  )
+fig4_ev <- merge(fig4_cov, data.frame(time = seq(0, 84, by = 1))) |>
+  dplyr::mutate(evid = 0L, amt = 0) |>
+  dplyr::arrange(id, time)
+fig4_sim <- rxode2::rxSolve(rxode2::zeroRe(mod), fig4_ev,
+  keep = c("group", "exposure"), omega = NA, returnType = "data.frame"
+) |>
+  dplyr::filter(ttp <= 42)
+
+ggplot(fig4_sim, aes(time / 7, ttp, colour = group, linetype = exposure)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(data = fig4, aes(week, ttp_fig), size = 1.6) +
+  geom_hline(yintercept = 42, linetype = 2) +
+  scale_colour_manual(values = c(Favourable = "#1b9e77", Unfavourable = "#d95f02")) +
+  scale_linetype_manual(values = c(High = "solid", Median = "dotdash", Low = "dotted")) +
+  scale_x_continuous(breaks = seq(0, 12, by = 2), limits = c(0, 12)) +
+  coord_cartesian(ylim = c(0, 43)) +
+  labs(
+    x = "Time (weeks on treatment)", y = "TTP (days)", colour = NULL,
+    linetype = "Rifampicin exposure",
+    caption = "Replicates Figure 4 of Wijk 2026. Points: read from the figure; lines: model."
+  )
+```
+
+```{r fig4-compare}
+fig4_chk <- fig4 |>
+  dplyr::mutate(time = 7 * week) |>
+  dplyr::left_join(
+    rxode2::rxSolve(rxode2::zeroRe(mod), fig4_ev,
+      keep = c("group", "exposure"), omega = NA, returnType = "data.frame"
+    ) |> dplyr::select(group, exposure, time, ttp),
+    by = c("group", "exposure", "time")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (ttp - ttp_fig) / ttp_fig)
+fig4_chk |>
+  dplyr::group_by(group, exposure) |>
+  dplyr::summarise(
+    points = dplyr::n(), max_abs_pct_diff = max(abs(pct_diff)), .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Group" = group, "Exposure" = exposure, "Points" = points,
+    "Largest difference (%)" = max_abs_pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Model against the points read from Figure 4.")
+```
+
+```{r fig4-assert, include = FALSE}
+# Typical-value solves, no random draws: the baselines test the smear and
+# cavitation effects directly, and the remaining points test the
+# exponential form. Reading error from the figure is about 2-3%.
+base <- fig4_chk[fig4_chk$week == 0, ]
+stopifnot(
+  all(abs(base$pct_diff) < 1),
+  all(abs(fig4_chk$pct_diff) < 5)
+)
+```
+
+Both baselines are reproduced exactly: 12.07 days for a negative smear
+without cavitation, and 12.0658 x 0.8157 x 0.5838 = 5.75 days for a 2+/3+
+smear with cavitation. Every other point lies within
+`r round(max(abs(fig4_chk$pct_diff)), 1)`% of the figure. With unfavourable
+covariates and low exposure the typical TTP is still below 42 days at
+week 12. This is the paper's point that low rifampicin exposure matters
+most for these patients, whose typical sputum conversion falls after the
+end of the 12-week study.
+
+# Virtual cohort
+
+200 subjects in each of the three smear strata of Figure 3. Lung
+cavitation is drawn with the probabilities the authors fixed in their
+mixture model for missing cavitation status: 0.51 for a negative or
+scanty smear and 0.86 for 1+ to 3+ (Supplementary E and H). Age is drawn
+from a normal distribution with the cohort's median of 37 years and an SD
+of 16.3 years (IQR 26-48 / 1.349), redrawing values outside 15-80 years.
+Rifampicin AUC0-24 is drawn log-normally with median 24.1 mg*h/L and
+log-scale SD 0.376 (IQR 18.6-30.9 mg*h/L). The paper gives the margins
+only, so the covariates are drawn independently within each stratum.
+
+The between-subject random effects and the residual errors are drawn in
+base R and passed to the typical-value model, so the cohort is identical
+on every machine and rxode2 version.
+
+```{r cohort}
+draw_age <- function(n, mean, sd, lower, upper) {
+  x <- stats::rnorm(n, mean, sd)
+  out <- x < lower | x > upper
+  while (any(out)) {
+    x[out] <- stats::rnorm(sum(out), mean, sd)
+    out <- x < lower | x > upper
+  }
+  x
+}
+
+set.seed(2026)
+n_stratum <- 200L
+strata <- data.frame(
+  stratum = factor(c("None/scanty", "1+", "2+/3+"), levels = c("None/scanty", "1+", "2+/3+")),
+  SPUTUM_SMEAR_1PLUS = c(0L, 1L, 0L),
+  SPUTUM_SMEAR_GE2PLUS = c(0L, 0L, 1L),
+  p_cavity = c(0.51, 0.86, 0.86)
+)
+cohort <- strata[rep(seq_len(nrow(strata)), each = n_stratum), ]
+n_total <- nrow(cohort)
+cohort$id <- seq_len(n_total)
+cohort$LUNG_CAVITY <- stats::rbinom(n_total, 1, cohort$p_cavity)
+cohort$AGE <- draw_age(n_total, 37, 16.3, 15, 80)
+cohort$AUC_RIF <- stats::rlnorm(n_total, log(24.1), 0.376)
+
+# Per-subject parameters with the eta added to the log typical value.
+params <- data.frame(
+  id = cohort$id,
+  le0 = th[["le0"]] + stats::rnorm(n_total, 0, sqrt(om[["etale0"]])),
+  lkttp = th[["lkttp"]] + stats::rnorm(n_total, 0, sqrt(om[["etalkttp"]]))
+)
+
+cohort |>
+  dplyr::group_by(stratum) |>
+  dplyr::summarise(
+    n = dplyr::n(), cavity = mean(LUNG_CAVITY), median_age = median(AGE),
+    median_auc = median(AUC_RIF)
+  ) |>
+  dplyr::rename(
+    "Smear stratum" = stratum, "N" = n, "Cavitation (fraction)" = cavity,
+    "Median age (y)" = median_age, "Median AUC0-24 (mg*h/L)" = median_auc
+  ) |>
+  knitr::kable(digits = 2, caption = "Virtual cohort by baseline smear stratum.")
+```
+
+# Simulation
+
+Weekly samples from day 0 to day 84. The residual error is added as in
+the source code (`Y = IPRED + W * ERR(1)` with `W = 0.288 * IPRED`), and
+a simulated TTP of 42 days or more is set to the upper limit of
+quantification.
+
+```{r simulate}
+ev <- merge(
+  cohort[, c("id", "stratum", "SPUTUM_SMEAR_1PLUS", "SPUTUM_SMEAR_GE2PLUS", "LUNG_CAVITY", "AGE", "AUC_RIF")],
+  data.frame(time = seq(0, 84, by = 7))
+) |>
+  dplyr::mutate(evid = 0L, amt = 0) |>
+  dplyr::arrange(id, time)
+sim <- rxode2::rxSolve(rxode2::zeroRe(mod), ev,
+  params = params, keep = "stratum", omega = NA, returnType = "data.frame"
+) |>
+  dplyr::arrange(id, time)
+sim$ttp_obs <- sim$ttp * (1 + th[["propSd"]] * stats::rnorm(nrow(sim)))
+sim$uloq <- sim$ttp_obs >= 42
+```
+
+```{r simulate-assert, include = FALSE}
+# The per-subject le0 / lkttp in `params` must reach the solve: recompute
+# each subject's day-0 and day-84 TTP by hand from the drawn parameters.
+hand <- merge(cohort, params, by = "id") |>
+  dplyr::mutate(
+    e0 = exp(le0) * (1 + th[["e_lung_cavity_e0"]] * LUNG_CAVITY) *
+      (1 + th[["e_sputum_smear_1plus_e0"]] * SPUTUM_SMEAR_1PLUS +
+        th[["e_sputum_smear_ge2plus_e0"]] * SPUTUM_SMEAR_GE2PLUS),
+    kttp = exp(lkttp) * (1 + th[["e_lung_cavity_kttp"]] * LUNG_CAVITY) *
+      (1 + th[["e_age_kttp"]] * (AGE - 38)) *
+      (1 + th[["e_auc_rif_kttp"]] * (log2(AUC_RIF) - 4.61))
+  ) |>
+  dplyr::arrange(id)
+stopifnot(
+  isTRUE(all.equal(sim$ttp[sim$time == 0], hand$e0, tolerance = 1e-8)),
+  isTRUE(all.equal(sim$ttp[sim$time == 84], hand$e0 * exp(84 * hand$kttp), tolerance = 1e-8))
+)
+```
+
+## Visual predictive check (Figure 3)
+
+Figure 3 shows, per smear stratum, the percentage of samples above the
+upper limit of quantification (top) and the percentiles of the quantified
+TTP values (bottom).
+
+```{r vpc-uloq, fig.height = 3}
+uloq <- sim |>
+  dplyr::group_by(stratum, time) |>
+  dplyr::summarise(pct_uloq = 100 * mean(uloq), .groups = "drop")
+ggplot(uloq, aes(time, pct_uloq)) +
+  geom_line(colour = "#d62728", linewidth = 0.9) +
+  facet_wrap(~stratum) +
+  scale_x_continuous(breaks = seq(0, 84, by = 14)) +
+  labs(
+    x = "Time (days on treatment)", y = "% ULOQ",
+    caption = "Replicates the top row of Figure 3 of Wijk 2026."
+  )
+```
+
+```{r vpc-ttp, fig.height = 4}
+pct <- sim |>
+  dplyr::filter(!uloq) |>
+  dplyr::group_by(stratum, time) |>
+  dplyr::filter(dplyr::n() >= 20) |>
+  dplyr::summarise(
+    p05 = quantile(ttp_obs, 0.05), p50 = median(ttp_obs), p95 = quantile(ttp_obs, 0.95),
+    .groups = "drop"
+  )
+ggplot(pct, aes(time)) +
+  geom_line(aes(y = p50), linewidth = 0.9) +
+  geom_line(aes(y = p05), linetype = 3) +
+  geom_line(aes(y = p95), linetype = 2) +
+  facet_wrap(~stratum) +
+  scale_x_continuous(breaks = seq(0, 84, by = 14)) +
+  coord_cartesian(ylim = c(0, 42)) +
+  labs(
+    x = "Time (days on treatment)", y = "TTP (days)",
+    caption = paste(
+      "Replicates the bottom row of Figure 3 of Wijk 2026:",
+      "5th, 50th and 95th percentiles of quantified samples (time points with at least 20)."
+    )
+  )
+```
+
+The simulated percentage above the limit is compared with the simulated
+median line of Figure 3, read by eye at the major grid lines.
+
+```{r vpc-compare}
+fig3 <- data.frame(
+  stratum = rep(c("None/scanty", "1+", "2+/3+"), each = 5),
+  time = rep(c(14, 28, 42, 56, 70), 3),
+  pct_fig = c(10, 42, 64, 80, 88, 3, 20, 42, 58, 72, 3, 17, 37, 52, 68)
+)
+# Figure 3 bins weekly samples; day 70 is the week-10 sample in both.
+vpc_chk <- fig3 |>
+  dplyr::left_join(uloq |> dplyr::mutate(stratum = as.character(stratum)), by = c("stratum", "time")) |>
+  dplyr::mutate(diff = pct_uloq - pct_fig)
+vpc_chk |>
+  dplyr::rename(
+    "Smear stratum" = stratum, "Day" = time, "Figure 3 (%)" = pct_fig,
+    "Simulated (%)" = pct_uloq, "Difference (points)" = diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Percentage of samples above 42 days: Figure 3 against the simulation.")
+```
+
+```{r vpc-assert, include = FALSE}
+# A mis-transcribed baseline, slope or smear effect shifts the whole
+# curve by 20 points or more. The bounds allow for the reading error, the
+# assumed covariate distribution and the binomial noise of 200 subjects
+# (SD about 3.5 points), with the draws fixed in base R.
+stopifnot(
+  abs(median(vpc_chk$diff)) < 8,
+  all(abs(vpc_chk$diff) < 15)
+)
+```
+
+The simulated percentages follow Figure 3 in all three strata (median
+difference `r round(median(vpc_chk$diff), 1)` points). The day-0 medians
+of the quantified samples,
+`r paste(round(pct$p50[pct$time == 0], 1), collapse = ", ")` days for
+none/scanty, 1+ and 2+/3+, sit close to the observed medians at baseline
+in Figure 3 (about 10-11, 6-7 and 5-6 days).
+
+## NCA
+
+The model has no drug concentration. Its output is a bacterial-load
+biomarker driven by time on treatment, with rifampicin exposure as a fixed
+per-subject covariate, so a PKNCA non-compartmental analysis does not
+apply. The Table 2, Figure 4 and Figure 3 checks above take its place. To
+simulate the full chain, obtain the steady-state AUC0-24 from
+`modellib("Wijk_2024_rifampicin")` and pass it as `AUC_RIF`.
+
+# Assumptions and deviations
+
+* **Cavitation effects from the code, not Table 2.** Supplementary H
+  estimates separate typical B0TTP and kTTP with and without cavitation.
+  The model uses the exact ratios of those estimates (-18.43% on B0TTP and
+  -33.50% on kTTP), which reproduce the code's 9.84224 days and 0.0369548
+  1/day. Table 2 prints -18.7% and -33.2%. The difference is 0.3
+  percentage points either way and probably reflects a reparameterised
+  run for the confidence intervals; its source is not stated.
+* **Missing cavitation not imputed.** The source fit used a NONMEM
+  `$MIX` mixture to assign cavitation status to the 26 participants (6%)
+  without it, with the probability of cavitation fixed to 0.51 (negative
+  or scanty smear) and 0.86 (1+ to 3+). That is a data-handling device, so
+  the model takes the observed status; the probabilities are used here
+  only to build the virtual cohort. How the 9 inconclusive radiographs
+  were coded is not stated.
+* **Smear grade.** The source column `SMEAR_GRADE` (0 = none or scanty,
+  1 = 1+, 2 = 2+, 3 = 3+) is decomposed into the two mutually exclusive
+  indicators `SPUTUM_SMEAR_1PLUS` and `SPUTUM_SMEAR_GE2PLUS`. Two
+  participants with missing smear grade are not addressed in the paper.
+* **Rifampicin AUC.** `AUC_RIF` is the steady-state AUC0-24, 4-8 weeks
+  into treatment, from the companion PK model; it enters as
+  `log2(AUC_RIF) - 4.61`. The model computes the log2 itself, whereas the
+  source dataset carried it as a precomputed column (`RIF_AUC_LOG2`).
+* **Censoring.** TTP above 42 days is censored in the data, not in the
+  model. Fit with the M3 method by supplying a censoring column, and
+  censor simulated values at 42 days, as done here.
+* **Excluded samples.** The source excluded contaminated samples and any
+  culture-negative sample followed by a positive one (treated as a false
+  negative). Neither affects the model, but simulated data have no such
+  samples.
+* **Virtual cohort.** The covariate distributions (normal age, log-normal
+  AUC, independent covariates, cavitation probabilities from the mixture
+  model) are assumptions built from the Table 1 margins. The Figure 4
+  ages and exposures were read off the figure, as described above.
+* **Linear covariate forms.** The age and AUC effects are linear
+  multipliers as written in Supplementary H. They are positive over the
+  studied range; the age term would reach zero only above 135 years and
+  the AUC term below 0.3 mg*h/L.
+* **Errata.** No erratum or correction was found on EuropePMC
+  (checked 2026-12-24).

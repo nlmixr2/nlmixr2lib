@@ -1,0 +1,22 @@
+names:
+- TLAG_INDIV
+type: continuous
+scope: specific
+units: h
+description: 'Individual point estimate of the modelled drug''s absorption lag time
+  on the depot, supplied per-subject as a fixed data column and applied as `alag(depot)
+  <- TLAG_INDIV`. Companion to `KA_INDIV` in sequential PK->PD encodings. Units: h
+  in the founding model; document per-model via `covariateData[[TLAG_INDIV]]$units`.'
+source_aliases:
+- alias: ALAG1i
+  note: '`ALAG1i` -- NONMEM data column in Du 2026 Data S1 (applied as `ALAG1`).'
+  from: header
+- alias: ALAG1
+  note: '`ALAG1i` -- NONMEM data column in Du 2026 Data S1 (applied as `ALAG1`).'
+  from: header
+example_models: Du_2026_cendakimab.R
+notes: 'Reference: used directly inside `model` in place of an estimated `tlag <-
+  exp(ltlag + etaltlag)`. See `CL_INDIV` notes for the broader convention. The root
+  follows the canonical lag-time parameter `tlag`.'
+gloss: canonical for per-subject empirical-Bayes absorption lag time
+section: Drug exposure metrics

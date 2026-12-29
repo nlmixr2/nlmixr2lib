@@ -1,0 +1,22 @@
+names:
+- SNP_F8_F2146S
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that the patient's *F8* (factor VIII gene) variant is
+  the missense variant p.Phe2146Ser (HGVS numbering, which counts the 19-residue signal
+  peptide; legacy mature-protein numbering F2127S). 1 = this variant; 0 = any other
+  or unknown *F8* variant. *F8* is X-linked, so in a male cohort the indicator is
+  hemizygous carriage. Time-fixed per subject (germline genotype).
+reference_category: '0 (any other or unknown *F8* variant: the ''reference population''
+  of Cloesmeijer 2026, a statistical construct rather than wild-type FVIII).'
+source_aliases:
+- alias: Phe2146Ser
+  note: '`Phe2146Ser` -- Cloesmeijer 2026 (Table 3, Supplementary Table S1; Phe2146Ser).
+    Same orientation as the canonical, no value transformation.'
+  from: bullet
+example_models: Cloesmeijer_2026_desmopressin.R
+notes: Member of the protein-change sub-shape of the `SNP_<GENE>_` family (no rsID
+  published). Only 5 carriers; the source calls the estimate preliminary.
+gloss: canonical for F8 p.Phe2146Ser missense-variant indicator
+section: Pharmacogenomic SNPs

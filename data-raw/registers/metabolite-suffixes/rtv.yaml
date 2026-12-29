@@ -1,0 +1,8 @@
+names:
+- rtv
+role: Ritonavir sibling-drug / booster suffix.
+example_models:
+- Schipani_2013_atazanavir_ritonavir.R
+- Alhadab_2020_venetoclax_ritonavir.R
+gloss: canonical ritonavir sibling-drug suffix
+section: Per-paper additions (2026-05-28 naming audit)

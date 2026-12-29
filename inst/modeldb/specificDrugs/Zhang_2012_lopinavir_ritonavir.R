@@ -147,7 +147,7 @@ Zhang_2012_lopinavir_ritonavir <- function() {
     lq_rtv  <- log(31.0);    label("Ritonavir intercompartmental clearance Q/F (L/h)")                           # Table 2 RTV Q/F = 31.0 L/h (95% CI 25.7-34.7)
     lvp_rtv <- log(56.6);    label("Ritonavir peripheral volume of distribution Vp/F (L)")                       # Table 2 RTV Vp/F = 56.6 L (95% CI 50.8-66.0)
     lmtt_rtv <- log(1.44);   label("Ritonavir mean transit time MTT through the absorption chain (h)")           # Table 2 RTV MTT = 1.44 h (95% CI 1.39-1.53)
-    lnn_rtv  <- log(2.03);   label("Ritonavir number of Savic-style transit compartments NN (unitless)")         # Table 2 RTV NN = 2.03 (95% CI 1.83-2.37); continuous parameter, supports non-integer values
+    lntr_rtv  <- log(2.03);   label("Ritonavir number of Savic-style transit compartments NN (unitless)")         # Table 2 RTV NN = 2.03 (95% CI 1.83-2.37); continuous parameter, supports non-integer values
     lfdepot_rtv <- fixed(log(1));  label("Ritonavir reference relative bioavailability F (unitless)") # Table 2 footnote: relative bioavailability of standard dose LPV/r without rifampicin assumed 100% reference
 
     # ==========================================================================
@@ -268,7 +268,7 @@ Zhang_2012_lopinavir_ritonavir <- function() {
     # ------------------------------------------------------------------------
     ka_rtv  <- exp(lka_rtv)
     mtt_rtv <- exp(lmtt_rtv + etalmtt_rtv)
-    nn_rtv  <- exp(lnn_rtv)
+    ntr_rtv  <- exp(lntr_rtv)
     vc_rtv  <- exp(lvc_rtv + etalvc_rtv) * all_vc
     vp_rtv  <- exp(lvp_rtv)              * all_vp
     q_rtv   <- exp(lq_rtv)               * all_cl
@@ -331,7 +331,7 @@ Zhang_2012_lopinavir_ritonavir <- function() {
     d/dt(depot)            <- -ka_lpv * depot
     d/dt(central)          <-  ka_lpv * depot - cl_lpv / vc_lpv * central
 
-    d/dt(depot_rtv)        <-  transit(nn_rtv, mtt_rtv, fdepot_rtv) - ka_rtv * depot_rtv
+    d/dt(depot_rtv)        <-  transit(ntr_rtv, mtt_rtv, fdepot_rtv) - ka_rtv * depot_rtv
     d/dt(central_rtv)      <-  ka_rtv * depot_rtv -
                                cl_rtv / vc_rtv * central_rtv -
                                q_rtv  / vc_rtv * central_rtv +

@@ -1,0 +1,14 @@
+names:
+- lcl_ada_kslope
+type: log-transformed-pk
+role: Log-scale rate constant of the logistic onset of an ADA-mediated clearance arm,
+  the steepness of `1 / (1 + exp(-cl_ada_kslope * (t - cl_ada_t50)))` (1 / time).
+source_aliases:
+- alias: KADA
+  note: '`KADA`, `TVKADA` -- Yoshida 2024 Supplement S2.3.1.'
+  from: bullet
+example_models: Yoshida_2024_fazpilodemab.R
+notes: 'Ruling 2026-12-02 with [[lcl_ada]]. A logistic rate in time, not a Hill coefficient:
+  it carries units of 1 / time.'
+gloss: canonical log-transformed onset rate of an ADA-mediated clearance arm
+section: Log-transformed structural PK parameters

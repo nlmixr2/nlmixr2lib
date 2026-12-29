@@ -1,0 +1,37 @@
+names:
+- DOSE_ARTEFENOMEL_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Administered single oral dose of the synthetic ozonide antimalarial
+  artefenomel (OZ439), in mg, as the nominal dose the source reports. Time-fixed per
+  subject in the founding single-dose study. Not a PK covariate in the usual sense
+  -- the amount already appears on the dose record via `amt` -- but it is required
+  as a data column because the model uses it as the regressor of an empirical power
+  effect of dose on apparent clearance, `CL/F = 40.9 * (DOSE_ARTEFENOMEL_MG / 500)^-0.55`
+  (McCarthy 2016 Table 2 footnote c), which describes the supra-proportional exposure
+  across 100-500 mg. Units: nominal dose; artefenomel was administered as the mesylate
+  and the founding paper does not state whether the dose is a salt or free-base mass.'
+source_aliases:
+- alias: dose
+  note: '`dose` -- McCarthy 2016 Table 2 footnote c (`CL/Fdose = CL/F0 x (dose/500)^-0.55`);
+    studied doses 100, 200 and 500 mg.'
+  from: bullet
+- alias: DOSELEVEL1
+  note: '`DOSELEVEL1` / `AUC1` (`= DOSELEVEL1 / WT0^0.75`) -- Abd-Rahman 2024 Additional
+    file 2 Table S6 and Additional file 5 (studied doses 100, 200, 400, 500 and 800
+    mg; enters as `(DOSE_ARTEFENOMEL_MG / WT^0.75 / 7.37)^beta` on artefenomel `ka`
+    and `CL/F`, with sentinel `0.1` when artefenomel is not dosed).'
+  from: bullet
+example_models:
+- McCarthy_2016_artefenomel.R
+- AbdRahman_2024_artefenomel_piperaquine.R
+- Andrews_2021_artefenomel.R
+- Andrews_2021_artefenomel_fullstudy.R
+notes: 'Reference: enters as `(DOSE_ARTEFENOMEL_MG / 500)^e_dose_cl` with reference
+  dose 500 mg (the highest study dose, at which the typical CL/F of 40.9 L/h is reported).
+  Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings: `DOSE_CIPARGAMIN_MG`,
+  `DOSE_CABAMIQUINE_MG`). Populate this column and the dose-record `amt` with the
+  same nominal doses.'
+gloss: canonical for administered artefenomel single-dose amount
+section: Drug exposure metrics

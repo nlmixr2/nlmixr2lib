@@ -1,0 +1,31 @@
+names:
+- rcmoaa
+role: 'The observed recoded MOAA/S (RCMOAA) state at a scoring: 4 = not sedated (MOAA/S
+  5), 3 = light (MOAA/S 4), 2 = moderate (MOAA/S 3 or 2), 1 = deep (MOAA/S 1 or 0),
+  6 = inadequate sedation requiring rescue medication. The ordinal observation variable
+  of a discrete-time Markov model, `rcmoaa ~ c(prob_rcmoaa_deep, prob_rcmoaa_moderate,
+  prob_rcmoaa_light, prob_rcmoaa_awake)`, whose probabilities are the row of the transition
+  matrix selected by the previous state `PDV`.'
+source_aliases:
+- alias: RCMOAA
+  note: '`RCMOAA`, `RCMOAAS` -- Zhou 2021 (Clin Transl Sci 14:1554) Figure 1 and Figure
+    S1 (`DV`).'
+  from: header
+- alias: RCMOAAS
+  note: '`RCMOAA`, `RCMOAAS` -- Zhou 2021 (Clin Transl Sci 14:1554) Figure 1 and Figure
+    S1 (`DV`).'
+  from: header
+- alias: DV
+  note: '`RCMOAA`, `RCMOAAS` -- Zhou 2021 (Clin Transl Sci 14:1554) Figure 1 and Figure
+    S1 (`DV`).'
+  from: header
+example_models: Zhou_2021_remimazolam_moaas.R
+notes: '**The rxode2 category index is not the RCMOAA code**: categories 1-4 are RCMOAA
+  1-4 and the unlisted fifth category, rescue, is RCMOAA 6, so a dataset coding rescue
+  as 6 must recode it to 5 before fitting. Rescue is absorbing. Distinct from `moaas`,
+  the unrecoded six-level score of proportional-odds models: the recoding pools MOAA/S
+  3 with 2 and 1 with 0 and adds the rescue state, and the probabilities are conditional
+  on the previous state rather than marginal.'
+gloss: canonical recoded MOAA/S sedation-state observation of a discrete-time Markov
+  model
+section: Standard clinical PD-output biomarkers

@@ -1,0 +1,16 @@
+names:
+- teriflunomide
+role: Teriflunomide (A77 1726), the active metabolite of the prodrug leflunomide,
+  formed by hepatic CYP-mediated ring opening and by non-enzymatic degradation in
+  blood; also marketed in its own right for multiple sclerosis. In a leflunomide parent
+  + metabolite model the leflunomide states keep the bare canonical names and the
+  teriflunomide states, parameters and outputs take this suffix (`central_teriflunomide`,
+  `liver_teriflunomide`, `bound_liver_teriflunomide`, `lclint_teriflunomide`, `lvc_teriflunomide`,
+  `Cc_teriflunomide`, `Cu_teriflunomide`, `propSd_teriflunomide`).
+example_models: Hopkins_2015_leflunomide_pbpk.R
+notes: Full INN (lowercase), following the `morphine` metabolite-suffix precedent
+  of the codeine models rather than a coined abbreviation. A standalone teriflunomide
+  model, with teriflunomide dosed and no leflunomide states, keeps the bare canonical
+  names.
+gloss: canonical teriflunomide active-metabolite suffix
+section: Miscellaneous metabolite suffixes

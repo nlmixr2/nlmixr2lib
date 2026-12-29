@@ -1,0 +1,22 @@
+names:
+- lkassim_depur
+type: log-transformed-pk
+role: Assimilation rate constant (1 / time) in force after the organism is moved to
+  uncontaminated medium at `tdepur` (the decontamination / depuration phase), applied
+  to `cfood_depur`.
+source_aliases:
+- alias: kA2
+  note: '`kA2` -- Skip 2014 Table 2 (two-stage Cd model, decontamination phase).'
+  from: bullet
+- alias: kA3
+  note: '`kA3` -- Skip 2014 Table 3, model 3E2 (stage III).'
+  from: bullet
+example_models:
+- Skip_2014_cadmium.R
+- Skip_2014_nickel.R
+notes: Ratified 2026-11-25 with `lkassim`. The `_depur` arm is tied to the experimenter-defined
+  phase boundary `tdepur`, whereas `_late` is tied to the estimated `tkchange`; a
+  model with both switches carries all three arms.
+gloss: canonical log-transformed assimilation rate constant during the depuration
+  phase
+section: Log-transformed structural PK parameters

@@ -1,0 +1,22 @@
+names:
+- TRT_FAVIPIRAVIR
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary randomised treatment-arm indicator: 1 = the subject was randomised
+  to favipiravir, 0 = the comparator arm (in the founding models, intravenous ribavirin
+  as standard of care). A per-subject property of the randomisation, constant within
+  a subject.'
+reference_category: 0 (comparator arm; ribavirin in Erameh 2026).
+example_models:
+- Erameh_2026_lassa_ct_gpc.R
+- Erameh_2026_lassa_ct_l.R
+notes: 'Ratified by the maintainers 2026-12-24. Specific scope. Well-formed member
+  of the `TRT_<INN>` family (see `TRT_EPHEDRINE`, `TRT_RIFAMPICIN`, `TRT_REMDESIVIR`):
+  the study treatment under investigation, as opposed to `CONMED_<INN>` background
+  co-medication. Preferred over the generic `TRT` (a treatment-cohort indicator) because
+  the contrast is a named arm, and over `TRT_RIBAVIRIN` because the source makes ribavirin
+  the reference level. The founding models carry no drug concentration: the arm effect
+  is empirical.'
+gloss: canonical for favipiravir treatment-arm indicator
+section: Formulation / assay / study

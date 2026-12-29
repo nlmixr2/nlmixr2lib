@@ -1,0 +1,40 @@
+names:
+- BGTHER_ICS_RUNIN_PCT
+- BGTHER_LABA_RUNIN_PCT
+- BGTHER_LAAC_RUNIN_PCT
+- BGTHER_ICS_MAINT_PCT
+- BGTHER_LABA_MAINT_PCT
+- BGTHER_LAAC_MAINT_PCT
+type: continuous
+scope: specific
+units: '%'
+description: 'Percentage of the patients in a study arm receiving background (non-randomized)
+  therapy of the named drug class, during the named trial period. `ICS` = inhaled
+  corticosteroid, `LABA` = long-acting beta-2 agonist, `LAAC` = long-acting anticholinergic.
+  `RUNIN` = the run-in period before randomized treatment begins; `MAINT` = the randomized
+  maintenance period. Members of the `BGTHER_<class>_<period>_PCT` family. Units:
+  % of patients in the arm (0-100, NOT a 0-1 fraction).'
+source_aliases:
+- alias: ICSpRUNIN
+  note: '`ICSpRUNIN`, `LABApRUNIN`, `LAACpRUNIN`, `ICSpMAINT`, `LABApMAINT`, `LAACpMAINT`
+    -- the `$INPUT` columns in the Yang 2026 control streams. Those columns carry
+    two in-band sentinels that the canonical columns preserve: 9999 = the class was
+    not used at all (treated as 0) and 7777 = the class was used but the fraction
+    was not reported, which activates the source''s fixed-coefficient logistic imputation.'
+  from: bullet
+example_models: Yang_2026_copd_fev1_adipd_mbma.R
+notes: 'Reference: 0 (no background therapy of that class). An ARM-LEVEL PREVALENCE,
+  not a per-patient indicator: in aggregated meta-analysis data the published trial
+  reports what proportion of an arm was on background therapy, never who. That is
+  why the family is `_PCT` and continuous rather than a set of binary `CONMED_*` indicators,
+  and why the value enters the model linearly as a fraction of a reference compound''s
+  effect. Distinct from the `CONMED_<INN>_DOSE` family, which carries RANDOMIZED treatment
+  doses; background therapy is what patients were already taking and is present in
+  placebo arms too, so a model must not gate it on active treatment. The run-in /
+  maintenance split is load-bearing because trials commonly withdraw or standardise
+  background therapy at randomization, so the two periods can carry very different
+  fractions. Percent rather than fraction is deliberate and matches the source columns;
+  a model consuming these divides by 100.'
+gloss: canonical for the percentage of a study arm on a named class of background
+  respiratory therapy, by trial period
+section: COPD FEV1 meta-analysis columns

@@ -1,0 +1,338 @@
+---
+title: "Isoflurane uptake and disposition in piglets (Hsu 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Isoflurane uptake and disposition in piglets (Hsu 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Hsu 2026 characterised the uptake and disposition of the inhalational
+anaesthetic **isoflurane** in seven anaesthetised piglets given a fixed 2%
+inspired concentration for a 2-h uptake phase, followed by a 2-h washout.
+Isoflurane concentrations were measured at three sites and each site was fit,
+independently, with its own two-compartment model (zero-order input over the
+uptake phase, first-order two-compartment disposition thereafter). The library
+therefore ships three model files, one per site, all pointing to this article:
+
+* `Hsu_2026_isoflurane_arterial` -- femoral arterial blood.
+* `Hsu_2026_isoflurane_mixedvenous` -- pulmonary-artery (mixed venous) blood.
+* `Hsu_2026_isoflurane_endtidal` -- end-tidal (alveolar) gas.
+
+```{r describe}
+for (nm in c(
+  "Hsu_2026_isoflurane_arterial",
+  "Hsu_2026_isoflurane_mixedvenous",
+  "Hsu_2026_isoflurane_endtidal"
+)) {
+  cat("##", nm, "\n")
+  cat(rxode2::rxode(readModelDb(nm))$description, "\n\n")
+}
+```
+
+* Citation: `r rxode2::rxode(readModelDb("Hsu_2026_isoflurane_arterial"))$reference`
+* Article: [Front Pharmacol 17:1858313](https://doi.org/10.3389/fphar.2026.1858313)
+
+# Population
+
+The model was developed in seven domestic 5-month-old male piglets weighing
+29.6 +/- 7.1 kg (mean +/- SD). Each animal was anaesthetised, tracheostomised
+and mechanically ventilated with 40% oxygen, under background total intravenous
+anaesthesia (propofol and fentanyl) with neuromuscular block (pancuronium).
+After stabilisation, a fixed 2% inspired isoflurane concentration (approximately
+one minimum alveolar concentration for piglets) was delivered for 2 h (uptake
+phase), then discontinued for a further 2 h (disposition phase). Femoral
+arterial and pulmonary-artery (mixed venous) blood were sampled at 1, 3, 5, 10,
+20, 30, 40, 50, 60, 80, 100 and 120 min during each phase; inspiratory and
+end-tidal concentrations were monitored continuously. Isoflurane was assayed by
+headspace gas chromatography with flame-ionisation detection; the blood/gas
+partition coefficient was 0.97 +/- 0.01 (source: Methods; Table 1).
+
+The same information is available programmatically via each model's
+`population` metadata, e.g.
+`readModelDb("Hsu_2026_isoflurane_arterial")()$population`.
+
+# Source trace
+
+Table 3 of the paper reports each site's fit as the disposition macro-constants
+Alpha and Beta (1/min), the back-transfer rate constant K21 (1/min) and the
+central volume V (dL). The packaged models use the equivalent clearance-style
+parameterisation (`cl`, `vc`, `q`, `vp`), obtained by the exact algebraic
+transform of those printed values:
+
+```
+kel = Alpha * Beta / K21        k12 = Alpha + Beta - K21 - kel
+vc  = V                         k21 = K21
+cl  = kel * vc                  q   = k12 * vc        vp = q / K21
+```
+
+The transform is lossless: the resulting micro-constants have characteristic
+roots exactly equal to the printed Alpha and Beta, and the total AUC `D/cl`
+reproduces the Table 3 AUC. The inhalational uptake is encoded as a zero-order
+infusion into `central` supplied by the event table over the 120-min uptake
+phase; the model file carries only the disposition parameters.
+
+| Parameter / equation | Source location |
+|----------------------|-----------------|
+| `Alpha`, `Beta`, `K21`, `V` (all three sites) | Table 3 |
+| `vc = V` | Table 3 row 'V (dl)' |
+| `cl = (Alpha*Beta/K21) * V` | derived from Table 3 |
+| `q  = (Alpha+Beta-K21-kel) * V` | derived from Table 3 |
+| `vp = q / K21` | derived from Table 3 |
+| zero-order input over 120 min; first-order 2-cmt disposition | Supplement S2; Results; Fig 3 |
+| no IIV / residual error (two-stage WinNonlin fit) | Methods 'Calculation of PK parameters' |
+
+```{r sourcetrace}
+# Table 3 (arterial, mixed-venous, end-tidal). A1, B1 and Cmax/AUC are the
+# published validation targets; Alpha/Beta/K21/V define the structure.
+sites <- tibble::tribble(
+  ~site,          ~model,                             ~A1,     ~B1,    ~Alpha, ~Beta,  ~K21,    ~V,
+  "Arterial",     "Hsu_2026_isoflurane_arterial",     -7.114,  -3.873, 1.24,   0.026,  0.0405,  0.0074,
+  "Mixed venous", "Hsu_2026_isoflurane_mixedvenous",  -5.302,  -4.093, 0.48,   0.020,  0.0340,  0.0239,
+  "End-tidal",    "Hsu_2026_isoflurane_endtidal",     -7.815,  -4.388, 1.39,   0.057,  0.0904,  0.0056
+) |>
+  dplyr::mutate(
+    kel = Alpha * Beta / K21,
+    k12 = Alpha + Beta - K21 - kel,
+    vc  = V,
+    cl  = kel * vc,
+    q   = k12 * vc,
+    vp  = q / K21,
+    # Published Table 3 validation targets:
+    Cmax_pub = c(10.75, 8.75, 12.17),
+    AUC_pub  = c(1319, 1125, 1464),
+    # Zero-order input amount reproducing the published plateau -(A1 + B1):
+    Css = -(A1 + B1),
+    D   = Css * cl * 120
+  )
+knitr::kable(
+  sites |> dplyr::select(site, Alpha, Beta, K21, V, cl, q, vp, D),
+  digits = 6,
+  caption = "Transform of Table 3 macro-constants to the packaged cl/vc/q/vp, and the derived zero-order input amount D."
+)
+
+# Cross-check: the cl implied by Table 3 equals exp(lcl) encoded in each model.
+for (i in seq_len(nrow(sites))) {
+  ui <- rxode2::rxode(readModelDb(sites$model[i]))
+  cl_model <- exp(ui$theta[["lcl"]])
+  stopifnot(isTRUE(all.equal(cl_model, sites$cl[i], tolerance = 1e-3)))
+}
+cat("Model-file cl values match the Table 3 transform for all three sites.\n")
+```
+
+# Simulation
+
+Each site is a deterministic typical-value model (no between-animal or residual
+variability was estimated), so one profile per site reproduces the paper's
+fitted curve. The uptake phase is a 120-min zero-order infusion of the derived
+amount `D` into `central`; concentrations are solved out to 600 min for a clean
+terminal phase.
+
+```{r simulate}
+simulate_site <- function(model, D, tmax = 600) {
+  mod <- readModelDb(model)
+  ev <- rxode2::et(amt = D, cmt = "central", dur = 120, time = 0) |>
+    rxode2::et(seq(0, tmax, by = 0.5))
+  rxode2::rxSolve(mod, ev) |>
+    as.data.frame() |>
+    dplyr::transmute(time, Cc)
+}
+
+sim <- dplyr::bind_rows(
+  lapply(seq_len(nrow(sites)), function(i) {
+    simulate_site(sites$model[i], sites$D[i]) |>
+      dplyr::mutate(site = sites$site[i])
+  })
+) |>
+  dplyr::mutate(site = factor(site, levels = sites$site))
+```
+
+# Replicate Figure 3
+
+The packaged models are the paper's fitted models, so simulating them
+reproduces the predicted (dotted) curves of Figure 3: a zero-order rise to a
+plateau over the 120-min uptake phase, then first-order two-compartment
+washout. Points mark the published Table 3 maximal concentration at the end of
+the uptake phase.
+
+```{r figure-3, fig.width = 6, fig.height = 5}
+cmax_pts <- sites |> dplyr::transmute(site = factor(site, levels = sites$site),
+                                      time = 120, Cc = Cmax_pub)
+
+ggplot(sim |> dplyr::filter(time <= 240), aes(time, Cc)) +
+  geom_line(aes(colour = site), linewidth = 0.8) +
+  geom_point(data = cmax_pts, aes(colour = site), shape = 1, size = 2.5) +
+  facet_wrap(~site, ncol = 1) +
+  labs(
+    x = "Time (min)", y = "Isoflurane concentration (mg/dL)",
+    colour = "Site",
+    title = "Figure 3 replicate: predicted isoflurane profiles",
+    caption = paste(
+      "Lines: packaged-model prediction. Open circles: Table 3 maximal",
+      "concentration. Replicates the predicted curves of Figure 3 of Hsu 2026."
+    )
+  ) +
+  theme(legend.position = "none")
+```
+
+# PKNCA validation
+
+NCA is run per site on the simulated profile and compared against the Table 3
+Cmax and total AUC. The model's terminal half-life is `log(2)/Beta`; note that
+Table 3's printed "Beta half-life" column is the mean of the seven per-animal
+terminal half-lives, which differs from `log(2)/mean(Beta)` by the usual
+mean-of-reciprocals gap and is therefore not the typical-value model's terminal
+half-life (see Assumptions and deviations).
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = as.integer(site)) |>
+  dplyr::select(id, time, Cc, site)
+
+# Guarantee a time = 0 row per site (Cc = 0 before the infusion starts).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, site) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, site, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, site, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | site + id,
+                             concu = "mg/dL", timeu = "min")
+
+dose_df <- sites |>
+  dplyr::transmute(id = as.integer(factor(site, levels = sites$site)),
+                   time = 0, amt = D, site)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | site + id, doseu = "mg")
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published Table 3
+
+```{r nca-compare}
+published <- sites |>
+  dplyr::transmute(
+    site,
+    cmax       = Cmax_pub,
+    aucinf.obs = AUC_pub,
+    half.life  = log(2) / Beta   # model-consistent terminal half-life
+  )
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published,
+  by            = "site",
+  units         = c(cmax = "mg/dL", aucinf.obs = "mg*min/dL", half.life = "min"),
+  tolerance_pct = 10
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published (Table 3) NCA. * differs from reference by >10%.",
+  align = c("l", "l", "r", "r")
+)
+```
+
+```{r nca-gate}
+# Deterministic model: the simulation reproduces the paper's own fitted
+# biexponential, so the hard gate below checks the encoding/solver against the
+# model-consistent targets, which are machine-independent and need no random
+# cohort:
+#   * Cmax at t = 120 min  =  biexponential(120) from Table 3's A1/B1/Alpha/Beta
+#   * total AUC(0-inf)     =  D / cl  (= Css * 120)
+#   * terminal half-life   =  log(2) / Beta
+# The reported Table 3 Cmax column is the mean of the seven per-animal maxima;
+# for the slow mixed-venous site that differs from the typical-curve Cmax by
+# ~3% (mean-of-nonlinear-maxima gap), so it is NOT the strict target here -- it
+# is shown in the comparison table above (unstarred within 10%).
+targets <- sites |>
+  dplyr::transmute(
+    site,
+    cmax_target = A1 * (exp(-Alpha * 120) - 1) + B1 * (exp(-Beta * 120) - 1),
+    auc_target  = D / cl,
+    thalf_target = log(2) / Beta
+  )
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(site, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(targets, by = "site")
+
+stopifnot(
+  all(abs(nca_wide$cmax       / nca_wide$cmax_target  - 1) < 0.01),
+  all(abs(nca_wide$aucinf.obs / nca_wide$auc_target   - 1) < 0.01),
+  all(abs(nca_wide$half.life  / nca_wide$thalf_target - 1) < 0.05)
+)
+cat("All three sites: simulated Cmax, AUC and terminal half-life match the",
+    "model-consistent targets derived from Table 3.\n")
+```
+
+# Assumptions and deviations
+
+- **Parameterisation.** The maintainers transformed Table 3's reported
+  macro-constants (Alpha, Beta, K21, V) into the equivalent `cl`/`vc`/`q`/`vp`
+  parameterisation used by the packaged models. The transform is exact (its
+  characteristic roots equal the printed Alpha and Beta), so the packaged
+  models reproduce the paper's fitted curves rather than approximating them.
+- **Zero-order input amount.** The paper modelled the inhalational uptake as a
+  zero-order input but did not tabulate the input amount directly. The
+  maintainers set the 120-min zero-order amount so that the uptake plateau
+  matches the published asymptote `-(A1 + B1)` of each site's biexponential
+  (Table 3); the resulting total AUC `D/cl` reproduces the Table 3 AUC to
+  within 0.3%. This amount is on the mg/dL gas-equivalent concentration scale of
+  the fit and is not the physical 7.5 mL of isoflurane fluid taken up over 2 h
+  (Results), which is a separate mass-balance quantity.
+- **Reported Cmax vs typical-curve Cmax.** Table 3's "Maximal concentration"
+  column is the mean of the seven per-animal fitted maxima. For the arterial
+  and end-tidal sites (fast terminal decay) this coincides with the
+  typical-parameter curve's value at the end of the uptake phase to within
+  0.5%; for the mixed-venous site (slowest terminal phase) the mean-of-maxima
+  (8.75 mg/dL) sits ~3% below the typical-curve value at 120 min
+  (9.0 mg/dL), the same mean-of-a-nonlinear-quantity gap that affects the
+  half-life below. The hard validation gate therefore checks the simulated
+  Cmax against the typical-curve target (the biexponential of Table 3's
+  A1/B1/Alpha/Beta evaluated at 120 min); the near-linear total AUC matches the
+  reported Table 3 AUC to within 0.3%.
+- **Terminal half-life.** The typical-value model's terminal half-life is
+  `log(2)/Beta` (12.2, 34.7 and 26.7 min for end-tidal, mixed venous and
+  arterial). Table 3's printed "Beta half-life" column (14.2, 45.3 and 29.2
+  min) is the mean of the seven per-animal terminal half-lives; because the
+  mean of reciprocals exceeds the reciprocal of the mean, this exceeds
+  `log(2)/mean(Beta)` and is not the typical-value model's half-life. The
+  comparison table above therefore validates the PKNCA terminal half-life
+  against `log(2)/Beta`, not against the printed half-life column.
+- **No variability.** The parameters are individual WinNonlin fits summarised
+  as mean (SD) across the seven piglets (a two-stage analysis); no
+  nonlinear-mixed-effects between-animal model and no residual-error model were
+  reported. The models are encoded deterministically (`addSd` fixed to 0), as
+  the paper reported them.
+- **Units.** Concentrations are the gas-equivalent vapor concentrations of
+  Table 3 (mg/dL); time is in minutes. The clinical percent-vapor version of
+  the fit (Supplement S4) has the same rate constants and differs only in the
+  concentration and volume scale.
+- **Scope.** The end-tidal model describes an alveolar-gas concentration, not a
+  blood/tissue matrix; its compartments are flagged `specimen = "not
+  applicable"`. As of December 2026 no correction notice for the article was
+  found.

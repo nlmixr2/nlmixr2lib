@@ -1,0 +1,21 @@
+names:
+- fres
+type: paper-named-param
+role: Fraction of a two-population tumor or biomarker pool that is drug-resistant
+  at baseline (`t = 0`), bounded in `(0, 1)`; the drug-sensitive complement is `1
+  - fres`. Inside `model()` the bare name is `fres`; in `ini()`, the logit-transformed
+  `logitfres` form is used when the source specifies a logit-normal distribution (`fres_i
+  = 1 / (1 + exp(-(logitfres + cov_shift + etalogitfres)))`).
+source_aliases:
+- alias: p
+  note: '`p`, `fr` -- Otani 2024 paper notation (`p`, Table 2) and Monolix parameter
+    name (`fr`, `fr_pop`, `omega_fr`, `corr_kgr_fr`). Do NOT map `fr` to the Bergstrand-Karlsson
+    MAT transit fraction `fr`.'
+  from: bullet
+example_models: Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R
+notes: Parallel to `fsen` / `lfsen` (drug-sensitive fraction) and distinct from `rp`
+  (negative-log resistant fraction `R = exp(-rp)` in `Zou_2020_leuprorelin.R`, which
+  computes `fres <- exp(-rp)` locally) and `fr` (fraction of mean absorption time
+  in a transit-delay chain).
+gloss: canonical initial drug-resistant cell fraction
+section: Paper-named mechanistic parameters

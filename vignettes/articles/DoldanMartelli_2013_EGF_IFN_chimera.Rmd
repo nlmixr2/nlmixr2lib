@@ -148,7 +148,7 @@ verifies the initial conditions `egfr(0) <- R1_0`, `ifnr(0) <- R2_0` and
 `c_egf(0) = c_ifn(0) = c_full(0) = 0` match the paper's text after Eq. 15.
 
 ```{r no-ligand}
-mod_off <- suppressMessages(rxode2::ini(mod_typ, L = 0))
+mod_off <- suppressMessages(rxode2::ini(mod_typ, l = 0))
 ev <- et(amt = 0, time = 0) |> et(seq(0, 480, by = 30))  # 8 hours
 s_off <- rxSolve(mod_off, ev)
 stopifnot(all.equal(range(s_off$egfr), c(5640, 5640)))
@@ -231,8 +231,8 @@ run_scenario <- function(label, k2on_v, k2off_v, R1_v, R2_v) {
   m <- suppressMessages(
     rxode2::ini(mod_typ, k2on = k2on_v) |>
       rxode2::ini(k2off = k2off_v) |>
-      rxode2::ini(R1_0 = R1_v) |>
-      rxode2::ini(R2_0 = R2_v)
+      rxode2::ini(r1_0 = R1_v) |>
+      rxode2::ini(r2_0 = R2_v)
   )
   s <- rxSolve(m, ev_fine)
   data.frame(
@@ -295,8 +295,8 @@ sweep <- bind_rows(lapply(names(variants), function(v) {
     m <- suppressMessages(
       rxode2::ini(mod_typ, k2on = pars$k2on) |>
         rxode2::ini(k2off = pars$k2off) |>
-        rxode2::ini(R1_0 = R1) |>
-        rxode2::ini(R2_0 = R2)
+        rxode2::ini(r1_0 = R1) |>
+        rxode2::ini(r2_0 = R2)
     )
     s <- rxSolve(m, ev_fine)
     data.frame(variant = v, R1 = R1, R2 = R2, max_ifn = max(s$ifn_active))

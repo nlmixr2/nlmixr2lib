@@ -1,0 +1,21 @@
+names:
+- CONMED_PARA
+type: binary
+scope: general
+units: (binary)
+description: 1 = on concomitant paracetamol (acetaminophen) at the observation, 0
+  = not.
+reference_category: 0 (no concomitant paracetamol).
+source_aliases:
+- alias: PCM
+  note: '`PCM` -- used in `Plan_2012_pain.R` (DDMORE Foundation Model Repository entry
+    DDMODEL00000194).'
+  from: bullet
+example_models: Plan_2012_pain.R
+notes: Distinct from `CONMED_NSAID` -- paracetamol is not classed as an NSAID (no
+  anti-inflammatory mechanism, distinct AE profile). Time-varying use is permitted;
+  the daily Likert measurements in Plan 2012 carry PCM as a per-observation flag.
+  Follows the `CONMED_*` concomitant-medication pattern established for IBD models
+  (AZA / MP / MTX / AMINO) and `CONMED_NSAID` (Li 2019).
+gloss: canonical for concomitant paracetamol (acetaminophen) use
+section: Concomitant / prior medication

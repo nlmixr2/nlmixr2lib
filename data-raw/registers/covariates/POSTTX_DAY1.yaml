@@ -1,0 +1,28 @@
+names:
+- POSTTX_DAY1
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator for the first 24 hours post-transplant. 1 = the observation
+  falls within the first 24 hours (day 1) post-transplant; 0 = otherwise. Time-varying
+  per subject.
+reference_category: 0 (any observation outside the first 24 hours post-transplant).
+example_models: Storset_2014_tacrolimus.R
+notes: Distinct from the continuous `POD` (post-operative day) canonical above --
+  `POSTTX_DAY1` is a derived binary indicator (operationally `POSTTX_DAY1 = as.integer(POD
+  < 1)` when both columns are present in the dataset). The two coexist in the same
+  model when the source paper uses POD-based continuous effects on some parameters
+  and a separate binary day-1 effect on others (Storset 2014 retains the binary day-1
+  factor explicitly because the day-1 oral bioavailability is ~2.68-fold higher than
+  the rest of the post-transplant period and is not well captured by a continuous
+  POD effect). Storset 2014 Discussion attributes the day-1 oral-bioavailability spike
+  to candidate mechanisms including methylprednisolone-bolus inhibition of intestinal
+  CYP3A / P-glycoprotein, surgery-related inflammation, anaesthesia / opioid effects
+  on gut motility, and reduced food intake -- but no single mechanism was identifiable
+  in the data. The 2.68-fold factor was retained because it produced a 209-point OFV
+  decrease and was crucial for predicting concentrations measured on the first post-transplant
+  day. In Storset 2014 the day-1 effect carries its own subject-level eta (BSV 57%
+  CV on the day-1 factor); only subjects with day-1 observations contribute to that
+  eta.
+gloss: canonical for first-24-hours-post-transplant indicator
+section: Surgical history / disease state

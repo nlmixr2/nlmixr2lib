@@ -1,0 +1,340 @@
+---
+title: "Valine-niclosamide prodrugs (Hoelzen 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Valine-niclosamide prodrugs (Hoelzen 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Hoelzen et al. (2025) developed three independent combined prodrug-parent
+population PK models in NONMEM 7.5.0 (FOCE-I) for a set of valine-conjugated
+niclosamide analogs explored as oral therapeutics for androgen-receptor
+splice-variant-positive hepatocellular carcinoma. Each model jointly describes
+the administered **valine conjugate** (prodrug) and the **cleaved active
+parent** that it forms in vivo:
+
+| nlmixr2lib model | Prodrug (administered) | Parent (active) | Source |
+|---|---|---|---|
+| `Hoelzen_2025_valineniclosamide` | valine-niclosamide | niclosamide | Figure S9 |
+| `Hoelzen_2025_valinecompound7` | valine-compound #7 | compound #7 | Figure S10 |
+| `Hoelzen_2025_valinecompound11` | valine-compound #11 | compound #11 | Figure S11 |
+
+* Citation: `r rxode2::rxode(readModelDb("Hoelzen_2025_valineniclosamide"))$reference`
+* Article: <https://doi.org/10.3390/cancers17152535> (open access; PMC12346198)
+* Supplement (Figures S8-S11, Theta tables and conversion equations): <https://www.mdpi.com/article/10.3390/cancers17152535/s1>
+
+Each analyte is a linear two-compartment model with first-order oral
+absorption. The administered valine conjugate occupies the unsuffixed canonical
+compartments (`depot`, `central`, `peripheral1`, output `Cc`); the parent drug
+occupies the metabolite-suffixed compartments (`central_niclosamide`,
+`central_niclosamide_cmp7`, `central_niclosamide_cmp11`, with outputs
+`Cc_niclosamide`, etc.). A fraction `Fm` of the prodrug's central clearance is
+routed into the parent central compartment as the metabolite-formation flux
+(Kmet = Fm x Kel); the remaining fraction `1 - Fm` is eliminated. Both analytes
+can also be dosed directly (the parent-only cohort), so all three models carry
+a parent depot and both IV (central) and oral (depot) dosing routes for each
+analyte.
+
+Amounts are molar (umol), so the prodrug-to-parent conversion is 1:1 and the
+conversion fluxes are reported in umol/h, matching the paper's own units.
+
+# Population
+
+```{r population}
+pop_meta <- rxode2::rxode(readModelDb("Hoelzen_2025_valineniclosamide"))$population
+str(pop_meta, max.level = 1)
+```
+
+The PK data come from single-dose IV and oral studies in male C57BL/6 mice
+(body weight ~30 g; in-life study and LC/MS bioanalysis at Charles River
+Laboratories). A total of 36 mice contributed data across the three
+prodrug-parent pairs. For each pair, the valine conjugate was dosed at a molar
+equivalent of its parent's 2 mg/kg IV / 40 mg/kg oral doses. The models are
+typical-value (no inter-individual variability or residual error is reported;
+see *Assumptions and deviations*), so a single typical animal represents each
+dosing scenario.
+
+# Source trace
+
+Every structural parameter comes from the Theta table in panel B of the
+corresponding supplemental figure. Parameters marked *fixed* carried no
+relative standard error in the figure (grey-highlighted rows); the rest were
+estimated.
+
+| Parameter | Role | valine-niclosamide (Fig S9B) | valine-compound #7 (Fig S10B) | valine-compound #11 (Fig S11B) |
+|---|---|---|---|---|
+| CL | prodrug clearance (L/h) | 0.0503 | 0.0358 | 0.00632 |
+| V2 | prodrug central volume (L) | 0.0176 | 0.00678 | 0.000195 |
+| V3 | prodrug peripheral volume (L) | 0.00597 *(fix)* | 0.0523 | 0.00597 *(fix)* |
+| Q1 | prodrug Q (L/h) | 0.00468 *(fix)* | 0.0233 *(fix)* | 0.00705 *(fix)* |
+| Ka1 | prodrug absorption (1/h) | 0.316 | 0.182 | 0.19 |
+| B1 | prodrug oral F | 0.806 *(fix)* | 0.817 | 0.00645 *(fix)* |
+| Fm | fraction converted | 0.226 | 0.25 | 0.393 |
+| CLp | parent clearance (L/h) | 0.3 | 0.166 | 0.119 |
+| V4 | parent central volume (L) | 0.0158 | 0.0139 | 0.0172 |
+| V5 | parent peripheral volume (L) | 0.00514 *(fix)* | 0.121 | 0.0165 *(fix)* |
+| Q2 | parent Q (L/h) | 0.00274 *(fix)* | 0.026 *(fix)* | 0.0128 *(fix)* |
+| Ka2 | parent absorption (1/h) | 1.71 | 0.679 | 1.52 |
+| B2 | parent oral F | 0.166 *(fix)* | 0.446 | 0.245 *(fix)* |
+
+Residual error is a proportional model (Section 2.12) whose magnitude is not
+reported; it is carried as `fixed(0)` in every model.
+
+# Derived conversion kinetics (replicates Figure 7B and Tables S9C-S11C)
+
+The paper derives, for each prodrug, the elimination rate constant
+Kel = CL / V2, the metabolite-formation rate constant Kmet = Fm x Kel, and the
+conversion half-life ln(2) / Kmet. These follow deterministically from the
+packaged parameters, so this is an exact arithmetic check against the published
+values.
+
+```{r derived}
+derived <- function(model) {
+  m <- rxode2::rxode(readModelDb(model))
+  th <- m$theta
+  cl <- exp(th[["lcl"]]); vc <- exp(th[["lvc"]]); fm <- th[["fm"]]
+  kel <- cl / vc
+  kmet <- fm * kel
+  data.frame(
+    model = model,
+    Fm = round(fm, 3),
+    Kel = round(kel, 2),
+    Kmet = round(kmet, 3),
+    t_half_conv_h = round(log(2) / kmet, 3)
+  )
+}
+der <- do.call(rbind, lapply(
+  c("Hoelzen_2025_valineniclosamide",
+    "Hoelzen_2025_valinecompound7",
+    "Hoelzen_2025_valinecompound11"),
+  derived
+))
+der
+
+# Published Figure 7B / Table C values
+published <- data.frame(
+  model = der$model,
+  Fm_pub = c(0.226, 0.25, 0.393),
+  Kel_pub = c(2.84, 5.28, 32.4),
+  Kmet_pub = c(0.641, 1.32, 12.7)
+)
+# Val-compound #11: the paper's derived Table S11C rounds CL to 0.006 L/h, giving
+# Kel 30.11 and Kmet 11.9; the Theta table's unrounded 0.00632 / 0.000195 gives
+# Kel 32.4 and Kmet 12.7. We check against the unrounded Theta-table arithmetic.
+stopifnot(
+  all(abs(der$Fm - published$Fm_pub) < 0.001),
+  all(abs(der$Kel - published$Kel_pub) / published$Kel_pub < 0.02),
+  all(abs(der$Kmet - published$Kmet_pub) / published$Kmet_pub < 0.02)
+)
+```
+
+The fractions converted (23%, 25%, 39%) and the formation rate constants match
+the text and Figure 7B exactly.
+
+# Concentration-time profiles
+
+We simulate the typical animal for each prodrug-parent pair under (a) a single
+oral dose of the valine conjugate, which produces both the prodrug and the
+parent via in vivo conversion (replicates Figure S7), and (b) a single oral
+dose of the parent drug alone (replicates Figure S5). Mouse body weight is
+30 g; doses are the molar equivalents of 40 mg/kg of the parent.
+
+```{r sim-setup}
+# Approximate molecular weights (g/mol) for mg/kg -> umol conversion
+mw <- c(niclosamide = 327.12, cmp7 = 350.10, cmp11 = 315.68)
+bw_kg <- 0.030
+oral_mgkg <- 40
+
+oral_umol <- function(mw_val) oral_mgkg * bw_kg / mw_val * 1e3
+
+model_info <- tibble::tribble(
+  ~model,                             ~parent_out,               ~parent_cmt,                  ~parent_depot,              ~mw,
+  "Hoelzen_2025_valineniclosamide",   "Cc_niclosamide",          "central_niclosamide",        "depot_niclosamide",        mw[["niclosamide"]],
+  "Hoelzen_2025_valinecompound7",     "Cc_niclosamide_cmp7",     "central_niclosamide_cmp7",   "depot_niclosamide_cmp7",   mw[["cmp7"]],
+  "Hoelzen_2025_valinecompound11",    "Cc_niclosamide_cmp11",    "central_niclosamide_cmp11",  "depot_niclosamide_cmp11",  mw[["cmp11"]]
+)
+
+obs_grid <- seq(0, 24, by = 0.05)
+
+solve_scenario <- function(model, dose_umol, dose_cmt, parent_out) {
+  mod <- rxode2::zeroRe(rxode2::rxode(readModelDb(model)))
+  dose <- data.frame(id = 1L, time = 0, evid = 1L, amt = dose_umol,
+                     cmt = dose_cmt, dvid = NA_integer_)
+  obs <- data.frame(id = 1L, time = obs_grid, evid = 0L, amt = 0,
+                    cmt = "central", dvid = 1L)
+  # rxSolve returns one row per observation record (the obs_grid) and no evid
+  # column, so take all returned rows.
+  s <- rxode2::rxSolve(mod, rbind(dose, obs), returnType = "data.frame")
+  s[, c("time", "Cc", parent_out)]
+}
+```
+
+```{r sim-oral-prodrug, fig.cap = "Prodrug (solid) and parent formed via conversion (dashed) after a single oral dose of the valine conjugate. Replicates Figure S7."}
+oral_prodrug <- lapply(seq_len(nrow(model_info)), function(i) {
+  mi <- model_info[i, ]
+  s <- solve_scenario(mi$model, oral_umol(mi$mw), "depot", mi$parent_out)
+  data.frame(model = mi$model, time = s$time,
+             prodrug = s$Cc, parent = s[[mi$parent_out]])
+})
+oral_prodrug <- do.call(rbind, oral_prodrug)
+
+ggplot(oral_prodrug, aes(time)) +
+  geom_line(aes(y = prodrug, colour = "prodrug")) +
+  geom_line(aes(y = parent, colour = "parent"), linetype = 2) +
+  facet_wrap(~model, scales = "free_y") +
+  labs(x = "Time (h)", y = "Concentration (umol/L)", colour = NULL) +
+  theme_bw() + theme(legend.position = "top")
+```
+
+```{r sim-oral-parent, fig.cap = "Parent concentration after a single oral dose of the parent drug alone. Replicates Figure S5."}
+oral_parent <- lapply(seq_len(nrow(model_info)), function(i) {
+  mi <- model_info[i, ]
+  s <- solve_scenario(mi$model, oral_umol(mi$mw), mi$parent_depot, mi$parent_out)
+  data.frame(model = mi$model, time = s$time, parent = s[[mi$parent_out]])
+})
+oral_parent <- do.call(rbind, oral_parent)
+
+ggplot(oral_parent, aes(time, parent)) +
+  geom_line() +
+  facet_wrap(~model, scales = "free_y") +
+  labs(x = "Time (h)", y = "Parent concentration (umol/L)") +
+  theme_bw()
+```
+
+# NCA validation (PKNCA)
+
+The paper's central oral-PK finding (Table S1) is that the niclosamide analogs
+compounds #7 and #11 achieve substantially higher oral exposure than
+niclosamide itself: after a single 40 mg/kg oral dose of each parent drug, the
+measured parent `AUC_all` was 12.97 and 7.98 h*umol/L for compounds #7 and #11
+versus 3.25 h*umol/L for niclosamide. We run non-compartmental analysis on the
+packaged models' simulated parent profiles after an oral dose of each parent and
+check that the same ordering holds -- niclosamide has the lowest oral parent
+exposure of the three.
+
+```{r pknca}
+nca_one <- function(df, dose_umol) {
+  conc <- df |>
+    dplyr::transmute(id = 1L, time = time, conc = parent) |>
+    dplyr::filter(!is.na(conc))
+  # defensive time-zero record
+  if (!any(conc$time == 0)) {
+    conc <- dplyr::bind_rows(data.frame(id = 1L, time = 0, conc = 0), conc)
+  }
+  dose <- data.frame(id = 1L, time = 0, dose = dose_umol)
+  o_conc <- PKNCA::PKNCAconc(conc, conc ~ time | id)
+  o_dose <- PKNCA::PKNCAdose(dose, dose ~ time | id)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose))
+  as.data.frame(res$result)
+}
+
+nca_parent_oral <- function(model, parent_out, parent_depot, mw_val) {
+  dose_umol <- oral_umol(mw_val)
+  s <- solve_scenario(model, dose_umol, parent_depot, parent_out)
+  df <- data.frame(time = s$time, parent = s[[parent_out]])
+  r <- nca_one(df, dose_umol)
+  data.frame(
+    model = model,
+    auc_model = r$PPORRES[r$PPTESTCD == "auclast"][1],
+    cmax_model = r$PPORRES[r$PPTESTCD == "cmax"][1]
+  )
+}
+
+summ <- do.call(rbind, lapply(seq_len(nrow(model_info)), function(i) {
+  mi <- model_info[i, ]
+  nca_parent_oral(mi$model, mi$parent_out, mi$parent_depot, mi$mw)
+}))
+# Published Table S1 oral (40 mg/kg PO, parent dosed) AUC_all and Cmax.
+summ$auc_tableS1 <- c(3.25, 12.97, 7.98)
+summ$cmax_tableS1 <- c(1.65, 5.79, 6.08)
+summ |>
+  dplyr::transmute(
+    Model = model,
+    "AUClast model" = auc_model,
+    "AUCall Table S1" = auc_tableS1,
+    "Cmax model" = cmax_model,
+    "Cmax Table S1" = cmax_tableS1
+  ) |>
+  knitr::kable(digits = 2)
+
+# The paper's finding: niclosamide has the lowest oral parent exposure of the
+# three analogs. This ordering is a deterministic property of each parent's
+# fitted oral bioavailability and clearance, so a strict ordering check is
+# appropriate (it does not depend on which subjects sampled the tails).
+nic_auc <- summ$auc_model[summ$model == "Hoelzen_2025_valineniclosamide"]
+stopifnot(
+  nic_auc == min(summ$auc_model),
+  nic_auc < summ$auc_model[summ$model == "Hoelzen_2025_valinecompound7"],
+  nic_auc < summ$auc_model[summ$model == "Hoelzen_2025_valinecompound11"]
+)
+```
+
+The packaged models reproduce the published ordering (niclosamide lowest,
+compound #7 highest) and fall within about 40% of the Table S1 non-compartmental
+`AUC_all` values -- close for a typical-value model whose parent clearance and
+central volume carried 30-48% relative standard error. When the parent is
+instead formed in vivo from an oral dose of the valine prodrug, the simulated
+parent Cmax is sub-umol/L for every analog (about 0.50, 0.40 and 0.01 umol/L for
+niclosamide, compound #7 and compound #11), the same order of magnitude as the
+measured niclosamide-from-prodrug Cmax of 0.87 umol/L (Table S2) and reflecting
+the slow conversion the combined model carries through `Kmet`.
+
+# Assumptions and deviations
+
+* **No IIV, no residual error.** Section 2.12 states that inter-individual
+  variability was log-normal and residual variability was proportional, but the
+  supplement reports only the Theta point estimates (panel B of Figures
+  S9-S11) with relative standard errors, not the omega or sigma magnitudes.
+  Per the nlmixr2lib convention for unreported variability, every residual SD is
+  carried as `fixed(0)` and no inter-individual random effects are included. The
+  models therefore produce typical-value predictions.
+* **Fixed parameters.** Parameters whose Theta-table row carried no relative
+  standard error (grey-highlighted) are encoded with `fixed()`: for
+  valine-niclosamide and valine-compound #11 these are V3, Q1, V5, Q2, B1, B2;
+  for valine-compound #7 only Q1 and Q2.
+* **Molar amounts and 1:1 conversion.** The paper reports the amount of
+  metabolite formed in umol and designs the IV/oral doses as molar equivalents,
+  so the models work in molar amounts and the prodrug-to-parent flux is 1:1
+  (no molecular-weight correction). The fitted `Fm` is the apparent molar
+  fraction converted.
+* **Derived-table rounding for valine-compound #11.** The supplement's derived
+  Table S11C computes Kel and Kmet from a CL rounded to 0.006 L/h (giving
+  Kel 30.11, Kmet 11.9). The packaged model uses the unrounded Theta-table
+  values (CL 0.00632, V2 0.000195), giving Kel 32.4 and Kmet 12.7; the check
+  above is against that unrounded arithmetic. The fitted central volume of the
+  valine-compound #11 prodrug (0.000195 L) is very small, producing very fast
+  prodrug kinetics; it is reproduced as published.
+* **Oral exposure is validated by ordering, not by absolute prodrug-route
+  exposure.** The combined models are linear, so the typical-value parent
+  exposure after an oral prodrug dose is proportional to `B1 * Fm` (prodrug oral
+  bioavailability times fraction converted), which for niclosamide
+  (0.806 * 0.226 = 0.18) is close to the parent's own oral bioavailability
+  `B2` (0.166). The combined model therefore predicts similar parent exposure by
+  either route, whereas the single-arm non-compartmental analyses (Table S1
+  direct vs Table S2 from-prodrug) found the prodrug route delivered less -- the
+  formation-rate-limited parent profile has a long terminal phase that `AUC_all`
+  truncates, and the combined model reconciles the IV and oral arms jointly
+  rather than fitting each arm's NCA. The vignette therefore checks the robust,
+  model-guaranteed ordering (niclosamide has the lowest oral parent exposure of
+  the three analogs, matching Table S1) rather than the absolute prodrug-route
+  `AUC_all`.
+* **Molecular weights** used for the mg/kg -> umol dose conversion in the
+  concentration-time and NCA sections are computed from the published chemical
+  structures (niclosamide 327.12; compound #7 350.10; compound #11 315.68 g/mol)
+  and affect only the illustrative simulation doses, not the model parameters.
+* **Parameter provenance.** All structural parameters were read from the
+  Theta tables embedded as images in panel B of Figures S9-S11; these numeric
+  tables are not present in the article's machine-readable text.

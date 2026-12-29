@@ -1,0 +1,28 @@
+names:
+- FORM_PACLITAXEL_SOLUTION
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the animal belongs to the arm treated with paclitaxel (PTX) as a
+  plain IV solution; 0 = another arm. Per-subject, time-fixed. One of three mutually
+  exclusive arm indicators with `FORM_PACLITAXEL_NANOPARTICLE` and `FORM_PACLITAXEL_MESENCHYMAL_STEM_CELL`;
+  all three = 0 is the no-treatment control arm.
+reference_category: 0 (another arm; the no-treatment control when all three `FORM_PACLITAXEL_*`
+  indicators are 0).
+source_aliases:
+- alias: TYPE
+  note: '`TYPE` == 2 -- Cheng 2021 PK-PD control stream (`TYPE` 1 = no treatment,
+    2 = PTX solution, 3 = PTX-PLGA NPs, 4 = nano-MSCs).'
+  from: header
+- alias: TYPE
+  note: '`TYPE` == 2 -- Cheng 2021 PK-PD control stream (`TYPE` 1 = no treatment,
+    2 = PTX solution, 3 = PTX-PLGA NPs, 4 = nano-MSCs).'
+  from: header
+example_models: Cheng_2021_paclitaxel_nanoMSC_tgi_mouse.R
+notes: 'Auto-approved member of the `FORM_<drug>_<formulation>` canonical family.
+  It marks the ARM, not the dose record: in the founding model the arm-specific growth
+  rate and baseline are separate estimates per arm, so the indicator stays 1 between
+  doses and before the first dose. The PTX doses themselves go to the free-drug `central`
+  compartment.'
+gloss: canonical for the paclitaxel-solution treatment-arm indicator
+section: Formulation / assay / study

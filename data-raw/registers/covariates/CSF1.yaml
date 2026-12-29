@@ -1,0 +1,24 @@
+names:
+- CSF1
+type: continuous
+scope: specific
+units: pg/mL
+description: 'Plasma colony-stimulating factor 1 (CSF-1, also known as macrophage
+  colony-stimulating factor, M-CSF) concentration (baseline or time-varying). The
+  hematopoietic cytokine that signals through CSF-1R to drive monocyte / macrophage
+  differentiation and survival; used as both a target-engagement biomarker (anti-CSF-1R
+  mAbs increase circulating free CSF-1) and a baseline covariate on PK / PD parameters
+  in CSF-1R-pathway PopPK/PD models. Units: equivalent to ng/L; the two labels are
+  numerically equivalent. Document per-model via `covariateData[[CSF1]]$units`.'
+example_models: Yang_2024_axatilimab.R
+notes: 'Reference: used with power scaling `(CSF1 / ref)^exponent`. Reference values
+  observed: 549 pg/mL (Yang 2024 axatilimab; pooled-cohort median). Specific scope
+  because the column is meaningful only for CSF-1R-pathway-targeting drugs (axatilimab
+  and future anti-CSF-1R molecules). Distinct from any CSF-1 model state representing
+  time-course dynamics -- covariate column is the pre-dose laboratory observation,
+  typically measured by an ELISA assay (Yang 2024 used the R&D Systems Quantikine
+  ELISA). Per-model `covariateData[[CSF1]]$notes` should document the assay used and
+  any LOQ-related imputation for samples below the assay''s limit of detection.'
+gloss: canonical for colony-stimulating factor 1 / macrophage-colony-stimulating factor
+  concentration
+section: Inflammation markers

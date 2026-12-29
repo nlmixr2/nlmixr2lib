@@ -1,0 +1,19 @@
+names:
+- brain_csf_sas_spinal
+role: Spinal subarachnoid-space CSF in models that resolve the cranial and spinal
+  subarachnoid compartments separately. Receives CSF flow from the ventricular system,
+  shuttles CSF with the cranial subarachnoid space, and drains to blood through the
+  arachnoid villi and the spinal nerve sheaths. Typically has no barrier with brain
+  tissue, so in permeability-limited CNS models it carries only flow terms.
+source_aliases:
+- alias: Cscsf
+  note: '`Cscsf`, `scsf`, `spinal subarachnoid CSF`.'
+  from: header
+- alias: scsf
+  note: '`Cscsf`, `scsf`, `spinal subarachnoid CSF`.'
+  from: header
+example_models: Wickramasinghe_2025_abemaciclib_cns_pbpk.R
+notes: Paired with `brain_csf_sas_cranial`; see that entry for why the combined `brain_csf_sas`
+  is not reused.
+gloss: canonical spinal subarachnoid CSF compartment
+section: PBPK permeability-limited tissue subcompartment suffixes (Gaohua 2023)

@@ -1,0 +1,35 @@
+names:
+- rr_md
+- lrr_md
+- logitrr_md
+type: paper-named-param
+role: Fraction (0-1) of the interstitial-fluid concentration recovered in the microdialysate,
+  `Cmd <- rr_md * Cisf`; also determines the retrodialysis loss, `C_RD / C_RP = 1
+  - rr_md`, so that one parameter links the microdialysis and retrodialysis observations.
+  `lrr_md` is its log, used when the source reports an exponential typical value with
+  log-normal variability (`etalrr_md`); `logitrr_md` is its logit, used when the variability
+  is logit-normal so that the recovery stays inside (0, 1) (`etalogitrr_md`, `etaiov_logitrr_md`,
+  and a per-sample intracatheter effect `etaiov_logitrr_md_sample ~ var | MD_SAMPLE`);
+  a cohort- or tissue-specific typical value takes a qualifier suffix (`lrr_md_obese`,
+  `lrr_md_adipose`, `lrr_md_muscle`), and a per-catheter random effect is declared
+  with the `MD_CATHETER` nesting column (`etaiov_lrr_md ~ var | MD_CATHETER`).
+source_aliases:
+- alias: RR
+  note: '`RR` -- Bindellini 2025 Table 2 and Figure 1 (RRnonobese, RRobese).'
+  from: bullet
+- alias: RRadi
+  note: '`RRadi`, `RRmus` -- Busse 2021 Supplementary Table AII and Figure 2 (adipose-tissue
+    and muscle catheters).'
+  from: bullet
+example_models:
+- Bindellini_2025_cefazolin.R
+- Busse_2022_meropenem.R
+- Busse_2021_levofloxacin_integral.R
+- Busse_2021_piperacillin.R
+notes: 'Ratified by the maintainers 2026-11-06 (PMC11947583). A probe property, not
+  a drug property: it depends on the catheter, the membrane, the flow rate and the
+  tissue, so a model that observes recovery-corrected tissue concentrations (most
+  microdialysis models in this library) does not carry it. The `_md` suffix keeps
+  it clear of other recovery or response-rate meanings of `rr`.'
+gloss: canonical microdialysis-probe relative recovery
+section: Nested (multi-level) random effects

@@ -1,0 +1,38 @@
+names:
+- lktr
+- lktr_slow
+- lktr_fast
+type: paper-named-param
+role: Log-transformed first-order rate constant of a transit or effect-delay cascade
+  (1/time). Inside `model()` the bare names are `ktr`, `ktr_slow`, `ktr_fast`. For
+  a chain of `n` stages the mean transit time is `n / ktr`. `lktr` is the single-chain
+  form; `lktr_slow` / `lktr_fast` are the qualified forms used when a model carries
+  two parallel cascades of different speed, and they pair one-to-one with the `effect_slow<n>`
+  / `effect_fast<n>` compartment families.
+source_aliases:
+- alias: lKTR
+  note: '`lKTR`, `lktr1`, `lktr2` -- equivalent paper notation; `Ktr1` / `Ktr2` in
+    Dings 2026 Table A1 map to `lktr_slow` / `lktr_fast` respectively (the paper numbers
+    them by equation order, not by speed, so translate by the reported transit time
+    rather than by the digit).'
+  from: bullet
+- alias: ktransit
+  note: '`ktransit`, `K13` / `K34` -- Bertin 2026 Table 2 / Sect. 3.2 notation and
+    the corresponding control-stream micro-constants, for a metabolite-formation delay
+    chain rather than an absorption chain.'
+  from: bullet
+example_models:
+- Dings_2026_cafedrine_theodrenaline_ephedrine.R
+- Bertin_2026_levosimendan.R
+- Lee_2020_leuprolide_lucrin_rat.R
+- Chen_2023_posaconazole.R
+notes: '`lktr` documented and the `_slow` / `_fast` qualified pair registered 2026-09-01
+  alongside the Dings 2026 extraction. Prefer the qualified names over numeric suffixes
+  whenever the two chains differ in *role* (onset vs persistence), because a paper''s
+  numbering of its chains carries no guarantee of speed ordering -- in the founding
+  paper `Ktr1` is the slower constant. The mean-transit-time relation is `n / ktr`,
+  **not** `(n + 1) / ktr`; the latter applies only to rxode2''s `transit()` closed
+  form, where the dosing depot counts as a stage. Pairs with `lmtt` when a source
+  parameterises by mean transit time instead.'
+gloss: canonical log-transformed first-order transit / effect-delay rate constant
+section: Paper-named mechanistic parameters

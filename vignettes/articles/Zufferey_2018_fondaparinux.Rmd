@@ -70,7 +70,7 @@ below collects them in one place.
 | `etalcl` (CV% = 34 on CL)                   | 0.10939   | Page 5: "log normal between subject variability of 34 (CV%)"                     |
 | `base_haz1` (theta1, 1/h)                   | 0.00122   | Table 3, Full hazard model row theta1; bootstrap 95% CI 2e-5 to 2.4e-3           |
 | `base_haz2` (theta2, 1/h)                   | 0.0122    | Table 3, Full hazard model row theta2; bootstrap 95% CI 0.0086-0.0158            |
-| `t_lag` (theta3, h)                         | 17.6      | Table 3, Full hazard model row theta3; bootstrap 95% CI 9.23-25.9                |
+| `tlag_haz` (theta3, h)                         | 17.6      | Table 3, Full hazard model row theta3; bootstrap 95% CI 9.23-25.9                |
 | `e_sexf_bleed` (beta1, sex effect)          | 1.62      | Table 3, beta1 * SEX; HR for males = exp(1.62) = 5.05                            |
 | `e_auc_bleed` (beta2, AUC effect)           | 0.975     | Table 3, beta2 * AUCinf/8.5                                                      |
 | `e_lbm_bleed` (beta3, LBM effect)           | -1.93     | Table 3, beta3 * LBW/44; LBM increase reduces hazard                             |
@@ -168,8 +168,8 @@ and 44 kg, so phi = 0 and h0 is what is plotted).
 t_hours <- seq(0, 24 * 22, by = 1)
 theta1 <- 0.00122
 theta2 <- 0.0122
-t_lag  <- 17.6
-u <- pmax(0, t_hours - t_lag)
+tlag_haz  <- 17.6
+u <- pmax(0, t_hours - tlag_haz)
 h0 <- theta1 * theta2 * u * exp(-theta2 * u)
 
 tibble(time_days = t_hours / 24, h0 = h0) |>

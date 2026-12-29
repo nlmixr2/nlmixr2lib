@@ -1,0 +1,548 @@
+---
+title: "Faricimab ocular VEGF-A and Ang-2 suppression (Diack 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Faricimab ocular VEGF-A and Ang-2 suppression (Diack 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta, include = FALSE}
+ui_vegfa <- rxode2::rxode(readModelDb("Diack_2024_faricimab_vegfa"))
+ui_ang2 <- rxode2::rxode(readModelDb("Diack_2024_faricimab_ang2"))
+```
+
+* Citation: `r ui_vegfa$reference`
+* Article: [Transl Vis Sci Technol. 2024;13(11):13](https://doi.org/10.1167/tvst.13.11.13) ([PMC11562974](https://pmc.ncbi.nlm.nih.gov/articles/PMC11562974/))
+
+Diack et al. related the free (drug-unbound) concentrations of vascular
+endothelial growth factor-A (VEGF-A) and angiopoietin-2 (Ang-2) in the aqueous
+humour (AH) of faricimab-treated patients with neovascular age-related macular
+degeneration (nAMD) or diabetic macular edema (DME) to the faricimab
+concentration in the vitreous humour (VH), using two separately fitted indirect
+response models of identical structure (Equations 1 and 2):
+
+$$\frac{dB_{AH}}{dt} = k_{in}\,(1 - EFF) - k_{out}\,B_{AH}, \qquad k_{in} = BASE_{AH}\,k_{out}, \qquad B_{AH}(0) = BASE_{AH}$$
+
+$$EFF = \frac{E_{max}\,C_{VH}^{\gamma}}{EC_{50}^{\gamma} + C_{VH}^{\gamma}}$$
+
+The analysis was sequential: the vitreous concentrations came from the companion
+faricimab population PK model, packaged as `Diack_2024_faricimab` (Diack et al.
+2024, Transl Vis Sci Technol 13(11):14; see its own article). This paper
+contributes two PD-only models:
+
+1. `Diack_2024_faricimab_vegfa` -- the PK-VEGF-A model (Table 1).
+2. `Diack_2024_faricimab_ang2` -- the PK-Ang-2 model (Table 3).
+
+Neither copies a PK parameter. Each declares `depends <- "Cvitreous"` and is
+combined with the PK model by `rxode2::rxAppendModel()`, which binds the PD
+input `Cvitreous` to the PK model's vitreous concentration (ug/mL).
+
+# Population
+
+The PK-VEGF-A data set held 1345 AH free VEGF-A concentrations (413 from phase 2,
+932 from phase 3; 6.1% below the limit of quantification) from 302 patients, and
+the PK-Ang-2 data set 1025 AH free Ang-2 concentrations (356 phase 2, 669 phase
+3; 62.3% BLQ) from 225 patients (Results, Supplementary Table S1). Data came
+from the phase 2 trials AVENUE, BOULEVARD and STAIRWAY and the phase 3 trials
+TENAYA, LUCERNE (nAMD), YOSEMITE and RHINE (DME). In the VEGF-A data set 59.6%
+had DME and 40.4% nAMD, 47.4% were women, mean age was 66.8 years (DME 60.0,
+nAMD 76.9), mean weight 87.2 kg, and 7.9% developed anti-drug antibodies
+(Supplementary Tables S3 and S4); the Ang-2 data set was similar (61.3% DME,
+45.3% women, mean age 67.1 years; Supplementary Tables S3 and S5). Mean
+baseline AH VEGF-A was 135 ng/L in DME and 58 ng/L in nAMD; mean baseline AH
+Ang-2 was 13.4 and 8.11 ng/L. Most patients received 6 mg intravitreal
+faricimab; 26 (VEGF-A) and 22 (Ang-2) phase 2 patients received 1.5 mg. BLQ
+observations were handled by the M3 method in NONMEM 7.5.0.
+
+The same metadata are stored on `ui_vegfa$population` and `ui_ang2$population`.
+
+# Source trace
+
+| Model / symbol | Value | Source location |
+|---|---|---|
+| Structure (both models) | indirect response, inhibition of production | Equations 1-2, Figure 1 |
+| VEGF-A `lkout` | log(4.15 1/day) | Table 1 theta16 |
+| VEGF-A `lrbase_vegf_dme` | log(114 ng/L) | Table 1 theta17 (BASE_DME) |
+| VEGF-A `lrbase_vegf_namd` | log(52.8 ng/L) | Table 1 theta18 (BASE_nAMD) |
+| VEGF-A `lec50` | log(2.59 ug/mL) | Table 1 theta19 |
+| VEGF-A `hill_phase2` / `hill_phase3` | 1.11 / 0.655 | Table 1 theta20 / theta21 |
+| VEGF-A `limax` | log(0.987) | Table 1 theta22 |
+| VEGF-A `propSd_vegf` | 0.401 | Table 1 theta23 (sigma VEGF-A = omega BASE,observed) |
+| VEGF-A `e_rbase_hill` | 0.235 | Table 1 theta24 (HillBASE); equation and centre not printed (see Assumptions) |
+| VEGF-A `etalrbase_vegf_missing` | 0.411 | Table 1 Omega(6,6) |
+| VEGF-A `etarbase_vegf_obs` | 1, fixed | Table 1 Omega(7,7), printed without an estimate; scaled by theta23 |
+| VEGF-A `etalec50` | 1.1 | Table 1 Omega(8,8) |
+| Observed vs missing baseline | `VEGFA_AQUEOUS_HUMOUR_BASE`, `_MISSING` | Results 'PKPD Models'; Supplementary Table S2 item BASE4 |
+| Disease | `DIS_DME` = 2 - DIS | Supplementary Table S2 item DIS |
+| Ang-2 `lkout` | log(0.708 1/day) | Table 3 theta16 |
+| Ang-2 `lrbase_ang2` | log(12.1 ng/L) | Table 3 theta17 |
+| Ang-2 `lec50` | log(0.0835 ug/mL) | Table 3 theta18 |
+| Ang-2 `hill` | 0.653 | Table 3 theta19 |
+| Ang-2 `limax` | log(1), fixed | Table 4 footnote ('EMAX = 1') |
+| Ang-2 `addSd_ang2_phase3` / `addSd_ang2_phase2` | 3.9 / 2.24 ng/L | Table 3 theta20 / theta21 |
+| Ang-2 `etalkout` / `etalec50` / `etahill` | 0.807 / 5.76 / 0.0845 | Table 3 Omega(1,1) / Omega(2,2) / Omega(3,3) |
+| Observed vs missing baseline | `ANG2_AQUEOUS_HUMOUR_BASE`, `_MISSING` | Results 'PKPD Models'; Supplementary Table S2 item BASE5 |
+| PD driver `Cvitreous` | ug/mL | `Diack_2024_faricimab` (companion paper Equations 1-3, Table 3) |
+
+# Combining the PD models with the PK model
+
+```{r combine}
+mod_pk <- readModelDb("Diack_2024_faricimab")
+mod_vegfa <- rxode2::rxAppendModel(mod_pk, readModelDb("Diack_2024_faricimab_vegfa"))
+mod_ang2 <- rxode2::rxAppendModel(mod_pk, readModelDb("Diack_2024_faricimab_ang2"))
+mod_vegfa$state
+mod_ang2$state
+```
+
+The two PD models share parameter names (`lkout`, `lec50`, `limax`, `etalec50`),
+because each is a separate fit of the same equations; append only one of them to
+a given PK model.
+
+```{r helpers}
+# Covariates that switch off every non-phase-3 term of the PK model and draw
+# each virtual patient's PD baseline from the population (no measured baseline).
+phase3_cov <- data.frame(
+  ADA_POS = 0, FORM_FARICIMAB_PHASE12 = 0, STUDY_PHASE2 = 0, STUDY_PHASE3 = 1,
+  VEGFA_AQUEOUS_HUMOUR_BASE = 0, VEGFA_AQUEOUS_HUMOUR_BASE_MISSING = 1,
+  ANG2_AQUEOUS_HUMOUR_BASE = 0, ANG2_AQUEOUS_HUMOUR_BASE_MISSING = 1
+)
+
+# 6 mg intravitreal doses every `tau` days; observations on the biomarker
+# state `obs_cmt` at time 0 and over the last dosing interval.
+make_events <- function(ids, tau, ndose, dt, obs_cmt) {
+  start <- (ndose - 1) * tau
+  dose <- expand.grid(id = ids, time = (0:(ndose - 1)) * tau)
+  dose$amt <- 6
+  dose$evid <- 1L
+  dose$cmt <- "vitreous"
+  obs <- expand.grid(id = ids, time = c(0, seq(start, start + tau, by = dt)))
+  obs$amt <- 0
+  obs$evid <- 0L
+  obs$cmt <- obs_cmt
+  dplyr::arrange(dplyr::bind_rows(dose, obs), id, time, dplyr::desc(evid))
+}
+
+# Days within the last dosing interval [start, start + tau) for which the
+# biomarker is suppressed by more than `thr` relative to its baseline.
+suppression_days <- function(time, y, base, start, tau, dt, thr) {
+  sel <- time >= start & time < start + tau - 1e-9
+  sum(y[sel] < (1 - thr) * base) * dt
+}
+```
+
+# Deterministic checks
+
+## Baseline is a steady state
+
+Without faricimab both biomarkers stay at their baseline: `kin = BASE * kout`
+makes `BASE` the steady state of Equation 1, whatever the patient's `kout`.
+
+```{r steady-state}
+ev_nodrug <- data.frame(id = 1, time = c(0, 28, 56, 112), amt = 0, evid = 0L)
+cov_ss <- cbind(phase3_cov, AGE = 65, WT = 80, SEXF = 0, DIS_DME = 1)
+cov_ss$VEGFA_AQUEOUS_HUMOUR_BASE_MISSING <- 0
+cov_ss$VEGFA_AQUEOUS_HUMOUR_BASE <- 135
+cov_ss$ANG2_AQUEOUS_HUMOUR_BASE_MISSING <- 0
+cov_ss$ANG2_AQUEOUS_HUMOUR_BASE <- 13.4
+ss_v <- rxode2::rxSolve(rxode2::zeroRe(mod_vegfa),
+  cbind(transform(ev_nodrug, cmt = "vegf"), cov_ss), returnType = "data.frame")
+ss_a <- rxode2::rxSolve(rxode2::zeroRe(mod_ang2),
+  cbind(transform(ev_nodrug, cmt = "ang2"), cov_ss), returnType = "data.frame")
+stopifnot(
+  all(abs(ss_v$vegf - 135) < 1e-6),
+  all(abs(ss_a$ang2 - 13.4) < 1e-6)
+)
+```
+
+## Time for the vitreous concentration to fall to each EC50
+
+The Results state that the VEGF-A EC50 (2.59 ug/mL) is reached between 9 and 10
+weeks after a dose and the Ang-2 EC50 (0.0835 ug/mL) between 14 and 16 weeks.
+The typical phase 3 patient of each disease (mean age and weight of the VEGF-A
+data set, Supplementary Table S3) gives:
+
+```{r ec50-time}
+typ <- data.frame(
+  disease = c("DME", "nAMD"), id = 1:2, DIS_DME = c(1, 0),
+  AGE = c(60, 76.9), WT = c(92.9, 79), SEXF = c(0, 1)
+)
+ev_sd <- dplyr::bind_rows(
+  data.frame(id = 1:2, time = 0, amt = 6, evid = 1L, cmt = "vitreous"),
+  expand.grid(id = 1:2, time = seq(0, 140, by = 0.05)) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "vegf")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::left_join(cbind(typ, phase3_cov), by = "id")
+sd_typ <- rxode2::rxSolve(rxode2::zeroRe(mod_vegfa), ev_sd,
+  returnType = "data.frame", keep = "disease")
+ec50_time <- sd_typ |>
+  dplyr::group_by(disease) |>
+  dplyr::summarise(
+    `VEGF-A EC50 reached (weeks)` = min(time[Cvitreous <= 2.59]) / 7,
+    `Ang-2 EC50 reached (weeks)` = min(time[Cvitreous <= 0.0835]) / 7
+  )
+knitr::kable(ec50_time, digits = 1)
+stopifnot(
+  all(ec50_time$`VEGF-A EC50 reached (weeks)` > 8.5 &
+    ec50_time$`VEGF-A EC50 reached (weeks)` < 11),
+  all(ec50_time$`Ang-2 EC50 reached (weeks)` > 13.5 &
+    ec50_time$`Ang-2 EC50 reached (weeks)` < 17)
+)
+```
+
+The DME patient falls inside both published windows; the older nAMD patient,
+whose vitreous elimination is slower (age power -0.533 on kVH), lies 0.3-0.5
+week past each upper bound.
+
+## Duration of suppression at steady state (Tables 2 and 4)
+
+Tables 2 and 4 give the median duration, within one dosing interval at steady
+state after 6 mg, for which AH free VEGF-A and Ang-2 were suppressed by more
+than 50%, 65%, 75%, 90% and 95% from baseline, computed from the individual
+parameter estimates of the phase 3 patients. The deterministic counterpart is
+the typical phase 3 patient of each disease (mean age and weight of the data set
+of each biomarker, Supplementary Table S3; population baseline), simulated for
+four doses with the last interval evaluated on a 0.1-day grid.
+
+```{r table24-typical}
+paper_t2 <- tibble::tribble(
+  ~disease, ~tau, ~p50, ~p65, ~p75, ~p90, ~p95,
+  "DME", 28, 28.0, 28.0, 28.0, 27.2, 13.5,
+  "DME", 56, 56.0, 56.0, 45.2, 26.0, 11.9,
+  "DME", 84, 62.2, 56.0, 45.0, 25.9, 11.7,
+  "DME", 112, 62.2, 55.9, 44.9, 25.9, 11.6,
+  "nAMD", 28, 28.0, 28.0, 28.0, 24.3, 4.2,
+  "nAMD", 56, 56.0, 56.0, 48.3, 22.6, 3.6,
+  "nAMD", 84, 73.4, 63.4, 48.0, 22.3, 3.5,
+  "nAMD", 112, 73.3, 63.4, 47.9, 22.2, 3.4
+) |> dplyr::mutate(biomarker = "VEGF-A")
+paper_t4 <- tibble::tribble(
+  ~disease, ~tau, ~p50, ~p65, ~p75, ~p90, ~p95,
+  "DME", 28, 28, 28, 28, 28, 28,
+  "DME", 56, 56, 56, 56, 56, 51.2,
+  "DME", 84, 84, 84, 79.2, 60.9, 48.9,
+  "DME", 112, 93, 87.1, 77, 59.7, 47.6,
+  "nAMD", 28, 28, 28, 28, 28, 28,
+  "nAMD", 56, 56, 56, 56, 56, 53,
+  "nAMD", 84, 84, 84, 84, 64.5, 50.8,
+  "nAMD", 112, 104, 96.1, 84.6, 63.1, 49.5
+) |> dplyr::mutate(biomarker = "Ang-2")
+paper_dur <- dplyr::bind_rows(paper_t2, paper_t4) |>
+  tidyr::pivot_longer(p50:p95, names_to = "level", values_to = "paper") |>
+  dplyr::mutate(threshold = as.numeric(sub("p", "", level)) / 100)
+
+typ_cov <- list(
+  `VEGF-A` = data.frame(disease = c("DME", "nAMD"), DIS_DME = c(1, 0),
+    AGE = c(60, 76.9), WT = c(92.9, 79), SEXF = c(0, 1)),
+  `Ang-2` = data.frame(disease = c("DME", "nAMD"), DIS_DME = c(1, 0),
+    AGE = c(60.5, 77.5), WT = c(93.2, 78.5), SEXF = c(0, 1))
+)
+models <- list(`VEGF-A` = mod_vegfa, `Ang-2` = mod_ang2)
+obs_state <- c(`VEGF-A` = "vegf", `Ang-2` = "ang2")
+typ_base <- function(biomarker, disease) {
+  if (biomarker == "Ang-2") return(12.1)
+  if (disease == "DME") 114 else 52.8
+}
+
+ndose <- 4
+dt_typ <- 0.1
+typ_rows <- list()
+for (bm in names(models)) {
+  for (tau in c(28, 56, 84, 112)) {
+    ev <- make_events(1:2, tau, ndose, dt_typ, obs_state[[bm]]) |>
+      dplyr::left_join(cbind(id = 1:2, typ_cov[[bm]], phase3_cov), by = "id")
+    s <- rxode2::rxSolve(rxode2::zeroRe(models[[bm]]), ev,
+      returnType = "data.frame", keep = "disease")
+    for (dz in c("DME", "nAMD")) {
+      sd <- s[s$disease == dz, ]
+      for (thr in c(0.5, 0.65, 0.75, 0.9, 0.95)) {
+        typ_rows[[length(typ_rows) + 1]] <- data.frame(
+          biomarker = bm, disease = dz, tau = tau, threshold = thr,
+          model = suppression_days(sd$time, sd[[obs_state[[bm]]]],
+            typ_base(bm, dz), (ndose - 1) * tau, tau, dt_typ, thr)
+        )
+      }
+    }
+  }
+}
+dur_cmp <- dplyr::bind_rows(typ_rows) |>
+  dplyr::left_join(paper_dur, by = c("biomarker", "disease", "tau", "threshold")) |>
+  dplyr::mutate(pct_diff = 100 * (model - paper) / paper)
+
+dur_cmp |>
+  dplyr::mutate(
+    Regimen = paste0("Q", tau / 7, "W"),
+    Suppression = paste0(">", 100 * threshold, "%"),
+    cell = sprintf("%.1f / %.1f", model, paper)
+  ) |>
+  dplyr::select(biomarker, disease, Regimen, Suppression, cell) |>
+  tidyr::pivot_wider(names_from = Suppression, values_from = cell) |>
+  dplyr::rename(Biomarker = biomarker, Disease = disease) |>
+  knitr::kable(caption = paste(
+    "Duration of suppression (days) at steady state after 6 mg:",
+    "typical phase 3 patient (model) / published median (Tables 2 and 4)."
+  ))
+```
+
+```{r table24-assert}
+chk_v <- dplyr::filter(dur_cmp, biomarker == "VEGF-A", threshold <= 0.9)
+chk_a <- dplyr::filter(dur_cmp, biomarker == "Ang-2", threshold <= 0.9)
+stopifnot(
+  # VEGF-A: a misplaced Hill coefficient, baseline effect or EC50 moves these
+  # durations by tens of percent.
+  abs(median(chk_v$pct_diff)) < 5,
+  max(abs(chk_v$pct_diff)) < 12,
+  # Ang-2: the model's typical patient stays suppressed somewhat longer than the
+  # published medians (see the discussion below), never shorter.
+  min(chk_a$pct_diff) > -2,
+  max(chk_a$pct_diff) < 20
+)
+```
+
+For VEGF-A the typical patient reproduces Table 2 closely (median difference
+`r sprintf("%.1f", median(chk_v$pct_diff))`% over the 50-90% thresholds; the
+largest, `r sprintf("%.1f", max(abs(chk_v$pct_diff)))`%, is at >90%). The
+>95% column is not asserted: the maximal inhibition is 98.7%, so the duration
+above 95% suppression depends on the last 3.7 percentage points of the Imax
+curve and is very sensitive to the Hill coefficient.
+
+For Ang-2 the typical patient remains suppressed longer than the published
+medians whenever suppression ends inside the interval (up to
+`r sprintf("%.0f", max(chk_a$pct_diff))`% at >90% in nAMD); at Q16W the >50%
+durations are `r sprintf("%.0f", dur_cmp$model[dur_cmp$biomarker == "Ang-2" & dur_cmp$tau == 112 & dur_cmp$threshold == 0.5 & dur_cmp$disease == "DME"])`
+(DME) and `r sprintf("%.0f", dur_cmp$model[dur_cmp$biomarker == "Ang-2" & dur_cmp$tau == 112 & dur_cmp$threshold == 0.5 & dur_cmp$disease == "nAMD"])`
+(nAMD) days against 93 and 104. Relative Ang-2 suppression does not depend on the
+baseline, and the same vitreous PK reproduces the VEGF-A durations, so the gap
+comes from the Ang-2 PD parameters of the patients summarised in Table 4: their
+individual estimates, not population draws, with 45.6% shrinkage on an EC50 of
+240% CV fitted to data that were 62% BLQ. Fifty-percent suppression occurs where
+the vitreous concentration equals the EC50, so the published medians correspond
+to an EC50 roughly two-fold above the typical value in those patients.
+
+## Stochastic cohort at Q16W
+
+A virtual phase 3 cohort of 200 patients per disease (age and weight drawn from
+truncated normal distributions with the Supplementary Table S3 means and SDs of
+each disease, sex from Supplementary Table S4, no anti-drug antibodies,
+baselines drawn from the population) gives medians and 95% prediction intervals
+to set beside the Q16W rows of Tables 2 and 4.
+
+```{r cohort}
+rxode2::rxSetSeed(20241113)
+set.seed(20241113)
+# Reject-and-redraw keeps each draw inside the observed range without piling
+# mass on the bounds.
+rtnorm <- function(n, mean, sd, lower, upper) {
+  x <- stats::rnorm(n, mean, sd)
+  while (any(out <- x < lower | x > upper)) {
+    x[out] <- stats::rnorm(sum(out), mean, sd)
+  }
+  x
+}
+n_arm <- 200
+cohort <- dplyr::bind_rows(
+  data.frame(disease = "DME", DIS_DME = 1,
+    AGE = rtnorm(n_arm, 60, 10.4, 24, 91),
+    WT = rtnorm(n_arm, 92.9, 23.1, 41, 209),
+    SEXF = stats::rbinom(n_arm, 1, 0.372)),
+  data.frame(disease = "nAMD", DIS_DME = 0,
+    AGE = rtnorm(n_arm, 76.9, 7.76, 50, 99),
+    WT = rtnorm(n_arm, 79, 17.2, 37, 172),
+    SEXF = stats::rbinom(n_arm, 1, 0.623))
+) |>
+  dplyr::mutate(id = dplyr::row_number()) |>
+  cbind(phase3_cov)
+
+tau_c <- 112
+ndose_c <- 3
+dt_c <- 0.25
+coh <- list()
+for (bm in names(models)) {
+  ev <- make_events(cohort$id, tau_c, ndose_c, dt_c, obs_state[[bm]]) |>
+    dplyr::left_join(cohort, by = "id")
+  s <- rxode2::rxSolve(models[[bm]], ev, returnType = "data.frame",
+    keep = "disease")
+  y <- obs_state[[bm]]
+  coh[[bm]] <- s |>
+    dplyr::group_by(id, disease) |>
+    dplyr::summarise(
+      d50 = suppression_days(time, .data[[y]], .data[[y]][time == 0][1],
+        (ndose_c - 1) * tau_c, tau_c, dt_c, 0.5),
+      d75 = suppression_days(time, .data[[y]], .data[[y]][time == 0][1],
+        (ndose_c - 1) * tau_c, tau_c, dt_c, 0.75),
+      d90 = suppression_days(time, .data[[y]], .data[[y]][time == 0][1],
+        (ndose_c - 1) * tau_c, tau_c, dt_c, 0.9),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(biomarker = bm)
+}
+coh_sum <- dplyr::bind_rows(coh) |>
+  tidyr::pivot_longer(d50:d90, names_to = "level", values_to = "days") |>
+  dplyr::group_by(biomarker, disease, level) |>
+  dplyr::summarise(
+    sim = sprintf("%.1f (%.1f-%.1f)", stats::median(days),
+      stats::quantile(days, 0.025), stats::quantile(days, 0.975)),
+    .groups = "drop"
+  )
+paper_q16 <- tibble::tribble(
+  ~biomarker, ~disease, ~level, ~published,
+  "VEGF-A", "DME", "d50", "62.2 (26.8-109.0)",
+  "VEGF-A", "DME", "d75", "44.9 (12.8-76.0)",
+  "VEGF-A", "DME", "d90", "25.9 (0-47.6)",
+  "VEGF-A", "nAMD", "d50", "73.3 (35.7-112.0)",
+  "VEGF-A", "nAMD", "d75", "47.9 (19.5-90.0)",
+  "VEGF-A", "nAMD", "d90", "22.2 (0-51.7)",
+  "Ang-2", "DME", "d50", "93 (46.8-112.0)",
+  "Ang-2", "DME", "d75", "77 (36.8-112.0)",
+  "Ang-2", "DME", "d90", "59.7 (26.4-107.0)",
+  "Ang-2", "nAMD", "d50", "104 (47.3-112.0)",
+  "Ang-2", "nAMD", "d75", "84.6 (36.6-112.0)",
+  "Ang-2", "nAMD", "d90", "63.1 (25.5-112.0)"
+)
+coh_sum |>
+  dplyr::left_join(paper_q16, by = c("biomarker", "disease", "level")) |>
+  dplyr::mutate(level = c(d50 = ">50%", d75 = ">75%", d90 = ">90%")[level]) |>
+  dplyr::rename(
+    Biomarker = biomarker, Disease = disease, Suppression = level,
+    `Simulated median (95% PI)` = sim, `Published median (95% PI)` = published
+  ) |>
+  knitr::kable(caption = paste(
+    "Q16W steady-state duration of suppression (days):",
+    "virtual cohort vs Tables 2 and 4."
+  ))
+```
+
+The virtual cohort reproduces the VEGF-A medians and lower prediction limits.
+Its upper limits are wider than the published ones in DME, as expected of
+population draws of the baseline and EC50 rather than the shrunken individual
+estimates the paper used. The Ang-2 medians show the same longer suppression as
+the typical patient.
+
+# Replicate Figure 5
+
+Figure 5 shows the predicted median AH free VEGF-A and Ang-2 over 16 weeks after
+a 6 mg dose. The typical phase 3 patient of each disease is shown below; the
+published curves start from the median of the patients' own baselines rather
+than the population baseline, so the comparison is on the shape: VEGF-A
+returns to about 85% (nAMD) and 95% (DME) of its starting value by week 16,
+whereas Ang-2 remains at about 65% (nAMD) and 77% (DME), values the maintainers
+read from the published figure.
+
+```{r figure5, fig.width = 7, fig.height = 4}
+fig5 <- list()
+for (bm in names(models)) {
+  ev <- dplyr::bind_rows(
+    data.frame(id = 1:2, time = 0, amt = 6, evid = 1L, cmt = "vitreous"),
+    expand.grid(id = 1:2, time = seq(0, 112, by = 0.25)) |>
+      dplyr::mutate(amt = 0, evid = 0L, cmt = obs_state[[bm]])
+  ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::left_join(cbind(id = 1:2, typ_cov[[bm]], phase3_cov), by = "id")
+  s <- rxode2::rxSolve(rxode2::zeroRe(models[[bm]]), ev,
+    returnType = "data.frame", keep = "disease")
+  fig5[[bm]] <- data.frame(biomarker = bm, disease = s$disease, time = s$time,
+    conc = s[[obs_state[[bm]]]])
+}
+fig5 <- dplyr::bind_rows(fig5)
+ggplot(fig5, aes(time / 7, conc, colour = biomarker)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~disease, scales = "free_y") +
+  scale_colour_manual(values = c(`VEGF-A` = "#C0504D", `Ang-2` = "#1F4EAA")) +
+  labs(x = "Time post dose (weeks)", y = "Free concentration in AH (ng/L)",
+    colour = NULL,
+    caption = "Replicates Figure 5 of Diack 2024 (typical phase 3 patient).") +
+  theme_bw()
+
+week16 <- fig5 |>
+  dplyr::group_by(biomarker, disease) |>
+  dplyr::summarise(
+    `Week 16 / time 0 (model)` = conc[time == 112] / conc[time == 0],
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(tibble::tribble(
+    ~biomarker, ~disease, ~`Week 16 / time 0 (Figure 5, read)`,
+    "VEGF-A", "DME", 0.95, "VEGF-A", "nAMD", 0.85,
+    "Ang-2", "DME", 0.77, "Ang-2", "nAMD", 0.65
+  ), by = c("biomarker", "disease")) |>
+  dplyr::rename(Biomarker = biomarker, Disease = disease)
+knitr::kable(week16, digits = 2)
+```
+
+The model reproduces the qualitative result of the paper: VEGF-A recovers to
+near its baseline by week 16 while Ang-2 stays clearly suppressed. Ang-2
+recovers less by week 16 in the model than in the figure, for the reason given
+under Tables 2 and 4.
+
+# NCA
+
+These are turnover biomarker models driven by a vitreous concentration, with no
+dose entering the biomarker; non-compartmental analysis of the biomarker is not
+meaningful. The faricimab PK model that drives them is checked against the
+companion paper's NCA in its own article (`Diack_2024_faricimab`). The checks
+above (steady-state hold, EC50 timing, Tables 2 and 4, Figure 5) take the place
+of an NCA comparison.
+
+# Assumptions and deviations
+
+- **Effect of baseline VEGF-A on the Hill coefficient (Table 1 theta24).** The
+  paper estimates `HillBASE = 0.235` and names baseline VEGF-A as the only
+  significant covariate on the Hill coefficient, but prints neither the equation
+  nor the centring value. The maintainers encoded the normalised power form the
+  companion PK paper uses for continuous covariates,
+  `hill = hill_phase * (rbase / 100)^0.235`, centred at a rounded 100 ng/L
+  rather than the data-set mean of 104 ng/L (Supplementary Table S3). The two
+  centres change the Hill coefficient by
+  `r sprintf("%.1f", 100 * (1 - (100 / 104)^0.235))`%, and the 100 ng/L form
+  reproduces Table 2 as shown above. The individual baseline `rbase` (observed
+  or population) is used, since the paper uses the predicted baseline for
+  patients without a measurement.
+- **Observed versus missing baseline.** The Results say the observed AH baselines
+  'were used to predict the respective baseline parameters' and that the
+  baseline was estimated for patients without a measurement. Table 1 carries
+  'sigma VEGF-A = omega BASE,observed' (theta23 = 0.401) beside
+  'omega2 BASE,missing' (0.411) and an Omega(7,7) with only a shrinkage value.
+  The maintainers read this as the usual NONMEM form in which a measured baseline
+  enters with a random effect whose SD equals the residual SD (Omega(7,7) fixed
+  to 1, scaled by theta23), and a missing baseline is the disease-specific typical
+  value with its own IIV. `VEGFA_AQUEOUS_HUMOUR_BASE_MISSING` switches between
+  them. Table 3 reports no baseline IIV for Ang-2, so a measured Ang-2 baseline
+  enters as measured and a missing one as the typical 12.1 ng/L, although the
+  Results say random effects were included on BASE. The data-set coding of
+  missing baselines is not published.
+- **Ang-2 Imax.** Table 3 does not list EMAX; the Table 4 footnote states
+  `EMAX = 1` and the Results say all parameters except EMAX carried random
+  effects. Imax is fixed to 1.
+- **Residual error.** VEGF-A: proportional, SD 0.401 (Sigma(3,3) printed without
+  an estimate, read as fixed to 1 with the SD in theta23). Ang-2: additive, with
+  separate SDs for the phase 2 chip assay (2.24 ng/L) and the phase 3 SIMOA assay
+  (3.9 ng/L), selected by `STUDY_PHASE3`. The M3 handling of BLQ data is part of
+  estimation and is not represented in the simulation model.
+- **Study phase.** `STUDY_PHASE3` selects the VEGF-A Hill coefficient (phase 2
+  1.11, phase 3 0.655) and the Ang-2 residual SD. Set it to 1 for simulations of
+  the commercial setting, as the paper did for Tables 2 and 4. The PK model reads
+  the same column (with `STUDY_PHASE2`) for its residual error.
+- **Units.** Biomarker concentrations are ng/L (equal to pg/mL, the unit of the
+  abstract and Figure 5); the vitreous concentration is ug/mL. The Results print
+  the predicted DME vitreous concentrations at weeks 4-16 as '113.00, 11.60,
+  1.65, and 0.28 mg/mL', which can only be ug/mL (a 6 mg dose in a 4.5 mL
+  vitreous starts at 1333 ug/mL).
+- **Validation cohort.** The paper computed Tables 2 and 4 from the individual
+  parameter estimates of its phase 3 patients; this article uses the typical
+  patient and a virtual cohort with population baselines, age and weight from
+  truncated normal distributions, and no anti-drug antibodies.
+- **Errata check.** No erratum or correction for doi:10.1167/tvst.13.11.13 was
+  found in a Europe PMC search or among the 18 Europe PMC records citing the
+  article as of 2026-12-24.

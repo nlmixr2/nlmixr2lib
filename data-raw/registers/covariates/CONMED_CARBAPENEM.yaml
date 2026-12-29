@@ -1,0 +1,35 @@
+names:
+- CONMED_CARBAPENEM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is coadministered any carbapenem beta-lactam (meropenem,
+  ertapenem, imipenem/cilastatin, doripenem, biapenem) at the pharmacokinetic observation,
+  0 = no concomitant carbapenem. A class-level pooled indicator for sources that record
+  carbapenem exposure as a single flag and estimate one shared effect for the class
+  rather than a per-agent effect. Time-varying when comedication start / stop events
+  are captured; time-fixed at the analysis baseline in sources that record comedication
+  only as a per-record flag.
+reference_category: 0 (no concomitant carbapenem).
+source_aliases:
+- alias: CBP
+  note: '`CBP` -- used in `Zhang_2024_valproic_acid.R` (Zhang 2024 Table 1 and the
+    Abstract clearance equation; the paper defines CBP as meropenem or ertapenem pooled).'
+  from: bullet
+example_models: Zhang_2024_valproic_acid.R
+notes: 'Class-level counterpart to the named-agent canonicals `CONMED_MEROPENEM` and
+  `CONMED_MER`; the name was reserved in `CONMED_MEROPENEM`''s notes for exactly this
+  "source pools the class" case. Use `CONMED_CARBAPENEM` only when the source paper
+  itself estimates a single pooled class effect and does not resolve the individual
+  agents; use the per-INN indicators when the paper names and estimates effects for
+  specific agents. Distinct from `CONMED_ABX` (which pools *all* non-modelled antibacterials,
+  not one mechanistically coherent class). The carbapenem-valproate interaction that
+  motivates this canonical is mechanistically specific rather than a generic antibacterial
+  confounder: carbapenems inhibit acylpeptide hydrolase, blocking the deglucuronidation
+  of valproate glucuronide back to valproate, and the resulting fall in valproate
+  exposure is large enough that pooling meropenem with ertapenem is pharmacologically
+  defensible (Zhang 2024 Discussion; Suzuki 2016; Li 2021). A future source that reports
+  agent-resolved carbapenem effects should populate the per-INN canonicals instead
+  of, or alongside, this one.'
+gloss: canonical for concomitant carbapenem-class coadministration indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

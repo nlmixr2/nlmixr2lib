@@ -1,0 +1,26 @@
+names:
+- STUDY_NCT00936403
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject from Trial 2 (ClinicalTrials.gov NCT00936403; single-dose
+  NNC126-0083 dose-escalation trial in prepubertal children with GHD, whose Norditropin
+  comparator arm received 0.035 mg/kg/day for 7 days) of the Papathanasiou 2021 pooled
+  Norditropin PK/PD analysis; 0 = otherwise. Time-fixed per subject.
+reference_category: 0 (Trial 1 NCT01973244, prepubertal children; or Trial 3 NCT01706783,
+  adults).
+source_aliases:
+- alias: Trial
+  note: '`Trial` -- the paper''s trial identifier (Trial 1 / 2 / 3; Papathanasiou
+    2021 Table 1 and Table 3 rows ''Proportional error Trial 1/2/3 (%)'').'
+  from: bullet
+example_models: Papathanasiou_2021_somatropin.R
+notes: Member of the `STUDY_<id>` auto-approve family, named by the ClinicalTrials.gov
+  identifier because the paper gives the trials no protocol code. The per-trial IGF-I
+  residual errors reflect the different IGF-I assays (Siemens IMMULITE in Trial 2;
+  IDS-iSYS in Trials 1 and 3). Trial 3 is the only adult trial, so the model selects
+  the Trial 3 residual error with `CHILD = 0` and needs this single indicator to separate
+  the two pediatric trials.
+gloss: canonical for the Papathanasiou 2021 somatropin pooled analysis Trial 2 (NCT00936403)
+  cohort indicator
+section: Formulation / assay / study

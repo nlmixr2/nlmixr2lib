@@ -1,0 +1,28 @@
+names:
+- ABCB1_DIPLOTYPE_CGC_TTT
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator for the phased *ABCB1* (MDR1 / P-glycoprotein) 1236-2677-3435
+  `C-G-C/T-T-T` diplotype across the three coding SNPs rs1128503 (1236C>T, exon 12,
+  Gly412Gly), rs2032582 (2677G>A/T, exon 21, Ala893Ser/Thr), and rs1045642 (3435C>T,
+  exon 26, Ile1145Ile). 1 = subject carries the phased `C-G-C/T-T-T` diplotype; 0
+  = any other *ABCB1* 1236-2677-3435 diplotype (including `T-T-T/T-T-T`, `C-G-C/C-G-C`,
+  `C-G-C/C-G-T`, and rarer diplotypes). Time-fixed per subject (germline diplotype).
+reference_category: 0 (any *ABCB1* 1236-2677-3435 diplotype other than `C-G-C/T-T-T`).
+source_aliases:
+- alias: ABCB1
+  note: '`ABCB1` -- Djordjevic 2025 (Abstract and Results final-model equation: "ABCB1
+    has a value of 1 if C-G-C/T-T-T and 0 if any other ABCB1 diplotype"; phased with
+    Arlequin 3.11 and Haploview 4.2).'
+  from: bullet
+example_models: Djordjevic_2025_carbamazepine.R
+notes: 'Distinct from `ABCB1_HAP_TTT` (carrier of at least one `TTT` haplotype, where
+  `T-T-T/T-T-T` is coded 1) and also distinct from a generic `ABCB1_HAP_TTT_HET` indicator
+  (where `TTT` paired with any non-`TTT` haplotype is coded 1): Djordjevic 2025 explicitly
+  screened the four most frequent phased diplotypes (`C-G-C/C-G-C` 3/47, `C-G-C/C-G-T`
+  6/47, `C-G-C/T-T-T` 17/47, `T-T-T/T-T-T` 6/47; rarer diplotypes 15/47) and retained
+  strictly the `C-G-C/T-T-T` diplotype indicator, setting `T-T-T/T-T-T` and all other
+  diplotypes to 0.'
+gloss: canonical for ABCB1 1236-2677-3435 C-G-C/T-T-T diplotype indicator
+section: Pharmacogenomic SNPs

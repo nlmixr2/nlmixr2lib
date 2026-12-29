@@ -1,0 +1,14 @@
+names:
+- efde
+- lppg
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  efde: diet-and-exercise fractional effect in a type 2 diabetes disease-progression
+    model.
+  lppg: log-transformed fasting-glucose-independent residual HbA1c production rate.
+example_models:
+- Choy_2016_T2DM_WHIG.R
+- Duong_2016_WHIG_T2DM.R
+gloss: canonical parameters shared by the Choy 2016 and Duong 2016 models
+section: Parameters shared within one model lineage

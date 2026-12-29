@@ -1,0 +1,7 @@
+names:
+- lidocaine
+role: Lidocaine as a non-parent analyte in a multi-drug model (`central_lidocaine`,
+  `Cc_lidocaine`). Its metabolite MEGX keeps the registered `megx` suffix.
+example_models: Favie_2020_neonatalHypothermia.R
+gloss: canonical lidocaine sibling-drug suffix
+section: Pooled multi-drug neonatal PK sibling-drug suffixes (Favie 2020)

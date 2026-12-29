@@ -1,0 +1,29 @@
+names:
+- lec50_effect
+- ec50_effect
+- lec50_central
+- ec50_central
+type: paper-named-param
+role: 'Half-maximal-effect concentrations (concentration units) of two different sigmoidal
+  inhibition functions that coexist in a single PD model, each suffixed by the compartment
+  whose concentration DRIVES it: `lec50_effect` is driven by the delayed effect-compartment
+  concentration and `lec50_central` by the instantaneous central concentration. Inside
+  `model()` the bare names are `ec50_effect` and `ec50_central`. Each pairs with a
+  Hill coefficient of the same suffix (`hill_effect`, `hill_central`). Log form carries
+  the `ini()` typical value and any exponential IIV (`etalec50_central`).'
+source_aliases:
+- alias: EC50effect
+  note: '`EC50effect`, `EC50central` -- Fukae 2024 Table 2 and Data S1 NONMEM (`EC501
+    = THETA(3)` driven by `A(11)`, the effect compartment; `EC502 = EXP(MU_2 + ETA(2))`
+    driven by `CF`, the central unbound concentration).'
+  from: bullet
+example_models: Fukae_2024_valemetostat.R
+notes: Ratified by the maintainers 2026-12-24 alongside the Fukae 2024 valemetostat
+  platelet extraction (PMC11494923). Both members take a suffix because the bare `lec50`
+  is documented as the effect-compartment EC50 and there are two drivers; the suffix
+  names the DRIVING compartment (`effect` vs `central`), matching the paper's own
+  `EC50effect` / `EC50central` labels, not the target proliferating compartment. Mirrors
+  the `hill_effect` / `hill_central` and `hill_dr` / `hill_psa` convention for two
+  sigmoids in one model.
+gloss: canonical suffixed EC50s of two distinct inhibition sigmoids in one model
+section: Paper-named mechanistic parameters

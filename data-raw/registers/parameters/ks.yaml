@@ -1,0 +1,24 @@
+names:
+- ks
+type: paper-named-param
+role: Second-order rate constant for one drug's modulation of another drug's elimination
+  from an effect compartment, with units of (1 / (concentration * time)). Used in
+  two-drug PK-PD interaction models where the modulating drug's plasma concentration
+  multiplies a target drug's effect-compartment amount to drive an additional elimination
+  route (mechanistic abstraction for site-of-action drug-drug interaction such as
+  the sugammadex-mediated rocuronium reversal). Inside `model` the bare name is `ks`;
+  the log-transformed `lks` form is used in `ini` when the source paper reports `log_e(ks)`.
+example_models: Kleijn_2011_sugammadex_rocuronium.R
+notes: 'Mechanistically distinct from `kel` / `kdeg` (single-drug elimination rates)
+  and from `kint` (target-mediated internalisation). The second drug''s plasma concentration
+  provides the multiplier; the parameter encodes the rate at which the modulating
+  drug consumes the target drug at its site of action. The same constant also covers
+  a modulating drug that raises the target drug''s SYSTEMIC elimination, `d/dt(central)
+  <- -(kel + ks * Cc_<modulator>) * central`: `Sun_2025_hydroxysafflorYellowA_calycosin_rat.R`
+  uses `ks` (calycosin concentration on hydroxysafflor yellow A elimination, Sun 2025
+  `k~1` = 47.4 mL/ug/h) and `ks_<drug>` for the reverse direction (`ks_calycosin`,
+  `k~2` = 0.573 mL/ug/h), so the suffix names the drug whose elimination is enhanced.
+  Carry `ks` on the linear scale when the source allows the interaction to change
+  sign (Sun 2025''s supplementary stability analysis treats `k~1`, `k~2` as signed).'
+gloss: canonical drug-mediated effect-compartment elimination rate
+section: Paper-named mechanistic parameters

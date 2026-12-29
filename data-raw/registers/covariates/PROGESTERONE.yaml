@@ -1,0 +1,31 @@
+names:
+- PROGESTERONE
+type: continuous
+scope: general
+units: nmol/L
+description: 'Serum progesterone (P4) concentration (baseline or time-varying). Endogenous
+  measured hormone, not an administered progestin. Units: (equivalently nM) in the
+  founding model. Document per-model via `covariateData[[PROGESTERONE]]$units`; ng/mL
+  (= ug/L) is the other common clinical unit (1 ng/mL = 3.18 nmol/L, MW 314.46 g/mol).'
+source_aliases:
+- alias: P4
+  note: '`P4` -- Cruikshank 2026 text, Data S1 rate laws and Figure 5B; no value transformation.'
+  from: bullet
+- alias: PROGESTERONE
+  note: '`PROGESTERONE` -- Sharma 2016 Table 1 (baseline plasma progesterone, ng/mL;
+    screened on CL but not retained).'
+  from: bullet
+example_models:
+- Cruikshank_2026_estradiol_qsp.R
+- Sharma_2016_hydroxyprogesteroneCaproate.R
+notes: 'Reference: in the founding model it enters as the excess over a reference
+  level, `1 - V_P4 * (PROGESTERONE - 0.318) / (K_P4 + PROGESTERONE - 0.318)`, so the
+  inhibition is zero at 0.318 nmol/L (the male / postmenopausal level). Typical values:
+  0.318 nmol/L for men and postmenopausal women, 12.4859 nmol/L as the 28-day average
+  in premenopausal women, rising to about 40 nmol/L in the luteal phase (Cruikshank
+  2026 Methods and Figure 5B). Spelled out, per the maintainers'' policy for new canonicals.
+  Paired with the time-fixed `PROG_BASE` (ug/L) when a model needs a measured pre-dose
+  value as a scaling covariate. Distinct from `DOSE_PROGESTIN_UMOL` and from 17-alpha-hydroxyprogesterone
+  (`OHP17_DBS_BL`).'
+gloss: canonical for serum progesterone concentration (baseline or time-varying)
+section: Pregnancy / hormonal status

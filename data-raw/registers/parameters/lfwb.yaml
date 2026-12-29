@@ -1,0 +1,19 @@
+names:
+- lfwb
+type: log-transformed-pk
+role: Log of the unitless constant f' relating the equilibrium exhaled-breath concentration
+  of a volatile chemical to its concentration in the external exposure medium (water),
+  with both concentrations in the same volume units; the breath concentration approaches
+  this water-driven asymptote during a dermal-bath exposure. Because the breath assay
+  is reported in ng/L while the water covariate `WATER_CHLOROFORM` is in ng/mL, the
+  model applies `Css = fwb * WATER_CHLOROFORM * 1000` (ng/mL -> ng/L). The bare counterpart
+  inside `model` is `fwb`.
+example_models: Gordon_1998_chloroform_1cmt.R
+notes: Role-analogous to the medium-pair ratio coefficients `bpr` (blood:plasma) and
+  `cmpr` (milk:plasma), but for a breath:water pair and for an external exposure medium
+  rather than a body fluid. The value is very small because a gas-phase breath concentration
+  (ng/L) is compared with a liquid water concentration (ng/mL) and it folds in the
+  dermal absorbed fraction, skin blood flow and ventilation; it is an empirical transfer
+  constant, not a thermodynamic partition. Operator-ratified 2026-12-24 (PMC1532999).
+gloss: canonical log-transformed water-to-breath equilibrium partition constant
+section: Log-transformed structural PK parameters

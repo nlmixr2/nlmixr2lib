@@ -34,6 +34,10 @@ Ye_2017_ethaselen <- function() {
   )
   vignette <- "Ye_2017_ethaselen"
   paper_specific_compartments <- c("trxr", "trxr_ctrl", "tumor_volume")
+  paper_specific_parameters <- c(
+    "llambda0",
+    "llambda1"
+  )
 
   units <- list(
     time = "day",

@@ -1,0 +1,13 @@
+names:
+- vdiss
+type: paper-named-param
+role: Volume of the dissolution medium (`Vdiss`, mL) in a non-sink dissolution equation;
+  normally fixed at the vessel volume of the test. Log form `lvdiss`.
+source_aliases:
+- alias: Vdiss
+  note: '`Vdiss` -- Coutinho 2025 Eq. 2 (900 mL USP II vessel).'
+  from: bullet
+example_models: Coutinho_2025_itraconazole_ivivc.R
+notes: Ratified by the maintainers 2026-12-24.
+gloss: canonical dissolution-medium volume
+section: Paper-named mechanistic parameters

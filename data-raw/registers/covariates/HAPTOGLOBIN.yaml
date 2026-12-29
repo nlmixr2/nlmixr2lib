@@ -1,0 +1,25 @@
+names:
+- HAPTOGLOBIN
+type: continuous
+scope: general
+units: g/L
+description: Serum (or plasma) haptoglobin concentration, the acute-phase glycoprotein
+  that binds free haemoglobin. Per-record patient-level covariate; time-varying when
+  measured at each visit.
+source_aliases:
+- alias: Haptoglobin
+  note: '`Haptoglobin` -- used in `Koomen_2023_tacrolimus.R` (Koomen 2023 Eqs. 7 and
+    9, Table 2).'
+  from: bullet
+example_models: Koomen_2023_tacrolimus.R
+notes: 'Reference: used with median-normalised power scaling `(HAPTOGLOBIN / ref)^exponent`.
+  Reference value observed: 1.4 g/L (Koomen 2023 cohort median; Table 1 mean 1.5 +/-
+  0.7 g/L). Spelled out because haptoglobin has no single established laboratory abbreviation
+  (`Hp` and `HPT` are both in use and `HP` collides with other clinical meanings).
+  A low haptoglobin is a marker of intravascular haemolysis; it is also an acute-phase
+  reactant that rises with inflammation, so a model that carries both `HAPTOGLOBIN`
+  and `CRP` should note the correlation. Distinct from `HGB` (haemoglobin concentration
+  in whole blood) and `HCT` (packed red-cell volume fraction). Name ratified by the
+  maintainers with the Koomen 2023 extraction.'
+gloss: canonical for serum haptoglobin concentration
+section: Hematology

@@ -1,0 +1,24 @@
+names:
+- CYP2C9_S6_COUNT
+type: continuous
+scope: general
+units: (count)
+description: 'Continuous individual-level CYP2C9*6 allele count: 0 = no *6 allele,
+  1 = one *6 allele, 2 = two *6 alleles. Time-invariant (germline genotype). The *6
+  allele (rs9332131, a single-base deletion producing a frameshift) is a null allele
+  found predominantly in individuals of African ancestry. Registered per the extension
+  rule in `CYP2C9_S1_COUNT` Notes. Units: 0/1/2 alleles per subject.'
+source_aliases:
+- alias: CYP2C9
+  note: '`CYP2C9` (genotype string such as `"*1/*6"`): derive `CYP2C9_S6_COUNT = (number
+    of *6 matches in the genotype string)`.'
+  from: bullet
+example_models: RodriguezFernandez_2024_warfarin.R
+notes: 'Reference: (continuous). One of the four columns summed into the pooled "n"
+  reduced-function class in `RodriguezFernandez_2024_warfarin.R`. See `CYP2C9_S1_COUNT`
+  for the broader rationale. Registering a count column that is identically zero in
+  the source cohort is correct when the source model''s own allele-class definition
+  names the allele -- it makes the model usable on a cohort that does carry it, and
+  keeps the "counts sum to 2" invariant checkable.'
+gloss: canonical for CYP2C9*6 reduced-function allele count
+section: Pharmacogenomic SNPs

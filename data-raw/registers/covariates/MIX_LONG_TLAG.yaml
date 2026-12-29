@@ -1,0 +1,33 @@
+names:
+- MIX_LONG_TLAG
+type: binary
+scope: general
+units: (binary)
+description: Per-subject latent mixture-model class indicator for a two-class mixture
+  on the absorption lag time. 1 = subject classified to the delayed-absorption subpopulation,
+  whose lag time is the typical lag multiplied by a paper-specific factor greater
+  than 1; 0 = subject classified to the reference-lag subpopulation. Both classes
+  have a non-zero lag. Not a measured clinical covariate -- the assignment is the
+  per-subject latent-class index from a NONMEM `$MIXTURE` block. Time-fixed per subject.
+reference_category: 0 (the reference-lag class).
+source_aliases:
+- alias: Delay
+  note: '`Delay` -- Scarpignato 2022 Table 3 row `tlag, Delay, % = 107`, applied as
+    `tlag * (1 + 107/100)` "for the respective subpopulation" (Table 3 footnote);
+    the class is not otherwise named in the paper.'
+  from: bullet
+example_models: Scarpignato_2022_vonoprazan.R
+notes: Distinct from `MIX_LAGGED_ABS`, which encodes a lag-present vs lag-absent dichotomy,
+  and from `MIX_LONG_MTT`, which is a mixture on the mean transit time of a transit
+  chain with no lag-time parameter. The population probability of `MIX_LONG_TLAG =
+  1` is recorded per model in `covariateData[[MIX_LONG_TLAG]]$notes`. Scarpignato
+  2022 does not report it; that paper's Methods describe the mixture as accounting
+  for a bimodal Ka between-subject variability, and its reference-subject simulations
+  (Figure 3 profiles, Figure 4 reference tmax) match class 0, so set `MIX_LONG_TLAG
+  = 0` for typical-value simulation. When a paper reports the fraction, draw `MIX_LONG_TLAG
+  ~ Bernoulli(p)` per subject for population simulation. Because only the lag changes,
+  the mixture shifts tmax by the lag difference and leaves AUC unchanged. Ratified
+  by the maintainers alongside the Scarpignato 2022 vonoprazan extraction.
+gloss: 'canonical for binary mixture-model class indicator: long-lag-time vs reference-lag-time
+  absorption subpopulation'
+section: Occasion / period (IOV)

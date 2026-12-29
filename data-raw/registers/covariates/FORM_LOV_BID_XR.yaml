@@ -1,0 +1,23 @@
+names:
+- FORM_LOV_BID_XR
+type: binary
+scope: specific
+units: (binary)
+description: 1 = lovastatin arm used twice-daily (BID) dosing or an extended-release
+  (XR) formulation; 0 = once-daily immediate-release lovastatin (the model reference).
+reference_category: 0 (q.d. IR lovastatin).
+source_aliases:
+- alias: BID_XR_LOV
+  note: '`BID_XR_LOV` legacy form (used in Vargo 2014 statins / ezetimibe MBMA pre-rename);
+    alias of the canonical `FORM_LOV_BID_XR` form rename.'
+  from: header
+- alias: FORM_LOV_BID_XR
+  note: '`BID_XR_LOV` legacy form (used in Vargo 2014 statins / ezetimibe MBMA pre-rename);
+    alias of the canonical `FORM_LOV_BID_XR` form rename.'
+  from: header
+example_models: Vargo_2014_statins_ezetimibe_mbma.R
+notes: Specific scope because the b.i.d.-vs-q.d. / IR-vs-XR formulation comparison
+  is paper-specific to lovastatin meta-analyses. Sibling of `FORM_FLV_BID_XR` (fluvastatin)
+  under the `FORM_<drug>_BID_XR` family pattern.
+gloss: canonical for lovastatin twice-daily / extended-release formulation indicator
+section: Formulation / assay / study

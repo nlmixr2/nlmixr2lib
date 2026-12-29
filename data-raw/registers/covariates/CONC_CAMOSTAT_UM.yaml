@@ -1,0 +1,25 @@
+names:
+- CONC_CAMOSTAT_UM
+type: continuous
+scope: specific
+units: uM
+description: Static (time-invariant) camostat concentration applied to the well of
+  an in-vitro live-virus SARS-CoV-2 dose-response / drug-combination assay, supplied
+  as an exogenous covariate that drives the drug's single-drug Hill unaffected fraction.
+  Camostat is a TMPRSS2 inhibitor that lowers the viral infection rate. Applied experimental
+  concentration in the in-vitro matrix; distinct from a state-derived plasma concentration
+  (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+example_models:
+- Jeong_2026_sarscov2_antiviral_viral_qsp.R
+- Jeong_2026_sarscov2_antiviral_bliss_pd.R
+notes: 'Reference: enters the unaffected fraction `fu = 1 - C^n / (ic50^n + C^n)`;
+  set to 0 for a well where camostat is absent, which makes `fu = 1` so the drug drops
+  out. Reference values observed: Wagoner 2022 / Jeong 2026 diagonal single-drug range
+  0.2-2.0 uM. Specific scope because the value is bound to camostat (the parent drug)
+  and to the in-vitro SARS-CoV-2 assay design. Member of the in-vitro applied-drug-concentration
+  `CONC_<drug>_<units>` family. Distinct from `CONC_FOY251_NM`, which is the applied
+  concentration of FOY-251, camostat''s active metabolite, in a separate TMPRSS2 covalent-inhibition
+  assay (and reported in nM); here the applied compound is the parent camostat itself.'
+gloss: canonical for static in-vitro camostat concentration driving an antiviral viral-dynamics
+  / Bliss PD model
+section: Drug exposure metrics

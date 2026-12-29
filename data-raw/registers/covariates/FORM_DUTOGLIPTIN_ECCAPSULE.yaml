@@ -1,0 +1,31 @@
+names:
+- FORM_DUTOGLIPTIN_ECCAPSULE
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the dutogliptin dose was given as the enteric-coated hard-shell
+  capsule (drug-coated microcrystalline-cellulose beads in an enteric-coated capsule
+  shell, PROT103 period 4), 0 = any other dutogliptin oral formulation in the pooled
+  analysis (uncoated capsule, aqueous solution, or tartrate-salt tablet). Per-dose
+  covariate, not a subject-level baseline characteristic: PROT103 was a four-period
+  crossover, so the same subject contributes both coated and uncoated records.'
+reference_category: 0. Paired with `FORM_TABLET` on the same model so that both indicators
+  = 0 selects the pooled capsule / aqueous-solution reference, which carries the structural
+  `lka_cap` typical value.
+example_models: Marier_2014_dutogliptin.R
+notes: 'Drug-scoped member of the `FORM_<drug>_<formulation>` family rather than a
+  generic `FORM_EC_CAPSULE`, because the register does not yet carry a general enteric-coated-capsule
+  canonical and the Marier 2014 grouping is paper-specific in two ways: the uncoated
+  capsule is pooled with the aqueous solution into the reference (Marier 2014 reports
+  the solution `ka` only as "comparable to that of the capsules", with no separate
+  printed value), and the tablet is a tartrate salt while the capsule is free base.
+  Distinct from `FORM_CAPSULE`, which contrasts a capsule against a per-paper non-capsule
+  comparator; here the contrast is between two capsule presentations of the same drug
+  that differ only in the enteric coat. Distinct from `FORM_DOX_DORYX_MPC` (a modified-acid-resistance
+  delayed-release tablet versus a conventional delayed-release tablet) and from the
+  `FORM_TABLET` / `FORM_SOLUTION` / `FORM_CAPSULE` generic trio. A future paper contrasting
+  enteric-coated against uncoated capsules of a different drug should either register
+  its own drug-scoped sibling or propose promoting a generic `FORM_EC_CAPSULE` canonical;
+  do not overload this entry.'
+gloss: canonical for the enteric-coated dutogliptin capsule formulation indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

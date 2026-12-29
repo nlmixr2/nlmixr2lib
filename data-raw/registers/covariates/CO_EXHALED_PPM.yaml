@@ -1,0 +1,43 @@
+names:
+- CO_EXHALED_PPM
+type: continuous
+scope: general
+units: ppm
+description: Carbon monoxide concentration in exhaled breath, in parts per million,
+  measured with a handheld CO monitor. A short-half-life biochemical marker of recent
+  smoke inhalation, used both as a continuous index of smoking intensity and, against
+  a threshold, as the standard objective confirmation of self-reported smoking abstinence.
+source_aliases:
+- alias: CO
+  note: '`CO` -- the bare two-letter form used in Ravva 2010 Table 1, Methods and
+    Figure 2. The full-word canonical is preferred over the bare abbreviation per
+    the standing canonical-naming rule and the `CARDIAC_OUTPUT` precedent (where the
+    same bare `CO` abbreviation denotes an unrelated hemodynamic quantity); the alias
+    is preserved so source datasets translate without value transformation.'
+  from: bullet
+- alias: ECO
+  note: '`ECO`, `eCO`, `CO_BREATH` -- alternate abbreviations in the smoking-cessation
+    literature.'
+  from: bullet
+example_models:
+- Ravva_2010_varenicline_car_w9_12.R
+- Ravva_2010_varenicline_nausea.R
+notes: 'Reference: (continuous). Typical smoking-cessation-trial abstinence threshold
+  is `<= 10 ppm`; document the threshold a given paper uses in `covariateData[[CO_EXHALED_PPM]]$notes`,
+  since it varies (6, 8 and 10 ppm all appear in the literature). **Name collision
+  warning:** the bare source abbreviation `CO` is used in the literature for both
+  exhaled carbon monoxide and cardiac output. The register resolves this by giving
+  each concept an explicit full-word canonical -- `CO_EXHALED_PPM` here and `CARDIAC_OUTPUT`
+  for the hemodynamic quantity -- and by keeping `CO` only as a per-concept source
+  alias. Always disambiguate from the source paper''s context before mapping a `CO`
+  column. The `_PPM` suffix is retained in the canonical name because the abstinence
+  threshold that gives this covariate most of its operational meaning is quoted in
+  ppm, and a percent-carboxyhemoglobin (`COHb`) measurement is a different quantity
+  on a different scale that should register its own canonical rather than reuse this
+  one. General scope: exhaled CO is an assay-independent measurement usable by any
+  smoking-related PK or PD analysis (it also appears as a CYP1A2-induction surrogate,
+  since polycyclic aromatic hydrocarbons in smoke induce CYP1A2 and exhaled CO tracks
+  recent smoke exposure). First registered on 2026-08-31 alongside the Ravva 2010
+  varenicline exposure-response extraction, as a documented-but-excluded covariate.'
+gloss: canonical for exhaled carbon monoxide concentration
+section: Lifestyle / medical history

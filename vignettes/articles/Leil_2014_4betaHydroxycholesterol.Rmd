@@ -88,7 +88,7 @@ conversions are from the NONMEM control stream in the Supplementary Data.
 | `lvmax` (Vmax_m) | 1,100 umol/h | Table 1 |
 | `lkm` (Km_m) | 2.10 umol/L | Table 1 |
 | `lfu` (Fus) | 0.040 | Table 1 |
-| `lqh` (QH) | 80 L/h | Table 1 |
+| `lq_liver` (QH) | 80 L/h | Table 1 |
 | `lmtt` (MTT) | 0.544 h | Table 1 |
 | `logitfdepot_ketoconazole` (FK) | logit(0.70) | Table 1 'F_K'; logit form from `$PK` (`F4 = 1 - EXP(FK)/(1+EXP(FK))`) |
 | `lka_ketoconazole` | 0.61 1/h | Table 1 |

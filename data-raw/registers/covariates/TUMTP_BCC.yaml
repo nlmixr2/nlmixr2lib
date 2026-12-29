@@ -1,0 +1,18 @@
+names:
+- TUMTP_BCC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = basal cell carcinoma (BCC; advanced, typically after hedgehog-inhibitor
+  therapy), 0 = other tumor types.
+reference_category: 0 = all other tumor types (in Nguyen 2022 the reference is NSCLC).
+source_aliases:
+- alias: TUMTYPN
+  note: '`TUMTYPN` (integer-coded tumor type; level 2 = BCC in the Nguyen 2022 control
+    stream) -- decompose into `TUMTP_BCC = as.integer(TUMTYPN == 2)`.'
+  from: bullet
+example_models: Nguyen_2022_cemiplimab.R
+notes: Follows the `TUMTP_<type>` decomposition pattern. Not to be confused with `TUMTP_BCL`
+  (B-cell lymphoma).
+gloss: canonical for basal-cell-carcinoma tumor-type indicator
+section: Oncology

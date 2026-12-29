@@ -1,0 +1,19 @@
+kind: pattern
+pattern:
+- CONC_<analyte>
+type: continuous
+scope: general
+description: Concentration of a named analyte carried as a model input. The token names the analyte; units are stated per model in `covariateData`.
+example_models:
+- Fukae_2024_valemetostat_orr_central.R
+notes: >-
+  Registered as a shape rather than an enumeration because the token is a label
+  the source paper chooses, not a member of a closed set: every new paper names
+  another one. The register held 120 enumerated members when this entry was
+  added, and extractions were still proposing more, so the list was drifting out
+  of date by construction and each new one carried a spurious "not canonical"
+  warning until someone registered it. An individually registered member still
+  takes precedence over this pattern, so entries that need their own units,
+  type or scope keep them.
+gloss: "exposure metric: concentration of an analyte"
+section: Drug exposure metrics

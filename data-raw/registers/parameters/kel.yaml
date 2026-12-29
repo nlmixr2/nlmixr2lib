@@ -1,0 +1,34 @@
+names:
+- kel
+type: bare-pk
+role: 'Bare (natural-scale) form of `lkel`: the first-order elimination rate constant,
+  both in K-PD / single-rate-constant elimination models with no explicit `vc` and
+  in rate-constant-parameterised disposition models that estimate an explicit `vc`
+  beside it (see `lkel` for why such a model must not be reparameterised to `cl` /
+  `vc`).'
+source_aliases:
+- alias: ke
+  note: '`ke` -- legacy.'
+  from: bullet
+- alias: kde
+  note: '`kde` -- paper-named (Mazzocco 2015 / Shoji 2017 / Xia 2024 KDE) form; replaced
+    2026-05-30 by the K-PD canonical-name retrofit.'
+  from: bullet
+- alias: kp
+  note: '`kp` -- paper-named (van Hasselt 2015 KP) form; replaced 2026-05-30 by the
+    K-PD canonical-name retrofit.'
+  from: bullet
+- alias: ps_elim
+  note: '`ps_elim`, `pc_elim` -- paper-named (Wilson 2015 p_S / p_C) bare drug-specific
+    K-PD elim rates; replaced 2026-05-30 by `kel_sunitinib` / `kel_irinotecan`.'
+  from: bullet
+example_models:
+- Mazzocco_2015_temozolomide.R
+- Shoji_2017_fosdagrocorat_oc.R
+- Shoji_2017_fosdagrocorat_p1np.R
+- vanHasselt_2015_eribulin.R
+- Wilson_2015_sunitinib_irinotecan_mouse.R
+- Xia_2024_warfarin.R
+- Baklouti_2026_amoxicillin.R
+gloss: canonical bare elimination rate constant (K-PD)
+section: Bare structural PK parameters

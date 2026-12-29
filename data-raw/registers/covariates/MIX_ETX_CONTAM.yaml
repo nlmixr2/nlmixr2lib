@@ -1,0 +1,30 @@
+names:
+- MIX_ETX_CONTAM
+type: binary
+scope: specific
+units: (binary)
+description: Per-subject latent mixture-model class indicator from the Thorsted 2019
+  piglet endotoxin / cytokine model. 1 = subject in the sub-population whose measured
+  endotoxin compartment starts at a contaminating amount `BASE_ETX * Propcont` (Thorsted
+  2019 Eq 1); 0 = subject whose endotoxin compartment starts at zero. Not a measured
+  covariate -- the per-subject latent-class index of a NONMEM `$MIX` block (S1 Text,
+  `NSPOP = 2`, sub-population 2). Time-fixed per subject.
+reference_category: 0 (no contamination; majority class at 60.1 % of the source cohort).
+source_aliases:
+- alias: MIXNUM
+  note: '`MIXNUM` -- NONMEM mixture sub-population index in Thorsted 2019 S1 Text
+    (`IF (MIXNUM == 2) SOIL = EBASE * PROP`); the binary indicator is `MIX_ETX_CONTAM
+    = as.integer(MIXNUM == 2)`.'
+  from: header
+example_models: Thorsted_2019_endotoxin.R
+notes: Population probability of `MIX_ETX_CONTAM = 1` is 0.399, fixed in the final
+  Thorsted 2019 run to the estimate of the endotoxin sub-model (Table 2 `MIX`; Results,
+  "because the inclusion of individuals without ETX observations led to instability
+  in the estimation of this parameter"). It is documented here and in `covariateData`
+  rather than carried as an unused `ini()` parameter, following the `MIX_LARGE_BASE`
+  precedent. For population simulation draw `MIX_ETX_CONTAM ~ Bernoulli(0.399)` per
+  subject; for typical-value simulation of an uncontaminated animal set it to 0. Scope
+  specific because the dichotomy is an assay / handling artefact tied to that dataset.
+gloss: 'canonical for binary mixture-model class indicator: pre-study endotoxin contamination
+  vs none'
+section: Occasion / period (IOV)

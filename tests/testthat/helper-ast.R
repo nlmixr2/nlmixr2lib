@@ -23,3 +23,46 @@ findBlock <- function(f, block_name) {
   }
   stop("`", block_name, "` block not found in function body")
 }
+
+# The parsed model({}) body of every installed modeldb file, named by file
+# basename. Read from the source text rather than by instantiating the models,
+# which takes seconds instead of the quarter hour ~2500 rxode2 builds cost.
+# Files without a model({}) block, or whose block does not parse on its own,
+# are left out.
+.modelDbModelBodies <- function(root = system.file("modeldb", package = "nlmixr2lib")) {
+  files <- list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)
+  out <- list()
+  for (f in files) {
+    txt <- paste(readLines(f, warn = FALSE), collapse = "\n")
+    m <- regexpr("model\\s*\\(\\s*\\{", txt)
+    if (m < 0) {
+      next
+    }
+    open <- m + attr(m, "match.length") - 1L
+    chars <- strsplit(substring(txt, open), "")[[1]]
+    depth <- 0L
+    close <- NA_integer_
+    for (i in seq_along(chars)) {
+      if (chars[[i]] == "{") {
+        depth <- depth + 1L
+      }
+      if (chars[[i]] == "}") {
+        depth <- depth - 1L
+        if (depth == 0L) {
+          close <- i
+          break
+        }
+      }
+    }
+    if (is.na(close)) {
+      next
+    }
+    body <- substring(txt, open, open + close - 1L)
+    e <- tryCatch(str2lang(body), error = function(e) NULL)
+    if (is.null(e)) {
+      next
+    }
+    out[[basename(f)]] <- e
+  }
+  out
+}

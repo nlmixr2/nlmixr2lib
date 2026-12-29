@@ -54,7 +54,7 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl` (CL/F)         | 1.72 L/h | Table 3, PK model row 'CL/F' |
 | `lvc` (V/F)          | 40.6 L | Table 3, PK model row 'V/F' |
-| `nn_fix` (No. transit compartments) | 3 fix | Table 3, PK model row 'No. trans comp' |
+| `ntr` (No. transit compartments) | 3 fix | Table 3, PK model row 'No. trans comp' |
 | `lmtt` (MTT)         | 0.867 h | Table 3, PK model row 'MTT' |
 | `lka` (Ka)           | 1.65 /h | Table 3, PK model row 'Ka' |
 | `lfdepot` (F)        | 100% fix | Table 3, PK model row 'F' |

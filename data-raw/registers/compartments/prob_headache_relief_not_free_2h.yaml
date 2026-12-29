@@ -1,0 +1,14 @@
+names:
+- prob_headache_relief_not_free_2h
+role: 'Probability (0..1) that the headache pain 2 hours after a single dose for a
+  migraine attack is mild (IHS pain intensity 1): relieved but not free. The middle
+  category of [[headache_pain_2h]], equal to `prob_headache_relief_2h - prob_headache_free_2h`.'
+example_models:
+- Li_2020_ubrogepant.R
+- Li_2020_ubrogepant_placebodelinked.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Not
+  a clinical endpoint in its own right; it exists because the rxode2 ordinal observation
+  takes the per-category probabilities of all but the last category, not the cumulative
+  ones.
+gloss: canonical pain-relief-without-pain-freedom-at-2-hours probability output
+section: Paper-specific PD-endpoint output states

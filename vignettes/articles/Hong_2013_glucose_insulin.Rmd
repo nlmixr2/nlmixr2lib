@@ -97,7 +97,7 @@ Both models use `glucose` as a state holding glucose **amount** in mg, `insulin`
 | Gaussian `ir_first`                         | mU/min                         | mU / min (Amplitude in mU, Tdur in min)                                              |
 | Linear `ir_second = gamma * t * delta_g`    | mU/min                         | mU/(min^2*(mg/L)) * min * (mg/L) = mU/min                                            |
 | `(CLI / VI) * insulin`                      | mU/min                         | (L/min / L) * mU = mU/min                                                            |
-| `kie * (insulin/VI - effect)`               | (mU/L)/min                     | (1/min) * (mU/L) = (mU/L)/min                                                        |
+| `ke0_insulin * (insulin/VI - effect)`               | (mU/L)/min                     | (1/min) * (mU/L) = (mU/L)/min                                                        |
 | MTT `absg` (Eq. 5)                          | mg/min                         | ktr (1/min) * meal dose (mg) * BIO, times the dimensionless Savic shape              |
 
 All ODE right-hand sides match their state-divided-by-time units consistently.

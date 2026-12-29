@@ -1,0 +1,543 @@
+---
+title: "Teduglutide (FDA 2019, NDA 203441 S-013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Teduglutide (FDA 2019, NDA 203441 S-013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2019_teduglutide"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2019_teduglutide"))$description`
+
+Teduglutide (GATTEX) is a recombinant analog of human glucagon-like
+peptide-2 approved for short bowel syndrome (SBS). Supplement 013 to NDA
+203441 extended the indication to pediatric patients 1 year and older. The
+FDA Inter-Disciplinary Review and Evaluation of that supplement (action date
+May 16, 2019) summarises, in its Office of Clinical Pharmacology appendix
+(Section 14.3.1), the population PK model that **the sponsor (Shire-NPS
+Pharmaceuticals) fitted**; the FDA reviewers did not fit a model of their
+own. Table 36 of the review prints the final model's typical values,
+covariate equations, between-subject variability and residual error, which
+are packaged here.
+
+The model is one-compartment with first-order subcutaneous absorption and a
+lag time. Body weight enters CL/F, Vc/F and Ka as estimated power functions;
+capped eGFR and ALT enter CL/F, age enters Vc/F, subjects without SBS or
+Crohn's disease have a 0.833-fold CL/F, and injection outside the abdomen
+lowers Ka by 0.690-fold.
+
+Related models: `Marier_2010_teduglutide` (adults, 8 studies) and
+`Marier_2021_teduglutide` (17 studies, 478 adult and pediatric subjects
+including Japanese patients) are the sponsor's published analyses of
+teduglutide. Neither has the estimates of Table 36 (for example, CL/F is
+16.0 L/h in Marier 2021 against 13.6 L/h here, and Marier 2021 has sex and
+formulation effects but no ALT effect), so this 459-subject, 12-study
+analysis is a separate data cut and is packaged as its own model.
+
+# Population
+
+The sponsor pooled 459 subjects from 12 clinical studies: pediatric SBS
+patients from studies TED-C13-003 and TED-C14-006 and adult subjects from the
+teduglutide clinical program (Section 14.3.1, PDF p. 124). The youngest
+patient was 1 year old (PDF p. 126). The review does not print a
+demographics table for the analysis dataset; its worked covariate examples
+quote body weights of 10.1 and 127 kg, eGFR of 4.43 and 473
+mL/min/1.73 m^2, ALT of 3 and 412 U/L and ages of 1 and 79 years, which
+appear to be the extremes of the data. Pediatric patients received 0.0125,
+0.025 or 0.05 mg/kg subcutaneously once daily; below-quantitation samples
+were handled with the M3 method.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Structure: 1-compartment, first-order absorption, lag time, linear elimination | -- | Section 14.3.1 (PDF p. 124); Section 6.3.1 (PDF p. 42) |
+| `lcl` (CL/F) | 13.6 L/h | Table 36 (PDF p. 125) |
+| `lvc` (Vc/F) | 33.1 L | Table 36 |
+| `lka` (Ka) | 0.318 1/h | Table 36 |
+| `ltlag` (ALAG) | 0.207 h | Table 36 |
+| `e_wt_cl` | 0.590, reference 70 kg | Table 36 |
+| `e_crcl_cl` | 0.322, reference 102 mL/min/1.73 m^2, eGFR capped at 150 | Table 36 and footnote |
+| `e_alt_cl` | 0.125, reference 24.0 U/L | Table 36 |
+| `e_nonsbscd_cl` | 0.833 if not SBS or Crohn's disease | Table 36 |
+| `e_wt_vc` | 1.65, reference 70 kg | Table 36 |
+| `e_age_vc` | -0.332, reference 34.0 years | Table 36 |
+| `e_wt_ka` | -0.624, reference 70 kg | Table 36 |
+| `e_injsite_ka` | 0.690 for SC administration other than abdomen | Table 36 |
+| `etalcl` | BSV 26.3% -> omega^2 = 0.06688 | Table 36 |
+| `etalvc` | BSV 39.2% -> omega^2 = 0.14294 | Table 36 |
+| `etalka` | BSV 26.1% -> omega^2 = 0.06590 | Table 36 |
+| ALAG IIV | none ('0, Fixed') | Table 36 |
+| `propSd` | 24.4% | Table 36 'Proportional Error (%)' |
+| `addSd` | 7.16 ng/mL | Table 36 'Additive Error (ng/mL)' |
+| Covariate worked examples | ratios at the data extremes | Section 14.3.1 bullets (PDF p. 124) |
+| Steady-state exposure by age group, 0.05 mg/kg | Cmax,ss, AUCss, CL/F, t1/2 | Table 3 (PDF p. 42) |
+| Pediatric renal-impairment simulations, 0.05 mg/kg | CL/F, Cmax,ss, AUCss | Tables 37 and 38 (PDF pp. 126-127) |
+| Pediatric normal renal function, 0.05 mg/kg | CL/F, Cmax,ss, AUCss | Table 39 (PDF p. 127) |
+
+```{r ini}
+mod <- readModelDb("FDA_2019_teduglutide")
+ini_df <- as.data.frame(rxode2::rxode(mod)$iniDf)
+th <- setNames(ini_df$est, ini_df$name)
+```
+
+## IIV round-trips to the published percentages
+
+```{r iiv}
+omega <- th[c("etalcl", "etalvc", "etalka")]
+cv <- 100 * sqrt(exp(omega) - 1)
+stopifnot(all(abs(cv - c(26.3, 39.2, 26.1)) < 0.05))
+knitr::kable(data.frame(eta = names(omega), omega2 = omega, cv_pct = cv), digits = 4, row.names = FALSE)
+```
+
+# Structural checks that need no cohort
+
+Section 14.3.1 quotes the covariate effects as ratios relative to the
+reference subject at the extremes of each covariate. These follow from the
+Table 36 equations alone, so they check the transcription exactly.
+
+```{r worked-examples}
+ratio <- function(x, ref, e) (x / ref)^e
+wex <- data.frame(
+  statement = c(
+    "CL/F at 10.1 kg: 68% lower", "CL/F at 127 kg: 42% higher",
+    "CL/F at eGFR 4.43: 64% lower",
+    "CL/F at ALT 3 U/L: 23% lower", "CL/F at ALT 412 U/L: 43% higher",
+    "Vc/F at 10.1 kg: 96% lower", "Vc/F at 127 kg: 2.7-fold",
+    "Vc/F at 1 year: 3-fold", "Vc/F at 79 years: 24% lower",
+    "Ka at 10.1 kg: 3.3-fold", "Ka at 127 kg: 31% lower"
+  ),
+  model = c(
+    ratio(c(10.1, 127), 70, th[["e_wt_cl"]]),
+    ratio(min(4.43, 150), 102, th[["e_crcl_cl"]]),
+    ratio(c(3, 412), 24, th[["e_alt_cl"]]),
+    ratio(c(10.1, 127), 70, th[["e_wt_vc"]]),
+    ratio(c(1, 79), 34, th[["e_age_vc"]]),
+    ratio(c(10.1, 127), 70, th[["e_wt_ka"]])
+  ),
+  published = c(0.32, 1.42, 0.36, 0.77, 1.43, 0.04, 2.7, 3, 0.76, 3.3, 0.69),
+  # Half a unit in the last digit the review prints.
+  tol = c(rep(0.005, 6), 0.05, 0.5, 0.005, 0.05, 0.005)
+)
+wex$pct_diff <- 100 * (wex$model - wex$published) / wex$published
+knitr::kable(wex, digits = 3)
+stopifnot(all(abs(wex$model - wex$published) <= wex$tol))
+```
+
+The same bullet prints absolute Ka values of 0.975 and 0.223 1/h at 10.1 and
+127 kg. Table 36 gives `0.318 x (10.1/70)^-0.624` = 1.06 1/h and
+`0.318 x (127/70)^-0.624` = 0.219 1/h; the ratios (3.3-fold and 31% lower)
+agree with the table, so the table is followed (see "Assumptions and
+deviations").
+
+The renal-impairment simulations of Tables 37 and 38 hold the 40 pediatric
+patients' other covariates fixed and set eGFR to one value per column, so the
+slope of log mean CL/F against log eGFR across the six columns recovers the
+eGFR exponent.
+
+```{r egfr-slope}
+egfr <- c(15, 22.5, 29, 30, 45, 59)
+cl_mean_pub <- c(3.76, 4.53, 4.80, 4.71, 5.54, 6.02)
+slope_pub <- unname(coef(stats::lm(log(cl_mean_pub) ~ log(egfr)))[2])
+knitr::kable(
+  data.frame(quantity = "eGFR exponent on CL/F", model = th[["e_crcl_cl"]], from_tables_37_38 = slope_pub),
+  digits = 3, row.names = FALSE
+)
+# Each published column is its own stochastic simulation of 40 patients (the
+# eGFR 29 column has a higher mean CL/F than the eGFR 30 column), so single
+# column ratios carry about 5% of Monte-Carlo noise; the six-point slope
+# averages it out. A missing cap or a wrong exponent moves it far more.
+stopifnot(abs(slope_pub - th[["e_crcl_cl"]]) < 0.03)
+```
+
+# Virtual cohort
+
+Table 3 of the review summarises the sponsor's model-predicted steady-state
+exposure at 0.05 mg/kg once daily for adult (n = 33), adolescent (n = 3) and
+pediatric (1-11 years, n = 37) SBS patients. Their covariate distributions
+are not printed, so the cohorts below are approximations (see "Assumptions
+and deviations"). Three SBS cohorts are simulated: 200 adults, 200 children
+aged 1-11 years and, for display only, 200 adolescents.
+
+```{r cohort}
+# rxSetSeed() fixes rxode2's draw on this machine only; its streams are
+# partitioned per solver thread, so another machine draws a different cohort.
+# Every assertion below is therefore on a cohort centre or a robust quantile.
+set.seed(20261225)
+rxode2::rxSetSeed(20261225)
+
+n_per_arm <- 200L
+tau <- 24
+n_dose <- 3L
+t_last <- (n_dose - 1L) * tau
+obs_grid <- t_last + c(0, seq(0.25, 8, by = 0.25), 9, 10, 12, 16, 20, 24)
+
+make_subjects <- function(n, group, id_offset) {
+  if (group == "Adult") {
+    age <- stats::runif(n, 18, 79)
+    wt <- pmin(pmax(stats::rlnorm(n, log(60), 0.2), 35), 127)
+    egfr <- pmin(pmax(stats::rlnorm(n, log(100), 0.3), 30), 200)
+  } else {
+    age <- if (group == "Pediatric") stats::runif(n, 1, 12) else stats::runif(n, 12, 18)
+    # Children with SBS are frequently small for age. The weight-for-age line
+    # is anchored to the weight Table 3 implies for the 1-11 year group:
+    # AUCss (ng*h/mL) = 1000 x 0.05 x WT / (CL/F), so the median weight is
+    # about 116 x 7.42 / 50 = 17.2 kg, at a median age of about 6.5 years.
+    wt <- pmin(pmax((6 + 1.8 * age) * stats::rlnorm(n, 0, 0.2), 10.1), 90)
+    # Schwartz-type pediatric eGFR is often above the 150 mL/min/1.73 m^2 cap;
+    # the column ratios of Tables 37-39 imply a typical pediatric eGFR near
+    # the cap (CL/F 7.87 vs 4.71 L/h at eGFR 30 gives (eGFR/30)^0.322 = 1.67,
+    # eGFR ~ 148).
+    egfr <- stats::rlnorm(n, log(145), 0.2)
+  }
+  data.frame(
+    id = id_offset + seq_len(n), group = group,
+    AGE = age, WT = wt, CRCL = egfr,
+    ALT = stats::rlnorm(n, log(28), 0.5),
+    DIS_SBS = 1L, DIS_CD = 0L, INJSITE_ARM = 0L, INJSITE_THIGH = 0L
+  )
+}
+
+make_events <- function(subj) {
+  n <- nrow(subj)
+  dose <- subj[rep(seq_len(n), each = n_dose), ]
+  dose$time <- rep((seq_len(n_dose) - 1L) * tau, times = n)
+  dose$amt <- 0.05 * dose$WT
+  dose$evid <- 1L
+  dose$cmt <- "depot"
+  obs <- subj[rep(seq_len(n), each = length(obs_grid)), ]
+  obs$time <- rep(obs_grid, times = n)
+  obs$amt <- 0
+  obs$evid <- 0L
+  obs$cmt <- "central"
+  dplyr::bind_rows(dose, obs) |> dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+subjects <- dplyr::bind_rows(
+  make_subjects(n_per_arm, "Adult", 0L),
+  make_subjects(n_per_arm, "Adolescent", n_per_arm),
+  make_subjects(n_per_arm, "Pediatric", 2L * n_per_arm)
+)
+events <- make_events(subjects)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+
+subjects |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    n = dplyr::n(), age_median = median(AGE), wt_median = median(WT),
+    egfr_median = median(CRCL), alt_median = median(ALT)
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events, keep = c("group"), returnType = "data.frame")
+sim_ss <- sim |> dplyr::filter(time >= t_last)
+```
+
+# Steady-state profile
+
+The review plots the model-predicted steady-state Cmax and AUC by age group
+(Figure 2, PDF p. 43) rather than concentration-time profiles; the profile
+below shows the simulated median and 5th-95th percentiles by group.
+
+```{r profile}
+vpc <- sim_ss |>
+  dplyr::mutate(tad = time - t_last) |>
+  dplyr::group_by(group, tad) |>
+  dplyr::summarise(
+    p05 = stats::quantile(Cc, 0.05), p50 = median(Cc), p95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~group) +
+  labs(
+    x = "Time after dose (h)", y = "Teduglutide Cc (ng/mL)",
+    title = "Simulated steady-state teduglutide, 0.05 mg/kg SC once daily",
+    caption = "Median and 5th-95th percentile of 200 simulated SBS patients per group."
+  )
+```
+
+# PKNCA validation
+
+```{r pknca}
+conc_df <- sim_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, group) |>
+  # The pre-dose trough can be ODE round-off of order -1e-16 ng/mL, which
+  # PKNCA would propagate into a NaN AUC; clamp it to 0.
+  dplyr::mutate(Cc = pmax(Cc, 0))
+# The interval starts at t_last, which is itself a simulated observation (the
+# pre-dose trough), so every subject has an anchor row for AUC0-tau.
+stopifnot(all(tapply(conc_df$time, conc_df$id, min) == t_last))
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, group)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | group + id, concu = "ng/mL", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | group + id, doseu = "mg")
+intervals <- data.frame(start = t_last, end = t_last + tau, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against Table 3 (SBS patients, 0.05 mg/kg)
+
+Table 3 reports the median of the model-predicted individual steady-state
+exposure; `ncaComparisonTable()` pools the simulated subjects by their median
+too. The adolescent group (n = 3 in the review) is shown but not gated.
+
+```{r nca-compare}
+published <- data.frame(
+  group = c("Adult", "Adolescent", "Pediatric"),
+  cmax = c(32.3, 31.3, 30.7),
+  auclast = c(204, 152, 116)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "group",
+  params = c("cmax", "auclast"),
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated steady-state NCA vs Table 3 medians. * flags a >20% difference.")
+```
+
+The individual CL/F and the model-derived half-life `ln(2) * Vc/F / (CL/F)`
+of Table 3 are compared the same way. A PKNCA terminal half-life would
+estimate the slower of absorption and elimination, which is absorption in
+adults (Ka about 0.3 1/h against an elimination rate constant about 0.5 1/h),
+so the model-derived quantity is compared.
+
+```{r param-compare}
+indiv <- sim_ss |>
+  dplyr::distinct(id, group, cl, vc) |>
+  dplyr::mutate(thalf = log(2) * vc / cl)
+param_cmp <- indiv |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(cl = median(cl), thalf = median(thalf)) |>
+  tidyr::pivot_longer(-group, names_to = "parameter", values_to = "simulated") |>
+  dplyr::left_join(
+    data.frame(
+      group = rep(c("Adult", "Adolescent", "Pediatric"), each = 2),
+      parameter = rep(c("cl", "thalf"), 3),
+      published = c(14.8, 1.01, 12.5, 0.952, 7.42, 0.665)
+    ),
+    by = c("group", "parameter")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (simulated - published) / published)
+param_cmp |>
+  dplyr::rename(
+    Group = group, Parameter = parameter, `Simulated median` = simulated,
+    `Table 3 median` = published, `% difference` = pct_diff
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+Steady-state AUC is set by dose and CL/F alone, so it and CL/F are the
+structural checks; they agree with Table 3 within about 20%. Simulated
+Cmax,ss runs 15-35% above the Table 3 medians, and the adult half-life above
+the published one. Both depend on the distribution of Ka and Vc/F across the
+patients, which in turn depends on covariates the review does not print:
+the patients' ages and weights, and the injection sites (Ka x 0.690 outside
+the abdomen; a cohort injected in the arm or thigh has a Cmax about 20%
+lower at the same AUC). They are therefore held only to a wide envelope that
+catches a mis-transcribed exponent, not to the Table 3 values.
+
+```{r nca-gate}
+sim_med <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::group_by(group, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+gate <- published |>
+  dplyr::rename(cmax_pub = cmax, auclast_pub = auclast) |>
+  dplyr::inner_join(sim_med, by = "group") |>
+  dplyr::filter(group != "Adolescent") |>
+  dplyr::mutate(
+    cmax_pct = 100 * (cmax - cmax_pub) / cmax_pub,
+    auc_pct = 100 * (auclast - auclast_pub) / auclast_pub
+  )
+param_gate <- param_cmp |> dplyr::filter(group != "Adolescent")
+stopifnot(nrow(gate) == 2L, !anyNA(gate$cmax_pct), !anyNA(gate$auc_pct), nrow(param_gate) == 4L)
+# AUC and CL/F: cohort centres against approximate covariate distributions,
+# bound 25%. A sign error on the CL/F weight exponent alone moves pediatric
+# CL/F about 4-fold.
+stopifnot(
+  all(abs(gate$auc_pct) < 25),
+  all(abs(param_gate$pct_diff[param_gate$parameter == "cl"]) < 25)
+)
+# Cmax and half-life: envelope only (see text). A sign error on the Vc/F
+# weight exponent moves pediatric Vc/F about 100-fold.
+stopifnot(
+  all(abs(gate$cmax_pct) < 50),
+  all(abs(param_gate$pct_diff[param_gate$parameter == "thalf"]) < 50)
+)
+```
+
+The steady-state AUC over the dosing interval is also a mass-balance check:
+for linear PK, `AUC0-tau` equals `Dose / (CL/F)` for every subject.
+
+```{r auc-massbalance}
+mb <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(id, auclast = PPORRES) |>
+  dplyr::inner_join(sim_ss |> dplyr::distinct(id, cl), by = "id") |>
+  dplyr::inner_join(dose_df |> dplyr::distinct(id, amt), by = "id") |>
+  dplyr::mutate(pct = 100 * (auclast - 1000 * amt / cl) / (1000 * amt / cl))
+stopifnot(nrow(mb) == 3L * n_per_arm)
+# Same drawn parameters on both sides; the residual is trapezoidal error on the
+# 15-minute grid plus the small carry-over from the previous dose.
+stopifnot(abs(median(mb$pct)) < 3, stats::quantile(abs(mb$pct), 0.9) < 5)
+```
+
+# Pediatric renal impairment (Tables 37-39)
+
+No children with renal impairment were enrolled. To support a 50% dose
+reduction, the sponsor simulated the 40 pediatric SBS patients treated with
+0.05 mg/kg with their actual demographics and eGFR set to 15, 22.5, 29, 30,
+45 or 59 mL/min/1.73 m^2 (Tables 37 and 38); Table 39 gives the same
+patients' exposure with their own (normal) renal function. The pediatric
+cohort above is re-simulated here with eGFR set to each value.
+
+```{r renal}
+ped <- subjects |> dplyr::filter(group == "Pediatric")
+renal_scen <- c(NA, egfr)
+renal_names <- c("Normal", paste0("eGFR ", egfr))
+renal_events <- dplyr::bind_rows(lapply(seq_along(renal_scen), function(i) {
+  s <- ped
+  if (!is.na(renal_scen[i])) s$CRCL <- renal_scen[i]
+  s$id <- s$id + i * 10000L
+  s$group <- renal_names[i]
+  make_events(s)
+}))
+sim_renal <- rxode2::rxSolve(mod, renal_events, keep = c("group"), returnType = "data.frame") |>
+  dplyr::filter(time >= t_last)
+
+renal_sum <- sim_renal |>
+  dplyr::mutate(tad = time - t_last) |>
+  dplyr::group_by(group, id) |>
+  dplyr::summarise(
+    cl = cl[1],
+    cmax = max(Cc),
+    auc = sum(diff(tad) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(cl = mean(cl), cmax = mean(cmax), auc = mean(auc))
+
+renal_pub <- data.frame(
+  group = renal_names,
+  cl_pub = c(7.87, cl_mean_pub),
+  cmax_pub = c(33.2, 49.4, 44.2, 43.4, 45.5, 43.7, 39.0),
+  auc_pub = c(130, 270, 222, 215, 216, 182, 172)
+)
+renal_cmp <- renal_pub |>
+  dplyr::inner_join(renal_sum, by = "group") |>
+  dplyr::mutate(
+    cl_pct = 100 * (cl - cl_pub) / cl_pub,
+    cmax_pct = 100 * (cmax - cmax_pub) / cmax_pub,
+    auc_pct = 100 * (auc - auc_pub) / auc_pub
+  )
+renal_cmp |>
+  dplyr::rename(
+    Scenario = group, `CL/F pub (L/h)` = cl_pub, `CL/F sim` = cl,
+    `Cmax,ss pub (ng/mL)` = cmax_pub, `Cmax,ss sim` = cmax,
+    `AUCss pub (ng*h/mL)` = auc_pub, `AUCss sim` = auc
+  ) |>
+  dplyr::select(-dplyr::ends_with("_pct")) |>
+  knitr::kable(digits = 2, caption = "Means of the simulated pediatric cohort against Tables 37-39 (means of 40 patients).")
+```
+
+The exposure ratios relative to normal renal function are what the dose
+recommendation rests on: the review quotes 32% to 66% higher AUCss for
+moderate and 65% to 2-fold higher AUCss for severe impairment.
+
+```{r renal-gate}
+auc_ratio <- renal_cmp |>
+  dplyr::mutate(
+    sim_ratio = auc / auc[group == "Normal"],
+    pub_ratio = auc_pub / auc_pub[group == "Normal"]
+  ) |>
+  dplyr::filter(group != "Normal") |>
+  dplyr::select(group, sim_ratio, pub_ratio)
+knitr::kable(auc_ratio, digits = 2, caption = "AUCss relative to normal renal function.")
+stopifnot(nrow(renal_cmp) == 7L, !anyNA(renal_cmp$cl_pct))
+# The cohort approximates the 40 patients; the centre of CL/F and AUCss moves
+# with the cohort, so the bound is 25%. The AUC ratio to normal function is
+# set by the eGFR exponent and cap and depends little on the cohort. Cmax,ss
+# runs high for the reasons given under Table 3 and is held to the envelope.
+stopifnot(
+  all(abs(renal_cmp$cl_pct) < 25),
+  all(abs(renal_cmp$auc_pct) < 25),
+  all(abs(auc_ratio$sim_ratio / auc_ratio$pub_ratio - 1) < 0.15),
+  all(abs(renal_cmp$cmax_pct) < 50)
+)
+```
+
+# Assumptions and deviations
+
+* **Who fitted the model.** The sponsor (Shire-NPS) fitted the model
+  (report cited in the review as the Applicant's Population PK Analysis,
+  SHIR-CSC-148); the FDA reviewers summarised it and did not fit their own.
+* **Review identity.** The Drugs@FDA pediatric mirror files this review
+  under the original NDA 203441 approval date (December 21, 2012); the
+  document itself is the Supplement 013 review with an action date of May
+  16, 2019, so the model is named for 2019.
+* **BSV convention.** Table 36 reports BSV in percent. It is taken as the
+  coefficient of variation of a log-normal random effect, omega^2 =
+  log(CV^2 + 1), the convention of the sponsor's published analysis of the
+  same program (Marier 2021). Reading the percentages as sqrt(omega^2)
+  instead would change the variances by 2-6%.
+* **IIV covariances.** Only variances are printed; the random effects are
+  encoded as uncorrelated.
+* **Residual error.** Combined additive (7.16 ng/mL) and proportional
+  (24.4%) error, both taken as standard deviations.
+* **Disease effect.** Table 36 applies 0.833 to CL/F 'if not SBS or Crohn's
+  Disease'. SBS and Crohn's disease patients therefore share the reference;
+  the factor applies when both `DIS_SBS` and `DIS_CD` are 0.
+* **eGFR.** The review does not state the estimating equation for eGFR in
+  adults or children. Supply the uncapped value; the model caps it at 150
+  mL/min/1.73 m^2. The review's prose says '150 L/min/1.73m2', a typographic
+  slip for mL/min.
+* **Absolute Ka in the worked example.** The review quotes Ka of 0.975 and
+  0.223 1/h at 10.1 and 127 kg, whereas Table 36 gives 1.06 and 0.219 1/h.
+  The fold-changes it quotes (3.3-fold higher, 31% lower) agree with Table
+  36, so the table is followed. (A weight exponent near -0.58 would
+  reproduce both absolute values; it would lower pediatric Ka by about 6%.)
+* **Cmax,ss.** The packaged model reproduces the AUCss and CL/F of Tables 3
+  and 37-39 within about 20% but gives a Cmax,ss 15-35% above the published
+  values with the cohorts used here. The parameters were not adjusted; the
+  difference is attributed to the unprinted covariate distributions,
+  injection sites included.
+* **Virtual cohorts.** No demographics are printed for the Table 3 age
+  groups or the 40 pediatric patients of Tables 37-39. Adults are
+  simulated at a median of 60 kg and eGFR 100; children at a weight-for-age
+  line anchored to the median weight implied by Table 3 (AUC = dose / CL/F)
+  and an eGFR near the cap, as implied by the CL/F ratio of Tables 37 and
+  39. ALT is drawn with a median of 28 U/L. All cohorts are SBS patients
+  dosed in the abdomen.
+* **Not packaged.** Table 1 (PDF p. 40) summarises individual estimates from
+  a separate study-specific population PK analysis of study TED-C13-003
+  without typical values or variability, so it cannot be rebuilt. The
+  logistic exposure-safety regressions of Section 14.3.3 (vomiting,
+  abdominal pain, upper respiratory infection) print only Wald p-values, not
+  coefficients.

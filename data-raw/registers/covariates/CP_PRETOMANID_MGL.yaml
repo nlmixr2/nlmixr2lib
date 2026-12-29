@@ -1,0 +1,23 @@
+names:
+- CP_PRETOMANID_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: 'Instantaneous plasma concentration of pretomanid (PA-824, the parent
+  molecule) supplied per record as a time-varying covariate rather than computed from
+  a coupled PK model. Used as the pretomanid driver of an exposure-QTc model. Supply
+  from an upstream pretomanid population PK model (e.g. `Salinger_2019_pretomanid.R`
+  or `Nyangwa_2026_pretomanid.R` in this registry) or from observed time-matched samples.
+  Units: equivalently ug/mL.'
+source_aliases:
+- alias: CPA
+  note: '`CPA`, `Pa` -- Abdelwahab 2026 analyte name for the pretomanid concentration
+    driver.'
+  from: bullet
+example_models: Abdelwahab_2026_bedaquiline_pretomanid_clofazimine.R
+notes: 'Reference: enters a sigmoid-Emax competitive-interaction term through `CP_PRETOMANID_MGL
+  / ec50_pretomanid` (EC50 26.9 mg/L in Abdelwahab 2026). Set to 0 outside pretomanid
+  exposure. Specific scope; plasma matrix. Member of the `CP_<DRUG>_<UNITS>` family.'
+gloss: canonical for instantaneous pretomanid plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

@@ -94,7 +94,7 @@ str(readModelDb("Sang_2021_doxorubicin_human_qsp")()$population)
 | `lkout_edv` | 0.126 1/h | 0.0308 1/h | Mlxtran; Table 1 |
 | `lkout_sv` | 0.126 1/h | 0.0308 1/h | Table S5; Table 1 |
 | `lfb0` | 0.0029 1/mmHg | 0.0029 1/mmHg | Mlxtran; Table 1 FB_MAP_0 |
-| `e_bslmap_fb` | -1.98 | -1.98 | Methods (Snelder 2014) |
+| `e_mean_arterial_pressure_bl_fb` | -1.98 | -1.98 | Methods (Snelder 2014) |
 | `lfb_lvesv` | 1.43 1/mL | 2.532e-3 1/mL | Table S5; Table 1 |
 | `lktr` | 0.021 1/h | -- | Table S5 kt |
 | `lauc50_ep` | 1390 ug*h/mL | 1390 ug*h/mL | Table S5; Table 1 |
@@ -127,7 +127,7 @@ pk_events <- dplyr::bind_rows(
   data.frame(id = 2L, time = 0, evid = 1L, amt = dose_ug, cmt = "depot", treatment = "5 mg/kg i.p."),
   data.frame(id = 2L, time = t_pk, evid = 0L, amt = 0, cmt = NA_character_, treatment = "5 mg/kg i.p.")
 ) |>
-  dplyr::mutate(dvid = ifelse(evid == 0L, 1L, NA_integer_), LVEDV_BL = 0.385, LVESV_BL = 0.085, MAP_BL = 106.596, STRAIN_SD = 1)
+  dplyr::mutate(dvid = ifelse(evid == 0L, 1L, NA_integer_), LVEDV_BL = 0.385, LVESV_BL = 0.085, MEAN_ARTERIAL_PRESSURE_BL = 106.596, STRAIN_SD = 1)
 
 pk_sim <- rxode2::rxSolve(mod_rat, pk_events, keep = "treatment", returnType = "data.frame",
                           atol = 1e-10, rtol = 1e-10, maxsteps = 1e6)
@@ -205,7 +205,7 @@ rates are derived from the pre-dose steady state.
 
 ```{r rat-steady}
 ss_events <- data.frame(id = 1L, time = c(0, 24, 240, 2400), evid = 0L, amt = 0, dvid = 1L,
-                        LVEDV_BL = 0.385, LVESV_BL = 0.085, MAP_BL = 106.596, STRAIN_SD = 0)
+                        LVEDV_BL = 0.385, LVESV_BL = 0.085, MEAN_ARTERIAL_PRESSURE_BL = 106.596, STRAIN_SD = 0)
 ss <- rxode2::rxSolve(mod_rat, ss_events, returnType = "data.frame")
 ss[, c("time", "LVEF", "LVEDV", "LVESV", "MAP", "hr", "tpr")]
 stopifnot(
@@ -247,7 +247,7 @@ make_study <- function(i) {
     data.frame(time = obs, evid = 0L, amt = 0, cmt = NA_character_, dvid = 1L)
   ) |>
     dplyr::mutate(id = i, study = s$study, STRAIN_SD = s$STRAIN_SD,
-                  LVEDV_BL = s$lvedv_bl, LVESV_BL = s$lvesv_bl, MAP_BL = s$map_bl)
+                  LVEDV_BL = s$lvedv_bl, LVESV_BL = s$lvesv_bl, MEAN_ARTERIAL_PRESSURE_BL = s$map_bl)
 }
 rat_events <- dplyr::bind_rows(lapply(seq_len(nrow(studies)), make_study)) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
@@ -337,7 +337,7 @@ mod_hum_typ <- rxode2::zeroRe(rxode2::rxode2(mod_hum))
 hum_ss <- data.frame(
   id = rep(1:2, each = 3), time = rep(c(0, 240, 2400), 2), evid = 0L, amt = 0, dvid = 1L,
   CEFFECT = 0, LVEDV_BL = rep(c(113, 141), each = 3), LVESV_BL = rep(c(48, 76), each = 3),
-  HR_BL = 70, MAP_BL = rep(c(70 * 0.02 * 65, 70 * 0.025 * 65), each = 3)
+  HR_BL = 70, MEAN_ARTERIAL_PRESSURE_BL = rep(c(70 * 0.02 * 65, 70 * 0.025 * 65), each = 3)
 )
 hs <- rxode2::rxSolve(mod_hum_typ, hum_ss, returnType = "data.frame")
 hs[, c("id", "time", "LVEF", "LVEDV", "LVESV", "MAP")]
@@ -370,7 +370,7 @@ fig4_events <- function(auc_total, lvedv, map, id = 1L) {
   sv <- lvedv * 65 / 113
   data.frame(id = id, time = tt, evid = 0L, amt = 0, dvid = 1L,
              CEFFECT = ifelse(on, auc_total / (9 * 24), 0),
-             LVEDV_BL = lvedv, LVESV_BL = lvedv - sv, HR_BL = 70, MAP_BL = map)
+             LVEDV_BL = lvedv, LVESV_BL = lvedv - sv, HR_BL = 70, MEAN_ARTERIAL_PRESSURE_BL = map)
 }
 lvef_change <- function(auc_total, auc50, lvedv, map) {
   m <- mod_hum_typ |> rxode2::ini(lauc50_ep = log(auc50))
@@ -501,8 +501,10 @@ cohort_events <- dplyr::bind_rows(lapply(seq_len(nrow(pts)), function(i) {
   e$arm <- p$arm
   e
 }))
+# Each patient's 330-day run crosses 18 switches of the driver; at 1e6 steps
+# one patient of the 200 cannot be integrated, at 1e7 every one is.
 cohort <- rxode2::rxSolve(mod_hum, cohort_events, keep = "arm", covsInterpolation = "locf",
-                          returnType = "data.frame", maxsteps = 1e6)
+                          returnType = "data.frame", maxsteps = 1e7)
 cohort_end <- cohort |>
   dplyr::group_by(id, arm) |>
   dplyr::summarise(change = 100 * (dplyr::last(LVEF) / dplyr::first(LVEF) - 1),

@@ -1,0 +1,672 @@
+---
+title: "Posaconazole (Wasmann 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Posaconazole (Wasmann 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+mod <- readModelDb("Wasmann_2020_posaconazole")
+ui <- rxode2::rxode(mod)
+```
+
+# Model and source
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [J Antimicrob Chemother 2020;75(4):1006-1013](https://doi.org/10.1093/jac/dkz546)
+* Open-access full text: [PMC7069473](https://pmc.ncbi.nlm.nih.gov/articles/PMC7069473/)
+* Clinical trial registration: [NCT03246386](https://clinicaltrials.gov/study/NCT03246386)
+
+# Population
+
+Wasmann et al. (2020) conducted a prospective, open-label, single-dose,
+multicentre pharmacokinetic study in 24 adult volunteers in The Netherlands
+(St Antonius Hospital, Utrecht/Nieuwegein, and Radboud University Medical
+Center, Nijmegen; baseline demographics in Table 1 of the publication):
+
+* **Normal-weight 300 mg IV** ($n = 8$, BMI 18.5-25 kg/m^2 at screening): 4 male / 4 female (50% female), median age 22 years (range 20-37), median total body weight (TBW) 72.3 kg (range 61.4-85.4), median BMI 22.5 kg/m^2 (range 20.2-25.4), median Janmahasatian lean body weight (LBW) 52.3 kg (range 41.3-65.1).
+* **Morbidly obese 300 mg IV** ($n = 8$, BMI > 35 kg/m^2 undergoing laparoscopic gastric bypass or sleeve gastrectomy): 4 male / 4 female (50% female), median age 51 years (range 31-63), median TBW 129 kg (range 109-190), median BMI 42.1 kg/m^2 (range 38.3-51.5), median LBW 69.6 kg (range 54.2-98.9).
+* **Morbidly obese 400 mg IV** ($n = 8$, BMI > 35 kg/m^2 undergoing laparoscopic bariatric surgery): 4 male / 4 female (50% female), median age 37.5 years (range 25-50), median TBW 144 kg (range 107-175), median BMI 43.6 kg/m^2 (range 34.9-46.0), median LBW 69.3 kg (range 61.5-98.9).
+
+All subjects had normal liver, kidney, and haematological function. Posaconazole
+was infused via peripheral venous catheter over 30 min, and 226 plasma samples
+were collected at 0.75, 1, 1.25, 1.5, 2, 4, 8, 12, and 24 h after start of
+infusion, with an additional 48 h sample in all normal-weight subjects and
+obese subjects still admitted. Plasma concentrations were assayed by UPLC-UV
+(LLOQ 0.053 mg/L, ULOQ 10.55 mg/L).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Wasmann_2020_posaconazole")()$population`).
+
+# Source trace
+
+Every parameter estimate and equation in
+`inst/modeldb/specificDrugs/Wasmann_2020_posaconazole.R` is traced below to its
+exact location in Wasmann et al. (2020).
+
+| Equation / parameter | Encoded value | Source value (RSE %) [95% SIR CI] | Source location |
+|---|---|---|---|
+| `lcl` | `log(5.83)` | `CL_70kg = 5.83 L/h` (4.4%) [5.33-6.27] | Table 2 (Final model), p. 1009; Results eq. 1 |
+| `lq` | `log(60.3)` | `Q = 60.3 L/h` (19%) [41.2-85.8] | Table 2 (Final model), p. 1009 |
+| `lvc` | `log(150)` | `Vc; 70kg = 150 L` (12%) [119-187] | Table 2 (Final model), p. 1009; Results eq. 2 |
+| `lvp` | `log(96.2)` | `Vp; 70kg = 96.2 L` (12%) [73.7-118] | Table 2 (Final model), p. 1009; Results eq. 3 |
+| `e_wt_cl` | `0.54` | `theta1 = 0.54` (26%) [0.26-0.78] | Table 2 (Final model), p. 1009; Results eq. 1 |
+| `e_wt_vc` | `0.77` | `theta2 = 0.77` (24%) [0.40-1.12] | Table 2 (Final model), p. 1009; Results eq. 2 |
+| `e_wt_vp` | `1.16` | `theta3 = 1.16` (18%) [0.779-1.56] | Table 2 (Final model), p. 1009; Results eq. 3 |
+| `etalvc` | `0.08344461` | `IIV Vc = 29.5%` (16%) [22.2-42.6]; `omega^2 = log(0.295^2 + 1)` | Table 2 (Final model) & footnote a, p. 1009 |
+| `propSd` | `0.164` | `sigma_prop = 16.4%` (5.1%) [15.1-18.2] | Table 2 (Final model), p. 1009 |
+| `cl` | `exp(lcl) * (WT / 70)^e_wt_cl` | `CL_i = 5.83 * (TBW_i / 70)^0.54` | Results, p. 1008; Table 2 |
+| `q` | `exp(lq)` | `Q = 60.3 L/h` (no weight scaling) | Table 2 (Final model), p. 1009 |
+| `vc` | `exp(lvc + etalvc) * (WT / 70)^e_wt_vc` | `Vc,i = 150 * (TBW_i / 70)^0.77 * exp(eta_Vc)` | Results, p. 1008; Table 2 |
+| `vp` | `exp(lvp) * (WT / 70)^e_wt_vp` | `Vp,i = 96.2 * (TBW_i / 70)^1.16` | Results, p. 1008; Table 2 |
+| `d/dt(central)`, `d/dt(peripheral1)` | Linear 2-cmt IV ODEs | Two-compartment model with first-order elimination | Results, p. 1008 |
+| `Cc` | `central / vc`, `~ prop(propSd)` | Proportional residual error model | Results, p. 1008; Table 2 |
+
+# Virtual cohort
+
+Original individual concentration-time data are not publicly available. To
+reproduce the three study arms of Table 1 and Figure 1, we generate a virtual
+cohort of 150 subjects per arm (`n = 450` total; disjoint subject IDs across
+arms). Within each arm, total body weight (`WT`) is sampled from a two-piece
+uniform distribution split equally below and above the published arm median so
+that the virtual arm matches the published median and `[min, max]` range from
+Table 1. Each subject receives a single 30-min IV infusion (`dur = 0.5` h) at
+`time = 0` into `cmt = "central"`.
+
+```{r cohort}
+set.seed(202004)
+
+sample_piecewise_wt <- function(n, wt_min, wt_med, wt_max) {
+  n_lo <- floor(n / 2)
+  n_hi <- n - n_lo
+  sample(c(
+    stats::runif(n_lo, wt_min, wt_med),
+    stats::runif(n_hi, wt_med, wt_max)
+  ))
+}
+
+make_sd_cohort <- function(n, treatment, dose_mg, wt_min, wt_med, wt_max, id_offset = 0L) {
+  obs_times <- sort(unique(c(
+    0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 6, 8, 12, 16, 20, 24, 36, 48, 72, 96, 120
+  )))
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = sample_piecewise_wt(n, wt_min, wt_med, wt_max),
+    treatment = treatment
+  )
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = dose_mg,
+      dur = 0.5,
+      evid = 1L,
+      cmt = "central"
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = 0,
+      dur = 0,
+      evid = 0L,
+      cmt = "central"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 150L
+events_sd <- dplyr::bind_rows(
+  make_sd_cohort(n_per_arm, "Normal-weight 300 mg", 300, 61.4, 72.3, 85.4, id_offset = 0L),
+  make_sd_cohort(n_per_arm, "Obese 300 mg",         300, 109,  129,  190,  id_offset = 150L),
+  make_sd_cohort(n_per_arm, "Obese 400 mg",         400, 107,  144,  175,  id_offset = 300L)
+)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = c("treatment", "WT"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(
+  nrow(sim_sd) > 0,
+  all(!is.na(sim_sd$Cc)),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE))
+)
+```
+
+# Replicate published figures
+
+## Figure 1 -- Single-dose plasma concentration-time profiles (0-24 h)
+
+Wasmann et al. Figure 1 displays the observed mean (SD) plasma
+concentration-time profiles over 0-24 h in the three study groups, sampled from
+0.75 h to 24 h. Below we plot the simulated mean (+/- SD) at the study's
+scheduled sampling times (0.75, 1, 1.25, 1.5, 2, 4, 8, 12, and 24 h) alongside
+the continuous mean trajectory. As in the publication, the normal-weight 300 mg
+group shows the highest exposure, the obese 400 mg group is intermediate, and
+the obese 300 mg group has the lowest exposure.
+
+```{r figure-1}
+# Replicates Figure 1 of Wasmann 2020: mean (SD) plasma posaconazole profiles over 0-24 h.
+study_times <- c(0.75, 1, 1.25, 1.5, 2, 4, 8, 12, 24)
+
+fig1_summary <- sim_sd |>
+  dplyr::filter(time %in% study_times) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    mean_Cc = mean(Cc, na.rm = TRUE),
+    sd_Cc = stats::sd(Cc, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c("Normal-weight 300 mg", "Obese 400 mg", "Obese 300 mg")
+    )
+  )
+
+ggplot(fig1_summary, aes(x = time, y = mean_Cc, linetype = treatment, shape = treatment)) +
+  geom_errorbar(
+    aes(ymin = pmax(mean_Cc - sd_Cc, 0), ymax = mean_Cc + sd_Cc),
+    width = 0.35,
+    alpha = 0.45,
+    linetype = "solid"
+  ) +
+  geom_line(linewidth = 0.7) +
+  geom_point(size = 1.8) +
+  scale_x_continuous(breaks = seq(0, 24, by = 6), limits = c(0, 24.5)) +
+  scale_y_continuous(limits = c(0, 2.6), breaks = seq(0, 2.5, by = 0.5)) +
+  labs(
+    x = "Time (h)",
+    y = "Posaconazole concentration (mg/L)",
+    linetype = "Group",
+    shape = "Group",
+    title = "Figure 1 -- Simulated mean (+/- SD) plasma concentrations",
+    caption = "Replicates Figure 1 of Wasmann 2020 (0.75-24 h scheduled study sampling times)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Figure 3 -- Simulated typical-patient regimens across body weight (60-180 kg)
+
+Wasmann et al. Figure 3 simulates five typical patients (60, 90, 120, 150, and
+180 kg) receiving a twice-daily 300 mg IV loading dose on day 1 (0 and 12 h),
+followed by 300 mg IV once daily on days 2-6 (24, 48, 72, 96, and 120 h), and
+switching to 400 mg IV once daily from day 7 (144 h) through day 12 (264 h;
+profile shown through 288 h), each infused over 30 min.
+
+```{r figure-3}
+# Replicates Figure 3 of Wasmann 2020: five typical patients (zeroRe) on 300 mg -> 400 mg IV.
+wts_fig3 <- c(60, 90, 120, 150, 180)
+dose_times_fig3 <- c(0, 12, 24, 48, 72, 96, 120, 144, 168, 192, 216, 240, 264)
+dose_amts_fig3 <- ifelse(dose_times_fig3 < 144, 300, 400)
+obs_grid_fig3 <- sort(unique(c(
+  seq(0, 288, by = 1),
+  dose_times_fig3,
+  dose_times_fig3 + 0.5
+)))
+
+events_fig3 <- dplyr::bind_rows(lapply(seq_along(wts_fig3), function(i) {
+  doses <- tibble::tibble(
+    id = i,
+    time = dose_times_fig3,
+    amt = dose_amts_fig3,
+    dur = 0.5,
+    evid = 1L,
+    cmt = "central",
+    WT = wts_fig3[i]
+  )
+  obs <- tibble::tibble(
+    id = i,
+    time = obs_grid_fig3,
+    amt = 0,
+    dur = 0,
+    evid = 0L,
+    cmt = "central",
+    WT = wts_fig3[i]
+  )
+  dplyr::bind_rows(doses, obs)
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_fig3 <- rxode2::rxSolve(
+  mod |> rxode2::zeroRe(),
+  events = events_fig3,
+  keep = "WT",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(wt_label = factor(paste0(WT, " kg"), levels = paste0(wts_fig3, " kg")))
+
+# Deterministic checkpoints matching Figure 3 of Wasmann 2020
+trough_144 <- sim_fig3 |>
+  dplyr::filter(time == 144) |>
+  dplyr::arrange(WT)
+trough_288 <- sim_fig3 |>
+  dplyr::filter(time == 288) |>
+  dplyr::arrange(WT)
+peak_05_60 <- sim_fig3 |>
+  dplyr::filter(WT == 60, time == 0.5) |>
+  dplyr::pull(Cc)
+
+stopifnot(
+  all(diff(trough_144$Cc) < 0),
+  all(diff(trough_288$Cc) < 0),
+  abs(peak_05_60 - 2.02) < 0.05,
+  abs(trough_144$Cc[trough_144$WT == 60] - 1.70) < 0.05,
+  abs(trough_144$Cc[trough_144$WT == 180] - 0.98) < 0.05,
+  all(trough_288$Cc > 1.0)
+)
+
+ggplot(sim_fig3, aes(x = time, y = Cc, linetype = wt_label, color = wt_label)) +
+  geom_line(linewidth = 0.65) +
+  geom_hline(yintercept = 0.7, linetype = "dotted", color = "grey30") +
+  geom_hline(yintercept = 1.0, linetype = "dotted", color = "grey30") +
+  geom_vline(xintercept = 144, linetype = "dashed", color = "grey50", linewidth = 0.4) +
+  annotate("text", x = 72, y = 4.9, label = "300 mg IV daily (BID day 1)", size = 3.2) +
+  annotate("text", x = 216, y = 4.9, label = "400 mg IV daily", size = 3.2) +
+  scale_x_continuous(breaks = seq(0, 288, by = 24)) +
+  scale_y_continuous(limits = c(0, 5.2), breaks = c(0, 0.7, 1.0, 2.0, 3.0, 4.0, 5.0)) +
+  labs(
+    x = "Time (h)",
+    y = "Posaconazole concentration (mg/L)",
+    linetype = "Body weight",
+    color = "Body weight",
+    title = "Figure 3 -- Typical-patient concentration-time profiles (60-180 kg)",
+    caption = "Replicates Figure 3 of Wasmann 2020. Dotted lines: prophylaxis (0.7 mg/L) and treatment (1.0 mg/L) Ctrough targets."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Figure 4 -- Steady-state target attainment across body weight (60-190 kg)
+
+Wasmann et al. Figure 4 evaluates steady-state probability of target attainment
+(PTA) across 60-190 kg for 300, 400, and 500 mg daily IV dosing against four
+targets: prophylaxis $C_{\text{trough}} > 0.7\text{ mg/L}$, treatment
+$C_{\text{trough}} > 1.0\text{ mg/L}$, prophylaxis
+$C_{\text{avg}} > 0.5\text{ mg/L}$, and toxicity
+$C_{\text{avg}} < 3.75\text{ mg/L}$. Because the final model retains IIV only
+on $V_c$ (not on $CL$), Wasmann et al. propagated parameter uncertainty across
+500 SIR parameter sets in PsN to obtain smooth PTA curves and 95% confidence
+bands. Using the packaged model's point estimates and $V_c$ IIV alone (without
+the unpublished SIR draw table), $C_{\text{avg,ss}} = \text{Dose}/(CL \cdot 24)$
+is deterministic at a given body weight and $C_{\text{trough}}$ varies modestly
+with $V_c$. Below we evaluate steady-state $C_{\text{trough}}$ and
+$C_{\text{avg}}$ on day 7 (144-168 h after BID loading on day 1 and daily
+maintenance dosing) across 60-190 kg.
+
+```{r figure-4}
+# Explores Figure 4 of Wasmann 2020 using the packaged model (point estimates + IIV on Vc).
+wts_fig4 <- seq(60, 190, by = 10)
+doses_fig4 <- c(300, 400, 500)
+n_pta_sub <- 50L
+dose_times_pta <- c(0, 12, 24, 48, 72, 96, 120, 144)
+
+grid_pta <- tidyr::crossing(WT = wts_fig4, dose_mg = doses_fig4) |>
+  dplyr::mutate(cell_idx = dplyr::row_number())
+
+events_fig4 <- dplyr::bind_rows(lapply(seq_len(nrow(grid_pta)), function(k) {
+  wt_k <- grid_pta$WT[k]
+  dose_k <- grid_pta$dose_mg[k]
+  ids <- (k - 1L) * n_pta_sub + seq_len(n_pta_sub)
+  reg_lbl <- paste0(dose_k, " mg daily")
+  doses <- tidyr::crossing(id = ids, time = dose_times_pta) |>
+    dplyr::mutate(
+      amt = dose_k,
+      dur = 0.5,
+      evid = 1L,
+      cmt = "central",
+      WT = wt_k,
+      regimen = reg_lbl,
+      dose_mg = dose_k
+    )
+  obs <- tidyr::crossing(id = ids, time = c(144, 168)) |>
+    dplyr::mutate(
+      amt = 0,
+      dur = 0,
+      evid = 0L,
+      cmt = "central",
+      WT = wt_k,
+      regimen = reg_lbl,
+      dose_mg = dose_k
+    )
+  dplyr::bind_rows(doses, obs)
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(events_fig4[, c("id", "time", "evid")])))
+
+sim_fig4 <- rxode2::rxSolve(
+  mod,
+  events = events_fig4,
+  keep = c("WT", "regimen", "dose_mg"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+pta_tbl <- sim_fig4 |>
+  dplyr::filter(time == 168) |>
+  dplyr::mutate(
+    cl_typ = 5.83 * (WT / 70)^0.54,
+    cavg_ss = dose_mg / (cl_typ * 24)
+  ) |>
+  dplyr::group_by(WT, regimen) |>
+  dplyr::summarise(
+    `Prophylaxis - Ctrough > 0.7 mg/L` = mean(Cc > 0.7),
+    `Treatment - Ctrough > 1.0 mg/L` = mean(Cc > 1.0),
+    `Prophylaxis - Cavg > 0.5 mg/L` = mean(cavg_ss > 0.5),
+    `Toxicity - Cavg < 3.75 mg/L` = mean(cavg_ss < 3.75),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(
+    cols = c(
+      `Prophylaxis - Ctrough > 0.7 mg/L`,
+      `Treatment - Ctrough > 1.0 mg/L`,
+      `Prophylaxis - Cavg > 0.5 mg/L`,
+      `Toxicity - Cavg < 3.75 mg/L`
+    ),
+    names_to = "target",
+    values_to = "PTA"
+  ) |>
+  dplyr::mutate(
+    regimen = factor(regimen, levels = c("300 mg daily", "400 mg daily", "500 mg daily")),
+    target = factor(
+      target,
+      levels = c(
+        "Prophylaxis - Ctrough > 0.7 mg/L",
+        "Treatment - Ctrough > 1.0 mg/L",
+        "Prophylaxis - Cavg > 0.5 mg/L",
+        "Toxicity - Cavg < 3.75 mg/L"
+      )
+    )
+  )
+
+# Confirm key qualitative conclusions of Wasmann 2020 Figure 4:
+# 1) Prophylaxis (Ctrough > 0.7 and Cavg > 0.5) achieves >90% across 60-190 kg on 300 mg.
+# 2) 400 mg daily achieves >90% for treatment (Ctrough > 1.0) across 60-190 kg.
+# 3) 300 mg and 400 mg daily remain below the 3.75 mg/L Cavg toxicity threshold across 60-190 kg,
+#    whereas 500 mg daily exceeds 3.75 mg/L at 60 kg (Cavg_ss = 3.88 mg/L).
+proph_300 <- pta_tbl |>
+  dplyr::filter(regimen == "300 mg daily", target == "Prophylaxis - Ctrough > 0.7 mg/L")
+treat_400 <- pta_tbl |>
+  dplyr::filter(regimen == "400 mg daily", target == "Treatment - Ctrough > 1.0 mg/L")
+tox_300_400 <- pta_tbl |>
+  dplyr::filter(regimen %in% c("300 mg daily", "400 mg daily"), target == "Toxicity - Cavg < 3.75 mg/L")
+tox_500_60 <- pta_tbl |>
+  dplyr::filter(regimen == "500 mg daily", target == "Toxicity - Cavg < 3.75 mg/L", WT == 60)
+
+stopifnot(
+  nrow(proph_300) == length(wts_fig4),
+  all(proph_300$PTA >= 0.90),
+  all(treat_400$PTA >= 0.90),
+  all(tox_300_400$PTA == 1),
+  tox_500_60$PTA == 0
+)
+
+ggplot(pta_tbl, aes(x = WT, y = PTA, linetype = regimen, color = regimen)) +
+  geom_hline(yintercept = 0.90, color = "grey60", linewidth = 0.5) +
+  geom_line(linewidth = 0.75) +
+  facet_wrap(~target, ncol = 2) +
+  scale_x_continuous(breaks = seq(60, 180, by = 20)) +
+  scale_y_continuous(limits = c(0, 1.02), breaks = seq(0, 1, by = 0.25)) +
+  labs(
+    x = "Total body weight (kg)",
+    y = "Probability of target attainment (PTA)",
+    linetype = "Regimen",
+    color = "Regimen",
+    title = "Figure 4 -- Steady-state PTA vs. total body weight (point-estimate model)",
+    caption = "Replicates Figure 4 of Wasmann 2020 without SIR parameter uncertainty (see Assumptions and deviations)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+# PKNCA validation
+
+Wasmann et al. (Methods, p. 1007) computed observed single-dose $\text{AUC}_{0\text{-}24}$
+using the linear-up log-down trapezoidal rule. We compute PKNCA metrics over
+0-24 h (`auclast` = $\text{AUC}_{0\text{-}24}$, `cmax`, `tmax`) and over
+0-Inf (`aucinf.obs`, `half.life`) on the single-dose virtual cohort (`sim_sd`)
+using `PKNCA.options(auc.method = "lin up/log down")`.
+
+```{r pknca}
+PKNCA::PKNCA.options(auc.method = "lin up/log down")
+
+sim_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time = 0 row exists for every subject-treatment pair (pre-infusion Cc = 0).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+
+dose_df <- events_sd |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+# 0-24 h interval matching the paper's observed AUC0-24 comparison
+intervals_24 <- data.frame(
+  start = 0,
+  end = 24,
+  auclast = TRUE,
+  cmax = TRUE,
+  tmax = TRUE
+)
+
+nca_24 <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_24)
+)
+
+# 0-Inf interval for terminal half-life and total exposure verification
+intervals_inf <- data.frame(
+  start = 0,
+  end = Inf,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_inf <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_inf)
+)
+```
+
+## Comparison against published NCA
+
+Wasmann et al. (Results, p. 1008) report the observed geometric mean (range)
+$\text{AUC}_{0\text{-}24}$ for all three study groups:
+
+* Normal-weight 300 mg IV: 21.4 (15.6-29.1) mg*h/L
+* Obese 300 mg IV: 13.1 (9.1-18.5) mg*h/L
+* Obese 400 mg IV: 16.8 (12.2-25.6) mg*h/L
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,              ~auclast,
+  "Normal-weight 300 mg",  21.4,
+  "Obese 300 mg",          13.1,
+  "Obese 400 mg",          16.8
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_24,
+  reference = published,
+  by = "treatment",
+  params = "auclast",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+# Verify every arm's simulated median AUC0-24 agrees with the published geometric mean
+# within 15% across random cohort draws (measured discrepancies are typically < 6%).
+pct_num <- as.numeric(gsub("[^0-9.-]", "", cmp$`% diff`))
+stopifnot(
+  nrow(cmp) == 3L,
+  all(!is.na(pct_num)),
+  all(abs(pct_num) < 15)
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (median, n = 150/arm) vs. published (geometric mean, n = 8/arm) single-dose AUC0-24. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+For completeness, the table below summarizes the simulated single-dose PK
+parameters across all three study groups (0-24 h `Cmax` and `AUC0-24`, plus
+0-Inf `AUC0-inf` and terminal half-life `t1/2`).
+
+```{r nca_summary}
+nca_all_summary <- dplyr::bind_rows(
+  as.data.frame(nca_24$result),
+  as.data.frame(nca_inf$result)
+) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    val = sprintf(
+      "%.2f (%.2f-%.2f)",
+      stats::median(PPORRES, na.rm = TRUE),
+      stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+      stats::quantile(PPORRES, 0.95, na.rm = TRUE)
+    ),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = val) |>
+  dplyr::select(treatment, cmax, auclast, aucinf.obs, half.life) |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c("Normal-weight 300 mg", "Obese 300 mg", "Obese 400 mg")
+    )
+  ) |>
+  dplyr::arrange(treatment)
+
+nca_all_summary |>
+  dplyr::rename(
+    "Treatment group" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "AUC0-24 (mg*h/L)" = auclast,
+    "AUC0-inf (mg*h/L)" = aucinf.obs,
+    "Terminal t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated single-dose posaconazole PK summary: median (5th-95th percentile), n = 150 per arm.",
+    align = c("l", "r", "r", "r", "r")
+  )
+```
+
+We also verify the exact analytical identity $\text{AUC}_{0\text{-}\infty} = \text{Dose} / CL$
+on a deterministic 70 kg reference subject receiving 300 mg IV (expected
+$300 / 5.83 = 51.458\text{ mg}\cdot\text{h/L}$).
+
+```{r auc-identity}
+ev_ref <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 300, dur = 0.5, evid = 1L, cmt = "central", WT = 70),
+  tibble::tibble(
+    id = 1L,
+    time = c(seq(0, 2, by = 0.1), seq(3, 24, by = 1), seq(30, 360, by = 6)),
+    amt = 0,
+    dur = 0,
+    evid = 0L,
+    cmt = "central",
+    WT = 70
+  )
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+sim_ref <- rxode2::rxSolve(
+  mod |> rxode2::zeroRe(),
+  events = ev_ref,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_ref$id)) sim_ref$id <- 1L
+sim_ref$treatment <- "Reference 70 kg"
+
+ref_conc <- PKNCA::PKNCAconc(
+  sim_ref |> dplyr::filter(!is.na(Cc)) |> dplyr::mutate(Cc = pmax(Cc, 0)),
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+ref_dose <- PKNCA::PKNCAdose(
+  ev_ref |> dplyr::filter(evid == 1) |> dplyr::mutate(treatment = "Reference 70 kg"),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+ref_nca <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    ref_conc,
+    ref_dose,
+    intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, half.life = TRUE)
+  )
+)
+aucinf_num <- ref_nca$result$PPORRES[ref_nca$result$PPTESTCD == "aucinf.obs"]
+aucinf_exact <- 300 / 5.83
+rel_err_auc <- abs(aucinf_num / aucinf_exact - 1)
+stopifnot(length(aucinf_num) == 1L, rel_err_auc < 0.01)
+```
+
+For a typical 70 kg adult receiving 300 mg IV, PKNCA yields
+$\text{AUC}_{0\text{-}\infty} = `r sprintf("%.2f", aucinf_num)`\text{ mg}\cdot\text{h/L}$
+versus the closed-form value $\text{Dose} / CL = 300 / 5.83 = `r sprintf("%.2f", aucinf_exact)`\text{ mg}\cdot\text{h/L}$
+(relative difference `r sprintf("%.3f%%", 100 * rel_err_auc)`).
+
+# Assumptions and deviations
+
+* **Errata check:** Searches of PubMed (PMID 31971567) and EuropePMC (DOI 10.1093/jac/dkz546) on 2026-12-25 identified no published errata, corrigenda, or author corrections.
+* **Supplementary material:** Supplementary data (`supplement1.docx`) contains only Figures S1 (goodness-of-fit diagnostics) and S2 (prediction-corrected VPC); no NONMEM control stream or additional parameter table was published.
+* **Removal of IIV on CL and Figure 4 SIR uncertainty:** In the final model, Wasmann et al. removed IIV on $CL$ after inclusion of TBW reduced it to near zero (OFV increase < 1, $P > 0.05$). Consequently, the packaged model carries random-effect variability only on $V_c$ (`etalvc`, CV 29.5%). For Figure 4, the authors propagated parameter uncertainty across 500 sampling importance resampling (SIR) parameter sets in PsN; because those SIR draws are not published, the Figure 4 replication in this article evaluates the packaged point-estimate model with $V_c$ IIV only. Without SIR parameter uncertainty on $CL_{70\text{kg}}$ and $\theta_1$, the steady-state $C_{\text{trough}} > 1.0\text{ mg/L}$ transition on 300 mg daily occurs sharply near 175 kg rather than crossing 90% PTA at 140 kg, and $C_{\text{avg,ss}} = \text{Dose}/(CL \cdot 24)$ is deterministic at each weight. All qualitative dosing conclusions remain consistent with the paper.
+* **Virtual cohort weight distribution:** Individual baseline weights are not tabulated in the publication. Virtual weights for the three study arms were sampled from two-piece uniform distributions matching each arm's published median and `[min, max]` range in Table 1.
+* **Summary statistic in NCA comparison:** Wasmann et al. report observed $\text{AUC}_{0\text{-}24}$ as geometric means (with ranges), whereas `nlmixr2lib::ncaComparisonTable()` summarizes the simulated cohort by median. For the simulated single-dose distributions, the median and geometric mean agree within ~1%.
+* **Screened-out covariates:** Lean body weight (Janmahasatian formula, registered under `FFM`), `BMI`, `BSA`, `IBW`, `AGE`, and `SEXF` were evaluated by Wasmann et al. but excluded from the final model; they are documented in `covariatesDataExcluded` in the model file.

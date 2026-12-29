@@ -181,7 +181,7 @@ Wallender_2021_piperaquine_malaria <- function() {
     e_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on all clearance parameters, referenced to 8.6 kg (unitless)")       # Methods, "Population PK model"
     e_wt_vc <- fixed(1)    ; label("Allometric exponent of body weight on all volume parameters, referenced to 8.6 kg (unitless)")          # Methods, "Population PK model"
 
-    ltm50_cl <- log(96) ; label("Postmenstrual age at which the maturation of piperaquine clearance is half-maximal (week)")               # Table 2 theta Post menstrual age EC50 = 96 weeks
+    ltmat50 <- log(96) ; label("Postmenstrual age at which the maturation of piperaquine clearance is half-maximal (week)")               # Table 2 theta Post menstrual age EC50 = 96 weeks
 
     lfdepot <- fixed(log(1)) ; label("Relative oral bioavailability at the reference covariates and on a directly observed dosing occasion (unitless)")  # Table 2 Relative bioavailability (F) = 1, pre-specified anchor
 
@@ -277,7 +277,7 @@ Wallender_2021_piperaquine_malaria <- function() {
     # ---- embedded PK ------------------------------------------------
     allom_cl <- (WT / 8.6)^e_wt_cl
     allom_v  <- (WT / 8.6)^e_wt_vc
-    mat_cl  <- PAGE / (PAGE + exp(ltm50_cl))
+    mat_cl  <- PAGE / (PAGE + exp(ltmat50))
 
     iov_fdepot <-
       (OCC ==  1) * etaiov_fdepot_1  + (OCC ==  2) * etaiov_fdepot_2  +

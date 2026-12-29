@@ -1,0 +1,20 @@
+names:
+- lv_spinal_cord
+- v_spinal_cord
+type: log-transformed-pk
+role: Volume of the bare whole-tissue `spinal_cord` compartment (volume); the spinal-cord
+  concentration is `spinal_cord / v_spinal_cord`. The bare form `v_spinal_cord` is
+  used inside `model()`.
+source_aliases:
+- alias: Vspinal
+  note: '`Vspinal` -- Chiang 2024 Table III (0.6 mL, fixed to the measured rat spinal-cord
+    volume).'
+  from: bullet
+example_models:
+- Chiang_2024_ondansetron_male_rat.R
+- Chiang_2024_ondansetron_female_rat.R
+notes: Ratified by the maintainers 2026-11-10 (PMC11263240). Member of the `lv_<space>`
+  family (`lv_elf`, `lv_kidney`, `lv_brain`); the spinal-cord counterpart of `lv_brain`.
+  Wrap in `fixed()` when the source fixes it from anatomy.
+gloss: canonical log-transformed spinal-cord compartment volume
+section: Paper-named mechanistic parameters

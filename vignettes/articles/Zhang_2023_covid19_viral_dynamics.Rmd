@@ -119,7 +119,7 @@ typ_all <- rxode2::rxSolve(rxode2::zeroRe(readModelDb("Zhang_2023_covid19_tcle_i
 typ_age <- rxode2::rxSolve(rxode2::zeroRe(readModelDb("Zhang_2023_covid19_tcle_immune_age")),
   events = ev0, returnType = "data.frame"
 )
-r0_back <- with(typ_all[1, ], rho * beta * T0 / (delta * (c + beta * T0)))
+r0_back <- with(typ_all[1, ], rho * beta * T0 / (delta * (kel_virus + beta * T0)))
 c(beta_all = typ_all$beta[1], R0_all = r0_back, beta_age = typ_age$beta[1], R0_age_35y = typ_age$R0[1])
 stopifnot(abs(r0_back / 13.74 - 1) < 1e-8)
 ```

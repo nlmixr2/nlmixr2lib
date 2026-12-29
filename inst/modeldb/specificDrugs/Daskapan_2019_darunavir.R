@@ -182,7 +182,7 @@ Daskapan_2019_darunavir <- function() {
     # Metabolic (non-renal) clearance arm, per 70 kg total body weight.
     # Named cl_nonren because the published equation adds a renal arm
     # fr * CLcr on top of it; total cl is their sum inside model().
-    lcl_nonren <- log(9.47)
+    lcl_nonrenal <- log(9.47)
     label("Metabolic clearance CLm at 70 kg total body weight (L/h)") # Table 2, Model 2, CLm = 9.47 (95% CI 8.24-10.65) L/h/70kgBW
 
     # Volume coefficient, per kg of fat-corrected lean body mass. Kept as
@@ -224,7 +224,7 @@ Daskapan_2019_darunavir <- function() {
     #   CLm  SD 6.19 / mean 9.47 -> CV 65.4 % -> log(1 + 0.653643^2) = 0.355749
     #   Vd   SD 2.60 / mean 2.13 -> CV 122.1 % -> log(1 + 1.220657^2) = 0.912284
     # No covariance between them is reported, so the block is diagonal.
-    etalcl_nonren ~ 0.355749 # Table 2, Model 2, CLm 'SD (95% CI)' = 6.19 (4.85-7.76) L/h/70kgBW -> 65.4 % CV
+    etalcl_nonrenal ~ 0.355749 # Table 2, Model 2, CLm 'SD (95% CI)' = 6.19 (4.85-7.76) L/h/70kgBW -> 65.4 % CV
     etalvd ~ 0.912284 # Table 2, Model 2, Vd 'SD (95% CI)' = 2.60 (1.43-4.66) L/kgLBMc -> 122.1 % CV
 
     # Residual error. 'the residual error was assumed to be normally
@@ -269,9 +269,9 @@ Daskapan_2019_darunavir <- function() {
     # Methods, CL equation: CL = CLm * (BW / 70) + fr * CLcr. The two arms
     # are summed into `cl` so that the total -- not one arm -- is the
     # quantity driving elimination.
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren) * (WT / 70)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * (WT / 70)
     cl_renal <- e_crcl_cl_renal * clcr
-    cl <- cl_nonren + cl_renal
+    cl <- cl_nonrenal + cl_renal
 
     # Methods, V equation: V = V1 * LBMc, with V1 (Table 2 'Vd') in
     # L/kgLBMc.

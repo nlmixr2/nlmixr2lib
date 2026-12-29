@@ -1,0 +1,10 @@
+names:
+- hba1c_limit
+type: paper-named-param
+role: Physiologic boundary limit of HbA1c.
+example_models:
+- Baron_2016_empagliflozin.R
+- Fayette_2023_empagliflozin.R
+- Riggs_2014_empagliflozin.R
+gloss: canonical physiologic boundary limit of HbA1c
+section: Paper-named mechanistic parameters

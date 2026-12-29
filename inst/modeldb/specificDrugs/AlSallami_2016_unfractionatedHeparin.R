@@ -113,7 +113,7 @@ AlSallami_2016_unfractionatedHeparin <- function() {
     label("Clearance at reference FFM = 15 kg (L/h)")                              # Al-Sallami 2016 Table 2 final model: theta_CL = 0.603 (L/h per 15 kg FFM)
     lvc  <- log(0.751)
     label("Central volume of distribution at reference WT = 20 kg (L)")             # Al-Sallami 2016 Table 2 final model: theta_V = 0.751 (L per 20 kg WT)
-    tdur <- fixed(0.1)
+    dur_iv <- fixed(0.1)
     label("IV bolus zero-order input duration (h)")                          # Al-Sallami 2016 Table 2 footnote: theta_D1 = 0.1 h (fixed)
 
     # --- PK inter-individual variability (Al-Sallami 2016 Table 2) ---
@@ -188,7 +188,7 @@ AlSallami_2016_unfractionatedHeparin <- function() {
     # Dose records must specify rate = -2 to engage the model duration.
     # Doses in IU; vc in L; so central / vc has units of IU/L (= U/L)
     # matching the paper's reported residual error units.
-    dur(central) <- tdur
+    dur(central) <- dur_iv
 
     # --- Outputs (Cc concentration; linear PD on aPTT) ---
     Cc    <- central / vc

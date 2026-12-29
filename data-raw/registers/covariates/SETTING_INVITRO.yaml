@@ -1,0 +1,29 @@
+names:
+- SETTING_INVITRO
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator of the experimental setting a subject belongs to in
+  a multi-scale model that spans in-vitro and in-vivo systems. 1 = in-vitro system
+  (here a tumour-cell spheroid culture); 0 = in-vivo (a whole animal or human). Time-fixed
+  per subject. Selects the in-vitro reference mass/geometry and switches off whole-organism-only
+  mechanisms (neoangiogenesis, the immune compartment) that have no counterpart in
+  a dish.
+reference_category: 0 (in vivo). The in-vivo system is the modelling reference; the
+  in-vitro branch is the deviation that calibrates mechanisms in isolation.
+source_aliases:
+- alias: inVitro
+  note: '`inVitro` -- L''Hostis 2023 deposited `Gefitinib.ant` / `TumorGrowth.ant`
+    / `EgfrPathway.ant` flag.'
+  from: bullet
+example_models: LHostis_2023_gefitinib_qsp.R
+notes: 'Opens a new experimental-setting family distinct from the `SPECIES_<NAME>`
+  family: `SPECIES_MOUSE` answers "which organism", `SETTING_INVITRO` answers "in
+  an organism at all, or in culture". A model that spans in-vitro, mouse and human
+  carries both (`SETTING_INVITRO` and `SPECIES_MOUSE`), with all-zero meaning the
+  human in-vivo reference. This is a model-system descriptor, not a tumour-biology
+  or host covariate; it does not belong to the `TUM_<...>` or `SPECIES_<...>` families.
+  Register a sibling such as `SETTING_EXVIVO` or `SETTING_ORGANOID` when a model needs
+  a further non-reference setting.'
+gloss: canonical for in-vitro experimental-setting indicator
+section: Occasion / period (IOV)

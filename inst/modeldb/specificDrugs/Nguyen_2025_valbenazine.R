@@ -198,7 +198,7 @@ Nguyen_2025_valbenazine <- function() {
     #   F1 = [1 + FMAX * (DOSE - 1) / (ED50 + DOSE - 1)] * (1 + theta10 * FED)
     # Anchored so that F1 = 1 for a 1 mg dose in the fasted state.
     # ---------------------------------------------------------------------
-    lfmax <- log(1.36); label("Maximum increase in relative oral bioavailability above the 1 mg anchor dose, FMAX (unitless)") # Table 1 theta 6: 1.36 (%RSE 10.9; 95% CI 1.07, 1.65)
+    lfrel_max <- log(1.36); label("Maximum increase in relative oral bioavailability above the 1 mg anchor dose, FMAX (unitless)") # Table 1 theta 6: 1.36 (%RSE 10.9; 95% CI 1.07, 1.65)
     led50 <- log(90.1); label("Valbenazine dose achieving 50% of FMAX, ED50 (mg)")                                            # Table 1 theta 7: 90.1 (%RSE 22.9; 95% CI 49.6, 131)
 
     # ---------------------------------------------------------------------
@@ -310,10 +310,10 @@ Nguyen_2025_valbenazine <- function() {
     # the studied range starts there, so a sub-1-mg dose must not push F1
     # below the anchor value of 1.
     # ---------------------------------------------------------------------
-    fmax   <- exp(lfmax)
+    frel_max   <- exp(lfrel_max)
     ed50   <- exp(led50)
     dosexs <- max(DOSE - 1, 0)
-    fdepot <- (1 + fmax * dosexs / (ed50 + dosexs)) * (1 + e_fed_fdepot * FED)
+    fdepot <- (1 + frel_max * dosexs / (ed50 + dosexs)) * (1 + e_fed_fdepot * FED)
 
     # ---------------------------------------------------------------------
     # ODE system.

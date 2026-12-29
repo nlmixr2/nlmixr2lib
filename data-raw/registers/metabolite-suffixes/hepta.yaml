@@ -1,0 +1,78 @@
+names:
+- hepta
+role: Heptadecanoic acid (HA, C17:0) co-analyte suffix for the malabsorption blood
+  test (MBT), in which pentadecanoic acid (PA, C15:0, the unsuffixed parent) is absorbed
+  without pancreatic lipase while heptadecanoic acid must first be liberated by lipase
+  hydrolysis of the co-administered triglyceride triheptadecanoic acid (THA). The
+  postdose difference between the two is the measure of pancreatic-based fat absorption,
+  so both analytes are fit simultaneously and each needs its own full disposition
+  + absorption chain. Drives the `depot_hepta` / `central_hepta` compartments, the
+  `Cc_hepta` observation, and the `lcl_hepta` / `lvc_hepta` / `lka_hepta` / `lmtt_hepta`
+  / `lnn_hepta` / `lrbase_hepta` parameters.
+source_aliases:
+- alias: HA
+  note: '`HA` -- the paper''s own abbreviation. **Deliberately not adopted as the
+    suffix**: `_ha` is already the hepatic-artery suffix across the PBPK models (`q_ha`,
+    `fq_ha`, `qp_ha`, `qg_ha`, `fco_ha` in 32 files, `q_ha` alone appearing 119 times),
+    so `_ha` on a clearance would be ambiguous between hepatic-artery blood flow and
+    a heptadecanoic-acid clearance.'
+  from: header
+- alias: _ha
+  note: '`HA` -- the paper''s own abbreviation. **Deliberately not adopted as the
+    suffix**: `_ha` is already the hepatic-artery suffix across the PBPK models (`q_ha`,
+    `fq_ha`, `qp_ha`, `qg_ha`, `fco_ha` in 32 files, `q_ha` alone appearing 119 times),
+    so `_ha` on a clearance would be ambiguous between hepatic-artery blood flow and
+    a heptadecanoic-acid clearance.'
+  from: header
+- alias: q_ha
+  note: '`HA` -- the paper''s own abbreviation. **Deliberately not adopted as the
+    suffix**: `_ha` is already the hepatic-artery suffix across the PBPK models (`q_ha`,
+    `fq_ha`, `qp_ha`, `qg_ha`, `fco_ha` in 32 files, `q_ha` alone appearing 119 times),
+    so `_ha` on a clearance would be ambiguous between hepatic-artery blood flow and
+    a heptadecanoic-acid clearance.'
+  from: header
+- alias: fq_ha
+  note: '`HA` -- the paper''s own abbreviation. **Deliberately not adopted as the
+    suffix**: `_ha` is already the hepatic-artery suffix across the PBPK models (`q_ha`,
+    `fq_ha`, `qp_ha`, `qg_ha`, `fco_ha` in 32 files, `q_ha` alone appearing 119 times),
+    so `_ha` on a clearance would be ambiguous between hepatic-artery blood flow and
+    a heptadecanoic-acid clearance.'
+  from: header
+- alias: qp_ha
+  note: '`HA` -- the paper''s own abbreviation. **Deliberately not adopted as the
+    suffix**: `_ha` is already the hepatic-artery suffix across the PBPK models (`q_ha`,
+    `fq_ha`, `qp_ha`, `qg_ha`, `fco_ha` in 32 files, `q_ha` alone appearing 119 times),
+    so `_ha` on a clearance would be ambiguous between hepatic-artery blood flow and
+    a heptadecanoic-acid clearance.'
+  from: header
+- alias: qg_ha
+  note: '`HA` -- the paper''s own abbreviation. **Deliberately not adopted as the
+    suffix**: `_ha` is already the hepatic-artery suffix across the PBPK models (`q_ha`,
+    `fq_ha`, `qp_ha`, `qg_ha`, `fco_ha` in 32 files, `q_ha` alone appearing 119 times),
+    so `_ha` on a clearance would be ambiguous between hepatic-artery blood flow and
+    a heptadecanoic-acid clearance.'
+  from: header
+- alias: fco_ha
+  note: '`HA` -- the paper''s own abbreviation. **Deliberately not adopted as the
+    suffix**: `_ha` is already the hepatic-artery suffix across the PBPK models (`q_ha`,
+    `fq_ha`, `qp_ha`, `qg_ha`, `fco_ha` in 32 files, `q_ha` alone appearing 119 times),
+    so `_ha` on a clearance would be ambiguous between hepatic-artery blood flow and
+    a heptadecanoic-acid clearance.'
+  from: header
+- alias: q_ha
+  note: '`HA` -- the paper''s own abbreviation. **Deliberately not adopted as the
+    suffix**: `_ha` is already the hepatic-artery suffix across the PBPK models (`q_ha`,
+    `fq_ha`, `qp_ha`, `qg_ha`, `fco_ha` in 32 files, `q_ha` alone appearing 119 times),
+    so `_ha` on a clearance would be ambiguous between hepatic-artery blood flow and
+    a heptadecanoic-acid clearance.'
+  from: header
+- alias: _ha
+  note: '`HA` -- the paper''s own abbreviation. **Deliberately not adopted as the
+    suffix**: `_ha` is already the hepatic-artery suffix across the PBPK models (`q_ha`,
+    `fq_ha`, `qp_ha`, `qg_ha`, `fco_ha` in 32 files, `q_ha` alone appearing 119 times),
+    so `_ha` on a clearance would be ambiguous between hepatic-artery blood flow and
+    a heptadecanoic-acid clearance.'
+  from: header
+example_models: Mascarenhas_2015_pentadecanoic_triheptadecanoic.R
+gloss: canonical heptadecanoic-acid co-analyte suffix
+section: Diagnostic-test co-analyte sibling suffixes

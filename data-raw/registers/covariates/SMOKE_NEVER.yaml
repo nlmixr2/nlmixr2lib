@@ -1,0 +1,29 @@
+names:
+- SMOKE_NEVER
+type: binary
+scope: general
+units: (binary)
+description: 1 = never smoker at baseline, 0 otherwise (former or current smoker).
+  Paired with `SMOKE_CURRENT` to encode a 3-level smoking-status categorical with
+  former smoker as the implicit reference (both indicators = 0).
+reference_category: 0 (former smoker, when paired with `SMOKE_CURRENT` = 0). The pairing
+  follows the `RACE_<GROUP>` convention for paired indicators.
+example_models:
+- Hwang_2023_monalizumab.R
+- Claret_2014_motesanib_tumorsize_OS.R
+- Netterberg_2019_atezolizumab_il18_tgi.R
+- Nassar_2023_paclitaxel_crp.R
+notes: Baseline-only indicator. See also `SMOKE_CURRENT` (paired indicator) and `SMOKE`
+  (binary current-vs-non-smoker encoding when the source paper does not split former
+  vs never). `SMOKE_NEVER` may also be used **unpaired**, without `SMOKE_CURRENT`,
+  when the source paper collapses smoking history to the two-level contrast never
+  vs. ever (former or current) -- the description above already covers that encoding
+  exactly (1 = never, 0 = former or current), and the implicit reference category
+  is then the pooled ever-smoker group rather than the former-smoker group. When the
+  source's published coefficient is stated on the ever-smoker side of that contrast,
+  form the ever-smoker indicator in `model()` as `1 - SMOKE_NEVER` and keep the published
+  coefficient and intercept unchanged, rather than re-parameterising onto `SMOKE_NEVER`
+  and shifting the intercept -- that preserves the correspondence with any published
+  parameter covariance matrix.
+gloss: canonical for never-smoker indicator (paired with SMOKE_CURRENT)
+section: Lifestyle / medical history

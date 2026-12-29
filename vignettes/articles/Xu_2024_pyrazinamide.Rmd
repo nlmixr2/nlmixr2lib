@@ -1,0 +1,604 @@
+---
+title: "Pyrazinamide PK, efficacy and safety (Xu 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pyrazinamide PK, efficacy and safety (Xu 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Xu 2024 analysed pyrazinamide pharmacokinetics in the phase 3 trial TBTC
+Study 31 / ACTG A5349 and related the individual steady-state AUC to
+long-term efficacy and to safety. The paper contributes four models, all
+sharing this article:
+
+| Model | What it describes |
+|---|---|
+| `Xu_2024_pyrazinamide` | Population PK (one compartment, transit absorption) |
+| `Xu_2024_pyrazinamide_tbOutcome` | Weibull time to a TB-related unfavorable outcome, 6-month control regimen |
+| `Xu_2024_pyrazinamide_teae_grade3_control` | Logistic probability of a grade >= 3 adverse event, 6-month control regimen |
+| `Xu_2024_pyrazinamide_teae_grade3_rifapentineMoxifloxacin` | Logistic probability of a grade >= 3 adverse event, 4-month rifapentine-moxifloxacin regimen |
+
+```{r load-models}
+nm <- c(
+  pk = "Xu_2024_pyrazinamide",
+  tte = "Xu_2024_pyrazinamide_tbOutcome",
+  ae_ctl = "Xu_2024_pyrazinamide_teae_grade3_control",
+  ae_rm = "Xu_2024_pyrazinamide_teae_grade3_rifapentineMoxifloxacin"
+)
+ui <- lapply(nm, function(n) rxode2::rxode(readModelDb(n)))
+```
+
+* Citation: `r ui$pk$reference`
+* Description (PK): `r ui$pk$description`
+* Article: <https://doi.org/10.1164/rccm.202401-0165OC> (open access,
+  PMC11622436, with an online data supplement).
+
+# Population
+
+S31/A5349 enrolled participants aged 12 years and older with
+drug-susceptible pulmonary tuberculosis, randomised to a 6-month control
+regimen (isoniazid, rifampicin, pyrazinamide, ethambutol; taken fasting) or
+one of two 4-month regimens (isoniazid, rifapentine, pyrazinamide with
+ethambutol or with moxifloxacin; taken within 1 hour after food).
+Pyrazinamide was given once daily for the first 8 weeks by weight band:
+1000 mg (40 to < 55 kg), 1500 mg (55-75 kg) or 2000 mg (> 75 kg).
+
+The PK analysis (Table 1) included 2255 participants with 6978 steady-state
+samples from weeks 2-8: median age 31 years (13-81), median weight 53 kg
+(40-122), 71% male, 71% Black, 12% Asian, 16% mixed race and 1% White, 75%
+at sub-Saharan African sites, 8% living with HIV. 59% received 1000 mg, 38%
+1500 mg and 3% 2000 mg. The exposure-response analyses used the per-arm
+safety populations with PK (Table E4: 731 control, 761 rifapentine and 763
+rifapentine-moxifloxacin participants) and, for efficacy, their
+microbiologically eligible subset.
+
+```{r population}
+str(ui$pk$population)
+```
+
+# Source trace
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| PK | Structure: depot -> transit1 -> central, ktr = ka = 2/MTT, linear CL | n/a | Results; supplement Figure E1 |
+| PK | `lcl` (CL/F) | log(3.53 L/h) | Table 2 |
+| PK | `lvc` (Vc/F) | log(33.4 L) | Table 2 |
+| PK | `lmtt` (MTT, fed, non-Asian) | log(1.31 h) | Table 2 |
+| PK | `f_dose1500`, `f_dose2000` | 0.80, 0.70 | Table 2 (DOSEF, 1000 mg = 1) |
+| PK | `e_sexf_fdepot` | 0.163 | Table 2 (% increase in FEMALEF 16.3) |
+| PK | `e_race_asian_mtt` | -0.418 | Table 2 (% decrease in RACEMTT 41.8) |
+| PK | `e_fasted_mtt` | -0.519 | Table 2 (% decrease in FOODMTT 51.9); Results |
+| PK | MTT and F covariate equations | n/a | Table 2 footnote |
+| PK | `etalcl` | 0.061096 | Table 2 (25.1 %CV; omega^2 = log(1 + CV^2)) |
+| PK | `etalmtt` | 0.651160 | Table 2 (95.8 %CV) |
+| PK | `addSd`, `propSd` | 0.47 mg/L, 0.175 | Table 2 (residual variability) |
+| TTE | Hazard h = lambda beta (lambda t)^(beta - 1), S = exp(-H) | n/a | Supplement EQ1, EQ2 |
+| TTE | `llam_haz` | log(10^-3.29 1/day) | Table E2 (baseline hazard) |
+| TTE | `lalfa_haz` | log(2.46) | Table E2 (shape) |
+| TTE | `e_auc_haz` (power, centre 323 mg*h/L) | -0.87 | Table E2; centre Table E4 / E3 |
+| TTE | `e_ct_xpert_haz` (exponential, centre 17.1) | -0.083 | Table E2; centre Table E4 / E3 |
+| TTE | `e_age_haz` (linear, centre 30 years) | 0.028 | Table E2; centre from Table E3 |
+| AE control | `logit_ref` (at 355 mg*h/L) | logit(0.18) | Results (therapeutic window); Figure 5A |
+| AE control | `e_auc_logit` | log(1.39) per 100 mg*h/L | Table E6 (adjusted OR) |
+| AE RPT-MOX | `logit_ref` (at 349 mg*h/L, age 31) | logit(0.18) | Results (therapeutic window) |
+| AE RPT-MOX | `e_auc_logit` | log(1.22) per 100 mg*h/L | Table E5 (multivariable OR) |
+| AE RPT-MOX | `e_age_logit` | log(1.19) per 10 years | Table E5 (multivariable OR) |
+| AE (both) | `addSd_prob_teae_grade3` | fixed 0.001 | Placeholder, not from source |
+
+# Population PK
+
+## Virtual cohort
+
+Observed data are not available. The virtual cohort mirrors Table 1: 29%
+women, 12% Asian, and two thirds of participants on a fed (4-month)
+regimen. To give each dose level enough subjects for a per-dose summary,
+the cohort is built as three dose groups of 200 participants (the paper's
+dose groups are 1322, 864 and 69 participants). Pyrazinamide is dosed once
+daily for 7 days, which is at steady state (half-life about 6.6 h), and the
+last interval (144-168 h) is sampled densely.
+
+```{r pk-cohort}
+set.seed(20241101)
+n_per_dose <- 200
+doses <- c(1000, 1500, 2000)
+
+subj <- tibble(
+  id = seq_len(n_per_dose * length(doses)),
+  DOSE = rep(doses, each = n_per_dose),
+  SEXF = rbinom(n_per_dose * length(doses), 1, 0.29),
+  RACE_ASIAN = rbinom(n_per_dose * length(doses), 1, 0.12),
+  FED = rbinom(n_per_dose * length(doses), 1, 2 / 3)
+) |>
+  mutate(
+    dose_group = paste(DOSE, "mg"),
+    regimen = ifelse(FED == 1, "4-month (with food)", "6-month control (fasting)")
+  )
+
+dose_rows <- subj |>
+  mutate(time = 0, amt = DOSE, evid = 1, cmt = "depot", addl = 6, ii = 24)
+obs_times <- 144 + c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24)
+obs_rows <- subj |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(amt = NA_real_, evid = 0, cmt = "central", addl = NA_real_, ii = NA_real_)
+
+events <- bind_rows(dose_rows, obs_rows) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, amt, evid, cmt, addl, ii, everything())
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+## Simulation
+
+```{r pk-simulate}
+sim <- rxode2::rxSolve(
+  readModelDb(nm[["pk"]]),
+  events = events,
+  keep = c("dose_group", "regimen", "SEXF", "RACE_ASIAN", "FED", "DOSE")
+) |>
+  as.data.frame() |>
+  mutate(tad = time - 144)
+```
+
+## Concentration-time profiles (Figure 1)
+
+```{r figure-1}
+sim |>
+  group_by(regimen, dose_group, tad) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, Q50, colour = dose_group, fill = dose_group)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  facet_wrap(~regimen) +
+  labs(
+    x = "Time after dose (h)", y = "Pyrazinamide concentration (mg/L)",
+    colour = "Dose", fill = "Dose",
+    caption = "Simulated median and 90% interval; compare Figure 1 of Xu 2024."
+  )
+```
+
+As in the observed Figure 1, exposure rises less than proportionally with
+dose, and the peak is later and lower on the 4-month regimens taken with food
+than on the fasting control regimen.
+
+## Steady-state exposure by subgroup (Figure 3)
+
+The individual AUCss is F * DOSE / CL. The paper's Figure 3 reports the
+model-derived AUCss and Cmax for the trial participants; the comparison
+below uses the virtual cohort.
+
+```{r figure-3}
+indiv <- sim |>
+  group_by(id) |>
+  summarise(
+    dose_group = first(dose_group), regimen = first(regimen),
+    SEXF = first(SEXF), RACE_ASIAN = first(RACE_ASIAN), FED = first(FED),
+    AUCss = first(fdepot * DOSE / cl), Cmax = max(Cc),
+    .groups = "drop"
+  )
+
+strata <- bind_rows(
+  indiv |> mutate(stratum = "All participants"),
+  indiv |> mutate(stratum = dose_group),
+  indiv |> mutate(stratum = ifelse(SEXF == 1, "Female", "Male")),
+  indiv |> mutate(stratum = ifelse(RACE_ASIAN == 1, "Asian", "Black/Mixed")),
+  indiv |> mutate(stratum = ifelse(FED == 1, "With food", "Without food"))
+) |>
+  pivot_longer(c(AUCss, Cmax), names_to = "metric") |>
+  group_by(stratum, metric) |>
+  summarise(
+    lo = quantile(value, 0.025), med = median(value), hi = quantile(value, 0.975),
+    .groups = "drop"
+  ) |>
+  mutate(stratum = factor(stratum, levels = rev(c(
+    "All participants", "1000 mg", "1500 mg", "2000 mg", "Male", "Female",
+    "Asian", "Black/Mixed", "With food", "Without food"
+  ))))
+
+ggplot(strata, aes(med, stratum)) +
+  geom_errorbarh(aes(xmin = lo, xmax = hi), height = 0) +
+  geom_point() +
+  facet_wrap(~metric, scales = "free_x") +
+  labs(
+    x = "AUCss (mg*h/L) or Cmax (mg/L)", y = NULL,
+    caption = "Simulated median and 2.5th-97.5th percentiles; compare Figure 3 of Xu 2024."
+  )
+```
+
+Food and race change Cmax but leave AUCss unchanged (they act only on the
+absorption transit time), while sex and dose level shift both, as in the
+paper's Figure 3.
+
+## PKNCA validation
+
+```{r pknca}
+conc <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, dose_group)
+dose_df <- dose_rows |>
+  select(id, time, amt, dose_group) |>
+  tidyr::uncount(7, .id = "k") |>
+  mutate(time = (k - 1) * 24) |>
+  select(-k)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | dose_group + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | dose_group + id)
+intervals <- data.frame(start = 144, end = 168, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_med <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "auclast", "tmax")) |>
+  group_by(dose_group, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median)
+knitr::kable(nca_med, digits = 1, caption = "Simulated median steady-state NCA by dose group.")
+```
+
+The paper reports the median AUCss and Cmax by dose group in the Results
+(Figure 3):
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~dose_group, ~cmax, ~auclast,
+  "1000 mg", 27.8, 287,
+  "1500 mg", 33.5, 351,
+  "2000 mg", 40.8, 424
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "dose_group",
+  units = c(cmax = "mg/L", auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published median steady-state exposure. * differs from reference by >20%.")
+```
+
+```{r pk-checks}
+# Deterministic checks on the typical subject (no IIV).
+th <- ui$pk$theta
+cl_t <- exp(th[["lcl"]])
+vc_t <- exp(th[["lvc"]])
+thalf <- log(2) * vc_t / cl_t
+# Results: 'resulting in a terminal half-life of 6.6 hours'
+stopifnot(abs(thalf - 6.6) < 0.05)
+typ_auc <- c(
+  male_1000 = 1000 / cl_t,
+  male_1500 = th[["f_dose1500"]] * 1500 / cl_t,
+  male_2000 = th[["f_dose2000"]] * 2000 / cl_t
+)
+round(typ_auc, 1)
+
+# Simulated median exposure within 20% of the published medians. Realised
+# deviations are a few percent; dose-mis-scaling or a wrong DOSEF moves them
+# by 20-40%.
+med_auc <- indiv |>
+  group_by(dose_group) |>
+  summarise(m = median(AUCss), .groups = "drop")
+stopifnot(all(abs(med_auc$m / published$auclast[match(med_auc$dose_group, published$dose_group)] - 1) < 0.2))
+```
+
+The typical half-life, ln(2) Vc/CL = `r round(thalf, 2)` h, matches the
+6.6 h stated in the Results.
+
+## Weight-banded versus flat dosing (Figure 6)
+
+The paper simulated the trial participants under the weight-banded dose and
+under flat 1000 mg and 1500 mg doses, and counted the participants whose
+AUCss fell inside each regimen's therapeutic window (control 231-355 and
+rifapentine-moxifloxacin 226-349 mg*h/L). Here each virtual participant
+receives the three strategies in turn (the dose is a per-record covariate,
+so the same individual CL/F applies to all three), with weight-band doses
+drawn in the Table 1 proportions.
+
+```{r figure-6}
+n_arm <- 200
+strategy_cohort <- tibble(
+  id = seq_len(2 * n_arm),
+  arm = rep(c("6-month control", "4-month rifapentine-moxifloxacin"), each = n_arm),
+  FED = rep(c(0, 1), each = n_arm),
+  SEXF = rbinom(2 * n_arm, 1, 0.29),
+  RACE_ASIAN = rbinom(2 * n_arm, 1, 0.12),
+  DOSE_WB = sample(c(1000, 1500, 2000), 2 * n_arm, replace = TRUE, prob = c(0.59, 0.38, 0.03))
+)
+strategy_events <- strategy_cohort |>
+  tidyr::crossing(tibble(
+    time = c(1, 2, 3),
+    strategy = c("Weight-banded", "Flat 1000 mg", "Flat 1500 mg")
+  )) |>
+  mutate(
+    DOSE = case_when(strategy == "Weight-banded" ~ DOSE_WB, strategy == "Flat 1000 mg" ~ 1000, TRUE ~ 1500),
+    amt = NA_real_, evid = 0, cmt = "central"
+  ) |>
+  select(id, time, amt, evid, cmt, everything())
+
+strat_sim <- rxode2::rxSolve(
+  readModelDb(nm[["pk"]]),
+  events = strategy_events,
+  keep = c("arm", "strategy", "DOSE")
+) |>
+  as.data.frame() |>
+  mutate(AUCss = fdepot * DOSE / cl)
+
+windows <- tibble::tribble(
+  ~arm, ~lo, ~hi,
+  "6-month control", 231, 355,
+  "4-month rifapentine-moxifloxacin", 226, 349
+)
+in_window <- strat_sim |>
+  left_join(windows, by = "arm") |>
+  group_by(arm, strategy) |>
+  summarise(pct_in_window = 100 * mean(AUCss >= lo & AUCss <= hi), .groups = "drop")
+
+published_fig6 <- tibble::tribble(
+  ~arm, ~strategy, ~published_pct,
+  "6-month control", "Flat 1000 mg", 68.9,
+  "6-month control", "Weight-banded", 55.8,
+  "6-month control", "Flat 1500 mg", 46.2,
+  "4-month rifapentine-moxifloxacin", "Flat 1000 mg", 66.3,
+  "4-month rifapentine-moxifloxacin", "Weight-banded", 57.1,
+  "4-month rifapentine-moxifloxacin", "Flat 1500 mg", 41.8
+)
+fig6_tab <- left_join(published_fig6, in_window, by = c("arm", "strategy"))
+fig6_tab |>
+  dplyr::rename(
+    "Arm" = arm, "Strategy" = strategy,
+    "Published % in window" = published_pct, "Simulated % in window" = pct_in_window
+  ) |>
+  knitr::kable(digits = 1, caption = "Participants within the therapeutic window (Results and Figure 6 of Xu 2024).")
+
+# The 1000 mg flat dose places about 20 points more participants in the
+# window than 1500 mg flat in both arms (paper: 22.7 and 24.5 points). With
+# the same 200 subjects receiving both strategies the paired difference has a
+# binomial SE of about 3 points, so a 5-point floor holds for any cohort and
+# still fails if DOSEF or CL/F were mis-scaled.
+d1000_1500 <- in_window |>
+  pivot_wider(names_from = strategy, values_from = pct_in_window) |>
+  mutate(diff = `Flat 1000 mg` - `Flat 1500 mg`)
+stopifnot(all(d1000_1500$diff > 5))
+
+ggplot(strat_sim, aes(AUCss, fill = strategy)) +
+  geom_density(alpha = 0.3) +
+  geom_vline(data = windows, aes(xintercept = lo), linetype = 2) +
+  geom_vline(data = windows, aes(xintercept = hi), linetype = 2) +
+  facet_wrap(~arm, ncol = 1) +
+  coord_cartesian(xlim = c(100, 800)) +
+  labs(
+    x = "AUCss (mg*h/L)", y = "Density", fill = NULL,
+    caption = "Dashed lines: therapeutic window. Compare Figure 6 of Xu 2024."
+  )
+```
+
+# Exposure-efficacy: time to a TB-related unfavorable outcome
+
+## Covariate effects (Table E3)
+
+Table E3 reports the effect of each covariate on the baseline hazard at its
+25th and 75th percentiles. These follow deterministically from the Table E2
+coefficients and the centring values.
+
+```{r table-e3}
+tt <- ui$tte$theta
+lam_ratio <- function(AUC = 323, CT = 17.1, AGE = 30) {
+  (AUC / 323)^tt[["e_auc_haz"]] *
+    exp(tt[["e_ct_xpert_haz"]] * (CT - 17.1)) *
+    (1 + tt[["e_age_haz"]] * (AGE - 30))
+}
+e3 <- tibble::tribble(
+  ~risk_factor, ~published_pct, ~AUC, ~CT, ~AGE,
+  "Pyrazinamide AUCss 389 mg*h/L (75th)", -15, 389, 17.1, 30,
+  "Pyrazinamide AUCss 269 mg*h/L (25th)", 17, 269, 17.1, 30,
+  "Xpert cycle threshold 19.6 (75th)", -19, 323, 19.6, 30,
+  "Xpert cycle threshold 14.9 (25th)", 20, 323, 14.9, 30,
+  "Age 41 years (75th)", 31, 323, 17.1, 41,
+  "Age 24 years (25th)", -17, 323, 17.1, 24
+) |>
+  mutate(model_pct = 100 * (lam_ratio(AUC, CT, AGE) - 1))
+e3 |>
+  select(risk_factor, published_pct, model_pct) |>
+  dplyr::rename("Risk factor" = risk_factor, "Table E3 (%)" = published_pct, "Model (%)" = model_pct) |>
+  knitr::kable(digits = 1, caption = "Percent effect on the baseline hazard (Table E3, primary analysis).")
+# Deterministic: every row rounds to the printed percentage within 1 point.
+stopifnot(all(abs(e3$model_pct - e3$published_pct) < 1))
+```
+
+## Probability of durable cure versus AUCss (Figure 5A, teal curve)
+
+```{r figure-5a-efficacy}
+auc_grid <- c(100, 150, 200, 231, 250, 300, 323, 355, 400, 500, 600, 700, 800)
+tte_ev <- tidyr::crossing(
+  tibble(id = seq_along(auc_grid), AUC_PYRAZINAMIDE = auc_grid),
+  time = c(0, 91, 182, 273, 365)
+) |>
+  mutate(XPERT_CYCLE_THRESHOLD_BL = 17.1, AGE = 30, amt = NA_real_, evid = 0, cmt = "cumhaz") |>
+  select(id, time, amt, evid, cmt, everything())
+tte_sim <- rxode2::rxSolve(readModelDb(nm[["tte"]]), events = tte_ev, keep = "AUC_PYRAZINAMIDE") |>
+  as.data.frame()
+
+# Closed form of the Weibull survival for the same subjects.
+lam0 <- exp(tt[["llam_haz"]])
+beta <- exp(tt[["lalfa_haz"]])
+tte_check <- tte_sim |>
+  mutate(S_closed = exp(-(lam0 * lam_ratio(AUC_PYRAZINAMIDE) * time)^beta))
+stopifnot(max(abs(tte_check$sur - tte_check$S_closed)) < 1e-4)
+
+fig5a_digitised <- tibble::tribble(
+  ~AUC_PYRAZINAMIDE, ~fig_sur,
+  100, 0.794, 150, 0.895, 200, 0.933, 355, 0.975, 400, 0.980,
+  500, 0.985, 600, 0.989, 700, 0.991, 790, 0.992
+)
+s365 <- tte_sim |> filter(time == 365)
+ggplot(s365, aes(AUC_PYRAZINAMIDE, sur)) +
+  geom_line(colour = "darkgreen") +
+  geom_point(data = fig5a_digitised, aes(y = fig_sur), shape = 1) +
+  annotate("rect", xmin = 231, xmax = 355, ymin = -Inf, ymax = Inf, alpha = 0.15, fill = "purple") +
+  geom_hline(yintercept = 0.95, linetype = 3) +
+  labs(
+    x = "Pyrazinamide AUCss (mg*h/L)", y = "P(no TB-related unfavorable outcome) at 12 months",
+    caption = "Line: model, typical Xpert Ct and age, day 365. Circles: digitised Figure 5A median curve."
+  )
+knitr::kable(
+  s365 |> filter(AUC_PYRAZINAMIDE %in% c(100, 200, 231, 323, 355, 800)) |>
+    select(AUC_PYRAZINAMIDE, sur),
+  digits = 3, caption = "Model probability of remaining free of a TB-related unfavorable outcome at day 365."
+)
+```
+
+At low exposure the model reproduces the figure closely (0.82 vs 0.79 at
+100 mg*h/L), which supports the day time unit; at and above the
+therapeutic window the model sits 1-3 points above the plotted curve, and
+it gives `r round(s365$sur[s365$AUC_PYRAZINAMIDE == 231], 3)` rather than
+0.95 at the 231 mg*h/L lower bound. The plotted curve is the median over
+the authors' parameter-uncertainty simulations (Figure 5 caption: shaded
+95% CI), and the AUC exponent (RSE 62%) and Weibull shape (RSE 30%) are
+imprecise, so the median of the simulated survival curves is flatter than
+the point-estimate curve; see Assumptions and deviations.
+
+# Exposure-safety: grade >= 3 adverse events (Figure 5, red curves)
+
+```{r figure-5-safety}
+ae_ev <- tibble(id = seq_along(auc_grid), AUC_PYRAZINAMIDE = auc_grid, AGE = 31) |>
+  mutate(time = 0, amt = NA_real_, evid = 0) |>
+  select(id, time, amt, evid, everything())
+ae_ctl <- rxode2::rxSolve(readModelDb(nm[["ae_ctl"]]), events = ae_ev, keep = "AUC_PYRAZINAMIDE") |>
+  as.data.frame() |>
+  mutate(arm = "A: 6-month control")
+ae_rm <- rxode2::rxSolve(readModelDb(nm[["ae_rm"]]), events = ae_ev, keep = "AUC_PYRAZINAMIDE") |>
+  as.data.frame() |>
+  mutate(arm = "B: 4-month rifapentine-moxifloxacin")
+ae_all <- bind_rows(ae_ctl, ae_rm)
+
+fig5_red_digitised <- tibble::tribble(
+  ~arm, ~AUC_PYRAZINAMIDE, ~fig_prob,
+  "A: 6-month control", 100, 0.086, "A: 6-month control", 150, 0.100,
+  "A: 6-month control", 200, 0.116, "A: 6-month control", 400, 0.202,
+  "A: 6-month control", 500, 0.262, "A: 6-month control", 600, 0.328,
+  "A: 6-month control", 700, 0.407, "A: 6-month control", 790, 0.481,
+  "B: 4-month rifapentine-moxifloxacin", 100, 0.166, "B: 4-month rifapentine-moxifloxacin", 200, 0.186,
+  "B: 4-month rifapentine-moxifloxacin", 300, 0.213, "B: 4-month rifapentine-moxifloxacin", 400, 0.237,
+  "B: 4-month rifapentine-moxifloxacin", 500, 0.267, "B: 4-month rifapentine-moxifloxacin", 600, 0.300,
+  "B: 4-month rifapentine-moxifloxacin", 700, 0.338, "B: 4-month rifapentine-moxifloxacin", 790, 0.374
+)
+ggplot(ae_all, aes(AUC_PYRAZINAMIDE, prob_teae_grade3)) +
+  geom_line(colour = "darkred") +
+  geom_point(data = fig5_red_digitised, aes(y = fig_prob), shape = 1) +
+  geom_hline(yintercept = 0.18, linetype = 3) +
+  facet_wrap(~arm) +
+  labs(
+    x = "Pyrazinamide AUCss (mg*h/L)", y = "P(grade >= 3 adverse event)",
+    caption = "Line: model (age 31 years). Circles: digitised Figure 5 red curves."
+  )
+
+# Control arm: the curve anchored on the Results statement (18% at 355
+# mg*h/L) with the printed odds ratio reproduces the digitised Figure 5A
+# curve to within 0.01 everywhere (deterministic; no random effects).
+chk_a <- fig5_red_digitised |>
+  filter(arm == "A: 6-month control") |>
+  mutate(model = plogis(ui$ae_ctl$theta[["logit_ref"]] +
+    ui$ae_ctl$theta[["e_auc_logit"]] * (AUC_PYRAZINAMIDE - 355) / 100))
+stopifnot(max(abs(chk_a$model - chk_a$fig_prob)) < 0.01)
+```
+
+For the control arm, the anchored curve matches Figure 5A (largest
+difference `r round(max(abs(chk_a$model - chk_a$fig_prob)), 3)`). For the
+rifapentine-moxifloxacin arm, the Results anchor (18% at 349 mg*h/L) and the
+plotted Figure 5B curve disagree: the plotted curve passes through about
+22% at 349 mg*h/L and rises more slowly (about OR 1.17 per 100 mg*h/L, versus
+the printed 1.22). The packaged model follows the printed numbers; see
+Assumptions and deviations.
+
+# Assumptions and deviations
+
+- **Food effect direction.** The Table 2 footnote codes FOOD = 1 for the
+  4-month (fed) regimens, which with a 51.9% decrease would give the fed
+  regimens the shorter transit time. The Results ("Receipt of the treatment
+  regimen while fasting decreased pyrazinamide absorption mean transit time
+  by 51.9%"), the Table 2 definition of FOODMTT ("mean transit time at
+  fasting state"), supplement Figure E1, the later observed peaks of the fed
+  regimens in Figure 1 and the higher fasting Cmax in Figure 3 all put the
+  shorter transit time on the fasting control regimen. The model uses the
+  fed regimens as reference (MTT 1.31 h) and applies the 51.9% decrease when
+  `FED = 0`; the simulated Figure 3 reproduces the higher fasting Cmax.
+- **Transit chain.** Supplement Figure E1 shows the dose entering a first
+  compartment, one transit compartment, and absorption into central, with
+  ktr = 2/MTT and ka = ktr. This is encoded as `depot -> transit1 ->
+  central`, all at rate 2/MTT.
+- **Dose-level bioavailability.** DOSEF was estimated for the 1500 mg and
+  2000 mg levels relative to 1000 mg. The model assigns the level from the
+  `DOSE` covariate by the nearest studied dose (< 1250, 1250-1749,
+  >= 1750 mg); other doses are extrapolations.
+- **Race coding.** RACE = 1 for Asian and 0 for Black or mixed race; the
+  coding of the 31 White participants (1%) is not stated and they are
+  treated as `RACE_ASIAN = 0`.
+- **Residual error.** Table 2 reports an additive SD (0.47 mg/L) and a "%
+  increase in residual error" (17.5%); the supplement states additive and
+  proportional errors were used. They are encoded as a combined additive +
+  proportional error with `propSd = 0.175`.
+- **Virtual cohort.** Sex, race and regimen are drawn independently of the
+  dose level; in the trial the heavier (higher-dose) participants were
+  likely more often male, which the cohort does not reproduce. The PK cohort
+  uses equal dose groups of 200 rather than the trial's 59/38/3% split.
+- **TTE time unit.** The supplement does not state the time unit of the
+  Weibull scale. Time in days from randomization is the only unit that
+  gives plausible 12-month event probabilities (weeks or months make events
+  vanishingly rare or near-certain), and with it the model reproduces the
+  low-exposure end of Figure 5A.
+- **TTE covariates act on lambda.** Table E2 lists the scale lambda as
+  "Baseline hazard" and the covariates as "Covariate effects on baseline
+  hazard"; the supplement says covariates were tested on the scale and
+  shape. The effects are therefore applied to lambda, as the Table E3 "%
+  effect on base hazard" values also imply.
+- **TTE age centring.** The efficacy population's median age is not
+  printed. Table E4 gives 31 years for the control-arm safety population,
+  but Table E3's age effects (+31% at 41 years, -17% at 24 years) are
+  reproduced only with a centre of 30 years, which is used. The AUC (323
+  mg*h/L) and Xpert cycle-threshold (17.1) centres are the Table E4 medians
+  and also reproduce Table E3.
+- **TTE versus Figure 5A.** At day 365 the model sits 1-3 points above the
+  plotted median curve inside and above the therapeutic window and gives
+  0.967 instead of 0.95 at 231 mg*h/L. The plotted curve and the 231 mg*h/L
+  bound come from simulations over parameter uncertainty, which the
+  point-estimate model does not include. No parameter was adjusted.
+- **Safety intercepts not printed.** The logistic regressions report odds
+  ratios only. Each intercept is anchored on the Results statement of the
+  therapeutic-window upper bound: 18% probability at 355 mg*h/L (control)
+  and at 349 mg*h/L (rifapentine-moxifloxacin). For the control arm this
+  reproduces Figure 5A within 0.01. For the rifapentine-moxifloxacin arm the
+  plotted Figure 5B curve (digitised by the maintainers) lies about 4 points
+  higher and is flatter than the printed anchor and odds ratio imply; the
+  printed values are used.
+- **Safety age terms.** The control-arm regression was adjusted for age, but
+  its age coefficient is not reported, so the control model has no age term
+  and represents the age at which the authors plotted Figure 5A. The
+  rifapentine-moxifloxacin model includes the reported age odds ratio (1.19
+  per 10 years) centred at the arm median of 31 years, the age at which the
+  anchor is assumed to apply.
+- **Placeholder residual.** The logistic models' `addSd_prob_teae_grade3`
+  (fixed 0.001) is not from the source; it only gives rxode2 an error model
+  for the probability output.
+- **Not encoded.** The secondary safety outcomes (treatment-related grade
+  >= 3 events, discontinuation, bilirubin and transaminase elevations,
+  serious adverse events, Hy's law; Tables E6-E8) report odds ratios and
+  event rates but neither intercepts nor fitted curves, so no probability
+  model can be built from them. The 4-month rifapentine arm showed no
+  significant exposure-safety or exposure-efficacy relationship (Table E7).
+  The imputed-analysis estimates (Table E2 and E5, right-hand columns) are a
+  sensitivity analysis; the primary-analysis estimates are encoded.
+- **Literature check.** No correction notice is linked to the article in its
+  PubMed Central record (checked 2026-12-18).

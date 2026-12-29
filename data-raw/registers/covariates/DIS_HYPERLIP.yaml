@@ -1,0 +1,34 @@
+names:
+- DIS_HYPERLIP
+type: binary
+scope: general
+units: (binary)
+description: 1 = participant carries a diagnosis of hyperlipidemia (equivalently hypercholesterolemia
+  / dyslipidemia) at study entry; 0 = no hyperlipidemia diagnosis (typically a healthy-volunteer
+  or normolipidemic comparator arm pooled into the same analysis). Time-fixed per
+  subject. Captures the generic acquired / polygenic lipid disorder that defines the
+  target population of lipid-modifying therapies, as distinct from the monogenic familial
+  forms carried by `DIS_HEFH` and `DIS_HOFH`.
+reference_category: 0 (no hyperlipidemia diagnosis).
+source_aliases:
+- alias: Hyperlipidemia
+  note: '`Hyperlipidemia` -- Jadhav 2023 Table 2 covariate row name.'
+  from: bullet
+- alias: HLD
+  note: '`HLD`, `HCHOL`, `DYSLIP` -- common clinical-dataset abbreviations for the
+    same diagnosis flag.'
+  from: bullet
+example_models:
+- Jadhav_2023_bempedoicAcid.R
+- Jadhav_2023_bempedoicAcid_ldlc.R
+notes: 'Not derivable from `DIS_HEALTHY` by complement, and not mutually exclusive
+  with `DIS_DIAB`: the Jadhav 2023 popPK dataset contained 49 participants with diabetes
+  alone plus 310 with hyperlipidemia and diabetes (Table 1 footnote c), so all three
+  flags can be jointly set. Distinct from `DIS_HEFH` / `DIS_HOFH`, which identify
+  the heterozygous and homozygous familial-hypercholesterolemia subsets; a HeFH patient
+  normally also carries `DIS_HYPERLIP = 1`, so record the per-model convention in
+  `covariateData[[DIS_HYPERLIP]]$notes` whenever both appear. Also distinct from the
+  continuous lipid-panel canonicals (`LDLC`, `HDLC`), which carry the measured concentration
+  rather than the diagnosis.'
+gloss: canonical for hyperlipidemia / hypercholesterolemia diagnosis indicator
+section: Comorbidities

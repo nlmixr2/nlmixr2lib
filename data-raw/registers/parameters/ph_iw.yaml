@@ -1,0 +1,10 @@
+names:
+- ph_iw
+type: paper-named-param
+role: Intracellular-water pH.
+example_models:
+- Bartelink_2022_afatinib_pbpk.R
+- Karakitsios_2024_ethambutol_human_fromMouse_pbpk.R
+- Karakitsios_2025_bedaquiline_dog_pbpk.R
+gloss: canonical intracellular-water pH
+section: Paper-named mechanistic parameters

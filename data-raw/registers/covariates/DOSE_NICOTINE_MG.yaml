@@ -1,0 +1,38 @@
+names:
+- DOSE_NICOTINE_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Per-dose-record nominal nicotine content of the product used, in mg.
+  For inhaled products this is the nominal nicotine ISO yield (0.5 mg for the Tobacco
+  Heating System, 0.1-1.5 mg for conventional cigarettes depending on the individual
+  brand); for nicotine replacement products it is the labelled nicotine content (1
+  mg for the regular nasal spray, 2 mg for the mentholated gum). Continuous, and time-varying
+  in crossover designs where a subject uses more than one product. It is emphatically
+  NOT the systemically available amount: how much of the nominal content is actually
+  released and absorbed is exactly what the relative-bioavailability term it drives
+  is there to estimate.'
+example_models:
+- Marchand_2017_nicotine.R
+- OlssonGisleskog_2021_nicotine_mouthspray.R
+- OlssonGisleskog_2021_nicotine_gum.R
+- OlssonGisleskog_2021_nicotine_lozenge.R
+- Moreau_2024_nicotine_pbpk.R
+notes: 'Reference: enters as the ratio power term `(DOSE_NICOTINE_MG / 0.5)^e_dose_nicotine_mg_frel`.
+  The reference 0.5 mg is the nominal nicotine ISO yield of the Tobacco Heating System,
+  the reference product. Auto-approved member of the `DOSE_<drug>_<units>` family.
+  As with every member, the column **must not be named `DOSE`**: a covariate column
+  literally named `DOSE` (any casing) is consumed by rxode2''s `etTrans()` and never
+  reaches `model()`, so the nominal dose must be supplied both as the event-table
+  `amt` and as this separately-named covariate column. The value on a record must
+  equal that record''s `amt` when the model is simulated in mg, because the same number
+  is doing two jobs -- setting the administered amount and indexing the dose-dependent
+  bioavailability. The exception is an inhalation forcing-function PBPK such as `Moreau_2024_nicotine_pbpk.R`,
+  where nicotine enters through a time-dependent exposure function rather than an
+  `amt` record: there the column alone carries the amount and there is no paired `amt`.
+  Distinct from the product-type indicators `FORM_NICOTINE_CC` / `FORM_NICOTINE_NNS`
+  / `FORM_NICOTINE_GUM`, which carry the product''s identity rather than its nicotine
+  content; Marchand 2017 fits both simultaneously, so nasal spray is not merely "a
+  1 mg product" but also carries its own bioavailability offset.'
+gloss: canonical for the nominal nicotine dose of the product used on an occasion
+section: Molecule-level physicochemical / developability attributes

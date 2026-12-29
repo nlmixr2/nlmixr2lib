@@ -1,0 +1,24 @@
+names:
+- lkin_te
+- kin_te
+- lkin_te_ss
+- kin_te_ss
+type: paper-named-param
+role: Zero-order endogenous testosterone input into the central compartment (amount
+  / time). `kin_te` is the basal (predose, or drug-independent) rate and `kin_te_ss`
+  the steady-state rate that production returns to during chronic exogenous testosterone.
+  `lkin_te` / `lkin_te_ss` are the log-transformed `ini()` primaries.
+source_aliases:
+- alias: Rb
+  note: '`Rb`, `Rss` -- Pastuszak 2021 Table 2 and the Results equation `R = Rb*exp(-K1*TIME)
+    + Rss*(1 - exp(-K2*TIME))` (`kin_te`, `kin_te_ss`).'
+  from: bullet
+example_models:
+- Bi_2018_testosteroneCypionate.R
+- Pastuszak_2021_testosteroneUndecanoate.R
+notes: A testosterone-suffixed member of the `kin` production-rate family (`_te` as
+  in Bi 2018). The `_ss` token means "steady-state", as in `lcl_ss`. Pairs with `lk_suppression_te`
+  / `lk_recovery_te` (next entry) when production is switched between the two rates
+  over time.
+gloss: 'canonical endogenous testosterone production rates: baseline and steady-state'
+section: Paper-named mechanistic parameters

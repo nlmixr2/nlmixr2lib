@@ -1,0 +1,6 @@
+names:
+- col
+role: Colistin bare drug-state PK compartment.
+example_models: Mohamed_2016_colistin_meropenem.R
+gloss: canonical colistin bare drug-state compartment
+section: Bare drug-state PK compartments (combination antibiotic / TB)

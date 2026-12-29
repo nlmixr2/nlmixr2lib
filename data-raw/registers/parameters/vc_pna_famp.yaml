@@ -1,0 +1,20 @@
+names:
+- vc_pna_famp
+type: paper-named-param
+role: 'Dimensionless fractional excess of the central volume over its mature value
+  at birth (PNA = 0), decaying with postnatal age: `vc(PNA) = vc * (1 + vc_pna_famp
+  * exp(-vc_pna_kdes * PNA))`, so `vc(0) = vc * (1 + vc_pna_famp)` and the excess
+  vanishes within a few half-times. The decay rate is [[lvc_pna_kdes]].'
+source_aliases:
+- alias: FV
+  note: '`FV` -- O''Hanlon 2024 Eq. 5 and 14 and Table 2 (''FV'', ''fractional difference
+    in V at time = 0''; control stream `POP_CONV_PNA`).'
+  from: bullet
+example_models: OHanlon_2024_milrinone.R
+notes: Ratified by the maintainers 2026-11-06. Mirrors the `_famp` fractional-amplitude
+  role token of the `_exp_famp` family, with the `_pna_` anchor marking postnatal
+  age as the clock. Linear because it is signed (a negative value would describe a
+  volume deficit at birth). For another parameter swap the stem (`<param>_pna_famp`).
+gloss: canonical fractional excess of central volume at birth, decaying over postnatal
+  age
+section: Paper-named mechanistic parameters

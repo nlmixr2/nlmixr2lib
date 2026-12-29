@@ -1,0 +1,30 @@
+names:
+- NTARGET_GE3
+type: binary
+scope: general
+scope_qualifier: oncology
+units: (binary)
+description: Binary indicator dichotomising the count of target lesions at baseline
+  at 3, 1 = three or more target lesions at baseline (per RECIST 1.1), 0 = one or
+  two target lesions at baseline. Time-fixed per subject. Distinct from `TUM_SLD`
+  (continuous sum of longest diameters, mm), which captures tumor burden magnitude;
+  `NTARGET_GE3` captures lesion multiplicity / spread.
+reference_category: 0 (one or two target lesions at baseline).
+source_aliases:
+- alias: NTARGET
+  note: '`NTARGET` -- raw integer count of target lesions per RECIST 1.1 (paper notation
+    in Struemper 2025). When a source paper supplies the integer count column, derive
+    `NTARGET_GE3 = as.integer(NTARGET >= 3)`.'
+  from: bullet
+example_models: Struemper_2025_tumorsize_OS_nsclc.R
+notes: 'The >= 3 split aligns with the Struemper 2025 NSCLC analysis equation centring
+  (NTARGET = 3 reference) even though the population median is 2 lesions (paper Table
+  S3); the binarisation preserves the qualitative effect direction (more lesions =>
+  larger baseline tumor) while avoiding the linear extrapolation past the data range
+  (paper data: NTARGET 1-8) that the source paper''s linear form implies. If a future
+  oncology paper uses a different split (e.g. >= 2 or >= 5), register a separate `NTARGET_GEN`
+  canonical rather than overloading this entry. Scope: general so future oncology
+  popPK / popPD papers using the same dichotomisation can reuse this column. Founding
+  example: Struemper 2025.'
+gloss: canonical for baseline number of target lesions >= 3 indicator
+section: Oncology

@@ -256,7 +256,7 @@ Bonate_2004_apomine <- function() {
     # F1 = (1 - F1max * Dose / (Dose + D50)) * (1 + theta_food * FED)
     #    = D50 / (Dose + D50) * (1 + theta_food * FED)            (F1max = 1)
     # -------------------------------------------------------------------
-    ld50     <- log(128) ; label("Dose for 50% reduction in F1 (mg)")                                                           # Bonate 2004 Table 3: D50 = 128 mg (SE 39.4)
+    lfdepot_dose50     <- log(128) ; label("Dose for 50% reduction in F1 (mg)")                                                           # Bonate 2004 Table 3: D50 = 128 mg (SE 39.4)
     e_food_f <- -0.360   ; label("Food effect on F1; linear shift on the dose-saturable F1 expression (unitless)")                        # Bonate 2004 Table 3: Food effect on F1 (theta_food) = -0.360 (SE 0.119)
 
     # -------------------------------------------------------------------
@@ -320,8 +320,8 @@ Bonate_2004_apomine <- function() {
     # 6. Bioavailability: F = D50/(Dose + D50) * (1 + e_food_f * FED).
     #    podo(depot) returns the most recent dose amount entering the
     #    depot compartment (in the units$dosing = mg declared above).
-    d50      <- exp(ld50)
-    f(depot) <- d50 / (podo(depot) + d50) * (1 + e_food_f * FED)
+    fdepot_dose50      <- exp(lfdepot_dose50)
+    f(depot) <- fdepot_dose50 / (podo(depot) + fdepot_dose50) * (1 + e_food_f * FED)
 
     # 7. Absorption lag time on the depot compartment.
     alag(depot) <- tlag

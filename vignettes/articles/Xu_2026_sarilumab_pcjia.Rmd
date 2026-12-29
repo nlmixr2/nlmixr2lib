@@ -1,0 +1,556 @@
+---
+title: "Sarilumab in polyarticular-course JIA: PopPK and exposure-response (Xu 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sarilumab in polyarticular-course JIA: PopPK and exposure-response (Xu 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Xu 2026 describes how modelling and simulation were used to choose the
+pediatric dose of sarilumab, an interleukin-6 receptor antibody, for
+polyarticular-course juvenile idiopathic arthritis (pcJIA), and to size the
+phase 2 study (NCT02776735). The paper contributes five models, all packaged
+here:
+
+| Model | What it is | Source |
+|-------|------------|--------|
+| `Xu_2026_sarilumab` | Two-compartment PopPK with parallel linear and Michaelis-Menten elimination, fitted to pooled pcJIA and adult RA data | Table 1 |
+| `Xu_2026_sarilumab_jia_acr30` | Logistic regression of the week-12 JIA-ACR30 response on ln(Ctrough), weight and prior biologic use | Supplemental Table S7 |
+| `Xu_2026_sarilumab_jia_acr50` | Logistic regression of the week-12 JIA-ACR50 response on ln(Ctrough) and weight | Supplemental Table S7 |
+| `Xu_2026_sarilumab_jia_acr70` | Logistic regression of the week-12 JIA-ACR70 response on ln(Ctrough), weight and age | Supplemental Table S7 |
+| `Xu_2026_sarilumab_anc` | Linear regression of the week-12 percentage change in ANC on baseline ANC, ln(Ctrough), weight and their interaction | Supplemental Table S7 |
+
+* Citation: `r rxode2::rxode(readModelDb("Xu_2026_sarilumab"))$reference`
+* Description (PopPK): `r rxode2::rxode(readModelDb("Xu_2026_sarilumab"))$description`
+* Article: <https://doi.org/10.1007/s10928-026-10024-z>
+
+The exposure-response (E-R) models have no PK layer: the individual week-12
+trough enters as the `CTROUGH` covariate (mg/L). In this vignette the troughs
+come from simulations of the PopPK model.
+
+Two further models in the paper are not packaged because their parameters are
+not printed: the allometrically scaled adult model used for the pre-study dose
+proposal (only its allometric exponents, 0.85 on CL0/F, Vm and Q/F, 1.00 on
+Vc/F and Vp/F and -0.25 on Ka, are given), and the adult RA E-R models, which
+are shown only as curves (Figures 3 to 5). The adult RA PopPK model that the
+pre-study simulations started from is available as `Xu_2019_sarilumab`.
+
+# Population
+
+The PopPK model was fitted to 2,181 sarilumab serum concentrations from 209
+patients: 42 children with pcJIA from the 12-week core phase of the phase 2
+dose-finding portion (NCT02776735) and 167 adults with rheumatoid arthritis from
+NCT01328522, NCT01850680 and NCT02057250 (Results; Supplemental Tables S5 and
+S6). The pcJIA patients were 2-17 years old (median 8.5) and weighed 11.5-59 kg
+(median 29.1); 64.3% were female. The adults were 27-87 years old (median 53)
+and weighed 37.3-177 kg (median 72.8); 83.2% were female. Children were dosed by
+weight group: 2 or 2.5 mg/kg Q2W (cohort 1), 3 or 4 mg/kg Q2W (cohort 2) and 2
+or 2.5 mg/kg QW (cohort 3), the lower dose for 30-60 kg (Group A) and the higher
+for 10 to <30 kg (Group B).
+
+The E-R models were fitted to the 36 pcJIA patients who completed the 12-week
+core phase (Table 3); dropouts were counted as non-responders, with their last
+trough carried forward.
+
+```{r population}
+str(readModelDb("Xu_2026_sarilumab")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: depot -> central <-> peripheral1, linear CL0/F + Vm*C/(Km+C) from central | -- | Methods; Figure 2a |
+| `lvmax` | log(5.63) mg/day | Table 1, theta1 |
+| `lkm` | log(0.694) mg/L | Table 1, theta2 |
+| `lvc` | log(1.54) L | Table 1, theta3 |
+| `lcl` | log(0.218) L/day | Table 1, theta4 |
+| `lka` | log(0.117) 1/day | Table 1, theta5 |
+| `lq` | log(0.148) L/day | Table 1, theta6 |
+| `lvp` | log(12.7) L | Table 1, theta7 |
+| `e_wt_vmax` | 0.617 | Table 1, theta9 |
+| `e_wt_vc` | 0.672 | Table 1, theta10 |
+| `e_wt_cl` | 0.975 | Table 1, theta11 |
+| `e_crcl_vmax` | 0.284 | Table 1, theta12 |
+| `etalvmax`, `etalcl` block | CV 39.7%, 73.2%; correlation -0.195 | Table 1 |
+| `etalvc` | CV 29.9% | Table 1 |
+| `etalka` | CV 36.6% | Table 1 |
+| `expSd` | sqrt(0.460) | Table 1, sigma^2; additive error on log concentrations (Methods) |
+| JIA-ACR30: `logit_ref`, `e_ctrough_logit`, `e_wt_logit`, `e_bio_naive_logit` | 0.1691, 0.7089, 0.04019, 1.2087 | Supplemental Table S7, JIA-ACR 30 |
+| JIA-ACR50: `logit_ref`, `e_ctrough_logit`, `e_wt_logit` | 1.4833, 0.6791, -0.00894 | Supplemental Table S7, JIA-ACR 50 |
+| JIA-ACR70: `logit_ref`, `e_ctrough_logit`, `e_wt_logit`, `e_age_logit` | -0.4291, 0.7402, 0.1450, -0.4708 | Supplemental Table S7, JIA-ACR 70 |
+| ANC: `e0`, `e_neut_anccfb`, `e_ctrough_anccfb`, `e_wt_anccfb`, `e_neut_ctrough_anccfb` | 72.4026, -20.9733, -40.7372, 0.4846, 5.2146 | Supplemental Table S7, ANC % change from baseline |
+| E-R model forms | -- | Table 3; Supplemental Table S7 footnotes a-d |
+
+IIV CVs are converted to log-normal variances as omega^2 = log(1 + CV^2).
+
+# PopPK: virtual pcJIA cohort
+
+One arm per dose cohort and weight group of Table 2, 100 virtual patients per
+arm. Weights are drawn from a normal distribution with the pcJIA mean and SD of
+Supplemental Table S5 (31.7 and 14.8 kg) and redrawn until they fall inside the
+weight group; creatinine clearance is drawn the same way from the pcJIA mean and
+SD (106 and 26.6) within the observed range (59.4-160). Two adult arms (150 and
+200 mg Q2W) are drawn from the adult RA covariates of Table S5. Every regimen
+runs for 12 weeks, and the week-12 trough is the concentration at day 84,
+immediately before the next dose.
+
+```{r cohort}
+set.seed(20261223)
+rxode2::rxSetSeed(20261223)
+n_per_arm <- 100
+
+draw_band <- function(n, mean, sd, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rnorm(4 * n, mean, sd)
+    out <- c(out, x[x >= lo & x < hi])
+  }
+  out[seq_len(n)]
+}
+
+arms <- tibble::tribble(
+  ~arm, ~cohort, ~group, ~mgkg, ~flat_mg, ~tau, ~wt_lo, ~wt_hi, ~wt_mean, ~wt_sd, ~crcl_mean, ~crcl_sd, ~crcl_lo, ~crcl_hi,
+  "Cohort 1, Group A", "1", "A", 2.0, NA, 14, 30, 60, 31.7, 14.8, 106, 26.6, 59.4, 160,
+  "Cohort 1, Group B", "1", "B", 2.5, NA, 14, 10, 30, 31.7, 14.8, 106, 26.6, 59.4, 160,
+  "Cohort 2, Group A", "2", "A", 3.0, NA, 14, 30, 60, 31.7, 14.8, 106, 26.6, 59.4, 160,
+  "Cohort 2, Group B", "2", "B", 4.0, NA, 14, 10, 30, 31.7, 14.8, 106, 26.6, 59.4, 160,
+  "Cohort 3, Group A", "3", "A", 2.0, NA, 7, 30, 60, 31.7, 14.8, 106, 26.6, 59.4, 160,
+  "Cohort 3, Group B", "3", "B", 2.5, NA, 7, 10, 30, 31.7, 14.8, 106, 26.6, 59.4, 160,
+  "Adult 150 mg Q2W", "adult", "adult", NA, 150, 14, 37.3, 177, 76.3, 20.7, 107, 40.7, 42.3, 309,
+  "Adult 200 mg Q2W", "adult", "adult", NA, 200, 14, 37.3, 177, 76.3, 20.7, 107, 40.7, 42.3, 309
+)
+
+subjects <- arms |>
+  mutate(arm_index = row_number()) |>
+  rowwise() |>
+  reframe(
+    arm = arm, cohort = cohort, group = group, tau = tau,
+    WT = draw_band(n_per_arm, wt_mean, wt_sd, wt_lo, wt_hi),
+    CRCL = draw_band(n_per_arm, crcl_mean, crcl_sd, crcl_lo, crcl_hi),
+    dose = if (is.na(flat_mg)) mgkg * WT else flat_mg,
+    id = (arm_index - 1) * n_per_arm + seq_len(n_per_arm)
+  )
+
+t_end <- 84
+make_events <- function(s) {
+  dose_times <- seq(0, t_end - s$tau, by = s$tau)
+  last_dose <- max(dose_times)
+  obs_times <- sort(unique(c(0, seq(last_dose, t_end, by = 0.25))))
+  bind_rows(
+    tibble(time = dose_times, amt = s$dose, evid = 1L, cmt = "depot"),
+    tibble(time = obs_times, amt = 0, evid = 0L, cmt = "central")
+  ) |>
+    mutate(id = s$id, WT = s$WT, CRCL = s$CRCL, arm = s$arm, last_dose = last_dose)
+}
+events <- bind_rows(lapply(split(subjects, subjects$id), make_events)) |>
+  arrange(id, time, desc(evid))
+```
+
+```{r simulate}
+mod_pk <- readModelDb("Xu_2026_sarilumab")
+sim <- rxode2::rxSolve(
+  mod_pk, events,
+  keep = c("arm", "WT", "last_dose"),
+  returnType = "data.frame"
+) |>
+  as_tibble()
+```
+
+## Steady-state profiles at week 12
+
+```{r profile-plot, fig.width = 7, fig.height = 4.5}
+sim |>
+  filter(time >= 70) |>
+  group_by(arm, time) |>
+  summarise(
+    median = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, median)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line() +
+  facet_wrap(~arm, ncol = 4) +
+  scale_y_log10() +
+  labs(
+    x = "Time (day)", y = "Sarilumab (mg/L)",
+    title = "Final dosing interval before week 12: median and 90% interval"
+  )
+```
+
+## PKNCA over the final dosing interval
+
+Table 2 reports Cmax, AUC over the dosing interval and Ctrough after repeated
+dosing for 12 weeks. NCA is run over the dosing interval that ends at day 84.
+
+```{r pknca}
+conc_df <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, arm)
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, arm)
+
+intervals <- arms |>
+  transmute(arm, start = t_end - tau, end = t_end, cmax = TRUE, auclast = TRUE)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = as.data.frame(intervals)))
+
+# Ctrough is the pre-dose concentration at day 84, read from the simulation.
+ctrough <- conc_df |>
+  filter(abs(time - t_end) < 1e-9) |>
+  transmute(arm, id, PPTESTCD = "ctrough", PPORRES = Cc)
+
+nca_long <- as.data.frame(nca$result) |>
+  select(arm, id, PPTESTCD, PPORRES) |>
+  bind_rows(ctrough)
+nca_mean <- nca_long |>
+  group_by(arm, PPTESTCD) |>
+  summarise(value = mean(PPORRES), n = n(), .groups = "drop")
+stopifnot(all(nca_mean$n == n_per_arm))
+```
+
+## Comparison against Table 2 and Supplemental Table S4
+
+Table 2 gives the mean exposure of the 5-7 pcJIA patients per arm; the adult
+rows are the observed mean steady-state troughs of the phase 3 study
+(Supplemental Table S4: 5.28 mg/L at 150 mg Q2W and 16.5 mg/L at 200 mg Q2W).
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~arm,                ~cmax, ~auclast, ~ctrough,
+  "Cohort 1, Group A", 13.2,  114,      1.99,
+  "Cohort 1, Group B", 14.1,  118,      1.83,
+  "Cohort 2, Group A", 26.4,  269,      8.46,
+  "Cohort 2, Group B", 30.1,  310,      11.9,
+  "Cohort 3, Group A", 38.8,  250,      30.4,
+  "Cohort 3, Group B", 31.4,  203,      25.1,
+  "Adult 150 mg Q2W",  NA,    NA,       5.28,
+  "Adult 200 mg Q2W",  NA,    NA,       16.5
+)
+
+sim_wide <- nca_mean |>
+  select(-n) |>
+  pivot_wider(names_from = PPTESTCD, values_from = value)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_wide,
+  reference = published,
+  by = "arm",
+  units = c(cmax = "mg/L", auclast = "day*mg/L", ctrough = "mg/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Mean NCA of the simulated cohort (100 per arm) vs the observed means of Xu 2026 Table 2 (pcJIA) and Supplemental Table S4 (adult Ctrough). * marks rows differing by more than 20%."
+)
+```
+
+```{r nca-assert}
+chk <- sim_wide |>
+  inner_join(published, by = "arm", suffix = c("_sim", "_pub")) |>
+  filter(grepl("^Cohort", arm)) |>
+  mutate(
+    pct_cmax = 100 * (cmax_sim - cmax_pub) / cmax_pub,
+    pct_auc = 100 * (auclast_sim - auclast_pub) / auclast_pub,
+    pct_ctrough = 100 * (ctrough_sim - ctrough_pub) / ctrough_pub
+  )
+stopifnot(
+  # Cmax and AUC are set by the dose, CL0/F, Vc/F, Vm and the weight exponents;
+  # a mis-transcribed value or exponent shifts every arm by tens of percent.
+  abs(median(chk$pct_cmax)) < 20,
+  abs(median(chk$pct_auc)) < 20,
+  # Ctrough is the most variable metric (Table 2 CVs up to 101%) and each
+  # published mean rests on 5-7 patients.
+  abs(median(chk$pct_ctrough)) < 35
+)
+```
+
+Cmax and AUC agree with Table 2 across all six pcJIA arms. The troughs agree for
+cohorts 2 and 3 but are about twice the published means in cohort 1, and the
+adult 150 mg Q2W trough is also above the observed phase 3 mean. These are the
+lowest troughs, where concentrations fall towards Km (0.694 mg/L) and the
+saturable pathway dominates elimination, so they are the most sensitive to the
+between-subject variability in Vm and CL0/F; each published pcJIA mean also
+rests on 5 patients with a CV of 86-101%. The published medians (Table 2, in
+brackets) are set beside the simulated medians below.
+
+```{r ctrough-medians}
+sim_median_ctrough <- ctrough |>
+  group_by(arm) |>
+  summarise(`Simulated median` = median(PPORRES), .groups = "drop")
+tibble::tribble(
+  ~arm,                ~`Table 2 median`,
+  "Cohort 1, Group A", 1.40,
+  "Cohort 1, Group B", 1.27,
+  "Cohort 2, Group A", 8.25,
+  "Cohort 2, Group B", 13.1,
+  "Cohort 3, Group A", 31.4,
+  "Cohort 3, Group B", 27.3
+) |>
+  left_join(sim_median_ctrough, by = "arm") |>
+  dplyr::rename("Arm" = arm) |>
+  knitr::kable(digits = 2, caption = "Week-12 Ctrough (mg/L): published medians (Xu 2026 Table 2) vs simulated medians.")
+```
+
+The simulated exposures rise more than dose-proportionally between cohorts
+because the target-mediated Michaelis-Menten pathway saturates. The paper
+reports a 2.4- to 2.6-fold AUC increase from cohort 1 to cohort 2 (a 1.5- to
+1.6-fold dose increase) and a 3.4- to 4.4-fold AUC0-14d increase from cohort 1
+to cohort 3 (a 2-fold dose increase); the simulated ratios below are somewhat
+smaller, consistent with the higher simulated cohort 1 troughs.
+
+```{r dose-proportionality}
+sim_wide |>
+  filter(grepl("^Cohort", arm)) |>
+  mutate(group = sub(".*Group ", "", arm), cohort = sub(",.*", "", arm)) |>
+  select(group, cohort, auclast) |>
+  pivot_wider(names_from = cohort, values_from = auclast) |>
+  mutate(
+    `AUC ratio cohort 2 / cohort 1` = `Cohort 2` / `Cohort 1`,
+    `AUC0-14d ratio cohort 3 / cohort 1` = 2 * `Cohort 3` / `Cohort 1`
+  ) |>
+  select(group, `AUC ratio cohort 2 / cohort 1`, `AUC0-14d ratio cohort 3 / cohort 1`) |>
+  knitr::kable(digits = 2, caption = "Simulated mean AUC ratios between dose cohorts (paper: 2.4-2.6 and 3.4-4.4).")
+```
+
+# Exposure-response models
+
+## JIA-ACR30/50/70 versus Ctrough (Figure 3d-f)
+
+The E-R models are evaluated over the Ctrough range of Figure 3 (ln Ctrough
+from -2 to 4) for a typical pcJIA patient at the median baseline weight (29.1
+kg) and age (8.5 years) of Supplemental Table S5. JIA-ACR30 also depends on
+prior biologic use, whose distribution in the cohort is not reported, so both
+levels are shown.
+
+```{r er-grid}
+mod_acr30 <- readModelDb("Xu_2026_sarilumab_jia_acr30")
+mod_acr50 <- readModelDb("Xu_2026_sarilumab_jia_acr50")
+mod_acr70 <- readModelDb("Xu_2026_sarilumab_jia_acr70")
+mod_anc <- readModelDb("Xu_2026_sarilumab_anc")
+
+grid <- expand.grid(
+  lnc = seq(-2, 4.2, by = 0.1),
+  PRIOR_BIO = c(0, 1)
+) |>
+  mutate(id = row_number(), time = 0, CTROUGH = exp(lnc), WT = 29.1, AGE = 8.5)
+
+er_solve <- function(mod, data, out) {
+  rxode2::rxSolve(rxode2::zeroRe(mod), data, returnType = "data.frame")[[out]]
+}
+grid$prob_jia_acr30 <- er_solve(mod_acr30, grid, "prob_jia_acr30")
+grid$prob_jia_acr50 <- er_solve(mod_acr50, grid, "prob_jia_acr50")
+grid$prob_jia_acr70 <- er_solve(mod_acr70, grid, "prob_jia_acr70")
+
+# The packaged models must reproduce the Supplemental Table S7 equations.
+closed <- with(grid, list(
+  acr30 = plogis(0.1691 + 0.7089 * lnc + 0.04019 * WT + 1.2087 * (1 - PRIOR_BIO)),
+  acr50 = plogis(1.4833 + 0.6791 * lnc - 0.00894 * WT),
+  acr70 = plogis(-0.4291 + 0.7402 * lnc + 0.1450 * WT - 0.4708 * AGE)
+))
+stopifnot(
+  max(abs(grid$prob_jia_acr30 - closed$acr30)) < 1e-8,
+  max(abs(grid$prob_jia_acr50 - closed$acr50)) < 1e-8,
+  max(abs(grid$prob_jia_acr70 - closed$acr70)) < 1e-8
+)
+```
+
+```{r fig3-replicate, fig.width = 7, fig.height = 4.5}
+grid |>
+  select(lnc, PRIOR_BIO, starts_with("prob_")) |>
+  pivot_longer(starts_with("prob_"), names_to = "endpoint", values_to = "p") |>
+  mutate(
+    endpoint = toupper(sub("prob_jia_", "JIA-", endpoint)),
+    `Prior biologic` = ifelse(PRIOR_BIO == 1, "yes", "no")
+  ) |>
+  filter(!(endpoint != "JIA-ACR30" & PRIOR_BIO == 1)) |>
+  ggplot(aes(lnc, p, linetype = `Prior biologic`)) +
+  geom_line() +
+  facet_wrap(~endpoint) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "ln Ctrough (mg/L)", y = "Response probability at week 12",
+    title = "Typical pcJIA patient (29.1 kg, 8.5 years)",
+    caption = "Replicates the pediatric prediction lines of Figure 3d-f of Xu 2026."
+  )
+```
+
+The pediatric prediction lines of Figure 3d-f rise from about 0.75, 0.5 and 0.3
+at ln Ctrough = -2 to about 1.0, 0.98 and 0.95 at ln Ctrough = 4 for JIA-ACR30,
+JIA-ACR50 and JIA-ACR70 (read from the figure by the maintainers). The figure
+lines join individual predictions, so they reflect the cohort's covariates
+rather than one typical patient; the comparison below is therefore approximate.
+The typical patient matches the figure at both ends except for JIA-ACR70 at low
+exposure, where age (coefficient -0.47 per year) and weight (+0.145 per kg) move
+the logit strongly and a single median patient sits below the cohort's line.
+
+```{r fig3-points}
+fig3 <- tibble::tribble(
+  ~endpoint,   ~lnc, ~figure,
+  "JIA-ACR30", -2,   0.75,
+  "JIA-ACR30", 4,    1.00,
+  "JIA-ACR50", -2,   0.50,
+  "JIA-ACR50", 4,    0.98,
+  "JIA-ACR70", -2,   0.30,
+  "JIA-ACR70", 4,    0.95
+)
+typical <- grid |>
+  filter(abs(lnc - -2) < 1e-9 | abs(lnc - 4) < 1e-9, PRIOR_BIO == 0) |>
+  transmute(
+    lnc = round(lnc),
+    `JIA-ACR30` = prob_jia_acr30, `JIA-ACR50` = prob_jia_acr50, `JIA-ACR70` = prob_jia_acr70
+  ) |>
+  pivot_longer(-lnc, names_to = "endpoint", values_to = "model")
+fig3 |>
+  left_join(typical, by = c("endpoint", "lnc")) |>
+  dplyr::rename(
+    "Endpoint" = endpoint, "ln Ctrough" = lnc,
+    "Figure 3 (read)" = figure, "Model, typical biologic-naive patient" = model
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+## Week-12 response by dose cohort
+
+The simulated week-12 troughs of the pcJIA arms are fed to the E-R models at the
+typical covariates above (biologic-naive for JIA-ACR30), giving the predicted
+response rate per dose cohort to set beside the observed pediatric bars of
+Figure 3a-c.
+
+```{r er-cohort}
+er_in <- sim |>
+  filter(abs(time - t_end) < 1e-9, grepl("^Cohort", arm)) |>
+  transmute(id, time = 0, arm, CTROUGH = Cc, WT = 29.1, AGE = 8.5, PRIOR_BIO = 0)
+er_in$prob_jia_acr30 <- er_solve(mod_acr30, er_in, "prob_jia_acr30")
+er_in$prob_jia_acr50 <- er_solve(mod_acr50, er_in, "prob_jia_acr50")
+er_in$prob_jia_acr70 <- er_solve(mod_acr70, er_in, "prob_jia_acr70")
+er_in |>
+  mutate(cohort = sub(",.*", "", arm)) |>
+  group_by(cohort) |>
+  summarise(
+    `Median Ctrough (mg/L)` = median(CTROUGH),
+    `JIA-ACR30` = mean(prob_jia_acr30),
+    `JIA-ACR50` = mean(prob_jia_acr50),
+    `JIA-ACR70` = mean(prob_jia_acr70),
+    .groups = "drop"
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Mean predicted week-12 response probability by dose cohort. Figure 3a-c observed pediatric rates: JIA-ACR30 about 77%, 93% and 73%; JIA-ACR50 about 69%, 86% and 74%; JIA-ACR70 about 38%, 57% and 73% for cohorts 1-3 (dropouts counted as non-responders)."
+  )
+```
+
+The predicted rates rise with dose cohort and lie at or above the observed
+pediatric rates. They are for a biologic-naive patient at the median weight and
+age; prior biologic use lowers the JIA-ACR30 logit by 1.21, and the observed
+cohorts of 10-13 patients include early dropouts counted as non-responders,
+which the paper gives as the reason cohort 3 responded less than cohort 2 for
+JIA-ACR30.
+
+## ANC percentage change versus Ctrough (Figure 4)
+
+Baseline ANC is not summarised in the paper, so the ANC model is shown for
+baseline counts of 3, 5 and 7 x 10^9/L at the median weight. The points are the
+pediatric predicted curve of Figure 4, read from the figure by the maintainers.
+
+```{r fig4-replicate, fig.width = 6, fig.height = 4.5}
+anc_grid <- expand.grid(CTROUGH = c(seq(0.2, 1, by = 0.2), seq(2, 70, by = 1)), NEUT = c(3, 5, 7)) |>
+  mutate(id = row_number(), time = 0, WT = 29.1)
+anc_grid$anccfb <- er_solve(mod_anc, anc_grid, "anccfb")
+stopifnot(max(abs(anc_grid$anccfb - with(anc_grid,
+  72.4026 - 20.9733 * NEUT - 40.7372 * log(CTROUGH) + 0.4846 * WT + 5.2146 * NEUT * log(CTROUGH)
+))) < 1e-8)
+
+fig4 <- tibble::tribble(
+  ~CTROUGH, ~anccfb,
+  12, -52,
+  17, -57,
+  28, -65,
+  45, -72,
+  69, -79
+)
+ggplot(anc_grid, aes(CTROUGH, anccfb, colour = factor(NEUT))) +
+  geom_line() +
+  geom_point(data = fig4, aes(CTROUGH, anccfb), inherit.aes = FALSE) +
+  labs(
+    x = "Ctrough (mg/L)", y = "% change from baseline in ANC",
+    colour = "Baseline ANC (10^9/L)",
+    caption = "Replicates the pediatric predicted curve of Figure 4 of Xu 2026 (points read from the figure)."
+  )
+```
+
+```{r fig4-assert}
+# Deterministic: at a baseline ANC of 5 x 10^9/L and 29.1 kg the printed
+# coefficients give the Figure 4 pediatric curve to within a few percentage
+# points; a sign or unit error in any coefficient moves it by tens of points.
+anc5 <- anc_grid |> filter(NEUT == 5)
+pred_at_fig4 <- approx(anc5$CTROUGH, anc5$anccfb, xout = fig4$CTROUGH)$y
+stopifnot(max(abs(pred_at_fig4 - fig4$anccfb)) < 8)
+knitr::kable(
+  tibble(`Ctrough (mg/L)` = fig4$CTROUGH, `Figure 4 (read)` = fig4$anccfb, `Model, baseline ANC 5` = pred_at_fig4),
+  digits = 1
+)
+```
+
+# Assumptions and deviations
+
+* **Reference covariate values (PopPK).** Table 1 gives power exponents for
+  body weight on Vm, Vc/F and CL0/F and for creatinine clearance on Vm, but the
+  paper does not print the reference values. Weight is normalised to 70 kg and
+  creatinine clearance to 100. The adult predecessor model (Xu 2019, reference
+  31 of the paper) used 71 kg and 100 mL/min/1.73 m^2; the 1 kg difference
+  changes the typical CL0/F by about 1.4%.
+* **Creatinine clearance units.** Supplemental Table S5 labels CLCR in mL/min
+  without naming the estimating equation. The pcJIA mean (106, at a mean weight
+  of 31.7 kg) is only plausible for a BSA-normalised measure, and the adult
+  predecessor model used `1.73 * CrCl / BSA`, so the covariate is taken as
+  BSA-normalised creatinine clearance (`CRCL`, mL/min/1.73 m^2).
+* **Theta numbering.** Table 1 lists theta1-theta7 and theta9-theta12; theta8
+  is not printed. Every structural and covariate parameter the paper describes
+  is accounted for, so the gap is taken to be a parameter dropped from the
+  final model.
+* **Residual error.** The model has an additive error on log-transformed
+  concentrations (Methods), sigma^2 = 0.460; it is encoded as `lnorm(expSd)` with
+  `expSd = sqrt(0.460)`.
+* **IIV.** CVs are converted with omega^2 = log(1 + CV^2). The Vm-CL0/F block is
+  reported as a correlation and converted to a covariance.
+* **ANC weight term.** Table 3 of the main text prints the ANC model without a
+  weight term, but Supplemental Table S7 lists `b3: Weight` = 0.4846 and its
+  footnote d includes it. The estimates table is followed.
+* **JIA-ACR30 coefficient label.** The prior-biologic coefficient is labelled
+  `b3` in the Supplemental Table S7 rows but `b4` in the footnote and in Table 3;
+  it is the same term.
+* **Covariate encodings.** `Prior Biologic Use (No)` is an indicator equal to 1
+  for biologic-naive patients; it is written as `1 - PRIOR_BIO`, so the printed
+  coefficient keeps its sign. Baseline ANC is taken in 10^9/L, the unit under
+  which the printed coefficients reproduce Figure 4; the paper does not state
+  it. Weight is in kg and age in years, both uncentred.
+* **E-R residuals.** The logistic models have a Bernoulli likelihood and the
+  residual SD of the ANC regression is not reported, so each E-R model carries
+  a fixed placeholder additive SD of 0.001 that only lets nlmixr2 simulate it.
+* **Virtual cohort.** Weights and creatinine clearance are drawn independently
+  from normal distributions with the Table S5 means and SDs, redrawn until they
+  fall inside the weight group or observed range. The E-R comparisons use a
+  single typical patient (median weight and age, biologic-naive) because the
+  joint distribution of age, weight, prior biologic use and baseline ANC in the
+  E-R cohort is not reported.
+* **Not packaged.** The allometrically scaled adult model used for the pre-study
+  dose proposal (Methods; Supplemental Table S4) and the adult RA E-R models
+  (Figures 3-5) are not packaged, because their parameter values are not
+  printed.

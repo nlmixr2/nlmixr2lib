@@ -1,0 +1,6 @@
+names:
+- fc
+role: Fc-receptor / IgG-Fc pool.
+example_models: Aguiar_2021_ustekinumab.R
+gloss: canonical Fc-receptor pool
+section: PD output and regulatory states

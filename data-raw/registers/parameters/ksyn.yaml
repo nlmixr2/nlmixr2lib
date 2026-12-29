@@ -1,0 +1,14 @@
+names:
+- ksyn
+type: paper-named-param
+role: Zero-order or first-order synthesis rate constant for an endogenous biomarker
+  turnover state, including the synthesis of a TMDD target or ligand.
+source_aliases:
+- alias: RLI
+  note: '`RLI` -- Chakraborty 2012 Table IV, endogenous IL-1beta production into the
+    peripheral compartment (ng/day); `Chakraborty_2012_canakinumab.R`, renamed from
+    `lrli` 2026-12-01.'
+  from: bullet
+example_models: vanEsdonk_2020_bim23b065_prl.R
+gloss: canonical biomarker synthesis rate
+section: Paper-named mechanistic parameters

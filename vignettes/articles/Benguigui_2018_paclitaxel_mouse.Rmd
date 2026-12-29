@@ -1,0 +1,635 @@
+---
+title: "Paclitaxel host response in mice (Benguigui 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Paclitaxel host response in mice (Benguigui 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Benguigui_2018_paclitaxel_mouse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Benguigui_2018_paclitaxel_mouse"))$description`
+* Article: [Oncotarget 2018;9(2):2574-2590 (doi:10.18632/oncotarget.23514)](https://doi.org/10.18632/oncotarget.23514)
+* Open-access full text: [PMC5788661](https://pmc.ncbi.nlm.nih.gov/articles/PMC5788661/)
+
+Benguigui et al. (2018) formulated a semi-mechanistic PK/PD model to characterize
+the dose- and time-dependence of three pro-tumorigenic host-mediated responses to
+paclitaxel (PTX) chemotherapy in mice: acute mobilization of viable circulating
+endothelial progenitor cells (CEPs) in peripheral blood, and ex vivo enhancement
+of human MDA-MB-231 breast carcinoma cell migration and invasion in Boyden
+chambers conditioned with plasma from PTX-treated mice.
+
+Model selection across four candidate global structures (Table 1 and
+Supplementary Table 1 of Benguigui 2018) identified **Global Model 3** as the
+final model (AIC = 750, BIC = 779, 8 estimated structural parameters):
+
+1. **PK-driven pathway (CEPs and migration):** Intraperitoneal (IP) PTX follows a
+   one-compartment absorption and elimination model (`depot` -> `central`,
+   parameters fixed from Innocenti et al. 1995) that feeds two parallel
+   systemic-factor compartments (`factor_cep` and `factor_mig`) with distinct
+   elimination rates (`kout_cep` and `kout_mig`). Both endpoints share a common
+   sigmoidal Hill concentration-effect relationship (`ec50`, `hill`) with
+   endpoint-specific baselines and maxima.
+2. **Dose-activated pathway (invasion):** A classical PK/Emax structure could not
+   reconcile the steep dose threshold between 5 and 10 mg/kg with the delayed,
+   non-plateaued time course peaking near 68-72 h. The final model therefore
+   triggers an invasion activation cascade (`inv_act0` -> `inv_act1` ->
+   `factor_inv`) at `t = 0` directly from the administered dose `D` through a
+   steep Hill threshold (`ed50 = 7 mg/kg`, `hill_inv = 28`), followed by
+   first-order kinetics with a shared rate constant `ktr_inv` and a linear
+   efficacy mapping (`invasion = rbase_inv + slope_inv * factor_inv`).
+
+# Population
+
+All model calibration and host-effect validation experiments were performed in
+8-to-10-week-old non-tumor bearing BALB/c mice (Envigo, Israel) administered a
+single intraperitoneal bolus of paclitaxel (TEVA Pharmaceutical Industries,
+Israel) at doses from 0 to 25 mg/kg (Materials and Methods, "Animal tumor model
+and drugs"):
+
+* **Dose-response calibration (Figure 1):** 0 (control), 5, 10, and 25 mg/kg IP
+  with destructive cardiac-puncture blood collection at 24 h.
+* **Duration calibration (Figure 2):** 25 mg/kg IP (maximum tolerated dose, MTD)
+  with destructive cardiac-puncture blood collection at 24, 48, 72, 96, and
+  168 h.
+* **Prospective host-response validation (Figure 6A-D):** 25 mg/kg sampled at
+  24 h and 15 mg/kg sampled at 72 h.
+* **Assays:** Viable peripheral-blood CEPs (`CD45-/dim/CD117+/Flk-1+/CD31+/7AAD-`)
+  were quantified by flow cytometry (`cells/uL` blood). Plasma (5% in serum-free
+  DMEM) was assayed in fibronectin-coated (4 h migration) and Matrigel-coated
+  (overnight invasion) Boyden chambers with MDA-MB-231 cells (`%` positive pixel
+  coverage; triplicate assays across at least two independent experiments, >= 10
+  fields per group).
+* **Separate in vivo survival study (Figure 6E, not fitted in the ODE model):**
+  10-week-old female NOD-SCID mice (n = 7-8 per group) pre-conditioned with
+  25 mg/kg (24 h) or 15 mg/kg (72 h) PTX prior to intravenous MDA-MB-231
+  inoculation.
+
+The same population summary is stored programmatically in
+`rxode2::rxode(readModelDb("Benguigui_2018_paclitaxel_mouse"))$population`.
+
+# Source trace
+
+Every parameter and equation in
+`inst/modeldb/specificDrugs/Benguigui_2018_paclitaxel_mouse.R` traces directly
+to Benguigui et al. (2018) Materials and Methods ("Global model", "Statistical
+model and fits of the data") and Supplementary Table 2 ("Parameter values from
+the likelihood maximization of model 3").
+
+| Model symbol | Paper symbol | Value | Status | Units | Source location |
+|--------------|--------------|-------|--------|-------|-----------------|
+| `lvc` | `Vd` | `log(18.5)` | fixed | mL | Supp. Table 2 (from Innocenti 1995, ref. 24) |
+| `lka` | `k01` | `log(0.99)` | fixed | 1/h | Supp. Table 2 (from Innocenti 1995, ref. 24) |
+| `lkel` | `k10` | `log(0.231)` | fixed | 1/h | Supp. Table 2 (from Innocenti 1995, ref. 24) |
+| `lkout_mig` | `k20,mig` | `log(0.033)` | fit | 1/h | Supp. Table 2 |
+| `lkout_cep` | `k20,CEP` | `log(0.0615)` | fit | 1/h | Supp. Table 2 |
+| `lec50` | `EC50` | `log(0.726)` | fit | mg/(kg*mL) | Supp. Table 2 |
+| `hill` | `gamma_C` | `7.91` | fit | unitless | Supp. Table 2 |
+| `lrbase_mig` | `eps_mig` | `log(23)` | fixed | % | Supp. Table 2 (control data) |
+| `lemax_mig` | `Emax,mig` | `log(35.4)` | fit | % | Supp. Table 2 |
+| `lrbase_cep` | `eps_CEP` | `log(1.48)` | fixed | cells/uL | Supp. Table 2 (control data) |
+| `lemax_cep` | `Emax,CEP` | `log(3.46)` | fit | cells/uL | Supp. Table 2 |
+| `led50` | `ED50` | `log(7)` | fixed | mg/kg | Supp. Table 2 (threshold between 5 and 10 mg/kg) |
+| `hill_inv` | `gamma_D` | `28` | fixed | unitless | Supp. Table 2 (preliminary invasion dose fit) |
+| `lktr_inv` | `k2` | `log(0.0294)` | fit | 1/h | Supp. Table 2 |
+| `lrbase_inv` | `eps_inv` | `log(2)` | fixed | % | Supp. Table 2 (control data) |
+| `lslope_inv` | `e_inv` | `log(0.794)` | fit | % | Supp. Table 2 |
+| `addSd_cep`, `addSd_migration`, `addSd_invasion` | `sigma` | `0` | fixed | endpoint units | Methods Eq. 4 (additive Gaussian; values not tabulated) |
+| `d/dt(depot)`, `d/dt(central)` | `dC0/dt`, `dC1/dt` | ODE | structural | mg/kg per h | Methods, Global model equation (`Cc = central/vc`) |
+| `d/dt(factor_mig)`, `d/dt(factor_cep)` | `dC2m/dt`, `dC2c/dt` | ODE | structural | mg/(kg*mL) per h | Methods, Global model equation (implicit 1/h transfer) |
+| `inv_act0(0)` | `E00(D)` | IC | structural | unitless | Methods, Global model equation |
+| `d/dt(inv_act0)`, `d/dt(inv_act1)`, `d/dt(factor_inv)` | `dE0i/dt`, `dE1i/dt`, `dE2i/dt` | ODE | structural | 1/h | Methods, Global model equation (implicit 1/h transfer into `E2i`) |
+| `cep`, `migration`, `invasion` | `Ec`, `Em`, `Ei` | algebraic | structural | cells/uL, %, % | Methods, Global model equation |
+
+## Dimensional analysis of the ODE system
+
+* **PK compartments (`depot`, `central`):** Administered dose `amt` is in `mg/kg`
+  and `vc = 18.5 mL`, so `Cc = central / vc` has units `mg/(kg*mL)`, matching the
+  concentration axis of Figure 5A-B and the `EC50` unit in Supplementary Table 2.
+  Multiplying `depot` and `central` by `ka` or `kel` (`1/h`) gives `mg/(kg*h)`.
+* **Systemic factor compartments (`factor_mig`, `factor_cep`):** In the paper's
+  written ODE `dC2/dt = C1 - k20 * C2`, the input term `C1` carries an implicit
+  unit transfer rate constant `1 h^-1` so that `C2` is expressed in the same
+  numerical units (`mg/(kg*mL)`) as `C1` and `EC50`. The model reproduces the
+  exact published right-hand side.
+* **Invasion cascade (`inv_act0`, `inv_act1`, `factor_inv`):** `inv_act0(0)` is a
+  dimensionless fraction in `[0, 1]`. In `dE2i/dt = E1i - k2 * E2i`, the input
+  term `E1i` carries an implicit unit transfer constant `1 h^-1`, causing
+  `factor_inv` (`E2i`) to peak at `(2 / k2) * exp(-2) = 9.21` at `t = 2 / k2 =
+  68.0 h` (Figure 5C), where `slope_inv = 0.794 %` maps `factor_inv` onto `%`
+  pixel coverage (`Ei_max = 2 + 0.794 * 9.21 = 9.31 %`, Figure 4B).
+
+# Virtual cohort and simulation
+
+Because Benguigui 2018 is a deterministic naive-pooled model with no
+inter-individual variability, each virtual mouse represents a single dose-time
+profile. The helper below builds disjoint-ID single-dose event tables that
+deliver `amt = dose` (`mg/kg`) into `depot` at `t = 0` while passing the same
+dose in the `DOSE_PACLITAXEL_MGKG` covariate to initialize `inv_act0(0)`.
+
+```{r setup-sim}
+mod <- rxode2::rxode(readModelDb("Benguigui_2018_paclitaxel_mouse"))
+
+make_ptx_events <- function(doses, obs_times, id_offset = 0L) {
+  ev <- bind_rows(lapply(seq_along(doses), function(i) {
+    d <- doses[i]
+    sid <- id_offset + i
+    lbl <- paste0(d, " mg/kg")
+    bind_rows(
+      tibble(
+        id = sid,
+        time = 0,
+        amt = d,
+        evid = 1L,
+        cmt = "depot",
+        dvid = NA_integer_,
+        DOSE_PACLITAXEL_MGKG = d,
+        treatment = lbl
+      ),
+      tibble(
+        id = sid,
+        time = obs_times,
+        amt = 0,
+        evid = 0L,
+        cmt = NA_character_,
+        dvid = 1L,
+        DOSE_PACLITAXEL_MGKG = d,
+        treatment = lbl
+      )
+    )
+  }))
+  stopifnot(!anyDuplicated(unique(ev[, c("id", "time", "evid")])))
+  ev
+}
+
+# 1. Dose-response sweep at t = 24 h (0 to 30 mg/kg, Figure 4B left)
+dose_grid <- seq(0, 30, by = 0.5)
+ev_dose <- make_ptx_events(dose_grid, obs_times = c(0, 24), id_offset = 0L)
+sim_dose <- rxode2::rxSolve(
+  mod,
+  events = ev_dose,
+  keep = c("DOSE_PACLITAXEL_MGKG", "treatment"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+
+# 2. Duration sweep at 0, 5, 10, 15, 25 mg/kg over 0-200 h (Figure 4B right & Figure 5A-C)
+time_grid <- seq(0, 200, by = 0.5)
+ev_time <- make_ptx_events(c(0, 5, 10, 15, 25), obs_times = time_grid, id_offset = 1000L)
+sim_time <- rxode2::rxSolve(
+  mod,
+  events = ev_time,
+  keep = c("DOSE_PACLITAXEL_MGKG", "treatment"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+```
+
+# Baseline hold and analytical verification
+
+Before plotting, we verify two exact mathematical properties of the ODE system
+under the numeric solver:
+
+1. **Zero-dose baseline hold:** At `D = 0 mg/kg`, all drug and latent factor
+   states stay identically at 0 and the three PD readouts hold their control
+   baselines (`cep = 1.48`, `migration = 23.0`, `invasion = 2.0`) over 0-200 h.
+2. **Closed-form solutions at 25 mg/kg:** Both plasma PTX `Cc(t)` and the
+   three-compartment invasion factor `factor_inv(t)` have exact analytical
+   solutions:
+   * `Cc(t) = (D / Vd) * (ka / (ka - kel)) * (exp(-kel * t) - exp(-ka * t))`
+   * `factor_inv(t) = E00(D) * 0.5 * k2 * t^2 * exp(-k2 * t)`
+
+```{r analytical-checks}
+# Zero-dose steady-state hold
+sim_zero <- sim_time |> filter(DOSE_PACLITAXEL_MGKG == 0)
+stopifnot(
+  max(abs(sim_zero$Cc)) < 1e-12,
+  max(abs(sim_zero$cep - 1.48)) < 1e-10,
+  max(abs(sim_zero$migration - 23.0)) < 1e-10,
+  max(abs(sim_zero$invasion - 2.0)) < 1e-10
+)
+
+# Analytical check at D = 25 mg/kg
+sim_25 <- sim_time |> filter(DOSE_PACLITAXEL_MGKG == 25)
+D_val <- 25
+vd_val <- 18.5
+ka_val <- 0.99
+kel_val <- 0.231
+k2_val <- 0.0294
+e00_val <- D_val^28 / (7^28 + D_val^28)
+
+cc_exact <- (D_val / vd_val) * (ka_val / (ka_val - kel_val)) *
+  (exp(-kel_val * sim_25$time) - exp(-ka_val * sim_25$time))
+e2i_exact <- e00_val * 0.5 * k2_val * (sim_25$time^2) * exp(-k2_val * sim_25$time)
+
+# Compare over active window where signal > 1e-4 of peak
+idx_cc <- sim_25$time > 0 & cc_exact > 1e-4 * max(cc_exact)
+idx_e2i <- sim_25$time > 0 & e2i_exact > 1e-4 * max(e2i_exact)
+rel_err_cc <- max(abs(sim_25$Cc[idx_cc] - cc_exact[idx_cc]) / cc_exact[idx_cc])
+rel_err_e2i <- max(abs(sim_25$factor_inv[idx_e2i] - e2i_exact[idx_e2i]) / e2i_exact[idx_e2i])
+
+stopifnot(
+  rel_err_cc < 1e-6,
+  rel_err_e2i < 1e-6,
+  abs(max(sim_25$factor_inv) - e00_val * 2 * exp(-2) / k2_val) < 1e-3,
+  abs(sim_25$time[which.max(sim_25$factor_inv)] - 2 / k2_val) <= 0.5
+)
+
+tibble(
+  check = c(
+    "Zero-dose CEP baseline hold (0-200 h)",
+    "Zero-dose migration baseline hold (0-200 h)",
+    "Zero-dose invasion baseline hold (0-200 h)",
+    "Cc(t) vs closed form at 25 mg/kg (max rel. error)",
+    "factor_inv(t) vs closed form at 25 mg/kg (max rel. error)",
+    "factor_inv peak value at 25 mg/kg (theoretical 9.206)",
+    "factor_inv peak time at 25 mg/kg (theoretical 68.0 h)"
+  ),
+  measured = c(
+    sprintf("%.2f cells/uL", mean(sim_zero$cep)),
+    sprintf("%.2f %%", mean(sim_zero$migration)),
+    sprintf("%.2f %%", mean(sim_zero$invasion)),
+    sprintf("%.2e", rel_err_cc),
+    sprintf("%.2e", rel_err_e2i),
+    sprintf("%.3f", max(sim_25$factor_inv)),
+    sprintf("%.1f h", sim_25$time[which.max(sim_25$factor_inv)])
+  )
+) |>
+  dplyr::rename(
+    "Verification check" = check,
+    "Measured result" = measured
+  ) |>
+  knitr::kable(caption = "Baseline hold and closed-form verification of Benguigui 2018 Global Model 3.")
+```
+
+# Replicate published figures
+
+## Figure 4B: Global model dose- and time-dependence
+
+```{r figure-4b, fig.height = 7, fig.cap = "Replicates Figure 4B of Benguigui 2018: simulated Global Model 3 predictions as a function of paclitaxel dose at 24 h (left) and post-administration duration at 25 mg/kg (right) for viable CEPs, tumor cell migration, and tumor cell invasion."}
+df_dose_24 <- sim_dose |>
+  filter(time == 24) |>
+  select(x = DOSE_PACLITAXEL_MGKG, cep, migration, invasion) |>
+  pivot_longer(c(cep, migration, invasion), names_to = "endpoint", values_to = "value") |>
+  mutate(panel = "Dose at 24 h (mg/kg)")
+
+df_dur_25 <- sim_25 |>
+  select(x = time, cep, migration, invasion) |>
+  pivot_longer(c(cep, migration, invasion), names_to = "endpoint", values_to = "value") |>
+  mutate(panel = "Duration at 25 mg/kg (h)")
+
+df_fig4b <- bind_rows(df_dose_24, df_dur_25) |>
+  mutate(
+    endpoint = factor(
+      endpoint,
+      levels = c("cep", "migration", "invasion"),
+      labels = c(
+        "CEP (Viable CEPs/uL blood)",
+        "Migration (% Pixels)",
+        "Invasion (% Pixels)"
+      )
+    ),
+    panel = factor(panel, levels = c("Dose at 24 h (mg/kg)", "Duration at 25 mg/kg (h)"))
+  )
+
+ggplot(df_fig4b, aes(x = x, y = value)) +
+  geom_line(linewidth = 0.9, color = "#1b4f72") +
+  facet_grid(endpoint ~ panel, scales = "free") +
+  labs(
+    x = NULL,
+    y = NULL,
+    title = "Figure 4B replication: Global Model 3 dose and duration profiles",
+    caption = "Replicates Figure 4B of Benguigui 2018."
+  ) +
+  theme_bw(base_size = 11)
+```
+
+At 24 h, CEP levels rise across the 5-15 mg/kg range (1.49 at 5 mg/kg, 2.65 at
+10 mg/kg, 3.46 at 25 mg/kg), migration saturates near 35.4% above 10 mg/kg, and
+invasion exhibits a sharp step near `ED50 = 7 mg/kg` to 5.32%. Following a
+25 mg/kg MTD bolus, CEPs return to baseline by 48 h (1.52 cells/uL), migration
+remains elevated through 48 h (35.3%) and returns to baseline by 96 h (23.0%),
+whereas invasion peaks at 9.31% near 68 h and remains elevated at 96 h (8.40%)
+before declining toward baseline at 168 h (4.36%).
+
+## Figure 5A-C: Latent compartment dynamics at 25 mg/kg
+
+```{r figure-5ac, fig.height = 4, fig.cap = "Replicates Figure 5A-C of Benguigui 2018: simulated hidden compartment trajectories following 25 mg/kg IP paclitaxel for viable CEPs (A), migration (B), and invasion (C). Horizontal dashed line denotes EC50 = 0.726 mg/(kg*mL)."}
+c0_25 <- sim_25$depot / 18.5
+
+df_5a <- tibble(
+  time = sim_25$time,
+  C0 = c0_25,
+  C1 = sim_25$Cc,
+  C2_CEP = sim_25$factor_cep
+) |>
+  pivot_longer(-time, names_to = "state", values_to = "value") |>
+  mutate(panel = "A. Viable CEP (mg/(kg*mL))")
+
+df_5b <- tibble(
+  time = sim_25$time,
+  C0 = c0_25,
+  C1 = sim_25$Cc,
+  C2_mig = sim_25$factor_mig
+) |>
+  pivot_longer(-time, names_to = "state", values_to = "value") |>
+  mutate(panel = "B. Migration (mg/(kg*mL))")
+
+df_5c <- tibble(
+  time = sim_25$time,
+  E0 = sim_25$inv_act0,
+  E1 = sim_25$inv_act1,
+  E2 = sim_25$factor_inv
+) |>
+  pivot_longer(-time, names_to = "state", values_to = "value") |>
+  mutate(panel = "C. Invasion (effect units)")
+
+df_5ac <- bind_rows(df_5a, df_5b, df_5c)
+ec50_lines <- tibble(
+  panel = c("A. Viable CEP (mg/(kg*mL))", "B. Migration (mg/(kg*mL))"),
+  yintercept = 0.726
+)
+
+ggplot(df_5ac, aes(x = time, y = value, color = state)) +
+  geom_line(linewidth = 0.85) +
+  geom_hline(
+    data = ec50_lines,
+    aes(yintercept = yintercept),
+    linetype = "dashed",
+    color = "grey30"
+  ) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Hours",
+    y = "State value",
+    color = "Compartment",
+    title = "Figure 5A-C replication: Hidden compartment trajectories (25 mg/kg)",
+    caption = "Replicates Figure 5A-C of Benguigui 2018."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+## Figure 5D-F: Dose-duration response surfaces
+
+```{r figure-5df, fig.height = 4, fig.cap = "Replicates Figure 5D-F of Benguigui 2018: predicted intensity of viable CEPs, migration, and invasion across the 0-25 mg/kg by 0-200 h dose-duration plane."}
+surf_doses <- seq(0, 25, by = 1)
+surf_times <- seq(0, 200, by = 4)
+ev_surf <- make_ptx_events(surf_doses, obs_times = surf_times, id_offset = 2000L)
+sim_surf <- rxode2::rxSolve(
+  mod,
+  events = ev_surf,
+  keep = "DOSE_PACLITAXEL_MGKG",
+  rtol = 1e-8,
+  atol = 1e-10,
+  returnType = "data.frame"
+)
+
+df_surf <- sim_surf |>
+  select(time, dose = DOSE_PACLITAXEL_MGKG, cep, migration, invasion) |>
+  pivot_longer(c(cep, migration, invasion), names_to = "endpoint", values_to = "value") |>
+  mutate(
+    endpoint = factor(
+      endpoint,
+      levels = c("cep", "migration", "invasion"),
+      labels = c(
+        "D. Viable CEPs (cells/uL)",
+        "E. Migration (% Pixels)",
+        "F. Invasion (% Pixels)"
+      )
+    )
+  )
+
+# Normalize each panel onto [0, 1] for shared color scale display alongside labels
+df_surf_scaled <- df_surf |>
+  group_by(endpoint) |>
+  mutate(norm_val = (value - min(value)) / (max(value) - min(value))) |>
+  ungroup()
+
+ggplot(df_surf_scaled, aes(x = time, y = dose, fill = norm_val)) +
+  geom_raster() +
+  facet_wrap(~endpoint) +
+  scale_fill_viridis_c(option = "D", labels = c("Baseline", "Peak"), breaks = c(0, 1)) +
+  labs(
+    x = "Duration (hours)",
+    y = "Dose (mg/kg)",
+    fill = "Response",
+    title = "Figure 5D-F replication: Dose-duration host response maps",
+    caption = "Replicates Figure 5D-F of Benguigui 2018 (duration-dependent threshold for CEP/migration vs. fixed 7 mg/kg threshold for invasion)."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+## Figure 6D: Prospective validation at 15 mg/kg (72 h) and 25 mg/kg (24 h)
+
+In Benguigui 2018 Figure 6, mice were prospectively treated with 25 mg/kg
+(sampled at 24 h) or 15 mg/kg (sampled at 72 h). As noted in Results, baseline
+parameters `eps_c`, `eps_m`, and `eps_i` were shifted to the control means of
+the validation experiment while all dynamic parameters remained fixed. Even on
+the calibration baselines, the model predicts the exact qualitative and
+quantitative separation observed in Figure 6A-D: at 15 mg/kg and 72 h, viable
+CEPs and migration have returned to baseline (`+0.00 cells/uL` and `+0.10 %`
+above baseline), while invasion remains strongly elevated (`+7.29 %` above
+baseline).
+
+```{r figure-6d}
+val_rows <- bind_rows(
+  sim_time |> filter(DOSE_PACLITAXEL_MGKG == 25, time == 24) |> mutate(arm = "25 mg/kg at 24 h"),
+  sim_time |> filter(DOSE_PACLITAXEL_MGKG == 15, time == 72) |> mutate(arm = "15 mg/kg at 72 h")
+)
+
+# Deterministic assertions matching Figure 6A-D qualitative separation
+row_25_24 <- val_rows |> filter(arm == "25 mg/kg at 24 h")
+row_15_72 <- val_rows |> filter(arm == "15 mg/kg at 72 h")
+stopifnot(
+  row_25_24$cep > 3.4,
+  row_15_72$cep < 1.50,
+  row_25_24$migration > 35.0,
+  row_15_72$migration < 23.2,
+  row_15_72$invasion - 2.0 > 7.0
+)
+
+val_rows |>
+  transmute(
+    arm = arm,
+    cep = round(cep, 2),
+    cep_delta = round(cep - 1.48, 3),
+    migration = round(migration, 2),
+    mig_delta = round(migration - 23.0, 2),
+    invasion = round(invasion, 2),
+    inv_delta = round(invasion - 2.0, 2)
+  ) |>
+  dplyr::rename(
+    "Validation arm" = arm,
+    "CEP (cells/uL)" = cep,
+    "CEP delta" = cep_delta,
+    "Migration (%)" = migration,
+    "Migration delta" = mig_delta,
+    "Invasion (%)" = invasion,
+    "Invasion delta" = inv_delta
+  ) |>
+  knitr::kable(
+    caption = "Model predictions for the two Figure 6 prospective validation conditions (calibration baselines: CEP 1.48 cells/uL, migration 23.0%, invasion 2.0%)."
+  )
+```
+
+# PKNCA validation of the intraperitoneal PK layer
+
+Benguigui 2018 did not measure plasma paclitaxel concentrations directly; the IP
+PK parameters (`Vd = 18.5 mL`, `ka = 0.99 1/h`, `kel = 0.231 1/h`) were fixed
+from Innocenti et al. (1995). We evaluate non-compartmental PK metrics of the
+simulated plasma concentration `Cc` across the four active dose levels (5, 10,
+15, and 25 mg/kg) using `PKNCA` on a dense sampling grid (0-48 h, > 15 terminal
+half-lives) and verify exact agreement against the theoretical one-compartment
+first-order absorption formulas (`AUC0-inf = D / (Vd * kel)`, `t1/2 = log(2) /
+kel = 3.00 h`, `Tmax = log(ka / kel) / (ka - kel) = 1.92 h`).
+
+```{r pknca}
+pk_doses <- c(5, 10, 15, 25)
+pk_grid <- sort(unique(c(
+  seq(0, 4, by = 0.05),
+  seq(4, 12, by = 0.25),
+  seq(12, 48, by = 1)
+)))
+ev_pk <- make_ptx_events(pk_doses, obs_times = pk_grid, id_offset = 3000L)
+sim_pk <- rxode2::rxSolve(
+  mod,
+  events = ev_pk,
+  keep = c("DOSE_PACLITAXEL_MGKG", "treatment"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+
+# Guard against tiny negative numeric undershoot and drop numerically zero tail
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca <- sim_pk |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  group_by(id, treatment) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup() |>
+  select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (extravascular pre-dose Cc = 0)
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+dose_df <- ev_pk |>
+  filter(evid == 1L) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/(kg*mL)",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg/kg"
+)
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Compare simulated PKNCA metrics against exact one-compartment closed forms
+tmax_ref <- log(0.99 / 0.231) / (0.99 - 0.231)
+thalf_ref <- log(2) / 0.231
+ref_tbl <- tibble(
+  treatment = paste0(pk_doses, " mg/kg"),
+  cmax = (pk_doses / 18.5) * exp(-0.231 * tmax_ref),
+  tmax = tmax_ref,
+  aucinf.obs = pk_doses / (18.5 * 0.231),
+  half.life = thalf_ref
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = ref_tbl,
+  by = "treatment",
+  units = c(
+    cmax = "mg/(kg*mL)",
+    tmax = "h",
+    aucinf.obs = "mg*h/(kg*mL)",
+    half.life = "h"
+  ),
+  tolerance_pct = 5
+)
+
+# Assert tight agreement (< 2%) between PKNCA and closed-form Innocenti 1995 PK
+pct_vals <- as.numeric(gsub("[^0-9.-]", "", cmp[["% diff"]]))
+stopifnot(all(!is.na(pct_vals)), max(abs(pct_vals)) < 2)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated PKNCA metrics versus closed-form theoretical values of the fixed Innocenti 1995 IP paclitaxel PK layer.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+# Assumptions and deviations
+
+* **Fixed PK backbone from Innocenti et al. (1995):** `Vd = 18.5 mL`,
+  `k01 = 0.99 1/h`, and `k10 = 0.231 1/h` are carried directly from
+  Supplementary Table 2 of Benguigui 2018 (citing Innocenti et al. 1995, Drug
+  Metab Dispos 23:713-717) and wrapped in `fixed()`.
+* **Unreported residual error SDs:** Benguigui 2018 Materials and Methods
+  (Eq. 4) specifies additive Gaussian measurement error `N(0, sigma^2)` for
+  maximum-likelihood estimation, but neither the article nor its supplement
+  tabulates the estimated `sigma` values. In line with library convention for
+  unreported residual error when structural parameters are complete,
+  `addSd_cep`, `addSd_migration`, and `addSd_invasion` are held at `fixed(0)`
+  so the model simulates the published deterministic trajectories cleanly.
+* **No inter-individual variability:** Because blood was collected by
+  destructive cardiac puncture (one sample per mouse), the source model is a
+  naive-pooled deterministic ODE fit with no random-effects (`omega`) block.
+* **Implicit unit transfer constants:** In the paper's Global Model equations
+  `dC2m/dt = C1 - k20m * C2m`, `dC2c/dt = C1 - k20c * C2c`, and
+  `dE2i/dt = E1i - k2 * E2i`, the linear input terms carry an implicit `1 h^-1`
+  rate constant so that `factor_mig` and `factor_cep` match the concentration
+  axis of Figure 5A-B (`mg/(kg*mL)`) and `factor_inv` reaches `9.21` at `68.0 h`
+  (Figure 5C). The model reproduces these exact equations without rescaling.
+* **Single-dose dual input (`depot` + `DOSE_PACLITAXEL_MGKG`):** The PK layer
+  receives the IP dose via a standard `depot` event (`amt` in `mg/kg`), while
+  the dose-activated invasion cascade reads `DOSE_PACLITAXEL_MGKG` to set its
+  `t = 0` initial condition `inv_act0(0) = E00(D)`. Both should be set to the
+  same single IP dose (or 0 for untreated controls). Multi-dose extensions were
+  not evaluated in Benguigui 2018 (see Discussion).
+* **Non-negative clamp before non-integer Hill exponentiation:** Inside `model()`,
+  `factor_mig` and `factor_cep` are clamped with `max(..., 0)` before raising to
+  `hill = 7.91` to prevent `NaN` from tiny negative ODE solver undershoot at
+  `t = 0` or in the far tail.
+* **Errata check:** No published errata, corrigenda, or correction notices were
+  present in the PMC/Oncotarget source record as of 2026-12-25.

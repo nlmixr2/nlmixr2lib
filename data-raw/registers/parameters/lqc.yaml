@@ -1,0 +1,22 @@
+names:
+- lqc
+type: log-transformed-pk
+role: Log-scale form of `qc`, the cardiac output, for models that place between-subject
+  variability on it (`qc <- exp(lqc + etalqc) * ...`). Same quantity and meaning as
+  the `qc` entry; use the bare `qc` in `ini()` only when the value carries no eta
+  and no log transform.
+source_aliases:
+- alias: CO
+  note: '`CO`, `Qh` -- Zazo 2022 Table 2 ("Cardiac output") and Eq. 1, where the cardiac
+    output is the flow through the heart chamber.'
+  from: header
+- alias: Qh
+  note: '`CO`, `Qh` -- Zazo 2022 Table 2 ("Cardiac output") and Eq. 1, where the cardiac
+    output is the flow through the heart chamber.'
+  from: header
+example_models:
+- Zazo_2022_gentamicin_preterm.R
+- Zazo_2022_gentamicin_term.R
+notes: Registered 2026-10-16 with the Zazo 2022 gentamicin extraction (PMC9554458).
+gloss: canonical log-transformed cardiac output
+section: Paper-named mechanistic parameters

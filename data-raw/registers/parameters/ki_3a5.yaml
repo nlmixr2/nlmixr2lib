@@ -1,0 +1,9 @@
+names:
+- ki_3a5
+type: paper-named-param
+role: Reversible CYP3A5 inhibition constant.
+example_models:
+- He_2021_schisandrinA_cyp3a.R
+- He_2022_schizandrolB_cyp3a.R
+gloss: canonical reversible CYP3A5 inhibition constant
+section: Paper-named mechanistic parameters

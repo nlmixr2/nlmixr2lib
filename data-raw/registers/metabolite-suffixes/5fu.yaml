@@ -1,0 +1,12 @@
+names:
+- 5fu
+role: 5-fluorouracil (5-FU), the common active species of the oral fluoropyrimidine
+  prodrugs. Formed from 5'-DFUR by thymidine phosphorylase preferentially in tumour
+  tissue (capecitabine), or from 5'-hydroxytegafur after CYP2A6 oxidation of tegafur
+  (S-1, UFT).
+example_models:
+- Urien_2005_capecitabine.R
+- Blesch_2003_capecitabine.R
+- Kim_2017_tegafur_rat.R
+gloss: canonical 5-fluorouracil metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

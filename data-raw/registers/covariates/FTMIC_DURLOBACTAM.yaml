@@ -1,0 +1,21 @@
+names:
+- FTMIC_DURLOBACTAM
+type: continuous
+scope: specific
+units: percent
+description: 'Percentage of the dosing interval during which the durlobactam concentration
+  (the durlobactam component of sulbactam-durlobactam 1:1) exceeds the MIC of the
+  challenge strain (%T>MIC), supplied to an inhibitory sigmoid Emax exposure-response
+  model. A duration statistic already expressed relative to the MIC, so it is carried
+  whole with no `mic` parameter. Units: (0-100), the scale of the fitted EC50. Document
+  per-model via `covariateData[[FTMIC_DURLOBACTAM]]$units`.'
+example_models: Singh_2026_durlobactam_hfs_tmic.R
+notes: 'Reference: set to 0 for non-treated control records. Member of the `FTMIC_<DRUG>`
+  family (`FTMIC_AMIKACIN`, `FTMIC_LINEZOLID`, `FTMIC_NEMONOXACIN`, `FTMIC_TZP`, `FTMIC_CEFQ`);
+  INN spelled out per the new-canonical naming policy. The founding threshold is the
+  sulbactam-durlobactam (1:1) MIC of ATCC 19977, 4 mg/L. Paired with `FTMIC_SULBACTAM`,
+  the index for the sulbactam component of the same fixed combination, which shares
+  the same 4 mg/L threshold but a distinct EC50 (the durlobactam target exposure,
+  %T>MIC about 10.5 percent, is much lower than the sulbactam target of about 50 percent).'
+gloss: canonical for the durlobactam percentage-of-interval-above-MIC PK/PD index
+section: Drug exposure metrics

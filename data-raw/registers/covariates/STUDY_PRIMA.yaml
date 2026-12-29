@@ -1,0 +1,20 @@
+names:
+- STUDY_PRIMA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from PRIMA (NCT02655016), the phase 3 randomised trial of
+  niraparib versus placebo as first-line maintenance after platinum-based chemotherapy
+  in advanced ovarian cancer; 0 = record from one of the other five studies pooled
+  into the same analysis.
+reference_category: 0 with the other four niraparib study indicators also 0 (selects
+  PN001).
+source_aliases:
+- alias: study
+  note: '`study` -- Gaffney 2026 Table 1 trial identifier.'
+  from: bullet
+example_models: Gaffney_2026_niraparib.R
+notes: See `STUDY_NOVA` for the family rationale and the five-indicator / PN001-reference
+  convention.
+gloss: canonical for the PRIMA niraparib trial cohort indicator
+section: Formulation / assay / study

@@ -1,0 +1,28 @@
+names:
+- CIRCUIT_PRIME_VOL
+type: continuous
+scope: general
+units: L
+description: Volume of fluid used to prime an extracorporeal circuit (cardiopulmonary
+  bypass, ECMO, CRRT or apheresis) before it is connected to the patient. A per-subject
+  value set by the circuit chosen for the patient, usually from a weight band. Read
+  only while the circuit is connected; time-fixed for one circuit run.
+source_aliases:
+- alias: VCPB0
+  note: '`VCPB0` -- used in `Gebreyesus_2024_cefazolin.R` (Gebreyesus 2024 Supplementary
+    Material S3 control stream `V3 = VCPB0*THETA(8)`; Supplementary Material S1 ''Volume
+    of the CPB compartment (V CPB) was fixed to the CPB priming volume for each patient'';
+    Table 2 ''Priming fluid volume (L)'' median 0.40, range 0.25-0.55).'
+  from: bullet
+example_models: Gebreyesus_2024_cefazolin.R
+notes: 'Reference: enters as the volume of a lumped circuit compartment rather than
+  as a centred effect. Ratified by the maintainers 2026-11-06 (PMC11881764). Modality-neutral
+  like the `circuit_*` compartment namespace and the extracorporeal-circuit parameters
+  in `parameter-names.md`, so an ECMO or CRRT paper with a per-patient prime volume
+  reuses it rather than adding a modality sibling. A per-subject data column, distinct
+  from the `v_filter` parameter (a fixed device blood-side volume set in `ini()`).
+  Distinct from `T_CPB` (bypass duration) and from the `CPB_ON` / `CPB_REWARM` phase
+  windows, which say when the circuit is connected. Record the modality and the weight
+  bands used in `covariateData[[CIRCUIT_PRIME_VOL]]$notes`.'
+gloss: canonical for extracorporeal circuit priming volume
+section: Surgical history / disease state

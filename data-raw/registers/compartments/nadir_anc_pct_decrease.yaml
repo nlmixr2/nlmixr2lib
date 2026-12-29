@@ -1,0 +1,25 @@
+names:
+- nadir_anc_pct_decrease
+role: 'Per-subject, per-course scalar endpoint: the percent decrease of the absolute
+  neutrophil count (ANC) at its nadir relative to the pretreatment value, `100 * (ANC_pre
+  - ANC_nadir) / ANC_pre`, in percent (0 = no fall, 100 = complete depletion). Used
+  as the observation variable of exposure-toxicity models that relate one exposure
+  metric per subject and course (for example the unbound AUC of a cytotoxic drug)
+  to the depth of chemotherapy-induced neutropenia. One observation per subject and
+  course and no PD ODE state.'
+source_aliases:
+- alias: nadir_anc_pct_decrease
+  note: '`Percent decrease in ANC` (Kenmotsu 2017 Equations 3 and 4) -- translate
+    to `nadir_anc_pct_decrease`.'
+  from: header
+example_models: Kenmotsu_2017_docetaxel_anc.R
+notes: 'A relative nadir summary, not a neutrophil-count time course: a longitudinal
+  circulating-neutrophil state belongs in `circ` (Friberg-family models) or `ANC`
+  / `anc`, and a nadir count on the absolute scale would be a different endpoint.
+  Distinct from the `prob_anc_decrease` family, which is the probability of crossing
+  a CTCAE grade threshold rather than the continuous depth of the fall. Follows the
+  `nadir_<quantity>` form of `nadir_hr_change` and `nadir_lymphocyte_count`, with
+  `anc` (the register''s own `ANC` / `anc` name) and `pct_decrease` spelled out so
+  the sign convention reads from the name: larger values mean deeper neutropenia.'
+gloss: canonical percent decrease in absolute neutrophil count at nadir
+section: Standard clinical PD-output biomarkers

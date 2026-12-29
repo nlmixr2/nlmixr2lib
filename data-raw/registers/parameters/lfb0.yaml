@@ -1,0 +1,13 @@
+names:
+- lfb0
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lfb0: log-transformed baseline mean arterial pressure negative feedback constant.
+example_models:
+- Sang_2021_doxorubicin_human_qsp.R
+- Snelder_2014_cardiovascular_rat.R
+- Wan_2025_afatinib_qsp.R
+gloss: canonical log-transformed baseline mean arterial pressure negative feedback
+  constant, Sang 2021 and Snelder 2014 and Wan 2025 models
+section: Parameters shared within one model lineage

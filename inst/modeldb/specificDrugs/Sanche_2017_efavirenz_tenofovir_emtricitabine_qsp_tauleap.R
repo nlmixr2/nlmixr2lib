@@ -44,6 +44,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
     "mrg6",
     "kleap"
   )
+  paper_specific_parameters <- c("tend")
 
   units <- list(
     time = "day",

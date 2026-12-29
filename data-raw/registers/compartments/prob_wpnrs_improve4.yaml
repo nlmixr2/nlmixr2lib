@@ -1,0 +1,13 @@
+names:
+- prob_wpnrs_improve4
+role: Probability (0..1) that a patient's Worst Pruritus Numerical Rating Scale (0-10
+  itch score) improves by at least 4 points from baseline, the itch-responder end
+  point of the atopic dermatitis trials; it is scored in patients whose baseline score
+  is at least 4.
+example_models: FDA_2022_upadacitinib_wpnrs4.R
+notes: 'Named in the manner of `prob_mlss_improve7`: the instrument, then `improve<k>`
+  for the size of the improvement. A different end point from the peak-pruritus NRS
+  improvements of the nemolizumab models, which use another instrument. A probability
+  output, not a score.'
+gloss: canonical >= 4-point Worst Pruritus NRS improvement probability output
+section: Paper-specific PD-endpoint output states

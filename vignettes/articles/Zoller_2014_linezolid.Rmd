@@ -1,0 +1,331 @@
+---
+title: "Linezolid (Zoller 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Linezolid (Zoller 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zoller_2014_linezolid"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Zoller_2014_linezolid"))$description`
+* Article: <https://doi.org/10.1186/cc13984> (open access, Crit Care 2014;18(4):R148)
+
+Zoller et al. measured linezolid serum concentrations by LC-MS/MS in 30
+critically ill adults receiving the standard 600 mg intravenous dose every
+12 hours, and fitted a two-compartment model in NONMEM 7.2 (FOCE-I,
+log-normally distributed parameters). The model was used to derive each
+patient's post-hoc concentration-time course and the AUC over 24 h from the
+start of the third administration (Table 2), which the paper compares with
+efficacy (AUC24 > 200 mg\*h/L, Cmin > 2 mg/L) and toxicity (AUC24 > 400
+mg\*h/L, Cmin > 10 mg/L) thresholds.
+
+# Population
+
+Thirty adults (20 male, 10 female; median age 57 years, range 28-84; median
+BMI 25.5 kg/m^2, range 16-35) in two ICUs of the University Hospital of
+Munich between March and November 2013 (ClinicalTrials.gov NCT01793012). All
+had confirmed or suspected severe infection, mostly septic pneumonia or
+septic peritonitis; APACHE II scores were 9-37 (median 27.5). Ten patients
+were lung-transplant and five liver-transplant recipients, five were on
+continuous renal replacement therapy (CVVHD or CVVHDF; Additional file 2) and
+seven on extracorporeal lung assist (Additional file 3). Measured creatinine
+clearance in the 25 patients not on CRRT was 21-163 mL/min (median 83;
+Table 1). Linezolid was given as 15-60 min infusions and 26-43 serum samples
+were drawn per patient over four study days.
+
+The same information is available programmatically:
+
+```{r population}
+readModelDb("Zoller_2014_linezolid")()$population
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (elimination clearance) | 8.3 L/h (SE 0.9) | Results, paragraph after Table 1 |
+| `lvc` (volume of the first compartment) | 19.3 L (SE 3.9) | Results, paragraph after Table 1 |
+| `lq` (inter-compartmental clearance) | 56.0 L/h (SE 19.3) | Results, paragraph after Table 1 |
+| `lvp` (volume of the second compartment) | 26.4 L (SE 3.8) | Results, paragraph after Table 1 |
+| Two-compartment structure, linear elimination from the central compartment | n/a | Results: 'best described by a two-compartment model' |
+| Intravenous short infusion into `central` | n/a | Methods, Study design: 600 mg twice a day by 15-60 min infusion |
+| Between-subject variability | not reported | Methods: parameters assumed log-normally distributed; no variances printed |
+| Residual error | not reported | No error model printed |
+
+# Typical-value simulation
+
+The paper reports no variance estimates, so the packaged model carries no
+random effects and every simulation below is the typical patient. The dosing
+grid follows the study: 600 mg every 12 hours as a 30-minute infusion (the
+middle of the 15-60 min range), eight doses over four days. Concentrations
+are output every minute so the trapezoidal AUC24 has negligible
+discretisation error.
+
+```{r simulate}
+mod <- readModelDb("Zoller_2014_linezolid")
+
+make_events <- function(id, dur_h) {
+  # The label is built before the mutate(): the event table has its own `dur`
+  # column (NA on observation rows), which a mutate() would read instead.
+  label <- paste(dur_h * 60, "min")
+  rxode2::et(amt = 600, dur = dur_h, ii = 12, addl = 7, cmt = "central") |>
+    rxode2::et(seq(0, 96, by = 1 / 60), cmt = "central") |>
+    as.data.frame() |>
+    mutate(id = id, infusion = label)
+}
+
+events <- bind_rows(
+  make_events(1L, 0.25),
+  make_events(2L, 0.5),
+  make_events(3L, 1)
+)
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = "infusion",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+sim_ref <- sim |> filter(infusion == "30 min")
+```
+
+```{r profile, fig.width = 7, fig.height = 4}
+ggplot(sim_ref, aes(time, Cc)) +
+  annotate(
+    "rect", xmin = -Inf, xmax = Inf, ymin = 2, ymax = 10,
+    alpha = 0.15, fill = "darkgreen"
+  ) +
+  geom_line() +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 96, by = 12)) +
+  labs(
+    x = "Time after first dose (h)",
+    y = "Linezolid serum concentration (mg/L)",
+    title = "Typical-value linezolid profile, 600 mg IV q12h (30-min infusion)",
+    caption = "Shaded band: Cmin target range 2-10 mg/L (Zoller 2014 Methods)."
+  )
+```
+
+The paper's Figure 1 shows observed concentrations for each of the 30
+patients; the observations are not available, so the figure above shows
+only the typical patient against the trough target band used in Figure 1
+and Additional file 5.
+
+# Published individual AUC24 values
+
+Table 2 lists the post-hoc AUC24 from the start of the third administration
+for every patient. Transcribing it reproduces the printed median and range,
+and shows where the typical patient sits in the distribution.
+
+```{r table2}
+table2 <- data.frame(
+  patient = 1:30,
+  auc24 = c(
+    99.1, 50.1, 258.2, 118.3, 82.3, 213.7, 206.3, 138.9, 453.9, 165.3,
+    105.3, 224.7, 67.6, 266.9, 80.8, 101.7, 442.0, 325.6, 217.8, 94.8,
+    122.0, 144.6, 141.8, 250.8, 157.1, 50.8, 165.1, 106.2, 86.5, 244.1
+  )
+)
+# The transcription must reproduce the printed summary rows of Table 2. The
+# median of the 30 rounded rows is (141.8 + 144.6) / 2 = 143.2; the printed
+# 143.3 is the median of the unrounded values (143.25 or above), so the median
+# is checked to the rounding of its two contributing rows (+/- 0.05 each).
+stopifnot(
+  abs(median(table2$auc24) - 143.3) <= 0.1 + 1e-9,
+  identical(range(table2$auc24), c(50.1, 453.9))
+)
+median(table2$auc24)
+```
+
+The median of the transcribed rows is 143.2 mg\*h/L; the printed 143.3 is the
+same median before the rows were rounded to one decimal.
+
+# PKNCA validation
+
+The paper computed AUC24 with the trapezoidal rule on post-hoc predictions
+from the start of the third administration (24 h after the first dose on a
+regular q12h schedule) over 24 h; linear trapezoids are used here to match.
+The trough is the minimum over the dosing interval that starts at the fourth
+administration (36-48 h), which is the pre-dose concentration at 36 h, the
+Table 2 Cmin sampling time.
+
+```{r pknca}
+conc_obj <- PKNCA::PKNCAconc(sim, Cc ~ time | infusion + id)
+dose_df <- events |>
+  distinct(id, infusion) |>
+  tidyr::crossing(time = seq(0, 84, by = 12)) |>
+  mutate(amt = 600)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | infusion + id)
+
+intervals <- data.frame(
+  start = c(24, 36, 72),
+  end = c(48, 48, 96),
+  auclast = c(TRUE, FALSE, TRUE),
+  cmin = c(FALSE, TRUE, FALSE),
+  cmax = c(FALSE, TRUE, FALSE)
+)
+
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    conc_obj, dose_obj,
+    intervals = intervals,
+    options = list(auc.method = "linear")
+  )
+)
+nca <- as.data.frame(nca_res)
+
+auc_third <- nca |>
+  filter(PPTESTCD == "auclast", start == 24) |>
+  select(infusion, auc24 = PPORRES)
+auc_ss <- nca |>
+  filter(PPTESTCD == "auclast", start == 72) |>
+  select(infusion, auc24_ss = PPORRES)
+cmin_fourth <- nca |>
+  filter(PPTESTCD == "cmin", start == 36) |>
+  select(infusion, cmin = PPORRES)
+cmax_fourth <- nca |>
+  filter(PPTESTCD == "cmax", start == 36) |>
+  select(infusion, cmax = PPORRES)
+
+nca_summary <- auc_third |>
+  left_join(auc_ss, by = "infusion") |>
+  left_join(cmin_fourth, by = "infusion") |>
+  left_join(cmax_fourth, by = "infusion")
+
+# One complete row per infusion arm; anything else means the grouping broke
+# and the checks below would compare the wrong rows.
+stopifnot(
+  identical(sort(nca_summary$infusion), c("15 min", "30 min", "60 min")),
+  !anyNA(nca_summary)
+)
+
+nca_summary |>
+  rename(
+    "Infusion" = infusion,
+    "AUC24 from 3rd dose (mg*h/L)" = auc24,
+    "AUC24 at steady state, 72-96 h (mg*h/L)" = auc24_ss,
+    "Cmin at 4th dose, 36 h (mg/L)" = cmin,
+    "Cmax after 4th dose (mg/L)" = cmax
+  ) |>
+  knitr::kable(digits = 2, caption = "PKNCA results for the typical patient by infusion duration.")
+```
+
+Two identities check the encoding. At steady state the AUC over 24 h equals
+the daily dose divided by clearance, 1200 / 8.3 = 144.6 mg\*h/L; and for a
+linear model the AUC cannot depend on the infusion duration.
+
+```{r identities}
+auc_closed_form <- 1200 / 8.3
+# Same drawn parameters on both sides (no variability): the only difference
+# is the residual approach to steady state after 72 h (~1e-4 relative) and
+# the one-minute linear trapezoid, so the bound is kept tight.
+stopifnot(
+  all(abs(nca_summary$auc24_ss / auc_closed_form - 1) < 2e-3),
+  diff(range(nca_summary$auc24)) / mean(nca_summary$auc24) < 1e-3
+)
+
+# The PKNCA Cmin over 36-48 h is the pre-dose value at 36 h for every arm.
+pre_dose_36 <- sim |>
+  filter(abs(time - 36) < 1e-9) |>
+  select(infusion, Cc)
+trough_check <- inner_join(nca_summary, pre_dose_36, by = "infusion")
+stopifnot(
+  nrow(trough_check) == 3,
+  all(abs(trough_check$cmin / trough_check$Cc - 1) < 1e-9)
+)
+```
+
+```{r comparison}
+sim_cmp <- nca_summary |>
+  filter(infusion == "30 min") |>
+  transmute(auclast = auc24, cmin = cmin)
+
+ref_cmp <- data.frame(auclast = 143.3, cmin = 2.06)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_cmp,
+  reference = ref_cmp,
+  units = c(auclast = "mg*h/L", cmin = "mg/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Typical-value simulation (30-min infusion) vs the Table 2 medians of",
+    "Zoller 2014: AUC24 from the start of the third administration (post-hoc",
+    "NONMEM predictions) and Cmin directly before the fourth administration",
+    "(measured). * marks rows differing by >20%."
+  )
+)
+
+# AUC24 is set by clearance alone (dose / CL), so a mis-transcribed CL moves
+# it by the same fraction; the median of the 30 post-hoc AUC24 values is the
+# natural comparator for the typical value. Measured difference: about +1%.
+stopifnot(abs(sim_cmp$auclast / 143.3 - 1) < 0.05)
+```
+
+The typical-value AUC24 (`r round(sim_cmp$auclast, 1)` mg\*h/L) lies at the
+median of the 30 post-hoc values in Table 2 (143.3 mg\*h/L). The typical
+trough (`r round(sim_cmp$cmin, 2)` mg/L) is somewhat below the median measured
+Cmin (2.06 mg/L). The Table 2 trough is a single measured value per patient,
+carries the between-patient variability in volume and clearance that the
+typical patient lacks, and for patient 2 was taken before the fifth rather
+than the fourth dose, so no closer agreement is expected; the comparison is
+reported but not asserted.
+
+```{r auc-distribution, fig.width = 7, fig.height = 3.5}
+ggplot(table2, aes(x = auc24, y = 0)) +
+  annotate(
+    "rect", xmin = 200, xmax = 400, ymin = -Inf, ymax = Inf,
+    alpha = 0.15, fill = "darkgreen"
+  ) +
+  geom_point(position = position_jitter(height = 0.2, seed = 1), size = 2) +
+  geom_vline(xintercept = sim_cmp$auclast, linetype = "dashed", colour = "firebrick") +
+  scale_y_continuous(NULL, breaks = NULL, limits = c(-0.5, 0.5)) +
+  labs(
+    x = "AUC24 from start of third administration (mg*h/L)",
+    title = "Table 2 post-hoc AUC24 values and the typical-value AUC24",
+    caption = "Points: 30 patients (Zoller 2014 Table 2). Dashed line: typical-value simulation. Shaded: target 200-400 mg*h/L."
+  )
+```
+
+# Assumptions and deviations
+
+* **No between-subject variability or residual error.** The Methods state
+  that the parameters were assumed log-normally distributed, but the paper
+  and its six supplementary files print no variance, covariance or
+  residual-error estimate, so the model is typical-value only. A stochastic
+  simulation would require variances from another source; the four structural
+  estimates are reproduced as published.
+* **No covariates.** The paper fitted no covariate model; differences between
+  subgroups (CRRT, liver transplantation, creatinine clearance) were tested
+  only on the post-hoc AUC24 and Cmin values (Tables 3 and 4, Additional file
+  6) and are not part of the model.
+* **Infusion duration.** Infusions lasted 15-60 minutes and the per-patient
+  duration is not reported; 30 minutes is used. The AUC is independent of
+  this choice (asserted above), while Cmax changes with it.
+* **Dosing schedule.** Study day 1 began before the second or third
+  administration in most patients. The simulation starts at the first dose
+  on a regular 12-hour schedule, so the third administration is at 24 h.
+* **Specimen.** Linezolid was measured in serum; the Methods use 'serum' and
+  'plasma' interchangeably for the modelled concentrations. The central
+  compartment is recorded as serum.
+* **Related model.** Taubert et al. 2016 (`Taubert_2016_linezolid`) fitted a
+  covariate model with variability to linezolid data from the same Munich
+  group; it is a separate analysis and nothing from it is used here.

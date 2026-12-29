@@ -1,0 +1,24 @@
+names:
+- FORM_VANCOMYCIN_GENERICA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the animal belongs to the treatment arm administered blinded Korean
+  generic vancomycin product A (90.7% vancomycin factor B, 9.3% total impurities;
+  Kim 2020 Table 1); 0 = another product arm. Per-subject, time-fixed. One of five
+  mutually exclusive binary indicators with `FORM_VANCOMYCIN_GENERICB`, `FORM_VANCOMYCIN_GENERICC`,
+  `FORM_VANCOMYCIN_GENERICD` and `FORM_VANCOMYCIN_GENERICE`; all five = 0 selects
+  the innovator reference product Vancocin CP (94.5% vancomycin factor B).
+reference_category: 0 (another product arm; innovator Vancocin CP when all five `FORM_VANCOMYCIN_GENERIC*`
+  indicators are 0).
+example_models:
+- Kim_2020_vancomycin_atcc29213_low_mouse.R
+- Kim_2020_vancomycin_atcc29213_high_mouse.R
+- Kim_2020_vancomycin_mu3_low_mouse.R
+- Kim_2020_vancomycin_mu3_high_mouse.R
+notes: Auto-approved member of the `FORM_<drug>_<formulation>` family (same multi-arm
+  mutually exclusive indicator pattern as `FORM_PACLITAXEL_SOLUTION` / `FORM_PACLITAXEL_NANOPARTICLE`
+  / `FORM_PACLITAXEL_MESENCHYMAL_STEM_CELL` and generic-vs-innovator contrast as `FORM_CLO_GENERIC`).
+  Selects the independently fitted Table 3 Hill curve for Generic A.
+gloss: canonical for Korean generic vancomycin product A treatment-arm indicator
+section: Formulation / assay / study

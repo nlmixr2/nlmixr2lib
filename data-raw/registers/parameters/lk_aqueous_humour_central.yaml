@@ -1,0 +1,18 @@
+names:
+- lk_aqueous_humour_central
+type: log-transformed-pk
+role: First-order elimination / transfer rate constant (1/time) moving drug from the
+  `aqueous_humour` compartment into the systemic `central` compartment in a catenary
+  ocular PK model (`d/dt(aqueous_humour) = k_vitreous_aqueous_humour * vitreous -
+  k_aqueous_humour_central * aqueous_humour`). The bare form `k_aqueous_humour_central`
+  is used inside `model()`.
+source_aliases:
+- alias: kAH
+  note: '`kAH`, `KAH` -- Diack 2024 Equations 2-3, Figure 1, and Table 3 (''elimination
+    rate constant for AH'', 15.6 1/day).'
+  from: bullet
+example_models: Diack_2024_faricimab.R
+notes: Member of the directional `lk_<from>_<to>` family, paired with `lk_vitreous_aqueous_humour`
+  in catenary ocular-to-systemic PK models.
+gloss: canonical log-transformed aqueous-humour-to-central transfer rate constant
+section: Paper-named mechanistic parameters

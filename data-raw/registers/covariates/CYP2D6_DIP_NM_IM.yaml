@@ -1,0 +1,13 @@
+names:
+- CYP2D6_DIP_NM_IM
+type: binary
+scope: general
+units: (binary)
+description: 1 = CYP2D6 diplotype with one normal-function and one decreased-function
+  allele (activity score 1.25 or 1.5); 0 = otherwise. See `CYP2D6_DIP_UMLIKE` for
+  the family's allele classes; NM/NM is the reference.
+reference_category: '0'
+example_models: Puszkiel_2021_tamoxifen_diplotype.R
+notes: Classed as CYP2D6 NM phenotype in the founding source.
+gloss: canonical for CYP2D6 NM/IM diplotype indicator
+section: Concomitant / prior medication

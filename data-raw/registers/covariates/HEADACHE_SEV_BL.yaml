@@ -1,0 +1,24 @@
+names:
+- HEADACHE_SEV_BL
+type: binary
+scope: general
+units: (binary)
+description: 1 = the treated migraine attack had severe (grade 3) headache pain intensity
+  at the time of dosing, 0 = moderate (grade 2), on the 4-point IHS headache pain
+  scale (0 none, 1 mild, 2 moderate, 3 severe).
+reference_category: 0 (moderate baseline headache).
+source_aliases:
+- alias: SEVERE
+  note: '`SEVERE` / `PS0` -- Li 2020 supplementary NONMEM code (`SEVERE = 1` if `PS0
+    = 3`); Table 2 row ''Headache severity''.'
+  from: bullet
+example_models:
+- Li_2020_ubrogepant.R
+- Li_2020_ubrogepant_placebodelinked.R
+notes: Acute-treatment migraine trials enrol only attacks of moderate or severe intensity,
+  so the binary covers the population; a model whose cohort also treats mild attacks
+  needs a separate indicator rather than recoding this one. Per-attack baseline (the
+  pain at the moment of dosing), not a disease-history covariate. Distinct from `PAIN`,
+  a global visual-analogue pain score.
+gloss: canonical for severe (vs moderate) headache pain at the time of dosing
+section: Disease severity scores

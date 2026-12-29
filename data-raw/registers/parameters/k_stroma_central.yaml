@@ -1,0 +1,12 @@
+names:
+- k_stroma_central
+type: paper-named-param
+role: First-order rate constant (1 / time) moving drug out of a tissue stroma into
+  the systemic circulation, by blood and lymphatic uptake together. The absorbing
+  step of a mucosal or dermal barrier model, after diffusion through the epithelium.
+example_models: Gao_2013_tenofovir_vaginal_gel.R
+notes: 'Registered 2026-12-26, following the `k_<from>_<to>` shape of `k_central_milk`
+  and `k_peripheral1_peripheral2`. One-way: the model carries no return route from
+  the circulation to the stroma.'
+gloss: canonical stroma-to-systemic transfer rate constant
+section: Paper-named mechanistic parameters

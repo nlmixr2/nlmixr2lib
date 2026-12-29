@@ -1,0 +1,19 @@
+names:
+- glucose
+role: Endogenous plasma glucose used by glucose / lactate turnover sub-models with
+  drug-stimulated production. State holds a concentration (mmol/L), mirroring the
+  source paper's mass-balance parameterisation. Also used by integrated glucose-insulin
+  homeostasis models (e.g., Silber 2007 framework, Hong 2013 HGC / MTT models) as
+  the dynamic-state glucose amount or concentration; per-model `units` field documents
+  which.
+example_models:
+- Oualha_2014_epinephrine.R
+- Hong_2013_glucose_insulin_HGC.R
+- Hong_2013_glucose_insulin_MTT.R
+- Rambiritch_2016_glibenclamide_dose_glucoseprofile.R
+- Rambiritch_2016_glibenclamide_cpss_glucoseprofile.R
+- Cirincione_2017_mealQT_breakfast.R
+- Cirincione_2017_mealQT_24h.R
+- Jauslin_2011_glucose_insulin.R
+gloss: canonical plasma glucose
+section: Endogenous metabolic species

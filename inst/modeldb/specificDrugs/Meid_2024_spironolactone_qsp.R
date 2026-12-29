@@ -314,7 +314,7 @@ Meid_2024_spironolactone_qsp <- function() {
     # with rxode2 / R reserved names; values are unchanged.
     # ===================================================================
     faraday <- fixed(97); label("Faraday-type constant used in the Goldman-Hodgkin-Katz normalisation; source name F (not stated)")   # Meid 2024 Appendix C `F = 97`
-    rgas    <- fixed(8.3145); label("Universal gas constant; source name R (J/(mol*K))")                                  # Meid 2024 Appendix C `R = 8.3145`
+    gas_constant    <- fixed(8.3145); label("Universal gas constant; source name R (J/(mol*K))")                                  # Meid 2024 Appendix C `R = 8.3145`
     tkelvin <- fixed(310.6); label("Body temperature; source name T (K)")                                                 # Meid 2024 Appendix C `T = 310.6`
 
     # ===================================================================
@@ -536,8 +536,8 @@ Meid_2024_spironolactone_qsp <- function() {
     #    basolateral uptake, per segment. `F`, `R` and `T` in the source
     #    listing are the constants renamed faraday / rgas / tkelvin here.
     # -------------------------------------------------------------------
-    normalized_luminal_potential_difference     <- faraday * luminal_potential_difference / (rgas * tkelvin)
-    normalized_basolateral_potential_difference <- faraday * basolateral_potential_difference / (rgas * tkelvin)
+    normalized_luminal_potential_difference     <- faraday * luminal_potential_difference / (gas_constant * tkelvin)
+    normalized_basolateral_potential_difference <- faraday * basolateral_potential_difference / (gas_constant * tkelvin)
 
     dct_k_in     <- pt_loh_k_out
     dct_water_in <- sngfr * (1 - eta_pt_loh)

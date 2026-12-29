@@ -1,0 +1,14 @@
+names:
+- lk2i
+- lk2s
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lk2i: log-transformed second-order killing rate constant for an intermediate-susceptibility
+    subpopulation.
+  lk2s: log-transformed second-order killing rate constant for a susceptible subpopulation.
+example_models:
+- Bulitta_2010_colistin_PAO1.R
+- Landersdorfer_2013_nisin_amikacin.R
+gloss: canonical parameters shared by the Bulitta 2010 and Landersdorfer 2013 models
+section: Parameters shared within one model lineage

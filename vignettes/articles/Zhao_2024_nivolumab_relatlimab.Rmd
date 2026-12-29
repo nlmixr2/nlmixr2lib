@@ -1,0 +1,845 @@
+---
+title: "Nivolumab + relatlimab fixed-dose combination (Zhao 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nivolumab + relatlimab fixed-dose combination (Zhao 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Zhao et al. (2024) characterised the clinical pharmacology of the
+nivolumab/relatlimab fixed-dose combination (FDC, Opdualag) with two
+population PK models fitted in NONMEM (FOCEI):
+
+* a relatlimab model (two compartments, parallel linear time-varying and
+  Michaelis-Menten clearance), reported as a **full** covariate model
+  (Supplementary Table S2, used for every simulation in the paper) and a
+  parsimonious **final** model (Supplementary Table S3);
+* a nivolumab model (two compartments, time-varying clearance), the Bajaj
+  2017 structure re-estimated on a dataset that adds relatlimab-combination
+  and pediatric data, reported as a **full** model (Supplementary Table S4).
+
+The three are packaged as `Zhao_2024_relatlimab_full`,
+`Zhao_2024_relatlimab_final` and `Zhao_2024_nivolumab`.
+
+* Citation: `r rxode2::rxode(readModelDb("Zhao_2024_relatlimab_full"))$reference`
+* Article: <https://doi.org/10.1158/1078-0432.CCR-23-2396> (open access,
+  PMC11247312; equations in the Supplementary Information, parameter
+  estimates in Supplementary Tables S2-S4)
+* Supporting document: US FDA Multi-disciplinary Review and Evaluation of
+  BLA 761234 (Opdualag), 2022, which reproduces the applicant's copy of the
+  same analysis (Tables 77-78, Figures 14 and 21):
+  <https://www.accessdata.fda.gov/drugsatfda_docs/nda/2022/761234Orig1s000MultidisciplineR.pdf>
+
+```{r models}
+mod_rela_full  <- rxode2::rxode(readModelDb("Zhao_2024_relatlimab_full"))
+mod_rela_final <- rxode2::rxode(readModelDb("Zhao_2024_relatlimab_final"))
+mod_nivo       <- rxode2::rxode(readModelDb("Zhao_2024_nivolumab"))
+```
+
+# Population
+
+The relatlimab dataset (Table 1) held 10,015 serum concentrations from
+1,713 patients in RELATIVITY-047 (first-line melanoma, n = 332 with PK) and
+RELATIVITY-020 (melanoma and other solid tumours, n = 1,381): 456
+first-line melanoma, 791 anti-PD-1-pretreated melanoma and 466 other solid
+tumours. Median age 62 years (17-92), median weight 76.5 kg (37-170), 38.4%
+female, 94.8% White. Relatlimab was given intravenously over 60 minutes,
+20-800 mg Q2W alone or with nivolumab (single-agent vials, SAV), or as the
+FDC from 80/20 mg Q2W to 480/1,440 mg Q4W.
+
+The nivolumab dataset (Supplementary Table S1) held 17,680 concentrations
+from 2,974 patients in 10 studies: 936 adult first-line melanoma, 777 adult
+pretreated melanoma, 1,211 adults with NSCLC or other tumours and 50
+pediatric patients from ADVL1412 (26 under 12 years, 24 adolescents). Median
+weight 75.3 kg (9.3-170); 43.7% received nivolumab monotherapy.
+
+```{r population}
+str(readModelDb("Zhao_2024_relatlimab_full")()$population[c("n_subjects", "n_studies", "disease_state")])
+str(readModelDb("Zhao_2024_nivolumab")()$population[c("n_subjects", "n_studies", "disease_state")])
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its table row. The
+equations are in the Supplementary Information ("Relatlimab model
+development").
+
+| Element | Relatlimab full | Relatlimab final | Nivolumab full | Source |
+|---|---|---|---|---|
+| CL0_REF (mL/h) | 7.00 | 6.97 | 9.72 | Tables S2 / S3 / S4 |
+| VC_REF (L) | 4.13 | 4.13 | 4.02 | Tables S2 / S3 / S4 |
+| Q_REF (mL/h) | 24.5 | 25.5 | 31.4 | Tables S2 / S3 / S4 |
+| VP_REF (L) | 2.88 | 2.97 | 2.68 | Tables S2 / S3 / S4 |
+| VMAX (mg/h) | 0.0751 | 0.0776 | -- | Tables S2 / S3 |
+| KM (mg/L) | 1.37 | 1.47 | -- | Tables S2 / S3 |
+| T50 (h) | 3,190 | 3,190 | 2,050 | Tables S2 / S3 / S4 |
+| EMAX_REF | -0.0530 | -0.0492 | -0.198 | Tables S2 / S3 / S4 |
+| HILL | 4.00 | 4.03 | 2.94 | Tables S2 / S3 / S4 |
+| WT on CL0 / VC / Q / VP | 0.740 / 0.367 / 0.281 / 0.653 | 0.722 / 0.370 / -- / 0.633 | 0.543 / 0.586 / = CL / = VC | Tables S2-S4; FDA review Figure 21 Note 5 |
+| AGE on CL0 | -0.0715 | -- | -0.101 | Tables S2 / S4 |
+| eGFR on CL0 | 0.209 | 0.234 | 0.122 | Tables S2 / S3 / S4 |
+| ALB on CL0 | -0.758 | -0.868 | -0.965 | Tables S2 / S3 / S4 |
+| log-LDH ratio on CL0 | 1.12 | 0.991 | -- | Tables S2 / S3 |
+| Female on CL0 / VC | -0.211 / -0.155 | -0.199 / -0.154 | -0.164 / -0.134 | Tables S2 / S3 / S4 |
+| PS > 0 on CL0 / EMAX | 0.100 / -0.145 | 0.120 / -0.148 | 0.135 / -0.0971 | Tables S2 / S3 / S4 |
+| Black / Asian race on CL0 | -0.120 / -0.0862 | -- | 0.0360 / -0.114 | Tables S2 / S4 |
+| Prior-IO melanoma on CL0 / EMAX | -0.0675 / -- | -- | -0.172 / 0.179 | Tables S2 / S4 |
+| Other tumours on CL0 / EMAX | 0.0675 / -- | -- | -0.00499 / -0.0332 | Tables S2 / S4 |
+| SAV drug product on CL0 | 0.164 | 0.156 | 0.0328 | Tables S2 / S3 / S4 |
+| Monotherapy on CL0 | 0.0351 | -- | 0.0499 | Tables S2 / S4 |
+| Combination on EMAX | -- | -- | -0.00830 | Table S4 |
+| Adolescent on CL0 / VC | -0.449 / -0.171 (fixed, borrowed) | -- | -0.449 / -0.171 | Table S4; Methods (adolescent simulations) |
+| Pediatric < 12 y on CL0 / VC | -- | -- | -0.966 / -0.382 | Table S4 |
+| IIV CL, VC, cov(CL,VC) | 0.131, 0.0594, 0.0364 | 0.144, 0.0633, 0.0462 | 0.122, 0.0683, 0.0465 | Tables S2 / S3 / S4 |
+| IIV VP, VMAX, EMAX | 0.188, 0.219, 0.103 | 0.170, 0.203, 0.101 | --, --, 0.0797 | Tables S2 / S3 / S4 |
+| Additive / proportional SD | 0.317 ug/mL / 0.206 | 0.357 ug/mL / 0.204 | -- / 0.200 | Tables S2 / S3 / S4; FDA review Table 77 |
+| `d/dt(central)` with `vmax * Cc / (km + Cc)` | | | | Supplementary Information, dA(1)/dt |
+| `CL(t) = CL0 * exp(EMAX * t^HILL / (T50^HILL + t^HILL))` | | | | Supplementary Information, CL_i(t) |
+
+# Covariate forms: reproducing Figure 2 and Supplementary Figure S2
+
+The forest plots print each covariate effect as a percentage of the
+reference subject's parameter. Evaluating the packaged models at the same
+covariate values is a deterministic check of every functional form
+(power, exponential, additive on EMAX) and of every transcribed
+coefficient. Figure 2's continuous-covariate rows are normalised to the
+reference values printed in the figure (for example eGFR 80, not the
+model's 90).
+
+```{r forest-helpers}
+ref_cov <- data.frame(
+  WT = 75, AGE = 60, CRCL = 90, ALB = 4, LDH = 235, SEXF = 0, ECOG_GE1 = 0,
+  RACE_BLACK = 0, RACE_ASIAN = 0, PRIOR_CHECKPOINT_INHIBITOR = 0,
+  TUMTP_OTHER = 0, CONMED_NIVOLUMAB = 1, CONMED_RELATLIMAB = 1,
+  FORM_RELATLIMAB_SAV = 0
+)
+
+# One time-zero record per scenario; at t = 0 the time-varying factor is 1,
+# so `cl` is CL0. `cl_time_max_i` is EMAX and exp(EMAX) is CLss/CL0.
+eval_params <- function(mod, scen) {
+  d <- dplyr::bind_rows(lapply(seq_along(scen), function(i) {
+    x <- ref_cov
+    for (nm in names(scen[[i]])) x[[nm]] <- scen[[i]][[nm]]
+    cbind(data.frame(id = i, time = 0, evid = 0, amt = 0, cmt = "central"), x)
+  }))
+  # Typical-value solve of many covariate scenarios; rxode2's note that
+  # several subjects are simulated without random effects is expected here.
+  s <- withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), d, returnType = "data.frame")),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+  data.frame(row = names(scen), cl = s$cl, vc = s$vc, q = s$q, vp = s$vp,
+             emax = s$cl_time_max_i)
+}
+```
+
+```{r figure-2}
+# Replicates Figure 2 of Zhao 2024 (full relatlimab model). Each row is
+# compared with its own reference scenario.
+fig2 <- tibble::tribble(
+  ~effect,                 ~param, ~scen,                                   ~base,                ~printed,
+  "PS >0 (CLss/CL0)",      "emax", list(ECOG_GE1 = 1),                      list(),               86.5,
+  "SAV:FDC",               "cl",   list(FORM_RELATLIMAB_SAV = 1),           list(),               118,
+  "Mono:FDC",              "cl",   list(CONMED_NIVOLUMAB = 0),              list(),               104,
+  "Others:1L MEL",         "cl",   list(TUMTP_OTHER = 1),                   list(),               107,
+  "Prior-IO:1L MEL",       "cl",   list(PRIOR_CHECKPOINT_INHIBITOR = 1),    list(),               93.5,
+  "Asian",                 "cl",   list(RACE_ASIAN = 1),                    list(),               91.7,
+  "African American",      "cl",   list(RACE_BLACK = 1),                    list(),               88.7,
+  "Female (CL)",           "cl",   list(SEXF = 1),                          list(),               81,
+  "LDH 146 U/L",           "cl",   list(LDH = 146),                         list(),               89.1,
+  "LDH 769 U/L",           "cl",   list(LDH = 769),                         list(),               123,
+  "ALB 3.1 g/dL",          "cl",   list(ALB = 3.1),                         list(),               121,
+  "ALB 4.7 g/dL",          "cl",   list(ALB = 4.7),                         list(),               88.5,
+  "eGFR 52.3",             "cl",   list(CRCL = 52.3),                       list(CRCL = 80),      91.5,
+  "eGFR 116",              "cl",   list(CRCL = 116),                        list(CRCL = 80),      108,
+  "Age 36 y",              "cl",   list(AGE = 36),                          list(),               104,
+  "Age 79 y",              "cl",   list(AGE = 79),                          list(),               98.1,
+  "WT 51.9 kg (CL)",       "cl",   list(WT = 51.9),                         list(),               76.1,
+  "WT 111 kg (CL)",        "cl",   list(WT = 111),                          list(),               134,
+  "PS >0 (CL)",            "cl",   list(ECOG_GE1 = 1),                      list(),               111,
+  "Female (VC)",           "vc",   list(SEXF = 1),                          list(),               85.6,
+  "WT 51.9 kg (VC)",       "vc",   list(WT = 51.9),                         list(),               87.4,
+  "WT 111 kg (VC)",        "vc",   list(WT = 111),                          list(),               115,
+  "WT 51.9 kg (Q)",        "q",    list(WT = 51.9),                         list(),               90.2,
+  "WT 111 kg (Q)",         "q",    list(WT = 111),                          list(),               112,
+  "WT 51.9 kg (VP)",       "vp",   list(WT = 51.9),                         list(),               78.6,
+  "WT 111 kg (VP)",        "vp",   list(WT = 111),                          list(),               129
+)
+
+forest_check <- function(mod, tab) {
+  scen <- c(setNames(tab$scen, tab$effect), setNames(tab$base, paste0("base:", tab$effect)))
+  p <- eval_params(mod, scen)
+  val <- function(nm, par) {
+    v <- p[p$row == nm, par]
+    if (par == "emax") exp(v) else v
+  }
+  tab |>
+    dplyr::rowwise() |>
+    dplyr::mutate(model = 100 * val(effect, param) / val(paste0("base:", effect), param)) |>
+    dplyr::ungroup() |>
+    dplyr::mutate(diff = model - printed) |>
+    dplyr::select(effect, param, printed, model, diff)
+}
+
+chk_fig2 <- forest_check(mod_rela_full, fig2)
+chk_fig2 |>
+  dplyr::mutate(model = round(model, 1), diff = round(diff, 2)) |>
+  dplyr::rename("Covariate effect" = effect, "Parameter" = param,
+                "Figure 2 (%)" = printed, "Model (%)" = model,
+                "Difference (points)" = diff) |>
+  knitr::kable(caption = "Figure 2 of Zhao 2024 recomputed from Zhao_2024_relatlimab_full.")
+
+# Deterministic evaluation of the printed coefficients: every row except the
+# two LDH rows must agree to the figure's 3-significant-digit rounding.
+non_ldh <- chk_fig2[!grepl("^LDH", chk_fig2$effect), ]
+stopifnot(all(abs(non_ldh$diff) < 0.6))
+# The LDH rows agree to within 2 points; see Assumptions and deviations.
+stopifnot(all(abs(chk_fig2$diff[grepl("^LDH", chk_fig2$effect)]) < 2))
+```
+
+Every Figure 2 row is reproduced to the figure's rounding except LDH
+(89.1% and 123% printed vs about 90.3% and 124.6% here); that row is
+discussed under Assumptions and deviations.
+
+```{r figure-s2}
+# Replicates Supplementary Figure S2 of Zhao 2024 (full nivolumab model).
+figs2 <- tibble::tribble(
+  ~effect,                   ~param, ~scen,                                  ~base,                         ~printed,
+  "PS >0 (CLss/CL0)",        "emax", list(ECOG_GE1 = 1),                     list(),                        90.7,
+  "Combo:Mono (CLss/CL0)",   "emax", list(),                                 list(CONMED_RELATLIMAB = 0),   99.2,
+  "Other:1L MEL (CLss/CL0)", "emax", list(TUMTP_OTHER = 1),                  list(),                        96.7,
+  "Prior-IO (CLss/CL0)",     "emax", list(PRIOR_CHECKPOINT_INHIBITOR = 1),   list(),                        120,
+  "Asian",                   "cl",   list(RACE_ASIAN = 1),                   list(),                        89.3,
+  "African American",        "cl",   list(RACE_BLACK = 1),                   list(),                        104,
+  "Female (CL)",             "cl",   list(SEXF = 1),                         list(),                        84.9,
+  "ALB 3.1 g/dL",            "cl",   list(ALB = 3.1),                        list(),                        128,
+  "ALB 4.7 g/dL",            "cl",   list(ALB = 4.7),                        list(),                        85.6,
+  "eGFR 50.8",               "cl",   list(CRCL = 50.8),                      list(),                        93.3,
+  "eGFR 117",                "cl",   list(CRCL = 117),                       list(),                        103,
+  "Age 34.7 y",              "cl",   list(AGE = 34.7),                       list(),                        106,
+  "Age 79 y",                "cl",   list(AGE = 79),                         list(),                        97.3,
+  "WT 50 kg (CL)",           "cl",   list(WT = 50),                          list(),                        80.2,
+  "WT 110 kg (CL)",          "cl",   list(WT = 110),                         list(),                        123,
+  "PS >0 (CL)",              "cl",   list(ECOG_GE1 = 1),                     list(),                        114,
+  "Mono:FDC",                "cl",   list(CONMED_RELATLIMAB = 0),            list(),                        105,
+  "SAV:FDC",                 "cl",   list(FORM_RELATLIMAB_SAV = 1),          list(),                        103,
+  "Pediatric <12 y (CL)",    "cl",   list(AGE = 60, WT = 75),                list(),                        38.1,
+  "Adolescent (CL)",         "cl",   list(AGE = 60, WT = 75),                list(),                        63.8,
+  "Adult other (CL)",        "cl",   list(TUMTP_OTHER = 1),                  list(),                        99.5,
+  "Prior-IO (CL)",           "cl",   list(PRIOR_CHECKPOINT_INHIBITOR = 1),   list(),                        84.2,
+  "Female (VC)",             "vc",   list(SEXF = 1),                         list(),                        87.5,
+  "WT 50 kg (VC)",           "vc",   list(WT = 50),                          list(),                        78.8,
+  "WT 110 kg (VC)",          "vc",   list(WT = 110),                         list(),                        125,
+  "Pediatric <12 y (VC)",    "vc",   list(AGE = 60, WT = 75),                list(),                        68.3,
+  "Adolescent (VC)",         "vc",   list(AGE = 60, WT = 75),                list(),                        84.2
+)
+chk_figs2 <- forest_check(mod_nivo, figs2)
+
+# The age-band effects are categorical: Figure S2 isolates them from the
+# continuous AGE power term, so they are read from the coefficients directly.
+th <- rxode2::rxode(readModelDb("Zhao_2024_nivolumab"))$theta
+band <- c(
+  "Pediatric <12 y (CL)" = exp(th[["e_child_cl"]]),
+  "Adolescent (CL)"      = exp(th[["e_ado_cl"]]),
+  "Pediatric <12 y (VC)" = exp(th[["e_child_vc"]]),
+  "Adolescent (VC)"      = exp(th[["e_ado_vc"]])
+)
+i_band <- match(names(band), chk_figs2$effect)
+chk_figs2$model[i_band] <- 100 * band
+chk_figs2$diff[i_band] <- chk_figs2$model[i_band] - chk_figs2$printed[i_band]
+
+chk_figs2 |>
+  dplyr::mutate(model = round(model, 1), diff = round(diff, 2)) |>
+  dplyr::rename("Covariate effect" = effect, "Parameter" = param,
+                "Figure S2 (%)" = printed, "Model (%)" = model,
+                "Difference (points)" = diff) |>
+  knitr::kable(caption = "Supplementary Figure S2 of Zhao 2024 recomputed from Zhao_2024_nivolumab.")
+
+stopifnot(all(abs(chk_figs2$diff) < 0.6))
+```
+
+The nivolumab forest plot is reproduced row for row. Note that the
+combination effect on EMAX is printed relative to monotherapy while the
+monotherapy effect on CL0 is printed relative to the FDC; the model encodes
+both contrasts on the single `CONMED_RELATLIMAB` column.
+
+# Virtual cohort
+
+Original data are not public. The virtual cohort draws covariates for
+adult first-line melanoma patients from the first-line column of Table 1
+(weight log-normal, mean 80.9 kg, SD 18.6; age normal 61.2 y, SD 14; 41.7%
+female; albumin 4.14 g/dL, SD 0.457; LDH log-normal around the 238 U/L
+median; eGFR 86.7, SD 18.6; 29.4% PS > 0). Each draw outside the Table 1
+range is redrawn. Everyone receives the FDC (`FORM_RELATLIMAB_SAV = 0`,
+both co-administration flags 1).
+
+```{r cohort-helpers}
+rxode2::rxSetSeed(2024)
+set.seed(2024)
+
+# A covariate range is a definition of the population, so values outside it
+# are redrawn, not clamped.
+rtrunc <- function(n, rfun, lo, hi) {
+  out <- rfun(n)
+  bad <- out < lo | out > hi
+  while (any(bad)) {
+    out[bad] <- rfun(sum(bad))
+    bad <- out < lo | out > hi
+  }
+  out
+}
+
+sample_1l_mel <- function(n, id0 = 0L) {
+  sdl <- sqrt(log(1 + (18.6 / 80.9)^2))
+  data.frame(
+    id = id0 + seq_len(n),
+    WT = rtrunc(n, function(k) rlnorm(k, log(80.9) - sdl^2 / 2, sdl), 39, 163),
+    AGE = rtrunc(n, function(k) rnorm(k, 61.2, 14), 20, 90),
+    SEXF = rbinom(n, 1, 0.417),
+    ALB = rtrunc(n, function(k) rnorm(k, 4.14, 0.457), 2.1, 5.2),
+    LDH = rtrunc(n, function(k) rlnorm(k, log(238), 0.894), 60, 4641),
+    CRCL = rtrunc(n, function(k) rnorm(k, 86.7, 18.6), 25.7, 132),
+    ECOG_GE1 = rbinom(n, 1, 0.294),
+    RACE_BLACK = 0, RACE_ASIAN = 0,
+    PRIOR_CHECKPOINT_INHIBITOR = 0, TUMTP_OTHER = 0,
+    CONMED_NIVOLUMAB = 1, CONMED_RELATLIMAB = 1, FORM_RELATLIMAB_SAV = 0
+  )
+}
+
+# 60-minute infusions every `tau` days into the central compartment, with a
+# daily observation grid plus an end-of-infusion sample after every dose.
+make_events <- function(cov, dose, tau, ndose, arm) {
+  dose_t <- tau * (seq_len(ndose) - 1)
+  obs_t <- sort(unique(c(seq(0, tau * ndose, by = 1), dose_t + 1 / 24)))
+  ev <- dplyr::bind_rows(
+    tidyr::expand_grid(id = cov$id, time = dose_t) |>
+      dplyr::mutate(evid = 1L, amt = dose, rate = dose * 24),
+    tidyr::expand_grid(id = cov$id, time = obs_t) |>
+      dplyr::mutate(evid = 0L, amt = 0, rate = 0)
+  ) |>
+    dplyr::mutate(cmt = "central", arm = arm) |>
+    dplyr::left_join(cov, by = "id") |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  as.data.frame(ev)
+}
+
+gm <- function(x) exp(mean(log(x)))
+
+# Trapezoidal Cavg over one dosing interval of length `len`, for the
+# summaries that need only Cavg (checked against PKNCA's cav below).
+cav_trap <- function(time, Cc, len) {
+  sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2) / len
+}
+```
+
+# Simulation
+
+```{r simulate-1l}
+n_1l <- 200
+tau <- 28
+n_dose <- 13 # one year of Q4W dosing; Table 3 steady state is reached by ~16 weeks
+coh_1l <- sample_1l_mel(n_1l)
+ev_rela <- make_events(coh_1l, 160, tau, n_dose, "relatlimab 160 mg Q4W")
+ev_nivo <- make_events(coh_1l, 480, tau, n_dose, "nivolumab 480 mg Q4W")
+sim_rela <- as.data.frame(rxode2::rxSolve(mod_rela_full, ev_rela, keep = "arm", returnType = "data.frame"))
+sim_nivo <- as.data.frame(rxode2::rxSolve(mod_nivo, ev_nivo, keep = "arm", returnType = "data.frame"))
+```
+
+```{r vpc, fig.cap = "Simulated serum concentrations (median and 90% interval) for first-line melanoma patients on the FDC 480/160 mg Q4W."}
+dplyr::bind_rows(sim_rela, sim_nivo) |>
+  dplyr::filter(time >= 1 / 24) |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    q05 = quantile(Cc, 0.05), q50 = median(Cc), q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 7, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~arm, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "Time since first dose (weeks)", y = "Concentration (ug/mL)")
+```
+
+# PKNCA validation
+
+Exposures are computed with PKNCA over the first dosing interval (days
+0-28) and the last simulated interval (days 336-364, steady state).
+`cav` is Cavg; the trough at the end of each interval (`clast.obs`, which
+for an intravenous Q4W profile is the interval minimum before the next
+dose) is reported as Cmin.
+
+```{r pknca-helper}
+run_nca <- function(sim, events, by = "arm") {
+  doses <- events |>
+    dplyr::filter(evid == 1) |>
+    dplyr::select(dplyr::all_of(c("id", "time", "amt", by)))
+  last0 <- max(doses$time)
+  # Only the two analysis windows are passed to PKNCA (the time-zero
+  # pre-dose record is kept); the year in between only costs run time.
+  conc <- sim |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::filter(time <= tau | time >= last0) |>
+    dplyr::select(dplyr::all_of(c("id", "time", "Cc", by)))
+  f_conc <- stats::as.formula(paste("Cc ~ time |", paste(c(by, "id"), collapse = " + ")))
+  f_dose <- stats::as.formula(paste("amt ~ time |", paste(c(by, "id"), collapse = " + ")))
+  intervals <- data.frame(
+    start = c(0, last0), end = c(tau, last0 + tau),
+    cmax = TRUE, cav = TRUE, clast.obs = TRUE
+  )
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc, f_conc, concu = "ug/mL", timeu = "day"),
+    PKNCA::PKNCAdose(doses, f_dose, doseu = "mg"),
+    intervals = intervals
+  ))
+  as.data.frame(res) |>
+    dplyr::mutate(
+      window = ifelse(start == 0, "1", "ss"),
+      PPTESTCD = dplyr::recode(PPTESTCD, clast.obs = "cmin")
+    )
+}
+
+nca_rela <- run_nca(sim_rela, ev_rela)
+nca_nivo <- run_nca(sim_nivo, ev_nivo)
+
+# Geometric means per window, the statistic the paper reports.
+gm_nca <- function(nca) {
+  nca |>
+    dplyr::group_by(arm, window, PPTESTCD) |>
+    dplyr::summarise(PPORRES = gm(PPORRES), .groups = "drop")
+}
+gm_rela <- gm_nca(nca_rela)
+gm_nivo <- gm_nca(nca_nivo)
+
+# The trapezoid helper used by the later sections must agree with PKNCA's
+# cav on the same solved profiles. Both integrate the same grid; PKNCA's
+# default linear-up / log-down rule differs from the all-linear trapezoid by
+# well under 1% on this daily grid.
+cav_check <- sim_rela |>
+  dplyr::filter(time <= tau) |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(cav = cav_trap(time, Cc, tau), .groups = "drop") |>
+  dplyr::inner_join(
+    dplyr::filter(nca_rela, PPTESTCD == "cav", window == "1"),
+    by = "id"
+  )
+stopifnot(nrow(cav_check) == n_1l, all(abs(cav_check$cav / cav_check$PPORRES - 1) < 0.01))
+```
+
+## Comparison against Table 3 (relatlimab, first-line melanoma)
+
+```{r table-3}
+table3 <- data.frame(
+  window = c("1", "ss"),
+  cmin = c(5.7, 15.3),
+  cmax = c(44.4, 62.2),
+  cav = c(14.8, 28.8)
+)
+cmp3 <- nlmixr2lib::ncaComparisonTable(
+  simulated = gm_rela,
+  reference = table3,
+  by = "window",
+  units = c(cmin = "ug/mL", cmax = "ug/mL", cav = "ug/mL")
+)
+knitr::kable(cmp3, caption = paste(
+  "Relatlimab geometric-mean exposures at 160 mg Q4W (FDC), first-line melanoma:",
+  "Table 3 of Zhao 2024 vs simulation. Window 1 = first dose, ss = steady state.",
+  attr(cmp3, "footnote")
+))
+
+pct3 <- dplyr::inner_join(
+  gm_rela,
+  tidyr::pivot_longer(table3, -window, names_to = "PPTESTCD", values_to = "ref"),
+  by = c("window", "PPTESTCD")
+) |>
+  dplyr::mutate(pct = 100 * (PPORRES - ref) / ref)
+
+# Centre of the exposure distribution: a mis-transcribed CL, volume, Vmax or
+# unit moves Cavg by tens of percent.
+stopifnot(all(abs(pct3$pct[pct3$PPTESTCD == "cav"]) < 25))
+```
+
+The simulated cohort sits about 10% below the Table 3 geometric means and
+15-20% below for the troughs. Table 3 is computed from the individual
+(post hoc) parameters of the 333 first-line patients who actually received
+the FDC, whose geometric-mean CL0 of 6.06 mL/h (Table 3) is about 10% below
+what the population typical values predict for a cohort with the Table 1
+first-line covariate distribution. The supplementary tables computed on
+broader groups are reproduced more closely (next section and Table S8:
+Cavg1 13.7, Cavgss 24.4 ug/mL across all 1,703 adults).
+
+## Body-weight groups: Supplementary Table S6
+
+```{r table-s6}
+wt_bands <- list(
+  relatlimab = data.frame(band = c("5th", "reference", "95th"),
+                          lo = c(50, 71, 106), hi = c(55, 79, 117)),
+  nivolumab = data.frame(band = c("5th", "reference", "95th"),
+                         lo = c(50.8, 79, 109), hi = c(57, 80.4, 124))
+)
+n_band <- 60
+band_runs <- lapply(names(wt_bands), function(drug) {
+  b <- wt_bands[[drug]]
+  ev <- dplyr::bind_rows(lapply(seq_len(nrow(b)), function(i) {
+    co <- sample_1l_mel(n_band, id0 = (i - 1L) * n_band)
+    co$WT <- runif(n_band, b$lo[i], b$hi[i])
+    make_events(co, if (drug == "relatlimab") 160 else 480, tau, n_dose, b$band[i])
+  }))
+  mod <- if (drug == "relatlimab") mod_rela_full else mod_nivo
+  sim <- as.data.frame(rxode2::rxSolve(mod, ev, keep = "arm", returnType = "data.frame"))
+  last0 <- tau * (n_dose - 1)
+  dplyr::bind_rows(
+    sim |>
+      dplyr::filter(time <= tau) |>
+      dplyr::group_by(arm, id) |>
+      dplyr::summarise(cav = cav_trap(time, Cc, tau), .groups = "drop") |>
+      dplyr::mutate(window = "1"),
+    sim |>
+      dplyr::filter(time >= last0) |>
+      dplyr::group_by(arm, id) |>
+      dplyr::summarise(cav = cav_trap(time, Cc, tau), .groups = "drop") |>
+      dplyr::mutate(window = "ss")
+  ) |>
+    dplyr::group_by(arm, window) |>
+    dplyr::summarise(gm = gm(cav), .groups = "drop") |>
+    dplyr::mutate(drug = drug)
+})
+s6 <- dplyr::bind_rows(band_runs) |>
+  dplyr::group_by(drug, window) |>
+  dplyr::mutate(pct = 100 * (gm / gm[arm == "reference"] - 1)) |>
+  dplyr::ungroup()
+
+s6_pub <- tibble::tribble(
+  ~drug,        ~window, ~arm,        ~gm_pub, ~pct_pub,
+  "relatlimab", "1",     "5th",       17,      24.1,
+  "relatlimab", "1",     "reference", 13.7,    0,
+  "relatlimab", "1",     "95th",      10.4,    -24.1,
+  "relatlimab", "ss",    "5th",       31.1,    26.4,
+  "relatlimab", "ss",    "reference", 24.6,    0,
+  "relatlimab", "ss",    "95th",      17,      -30.9,
+  "nivolumab",  "1",     "5th",       54.1,    20.0,
+  "nivolumab",  "1",     "reference", 45.1,    0,
+  "nivolumab",  "1",     "95th",      38.5,    -14.6,
+  "nivolumab",  "ss",    "5th",       104,     9.70,
+  "nivolumab",  "ss",    "reference", 94.8,    0,
+  "nivolumab",  "ss",    "95th",      80.0,    -15.6
+)
+s6_cmp <- dplyr::inner_join(s6_pub, s6, by = c("drug", "window", "arm"))
+s6_cmp |>
+  dplyr::mutate(gm = signif(gm, 3), pct = round(pct, 1),
+                window = ifelse(window == "1", "Cavg1", "Cavgss")) |>
+  dplyr::rename("Drug" = drug, "Exposure" = window, "Weight group" = arm,
+                "Table S6 GM (ug/mL)" = gm_pub, "Simulated GM (ug/mL)" = gm,
+                "Table S6 % vs reference" = pct_pub, "Simulated % vs reference" = pct) |>
+  knitr::kable(caption = "Cavg by body-weight group: Supplementary Table S6 of Zhao 2024 vs simulation.")
+
+# Reference-group level (centre) and the weight-driven spread between groups.
+ref_rows <- s6_cmp[s6_cmp$arm == "reference", ]
+stopifnot(all(abs(100 * (ref_rows$gm / ref_rows$gm_pub - 1)) < 20))
+stopifnot(median(abs(s6_cmp$pct - s6_cmp$pct_pub)[s6_cmp$arm != "reference"]) < 10)
+```
+
+The reference-band levels agree within a few percent. The spread between
+weight groups agrees in direction and roughly in size, but the published
+relatlimab spread is wider than simulated. The virtual cohort draws sex
+independently of weight, whereas in the trial the light group is mostly
+female (lower CL and VC) and the heavy group mostly male, which widens the
+observed contrast. The nivolumab groups held only 23-26 patients each.
+
+## Dose proportionality and nonlinear clearance: Table 2 and Figure 1
+
+The Table 2 arms are simulated with the first-line covariate cohort; the
+paper's arms mix tumour populations and treatment phases, so the
+comparison is of the dose trend rather than of each absolute value.
+
+```{r table-2}
+dose_arms <- data.frame(
+  arm = c("20 mg Q2W", "80 mg Q2W", "800 mg Q2W",
+          "160 mg Q4W", "240 mg Q4W", "320 mg Q4W", "480 mg Q4W", "960 mg Q4W", "1440 mg Q4W"),
+  dose = c(20, 80, 800, 160, 240, 320, 480, 960, 1440),
+  tau = c(14, 14, 14, 28, 28, 28, 28, 28, 28)
+)
+n_dose_arm <- 60
+dose_runs <- lapply(seq_len(nrow(dose_arms)), function(i) {
+  a <- dose_arms[i, ]
+  nd <- 364 / a$tau + 1
+  co <- sample_1l_mel(n_dose_arm, id0 = (i - 1L) * n_dose_arm)
+  ev <- make_events(co, a$dose, a$tau, nd, a$arm)
+  sim <- as.data.frame(rxode2::rxSolve(mod_rela_full, ev, keep = "arm", returnType = "data.frame"))
+  # Steady-state Cavg over the last interval and the individual linear CL and
+  # Michaelis-Menten parameters at that time give the nonlinear share of
+  # total clearance at steady state (Figure 1).
+  last0 <- max(ev$time[ev$evid == 1])
+  ss <- sim |>
+    dplyr::filter(time >= last0, time <= last0 + a$tau) |>
+    dplyr::group_by(id) |>
+    dplyr::summarise(
+      cavss = cav_trap(time, Cc, a$tau),
+      cl_lin = dplyr::last(cl), vmax = dplyr::last(vmax), km = dplyr::last(km),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(cl_nl = vmax / (km + cavss), pct_nl = 100 * cl_nl / (cl_nl + cl_lin))
+  first <- sim |>
+    dplyr::filter(time <= a$tau) |>
+    dplyr::group_by(id) |>
+    dplyr::summarise(cav1 = cav_trap(time, Cc, a$tau),
+                     .groups = "drop")
+  dplyr::inner_join(first, ss, by = "id") |>
+    dplyr::summarise(
+      dn_cav1 = gm(cav1) / a$dose, dn_cavss = gm(cavss) / a$dose,
+      rac = gm(cavss / cav1), pct_nl = gm(pct_nl)
+    ) |>
+    dplyr::mutate(arm = a$arm)
+})
+t2 <- dplyr::bind_rows(dose_runs)
+
+t2_pub <- tibble::tribble(
+  ~arm,          ~dn_cav1_pub, ~dn_cavss_pub, ~rac_pub, ~pct_nl_pub,
+  "20 mg Q2W",   0.099,        0.17,          1.72,     NA,
+  "80 mg Q2W",   0.103,        0.265,         2.58,     NA,
+  "800 mg Q2W",  0.123,        0.384,         3.11,     NA,
+  "160 mg Q4W",  0.0921,       0.172,         1.87,     30.8,
+  "240 mg Q4W",  0.0784,       0.133,         1.69,     22.8,
+  "320 mg Q4W",  0.0915,       0.158,         1.73,     16.1,
+  "480 mg Q4W",  0.0978,       0.189,         1.93,     10.4,
+  "960 mg Q4W",  0.104,        0.187,         1.8,      5.53,
+  "1440 mg Q4W", 0.113,        0.24,          2.13,     3.41
+)
+t2_cmp <- dplyr::inner_join(t2_pub, t2, by = "arm")
+t2_cmp |>
+  dplyr::transmute(
+    "Regimen" = arm,
+    "DN Cavg1, Table 2" = dn_cav1_pub, "DN Cavg1, sim" = signif(dn_cav1, 3),
+    "DN Cavgss, Table 2" = dn_cavss_pub, "DN Cavgss, sim" = signif(dn_cavss, 3),
+    "RAC, Table 2" = rac_pub, "RAC, sim" = signif(rac, 3),
+    "% nonlinear CL, Figure 1" = pct_nl_pub, "% nonlinear CL, sim" = signif(pct_nl, 3)
+  ) |>
+  knitr::kable(caption = paste(
+    "Dose-normalised (DN, ug/mL per mg) relatlimab Cavg, accumulation ratio and",
+    "nonlinear share of steady-state CL: Table 2 and Figure 1 of Zhao 2024 vs simulation."
+  ))
+
+q4w <- t2_cmp[!is.na(t2_cmp$pct_nl_pub), ]
+# Figure 1: the nonlinear share at the approved 160 mg Q4W dose (~31%) and
+# its fall with dose.
+stopifnot(
+  abs(q4w$pct_nl[q4w$arm == "160 mg Q4W"] / 30.8 - 1) < 0.2,
+  median(abs(q4w$pct_nl / q4w$pct_nl_pub - 1)) < 0.2
+)
+# Dose-normalised Cavg1 rises from 160 to 1,440 mg Q4W as the nonlinear
+# pathway saturates (Table 2: 0.113 / 0.0921 = 1.23).
+dn_ratio <- q4w$dn_cav1[q4w$arm == "1440 mg Q4W"] / q4w$dn_cav1[q4w$arm == "160 mg Q4W"]
+stopifnot(dn_ratio > 1.1, dn_ratio < 1.4)
+```
+
+The Q4W nonlinear share of CL (Figure 1) is reproduced across the whole
+dose range. The 20 mg Q2W arm sits well below Table 2, where the
+simulated nonlinear pathway removes most of the dose, and the simulated Q4W
+accumulation ratios above 240 mg are higher than printed. The published values are
+geometric means over the patients actually dosed at each level, and every
+arm other than 80 mg Q2W and 160 mg Q4W held 8-132 patients from
+RELATIVITY-020, whose tumour types and drug products differ from the
+first-line melanoma FDC cohort simulated here.
+
+## Adolescent extrapolation: Supplementary Tables S9 and S10
+
+No adolescent received relatlimab. The paper simulated 800 adolescents
+(12-17 years, NHANES weights) at the adult dose and, for relatlimab,
+applied the nivolumab adolescent effects on CL and VC to linear relatlimab
+CL and VC; `Zhao_2024_relatlimab_full` carries those effects as fixed
+parameters acting at 12-17 years. Here 50 adolescents per weight band are
+simulated for one 28-day cycle with the remaining covariates at the
+reference values (the paper does not state them).
+
+```{r adolescents}
+ado_bands <- data.frame(band = c("30-40", "40-50", "50-60", "60-70", "70-80", "80-90", "90-100", ">=100"),
+                        lo = seq(30, 100, by = 10), hi = c(seq(40, 100, by = 10), 155))
+n_ado <- 50
+ado_cov <- dplyr::bind_rows(lapply(seq_len(nrow(ado_bands)), function(i) {
+  data.frame(
+    id = (i - 1L) * n_ado + seq_len(n_ado),
+    band = ado_bands$band[i],
+    WT = runif(n_ado, ado_bands$lo[i], ado_bands$hi[i]),
+    AGE = sample(12:17, n_ado, replace = TRUE),
+    SEXF = rbinom(n_ado, 1, 0.5)
+  )
+})) |>
+  dplyr::mutate(
+    CRCL = 90, ALB = 4, LDH = 235, ECOG_GE1 = 0, RACE_BLACK = 0, RACE_ASIAN = 0,
+    PRIOR_CHECKPOINT_INHIBITOR = 0, TUMTP_OTHER = 0, CONMED_NIVOLUMAB = 1,
+    CONMED_RELATLIMAB = 1, FORM_RELATLIMAB_SAV = 0
+  )
+
+ado_cav1 <- function(mod, dose) {
+  ev <- make_events(dplyr::select(ado_cov, -band), dose, tau, 1, "adolescent") |>
+    dplyr::left_join(dplyr::select(ado_cov, id, band), by = "id")
+  sim <- as.data.frame(rxode2::rxSolve(mod, ev, keep = "band", returnType = "data.frame"))
+  sim |>
+    dplyr::group_by(band, id) |>
+    dplyr::summarise(cav1 = cav_trap(time, Cc, tau),
+                     .groups = "drop") |>
+    dplyr::group_by(band) |>
+    dplyr::summarise(gm = gm(cav1), .groups = "drop")
+}
+ado <- dplyr::bind_rows(
+  ado_cav1(mod_rela_full, 160) |> dplyr::mutate(drug = "relatlimab 160 mg"),
+  ado_cav1(mod_nivo, 480) |> dplyr::mutate(drug = "nivolumab 480 mg")
+)
+ado_pub <- data.frame(
+  drug = rep(c("relatlimab 160 mg", "nivolumab 480 mg"), each = 8),
+  band = rep(ado_bands$band, 2),
+  gm_pub = c(24, 22, 19.4, 17.6, 15.6, 14.8, 13, 12.2,
+             86.4, 75.6, 67.9, 61.9, 56.3, 52.4, 46.6, 42.8)
+)
+ado_cmp <- dplyr::inner_join(ado_pub, ado, by = c("drug", "band")) |>
+  dplyr::mutate(pct = 100 * (gm / gm_pub - 1))
+ado_cmp |>
+  dplyr::mutate(gm = signif(gm, 3), pct = round(pct, 1)) |>
+  dplyr::rename("Drug" = drug, "Weight (kg)" = band, "Tables S9/S10 Cavg1 GM (ug/mL)" = gm_pub,
+                "Simulated Cavg1 GM (ug/mL)" = gm, "% difference" = pct) |>
+  knitr::kable(caption = "Cycle-1 Cavg in adolescents by weight band: Supplementary Tables S9 (relatlimab) and S10 (nivolumab) of Zhao 2024 vs simulation.")
+
+stopifnot(
+  all(abs(tapply(ado_cmp$pct, ado_cmp$drug, median)) < 15),
+  all(abs(ado_cmp$pct) < 30)
+)
+```
+
+The paper concludes that the adolescent geometric means lie generally
+within the adult 5th-95th percentile range (Tables S9/S10: 8.09-24.5 ug/mL
+relatlimab, 29.4-82.1 ug/mL nivolumab). The bands that fall outside that
+range in this simulation:
+
+```{r adolescent-range}
+adult_range <- data.frame(
+  drug = c("relatlimab 160 mg", "nivolumab 480 mg"),
+  lo = c(8.09, 29.4), hi = c(24.5, 82.1)
+)
+ado_out <- ado_cmp |>
+  dplyr::inner_join(adult_range, by = "drug") |>
+  dplyr::filter(gm < lo | gm > hi) |>
+  dplyr::transmute("Drug" = drug, "Weight (kg)" = band,
+                   "Simulated Cavg1 GM (ug/mL)" = signif(gm, 3),
+                   "Tables S9/S10 GM (ug/mL)" = gm_pub,
+                   "Adult 5th-95th percentile" = paste0(lo, "-", hi))
+knitr::kable(ado_out, caption = "Adolescent weight bands whose simulated Cavg1 geometric mean lies outside the adult range.")
+```
+
+Only the lightest bands reach the adult upper bound; the paper's own
+30-40 kg relatlimab value (24.0 ug/mL) sits just inside it.
+
+## Full versus final relatlimab model
+
+The paper used the full model for its simulations and reports that the
+final model's PK parameters are comparable. The same first-line cohort
+under both models:
+
+```{r full-vs-final}
+sim_final <- as.data.frame(rxode2::rxSolve(mod_rela_final, ev_rela, keep = "arm", returnType = "data.frame"))
+gm_final <- gm_nca(run_nca(sim_final, ev_rela))
+ff <- dplyr::inner_join(gm_rela, gm_final, by = c("arm", "window", "PPTESTCD"),
+                        suffix = c("_full", "_final")) |>
+  dplyr::mutate(pct = 100 * (PPORRES_final / PPORRES_full - 1))
+ff |>
+  dplyr::mutate(dplyr::across(dplyr::starts_with("PPORRES"), \(x) signif(x, 3)), pct = round(pct, 1)) |>
+  dplyr::select(window, PPTESTCD, PPORRES_full, PPORRES_final, pct) |>
+  dplyr::rename("Window" = window, "Parameter" = PPTESTCD, "Full model GM" = PPORRES_full,
+                "Final model GM" = PPORRES_final, "% difference" = pct) |>
+  knitr::kable(caption = "Relatlimab 160 mg Q4W exposures, full vs final model (same virtual cohort).")
+stopifnot(all(abs(ff$pct[ff$PPTESTCD == "cav"]) < 10))
+```
+
+# Assumptions and deviations
+
+- **LDH covariate form.** The Supplementary Information prints the LDH
+  term as `(log(LDHN * LDHULN_REF) / log(LDHULN_REF))^CL_LDHN`, with LDHN
+  the LDH normalised to the upper limit of normal, but never gives a value
+  for `LDHULN_REF`. The reference subject is stated to have LDHN = 0.8,
+  which corresponds to 235 U/L in Figure 2. Read literally, the printed
+  denominator would make the reference subject's factor differ from 1
+  (that is, CL0_REF would describe LDHN = 1, not the stated 0.8). The
+  maintainers therefore encode the term on LDH in U/L as
+  `(log(LDH) / log(235))^CL_LDHN`, the same BMS form as
+  `Sanghavi_2020_ipilimumab`, which equals 1 at the stated reference. With
+  this form the Figure 2 LDH row is reproduced to within 1.6 points
+  (90.3% and 124.6% vs the printed 89.1% and 123%) while every other row
+  matches to rounding. The residual most likely reflects the 5th/95th
+  percentiles being taken on the ULN-normalised scale, where site-specific
+  ULNs do not map one-to-one to the U/L percentiles printed in the figure.
+  Users holding only LDH/ULN can supply `LDH = LDHN * 293.75` (235 / 0.8).
+- **Final-model additive error.** Supplementary Table S3 prints the
+  additive residual error as 357 ug/mL; the FDA review's copy of the same
+  table (Table 77) prints 0.357 ug/mL with an SE of 0.00895, consistent
+  with the full model's 0.317 ug/mL. 0.357 ug/mL is used.
+- **Residual error scale.** The additive and proportional residual errors
+  are standard deviations (THETAs with the residual variance fixed to 1 in
+  the FDA review's tables), encoded as nlmixr2's combined additive plus
+  proportional error.
+- **Nivolumab weight effects on Q and VP.** Supplementary Table S4 lists
+  no weight exponents for Q and VP. The FDA review (Figure 21 Note 5)
+  states that the weight effects on Q and VP were "fixed to be similar to"
+  those on CL and VC; the model therefore applies the CL exponent to Q and
+  the VC exponent to VP. The Supplementary Figure S2 rows, which do not
+  include Q or VP, are unaffected.
+- **Nivolumab random effect on VP.** The Methods describe the predecessor
+  model as having an IIV on VP, but Supplementary Table S4 (and FDA review
+  Table 78, which numbers the EMAX variance OMEGA(4,4)) report none for the
+  re-estimated full model. No VP random effect is included.
+- **Nivolumab patient population.** The CL0 effects of adult other tumours
+  and adult prior-IO melanoma apply to adults only; pediatric (< 12 years)
+  and adolescent (12-17 years) patients carry their own CL0 and VC effects.
+  On EMAX, pediatric and adolescent patients share the Adult Other level
+  (FDA review Figure 21 Note 7; Supplementary Figure S2, N = 1261 = 1,211
+  adult other + 50 pediatric). The age bands are derived from `AGE` inside
+  the model.
+- **Relatlimab adolescent effects.** The relatlimab model was estimated
+  without adolescents; the adolescent effects in
+  `Zhao_2024_relatlimab_full` are the nivolumab estimates fixed and applied
+  to linear CL and VC, as the paper did for its adolescent simulations.
+  They are not in `Zhao_2024_relatlimab_final`, which the paper did not use
+  for simulation. Note that Table 1 lists a minimum age of 17 years in the
+  pretreated-melanoma group although the Methods state that no adolescent
+  was enrolled; such a patient would receive the borrowed effects in this
+  model.
+- **Drug-product and monotherapy coding.** The source's three drug-product
+  levels (FDC reference, SAV, monotherapy) are carried by
+  `FORM_RELATLIMAB_SAV` and the co-administration flags
+  `CONMED_NIVOLUMAB` / `CONMED_RELATLIMAB`; monotherapy patients have
+  `FORM_RELATLIMAB_SAV = 0`. In the nivolumab model the CL0 contrast is
+  monotherapy vs FDC and the EMAX contrast is combination vs monotherapy,
+  as printed.
+- **Renal function.** Baseline eGFR (mL/min/1.73 m^2) is supplied in the
+  canonical `CRCL` column, as in the sibling nivolumab models.
+- **Virtual cohort.** Covariates are drawn independently from the Table 1
+  first-line summary statistics (no correlations were published), with
+  Asian and Black race set to zero (0.2% and 0% in that column). The
+  adolescent cohort holds eGFR, albumin, LDH and PS at the reference
+  values because the paper does not state what it used.
+- **Time-varying CL parameters on the natural scale.** EMAX (which can be
+  negative and carries an additive random effect), T50 and HILL are kept on
+  the scale the paper estimated them on, as in `Zhao_2025_nivolumab` and
+  `Hu_2024_nivolumab`; the convention checker's suggestion to log-transform
+  `cl_t50` is not applied.
+- **Time-varying CL clock.** `t` in the time-varying CL function is time
+  since the first dose, as in the NONMEM `TIME` variable of the sibling
+  BMS models.
+- **Not packaged.** The FDA review also reports a relatlimab peripheral
+  receptor-occupancy model and exposure-response models for efficacy and
+  safety. These are not part of Zhao 2024 and are not included here.
+- **Errata.** No correction notice for this article was found on Europe
+  PMC as of 2026-12-09.

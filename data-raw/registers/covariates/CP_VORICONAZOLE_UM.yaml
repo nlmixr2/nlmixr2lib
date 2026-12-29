@@ -1,0 +1,31 @@
+names:
+- CP_VORICONAZOLE_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Concentration of voriconazole added to an in-vitro enzyme incubation
+  (human liver or intestine microsomes, or a recombinant CYP), supplied directly as
+  a covariate rather than computed from a coupled PK model. Founding uses are the
+  substrate concentration `S` of voriconazole N-oxidation, `vmax * CP_VORICONAZOLE_UM
+  / (km + CP_VORICONAZOLE_UM)`, and the inhibitor concentration `I` of reversible
+  inhibition of CYP2C19, CYP2C9 and CYP3A4 marker reactions, `(1 + CP_VORICONAZOLE_UM
+  / ki)`. Nominal (added, total) concentration; the founding paper measured no fraction
+  unbound in the incubation, so its Km and Ki are apparent constants. Units: equivalent
+  to uM.'
+example_models:
+- Schulz_2022_voriconazole_hlm.R
+- Schulz_2022_voriconazole_him.R
+- Schulz_2022_voriconazole_rcyp2c19.R
+- Schulz_2022_voriconazole_rcyp2c9.R
+- Schulz_2022_voriconazole_rcyp3a4.R
+- Schulz_2022_voriconazole_cypinhibition.R
+notes: 'Reference: set to 0 for the no-substrate condition (velocity 0) or the uninhibited
+  condition (inhibition factor 1). Studied 0.5-100 uM as substrate and 0, 0.10, 1.0,
+  5.0, 10.0, 100 uM as inhibitor (Schulz 2022). Specific scope; voriconazole-specific.
+  Same `CP_<drug>_<units>` family and in-vitro-incubation reuse pattern as `CP_BMS911543_UM`
+  and `CP_STA_UM`. Distinct from `CONC_VORI_NGML`, which is an in-vivo whole-blood
+  voriconazole concentration in ng/mL driving a DDI term; 1 uM voriconazole is 349
+  ng/mL (molar mass 349.3 g/mol).'
+gloss: canonical for the voriconazole concentration in an in-vitro enzyme incubation,
+  as a Michaelis-Menten substrate or a reversible CYP inhibitor
+section: Receptor-binding ligand selection and pharmacological-chain inputs

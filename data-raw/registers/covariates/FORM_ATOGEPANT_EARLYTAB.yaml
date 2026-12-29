@@ -1,0 +1,31 @@
+names:
+- FORM_ATOGEPANT_EARLYTAB
+type: binary
+scope: specific
+units: (binary)
+description: 1 = dose administered as one of the early phase 1 atogepant tablet presentations,
+  0 = the Formulation 5 tablet used in the phase 2b/3 and phase 3 studies and carried
+  into the marketed product. Per-dose-record indicator.
+reference_category: 0 (the Formulation 5 tablet), which supplies 1274 of 1356 subjects
+  (94.0%) and 100% of the phase 2b/3, phase 3 and both external-validation cohorts
+  (Schlachter 2026 Table S2).
+source_aliases:
+- alias: Formulation
+  note: '`Formulation` -- the Schlachter 2026 Table S3 covariate row and the Table
+    2 row "Formulation 2 tablet effect on ka/formulation 4 tablet effect on ka".'
+  from: bullet
+example_models: Schlachter_2026_atogepant.R
+notes: 'Auto-approved member of the `FORM_<drug>_<formulation>` family. Registered
+  as a single aggregate early-tablet indicator rather than as per-prototype indicators
+  (the [[FORM_SEP4199_IR]] shape) because the source is internally inconsistent about
+  *which* early formulations carry the effect: the Section 3.1 display equation says
+  "phase 1 / formulations 3 and 4", the Section 3.1 prose says "the formulation 1
+  tablet used in early phase 1 studies", and the Table 2 row alias says "Formulation
+  2 tablet / formulation 4 tablet" -- a label carried over from the Phase 1 Model
+  column, where two separate estimates of -0.44 and -0.42 sat directly on ka. All
+  three statements agree the effect belongs to the early phase 1 tablets and not to
+  Formulation 5, and Formulations 1 to 4 together are only 82 of 1356 subjects, so
+  the aggregate indicator is the only reading the source supports unambiguously. Register
+  per-prototype siblings if a future source resolves the enumeration.'
+gloss: canonical for the early phase 1 atogepant tablet formulation indicator
+section: Molecule-level physicochemical / developability attributes

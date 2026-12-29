@@ -1,0 +1,15 @@
+names:
+- lcc_offset
+- cc_offset
+type: paper-named-param
+role: Estimated constant added to the concentration before the logarithm in a log-linear
+  effect, `slope * log(Cc + cc_offset)`, keeping the effect finite at zero concentration.
+  Units of `Cc`; log-transformed in `ini()`.
+example_models: Seo_2026_efpeglenatide_nv_obesity.R
+notes: 'Not an intercept on the effect scale despite the source''s name: at `Cc =
+  0` the effect is `slope * log(cc_offset)`, which is nonzero unless `cc_offset =
+  1`. A model that fixes the offset at 1 (`log(Cc + 1)`, as in `Snelder_2020_finerenone_potassium.R`)
+  writes the constant inline and does not need this parameter. Ratified 2026-12-24
+  with the Seo 2026 extraction.'
+gloss: canonical concentration offset inside a log-linear concentration effect
+section: Paper-named mechanistic parameters

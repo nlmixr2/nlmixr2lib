@@ -1,0 +1,14 @@
+names:
+- lkel_exp_kdes
+type: log-transformed-pk
+role: Log-scale rate constant governing how fast a time-varying elimination rate constant
+  relaxes from its value at t = 0 toward its asymptote, in the exponential form `kel(t)
+  = kel * (1 + kel_exp_famp * (1 - exp(-kel_exp_kdes * t)))` (1 / time). `log(2) /
+  kel_exp_kdes` is the half-life of the change.
+example_models: Schreib_2024_busulfan.R
+notes: The `kel` counterpart of the registered `cl_exp_kdes` role in the time-varying-clearance
+  family; reuses the `_kdes` role token deliberately so both families are found by
+  the same stem.
+gloss: canonical log-transformed decay-rate constant of a time-varying elimination
+  rate constant
+section: Log-transformed structural PK parameters

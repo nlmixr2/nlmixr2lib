@@ -1,0 +1,402 @@
+---
+title: "Dexmedetomidine in mechanically ventilated neonates (van Dijkman 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dexmedetomidine in mechanically ventilated neonates (van Dijkman 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: van Dijkman SC, De Cock PAJG, Smets K, Decaluwe W, Smits A,
+  Allegaert K, Vande Walle J, De Paepe P, Della Pasqua O. Dose rationale and
+  pharmacokinetics of dexmedetomidine in mechanically ventilated new-borns:
+  impact of design optimisation. Eur J Clin Pharmacol. 2019;75(10):1393-1404.
+* Article (open access, CC BY 4.0): <https://doi.org/10.1007/s00228-019-02708-y>
+* Electronic supplementary material: `228_2019_2708_MOESM1_ESM.pdf` (clinical
+  procedures, design-optimisation scenarios and Supplement Figures S4-S7).
+
+van Dijkman 2019 used the paediatric dexmedetomidine model of Potts 2009 to
+choose the first-in-neonate dose (0.3 ug/kg/h for up to 24 h) and an
+optimised sampling schedule, ran a pilot study in six mechanically ventilated
+neonates (postmenstrual age, PMA, 34-44 weeks), and refitted the model. The
+structure is Potts 2009's two-compartment model with allometric weight scaling
+standardised to 70 kg and a sigmoidal PMA maturation of clearance. Standardised
+clearance was held at the Potts 2009 value (42.1 L/h) and the maturation
+function (TM50, Hill N) was re-estimated with the disposition parameters. The
+study was then extended with 11 further, mostly preterm, neonates, in whom the
+pilot model under-predicted clearance; the model was refitted to all 17
+neonates with the central volume also fixed (Supplement Section 3.3).
+
+Table 3 of the paper prints both fits, and both are packaged:
+
+| Model | Fit | Table 3 column |
+|---|---|---|
+| `vanDijkman_2019_dexmedetomidine_pilot` | pilot cohort, n = 6 | 'Population estimate' |
+| `vanDijkman_2019_dexmedetomidine` | final adjusted model, n = 17 (Supplement Figure S6) | 'Population estimate (adjusted)' |
+
+No erratum or correction was found (Crossref, PubMed, Europe PMC and the Springer article
+page, checked December 2026).
+
+# Population
+
+Pilot cohort (Results 'Pilot clinical trial'): 6 neonates, 3 male and 3
+female, all Caucasian; weight 2.25-4.1 kg (birth weight 1.9-4.3 kg); PMA 34-44
+weeks; gestational age 34-40 weeks; postnatal age 0-23 days. Admission
+reasons were respiratory distress syndrome (3), hernia diaphragmatica,
+oesophageal atresia repair and respiratory syncytial virus infection (1 each).
+Dexmedetomidine was given as a continuous IV infusion of 0.3 ug/kg/h for up to
+24 h without a loading dose; 45 arterial samples were taken at the optimised
+times of Table 1 (up to 48 h after the start of the infusion).
+
+Extension cohort (Results 'Model evaluation and external validation'): 11
+neonates, mean PMA 36.2 weeks (SD 2.1, range 34-40) and mean weight 2.8 kg (SD
+0.6, range 2.2-3.8), given a loading dose and a continuous infusion titrated to
+clinical effect (the Discussion states the infusion was raised to 0.4 ug/kg/h).
+
+The same information is available programmatically via
+`readModelDb("vanDijkman_2019_dexmedetomidine_pilot")()$population` and
+`readModelDb("vanDijkman_2019_dexmedetomidine")()$population`.
+
+# Source trace
+
+| Element | Pilot (n = 6) | Adjusted (n = 17) | Source |
+|---|---|---|---|
+| Structure | 2-cmt IV, linear elimination | same | Methods 'Initial dose selection'; Eqs. 1-4 |
+| CL | `CLstd * (WT/70)^0.75 * PMA^N / (TM50^N + PMA^N)` | same | Eq. 1 (Finf = 1, no cardiac-surgery patients) |
+| V1, Q, V2 | `V1std * (WT/70)`, `Qstd * (WT/70)^0.75`, `V2std * (WT/70)` | same | Eqs. 2-4 |
+| `lcl` | fixed log(42.1) L/h | fixed log(42.1) L/h | Table 3 'CLstd', footnote 1 (Potts 2009 value) |
+| `lvc` | log(80.4) L | fixed log(80.4) L | Table 3 'V1std'; Supplement 3.3 (V1 fixed in the refit) |
+| `lq` | log(12.5) L/h | log(64.1) L/h | Table 3 'Qstd' |
+| `lvp` | log(142) L | log(150) L | Table 3 'V2std' |
+| `ltmat50` | log(36.4) weeks | log(33.7) weeks | Table 3 'TM50' |
+| `lhill_mat` | log(7.57) | log(3.08) | Table 3 'N' |
+| `e_wt_cl`, `e_wt_vc` | fixed 0.75, fixed 1 | same | Methods 'Initial dose selection'; Eqs. 1-4 |
+| `etalcl`, `etalvc`, `etalq`, `etalvp` | 0.05555, 0.39221, 0.69215, 0.08453 | same values, fixed | Table 3 'BSV (%)' 23.9 / 69.3 / 99.9 / 29.7 as log(CV^2 + 1); Eq. 5 |
+| `propSd` | 0.199 | 0.199, fixed | Table 3 footnote 'residual variability (sigma^2) ... 19.9%'; Eq. 6 |
+| `Cc` | `central / vc` (ug/L) | same | dose ug, volume L |
+
+# Typical-value checks
+
+The Abstract gives the typical clearance of the pilot fit for a neonate of
+PMA 40 weeks and 3.4 kg as 2.92 L/h. This is a deterministic function of the
+Table 3 values, so the packaged model must reproduce it to the printed
+precision.
+
+```{r typical-cl}
+mod_pilot <- rxode2::rxode(readModelDb("vanDijkman_2019_dexmedetomidine_pilot"))
+mod_adj <- rxode2::rxode(readModelDb("vanDijkman_2019_dexmedetomidine"))
+
+typ_pilot <- suppressMessages(rxode2::zeroRe(mod_pilot))
+typ_adj <- suppressMessages(rxode2::zeroRe(mod_adj))
+
+typ_cl <- function(mod_typ, wt, page) {
+  ev <- data.frame(id = 1L, time = c(0, 1), evid = c(1L, 0L), amt = c(1, 0),
+                   cmt = "central", WT = wt, PAGE = page)
+  sim <- suppressMessages(rxode2::rxSolve(mod_typ, events = ev, returnType = "data.frame"))
+  sim$cl[1]
+}
+
+cl_abstract <- typ_cl(typ_pilot, wt = 3.4, page = 40)
+cl_abstract
+stopifnot(abs(cl_abstract - 2.92) < 0.005)
+```
+
+The two fits differ in the maturation function. The pilot fit has a steep
+maturation (Hill 7.57) centred at 36.4 weeks; the refit to all 17 neonates,
+which added preterm subjects, has a shallower curve (Hill 3.08) centred
+earlier, at 33.7 weeks. The figure shows the fraction of mature clearance
+against PMA for both fits, with the Potts 2009 maturation (TM50 44.5 weeks,
+Hill 2.56, as printed in Table 2 of van Dijkman 2019) for reference.
+
+```{r maturation, fig.cap = "Fraction of mature clearance versus PMA (Equation 1 maturation term)."}
+mat <- function(page, tm50, n) page^n / (tm50^n + page^n)
+mat_df <- data.frame(PAGE = seq(28, 60, by = 0.25))
+mat_df <- dplyr::bind_rows(
+  mat_df |> dplyr::mutate(fit = "Pilot, n = 6", fmat = mat(PAGE, 36.4, 7.57)),
+  mat_df |> dplyr::mutate(fit = "Adjusted, n = 17", fmat = mat(PAGE, 33.7, 3.08)),
+  mat_df |> dplyr::mutate(fit = "Potts 2009 (Table 2)", fmat = mat(PAGE, 44.5, 2.56))
+)
+ggplot(mat_df, aes(PAGE, fmat, colour = fit)) +
+  geom_line(linewidth = 0.8) +
+  annotate("rect", xmin = 34, xmax = 44, ymin = -Inf, ymax = Inf, alpha = 0.1) +
+  labs(x = "Postmenstrual age (weeks)", y = "Fraction of mature CL", colour = NULL,
+       caption = "Shaded band: PMA range of the study (34-44 weeks).") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Typical clearance for the six hypothetical neonates used for the sampling
+optimisation (Supplement Table S3, PMA and weight taken from the Fenton growth
+curves) and for a neonate at the extension-cohort means:
+
+```{r typical-table}
+s3 <- data.frame(
+  neonate = c(paste("Table S3 subject", 1:6), "Extension-cohort mean"),
+  PAGE = c(36, 42, 40, 36, 44, 34, 36.2),
+  WT = c(3.2, 4.2, 3.4, 2.3, 3.7, 2.5, 2.8)
+)
+s3$cl_pilot <- mapply(typ_cl, wt = s3$WT, page = s3$PAGE,
+                      MoreArgs = list(mod_typ = typ_pilot))
+s3$cl_adj <- mapply(typ_cl, wt = s3$WT, page = s3$PAGE,
+                    MoreArgs = list(mod_typ = typ_adj))
+s3$ratio <- s3$cl_adj / s3$cl_pilot
+s3 |>
+  dplyr::mutate(dplyr::across(c(cl_pilot, cl_adj, ratio), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    "Neonate" = neonate, "PMA (weeks)" = PAGE, "Weight (kg)" = WT,
+    "CL pilot (L/h)" = cl_pilot, "CL adjusted (L/h)" = cl_adj,
+    "Adjusted / pilot" = ratio
+  ) |>
+  knitr::kable()
+```
+
+The refit raises clearance below about 38 weeks PMA and lowers it at term and
+beyond, in line with the paper's finding that the younger extension neonates
+cleared dexmedetomidine faster than the pilot model predicted (Results; the
+post hoc mean clearance in the extension cohort was 26.6% above that of the
+older neonates, Supplement Figure S5). The 26.6% is an empirical-Bayes summary
+of the observed data, not a typical-value property of either fit, so it is not
+asserted here.
+
+```{r typical-direction}
+# Deterministic: the refit's maturation curve crosses the pilot curve once in
+# the study range, adjusted > pilot preterm and adjusted < pilot at 44 weeks.
+stopifnot(
+  s3$ratio[s3$PAGE == 34] > 1,
+  s3$ratio[s3$PAGE == 44] < 1
+)
+```
+
+# Virtual cohort
+
+The paper's dose-finding simulations drew weight from PMA using the Fenton
+growth curves, which are not reproduced in the article. Here PMA is drawn
+uniformly over 34-44 weeks and weight from a linear fit through the six
+Fenton-based PMA/weight pairs of Supplement Table S3, with 12% log-normal
+scatter, truncated to 2.0-4.6 kg (the pilot weights spanned 2.25-4.1 kg).
+200 neonates per model.
+
+```{r cohort}
+fit_s3 <- lm(WT ~ PAGE, data = s3[1:6, ])
+coef(fit_s3)
+
+rxode2::rxSetSeed(20191312)
+n_sub <- 200
+cohort <- data.frame(id = seq_len(n_sub), PAGE = stats::runif(n_sub, 34, 44))
+cohort$WT <- stats::predict(fit_s3, newdata = cohort) * exp(stats::rnorm(n_sub, 0, 0.12))
+cohort$WT <- pmin(pmax(cohort$WT, 2.0), 4.6)
+summary(cohort[, c("PAGE", "WT")])
+```
+
+Each neonate receives the pilot regimen, 0.3 ug/kg/h as a continuous IV
+infusion for 24 h (Results 'Initial dosing regimen'), and is observed on the
+central compartment up to 96 h.
+
+```{r events}
+obs_times <- sort(unique(c(0, 0.25, 0.5, 1, 2, 4, 6, 8, 10, 12, 16, 20, 24,
+                           24.25, 24.5, 25, 26, 28, 30, 36, 42, 48, 60, 72, 84, 96)))
+dose_rows <- cohort |>
+  dplyr::mutate(time = 0, evid = 1L, cmt = "central",
+                rate = 0.3 * WT, amt = 0.3 * WT * 24, dur = 24)
+obs_rows <- cohort[rep(seq_len(n_sub), each = length(obs_times)), ] |>
+  dplyr::mutate(time = rep(obs_times, n_sub), evid = 0L, cmt = "central",
+                rate = 0, amt = 0, dur = NA_real_)
+events <- dplyr::bind_rows(dose_rows, obs_rows) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+sim_one <- function(mod, label) {
+  rxode2::rxSolve(mod, events = dplyr::select(events, -dur),
+                  keep = c("WT", "PAGE"), returnType = "data.frame") |>
+    dplyr::mutate(treatment = label)
+}
+sim <- dplyr::bind_rows(
+  sim_one(mod_pilot, "Pilot, n = 6"),
+  sim_one(mod_adj, "Adjusted, n = 17")
+)
+sim$treatment <- factor(sim$treatment, levels = c("Pilot, n = 6", "Adjusted, n = 17"))
+```
+
+```{r figure-2-analogue, fig.cap = "Simulated dexmedetomidine concentrations for 0.3 ug/kg/h over 24 h in neonates of PMA 34-44 weeks: median (solid) and 95% prediction interval (dashed). Shaded band: the 0.4-1.0 ug/L therapeutic window; dotted line: the 0.6 ug/L target."}
+# Same layout as Figure 2 of van Dijkman 2019, which shows the a priori Potts
+# 2009 prediction; here the two fitted van Dijkman models are simulated.
+vpc <- sim |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q025 = quantile(Cc, 0.025), Q50 = median(Cc), Q975 = quantile(Cc, 0.975),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 0.4, ymax = 1.0,
+           fill = "steelblue", alpha = 0.15) +
+  geom_hline(yintercept = 0.6, linetype = "dotted", colour = "red") +
+  geom_line(aes(y = Q50), colour = "red") +
+  geom_line(aes(y = Q025), linetype = "dashed", colour = "blue") +
+  geom_line(aes(y = Q975), linetype = "dashed", colour = "blue") +
+  facet_wrap(~treatment) +
+  labs(x = "Time after start of infusion (h)", y = "Dexmedetomidine (ug/L)") +
+  theme_bw()
+```
+
+Concentrations near the end of the 24-h infusion:
+
+```{r css}
+css <- sim |>
+  dplyr::filter(time == 24) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    median_ugL = median(Cc),
+    pct_above_0.4 = 100 * mean(Cc > 0.4),
+    pct_below_1.0 = 100 * mean(Cc < 1.0),
+    .groups = "drop"
+  )
+css |>
+  dplyr::mutate(dplyr::across(-treatment, \(x) signif(x, 3))) |>
+  dplyr::rename(
+    "Model" = treatment, "Median C24h (ug/L)" = median_ugL,
+    "% > 0.4 ug/L" = pct_above_0.4, "% < 1.0 ug/L" = pct_below_1.0
+  ) |>
+  knitr::kable()
+```
+
+The a priori Potts 2009 extrapolation put the median just below 0.6 ug/L
+(Results 'Initial dosing regimen'). Both fitted models give lower median
+concentrations because the neonates cleared dexmedetomidine faster than
+extrapolated, which is why the dose was raised to 0.4 ug/kg/h for the
+extension phase (Discussion).
+
+# PKNCA validation
+
+The paper reports no non-compartmental results, so PKNCA is used to check the
+simulation's internal consistency: after a single 24-h infusion,
+`AUC0-inf = dose / CL`, so the PKNCA clearance (`cl.obs`) must agree with each
+neonate's model clearance up to extrapolation and trapezoid error.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(treatment, id, time)
+
+dose_df <- dplyr::bind_rows(
+  dose_rows |> dplyr::mutate(treatment = "Pilot, n = 6"),
+  dose_rows |> dplyr::mutate(treatment = "Adjusted, n = 17")
+) |>
+  dplyr::select(id, time, amt, dur, treatment)
+dose_df$treatment <- factor(dose_df$treatment, levels = levels(sim$treatment))
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id,
+                             concu = "ug/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id,
+                             route = "intravascular", duration = "dur",
+                             doseu = "ug")
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res)
+```
+
+```{r pknca-check}
+nca_cl <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "cl.obs") |>
+  dplyr::select(treatment, id, cl_nca = PPORRES)
+model_cl <- sim |>
+  dplyr::filter(time == 0) |>
+  dplyr::distinct(treatment, id, cl)
+chk <- dplyr::inner_join(nca_cl, model_cl, by = c("treatment", "id")) |>
+  dplyr::filter(!is.na(cl_nca)) |>
+  dplyr::mutate(pct_diff = 100 * (cl_nca - cl) / cl)
+
+chk |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    median_pct_diff = median(pct_diff),
+    p90_abs_pct_diff = unname(quantile(abs(pct_diff), 0.9)),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(dplyr::across(c(median_pct_diff, p90_abs_pct_diff), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    "Model" = treatment, "Neonates" = n,
+    "Median % difference" = median_pct_diff,
+    "90th percentile of |% difference|" = p90_abs_pct_diff
+  ) |>
+  knitr::kable()
+
+# The two sides differ by trapezoid error on the infusion profile and by
+# extrapolation for neonates with a long terminal phase (BSV on Q is 99.9%),
+# so assert on the centre and a robust quantile, not on the extremes.
+stopifnot(
+  nrow(chk) > 0.9 * 2 * n_sub,
+  abs(median(chk$pct_diff)) < 5,
+  quantile(abs(chk$pct_diff), 0.9) < 15
+)
+```
+
+# Assumptions and deviations
+
+* **Two fits packaged.** Table 3 prints the pilot fit (n = 6) with its
+  between-subject variability, precision and residual error, and the
+  'Population estimate (adjusted)' refit to all 17 neonates with structural
+  values only. The Supplement (Figure S6) calls the latter 'the final
+  (adjusted) model including all 17 subjects'. The Abstract's typical
+  clearance (2.92 L/h at PMA 40 weeks and 3.4 kg) and main-text Figures 4-5
+  belong to the pilot fit. Both are shipped so that the published structure of
+  each is available.
+* **Variability of the adjusted refit is borrowed.** No between-subject or
+  residual variability is printed for the 17-neonate refit, and the paper does
+  not say whether the pilot values were held fixed or re-estimated. The pilot
+  values from the same Table 3 (BSV 23.9 / 69.3 / 99.9 / 29.7% on CL / V1 / Q
+  / V2, residual 19.9%) are carried over and wrapped in `fixed()` so that a
+  re-fit does not treat them as estimates of the refit.
+* **Residual error read as a CV.** The Table 3 footnote reads 'residual
+  variability (sigma^2) was estimated at 19.9%'. Like the BSV column, which is
+  stated to be a percentage relative to the point estimate, it is read as a
+  proportional coefficient of variation, `propSd = 0.199`. If it were the
+  variance itself, the proportional SD would be sqrt(0.199) = 0.446.
+* **BSV conversion.** BSV is reported as a percentage relative to the point
+  estimate with exponential random effects (Eq. 5), so each variance is
+  log(CV^2 + 1). The BSV of CL (23.9%) is printed alongside a fixed CLstd; the
+  paper does not say whether that variance was itself fixed, so it is left
+  estimable in the pilot file.
+* **Finf omitted.** Equation 1 carries the Potts 2009 cardiac-surgery factor
+  Finf; no such patients were included and it was set to 1 (Table 3 footnote
+  2), so it does not appear in the model.
+* **Fixed values.** CLstd is fixed to the Potts 2009 value in both fits
+  (Table 3 footnote 1); V1std is additionally fixed in the refit (Supplement
+  Section 3.3); the allometric exponents are fixed at 0.75 and 1 (Eqs. 1-4).
+* **Extension cohort size.** Methods says the refined model was validated
+  against 10 extension neonates; Results and Supplement say 11, and Figure S6
+  counts 17 subjects in total. The model metadata uses 11 and 17.
+* **Virtual cohort.** The Fenton growth curves the paper used to pair weight
+  with PMA are not reproduced in the article; weight is predicted from PMA by a
+  linear fit through the six Fenton-based pairs of Supplement Table S3, with
+  12% log-normal scatter. The cohort is for illustration and PKNCA consistency
+  only; no assertion depends on its exact distribution.
+* **Figures not replicated.** Figures 4-5 (goodness of fit and individual VPCs)
+  and Supplement Figures S4-S7 need the observed data, which are not
+  published. Figure 2 shows the a priori Potts 2009 prediction, whose
+  between-subject variability is not printed in this paper; the analogous
+  simulation above uses the two fitted models instead.

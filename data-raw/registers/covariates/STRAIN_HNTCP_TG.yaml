@@ -1,0 +1,25 @@
+names:
+- STRAIN_HNTCP_TG
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary within-species genetic-line indicator: 1 = subject carries the
+  human sodium taurocholate co-transporting polypeptide (hNTCP) transgene (a BAC-expressed
+  human NTCP gene microinjected into the background strain), 0 = subject is a non-transgenic
+  animal of the same background strain. In the founding example both groups share
+  the immunodeficient NRG (NOD Rag1-/- IL2Rg-null) background, so the column isolates
+  the human-NTCP transgene. Time-fixed (germline transgene).'
+reference_category: 0 (non-transgenic NRG mouse in Maya 2023; other non-transgenic
+  backgrounds permitted provided the per-paper background is documented in `covariateData[["STRAIN_HNTCP_TG"]]$notes`).
+example_models: Maya_2023_hdv_mouse.R
+notes: 'Member of the `STRAIN_<GROUP>` family (`STRAIN_C57BI6`, `STRAIN_NUDE`, `STRAIN_SHR`,
+  `STRAIN_SD`, `STRAIN_ABCB1A_KO`); like `STRAIN_ABCB1A_KO` it names an engineered
+  genetic line (there a knockout, here a human-receptor transgene) identified by the
+  gene so the same column could serve hNTCP-transgenic mice on other backgrounds in
+  future humanized-receptor infection models. Distinct from a pharmacological entry-inhibitor
+  indicator (e.g. a bulevirtide / Myrcludex B flag): the transgene adds the human
+  receptor, whereas an inhibitor blocks it. Maya 2023 finds the hNTCP transgene matters
+  for the second-phase HDV decline (loss of bound virus that does not return to circulation)
+  rather than for viral entry per se.'
+gloss: canonical for human-NTCP transgenic animal-line indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

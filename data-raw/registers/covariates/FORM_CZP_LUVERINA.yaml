@@ -1,0 +1,33 @@
+names:
+- FORM_CZP_LUVERINA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = Luverina (Celsius Laboratories), the "similar" clozapine product
+  registered in Uruguay; 0 = Leponex (Novartis Laboratories), the brand-name reference
+  product. Both are 100 mg oral clozapine tablets, so the indicator distinguishes
+  two manufacturers' products rather than two dosage forms, and the contrast it carries
+  is relative bioavailability.
+reference_category: 0 (Leponex, the brand-name reference product, whose oral bioavailability
+  F is the fixed 1 anchor that makes the Luverina relative bioavailability identifiable).
+source_aliases:
+- alias: brand
+  note: '`CZP formulation`, `brand` (the Leponex / Luverina treatment-period column;
+    `FORM_CZP_LUVERINA = as.integer(brand == "Luverina")`).'
+  from: header
+example_models: Olmos_2019_clozapine.R
+notes: 'Auto-approved member of the `FORM_<drug>_<formulation>` canonical family,
+  registered as a sibling of `FORM_CLO_GENERIC` per that entry''s own instruction
+  to register a new canonical for each generic-vs-reference bioequivalence extraction
+  rather than reuse a drug-specific one. The `CZP` token is the source paper''s own
+  abbreviation for clozapine and is deliberately distinct from `CLO`, which `FORM_CLO_GENERIC`
+  already uses for clopidogrel. Time-varying within subject, but by a **sequential
+  switch** rather than a randomised crossover: every patient was on Leponex for more
+  than a year, the hospital''s purchasing then changed, and sampling followed two
+  months on Luverina. Period and product are therefore confounded, which matters because
+  the founding paper''s design cannot separate a product effect from a period effect;
+  record that limitation in `covariateData[[FORM_CZP_LUVERINA]]$notes` for any model
+  reusing it. Must be set per dose record. Distinct from `FORM_TABLET` / `FORM_CAPSULE`,
+  which contrast dosage forms.'
+gloss: canonical for the Luverina-vs-Leponex clozapine product indicator
+section: Formulation / assay / study

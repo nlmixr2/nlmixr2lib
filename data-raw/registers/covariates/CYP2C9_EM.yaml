@@ -1,0 +1,30 @@
+names:
+- CYP2C9_EM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is a CYP2C9 extensive metabolizer (genotype *1/*1; wild-type
+  homozygote with full enzyme activity); 0 = subject is a CYP2C9 intermediate or poor
+  metabolizer (heterozygous or homozygous carrier of any reduced-function allele such
+  as *2, *3, *13) OR has unknown phenotype (when paired with `CYP2C9_PM_IM`). Time-fixed
+  per subject (germline genotype-derived phenotype).
+reference_category: 0 (intermediate or poor metabolizer, reduced-function-allele carrier;
+  OR unknown phenotype when paired with `CYP2C9_PM_IM`).
+example_models:
+- Jeong_2022_torsemide.R
+- Kleideiter_2017_cebranopadol.R
+- Kleideiter_2018_cebranopadol.R
+- Jeong_2022_torsemide_pbpk.R
+notes: Follows the `CYP3A5_EXPR` precedent above (functional-allele-carrier = 1) rather
+  than the `SNP_<GENE>_<RSID>` mutant-presence pattern, because (a) clinical CYP2C9
+  phenotype is reported as EM / IM / PM and the canonical name should mirror the clinically
+  meaningful axis, and (b) Jeong 2022 chose IM as the model reference, so the EM-equals-1
+  orientation preserves the paper's reported coefficient signs and typical-value parameters
+  directly. The canonical name pools reduced-function alleles (*2, *3, *13, etc.)
+  into the `0` category because the population-PK literature typically does not separately
+  resolve them; a paper that distinguishes IM from PM uses this entry together with
+  `CYP2C9_IM` and `CYP2C9_PM` as three mutually exclusive indicators, whose all-zero
+  level is whatever reference the paper defines (an unphenotyped population average
+  in `Jeong_2022_torsemide_pbpk.R`).
+gloss: canonical for CYP2C9 extensive-metabolizer phenotype indicator
+section: Concomitant / prior medication

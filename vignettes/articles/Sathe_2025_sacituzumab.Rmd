@@ -101,7 +101,7 @@ str(mod_meta$population, max.level = 1)
 | `e_alb_cl_tab` (Baseline-albumin exponent on tAB CL) | -0.734             | Sathe 2025 Table 4 |
 | `e_tumor_cl_tab` (Tumor-Other multiplicative on tAB CL) | -0.112          | Sathe 2025 Table 4 |
 | `e_sex_vc_tab` (Male multiplicative on tAB V1)      | +0.153              | Sathe 2025 Table 4 |
-| `maxRed_tab` (Max relative reduction of tAB CL)     | 16.8%               | Sathe 2025 Table 4 |
+| `max_red_tab` (Max relative reduction of tAB CL)     | 16.8%               | Sathe 2025 Table 4 |
 | `keff_tab` (tAB CL time-decline rate constant)      | 3.91e-4 1/h         | Sathe 2025 Table 4 (log-scale -7.85; half-time ~74 days) |
 | IIV variance on lcl                                  | 0.0136              | Sathe 2025 Table 2 |
 | IIV BLOCK(2) on lkrel + lcl_sn38                     | (0.397, 0.406, 0.630) | Sathe 2025 Table 3 |
@@ -599,7 +599,7 @@ corresponds to 73.9 days).
   Sathe 2025 Table 1 summary statistics (medians, ranges, percentages). The
   individual-level covariate joint distribution is not published.
 * **Time reference for the time-dependent CL.** The expression
-  `1 - maxRed_tab/100 * (1 - exp(-keff_tab * t))` uses the rxode2 simulation
+  `1 - max_red_tab/100 * (1 - exp(-keff_tab * t))` uses the rxode2 simulation
   time variable `t`, referenced to the first dose at `t = 0`. When comparing
   the time-decline trajectory across cycles, ensure the simulation start time
   coincides with the start of treatment.

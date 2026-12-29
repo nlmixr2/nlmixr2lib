@@ -75,7 +75,7 @@ TAF/emtricitabine (49%), abacavir/lamivudine (31%), zidovudine/lamivudine
 | `etaiov_ka_*` BOV ka | 162% CV -> 1.288 | Table 2, footnote f |
 | `etaiov_fdepot_*` BOV F | 34.7% CV -> 0.114 | Table 2, footnote f |
 | `propSd` proportional error | 11.8% | Table 2 |
-| `addSdChapas4`, `addSdVirtual` additive error | 0.021, 0.006 mg/L (fixed) | Table 2 footnote e (20% of LLOQ 0.105 / 0.030 mg/L) |
+| `addSd_chapas4`, `addSd_virtual` additive error | 0.021, 0.006 mg/L (fixed) | Table 2 footnote e (20% of LLOQ 0.105 / 0.030 mg/L) |
 
 The variances are `log((CV/100)^2 + 1)` because Table 2 footnote f defines
 the reported %CV as `sqrt(exp(omega^2) - 1) * 100`.

@@ -1,0 +1,21 @@
+names:
+- TUMTP_OTHER_NHL_PCT
+type: continuous
+scope: specific
+units: '%'
+description: Study-arm-level percentage (0-100) of the enrolled cohort whose NHL histology
+  is none of follicular lymphoma, DLBCL or mantle cell lymphoma (e.g. peripheral T-cell
+  lymphoma, marginal zone lymphoma). Continuous covariate scaled in percent (not fraction).
+example_models: Li_2017_nhl_pfs_mbma.R
+notes: 'Reference: 0% (no other-NHL patients); see `TUMTP_FL_PCT` for the shared MCL
+  reference level. MBMA study-arm-level covariate; sibling of `TUMTP_FL_PCT` and `TUMTP_DLBCL_PCT`.
+  **Its membership is narrower than that of the individual-level `TUMTP_OTHER_NHL`
+  canonical**, which pools MCL into the residual bucket: here MCL is EXCLUDED because
+  MCL is the reference histology of the founding model and carries its own zero-by-construction
+  level. A model that uses a different reference histology must document its own bucket
+  composition in `covariateData[[TUMTP_OTHER_NHL_PCT]]$notes` rather than overloading
+  this canonical. See `TUMTP_FL_PCT` for the percent-versus-fraction warning. Typically
+  a small column -- only 4 of the 155 Li 2017 cohorts (2.5%) are predominantly other-NHL,
+  which is why that model cannot distinguish its effect from the reference.'
+gloss: canonical for 'other non-FL non-DLBCL non-MCL NHL' cohort prevalence percentage
+section: Formulation / assay / study

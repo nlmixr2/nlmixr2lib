@@ -1,0 +1,18 @@
+names:
+- RACE_CN_MONGOLIAN
+type: binary
+scope: specific
+units: (binary)
+description: PRC-internal Mongolian ethnic-minority indicator, 1 = Mongolian (one
+  of the 56 officially recognised PRC ethnic groups), 0 = otherwise.
+reference_category: 0 (Han is the typical-value reference for V1; Han + Mongolian
+  are the joint typical-value reference for CL3, encoded by setting both RACE_CN_MONGOLIAN
+  = 0 and the four other indicators = 0 = Han)
+example_models: Wu_2012_modafinil.R
+notes: 'Wu 2012 Table 1 ''Ethnicity (male/female) [classification]'' column codes
+  Mongolian as 2. Acts multiplicatively on Vc/F of modafinil (factor 1.65 vs Han reference;
+  Wu 2012 Table 2 ''theta_COV-V1: Mongolian = 1.65''). Does NOT affect CL3/F1F2 of
+  modafinil acid (Mongolian shares the Han reference for the acid clearance per Wu
+  2012 Table 2 footnote ''theta_COV-CL3 is 1 for Han and Mongolian groups'').'
+gloss: canonical for PRC-internal Mongolian ethnic-minority indicator
+section: Race / ethnicity

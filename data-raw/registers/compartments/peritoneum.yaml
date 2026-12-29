@@ -1,0 +1,15 @@
+names:
+- peritoneum
+role: Peritoneal-cavity fluid compartment used by intra-abdominal antibiotic penetration
+  and open-abdomen / vacuum-assisted wound closure (OA/VAC) models that resolve peritoneal
+  fluid as a kinetically distinct space exchanging with `central` (`q_peritoneum`,
+  `v_peritoneum`) and optionally carrying its own non-systemic drainage clearance
+  (`cl_peritoneum`, e.g. negative-pressure VAC exudate loss). Observed concentration
+  output is `Cperitoneum <- peritoneum / v_peritoneum` with residual error `propSd_Cperitoneum`.
+example_models: Carrie_2024_tazobactam.R
+notes: Serous-cavity fluid-space sibling of `pleura`, `elf`, `csf`, and `saliva`.
+  Distinct from `depot_ip` (the intraperitoneal injection dosing depot of preclinical
+  IP-administration models) and from generic `peripheral1` (which carries neither
+  a peritoneal-fluid assay nor a direct non-systemic elimination clearance).
+gloss: canonical peritoneal-cavity fluid compartment
+section: Semi-physiological organ states

@@ -1,0 +1,10 @@
+names:
+- creat_ref
+type: paper-named-param
+role: Reference serum or plasma creatinine concentration.
+example_models:
+- BoerPerez_2026_piperacillin.R
+- LlanosPaez_2017_gentamicin.R
+- ObrinkHansen_2015_piperacillin.R
+gloss: canonical reference serum or plasma creatinine concentration
+section: Paper-named mechanistic parameters

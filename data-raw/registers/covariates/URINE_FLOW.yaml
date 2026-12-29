@@ -1,0 +1,36 @@
+names:
+- URINE_FLOW
+type: continuous
+scope: general
+units: mL/h
+description: Instantaneous urine flow rate (mL/h) measured over the urine collection
+  interval that includes the current observation. Time-varying.
+source_aliases:
+- alias: UF
+  note: '`UF` (Allegaert 2015 NONMEM column; same orientation, no transformation)
+    -- used in `Allegaert_2015_paracetamol.R`.'
+  from: bullet
+- alias: UVol
+  note: '`UVol` -- Butragueno-Laiseca 2022 supplementary material, "the measured volume
+    of urine excreted in each urine recovery interval". Reported as a per-interval
+    VOLUME (mL); divide by the interval duration on ingestion to obtain the mL/h this
+    column carries.'
+  from: bullet
+example_models:
+- Allegaert_2015_paracetamol.R
+- ButraguenoLaiseca_2022_piperacillin.R
+notes: 'Reference: Two registered roles, both keyed on the same `URINE_FLOW == 0`
+  sentinel for "no urine collected during the interval": Promoted from `specific`
+  to `general` alongside the Butragueno-Laiseca 2022 piperacillin extraction. The
+  earlier version of this entry warned that a second model using a different EFFECT
+  FORM should register its own canonical rather than reuse `URINE_FLOW`; the maintainers
+  ruled that this second model may reuse it. That warning still stands for a genuinely
+  different COVARIATE-EFFECT parameterization (e.g. direct `URINE_FLOW / URINE_FLOW_ref`
+  proportional scaling on a clearance), which should register a sibling such as `URINE_FLOW_PROP`.
+  Distinct from `URINE_VOL_24H`, which is a 24-hour cumulative volume used as a residual-renal-function
+  descriptor rather than a per-interval rate; a paper that fits urine concentrations
+  needs the per-interval rate this column carries, not the daily summary. The full-word
+  canonical name was chosen over the bare `UF` source-data abbreviation for clarity
+  in source traces.'
+gloss: canonical for instantaneous urine flow rate
+section: Renal / hepatic function

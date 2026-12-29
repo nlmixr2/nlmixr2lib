@@ -74,8 +74,8 @@ it disambiguates the structure or the reporting scale.
 | `lntr` | log(5.68) | Table 2 NN 5.68 (2.36-11.8), RSE 43.5% |
 | `lfdepot` | fixed(log(1)) | Table 2 F 1 fixed; control file `$THETA 5 FIX` |
 | `lke0` | log(0.198 1/h) | Table 2 k plasma-CSF 0.198 (.0849-.340), RSE 33.7% |
-| `lppc` | log(0.365) | Table 2 PPCmax 0.365 (.238-.566), RSE 23.2% |
-| `e_csftpro_ppc` | 1.18 g/L | Table 2 CSF protein max 1.18 (.730-1.90), RSE 24.4% |
+| `lkp_csf` | log(0.365) | Table 2 PPCmax 0.365 (.238-.566), RSE 23.2% |
+| `csf_total_protein_breakpoint` | 1.18 g/L | Table 2 CSF protein max 1.18 (.730-1.90), RSE 24.4% |
 | `e_ffm_vmax` | fixed(0.75) | Results, PK Modeling; control file `$PK` `ALLMCL_FFM = (FFM/45)**0.75` |
 | `e_ffm_vc` | fixed(1) | Results, PK Modeling; control file `$PK` `ALLMV_FFM = (FFM/45)` |
 | `etalvmax` | 0.009216 = 0.0960^2 | Table 2 BSV in CLmax 9.60% (3.44-13.9) |
@@ -88,8 +88,8 @@ it disambiguates the structure or the reporting scale.
 | `addSd_Ccsf` | fixed(0.02) mg/L | Table 2 CSF additive error 0.02 fixed; footnote c |
 | `d/dt(depot) = transit(ntr, mtt, fdepot) - ka * depot`, `f(depot) = 0` | n/a | Control file `$DES` `DADT(1) = TRANSIT - KA*A(1)` with the Savic gamma-density `TRANSIT`; `$PK` `F1 = 0`, `KTR = (NN+1)/MTT` |
 | `d/dt(central) = ka * depot - vmax * Cc / (km + Cc)` | n/a | Control file `$DES` `DADT(2) = KA*A(1) - ((VMAX/(KM+C2))/V)*A(2)`; Figure 1 |
-| `d/dt(csf) = ke0 * (ppc * Cc - csf)` | n/a | Control file `$DES` `DADT(3) = KE0*(PPC*C2 - A(3))`; Figure 1 |
-| `ppc = PPCmax * min(CSF_TPRO / 1.18, 1)` | n/a | Control file `$PK` `SLP`/`COV_EFF`/`TVPPC` block; Table 2 footnote e and Figure 2 (see Errata) |
+| `d/dt(csf) = ke0 * (kp_csf * Cc - csf)` | n/a | Control file `$DES` `DADT(3) = KE0*(PPC*C2 - A(3))`; Figure 1 |
+| `kp_csf = PPCmax * min(CSF_TPRO / 1.18, 1)` | n/a | Control file `$PK` `SLP`/`COV_EFF`/`TVPPC` block; Table 2 footnote e and Figure 2 (see Errata) |
 
 # Structural checks
 
@@ -111,9 +111,9 @@ structural <- tibble::tibble(
   Model = c(
     exp(th[["lvmax"]]) / exp(th[["lkm"]]),
     log(2) / exp(th[["lke0"]]),
-    exp(th[["lppc"]]) / th[["e_csftpro_ppc"]],
-    100 * exp(th[["lppc"]]) / th[["e_csftpro_ppc"]] * 0.1,
-    exp(th[["lppc"]]) * min(0.995 / th[["e_csftpro_ppc"]], 1)
+    exp(th[["lkp_csf"]]) / th[["csf_total_protein_breakpoint"]],
+    100 * exp(th[["lkp_csf"]]) / th[["csf_total_protein_breakpoint"]] * 0.1,
+    exp(th[["lkp_csf"]]) * min(0.995 / th[["csf_total_protein_breakpoint"]], 1)
   ),
   Published = c(7.25, 3.5, 0.847 * 0.365, 3, 0.31),
   `Source` = c(
@@ -267,18 +267,18 @@ ppc_grid <- tibble::tibble(
 ppc_curve <- rxode2::rxSolve(mod_typical, events = ppc_grid,
                              keep = "CSF_TPRO", useLinCmt = FALSE) |>
   as.data.frame() |>
-  dplyr::distinct(CSF_TPRO, ppc)
+  dplyr::distinct(CSF_TPRO, kp_csf)
 
-brk <- th[["e_csftpro_ppc"]]
-ggplot(ppc_curve, aes(CSF_TPRO, ppc)) +
+brk <- th[["csf_total_protein_breakpoint"]]
+ggplot(ppc_curve, aes(CSF_TPRO, kp_csf)) +
   geom_line(linewidth = 0.8) +
   geom_vline(xintercept = brk, linetype = "dashed") +
-  geom_hline(yintercept = exp(th[["lppc"]]), linetype = "dotted") +
+  geom_hline(yintercept = exp(th[["lkp_csf"]]), linetype = "dotted") +
   labs(x = "CSF total protein (g/L)",
        y = "Pseudo-partition coefficient (PPC)",
        title = "Figure 2 - PPC versus CSF total protein",
        caption = paste0("Dashed: estimated breakpoint ", brk,
-                        " g/L. Dotted: PPCmax ", exp(th[["lppc"]]), "."))
+                        " g/L. Dotted: PPCmax ", exp(th[["lkp_csf"]]), "."))
 ```
 
 # PKNCA validation
@@ -429,9 +429,9 @@ Every simulated median falls inside the corresponding published range.
 
 ## Mass balance: the CSF/plasma AUC ratio must equal PPC exactly
 
-The CSF effect compartment obeys `d(csf)/dt = ke0 * (ppc * Cc - csf)`.
+The CSF effect compartment obeys `d(csf)/dt = ke0 * (kp_csf * Cc - csf)`.
 Integrating over a complete steady-state dosing interval, the left-hand side is
-zero because the profile repeats, so `AUC_csf / AUC_plasma = ppc` **exactly**,
+zero because the profile repeats, so `AUC_csf / AUC_plasma = kp_csf` **exactly**,
 independent of dose, of the absorption model, and of the saturable elimination.
 This is the strongest available structural falsifier and it is checked per
 subject rather than on medians.
@@ -443,7 +443,7 @@ auc_ratio <- simulated_long |>
   tidyr::pivot_wider(names_from = matrix, values_from = PPORRES) |>
   dplyr::mutate(ratio = CSF / Plasma)
 
-ppc_expected <- exp(th[["lppc"]]) * min(0.995 / th[["e_csftpro_ppc"]], 1)
+ppc_expected <- exp(th[["lkp_csf"]]) * min(0.995 / th[["csf_total_protein_breakpoint"]], 1)
 
 auc_ratio |>
   dplyr::group_by(treatment) |>
@@ -474,7 +474,7 @@ by the same factor `0.750 / 0.995`. Rescaling is therefore a one-line
 prediction with nothing tuned.
 
 ```{r csf-600-check}
-ppc_day28 <- exp(th[["lppc"]]) * min(0.750 / th[["e_csftpro_ppc"]], 1)
+ppc_day28 <- exp(th[["lkp_csf"]]) * min(0.750 / th[["csf_total_protein_breakpoint"]], 1)
 scale_day28 <- ppc_day28 / ppc_expected
 
 csf_600_ref <- tibble::tribble(

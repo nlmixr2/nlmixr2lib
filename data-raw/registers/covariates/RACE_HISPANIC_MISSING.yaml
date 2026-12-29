@@ -1,0 +1,29 @@
+names:
+- RACE_HISPANIC_MISSING
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject's Hispanic / Latino ethnicity was recorded as Unknown
+  / not reported; 0 = ethnicity was recorded (Hispanic or not Hispanic). The third
+  level of a three-level ethnicity factor whose reference is not-Hispanic-or-Latino,
+  carried as its own indicator rather than collapsed onto that reference.
+reference_category: 0 (ethnicity recorded). Mutually exclusive with [[RACE_HISPANIC]];
+  both 0 selects the not-Hispanic-or-Latino reference level.
+example_models: Chan_2025_atezolizumab_isr.R
+notes: 'The ethnicity analogue of [[ADA_MISSING]], and registered for the same reason:
+  when a source model gives the unknown / not-reported level its own coefficient,
+  dropping that coefficient silently redefines the reference group of the sibling
+  indicator from "recorded as not Hispanic" to "not recorded as Hispanic, including
+  unknown", which biases the sibling coefficient a downstream user reproduces. Retain
+  the column whenever the source model retained the level, even -- as in the founding
+  example -- when the estimate is wholly uninformative (a confidence interval spanning
+  three orders of magnitude). Interpret any non-zero estimate with caution: a missing-ethnicity
+  indicator is a proxy for a data-collection pattern, not a biological covariate,
+  and the missingness mechanism is rarely stated. Follows the `<CONCEPT>_MISSING`
+  family convention shared with `ADA_MISSING`, `PDL1_TUM_MISSING`, `TUM_EGFR_MUT_MISSING`,
+  `AAG_MISSING` and `CYP2C9_MISSING`. Note that the register carries the ethnicity
+  dimension under the `RACE_` prefix by convention -- see the [[RACE_HISPANIC]] Notes
+  for why -- so this name preserves the sibling relationship even though the underlying
+  variable is an ethnicity rather than a race.'
+gloss: canonical for Hispanic / Latino ethnicity-not-reported indicator
+section: Race / ethnicity

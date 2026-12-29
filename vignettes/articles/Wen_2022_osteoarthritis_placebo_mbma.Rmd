@@ -113,7 +113,7 @@ str(uis$pain$population)
 | Residual weighted by `1 / sqrt(N)` | -- | eMethods 3 Eq. 4; eMethods 5 `W = 1 / SQRT(SIZE)` |
 | Baseline covariate on Emax, linear and centred | centre 25 / 10.23 / 83.75 | eResults Eqs. 9-11; eMethods 5 `EMCOV` |
 | `emax` | 4.73 / 1.76 / 13.2 points | Table 1, 'Emax' |
-| `lkpbo` = log(k) | 0.427 / 0.327 / 0.325 per week | Table 1, 'K'; eResults (units week^-1) |
+| `lkplacebo` = log(k) | 0.427 / 0.327 / 0.325 per week | Table 1, 'K'; eResults (units week^-1) |
 | `e_score_womac_<sub>_emax` | 0.0646 / 0.0836 / 0.0140 per point | Table 1, 'theta baseline' |
 | `eta_study_emax` (variance) | 3.56^2 / 1.41^2 / 11.8^2 | Table 1, 'eta Emax' (an SD in points) |
 | `eta_study_lkpbo` (variance) | 0.832^2 / 1.09^2 / 0.937^2 | Table 1, 'eta k, %' (read as 100 * omega) |
@@ -137,7 +137,7 @@ increase in baseline score (eResults). Each is recomputed from the packaged
 parameter values.
 
 ```{r closed-form}
-k <- vapply(uis, function(u) exp(u$theta[["lkpbo"]]), numeric(1))
+k <- vapply(uis, function(u) exp(u$theta[["lkplacebo"]]), numeric(1))
 emax <- vapply(uis, function(u) u$theta[["emax"]], numeric(1))
 theta_bl <- c(
   uis$pain$theta[["e_score_womac_pain_emax"]],

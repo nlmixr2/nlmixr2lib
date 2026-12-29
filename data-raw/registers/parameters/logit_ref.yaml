@@ -1,0 +1,11 @@
+names:
+- logit_ref
+type: paper-named-param
+role: Logit of the event or response probability at the reference exposure and covariate
+  values. Logistic counterpart of `cloglog_ref`.
+example_models:
+- Akce_2021_niraparib_thrombocytopenia.R
+- Assmus_2022_emodepside_eye_disorder.R
+- Babel_2026_telisotuzumab_corneal.R
+gloss: canonical intercept of a logistic exposure-response model
+section: Paper-named mechanistic parameters

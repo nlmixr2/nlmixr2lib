@@ -1,0 +1,38 @@
+names:
+- CONMED_BIRTHCONTROL
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator of oral hormonal contraceptive use; `1` = currently
+  taking an oral contraceptive (estrogen-progestin or progestin-only pill), `0` =
+  not on hormonal contraception. Time-varying as women cycle on/off contraception
+  across study occasions.
+reference_category: '0 (no oral contraceptive). Effect form in Allegaert 2015 is multiplicative:
+  `CL_glucuronide *= theta_CONMED_BIRTHCONTROL` when `CONMED_BIRTHCONTROL == 1`, with
+  `theta_CONMED_BIRTHCONTROL = 1.46` (estrogen-driven UGT2B7 induction).'
+source_aliases:
+- alias: BC
+  note: '`BC` (Allegaert 2015 NONMEM column; same orientation, no transformation)
+    -- used in `Allegaert_2015_paracetamol.R`.'
+  from: bullet
+- alias: OC
+  note: '`OC` (Csajka 2005 NONMEM column; same orientation, no transformation) --
+    used in `Csajka_2005_ephedrine_caffeine.R`.'
+  from: bullet
+- alias: CONTRACEPTIVES
+  note: '`CONTRACEPTIVES` (Scholl 2018 NONMEM column, `No = 0, Yes = 1`; the stream
+    comment says ''hormonal contraceptives'', the article ''oral contraceptives'';
+    same orientation, no transformation) -- used in `Scholl_2018_egc.R`.'
+  from: bullet
+example_models:
+- Allegaert_2015_paracetamol.R
+- Csajka_2005_ephedrine_caffeine.R
+- Angeli_2016_iron_hepcidin.R
+- Scholl_2018_egc.R
+notes: Specific scope because the canonical encoding pools all oral contraceptive
+  types (combined / progestin-only) into a single binary; future models that need
+  to distinguish formulations should register a finer-grained canonical (e.g., `CONMED_BIRTHCONTROL_COMBINED`,
+  `CONMED_BIRTHCONTROL_PROGESTIN`). The full-word canonical name was chosen over a
+  shorter `BC_USE` form for clarity in source traces.
+gloss: canonical for oral-contraceptive use indicator
+section: Pregnancy / hormonal status

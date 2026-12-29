@@ -1,0 +1,43 @@
+names:
+- FED_MISSING
+type: binary
+scope: general
+units: (binary)
+description: 1 = the prandial state in force at this dose record was not captured
+  by the study, 0 = the prandial state was recorded (fasted, fed, or any of the meal-composition
+  levels). Completes the `FED_*` family for pooled analyses in which a substantial
+  share of dose records carry no food-status information and the analyst estimates
+  the unrecorded stratum as its own level rather than dropping the records or imputing
+  them into an observed level. The distinguishing feature is that the associated absorption
+  and bioavailability estimates are a *nuisance* average over an unknown mixture of
+  true prandial states, so they describe the missingness stratum and not any physiological
+  meal condition.
+reference_category: 0 (prandial state recorded). Mutually exclusive with the meal-composition
+  indicators in the sense that a record with `FED_MISSING = 1` has no known meal composition,
+  so `FED` / `FED_HIGHFAT` / `FED_LOWFAT` must all be 0 on that record and must not
+  be read; the fasted reference is likewise derived as the complement only among records
+  with `FED_MISSING = 0`.
+example_models:
+- Du_2025_repotrectinib.R
+- Kuchimanchi_2022_diroximelFumarate.R
+notes: 'General scope: "food status was not collected for part of the pooled dataset"
+  is a design-independent property of retrospective pooled popPK analyses, not a property
+  of one protocol, and the register already carries a well-populated `<COVARIATE>_MISSING`
+  family on exactly this pattern (`AAG_MISSING`, `ADA_MISSING`, `CYP2C9_MISSING`,
+  `PDL1_TUM_MISSING`, `TUM_EGFR_MUT_MISSING`, `UGT2B15_MISSING`). **This indicator
+  is not interchangeable with a fasted or fed flag and must never be collapsed into
+  one.** Its estimates are properties of a missingness mechanism -- in Du 2025 the
+  unknown-state absorption rate constant is the fastest of the four levels and its
+  bioavailability is closest to fasted, a combination that no single real prandial
+  state produces -- so folding it into an observed level would misreproduce every
+  prediction that touches those records. A model that carries this indicator should
+  set it to 0 for all prospective simulations of a defined prandial state; it exists
+  to reproduce the published fit, not to describe a meal. Distinct from `FED_PATIENTSELECTED`,
+  where the meal is unstandardised but its occurrence *is* recorded; here the occurrence
+  itself is unknown. Contrast `Bihorel_2023_molnupiravir.R`, which faced the same
+  problem and chose the opposite resolution -- mixture modelling with the high-fat
+  fraction fixed at 25%, hard-coded into the analysis dataset -- so a paper that imputes
+  rather than estimates the unrecorded stratum should carry `FED_HIGHFAT` with a provenance
+  note instead of this indicator.'
+gloss: canonical for prandial-state-not-recorded indicator
+section: Formulation / assay / study

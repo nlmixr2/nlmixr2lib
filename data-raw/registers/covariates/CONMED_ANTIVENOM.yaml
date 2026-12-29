@@ -1,0 +1,32 @@
+names:
+- CONMED_ANTIVENOM
+type: binary
+scope: general
+units: (binary)
+description: 'Time-varying indicator that snake antivenom has been administered: `0`
+  at records before the antivenom dose, `1` at and after it. Marks when antivenom
+  starts neutralising circulating venom, not the antivenom dose or concentration.'
+reference_category: '0 (antivenom not yet given). Effect form in Gulati 2014 Eq 2
+  is a multiplier on the first-order elimination of plasma venom: `kel * (1 + 99 *
+  CONMED_ANTIVENOM)`, i.e. venom elimination 100-fold faster once antivenom is given.'
+source_aliases:
+- alias: antivenom
+  note: '`antivenom` -- Gulati 2014 Eq 2 (1 if absent, 100 if present).'
+  from: bullet
+- alias: time_of_antivenom
+  note: '`time_of_antivenom` -- the per-subject switch time in the authors'' original_model.m
+    (`if t>time_of_antivenom`); derive the column as `as.integer(time > time_of_antivenom)`
+    per record.'
+  from: bullet
+example_models: Gulati_2014_brownSnakeVenom.R
+notes: Member of the auto-approved `CONMED_<INN>` family, with the product class in
+  place of an INN as in `CONMED_ABX` (antivenoms are animal-derived immunoglobulin
+  products with no INN). General scope because any venom-kinetics or envenoming model
+  with antivenom treatment needs the same switch. Distinct from a model of the antivenom's
+  own pharmacokinetics (`Isbister_2015_snake_antivenom.R`), where antivenom is the
+  dosed drug in the event table rather than a covariate, and from `SNAKEFAMILY_ELAPID`,
+  which classifies the venom source. A model that resolves antivenom concentration
+  (binding of venom by circulating antivenom) should carry the antivenom as a dosed
+  state instead of this indicator.
+gloss: canonical for antivenom-administered indicator (time-varying)
+section: Pregnancy / hormonal status

@@ -231,7 +231,7 @@ Park_2025_efineptakin_alfa <- function() {
     # offset on the OBSERVATION, not a compartment and not a drug property.
     # Park 2025 reports no estimated typical value; the Results text gives the
     # cohort median directly.
-    lbl_il7 <- log(0.05); label("Baseline endogenous serum interleukin-7 concentration (ng/mL)") # Park 2025 Results: "The median baseline serum IL-7 concentration was 0.05 ng/mL (range: 0.02-0.23)"
+    lrbase_il7 <- log(0.05); label("Baseline endogenous serum interleukin-7 concentration (ng/mL)") # Park 2025 Results: "The median baseline serum IL-7 concentration was 0.05 ng/mL (range: 0.02-0.23)"
 
     # -- PK inter-individual variability (Table 2, variance scale; see header).
     etalka      ~ 0.609 # Park 2025 Table 2: IIV_Ka   = 0.609 (CV 91.6%)
@@ -255,7 +255,7 @@ Park_2025_efineptakin_alfa <- function() {
     # to a log-normal omega^2 by the standard identity so the baseline stays
     # strictly positive -- see the vignette Errata for this deviation from the
     # paper's additive-on-one form.
-    etalbl_il7  ~ log(0.275^2 + 1) # Park 2025 page 9309 + Table 2: var(omega_2) = var(epsilon_2), epsilon proportional = 0.275 as CV -> omega^2 = 0.07290
+    etalrbase_il7  ~ log(0.275^2 + 1) # Park 2025 page 9309 + Table 2: var(omega_2) = var(epsilon_2), epsilon proportional = 0.275 as CV -> omega^2 = 0.07290
 
     # -- PK residual error. Table 2 gives ONE residual term, proportional,
     # 0.275, footnoted "a proportional residual error represented as CV". The
@@ -331,7 +331,7 @@ Park_2025_efineptakin_alfa <- function() {
     q       <- exp(lq  + etalq)
     bioa    <- exp(lfdepot + etalfdepot) # iBIOA: individual total bioavailability, typical value fixed at 1
     tlag    <- exp(ltlag)
-    bl_il7  <- exp(lbl_il7 + etalbl_il7)
+    bl_il7  <- exp(lrbase_il7 + etalrbase_il7)
 
     # ---- 2. Time-varying clearance: a piecewise-constant step ----
     # Reproduces the NONMEM MTIME construction. `t` is time since the start of

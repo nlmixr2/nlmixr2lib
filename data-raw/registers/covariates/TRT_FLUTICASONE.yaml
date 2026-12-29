@@ -1,0 +1,38 @@
+names:
+- TRT_FLUTICASONE
+- TRT_FLUTICASONE_SALMETEROL
+- TRT_BUDESONIDE_FORMOTEROL
+type: binary
+scope: specific
+units: (binary)
+description: 'Mutually exclusive binary indicators of the regular maintenance inhaler
+  regimen: inhaled fluticasone propionate monotherapy (FP), fluticasone propionate/salmeterol
+  combination (FP/SAL), budesonide/formoterol combination (BUD/FOR) at fixed maintenance
+  doses (not maintenance-and-reliever therapy). Patient-level; may change within a
+  subject when a treatment step-up or switch is modelled.'
+reference_category: 0; all indicators 0 = the model's own reference regimen, which
+  differs by model (FP in `Singh_2023_asthma_exacerbation.R`, so that model carries
+  only the two combination indicators; FP/SAL in `Singh_2023_asthma_acq5.R`, so that
+  model carries `TRT_FLUTICASONE` and `TRT_BUDESONIDE_FORMOTEROL`).
+source_aliases:
+- alias: FP
+  note: '`FP`, `FP/SAL`, `BUD/FOR` -- Singh 2023 Table 1 and Table S3.'
+  from: bullet
+- alias: TRTNUM
+  note: '`TRTNUM` -- Singh 2023 supplementary NONMEM control stream: 19 = FP, 27 =
+    FP/SAL, 5 = BUD/FOR.'
+  from: bullet
+example_models:
+- Singh_2023_asthma_exacerbation.R
+- Singh_2023_asthma_acq5.R
+notes: 'Specific scope. Members of the `TRT_<INN>` family with combination regimens
+  joined by underscores, on the `TRT_TAMSULOSIN_DUTASTERIDE` and `TRT_CYCLOPHOSPHAMIDE_DOXORUBICIN`
+  precedent: each combination is one indicator because the source estimates a separate
+  effect for it, not the product of single-agent effects. The combination names keep
+  the corticosteroid first (`FLUTICASONE_SALMETEROL`, `BUDESONIDE_FORMOTEROL`), following
+  the clinical ICS/LABA order rather than alphabetical order. `TRT_FLUTICASONE` means
+  fluticasone PROPIONATE; fluticasone furoate (with or without vilanterol) is a different
+  molecule and needs its own indicator. ICS dose is not encoded: the founding models
+  have no dose term.'
+gloss: canonical for asthma inhaled-corticosteroid maintenance-regimen indicators
+section: Formulation / assay / study

@@ -1,0 +1,14 @@
+names:
+- logitp_init_adaneg
+- p_init_adaneg
+type: paper-named-param
+role: Probability that a subject starts in the transient ADA-negative latent state
+  (able to develop ADA) rather than in an absorbing non-ADA-developer state; `p_init_adaneg
+  = expit(logitp_init_adaneg + ...)`.
+example_models: Leisegang_2024_satralizumab.R
+notes: Ratified by the maintainers 2026-12-24 (PMC11646947). The complement is the
+  probability of the absorbing state; direct entry into the ADA-positive state is
+  zero in the founding model.
+gloss: canonical logit-transformed initial probability of the transient ADA-negative
+  state of an anti-drug-antibody hidden Markov model
+section: Paper-named mechanistic parameters

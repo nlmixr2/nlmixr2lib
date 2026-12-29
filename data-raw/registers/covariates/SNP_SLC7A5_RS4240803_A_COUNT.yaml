@@ -1,0 +1,18 @@
+names:
+- SNP_SLC7A5_RS4240803_A_COUNT
+type: continuous
+scope: general
+units: (count)
+description: 'Individual-level count of minor (A) alleles at *SLC7A5* rs4240803, an
+  intron-1 polymorphism of the gene encoding the LAT1 large neutral amino acid transporter
+  that carries melphalan into cells: 0 = G/G (homozygous major), 1 = A/G, 2 = A/A
+  (homozygous minor). Time-invariant (germline genotype). Units: 0/1/2 alleles per
+  subject.'
+example_models: Cho_2017_melphalan.R
+notes: 'Reference: (continuous). A count of 0 (G/G) is the natural reference. Cho
+  2017 does not say whether the genotype entered the model as an allele count, a carrier
+  indicator or a homozygous indicator. The count form is the most general of the three;
+  a future paper that publishes a carrier or homozygous coding should use a `_CARRIER`
+  / `_HOM` sibling rather than reinterpret this column.'
+gloss: canonical for SLC7A5 rs4240803 minor A-allele count
+section: Concomitant / prior medication

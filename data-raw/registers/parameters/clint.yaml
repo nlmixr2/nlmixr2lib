@@ -1,0 +1,35 @@
+names:
+- clint
+type: paper-named-param
+role: 'Intrinsic clearance defined on *unbound* drug, i.e. the fu-independent term
+  that must be multiplied by an unbound fraction to become a clearance: `CL = clint
+  * fu`. Volume/time units. The log-transformed form `lclint` is the usual `ini` encoding.
+  Use whenever the model needs clearance to respond to a varying unbound fraction
+  -- for the founding example a *concentration-dependent* fu (see `fumin` / `fumax`
+  / `cup50`), but equally a covariate-driven or disease-driven one. In an oral model
+  written in apparent parameters the entry is `clint/F` and the label should say so.'
+source_aliases:
+- alias: CLint
+  note: '`CLint`, `CL_int`, `CLu,int` -- standard notation across PBPK and hepatic-clearance
+    papers.'
+  from: header
+- alias: CL_int
+  note: '`CLint`, `CL_int`, `CLu,int` -- standard notation across PBPK and hepatic-clearance
+    papers.'
+  from: header
+example_models:
+- Jaiswal_2025_dordaviprone.R
+- Pei_2023_tacrolimus_pbpk.R
+- Mehta_2023_bedaquiline_mpbpk.R
+notes: 'Distinct from `lcl` (total clearance already inclusive of binding) and from
+  the `lcl_<component>` arms (`lcl_renal`, `lcl_nonrenal`, `lcl_2b6`,...), which are
+  clearances in flow units that sum to a total: `clint` does not become a clearance
+  until multiplied by fu, so the two are not interconvertible without knowing the
+  binding. Pairs naturally with `eh` / `egut`, since the well-stirred model expresses
+  each extraction ratio in terms of `fu * clint` against the relevant flow. **Name
+  collision to be aware of:** `Rymut_2023_anti_tryptase.R` also carries an `lclint`,
+  but there it denotes the internalisation clearance of a drug-target complex (L/day)
+  and is *not* an unbound intrinsic clearance; that model predates this entry and
+  is not retrofitted here.'
+gloss: canonical unbound intrinsic clearance
+section: Paper-named mechanistic parameters

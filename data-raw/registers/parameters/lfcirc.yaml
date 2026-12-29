@@ -1,0 +1,30 @@
+names:
+- lfcirc
+type: paper-named-param
+role: 'Log of the FITTED frequency, in cycles per day, of a cosine oscillation describing
+  the drug-free baseline of a PD endpoint: `baseline = e0 + amp * cos(2 * pi * fcirc
+  / 24 * tday)` with `tday` the clock time within the day in hours. Inside `model`
+  the bare name is `fcirc`. Use it only when the source paper ESTIMATES the frequency
+  (or, equivalently, the period) rather than fixing the rhythm at 24 h -- the overwhelmingly
+  common case, in which the 24 h period is a structural constant written directly
+  into `model()` as `2 * pi / 24`, needs no parameter at all.'
+source_aliases:
+- alias: f
+  note: '`f` -- Mukherjee 2018 Table 3 notation, "circadian frequency", in 1/day.'
+  from: bullet
+- alias: om
+  note: '`om` -- the same quantity as an ANGULAR frequency in 1/h in Mukherjee 2018
+    supplementary Figure S2; convert with `om = 2 * pi * fcirc / 24`.'
+  from: bullet
+example_models: Mukherjee_2018_amlodipine.R
+notes: 'Third member of the absolute-amplitude circadian family alongside `lamp` (amplitude
+  in the state''s own units) and `ltacro` (acrophase / peak clock time); a given model
+  normally carries `lamp` plus EITHER an acrophase or, as here, a frequency, not all
+  three. Distinct from `cl_circ_famp_day` / `cl_circ_famp_night`, which are dimensionless
+  FRACTIONAL amplitudes on a clearance whose phase is fixed by a day / night window
+  split. Distinct also from any elimination or turnover rate constant: the units are
+  cycles per day, not 1/time in the rate-constant sense, which is why the name carries
+  `f` rather than `k`. Registered during the Mukherjee 2018 amlodipine extraction;
+  the name was put to the maintainers for ratification with that extraction.'
+gloss: canonical log-transformed fitted frequency of a circadian baseline oscillation
+section: Paper-named mechanistic parameters

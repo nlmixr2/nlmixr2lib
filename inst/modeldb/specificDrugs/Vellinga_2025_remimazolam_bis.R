@@ -74,7 +74,8 @@ Vellinga_2025_remimazolam_bis <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Remifentanil layer only (Eleveld 2017): exponential ageing on V1/Q2/Q3, V2/CL and V3 centred on 35 years, the Al-Sallami fat-free-mass maturation terms, and the puberty / elderly window of the female clearance increase.",
-      source_name = "AGE"
+      source_name = "AGE",
+      no_reference = "Also enters the Al-Sallami fat-free mass maturation term computed inside model(), which has no reference value; the exponential ageing effects are centred on 35 years."
     ),
     HT = list(
       description = "Body height",

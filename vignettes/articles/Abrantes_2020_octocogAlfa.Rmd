@@ -330,10 +330,10 @@ and 5.0 per year at the start and 2.8 per year at the end of the study at
 ```{r hazard-constant}
 pars_all <- rxode2::rxSolve(mod_all_typ, one_row, returnType = "data.frame")
 haz_const <- function(fviii, t_year, p) {
-  p$lam_haz * exp(p$gam_haz * (t_year - 1)) * (1 - fviii / (fviii + p$ic50))
+  p$lam_haz * exp(p$gomp_haz * (t_year - 1)) * (1 - fviii / (fviii + p$ic50))
 }
-gam_all <- mod_all$iniDf$est[mod_all$iniDf$name == "gam_haz"]
-p_all <- list(lam_haz = pars_all$lam_haz, ic50 = pars_all$ic50, gam_haz = gam_all)
+gam_all <- mod_all$iniDf$est[mod_all$iniDf$name == "gomp_haz"]
+p_all <- list(lam_haz = pars_all$lam_haz, ic50 = pars_all$ic50, gomp_haz = gam_all)
 haz_tab <- data.frame(
   scenario = c("1 IU/dL, 1 year", "5 IU/dL, 1 year", "15 IU/dL, 1 year", "0.5 IU/dL, study start", "0.5 IU/dL, 1 year"),
   fviii = c(1, 5, 15, 0.5, 0.5),

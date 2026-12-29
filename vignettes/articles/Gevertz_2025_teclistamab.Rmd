@@ -77,26 +77,26 @@ information line by line.
 | `lcl_exp_inf` (Cl1) | 0.5 L/day | Table S1 |
 | `lcl_exp_component` (Clvar) | 0.547 L/day | Table S1 cites ref 5 (Miao 2023 Table 2, CL2) |
 | `lcl_exp_kdes` (delta) | 0.1 1/day | Table S1 |
-| `vbm` (Vbm) | 2.2 L | Table S1 |
-| `lktr_ab_c_bm` (k1bm), `ktr_ab_bm_c` (kbm1) | 0.1, 0.001 1/day | Table S1 |
+| `v_bone_marrow` (Vbm) | 2.2 L | Table S1 |
+| `lktr_ab_c_bone_marrow` (k1bm), `ktr_ab_bone_marrow_c` (kbm1) | 0.1, 0.001 1/day | Table S1 |
 | `kon_cd3`, `koff_cd3` | 10 1/nM/day, 285 1/day | Table S1 kon3,p, koff3,p |
 | `kon_sbcma`, `koff_sbcma` | 111 1/nM/day, 20 1/day | Table S1 kon,sB, koff,sB |
 | `kon_mbcma`, `koff_mbcma` | 111 1/nM/day, 20 1/day | Table S1 kon,mB, koff,mB |
 | `ktr_cd3_thymus_c` (kth1) | 0.5 1/day | Table S1 |
 | `kint_cd3` (kint3) | 16.6 1/day | Table S1 |
-| `ktr_cd3_bm_c`, `ktr_cd3_c_bm` (k3,bm1, k3,1bm) | 0.1, 0.01 1/day | Table S1 |
+| `ktr_cd3_bone_marrow_c`, `ktr_cd3_c_bone_marrow` (k3,bm1, k3,1bm) | 0.1, 0.01 1/day | Table S1 |
 | `lkshed` (kshed) | 0.05 1/day | Table S1 |
 | `kint_bcma` (kint,mB) | 2 1/day | Table S1 |
 | `kdeg_sbcma` (k10,sB) | 0.04 1/day | Table S1 |
-| `ktr_sbcma_bm_c`, `ktr_sbcma_c_bm` (kB,bm1, kB,1bm) | 0.1, 0.1 1/day | Table S1 |
+| `ktr_sbcma_bone_marrow_c`, `ktr_sbcma_c_bone_marrow` (kB,bm1, kB,1bm) | 0.1, 0.1 1/day | Table S1 |
 | `kel_complex_bm` (kout) | 0.01 1/day | Table S1 |
-| `bl_cd3_thymus`, `bl_cd3_central`, `lbl_cd3_bm` | 0.001, 0.01, 0.1 nM | Table S1 nonzero initial conditions |
-| `bl_sbcma`, `lbl_mbcma_bm`, `bl_sbcma_bm` | 20, 50, 3 nM | Table S1 nonzero initial conditions |
+| `bl_cd3_thymus`, `bl_cd3_central`, `lrbase_target_cd3_bonemarrow` | 0.001, 0.01, 0.1 nM | Table S1 nonzero initial conditions |
+| `bl_sbcma`, `lrbase_target_bcma_bonemarrow`, `bl_sbcma_bm` | 20, 50, 3 nM | Table S1 nonzero initial conditions |
 | `etalcl_exp_inf` | 0.518 | Figure S2A, mean 6.0676, SD 5 (mL/kg/day) |
 | `etalkshed` | 1.085 | Figure S2B, mean 0.05, SD 0.07 |
-| `etalbl_mbcma_bm` | 0.148 | Figure S2C, mean 50, SD 20 |
-| `etalktr_ab_c_bm` | 0.0392 | Figure S2D, mean 0.1, SD 0.02 |
-| `etalbl_cd3_bm` | 0.00995 | Figure S2E, mean 0.1, SD 0.01 |
+| `etalrbase_target_bcma_bonemarrow` | 0.148 | Figure S2C, mean 50, SD 20 |
+| `etalktr_ab_c_bone_marrow` | 0.0392 | Figure S2D, mean 0.1, SD 0.02 |
+| `etalrbase_target_cd3_bonemarrow` | 0.00995 | Figure S2E, mean 0.1, SD 0.01 |
 
 Each variance is `log(1 + (SD / mean)^2)`, the log-scale variance of a
 lognormal distribution with that arithmetic mean and SD.
@@ -193,10 +193,10 @@ mod_code <- mod |>
       kon_cd3 * target_cd3_central * complex - koff_cd3 * complex_cd3_sbcma -
       kint_cd3 * complex_cd3_sbcma - kel * complex_cd3_sbcma
     # sBCMA enters the marrow at the drug rate k1bm with the V1/Vbm volume ratio
-    d/dt(target_bonemarrow) <- kshed * target_bcma_bonemarrow - ktr_sbcma_bm_c * target_bonemarrow -
+    d/dt(target_bonemarrow) <- kshed * target_bcma_bonemarrow - ktr_sbcma_bone_marrow_c * target_bonemarrow -
       kon_sbcma * target_bonemarrow * bonemarrow + koff_sbcma * complex_bonemarrow -
       kon_sbcma * target_bonemarrow * drug_cd3_bonemarrow + koff_sbcma * complex_cd3_sbcma_bonemarrow +
-      vc / vbm * ktr_ab_c_bm * target
+      vc / v_bone_marrow * ktr_ab_c_bone_marrow * target
     # Bone-marrow drug-sBCMA dimer cleared at kout
     d/dt(complex_bonemarrow) <- kon_sbcma * target_bonemarrow * bonemarrow - koff_sbcma * complex_bonemarrow -
       kon_cd3 * target_cd3_bonemarrow * complex_bonemarrow + koff_cd3 * complex_cd3_sbcma_bonemarrow -
@@ -296,8 +296,8 @@ the code configuration uses.
 ```{r vp}
 n_vp <- 100
 omega <- c(
-  etalcl_exp_inf = 0.518232, etalkshed = 1.085189, etalbl_mbcma_bm = 0.148420,
-  etalktr_ab_c_bm = 0.039221, etalbl_cd3_bm = 0.009950
+  etalcl_exp_inf = 0.518232, etalkshed = 1.085189, etalrbase_target_bcma_bonemarrow = 0.148420,
+  etalktr_ab_c_bone_marrow = 0.039221, etalrbase_target_cd3_bonemarrow = 0.009950
 )
 set.seed(20251)
 vp_eta <- as.data.frame(lapply(omega, function(w) rnorm(n_vp, -w / 2, sqrt(w))))
@@ -312,9 +312,9 @@ vp_check <- data.frame(
 vp_values <- cbind(
   0.449 * 1000 / ref_wt * exp(vp_eta$etalcl_exp_inf),
   0.05 * exp(vp_eta$etalkshed),
-  50 * exp(vp_eta$etalbl_mbcma_bm),
-  0.1 * exp(vp_eta$etalktr_ab_c_bm),
-  0.1 * exp(vp_eta$etalbl_cd3_bm)
+  50 * exp(vp_eta$etalrbase_target_bcma_bonemarrow),
+  0.1 * exp(vp_eta$etalktr_ab_c_bone_marrow),
+  0.1 * exp(vp_eta$etalrbase_target_cd3_bonemarrow)
 )
 vp_check$sample_mean <- colMeans(vp_values)
 vp_check$sample_sd <- apply(vp_values, 2, sd)

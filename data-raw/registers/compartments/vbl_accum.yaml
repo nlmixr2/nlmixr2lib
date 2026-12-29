@@ -1,0 +1,61 @@
+names:
+- vbl_accum
+role: Fold increase in the intracellular accumulation of the prototypical P-glycoprotein
+  substrate vinblastine in the presence of an inhibitor, relative to untreated control,
+  a dimensionless quantity normally at or above 1. Used as the observation variable
+  in in-vitro concentration-response models that quantify a drug's potency as a **P-gp
+  inhibitor (perpetrator)**, typically from a sigmoidal Emax expression `e0 + (emax
+  - e0) * C^hill / (ic50^hill + C^hill)` driven by the inhibitor concentration in
+  the incubation medium. The readout is an accumulation *increase* because blocking
+  apical efflux traps the probe inside the cell.
+source_aliases:
+- alias: E
+  note: '`fold increase in accumulation`, `relative accumulation`, `E` (Agarwal 2011
+    Methods Equation 3) -- translate to `vbl_accum` and express as a FOLD CHANGE relative
+    to control, not a percentage and not an absolute pmol/mg protein, so that `e0`,
+    `emax` and `ic50` are comparable across models.'
+  from: header
+- alias: vbl_accum
+  note: '`fold increase in accumulation`, `relative accumulation`, `E` (Agarwal 2011
+    Methods Equation 3) -- translate to `vbl_accum` and express as a FOLD CHANGE relative
+    to control, not a percentage and not an absolute pmol/mg protein, so that `e0`,
+    `emax` and `ic50` are comparable across models.'
+  from: header
+- alias: e0
+  note: '`fold increase in accumulation`, `relative accumulation`, `E` (Agarwal 2011
+    Methods Equation 3) -- translate to `vbl_accum` and express as a FOLD CHANGE relative
+    to control, not a percentage and not an absolute pmol/mg protein, so that `e0`,
+    `emax` and `ic50` are comparable across models.'
+  from: header
+- alias: emax
+  note: '`fold increase in accumulation`, `relative accumulation`, `E` (Agarwal 2011
+    Methods Equation 3) -- translate to `vbl_accum` and express as a FOLD CHANGE relative
+    to control, not a percentage and not an absolute pmol/mg protein, so that `e0`,
+    `emax` and `ic50` are comparable across models.'
+  from: header
+- alias: ic50
+  note: '`fold increase in accumulation`, `relative accumulation`, `E` (Agarwal 2011
+    Methods Equation 3) -- translate to `vbl_accum` and express as a FOLD CHANGE relative
+    to control, not a percentage and not an absolute pmol/mg protein, so that `e0`,
+    `emax` and `ic50` are comparable across models.'
+  from: header
+example_models: Agarwal_2011_sorafenib_pgp.R
+notes: '**Probe-specific by design**, ratified by the maintainers (PMC3014301, 2026-09-02)
+  over a generic `probeAccumFold` with the probe recorded in the entry Description
+  and in `covariateData`. A generic name would require the probe to be carried out-of-band
+  to be interpretable, and a single paper commonly runs several probes: the founding
+  example uses vinblastine for the P-gp arm and prazosin and mitoxantrone for the
+  BCRP arm. Sibling probe canonicals therefore follow the same `<probe>Accum` shape
+  when a fittable curve exists for them (`praAccum`, `mtxAccum` -- neither registered
+  yet, because the founding paper''s Figure 6B shows no BCRP inhibition and so has
+  nothing to fit). Named for the specific assay readout in the same way `herg_inh`
+  names a specific channel''s tail-current block. An in-vitro assay output: models
+  observing it carry no inter-individual variability and typically no residual error.
+  **Note the direction of the pharmacology** -- a model observing `vbl_accum` describes
+  the modelled drug as an *inhibitor* of the transporter, not a substrate of it; the
+  two roles are independent and the founding example is the case that separates them
+  (sorafenib inhibits P-gp without being transported by it, and is transported by
+  BCRP without inhibiting it). Distinct from `papp_ba` / `papp_ab`, which measure
+  the *modelled* drug''s own transport rather than its effect on a probe.'
+gloss: canonical fold increase in intracellular vinblastine accumulation
+section: Standard clinical PD-output biomarkers

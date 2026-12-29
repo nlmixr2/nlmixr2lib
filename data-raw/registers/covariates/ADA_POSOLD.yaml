@@ -1,0 +1,20 @@
+names:
+- ADA_POSOLD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is anti-drug-antibody-positive in a study that used the older
+  lower-sensitivity, lower-drug-tolerance ADA assay; 0 = otherwise.
+reference_category: 0 (ADA-negative or not in an older-assay study). Mutually exclusive
+  with `ADA_POS` and `ADA_MISSING`.
+source_aliases:
+- alias: ATAPOSOLD
+  note: '`ATAPOSOLD` -- used in `Suri_2018_brentuximab.R`.'
+  from: bullet
+example_models: Suri_2018_brentuximab.R
+notes: 'Companion to `ADA_POS` (multi-assay form); see that entry''s Notes for the
+  decomposition rationale. The "newer" vs "older" assay split is paper-specific (Suri
+  2018 newer assay: sensitivity 23.573 ng/mL, drug tolerance 25 ug/mL; older assay:
+  sensitivity 4 ng/mL, drug tolerance 3,125 ng/mL). Time-varying once positive.'
+gloss: canonical for ADA-positive in older-assay study indicator
+section: Concomitant / prior medication

@@ -1,0 +1,27 @@
+names:
+- DOSE_10MG
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject or dose record is in the 10 mg dose-level cohort, 0 = any
+  other dose level. Route-neutral; per-record or per-subject depending on the source
+  design (subject-level for fixed-arm randomizations such as Zhang 2015's dolutegravir
+  dose-ranging cohorts).
+reference_category: 0 (any non-10 mg dose level in the source study; for Zhang 2015
+  dolutegravir the reference is the pooled 25 mg / 50 mg dose levels).
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` (= 1 for the 10 mg dose, 0 for 25 / 50 mg) -- used in `Zhang_2015_dolutegravir.R`
+    (per Zhang 2015 Table 3 footnote, `F = 1.21^GEND * 1.24^DOSE`).'
+  from: bullet
+example_models:
+- Zhang_2015_dolutegravir.R
+- Gu_2025_rivaroxaban.R
+notes: Sibling of `DOSE_50MG`, `DOSE_70MG`, `DOSE_130MG`, `DOSE_260MG`, and `DOSE_400MG`;
+  member of the `DOSE_<N>MG` family of dose-level indicators. Zhang 2015 reports that
+  continuous dose was tested as a covariate on F but was not significant, and no F
+  difference was found between the 25 and 50 mg dose levels; the higher relative bioavailability
+  at the 10 mg dose is attributed to better dispersion of the lower-strength tablet
+  (Zhang 2015 Discussion).
+gloss: canonical for 10 mg dose-level indicator
+section: Formulation / assay / study

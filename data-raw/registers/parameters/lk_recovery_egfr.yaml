@@ -1,0 +1,27 @@
+names:
+- lk_recovery_egfr
+- k_recovery_egfr
+- lk_decline_egfr
+- k_decline_egfr
+type: paper-named-param
+role: 'First-order rate constants (1 / time) of an empirical eGFR trajectory after
+  kidney transplantation: `k_recovery_egfr` is how fast eGFR rises to its peak as
+  the graft recovers function, and `k_decline_egfr` how fast it then falls towards
+  the plateau `rmin_egfr`. Together: `egfr(t) = (rmin_egfr + amp_decline_egfr) * (1
+  - exp(-k_recovery_egfr * t)) + amp_decline_egfr * (exp(-k_decline_egfr * t) - 1)`,
+  with `t` the time since transplant. Log-transformed `ini()` primaries are `lk_recovery_egfr`
+  / `lk_decline_egfr`.'
+source_aliases:
+- alias: ka
+  note: '`ka`, `ke` -- Kosinski 2023 Table 1 and Table 2 (''rate of exponential growth
+    and decay'').'
+  from: bullet
+example_models: Kosinski_2023_kidneyTransplant_egfr.R
+notes: Spelled-out stems, as for `lk_recovery_te` / `lk_suppression_te`. The source's
+  `ka` / `ke` are NOT absorption and elimination rate constants -- nothing is dosed
+  -- so `lka` / `lkel` would mislead. Distinct from `lkrec` / `lthalfrec` (recovery
+  of an effect-compartment or indirect-response pool). For another endpoint, swap
+  the output suffix.
+gloss: canonical rate constants for early graft recovery and long-term decline of
+  eGFR
+section: Paper-named mechanistic parameters

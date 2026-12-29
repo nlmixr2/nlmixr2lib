@@ -1,0 +1,19 @@
+names:
+- lkul
+- lt50fat
+- lt50ogtt
+- ramax
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lkul: log-transformed upper-to-lower small-intestine calorie transfer rate constant.
+  lt50fat: log-transformed gastric-emptying half-onset time for fat-containing drinks.
+  lt50ogtt: log-transformed gastric-emptying half-onset time for an oral glucose tolerance
+    test drink.
+  ramax: maximal saturable nutrient or calorie absorption rate.
+example_models:
+- Guiastrennec_2016_gastric_emptying.R
+- Guiastrennec_2018_bile_acids.R
+gloss: canonical parameters shared by the Guiastrennec 2016 and Guiastrennec 2018
+  models
+section: Parameters shared within one model lineage

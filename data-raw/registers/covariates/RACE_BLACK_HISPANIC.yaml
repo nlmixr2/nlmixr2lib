@@ -1,0 +1,29 @@
+names:
+- RACE_BLACK_HISPANIC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject self-identifies as Black / African American or as Hispanic
+  American; 0 = White or Asian. Paper-specific composite developed by Thoueille 2023,
+  which first fitted a separate tenofovir clearance per ethnic group (rich model)
+  and then pooled the levels into this two-way split, retained because the reduced
+  grouping cost only dOFV = +2 relative to the full ethnicity model (P > 0.05).
+reference_category: 0 = White or Asian (Thoueille 2023 grouping; the paper's model-building
+  cohort contained only White 71%, Black 23%, Hispanic American 4% and Asian 2%, with
+  no "Other" level, so the indicator and its reference exactly partition the cohort).
+example_models:
+- Thoueille_2023_tenofovir_full.R
+- Thoueille_2023_tenofovir_alafenamide.R
+notes: 'Mutually exclusive with the decomposed constituents [[RACE_BLACK]] and [[RACE_HISPANIC]]
+  -- a model uses either this composite or the two separate indicators, never both,
+  because the composite carries a single pooled coefficient that the constituents
+  would double-count. Distinct from [[RACE_BLACK_OTH]] (Black or Other, reference
+  White / Native Hawaiian-Pacific Islander) and, importantly, from [[RACE_NONBLACK_NONWHITE]],
+  which places Black in the *reference* group and therefore carries the opposite sign
+  convention. Specific scope: the grouping is paper-specific and reflects the empirical
+  clustering of Thoueille 2023''s ethnicity covariate step rather than any biological
+  homogeneity across the two constituent populations; future papers that split Black
+  from Hispanic, or that add an "Other" level, should register their own composite
+  rather than overload this one.'
+gloss: canonical for composite Black / Hispanic American group
+section: Race / ethnicity

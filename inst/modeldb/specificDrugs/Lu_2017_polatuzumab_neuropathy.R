@@ -26,6 +26,12 @@ Lu_2017_polatuzumab_neuropathy <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "clss_emax",
+    "gamma_ns",
+    "lt50_mo"
+  )
+
   compartmentData <- list(
     central = list(analyte = "polatuzumab vedotin", units = "ug", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "polatuzumab vedotin", units = "ug", specimen = "plasma", verified = FALSE),

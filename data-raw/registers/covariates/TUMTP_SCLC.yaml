@@ -1,0 +1,22 @@
+names:
+- TUMTP_SCLC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = small cell lung cancer (SCLC), 0 = other tumor types.
+reference_category: 0 = all other tumor types (e.g., melanoma, NSCLC, RCC, HCC, CRC
+  in the Sanghavi 2020 cohort; reference category is melanoma).
+source_aliases:
+- alias: TUMTP
+  note: '`TUMTP` (categorical column with levels including `melanoma`, `NSCLC`, `SCLC`,
+    `CRC`, `HCC`, `RCC`) -- decompose into `TUMTP_SCLC = as.integer(TUMTP == "SCLC")`.'
+  from: bullet
+example_models:
+- Sanghavi_2020_ipilimumab.R
+- Wang_2026_serplulimab.R
+notes: Follows the `TUMTP_HODGKIN_CLASSICAL` / `TUMTP_GASTRIC` decomposition pattern.
+  SCLC is the only retained tumor-type indicator in the Sanghavi 2020 final model
+  after backward elimination; the other tumor types collapse into the reference (melanoma)
+  group.
+gloss: canonical for small-cell-lung-cancer tumor-type indicator
+section: Oncology

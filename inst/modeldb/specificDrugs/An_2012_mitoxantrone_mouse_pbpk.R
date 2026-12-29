@@ -137,12 +137,12 @@ An_2012_mitoxantrone_mouse_pbpk <- function() {
     # Intrinsic clearances (well-stirred liver / kidney). Reported in
     # mL/min in the paper; the model uses L/h, so 29.5 mL/min = 1.77 L/h
     # and 2.14 mL/min = 0.128 L/h.
-    lcl_int_h <- log(1.77);  label("Hepatic intrinsic clearance Clint_H (L/h)")              # An 2012 Results section (Clint_H = 29.5 mL/min, RSE 22%; see vignette Errata for the 29.5 vs 25.2 mL/min Results-vs-Discussion discrepancy)
-    lcl_int_r <- log(0.128); label("Renal intrinsic clearance Clint_R (L/h)")                # An 2012 Results section (Clint_R = 2.14 mL/min, RSE 54%; see vignette Errata for the 0.21 mL/min apparent-renal-clearance inconsistency)
+    lclint_hepatic <- log(1.77);  label("Hepatic intrinsic clearance Clint_H (L/h)")              # An 2012 Results section (Clint_H = 29.5 mL/min, RSE 22%; see vignette Errata for the 29.5 vs 25.2 mL/min Results-vs-Discussion discrepancy)
+    lclint_renal <- log(0.128); label("Renal intrinsic clearance Clint_R (L/h)")                # An 2012 Results section (Clint_R = 2.14 mL/min, RSE 54%; see vignette Errata for the 0.21 mL/min apparent-renal-clearance inconsistency)
 
     # Permeability-surface area product for the permeability-limited
     # remainder compartment. 1.44 mL/min = 0.0864 L/h.
-    lps_rem   <- log(0.0864); label("Permeability-surface area product, remainder PS (L/h)") # An 2012 Results section (PS = 1.44 mL/min, RSE not reported)
+    lps_remainder   <- log(0.0864); label("Permeability-surface area product, remainder PS (L/h)") # An 2012 Results section (PS = 1.44 mL/min, RSE not reported)
 
     # Residual error -- An and Morris 2012 used an ADAPT 5 maximum-
     # likelihood variance model Var(t) = (sigma1 + sigma2 * Y(t))^2,
@@ -233,9 +233,9 @@ An_2012_mitoxantrone_mouse_pbpk <- function() {
     k_dna   <- exp(lk_dna)
     k_macro <- exp(lk_macro)
 
-    cl_int_h <- exp(lcl_int_h)
-    cl_int_r <- exp(lcl_int_r)
-    ps_rem   <- exp(lps_rem)
+    clint_hepatic <- exp(lclint_hepatic)
+    clint_renal <- exp(lclint_renal)
+    ps_remainder   <- exp(lps_remainder)
 
     # ===== Concentrations (mg/L) and plasma uM conversion =====
     # State variables hold mass in mg (matching the units = "mg"
@@ -294,16 +294,16 @@ An_2012_mitoxantrone_mouse_pbpk <- function() {
     # outflow (Cp_equivalent = C_t / Kp_eff). For mg/h units the
     # elimination flux is Clint * fu * (C_t / Kp_eff).
     d/dt(liver)  <- q_liver  * (c_plasma - c_liver  / kp_liver) -
-                    cl_int_h * fu * (c_liver  / kp_liver)
+                    clint_hepatic * fu * (c_liver  / kp_liver)
     d/dt(kidney) <- q_kidney * (c_plasma - c_kidney / kp_kidney) -
-                    cl_int_r * fu * (c_kidney / kp_kidney)
+                    clint_renal * fu * (c_kidney / kp_kidney)
 
     # Permeability-limited remainder (Eqs 10-11):
     #   V_ISF * dC_ISF/dt = Q_rem * (C_p - C_ISF)
     #                      - PS * fu * (C_ISF - C_int / Kp_eff(C_p))
     #   V_int * dC_int/dt = PS * fu * (C_ISF - C_int / Kp_eff(C_p))
     # In amount form:
-    flux_perm <- ps_rem * fu * (c_isf_rem - c_int_rem / kp_rem)
+    flux_perm <- ps_remainder * fu * (c_isf_rem - c_int_rem / kp_rem)
     d/dt(is_remainder)  <- q_rem * (c_plasma - c_isf_rem) - flux_perm
     d/dt(int_remainder) <- flux_perm
 

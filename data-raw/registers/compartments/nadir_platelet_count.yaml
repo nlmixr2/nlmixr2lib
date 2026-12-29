@@ -1,0 +1,15 @@
+names:
+- nadir_platelet_count
+role: 'Per-subject scalar endpoint: the lowest absolute platelet count observed after
+  the start of treatment, in 10^3 cells/uL. Observation variable of an exposure-response
+  model of drug-induced thrombocytopenia; one value per subject, no ODE state.'
+source_aliases:
+- alias: nadir_platelets
+  note: '`nadir_platelets` (Watson 2019 supplement Stan code).'
+  from: header
+example_models: Watson_2019_fexinidazole.R
+notes: Spelled out per the `nadir_lymphocyte_count` ruling rather than built on the
+  registered `PLT` abbreviation. A longitudinal platelet state belongs in a Friberg-type
+  chain; this is the per-subject summary. Distinct from `nadir_platelet_pct_change`.
+gloss: canonical nadir absolute platelet count
+section: Standard clinical PD-output biomarkers

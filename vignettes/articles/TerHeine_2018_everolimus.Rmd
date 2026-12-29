@@ -69,7 +69,7 @@ The table below collects the trace in one place for review.
 | `lvc`     = log(175)                  | VC   = 175 L at FFM 57.2 kg    | Table 2 'Final model' VC row |
 | `lvp`     = log(577)                  | VP   = 577 L at FFM 57.2 kg    | Table 2 'Final model' VP row |
 | `lq`      = log(85.7)                 | Q    = 85.7 L/h at FFM 57.2 kg | Table 2 'Final model' Q row |
-| `lqh`     = fixed(log(90))            | QH   = 90 L/h (FIXED)          | Table 2 'Final model' QH row; Methods 'Structural model development' |
+| `lq_liver`     = fixed(log(90))            | QH   = 90 L/h (FIXED)          | Table 2 'Final model' QH row; Methods 'Structural model development' |
 | `lfu`     = fixed(log(0.27))          | fu   = 0.27 (FIXED)            | Methods 'Structural model development' Equation 4 (paper reference 35) |
 | `e_pred_dose_high_cl_int` = 0.31      | +31% on CLint for PRED_DOSE >= 20 mg/day | Table 2 'Final model' row 'Increase in CLint due high dose prednisolone' |
 | `e_ffm_flow` = fixed(0.75)            | Allometric exponent on Q, QH   | Methods 'Structural model development'; canonical Anderson and Holford 0.75 |
