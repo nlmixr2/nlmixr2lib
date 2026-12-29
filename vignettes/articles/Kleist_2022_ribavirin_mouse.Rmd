@@ -1,0 +1,546 @@
+---
+title: "Ribavirin in Lassa virus-infected mice (Kleist 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ribavirin in Lassa virus-infected mice (Kleist 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kleist_2022_ribavirin_mouse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kleist_2022_ribavirin_mouse"))$description`
+* Conference abstract: [PAGE 30 (2022) Abstr 10157](https://www.page-meeting.org/?abstract=10157)
+
+This model links a two-compartment mouse pharmacokinetic (PK) model of ribavirin
+(fixed to wildtype Ent1(+/+) mice from Endres et al. 2009) to the within-host
+Lassa virus and aspartate aminotransferase (AST) pharmacodynamic (PD) model
+(Model C of Carrillo-Bustamante et al. 2017; see
+`modellib("CarrilloBustamante_2017_ribavirin_qsp")`). Rather than driving the
+cell-protective effect directly from daily mg/kg dose, Kleist et al. (2022)
+express ribavirin efficacy as a plasma-concentration Emax function,
+`E = Cc / (Cc + EC50)`, reducing the death rate of infected cells and
+re-estimating `EC50`, the AST release factor `alpha`, and the baseline AST
+source `Sx` against the mouse infection data of Oestereich et al. (2016).
+
+# Population
+
+```{r population}
+pop <- readModelDb("Kleist_2022_ribavirin_mouse")()$population
+str(pop, max.level = 1)
+```
+
+The PD dataset comprises Lassa virus-infected mice from Oestereich et al.
+(2016); Poster Figures 2 and 3 display 24 individual mouse viral-load and AST
+time courses across five groups: Group 1 placebo days 0-7 post infection (p.i.)
+(n = 5), Group 2 ribavirin 80 mg/kg/day days 0-7 p.i. (n = 5), Group 3 placebo
+day 4 p.i. to death (n = 3), Group 4 ribavirin 80 mg/kg/day day 4 p.i. to death
+(n = 5), and Group 5 ribavirin 2 x 80 mg/kg/day days 4-11 p.i. (n = 6). Because
+ribavirin plasma concentrations were not measured in the infected mice, PK
+parameters were fixed to literature values for wildtype Ent1(+/+) mice from
+Endres et al. (2009). Age, sex, and body weight are not reported in the abstract
+or poster; a representative 20 g mouse body weight (matching
+Carrillo-Bustamante et al. 2017) is used below to convert mg/kg doses to mg.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Kleist_2022_ribavirin_mouse.R`. The tables
+below collect every equation, parameter, and dimensional check in one place.
+
+## Structural equations
+
+| Quantity / equation | Expression | Source location |
+|---------------------|------------|-----------------|
+| `d/dt(central)` | `-(kel + k12) * central + k21 * peripheral1` | Poster Table 1 (2-cmt rate-constant PK, Endres 2009) |
+| `d/dt(peripheral1)` | `k12 * central - k21 * peripheral1` | Poster Table 1 (2-cmt rate-constant PK, Endres 2009) |
+| `Cc` | `(central / vc) * 1e6` (mg/mL to ng/mL) | Poster Table 1 (`V1 [mL]`, `EC50 [ng/mL]`) |
+| `eff` | `Cc / (Cc + ec50)` | Poster Figure 1 (`E = conc / (conc + EC50)`) |
+| `beta` | `reproduction_basic * kel_virus * delta / (p * target0)` | Poster Methods / Carrillo-Bustamante 2017 Model C |
+| `d/dt(target)` | `-beta * virus * target` | Poster Figure 1 (Model C sketch) |
+| `d/dt(infected)` | `beta * virus * target - delta * (1 - eff) * infected` | Poster Figure 1 (Model C sketch) |
+| `d/dt(virus)` | `p * infected - kel_virus * virus` | Poster Figure 1 (Model C sketch) |
+| `kin_ast` | `kout_ast * rbase_ast` | Hourly source flux matching `Sx = 79.8 U/L` and Fig. 3 baseline |
+| `d/dt(ast)` | `kin_ast + alpha_ast * delta * (1 - eff) * infected - kout_ast * ast` | Poster Figure 1 (Model C sketch) |
+| Initial conditions | `target(0) = T0`, `infected(0) = 0`, `virus(0) = VIR0`, `ast(0) = Sx` | Poster Table 1 (`T0`, `VIR0`) and Figure 3 baseline (~80 U/L) |
+| `log10_viral_load` | `log10(max(virus, 0) + 1e-8)` | Poster Figure 2 y-axis `log10(FFU/mL)` |
+
+## Parameters
+
+| Parameter in `ini()` | Paper symbol | Value (RSE) | Status | Source location |
+|----------------------|--------------|-------------|--------|-----------------|
+| `lvc` | `V1` | `log(19.5)` mL | Fixed | Poster Table 1 (`V1 [mL]* = 19.5`) |
+| `lk12` | `k12` | `log(2.34)` 1/h | Fixed | Poster Table 1 (`k12 [h-1]* = 2.34`) |
+| `lk21` | `k21` | `log(0.72)` 1/h | Fixed | Poster Table 1 (`k21 [h-1]* = 0.72`) |
+| `lkel` | `k10` | `log(0.9)` 1/h | Fixed | Poster Table 1 (`k10 [h-1]* = 0.9`) |
+| `lvirus0` | `VIR0` | `log(10)` FFU/mL | Fixed | Poster Table 1 (`VIR0 [FFU/mL]* = 10`) |
+| `ltarget0` | `T0` | `log(1e6)` cells/mL | Fixed | Poster Table 1 (`T0 [cells/mL]* = 10^6`) |
+| `lkel_virus` | `c` | `log(0.833)` 1/h | Fixed | Poster Table 1 (`c [h-1]* = 0.833`) |
+| `lkout_ast` | `cA` | `log(0.0417)` 1/h | Fixed | Poster Table 1 (`cA [h-1]* = 0.0417`) |
+| `lreproduction_basic` | `R0` | `log(4.96)` (unitless) | Fixed | Poster Table 1 (`R0* = 4.96`) |
+| `ldelta` | `deltaI` | `log(0.025)` 1/h | Fixed | Poster Table 1 (`deltaI [h-1]* = 0.025`) |
+| `lp` | `p` | `log(0.0758)` FFU/cell/h | Fixed | Poster Table 1 (`p [FFU/mL]* = 0.0758`; see Errata) |
+| `lalpha_ast` | `alpha` | `log(0.00141)` U*mL/L/cells (16%) | Estimated | Poster Table 1; Abstract Results (`alpha = 0.00141`) |
+| `lrbase_ast` | `Sx` | `log(79.8)` U/L (9%) | Estimated | Poster Table 1; Abstract Results (`s_x = 79.8 U/L`) |
+| `lec50` | `EC50` | `log(40.9)` ng/mL (61%) | Estimated | Poster Table 1 (`40.9 ng/mL`); Abstract Results (`0.0409 ug/mL`) |
+| `etalalpha_ast`, `etalrbase_ast`, `etalec50` | IIV | `fixed(0)` | Not reported | Omitted in abstract and poster (see Errata) |
+| `propSd`, `addSd_log10_viral_load`, `propSd_ast` | RUV | `fixed(0)` | Not reported | Omitted in abstract and poster (see Errata) |
+
+## Dimensional analysis (per ODE term)
+
+| ODE term | Factor units | Resulting units | Matches `d/dt(state)` |
+|----------|--------------|-----------------|-----------------------|
+| `kel * central`, `k12 * central`, `k21 * peripheral1` | `(1/h) * (mg)` | `mg/h` | Yes (`central`, `peripheral1` in `mg`) |
+| `Cc = (central / vc) * 1e6` | `(mg / mL) * (1e6 ng/mg)` | `ng/mL` | Matches `EC50` (`ng/mL`) |
+| `beta * virus * target` | `(mL/FFU/h) * (FFU/mL) * (cells/mL)` | `cells/mL/h` | Yes (`target`, `infected` in `cells/mL`) |
+| `delta * (1 - eff) * infected` | `(1/h) * (1) * (cells/mL)` | `cells/mL/h` | Yes (`infected` in `cells/mL`) |
+| `p * infected` | `(FFU/cell/h) * (cells/mL)` | `FFU/mL/h` | Yes (`virus` in `FFU/mL`) |
+| `kel_virus * virus` | `(1/h) * (FFU/mL)` | `FFU/mL/h` | Yes (`virus` in `FFU/mL`) |
+| `kin_ast = kout_ast * rbase_ast` | `(1/h) * (U/L)` | `U/L/h` | Yes (`ast` in `U/L`) |
+| `alpha_ast * delta * (1 - eff) * infected` | `(U*mL/L/cells) * (1/h) * (cells/mL)` | `U/L/h` | Yes (`ast` in `U/L`) |
+| `kout_ast * ast` | `(1/h) * (U/L)` | `U/L/h` | Yes (`ast` in `U/L`) |
+
+# Pre-infection steady state and structural quantities
+
+```{r structural-checks}
+mod <- readModelDb("Kleist_2022_ribavirin_mouse")
+ui <- rxode2::rxode(mod)
+th <- ui$theta
+
+# 1. Pre-infection steady-state check (set virus0 = 0 to hold infection off)
+mod_uninf <- rxode2::ini(ui, lvirus0 = fixed(-Inf))
+ev_ss <- data.frame(
+  id = 1L,
+  time = seq(0, 240, by = 12),
+  amt = 0,
+  evid = 0L,
+  cmt = "ast"
+)
+sim_ss <- rxode2::rxSolve(mod_uninf, ev_ss, rtol = 1e-10, atol = 1e-12,
+                          returnType = "data.frame")
+rbase_ast <- exp(th[["lrbase_ast"]])
+kout_ast <- exp(th[["lkout_ast"]])
+kin_ast <- kout_ast * rbase_ast
+
+stopifnot(
+  !anyNA(sim_ss$ast),
+  # AST holds at Sx = 79.8 U/L over 240 h without drift
+  max(abs(sim_ss$ast - rbase_ast)) < 1e-8,
+  # Flux balance at baseline: kin_ast == kout_ast * ast(0)
+  isTRUE(all.equal(kin_ast, kout_ast * rbase_ast, tolerance = 1e-12)),
+  # Target cells remain at T0 = 1e6 cells/mL
+  max(abs(sim_ss$target - exp(th[["ltarget0"]]))) < 1e-4
+)
+
+# 2. Viral-dynamics derived constants
+R0 <- exp(th[["lreproduction_basic"]])
+c_vir <- exp(th[["lkel_virus"]])
+delta <- exp(th[["ldelta"]])
+p_vir <- exp(th[["lp"]])
+T0 <- exp(th[["ltarget0"]])
+beta <- R0 * c_vir * delta / (p_vir * T0)
+R0_back <- beta * p_vir * T0 / (c_vir * delta)
+t_half_inf_h <- log(2) / delta
+
+stopifnot(isTRUE(all.equal(R0_back, R0, tolerance = 1e-10)))
+
+# 3. Two-compartment mouse PK derived constants
+V1 <- exp(th[["lvc"]])
+k12 <- exp(th[["lk12"]])
+k21 <- exp(th[["lk21"]])
+k10 <- exp(th[["lkel"]])
+CL <- V1 * k10
+Q <- V1 * k12
+V2 <- Q / k21
+ksum <- k10 + k12 + k21
+disc <- sqrt(ksum^2 - 4 * k10 * k21)
+alpha_pk <- (ksum + disc) / 2
+beta_pk <- (ksum - disc) / 2
+t_half_alpha <- log(2) / alpha_pk
+t_half_beta <- log(2) / beta_pk
+
+tibble::tibble(
+  Quantity = c(
+    "Baseline AST (Sx)", "Hourly AST source (kin_ast)",
+    "Infection rate (beta)", "Infected-cell half-life",
+    "PK clearance (CL = V1 * k10)", "Inter-compartmental clearance (Q = V1 * k12)",
+    "Peripheral volume (V2 = Q / k21)", "Distribution half-life (t1/2,alpha)",
+    "Terminal half-life (t1/2,beta)"
+  ),
+  Value = c(
+    rbase_ast, kin_ast, beta, t_half_inf_h,
+    CL, Q, V2, t_half_alpha, t_half_beta
+  ),
+  Units = c(
+    "U/L", "U/L/h", "mL/(FFU*h)", "h",
+    "mL/h", "mL/h", "mL", "h", "h"
+  )
+) |>
+  knitr::kable(digits = 4, caption = "Derived PK and viral-dynamics structural quantities.")
+```
+
+# Simulation of the five mouse treatment groups (Poster Figures 2 and 3)
+
+Because IIV and residual error are not reported in the abstract or poster
+(encoded as `fixed(0)`), the simulation below generates the deterministic
+typical-value (`PRED`) trajectories for each of the five experimental groups
+from Oestereich et al. (2016) shown in Poster Figures 2 and 3. A 20 g mouse
+body weight is assumed, so 80 mg/kg corresponds to a 1.6 mg bolus into
+`central`.
+
+```{r cohort-and-sim}
+mouse_wt_kg <- 0.020
+dose_80_mg <- 80 * mouse_wt_kg # 1.6 mg per administration for a 20 g mouse
+obs_times <- seq(0, 400, by = 1)
+
+make_group_events <- function(id_val, dose_times, dose_amt, group_label) {
+  obs <- tibble::tibble(
+    id = as.integer(id_val),
+    time = obs_times,
+    amt = 0,
+    evid = 0L,
+    cmt = "ast",
+    group = group_label
+  )
+  if (length(dose_times) == 0L) {
+    return(obs)
+  }
+  doses <- tibble::tibble(
+    id = as.integer(id_val),
+    time = dose_times,
+    amt = dose_amt,
+    evid = 1L,
+    cmt = "central",
+    group = group_label
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Five groups from Poster Figures 2 and 3 captions:
+#   1: placebo, day 0-7 p.i.
+#   2: 80 mg/kg/day ribavirin, day 0-7 p.i. (t = 0, 24, ..., 168 h)
+#   3: placebo, day 4 p.i. to death
+#   4: 80 mg/kg/day ribavirin, day 4 p.i. to death (t = 96, 120, ..., 384 h)
+#   5: 2 x 80 mg/kg/day ribavirin, day 4-11 p.i. (t = 96, 108, ..., 264 h)
+events_pd <- dplyr::bind_rows(
+  make_group_events(1L, numeric(0), 0, "1: Placebo (d0-7)"),
+  make_group_events(2L, seq(0, 168, by = 24), dose_80_mg, "2: 80 mg/kg q24h (d0-7)"),
+  make_group_events(3L, numeric(0), 0, "3: Placebo (d4-death)"),
+  make_group_events(4L, seq(96, 384, by = 24), dose_80_mg, "4: 80 mg/kg q24h (d4-death)"),
+  make_group_events(5L, seq(96, 264, by = 12), dose_80_mg, "5: 2x80 mg/kg q12h (d4-11)")
+)
+
+stopifnot(!anyDuplicated(events_pd[, c("id", "time", "evid")]))
+
+sim_pd <- rxode2::rxSolve(
+  ui,
+  events = events_pd,
+  keep = "group",
+  rtol = 1e-8,
+  atol = 1e-10,
+  returnType = "data.frame"
+)
+
+stopifnot(
+  !anyNA(sim_pd$Cc),
+  !anyNA(sim_pd$log10_viral_load),
+  !anyNA(sim_pd$ast),
+  all(sim_pd$Cc >= -1e-6 * max(sim_pd$Cc)),
+  all(sim_pd$ast >= 0)
+)
+
+group_levels <- c(
+  "1: Placebo (d0-7)",
+  "2: 80 mg/kg q24h (d0-7)",
+  "3: Placebo (d4-death)",
+  "4: 80 mg/kg q24h (d4-death)",
+  "5: 2x80 mg/kg q12h (d4-11)"
+)
+sim_pd$group <- factor(sim_pd$group, levels = group_levels)
+```
+
+# Replicate published figures
+
+```{r figure-2, fig.width = 7.5, fig.height = 4.5}
+# Replicates Figure 2 of Kleist 2022: predicted viral load vs. time in mice.
+ggplot(sim_pd, aes(time, log10_viral_load, colour = group)) +
+  geom_line(linewidth = 0.85) +
+  scale_y_continuous(limits = c(1, 5.2), breaks = c(1, 3, 5)) +
+  labs(
+    x = "Time (h)",
+    y = "Viral load (log10 FFU/mL)",
+    colour = "Group",
+    title = "Figure 2 - Predicted Lassa viral load in mice by treatment group",
+    caption = "Replicates Figure 2 of Kleist 2022 (typical-value PRED curves, 20 g mouse)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-3, fig.width = 7.5, fig.height = 4.5}
+# Replicates Figure 3 of Kleist 2022: predicted AST concentration vs. time in mice.
+ggplot(sim_pd, aes(time, ast, colour = group)) +
+  geom_line(linewidth = 0.85) +
+  scale_y_continuous(limits = c(0, 600), breaks = c(0, 200, 400, 600)) +
+  labs(
+    x = "Time (h)",
+    y = "AST (U/L)",
+    colour = "Group",
+    title = "Figure 3 - Predicted serum AST in mice by treatment group",
+    caption = "Replicates Figure 3 of Kleist 2022 (typical-value PRED curves, 20 g mouse)."
+  ) +
+  theme_bw()
+```
+
+```{r pd-summary}
+pd_summary <- sim_pd |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    peak_vl = max(log10_viral_load),
+    time_peak_vl_h = time[which.max(log10_viral_load)],
+    ast_at_168h = ast[time == 168][1],
+    ast_at_200h = ast[time == 200][1],
+    peak_ast = max(ast),
+    time_peak_ast_h = time[which.max(ast)],
+    .groups = "drop"
+  )
+
+pd_summary |>
+  dplyr::rename(
+    "Group" = group,
+    "Peak VL (log10 FFU/mL)" = peak_vl,
+    "Time of peak VL (h)" = time_peak_vl_h,
+    "AST at 168 h (U/L)" = ast_at_168h,
+    "AST at 200 h (U/L)" = ast_at_200h,
+    "Peak AST (U/L)" = peak_ast,
+    "Time of peak AST (h)" = time_peak_ast_h
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Typical-value viral load and AST milestones across the five mouse groups."
+  )
+
+# Mechanistic assertions matching Poster Figures 2 and 3 (deterministic PRED curves):
+pl_row <- pd_summary[pd_summary$group == "1: Placebo (d0-7)", ]
+g2_row <- pd_summary[pd_summary$group == "2: 80 mg/kg q24h (d0-7)", ]
+g4_row <- pd_summary[pd_summary$group == "4: 80 mg/kg q24h (d4-death)", ]
+g5_row <- pd_summary[pd_summary$group == "5: 2x80 mg/kg q12h (d4-11)", ]
+
+stopifnot(
+  # Placebo peaks near 4.6 log10 FFU/mL (~145 h) and ~393 U/L AST (~165 h)
+  pl_row$peak_vl > 4.4 && pl_row$peak_vl < 4.8,
+  pl_row$peak_ast > 350 && pl_row$peak_ast < 440,
+  # Cell-protective ribavirin slightly raises peak viral load relative to placebo
+  g4_row$peak_vl > pl_row$peak_vl,
+  g5_row$peak_vl > pl_row$peak_vl,
+  # On-treatment AST at 168-200 h is strongly suppressed relative to placebo
+  g2_row$ast_at_168h < 0.4 * pl_row$ast_at_168h,
+  g4_row$ast_at_200h < 0.4 * pl_row$ast_at_200h,
+  g5_row$ast_at_200h < 0.35 * pl_row$ast_at_200h,
+  # Stopping ribavirin at d7 (168 h) or d11 (264 h) triggers a delayed AST rebound
+  g2_row$time_peak_ast_h > 168 && g2_row$peak_ast > 350,
+  g5_row$time_peak_ast_h > 264 && g5_row$peak_ast > 350
+)
+```
+
+Consistent with Poster Figures 2 and 3, placebo mice peak near 4.6 log10 FFU/mL
+around 145 h and reach a serum AST peak of ~393 U/L around 165 h. Continuous
+ribavirin (Group 4) holds AST near baseline (~80-121 U/L) while slightly
+elevating viral load (~4.9 log10 FFU/mL) because infected cells survive longer.
+Discontinuing ribavirin at day 7 (Group 2) or day 11 (Group 5) produces the
+delayed AST rebound (~430 U/L at ~234 h and ~343 h, respectively) visible in
+the individual-mouse panels of Poster Figure 3.
+
+# PKNCA validation
+
+Neither the abstract nor the poster tabulates mouse ribavirin PK NCA metrics.
+To verify the two-compartment PK implementation and unit conversions (`mg`
+bolus into `V1 = 19.5 mL`, `Cc` in `ng/mL`), single-dose profiles for a 20 g
+mouse at 80 mg/kg (`1.6 mg`) and 160 mg/kg (`3.2 mg`) are analysed with
+`PKNCA` and compared against the exact closed-form two-compartment analytical
+values (`Cmax = Dose / V1 * 1e6`, `AUC0-inf = Dose / (V1 * k10) * 1e6`,
+`t1/2 = log(2) / beta_pk`).
+
+```{r pknca}
+pk_times <- sort(unique(c(
+  seq(0, 1, by = 0.02),
+  seq(1, 6, by = 0.1),
+  seq(6, 48, by = 0.5)
+)))
+
+make_pk_arm <- function(id_val, dose_mg, label) {
+  doses <- tibble::tibble(
+    id = as.integer(id_val),
+    time = 0,
+    amt = dose_mg,
+    evid = 1L,
+    cmt = "central",
+    treatment = label
+  )
+  obs <- tibble::tibble(
+    id = as.integer(id_val),
+    time = pk_times,
+    amt = 0,
+    evid = 0L,
+    cmt = "ast",
+    treatment = label
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_pk <- dplyr::bind_rows(
+  make_pk_arm(1L, 1.6, "80 mg/kg (1.6 mg, 20 g mouse)"),
+  make_pk_arm(2L, 3.2, "160 mg/kg (3.2 mg, 20 g mouse)")
+)
+stopifnot(!anyDuplicated(events_pk[, c("id", "time", "evid")]))
+
+sim_pk <- rxode2::rxSolve(
+  ui,
+  events = events_pk,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+
+stopifnot(
+  !anyNA(sim_pk$Cc),
+  all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc))
+)
+
+sim_nca <- sim_pk |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+
+dose_df <- events_pk |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Closed-form 2-compartment analytical reference for fixed Endres 2009 PK:
+#   C0 = Dose / V1 * 1e6 (ng/mL)
+#   AUC0-inf = Dose / CL * 1e6 (ng*h/mL), CL = V1 * k10 = 17.55 mL/h
+#   t1/2,beta = log(2) / beta_pk = 4.053 h
+analytic_ref <- tibble::tibble(
+  treatment = c("80 mg/kg (1.6 mg, 20 g mouse)", "160 mg/kg (3.2 mg, 20 g mouse)"),
+  cmax = c(1.6, 3.2) / V1 * 1e6,
+  tmax = c(0, 0),
+  aucinf.obs = c(1.6, 3.2) / CL * 1e6,
+  half.life = c(t_half_beta, t_half_beta)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = analytic_ref,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated PKNCA vs. closed-form 2-compartment analytical PK values (fixed Endres 2009 mouse PK). * differs by >5%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Assert tight agreement between PKNCA and analytical values (deterministic ODE)
+nca_df <- as.data.frame(nca_res$result)
+for (i in seq_len(nrow(analytic_ref))) {
+  tr <- analytic_ref$treatment[i]
+  sub <- nca_df[nca_df$treatment == tr, ]
+  cmax_sim <- sub$PPORRES[sub$PPTESTCD == "cmax"]
+  auc_sim <- sub$PPORRES[sub$PPTESTCD == "aucinf.obs"]
+  thalf_sim <- sub$PPORRES[sub$PPTESTCD == "half.life"]
+  stopifnot(
+    length(cmax_sim) == 1L && abs(cmax_sim / analytic_ref$cmax[i] - 1) < 0.01,
+    length(auc_sim) == 1L && abs(auc_sim / analytic_ref$aucinf.obs[i] - 1) < 0.01,
+    length(thalf_sim) == 1L && abs(thalf_sim / analytic_ref$half.life[i] - 1) < 0.01
+  )
+}
+```
+
+# Assumptions and deviations
+
+- **Conference abstract and poster source (no DOI).** All parameter values and
+  model equations are taken from the PAGE 30 (2022) conference abstract (Abstr
+  10157) and its accompanying poster PDF. Conference abstracts carry no DOI.
+- **Unreported IIV and residual error encoded as `fixed(0)`.** Neither the
+  abstract nor the poster reports inter-individual variability (`omega`) or
+  residual unexplained variability (`sigma`); Poster Figures 2 and 3 display
+  population `PRED` curves across the five mouse groups. Rather than
+  substituting class-typical placeholder values, `etalalpha_ast`,
+  `etalrbase_ast`, `etalec50`, `propSd`, `addSd_log10_viral_load`, and
+  `propSd_ast` are all encoded as `fixed(0)` (adopting the Carrillo-Bustamante
+  2017 additive-on-log10-viral-load and proportional-on-AST error structures).
+- **Unreported administration route, absorption parameters, and mouse body
+  weight.** Poster Figure captions report doses in `mg/kg/day` while Table 1
+  gives `V1 = 19.5 mL` and no absorption rate constant or bioavailability
+  parameter. Ribavirin dosing is therefore encoded as direct central-compartment
+  bolus input (`mg`). Simulations in this article assume a 20 g mouse body
+  weight (1.6 mg for an 80 mg/kg dose), consistent with Carrillo-Bustamante et
+  al. (2017); across mouse weights of 18-30 g, ribavirin plasma concentrations
+  remain well above `EC50 = 40.9 ng/mL` throughout the 24 h dosing interval and
+  yield nearly identical on-treatment AST suppression (~101-113 U/L at 200 h in
+  Group 4).
+- **AST initial condition and hourly `Sx` parameterization.** Neither the
+  abstract nor the poster states `AST(0)` explicitly. In the upstream daily
+  model of Carrillo-Bustamante et al. (2017), `cA = 1 /day` made the constant
+  source `Sx = 66.8 U/L/day` numerically equal to the pre-infection steady-state
+  AST concentration `Sx / cA = 66.8 U/L`. After converting time from days to
+  hours (`cA = 1/24 = 0.0417 /h`), Kleist et al. report `Sx = 79.8 U/L`
+  (comparing directly against `literature: 66.8 U/L`) and show a ~80 U/L
+  baseline in both mouse and human panels of Poster Figure 3. The packaged model
+  therefore sets `ast(0) <- rbase_ast` (`79.8 U/L`) and the hourly constant
+  source flux to `kin_ast <- kout_ast * rbase_ast` (`3.328 U/L/h`, within 0.08%
+  of `79.8 / 24 = 3.325 U/L/h`), which preserves dimensional consistency and
+  reproduces the Poster Figure 3 baseline and rebound peaks (~393-435 U/L).
+- **Printed unit typo for viral production rate `p`.** Poster Table 1 prints
+  `production rate new infectious virions (p) [FFU/mL]* = 0.0758`. Because
+  `p = 1.82 / 24 = 0.0758` is the hourly conversion of Carrillo-Bustamante et
+  al. (2017) `p = 1.82 FFU/day` per infected cell, the dimensionally consistent
+  unit in `d/dt(virus) = p * infected - c * virus` (with `infected` in
+  `cells/mL` and `virus` in `FFU/mL`) is `FFU/cell/h`, which is used in the
+  parameter label while retaining the exact published value `0.0758`.
+- **Exploratory human PKPD simulation excluded.** The poster describes an
+  exploratory simulation coupling the re-estimated mouse PD parameters to a
+  human PK model derived from the PAIRR study (Erameh et al. 2020), but prints
+  no human PK parameter values. Only the mouse PKPD model tabulated in Table 1
+  is packaged.

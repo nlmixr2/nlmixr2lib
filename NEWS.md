@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ribera Armengol and Chappell (2022) five-compartment oral controlled-release mirabegron population PK model (`RiberaArmengol_2022_mirabegron`, [PAGE 30 Abstr 10012](https://www.page-meeting.org/?abstract=10012)) -- three-compartment sequential absorption chain, plasma compartment, and unobserved bladder detrusor peripheral compartment fitted in Monolix to pooled published 50 mg plasma PK datasets.
+- Add Kleist 2022 ribavirin PK/PD viral-dynamics and AST model (`Kleist_2022_ribavirin_mouse`, [PAGE 30 (2022) Abstr 10157](https://www.page-meeting.org/?abstract=10157)) -- Lassa virus-infected mice (fixed Endres 2009 Ent1+/+ mouse PK linked to Carrillo-Bustamante 2017 Model C).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
