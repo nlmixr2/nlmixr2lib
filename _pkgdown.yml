@@ -6288,6 +6288,8 @@ navbar:
         href: articles/Ma_2022_fluorouracil_qsp.html
       - text: "Fluorouracil human (Gall 2023)"
         href: articles/Gall_2023_intestinal_epithelium_toxicity.html
+      - text: "Fluorouracil itraconazole (Correia 2021)"
+        href: articles/Correia_2021_anticancer_itraconazole_combinations.html
       - text: "Fluorouracil ls174t resistant mouse qsp (Ma 2022)"
         href: articles/Ma_2022_fluorouracil_qsp.html
       - text: "Fluorouracil ls174t sensitive mouse qsp (Ma 2022)"
@@ -6642,6 +6644,8 @@ navbar:
         href: articles/Jiang_2008_gemcitabine.html
       - text: "Gemcitabine (MartinLiberal 2014)"
         href: articles/MartinLiberal_2014_gemcitabine.html
+      - text: "Gemcitabine itraconazole (Correia 2021)"
+        href: articles/Correia_2021_anticancer_itraconazole_combinations.html
       - text: "Gemifloxacin (Landersdorfer 2009)"
         href: articles/Landersdorfer_2009_gemifloxacin.html
       - text: "GenericMab allometricAll mbma (vandenBerg 2025)"
@@ -17781,6 +17785,7 @@ articles:
   - articles/Cooper_2015_sertraline
   - articles/Cooper_2018_droperidol
   - articles/Cordes_2016_isoniazid
+  - articles/Correia_2021_anticancer_itraconazole_combinations
   - articles/Cortes_2025_bi1607
   - articles/Cortez_2015_nevirapine
   - articles/Cosson_2018_basimglurant_exposure_dizziness

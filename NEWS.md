@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Correia 2021 gemcitabine + itraconazole and 5-fluorouracil + itraconazole cell-growth-inhibition PK/PD models ([doi:10.3390/molecules26144257](https://doi.org/10.3390/molecules26144257)) -- human plasma PK coupled to an in-vitro A549 lung-carcinoma PD readout.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
