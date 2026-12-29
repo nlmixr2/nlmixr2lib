@@ -1,0 +1,28 @@
+names:
+- DIS_FRAIL
+type: binary
+scope: general
+units: (binary)
+description: Binary clinical frailty status indicator (1 = frail, 0 = non-frail,
+  combining robust and prefrail subjects). Time-fixed per subject at assessment.
+  Used in population PK models of older or medically complex adults to capture
+  frailty-associated alterations in drug disposition. Record the assessment
+  instrument(s) and cutoffs (e.g., FRAIL scale, Fried frailty phenotype, Clinical
+  Frailty Scale) in per-model `covariateData[[DIS_FRAIL]]$notes`.
+reference_category: 0 (non-frail).
+source_aliases:
+- alias: FRAIL
+  note: '`FRAIL` -- the binary indicator in Ye 2026 (Eq. 1 and Table 2), where
+    1 = frail (recorded `frail_level` code 2) and 0 = non-frail (codes 0-1, robust
+    or prefrail), assessed with the FRAIL scale and Fried frailty phenotype; same
+    orientation, no transformation.'
+  from: bullet
+example_models: Ye_2026_rosuvastatin.R
+notes: 'Named with the `DIS_` clinical-state prefix (alongside `DIS_CRITILL`,
+  `DIS_OBESE`, `DIS_DIAB`) to distinguish binary frailty status from continuous
+  frailty scores or screens (such as `SCORE_ISAR`, which is a frailty screening
+  score rather than a frailty phenotype classification). In Ye 2026, frail
+  participants had a multiplicative CL/F factor of 0.472 (52.8% lower typical
+  CL/F at the same coproporphyrin I concentration).'
+gloss: canonical for binary clinical frailty status indicator
+section: Disease state (cross-population indicators)

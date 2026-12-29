@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Ye 2026 rosuvastatin ([doi:10.2147/DDDT.S654474](https://doi.org/10.2147/DDDT.S654474)) -- hospitalized older adults (aged >= 60 years) with serum coproporphyrin I and frailty covariates on CL/F (registers `COPROPORPHYRIN_I` and `DIS_FRAIL`).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
