@@ -38,6 +38,8 @@
 
 - Add Schmulenson 2023 fluorouracil population PK and skeletal-muscle-index toxicity models ([doi:10.1002/cam4.5118](https://doi.org/10.1002/cam4.5118)) -- adult cancer outpatients on 24-h infusional 5-FU.
 
+- Add Baalbaki 2023 imatinib ([doi:10.1016/j.ejps.2023.106418](https://doi.org/10.1016/j.ejps.2023.106418)) -- adults hospitalised with COVID-19 pooled with CML/GIST patients (AAG-binding popPK plus crude Cox models for liberation from oxygen).
+
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
 - Add Hethey 2021 aluminium ([doi:10.1007/s00204-021-03107-y](https://doi.org/10.1007/s00204-021-03107-y)) -- whole-body PBTK in rats and human adults.
