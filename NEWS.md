@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Lammers 2018 midazolam, 1-OH-midazolam and 1-OH-midazolam-O-glucuronide ([doi:10.1007/s13318-018-0487-5](https://doi.org/10.1007/s13318-018-0487-5)) -- healthy adult male volunteers undergoing overnight fasting, 36-h fasting and a 3-day hypercaloric high-fat diet (registers `FASTED_36H` and `FED_HIGHFAT_3D`).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

@@ -9738,6 +9738,8 @@ navbar:
         href: articles/Kong_2025_microdose_cocktail_esrd.html
       - text: "Midazolam (Kvitne 2023)"
         href: articles/Kvitne_2023_midazolam.html
+      - text: "Midazolam (Lammers 2018)"
+        href: articles/Lammers_2018_midazolam.html
       - text: "Midazolam (Li 2026)"
         href: articles/Li_2026_microdose_cocktail_t2d.html
       - text: "Midazolam (McCann 2025)"
@@ -19320,6 +19322,7 @@ articles:
   - articles/Lalovic_2020_lemborexant
   - articles/Lam_2025_ondansetron
   - articles/Lamirande_2026_ranibizumab_rabbit
+  - articles/Lammers_2018_midazolam
   - articles/Lamoth_2009_imipenem
   - articles/LamsfusCalle_2024_malaria_hrp2
   - articles/Landersdorfer_2007_flucloxacillin
