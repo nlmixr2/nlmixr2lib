@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Wu 2026 etoposide ([PAGE 34 (2026) Abstr 12148](https://www.page-meeting.org/?abstract=12148)) -- pediatric oncology patients including neonates and infants.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
