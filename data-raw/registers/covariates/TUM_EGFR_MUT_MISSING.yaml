@@ -12,7 +12,10 @@ description: Binary indicator for a subject whose tumour EGFR mutational status 
 reference_category: 0 (EGFR status known). When `TUM_EGFR_MUT_MISSING == 1`, set `TUM_EGFR_MUT
   = 0` and gate the mutant term inside `model` so the unknown subject receives only
   its own coefficient.
-example_models: Chatterjee_2016_pembrolizumab.R
+example_models:
+- Chatterjee_2016_pembrolizumab.R
+- Bei_2020_nivolumab_orr_nsclc_nonsquam.R
+- Bei_2020_nivolumab_os_nsclc_nonsquam.R
 notes: Follows the missing-data-indicator pattern established by `ADA_MISSING`, `CYP2C9_MISSING`
   and `HEPIMP_MOD_OR_MISSING`; sibling of `PDL1_TUM_MISSING`. Use only when the source
   paper explicitly fits a separate coefficient for the EGFR-unknown subgroup. As with
