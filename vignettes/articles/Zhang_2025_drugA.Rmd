@@ -105,7 +105,7 @@ is noted.
 | `limax` | 1 (fixed) | Table S1 `Imax`; Data S4 PD `$THETA(3)` "1 FIX" |
 | `lic50` | 2.86 ug/mL | Table S1 `IC50`; Data S4 PD `$THETA(4)` |
 | `lpmax` | 0.439 | Table S1 `PBOmax`; Data S4 PD `$THETA(5)` |
-| `lkpl` | 0.0372 /day | Table S1 `KPBO`; Data S4 PD `$THETA(6)` |
+| `lkplacebo` | 0.0372 /day | Table S1 `KPBO`; Data S4 PD `$THETA(6)` |
 | `lke0` | 0.0469 /day | Table S1 `Keo`; Data S4 PD `$THETA(7)` (`K50`) |
 | `e_region_china_ic50` | 2.6 (fixed) | Data S4 PD `$THETA(8)` `COV_CN`, set to `COV_CN_VALUE_PD <- 2.6`; Table 1 and Figure 1 caption |
 | IIV (6 etas) | see below | Data S4 `$OMEGA`; each variance square-roots to the %CV in Table S1 |

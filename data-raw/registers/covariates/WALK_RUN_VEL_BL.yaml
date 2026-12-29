@@ -1,0 +1,26 @@
+names:
+- WALK_RUN_VEL_BL
+type: continuous
+scope: specific
+units: m/s
+description: The subject's own 10-metre walk/run timed-function-test result at the
+  baseline visit, converted from the time taken to a velocity (10 m divided by the
+  seconds taken), supplied as a time-fixed covariate column to a model whose output
+  is the same velocity (`walk_run_vel`). A member of the `<MEASURE>_BL` family named
+  after the output uppercased.
+source_aliases:
+- alias: BSTMW
+  note: '`BSTMW`, `BSTMWYOUNG`, `BSTMWOLD` -- Park 2026 Supplement S2 Monolix columns
+    (split by baseline-age group; derive the group from `AGE_BASE`).'
+  from: bullet
+example_models:
+- Park_2026_DMD_TMW_FFSOL.R
+- Park_2026_DMD_TMW_FFVL.R
+notes: 'Reference: entered as a power term `(WALK_RUN_VEL_BL / ref)^beta`. Reference
+  values observed: 1.818 m/s (Park 2026, boys younger than 7 years at baseline) and
+  1.724 m/s (older boys). A velocity, not the raw time: a source reporting seconds
+  must be converted (10 / seconds). Missing values from boys who can no longer perform
+  the test are censored, not zero. Distinct from `WALK_DIST_BL` (6-minute walk distance).'
+gloss: canonical for the subject's own baseline 10-m walk/run velocity supplied as
+  a covariate to a model whose output is that velocity
+section: Disease severity scores

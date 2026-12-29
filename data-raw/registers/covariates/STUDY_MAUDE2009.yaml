@@ -1,0 +1,22 @@
+names:
+- STUDY_MAUDE2009
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the Maude et al. 2009 study of intravenous artesunate
+  in Bangladeshi adults with severe malaria (conducted 2006-2007); 0 = record from
+  another study of the Zaloumis 2014 pooled analysis. Subject-level (time-fixed).
+reference_category: 0 (reference study Kremsner et al. 2012 in the founding models).
+source_aliases:
+- alias: STDY
+  note: '`STDY` (= 6) -- Zaloumis 2014 supplementary NONMEM code (`IF(STDY.EQ.6) ST6
+    = 1`); `STUDY_MAUDE2009 = as.integer(STDY == 6)`.'
+  from: bullet
+example_models:
+- Zaloumis_2014_artesunate.R
+- Zaloumis_2014_artesunate_period1.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. Residual error
+  only; leave at 0 for new populations.
+gloss: canonical for the Maude 2009 Bangladeshi adult intravenous artesunate study
+  indicator
+section: Formulation / assay / study

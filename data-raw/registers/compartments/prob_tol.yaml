@@ -1,0 +1,11 @@
+names:
+- prob_tol
+role: Probability (0..1) that a sedated subject tolerates laryngoscopy without a response;
+  the model-predicted probability behind the binary observation `tol`.
+example_models: Vellinga_2025_remimazolam_tol.R
+notes: 'Time-varying, like `prob_moaas<k>`: the driver is an arterial plasma concentration
+  evolving under an ODE, not a landmark exposure metric. The observation is fitted
+  through the complement `p0_tol = 1 - prob_tol` (rxode2 category 1, a response);
+  `p0_tol` is an intermediate and is not registered. See `tol`.'
+gloss: canonical probability of tolerance to laryngoscopy
+section: Survival / dropout cumulative-hazard compartments

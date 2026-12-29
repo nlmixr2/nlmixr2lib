@@ -1,0 +1,26 @@
+names:
+- DOSE_NEMOLIZUMAB_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Assigned nemolizumab (anti-interleukin-31 receptor A monoclonal antibody)
+  dose in mg per subcutaneous administration; 0 when the arm/subject did not receive
+  nemolizumab (placebo or a comparator arm). Units: per administration.'
+example_models:
+- Takechi_2025_nemolizumab_ppnrs.R
+- Takechi_2025_nemolizumab_mbma_iga.R
+- Takechi_2025_nemolizumab_mbma_ppnrs.R
+notes: 'Reference: 0 means "this arm/subject did not receive nemolizumab". Consumed
+  as `(DOSE_NEMOLIZUMAB_MG > 0)` in both founding models, because Takechi 2025 found
+  no dose-response over the studied range and modelled the maximum effect as a constant.
+  Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family. **Presence indicator in practice:**
+  neither founding model reads the magnitude, so a value of 30 and a value of 60 give
+  identical predictions; the column is kept numeric rather than binary so the randomised
+  arm is recorded faithfully and a future dose-response extension has somewhere to
+  read the dose from. Two of the Takechi 2025 MBMA arms are not clean flat milligram
+  doses -- OLYMPIA 1 and OLYMPIA 2 pooled their 30 mg and 60 mg arms into a single
+  reported arm, and SPR.115828 dosed 0.5 mg/kg -- so a dose-response extension must
+  go back to the individual trial reports rather than trusting a single number in
+  this column. Sibling of `DOSE_DUPILUMAB_MG`, the comparator in the same meta-analysis.'
+gloss: canonical for per-arm or per-subject assigned nemolizumab dose
+section: Drug exposure metrics

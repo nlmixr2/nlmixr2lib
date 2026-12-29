@@ -1,0 +1,275 @@
+---
+title: "Integrated glucose-insulin model for the IVGTT and OGTT in type 2 diabetes (Jauslin 2007)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Integrated glucose-insulin model for the IVGTT and OGTT in type 2 diabetes (Jauslin 2007)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Jauslin PM, Silber HE, Frey N, Gieschke R, Simonsson USH, Jorga K, Karlsson MO. An Integrated Glucose-Insulin Model to Describe Oral Glucose Tolerance Test Data in Type 2 Diabetics. *The Journal of Clinical Pharmacology* 2007;47(10):1244-1255.
+* DOI: <https://doi.org/10.1177/0091270007302168>
+* Structural predecessor (intravenous provocations): Silber HE, Jauslin PM, Frey N, Gieschke R, Simonsson USH, Karlsson MO. *J Clin Pharmacol* 2007;47(9):1159-1171. DOI <https://doi.org/10.1177/0091270007304457>.
+
+Jauslin 2007 fits one integrated glucose-insulin (IGI) model to both the intravenous (IVGTT) and the oral (OGTT) glucose tolerance test in 42 patients with type 2 diabetes, who underwent the two provocations on consecutive days. The IVGTT half is the Silber 2007 intravenous IGI model; the OGTT half adds, on the same structural system:
+
+1. **Oral glucose absorption** as a Savic transit-compartment chain (mean transit time `MTT` approximately 35 min, number of transit compartments `n` approximately 1.3, bioavailability `BIOG` approximately 0.81), delivering glucose to the central compartment as a closed-form absorption rate `ABSG(t)`.
+2. **An incretin effect** (the GLP-1 surrogate), an Emax effect of the glucose *absorption rate* on insulin secretion, active only in the OGTT.
+
+Because the model is fit to type 2 diabetics only, the healthy-volunteer parts of the Silber model (first-phase insulin secretion and the feedback of glucose on its own production) are removed; endogenous glucose production is constant.
+
+A single model file carries both provocations, switched by the per-record covariate `ROUTE_ORAL` (1 = OGTT, 0 = IVGTT). The model is `inst/modeldb/endogenous/Jauslin_2007_glucose_insulin.R`, with three endpoints -- total plasma glucose `Gc` (mg/dL), labelled ("hot") tracer glucose `Hc` (mg/dL), and plasma insulin `Ic` (mU/L) -- and eight states.
+
+```{r load-model}
+mod <- rxode2::rxode2(readModelDb("Jauslin_2007_glucose_insulin"))
+mod$state
+```
+
+# Population
+
+The model was fit to 42 type 2 diabetic patients (8 female, 36 male) at a single centre (Neuss, Germany). Mean (SD) age was 60 (7) years, body weight 91 (12) kg and BMI 29.6 (2.9) kg/m2; all were Caucasian. Mean disease duration was 8 (6) years, baseline fasting glucose 184.7 (40.8) mg/dL and HbA1c 7.5 (1.1)%. On one day each patient underwent an insulin-modified IVGTT (IV glucose bolus 300 mg/kg enriched with 13% stable-labelled [6,6-2H2]glucose at t = 0, plus an insulin infusion 0.05 U/kg over 5 min starting at 20 min); on another, a 75 g OGTT.
+
+The fasting baselines enter as per-subject covariates `FPG` (GSS) and `INS_BL` (ISS), defaulting to the cohort means (184.7 mg/dL, 8.75 mU/L).
+
+# Source trace
+
+Every `ini()` value is traced to its source location in the in-file comments. The structural equations are from Jauslin 2007 (Eqs 1-7) with the inherited intravenous disposition, hot-glucose and insulin-control equations from Silber 2007 (Eqs 1-16).
+
+| Parameter          | Value                          | Source location                        |
+|--------------------|--------------------------------|----------------------------------------|
+| `VG` / `VP`        | 9.33 / 8.56 L (fixed, Silber)  | Table I                                |
+| `CLG`              | 0.0287 L/min (fixed, Silber)   | Table I                                |
+| `CLGI-IV`          | 0.00297 L/min/(mU/L) (typ fix) | Table I (IVGTT; IIV estimated)         |
+| `CLGI-PO`          | 0.0059 L/min/(mU/L) (est)      | Table I (OGTT)                         |
+| `Q`                | 0.442 L/min (fixed, Silber)    | Table I                                |
+| `kGE`              | 0.0289 /min (fixed, Silber)    | Table I                                |
+| `GScale` / `IScale`| 0.891 / 0.93 (fixed, Silber)   | Table I                                |
+| `BIOG`             | 0.811 (est)                    | Table I                                |
+| `MTT` / `n`        | 34.9 min / 1.27 (est)          | Table I                                |
+| `Emax`             | 1.47 (est)                     | Table I                                |
+| `ABSG50`           | 14.8 (mg/dL)*L/min (est)       | Table I (units: see Errata)            |
+| `VI` / `CLI`       | 6.09 L / 1.22 L/min (fixed)    | Table I                                |
+| `kIE` / `IPRG`     | 0.0213 /min / 1.42 (fixed)     | Table I                                |
+| `RESG-IV` / `-PO`  | 4.36% / 7.32%                  | Table I                                |
+| `RESH` / `RESE`    | 5.12% / 3.31                   | Table I (IVGTT hot / early)            |
+| `RESI`             | 25.2%                          | Table I                                |
+
+# Event-table helpers
+
+The model carries three endpoints and an inter-occasion-variability term on the peripheral volume `VP` (`etaiov_vpg ~ var | OCC`), where the IVGTT and OGTT are the two occasions. Observations are placed on the `glucose` state with `dvid = 1`, returning all three endpoint columns. `glucose_depot` is dosed on every record (amount 0 on IVGTT records) so the Savic `podo()` / `tad()` terms are always defined.
+
+```{r helpers}
+# OGTT: a 75 g oral glucose load into glucose_depot, ROUTE_ORAL = 1, OCC = 2.
+# A trailing OCC = 1 record gives each subject two occasion levels so the
+# VP IOV effect is drawn per occasion.
+make_ogtt <- function(ids, fpg, ins_bl, tmax = 240, by = 2) {
+  do.call(rbind, lapply(seq_along(ids), function(k) {
+    dose <- data.frame(id = ids[k], time = 0, amt = 75000, rate = 0, cmt = "glucose_depot", evid = 1L, dvid = NA_integer_)
+    obs <- data.frame(id = ids[k], time = seq(0, tmax, by = by), amt = 0, rate = 0, cmt = "glucose", evid = 0L, dvid = 1L)
+    occ1 <- data.frame(id = ids[k], time = tmax, amt = 0, rate = 0, cmt = "glucose", evid = 2L, dvid = NA_integer_)
+    d <- rbind(dose, obs)
+    d$ROUTE_ORAL <- 1L
+    d$OCC <- 2L
+    occ1$ROUTE_ORAL <- 1L
+    occ1$OCC <- 1L
+    d <- rbind(d, occ1)
+    d$FPG <- fpg[k]
+    d$INS_BL <- ins_bl[k]
+    d
+  }))
+}
+
+# IVGTT: IV glucose bolus 300 mg/kg (13% labelled into glucose_hot), insulin
+# infusion 0.05 U/kg over 5 min at 20 min, ROUTE_ORAL = 0, OCC = 1.
+make_ivgtt <- function(ids, fpg, ins_bl, wt, tmax = 240, by = 2) {
+  do.call(rbind, lapply(seq_along(ids), function(k) {
+    gb <- 300 * wt[k]
+    hot <- 0.13 * gb
+    iu <- 0.05 * wt[k] * 1000 # mU
+    d0 <- data.frame(id = ids[k], time = 0, amt = 0, rate = 0, cmt = "glucose_depot", evid = 1L, dvid = NA_integer_)
+    gd <- data.frame(id = ids[k], time = 0, amt = gb, rate = 0, cmt = "glucose", evid = 1L, dvid = NA_integer_)
+    hd <- data.frame(id = ids[k], time = 0, amt = hot, rate = 0, cmt = "glucose_hot", evid = 1L, dvid = NA_integer_)
+    ii <- data.frame(id = ids[k], time = 20, amt = iu, rate = iu / 5, cmt = "insulin", evid = 1L, dvid = NA_integer_)
+    ob <- data.frame(id = ids[k], time = seq(0, tmax, by = by), amt = 0, rate = 0, cmt = "glucose", evid = 0L, dvid = 1L)
+    oc2 <- data.frame(id = ids[k], time = tmax, amt = 0, rate = 0, cmt = "glucose", evid = 2L, dvid = NA_integer_)
+    d <- rbind(d0, gd, hd, ii, ob)
+    d$ROUTE_ORAL <- 0L
+    d$OCC <- 1L
+    oc2$ROUTE_ORAL <- 0L
+    oc2$OCC <- 2L
+    d <- rbind(d, oc2)
+    d$FPG <- fpg[k]
+    d$INS_BL <- ins_bl[k]
+    d
+  }))
+}
+```
+
+```{r pop-constants}
+GSS <- 184.7 # mg/dL, diabetic cohort mean fasting glucose
+ISS <- 8.75 # mU/L, OGTT cohort mean fasting insulin (Figure 4)
+WT <- 91 # kg, cohort mean body weight
+```
+
+# Typical-value OGTT (replicates Figure 6)
+
+Figure 6 of Jauslin 2007 shows the model's simulated mean OGTT glucose and insulin profiles. We reproduce the typical-value profile with the random effects zeroed.
+
+```{r ogtt-typical}
+ev_ogtt <- make_ogtt(1L, GSS, ISS, tmax = 240, by = 2)
+ogtt <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_ogtt, returnType = "data.frame")
+ogtt <- subset(ogtt, OCC == 2)
+
+key <- ogtt[ogtt$time %in% c(0, 30, 60, 120, 180, 240), c("time", "Gc", "Ic")]
+knitr::kable(
+  key,
+  digits = 1,
+  col.names = c("Time (min)", "Glucose (mg/dL)", "Insulin (mU/L)"),
+  caption = "Typical-value OGTT profile at the reported sampling times."
+)
+```
+
+```{r ogtt-fig, fig.cap = "Typical-value OGTT glucose and insulin after a 75 g oral load. Replicates Figure 6 (simulated) of Jauslin 2007."}
+ogtt_long <- rbind(
+  data.frame(time = ogtt$time, value = ogtt$Gc, analyte = "Glucose (mg/dL)"),
+  data.frame(time = ogtt$time, value = ogtt$Ic, analyte = "Insulin (mU/L)")
+)
+ggplot(ogtt_long, aes(time, value)) +
+  geom_line(linewidth = 1, colour = "#1b5e20") +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(x = "Time (min)", y = NULL) +
+  theme_bw()
+```
+
+```{r ogtt-checks}
+g_peak <- max(ogtt$Gc)
+g_peak_t <- ogtt$time[which.max(ogtt$Gc)]
+i_peak <- max(ogtt$Ic)
+i_peak_t <- ogtt$time[which.max(ogtt$Ic)]
+cat("OGTT baseline Gc / Ic:", round(ogtt$Gc[ogtt$time == 0], 1), "/", round(ogtt$Ic[ogtt$time == 0], 2), "(targets 184.7 / 8.75)\n")
+cat("OGTT glucose peak:", round(g_peak), "mg/dL at", g_peak_t, "min (Figure 6 approx 350 at approx 75)\n")
+cat("OGTT insulin peak:", round(i_peak, 1), "mU/L at", i_peak_t, "min (Figure 6 approx 35 at approx 100)\n")
+stopifnot(
+  abs(ogtt$Gc[ogtt$time == 0] - GSS) < 1,
+  abs(ogtt$Ic[ogtt$time == 0] - ISS) < 0.1,
+  g_peak > 1.4 * GSS, g_peak < 2.1 * GSS, g_peak_t >= 45, g_peak_t <= 90,
+  i_peak > 3 * ISS, i_peak < 5 * ISS, i_peak_t > g_peak_t, i_peak_t <= 130,
+  tail(ogtt$Gc, 1) < g_peak, tail(ogtt$Ic, 1) < i_peak
+)
+```
+
+# Typical-value IVGTT
+
+The IVGTT arm doses an IV glucose bolus (13% labelled), with an insulin infusion at 20 min. Total glucose peaks at the bolus and falls; the labelled tracer falls faster because it has no endogenous production; the exogenous insulin infusion drives a sharp insulin rise at 20 min.
+
+```{r ivgtt-typical}
+ev_ivgtt <- make_ivgtt(1L, GSS, ISS, WT, tmax = 240, by = 2)
+ivgtt <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_ivgtt, returnType = "data.frame")
+ivgtt <- subset(ivgtt, OCC == 1)
+```
+
+```{r ivgtt-fig, fig.cap = "Typical-value IVGTT: total glucose, labelled (hot) tracer glucose, and insulin after a 300 mg/kg IV glucose bolus with a 0.05 U/kg insulin infusion at 20 min."}
+ivgtt_long <- rbind(
+  data.frame(time = ivgtt$time, value = ivgtt$Gc, analyte = "Total glucose (mg/dL)"),
+  data.frame(time = ivgtt$time, value = ivgtt$Hc, analyte = "Hot glucose (mg/dL)"),
+  data.frame(time = ivgtt$time, value = ivgtt$Ic, analyte = "Insulin (mU/L)")
+)
+ivgtt_long$analyte <- factor(ivgtt_long$analyte, levels = c("Total glucose (mg/dL)", "Hot glucose (mg/dL)", "Insulin (mU/L)"))
+ggplot(ivgtt_long, aes(time, value)) +
+  geom_line(linewidth = 1, colour = "#0d47a1") +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(x = "Time (min)", y = NULL) +
+  theme_bw()
+```
+
+```{r ivgtt-checks}
+cat("IVGTT glucose peak:", round(max(ivgtt$Gc)), "mg/dL at", ivgtt$time[which.max(ivgtt$Gc)], "min\n")
+cat("IVGTT insulin peak (infusion):", round(max(ivgtt$Ic)), "mU/L at", ivgtt$time[which.max(ivgtt$Ic)], "min\n")
+# The labelled tracer has no production, so it clears below the total-glucose
+# fraction it started at; the insulin infusion spikes insulin at 20-25 min.
+hc_frac_end <- tail(ivgtt$Hc, 1) / tail(ivgtt$Gc, 1)
+hc_frac_start <- ivgtt$Hc[ivgtt$time == 0] / (ivgtt$Gc[ivgtt$time == 0] - GSS * 0.891)
+stopifnot(
+  # Glucose bolus produces a sharp early peak that then falls.
+  which.max(ivgtt$Gc) == 1L,
+  max(ivgtt$Gc) > 2 * GSS,
+  tail(ivgtt$Gc, 1) < max(ivgtt$Gc),
+  # The insulin infusion drives a large insulin excursion around 20-30 min.
+  max(ivgtt$Ic) > 5 * ISS,
+  ivgtt$time[which.max(ivgtt$Ic)] >= 20, ivgtt$time[which.max(ivgtt$Ic)] <= 30,
+  # The labelled tracer falls faster than total glucose (no production).
+  tail(ivgtt$Hc, 1) < ivgtt$Hc[ivgtt$time == 10]
+)
+```
+
+# Between-subject variability (OGTT)
+
+A small virtual cohort illustrates the OGTT between-subject variability. Fasting baselines are drawn log-normally around the cohort means with the reported SDs; the structural random effects (including the VP inter-occasion effect) are drawn by rxode2.
+
+```{r cohort}
+set.seed(74)
+n_sub <- 100L
+fpg_i <- rlnorm(n_sub, log(GSS) - 0.5 * log(1 + (40.8 / GSS)^2), sqrt(log(1 + (40.8 / GSS)^2)))
+ins_i <- rlnorm(n_sub, log(ISS) - 0.5 * log(1 + (4.21 / ISS)^2), sqrt(log(1 + (4.21 / ISS)^2)))
+
+ev_pop <- make_ogtt(seq_len(n_sub), fpg_i, ins_i, tmax = 240, by = 10)
+pop_full <- rxode2::rxSolve(mod, events = ev_pop, returnType = "data.frame")
+
+# The VP inter-occasion effect (etaiov_vpg ~ var | OCC) is drawn by rxode2 only
+# when some subject carries two or more OCC levels; each subject here has the
+# OGTT occasion (OCC = 2) and the trailing OCC = 1 record, so assert the draws.
+nlmixr2lib:::assertDrawsPerLevel(pop_full, eta = "etaiov_vpg", by = "OCC")
+
+pop <- subset(pop_full, OCC == 2)
+qsum <- pop |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    G05 = quantile(Gc, 0.05, na.rm = TRUE), G50 = quantile(Gc, 0.50, na.rm = TRUE), G95 = quantile(Gc, 0.95, na.rm = TRUE),
+    I05 = quantile(Ic, 0.05, na.rm = TRUE), I50 = quantile(Ic, 0.50, na.rm = TRUE), I95 = quantile(Ic, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+```
+
+```{r vpc-fig, fig.cap = "Simulated OGTT glucose and insulin: median and 5th-95th percentile band across 100 virtual diabetic patients (compare Figure 5, OGTT panels)."}
+vpc_long <- rbind(
+  data.frame(time = qsum$time, lo = qsum$G05, mid = qsum$G50, hi = qsum$G95, analyte = "Glucose (mg/dL)"),
+  data.frame(time = qsum$time, lo = qsum$I05, mid = qsum$I50, hi = qsum$I95, analyte = "Insulin (mU/L)")
+)
+ggplot(vpc_long, aes(time)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, fill = "#1b5e20") +
+  geom_line(aes(y = mid), linewidth = 1, colour = "#1b5e20") +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(x = "Time (min)", y = NULL) +
+  theme_bw()
+```
+
+```{r vpc-checks}
+stopifnot(
+  max(qsum$G50) > 1.3 * GSS,
+  max(qsum$I50) > 2.5 * ISS,
+  any(qsum$G95 - qsum$G05 > 20)
+)
+```
+
+# Assumptions and deviations
+
+* **Joint IVGTT + OGTT (one file).** The same 42 patients underwent both provocations, and Jauslin 2007 fit one model to both; this file carries both, switched by `ROUTE_ORAL`. `ROUTE_ORAL = 1` (OGTT) selects `CLGI-PO` and `RESG-PO` and activates the incretin effect; `ROUTE_ORAL = 0` (IVGTT) selects `CLGI-IV`, `RESG-IV`, the hot-glucose tracer, and the `RESE` early-sample residual.
+* **Upstream Silber 2007 verification.** The structural elements Jauslin 2007 delegates to Silber 2007 -- the glucose power control of insulin secretion `GCM = (GE/GSS)^IPRG`, the labelled ("hot") tracer-glucose disposition (identical to total glucose but with no production), and the role of the `GScale` / `IScale` baseline factors -- were verified against the Silber 2007 primary (equations 9-16 and Table II).
+* **GScale / IScale placement (resolved against Figure 6).** `GScale` = 0.891 and `IScale` = 0.93 are fixed Table I "scaling parameter for patient baseline concentration" factors, but neither Jauslin 2007 nor Silber 2007 prints the equation in which they enter. Silber 2007 reports that patient concentrations fell *below* the first-sample baseline late in the IVGTT, which is what the scaling corrects; the OGTT shows no such drop, and the paper's own simulated Figure 6 sits at the observed fasting value (approximately 190 mg/dL), not a scaled 165. The factors are therefore applied to the IVGTT baseline (`ROUTE_ORAL = 0`) only, and the OGTT baseline is the observed `FPG` / `INS_BL`. An author query records this as an open point.
+* **ABSG50 units (Table I vs. Figure 3).** Table I prints `ABSG50 = 14.8 mg/min`, but the figures only reconcile if 14.8 is read in the Uppsala NONMEM internal glucose unit (mg/dL) x L/min (= 148 mg/min): with 14.8 mg/min the incretin saturates far too early and the OGTT insulin overshoots Figures 5-6, whereas 14.8 (mg/dL) x L/min reproduces Figure 3 to within 0.01 and the Figure 6 insulin peak. The model carries glucose amounts in (mg/dL) x L units (as the sibling `SheikhGhadzi_2017_T2DM_IGI_OGTT.R` does), so the literal Table I value 14.8 is kept and the incretin absorption rate is converted to the same units. The 10x Table I unit-label discrepancy is recorded as an author query.
+* **CLGI-IV / CLGI-PO correlation block.** Table I prints `CLGI-IV` as a fixed typical value but reports an estimated IIV (48%, RSE 25% (30%)) and an estimated `CLGI-IV` / `CLGI-PO` correlation (0.77), so the 2x2 OMEGA block (48%, 46%, correlation 0.77) is encoded as estimated; the missing boldface on the `CLGI-IV` IIV reads as a typesetting slip. An author query records this.
+* **IIV variance convention.** Table I reports IIV as %CV; the variance is `(CV/100)^2`, consistent with the same group's published NONMEM code for these values (sibling `SheikhGhadzi_2017_T2DM_IGI_OGTT.R`).
+* **Insulin over-prediction at the OGTT peak.** With the Table I `Emax` = 1.47 the typical OGTT insulin peak (approximately 37 mU/L) is close to the Figure 6 simulated mean (approximately 35 mU/L); the late-time glucose runs modestly below the paper's simulated mean. The text and Figure 3 describe a roughly 2-fold maximal incretin effect; the printed Table value is used per policy and parameters are not tuned to the figures.
+* **Residual error.** The paper fits an additive error on log-transformed observations, which it notes approximately corresponds to a proportional (CV) error in linear space; it is implemented as a log-normal residual. The `RESE` factor multiplies the residual of the first-2-min IVGTT samples; it is encoded as a time-and-route-dependent SD and so does not apply to the OGTT.
+* **Dosing units.** Oral and IV glucose doses are supplied in mg. The OGTT routes its dose through `glucose_depot` and converts the absorption rate (mg/min to (mg/dL) x L/min) by dividing by 10; the IVGTT glucose and hot-glucose boluses enter the central states with `f = 1/10` for the same conversion. The insulin infusion is supplied in mU.
+* **IOV on VP.** The 15% inter-occasion variability on `VP` is kept as `etaiov_vpg ~ var | OCC`, with the IVGTT and OGTT as the two occasions.

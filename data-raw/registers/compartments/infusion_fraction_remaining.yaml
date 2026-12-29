@@ -1,0 +1,21 @@
+names:
+- infusion_fraction_remaining
+role: 'Algebraic observation variable: the fraction (0-1) of the initial drug concentration
+  of a prepared infusion solution that remains intact at time `tad(infusion_container)`
+  after preparation, `C(t) / C0`. It is the dependent variable of an in-vitro stability
+  model, observed with additive error on `log(C / C0)` (`lnorm(expSd_infusion_fraction_remaining)`);
+  its log-scale intercept is the parameter `infusion_log_intercept`.'
+source_aliases:
+- alias: Perc
+  note: '`Perc` (percent remaining) and `y = log(Perc / 100)` -- Tien 2024 S2 / S3
+    Files; `Tien_2024_meropenem.R`.'
+  from: bullet
+example_models: Tien_2024_meropenem.R
+notes: 'A fraction, not a percent (multiply by 100 for the paper''s ''remaining percentage''
+  axis; the log-normal residual SD is scale-invariant). Not integrated as a state:
+  it is computed from the container''s time since preparation and degradation rate
+  constant, and is undefined before the first dose into `infusion_container`. Distinct
+  from `gastric_remaining` (percent of a meal remaining in the stomach).'
+gloss: canonical algebraic in-container fraction-of-initial-concentration-remaining
+  observable
+section: Infusion-solution (in-container) states

@@ -1,0 +1,21 @@
+names:
+- HAZ
+type: continuous
+scope: general
+units: (unitless)
+description: 'Height-for-age (or length-for-age) z-score; the standard anthropometric
+  marker of chronic malnutrition / stunting. Unitless and centred at 0 in the reference
+  population. Same conventions as `WAZ`. Units: z-score; standard-deviation units.'
+source_aliases:
+- alias: LAZ
+  note: '`LAZ` -- length-for-age z-score, the same quantity for children measured
+    recumbent rather than standing.'
+  from: bullet
+example_models:
+- Wallender_2021_piperaquine.R
+- Chotsiri_2019_lumefantrine.R
+notes: 'Reference: linear-deviation form, reference 0 unless the source centres on
+  a cohort median. Stunting axis. See `WAZ` Notes for the `WT` / `MAL_NOURISH` distinctions,
+  which apply identically.'
+gloss: canonical for height-for-age z-score (age- and sex-standardised)
+section: Demographics

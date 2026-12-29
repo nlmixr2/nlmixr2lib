@@ -1,0 +1,29 @@
+names:
+- CP_EFAVIRENZ_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Concentration of efavirenz supplied directly as a covariate column rather
+  than computed from a coupled PK model, used as the driving input to an in-vitro
+  concentration-response term -- either a CYP3A4 induction Emax term (perpetrator-drug
+  input) or a pharmacodynamic Hill-Emax surface. Founding use is an in-vitro hepatocyte
+  culture-medium concentration; the per-model `covariateData` entry states which sense
+  is required. Units: equivalent to uM; efavirenz MW = 315.67 g/mol (Costa 2026 Section
+  2.2) so 1 umol/L = 0.31567 mg/L.'
+example_models:
+- Almond_2016_efavirenz_invitro.R
+- Costa_2026_efavirenz_invitro.R
+notes: 'Reference: enters an in-vitro concentration-response term (either a CYP3A4
+  induction `fold = 1 + emax * CP_EFAVIRENZ_UM / (ec50 + CP_EFAVIRENZ_UM)`, or a Hill-Emax
+  PD surface `E = e0 + (emax - e0) * CP_EFAVIRENZ_UM^hill / (ec50^hill + CP_EFAVIRENZ_UM^hill)`).
+  Set to 0 for the vehicle-control condition, at which the induction term collapses
+  to `fold = 1` and the PD surface returns `E = e0`. Specific scope; efavirenz-specific.
+  Follows the established `CP_<drug>_<units>` family. Used in two senses: a CYP3A4-perpetrator
+  input (Almond 2016) and a mitochondrial-oxidative-stress PD driver (Costa 2026);
+  the quantity and units (nominal efavirenz concentration in culture medium, uM) are
+  identical, but the values are specific to each assay and are not interchangeable.
+  Efavirenz is the second most potent of the six inducers Almond 2016 characterised,
+  behind rifampicin.'
+gloss: canonical for an efavirenz concentration supplied directly as a covariate driving
+  an in-vitro concentration-response
+section: Drug exposure metrics

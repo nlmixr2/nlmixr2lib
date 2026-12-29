@@ -1,0 +1,34 @@
+names:
+- AUTOIND_STATUS
+type: binary
+scope: general
+units: (binary)
+description: 'Binary indicator of established drug-mediated enzyme autoinduction for
+  the datapoint: 1 = induced period (the subject has received enough continuous dosing
+  of the autoinducing drug -- typically about two weeks -- for self-induction of its
+  metabolising enzymes to be established), 0 = non-induced / first-exposure period.
+  A per-record, non-continuous (step) time function reflecting the duration of prior
+  dosing up to the PK observation, not a measured enzyme quantity.'
+reference_category: 0 (non-induced / first-exposure period).
+source_aliases:
+- alias: IND
+  note: '`IND` -- used in `Yip_2021_carbamazepine.R` (Yip 2021 Methods 2.8, Eqs 10-11
+    and 17-18: "IND as a dummy variable equal to 1 or 0 for an induced or noninduced
+    period datapoint"). Records from PICME I and the first PICME II autoinduction
+    visit are IND = 0; the second autoinduction visit and the maintenance group (>=
+    14 days dosing) are IND = 1.'
+  from: bullet
+example_models: Yip_2021_carbamazepine.R
+notes: 'General (drug-agnostic) so the same column can serve any autoinducer whose
+  own metabolism is up-regulated by chronic dosing (carbamazepine, rifampicin, and
+  similar). Follows the individually-registered treatment-STATUS binary precedent
+  (`RRT_HEMODIAL_STATUS`, `ECMO_STATUS`). Time-varying within a subject who transitions
+  from naive to chronic dosing: the per-record flag switches once the induced state
+  is established. Distinct from a time-since-first-dose continuous covariate -- this
+  canonical deliberately encodes the binary induced/non-induced condition the source
+  data support, not a graded induction time course. When a future paper fits a continuous
+  (turnover) autoinduction model instead, encode that mechanistically in `model()`
+  rather than reusing this binary column. The spelled-out alternative name would be
+  `AUTOINDUCTION_STATUS`; the abbreviated form was ratified by the maintainers (2026-09-29).'
+gloss: canonical for drug enzyme-autoinduction status indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

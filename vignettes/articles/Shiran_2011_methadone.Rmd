@@ -1,0 +1,359 @@
+---
+title: "Methadone (Shiran 2011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Methadone (Shiran 2011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Shiran_2011_methadone"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Shiran_2011_methadone"))$description`
+* Article: [Iran J Psychiatry Behav Sci 2011;5(2):53-61](https://pmc.ncbi.nlm.nih.gov/articles/PMC3939965/)
+
+Shiran et al. described steady-state methadone pharmacokinetics in Iranian
+patients on methadone maintenance treatment (MMT) with a two-compartment model
+with first-order absorption, fitted in P-Pharm 1.5. They then linked the
+individual PK estimates to the Subjective Opioid Withdrawal Scale (SOWS) with a
+sigmoid Emax model acting through an effect compartment (a two-stage PK-PD
+link). Only the PK model is packaged here; the section
+[Pharmacodynamic model (not packaged)](#pharmacodynamic-model-not-packaged)
+explains why.
+
+# Population
+
+Sixty male opioid-dependent outpatients of Mazandarani origin were recruited at
+the Substance Misuse Clinic of Razi Hospital (Ghaemshar, Mazandaran, Iran).
+They had been on MMT for 9 +/- 3 months, were 38 +/- 8 years old and took
+once-daily oral methadone hydrochloride tablets at 58 +/- 34 mg/day (range
+5-170 mg/day; Table 1). Patients with known HIV, HBV or HCV seropositivity were
+excluded. Three patients took clonazepam, lorazepam or clonidine. Body weight
+was not reported and no covariates were tested in the PK model.
+
+Each patient gave a pre-dose (trough) sample and 4-5 more samples up to 24 h
+after the daily dose; plasma methadone was measured by HPLC-UV (LOQ 5 ng/mL).
+The mean trough concentration was 260.24 +/- 228.38 ng/mL (range 57.84-1212.33
+ng/mL; Table 1).
+
+The same information is available programmatically via
+`readModelDb("Shiran_2011_methadone")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Two-compartment model, first-order absorption and elimination, at steady state | -- | Methods 'Pharmacokinetic and pharmacodynamic analysis'; Results 'Pharmacokinetic analysis' |
+| `lka` (Ka) | log(0.43) 1/h | Table 2, row 'Ka (h-1)', mean |
+| `lcl` (CL/F) | log(8.39) L/h | Table 2, row 'CL/F (L.h-1)', mean |
+| `lvc` (V/F, central) | log(131.10) L | Table 2, row 'V/F (L)', mean |
+| `lk12` (K12) | log(0.57) 1/h | Table 2, row 'K12 (h-1)', mean |
+| `lk21` (K21) | log(0.25) 1/h | Table 2, row 'K21(h-1)', mean |
+| `propSd` | fixed(0) | Results 'Pharmacokinetic analysis': heteroscedastic (1/y^2) error; magnitude not reported |
+| `Cc = 1000 * central / vc` | ng/mL | Unit conversion (mg / L to the paper's ng/mL) |
+| t1/2 beta (comparison only) | 45.87 h | Table 2, row 't1/2 beta (h)', mean |
+| Trough concentration (comparison only) | 260.24 ng/mL | Table 1, row 'trough plasma concentration (pre-dose)', mean |
+| Individual Css (comparison only) | 80 / 300 / 360 / 650 ng/mL | Figure 2 caption, at 15 / 60 / 80 / 110 mg/day |
+
+# Steady-state simulation
+
+The packaged model has no between-subject variability (see
+[Assumptions and deviations](#assumptions-and-deviations)), so every simulation
+below is a deterministic typical-value solve. Each arm takes once-daily oral
+doses for 14 days; with a terminal half-life of about 38 h the 14th dosing
+interval (312-336 h) is at steady state. The 58 mg/day arm is the cohort mean
+dose; the 15, 60, 80 and 110 mg/day arms are the doses of the four patients
+shown in Figure 2.
+
+```{r simulate}
+mod <- readModelDb("Shiran_2011_methadone")
+
+arms <- data.frame(
+  id = 1:5,
+  dose = c(58, 15, 60, 80, 110)
+) |>
+  mutate(treatment = paste(dose, "mg/day"))
+
+dose_times <- seq(0, 13 * 24, by = 24)
+obs_times <- sort(unique(c(seq(0, 312, by = 1), seq(312, 336, by = 0.1))))
+
+events <- bind_rows(
+  arms |>
+    tidyr::crossing(time = dose_times) |>
+    mutate(amt = dose, evid = 1L, cmt = "depot"),
+  arms |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+sim <- rxode2::rxSolve(mod, events, keep = "treatment") |>
+  as.data.frame()
+```
+
+## Figure 1 -- accumulation to steady state
+
+Figure 1 of Shiran 2011 shows the population (bold line) and individual
+Bayesian fits accumulating to steady state over about 290 h of once-daily
+dosing; the dose behind the population line is not stated. The typical-value
+profile at the cohort mean dose of 58 mg/day is shown for comparison.
+
+```{r fig1, fig.cap = "Typical-value methadone profile at 58 mg once daily. Compare with the population line of Figure 1 of Shiran 2011."}
+sim |>
+  filter(treatment == "58 mg/day", time <= 290) |>
+  ggplot(aes(time, Cc)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Time (h)", y = "Plasma methadone (ng/mL)") +
+  theme_bw()
+```
+
+## Figure 2 -- individual patients at four dose levels
+
+Figure 2 shows the individual Bayesian fits of four patients and gives each
+one's steady-state concentration in the caption. These are individual fits, so
+the typical-value curves at the same doses are expected to bracket them, not to
+match them.
+
+```{r fig2, fig.cap = "Typical-value methadone profiles at the doses of the four patients in Figure 2 of Shiran 2011.", fig.width = 7, fig.height = 5}
+sim |>
+  filter(treatment != "58 mg/day", time <= 290) |>
+  mutate(treatment = factor(treatment, levels = paste(c(15, 60, 80, 110), "mg/day"))) |>
+  ggplot(aes(time, Cc)) +
+  geom_line() +
+  facet_wrap(~treatment, scales = "free_y") +
+  labs(x = "Time (h)", y = "Plasma methadone (ng/mL)") +
+  theme_bw()
+```
+
+# PKNCA validation
+
+NCA is run on the steady-state interval (312-336 h), shifted so the interval
+starts at time 0, for every arm.
+
+```{r pknca}
+conc_ss <- sim |>
+  filter(time >= 312, time <= 336, !is.na(Cc)) |>
+  mutate(time = time - 312) |>
+  select(id, treatment, time, Cc)
+
+dose_ss <- arms |>
+  mutate(time = 0, amt = dose) |>
+  select(id, treatment, time, amt)
+
+conc_obj <- PKNCAconc(conc_ss, Cc ~ time | treatment + id)
+dose_obj <- PKNCAdose(dose_ss, amt ~ time | treatment + id)
+intervals_ss <- data.frame(
+  start = 0, end = 24,
+  cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE
+)
+nca_ss <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals_ss))
+
+nca_ss_wide <- as.data.frame(nca_ss) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(arms, by = "treatment") |>
+  arrange(dose)
+
+nca_ss_wide |>
+  select(treatment, cmax, tmax, cmin, cav, auclast) |>
+  dplyr::rename(
+    "Arm" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "Cmin (ng/mL)" = cmin,
+    "Cav (ng/mL)" = cav,
+    "AUC0-24 (ng*h/mL)" = auclast
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated steady-state NCA (typical value).")
+```
+
+At steady state the dosing-interval AUC must equal F * Dose / CL. Both sides use
+the same typical parameters (CL/F = 8.39 L/h), so the only differences are
+trapezoidal error on the 0.1 h grid and the last few tenths of a percent of
+accumulation still outstanding after 13 days (8.3 terminal half-lives), and
+the check is tight.
+
+```{r mass-balance}
+mass_balance <- nca_ss_wide |>
+  mutate(
+    auc_closed = dose * 1000 / 8.39,
+    pct_diff = 100 * (auclast - auc_closed) / auc_closed
+  )
+mass_balance |>
+  select(treatment, auclast, auc_closed, pct_diff) |>
+  dplyr::rename(
+    "Arm" = treatment,
+    "AUC0-24 PKNCA (ng*h/mL)" = auclast,
+    "Dose / (CL/F) (ng*h/mL)" = auc_closed,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(all(abs(mass_balance$pct_diff) < 0.5))
+```
+
+A single 58 mg dose sampled for 14 days gives the terminal half-life.
+
+```{r single-dose}
+ev_sd <- bind_rows(
+  data.frame(id = 1L, time = 0, amt = 58, evid = 1L, cmt = "depot"),
+  data.frame(
+    id = 1L, time = c(seq(0, 24, by = 0.25), seq(25, 336, by = 1)),
+    amt = 0, evid = 0L, cmt = "central"
+  )
+)
+sim_sd <- rxode2::rxSolve(mod, ev_sd) |>
+  as.data.frame() |>
+  filter(!is.na(Cc)) |>
+  # rxSolve() drops the id column for a single-subject solve
+  mutate(id = 1L, treatment = "58 mg single dose")
+
+conc_sd <- PKNCAconc(sim_sd, Cc ~ time | treatment + id)
+dose_sd <- PKNCAdose(
+  data.frame(id = 1L, treatment = "58 mg single dose", time = 0, amt = 58),
+  amt ~ time | treatment + id
+)
+nca_sd <- pk.nca(PKNCAdata(
+  conc_sd, dose_sd,
+  intervals = data.frame(start = 0, end = Inf, half.life = TRUE)
+))
+half_life_sim <- as.data.frame(nca_sd) |>
+  filter(PPTESTCD == "half.life") |>
+  pull(PPORRES)
+half_life_sim
+```
+
+## Comparison against the published values
+
+The paper reports no NCA, but Table 1 gives the mean pre-dose trough
+concentration of the cohort and Table 2 gives the mean of the individual
+terminal half-lives. Both are compared with the typical-value prediction at the
+mean dose.
+
+```{r comparison}
+simulated <- data.frame(
+  treatment = "58 mg/day",
+  PPTESTCD = c("cmin", "half.life"),
+  PPORRES = c(
+    nca_ss_wide$cmin[nca_ss_wide$treatment == "58 mg/day"],
+    half_life_sim
+  )
+)
+reference <- data.frame(
+  treatment = "58 mg/day",
+  cmin = 260.24,
+  half.life = 45.87
+)
+comparison <- ncaComparisonTable(
+  simulated, reference,
+  by = "treatment",
+  units = c(cmin = "ng/mL", half.life = "h")
+)
+knitr::kable(comparison, caption = "Typical-value prediction vs Shiran 2011 Tables 1 and 2.")
+```
+
+The typical-value trough (about 226 ng/mL) and terminal half-life (about 37.4 h)
+are 13% and 18.5% below the published means. Both gaps follow from what the
+published numbers are. Table 2 lists means of individual Bayesian estimates, and
+the half-life is a nonlinear function of CL, V, K12 and K21, so the mean of
+the individual half-lives exceeds the half-life evaluated at the mean
+parameters. The Table 1 trough is the arithmetic mean of a right-skewed
+distribution (mean dose 58 mg/day but range 5-170 mg/day, trough range
+57.84-1212.33 ng/mL), which a single typical subject at the mean dose does not
+reproduce. The trough still lies inside the published 95% CI of the mean
+(176.47-344.01 ng/mL).
+
+```{r comparison-check}
+trough_sim <- simulated$PPORRES[simulated$PPTESTCD == "cmin"]
+stopifnot(
+  trough_sim > 176.47, trough_sim < 344.01,
+  abs(half_life_sim - 45.87) / 45.87 < 0.25
+)
+```
+
+The Figure 2 caption gives the steady-state concentration of four individual
+patients. The typical-value average steady-state concentration at the same
+doses is close to them; the residual differences are the individual patients'
+deviation from the typical clearance.
+
+```{r fig2-css}
+fig2 <- data.frame(
+  treatment = paste(c(15, 60, 80, 110), "mg/day"),
+  css_paper = c(80, 300, 360, 650)
+) |>
+  left_join(select(nca_ss_wide, treatment, cav), by = "treatment") |>
+  mutate(pct_diff = 100 * (cav - css_paper) / css_paper)
+
+fig2 |>
+  dplyr::rename(
+    "Arm" = treatment,
+    "Css, Figure 2 caption (ng/mL)" = css_paper,
+    "Simulated Cav (ng/mL)" = cav,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(abs(median(fig2$pct_diff)) < 15)
+```
+
+# Pharmacodynamic model (not packaged)
+
+The paper linked the SOWS score to methadone concentration in an effect
+compartment with an inhibitory sigmoid Emax model (Methods, equation 1):
+
+E = E0 x [1 - Emax x Ce^n / (Ce^n + EC50^n)]
+
+where Ce is the effect-compartment concentration and n the sigmoidicity factor.
+Table 3 reports the means of the individual estimates of EC50 (413.47 +/-
+108.97 ng/mL) and Emax (31.98 +/- 12.37 %). The effect-compartment rate
+constant ke0, the sigmoidicity factor n and the baseline score E0 are not
+reported anywhere in the article, and the article has no supplement, so the PD
+model cannot be written down without inventing three of its five parameters. It
+is therefore not packaged. Fitting ke0 and n to the population curve of Figure 4
+would be a new estimation, not an extraction.
+
+# Assumptions and deviations
+
+* **Parameters are means of individual estimates.** Table 2 reports the mean,
+  SD, 95% CI of the mean, minimum and maximum of the individual Bayesian
+  estimates. The means are used as the typical values. Under the log-normal
+  inter-subject variability the authors report, the population typical
+  (median) value would be somewhat lower than these arithmetic means; the paper
+  does not print it.
+* **No between-subject variability.** The paper states that inter-subject
+  variability was log-normal on all PK parameters but does not report the
+  variances. The SD column of Table 2 is the spread of the (shrunken)
+  individual estimates, not an omega, so no variance is derived from it and the
+  model is typical-value only. For reference, the Table 2 SDs correspond to
+  coefficients of variation of 43% (CL/F), 22% (V/F), 7% (K12), 20% (K21) and
+  19% (Ka) across individual estimates.
+* **Residual error.** The paper used a heteroscedastic (1/y^2) error model,
+  which corresponds to proportional error, but does not report its magnitude.
+  `propSd` is `fixed(0)` and should be replaced before the model is used for
+  estimation or stochastic simulation.
+* **V/F is the central volume.** The model is parameterized with CL/F, V/F,
+  K12, K21 and Ka, so V/F is the central-compartment volume and the
+  peripheral volume is V/F x K12 / K21 (about 299 L; Vss about 430 L).
+* **Cohort size in the summary tables.** The half-widths of the 95% CIs in
+  Tables 1 and 2 are smaller than 60 subjects with the printed SDs would give
+  (for example CL/F 8.39 +/- 3.62 with CI 7.20-9.58 implies about 37
+  subjects). The paper does not explain the difference; the population
+  metadata uses the 60 enrolled patients.
+* **Units.** Doses are in mg as the paper reports them; the paper does not
+  say whether doses are expressed as methadone hydrochloride or methadone
+  base, and no conversion is applied. Concentrations are in ng/mL.
+* **Steady state.** The paper fitted a steady-state model. The vignette reaches
+  steady state by simulating 14 once-daily doses.
+* **Errata.** No erratum or correction was found for this article (EuropePMC,
+  checked 2026-12-24).

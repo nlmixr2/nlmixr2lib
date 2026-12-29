@@ -366,13 +366,13 @@ Sexton_2024_lanadelumab_qsp <- function() {
       description = "Total body weight",
       units = "kg",
       type = "continuous",
-      reference_category = NA_character_,
       notes = paste(
         "Allometric size descriptor on lanadelumab CL/F and V/F, normalised to 70 kg",
         "(MOESM6 virtual-patient sampler line 47:",
         "value = mean * (body_weight / 70)^WT_exponent * exp(eta)).",
         "The virtual population samples WT log-normally with mean 81.1 kg and",
-        "CV 28.1%, truncated to 36.7-178 kg (MOESM7 weight_Param_info)."
+        "CV 28.1%, truncated to 36.7-178 kg (MOESM7 weight_Param_info).",
+        "Reference: NA."
       ),
       source_name = "WT"
     )

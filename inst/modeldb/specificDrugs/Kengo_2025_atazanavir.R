@@ -293,7 +293,7 @@ Kengo_2025_atazanavir <- function() {
     label("First-order absorption rate constant from depot to central without rifampicin (1/h)")     # Table 2 ka '6 Fixed'; THETA 3 FIX
     lmtt <- log(0.499)
     label("Mean transit time through the absorption transit chain (h)")                              # Table 2 MTT 0.499 (0.429-0.574); THETA 7
-    lnn <- fixed(log(10))
+    lntr <- fixed(log(10))
     label("Number of absorption transit compartments in the Savic chain (unitless)")                 # Table 2 NN '10 Fixed'; THETA 15 FIX
     lfdepot <- fixed(log(1))
     label("Relative oral bioavailability at the reference regimen (fraction)")                       # Table 2 bioavailability '1 fixed'; THETA 4 FIX
@@ -305,7 +305,7 @@ Kengo_2025_atazanavir <- function() {
     # exact inversion of the reported quantity: log(2) / 0.963 = 0.71979 1/h.
     lke0 <- log(log(2) / 0.963)
     label("Plasma-to-PBMC equilibration rate constant (1/h)")                                        # Table 2 PBMC equilibration half-life 0.963 h (0.546-1.51); THETA 17
-    lppc <- log(0.653)
+    lkp_pbmc <- log(0.653)
     label("Plasma-to-PBMC pseudo-partition coefficient (fraction)")                                  # Table 2 PBMC pseudo-partition coefficient 0.653 (0.538-0.797); THETA 18
 
     # --- Regimen covariate effects. The source encodes rifampicin through a
@@ -472,10 +472,10 @@ Kengo_2025_atazanavir <- function() {
     vp <- exp(lvp) * (FFM / 42)^e_ffm_vc
     ka <- exp(lka + iov_ka * iov_scale) * ka_rif
     mtt <- exp(lmtt + iov_mtt * iov_scale)
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot * iov_scale) * fdepot_rif
     ke0 <- exp(lke0)
-    ppc <- exp(lppc)
+    kp_pbmc <- exp(lkp_pbmc)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -493,13 +493,13 @@ Kengo_2025_atazanavir <- function() {
     # arrive in the depot as a bolus; f(depot) <- 0 preserves that.
     Cc <- central / vc
 
-    d/dt(depot) <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot) <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     # The PBMC state holds a concentration, not an amount: $DES integrates
     # DADT(4) = KE0*(PPC*C2 - A(4)) against C2 = A(2)/V, and $ERROR reads the
     # state back directly as CC = A(4).
-    d/dt(effect) <- ke0 * (ppc * Cc - effect)
+    d/dt(effect) <- ke0 * (kp_pbmc * Cc - effect)
 
     f(depot) <- 0
 

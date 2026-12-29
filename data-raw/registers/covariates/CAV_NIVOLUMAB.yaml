@@ -1,0 +1,34 @@
+names:
+- CAV_NIVOLUMAB
+type: continuous
+scope: specific
+units: ug/mL
+description: 'Average serum concentration of nivolumab over a model-specified averaging
+  window (Cav = AUC_window / window length), supplied as a per-subject data column
+  derived from a population PK model. Drug-suffixed sibling of `CAV`, used when a
+  single model carries the average concentrations of two or more drugs so that plain
+  `CAV` (the average concentration of *the* modelled drug) would be ambiguous. Units:
+  document per-model via `covariateData[[CAV_NIVOLUMAB]]$units`.'
+source_aliases:
+- alias: CAVGN
+  note: '`CAVGN`, `Nivolumab daily C avg` -- Du 2024 Appendix S1 Table S4 and Table
+    1 (time-varying daily average: AUC over each calendar day divided by one day,
+    simulated from the empirical-Bayes PK parameters; 0 for ipilimumab monotherapy).'
+  from: bullet
+example_models:
+- Sangro_2023_nivolumab_ipilimumab_orr.R
+- Sangro_2023_nivolumab_ipilimumab_os.R
+- Du_2024_nivolumab_ipilimumab_imae.R
+notes: 'Reference: enters the exposure term of an exposure-response model linearly
+  or on the natural-log scale, per model. A member of the `CAV_<full INN>` family:
+  one column per drug, the suffix spelled out as the full INN, so a combination model
+  can carry each drug''s average concentration side by side (the companion `CAV_IPILIMUMAB`
+  below is the founding pair). The averaging window is model-specific and must be
+  stated in each model''s `covariateData[[CAV_NIVOLUMAB]]$notes`: in Sangro 2023 it
+  is the first dosing interval (Cavg1), chosen to avoid confounding by nivolumab''s
+  response-dependent time-varying clearance; in Du 2024 it is each calendar day, so
+  the column is time-varying with one value per day of follow-up. Single-drug models
+  keep using plain `CAV`.'
+gloss: canonical for nivolumab average serum concentration in a model that also carries
+  another drug's average concentration
+section: Drug exposure metrics

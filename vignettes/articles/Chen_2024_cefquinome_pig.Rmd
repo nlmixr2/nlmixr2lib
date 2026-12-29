@@ -1,0 +1,349 @@
+---
+title: "Cefquinome against Actinobacillus pleuropneumoniae in pig lung (Chen 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefquinome against Actinobacillus pleuropneumoniae in pig lung (Chen 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Chen 2024 measured free (unbound) cefquinome in the lung interstitial fluid of
+pigs with experimental *Actinobacillus pleuropneumoniae* pneumonia by lung
+microdialysis, ran a 24 h dose-fractionation study, and related the change in
+lung bacterial count to three PK/PD indices with the same inhibitory sigmoid
+Emax model (equation 3). Each fit is packaged as its own file, sharing this
+vignette.
+
+| Model file | PK/PD index | R^2 | Parameter source |
+|---|---|---|---|
+| `Chen_2024_cefquinome_pig_tmic`    | %fT > MIC (percent) | **0.96** | Table 2 (printed) |
+| `Chen_2024_cefquinome_pig_aucmic`  | fAUC24h/MIC (h)     | 0.84 | digitised from Figure 5A |
+| `Chen_2024_cefquinome_pig_cmaxmic` | fCmax/MIC           | 0.72 | digitised from Figure 5B |
+
+* Citation: `r rxode2::rxode(readModelDb("Chen_2024_cefquinome_pig_tmic"))$reference`
+* Article: <https://doi.org/10.3389/fvets.2024.1390336> (PMCID: PMC11002211, open access, CC BY)
+
+The paper's selected index is **%fT > MIC** (bold above), from which it
+concludes that cefquinome is time-dependent against *A. pleuropneumoniae*. Only
+that fit's parameters are printed; the other two are drawn in Figure 5 and were
+digitised by the maintainers (see "Digitised fits" below).
+
+```{r stems}
+stems <- c(
+  tmic = "Chen_2024_cefquinome_pig_tmic",
+  aucmic = "Chen_2024_cefquinome_pig_aucmic",
+  cmaxmic = "Chen_2024_cefquinome_pig_cmaxmic"
+)
+cov_of <- c(tmic = "FTMIC_CEFQ", aucmic = "AUCMIC_CEFQ", cmaxmic = "CMAXMIC_CEFQ")
+uis <- lapply(stems, function(s) rxode2::rxode(readModelDb(s)))
+```
+
+```{r descriptions, results = "asis"}
+cat("**`", stems[["tmic"]], "`** -- ", uis$tmic$description, "\n\n", sep = "")
+```
+
+# Population
+
+Six-week-old crossbred pigs (Landrace x Large White x Duroc), 13.5-15.0 kg,
+were inoculated intratracheally with 0.2 mL/kg of an approximately
+3.5 x 10^7 CFU/mL suspension of *A. pleuropneumoniae* CVCC259 (cefquinome MIC
+0.008 ug/mL). Three hours later the lung burden was 5.97-6.88 log10 CFU/g
+(mean 6.57) and treatment began.
+
+**Pharmacodynamic cohort (the data these models were fitted to).** Ten
+intramuscular regimens -- total daily doses of 0.25, 0.5, 1, 2 and 4 mg/kg
+given once (q24h) or as two equal doses 12 h apart (q12h) -- with three pigs per
+regimen. Pigs were killed 24 h after the first dose; 5 g of lung from three
+areas was homogenised and plated in triplicate. Untreated saline controls were
+killed at 0 and 24 h; their lung count rose by 2.37 log10 CFU/g (Results).
+
+**Pharmacokinetic cohort.** Eight infected pigs per single intramuscular dose
+of 0.125, 0.25, 0.5, 1, 2 and 4 mg/kg, sampled through a CMA 20 microdialysis
+probe in the lung parenchyma at 1.5 uL/min for 24 h (in vivo relative recovery
+47.23% by retrodialysis). The indices were computed non-compartmentally from
+these lung dialysate profiles and the MIC.
+
+```{r population}
+str(readModelDb(stems[["tmic"]])()$population[c("species", "n_subjects", "disease_state", "dose_range")],
+    max.level = 1, width = 78)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `Cc = e0 - (e0 - emax)*ce^N/(ce^N + EC50^N)` | n/a | Materials and methods, "Data analysis", equation 3 |
+| `e0` (all three files) | 2.28 | Table 2, "Emax (delta Log10 CFU/g)", defined as the control-group change |
+| `emax`, %fT > MIC | -3.82 | Table 2, "E0 (delta Log10 CFU/g)", defined as the maximum antibacterial effect |
+| `lec50`, %fT > MIC | log(27) | Table 2, "EC50 (%)" |
+| `lhill`, %fT > MIC | log(2.64) | Table 2, "Slope (N)" |
+| `emax` / `lec50` / `lhill`, fAUC24h/MIC | -3.975 / log(84.29) / log(0.8401) | digitised from the fitted curve of Figure 5A |
+| `emax` / `lec50` / `lhill`, fCmax/MIC | -7.979 / log(212.6) / log(0.2143) | digitised from the fitted curve of Figure 5B |
+| `addSd` (all three) | 0 (FIXED) | not reported; only R^2 is given (Results; Figure 5) |
+| %fT > MIC targets for stasis, 1, 2, 3 log10 reduction | 22.45 / 28.86 / 37.62 / 56.46% | Table 2 lower block; Abstract |
+| MIC | 0.008 ug/mL | Results, "Susceptibility testing" |
+| Start-of-treatment lung burden | 6.57 log10 CFU/g | Abstract; Discussion |
+| Lung PK, secondary parameters | per dose | Table 1 (not packaged; see Assumptions and deviations) |
+
+## The inverted Emax / E0 naming
+
+Equation 3 is printed as `E = Emax - (Emax - E0) * Ce^N / (Ce^N + EC50^N)`, and
+the text defines "Emax represents the change of bacterial count in the control
+group lungs, E0 represents the maximum antibacterial effect". Table 2 agrees:
+"Emax" = +2.28 (net growth without drug) and "E0" = -3.82. This is the reverse
+of normal usage, and the same inversion appears in the library's other
+cefquinome PK/PD-index models (`Gao_2025_cefquinome_pkpd_index`,
+`Wei_2026_cefquinome_enrofloxacin_*`). The model files map the paper's "Emax"
+onto the canonical `e0` (effect at zero exposure) and its "E0" onto the
+canonical `emax` (maximal drug effect); no value changes.
+
+```{r inverted}
+tmic_ini <- uis$tmic$iniDf
+stopifnot(
+  tmic_ini$est[tmic_ini$name == "e0"] == 2.28,
+  tmic_ini$est[tmic_ini$name == "emax"] == -3.82
+)
+```
+
+`E` is measured from the burden **at the start of treatment**, not against the
+24 h control, which is why `e0` is a positive net-growth value rather than ~0.
+
+# Simulation helper
+
+The models have no ODE states: the output `Cc` is the 24 h change in lung
+log10 CFU/g, evaluated algebraically from the index covariate. A grid of index
+values is evaluated as the observation rows of a single subject.
+
+```{r helper}
+effect_at <- function(model, index) {
+  ui <- rxode2::rxode(readModelDb(stems[[model]]))
+  d <- data.frame(id = 1L, time = seq_along(index) - 1, evid = 0L, amt = 0)
+  d[[cov_of[[model]]]] <- index
+  sim <- rxode2::rxSolve(ui, d, returnType = "data.frame", covsInterpolation = "locf")
+  sim$Cc
+}
+```
+
+# Published index targets (Table 2)
+
+Chen 2024 Table 2 gives the %fT > MIC needed for net stasis and for 1, 2 and
+3 log10 CFU/g reductions over 24 h. These are read off the fitted curve, so the
+packaged `Chen_2024_cefquinome_pig_tmic` must reproduce them.
+
+```{r targets}
+grid <- seq(0, 100, by = 0.01)
+e_grid <- effect_at("tmic", grid)
+stopifnot(all(diff(e_grid) <= 0))
+target_e <- c(stasis = 0, `1 log10` = -1, `2 log10` = -2, `3 log10` = -3)
+published <- c(22.45, 28.86, 37.62, 56.46)
+recovered <- approx(rev(e_grid), rev(grid), xout = target_e)$y
+targets <- data.frame(
+  `Reduction` = names(target_e),
+  `Published %fT>MIC` = published,
+  `Model %fT>MIC` = round(recovered, 2),
+  `Difference (%)` = round(100 * (recovered - published) / published, 1),
+  check.names = FALSE
+)
+knitr::kable(targets)
+stopifnot(
+  # stasis, 1 and 2 log10: within the rounding of EC50 = 27 and N = 2.64
+  all(abs(targets$`Difference (%)`[1:3]) < 1.5),
+  # 3 log10: the printed target sits 3.2% above the printed curve; see Errata
+  abs(targets$`Difference (%)`[4]) < 4
+)
+```
+
+The stasis, 1 log10 and 2 log10 targets reproduce to about 1%, which is the
+size expected from EC50 being printed to two significant figures. The 3 log10
+target (56.46%) is 3.2% above the value the printed parameters give (54.67%).
+Near the plateau the target is very sensitive to `emax`: the printed curve only
+reaches -3 log10 at the 86.6% point of its kill range. No parameter was adjusted;
+see Errata.
+
+# Figure 5 replication
+
+The fitted curves of all three packaged models, against the individual-pig
+effects read from Figure 5 by the maintainers (red circles in the paper;
+overlapping circles at the same index value cannot all be separated, so 25-27
+of the 30 treated pigs per panel are recovered, plus the control point at zero).
+
+```{r fig5-data}
+fig5_points <- bind_rows(
+  data.frame(model = "aucmic",
+    x = c(0, 159, 159, 163.9, 168.9, 168.9, 337.8, 337.8, 337.8, 347.7, 347.7, 347.7, 516.6, 516.6,
+          516.6, 700.4, 700.4, 1033, 1033, 1083, 2156, 2156, 2161, 2802, 2802, 2802),
+    y = c(2.29, -2.82, -1.99, -1.17, -3.29, -1.87, -3.76, -3.49, -3.15, -2.34, -2.04, -1.74, -3.10,
+          -2.92, -2.41, -3.86, -3.57, -3.76, -3.49, -3.18, -3.86, -3.74, -4.09, -3.72, -3.32, -3.02)),
+  data.frame(model = "cmaxmic",
+    x = c(0, 28.17, 28.17, 28.17, 46.48, 61.97, 61.97, 61.97, 61.97, 61.97, 121.1, 121.1, 121.1,
+          149.3, 149.3, 164.8, 180.3, 180.3, 191.5, 191.5, 191.5, 338, 338, 338, 369, 740.8, 740.8,
+          740.8),
+    y = c(2.30, -3.28, -2.91, -2.79, -3.29, -3.76, -3.46, -3.18, -1.89, -1.15, -2.36, -2.02, -1.75,
+          -3.86, -3.56, -3.66, -3.76, -3.46, -3.11, -2.92, -2.42, -4.10, -3.90, -3.74, -3.19, -3.69,
+          -3.29, -3.03)),
+  data.frame(model = "tmic",
+    x = c(0, 34.74, 34.74, 40.91, 40.91, 40.91, 44.48, 44.48, 44.48, 69.16, 69.48, 69.48, 69.64,
+          82.14, 82.14, 82.14, 89.29, 89.29, 98.21, 99.68, 99.68, 99.68, 99.68, 99.68, 99.68, 99.68,
+          99.84, 100.3),
+    y = c(2.30, -1.92, -1.17, -2.37, -2.07, -1.77, -3.13, -2.93, -2.43, -3.03, -3.30, -2.78, -2.90,
+          -3.80, -3.50, -3.18, -3.90, -3.58, -3.20, -3.85, -3.73, -3.60, -3.47, -3.33, -3.22, -3.03,
+          -4.12, -3.95))
+)
+xmax <- c(tmic = 100, aucmic = 3000, cmaxmic = 800)
+curves <- bind_rows(lapply(names(stems), function(m) {
+  x <- c(seq(0, xmax[[m]] * 0.02, length.out = 200), seq(xmax[[m]] * 0.02, xmax[[m]], length.out = 400))
+  data.frame(model = m, x = x, Cc = effect_at(m, x))
+}))
+panel_lab <- c(aucmic = "A: fAUC24h/MIC (h)", cmaxmic = "B: fCmax/MIC", tmic = "C: %fT > MIC")
+```
+
+```{r fig5, fig.height = 7, fig.cap = "Replicates Figure 5 of Chen 2024: change in lung A. pleuropneumoniae count over 24 h against each PK/PD index. Lines: packaged models; points: individual pigs digitised from the figure."}
+ggplot(curves, aes(x, Cc)) +
+  geom_line(colour = "blue") +
+  geom_point(data = fig5_points, aes(x, y), shape = 1, colour = "red") +
+  facet_wrap(~ model, ncol = 2, scales = "free_x", labeller = labeller(model = panel_lab)) +
+  coord_cartesian(ylim = c(-5, 3)) +
+  labs(x = "PK/PD index", y = "Change in log10 CFU/g over 24 h") +
+  theme_bw()
+```
+
+The individual-pig R^2 of each packaged curve against the digitised points is
+shown below. It is lower than the R^2 printed in the figure for all three
+indices, including the %fT > MIC fit whose parameters are printed, so the
+paper's R^2 was evidently not computed on individual pigs in this way (and the
+Discussion quotes a second set, 0.97 / 0.87 / 0.79). The ranking of the three
+indices is reproduced.
+
+```{r r2}
+r2 <- fig5_points |>
+  group_by(model) |>
+  group_modify(function(d, k) {
+    pred <- effect_at(k$model, d$x)
+    data.frame(n = nrow(d), r2 = 1 - sum((d$y - pred)^2) / sum((d$y - mean(d$y))^2))
+  }) |>
+  ungroup() |>
+  mutate(printed = c(aucmic = 0.84, cmaxmic = 0.72, tmic = 0.96)[model])
+knitr::kable(r2 |> dplyr::rename(Model = model, `Pigs digitised` = n, `R^2 (digitised pigs)` = r2,
+                                 `R^2 printed (Figure 5)` = printed), digits = 3)
+r2v <- setNames(r2$r2, r2$model)
+stopifnot(r2v[["tmic"]] > r2v[["aucmic"]], r2v[["aucmic"]] > r2v[["cmaxmic"]])
+```
+
+# Digitised fits
+
+The fAUC24h/MIC and fCmax/MIC fits print no parameters. The maintainers
+isolated the blue fitted line of Figure 5A and 5B by colour, calibrated both axes
+on their tick marks, and fitted equation 3 to the line pixels by minimising the
+pixel-space distance from every line pixel to the curve (residual 0.37 px in
+both panels). The drawn lines leave the y-axis too steeply for their intercept
+to be read -- the top of each line is hidden behind the axis -- so `e0` was held
+at 2.28 log10 CFU/g, the control-group change that Table 2 reports and that the
+paper defines as the same quantity for every index.
+
+The packaged models reproduce the line pixels at the sampled points below
+(digitised line values, not data):
+
+```{r digitised-gate}
+line_samples <- bind_rows(
+  data.frame(model = "aucmic",
+    x = c(119.21, 258.30, 506.66, 1003.38, 1500.10, 1967.02, 2503.48, 2900.85),
+    line = c(-1.320, -2.228, -2.849, -3.276, -3.454, -3.555, -3.644, -3.686)),
+  data.frame(model = "cmaxmic",
+    x = c(25.35, 50.70, 101.41, 202.82, 298.59, 400.00, 597.18),
+    line = c(-1.701, -2.060, -2.450, -2.824, -3.037, -3.192, -3.412))
+)
+line_samples$model_value <- unlist(lapply(split(line_samples, factor(line_samples$model, unique(line_samples$model))),
+                                          function(d) effect_at(d$model[1], d$x)))
+line_samples$diff <- line_samples$model_value - line_samples$line
+knitr::kable(line_samples, digits = 3)
+# One pixel is 1/30 log10 CFU/g; the curve lies within a pixel of the line.
+stopifnot(max(abs(line_samples$diff)) < 0.05)
+```
+
+**Applying the same digitisation to Figure 5C is a check on the figure, and it
+does not land on Table 2.** The %fT > MIC line in Figure 5C is best described by
+`emax` = -3.61, EC50 = 29.1% and N = 3.26 (with `e0` = 2.28), against the
+printed -3.82, 27% and 2.64. The two curves agree within about 0.15 log10
+above 40% but differ by up to 0.56 log10 near the stasis point:
+
+```{r fig5c-vs-table2}
+fig5c_line <- data.frame(
+  x = c(10.06, 20.13, 25.00, 29.87, 40.58, 50.00, 60.06, 79.87, 95.13),
+  line = c(2.100, 0.916, 0.035, -0.788, -2.118, -2.736, -3.100, -3.400, -3.500)
+)
+fig5c_line$table2_model <- effect_at("tmic", fig5c_line$x)
+fig5c_line$diff <- fig5c_line$table2_model - fig5c_line$line
+knitr::kable(fig5c_line, digits = 3)
+```
+
+The Table 2 index targets (stasis at 22.45%) follow the printed parameters, not
+the drawn line (which crosses zero near 25%), so the packaged %fT > MIC model
+uses Table 2. For the other two indices the drawn line is the only record, and
+the packaged models reproduce it. They may differ from the authors' WinNonlin
+estimates by a comparable amount.
+
+# PKNCA
+
+Not applicable: none of the three models has a PK component, and Chen 2024
+publishes no structural PK model to package (see below). Exposure enters as a
+pre-computed PK/PD index.
+
+# Assumptions and deviations
+
+* **No PK model is packaged.** Chen 2024 fitted one-compartment (0.125 and
+  0.25 mg/kg) or two-compartment (0.5-4 mg/kg) models with first-order
+  absorption to each dose group's lung dialysate profile separately in
+  WinNonlin, but printed only secondary quantities (Table 1: Tmax, Cmax,
+  half-lives, AUC) and never the clearances, volumes or rate constants. The
+  PK/PD indices were computed non-compartmentally. A user who wants to drive
+  these models from a dosing regimen must compute the index from their own free
+  lung concentration profile.
+* **fAUC24h/MIC and fCmax/MIC parameters are digitised**, with `e0` held at the
+  Table 2 control-group change (2.28) because the lines' intercepts are hidden
+  behind the y-axis. Refitting with `e0` = 2.30, or dropping the steep first 3%
+  of the x-axis, moves the fAUC24h/MIC parameters by less than 2.5%.
+* **The fCmax/MIC parameters are not individually identifiable.** With N near
+  0.2 the line is still falling at the right edge of the plot, so `emax`
+  (-7.98) is an extrapolation far below every observed effect (lowest about
+  -4.1) and trades off against EC50 and N. The curve shape over the plotted
+  range (fCmax/MIC 0-800) is well determined; do not use the model outside it.
+* **Index covariates are carried as ratios** (`AUCMIC_CEFQ`, `CMAXMIC_CEFQ`)
+  even though Chen 2024 has a single strain MIC (0.008 ug/mL). Its numerators
+  are free lung interstitial-fluid quantities, whereas the registered absolute
+  cefquinome AUC column (`AUC_CEFQ`) is a serum exposure, and keeping the ratio
+  form keeps the three files parallel. `FTMIC_CEFQ` is on the percent scale
+  (0-100).
+* **No variability and no residual error** were reported; `addSd` is fixed at
+  0 and the models are for typical-value prediction.
+* **The output is the paper's 24 h endpoint.** `Cc` is the change in lung
+  log10 CFU/g from the start of treatment to 24 h; adding it to the
+  start-of-treatment burden (mean 6.57 log10 CFU/g) gives the 24 h burden.
+
+## Errata
+
+* **3 log10 target.** Table 2's 56.46% for a 3 log10 CFU/g reduction does not
+  follow from Table 2's own parameters, which give 54.67% (3.2% lower); the
+  stasis, 1 log10 and 2 log10 targets reproduce to about 1%. The packaged model
+  keeps the printed parameters.
+* **Figure 5C versus Table 2.** The %fT > MIC line drawn in Figure 5C is not
+  the Table 2 curve (see "Digitised fits"); the largest difference is 0.56
+  log10 CFU/g at 20% fT > MIC.
+* **R^2 values.** Results and Figure 5 give R^2 = 0.96 / 0.84 / 0.72 for
+  %fT > MIC, fAUC24h/MIC and fCmax/MIC; the Discussion gives 0.97 / 0.87 /
+  0.79 for the same comparison.
+* **Control growth.** The Results state that the untreated-control lung count
+  rose by 2.37 log10 CFU/g over 24 h; Table 2's fitted control change is 2.28.
+  The packaged `e0` is the fitted 2.28.
+* **Units in Table 1.** Cmax is given in ug/mL but AUC in "ug h/g"; both are
+  dialysate (interstitial-fluid) concentrations, so the AUC unit is presumably
+  ug h/mL. Table 1 is not used by the packaged models.

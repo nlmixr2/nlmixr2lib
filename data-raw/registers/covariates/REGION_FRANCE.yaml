@@ -1,0 +1,20 @@
+names:
+- REGION_FRANCE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = study site in France (or French-population enrollment), 0 = otherwise.
+  Country-level study-site indicator used when a multi-regional trial reports a France-vs-other
+  contrast in popPK / PD parameters (cultural / behavioural-response differences,
+  regional dosing-practice differences, etc.).
+reference_category: 0 (non-France study sites; in Holford 1992 tacrine the reference
+  cohort is the US protocol 970-01).
+example_models: Holford_1992_tacrine.R
+notes: Distinct from `RACE_FRENCH` (subject ancestry, no canonical at present). Holford
+  1992 introduces this as a behavioural-response covariate rather than a PK exposure
+  covariate; the underlying mechanism is hypothesised cultural / clinical-trial-conduct
+  differences, not pharmacology. Pair with `REGION_JAPAN`, `REGION_EUROPE`, `REGION_ROW`
+  etc. when the same model needs to encode multiple geographic contrasts. Specific
+  scope until a second model ratifies the name; at that point promote to `general`.
+gloss: canonical for France study-site / enrollment-country indicator
+section: Geographic / enrollment-country indicators

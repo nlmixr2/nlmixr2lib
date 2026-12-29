@@ -1,0 +1,22 @@
+names:
+- p_car
+role: Probability of continuous smoking abstinence (continuous abstinence rate, CAR)
+  PD output (0..1); the expit of a baseline logit that demographic and nicotine-dependence
+  covariates multiply, plus an additive linear drug-exposure term. Sibling of `p_nafld`
+  and `prob_roc`.
+source_aliases:
+- alias: CAR
+  note: '`CAR` -- the printed endpoint abbreviation in the smoking-cessation literature.'
+  from: header
+example_models:
+- Ravva_2010_varenicline_car_w9_12.R
+- Ravva_2010_varenicline_car_w4_7_study1.R
+- Ravva_2010_varenicline_car_w4_7_study2.R
+- Fediuk_2021_varenicline_car_w9_12.R
+notes: The endpoint is defined over a stated multi-week abstinence window (Ravva 2010
+  uses both a weeks 4-7 and a weeks 9-12 window), and the window is a property of
+  the model rather than of the output name -- record it in the model `description`
+  and `units$concentration` rather than encoding it into the state name, so that models
+  of different windows share one canonical.
+gloss: canonical continuous-abstinence-rate-probability PD output
+section: Body-composition / disease-risk PD outputs

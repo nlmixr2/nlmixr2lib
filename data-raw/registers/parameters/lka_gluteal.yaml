@@ -1,0 +1,17 @@
+names:
+- lka_gluteal
+- lka_thigh
+- lfdepot_thigh
+type: log-transformed-pk
+role: '`lka_gluteal` and `lka_thigh` are the first-order absorption rate constants
+  (1 / time) out of the compartments `depot_im_gluteal` and `depot_im_thigh`; `lfdepot_thigh`
+  is the bioavailability of a thigh injection relative to a gluteal one. Bare forms
+  inside `model()` are `ka_gluteal`, `ka_thigh` and `f(depot_im_thigh)`. The suffix
+  is the bare site token: the `im_` infix of the compartment names is dropped, as
+  `lka_duodenum` drops the `a_` of `a_duodenum`.'
+example_models: Han_2024_cabotegravir.R
+notes: The gluteal depot is the bioavailability reference of the apparent parameters
+  in the founding example, so there is no `lfdepot_gluteal`. Ratified by the maintainers
+  2026-09-11.
+gloss: canonical site-resolved intramuscular absorption parameters
+section: Log-transformed structural PK parameters

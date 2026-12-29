@@ -84,10 +84,10 @@ Supplementary DataSheet 2 (Tables S.1-S.3).
 | `fu`, `fu_cot` | 0.95, 0.974 | DS2 Table S.3 |
 | `bpr`, `bpr_cot` | 0.8, 0.88 | DS2 Table S.3 |
 | `fm` | 0.8 | DS1 Eq 20; Methods ("approximately 80%") |
-| `lkp_fat`, `lkp_slowly_perfused`, `lkp_rapidly_perfused`, `lkp_brain` | log(1), log(2.5), log(3), log(3) | DS2 Table S.3, nicotine |
-| `lkp_kidney`, `lkp_liver`, `lkp_lung` | log(15), log(9), log(2) | DS2 Table S.3, nicotine |
-| `lkp_fat_cot`, `lkp_slowly_perfused_cot`, `lkp_rapidly_perfused_cot`, `lkp_brain_cot` | log(0.5), log(0.85), log(1.5), log(1.5) | DS2 Table S.3, cotinine |
-| `lkp_kidney_cot`, `lkp_liver_cot`, `lkp_lung_cot` | log(2), log(2), log(1) | DS2 Table S.3, cotinine |
+| `lpc_fat`, `lpc_slowly_perfused`, `lpc_rapidly_perfused`, `lpc_brain` | log(1), log(2.5), log(3), log(3) | DS2 Table S.3, nicotine |
+| `lpc_kidney`, `lpc_liver`, `lpc_lung` | log(15), log(9), log(2) | DS2 Table S.3, nicotine |
+| `lpc_fat_cot`, `lpc_slowly_perfused_cot`, `lpc_rapidly_perfused_cot`, `lpc_brain_cot` | log(0.5), log(0.85), log(1.5), log(1.5) | DS2 Table S.3, cotinine |
+| `lpc_kidney_cot`, `lpc_liver_cot`, `lpc_lung_cot` | log(2), log(2), log(1) | DS2 Table S.3, cotinine |
 
 # Simulation scenarios
 

@@ -1,0 +1,18 @@
+names:
+- extracellular
+role: Rapid-equilibrium sub-compartment of the named organ, lumping the vascular and
+  interstitial spaces which are assumed to be in instantaneous equilibrium with blood.
+  Its effective volume is `V_vascular + V_interstitial / k(b/p)` so that a single
+  blood-scale concentration describes both spaces.
+example_models:
+- Parmar_2023_spectinamide_1599_mouse_pbpk.R
+- Parmar_2023_spectinamide_1599_rat_pbpk.R
+- Parmar_2023_spectinamide_1810_mouse_pbpk.R
+- Parmar_2023_spectinamide_1810_rat_pbpk.R
+notes: Distinct from the membrane-limited `is_<organ>` interstitial-space prefix in
+  `pbpkSubCompartmentRegex`, which carries interstitium alone with the vascular space
+  held as a separate `bc_` / `vp_` state; `<organ>_extracellular` deliberately lumps
+  the two because the source model assumes instantaneous vascular-interstitial equilibrium.
+  Paired with `cellular`.
+gloss: canonical rapid-equilibrium vascular+interstitial pool suffix
+section: PBPK organ extracellular / cellular split (Parmar 2023 mPBPK family)

@@ -1,0 +1,27 @@
+names:
+- TRTPH_MAINTENANCE
+type: binary
+scope: general
+units: (binary)
+description: 1 = the record falls within the maintenance phase of the treatment protocol;
+  0 = induction (or other non-maintenance reference phase). Time-varying per record.
+  Member of the `TRTPH_<phase>` family described above; each model must document its
+  protocol's exact induction-versus-maintenance boundary in `covariateData[[TRTPH_MAINTENANCE]]$notes`
+  (for the founding infliximab IBD model, induction is weeks 0-6 and maintenance is
+  weeks 14, 22, and 54).
+reference_category: 0 (induction phase, with all other `TRTPH_` indicators 0).
+source_aliases:
+- alias: PERIOD
+  note: '`PERIOD` (`PERIOD == 1` = maintenance phase, `0` = induction phase) -- Buurman
+    2015 Equation 1, Table 3 (`theta_period`), and Results text (p. 530, 533-534).'
+  from: bullet
+example_models: Buurman_2015_infliximab.R
+notes: Bare (unqualified), spelled-out phase word per the `TRTPH_<phase>` family preamble
+  and the spelled-out canonical-name convention, parallel to `TRTPH_INDUCTION`, `TRTPH_CONSOLIDATION`,
+  and `TRTPH_CONTINUATION`. Distinct from `TRTPH_MR_MAINT`, which is the DCOG ALL-11
+  medium-risk-group maintenance block. A future protocol whose maintenance phase conflicts
+  with the generic induction-versus-maintenance meaning should qualify its member
+  with the protocol name rather than overloading this entry. Ratified by the maintainers
+  alongside the Buurman 2015 infliximab extraction.
+gloss: canonical for maintenance treatment-phase indicator
+section: Disease / treatment history

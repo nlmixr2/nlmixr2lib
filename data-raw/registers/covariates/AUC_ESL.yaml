@@ -1,0 +1,41 @@
+names:
+- AUC_ESL
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Per-subject area under the eslicarbazepine plasma concentration-time
+  curve over the 24-hour once-daily dosing interval (AUC0-24), supplied as a static
+  drug-exposure column to sequentially fitted exposure-response models that carry
+  no PK compartments of their own. Eslicarbazepine is the primary active metabolite
+  of the antiepileptic prodrug eslicarbazepine acetate (ESL) and accounts, with its
+  glucuronides, for 94% of oral systemic exposure, so it is the analyte every ESL
+  exposure-response analysis uses. At steady state under once-daily dosing the value
+  is simply `dose / (CL/F)`. Units: Document per-model via `covariateData[[AUC_ESL]]$units`.
+  Must be on the same scale as the slope or AUC50 the consuming model carries.'
+source_aliases:
+- alias: AUC
+  note: '`AUC` -- the variable name in Gidal 2018 Appendix S1 Equations E-3 and E-4,
+    printed in the paper as AUC0-24 of eslicarbazepine. Same units and orientation
+    as the canonical.'
+  from: bullet
+example_models:
+- Gidal_2018_eslicarbazepine_dizziness.R
+- Gidal_2018_eslicarbazepine_headache.R
+- Gidal_2018_eslicarbazepine_serum_sodium.R
+notes: 'Reference: enters linearly (a log-odds slope in the safety logistic models,
+  a (mmol/L)/(ng*h/mL) slope in the serum-sodium model). Set to 0 for placebo arms;
+  every consuming term then vanishes exactly and the model''s intercept is the placebo
+  value. NOT centred and NOT scaled in any model registering this column. Reference
+  values observed: 164,600 ng*h/mL on ESL 400 mg/day and 329,200 ng*h/mL on 800 mg/day
+  for a subject with the typical CL/F of 2.43 L/h (Gidal 2018). Member of the `AUC_<DRUG>`
+  family; siblings include `AUC_ELA`, `AUC_GFT1007`, `AUC_CARBO` and `AUC_GCV`. The
+  units are pinned unusually firmly for this member: Gidal 2018 Table S-6 prints its
+  serum-sodium slope units explicitly as (mmol/L)/(ng x h/mL), and the main-text worked
+  example -- a 400 mg dose increase raises AUC0-24 by 165 ug*h/mL and lowers serum
+  sodium by 0.68 mmol/L -- reproduces only on the ng*h/mL scale. Compute it from `modellib(''Gidal_2018_eslicarbazepine'')`
+  as individual `dose / cl`. Distinct from `CAV` and `CMAX`, the interval-average
+  and peak metrics from the same PK model: Gidal 2018 screened all three and retained
+  different ones for different endpoints, so do not substitute one for another when
+  reusing these models.'
+gloss: canonical for dosing-interval AUC of eslicarbazepine
+section: Drug exposure metrics

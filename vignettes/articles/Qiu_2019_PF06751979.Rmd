@@ -1,0 +1,600 @@
+---
+title: "PF-06751979 (Qiu 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PF-06751979 (Qiu 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Qiu_2019_PF06751979"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Qiu_2019_PF06751979"))$description`
+* Article: [J Alzheimers Dis 71(2):581-595 (2019)](https://doi.org/10.3233/JAD-190228) (PMC6839502)
+
+PF-06751979 is an orally administered, selective beta-site amyloid precursor
+protein cleaving enzyme-1 (BACE1) inhibitor evaluated in Phase I clinical
+studies for the reduction of amyloid-beta (Abeta) peptides in Alzheimer's
+disease. Using pooled data from studies B8271001 (NCT02509117) and B8271004
+(NCT02793232), Qiu et al. (2019) built a sequential (PPP&D) population PK/PD
+model in NONMEM 7.3 linking plasma PF-06751979 concentrations to cerebrospinal
+fluid (CSF) Abeta1-40 and Abeta1-42 via a joint Type I indirect-response
+(inhibition of production) model. Because the stage-1 two-compartment PK
+parameters were not published in the article or its supplement (Table 4 reports
+non-compartmental summaries only), `Qiu_2019_PF06751979` packages the published
+indirect-response PD layer driven by the external time-varying plasma
+concentration covariate `CP_PF06751979_NGML` (ng/mL).
+
+# Population
+
+Across the two randomized, double-blind, placebo-controlled Phase I studies
+pooled for PK/PD modeling (B8271001 in Glendale, CA, USA and B8271004 in
+Brussels, Belgium; Table 1 and Table 2 of Qiu et al. 2019), 101 subjects were
+randomized and 100 received study medication:
+
+* **Part A (SAD, healthy adults 18-55 years):** 16 treated male subjects (mean
+  age 33.1 years, range 23-55; mean BMI 25.3 kg/m^2, range 20.6-30.0; 12 White,
+  3 Black, 1 Asian) receiving single oral doses of 3 to 540 mg fasted plus
+  200 mg fed.
+* **Part B (MAD, healthy adults 18-55 years):** 60 treated male subjects (mean
+  age 36.8 years, range 18-54; mean BMI 25.3 kg/m^2, range 18.3-30.4; 31 White,
+  15 Black, 12 Asian including 10 Japanese subjects in B8271004, 2 Other)
+  receiving 5, 15, 50, 125, or 275 mg once daily (QD) or placebo for 14 days.
+  CSF lumbar punctures for Abeta1-40 and Abeta1-42 were obtained at baseline
+  (Day 0 or Day -3) and 24 h after the Day 14 dose (Day 15) in the 50, 125, and
+  275 mg QD cohorts and pooled placebo arms (Table 5: `n = 38` evaluable male
+  subjects: 10 placebo, 8 at 50 mg, 12 at 125 mg, 8 at 275 mg).
+* **Part C (multiple doses, healthy older subjects 60-85 years):** 24 treated
+  subjects (11 male, 13 female; mean age 67.9 years, range 62-75; mean BMI
+  25.7 kg/m^2, range 20.9-30.9; 19 White, 4 Black, 1 Asian) receiving 50 or
+  125 mg QD or placebo for 14 days.
+
+A third Phase I study (B8271007, NCT03126721; 12 healthy adult males) evaluated
+the effect of 100 mg QD PF-06751979 on single-dose oral midazolam PK and was
+not included in the CSF PK/PD analysis.
+
+The same demographics are stored programmatically in the model's `population`
+metadata (`rxode2::rxode(readModelDb("Qiu_2019_PF06751979"))$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded in `inst/modeldb/specificDrugs/Qiu_2019_PF06751979.R`.
+The table below collects every parameter and structural equation alongside its
+source location and dimensional units.
+
+| Equation / parameter | Value | Units | Source location |
+|---|---|---|---|
+| `lrbase_abeta40` (`rbase_abeta40`) | `fixed(log(1))` (`1`) | unitless (fraction of baseline) | Normalized anchor; raw CSF Abeta1-40 pg/mL baseline not reported in Qiu 2019 (Table 5, Fig. 1, Fig. S2 report % change from baseline) |
+| `lrbase_abeta42` (`rbase_abeta42`) | `fixed(log(1))` (`1`) | unitless (fraction of baseline) | Normalized anchor; raw CSF Abeta1-42 pg/mL baseline not reported in Qiu 2019 |
+| `lkout_abeta40` (`kout_abeta40`) | `fixed(log(0.084))` (`0.084`) | 1/h | Methods, 'PK/PD modeling for CSF Abeta1-40 and Abeta1-42' (p. 584): 'fixed to 0.084/h for Abeta1-40' (from Ref. 25, Ahn et al. 2019/2020) |
+| `lkout_abeta42` (`kout_abeta42`) | `fixed(log(0.12))` (`0.12`) | 1/h | Methods, 'PK/PD modeling for CSF Abeta1-40 and Abeta1-42' (p. 584): 'and 0.12/h for Abeta1-42' (from Ref. 25, Ahn et al. 2019/2020) |
+| `limax` (`imax`) | `log(0.984)` (`0.984`, RSE 1.71%) | fraction | Results, 'PK/PD modelling for CSF Abeta1-40 and Abeta1-42' (p. 590): shared across CSF Abeta1-40 and Abeta1-42 |
+| `lic50` (`ic50`) | `log(63.7)` (`63.7`, RSE 20.3%) | ng/mL | Results, 'PK/PD modelling for CSF Abeta1-40 and Abeta1-42' (p. 590): shared across CSF Abeta1-40 and Abeta1-42 |
+| `propSd_abeta40_csf`, `propSd_abeta42_csf` | `fixed(0)` | fraction | Residual error not published in Qiu 2019; fixed to 0 for deterministic typical-value predictions |
+| `kin_abeta40`, `kin_abeta42` | `kout * rbase` | 1/h | Steady-state baseline identity for Type I indirect-response model |
+| `inh` | `imax * cp / (ic50 + cp)` | fraction | Methods & Results (pp. 584, 590): hyperbolic inhibition shared by Abeta1-40 and Abeta1-42 |
+| `d/dt(abeta40_csf)`, `d/dt(abeta42_csf)` | `kin * (1 - inh) - kout * state` | 1/h | Methods (p. 584): indirect-response inhibition of CSF Abeta production |
+
+## Dimensional analysis
+
+Every state (`abeta40_csf`, `abeta42_csf`) is a dimensionless fraction of
+baseline (`unitless`), and time is in hours (`h`):
+
+* `rbase_abeta40`, `rbase_abeta42`: `[1]` (fraction of baseline).
+* `kout_abeta40`, `kout_abeta42`: `[h^-1]`.
+* `kin_abeta40 = kout_abeta40 * rbase_abeta40`: `[h^-1] * [1] = [h^-1]`.
+* `cp = max(CP_PF06751979_NGML, 0)` and `ic50`: both `[ng/mL]`, so
+  `cp / (ic50 + cp)` is `[1]`, and `inh = imax * cp / (ic50 + cp)` is `[1]`.
+* Right-hand side of each ODE: `[h^-1] * [1] - [h^-1] * [1] = [h^-1]`, matching
+  `d/dt(state)` = `[1] / [h] = [h^-1]`.
+
+Because both ODEs are linear in their state variables, the normalized trajectory
+`R(t) = A(t) / A(0)` is mathematically independent of the absolute baseline
+concentration `A(0)` (pg/mL), so percent change from baseline
+`100 * (abeta_csf - 1)` is exact regardless of the unprinted raw baseline.
+
+# Turnover model validation
+
+Because `Qiu_2019_PF06751979` is a PD-only indirect-response model with no PK
+compartments or dosing events, non-compartmental analysis via `PKNCA` is not
+applicable. Instead, the model is validated by the four turnover-model checks
+(steady-state hold, perturbation recovery, flux balance and closed-form
+agreement, and dimensional consistency above) followed by comparison against
+the published clinical CSF Abeta reductions (Table 5, Figure 1, and
+Supplementary Figure 2 of Qiu et al. 2019).
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Qiu_2019_PF06751979"))
+```
+
+## 1. Steady-state hold (`CP = 0`)
+
+With zero PF-06751979 plasma concentration, both CSF Abeta states must remain
+at their unit baseline (`1.0`) across the entire 14-day (336 h) horizon.
+
+```{r ss-hold}
+ev_zero <- data.frame(
+  id = 1L,
+  time = seq(0, 336, by = 1),
+  evid = 0L,
+  CP_PF06751979_NGML = 0
+)
+sim_zero <- rxode2::rxSolve(mod, ev_zero, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+max_drift_40 <- max(abs(sim_zero$abeta40_csf - 1))
+max_drift_42 <- max(abs(sim_zero$abeta42_csf - 1))
+stopifnot(max_drift_40 < 1e-10, max_drift_42 < 1e-10)
+```
+
+Maximum deviation from unit baseline over 336 h: `r signif(max_drift_40, 3)` for
+`abeta40_csf` and `r signif(max_drift_42, 3)` for `abeta42_csf`.
+
+## 2. Perturbation recovery and closed-form kinetics
+
+Because `abeta40_csf(0)` and `abeta42_csf(0)` are initialized at `rbase = 1`
+inside `model()`, recovery from both sides of equilibrium is tested by:
+
+1. **Downward perturbation (drug washout):** holding `CP_PF06751979_NGML = 500 ng/mL`
+   for 24 h (suppressing CSF Abeta1-40 to 0.243 and Abeta1-42 to 0.176 of
+   baseline) followed by abrupt washout to `CP = 0` (`covsInterpolation = "locf"`).
+2. **Upward perturbation:** adding a `+1.0` unit impulse to both CSF states at
+   `t = 0` (displacing them from `1.0` to `2.0` under `CP = 0`).
+
+In both directions, each state must return monotonically to `1.0` along the
+exact first-order relaxation `1 + (R_start - 1) * exp(-kout * dt)`, with CSF
+Abeta1-42 (`kout = 0.12 /h`, `t1/2 = 5.78 h`) recovering faster than CSF
+Abeta1-40 (`kout = 0.084 /h`, `t1/2 = 8.25 h`).
+
+```{r perturbation-recovery, fig.width = 7, fig.height = 4}
+# Downward perturbation: 24 h exposure at 500 ng/mL followed by 72 h washout
+times_wash <- seq(0, 96, by = 0.5)
+ev_wash <- data.frame(
+  id = 1L,
+  time = times_wash,
+  evid = 0L,
+  CP_PF06751979_NGML = ifelse(times_wash < 24, 500, 0)
+)
+s_wash <- rxode2::rxSolve(
+  mod, ev_wash,
+  covsInterpolation = "locf",
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+r24_40 <- s_wash$abeta40_csf[s_wash$time == 24]
+r24_42 <- s_wash$abeta42_csf[s_wash$time == 24]
+s_low <- s_wash |>
+  filter(time >= 24) |>
+  mutate(
+    time = time - 24,
+    perturbation = "Post-drug washout (from suppressed)"
+  )
+
+# Upward perturbation: +1.0 impulse into each state at t = 0 under CP = 0
+ev_high <- bind_rows(
+  data.frame(
+    id = 1L, time = 0, amt = 1.0, evid = 1L,
+    cmt = "abeta40_csf", CP_PF06751979_NGML = 0
+  ),
+  data.frame(
+    id = 1L, time = 0, amt = 1.0, evid = 1L,
+    cmt = "abeta42_csf", CP_PF06751979_NGML = 0
+  ),
+  data.frame(
+    id = 1L, time = seq(0, 72, by = 0.5), amt = 0, evid = 0L,
+    cmt = "abeta40_csf", CP_PF06751979_NGML = 0
+  )
+)
+s_high <- rxode2::rxSolve(
+  mod, ev_high,
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame() |>
+  mutate(perturbation = "Upward impulse (2.0x baseline)")
+
+# Exact closed-form verification on both recovery limbs (measured ~1e-10)
+err_low_40 <- max(abs(s_low$abeta40_csf - (1 + (r24_40 - 1) * exp(-0.084 * s_low$time))))
+err_low_42 <- max(abs(s_low$abeta42_csf - (1 + (r24_42 - 1) * exp(-0.12 * s_low$time))))
+err_high_40 <- max(abs(s_high$abeta40_csf - (1 + exp(-0.084 * s_high$time))))
+err_high_42 <- max(abs(s_high$abeta42_csf - (1 + exp(-0.12 * s_high$time))))
+stopifnot(
+  err_low_40 < 1e-8,
+  err_low_42 < 1e-8,
+  err_high_40 < 1e-8,
+  err_high_42 < 1e-8
+)
+
+bind_rows(s_low, s_high) |>
+  select(time, perturbation, abeta40_csf, abeta42_csf) |>
+  pivot_longer(
+    c(abeta40_csf, abeta42_csf),
+    names_to = "species",
+    values_to = "fraction"
+  ) |>
+  mutate(
+    species = ifelse(
+      species == "abeta40_csf",
+      "CSF Abeta1-40 (kout = 0.084/h)",
+      "CSF Abeta1-42 (kout = 0.12/h)"
+    )
+  ) |>
+  ggplot(aes(time, fraction, color = species, linetype = perturbation)) +
+  geom_hline(yintercept = 1, linetype = "dotted", color = "grey40") +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Recovery time after perturbation (h)",
+    y = "CSF Abeta (fraction of baseline)",
+    color = NULL,
+    linetype = "Perturbation",
+    title = "Perturbation-recovery check under drug-free conditions (CP = 0)"
+  ) +
+  theme_bw()
+```
+
+## 3. Flux balance and exact constant-concentration response
+
+Under any constant PF-06751979 plasma concentration `C`, the net production and
+elimination fluxes balance at the steady-state fraction
+`R_ss(C) = 1 - Imax * C / (IC50 + C)`, and the transient trajectory equals
+`R_ss(C) + (1 - R_ss(C)) * exp(-kout * t)`. Checking this identity at
+`C = IC50 = 63.7 ng/mL` confirms that steady-state inhibition reaches
+`Imax / 2 = 49.2%` (`R_ss = 0.508`) and that `kin * (1 - inh) - kout * R_ss = 0`.
+
+```{r flux-and-ic50}
+ev_ic50 <- data.frame(
+  id = 1L,
+  time = seq(0, 120, by = 1),
+  evid = 0L,
+  CP_PF06751979_NGML = 63.7
+)
+sim_ic50 <- rxode2::rxSolve(mod, ev_ic50, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+r_ss_ic50 <- 1 - 0.984 * 63.7 / (63.7 + 63.7)
+exact_40 <- r_ss_ic50 + (1 - r_ss_ic50) * exp(-0.084 * sim_ic50$time)
+exact_42 <- r_ss_ic50 + (1 - r_ss_ic50) * exp(-0.12 * sim_ic50$time)
+stopifnot(
+  max(abs(sim_ic50$abeta40_csf - exact_40)) < 1e-8,
+  max(abs(sim_ic50$abeta42_csf - exact_42)) < 1e-8,
+  abs(tail(sim_ic50$abeta40_csf, 1) - r_ss_ic50) < 1e-4,
+  abs(tail(sim_ic50$abeta42_csf, 1) - r_ss_ic50) < 1e-5
+)
+
+# Symbolic / numerical flux balance at C = IC50
+flux_40 <- 0.084 * (1 - 0.984 * 0.5) - 0.084 * r_ss_ic50
+flux_42 <- 0.12 * (1 - 0.984 * 0.5) - 0.12 * r_ss_ic50
+stopifnot(abs(flux_40) < 1e-15, abs(flux_42) < 1e-15)
+```
+
+# Comparison against published clinical CSF Abeta reductions
+
+## Day 15 CSF Abeta1-40 and Abeta1-42 reductions (Table 5 and Figure 1)
+
+Qiu et al. (2019) Table 5 and Figure 1 report mean percent changes from
+baseline (and placebo-adjusted percent changes) in CSF Abeta1-40 and Abeta1-42
+measured 24 h after the Day 14 dose in healthy adults receiving 50, 125, or
+275 mg QD. Because the stage-1 popPK parameters are unpublished, two
+exposure drivers derived strictly from Table 4 (Part B, Day 14 healthy adults)
+are evaluated here:
+
+1. **Constant steady-state average concentration** (`Cavg = AUCtau / 24 h`:
+   `176.5`, `582.9`, and `1227.9 ng/mL` at 50, 125, and 275 mg QD).
+2. **Illustrative pulsatile QD plasma profile** (`covsInterpolation = "linear"`)
+   interpolating linearly from Table 4 Day-14 `Cmin` at `0 h` to `Cmax` at
+   `Tmax` (`3-4 h`) and exponentially back to `Cmin` at `24 h` repeated for
+   14 days, so that CSF Abeta is evaluated at the exact Day 15 trough time
+   (`t = 336 h`, 24 h after the Day 14 dose) as well as across the Day 14
+   dosing interval.
+
+```{r table5-comparison, fig.width = 7, fig.height = 4.5}
+mad_arms <- tibble::tribble(
+  ~dose_mg, ~arm, ~cmax, ~tmax, ~cmin, ~auctau,
+  ~obs_40_raw, ~obs_40_pbo, ~obs_42_raw, ~obs_42_pbo,
+  50, "50 mg QD", 245.7, 3.0, 120.4, 4236, -70.2, -68.1, -71.9, -69.9,
+  125, "125 mg QD", 837.6, 4.0, 390.3, 13990, -85.5, -83.8, -86.4, -84.8,
+  275, "275 mg QD", 1869.0, 4.0, 868.5, 29470, -92.9, -92.1, -93.6, -92.9
+) |>
+  mutate(cavg = auctau / 24)
+
+# Build a 14-day (336 h) pulsatile QD plasma profile matching Table 4 Day-14
+# Cmin, Tmax, and Cmax for each MAD cohort (linear rise to Tmax, exponential
+# decay to Cmin over [Tmax, 24 h], scaled so interval mean matches Cavg).
+make_pulsatile_profile <- function(cmin, cmax, tmax, cavg, days = 14L, dt = 0.5) {
+  times_day <- seq(0, 24 - dt, by = dt)
+  kel_eff <- log(cmax / cmin) / (24 - tmax)
+  cp_day <- ifelse(
+    times_day <= tmax,
+    cmin + (cmax - cmin) * (times_day / tmax),
+    cmax * exp(-kel_eff * (times_day - tmax))
+  )
+  cp_day <- cp_day * (cavg / mean(cp_day))
+  all_t <- seq(0, days * 24, by = dt)
+  idx <- floor((all_t %% 24) / dt) + 1L
+  data.frame(
+    id = 1L,
+    time = all_t,
+    evid = 0L,
+    CP_PF06751979_NGML = cp_day[idx]
+  )
+}
+
+run_arm <- function(row_i) {
+  r <- mad_arms[row_i, ]
+  # Constant Cavg driver
+  ev_cavg <- data.frame(
+    id = 1L,
+    time = c(0, 336),
+    evid = 0L,
+    CP_PF06751979_NGML = r$cavg
+  )
+  s_cavg <- rxode2::rxSolve(mod, ev_cavg, rtol = 1e-10, atol = 1e-12) |>
+    as.data.frame()
+  # Pulsatile QD driver (Day 14 interval and Day 15 trough at 336 h)
+  ev_puls <- make_pulsatile_profile(r$cmin, r$cmax, r$tmax, r$cavg)
+  s_puls <- rxode2::rxSolve(
+    mod, ev_puls,
+    covsInterpolation = "linear",
+    rtol = 1e-10, atol = 1e-12
+  ) |> as.data.frame()
+  d14 <- s_puls |> filter(time >= 312, time <= 336)
+  d15 <- s_puls |> filter(time == 336)
+  tibble::tibble(
+    arm = r$arm,
+    dose_mg = r$dose_mg,
+    cavg = round(r$cavg, 1),
+    pred_cavg_pct = round(100 * (s_cavg$abeta40_csf[2] - 1), 1),
+    pred_40_trough = round(100 * (d15$abeta40_csf - 1), 1),
+    pred_40_avg = round(100 * (mean(d14$abeta40_csf) - 1), 1),
+    obs_40_raw = r$obs_40_raw,
+    obs_40_pbo = r$obs_40_pbo,
+    pred_42_trough = round(100 * (d15$abeta42_csf - 1), 1),
+    pred_42_avg = round(100 * (mean(d14$abeta42_csf) - 1), 1),
+    obs_42_raw = r$obs_42_raw,
+    obs_42_pbo = r$obs_42_pbo
+  )
+}
+
+cmp_tab5 <- bind_rows(lapply(seq_len(nrow(mad_arms)), run_arm))
+
+# Verify predictions track Table 5 raw and placebo-adjusted reductions closely
+# (within 4 percentage points of raw observed change and 6 points of placebo-
+# adjusted change across all three MAD arms and both Abeta species).
+stopifnot(
+  all(abs(cmp_tab5$pred_40_trough - cmp_tab5$obs_40_raw) < 4),
+  all(abs(cmp_tab5$pred_42_trough - cmp_tab5$obs_42_raw) < 4),
+  all(abs(cmp_tab5$pred_40_trough - cmp_tab5$obs_40_pbo) < 6),
+  all(abs(cmp_tab5$pred_42_trough - cmp_tab5$obs_42_pbo) < 6)
+)
+
+cmp_tab5 |>
+  select(
+    arm, cavg,
+    pred_40_trough, obs_40_raw, obs_40_pbo,
+    pred_42_trough, obs_42_raw, obs_42_pbo
+  ) |>
+  rename(
+    "Dose" = arm,
+    "Day 14 Cavg (ng/mL)" = cavg,
+    "Sim Abeta1-40 Day 15 (%)" = pred_40_trough,
+    "Obs Abeta1-40 raw (%)" = obs_40_raw,
+    "Obs Abeta1-40 pbo-adj (%)" = obs_40_pbo,
+    "Sim Abeta1-42 Day 15 (%)" = pred_42_trough,
+    "Obs Abeta1-42 raw (%)" = obs_42_raw,
+    "Obs Abeta1-42 pbo-adj (%)" = obs_42_pbo
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "Simulated Day 15 trough CSF Abeta1-40 and Abeta1-42 percent change from",
+      "baseline (driven by Table 4 Day-14 exposure) vs. Qiu 2019 Table 5."
+    )
+  )
+```
+
+```{r figure-1-comparison, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 1 of Qiu 2019 (placebo-adjusted CSF Abeta1-40 and Abeta1-42
+# reductions at 50, 125, and 275 mg QD) overlaid with model predictions.
+fig1_obs <- tibble::tribble(
+  ~arm, ~species, ~obs_pbo, ~ci_lo, ~ci_hi,
+  "50 mg QD", "Abeta1-40", -68.1, -75.87, -57.86,
+  "125 mg QD", "Abeta1-40", -83.8, -85.65, -81.78,
+  "275 mg QD", "Abeta1-40", -92.1, -93.15, -90.98,
+  "50 mg QD", "Abeta1-42", -69.9, -75.38, -63.15,
+  "125 mg QD", "Abeta1-42", -84.8, -86.64, -82.74,
+  "275 mg QD", "Abeta1-42", -92.9, -93.85, -91.74
+) |>
+  mutate(arm = factor(arm, levels = c("50 mg QD", "125 mg QD", "275 mg QD")))
+
+fig1_sim <- cmp_tab5 |>
+  select(arm, pred_40_trough, pred_42_trough) |>
+  pivot_longer(
+    c(pred_40_trough, pred_42_trough),
+    names_to = "species",
+    values_to = "sim_pct"
+  ) |>
+  mutate(
+    species = ifelse(species == "pred_40_trough", "Abeta1-40", "Abeta1-42"),
+    arm = factor(arm, levels = c("50 mg QD", "125 mg QD", "275 mg QD"))
+  )
+
+ggplot(fig1_obs, aes(x = species, y = obs_pbo, color = arm)) +
+  geom_point(position = position_dodge(width = 0.45), size = 2.8) +
+  geom_errorbar(
+    aes(ymin = ci_lo, ymax = ci_hi),
+    width = 0.14,
+    position = position_dodge(width = 0.45)
+  ) +
+  geom_point(
+    data = fig1_sim,
+    aes(x = species, y = sim_pct, color = arm),
+    shape = 4,
+    size = 3.5,
+    stroke = 1.1,
+    position = position_dodge(width = 0.45)
+  ) +
+  coord_cartesian(ylim = c(-100, -50)) +
+  labs(
+    x = "CSF Abeta fragment",
+    y = "Change from baseline (%)",
+    color = "Regimen",
+    title = "Figure 1 benchmark: observed (points, 80% CI) vs. simulated (x)",
+    caption = paste(
+      "Points and 80% CI: placebo-adjusted Day 15 reductions from Qiu 2019",
+      "Figure 1 / Table 5. Crosses: Qiu_2019_PF06751979 simulated Day 15",
+      "trough reductions driven by Table 4 Day-14 exposure."
+    )
+  ) +
+  theme_bw()
+```
+
+## Steady-state target dose projections (Supplementary Figure 2)
+
+Qiu et al. (2019) Results (p. 590) and Supplementary Figure 2 state that
+PF-06751979 30, 75, and 110 mg QD are predicted to produce average steady-state
+reductions of approximately **60%**, **80%**, and **85%** in CSF Abeta1-40 and
+Abeta1-42, respectively, in roughly 50% of subjects. Combining the packaged PD
+model with the Table 4 Part B NCA apparent clearance (`CL/F = 197 mL/min =
+11.82 L/h` in the linear <= 50 mg regime, and `149 mL/min = 8.94 L/h` in the
+higher-bioavailability > 100 mg regime) reproduces all three target benchmarks.
+
+```{r supp-fig-2-benchmark, fig.width = 7, fig.height = 4}
+# Dose-exposure mapping from Table 4 Part B Day 14 NCA CL/F (mL/min -> L/h)
+# 30 mg and 75 mg lie below the paper's >100 mg higher-F regime (CL/F ~11.82 L/h);
+# 110 mg lies above 100 mg (higher relative F; Table 4 125 mg CL/F = 8.94 L/h).
+proj_doses <- tibble::tribble(
+  ~dose_mg, ~cl_f_lh, ~paper_target_pct,
+  30, 197.0 * 60 / 1000, -60,
+  75, 197.0 * 60 / 1000, -80,
+  110, 149.0 * 60 / 1000, -85
+) |>
+  mutate(cavg = (dose_mg * 1e6) / (cl_f_lh * 1e3 * 24))
+
+proj_sim <- bind_rows(lapply(seq_len(nrow(proj_doses)), function(i) {
+  r <- proj_doses[i, ]
+  ev <- data.frame(
+    id = 1L,
+    time = c(0, 336),
+    evid = 0L,
+    CP_PF06751979_NGML = r$cavg
+  )
+  s <- rxode2::rxSolve(mod, ev, rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+  tibble::tibble(
+    dose_mg = r$dose_mg,
+    cavg = round(r$cavg, 1),
+    sim_ss_pct = round(100 * (s$abeta40_csf[2] - 1), 1),
+    paper_target_pct = r$paper_target_pct
+  )
+}))
+
+# All three simulated steady-state reductions sit within 3 percentage points
+# of the Qiu 2019 Results / Supplementary Figure 2 projections (-60%, -80%, -85%).
+stopifnot(all(abs(proj_sim$sim_ss_pct - proj_sim$paper_target_pct) < 3))
+
+proj_sim |>
+  rename(
+    "Dose (mg QD)" = dose_mg,
+    "NCA-derived Cavg (ng/mL)" = cavg,
+    "Simulated SS CSF Abeta (%)" = sim_ss_pct,
+    "Qiu 2019 Fig. S2 target (%)" = paper_target_pct
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "Steady-state CSF Abeta1-40 / Abeta1-42 reduction benchmark against",
+      "Qiu 2019 Results (p. 590) and Supplementary Figure 2."
+    )
+  )
+
+# Continuous concentration-response curve at steady state
+cp_grid <- exp(seq(log(1), log(2000), length.out = 100))
+curve_df <- bind_rows(lapply(seq_along(cp_grid), function(i) {
+  ev <- data.frame(
+    id = 1L,
+    time = c(0, 336),
+    evid = 0L,
+    CP_PF06751979_NGML = cp_grid[i]
+  )
+  s <- rxode2::rxSolve(mod, ev, rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+  tibble::tibble(cp = cp_grid[i], pct_change = 100 * (s$abeta40_csf[2] - 1))
+}))
+
+ggplot(curve_df, aes(cp, pct_change)) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = 63.7, linetype = "dashed", color = "grey45") +
+  geom_point(
+    data = proj_sim,
+    aes(x = cavg, y = sim_ss_pct),
+    size = 3,
+    color = "#1f78b4"
+  ) +
+  geom_text(
+    data = proj_sim,
+    aes(x = cavg, y = sim_ss_pct, label = paste0(dose_mg, " mg (", sim_ss_pct, "%)")),
+    nudge_y = 5,
+    size = 3.2
+  ) +
+  scale_x_log10() +
+  coord_cartesian(ylim = c(-100, 0)) +
+  labs(
+    x = "Steady-state PF-06751979 plasma concentration (ng/mL, log scale)",
+    y = "Steady-state CSF Abeta1-40 / Abeta1-42 change (%)",
+    title = "Steady-state concentration-response curve (dashed line: IC50 = 63.7 ng/mL)"
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **PD-only packaging (unpublished stage-1 PK model):** Qiu et al. (2019)
+  characterized PF-06751979 PK in NONMEM 7.3 using a two-compartment model with
+  first-order absorption, linear elimination, increased relative bioavailability
+  above 100 mg, and slower absorption following a high-fat meal, then fixed PK
+  parameters via the PPP&D approach during PD estimation. None of the stage-1
+  compartmental PK parameters (`ka`, `CL/F`, `Vc/F`, `Q/F`, `Vp/F`, food effect,
+  dose-bioavailability term, PK IIV, or PK residual error) were published in the
+  article or its supplement (Table 4 reports NCA summaries only). The packaged
+  model therefore exposes the published indirect-response PD layer driven by
+  `CP_PF06751979_NGML`.
+* **Normalized unit baselines (`rbase = 1`):** Raw CSF Abeta1-40 and Abeta1-42
+  baseline concentrations (pg/mL) were not reported in Qiu et al. (2019); all
+  CSF PD summaries (Table 5, Figure 1, Supplementary Figure 2) are reported as
+  percent change from baseline. Anchoring `lrbase_abeta40` and `lrbase_abeta42`
+  at `fixed(log(1))` makes both states exact fractions of baseline without
+  inventing pg/mL values. Because the indirect-response ODEs are linear in their
+  state variables, fractional change `(abeta_csf - 1) * 100` is mathematically
+  invariant to baseline scaling. Users who want absolute pg/mL predictions can
+  override `lrbase_abeta40` and `lrbase_abeta42` with external healthy-volunteer
+  baselines (for example, `7584` and `1001 pg/mL` from `Ahn_2020_PF06648671`).
+* **Unreported PD variability and residual error:** Qiu et al. (2019) state that
+  baseline correlation between CSF Abeta1-40 and Abeta1-42 was included in the
+  joint fit, but no PD IIV variances, covariances, or residual-error magnitudes
+  were reported. No random effects were invented, and proportional residual SDs
+  (`propSd_abeta40_csf`, `propSd_abeta42_csf`) are fixed at `0`, yielding
+  deterministic typical-value predictions. Consequently, the inter-individual
+  spread histograms of Supplementary Figure 2 cannot be reproduced quantitatively
+  without the unpublished PK and baseline variability matrices; only the central
+  steady-state reductions (~60%, ~80%, ~85% at 30, 75, and 110 mg QD) are
+  benchmarked above.
+* **Externally fixed turnover rates:** `kout` values of `0.084 /h` (Abeta1-40)
+  and `0.12 /h` (Abeta1-42) are implemented verbatim from Qiu et al. (2019)
+  Methods (rounded two-significant-figure transfers of `0.0835 /h` and `0.121 /h`
+  from Ahn et al. 2020, `Ahn_2020_PF06648671`).
+* **Covariate interpolation for continuous concentration drivers:** The
+  pulsatile QD validation profile above uses `covsInterpolation = "linear"` on
+  a 0.5-h grid so that `CP_PF06751979_NGML` varies smoothly between time points.
+* **Non-modeled clinical endpoints:** Qiu et al. (2019) also reported ANCOVA
+  analyses of other CSF fragments (Abeta1-38, Abetax-38/40/42, total Abeta,
+  sAbetaPPalpha, sAbetaPPbeta; Table 5), MMRM analyses of plasma Abeta fragments
+  (Table S1), preliminary concentration-QTc discussion ("data not shown"), and
+  midazolam DDI NCA (study B8271007). None of these were parameterized as
+  mechanistic/PK-PD models in the paper.
+* **Errata check:** No correction, erratum, or retraction notice is linked to
+  PMC6839502 / `doi:10.3233/JAD-190228` in the PubMed Central JATS record as of
+  2026-12-25.

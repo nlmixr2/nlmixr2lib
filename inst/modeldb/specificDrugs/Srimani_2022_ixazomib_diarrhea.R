@@ -18,6 +18,14 @@ Srimani_2022_ixazomib_diarrhea <- function() {
     outcome = "weekly diarrhea grade transition probabilities (fraction)"
   )
 
+  paper_specific_parameters <- c(
+    "b02",
+    "b11",
+    "b12",
+    "b21",
+    "b22"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "ixazomib", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "ixazomib", units = "mg", specimen = "plasma", verified = TRUE),

@@ -1,0 +1,21 @@
+names:
+- prob_akathisia
+role: Probability (0..1) that a patient reports akathisia as a treatment-emergent
+  adverse event (first occurrence) over a treatment period, in a static landmark exposure-safety
+  logistic model with one observation per subject.
+source_aliases:
+- alias: PAKA
+  note: '`PAKA` -- Periclou 2020 Eqs. 1.10 and 2.5 (`Logit(PAKA)`); `PROB` in the
+    control streams.'
+  from: header
+- alias: PROB
+  note: '`PAKA` -- Periclou 2020 Eqs. 1.10 and 2.5 (`Logit(PAKA)`); `PROB` in the
+    control streams.'
+  from: header
+example_models:
+- Periclou_2020_cariprazine_schizophrenia_akathisia.R
+- Periclou_2020_cariprazine_bipolar_akathisia.R
+notes: Follows the `prob_<endpoint>` shape. Akathisia alone; restlessness and other
+  extrapyramidal symptoms are separate endpoints (`prob_eps_no_akathisia`, `prob_parkinsonism`).
+gloss: canonical akathisia adverse-event probability output
+section: Paper-specific PD-endpoint output states

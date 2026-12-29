@@ -1,0 +1,7 @@
+names:
+- vc
+type: bare-pk
+role: Apparent volume of central compartment (volume).
+notes: Replaces the deprecated bare-volume names `v`, `v1` (see `deprecatedVolumeNames`).
+gloss: canonical bare central volume
+section: Bare structural PK parameters

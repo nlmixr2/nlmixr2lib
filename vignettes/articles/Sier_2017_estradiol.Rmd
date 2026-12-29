@@ -92,7 +92,7 @@ BioModels SBML for the variant in question.
 | `kiv` i.v. delivery (1/h) | 250 | 250 | main text Results; Suppl. v12 |
 | `ka` oral absorption (1/h) | 0.025 | 0.025 | main text Results; Suppl. v14 |
 | `kfeces` unabsorbed oral loss (1/h) | 0.01 | 0.01 | main text Results; Suppl. v37 |
-| `clint_per_g` intrinsic clearance (1/h per g liver) | 0.018466 | -- | Suppl. v11 |
+| `clint_hepatic_density` intrinsic clearance (1/h per g liver) | 0.018466 | -- | Suppl. v11 |
 | `kcleh` extra-hepatic clearance (1/h) | 5 | 5 | Suppl. v10 |
 | `kperm_in_liver` / `kperm_out_liver` (1/h) | 1000 / 277.8 | 150 / 41.7 | main text Results; Suppl. v32 |
 | `kperm_in_gonads` / `kperm_out_gonads` (1/h) | 1000 / 100 | 1000 / 100 | Suppl. v19; deposit |

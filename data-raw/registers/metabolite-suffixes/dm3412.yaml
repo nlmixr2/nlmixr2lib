@@ -1,0 +1,12 @@
+names:
+- dm3412
+role: DM-3412, the MINOR circulating metabolite of brexpiprazole, formed almost exclusively
+  by CYP2D6 and not believed to contribute to the pharmacological effect. Its formation
+  is the basis of the DM-3412:brexpiprazole metabolic ratio used as an in vivo surrogate
+  of CYP2D6 activity. Used as the metabolite suffix on the `central_dm3412` / `peripheral1_dm3412`
+  compartments, the `lcl_form_dm3412` / `lvc_dm3412` / `lvp_dm3412` / `lq_dm3412`
+  / `lcl_dm3412` parameters, the `Cc_dm3412` output, and the `propSd_dm3412` residual
+  SD. Paired with `dm3411`, the major CYP3A4-formed metabolite.
+example_models: Frederiksen_2023_brexpiprazole.R
+gloss: canonical DM-3412 brexpiprazole-metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

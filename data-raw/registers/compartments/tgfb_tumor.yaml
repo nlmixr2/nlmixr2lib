@@ -1,0 +1,16 @@
+names:
+- tgfb_tumor
+role: 'Intratumoral active (free, bioactive) TGF-beta concentration, normalised to
+  total tumour protein (pg/mg protein), the observed output of a direct concentration-effect
+  model in which an anti-TGF-beta agent lowers the tumour level from a baseline: `tgfb_tumor
+  <- e0 - emax * C / (ec50 + C)`. Algebraic in the driving concentration; no ODE state.'
+example_models: Baranda_2024_sar439459_mouse.R
+notes: The matrix is in the name so that a future circulating TGF-beta output (plasma
+  or serum total / active TGF-beta1, the usual clinical biomarker) can take the bare
+  `tgfb` or its own matrix suffix without colliding -- intratumoral protein-normalised
+  levels and plasma concentrations differ in units, in assay and in what the drug
+  does to them. Distinct from the inflammatory-mediator states (`tnf`, `il6`, `il10`,
+  `ifng`, `ifna`), which are indirect-response turnover states rather than direct-effect
+  algebraic outputs.
+gloss: canonical intratumoral active TGF-beta PD output
+section: Paper-specific PD-endpoint output states

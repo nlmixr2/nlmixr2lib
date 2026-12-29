@@ -1,0 +1,31 @@
+names:
+- SNP_CYP2C19_RS3814637_VAR_COUNT
+type: continuous
+scope: general
+units: (count)
+description: 'Continuous individual-level CYP2C19 rs3814637 variant-allele count:
+  0 = wild-type homozygote (the more common allele on both chromosomes), 1 = heterozygote,
+  2 = variant homozygote. Time-invariant (germline genotype). Companion missing-genotype
+  indicator: `SNP_CYP2C19_RS3814637_MISSING` (when missing, all three genotype-indicator
+  products evaluate to zero and the missing-multiplier is applied instead). The rs3814637
+  SNP is in the CYP2C19 gene region and is reported in Lane 2011 as significantly
+  influencing R-warfarin clearance; the paper notes that this SNP is NOT in linkage
+  disequilibrium with the canonical CYP2C19*2 loss-of-function allele (rs4244285)
+  in the Lane 2011 patient population, so it is registered as a distinct canonical
+  column and is not interchangeable with `CYP2C19_S2_CARRIER`. Units: 0/1/2 alleles
+  per subject.'
+example_models: Lane_2011_warfarin_r.R
+notes: 'Reference: (continuous). In the Lane 2011 R-warfarin model the count is decomposed
+  in `model` into mutually exclusive wild-homozygote (`count == 2 - VAR_COUNT == 2`),
+  heterozygote (`VAR_COUNT == 1`), and variant-homozygote (`VAR_COUNT == 2`) indicators,
+  each multiplied by a distinct typical-value CL multiplier. Follows the `SNP_<GENE>_RS<rsid>_<allele>_COUNT`
+  pattern established by `SNP_CYP2B6_RS3745274_T_COUNT` and `SNP_CYP2B6_RS28399499_C_COUNT`.
+  The `_VAR` token (rather than a specific allele letter) is used because Lane 2011
+  does not specify which allele is the wild-type vs variant in the paper text, only
+  reporting the categorical wild-type / heterozygote / mutant-homozygote distinction.
+  Future extractions that report rs3814637 with explicit allele letters (e.g. T/C)
+  should add an aliased canonical such as `SNP_CYP2C19_RS3814637_T_COUNT` and cross-reference.
+  Distinct from `CYP2C19_S2_CARRIER` (rs4244285): Lane 2011 explicitly notes that
+  rs3814637 is not in linkage disequilibrium with CYP2C19*2 in their cohort.'
+gloss: canonical for CYP2C19 rs3814637 variant-allele count
+section: Pharmacogenomic SNPs

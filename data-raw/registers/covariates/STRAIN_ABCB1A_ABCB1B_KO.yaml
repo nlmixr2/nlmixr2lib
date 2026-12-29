@@ -1,0 +1,26 @@
+names:
+- STRAIN_ABCB1A_ABCB1B_KO
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary within-species genetic-line indicator: 1 = subject is from an
+  Abcb1a/Abcb1b (Mdr1a/1b) P-glycoprotein double-knockout line, 0 = subject is from
+  the paper''s wild-type background strain. In the founding example the knockout line
+  is the FVB mdr1a/1b (-/-) double-knockout mouse and the wild-type background is
+  FVB. Time-fixed (germline genotype).'
+reference_category: 0 (wild-type FVB mouse in Fenneteau 2009; other wild-type backgrounds
+  permitted provided the per-paper background is documented in `covariateData[["STRAIN_ABCB1A_ABCB1B_KO"]]$notes`).
+example_models: Fenneteau_2009_domperidone_pbpk.R
+notes: 'Ratified by the maintainers 2026-12-24 (PMC2661039). Member of the `STRAIN_<GROUP>`
+  family (`STRAIN_C57BI6`, `STRAIN_NUDE`, `STRAIN_SHR`, `STRAIN_SD`, `STRAIN_ABCB1A_KO`).
+  Distinct from the single-gene `STRAIN_ABCB1A_KO`: the mdr1a/1b double knockout lacks
+  both the Abcb1a (Mdr1a) and the Abcb1b (Mdr1b) P-glycoprotein isoforms, whereas
+  `STRAIN_ABCB1A_KO` names the single Abcb1a knockout; that entry directs double knockouts
+  here rather than reusing it. Like the other knockout and mutant-line members, the
+  1-level names the genotype while the 0-level comparator (the wild-type background)
+  is a per-paper fact, so check the consuming model''s notes before pooling datasets
+  across models. Distinct from `CONMED_TARIQUIDAR` and other pharmacological Pgp-inhibitor
+  indicators: the knockout removes the transporter, whereas an inhibitor blocks it.'
+gloss: canonical for P-glycoprotein (Abcb1a/Abcb1b, Mdr1a/1b) double-knockout animal-line
+  indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

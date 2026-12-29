@@ -1,0 +1,7 @@
+names:
+- cb_co2
+role: Brain blood-gas CO2 content state (Spencer dissociation units); driven by cerebral
+  blood flow times arterial-minus-venous CO2 difference plus brain CO2 metabolic production.
+example_models: Mann_2022_respiratory_physiology.R
+gloss: canonical brain-blood CO2 content
+section: Mann 2022 respiratory / cerebrovascular physiology states

@@ -1,0 +1,22 @@
+names:
+- CMAX_CEFEPIME_BRAIN_HIPPOCAMPUS
+type: continuous
+scope: specific
+units: mg/L
+description: Per-subject (time-fixed) maximum cefepime concentration in hippocampus
+  tissue over the first 24 h from the first dose, used as the exposure regressor of
+  an exposure-toxicity model that carries no PK compartments. In Pais 2026 it is read
+  from each rat's empirical-Bayes hippocampus profile on a 6-min grid (total tissue
+  concentration, ug/g treated as mg/L).
+source_aliases:
+- alias: Cmax_hippocampus
+  note: '`Cmax_hippocampus` -- Pais 2026 Figure 5f x-axis label.'
+  from: bullet
+example_models: Pais_2026_cefepime_seizure_cmaxhippocampus_rat.R
+notes: 'Reference: enters the logit linearly as `logit_slope * (CMAX_CEFEPIME_BRAIN_HIPPOCAMPUS
+  - tc50)`. Pais 2026 cohort median 41.9 mg/L; the IQR is printed as 31.7-62.8 in
+  Results and 13.7-62.8 in the Abstract. Hippocampus sibling of `CMAX_CEFEPIME_BRAIN_CORTEX`;
+  see that entry.'
+gloss: canonical for peak cefepime hippocampus tissue concentration over the first
+  24 h of treatment
+section: Drug exposure metrics

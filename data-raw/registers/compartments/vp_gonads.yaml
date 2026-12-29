@@ -1,0 +1,12 @@
+names:
+- vp_gonads
+role: Vascular (tissue-blood) concentration of the permeability-limited uterus + ovaries
+  compartment. Receives arterial inflow, returns venous outflow, and exchanges with
+  the cellular `gonads` state through first-order uptake / efflux rate constants.
+example_models:
+- Sier_2017_estradiol_pbpk.R
+- Sier_2017_estradiol_liverode_pbpk.R
+notes: Member of the `vp_<organ>` family; the vascular partner of the bare `gonads`
+  canonical.
+gloss: canonical PBPK female-gonad vascular concentration
+section: PBPK vascular-concentration compartments (vp_<organ> namespace)

@@ -1,0 +1,278 @@
+---
+title: "Gemcitabine (Martin-Liberal 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gemcitabine (Martin-Liberal 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("MartinLiberal_2014_gemcitabine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("MartinLiberal_2014_gemcitabine"))$description`
+* Article: <https://doi.org/10.1038/bjc.2014.370> (open access, PMC4150275)
+
+The paper is a phase I dose-escalation study of oral sirolimus plus
+fixed-dose-rate intravenous gemcitabine. Its only quantitative model is the
+gemcitabine population PK model, whose final estimates are printed in
+Supplementary Table 1. Sirolimus was measured only as day-21 troughs, the skin
+pS6 pharmacodynamics were assessed qualitatively, and the xenograft study
+reports tumour volumes without a fitted model, so none of those parts yields a
+model.
+
+# Population
+
+Nineteen adults (age 36-70 years) with advanced solid tumours progressing on
+or ineligible for standard treatment were enrolled at one Spanish centre
+between June 2010 and September 2011 (Table 2): colorectal (7), gastric (3)
+and nine other tumour types; ECOG PS 0-1; 18 of 19 had received prior
+chemotherapy. Gemcitabine 800 or 1000 mg/m^2 was infused at a fixed dose rate
+of 10 mg/m^2/min on days 1 and 8 of 21-day cycles, with oral sirolimus 2 or
+5 mg daily starting on day 2 (dose levels 1, 2, 2.A and 3 with 3, 6, 6 and 4
+patients; Table 1). Body weight was 44.2-107 kg (median 75) and body surface
+area 1.40-2.30 m^2 (mean 1.81; Table 4). Table 2 lists 12 of 19 patients as
+female; Table 4 lists 6 of 19.
+
+The same information is available programmatically via
+`readModelDb("MartinLiberal_2014_gemcitabine")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Two-compartment model, first-order elimination, IV infusion | n/a | Results, Pharmacokinetics and pharmacodynamics; Methods (NONMEM ADVAN3 TRANS4) |
+| `lcl` (CL) | log(157) L/h | Supplementary Table 1 |
+| `lvc` (V_C) | log(25.4) L | Supplementary Table 1 |
+| `lq` (CLD) | log(32.5) L/h | Supplementary Table 1 |
+| `lvp` (V_P) | log(11.2) L | Supplementary Table 1 |
+| `etalcl` | log(1 + 0.146^2) | Supplementary Table 1 BPV CL 14.6% (also Results text) |
+| `etalvc` | log(1 + 0.982^2) | Supplementary Table 1 BPV VC 98.2% (also Results text) |
+| `etaiov_lvc_1`, `etaiov_lvc_2` | log(1 + 0.471^2) | Supplementary Table 1 BOV VC 47.1% (also Results text) |
+| `propSd` | 0.314 | Supplementary Table 1 residual error 31.4% |
+| Occasions (day 1 and day 21) | n/a | Methods, Pharmacokinetics; Figure 1 |
+| Model-predicted AUC = dose/CL | 10.40 mg*h/L | Supplementary Table 1 (validation target) |
+
+# Virtual cohort
+
+The trial dosed 9 patients at 800 mg/m^2 (levels 1 and 2.A) and 10 at
+1000 mg/m^2 (levels 2 and 3). The virtual cohort keeps that ratio (90 and 100
+patients). Body surface area is drawn from a normal distribution with the
+Table 4 mean (1.81 m^2) and a standard deviation of 0.24 m^2 (13.22% of the
+mean, the Table 4 bracket value), truncated to the observed 1.40-2.30 m^2
+range. Each patient receives gemcitabine at the start of day 1 (occasion 1)
+and day 21 (occasion 2); the infusion lasts dose / 10 minutes and the amount
+is dose x BSA.
+
+```{r cohort}
+set.seed(2014)
+
+# Gemcitabine is gone within hours (terminal half-life well under 1 h at the
+# typical values), so the grid stops at 6 h after the start of each infusion.
+pk_times <- seq(0, 6, by = 0.05)
+day21 <- 20 * 24
+
+make_cohort <- function(n, dose_m2, id_offset = 0L) {
+  bsa <- rnorm(n * 3, 1.81, 0.24)
+  bsa <- bsa[bsa >= 1.40 & bsa <= 2.30][seq_len(n)]
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    BSA = bsa,
+    dose_m2 = dose_m2,
+    amt_mg = dose_m2 * bsa,
+    dur_h = dose_m2 / 10 / 60
+  )
+  occ <- tibble(OCC = 1:2, t0 = c(0, day21))
+  doses <- tidyr::crossing(subj, occ) |>
+    mutate(time = t0, evid = 1L, amt = amt_mg, rate = amt_mg / dur_h, cmt = "central")
+  obs <- tidyr::crossing(subj, occ, tad = pk_times) |>
+    mutate(time = t0 + tad, evid = 0L, amt = 0, rate = 0, cmt = "central")
+  bind_rows(doses, obs) |>
+    mutate(treatment = paste(dose_m2, "mg/m^2")) |>
+    select(id, time, evid, amt, rate, cmt, OCC, BSA, treatment) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(
+  make_cohort(90, 800, id_offset = 0L),
+  make_cohort(100, 1000, id_offset = 1000L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("MartinLiberal_2014_gemcitabine")
+sim <- rxode2::rxSolve(mod, events = events, keep = c("treatment", "BSA")) |>
+  as.data.frame() |>
+  mutate(
+    occasion = ifelse(time >= day21, "Day 21", "Day 1"),
+    tad = ifelse(time >= day21, time - day21, time)
+  )
+stopifnot(!anyNA(sim$Cc))
+```
+
+# Replicate published figures
+
+Figure 1 of the paper shows the observed concentrations (ug/L) during and just
+after the infusion on day 1 and day 21; concentrations were quantifiable only
+to 2.5-4 h, with most observations between about 1000 and 8000 ug/L during the
+infusion. The simulated 5th-95th percentile band is plotted on the same axes.
+
+```{r figure-1, fig.height = 6}
+sim |>
+  filter(tad <= 4) |>
+  group_by(occasion, treatment, tad) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05) * 1000,
+    Q50 = quantile(Cc, 0.50) * 1000,
+    Q95 = quantile(Cc, 0.95) * 1000,
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, Q50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = 200, linetype = "dashed") +
+  facet_wrap(~occasion, ncol = 1) +
+  scale_y_log10(limits = c(100, 20000)) +
+  labs(
+    x = "Time after start of infusion (h)", y = "Gemcitabine (ug/L)",
+    colour = "Dose", fill = "Dose",
+    caption = "Replicates Figure 1 of Martin-Liberal 2014 (dashed line: LLOQ 200 ug/L)."
+  )
+```
+
+```{r figure-1-check}
+# End-of-infusion concentrations sit inside the band of Figure 1 observations.
+eoi <- sim |>
+  mutate(dur_h = ifelse(treatment == "800 mg/m^2", 80, 100) / 60) |>
+  filter(abs(tad - floor(dur_h * 20) / 20) < 1e-6) |>
+  summarise(med_ugL = median(Cc) * 1000)
+eoi
+stopifnot(eoi$med_ugL > 2000, eoi$med_ugL < 8000)
+```
+
+# PKNCA validation
+
+Each occasion is analysed separately on time after the start of its infusion.
+
+```{r pknca}
+# Patients with a small V_C clear the drug to integrator noise well before
+# 6 h; drop that numerically-zero tail (relative floor, post-infusion only) so
+# the half-life fit does not follow noise. The time-zero rows stay.
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  group_by(id, occasion) |>
+  filter(tad == 0 | Cc >= 1e-6 * max(Cc)) |>
+  ungroup() |>
+  select(id, tad, Cc, treatment, occasion)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ tad | treatment + occasion + id)
+
+dose_df <- events |>
+  filter(evid == 1) |>
+  mutate(
+    occasion = ifelse(OCC == 2, "Day 21", "Day 1"),
+    tad = 0,
+    duration = amt / rate
+  ) |>
+  select(id, tad, amt, duration, treatment, occasion)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ tad | treatment + occasion + id,
+  duration = "duration", route = "intravascular"
+)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res)
+```
+
+```{r auc-closed-form}
+# AUC0-inf of a linear model is dose / CL for every simulated subject. The
+# PKNCA estimate and the closed form share the drawn CL, so the difference is
+# only the trapezoidal error of the 0.05-h grid and the extrapolated tail.
+cl_ind <- sim |> distinct(id, cl)
+auc_chk <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  left_join(dose_df |> select(id, occasion, amt), by = c("id", "occasion")) |>
+  left_join(cl_ind, by = "id") |>
+  mutate(pct_diff = 100 * (PPORRES - amt / cl) / (amt / cl))
+stopifnot(
+  !anyNA(auc_chk$pct_diff),
+  abs(median(auc_chk$pct_diff)) < 2,
+  quantile(abs(auc_chk$pct_diff), 0.9) < 5
+)
+```
+
+## Comparison against published NCA
+
+Supplementary Table 1 reports the model-predicted AUC (dose / CL) as
+10.40 mg*h/L across the study's doses. The pooled virtual cohort, which keeps the
+trial's 9:10 split of the two dose levels, is compared against it.
+
+```{r nca-compare}
+pooled <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  mutate(group = "All patients, both occasions")
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = pooled |> select(group, PPTESTCD, PPORRES),
+  reference = tibble::tibble(group = "All patients, both occasions", aucinf.obs = 10.40),
+  by = "group",
+  units = c(aucinf.obs = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published model-predicted AUC. * differs from reference by >20%.")
+
+pooled_median <- median(pooled$PPORRES)
+stopifnot(abs(pooled_median / 10.40 - 1) < 0.10)
+```
+
+The per-dose-level typical values are 800 x 1.81 / 157 = 9.2 mg*h/L and
+1000 x 1.81 / 157 = 11.5 mg*h/L, which bracket the published 10.40 mg*h/L.
+
+# Assumptions and deviations
+
+- **Between-patient and between-occasion variability are converted as true
+  CVs.** Supplementary Table 1 states that BPV and BOV "were expressed as
+  coefficients of variation (%)", so the variances are
+  omega^2 = log(1 + CV^2). The table prints only RSEs (no confidence
+  intervals), so the reading that the percentage is 100 x omega cannot be
+  tested numerically; for the 98.2% BPV on V_C the two readings give variances
+  of 0.67 and 0.96.
+- **Occasion timing.** The Methods say gemcitabine was sampled on days 1 and
+  24; the Results and Figure 1 say days 1 and 21. Day 21 is used. Gemcitabine
+  is cleared within hours, so the timing of the second occasion does not
+  change any concentration; it only labels the BOV slot. Day-8 doses, which
+  were not sampled, are not simulated.
+- **One BOV variance shared by the two occasions.** The occasion-2 eta is fixed
+  to the occasion-1 variance, as NONMEM `$OMEGA BLOCK(1) SAME` does.
+- **Residual error.** Supplementary Table 1 reports a single residual error of
+  31.4%, encoded as proportional.
+- **Body surface area distribution.** Normal with the Table 4 mean and a
+  standard deviation of 13.22% of the mean (the Table 4 bracket value, which
+  the table heads "RSE%" but which is a coefficient of variation of the
+  sample), truncated to the observed range. BSA enters only the dose; no
+  covariate was retained in the model.
+- **Demographic inconsistency in the source.** Table 2 lists 7 male and 12
+  female patients with median age 51; Table 4 lists 13 male and 6 female with
+  median age 54.5. The model metadata follow Table 2 for sex.
+- **Sirolimus.** All patients received sirolimus from day 2, so occasion 1 is
+  gemcitabine alone and occasion 2 is gemcitabine with sirolimus. The authors
+  found no relationship between individual CL or V_C and sirolimus troughs
+  (Supplementary Figure 1), so the model has no sirolimus term.
+- Europe PMC lists no erratum or correction notice for this article (checked
+  2026-12-24).

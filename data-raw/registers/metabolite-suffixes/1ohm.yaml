@@ -1,0 +1,9 @@
+names:
+- 1ohm
+role: 1'-hydroxymidazolam metabolite of midazolam.
+example_models:
+- Brussee_2018_midazolam_pbpk.R
+- Franken_2017_midazolam.R
+- Favie_2020_neonatalHypothermia.R
+gloss: canonical 1'-hydroxymidazolam suffix
+section: Per-paper additions (2026-05-28 naming audit)

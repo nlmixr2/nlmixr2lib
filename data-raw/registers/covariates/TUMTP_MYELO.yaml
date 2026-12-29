@@ -1,0 +1,22 @@
+names:
+- TUMTP_MYELO
+type: binary
+scope: specific
+units: (binary)
+description: 1 = multiple myeloma, 0 = other tumor types.
+reference_category: 0 = all other tumor types (per source paper; in Akbar 2025 the
+  implicit reference is leukemia when paired with the other Akbar `TUMTP_*` indicators
+  all = 0).
+example_models:
+- Akbar_2025_voriconazole.R
+- Cheng_2021_avadomide.R
+notes: 'Distinct from the stub `MM` entry (which is reserved for multiple-myeloma-as-primary-indication
+  PK studies; the `MM` definition lacks a complete schema and predates the TUMTP_*
+  convention) and from `DIS_SMM` (smoldering multiple myeloma, an asymptomatic plasma-cell
+  disorder). Use `TUMTP_MYELO` when the source paper pools multiple myeloma alongside
+  other tumor types in a heterogeneous oncology cohort and treats `cancer type` as
+  a many-level categorical covariate. Scope: specific because the reference category
+  (leukemia in Akbar 2025) is paper-defined.'
+gloss: canonical for multiple myeloma tumor-type indicator (used in heterogeneous-cancer
+  pooled cohorts)
+section: Oncology

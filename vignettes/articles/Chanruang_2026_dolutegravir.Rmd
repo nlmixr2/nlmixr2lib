@@ -1,0 +1,482 @@
+---
+title: "Dolutegravir (Chanruang 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dolutegravir (Chanruang 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Chanruang_2026_dolutegravir"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Chanruang_2026_dolutegravir"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics18101245>
+
+Dolutegravir is the first-line integrase inhibitor for people living with HIV,
+but its exposure in real-world Asian cohorts runs higher than in the pre-licensing
+trials, and high trough concentrations are linked to neuropsychiatric adverse
+events. This paper builds a population PK model in 221 Thai people living with
+HIV and asks two questions: which patient factors raise exposure, and whether a
+reduced 25 mg once-daily dose would keep efficacy while lowering the proportion of
+patients above the neuropsychiatric-toxicity trough threshold.
+
+The structural model is a one-compartment disposition with lagged first-order
+absorption and first-order elimination. Two covariates survived the stepwise
+search: body weight, entering apparent clearance and volume through fixed
+allometric exponents (0.75 and 1) referenced to the cohort-median 61 kg, and a
+multigenic interaction term. Neither the UGT1A1 poor-metabolizer phenotype nor the
+NR1I2 63396 TT genotype was retained on its own; only their **combination** (the
+authors' "Group 3": a UGT1A1 poor metabolizer who is also NR1I2 63396 TT, 5.0% of
+the cohort) lowered apparent clearance, by 25.1%. The library encodes that term as
+the product of two reusable component indicators, `UGT1A1_PM` and
+`SNP_NR1I2_RS2472677_HOM`, so each genotype stays available to other models.
+
+# Population
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("Chanruang_2026_dolutegravir"))$meta$population
+tibble::tibble(
+  Field = c("Species", "Subjects", "Studies", "Concentrations", "Age",
+            "Weight", "Female", "Ethnicity", "Disease", "Dose", "Region"),
+  Value = c(pop$species, pop$n_subjects, pop$n_studies, pop$n_observations,
+            pop$age_range, pop$weight_range, paste0(pop$sex_female_pct, "%"),
+            pop$race_ethnicity, pop$disease_state, pop$dose_range, pop$regions)
+) |>
+  knitr::kable(caption = "Study population (Chanruang 2026 Table 1 and Methods 2.1).")
+```
+
+The cohort pools two Bangkok trials: week-0 intensive profiles from a
+latent-tuberculosis prevention trial (before any rifapentine was given) and
+intensive plus sparse samples from a switch study of a generic TAF/FTC/DTG
+single-tablet regimen. All participants were at steady state on 50 mg once-daily
+dolutegravir (Chanruang 2026 Methods 2.1).
+
+# Source trace
+
+Every structural and covariate value traces to Chanruang 2026 Table 2, with the
+clearance covariate model stated as Equation (1) in Results 3.1. The random
+effects are the Table 2 `Inter-individual variability (%CV)` rows; the residual
+error is the two `Residual variability` rows.
+
+```{r model-load}
+mod <- readModelDb("Chanruang_2026_dolutegravir")
+mod
+```
+
+```{r source-trace}
+tibble::tibble(
+  Quantity = c("CL/F 0.835 L/h (61 kg, non-Group 3)", "V/F 16.0 L", "ka 3.28 /h",
+               "ALAG 0.29 h", "F fixed 1",
+               "Weight exponent on CL/F 0.75 (fixed)",
+               "Weight exponent on V/F 1 (fixed)", "Reference weight 61 kg",
+               "Group 3 effect on CL/F -0.251 (-25.1%)",
+               "IIV CL/F 24.4% CV", "IIV V/F 14.8% CV", "IIV F 23.1% CV",
+               "Proportional error 15.91%", "Additive error 0.02 mg/L"),
+  Source = c("Eq. (1) / Table 2 'CL/F'", "Table 2 'V/F'", "Table 2 'Ka'",
+             "Table 2 'ALAG'", "Table 2 'F'",
+             "Table 2 'CL-WT' / Methods 2.4", "Table 2 'V-WT' / Methods 2.4",
+             "Eq. (1) (= cohort median, Table 1)",
+             "Eq. (1) / Table 2 'CL-G3' / Results 3.1",
+             "Table 2 'IIV-CL'", "Table 2 'IIV-V'", "Table 2 'IIV-F1'",
+             "Table 2 'RUV prop'", "Table 2 'RUV Add'")
+) |>
+  knitr::kable(caption = "Source trace for every model value.")
+```
+
+# Deterministic checks on the clearance equation
+
+Equation (1), `CL/F = 0.835 x (WT/61)^0.75 x (1 + thetaG3 x G3)`, makes two
+quantitative statements the paper also writes in prose. Both are reproduced here
+from the typical-value model with no simulation.
+
+```{r deterministic}
+cl_typ <- function(wt, g3) {
+  0.835 * (wt / 61)^0.75 * (1 + (-0.251) * g3)
+}
+
+checks <- tibble::tibble(
+  Statement = c("CL/F at 61 kg, non-Group 3 (L/h)",
+                "Percent rise in CL/F from 61 to 71 kg (+10 kg)",
+                "Percent fall in CL/F for Group 3 carriers"),
+  Value = c(cl_typ(61, 0),
+            100 * (cl_typ(71, 0) / cl_typ(61, 0) - 1),
+            100 * (cl_typ(61, 1) / cl_typ(61, 0) - 1)),
+  Paper = c(0.835, 12.06, -25.1)
+)
+knitr::kable(checks, digits = 3,
+             caption = "Equation (1) reproduces the paper's own prose figures.")
+
+stopifnot(
+  abs(cl_typ(61, 0) - 0.835) < 1e-9,
+  abs(100 * (cl_typ(71, 0) / cl_typ(61, 0) - 1) - 12.06) < 0.05,
+  abs(100 * (cl_typ(61, 1) / cl_typ(61, 0) - 1) - (-25.1)) < 1e-6
+)
+```
+
+# Virtual cohort and Monte Carlo simulation
+
+The paper's Monte Carlo design (Methods 2.6) stratifies by dose (50 vs 25 mg once
+daily), weight group (low, 36.8-61.0 kg; high, 61.1-115.1 kg, both sampled
+uniformly from the empirical ranges) and Group 3 carriage (0/1), and reads the
+steady-state trough at 24 h. The eight cells reproduce Table 3.
+
+To keep the gates identical on every machine, the between-subject random effects
+are drawn in base R with a fixed seed and passed to a residual-free
+(`zeroRe()`) model through `params`; rxode2's own RNG, which is partitioned per
+solver thread, is never used for the cohort.
+
+```{r cohort}
+set.seed(20260101)
+n_cell <- 200L  # per (dose, weight group, genotype) cell; library cap is 200/arm
+
+omega <- sqrt(log(1 + c(cl = 0.244, vc = 0.148, f = 0.231)^2))
+
+cells <- expand.grid(
+  dose = c(50, 25),
+  g3 = c(0L, 1L),
+  wtg = c("low", "high"),
+  KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE
+)
+
+make_cell <- function(dose, g3, wtg) {
+  wt <- if (wtg == "low") runif(n_cell, 36.8, 61.0) else runif(n_cell, 61.1, 115.1)
+  tibble::tibble(
+    id = seq_len(n_cell),
+    dose = dose, g3 = g3, wtg = wtg, WT = wt,
+    UGT1A1_PM = g3, SNP_NR1I2_RS2472677_HOM = g3,
+    etalcl = rnorm(n_cell, 0, omega[["cl"]]),
+    etalvc = rnorm(n_cell, 0, omega[["vc"]]),
+    etalfdepot = rnorm(n_cell, 0, omega[["f"]])
+  )
+}
+
+cohort <- do.call(
+  rbind,
+  Map(make_cell, cells$dose, cells$g3, cells$wtg)
+)
+cohort$uid <- seq_len(nrow(cohort))
+```
+
+```{r simulate}
+mod_typical <- rxode2::zeroRe(rxode2::rxode(mod))
+
+# Steady-state dosing to the 24 h trough, one dose level at a time so that
+# `amt` is scalar within each solve.
+sim_trough <- function(sub) {
+  ev <- rxode2::et(amt = sub$dose[1], ii = 24, ss = 1, cmt = "depot") |>
+    rxode2::et(24 - 1e-6) |>
+    as.data.frame()
+  d <- merge(
+    ev,
+    sub[, c("uid", "WT", "UGT1A1_PM", "SNP_NR1I2_RS2472677_HOM")],
+    all = TRUE
+  )
+  names(d)[names(d) == "uid"] <- "id"
+  pars <- sub[, c("uid", "etalcl", "etalvc", "etalfdepot")]
+  names(pars)[1] <- "id"
+  rxode2::rxSolve(mod_typical, d, params = pars, returnType = "data.frame",
+                  addlKeepsCov = FALSE) |>
+    dplyr::transmute(id, ctrough = Cc)
+}
+
+troughs <- cohort |>
+  dplyr::group_split(dose) |>
+  lapply(sim_trough) |>
+  dplyr::bind_rows()
+
+cohort <- dplyr::left_join(cohort, troughs, by = c("uid" = "id"))
+stopifnot(!anyNA(cohort$ctrough), all(cohort$ctrough > 0))
+```
+
+# Replicate Table 3: target attainment
+
+```{r table-3}
+IC90 <- 0.064; EC90 <- 0.3; SAFE <- 1.34
+
+sim_tab <- cohort |>
+  dplyr::group_by(dose, g3, wtg) |>
+  dplyr::summarise(
+    IC90 = 100 * mean(ctrough > IC90),
+    EC90 = 100 * mean(ctrough > EC90),
+    safe = 100 * mean(ctrough > SAFE),
+    .groups = "drop"
+  )
+
+paper_tab <- tibble::tribble(
+  ~dose, ~g3, ~wtg,   ~IC90_p, ~EC90_p, ~safe_p,
+  50L, 0L, "low",   99.87, 98.38, 53.39,
+  50L, 0L, "high",  99.94, 97.32, 30.46,
+  50L, 1L, "low",  100.00,100.00, 85.68,
+  50L, 1L, "high", 100.00, 99.59, 66.00,
+  25L, 0L, "low",   99.29, 90.24, 12.01,
+  25L, 0L, "high",  98.44, 80.91,  2.69,
+  25L, 1L, "low",   99.94, 98.44, 39.61,
+  25L, 1L, "high",  99.72, 94.65, 13.90
+)
+
+cmp <- sim_tab |>
+  dplyr::mutate(dose = as.integer(dose), g3 = as.integer(g3)) |>
+  dplyr::left_join(paper_tab, by = c("dose", "g3", "wtg"))
+
+cmp |>
+  dplyr::transmute(
+    Regimen = paste0(dose, " mg OD"),
+    Genotype = ifelse(g3 == 1L, "Group 3", "non-Group 3"),
+    Weight = ifelse(wtg == "low", "<=61 kg", ">61 kg"),
+    `IC90 sim` = IC90, `IC90 paper` = IC90_p,
+    `EC90 sim` = EC90, `EC90 paper` = EC90_p,
+    `>1.34 sim` = safe, `>1.34 paper` = safe_p
+  ) |>
+  knitr::kable(digits = 1,
+               caption = "Target attainment, simulated (200/cell) vs Chanruang 2026 Table 3.")
+```
+
+```{r table-3-gates}
+# Robust aggregate comparison. With 200 subjects per cell the Monte Carlo
+# standard error on a proportion is up to ~3.5 percentage points, so the gate is
+# on the pooled mean absolute deviation across all eight cells, not on any one
+# cell, and on the paper's qualitative orderings, which are large structural
+# effects no plausible cohort draw inverts.
+mad_safe <- mean(abs(cmp$safe - cmp$safe_p))
+mad_ec90 <- mean(abs(cmp$EC90 - cmp$EC90_p))
+
+stopifnot(
+  # The whole exposure distribution tracks the paper: the safety-threshold
+  # exceedance, the most discriminating column, agrees in the mean to a few pp.
+  mad_safe < 6,
+  mad_ec90 < 6,
+  # Efficacy (IC90) is essentially universal under both doses, as in Table 3.
+  all(sim_tab$IC90 > 95),
+  # Group 3 carriers have higher exposure (lower CL/F) -> more exceed the safety
+  # threshold -- within every (dose, weight) stratum.
+  all(
+    cmp |>
+      dplyr::group_by(dose, wtg) |>
+      dplyr::summarise(d = safe[g3 == 1L] - safe[g3 == 0L], .groups = "drop") |>
+      dplyr::pull(d) > 0
+  ),
+  # Low-weight subjects have higher exposure than high-weight within every
+  # (dose, genotype) stratum.
+  all(
+    cmp |>
+      dplyr::group_by(dose, g3) |>
+      dplyr::summarise(d = safe[wtg == "low"] - safe[wtg == "high"],
+                       .groups = "drop") |>
+      dplyr::pull(d) > 0
+  ),
+  # Halving the dose lowers the safety-threshold exceedance in every subgroup.
+  all(
+    cmp |>
+      dplyr::group_by(g3, wtg) |>
+      dplyr::summarise(d = safe[dose == 25L] - safe[dose == 50L],
+                       .groups = "drop") |>
+      dplyr::pull(d) < 0
+  )
+)
+```
+
+The simulated attainment reproduces the paper's central finding: the standard
+50 mg dose clears both efficacy thresholds in essentially the whole cohort but
+puts a large fraction above the 1.34 mg/L neuropsychiatric-toxicity trough,
+worst in low-weight Group 3 carriers; halving the dose keeps efficacy high while
+cutting the safety-threshold exceedance substantially.
+
+# Replicate Figure 3: trough distributions
+
+```{r figure-3, fig.height = 5, fig.cap = "Replicates Figure 3 of Chanruang 2026: simulated steady-state trough concentrations by dose, weight group and Group 3 carriage, with the IC90, EC90 and neuropsychiatric-toxicity thresholds."}
+cohort |>
+  dplyr::mutate(
+    Dose = factor(paste0(dose, " mg OD"), levels = c("50 mg OD", "25 mg OD")),
+    Weight = factor(ifelse(wtg == "low", "Low (<=61 kg)", "High (>61 kg)"),
+                    levels = c("Low (<=61 kg)", "High (>61 kg)")),
+    Genotype = ifelse(g3 == 1L, "Group 3", "Not Group 3")
+  ) |>
+  ggplot2::ggplot(ggplot2::aes(Weight, ctrough, fill = Genotype)) +
+  ggplot2::geom_boxplot(outlier.shape = NA, coef = 0,
+                        position = ggplot2::position_dodge(0.8)) +
+  ggplot2::facet_wrap(~Dose) +
+  ggplot2::geom_hline(yintercept = IC90, linetype = "dotted") +
+  ggplot2::geom_hline(yintercept = EC90, linetype = "dashed") +
+  ggplot2::geom_hline(yintercept = SAFE, linetype = "solid") +
+  ggplot2::coord_cartesian(ylim = c(0, 6)) +
+  ggplot2::scale_fill_grey(start = 0.5, end = 0.85) +
+  ggplot2::labs(x = "Weight group", y = "Dolutegravir trough (mg/L)") +
+  ggplot2::theme_bw()
+```
+
+```{r figure-3-gates}
+# The box edges (quartiles) are robust cohort statistics; assert the 50 mg OD
+# low-weight medians against the values read from Figure 3 (non-Group 3 ~1.45,
+# Group 3 ~2.3 mg/L) with a band wide enough for a 200-subject draw.
+med50low <- cohort |>
+  dplyr::filter(dose == 50, wtg == "low") |>
+  dplyr::group_by(g3) |>
+  dplyr::summarise(m = stats::median(ctrough), .groups = "drop")
+stopifnot(
+  abs(med50low$m[med50low$g3 == 0L] - 1.45) < 0.25,
+  abs(med50low$m[med50low$g3 == 1L] - 2.30) < 0.35
+)
+```
+
+# PKNCA validation
+
+The paper reports no non-compartmental analysis, so there is no
+`ncaComparisonTable()` to build. PKNCA instead closes the exposure identity that
+underwrites the dose argument: at steady state the AUC over one dosing interval is
+`F * Dose / (CL/F)` for any interval length, so a typical 61 kg non-Group 3
+individual must return `50 / 0.835 = 59.88` mg*h/L over 24 h, and halving the dose
+must halve it. The gate runs on the typical-value (`zeroRe()`) profile, so the
+residual is pure trapezoidal error.
+
+```{r pknca-typical}
+typical_profile <- function(dose, wt = 61, g3 = 0) {
+  runin <- 480
+  dose_times <- seq(0, runin, by = 24)
+  grid <- runin + seq(0, 24, by = 0.02)
+  d <- dplyr::bind_rows(
+    tibble::tibble(time = dose_times, amt = dose, evid = 1, cmt = "depot"),
+    tibble::tibble(time = grid, amt = 0, evid = 0, cmt = "central")
+  ) |>
+    dplyr::arrange(time, dplyr::desc(evid)) |>
+    dplyr::mutate(id = 1, WT = wt, UGT1A1_PM = g3,
+                  SNP_NR1I2_RS2472677_HOM = g3)
+  rxode2::rxSolve(mod_typical, d, returnType = "data.frame",
+                  atol = 1e-10, rtol = 1e-8, addDosing = FALSE,
+                  addlKeepsCov = FALSE) |>
+    dplyr::mutate(id = 1L, time = time - runin, dose = dose)
+}
+
+ss_profiles <- dplyr::bind_rows(
+  typical_profile(50) |> dplyr::mutate(treatment = "50 mg OD"),
+  typical_profile(25) |> dplyr::mutate(treatment = "25 mg OD")
+)
+
+conc_df <- ss_profiles |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 record per (treatment, id) so PKNCA never requests an AUC
+# range starting before the first measurement.
+conc_df <- dplyr::bind_rows(
+  conc_df,
+  conc_df |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(treatment, id, time, .keep_all = TRUE) |>
+  dplyr::arrange(treatment, id, time)
+
+dose_df <- ss_profiles |>
+  dplyr::distinct(treatment, id, dose) |>
+  dplyr::mutate(time = 0) |>
+  dplyr::rename(amt = dose)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE,
+                         auclast = TRUE, cmin = TRUE)
+))
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(dplyr::distinct(ss_profiles, treatment, dose),
+                   by = "treatment") |>
+  dplyr::mutate(
+    `Closed form Dose / CL` = dose / 0.835,
+    `AUC difference (%)` = 100 * (auclast / `Closed form Dose / CL` - 1)
+  )
+
+nca_wide |>
+  dplyr::select(treatment, cmax, tmax, cmin, auclast,
+                `Closed form Dose / CL`, `AUC difference (%)`) |>
+  dplyr::rename(
+    "Regimen" = treatment, "Cmax (mg/L)" = cmax, "Tmax (h)" = tmax,
+    "Ctrough (mg/L)" = cmin, "AUCtau (mg*h/L)" = auclast
+  ) |>
+  knitr::kable(digits = 4,
+               caption = "PKNCA on the typical-value steady-state profile (61 kg, non-Group 3). AUCtau must equal Dose / (CL/F) exactly.")
+
+stopifnot(
+  all(abs(nca_wide$`AUC difference (%)`) < 0.1),
+  # Halving the dose halves AUCtau and the trough.
+  abs(nca_wide$auclast[nca_wide$treatment == "25 mg OD"] /
+        nca_wide$auclast[nca_wide$treatment == "50 mg OD"] - 0.5) < 0.001,
+  abs(nca_wide$cmin[nca_wide$treatment == "25 mg OD"] /
+        nca_wide$cmin[nca_wide$treatment == "50 mg OD"] - 0.5) < 0.001,
+  # No typical-value profile peaks before the absorption lag time.
+  all(nca_wide$tmax > 0.29),
+  # The typical 50 mg OD individual (at the 61 kg reference, non-Group 3) clears
+  # both efficacy thresholds and sits just below the 1.34 mg/L safety trough
+  # (~1.29): the reference subject is at the high-weight edge of the low-weight
+  # cell, so Table 3's 50 mg non-Group 3 <=61 kg row reads ~53% above 1.34,
+  # i.e. the median of that lighter cohort straddles the threshold.
+  nca_wide$cmin[nca_wide$treatment == "50 mg OD"] > EC90,
+  dplyr::between(nca_wide$cmin[nca_wide$treatment == "50 mg OD"], 1.0, 1.34),
+  # Both efficacy thresholds are still cleared at the reduced dose.
+  nca_wide$cmin[nca_wide$treatment == "25 mg OD"] > EC90
+)
+```
+
+# Assumptions and deviations
+
+* **The `%CV` convention for the random effects is not stated by the paper.**
+  The exact log-normal form `omega^2 = log(1 + (CV/100)^2)` is used, following the
+  same group's `Punyawudho_2025_dolutegravir.R`. At these magnitudes (14.8-24.4%
+  CV) the alternative `omega = CV/100` reading changes each variance by under 4%,
+  and the Table 3 reproduction above cannot distinguish the two. For the
+  proportional residual term the tabulated %CV is the standard deviation directly,
+  independently of this choice.
+* **The reference weight for `V/F` is assumed to be 61 kg**, the same as for
+  `CL/F`. The paper prints the allometric reference only inside its Equation (1)
+  for `CL/F`, while stating in Methods 2.4 that both parameters were scaled
+  allometrically with fixed exponents. A shared reference is the standard
+  construction and reproduces the simulated trough quartiles of Figure 3.
+* **The multigenic "Group 3" covariate is encoded as the product of two
+  component indicators**, `UGT1A1_PM * SNP_NR1I2_RS2472677_HOM`, rather than as a
+  single composite column, so each genotype remains reusable by other models. The
+  paper assigns G3 = 1 only when both conditions hold, which is exactly the
+  product. The individual UGT1A1 phenotype and NR1I2 genotype were screened and
+  not retained on their own (Results 3.1); they therefore carry no independent
+  effect in the model and act only through the product.
+* **Covariate distributions within a simulation cell are uniform** over the
+  empirical weight ranges, exactly as the paper specifies (Methods 2.6).
+* **Cohort size is 200 per cell, not the paper's 10,000.** This is a library-wide
+  vignette cap. It puts a Monte-Carlo standard error of up to ~3.5 percentage
+  points on each Table 3 cell, which is why the gate is on the pooled mean
+  absolute deviation and on the effect orderings rather than on individual cells.
+* **The additive residual term (0.02 mg/L) is carried but has little effect** at
+  the trough concentrations simulated here (0.5-3 mg/L); it matters only near the
+  0.1 mg/L LLOQ. Both residual components are included because the paper selected
+  a combined error model (Results 3.1).
+* **Every simulation states `addlKeepsCov = FALSE`, the `rxSolve()` default.**
+  The doses carry an absorption lag, but the covariates (weight and the two
+  genotype indicators) are time-constant within a subject, so no record-pairing
+  ambiguity arises and the setting does not change any result; it is stated
+  explicitly only because a lagged depot is present.
+
+## Errata and source-reporting notes
+
+* **The Abstract and Results 3.1 state 1122 concentrations; Section 3 opening
+  states 1124 before excluding two below the LLOQ.** 1122 is the analysed count
+  and is what `population$n_observations` records.
+* **Table 2 prints `CL/F` as 0.84 L/h (rounded), while Equation (1) and the
+  Results use 0.835.** The model uses 0.835, the value the paper puts in its
+  covariate equation and quotes in prose ("the estimated CL/F ... was 0.835 L/h").
+* **The `CL-G3` coefficient is printed as -0.25 in Table 2 and quoted as -25.1%
+  in the Results.** The model uses -0.251, the Results figure, which the Table 2
+  value rounds.
+* **No supplement was needed.** Every parameter value, the covariate equation and
+  the full Monte Carlo design are in the main text and Table 2.
+```
+

@@ -1,0 +1,23 @@
+names:
+- TUMTP_ESCC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = oesophageal squamous cell carcinoma (ESCC), 0 = other tumor types.
+reference_category: 0 = all other tumor types (per source paper; in Wang 2024, the
+  implicit reference is NSCLC when all the other `TUMTP_*` indicators are also 0).
+source_aliases:
+- alias: TTYPE5
+  note: '`TTYPE5` (Wang 2024) -- decompose into `TUMTP_ESCC = as.integer(TTYPE5 ==
+    1)`.'
+  from: bullet
+example_models:
+- Wang_2024_sugemalimab.R
+- Wang_2026_serplulimab.R
+notes: Follows the `TUMTP_HODGKIN_CLASSICAL` / `TUMTP_GASTRIC` / `TUMTP_SCLC` decomposition
+  pattern. Distinct from gastroesophageal-junction adenocarcinoma (which is captured
+  by the broader `TUMTP_GASTRIC` indicator that pools GC and GEJ adenocarcinomas)
+  -- ESCC is a squamous-cell histology, not adenocarcinoma. Document the per-paper
+  histology composition in `covariateData[[TUMTP_ESCC]]$notes`.
+gloss: canonical for oesophageal-squamous-cell-carcinoma tumor-type indicator
+section: Oncology

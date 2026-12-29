@@ -1,0 +1,69 @@
+names:
+- gamma_p_durv
+- gamma_p_ent
+- gamma_p_ipi
+- gamma_p_nivo
+- gamma_t_actla4
+- gamma_t_apd1
+- gamma_t_apdl1
+- gamma_t_atezo
+- gamma_t_cibis
+- gamma_t_durv
+- gamma_t_ent
+- gamma_t_ipi
+- gamma_t_nivo
+- ifng_50
+- ifng_50_ind
+- il10_50
+- il10_50_phago
+- il2_50
+- il2_50_treg
+- k_antigen0_deg
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  gamma_p_durv: available interstitial volume fraction in the peripheral compartment
+    of the tumour-immunity model.
+  gamma_p_ent: available interstitial volume fraction in the peripheral compartment
+    of the tumour-immunity model.
+  gamma_p_ipi: available interstitial volume fraction in the peripheral compartment
+    of the tumour-immunity model.
+  gamma_p_nivo: available interstitial volume fraction in the peripheral compartment
+    of the tumour-immunity model.
+  gamma_t_actla4: tumour-compartment interstitial volume fraction available to anti-CTLA-4.
+  gamma_t_apd1: tumour-compartment interstitial volume fraction available to anti-PD-1.
+  gamma_t_apdl1: tumour-compartment interstitial volume fraction available to anti-PD-L1.
+  gamma_t_atezo: interstitial volume fraction available to atezolizumab in tumour
+    compartment.
+  gamma_t_cibis: fraction of tumour compartment volume available to cibisatamab.
+  gamma_t_durv: available interstitial volume fraction in the tumour compartment of
+    the tumour-immunity model.
+  gamma_t_ent: available interstitial volume fraction in the tumour compartment of
+    the tumour-immunity model.
+  gamma_t_ipi: available interstitial volume fraction in the tumour compartment of
+    the tumour-immunity model.
+  gamma_t_nivo: available interstitial volume fraction in the tumour compartment of
+    the tumour-immunity model.
+  ifng_50: half-maximal IFNg level for M2-to-M1 macrophage polarization.
+  ifng_50_ind: half-maximal IFN-gamma concentration for PD-L1 induction.
+  il10_50: half-maximal IL-10 level for macrophage polarization, Treg maintenance,
+    and mAPC inhibition.
+  il10_50_phago: half-maximal IL-10 level for macrophage phagocytosis.
+  il2_50: half-maximal IL-2 concentration for T-cell activation.
+  il2_50_treg: half-maximal IL-2 concentration for regulatory T-cell activation.
+  k_antigen0_deg: rate of endosomal antigen degradation.
+example_models:
+- RuizMartinez_2022_nivolumab_qsp.R
+- Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R
+- Yamada_2025_oncolyticVirus_human_qsp.R
+- Wang_2021_atezolizumab_nabpaclitaxel_qsp.R
+- Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R
+- Arulraj_2023_pembrolizumab_qsp.R
+- Ippolito_2024_pacmilimab_qsp.R
+- Ippolito_2024b_pacmilimab_qsp.R
+- Anbari_2023_atezolizumab_cibisatamab_qsp.R
+- Ma_2020_atezolizumab_cibisatamab_qsp.R
+- Anbari_2024_tebentafusp_qsp.R
+gloss: canonical parameters shared by the tumour-immunity quantitative systems pharmacology
+  models, part 4 of 13
+section: Parameters shared within one model lineage

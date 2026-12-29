@@ -89,11 +89,11 @@ collects them.
 | PPK | `etalcl`, `etalvc`, `etalka` | 38.0%, 27.1%, 83.4% CV | Table 4 (converted with log(1 + CV^2)) |
 | PPK | `propSd`, `addSd` | 0.365, 0.658 ng/mL | Table 4 'Error model' |
 | PPK | One compartment, first-order absorption with lag | n/a | Results 3.2; Appendix S2-S3 |
-| PASI-75 | `bsl_pbo`, `asym_pbo`, `lkpbo` | -7.83, 5.38, log(0.183) 1/week | Table S2 |
+| PASI-75 | `bsl_pbo`, `asym_pbo`, `lkplacebo` | -7.83, 5.38, log(0.183) 1/week | Table S2 |
 | PASI-75 | `emax`, `lauc50` | 3.38, `log(1733)` `ng*h/mL` | Table S2 |
-| PASI-50 | `bsl_pbo`, `asym_pbo`, `lkpbo` | -5.84, 4.50, log(0.282) 1/week | Table S2 |
+| PASI-50 | `bsl_pbo`, `asym_pbo`, `lkplacebo` | -5.84, 4.50, log(0.282) 1/week | Table S2 |
 | PASI-50 | `emax`, `lauc50` | 2.91, `log(1656)` `ng*h/mL` | Table S2 |
-| sPGA | `bsl_pbo`, `asym_pbo`, `lkpbo` | -8.81, 5.87, log(0.579) 1/week | Table S2 |
+| sPGA | `bsl_pbo`, `asym_pbo`, `lkplacebo` | -8.81, 5.87, log(0.579) 1/week | Table S2 |
 | sPGA | `emax`, `lauc50` | 4.58, `log(1110)` `ng*h/mL` | Table S2 |
 | sPGA | `e_race_japanese_bsl_pbo`, `_asym_pbo`, `_emax` | 0.682, 0.716, 0.661 | Table S2 'If Japanese' rows |
 | sPGA | `lkdrug` (drug-effect onset) | log(0.0540) 1/week | Not printed; back-solved from Table S1 and Results 3.3 (see below) |
@@ -431,7 +431,7 @@ frac <- printed |>
   mutate(
     bsl = th_s[["bsl_pbo"]] * th_s[["e_race_japanese_bsl_pbo"]]^RACE_JAPANESE,
     pbo = th_s[["asym_pbo"]] * th_s[["e_race_japanese_asym_pbo"]]^RACE_JAPANESE *
-      (1 - exp(-exp(th_s[["lkpbo"]]) * 16)),
+      (1 - exp(-exp(th_s[["lkplacebo"]]) * 16)),
     drug_full = th_s[["emax"]] * th_s[["e_race_japanese_emax"]]^RACE_JAPANESE *
       AUC_APREMILAST / (exp(th_s[["lauc50"]]) + AUC_APREMILAST),
     fraction = (logit(paper_pct / 100) - bsl - pbo) / drug_full

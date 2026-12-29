@@ -1,0 +1,16 @@
+names:
+- pasicfb
+role: 'Percentage change in the Psoriasis Area and Severity Index from the patient''s
+  own baseline, `100 * (PASI(t) - PASI(0)) / PASI(0)`, used as the modelled endpoint
+  of exposure-response models that fit the percent change directly rather than the
+  absolute score. **Sign convention: NEGATIVE for an improvement** (a fall in PASI);
+  -100 is complete clearance and -75 is the PASI-75 threshold. Algebraic output in
+  the founding model (no ODE state).'
+example_models: Konishi_2026_ustekinumab_pasicfb_w12.R
+notes: The companion change score that the `pasi` entry reserves, named under the
+  library-wide `<state>cfb` convention; like `hdlcfb` and `crcfb` it is a PERCENT
+  change. A model of the ABSOLUTE change in PASI points should register a sibling
+  rather than overload this name. Distinct from the responder probabilities `prob_pasi75`
+  / `prob_pasi90` / `prob_pasi50`, which threshold the same percent change per patient.
+gloss: canonical percentage change from baseline in PASI score output
+section: PASI psoriasis-severity score

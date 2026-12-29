@@ -1,0 +1,38 @@
+names:
+- lkin_stomach_deep
+- lkout_stomach_deep
+- kin_stomach_deep
+- kout_stomach_deep
+type: paper-named-param
+role: 'First-order rate constants (1 / time) for reversible, LINEAR partitioning of
+  drug between a stomach precursor pool and a stomach deep pool in which it interacts
+  non-specifically with cellular components. Members of the `kin_<compartment>` /
+  `kout_<compartment>` tissue-exchange family: `kin_` names the leg INTO the suffixed
+  compartment and `kout_` the leg back out, exactly as for `kin_tumor` / `kout_tumor`.
+  The family entry''s instruction to "prefer these role-based names over the source
+  paper''s numeric micro-constants" is what selects them over the source''s `kass`
+  / `kdis`, which say only that the process is an association / dissociation and not
+  which compartment it fills.'
+source_aliases:
+- alias: kass
+  note: '`kass` (precursor-to-deep), `kdis` (deep-to-precursor) -- Yoshii 2016 Table
+    I and eqs. (4), (5), (6).'
+  from: header
+- alias: kdis
+  note: '`kass` (precursor-to-deep), `kdis` (deep-to-precursor) -- Yoshii 2016 Table
+    I and eqs. (4), (5), (6).'
+  from: header
+example_models: Yoshii_2016_acotiamide_rat_pbpk.R
+notes: 'Two cautions. First, the suffixed compartment here is a `paper_specific_compartments`
+  state rather than a canonical one, which the `kin` entry''s "must be a canonical
+  compartment" wording does not anticipate; the `lv_ulf1` / `lv_ulf2` precedent already
+  establishes that a volume / rate token may follow a paper-specific state, and the
+  alternative -- keeping the paper''s bare `kass` / `kdis` -- would put two entirely
+  generic names into the register. Second, this pair can coexist in ONE model with
+  the bare indirect-response `kin` / `kout`, which mean something different (zero-order
+  production and first-order loss of a turnover pool). The founding example carries
+  both: `kin` / `kout` drive acetylcholine turnover while `kin_stomach_deep` / `kout_stomach_deep`
+  move acotiamide between two drug pools. Always read the suffix before assuming which
+  family a `kin` belongs to.'
+gloss: canonical stomach deep-pool exchange rate constants
+section: Paper-named mechanistic parameters

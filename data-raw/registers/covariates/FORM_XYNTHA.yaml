@@ -1,0 +1,32 @@
+names:
+- FORM_XYNTHA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = Xyntha (Wyeth Pharmaceuticals / Pfizer; OSA-calibrated potency label,
+  marketed in the United States, Canada, and other regions); 0 = Refacto or Refacto
+  AF (CSA-calibrated potency label, marketed in the European Union and other regions).
+  Per-observation (per-row) binary indicator. Moroctocog alfa is the same B-domain-deleted
+  recombinant factor VIII active moiety in all three products; Xyntha and Refacto
+  AF are the same drug product with different potency-assay calibrations (OSA vs CSA)
+  for label dosing. Used as a multiplicative effect on bioavailability F to harmonise
+  the model-predicted FVIII activity across products.
+reference_category: 0 (Refacto or Refacto AF; CSA-calibrated potency label).
+source_aliases:
+- alias: PROD
+  note: '`PROD` -- used in `Abrantes_2017_moroctocog.R` (Abrantes 2017 Table 2 footnote
+    g and Methods: F multiplier `1.38^PROD` so Xyntha effectively delivers 1.38x the
+    labelled dose in CSA-reference units).'
+  from: bullet
+example_models: Abrantes_2017_moroctocog.R
+notes: Specific scope because the contrast is tied to the Pfizer / Wyeth moroctocog-alfa
+  product line (Refacto, Refacto AF, and Xyntha). Mirrors the `FORM_<drug>_<variant>`
+  family pattern (`FORM_LEB_NS0` lebrikizumab cell-line, `FORM_SAR_DP2` sarilumab
+  drug-product version, `FORM_DOX_DORYX_MPC` doxycycline Doryx-MPC). Per-observation
+  (per-row) when a subject could switch between products across trials (e.g., Abrantes
+  2017 study B1831066 enrolled both Refacto and Refacto AF in the same protocol);
+  subject-level otherwise. The 1.38 OSA-vs-CSA potency ratio for B-domain-deleted
+  FVIII is documented in Mikaelsson 1998 and Hubbard 2013 (cited in Abrantes 2017
+  reference 13).
+gloss: canonical for Xyntha vs Refacto / Refacto AF moroctocog-alfa product indicator
+section: Formulation / assay / study

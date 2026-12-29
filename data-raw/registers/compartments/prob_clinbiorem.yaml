@@ -1,0 +1,19 @@
+names:
+- prob_clinbiorem
+role: Probability (0..1) that a patient with inflammatory bowel disease is in CLINICAL
+  remission AND BIOCHEMICAL remission (a normal inflammatory marker) at the same assessment,
+  in a logistic exposure-response model.
+example_models:
+- Yarur_2025_ustekinumab_clinbiorem_cl.R
+- Yarur_2025_ustekinumab_clinbiorem_ctrough.R
+- Yarur_2025_ustekinumab_clinbiorem_time.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **Record
+  both criteria per model**: in the founding paper clinical remission is a Harvey-Bradshaw
+  Index < 5 (Crohn''s disease) or a partial Mayo score < 2 (ulcerative colitis), and
+  biochemical remission is CRP < 3 mg/L. A strict subset of `prob_clinrem` at the
+  same assessment, because the CRP criterion can fail in a symptom-free patient; kept
+  as its own canonical so a combined-endpoint rate is never compared with a symptom-only
+  one. The founding models are longitudinal (one record per maintenance dose cycle)
+  rather than single-landmark fits.'
+gloss: canonical combined clinical-and-biochemical-remission probability output
+section: Paper-specific PD-endpoint output states

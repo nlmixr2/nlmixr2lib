@@ -1,0 +1,36 @@
+names:
+- fluticasonepropionate
+role: Fluticasone propionate drug-name suffix for multi-drug regional-lung distribution
+  models, covering the systemic PK states (`central_fluticasonepropionate`, `peripheral1_fluticasonepropionate`),
+  the lung tissue states (`trachea_fluticasonepropionate`, `bronchi_fluticasonepropionate`,
+  `alveolar_fluticasonepropionate`), the drug-specific parameters (`lcl_fluticasonepropionate`,
+  `lvc_fluticasonepropionate`, `lq_fluticasonepropionate`, `lvp_fluticasonepropionate`,
+  `fu_fluticasonepropionate`, `lkp_<tissue>_fluticasonepropionate`) and the tissue
+  outputs (`Cc_fluticasonepropionate`, `Ctrachea_fluticasonepropionate`, `Cbronchi_fluticasonepropionate`,
+  `Calveolar_fluticasonepropionate`) with their residual SDs.
+source_aliases:
+- alias: fp
+  note: '`fp`, `FP` -- Himstedt 2020 Supplementary Material 2 (`tvClfp`, `Ff_fp`)
+    and generic spellings.'
+  from: header
+- alias: FP
+  note: '`fp`, `FP` -- Himstedt 2020 Supplementary Material 2 (`tvClfp`, `Ff_fp`)
+    and generic spellings.'
+  from: header
+- alias: tvClfp
+  note: '`fp`, `FP` -- Himstedt 2020 Supplementary Material 2 (`tvClfp`, `Ff_fp`)
+    and generic spellings.'
+  from: header
+- alias: Ff_fp
+  note: '`fp`, `FP` -- Himstedt 2020 Supplementary Material 2 (`tvClfp`, `Ff_fp`)
+    and generic spellings.'
+  from: header
+example_models: Himstedt_2020_lung_retention_rat.R
+notes: Ratified by the maintainers 2026-12-07 (PMC7284631). Full INN name (lowercase),
+  per the `rosuvastatin` / `mefloquine` precedent for a model in which several drugs
+  are carried symmetrically and none can claim the bare canonical names. The ester
+  stays in the token so the suffix cannot be read as fluticasone furoate, which has
+  its own models (`Mehta_2018_fluticasoneFuroate.R`). Standalone models of this drug
+  use bare canonical names and must not be retrofitted.
+gloss: canonical fluticasone propionate sibling-drug suffix
+section: K-PD virtual drug compartments

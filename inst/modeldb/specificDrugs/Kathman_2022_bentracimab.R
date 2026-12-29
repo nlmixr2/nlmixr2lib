@@ -75,6 +75,8 @@ Kathman_2022_bentracimab <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkd2")
+
   compartmentData <- list(
     depot = list(analyte = "ticagrelor", units = "nmol", specimen = "administration site", verified = TRUE),
     transit1 = list(analyte = "ticagrelor", units = "nmol", specimen = "administration site", verified = TRUE),

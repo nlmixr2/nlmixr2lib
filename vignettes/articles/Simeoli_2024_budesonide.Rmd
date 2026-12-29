@@ -1,0 +1,518 @@
+---
+title: "Budesonide (Simeoli 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Budesonide (Simeoli 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Simeoli_2024_budesonide"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Simeoli_2024_budesonide"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics16070872> (open access)
+* Supplement (Table S1 parameter estimates, Figures S1-S3): <https://www.mdpi.com/article/10.3390/pharmaceutics16070872/s1>
+
+# Population
+
+Simeoli et al. modelled the 32 steady-state plasma budesonide concentrations
+(4 per patient) of an exploratory phase 2 trial of an oral viscous budesonide
+formulation (0.2 mg/mL, viscosity at least 2000 mPa s) in 8 children with
+eosinophilic oesophagitis after repaired oesophageal atresia (EudraCT
+2019-002691-14, Bambino Gesu Children's Hospital, Rome). Five patients aged
+5-11.9 years took 0.8 mg twice daily and three aged 12-18 years took 1 mg twice
+daily, for 12 weeks. Samples were taken at week 12, pre-dose and either at
+0.5, 2 and 8 h or at 0.25, 1 and 4 h after the morning dose. Age was 5.1-16.9
+years (median 9.1), weight 20-55.9 kg (median 32), and 5 of 8 patients were
+female (Table 1). Race and ethnicity were not reported.
+
+The same information is available programmatically via
+`readModelDb("Simeoli_2024_budesonide")()$population`.
+
+# Source trace
+
+Every value comes from Supplementary Table S1 ('Parameter estimates of the
+final PK model'). The structure comes from Methods 2.3, Results 3.2 and the
+Figure 2 schematic.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F at 73 kg) | log(59.5 L/h) | Table S1, theta1 |
+| `lvc` (V2/F at 73 kg) | log(389 L) | Table S1, theta2 |
+| `lq` (Q/F at 73 kg) | log(254 L/h) | Table S1, theta3 |
+| `lvp` (V3/F at 73 kg) | log(183 L) | Table S1, theta4 |
+| `ld2` (zero-order duration D2) | log(7.95 h) | Table S1, theta5 |
+| `lka` (Ka) | log(11.7 1/h) | Table S1, theta6 |
+| `ltlag` (ALAG2) | log(0.91 h) | Table S1, theta9 |
+| `logitffo_mix1` | qlogis(1 - 0.50) | Table S1, theta8 (F2, prevalent first-order class) |
+| `logitffo_mix2` | qlogis(1 - 0.94) | Table S1, theta7 (F2, prevalent zero-order class) |
+| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed) | Table S1 parameter equations, reference weight 73 kg |
+| `etalcl`, `etalvc`, `etalq`, `etalvp` | 0.878, 0.218, 0.12, 0.23 | Table S1, omega^2 of eta1-eta4 |
+| `propSd` | 0.15 | Table S1, theta10 with SIGMA(EPS1) = 1 FIX |
+| Two-compartment disposition, first-order elimination | n/a | Results 3.2; Figure 2 |
+| Zero-order input of F2 into central over D2 after ALAG2; first-order input of F1 = 1 - F2 via a depot | n/a | Results 3.2; Figure 2 caption |
+| `Cc = central / vc * 1000` (ng/mL) | n/a | dose in mg, volumes in L |
+
+# Dosing records
+
+Each administration is two dose records of the same amount: one into `depot`
+(the first-order arm, scaled by `f(depot) = ffo`) and one into `central` with
+`rate = -2` (the zero-order arm, scaled by `1 - ffo`, given over `d2` hours
+after the lag `tlag`). `MIX_ZERO_ORDER_ABS` on the dose records selects the
+dose's absorption class. Because the class can change from dose to dose and
+the zero-order arm is lagged, the event tables below give every record the
+class of the dose that opened its interval, and every solve passes
+`addlKeepsCov = FALSE` and `covsInterpolation = "locf"`.
+
+```{r event-helper}
+mod <- readModelDb("Simeoli_2024_budesonide")
+
+# Table 1 patients in the order of the Figure S3 panels and Table 2 rows:
+# panels 1-5 took 0.8 mg twice daily and panels 6-8 took 1 mg.
+patients <- tibble::tribble(
+  ~panel, ~patient, ~WT, ~dose,
+  1, "B-01", 33.0, 0.8,
+  2, "B-02", 20.0, 0.8,
+  3, "B-03", 31.0, 0.8,
+  4, "B-04", 23.5, 0.8,
+  5, "B-05", 20.0, 0.8,
+  6, "C-01", 55.9, 1.0,
+  7, "C-02", 48.5, 1.0,
+  8, "C-03", 53.0, 1.0
+)
+
+# Absorption class of each dose as drawn in Figure S3: panels 1-3 are
+# zero-order class at every dose; panels 4 and 8 switch to the zero-order
+# class at the 60 h dose, the dose followed by the sampled profile.
+figS3_class <- function(panel, time) {
+  as.numeric(panel %in% 1:3 | (panel %in% c(4, 8) & time == 60))
+}
+
+# `doses`: one row per administration (id, time, amt, WT, MIX_ZERO_ORDER_ABS,
+# plus any carried columns). Returns the full event table.
+make_events <- function(doses, obs_times, carry = character()) {
+  dose_rows <- doses |>
+    tidyr::expand_grid(cmt = c("depot", "central")) |>
+    mutate(evid = 1L, rate = ifelse(cmt == "central", -2, 0))
+  obs_rows <- doses |>
+    distinct(across(all_of(c("id", "WT", carry)))) |>
+    tidyr::expand_grid(time = obs_times) |>
+    mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+  bind_rows(dose_rows, obs_rows) |>
+    arrange(id, time, desc(evid)) |>
+    group_by(id) |>
+    tidyr::fill(MIX_ZERO_ORDER_ABS, .direction = "down") |>
+    ungroup() |>
+    select(all_of(c("id", "time", "evid", "amt", "rate", "cmt", "WT",
+                    "MIX_ZERO_ORDER_ABS", carry)))
+}
+
+# Typical-value solves of several subjects are intended here, so rxode2's
+# notice that a multi-subject solve has no omega is muffled.
+solve_events <- function(model, events, ...) {
+  withCallingHandlers(
+    rxode2::rxSolve(model, events, addlKeepsCov = FALSE,
+                    covsInterpolation = "locf", returnType = "data.frame", ...),
+    warning = function(w) {
+      if (grepl("multi-subject simulation without", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+```
+
+# Replicate Figure S3: typical-value profiles of the 8 patients
+
+Figure S3 shows, for each patient, the population (typical-value) prediction
+in red and the individual prediction in black over six twice-daily doses. The
+red curves depend only on weight, dose and the class of each dose, so the
+packaged model with its random effects removed should reproduce them. The
+maintainers digitised the red curves between the fifth dose (48 h) and the
+sixth (60 h), a window free of observed points.
+
+```{r figS3-typical}
+dose_times <- seq(0, 60, by = 12)
+typ_doses <- tidyr::expand_grid(patients, time = dose_times) |>
+  mutate(id = panel, amt = dose, MIX_ZERO_ORDER_ABS = figS3_class(panel, time))
+ev_typ <- make_events(typ_doses, obs_times = seq(0, 72, by = 0.05),
+                      carry = c("panel", "dose"))
+sim_typ <- solve_events(rxode2::zeroRe(mod), ev_typ, keep = c("panel", "dose"))
+
+# Red (population prediction) curves of Figure S3, digitised by the
+# maintainers (ng/mL).
+figS3_dig <- tibble::tribble(
+  ~time, ~p1, ~p2, ~p3, ~p4, ~p5, ~p6, ~p7, ~p8,
+  49.0, 1.65, 2.32, 1.73, 3.30, 3.73, 2.14, 2.33, 2.18,
+  50.0, 1.81, 2.61, 1.90, 3.09, 3.52, 1.95, 2.19, 2.05,
+  52.0, 2.05, 3.00, 2.14, 2.82, 3.21, 1.84, 2.05, 1.90,
+  54.0, 2.24, 3.29, 2.34, 2.63, 2.97, 1.70, 1.91, 1.80,
+  56.0, 2.39, 3.51, 2.48, 2.48, 2.79, 1.64, 1.83, 1.70,
+  58.0, 2.09, 3.00, 2.17, 2.02, 2.29, 1.39, 1.51, 1.45,
+  59.5, 1.68, 2.39, 1.77, 1.68, 1.85, 1.19, 1.30, 1.23
+) |>
+  tidyr::pivot_longer(-time, names_to = "panel", values_to = "Cc_paper",
+                      names_prefix = "p", names_transform = as.numeric)
+
+cmp_typ <- figS3_dig |>
+  left_join(sim_typ |> select(panel, time, Cc), by = c("panel", "time")) |>
+  mutate(pct_diff = 100 * (Cc / Cc_paper - 1))
+stopifnot(!anyNA(cmp_typ$Cc))
+
+cmp_typ |>
+  group_by(panel) |>
+  summarise(max_abs_pct = max(abs(pct_diff)), .groups = "drop") |>
+  left_join(patients |> select(panel, patient, WT, dose), by = "panel") |>
+  select(panel, patient, WT, dose, max_abs_pct) |>
+  dplyr::rename(
+    "Panel" = panel, "Patient (Table 1)" = patient, "Weight (kg)" = WT,
+    "Dose (mg)" = dose, "Max |difference| (%)" = max_abs_pct
+  ) |>
+  knitr::kable(digits = 1,
+               caption = "Packaged typical-value model vs the digitised Figure S3 red curves, 48-60 h.")
+
+# Deterministic solve against fixed digitised values: the only error is
+# digitisation (about 0.05 ng/mL, 2-3% at these levels). A wrong weight
+# exponent, reference weight, lag placement or unit moves these by tens of
+# percent.
+stopifnot(
+  abs(median(cmp_typ$pct_diff)) < 2,
+  max(abs(cmp_typ$pct_diff)) < 6
+)
+```
+
+```{r figS3-plot, fig.width = 8, fig.height = 6}
+ggplot(sim_typ, aes(time, Cc)) +
+  geom_line(colour = "darkred") +
+  geom_point(data = figS3_dig, aes(time, Cc_paper), size = 1) +
+  facet_wrap(~panel, ncol = 2, labeller = label_both) +
+  scale_x_continuous(breaks = seq(0, 72, 12)) +
+  labs(x = "Time after first dose (h)", y = "Budesonide (ng/mL)",
+       title = "Typical-value profiles by patient",
+       caption = "Replicates the red curves of Figure S3 of Simeoli 2024; points are digitised from the figure.")
+```
+
+The match holds for every panel only with the panel-to-patient order of
+Table 1 (and Table 2, whose 0.8 mg rows are participants 1-5). It also pins
+the lag to the zero-order arm: each zero-order-class dose peaks at the end of
+its infusion, `tlag + d2` = 0.91 + 7.95 = 8.86 h after the dose, where the red
+curves in panels 1-4 and 8 peak (digitised 68.4-68.7 h after the sixth dose
+at 60 h).
+
+```{r lag-placement}
+tmax_last <- sim_typ |>
+  filter(time >= 60, time <= 72) |>
+  group_by(panel) |>
+  summarise(tmax = time[which.max(Cc)], .groups = "drop") |>
+  mutate(zero_order_dose = figS3_class(panel, 60) == 1)
+tmax_last
+stopifnot(
+  all(abs(tmax_last$tmax[tmax_last$zero_order_dose] - (60 + 0.91 + 7.95)) < 0.1),
+  all(tmax_last$tmax[!tmax_last$zero_order_dose] < 61)
+)
+```
+
+# Per-dose class pairing (superposition)
+
+The model is linear in the doses, so the profile of a patient whose class
+changes between doses must equal the sum of separate solves, one per dose,
+each with that dose's own class held constant. This confirms that each lagged
+zero-order dose uses its own class.
+
+```{r superposition}
+mod_typ <- rxode2::zeroRe(mod)
+check_ids <- c(4, 8)
+full <- sim_typ |> filter(panel %in% check_ids)
+
+parts <- lapply(dose_times, function(td) {
+  d <- typ_doses |> filter(panel %in% check_ids, time == td)
+  ev <- make_events(d, obs_times = seq(0, 72, by = 0.05), carry = "panel")
+  solve_events(mod_typ, ev, keep = "panel", rtol = 1e-10, atol = 1e-12) |>
+    select(panel, time, Cc)
+})
+summed <- bind_rows(parts) |>
+  group_by(panel, time) |>
+  summarise(Cc_sum = sum(Cc), .groups = "drop")
+
+full_tight <- solve_events(mod_typ, ev_typ |> filter(panel %in% check_ids),
+                           keep = "panel", rtol = 1e-10, atol = 1e-12)
+sup <- full_tight |>
+  select(panel, time, Cc) |>
+  inner_join(summed, by = c("panel", "time"))
+rel_err <- max(abs(sup$Cc - sup$Cc_sum)) / max(sup$Cc)
+rel_err
+# Measured about 5e-11 on the ODE path at these tolerances.
+stopifnot(rel_err < 1e-6)
+```
+
+# Replicate Figure S2: visual predictive check
+
+Figure S2 is a VPC over six doses in which the absorption class of each dose
+varied at random. The cohort below repeats the 8 trial patients 25 times
+(200 subjects) and draws each dose's class with probability 20/48, the share
+of zero-order-class doses in Figure S3. The figure's dashed lines read as the
+median, over simulated replicates of the 8-patient trial, of the 5th, 50th
+and 95th percentiles of each replicate. They are computed the same way here,
+with residual error included.
+
+```{r vpc}
+set.seed(872)
+n_rep <- 25
+vpc_doses <- tidyr::expand_grid(rep = seq_len(n_rep), patients, time = dose_times) |>
+  mutate(id = (rep - 1) * 8 + panel, amt = dose,
+         MIX_ZERO_ORDER_ABS = rbinom(n(), 1, 20 / 48))
+ev_vpc <- make_events(vpc_doses, obs_times = seq(0, 72, by = 0.25),
+                      carry = c("rep", "panel", "dose"))
+rxode2::rxSetSeed(872)
+sim_vpc <- solve_events(mod, ev_vpc, keep = c("rep", "panel", "dose"))
+stopifnot(!anyNA(sim_vpc$sim))
+
+vpc_rep <- sim_vpc |>
+  group_by(rep, time) |>
+  summarise(p05 = quantile(sim, 0.05), p50 = quantile(sim, 0.50),
+            p95 = quantile(sim, 0.95), .groups = "drop") |>
+  tidyr::pivot_longer(c(p05, p50, p95), names_to = "pct", values_to = "conc")
+vpc_sum <- vpc_rep |>
+  group_by(time, pct) |>
+  summarise(med = median(conc), lo = quantile(conc, 0.05),
+            hi = quantile(conc, 0.95), .groups = "drop")
+
+ggplot(vpc_sum, aes(time, med, group = pct)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "slategray", alpha = 0.25) +
+  geom_line(linetype = "dashed") +
+  scale_x_continuous(breaks = seq(0, 72, 12)) +
+  labs(x = "Time (h)", y = "Budesonide (ng/mL)",
+       title = "Simulated 5th, 50th and 95th percentiles over six doses",
+       caption = "Replicates Figure S2 of Simeoli 2024 (shaded: 90% range over 25 replicates of the 8-patient trial).")
+```
+
+```{r vpc-compare}
+# Dashed lines of Figure S2 read off by the maintainers at 54 h and 66 h.
+figS2_dig <- tibble::tribble(
+  ~time, ~pct, ~paper,
+  54, "p05", 0.83, 54, "p50", 2.43, 54, "p95", 6.30,
+  66, "p05", 0.86, 66, "p50", 2.47, 66, "p95", 6.48
+)
+vpc_cmp <- figS2_dig |>
+  left_join(vpc_sum |> select(time, pct, med), by = c("time", "pct")) |>
+  mutate(ratio = med / paper)
+vpc_cmp |>
+  dplyr::rename("Time (h)" = time, "Percentile" = pct,
+                "Figure S2 (ng/mL)" = paper, "Simulated (ng/mL)" = med,
+                "Simulated / paper" = ratio) |>
+  knitr::kable(digits = 2, caption = "Figure S2 percentile lines vs simulation.")
+
+# Each line is the median over 25 replicates of a percentile of 8 subjects,
+# with IIV on CL of SD 0.94: its sampling SD is about 0.1 on the log scale,
+# and it ranged 0.83-1.12 times the paper's median line across seeds. The
+# bounds sit about 4 SD out. A wrong dose, unit or clearance moves these
+# lines two-fold or more.
+stopifnot(
+  all(abs(log(vpc_cmp$ratio[vpc_cmp$pct == "p50"])) < log(1.5)),
+  all(abs(log(vpc_cmp$ratio)) < log(1.8))
+)
+```
+
+# Steady-state exposure and Table 2
+
+At steady state the AUC over a dosing interval is `Dose / CL` whatever the
+absorption class, because the two arms together deliver the whole dose
+(`f(depot) + f(central) = 1`). Table 2 lists Cmax and AUC0-12 for each patient
+from the post-hoc individual profiles of Figure S3 (the 60-72 h interval).
+Dividing each dose by its Table 2 AUC gives the patient's apparent clearance,
+and comparing that with the typical value at the patient's weight gives the
+implied random effect on CL.
+
+```{r ss-identity}
+# Typical-value steady state: 30 doses, dense grid over the last interval.
+ss_doses <- tidyr::expand_grid(patients, time = seq(0, 348, by = 12)) |>
+  mutate(id = panel, amt = dose, MIX_ZERO_ORDER_ABS = figS3_class(panel, 60))
+ev_ss <- make_events(ss_doses, obs_times = seq(348, 360, by = 0.01),
+                     carry = c("panel", "dose"))
+sim_ss <- solve_events(rxode2::zeroRe(mod), ev_ss, keep = c("panel", "dose"),
+                       rtol = 1e-10, atol = 1e-12)
+ss_auc <- sim_ss |>
+  group_by(panel, dose) |>
+  summarise(
+    auc_tau = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    cl = first(cl), .groups = "drop"
+  ) |>
+  mutate(auc_closed = dose * 1000 / cl)
+# Trapezoid error on the first-order spike at a 0.01 h grid is about 0.01%.
+stopifnot(max(abs(ss_auc$auc_tau / ss_auc$auc_closed - 1)) < 0.002)
+
+table2 <- tibble::tribble(
+  ~panel, ~cmax_paper, ~auc_paper,
+  1, 0.9, 8.3, 2, 0.9, 7.7, 3, 0.8, 6.7, 4, 4.9, 51.1,
+  5, 8.6, 62.3, 6, 4.8, 49.5, 7, 4.5, 47.0, 8, 5.0, 54.4
+)
+implied <- table2 |>
+  left_join(ss_auc |> select(panel, dose, auc_closed, cl), by = "panel") |>
+  left_join(patients |> select(panel, patient, WT), by = "panel") |>
+  mutate(
+    sampled_class = ifelse(figS3_class(panel, 60) == 1, "zero-order", "first-order"),
+    cl_implied = dose * 1000 / auc_paper,
+    eta_cl_implied = log(cl_implied / cl)
+  )
+implied |>
+  select(panel, patient, WT, dose, sampled_class, auc_paper, auc_closed, eta_cl_implied) |>
+  dplyr::rename(
+    "Panel" = panel, "Patient" = patient, "Weight (kg)" = WT, "Dose (mg)" = dose,
+    "Class of 60 h dose" = sampled_class, "Table 2 AUC0-12" = auc_paper,
+    "Typical AUC0-12" = auc_closed, "Implied eta on CL" = eta_cl_implied
+  ) |>
+  knitr::kable(digits = 2,
+               caption = "Table 2 AUC0-12 (ng h/mL) against the typical steady-state AUC at each patient's weight and dose.")
+
+sd_eta <- sd(implied$eta_cl_implied)
+sd_eta
+# Deterministic arithmetic on published values: the spread of the implied
+# random effects is of the size of the estimated IIV on CL
+# (sqrt(0.878) = 0.94).
+stopifnot(abs(log(sd_eta / sqrt(0.878))) < 0.3)
+```
+
+The three patients of panels 1-3 have implied random effects of +1.1 to +1.5
+on CL, and the other five of -0.5 to -0.9: the Table 2 exposures are set by
+the individual clearances, which split between the two groups of patients,
+not by the absorption class, which leaves the AUC unchanged.
+
+# PKNCA validation
+
+PKNCA is run on a stochastic cohort of the 8 trial patients repeated 25 times
+(200 subjects), with each dose's absorption class as drawn in Figure S3, over
+the sixth dosing interval (60-72 h), on the individual predictions (no
+residual error), as for Table 2.
+
+```{r pknca}
+n_rep_nca <- 25
+nca_doses <- tidyr::expand_grid(rep = seq_len(n_rep_nca), patients, time = dose_times) |>
+  mutate(id = (rep - 1) * 8 + panel, amt = dose,
+         MIX_ZERO_ORDER_ABS = figS3_class(panel, time),
+         treatment = paste(dose, "mg BID"))
+ev_nca <- make_events(nca_doses, obs_times = seq(0, 72, by = 0.1),
+                      carry = c("panel", "treatment"))
+rxode2::rxSetSeed(16)
+sim_nca_raw <- solve_events(mod, ev_nca, keep = c("panel", "treatment"))
+stopifnot(!anyNA(sim_nca_raw$Cc))
+
+sim_nca <- sim_nca_raw |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- ev_nca |>
+  dplyr::filter(evid == 1, cmt == "depot") |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 60, end = 72, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res)
+```
+
+```{r nca-compare}
+# Table 2 medians by dose group (participants 1-5: 0.8 mg; 6-8: 1 mg).
+published <- table2 |>
+  left_join(patients |> select(panel, dose), by = "panel") |>
+  group_by(treatment = paste(dose, "mg BID")) |>
+  summarise(cmax = median(cmax_paper), auclast = median(auc_paper), .groups = "drop")
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  params = c("cmax", "auclast"),
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated (median of 200) vs Table 2 (median of 5 or 3 patients' post-hoc values), 60-72 h. * differs from reference by >20%.")
+
+# Each published post-hoc value lies inside the simulated 2.5th-97.5th
+# percentile range of its dose group.
+sim_range <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(lo = quantile(PPORRES, 0.025), hi = quantile(PPORRES, 0.975), .groups = "drop")
+inside <- table2 |>
+  left_join(patients |> select(panel, dose), by = "panel") |>
+  mutate(treatment = paste(dose, "mg BID")) |>
+  tidyr::pivot_longer(c(cmax_paper, auc_paper), names_to = "PPTESTCD", values_to = "paper") |>
+  mutate(PPTESTCD = ifelse(PPTESTCD == "cmax_paper", "cmax", "auclast")) |>
+  left_join(sim_range, by = c("treatment", "PPTESTCD")) |>
+  mutate(inside = paper >= lo & paper <= hi)
+inside |> select(treatment, panel, PPTESTCD, paper, lo, hi, inside) |>
+  knitr::kable(digits = 2, caption = "Table 2 post-hoc values against the simulated 95% range of their dose group.")
+# Robust form: the 2.5th-97.5th range of 100-125 simulated subjects moves
+# by about 20% between seeds; allow one of the 16 values to fall outside.
+stopifnot(sum(!inside$inside) <= 1)
+```
+
+The medians are starred because Table 2 summarises the post-hoc profiles of
+only 3 or 5 patients, whose individual clearances sit 0.5 to 1.5 log units
+from the typical value (previous section). The 0.8 mg median falls in the
+high-clearance group (3 of its 5 patients) and the 1 mg median in the
+low-clearance group, while the simulated medians sit at the typical clearance.
+The published values fall inside the simulated range of their dose group, and
+the typical-value curves match Figure S3 within digitisation error.
+
+# Assumptions and deviations
+
+- **Absorption class.** Table S1 estimates the zero-order fraction F2 for a
+  'group with prevalent zero-order absorption' (0.94) and a 'group with
+  prevalent first-order absorption' (0.50). The paper does not say how the
+  group was assigned (a NONMEM `$MIXTURE` or a dataset flag) and reports no
+  class probability. The maintainers encode it as the covariate
+  `MIX_ZERO_ORDER_ABS` (1 = prevalent zero-order), read at each dose, and the
+  fractions on the logit scale (`logitffo_mix1`, `logitffo_mix2`) as the
+  first-order fraction `F1 = 1 - F2`.
+- **The class can change between doses.** In Figure S3 the patients of panels
+  4 and 8 have first-order-class doses up to 48 h and a zero-order-class dose
+  at 60 h, and the Discussion says the prevalent absorption process may vary
+  between doses of the same patient. The figures here follow Figure S3 dose by
+  dose. For the VPC each dose's class is drawn with probability 20/48 (the
+  share of zero-order-class doses in Figure S3), since the paper states only
+  that the class varied randomly.
+- **Lag-time placement.** Table S1 labels ALAG2 'First Order Absorption Lag
+  Time', but the text (Results 3.2: 'a lag time (ALAG2) indicating a delay for
+  the onset of the zero-order process'), the Figure 2 caption, and the NONMEM
+  numbering (ALAG2, D2 and F2 all act on compartment 2) put it on the
+  zero-order arm. The typical-value curves of Figure S3 peak 8.86 h after each
+  zero-order-class dose, at `tlag + d2`, which settles it. The model puts the
+  lag on the zero-order arm.
+- **Ka unit.** Table S1 prints the unit of Ka as '(h)'; it is a rate constant,
+  1/h.
+- **Priors.** The estimates were made with non-informative priors on CL/F,
+  V2/F and their IIV and informative priors on Q/F, V3/F and their IIV, from
+  a published budesonide disposition model (Soulele 2018). The informative
+  priors held Q/F, V3/F and their variances close to the prior values (Table
+  S1 bootstrap ranges 250.3-254.5 L/h, 180.5-184.9 L, 0.12-0.12 and
+  0.23-0.23). They are encoded as estimated, not fixed, with the Table S1
+  values.
+- **IIV correlations.** Table S1 reports four variances and no covariances;
+  the random effects are encoded as independent.
+- **Panel order.** Figure S3 and Table 2 do not name the patients. The
+  maintainers take panel (and Table 2 participant) k to be row k of Table 1;
+  the typical-value curves then match every panel within 3%.
+- **Steady state.** Figure S3 starts from no drug and shows six doses; the
+  trial samples were taken after 12 weeks. The Table 2 comparison uses the
+  sixth interval as the figure does. The steady-state identity uses a 30-dose
+  run.
+- **Errata.** No correction notice is linked to this article in Europe PMC
+  as of 2026-12-14.

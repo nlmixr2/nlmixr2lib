@@ -1,0 +1,31 @@
+names:
+- CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM
+type: continuous
+scope: specific
+units: nmol/L
+description: Instantaneous plasma concentration of a competitive endothelin receptor
+  antagonist (selective ETA antagonist such as BQ123, ambrisentan, atrasentan, sitaxentan,
+  zibotentan; non-selective antagonist such as bosentan or avosentan; or selective
+  ETB antagonist such as BQ788), supplied directly as a time-varying or constant covariate
+  column rather than computed from a coupled antagonist PK model. Enters the quasi-equilibrium
+  competitive binding terms `[I]/Kia` and `[I]/Kib` (and drives the optional tissue-equilibration
+  state `era_t` for delayed tissue ETB blockade).
+source_aliases:
+- alias: ERA
+  note: '`ERA` -- endothelin receptor antagonist class name.'
+  from: bullet
+- alias: I
+  note: '`I` -- antagonist concentration variable in the authors'' published RxODE
+    scripts (https://github.com/hallowkm/endothelin-kinetics).'
+  from: bullet
+example_models: Hallow_2024_endothelin1_qsp.R
+notes: 'Reference: 0 (no antagonist present; endogenous baseline steady state). Specific
+  scope; class spelled out in full (following `CP_NAV17_INHIBITOR_UM` for an unnamed
+  drug class) rather than abbreviated to `CP_ERA_NM`. Antagonist receptor selectivity
+  is controlled by pairing this concentration column with the drug-specific `kia`
+  and `kib` dissociation constants (nmol/L) in `ini()`. Set to 0 when simulating unantagonized
+  Big ET-1 or ET-1 infusion studies (Parker 1999, Hunter 2017, Kaasjager 1997, Bohm
+  2003 placebo arm).'
+gloss: canonical for instantaneous endothelin receptor antagonist plasma concentration
+  as a competitive ETA/ETB inhibition driver
+section: Drug exposure metrics

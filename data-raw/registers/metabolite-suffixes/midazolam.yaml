@@ -1,0 +1,8 @@
+names:
+- midazolam
+role: Midazolam as a non-parent analyte in a multi-drug model (`central_midazolam`,
+  `lcl_midazolam`, `Cc_midazolam`, `propSd_midazolam`). Standalone midazolam models
+  keep the bare canonical names.
+example_models: Favie_2020_neonatalHypothermia.R
+gloss: canonical midazolam sibling-drug suffix
+section: Pooled multi-drug neonatal PK sibling-drug suffixes (Favie 2020)

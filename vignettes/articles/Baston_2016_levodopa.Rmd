@@ -1,0 +1,503 @@
+---
+title: "Levodopa effect on basal ganglia and finger tapping (Baston 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Levodopa effect on basal ganglia and finger tapping (Baston 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Baston_2016_levodopa_stable1")()$reference`
+* Article: <https://doi.org/10.3389/fnhum.2016.00280> (open access, with the Appendix
+  giving the basal ganglia network equations as Supplementary Material)
+
+Baston 2016 links three sub-models:
+
+1. a two-compartment model of plasma levodopa after a single oral 100 mg dose
+   (with 25 mg benserazide), with the oral absorption represented as a constant
+   input into the central compartment;
+2. a Sheiner effect compartment, a pure delay and a Hill law that turn the
+   effect-site levodopa concentration into a dopaminergic input `D` to the
+   striatum; and
+3. a neurocomputational model of the basal ganglia (motor cortex, striatal Go
+   and NoGo neurons, GPe, GPi, STN, thalamus and a cholinergic interneuron)
+   whose speed of action selection sets the alternate finger tapping frequency.
+
+Each of the six patients was fitted separately, so the package ships one file
+per patient for sub-models 1 and 2 and one file for the patient-independent
+network:
+
+| Model | Patient (Tables 1-3) | Response type |
+|-------|----------------------|---------------|
+| `Baston_2016_levodopa_stable1` | Group 1, Subject 1 | stable (no motor fluctuations) |
+| `Baston_2016_levodopa_stable2` | Group 1, Subject 2 | stable |
+| `Baston_2016_levodopa_stable3` | Group 1, Subject 3 | stable (borderline, per the paper) |
+| `Baston_2016_levodopa_wearingoff1` | Group 2, Subject 1 | wearing-off (motor fluctuations) |
+| `Baston_2016_levodopa_wearingoff2` | Group 2, Subject 2 | wearing-off |
+| `Baston_2016_levodopa_wearingoff3` | Group 2, Subject 3 | wearing-off |
+| `Baston_2016_basalGanglia` | all (network parameters are not patient-specific) | -- |
+
+# Population
+
+Six patients with Parkinson's disease referred to the Institute of
+Neurological Sciences of Bologna for levodopa therapeutic drug monitoring, whose
+test results were modelled retrospectively (Table 1). Group 1 (three patients,
+ages 59-78 years, two male) had no motor fluctuations; group 2 (three patients,
+ages 52-65 years, one male) had motor fluctuations. Symptom duration was 2-6
+years, levodopa therapy 0.5-5 years, maintenance levodopa 200-450 mg/day, UPDRS
+III 11-29 and Hoehn and Yahr stage 1-3; three patients took a dopamine agonist
+and one also rasagiline. After a 12-h levodopa washout each patient received a
+fasting oral dose of levodopa/benserazide 100/25 mg. Plasma levodopa was sampled
+before the dose, every 15 min up to 90 min and every 30 min up to 3 h, and the
+alternate finger tapping test (taps in 60 s between two buttons 20 cm apart,
+most affected hand) was run at the same times up to 4 h. A patient was a
+"stable" responder if tapping did not return to baseline within the 4 h and a
+"wearing-off" responder if it did.
+
+Each model's `population` element (`readModelDb("Baston_2016_levodopa_stable1")()$population`)
+holds that patient's Table 1 characteristics.
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments next to each `ini()`
+entry. Equations are from the article (Equations 1-6) and its Appendix
+(Equations 7-28).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Plasma two-compartment model | -- | Equations 1-2 (amounts form in `model()`) |
+| `lvc`, `lvp` (V1, V2) | 12 L, 32 L, fixed | Table 2 footnote |
+| `lq_c_p1` (k21), `lq_p1_c` (k12), `lcl` (ketot) | per patient, L/min | Table 2 |
+| Constant oral input over the rising period | 100 mg | Methods, "Modeling the levodopa pharmacokinetics" |
+| Effect compartment `d effect/dt = k1e Cc - ke0 effect` | -- | Equations 3-4 divided by V3 |
+| `lk1e` (k31/V3) | 0.01 1/min, fixed | Table 3 footnote |
+| `lke0` (ke3/V3) | per patient, 1/min | Table 3 |
+| `tdelay` (T), `Ce_delay = delay(effect, tdelay)` | 0 or 15 min | Table 3; Equation 5 |
+| `le0` (D0), `lrmax_dopaminergic_input` (Dmax), `lec50` (Dc50), `hill` (N) | per patient | Table 3; Equation 6 (as-run form, see below) |
+| Neuron dynamics and sigmoid | -- | Appendix Equations 7-10 |
+| `tau_m`, `tau_lat`, `sig_slope`, `sig_u0`, `theta_go`, `alpha_go`, `beta_nogo`, `gamma_chi`, `i_gpe`, `i_gpi`, `i_chi` | 24 ms, 120 ms, 4, 1, 0.3, 1, -1, -1, 1, 3, 1.25 | Table 4 |
+| Network ODEs (cortex, Go, NoGo, GPe, GPi, STN, thalamus, ChI) | -- | Appendix Equations 11-28 |
+| Synaptic weights `w_*`, `k_energy` | see the model file | Table 5 |
+| `d_input`, `stim1`, `stim2` | 0.22, 1, 0 | Results and Figure 5 (input values of the example simulation) |
+
+# Plasma levodopa and the effect site
+
+The paper does not tabulate when each patient's constant oral input started
+and stopped; it states only that the input lasted the period over which plasma
+levodopa rose. The maintainers read each window off the fitted curves of
+Figures 7 and 8: the start is the first time the fitted plasma curve rises and
+the end is its peak, with the time axis calibrated on the known sampling times
+of the plotted observations (resolution about 2.5 min). The peak height of each
+fitted curve was read the same way.
+
+```{r windows}
+patients <- tibble::tribble(
+  ~model,                          ~label,               ~input_start, ~input_end, ~cmax_fig,
+  "Baston_2016_levodopa_stable1",     "Group 1, Subject 1",  5,  37, 1.79,
+  "Baston_2016_levodopa_stable2",     "Group 1, Subject 2", 20,  56, 1.13,
+  "Baston_2016_levodopa_stable3",     "Group 1, Subject 3", 12,  44, 2.96,
+  "Baston_2016_levodopa_wearingoff1", "Group 2, Subject 1", 11,  42, 2.13,
+  "Baston_2016_levodopa_wearingoff2", "Group 2, Subject 2",  4,  33, 2.53,
+  "Baston_2016_levodopa_wearingoff3", "Group 2, Subject 3", 13,  51, 2.55
+)
+
+simulate_patient <- function(model, input_start, input_end, times = seq(0, 240, by = 1)) {
+  mod <- rxode2::rxode2(readModelDb(model))
+  ev <- rxode2::et(
+    time = input_start, amt = 100, dur = input_end - input_start, cmt = "central"
+  ) |>
+    rxode2::et(times)
+  as.data.frame(rxode2::rxSolve(mod, events = ev, method = "dop853"))
+}
+
+sims <- patients |>
+  dplyr::rowwise() |>
+  dplyr::mutate(sim = list(simulate_patient(model, input_start, input_end))) |>
+  dplyr::ungroup()
+
+sim_long <- sims |>
+  dplyr::select(model, label, sim) |>
+  tidyr::unnest(sim)
+```
+
+```{r fig-plasma, fig.height = 6}
+sim_long |>
+  dplyr::select(label, time, Cc, Ce_delay) |>
+  tidyr::pivot_longer(c(Cc, Ce_delay), names_to = "series", values_to = "conc") |>
+  dplyr::mutate(series = dplyr::recode(series,
+    Cc = "Plasma (fitted curve)",
+    Ce_delay = "Delayed effect site"
+  )) |>
+  ggplot(aes(time, conc, colour = series)) +
+  geom_line() +
+  facet_wrap(~label, scales = "free_y") +
+  scale_colour_manual(values = c("Plasma (fitted curve)" = "blue", "Delayed effect site" = "darkgreen")) +
+  labs(x = "Time (min)", y = "Levodopa (ug/mL)", colour = NULL) +
+  theme(legend.position = "bottom")
+```
+
+Replicates the first column of Figures 7 and 8 of Baston 2016 (blue fitted
+plasma curve, green delayed brain concentration).
+
+```{r cmax-check}
+cmax_check <- sim_long |>
+  dplyr::group_by(model, label) |>
+  dplyr::summarise(cmax_sim = max(Cc), tmax_sim = time[which.max(Cc)], .groups = "drop") |>
+  dplyr::left_join(patients, by = c("model", "label")) |>
+  dplyr::mutate(pct_diff = 100 * (cmax_sim - cmax_fig) / cmax_fig)
+
+cmax_check |>
+  dplyr::transmute(
+    Patient = label,
+    "Input window (min)" = paste(input_start, "-", input_end),
+    "Simulated Cmax (ug/mL)" = signif(cmax_sim, 3),
+    "Figure Cmax (ug/mL)" = cmax_fig,
+    "Difference (%)" = round(pct_diff, 1)
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # Table 2 parameters with the digitised windows reproduce the fitted peaks.
+  abs(median(cmax_check$pct_diff)) < 10,
+  max(abs(cmax_check$pct_diff)) < 25
+)
+```
+
+Five of the six peaks agree with the figures within about 7%. Group 1
+Subject 2 is 22% higher than its figure: with its Table 2 clearances (k21 =
+8.7, k12 = 7.4, ketot = 1.16 L/min) no input window that ends at the plotted
+peak gives the plotted height, so the published parameters and the plotted
+curve for this patient are not fully consistent.
+
+## Mass balance (PKNCA)
+
+The plasma model is linear with total body clearance ketot, so the area under
+the plasma curve must equal dose / ketot. PKNCA computes AUC0-inf from a long
+simulation of each patient.
+
+```{r pknca}
+long_sims <- patients |>
+  dplyr::rowwise() |>
+  dplyr::mutate(sim = list(simulate_patient(model, input_start, input_end,
+    times = c(0, seq(1, 60, by = 1), seq(65, 1440, by = 5))
+  ))) |>
+  dplyr::ungroup() |>
+  dplyr::select(model, label, sim) |>
+  tidyr::unnest(sim) |>
+  dplyr::mutate(id = match(model, patients$model), treatment = label)
+
+conc_obj <- PKNCA::PKNCAconc(
+  long_sims |> dplyr::filter(!is.na(Cc)) |> dplyr::select(id, treatment, time, Cc),
+  Cc ~ time | treatment + id
+)
+dose_df <- patients |>
+  dplyr::mutate(id = dplyr::row_number(), treatment = label, time = input_start, amt = 100) |>
+  dplyr::select(id, treatment, time, amt)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+ketot <- vapply(patients$model, function(m) exp(readModelDb(m)()$iniDf$est[readModelDb(m)()$iniDf$name == "lcl"]), numeric(1))
+nca_wide <- as.data.frame(nca$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    ketot = ketot[match(treatment, patients$label)],
+    auc_expected = 100 / ketot,
+    pct_diff = 100 * (aucinf.obs - auc_expected) / auc_expected
+  )
+
+nca_wide |>
+  dplyr::transmute(
+    Patient = treatment,
+    "Cmax (ug/mL)" = signif(cmax, 3),
+    "Tmax (min)" = tmax,
+    "t1/2 (min)" = signif(half.life, 3),
+    "AUC0-inf (ug*min/mL)" = signif(aucinf.obs, 4),
+    "Dose / ketot (ug*min/mL)" = signif(auc_expected, 4),
+    "Difference (%)" = round(pct_diff, 2)
+  ) |>
+  knitr::kable()
+
+stopifnot(max(abs(nca_wide$pct_diff)) < 1)
+```
+
+The paper reports no NCA parameters, so there is no published NCA table to
+compare against.
+
+# Dopaminergic input and tapping frequency
+
+## The D-to-tapping curve (Figure 6)
+
+The basal ganglia network converts a tonic dopaminergic input `D` into an
+alternate tapping frequency by repeated action selection (Figures 4-6). The
+paper builds that curve once (Figure 6) and the tapping-frequency fits of
+Figures 7 and 8 read `D(t)` through it, as the baselines and plateaus below
+confirm. The maintainers digitised Figure 6:
+
+```{r fig6-table}
+fig6 <- data.frame(
+  D = c( 0.20, 0.22, 0.24, 0.26, 0.28, 0.30, 0.32, 0.34, 0.36, 0.38, 0.40, 0.42, 0.44, 0.46, 0.48, 0.50, 0.52, 0.54, 0.56, 0.58, 0.60, 0.62, 0.64, 0.66, 0.68, 0.70, 0.72, 0.74, 0.76, 0.78, 0.80 ),
+  taps_per_min = c( 52.9, 60.4, 70.3, 86.4, 109.5, 127.9, 139.3, 146.8, 152.1, 156.3, 159.3, 162.3, 164.7, 166.6, 168.9, 170.1, 171.3, 173.1, 173.7, 174.9, 175.5, 176.1, 177.3, 177.3, 177.9, 178.5, 178.5, 179.1, 179.1, 179.7, 179.7 )
+)
+
+tapping_from_d <- function(d) stats::approx(fig6$D, fig6$taps_per_min, xout = d, rule = 2)$y
+
+stopifnot(
+  # Figure 4 caption: D = 0.55 gives 173 taps/min; Figure 5 caption: D = 0.22 gives 60 taps/min.
+  abs(tapping_from_d(0.55) - 173) / 173 < 0.02,
+  abs(tapping_from_d(0.22) - 60) / 60 < 0.03
+)
+
+ggplot(fig6, aes(D, taps_per_min)) +
+  geom_line(colour = "blue") +
+  labs(x = "Dopaminergic input D", y = "Tapping frequency (taps/min)")
+```
+
+Replicates Figure 6 of Baston 2016. The digitised curve passes through the two
+values the paper prints in the captions of Figures 4 and 5.
+
+## Equation 6: the maximal input is a level
+
+Equation 6 is printed as `D = D0 + Dmax * c^N / (Dc50^N + c^N)`, which makes
+`Dmax` an increment on top of `D0`. The fitted tapping curves of Figures 7 and
+8 contradict that reading. In every patient the fitted curve starts at the
+Figure 6 frequency of `D0` and plateaus at the Figure 6 frequency of `Dmax`
+itself, not of `D0 + Dmax`; and `Dmax` exceeds `D0` in all six patients. The
+packaged models therefore use the as-run form
+`D = D0 + (Dmax - D0) * c^N / (Dc50^N + c^N)`. The table compares both readings
+against the baseline and peak of each fitted tapping curve, digitised from the
+second column of Figures 7 and 8.
+
+```{r eq6-check}
+tap_fig <- tibble::tribble(
+  ~label,               ~tap_base_fig, ~tap_peak_fig,
+  "Group 1, Subject 1",  120.6, 167.8,
+  "Group 1, Subject 2",  109.7, 137.7,
+  "Group 1, Subject 3",   60.1, 129.3,
+  "Group 2, Subject 1",   97.1, 130.4,
+  "Group 2, Subject 2",  108.6, 133.3,
+  "Group 2, Subject 3",  105.2, 146.1
+)
+
+hill_pars <- dplyr::bind_rows(lapply(patients$model, function(m) {
+  ini <- readModelDb(m)()$iniDf
+  est <- stats::setNames(ini$est, ini$name)
+  data.frame(
+    model = m, d0 = exp(est[["le0"]]), dmax = exp(est[["lrmax_dopaminergic_input"]]),
+    dc50 = exp(est[["lec50"]]), hill = est[["hill"]]
+  )
+}))
+
+eq6_check <- sim_long |>
+  dplyr::group_by(model, label) |>
+  dplyr::summarise(ce_peak = max(Ce_delay), d_peak = max(dopaminergic_input), .groups = "drop") |>
+  dplyr::left_join(hill_pars, by = "model") |>
+  dplyr::left_join(tap_fig, by = "label") |>
+  dplyr::mutate(
+    h_peak = ce_peak^hill / (dc50^hill + ce_peak^hill),
+    d_peak_literal = d0 + dmax * h_peak,
+    tap_base = tapping_from_d(d0),
+    tap_peak = tapping_from_d(d_peak),
+    tap_peak_literal = tapping_from_d(d_peak_literal),
+    base_pct = 100 * (tap_base - tap_base_fig) / tap_base_fig,
+    peak_pct = 100 * (tap_peak - tap_peak_fig) / tap_peak_fig,
+    peak_literal_pct = 100 * (tap_peak_literal - tap_peak_fig) / tap_peak_fig
+  )
+
+eq6_check |>
+  dplyr::transmute(
+    Patient = label,
+    "D0" = d0, "Dmax" = dmax,
+    "Baseline, Figure 6 at D0" = round(tap_base, 1),
+    "Baseline, Figure 7/8" = tap_base_fig,
+    "Peak, as-run Eq. 6" = round(tap_peak, 1),
+    "Peak, printed Eq. 6" = round(tap_peak_literal, 1),
+    "Peak, Figure 7/8" = tap_peak_fig
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # As-run form: baselines and peaks match the fitted curves to digitisation accuracy.
+  max(abs(eq6_check$base_pct)) < 3,
+  max(abs(eq6_check$peak_pct)) < 4,
+  # Printed form: every peak overshoots the fitted plateau.
+  min(eq6_check$peak_literal_pct) > 5
+)
+```
+
+## Tapping-frequency time course
+
+```{r fig-tapping, fig.height = 6}
+sim_long |>
+  dplyr::mutate(tapping = tapping_from_d(dopaminergic_input)) |>
+  ggplot(aes(time, tapping)) +
+  geom_line(colour = "blue") +
+  facet_wrap(~label, scales = "free_y") +
+  labs(x = "Time (min)", y = "Tapping frequency (taps/min)")
+```
+
+Replicates the second column of Figures 7 and 8 of Baston 2016. As in the
+paper, the stable responders of group 1 are still above baseline at 4 h, while
+the wearing-off responders of group 2 (Hill coefficients 7-8) fall back to
+baseline within the test.
+
+```{r fig-tapping-conc, fig.height = 6}
+sim_long |>
+  dplyr::mutate(tapping = tapping_from_d(dopaminergic_input)) |>
+  ggplot(aes(Ce_delay, tapping)) +
+  geom_path(colour = "blue") +
+  facet_wrap(~label, scales = "free") +
+  labs(x = "Delayed effect-site levodopa (ug/mL)", y = "Tapping frequency (taps/min)")
+```
+
+Replicates the third column of Figures 7 and 8 of Baston 2016.
+
+```{r group-contrast}
+offset <- sim_long |>
+  dplyr::mutate(tapping = tapping_from_d(dopaminergic_input)) |>
+  dplyr::group_by(model, label) |>
+  dplyr::summarise(
+    rise_at_240 = (tapping[time == 240] - tapping[time == 0]) / (max(tapping) - tapping[time == 0]),
+    .groups = "drop"
+  )
+knitr::kable(offset |> dplyr::transmute(Patient = label, "Fraction of the rise left at 240 min" = round(rise_at_240, 2)))
+
+stopifnot(
+  # Group 2 returns close to baseline by 4 h; group 1 keeps most of its response.
+  all(offset$rise_at_240[grepl("wearingoff", offset$model)] < 0.25),
+  all(offset$rise_at_240[grepl("stable", offset$model)] > 0.25)
+)
+```
+
+# Basal ganglia network
+
+`Baston_2016_basalGanglia` encodes the Appendix network with two action
+channels. Figures 4 and 5 start from the resting network (no stimulus) and
+then present the stimulus `S = [1 0]`, after which cortical neuron 1 climbs
+towards full activity; the action is taken when it gets there. The time it
+takes is the D-dependent part of each tapping cycle. The maintainers digitised
+the first time neuron 1 reaches its plateau: 83 ms in Figure 4 (D = 0.55) and
+198 ms in Figure 5 (D = 0.22), with a resolution of about 5 ms.
+
+```{r bg}
+bg <- rxode2::rxode2(readModelDb("Baston_2016_basalGanglia"))
+states <- c(
+  "u_lat1", "u_lat2", "u_cortex1", "u_cortex2", "u_go1", "u_go2", "u_nogo1", "u_nogo2",
+  "u_gpe1", "u_gpe2", "u_gpi1", "u_gpi2", "u_stn", "u_thal1", "u_thal2", "u_chi"
+)
+
+rest_state <- function(d) {
+  r <- as.data.frame(rxode2::rxSolve(bg,
+    params = c(d_input = d, stim1 = 0, stim2 = 0),
+    events = rxode2::et(seq(0, 5000, by = 50))
+  ))
+  unlist(r[nrow(r), states])
+}
+
+first_selection <- function(d, threshold = 0.95) {
+  r <- as.data.frame(rxode2::rxSolve(bg,
+    params = c(d_input = d, stim1 = 1, stim2 = 0),
+    events = rxode2::et(seq(0, 600, by = 0.5)),
+    inits = rest_state(d)
+  ))
+  r$d_input <- d
+  list(trace = r, t_select = r$time[which(r$y_cortex1 >= threshold)[1]])
+}
+
+fig45 <- lapply(c(0.55, 0.22), first_selection)
+bg_check <- data.frame(
+  D = c(0.55, 0.22),
+  figure = c("Figure 4", "Figure 5"),
+  t_fig = c(83, 198),
+  t_model = vapply(fig45, function(x) x$t_select, numeric(1))
+) |>
+  dplyr::mutate(pct_diff = 100 * (t_model - t_fig) / t_fig)
+
+bg_check |>
+  dplyr::transmute(
+    D, Source = figure, "Figure (ms)" = t_fig, "Model (ms)" = t_model,
+    "Difference (%)" = round(pct_diff, 1)
+  ) |>
+  knitr::kable()
+
+stopifnot(max(abs(bg_check$pct_diff)) < 15)
+
+dplyr::bind_rows(lapply(fig45, `[[`, "trace")) |>
+  dplyr::filter(time <= 400) |>
+  dplyr::mutate(D = factor(d_input)) |>
+  ggplot(aes(time, y_cortex1, colour = D)) +
+  geom_line() +
+  labs(x = "Time after stimulus onset (ms)", y = "Cortical neuron 1 activity", colour = "D")
+```
+
+Replicates the first rise of neuron 1 in the top panels of Figures 4 and 5.
+At low dopaminergic input the cortical neuron stalls near half activity until
+the Go pathway disinhibits the thalamus, which is the bradykinesia mechanism
+the paper describes.
+
+```{r bg-monotone}
+d_grid <- c(0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.8)
+t_grid <- vapply(d_grid, function(d) first_selection(d)$t_select, numeric(1))
+knitr::kable(data.frame(D = d_grid, "Time to select action 1 (ms)" = t_grid, check.names = FALSE))
+stopifnot(all(diff(t_grid) < 0))
+```
+
+Selection speeds up with `D` and saturates at high `D`, the shape of Figure 6.
+
+# Assumptions and deviations
+
+* **Equation 6 as run.** The packaged models use
+  `D = D0 + (Dmax - D0) * H(c)`, with `Dmax` the level `D` reaches, instead of
+  the printed `D = D0 + Dmax * H(c)`. All six fitted tapping curves are
+  reproduced only by this form (see "Equation 6: the maximal input is a
+  level").
+* **Input windows digitised.** The start and end of each patient's constant
+  oral input are not reported; they were read off the fitted plasma curves of
+  Figures 7 and 8. Group 1 Subject 2's Table 2 parameters give a peak 22%
+  above its plotted curve whatever the window.
+* **Delay.** The pure delay T of Equation 5 is encoded with rxode2's `delay()`,
+  so these models need a dense solver (`method = "dop853"`, which is also the
+  default rxode2 picks for a delay model). Before the dose the effect-site
+  history is zero, matching the levodopa washout.
+* **No variability or residual error.** Each patient was fitted alone (plasma
+  by least squares, the effect model by hand), so there is no between-subject
+  variability; the residual error of the plasma fit is summarised only as a
+  sum of squares (Table 2, Fval), so no residual error model is encoded.
+* **Tapping frequency.** The paper derives the tapping frequency from the
+  network by alternating the stimulus each time a cortical neuron reaches a
+  threshold "close to the maximum", with a 100-ms physiological delay; the
+  threshold value and the reset of the network between actions are not
+  reported, and the network traces of Figures 4 and 5 show reset steps that the
+  equations do not describe. The vignette therefore maps `D` to tapping
+  frequency through the digitised Figure 6 curve, which reproduces the two
+  frequencies printed in the captions of Figures 4 and 5, and checks the network
+  only on the first action selection from rest.
+* **Network details.** The printed GPe equation (Appendix Equation 18) has
+  `-u_i^N` as its leak term; the model uses the GPe's own state, as in every
+  other layer. The conflict energy of Equation 23 is summed over ordered pairs
+  `i != j`, giving `2 * y_1^C * y_2^C` for two channels. The zero off-diagonal
+  weights of `W^GS` and `W^NS` are kept as fixed zero parameters. Table 4 also
+  lists `sigma = 0.1`, `theta_PRE = 0.5` and `theta_POST = 0.5`, which belong to
+  the noise and Hebbian-learning parts of the earlier network and do not appear
+  in the equations used here; they are not encoded.
+* **Zero initial state.** The network model starts from all postsynaptic
+  variables at zero, which is not the resting state (with zero states the
+  GPi is not tonically active and the first action is selected in under 80 ms
+  whatever `D`). Simulations that reproduce the paper first run the network
+  without a stimulus to rest, as done above.
+* **Errata.** No erratum or correction linked to this article was found in
+  Europe PMC / PubMed (checked December 2026).

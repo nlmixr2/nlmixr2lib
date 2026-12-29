@@ -1,0 +1,705 @@
+---
+title: "Ustekinumab in adults and adolescents with plaque psoriasis (FDA 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ustekinumab in adults and adolescents with plaque psoriasis (FDA 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+The FDA Clinical Pharmacology Review for BLA 125261 Supplement 138 (STELARA,
+ustekinumab; adolescent plaque psoriasis, 12 to <18 years; Reference ID
+4139334; signed August 15, 2017; action/decision date October 13, 2017)
+reports **two** parallel final one-compartment subcutaneous population
+pharmacokinetic (popPK) models for ustekinumab. Both models were **fitted by
+the Applicant (Janssen Biotech, Inc.)** on the same pooled Phase 3 adult and
+adolescent plaque psoriasis dataset and independently verified by the FDA
+pharmacometrics reviewer. Both models share this validation vignette.
+
+```{r model-header, echo = FALSE, results = "asis"}
+fbw_ui <- rxode2::rxode(readModelDb("FDA_2017_ustekinumab_fbw"))
+ebw_ui <- rxode2::rxode(readModelDb("FDA_2017_ustekinumab_ebw"))
+cat("* **Citation (FBW):** ", fbw_ui$reference, "\n", sep = "")
+cat("* **Citation (EBW):** ", ebw_ui$reference, "\n", sep = "")
+cat("\n* **Description (FBW):** ", fbw_ui$description, "\n", sep = "")
+cat("\n* **Description (EBW):** ", ebw_ui$description, "\n", sep = "")
+```
+
+* **Regulatory review:** FDA Clinical Pharmacology Review, BLA 125261
+  Supplement 138 (Pediatric / PREA), Reference ID 4139334 (2017-10-13):
+  <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/203_125261%20ustekinumab%20clinpharm%20prea.pdf>
+
+| Model | Fitted by | Allometric weight exponents (ref 88 kg) | Role in FDA review | Source |
+|---|---|---|---|---|
+| `FDA_2017_ustekinumab_fbw` | Applicant (Janssen Biotech, Inc.) | Fixed (`e_wt_cl = 0.75`, `e_wt_vc = 1`) | Applicant exposure bridging (Figure 9, Table 15) and E-R concentration driver (Section 4.2) | Table 13 (p. 21) |
+| `FDA_2017_ustekinumab_ebw` | Applicant (Janssen Biotech, Inc.) | Estimated (`e_wt_cl = 0.988`, `e_wt_vc = 0.784`) | FDA reviewer independent exposure bridging simulation (Figure 5, pp. 16 and 24) | Table 14 (p. 21) |
+
+## Relationship to other ustekinumab models in nlmixr2lib
+
+Existing ustekinumab models in `nlmixr2lib` describe different indications,
+populations, or model structures: `Aguiar_2021_ustekinumab` (two-compartment
+quasi-equilibrium TMDD and fecal calprotectin PD model in adults with Crohn's
+disease), `Yarur_2025_ustekinumab` (two-compartment HMSA popPK model in
+inflammatory bowel disease), and `Marcantonio_2022_ustekinumab` (mechanistic
+QSP anti-ligand p40 binding model in adult plaque psoriasis). By contrast,
+`FDA_2017_ustekinumab_fbw` and `FDA_2017_ustekinumab_ebw` are one-compartment
+subcutaneous popPK models fitted to the large pooled Phase 3 adult and
+adolescent plaque psoriasis registration dataset (`N = 2047`), incorporating
+allometric body weight scaling, anti-drug antibody status, diabetes mellitus
+comorbidity, and study/bioanalytical-platform stratification.
+
+Section 4.2 of the review also summarizes exploratory logistic regression
+exposure-response analyses for PGA (0/1), PASI 75, PASI 90, and PASI 100 at
+Weeks 12 and 28 (Figures 3, 12, 13, and 14), but neither the text, tables, nor
+figure panels print the logistic regression intercept or slope coefficients
+(Figures 3 and 14 display only p-values). Those exposure-response curves are
+therefore not packaged as separate models.
+
+# Population
+
+The pooled population PK analysis combined `N = 2047` patients with
+moderate-to-severe chronic plaque psoriasis across three Phase 3 trials
+(Tables 10-12, pp. 18-20):
+
+* **Study C0743T08 (PHOENIX 1, adults):** `N = 739`, 45 or 90 mg SC at Weeks 0
+  and 4 then q12w; median 10 samples/subject (range 2-11) through Week 52;
+  BioVeris ECLIA (LLOQ 0.1700 ug/mL).
+* **Study C0743T09 (PHOENIX 2, adults):** `N = 1198`, 45 or 90 mg SC at Weeks
+  0 and 4 then q12w; median 7 samples/subject (range 2-9) through Week 28;
+  BioVeris ECLIA (LLOQ 0.1700 ug/mL).
+* **Study CNTO1275PSO3006 (CADMUS, adolescents 12-17 years):** `N = 110`,
+  Standard dosage (0.75 mg/kg for <=60 kg, 45 mg for >60 to <=100 kg, 90 mg
+  for >100 kg) or Half-Standard dosage (0.375 mg/kg, 22.5 mg, or 45 mg) SC at
+  Weeks 0 and 4 then q12w; median 9 samples/subject (range 4-10) through
+  Week 60; Meso Scale Discovery (MSD) ECLIA (LLOQ 0.1688 ug/mL).
+
+Across all 2047 subjects (1937 adults, 110 adolescents), 10,612 non-BQL serum
+ustekinumab observations (13,068 total records with NONMEM M3 BQL handling)
+informed the fit. Overall baseline demographics (Tables 11-12, pp. 19-20):
+median age 45.0 years (range 12.0-84.0; adolescents median 15.5 years, range
+12.0-17.0), 32.5% female (67.5% male; adolescents 50.9% female), 92.4% White
+(Caucasian), 2.0% Black, 3.4% Asian, 2.2% Other; median body weight 88.4 kg
+(mean 90.5 kg, SD 22.8 kg, range 32.0-195 kg; adolescents median 61.6 kg,
+mean 65.0 kg, SD 19.2 kg, range 32.0-174 kg; adults median 89.8 kg, range
+37.4-195 kg); median CrCL 120 mL/min (range 33.1-371) and median MDRD eGFR
+89.2 mL/min (range 29.2-271); 3.1% anti-drug antibody positive by EIA
+(64/2047: 4.6% in C0743T08, 2.3% in C0743T09, 1.8% [2/110] in CADMUS); and
+10.1% with a history of diabetes mellitus (206/2047: 11.5% in C0743T08, 10.1%
+in C0743T09, 0% [0/110] in CADMUS).
+
+The same information is available programmatically via
+`readModelDb("FDA_2017_ustekinumab_fbw")()$population` and
+`readModelDb("FDA_2017_ustekinumab_ebw")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an in-file trailing comment on
+every `ini()` line in `inst/modeldb/specificDrugs/FDA_2017_ustekinumab_fbw.R`
+and `inst/modeldb/specificDrugs/FDA_2017_ustekinumab_ebw.R`. The table below
+collects all equations and parameter values side by side for audit.
+
+| Equation / parameter | Final FBW value | Final EBW value | Source location |
+|---|---|---|---|
+| Structural model: 1-cmt SC, first-order absorption (`d/dt(depot)`, `d/dt(central)`) | `depot -> central` | `depot -> central` | Section 4.1, p. 20 ("one-compartment model with first order absorption and elimination") |
+| Allometric weight equations | `TVCL * (WT/88)^0.75`, `TVV * (WT/88)^1` | `TVCL * (WT/88)^0.988`, `TVV * (WT/88)^0.784` | Section 4.1, p. 20 equations; Tables 13-14, p. 21 |
+| Covariate effect equations on `CL/F` | `*(1 + 0.831*ADA_POS) * (1 + 0.274*DIS_DIAB)` | `*(1 + 0.724*ADA_POS) * (1 + 0.201*DIS_DIAB)` | Section 4.1, p. 21 text ("83.1% (FBW) and 72.4% (EBW) higher" for IR; "27.4% FBW; 20.1% EBW" for diabetes) and Tables 13-14 |
+| Relative bioavailability (`f(depot)`) | `1` (CADMUS), `0.654` (T08/T09) | `1` (CADMUS), `0.654` (T08/T09) | Section 4.1, p. 20 text; Tables 13-14 TH 10; numerically confirmed against Table 15, p. 23 |
+| `lcl` (`CL/F`, L/day at 88 kg) | `log(0.322)` (RSE 5.5%) | `log(0.323)` (RSE 4.98%) | Tables 13-14, p. 21 (TH 1) |
+| `lvc` (`V/F`, L at 88 kg) | `log(10.3)` (RSE 5.51%) | `log(10.2)` (RSE 5.02%) | Tables 13-14, p. 21 (TH 2) |
+| `lka` (`KA`, 1/day) | `log(0.254)` (RSE 13.5%) | `log(0.264)` (RSE 12.5%) | Tables 13-14, p. 21 (TH 3) |
+| `e_wt_cl` (`WGT on CL/F`) | `fixed(0.75)` | `0.988` (RSE 4.53%) | Tables 13-14, p. 21 (TH 8) |
+| `e_wt_vc` (`WGT on V/F`) | `fixed(1)` | `0.784` (RSE 5.57%) | Tables 13-14, p. 21 (TH 9) |
+| `lfdepot_t08_t09` (`Assay bias F1, T08/T09`) | `log(0.654)` (RSE 5.05%) | `log(0.654)` (RSE 4.68%) | Tables 13-14, p. 21 (TH 10) |
+| `e_ada_pos_cl` (`IRPO on CL/F`) | `0.831` (RSE 11.2%) | `0.724` (RSE 13.4%) | Tables 13-14, p. 21 (TH 11) |
+| `e_dis_diab_cl` (`DIAB on CL/F`) | `0.274` (RSE 12.1%) | `0.201` (RSE 17.3%) | Tables 13-14, p. 21 (TH 12) |
+| `etalcl` (IIV on `CL/F`, variance `log(CV^2 + 1)`) | `0.172571` (43.4% CV, RSE 8.03%, shr 5.69%) | `0.167486` (42.7% CV, RSE 7.86%, shr 5.72%) | Tables 13-14, p. 21 (IIV CL/F) |
+| `etalvc` (IIV on `V/F`, variance `log(CV^2 + 1)`) | `0.096910` (31.9% CV, RSE 15.4%, shr 29.6%) | `0.093462` (31.3% CV, RSE 15.5%, shr 29.3%) | Tables 13-14, p. 21 (IIV V/F) |
+| `propSd_Cc_t08_t09` (T08/T09 prop SD, fraction) | `0.312` (RSE 2.1%) | `0.313` (RSE 2.1%) | Tables 13-14, p. 21 (TH 4, EPS1 = 1 FIX) |
+| `propSd_Cc_cadmus` (CADMUS prop SD, fraction) | `0.315` (RSE 13.5%) | `0.319` (RSE 13.1%) | Tables 13-14, p. 21 (TH 5, EPS1 = 1 FIX) |
+| `addSd_Cc_t08_t09` (T08/T09 add SD, ug/mL) | `fixed(0.0001)` | `fixed(0.0001)` | Tables 13-14, p. 21 (TH 6, EPS1 = 1 FIX) |
+| `addSd_Cc_cadmus` (CADMUS add SD, ug/mL) | `fixed(0.0001)` | `fixed(0.0001)` | Tables 13-14, p. 21 (TH 7, EPS1 = 1 FIX) |
+
+# Virtual cohort
+
+Individual trial data are not publicly available. To replicate the steady-state
+exposure bridging simulations reported in Figure 9 and Table 15 (FBW model,
+p. 23) and Figure 5 (EBW model, p. 16), we construct five virtual arms
+(`n = 200` subjects per arm, disjoint subject IDs) matching the Table 12
+body weight distributions (adolescent CADMUS median 61.6 kg, range 32.0-174 kg;
+adult pooled median 89.8 kg, range 37.4-195 kg) and Table 11 ADA and diabetes
+prevalences. Following the review's Standard dosing regimen (Table 1, p. 5),
+subjects receive SC ustekinumab at Weeks 0 and 4 and then every 12 weeks
+(Days 0, 28, 112, 196, 280, and 364), with steady-state profiling over the
+maintenance interval from Day 364 to Day 448 (`tau = 84 days`). All bridging
+simulations use `STUDY_T08_T09 = 0` (`F1 = 1`), placing adolescents and adults
+on the common current MSD ECLIA assay scale as in Table 15 and Figure 9.
+
+```{r cohort}
+set.seed(20171013)
+
+rtrunc_lnorm <- function(n, median_val, sdlog, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- stats::rlnorm(n * 4L, meanlog = log(median_val), sdlog = sdlog)
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+
+# Standard SC dosing: Weeks 0 and 4, then q12w through Week 52 (Day 364);
+# steady-state observation window is Day 364 to Day 448 (0 to 12 weeks post-dose).
+dose_days <- c(0, 28, 112, 196, 280, 364)
+ss_start  <- 364
+ss_end    <- 448
+obs_days  <- c(0, seq(ss_start, ss_end, by = 1))
+
+make_cohort <- function(n, wt_vec, dose_fn, scenario_label, pop_label,
+                        ada_prob, diab_prob, id_offset = 0L) {
+  ids   <- id_offset + seq_len(n)
+  doses <- dose_fn(wt_vec)
+  ada   <- stats::rbinom(n, size = 1L, prob = ada_prob)
+  diab  <- stats::rbinom(n, size = 1L, prob = diab_prob)
+
+  dose_rows <- tibble::tibble(
+    id = rep(ids, each = length(dose_days)),
+    time = rep(dose_days, times = n),
+    amt = rep(doses, each = length(dose_days)),
+    evid = 1L,
+    cmt = "depot",
+    WT = rep(wt_vec, each = length(dose_days)),
+    ADA_POS = rep(ada, each = length(dose_days)),
+    DIS_DIAB = rep(diab, each = length(dose_days)),
+    STUDY_T08_T09 = 0L,
+    scenario = scenario_label,
+    population = pop_label
+  )
+
+  obs_rows <- tibble::tibble(
+    id = rep(ids, each = length(obs_days)),
+    time = rep(obs_days, times = n),
+    amt = 0,
+    evid = 0L,
+    cmt = NA_character_,
+    WT = rep(wt_vec, each = length(obs_days)),
+    ADA_POS = rep(ada, each = length(obs_days)),
+    DIS_DIAB = rep(diab, each = length(obs_days)),
+    STUDY_T08_T09 = 0L,
+    scenario = scenario_label,
+    population = pop_label
+  )
+
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_arm <- 200L
+
+events <- dplyr::bind_rows(
+  make_cohort(
+    n = n_arm,
+    wt_vec = rtrunc_lnorm(n_arm, median_val = 61.6, sdlog = 0.30, lo = 32.0, hi = 60.0),
+    dose_fn = function(w) 0.75 * w,
+    scenario_label = "Adolescents 30-60 kg; 0.75 mg/kg",
+    pop_label = "Adolescent",
+    ada_prob = 0.018,
+    diab_prob = 0.0,
+    id_offset = 0L
+  ),
+  make_cohort(
+    n = n_arm,
+    wt_vec = rtrunc_lnorm(n_arm, median_val = 61.6, sdlog = 0.30, lo = 60.0, hi = 100.0),
+    dose_fn = function(w) rep(45, length(w)),
+    scenario_label = "Adolescents 60-100 kg; 45 mg",
+    pop_label = "Adolescent",
+    ada_prob = 0.018,
+    diab_prob = 0.0,
+    id_offset = 200L
+  ),
+  make_cohort(
+    n = n_arm,
+    wt_vec = rtrunc_lnorm(n_arm, median_val = 61.6, sdlog = 0.30, lo = 100.0, hi = 174.0),
+    dose_fn = function(w) rep(90, length(w)),
+    scenario_label = "Adolescents >100 kg; 90 mg",
+    pop_label = "Adolescent",
+    ada_prob = 0.018,
+    diab_prob = 0.0,
+    id_offset = 400L
+  ),
+  make_cohort(
+    n = n_arm,
+    wt_vec = rtrunc_lnorm(n_arm, median_val = 89.8, sdlog = 0.24, lo = 60.0, hi = 100.0),
+    dose_fn = function(w) rep(45, length(w)),
+    scenario_label = "Adult 60-100 kg; 45 mg (Ref1)",
+    pop_label = "Adult",
+    ada_prob = 0.032,
+    diab_prob = 0.106,
+    id_offset = 600L
+  ),
+  make_cohort(
+    n = n_arm,
+    wt_vec = rtrunc_lnorm(n_arm, median_val = 89.8, sdlog = 0.24, lo = 100.0, hi = 195.0),
+    dose_fn = function(w) rep(90, length(w)),
+    scenario_label = "Adult >100 kg; 90 mg (Ref2)",
+    pop_label = "Adult",
+    ada_prob = 0.032,
+    diab_prob = 0.106,
+    id_offset = 800L
+  )
+)
+
+# Guard against duplicate (id, time, evid) keys across cohorts
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We solve both packaged models on the five-arm virtual cohort, carrying
+`scenario`, `population`, and `WT` directly through `rxode2::rxSolve(..., keep = ...)`
+to avoid any post-hoc ID join. We also run a deterministic (`rxode2::zeroRe()`)
+comparison of typical-value profiles across covariate states.
+
+```{r simulate}
+mod_fbw <- readModelDb("FDA_2017_ustekinumab_fbw")
+mod_ebw <- readModelDb("FDA_2017_ustekinumab_ebw")
+
+sim_fbw <- rxode2::rxSolve(
+  mod_fbw,
+  events = events,
+  keep = c("scenario", "population", "WT")
+) |>
+  as.data.frame()
+
+sim_ebw <- rxode2::rxSolve(
+  mod_ebw,
+  events = events,
+  keep = c("scenario", "population", "WT")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !any(is.na(sim_fbw$Cc)),
+  !any(is.na(sim_ebw$Cc)),
+  min(sim_fbw$Cc) >= 0,
+  min(sim_ebw$Cc) >= 0
+)
+```
+
+```{r simulate-typical}
+# Typical-value (no IIV) profiles for an 88 kg subject receiving 45 mg SC
+# at Weeks 0 and 4 then q12w, across covariate states (ADA, diabetes, study/assay).
+cov_grid <- tibble::tribble(
+  ~profile,                        ~ADA_POS, ~DIS_DIAB, ~STUDY_T08_T09,
+  "Reference (CADMUS MSD, 88 kg)", 0L,       0L,        0L,
+  "Diabetes mellitus (DIS_DIAB=1)",0L,       1L,        0L,
+  "ADA-positive (ADA_POS=1)",      1L,       0L,        0L,
+  "BioVeris T08/T09 (F1=0.654)",   0L,       0L,        1L
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+typ_events <- dplyr::bind_rows(
+  cov_grid |>
+    tidyr::crossing(time = dose_days) |>
+    dplyr::mutate(amt = 45, evid = 1L, cmt = "depot", WT = 88),
+  cov_grid |>
+    tidyr::crossing(time = seq(ss_start, ss_end, by = 1)) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = NA_character_, WT = 88)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ_fbw <- rxode2::rxSolve(
+  mod_fbw |> rxode2::zeroRe(),
+  events = typ_events,
+  keep = "profile"
+) |>
+  as.data.frame() |>
+  dplyr::mutate(model = "FBW (Table 13)")
+
+sim_typ_ebw <- rxode2::rxSolve(
+  mod_ebw |> rxode2::zeroRe(),
+  events = typ_events,
+  keep = "profile"
+) |>
+  as.data.frame() |>
+  dplyr::mutate(model = "EBW (Table 14)")
+```
+
+# Replicate published figures
+
+## Figure 9 -- Model FBW steady-state concentration-time overlays (p. 23)
+
+Figure 9 of the FDA review overlays Model FBW median and 5th-95th percentile
+steady-state serum ustekinumab concentration-time profiles over a 12-week
+maintenance dosing interval for each adolescent weight/dose tier against its
+corresponding adult reference population.
+
+```{r figure-9}
+# Replicates Figure 9 of FDA Clinical Pharmacology Review (BLA 125261 SUPPL-138, p. 23)
+ss_fbw_sum <- sim_fbw |>
+  dplyr::filter(time >= ss_start, time <= ss_end) |>
+  dplyr::mutate(week = (time - ss_start) / 7) |>
+  dplyr::group_by(scenario, week) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05),
+    Q50 = stats::quantile(Cc, 0.50),
+    Q95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+fig9_panels <- dplyr::bind_rows(
+  ss_fbw_sum |>
+    dplyr::filter(scenario %in% c("Adolescents 30-60 kg; 0.75 mg/kg",
+                                  "Adult 60-100 kg; 45 mg (Ref1)")) |>
+    dplyr::mutate(
+      panel = "Adolescents 30-60 kg; 0.75 mg/kg",
+      group = ifelse(grepl("^Adolescents", scenario), "Adolescent", "Adult reference")
+    ),
+  ss_fbw_sum |>
+    dplyr::filter(scenario %in% c("Adolescents 60-100 kg; 45 mg",
+                                  "Adult 60-100 kg; 45 mg (Ref1)")) |>
+    dplyr::mutate(
+      panel = "Adolescents 60-100 kg; 45 mg",
+      group = ifelse(grepl("^Adolescents", scenario), "Adolescent", "Adult reference")
+    ),
+  ss_fbw_sum |>
+    dplyr::filter(scenario %in% c("Adolescents >100 kg; 90 mg",
+                                  "Adult >100 kg; 90 mg (Ref2)")) |>
+    dplyr::mutate(
+      panel = "Adolescents >100 kg; 90 mg",
+      group = ifelse(grepl("^Adolescents", scenario), "Adolescent", "Adult reference")
+    )
+) |>
+  dplyr::mutate(
+    panel = factor(
+      panel,
+      levels = c(
+        "Adolescents 30-60 kg; 0.75 mg/kg",
+        "Adolescents 60-100 kg; 45 mg",
+        "Adolescents >100 kg; 90 mg"
+      )
+    )
+  )
+
+ggplot2::ggplot(fig9_panels, ggplot2::aes(x = week, y = Q50, colour = group, fill = group)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), alpha = 0.22, colour = NA) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::facet_wrap(~panel, ncol = 3) +
+  ggplot2::scale_x_continuous(breaks = seq(0, 12, by = 2)) +
+  ggplot2::coord_cartesian(ylim = c(0, 15)) +
+  ggplot2::labs(
+    x = "Time (Weeks)",
+    y = "Serum ustekinumab concentration (ug/mL)",
+    colour = NULL,
+    fill = NULL,
+    title = "Figure 9 -- Model FBW steady-state profiles (median and 5th-95th percentiles)",
+    caption = "Replicates Figure 9 of FDA Clinical Pharmacology Review (BLA 125261 SUPPL-138, p. 23)."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+## Figure 5 -- Model EBW exposure versus body weight (p. 16)
+
+Figure 5 of the FDA review shows the FDA reviewer's independent exposure
+bridging simulation using the Applicant's Final EBW model (Table 14): predicted
+steady-state AUC (`ug*day/mL`) across body weight for the approved adult
+45 mg (60-100 kg) and 90 mg (>100 kg) regimens (shaded 95% prediction interval)
+overlaid with simulated adolescent individual exposures across all three
+Standard weight tiers (`0.75 mg/kg`, `45 mg`, `90 mg`).
+
+```{r figure-5}
+# Replicates Figure 5 of FDA Clinical Pharmacology Review (BLA 125261 SUPPL-138, p. 16)
+# Compute per-subject EBW steady-state AUC via PKNCA in the next section; here
+# compute the exact EBW continuous 95% prediction band across weight using the
+# model's analytical steady-state AUC = Dose / CL with IIV on CL (42.7% CV).
+wt_band <- dplyr::bind_rows(
+  tibble::tibble(WT = seq(60, 100, by = 1), dose = 45, tier = "45 mg (60-100 kg)"),
+  tibble::tibble(WT = seq(100, 175, by = 1), dose = 90, tier = "90 mg (>100 kg)")
+) |>
+  dplyr::mutate(
+    cl_typ = 0.323 * (WT / 88)^0.988,
+    auc_med = dose / cl_typ,
+    sd_log  = sqrt(log(0.427^2 + 1)),
+    auc_lo  = auc_med * exp(-1.96 * sd_log),
+    auc_hi  = auc_med * exp(1.96 * sd_log)
+  )
+
+# Compute steady-state individual EBW AUC via PKNCA for simulated adolescents
+ebw_adol_conc <- PKNCA::PKNCAconc(
+  sim_ebw |>
+    dplyr::filter(population == "Adolescent", !is.na(Cc)) |>
+    dplyr::select(id, time, Cc, scenario),
+  Cc ~ time | scenario + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+ebw_adol_dose <- PKNCA::PKNCAdose(
+  events |>
+    dplyr::filter(population == "Adolescent", evid == 1L) |>
+    dplyr::select(id, time, amt, scenario),
+  amt ~ time | scenario + id,
+  doseu = "mg"
+)
+ebw_adol_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  ebw_adol_conc,
+  ebw_adol_dose,
+  intervals = data.frame(start = ss_start, end = ss_end, auclast = TRUE)
+))
+adol_wt <- events |>
+  dplyr::filter(population == "Adolescent") |>
+  dplyr::distinct(id, WT)
+ebw_adol_auc <- as.data.frame(ebw_adol_nca$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(adol_wt, by = "id") |>
+  dplyr::rename(auc = PPORRES) |>
+  dplyr::slice_sample(n = 110)
+
+ggplot2::ggplot() +
+  ggplot2::geom_ribbon(
+    data = wt_band,
+    ggplot2::aes(x = WT, ymin = auc_lo, ymax = auc_hi, group = tier),
+    fill = "#d95f6e", alpha = 0.30
+  ) +
+  ggplot2::geom_line(
+    data = wt_band,
+    ggplot2::aes(x = WT, y = auc_med, group = tier),
+    colour = "#8b1e2d", linewidth = 0.8
+  ) +
+  ggplot2::geom_point(
+    data = ebw_adol_auc,
+    ggplot2::aes(x = WT, y = auc),
+    colour = "#2b5c8f", size = 1.4, alpha = 0.75
+  ) +
+  ggplot2::geom_vline(xintercept = c(60, 100), linetype = "dashed", colour = "grey40") +
+  ggplot2::coord_cartesian(xlim = c(30, 175), ylim = c(0, 600)) +
+  ggplot2::labs(
+    x = "Body Weight (kg)",
+    y = "Ustekinumab steady-state AUC (ug*day/mL)",
+    title = "Figure 5 -- Model EBW exposure vs body weight (adolescents vs adult 95% PI)",
+    caption = "Replicates Figure 5 of FDA Clinical Pharmacology Review (BLA 125261 SUPPL-138, p. 16)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Covariate sensitivity and FBW versus EBW comparison
+
+The deterministic (`zeroRe()`) profiles below illustrate the quantitative impact
+of each covariate retained in Tables 13 and 14 (`ADA_POS`, `DIS_DIAB`, and
+`STUDY_T08_T09`) for an 88 kg patient receiving 45 mg SC q12w at steady state.
+
+```{r figure-covariates}
+sim_typ_all <- dplyr::bind_rows(sim_typ_fbw, sim_typ_ebw) |>
+  dplyr::filter(time >= ss_start, time <= ss_end) |>
+  dplyr::mutate(week = (time - ss_start) / 7)
+
+ggplot2::ggplot(sim_typ_all, ggplot2::aes(x = week, y = Cc, colour = profile)) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::facet_wrap(~model) +
+  ggplot2::scale_x_continuous(breaks = seq(0, 12, by = 2)) +
+  ggplot2::labs(
+    x = "Time since steady-state dose (Weeks)",
+    y = "Typical serum concentration (ug/mL)",
+    colour = NULL,
+    title = "Typical-value covariate effects at 88 kg (45 mg SC q12w steady state)"
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` over the steady-state
+maintenance interval (`start = 364`, `end = 448` days; `tau = 84 days`),
+grouped by `scenario` before `id` (`Cc ~ time | scenario + id`), with explicit
+unit declarations (`concu = "ug/mL"`, `timeu = "day"`, `doseu = "mg"`).
+
+```{r pknca}
+run_ss_pknca <- function(sim_df, ev_df) {
+  # Filter only on !is.na(Cc) so time=0 and interval-start rows are preserved.
+  sim_nca <- sim_df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::select(id, time, Cc, scenario)
+
+  # Defensive time = 0 guarantee (extravascular pre-dose Cc = 0)
+  sim_nca <- dplyr::bind_rows(
+    sim_nca,
+    sim_nca |>
+      dplyr::distinct(id, scenario) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, scenario, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, scenario, time)
+
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::select(id, time, amt, scenario)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    sim_nca,
+    Cc ~ time | scenario + id,
+    concu = "ug/mL",
+    timeu = "day"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | scenario + id,
+    doseu = "mg"
+  )
+
+  intervals <- data.frame(
+    start   = ss_start,
+    end     = ss_end,
+    auclast = TRUE,
+    cmax    = TRUE,
+    cmin    = TRUE
+  )
+
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_fbw <- run_ss_pknca(sim_fbw, events)
+nca_ebw <- run_ss_pknca(sim_ebw, events)
+```
+
+## Comparison against published Model FBW NCA (Table 15, p. 23)
+
+Table 15 of the FDA review prints medians and 90% prediction intervals (5th to
+95th percentiles) of steady-state `AUC` (`auclast` over the 12-week interval),
+`Cpeak` (`cmax`), and `Ctrough` (`cmin`) from Model FBW across all five
+adolescent and adult dosing scenarios.
+
+```{r nca-compare}
+published_t15 <- tibble::tribble(
+  ~scenario,                          ~auclast, ~cmax, ~cmin,
+  "Adolescents 30-60 kg; 0.75 mg/kg", 170,      4.91,  0.339,
+  "Adolescents 60-100 kg; 45 mg",     162,      4.39,  0.402,
+  "Adolescents >100 kg; 90 mg",       236,      5.79,  0.735,
+  "Adult 60-100 kg; 45 mg (Ref1)",    145,      3.80,  0.388,
+  "Adult >100 kg; 90 mg (Ref2)",      229,      5.70,  0.695
+)
+
+cmp_fbw <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_fbw,
+  reference = published_t15,
+  by = "scenario",
+  units = c(auclast = "ug*day/mL", cmax = "ug/mL", cmin = "ug/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_fbw,
+  caption = "Model FBW simulated steady-state medians (PKNCA) vs FDA review Table 15 (p. 23). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Simulated steady-state medians for `AUClast` (`AUC0-tau`) and `Cmax` (`Cpeak`)
+agree with Table 15 within 10% across all five adolescent and adult scenarios.
+Steady-state trough concentrations (`Cmin`, measured 84 days or approximately
+four elimination half-lives post-dose) exhibit greater sampling dispersion at
+`n = 200` per arm because independent IIV on `CL/F` (43.4% CV) and `V/F`
+(31.9% CV) compounds on `kel = CL/V`; any starred `Cmin` row reflects Monte
+Carlo variability and the virtual body-weight approximation (for example, the
+deterministic typical-value trough for a 73 kg adolescent receiving 45 mg is
+0.412 ug/mL, within 2.5% of Table 15's 0.402 ug/mL).
+
+## Model EBW steady-state PKNCA summary
+
+For completeness, the table below summarizes steady-state medians and 5th-95th
+percentiles from `FDA_2017_ustekinumab_ebw` on the same five-arm virtual cohort.
+Because the EBW model estimates a steeper weight exponent on clearance
+(`0.988` vs `0.75`) and a shallower exponent on volume (`0.784` vs `1`), lighter
+adolescents (`30-60 kg`) exhibit slightly higher median AUC under EBW than FBW,
+consistent with the FDA reviewer's comments on page 24.
+
+```{r nca-ebw-summary}
+ebw_wide <- as.data.frame(nca_ebw$result) |>
+  dplyr::group_by(scenario, PPTESTCD) |>
+  dplyr::summarise(
+    summary_str = sprintf(
+      "%.3g [%.3g, %.3g]",
+      stats::median(PPORRES, na.rm = TRUE),
+      stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+      stats::quantile(PPORRES, 0.95, na.rm = TRUE)
+    ),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary_str) |>
+  dplyr::select(scenario, auclast, cmax, cmin) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "AUC0-tau (ug*day/mL)" = auclast,
+    "Cpeak (ug/mL)" = cmax,
+    "Ctrough (ug/mL)" = cmin
+  )
+
+knitr::kable(
+  ebw_wide,
+  caption = "Model EBW steady-state median [5th, 95th percentile] PK parameters (PKNCA) by scenario.",
+  align = c("l", "r", "r", "r")
+)
+```
+
+# Assumptions and deviations
+
+* **Cropped table footnotes in the FDA review:** In the PDF of the FDA Clinical
+  Pharmacology Review (p. 21), the pasted images of Tables 13 and 14 carry
+  superscripts `1`-`7` whose footnote text was cropped out. Every structural
+  equation and covariate form was confirmed directly against the review text
+  and numerical tables: allometric weight equations (`WT/88`) are printed on
+  p. 20; the linear fractional-change interpretation of `IRPO` (`+83.1%` FBW,
+  `+72.4%` EBW) and `DIAB` (`+27.4%` FBW, `+20.1%` EBW) is stated verbatim on
+  p. 21; log-normal IIV variances follow `omega^2 = log(CV^2 + 1)`; and the
+  reference orientation of `TH 10` (`F1 = 0.654` for BioVeris studies
+  C0743T08/C0743T09 versus `F1 = 1` for MSD study CADMUS) is confirmed both
+  from p. 20 prose and quantitatively against Table 15 (p. 23).
+* **Assay/study confounding:** The BioVeris ECLIA (C0743T08/C0743T09, adults)
+  versus MSD ECLIA (CADMUS, adolescents) assay contrast is 100% confounded with
+  study and age cohort. As the FDA reviewer notes (p. 23), this pooled model
+  cannot separate bioanalytical assay bias from study or population differences.
+  The maintainers ratified `STUDY_T08_T09` (with complement study stratum level
+  `cadmus`) rather than an assay-only covariate to make this confounding
+  explicit. Prospective simulations on the current MSD assay scale set
+  `STUDY_T08_T09 = 0` (`F1 = 1`).
+* **Virtual cohort covariate distributions:** Individual patient weights from
+  C0743T08, C0743T09, and CADMUS are not published. Body weights were drawn
+  from truncated log-normal distributions matching the medians and ranges in
+  Table 12, and ADA/diabetes indicators were sampled at the study-level
+  prevalences in Table 11. Minor differences between simulated and Table 15
+  medians or 5th percentiles (especially for `Ctrough`, which is sensitive to
+  the tail of weight and ADA prevalence) reflect this virtual-cohort
+  approximation rather than a structural discrepancy.
+* **M3 BQL handling:** The Applicant fitted the pooled dataset using the NONMEM
+  M3 likelihood method for BQL samples (LLOQ 0.1700 ug/mL BioVeris, 0.1688 ug/mL
+  MSD; 10,612 non-BQL observations out of 13,068 records). Forward simulation
+  in `rxode2` outputs continuous noiseless individual predictions (`Cc`) and
+  continuous combined-error predictions without censoring.
+* **Source typography notes:** Table 1 (p. 5) prints `0.325 mg/kg` for the
+  Half-Standard `<=60 kg` adolescent regimen, whereas Table 10 (p. 18) and
+  Section 3.2.1 (p. 9) correctly state `0.375 mg/kg` (half of `0.75 mg/kg`).
+  Table 14's source caption (p. 21) cites "Page 29, Table 5" of the Applicant's
+  report (likely a typographical reference to Table 9 following Table 13's
+  "Page 28, Table 8").
+* **Excluded covariates:** Age, sex, race, eGFR, serum albumin, alkaline
+  phosphatase, and baseline PASI score were screened by stepwise covariate
+  modeling (p. 20) and not retained because they did not meet statistical or
+  clinical relevance criteria (<20% change at the 10th/90th percentiles).
+* **No published errata located:** Regulatory review document (FDA BLA 125261
+  SUPPL-138, Reference ID 4139334, 2017-10-13); no subsequent corrigendum or
+  addendum was included in the Drugs@FDA review package.

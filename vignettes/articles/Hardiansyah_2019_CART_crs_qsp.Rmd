@@ -395,31 +395,31 @@ mut <- function(par, value) {
 mutation_tab <- tibble::tribble(
   ~Reading,                                                ~`Peak memory CART (1e9 cells)`,
   "As implemented (h numerically 1e5 in b_pb units)",      max(s1$cartm_pb),
-  "h read literally as 1e5 CELLS (= 1e-4 model units)",    mut("lh", log(1e-4)),
-  "h as 1e5 cells/mL x 5 L blood (= 0.5 model units)",     mut("lh", log(0.5)),
+  "h read literally as 1e5 CELLS (= 1e-4 model units)",    mut("lkm_b_cell_saturation", log(1e-4)),
+  "h as 1e5 cells/mL x 5 L blood (= 0.5 model units)",     mut("lkm_b_cell_saturation", log(0.5)),
   "Digitized from Figure 1b",                              7.0e-3
 )
 knitr::kable(mutation_tab, digits = 8)
 
 # The literal "1e5 cells" reading collapses the memory pool by >3 orders of
 # magnitude, so Figure 1b falsifies it outright.
-stopifnot(mut("lh", log(1e-4)) < max(s1$cartm_pb) / 1000)
+stopifnot(mut("lkm_b_cell_saturation", log(1e-4)) < max(s1$cartm_pb) / 1000)
 
 # The blood-volume reading -- the obvious way to rescue the printed
 # "Cells/ml" unit -- is also falsified, though less dramatically: it
 # undershoots Figure 1b's memory peak by a factor of ~3, well outside the
 # factor-1.5 digitization band the CART gate above uses.
-stopifnot(mut("lh", log(0.5)) < 7.0e-3 / 2)
+stopifnot(mut("lkm_b_cell_saturation", log(0.5)) < 7.0e-3 / 2)
 
 # Peak TOTAL CART barely moves across all three readings (the effector arm
 # dominates it: 2.5495 vs 2.5499, a relative change of 1.5e-4), while the
 # memory pool moves 3-fold and then 9500-fold. That contrast is why this
 # control is stated on cartm_pb and not on total CART -- a gate on the
 # total could not tell the three readings apart at all.
-cart_total_h05 <- max(solve_subject("UPN1", params = c(lh = log(0.5)))$cart_pb)
+cart_total_h05 <- max(solve_subject("UPN1", params = c(lkm_b_cell_saturation = log(0.5)))$cart_pb)
 stopifnot(
   abs(cart_total_h05 / max(s1$cart_pb) - 1) < 1e-3,
-  max(s1$cartm_pb) / mut("lh", log(0.5)) > 3
+  max(s1$cartm_pb) / mut("lkm_b_cell_saturation", log(0.5)) > 3
 )
 ```
 
@@ -431,7 +431,7 @@ state is identically zero forever.
 ```{r eq7-mutation}
 eq7_printed <- rxode2::rxode2({
   fb <- b_pb / (b_pb + h)
-  d/dt(b_pb) <- rb * b_pb - db * b_pb - kbc * carte_pb * b_pb
+  d/dt(b_pb) <- kgrow_cll * b_pb - db * b_pb - kbc * carte_pb * b_pb
   d/dt(carte_pb) <- re * carte_pb * b_pb - dcarte * carte_pb -
     kin * carte_pb + kout * carte_t -
     ae * carte_pb * (1 - fb) + am * cartm_pb * fb
@@ -444,7 +444,7 @@ eq7_printed <- rxode2::rxode2({
 })
 
 pars_printed <- c(
-  rb = 9.30e-3, db = 7.60e-3, kbc = 0.19, re = 16.16, dcarte = 23.04,
+  kgrow_cll = 9.30e-3, db = 7.60e-3, kbc = 0.19, re = 16.16, dcarte = 23.04,
   ae = 2.4e-2, am = 1, rm_ = 5.09e-2, dcartm = 4.08e-1,
   kin = 76.78, kout = 1.84, h = 1e5
 )

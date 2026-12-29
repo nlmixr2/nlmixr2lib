@@ -1,0 +1,25 @@
+names:
+- DISEXT_OTHER
+type: binary
+scope: specific
+units: (binary)
+description: 1 = disease extension other than left-sided colitis or extensive/pancolitis,
+  0 = not.
+reference_category: 0 (left-sided colitis, when paired with `DISEXT_EP = 0`).
+source_aliases:
+- alias: DISEXT
+  note: 'Derived from a multi-level `DISEXT` column: `DISEXT_OTHER = as.integer(DISEXT
+    == "other")`.'
+  from: header
+example_models:
+- Moein_2022_etrolizumab.R
+- Moein_2025_etrolizumab.R
+notes: 'Paired with `DISEXT_EP`; together they encode the three-level disease-extension
+  categorical. The two levels are not always given separate coefficients: where the
+  "other" group is very small (20 of 2312 subjects in Moein 2025), a paper may pool
+  it with extensive/pancolitis and estimate one non-left-sided coefficient. Both columns
+  are still required in that case, because the model forms the pooled indicator as
+  `DISEXT_EP + DISEXT_OTHER`; record the pooling in the per-model `covariateData`
+  notes so the shared estimate is not mistaken for two independent ones.'
+gloss: canonical for 'other disease extension' indicator
+section: Disease / treatment history

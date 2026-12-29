@@ -1,0 +1,22 @@
+names:
+- CONMED_LAXATIVE
+type: binary
+scope: general
+units: (binary)
+description: '1 = patient on a laxative at the observation (any agent the source paper
+  pools as a laxative: stimulant, osmotic, stool softener or bulk-forming), 0 = no
+  laxative. Time-varying per record unless the source paper states otherwise. The
+  pooled agents are paper-specific and must be listed in per-model `covariateData[[CONMED_LAXATIVE]]$notes`.'
+reference_category: 0 (no laxative).
+source_aliases:
+- alias: Laxatives
+  note: '`Laxatives` -- used in `Mohamed_2026_tacrolimus.R` (Mohamed 2026 Table II
+    footnote: sennosides/docusate sodium, polyethylene glycol, sennosides, docusate
+    sodium, psyllium).'
+  from: bullet
+example_models: Mohamed_2026_tacrolimus.R
+notes: Class-level indicator in the same pattern as [[CONMED_PPI]] and [[CONMED_H2RA]].
+  Register an agent-specific `CONMED_<INN>` (e.g. `CONMED_SENNOSIDES`) when a paper
+  gives a single agent its own coefficient.
+gloss: canonical for concomitant laxative use indicator
+section: Concomitant / prior medication

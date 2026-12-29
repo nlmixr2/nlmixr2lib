@@ -1,0 +1,12 @@
+names:
+- c6g
+role: Codeine-6-glucuronide, the major glucuronide metabolite of codeine and the product
+  of the non-CYP2D6 (UGT2B7) branch of codeine elimination. Direct sibling of the
+  `m3g` / `m6g` morphine-glucuronide suffixes registered above.
+source_aliases:
+- alias: C6G
+  note: '`C6G` -- Ashraf 2024 (paper Fig. 1 and Table 2).'
+  from: bullet
+example_models: Ashraf_2024_codeine.R
+gloss: canonical codeine-6-glucuronide suffix
+section: Metabolite / sibling-drug / payload suffixes

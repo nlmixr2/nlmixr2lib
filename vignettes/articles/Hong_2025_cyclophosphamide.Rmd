@@ -1,0 +1,548 @@
+---
+title: "Cyclophosphamide (Hong 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cyclophosphamide (Hong 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-meta, echo = FALSE}
+ui <- rxode2::rxode(readModelDb("Hong_2025_cyclophosphamide"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Biomark Res 2025;13:48](https://doi.org/10.1186/s40364-025-00749-3)
+* Correction (co-corresponding author attribution only; no model or parameter changes): [Biomark Res 2025;13:66](https://doi.org/10.1186/s40364-025-00781-3)
+* Upstream metabolite and autoinduction potency source: [Qiu et al., Clin Pharmacol Ther 2004;76(3):270-280](https://doi.org/10.1016/j.clpt.2004.05.006)
+
+# Population
+
+The model was developed from a prospective single-center pharmacokinetic study at Seoul National University Children's Hospital (SNUCH) enrolling 15 pediatric patients (age < 19 years; median 9.6 years, range 1.6-16.8 years in Table 1; 9 females, 60.0%) undergoing haploidentical peripheral blood hematopoietic stem cell transplantation (HSCT) with a myeloablative busulfan-based conditioning regimen and post-transplantation cyclophosphamide (PTCy) for graft-versus-host disease (GVHD) prophylaxis (Hong 2025 Table 1; individual demographics in Supplementary Table 2). Thirteen patients had hematologic or solid malignancies (7 acute myeloid leukemia, 4 acute lymphoblastic leukemia, 1 myelodysplastic syndrome, 1 relapsed/refractory Ewing sarcoma) and two had chronic granulomatous disease. Median baseline body weight was 29.9 kg (range 10.1-73.0 kg), median height was 132.0 cm (range 79.2-168.6 cm), and median body surface area was 1.1 m^2 (range 0.5-1.8 m^2). All patients had normal pre-HSCT renal and hepatic function.
+
+Patients received PK-targeted IV busulfan (days -9 to -6, observed median cumulative AUC 75.8 mg*h/L, range 73.4-79.1), IV fludarabine 40 mg/m^2/day (days -8 to -4), pre-HSCT IV cyclophosphamide 14.5 mg/kg over 2 h once daily on days -3 and -2, and PTCy 50 mg/kg IV over 2 h once daily on days +3 and +4. Fourteen blood samples per patient (210 total) were collected at 2, 3, 6, and 24 h from the start of infusion on days -3 and +3 and at 2, 3, and 6 h on days -2 and +4. For dose-ranging simulations across body-weight strata (Figure 4 and Supplementary Table 3), Hong 2025 used the weight distribution of pediatric HSCT patients at SNUCH from 2009 to 2020 (Supplementary Figure 3) alongside a virtual 60 kg adult comparator.
+
+The same population summary is available programmatically via `rxode2::rxode(readModelDb("Hong_2025_cyclophosphamide"))$population`.
+
+# Source trace
+
+Every `ini()` parameter and structural equation in `inst/modeldb/specificDrugs/Hong_2025_cyclophosphamide.R` carries an inline provenance comment. The table below summarizes the full parameter and equation trace.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lvc` (cyclophosphamide V/WT) | `log(0.636)` L/kg (RSE 4%) | Hong 2025 Table 6, 'Volume of distribution for cyclophosphamide (L/kg)' |
+| `lcl_met` (baseline inducible CL/WT, `CLIND`) | `log(0.0346)` L/h/kg (RSE 10%) | Hong 2025 Table 6, 'CLIND (L/h/kg)' |
+| `lcl_nonmet` (non-inducible CL, `CLNON`) | `log(0.715)` L/h (RSE 20%) | Hong 2025 Table 6, 'CLNON (L/h)' |
+| `lkdeg` (enzyme degradation rate, `KENZ`) | `log(0.0572)` 1/h (RSE 12%) | Hong 2025 Table 6, 'Enzyme degradation rate (KENZ, h-1)' |
+| `lvc_4ohctx` (HCY V/WT) | `fixed(log(0.013))` L/kg | Hong 2025 Table 6, 'Volume of distribution for HCY (L/kg)*' (Qiu 2004) |
+| `lkel_4ohctx` (HCY elimination rate, `KHCY`) | `fixed(log(147))` 1/h | Hong 2025 Table 6, 'HCY elimination rate (KHCY, h-1)*' (Qiu 2004) |
+| `lkmet_cepm` (CEPM formation from HCY, `K34`) | `fixed(log(2.23))` 1/h | Hong 2025 Table 6, 'CEPM formation rate from HCY (K34, h-1)*' (Qiu 2004) |
+| `lvc_cepm` (CEPM V/WT) | `fixed(log(0.013))` L/kg | Hong 2025 Table 6, 'Volume of distribution for CEPM (L/kg)*' (Qiu 2004) |
+| `lkel_cepm` (CEPM elimination rate, `KCEPM`) | `fixed(log(0.948))` 1/h | Hong 2025 Table 6, 'CEPM elimination rate (KCEPM, h-1)*' (Qiu 2004) |
+| `lec50` (autoinduction `EC50`) | `fixed(log(0.6))` umol/L | Hong 2025 Table 6, 'Cyclophosphamide concentration of half maximal induction (EC50, umol/L)*' (Qiu 2004) |
+| `lemax` (autoinduction `EMAX`) | `fixed(log(5))` unitless | Hong 2025 Table 6, 'Maximum induction (EMAX)*' (Qiu 2004) |
+| `etalcl_met` (IIV on `CLIND`) | `log(1 + 0.398^2)` = 0.1470 (39.8% CV, RSE 22%, shrinkage 7%) | Hong 2025 Table 6, IIV 'CLIND (%)' |
+| `etalcl_nonmet` (IIV on `CLNON`) | `log(1 + 0.824^2)` = 0.5182 (82.4% CV, RSE 26%, shrinkage 25%) | Hong 2025 Table 6, IIV 'CLNON (%)' |
+| `etalvc` (IIV on cyclophosphamide V) | `log(1 + 0.12^2)` = 0.01430 (12% CV, RSE 17%, shrinkage 8%) | Hong 2025 Table 6, IIV 'Volume of distribution for cyclophosphamide (%)' |
+| `propSd` (proportional RUV on Cy) | `0.0853` fraction (RSE 28%) | Hong 2025 Table 6, 'Proportional residual error' |
+| `addSd` (additive RUV on Cy) | `5.17` umol/L (RSE 29%) | Hong 2025 Table 6, 'Additive residual error'; units umol/L per Supplementary Fig 2 |
+| `d/dt(central)` | `-(cl_nonmet + cl_met * enzyme) * Cc` | Hong 2025 Supplementary Fig 1 |
+| `d/dt(enzyme)` | `kdeg * (1 + emax * Cc / (ec50 + Cc)) - kdeg * enzyme`, `enzyme(0) = 1` | Hong 2025 Supplementary Fig 1 |
+| `d/dt(central_4ohctx)` | `cl_met * enzyme * Cc - (kel_4ohctx + kmet_cepm) * central_4ohctx` | Hong 2025 Supplementary Fig 1 |
+| `d/dt(central_cepm)` | `kmet_cepm * central_4ohctx - kel_cepm * central_cepm` | Hong 2025 Supplementary Fig 1 |
+
+# Virtual cohort
+
+Because the original individual concentration-time data are not publicly available, two virtual cohorts are constructed:
+
+1. **Clinical HSCT 4-dose cohort** (replicates the study regimen, Figure 1 cyclophosphamide profiles, Supplementary Figure 2B VPC, and Table 3 NCA): 90 virtual subjects created as 6 replicates of the exact 15 baseline body weights published in Hong 2025 Supplementary Table 2 (`10.1-73.0 kg`, median `29.9 kg`), dosed with 14.5 mg/kg IV over 2 h on days -3 (`t = 0 h`) and -2 (`t = 24 h`) and 50 mg/kg IV over 2 h on days +3 (`t = 144 h`) and +4 (`t = 168 h`). Doses are converted from mg to umol using anhydrous cyclophosphamide molecular weight `261.086 g/mol`.
+2. **PTCy dose-ranging cohort** (replicates Figure 4 and Supplementary Table 3): 40 virtual subjects per arm across 5 weight strata (`10 <= WT < 20 kg`, `20 <= WT < 30 kg`, `30 <= WT < 40 kg`, `WT >= 40 kg` spanning 40-75 kg per Supplementary Figure 3, and a 60 kg virtual adult) and 4 two-day PTCy doses (`20, 30, 40, 50 mg/kg/day` IV over 2 h at `t = 0 h` and `t = 24 h`, evaluated through `48 h`).
+
+```{r cohort}
+set.seed(20250324)
+mw_cy <- 261.086 # anhydrous cyclophosphamide molecular weight (g/mol)
+
+# ---- Cohort 1: Clinical 4-dose HSCT schedule (Supplementary Table 2 weights) ----
+clinical_wt <- c(
+  20.1, 73.0, 29.85, 27.1, 20.85,
+  47.6, 39.75, 20.65, 45.35, 17.65,
+  31.7, 12.3, 49.3, 54.05, 10.1
+)
+n_rep_clin <- 6L # 90 virtual subjects (<= 200 cap)
+subj_clin <- tibble(
+  id = seq_len(length(clinical_wt) * n_rep_clin),
+  WT = rep(clinical_wt, times = n_rep_clin)
+)
+
+doses_clin <- bind_rows(
+  subj_clin |> mutate(time =   0, amt = 14.5 * WT * 1000 / mw_cy, dur = 2, evid = 1L, cmt = "central"),
+  subj_clin |> mutate(time =  24, amt = 14.5 * WT * 1000 / mw_cy, dur = 2, evid = 1L, cmt = "central"),
+  subj_clin |> mutate(time = 144, amt = 50.0 * WT * 1000 / mw_cy, dur = 2, evid = 1L, cmt = "central"),
+  subj_clin |> mutate(time = 168, amt = 50.0 * WT * 1000 / mw_cy, dur = 2, evid = 1L, cmt = "central")
+)
+
+# Observation grid covering dense profiles and exact study sampling times (2, 3, 6, 24 h)
+rel_grid <- c(0, 0.5, 1, 2, 3, 4, 6, 8, 12, 16, 24)
+obs_times_clin <- sort(unique(c(
+  rel_grid,
+  24 + rel_grid[rel_grid <= 24],
+  144 + rel_grid,
+  168 + rel_grid[rel_grid <= 24]
+)))
+obs_clin <- subj_clin |>
+  tidyr::crossing(time = obs_times_clin) |>
+  mutate(amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central")
+
+events_clin <- bind_rows(doses_clin, obs_clin) |>
+  arrange(id, time, desc(evid))
+stopifnot(!anyDuplicated(unique(events_clin[, c("id", "time", "evid")])))
+
+# ---- Cohort 2: PTCy dose-ranging across 5 weight strata x 4 doses (Fig 4 / Supp Table 3) ----
+wt_strata <- tibble(
+  weight_group = c(
+    "10 kg <= Weight < 20 kg",
+    "20 kg <= Weight < 30 kg",
+    "30 kg <= Weight < 40 kg",
+    "40 kg <= Weight",
+    "Adult"
+  ),
+  wt_min = c(10, 20, 30, 40, 60),
+  wt_max = c(20, 30, 40, 75, 60)
+)
+dose_levels <- c(20, 30, 40, 50)
+n_per_arm <- 40L # <= 200 cap per arm
+
+make_ptcy_arm <- function(n, wt_min, wt_max, weight_group, dose_mgkg, id_offset) {
+  wt_vals <- if (wt_min == wt_max) rep(wt_min, n) else runif(n, wt_min, wt_max)
+  sub <- tibble(
+    id = id_offset + seq_len(n),
+    WT = wt_vals,
+    weight_group = weight_group,
+    dose_mgkg = dose_mgkg,
+    treatment = paste0(weight_group, " | ", dose_mgkg, " mg/kg")
+  )
+  d_rows <- bind_rows(
+    sub |> mutate(time =  0, amt = dose_mgkg * WT * 1000 / mw_cy, dur = 2, evid = 1L, cmt = "central"),
+    sub |> mutate(time = 24, amt = dose_mgkg * WT * 1000 / mw_cy, dur = 2, evid = 1L, cmt = "central")
+  )
+  grid_ptcy <- sort(unique(c(
+    seq(0, 6, by = 0.5), 8, 12, 16, 20, 24,
+    24 + seq(0.5, 6, by = 0.5), 32, 36, 40, 44, 48
+  )))
+  o_rows <- sub |>
+    tidyr::crossing(time = grid_ptcy) |>
+    mutate(amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central")
+  bind_rows(d_rows, o_rows)
+}
+
+arm_grid <- tidyr::crossing(wt_strata, dose_mgkg = dose_levels) |>
+  mutate(id_offset = (row_number() - 1L) * n_per_arm)
+
+events_ptcy <- bind_rows(lapply(seq_len(nrow(arm_grid)), function(i) {
+  make_ptcy_arm(
+    n = n_per_arm,
+    wt_min = arm_grid$wt_min[i],
+    wt_max = arm_grid$wt_max[i],
+    weight_group = arm_grid$weight_group[i],
+    dose_mgkg = arm_grid$dose_mgkg[i],
+    id_offset = arm_grid$id_offset[i]
+  )
+})) |>
+  arrange(id, time, desc(evid))
+
+stopifnot(!anyDuplicated(unique(events_ptcy[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Hong_2025_cyclophosphamide")
+
+sim_clin <- rxode2::rxSolve(
+  mod,
+  events = events_clin,
+  keep = c("WT")
+) |>
+  as.data.frame()
+
+sim_ptcy <- rxode2::rxSolve(
+  mod,
+  events = events_ptcy,
+  keep = c("WT", "weight_group", "dose_mgkg", "treatment")
+) |>
+  as.data.frame()
+
+# Non-negativity guard on numeric ODE integration (relative floor)
+stopifnot(
+  !anyNA(sim_clin$Cc),
+  all(sim_clin$Cc >= -1e-6 * max(sim_clin$Cc)),
+  all(sim_ptcy$Cc >= -1e-6 * max(sim_ptcy$Cc)),
+  all(sim_ptcy$Cc_4ohctx >= -1e-6 * max(sim_ptcy$Cc_4ohctx)),
+  all(sim_ptcy$Cc_cepm >= -1e-6 * max(sim_ptcy$Cc_cepm))
+)
+```
+
+# Replicate published figures
+
+## Supplementary Figure 2B and Figure 1 -- Clinical 4-dose cyclophosphamide VPC and autoinduction
+
+```{r supp-figure-2b, fig.width = 7.5, fig.height = 4.5}
+# Replicates Supplementary Figure 2B of Hong 2025: 4-day VPC of plasma
+# cyclophosphamide (umol/L) across Days -3, -2, 3, and 4.
+day_meta <- tibble(
+  day_label = factor(
+    c("Day -3", "Day -2", "Day 3", "Day 4"),
+    levels = c("Day -3", "Day -2", "Day 3", "Day 4")
+  ),
+  t_start = c(0, 24, 144, 168),
+  t_end   = c(24, 30, 168, 174)
+)
+
+vpc_df <- bind_rows(lapply(seq_len(nrow(day_meta)), function(i) {
+  sim_clin |>
+    filter(time >= day_meta$t_start[i], time <= day_meta$t_end[i]) |>
+    mutate(
+      tad = time - day_meta$t_start[i],
+      day_label = day_meta$day_label[i],
+      Cc_pos = pmax(Cc, 0)
+    )
+})) |>
+  filter(tad > 0) |>
+  group_by(day_label, tad) |>
+  summarise(
+    Q05 = quantile(Cc_pos, 0.05),
+    Q50 = quantile(Cc_pos, 0.50),
+    Q95 = quantile(Cc_pos, 0.95),
+    enz_med = median(enzyme),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = tad, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#3B7EA1", alpha = 0.25) +
+  geom_line(color = "#B22222", linewidth = 0.9) +
+  facet_wrap(~day_label, nrow = 1) +
+  scale_x_continuous(breaks = c(0, 6, 12, 18, 24)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Plasma cyclophosphamide (umol/L)",
+    title = "Supplementary Figure 2B -- Simulated VPC across the 4-dose HSCT regimen",
+    caption = "Replicates Supplementary Figure 2B of Hong 2025 (median and 5th-95th percentiles, n = 90)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-1-enzyme, fig.width = 7, fig.height = 3.8}
+# Companion to Figure 1 of Hong 2025: typical semi-log cyclophosphamide profile
+# (ng/mL) and relative enzyme autoinduction across the 4-dose HSCT schedule.
+typ_ev <- events_clin |> filter(id == 3L) # WT = 29.85 kg (cohort median 29.9 kg)
+sim_typ <- rxode2::rxSolve(mod |> rxode2::zeroRe(), events = typ_ev) |>
+  as.data.frame()
+
+ggplot(sim_typ, aes(x = time, y = enzyme)) +
+  geom_line(color = "#2C5E8A", linewidth = 0.9) +
+  geom_vline(xintercept = c(0, 24, 144, 168), linetype = "dashed", color = "grey50") +
+  labs(
+    x = "Elapsed time from Day -3 dose (h)",
+    y = "Relative enzyme pool (fold baseline)",
+    title = "Autoinduction enzyme pool trajectory for a typical 29.9 kg patient",
+    caption = "Dashed vertical lines mark IV infusions on Days -3 (0 h), -2 (24 h), +3 (144 h), and +4 (168 h)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4 -- Simulated AUClast of cyclophosphamide, HCY, and CEPM by weight group and PTCy dose
+
+First, PKNCA computes per-subject `AUClast` (`0-48 h`) for each of the three analytes in the PTCy dose-ranging cohort so that Figure 4 and the Supplementary Table 3 comparison use the exact same PKNCA output.
+
+```{r pknca-ptcy}
+run_ptcy_nca <- function(df, conc_col, dose_df) {
+  conc_in <- df |>
+    dplyr::rename(Cc_val = !!rlang::sym(conc_col)) |>
+    dplyr::filter(!is.na(Cc_val)) |>
+    dplyr::mutate(Cc = pmax(Cc_val, 0)) |>
+    dplyr::select(id, time, Cc, treatment, weight_group, dose_mgkg)
+
+  # Guarantee a time = 0 row per subject
+  conc_in <- dplyr::bind_rows(
+    conc_in,
+    conc_in |>
+      dplyr::distinct(id, treatment, weight_group, dose_mgkg) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  c_obj <- PKNCA::PKNCAconc(
+    conc_in,
+    Cc ~ time | treatment + id,
+    concu = "umol/L",
+    timeu = "h"
+  )
+  d_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + id,
+    doseu = "umol"
+  )
+  iv <- data.frame(start = 0, end = 48, auclast = TRUE)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(c_obj, d_obj, intervals = iv))
+}
+
+dose_ptcy_nca <- events_ptcy |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_ptcy_cy   <- run_ptcy_nca(sim_ptcy, "Cc",        dose_ptcy_nca)
+nca_ptcy_hcy  <- run_ptcy_nca(sim_ptcy, "Cc_4ohctx", dose_ptcy_nca)
+nca_ptcy_cepm <- run_ptcy_nca(sim_ptcy, "Cc_cepm",   dose_ptcy_nca)
+```
+
+```{r figure-4, fig.width = 9, fig.height = 5.5}
+# Replicates Figure 4 of Hong 2025: simulated AUClast (umol/L * h) of
+# cyclophosphamide, HCY, and CEPM across pediatric weight bands and a 60 kg adult.
+arm_lookup <- events_ptcy |>
+  dplyr::distinct(id, weight_group, dose_mgkg)
+
+extract_auc <- function(res, analyte_label) {
+  as.data.frame(res$result) |>
+    dplyr::filter(PPTESTCD == "auclast") |>
+    dplyr::left_join(arm_lookup, by = "id") |>
+    dplyr::mutate(analyte = analyte_label)
+}
+
+fig4_df <- bind_rows(
+  extract_auc(nca_ptcy_cy,   "Cyclophosphamide"),
+  extract_auc(nca_ptcy_hcy,  "Hydroxycyclophosphamide"),
+  extract_auc(nca_ptcy_cepm, "Carboxy-ethyl phosphoramide mustard")
+) |>
+  mutate(
+    weight_group = factor(weight_group, levels = wt_strata$weight_group),
+    dose_label = factor(paste0(dose_mgkg, " mg/kg"), levels = paste0(dose_levels, " mg/kg")),
+    analyte = factor(
+      analyte,
+      levels = c("Cyclophosphamide", "Hydroxycyclophosphamide", "Carboxy-ethyl phosphoramide mustard")
+    )
+  )
+
+ggplot(fig4_df, aes(x = weight_group, y = PPORRES, fill = weight_group)) +
+  geom_violin(trim = TRUE, alpha = 0.8) +
+  stat_summary(fun = median, geom = "point", size = 1.4, color = "black") +
+  facet_grid(analyte ~ dose_label, scales = "free_y") +
+  labs(
+    x = NULL,
+    y = "AUClast (umol/L * h)",
+    title = "Figure 4 -- Simulated AUClast of Cy, HCY, and CEPM by weight group and PTCy dose",
+    caption = "Replicates Figure 4 of Hong 2025 (2-day PTCy regimen, n = 40 per arm)."
+  ) +
+  theme_bw() +
+  theme(
+    axis.text.x = element_text(angle = 35, hjust = 1, size = 7),
+    legend.position = "none"
+  )
+```
+
+# PKNCA validation
+
+## Clinical 4-dose HSCT regimen (Table 3 comparison)
+
+PKNCA is evaluated on the clinical 4-dose simulation at the exact study sampling schedule of Hong 2025 (`0, 2, 3, 6, 24 h` on Days -3 and +3; `0, 2, 3, 6 h` on Days -2 and +4) so that `AUClast` and terminal `half.life` match the paper's observed sampling windows. Published Table 3 values (reported as arithmetic means in `mg/L` and `mg/L * h`) are converted to molar units (`umol/L` and `umol*h/L`) using `MW = 261.086 g/mol`. Because Days -2 and +4 had only two post-peak samples (`3` and `6 h`), `half.life` is evaluated on Days -3 and +3 where three post-peak points (`3, 6, 24 h`) support terminal-slope estimation.
+
+```{r pknca-clinical}
+day_defs <- tibble(
+  treatment = c(
+    "Day -3 (14.5 mg/kg)",
+    "Day -2 (14.5 mg/kg)",
+    "Day 3 (50 mg/kg)",
+    "Day 4 (50 mg/kg)"
+  ),
+  t_start = c(0, 24, 144, 168),
+  t_end   = c(24, 30, 168, 174),
+  keep_times = list(
+    c(0, 2, 3, 6, 24),
+    c(0, 2, 3, 6),
+    c(0, 2, 3, 6, 24),
+    c(0, 2, 3, 6)
+  )
+)
+
+sim_clin_nca <- bind_rows(lapply(seq_len(nrow(day_defs)), function(i) {
+  sim_clin |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(tad = time - day_defs$t_start[i]) |>
+    dplyr::filter(tad %in% day_defs$keep_times[[i]]) |>
+    dplyr::mutate(
+      time = tad,
+      treatment = day_defs$treatment[i],
+      Cc = pmax(Cc, 0)
+    ) |>
+    dplyr::select(id, time, Cc, treatment) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE)
+}))
+
+# Guarantee a time = 0 row per (id, treatment)
+sim_clin_nca <- bind_rows(
+  sim_clin_nca,
+  sim_clin_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_clin_nca <- bind_rows(lapply(seq_len(nrow(day_defs)), function(i) {
+  doses_clin |>
+    dplyr::filter(time == day_defs$t_start[i]) |>
+    dplyr::mutate(time = 0, treatment = day_defs$treatment[i]) |>
+    dplyr::select(id, time, amt, treatment)
+}))
+
+conc_clin_obj <- PKNCA::PKNCAconc(
+  sim_clin_nca,
+  Cc ~ time | treatment + id,
+  concu = "umol/L",
+  timeu = "h"
+)
+dose_clin_obj <- PKNCA::PKNCAdose(
+  dose_clin_nca,
+  amt ~ time | treatment + id,
+  doseu = "umol"
+)
+intervals_clin <- data.frame(
+  treatment = day_defs$treatment,
+  start     = 0,
+  end       = c(24, 6, 24, 6),
+  cmax      = TRUE,
+  tmax      = TRUE,
+  auclast   = TRUE,
+  half.life = c(TRUE, FALSE, TRUE, FALSE)
+)
+
+nca_clin_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_clin_obj, dose_clin_obj, intervals = intervals_clin)
+)
+```
+
+## Comparison against published NCA
+
+### Table 3 -- Observed pediatric HSCT cyclophosphamide NCA vs. simulated
+
+```{r nca-compare-table3}
+# Hong 2025 Table 3 mean values (Cmax in mg/L and AUClast in mg/L*h converted
+# to umol/L and umol*h/L via 1000 / 261.086).
+published_table3 <- tibble::tribble(
+  ~treatment,            ~cmax,              ~tmax, ~auclast,            ~half.life,
+  "Day -3 (14.5 mg/kg)", 20.93 * 1000 / mw_cy, 2.2, 131.70 * 1000 / mw_cy, 3.8,
+  "Day -2 (14.5 mg/kg)", 19.23 * 1000 / mw_cy, 2.1,  66.05 * 1000 / mw_cy, NA_real_,
+  "Day 3 (50 mg/kg)",    72.34 * 1000 / mw_cy, 2.1, 486.13 * 1000 / mw_cy, 3.7,
+  "Day 4 (50 mg/kg)",    57.75 * 1000 / mw_cy, 2.1, 189.89 * 1000 / mw_cy, NA_real_
+)
+
+cmp_table3 <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_clin_res,
+  reference     = published_table3,
+  by            = "treatment",
+  units         = c(cmax = "umol/L", auclast = "umol*h/L", tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_table3,
+  caption = "Simulated vs. published clinical cyclophosphamide NCA (Hong 2025 Table 3, converted to molar units using MW 261.086 g/mol). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+All four `Cmax`, `Tmax`, and `AUClast` comparisons lie within 10% of Hong 2025 Table 3. The simulated `half.life` on Days -3 and +3 sits ~21-22% below Table 3's arithmetic mean (`~2.9-3.0 h` vs `3.7-3.8 h`), reflecting both right-skewed clearance IIV (82.4% CV on `CLNON` and 39.8% CV on `CLIND`, which shifts arithmetic means above geometric means/medians) and progressive enzyme autoinduction across the 3-24 h terminal window.
+
+### Supplementary Table 3 -- Simulated PTCy dose-ranging AUClast (50 mg/kg/day x 2 days)
+
+The table below compares the PKNCA median `AUClast` (`0-48 h`) across all five body-weight strata at the standard `50 mg/kg` PTCy dose against Hong 2025 Supplementary Table 3 for cyclophosphamide, HCY, and CEPM.
+
+```{r nca-compare-supp3}
+ref_supp3_50 <- tibble::tribble(
+  ~treatment,                             ~cy_auclast, ~hcy_auclast, ~cepm_auclast,
+  "10 kg <= Weight < 20 kg | 50 mg/kg",       2304.64,       128.53,        310.69,
+  "20 kg <= Weight < 30 kg | 50 mg/kg",       2690.93,       147.04,        308.04,
+  "30 kg <= Weight < 40 kg | 50 mg/kg",       2919.89,       162.49,        354.48,
+  "40 kg <= Weight | 50 mg/kg",               2855.90,       166.39,        401.91,
+  "Adult | 50 mg/kg",                         3066.83,       170.71,        427.92
+)
+
+cmp_cy_50 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ptcy_cy,
+  reference = ref_supp3_50 |> dplyr::transmute(treatment, auclast = cy_auclast),
+  by = "treatment",
+  units = c(auclast = "umol*h/L"),
+  tolerance_pct = 20
+) |>
+  dplyr::mutate(Analyte = "Cyclophosphamide")
+
+cmp_hcy_50 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ptcy_hcy,
+  reference = ref_supp3_50 |> dplyr::transmute(treatment, auclast = hcy_auclast),
+  by = "treatment",
+  units = c(auclast = "umol*h/L"),
+  tolerance_pct = 20
+) |>
+  dplyr::mutate(Analyte = "HCY (4-OH-Cy)")
+
+cmp_cepm_50 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ptcy_cepm,
+  reference = ref_supp3_50 |> dplyr::transmute(treatment, auclast = cepm_auclast),
+  by = "treatment",
+  units = c(auclast = "umol*h/L"),
+  tolerance_pct = 20
+) |>
+  dplyr::mutate(Analyte = "CEPM")
+
+cmp_supp3_all <- bind_rows(cmp_cy_50, cmp_hcy_50, cmp_cepm_50) |>
+  dplyr::relocate(Analyte, .before = 1)
+
+knitr::kable(
+  cmp_supp3_all,
+  caption = "Simulated vs. published median AUClast (0-48 h, umol*h/L) after 50 mg/kg/day x 2 days PTCy across weight strata (Hong 2025 Supplementary Table 3). * differs from reference by >20%.",
+  align = c("l", "l", "l", "r", "r", "r")
+)
+```
+
+Across the 15 weight-group by analyte cells at 50 mg/kg, 14 agree within 20% of Supplementary Table 3 (and all Adult 60 kg cells agree within ~11%). The single starred cell (`CEPM` in `20 kg <= Weight < 30 kg`, ~`+22%`) reflects the empirical SNUCH weight distribution in Supplementary Figure 3 (which peaks near 20-21 kg rather than uniform across 20-30 kg) as well as Monte Carlo variance in Hong 2025's published `20-30 kg` CEPM median (`308.04 umol*h/L`, slightly lower than the `10-20 kg` bin's `310.69 umol*h/L`).
+
+```{r validate-assertions, include = FALSE}
+# Thread-count-robust validation assertions (verified at default threads and 2 threads):
+# 1. Clinical Cmax across all 4 dosing days within 20% of Table 3 (realized ~5-8%).
+cmax_rows <- cmp_table3 |> dplyr::filter(grepl("^Cmax", `NCA parameter`))
+cmax_pct  <- as.numeric(gsub("[%+* ]", "", cmax_rows$`% diff`))
+stopifnot(nrow(cmax_rows) == 4L, all(abs(cmax_pct) < 20))
+
+# 2. Adult 60 kg 50 mg/kg PTCy AUClast within 25% of Supplementary Table 3 for all 3 analytes
+#    (realized ~2-12% across thread counts with n = 40/arm and 82.4% CV on CLNON).
+adult_rows <- cmp_supp3_all |> dplyr::filter(treatment == "Adult | 50 mg/kg")
+adult_pct  <- as.numeric(gsub("[%+* ]", "", adult_rows$`% diff`))
+stopifnot(nrow(adult_rows) == 3L, all(abs(adult_pct) < 25))
+
+# 3. Autoinduction increases Day +4 clearance relative to Day +3 (enzyme > 2-fold by Day 4).
+enz_day4 <- sim_typ$enzyme[sim_typ$time == 170][1]
+stopifnot(is.finite(enz_day4), enz_day4 > 2.0, enz_day4 < 6.0)
+```
+
+# Assumptions and deviations
+
+- **Molar concentration and dosing scale.** Hong 2025 Table 3 reports noncompartmental cyclophosphamide concentrations in `mg/L`, whereas the population PK model (Table 6 `EC50 = 0.6 umol/L`, Supplementary Figure 2 GOF/VPC in `umol/L`, Figure 4 and Supplementary Table 3 AUCs in `umol/L * h`) operates in molar units (`umol` and `umol/L`), which preserves exact 1:1 stoichiometric mass balance across `central`, `central_4ohctx`, and `central_cepm`. The packaged model uses `dosing = "umol"` and `concentration = "umol/L"`; clinical doses in `mg/kg` are converted using anhydrous cyclophosphamide molecular weight `261.086 g/mol`.
+- **Residual error units.** Table 6 reports `Additive residual error = 5.17` without printing its unit. Because the population PK GOF and VPC plots (Supplementary Figure 2) are on the `umol/L` scale (0-350 umol/L) and `5.17 umol/L` (= 1.35 mg/L) matches the observed residual scatter at low concentrations, `addSd = 5.17` is encoded in `umol/L` and `propSd = 0.0853` as a proportional standard deviation (8.53%), combined via `combined2()` (`sqrt((propSd * Cc)^2 + addSd^2)`).
+- **HCY mass balance.** Supplementary Figure 1 draws two outgoing arrows from the HCY compartment: `KHCY` (`147 1/h`) and `K34` (`2.23 1/h`) into CEPM. The ODE therefore encodes total HCY outflow as `-(kel_4ohctx + kmet_cepm) * central_4ohctx`. Treating `KHCY` as total outflow instead would differ by only 1.5% (`2.23 / 147`).
+- **Carboxycyclophosphamide (CCP) not part of the popPK model.** Although Hong 2025 measured plasma CCP alongside cyclophosphamide for noncompartmental and exposure-toxicity analyses (Tables 3 and 5), CCP was not included in the NONMEM population PK model (Methods, Table 6, Supplementary Figure 1); the population PK model instead carries downstream HCY and CEPM compartments parameterized from Qiu et al. (2004).
+- **Virtual pediatric weight distribution for Figure 4.** Individual weights from the 2009-2020 SNUCH reference cohort (Supplementary Figure 3) are not tabulated, so each pediatric weight bin in Cohort 2 is sampled uniformly across its displayed range (`10-20`, `20-30`, `30-40`, `40-75 kg`). For the clinical 4-dose comparison (Table 3), the exact 15 patient weights from Supplementary Table 2 are replicated.
+- **Published summary statistics vs. PKNCA medians.** Table 3 reports arithmetic means across 15 patients, whereas `ncaComparisonTable()` summarizes simulated geometric means/medians; with 39.8% CV on `CLIND` and 82.4% CV on `CLNON`, right-skewed distributions cause arithmetic means to sit modestly above medians.
+- **Minor source-table typos noted during review.** (1) Table 1 reports minimum age as `1.6 years`, whereas Supplementary Table 2 lists patient 15 as `1.4 years`. (2) Supplementary Table 3 prints `94014` for HCY in the `30 kg <= Weight < 40 kg` group at `30 mg/kg` (clearly a decimal-point typo for `94.14`, consistent with Figure 4 and neighboring cells) and `135018` for HCY in `Adult` at `40 mg/kg` (clearly a typo for `135.18`). (3) Published correction [Biomark Res 2025;13:66](https://doi.org/10.1186/s40364-025-00781-3) (checked 2026-12-21) restores Hyoung-Jin Kang as co-corresponding author and introduces no changes to the PK model or parameter estimates.

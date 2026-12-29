@@ -1,0 +1,27 @@
+names:
+- FORM_MTX_NANO
+type: binary
+scope: specific
+units: (binary)
+description: 1 = methotrexate (MTX) was administered inside a nanoformulation (drug-loaded
+  polymeric nanoparticles or nanoemulsions, pooled); 0 = administered as the free
+  methotrexate solution. Per-dose-record indicator. The contrast is between an encapsulated
+  drug product and the unencapsulated drug, not between patients.
+reference_category: 0 (free methotrexate solution).
+source_aliases:
+- alias: dPdFormulation
+  note: '`formulation type` (Free methotrexate = 0; Nanoformulation = 1) -- Jeong
+    2021 Equations (1)-(5); `dPdFormulation` -- the coefficient names in Jeong 2021
+    Table 3.'
+  from: header
+example_models: Jeong_2021_methotrexate_nanoformulation_rat.R
+notes: Auto-approved member of the `FORM_<drug>_<formulation>` canonical family. The
+  value 1 pools two physically different products (PLGA nanoparticles and olive-oil/Labrasol
+  nanoemulsions); a model that separates them uses `FORM_MTX_NANOEMULSION` within
+  the nanoformulation arms instead, and the two columns are not complements of one
+  another. **Confounding warning:** in the founding model the nanoemulsion arms received
+  83- to 208-fold lower doses (0.06 mg/kg oral, 0.024 mg/kg IV) than the free-solution
+  and nanoparticle arms (5 mg/kg), and no dose effect was fitted, so dose-nonlinearity
+  is absorbed into the coefficients.
+gloss: canonical for the methotrexate nanoformulation versus free-solution indicator
+section: Formulation / assay / study

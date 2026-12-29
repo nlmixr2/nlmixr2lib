@@ -1,0 +1,20 @@
+names:
+- STUDY_PHASE2A
+type: binary
+scope: specific
+units: (binary)
+description: 1 = participant enrolled in the phase IIa dose-finding study of vupanorsen
+  in patients with hypertriglyceridemia, type 2 diabetes and nonalcoholic fatty liver
+  disease (NCT03371355; N = 105), 0 = participant from any other study pooled into
+  the analysis. Per-subject (study-fixed) binary indicator.
+reference_category: 0 (the phase I studies NCT02709850 and NCT04459767, which are
+  the PD reference population, and the phase IIb study; mutually exclusive with `STUDY_PHASE2B`).
+example_models: Ahn_2023_vupanorsen.R
+notes: Sibling of the other `STUDY_<id>` members, named by the study's development
+  phase because the source paper identifies it that way throughout and reports no
+  trial acronym for it (unlike the phase IIb study, TRANSLATE-TIMI 70). The between-study
+  differences the indicator carries are confined to the PD layer (baseline and potency)
+  and to the PK residual-error magnitude; no structural PK parameter depends on it.
+  Scoped specific because the reference category is the paper's own pooled-study set.
+gloss: canonical for the vupanorsen phase IIa dose-finding study indicator
+section: Formulation / assay / study

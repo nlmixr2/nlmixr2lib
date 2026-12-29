@@ -106,13 +106,13 @@ computed inside `model()`.
 | ADAM alternative | ka 1.20 /h, fa 0.96 | Suppl. Table S1, "Advanced Dissolution, Absorption and Metabolism (ADAM) Model"; footnote a: applied to Diacon 2020 |
 | `lvss` | 0.4 L/kg | Suppl. Table S1, "Distribution: full PBPK Model", Vss "Optimized for TB studies to 0.4" (0.66 L/kg for critically ill) |
 | `lcl` | 3.95 L/h | Suppl. Table S2, Alffenaar 2010 adult MDR-TB arms ("Cl 3.95"); entered in Simcyp as "enzyme kinetics - additional clearance" |
-| `bp` | 0.603 | Suppl. Table S1, "Blood binding properties", blood-to-plasma ratio |
+| `bpr` | 0.603 | Suppl. Table S1, "Blood binding properties", blood-to-plasma ratio |
 | `fu` | 0.69 | Suppl. Table S1, fraction unbound in plasma |
 | `fu_br` | 0.81 | Suppl. Table S1, "Brain model / BBB", fu,br (footnote c: predicted by Simcyp) |
 | `fu_csf` | 1 | Suppl. Table S1, "Blood-cranial CSF barrier", fuCSF |
-| `lpsb` | 1.0 L/h | Suppl. Table S1, "Brain model / BBB", PSB "1.0, optimized" on Viaggi 2011 |
-| `lpsc` | 0.5 L/h | Suppl. Table S1, "Blood-cranial CSF barrier", PSC "0.5 Assumed to be half of PSB" |
-| `lpse` | 300 L/h | Suppl. Table S1, "Brain-CSF barrier", PSE = 300 |
+| `lps_bbb` | 1.0 L/h | Suppl. Table S1, "Brain model / BBB", PSB "1.0, optimized" on Viaggi 2011 |
+| `lps_blood_csf_barrier` | 0.5 L/h | Suppl. Table S1, "Blood-cranial CSF barrier", PSC "0.5 Assumed to be half of PSB" |
+| `lps_brain_csf` | 300 L/h | Suppl. Table S1, "Brain-CSF barrier", PSE = 300 |
 | `cl_bcrp_vitro` | 16 uL/min/mg | Suppl. Table S1, CL~ABCG2,vitro~; Results 3.1 (net efflux ratio 3.59) |
 | `cl_pgp_vitro` | 2.1 uL/min/mg | Suppl. Table S1, CL~ABCB1,vitro~; Results 3.1 (net efflux ratio 1.43) |
 | `raf_bcrp`, `raf_pgp` | 143, 140 | Suppl. Table S1; derived in Suppl. File S2 Eq. S3 |
@@ -130,7 +130,7 @@ computed inside `model()`.
 | `q_bulk`, `q_ssink`, `q_sout`, `q_sin`, `q_csink` | 0.25, 0.38, 0.9 and residual relations of q_csf_prod | Verscheijden 2019 S1 Table, fluid flow rates |
 | `q_co` | BSA x 60 x (3 - 0.01(AGE-20)) adult | Verscheijden 2019 S1 Table, Qcarout adult column |
 | `q_brain` | 0.12 x q_co adult | Verscheijden 2019 S1 Table, Qbrain adult column |
-| `fu_bb` = `fu`/`bp` | 1.144 | Verscheijden 2019 S1 File, `Fubb = Fupl/1.09  # Fraction unbound blood (Fupl/BP)` |
+| `fu_bb` = `fu`/`bpr` | 1.144 | Verscheijden 2019 S1 File, `Fubb = Fupl/1.09  # Fraction unbound blood (Fupl/BP)` |
 | `ps_scale` (paediatric) | v_brain / (1.36/1.04) | Verscheijden 2019 S2 Table, paediatric PSb / PSc columns |
 
 # Virtual cohort

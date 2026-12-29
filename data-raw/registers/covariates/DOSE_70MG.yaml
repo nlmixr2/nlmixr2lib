@@ -1,0 +1,14 @@
+names:
+- DOSE_70MG
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is on the 70 mg SC Q4W dose regimen, 0 = subject is on the
+  210 or 490 mg SC Q4W regimen.
+reference_category: 0 (210 mg or 490 mg Q4W regimen).
+example_models: Kotani_2022_astegolimab.R
+notes: Zenyatta-study categorical covariate flagging the 70 mg group (lowest dose),
+  modeled as a -15.3% relative change on relative bioavailability. Modeled by Kotani
+  2022 as `70 mg vs {210 mg, 490 mg}` combined reference.
+gloss: canonical for 70 mg dose regimen indicator
+section: Formulation / assay / study

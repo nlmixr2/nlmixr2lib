@@ -1,0 +1,14 @@
+names:
+- lkdeath_bacteria
+- kdeath_bacteria
+type: paper-named-param
+role: 'First-order rate constant (1 / time) at which a bacterial population is lost
+  in the absence of treatment: washout, host clearance and natural death together,
+  as a single empirical term. It is the loss the drug''s kill rate adds to, not the
+  kill rate itself.'
+example_models: Nguyen_2014_ciprofloxacin_piglet.R
+notes: Registered 2026-12-26, following `kdeath_erythrocyte`. Distinct from `kkill`,
+  the drug-driven kill rate, and from `kgrow_bacteria`, the replication rate the loss
+  opposes.
+gloss: canonical untreated bacterial loss rate constant
+section: Paper-named mechanistic parameters

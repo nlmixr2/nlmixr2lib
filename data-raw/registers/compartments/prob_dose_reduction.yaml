@@ -1,0 +1,23 @@
+names:
+- prob_dose_reduction
+role: Probability (0..1) that a patient requires a **permanent dose reduction** because
+  of a treatment-emergent adverse event, in a static landmark exposure-safety logistic
+  model. Interpreted as the point at which a clinician judges the risk of the assigned
+  dose to be unwarranted, which makes it the natural upper-bound criterion in a benefit-risk
+  / region-of-practical-equivalence exposure analysis.
+example_models:
+- Fukae_2024_valemetostat_dose_reduction.R
+- Li_2025_patritumabDeruxtecan_dose_reduction.R
+- Shahraz_2026_savolitinib_safety_auc.R
+- Shahraz_2026_savolitinib_safety_cmax.R
+- Passey_2023_tisotumabVedotin_dose_reduction_adc_auc.R
+- Passey_2023_tisotumabVedotin_dose_reduction_adc_cmax.R
+- Passey_2023_tisotumabVedotin_dose_reduction_adc_cavg.R
+- Passey_2023_tisotumabVedotin_dose_reduction_mmae_auc.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Paired
+  with `prob_dose_interruption`. The founding paper''s rationale for singling this
+  endpoint out is worth carrying forward: maintaining the initial dose after an adverse
+  event plausibly represents acceptance of a warranted risk, so the probability of
+  *reduction* is the sharper tolerability criterion.'
+gloss: canonical dose-reduction probability output
+section: Paper-specific PD-endpoint output states

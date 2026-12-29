@@ -1,0 +1,669 @@
+---
+title: "Tulathromycin (Lin 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tulathromycin (Lin 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Lin_2016_tulathromycin_goat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Lin_2016_tulathromycin_goat"))$description`
+* Article: [BMC Vet Res 2016;12:258](https://doi.org/10.1186/s12917-016-0884-4)
+* Open-access full text: [PMC5116175](https://pmc.ncbi.nlm.nih.gov/articles/PMC5116175/)
+
+# Population
+
+Lin et al. (2016) developed a nonlinear mixed-effects pharmacokinetic (NLME-PK)
+model in Phoenix NLME (version 1.3, FOCE-ELS with interaction) by pooling data
+from 26 healthy goats across three subcutaneous (SC) 2.5 mg/kg tulathromycin
+studies (Methods, *Pharmacokinetic study design* and *Pharmacokinetic analysis*;
+Additional file 3):
+
+1. **Present study (n = 8 lactating dairy does, twice SC)**: adult does aged
+   1-7 years (Saanen n = 4, LaMancha n = 3, Toggenburg n = 1), mean body weight
+   88 kg (range 73-109 kg), 1st-6th lactation (>=45 days in milk), mean milk
+   production 10.8 lb/day (range 7-14 lb/day). Animals received two SC doses of
+   2.5 mg/kg tulathromycin 7 days apart (Day 0 and Day 7). Milk was sampled
+   twice daily through Day 21, every 48 h on Days 22-36, and every 72 h on
+   Days 37-64; blood was sampled twice daily for 7 days following the second
+   injection (180-348 h after the first injection).
+2. **Grismer et al. (2014) (n = 8 lactating dairy does, single SC)**: adult
+   lactating does aged 2-5 years (body weight 72.5-89.0 kg, 1st-4th lactation)
+   given a single 2.5 mg/kg SC dose, with milk sampled for 45 days and blood
+   sampled twice daily for 7 days post-dose.
+3. **Clothier et al. (2011) (n = 10 market-age male meat goats, single SC)**:
+   6-month-old intact and castrated males (5 mixed dairy breed, 5 Boer; mean
+   body weight 19.9 kg, total dose 49.75 mg = 4.975e7 ng) given a single
+   2.5 mg/kg SC dose with dense early plasma sampling starting 1 min post-dose
+   through 360 h, added to inform the absorption phase (<12 h).
+
+Plasma samples were assayed by LC-MS for parent tulathromycin (LOD 1.2 ng/mL,
+LOQ 4.0 ng/mL) and milk samples for the marker residue CP-60,300 (LOD
+1.8 ng/mL, LOQ 5.0 ng/mL). Because individual covariate measurements (body
+weight, age, milk production) were not reported for all pooled cohorts, no
+covariate effects were retained in the final model (Discussion).
+
+The same population summary is stored programmatically in the model's
+`population` metadata:
+
+```{r population-meta}
+ui <- rxode2::rxode(readModelDb("Lin_2016_tulathromycin_goat"))
+str(ui$population)
+```
+
+# Source trace
+
+Every structural equation and `ini()` parameter carries a trailing source-trace
+comment in `inst/modeldb/specificDrugs/Lin_2016_tulathromycin_goat.R`. The
+table below collects all values and equations alongside their exact locations
+in Lin et al. (2016).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(depot) = -ka * depot` | ODE | Methods, Equation 2 and Figure 1 |
+| `d/dt(central) = ka * depot - cl * Cc - q * (Cc - C2) - cl_milk * Cc` | ODE | Methods, Equation 1 and Figure 1 |
+| `d/dt(peripheral1) = q * (Cc - C2)` | ODE | Methods, Equation 3 and Figure 1 |
+| `Cc = central / vc`, `C2 = peripheral1 / vp` | Algebraic | Methods, Equations 4 and 5 |
+| `d/dt(milk) = cl_milk * Cc`, `Amilk = milk` | ODE | Methods, Equation 6 and Figure 1 |
+| `lka` (`Ka`) | `log(0.295)` (1/h) | Table 3, row `Ka (1/h)` (bootstrap 0.938, 95% CI 0.327-2.318) |
+| `lcl` (`Cl`) | `log(21109.2)` (mL/h) | Table 3, row `Cl (mL/h)` (bootstrap 19214.724, 95% CI 16224.881-22463.998) |
+| `lvc` (`V`) | `log(326627)` (mL) | Table 3, row `V (mL)` (bootstrap 260011.65, 95% CI 169213.19-369548.19) |
+| `lvp` (`V2`) | `log(676758)` (mL) | Table 3, row `V2 (mL)` (bootstrap 721665.92, 95% CI 567400.38-835445.28) |
+| `lq` (`Cl2`) | `log(12550.5)` (mL/h) | Table 3, row `Cl2 (mL/h)` (bootstrap 16958.522, 95% CI 11499.469-24340.243) |
+| `lcl_milk` (`CLmilk`) | `log(882.461)` (mL/h) | Table 3, row `CLmilk (mL/h)` (bootstrap 816.285, 95% CI 686.264-957.191) |
+| `etalka` (IIV variance) | `6.255` | Table 3, row `Ka (1/h)`, column `IIV` (Phoenix NLME Omega) |
+| `etalcl` (IIV variance) | `0.184` | Table 3, row `Cl (mL/h)`, column `IIV` (Phoenix NLME Omega) |
+| `etalvc` (IIV variance) | `1.072` | Table 3, row `V (mL)`, column `IIV` (Phoenix NLME Omega) |
+| `etalvp` (IIV variance) | `0.232` | Table 3, row `V2 (mL)`, column `IIV` (Phoenix NLME Omega) |
+| `etalq` (IIV variance) | `0.710` | Table 3, row `Cl2 (mL/h)`, column `IIV` (Phoenix NLME Omega) |
+| `etalcl_milk` (IIV variance) | `0.121` | Table 3, row `CLmilk (mL/h)`, column `IIV` (Phoenix NLME Omega) |
+| `propSd` | `0.485` (fraction) | Table 3, row `Residue error 1 (%)` (bootstrap 0.484, 95% CI 0.419-0.549) |
+| `propSd_Amilk` | `0.0234` (fraction) | Table 3, row `Residue error 2 (%)` (bootstrap 0.0228, 95% CI 0.0157-0.0279) |
+
+# Virtual cohort
+
+To replicate the Monte Carlo simulations of Lin et al. (2016) Figure 5 (100
+replicates per dosing schedule), we generate two virtual cohorts of 100
+lactating dairy goats each with disjoint subject IDs:
+
+- **Single 2.5 mg/kg SC**: one SC injection at `time = 0 h`, observed through
+  `1080 h` (45 days).
+- **Twice 2.5 mg/kg SC (7d interval)**: two SC injections at `time = 0 h` and
+  `time = 168 h`, observed through `1656 h` (69 days after first injection,
+  62 days after second injection).
+
+Body weights are drawn from a normal distribution centered on the present
+cohort's mean of 88 kg (SD 11 kg), truncated to the reported range of
+73-109 kg, and converted to absolute doses in nanograms (`2.5 mg/kg = 2.5e6
+ng/kg`) matching the model's `ng` dosing unit and Additional file 3.
+
+```{r cohort}
+set.seed(2016)
+
+make_cohort <- function(n, treatment, n_doses, obs_times, id_offset = 0L) {
+  bw_kg <- pmin(pmax(rnorm(n, mean = 88, sd = 11), 73), 109)
+  dose_ng <- bw_kg * 2.5e6
+  ids <- id_offset + seq_len(n)
+
+  if (n_doses == 1L) {
+    doses <- tibble::tibble(
+      id = ids,
+      time = 0,
+      amt = dose_ng,
+      evid = 1L,
+      cmt = "depot",
+      dvid = NA_integer_,
+      treatment = treatment
+    )
+  } else {
+    doses <- dplyr::bind_rows(
+      tibble::tibble(
+        id = ids,
+        time = 0,
+        amt = dose_ng,
+        evid = 1L,
+        cmt = "depot",
+        dvid = NA_integer_,
+        treatment = treatment
+      ),
+      tibble::tibble(
+        id = ids,
+        time = 168,
+        amt = dose_ng,
+        evid = 1L,
+        cmt = "depot",
+        dvid = NA_integer_,
+        treatment = treatment
+      )
+    )
+  }
+
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      dvid = 1L,
+      treatment = treatment
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+t_single <- sort(unique(c(0, 1, 2, 4, 8, 12, seq(24, 1080, by = 12))))
+t_twice <- sort(unique(c(
+  0, 12, 24, 36, 48, 60, 72, 96, 120, 144, 168,
+  seq(180, 348, by = 12),
+  seq(360, 504, by = 12),
+  seq(540, 1656, by = 24)
+)))
+
+events <- dplyr::bind_rows(
+  make_cohort(100L, "Single 2.5 mg/kg SC", 1L, t_single, id_offset = 0L),
+  make_cohort(100L, "Twice 2.5 mg/kg SC (7d interval)", 2L, t_twice, id_offset = 100L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We run both the stochastic population simulation (`n = 100` per arm) and a
+deterministic typical-value simulation (`rxode2::zeroRe()`) for an 88 kg
+reference goat (`2.2e8 ng` per 2.5 mg/kg dose) to verify exact analytical
+identities (mass balance, `AUCinf`, and two-compartment terminal half-life).
+
+```{r simulate}
+mod <- readModelDb("Lin_2016_tulathromycin_goat")
+
+rxode2::rxSetSeed(2016)
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment"),
+  maxsteps = 1e6,
+  useLinCmt = FALSE
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim$Cc),
+  !anyNA(sim$Amilk),
+  all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE)),
+  all(sim$Amilk >= -1e-6 * max(sim$Amilk, na.rm = TRUE))
+)
+sim$Cc <- pmax(sim$Cc, 0)
+sim$Amilk <- pmax(sim$Amilk, 0)
+```
+
+```{r deterministic-check}
+# Deterministic verification for an 88 kg typical goat (2.5 mg/kg = 2.2e8 ng)
+mod_typ <- mod |> rxode2::zeroRe()
+dose_ref <- 88 * 2.5e6
+
+ev_typ <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = dose_ref, evid = 1L, cmt = "depot", dvid = NA_integer_),
+  tibble::tibble(
+    id = 1L,
+    time = c(0, 1, 2, 4, 8, 12, 24, 48, 72, 168, 240, 480, 720, 1080, 2000),
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    dvid = 1L
+  )
+)
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6,
+  useLinCmt = FALSE
+) |>
+  as.data.frame()
+
+# Exact theoretical mass balance and two-compartment terminal half-life
+cl_tv <- 21109.2
+cl_milk_tv <- 882.461
+vc_tv <- 326627
+vp_tv <- 676758
+q_tv <- 12550.5
+
+frac_milk_exact <- cl_milk_tv / (cl_tv + cl_milk_tv)
+amilk_inf_exact <- dose_ref * frac_milk_exact
+amilk_2000 <- sim_typ$Amilk[sim_typ$time == 2000]
+rel_err_amilk <- abs(amilk_2000 / amilk_inf_exact - 1)
+
+k10 <- (cl_tv + cl_milk_tv) / vc_tv
+k12 <- q_tv / vc_tv
+k21 <- q_tv / vp_tv
+beta_exact <- 0.5 * ((k10 + k12 + k21) - sqrt((k10 + k12 + k21)^2 - 4 * k10 * k21))
+thalf_beta_exact <- log(2) / beta_exact
+
+# Verify terminal slope from simulated typical profile between 480 h and 1080 h
+c480 <- sim_typ$Cc[sim_typ$time == 480]
+c1080 <- sim_typ$Cc[sim_typ$time == 1080]
+beta_sim <- -log(c1080 / c480) / (1080 - 480)
+rel_err_beta <- abs(beta_sim / beta_exact - 1)
+
+# Observed relative errors are ~1e-9 on Amilk(2000) and ~1e-7 on terminal slope
+stopifnot(rel_err_amilk < 1e-5, rel_err_beta < 1e-4)
+
+det_tbl <- tibble::tibble(
+  metric = c(
+    "Asymptotic milk excretion fraction CLmilk / (Cl + CLmilk)",
+    "Asymptotic cumulative milk amount (88 kg, single 2.5 mg/kg)",
+    "Two-compartment terminal rate constant beta",
+    "Two-compartment terminal half-life t1/2,beta",
+    "Theoretical plasma AUC0-inf (88 kg, single 2.5 mg/kg)"
+  ),
+  value = c(
+    sprintf("%.4f (%.2f%%)", frac_milk_exact, 100 * frac_milk_exact),
+    sprintf("%.3e ng (simulated at 2000 h: %.3e ng)", amilk_inf_exact, amilk_2000),
+    sprintf("%.5f 1/h (simulated 480-1080 h: %.5f 1/h)", beta_exact, beta_sim),
+    sprintf("%.2f h", thalf_beta_exact),
+    sprintf("%.1f h*ng/mL", dose_ref / (cl_tv + cl_milk_tv))
+  )
+)
+
+det_tbl |>
+  dplyr::rename("Deterministic check" = metric, "Model result" = value) |>
+  knitr::kable(caption = "Deterministic analytical verification of the packaged model.")
+```
+
+# Replicate published figures
+
+## Plasma depletion profiles (Figure 5a, 5b)
+
+Figure 5a and 5b of Lin et al. (2016) plot the simulated 50th and 95th
+percentiles of plasma tulathromycin concentrations after single and twice SC
+injections (7-day interval) against the assay LOD (1.2 ng/mL) and LOQ
+(4.0 ng/mL). We also overlay the published mean plasma concentrations from
+Table 2 on the twice-injection panel.
+
+```{r figure-5ab, fig.width = 8, fig.height = 4.2}
+# Table 2 observed mean plasma concentrations after second injection (ng/mL)
+obs_plasma_t2 <- tibble::tibble(
+  treatment = "Twice 2.5 mg/kg SC (7d interval)",
+  time = seq(180, 348, by = 12),
+  Cc_obs = c(
+    152.5, 105.8, 75.1, 61.9, 39.3, 46.2, 39.3, 29.1,
+    20.1, 22.5, 20.0, 12.6, 11.7, 28.5, 12.9
+  )
+)
+
+plasma_vpc <- sim |>
+  dplyr::filter(time >= 1) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(plasma_vpc, aes(x = time)) +
+  geom_line(aes(y = Q95, linetype = "95th percentile"), linewidth = 0.7) +
+  geom_line(aes(y = Q50, linetype = "50th percentile"), linewidth = 0.7) +
+  geom_point(
+    data = obs_plasma_t2,
+    aes(x = time, y = Cc_obs),
+    shape = 1,
+    size = 1.8,
+    color = "purple4"
+  ) +
+  geom_hline(yintercept = 4.0, color = "red3", linetype = "dotted") +
+  geom_hline(yintercept = 1.2, color = "red3", linetype = "solid") +
+  facet_wrap(~treatment, scales = "free_x") +
+  scale_y_log10(limits = c(1e-3, 2e3)) +
+  scale_linetype_manual(
+    name = NULL,
+    values = c("95th percentile" = "solid", "50th percentile" = "dashed")
+  ) +
+  labs(
+    x = "Time after first injection (h)",
+    y = "Plasma tulathromycin concentration (ng/mL)",
+    title = "Figure 5a-b replication: plasma tulathromycin depletion",
+    caption = paste(
+      "Replicates Figure 5a and 5b of Lin et al. (2016).",
+      "Red lines: LOQ (4.0 ng/mL, dotted) and LOD (1.2 ng/mL, solid).",
+      "Open circles: Table 2 observed mean plasma concentrations."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Cumulative milk excretion profiles (Figure 5c, 5d)
+
+Figure 5c and 5d of Lin et al. (2016) plot the simulated 50th and 95th
+percentiles of cumulative excreted CP-60,300 amount in milk (`Amilk`, ng) after
+single and twice SC injections.
+
+```{r figure-5cd, fig.width = 8, fig.height = 4.2}
+milk_amt_vpc <- sim |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q50 = quantile(Amilk, 0.50, na.rm = TRUE),
+    Q95 = quantile(Amilk, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(milk_amt_vpc, aes(x = time)) +
+  geom_line(aes(y = Q95, linetype = "95th percentile"), linewidth = 0.7) +
+  geom_line(aes(y = Q50, linetype = "50th percentile"), linewidth = 0.7) +
+  facet_wrap(~treatment, scales = "free") +
+  scale_linetype_manual(
+    name = NULL,
+    values = c("95th percentile" = "solid", "50th percentile" = "dashed")
+  ) +
+  labs(
+    x = "Time after first injection (h)",
+    y = "Cumulative CP-60,300 amount in milk (ng)",
+    title = "Figure 5c-d replication: cumulative CP-60,300 excretion in milk",
+    caption = "Replicates Figure 5c and 5d of Lin et al. (2016)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Note on Figure 5c-d amplitude: by exact mass balance of Equations 1-6, the
+asymptotic cumulative milk recovery is `Dose * CLmilk / (Cl + CLmilk)`. Using
+the published Table 3 population estimates (`Cl = 21109.2 mL/h`,
+`CLmilk = 882.461 mL/h`), this fraction is `4.01%`, yielding typical
+asymptotic amounts of `8.83e6 ng` (single 220 mg dose) and `1.77e7 ng` (two
+220 mg doses), whereas Figure 5c and 5d of Lin et al. (2016) plateau near
+`1.5e7 ng` and `3.1e7 ng` (~6.8% of dose, matching the observed milk recovery
+in the 16 lactating goats of Additional file 3). See *Assumptions and
+deviations* for discussion.
+
+## Derived milk concentrations (Figure 5e, 5f)
+
+Lin et al. (2016) derived simulated milk concentrations by dividing interval
+increments of cumulative excreted milk amount (`Delta Amilk`) by the milk
+volume produced during each milking interval (Methods, *Model simulations*).
+Using the cohort's reported mean milk yield of `10.8 lb/day` (approximately
+`4.90 L/day`, or `2450 mL` per 12 h milking interval, assuming milk density
+~1.0 kg/L), we compute interval-averaged milk concentrations and overlay the
+published mean milk concentrations from Table 2 on the twice-injection panel.
+
+```{r figure-5ef, fig.width = 8, fig.height = 4.2}
+# Table 2 observed mean milk CP-60,300 concentrations (ng/mL, twice SC)
+obs_milk_t2 <- tibble::tibble(
+  treatment = "Twice 2.5 mg/kg SC (7d interval)",
+  time = c(
+    seq(12, 504, by = 12),
+    540, 588, 636, 684, 732, 780, 828, 876, 948, 1020, 1092, 1164, 1284, 1380
+  ),
+  Cmilk_obs = c(
+    1791.4, 1167.0, 763.7, 364.8, 281.1, 140.3, 154.1, 107.1, 131.4, 90.6,
+    56.7, 59.2, 50.2, 41.0, 1392.8, 1096.9, 789.3, 424.9, 230.1, 164.0,
+    131.2, 105.3, 74.7, 78.3, 91.6, 88.9, 85.2, 68.4, 52.5, 64.3, 26.9,
+    47.7, 46.7, 45.9, 37.0, 32.8, 30.3, 24.0, 23.9, 22.1, 23.3, 25.4,
+    20.6, 12.0, 8.3, 8.0, 6.5, 6.0, 4.1, 1.9, 4.1, 2.0, 0.9, 1.5, 1.2, 0.5
+  )
+)
+
+# Mean milk flow rate: 10.8 lb/day * 0.453592 kg/lb * 1000 mL/kg / 24 h ~= 204.1 mL/h
+milk_flow_ml_h <- 10.8 * 453.592 / 24
+
+milk_conc_vpc <- sim |>
+  dplyr::filter(time %in% c(0, seq(12, 1656, by = 12))) |>
+  dplyr::arrange(treatment, id, time) |>
+  dplyr::group_by(treatment, id) |>
+  dplyr::mutate(
+    dt = time - dplyr::lag(time),
+    d_amilk = pmax(Amilk - dplyr::lag(Amilk), 0),
+    Cmilk_est = d_amilk / (dt * milk_flow_ml_h)
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::filter(!is.na(Cmilk_est)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q50 = quantile(Cmilk_est, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cmilk_est, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(milk_conc_vpc, aes(x = time)) +
+  geom_line(aes(y = Q95, linetype = "95th percentile"), linewidth = 0.7) +
+  geom_line(aes(y = Q50, linetype = "50th percentile"), linewidth = 0.7) +
+  geom_point(
+    data = obs_milk_t2,
+    aes(x = time, y = Cmilk_obs),
+    shape = 1,
+    size = 1.6,
+    color = "purple4"
+  ) +
+  geom_hline(yintercept = 5.0, color = "red3", linetype = "dotted") +
+  geom_hline(yintercept = 1.8, color = "red3", linetype = "solid") +
+  facet_wrap(~treatment, scales = "free_x") +
+  scale_y_log10(limits = c(1e-2, 5e3)) +
+  scale_linetype_manual(
+    name = NULL,
+    values = c("95th percentile" = "solid", "50th percentile" = "dashed")
+  ) +
+  labs(
+    x = "Time after first injection (h)",
+    y = "Milk CP-60,300 concentration (ng/mL)",
+    title = "Figure 5e-f replication: derived milk CP-60,300 depletion",
+    caption = paste(
+      "Replicates Figure 5e and 5f of Lin et al. (2016) using constant mean",
+      "milk production (10.8 lb/day).",
+      "Red lines: LOQ (5.0 ng/mL, dotted) and LOD (1.8 ng/mL, solid).",
+      "Open circles: Table 2 observed mean milk concentrations."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+Table 1 of Lin et al. (2016) reports noncompartmental pharmacokinetic
+parameters for plasma tulathromycin following the second SC injection of
+2.5 mg/kg (sampled every 12 h from 12 h to 180 h post-second dose, i.e.,
+180-348 h after the first injection). We evaluate PKNCA over the identical
+sampling schedule for the twice-injection virtual cohort (shifting time to
+hours post-second dose with the 168 h pre-second-dose trough at `time = 0`),
+and also summarize single-dose plasma NCA over 0-1080 h.
+
+```{r pknca}
+# Twice-injection arm, Injection 2 window (168-348 h -> 0-180 h post-dose 2)
+inj2_grid <- c(168, seq(180, 348, by = 12))
+sim_flagged <- sim |>
+  dplyr::mutate(
+    keep_nca = dplyr::case_when(
+      treatment == "Single 2.5 mg/kg SC" ~ TRUE,
+      treatment == "Twice 2.5 mg/kg SC (7d interval)" ~ time %in% inj2_grid,
+      TRUE ~ FALSE
+    ),
+    nca_time = ifelse(
+      treatment == "Twice 2.5 mg/kg SC (7d interval)",
+      time - 168,
+      time
+    )
+  )
+
+sim_nca <- sim_flagged |>
+  dplyr::filter(keep_nca, !is.na(Cc)) |>
+  dplyr::select(id, time = nca_time, Cc, treatment)
+
+# Defensive time = 0 guarantee per (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(treatment, id, time)
+
+dose_df <- dplyr::bind_rows(
+  events |>
+    dplyr::filter(treatment == "Single 2.5 mg/kg SC", evid == 1L) |>
+    dplyr::select(id, time, amt, treatment),
+  events |>
+    dplyr::filter(treatment == "Twice 2.5 mg/kg SC (7d interval)", evid == 1L, time == 168) |>
+    dplyr::mutate(time = 0) |>
+    dplyr::select(id, time, amt, treatment)
+)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "ng"
+)
+
+intervals <- tibble::tibble(
+  treatment = c("Single 2.5 mg/kg SC", "Twice 2.5 mg/kg SC (7d interval)"),
+  start = c(0, 0),
+  end = c(1080, 180),
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE,
+  lambda.z = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- suppressWarnings(PKNCA::pk.nca(nca_data))
+```
+
+## Comparison against published NCA
+
+```{r nca-compare}
+# Table 1 of Lin et al. (2016): Plasma (injection 2 only)
+published <- tibble::tribble(
+  ~treatment,                         ~cmax,   ~tmax,  ~auclast, ~aucinf.obs, ~half.life, ~lambda.z,
+  "Twice 2.5 mg/kg SC (7d interval)", 155.211, 16.828, 8050.601, 9120.588,    56.421,     0.013
+)
+
+nca_inj2_only <- nca_res
+nca_inj2_only$result <- nca_res$result |>
+  dplyr::filter(treatment == "Twice 2.5 mg/kg SC (7d interval)")
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_inj2_only,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL",
+    tmax = "h",
+    auclast = "h*ng/mL",
+    aucinf.obs = "h*ng/mL",
+    half.life = "h",
+    lambda.z = "1/h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published plasma NCA after the second 2.5 mg/kg SC injection (Lin et al. 2016, Table 1). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Key observations from the NCA comparison:
+
+- **Exposure (`Cmax`, `AUClast`, `AUC0-inf`)**: simulated medians match Table 1
+  within ~15% across all three exposure metrics (`Cmax` within ~5%, `AUC0-inf`
+  and `AUClast` within ~15%).
+- **`Tmax` (flagged >20%)**: Table 1 reports an arithmetic mean observed `Tmax`
+  of `16.83 h` (SD `8.88 h`) from 12-hourly sampling starting at `12 h`
+  post-second dose, whereas the simulated cohort median is `12 h` (the first
+  post-dose sample, since typical `Ka = 0.295 1/h` peaks well before `12 h`).
+- **Terminal half-life and `lambda_z` (flagged ~20-25%)**: the deterministic
+  two-compartment terminal half-life of the packaged model is `62.88 h`
+  (`beta = 0.0110 1/h`, `+11.4%` vs. Table 1's `56.42 h`). In the stochastic
+  cohort, the very large published absorption variability (`etalka ~ 6.255`)
+  produces flip-flop kinetics in a fraction of simulated subjects, pulling the
+  median apparent half-life slightly higher (~65-75 h) and `lambda_z` slightly
+  lower (~0.010 1/h).
+
+```{r nca-single-summary}
+single_summary <- as.data.frame(nca_res$result) |>
+  dplyr::filter(treatment == "Single 2.5 mg/kg SC", !is.na(PPORRES)) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(
+    median_val = median(PPORRES),
+    q05 = quantile(PPORRES, 0.05),
+    q95 = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(param_label = nlmixr2lib::ncaParamLabel(PPTESTCD)) |>
+  dplyr::select(param_label, median_val, q05, q95) |>
+  dplyr::rename(
+    "NCA parameter" = param_label,
+    "Simulated median" = median_val,
+    "5th percentile" = q05,
+    "95th percentile" = q95
+  )
+
+knitr::kable(
+  single_summary,
+  digits = 3,
+  caption = "Simulated plasma NCA summary after a single 2.5 mg/kg SC dose (0-1080 h)."
+)
+```
+
+# Assumptions and deviations
+
+- **IIV scale in Table 3**: Table 3 of Lin et al. (2016) reports a column
+  labeled `IIV` without specifying variance vs. SD vs. CV%. Following Phoenix
+  NLME's standard `Omega` output convention (diagonal log-normal variance
+  `omega^2`), encoding the reported values directly as variances (`etalvc ~
+  1.072`, `etalcl ~ 0.184`, `etalvp ~ 0.232`, `etalq ~ 0.710`, `etalcl_milk ~
+  0.121`, `etalka ~ 6.255`) reproduces Figure 5a-b plasma 50th and 95th
+  percentile trajectories and the ~43-day single-dose plasma withdrawal time
+  (LOD = 1.2 ng/mL), whereas interpreting them as SDs yields unphysical tails
+  and ODE instability on `etalka`. Additional file 2 (`nParm = 14` for 6
+  structural parameters, 6 IIVs, and 2 residual errors) confirms a diagonal
+  Omega matrix with no off-diagonal covariances and no covariate effects.
+- **Residual error units in Table 3**: Table 3 labels the two proportional
+  residual error rows `Residue error 1 (%) = 0.485` (plasma) and `Residue error
+  2 (%) = 0.0234` (milk cumulative amount). Following Phoenix NLME's
+  `CMultStdev` convention and consistent with the scatter in Figure 3a-b, these
+  are encoded as fractional proportional standard deviations (`0.485` = 48.5%,
+  `0.0234` = 2.34%).
+- **Discrepancy in simulated cumulative milk amounts vs. Figure 5c-d**: exact
+  integration of Equations 1-6 with Table 3's population estimates (`Cl =
+  21109.2 mL/h`, `CLmilk = 882.461 mL/h`) yields an asymptotic milk excretion
+  fraction of `4.01%` (`8.83e6 ng` typical for a 220 mg dose; `1.77e7 ng` for
+  two doses), whereas Figure 5c and 5d plateau near `1.5e7 ng` and `3.1e7 ng`
+  (~6.8% of dose, consistent with the observed milk recovery in the 16
+  lactating goats of Additional file 3). The pooled 26-goat dataset combined 16
+  lactating dairy does (72.5-109 kg, with milk data) and 10 smaller market-age
+  meat goats (19.9 kg, plasma only) without body-weight allometry. All model
+  parameters are transcribed verbatim from Table 3 without adjustment.
+- **Milk concentration calculation**: the structural model predicts cumulative
+  excreted CP-60,300 amount in milk (`Amilk`, ng), not milk concentration. To
+  illustrate Figure 5e-f, milk concentrations in this article are approximated
+  using a constant mean milk production rate of `10.8 lb/day` (`204.1 mL/h`)
+  from the study's Methods rather than individual time-varying milking volumes.
+- **Dosing unit**: doses are supplied in `ng` (`2.5 mg/kg = 2.5e6 ng/kg`) to
+  match the paper's compartment units (`ng`, `mL`, `ng/mL`, `mL/h`) and
+  Additional file 3 with no unit conversion factors inside `model()`.
+- **Errata check**: no published erratum or corrigendum was identified in the
+  PMC5116175 JATS XML metadata record as of 2026-12-25.

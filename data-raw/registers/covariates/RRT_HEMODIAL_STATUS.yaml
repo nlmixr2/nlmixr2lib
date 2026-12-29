@@ -1,0 +1,64 @@
+names:
+- RRT_HEMODIAL_STATUS
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject was undergoing intermittent hemodialysis during the modeled
+  period; 0 = no intermittent hemodialysis. Treatment-status flag rather than a measured
+  renal-function value; used as a multiplicative covariate on PK parameters that change
+  with chronic dialysis (typically CL and Vc -- intermittent hemodialysis decreases
+  vancomycin-class CL and reduces interstitial volume overload, lowering Vc). Per-subject
+  indicator in the source data; in Goti 2018 it is treated as time-fixed at the subject
+  level (the cohort either was or was not receiving intermittent hemodialysis during
+  the admission), and Goti 2018 explicitly notes that actual hemodialysis-session
+  timing was not used because of documentation limitations.
+reference_category: 0 (no intermittent hemodialysis).
+source_aliases:
+- alias: HEMODIAL
+  note: '`HEMODIAL` -- prior canonical name (pre-2026-06-19 RRT_<modality>_<kind>
+    standardization).'
+  from: bullet
+- alias: DIAL
+  note: '`DIAL` -- used in `Goti_2018_vancomycin.R` (binary indicator on CL and Vc
+    in a 2-compartment vancomycin popPK model). Goti 2018 Methods notes the indicator
+    was created for the routine-TDM cohort (n = 336 hemodialysis subjects of 1812
+    total) and that all hemodialysis procedures were intermittent and used high-flux
+    membranes.'
+  from: bullet
+- alias: DIT1
+  note: '`DIT1` -- used in `Knebel_2008_epoetinDelta.R` (the first of two dialysis-modality
+    switches in a three-level covariate; `DIT1 = 1` selects the hemodialysis stratum,
+    with predialysis rather than "no hemodialysis" as the reference -- see the Notes
+    below).'
+  from: bullet
+example_models:
+- Goti_2018_vancomycin.R
+- VanWart_2025_telavancin.R
+- Knebel_2008_epoetinDelta.R
+- Li_2019_avibactam.R
+- Mahar_2025_daprodustat.R
+notes: Specific to intermittent hemodialysis (IHD). Distinct from peritoneal dialysis
+  (PD) and from continuous renal replacement therapy (CRRT), each of which has different
+  drug-extraction kinetics and would warrant its own canonical (`RRT_PERIT_DIAL_STATUS`,
+  `RRT_CRRT_STATUS`) if a future paper retains them as covariates. **Three-level dialysis-modality
+  cohorts:** when a paper's cohort spans predialysis, hemodialysis, and peritoneal
+  dialysis and takes predialysis as the reference, encode the two non-reference strata
+  as `RRT_HEMODIAL_STATUS` and `PERIT_DIAL` together, with both indicators 0 for the
+  predialysis stratum (`Knebel_2008_epoetinDelta.R`). The 1-levels still mean exactly
+  what the two canonical definitions say; what shifts is the reference the estimated
+  effects are read against, which is a per-paper fact and must be documented in each
+  model's `covariateData[[...]]$reference_category` and `$notes` rather than inferred
+  from the register. This differs from the two-level chronic-dialysis case (`Takama_2007_darbepoetin.R`)
+  where the two indicators are perfectly anti-correlated and only one is needed. Goti
+  2018 treats `RRT_HEMODIAL_STATUS` as time-fixed per subject because session-level
+  dialysis timing was not reliably documented in the source EHR data; a future paper
+  that resolves drug clearance during versus between dialysis sessions would use a
+  time-varying form (`RRT_HEMODIAL_ACTIVE`) or a separate per-session covariate. When
+  pairing `RRT_HEMODIAL_STATUS` with `CRCL`, note that the Cockcroft-Gault CRCL of
+  an anuric hemodialysis patient is by convention very low or set per institution
+  to a small floor value (Goti 2018 truncated CRCL > 150 mL/min to 150 mL/min and
+  corrected SCr < 1 mg/dL in elderly subjects); residual renal function in hemodialysis
+  subjects is highly variable and the dialysis indicator captures the bulk PK shift
+  on top of the CRCL covariate.
+gloss: canonical for intermittent-hemodialysis treatment-status indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

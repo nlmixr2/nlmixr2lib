@@ -1,0 +1,14 @@
+names:
+- bwpctcfb
+role: Percent change from baseline in body weight, `100 * (weight - baseline weight)
+  / baseline weight`, signed so that a negative value is a loss. Used when a model
+  predicts the relative change itself, for example an Emax curve in exposure, rather
+  than the body weight in kg.
+example_models: Fadini_2026_semaglutide_weight.R
+notes: The `pct` token is explicit because the bare `<base>cfb` suffix does not settle
+  percent versus absolute in this register (`crcfb`, `hdlcfb`, `ldlcfb` are percent;
+  `dbpcfb`, `hrcfb` are absolute); `bwcfb` is left for an absolute change in kg. Distinct
+  from `bw` (the weight itself) and from `bwloss`, which holds the same quantity with
+  the opposite sign (positive = loss) as an ODE state of the Goryanin 2026 QSP model.
+gloss: canonical percent change from baseline in body weight output
+section: Body-weight PD output

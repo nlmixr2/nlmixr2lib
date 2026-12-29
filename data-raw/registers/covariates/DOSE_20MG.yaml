@@ -1,0 +1,25 @@
+names:
+- DOSE_20MG
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject or dose record is in the 20 mg dose-level cohort, 0 = any
+  other dose level. Route-neutral; per-record or per-subject depending on the source
+  design (per-record for Gu 2025, whose pooled analysis mixes a 20 mg single-dose
+  healthy-volunteer study with a 10 / 15 / 20 mg once-daily patient cohort).
+reference_category: 0 (any non-20 mg dose level in the source study; for Gu 2025 paired
+  with `DOSE_10MG = 0` to select the 15 mg reference dose level).
+example_models: Gu_2025_rivaroxaban.R
+notes: 'Sibling of `DOSE_10MG`, `DOSE_50MG`, `DOSE_70MG`, `DOSE_130MG`, `DOSE_260MG`
+  and `DOSE_400MG`; member of the `DOSE_<N>MG` family of dose-level indicators. Gu
+  2025 attributes the falling relative bioavailability with increasing dose to the
+  limited aqueous solubility of rivaroxaban, a BCS class II compound, and reports
+  15 mg relative F as 1.86-fold that of 20 mg -- consistent with the 1.43-fold value
+  reported for the same contrast by Zhao 2022 in Chinese NVAF patients (Gu 2025 Discussion).
+  Distinct from the continuous per-administration rivaroxaban dose canonicals `DOSE_RIV_MGKG`
+  (mg/kg, used by the Willmann 2021 pediatric model''s exponential-decay bioavailability
+  function): use the dose-level indicators when the source estimates one relative-F
+  value per fixed dose level, and the continuous column when the source fits a smooth
+  function of dose.'
+gloss: canonical for 20 mg dose-level indicator
+section: Formulation / assay / study

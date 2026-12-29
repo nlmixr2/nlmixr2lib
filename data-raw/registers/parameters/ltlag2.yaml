@@ -1,0 +1,10 @@
+names:
+- ltlag2
+type: paper-named-param
+role: Log-transformed absorption lag time of a second absorption arm.
+example_models:
+- AnlikerOrt_2023_ACT10146470.R
+- Chen_2024_febuxostat.R
+- Hanke_2020_cimetidine.R
+gloss: canonical log-transformed absorption lag time of a second absorption arm
+section: Paper-named mechanistic parameters

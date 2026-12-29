@@ -96,7 +96,7 @@ Chung_2026_vancomycin <- function() {
     # Sigmoidal Emax (Hill) maturation of CL on postmenstrual age, in weeks.
     # TM50 = 47.7 weeks is the Rhodin 2009 renal-maturation half-time, but the
     # Hill coefficient of 0.739 is far shallower than Rhodin's 3.4.
-    pma50_cl <- 47.7;  label("Postmenstrual age at 50% of mature CL (week)")                   # Chung 2026 Equation (1): 47.7 in the PMA^0.739 / (PMA^0.739 + 47.7^0.739) term
+    tmat50_cl <- 47.7;  label("Postmenstrual age at 50% of mature CL (week)")                   # Chung 2026 Equation (1): 47.7 in the PMA^0.739 / (PMA^0.739 + 47.7^0.739) term
     hill_cl  <- 0.739; label("Hill coefficient of the PMA maturation function on CL (unitless)")      # Chung 2026 Equation (1): exponent 0.739 on both PMA and 47.7
 
     # Renal-function effect on CL. Negative, so a higher serum creatinine
@@ -129,7 +129,7 @@ Chung_2026_vancomycin <- function() {
     # Sigmoidal Emax maturation of clearance on postmenstrual age
     # (Chung 2026 Equation 1, middle term):
     #   F_PMA = PMA^Hill / (PMA^Hill + TM50^Hill)
-    fmat_cl <- pma_wk^hill_cl / (pma50_cl^hill_cl + pma_wk^hill_cl)
+    fmat_cl <- pma_wk^hill_cl / (tmat50_cl^hill_cl + pma_wk^hill_cl)
 
     # Power effect of serum creatinine on clearance (Chung 2026 Equation 1,
     # right-hand term), with the published reference of 34 umol/L.

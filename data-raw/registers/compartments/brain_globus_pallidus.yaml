@@ -1,0 +1,27 @@
+names:
+- brain_globus_pallidus
+role: Globus pallidus, the basal-ganglia nucleus in which manganese and other divalent
+  metals accumulate preferentially and which is the target region for metal-induced
+  parkinsonian neurotoxicity. Holds the FREE (unbound) metal amount; the saturably
+  bound pool alongside it is `bound_brain_globus_pallidus`.
+source_aliases:
+- alias: STM
+  note: '`STM` / `ABRST` / `KINSTC` / `BMAXSTC` -- Campbell 2023 supplement code,
+    which retains the `ST`/striatum variable names inherited from the Yoon 2019 adult-rat
+    model it was recast from. The supplement itself annotates the volume assignment
+    `VSTM = VSTMC * VBRN` with "striatum (globus pallidus for monkey and human)".'
+  from: bullet
+example_models:
+- Campbell_2023_manganese_monkey_pbpk.R
+- Campbell_2023_manganese_human_pbpk.R
+notes: Deliberately NOT `brain_striatum`, despite the source code's variable names.
+  The compartment's volume fraction (0.0022 of brain in monkey, 0.0024 in human) is
+  the "Globus Pallidus" row of Campbell 2023 Table 1, and supplementary Table S1 reports
+  caudate (0.011), putamen (0.010) and globus pallidus (0.0022) as separate structures
+  -- so the state is anatomically the globus pallidus and not the striatum, whose
+  canonical `brain_striatum` remains scoped to caudate+putamen. Campbell 2023's headline
+  sensitivity analysis (Table 3) is explicitly "peak Mn concentrations in the globus
+  pallidus", so mapping it onto `brain_striatum` would mislabel the paper's primary
+  endpoint.
+gloss: canonical globus pallidus compartment
+section: Brain-region namespace

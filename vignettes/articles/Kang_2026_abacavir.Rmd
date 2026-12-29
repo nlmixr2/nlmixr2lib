@@ -1,0 +1,440 @@
+---
+title: "Abacavir (Kang 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Abacavir (Kang 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kang_2026_abacavir"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kang_2026_abacavir"))$description`
+* Article: <https://doi.org/10.1128/aac.00702-26> (open access; PMC13826003)
+
+Kang 2026 re-estimated the earlier pooled pediatric abacavir model (packaged
+here as `Chandasana_2024b_abacavir`) after adding IMPAACT 2019 (children 1-12
+years on the dolutegravir/abacavir/lamivudine fixed-dose combination) and
+PETITE (HIV-exposed term neonates on abacavir-lamivudine dispersible tablets).
+To reach the neonatal range the authors added a sigmoid postmenstrual-age (PMA)
+maturation function on CL/F, an exponential rise-to-maximum of the absorption
+rate constant with postnatal age, and estimated (rather than fixed) allometric
+weight exponents.
+
+# Population
+
+The analysis pooled 248 participants and 2,929 plasma abacavir concentrations
+from seven studies or sub-studies (Kang 2026 Table 2): ARROW PK Substudy Parts
+1 and 2 (69), PENTA-13 (14), PENTA-15 (18), CNAA1001 (22), ACTG330/CNAA1013
+(46), IMPAACT 2019 (55) and PETITE (24). Age ranged from 0.0137 years (5 days)
+to 13.3 years (median 4.00 years) and body weight from 2.27 to 60.5 kg (median
+15.0 kg); 50.8% were female (Table 3). The 24 neonates (<1 month) all came
+from PETITE (median weight 3.13 kg, median age 0.0246 years, about 9 days),
+who received 30 mg abacavir as a quarter dispersible tablet. Abacavir was given
+as oral solution (50.8% of participants), tablet (21.8%) or dispersible tablet
+(27.4%).
+
+The same information is available programmatically via
+`readModelDb("Kang_2026_abacavir")()$population`.
+
+# Source trace
+
+Every value below is from Kang 2026 Table 4 and its footnote, which also prints
+the final-model equations.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F at 15.7 kg, mature) | log(15.6) L/h | Table 4 'CL/F' |
+| `lvc` (Vc/F at 15.7 kg) | log(11.6) L | Table 4 'Vc/F' |
+| `lq` (Q/F at 15.7 kg) | log(1.77) L/h | Table 4 'Q/F' |
+| `lvp` (Vp/F at 15.7 kg) | log(13.1) L | Table 4 'Vp/F' |
+| `lka_pna0` (KAbase) | log(0.211) 1/h | Table 4 'KAbase' |
+| `lka_matspan` (KAmax) | log(0.702) 1/h | Table 4 'KAmax' |
+| `lka_pna_kdes` (KAtau) | log(0.104) 1/week | Table 4 'KAtau' |
+| `e_wt_cl` (CL/F and Q/F) | 0.859 | Table 4 'CL/F and Q/F ~ WT' |
+| `e_wt_vc` (Vc/F and Vp/F) | 1.29 | Table 4 'Vc/F and Vp/F ~ WT' |
+| `tmat50` (TM50) | 56.5 weeks, fixed | Table 4 'TM50', footnote b |
+| `hill_mat` (Hill) | 4.44, fixed | Table 4 'Hill', footnote b |
+| `e_arrow_tab_fdepot` | log(1.43) | Table 4 'F1 ~ FCT/DT ARROW PK Substudy Part 2' |
+| `e_arrow_sol_fdepot` | log(1.52) | Table 4 'F1 ~ Solution ARROW PK Substudy Part 2' |
+| `etalcl`, `etalvc`, `etalq`, `etalvp` | 0.0923, 0.142, 0.174, 0.445 (variances) | Table 4 'Inter-individual variability' |
+| `etaiov_lcl_1` to `etaiov_lcl_3` | 0.0953 each (variance, shared) | Table 4 'IOV (OCC1/2/3) on CL/F' |
+| `propSd` | sqrt(0.146) = 0.382 | Table 4 'Proportional error' (variance) |
+| Reference weight | 15.7 kg | Table 4 footnote 'WTref' |
+| FMAT = PMA^Hill / (PMA^Hill + TM50^Hill) | n/a | 'Model development and covariate evaluation'; Table 4 footnote |
+| KA = KAbase + KAmax (1 - exp(-KAtau AGEWEEK)) | n/a | 'Model development and covariate evaluation'; Table 4 footnote |
+| CL/F = TVCL (WT/WTref)^0.859 FMAT exp(eta_CL + eta_OCC) | n/a | Table 4 footnote |
+| Two-compartment, first-order absorption and elimination | n/a | 'Final population pharmacokinetic model' |
+| Proportional residual error | n/a | 'Final population pharmacokinetic model' |
+
+# Maturation of clearance and absorption
+
+The two age functions are what distinguish this model from its predecessor.
+The check below recomputes them from the Table 4 values independently of the
+model file and compares them with the model's own `fmat` and `ka` output.
+
+```{r age-functions}
+mod <- readModelDb("Kang_2026_abacavir")
+mod_typ <- rxode2::zeroRe(rxode2::rxode2(mod))
+
+# Postnatal ages from 0 to 3 years; PMA = postnatal age + 40 weeks.
+pna_weeks <- c(0, 1, 2, 4, 8, 13, 26, 52, 104, 156)
+age_grid <- data.frame(
+  id = seq_along(pna_weeks), time = 0, evid = 0, cmt = "central",
+  WT = 15.7, PNA = pna_weeks * 7 / 30.4375, PAGE = 40 + pna_weeks,
+  STUDY_ARROW_PART2 = 0, FORM_SOLUTION = 0, OCC = 1
+)
+age_sim <- as.data.frame(rxode2::rxSolve(mod_typ, age_grid, returnType = "data.frame"))
+
+age_check <- data.frame(
+  pna_weeks = pna_weeks,
+  fmat_model = age_sim$fmat,
+  fmat_hand = (40 + pna_weeks)^4.44 / ((40 + pna_weeks)^4.44 + 56.5^4.44),
+  ka_model = age_sim$ka,
+  ka_hand = 0.211 + 0.702 * (1 - exp(-0.104 * pna_weeks))
+)
+knitr::kable(age_check, digits = 4)
+
+# Same parameters on both sides, so the difference is numerical only.
+stopifnot(
+  max(abs(age_check$fmat_model - age_check$fmat_hand)) < 1e-8,
+  max(abs(age_check$ka_model - age_check$ka_hand)) < 1e-8
+)
+```
+
+At term birth CL/F is about 18% of its mature value for the same weight; it
+reaches 90% at about one year of postnatal age. The absorption rate constant
+rises from 0.211 1/h at birth to its asymptote of 0.913 1/h with a half-time of
+log(2)/0.104 = 6.7 weeks.
+
+```{r age-plot, fig.width = 7, fig.height = 3}
+age_check |>
+  select(pna_weeks, `FMAT (fraction)` = fmat_model, `KA (1/h)` = ka_model) |>
+  pivot_longer(-pna_weeks) |>
+  ggplot(aes(pna_weeks, value)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Postnatal age (weeks)", y = NULL) +
+  theme_bw()
+```
+
+# Neonatal profile against Figure 4
+
+Figure 4 of Kang 2026 is a prediction-corrected VPC stratified by age group.
+In the neonatal panel every participant received the same 30 mg dose, so the
+simulated median approximates the typical-value profile of a PETITE neonate.
+The maintainers digitised the simulated median (blue line) and the simulated
+5th and 95th percentiles (red lines) of that panel from the published figure
+image.
+
+```{r fig4-digitised}
+fig4_median <- data.frame(
+  time = c(1.38, 2.42, 4.12, 6.00, 8.01, 11.85, 15.38, 19.33, 23.40),
+  Cc_fig = c(3.69, 3.78, 3.34, 2.41, 1.70, 0.88, 0.51, 0.29, 0.16)
+)
+fig4_band <- data.frame(
+  time = c(2, 4, 8, 16, 23.5),
+  p05_fig = c(1.98, 1.45, 0.568, 0.104, 0.0149),
+  p95_fig = c(8.29, 7.41, 4.62, 1.77, 0.959)
+)
+```
+
+PETITE sampled each neonate on two occasions, the first within 14 days of
+life and the second 10-14 days later, and the neonatal panel pools both. The
+typical neonates below have the PETITE median weight (3.13 kg, held constant)
+and the median baseline age of 9 days (occasion 1) or that age plus 14 days
+(occasion 2); PMA is 40 weeks plus postnatal age.
+
+```{r fig4-typical}
+neo_occ <- data.frame(
+  id = 1:2, occasion = c("Occasion 1, 9 days", "Occasion 2, 23 days"),
+  pna_days = c(9, 23)
+) |>
+  mutate(WT = 3.13, PNA = pna_days / 30.4375, PAGE = 40 + pna_days / 7,
+         STUDY_ARROW_PART2 = 0, FORM_SOLUTION = 0, OCC = 1)
+neo_times <- sort(unique(c(seq(0, 24, by = 0.25), fig4_median$time)))
+neo_ev <- bind_rows(
+  data.frame(time = 0, evid = 1, amt = 30, cmt = "depot"),
+  data.frame(time = neo_times, evid = 0, amt = 0, cmt = "central")
+) |>
+  cross_join(neo_occ) |>
+  arrange(id, time, desc(evid))
+neo_typ <- as.data.frame(rxode2::rxSolve(mod_typ, neo_ev, returnType = "data.frame",
+                                         keep = "occasion"))
+
+median_check <- fig4_median |>
+  left_join(
+    neo_typ |>
+      select(time, occasion, Cc) |>
+      pivot_wider(names_from = occasion, values_from = Cc),
+    by = "time"
+  ) |>
+  mutate(
+    pooled = sqrt(`Occasion 1, 9 days` * `Occasion 2, 23 days`),
+    ratio = pooled / Cc_fig
+  )
+knitr::kable(
+  median_check |>
+    rename("Time (h)" = time, "Figure 4 median (ug/mL)" = Cc_fig,
+           "Geometric mean of occasions" = pooled, "Pooled / figure" = ratio),
+  digits = 3
+)
+
+# Deterministic solves against digitised points: the tolerance covers the
+# digitisation error and the spread of PETITE ages and weights in the bin.
+stopifnot(
+  abs(log(median(median_check$ratio))) < log(1.15),
+  all(abs(log(median_check$ratio)) < log(1.3)),
+  # The published median lies between the two occasions from 6 h on; the two
+  # occasion curves cross near 4 h, so bracketing is uninformative earlier.
+  all(with(filter(median_check, time >= 6),
+           Cc_fig < `Occasion 1, 9 days` & Cc_fig > `Occasion 2, 23 days`))
+)
+```
+
+The occasion-1 neonate lies about 15% above the published median and the
+occasion-2 neonate below it from 6 h on; their geometric mean is within 2% of
+the published median at the median digitised time and within about 20% at
+every digitised time, overshooting slightly near the peak and undershooting
+slightly at 24 h. The terminal slope (about 0.15 1/h), which
+the maturation of CL/F sets, matches the figure.
+
+## Scale of the variance terms
+
+Table 4 prints the random-effect and residual magnitudes without saying whether
+they are variances or standard deviations. Reading them as NONMEM variances
+gives CVs (CL/F 31%, IOV 32%, residual 38%) that agree with the predecessor
+model, as the Discussion says they should; reading them as SDs would cut the
+residual error from 37.5% to 14.6%. The simulation of 200 occasion-1 neonates below settles the question
+against the neonatal 5th-95th percentile band of Figure 4.
+
+```{r fig4-band, fig.width = 6, fig.height = 4}
+n_neo <- 200
+band_ev <- bind_rows(
+  data.frame(time = 0, evid = 1, amt = 30, cmt = "depot"),
+  data.frame(time = fig4_band$time, evid = 0, amt = 0, cmt = "central")
+) |>
+  cross_join(data.frame(id = seq_len(n_neo))) |>
+  cross_join(select(filter(neo_occ, id == 1), -id, -occasion, -pna_days)) |>
+  arrange(id, time, desc(evid))
+
+mod_ui <- rxode2::rxode2(mod)
+mod_sd <- mod_ui |>
+  rxode2::ini(
+    etalcl ~ 0.00852, etalvc ~ 0.0202, etalq ~ 0.0303, etalvp ~ 0.198,
+    etaiov_lcl_1 ~ 0.00908, propSd = 0.146
+  )
+
+band_quantiles <- function(model, reading) {
+  rxode2::rxSetSeed(20261224)
+  s <- as.data.frame(rxode2::rxSolve(model, band_ev, returnType = "data.frame"))
+  s |>
+    group_by(time) |>
+    summarise(p05 = quantile(sim, 0.05), p95 = quantile(sim, 0.95), .groups = "drop") |>
+    mutate(reading = reading)
+}
+bands <- bind_rows(
+  band_quantiles(mod_ui, "Variance (packaged)"),
+  band_quantiles(mod_sd, "SD (rejected)")
+) |>
+  left_join(fig4_band, by = "time") |>
+  mutate(width_ratio = (p95 / p05) / (p95_fig / p05_fig))
+
+knitr::kable(
+  bands |>
+    select(reading, time, p05, p05_fig, p95, p95_fig, width_ratio) |>
+    rename("Reading" = reading, "Time (h)" = time,
+           "Simulated 5th" = p05, "Figure 4 5th" = p05_fig,
+           "Simulated 95th" = p95, "Figure 4 95th" = p95_fig,
+           "95/5 width ratio, simulated / figure" = width_ratio),
+  digits = 3
+)
+
+width_var <- bands$width_ratio[bands$reading == "Variance (packaged)"]
+width_sd <- bands$width_ratio[bands$reading == "SD (rejected)"]
+stopifnot(
+  # Envelope of the packaged model matches the figure; robust to which
+  # subjects land in the tails.
+  abs(log(median(width_var))) < log(1.5),
+  # The SD reading is at least twice too narrow.
+  median(width_sd) < 0.5
+)
+
+ggplot() +
+  geom_line(data = neo_typ, aes(time, Cc, linetype = occasion), colour = "blue") +
+  geom_point(data = fig4_median, aes(time, Cc_fig), colour = "blue", shape = 1) +
+  geom_line(data = filter(bands, reading == "Variance (packaged)"),
+            aes(time, p05), colour = "red") +
+  geom_line(data = filter(bands, reading == "Variance (packaged)"),
+            aes(time, p95), colour = "red") +
+  geom_point(data = fig4_band, aes(time, p05_fig), colour = "red", shape = 1) +
+  geom_point(data = fig4_band, aes(time, p95_fig), colour = "red", shape = 1) +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "Abacavir Cc (ug/mL)",
+       caption = paste("Replicates the neonatal panel of Figure 4 of Kang 2026.",
+                       "Lines: packaged model; open circles: digitised figure.")) +
+  theme_bw()
+```
+
+# Steady-state exposure by age and weight
+
+The paper reports no NCA table. The check below simulates steady-state
+once-daily dosing in typical children at the IMPAACT 2019 weight-band doses
+(Kang 2026 Table 1) and in a typical PETITE neonate, computes AUC0-24 and Cmax
+with PKNCA, and compares AUC0-24 with the closed form F x Dose / CL/F, with
+CL/F recomputed by hand from Table 4.
+
+```{r ss-cohort}
+typical <- tibble::tribble(
+  ~group,                   ~age_y,    ~WT,  ~dose,
+  "Neonate, 9 days",        9 / 365.25, 3.13,  30,
+  "6 to <10 kg, 1 year",    1,           9,    180,
+  "10 to <14 kg, 2.5 years", 2.5,       12,    240,
+  "14 to <20 kg, 5 years",  5,          17,    300,
+  "20 to <25 kg, 7 years",  7,          22,    360,
+  ">=25 kg, 10 years",      10,         30,    600
+) |>
+  mutate(
+    id = row_number(),
+    PNA = age_y * 12,
+    PAGE = 40 + age_y * 365.25 / 7,
+    STUDY_ARROW_PART2 = 0, FORM_SOLUTION = 0, OCC = 1
+  )
+
+ss_obs_times <- c(seq(0, 144, by = 24), 144 + seq(0.125, 24, by = 0.125))
+ss_ev <- bind_rows(
+  typical |> cross_join(data.frame(time = seq(0, 144, by = 24))) |>
+    mutate(evid = 1, amt = dose, cmt = "depot"),
+  typical |> cross_join(data.frame(time = unique(ss_obs_times))) |>
+    mutate(evid = 0, amt = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+ss_sim <- as.data.frame(rxode2::rxSolve(mod_typ, ss_ev, returnType = "data.frame",
+                                        keep = "group"))
+
+conc <- ss_sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, group)
+dose <- ss_ev |>
+  filter(evid == 1) |>
+  select(id, time, amt, group)
+
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | group + id)
+o_dose <- PKNCA::PKNCAdose(dose, amt ~ time | group + id)
+intervals <- data.frame(start = 144, end = 168, auclast = TRUE, cmax = TRUE, tmax = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+nca_wide <- as.data.frame(nca$result) |>
+  select(group, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+ss_check <- typical |>
+  mutate(
+    fmat = PAGE^4.44 / (PAGE^4.44 + 56.5^4.44),
+    cl_hand = 15.6 * (WT / 15.7)^0.859 * fmat,
+    auc_hand = dose / cl_hand
+  ) |>
+  left_join(nca_wide, by = "group") |>
+  mutate(pct_diff = 100 * (auclast - auc_hand) / auc_hand,
+         auc_per_mg = auclast / dose)
+
+knitr::kable(
+  ss_check |>
+    select(group, dose, cl_hand, auc_hand, auclast, pct_diff, cmax, tmax, auc_per_mg) |>
+    rename("Typical subject" = group, "Dose (mg QD)" = dose,
+           "CL/F by hand (L/h)" = cl_hand,
+           "AUC0-24 closed form (ug*h/mL)" = auc_hand,
+           "AUC0-24 PKNCA (ug*h/mL)" = auclast, "Difference (%)" = pct_diff,
+           "Cmax (ug/mL)" = cmax, "Tmax (h)" = tmax,
+           "AUC0-24 per mg" = auc_per_mg),
+  digits = 3
+)
+
+# The two sides share the drawn parameters; only trapezoidal error remains.
+stopifnot(all(abs(ss_check$pct_diff) < 2))
+```
+
+The typical neonate's AUC0-24 per mg of dose is more than ten times that of
+the older children, reflecting both its small size and its immature clearance;
+the paper reports the same pattern in its dose-normalised concentrations
+(Figures 1 and 2) and attributes it to immature clearance.
+
+## Agreement with the predecessor model in older children
+
+Kang 2026 states that re-estimation left the exposure predictions for the
+previously characterised age and weight range essentially unchanged. The
+comparison below solves the predecessor model (`Chandasana_2024b_abacavir`)
+for the same typical children.
+
+```{r predecessor}
+prev_typ <- rxode2::zeroRe(rxode2::rxode2(readModelDb("Chandasana_2024b_abacavir")))
+prev_sim <- as.data.frame(rxode2::rxSolve(prev_typ, filter(ss_ev, id > 1),
+                                          returnType = "data.frame", keep = "group"))
+prev_auc <- prev_sim |>
+  filter(time >= 144) |>
+  group_by(group) |>
+  summarise(auc_prev = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2), .groups = "drop")
+
+cmp <- ss_check |>
+  filter(id > 1) |>
+  select(group, age_y, auclast) |>
+  left_join(prev_auc, by = "group") |>
+  mutate(pct_vs_prev = 100 * (auclast - auc_prev) / auc_prev)
+knitr::kable(
+  cmp |>
+    rename("Typical subject" = group, "Age (years)" = age_y,
+           "AUC0-24 Kang 2026" = auclast, "AUC0-24 predecessor" = auc_prev,
+           "Difference (%)" = pct_vs_prev),
+  digits = 2
+)
+
+# Children aged 2 years and over, where maturation is complete.
+stopifnot(all(abs(cmp$pct_vs_prev[cmp$age_y >= 2]) < 20))
+```
+
+In children aged 2 years and over the two models agree to within about 10%.
+The 1-year-old differs by about 20%, because the new maturation function still
+holds CL/F at about 90% of its mature value at that age and the re-estimated
+weight exponent is steeper.
+
+# Assumptions and deviations
+
+* **Variance scale of Table 4.** Table 4 does not say whether the IIV, IOV and
+  residual entries are variances or SDs. They are encoded as NONMEM variances
+  (residual SD = sqrt(0.146) = 0.382). Two independent lines of evidence
+  support this: the resulting CVs agree with the predecessor model, which the
+  Discussion says changed little on re-estimation, and the simulated neonatal
+  5th-95th percentile band reproduces Figure 4, whereas the SD reading gives a
+  band less than half as wide (section "Scale of the variance terms").
+* **Postmenstrual age of older children.** The paper defines FMAT on PMA in
+  weeks but does not state how PMA was assigned to children whose gestational
+  age was not recorded. This vignette uses postnatal age + 40 weeks (the
+  PETITE neonates were all term, >= 37 weeks). FMAT exceeds 0.99 by about
+  2.5 years of postnatal age, so the choice matters only for neonates and
+  young infants.
+* **Age units.** The model takes postnatal age in the canonical months (`PNA`)
+  and converts it to the paper's weeks inside `model()` (1 month = 30.4375
+  days); postmenstrual age (`PAGE`) is declared in weeks, as in the paper.
+* **Inter-occasion variability.** Table 4 defines three occasions sharing one
+  IOV variance (OCC1 intensive PK, OCC2 sparse Week 4, OCC3 sparse Week 12).
+  Records with `OCC` outside 1-3 carry no IOV; the paper does not say how
+  later sparse samples were assigned.
+* **Relative bioavailability.** As in the predecessor model, the ARROW PK
+  Substudy Part 2 terms apply only when `STUDY_ARROW_PART2 = 1`; all other
+  studies, including IMPAACT 2019 and PETITE, have F1 = 1.
+* **Figure 4 values** were digitised by the maintainers from the published
+  figure image; they are used only for the comparisons above, never to set a
+  parameter.
+* **Errata.** A EuropePMC search on 2026-12-24 found no correction for this
+  article.

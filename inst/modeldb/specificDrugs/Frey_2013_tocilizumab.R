@@ -128,7 +128,7 @@ Frey_2013_tocilizumab <- function() {
     lkout  <- log(0.038); label("First-order DAS28 'loss' rate kout (1/day)")                   # Frey 2013 Table 1, kout
     lhill <- log(0.64);  label("Sigmoidicity (Hill) coefficient (unitless)")                   # Frey 2013 Table 1, GAMMA
     lrbase  <- log(6.8);   label("Typical baseline DAS28 score; 0-10 (unitless)")                 # Frey 2013 Table 1, Baseline DAS28
-    lDMARD <- log(0.30);  label("DMARD background effect, in tocilizumab concentration units (ug/mL)") # Frey 2013 Table 1, DMARD effect
+    ldmard <- log(0.30);  label("DMARD background effect, in tocilizumab concentration units (ug/mL)") # Frey 2013 Table 1, DMARD effect
 
     # ------------------------------------------------------------------
     # Covariate effects on PD parameters (Frey 2013 Table 2 formulas).
@@ -159,7 +159,7 @@ Frey_2013_tocilizumab <- function() {
                             0.05626, 0.01203)   # Frey 2013 Table 1: ec50 IIV 170% CV, emax IIV 11% CV, ec50-emax correlation 0.44
     etalkout  ~ 0.3075     # Frey 2013 Table 1: kout IIV 60% CV
     etalrbase  ~ log(1 + 0.094^2)  # Frey 2013 Table 1: Baseline IIV 9.4% CV
-    etalDMARD ~ 1.553      # Frey 2013 Table 1: DMARD effect IIV 193% CV
+    etaldmard ~ 1.553      # Frey 2013 Table 1: DMARD effect IIV 193% CV
 
     # ------------------------------------------------------------------
     # Residual error -- Frey 2013 Table 1 ("Error model" section).
@@ -200,7 +200,7 @@ Frey_2013_tocilizumab <- function() {
              lil6_ratio^e_lil6_base *
              pain_floored^e_pain_base *
              (BLPHYVAS / 65)^e_blphyvas_base
-    DMARD <- exp(lDMARD + etalDMARD) * lil6_ratio^e_lil6_dmard
+    DMARD <- exp(ldmard + etaldmard) * lil6_ratio^e_lil6_dmard
     kin   <- kout * rbase
 
     # ------------------------------------------------------------------

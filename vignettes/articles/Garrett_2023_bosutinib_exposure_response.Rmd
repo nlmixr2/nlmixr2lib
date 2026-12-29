@@ -1,0 +1,651 @@
+---
+title: "Bosutinib population PK and exposure-response (Garrett 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bosutinib population PK and exposure-response (Garrett 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Garrett M, Knight B, Cortes JE, Deininger MW. Population modeling
+  of bosutinib exposure-response in patients with newly diagnosed chronic phase
+  chronic myeloid leukemia. Cancer Med. 2023;12(17):17981-17991.
+* Article: <https://doi.org/10.1002/cam4.6439> (open access; supplementary
+  Tables S1-S8 and Figures S1-S4 in Data S1)
+* Companion source for the PK model: Wu J-H et al. Clin Pharmacokinet.
+  2026;65(9):1389-1403, <https://doi.org/10.1007/s40262-026-01672-y>,
+  Supplementary Table 2, which tabulates this adult model in full (also packaged
+  as `Wu_2026_bosutinib`, the pediatric model built from it).
+
+Garrett 2023 combines a population PK model of bosutinib, used to derive
+individual exposure metrics, with eight landmark exposure-response regressions
+fitted to the bosutinib arms of three trials in newly diagnosed chronic phase
+chronic myeloid leukaemia (CML). The package carries nine models, one per
+published model:
+
+```{r models}
+mods <- c(
+  "Garrett_2023_bosutinib",
+  "Garrett_2023_bosutinib_mmr",
+  "Garrett_2023_bosutinib_ccyr",
+  "Garrett_2023_bosutinib_diarrhea",
+  "Garrett_2023_bosutinib_nausea",
+  "Garrett_2023_bosutinib_vomiting",
+  "Garrett_2023_bosutinib_rash",
+  "Garrett_2023_bosutinib_ast_increase",
+  "Garrett_2023_bosutinib_thrombocytopenia_grade3"
+)
+modeldb |>
+  dplyr::filter(name %in% mods) |>
+  dplyr::select(name, DV) |>
+  knitr::kable()
+```
+
+The exposure-response models have no PK layer of their own: their exposure
+metrics (`CTROUGH`, `CAV`) are covariate columns that a user supplies, for
+example from a simulation of `Garrett_2023_bosutinib` as shown below.
+
+# Population
+
+The PK model pooled ten clinical studies: healthy adults (B1871021, B1871035
+and B1871044, the last with intravenous and oral doses), hepatic impairment
+(B1871003) and renal impairment (B1871020) with matched healthy adults, a
+phase 1 study in advanced solid tumours, a phase 1/2 study in Ph-positive
+leukaemias, and the three CML studies. The size of the PK dataset is not
+printed.
+
+The exposure-response analyses used the bosutinib arms of BELA (500 mg once
+daily starting dose, N = 247), BFORE (400 mg, N = 266) and B1871048 (400 mg,
+Japanese patients only, N = 60): 573 patients for major molecular response
+(MMR), the 554 Ph-positive patients for complete cytogenetic response (CCyR)
+and 574 patients for the safety endpoints (Garrett 2023 Table 1, Table S5).
+Across the three studies age was 18-91 years (medians 48-55), body weight
+33.2-136 kg (medians 59.8-75.6), 40.6% were female and 27.4% Asian.
+
+```{r population}
+str(readModelDb("Garrett_2023_bosutinib")()$population)
+```
+
+# Source trace
+
+| Model / parameter | Value | Source location |
+|---|---|---|
+| PK `lcl` | 56.3 L/h | Garrett 2023 Results; Wu 2026 Supp. Table 2 |
+| PK `lvc` | 1325.7 L | Garrett 2023 Results (1330 in Wu 2026 Supp. Table 2) |
+| PK `lq`, `lvp` | 37.0 L/h, 1940 L | Wu 2026 Supp. Table 2 (not printed in Garrett 2023) |
+| PK `lka`, `ltlag`, `lfdepot` | 0.358 1/h, 0.442 h, 0.331 | Garrett 2023 Results; Wu 2026 Supp. Table 2 |
+| PK `e_race_asian_cl`, `e_race_asian_vc` | -0.184, -0.202 | Wu 2026 Supp. Table 2; Garrett 2023 Results (-18.4%, -20.2%) |
+| PK `e_crcl_base_cl` | 0.198, reference 98.62 mL/min | Wu 2026 Supp. Table 2 and control stream; Garrett 2023 Results (98.6 mL/min) |
+| PK `e_age_vc` | 0.178, reference 51 years | Wu 2026 Supp. Table 2 and control stream; Garrett 2023 Results (median 51) |
+| PK `e_wt_vc` | 0.499, reference 72.5 kg | Wu 2026 Supp. Table 2; Garrett 2023 Results (median 72.5 kg) |
+| PK `etalcl`, `etalvc`, covariance | 0.434^2, 0.381^2, 0.145 | Garrett 2023 Results (43.4%, 38.1%); Wu 2026 Supp. Table 2 |
+| PK `etalq`, `etalvp`, covariance | 0.4, 0.4, 0.1 (fixed) | Wu 2026 Supp. Table 2 (63.2% FIX) |
+| PK `etalka` | 1.121^2 | Garrett 2023 Results (112.1%) |
+| PK `propSd_Cc_oral`, `propSd_Cc_iv` | 0.481, 0.399 | Wu 2026 Supp. Table 2; Garrett 2023 Results (see Assumptions) |
+| MMR `logit_ref`, `e_ctrough_logit` | -4.5, 1.3 | Table S2; MMR equation (Results) |
+| CCyR `logit_ref`, `e_cav_logit` | -10.5, 2.7 | Table S2; CCyR equation (Results) |
+| Diarrhea cutpoints, log(Cavg), time to event | 1.7, 5.6, 7.2; 1.3; -6.5 | Table S6 |
+| Nausea cutpoints, Ctrough, time to event | -5.2, 1.2, 4.7; 0.01; -10.2 | Table S6 |
+| Vomiting cutpoints, Cavg, time to event | -3.8, 0.7, 2.7; 0.009; -8.6 | Table S6 |
+| Rash cutpoints, Ctrough | 1.3, 2.5, 4.4; 0.006 | Table S7 |
+| Elevated AST cutpoints, Ctrough, log(BAST) | 3.6, 4.1, 4.8, 7.5; 0.006; 0.6 | Table S7 |
+| Thrombocytopenia > grade 2: intercept, Cavg28, log(BPLTS), age | -1.5, 0.008, -0.06, -0.03 | Table S8; equation (Results) |
+| PK structure: 2 compartments, first-order absorption with lag | -- | Garrett 2023 Methods; Wu 2026 control stream (ADVAN4 TRANS4) |
+| Covariate forms (power on continuous, `1 + theta` on Asian race) | -- | Wu 2026 control stream; reproduces every percentage in Garrett 2023 Results |
+| Ordinal parameterisation `logit P(grade <= k) = cut_k - eta` | -- | Figure 2 (checked below) |
+
+# Part 1: population PK
+
+## Covariate effects against the printed percentages
+
+Garrett 2023 Results states each covariate effect as a percentage change at
+named covariate values. The packaged equations reproduce every one of them.
+
+```{r covariate-percentages}
+pk_ini <- rxode2::rxode2(readModelDb("Garrett_2023_bosutinib"))$theta
+cov_check <- tibble::tribble(
+  ~effect, ~published_pct, ~packaged_pct,
+  "V2, age 29 vs 51 years", -9.6, 100 * ((29 / 51)^pk_ini[["e_age_vc"]] - 1),
+  "V2, age 69 vs 51 years", 5.5, 100 * ((69 / 51)^pk_ini[["e_age_vc"]] - 1),
+  "V2, 55 vs 72.5 kg", -12.9, 100 * ((55 / 72.5)^pk_ini[["e_wt_vc"]] - 1),
+  "V2, 100 vs 72.5 kg", 17.4, 100 * ((100 / 72.5)^pk_ini[["e_wt_vc"]] - 1),
+  "CL, CrCL 75 vs 98.6 mL/min", -5.3, 100 * ((75 / 98.62)^pk_ini[["e_crcl_base_cl"]] - 1),
+  "CL, CrCL 45 vs 98.6 mL/min", -14.4, 100 * ((45 / 98.62)^pk_ini[["e_crcl_base_cl"]] - 1),
+  "CL, CrCL 22 vs 98.6 mL/min", -25.7, 100 * ((22 / 98.62)^pk_ini[["e_crcl_base_cl"]] - 1),
+  "CL, CrCL 15 vs 98.6 mL/min", -31.1, 100 * ((15 / 98.62)^pk_ini[["e_crcl_base_cl"]] - 1),
+  "CL, Asian vs non-Asian", -18.4, 100 * pk_ini[["e_race_asian_cl"]],
+  "V2, Asian vs non-Asian", -20.2, 100 * pk_ini[["e_race_asian_vc"]]
+)
+cov_check |>
+  dplyr::mutate(packaged_pct = round(packaged_pct, 1)) |>
+  dplyr::rename(
+    "Effect" = effect,
+    "Garrett 2023 (%)" = published_pct,
+    "Packaged model (%)" = packaged_pct
+  ) |>
+  knitr::kable()
+# The printed percentages are rounded to 0.1 points.
+stopifnot(all(abs(cov_check$packaged_pct - cov_check$published_pct) < 0.25))
+```
+
+## Typical-value check
+
+At steady state the dosing-interval AUC of an oral dose must equal
+`F * Dose / CL`. This is checked on a deterministic typical-value solve at
+the covariate reference values (72.5 kg, 51 years, creatinine clearance
+98.62 mL/min, non-Asian).
+
+```{r typical}
+pk <- rxode2::rxode2(readModelDb("Garrett_2023_bosutinib"))
+stopifnot(is.null(pk$linCmt))
+
+ref_cov <- data.frame(WT = 72.5, AGE = 51, CRCL_BASE = 98.62, RACE_ASIAN = 0, ROUTE_IV = 0)
+ev_typ <- rxode2::et(amt = 400, ii = 24, addl = 27, cmt = "depot") |>
+  rxode2::et(seq(0, 672, by = 0.25), cmt = "central") |>
+  as.data.frame()
+ev_typ <- cbind(ev_typ, ref_cov[rep(1, nrow(ev_typ)), ])
+typ <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(pk), ev_typ, addlKeepsCov = FALSE))
+
+d28 <- typ[typ$time >= 648, ]
+auc_tau <- sum(diff(d28$time) * (head(d28$Cc, -1) + tail(d28$Cc, -1)) / 2)
+expected <- 0.331 * 400 / unique(typ$cl) * 1000
+c(trapezoid_AUCtau_ng_h_mL = auc_tau, F_Dose_over_CL = expected)
+# A trapezoid on a 0.25 h grid against the closed form.
+stopifnot(abs(auc_tau / expected - 1) < 0.01)
+```
+
+## Virtual cohorts
+
+Two cohorts of 200 patients reproduce the simulations behind Tables S3 and S4:
+continuous once-daily dosing for 28 days at 500 mg (the BELA starting dose)
+and at 400 mg (the BFORE and B1871048 starting dose). Covariates are drawn to
+match the Table 1 medians of the corresponding studies; draws outside the
+observed ranges are redrawn, not clamped.
+
+```{r cohort}
+rxode2::rxSetSeed(20231024)
+
+draw_bounded <- function(n, draw, lo, hi) {
+  x <- draw(n)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- draw(sum(bad))
+    bad <- x < lo | x > hi
+  }
+  x
+}
+
+make_cohort <- function(n, id0, arm, dose, wt_med, age_med, crcl_med, p_asian) {
+  data.frame(
+    id = id0 + seq_len(n),
+    arm = arm,
+    dose = dose,
+    WT = draw_bounded(n, function(k) exp(rnorm(k, log(wt_med), 0.2)), 33.2, 136),
+    AGE = draw_bounded(n, function(k) rnorm(k, age_med, 14), 18, 91),
+    CRCL_BASE = draw_bounded(n, function(k) exp(rnorm(k, log(crcl_med), 0.3)), 32.5, 250.5),
+    RACE_ASIAN = rbinom(n, 1, p_asian),
+    ROUTE_IV = 0
+  )
+}
+
+n_arm <- 200
+cohort <- dplyr::bind_rows(
+  # BELA: Table 1 medians; Asian 65/247
+  make_cohort(n_arm, 0, "500 mg QD", 500, 69.0, 48, 97.7, 65 / 247),
+  # BFORE + B1871048 pooled: Asian (32 + 60)/326
+  make_cohort(n_arm, n_arm, "400 mg QD", 400, 73.0, 53, 101.0, 92 / 326)
+)
+
+obs_times <- sort(unique(c(seq(0, 672, by = 1), seq(0, 24, by = 0.5), seq(648, 672, by = 0.5))))
+build_events <- function(subj) {
+  dose_rows <- data.frame(
+    id = subj$id, time = seq(0, 27 * 24, by = 24), amt = subj$dose,
+    evid = 1, cmt = "depot"
+  )
+  obs_rows <- data.frame(id = subj$id, time = obs_times, amt = 0, evid = 0, cmt = "central")
+  ev <- dplyr::bind_rows(dose_rows, obs_rows)
+  cbind(ev, subj[rep(1, nrow(ev)), c("arm", "WT", "AGE", "CRCL_BASE", "RACE_ASIAN", "ROUTE_IV")])
+}
+events <- dplyr::bind_rows(lapply(split(cohort, cohort$id), build_events)) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim <- as.data.frame(rxode2::rxSolve(pk, events, keep = "arm", addlKeepsCov = FALSE))
+```
+
+```{r vpc, fig.cap = "Simulated bosutinib plasma concentrations on Day 1 and Day 28 of once-daily dosing (median and 5th-95th percentiles, 200 patients per arm)."}
+sim |>
+  dplyr::filter(time <= 24 | time >= 648) |>
+  dplyr::mutate(
+    day = ifelse(time <= 24, "Day 1", "Day 28"),
+    tad = ifelse(time <= 24, time, time - 648)
+  ) |>
+  dplyr::group_by(arm, day, tad) |>
+  dplyr::summarise(
+    med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, med, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~day) +
+  labs(x = "Time after dose (h)", y = "Bosutinib (ng/mL)", colour = NULL, fill = NULL) +
+  theme_bw()
+```
+
+## NCA against Tables S3 and S4
+
+PKNCA computes Cmax and AUCtau on Day 1 (0-24 h) and Day 28 (648-672 h), the
+Day-28 minimum concentration (at steady state, the trough Garrett 2023
+reports) and the average concentration. Tables S3 and S4 define Cavg as the
+cumulative AUC divided by the elapsed time: on Day 1 that is AUC(0-24)/24, and
+on Day 28 it is AUC(0-672)/672 (the Day-28 geometric mean cAUC of 81.2
+ug*h/mL over 672 h is the tabulated 120.8 ng/mL), which is also the Cavg28 of
+the thrombocytopenia model. The tables report geometric means, so the
+per-subject results are summarised the same way.
+
+```{r nca}
+conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, arm)
+doses <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, arm)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(doses, amt ~ time | arm + id)
+intervals <- data.frame(
+  start = c(0, 648, 0),
+  end = c(24, 672, 672),
+  cmax = c(TRUE, TRUE, FALSE),
+  auclast = c(TRUE, TRUE, FALSE),
+  cav = c(TRUE, FALSE, TRUE),
+  cmin = c(FALSE, TRUE, FALSE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+geo_mean <- function(x) exp(mean(log(x)))
+sim_gm <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "cav", "cmin")) |>
+  dplyr::filter(!is.na(PPORRES)) |>
+  # From the 0-672 h interval keep only Cavg; PKNCA also reports the AUC it
+  # needs to compute it.
+  dplyr::filter(!(start == 0 & end == 672 & PPTESTCD != "cav")) |>
+  # Day 28's Cavg is the cumulative 0-672 h average (see above).
+  dplyr::mutate(day = ifelse(start == 0 & end == 24, "Day 1", "Day 28")) |>
+  dplyr::group_by(arm, day, PPTESTCD) |>
+  dplyr::summarise(PPORRES = geo_mean(PPORRES), .groups = "drop")
+
+# Tables S3 (500 mg) and S4 (400 mg), geometric means; AUCtau converted from
+# ug*h/mL to ng*h/mL.
+published <- tibble::tribble(
+  ~arm, ~day, ~cmax, ~auclast, ~cav, ~cmin,
+  "500 mg QD", "Day 1", 90.6, 1500, 60.5, NA,
+  "500 mg QD", "Day 28", 170.6, 3200, 120.8, 90.7,
+  "400 mg QD", "Day 1", 68.3, 1100, 46.7, NA,
+  "400 mg QD", "Day 28", 127.4, 2400, 91.2, 67.9
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_gm,
+  reference = published,
+  by = c("arm", "day"),
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL", cav = "ng/mL", cmin = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs published geometric-mean exposure (Tables S3, S4). The Day-28 Cmin is the steady-state trough. * marks rows differing by more than 20%.")
+```
+
+```{r nca-assert}
+chk <- sim_gm |>
+  dplyr::inner_join(
+    tidyr::pivot_longer(published, c(cmax, auclast, cav, cmin), names_to = "PPTESTCD", values_to = "ref"),
+    by = c("arm", "day", "PPTESTCD")
+  ) |>
+  dplyr::filter(!is.na(ref)) |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES / ref - 1))
+# Structural: a wrong clearance, bioavailability or unit shifts every
+# metric by tens of percent and moves the median difference with it. The
+# per-row envelope is wider because each row is a geometric mean over a
+# random cohort whose covariates only approximate the trial populations,
+# and Day-1 values also carry the 112% IIV on ka.
+stopifnot(
+  abs(median(chk$pct_diff)) < 10,
+  all(abs(chk$pct_diff) < 25)
+)
+```
+
+The simulated geometric means agree with Tables S3 and S4: most rows within
+about 10%, the Day-1 values at 500 mg about 12-15% low. Garrett 2023
+simulated each trial's own patients; here covariates are drawn from the
+Table 1 medians, and single-dose Day-1 exposure is the most sensitive to the
+large between-subject variability in ka.
+
+# Part 2: efficacy exposure-response
+
+```{r er-helper}
+# Evaluate a static exposure-response model on a table of covariate values,
+# one row per scenario. The models have no random effects, so the output is
+# the deterministic probability.
+eval_er <- function(model_name, covs) {
+  covs$id <- seq_len(nrow(covs))
+  covs$time <- 0
+  covs$evid <- 0
+  out <- suppressWarnings(
+    as.data.frame(rxode2::rxSolve(rxode2::rxode2(readModelDb(model_name)), covs))
+  )
+  dplyr::bind_cols(covs[, setdiff(names(covs), c("id", "time", "evid")), drop = FALSE],
+                   out[, grep("^prob_", names(out)), drop = FALSE])
+}
+```
+
+```{r figure-1, fig.cap = "Predicted probability of cumulative MMR against Ctrough and of cumulative CCyR against Cavg. Replicates the mean curves of Figure 1 of Garrett 2023; dashed lines mark the geometric-mean exposures at 500 mg (blue) and 400 mg (red)."}
+grid <- data.frame(conc = exp(seq(log(1), log(300), length.out = 200)))
+fig1 <- dplyr::bind_rows(
+  eval_er("Garrett_2023_bosutinib_mmr", data.frame(CTROUGH = grid$conc)) |>
+    dplyr::transmute(conc = CTROUGH, prob = prob_mmr, endpoint = "MMR vs Ctrough"),
+  eval_er("Garrett_2023_bosutinib_ccyr", data.frame(CAV = grid$conc)) |>
+    dplyr::transmute(conc = CAV, prob = prob_ccyr, endpoint = "CCyR vs Cavg")
+)
+vlines <- data.frame(
+  endpoint = rep(c("MMR vs Ctrough", "CCyR vs Cavg"), each = 2),
+  conc = c(90.7, 67.9, 120.8, 91.2),
+  dose = rep(c("500 mg", "400 mg"), 2)
+)
+ggplot(fig1, aes(conc, prob)) +
+  geom_line(colour = "firebrick") +
+  geom_vline(data = vlines, aes(xintercept = conc, colour = dose), linetype = "dashed") +
+  scale_colour_manual(values = c("500 mg" = "blue", "400 mg" = "red")) +
+  facet_wrap(~endpoint, scales = "free_x") +
+  labs(x = "Bosutinib concentration (ng/mL)", y = "Probability of response", colour = NULL) +
+  theme_bw()
+```
+
+Garrett 2023 Results quotes the probabilities at the geometric-mean exposures:
+
+```{r figure-1-values}
+fig1_chk <- tibble::tribble(
+  ~endpoint, ~dose, ~exposure, ~published,
+  "MMR", "500 mg", 90.7, 0.83,
+  "MMR", "400 mg", 67.9, 0.76,
+  "CCyR", "500 mg", 120.8, 0.94,
+  "CCyR", "400 mg", 91.2, 0.87
+)
+fig1_chk$packaged <- c(
+  eval_er("Garrett_2023_bosutinib_mmr", data.frame(CTROUGH = c(90.7, 67.9)))$prob_mmr,
+  eval_er("Garrett_2023_bosutinib_ccyr", data.frame(CAV = c(120.8, 91.2)))$prob_ccyr
+)
+# Slope recovered from the printed odds ratio (3.8 for MMR, 15.6 for CCyR),
+# for comparison only.
+fig1_chk$slope_from_or <- c(
+  plogis(-4.5 + log(3.8) * log(c(90.7, 67.9))),
+  plogis(-10.5 + log(15.6) * log(c(120.8, 91.2)))
+)
+fig1_chk |>
+  dplyr::mutate(dplyr::across(c(packaged, slope_from_or), \(x) round(x, 3))) |>
+  dplyr::rename(
+    "Endpoint" = endpoint, "Dose" = dose, "Exposure (ng/mL)" = exposure,
+    "Garrett 2023 text" = published, "Packaged model" = packaged,
+    "Slope from odds ratio" = slope_from_or
+  ) |>
+  knitr::kable()
+stopifnot(all(abs(fig1_chk$packaged - fig1_chk$published) < 0.05))
+```
+
+The packaged model, which uses the slopes as printed (1.3 and 2.7), is 2-4
+points below the quoted probabilities. Using the slopes implied by the printed
+odds ratios (log 3.8 = 1.335, log 15.6 = 2.747) closes the gap to within one
+point, so the shortfall is rounding of the printed coefficients, not a
+structural difference.
+
+# Part 3: safety exposure-response
+
+## Ordinal models with time to event (Figure 2)
+
+For diarrhea, nausea and vomiting, the probability of each worst grade depends
+on exposure and on the time to the event (in years). Per-grade probabilities
+are differences of the cumulative outputs.
+
+```{r figure-2, fig.cap = "Predicted probability of each worst grade of diarrhea (by Cavg), nausea (by Ctrough) and vomiting (by Cavg) at 1 week, 6 months and 1 year on treatment. Replicates the mean curves of Figure 2 of Garrett 2023.", fig.height = 8}
+tte_levels <- c("1 week" = 7, "6 months" = 183, "1 year" = 366)
+grade_probs <- function(p1, p2, p3) {
+  data.frame(`0` = 1 - p1, `1` = p1 - p2, `2` = p2 - p3, `3` = p3, check.names = FALSE)
+}
+fig2_one <- function(model_name, conc_col, conc_max, label) {
+  g <- expand.grid(conc = seq(5, conc_max, length.out = 60), tte_days = tte_levels)
+  covs <- data.frame(g$conc, T_FIRSTDOSE = g$tte_days * 24)
+  names(covs)[1] <- conc_col
+  r <- eval_er(model_name, covs)
+  pc <- r[, grep("^prob_", names(r))]
+  dplyr::bind_cols(
+    data.frame(conc = g$conc, time = names(tte_levels)[match(g$tte_days, tte_levels)], endpoint = label),
+    grade_probs(pc[[1]], pc[[2]], pc[[3]])
+  ) |>
+    tidyr::pivot_longer(c(`0`, `1`, `2`, `3`), names_to = "grade", values_to = "prob")
+}
+fig2 <- dplyr::bind_rows(
+  fig2_one("Garrett_2023_bosutinib_diarrhea", "CAV", 300, "A: diarrhea vs Cavg"),
+  fig2_one("Garrett_2023_bosutinib_nausea", "CTROUGH", 250, "B: nausea vs Ctrough"),
+  fig2_one("Garrett_2023_bosutinib_vomiting", "CAV", 300, "C: vomiting vs Cavg")
+) |>
+  dplyr::mutate(time = factor(time, levels = names(tte_levels)))
+ggplot(fig2, aes(conc, prob, colour = grade)) +
+  geom_line() +
+  facet_grid(endpoint ~ time, scales = "free_x") +
+  labs(x = "Bosutinib concentration (ng/mL)", y = "Predicted probability", colour = "Grade") +
+  theme_bw()
+```
+
+Values read from Figure 2 by the maintainers at 100 ng/mL, against the
+packaged models. Agreement at every panel confirms both the sign convention of
+the ordinal regression (`logit P(grade <= k) = cut_k - eta`, as in R's
+`MASS::polr`) and the time scale of the time-to-event term.
+
+```{r figure-2-values}
+fig2_read <- tibble::tribble(
+  ~endpoint, ~time, ~grade, ~figure,
+  "A: diarrhea vs Cavg", "1 week", "1", 0.42,
+  "A: diarrhea vs Cavg", "1 week", "2", 0.35,
+  "A: diarrhea vs Cavg", "1 week", "3", 0.21,
+  "A: diarrhea vs Cavg", "6 months", "0", 0.27,
+  "A: diarrhea vs Cavg", "6 months", "1", 0.69,
+  "A: diarrhea vs Cavg", "1 year", "0", 0.90,
+  "B: nausea vs Ctrough", "1 week", "1", 0.60,
+  "B: nausea vs Ctrough", "1 week", "2", 0.40,
+  "B: nausea vs Ctrough", "6 months", "0", 0.25,
+  "B: nausea vs Ctrough", "6 months", "1", 0.75,
+  "C: vomiting vs Cavg", "1 week", "1", 0.50,
+  "C: vomiting vs Cavg", "1 week", "2", 0.38,
+  "C: vomiting vs Cavg", "1 week", "3", 0.12,
+  "C: vomiting vs Cavg", "6 months", "0", 0.43
+)
+at100 <- dplyr::bind_rows(
+  fig2_one("Garrett_2023_bosutinib_diarrhea", "CAV", 100, "A: diarrhea vs Cavg"),
+  fig2_one("Garrett_2023_bosutinib_nausea", "CTROUGH", 100, "B: nausea vs Ctrough"),
+  fig2_one("Garrett_2023_bosutinib_vomiting", "CAV", 100, "C: vomiting vs Cavg")
+) |>
+  dplyr::filter(abs(conc - 100) < 1e-8) |>
+  dplyr::select(endpoint, time, grade, packaged = prob)
+fig2_chk <- dplyr::inner_join(fig2_read, at100, by = c("endpoint", "time", "grade"))
+stopifnot(nrow(fig2_chk) == nrow(fig2_read))
+fig2_chk |>
+  dplyr::mutate(packaged = round(packaged, 3)) |>
+  dplyr::rename(
+    "Panel" = endpoint, "Time on treatment" = time, "Grade" = grade,
+    "Figure 2 (read)" = figure, "Packaged model" = packaged
+  ) |>
+  knitr::kable()
+# Readings off a printed figure carry about +/- 0.03.
+stopifnot(all(abs(fig2_chk$packaged - fig2_chk$figure) < 0.06))
+```
+
+## Rash and elevated AST (Figure S3)
+
+```{r figure-s3, fig.cap = "Predicted probability of each worst grade of rash and of elevated AST against Ctrough (elevated AST at a baseline AST of 24 U/L). Replicates the mean curves of Figure S3 of Garrett 2023."}
+ct <- seq(0, 300, length.out = 100)
+rash <- eval_er("Garrett_2023_bosutinib_rash", data.frame(CTROUGH = ct))
+ast <- eval_er("Garrett_2023_bosutinib_ast_increase", data.frame(CTROUGH = ct, AST_BASE = 24))
+figs3 <- dplyr::bind_rows(
+  data.frame(Ctrough = ct, endpoint = "A: rash", grade_probs(rash$prob_rash, rash$prob_rash_grade2, rash$prob_rash_grade3),
+             check.names = FALSE),
+  data.frame(Ctrough = ct, endpoint = "B: elevated AST",
+             `0` = 1 - ast$prob_ast_increase,
+             `1` = ast$prob_ast_increase - ast$prob_ast_increase_grade2,
+             `2` = ast$prob_ast_increase_grade2 - ast$prob_ast_increase_grade3,
+             `3` = ast$prob_ast_increase_grade3 - ast$prob_ast_increase_grade4,
+             `4` = ast$prob_ast_increase_grade4, check.names = FALSE)
+) |>
+  tidyr::pivot_longer(-c(Ctrough, endpoint), names_to = "grade", values_to = "prob") |>
+  dplyr::filter(!is.na(prob))
+ggplot(figs3, aes(Ctrough, prob, colour = grade)) +
+  geom_line() +
+  facet_wrap(~endpoint) +
+  labs(x = "Ctrough (ng/mL)", y = "Predicted probability", colour = "Grade") +
+  theme_bw()
+```
+
+## Thrombocytopenia above grade 2 (Figure S4)
+
+The Figure S4 caption gives the probability at the analysis-population median
+age (50 years) for the minimum, median and maximum Cavg28. The baseline
+platelet count behind the figure is not stated; the overall median of about
+390 x 10^9/L is used (its coefficient is small, -0.06 per log unit).
+
+```{r figure-s4}
+s4 <- eval_er(
+  "Garrett_2023_bosutinib_thrombocytopenia_grade3",
+  data.frame(CAV = c(14.4, 91.8, 267.5), AGE = 50, PLT_BASE = 390)
+)
+s4_chk <- data.frame(
+  Cavg28 = c("minimum (14.4)", "median (91.8)", "maximum (267.5)"),
+  published = c(0.05, 0.08, 0.27),
+  packaged = s4$prob_thrombocytopenia_grade3
+)
+s4_chk |>
+  dplyr::mutate(packaged = round(packaged, 3)) |>
+  dplyr::rename("Cavg28 (ng/mL)" = Cavg28, "Figure S4 caption" = published, "Packaged model" = packaged) |>
+  knitr::kable()
+stopifnot(all(abs(s4_chk$packaged - s4_chk$published) < 0.05))
+```
+
+The packaged model runs 1-4 points below the caption. The coefficients are
+printed to one significant figure: an age coefficient anywhere in its rounding
+interval (-0.025 to -0.035) moves the logit at 50 years by +/-0.25, more than
+enough to explain the gap.
+
+## From simulated PK to safety outcome rates
+
+Chaining the PK model into the exposure-response models gives cohort-level
+event rates that can be held against the observed rates in Table S5. Rash and
+grade > 2 thrombocytopenia are used because their models carry no
+time-to-event term. The rash model takes the trough before the event; the
+steady-state Day-28 trough stands in for it. The thrombocytopenia model takes
+Cavg28, the average concentration over the first 28 days.
+
+```{r chain}
+cav28 <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "cav", start == 0, end == 672) |>
+  dplyr::transmute(id, CAV = PPORRES)
+trough28 <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "cmin", start == 648) |>
+  dplyr::transmute(id, CTROUGH = PPORRES)
+chain <- cohort |>
+  dplyr::select(id, arm, AGE) |>
+  dplyr::left_join(cav28, by = "id") |>
+  dplyr::left_join(trough28, by = "id") |>
+  dplyr::mutate(PLT_BASE = draw_bounded(dplyr::n(), function(k) exp(rnorm(k, log(390), 0.4)), 60, 4189))
+
+rash_c <- eval_er("Garrett_2023_bosutinib_rash", chain[, "CTROUGH", drop = FALSE])
+thr_c <- eval_er("Garrett_2023_bosutinib_thrombocytopenia_grade3", chain[, c("CAV", "AGE", "PLT_BASE")])
+chain_chk <- data.frame(
+  outcome = c("Rash, any grade", "Rash, grade >= 2", "Thrombocytopenia, grade > 2"),
+  observed = c(1 - 0.713, 0.098 + 0.019, 0.066 + 0.031),
+  predicted = c(mean(rash_c$prob_rash), mean(rash_c$prob_rash_grade2), mean(thr_c$prob_thrombocytopenia_grade3))
+)
+chain_chk |>
+  dplyr::mutate(predicted = round(predicted, 3)) |>
+  dplyr::rename("Outcome" = outcome, "Observed, Table S5" = observed, "Simulated cohort" = predicted) |>
+  knitr::kable()
+# Cohort means are robust to which subjects land in the tails. The
+# envelope is wider than the sampling error of a 400-patient mean
+# (about 0.02) because the steady-state trough only approximates the
+# trough before the event, and the cohort covariates only approximate the
+# trials; a wrong cutpoint sign or exposure unit misses by far more.
+stopifnot(all(abs(chain_chk$predicted - chain_chk$observed) < 0.08))
+```
+
+The simulated rates are close to those observed. The rash rate is a few
+points high, possibly because the steady-state trough at a fixed starting
+dose is higher than the trough before the event for patients whose dose was
+interrupted or reduced.
+
+# Assumptions and deviations
+
+- **Q, V3 and the covariate exponents come from Wu 2026.** Garrett 2023 prints
+  CL, V2, ka, lag time, bioavailability, IIV on CL, V2 and ka and the residual
+  errors, and states each covariate effect only as a percentage at named
+  covariate values. The intercompartmental clearance, peripheral volume, their
+  fixed variability and the covariate coefficients are taken from Wu 2026
+  Supplementary Table 2, which tabulates "the population pharmacokinetics model
+  of Bosutinib in adults (May Garrett et al. 2023)" (Garrett is a co-author of
+  Wu 2026). The Wu 2026 values reproduce every percentage printed in Garrett
+  2023 (first table above), and Wu 2026's control stream supplies the functional
+  forms and the age and creatinine-clearance reference values.
+- **V2 = 1325.7 L** is taken from Garrett 2023; Wu 2026 prints 1330 L, the
+  same estimate rounded.
+- **Residual error by route.** Garrett 2023 Results reads "48.1% and 39.9% for
+  intravenous and oral administration, respectively"; Wu 2026 Supplementary
+  Table 2 assigns 0.481 to oral and 0.399 to intravenous. The table's
+  assignment is used: an intravenous-dose study in healthy volunteers with
+  rich sampling would be expected to carry the smaller residual error, and
+  the residual error does not affect typical-value predictions. Values are
+  read as standard deviations (48.1%, not a variance of 0.481).
+- **IIV convention.** IIV percentages are `100 * sqrt(omega^2)`: the fixed Q
+  and V3 variances of 0.4 in Wu 2026's control stream are printed as 63.2%.
+- **Exposure metrics are inputs.** Garrett 2023 derived Ctrough, Cavg and
+  Cavg28 from individual post hoc PK predictions, up to the time of response or
+  event. The exposure-response models take them as covariate columns (`CTROUGH`,
+  `CAV`); the definition of each is recorded in the model file.
+- **Time to event.** The source covariate is the day before the worst-grade
+  event divided by 366, set to 1 for patients without the event. The models
+  take the canonical `T_FIRSTDOSE` in hours and divide by 24 and 366.
+- **Ordinal parameterisation.** Table S6 and S7 intercepts are cutpoints of
+  `logit P(grade <= k) = cut_k - eta` (R's `MASS::polr`). Figure 2 and the
+  observed rash frequencies confirm this convention.
+- **Logarithms are natural.** The MMR, CCyR and elevated-AST models only
+  reproduce the paper with natural logs (a base-10 log puts the MMR
+  probability at 500 mg near 12%). The same is assumed for log(BPLTS) in the
+  thrombocytopenia model, where the coefficient is too small to discriminate.
+- **Placeholder residual errors.** The exposure-response likelihoods are
+  Bernoulli or ordered categorical and have no residual error. Each probability
+  output carries a fixed additive SD of 0.001 so it can be declared as a model
+  output; it is not a published quantity.
+- **Printed confidence intervals with a dropped minus sign.** Several upper
+  bounds in Tables S6 and S8 are printed positive although the estimate and
+  lower bound are negative and the z values are large (diarrhea time to event
+  -6.5 (-7.3, 5.7); nausea grade 0-1 intercept -5.2 (-6.9, 3.4) and time to
+  event -10.2 (-12.2, 8.1); vomiting grade 0-1 intercept -3.8 (-5.1, 2.4) and
+  time to event -8.6 (-10.1, 7.1); thrombocytopenia age -0.03 (-0.04, 0.007)).
+  Only point estimates are used, so these do not affect the models.
+- **Virtual cohort.** Covariates are drawn from the Table 1 medians and ranges
+  with assumed spreads (log-scale SD 0.2 for weight and 0.3 for creatinine
+  clearance, SD 14 years for age); the trials' individual covariates are not
+  available. Baseline platelet count for the chained thrombocytopenia check is
+  drawn around 390 x 10^9/L with a log-scale SD of 0.4.
+- **Not reproduced.** Confidence bands of Figures 1, 2, S3 and S4 (they need the
+  coefficient covariance matrices, which are not printed), Figure S1 (observed
+  quartile response rates) and Figure S2 (the same models as Figure 2 at fixed
+  exposures).
+- **Errata.** No erratum or correction was found in a literature search on
+  2026-12-09.

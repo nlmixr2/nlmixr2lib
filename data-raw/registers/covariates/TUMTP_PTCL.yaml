@@ -1,0 +1,36 @@
+names:
+- TUMTP_PTCL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = peripheral T-cell lymphoma (PTCL), 0 = other tumor types. Time-fixed
+  per subject. PTCL here means the pooled non-ATLL mature T-cell lymphoma group --
+  angioimmunoblastic T-cell lymphoma, PTCL not otherwise specified, anaplastic large-cell
+  lymphoma and the rarer subtypes together -- as used when a cohort carries PTCL and
+  ATLL as two strata of one patient-type covariate.
+reference_category: 0. The complement is paper-defined and must be recorded per model.
+  In the `Inoue_2025_valemetostat_*` exposure-response family the reference is adult
+  T-cell leukemia/lymphoma, so `TUMTP_PTCL` is the inverse contrast of the `TUMTP_ATLL`
+  used by the companion population PK model on the same cohort.
+source_aliases:
+- alias: PTCL
+  note: '`PTCL` -- Inoue 2025 Tables S5-S10 row `Patient type: PTCL`.'
+  from: bullet
+example_models:
+- Inoue_2025_valemetostat_anemia.R
+- Inoue_2025_valemetostat_neutropenia.R
+- Inoue_2025_valemetostat_thrombocytopenia.R
+- Inoue_2025_valemetostat_teae_grade3.R
+- Inoue_2025_valemetostat_dose_reduction.R
+- Inoue_2025_valemetostat_dose_interruption.R
+notes: 'Follows the `TUMTP_<type>` pattern. The paired-inverse relationship with `TUMTP_ATLL`
+  is deliberate and is a property of the source analysis, not of the register: Inoue
+  2025 fits the population PK model with ATLL as the indicator and a PTCL reference,
+  then fits the exposure-response models on a PTCL + ATLL subset with the contrast
+  reversed. A model must carry whichever direction its source paper estimated -- do
+  not silently re-base one onto the other, because the two are not numerically interchangeable
+  once interaction terms are present. Distinct from `TUMTP_LYMPH` (heterogeneous lymphoma
+  pool, includes B-cell) and from the finer efficacy-model subtype indicators `TUMTP_PTCL_NOS`,
+  `TUMTP_ALCL` and `TUMTP_PTCL_OTHER`, which decompose the PTCL group itself.'
+gloss: canonical for peripheral T-cell lymphoma tumor-type indicator
+section: Oncology

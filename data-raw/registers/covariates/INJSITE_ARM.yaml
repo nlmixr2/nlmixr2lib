@@ -1,0 +1,41 @@
+names:
+- INJSITE_ARM
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject's dose injected into the (upper) arm, 0 = abdomen (the universal
+  SC reference site across the popPK literature). Per-dose-record covariate flagging
+  the SC injection site when a population analysis estimates site-specific absorption
+  parameters. Like `INJSITE_THIGH`, the canonical also covers **intramuscular** injection-site
+  contrasts, where the arm site is the deltoid muscle and the reference complement
+  is typically the gluteal muscle (founding IM example `Lindauer_2025_risperidone_panss.R`).
+reference_category: 0 (abdomen for SC models; gluteal muscle for IM models -- read
+  the per-model `covariateData` entry, which states which complement the source paper
+  used).
+example_models:
+- Diep_2022_eplontersen.R
+- Diep_2026_donidalorsen.R
+- CarlssonPetri_2018_semaglutide.R
+- Perlstein_2025_risperidone_tv46000.R
+- Marier_2010_teduglutide.R
+- Marier_2021_teduglutide.R
+- Lindauer_2025_risperidone_panss.R
+- Thorsted_2026_depemokimab.R
+- FDA_2019_teduglutide.R
+notes: 'Specific scope because the arm-vs-abdomen contrast is paper-specific. Sister
+  canonical to `INJSITE_THIGH` (thigh-vs-abdomen indicator; founded 2026-07-09 alongside
+  the CarlssonPetri_2018_semaglutide extraction). When a source paper pools arm and
+  thigh into a single non-abdomen absorption stratum, encode the pool as the sum of
+  the two indicators inside `model` rather than registering a separate `INJSITE_OTHER`
+  canonical: the family''s members are mutually exclusive with all-zero denoting abdomen,
+  so the sum is already the 0/1 non-abdomen indicator, and keeping the two source-level
+  columns preserves which anatomical sites the cohort actually used (founding example
+  `Marier_2010_teduglutide.R`). Per-administration rather than per-subject in the
+  Diep 2022 / 2026 usage (a subject in a multi-dose simulation can switch SC injection
+  sites between doses; supply the indicator on each dose record), but per-subject
+  in the Carlsson Petri 2018 usage (each subject''s dominant / most frequently used
+  injection site was used as the covariate value). Distinct from `ROUTE_IV` (IV vs
+  SC route, not within-SC site) and from `DEVICE_AI` (autoinjector vs prefilled syringe,
+  device rather than anatomical site).'
+gloss: canonical for injection-site = arm indicator
+section: Formulation / assay / study

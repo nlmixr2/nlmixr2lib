@@ -1,0 +1,21 @@
+names:
+- lv_mps
+type: log-transformed-pk
+role: 'Volume of the canonical `mps` (mononuclear phagocyte system: lumped liver +
+  spleen) compartment (volume), used to convert the MPS amount to a concentration
+  inside `model()` via the bare form `v_mps` (`Cmps <- mps / v_mps`). A member of
+  the `lv_<compartment>` family (`lv_lung`, `lv_kidney`, `lv_other`), for the same
+  reason: the bare `lvc` / `lvp` canonicals are reserved for the central and numbered
+  peripheral compartments of a classical-PK model, and the MPS is a named physiological
+  compartment.'
+source_aliases:
+- alias: Vmps
+  note: '`Vmps` -- Parrot 2025 Table 2 ("Vmps; volume of MPS").'
+  from: header
+example_models:
+- Parrot_2025_silica_meso_mouse.R
+- Parrot_2025_silica_cdots_human.R
+notes: Registered 2026-12-24 with the Parrot 2025 silica-nanoparticle extraction (PMC12825016;
+  maintainers' ruling in answer to the naming sidecar). Pairs with `lq_mps`.
+gloss: canonical log-transformed MPS-compartment volume
+section: Paper-named mechanistic parameters

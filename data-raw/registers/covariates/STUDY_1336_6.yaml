@@ -1,0 +1,14 @@
+names:
+- STUDY_1336_6
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from Boehringer Ingelheim study 1336.6 (NCT02689505; BI 836880
+  IV once weekly); 0 = study 1336.1 (NCT02674152; BI 836880 IV every 3 weeks). Subject-level
+  (time-fixed).
+reference_category: 0 (study 1336.1).
+example_models: Keller_2024_BI836880.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family; the dot of the
+  Boehringer Ingelheim trial number is written as an underscore.
+gloss: canonical for the BI 836880 once-weekly phase I study 1336.6 indicator
+section: Formulation / assay / study

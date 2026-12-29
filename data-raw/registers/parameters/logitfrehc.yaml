@@ -1,0 +1,25 @@
+names:
+- logitfrehc
+type: paper-named-param
+role: 'Logit-scale fraction of a glucuronide (or other conjugate) metabolite''s elimination
+  that runs through the enterohepatic loop and returns as parent, rather than being
+  cleared systemically: `FrEHC = kbm / (kbm + kel_<metab>)`. Held on the logit scale
+  so covariate and eta shifts keep it in (0, 1). Inside `model()` collect the fixed
+  effect, covariate terms and eta on their own line as `logitfrehc_ind`, take `frehc
+  <- expit(logitfrehc_ind)`, and derive the biliary rate as `kbm <- frehc * kel_<metab>
+  / (1 - frehc)`. IIV is `etalogitfrehc`, added on the logit scale.'
+source_aliases:
+- alias: FrEHC
+  note: '`FrEHC` -- Saqr 2025 main text Eq.1-4 and Table 3.'
+  from: bullet
+example_models: Saqr_2025_mycophenolic_acid.R
+notes: 'Follows the `logit` transform prefix applied to the paper''s own symbol, as
+  `logitfm` and `logitfrel` do. It is the fraction of the *metabolite''s* elimination
+  that recirculates, not a fraction of the dose and not `fm` (the fraction of parent
+  clearance forming the metabolite): the parent-equivalent share of exposure returned
+  by the loop is `fm_<metab> * frehc`, which is how Saqr 2025''s 34 % EHC share of
+  the MPA AUC arises from `1 / (1 - 0.87 * 0.39)`. `Jiao_2008_mycophenolic_acid.R`
+  carries a related EHC extent as `lehcp` on the log scale, which predates this entry.'
+gloss: canonical logit-transformed fraction of a biliary-excreted metabolite recirculated
+  to the parent
+section: Paper-named mechanistic parameters

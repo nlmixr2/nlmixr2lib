@@ -1,0 +1,14 @@
+names:
+- blood_cd8_tcells
+role: Absolute peripheral blood CD3+CD8+ T-cytotoxic lymphocyte count, in cells/uL
+  (or 10^9 cells/L as the source reports it), used as an ODE state and/or PD output
+  of lymphocyte-trafficking and immunomodulation models. Marker-based sibling of `blood_cd4_tcells`;
+  distinct from `tcell_central` (total CD3+ T cells in T-cell-engager models).
+source_aliases:
+- alias: TC
+  note: '`TC` -- Krzyzanski 2021 Eqs. 22-24 and Table 5, absolute peripheral blood
+    T-cytotoxic lymphocyte count in cells/uL.'
+  from: bullet
+example_models: Krzyzanski_2021_corticosteroids_tcytotoxic.R
+gloss: canonical blood CD8+ T-cytotoxic lymphocyte count PD state / output
+section: Standard clinical PD-output biomarkers

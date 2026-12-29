@@ -1,0 +1,12 @@
+names:
+- log2_peak_alt_fold
+- log2_peak_ast_fold
+role: 'Per-subject scalar endpoint: base-2 logarithm of the ratio of the peak post-treatment
+  ALT or AST activity to the subject''s own baseline, `log2(peak / baseline)`, so
+  0 = no rise and 1 = a doubling. One value per subject, no ODE state.'
+example_models: Watson_2019_fexinidazole.R
+notes: Kept on the log2 scale the source modelled. Distinct from `log10_peak_alt`
+  / `log10_peak_ast`, the absolute peaks; the fold-change form removes between-subject
+  baseline differences.
+gloss: canonical log2 peak fold change from baseline of a liver transaminase
+section: Standard clinical PD-output biomarkers

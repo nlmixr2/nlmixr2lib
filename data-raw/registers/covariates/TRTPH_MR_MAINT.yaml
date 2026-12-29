@@ -1,0 +1,12 @@
+names:
+- TRTPH_MR_MAINT
+type: binary
+scope: general
+units: (binary)
+description: 1 = the record falls within the medium-risk-group maintenance phase of
+  the DCOG ALL-11 protocol (dexamethasone, vincristine, methotrexate and 6-mercaptopurine);
+  0 = any other phase. Member of the `TRTPH_<phase>` family described above.
+reference_category: 0, with all other `TRTPH_` indicators 0 = protocol 1A induction.
+example_models: Kloos_2021_pegasparaginase.R
+gloss: canonical for DCOG ALL-11 medium-risk-group maintenance treatment-phase indicator
+section: Disease / treatment history

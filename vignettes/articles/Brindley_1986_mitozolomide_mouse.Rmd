@@ -1,0 +1,269 @@
+---
+title: "Mitozolomide in mice (Brindley 1986)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mitozolomide in mice (Brindley 1986)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Brindley, Antoniw and Newlands studied the plasma and tissue disposition of
+mitozolomide (an imidazotetrazine antitumour agent) after a single 10 mg/kg
+intraperitoneal dose in female AKR mice. Plasma concentrations declined
+log-linearly and were described by a one-compartment, first-order model with an
+elimination half-life below 1 h. Two populations were characterised
+pharmacokinetically: mice without a tumour, and mice bearing a subcutaneous
+Ridgeway osteogenic sarcoma (ROS), in which plasma (and liver, lung, kidney)
+elimination was significantly faster.
+
+Two packaged models reproduce these two populations:
+
+* `Brindley_1986_mitozolomide_mouse` -- non-tumour-bearing mice.
+* `Brindley_1986_mitozolomide_rostumor_mouse` -- ROS-tumour-bearing mice.
+
+```{r describe}
+nt <- readModelDb("Brindley_1986_mitozolomide_mouse")
+ros <- readModelDb("Brindley_1986_mitozolomide_rostumor_mouse")
+cat(rxode2::rxode(nt)$description)
+cat(rxode2::rxode(ros)$description)
+```
+
+* Article: [Br J Cancer 53(1):91-97](https://doi.org/10.1038/bjc.1986.13)
+
+# Population
+
+Both models were informed by female AKR mice (20-25 g) given 10 mg/kg
+mitozolomide i.p. (dissolved in dimethylsulphoxide/saline 1:5). Plasma and
+seven tissues (tumour, liver, kidney, lung, muscle, spleen, brain) were sampled
+by cardiac puncture / excision at up to ten time points over the first 4 h; each
+concentration is a mean across at least four independent experiments with
+replicate mice per time point, so no individual-animal count is available. Drug
+could not be measured in plasma or tissues after 4 h. Mitozolomide was only
+moderately bound to plasma proteins (reported as 67.1%; see Assumptions) and
+penetrated all tissues including brain, with tissue-to-plasma ratios between
+0.50 and 1.19 from 0.5 to 2.0 h.
+
+The population metadata are available programmatically, e.g.
+`readModelDb("Brindley_1986_mitozolomide_mouse")()$population`.
+
+# Source trace
+
+All structural values are derived from two reported quantities per population --
+the plasma elimination half-life (Table I) and the plasma area under the curve
+(Results text) -- with the dose of 10 mg/kg and the assumption of complete
+intraperitoneal absorption (F = 1). Apparent clearance is `CL/F = dose / AUC`;
+apparent volume is `V/F = (CL/F) / ke` with `ke = ln(2) / t_half`.
+
+| Parameter / equation | Non-tumour | ROS tumour | Source |
+|----------------------|-----------:|-----------:|--------|
+| Plasma `t_half` (h) | 0.725 | 0.555 | Table I (plasma row) |
+| Plasma `AUC` (ug.h/mL) | 20.1 | 16.7 | Results (p. 93-94) |
+| Derived `ke` (1/h) | 0.956 | 1.249 | `ln(2) / t_half` |
+| Derived `CL/F` (L/h/kg), `exp(lcl)` | 0.4975 | 0.5988 | `dose / AUC` |
+| Derived `V/F` (L/kg), `exp(lvc)` | 0.5204 | 0.4795 | `(CL/F) / ke` |
+| `propSd` | `fixed(0)` | `fixed(0)` | no residual model reported |
+| `d/dt(central) = -kel*central`; `Cc = central/vc` | n/a | n/a | one-compartment model (Results; Methods) |
+
+# Simulation
+
+Both models are deterministic (no between-animal or residual variability was
+reported), so a single typical mouse per population reproduces the published
+typical-value profile. The i.p. dose is given as a bolus into the central
+compartment (see Assumptions). Body weight is set to the midpoint of the 20-25 g
+range (0.0225 kg); because clearance and volume both scale linearly with weight,
+the predicted concentration is weight-independent.
+
+```{r simulate}
+WT <- 0.0225          # kg, midpoint of 20-25 g
+tgrid <- seq(0, 8, by = 0.05)
+
+sim_one <- function(model, label, id) {
+  ev <- rxode2::et(amt = 10 * WT, cmt = "central")
+  ev <- rxode2::et(ev, tgrid)
+  ev$WT <- WT
+  rxode2::rxSolve(model, ev, returnType = "data.frame") |>
+    dplyr::mutate(treatment = label, id = id)
+}
+
+sim <- dplyr::bind_rows(
+  sim_one(nt, "Non-tumour-bearing", 1L),
+  sim_one(ros, "ROS-tumour-bearing", 2L)
+)
+```
+
+# Replicate published figures
+
+Figure 2 of Brindley 1986 shows plasma mitozolomide declining log-linearly from
+roughly 10-15 ug/mL to about 1 ug/mL over 3 h, with a steeper decline in
+tumour-bearing mice. The packaged models reproduce this log-linear decline and
+the faster tumour-bearing elimination.
+
+```{r figure-2, fig.cap = "Replicates the plasma panels of Figure 2 of Brindley 1986: log-linear plasma mitozolomide decline, faster in ROS-tumour-bearing mice."}
+sim |>
+  dplyr::filter(time > 0, time <= 4) |>
+  ggplot(aes(time, Cc, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10(limits = c(0.1, 25)) +
+  labs(
+    x = "Time (h) after administration",
+    y = "Plasma mitozolomide (ug/mL)",
+    colour = NULL,
+    title = "Plasma mitozolomide disposition in mice"
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+The paper reports a plasma elimination half-life (Table I) and a plasma AUC for
+each population. PKNCA recovers both from the simulated typical-value profiles.
+The dose is intravascular (bolus), so the time-zero concentration is the
+back-extrapolated `C0 = dose / V`.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_df <- data.frame(
+  id = c(1L, 2L),
+  time = 0,
+  amt = 10 * WT,
+  treatment = c("Non-tumour-bearing", "ROS-tumour-bearing")
+)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id,
+                             concu = "ug/mL", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id,
+                             doseu = "mg", route = "intravascular")
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  aucinf.obs = TRUE, half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,            ~aucinf.obs, ~half.life,
+  "Non-tumour-bearing",  20.1,        0.725,
+  "ROS-tumour-bearing",  16.7,        0.555
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(aucinf.obs = "ug.h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+cmp |>
+  knitr::kable(
+    caption = "Simulated vs. published plasma NCA. * flags a >20% difference.",
+    align = c("l", "l", "r", "r")
+  )
+```
+
+The simulated AUC and half-life reproduce the published values essentially
+exactly, confirming the clearance and volume derivations.
+
+# Tissue distribution (reported, not modelled)
+
+Mitozolomide distributed rapidly and extensively into tissues. The authors fit a
+one-compartment description to each tissue independently; the models here cover
+plasma only. Table I of the paper gives the tissue elimination half-lives for
+both populations, reproduced below. The significant reductions in
+tumour-bearing mice (plasma, liver, lung, kidney) are the paper's central
+finding.
+
+```{r table1}
+table1 <- tibble::tribble(
+  ~Tissue,   ~`Tumour-bearing (h)`, ~`Non-tumour (h)`, ~`t-test (P)`,
+  "Plasma",  "0.555 +/- 0.106",     "0.725 +/- 0.039", "< 0.02",
+  "Liver",   "0.639 +/- 0.027",     "0.731 +/- 0.040", "< 0.005",
+  "Lung",    "0.573 +/- 0.095",     "0.747 +/- 0.094", "< 0.02",
+  "Kidney",  "0.653 +/- 0.045",     "0.727 +/- 0.010", "< 0.05",
+  "Muscle",  "0.585 +/- 0.056",     "0.655 +/- 0.044", "NS",
+  "Spleen",  "0.534 +/- 0.126",     "0.582 +/- 0.020", "NS",
+  "Brain",   "0.602 +/- 0.026",     "0.576 +/- 0.057", "NS",
+  "Tumour",  "0.793 +/- 0.098",     "--",              "--"
+)
+knitr::kable(table1, caption = "Table I of Brindley 1986: mitozolomide elimination half-life (h), mean +/- s.d. from at least 4 experiments.")
+```
+
+Non-tumour-bearing tissue AUCs ranged from 6.09 ug.h/g (brain, lowest) to
+21.7 ug.h/g (liver, highest). The plasma AUC (20.1 ug.h/mL non-tumour vs
+16.7 ug.h/mL tumour-bearing) and liver AUC (21.7 vs 20.3 ug.h/g) differences
+between populations were not statistically significant.
+
+# Phenobarbitone effect (reported, not modelled)
+
+A separate experiment pretreated mice with phenobarbitone (80 mg/kg i.p. for 7
+days), a microsomal-enzyme inducer. The phenobarbitone concentration-time
+profiles were **not** fit to a pharmacokinetic model by the authors because of
+variable concentrations in the late disposition phase; only truncated AUCs
+(0-4 h) were reported (Table II). Phenobarbitone reduced mitozolomide exposure
+by about 28% in plasma, consistent with induced hepatic metabolism. A parallel
+experiment with pentobarbitone (a weaker inducer) produced essentially no change
+(Figure 3c, d) and no liver-weight increase. These effects are reproduced here
+for reference but are not encoded in any model.
+
+```{r table2}
+table2 <- tibble::tribble(
+  ~Matrix,   ~`Phenobarbitone AUC0-4h`, ~`Saline AUC0-4h`, ~`t-test (P)`,
+  "Plasma",  "8.14 +/- 0.81",           "11.39 +/- 1.65",  "< 0.01",
+  "Liver",   "9.52 +/- 1.51",           "13.43 +/- 1.42",  "< 0.005",
+  "Kidney",  "9.26 +/- 1.04",           "12.57 +/- 1.02",  "< 0.002"
+)
+knitr::kable(table2, caption = "Table II of Brindley 1986: effect of phenobarbitone on mitozolomide AUC0-4h (ug.h/mL or ug.h/g), mean +/- s.d. from at least 3 experiments.")
+```
+
+# Assumptions and deviations
+
+- **Intraperitoneal dose modelled as a central-compartment bolus.** The drug was
+  given i.p., but absorption was rapid (a related strain reached peak plasma
+  levels within ~10 min) and no absorption rate constant was reported, so the
+  dose is modelled as instantaneous input to the central compartment. This
+  preserves the two reported quantities -- the plasma AUC and the terminal
+  half-life -- exactly, at the cost of not representing the brief absorption
+  rise.
+- **Complete absorption (F = 1).** Apparent clearance and volume are reported as
+  CL/F and V/F; with i.p. dosing the absolute bioavailability is unknown. All
+  derived values assume F = 1, as the paper implicitly does when it reports AUC
+  against the administered dose.
+- **Clearance and volume are derived, not directly tabulated.** The paper reports
+  half-lives and AUCs; CL/F = dose/AUC and V/F = (CL/F)/ke were computed by the
+  maintainers from those values (see Source trace).
+- **Deterministic model.** No between-animal or residual error model was
+  reported; concentrations are means across experiments and parameters came from
+  log-linear regression (STRIPE) and trapezoidal AUC. The residual error is held
+  at `fixed(0)`.
+- **Protein binding is ambiguous in the source and is not used in the model.**
+  The paper describes mitozolomide as "moderately bound (67.1 +/- 1.6%)", yet the
+  stated formula (ultrafiltrate / whole-plasma concentration) computes the
+  *unbound* fraction. Whether 67.1% is the bound or the free fraction is
+  therefore ambiguous; the value is recorded as metadata only and does not enter
+  the model.
+- **Tissue and phenobarbitone data are documented, not modelled.** Each tissue
+  was fit independently by the authors and the phenobarbitone arm was explicitly
+  excluded from their PK modelling; both are reproduced above as tables rather
+  than as compartments or covariates.
+- No correction or erratum to Brindley 1986 was found as of 2026-12-24.
+```

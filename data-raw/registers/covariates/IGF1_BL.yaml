@@ -1,0 +1,24 @@
+names:
+- IGF1_BL
+type: continuous
+scope: specific
+units: ng/mL
+description: Subject's serum IGF-1 concentration before treatment, carried into a
+  model as a time-fixed per-subject covariate. Used to individualise the drug-free
+  baseline of a modelled IGF-1 turnover state through a normalised power form `(IGF1_BL
+  / ref)^exponent`. Distinct from a modelled IGF-1 state or output (e.g. the `igf1`
+  compartment of `Papathanasiou_2021_somatropin.R`), which evolves over time, and
+  from the `STIM_IGF1_NORM` signalling-ligand input of systems models.
+source_aliases:
+- alias: BIGF1
+  note: '`BIGF1`, `BIGF-1` -- Wu 2026 Table S5 (`BIGF1_EBSL`, the power effect of
+    baseline IGF-1 on the IGF-1 baseline EBSL) and main text.'
+  from: bullet
+example_models: Wu_2026_somatropin.R
+notes: 'Reference: used with a median-normalised power form. Reference observed: 32.3
+  ng/mL (Wu 2026 Study 2 median of twelve children with GHD; not printed, digitised
+  from Figure S4). The covariate-effect parameter form is `e_igf1_bl_<param>`. Follows
+  the `<BIOMARKER>_BL` family (`FERRITIN_BL`, `HEPCIDIN_BL`, `HGB_BL`); name ratified
+  2026-12-24.'
+gloss: canonical for baseline serum insulin-like growth factor 1 concentration
+section: Drug exposure metrics

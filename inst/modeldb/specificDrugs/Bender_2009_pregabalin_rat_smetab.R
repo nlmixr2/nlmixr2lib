@@ -41,7 +41,7 @@ Bender_2009_pregabalin_rat_smetab <- function() {
   )
 
   covariateData <- list(
-    SLDM = list(
+    CP_DESMETHYLSILDENAFIL_NGML = list(
       description = paste(
         "Time-varying plasma concentration of the active N-methyl",
         "metabolite of sildenafil (ng/mL), used as the saturable-",
@@ -152,7 +152,7 @@ Bender_2009_pregabalin_rat_smetab <- function() {
     # which CL is reduced by 50%), in the same units as [SLDM]
     # (ng/mL).
     # ------------------------------------------------------------
-    e_sldm_cl <- 1350 ; label("IC50 of [SLDM]-driven saturable inhibition on CL (ng/mL)")  # Table IV: theta_SLD = 1350 (RSE 28.37%)
+    e_desmethylsildenafil_cl <- 1350 ; label("IC50 of [SLDM]-driven saturable inhibition on CL (ng/mL)")  # Table IV: theta_SLD = 1350 (RSE 28.37%)
 
     # ------------------------------------------------------------
     # Between-subject variability (BSV, "omega^2_1" in Bender
@@ -213,7 +213,7 @@ Bender_2009_pregabalin_rat_smetab <- function() {
     #    the factor approaches 0 (full inhibition).
     # ------------------------------------------------------------
     cl <- exp(lcl + etalcl + iov_cl) *
-          (1 - SLDM / (e_sldm_cl + SLDM))
+          (1 - CP_DESMETHYLSILDENAFIL_NGML / (e_desmethylsildenafil_cl + CP_DESMETHYLSILDENAFIL_NGML))
     vc <- exp(lvc + etalvc + iov_vc)
     q  <- exp(lq  + etalq)
     vp <- exp(lvp)

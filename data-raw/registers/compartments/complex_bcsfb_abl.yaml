@@ -1,0 +1,10 @@
+names:
+- complex_bcsfb_abl
+role: Drug-TfR complex on the abluminal (CSF) face of the BCSFB; arrives by transcytosis
+  from `complex_bcsfb_lum`, dissociates to release drug into `csf`, internalized at
+  `kint`.
+example_models:
+- Muliaditan_2025_mab_mpbpk_human.R
+- Muliaditan_2025_mab_mpbpk_nhp.R
+gloss: canonical mPBPK drug-TfR complex, BCSFB abluminal
+section: Muliaditan 2025 TfR-mediated brain mPBPK states

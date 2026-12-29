@@ -1,0 +1,30 @@
+names:
+- TUM_CYTOGENETIC_HIGH_RISK
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator of high-risk cytogenetics in the plasma-cell clone of
+  multiple myeloma at baseline. 1 = high risk, 0 = standard risk or cytogenetic risk
+  not available. The TOURMALINE-MM1 trial publication (Moreau 2016, N Engl J Med 374:1621)
+  defined high risk as del(17p), t(4;14) or t(14;16); Srimani 2022 itself prints only
+  the high / standard / not-available categories (Table 1).
+reference_category: 0 (standard cytogenetic risk, or risk unavailable).
+source_aliases:
+- alias: BCYABCAT
+  note: '`BCYABCAT` -- Srimani 2022 Table 2 covariate code ("kR (BCYABCAT)").'
+  from: bullet
+example_models:
+- Srimani_2022_ixazomib_mprotein.R
+- Pitoy_2024_isatuximab.R
+notes: Member of the `TUM_<MARKER>` family alongside `TUM_17P_DEL` and `TUM_1P19Q_CODEL`.
+  It is a COMPOSITE of several abnormalities, so a source that reports del(17p) on
+  its own belongs under `TUM_17P_DEL`, not here; record in the per-model notes which
+  abnormalities the source's high-risk definition includes, because the definition
+  varies between trials (some add 1q21 gain or t(14;20)). Unavailable risk is pooled
+  with the reference in Srimani 2022; a source that fits a separate "not available"
+  level needs its own indicator. `Lin_2020_glasdegib_exposure.R` / `_treatment.R`
+  carry an unregistered `CYTO_POOR` for the acute-myeloid-leukaemia poor-risk cytogenetic
+  category, which uses a different (ELN / MRC) classification and is not an alias
+  of this entry.
+gloss: canonical for multiple-myeloma high-risk cytogenetics indicator
+section: Oncology

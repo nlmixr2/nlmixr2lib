@@ -1,0 +1,22 @@
+names:
+- CONMED_DECITABINE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is receiving decitabine as the hypomethylating-agent (HMA)
+  chemotherapy backbone during the study window; 0 = subject is on a different chemotherapy
+  backbone (e.g. low-dose cytarabine) or no HMA at all. Used as a treatment-arm indicator
+  in head-to-head trials that compare a hedgehog-pathway inhibitor (or other targeted
+  agent) layered on a decitabine backbone vs an alternative backbone in older adults
+  with AML or high-risk MDS who are ineligible for intensive chemotherapy.
+reference_category: 0 (subject is not on a decitabine backbone; typically paired with
+  `CONMED_GLASDEGIB = 1` in the only source (Lin 2020), where the decitabine arm carries
+  both indicators = 1 and the LDAC arms have `CONMED_DECITABINE = 0`).
+example_models: Lin_2020_glasdegib_decitabine.R
+notes: Specific scope because the only source is Lin 2020 BRIGHT AML 1003 Phase 1b
+  Arm B (5 AML + 2 MDS, n = 7). The reported CI of the glasdegib + decitabine hazard
+  reduction is wide (-95.0% to -28.6%) due to the small sample. Auto-approved member
+  of the `CONMED_<INN>` family.
+gloss: canonical for concomitant decitabine (hypomethylating-agent) chemotherapy backbone
+  indicator
+section: Concomitant / prior medication

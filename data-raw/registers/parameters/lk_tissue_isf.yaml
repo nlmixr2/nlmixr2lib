@@ -1,0 +1,9 @@
+names:
+- lk_tissue_isf
+type: paper-named-param
+role: Log-transformed tissue-to-interstitial-fluid transfer rate constant.
+example_models:
+- Mi_2023_cefquinome_pbpk.R
+- Sun_2026_tilmicosin_pbpk.R
+gloss: canonical log-transformed tissue-to-interstitial-fluid transfer rate constant
+section: Paper-named mechanistic parameters

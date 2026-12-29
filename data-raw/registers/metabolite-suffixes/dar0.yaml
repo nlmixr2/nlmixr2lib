@@ -1,0 +1,6 @@
+names:
+- dar0
+role: Drug-to-antibody ratio 0 (unconjugated antibody) ADC isoform species suffix.
+example_models: Rathi_2021_belantamab.R
+gloss: canonical DAR-0 ADC isoform suffix
+section: Metabolite / sibling-drug / payload suffixes

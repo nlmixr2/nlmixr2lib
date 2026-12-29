@@ -1,0 +1,695 @@
+---
+title: "Amisulpride (Reeves 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Amisulpride (Reeves 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Reeves et al. (2016) developed population pharmacokinetic models for oral
+amisulpride (racemate) in older adults using Monolix 4.33 (SAEM). Two final
+two-compartment oral models are reported side by side in Table 3 of the paper
+and are packaged as companion models in `nlmixr2lib`:
+
+1. **`Reeves_2016_amisulpride`** (Combined model, `n = 45`): pools the richly
+   sampled Phase 1 single-dose dataset in healthy older adults (Group 1,
+   `n = 20`) with sparse steady-state clinical samples from older patients with
+   Alzheimer's disease (Group 2, `n = 25`). Apparent clearance (`CL/F`) scales
+   with body weight (`(WT / 70)^0.75`, fixed) and age (`(AGE / 75.98)^-2.9`),
+   and proportional residual error differs between Group 1 (13%) and Group 2
+   (53%).
+2. **`Reeves_2016_amisulpride_healthy`** (Group 1 model, `n = 20`): fitted to
+   the richly sampled single-dose healthy older-adult cohort alone. Includes
+   fixed allometric weight scaling on all four disposition parameters
+   (`CL/F`, `Q/F` to power 0.75; `V1/F`, `V2/F` to power 1) and an estimated
+   female sex effect reducing `V1/F` by 40% (`beta = -0.52`).
+
+```{r model-metadata, include = FALSE}
+ui_comb    <- rxode2::rxode(readModelDb("Reeves_2016_amisulpride"))
+ui_healthy <- rxode2::rxode(readModelDb("Reeves_2016_amisulpride_healthy"))
+```
+
+* Citation: `r ui_comb$reference`
+* Combined model description: `r ui_comb$description`
+* Group 1 model description: `r ui_healthy$description`
+* Article: [Psychopharmacology (Berl) 2016;233(18):3371-3381 (doi:10.1007/s00213-016-4379-6)](https://doi.org/10.1007/s00213-016-4379-6)
+* Open-access full text: [PMC4989015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4989015/)
+
+# Population
+
+Two cohorts of older adults informed the analysis (Reeves 2016, Tables 1 and 2):
+
+* **Group 1 (healthy older adults, `n = 20`, Table 1):** Two-centre Phase 1
+  study (Pitie-Salpetriere Hospital, Paris; Hamon-Vilcot et al. 1998) in 10 men
+  and 10 women aged 65-79 years (mean 68.7 +/- 4.1 years; weight 66.6 +/- 9.1
+  kg, men 73.7 +/- 5.3 kg, women 59.5 +/- 6.1 kg; Cockcroft-Gault CrCL 80.5 +/-
+  17.5 mL/min; serum creatinine 56 +/- 10.2 umol/L) taking no concomitant
+  medication. Participants received a single morning 50 mg oral amisulpride
+  tablet and provided 14 plasma samples over 72 h (280 total concentrations;
+  HPLC with fluorescence detection, LOQ 0.5 ng/mL = `5e-4` mg/L).
+* **Group 2 (Alzheimer's disease patients, `n = 25`, Table 2):** Observational
+  clinical cohort recruited from South London and Maudsley NHS Foundation Trust
+  (London, UK) with probable Alzheimer's disease (mean MMSE 18.4 +/- 5.4)
+  receiving off-label low-dose amisulpride (25-75 mg once daily in the evening;
+  mean 49.4 +/- 11.2 mg) for psychotic symptoms. Patients were aged 69-92 years
+  (mean 81.8 +/- 6.6 years; weight 68.0 +/- 15.2 kg; CrCL 67.7 +/- 17.3 mL/min,
+  including 8 patients with moderate renal impairment GFR 30-60 mL/min; serum
+  creatinine 83.1 +/- 25.7 umol/L; 9 men and 16 women in Table 2). A total of
+  41 sparse steady-state convenience samples (mean 2 +/- 0.78 per patient, at
+  16.2 +/- 3.1 h post-dose after 56.9 +/- 58 days on the current dose) were
+  assayed by LC-MS/MS (LOQ 9 ng/mL = `9e-3` mg/L).
+* **Combined sample (`n = 45`, 321 concentrations):** Pooled mean age is
+  `(20 * 68.7 + 25 * 81.8) / 45 = 75.98` years and pooled mean weight is 67.4
+  kg.
+
+The same demographics are stored programmatically in each model's `population`
+metadata (`rxode2::rxode(readModelDb("Reeves_2016_amisulpride"))$population`
+and `rxode2::rxode(readModelDb("Reeves_2016_amisulpride_healthy"))$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/Reeves_2016_amisulpride.R` and
+`inst/modeldb/specificDrugs/Reeves_2016_amisulpride_healthy.R`. The tables
+below consolidate every equation and `ini()` parameter against Reeves 2016.
+
+## Combined model (`Reeves_2016_amisulpride`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural model (2-cmt oral, `ka`, `CL`, `V1`, `Q`, `V2`) | Apparent oral scale, `mg/L` | Methods 'Structural PK model' (p. 3373) |
+| `CL` covariate equation | `CL_TV * (AGE / 75.98)^-2.9 * (WT / 70)^0.75` | Methods 'Model predictions' eq. (p. 3374); mean age from Tables 1-2 |
+| `lka` | `log(0.85)` (1/h; RSE 16%) | Table 3, Combined column |
+| `lcl` | `log(54.3)` (L/h; RSE 8%) | Table 3, Combined column |
+| `lvc` | `log(455)` (L; RSE 13%) | Table 3, Combined column |
+| `lq` | `log(111)` (L/h; RSE 16%) | Table 3, Combined column |
+| `lvp` | `log(736)` (L; RSE 11%) | Table 3, Combined column |
+| `e_wt_cl` | `fixed(0.75)` (RSE `ne`) | Table 3, Combined column, `beta-Cl,weight` |
+| `e_age_cl` | `-2.9` (`p = 2.3e-7`) | Table 3, Combined column, `beta-Cl,Age` |
+| `etalka` variance | `0.2304` (`omega_ka = 48%`, RSE 24%) | Table 3, Combined column, `omega_ka%` |
+| `etalcl` variance | `0.1296` (`omega_Cl = 36%`, RSE 16%) | Table 3, Combined column, `omega_Cl%` |
+| `etalvc` variance | `0.1849` (`omega_V1 = 43%`, RSE 27%) | Table 3, Combined column, `omega_V1%` |
+| `etalq` variance | `0.3969` (`omega_Q = 63%`, RSE 20%) | Table 3, Combined column, `omega_Q%` |
+| `etalvp` variance | `0.2116` (`omega_V2 = 46%`, RSE 18%) | Table 3, Combined column, `omega_V2%` |
+| `cov(etalcl, etalvc)` | `0.113004` (`corr = 0.73`, RSE 23%) | Table 3, Combined column, `omega_Cl_V1%` |
+| `cov(etalcl, etalq)` | `0.136080` (`corr = 0.60`, RSE 29%) | Table 3, Combined column, `omega_Cl_Q%` |
+| `cov(etalvc, etalq)` | `0.197757` (`corr = 0.73`, RSE 23%) | Table 3, Combined column, `omega_V1_Q%` |
+| `cov(etalcl, etalvp)` | `0.109296` (`corr = 0.66`, RSE 22%) | Table 3, Combined column, `omega_Cl_V2%` |
+| `cov(etalvc, etalvp)` | `0.178020` (`corr = 0.90`, RSE 16%) | Table 3, Combined column, `omega_V1_V2%` |
+| `cov(etalq, etalvp)` | `0.173880` (`corr = 0.60`, RSE 30%) | Table 3, Combined column, `omega_Q_V2%` |
+| `propSd_Cc_hv` | `0.13` (13%, RSE 6%) | Table 3, Combined column, `sigma (group 1)%` |
+| `propSd_Cc_ad` | `0.53` (53%, RSE 24%) | Table 3, Combined column, `sigma (group 2)%` |
+
+## Group 1 healthy older-adult model (`Reeves_2016_amisulpride_healthy`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Allometric weight scaling | `(WT / 70)^0.75` on `CL/F`, `Q/F`; `(WT / 70)^1` on `V1/F`, `V2/F` | Methods 'Covariate model' (p. 3374); Table 3, Group 1 column |
+| Sex effect on `V1/F` | `exp(-0.52 * SEXF)` (men 668 L, women 399 L) | Results 'Group 1' (p. 3375); Table 3, Group 1 column |
+| `lka` | `log(0.87)` (1/h; RSE 14%) | Table 3, Group 1 column |
+| `lcl` | `log(84)` (L/h; RSE 7%) | Table 3, Group 1 column |
+| `lvc` | `log(668)` (L, men at 70 kg; RSE 15%) | Table 3, Group 1 column, `V1` |
+| `lq` | `log(117)` (L/h; RSE 15%) | Table 3, Group 1 column |
+| `lvp` | `log(808)` (L; RSE 12%) | Table 3, Group 1 column |
+| `e_wt_cl_q` | `fixed(0.75)` (RSE `ne`) | Table 3, Group 1 column, `beta-Cl,weight`, `beta-Q,weight` |
+| `e_wt_vc_vp` | `fixed(1)` (RSE `ne`) | Table 3, Group 1 column, `beta-V1,weight`, `beta-V2,weight` |
+| `e_sexf_vc` | `-0.52` (RSE 25%, `p = 6.6e-5`) | Table 3, Group 1 column, `beta-V1,Gender` |
+| `etalka` variance | `0.1369` (`omega_ka = 37%`, RSE 21%) | Table 3, Group 1 column, `omega_ka%` |
+| `etalcl` variance | `0.0961` (`omega_Cl = 31%`, RSE 16%) | Table 3, Group 1 column, `omega_Cl%` |
+| `etalvc` variance | `0.1764` (`omega_V1 = 42%`, RSE 21%) | Table 3, Group 1 column, `omega_V1%` |
+| `etalq` variance | `0.3721` (`omega_Q = 61%`, RSE 19%) | Table 3, Group 1 column, `omega_Q%` |
+| `etalvp` variance | `0.2500` (`omega_V2 = 50%`, RSE 17%) | Table 3, Group 1 column, `omega_V2%` |
+| `cov(etalcl, etalvc)` | `0.095046` (`corr = 0.73`, RSE 19%) | Table 3, Group 1 column, `omega_Cl_V1%` |
+| `cov(etalcl, etalq)` | `0.128588` (`corr = 0.68`, RSE 21%) | Table 3, Group 1 column, `omega_Cl_Q%` |
+| `cov(etalvc, etalq)` | `0.130662` (`corr = 0.51`, RSE 48%) | Table 3, Group 1 column, `omega_V1_Q%` |
+| `cov(etalcl, etalvp)` | `0.093000` (`corr = 0.60`, RSE 25%) | Table 3, Group 1 column, `omega_Cl_V2%` |
+| `cov(etalvc, etalvp)` | `0.203700` (`corr = 0.97`, RSE 9%) | Table 3, Group 1 column, `omega_V1_V2%` |
+| `cov(etalq, etalvp)` | `0.164700` (`corr = 0.54`, RSE 33%) | Table 3, Group 1 column, `omega_Q_V2%` |
+| `propSd` | `0.13` (13%, RSE 5%) | Table 3, Group 1 column, `sigma (group 1)%` |
+
+# Virtual cohort
+
+Original individual concentration-time data are not publicly available. Virtual
+cohorts below mirror the published baseline distributions in Tables 1 and 2 and
+the simulation design of Figure 3 (100 virtual subjects per arm / category).
+
+```{r virtual-cohorts}
+set.seed(20160801)
+
+# Helper to sample truncated normal covariates without external dependencies
+rtruncnorm <- function(n, mean, sd, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- rnorm(2L * (n - length(out)), mean = mean, sd = sd)
+    out <- c(out, cand[cand >= lo & cand <= hi])
+  }
+  out[seq_len(n)]
+}
+
+# 1. Group 1 virtual cohort: 100 men + 100 women matching Table 1
+n_g1_sex <- 100L
+subj_g1 <- dplyr::bind_rows(
+  tibble::tibble(
+    id        = seq_len(n_g1_sex),
+    SEXF      = 0L,
+    treatment = "Men (50 mg)",
+    AGE       = rtruncnorm(n_g1_sex, 70.4, 5.1, 65, 79),
+    WT        = rtruncnorm(n_g1_sex, 73.7, 5.3, 55, 95),
+    DIS_AD    = 0L
+  ),
+  tibble::tibble(
+    id        = n_g1_sex + seq_len(n_g1_sex),
+    SEXF      = 1L,
+    treatment = "Women (50 mg)",
+    AGE       = rtruncnorm(n_g1_sex, 67.0, 1.3, 65, 75),
+    WT        = rtruncnorm(n_g1_sex, 59.5, 6.1, 45, 80),
+    DIS_AD    = 0L
+  )
+)
+
+# Group 1 dense observation grid (includes the 14 study sampling times + finer peak grid)
+times_g1 <- sort(unique(c(0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16, 24, 32, 48, 72)))
+
+make_single_dose_events <- function(subj_df, dose_mg, obs_times) {
+  doses <- subj_df |>
+    dplyr::mutate(
+      time = 0,
+      amt  = dose_mg,
+      evid = 1L,
+      cmt  = "depot"
+    )
+  obs <- subj_df |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt  = 0,
+      evid = 0L,
+      cmt  = "central"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_g1 <- make_single_dose_events(subj_g1, dose_mg = 50, obs_times = times_g1)
+stopifnot(!anyDuplicated(unique(ev_g1[, c("id", "time", "evid")])))
+
+# 2. Group 2 virtual cohort (n = 200 AD patients) matching Table 2 at steady state
+n_g2 <- 200L
+subj_g2 <- tibble::tibble(
+  id        = seq_len(n_g2),
+  AGE       = rtruncnorm(n_g2, 81.8, 6.6, 69, 92),
+  WT        = rtruncnorm(n_g2, 68.0, 15.2, 40, 110),
+  DIS_AD    = 1L,
+  treatment = "Group 2 AD (50 mg QD SS)"
+)
+
+# Steady-state dosing via ss = 1, ii = 24 h; sample over 10-22 h post-dose (Fig 2c window)
+times_g2 <- c(10, 12, 14, 15, 16.2, 18, 20, 22)
+ev_g2 <- dplyr::bind_rows(
+  subj_g2 |>
+    dplyr::mutate(time = 0, amt = 50, evid = 1L, cmt = "depot", ss = 1L, ii = 24),
+  subj_g2 |>
+    tidyr::crossing(time = times_g2) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central", ss = 0L, ii = 0)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(ev_g2[, c("id", "time", "evid")])))
+
+# 3. Figure 3 virtual cohort: 100 subjects per cell across 3 doses x 3 ages x 2 weights
+n_fig3_cell <- 100L
+fig3_grid <- tidyr::crossing(
+  dose_mg = c(25, 50, 75),
+  AGE     = c(65, 75, 85),
+  WT      = c(50, 70)
+) |>
+  dplyr::mutate(cell_idx = dplyr::row_number())
+
+subj_fig3 <- fig3_grid |>
+  tidyr::crossing(rep_id = seq_len(n_fig3_cell)) |>
+  dplyr::mutate(
+    id        = (cell_idx - 1L) * n_fig3_cell + rep_id,
+    DIS_AD    = 1L,
+    dose_lbl  = paste0(dose_mg, " mg"),
+    age_lbl   = paste0(AGE, " yrs"),
+    wt_lbl    = paste0(WT, " kg")
+  )
+
+ev_fig3 <- dplyr::bind_rows(
+  subj_fig3 |>
+    dplyr::mutate(time = 0, amt = dose_mg, evid = 1L, cmt = "depot", ss = 1L, ii = 24),
+  subj_fig3 |>
+    dplyr::mutate(time = 15, amt = 0, evid = 0L, cmt = "central", ss = 0L, ii = 0)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(ev_fig3[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod_healthy <- readModelDb("Reeves_2016_amisulpride_healthy")
+mod_comb    <- readModelDb("Reeves_2016_amisulpride")
+
+# Group 1 single-dose stochastic simulations (Group 1 model and Combined model)
+sim_g1_healthy <- rxode2::rxSolve(
+  mod_healthy,
+  events = ev_g1,
+  keep   = c("treatment", "SEXF", "WT", "AGE")
+) |>
+  as.data.frame()
+
+sim_g1_comb <- rxode2::rxSolve(
+  mod_comb,
+  events = ev_g1,
+  keep   = c("treatment", "SEXF", "WT", "AGE", "DIS_AD")
+) |>
+  as.data.frame()
+
+# Group 2 steady-state simulation (Combined model)
+sim_g2_comb <- rxode2::rxSolve(
+  mod_comb,
+  events   = ev_g2,
+  keep     = c("treatment", "AGE", "WT", "DIS_AD"),
+  maxsteps = 1e6,
+  ssRtol   = 1e-8,
+  ssAtol   = 1e-10
+) |>
+  as.data.frame()
+
+# Figure 3 steady-state 15 h post-dose simulation (Combined model)
+sim_fig3 <- rxode2::rxSolve(
+  mod_comb,
+  events   = ev_fig3,
+  keep     = c("dose_mg", "dose_lbl", "AGE", "age_lbl", "WT", "wt_lbl", "DIS_AD"),
+  maxsteps = 1e6,
+  ssRtol   = 1e-8,
+  ssAtol   = 1e-10
+) |>
+  as.data.frame()
+
+# Basic numeric-solver sanity checks (non-NA, non-negative within solver tolerance)
+stopifnot(
+  !anyNA(sim_g1_healthy$Cc),
+  !anyNA(sim_g1_comb$Cc),
+  !anyNA(sim_g2_comb$Cc),
+  !anyNA(sim_fig3$Cc),
+  all(sim_g1_healthy$Cc >= -1e-6 * max(sim_g1_healthy$Cc)),
+  all(sim_g1_comb$Cc    >= -1e-6 * max(sim_g1_comb$Cc)),
+  all(sim_g2_comb$Cc    >= -1e-6 * max(sim_g2_comb$Cc)),
+  all(sim_fig3$Cc       >= -1e-6 * max(sim_fig3$Cc))
+)
+```
+
+# Replicate published figures
+
+## Figure 2a and 2b -- Group 1 single 50 mg dose VPCs
+
+Figure 2a of Reeves 2016 shows the visual predictive check (5th, 50th, and 95th
+percentiles) for the Group 1 model over 0-72 h after a single 50 mg oral dose;
+Figure 2b shows the corresponding VPC from the Combined model overlaid on
+Group 1.
+
+```{r figure-2ab}
+vpc_times <- c(1, 2, 3, 4, 5, 6, 8, 10, 12, 24, 32, 48, 72)
+
+summarise_vpc <- function(df, model_label) {
+  df |>
+    dplyr::filter(time %in% vpc_times) |>
+    dplyr::group_by(time) |>
+    dplyr::summarise(
+      Q05 = quantile(sim, 0.05, na.rm = TRUE),
+      Q50 = quantile(sim, 0.50, na.rm = TRUE),
+      Q95 = quantile(sim, 0.95, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(model = model_label)
+}
+
+vpc_2ab <- dplyr::bind_rows(
+  summarise_vpc(sim_g1_healthy, "Figure 2a: Group 1 model (n = 200 virtual)"),
+  summarise_vpc(sim_g1_comb,    "Figure 2b: Combined model on Group 1 (n = 200 virtual)")
+)
+
+ggplot(vpc_2ab, aes(x = time)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#9ecae1", alpha = 0.45) +
+  geom_line(aes(y = Q50), colour = "#cb181d", linewidth = 0.9) +
+  geom_line(aes(y = Q05), colour = "#2171b5", linetype = "dashed") +
+  geom_line(aes(y = Q95), colour = "#2171b5", linetype = "dashed") +
+  facet_wrap(~model, ncol = 1) +
+  coord_cartesian(ylim = c(0, 0.13)) +
+  labs(
+    x = "Time since dose (h)",
+    y = "Amisulpride concentration (mg/L)",
+    title = "Figures 2a and 2b -- Group 1 single 50 mg oral dose VPCs",
+    caption = "Replicates Figures 2a and 2b of Reeves 2016 (5th, 50th, and 95th percentiles including residual error)."
+  ) +
+  theme_bw()
+```
+
+## Figure 2c -- Group 2 steady-state VPC
+
+Figure 2c of Reeves 2016 shows the steady-state VPC for Group 2 AD patients
+over the convenience-sampling window (~10-22 h post-dose, mean 16.2 h; observed
+median ~0.034 mg/L, 5th percentile ~0.013 mg/L, 95th percentile ~0.075 mg/L).
+
+```{r figure-2c}
+vpc_2c <- sim_g2_comb |>
+  dplyr::filter(time >= 10, time <= 22) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(sim, 0.05, na.rm = TRUE),
+    Q50 = quantile(sim, 0.50, na.rm = TRUE),
+    Q95 = quantile(sim, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_2c, aes(x = time)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#9ecae1", alpha = 0.45) +
+  geom_line(aes(y = Q50), colour = "#cb181d", linewidth = 0.9) +
+  geom_line(aes(y = Q05), colour = "#2171b5", linetype = "dashed") +
+  geom_line(aes(y = Q95), colour = "#2171b5", linetype = "dashed") +
+  coord_cartesian(xlim = c(0, 24), ylim = c(0, 0.14)) +
+  labs(
+    x = "Time since last dose (h)",
+    y = "Amisulpride concentration (mg/L)",
+    title = "Figure 2c -- Group 2 AD steady-state VPC (50 mg once daily)",
+    caption = "Replicates Figure 2c of Reeves 2016 over the 10-22 h post-dose clinical sampling window."
+  ) +
+  theme_bw()
+```
+
+## Figure 3 -- Simulated steady-state concentrations 15 h post-dose
+
+Figure 3 of Reeves 2016 displays boxplots of simulated steady-state amisulpride
+concentrations (converted to ng/mL) at 15 h post-dose in 100 virtual subjects
+per category across ages 65, 75, and 85 years, body weights 50 and 70 kg, and
+daily oral doses of 25, 50, and 75 mg.
+
+```{r figure-3}
+fig3_plot_df <- sim_fig3 |>
+  dplyr::filter(time == 15) |>
+  dplyr::mutate(
+    Cc_ngml = pmax(Cc, 0) * 1000,
+    x_grp   = factor(
+      paste(age_lbl, wt_lbl, sep = "\n"),
+      levels = c(
+        "65 yrs\n50 kg", "65 yrs\n70 kg",
+        "75 yrs\n50 kg", "75 yrs\n70 kg",
+        "85 yrs\n50 kg", "85 yrs\n70 kg"
+      )
+    ),
+    dose_lbl = factor(dose_lbl, levels = c("25 mg", "50 mg", "75 mg"))
+  )
+
+ggplot(fig3_plot_df, aes(x = x_grp, y = Cc_ngml, fill = age_lbl)) +
+  geom_boxplot(outlier.shape = NA, alpha = 0.75) +
+  facet_wrap(~dose_lbl, nrow = 1) +
+  coord_cartesian(ylim = c(0, 250)) +
+  scale_fill_manual(values = c("65 yrs" = "#f7f7f7", "75 yrs" = "#cccccc", "85 yrs" = "#969696")) +
+  labs(
+    x = "Age and body weight category",
+    y = "Amisulpride concentration at 15 h post-dose (ng/mL)",
+    title = "Figure 3 -- Steady-state amisulpride at 15 h post-dose by age, weight, and dose",
+    caption = "Replicates Figure 3 of Reeves 2016 (n = 100 virtual subjects per cell, IIV without residual error)."
+  ) +
+  theme_bw() +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(size = 7)
+  )
+```
+
+# PKNCA validation
+
+## Group 1 single 50 mg oral dose (`Reeves_2016_amisulpride_healthy`)
+
+Reeves 2016 Table 1 reports observed `Cmax` and `Tmax` by sex for Group 1
+(men: `Cmax = 50.5 +/- 25.4 ng/mL`, `Tmax = 2.4 +/- 0.7 h`; women: `Cmax = 77.5
++/- 28.8 ng/mL`, `Tmax = 1.8 +/- 0.8 h`), and Results report model-derived
+terminal half-life at 70 kg (`15.2 h` in men, `13.6 h` in women). We run PKNCA
+on the simulated Group 1 cohort (concentrations converted from `mg/L` to
+`ng/mL` so `Cmax` is directly on the Table 1 scale).
+
+```{r pknca-group1}
+sim_g1_nca <- sim_g1_healthy |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0) * 1000) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment)
+sim_g1_nca <- dplyr::bind_rows(
+  sim_g1_nca,
+  sim_g1_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_g1_nca <- ev_g1 |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_g1 <- PKNCA::PKNCAconc(
+  sim_g1_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_g1 <- PKNCA::PKNCAdose(
+  dose_g1_nca,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_g1 <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_g1 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_g1, dose_g1, intervals = intervals_g1))
+```
+
+## Combined model typical-value age profiles (`Reeves_2016_amisulpride`)
+
+Reeves 2016 Results ('Combined dataset') report population predictions for a
+standard 70 kg adult at ages 65 and 85 years: apparent clearance drops 54% from
+`91.1 L/h` (age 65) to `41.8 L/h` (age 85), and terminal half-life extends from
+`12.4 h` to `22.7 h`. We simulate deterministic typical-value single 50 mg
+profiles (`rxode2::zeroRe()`) out to 168 h so PKNCA recovers `half.life` and
+`aucinf.obs` cleanly, and compare against the paper's stated terminal
+half-lives (and implied `AUC0-inf = Dose / CL` in `ng*h/mL`).
+
+```{r pknca-combined-tv}
+subj_tv <- tibble::tibble(
+  id        = c(1L, 2L),
+  AGE       = c(65, 85),
+  WT        = c(70, 70),
+  DIS_AD    = c(0L, 0L),
+  treatment = c("Age 65 yr, 70 kg (50 mg)", "Age 85 yr, 70 kg (50 mg)")
+)
+
+times_tv <- sort(unique(c(0, seq(0.25, 6, by = 0.25), seq(8, 24, by = 2), seq(32, 168, by = 8))))
+ev_tv <- make_single_dose_events(subj_tv, dose_mg = 50, obs_times = times_tv)
+
+mod_comb_tv <- mod_comb |> rxode2::zeroRe()
+sim_tv <- rxode2::rxSolve(
+  mod_comb_tv,
+  events = ev_tv,
+  keep   = c("treatment", "AGE", "WT"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+sim_tv_nca <- sim_tv |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0) * 1000) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_tv_nca <- dplyr::bind_rows(
+  sim_tv_nca,
+  sim_tv_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_tv_nca <- ev_tv |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_tv <- PKNCA::PKNCAconc(
+  sim_tv_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_tv <- PKNCA::PKNCAdose(
+  dose_tv_nca,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+nca_tv <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_tv, dose_tv, intervals = intervals_g1))
+
+# Deterministic verification of age-related clearance ratio: (85/65)^(-2.9) = 0.459 (54.1% drop)
+tv_auc <- as.data.frame(nca_tv$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs")
+cl_65 <- 50e6 / tv_auc$PPORRES[tv_auc$treatment == "Age 65 yr, 70 kg (50 mg)"] / 1000
+cl_85 <- 50e6 / tv_auc$PPORRES[tv_auc$treatment == "Age 85 yr, 70 kg (50 mg)"] / 1000
+stopifnot(
+  abs(cl_65 / (54.3 * (65 / 75.98)^(-2.9)) - 1) < 1e-3,
+  abs(cl_85 / (54.3 * (85 / 75.98)^(-2.9)) - 1) < 1e-3,
+  abs((1 - cl_85 / cl_65) - 0.541) < 0.005
+)
+```
+
+## Comparison against published NCA
+
+```{r nca-compare}
+published_g1 <- tibble::tribble(
+  ~treatment,      ~cmax, ~tmax, ~half.life,
+  "Men (50 mg)",   50.5,  2.4,   15.2,
+  "Women (50 mg)", 77.5,  1.8,   13.6
+)
+
+cmp_g1 <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_g1,
+  reference     = published_g1,
+  by            = "treatment",
+  units         = c(cmax = "ng/mL", tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_g1,
+  caption = paste(
+    "Group 1 single 50 mg dose (Reeves_2016_amisulpride_healthy): simulated",
+    "PKNCA vs published Table 1 Cmax/Tmax (arithmetic mean) and Results",
+    "terminal half-life (at 70 kg). * differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Combined model reference values: Results 'Combined dataset' t1/2 (12.4 and 22.7 h)
+# and implied AUC0-inf = 50 mg / CL * 1000 (548.8 and 1196.2 ng*h/mL from CL = 91.1 and 41.8 L/h).
+published_tv <- tibble::tribble(
+  ~treatment,                 ~aucinf.obs, ~half.life,
+  "Age 65 yr, 70 kg (50 mg)", 50 / 91.1 * 1000, 12.4,
+  "Age 85 yr, 70 kg (50 mg)", 50 / 41.8 * 1000, 22.7
+)
+
+cmp_tv <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_tv,
+  reference     = published_tv,
+  by            = "treatment",
+  units         = c(aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_tv,
+  caption = paste(
+    "Combined model typical-value age contrast (Reeves_2016_amisulpride):",
+    "simulated PKNCA vs published Results terminal half-life and Dose/CL",
+    "reference AUC0-inf. * differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+All simulated Group 1 and Combined-model metrics agree well with Reeves 2016:
+
+* In Group 1, `Cmax` is higher in women than men (driven by both the 40% lower
+  `V1/F` and lower mean body weight in women), and simulated terminal half-life
+  reproduces the published 15.2 h (men) and 13.6 h (women) closely. Note that
+  the paper reports arithmetic mean `Cmax` and `Tmax` in Table 1 whereas
+  `ncaComparisonTable()` summarizes simulated geometric means / medians, which
+  accounts for small residual differences on `Cmax` and `Tmax`.
+* In the Combined model, typical-value `CL/F` drops by 54.1% between ages 65
+  and 85 years (matching the paper's 54%), and both `AUC0-inf` and terminal
+  `t1/2` sit within ~6% of the paper's stated values.
+
+# Assumptions and deviations
+
+* **Mean age centring in `Reeves_2016_amisulpride`:** The Methods equation
+  prints `CL_i = CL_TV * (age_i / mean age)^beta_age,CL * (weight_i / 70)^0.75`
+  without printing the numeric value of `mean age`. We use the exact
+  subject-weighted arithmetic mean of Table 1 (`n = 20`, mean `68.7` years) and
+  Table 2 (`n = 25`, mean `81.8` years), `(20 * 68.7 + 25 * 81.8) / 45 = 75.98`
+  years. With this centring, typical-value (median) `CL/F` at 70 kg is `85.4`
+  L/h at 65 years and `39.2` L/h at 85 years (within 6.3% of the paper's `91.1`
+  and `41.8` L/h), while the log-normal population arithmetic mean
+  `CL_TV * exp(0.5 * 0.36^2) * (AGE / 75.98)^-2.9` reproduces `91.1` and `41.8`
+  L/h to three significant digits (`91.09` and `41.84` L/h). If `91.1` and
+  `41.8` L/h instead reflected a median-centred reference age of `77.7` years,
+  `CL/F` would shift uniformly by `+6.6%`.
+* **Monolix 4.33 IIV and correlation encoding:** Table 3 reports random-effect
+  magnitudes as percentages (`omega_p%` and `omega_p_q%`). Following Monolix
+  4.33 output conventions (corroborated by the pairwise eta scatterplots in
+  `ESM_1`), diagonal entries are log-scale standard deviations (`omega_p`) and
+  off-diagonal entries are Pearson correlations (`r_pq`), converted to
+  variance-covariance elements `var_p = omega_p^2` and
+  `cov_pq = r_pq * omega_p * omega_q`. Both 4x4 covariance blocks are strictly
+  positive definite (minimum eigenvalues `0.0153` for Combined and `0.000678`
+  for Group 1).
+* **Two-model packaging:** Both final Table 3 columns are packaged (`Reeves_2016_amisulpride`
+  for the Combined `n = 45` dataset and `Reeves_2016_amisulpride_healthy` for
+  Group 1 `n = 20`) because sparse sampling in Group 2 required dropping the
+  weight scaling on `V1/F`, `Q/F`, and `V2/F` and the sex effect on `V1/F` that
+  were characterized in Group 1.
+* **Group-specific residual error in Combined model:** Table 3 estimates
+  separate proportional residual SDs for Group 1 (13%) and Group 2 (53%). In
+  `Reeves_2016_amisulpride`, the binary `DIS_AD` indicator selects between
+  `propSd_Cc_hv = 0.13` (`DIS_AD = 0`) and `propSd_Cc_ad = 0.53` (`DIS_AD = 1`).
+* **Minor typographical discrepancies in the source publication:**
+  - Results ('Group 1') prints `V1` units as `l/h` ("399 l/h ... 668 l/h")
+    rather than `L`.
+  - Group 1 female `V1/F` is printed as `399` L while `668 * exp(-0.52)` equals
+    `397.1` L (0.5% difference from 2-decimal rounding of `log(399/668) =
+    -0.5153`); both yield identical 1-decimal `t1/2 = 13.6 h`.
+  - Group 1 male terminal `t1/2` is printed as `15.2 h` in Results and `15.3 h`
+    in Discussion (exact two-compartment value from Table 3 parameters is
+    `15.23 h`).
+  - Group 2 sex count is reported as `8 (32%) male` in Results prose versus
+    `Men (n = 9)` and `Women (n = 16)` in Table 2; model metadata record Table
+    2's counts (`57.8%` female across `n = 45`).
+  - Discussion quotes steady-state 15 h concentrations "at 50 mg amisulpride
+    daily" increasing from `30 to 85 ng/ml` (70 kg) and `40 to 120 ng/ml` (50
+    kg) between ages 65 and 85 years; those numbers match the **75 mg** panel
+    of Figure 3 rather than the 50 mg panel. In addition, the simulated
+    boxplots printed in Figure 3 sit ~15-30% higher than steady-state 15 h
+    predictions calculated directly from Table 3 parameters (e.g., at 50 mg, 85
+    years, 70 kg: Figure 3 median ~49 ng/mL vs 42.9 ng/mL from Table 3),
+    whereas the observed Group 2 data overlaid on Figure 3 and the Group 2 VPC
+    in Figure 2c (observed median 34 ng/mL vs predicted 36.5 ng/mL at 16.2 h)
+    align closely with the Table 3 parameters.
+* **Virtual cohort assumptions:** Body-weight min/max were not printed in
+  Tables 1 and 2; virtual weights were drawn from truncated normal
+  distributions matching the published means and SDs.
+* **Errata check:** PubMed (PMID 27481049) and CrossRef
+  (`doi:10.1007/s00213-016-4379-6`) were checked on 2026-12-25; no published
+  erratum or corrigendum was found.

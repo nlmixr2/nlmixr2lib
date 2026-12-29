@@ -1,0 +1,21 @@
+names:
+- STUDY_SAWYER_PART1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from part 1 (the dose-finding cohort) of SAWYER (BO25341,
+  NCT01292603), in which previously untreated chronic lymphocytic leukemia patients
+  received intravenous rituximab in cycles 1-5 and a single subcutaneous dose of 1400-2200
+  mg in cycle 6; 0 = record from SAWYER part 2 or from another pooled study.
+reference_category: 0 (SAWYER part 2 in Gibiansky 2021).
+source_aliases:
+- alias: COHA
+  note: '`COHA` -- Gibiansky 2021 Supplementary Table S5, `IF(STU.EQ.25341.AND.ARM.EQ.1)
+    COHA = 1`; Table 3 labels its effect "effect of SAWYER Part 1 on residual error".'
+  from: bullet
+example_models: Gibiansky_2021_rituximab.R
+notes: Member of the `STUDY_<id>` auto-approve family. A residual-error stratum only
+  in the founding model. Part 2 records (the randomised i.v.-versus-s.c. comparison)
+  take 0 and are the reference. Set 0 when simulating new subjects.
+gloss: canonical for the SAWYER rituximab phase Ib part 1 dose-finding cohort indicator
+section: In-vitro signaling-network perturbation inputs

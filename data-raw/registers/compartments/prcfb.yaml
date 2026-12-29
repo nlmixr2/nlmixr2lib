@@ -1,0 +1,19 @@
+names:
+- prcfb
+role: Change from baseline in the electrocardiographic PR interval (onset of the P
+  wave to the start of the QRS complex), in milliseconds, a signed quantity. Used
+  as the observation variable of concentration-PR models, the atrioventricular-conduction
+  companion of a concentration-QTc analysis. Change-score name by the library-wide
+  `<state>cfb` convention; no absolute-PR sibling is registered.
+source_aliases:
+- alias: prcfb
+  note: '`PR change from baseline`, `delta PR` (Gupta 2020 Figure 4d and Methods equation
+    3) -- translate to `prcfb`.'
+  from: header
+example_models: Gupta_2020_brigatinib_PR.R
+notes: Positive values are PR prolongation (slowed atrioventricular conduction). Residual
+  error follows the standard per-output rule (`addSd` for a single-output model, `addSd_prcfb`
+  when multi-output). Distinct from `QTc` / `QTcF` (ventricular repolarisation) and
+  `hrcfb` (rate).
+gloss: canonical change in PR interval output
+section: Paper-specific PD-endpoint output states

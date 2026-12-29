@@ -1,0 +1,37 @@
+names:
+- TRT_CORTICOSTEROID
+- TRT_IMMUNOSUPPRESSANT
+- TRT_RAS_BLOCKER
+- TRT_ANTIPLATELET
+- TRT_OMEGA3_FA
+- TRT_OTHER_IGAN
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary study-arm drug-class indicators for IgA-nephropathy treatment:
+  1 = the arm received a drug of that class, 0 otherwise. `TRT_CORTICOSTEROID` = systemic
+  corticosteroid; `TRT_IMMUNOSUPPRESSANT` = non-steroid immunosuppressant (e.g. mycophenolate
+  mofetil, cyclophosphamide, azathioprine, calcineurin inhibitors); `TRT_RAS_BLOCKER`
+  = renin-angiotensin system blocker (ACE inhibitor or angiotensin receptor blocker);
+  `TRT_ANTIPLATELET` = antiplatelet agent; `TRT_OMEGA3_FA` = N-3 (omega-3) polyunsaturated
+  fatty acids (fish oil); `TRT_OTHER_IGAN` = any agent outside those five classes,
+  or a combination of drugs from different classes. Exactly one indicator is 1 on
+  a drug arm and all six are 0 on a placebo arm.'
+reference_category: 0 (placebo arm, or a different drug class).
+source_aliases:
+- alias: Corticosteroids
+  note: '`Corticosteroids`, `Immunosuppressant`, `RAS blockers`, `Antiplatelet agents`,
+    `N-3 fatty acids`, `Other drugs` -- Yu 2022 Tables 1-3 class labels, which follow
+    the Japanese Society of Nephrology 2014 guideline classification.'
+  from: bullet
+example_models: Yu_2022_igaNephropathy_mbma.R
+notes: 'Specific scope. Class-level members of the `TRT_` family, following `TRT_ANTIPD1`
+  and `TRT_ANTIPCSK9_SIRNA`: the source pools many agents under each class, so no
+  `TRT_<INN>` or bare-INN arm indicator applies. `TRT_OTHER_IGAN` carries a disease
+  suffix because "other" is defined by exclusion from the five named IgA-nephropathy
+  classes and has no meaning outside that classification; a different disease''s residual
+  class should register its own name. Distinct from `CONMED_STEROID`, which flags
+  background corticosteroid use in a model of some other drug; here the corticosteroid
+  is the studied treatment of the arm.'
+gloss: canonical for IgA-nephropathy drug-class treatment-arm indicators
+section: Formulation / assay / study

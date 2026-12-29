@@ -1,0 +1,45 @@
+names:
+- MIX_SLOW_ELIM_EFV
+type: binary
+scope: specific
+units: (binary)
+description: Per-subject latent mixture-model class indicator from the Chala 2023
+  NONMEM `$MIX` block. 1 = subject classified to the minority slow-eliminator subpopulation,
+  whose typical CL/F is 0.2829 times that of the main population (about 3.5-fold lower);
+  0 = subject classified to the majority main population. Not a measured clinical
+  covariate -- the assignment is the per-subject latent-class index from the `$MIX`
+  block, and no covariate in the paper's screen identified the class. Time-fixed per
+  subject.
+reference_category: 0 (majority main population; 92.5% of the source cohort).
+source_aliases:
+- alias: MIXNUM
+  note: '`MIXNUM` -- NONMEM `$MIX` block class index in the Chala 2023 estimation
+    run (`$MIX NSPOP=2; P(1) = THETA(11); P(2) = 1 - P(1)`, with `MIXPOP1 = 1` when
+    `MIXNUM.EQ.1` and `CLMIX = THETA(12)**MIXPOP1`); component 1 is the slow class
+    with P = 0.07511, so the binary indicator is `MIX_SLOW_ELIM_EFV = as.integer(MIXNUM
+    == 1)`.'
+  from: bullet
+example_models:
+- Chala_2023_efavirenz.R
+- Gengiah_2012_efavirenz.R
+notes: 'Registered as the efavirenz sibling that the `MIX_SLOW_ELIM_NVP` Notes block
+  pre-named ("future fast/slow CYP2B6-driven elimination mixtures for other antiretrovirals
+  (e.g., efavirenz ...) should register sibling canonicals (`MIX_SLOW_ELIM_EFV`, etc.)
+  rather than reuse this entry"). Estimated population probability of `MIX_SLOW_ELIM_EFV
+  = 1` is 0.07511 (RSE 71%; bootstrap median 0.09, 95% CI 0.014-0.272; Chala 2023
+  Table 2 ''Proportion of an unknown subpopulation among the studied population'').
+  For typical-value simulation set `MIX_SLOW_ELIM_EFV = 0` (the recommended default);
+  for population simulation draw `MIX_SLOW_ELIM_EFV ~ Bernoulli(0.075)` per subject,
+  which is what Chala 2023 did for its own Figure 3 Monte-Carlo simulations (Methods:
+  "randomly assigned to an unknown subpopulation at the probability of 8%"). Unlike
+  `MIX_SLOW_ELIM_NVP`, this mixture is orthogonal to -- not a substitute for -- genotype
+  covariates: `Chala_2023_efavirenz.R` carries CYP2B6*6 and ABCB1 rs3842 genotype
+  effects on CL/F *and* this latent class simultaneously, and the Chala 2023 Discussion
+  speculates the class "might represent unstudied covariates like other CYP2B6 and
+  CYP2A6 polymorphisms", neither of which was genotyped. Note the reference-category
+  convention differs from the general `MIX_FAST_ELIM` column, where `1` marks the
+  fast class; the `_SLOW_ELIM_` names put the minority slow class at `1` so that `0`
+  is the ordinary simulation default.'
+gloss: 'canonical for binary mixture-model class indicator: slow-vs-typical efavirenz
+  apparent-oral-clearance subpopulation'
+section: Occasion / period (IOV)

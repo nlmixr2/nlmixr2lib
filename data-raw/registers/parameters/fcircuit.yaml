@@ -1,0 +1,20 @@
+names:
+- fcircuit
+type: paper-named-param
+role: 'Unitless factor that multiplies both the volume and the exchange flow of a
+  lumped extracorporeal-circuit compartment, scaling a nominal circuit (a priming
+  volume and a blood flow) to the fraction that exchanges with the modelled plasma:
+  `vcircuit <- CIRCUIT_PRIME_VOL * fcircuit`, `qcircuit <- q_blood_circuit * (WT /
+  70)^0.75 * fcircuit`.'
+example_models: Gebreyesus_2024_cefazolin.R
+notes: Ratified by the maintainers 2026-11-06 (PMC11881764). Carried bare, like `fdepot`,
+  because it is estimated without between-subject variability on a bounded scale.
+  Distinct from `hct` (a measured haematocrit; a value of 1 - `hct` would be a derived
+  plasma fraction, not an estimate), from `krbc` (a red-cell partition ratio) from
+  the `sf<n>` Kpu scaling factors, whose entry forbids reuse for a generic scaling
+  factor, and from the `f<matrix>` concentration ratios (`circuit` is not a sampled
+  matrix; nothing is measured in it). One factor scales both volume and flow, so the
+  circuit's exchange rate constant out of the circuit (`qcircuit / vcircuit`) does
+  not depend on it; a paper that scales the two separately needs two parameters.
+gloss: canonical scaling factor on an extracorporeal circuit's volume and flow
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

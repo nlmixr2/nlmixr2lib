@@ -1,0 +1,646 @@
+---
+title: "Crystalloid fluid volume kinetics (Hahn 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Crystalloid fluid volume kinetics (Hahn 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hahn_2024_crystalloid_1000_2000mL"))$reference`
+* Article: [Frontiers in Physiology 15:1439035 (2024)](https://doi.org/10.3389/fphys.2024.1439035)
+* Supplementary Material: [Frontiers Supplementary File 1](https://www.frontiersin.org/articles/10.3389/fphys.2024.1439035/full#supplementary-material)
+
+Hahn (2024) fitted nine independent population volume-kinetic models in Phoenix NLME (FOCE-ELS) to describe how intravenous crystalloid fluid (Ringer's acetate, Ringer's lactate, and 0.9% isotonic saline) sequentially recruits up to three serially connected (catenary) body fluid spaces as infused volume and rate increase: an operational central plasma volume (`central`, $V_c$), a fast-exchange interstitial fluid space (`peripheral1`, $V_{t1}$), and a remote slow-exchange interstitial "third space" (`peripheral2`, $V_{t2}$) that communicates exclusively with `peripheral1`. Each subgroup is packaged as its own `nlmixr2lib` model matching the author's independent-fit structure:
+
+```{r model-list}
+subgroup_info <- tibble::tribble(
+  ~model,                                ~subgroup,               ~cmts, ~dose_mL, ~tinf_min, ~wt_mean, ~obs_urine_mL, ~setting,
+  "Hahn_2024_crystalloid_250_500mL",     "250-500 mL",            "1-vol*",  397,       15,       79,          332, "Awake volunteers",
+  "Hahn_2024_crystalloid_500_1000mL",    "500-1,000 mL",          "2-vol",   856,       26,       74,          548, "Awake volunteers",
+  "Hahn_2024_crystalloid_1000_2000mL",   "1,000-2,000 mL",        "3-vol",  1762,       30,       73,          922, "Awake volunteers",
+  "Hahn_2024_crystalloid_2000_2700mL",   "2,000-2,700 mL",        "3-vol",  2170,       30,       88,         1013, "Awake volunteers",
+  "Hahn_2024_crystalloid_fast",          "Fast (15 min, >1 L)",   "3-vol",  1941,       15,       79,          923, "Awake volunteers",
+  "Hahn_2024_crystalloid_extended",      "Extended (45-80 min)",  "2-vol",  1321,       51,       70,          764, "Awake volunteers",
+  "Hahn_2024_crystalloid_anaesthesia",   "General anaesthesia",   "3-vol",  1779,       30,       71,           73, "Special settings",
+  "Hahn_2024_crystalloid_haemorrhage",   "Haemorrhage",           "3-vol",  1841,       30,       75,          737, "Special settings",
+  "Hahn_2024_crystalloid_inflammation",  "Inflammation",          "3-vol",   869,       35,       58,          118, "Special settings"
+)
+
+subgroup_info |>
+  dplyr::select(model, subgroup, cmts, dose_mL, tinf_min, wt_mean) |>
+  dplyr::rename(
+    "Model name"          = model,
+    "Subgroup"            = subgroup,
+    "Fluid spaces"        = cmts,
+    "Mean volume (mL)"    = dose_mL,
+    "Sim duration (min)"  = tinf_min,
+    "Mean weight (kg)"    = wt_mean
+  ) |>
+  knitr::kable(
+    caption = "Nine independent crystalloid volume-kinetic subgroup models from Hahn (2024). *250-500 mL retains the tiny estimated k12 = 0.000251 1/min with k21 = 0 so >99% of excess fluid remains in plasma before excretion."
+  )
+```
+
+# Population
+
+Retrospective data comprised 326 intravenous crystalloid infusion experiments drawn from 13 clinical studies conducted between 1993 and 2017 in Sweden, Latvia, and China (Table 1 and Supplement Table S1), yielding 7,046 blood haemoglobin-derived fractional plasma dilution observations and 583 urine collections. Fluids were Ringer's acetate ($N = 278$), Ringer's lactate ($N = 34$), and 0.9% isotonic saline ($N = 10$, adjusted to Ringer's via a $k_{10}$ covariate in the 1,000-2,000 mL fit).
+
+Six subgroups consisted of normohydrated awake adult volunteers receiving increasing volumes (250-500 mL, 500-1,000 mL, 1,000-2,000 mL, and 2,000-2,700 mL) or altered infusion durations ("fast" 15-min infusions of >1 L; "extended" 45-80 min infusions). Three special-setting subgroups studied patients undergoing open hysterectomy or thyroid resection under general anaesthesia ($N = 54$, 92% female, mean age 50 years), healthy male volunteers immediately after 450 mL or 900 mL blood withdrawal ($N = 20$ infusions in 10 subjects), and patients with acute appendicitis or cholecystitis ($N = 40$ infusions, awake and anaesthetised). Subgroup-level demographics are stored programmatically in each model's `population` metadata (e.g., `rxode2::rxode(readModelDb("Hahn_2024_crystalloid_1000_2000mL"))$population`).
+
+# Source trace
+
+The differential equations for all models come from Figure 1 and Supplementary Material Sections 3 and 18 (Phoenix NLME program file), where states represent excess fluid volumes (mL) above baseline (`central` $= v_c - V_c$, `peripheral1` $= v_{t1} - V_{t1}$, `peripheral2` $= v_{t2} - V_{t2}$, and `urine` $= U$), fractional plasma dilution is `Cc = central / vc`, and covariate functional forms are defined in Supplementary Material Section 4 (power model for body weight, exponential model for categorical/time-window covariates) and Hahn (2024, *BMC Anesthesiol* 24:119, Supplementary File 1) for the centred linear Hb-albumin dilution-difference model. Every `ini()` value carries a trailing provenance comment in its model file under `inst/modeldb/specificDrugs/`.
+
+| Model / Subgroup | Parameter or equation | Value | Source location |
+|---|---|---|---|
+| All 3-vol models | Catenary ODEs (`central`, `peripheral1`, `peripheral2`, `urine`) & `Cc = central / vc` | n/a | Fig. 1; Supplement Sec. 3 & Sec. 18 Phoenix code |
+| `250_500mL` | `lvc`, `lkel`, `lk12`, `addSd`, `addSd_urine` | `3107.8511 mL`, `0.032822543`, `0.00025105195 1/min`, `0.024722421`, `189.7452 mL` | Supplement Sec. 5 Phoenix output table (`tvK21 = tvk23 = tvk32 = 0`) |
+| `500_1000mL` | `lvc`, `lkel`, `lk12`, `lk21`, `addSd`, `addSd_urine` | `3457.4344 mL`, `0.0248848`, `0.035886909`, `0.016933909 1/min`, `0.018379859`, `144.1064 mL` | Supplement Sec. 6 Phoenix output table (`tvk23 = tvk32 = 0`) |
+| `1000_2000mL` | `lvc`, `lkel`, `lk12`, `lk21`, `lk_peripheral1_peripheral2`, `lk_peripheral2_peripheral1` | `4155.5105 mL`, `0.016758149`, `0.046292962`, `0.030072561`, `0.017047876`, `0.0072560295 1/min` | Supplement Sec. 7 Phoenix output table |
+| `1000_2000mL` | `e_wt_vc`, `e_form_crystalloid_saline_kel`, `e_infusion_k21` | `0.75159155` (ref 73 kg), `-1.2740473`, `-1.0062981` | Supplement Sec. 4 & Sec. 7 (`dVdBodyweight`, `dKedNacL11`, `dK21dTimecov1`) |
+| `1000_2000mL` | `e_infusion_0to15_*`, `e_infusion_15to20_*`, `e_infusion_20toend_*`, `e_postinfusion_0to20_*` | `-3.4995385`, `-3.499795`, `-2.268694`, `-0.10508258` | Supplement Sec. 7 (`dk23dTimeCov3` rows 1-4) & Sec. 18 `sleep()` windows |
+| `1000_2000mL` | `etalvc`, `etalkel`, `etalk21`, `etalk12`, `addSd`, `addSd_urine` | `0.30355015`, `1.4954665`, `0.173917`, `0.2311694`; `0.022467234`, `317.22854 mL` | Supplement Sec. 18 `ranef` line; Sec. 7 table (`stdev0`, `stdev1`) |
+| `2000_2700mL` | `lvc`, `lkel`, `lk12`, `lk21`, `lk_peripheral1_peripheral2`, `lk_peripheral2_peripheral1` | `4665.6914 mL`, `0.012356566`, `0.050496161`, `0.030877705`, `0.011426584`, `0.0029625413 1/min` | Supplement Sec. 9 Phoenix output table |
+| `2000_2700mL` | `e_wt_vc`, `e_infusion_k21`, 4 `k_peripheral1_peripheral2` windows, `addSd`, `addSd_urine` | `1.4362996` (ref 88 kg), `-0.5191764`, `-5.4999749`/`-0.13218636`/`-0.27697919`/`-0.099982019`, `0.023319783`, `443.84964 mL` | Supplement Sec. 9 Phoenix output table |
+| `fast` | `lvc`, `lkel`, `lk12`, `lk21`, `lk_peripheral1_peripheral2`, `lk_peripheral2_peripheral1`, `e_infusion_k_peripheral1_peripheral2`, `addSd`, `addSd_urine` | `4588.6053 mL`, `0.018155095`, `0.044337935`, `0.026909191`, `0.0052452187`, `0.0002450228 1/min`, `-5.4432927`, `0.024247841`, `148.08466 mL` | Supplement Sec. 10 Phoenix output table |
+| `extended` | `lvc`, `lkel`, `lk12`, `lk21`, `addSd`, `addSd_urine` | `2244.0784 mL`, `0.031872616`, `0.054387681`, `0.01344575 1/min`, `0.022727158`, `105.11621 mL` | Supplement Sec. 11 Phoenix output table (`tvk23 = tvk32 = 0`) |
+| `anaesthesia` | `lvc`, `lkel`, `lk12`, `lk21`, `lk_peripheral1_peripheral2`, `lk_peripheral2_peripheral1` | `2106.5753 mL`, `0.0020064151`, `0.052044396`, `0.019111444`, `0.020522503`, `0.012311561 1/min` | Supplement Sec. 13 Phoenix output table |
+| `anaesthesia` | `e_hgb_alb_dilution_difference_*` (`k21`, `vc`, `k12`), `e_infusion_0to15_*`, `e_infusion_15toend_*`, `e_infusion_k12`, `addSd`, `addSd_urine` | `3.6479026`, `-1.248926`, `2.6548397` (centre `0.024`); `-5.6273695`, `-2.4979691`, `0.47504245`; `0.029544139`, `0.77741201 mL` | Supplement Sec. 13 Phoenix output table; centre from Hahn 2024 *BMC Anesthesiol* 24:119 |
+| `haemorrhage` | `lvc`, `lkel`, `lk12`, `lk21`, `lk_peripheral1_peripheral2`, `lk_peripheral2_peripheral1`, `e_infusion_k_peripheral1_peripheral2`, `addSd`, `addSd_urine` | `3429.8162 mL`, `0.0092924953`, `0.053431536`, `0.022104445`, `0.0067497908`, `0.037194609 1/min`, `-5.3061308`, `0.022267944`, `209.02705 mL` | Supplement Sec. 14 Phoenix output table |
+| `inflammation` | `lvc`, `lkel`, `lk12`, `lk21`, `lk_peripheral1_peripheral2`, `lk_peripheral2_peripheral1`, `e_infusion_k_peripheral1_peripheral2`, `addSd`, `addSd_urine` | `1395.3324 mL`, `0.0026409545`, `0.023122848`, `0.020765931`, `0.0044530558`, `1.8336834e-05 1/min`, `-1.0627334`, `0.066731553`, `0.046769702 mL` | Supplement Sec. 15 Phoenix output table |
+
+# Virtual cohort and simulation
+
+Original observed subject-level data are not publicly available. Below we first simulate deterministic typical-value trajectories across all nine subgroup models (matching the Phoenix simulation figures in the main paper and Supplementary Material), followed by a 100-subject virtual cohort per treatment arm (Ringer's solution versus 0.9% saline) for the 1,000-2,000 mL model where inter-individual variability variances were published.
+
+```{r simulate-typical}
+build_events <- function(dose_mL, tinf_min, wt,
+                         times = seq(0, 180, by = 1),
+                         saline = 0, hgb_alb_diff = 0.024,
+                         id = 1L) {
+  doses <- tibble::tibble(
+    id = id, time = 0, evid = 1L, amt = dose_mL, dur = tinf_min,
+    cmt = "central", dvid = NA_integer_,
+    WT = wt, TINF = tinf_min / 60,
+    FORM_CRYSTALLOID_SALINE = saline,
+    HGB_ALB_DILUTION_DIFFERENCE = hgb_alb_diff
+  )
+  obs <- tibble::tibble(
+    id = id, time = times, evid = 0L, amt = 0, dur = 0,
+    cmt = "central", dvid = 1L,
+    WT = wt, TINF = tinf_min / 60,
+    FORM_CRYSTALLOID_SALINE = saline,
+    HGB_ALB_DILUTION_DIFFERENCE = hgb_alb_diff
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+solve_typical_model <- function(model_name, events, ...) {
+  mod <- readModelDb(model_name)
+  ui <- rxode2::rxode(mod)
+  if (any(!is.na(ui$iniDf$neta1))) {
+    mod_typ <- rxode2::zeroRe(mod)
+  } else {
+    mod_typ <- mod
+  }
+  sim <- rxode2::rxSolve(
+    mod_typ, events = events,
+    rtol = 1e-9, atol = 1e-11, maxsteps = 1e6,
+    ...
+  ) |>
+    as.data.frame()
+  if (is.null(sim$id)) sim$id <- 1L
+  if (!"peripheral2" %in% names(sim)) sim$peripheral2 <- 0
+  sim
+}
+
+sim_all_list <- lapply(seq_len(nrow(subgroup_info)), function(i) {
+  row <- subgroup_info[i, ]
+  ev <- build_events(
+    dose_mL = row$dose_mL, tinf_min = row$tinf_min, wt = row$wt_mean,
+    times = seq(0, 180, by = 1)
+  )
+  s <- solve_typical_model(row$model, ev)
+  s$model <- row$model
+  s$subgroup <- row$subgroup
+  s$setting <- row$setting
+  s$dose_mL <- row$dose_mL
+  s$tinf_min <- row$tinf_min
+  s
+})
+sim_all <- dplyr::bind_rows(sim_all_list)
+
+# Mass-balance and non-negativity verification across all 9 models
+mass_check <- sim_all |>
+  dplyr::filter(time == 180) |>
+  dplyr::mutate(
+    total_mL = central + peripheral1 + peripheral2 + urine,
+    rel_err  = abs(total_mL / dose_mL - 1)
+  )
+stopifnot(
+  nrow(mass_check) == 9L,
+  all(is.finite(sim_all$Cc)),
+  all(sim_all$Cc >= -1e-6 * max(sim_all$Cc)),
+  all(mass_check$rel_err < 1e-5)
+)
+```
+
+```{r simulate-cohort}
+# Stochastic VPC cohort (n = 100 per arm, <= 200 cap) for 1,000-2,000 mL
+# comparing Ringer's solution (FORM_CRYSTALLOID_SALINE = 0) vs 0.9% saline (= 1)
+set.seed(20241439)
+
+make_cohort <- function(n, saline_flag, treatment_label, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = pmax(50, pmin(110, rnorm(n, mean = 73, sd = 9))),
+    TINF = 0.5,
+    FORM_CRYSTALLOID_SALINE = saline_flag,
+    treatment = treatment_label
+  )
+  times_grid <- c(seq(0, 60, by = 5), seq(75, 180, by = 15))
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0, evid = 1L, amt = 1762, dur = 30,
+      cmt = "central", dvid = NA_integer_
+    )
+  obs <- subj |>
+    tidyr::crossing(time = times_grid) |>
+    dplyr::mutate(
+      evid = 0L, amt = 0, dur = 0,
+      cmt = "central", dvid = 1L
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_cohort <- dplyr::bind_rows(
+  make_cohort(100L, 0, "Ringer's (1,762 mL)", id_offset = 0L),
+  make_cohort(100L, 1, "0.9% Saline (1,762 mL)", id_offset = 100L)
+)
+stopifnot(!anyDuplicated(unique(events_cohort[, c("id", "time", "evid")])))
+
+mod_1000 <- readModelDb("Hahn_2024_crystalloid_1000_2000mL")
+sim_cohort <- rxode2::rxSolve(
+  mod_1000, events = events_cohort,
+  keep = c("treatment", "WT"),
+  rtol = 1e-8, atol = 1e-10, maxsteps = 1e6
+) |>
+  as.data.frame()
+stopifnot(all(is.finite(sim_cohort$Cc)))
+```
+
+# Replicate published figures
+
+## Figure 2 -- Sequential recruitment across 250-500, 500-1,000, and 1,000-2,000 mL
+
+```{r figure-2}
+# Replicates Figure 2A, 2B, and 2C of Hahn (2024)
+fig2_levels <- c("250-500 mL", "500-1,000 mL", "1,000-2,000 mL")
+fig2_df <- sim_all |>
+  dplyr::filter(subgroup %in% fig2_levels) |>
+  dplyr::mutate(subgroup = factor(subgroup, levels = fig2_levels)) |>
+  dplyr::select(subgroup, time, central, peripheral1, peripheral2) |>
+  tidyr::pivot_longer(
+    cols = c(central, peripheral1, peripheral2),
+    names_to = "compartment", values_to = "volume_mL"
+  ) |>
+  dplyr::mutate(
+    compartment = factor(
+      compartment,
+      levels = c("central", "peripheral1", "peripheral2"),
+      labels = c("Vc (plasma)", "Vt1 (fast interstitial)", "Vt2 (slow interstitial)")
+    )
+  )
+
+ggplot(fig2_df, aes(x = time, y = volume_mL, colour = compartment)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~subgroup, nrow = 1) +
+  scale_colour_manual(values = c("#D62728", "#2CA02C", "#1F77B4")) +
+  coord_cartesian(ylim = c(0, 1000)) +
+  labs(
+    x = "Time (min)",
+    y = "Volume expansion (mL)",
+    colour = "Fluid space",
+    title = "Figure 2 -- Sequential recruitment of Vc, Vt1, and Vt2",
+    caption = "Replicates Figure 2A-C of Hahn (2024) using mean infused volumes (397, 856, and 1,762 mL)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Supplementary Material Sections 5-15 -- All nine subgroup volume profiles
+
+```{r figure-supp-all9, fig.height = 6.5}
+# Replicates the nine subgroup simulation plots in Supplement Sections 5-15
+all9_df <- sim_all |>
+  dplyr::mutate(subgroup = factor(subgroup, levels = subgroup_info$subgroup)) |>
+  dplyr::select(subgroup, time, central, peripheral1, peripheral2) |>
+  tidyr::pivot_longer(
+    cols = c(central, peripheral1, peripheral2),
+    names_to = "compartment", values_to = "volume_mL"
+  ) |>
+  dplyr::mutate(
+    compartment = factor(
+      compartment,
+      levels = c("central", "peripheral1", "peripheral2"),
+      labels = c("Vc (plasma)", "Vt1 (fast interstitial)", "Vt2 (slow interstitial)")
+    )
+  )
+
+ggplot(all9_df, aes(x = time, y = volume_mL, colour = compartment)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~subgroup, scales = "free_y", ncol = 3) +
+  scale_colour_manual(values = c("#D62728", "#2CA02C", "#1F77B4")) +
+  labs(
+    x = "Time (min)",
+    y = "Volume expansion (mL)",
+    colour = "Fluid space",
+    title = "Supplementary Material Sections 5-15 -- All nine subgroup volume trajectories",
+    caption = "Replicates the nine Phoenix simulation plots in Hahn (2024) Supplementary Material Sections 5-15."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 3 -- Recruitment threshold of Vt2 versus Vt1
+
+```{r figure-3, fig.height = 5}
+# Replicates Figure 3A (awake volunteers) and 3B (special settings) of Hahn (2024)
+fig3_groups <- c(
+  "250-500 mL", "500-1,000 mL", "1,000-2,000 mL",
+  "2,000-2,700 mL", "Fast (15 min, >1 L)",
+  "General anaesthesia", "Haemorrhage", "Inflammation"
+)
+fig3_df <- sim_all |>
+  dplyr::filter(subgroup %in% fig3_groups) |>
+  dplyr::mutate(setting = factor(setting, levels = c("Awake volunteers", "Special settings")))
+
+ggplot(fig3_df, aes(x = peripheral1, y = peripheral2, colour = subgroup)) +
+  geom_path(linewidth = 0.9) +
+  facet_wrap(~setting, ncol = 2) +
+  coord_cartesian(xlim = c(0, 1000), ylim = c(0, 920)) +
+  labs(
+    x = "Excess fluid volume in Vt1 (mL)",
+    y = "Excess fluid volume in Vt2 (mL)",
+    colour = "Subgroup",
+    title = "Figure 3 -- Vt2 filling versus Vt1 expansion over 180 min",
+    caption = "Replicates Figure 3A-B of Hahn (2024). Rapid Vt2 filling begins once Vt1 reaches ~700-800 mL in awake volunteers."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 4 -- Slow-exchange interstitial (Vt2) accumulation post-infusion
+
+```{r figure-4}
+# Replicates Figure 4A and 4B of Hahn (2024): Vt2 at 0, 30, 60, and 120 min post-infusion
+fig4_groups <- c(
+  "1,000-2,000 mL", "2,000-2,700 mL", "Fast (15 min, >1 L)",
+  "General anaesthesia", "Haemorrhage", "Inflammation"
+)
+fig4_df <- sim_all |>
+  dplyr::filter(subgroup %in% fig4_groups) |>
+  dplyr::mutate(time_post = time - tinf_min) |>
+  dplyr::filter(time_post %in% c(0, 30, 60, 120)) |>
+  dplyr::mutate(setting = factor(setting, levels = c("Awake volunteers", "Special settings")))
+
+ggplot(fig4_df, aes(x = time_post, y = peripheral2, colour = subgroup)) +
+  geom_line(linetype = "dashed", linewidth = 0.8) +
+  geom_point(size = 2.6) +
+  facet_wrap(~setting, ncol = 2) +
+  coord_cartesian(ylim = c(0, 1000)) +
+  scale_x_continuous(breaks = c(0, 30, 60, 90, 120)) +
+  labs(
+    x = "Time post-infusion (min)",
+    y = "Excess fluid volume in Vt2 (mL)",
+    colour = "Subgroup",
+    title = "Figure 4 -- Post-infusion Vt2 accumulation across subgroups",
+    caption = "Replicates Figure 4A-B of Hahn (2024)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 5 -- 24-hour distribution and half-life prolongation
+
+```{r figure-5, fig.height = 5}
+# Replicates Figure 5A (1,800 mL over 30 min across 24 h using 1,000-2,000 mL fit)
+ev_24h <- build_events(
+  dose_mL = 1800, tinf_min = 30, wt = 73,
+  times = seq(0, 1440, by = 5)
+)
+sim_24h <- solve_typical_model("Hahn_2024_crystalloid_1000_2000mL", ev_24h) |>
+  dplyr::mutate(time_h = time / 60) |>
+  dplyr::select(time_h, central, peripheral1, peripheral2) |>
+  tidyr::pivot_longer(
+    cols = c(central, peripheral1, peripheral2),
+    names_to = "compartment", values_to = "volume_mL"
+  ) |>
+  dplyr::mutate(
+    compartment = factor(
+      compartment,
+      levels = c("central", "peripheral1", "peripheral2"),
+      labels = c("Vc (plasma)", "Vt1 (fast interstitial)", "Vt2 (slow interstitial)")
+    )
+  )
+
+ggplot(sim_24h, aes(x = time_h, y = volume_mL, colour = compartment)) +
+  geom_line(linewidth = 0.9) +
+  scale_colour_manual(values = c("#D62728", "#2CA02C", "#1F77B4")) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  coord_cartesian(ylim = c(0, 1000)) +
+  labs(
+    x = "Time (h)",
+    y = "Volume expansion (mL)",
+    colour = "Fluid space",
+    title = "Figure 5A -- 24-hour fluid distribution after 1,800 mL Ringer's over 30 min",
+    caption = "Replicates Figure 5A of Hahn (2024) using Hahn_2024_crystalloid_1000_2000mL."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-5b}
+# Replicates Figure 5B: terminal plasma half-life and whole-body 50%-excretion half-life
+# across the four awake volume-range subgroups
+vol_models <- tibble::tribble(
+  ~model,                              ~subgroup,        ~mid_vol_mL, ~dose_mL, ~tinf_min, ~wt_mean,
+  "Hahn_2024_crystalloid_250_500mL",   "250-500 mL",           375,      397,        15,       79,
+  "Hahn_2024_crystalloid_500_1000mL",  "500-1,000 mL",         750,      856,        26,       74,
+  "Hahn_2024_crystalloid_1000_2000mL", "1,000-2,000 mL",      1500,     1762,        30,       73,
+  "Hahn_2024_crystalloid_2000_2700mL", "2,000-2,700 mL",      2350,     2170,        30,       88
+)
+
+hl_list <- lapply(seq_len(nrow(vol_models)), function(i) {
+  row <- vol_models[i, ]
+  ev <- build_events(
+    dose_mL = row$dose_mL, tinf_min = row$tinf_min, wt = row$wt_mean,
+    times = seq(0, 4320, by = 2)
+  )
+  s <- solve_typical_model(row$model, ev)
+  s$total <- s$central + s$peripheral1 + s$peripheral2
+  # Terminal plasma half-life from log-linear slope over late post-infusion phase
+  tail_start <- if (row$subgroup == "250-500 mL") 60 else if (row$subgroup == "500-1,000 mL") 240 else 600
+  tail_end   <- if (row$subgroup == "250-500 mL") 180 else if (row$subgroup == "500-1,000 mL") 720 else 2880
+  tail_df <- s |> dplyr::filter(time >= tail_start, time <= tail_end, central > 1e-3)
+  slope <- coef(lm(log(central) ~ time, data = tail_df))[["time"]]
+  plasma_hl_h <- (log(2) / (-slope)) / 60
+  # Whole-body half-life: time from infusion start for 50% of infused fluid to be excreted
+  wb_t50_h <- s$time[which(s$time >= row$tinf_min & s$total <= 0.5 * row$dose_mL)[1]] / 60
+  tibble::tibble(
+    subgroup    = row$subgroup,
+    mid_vol_mL  = row$mid_vol_mL,
+    Plasma      = plasma_hl_h,
+    `Whole body` = wb_t50_h
+  )
+})
+hl_df <- dplyr::bind_rows(hl_list)
+
+# Verify the paper's headline >25-fold prolongation of plasma half-life
+stopifnot(
+  hl_df$Plasma[hl_df$subgroup == "2,000-2,700 mL"] /
+    hl_df$Plasma[hl_df$subgroup == "250-500 mL"] > 25
+)
+
+hl_df |>
+  tidyr::pivot_longer(cols = c(Plasma, `Whole body`), names_to = "metric", values_to = "half_life_h") |>
+  ggplot(aes(x = mid_vol_mL, y = half_life_h, colour = metric)) +
+  geom_line(linetype = "dashed", linewidth = 0.8) +
+  geom_point(size = 3) +
+  scale_colour_manual(values = c("Plasma" = "#1F77B4", "Whole body" = "#D62728")) +
+  coord_cartesian(xlim = c(0, 2800), ylim = c(0, 16)) +
+  labs(
+    x = "Infused fluid volume (midpoint of range, mL)",
+    y = "Half-life (h)",
+    colour = NULL,
+    title = "Figure 5B -- Plasma and whole-body half-life versus infused volume",
+    caption = "Replicates Figure 5B of Hahn (2024): plasma half-life rises from ~0.35 h (250-500 mL) to ~13.1 h (2,000-2,700 mL)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Stochastic VPC and covariate check (1,000-2,000 mL: Ringer's vs 0.9% saline)
+
+```{r vpc-saline}
+sim_cohort |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(x = time, y = Q50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.18, colour = NA) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (min)",
+    y = "Fractional plasma dilution (Cc, mL/mL)",
+    colour = "Fluid",
+    fill = "Fluid",
+    title = "1,000-2,000 mL model -- Simulated plasma dilution (median and 90% PI)",
+    caption = "100 virtual subjects per arm from Hahn_2024_crystalloid_1000_2000mL (WT ~ N(73, 9) kg); 0.9% saline reduces k10 by exp(-1.274) = 0.28-fold."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+We run `PKNCA` on fractional plasma dilution (`Cc`, units `mL/mL`) across all nine typical-value subgroup profiles over 0-2,880 min (48 h) to obtain $C_{\max}$, $T_{\max}$, $\text{AUC}_{0\text{-}180\text{ min}}$, $\text{AUC}_{0\text{-}\infty}$, and terminal plasma half-life ($t_{1/2}$).
+
+```{r pknca}
+sim_nca_list <- lapply(seq_len(nrow(subgroup_info)), function(i) {
+  row <- subgroup_info[i, ]
+  # Dense grid through 180 min plus long terminal tail to resolve lambda_z cleanly
+  grid <- sort(unique(c(seq(0, 180, by = 2), row$tinf_min, seq(200, 2880, by = 20))))
+  ev <- build_events(
+    dose_mL = row$dose_mL, tinf_min = row$tinf_min, wt = row$wt_mean,
+    times = grid, id = i
+  )
+  s <- solve_typical_model(row$model, ev)
+  s$id <- i
+  s$treatment <- row$subgroup
+  s$amt <- row$dose_mL
+  s
+})
+sim_nca_raw <- dplyr::bind_rows(sim_nca_list)
+
+stopifnot(all(sim_nca_raw$Cc >= -1e-6 * max(sim_nca_raw$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# Filter !is.na(Cc) only; floor tiny numerical undershoot and trim numerically zero tail
+sim_nca <- sim_nca_raw |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- subgroup_info |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    time = 0,
+    amt = dose_mL,
+    treatment = subgroup
+  ) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca, Cc ~ time | treatment + id,
+  concu = "mL/mL", timeu = "min"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | treatment + id,
+  doseu = "mL"
+)
+
+intervals <- data.frame(
+  start      = c(0, 0),
+  end        = c(180, Inf),
+  cmax       = c(TRUE, FALSE),
+  tmax       = c(TRUE, FALSE),
+  auclast    = c(TRUE, FALSE),
+  aucinf.obs = c(FALSE, TRUE),
+  half.life  = c(FALSE, TRUE)
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::filter(
+    (end == 180 & PPTESTCD %in% c("cmax", "tmax", "auclast")) |
+      (is.infinite(end) & PPTESTCD %in% c("aucinf.obs", "half.life"))
+  ) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = subgroup_info$subgroup),
+    half_life_h = half.life / 60
+  ) |>
+  dplyr::arrange(treatment) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life, half_life_h)
+
+nca_wide |>
+  dplyr::rename(
+    "Subgroup"                 = treatment,
+    "Peak dilution Cmax (mL/mL)" = cmax,
+    "Tmax (min)"               = tmax,
+    "AUC0-180 (min*mL/mL)"     = auclast,
+    "AUC0-inf (min*mL/mL)"     = aucinf.obs,
+    "Terminal t1/2 (min)"      = half.life,
+    "Terminal t1/2 (h)"        = half_life_h
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "PKNCA summary of typical-value fractional plasma dilution (Cc) across all nine crystalloid subgroups."
+  )
+```
+
+## Comparison against published half-life and urinary excretion values
+
+Hahn (2024) reports plasma half-lives in the Abstract and Figure 5B (~30 min for 250-500 mL versus ~14 h = 840 min for 2,000-2,700 mL; Figure 5B also shows ~2.1 h = 126 min for 500-1,000 mL and ~6.5 h = 390 min for 1,000-2,000 mL). Below we compare the PKNCA terminal half-lives against the paper's published plasma half-life benchmarks using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+published_hl <- tibble::tribble(
+  ~treatment,        ~half.life,
+  "250-500 mL",            30.0,
+  "500-1,000 mL",         126.0,
+  "1,000-2,000 mL",       390.0,
+  "2,000-2,700 mL",       840.0
+)
+
+# Extract the 0-Inf interval results for the four volume-range subgroups
+nca_hl_only <- nca_res
+nca_hl_only$result <- nca_res$result |>
+  dplyr::filter(
+    treatment %in% published_hl$treatment,
+    is.infinite(end),
+    PPTESTCD == "half.life"
+  )
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_hl_only,
+  reference = published_hl,
+  by        = "treatment",
+  units     = c(half.life = "min"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (PKNCA) versus published plasma half-life (Abstract and Figure 5B). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+For the 500-1,000 mL, 1,000-2,000 mL, and 2,000-2,700 mL subgroups, PKNCA terminal half-lives (117.8, 387.2, and 783.6 min) agree within 0.7-6.7% of the published Figure 5B / Abstract values (126, 390, and 840 min). For 250-500 mL, the exact first-order exponential half-life from the Supplement Section 5 estimates (`log(2) / (0.03282 + 0.000251) = 21.0 min`) differs from the rounded "30 min" cited in the Abstract (which matches the time from $t = 0$, i.e., including the 15-min infusion duration: $15 + 14 = 29\text{ min}$).
+
+```{r urine-compare}
+urine_cmp <- sim_all |>
+  dplyr::filter(time == 180) |>
+  dplyr::select(subgroup, urine) |>
+  dplyr::left_join(
+    subgroup_info |> dplyr::select(subgroup, dose_mL, obs_urine_mL),
+    by = "subgroup"
+  ) |>
+  dplyr::mutate(
+    subgroup = factor(subgroup, levels = subgroup_info$subgroup)
+  ) |>
+  dplyr::arrange(subgroup) |>
+  dplyr::select(subgroup, dose_mL, obs_urine_mL, urine)
+
+urine_cmp |>
+  dplyr::rename(
+    "Subgroup"               = subgroup,
+    "Mean infused (mL)"      = dose_mL,
+    "Observed urine (mL)"    = obs_urine_mL,
+    "Simulated 180-min urine (mL)" = urine
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Simulated 180-min cumulative urine output versus reported cohort mean (or median for general anaesthesia) total urine volume from Supplementary Material Sections 5-15."
+  )
+```
+
+# Assumptions, deviations, and errata
+
+- **Final parameter tables versus Section 18 Phoenix simulation code:** Supplementary Material Section 18 prints a Phoenix NLME simulation script for the 1,000-2,000 mL subgroup whose hard-coded during-infusion `tvK21 = 0.0101` and residual SDs (`CEps = 0.02689`, `A0Eps = 96.57 mL`) differ slightly from the final estimation table in Section 7 (`0.030072561 * exp(-1.0062981) = 0.01100`, `stdev0 = 0.022467234`, `stdev1 = 317.22854 mL`). The packaged model uses the Section 7 final estimation table values.
+- **`TimeCov3` window boundaries (1,000-2,000 mL and 2,000-2,700 mL):** Supplement Section 7 prose lists the four `dk23dTimeCov3` windows as "first 15 min, 15-20 min, 25-30 min, 0-15 min after the end of the infusion" (leaving a 20-25 min gap), whereas the Section 18 Phoenix `sleep()` sequence applies the windows over 0-20 min (two near-identical `-3.50` estimates covering 0-15 and 15-20 min), 20-30 min (to end of infusion), and 30-50 min (0-20 min post-infusion). The packaged models follow the Section 18 code boundaries (`0-15`, `15-20`, `20-TINF`, and `0-20` min post-infusion).
+- **Unobserved scaling parameter `tvV3 = 10000`:** Fixed at 10,000 mL in Phoenix solely to compute an unobserved display ratio `C3 = A3 / V3`; it does not enter the differential equations or any observed endpoint and is omitted from the packaged models.
+- **Inter-individual variability (IIV):** Only the truncated `ranef` line of the Section 18 Phoenix code for the 1,000-2,000 mL subgroup reports IIV variances (`nV = 0.30355015`, `nKe = 1.4954665`, `nK21 = 0.173917`, `nK12 = 0.2311694`; `nV3`, `nk23`, and `nk32` are truncated off the right page margin). No IIV variances are published for the other eight subgroups; those eight packaged models therefore include structural and residual-error parameters only.
+- **Urine residual error (`addSd_urine`) in general anaesthesia and inflammation:** The Phoenix code (Section 18) defines urine residual error as additive in mL (`A0Obs = A0 + A0Eps`), and seven subgroups report `stdev1` between 105 and 444 mL. In general anaesthesia (`0.77741201`) and inflammation (`0.046769702`), the printed `stdev1` values are implausibly small as additive SDs in mL given the 25 mL urine measurement resolution, and the residual-error functional form for those two fits is not printed. The maintainers transcribed all nine `stdev1` values literally as additive SDs (`addSd_urine`, mL) and logged a query for author clarification.
+- **General anaesthesia `dK12dUnderefte` direction and `HGB_ALB_DILUTION_DIFFERENCE` centring:** The anaesthesia fit's `dK12dUnderefte = +0.47504245` (Swedish *under/efter*, during/after) is applied during the ongoing infusion (`k12 * exp(0.47504245)` while `tad(central) < TINF * 60`), following the same author's *BMC Anesthesiol* 2024 (24:119, PMC10967119) Supplementary File 1 coding (`post-infusion = 0`, `ongoing infusion = 1`) and all other window covariates in this paper; this direction reproduces the Supplement Section 13 plot where `Vt1` exceeds `Vc` (~955 vs ~750 mL) at 30 min. The time-varying covariate `HGB_ALB_DILUTION_DIFFERENCE` (`HbAlbdiff`) follows the same *BMC Anesthesiol* 2024 linear covariate equation `tv * (1 + e * (X - 0.024))` centred on that anaesthetised cohort's mean of `+0.024 +/- 0.060`.
+- **Minor printed discrepancies in source text and supplement:**
+  - Main Results text states an average $V_c$ of `3.46 L` for 250-500 mL; the Supplement Section 5 output table estimates `tvV = 3,107.85 mL` (`3,457.43 mL` is the 500-1,000 mL estimate in Section 6).
+  - Subgroup infusion counts differ by one between Table 1 and the Supplement headers for 500-1,000 mL (24 vs 23) and inflammation (41 vs 40, with Results text stating $N = 40$). Baseline Hb SD for anaesthesia is printed as `3 g/L` in Table 1 versus `13 g/L` in Supplement Section 13.
+  - Supplement Section 14 (Haemorrhage) erroneously lists the two anaesthesia source publications instead of Drobin & Hahn (1999, *Anesthesiology* 90:81-91).
+  - For the inflammation subgroup (Supplement Section 15), simulating directly from the printed parameter table (`tvKe = 0.002641 1/min`, `tvK12 = 0.02312 1/min`, `tvk23 = 0.004453 1/min`) predicts a peak `Vc` of ~619 mL and 180-min `Vt2` of ~203 mL (with 180-min urine 165 mL, near the observed mean 118 +/- 105 mL), whereas the accompanying Supplement Section 15 plot and Figures 3B/4B show a lower peak `Vc` (~525 mL) and lower 180-min `Vt2` (~85 mL). Packaged values reproduce the printed table verbatim without tuning.
+  - For 500-1,000 mL, Figure 2B and Supplement Section 6 plot a 26-min infusion (matching 856 mL at the mean rate of 33 mL/min = 25.9 min), whereas Table 1 reports mean infusion duration 31 +/- 14 min; Figure 2 above uses 26 min to match the published curve.
+- **Errata check:** No published erratum or corrigendum was present in the PMC11387178 XML record as of 2026-12-20.

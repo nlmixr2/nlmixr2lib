@@ -1,0 +1,25 @@
+names:
+- SCORE_MMSE
+type: continuous
+scope: general
+units: (score)
+description: 'Mini Mental State Examination total score (0-30; higher values = better
+  cognitive function). A widely used cognitive-screening instrument in AD and MCI
+  populations. Units: SCORE_MMSE units, 0-30 score.'
+source_aliases:
+- alias: MMSE
+  note: '`MMSE` -- prior canonical name (pre-2026-06-19 standardization audit).'
+  from: bullet
+- alias: MMSE_bsl
+  note: '`MMSE_bsl` -- used in `Delor_2013_alzheimer.R` (baseline SCORE_MMSE at study
+    entry).'
+  from: bullet
+example_models: Delor_2013_alzheimer.R
+notes: 'Reference: covariate effects typically centred on a dataset median (e.g.,
+  Delor 2013 centres on SCORE_MMSE = 26). Canonical name is `SCORE_MMSE` (no `_BL`
+  suffix; baseline-vs-time-varying recorded in notes). SCORE_MMSE is the inverse-direction
+  counterpart of SCORE_CDR_SOB / SCORE_ADAS_COG (SCORE_MMSE high = healthy; SCORE_CDR_SOB
+  / SCORE_ADAS_COG high = impaired); covariate-effect coefficient signs are therefore
+  typically opposite to those for SCORE_CDR_SOB / SCORE_ADAS_COG.'
+gloss: canonical for Mini Mental State Examination score
+section: Disease severity scores

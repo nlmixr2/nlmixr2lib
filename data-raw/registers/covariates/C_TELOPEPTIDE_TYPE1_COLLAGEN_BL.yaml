@@ -1,0 +1,25 @@
+names:
+- C_TELOPEPTIDE_TYPE1_COLLAGEN_BL
+type: continuous
+scope: specific
+units: pg/mL
+description: 'Pre-treatment serum C-terminal telopeptide of type I collagen (CTX,
+  also CTX-I or beta-CrossLaps), an osteoclast-mediated bone-resorption biomarker.
+  Time-fixed per subject. Used as a continuous covariate on baseline bone mineral
+  density in exposure-safety BMD models. Units: document per-model via `covariateData[[C_TELOPEPTIDE_TYPE1_COLLAGEN_BL]]$units`;
+  some laboratories report ng/mL or ng/L (1 ng/mL = 1000 pg/mL = 1000 ng/L).'
+source_aliases:
+- alias: BLCTX
+  note: '`BLCTX` -- Abbas Suleiman 2020 NONMEM control stream (`(BLCTX/293)**THETA(10)`);
+    same quantity, no transformation.'
+  from: bullet
+example_models: AbbasSuleiman_2020_elagolix.R
+notes: 'Reference: used with power scaling `(C_TELOPEPTIDE_TYPE1_COLLAGEN_BL / ref)^exponent`.
+  Reference observed: 293 pg/mL (Abbas Suleiman 2020 analysis-population median, from
+  the control stream). Companion bone-resorption biomarker to `TRACP5B_BL`. Spelled
+  out rather than abbreviated because the bare `CTX` is already a registered alias
+  of the cotrimoxazole co-medication indicator; the `_BL` suffix marks a baseline
+  value, as for `BMD_BL` and `TRACP5B_BL`. A time-varying CTX observation in a turnover-marker
+  model is a model output, not this covariate.'
+gloss: canonical for baseline serum type I collagen C-telopeptide concentration
+section: Bone biomarkers

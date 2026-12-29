@@ -1,0 +1,21 @@
+names:
+- carbidopa
+role: Carbidopa (peripheral dopa-decarboxylase inhibitor) sibling-drug suffix for
+  joint levodopa/carbidopa PK models in which a full carbidopa PK model is fitted
+  alongside levodopa's. Drives the `depot_carbidopa` / `depot2_carbidopa` / `transit_fast<n>_carbidopa`
+  / `transit_slow<n>_carbidopa` / `central_carbidopa` states, the `Cc_carbidopa` observation
+  and the `lcl_carbidopa` / `lvc_carbidopa` / `lmtt1_carbidopa` / `lmtt2_carbidopa`
+  / `logitffo_carbidopa` / `lfdepot_carbidopa` / `lc0_carbidopa` parameters and their
+  residual SDs.
+source_aliases:
+- alias: CD
+  note: '`CD` -- Senek 2018 throughout.'
+  from: header
+example_models: Senek_2018_levodopa_carbidopa.R
+notes: A co-administered drug rather than a metabolite of levodopa, registered as
+  a `metabolite-suffix` on the `naloxone` precedent so the `<canonical>_carbidopa`
+  compositions validate. Benserazide, the other dopa-decarboxylase inhibitor, would
+  take its own suffix in the same section. A levodopa model that only uses the carbidopa
+  DOSE as a covariate needs no suffix -- see `DOSE_CARBIDOPA_MG` in `covariate-columns.md`.
+gloss: canonical carbidopa sibling-drug suffix
+section: Dopa-decarboxylase-inhibitor sibling-drug suffixes

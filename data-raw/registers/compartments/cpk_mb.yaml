@@ -1,0 +1,8 @@
+names:
+- cpk_mb
+role: The MB isoenzyme of creatine phosphokinase, a myocardial necrosis biomarker.
+example_models: Ternant_2017_ckmb.R
+notes: Named in the `cpk` form, so the isoenzyme sits next to total `cpk`. The two
+  are measured separately and are not interchangeable.
+gloss: canonical creatine phosphokinase MB isoenzyme PD output
+section: Lab values and endogenous biomarker compartments

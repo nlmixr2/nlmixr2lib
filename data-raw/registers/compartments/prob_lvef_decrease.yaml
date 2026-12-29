@@ -1,0 +1,16 @@
+names:
+- prob_lvef_decrease
+role: Probability (0..1) that a patient has a post-baseline decrease in left ventricular
+  ejection fraction of at least 10 percentage points to a value below 50%, in a static
+  landmark exposure-safety logistic model.
+example_models:
+- Johnson_2024_osimertinib_lvef_osimertinib.R
+- Johnson_2024_osimertinib_lvef_az5104.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape (the
+  `_decrease` suffix as in `prob_anc_decrease` / `prob_plt_decrease`). The event is
+  a threshold crossing defined from serial echocardiography or MUGA LVEF values, not
+  a heart-failure diagnosis. Distinct from the `lvef` PD output, which carries the
+  LVEF value itself through time; this is the probability of crossing the 10-point
+  / below-50% threshold, with no time dimension.
+gloss: canonical left-ventricular-ejection-fraction-decrease probability output
+section: MBMA placebo / drug arm output compartments

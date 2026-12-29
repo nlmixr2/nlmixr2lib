@@ -1,0 +1,52 @@
+names:
+- bim23b133
+role: BIM23B133, the circulating metabolite of BIM23B065 (a somatostatin-dopamine
+  chimera). Used on the `transit_lin_bim23b133` / `transit_mm_bim23b133` formation-delay
+  compartments, the `central_bim23b133` / `peripheral1_bim23b133` compartments, the
+  `lktr_lin_bim23b133` / `lktr_mm_bim23b133` / `lcl_bim23b133` / `lvc_bim23b133` /
+  `lq_bim23b133` / `lvp_bim23b133` parameters, the `Cc_bim23b133` output and the `propSd_bim23b133`
+  residual SD.
+source_aliases:
+- alias: METABOL
+  note: '`METABOL` / `PERIPHM` compartments and the `M` qualifier (`CLM`, `V4`, `Q6`,
+    `V6`) -- van Esdonk 2020 Online Resource 6 NONMEM code; ''metabolite'' rows of
+    van Esdonk 2019 Table 2.'
+  from: header
+- alias: PERIPHM
+  note: '`METABOL` / `PERIPHM` compartments and the `M` qualifier (`CLM`, `V4`, `Q6`,
+    `V6`) -- van Esdonk 2020 Online Resource 6 NONMEM code; ''metabolite'' rows of
+    van Esdonk 2019 Table 2.'
+  from: header
+- alias: M
+  note: '`METABOL` / `PERIPHM` compartments and the `M` qualifier (`CLM`, `V4`, `Q6`,
+    `V6`) -- van Esdonk 2020 Online Resource 6 NONMEM code; ''metabolite'' rows of
+    van Esdonk 2019 Table 2.'
+  from: header
+- alias: CLM
+  note: '`METABOL` / `PERIPHM` compartments and the `M` qualifier (`CLM`, `V4`, `Q6`,
+    `V6`) -- van Esdonk 2020 Online Resource 6 NONMEM code; ''metabolite'' rows of
+    van Esdonk 2019 Table 2.'
+  from: header
+- alias: V4
+  note: '`METABOL` / `PERIPHM` compartments and the `M` qualifier (`CLM`, `V4`, `Q6`,
+    `V6`) -- van Esdonk 2020 Online Resource 6 NONMEM code; ''metabolite'' rows of
+    van Esdonk 2019 Table 2.'
+  from: header
+- alias: Q6
+  note: '`METABOL` / `PERIPHM` compartments and the `M` qualifier (`CLM`, `V4`, `Q6`,
+    `V6`) -- van Esdonk 2020 Online Resource 6 NONMEM code; ''metabolite'' rows of
+    van Esdonk 2019 Table 2.'
+  from: header
+- alias: V6
+  note: '`METABOL` / `PERIPHM` compartments and the `M` qualifier (`CLM`, `V4`, `Q6`,
+    `V6`) -- van Esdonk 2020 Online Resource 6 NONMEM code; ''metabolite'' rows of
+    van Esdonk 2019 Table 2.'
+  from: header
+example_models:
+- vanEsdonk_2020_bim23b065_gh.R
+- vanEsdonk_2020_bim23b065_prl.R
+notes: Development-code suffix, following the `az5104` / `gsk3529246` pattern. The
+  source names the metabolite only by its development code.
+gloss: canonical BIM23B133 metabolite suffix of the somatostatin-dopamine chimera
+  BIM23B065
+section: Metabolite / sibling-drug / payload suffixes

@@ -1,0 +1,642 @@
+---
+title: "Osimertinib and erlotinib exposure-response in EGFR-mutant NSCLC (Rodier 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Osimertinib and erlotinib exposure-response in EGFR-mutant NSCLC (Rodier 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 100
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(ggplot2)
+```
+
+Rodier T, Puszkiel A, Cardoso E, Balakirouchenane D, Narjoz C, Arrondeau J,
+Fallet V, Khoudour N, Guidi M, Vidal M, Decleves X, Csajka C, Alexandre J,
+Cadranel J, Fabre E, Wislez M, Goldwasser F, Blanchet B. *Exposure-response
+analysis of osimertinib in patients with advanced non-small-cell lung cancer.*
+Pharmaceutics. 2022;14(9):1844.
+[doi:10.3390/pharmaceutics14091844](https://doi.org/10.3390/pharmaceutics14091844).
+
+Rodier 2022 is a retrospective therapeutic-drug-monitoring study of
+osimertinib in unselected, real-world patients with advanced EGFR-mutant
+non-small cell lung cancer (NSCLC) at three Paris hospitals. It has three
+parts, and nlmixr2lib packages each of them:
+
+1. a one-compartment **population PK model** for osimertinib (Table 4),
+   `Rodier_2022_osimertinib`;
+2. multivariable **Cox proportional-hazards models** of overall survival (OS)
+   and progression-free survival (PFS) in the 45 second-line osimertinib
+   patients, each fitted once with the steady-state trough and once with the
+   steady-state AUC as the exposure metric (Table 6):
+   `Rodier_2022_osimertinib_os_cmin`, `Rodier_2022_osimertinib_os_auc`,
+   `Rodier_2022_osimertinib_pfs_cmin`, `Rodier_2022_osimertinib_pfs_auc`;
+3. the same analysis in 41 erlotinib-treated patients, run to ask whether the
+   unexpected finding (higher exposure, shorter survival) is a class effect,
+   each fitted once with continuous age and once with age dichotomised at 50
+   years (Table 7): `Rodier_2022_erlotinib_os`,
+   `Rodier_2022_erlotinib_os_age50`, `Rodier_2022_erlotinib_pfs`,
+   `Rodier_2022_erlotinib_pfs_age50`.
+
+The exposure-toxicity analysis (dose-limiting toxicity versus AUC and Cmin,ss,
+Table 5) is a set of Wilcoxon and Fisher tests with no fitted regression, so
+there is no model to package for it (p = 0.23 for AUC, 0.27 for Cmin,ss).
+
+```{r models}
+pk_name <- "Rodier_2022_osimertinib"
+cox_names <- c(
+  "Rodier_2022_osimertinib_os_cmin", "Rodier_2022_osimertinib_os_auc",
+  "Rodier_2022_osimertinib_pfs_cmin", "Rodier_2022_osimertinib_pfs_auc",
+  "Rodier_2022_erlotinib_os", "Rodier_2022_erlotinib_os_age50",
+  "Rodier_2022_erlotinib_pfs", "Rodier_2022_erlotinib_pfs_age50"
+)
+mod_pk <- readModelDb(pk_name)
+mods_cox <- lapply(stats::setNames(cox_names, cox_names), readModelDb)
+stopifnot(is.function(mod_pk), all(vapply(mods_cox, is.function, logical(1))))
+```
+
+# Population
+
+The osimertinib cohort is 87 consecutive patients treated between October 2017
+and April 2022 (Table 1): 28 first-line, 47 second-line and 12 third-line or
+later; 69% women; 74% Caucasian, 15% African and 11% Asian; line-specific
+median ages of 63 to 70 years. Starting doses were 40 mg (4 patients), 80 mg
+(80) or 160 mg (3) once daily, and doses ranged from 40 to 160 mg over
+follow-up. The PK analysis used 420 steady-state concentrations (a median of
+3 per patient, range 1-28) sampled 0.33-27 h after the last dose. The survival
+analysis used the 45 second-line patients with follow-up (median OS 18.0
+months, median PFS 6.6 months).
+
+The erlotinib cohort is 41 patients treated between August 2010 and December
+2017 (Table 2): 61% women, 78% Caucasian, median age 73.3 years, 61% first
+line, starting dose 150 mg once daily in 90%. Their troughs come from the
+Cardoso 2020 erlotinib population PK model
+([doi:10.1016/j.clinthera.2020.05.008](https://doi.org/10.1016/j.clinthera.2020.05.008)),
+which is not in nlmixr2lib.
+
+# Source trace
+
+| Model | Element | Value | Source |
+|---|---|---|---|
+| `Rodier_2022_osimertinib` | Structure | 1-compartment, first-order absorption and elimination | Results 3.3 |
+| | ka | 0.24 1/h, fixed from Brown 2017 | Table 4; Results 3.3 |
+| | CL/F | 13.7 L/h | Table 4 |
+| | V/F | 974 L | Table 4 |
+| | IIV CL/F, V/F | omega SD 0.40, 0.64 (variances 0.16, 0.4096) | Table 4; Discussion |
+| | Proportional residual error | 0.35 | Table 4 |
+| `..._osimertinib_os_cmin` | log Cmin,ss; CRP | HR 11.31; 1.03 | Table 6, multivariate, death |
+| `..._osimertinib_os_auc` | log AUC; CRP | HR 11.61; 1.03 | Table 6, multivariate, death |
+| `..._osimertinib_pfs_cmin` | log Cmin,ss; smoking | HR 2.60; 2.35 | Table 6, multivariate, progression |
+| `..._osimertinib_pfs_auc` | log AUC; smoking | HR 2.73; 2.41 | Table 6, multivariate, progression |
+| `..._erlotinib_os` | Cmin,ss/100; ECOG >= 2; age; smoking | HR 1.17; 2.84; 0.97; 2.20 | Table 7, multivariate, death, block 1 |
+| `..._erlotinib_os_age50` | Cmin,ss/100; ECOG >= 2; age >= 50; smoking | HR 1.19; 2.97; 0.08; 2.29 | Table 7, multivariate, death, block 2 |
+| `..._erlotinib_pfs` | Cmin,ss/100; age; smoking | HR 1.16; 0.97; 2.23 | Table 7, multivariate, progression, block 1 |
+| `..._erlotinib_pfs_age50` | Cmin,ss/100; age >= 50; smoking | HR 1.15; 0.21; 2.41 | Table 7, multivariate, progression, block 2 |
+| All Cox models | Centring | Cmin 200.5 ng/mL, AUC 5266 ng*h/mL, CRP 3.5 mg/L, erlotinib Cmin 1387 ng/mL, age 73.3 years | Results 3.3, Table 1, Table 2 |
+
+# Population PK model
+
+## Virtual cohort and simulation
+
+Three dose groups are simulated at once-daily dosing for 21 days, which is
+more than ten half-lives (the typical half-life is
+0.693 x 974 / 13.7 = 49 h): 200 patients at the standard 80 mg and 50 each at
+40 and 160 mg, the extremes of the doses in the cohort. Observations cover
+the final dosing interval.
+
+```{r pk-events}
+rxode2::rxSetSeed(20220913)
+
+tau <- 24
+n_dose <- 21
+t_last <- (n_dose - 1) * tau
+obs_times <- t_last + c(0, 0.33, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 21, 24)
+
+arms <- tibble::tibble(
+  treatment = c("40 mg QD", "80 mg QD", "160 mg QD"),
+  dose = c(40, 80, 160),
+  n = c(50L, 200L, 50L)
+)
+subjects <- arms |>
+  dplyr::slice(rep(seq_len(dplyr::n()), n)) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+dose_rows <- subjects |>
+  dplyr::transmute(
+    id, treatment, dose,
+    time = 0, amt = dose, addl = n_dose - 1, ii = tau, evid = 1L, cmt = "depot"
+  )
+obs_rows <- subjects |>
+  dplyr::select(id, treatment, dose) |>
+  tidyr::crossing(time = obs_times) |>
+  dplyr::mutate(amt = 0, addl = 0, ii = 0, evid = 0L, cmt = "central")
+events <- dplyr::bind_rows(dose_rows, obs_rows) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim <- rxode2::rxSolve(mod_pk, events, keep = c("treatment", "dose"),
+                       returnType = "data.frame")
+stopifnot(nrow(sim) == nrow(obs_rows), !anyNA(sim$Cc))
+```
+
+## Typical-value check against the closed form
+
+With no random effects the model is a textbook one-compartment oral model, so
+its steady-state trough and AUC have closed forms. This checks the
+`ini()`-to-`model()` wiring and the ng/mL scaling.
+
+```{r pk-typical}
+id80 <- min(subjects$id[subjects$treatment == "80 mg QD"])
+ev_typ <- events |> dplyr::filter(id == id80)
+stopifnot(nrow(ev_typ) == 1 + length(obs_times))
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod_pk), ev_typ, returnType = "data.frame")
+ka <- 0.24
+kel <- 13.7 / 974
+cmin_closed <- 1000 * 80 / 974 * ka / (ka - kel) *
+  (exp(-kel * tau) / (1 - exp(-kel * tau)) - exp(-ka * tau) / (1 - exp(-ka * tau)))
+auc_closed <- 1000 * 80 / 13.7
+cmin_sim <- sim_typ$Cc[sim_typ$time == t_last + tau]
+cmin_pre <- sim_typ$Cc[sim_typ$time == t_last]
+knitr::kable(
+  data.frame(
+    Quantity = c("Typical Cmin,ss at 80 mg (ng/mL)", "Typical AUC0-24,ss at 80 mg (ng*h/mL)"),
+    `Closed form` = c(cmin_closed, auc_closed),
+    Simulated = c(cmin_sim, NA),
+    check.names = FALSE
+  ),
+  digits = 1,
+  caption = "Typical-patient steady state at 80 mg once daily."
+)
+# After 21 days the profile is within 0.2% of true steady state.
+stopifnot(abs(cmin_sim / cmin_closed - 1) < 0.005,
+          abs(cmin_pre / cmin_closed - 1) < 0.005)
+```
+
+The typical 80 mg patient has a trough of `r round(cmin_closed)` ng/mL and an
+AUC of `r round(auc_closed)` ng*h/mL; Rodier 2022 reports cohort medians of
+200.5 ng/mL and 5266 ng*h/mL (Results 3.3) for the individual empirical-Bayes
+predictions over all doses and occasions, which include the dose reductions to
+40 mg.
+
+## Replication of Figure 2
+
+Figure 2 is a prediction-corrected VPC of the final model over the
+0-27 h time-after-dose window. The dashed lines in that figure (the 5th,
+50th and 95th percentiles of the simulated concentrations) were digitised
+by the maintainers and are overlaid on the same percentiles of the 80 mg
+group simulated here with residual error. Because 92% of the cohort started at
+80 mg and prediction correction scales every observation to the bin's median
+prediction, the 80 mg profile is the right comparator.
+
+```{r fig2}
+fig2 <- tibble::tribble(
+  ~tad, ~p05, ~p50, ~p95,
+  1.8, 95, 210, 395,
+  3.8, 110, 222, 415,
+  6.8, 105, 225, 415,
+  14.5, 72, 167, 372,
+  18.0, 82, 205, 425,
+  21.0, 75, 190, 418,
+  23.5, 72, 182, 378,
+  27.0, 80, 193, 388
+)
+
+pk80 <- sim |>
+  dplyr::filter(treatment == "80 mg QD") |>
+  dplyr::mutate(tad = time - t_last) |>
+  dplyr::group_by(tad) |>
+  dplyr::summarise(
+    p05 = quantile(sim, 0.05), p50 = quantile(sim, 0.50), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(pk80, aes(tad)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.2) +
+  geom_line(aes(y = p50), colour = "steelblue") +
+  geom_point(data = fig2, aes(y = p50), shape = 16) +
+  geom_point(data = fig2, aes(y = p05), shape = 1) +
+  geom_point(data = fig2, aes(y = p95), shape = 1) +
+  labs(
+    x = "Time after last dose (h)", y = "Osimertinib (ng/mL)",
+    caption = paste(
+      "Replicates Figure 2 of Rodier 2022. Band and line: 5th-95th percentiles and",
+      "median of the simulated 80 mg group (with residual error).",
+      "Points: digitised simulated percentiles of the published pcVPC",
+      "(filled = median, open = 5th / 95th)."
+    )
+  )
+
+fig2_cmp <- fig2 |>
+  dplyr::mutate(
+    sim_p50 = stats::approx(pk80$tad, pk80$p50, xout = pmin(tad, 24))$y,
+    pct_diff = 100 * (sim_p50 - p50) / p50
+  )
+fig2_cmp |>
+  dplyr::select(tad, p50, sim_p50, pct_diff) |>
+  dplyr::rename(
+    "Time after dose (h)" = tad,
+    "Figure 2 median (ng/mL)" = p50,
+    "Simulated median (ng/mL)" = sim_p50,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated median against the digitised Figure 2 median.")
+stopifnot(abs(median(fig2_cmp$pct_diff)) < 15)
+```
+
+The 27 h point of Figure 2 is compared against the 24 h simulated value
+because the model is dosed every 24 h.
+
+## PKNCA validation
+
+```{r pknca}
+nca_conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(id, treatment, time = time - t_last, conc = Cc)
+nca_dose <- subjects |>
+  dplyr::transmute(id, treatment, time = 0, amt = dose)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, conc ~ time | treatment + id,
+                             concu = "ng/mL", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE,
+                        cmin = TRUE, auclast = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca)
+```
+
+Rodier 2022 reports the median of the individual model-predicted steady-state
+Cmin and AUC over the whole cohort and follow-up (Results 3.3). It is compared
+with the 80 mg group, the dose that 92% of patients started on.
+
+```{r nca-compare}
+simulated <- as.data.frame(nca$result) |>
+  dplyr::filter(treatment == "80 mg QD")
+reference <- tibble::tribble(
+  ~treatment, ~auclast, ~cmin,
+  "80 mg QD", 5266, 200.5
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = simulated,
+  reference = reference,
+  by = "treatment",
+  params = c("auclast", "cmin"),
+  units = c(auclast = "ng*h/mL", cmin = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Simulated 80 mg steady-state NCA against the Rodier 2022 cohort medians.",
+  "* differs from the reference by more than 20%."
+))
+```
+
+```{r nca-q}
+sim80 <- simulated |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmin")) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(
+    q25 = stats::quantile(PPORRES, 0.25), q50 = stats::median(PPORRES),
+    q75 = stats::quantile(PPORRES, 0.75), .groups = "drop"
+  )
+auc_q <- sim80[sim80$PPTESTCD == "auclast", ]
+cmin_q <- sim80[sim80$PPTESTCD == "cmin", ]
+# Centre only: the medians are robust to which subjects land in the tails.
+stopifnot(abs(auc_q$q50 / 5266 - 1) < 0.2, abs(cmin_q$q50 / 200.5 - 1) < 0.2)
+```
+
+The simulated 80 mg median AUC is
+`r round(100 * (auc_q$q50 / 5266 - 1))`% above the published cohort median,
+and the median trough `r round(100 * (cmin_q$q50 / 200.5 - 1))`%. A small
+excess is expected: the published values pool the 10 patients reduced to
+40 mg. The simulated interquartile ranges (AUC `r round(auc_q$q25)`-`r round(auc_q$q75)`
+ng\*h/mL, trough `r round(cmin_q$q25)`-`r round(cmin_q$q75)` ng/mL) are wider
+than the published ones (3950-6170 ng\*h/mL and 146-235 ng/mL). The published
+values are empirical-Bayes predictions averaged over each patient's
+occasions, and both the shrinkage of sparse-data estimates towards the
+population mean and the averaging narrow their spread, whereas the simulation
+draws the full 40% IIV on CL/F.
+
+# Cox exposure-survival models
+
+## What the models return
+
+Each Cox model returns `hr`, the hazard relative to a reference patient, and
+`lhr = log(hr)`. A Cox regression leaves the baseline hazard unspecified, so
+the models cannot simulate event times and only ratios of `hr` between two
+patients are meaningful. The reference patients are:
+
+* osimertinib OS: trough 200.5 ng/mL (or AUC 5266 ng*h/mL), CRP 3.5 mg/L;
+* osimertinib PFS: trough 200.5 ng/mL (or AUC 5266 ng*h/mL), non-smoker;
+* erlotinib: trough 1387 ng/mL, ECOG 0-1 (OS models), non-smoker, and age
+  73.3 years (continuous-age models) or younger than 50 years (`_age50`
+  models, whose reference group is the paper's).
+
+The centring only fixes what `hr = 1` means; it does not change any hazard
+ratio.
+
+```{r cox-helper}
+# Static models have no time dimension: put the covariate grid on the event
+# table, one observation row per evaluation point.
+hr_eval <- function(model, covs) {
+  ev <- data.frame(id = 1L, time = seq_len(nrow(covs)), amt = 0, evid = 0L)
+  ev <- cbind(ev, covs)
+  s <- as.data.frame(rxode2::rxSolve(model, events = ev, returnType = "data.frame"))
+  stopifnot(nrow(s) == nrow(covs))
+  s$hr
+}
+
+ref_covs <- list(
+  osimertinib_os = data.frame(CTROUGH = 200.5, AUC_OSIMERTINIB = 5266 * 1000 / 499.62, CRP = 3.5),
+  osimertinib_pfs = data.frame(CTROUGH = 200.5, AUC_OSIMERTINIB = 5266 * 1000 / 499.62, SMOKE_NEVER = 1),
+  erlotinib = data.frame(CTROUGH = 1387, ECOG_GE2 = 0, AGE = 73.3, SMOKE_NEVER = 1)
+)
+```
+
+## Every printed hazard ratio, recovered through the model equations
+
+Each row moves one covariate of the reference patient by one unit of the
+paper's scale (one natural-log unit of exposure, 100 ng/mL of erlotinib
+trough, one mg/L of CRP, one year of age, or across a dichotomy) and reads the
+hazard ratio back through `model()`. This tests the centring, the `/ 100`
+divisor, the natural log, the ng*h/mL conversion of `AUC_OSIMERTINIB` and the
+sign of the smoking indicator, not only the transcription.
+
+```{r cox-hr-table}
+shift <- function(base, col, value) {
+  base[[col]] <- value
+  base
+}
+e1 <- exp(1)
+checks <- tibble::tribble(
+  ~model, ~term, ~published_hr, ~base, ~col, ~value, ~base_age,
+  "Rodier_2022_osimertinib_os_cmin", "log Cmin,ss", 11.31, "osimertinib_os", "CTROUGH", 200.5 * e1, NA,
+  "Rodier_2022_osimertinib_os_cmin", "CRP", 1.03, "osimertinib_os", "CRP", 4.5, NA,
+  "Rodier_2022_osimertinib_os_auc", "log AUC", 11.61, "osimertinib_os", "AUC_OSIMERTINIB", 5266 * e1 * 1000 / 499.62, NA,
+  "Rodier_2022_osimertinib_os_auc", "CRP", 1.03, "osimertinib_os", "CRP", 4.5, NA,
+  "Rodier_2022_osimertinib_pfs_cmin", "log Cmin,ss", 2.60, "osimertinib_pfs", "CTROUGH", 200.5 * e1, NA,
+  "Rodier_2022_osimertinib_pfs_cmin", "Ex- or current smoker", 2.35, "osimertinib_pfs", "SMOKE_NEVER", 0, NA,
+  "Rodier_2022_osimertinib_pfs_auc", "log AUC", 2.73, "osimertinib_pfs", "AUC_OSIMERTINIB", 5266 * e1 * 1000 / 499.62, NA,
+  "Rodier_2022_osimertinib_pfs_auc", "Ex- or current smoker", 2.41, "osimertinib_pfs", "SMOKE_NEVER", 0, NA,
+  "Rodier_2022_erlotinib_os", "Cmin,ss/100", 1.17, "erlotinib", "CTROUGH", 1487, NA,
+  "Rodier_2022_erlotinib_os", "ECOG PS >= 2", 2.84, "erlotinib", "ECOG_GE2", 1, NA,
+  "Rodier_2022_erlotinib_os", "Age", 0.97, "erlotinib", "AGE", 74.3, NA,
+  "Rodier_2022_erlotinib_os", "Ex- or current smoker", 2.20, "erlotinib", "SMOKE_NEVER", 0, NA,
+  "Rodier_2022_erlotinib_os_age50", "Cmin,ss/100", 1.19, "erlotinib", "CTROUGH", 1487, 40,
+  "Rodier_2022_erlotinib_os_age50", "ECOG PS >= 2", 2.97, "erlotinib", "ECOG_GE2", 1, 40,
+  "Rodier_2022_erlotinib_os_age50", "Age >= 50", 0.08, "erlotinib", "AGE", 60, 40,
+  "Rodier_2022_erlotinib_os_age50", "Ex- or current smoker", 2.29, "erlotinib", "SMOKE_NEVER", 0, 40,
+  "Rodier_2022_erlotinib_pfs", "Cmin,ss/100", 1.16, "erlotinib", "CTROUGH", 1487, NA,
+  "Rodier_2022_erlotinib_pfs", "Age", 0.97, "erlotinib", "AGE", 74.3, NA,
+  "Rodier_2022_erlotinib_pfs", "Ex- or current smoker", 2.23, "erlotinib", "SMOKE_NEVER", 0, NA,
+  "Rodier_2022_erlotinib_pfs_age50", "Cmin,ss/100", 1.15, "erlotinib", "CTROUGH", 1487, 40,
+  "Rodier_2022_erlotinib_pfs_age50", "Age >= 50", 0.21, "erlotinib", "AGE", 60, 40,
+  "Rodier_2022_erlotinib_pfs_age50", "Ex- or current smoker", 2.41, "erlotinib", "SMOKE_NEVER", 0, 40
+)
+
+checks$model_hr <- vapply(seq_len(nrow(checks)), function(i) {
+  base <- ref_covs[[checks$base[i]]]
+  if (!is.na(checks$base_age[i])) base$AGE <- checks$base_age[i]
+  hr <- hr_eval(mods_cox[[checks$model[i]]],
+                rbind(base, shift(base, checks$col[i], checks$value[i])))
+  hr[2] / hr[1]
+}, numeric(1))
+
+checks |>
+  dplyr::select(model, term, published_hr, model_hr) |>
+  dplyr::rename(
+    "Model" = model, "Term" = term,
+    "Published HR" = published_hr, "Model HR" = model_hr
+  ) |>
+  knitr::kable(digits = 3, caption = "Tables 6 and 7 multivariable hazard ratios, recovered from the packaged models.")
+stopifnot(max(abs(checks$model_hr / checks$published_hr - 1)) < 1e-9)
+```
+
+## Internal consistency of the published tables
+
+Only hazard ratios, 95% confidence intervals and p-values are printed. For a
+Wald interval the standard error is
+(log(upper) - log(lower)) / 3.92 and z = log(HR) / SE, so each row can be
+checked against its own p-value. Agreement within rounding confirms the
+transcription and the natural-log (per-unit) reading of each coefficient; it
+also isolates the one misprinted row.
+
+```{r cox-consistency}
+pub <- tibble::tribble(
+  ~table, ~model, ~term, ~hr, ~lo, ~hi, ~p_printed,
+  "6", "osimertinib OS, Cmin", "log Cmin,ss", 11.31, 2.05, 62.42, "0.005",
+  "6", "osimertinib OS, Cmin", "CRP", 1.03, 1.01, 1.06, "0.009",
+  "6", "osimertinib OS, AUC", "log AUC", 11.61, 1.98, 68.13, "0.007",
+  "6", "osimertinib OS, AUC", "CRP", 1.03, 1.01, 1.06, "0.008",
+  "6", "osimertinib PFS, Cmin", "log Cmin,ss", 2.60, 1.08, 6.24, "0.033",
+  "6", "osimertinib PFS, Cmin", "Smoking", 2.35, 1.13, 4.88, "0.022",
+  "6", "osimertinib PFS, AUC", "log AUC", 2.73, 1.11, 6.70, "0.029",
+  "6", "osimertinib PFS, AUC", "Smoking", 2.41, 1.16, 5.03, "0.019",
+  "7", "erlotinib OS", "ECOG PS >= 2", 2.84, 1.29, 6.24, "0.009",
+  "7", "erlotinib OS", "Age", 0.97, 0.95, 1.00, "0.041",
+  "7", "erlotinib OS", "Smoking", 2.20, 1.09, 4.46, "0.028",
+  "7", "erlotinib OS", "Cmin,ss/100", 1.17, 1.08, 1.28, "<0.001",
+  "7", "erlotinib OS, age >= 50", "ECOG PS >= 2", 2.97, 1.32, 1.30, "<0.001",
+  "7", "erlotinib OS, age >= 50", "Age >= 50", 0.08, 0.02, 0.34, "0.001",
+  "7", "erlotinib OS, age >= 50", "Smoking", 2.29, 1.12, 4.69, "0.023",
+  "7", "erlotinib OS, age >= 50", "Cmin,ss/100", 1.19, 1.08, 1.30, "<0.001",
+  "7", "erlotinib PFS", "Age", 0.97, 0.95, 1.00, "0.031",
+  "7", "erlotinib PFS", "Smoking", 2.23, 1.14, 4.37, "0.019",
+  "7", "erlotinib PFS", "Cmin,ss/100", 1.16, 1.08, 1.26, "<0.001",
+  "7", "erlotinib PFS, age >= 50", "Age >= 50", 0.21, 0.06, 0.74, "0.015",
+  "7", "erlotinib PFS, age >= 50", "Smoking", 2.41, 1.22, 4.76, "0.011",
+  "7", "erlotinib PFS, age >= 50", "Cmin,ss/100", 1.15, 1.07, 1.25, "<0.001"
+) |>
+  dplyr::mutate(
+    brackets = lo <= hr & hr <= hi,
+    se = (log(hi) - log(lo)) / (2 * stats::qnorm(0.975)),
+    z = log(hr) / se,
+    p_wald = 2 * stats::pnorm(-abs(z))
+  )
+pub |>
+  dplyr::select(table, model, term, hr, lo, hi, p_printed, p_wald, brackets) |>
+  dplyr::rename(
+    "Table" = table, "Model" = model, "Term" = term, "HR" = hr,
+    "Lower 95%" = lo, "Upper 95%" = hi, "Printed p" = p_printed,
+    "Wald p from CI" = p_wald, "CI brackets HR" = brackets
+  ) |>
+  knitr::kable(digits = 3, caption = "Each multivariable row of Tables 6 and 7, checked against its own CI.")
+# The ECOG row of the second erlotinib OS block is the only interval that
+# does not contain its own estimate (printed '1.32-1.30').
+stopifnot(identical(which(!pub$brackets), 13L))
+```
+
+Every row except one agrees with its p-value to within the rounding of
+two-decimal confidence limits. The CRP and continuous-age rows are the
+coarsest, because their limits sit within a few hundredths of 1: an upper
+limit printed as 1.00 can be anything from 0.995 to 1.005, which is enough to
+halve or double the recomputed p-value. The exception is the
+ECOG PS >= 2 row of the second erlotinib OS model, printed as
+2.97 (1.32-1.30), p < 0.001; its point estimate is used as printed.
+
+## Relative hazard over the observed exposure range
+
+```{r cox-curves, fig.height = 5}
+osi_grid <- exp(seq(log(100), log(400), length.out = 60))
+erl_grid <- seq(500, 3000, length.out = 60)
+
+curve_df <- dplyr::bind_rows(
+  tibble::tibble(
+    drug = "Osimertinib (trough, ng/mL)", endpoint = "OS", x = osi_grid,
+    hr = hr_eval(mods_cox$Rodier_2022_osimertinib_os_cmin,
+                 data.frame(CTROUGH = osi_grid, CRP = 3.5))
+  ),
+  tibble::tibble(
+    drug = "Osimertinib (trough, ng/mL)", endpoint = "PFS", x = osi_grid,
+    hr = hr_eval(mods_cox$Rodier_2022_osimertinib_pfs_cmin,
+                 data.frame(CTROUGH = osi_grid, SMOKE_NEVER = 1))
+  ),
+  tibble::tibble(
+    drug = "Erlotinib (trough, ng/mL)", endpoint = "OS", x = erl_grid,
+    hr = hr_eval(mods_cox$Rodier_2022_erlotinib_os,
+                 data.frame(CTROUGH = erl_grid, ECOG_GE2 = 0, AGE = 73.3, SMOKE_NEVER = 1))
+  ),
+  tibble::tibble(
+    drug = "Erlotinib (trough, ng/mL)", endpoint = "PFS", x = erl_grid,
+    hr = hr_eval(mods_cox$Rodier_2022_erlotinib_pfs,
+                 data.frame(CTROUGH = erl_grid, AGE = 73.3, SMOKE_NEVER = 1))
+  )
+)
+quartiles <- tibble::tribble(
+  ~drug, ~x,
+  "Osimertinib (trough, ng/mL)", 146,
+  "Osimertinib (trough, ng/mL)", 200.5,
+  "Osimertinib (trough, ng/mL)", 235,
+  "Erlotinib (trough, ng/mL)", 1009,
+  "Erlotinib (trough, ng/mL)", 1387,
+  "Erlotinib (trough, ng/mL)", 1728
+)
+ggplot(curve_df, aes(x, hr, colour = endpoint)) +
+  geom_vline(data = quartiles, aes(xintercept = x), linetype = "dotted", colour = "grey50") +
+  geom_hline(yintercept = 1, colour = "grey70") +
+  geom_line() +
+  facet_wrap(~drug, scales = "free_x") +
+  scale_y_log10() +
+  labs(
+    x = "Mean steady-state trough", y = "Hazard ratio vs reference patient",
+    colour = NULL,
+    caption = "Dotted lines: published 25th, 50th and 75th percentiles of the trough (Results 3.3 and Table 2)."
+  )
+```
+
+## Highest-quartile contrast for osimertinib
+
+Rodier 2022 illustrated the OS result by splitting the second-line cohort at
+the 75th percentile of the trough: median OS 12.2 months in Q4 against 22.7
+months in Q1-Q3 (log-rank p = 0.15, Figure 3), and a 1-year death rate of
+50.0% against 17.9%. The packaged model and the 80 mg cohort simulated above
+give the hazard ratio between those two groups that the Cox model implies for
+a patient population with this model's exposure spread.
+
+```{r q4}
+trough80 <- sim |>
+  dplyr::filter(treatment == "80 mg QD", time == t_last + tau) |>
+  dplyr::pull(Cc)
+q4_cut <- stats::quantile(trough80, 0.75)
+hr_ind <- hr_eval(mods_cox$Rodier_2022_osimertinib_os_cmin,
+                  data.frame(CTROUGH = trough80, CRP = 3.5))
+hr_q4 <- exp(mean(log(hr_ind[trough80 > q4_cut])) - mean(log(hr_ind[trough80 <= q4_cut])))
+knitr::kable(
+  data.frame(
+    Quantity = c(
+      "Simulated 75th percentile of the 80 mg trough (ng/mL)",
+      "Published 75th percentile of the trough (ng/mL)",
+      "Model-implied OS hazard ratio, Q4 vs Q1-Q3 (geometric-mean hazards)",
+      "Ratio of published Kaplan-Meier median OS, Q1-Q3 / Q4"
+    ),
+    Value = c(q4_cut, 235, hr_q4, 22.7 / 12.2)
+  ),
+  digits = 2,
+  caption = "Q4 versus Q1-Q3 for osimertinib overall survival (CRP held at 3.5 mg/L)."
+)
+```
+
+The model-implied contrast is larger than the ratio of the Kaplan-Meier
+medians, partly because the simulated trough distribution is wider than the
+published one (its 75th percentile is `r round(q4_cut)` ng/mL against
+235 ng/mL; see the PKNCA section), which separates the quartiles further.
+Neither number is a prediction of the other: the Kaplan-Meier
+comparison is unadjusted, rests on 12 Q4 patients, and was not significant,
+whereas the Cox coefficient is adjusted for CRP and is estimated with a wide
+interval (HR 11.31, 95% CI 2.05-62.42 per log unit). For erlotinib the
+corresponding published contrast is 4.8 versus 22.8 months (log-rank
+p = 0.00011, Figure 4); its PK model is not packaged, so no exposure
+distribution is simulated for it.
+
+# Assumptions and deviations
+
+* **Omega and residual error scale.** Monolix reports IIV as the standard
+  deviation of the normally distributed random effect and the proportional
+  error parameter `b` as a standard deviation. Table 4's 0.40 and 0.64 are
+  read as omega SDs (variances 0.16 and 0.4096), which is also how the
+  Discussion restates them ("IIV ... 40% and 64%"), and 0.35 as the
+  proportional SD.
+* **Fixed absorption.** ka = 0.24 1/h is fixed from Brown 2017
+  (`modellib('Brown_2017_osimertinib')`) because few samples were taken in the
+  absorption phase. No absorption lag and no bioavailability term were used.
+* **No covariates in the PK model.** ABCB1 c.3435C>T survived the
+  multivariable step but was not retained (IIV of CL/F fell only from 40% to
+  37%); its estimate is not printed and it is not encoded.
+* **Natural log of exposure.** Table 6 labels the osimertinib exposure terms
+  "Log AUC" and "Log Cmin,ss" without stating the base. The analysis was run
+  in R, whose `log()` is natural, and the Methods say non-normal covariates
+  were "included as log-transformed values"; the models use the natural log.
+  The CI-p check above cannot distinguish the base, because it is invariant
+  to rescaling the covariate.
+* **CRP enters linearly.** Table 6 labels the CRP row "CRP", in contrast to
+  the "Log" exposure rows, so CRP is taken as untransformed (per mg/L).
+* **Two-decimal hazard ratios.** Every Cox coefficient is the natural log of a
+  hazard ratio printed to two decimals, so the coefficients carry that
+  rounding (most visibly HR 0.08 for age >= 50).
+* **Exposure columns.** The osimertinib models take the patient's mean
+  steady-state trough or AUC over the whole treatment period, as in the
+  paper; derive them from `Rodier_2022_osimertinib` with the patient's
+  dosing history. `AUC_OSIMERTINIB` is in nmol*h/L by library convention and
+  is converted with the osimertinib molar mass (499.62 g/mol) inside the
+  model. The erlotinib models take the mean steady-state trough from the
+  Cardoso 2020 erlotinib PK model, which is not in the library.
+* **Centring.** The paper does not state a reference patient. The models
+  centre the exposure and CRP at the published medians (trough 200.5 ng/mL,
+  AUC 5266 ng*h/mL, second-line CRP 3.5 mg/L, erlotinib trough 1387 ng/mL,
+  erlotinib age 73.3 years). Centring changes only what `hr = 1` refers to.
+* **Smoking.** The paper's dichotomy is non-smoker versus ex- or current
+  smoker; the canonical never-smoker indicator `SMOKE_NEVER` is used and the
+  published hazard ratio applied to `1 - SMOKE_NEVER`.
+* **Two parameterisations per endpoint.** Tables 6 and 7 each print two
+  multivariable models per endpoint without naming one as final (osimertinib:
+  AUC or trough; erlotinib: continuous age or age >= 50). Both are packaged.
+* **Figure 2 overlay.** The Figure 2 percentiles were digitised by the
+  maintainers by eye from the published image and are accurate to roughly
+  10 ng/mL. They are percentiles of a prediction-corrected VPC of the real
+  mixed-dose dataset, compared here with an 80 mg simulation.
+
+## Errata
+
+* Table 7, second erlotinib OS model: the ECOG PS >= 2 row is printed as
+  HR 2.97 (95% CI 1.32-1.30), p < 0.001. The interval cannot contain the
+  estimate; the point estimate is used.
+* Table 2 prints "BMI (kg/m2) 61.0 [54.0-72.0]" for the erlotinib cohort,
+  which is evidently body weight in kg. It is not used by any model.
+* Table 6 univariate row "Presence of cerebral metastases" prints the PFS CI
+  as "10.6-3.80" (presumably 1.06-3.80). It is not part of any multivariable
+  model.
+* Table 5 prints the DLT-group AUC IQR as 5555-7494 ng*h/mL, whereas
+  Results 3.4 gives 5555-5794 ng*h/mL. It is not used by any model.
+* No erratum or correction notice for this article was found in Europe PMC
+  (checked 2026-12-11).

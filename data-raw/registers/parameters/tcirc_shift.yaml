@@ -1,0 +1,12 @@
+names:
+- tcirc_shift
+type: bare-pk
+role: Bare counterpart of `ltcirc_shift`. Time shift of a circadian waveform relative
+  to the model time origin.
+source_aliases:
+- alias: tchr
+  note: '`tchr` -- Prado-Velasco 2020.'
+  from: bullet
+example_models: PradoVelasco_2020_tacrolimus.R
+gloss: canonical bare time shift of a circadian waveform
+section: Bare structural PK parameters

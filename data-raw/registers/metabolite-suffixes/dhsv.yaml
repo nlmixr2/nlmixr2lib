@@ -1,0 +1,11 @@
+names:
+- dhsv
+role: 3,5-dihydrodiol simvastatin (DHSV), a CYP3A4/5 oxidation product of the simvastatin
+  lactone.
+source_aliases:
+- alias: DHSV
+  note: '`DHSV` -- Ogungbenro 2019.'
+  from: header
+example_models: Ogungbenro_2019_simvastatin.R
+gloss: canonical 3,5-dihydrodiol simvastatin suffix
+section: Per-paper additions (2026-05-28 naming audit)

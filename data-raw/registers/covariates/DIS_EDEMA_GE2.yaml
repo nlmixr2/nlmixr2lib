@@ -1,0 +1,26 @@
+names:
+- DIS_EDEMA_GE2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = clinical (nutritional) oedema of grade 2 or 3 on the ordinal 0-3
+  scale (grade 1 = feet only, 2 = feet and lower legs / hands, 3 = generalised including
+  face), 0 = no oedema or grade 1 only. Sibling binary to [[DIS_EDEMA]] for papers
+  that dichotomise an ordinal oedema grade at >= 2 rather than at any grade; the two
+  binaries together encode a 3-level tier (none / grade 1 / grade >= 2). Time-fixed
+  per subject at enrolment in the founding use.
+reference_category: 0 (oedema grade 0 or 1).
+source_aliases:
+- alias: OEDM
+  note: '`OEDM` (ordinal grade 0-3, dichotomised at grade > 1) -- used in `Standing_2018_metronidazole.R`
+    (Standing 2018 NONMEM stream `IF (OEDM > 1) WTC = WT * (1 + THETA(8))`; grades
+    0-1 map to 0, grades 2-3 to 1).'
+  from: bullet
+example_models: Standing_2018_metronidazole.R
+notes: 'Specific scope; promote to general when a second paper ratifies the same grade
+  >= 2 cut. Mutual-consistency constraint: `DIS_EDEMA_GE2 = 1` MUST imply `DIS_EDEMA
+  = 1`; a data set supporting both Standing 2018 models carries both columns derived
+  from the same ordinal grade (`DIS_EDEMA = as.integer(grade > 0)`, `DIS_EDEMA_GE2
+  = as.integer(grade > 1)`). Same threshold-suffix pattern as `CONMED_AED_GE2`.'
+gloss: canonical for nutritional oedema of grade 2 or more
+section: Disease state (cross-population indicators)

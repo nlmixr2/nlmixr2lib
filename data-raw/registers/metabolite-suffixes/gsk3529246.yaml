@@ -1,0 +1,32 @@
+names:
+- gsk3529246
+role: GSK3529246, the active metabolite composite of molibresib (GSK525762, a BET
+  bromodomain inhibitor). Molibresib is metabolised by CYP3A4 to two major active
+  metabolites that are equipotent to the parent, GSK3536835 (ethyl-hydroxy) and GSK3529246
+  (N-desethyl). The bioanalytical method converts GSK3536835 fully to GSK3529246,
+  so every measurement reports the SUM of the two as "GSK3529246"; the suffix names
+  that composite, not the N-desethyl species alone. Used on the `transit1_gsk3529246`
+  formation-delay compartment, the `central_gsk3529246` / `peripheral1_gsk3529246`
+  compartments, the `lktr_gsk3529246` / `lcl_gsk3529246` / `lvc_gsk3529246` / `lq_gsk3529246`
+  / `lvp_gsk3529246` parameters, the `e_ast_cl_gsk3529246` covariate effect, the `Cc_gsk3529246`
+  output and the `propSd_gsk3529246` residual SD.
+source_aliases:
+- alias: m
+  note: '`m` prefix (`mka`, `mCL/F`, `mV1/F`, `mQ1`, `mV2/F`) and `MET*` compartment
+    names -- Krishnatry 2021 Table 3 and Supplementary Text S2 notation.'
+  from: header
+- alias: mka
+  note: '`m` prefix (`mka`, `mCL/F`, `mV1/F`, `mQ1`, `mV2/F`) and `MET*` compartment
+    names -- Krishnatry 2021 Table 3 and Supplementary Text S2 notation.'
+  from: header
+- alias: mQ1
+  note: '`m` prefix (`mka`, `mCL/F`, `mV1/F`, `mQ1`, `mV2/F`) and `MET*` compartment
+    names -- Krishnatry 2021 Table 3 and Supplementary Text S2 notation.'
+  from: header
+example_models: Krishnatry_2021_molibresib.R
+notes: Development-code suffix, following the `az5104` / `ast5902` / `thrx195518`
+  pattern. Kept as the full code rather than a chemical abbreviation such as `desethyl`,
+  because the measured quantity is a two-species composite and a chemical name would
+  describe only one of them.
+gloss: canonical GSK3529246 molibresib active-metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

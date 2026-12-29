@@ -1,0 +1,25 @@
+names:
+- CONMED_CYP3A4_INH_LO
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject coadministered a CYP3A4 inhibitor in any of the following
+  sub-categories: (a) unclassified inhibitor (strength not assignable to the strong
+  / moderate / weak FDA/EMA tiers) at any duration, OR (b) strong / moderate / weak
+  inhibitor present for LESS THAN 50% of the on-study treatment period; 0 = otherwise.
+  Companion canonical to `CONMED_CYP3A4_INH_HI` that captures all CYP3A4-inhibitor
+  exposure other than the high-cumulative-exposure-and-known-strength category. The
+  two indicators are mutually exclusive per subject.'
+reference_category: 0 (no lower-exposure / unclassified CYP3A4 inhibitor coadministration;
+  subject may still have `CONMED_CYP3A4_INH_HI = 1`).
+example_models: vandenBerg_2021_finerenone.R
+notes: Companion to `CONMED_CYP3A4_INH_HI`. The unclassified-inhibitor category pools
+  any concomitant medication the source dataset's medication-classification logic
+  could not assign to a strong / moderate / weak tier (typically due to ambiguous
+  drug-coding); these subjects would otherwise be lost to analysis if the encoding
+  required a strength tier. Combining unclassified + <50%-exposure into a single "lower-impact"
+  indicator was the FIDELIO-DKD analysis's choice; the effect size (0.996) is much
+  smaller than the high-exposure category (0.951).
+gloss: canonical for concomitant CYP3A4 inhibitor coadministration in 'other' lower-exposure
+  or unclassified category
+section: Concomitant / prior medication

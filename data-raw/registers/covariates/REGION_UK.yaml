@@ -1,0 +1,15 @@
+names:
+- REGION_UK
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in the UK Collaborative HIV Paediatric Study (CHIPS),
+  0 = otherwise. Country-level enrollment-country indicator used in the EPPICC HIV/HCV
+  coinfection study.
+reference_category: 0 (non-UK EPPICC sites; specific reference set varies per model
+  -- in Majekodunmi 2017 the reference is Ukraine).
+example_models: Majekodunmi_2017_HIV_HCV_CD4_recovery.R
+notes: Specific scope; pairs with the other EPPICC REGION indicators. Distinct from
+  any Britain/England/Scotland-specific indicator.
+gloss: canonical for United Kingdom EPPICC enrollment-country indicator
+section: Geographic / enrollment-country indicators

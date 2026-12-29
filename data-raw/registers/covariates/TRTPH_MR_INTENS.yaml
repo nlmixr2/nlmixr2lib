@@ -1,0 +1,14 @@
+names:
+- TRTPH_MR_INTENS
+type: binary
+scope: general
+units: (binary)
+description: 1 = the record falls within the medium-risk-group intensification phase
+  of the DCOG ALL-11 protocol (dexamethasone, vincristine, 6-mercaptopurine, plus
+  doxorubicin in TEL/AML1-negative patients or methotrexate in TEL/AML1-positive patients);
+  0 = any other phase. Member of the `TRTPH_<phase>` family described above.
+reference_category: 0, with all other `TRTPH_` indicators 0 = protocol 1A induction.
+example_models: Kloos_2021_pegasparaginase.R
+gloss: canonical for DCOG ALL-11 medium-risk-group intensification treatment-phase
+  indicator
+section: Disease / treatment history

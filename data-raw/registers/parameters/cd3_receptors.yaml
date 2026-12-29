@@ -1,0 +1,9 @@
+names:
+- cd3_receptors
+type: paper-named-param
+role: Number of CD3 receptors per T cell.
+example_models:
+- Betts_2019_pf_06671008_qsp.R
+- Penney_2025_tce_tmdd_qsp.R
+gloss: canonical number of CD3 receptors per T cell
+section: Paper-named mechanistic parameters

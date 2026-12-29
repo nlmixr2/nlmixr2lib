@@ -1,0 +1,23 @@
+names:
+- STUDY_NYMAN2020DEXA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the dexamethasone experiment series of Nyman et al. 2020
+  (rat lung slices pre-treated with dexamethasone, with or without washout, and their
+  no-dexamethasone positive controls; Figure 4c, Figure 6b and Figure S6); 0 = the
+  LPS-only dose-response and time-course series (Figure 4a-b). Per record.
+reference_category: 0 (LPS-only series, compared with the model TNF unscaled).
+source_aliases:
+- alias: scale
+  note: '`scale` -- the least-squares correction factor applied to the dexamethasone
+    series in `cost_simple.m` of the code deposit (the `ky` of the paper''s output
+    equation `y = ky * TNF`).'
+  from: bullet
+example_models: Nyman_2020_dexamethasone_rat.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. The id names the
+  publication because the two series are experiment batches within one study rather
+  than registered trials; the indicator carries a measurement-scale factor, not a
+  biological difference.
+gloss: canonical for the Nyman 2020 dexamethasone experiment-series indicator
+section: Formulation / assay / study

@@ -1,0 +1,7 @@
+names:
+- a_slow
+role: Bimodal disease-progression state for the slow-progression arm. Paired with
+  `a_fast`.
+example_models: Delor_2013_alzheimer.R
+gloss: canonical bimodal-disease slow-progression arm
+section: PBPK organ-amount compartments (a_<organ> namespace)

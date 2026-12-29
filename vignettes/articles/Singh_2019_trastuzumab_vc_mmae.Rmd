@@ -86,10 +86,10 @@ not report body weights.
 | `dar0` | 4 | Section 2.2 ('average DAR of ~4'); initial condition of Eq 7 |
 | `lcl_mmae`, `lq_mmae` | 18.40, 1.84 L/day/kg | Table 1 (CLDrug, CLDDrug, from ref 11) |
 | `lvc_mmae`, `lvp_mmae` | 0.136, 0.523 L/kg | Table 1 (V1Drug, V2Drug, from ref 11) |
-| `rcap`, `rkrogh` | 8.0, 75.0 um | Table 1 |
+| `r_capillary`, `r_krogh` | 8.0, 75.0 um | Table 1 |
 | `perm`, `perm_mmae` | 334, 21000 um/day | Table 1 (PADC, PDrug) |
 | `dif`, `dif_mmae` | 0.022, 0.25 cm^2/day | Table 1 (DADC, DDrug) |
-| `eps`, `eps_mmae` | 0.24, 0.44 | Table 1 (tumor void fractions) |
+| `void_frac`, `void_frac_mmae` | 0.24, 0.44 | Table 1 (tumor void fractions) |
 | `kon`, `koff` | 0.03 1/nM/h, 0.014 1/h | Table 1 (KonADC, KoffADC) |
 | `kint`, `kdeg` | 0.11, 0.353 1/h | Table 1 (KintADC, KdegADC) |
 | `kon_tub`, `koff_tub` | 0.0183 1/nM/h, 0.545 1/h | Table 1 (KonTub, KoffTub) |
@@ -99,9 +99,9 @@ not report body weights.
 | SF (in `model()`) | 10^9 / 6.023e23 nmol per molecule | Singh and Shah 2017, Table 2 |
 | `lag_n87`, `lag_mcf7` | 185,000, 22,400 receptors/cell | Table 1 (AgN87ex, AgMCF7ex) |
 | `ldt_n87`, `ldt_mcf7` | 13.5, 10.6 day | Table 1 (DTN87, DTMCF7) |
-| `lkmax`, `lkc50` | 1.03 1/day, 96.8 % | Table 1 (Kmax, KC50) |
+| `lkkill`, `lkc50` | 1.03 1/day, 96.8 % | Table 1 (Kmax, KC50) |
 | `ltau`, `lhill` | 2.03 day, 15.02 | Table 1 (tau, gamma) |
-| `etalkmax`, `etaltau` | omega 0.1016, 0.194 | Table 1 (IIVKmax 10.16 %, IIVtau 19.4 %) |
+| `etalkkill`, `etaltau` | omega 0.1016, 0.194 | Table 1 (IIVKmax 10.16 %, IIVtau 19.4 %) |
 | `propSd`, `propSd_tumor_volume` | 0 (fixed) | not reported |
 | Tumor growth, radius | Eqs 1-2, 15 | Section 2.7.3 |
 | Plasma ADC, MMAE, DAR | Eqs 3-7 | Section 2.7.3 |

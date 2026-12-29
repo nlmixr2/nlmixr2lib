@@ -8,6 +8,11 @@ Krause_2017_selexipag <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lk34_act",
+    "lk43_act"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "selexipag", units = "ug", specimen = "administration site", verified = FALSE),
     central = list(analyte = "selexipag", units = "ug", specimen = "plasma", verified = FALSE),

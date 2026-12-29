@@ -1,0 +1,19 @@
+names:
+- FTMIC_AMIKACIN
+type: continuous
+scope: specific
+units: percent
+description: 'Percentage of the dosing interval during which the amikacin concentration
+  exceeds the MIC of the challenge strain (%T>MIC), supplied to an inhibitory sigmoid
+  Emax exposure-response model. A duration statistic already expressed relative to
+  the MIC, so it is carried whole with no `mic` parameter. Units: (0-100), the scale
+  of the fitted EC50. Document per-model via `covariateData[[FTMIC_AMIKACIN]]$units`.'
+example_models:
+- Srivastava_2016_amikacin_hfs_tmic.R
+- Gibson_2024_amikacin_hfim_tmic_dcfumax.R
+- Gibson_2024_amikacin_hfim_tmic_dgr.R
+notes: 'Reference: set to 0 for non-treated control records. Member of the `FTMIC_<DRUG>`
+  family (`FTMIC_TZP`, `FTMIC_CEFQ`); INN spelled out. The founding threshold is the
+  H37Ra MIC of 0.5 mg/L.'
+gloss: canonical for the amikacin percentage-of-interval-above-MIC PK/PD index
+section: Drug exposure metrics

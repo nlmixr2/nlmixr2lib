@@ -1,0 +1,15 @@
+names:
+- prob_hsct_success
+role: Probability (0..1) that a child conditioned for allogeneic haematopoietic stem
+  cell transplantation is alive at last follow-up WITH myeloid (CD15+) donor engraftment
+  above 20%, in a static exposure-response model on the cumulative conditioning-drug
+  exposure.
+example_models: Chiesa_2020_treosulfan_success.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. A COMPOSITE
+  of survival and engraftment, so it is non-monotone in exposure: low exposure risks
+  graft failure and high exposure risks death, which is why the founding model is
+  quadratic. **The engraftment threshold and lineage are NOT part of the name** and
+  must be recorded per model. Distinct from overall survival and from engraftment
+  alone, which the founding paper models separately as Cox relative hazards.'
+gloss: canonical haematopoietic-stem-cell-transplant success probability output
+section: Paper-specific PD-endpoint output states

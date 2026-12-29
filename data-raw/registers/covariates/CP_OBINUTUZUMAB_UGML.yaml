@@ -1,0 +1,32 @@
+names:
+- CP_OBINUTUZUMAB_UGML
+type: continuous
+scope: specific
+units: ug/mL
+description: Instantaneous plasma concentration of obinutuzumab (GA101; glycoengineered
+  type II humanized anti-CD20 monoclonal antibody) supplied directly as a covariate
+  column rather than computed from a coupled PK model. Used both as a time-varying
+  exposure-response driver and, at baseline, as the predose residual concentration
+  remaining from a prior anti-CD20 treatment course.
+source_aliases:
+- alias: BLOBIN
+  note: '`BLOBIN` -- Bender 2024 NONMEM control stream (Table S3); baseline obinutuzumab
+    concentration in ng/mL, used both to seed `A_0(5)` and, via the `aCD20` composite,
+    to carry the covariate effect on baseline clearance.'
+  from: bullet
+example_models: Bender_2024_mosunetuzumab.R
+notes: 'Reference: enters as a competing-ligand concentration. Set to 0 when the patient
+  has had no prior obinutuzumab exposure (the competing term then collapses to 0),
+  which is the majority case: Bender 2024 Table 1 reports a median of 0 ug/mL with
+  a maximum of 305 ug/mL across 439 patients, with only 35 patients carrying detectable
+  residual drug. Specific scope; obinutuzumab-specific. Follows the established `CP_<drug>_<units>`
+  pattern (`CP_RITUXIMAB_UGML`, `CP_SUTIMLIMAB_UGML`, `CP_GLASDEGIB_NGML`, ...); ug/mL
+  matches the anti-CD20 monoclonal-antibody sibling `CP_RITUXIMAB_UGML` and is the
+  unit Bender 2024 Table 1 reports. Do not confuse with the obinutuzumab **popPK**
+  model `Gibiansky_2014_obinutuzumab.R`, which models obinutuzumab as the analyte
+  in `central` / `peripheral1` rather than taking its concentration as an input column.
+  A user who wants a mechanistically-generated trajectory instead of a decaying-baseline
+  approximation can drive this column from that model.'
+gloss: canonical for instantaneous obinutuzumab plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

@@ -1,0 +1,10 @@
+names:
+- lkexp_max
+type: paper-named-param
+role: Log-transformed maximum first-order CAR-T-cell expansion rate constant.
+example_models:
+- McLaughlin_2026_axicabtagene_brexucabtagene.R
+- Park_2025_cd19_cart_sle_qsp.R
+- Singh_2020_idecabtageneVicleucel_mouse_pbpk.R
+gloss: canonical log-transformed maximum first-order CAR-T-cell expansion rate constant
+section: Paper-named mechanistic parameters

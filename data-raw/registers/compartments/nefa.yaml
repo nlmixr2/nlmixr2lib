@@ -1,0 +1,11 @@
+names:
+- nefa
+role: Plasma non-esterified fatty acids (NEFA / free fatty acids) used by lipid-turnover
+  PD models with feedback control. State holds a concentration (mmol/L).
+example_models: Ahlstrom_2010_nicotinicAcid_rat.R
+notes: NiAc inhibits hydrolysis of TG to NEFA; NEFA formation is also suppressed by
+  a moderator transit chain (`precursor1`.. `precursor8`) representing insulin-like
+  delayed feedback, with a NiAc-independent capillary release term setting the lower
+  physiological limit.
+gloss: canonical plasma non-esterified fatty acids
+section: Endogenous metabolic species

@@ -1,0 +1,26 @@
+names:
+- TTG_SLD
+type: continuous
+scope: general
+units: week
+description: Per-patient time from the first dose at which the model-predicted sum
+  of longest diameters reaches its nadir and starts to regrow (time to tumor growth,
+  TTG). Derived from an upstream tumor-size model; 0 when the predicted SLD never
+  decreases.
+source_aliases:
+- alias: TTG
+  note: '`TTG` -- Krishnan 2021 Table S2 (''coefficient of the effect of time to growth
+    on OS''); Sheng 2024 Equation 6 and Table 3 (''Time-to-tumor growth (week)'').'
+  from: bullet
+example_models:
+- Krishnan_2021_docetaxel_os.R
+- Krishnan_2021_docetaxel.R
+- Sheng_2024_sugemalimab_os.R
+- Sheng_2024_sugemalimab_tgi_claret.R
+notes: 'Reference: enters a log-hazard linearly, `exp(beta * TTG_SLD)`. Time-fixed
+  per patient. A model-derived metric, not an observed event time: distinct from `T_PROGRESSION`
+  (observed time of documented progression) and from `T_MPROTEIN_NADIR` (nadir time
+  of a different biomarker). Depends on the dosing history fed to the tumor model,
+  so derive it with treatment stopped where the patient stopped it.'
+gloss: canonical for model-derived time to tumor growth of the sum of longest diameters
+section: Oncology

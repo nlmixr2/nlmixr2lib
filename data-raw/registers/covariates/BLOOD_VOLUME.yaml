@@ -1,0 +1,28 @@
+names:
+- BLOOD_VOLUME
+type: continuous
+scope: general
+units: L
+description: Subject's estimated total circulating blood volume (plasma plus red-cell
+  volume), in litres, derived from body size and sex rather than measured. A body-size
+  descriptor in the same family as `BSA` and `LBM`; baseline unless a model's notes
+  say otherwise.
+source_aliases:
+- alias: BLV
+  note: '`BLV` -- Savic 2022 Table 2 row label ''Blood volume on Vc/F, (BLV/3.89)^TH''
+    (`Savic_2022_voxelotor.R`).'
+  from: bullet
+example_models: Savic_2022_voxelotor.R
+notes: 'Reference: used with power scaling `(BLOOD_VOLUME / ref)^exponent`. Reference
+  values observed: 3.89 L (Savic 2022, close to the 3.9 L cohort median of adults
+  and adolescents with sickle cell disease). Several formulas are in use (Nadler from
+  height, weight and sex; weight-and-sex-only mL/kg rules; Lemmens for obesity) and
+  they differ by several hundred mL at a given body size, so record the formula in
+  `covariateData[[BLOOD_VOLUME]]$notes`. When the source does not print it -- Savic
+  2022 says only ''calculated based on body weight and sex'' -- say so, and record
+  the cohort median and range so a user can check that the formula they apply reproduces
+  the source distribution. Distinct from organ or tissue blood-volume fractions inside
+  a PBPK model (`frb_<organ>` in `parameter-names.md`), which are model parameters,
+  not subject covariates.'
+gloss: canonical for estimated total blood volume
+section: Demographics

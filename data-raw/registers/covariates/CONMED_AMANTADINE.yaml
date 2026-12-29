@@ -1,0 +1,25 @@
+names:
+- CONMED_AMANTADINE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject is receiving amantadine (an NMDA-receptor antagonist
+  with weak dopaminergic activity, used as an anti-Parkinson adjunct and in particular
+  against levodopa-induced dyskinesia) as a concomitant medication; 0 = not.
+reference_category: 0 (no concomitant amantadine).
+source_aliases:
+- alias: AMAT
+  note: '`AMAT` -- printed name in Knebel 2012 (individual-parameter equations and
+    Table II row labels, e.g. `*theta11 AMAT[amantadine yes]`).'
+  from: bullet
+example_models: Knebel_2012_istradefylline_offtime.R
+notes: 'Specific scope. Member of the `CONMED_<INN>` single-agent family. Present
+  in 26 percent of the founding cohort. Worth noting for anyone reusing this column
+  alongside the companion `Knebel_2012_istradefylline_dyskinesia.R` model: amantadine
+  is itself an anti-dyskinesia agent, so in a dyskinesia exposure-response analysis
+  this indicator is a treatment for the endpoint rather than a neutral demographic
+  covariate. Knebel 2012 screened it on the adverse-event endpoints but retained no
+  covariates there (poor precision), so no such coefficient exists in the library;
+  a future model that does estimate one should document the confounding explicitly.'
+gloss: canonical for concomitant amantadine coadministration indicator
+section: Concomitant / prior medication

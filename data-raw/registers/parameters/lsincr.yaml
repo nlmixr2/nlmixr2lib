@@ -1,0 +1,17 @@
+names:
+- lsincr
+type: log-transformed-pk
+role: Log-scale slope of a linear incretin effect on insulin secretion, `isec = isec0
+  * ... * (1 + sincr * absorbed_glucose_driver)`, where the driver is the oral glucose
+  in the absorption pathway (in Jauslin 2011 the transit-compartment carbohydrate
+  amount in g, so `sincr` is in 1/g).
+source_aliases:
+- alias: S_incr
+  note: '`S_incr` / `Sincr` -- Jauslin 2011 Table I.'
+  from: bullet
+example_models: Jauslin_2011_glucose_insulin.R
+notes: The linear replacement of the Jauslin 2007 incretin Emax function (`lemax`
+  / `labsg50`), used when the estimates lie in the linear range of that curve. State
+  the driver and its units in the label, because the slope's units follow them.
+gloss: canonical log-transformed linear incretin slope
+section: Log-transformed structural PK parameters

@@ -1,0 +1,40 @@
+names:
+- FED_LIQUIDSUPP
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the oral dose was taken with a ready-to-drink liquid nutritional
+  supplement (PediaSure, Ensure, Boost and equivalents) rather than a solid test meal;
+  0 = any other prandial state. Extends the `FED_*` meal-type family along the meal
+  *form and lipid load* axis rather than the fat-percentage axis: a paediatric or
+  enteral nutritional drink delivers a far smaller absolute quantity of lipid than
+  a standardised solid meal even when its fat percentage is comparable. That distinction
+  matters for drugs whose absorption depends on bile-salt micellar solubilisation
+  or on chylomicron-mediated lymphatic uptake, where the absolute lipid load, not
+  the fat fraction, sets bioavailability.'
+reference_category: '0 (not a liquid nutritional supplement). As with `FED_HIGHFAT`,
+  `FED_LOWFAT` and `FED_PATIENTSELECTED`, the meal-type indicators are mutually exclusive
+  per dose record. Note that the reference is NOT necessarily the fasted state: in
+  `Hu_2025_vatiquinone.R` the prandial reference is the medium-fat solid meal (`FED
+  = 1`, `FED_LIQUIDSUPP = 0`) and the fasted state is carried separately on the complement
+  `(1 - FED)`. Document the per-model reference explicitly.'
+source_aliases:
+- alias: LQD
+  note: '`LQD` -- used in `Hu_2025_vatiquinone.R` (Hu 2025 Section 2.3 covariate equations,
+    "LQDi assumes a value of 1 when a liquid PediaSure meal is ingested"; same orientation
+    as the canonical).'
+  from: bullet
+example_models: Hu_2025_vatiquinone.R
+notes: 'Distinct from `FED` (generic fed-vs-fasted), from `FED_LOWFAT` / `FED_HIGHFAT`
+  (protocol-supplied solid test meals classified by fat percentage) and from `FED_PATIENTSELECTED`
+  (who chose the meal). It is also distinct from the `FORM_*` family: `FORM_SUSPENSION`,
+  `FORM_SYRUP` and siblings describe the DRUG PRODUCT''s physical form, whereas this
+  column describes the MEAL taken with it. The two co-occur and are independent --
+  `Hu_2025_vatiquinone.R` pools capsule (82.8%) and oral-solution (17.2%) records
+  and models neither formulation effect, while modelling the liquid-supplement meal
+  effect. Scope is `specific` rather than `general` because the effect size depends
+  on the particular supplement''s volume and composition and on what the study''s
+  reference meal was; promote to `general` when a second paper ratifies the concept
+  with a comparable definition.'
+gloss: canonical for liquid-nutritional-supplement meal at dosing indicator
+section: Formulation / assay / study

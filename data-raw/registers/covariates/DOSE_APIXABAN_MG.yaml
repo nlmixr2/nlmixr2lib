@@ -1,0 +1,36 @@
+names:
+- DOSE_APIXABAN_MG
+type: continuous
+scope: specific
+units: mg
+description: Apixaban dose amount administered on this dose record, in milligrams
+  of apixaban free base. Carried as a model covariate (not merely as the event-table
+  `amt`) because the source analysis makes relative bioavailability an explicit function
+  of the dose level, so the dose amount has to be readable inside `model()`.
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- the Cirincione 2018 NONMEM control-stream variable used in the
+    `$PK` branch `IF(DOSE.EQ.2.5) THEN F1=1 ELSE F1 = 1 - IMF*((DOSE-2.5)/47.5)**GAM`.'
+  from: bullet
+- alias: DOSA
+  note: '`DOSA` -- the Jarugula 2025 NONMEM control-stream variable (Data S1) used
+    in `IF(DOSA.LE.2.5) THEN F1=1 ELSE IF (DOSA.GT.2.5) THEN F1=(1-IMF*((DOSA-2.5)/47.5)**GAM)`.'
+  from: bullet
+example_models:
+- Jarugula_2025_apixaban.R
+- Cirincione_2018_apixaban.R
+- Cirincione_2018_apixaban_asian_subgroups.R
+- Merali_2023_apixaban.R
+- AjavonHartmann_2025_apixaban.R
+notes: 'Reference: enters a dose-dependent relative-bioavailability function anchored
+  at the lowest studied dose. Reference value observed: 2.5 mg (Cirincione 2018, where
+  `Frel` is fixed to 1 at 2.5 mg and the 47.5 mg denominator of `((DOSE - 2.5) / 47.5)^gamma`
+  makes the estimated `I50` the fractional reduction at a 50 mg dose). Well-formed
+  member of the auto-approved `DOSE_<drug>_<units>` family. Distinct from `CONMED_APIXABAN_DOSE`,
+  which records apixaban as a COMEDICATION arm dose in the Vargo-style anticoagulant
+  dose-response meta-analyses; here apixaban is the analysed drug. Implementation
+  note for simulation: because the covariate is read inside `model()` it must be supplied
+  as a data column on the dose records, and it must agree with the event table''s
+  `amt` -- a mismatch silently applies the wrong bioavailability to the right dose.'
+gloss: canonical for the administered apixaban dose amount
+section: Simulation / methodology covariates (`SIMCOV_<role>` family)

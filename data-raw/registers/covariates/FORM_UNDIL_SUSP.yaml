@@ -1,0 +1,33 @@
+names:
+- FORM_UNDIL_SUSP
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject received the modelled drug as an undiluted oral suspension,
+  0 = the per-paper comparator non-undiluted-suspension formulation (tablet or diluted
+  oral suspension in Willmann 2018; documents the comparator per-model in `covariateData[[FORM_UNDIL_SUSP]]$notes`).
+  The undiluted oral suspension was distinguished from the diluted oral suspension
+  because pre-clinical in-vitro dissolution work showed the rivaroxaban suspension
+  excipients limit dissolution of drug particles at low pH unless diluted before administration
+  (Willmann 2018 Discussion paragraph 5).
+reference_category: 0 (per-paper comparator non-undiluted-suspension; for Willmann
+  2018 this lumps the tablet and the diluted oral suspension as a single reference
+  because the paper found their `ka` statistically indistinguishable).
+source_aliases:
+- alias: Tablet
+  note: derived per dose record from the EINSTEIN-Jr phase I formulation column (`Tablet`
+    / `Undiluted suspension` / `Diluted suspension`); `FORM_UNDIL_SUSP = 1` iff the
+    formulation column is "Undiluted suspension".
+  from: header
+example_models: Willmann_2018b_rivaroxaban.R
+notes: Specific scope because the "undiluted suspension vs tablet-or-diluted-suspension"
+  lumping is tied to the Willmann 2018 EINSTEIN-Jr phase I formulation design (which
+  deliberately tested both undiluted and diluted variants of the same oral suspension
+  after observing delayed absorption with the undiluted formulation). Sibling to `FORM_TABLET`
+  / `FORM_CAPSULE` / `FORM_SOLUTION` under the `FORM_*` family. Future paediatric
+  or low-pH-sensitive-drug models that distinguish an undiluted suspension from a
+  diluted one with the same composition may extend this entry's example list; models
+  that contrast a suspension against a tablet without the diluted-vs-undiluted distinction
+  should reuse `FORM_TABLET` (= 0 for the suspension comparator) instead.
+gloss: canonical for undiluted oral suspension formulation indicator
+section: Formulation / assay / study

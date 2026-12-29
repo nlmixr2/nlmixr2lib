@@ -1,0 +1,32 @@
+names:
+- BL_PRU
+type: continuous
+scope: specific
+units: PRU
+description: 'Subject-specific observed baseline platelet reactivity measured with
+  the VerifyNow P2Y12 assay, in P2Y12 reaction units (PRU), drawn before the first
+  dose of a P2Y12 inhibitor. Carried as a time-fixed covariate that sets the individual
+  PRU baseline of an antiplatelet PK-PD model in place of an estimated baseline. Units:
+  device-standardised VerifyNow P2Y12 reaction units.'
+source_aliases:
+- alias: BPRU
+  note: '`BPRU` -- Kathman 2022 control stream (Supplementary Material S1 `Base=EXP(LOG(BPRU)
+    + ETA(14))`) and Table 3 (''Base = Log(BPRU) baseline PRU'').'
+  from: bullet
+example_models:
+- Kathman_2022_bentracimab.R
+- Henrich_2021_selatogrel.R
+- Hsin_2023_selatogrel.R
+notes: 'Reference: enters as the individual baseline, `rbase = exp(log(BL_PRU) + etalrbase)`,
+  not as a scaling covariate. The cohort distribution is not reported by Kathman 2022;
+  the `PRU` register entry quotes a normal baseline range of 180-376 PRU. Member of
+  the existing `BL_<biomarker>` family (`BL_E2`, `BL_PARP_PBL`, `BL_TGN_RBC`, `BL_MTX_RBC`):
+  the observed baseline of a measured analyte carried as a covariate. The `BL_` prefix
+  is load-bearing here rather than cosmetic, because the same models predict PRU as
+  their observation output (`PRU` / `pru` in `compartment-names.md`); a bare `PRU`
+  covariate column would collide with the endpoint. Distinct from a model-estimated
+  baseline such as `PRU(0) = kin / kout` in `Jung_2024_clopidogrel.R`. Record the
+  timing of the baseline draw in the per-model notes -- a sample drawn on P2Y12-inhibitor
+  maintenance therapy is not a baseline in this sense.'
+gloss: canonical for observed baseline platelet reactivity in P2Y12 reaction units
+section: Inflammation markers

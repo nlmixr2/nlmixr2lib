@@ -1,0 +1,37 @@
+names:
+- logitfm
+type: paper-named-param
+role: Logit-transformed fraction of parent clearance routed to an active metabolite.
+  Used when the source paper's estimation routine holds FM on the logit scale so that
+  FM is bounded in (0, 1) regardless of covariate + eta combinations. Inside `model`
+  the bare form is `fm = 1 / (1 + exp(-logitfm_ind))` where `logitfm_ind` collects
+  the fixed effect, covariate shifts, and IIV on the logit scale.
+source_aliases:
+- alias: FRM2
+  note: '`FRM2` / `FRM5` -- Keunecke 2020 notation for the two regorafenib metabolite
+    formation fractions, both reported on the logit scale.'
+  from: header
+- alias: FRM5
+  note: '`FRM2` / `FRM5` -- Keunecke 2020 notation for the two regorafenib metabolite
+    formation fractions, both reported on the logit scale.'
+  from: header
+example_models:
+- Mitra_2026_ziftomenib.R
+- Keunecke_2020_regorafenib_phase1.R
+- Keunecke_2020_regorafenib_phase3.R
+- Assmus_2026_oxfendazole.R
+notes: 'Follows the `logit`-transform-prefix family (`logitffo`, `logitemax`) applied
+  to the existing `fm` canonical root. Keep the `_ind` intermediate on its own line:
+  folding the eta into the inverse-logit expression (`1 / (1 + exp(-(logitfm + etalogitfm)))`)
+  breaks rxode2''s mu-referencing detection and raises "some etas defaulted to non-mu
+  referenced". Prefer `logitfm` (paper''s logit encoding) over `lfm` (log encoding)
+  when the source paper''s NONMEM control stream stores FM on the logit scale, because
+  a log-scale encoding of a bounded quantity can leak above 1 under moderate eta or
+  covariate values. **Metabolite-suffixed form:** when a paper splits the flux across
+  named routes AND holds each on the logit scale, take the metabolite suffix on the
+  `logitfm` root -- `logitfm_<metab>`, with IIV `etalogitfm_<metab>` and the individual
+  logit-scale value collected as `logitfm_<metab>_ind` before the inverse-logit. The
+  bare `fm_<metab>` derived inside `model()` must be registered in the `fm_<pathway>`
+  heading above, because that is the name the `.checkFmFamily()` gate inspects.'
+gloss: canonical logit-transformed fraction metabolised
+section: Paper-named mechanistic parameters

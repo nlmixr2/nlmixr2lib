@@ -1,0 +1,56 @@
+names:
+- CHILD
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is a child, 0 = not a child. In non-human models this is
+  the general juvenile-versus-adult age-cohort indicator (1 = juvenile animal, 0 =
+  adult animal); the concept is the same binary immature-versus-mature contrast, only
+  the species-specific age cutoff changes.
+reference_category: 0 (not child, i.e., adult baseline).
+source_aliases:
+- alias: PED
+  note: '`PED` -- used in the Schoemaker 2018 LEV / BRV pediatric extrapolation (DDMODEL00000239)
+    as the pediatric-vs-adult indicator that gates the Markov-amplitude term, the
+    overdispersion IIV, and the four pediatric offsets on log baseline rate / mixture
+    / placebo / Emax / EC50.'
+  from: bullet
+- alias: adult_calve
+  note: '`adult_calve` -- used in `Winter_2024_oxytetracycline_cattle.R` (and in the
+    raw data set distributed with Winter 2024 as `code_adult_calve`) as the calf-vs-adult-cattle
+    indicator on all three volumes and all three clearances. Same coding as the canonical:
+    0 = adult, 1 = calf.'
+  from: bullet
+- alias: AGEgr
+  note: '`AGEgr` -- used in `CarlssonPetri_2015_liraglutide.R` as the paper''s pediatric-vs-adult
+    age-category contrast (ESM Table 1 row `Cov CL-AGEgr`). Same coding as the canonical:
+    0 = adult, 1 = pediatric.'
+  from: bullet
+- alias: adult
+  note: '`adult` -- used in `Papathanasiou_2021_somatropin.R` (Methods section 2.6,
+    ''adult is a discrete value taking 1 or 0''), switching the typical Emax and its
+    weight relationship and the GH residual error between adults and children. INVERTED
+    coding relative to the canonical: `CHILD = 1 - adult`.'
+  from: bullet
+example_models:
+- CarlssonPetri_2015_liraglutide.R
+- CarlssonPetri_2021_liraglutide.R
+- Papathanasiou_2021_somatropin.R
+- Schoemaker_2018_levetiracetam.R
+- Winter_2024_oxytetracycline_cattle.R
+- Chen_2020_sodiumOxybate.R
+- FDA_2006_celecoxib_pk.R
+notes: 'Paper''s age cutoffs must be captured in `covariateData[[CHILD]]$notes`. That
+  requirement is load-bearing for veterinary and preclinical models, where the cutoff
+  is species-specific and bears no relation to the human paediatric ranges (Winter
+  2024 defines a calf as under 6 months of age, or any animal the original study authors
+  declared to be a calf). `CHILD` is often paired with `ADOLESCENT` when a paper splits
+  the immature population into two bands (`CarlssonPetri_2021_liraglutide.R`: children
+  7-11 y, adolescents 12-17 y), but it is equally the right column when a paper models
+  a *single* pediatric-vs-adult contrast and `ADOLESCENT` would have no referent --
+  `CarlssonPetri_2015_liraglutide.R` uses `CHILD` alone for its 10-17 y pediatric
+  cohort against a 33-73 y adult cohort, and `Schoemaker_2018_levetiracetam.R` likewise.
+  Record which band the indicator spans in the per-model `notes` so the two usages
+  are never confused.'
+gloss: canonical for child age-cohort indicator
+section: Demographics

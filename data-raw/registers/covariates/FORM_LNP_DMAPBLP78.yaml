@@ -1,0 +1,21 @@
+names:
+- FORM_LNP_DMAPBLP78
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the RNA-LNP dose was formulated with the ionizable lipid DMAP-BLP
+  at a particle diameter of about 78 nm; 0 = the per-paper reference formulation (MC3
+  at about 80 nm in `Wang_2024_*`). This indicator carries a joint lipid-and-size
+  contrast rather than size alone, because the source study changed both together.
+reference_category: 0 (MC3 LNP at about 80 nm). Pairs with `FORM_LNP_DMAPBLP45` to
+  encode the three-level 80 nm MC3 / 78 nm DMAP-BLP / 45 nm DMAP-BLP stratification,
+  with the MC3 arm as the reference level when both indicators are 0.
+example_models: Wang_2024_ionizableLipid_mouse_pbpk.R
+notes: Follows the auto-approved `FORM_<drug>_<formulation>` family. Particle diameter
+  is embedded in the indicator name rather than carried as a separate continuous covariate
+  because the source paper fitted a discrete parameter set per particle-size arm rather
+  than a size-parameterised relationship; a future model that fits a continuous size-permeability
+  relationship should register a continuous `SIZE_LNP_NM` covariate instead of extending
+  this family.
+gloss: canonical for 78 nm DMAP-BLP RNA-lipid-nanoparticle formulation indicator
+section: Envenomation / venom source

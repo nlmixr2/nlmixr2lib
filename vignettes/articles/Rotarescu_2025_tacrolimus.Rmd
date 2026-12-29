@@ -1,0 +1,380 @@
+---
+title: "Tacrolimus (Rotarescu 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tacrolimus (Rotarescu 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Rotarescu_2025_tacrolimus"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Rotarescu_2025_tacrolimus"))$description`
+* Article: <https://doi.org/10.3390/biomedicines13061501> (open access)
+
+Rotarescu et al. fitted a two-compartment model with first-order absorption,
+an absorption lag time and linear elimination to steady-state whole-blood
+tacrolimus trough concentrations from Romanian kidney transplant recipients,
+using Monolix 2019R2. The final model carries two covariates: CYP3A4\*1.001
+(\*1B, rs2740574) carriage lowers apparent clearance, and haematocrit lowers
+the apparent intercompartmental clearance.
+
+# Population
+
+The analysis included 106 adult kidney transplant recipients treated at the
+Fundeni Clinical Institute, Bucharest, between 2022 and 2024, during the first
+year after transplantation (Methods 2.1). 67 were male and 39 female; mean
+weight was 68.05 +/- 14.65 kg and mean haematocrit 35.38 +/- 7.32 %
+(Table 1). Tacrolimus was given orally every 12 hours, starting at
+0.15-0.20 mg/kg/day and adjusted to trough targets that fall from 12-15 ng/mL
+in the first two weeks to 6-8 ng/mL after day 60. Table 1 gives a mean trough
+(C0) of 10.08 +/- 4.36 ng/mL at a mean dose of 0.127 mg/kg/day, and a mean
+C0/Dose ratio of 115.88 +/- 97.52 ng/mL per mg/kg/day. Genotype counts
+(Table 2): CYP3A4 \*1/\*1 91 (85.8%), \*1/\*1.001 15 (14.2%), no \*1.001
+homozygotes; CYP3A5 \*1/\*1 7, \*1/\*3 18, \*3/\*3 81.
+
+The same information is available programmatically via
+`readModelDb("Rotarescu_2025_tacrolimus")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `ltlag` | `log(0.541)` (day) | Table 6, final model, Tlag |
+| `lka` | `log(4.03)` (1/day) | Table 6, final model, ka |
+| `lcl` | `log(0.759)` (kL/day) | Table 6, final model, Cl |
+| `lvc` | `log(0.396)` (kL) | Table 6, final model, V1 |
+| `lq` | `log(2.26)` (kL/day, at HCT = 0) | Table 6, final model, Q |
+| `lvp` | `log(39.1)` (kL) | Table 6, final model, V2 |
+| `e_snp_cyp3a4_rs2740574_cl` | -0.259 | Table 6, `beta_Cl_CYP3A4*1/*1.001` |
+| `e_hct_q` | -0.0382 (1/%) | Table 6, beta_Q_Hematocrit |
+| `etaltlag` .. `etalvp` | 0.239^2, 0.557^2, 0.393^2, 0.632^2, 0.38^2, 1.16^2 | Table 7, final model, omega (SD of the random effects) |
+| `propSd` | 0.307 | Table 7, final model, error parameter b |
+| Structure | 2-cmt, first-order absorption, lag, linear elimination | Results 3.3 |
+| `cl <- exp(lcl + etalcl + e_snp_cyp3a4_rs2740574_cl * SNP_CYP3A4_RS2740574)` | | Monolix categorical-covariate form; Results 3.3 '23% lower' = 1 - exp(-0.259) |
+| `q <- exp(lq + etalq + e_hct_q * HCT)` | | Monolix continuous-covariate form for an untransformed covariate |
+
+# Units
+
+Table 6 labels the parameters in h, 1/h, L/h and L. Taken literally, those
+labels cannot reproduce the paper's own concentrations: a mean dose of
+0.127 mg/kg/day in a 68 kg patient would give an average steady-state
+concentration of several hundred ng/mL with a clearance of 0.759 L/h. The
+estimates are consistent with the data only if the dataset's time column was
+in days and doses in mg were fitted against concentrations in ng/mL, so that
+volumes and clearances carry mg/(ng/mL) = 1000 L (kL). Two pieces of evidence
+support this:
+
+* The Figure 3 visual predictive check plots against "time (days)" from 0 to
+  365, i.e. the time column of the fitted data set is days after
+  transplantation.
+* Only this reading reproduces the Table 1 mean trough, as the closed-form
+  check below shows.
+
+The packaged model therefore keeps the printed numbers and labels them day,
+1/day, kL/day and kL. Concentration is `central / vc` with `central` in mg and
+`vc` in kL, which is ng/mL.
+
+```{r units}
+wt <- 68.05                        # Table 1 mean weight (kg)
+dose_day <- 0.127 * wt             # Table 1 mean dose (mg/day)
+cl <- 0.759                        # Table 6 final-model Cl
+units_tab <- tibble::tibble(
+  Reading = c(
+    "time in days, volumes in kL (packaged)",
+    "time in h, volumes in L (as labelled)",
+    "time in h, dose per kg, volumes in L/kg"
+  ),
+  `Average Css (ng/mL)` = c(
+    dose_day / cl,                 # mg/day / kL/day = ng/mL
+    dose_day / 24 / cl * 1000,     # mg/h / L/h = mg/L
+    0.127 * 1000 / 24 / cl         # ug/kg/h / (L/h/kg) = ug/L
+  )
+)
+knitr::kable(units_tab, digits = 1,
+             caption = "Average steady-state concentration at the Table 1 mean dose, typical non-carrier. Table 1 mean trough: 10.08 ng/mL.")
+```
+
+The packaged reading gives an average of about 11 ng/mL, consistent with a
+mean trough of 10.08 ng/mL; the label-as-printed reading is about 40 times
+too high. The per-kilogram reading gives an average of 7 ng/mL and, with time
+in hours, a typical trough near 3 ng/mL, about a third of the observed mean.
+
+# Typical-value checks
+
+```{r typical}
+mod <- readModelDb("Rotarescu_2025_tacrolimus")
+mod_typ <- rxode2::zeroRe(mod)
+
+# One typical patient per genotype at the cohort-mean haematocrit, dosed
+# 0.127 mg/kg/day as two doses a day for a year. Troughs are observed at the
+# dose times: with a 0.541-day lag, the dose given at that instant does not
+# yet contribute.
+trough_days <- c(15, 65, 140, 230, 320)
+make_typ <- function(id, carrier, hct) {
+  dose <- data.frame(id = id, time = 0, amt = 0.127 * wt / 2, ii = 0.5,
+                     addl = 729, evid = 1, cmt = "depot")
+  obs <- data.frame(id = id, time = trough_days, amt = 0, ii = 0, addl = 0,
+                    evid = 0, cmt = "central")
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::mutate(SNP_CYP3A4_RS2740574 = carrier, HCT = hct)
+}
+ev_typ <- dplyr::bind_rows(
+  make_typ(1L, 0, 35.38),
+  make_typ(2L, 1, 35.38),
+  make_typ(3L, 0, 25),
+  make_typ(4L, 0, 45)
+)
+sim_typ <- rxode2::rxSolve(mod_typ, events = ev_typ, maxsteps = 1e6,
+                           keep = c("SNP_CYP3A4_RS2740574", "HCT")) |>
+  as.data.frame()
+
+typ_tab <- sim_typ |>
+  dplyr::select(id, time, Cc, cl, q, SNP_CYP3A4_RS2740574, HCT)
+knitr::kable(
+  typ_tab |>
+    dplyr::rename("Day" = time, "Cc (ng/mL)" = Cc, "CL (kL/day)" = cl,
+                  "Q (kL/day)" = q, "CYP3A4*1.001 carrier" = SNP_CYP3A4_RS2740574),
+  digits = 3,
+  caption = "Typical troughs at 0.127 mg/kg/day for a 68 kg patient."
+)
+
+first_row <- function(i) sim_typ[sim_typ$id == i, ][1, ]
+cl_ratio <- first_row(2)$cl / first_row(1)$cl
+q_ratio <- first_row(4)$q / first_row(3)$q
+trough_320 <- sim_typ$Cc[sim_typ$id == 1 & sim_typ$time == 320]
+stopifnot(
+  # Results 3.3: 'typical clearance is approximately 23% lower in patients
+  # with the *1/*1.001 genotype'; exp(-0.259) = 0.772.
+  abs(cl_ratio - exp(-0.259)) < 1e-6,
+  abs((1 - cl_ratio) - 0.23) < 0.01,
+  # Haematocrit 45% vs 25%: exp(-0.0382 * 20) = 0.466.
+  abs(q_ratio - exp(-0.0382 * 20)) < 1e-6,
+  # Deterministic units gate: the typical trough at the Table 1 mean dose sits
+  # in the clinical range around the Table 1 mean C0 (10.08 ng/mL). Measured
+  # 9.9 ng/mL; the label-as-printed reading would give ~190 ng/mL and the
+  # per-kilogram reading ~3 ng/mL.
+  trough_320 > 5, trough_320 < 15
+)
+```
+
+Because the peripheral volume is large relative to the intercompartmental
+clearance (terminal half-life of roughly 80 days in a typical patient),
+troughs keep rising for months at a constant dose. In the study, doses were
+reduced over time to meet falling trough targets, so the observed troughs fell
+instead (Figure 3).
+
+# Virtual cohort
+
+Observed data are not available. The cohort below draws weight and
+haematocrit from normal distributions with the Table 1 means and standard
+deviations (truncated to plausible ranges), assigns the Table 2 CYP3A4\*1.001
+carrier fraction (14.2%), and gives every patient the Table 1 mean dose of
+0.127 mg/kg/day as two equal doses a day for one year. The study instead
+adjusted each patient's dose to trough targets, which cannot be reproduced
+without the dosing records.
+
+```{r cohort}
+rxode2::rxSetSeed(20251501)
+set.seed(20251501)
+n_sub <- 200L
+n_carrier <- round(0.142 * n_sub)
+rtrunc <- function(n, mean, sd, lo, hi) {
+  pmin(pmax(rnorm(n, mean, sd), lo), hi)
+}
+subj <- tibble::tibble(
+  id = seq_len(n_sub),
+  WT = rtrunc(n_sub, 68.05, 14.65, 40, 120),
+  HCT = rtrunc(n_sub, 35.38, 7.32, 20, 50),
+  SNP_CYP3A4_RS2740574 = c(rep(1, n_carrier), rep(0, n_sub - n_carrier)),
+  genotype = ifelse(SNP_CYP3A4_RS2740574 == 1, "1/1.001 (carrier)", "1/1 (non-carrier)")
+)
+
+dose_rows <- subj |>
+  dplyr::mutate(time = 0, amt = 0.127 * WT / 2, ii = 0.5, addl = 729,
+                evid = 1, cmt = "depot")
+pk_grid <- 320 + seq(0, 0.5, by = 0.025)
+obs_rows <- subj |>
+  tidyr::crossing(time = sort(unique(c(trough_days, pk_grid)))) |>
+  dplyr::mutate(amt = 0, ii = 0, addl = 0, evid = 0, cmt = "central")
+events <- dplyr::bind_rows(dose_rows, obs_rows) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events = events, maxsteps = 1e6,
+                       keep = c("genotype", "WT")) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc))
+```
+
+# Replicate published figures
+
+```{r figure-3}
+troughs <- sim |>
+  dplyr::filter(time %in% trough_days)
+trough_q <- troughs |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q10 = quantile(Cc, 0.10), Q50 = median(Cc), Q90 = quantile(Cc, 0.90),
+    .groups = "drop"
+  )
+ggplot(troughs, aes(time, Cc)) +
+  geom_point(alpha = 0.15) +
+  geom_line(data = trough_q, aes(y = Q50), linewidth = 1) +
+  geom_line(data = trough_q, aes(y = Q10), linetype = "dashed") +
+  geom_line(data = trough_q, aes(y = Q90), linetype = "dashed") +
+  labs(x = "Time after transplantation (days)",
+       y = "Tacrolimus trough (ng/mL)",
+       title = "Simulated troughs at a constant 0.127 mg/kg/day",
+       caption = paste("Counterpart of Figure 3 of Rotarescu 2025 (pcVPC under",
+                       "trough-targeted dosing); 10th, 50th and 90th percentiles."))
+```
+
+Figure 3 is a prediction-corrected VPC of the study's trough-targeted dosing,
+whose observed median falls from about 12 ng/mL at day 15 to about 7 ng/mL
+after day 140. At a constant dose the simulated median instead rises as the
+peripheral compartment fills; the two are not directly comparable.
+
+```{r table-1}
+cmp_tab <- troughs |>
+  dplyr::mutate(ratio = Cc / 0.127) |>
+  dplyr::summarise(
+    `Mean trough (ng/mL)` = mean(Cc),
+    `SD trough (ng/mL)` = sd(Cc),
+    `Mean C0/Dose (ng/mL per mg/kg/day)` = mean(ratio)
+  ) |>
+  dplyr::mutate(Source = "Simulated, all trough days pooled") |>
+  dplyr::bind_rows(tibble::tibble(
+    Source = "Table 1 (observed)",
+    `Mean trough (ng/mL)` = 10.08,
+    `SD trough (ng/mL)` = 4.36,
+    `Mean C0/Dose (ng/mL per mg/kg/day)` = 115.88
+  )) |>
+  dplyr::relocate(Source)
+knitr::kable(cmp_tab, digits = 2,
+             caption = "Simulated troughs at the mean dose vs. Table 1.")
+
+# Structural gate on the centre of the pooled trough distribution: a units or
+# transcription error moves it by an order of magnitude (label-as-printed
+# ~190 ng/mL), while the cohort draw moves it by a few ng/mL.
+stopifnot(median(troughs$Cc) > 4, median(troughs$Cc) < 20)
+```
+
+# PKNCA validation
+
+The paper reports no NCA. PKNCA is run over the dosing interval starting at
+day 320, grouped by CYP3A4 genotype, and the average concentration is
+compared with the dose rate divided by each patient's clearance (the
+steady-state value, which the interval approaches from below while the
+peripheral compartment is still filling).
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc), time >= 320, time <= 320.5) |>
+  dplyr::select(id, time, Cc, genotype)
+dose_nca <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::transmute(id, time = 320, amt, genotype)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | genotype + id)
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | genotype + id)
+intervals <- data.frame(start = 320, end = 320.5, cmax = TRUE, tmax = TRUE,
+                        cmin = TRUE, cav = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+                                          intervals = intervals))
+nca_df <- as.data.frame(nca_res)
+
+nca_df |>
+  dplyr::group_by(genotype, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::rename("CYP3A4 genotype" = genotype, "Cmax (ng/mL)" = cmax,
+                "Tmax (day)" = tmax, "Cmin (ng/mL)" = cmin,
+                "Cav (ng/mL)" = cav, "AUC0-tau (ng*day/mL)" = auclast) |>
+  knitr::kable(digits = 2, caption = "Median NCA over the day-320 dosing interval.")
+
+cl_sub <- sim |>
+  dplyr::filter(time == 320) |>
+  dplyr::select(id, cl, WT)
+cav_chk <- nca_df |>
+  dplyr::filter(PPTESTCD == "cav") |>
+  dplyr::inner_join(cl_sub, by = "id") |>
+  dplyr::mutate(ratio = PPORRES / (0.127 * WT / cl))
+# Centre of the per-patient ratio Cav / (dose rate / CL): below 1 because the
+# day-320 interval is not yet at steady state for patients with a large V2 or
+# small Q, and far from 1 under any units or dose-scaling error.
+stopifnot(median(cav_chk$ratio) > 0.7, median(cav_chk$ratio) < 1.05)
+summary(cav_chk$ratio)
+```
+
+## Comparison with the genotype groups of Table 3
+
+```{r table-3}
+tab3 <- troughs |>
+  dplyr::group_by(genotype) |>
+  dplyr::summarise(`Simulated mean C0/Dose` = mean(Cc / 0.127), .groups = "drop") |>
+  dplyr::left_join(
+    tibble::tibble(genotype = c("1/1 (non-carrier)", "1/1.001 (carrier)"),
+                   `Table 3 mean C0/Dose` = c(120.5, 86.58)),
+    by = "genotype"
+  ) |>
+  dplyr::rename("CYP3A4 genotype" = genotype)
+knitr::kable(tab3, digits = 1,
+             caption = "C0/Dose ratio (ng/mL per mg/kg/day) by CYP3A4 genotype.")
+```
+
+The model gives carriers a 23% lower clearance and therefore a higher C0/Dose
+ratio, as the Results and Discussion state. The observed group means in
+Table 3 point the other way (carriers 86.58 vs non-carriers 120.5), as do the
+Table 3 trough and dose means (carriers 9.46 ng/mL on 0.150 mg/kg/day vs
+10.17 ng/mL on 0.124 mg/kg/day), although the Results text describes the
+same table as showing higher troughs and C0/Dose in \*1/\*1 patients. The
+packaged coefficient follows Table 6 and the text; this difference is
+recorded here and not resolved.
+
+# Assumptions and deviations
+
+- **Units.** Table 6 labels the estimates in h, 1/h, L/h and L. The packaged
+  model keeps the printed values and labels them day, 1/day, kL/day and kL,
+  because the Figure 3 VPC time axis is in days (0-365) and only that reading
+  reproduces the Table 1 mean trough at the Table 1 mean dose (see Units).
+  The lag time is therefore 0.541 day (13 h) and the absorption rate constant
+  4.03 1/day; the Results text, which calls the lag 0.541 h, inherits the
+  table's labels.
+- **Haematocrit form.** The coefficient name 'beta_Q_Hematocrit' carries no
+  transformation prefix, so haematocrit enters untransformed,
+  `Q = Q_pop * exp(-0.0382 * HCT)` with HCT in percent; `lq` is therefore Q at
+  HCT = 0 and Q at the cohort mean (35.38%) is 0.585 kL/day, close to the
+  base-model 0.72. The paper calls the covariate "pre-transplant hematocrit"
+  in the Discussion; the cohort here uses one value per patient.
+- **CYP3A4 genotype.** The covariate column is the \*1.001 carrier indicator.
+  No \*1.001 homozygotes were observed, so the effect in homozygotes is an
+  extrapolation. The direction of the effect disagrees with the Table 3 group
+  means (see above).
+- **Random effects.** Table 7 omegas are standard deviations of log-normal
+  random effects (Monolix); variances are their squares. No correlations are
+  reported, so the IIV is diagonal.
+- **Residual error.** Table 7 lists one error parameter, b = 0.307, the Monolix
+  proportional coefficient.
+- **Dosing in the simulations.** A constant 0.127 mg/kg/day (Table 1 mean)
+  replaces the study's trough-targeted dose adjustments.
+- **Covariate distributions.** Weight and haematocrit are drawn from normal
+  distributions with the Table 1 means and SDs, truncated to 40-120 kg and
+  20-50%.
+- No supplementary material accompanies the article, and no correction notice
+  was found as of 2026-12-22.

@@ -1,0 +1,17 @@
+names:
+- prob_trae_grade34
+role: Expected proportion (0..1) of a trial cohort experiencing any CTCAE grade 3
+  or 4 treatment-related adverse event, output by a STUDY-LEVEL logit meta-regression.
+  Algebraic; no ODE state.
+example_models:
+- Shulgin_2020_ici_trae34_mbma.R
+- Shulgin_2020_ici_trae34_covariate_mbma.R
+notes: A cohort-level PROPORTION, not an individual-patient probability -- it is the
+  typical rate across trials with the stated regimen and covariates. Distinct from
+  `prob_teae_grade3`, which counts treatment-EMERGENT events regardless of attribution,
+  is grade >= 3 rather than 3/4, and is an individual-level landmark probability.
+  `prob_gi_imae_grade34` and `prob_hepatic_imae_grade34` are organ-class subsets of
+  immune-mediated events and overlap with this endpoint rather than competing with
+  it.
+gloss: canonical cohort grade 3/4 treatment-related adverse-event proportion output
+section: Survival / dropout cumulative-hazard compartments

@@ -1,0 +1,16 @@
+names:
+- target_bonemarrow
+role: Free (unbound) soluble target shed into the bone marrow (pM). Site-suffixed
+  member of the registered `target` family, in the same sense as `target_csf` / `target_isf`.
+  In Poels 2025 the shedding rate is proportional to tumour burden, which makes this
+  state a burden-tracking drug sink rather than a fixed pool.
+source_aliases:
+- alias: sBCMA_BM
+  note: '`sBCMA_BM` -- Poels 2025 paper notation for soluble BCMA in marrow.'
+  from: bullet
+example_models: Poels_2025_elranatamab_qsp.R
+notes: Founding example Poels 2025 (Supplementary Eq 14). Not matched by the existing
+  `targetLocationRegex`, which admits only `csf` / `isf` / `peripheral<n>`; registered
+  explicitly here. The bare `target` carries the same species in the central compartment.
+gloss: canonical soluble target in bone marrow
+section: CD3 bispecific / trispecific binding states (tumor microenvironment)

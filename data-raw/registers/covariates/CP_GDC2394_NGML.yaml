@@ -1,0 +1,30 @@
+names:
+- CP_GDC2394_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous total plasma concentration of GDC-2394 (an investigational
+  oral small-molecule NLRP3 inflammasome inhibitor) supplied directly as a time-varying
+  covariate column rather than computed from a coupled PK model. Used in PD-only direct-effect
+  concentration-response models of ex vivo cytokine-release inhibition (IL-1beta,
+  IL-18) in stimulated whole blood. Set to 0 for placebo or outside the drug-exposure
+  window.
+example_models:
+- Tang_2023_GDC2394_il1b.R
+- Tang_2023_GDC2394_il18.R
+notes: 'Reference: enters as the argument of a sigmoid Emax term `emax * CP_GDC2394_NGML^hill
+  / (ec50^hill + CP_GDC2394_NGML^hill)` with `ec50` in ng/mL, so no in-model unit
+  rescaling is needed. Reference values observed: mean single-dose Cmax 8110-101,000
+  ng/mL over 150-1800 mg and mean steady-state Cmin 1820 / 9080 ng/mL at 300 / 900
+  mg b.i.d. (Tang 2023 Table 3); LLOQ 5 ng/mL. Specific scope; GDC-2394-specific.
+  Follows the drug-specific `CP_<drug>_<units>` family (`CP_TUVUSERTIB_NGML`, `CP_GLASDEGIB_NGML`,
+  `CP_OXY_NGML`), as `CP_MGL`''s Notes prescribe for a new drug; GDC-2394 has no INN,
+  so the development code (hyphen dropped) is the drug token. **Not to be confused
+  with `CP_GDC_UM`**, which is the unbound portal-vein concentration of a different
+  Genentech compound, GDC-0810, in umol/L. Molecular weight 431.51 g/mol (Tang 2023
+  Methods), so a concentration in umol/L is multiplied by 431.5 before being supplied
+  here. The founding paper analysed the PK by noncompartmental methods only and no
+  GDC-2394 PK model is in the registry, so users must supply the trajectory themselves.'
+gloss: canonical for instantaneous GDC-2394 plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

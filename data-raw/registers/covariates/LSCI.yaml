@@ -1,0 +1,30 @@
+names:
+- LSCI
+type: continuous
+scope: specific
+units: (fraction)
+description: 'Per-subject (or per-study-arm) amplitude of the inverse-Bateman lifestyle-change
+  (LSC) effect on energy intake (EI) in body-composition models. Drives the magnitude
+  of the placebo / dietary-restriction-induced fractional reduction in EI; combined
+  with onset rate Kdiet and reduction rate Kred to form the LSC effect `LSCeff(t)
+  = 1 - LSCI * Kdiet * (exp(-Kdiet * t) - exp(-Kred * t)) / (Kred - Kdiet)` applied
+  multiplicatively to EI. Subjects in the same study arm typically share the same
+  LSCI value; the column is time-fixed at study entry (a single LSCI per subject per
+  arm). Units: 0..1; can be negative for arms that report a paradoxical increase in
+  EI.'
+source_aliases:
+- alias: LSCI
+  note: '`LSCI` -- used directly in `Bosch_2024_glp1ra_bodyweight.R` (Bosch 2024 supplement
+    S10 THETA7..THETA16 are per-study fitted LSCI values).'
+  from: bullet
+example_models: Bosch_2024_glp1ra_bodyweight.R
+notes: 'Reference: none -- LSCI = 0 corresponds to no lifestyle effect (the model
+  collapses to pure body composition + drug effects). Specific scope because the column''s
+  semantics are tied to body-composition / energy-balance modelling. Future extractions
+  that combine the Hall body composition framework with other drug classes or other
+  lifestyle-intervention protocols may reuse this canonical; document the per-paper
+  values in `covariateData[[LSCI]]$notes` so users can match the source-paper LSCI
+  to the simulated arm.'
+gloss: canonical for amplitude of an inverse-Bateman lifestyle-change / placebo effect
+  on energy intake in body-composition modelling
+section: Receptor-binding ligand selection and pharmacological-chain inputs

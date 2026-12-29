@@ -1,0 +1,20 @@
+names:
+- STUDY_NAPOLI1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in NAPOLI-1 (NCT01494506; phase 3; nanoliposomal
+  irinotecan with or without 5-FU/LV in metastatic pancreatic cancer previously treated
+  with gemcitabine), 0 = subject enrolled in one of the five PharmaEngine (PEI) phase
+  I-II nal-IRI studies pooled in the Adiwijaya 2017 analysis (PEP0201, PEP0203, PEP0206,
+  and two others listed in that paper's Table S1).
+reference_category: 0 (the pooled PharmaEngine phase I-II studies / PEI manufacturing
+  site).
+example_models: Adiwijaya_2017_irinotecan_liposomal.R
+notes: Scope is `specific` because the indicator names one trial. A model that needs
+  the manufacturing site to vary independently of the study -- e.g. a later analysis
+  pooling several trials that each drew on both sites -- should propose a separate
+  covariate rather than reusing this one; see the Source aliases note for why the
+  two are indistinguishable in the founding analysis.
+gloss: canonical for NAPOLI-1 study / NAPOLI-1 drug-product manufacturing-site indicator
+section: Formulation / assay / study

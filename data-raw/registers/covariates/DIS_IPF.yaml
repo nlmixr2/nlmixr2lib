@@ -1,0 +1,19 @@
+names:
+- DIS_IPF
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with idiopathic pulmonary fibrosis (IPF), 0 = non-IPF subject
+  (typically a healthy volunteer pooled in the same analysis). Time-fixed per subject.
+reference_category: 0 (non-IPF subject; the complement is paper-defined -- for Taneja
+  2019 it is the pooled healthy-volunteer cohort of the first-in-human and drug-drug-interaction
+  studies).
+example_models: Taneja_2019_glpg1690.R
+notes: 'Member of the `DIS_<DISEASE>` family (siblings: [[DIS_CF]], [[DIS_DPN]]).
+  Oriented with the patient = 1 because the source estimates the effect on the patient
+  cohort; [[DIS_HEALTHY]] (healthy = 1) would invert the reading of every effect parameter.
+  Distinct from the IPF-trial MBMA arm-level covariate `FVC_PCTPRED`, which describes
+  lung function within an all-IPF population. Scope: specific until a second model
+  ratifies the canonical.'
+gloss: canonical for idiopathic-pulmonary-fibrosis disease-state indicator
+section: Disease state (cross-population indicators)

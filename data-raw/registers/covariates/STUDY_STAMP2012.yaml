@@ -1,0 +1,21 @@
+names:
+- STUDY_STAMP2012
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject from Study 2 of the Hishe 2023 oxypurinol five-study pooled
+  analysis (Stamp 2012 Rheumatology furosemide-interaction study, ANZCTR 12609000529246),
+  0 = another of the five pooled studies. Subject-level (time-fixed).
+reference_category: 0 (another of the five Hishe 2023 studies; the Study-5 / Stamp
+  2017 cohort is the all-zeros reference).
+source_aliases:
+- alias: STUDY
+  note: '`STUDY` -- Hishe 2023 Appendix S2 `$ERROR` block, `IF(STUDY.EQ.2)` selecting
+    the Study-2 residual error.'
+  from: bullet
+example_models: Hishe_2023_oxypurinol.R
+notes: Auto-approved member of the `STUDY_<id>` family. Sibling of `STUDY_STAMP2011`,
+  `STUDY_STAMP2013` and `STUDY_WRIGHT2016` in the same paper.
+gloss: canonical for the Stamp 2012 furosemide-interaction study indicator (Hishe
+  2023 Study 2)
+section: In-vitro signaling-network perturbation inputs

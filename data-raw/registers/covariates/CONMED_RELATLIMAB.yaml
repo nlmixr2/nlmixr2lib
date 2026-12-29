@@ -1,0 +1,27 @@
+names:
+- CONMED_RELATLIMAB
+type: binary
+scope: specific
+units: (binary)
+description: 1 = nivolumab given together with relatlimab (anti-LAG-3), either as
+  the nivolumab/relatlimab fixed-dose combination or as single-agent vials; 0 = nivolumab
+  monotherapy. Per-subject (time-fixed) in the founding model.
+reference_category: model-specific. In the founding model the baseline-CL reference
+  is the combination (monotherapy enters as `exp(coef * (1 - CONMED_RELATLIMAB))`)
+  while the time-varying-CL Emax reference is monotherapy (combination enters as `coef
+  * CONMED_RELATLIMAB`).
+source_aliases:
+- alias: MONO
+  note: '`MONO` -- Zhao 2024 nivolumab model, CL_MONO. INVERTED coding: `CONMED_RELATLIMAB
+    = 1 - MONO`.'
+  from: bullet
+- alias: COMBO
+  note: '`COMBO` -- Zhao 2024 nivolumab model, EMAX_COMBO; Supplementary Figure S2
+    ''Rela Combo COMBO:MONO (N = 1674:1300)''. Same coding as the canonical.'
+  from: bullet
+example_models: Zhao_2024_nivolumab.R
+notes: Auto-approved member of the `CONMED_<INN>` family. Mirror image of `CONMED_NIVOLUMAB`.
+  Record in each model's notes which level is the reference for each parameter, since
+  the founding model uses both.
+gloss: canonical for relatlimab co-administration indicator in a nivolumab model
+section: Concomitant / prior medication

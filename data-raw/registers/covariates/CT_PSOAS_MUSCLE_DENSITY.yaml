@@ -1,0 +1,18 @@
+names:
+- CT_PSOAS_MUSCLE_DENSITY
+type: continuous
+scope: specific
+units: HU
+description: 'Mean CT attenuation of all pixels inside the total psoas area on a single
+  abdominal CT slice; lower values indicate fat infiltration of the muscle (myosteatosis).
+  Time-fixed at the scan. Units: Hounsfield units.'
+source_aliases:
+- alias: avg_psoas_expmmeanhu
+  note: '`avg_psoas_expmmeanhu` -- University of Michigan analytic-morphomics column.
+    Alikhani 2025 uses the L4 measurement.'
+  from: bullet
+example_models: Alikhani_2025_gentamicin_tobramycin_bamor2.R
+notes: 'Reference: enters composite morphomic indices in the founding models. Record
+  the vertebral level per model in `covariateData[[CT_PSOAS_MUSCLE_DENSITY]]$notes`.'
+gloss: canonical for CT psoas muscle mean attenuation
+section: Demographics

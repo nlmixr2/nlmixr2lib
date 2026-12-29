@@ -53,9 +53,9 @@ Tsiros_2026_bevacizumab_mpbpk <- function() {
     sigma_tight <- 0.8378; label("Vascular reflection coefficient for tight tissues sigma1 (unitless)") # Tsiros 2026 Table 3 D-PINNs
     sigma_leaky <- 0.7529; label("Vascular reflection coefficient for leaky tissues sigma2 (unitless)") # Tsiros 2026 Table 3 D-PINNs
 
-    sigmal <- fixed(0.2); label("Lymphatic capillary reflection coefficient sigmaL (unitless)") # Tsiros 2026 Appendix C text (from Cao 2013)
+    sigma_l <- fixed(0.2); label("Lymphatic capillary reflection coefficient sigmaL (unitless)") # Tsiros 2026 Appendix C text (from Cao 2013)
     kp <- fixed(0.8); label("Fraction of interstitial fluid available to an IgG1 antibody Kp (unitless)") # Tsiros 2026 Appendix C text (native IgG1, from Cao 2013)
-    ltot <- fixed(0.125); label("Total lymph flow L (L/h)") # Tsiros 2026 Appendix C text: 3 L/day = 0.125 L/h
+    q_lymph <- fixed(0.125); label("Total lymph flow L (L/h)") # Tsiros 2026 Appendix C text: 3 L/day = 0.125 L/h
     hct <- fixed(0.43); label("Hematocrit (fraction)") # Tsiros 2026 Appendix C text: 0.43 for male volunteers
 
     etalcl ~ 0.119654 # Tsiros 2026 Table 3 D-PINNs: CV = 0.0041/0.0115 = 0.3565; omega^2 = log(1 + CV^2) = 0.119654
@@ -72,8 +72,8 @@ Tsiros_2026_bevacizumab_mpbpk <- function() {
     vleaky <- 0.35 * visf * kp # Eq. 68
 
     # Lymph flow split (Eqs. 65-66); not weight-scaled in Appendix C
-    l1 <- 0.33 * ltot
-    l2 <- 0.67 * ltot
+    l1 <- 0.33 * q_lymph
+    l2 <- 0.67 * q_lymph
 
     cl <- exp(lcl + etalcl)
 
@@ -83,10 +83,10 @@ Tsiros_2026_bevacizumab_mpbpk <- function() {
     clymph <- lymph / vlymph
 
     # Eqs. 28-31 written in amounts (each concentration ODE multiplied by its volume)
-    d/dt(plasma) <- clymph * ltot - cp * l1 * (1 - sigma_tight) - cp * l2 * (1 - sigma_leaky) - cl * cp
-    d/dt(tight) <- l1 * (1 - sigma_tight) * cp - l1 * (1 - sigmal) * ctight
-    d/dt(leaky) <- l2 * (1 - sigma_leaky) * cp - l2 * (1 - sigmal) * cleaky
-    d/dt(lymph) <- l1 * (1 - sigmal) * ctight + l2 * (1 - sigmal) * cleaky - clymph * ltot
+    d/dt(plasma) <- clymph * q_lymph - cp * l1 * (1 - sigma_tight) - cp * l2 * (1 - sigma_leaky) - cl * cp
+    d/dt(tight) <- l1 * (1 - sigma_tight) * cp - l1 * (1 - sigma_l) * ctight
+    d/dt(leaky) <- l2 * (1 - sigma_leaky) * cp - l2 * (1 - sigma_l) * cleaky
+    d/dt(lymph) <- l1 * (1 - sigma_l) * ctight + l2 * (1 - sigma_l) * cleaky - clymph * q_lymph
 
     Cc <- cp
     Cc ~ lnorm(expSd)

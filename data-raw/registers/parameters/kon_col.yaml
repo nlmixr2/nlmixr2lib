@@ -1,0 +1,13 @@
+names:
+- kon_col
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  kon_col: rate constant for development of bacterial adaptive resistance to colistin.
+example_models:
+- Aubry_2023_ceftazidime_avibactam_colistin_NARA1182.R
+- Aubry_2025_ceftazidime_avibactam_colistin_inoculumEffect.R
+- Soeorg_2026_meropenem_colistin_polymyxinB.R
+gloss: canonical rate constant for development of bacterial adaptive resistance to
+  colistin, Aubry 2023 and Aubry 2025 and Soeorg 2026 models
+section: Parameters shared within one model lineage

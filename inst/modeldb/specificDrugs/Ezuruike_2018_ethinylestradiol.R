@@ -322,7 +322,7 @@ Ezuruike_2018_ethinylestradiol <- function() {
     # Ezuruike 2018 Table 4, 'CL R (L/h)' = 2.079. The Results derive it
     # as 6% of a mean oral clearance of 34.6 L/h.
 
-    lcl_nonren <- fixed(log(9.983054))
+    lcl_nonrenal <- fixed(log(9.983054))
     label("Hepatic metabolic clearance at baseline CLH (L/h)")
     # NOT printed directly; an arithmetic consequence of two printed
     # numbers. Figure 3b gives the optimized model's own predicted mean
@@ -366,13 +366,13 @@ Ezuruike_2018_ethinylestradiol <- function() {
     # published voriconazole AUC ratio of 1.40 is unattainable unless it
     # exceeds about 0.22, and the held-out Cmax ratios are reproduced
     # best over 0.35-0.40. See the vignette sensitivity analysis.
-    lcl_int_g_cyp3a4 <- fixed(log(2.518448))
+    lclint_gut_cyp3a4 <- fixed(log(2.518448))
     label("Gut-wall unbound intrinsic clearance via CYP3A4 (L/h)")
 
-    lcl_int_g_cyp2c9 <- fixed(log(1.171266))
+    lclint_gut_cyp2c9 <- fixed(log(1.171266))
     label("Gut-wall unbound intrinsic clearance via CYP2C9 (L/h)")
 
-    lcl_int_g_other <- fixed(log(5.534571))
+    lclint_gut_other <- fixed(log(5.534571))
     label("Gut-wall unbound intrinsic clearance via sulfation and glucuronidation (L/h)")
 
     qgut <- fixed(11.74)
@@ -457,7 +457,7 @@ Ezuruike_2018_ethinylestradiol <- function() {
     k12 <- exp(lk12)
     k21 <- exp(lk21)
     cl_renal <- exp(lcl_renal)
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
 
     # ------------------------------------------------------------------
     # 2. Relative CYP activity contributed by a coadministered modulator.
@@ -494,7 +494,7 @@ Ezuruike_2018_ethinylestradiol <- function() {
     m <- fm_ugt1a1 + fm_other + fm_cyp3a4 * a3a4 + fmcyp_oth * aoth
     hfac <- 1 - eh + eh * m
     fhep <- (1 - eh) / hfac
-    cl <- cl_renal + cl_nonren * m / hfac
+    cl <- cl_renal + cl_nonrenal * m / hfac
     kel <- cl / vc
 
     # ------------------------------------------------------------------
@@ -503,9 +503,9 @@ Ezuruike_2018_ethinylestradiol <- function() {
     # (Table 4), so the unbound and total gut intrinsic clearances are
     # the same number.
     # ------------------------------------------------------------------
-    cl_int_g <- exp(lcl_int_g_cyp3a4) * a3a4 +
-      exp(lcl_int_g_cyp2c9) * aoth +
-      exp(lcl_int_g_other)
+    cl_int_g <- exp(lclint_gut_cyp3a4) * a3a4 +
+      exp(lclint_gut_cyp2c9) * aoth +
+      exp(lclint_gut_other)
     egut <- cl_int_g / (qgut + cl_int_g)
 
     # ------------------------------------------------------------------

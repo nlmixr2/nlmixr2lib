@@ -1,0 +1,10 @@
+names:
+- prob_crs_stepup2_grade2
+role: Probability (0..1) of grade >= 2 CRS within the dosing window of the SECOND
+  step-up dose (for mosunetuzumab, the Cycle 1 Day 8 dose of 1-2 mg, up to the Day
+  15 dose), in a static per-dose-window exposure-safety logistic model.
+example_models: Li_2025_mosunetuzumab_crs_stepup2.R
+notes: See `prob_crs_stepup1_grade2`.
+gloss: canonical grade >= 2 cytokine-release-syndrome-after-the-second-step-up-dose
+  probability output
+section: MBMA placebo / drug arm output compartments

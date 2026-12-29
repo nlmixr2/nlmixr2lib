@@ -1,0 +1,18 @@
+names:
+- hr1
+type_qualifier: study
+role: Subgroup of a parameter or residual error estimated separately in the HIGHRIF1
+  rifampicin dose-ranging study (Cape Town, South Africa), the complement of `STUDY_KIDH`
+  (`STUDY_KIDH` = 0). The KIDH subgroup takes the level `kidh` derived from that covariate.
+source_aliases:
+- alias: HR1
+  note: '`HR1`, `HIGHRIF1`.'
+  from: header
+- alias: HIGHRIF1
+  note: '`HR1`, `HIGHRIF1`.'
+  from: header
+example_models: Petermann_2026_rifampicin.R
+notes: A complement level of a `STUDY_<X>` indicator, registered as the section above
+  requires.
+gloss: HIGHRIF1 study stratum level
+section: Stratum-suffixed parameters

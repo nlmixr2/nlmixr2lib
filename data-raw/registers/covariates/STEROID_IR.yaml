@@ -1,0 +1,21 @@
+names:
+- STEROID_IR
+type: binary
+scope: general
+units: (binary)
+description: 1 = the patient has had an inadequate response to, or intolerance of,
+  prior corticosteroid therapy for the indication ("Steroid IR/I"); 0 = steroid responder
+  or steroid-naive ("Steroid R/N"). Time-fixed per subject; usually a randomization
+  stratification factor (e.g. topical swallowed corticosteroids in eosinophilic esophagitis).
+reference_category: 0 (steroid responder or steroid-naive).
+source_aliases:
+- alias: SIRIN
+  note: '`SIRIN` -- Du 2026 Data S1 NONMEM data column (''IF (SIRIN.EQ.1) COVSIRINEMAX
+    = SIRINEMAX1''); ''Steroid IR/I'' in the paper.'
+  from: bullet
+example_models: Du_2026_cendakimab.R
+notes: A treatment-FAILURE stratum, parallel to `BIOLOGIC_IR`; distinct from `PRICORT`
+  (any prior corticosteroid use, regardless of response) and from `OCS_NONRESPONDER`
+  (a study-level indicator). A steroid-naive patient is `STEROID_IR = 0`.
+gloss: canonical for corticosteroid inadequate responder or intolerant indicator
+section: Concomitant / prior medication

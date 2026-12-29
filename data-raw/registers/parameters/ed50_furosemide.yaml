@@ -1,0 +1,12 @@
+names:
+- ed50_furosemide
+type: paper-named-param
+role: Bare counterpart of `led50_furosemide`; the half-maximal comedication (furosemide)
+  daily dose on the linear scale, for use inside `model()`.
+source_aliases:
+- alias: Fur50
+  note: '`Fur50` -- Heming 2011 notation.'
+  from: bullet
+example_models: Heming_2011_acetazolamide.R
+gloss: canonical bare half-maximal COMEDICATION dose in a saturable covariate effect
+section: Paper-named mechanistic parameters

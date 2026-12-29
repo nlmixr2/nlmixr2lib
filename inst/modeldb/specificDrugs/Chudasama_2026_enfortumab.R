@@ -111,6 +111,8 @@ Chudasama_2026_enfortumab <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lres")
+
   compartmentData <- list(
     central = list(
       analyte = "enfortumab vedotin (conjugated antibody-drug conjugate)",

@@ -1,0 +1,17 @@
+names:
+- UGT2B7_372AG
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is heterozygous at nucleotide 372 of the UGT2B7 coding sequence,
+  carrying one wild-type A allele and one variant G allele; 0 = otherwise (372AA homozygote
+  or 372GG homozygote). Encoded by the UGT2B7 372A>G single-nucleotide polymorphism
+  (rs28365063). Time-fixed per subject (germline genotype).
+reference_category: '0 (any non-A/G genotype: 372AA or 372GG). The reference used
+  in effect estimation is the 372AA homozygous wild-type stratum, encoded when all
+  three UGT2B7_372* indicators equal 0.'
+example_models: Milosheska_2016_lamotrigine.R
+notes: Companion canonical to `UGT2B7_372AA` and `UGT2B7_372GG`. See `UGT2B7_372AA`
+  for variant biology.
+gloss: canonical for UGT2B7 372A>G (rs28365063) heterozygous A/G genotype indicator
+section: Concomitant / prior medication

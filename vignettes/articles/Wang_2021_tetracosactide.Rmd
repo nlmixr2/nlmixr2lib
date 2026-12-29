@@ -1,0 +1,529 @@
+---
+title: "Tetracosactide (Wang 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tetracosactide (Wang 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wang_2021_tetracosactide"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wang_2021_tetracosactide"))$description`
+* Article: <https://doi.org/10.1002/cpdd.894> (open access, PMC8359281)
+
+Wang et al. compared the steroidogenic exposure of repository corticotropin
+injection (Acthar Gel) with that of a synthetic ACTH1-24 depot (MNK-1411, a
+zinc-complexed suspension of tetracosactide) and of oral methylprednisolone in
+healthy adults. Most of the paper is noncompartmental. The one compartmental
+model is the population PK/PD model of the synthetic ACTH1-24 depot, built from
+its multiple-ascending-dose study and used to simulate a clinically relevant
+1 mg subcutaneous twice-weekly regimen. That model, with parameters in
+Supplementary Tables S1 (PK) and S2 (PD), is the one packaged here.
+
+# Population
+
+The model was fitted to the phase 1 multiple-ascending-dose study of the
+synthetic ACTH1-24 depot (single centre, Austin, Texas, August-December 2016).
+Healthy men and non-pregnant, non-lactating women aged 18-55 years, BMI
+18.5-30 kg/m^2 and weight 51-99 kg received 0.5, 0.75 or 1 mg SC, or 1 mg IM,
+once daily for 5 days (n = 14, 14, 14 and 13; 55 subjects in all). A
+fifth, single-dose 1.5 mg SC cohort (n = 14) was excluded. Across the four
+cohorts in Table 1, 62% were male, 67% White, 31% Black and 2% Asian, 35% were
+Hispanic or Latino, cohort mean ages were 29-35 years and mean weights 74-79 kg.
+The modelling data set spanned 53-96 kg (Discussion).
+
+```{r population}
+readModelDb("Wang_2021_tetracosactide")()$population |> str()
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL) | 1538 L/h x (WT/75)^0.75 | Table S1 |
+| `lvc` (V) | 1184 L x (WT/75) | Table S1 |
+| `lq` (CL2) | 281 L/h x (WT/75)^0.75 | Table S1 |
+| `lvp` (V2) | 11870 L x (WT/75) | Table S1 |
+| `lka` (Ka) | 0.2 1/h | Table S1 |
+| `ltlag` (lag of the first-order input) | 1 h | Table S1 |
+| `ld1` (duration of the zero-order input) | 0.2 h | Table S1 |
+| `logitffo` | logit(1 - 0.3) | Table S1, F0 = 0.3 (zero-order fraction) |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Table S1 covariate expressions |
+| `etalcl`, `etalvc`, `etalka`, `etalogitffo` | 29%, 38%, 22%, 24% | Table S1 BSV column |
+| `etaiov_cl_1`, `etaiov_cl_2` | 27% | Table S1 IOV column (day 1 / day 5) |
+| `propSd`, `addSd` | 26%, 0.2 pg/mL | Table S1 residual rows |
+| `lemax` (Emax = Kin x E'max) | 21 ng/mL/h | Table S2 |
+| `lkout` | 0.4 1/h | Table S2 |
+| `lec50` | 0.8 pg/mL | Table S2 |
+| `hill` | 1 (assumed) | not reported; see Assumptions |
+| `etalemax`, `etalkout`, `etalec50` | 50%, 38%, 219% | Table S2 BSV column |
+| `addSd_freecortisolcfb`, `propSd_freecortisolcfb` | 2 ng/mL, 7% | Table S2 residual rows |
+| Dual zero-order / lagged first-order absorption | n/a | Methods, 'Population PK/PD Modeling' paragraph 2; Table S1 |
+| `d/dt(freecortisolcfb)` | n/a | Methods equation 4; Table S2 equation |
+
+# Virtual cohort
+
+Observed data are not public. Each simulated subject receives a body weight
+drawn from a normal distribution with the Table 1 cohort mean and SD, truncated
+to the 53-96 kg range of the modelling data set.
+
+Every dose of the depot is split into two records of the full amount: one into
+`depot` (the lagged first-order fraction `ffo`) and one into `central` with
+`rate = -2` (the zero-order fraction `1 - ffo` over `dur(central)`). The model's
+`f()` on each compartment apportions the dose.
+
+```{r cohort}
+set.seed(20210101)
+
+draw_wt <- function(n, mean_wt, sd_wt) {
+  wt <- rnorm(n, mean_wt, sd_wt)
+  pmin(pmax(wt, 53), 96)
+}
+
+make_cohort <- function(n, dose_mg, dose_times, obs_times, mean_wt, sd_wt,
+                        treatment, id_offset = 0L) {
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    WT = draw_wt(n, mean_wt, sd_wt),
+    OCC = 1L,
+    treatment = treatment
+  )
+  doses <- tidyr::crossing(subj, time = dose_times) |>
+    tidyr::crossing(tibble(
+      cmt = c("depot", "central"),
+      rate = c(0, -2)
+    )) |>
+    mutate(evid = 1L, amt = dose_mg)
+  # The model has two endpoints (Cc and freecortisolcfb), so an observation
+  # row must name an endpoint compartment; freecortisolcfb is an ODE state,
+  # and every row of the solve still reports Cc.
+  obs <- tidyr::crossing(subj, time = obs_times) |>
+    mutate(cmt = "freecortisolcfb", rate = 0, evid = 0L, amt = 0)
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+obs_sd <- sort(unique(c(seq(0, 24, by = 0.25), 0.2)))
+
+events_sd <- bind_rows(
+  make_cohort(150, 0.5, 0, obs_sd, 79, 13, "0.5 mg SC", id_offset = 0L),
+  make_cohort(150, 0.75, 0, obs_sd, 78, 10, "0.75 mg SC", id_offset = 150L),
+  make_cohort(150, 1, 0, obs_sd, 74, 11, "1 mg SC", id_offset = 300L)
+)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid", "cmt")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Wang_2021_tetracosactide")
+rxode2::rxSetSeed(20210101)
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = c("treatment", "WT"),
+  addlKeepsCov = FALSE,
+  returnType = "data.frame"
+)
+```
+
+## Typical-value checks
+
+The PK layer is linear, so the typical (all random effects zero) AUC0-inf after
+a 1 mg dose to a 75 kg subject must equal F x Dose / CL = 1 mg / 1538 L/h =
+650.2 pg h/mL, whatever the absorption split. The PD layer is bounded: with the
+Hill coefficient at 1 and EC50 far below the measured ACTH1-24 concentrations,
+the baseline-adjusted free cortisol can never exceed Emax / Kout =
+21 / 0.4 = 52.5 ng/mL.
+
+```{r typical}
+mod_typ <- rxode2::zeroRe(mod)
+ev_typ <- make_cohort(
+  1, 1, 0, sort(unique(c(seq(0, 24, 0.05), seq(25, 2000, 1)))),
+  75, 0, "typical"
+)
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  addlKeepsCov = FALSE,
+  returnType = "data.frame",
+  atol = 1e-12,
+  rtol = 1e-10
+)
+auc_typ <- with(sim_typ, sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2))
+auc_closed <- 1 / 1538 * 1e6
+c(simulated = auc_typ, closed_form = auc_closed)
+stopifnot(
+  abs(auc_typ / auc_closed - 1) < 0.01,
+  max(sim_typ$freecortisolcfb) < 21 / 0.4
+)
+```
+
+# Replicate published figures
+
+```{r figure-2a, fig.width = 7, fig.height = 4.5}
+sim_sd[sim_sd$time > 0, ] |>
+  group_by(time, treatment) |>
+  summarise(
+    Q05 = quantile(freecortisolcfb, 0.05),
+    Q50 = quantile(freecortisolcfb, 0.50),
+    Q95 = quantile(freecortisolcfb, 0.95),
+    mean = mean(freecortisolcfb),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2) +
+  geom_line() +
+  geom_line(aes(y = mean), linetype = "dashed") +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time after the first dose (h)",
+    y = "Baseline-adjusted free cortisol (ng/mL)",
+    title = "Day-1 baseline-adjusted free cortisol after SC synthetic ACTH1-24 depot",
+    caption = paste(
+      "Median (solid), mean (dashed) and 90% interval.",
+      "Compare with Figure 2A of Wang 2021 (observed means 40-57 ng/mL at 8-12 h)."
+    )
+  )
+```
+
+```{r figure-acth, fig.width = 7, fig.height = 4.5}
+sim_sd[sim_sd$time > 0, ] |>
+  group_by(time, treatment) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2) +
+  geom_line() +
+  geom_hline(yintercept = 10, linetype = "dotted") +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(
+    x = "Time after the first dose (h)",
+    y = "Plasma ACTH1-24 (pg/mL)",
+    title = "Day-1 plasma ACTH1-24 after SC synthetic ACTH1-24 depot",
+    caption = "Median and 90% interval; dotted line = assay LLOQ 10 pg/mL."
+  )
+```
+
+# PKNCA validation
+
+## Day-1 ACTH1-24 and free cortisol
+
+Table 3 of the paper reports day-1 Cmax and AUClast of ACTH1-24 by cohort, and
+Table 4 the day-1 Emax[BA] and AUEC0-24[BA] of baseline-adjusted free cortisol.
+Supplementary Table S3 gives the authors' own simulated single 1 mg SC dose.
+PKNCA runs over 0-24 h on `freecortisolcfb` and twice on `Cc`: once as
+simulated, and once with concentrations below the 10 pg/mL assay LLOQ set to
+zero. The observed AUClast of Table 3 ends at the last quantifiable sample, so
+it is compared with the censored run.
+
+```{r pknca-sd}
+nca_input <- function(sim, col, lloq = 0) {
+  d <- sim |>
+    filter(!is.na(.data[[col]])) |>
+    transmute(id, treatment, time, conc = .data[[col]]) |>
+    mutate(conc = ifelse(conc < lloq, 0, conc))
+  bind_rows(d, d |> distinct(id, treatment) |> mutate(time = 0, conc = 0)) |>
+    distinct(id, treatment, time, .keep_all = TRUE) |>
+    arrange(id, treatment, time)
+}
+dose_sd <- events_sd |>
+  filter(evid == 1, cmt == "depot") |>
+  select(id, time, amt, treatment)
+intervals_24 <- data.frame(start = 0, end = 24, cmax = TRUE, auclast = TRUE)
+
+run_nca <- function(conc_df) {
+  conc_obj <- PKNCA::PKNCAconc(conc_df, conc ~ time | treatment + id)
+  dose_obj <- PKNCA::PKNCAdose(dose_sd, amt ~ time | treatment + id)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_24))
+}
+nca_pk <- run_nca(nca_input(sim_sd, "Cc"))
+nca_pk_lloq <- run_nca(nca_input(sim_sd, "Cc", lloq = 10))
+nca_pd <- run_nca(nca_input(sim_sd, "freecortisolcfb"))
+
+mean_by_group <- function(res) {
+  as.data.frame(res) |>
+    group_by(treatment, PPTESTCD) |>
+    summarise(value = mean(PPORRES), .groups = "drop") |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = value)
+}
+sim_pk <- mean_by_group(nca_pk)
+sim_pk_lloq <- mean_by_group(nca_pk_lloq)
+sim_pd <- mean_by_group(nca_pd)
+```
+
+The paper summarises by arithmetic mean, so the simulated values are averaged
+the same way before the comparison.
+
+```{r nca-compare-pk}
+published_pk <- tibble::tribble(
+  ~treatment, ~cmax, ~auclast,
+  "0.5 mg SC", 121, 224,
+  "0.75 mg SC", 225, 426,
+  "1 mg SC", 237, 517
+)
+cmp_pk <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_pk_lloq,
+  reference = published_pk,
+  by = "treatment",
+  units = c(cmax = "pg/mL", auclast = "pg*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_pk,
+  caption = paste(
+    "Day-1 ACTH1-24: simulated mean (censored at the 10 pg/mL LLOQ) vs observed",
+    "mean (Table 3).",
+    "* differs from the reference by more than 20%."
+  )
+)
+```
+
+The flagged 0.75 mg Cmax reflects the observed data more than the model: the
+observed day-1 mean Cmax is almost the same at 0.75 mg (225 pg/mL) as at 1 mg
+(237 pg/mL), with a large SD (133 pg/mL), whereas the model is linear in dose.
+
+```{r nca-compare-pd}
+published_pd <- tibble::tribble(
+  ~treatment, ~cmax, ~auclast,
+  "0.5 mg SC", 52, 860,
+  "0.75 mg SC", 57, 1060,
+  "1 mg SC", 58, 992
+)
+cmp_pd <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_pd,
+  reference = published_pd,
+  by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_pd,
+  caption = paste(
+    "Day-1 baseline-adjusted free cortisol: simulated mean Emax[BA] (cmax) and",
+    "AUEC0-24[BA] (auclast) vs observed mean (Table 4).",
+    "* differs from the reference by more than 20%."
+  )
+)
+```
+
+Against the authors' own simulation of a single 1 mg SC dose (Table S3):
+
+```{r table-s3}
+s3 <- tibble::tribble(
+  ~quantity, ~observed, ~published_sim,
+  "AUC0-24 ACTH1-24 (pg h/mL)", 583, 581,
+  "Cmax ACTH1-24 (pg/mL)", 237, 173,
+  "AUEC0-24[BA] free cortisol (ng h/mL)", 992, 1071,
+  "Emax[BA] free cortisol (ng/mL)", 58, 56
+)
+one_mg_pk <- filter(sim_pk, treatment == "1 mg SC")
+one_mg_pd <- filter(sim_pd, treatment == "1 mg SC")
+s3$this_model <- c(
+  one_mg_pk$auclast, one_mg_pk$cmax,
+  one_mg_pd$auclast, one_mg_pd$cmax
+)
+s3 |>
+  mutate(this_model = signif(this_model, 3)) |>
+  rename(
+    "Quantity (mean)" = quantity,
+    "Observed (Table S3)" = observed,
+    "Authors' simulation (Table S3)" = published_sim,
+    "This model" = this_model
+  ) |>
+  knitr::kable(caption = "Single 1 mg SC dose: observed, published simulation and this model.")
+
+# Structural gates on cohort means (the statistic the paper reports). A
+# mis-transcribed CL, volume, Emax or Kout, or a unit slip in the
+# mg -> pg/mL conversion, moves these by tens of percent or more. The bounds
+# leave room for the cohort draw: the AUC sits about 12% above the authors'
+# simulation here (their replicates were built on the study subjects, whose
+# empirical Bayes CL estimates are shrunk), and the mean of a 150-subject
+# cohort moves by several percent between draws.
+stopifnot(
+  abs(one_mg_pk$auclast / 581 - 1) < 0.25,
+  abs(one_mg_pd$cmax / 56 - 1) < 0.20,
+  abs(one_mg_pd$auclast / 1071 - 1) < 0.25
+)
+```
+
+## 1 mg SC twice weekly (Table 5)
+
+The paper's purpose for the model: simulate 1 mg SC twice weekly (days 1 and 4
+of each week) for 4 weeks and integrate the baseline-adjusted free cortisol.
+
+```{r biw}
+dose_times_biw <- as.vector(outer(c(0, 72), 168 * 0:3, "+"))
+events_biw <- make_cohort(
+  200, 1, dose_times_biw, seq(0, 672, by = 0.5), 76, 11, "1 mg SC BIW"
+)
+rxode2::rxSetSeed(20210102)
+sim_biw <- rxode2::rxSolve(
+  mod,
+  events = events_biw,
+  keep = c("treatment"),
+  addlKeepsCov = FALSE,
+  returnType = "data.frame"
+)
+
+auec <- function(d, t0, t1) {
+  d <- d[d$time >= t0 & d$time <= t1, ]
+  sum(diff(d$time) * (head(d$freecortisolcfb, -1) + tail(d$freecortisolcfb, -1)) / 2)
+}
+biw_summary <- sim_biw |>
+  group_by(id) |>
+  summarise(
+    auec_d1 = auec(pick(everything()), 0, 24),
+    auec_d4 = auec(pick(everything()), 72, 96),
+    auec_wk1 = auec(pick(everything()), 0, 168),
+    auec_ss_d1 = auec(pick(everything()), 504, 528),
+    auec_ss_d4 = auec(pick(everything()), 576, 600),
+    auec_wk4 = auec(pick(everything()), 504, 672),
+    emax_wk4 = max(freecortisolcfb[time >= 504])
+  )
+
+table5 <- tibble::tribble(
+  ~quantity, ~column, ~published_mean, ~published_sd,
+  "AUEC0-24[BA], week 1 day 1", "auec_d1", 1071, 530,
+  "AUEC0-24[BA], week 1 day 4", "auec_d4", 1163, 606,
+  "AUEC0-168[BA], week 1", "auec_wk1", 5893, 3769,
+  "AUEC0-24[BA], steady state day 1", "auec_ss_d1", 1155, 598,
+  "AUEC0-24[BA], steady state day 4", "auec_ss_d4", 1170, 611,
+  "AUEC0-168[BA], week 4", "auec_wk4", 6079, 3898,
+  "Emax[BA], week 4", "emax_wk4", 57, 28
+)
+table5$sim_mean <- vapply(table5$column, function(x) mean(biw_summary[[x]]), numeric(1))
+table5$sim_sd <- vapply(table5$column, function(x) sd(biw_summary[[x]]), numeric(1))
+table5 |>
+  mutate(
+    pct_diff = round(100 * (sim_mean / published_mean - 1), 1),
+    sim_mean = signif(sim_mean, 3),
+    sim_sd = signif(sim_sd, 3)
+  ) |>
+  select(-column) |>
+  rename(
+    "Quantity (ng/mL, ng h/mL)" = quantity,
+    "Published mean" = published_mean,
+    "Published SD" = published_sd,
+    "Simulated mean" = sim_mean,
+    "Simulated SD" = sim_sd,
+    "% diff (mean)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Table 5 of Wang 2021: published vs simulated free cortisol exposure, 1 mg SC twice weekly.")
+
+# Mean week-4 AUEC came out 7.5% above Table 5 on the authoring run.
+stopifnot(abs(mean(biw_summary$auec_wk4) / 6079 - 1) < 0.25)
+```
+
+The paper converts the week-4 AUEC (6079 ng h/mL) into a methylprednisolone
+equivalent with its equation 5, `AUECss_week / AUECtauSG x 16 mg`, where
+AUECtauSG = 305 ng h/mL is the daily steroidogenic exposure of methylprednisolone
+16 mg once daily:
+
+```{r mp-equivalent}
+mp_equiv <- mean(biw_summary$auec_wk4) / 305 * 16
+c(
+  simulated_weekly_MP_mg = round(mp_equiv),
+  published_weekly_MP_mg = 319,
+  simulated_daily_prednisone_mg = round(mp_equiv * 1.25 / 7),
+  published_daily_prednisone_mg = 57
+)
+```
+
+```{r figure-biw, fig.width = 7, fig.height = 4}
+sim_biw |>
+  group_by(time) |>
+  summarise(
+    Q05 = quantile(freecortisolcfb, 0.05),
+    Q50 = quantile(freecortisolcfb, 0.50),
+    Q95 = quantile(freecortisolcfb, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 24, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2) +
+  geom_line() +
+  labs(
+    x = "Time (days)",
+    y = "Baseline-adjusted free cortisol (ng/mL)",
+    title = "Synthetic ACTH1-24 depot 1 mg SC twice weekly",
+    caption = "Median and 90% interval (simulation underlying Table 5 of Wang 2021)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Hill coefficient.** Methods equations 3-4 and the Table S2 equation carry a
+  Hill exponent gamma, but Table S2 lists no value for it (only Emax, Kout,
+  EC50 and the residual errors). The maintainers set it to 1, the hyperbolic
+  Emax form. With it, the simulated mean Emax[BA] after a single 1 mg SC dose
+  matches the authors' own simulation in Table S3 (56 ng/mL); in a preliminary
+  check, gamma = 0.5 or 2 moved that mean to about 50 or 61 ng/mL. The
+  estimated EC50 (0.8 pg/mL) is far below the ACTH1-24 assay LLOQ (10 pg/mL),
+  so the exponent only shapes the tail of the response.
+- **One- vs two-compartment PK.** The Methods text describes 'a 1-compartment
+  model with a fast zero-order absorption without lag time and a slow
+  first-order absorption with lag time', but Table S1 reports a peripheral
+  volume V2 and a peripheral clearance CL2 with their own RSEs. The table's
+  two-compartment model is encoded; the typical AUC0-24 it gives for 1 mg
+  (about 580 pg h/mL) matches the Table S3 observed and simulated values,
+  whereas one compartment would put AUC0-inf (650 pg h/mL) almost entirely
+  inside 24 h.
+- **Zero-order fraction.** Table S1 estimates F0, the zero-order fraction, with
+  BSV 'on the logit for F0'. The library's canonical `logitffo` is the
+  complementary first-order fraction, so `logitffo = logit(1 - 0.3)` and the
+  eta on it is the paper's eta with its sign reversed (same variance).
+- **Relative bioavailability.** Table S1 reports Frel for the day-1 dose,
+  relative to the day-5 dose, as 1 (RSE 7%). As the estimate is 1, no
+  occasion-specific bioavailability term is carried.
+- **Variance conversion.** BSV and IOV are reported as percentages with no CV
+  definition. They are converted as `log(1 + CV^2)`, including the logit-scale
+  BSV on F0; reading that 24% as an SD on the logit scale instead would change
+  the variance by less than 3%.
+- **Inter-occasion variability.** The 27% IOV on CL is encoded for two
+  occasions (`OCC = 1` day 1, `OCC = 2` day 5) with a shared variance. The
+  simulations here hold `OCC = 1` throughout, so the IOV acts as extra
+  between-subject variability on CL.
+- **A `non-mu referenced` note is expected on model load.** The occasion
+  multiplexer (`oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2`) places the IOV etas
+  outside a mu-referenced position, so rxode2 emits "some etas defaulted to
+  non-mu referenced". This affects estimation efficiency, not simulation, and
+  is shared by every IOV-multiplexing model in the library.
+- **PD fitted to single-dose data.** Table S2 is titled for a single SC
+  administration, and the model's response is capped at Emax / Kout
+  (52.5 ng/mL typical). It reproduces the day-1 free cortisol of Figure 2A and
+  Table 4, and the authors used it to simulate Table 5, but it does not
+  reproduce the much larger day-5 responses of Figure 2B and Table 4 (mean
+  Emax[BA] 135-165 ng/mL); the paper attributes the day-15 / day-5 increase to
+  increased MC2R sensitivity with repeated dosing (Discussion). Simulations of
+  repeated dosing therefore inherit the model's single-dose response, as the
+  paper's own Table 5 does.
+- **Simulated Cmax.** The authors' simulated mean Cmax for 1 mg (173 pg/mL,
+  Table S3) is below both the observed value (237 pg/mL) and the mean Cmax
+  computed here on a 15-min grid. Their simulation design (replicates of the
+  study subjects with their sampling times) is not described in enough detail
+  to reproduce, and Cmax after a 0.2-h zero-order input is sensitive to the
+  sampling grid; the comparison is reported, not gated.
+- **Virtual cohort.** Body weights are normal with the Table 1 cohort mean and
+  SD, truncated to the 53-96 kg range of the modelling data set. Age, sex and
+  race are not covariates of the model and are not simulated.
+- **IM route.** Supplementary Table S1 is titled for SC administration and no
+  route effect is reported, so only SC dosing is simulated.
+- No correction notice for the article is linked in Europe PMC (PMID 33369276)
+  as of 2026-12-03.

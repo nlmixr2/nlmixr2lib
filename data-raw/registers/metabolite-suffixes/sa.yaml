@@ -1,0 +1,27 @@
+names:
+- sa
+role: Salicylic acid (SA), the deacetylation (hydrolysis) metabolite of acetylsalicylic
+  acid. Formed both pre-systemically in the gut wall and systemically from circulating
+  aspirin, and it is the dominant circulating salicylate species after an oral aspirin
+  dose. Gives `central_sa` / `peripheral1_sa` compartments, `lcl_sa` / `lvc_sa` /
+  `lvp_sa` / `lq_sa` parameters, the `Cc_sa` observation and the `propSd_sa` residual
+  SD.
+source_aliases:
+- alias: SA
+  note: '`SA` -- universal abbreviation in the aspirin literature.'
+  from: bullet
+- alias: salicylate
+  note: '`salicylate` -- expanded form used in assay and table headers.'
+  from: bullet
+- alias: CSA
+  note: '`CSA` / `PSA` -- the Monolix central / peripheral compartment names in `Koh_2025_aspirin.R`
+    (Koh 2025 Appendix 1).'
+  from: bullet
+example_models: Koh_2025_aspirin.R
+notes: A two-character token is in style for this register (`gx`, `h4`, `m1`, `m2`,
+  `bw`) and `sa` is the standard abbreviation for salicylic acid in the aspirin literature;
+  the longer `sal` / `salicylate` alternatives were considered and rejected as unnecessary.
+  Do not confuse with the `PSA` alias above, which is this paper's Monolix name for
+  the SA PERIPHERAL compartment and has nothing to do with prostate-specific antigen.
+gloss: canonical salicylic-acid metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

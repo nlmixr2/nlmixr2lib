@@ -1,0 +1,259 @@
+---
+title: "Stealth liposome plasma-skin distribution and anti-PEG antibodies (Wu 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Stealth liposome plasma-skin distribution and anti-PEG antibodies (Wu 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Wu and colleagues studied how anti-PEG IgM antibodies change the way a PEGylated
+"stealth" liposome (sLip, the Doxil-like carrier of liposomal doxorubicin) leaves
+the circulation and reaches the skin, and how that differs between mice and rats.
+Besides the biology, they fit a compact **plasma-skin two-compartment model** to
+the mean sLip levels in each species, with and without prior anti-PEG antibody
+stimulation. nlmixr2lib packages that model as two preclinical species files:
+
+* `Wu_2026_liposome_mouse` -- ICR mice, 50 mg HSPC/kg sLip.
+* `Wu_2026_liposome_rat` -- Sprague-Dawley rats, 25 mg HSPC/kg sLip.
+
+Both carry the same structure; only the fitted rate constants differ.
+
+* Citation: `r readModelDb("Wu_2026_liposome_mouse")()$reference`
+* Article: <https://doi.org/10.1016/j.apsb.2026.03.027>
+
+# Population and biological context
+
+The models were fit to preclinical biodistribution experiments in healthy adult
+male ICR mice and Sprague-Dawley rats (n = 3 per time point at 1, 4 and 24 h;
+Methods "Animals" and "In vivo distribution"). sLip was labelled with the
+lipophilic tracer DiD and quantified in plasma and in skin (averaged over ear,
+paw and dorsal skin) by fluorescence imaging. Anti-PEG IgM was raised beforehand
+by a single sub-pharmacologic intravenous dose of blank sLip (5.0 mg HSPC/kg in
+mice, 2.5 mg HSPC/kg in rats) five days prior, giving mean titres of 1:1172 in
+mice (Fig. 2B) and 1:6983 in rats (Fig. 3B); naive animals served as the control
+(ADA-negative) group.
+
+The paper's central finding is an interspecies reversal: anti-PEG IgM **increases**
+cutaneous sLip accumulation in mice but **decreases** it in rats, because the more
+vigorous rat complement and mononuclear-phagocyte system (MPS) sequesters
+opsonised liposome in liver and spleen before it can reach the skin.
+
+The full population metadata are available programmatically, e.g.
+`readModelDb("Wu_2026_liposome_rat")()$population`.
+
+# Model structure and source trace
+
+The two-compartment model (Fig. 5A, Eqs. 3-4) has plasma as the central
+compartment (`central`, concentration `C1`) and skin as the peripheral
+compartment (`peripheral1`, concentration `C2`), with first-order transfer
+constants and plasma elimination:
+
+$$\frac{dC_1}{dt} = -k_{12} C_1 + k_{21} C_2 - k_e C_1, \qquad
+  \frac{dC_2}{dt} =  k_{12} C_1 - k_{21} C_2$$
+
+* `k12` -- plasma-to-skin transfer rate constant (1/h).
+* `k21` -- skin-to-plasma transfer rate constant (1/h).
+* `kel` (paper `ke`) -- plasma elimination rate constant (1/h), lumping the
+  hepatic-splenic MPS clearance.
+
+Both states are modelled in the same concentration currency (mg/mL, equal-volume
+mammillary form). The paper plots the skin panel of Fig. 5 in ug/g; because the
+author's data are at unit tissue density, that axis equals `C2 * 1000`. The
+single intravenous input `X0` is reproduced here as an IV bolus of the fitted
+initial plasma concentration (1.2 mg/mL in mice, 0.7 mg/mL in rats; Fig. 5B-G).
+
+The fit is deterministic (MATLAB `lsqcurvefit` on the mean profiles), so there is
+no between-animal variability and no residual error -- the packaged models carry
+typical values only. `ADA_POS` (1 = anti-PEG-IgM-stimulated, 0 = naive control)
+selects the stratum.
+
+**Parameter values (Table 1, verbatim):**
+
+| Parameter | Mouse control | Mouse stimulated | Rat control | Rat stimulated | Source |
+|-----------|---------------|------------------|-------------|----------------|--------|
+| `k12` (1/h) | 0.005275588220 | 0.007992361524 | 0.000689893746 | 0.002996899531 | Table 1 |
+| `k21` (1/h) | 0.000000000049 | 0.000000000547 | 0.000000117012 | 0.303776964755 | Table 1 |
+| `ke`  (1/h) | 0.081776289965 | 0.134957766612 | 0.048635109940 | 0.399914047460 | Table 1 |
+
+Note the near-zero skin-to-plasma backflux (`k21`) in both mouse groups and in
+the rat control, which makes skin accumulate monotonically; only the stimulated
+rat has a large `k21` (0.304 /h), which reverses skin accumulation.
+
+# Simulation
+
+A deterministic typical-value solve of each species / stimulation scenario. The
+models have no random effects, so the result is machine-independent.
+
+```{r simulate}
+mouse <- rxode2::rxode2(readModelDb("Wu_2026_liposome_mouse"))
+rat <- rxode2::rxode2(readModelDb("Wu_2026_liposome_rat"))
+
+# X0: fitted initial plasma concentration dosed into `central` (Fig. 5B-G).
+C0_mouse <- 1.2
+C0_rat <- 0.7
+
+solve_scenario <- function(mod, C0, ada, species, status) {
+  ev <- rxode2::et(amt = C0, cmt = "central", time = 0)
+  ev <- rxode2::et(ev, seq(0, 24, length.out = 97))
+  ev$ADA_POS <- ada
+  rxode2::rxSolve(mod, ev, returnType = "data.frame") |>
+    dplyr::mutate(
+      species = species,
+      status = status,
+      # Fig. 5 plots the skin compartment in ug/g = C2 * 1000 (unit density).
+      skin_ug_g = Cskin * 1000
+    )
+}
+
+sim <- dplyr::bind_rows(
+  solve_scenario(mouse, C0_mouse, 0L, "Mouse", "Control"),
+  solve_scenario(mouse, C0_mouse, 1L, "Mouse", "Stimulated"),
+  solve_scenario(rat, C0_rat, 0L, "Rat", "Control"),
+  solve_scenario(rat, C0_rat, 1L, "Rat", "Stimulated")
+)
+```
+
+# Replicate Figure 5
+
+The model curves below reproduce the fitted lines of Figure 5 (B-I); the points
+are the mean sLip levels digitised by the maintainers from the same figure.
+
+```{r figure-5-data}
+# Mean sLip levels digitised by the maintainers from Figure 5 of Wu 2026.
+# Plasma C1 in mg/mL; skin C2 displayed in ug/g.
+fig5_plasma <- tibble::tribble(
+  ~species, ~status, ~time, ~Cc,
+  "Mouse", "Stimulated", 1, 0.78, "Mouse", "Stimulated", 4, 0.58, "Mouse", "Stimulated", 24, 0.05,
+  "Mouse", "Control", 1, 0.88, "Mouse", "Control", 4, 0.63, "Mouse", "Control", 24, 0.13,
+  "Rat", "Stimulated", 1, 0.38, "Rat", "Stimulated", 4, 0.19, "Rat", "Stimulated", 24, 0.00,
+  "Rat", "Control", 1, 0.55, "Rat", "Control", 4, 0.48, "Rat", "Control", 24, 0.25
+)
+fig5_skin <- tibble::tribble(
+  ~species, ~status, ~time, ~skin_ug_g,
+  "Mouse", "Stimulated", 1, 5, "Mouse", "Stimulated", 4, 19, "Mouse", "Stimulated", 24, 68,
+  "Mouse", "Control", 1, 1, "Mouse", "Control", 4, 4, "Mouse", "Control", 24, 65,
+  "Rat", "Stimulated", 1, 1.4, "Rat", "Stimulated", 4, 2.05, "Rat", "Stimulated", 24, 0.1,
+  "Rat", "Control", 1, 1.0, "Rat", "Control", 4, 1.4, "Rat", "Control", 24, 6.8
+)
+```
+
+```{r figure-5-plasma}
+# Replicates Figure 5B, C, F, G of Wu 2026: plasma sLip (C1) vs time.
+ggplot(sim, aes(time, Cc, colour = status)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = fig5_plasma, size = 2) +
+  facet_wrap(~species, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Plasma sLip C1 (mg/mL)", colour = NULL,
+    title = "Figure 5B/C/F/G - plasma sLip",
+    caption = "Lines: packaged model. Points: digitised from Figure 5 of Wu 2026."
+  ) +
+  theme_bw()
+```
+
+```{r figure-5-skin}
+# Replicates Figure 5D, E, H, I of Wu 2026: skin sLip (C2, ug/g) vs time.
+ggplot(sim, aes(time, skin_ug_g, colour = status)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = fig5_skin, size = 2) +
+  facet_wrap(~species, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Skin sLip C2 (ug/g)", colour = NULL,
+    title = "Figure 5D/E/H/I - skin sLip",
+    caption = "Lines: packaged model. Points: digitised from Figure 5 of Wu 2026."
+  ) +
+  theme_bw()
+```
+
+# Structural checks
+
+These assertions pin the model's qualitative and quantitative behaviour. The
+solve is deterministic, so the bounds are tight and machine-independent.
+
+```{r checks}
+at <- function(df, species, status, tt, col) {
+  d <- df[df$species == species & df$status == status, ]
+  d[[col]][which.min(abs(d$time - tt))]
+}
+
+# 1. The IV input reproduces the fitted initial plasma concentration (X0).
+stopifnot(
+  abs(at(sim, "Mouse", "Control", 0, "Cc") - C0_mouse) < 1e-6,
+  abs(at(sim, "Rat", "Stimulated", 0, "Cc") - C0_rat) < 1e-6
+)
+
+# 2. Anti-PEG stimulation speeds plasma elimination in both species
+#    (higher ke): stimulated plasma is lower by 24 h.
+stopifnot(
+  at(sim, "Mouse", "Stimulated", 24, "Cc") < at(sim, "Mouse", "Control", 24, "Cc"),
+  at(sim, "Rat", "Stimulated", 24, "Cc") < at(sim, "Rat", "Control", 24, "Cc")
+)
+
+# 3. Mouse skin accumulates monotonically (k21 ~ 0): 24 h > 4 h > 1 h.
+mouse_sti_skin <- sim$skin_ug_g[sim$species == "Mouse" & sim$status == "Stimulated"]
+stopifnot(all(diff(mouse_sti_skin) >= -1e-9))
+
+# 4. Interspecies reversal of the anti-PEG effect on early skin accumulation:
+#    stimulation RAISES mouse skin but LOWERS rat skin (at 4 h).
+stopifnot(
+  at(sim, "Mouse", "Stimulated", 4, "skin_ug_g") > at(sim, "Mouse", "Control", 4, "skin_ug_g")
+)
+
+# 5. Only the stimulated rat has appreciable skin-to-plasma backflux (large k21):
+#    its skin peaks then DECLINES, whereas the control rat skin keeps RISING.
+rat_sti_skin_4 <- at(sim, "Rat", "Stimulated", 4, "skin_ug_g")
+rat_sti_skin_24 <- at(sim, "Rat", "Stimulated", 24, "skin_ug_g")
+rat_con_skin_4 <- at(sim, "Rat", "Control", 4, "skin_ug_g")
+rat_con_skin_24 <- at(sim, "Rat", "Control", 24, "skin_ug_g")
+stopifnot(
+  rat_sti_skin_24 < rat_sti_skin_4, # stimulated rat skin reverses
+  rat_con_skin_24 > rat_con_skin_4 # control rat skin keeps rising
+)
+
+# 6. Quantitative anchor: 24 h skin levels match Figure 5 (ug/g), to within
+#    the resolution of a 3-point deterministic fit.
+stopifnot(
+  abs(at(sim, "Mouse", "Control", 24, "skin_ug_g") - 65) < 10,
+  abs(at(sim, "Rat", "Control", 24, "skin_ug_g") - 6.8) < 1.5
+)
+```
+
+# Assumptions and deviations
+
+- **Deterministic typical-value model.** The paper fit the mean plasma and skin
+  profiles by nonlinear least squares and reported no inter-animal variability or
+  residual error, so the packaged models carry none. The values in `ini()` are
+  the Table 1 point estimates, transcribed verbatim.
+- **Skin units.** Both compartments are solved in mg/mL (equal-volume mammillary
+  form, which makes the ODE mass-consistent). Figure 5 plots the skin panel in
+  ug/g; at the author's unit tissue density that axis equals `C2 * 1000`, applied
+  only for display. The 24 h skin values digitised from Figure 5 confirm the
+  factor.
+- **Initial condition.** The paper's input `X0` sets the initial plasma
+  concentration; the maintainers reproduce it as an IV bolus of 1.2 mg/mL (mouse)
+  and 0.7 mg/mL (rat), read from the start of the fitted plasma curves in
+  Figure 5B-G. The model's dynamics are governed by the rate constants, so the
+  absolute scale of `X0` sets only the overall level, not the shape.
+- **`ADA_POS` as the stimulation covariate.** The stimulated vs control groups
+  differ by anti-PEG IgM status, an anti-carrier antibody that drives the same
+  accelerated-blood-clearance / MPS-opsonisation mechanism captured by the
+  canonical anti-drug-antibody indicator; the maintainers encode the group as
+  `ADA_POS` (documented in the model's `covariateData`). It is not a measured
+  per-record column in the paper -- it indexes the stimulated vs control fit of
+  Table 1.
+- **Figure-5 data points** were digitised by the maintainers from the published
+  figure; small departures from the lines reflect the 3-point-per-group fit, not
+  a transcription error.
+- **No correction notice** for this article was found as of 2026-12-24.

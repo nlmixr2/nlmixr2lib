@@ -1,0 +1,15 @@
+names:
+- prob_crs_grade3
+role: Probability (0..1) that a patient has at least one cytokine release syndrome
+  (CRS) event of grade 3 or higher during treatment, in a static landmark exposure-safety
+  logistic model. The grading scale is stated per model.
+example_models:
+- Chen_2025_tarlatamab_crs_grade3_cavg.R
+- Chen_2025_tarlatamab_crs_grade3_cmax.R
+notes: A probability output in `[0, 1]`; regex-validated, so this entry is documentation
+  rather than a gate. Nested within `prob_crs_grade2` and `prob_crs`; scored over
+  the whole treatment period rather than per dose event (contrast the `prob_crs_stepup*`
+  and `prob_crs_fulldose*` per-event endpoints). Grade >= 3 CRS is rare, so the intercepts
+  and slopes of these models carry wide uncertainty.
+gloss: canonical grade >= 3 cytokine-release-syndrome probability output
+section: MBMA placebo / drug arm output compartments

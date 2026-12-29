@@ -1,0 +1,26 @@
+names:
+- CINH
+type: continuous
+scope: specific
+units: nmol/L
+description: 'Plasma SGLT-inhibitor (e.g., dapagliflozin, canagliflozin) concentration
+  as a time-varying *regressor* input that drives the rate of unbound-drug entry into
+  the proximal tubule via glomerular filtration in renal-glucose-reabsorption QSP
+  models. Not a covariate that modifies a parameter; the model integrates `CINH` directly
+  through `linear(CINH)` and multiplies by the unbound fraction `fup` inside `model`.
+  Units: matching the units of the inhibitor''s affinity constants Ki1 and Ki2 in
+  the SGLT MM kinetics.'
+example_models: Lu_2014_sglt_qsp.R
+notes: 'Reference: used as a time-varying regressor. The model declares `linear(CINH)`
+  so rxode2 linearly interpolates `CINH` between dataset rows. Specific scope because
+  `CINH` is meaningful only for renal-glucose-reabsorption or other SGLT-mediated
+  models that take plasma SGLT-inhibitor exposure as an exogenous regressor. The clinical
+  reporting unit is ng/mL; convert by `1 ng/mL = (1000 / MW_drug) nmol/L` (dapagliflozin
+  MW = 409 g/mol so 1 ng/mL = 2.44 nmol/L; canagliflozin MW = 454 g/mol so 1 ng/mL
+  = 2.20 nmol/L). The Lu 2014 paper feeds the model an interpolated dapagliflozin
+  observed mean profile (DeFronzo et al. 2013) or a fitted two-compartment canagliflozin
+  PK profile (Devineni et al. 2013) -- the SGLT-mechanism model itself does not include
+  an internal PK sub-model for the inhibitor. Companion concept to `GLU` (the plasma-glucose
+  regressor that drives the same filtration arm).'
+gloss: canonical for plasma SGLT-inhibitor concentration time-course regressor
+section: Drug exposure metrics

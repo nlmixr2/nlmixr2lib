@@ -1,0 +1,25 @@
+names:
+- depot_nasal
+role: Inhaled material deposited on the nasal respiratory epithelium and not yet absorbed;
+  drains first-order into `nasal_respiratory`. The respiratory-region sibling of `depot_brain`,
+  which carries the olfactory-region deposit.
+source_aliases:
+- alias: ADEPNR
+  note: '`ADEPNR` / `FDEPNR` / `KDEPNRC` -- Campbell 2023 supplement code notation.'
+  from: bullet
+example_models:
+- Campbell_2023_manganese_monkey_pbpk.R
+- Campbell_2023_manganese_human_pbpk.R
+- Kaikousidis_2023_donepezil_intranasal_meandata_mouse.R
+- Kaikousidis_2023_donepezil_intranasal_rawdata_mouse.R
+- Kaikousidis_2023_donepezil_combined_mouse.R
+notes: 'In a compartmental intranasal model that does not resolve deposition regions,
+  `depot_nasal` holds the whole administered intranasal dose, and `depot_brain` is
+  reserved for drug already committed to the nose-to-brain route. A well-formed member
+  of the `depot_<route>` family, but note that the "route" element here names the
+  deposition SITE within the airway rather than an administration route the way `depot_sc`
+  / `depot_ip` / `depot_im` do. An inhalation PBPK that resolves regional deposition
+  needs one depot per region: `depot_lung`, `depot_nasal`, and `depot_brain` for the
+  olfactory region.'
+gloss: canonical nasal deposition depot
+section: Depot dosing-route compartments

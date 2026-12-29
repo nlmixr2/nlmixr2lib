@@ -1,0 +1,22 @@
+names:
+- DOSE_LENALIDOMIDE_MG
+type: continuous
+scope: specific
+units: mg
+description: The lenalidomide daily dose of a study arm, in mg.
+source_aliases:
+- alias: dose
+  note: '`dose` -- the Shah 2026 Monolix regressor, read only for the lenalidomide
+    regimen (`trt_reg == 9`).'
+  from: bullet
+example_models: Shah_2026_rrmm_neutropenia_mbma.R
+notes: 'Reference: enters a linear dose-response with no intercept on the logit of
+  the arm Grade >= 3 neutropenia incidence of lenalidomide monotherapy arms, `slope
+  * DOSE_LENALIDOMIDE_MG` (Shah 2026 Table S3, `slope_lenalidomide = 0.12`); Shah
+  2026 Figures 3A and 4A evaluate 25 mg. Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>`
+  family. MBMA study-arm-level: the source normalised dose intensities to the FDA-approved
+  dosing frequency (once daily on days 1-21 of a 28-day cycle for lenalidomide). Ignored
+  on arms of other regimens. Distinct from the `COMBO_LEN_DEX` co-administration flag,
+  which carries no dose.'
+gloss: canonical for daily lenalidomide dose of a study arm
+section: Inflammation markers

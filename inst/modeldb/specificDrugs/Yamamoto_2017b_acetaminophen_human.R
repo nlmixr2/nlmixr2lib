@@ -96,15 +96,15 @@ Yamamoto_2017b_acetaminophen_human <- function() {
     # ---- Brain drug-specific parameters, allometrically scaled (Table IV, Eq. 9) ----
     # P_human = P_rat * (70 / 0.25)^0.75 = P_rat * 68.4 from the rat
     # acetaminophen estimates (Table III: Q_PL_ECF 0.0281, Q_DIFF 0.0556 mL/min).
-    lclin <- fixed(log(1.92)); label("One-way clearance from plasma to brain ECF Q_PL_ECF (mL/min)") # Table IV QPL_ECF 1.92 FIX
+    lcl_plasma_brain_ecf <- fixed(log(1.92)); label("One-way clearance from plasma to brain ECF Q_PL_ECF (mL/min)") # Table IV QPL_ECF 1.92 FIX
     lq_diff <- fixed(log(3.81)); label("Drug dispersion flow through brain ECF and CSF Q_DIFF (mL/min)") # Table IV QDIFF 3.81 FIX
 
     # ---- Human physiological volumes, fixed (Table IV footnote a) ----
     v_brain_ecf <- fixed(240); label("Brain ECF volume V_ECF (mL)") # Table IV VECF 240 FIX
-    v_brain_csf_lv <- fixed(22.5); label("Lateral-ventricle CSF volume V_LV (mL)") # Table IV VLV 22.5 FIX
-    v_brain_csf_tfv <- fixed(22.5); label("Third + fourth ventricle CSF volume V_TFV (mL)") # Table IV VTFV 22.5 FIX
-    v_brain_csf_cm <- fixed(7.5); label("Cisterna-magna CSF volume V_CM (mL)") # Table IV VCM 7.5 FIX
-    v_brain_csf_sas <- fixed(90); label("Subarachnoid-space CSF volume V_SAS (mL)") # Table IV VSAS 90 FIX
+    v_lateral_ventricle <- fixed(22.5); label("Lateral-ventricle CSF volume V_LV (mL)") # Table IV VLV 22.5 FIX
+    v_third_fourth_ventricle <- fixed(22.5); label("Third + fourth ventricle CSF volume V_TFV (mL)") # Table IV VTFV 22.5 FIX
+    v_cisterna_magna <- fixed(7.5); label("Cisterna-magna CSF volume V_CM (mL)") # Table IV VCM 7.5 FIX
+    v_subarachnoid_space <- fixed(90); label("Subarachnoid-space CSF volume V_SAS (mL)") # Table IV VSAS 90 FIX
 
     # ---- Between-subject variability (Table IV; exponential, Eq. 6) ----
     # Table IV gives omega as standard deviations; variance = SD^2.
@@ -120,25 +120,25 @@ Yamamoto_2017b_acetaminophen_human <- function() {
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
-    clin <- exp(lclin)
+    cl_plasma_brain_ecf <- exp(lcl_plasma_brain_ecf)
     q_diff <- exp(lq_diff)
     # EVD flow out of the lateral ventricle, mL/min
     q_evd <- CSF_DRAIN_VOL_24H / 24 / 60
 
     C_PL <- central / vc
     C_ECF <- brain_ecf / v_brain_ecf
-    C_LV <- brain_csf_lv / v_brain_csf_lv
-    C_TFV <- brain_csf_tfv / v_brain_csf_tfv
-    C_CM <- brain_csf_cm / v_brain_csf_cm
-    C_SAS <- brain_csf_sas / v_brain_csf_sas
+    C_LV <- brain_csf_lv / v_lateral_ventricle
+    C_TFV <- brain_csf_tfv / v_third_fourth_ventricle
+    C_CM <- brain_csf_cm / v_cisterna_magna
+    C_SAS <- brain_csf_sas / v_subarachnoid_space
 
     d/dt(central) <- -cl * C_PL - q * C_PL + q / vp * peripheral1 -
-      clin * C_PL + q_diff * C_SAS
+      cl_plasma_brain_ecf * C_PL + q_diff * C_SAS
     d/dt(peripheral1) <- q * C_PL - q / vp * peripheral1
 
     # Brain ECF and CSF compartments in series (Fig. 2), with drainage of
     # lateral-ventricle CSF into the EVD collection (Fig. 2 grey box)
-    d/dt(brain_ecf) <- clin * C_PL - q_diff * C_ECF
+    d/dt(brain_ecf) <- cl_plasma_brain_ecf * C_PL - q_diff * C_ECF
     d/dt(brain_csf_lv) <- q_diff * C_ECF - q_diff * C_LV - q_evd * C_LV
     d/dt(brain_csf_tfv) <- q_diff * C_LV - q_diff * C_TFV
     d/dt(brain_csf_cm) <- q_diff * C_TFV - q_diff * C_CM

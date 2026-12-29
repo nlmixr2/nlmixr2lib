@@ -1,0 +1,76 @@
+names:
+- lkkill
+- kkill
+type: paper-named-param
+role: 'Log-transformed maximal first-order rate constant (1/time) at which a drug
+  kills a proliferating tumour, tumour-activity, target-cell, microbial or fungal
+  state, scaled by a dimensionless drug-effect function: `d/dt(tumor) <- p * tumor
+  - kkill * E(drug) * tumor` with `E` in [0, 1] (Emax, linear or K-PD). Inside `model()`
+  the bare name is `kkill`, and the log-transformed `lkkill` form is used in `ini()`
+  (`kkill <- exp(lkkill)`) because the rate is strictly positive; drug-suffixed forms
+  `lkkill_<drug>` name the kill rate of each agent in a combination. The units follow
+  the kill law and the `label()` must state them: 1 / time when `kkill` multiplies
+  a dimensionless drug effect, a first-order decay or a resistance term (`kkill *
+  exp(-res * t)`, `Tan_2025_pazopanib_tumor_mrcc.R`); 1 / (concentration * time) when
+  it multiplies a concentration or exposure directly (`Clements_2026_belantamab.R`,
+  `Li_2026_PF06804103.R`, `Ojara_2023_paclitaxel_tgi.R`); 1 / (cells * time) for an
+  effector-cell second-order law (`McLaughlin_2026_axicabtagene_brexucabtagene.R`);
+  1 / (activity * time) for a radiopharmaceutical (`Barbolosi_2017_radioiodine.R`).'
+source_aliases:
+- alias: kkill_max
+  note: '`kkill_max` -- Irurzun-Arana 2020 Eq. 15 and Table 3.'
+  from: bullet
+- alias: KD
+  note: '`KD` -- Tan 2025 Table 4 (''Decay rate KD (day-1)'').'
+  from: bullet
+- alias: KKILL
+  note: '`KKILL`, `kkill`, `k_kill`, `KDEATH` -- TGI and M-protein notation.'
+  from: bullet
+- alias: Kk
+  note: '`Kk` -- Darlow 2025 Table 1 (maximal fungal kill rate, 1/h), multiplying
+    the Greco combined-effect fraction.'
+  from: bullet
+example_models:
+- IrurzunArana_2020_interferon_alfa_2b_ldh_os.R
+- IrurzunArana_2020_interferon_alfa_2b_mia.R
+- IrurzunArana_2020_interferon_alfa_2b_s100b.R
+- Tan_2025_pazopanib_tumor_mrcc.R
+- Tan_2025_pazopanib_tumor_sts.R
+- Tsai_2022_cart_pleural_tumor_mouse.R
+- Chigutsa_2026_abemaciclib.R
+- Chudasama_2026_enfortumab.R
+- Clements_2026_belantamab.R
+- Li_2026_PF06804103.R
+- Glazar_2025_glioma_tgi.R
+- Courlet_2023_melanoma_ici_tgi.R
+- Bilous_2019_nsclc_bm_dormancy_patient1.R
+- McLaughlin_2026_axicabtagene_brexucabtagene.R
+- Wang_2026_oseltamivir.R
+- Barbolosi_2017_radioiodine.R
+- Darlow_2025_posaconazole_olorofim_nih4215_mouse.R
+- Darlow_2025_posaconazole_olorofim_11628_mouse.R
+notes: 'Distinct from `lemax`, a maximal increment of a generic drug effect, and from
+  the tumour-growth rate `lp` / `lkgrow`. `Ojara_2023_paclitaxel_tgi.R` uses the same
+  name for a second-order constant multiplied by an exposure (units 1/(umol*h/L)/h);
+  in that use the exposure units must be in the `label()`. Members take a suffix naming
+  what distinguishes them: the drug (`lkkill_docetaxel`, `lkkill_capecitabine` in
+  `Bruno_2012_capecitabine_docetaxel_tgi.R`; `lkkill_cetuximab`, `lkkill_soc` in `Seurat_2020_cetuximab_drugM_tgi.R`),
+  the lesion site (`lkkill_lung`, `lkkill_liver`, `lkkill_lymph_node` in `Krishnan_2021_docetaxel.R`),
+  the carrier (`lkkill_msc` in `Cheng_2021_paclitaxel_nanoMSC_tgi_mouse.R`), the maximum
+  of a saturable kill function (`lkkill_max` in the `Salem_2023_*`, `Singh_2020_*`
+  / `Singh_2021_*` CAR-T models, `Park_2025_cd19_cart_sle_qsp.R`, `Li_2025_modakafuspAlfa_mprotein.R`,
+  `Scheuher_2023_ADC_human_qsp.R`, `Scheuher_2023_ADC_mouse_qsp.R` and `Thai_2023_isatuximab.R`),
+  its concentration slope (`lkkill_slope`, `Chigutsa_2026_abemaciclib.R`) or an in
+  vitro to in vivo scaling factor (`lkkill_scale`, `Braniff_2025_lorlatinib_qsp.R`).
+  The saturable maximum is `lkkill_max`, never `lkkillmax`. A treatment-unrelated
+  death rate is `kdeath` even when the source calls it killing (`lkdeath_lung` in
+  `Franck_2021_amoxicillin_mpla_mouse.R`). Distinct from `kdeath` (constitutive, drug-independent
+  loss) and from `kgrow` / `p` (growth-rate constants), from `kill_floor` (the residual
+  multiple of `kkill` left once resistance has developed) and from Cardilin 2018''s
+  drug-modulated `kk`. `kkill` is the spelled-out canonical for the drug-modulated
+  maximal kill rate across tumour, cell and microbial / fungal states; the name was
+  already in live use (Chudasama 2026) before its register entry was written on 2026-12-24,
+  and the entry widens it to microbial / fungal kill.'
+gloss: canonical log-transformed maximal drug-induced kill rate of a tumour or cell
+  state
+section: Paper-named mechanistic parameters

@@ -1,0 +1,27 @@
+names:
+- PRU
+role: Platelet reactivity expressed in P2Y12 reaction units (PRU), the device-standardised
+  readout of the Accumetrics / Werfen VerifyNow P2Y12 assay, carried as a turnover
+  pool whose fractional loss rate is stimulated by an active antiplatelet metabolite.
+  Reported normal baseline range 180-376 PRU; the therapeutic window targeted for
+  P2Y12 inhibition is 70-150 PRU. Used both as the ODE state and as the observation
+  output name.
+source_aliases:
+- alias: PRU
+  note: '`PRU` -- universal in the antiplatelet PK-PD literature.'
+  from: bullet
+example_models: Jung_2024_clopidogrel.R
+notes: '`pru` is the canonical LOWERCASE sibling for the ODE state itself, and `PRU`
+  is the observation-output name -- the same split already registered for `ANC` /
+  `anc`, and required because `checkModelConventions()` enforces lowercase ODE-state
+  names while the biomarker observables are uppercase. A model therefore writes `d/dt(pru)
+  <-...; pru(0) <- kin / kout; PRU <- pru; PRU ~ add(addSd_PRU)`. Uppercase for the
+  observable per the rule stated in the `OSTCALC` entry ("Uppercase to match the sibling
+  biomarker observables") and to match the surrounding clinical-acronym biomarker
+  family (`INR`, `PT`, `aPTT`, `TT`, `PLT`, `P1NP`, `WBC`). Deliberately distinct
+  from the two existing platelet entries, which are different quantities: `PLT` is
+  platelet COUNT (cells/volume) and `integrin` is platelet alpha2-integrin EXPRESSION;
+  `PRU` is platelet REACTIVITY (an assay-defined aggregation-response unit) and is
+  not convertible to either.'
+gloss: canonical P2Y12 reaction unit platelet-reactivity state
+section: Standard clinical PD-output biomarkers

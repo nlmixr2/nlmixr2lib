@@ -1,0 +1,23 @@
+names:
+- cog_comp
+role: 'Cognitive composite score PD output: the equally weighted mean of several neuropsychological
+  test scores, each normalised to a z-score against a healthy reference group, so
+  the composite has mean 0 and SD about 1 in the healthy state and falls as cognition
+  declines (unitless). Used as the modelled endpoint in cognitive disease-progression
+  models. A model that uses it states which tests make up the composite and which
+  reference group normalises them, because composites from different cohorts are not
+  interchangeable.'
+source_aliases:
+- alias: Y_ij
+  note: '`Y_ij`, ''cognitive composite'' -- Wang 2018 Section 2.3 and 2.4 (DIAN composite
+    of the DIAN Word List delayed recall, Wechsler Logical Memory IIA delayed recall,
+    WAIS-R Digit-Symbol Substitution and MMSE, normalised against mutation carriers
+    at EYO <= -15).'
+  from: header
+example_models: Wang_2018_alzheimer_progression.R
+notes: 'Ratified by the maintainers 2026-12-24. General scope, deliberately not DIAN-specific:
+  Wang 2018 notes the same model applies to any composite or single cognitive measure.
+  Distinct from the single-instrument outputs `ADAS_cog`, `ADAS_NORM` and `cdr_mix`,
+  which are on their instrument''s own point scale.'
+gloss: canonical cognitive composite z-score output
+section: Paper-specific PD-endpoint output states

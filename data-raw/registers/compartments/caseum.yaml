@@ -1,0 +1,47 @@
+names:
+- caseum
+- caseum_outer
+- caseum_inner
+role: 'Drug concentration inside the **necrotic caseous core** of a tuberculosis granuloma
+  -- the acellular, lipid-rich, avascular centre in which drug moves by slow diffusion
+  rather than by perfusion, and which harbours the non-replicating bacterial population
+  that determines treatment duration. Numbered members `caseum1`, `caseum2`,... form
+  a **catenary chain** (compartments in series) of concentric rings of the core, numbered
+  **outward-to-inward**: `caseum1` is the ring adjacent to the outer caseum edge and
+  the highest-numbered member is the innermost ring. Each state holds a **concentration**,
+  not an amount. The chain is the natural discretisation of laser-capture ring-dissection
+  data (Dartois / Walter), where a single granuloma is cut into fixed-width annuli
+  and each annulus is assayed separately; a ring index is therefore a measured spatial
+  bin, not an anatomical structure, and the ring width belongs in the model''s Errata
+  / description prose rather than in the name. Distinct from `lesion`, which is the
+  *cellular* rim of the granuloma (macrophage-rich, perfused, equilibrating with blood
+  through a penetration ratio) -- a site-of-action TB model may legitimately carry
+  both, with `lesion` feeding the outer caseum and the outer caseum feeding `caseum1`.
+  Also distinct from `<tissue>_slab<n>`, which discretises a *homogeneous* tissue
+  for a method-of-lines PDE solve: the caseum chain is a small, physiologically-labelled
+  binning of dissection data, not a numerical mesh whose member count is a solver-accuracy
+  choice.'
+source_aliases:
+- alias: cas1
+  note: '`cas1`.. `cas6` -- caseum ring states in `Karakitsios_2025_bedaquiline_mouse_pbpk.R`
+    / `Karakitsios_2025_bedaquiline_human_pbpk.R` (Karakitsios 2025 Supporting Information,
+    "PBPK models for the infected lung").'
+  from: bullet
+example_models:
+- Karakitsios_2025_bedaquiline_mouse_pbpk.R
+- Karakitsios_2025_bedaquiline_human_pbpk.R
+- Sarathy_2019_moxifloxacin_rabbit.R
+- Sarathy_2019_gatifloxacin_rabbit.R
+- Sarathy_2019_levofloxacin_rabbit.R
+- Strydom_2024_tbi223_combination.R
+- Strydom_2024_linezolid_combination.R
+notes: '`caseum<n>` is a blessed chain prefix in `compartmentRegex`; the bare `caseum`
+  is reserved for a model that lumps the whole necrotic core into one state. The **outer**
+  caseum needs no name of its own when it is in instantaneous equilibrium with `caseum1`:
+  it is then a derived observable (`caseum1 / kp_caseum`), not a state. Do not use
+  `caseum<n>` for a cellular / foamy-macrophage rim -- that is `lesion`. TB site-of-action
+  modelling is an active area in this library (`lesion`, `lung`, `pleura`, `lnode`,
+  the MTP bacterial states), so prefer extending this chain to registering a second
+  necrotic-core family.'
+gloss: canonical necrotic caseous-core compartment
+section: Paper-specific PD-endpoint output states

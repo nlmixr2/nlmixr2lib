@@ -1,0 +1,24 @@
+names:
+- igg
+role: 'Endogenous immunoglobulin G, carried as a co-modelled species alongside a dosed
+  therapeutic antibody. Endogenous IgG *competes with the dosed antibody for the same
+  FcRn binding site*, so a mechanistic antibody PBPK model cannot get the drug''s
+  non-linear FcRn-salvage clearance right without integrating the endogenous pool
+  through the same compartment set. The suffix marks those states: `plasma_igg`, `lnode_igg`,
+  `urine_igg`, `vp_<organ>_igg`, `is_<organ>_igg`, `eu_<organ>_igg`, `eb_<organ>_igg`,
+  and the IgG-site free-FcRn pool `fr_<organ>_igg`; also valid on IgG-specific parameters
+  (`lfcrn_igg`, `lcss_igg`).'
+source_aliases:
+- alias: ENIGG
+  note: '`ENIGG` -- Proctor 2026 Appendix S3 species prefix for endogenous IgG (`ENIGG_LU_V`,...).
+    The paper''s `EXIGG` (exogenous IgG) prefix maps to the UNSUFFIXED canonical states,
+    per the parent-drug-is-unsuffixed rule.'
+  from: bullet
+example_models:
+- Proctor_2026_durvalumab_pbpk.R
+- Gao_2023_immunoglobulin_rat.R
+notes: 'Distinct from `total_igg` (a serum-IgG PD *output*) and from `ige` / `tab`
+  / `nab`: `tab` is total *therapeutic* antibody in an ADC model, whereas `igg` here
+  is the patient''s own antibody pool.'
+gloss: canonical endogenous IgG species suffix
+section: Metabolite / sibling-drug / payload suffixes

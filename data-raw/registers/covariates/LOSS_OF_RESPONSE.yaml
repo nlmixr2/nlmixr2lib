@@ -1,0 +1,28 @@
+names:
+- LOSS_OF_RESPONSE
+type: binary
+scope: general
+units: (binary)
+description: 1 = the patient has had a primary non-response or a secondary loss of
+  response to the biologic therapy that the model describes (the drug currently being
+  given), recorded over the treatment course up to the model's landmark assessment;
+  0 = no loss of response. Time-fixed per subject at the landmark.
+reference_category: 0 (no loss of response).
+source_aliases:
+- alias: LOR
+  note: '`LOR` -- Homsek Ilic 2026 Tables 4 and 6 (''1 and 2 LOR'' versus ''No LOR'';
+    primary and secondary loss of response pooled).'
+  from: bullet
+example_models: HomsekIlic_2026_infliximab_mh_lor.R
+notes: 'Response to the CURRENT therapy, not a history stratum: distinct from `BIOLOGIC_IR`,
+  which flags inadequate response, loss of response or intolerance to a PRIOR biologic
+  and is usually a randomisation stratification factor, and from `PRIOR_BIO` / `PRIOR_TNF`
+  (prior exposure regardless of response). Because loss of response is itself an outcome
+  of the same treatment course, a model that uses it as a predictor of a later endpoint
+  is describing an association, not a baseline risk factor; a simulation should draw
+  it jointly with the drug''s exposure rather than independently. When a paper separates
+  primary non-response from secondary loss of response, record the split in per-model
+  notes and register a separate column for the second level rather than reusing this
+  one silently.'
+gloss: canonical for loss of response to the current biologic therapy
+section: Concomitant / prior medication

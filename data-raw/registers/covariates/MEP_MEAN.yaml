@@ -1,0 +1,27 @@
+names:
+- MEP_MEAN
+type: continuous
+scope: specific
+units: uV
+description: Mean peak-to-peak intraoperative motor-evoked potential (MEP) amplitude
+  driving the bi-exponential CV and SD regression
+source_aliases:
+- alias: mu
+  note: '`mu` -- source spelling in `Chae_2024_rocuronium_mepcv.R`; no value transformation.'
+  from: bullet
+- alias: mu
+  note: '`mu` (`mu_Del`, `mu_APB`, `mu_TA`, `mu_AH`) -- Chae 2024 Section 3.4, Table
+    3, Figure 3A and Supplement Eqs. S7-S9.'
+  from: bullet
+example_models: Chae_2024_rocuronium_mepcv.R
+notes: 'Reference: continuous; the reference is read from the model equations Positive
+  mean MEP amplitude (mu, uV), supplied as a continuous input covariate (e.g., from
+  observed replicate MEP recordings or from Chae_2024_rocuronium.R predictions). Note
+  that Table 3''s sub-heading prints ''(mV)'' by typographical error; Section 3.4,
+  Figure 3A, Table 2, and Table S2 confirm all MEP amplitudes are in microvolts (uV).
+  Ratified by the maintainers 2026-12-19. Distinct from the model-predicted MEP amplitude
+  outputs `mep_<muscle>` in `compartment-names.md`, which are outputs of the rocuronium
+  PKPD model rather than input covariates.'
+gloss: canonical for mean peak-to-peak intraoperative motor-evoked potential amplitude
+  driving the bi-exponential
+section: Occasion / period (IOV)

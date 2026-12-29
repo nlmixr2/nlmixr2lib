@@ -1,0 +1,7 @@
+names:
+- cilat
+role: Cilazaprilat, the pharmacologically active diacid metabolite of the ester prodrug
+  cilazapril, formed by hepatic CES1 hydrolysis and eliminated renally.
+example_models: Luo_2024_cilazapril_pbpk.R
+gloss: canonical cilazaprilat metabolite suffix
+section: Miscellaneous metabolite suffixes

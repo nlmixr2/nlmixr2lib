@@ -1,0 +1,40 @@
+names:
+- egut
+type: paper-named-param
+role: 'Gut-wall (enterocyte) extraction ratio, the fraction of an absorbed oral dose
+  lost to intestinal metabolism on first pass. Unitless, bounded in [0, 1]; gut availability
+  is `F_GUT = 1 - egut`. The exact anatomical sibling of `eh`: together with the fraction
+  absorbed they factor oral bioavailability as `F = f_a * (1 - egut) * (1 - eh)`.
+  Use whenever a paper resolves first-pass loss into its gut and hepatic components
+  rather than reporting a single lumped `F`, which is the norm for CYP3A4 substrates
+  because the gut wall carries a large share of CYP3A4 activity.'
+source_aliases:
+- alias: FG
+  note: '`FG` / `F_gut` -- the usual paper symbols for the *availability* `1 - egut`
+    rather than the extraction ratio itself; convert before use. `EG` -- the extraction
+    ratio directly.'
+  from: header
+- alias: F_gut
+  note: '`FG` / `F_gut` -- the usual paper symbols for the *availability* `1 - egut`
+    rather than the extraction ratio itself; convert before use. `EG` -- the extraction
+    ratio directly.'
+  from: header
+- alias: EG
+  note: '`FG` / `F_gut` -- the usual paper symbols for the *availability* `1 - egut`
+    rather than the extraction ratio itself; convert before use. `EG` -- the extraction
+    ratio directly.'
+  from: header
+example_models:
+- Jaiswal_2025_dordaviprone.R
+- vandenBerg_2021_uprifosbuvir_pbpk.R
+notes: Registering this is largely a backfill -- the name was already shipping bare
+  in `vandenBerg_2021_uprifosbuvir_pbpk.R` before it had a register entry. Keep `egut`
+  for the extraction *ratio* and never for the availability, so that the `1 - e` convention
+  reads the same way for gut and liver; a paper that prints only `FG` should be transcribed
+  as `egut = 1 - FG` with the arithmetic shown in the source-trace comment. A DDI
+  model scales the underlying intrinsic clearance and re-derives the ratio through
+  the well-stirred relation (multiplying intrinsic clearance by A takes E to `E*A
+  / (1 - E + E*A)`), rather than scaling the ratio directly, which would let availability
+  leave [0, 1].
+gloss: canonical gut-wall extraction ratio
+section: Paper-named mechanistic parameters

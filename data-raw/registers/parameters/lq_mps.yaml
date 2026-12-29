@@ -1,0 +1,20 @@
+names:
+- lq_mps
+type: log-transformed-pk
+role: Blood flow (volume / time) perfusing the canonical `mps` compartment, driving
+  the perfusion-limited influx `q_mps * Cp` and the unbound back-flux `fu_mps * q_mps
+  * Cmps`. A member of the `lq_<destination>` family (`lq_lung`, `lq_kidney`, `lq_other`),
+  taken under the standing authorisation that perfused organs take the same `lq_<organ>`
+  shape. The bare form `q_mps` is used inside `model()`. Pairs with `lv_mps`.
+source_aliases:
+- alias: Qmps
+  note: '`Qmps` -- Parrot 2025 Table 3 ("Blood flow rate in MPS"); estimated per nanoparticle.'
+  from: header
+example_models:
+- Parrot_2025_silica_meso_mouse.R
+- Parrot_2025_silica_cdots_human.R
+notes: Registered 2026-12-24 with the Parrot 2025 silica-nanoparticle extraction (PMC12825016;
+  maintainers' ruling in answer to the naming sidecar). Estimated, unlike the fixed
+  physiological `lq_lung` / `lq_kidney` of the same model.
+gloss: canonical log-transformed plasma-to-MPS blood flow
+section: Paper-named mechanistic parameters

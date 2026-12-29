@@ -1,0 +1,18 @@
+names:
+- COUGH_NONPRODUCTIVE
+type: binary
+scope: specific
+units: (binary)
+description: Non-productive cough before treatment (1 = non-productive cough, 0 =
+  productive or no cough)
+reference_category: 0 (productive cough, the most common level) both 0 is productive
+  cough, the most common level in pulmonary tuberculosis (89% in TB Trials Consortium
+  Studies 29 and 29X).
+example_models:
+- Gewitz_2021_rifampicin_ttp.R
+- Gewitz_2021_rifapentine_ttp.R
+notes: 'Table 2 ''Time shift: productive cough, Nonproductive cough'' multiplies the
+  time to half-maximum by 0.784. Mutually exclusive with COUGH_NONE; both 0 is productive
+  cough.'
+gloss: canonical for non-productive cough before tuberculosis treatment
+section: Infectious disease

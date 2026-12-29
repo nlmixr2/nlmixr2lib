@@ -1,0 +1,21 @@
+names:
+- popmax
+type: paper-named-param
+role: Carrying-capacity (maximum attainable) level of a logistically growing state
+  -- the plateau `K` in `d/dt(state) = state * (kgrow * (1 - state / popmax) - <kill>)`
+  -- expressed in the units of the state itself. Inside `model()` the bare name is
+  `popmax`; the log-transformed `lpopmax` form is used in `ini()` because the level
+  is strictly positive.
+source_aliases:
+- alias: POPmax
+  note: '`POPmax` -- Darlow 2025 Table 1 and Eq 6a (maximum serum-galactomannan index).'
+  from: bullet
+example_models:
+- Darlow_2025_posaconazole_olorofim_nih4215_mouse.R
+- Darlow_2025_posaconazole_olorofim_11628_mouse.R
+notes: Registered 2026-12-24. The logistic carrying capacity of a self-limiting growth
+  state -- not a receptor / protein binding capacity (`lbmax`) and not a maximal drug
+  effect (`emax` / `rmax`). Pairs with `kgrow` (the growth-rate constant) and `kkill`
+  (the kill-rate constant).
+gloss: canonical logistic carrying-capacity level of a growth state
+section: Paper-named mechanistic parameters

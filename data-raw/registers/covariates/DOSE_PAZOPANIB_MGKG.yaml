@@ -1,0 +1,27 @@
+names:
+- DOSE_PAZOPANIB_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: The pazopanib dose per oral administration of the animal's treatment
+  group, normalised to body weight and expressed in mg/kg; 0 for vehicle-treated animals.
+  Per-subject (per-group) covariate; a twice-daily regimen is carried as the per-administration
+  dose (80 mg/kg BID is 80).
+source_aliases:
+- alias: group
+  note: '`group` -- Djabarouti 2026 Monolix categorical covariate (levels control
+    1, control 2, pazopanib 40 mg/kg BID, pazopanib 80 mg/kg BID); the two vehicle
+    levels are separated by `STUDY_DJABAROUTI2026EXP2`.'
+  from: bullet
+example_models: Djabarouti_2026_pazopanib_ib114_mouse.R
+notes: 'Reference: 0 mg/kg (vehicle) -- selects a categorical treatment-group effect
+  on the log Gompertz growth rate, `log(alpha) = log(alpha_pop) - 0.14 * [DOSE ==
+  40] - 0.029 * [DOSE == 80] + eta` (Djabarouti 2026 Table S5). Any other value takes
+  no group shift. Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family
+  (cf. `DOSE_DYP688_MGKG`). Distinct from `DOSE_PAZOPANIB_MG`, the clinical milligram
+  amount that drives a dose-dependent bioavailability; the mouse dose here is a treatment-group
+  label for a per-level fit, not an exposure-response, and the model carries no dosing
+  records.'
+gloss: canonical for the pazopanib dose per administration of the treatment group,
+  in mg/kg
+section: Drug exposure metrics

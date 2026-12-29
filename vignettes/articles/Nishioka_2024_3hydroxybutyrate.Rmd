@@ -1,0 +1,541 @@
+---
+title: "3-Hydroxybutyrate (Nishioka 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{3-Hydroxybutyrate (Nishioka 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Nishioka_2024_3hydroxybutyrate"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Nishioka_2024_3hydroxybutyrate"))$description`
+* Article: [Front Nutr 11:1470331 (2024)](https://doi.org/10.3389/fnut.2024.1470331)
+* Full text (PMC): <https://pmc.ncbi.nlm.nih.gov/articles/PMC11758625/>
+* Supplementary material: <https://www.frontiersin.org/articles/10.3389/fnut.2024.1470331/full#supplementary-material>
+
+# Population
+
+The pharmacokinetic model was developed from an open-label, sequential two-dose
+study conducted at the Suntory World Research Center (Kyoto, Japan) in 10
+healthy Japanese men aged 40-60 years (Table 5: mean age 49.1 +/- 5.8 years
+[Results text states 49.1 +/- 6.1 years], height 171.7 +/- 6.6 cm, weight
+67.8 +/- 8.0 kg, BMI 22.9 +/- 1.9 kg/m^2). Subjects arrived fasted overnight
+(since 22:00) and ingested a 280 mL PET-bottled beverage containing 2 g of
+3-hydroxybutyrate (3-HB) at VISIT1 and 4 g of 3-HB at VISIT2, separated by a
+2-week washout period, each consumed within 3 min. Serum 3-HB concentrations
+were measured at 0, 5, 15, 30, 45, 60, and 120 min post-dose using the 3HB-L
+Reagent KAINOS assay.
+
+Nishioka et al. fitted the one-compartment model simultaneously to the mean
+serum 3-HB concentration profiles after 2 g and 4 g using nonlinear least
+squares in Napp v2.3.1, and used the model to predict the minimum single oral
+dose achieving a target serum Cmax of 0.28 mM (3.5 g). That 3.5 g dose was
+subsequently evaluated in a separate randomized, double-blind,
+placebo-controlled crossover efficacy study in 40 healthy Japanese men and
+women (16 men, 24 women, aged 40-65 years, mean 52.1 +/- 6.4 years; Table 6).
+
+The study population metadata are accessible programmatically via
+`readModelDb("Nishioka_2024_3hydroxybutyrate")()$population`.
+
+# Source trace
+
+Every parameter in `inst/modeldb/specificDrugs/Nishioka_2024_3hydroxybutyrate.R`
+carries an inline provenance comment pointing to Supplementary Table S1 (column
+1, "Saturable and non-saturable pathways", mislabelled "Figure 3A" in Table S1;
+refers to Figure 1A). The table below collects the parameters and structural
+equations in one place.
+
+| Equation / parameter | Paper symbol | Value (estimate +/- SD) | Units | Source location |
+|---|---|---|---|---|
+| `lkt_abs` | Km' | `log(0.000999)` (0.000999 +/- 0.000994) | mmol | Supplementary Table S1, col 1 |
+| `ltmax_abs` | Vmax | `log(0.562)` (0.562 +/- 0.151) | mmol/min | Supplementary Table S1, col 1 |
+| `lvc` | Vd | `log(85.7)` (85.7 +/- 23.0) | L | Supplementary Table S1, col 1 |
+| `lcl` | CL | `log(1.82)` (1.82 +/- 0.42) | L/min | Supplementary Table S1, col 1 |
+| `lka` | ka | `log(0.00855)` (0.00855 +/- 0.00633) | 1/min | Supplementary Table S1, col 1 |
+| `lc0` | C0 | `log(0.0628)` (0.0628 +/- 0.0130) | mmol/L (mM) | Supplementary Table S1, col 1 |
+| `addSd` | n/a | `fixed(0)` | mmol/L | Not reported (mean-profile NLS fit; Final SS = 0.00561, AIC = -60.6) |
+| `depot(0) = Dose` | X(0) | Dose in mmol (`g * 1000 / 104.105`) | mmol | Eq. (1), Materials and methods |
+| `central(0) <- c0 * vc` | C(0) = C0 | 5.382 mmol (`0.0628 * 85.7`) | mmol | Eq. (2), Materials and methods |
+| `d/dt(depot)` | dX/dt | `-tmax_abs * depot_pos / (kt_abs + depot_pos) - ka * depot_pos` | mmol/min | Eq. (3), Figure 1A |
+| `d/dt(central)` | Vd * dC/dt | `cl * c0 + tmax_abs * depot_pos / (kt_abs + depot_pos) + ka * depot_pos - (cl / vc) * central` | mmol/min | Eq. (4), Figure 1A |
+| `Cc <- central / vc` | C | `central / vc` | mmol/L (mM) | Eq. (4), Figure 1A |
+
+## Dimensional analysis
+
+All ODE states are amounts in `mmol`, time is in `min`, volumes are in `L`, and
+serum concentrations are in `mmol/L` (= `mM`):
+
+| Term | Expression | Dimensions | Simplified |
+|---|---|---|---|
+| Saturable GI absorption flux | `tmax_abs * depot / (kt_abs + depot)` | `(mmol/min) * mmol / (mmol + mmol)` | `mmol/min` |
+| Non-saturable GI absorption flux | `ka * depot` | `(1/min) * mmol` | `mmol/min` |
+| Endogenous biosynthesis rate | `cl * c0` | `(L/min) * (mmol/L)` | `mmol/min` |
+| Systemic elimination flux | `(cl / vc) * central` | `((L/min) / L) * mmol` | `mmol/min` |
+| Serum 3-HB concentration | `central / vc` | `mmol / L` | `mmol/L` (`mM`) |
+
+# Virtual cohort
+
+Because Nishioka et al. estimated the structural model by nonlinear least
+squares against the mean serum 3-HB profiles without covariates or
+between-subject variability, the virtual cohort consists of one deterministic
+typical subject per dosing arm (well below 200 subjects per arm): the two
+observed PK doses (2 g and 4 g), the two prospective simulation doses from
+Figure 1D-E (3 g and 3.5 g), and an undosed baseline arm (0 g) to verify
+endogenous steady-state hold.
+
+Oral gram doses are converted to millimoles using the molecular weight of
+free-acid 3-hydroxybutyric acid (C4H8O3, MW = 104.105 g/mol), matching the
+aqueous 3-HB solution with trace sodium (0.001-0.003 g) described in Table 2.
+
+```{r cohort}
+mw_3hb <- 104.105 # g/mol for free-acid 3-hydroxybutyric acid (C4H8O3)
+
+dose_arms <- tibble::tibble(
+  id = 1:5,
+  dose_g = c(2, 3, 3.5, 4, 0),
+  treatment = factor(
+    c("2 g", "3 g", "3.5 g", "4 g", "0 g (baseline)"),
+    levels = c("2 g", "3 g", "3.5 g", "4 g", "0 g (baseline)")
+  ),
+  amt_mmol = dose_g * 1000 / mw_3hb
+)
+
+make_events <- function(arms, obs_times) {
+  doses <- arms |>
+    dplyr::filter(amt_mmol > 0) |>
+    dplyr::transmute(
+      id = id,
+      time = 0,
+      amt = amt_mmol,
+      evid = 1L,
+      cmt = "depot",
+      treatment = treatment,
+      dose_g = dose_g
+    )
+
+  obs <- arms |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::transmute(
+      id = id,
+      time = time,
+      amt = 0,
+      evid = 0L,
+      cmt = "central",
+      treatment = treatment,
+      dose_g = dose_g
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 0-120 min grid (Figure 1 sampling window) and 0-720 min grid (mass balance)
+events_120 <- make_events(dose_arms, seq(0, 120, by = 0.5))
+events_720 <- make_events(dose_arms, seq(0, 720, by = 0.5))
+
+stopifnot(!anyDuplicated(unique(events_120[, c("id", "time", "evid")])))
+stopifnot(!anyDuplicated(unique(events_720[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Nishioka_2024_3hydroxybutyrate")
+
+# Because the model is deterministic (no omega/IIV), solve each dose arm as a
+# single-subject trajectory and restore its disjoint arm id (avoids rxode2
+# warning on multi-subject simulation without omega).
+solve_by_arm <- function(model, events_df) {
+  arms_list <- split(events_df, events_df$id)
+  dplyr::bind_rows(lapply(arms_list, function(ev_i) {
+    out <- rxode2::rxSolve(
+      model,
+      events = ev_i,
+      keep = c("treatment", "dose_g"),
+      rtol = 1e-8,
+      atol = 1e-10
+    ) |>
+      as.data.frame()
+    if (is.null(out$id)) {
+      out$id <- ev_i$id[[1]]
+    }
+    out
+  }))
+}
+
+sim_120 <- solve_by_arm(mod, events_120)
+sim_720 <- solve_by_arm(mod, events_720)
+
+# 1. Non-negativity check (relative floor per numeric ODE path)
+stopifnot(all(sim_720$Cc >= -1e-6 * max(sim_720$Cc, na.rm = TRUE)))
+
+# 2. Endogenous steady-state hold (0 g arm stays at C0 = 0.0628 mmol/L)
+ss_arm <- sim_720 |> dplyr::filter(dose_g == 0)
+stopifnot(nrow(ss_arm) > 0)
+max_ss_err <- max(abs(ss_arm$Cc - 0.0628))
+stopifnot(max_ss_err < 1e-8)
+
+# 3. Mass-balance / incremental AUC check over 0-720 min:
+#    For linear systemic clearance CL = 1.82 L/min and complete GI absorption,
+#    integral_0^inf (C(t) - C0) dt = Dose / CL.
+mass_balance <- sim_720 |>
+  dplyr::filter(dose_g > 0) |>
+  dplyr::arrange(treatment, time) |>
+  dplyr::group_by(treatment, dose_g) |>
+  dplyr::summarise(
+    dose_mmol = unique(dose_g) * 1000 / mw_3hb,
+    inc_auc_0_720 = sum(0.5 * (diff(time)) * ((Cc[-1] - 0.0628) + (Cc[-dplyr::n()] - 0.0628))),
+    theoretical_dose_over_cl = dose_mmol / 1.82,
+    ratio = inc_auc_0_720 / theoretical_dose_over_cl,
+    cmax_mM = max(Cc),
+    tmax_min = time[which.max(Cc)],
+    .groups = "drop"
+  )
+
+stopifnot(nrow(mass_balance) == 4L)
+stopifnot(all(abs(mass_balance$ratio - 1) < 1e-3))
+
+mass_balance |>
+  dplyr::rename(
+    "Dose group" = treatment,
+    "Dose (g)" = dose_g,
+    "Dose (mmol)" = dose_mmol,
+    "Incremental AUC0-720 (mmol*min/L)" = inc_auc_0_720,
+    "Dose / CL (mmol*min/L)" = theoretical_dose_over_cl,
+    "Ratio" = ratio,
+    "Cmax (mmol/L)" = cmax_mM,
+    "Tmax (min)" = tmax_min
+  ) |>
+  knitr::kable(
+    digits = c(0, 1, 2, 4, 4, 5, 4, 1),
+    caption = "Deterministic simulation summary and mass-balance verification (0-720 min)."
+  )
+```
+
+With no exogenous dose, serum 3-HB remains at its endogenous steady-state
+concentration of `0.0628 mmol/L` (maximum deviation
+`r formatC(max_ss_err, format = "e", digits = 2)` mmol/L over 720 min). Across
+all four oral doses, the baseline-subtracted AUC matches `Dose / CL` within
+0.01%, confirming complete absorption and exact mass conservation.
+
+# Replicate published figures
+
+Figure 1B-E of Nishioka et al. (2024) displays the fitted curves for 2 g and
+4 g alongside observed study data (panels B and C) and the simulated profiles
+for 3 g and 3.5 g against the 0.28 mM target threshold (panels D and E). In
+the Results text, Nishioka et al. report exact observed baseline and peak mean
++/- SD serum 3-HB concentrations for the 2 g arm (0.062 +/- 0.039 mM at 0 min;
+0.266 +/- 0.079 mM at 30 min) and the 4 g arm (0.057 +/- 0.033 mM at 0 min;
+0.289 +/- 0.077 mM at 45 min); these reported points are overlaid on the 2 g
+and 4 g panels below.
+
+```{r figure-1, fig.width = 7, fig.height = 5}
+# Replicates Figure 1B-E of Nishioka 2024: serum 3-HB concentration profiles
+# after 2 g, 4 g (fitted) and 3 g, 3.5 g (simulated) oral 3-HB.
+panel_labels <- c(
+  "2 g" = "B. Dose: 2 g (Fitted)",
+  "4 g" = "C. Dose: 4 g (Fitted)",
+  "3 g" = "D. Dose: 3 g (Simulation)",
+  "3.5 g" = "E. Dose: 3.5 g (Simulation)"
+)
+
+fig1_sim <- sim_120 |>
+  dplyr::filter(dose_g > 0) |>
+  dplyr::mutate(
+    panel = factor(panel_labels[as.character(treatment)], levels = panel_labels)
+  )
+
+# Observed baseline and Cmax points reported verbatim in Results text
+obs_text <- tibble::tribble(
+  ~treatment, ~time, ~mean_mM, ~sd_mM,
+  "2 g",       0,    0.062,    0.039,
+  "2 g",      30,    0.266,    0.079,
+  "4 g",       0,    0.057,    0.033,
+  "4 g",      45,    0.289,    0.077
+) |>
+  dplyr::mutate(
+    panel = factor(panel_labels[treatment], levels = panel_labels)
+  )
+
+# Verify the key dose-optimization finding of Figure 1D-E:
+# 3.0 g peaks just below 0.28 mM (0.278 mM); 3.5 g exceeds 0.28 mM (0.299 mM).
+cmax_3g <- max(fig1_sim$Cc[fig1_sim$treatment == "3 g"])
+cmax_35g <- max(fig1_sim$Cc[fig1_sim$treatment == "3.5 g"])
+stopifnot(cmax_3g < 0.28, cmax_35g > 0.28)
+
+ggplot(fig1_sim, aes(x = time, y = Cc)) +
+  geom_hline(yintercept = 0.28, linetype = "dashed", colour = "grey30") +
+  geom_line(colour = "#b22222", linewidth = 0.8) +
+  geom_errorbar(
+    data = obs_text,
+    aes(x = time, y = mean_mM, ymin = mean_mM - sd_mM, ymax = mean_mM + sd_mM),
+    width = 2.5,
+    colour = "#8b0000",
+    inherit.aes = FALSE
+  ) +
+  geom_point(
+    data = obs_text,
+    aes(x = time, y = mean_mM),
+    shape = 21,
+    fill = "white",
+    colour = "#8b0000",
+    size = 2.2,
+    inherit.aes = FALSE
+  ) +
+  facet_wrap(~panel, ncol = 2) +
+  scale_x_continuous(breaks = c(0, 30, 60, 90, 120)) +
+  scale_y_continuous(limits = c(0, 0.50), breaks = c(0, 0.28, 0.50)) +
+  labs(
+    x = "Time (min)",
+    y = "3-HB in Serum (mmol/L = mM)",
+    title = "Figure 1B-E - Serum 3-HB profiles after oral 3-HB intake",
+    caption = paste(
+      "Replicates Figure 1B-E of Nishioka 2024. Dashed line: 0.28 mM target threshold.",
+      "Open circles (+/- SD): baseline and peak observed means reported in Results text."
+    )
+  ) +
+  theme_bw()
+```
+
+The sharp peak (cusp) in every profile reflects the very small Michaelis
+constant (`Km' = 0.000999 mmol` versus 19.2-38.4 mmol doses): saturable
+absorption proceeds at nearly zero-order rate (`Vmax = 0.562 mmol/min`) until
+the GI depot abruptly empties around Tmax (30.0, 42.5, 48.0, and 53.5 min for
+2, 3, 3.5, and 4 g, respectively), after which serum 3-HB decays exponentially
+toward `C0 = 0.0628 mM` with an elimination half-life of
+`log(2) * Vd / CL = 32.6 min`. Consistent with Figure 1D-E, 3 g peaks at
+`r sprintf("%.4f", cmax_3g)` mM (just below 0.28 mM) and 3.5 g peaks at
+`r sprintf("%.4f", cmax_35g)` mM (above 0.28 mM).
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` on two complementary
+scales:
+
+1. **Total serum 3-HB over 0-120 min** (`cmax`, `tmax`, `auclast`), matching
+   the clinical sampling interval and the observed total serum Cmax and Tmax
+   reported in Results. Because total serum 3-HB approaches the non-zero
+   endogenous baseline `C0 = 0.0628 mmol/L` rather than zero, terminal
+   log-linear extrapolation (`aucinf.obs`, `half.life`) is not applicable to
+   uncorrected total concentrations.
+2. **Baseline-subtracted (incremental) serum 3-HB (`Cc - C0`) over 0-720 min**
+   (`cmax`, `tmax`, `auclast`, `aucinf.obs`, `half.life`), where exogenous 3-HB
+   decays cleanly to zero so terminal half-life (`log(2) * Vd / CL = 32.64 min`)
+   and `AUC0-inf = Dose / CL` can be verified by PKNCA.
+
+```{r pknca}
+# 1. Total serum 3-HB over 0-120 min
+sim_nca <- sim_120 |>
+  dplyr::filter(dose_g > 0, !is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (existing time = 0 row at C0 wins)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0.0628)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events_120 |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mmol/L",
+  timeu = "min"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mmol"
+)
+
+intervals_120 <- data.frame(
+  start = 0,
+  end = 120,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_120)
+)
+
+# 2. Baseline-subtracted (incremental) 3-HB over 0-720 min for half-life and AUC0-inf
+sim_inc <- sim_720 |>
+  dplyr::filter(dose_g > 0, !is.na(Cc)) |>
+  dplyr::mutate(Cc_inc = pmax(Cc - 0.0628, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc_inc)] | Cc_inc >= 1e-6 * max(Cc_inc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc = Cc_inc, treatment)
+
+conc_inc_obj <- PKNCA::PKNCAconc(
+  sim_inc,
+  Cc ~ time | treatment + id,
+  concu = "mmol/L",
+  timeu = "min"
+)
+intervals_inc <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_inc_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_inc_obj, dose_obj, intervals = intervals_inc)
+)
+
+# Verify incremental PKNCA half-life matches analytic log(2)*Vd/CL = 32.64 min
+hl_vals <- as.data.frame(nca_inc_res$result) |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::pull(PPORRES)
+stopifnot(length(hl_vals) == 4L)
+stopifnot(all(abs(hl_vals / (log(2) * 85.7 / 1.82) - 1) < 0.01))
+
+nca_inc_summary <- as.data.frame(nca_inc_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Dose group" = treatment,
+    "Incremental Cmax (mmol/L)" = cmax,
+    "Tmax (min)" = tmax,
+    "Incremental AUClast (mmol*min/L)" = auclast,
+    "Incremental AUC0-inf (mmol*min/L)" = aucinf.obs,
+    "Half-life (min)" = half.life
+  )
+
+knitr::kable(
+  nca_inc_summary,
+  digits = c(0, 4, 1, 3, 3, 2),
+  caption = "PKNCA summary of baseline-subtracted (incremental) serum 3-HB over 0-720 min."
+)
+```
+
+## Comparison against published NCA
+
+In the Results section ("Serum 3-HB levels"), Nishioka et al. report the
+observed mean peak total serum 3-HB concentration and time of peak for the
+two dosed arms of the PK study:
+
+* **2 g 3-HB**: `Cmax = 0.266 +/- 0.079 mM` at `Tmax = 30 min` (initial
+  `0.062 +/- 0.039 mM`).
+* **4 g 3-HB**: `Cmax = 0.289 +/- 0.077 mM` at `Tmax = 45 min` (initial
+  `0.057 +/- 0.033 mM`).
+
+The table below compares the PKNCA total serum 3-HB metrics simulated from the
+packaged model against those published values.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax,  ~tmax,
+  "2 g",      0.266,  30.0,
+  "4 g",      0.289,  45.0
+)
+
+# Restrict simulated PKNCA result to the two clinically observed dose arms
+nca_obs_arms <- as.data.frame(nca_res$result) |>
+  dplyr::filter(treatment %in% published$treatment)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_obs_arms,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "mmol/L", tmax = "min"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published total serum 3-HB Cmax and Tmax (* differs from reference by >20%).",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+All four comparisons fall within the 20% tolerance (zero starred rows):
+
+* For **2 g**, simulated `Cmax = 0.2263 mmol/L` (-14.9% vs. observed mean
+  `0.266 mmol/L`) matches the fitted red curve in Figure 1B (which sits
+  slightly below the 30 min observed mean circle) and reproduces `Tmax = 30 min`
+  exactly.
+* For **4 g**, simulated `Cmax = 0.3182 mmol/L` (+10.1% vs. observed mean
+  `0.289 mmol/L`) peaks at `Tmax = 53.5 min` (+18.9% vs. discrete observed
+  `45 min`), matching the cusp between 45 and 60 min in Figure 1C. Because the
+  clinical protocol sampled only at 30, 45, and 60 min, the continuous model
+  peak at 53.5 min falls between two sampling times; at the 45 min sampling
+  time, the model predicts `0.3053 mmol/L` (+5.6% from observed `0.289 mmol/L`).
+
+# Assumptions and deviations
+
+* **Deterministic NLS fit (no IIV or residual error):** Nishioka et al.
+  estimated the six structural parameters by simultaneous nonlinear
+  least-squares fitting to the mean serum 3-HB concentration profiles (2 g and
+  4 g) in Napp v2.3.1, reporting parameter estimates with calculated SDs,
+  final sum of squares (`0.00561`), and AIC (`-60.6`), without inter-individual
+  variability or a residual-error SD parameter. Accordingly, the packaged model
+  contains no random effects (`eta`), and `addSd <- fixed(0)` is included as a
+  zero-noise placeholder for nlmixr2 observation syntax.
+* **Molecular weight conversion (g to mmol):** The paper states oral doses in
+  grams (2, 3, 3.5, and 4 g) and model absorption parameters in millimoles
+  (`Km'` in `mmol`, `Vmax` in `mmol/min`), without printing the molar mass
+  explicitly. Because Table 2 reports a 34 wt% aqueous 3-HB solution with only
+  0.001-0.003 g sodium, free-acid 3-hydroxybutyric acid (C4H8O3,
+  MW = 104.105 g/mol) is used to convert doses into `mmol` (`19.21`, `28.82`,
+  `33.62`, and `38.42 mmol`). This reproduces Figure 1B-E and the 3.0 g vs.
+  3.5 g threshold crossing at 0.28 mM.
+* **Numerical guard on `depot`:** Because `Km' = 0.000999 mmol` is four orders
+  of magnitude smaller than the administered dose, `depot` empties abruptly at
+  Tmax. The model clamps `depot_pos <- max(depot, 0)` inside the absorption
+  flux so sub-nanomolar LSODA undershoots (`~ -1.5e-9 mmol`) past the cusp
+  cannot pull mass back out of `central` or approach the denominator
+  singularity `kt_abs + depot = 0`. For all `depot >= 0`, `depot_pos == depot`
+  identically.
+* **Candidate model selection:** Supplementary Table S1 also tabulates two
+  rejected candidate absorption structures -- non-saturable absorption alone
+  (Figure S1A) and saturable absorption alone (Figure S1D). Following the
+  authors' model selection, only the adopted final model (parallel saturable
+  and non-saturable absorption, Figure 1A) is packaged.
+* **Concentration unit notation:** The paper writes `mM`; the model metadata
+  use the equivalent canonical spelling `mmol/L` (`1 mM = 1 mmol/L`) so dose
+  (`mmol`), volume (`L`), and concentration (`mmol/L`) are transparently
+  consistent.
+* **Source-paper typographical notes:**
+  - Supplementary Table S1 column 1 header reads `(Figure 3A)`, which refers
+    to Figure 1A (Figure 3 is the PK study subject flowchart).
+  - Table 5 prints `Sex (male/female)` as `10/10`, a typographical error for
+    `10/0` (Methods inclusion criterion 2 and Discussion explicitly specify a
+    male-only PK cohort).
+  - Table 5 reports age as `49.1 +/- 5.8 years`, whereas the Results text
+    states `49.1 +/- 6.1 years`.
+  - Figure 1 caption reports `mean +/- SD (n = 3-6)` alongside "average serum
+    3-HB concentration of 10 healthy subjects"; Table 5 and Figure 3 confirm
+    `n = 10`.
+  - Volume 11 carries a 2024 collection year and DOI
+    `10.3389/fnut.2024.1470331` with an electronic publication date of
+    2025-01-08.
+* **Errata check:** No correction notice or erratum was present in the PMC
+  JATS full-text XML metadata (`pub-history` last-change 2026-06-01) as of
+  2026-12-18 (live web search was not available in the build environment).

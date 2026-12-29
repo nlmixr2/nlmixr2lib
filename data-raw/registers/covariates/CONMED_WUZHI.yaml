@@ -1,0 +1,41 @@
+names:
+- CONMED_WUZHI
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject is receiving the Wuzhi capsule at the observation; 0 = no
+  concomitant Wuzhi capsule. Wuzhi capsule is a standardised ethanolic extract of
+  *Schisandra sphenanthera* fruit (principal lignan schisantherin A, with deoxyschisandrin
+  and schisandrin B) marketed in China and routinely co-prescribed with tacrolimus
+  in solid-organ transplant care as a deliberate pharmacokinetic booster: its lignans
+  inhibit CYP3A4/CYP3A5 and P-glycoprotein, raising tacrolimus exposure and allowing
+  a lower tacrolimus dose. Time-varying when the observation record spans on / off
+  Wuzhi periods; time-fixed when the source paper analyses a fixed co-medication assignment.'
+reference_category: 0 (no concomitant Wuzhi capsule).
+source_aliases:
+- alias: WZ
+  note: '`WZ` -- used in `Xiang_2025_tacrolimus.R` (Xiang 2025 Eq. 6: "WZ = 1 if WZ
+    is present; otherwise = 0") and `Chen_2020b_tacrolimus.R` (Chen 2020 text below
+    Table 1: "for patients co-administered WZ, the WZ value = 1, otherwise WZ value
+    = 0").'
+  from: bullet
+example_models:
+- Xiang_2025_tacrolimus.R
+- Xiang_2025_tacrolimus_fpg.R
+- Xiang_2025_tacrolimus_egfr.R
+- Chen_2020b_tacrolimus.R
+- Chen_2020a_tacrolimus.R
+notes: 'Member of the `CONMED_<agent>` family; the token is the product name rather
+  than an INN because Wuzhi capsule is a multi-constituent herbal preparation with
+  no single INN. Distinct from the class-level [[CONMED_CYP3A4_INH]] and from [[CONMED_CYP3A4_INH_MOD]]:
+  register the product-specific indicator when a paper singles the Wuzhi capsule out
+  with its own coefficient, as the preparation is dosed and regulated as a discrete
+  product in Chinese transplant practice rather than as a member of a pooled inhibitor
+  class. Because Wuzhi capsule is prescribed *in order to* raise tacrolimus exposure,
+  it is confounded with genotype in observational cohorts -- Xiang 2025 notes it is
+  "often prescribed for patients with CYP3A5*1/*1 but rarely for patients with CYP3A5*3/*3"
+  -- so a model carrying both this indicator and [[CYP3A5_EXPR]] should be simulated
+  over the covariate combinations that actually occur in the source cohort.'
+gloss: canonical for concomitant Wuzhi capsule (Schisandra sphenanthera extract) coadministration
+  indicator
+section: Concomitant / prior medication

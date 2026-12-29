@@ -1,0 +1,28 @@
+names:
+- WAIST
+type: continuous
+scope: general
+units: cm
+description: Waist circumference measured by tape at baseline; an abdominal-adiposity
+  anthropometric that is distinct from whole-body size. Enters population PK models
+  as a normalised power term `(WAIST / ref)^exponent`.
+source_aliases:
+- alias: WAIST
+  note: '`WAIST` -- Pan 2026 NONMEM `$INPUT` (Data S1 Code S1).'
+  from: bullet
+example_models: Pan_2026_adalimumab.R
+notes: 'Reference: normalised power. Reference value observed: 101 cm (Pan 2026, the
+  cohort median from Table 1). Distinct from [[MUAC]] (mid-upper arm circumference),
+  a nutritional-status proxy measured on the arm and stored in millimetres, used chiefly
+  in paediatric and undernutrition cohorts. Distinct from [[VISCERAL_ABDOMINAL_FAT]],
+  an imaging-derived cross-sectional area rather than a tape measurement. Distinct
+  from [[BMI]], which is a whole-body ratio: the two are correlated, but they are
+  not interchangeable, and Pan 2026 screened both and retained waist while rejecting
+  BMI -- so a model that retains a waist effect must use this column rather than substituting
+  BMI. Where a source paper codes missing waist measurements with a sentinel (Pan
+  2026 uses `-99` and sets the whole covariate term to 1), supply the model''s reference
+  value instead of the sentinel: the reference reproduces the "no effect" branch exactly,
+  whereas a negative sentinel raised to a fractional power is undefined. Ratified
+  2026-09-02 alongside the Pan 2026 adalimumab extraction.'
+gloss: canonical for waist circumference
+section: Demographics

@@ -65,7 +65,7 @@ naming its origin. Representative entries:
 | `tlag_lymph` (fitted) | 66.5 min | Table 4, Tlag,LY (CV 14.2%) |
 | `km_lymph_deha` (fitted) | 4640 ng/mL | Table 4, Km,LY (CV 19.3%) |
 | `fabs_deha` (fitted) | 0.139 | Table 4, Fabs (CV 10.2%) |
-| `fup_deha`, `fup_meha` | 0.0208, 0.0278 | Table 4, fup |
+| `fu_deha`, `fu_meha` | 0.0208, 0.0278 | Table 4, fup |
 | `rbp_deha`, `rbp_meha` | 0.581, 0.592 | Table 4, R |
 | DEHA / MEHA homogenate `k` | Table 1 | Table 1 control k per matrix |
 | DEHA / MEHA `fu,homogenate` | Table 2 | Table 2, nine tissues |

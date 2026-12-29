@@ -1,0 +1,8 @@
+names:
+- ret_mat_blood
+role: Mature reticulocytes in blood. With `ret_imm_blood` this forms the observed
+  total reticulocyte count, and it is the state that supplies the erythrocyte age-transit
+  chain.
+example_models: Rognas_2025_bitopertin.R
+gloss: canonical mature circulating reticulocyte pool
+section: Erythropoiesis cascade states

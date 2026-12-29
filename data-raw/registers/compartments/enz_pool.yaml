@@ -1,0 +1,10 @@
+names:
+- enz_pool
+role: Central enzyme pool that drives time-varying clearance via an indirect-response
+  loop in Clewe 2015 / Svensson 2016 rifampicin autoinduction.
+example_models:
+- Clewe_2015_rifampicin.R
+- Svensson_2016_rifampicin.R
+- Bins_2019_pazopanib.R
+gloss: canonical enzyme pool (Clewe form)
+section: Enzyme-induction reservoirs

@@ -1,0 +1,16 @@
+names:
+- lka_small_intestine
+type: log-transformed-pk
+role: First-order rate constant for absorption out of the lumped post-duodenal small
+  intestine (`a_small_intestine`) into the systemic or portal circulation (1 / time).
+  Sibling of `lka_duodenum`.
+source_aliases:
+- alias: Ka2
+  note: '`Ka2` -- Sun 2026 Table 2 ("remaining small intestinal absorption rate constant",
+    0.007 /h) and the Supporting Information listing (`RAO = Ka1 * ADI + Ka2 * AOSI`).'
+  from: bullet
+example_models: Sun_2026_tilmicosin_pbpk.R
+notes: Segment suffix matches the compartment it drains, so it is `_small_intestine`
+  (lumped) rather than `_jejunum` / `_ileum` (resolved).
+gloss: canonical log-transformed lumped small-intestinal absorption rate constant
+section: Log-transformed structural PK parameters

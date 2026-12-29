@@ -1,0 +1,17 @@
+names:
+- STUDY_BEL112341
+type: binary
+scope: specific
+units: (binary)
+description: 1 = participant of study BEL112341, the global phase 3 trial of belimumab
+  200 mg SC weekly vs placebo in adults with SLE; 0 = any other study in the pooled
+  analysis. Subject-level (time-fixed).
+reference_category: '0 (in Wu 2025: the IV studies BEL110751, BEL110752, BEL113750
+  and BEL114055).'
+example_models: Wu_2025_belimumab_sri.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. BEL112341 was
+  the only SC (and only weekly-dosed) study in the Wu 2025 exposure-response set,
+  so the study effect is confounded with route and dosing frequency; the paper keys
+  it on the study, so the study label is kept. Set to 0 when simulating a new patient.
+gloss: canonical for the BEL112341 subcutaneous belimumab phase 3 study indicator
+section: Formulation / assay / study

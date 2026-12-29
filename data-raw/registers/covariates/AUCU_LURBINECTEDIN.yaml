@@ -1,0 +1,33 @@
+names:
+- AUCU_LURBINECTEDIN
+type: continuous
+scope: specific
+units: ng*h/L
+description: 'Per-subject, time-fixed **unbound** lurbinectedin plasma AUC from time
+  zero to infinity after the first (cycle-1) dose, used as the exposure regressor
+  in exposure-response models. Not an observed quantity: the source derives it from
+  the individual total AUC (Dose / CL, with CL the empirical-Bayes clearance of the
+  population PK model) and the subject''s baseline alpha-1-acid glycoprotein and albumin
+  through an in-vitro two-protein binding equation (Fernandez-Teruel 2022 Eq. 1).
+  Eq. 1 gives an unbound fraction near 0.3%, dominated by AAG binding, so the unbound
+  fraction varies several-fold with AAG and the unbound and total metrics rank patients
+  differently. Units: per LITRE, i.e. pg*h/mL. Document per-model via `covariateData[[AUCU_LURBINECTEDIN]]$units`.'
+source_aliases:
+- alias: AUCu
+  note: '`AUCu` -- Fernandez-Teruel 2022 Methods, Table 1, Eqs. 7 and 9, Figures 1,
+    3 and 4. No value transformation.'
+  from: bullet
+example_models:
+- FernandezTeruel_2022_lurbinectedin_orr.R
+- FernandezTeruel_2022_lurbinectedin_neutropenia_grade4.R
+- FernandezTeruel_2022_lurbinectedin_plt_decrease.R
+notes: 'Reference: continuous, uncentred in every registered use. Reference distribution:
+  study B-005 (relapsed SCLC, 3.2 mg/m^2 every 3 weeks, n = 99) median 1400 ng*h/L,
+  range 433-3136. Specific scope. Member of the `AUCU_<DRUG>` unbound-exposure branch
+  of the `AUC_<DRUG>` family founded by `AUCU_VALE`; the total-exposure sibling from
+  the same paper is `AUC_LURBINECTEDIN`, and a consuming model must not be fed the
+  other one (the unbound value is about 0.3% of the total and in ng rather than ug).
+  Reproduce from `FernandezTeruel_2022_lurbinectedin.R` as `1000 * fu * 1000 * Dose
+  / CL` (Dose in mg, CL in L/h).'
+gloss: canonical for cycle-1 unbound lurbinectedin plasma AUC from time zero to infinity
+section: Drug exposure metrics

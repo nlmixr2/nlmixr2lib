@@ -1,0 +1,14 @@
+names:
+- s_adaneg
+role: Probability of the ADA-negative state in a two-state continuous-time Markov
+  model of immunogenicity; dimensionless, `s_adaneg + s_adapos = 1`.
+source_aliases:
+- alias: A0
+  note: '`A0` -- van der Walt 2025 Methods (''A0 and A1 represent the probabilities
+    of ADA being negative and positive'').'
+  from: header
+example_models: vanderWalt_2025_avelumab.R
+notes: Initialised as `1 - ADA_POS_BASE`. In the founding model the transition rate
+  constants are `lambda01` (negative to positive) and `lambda10` (positive to negative).
+gloss: 'canonical CTMM state: probability of being anti-drug-antibody negative'
+section: Markov state-occupancy probabilities (`s_<state>` namespace)

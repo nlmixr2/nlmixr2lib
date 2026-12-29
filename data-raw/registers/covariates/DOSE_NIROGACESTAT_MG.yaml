@@ -1,0 +1,18 @@
+names:
+- DOSE_NIROGACESTAT_MG
+type: continuous
+scope: specific
+units: mg
+description: Nirogacestat amount given at each oral administration, in mg. Per-dose-record
+  covariate; equals the `amt` of the administration it accompanies.
+source_aliases:
+- alias: Dose
+  note: '`Dose` -- Shearer 2024 Supplementary Table S2 (the dose axis of `D50, mg`).'
+  from: bullet
+example_models: Shearer_2024_nirogacestat.R
+notes: 'Reference: enters a saturable bioavailability, `F = F1 + Fmax * DOSE / (D50
+  + DOSE)`, which equals F1 only at zero dose. Member of the auto-approved `DOSE_<drug>_<units>`
+  family. For the twice-daily regimen use the per-administration dose (100 mg for
+  100 mg every 12 h), not the daily total.'
+gloss: canonical for the nirogacestat amount per oral administration in milligrams
+section: Drug exposure metrics

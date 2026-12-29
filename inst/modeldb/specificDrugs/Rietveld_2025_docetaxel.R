@@ -185,7 +185,7 @@ Rietveld_2025_docetaxel <- function() {
     lkbtn       <- log(0.00017) ; label("Plasma -> tumour influx for unreleased DTX, Kbtn; one-way (1/h)") # Table 2 row Kbtn = 0.00017, RSE 26%
     lkbt_dtx    <- log(0.0112)  ; label("Tumour <-> plasma exchange for released DTX, KbtDTX; balance (1/h)") # Table 2 row KbtDTX = 0.0112, RSE 18%
     lkrel_tumor <- log(0.00123) ; label("Tumour-local DTX release rate, KrelT (1/h)")                  # Table 2 row KrelT = 0.00123, RSE 41%
-    lvct        <- log(220)     ; label("Tumour distribution volume for unreleased + released DTX, VcT (L)") # Table 2 row VcT = 220, RSE 14%
+    lv_tumor        <- log(220)     ; label("Tumour distribution volume for unreleased + released DTX, VcT (L)") # Table 2 row VcT = 220, RSE 14%
 
     # ================================================================
     # Inter-individual variability. NONMEM $OMEGA values from the
@@ -236,7 +236,7 @@ Rietveld_2025_docetaxel <- function() {
     kbtn       <- exp(lkbtn)
     kbt_dtx    <- exp(lkbt_dtx)
     krel_tumor <- exp(lkrel_tumor)
-    vct        <- exp(lvct)
+    v_tumor        <- exp(lv_tumor)
 
     # ------------------------------------------------------------
     # Micro-constants.
@@ -326,8 +326,8 @@ Rietveld_2025_docetaxel <- function() {
     # ------------------------------------------------------------
     Cc              <- 1000 * central / vc                          # released / conventional DTX plasma (ng/mL)
     Cc_entrapped    <- 1000 * entrapped / vcpc                      # unreleased DTX (CPC634) plasma (ng/mL DTX-equivalent)
-    Cc_tumor        <- 1000 * tumor_released / vct                  # released / conventional DTX tumour (ng/mg DTX-equivalent)
-    Cc_tumor_total  <- 1000 * (tumor_entrapped + tumor_released) / vct # total DTX tumour (ng/mg DTX-equivalent)
+    Cc_tumor        <- 1000 * tumor_released / v_tumor                  # released / conventional DTX tumour (ng/mg DTX-equivalent)
+    Cc_tumor_total  <- 1000 * (tumor_entrapped + tumor_released) / v_tumor # total DTX tumour (ng/mg DTX-equivalent)
 
     Cc              ~ prop(propSd)
     Cc_entrapped    ~ prop(propSd_Cc_entrapped)

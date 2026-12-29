@@ -1,0 +1,18 @@
+names:
+- ketodoxapram
+role: Keto-doxapram, the pharmacologically active metabolite of the respiratory stimulant
+  doxapram, formed mainly by hepatic CYP3A4 (Flint 2021 Discussion). Used as the metabolite
+  suffix on the `central_ketodoxapram` / `peripheral1_ketodoxapram` compartments,
+  the `lcl_form_ketodoxapram` formation clearance, the `lcl_ketodoxapram` / `lvc_ketodoxapram`
+  / `lq_ketodoxapram` / `lvp_ketodoxapram` disposition parameters, the `Cc_ketodoxapram`
+  observation and the `propSd_ketodoxapram` / `addSd_ketodoxapram` residual SDs.
+source_aliases:
+- alias: KD
+  note: '`KD` (as in `CLD-KD`) -- used in Poppe 2020 Methods for the formation clearance.'
+  from: bullet
+example_models: Flint_2021_doxapram.R
+notes: 'Spells out the full analyte name rather than truncating the parent stem (as
+  `norfluox` does): it is only 12 characters and unambiguous. `kd` was rejected because
+  it collides with the binding-affinity constant `kd` used throughout the TMDD models.'
+gloss: canonical keto-doxapram suffix
+section: Metabolite / sibling-drug / payload suffixes

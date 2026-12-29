@@ -1,0 +1,19 @@
+names:
+- TUM_IDH1_MUT
+type: binary
+scope: general
+scope_qualifier: oncology
+units: (binary)
+description: Binary indicator of tumour-cell IDH1 (isocitrate dehydrogenase 1) somatic
+  mutational status as assessed in the source paper. 1 = IDH1-mutant tumour, 0 = IDH1
+  wild type. Time-fixed per subject. Member of the `TUM_<GENE>_MUT` somatic-genotype
+  family alongside `TUM_EGFR_MUT`, `TUM_ALK_MUT`, `TUM_TP53_MUT` and `TUM_BRAF_MUT`.
+reference_category: 0 (IDH1 wild type; Milenkovic-Grisic 2024 Figure 3 caption 'no
+  IDH1 mutation').
+example_models: MilenkovicGrisic_2024_bintrafuspAlfa_btc.R
+notes: IDH1 mutations are a recurrent, targetable driver in intrahepatic cholangiocarcinoma,
+  glioma and acute myeloid leukaemia, hence general (oncology) scope. Distinct from
+  an IDH2 mutation, which would take its own `TUM_IDH2_MUT` entry; do not pool the
+  two unless a source does.
+gloss: canonical for tumour IDH1 mutation indicator
+section: Oncology

@@ -1,0 +1,15 @@
+names:
+- REGION_BELAVISTA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = study site is Bela Vista, Mozambique, 0 = otherwise. Sub-country
+  study-site indicator.
+reference_category: 0 (non-Bela-Vista sites; in de Kock 2018 the pyrimethamine reference
+  group is Magude, Mpumalanga, Boane and Chileka).
+example_models: deKock_2018_sulfadoxinePyrimethamine.R
+notes: The two-word place name is run together without a separator so the canonical
+  stays a single token, matching `REGION_EASTASIA` and `REGION_ASIAPACIFIC`. Nested
+  inside `REGION_MOZAMBIQUE`.
+gloss: canonical for the Bela Vista (Mozambique) study-site indicator
+section: Geographic / enrollment-country indicators

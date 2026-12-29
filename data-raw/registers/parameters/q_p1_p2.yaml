@@ -1,0 +1,13 @@
+names:
+- q_p1_p2
+type: bare-pk
+role: 'Bare counterpart of `lq_p1_p2`: one-way inter-compartmental clearance from
+  `peripheral1` into `peripheral2` (volume / time).'
+source_aliases:
+- alias: Q3
+  note: '`Q3` -- used in `Tiraboschi_2023_avalglucosidaseAlfa.R`.'
+  from: bullet
+example_models: Tiraboschi_2023_avalglucosidaseAlfa.R
+notes: See `lq_p1_p2` for why this is not `q2`.
+gloss: canonical bare one-way peripheral1-to-peripheral2 inter-compartmental clearance
+section: Bare structural PK parameters

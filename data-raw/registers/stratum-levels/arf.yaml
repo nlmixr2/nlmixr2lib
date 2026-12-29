@@ -1,0 +1,21 @@
+names:
+- arf
+- nrf
+type_qualifier: renal status
+role: Subgroup of a parameter estimated separately in subjects with acute renal failure
+  / acute kidney injury (`arf`, `DIS_ARF` = 1) and with normal renal function (`nrf`,
+  `DIS_ARF` = 0).
+source_aliases:
+- alias: ARF
+  note: '`ARF` / `NRF`; `AKI = 1` / `AKI = 0`.'
+  from: header
+- alias: NRF
+  note: '`ARF` / `NRF`; `AKI = 1` / `AKI = 0`.'
+  from: header
+example_models:
+- Zhang_2025_fluconazole.R
+- Krzyzanski_2023_creatinine.R
+notes: Ratified 2026-12-10. `nrf` rather than `noarf`, keeping the spelling `Zhang_2025_fluconazole.R`
+  already shipped. Chronic-impairment bands (`RENALIMP_*`) are not this stratifier.
+gloss: renal-status stratum levels
+section: Stratum-suffixed parameters

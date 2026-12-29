@@ -1,0 +1,13 @@
+names:
+- zendox
+role: (Z')-endoxifen, the Z'-isomer of endoxifen formed from N-desmethyltamoxifen.
+  Carries `central_zendox`, the `Cc_zendox` observation, `kmet_ndmtam_zendox` (formation
+  from N-desmethyltamoxifen), `kel_zendox` and `propSd_zendox`.
+example_models:
+- Puszkiel_2021_tamoxifen.R
+- Puszkiel_2021_tamoxifen_diplotype.R
+notes: A distinct analyte from `endox` (Z-endoxifen), quantified separately by the
+  same UPLC-MS/MS assay, so it takes its own suffix rather than a stratum of `endox`.
+  Spelled with the `endox` stem so the two isomers read together.
+gloss: canonical Z'-endoxifen suffix
+section: Metabolite / sibling-drug / payload suffixes

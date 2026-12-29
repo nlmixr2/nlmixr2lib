@@ -49,12 +49,12 @@ Majid_2016_carbamazepine <- function() {
       description = "Total daily perampanel dose (once daily at bedtime); 0 for placebo.",
       units = "mg/day",
       type = "continuous",
-      reference_category = "0 mg/day (placebo)",
       notes = paste0(
         "Majid 2016 Table S1 'Perampanel dose effect' 0.00357 per mg, a ",
         "relative (1 + theta * DOSE_PERAMPANEL_MGD) factor on CL/F: +2.9% ",
         "at 8 mg and +4.3% at 12 mg (Table 2: 3.50 -> 3.60 -> 3.65 L/h). ",
-        "Perampanel was titrated to 2-12 mg/day."
+        "Perampanel was titrated to 2-12 mg/day.",
+        " Reference: 0 mg/day (placebo)."
       ),
       source_name = "perampanel dose"
     ),

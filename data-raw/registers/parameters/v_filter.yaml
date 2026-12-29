@@ -1,0 +1,20 @@
+names:
+- v_filter
+type: paper-named-param
+role: Blood-side volume of the circuit's drug-contacting body -- the hemofilter (or
+  oxygenator) together with the tubing prime volume; splits on the mean filter haematocrit
+  into the `circuit_plasma` and `circuit_rbc` volumes.
+source_aliases:
+- alias: VCRRT
+  note: '`filter volume`, `Filter Blood Volume`, `Circuit Blood Volume`, `VCRRT` (Adamiszak
+    2025 Table 2)'
+  from: header
+example_models:
+- McKnite_2026_midazolam_crrt.R
+- Adamiszak_2025_ceftaroline.R
+notes: Device product guides tabulate the filter blood volume and the circuit blood
+  volume separately; a model that lumps the tubing into the filter state should carry
+  the *circuit* volume here and say which it used. A device constant is written bare;
+  an estimated volume takes the log form `lv_filter`.
+gloss: canonical circuit blood-side volume
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

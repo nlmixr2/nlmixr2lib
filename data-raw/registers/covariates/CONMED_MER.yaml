@@ -1,0 +1,73 @@
+names:
+- CONMED_MER
+- CONMED_GEN
+- CONMED_CIP
+type: binary
+scope: general
+units: (binary)
+description: 'Binary indicator: 1 = the named antibiotic is coadministered with the
+  index drug for this subject / record / study arm, 0 = the antibiotic is not coadministered.
+  The indicator covers two related use cases that share the same data semantic: (1)
+  in combination-antibiotic PD models, the indicator gates the corresponding drug-effect
+  term (and any pairwise-interaction term that requires both partners present); (2)
+  in popPK models of the index drug, the indicator enters as a covariate on a PK parameter
+  (typically clearance) to capture a multiplicative shift attributable to (or correlated
+  with) the coadministered antibiotic.'
+reference_category: 0 (drug not coadministered; the corresponding `CONMED_<drug>_CC`
+  concentration covariate is then unused / 0).
+source_aliases:
+- alias: MER_PRESENT
+  note: '`MER_PRESENT`, `GEN_PRESENT`, `CIP_PRESENT` (Sadouki 2025) -- the legacy
+    `_PRESENT` suffix is dropped because binary semantics are conveyed by the type
+    field; renamed 2026-05-28 per the naming audit. `GENT` (Cohen-Wolkowiez 2014)
+    maps to `CONMED_GEN` (1 if gentamicin was given concurrently with piperacillin-tazobactam,
+    0 otherwise).'
+  from: header
+- alias: GEN_PRESENT
+  note: '`MER_PRESENT`, `GEN_PRESENT`, `CIP_PRESENT` (Sadouki 2025) -- the legacy
+    `_PRESENT` suffix is dropped because binary semantics are conveyed by the type
+    field; renamed 2026-05-28 per the naming audit. `GENT` (Cohen-Wolkowiez 2014)
+    maps to `CONMED_GEN` (1 if gentamicin was given concurrently with piperacillin-tazobactam,
+    0 otherwise).'
+  from: header
+- alias: CIP_PRESENT
+  note: '`MER_PRESENT`, `GEN_PRESENT`, `CIP_PRESENT` (Sadouki 2025) -- the legacy
+    `_PRESENT` suffix is dropped because binary semantics are conveyed by the type
+    field; renamed 2026-05-28 per the naming audit. `GENT` (Cohen-Wolkowiez 2014)
+    maps to `CONMED_GEN` (1 if gentamicin was given concurrently with piperacillin-tazobactam,
+    0 otherwise).'
+  from: header
+- alias: _PRESENT
+  note: '`MER_PRESENT`, `GEN_PRESENT`, `CIP_PRESENT` (Sadouki 2025) -- the legacy
+    `_PRESENT` suffix is dropped because binary semantics are conveyed by the type
+    field; renamed 2026-05-28 per the naming audit. `GENT` (Cohen-Wolkowiez 2014)
+    maps to `CONMED_GEN` (1 if gentamicin was given concurrently with piperacillin-tazobactam,
+    0 otherwise).'
+  from: header
+- alias: GENT
+  note: '`MER_PRESENT`, `GEN_PRESENT`, `CIP_PRESENT` (Sadouki 2025) -- the legacy
+    `_PRESENT` suffix is dropped because binary semantics are conveyed by the type
+    field; renamed 2026-05-28 per the naming audit. `GENT` (Cohen-Wolkowiez 2014)
+    maps to `CONMED_GEN` (1 if gentamicin was given concurrently with piperacillin-tazobactam,
+    0 otherwise).'
+  from: header
+- alias: CONMED_GEN
+  note: '`MER_PRESENT`, `GEN_PRESENT`, `CIP_PRESENT` (Sadouki 2025) -- the legacy
+    `_PRESENT` suffix is dropped because binary semantics are conveyed by the type
+    field; renamed 2026-05-28 per the naming audit. `GENT` (Cohen-Wolkowiez 2014)
+    maps to `CONMED_GEN` (1 if gentamicin was given concurrently with piperacillin-tazobactam,
+    0 otherwise).'
+  from: header
+example_models:
+- Sadouki_2025_meropenem_gentamicin_ciprofloxacin.R
+- CohenWolkowiez_2014_tazobactam.R
+notes: Companion to the concentration covariate `CONMED_<drug>_CC` (above). For a
+  given drug, `CONMED_<drug>` is the binary "coadministered?" indicator and `CONMED_<drug>_CC`
+  is the time-varying plasma concentration. Scope promoted to `general` on 2026-06-01
+  alongside the Cohen-Wolkowiez 2014 piperacillin-tazobactam extraction; the underlying
+  semantic (binary coadministration of a named antibiotic) is the same whether the
+  indicator gates a PD interaction term or scales a PK covariate equation, so a single
+  canonical name is preferred over splitting into PD-only and PK-only variants.
+gloss: canonical for concomitant coadministration indicators of meropenem / gentamicin
+  / ciprofloxacin
+section: Formulation / assay / study

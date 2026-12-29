@@ -1,0 +1,591 @@
+---
+title: "Vornorexant (Kamigaso 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vornorexant (Kamigaso 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kamigaso_2026_vornorexant"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kamigaso_2026_vornorexant"))$description`
+* Article: [Pharmacol Res Perspect 2026;14(1):e70217](https://doi.org/10.1002/prp2.70217)
+* Full text (PMC): [PMC12862099](https://pmc.ncbi.nlm.nih.gov/articles/PMC12862099/)
+
+# Population
+
+The human pharmacokinetic parameters were obtained from 67 healthy Japanese
+adults pooled across two phase I clinical pharmacology trials conducted by
+Taisho Pharmaceutical Co., Ltd. under fasting conditions after a single oral
+10 mg tablet of vornorexant (Kamigaso 2026, Table 1):
+
+* **Study 209** (NCT04873323, QT/QTc study, fasting 10 mg arm; $N = 55$):
+  mean age 25.7 years (SD 4.9, range 20-39), mean weight 56.21 kg (SD 7.77,
+  range 41.5-73.9), mean BMI 21.16 kg/m^2 (SD 1.83, range 17.8-24.3); plasma
+  sampled pre-dose and at 0.5, 1, 2, 3, 4, 6, 8, 12, 24, and 48 h post-dose.
+* **Study 304** (NCT05707897, food-effect study, fasting 10 mg arm; $N = 12$):
+  mean age 24.9 years (SD 4.7, range 20-35), mean weight 62.79 kg (SD 5.05,
+  range 52.3-67.5), mean BMI 21.15 kg/m^2 (SD 1.45, range 18.7-23.3); plasma
+  sampled pre-dose and at 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6, 9, 12, 18,
+  and 24 h post-dose.
+
+Sex distribution was not reported in Table 1, and no demographic covariates
+were incorporated into the PK model. Because dose proportionality of
+vornorexant between 1 and 10 mg was previously established, the authors scaled
+the 10 mg fasting pharmacokinetics linearly to simulate the clinical 5 mg dose.
+
+The orexin-1 (OX1) and orexin-2 (OX2) receptor occupancy (RO) sigmoid Emax
+relationships (Table 2) were fitted to paired plasma concentration and ex vivo
+brain receptor occupancy measurements in male Wistar rats (10-12 weeks old;
+single oral dose of 3 mg/kg; $n = 4$ to 5 per time point at 0.5, 1, 2, 4, and
+6 h; rat plasma protein binding 92.6%, $f_{u,\mathrm{rat}} = 0.074$). Human
+receptor occupancy was extrapolated from unbound human plasma concentrations
+using human plasma protein binding of 94.5% ($f_u = 0.055$), assuming no
+species difference in passive CNS penetration or unbound concentration-occupancy
+affinity. Vornorexant molecular weight is 447.46 g/mol (Methods Section 2.1).
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Kamigaso_2026_vornorexant"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Kamigaso_2026_vornorexant.R`. The table
+below collects every parameter and structural equation in one place for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` | `log(3.57)` (1/h; 95% CI 2.01-5.13) | Kamigaso 2026 Table 4 (`ka`, $n = 67$ individual WinNonlin fits) |
+| `lcl` | `log(13.1)` (L/h; 95% CI 11.4-14.7) | Kamigaso 2026 Table 4 (`CL/F`, $n = 67$ individual WinNonlin fits) |
+| `lvc` | `log(34.3)` (L; 95% CI 30.2-38.3) | Kamigaso 2026 Table 4 (`Vd/F`, $n = 67$ individual WinNonlin fits) |
+| `fu` | `fixed(0.055)` (fraction) | Kamigaso 2026 Methods Section 2.5 and 2.9 (human plasma protein binding 94.5%, $f_u = 1 - 0.945 = 0.055$) |
+| `lemax` | `fixed(log(100))` (%) | Kamigaso 2026 Methods Section 2.5 and Table 2 (`Emax` fixed at 100% for both OX1 and OX2) |
+| `lec50_ox1` | `log(0.563)` (ng/mL; CV 10.6%) | Kamigaso 2026 Table 2, OX1 receptor (`EC50`) |
+| `hill_ox1` | `1.59` (unitless; CV 17.4%) | Kamigaso 2026 Table 2, OX1 receptor (`Hill coefficient`, natural scale) |
+| `lec50_ox2` | `log(1.25)` (ng/mL; CV 10.1%) | Kamigaso 2026 Table 2, OX2 receptor (`EC50`) |
+| `hill_ox2` | `0.779` (unitless; CV 10.8%) | Kamigaso 2026 Table 2, OX2 receptor (`Hill coefficient`, natural scale) |
+| `propSd`, `addSd_ro_ox1`, `addSd_ro_ox2` | `fixed(0)` | Not reported in Kamigaso 2026 (two-stage individual PK fits and deterministic RO extrapolation) |
+| `d/dt(depot) = -ka * depot` | ODE (mg/h) | Kamigaso 2026 Methods Section 2.8 (one-compartment model with first-order absorption) |
+| `d/dt(central) = ka * depot - (cl/vc) * central` | ODE (mg/h) | Kamigaso 2026 Methods Section 2.8 (one-compartment linear elimination) |
+| `Cc = 1000 * central / vc` | Total plasma concentration (ng/mL) | Unit conversion: mg / L * 1000 = ng/mL (Table 3, Figure 4) |
+| `Cu = fu * Cc` | Unbound plasma concentration (ng/mL) | Kamigaso 2026 Methods Section 2.5 and 2.9 |
+| `ro_ox1`, `ro_ox2` | `emax * Cu^hill / (ec50^hill + Cu^hill)` (%) | Kamigaso 2026 Methods Section 2.5 display equation (Sigmoid Emax model) |
+
+# Virtual cohort
+
+Kamigaso 2026 reports typical point estimates (with 95% confidence intervals of
+the mean across 67 individual subject fits) without population inter-individual
+variance components or demographic covariates. The event table below simulates
+the two therapeutic oral doses evaluated in the paper -- 5 mg and 10 mg single
+oral doses -- on a dense observation grid from 0 to 24 h that resolves the
+absorption peak near 0.7 h and covers the full plotting window of Figures 4 and
+5 as well as the NCA horizon of Table 3.
+
+```{r cohort}
+make_dose_arm <- function(dose_mg, id_val) {
+  obs_times <- sort(unique(c(
+    seq(0, 2, by = 0.05),
+    seq(2, 13, by = 0.1),
+    seq(13, 24, by = 0.25)
+  )))
+  trt_label <- sprintf("%g mg", dose_mg)
+
+  dose_row <- tibble::tibble(
+    id        = id_val,
+    time      = 0,
+    amt       = dose_mg,
+    evid      = 1L,
+    cmt       = "depot",
+    dvid      = NA_integer_,
+    treatment = trt_label,
+    dose_mg   = dose_mg
+  )
+  obs_rows <- tibble::tibble(
+    id        = id_val,
+    time      = obs_times,
+    amt       = NA_real_,
+    evid      = 0L,
+    cmt       = "central",
+    dvid      = 1L,
+    treatment = trt_label,
+    dose_mg   = dose_mg
+  )
+  dplyr::bind_rows(dose_row, obs_rows)
+}
+
+events <- dplyr::bind_rows(
+  make_dose_arm(5,  id_val = 1L),
+  make_dose_arm(10, id_val = 2L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+The model is solved with tight numerical tolerances so that the ODE trajectory
+can be checked directly against the closed-form one-compartment Bateman
+solution and against the analytical dose-linearity and receptor-occupancy
+identities.
+
+```{r simulate}
+mod <- readModelDb("Kamigaso_2026_vornorexant")
+ui  <- rxode2::rxode(mod)
+
+quiet_no_omega <- function(w) {
+  if (grepl("without 'omega'", conditionMessage(w))) {
+    invokeRestart("muffleWarning")
+  }
+}
+
+sim <- withCallingHandlers(
+  rxode2::rxSolve(
+    mod,
+    events    = events,
+    keep      = c("treatment", "dose_mg"),
+    rtol      = 1e-10,
+    atol      = 1e-12,
+    useLinCmt = FALSE
+  ),
+  warning = quiet_no_omega
+) |>
+  as.data.frame()
+
+if (is.null(sim$id)) sim$id <- 1L
+sim$treatment <- factor(sim$treatment, levels = c("5 mg", "10 mg"))
+
+# Numerical integrity checks on the ODE path:
+# 1. No NaNs in any output; non-negativity within relative integrator noise.
+stopifnot(
+  !anyNA(sim$Cc),
+  !anyNA(sim$Cu),
+  !anyNA(sim$ro_ox1),
+  !anyNA(sim$ro_ox2),
+  all(sim$Cc >= -1e-6 * max(sim$Cc)),
+  all(sim$ro_ox1 >= 0 & sim$ro_ox1 <= 100),
+  all(sim$ro_ox2 >= 0 & sim$ro_ox2 <= 100)
+)
+
+# 2. ODE solution matches closed-form one-compartment oral Bateman equation.
+ka_tv <- 3.57
+cl_tv <- 13.1
+vc_tv <- 34.3
+ke_tv <- cl_tv / vc_tv
+
+post_dose <- sim[sim$time > 0, ]
+cc_analytic <- 1000 * (post_dose$dose_mg / vc_tv) * (ka_tv / (ka_tv - ke_tv)) *
+  (exp(-ke_tv * post_dose$time) - exp(-ka_tv * post_dose$time))
+rel_err <- abs(post_dose$Cc - cc_analytic) / pmax(cc_analytic, 1e-6)
+stopifnot(max(rel_err) < 1e-5)
+
+# 3. Exact 2:1 dose proportionality between 10 mg and 5 mg plasma profiles.
+c5  <- post_dose$Cc[post_dose$dose_mg == 5]
+c10 <- post_dose$Cc[post_dose$dose_mg == 10]
+stopifnot(max(abs(c10 / c5 - 2)) < 1e-5)
+```
+
+# Replicate published figures
+
+## Figure 2: Unbound plasma concentration vs. OX1 and OX2 receptor occupancy
+
+Figure 2 of Kamigaso 2026 displays the fitted sigmoid Emax curves relating
+unbound plasma vornorexant concentration ($C_u$, 0.01 to 10 ng/mL) to OX1 and
+OX2 receptor occupancy (%). The curve below evaluates the model's exact
+packaged `ini()` parameters across that concentration grid.
+
+```{r figure-2, fig.width = 7, fig.height = 3.6}
+# Replicates Figure 2 of Kamigaso 2026: sigmoid Emax PK/RO relationship.
+th <- ui$theta
+emax_val <- exp(th[["lemax"]])
+ec50_1   <- exp(th[["lec50_ox1"]])
+hill_1   <- th[["hill_ox1"]]
+ec50_2   <- exp(th[["lec50_ox2"]])
+hill_2   <- th[["hill_ox2"]]
+
+cu_grid <- 10^seq(-2, 1, length.out = 200)
+fig2_df <- dplyr::bind_rows(
+  tibble::tibble(
+    Cu       = cu_grid,
+    RO       = emax_val * cu_grid^hill_1 / (ec50_1^hill_1 + cu_grid^hill_1),
+    receptor = "OX1 receptor"
+  ),
+  tibble::tibble(
+    Cu       = cu_grid,
+    RO       = emax_val * cu_grid^hill_2 / (ec50_2^hill_2 + cu_grid^hill_2),
+    receptor = "OX2 receptor"
+  )
+)
+
+ggplot(fig2_df, aes(x = Cu, y = RO, color = receptor)) +
+  geom_line(linewidth = 0.9, linetype = "dashed", show.legend = FALSE) +
+  scale_x_log10(
+    limits = c(0.01, 10),
+    breaks = c(0.01, 0.1, 1, 10),
+    labels = c("0.01", "0.1", "1", "10")
+  ) +
+  scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, by = 20)) +
+  scale_color_manual(values = c("OX1 receptor" = "#2e8b57", "OX2 receptor" = "#4682b4")) +
+  facet_wrap(~receptor) +
+  labs(
+    x       = "Unbound plasma concentration (ng/mL)",
+    y       = "Receptor occupancy (%)",
+    title   = "Figure 2 - Sigmoid Emax PK/RO relationship for OX1 and OX2",
+    caption = "Replicates Figure 2 of Kamigaso 2026 (fitted dashed curves from Table 2 parameters)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4: Simulated human plasma concentration-time profiles
+
+Figure 4 of Kamigaso 2026 shows the simulated human plasma concentration-time
+profiles of vornorexant after single oral doses of 5 mg (green) and 10 mg
+(orange) on a semi-logarithmic scale from 1 to 1000 ng/mL over 0 to 24 h.
+
+```{r figure-4, fig.width = 6.5, fig.height = 4}
+# Replicates Figure 4 of Kamigaso 2026: simulated human plasma PK at 5 and 10 mg.
+fig4_df <- sim[sim$Cc >= 1, ]
+
+ggplot(fig4_df, aes(x = time, y = Cc, color = treatment)) +
+  geom_line(linewidth = 1) +
+  scale_y_log10(
+    limits = c(1, 1000),
+    breaks = c(1, 10, 100, 1000),
+    labels = c("1", "10", "100", "1000")
+  ) +
+  scale_x_continuous(limits = c(0, 24), breaks = seq(0, 24, by = 4)) +
+  scale_color_manual(values = c("5 mg" = "#1b9e77", "10 mg" = "#d95f02")) +
+  labs(
+    x       = "Time after administration (h)",
+    y       = "Plasma concentration (ng/mL)",
+    color   = "Dose",
+    title   = "Figure 4 - Simulated typical plasma concentration-time profiles",
+    caption = "Replicates Figure 4 of Kamigaso 2026 (typical-value trajectory from Table 4 point estimates)."
+  ) +
+  theme_bw()
+```
+
+## Figure 5: Estimated human OX1 and OX2 receptor occupancy-time profiles
+
+Figure 5 of Kamigaso 2026 presents the estimated human OX1 and OX2 receptor
+occupancy-time profiles over 0 to 13 h following single oral doses of 5 mg and
+10 mg. The dashed reference line marks 50% receptor occupancy, corresponding to
+the minimum effective OX2 occupancy threshold observed in rats at 1 mg/kg.
+
+```{r figure-5, fig.width = 7.5, fig.height = 4}
+# Replicates Figure 5 of Kamigaso 2026: estimated human OX1 and OX2 RO profiles.
+fig5_df <- sim |>
+  dplyr::filter(time <= 13) |>
+  dplyr::select(time, treatment, ro_ox1, ro_ox2) |>
+  tidyr::pivot_longer(
+    cols      = c(ro_ox1, ro_ox2),
+    names_to  = "receptor",
+    values_to = "RO"
+  ) |>
+  dplyr::mutate(
+    receptor = dplyr::recode(
+      receptor,
+      ro_ox1 = "OX1 Receptor",
+      ro_ox2 = "OX2 Receptor"
+    )
+  )
+
+ggplot(fig5_df, aes(x = time, y = RO, color = treatment)) +
+  geom_hline(yintercept = 50, linetype = "dashed", color = "grey50") +
+  geom_line(linewidth = 1) +
+  scale_x_continuous(limits = c(0, 13), breaks = seq(0, 12, by = 2)) +
+  scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, by = 10)) +
+  scale_color_manual(values = c("5 mg" = "#1b9e77", "10 mg" = "#d95f02")) +
+  facet_wrap(~receptor) +
+  labs(
+    x       = "Time after administration (h)",
+    y       = "Orexin receptor occupancy (%)",
+    color   = "Dose",
+    title   = "Figure 5 - Estimated human OX1 and OX2 receptor occupancy profiles",
+    caption = "Replicates Figure 5 of Kamigaso 2026. Dashed line: 50% effective OX2 occupancy threshold in rats."
+  ) +
+  theme_bw()
+```
+
+### Landmark receptor occupancy and 6-12 h occupancy half-life checks
+
+Kamigaso 2026 (Results Section 3.4) summarizes estimated human receptor
+occupancy at 0.5 h, 6 h, and 24 h post-dose together with the apparent decay
+half-life of receptor occupancy from 6 to 12 h post-dose. The table below
+compares the typical-value model predictions against the paper's text values
+(which are arithmetic means over the 67 individually fitted subjects).
+
+```{r ro-landmarks}
+mw_vornorexant <- 447.46  # g/mol (Methods Section 2.1)
+
+landmarks <- sim |>
+  dplyr::filter(time %in% c(0.5, 1, 6, 12, 24)) |>
+  dplyr::mutate(
+    Cu_nmol_L = Cu / mw_vornorexant * 1000
+  ) |>
+  dplyr::select(treatment, time, Cc, Cu, Cu_nmol_L, ro_ox1, ro_ox2)
+
+# Verify key directional claims from Kamigaso 2026 Section 3.4:
+# - OX2 occupancy at 0.5 h exceeds 70% at both 5 and 10 mg;
+# - OX1 occupancy exceeds OX2 occupancy at 0.5 and 6 h at both doses;
+# - Both OX1 and OX2 occupancies fall below 1.3% / 2.7% by 24 h.
+ox2_05 <- landmarks$ro_ox2[landmarks$time == 0.5]
+ox1_05 <- landmarks$ro_ox1[landmarks$time == 0.5]
+ox1_24 <- landmarks$ro_ox1[landmarks$time == 24]
+ox2_24 <- landmarks$ro_ox2[landmarks$time == 24]
+stopifnot(
+  length(ox2_05) == 2L,
+  all(ox2_05 > 70),
+  all(ox1_05 > ox2_05),
+  all(ox1_24 < 1.3),
+  all(ox2_24 < 2.7)
+)
+
+# Apparent RO half-lives over 6 to 12 h post-dose (Methods Section 2.9).
+ro_t12 <- sim |>
+  dplyr::filter(time >= 6, time <= 12) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    ro_ox1_t12_h = -log(2) / stats::coef(stats::lm(log(ro_ox1) ~ time))[["time"]],
+    ro_ox2_t12_h = -log(2) / stats::coef(stats::lm(log(ro_ox2) ~ time))[["time"]],
+    .groups = "drop"
+  )
+
+landmarks |>
+  dplyr::mutate(
+    Cc        = round(Cc, 2),
+    Cu        = round(Cu, 3),
+    Cu_nmol_L = round(Cu_nmol_L, 2),
+    ro_ox1    = round(ro_ox1, 1),
+    ro_ox2    = round(ro_ox2, 1)
+  ) |>
+  dplyr::rename(
+    "Dose"          = treatment,
+    "Time (h)"      = time,
+    "Cc (ng/mL)"    = Cc,
+    "Cu (ng/mL)"    = Cu,
+    "Cu (nmol/L)"   = Cu_nmol_L,
+    "OX1 RO (%)"    = ro_ox1,
+    "OX2 RO (%)"    = ro_ox2
+  ) |>
+  knitr::kable(
+    caption = "Typical-value plasma concentrations and receptor occupancies at key post-dose times."
+  )
+
+ro_t12 |>
+  dplyr::mutate(
+    pub_ox1 = c(2.83, 3.99),
+    pub_ox2 = c(3.91, 4.58),
+    ro_ox1_t12_h = round(ro_ox1_t12_h, 2),
+    ro_ox2_t12_h = round(ro_ox2_t12_h, 2)
+  ) |>
+  dplyr::rename(
+    "Dose"                     = treatment,
+    "Model OX1 RO t1/2 (h)"    = ro_ox1_t12_h,
+    "Model OX2 RO t1/2 (h)"    = ro_ox2_t12_h,
+    "Paper OX1 RO t1/2 (h)"    = pub_ox1,
+    "Paper OX2 RO t1/2 (h)"    = pub_ox2
+  ) |>
+  knitr::kable(
+    caption = "Apparent receptor occupancy half-lives from 6 to 12 h post-dose: typical-value model vs. Kamigaso 2026 Section 3.4 means across 67 individual subjects."
+  )
+```
+
+At 0.5 h post-dose, typical OX1 occupancy is 97.7% (5 mg) and 99.2% (10 mg),
+compared with ~95% and ~98% in the paper, and typical OX2 occupancy is 77.0%
+(5 mg) and 85.2% (10 mg), compared with ~70% and ~80% in the paper. At 6 h
+post-dose, typical OX1 occupancy is 68.1% (5 mg) and 86.5% (10 mg) versus ~70%
+and ~85% in the paper, and typical OX2 occupancy is 43.8% (5 mg) and 57.2%
+(10 mg) versus ~50% and ~60% in the paper. At 24 h post-dose, both OX1 (<0.1%)
+and OX2 (<=0.6%) fall well below the paper's upper bounds (<1.3% and <2.7%).
+The shorter typical-value RO half-lives from 6 to 12 h (and slightly lower 6 h
+occupancy) reflect Jensen's inequality when evaluating the nonlinear exponential
+decay at the arithmetic mean CL/F rather than averaging 67 individual subject
+curves with heterogeneous elimination rates (see Assumptions and deviations).
+
+# PKNCA validation
+
+Non-compartmental pharmacokinetic parameters are computed with `PKNCA` on the
+simulated 5 mg and 10 mg single-dose plasma concentration-time profiles.
+
+```{r pknca}
+# Filter only on !is.na(Cc) so the time = 0 pre-dose anchor is preserved;
+# on the 0-24 h horizon every post-dose concentration exceeds 0.015 ng/mL
+# (well above integrator noise), so pmax(Cc, 0) guards without dropping rows.
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive guarantee of time = 0, Cc = 0 for every (id, treatment).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start       = 0,
+  end         = Inf,
+  cmax        = TRUE,
+  tmax        = TRUE,
+  auclast     = TRUE,
+  aucinf.obs  = TRUE,
+  half.life   = TRUE,
+  clast.obs   = TRUE,
+  lambda.z    = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+
+# Deterministic NCA identity checks against exact one-compartment formulas:
+# AUC0-inf = Dose / (CL/F) and t1/2 = log(2) * (Vd/F) / (CL/F).
+nca_tbl <- as.data.frame(nca_res$result)
+auc_10 <- nca_tbl$PPORRES[nca_tbl$treatment == "10 mg" & nca_tbl$PPTESTCD == "aucinf.obs"]
+auc_5  <- nca_tbl$PPORRES[nca_tbl$treatment == "5 mg"  & nca_tbl$PPTESTCD == "aucinf.obs"]
+hl_10  <- nca_tbl$PPORRES[nca_tbl$treatment == "10 mg" & nca_tbl$PPTESTCD == "half.life"]
+stopifnot(
+  length(auc_10) == 1L,
+  length(auc_5)  == 1L,
+  length(hl_10)  == 1L,
+  abs(auc_10 / (10 * 1000 / cl_tv) - 1) < 0.01,
+  abs(auc_5  / (5  * 1000 / cl_tv) - 1) < 0.01,
+  abs(hl_10  / (log(2) * vc_tv / cl_tv) - 1) < 0.01
+)
+
+summary(nca_res)
+```
+
+## Comparison against published NCA
+
+Kamigaso 2026 Table 3 reports observed and individually simulated NCA parameters
+for the 10 mg single oral fasting dose across all 67 subjects (pooled Total:
+observed $C_{\max} = 235 \pm 74.6$ ng/mL, median $t_{\max} = 1.18$ h [range
+0.500-3.18], $\mathrm{AUC}_{0\text{-last}} = 903 \pm 376$ h*ng/mL,
+$\mathrm{AUC}_{0\text{-}\infty} = 906 \pm 376$ h*ng/mL,
+$t_{1/2} = 2.26 \pm 2.68$ h; individually simulated across the 67 fits:
+$C_{\max} = 208 \pm 63.2$ ng/mL, median $t_{\max} = 1.20$ h [range 0.200-2.20],
+$\mathrm{AUC}_{0\text{-last}} = 916 \pm 373$ h*ng/mL,
+$\mathrm{AUC}_{0\text{-}\infty} = 916 \pm 373$ h*ng/mL,
+$t_{1/2} = 1.97 \pm 0.855$ h).
+
+The combined table below compares the packaged typical-value 10 mg PKNCA output
+against the pooled Total Observed reference values from Table 3.
+
+```{r nca_compare}
+published_obs <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~auclast, ~aucinf.obs, ~half.life,
+  "10 mg",    235,   1.18,  903,      906,         2.26
+)
+
+nca_10 <- nca_res$result |>
+  dplyr::filter(treatment == "10 mg")
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_10,
+  reference     = published_obs,
+  by            = "treatment",
+  units         = c(
+    cmax       = "ng/mL",
+    tmax       = "h",
+    auclast    = "h*ng/mL",
+    aucinf.obs = "h*ng/mL",
+    half.life  = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated typical-value 10 mg NCA vs. published pooled observed NCA",
+    "(Kamigaso 2026 Table 3, Total n = 67). * differs from reference by >20%."
+  ),
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+`Cmax` (-5.1%), `AUC0-last` (-15.5%), `AUC0-inf` (-15.7%), and `t1/2` (-19.7%)
+are all within 20% of the published observed means in Table 3 (and even closer
+to the paper's individually simulated means: `Cmax` +7.3%, `AUC0-inf` -16.7%,
+`t1/2` -7.9%). The single starred parameter is `Tmax` (-40.7%, 0.70 h vs.
+observed median 1.18 h, range 0.500-3.18 h), which has two direct causes in the
+source study design and reporting:
+
+1. **Sampling schedule:** Study 209 ($n = 55$ of 67 subjects) collected no blood
+   sample between 0.5 h and 1 h post-dose (nominal 1 h sample had median actual
+   time 1.18 h), whereas Study 304 ($n = 12$) sampled at 0.25, 0.5, 0.75, and
+   1 h and reported a median observed $t_{\max}$ of 0.500 h. The typical-value
+   $t_{\max} = \ln(k_a / k_e) / (k_a - k_e) = 0.70$ h sits between the two
+   studies' observed medians.
+2. **Two-stage arithmetic averaging:** Table 4 reports the arithmetic mean
+   $k_a = 3.57\ \mathrm{h}^{-1}$ across 67 individual fits (95% CI 2.01-5.13,
+   reflecting high inter-individual skewness in absorption rate). Evaluating
+   $t_{\max}$ at the arithmetic mean $k_a$ yields a shorter peak time than the
+   median of individual subject $t_{\max}$ values (1.20 h).
+
+# Assumptions and deviations
+
+* **Typical-value model (no population IIV or residual error):** Kamigaso 2026
+  fitted a one-compartment oral model individually to each of the 67 fasting
+  subjects in Phoenix WinNonlin (version 8.5) and reported only the point
+  estimates and 95% confidence intervals of the mean in Table 4, without
+  between-subject variance components ($\Omega$) or residual-error parameters
+  ($\Sigma$). Rather than inventing variance components, this packaged model
+  carries no etas and fixes `propSd`, `addSd_ro_ox1`, and `addSd_ro_ox2` to 0.
+* **Jensen's inequality vs. Table 3 and Figure 5 averages:** In the paper, the
+  simulated plasma concentrations (Figure 4, Table 3) and receptor occupancy
+  profiles (Figure 5) were generated per subject across all 67 individual fits
+  and then averaged. Because $\mathrm{AUC}_{0\text{-}\infty} = \mathrm{Dose} /
+  (\mathrm{CL}/F)$ is a convex function of $\mathrm{CL}/F$ and $\exp(-k_e t)$ is
+  a convex function of $k_e$, evaluating the model at the arithmetic mean
+  parameters (`CL/F = 13.1 L/h`, `Vd/F = 34.3 L`) yields a slightly lower
+  $\mathrm{AUC}_{0\text{-}\infty}$ (763.4 vs. 916 h*ng/mL, -16.7%), lower
+  6-h unbound concentration at 5 mg (2.03 vs. 3.15 nmol/L in the Discussion),
+  slightly lower 6-h OX2 occupancy (43.8% vs. ~50% at 5 mg; 57.2% vs. ~60% at
+  10 mg), and shorter 6-12 h RO half-lives than the arithmetic mean across 67
+  individual trajectories. No parameters were tuned to compensate for this
+  expected two-stage aggregation difference.
+* **Human unbound fraction:** Derived directly as `fu = 1 - 0.945 = 0.055` from
+  the human plasma protein binding rate of 94.5% stated in Methods Section 2.5.
+  The rat sigmoid Emax parameters (Table 2, estimated using rat plasma protein
+  binding of 92.6%, $f_{u,\mathrm{rat}} = 0.074$) are applied directly to human
+  unbound plasma concentrations following Methods Section 2.9.
+* **Numerical guard for non-integer Hill exponents:** Inside `model()`, unbound
+  plasma concentration is floored via `Cu_pos <- max(Cu, 0)` before raising to
+  `hill_ox1 = 1.59` and `hill_ox2 = 0.779` so that tiny negative ODE integrator
+  undershoots near washout cannot produce `NaN`.
+* **Supplements and errata:** No supplementary material accompanies this article
+  (`pmc-prop-has-supplement: no`), and no erratum or correction notice is
+  present in the PMC XML record as of 2026-12-22.

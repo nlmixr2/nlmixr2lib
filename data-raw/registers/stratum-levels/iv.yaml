@@ -1,0 +1,55 @@
+names:
+- iv
+- sc
+- im
+- oral
+- intranasal
+- rectal
+- intrajejunal
+- td
+type_qualifier: route
+role: Subgroup of a parameter or residual error estimated separately for intravenous,
+  subcutaneous, intramuscular, oral, intranasal, rectal or transdermal (`td`) administration.
+  Every other `ROUTE_<X>` covariate in covariate-columns.md supplies the level `<x>`
+  without an entry here. Subgroup of a parameter or residual error estimated separately
+  for intravenous, subcutaneous, intramuscular, oral, intranasal, rectal or intrajejunal
+  (jejunal infusion through a percutaneous gastrostomy with jejunal extension tube)
+  administration. Every other `ROUTE_<X>` covariate in covariate-columns.md supplies
+  the level `<x>` without an entry here.
+source_aliases:
+- alias: IV
+  note: '`IV` / `SC` / `IM` / `PO` suffixes (`CcpropSdIv`, `expSdIm`).'
+  from: header
+- alias: SC
+  note: '`IV` / `SC` / `IM` / `PO` suffixes (`CcpropSdIv`, `expSdIm`).'
+  from: header
+- alias: IM
+  note: '`IV` / `SC` / `IM` / `PO` suffixes (`CcpropSdIv`, `expSdIm`).'
+  from: header
+- alias: PO
+  note: '`IV` / `SC` / `IM` / `PO` suffixes (`CcpropSdIv`, `expSdIm`).'
+  from: header
+- alias: CcpropSdIv
+  note: '`IV` / `SC` / `IM` / `PO` suffixes (`CcpropSdIv`, `expSdIm`).'
+  from: header
+- alias: expSdIm
+  note: '`IV` / `SC` / `IM` / `PO` suffixes (`CcpropSdIv`, `expSdIm`).'
+  from: header
+example_models:
+- FiedlerKelly_2019_fremanezumab.R
+- Wang_2021_pertuzumab.R
+- Clegg_2024_cilgavimab.R
+- Clegg_2024_tixagevimab.R
+- Thoueille_2024_rilpivirine.R
+- PerezRuixo_2020_esketamine.R
+- Kaikousidis_2023_donepezil_combined_mouse.R
+- Jayachandran_2021_tenofovir.R
+- Othman_2014_levodopa.R
+- Stott_2026_moxidectin_wombat.R
+notes: '`oral`, not `po`. `td`, not `transdermal`, matching the registered `depot_td`
+  compartment and the `_td` parameters already in `Jung_2023_donepezil_singledose.R`
+  and `Oosten_2016_fentanyl.R`. `oral`, not `po`. `intrajejunal` is the complement
+  of `ROUTE_ORAL` when the non-oral arm is an intestinal gel infused into the jejunum
+  (levodopa-carbidopa intestinal gel), spelled out rather than `ij`.'
+gloss: route stratum levels
+section: Stratum-suffixed parameters

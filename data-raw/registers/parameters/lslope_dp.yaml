@@ -1,0 +1,33 @@
+names:
+- lslope_dp
+- slope_dp
+type: paper-named-param
+role: Linear time slope of a disease-progression model written as a FRACTIONAL change
+  of the baseline, `S(t) = rbase * (1 + slope_dp * t)` (optionally with further additive
+  time terms inside the bracket, such as an Emax-in-time arm), so `slope_dp` has units
+  of 1/time and `rbase * slope_dp` is the absolute rate. The bare signed `slope_dp`
+  carries a slope that may be negative (a decline); the log form `lslope_dp` is used
+  when the slope is constrained positive, with IIV `etalslope_dp`. A signed bare slope
+  with log-normal IIV is written `slope_dp * exp(etaslope_dp)`, which keeps every
+  individual slope on the sign of the typical value.
+source_aliases:
+- alias: alpha
+  note: '`alpha`, ''rate of DP'' -- Aziz 2025 Tables 3, 5 and 6.'
+  from: bullet
+- alias: Slope
+  note: '`Slope` -- Mori 2018 Table 2; Kasai 2021.'
+  from: bullet
+example_models:
+- Aziz_2025_T2DM_egfr.R
+- Mori_2018_zoledronicAcid.R
+- Kasai_2021_zoledronicAcid_fracture_bmd.R
+- Kasai_2021_zoledronicAcid_fracture_tracp5b.R
+notes: Documents a name already in use in the Mori 2018 and Kasai 2021 files. Distinct
+  from `slope_placebo` / `slope_drug`, which are ABSOLUTE slopes (endpoint units per
+  time or per concentration) of an additive model, and from the `kprog` of `Mahar_2025_daprodustat.R`,
+  an absolute progression rate. The fractional form is recognisable by the slope multiplying
+  the baseline (`S0 * (1 + alpha * t)`) rather than being added to it (`S0 + alpha
+  * t`); check the units before reusing the name for an absolute slope. Covariate
+  effects that scale the whole trajectory multiply `rbase` and are named `e_<cov>_rbase`.
+gloss: canonical linear fractional disease-progression slope
+section: Paper-named mechanistic parameters

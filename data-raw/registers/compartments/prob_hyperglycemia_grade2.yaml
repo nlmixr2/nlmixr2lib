@@ -1,0 +1,18 @@
+names:
+- prob_hyperglycemia_grade2
+role: Probability (0..1) that a patient experiences a hyperglycemia adverse event
+  of CTCAE grade 2 or worse, in a static landmark exposure-safety logistic model.
+  The severity-qualified sibling of `prob_hyperglycemia`.
+example_models:
+- Liu_2024_saf189s_hyperglycemia_grade2.R
+- Gupta_2022_brigatinib_hyperglycemia_grade2.R
+notes: 'A probability output in `[0, 1]`. Kept as its own canonical rather than folded
+  into `prob_hyperglycemia` for the same reason `prob_teae_grade3` is distinct from
+  an any-grade TEAE endpoint: the grade threshold is a different endpoint fit as a
+  separate model, and in the founding paper the exposure slope on the logit is roughly
+  twice as steep for the graded endpoint (2.036 versus 1.259 per natural-log unit
+  of AUC). The `_grade2` suffix means "grade 2 or worse", matching the source convention
+  "grade >= 2"; use `_grade3` for a grade-3-or-worse threshold, as `prob_teae_grade3`
+  does.'
+gloss: canonical moderate-or-worse hyperglycemia probability output
+section: Paper-specific PD-endpoint output states

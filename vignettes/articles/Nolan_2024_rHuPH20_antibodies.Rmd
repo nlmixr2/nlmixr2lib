@@ -1,0 +1,513 @@
+---
+title: "Ten antibodies co-administered subcutaneously with rHuPH20 (Nolan 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ten antibodies co-administered subcutaneously with rHuPH20 (Nolan 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 7)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Nolan_2024_trastuzumab"))$reference`
+* Article: <https://doi.org/10.1111/cts.13788>
+
+Nolan and Printz (2024) fit one model structure separately to the published
+mean concentration-time profiles of ten monoclonal antibodies that have been
+given intravenously (IV) and subcutaneously (SC) with recombinant human
+hyaluronidase PH20 (rHuPH20). Five of the antibodies also have SC data without
+rHuPH20. The structure (Figure 1) is a two-compartment model with first-order
+SC absorption plus explicit antibody-target binding, target turnover and
+antibody-target complex elimination (full target-mediated drug disposition).
+The ten parameterisations are independent fits and are packaged as ten model
+files sharing this article:
+
+```{r models}
+drugs <- c(
+  "trastuzumab", "daratumumab", "rituximab", "atezolizumab", "pertuzumab",
+  "crenezumab", "tocilizumab", "bococizumab", "adalimumab", "amivantamab"
+)
+model_names <- paste0("Nolan_2024_", drugs)
+names(model_names) <- drugs
+uis <- lapply(model_names, function(nm) rxode2::rxode(readModelDb(nm)))
+vapply(uis, function(ui) ui$description, character(1)) |>
+  tibble::enframe(name = "Antibody", value = "Description") |>
+  knitr::kable()
+```
+
+Units throughout are day, nmol (dose) and nM (concentration). The observation
+`Cc` is the **total** (free plus target-bound) antibody concentration in
+plasma, which is what Figure 2 of the paper plots; `Cfree` (free antibody) and
+`freeTarget` are also returned.
+
+# Population
+
+There are no individual data. For each antibody the authors digitised the mean
+concentration-time profiles of the clinical publications listed in Table 1 and
+fit the model to all routes and dose levels at once by least squares (MATLAB).
+The populations behind those means range from healthy volunteers (tocilizumab,
+bococizumab, adalimumab biosimilar) to patients with breast cancer, multiple
+myeloma, B-cell lymphoma, urothelial and non-small-cell lung cancer, Alzheimer's
+disease and rheumatoid arthritis. No covariates, between-subject variability
+or residual error were estimated, so every model is a typical-value model. The
+per-antibody study populations and dose ranges are in each model's
+`population` metadata, e.g. `readModelDb("Nolan_2024_adalimumab")()$population`.
+
+# Model equations
+
+Figure 1 of the paper writes the system in concentrations (A1, A2, T and AT
+in nM, A0 an amount):
+
+| Figure 1 | Packaged model (amounts in nmol; central, target and complex in V1, peripheral1 in V2) |
+|---|---|
+| dA0/dt = -kabs A0 | `d/dt(depot) <- -ka * depot`; `f(depot) <- fdepot` |
+| dA1/dt = kabs A0/V1 - k12 A1 + k21 A2 (V2/V1) - kel A1 - kon A1 T + koff AT | `d/dt(central) <- ka*depot - k12*central + k21*peripheral1 - kel*central - k1*central*target/vc + k2*complex` |
+| dA2/dt = k12 A1 (V1/V2) - k21 A2 | `d/dt(peripheral1) <- k12*central - k21*peripheral1` |
+| dT/dt = -kon A1 T + koff AT + ksyn - kdeg T | `d/dt(target) <- -k1*central*target/vc + k2*complex + ksyn*vc - kdeg*target` |
+| dAT/dt = kon A1 T - koff AT - kdeg2 AT | `d/dt(complex) <- k1*central*target/vc - k2*complex - kint*complex` |
+| T(0) = Tss | `target(0) <- rbase_target * vc` |
+
+Table 1 derivations used inside `model()`: kel = CL/V1, k12 = Q/V1,
+k21 = Q/V2, ksyn = Tss kdeg, koff = Kd kon, and kdeg2 = kdeg for a cell-surface
+target or kel for a soluble target (Methods). The paper's ka / kaPH20 and
+F / FPH20 are SC absorption without / with rHuPH20; in the five models that
+have both, the covariate `CONMED_HYALURONIDASE` (1 = SC dose given with
+rHuPH20) selects between them.
+
+# Source trace
+
+Every `ini()` value carries a comment naming its Table 1 row and the source
+Table 1 gives for it: `[F]` fitted to the pooled mean profiles, a reference
+number when taken from a cited publication, `[C]` when calculated. The table
+below collects the packaged values (back-transformed) for all ten antibodies.
+
+```{r source-trace}
+param_rows <- c(
+  lvc = "V1 (L)", lvp = "V2 (L)", lcl = "CL (L/day)", lq = "Q (L/day)",
+  lka_nohyaluronidase = "ka (1/day)", lfdepot_nohyaluronidase = "F",
+  lka = "kaPH20 (1/day)", lka_hyaluronidase = "kaPH20 (1/day)",
+  lfdepot = "FPH20", lfdepot_hyaluronidase = "FPH20",
+  lrbase_target = "Tss (nM)", lkdeg = "kdeg (1/day)", lkd = "Kd (nM)",
+  lk1 = "kon (1/(nM*day))"
+)
+packaged <- bind_rows(lapply(names(uis), function(d) {
+  ini <- uis[[d]]$iniDf
+  tibble(antibody = d, name = ini$name, value = exp(ini$est), fixed = ini$fix)
+})) |>
+  mutate(parameter = unname(param_rows[name]))
+stopifnot(!anyNA(packaged$parameter))
+packaged |>
+  mutate(value = paste0(signif(value, 3), ifelse(fixed, " (fixed)", ""))) |>
+  select(parameter, antibody, value) |>
+  pivot_wider(names_from = antibody, values_from = value, values_fill = "-") |>
+  mutate(parameter = factor(parameter, levels = unique(unname(param_rows)))) |>
+  arrange(parameter) |>
+  rename("Table 1 row" = parameter) |>
+  knitr::kable(caption = "Packaged ini() values (Nolan 2024 Table 1). '-' = not applicable.")
+```
+
+Fixed status follows the Methods: target and binding parameters were defined
+from the literature and fixed, and two-compartment and SC parameters taken
+from a cited publication were held at that value unless re-fitting was needed,
+so only the `[F]` entries are unfixed.
+
+## Derived rates against the printed Table 1 values
+
+Table 1 also prints the derived rates (`[C]` rows). Recomputing them from the
+packaged parameters checks the transcription of every primary value.
+
+```{r derived-check}
+printed <- tibble::tribble(
+  ~antibody,      ~kel, ~k12, ~k21, ~ksyn, ~koff, ~kdeg2,
+  "trastuzumab",  0.05, 0.20, 0.15, 12.5,  432,   1.65,
+  "daratumumab",  0.10, 0.25, 0.28, 0.89,  380,   5.33,
+  "rituximab",    0.04, 0.26, 0.18, 6.80,  691,   4.08,
+  "atezolizumab", 0.06, 0.17, 0.15, 0.00,  25.9,  0.06,
+  "pertuzumab",   0.06, 0.22, 0.25, 9.93,  69.1,  1.65,
+  "crenezumab",   0.06, 0.05, 0.09, 0.35,  346,   0.06,
+  "tocilizumab",  0.11, 0.23, 0.28, 7.20,  116,   8.32,
+  "bococizumab",  0.11, 0.10, 0.09, 46.9,  0.86,  0.11,
+  "adalimumab",   0.10, 0.25, 0.28, 0.01,  8.64,  0.10,
+  "amivantamab",  0.10, 0.40, 0.28, 3.47,  60.5,  4.16
+) |>
+  pivot_longer(-antibody, names_to = "rate", values_to = "printed")
+
+# Solve each model once with no dose and read the derived rates off the output.
+derived <- bind_rows(lapply(drugs, function(d) {
+  ev <- data.frame(id = 1, time = c(0, 1), evid = 0, cmt = "central", CONMED_HYALURONIDASE = 0)
+  s <- as.data.frame(rxSolve(uis[[d]], events = ev, returnType = "data.frame"))
+  tibble(
+    antibody = d, kel = s$kel[1], k12 = s$k12[1], k21 = s$k21[1],
+    ksyn = s$ksyn[1], koff = s$k2[1], kdeg2 = s$kint[1]
+  )
+})) |>
+  pivot_longer(-antibody, names_to = "rate", values_to = "packaged")
+
+cmp_rates <- inner_join(printed, derived, by = c("antibody", "rate")) |>
+  mutate(
+    abs_diff = abs(packaged - printed),
+    rel_diff_pct = ifelse(printed > 0, 100 * abs_diff / printed, NA_real_)
+  )
+stopifnot(nrow(cmp_rates) == 60)
+
+# kel, k12, k21, koff and kdeg2 are printed to 2-3 significant figures from
+# the same inputs, so they agree to within half a unit in the last printed
+# digit plus the rounding of CL, Q and V. ksyn is printed from the UNROUNDED
+# Tss, while Table 1 prints Tss itself to 1-3 significant figures, so ksyn is
+# allowed 6% (largest: crenezumab, Tss 0.06 printed vs 0.063 implied).
+ok_rate <- with(cmp_rates, ifelse(
+  rate == "ksyn",
+  abs_diff <= pmax(0.006, 0.06 * printed),
+  abs_diff <= pmax(0.0075, 0.012 * printed)
+))
+cmp_rates |>
+  filter(rate == "ksyn" | is.na(rel_diff_pct) | rel_diff_pct > 1) |>
+  mutate(across(c(packaged, rel_diff_pct), \(x) signif(x, 3))) |>
+  knitr::kable(caption = "Derived rates that differ from the printed value by more than 1% (and every ksyn).")
+stopifnot(all(ok_rate))
+```
+
+# Validation
+
+## Target steady state
+
+Without drug the target must stay at its steady state Tss for every antibody.
+
+```{r steady-state}
+ss_check <- bind_rows(lapply(drugs, function(d) {
+  ev <- data.frame(id = 1, time = seq(0, 30, by = 5), evid = 0, cmt = "central", CONMED_HYALURONIDASE = 0)
+  s <- as.data.frame(rxSolve(uis[[d]], events = ev, returnType = "data.frame"))
+  tibble(antibody = d, max_rel_dev = max(abs(s$freeTarget / s$rbase_target - 1)))
+}))
+stopifnot(all(ss_check$max_rel_dev < 1e-6))
+knitr::kable(ss_check, digits = 10)
+```
+
+## Linear-limit closed form (PKNCA)
+
+For adalimumab the target pool is tiny (Tss = 0.0003 nM; the target-mediated
+flux is at most ksyn V1 = 0.03 nmol/day against doses of hundreds of nmol), so
+the total-antibody AUC must equal F Dose / CL whatever the binding. PKNCA's
+AUC0-inf of a single 1 mg/kg IV bolus, and of 2.3 mg/kg SC with and without
+rHuPH20, is compared with that closed form. Doses in mg/kg are converted to
+nmol with a 70 kg body weight and a 150 kDa antibody molecular weight
+(assumption; see below).
+
+```{r linear-limit}
+mgkg_to_nmol <- function(mgkg, wt = 70, mw_kda = 150) mgkg * wt * 1e3 / mw_kda
+
+make_arm <- function(id, mgkg, route, obs_times, dose_times = 0) {
+  amt <- mgkg_to_nmol(mgkg)
+  dose <- if (route == "IV") {
+    data.frame(id = id, time = dose_times, evid = 1, amt = amt, cmt = "central")
+  } else {
+    data.frame(id = id, time = dose_times, evid = 1, amt = amt, cmt = "depot")
+  }
+  obs <- data.frame(id = id, time = obs_times, evid = 0, amt = 0, cmt = "central")
+  bind_rows(dose, obs) |>
+    mutate(
+      CONMED_HYALURONIDASE = as.integer(route == "PH20"),
+      route = route, dose_mgkg = mgkg,
+      arm = sprintf("%s mg/kg %s", mgkg, route)
+    ) |>
+    arrange(time, desc(evid))
+}
+
+grid <- sort(unique(c(seq(0, 2, by = 0.05), seq(2, 400, by = 0.5))))
+ev_ada <- bind_rows(
+  make_arm(1, 1, "IV", grid),
+  make_arm(2, 2.3, "SC", grid),
+  make_arm(3, 2.3, "PH20", grid)
+)
+sim_ada <- rxSolve(uis$adalimumab, events = ev_ada, keep = c("arm", "dose_mgkg"),
+                   returnType = "data.frame", rtol = 1e-10, atol = 1e-12)
+
+conc_ada <- sim_ada |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  select(id, time, Cc, arm)
+dose_ada <- ev_ada |> filter(evid == 1) |> select(id, time, amt, arm)
+nca_ada <- pk.nca(PKNCAdata(
+  PKNCAconc(conc_ada, Cc ~ time | arm + id),
+  PKNCAdose(dose_ada, amt ~ time | arm + id),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                         aucinf.obs = TRUE, half.life = TRUE)
+))
+auc_ada <- as.data.frame(nca_ada) |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  select(arm, aucinf = PPORRES)
+
+pars_ada <- packaged |> filter(antibody == "adalimumab") |> select(name, value) |> tibble::deframe()
+closed_ada <- tibble(
+  arm = c("1 mg/kg IV", "2.3 mg/kg SC", "2.3 mg/kg PH20"),
+  F = c(1, pars_ada[["lfdepot_nohyaluronidase"]], pars_ada[["lfdepot_hyaluronidase"]]),
+  amt = mgkg_to_nmol(c(1, 2.3, 2.3))
+) |>
+  mutate(auc_closed = F * amt / pars_ada[["lcl"]])
+lin_check <- inner_join(auc_ada, closed_ada, by = "arm") |>
+  mutate(pct_diff = 100 * (aucinf / auc_closed - 1))
+knitr::kable(lin_check, digits = 3,
+             caption = "Adalimumab: PKNCA AUC0-inf (nM*day) against F*Dose/CL.")
+stopifnot(nrow(lin_check) == 3, all(abs(lin_check$pct_diff) < 1))
+```
+
+## Paper's summary statements
+
+The Results state that SC absorption with rHuPH20 is about 30% faster than
+without it, that V1 and V2 vary across antibodies by about 20% CV, CL and Q by
+about 40% CV, ka and kaPH20 by less than 20% CV, and F and FPH20 by about 12%
+CV once bococizumab is excluded (Figure 3). Recomputed from the packaged
+values:
+
+```{r summary-claims}
+wide <- packaged |> select(antibody, name, value) |>
+  pivot_wider(names_from = name, values_from = value) |>
+  mutate(
+    ka_sc = lka_nohyaluronidase,
+    ka_ph20 = coalesce(lka_hyaluronidase, lka),
+    f_sc = lfdepot_nohyaluronidase,
+    f_ph20 = coalesce(lfdepot_hyaluronidase, lfdepot)
+  )
+cv <- function(x) 100 * sd(x, na.rm = TRUE) / mean(x, na.rm = TRUE)
+no_boco <- wide$antibody != "bococizumab"
+claims <- tibble(
+  quantity = c("V1", "V2", "CL", "Q", "ka", "kaPH20", "F (excl. bococizumab)", "FPH20 (excl. bococizumab)"),
+  mean = c(mean(wide$lvc), mean(wide$lvp), mean(wide$lcl), mean(wide$lq),
+           mean(wide$ka_sc, na.rm = TRUE), mean(wide$ka_ph20),
+           mean(wide$f_sc[no_boco], na.rm = TRUE), mean(wide$f_ph20[no_boco])),
+  cv_pct = c(cv(wide$lvc), cv(wide$lvp), cv(wide$lcl), cv(wide$lq),
+             cv(wide$ka_sc), cv(wide$ka_ph20), cv(wide$f_sc[no_boco]), cv(wide$f_ph20[no_boco]))
+)
+knitr::kable(claims, digits = 3)
+ka_ratio <- mean(wide$ka_ph20) / mean(wide$ka_sc, na.rm = TRUE)
+ka_ratio
+stopifnot(
+  abs(ka_ratio - 1.3) < 0.05,                      # "approximately 30% higher"
+  all(claims$cv_pct[5:6] < 20),                    # ka, kaPH20 "<20% CV"
+  all(abs(claims$cv_pct[7:8] - 12) < 4),           # F, FPH20 "~12% CV"
+  all(abs(claims$cv_pct[1:2] - 20) < 5),           # V1, V2 "~20% CV"
+  all(abs(claims$cv_pct[3:4] - 40) < 10)           # CL, Q "~40% CV"
+)
+```
+
+The mean kaPH20 / mean ka ratio is `r round(ka_ratio, 2)`, matching the
+"approximately 30% higher" of the Results and the abstract.
+
+# Replicate Figure 2
+
+Figure 2 overlays each antibody's model curves on the digitised mean clinical
+data. The curves below re-simulate every regimen in the Figure 2 legends.
+Doses are converted from mg/kg as above, IV doses are given as boluses, and
+the regimens follow the legends: single doses except pertuzumab (every 3 weeks,
+plotted over the eighth cycle from day 147 as in the figure) and amivantamab
+(weekly, plotted from the fifth dose on day 28).
+
+```{r figure-2-events}
+arms <- tibble::tribble(
+  ~antibody,      ~mgkg, ~route, ~tmax,
+  "trastuzumab",  6,     "IV",   84,
+  "trastuzumab",  8,     "PH20", 84,
+  "trastuzumab",  12,    "PH20", 84,
+  "daratumumab",  1,     "IV",   20,
+  "daratumumab",  2,     "IV",   20,
+  "daratumumab",  4,     "IV",   20,
+  "daratumumab",  8,     "IV",   20,
+  "daratumumab",  16,    "IV",   20,
+  "daratumumab",  24,    "IV",   20,
+  "daratumumab",  16,    "PH20", 20,
+  "daratumumab",  24,    "PH20", 20,
+  "rituximab",    3,     "IV",   84,
+  "rituximab",    14,    "IV",   84,
+  "rituximab",    10,    "IV",   84,
+  "rituximab",    10,    "PH20", 84,
+  "rituximab",    17,    "PH20", 84,
+  "rituximab",    22,    "PH20", 84,
+  "atezolizumab", 1,     "IV",   21,
+  "atezolizumab", 3,     "IV",   21,
+  "atezolizumab", 10,    "IV",   21,
+  "atezolizumab", 15,    "IV",   21,
+  "atezolizumab", 20,    "IV",   21,
+  "atezolizumab", 25,    "PH20", 21,
+  "pertuzumab",   6,     "IV",   182,
+  "pertuzumab",   9,     "PH20", 182,
+  "crenezumab",   15,    "IV",   84,
+  "crenezumab",   30,    "IV",   84,
+  "crenezumab",   45,    "IV",   84,
+  "crenezumab",   60,    "IV",   84,
+  "crenezumab",   120,   "IV",   84,
+  "crenezumab",   50,    "SC",   84,
+  "crenezumab",   100,   "PH20", 84,
+  "tocilizumab",  1.15,  "IV",   32,
+  "tocilizumab",  2.3,   "IV",   32,
+  "tocilizumab",  1.15,  "SC",   32,
+  "tocilizumab",  2.3,   "SC",   32,
+  "tocilizumab",  2.3,   "PH20", 32,
+  "tocilizumab",  4.6,   "PH20", 32,
+  "tocilizumab",  9.2,   "PH20", 32,
+  "bococizumab",  0.3,   "IV",   56,
+  "bococizumab",  1,     "IV",   56,
+  "bococizumab",  3,     "IV",   56,
+  "bococizumab",  4.3,   "SC",   56,
+  "bococizumab",  2.15,  "PH20", 56,
+  "bococizumab",  4.3,   "PH20", 56,
+  "bococizumab",  6.45,  "PH20", 56,
+  "adalimumab",   0.25,  "IV",   63,
+  "adalimumab",   0.5,   "IV",   63,
+  "adalimumab",   1,     "IV",   63,
+  "adalimumab",   0.6,   "SC",   63,
+  "adalimumab",   2.3,   "SC",   63,
+  "adalimumab",   2.3,   "PH20", 63,
+  "amivantamab",  2,     "IV",   42,
+  "amivantamab",  5,     "IV",   42,
+  "amivantamab",  10,    "IV",   42,
+  "amivantamab",  15,    "IV",   42,
+  "amivantamab",  20,    "IV",   42,
+  "amivantamab",  25,    "IV",   42,
+  "amivantamab",  15,    "SC",   42,
+  "amivantamab",  15,    "PH20", 42
+) |>
+  mutate(id = row_number())
+dose_times_for <- function(antibody) {
+  switch(antibody,
+    pertuzumab = seq(0, 147, by = 21),
+    amivantamab = seq(0, 28, by = 7),
+    0
+  )
+}
+plot_start <- c(pertuzumab = 147, amivantamab = 28)
+
+sim_fig2 <- bind_rows(lapply(drugs, function(d) {
+  a <- filter(arms, antibody == d)
+  ev <- bind_rows(lapply(seq_len(nrow(a)), function(i) {
+    obs <- sort(unique(c(seq(0, a$tmax[i], by = 0.25), seq(0, 2, by = 0.02))))
+    make_arm(a$id[i], a$mgkg[i], a$route[i], obs, dose_times_for(d))
+  }))
+  stopifnot(!anyDuplicated(unique(ev[, c("id", "time", "evid")])))
+  rxSolve(uis[[d]], events = ev, keep = c("arm", "route", "dose_mgkg"),
+          returnType = "data.frame") |>
+    mutate(antibody = d)
+}))
+sim_fig2 <- sim_fig2 |>
+  filter(is.na(plot_start[antibody]) | time >= plot_start[antibody])
+stopifnot(all(is.finite(sim_fig2$Cc)))
+```
+
+```{r figure-2, fig.height = 9}
+sim_fig2 |>
+  mutate(antibody = factor(antibody, levels = drugs)) |>
+  ggplot(aes(time, Cc, colour = arm, linetype = route)) +
+  geom_line() +
+  facet_wrap(~antibody, scales = "free", ncol = 3) +
+  labs(x = "Time (day)", y = "Total antibody concentration (nM)",
+       caption = "Replicates the model curves of Figure 2 of Nolan 2024.") +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+Read against Figure 2 by eye, the curves reproduce the published ones for
+nine of the ten antibodies: a 6 mg/kg trastuzumab bolus starts at dose / V1 =
+`r round(mgkg_to_nmol(6) / 2.2)` nM against the ~1200 nM of the first
+Shpilberg symbol, and the rHuPH20 peaks of atezolizumab 25 mg/kg (~1200 nM
+near day 5), pertuzumab 9 mg/kg (~900 nM), tocilizumab 9.2 mg/kg (~470 nM) and
+adalimumab 2.3 mg/kg (~115 nM) fall where the paper's curves peak. The
+amivantamab curves sit about 25-40% above the figure's; the regimen behind the
+legend's mg/kg labels is not printed (see below).
+
+## Target-mediated nonlinearity
+
+For cell-surface targets with high expression and short half-life the
+total-antibody AUC is less than dose-proportional at low doses. PKNCA over the
+single-dose IV arms of daratumumab (Tss = 0.17 nM, kdeg = 5.33/day) and
+trastuzumab (Tss = 7.58 nM, kdeg = 1.65/day):
+
+```{r tmdd-nonlinearity}
+ev_nl <- bind_rows(
+  make_arm(1, 1, "IV", grid), make_arm(2, 4, "IV", grid), make_arm(3, 16, "IV", grid)
+)
+nca_nl <- bind_rows(lapply(c("daratumumab", "trastuzumab"), function(d) {
+  s <- rxSolve(uis[[d]], events = ev_nl, keep = c("arm"), returnType = "data.frame",
+               rtol = 1e-10, atol = 1e-12) |>
+    filter(!is.na(Cc)) |>
+    mutate(Cc = pmax(Cc, 0), antibody = d)
+  res <- pk.nca(PKNCAdata(
+    PKNCAconc(select(s, id, time, Cc, arm, antibody), Cc ~ time | antibody + arm + id),
+    PKNCAdose(ev_nl |> filter(evid == 1) |> mutate(antibody = d) |> select(id, time, amt, arm, antibody),
+              amt ~ time | antibody + arm + id),
+    intervals = data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+  ))
+  as.data.frame(res)
+}))
+nl_tab <- nca_nl |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  select(antibody, arm, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  mutate(dose_nmol = mgkg_to_nmol(as.numeric(sub(" .*", "", arm))),
+         auc_per_dose = aucinf.obs / dose_nmol) |>
+  arrange(antibody, dose_nmol)
+nl_tab |>
+  rename("Cmax (nM)" = cmax, "AUC0-inf (nM*day)" = aucinf.obs,
+         "t1/2 (day)" = half.life, "AUC/Dose (day/L)" = auc_per_dose) |>
+  knitr::kable(digits = 3)
+
+# Deterministic models: the dose-normalised AUC rises with dose (saturation of
+# the target-mediated pathway) and stays below the linear limit 1/CL.
+for (d in c("daratumumab", "trastuzumab")) {
+  x <- filter(nl_tab, antibody == d)
+  cl_d <- packaged$value[packaged$antibody == d & packaged$name == "lcl"]
+  stopifnot(nrow(x) == 3, all(diff(x$auc_per_dose) > 0), all(x$auc_per_dose < 1 / cl_d))
+}
+```
+
+No published NCA values exist for these fits, so there is no NCA comparison
+table.
+
+# Assumptions and deviations
+
+- **Dose conversion for the figure.** The model is in nmol and nM, as the
+  paper's target and binding parameters are; Figure 2 labels doses in mg/kg.
+  Neither the body weight nor the molecular weight used for the conversion is
+  printed. The article uses 70 kg and 150 kDa, which put the first IV
+  trastuzumab point at the ~1200 nM of Figure 2; individual antibodies'
+  molecular weights differ by a few percent.
+- **IV dosing as a bolus.** Infusion durations are not given in the paper.
+- **Multiple-dose regimens in Figure 2.** Pertuzumab (fixed-dose combination,
+  every 3 weeks) is simulated with the legend's maintenance doses every 21
+  days and no loading dose; amivantamab with weekly doses up to day 28. The
+  paper does not state the regimens it simulated. The amivantamab curves come
+  out about 25-40% higher than Figure 2's, which points to a different dose
+  history or dose conversion behind the figure; the parameters were not
+  adjusted.
+- **Rituximab legend.** The Figure 2 legend reads "Maloney 14 mg/kg PH20" but
+  marks the arm with the IV circle symbol and Maloney et al. dosed
+  intravenously; it is simulated as IV.
+- **Tss printed to 1-3 significant figures.** For the cell-surface targets
+  Table 1 derives Tss = XR XC / NA 1e9; the printed Tss and ksyn match
+  NA = 6.00e23 rather than the 6.02e23 of the Methods text, and ksyn is printed
+  from the unrounded Tss. The packaged models use the printed Tss (largest
+  difference: daratumumab 0.17 nM printed vs 0.167 nM implied, and crenezumab,
+  whose printed ksyn implies Tss = 0.063 nM against 0.06 printed).
+- **Target half-life printed rounded.** kdeg is taken from the printed kdeg
+  row, which is more precise than the printed t1/2 (e.g. adalimumab
+  t1/2 = 0.02 day printed, kdeg = 33.3/day = ln 2 / 0.0208 day).
+- **Tocilizumab complex elimination.** Table 1 footnote b says (s)IL6R was
+  treated as a soluble target, for which the Methods set kdeg2 = kel, but
+  Table 1 prints kdeg2 = 8.32/day = kdeg (the cell-surface rule). The printed
+  value is used.
+- **No IIV or residual error.** The fits are to mean data by least squares; the
+  models are typical-value models and carry no error model.
+- **rHuPH20 covariate.** For crenezumab, tocilizumab, bococizumab, adalimumab
+  and amivantamab, `CONMED_HYALURONIDASE` selects ka/F (0) or kaPH20/FPH20 (1)
+  for the SC dose. For the other five antibodies only SC data with rHuPH20
+  exist, so their single `lka` / `lfdepot` are the rHuPH20 values and no
+  covariate is needed.
+- No correction notice for the article was found on 2026-12-09.

@@ -193,18 +193,18 @@ relative to the untreated viral peak (peak-3 day, peak, peak+3 day).
 # re-listed here so a scenario is a self-contained
 # {structural + intervention + t_intervention} vector.
 default_params <- c(
-  lT0            = log(1.33e5),
-  lV0            = log(0.1),
-  lk             = log(3),
+  lt0            = log(1.33e5),
+  lv0            = log(0.1),
+  lktr_eclipse             = log(3),
   ldelta         = log(0.60),
   lrho           = log(22.7),
-  lc             = log(10),
-  lR0            = log(8.6),
+  lkel_virus             = log(10),
+  lr0            = log(8.6),
   imax_beta      = 0,
-  imax_k         = 0,
+  imax_ktr_eclipse         = 0,
   imax_rho       = 0,
   smax_delta     = 0,
-  smax_c         = 0,
+  smax_kel_virus         = 0,
   t_intervention = 1e6
 )
 
@@ -248,7 +248,7 @@ intervention_times <- c(
 
 # Table 1 rows: 5 single-target interventions x 3 intervention times
 scan_grid <- expand.grid(
-  target = c("imax_beta", "imax_k", "imax_rho", "smax_delta", "smax_c"),
+  target = c("imax_beta", "imax_ktr_eclipse", "imax_rho", "smax_delta", "smax_kel_virus"),
   t_lab  = names(intervention_times),
   stringsAsFactors = FALSE
 )
@@ -263,10 +263,10 @@ scan_res <- purrr::pmap_dfr(scan_grid, function(target, t_lab, effect, t_interve
 # Merge readable target labels
 target_label <- c(
   imax_beta  = "beta (inhibit infection)",
-  imax_k     = "k (delay productivity)",
+  imax_ktr_eclipse     = "k (delay productivity)",
   imax_rho   = "rho (inhibit virion release)",
   smax_delta = "delta (promote infected cell death)",
-  smax_c     = "c (promote virion kill)"
+  smax_kel_virus     = "c (promote virion kill)"
 )
 scan_res$target_label <- target_label[scan_res$target]
 scan_res$t_lab <- factor(rep(names(intervention_times), each = 5),
@@ -323,14 +323,14 @@ combos <- list(
   list(mods = "imax_beta",  effects = inhib_effect, label = "beta (single)"),
   list(mods = "smax_delta", effects = stim_effect,  label = "delta (single)"),
   list(mods = "imax_rho",   effects = inhib_effect, label = "rho (single)"),
-  list(mods = "smax_c",     effects = stim_effect,  label = "c (single)"),
+  list(mods = "smax_kel_virus",     effects = stim_effect,  label = "c (single)"),
   list(mods = c("smax_delta", "imax_rho"),
        effects = c(stim_effect, inhib_effect),
        label = "delta+rho (2-target)"),
-  list(mods = c("smax_delta", "imax_rho", "smax_c"),
+  list(mods = c("smax_delta", "imax_rho", "smax_kel_virus"),
        effects = c(stim_effect, inhib_effect, stim_effect),
        label = "delta+rho+c (3-target)"),
-  list(mods = c("imax_beta", "smax_delta", "imax_rho", "smax_c"),
+  list(mods = c("imax_beta", "smax_delta", "imax_rho", "smax_kel_virus"),
        effects = c(inhib_effect, stim_effect, inhib_effect, stim_effect),
        label = "beta+delta+rho+c (4-target)")
 )
@@ -373,7 +373,7 @@ the intervention shifts earlier.
 t_int_grid <- seq(peak_time_nat - 6, peak_time_nat + 6, by = 1)
 sweep_res <- purrr::map_dfr(t_int_grid, function(ti) {
   s <- run_combo(
-    mods    = c("smax_delta", "imax_rho", "smax_c"),
+    mods    = c("smax_delta", "imax_rho", "smax_kel_virus"),
     effects = c(stim_effect,  inhib_effect, stim_effect),
     t_int   = ti,
     label   = "delta+rho+c"

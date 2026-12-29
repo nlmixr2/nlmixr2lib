@@ -1,0 +1,6 @@
+names:
+- kdes
+type: paper-named-param
+role: Receptor / target desensitisation rate constant (1 / time).
+gloss: canonical desensitisation rate
+section: Paper-named mechanistic parameters

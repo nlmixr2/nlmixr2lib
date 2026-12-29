@@ -1,0 +1,17 @@
+names:
+- thalf_age_cl
+type: paper-named-param
+role: 'Age, in years, over which the remaining fractional deficit of a parameter halves
+  in the exponential maturation form `cl <- exp(lcl) * (1 - e_age_cl * exp(-log(2)
+  * AGE / thalf_age_cl))`, where `e_age_cl` is the fractional reduction at birth (AGE
+  = 0). The family is `thalf_age_<param>`: substitute the parameter''s own stem for
+  other parameters.'
+example_models: Jamois_2025_tocilizumab_ra.R
+notes: Ratified 2026-12-02. Quantity-first like its hyperbolic sibling [[age50_kel]]
+  (`age50_<param>`, the age at HALF of the effect), with the same `age` axis in years;
+  this one is the half-life of an exponential approach, so the two are not interchangeable.
+  Distinct from the postnatal-age decay RATE `l<param>_pna_kdes` (1/day of postnatal
+  age) and from the time-on-study half-time [[cl_t50]].
+gloss: canonical half-life, in years of age, of an exponential age-maturation of a
+  parameter
+section: Bare structural PK parameters

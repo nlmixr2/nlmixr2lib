@@ -1,0 +1,28 @@
+kind: pattern
+pattern:
+- kp_<tissue>
+type: bare-pk
+role: Bare counterparts of the `lkp_<tissue>` family. Unitless equilibrium ratio of
+  concentration in one named anatomical tissue to concentration in plasma (or serum),
+  used inside `model` either as the exponentiated form of an `ini` entry (`pc_liver
+  <- exp(lpc_liver)`) or as a value computed in place from the source paper's physicochemical
+  prediction equations.
+source_aliases:
+- alias: Kp
+  note: '`Kp` -- near-universal PBPK notation, subscripted by tissue.'
+  from: bullet
+example_models:
+- Levitt_2005_propofol_pbpk.R
+- Mi_2023_cefquinome_pbpk.R
+- Gaohua_2012_pregnancy_pbpk_midazolam.R
+- Litjens_2023_linezolid_cns_pbpk.R
+- Yang_2023_diclazuril_chicken_pbpk.R
+- Kang_2023_artesunate_hamster_pbpk.R
+- TarnokiZach_2023_tb501_invitro.R
+- Himstedt_2020_lung_retention_rat.R
+notes: Many PBPK models compute additional bare `kp_*` names that are qualifiers rather
+  than tissues (`kp_free`, `kp_bound`, `kp_preg`) or per-tissue loop indices (`kp_i`);
+  those are local `model()` intermediates and are intentionally not registered as
+  canonicals.
+gloss: canonical bare tissue-to-plasma partition coefficients
+section: Bare structural PK parameters

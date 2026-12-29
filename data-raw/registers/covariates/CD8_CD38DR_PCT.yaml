@@ -1,0 +1,53 @@
+names:
+- CD8_CD38DR_PCT
+type: continuous
+scope: general
+scope_qualifier: the activated-CD8 double-positive fraction is the canonical systemic-immune-activation
+  readout across HIV, tuberculosis, sepsis and post-transplant popPK cohorts, and
+  inflammation-mediated suppression of drug metabolism is a recurring extraction class
+  (the `CRP` and `IL6` entries cover the soluble-marker side of the same mechanism).
+units: '%'
+description: 'Percentage of peripheral-blood CD8+ T lymphocytes that co-express CD38
+  and HLA-DR, measured by multiparameter flow cytometry on peripheral blood mononuclear
+  cells. This double-positive fraction is the standard quantitative index of *systemic
+  immune activation* in HIV immunology: it is elevated in untreated HIV infection
+  and in active tuberculosis, tracks disease activity independently of the depth of
+  CD4 depletion, and is the mechanistic hypothesis by which inflammation suppresses
+  hepatic drug-metabolising enzyme activity. Measured per subject per occasion (it
+  changes with antiretroviral therapy and with anti-TB therapy), so it is a time-varying
+  covariate at occasion resolution rather than a time-fixed baseline. Enters clearance
+  as a continuous term normalised to a cohort reference level. Units: a percentage
+  of the parent CD8+ gate, not of total lymphocytes and not an absolute count; document
+  the per-model reference/normalisation value in `covariateData[[CD8_CD38DR_PCT]]$notes`.'
+source_aliases:
+- alias: CD38DR_CD8
+  note: '`CD38DR_CD8` / `CD8_ACT` -- bare-name dataset column variants; same orientation
+    as the canonical, no transformation, but confirm the source reports a percentage
+    (0-100) rather than a fraction (0-1) before use.'
+  from: bullet
+example_models: Vinnard_2017_isoniazid.R
+notes: 'Reference: enters as a median-normalised power term `(CD8_CD38DR_PCT / ref)^exponent`
+  against the cohort median (36.9% in the founding example). Record the form and the
+  normalising value in each model''s `covariateData` notes; the normalisation is what
+  keeps the base typical value interpretable as the clearance at the cohort-median
+  activation level. Report as a percentage (0 to 100) to match the flow-cytometry
+  convention every source paper uses; a source supplying a 0-to-1 fraction must be
+  multiplied by 100 on the way in. Because the canonical form is ratio-normalised,
+  the percent-versus-fraction choice does not change the fitted covariate effect,
+  but it does change what the normalising reference value means, so the two must be
+  kept consistent within a model. Distinct from `CD4_ABS` (the absolute CD4+ count,
+  which measures the *depth of immunosuppression* rather than the *degree of activation*)
+  -- the founding paper is the discriminating case, retaining `CD8_CD38DR_PCT` on
+  clearance while explicitly rejecting `CD4_ABS`, and concluding that "immune activation
+  rather than immune suppression drives the variability in NAT-2 activity". Distinct
+  from `CRP` and `IL6`, which are soluble downstream inflammatory mediators of the
+  same axis and were also screened and rejected in the founding paper. The companion
+  single-marker fractions that a source may tabulate alongside this one (%CD38+DR-CD8+,
+  %CD38-DR+CD8+, and the three CD4+ analogues) are separate quantities; register `CD4_CD38DR_PCT`
+  and the single-positive variants separately if a future paper retains one, following
+  this entry''s naming pattern `<parent gate>_<marker(s)>_PCT`. The `_PCT` suffix
+  follows the established percentage family (`BODYFAT_PCT`, `HUMAN_SERUM_PCT`) and
+  the convention pre-named in the `CD4_ABS` notes for cell-population percentages.'
+gloss: canonical for the percentage of circulating CD8+ T cells co-expressing CD38
+  and HLA-DR (systemic immune activation)
+section: Infectious disease

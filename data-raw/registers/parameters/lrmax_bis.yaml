@@ -1,0 +1,27 @@
+names:
+- lrmax_bis
+type: paper-named-param
+role: 'Log of the minimum Bispectral Index (BIS, a unitless 0-100 processed-EEG sedation
+  index) reached at saturating hypnotic concentration -- the plateau-level counterpart
+  of `le0`/`lrbase` for the `BIS` output. A member of the `lrmax_<output>` family:
+  the source estimates the attained minimum level, not the decrement, so the inhibitory
+  sigmoid is written `BIS = rmax_bis + (e0 - rmax_bis) * ec50^hill / (ec50^hill +
+  conc^hill)`. Inside `model()` the bare name is `rmax_bis`. Log-transformed because
+  the minimum BIS is strictly positive; use the bare `rmax_bis` only where a source
+  makes the value signed or gives it an additive random effect.'
+source_aliases:
+- alias: Emax
+  note: '`Emax`, `EMAX` -- Barbosa 2009 Table 3, defined there as the "minimum BIS
+    value" (the bottom of the GraphPad sigmoid Emax curve), i.e. a level, not an increment.'
+  from: bullet
+example_models:
+- Barbosa_2009_propofol_onpump.R
+- Barbosa_2009_propofol_offpump.R
+notes: 'Do not encode the source''s "Emax" as `lemax`: that name is an increment,
+  and reading 30.4 as the amount of BIS removed would leave a typical patient near
+  63 rather than near 30 at full hypnotic effect. Pairs with `le0` (drug-free baseline
+  BIS), `lec50` (half-maximal concentration) and `hill` (the GraphPad natural-scale
+  Hill slope). The `BIS` output canonical is registered in `compartment-names.md`.'
+gloss: canonical log-transformed minimum attainable Bispectral Index under maximal
+  hypnotic effect
+section: Paper-named mechanistic parameters

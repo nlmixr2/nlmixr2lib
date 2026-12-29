@@ -1,0 +1,21 @@
+names:
+- FORM_NICOTINE_FRESHMINT
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the nicotine chewing gum used on this record was the coated Nicorette
+  Freshmint or Freshfruit gum; 0 = Nicorette classic gum. Per-dose-record indicator
+  within a gum-only model.
+reference_category: 0 (Nicorette classic chewing gum).
+source_aliases:
+- alias: FORM
+  note: '`FORM` (`FORM.NE.2`, control-stream flag `FORMFL`) -- Olsson Gisleskog 2021
+    ESM gum control stream.'
+  from: bullet
+example_models: OlssonGisleskog_2021_nicotine_gum.R
+notes: Auto-approved member of the `FORM_<drug>_<formulation>` family. Not a sibling
+  of `FORM_NICOTINE_GUM` (Marchand 2017), which contrasts gum with the Tobacco Heating
+  System across product types; this one contrasts two gum variants within a gum-only
+  model.
+gloss: canonical for the coated Freshmint/Freshfruit nicotine chewing-gum indicator
+section: COPD FEV1 meta-analysis columns

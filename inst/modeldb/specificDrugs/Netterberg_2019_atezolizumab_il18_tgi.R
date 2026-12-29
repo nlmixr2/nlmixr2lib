@@ -150,7 +150,7 @@ Netterberg_2019_atezolizumab_il18_tgi <- function() {
     label("IL-18 zero-order input rate Rin (pg/mL/day)") # Table 1: Rin = 23.0 pg/mL/day (RSE 12%)
     lkout_il18 <- log(0.106)
     label("IL-18 first-order turnover rate constant kout (1/day)") # Table 1: kout = 0.106 1/day (RSE 13%)
-    lbl_il18_pool <- log(499)
+    lrbase_il18_pool <- log(499)
     label("Baseline IL-18 concentration in the precursor pool Pool0 (pg/mL)") # Table 1: Pool0 = 499 pg/mL (RSE 18%)
     lslope_il18 <- log(0.168)
     label("Linear effect of effect-compartment atezolizumab on IL-18 release (mL/ug)") # Table 1: Slope = 0.168 mL/ug (RSE 26%)
@@ -187,7 +187,7 @@ Netterberg_2019_atezolizumab_il18_tgi <- function() {
     etalcl ~ 0.162430 # Supplementary Table S3: IIV CL 42% -> log(1 + 0.42^2)
     etalvc ~ 0.070363 # Supplementary Table S3: IIV Vc 27% -> log(1 + 0.27^2)
     etalkout_il18 ~ 0.199590 # Table 1: IIV kout (IL-18) 47% -> log(1 + 0.47^2)
-    etalbl_il18_pool ~ 0.475240 # Table 1: IIV Pool0 (IL-18) 78% -> log(1 + 0.78^2)
+    etalrbase_il18_pool ~ 0.475240 # Table 1: IIV Pool0 (IL-18) 78% -> log(1 + 0.78^2)
     etalslope_il18 ~ 0.494696 # Table 1: IIV Slope (IL-18) 80% -> log(1 + 0.80^2)
     etalrbase_tumor_size ~ 0.325266 # Table 1: IIV SLD0 62% -> log(1 + 0.62^2)
     etalrgrowth ~ 0.623207 # Table 1: IIV RGrowth 93% -> log(1 + 0.93^2)
@@ -218,7 +218,7 @@ Netterberg_2019_atezolizumab_il18_tgi <- function() {
     # (Eq. 3), i.e. krel = Rin / Pool0.
     kin_il18 <- exp(lkin_il18)
     kout_il18 <- exp(lkout_il18 + etalkout_il18)
-    bl_il18_pool <- exp(lbl_il18_pool + etalbl_il18_pool)
+    bl_il18_pool <- exp(lrbase_il18_pool + etalrbase_il18_pool)
     slope_il18 <- exp(lslope_il18 + etalslope_il18)
     ke0 <- exp(lke0)
     bl_il18 <- kin_il18 / kout_il18

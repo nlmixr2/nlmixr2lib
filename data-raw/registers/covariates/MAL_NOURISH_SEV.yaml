@@ -1,0 +1,22 @@
+names:
+- MAL_NOURISH_SEV
+type: binary
+scope: specific
+units: (binary)
+description: 1 = severe malnutrition per a paper-defined grading, 0 = not malnourished
+  or a different malnutrition level. Mutually exclusive with `MAL_NOURISH_MILD` and
+  `MAL_NOURISH_MOD`.
+reference_category: 0 (not malnourished, when `MAL_NOURISH_MILD` and `MAL_NOURISH_MOD`
+  are also 0).
+source_aliases:
+- alias: S
+  note: '`S` ("severe nutritional impairment") -- used in `Sjogren_2021_malnutrition_physiology.R`
+    (the Barac-Nieto et al. grading, body weight / height 73.9 % of standard).'
+  from: bullet
+example_models: Sjogren_2021_malnutrition_physiology.R
+notes: See `MAL_NOURISH_MILD` for scope and the distinction from `MAL_NOURISH`. WHO
+  'severe acute malnutrition' (WHZ < -3 and/or MUAC < 115 mm) is one clinical definition
+  of this level; where a model uses the continuous measurements themselves, carry
+  `WHZ` / `MUAC` instead.
+gloss: canonical for severe malnutrition indicator
+section: Nutritional status

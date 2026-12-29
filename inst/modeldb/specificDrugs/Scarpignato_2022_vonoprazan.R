@@ -42,7 +42,6 @@ Scarpignato_2022_vonoprazan <- function() {
       description = "Administered vonoprazan dose level carried on every record of the dosing interval, in mg.",
       units = "mg",
       type = "continuous",
-      reference_category = "20 mg (the dose at which relative bioavailability equals 1)",
       notes = paste(
         "Power model on relative bioavailability, Frel = (DOSE/20)^0.389",
         "(Table 3 'Frel, Dose effect, exp'). The paper does not print the",
@@ -52,7 +51,8 @@ Scarpignato_2022_vonoprazan <- function() {
         "exponent means higher doses have a higher relative bioavailability:",
         "doubling or halving the dose from 20 mg changes exposure by",
         "2^1.389, which reproduces the Figure 4 dose rows (+161.5 / -61.8",
-        "percent). Studied doses span 1 to 120 mg (Table 1)."
+        "percent). Studied doses span 1 to 120 mg (Table 1).",
+        "Reference: 20 mg (the dose at which relative bioavailability equals 1)."
       ),
       source_name = "DOSE"
     ),

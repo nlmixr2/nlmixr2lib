@@ -1,0 +1,20 @@
+names:
+- SNP_ABCC2_RS717620_HOM
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the *ABCC2* (MRP2 canalicular and apical
+  efflux transporter) c.-24C>T promoter polymorphism (rs717620), a 5'-untranslated-region
+  variant associated with reduced MRP2 expression. 1 = subject carries two variant
+  alleles (T/T); 0 = otherwise (the paired `SNP_ABCC2_RS717620_HET` flags the C/T
+  stratum). Time-fixed per subject (germline genotype).
+reference_category: 0 (C/C wild-type homozygote, when paired with `SNP_ABCC2_RS717620_HET`
+  = 0).
+example_models:
+- Toshimoto_2017_irinotecan_pbpk.R
+- Scholl_2018_egcg.R
+- Scholl_2018_egc.R
+notes: Companion to `SNP_ABCC2_RS717620_HET`; see that entry's Notes for the `Assumption`
+  provenance of the activity ratios and the cohort genotype frequencies.
+gloss: canonical for ABCC2 c.-24C>T homozygous-variant indicator
+section: Pharmacogenomic SNPs

@@ -57,6 +57,11 @@ Claret_2014_motesanib_tumorsize_OS <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Verified against Claret 2014 Methods ("TS denotes the
   # tumor size (sum of longest diameters of the target lesions, in mm)").
+  paper_specific_parameters <- c(
+    "lkdrug",
+    "llambda"
+  )
+
   compartmentData <- list(
     tumor_size = list(
       analyte = "tumor size (RECIST sum of longest diameters of target lesions)",

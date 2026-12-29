@@ -1,0 +1,30 @@
+names:
+- CONMED_ANTACID
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient on concomitant antacid therapy (typically over-the-counter
+  aluminum-, magnesium-, or calcium-based salts such as calcium carbonate, magnesium
+  carbonate, magnesium hydroxide, or aluminum hydroxide), 0 = no CONMED_ANTACID use.
+  Captures the third class of gastric-pH-modifying co-medication alongside `CONMED_PPI`
+  and `CONMED_H2RA`; primarily used to test the impact of transient gastric-pH elevation
+  on the bioavailability of pH-sensitive orally administered drugs.
+reference_category: 0 (no CONMED_ANTACID use).
+source_aliases:
+- alias: ANTACIDF
+  note: '`ANTACIDF` -- used in `Kemal_2026_nemtabrutinib.R` (Kemal 2026 NONMEM control
+    stream in the supplement; time-varying regressor coded 1 = concomitant antacid
+    at the observation, 0 otherwise).'
+  from: bullet
+example_models: Kemal_2026_nemtabrutinib.R
+notes: 'Per-model `covariateData[[CONMED_ANTACID]]$notes` should document the operational
+  definition (per-observation time-varying indicator vs subject-level ever-vs-never)
+  and the class of antacids pooled into the `= 1` category, since inclusion criteria
+  vary by study. Distinct from `CONMED_PPI` (proton-pump inhibitors: irreversible
+  H+/K+-ATPase inhibition, sustained gastric-pH elevation) and `CONMED_H2RA` (histamine
+  H2 receptor antagonists: reversible histamine-mediated acid-secretion blockade).
+  Antacids act by direct chemical neutralization of gastric acid rather than by inhibiting
+  acid secretion, giving them a shorter and more localized pH-elevating effect than
+  the other two classes.'
+gloss: canonical for concomitant antacid use
+section: Concomitant / prior medication

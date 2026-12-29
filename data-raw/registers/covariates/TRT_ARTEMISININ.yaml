@@ -1,0 +1,26 @@
+names:
+- TRT_ARTEMISININ
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary treatment-arm indicator: 1 = the patient received an artemisinin-based
+  combination therapy (an artemisinin derivative such as artesunate or artemether
+  plus a partner antimalarial), 0 = the patient received a non-artemisinin comparator
+  regimen. A static patient-level property of the treatment arm.'
+reference_category: 0 (non-artemisinin regimen; in the founding models sulfadoxine-pyrimethamine
+  + amodiaquine).
+source_aliases:
+- alias: ACT
+  note: '`ACT` vs `non-ACT` treatment group -- Bousema 2010 Methods and Table 1 (ACT
+    = sulfadoxine-pyrimethamine + artesunate or artemether-lumefantrine, pooled because
+    both had an indistinguishable effect on gametocyte carriage).'
+  from: bullet
+example_models:
+- Bousema_2010_malaria_gametocyte_density_kenya.R
+- Bousema_2010_malaria_gametocyte_prevalence_kenya.R
+notes: 'Specific scope. A drug-CLASS member of the `TRT_<...>` arm-indicator family,
+  like `TRT_CORTICOSTEROID` and `TRT_ANTIPD1`: the ACT arm pools two different artemisinin
+  derivatives (artesunate, artemether), so no single `TRT_<INN>` names it. Use `TRT_<INN>`
+  (e.g. `TRT_ARTESUNATE`) instead when a model distinguishes the individual derivative.'
+gloss: canonical for artemisinin-based combination therapy (ACT) treatment-arm indicator
+section: Formulation / assay / study

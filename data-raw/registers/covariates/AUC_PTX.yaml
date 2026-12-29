@@ -1,0 +1,48 @@
+names:
+- AUC_PTX
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Individual area under the total plasma paclitaxel concentration-time
+  curve for one treatment cycle (one 3-h infusion), used as the exposure driver of
+  a landmark logistic exposure-safety regression. Per-subject and time-fixed within
+  the analysis. Zhou 2020 (Methods ''Exposure-Safety Analysis'') computed it from
+  "the individual post hoc PK parameters and dosage"; for the linear companion population
+  PK model this is `Dose / CL_i`. "Total" means liposome-encapsulated plus released
+  (free and protein-bound) paclitaxel, the analyte measured after paclitaxel liposome
+  (Lipusu), because the encapsulated fraction could not be separated analytically.
+  Ojara 2023 uses the same metric for conventional (Cremophor-formulated) paclitaxel
+  as a time-varying driver: `AUCcycle`, the AUC from the start to the end of each
+  21-day cycle from that cycle''s single day-1 dose, held step-wise constant within
+  the cycle and set to 0 once treatment has ended; there "total" means protein-bound
+  plus unbound paclitaxel. Units: (equivalently `ug*h/mL`), the Figure 5 x-axis label
+  of Zhou 2020; `umol*h/L` in Ojara 2023 (1 umol*h/L = 0.854 mg*h/L at a molecular
+  weight of 853.9 g/mol). Document per model via `covariateData[[AUC_PTX]]$units`.'
+source_aliases:
+- alias: AUC
+  note: '`AUC` -- Zhou 2020 Methods, Results ''Exposure-Safety Analysis'' equation
+    and Figure 5 axis ("AUC (mg*hr/L)").'
+  from: bullet
+- alias: AUCcycle
+  note: '`AUCcycle` -- Ojara 2023 (Methods, Table 1), paclitaxel AUC from start to
+    end of a cycle, `umol*h/L`.'
+  from: bullet
+example_models:
+- Zhou_2020_paclitaxel_liposomal_neutropenia.R
+- Zhou_2020_paclitaxel_liposomal.R
+- Ojara_2023_paclitaxel_tgi.R
+- Nassar_2023_paclitaxel_crp.R
+notes: 'Reference: enters the logit **linearly and uncentred**, `a + b * AUC_PTX`,
+  so the intercept is the logit at zero exposure. Observed range in Zhou 2020 Figure
+  5 about 7.7-17 `mg*h/L`; typical value 11.1 `mg*h/L` for a 240 mg dose at the population
+  clearance of 21.55 L/h. In Ojara 2023 it multiplies the tumor decay rate constant,
+  `kkill * exp(-res * t) * AUC_PTX * tumor_size`, also uncentred; median 18.4 `umol*h/L`
+  (range 3.82-33.3) across cycles. Member of the `AUC_<DRUG>` family. A single-dose
+  (one-cycle) AUC of total paclitaxel, for the liposomal (Zhou 2020) or the conventional
+  (Ojara 2023) formulation; the per-model description states which. It may be time-fixed
+  (one value per subject) or a per-cycle step covariate; the model''s `covariateData`
+  notes say which. Do not substitute the unbound paclitaxel AUC or a time-above-threshold
+  metric (e.g. the `T > 0.05 umol/L` driver of conventional-paclitaxel neutropenia
+  models) -- those are different exposure metrics and should get their own canonicals.'
+gloss: canonical for single-cycle AUC of total paclitaxel
+section: Drug exposure metrics

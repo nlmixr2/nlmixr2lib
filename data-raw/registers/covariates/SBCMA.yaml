@@ -1,0 +1,43 @@
+names:
+- SBCMA
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Baseline serum (or plasma) concentration of soluble B-cell maturation
+  antigen (sBCMA), the shed extracellular domain of the BCMA receptor (TNFRSF17).
+  Serves as a soluble-target biomarker for BCMA-directed therapeutics (anti-BCMA antibody-drug
+  conjugates such as belantamab mafodotin, BCMA-targeted bispecifics, and BCMA CAR-T)
+  -- sBCMA is elevated in multiple-myeloma and reflects tumour burden, and contributes
+  to target-mediated drug disposition by sequestering circulating drug. Units: equivalent
+  to ug/L; 1 ng/mL = 1 ug/L. Document per-model via `covariateData[[SBCMA]]$units`.'
+source_aliases:
+- alias: SBCMABL
+  note: '`SBCMABL` (baseline soluble BCMA) -- used in `Papathanasiou_2025_belantamab.R`.'
+  from: bullet
+example_models:
+- Papathanasiou_2025_belantamab.R
+- Collins_2023_belantamab_mprotein.R
+- Rathi_2021_belantamab.R
+- Wu_2025_idecabtageneVicleucel_auc.R
+- Wu_2025_idecabtageneVicleucel_pfs.R
+- Wu_2025_idecabtageneVicleucel_dose_orr.R
+- Wu_2025_idecabtageneVicleucel_dose_pfs.R
+- Wu_2025_idecabtageneVicleucel_dose_crs_anti_il6.R
+- Wu_2025_idecabtageneVicleucel_dose_crs_corticosteroid.R
+- Clements_2026_belantamab.R
+- Carreno_2026_belantamab_mprotein_bvd.R
+- Carreno_2026_belantamab_mprotein_bpd.R
+- Carreno_2026_belantamab_kva.R
+- Lon_2025_elranatamab_pfs.R
+- Lon_2025_elranatamab_dor.R
+notes: 'Reference: used with power scaling `(SBCMA / ref)^exponent`. Reference value
+  observed: 50 ng/mL (Papathanasiou 2025 typical-patient definition). Specific scope
+  because the column is meaningful only for drugs whose mechanism involves the BCMA
+  receptor (and thus a circulating soluble-target pool). Reusing the name for another
+  anti-BCMA agent is acceptable (extend the example-models list). For other oncology
+  TMDD targets register a new canonical (e.g., `HER2_ECD` already exists for HER2;
+  an analogous `SCD20`, `SCD38` would follow the same pattern). Multiple myeloma populations
+  show sBCMA spanning roughly 2 to 2,000 ng/mL, so the (SBCMA/50)^exponent form should
+  be evaluated with care over the full clinical range.'
+gloss: canonical for soluble B-cell maturation antigen concentration
+section: Cardiometabolic / target biomarkers

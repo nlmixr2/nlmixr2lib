@@ -1,0 +1,17 @@
+names:
+- DOSE_EPRATUZUMAB_IVQ2W_MG
+type: continuous
+scope: specific
+units: mg
+description: Per-arm epratuzumab dose amount for the i.v. q2w regimen (mg); 0 if the
+  arm did not receive epratuzumab i.v. q2w. Do NOT use for the 600 mg i.v. q.w. epratuzumab
+  arm (which uses a discrete effect via CONMED_XI_DISCRETE).
+example_models: Goteti_2024_SLE_mbma.R
+notes: 'Reference: continuous; the reference is read from the model equations MBMA
+  study-arm-level covariate. Continuous Emax dose-response for the epratuzumab i.v.
+  q2w regimen across three doses (100, 400, 1200, 1800 mg; Goteti 2024 Table 1). Enters
+  xi_ij via (Dose * Emax) / (Dose + ED50) with Emax_EPRA = 0.397 and ED50_EPRA = 827
+  mg (Table 4). The 600 mg i.v. q.w. epratuzumab regimen has its own discrete-effect
+  value 0.324 (Table 4); pass that as CONMED_XI_DISCRETE.'
+gloss: canonical for per-arm epratuzumab dose, intravenous every 2 weeks
+section: Inflammation markers

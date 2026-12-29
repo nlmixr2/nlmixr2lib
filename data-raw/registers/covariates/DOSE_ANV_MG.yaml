@@ -1,0 +1,38 @@
+names:
+- DOSE_ANV_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Administered once-daily oral dose level of the third-generation non-nucleoside
+  reverse transcriptase inhibitor ainuovirine (ANV), in mg. Not a PK covariate in
+  the usual sense -- the amount already appears on the dose record via `amt` -- but
+  it is required as a data column because the model uses it to select which of three
+  *piecewise* relative-bioavailability levels applies. Han 2024 found ainuovirine
+  to be nonlinear in dose while its elimination half-life was essentially constant
+  across dose levels, and therefore carried the whole nonlinearity in relative bioavailability
+  rather than in a saturable elimination term: F = 1 at 75 mg (reference), 0.716 at
+  150 mg, 0.410 at 300 mg (Han 2024 Table 3, footnote "F 150 mg is the bioavailability
+  of 150 mg relative to 75 mg"). Time-fixed per subject in both founding trials; a
+  per-dose-record covariate in principle.'
+example_models: Han_2024_ainuovirine.R
+notes: 'Reference: 75 mg -- the dose level at which relative bioavailability is anchored
+  to 1. The column is **not** a continuous regressor: `model()` bands it at the arithmetic
+  midpoints of the studied levels (`<= 112.5` -> 75 mg, `112.5-225` -> 150 mg, `>
+  225` -> 300 mg) and selects one of three estimated F values. Reference values observed:
+  75, 150 and 300 mg (Han 2024 phase 1 ADYY-ACC007-103); 150 mg is the recommended
+  clinical dose and the only level in the phase 3 trial ADYY-ACC007-301. Follows the
+  `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings: `DOSE_CIPARGAMIN_MG`, `DOSE_CABAMIQUINE_MG`,
+  `DOSE_TBPPI_MG`, `DOSE_TAK071_MG`). `ANV` is the paper''s own abbreviation for ainuovirine.
+  The **piecewise** reading distinguishes this entry from most of the family, which
+  enter as continuous power terms `(DOSE_x / ref)^e_dose_param`: Han 2024 estimated
+  two independent bioavailability levels rather than one exponent, so a power form
+  would misstate the model, and interpolation between the studied levels carries no
+  support from the source data. A future ainuovirine model that fits a continuous
+  dose-exponent form should record that in its own `covariateData[[DOSE_ANV_MG]]$notes`
+  rather than re-registering the column. Distinct from `MULTI_DOSE_PT`, which the
+  same model carries alongside this one: `DOSE_ANV_MG` selects the bioavailability
+  level (a between-dose-group contrast) while `MULTI_DOSE_PT` selects the clearance
+  level (a within-subject first-dose-versus-steady-state contrast); the two are orthogonal
+  and both apply to the phase 1 records.'
+gloss: canonical for administered ainuovirine dose level
+section: Drug exposure metrics

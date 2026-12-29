@@ -85,11 +85,11 @@ provenance.
 
 | Module | Equations (paper Supp.) | Parameters (Table S2) | State variables (Table S1) |
 |--------|-------------------------|-----------------------|----------------------------|
-| 1. Maturation signal + DC | Eqs 1-3                | `betaMS`, `betaID`, `deltaID`, `KMS`, `betaMD`, `iDC0` | `MS`, `iDC`, `mDC` |
-| 2. Antigen presentation   | Eqs 4-13, 14.2         | `alphaAgE`, `betaAgE`, `betaPep`, `betaMHC`, `betaPM`, `kExt`, `kIntCplx`, `Vendo`, `konMHC`, `KpMN`, `KpMM`, `cp0pl`, `koffC`, `koffT` (= Kd x `konMHC`, Kd = 150 nmol/L) | `AgE`, `pE`, `cpE`, `cptE`, `mhcE`, `pmE`, `cpmE`, `pmM`, `cpmM`, `mhcM` |
-| 3. T helper cell          | Eqs 14-18 (with 14.1, 15.1, 16.1, 16.2) | `betaNT`, `deltaNT`, `rhoAT`, `betaAT`, `deltaMT`, `betaMT`, `betaFT`, `fracT1`, `NT0` | `NT`, `aTn`, `aTm`, `MT`, `FT` |
-| 4. B cell                 | Eqs 19-24 (with 19.1, 19.2, 19.3, 20.1, 20.2, 21.1), Eqs 4.1.1-4.1.8 | `deltaNB`, `deltaMB`, `betaMB`, `betaSP`, `betaLP`, `rhoABN`, `rhoABM`, `betaAB`, `fracB1`, `fracB2`, `CCN`, `CCM`, `BRN`, `KRb`, `Kab`, `NB0` | `NB`, `aBn`, `aBm`, `MB`, `SP`, `LP` |
-| 5. ADA disposition        | Eq 25                  | `alphaAb`, `betaAb`, `betaCmp` | `Ab` |
+| 1. Maturation signal + DC | Eqs 1-3                | `beta_ms`, `beta_id`, `delta_id`, `KMS`, `beta_md`, `iDC0` | `MS`, `iDC`, `mDC` |
+| 2. Antigen presentation   | Eqs 4-13, 14.2         | `alpha_ag_e`, `beta_ag_e`, `beta_pep`, `beta_mhc`, `beta_pm`, `kExt`, `k_int_cplx`, `Vendo`, `kon_mhc`, `KpMN`, `KpMM`, `cp0pl`, `koffC`, `koffT` (= Kd x `kon_mhc`, Kd = 150 nmol/L) | `AgE`, `pE`, `cpE`, `cptE`, `mhcE`, `pmE`, `cpmE`, `pmM`, `cpmM`, `mhcM` |
+| 3. T helper cell          | Eqs 14-18 (with 14.1, 15.1, 16.1, 16.2) | `beta_nt`, `delta_nt`, `rhoAT`, `beta_at`, `delta_mt`, `beta_mt`, `beta_ft`, `frac_t1`, `NT0` | `NT`, `aTn`, `aTm`, `MT`, `FT` |
+| 4. B cell                 | Eqs 19-24 (with 19.1, 19.2, 19.3, 20.1, 20.2, 21.1), Eqs 4.1.1-4.1.8 | `delta_nb`, `delta_mb`, `beta_mb`, `beta_sp`, `beta_lp`, `rho_abn`, `rho_abm`, `beta_bcell_death`, `frac_b1`, `frac_b2`, `CCN`, `CCM`, `BRN`, `KRb`, `Kab`, `NB0` | `NB`, `aBn`, `aBm`, `MB`, `SP`, `LP` |
+| 5. ADA disposition        | Eq 25                  | `alpha_ab`, `betaAb`, `beta_cmp` | `Ab` |
 | 6. Antigen PK             | Eqs 26-29 (reduced to 1-cpt) | `kelAg`, `kaAg`, `Vp` | `AgIS`, `Ag` |
 
 # Virtual cohort
@@ -256,7 +256,7 @@ support vector states). Every deviation is enumerated below.
 - **Endosomal MHC-II synthesis rate `Msynth` is not tabulated in
   Table S2.** The paper's equation 6 describes MHC-II synthesis
   ("synthesis of MkE") but the rate constant does not appear in
-  Table S2. The packaged model uses `Msynth = betaMHC * 1e-6`
+  Table S2. The packaged model uses `Msynth = beta_mhc * 1e-6`
   pmole/DC/day (order-of-magnitude default from the Agrawal &
   Linderman 1996 antigen-processing framework the paper cites).
   **Consequence:** the antigen-presentation cascade produces small
@@ -270,8 +270,8 @@ support vector states). Every deviation is enumerated below.
   Complexes on the DC membrane dissociate: the T-epitope complex
   (`pmM`) at `koffT`, the competing-peptide complex (`cpmM`) at `koffC`.
   The freed MHC-II (`mhcM`) is internalized back to the endosome at
-  `kIntCplx`. `koffT = 1296 /day` is the demo T-epitope's off-rate, from
-  its Kd = 150 nmol/L and `konMHC` (Table S2); `koffC = 34560 /day`
+  `k_int_cplx`. `koffT = 1296 /day` is the demo T-epitope's off-rate, from
+  its Kd = 150 nmol/L and `kon_mhc` (Table S2); `koffC = 34560 /day`
   belongs to the competing peptide only. A presented complex therefore
   lasts about a minute on the membrane. In the demo above, the DC
   carries at most about 0.006 T-epitope-MHC complexes (`pMtot`), the
@@ -282,10 +282,10 @@ support vector states). Every deviation is enumerated below.
 - **Known gap to Figure 4.** The simulated T-cell, B-cell and ADA
   responses stay far below the paper's Figure 4. This is a known gap,
   not a reproduction. It is most likely attributable to the
-  untabulated `Msynth` above, and to the "Ag-specific" `betaCmp` and
+  untabulated `Msynth` above, and to the "Ag-specific" `beta_cmp` and
   `MS0` below, for which the packaged model uses neutral defaults.
-- **Immune-complex clearance rate `betaCmp` marked "Ag-specific" in
-  Table S2** - no default value given. Set to `betaCmp = betaAb`
+- **Immune-complex clearance rate `beta_cmp` marked "Ag-specific" in
+  Table S2** - no default value given. Set to `beta_cmp = betaAb`
   (0.0301 /day) as the neutral choice (Ag-Ab complex cleared at same
   rate as free Ab). Real Ag-Ab complexes are often cleared faster
   via FcRn / phagocyte pathways.

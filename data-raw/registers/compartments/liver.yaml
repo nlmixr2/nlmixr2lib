@@ -1,0 +1,18 @@
+names:
+- liver
+role: Liver organ state used by paper-specific extraction-ratio first-pass models
+  and whole-organ PBPK extractions.
+source_aliases:
+- alias: liv
+  note: '`liv` -- deprecated.'
+  from: bullet
+example_models:
+- Xie_2019_agomelatine.R
+- Ayyar_2024_givosiran.R
+- Gilkey_2015_DiRnanoparticle.R
+- Krishnatry_2021_molibresib.R
+- HernandezLozano_2019_erlotinib_3c_aif.R
+- Xiong_2025_fludeoxyglucose.R
+notes: Always use the full English name; never `liv`.
+gloss: canonical liver compartment
+section: Semi-physiological organ states

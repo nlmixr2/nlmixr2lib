@@ -1,0 +1,544 @@
+---
+title: "Cabamiquine + ganaplacide against hepatic Plasmodium berghei (Gal 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cabamiquine + ganaplacide against hepatic Plasmodium berghei (Gal 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_ui <- rxode2::rxode(readModelDb("Gal_2025_cabamiquine_ganaplacide_invitro"))
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [ACS Infect Dis 2025;11(1):69-79](https://doi.org/10.1021/acsinfecdis.4c00563)
+* Supporting Information: [id4c00563_si_001.pdf](https://pubs.acs.org/doi/suppl/10.1021/acsinfecdis.4c00563/suppl_file/id4c00563_si_001.pdf)
+
+# Experimental system and population
+
+Gal et al. (2025) evaluated the pre-erythrocytic antimalarial drug interaction
+between **cabamiquine** (DDD107498 / M5717, a *Plasmodium* translation
+elongation factor 2 inhibitor) and **ganaplacide** (KAF156, an
+imidazolopiperazine inhibiting protein trafficking and causing endoplasmic
+reticulum expansion) against hepatic *Plasmodium berghei* ANKA-Luci-GFP
+infection in 3D spheroids of the human hepatic cell line HepG2/C3A (ATCC
+CRL-10741).
+
+Spheroids were inoculated with *P. berghei* sporozoites at a 1:2
+cell:sporozoite ratio and exposed at 24 h post-infection (hpi; model time
+`t = 0 h`) to static concentrations of cabamiquine (`0-25.6 nM`) and/or
+ganaplacide (`0-10000 nM`) across 33 monotherapy, combination, and drug-free
+control scenarios spanning 4 independent experiments (Methods, "Checkerboard
+Interaction Assay"; Figure 1). Parasite burden was quantified longitudinally by
+firefly luciferase bioluminescence readout at `t = 0, 6, 20, and 24 h` after
+drug addition (24, 30, 44, and 48 hpi). All four experiments were analyzed
+simultaneously in NONMEM 7.5 assuming constant medium concentrations over the
+24 h incubation window. Potential synergistic or antagonistic deviations from
+Bliss Independence were evaluated using the General Pharmacodynamic Interaction
+(GPDI) model; none were quantifiable, so the final model reduces to Bliss
+Independence additivity (Table 2; Figures 1-2; Supplementary Figure S2).
+
+The paper also reports a companion *in vivo* NMRI mouse study (Table 3) whose
+blood concentrations were summarized solely by noncompartmental analysis
+(Phoenix WinNonLin v8.3) without a fitted compartmental PK or PK/PD model; only
+the *in vitro* nonlinear mixed-effects PD interaction model is packaged here.
+
+The same experimental metadata are available programmatically via the model's
+`population` slot:
+
+```{r show-pop}
+pop <- mod_ui$population
+str(pop)
+```
+
+# Source trace and dimensional analysis
+
+Every parameter in `ini()` carries a trailing in-file comment pointing to its
+origin in `inst/modeldb/specificDrugs/Gal_2025_cabamiquine_ganaplacide_invitro.R`.
+The table below collects all structural parameters, random effects, and model
+equations in one place.
+
+| Equation / parameter | Value in model | Units | Source location (Gal 2025) |
+|----------------------|----------------|-------|----------------------------|
+| `lrbase` (`N0`) | `log(78.8)` (`78.8`) | unitless (RLU) | Table 2 (`N0 [-] = 78.8`, RSE 6%); Eq 1 |
+| `lkgrow` (`kgrowth`) | `log(0.107)` (`0.107`) | `1/h` | Table 2 (`kgrowth [h-1] = 0.107`, RSE 5%); Eq 1 |
+| `lemax_cabamiquine` | `log(0.116)` (`0.116`) | `1/h` | Table 2 (`Emax,cabamiquine [h-1] = 0.116`, RSE 4%); Eq 5 |
+| `lec50_cabamiquine` | `log(3.58)` (`3.58`) | `nM` | Table 2 (`EC50,cabamiquine [nM] = 3.58`, RSE 7%); Eq 5 |
+| `hill_cabamiquine` | `2.48` | unitless | Table 2 (`h,cabamiquine [-] = 2.48`, RSE 27%); Eq 5 |
+| `lemax_ganaplacide` | `log(0.117)` (`0.117`) | `1/h` | Table 2 (`Emax,ganaplacide [h-1] = 0.117`, RSE 5%); Eq 5 |
+| `lec50_ganaplacide` | `log(371)` (`371`) | `nM` | Table 2 (`EC50,ganaplacide [nM] = 371`, RSE 57%); Eq 5 |
+| `hill_ganaplacide` | `0.908` | unitless | Table 2 (`h,ganaplacide [-] = 0.908`, RSE 13%); Eq 5 |
+| `etalkgrow` | `log(1 + 0.057^2)` (`0.003244`) | log-scale variance | Table 2 (`omega kgrowth = 5.7% CV`, RSE 51%); Methods |
+| `etalec50_ganaplacide` | `log(1 + 1.015^2)` (`0.7081`) | log-scale variance | Table 2 (`omega EC50,ganaplacide = 101.5% CV`, RSE 44%); Methods |
+| `propSd_parasites` | `0.551` | fraction | Table 2 (`Prop. sigma = 55.1%`, RSE 5%); Eq 2 |
+| `CONC_CABAMIQUINE_NM` | exogenous covariate | `nM` | Methods Eq 5 (`C_Cabamiquine`); Figure 1 (`A1`) |
+| `CONC_GANAPLACIDE_NM` | exogenous covariate | `nM` | Methods Eq 5 (`C_Ganaplacide`); Figure 1 (`A2`) |
+| `d/dt(parasites)` | `(kgrow - e_comb) * parasites` | `RLU/h` | Methods Eqs 1, 3, 4 |
+| `e_cabamiquine`, `e_ganaplacide` | `Emax * C^h / (EC50^h + C^h)` | `1/h` | Methods Eq 5 |
+| `e_comb` | `E_cab + E_gan - E_cab * E_gan / max(Emax_cab, Emax_gan)` | `1/h` | Methods Eq 5 (Bliss Independence) |
+| `parasites(0)` | `rbase` (`78.8`) | `RLU` | Methods Eq 1 (`N(t = 0) = N0`) |
+| `parasites ~ prop(propSd_parasites)` | `Y = N * (1 + eps)` | `RLU` | Methods Eq 2 |
+
+## Dimensional analysis
+
+Because this is an *in vitro* static-concentration pharmacodynamic model with no
+PK dosing compartments, PKNCA noncompartmental analysis is not applicable.
+Instead, we verify dimensional consistency, exact closed-form ODE agreement,
+Bliss Independence limiting identities, and reproduction of Figures 1, 2, and
+Supplementary Figure S2.
+
+| Expression | Component units | Resulting units |
+|------------|-----------------|-----------------|
+| `c_cab^hill / (ec50_cab^hill + c_cab^hill)` | `nM^h / nM^h` | unitless |
+| `e_cabamiquine`, `e_ganaplacide` | `(1/h) * unitless` | `1/h` |
+| `(e_cab * e_gan) / max(emax_cab, emax_gan)` | `(1/h * 1/h) / (1/h)` | `1/h` |
+| `e_comb` | `1/h + 1/h - 1/h` | `1/h` |
+| `d/dt(parasites) = (kgrow - e_comb) * parasites` | `(1/h) * RLU` | `RLU/h` |
+| `parasites(0) = rbase` | `RLU` | `RLU` |
+| `Y = parasites * (1 + eps)` | `RLU * unitless` | `RLU` |
+
+# Mathematical and closed-form verification
+
+Under constant medium concentrations (`CONC_CABAMIQUINE_NM`,
+`CONC_GANAPLACIDE_NM`) and fixed typical-value parameters, the net growth rate
+`k_net = kgrow - e_comb` is time-invariant, so the ODE has the exact analytical
+solution `N(t) = N0 * exp((kgrow - e_comb) * t)`. We verify the numerical ODE
+integration (`rxode2::zeroRe()`) against this closed form across all 33
+concentration scenarios from Figure 1 plus extreme-concentration saturation
+limits.
+
+```{r scenarios}
+# All 33 scenarios displayed in Figure 1 of Gal et al. (2025), in facet order
+scenarios_fig1 <- tibble::tribble(
+  ~group,        ~A1,    ~A2,
+  "Control",     0,      0,
+  "Mono A1",     0.385,  0,
+  "Mono A1",     1.28,   0,
+  "Mono A1",     3.78,   0,
+  "Mono A1",     12.8,   0,
+  "Mono A1",     25.6,   0,
+  "Mono A2",     0,      1,
+  "Mono A2",     0,      5,
+  "Mono A2",     0,      10,
+  "Mono A2",     0,      17.9,
+  "Mono A2",     0,      25,
+  "Mono A2",     0,      45.8,
+  "Mono A2",     0,      50,
+  "Mono A2",     0,      100,
+  "Mono A2",     0,      170,
+  "Mono A2",     0,      916,
+  "Mono A2",     0,      1000,
+  "Mono A2",     0,      10000,
+  "Combination", 0.385,  17.9,
+  "Combination", 0.385,  170,
+  "Combination", 0.385,  458,
+  "Combination", 0.385,  916,
+  "Combination", 3.78,   17.9,
+  "Combination", 3.78,   170,
+  "Combination", 3.78,   458,
+  "Combination", 3.78,   916,
+  "Combination", 12.8,   17.9,
+  "Combination", 12.8,   170,
+  "Combination", 12.8,   458,
+  "Combination", 25.6,   17.9,
+  "Combination", 25.6,   170,
+  "Combination", 25.6,   458,
+  "Combination", 25.6,   916
+) |>
+  dplyr::mutate(
+    scenario_id = dplyr::row_number(),
+    facet_label = sprintf(
+      "%s\nA1: %s A2: %s",
+      group,
+      vapply(A1, format, character(1), trim = TRUE, scientific = FALSE),
+      vapply(A2, format, character(1), trim = TRUE, scientific = FALSE)
+    ),
+    facet_label = factor(facet_label, levels = facet_label)
+  )
+
+closed_form_bliss <- function(t, c_cab, c_gan) {
+  n0 <- 78.8
+  kg <- 0.107
+  e1 <- 0.116 * c_cab^2.48 / (3.58^2.48 + c_cab^2.48)
+  e2 <- 0.117 * c_gan^0.908 / (371^0.908 + c_gan^0.908)
+  e_comb <- e1 + e2 - (e1 * e2) / max(0.116, 0.117)
+  n0 * exp((kg - e_comb) * t)
+}
+```
+
+```{r closed-form-check}
+mod <- readModelDb("Gal_2025_cabamiquine_ganaplacide_invitro")
+mod_typ <- mod |> rxode2::zeroRe()
+
+ev_typ <- scenarios_fig1 |>
+  tidyr::crossing(time = seq(0, 24, by = 1)) |>
+  dplyr::mutate(
+    id = scenario_id,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "parasites",
+    CONC_CABAMIQUINE_NM = A1,
+    CONC_GANAPLACIDE_NM = A2
+  ) |>
+  dplyr::arrange(id, time)
+
+stopifnot(!anyDuplicated(ev_typ[, c("id", "time", "evid")]))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = c("group", "A1", "A2", "facet_label"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    analytic = closed_form_bliss(time, A1, A2),
+    rel_err = abs(parasites / analytic - 1)
+  )
+
+max_rel_err <- max(sim_typ$rel_err)
+cat(sprintf("Max relative error vs closed-form across 33 scenarios x 25 times: %.2e\n", max_rel_err))
+
+# Deterministic identities
+stopifnot(
+  all(sim_typ$parasites > 0),
+  max_rel_err < 1e-7
+)
+
+# Check Bliss saturation ceiling at very high concentrations of both drugs
+ev_sat <- tibble::tibble(
+  id = 1L,
+  time = c(0, 24),
+  amt = NA_real_,
+  evid = 0L,
+  cmt = "parasites",
+  CONC_CABAMIQUINE_NM = 1e6,
+  CONC_GANAPLACIDE_NM = 1e6
+)
+sim_sat <- rxode2::rxSolve(mod_typ, events = ev_sat, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+n24_sat_exact <- 78.8 * exp((0.107 - 0.117) * 24)
+n24_sat_sim <- sim_sat$parasites[sim_sat$time == 24]
+cat(sprintf(
+  "Saturation check (1e6 nM both): simulated N(24) = %.4f, exact ceiling = %.4f\n",
+  n24_sat_sim, n24_sat_exact
+))
+stopifnot(
+  n24_sat_sim < 78.8,
+  abs(n24_sat_sim / n24_sat_exact - 1) < 1e-3
+)
+```
+
+# Replicate published figures
+
+## Figure 1: Individual and typical-value fits across all 33 checkerboard scenarios
+
+In Gal et al. (2025) Figure 1, each of the 33 facets displays a fixed
+cabamiquine (`A1`, nM) and ganaplacide (`A2`, nM) well concentration from
+`t = 0` to `24 h`, with curves for the 4 individual experiments. Because
+original well-level data are not publicly archived, we simulate 4 virtual
+experiments with interexperiment variability (`etalkgrow`,
+`etalec50_ganaplacide`) overlaid with the typical-value trajectory.
+
+```{r figure-1, fig.width = 10, fig.height = 9}
+# Replicates Figure 1 of Gal et al. (2025): 33 concentration scenarios, 4 experiments
+set.seed(202501)
+rxode2::rxSetSeed(202501)
+
+n_exp <- 4L
+ev_fig1 <- tidyr::crossing(
+  experiment = seq_len(n_exp),
+  scenarios_fig1
+) |>
+  dplyr::mutate(id = (experiment - 1L) * nrow(scenarios_fig1) + scenario_id) |>
+  tidyr::crossing(time = seq(0, 24, by = 1)) |>
+  dplyr::mutate(
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "parasites",
+    CONC_CABAMIQUINE_NM = A1,
+    CONC_GANAPLACIDE_NM = A2,
+    experiment = factor(experiment)
+  ) |>
+  dplyr::arrange(id, time)
+
+stopifnot(!anyDuplicated(ev_fig1[, c("id", "time", "evid")]))
+
+sim_fig1 <- rxode2::rxSolve(
+  mod,
+  events = ev_fig1,
+  keep = c("experiment", "facet_label", "A1", "A2"),
+  sigma = matrix(0)
+) |>
+  as.data.frame()
+
+ggplot(sim_fig1, aes(x = time, y = parasites, color = experiment, group = experiment)) +
+  geom_line(linewidth = 0.65, alpha = 0.85) +
+  geom_line(
+    data = sim_typ,
+    aes(x = time, y = parasites),
+    inherit.aes = FALSE,
+    color = "black",
+    linetype = "dashed",
+    linewidth = 0.5
+  ) +
+  facet_wrap(~facet_label, ncol = 6) +
+  scale_y_log10(breaks = c(10, 100, 1000)) +
+  scale_x_continuous(breaks = c(0, 5, 10, 15, 20, 25)) +
+  coord_cartesian(ylim = c(5, 2500)) +
+  labs(
+    x = "Time (h)",
+    y = "Read-out (-)",
+    color = "Virtual\nexperiment",
+    title = "Figure 1 -- Simulated individual experiment fits across 33 checkerboard scenarios",
+    subtitle = "Colored lines: 4 virtual experiments (interexperiment IIV); dashed black line: typical prediction",
+    caption = "Replicates Figure 1 of Gal et al. (2025). A1 = cabamiquine (nM), A2 = ganaplacide (nM)."
+  ) +
+  theme_bw(base_size = 9) +
+  theme(
+    strip.text = element_text(size = 7),
+    panel.grid.minor = element_blank()
+  )
+```
+
+## Figure 2: 2D Bliss Independence checkerboard heat map at 24 h
+
+Figure 2 of Gal et al. (2025) displays the simulated typical-value assay readout
+at `t = 24 h` across two concentration grids: Panel A (cabamiquine `0-15 nM`,
+ganaplacide `0-5000 nM`) and Panel B (zoomed: cabamiquine `0-10 nM`,
+ganaplacide `0-500 nM`), with gray isoboles of equal readout. Because the Hill
+coefficients differ markedly (`h_cabamiquine = 2.48` vs
+`h_ganaplacide = 0.908`), the Bliss Independence isoboles are noticeably curved.
+
+```{r figure-2, fig.width = 9, fig.height = 4.5}
+# Replicates Figure 2A and 2B of Gal et al. (2025)
+make_grid_sim <- function(cab_seq, gan_seq, panel_label, id_offset = 0L) {
+  grid_df <- tidyr::crossing(
+    CONC_CABAMIQUINE_NM = cab_seq,
+    CONC_GANAPLACIDE_NM = gan_seq
+  ) |>
+    dplyr::mutate(id = id_offset + dplyr::row_number())
+
+  ev <- grid_df |>
+    tidyr::crossing(time = c(0, 24)) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "parasites") |>
+    dplyr::arrange(id, time)
+
+  rxode2::rxSolve(
+    mod_typ,
+    events = ev,
+    keep = c("CONC_CABAMIQUINE_NM", "CONC_GANAPLACIDE_NM")
+  ) |>
+    as.data.frame() |>
+    dplyr::filter(time == 24) |>
+    dplyr::mutate(panel = panel_label)
+}
+
+grid_a <- make_grid_sim(
+  cab_seq = seq(0, 15, length.out = 31),
+  gan_seq = seq(0, 5000, length.out = 31),
+  panel_label = "A. Full range (0-15 nM x 0-5000 nM)",
+  id_offset = 0L
+)
+
+grid_b <- make_grid_sim(
+  cab_seq = seq(0, 10, length.out = 31),
+  gan_seq = seq(0, 500, length.out = 31),
+  panel_label = "B. Zoomed range (0-10 nM x 0-500 nM)",
+  id_offset = 1000L
+)
+
+# Verify monotone suppression along both monotherapy axes
+mono_cab_b <- grid_b |>
+  dplyr::filter(CONC_GANAPLACIDE_NM == 0) |>
+  dplyr::arrange(CONC_CABAMIQUINE_NM)
+mono_gan_b <- grid_b |>
+  dplyr::filter(CONC_CABAMIQUINE_NM == 0) |>
+  dplyr::arrange(CONC_GANAPLACIDE_NM)
+stopifnot(
+  all(diff(mono_cab_b$parasites) < 0),
+  all(diff(mono_gan_b$parasites) < 0)
+)
+
+grid_both <- dplyr::bind_rows(grid_a, grid_b)
+
+ggplot(grid_both, aes(x = CONC_CABAMIQUINE_NM, y = CONC_GANAPLACIDE_NM, z = parasites)) +
+  geom_raster(aes(fill = parasites), interpolate = TRUE) +
+  geom_contour(color = "grey30", linewidth = 0.35, bins = 9) +
+  facet_wrap(~panel, scales = "free") +
+  scale_fill_gradientn(
+    colours = c("#66c2a5", "#a6d96a", "#ffff33", "#f768a1", "#e7298a"),
+    limits = c(60, 1050)
+  ) +
+  labs(
+    x = "Cabamiquine (nM)",
+    y = "Ganaplacide (nM)",
+    fill = "Read-out (-)",
+    title = "Figure 2 -- Bliss Independence 2D checkerboard heat map at 24 h",
+    caption = "Replicates Figure 2A-B of Gal et al. (2025). Gray contours are isoboles of equal 24 h readout."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+## Supplementary Figure S2: Visual predictive check (interexperiment IIV + proportional RUV)
+
+Supplementary Figure S2 presents a prediction-corrected VPC at `t = 0, 6, 20, 24 h`.
+Here we simulate `n = 100` virtual replicates per arm (within the 200-per-arm cap)
+across four representative scenarios spanning untreated growth, cabamiquine
+monotherapy, ganaplacide monotherapy, and combination exposure, including both
+interexperiment variability and the `55.1%` proportional residual error (`sim`
+column returned by `rxSolve()`).
+
+```{r figure-s2, fig.width = 8, fig.height = 5}
+# Replicates the variability envelope of Supplementary Figure S2 (Gal et al. 2025)
+set.seed(202502)
+rxode2::rxSetSeed(202502)
+
+vpc_arms <- tibble::tribble(
+  ~arm,                             ~A1,   ~A2,
+  "Control (0 + 0 nM)",             0,     0,
+  "Cabamiquine mono (3.78 nM)",     3.78,  0,
+  "Ganaplacide mono (170 nM)",      0,     170,
+  "Combination (3.78 + 170 nM)",    3.78,  170
+) |>
+  dplyr::mutate(arm = factor(arm, levels = arm))
+
+n_per_arm <- 100L
+ev_vpc <- vpc_arms |>
+  dplyr::mutate(arm_idx = dplyr::row_number()) |>
+  tidyr::crossing(rep_id = seq_len(n_per_arm)) |>
+  dplyr::mutate(id = (arm_idx - 1L) * n_per_arm + rep_id) |>
+  tidyr::crossing(time = c(0, 6, 20, 24)) |>
+  dplyr::mutate(
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "parasites",
+    CONC_CABAMIQUINE_NM = A1,
+    CONC_GANAPLACIDE_NM = A2
+  ) |>
+  dplyr::arrange(id, time)
+
+stopifnot(!anyDuplicated(ev_vpc[, c("id", "time", "evid")]))
+
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = ev_vpc,
+  keep = c("arm", "A1", "A2")
+) |>
+  as.data.frame()
+
+vpc_sum <- sim_vpc |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    p05 = quantile(sim, 0.05, na.rm = TRUE),
+    p50 = quantile(sim, 0.50, na.rm = TRUE),
+    p95 = quantile(sim, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Robust centre and spread checks at t = 0 h (analytical: median = 78.8,
+# 95th percentile = 78.8 * (1 + 1.645 * 0.551) = 150.2 across all 400 draws).
+# Observed across multiple seeds/thread counts: median ~74-83, p95 ~135-165.
+t0_draws <- sim_vpc$sim[sim_vpc$time == 0]
+t0_med <- median(t0_draws)
+t0_p95 <- as.numeric(quantile(t0_draws, 0.95))
+cat(sprintf(
+  "Pooled t = 0 h (n = %d): median = %.1f (theoretical 78.8), p95 = %.1f (theoretical 150.2)\n",
+  length(t0_draws), t0_med, t0_p95
+))
+stopifnot(
+  abs(t0_med - 78.8) < 18,
+  abs(t0_p95 - 150.2) < 35
+)
+
+ggplot(vpc_sum, aes(x = time, y = p50)) +
+  geom_ribbon(aes(ymin = pmax(p05, 0), ymax = p95), fill = "#4575b4", alpha = 0.25) +
+  geom_line(color = "#d73027", linewidth = 0.9) +
+  geom_line(aes(y = pmax(p05, 0)), color = "#d73027", linetype = "dashed") +
+  geom_line(aes(y = p95), color = "#d73027", linetype = "dashed") +
+  facet_wrap(~arm, scales = "free_y") +
+  scale_x_continuous(breaks = c(0, 6, 20, 24)) +
+  labs(
+    x = "Time (h)",
+    y = "Simulated readout (-)",
+    title = "Supplementary Figure S2 -- Simulated 5th/50th/95th percentile envelopes",
+    subtitle = "100 virtual replicate experiments per arm with interexperiment IIV and 55.1% proportional RUV",
+    caption = "Illustrates the prediction variability of Supplementary Figure S2 of Gal et al. (2025)."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+# Summary comparison against published benchmarks
+
+```{r comparison-table}
+get_n24 <- function(a1, a2) {
+  v <- sim_typ$parasites[sim_typ$A1 == a1 & sim_typ$A2 == a2 & sim_typ$time == 24]
+  stopifnot(length(v) == 1L)
+  v
+}
+
+summary_tbl <- tibble::tribble(
+  ~Metric, ~Published_benchmark, ~Simulated_value,
+  "Initial readout N(0) (Control)", "78.8 (Table 2; Fig 1/S2)", sprintf("%.1f", sim_typ$parasites[sim_typ$A1 == 0 & sim_typ$A2 == 0 & sim_typ$time == 0]),
+  "Control readout at 24 h (A1=0, A2=0)", "~1000 (Fig 1 top-left; Fig 2B corner)", sprintf("%.1f", get_n24(0, 0)),
+  "Cabamiquine 25.6 nM at 24 h (slight decline)", "< 78.8 (Results text; Fig 1 top-right)", sprintf("%.1f", get_n24(25.6, 0)),
+  "Ganaplacide 10000 nM at 24 h (slight decline)", "< 78.8 (Results text; Fig 1 row 3)", sprintf("%.1f", get_n24(0, 10000)),
+  "Combination (3.78 + 170 nM) at 24 h", "~150-250 (Fig 1 row 4)", sprintf("%.1f", get_n24(3.78, 170)),
+  "Baseline t = 0 h VPC 95th percentile", "~150 (Fig S2 at t = 0)", sprintf("%.1f", t0_p95)
+)
+
+summary_tbl |>
+  dplyr::rename(
+    "Benchmark" = Metric,
+    "Published (Gal 2025)" = Published_benchmark,
+    "Model simulation" = Simulated_value
+  ) |>
+  knitr::kable(caption = "Model simulation benchmarks compared against Gal et al. (2025).")
+```
+
+# Assumptions and deviations
+
+- **Table 2 title typographical error.** Table 2 in Gal et al. (2025) is titled
+  "Plasma Parameter Estimates of the Nonlinear Mixed Effects Model", whereas all
+  entries (`N0`, `kgrowth`, `Emax`, `EC50`, `h`, interexperiment variability,
+  and proportional residual error) are the *in vitro* 3D HepG2 spheroid
+  bioluminescence pharmacodynamic parameters described in the text and Methods
+  (Eqs 1-5). The packaged model treats them as *in vitro* PD parameters.
+- **Static concentration covariates.** The authors fitted the NONMEM 7.5 model
+  assuming constant nominal medium concentrations over the 24 h incubation
+  window (`t = 0` to `24 h`, corresponding to `24` to `48 hpi`). The
+  maintainers ratified `CONC_CABAMIQUINE_NM` and `CONC_GANAPLACIDE_NM` in
+  `inst/references/covariate-columns.md` under the `CONC_<DRUG>_<UNITS>` static
+  *in vitro* concentration family.
+- **Interexperiment variability conversion.** Methods specify log-normal
+  interexperiment variability across the 4 independent experiments, and Table 2
+  reports `%CV` (`5.7%` on `kgrowth`, `101.5%` on `EC50_ganaplacide`). These
+  are converted to internal log-scale variances via `omega^2 = log(1 + CV^2)`.
+- **Proportional residual error.** Equation 2 specifies `Y = N * (1 + eps)` and
+  Table 2 lists `Prop. sigma [%] = 55.1%` (RSE 5%). Encoding `propSd_parasites = 0.551`
+  reproduces the `t = 0` spread of Supplementary Figure S2 (5th to 95th
+  percentile ~7 to ~150 around `N0 = 78.8`). Under a Gaussian proportional
+  error of `55.1%`, approximately 3.5% of simulated noisy observations can be
+  negative, which is floored at 0 in the VPC ribbon display above to match the
+  non-negative assay axis.
+- **Scope relative to the *in vivo* mouse study.** The *in vivo* mouse study
+  (Table 3) was analyzed only by Phoenix WinNonLin noncompartmental analysis
+  (`Cmax`, `AUC0-24`, `Cav0-24/EC50`) with no fitted compartmental PK or PK/PD
+  model, and is therefore not packaged as a separate model file.
+- **Errata check.** No published erratum or corrigendum was identified for DOI
+  `10.1021/acsinfecdis.4c00563` in the source metadata available to the
+  maintainers.

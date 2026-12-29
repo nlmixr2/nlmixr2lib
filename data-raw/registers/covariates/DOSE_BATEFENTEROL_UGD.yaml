@@ -1,0 +1,30 @@
+names:
+- DOSE_BATEFENTEROL_UGD
+type: continuous
+scope: specific
+units: ug/day
+description: Patient's TOTAL daily inhaled dose of batefenterol (GSK961081), the bifunctional
+  muscarinic-antagonist / beta2-agonist (MABA), in ug/day, summed across both administrations
+  for the twice-daily regimens and NOT normalised by body weight. Set to 0 ug/day
+  for placebo. Study-arm-level and constant over the treatment period.
+example_models: Ambery_2015_batefenterol_fev1.R
+notes: 'Reference: enters as the dose regressor of a standard Emax term on the day-29
+  trough FEV1, `emax * DOSE_BATEFENTEROL_UGD / (DOSE_BATEFENTEROL_UGD + ed50)` with
+  `ed50 = 152 ug/day`. Must be non-negative; the value 0 makes the term exactly 0,
+  which is the intended placebo behaviour. Named-drug member of the auto-approved
+  `DOSE_<DRUG>_<UNITS>` family; the microgram-scale sibling of the milligram-scale
+  entries [[DOSE_VPA_MGD]], [[DOSE_LTG_MGD]] and [[DOSE_SIPOGLITAZAR_MGD]], and the
+  per-drug counterpart of [[DOSE_IND]] (per-arm inhaled indacaterol dose, the same
+  clinical setting and the same Emax-on-trough-FEV1 role but registered before the
+  `<UNITS>` suffix convention settled). Microgram units are load-bearing here: an
+  inhaled bronchodilator''s whole dose range sits below 1 mg, so a milligram column
+  would carry fractional values and the published ED50 of 152 would be misread by
+  three orders of magnitude. Distinct from the rxode2 / nlmixr2 event column `amt`,
+  which carries the amount of each individual administration; for the twice-daily
+  arms `amt` is half of `DOSE_BATEFENTEROL_UGD`, and the two must be kept consistent
+  when the companion PK model `Ambery_2015_batefenterol.R` is simulated alongside
+  this one. Never name a dose covariate column bare `DOSE`: `rxode2::etTrans()` consumes
+  a column of that name (any casing) before `model()` sees it. Scope: specific because
+  the value is intrinsically tied to batefenterol.'
+gloss: canonical for total daily inhaled batefenterol dose
+section: Drug exposure metrics

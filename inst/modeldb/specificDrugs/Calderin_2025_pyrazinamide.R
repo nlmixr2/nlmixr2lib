@@ -72,7 +72,6 @@ Calderin_2025_pyrazinamide <- function() {
       units = "kg",
       type = "continuous",
       source_name = "FFM",
-      reference_value = 45,
       notes = paste(
         "Cohort median FFM 45 kg (range 30-59), Table 1. The S9 control",
         "stream hardcodes TVFFM = 45 and forms ALLMCL_FFM = (FFM/45)^0.75",
@@ -187,7 +186,7 @@ Calderin_2025_pyrazinamide <- function() {
     # control stream, whose $THETA block holds initial estimates only.
     lke0 <- log(log(2) / 0.66)
     label("Log of the plasma-to-CSF equilibration rate constant (1/h)")                           # Table 2 Plasma-to-CSF equilibrium half-life 0.66 h (0.43-0.90) -> ke0 = log(2)/0.66 = 1.05 1/h
-    lppc <- log(1.05)
+    lkp_csf <- log(1.05)
     label("Log of the CSF-to-plasma pseudo-partition coefficient (unitless)")                     # Table 2 CSF-to-plasma pseudo-partition coefficient 1.05 (0.99-1.09)
 
     # --- Random effects. Table 2 reports every variance component as a
@@ -268,7 +267,7 @@ Calderin_2025_pyrazinamide <- function() {
     ntr <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot)
     ke0 <- exp(lke0)
-    ppc <- exp(lppc)
+    kp_csf <- exp(lkp_csf)
 
     kel <- cl / vc
 
@@ -304,7 +303,7 @@ Calderin_2025_pyrazinamide <- function() {
     d/dt(depot) <- trin - ka * depot
     d/dt(central) <- ka * depot - kel * central
     # The CSF state holds a concentration, not an amount (supplementary S2).
-    d/dt(csf) <- ke0 * (ppc * Cc - csf)
+    d/dt(csf) <- ke0 * (kp_csf * Cc - csf)
 
     # The dose amount is delivered entirely through the transit density, so
     # the ordinary bolus into the depot is suppressed (S9 $PK sets F1 = 0).

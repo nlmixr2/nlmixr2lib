@@ -1,0 +1,27 @@
+names:
+- ASSAY_OSA_LOCAL
+type: binary
+scope: specific
+units: (binary)
+description: '1 = factor VIII activity measured by the OSA at a local (study-site
+  or regional) laboratory rather than the centralised analytical laboratory; 0 = central-laboratory
+  OSA, or any non-OSA-local observation. Per-observation (per-row) binary indicator.
+  Sub-variant of `ASSAY_OSA`: when `ASSAY_OSA_LOCAL = 1`, `ASSAY_OSA` is also 1 (the
+  local-lab samples are a subset of OSA-assayed samples). Used to capture an additional
+  inter-laboratory variability term on the bioavailability multiplier.'
+reference_category: 0 (central laboratory OSA, or any non-OSA-local observation --
+  the dominant subset in pooled FVIII PK datasets).
+source_aliases:
+- alias: METH2
+  note: '`METH2` -- used in `Abrantes_2017_moroctocog.R` (Abrantes 2017 Table 2 footnote
+    g: OSA-local indicator on the bioavailability multiplier; only one study in the
+    Abrantes 2017 13-study pool, B1831003, used a local laboratory).'
+  from: bullet
+example_models: Abrantes_2017_moroctocog.R
+notes: Specific scope because OSA inter-laboratory variability is a FVIII-domain phenomenon.
+  Paired with `ASSAY_OSA`. When the pooled dataset contains no local-laboratory observations,
+  set `ASSAY_OSA_LOCAL = 0` for every row and the corresponding F multiplier collapses
+  to 1.
+gloss: canonical for OSA performed at a local (vs central) laboratory indicator for
+  factor VIII activity
+section: Formulation / assay / study

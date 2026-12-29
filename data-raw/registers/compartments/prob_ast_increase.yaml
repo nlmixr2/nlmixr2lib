@@ -1,0 +1,15 @@
+names:
+- prob_ast_increase
+role: Probability (0..1) that a patient experiences a treatment-related adverse event
+  of increased ASPARTATE AMINOTRANSFERASE, as an investigator-reported adverse-event
+  term, in a static landmark exposure-safety logistic model.
+example_models:
+- Qin_2025_ropeginterferon_ast_increase.R
+- Shahraz_2026_savolitinib_safety_auc.R
+- Shahraz_2026_savolitinib_safety_cmax.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. See
+  `prob_alt_increase` for the shared conventions and for why the transaminase pair
+  is kept as two canonicals rather than one. Distinct from the covariate `AST`, which
+  carries a measured baseline aminotransferase activity in U/L as a model input.
+gloss: canonical aspartate-aminotransferase-increase probability output
+section: Paper-specific PD-endpoint output states

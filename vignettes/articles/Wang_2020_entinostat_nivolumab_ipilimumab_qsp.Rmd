@@ -134,7 +134,7 @@ value of every parameter.
 | Tumour volume `vol_V_T` and the other repeated-assignment rules | Supplementary Table S4 |
 | Species, locations and initial amounts; synapse and CTLA-4 initial assignments | Supplementary Table S5 and Table S4 (`initialAssignment` rows) |
 | Cancer-cell elimination below 0.9 cells (`c1_alive`) | Supplementary Table S6 |
-| Entinostat absorption scheme (buccal zero-order over `durP`, lagged gastrointestinal first-order) | Figure 2A and Methods "Pharmacokinetics and Pharmacodynamics (PK/PD) of Entinostat"; Table S2 `lagP`, `durP`, `k_dose2`, `k_a1_ENT`, `k_a2_ENT` |
+| Entinostat absorption scheme (buccal zero-order over `durP`, lagged gastrointestinal first-order) | Figure 2A and Methods "Pharmacokinetics and Pharmacodynamics (PK/PD) of Entinostat"; Table S2 `lagP`, `durP`, `k_dose2`, `k_a1_ent`, `k_a2_ent` |
 | `F_ENT_buccal` = 0.324 | Not printed; back-solved by the maintainers from the Results text (Cmax 15.4 ng/mL after 2 mg/m^2, body surface area 1.7 m^2) -- see below |
 | Regimens (nivolumab 3 mg/kg q2w; entinostat 5 mg weekly; ipilimumab 1 mg/kg q6w x 4) | Results, "Efficacy of Anti-PD-1 Monotherapy..." and "Model-Predicted Anti-tumoral Effect in Triple Combination Therapy" |
 | Entinostat PK targets (Cmax 15.4/30.8/46.3 ng/mL, AUC 105.5/211.0/316.8 ng h/mL, tmax 0.5 h) | Results, "Prediction of Entinostat Concentration in Tumor"; Figure 2B |
@@ -151,7 +151,7 @@ ipi_nmol <- 1 * wt_kg / mw[["ipilimumab"]] * 1e6
 ent_nmol <- 5 / mw[["entinostat"]] * 1e6
 
 # method = "cvode", the SUNDIALS BDF integrator. With lsoda these solves sit on
-# a numerical knife-edge: perturbing k_cln_ENT and F_ENT_buccal by one part in
+# a numerical knife-edge: perturbing k_cln_ent and F_ENT_buccal by one part in
 # 1e12 made about 1.5% of the entinostat profiles fail with repeated corrector
 # convergence failures, so the same code could fail on one machine and pass on
 # another. Tightening the tolerances made it worse. cvode solved all 1200 such
@@ -260,7 +260,7 @@ x V_C` = 78 L/h from the Michaelis-Menten term, plus 0.9 L/h linear), against
 about 32 L/h implied by the published AUC.
 
 The published numbers are reproduced *jointly* if the Michaelis-Menten
-capacity `k_cln_ENT` is 0.4 times its printed value (4.9e-5 instead of
+capacity `k_cln_ent` is 0.4 times its printed value (4.9e-5 instead of
 1.22e-4 mol/L/h, below the printed range of 6e-5 to 1.22e-4) with the buccal
 fraction re-solved to 0.184. That reading is shown below as a sensitivity
 scenario only. It is **not** used in the packaged model: the printed value is
@@ -269,12 +269,12 @@ fitting a printed parameter to a reported simulation is not done in this
 library.
 
 ```{r ent-pk-scenario}
-p_kcln <- mod$iniDf$est[mod$iniDf$name == "k_cln_ENT"]
+p_kcln <- mod$iniDf$est[mod$iniDf$name == "k_cln_ent"]
 scen <- bind_rows(lapply(ent_levels, function(lv) {
   amt <- lv * 1.7 / mw[["entinostat"]] * 1e6
   s <- SOLVE(
     ent_doses(rxode2::et(ent_grid), time = 0, amt = amt),
-    params = c(k_cln_ENT = 0.4 * p_kcln, F_ENT_buccal = 0.184)
+    params = c(k_cln_ent = 0.4 * p_kcln, f_ent_buccal = 0.184)
   )
   th <- s$time * 24
   cc <- s$Cc_entinostat * mw[["entinostat"]] / 1000
@@ -412,14 +412,14 @@ stopifnot(
 ## Tumour mutational burden (Figures 4, 8 and 9)
 
 The paper identifies tumour mutational burden -- in the model, the number of
-tumour-specific T cell clones `n_T1_clones` -- as the strongest predictor of
+tumour-specific T cell clones `n_t1_clones` -- as the strongest predictor of
 response (ROC AUC 0.872, Figure 10), with response rising with TMB in Figure 8.
 The reference patient is re-run under nivolumab + entinostat at the two ends of
-the Table S2 range for `n_T1_clones` (4 and 1840).
+the Table S2 range for `n_t1_clones` (4 and 1840).
 
 ```{r tmb}
 tmb_case <- function(n_clones) {
-  p <- c(n_T1_clones = n_clones)
+  p <- c(n_t1_clones = n_clones)
   g <- SOLVE(rxode2::et(seq(0, 4000, by = 5)), params = p)
   ts <- approx(g$tumour_diameter, g$time, 2.5)$y
   ev <- ent_doses(
@@ -496,13 +496,13 @@ stopifnot(max(abs(pd1_tot / pd1_0 - 1)) < 1e-4, max(abs(ctla4_tot / ctla4_0 - 1)
 
 * **Values that differ between Table S2 and the SBML deposit.** Table S2 is
   used, with the SBML value noted in the parameter's comment:
-  `k_Treg` = 1/day (SBML: 2/day; Table S2 range 0.1-1, which excludes 2),
+  `k_treg` = 1/day (SBML: 2/day; Table S2 range 0.1-1, which excludes 2),
   `IC50_ENT_ArgI` = 5e-7 M (SBML: 3.74e-7 M; Table S7 also prints 5e-7 M),
-  `k_a2_ENT` = 2.47/h (SBML: 2.5/h). `k_cln_ENT` uses the full-precision
+  `k_a2_ent` = 2.47/h (SBML: 2.5/h). `k_cln_ent` uses the full-precision
   SBML value 1.22207654715555e-4 M/h, which Table S2 prints rounded as
   1.22e-4.
 * **Durvalumab distribution and clearance.** Table S2 prints `q_P_durv`,
-  `q_T_durv`, `q_LN_durv` and `k_cl_durv` in 1/second, which is dimensionally
+  `q_T_durv`, `q_lymph_node_durv` and `k_cl_durv` in 1/second, which is dimensionally
   inconsistent with the rate laws (they multiply a concentration and must give
   an amount per time). The SBML deposit's values (the nivolumab-like volumetric
   flows and a clearance of 0.4 L/day) are used. Durvalumab is not dosed in the
@@ -521,7 +521,7 @@ stopifnot(max(abs(pd1_tot / pd1_0 - 1)) < 1e-4, max(abs(ctla4_tot / ctla4_0 - 1)
   prevented in both cases.
 * **Units.** Arginase-I is carried in the export's placeholder unit mU, which
   SimBiology defines as 1 mol/L; the conversion is kept exactly as exported, so
-  `IC50_ArgI_CTL`, `EC50_ArgI_Treg` and `k_sec_ArgI` keep their printed
+  `IC50_ArgI_CTL`, `EC50_ArgI_Treg` and `k_sec_argi` keep their printed
   relationship.
 * **Dosing assumptions of this vignette.** Body weight 70 kg for the mg/kg
   antibody doses (the paper sizes V_C and V_P "based on patient weight" but

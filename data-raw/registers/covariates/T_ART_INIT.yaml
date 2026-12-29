@@ -1,0 +1,28 @@
+names:
+- T_ART_INIT
+type: continuous
+scope: general
+units: day
+description: Time at which antiretroviral therapy begins, relative to model time zero
+  (not a duration since therapy). In the founding model, model time zero is peak plasma
+  viral load, so the value is days from peak to therapy start. Time-fixed per subject.
+  Used to switch a non-controller decay model from its pre-therapy single-exponential
+  phase to its on-therapy biphasic phase as `time >= T_ART_INIT`, with the second
+  phase evaluated on the shifted clock `time - T_ART_INIT`. Member of the auto-approved
+  `T_<event>` family.
+example_models: Rhodehouse_2026_SIV_plasma_viralload.R
+notes: 'Reference: for a subject who never starts therapy (e.g. a spontaneous controller)
+  the value is irrelevant because the on-therapy branch is gated off by `VIRAL_NONCONTROLLER`;
+  supply a finite placeholder (the cohort default) rather than a missing value so
+  the gated term does not propagate NA. Reference values observed: 95 d after peak
+  viremia in the Rhodehouse 2026 blood/plasma models (therapy at 16 wk post-infection,
+  peak near day 17; individual range 91-98 d), and 112 d (16 wk) in the lymph-node
+  models whose clock is days post-infection. General scope. A time OF an event on
+  the model axis, like `T_SURG_START`, not a time SINCE an event (contrast the dialysis-vintage
+  `T_HEMODIAL_INIT`). Paired with `VIRAL_NONCONTROLLER`, which gates whether the switch
+  is used at all. The model-time origin differs by tissue in the founding study (peak
+  viremia for blood, infection for lymph nodes), so the covariate carries whatever
+  origin the model declares in `units$time`; document it there.'
+gloss: canonical for the time of antiretroviral-therapy initiation on the model time
+  axis
+section: Infectious disease

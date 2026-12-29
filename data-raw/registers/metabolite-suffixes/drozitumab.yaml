@@ -1,0 +1,20 @@
+names:
+- drozitumab
+role: Drozitumab (PRO95780, apomab) drug-name suffix for multi-drug combination models
+  in which no single agent is the parent, covering its PK cascade (`central_drozitumab`,
+  `peripheral1_drozitumab`), its cumulative-exposure accumulator `auc_central_drozitumab`
+  and the associated parameters (`lcl_drozitumab`, `lvc_drozitumab`, `Cc_drozitumab`,
+  drug-effect weight `lw_drozitumab`, resistance rate `lres_drozitumab`).
+source_aliases:
+- alias: apo
+  note: '`apo` / `apomab` / `PRO95780` (deposited Mlxtran code: `cc_apo`, `cl_apo`,
+    `v1_apo`, `q_apo`, `v2_apo`, `w_apo`, `L_apo`; the paper''s text and tables call
+    the agent apomab).'
+  from: bullet
+example_models: Schneider_2025_bevacizumab_nsclc_tgi.R
+notes: Full INN name (lowercase), matching the precedent set by `sunitinib` / `irinotecan`
+  / `capecitabine` / `docetaxel` / `olaparib` for whole co-administered agents in
+  oncology combination models. A standalone model of this drug keeps the bare canonical
+  names.
+gloss: canonical drozitumab (PRO95780, apomab) sibling-drug suffix
+section: K-PD virtual drug compartments

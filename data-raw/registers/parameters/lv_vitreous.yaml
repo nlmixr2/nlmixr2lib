@@ -1,0 +1,19 @@
+names:
+- lv_vitreous
+type: log-transformed-pk
+role: Volume of the vitreous humor of one eye (volume). Usually a fixed physiological
+  constant rather than an estimate. In a two-eye model one `v_vitreous` serves both
+  `vitreous` and `vitreous_fellow`. The bare form `v_vitreous` is used inside `model`.
+source_aliases:
+- alias: V1
+  note: '`V1`, `V5` -- Bihorel 2026 Table 1 (''V1 and V5: Volume of study and fellow
+    eye'').'
+  from: bullet
+example_models:
+- Bihorel_2026_aflibercept.R
+- Diack_2024_faricimab.R
+notes: 'Follows `lv_elf` / `lv_lung`: the bare volume canonicals `lvc` / `lvp` / `lvp2`
+  belong to classical central and peripheral compartments, so a named physiological
+  space takes the `lv_<compartment>` form.'
+gloss: canonical log-transformed vitreous volume
+section: Paper-named mechanistic parameters

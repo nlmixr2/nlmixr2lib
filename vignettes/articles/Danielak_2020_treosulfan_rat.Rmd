@@ -60,12 +60,12 @@ intraperitoneal bioavailability F) and per kg body weight.
 | `lkmet_brain` (k45, TREO to EBDM in brain) | fixed log(0.271) 1/h | Table 1; Methods assumption (5), log10(kf) = -7.479 + 0.960 pH at pH 7.2 |
 | `lcl_ebdm` (CL2/F) | log(6.24) L/h/kg | Table 1 |
 | `lvc_ebdm` (V3/F) | fixed log(0.914) L/kg | Table 1 |
-| `lclin` (Q1/F, TREO BBB influx clearance) | log(0.0233) L/h/kg | Table 1; Methods assumption (7) |
+| `lcl_bbb_influx` (Q1/F, TREO BBB influx clearance) | log(0.0233) L/h/kg | Table 1; Methods assumption (7) |
 | `lkp_brain` (BBB1 = CLin/CLout, TREO) | log(0.120) | Table 1 |
 | `lv_brain_extravascular` (V4/F) | fixed log(6.56e-3) L/kg | Table 1; Results "Prediction of treosulfan concentrations in brain" |
 | `lq_brain_deep` (Q2/F) | log(0.304) L/h/kg | Table 1 |
 | `lv_brain_deep` (V6/F) | fixed log(0.364) L/kg | Table 1 |
-| `lclin_ebdm` (Q3/F, EBDM BBB influx clearance) | log(0.0122) L/h/kg | Table 1 |
+| `lcl_bbb_influx_ebdm` (Q3/F, EBDM BBB influx clearance) | log(0.0122) L/h/kg | Table 1 |
 | `lkp_brain_ebdm` (BBB2 = CLin/CLout, EBDM) | log(0.317) | Table 1 |
 | `lv_brain_extravascular_ebdm` (V5/F) | fixed log(6.56e-3) L/kg | Table 1 |
 | `e_sex_cl` (COV CL-MALE) | -0.146 | Table 1 and footnote a |
@@ -74,7 +74,7 @@ intraperitoneal bioavailability F) and per kg body weight.
 | `propSd`, `propSd_ebdm` | fixed 0.15 | Table 1; Methods "Population pharmacokinetic analysis" |
 | `propSd_Cbrain`, `propSd_Cbrain_ebdm` | fixed 0.20 | Table 1; Methods |
 | Structure (six compartments, arrows) | n/a | Figure 3 |
-| `clef = clin / kp_brain` | n/a | Methods assumption (7): BBB = CLin / CLout |
+| `clef = cl_bbb_influx / kp_brain` | n/a | Methods assumption (7): BBB = CLin / CLout |
 | `cl = tvcl * (1 + e_sex_cl * (1 - SEXF))` | n/a | Table 1 footnote a |
 
 # Deterministic checks on the typical animal
@@ -322,7 +322,7 @@ stopifnot(
 - **Q1/F and Q3/F are the BBB influx clearances.** Methods assumption (7)
   parameterises BBB transport by the influx clearance CLin and the ratio
   BBB = CLin / CLout; Figure 3 labels the plasma-brain arrows Q1/F, BBB1 and
-  Q3/F, BBB2. The model therefore uses `clin = Q/F` and `clef = clin / BBB`.
+  Q3/F, BBB2. The model therefore uses `cl_bbb_influx = Q/F` and `clef = cl_bbb_influx / BBB`.
 - **Brain treosulfan converts to EBDM only in the central brain compartment
   (k45), and there is no other brain elimination** (Figure 3; Results "Blood-
   brain transport of treosulfan and EBDM").

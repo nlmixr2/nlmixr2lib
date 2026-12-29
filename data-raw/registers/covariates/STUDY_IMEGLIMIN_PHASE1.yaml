@@ -1,0 +1,15 @@
+names:
+- STUDY_IMEGLIMIN_PHASE1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in one of the four imeglimin clinical pharmacology
+  studies of the Tomita 2022 pooled analysis (single/multiple ascending dose, Western
+  renal impairment, Japanese renal impairment, and T2DM with renal impairment; 160
+  subjects); 0 = phase II / III study. Used to switch the residual-error magnitude.
+reference_category: 0 (phase II / III).
+example_models: Tomita_2022_imeglimin.R
+notes: Member of the `STUDY_<id>` family; same role as `STUDY_NIPOCALIMAB_PHASE1`.
+gloss: canonical for phase I study cohort indicator in the Tomita 2022 imeglimin pooled
+  analysis
+section: Formulation / assay / study

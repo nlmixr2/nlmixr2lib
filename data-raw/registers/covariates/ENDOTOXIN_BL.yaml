@@ -1,0 +1,23 @@
+names:
+- ENDOTOXIN_BL
+type: continuous
+scope: general
+units: EU/mL
+description: Endotoxin (lipopolysaccharide) concentration measured at baseline (time
+  zero, before drug) in the system being modelled, supplied as a time-fixed per-subject
+  or per-experiment covariate. In the founding in-vitro model it is the endotoxin
+  already present in the bacterial culture when the antibiotic is added, and the model's
+  predicted endotoxin concentration is this baseline plus the endotoxin the bacteria
+  release afterwards.
+example_models: Thorsted_2020_cefuroxime_endotoxin.R
+notes: 'Reference: enters as the observed value itself (an additive baseline on the
+  predicted endotoxin concentration), not as a centred covariate effect. Member of
+  the `<X>_BL` per-subject-baseline family; like `PSA_BL` it is the baseline of the
+  model''s own observable, so it takes `_BL` rather than the `<X>_BASE` form reserved
+  for a baseline paired with a same-analyte time-varying covariate. The analyte token
+  is spelled out (`ENDOTOXIN`, not `ETX`). Endotoxin is reported in endotoxin units
+  (EU) from a Limulus amebocyte lysate assay; convert EU/L to EU/mL before use. Distinct
+  from an estimated endotoxin assay baseline (for example `lrbase_etx` in `Thorsted_2019_endotoxin.R`,
+  an `ini()` parameter rather than a covariate).'
+gloss: canonical for the endotoxin concentration observed at baseline
+section: Drug exposure metrics

@@ -1,0 +1,28 @@
+names:
+- AUC_PEMI
+type: continuous
+scope: specific
+units: h*nM
+description: Per-subject steady-state pemigatinib AUC over the 24 h dosing interval
+source_aliases:
+- alias: AUCss
+  note: '`AUCss` -- source spelling in `Gong_2023_pemigatinib_creatinine.R`, `Gong_2023_pemigatinib_phosphate.R`;
+    no value transformation.'
+  from: bullet
+example_models:
+- Gong_2023_pemigatinib_creatinine.R
+- Gong_2023_pemigatinib_phosphate.R
+notes: 'Reference: continuous; the reference is read from the model equations Static
+  (time-fixed) drug-exposure covariate. Gong 2023 Methods ''Exposure-response evaluation'':
+  NONMEM 7.5 was used to simulate a dense steady-state post hoc concentration-time
+  profile for each patient using the updated population PK model, and AUCss was derived
+  from it by noncompartmental methods; the exposure-response regressions were then
+  run in SAS 9.4 on those per-subject AUCss values. Reference values from the paper:
+  the mean AUCss at the 13.5 mg once-daily dose is 2850 h*nM (Results, ''Exposure-response
+  analysis of efficacy''); the observed AUCss quartile boundaries in the CCA efficacy
+  population were 817, 1828, 2351, 3104, and 8446 h*nM (Figure 3b). Set AUC_PEMI =
+  0 to recover the untreated condition, where the Emax term vanishes and the predicted
+  change from baseline is zero.'
+gloss: canonical for per-subject steady-state pemigatinib AUC over the 24 h dosing
+  interval
+section: Drug exposure metrics

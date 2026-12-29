@@ -1,0 +1,31 @@
+names:
+- perpetrator
+role: 'The **second drug** carried by a drug-drug-interaction model: the perpetrator
+  (precipitant) whose presence perturbs the disposition of the victim (object) drug,
+  which keeps the bare canonical names. Unlike every other suffix in this register,
+  it names an analyte **role** rather than a specific molecule, because a DDI model''s
+  perpetrator slot is parameterised -- one model file reproduces a whole panel of
+  interacting drugs by substituting that drug''s `ini()` values, and hard-coding any
+  one molecule into the state names would misname the model the moment a different
+  perpetrator is simulated.'
+source_aliases:
+- alias: perpetrator
+  note: '`perpetrator`, `precipitant`, `inhibitor`, `inducer`, `drug 2`.'
+  from: header
+- alias: precipitant
+  note: '`perpetrator`, `precipitant`, `inhibitor`, `inducer`, `drug 2`.'
+  from: header
+- alias: inhibitor
+  note: '`perpetrator`, `precipitant`, `inhibitor`, `inducer`, `drug 2`.'
+  from: header
+- alias: inducer
+  note: '`perpetrator`, `precipitant`, `inhibitor`, `inducer`, `drug 2`.'
+  from: header
+example_models: CherkaouiRbati_2017_midazolam_qsp.R
+notes: Use only when the second analyte is genuinely a parameterised slot. A DDI model
+  that studies one named perpetrator and only that perpetrator should register and
+  use that drug's own suffix instead, so the state names say what they hold. Because
+  the `<tissue>_slab<n>` family requires the suffix to sit **inside** the stem, the
+  spatially discretised form is `sinusoid_perpetrator_slab<n>`, not `sinusoid_slab<n>_perpetrator`.
+gloss: canonical interacting-drug analyte-role suffix
+section: Miscellaneous metabolite suffixes

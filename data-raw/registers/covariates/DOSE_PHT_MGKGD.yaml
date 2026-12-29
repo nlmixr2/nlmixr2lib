@@ -1,0 +1,26 @@
+names:
+- DOSE_PHT_MGKGD
+type: continuous
+scope: specific
+units: mg/kg/d
+description: Patient's own total daily dose of phenytoin (mg) divided by current body
+  weight (kg), expressed as mg/kg/d. Per-dose-record covariate; constant within an
+  inter-dose interval and updated when the prescriber alters the daily dose.
+source_aliases:
+- alias: Dij
+  note: '`Dij` -- used in `Yukawa_1990_phenytoin.R` (paper''s per-record daily-dose-per-weight
+    regressor, mg/kg/d, in the powder bioavailability equation 4 of Yukawa 1990).'
+  from: bullet
+example_models: Yukawa_1990_phenytoin.R
+notes: 'Reference: enters as a self-dose-rate regressor in the dose-dependent powder
+  bioavailability formula `F_powder = 1 - exp(-theta / DOSE_PHT_MGKGD)`. Has no effect
+  when paired with `FORM_POWDER = 0` (tablet); a non-NA non-zero placeholder must
+  still be supplied. Specific scope because the value is intrinsically tied to phenytoin
+  (PHT) and the Yukawa 1990 powder-vs-tablet bioavailability contrast. Drug-self-dose
+  covariates for other drugs should register sibling canonicals (e.g., `DOSE_<DRUG>_MGKGD`)
+  rather than reuse this name -- the absolute coefficient (theta_BA2 = 9.92 in Yukawa
+  1990) is not transferable across drugs. Computed as the total daily dose summed
+  across the 2-3 daily phenytoin doses (mg/d) divided by the patient''s body weight
+  at the dose record (kg).'
+gloss: canonical for daily phenytoin dose per kg body weight
+section: Drug exposure metrics

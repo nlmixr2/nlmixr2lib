@@ -1,0 +1,26 @@
+names:
+- MIC_COLISTIN
+type: continuous
+scope: general
+units: mg/L
+description: Colistin MIC of the bacterial isolate, as a per-isolate (time-fixed)
+  covariate. Member of the `MIC_<DRUG>` family (see `MIC_MEROPENEM`).
+source_aliases:
+- alias: MIC_COLPMB
+  note: '`MIC_COLPMB` -- Soeorg 2026 Eq 10-11 subscript (colistin and polymyxin B
+    pooled).'
+  from: bullet
+- alias: MICC
+  note: '`MICC` -- Aranzana-Climent 2024 Data S1 dataset column (mean colistin MIC,
+    broth microdilution).'
+  from: bullet
+example_models:
+- Soeorg_2026_meropenem_colistin_polymyxinB.R
+- AranzanaCliment_2024_colistin_meropenem.R
+notes: 'Reference: continuous. In the founding model the colistin/polymyxin B EC50
+  and the interaction potency are multiples of this MIC whenever the polymyxin in
+  use is colistin. Colistin activity as colistin base from colistin sulfate, matching
+  `CONC_COLISTIN_MGL`.'
+gloss: canonical for the colistin MIC of the isolate in a multi-drug antibacterial
+  PK/PD model
+section: Infectious disease

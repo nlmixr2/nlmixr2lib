@@ -1,0 +1,17 @@
+names:
+- tclchange
+type: bare-pk
+role: Bare counterpart of `ltclchange`. Time from treatment initiation at which a
+  piecewise-constant clearance steps between its early and late arms.
+source_aliases:
+- alias: TCLchange
+  note: '`TCLchange` -- Park 2025.'
+  from: bullet
+- alias: tNab
+  note: '`tNab` -- Yoneyama 2017.'
+  from: bullet
+example_models: Park_2025_efineptakin_alfa.R
+notes: The early arm is carried by the plain `cl`; there is no `cl_early`. See `ltclchange`
+  for the full form.
+gloss: canonical bare clearance-step breakpoint time
+section: Bare structural PK parameters

@@ -1,0 +1,23 @@
+names:
+- DIS_AD_DEMENTIA
+type: binary
+scope: general
+units: (binary)
+description: 1 = baseline clinical diagnosis of Alzheimer's dementia recorded under
+  a vocabulary that does not carry a separate "mild dementia" level (in Cao 2026,
+  the ADNI category "Mild AD dementia", printed as the level `AD` in Supplementary
+  Table S14); 0 = otherwise. Time-fixed per subject. See `DIS_AD_LMCI` for the family
+  encoding.
+reference_category: 0; family reference level EMCI.
+source_aliases:
+- alias: bDIAG
+  note: '`bDIAG` (Monolix categorical baseline-diagnosis covariate): derive `DIS_AD_DEMENTIA
+    = as.integer(bDIAG == "AD")`.'
+  from: bullet
+- alias: DX_BL
+  note: '`DX_BL` (ADNI baseline-diagnosis column): derive from the `AD` level.'
+  from: bullet
+example_models: Cao_2026_lecanemab.R
+notes: See `DIS_AD_LMCI` and `DIS_AD_MILD`.
+gloss: canonical for baseline Alzheimer's-dementia stage indicator
+section: Disease state (cross-population indicators)

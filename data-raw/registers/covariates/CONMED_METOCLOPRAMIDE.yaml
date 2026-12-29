@@ -1,0 +1,24 @@
+names:
+- CONMED_METOCLOPRAMIDE
+type: binary
+scope: general
+units: (binary)
+description: 1 = participant receiving concomitant metoclopramide (prokinetic antiemetic
+  that accelerates gastric emptying and shortens gastrointestinal transit time), 0
+  = no concomitant metoclopramide use. Time-varying per dose record when tracked longitudinally,
+  or subject-level if recorded as ever/never; document which in per-model `covariateData[[CONMED_METOCLOPRAMIDE]]$notes`.
+reference_category: 0 (no concomitant metoclopramide use).
+source_aliases:
+- alias: METO
+  note: '`METO` -- Chen 2023 Table 2 (`theta_Fsus,METO = -0.292`) and mmc1.docx NONMEM
+    control stream (`METO`).'
+  from: bullet
+- alias: METOCLOPRAMIDE
+  note: '`METOCLOPRAMIDE` -- screened and excluded in `Shu_2024_posaconazole.R` (`covariatesDataExcluded`).'
+  from: bullet
+example_models: Chen_2023_posaconazole.R
+notes: Member of the `CONMED_<INN>` family. Metoclopramide accelerates gastric emptying
+  and reduces absorption of solubility-limited oral drugs such as posaconazole oral
+  suspension.
+gloss: canonical for concomitant metoclopramide use
+section: Concomitant / prior medication

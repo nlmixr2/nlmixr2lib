@@ -1,0 +1,19 @@
+names:
+- TUMTP_BRAIN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = brain cancer as a paper-defined tumor-type level, 0 = otherwise.
+  Time-fixed per subject. Use it when the source reports a "brain cancer" or "brain
+  tumor" category without naming its histologies; when the same model codes named
+  brain histologies separately (e.g. `TUMTP_GLIO`, `TUMTP_PCNSL`), `TUMTP_BRAIN` holds
+  only the remainder.
+reference_category: 0. In `Cheng_2021_avadomide.R` the typical-value reference is
+  the healthy subject.
+example_models: Cheng_2021_avadomide.R
+notes: Follows the `TUMTP_<type>` pattern. Distinct from `TUMTP_CNS_PRIM`, which is
+  an explicit umbrella for primary CNS tumours including glioma, and from `TUMTP_GLIO`
+  (glioma). Whether the category includes brain metastases is not stated in the founding
+  paper; record what the source says in `covariateData[[TUMTP_BRAIN]]$notes`.
+gloss: canonical for 'brain cancer' tumor-type indicator
+section: Oncology

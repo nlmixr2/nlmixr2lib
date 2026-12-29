@@ -1,0 +1,69 @@
+names:
+- CRP
+type: continuous
+scope: general
+units: mg/L
+description: 'C-reactive protein concentration. Covers both standard and high-sensitivity
+  (hs-CRP) assays and both baseline and time-varying usages. Each model''s `covariateData[[CRP]]$description`
+  and `notes` must state the assay type (standard vs hs-CRP) and whether the column
+  carries a baseline-only or time-varying value, including the paper-specific reference
+  value used for power scaling. Units: document per-model via `covariateData[[CRP]]$units`.'
+source_aliases:
+- alias: hsCRP
+  note: '`hsCRP` -- high-sensitivity CRP (mixed-case preserved from earlier register
+    drafts).'
+  from: bullet
+- alias: HSCRP
+  note: '`HSCRP` -- all-caps variant.'
+  from: bullet
+- alias: CRPHS
+  note: '`CRPHS` -- used in `Thakre_2022_risankizumab.R` (baseline, high-sensitivity
+    assay).'
+  from: bullet
+- alias: BLCRP
+  note: '`BLCRP` -- baseline CRP; used in `Xu_2019_sarilumab.R` and `Ma_2020_sarilumab_das28crp.R`.'
+  from: bullet
+- alias: BCRP
+  note: '`BCRP` -- baseline CRP as named in Tsuchiwata 2026; used in `Tsuchiwata_2026_tofacitinib.R`.
+    Do not confuse this source abbreviation with the BCRP efflux transporter (ABCG2).'
+  from: bullet
+example_models:
+- Thakre_2022_risankizumab.R
+- Xu_2019_sarilumab.R
+- Mohamed_2019_upadacitinib_tnfir.R
+- Chua_2025_mirikizumab.R
+- Moein_2022_etrolizumab.R
+- Ma_2020_sarilumab_das28crp.R
+- Wang_2020_ontamalimab.R
+- Tsuchiwata_2026_tofacitinib.R
+- Yu_2022_crohns_cdai150_mbma.R
+- Yu_2022_crohns_cdai100_mbma.R
+- Yu_2022_crohns_cdai70_mbma.R
+- Yu_2022_crohns_dcrp_mbma.R
+- Ojara_2023_paclitaxel_os.R
+- Mukherjee_2018_tofacitinib_clinrem_dose.R
+- Mukherjee_2018_tofacitinib_clinrem_cav.R
+- Mukherjee_2018_tofacitinib_clinrem_ctrough.R
+- Mukherjee_2018_tofacitinib_clinresp_dose.R
+- Mukherjee_2018_tofacitinib_clinresp_cav.R
+- Mukherjee_2018_tofacitinib_clinresp_ctrough.R
+- Jovanovic_2026_adalimumab.R
+- Toyoshima_2021_peficitinib_das28crp.R
+- Eser_2021_infliximab.R
+- Kosinsky_2026_olokizumab_das28crp.R
+- Kosinsky_2026_olokizumab_cdai.R
+notes: 'Reference: used with power scaling `(CRP / ref)^exponent` or exponential effects
+  `exp(coef * (CRP - ref))`. Reference values observed: 4.23 mg/L (Moein 2022, IBD
+  standard assay), 4.31 mg/L (Moein 2022 Table 3 median), 5.21 mg/L (Thakre 2022,
+  baseline hs-CRP), 7.41 mg/L (Chua 2025, baseline standard assay), 14.2 mg/L (Xu
+  2019, baseline standard assay), 15.7 mg/L (Ma 2020, baseline standard assay), 0.837
+  mg/dL = 8.37 mg/L (Wang 2020, IBD standard assay; the model carries the source unit
+  mg/dL). The prior separate `hsCRP`, `BLCRP`, and standard-assay `CRP` canonicals
+  were merged on 2026-04-20 to a single general-scope `CRP` canonical. Assay type
+  (standard vs hs-CRP), baseline-vs-time-varying status, and the paper-specific reference
+  value all live in each model''s `covariateData[[CRP]]$description` / `notes`. Only
+  aggregate values from hs-validated assays as CRP when the downstream analysis relies
+  on low-range sensitivity; for most inflammatory-disease cohorts (IBD, RA/PsA), baseline
+  CRP is well above the hs-sensitivity range and the distinction is moot.'
+gloss: canonical for C-reactive protein
+section: Inflammation markers

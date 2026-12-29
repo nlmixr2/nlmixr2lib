@@ -1,0 +1,24 @@
+names:
+- DOSE_CLB_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Patient's own total daily dose of clobazam (mg), summed across the day's
+  administrations and NOT normalised by body weight. Per-record covariate; constant
+  while the regimen is stable and updated when the prescriber alters the daily dose.
+source_aliases:
+- alias: R0
+  note: '`R0` (multiplied by 24) -- used in `Majid_2016_clobazam.R` (Majid 2016 Methods:
+    `Cavss = R0 / CL`, "R0 = total daily dose per 24 hours").'
+  from: bullet
+example_models: Majid_2016_clobazam.R
+notes: 'Reference: in the founding model the column is the input rate of a steady-state
+  concentration relation, `Css = (DOSE_CLB_MGD / 24) / CL`, and has no effect on clearance.
+  Must be strictly positive. Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family,
+  using the antiepileptic-drug abbreviation of its siblings [[DOSE_CBZ_MGD]], [[DOSE_VPA_MGD]],
+  [[DOSE_LTG_MGD]] and [[DOSE_TPM_MGD]]. Distinct from [[CONMED_CLB]], the binary
+  indicator for clobazam as a comedication. Distinct from the event column `amt`,
+  which carries the amount of one administration; a model that uses this column as
+  its input rate needs no dosing records at all.'
+gloss: canonical for total daily clobazam dose
+section: Drug exposure metrics

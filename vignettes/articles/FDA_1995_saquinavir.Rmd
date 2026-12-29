@@ -1,0 +1,334 @@
+---
+title: "Saquinavir CD4 exposure-response (FDA 1995, NDA 20-628)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Saquinavir CD4 exposure-response (FDA 1995, NDA 20-628)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 100
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+U.S. Food and Drug Administration, Center for Drug Evaluation and Research.
+*Review of NDA 20-628 (Invirase / saquinavir mesylate capsules)*, submission
+ORIG-1, Clinical Pharmacology and Biopharmaceutics section, study V-13329
+(review pages 37-39). Action date 1995-12-06.
+<https://www.accessdata.fda.gov/drugsatfda_docs/nda/pre96/020628Orig1s000rev.pdf>
+
+## Who fitted the model
+
+The model was developed and fitted by the **Applicant (the sponsor,
+Hoffmann-La Roche)** in NONMEM and is reported, with its estimates, in the FDA
+clinical pharmacology review. The FDA reviewer summarised it and did not refit
+it. No journal publication of this model was found; the library's other
+saquinavir model, `vonHentig_2009_saquinavir`, is an unrelated population PK
+model of ritonavir-boosted saquinavir.
+
+## The model
+
+Study V-13329 measured saquinavir exposure as the steady-state AUC over the
+8 h tid dosing interval (AUC8). The Applicant found the change in CD4+ count
+from baseline to be linear in log AUC at each visit, with an intercept and a
+slope that changed from visit to visit. According to the Applicant, the
+intercept is the CD4 change that occurs without treatment and the slope is the
+growing influence of saquinavir exposure. An exponential described the
+intercept over time and a cumulative exponential described the slope, and all
+visits were then fitted simultaneously with an additive intra-individual
+error:
+
+$$
+\Delta CD4 = \text{Int}(t) + \text{Grad}(t) \cdot \log_{10}(\text{AUC8}),
+\qquad \text{Int} = A\left(e^{-B t} - 1\right),
+\qquad \text{Grad} = C\left(1 - e^{-K t}\right)
+$$
+
+with A = 84.3, B = 0.264, C = 38.6, K = 0.372 and error = 40 (review p. 39).
+The model has no ODE and no dose: exposure enters through the time-fixed
+covariate `AUC_SAQUINAVIR` (ug*h/L), and time `t` is days since the start of
+saquinavir. The output `cd4cfb` is the CD4 change in cells/uL.
+
+```{r load-model}
+mod <- readModelDb("FDA_1995_saquinavir")
+mod
+```
+
+## Population
+
+Study V-13329 was a randomised, double-blind, parallel-group phase I/II study
+in 61 HIV-infected, zidovudine-experienced adults (45 men, 16 women) aged 19
+to 64 years, carried out from December 1991 to September 1992 (review p. 37).
+Patients received saquinavir 75, 200 or 600 mg tid (n = 20, 21 and 20) with
+zidovudine 200 mg tid for 16 weeks, within 30 minutes after a meal; 58
+completed the study. Saquinavir PK was sampled from 0 to 8 h on Day 1 and
+Day 28, once at weeks 8 and 12, and from 0 to 6 h at week 16.
+
+Mean (CV%) AUC8 on Day 28 was 47.95 (95.8%), 207.3 (58.1%) and about 667 (77%)
+ug*h/L for the three dose groups (review p. 38; the 600 mg cell is partly
+illegible in the scan). The review quotes a mean AUC of 719 ug*h/L for the
+600 mg group in its account of the model (p. 39), and that value is used for
+the 600 mg arm below.
+
+## Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Model form `dCD4 = Int + Grad*logAUC` | -- | Review p. 39 (PDF p. 229) |
+| `Int = A(exp(-B*t) - 1)` | -- | Review p. 39 |
+| `Grad = C(1 - exp(-k*t))` | -- | Review p. 39 |
+| `int_max` (A) | 84.3 cells/uL | Review p. 39 |
+| `lkint` (B) | log(0.264), 1/day | Review p. 39; day unit inferred (below) |
+| `slope_drug` (C) | 38.6 cells/uL per log10 unit | Review p. 39 |
+| `lkslope_drug` (K) | log(0.372), 1/day | Review p. 39; day unit inferred (below) |
+| `addSd` | 40 cells/uL | Review p. 39, 'error = 40', additive |
+| log base 10 | -- | Review p. 37: PK/PD analyses used 'log AUC8 (base10 log)'; confirmed by the stated maximum (below) |
+| AUC8 by dose group | 47.95 / 207.3 / ~667 ug*h/L | Review p. 38, Day 28 table |
+| 600 mg mean AUC | 719 ug*h/L | Review p. 39 |
+| Population | n = 61, 19-64 years, 45 M / 16 F | Review p. 37 |
+
+## The time unit and the stated maximum
+
+The review does not print the unit of `t`. It does state that "the model
+predicts a maximal increase in CD4 of 32 cells/uL for an AUC of 700 ug*h/L,
+which occurs on day 7", and that this agrees with the median change seen at
+1 week in the 600 mg group. Setting the time derivative of the model to zero
+gives the time of the maximum in closed form, in whatever unit B and K carry:
+
+$$
+t_{max} = \frac{\ln\left(\dfrac{A B}{C K \log_{10}(\text{AUC})}\right)}{B - K}
+$$
+
+```{r tmax}
+p <- c(A = 84.3, B = 0.264, C = 38.6, K = 0.372)
+cd4_closed <- function(t, auc) {
+  p[["A"]] * (exp(-p[["B"]] * t) - 1) +
+    p[["C"]] * (1 - exp(-p[["K"]] * t)) * log10(auc)
+}
+tmax_closed <- function(auc) {
+  log(p[["A"]] * p[["B"]] / (p[["C"]] * p[["K"]] * log10(auc))) /
+    (p[["B"]] - p[["K"]])
+}
+max_tab <- tibble::tibble(auc = c(700, 719)) |>
+  mutate(
+    tmax = tmax_closed(auc),
+    cd4_at_tmax = cd4_closed(tmax, auc),
+    cd4_day7 = cd4_closed(7, auc),
+    cd4_week1_if_weeks = cd4_closed(1, auc),
+    cd4_ln = p[["A"]] * (exp(-p[["B"]] * tmax) - 1) +
+      p[["C"]] * (1 - exp(-p[["K"]] * tmax)) * log(auc)
+  )
+max_tab |>
+  dplyr::rename(
+    "AUC8 (ug*h/L)" = auc,
+    "t of maximum (time units)" = tmax,
+    "Maximum dCD4 (cells/uL)" = cd4_at_tmax,
+    "dCD4 at t = 7 (days)" = cd4_day7,
+    "dCD4 at t = 1 (if t in weeks)" = cd4_week1_if_weeks,
+    "Maximum if natural log were used" = cd4_ln
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+The maximum, about 31 cells/uL, does not depend on the time unit and matches
+the review's 32 cells/uL; natural log would give well over 150
+cells/uL at the same time, which rules it out. The maximum falls at t = 5.6. With t in days the
+model gives 30.7 cells/uL at day 7, which matches the review's "occurs on
+day 7" and the Applicant's comparison with the week-1 data. With t in weeks the
+maximum would fall at week 5.6 and the week-1 value would be only 15 cells/uL.
+The maintainers therefore take `t` in days.
+
+```{r tmax-check}
+stopifnot(
+  abs(max_tab$cd4_at_tmax[1] - 31.1) < 0.1,
+  abs(max_tab$tmax[1] - 5.6) < 0.1,
+  abs(max_tab$cd4_day7[1] - 30.7) < 0.1
+)
+```
+
+## Typical-value time course by dose group
+
+```{r typical}
+arms <- tibble::tibble(
+  arm = factor(
+    c("75 mg tid", "200 mg tid", "600 mg tid"),
+    levels = c("75 mg tid", "200 mg tid", "600 mg tid")
+  ),
+  AUC_SAQUINAVIR = c(47.95, 207.3, 719)
+)
+obs_times <- seq(0, 112, by = 0.5)
+ev_typ <- arms |>
+  mutate(id = row_number()) |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(evid = 0, amt = 0) |>
+  select(id, time, evid, amt, AUC_SAQUINAVIR, arm) |>
+  as.data.frame()
+
+mod_typ <- rxode2::zeroRe(mod)
+sim_typ <- rxode2::rxSolve(mod_typ, events = ev_typ, keep = "arm") |>
+  as.data.frame()
+
+stopifnot(nrow(sim_typ) == nrow(ev_typ), !anyNA(sim_typ$cd4cfb))
+
+# Typical-value solve against the closed form: same parameters, so the
+# difference is numerical only and a tight bound is correct.
+sim_typ_chk <- sim_typ |>
+  select(-any_of(c("AUC_SAQUINAVIR", "AUC_SAQUINAVIR.x", "AUC_SAQUINAVIR.y"))) |>
+  left_join(arms, by = "arm") |>
+  mutate(closed = cd4_closed(time, AUC_SAQUINAVIR))
+stopifnot(max(abs(sim_typ_chk$cd4cfb - sim_typ_chk$closed)) < 1e-6)
+
+ggplot(sim_typ, aes(time, cd4cfb, colour = arm)) +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  geom_line(linewidth = 0.8) +
+  scale_x_continuous(breaks = seq(0, 112, by = 14)) +
+  labs(
+    x = "Time since start of saquinavir (days)",
+    y = "Change in CD4+ count from baseline (cells/uL)",
+    colour = "Dose group",
+    title = "Typical-value CD4 change by dose group",
+    caption = "AUC8: 47.95, 207.3 (Day 28 means) and 719 ug*h/L (600 mg mean quoted with the model)."
+  )
+```
+
+The rise and fall in the first two weeks comes from the slope reaching its
+plateau faster than the intercept does (K = 0.372 vs B = 0.264 per day). From
+about day 14 both are at their plateaus and the model predicts a constant
+change of `38.6 * log10(AUC8) - 84.3`: 25.5 cells/uL at 700 ug*h/L, about
+5 cells/uL at 207 ug*h/L and a fall of about 20 cells/uL at 48 ug*h/L. The
+review notes that the CD4 change was linear in log AUC at every visit; the
+next figure shows that relation at selected days.
+
+```{r vs-logauc}
+auc_grid <- tibble::tibble(AUC_SAQUINAVIR = exp(seq(log(20), log(2000), length.out = 60)))
+ev_auc <- auc_grid |>
+  mutate(id = row_number()) |>
+  tidyr::crossing(time = c(0, 3, 7, 28, 56, 112)) |>
+  mutate(evid = 0, amt = 0) |>
+  select(id, time, evid, amt, AUC_SAQUINAVIR) |>
+  as.data.frame()
+sim_auc <- rxode2::rxSolve(mod_typ, events = ev_auc, keep = "AUC_SAQUINAVIR") |>
+  as.data.frame() |>
+  filter(time > 0) |>
+  mutate(day = factor(paste("Day", time), levels = paste("Day", c(3, 7, 28, 56, 112))))
+
+ggplot(sim_auc, aes(AUC_SAQUINAVIR, cd4cfb, colour = day)) +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  geom_line(linewidth = 0.8) +
+  scale_x_log10() +
+  labs(
+    x = "Saquinavir AUC8 (ug*h/L, log scale)",
+    y = "Change in CD4+ count from baseline (cells/uL)",
+    colour = NULL,
+    title = "Typical-value CD4 change versus log AUC8 at selected days"
+  )
+```
+
+The review says that figures of Int and Grad against time, and of predicted
+against observed CD4 changes, follow the model description, but no such
+figures appear in the review as published (the next page starts the ACTG 229
+section), so there is no figure to replicate.
+
+## Simulated study with residual error
+
+The review prints no between-subject variability for A, B, C or K, so the
+only random effect is the additive residual error (SD 40 cells/uL). The
+simulation below draws 20 patients per dose group, matching the study's arm
+sizes, each with a log-normal AUC8 around the group's mean using the Day 28
+CV% (95.8%, 58.1% and 77% for the 75, 200 and 600 mg groups), and observes
+them on the study's sampling days (Day 1, Day 28, weeks 8, 12 and 16).
+
+```{r stochastic}
+rxode2::rxSetSeed(20628)
+n_per_arm <- 20
+cv <- c(0.958, 0.581, 0.77)
+cohort <- arms |>
+  mutate(cv = cv) |>
+  tidyr::uncount(n_per_arm) |>
+  mutate(
+    id = row_number(),
+    sdlog = sqrt(log(1 + cv^2)),
+    AUC_SAQUINAVIR = AUC_SAQUINAVIR * exp(rnorm(dplyr::n(), -sdlog^2 / 2, sdlog))
+  )
+study_days <- c(1, 28, 56, 84, 112)
+ev_sto <- cohort |>
+  select(id, arm, AUC_SAQUINAVIR) |>
+  tidyr::crossing(time = study_days) |>
+  mutate(evid = 0, amt = 0) |>
+  select(id, time, evid, amt, AUC_SAQUINAVIR, arm) |>
+  arrange(id, time) |>
+  as.data.frame()
+
+sim_sto <- rxode2::rxSolve(mod, events = ev_sto, keep = "arm") |>
+  as.data.frame()
+stopifnot(nrow(sim_sto) == nrow(ev_sto), !anyNA(sim_sto$sim))
+
+sto_summary <- sim_sto |>
+  group_by(arm, time) |>
+  summarise(
+    median = median(sim),
+    q05 = quantile(sim, 0.05),
+    q95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(sto_summary, aes(time, median, colour = arm, fill = arm)) +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_point() +
+  scale_x_continuous(breaks = study_days) +
+  labs(
+    x = "Study day",
+    y = "Change in CD4+ count from baseline (cells/uL)",
+    colour = "Dose group", fill = "Dose group",
+    title = "Simulated CD4 change: median and 90% interval, 20 patients per arm"
+  )
+```
+
+## NCA
+
+The model has no drug concentrations (exposure is an input covariate), so an
+NCA of simulated profiles does not apply; the checks above against the
+review's stated maximum and against the closed-form solution take its place.
+
+## Assumptions and deviations
+
+- **Time unit.** The review prints no unit for `t`. Days are used because only
+  days reproduce the review's statement that the maximal increase occurs on
+  day 7 (see above). Time zero is the start of saquinavir.
+- **Logarithm base.** The equation says `logAUC`. Base 10 is used: the review
+  states that the PK/PD analyses of the companion study used base-10 logs of
+  AUC8 (p. 37), and only base 10 reproduces the stated maximum of 32
+  cells/uL.
+- **Residual error.** 'error = 40' with an additive intra-individual error is
+  taken as a standard deviation of 40 cells/uL. NONMEM reports SIGMA as a
+  variance, but a variance of 40 would mean an SD of 6.3 cells/uL, which is
+  implausibly small for individual CD4 changes; the SD reading is the
+  maintainers' interpretation.
+- **Between-subject variability.** None is printed, so none is included; the
+  model is a typical-value model with residual error only.
+- **AUC values.** The Day 28 mean AUC8 for the 600 mg group is partly illegible
+  in the scanned table (about 667 ug*h/L); the 719 ug*h/L quoted with the model
+  is used for that arm. The individual AUC distribution in the stochastic
+  simulation is the maintainers' assumption (log-normal with the Day 28 CV%).
+- **Other analyses in the review.** The review also reports a three-compartment
+  fit of intravenous saquinavir data (CL comparable to the non-compartmental
+  value, central volume 12.3 L, Vss 703 L), but prints no intercompartmental
+  clearances or peripheral volumes, so it cannot be rebuilt. A linear model of
+  the change in log p24 antigen on log AUC is described without estimates.
+  The ACTG 229 population PK analysis was to be submitted in a later report
+  and is not in the review.

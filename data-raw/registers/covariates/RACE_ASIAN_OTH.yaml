@@ -1,0 +1,39 @@
+names:
+- RACE_ASIAN_OTH
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject self-identifies as Asian-other (Asian heritage outside the
+  locally-dominant Asian subgroup, e.g. non-Chinese in a Chinese-dominant cohort,
+  or "Other Asian" as a study-defined catch-all category). 0 = otherwise. Reference
+  category is the cohort's dominant race grouping (typically Chinese or White, depending
+  on the study).
+reference_category: 0. Document the dominant subgroup explicitly in `covariateData[[RACE_ASIAN_OTH]]$notes`
+  for every model that uses this covariate.
+example_models:
+- Brown_2017_osimertinib.R
+- Johnson_2025_osimertinib.R
+- Inoue_2025_valemetostat.R
+- Inoue_2025_valemetostat_orr_bicr.R
+- Inoue_2025_valemetostat_anemia.R
+- Inoue_2025_valemetostat_neutropenia.R
+- Inoue_2025_valemetostat_thrombocytopenia.R
+- Inoue_2025_valemetostat_teae_grade3.R
+- Inoue_2025_valemetostat_dose_reduction.R
+- Inoue_2025_valemetostat_dose_interruption.R
+- Yang_2025_osimertinib.R
+- Li_2019_ceftazidime.R
+- Li_2019_avibactam.R
+- Cirincione_2018_apixaban_asian_subgroups.R
+- Franzese_2022_ceftazidime.R
+- Franzese_2022_avibactam.R
+notes: Distinct from `RACE_ASIAN_AMIND_MULTI` (a 4-way composite of Asian + American
+  Indian + Multiple Races), `RACE_ASIAN_AMIND_OTH` (a 3-way Asian + AmInd + Other
+  composite against a White+Black reference, used in Frey 2013), and `RACE_BLACK_OTH`
+  (different composite). `RACE_ASIAN_OTH` is a within-Asian-population sub-indicator,
+  not a multi-race composite. Kept separate from `RACE_ASIAN` by the maintainers'
+  decision because the paper's "Other Asian" category is its own grouping, not an
+  alias of "Asian (any)". Brown 2017 uses Caucasian (not Chinese) as the dominant
+  reference.
+gloss: canonical for Asian-other composite race indicator
+section: Race / ethnicity

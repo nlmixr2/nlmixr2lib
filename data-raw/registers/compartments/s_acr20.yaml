@@ -1,0 +1,20 @@
+names:
+- s_acr20
+role: Probability of the ACR20 response state in a continuous-time Markov model of
+  the American College of Rheumatology response; dimensionless. In a two-state model
+  it is the ACR20 responder probability itself; in a multi-level model (ACR20 / ACR50
+  / ACR70 states) it is the probability of ACR20 but not ACR50, and the ACR20 responder
+  probability is the sum of this and the higher states.
+source_aliases:
+- alias: '1'
+  note: state `1` -- Toyoshima 2021 Figure 1A ('ACR20=1').
+  from: header
+example_models:
+- Toyoshima_2021_peficitinib_acr20.R
+- Mohamed_2019_upadacitinib_mtxir.R
+- Mohamed_2019_upadacitinib_tnfir.R
+notes: A model-predicted occupancy, not the output; the output is `prob_acr20`. The
+  Mohamed 2019 models also carry `s_acr50`, `s_acr70` and `s_dropout` in the same
+  namespace.
+gloss: 'canonical CTMM state: probability of being an ACR20 responder'
+section: Markov state-occupancy probabilities (`s_<state>` namespace)

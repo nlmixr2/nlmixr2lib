@@ -1,0 +1,13 @@
+names:
+- prob_injection_site_reaction
+role: Probability (0..1) that a patient has an injection-site reaction of any grade
+  after a subcutaneously administered drug, as a treatment-emergent adverse event,
+  in a static landmark exposure-safety logistic model.
+example_models:
+- Sinnollareddy_2026_epcoritamab_bnhl_isr.R
+- Sinnollareddy_2026_epcoritamab_fl_isr.R
+notes: A probability output in `[0, 1]`; regex-validated, so this entry is documentation
+  rather than a gate. Local reaction at a subcutaneous injection site; distinct from
+  `prob_irr` (systemic infusion-related reaction to an intravenous infusion).
+gloss: canonical injection-site-reaction probability output
+section: MBMA placebo / drug arm output compartments

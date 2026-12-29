@@ -1,0 +1,6 @@
+names:
+- anc
+role: Absolute neutrophil count cell-type suffix.
+example_models: Han_2015_decitabine.R
+gloss: canonical ANC cell-type suffix
+section: Cell-type suffixes (Friberg multi-cell-type chains)

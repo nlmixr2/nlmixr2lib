@@ -1,0 +1,25 @@
+names:
+- uprocfb
+role: 'Change from baseline in total daily (24-hour) urinary protein excretion, in
+  g/day, used as the modelled endpoint by glomerular-disease models whose structural
+  equation targets the change score directly. Signed: a NEGATIVE value is a reduction
+  in proteinuria, i.e. treatment benefit. Not placebo-corrected by default; whether
+  a given model''s output is the plain or the placebo-corrected change must be stated
+  in that model''s `description`.'
+source_aliases:
+- alias: E
+  note: '`E`, `efficacy`, `change in daily urinary protein excretion from baseline`
+    -- Yu 2022 Equation 1 and Methods.'
+  from: header
+- alias: efficacy
+  note: '`E`, `efficacy`, `change in daily urinary protein excretion from baseline`
+    -- Yu 2022 Equation 1 and Methods.'
+  from: header
+example_models: Yu_2022_igaNephropathy_mbma.R
+notes: 'Formed by the library-wide `<state>cfb` change-from-baseline convention (see
+  `bcvacfb`); lowercase run-together, following `fvcppcfb`. A future model of the
+  ABSOLUTE daily urinary protein excretion should register a sibling `upro`. Distinct
+  from the `uacr` state (urine albumin-to-creatinine ratio, mg/g): a ratio and a daily
+  excretion rate are not interchangeable. The baseline itself is the covariate `UPRO_BL`.'
+gloss: canonical change-from-baseline daily urinary protein excretion
+section: Paper-specific PD-endpoint output states

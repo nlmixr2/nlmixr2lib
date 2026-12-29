@@ -43,6 +43,8 @@ VelezdeMendizabal_2013_multipleSclerosis <- function() {
     )
   )
 
+  paper_specific_parameters <- c("llambda0")
+
   population <- list(
     species = "human",
     n_subjects = 9L,

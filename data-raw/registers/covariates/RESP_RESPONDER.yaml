@@ -1,0 +1,19 @@
+names:
+- RESP_RESPONDER
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator, 1 = the patient's RECIST 1.1 best response at re-baseline
+  is either complete response (CR) or partial response (PR) -- i.e., the patient is
+  a responder by RECIST criteria; 0 = non-responder (any of SD, non-CR/non-PD, NED,
+  PD, NE). Time-fixed at the re-baseline assessment. Complement of `RESP_NONPDCR`
+  from a different reference-category framing; both are needed because different sub-models
+  within the same analysis use different reference categories.
+reference_category: 0 (non-responder at re-baseline; typically the pooled reference
+  alongside a separate `RESP_SD` flag).
+example_models: Terranova_2022_TGD_OS_gastric.R
+notes: Sibling of `RESP_SD` and `RESP_NONPDCR`. Explicitly `RESPONDER` rather than
+  `CRPR` because responder-vs-other is the clinically meaningful contrast used by
+  the source paper's OS sub-model.
+gloss: canonical for RECIST re-baseline response = responder (CR or PR) indicator
+section: Oncology

@@ -1,0 +1,17 @@
+names:
+- thalf_eq_rbc
+type: paper-named-param
+role: Equilibration half-time of drug partitioning between plasma water (non-cellular
+  fluid) and erythrocytes, in time units (`keq_rbc = log(2) / thalf_eq_rbc`). Pairs
+  with [[kp_rbc]] (erythrocyte-to-plasma partition coefficient).
+source_aliases:
+- alias: TEQ_RBC_CEF
+  note: '`TEQ_RBC_CEF` -- O''Hanlon 2024 Methods (''equilibration half-time of cefazolin/red
+    blood cell partitioning was assumed to be 5 min'') and Data S1 (`TEQ_RBC_CEF =
+    5/60 ; H`).'
+  from: bullet
+example_models: OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
+notes: Ratified by the maintainers 2026-12-19. Distinct from [[lthalf_off]] (dissociation
+  from a saturable binding site) and [[lthalf_abs]] (depot absorption).
+gloss: canonical red-cell partitioning equilibration half-time
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

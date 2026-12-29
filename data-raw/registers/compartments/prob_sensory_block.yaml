@@ -1,0 +1,19 @@
+names:
+- prob_sensory_block
+role: Probability (0..1) that a patient receiving regional local-anesthetic nerve
+  blockade exhibits sensory nerve block (defined clinically in the founding study
+  as loss of sensation to pinprick along the sciatic nerve distribution below the
+  level of the block compared with the contralateral leg) at time `t`, driven by an
+  effect-compartment sigmoidal Emax relationship with Emax fixed at 1.
+source_aliases:
+- alias: Probability
+  note: '`Probability` (Sensory Block) -- Sessler 2025 Exposure-Response Analysis,
+    Table S3 and Figure S5.'
+  from: header
+example_models: Sessler_2025_bupivacaine_sensory_block.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct
+  from `prob_motor_block`, which tracks motor impairment of plantar/dorsiflexion of
+  the ankle. The source likelihood is binary/Bernoulli, so the model carries a fixed
+  placeholder additive residual (`addSd_prob_sensory_block`).
+gloss: canonical sensory nerve block probability output
+section: MBMA placebo / drug arm output compartments

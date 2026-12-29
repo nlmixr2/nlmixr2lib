@@ -1,0 +1,27 @@
+names:
+- CMAX_CEFTIOFUR_LUNG
+type: continuous
+scope: specific
+units: ug/g
+description: 'Peak lung-homogenate concentration of total ceftiofur equivalents (measured
+  as desfuroylceftiofur acetamide after DTE-iodoacetamide derivatisation) over the
+  final 24 h before the efficacy endpoint of a multiple-dose regimen, used as the
+  numerator of the Cmax/MIC index that drives an in vivo inhibitory sigmoid Emax PK/PD-index
+  model with no PK ODE of its own; the model divides it by its own `mic` parameter.
+  Units: 1 g of lung per mL of homogenate. Document per-model via `covariateData[[CMAX_CEFTIOFUR_LUNG]]$units`
+  if a different unit is used.'
+source_aliases:
+- alias: Cmax
+  note: '`Cmax` -- numerator of the `Cmax/MIC` index in Zhang 2026 (Poult Sci 105:108011)
+    ''PK/PD integration and modeling'', Table 3 and Figure 6B.'
+  from: bullet
+example_models: Zhang_2026_ceftiofur_lung_cmaxmic.R
+notes: 'Reference: set to 0 for the untreated control so the sigmoid term vanishes
+  and the prediction reduces to the zero-exposure value `e0`. Specific scope -- ceftiofur-specific,
+  lung-homogenate matrix. Member of the `CMAX_<DRUG>` family (`CMAX_AMIKACIN`, `CMAX_APTM`)
+  with the matrix suffix used by `AUC_CEFTIOFUR_LUNG`; a plasma Cmax/MIC model would
+  take a bare `CMAX_CEFTIOFUR`. Absolute form plus a model `mic` parameter per the
+  `AUCMIC_TYLO` rule (strain MIC 0.5 ug/mL stated by the source).'
+gloss: canonical for peak lung-homogenate concentration of total ceftiofur equivalents
+  over the final 24 h before an efficacy endpoint
+section: Drug exposure metrics

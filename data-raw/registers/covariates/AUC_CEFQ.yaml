@@ -1,0 +1,39 @@
+names:
+- AUC_CEFQ
+type: continuous
+scope: specific
+units: h*ug/mL
+description: 'Cefquinome area under the serum concentration-time curve over the current
+  24 h dosing interval (AUC_0-24h), used as the drug-exposure input to ex vivo antibacterial
+  PK/PD-index models. Gao 2025 dosed foals 1 mg/kg intramuscularly, sampled serum
+  by HPLC, derived AUC non-compartmentally in WinNonlin 5.2.1, and then incubated
+  *E. coli* in those same serum samples to build ex vivo time-kill curves; because
+  that source publishes no structural compartmental PK model, the PD model consumes
+  AUC_CEFQ directly as a piecewise-constant time-varying covariate (one value per
+  24 h interval) rather than integrating a PK ODE. Unlike the other members of this
+  family, the index Gao 2025 forms is `AUC_CEFQ / MIC / 24 h` -- the AUC/MIC ratio
+  divided by 24 h, which the paper adopts deliberately so the index is dimensionless
+  and can be substituted straight into its dose equation. Divide by the MIC **and**
+  by 24 when reproducing that paper''s targets. Units: equivalently `mg*h/L`. Document
+  per-model via `covariateData[[AUC_CEFQ]]$units` if a different exposure unit is
+  reported.'
+example_models:
+- Gao_2025_cefquinome_pkpd_index.R
+- Gu_2015_cefquinome_aucmic.R
+- Ahmad_2015_cefquinome_pkpd_index.R
+notes: 'Reference: set to 0 for drug-free control records so the sigmoid term vanishes
+  and the predicted 24 h change in bacterial count reduces to the no-drug value. Specific
+  scope -- cefquinome-specific. The founding example uses a 24 h interval-AUC convention;
+  Gu 2015 uses a 12 h interval (twice-daily dosing), so the interval is documented
+  per model. Member of the `AUC_<DRUG>` family; `AUC_AMPH` and `AUC_TILM` are the
+  closest structural analogues, being likewise per-24-h-interval antibacterial exposures
+  handed to a sigmoid PK/PD-index model in place of a PK ODE. It differs from both
+  in carrying a serum (ex vivo) rather than an in-vitro-apparatus or tissue-cage exposure,
+  and in that the companion model `Gao_2025_cefquinome_foal.R` **does** supply a compartmental
+  PK model, so a user who wants a closed PK-PD loop can simulate the AUC rather than
+  supply it; the covariate is retained because Gao 2025''s own PD analysis is defined
+  per 24 h interval on non-compartmental AUC. Distinct from the `CONC_<DRUG>_<UNITS>`
+  family, which carries an instantaneous concentration driving a mechanism-based kill-rate
+  model.'
+gloss: canonical for per-24-h-interval serum AUC of cefquinome
+section: Drug exposure metrics

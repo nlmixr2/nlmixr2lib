@@ -1,0 +1,876 @@
+---
+title: "Vancomycin (Ulldemolins 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin (Ulldemolins 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-load}
+ui <- rxode2::rxode(readModelDb("Ulldemolins_2026_vancomycin"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: <https://doi.org/10.1186/s13054-026-06226-z>
+* Supplements: Supplementary Material 1-4 (probability-of-target-attainment
+  spreadsheets) and Supplementary Material 5 (methods, model equations and
+  goodness-of-fit figures), available from the Europe PMC open-access record
+  for [PMC13551861](https://europepmc.org/article/PMC/PMC13551861).
+
+# Population
+
+Sixty-five critically ill adults with severe acute kidney injury receiving
+renal replacement therapy (RRT) and treated with vancomycin were enrolled from
+10 intensive care units in 6 countries (Australia, Canada, Chile, France, the
+United Kingdom and the United States): 27 under the SMARRT protocol and 38 from
+contemporary studies with similar entry criteria (Table 1, Supplementary Table
+A). Most were male (63.1%), median age 59.5 years and median body weight 82 kg
+(IQR 70-98.5 kg). They were severely ill (median APACHE II 28, SOFA 10; 89.2% on
+vasopressors, 78.5% mechanically ventilated) and mostly oligoanuric (median urine
+output 15 mL/24 h). Half (50.8%) received continuous RRT (CVVHF 33.9%, CVVHD
+7.7%, CVVHDF 9.2%; median intensity 3000 mL/h) and half (49.2%) sustained
+low-efficiency dialysis (SLED) in 8 h sessions at 18 L/h. The model was fitted
+to 678 pre-filter plasma (119 unbound), 285 post-filter plasma (111 unbound) and
+125 effluent concentrations. The same information is in `ui$population`.
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Structure | Two-compartment, linear elimination from central | Results, 'Population PK modelling' |
+| `CL = CLbody + CLRRT` | additive | Methods, 'Pharmacokinetic analysis'; Supplement 5 |
+| `lcl` (CLbody) | 0.67 L/h | Table 2 |
+| `lcl_crrt` (CLRRT at 6 L/h) | 1.2 L/h | Table 2; Supplement 5 covariate equation |
+| `lvc` (Vc at 86.3 kg) | 19.6 L | Table 2; Supplement 5 |
+| `lvp` (Vp at 86.3 kg) | 31.3 L | Table 2; Supplement 5 |
+| `lq` | 14.6 L/h | Table 2 |
+| `logitfu` | logit(0.80) | Table 2 ('fu Cpre'); Supplement 5 (logit-normal) |
+| `logitfu_postfilter` | logit(0.75) | Table 2 ('fu Cpost') |
+| `e_effluent_cl_crrt` | 0.64 | Table 2; Supplement 5 `CLRRT = 1.2 * (intensity / 6)^0.64` |
+| `e_wt_vc` | 1.2 | Table 2; Supplement 5 `Vc = 19.6 * (WT / 86.3)^1.2` |
+| `e_wt_vp` | 0.97 | Table 2; Supplement 5 `Vp = 31.3 * (WT / 86.3)^0.97` |
+| `etalvc`, `etalcl_crrt`, `etalvp`, `etalq` | SD 0.59, 0.74, 0.48, 0.62 (variances 0.3481, 0.5476, 0.2304, 0.3844) | Table 2 (footnote: IIV reported as SD) |
+| `propSd`, `propSd_Cpostfilter`, `propSd_Cu`, `propSd_Cu_postfilter` | 0.17, 0.10, 0.14, 0.11 | Table 2 |
+| `propSd_Ceffluent` | 9.5 (as printed) | Table 2; see Assumptions and deviations |
+| `Cpostfilter = Cc * (1 - CLRRT / Qplasma)` | | Supplement 5, after Broeker et al. 2020 |
+| `Qplasma = BFR * 0.06 * (1 - HCT / 100)` | | Broeker et al. 2020; see Assumptions and deviations |
+| `Ceffluent = Cc * CLRRT / intensity` | | Supplement 5 |
+| `Cu = fu * Cc`, `Cu_postfilter = fu_postfilter * Cpostfilter` | | Supplement 5, 'Equations to predict unbound concentrations from total' |
+
+# Dosing simulations
+
+The paper's Monte Carlo simulations (Simulx, 1000 profiles per regimen) are
+tabulated in Supplementary Spreadsheet Files 1-4 as the probability of target
+attainment (PTA) for efficacy (AUC0-24/MIC >= 400 at MIC 1 mg/L, i.e. AUC0-24 >=
+400 mg.h/L) and for toxicity (AUC0-24 >= 700 mg.h/L) on days 1, 2 and 4. The
+four files are short (6 h), medium (8 h) and long (12 h) SLED and continuous
+RRT. The files carry no captions; the SLED duration of each was identified from
+the monotone fall of the toxicity PTA with session length at every intensity,
+dose and weight, which is what a longer session of the same intensity must
+produce. The simulation design follows Methods and Supplement 5:
+
+* RRT running from before the first dose; for SLED a session starts at the
+  loading dose and recurs every 24 h.
+* A loading dose over 1 h at time 0 (1500 mg up to 90 kg, 2000 mg from 100 kg).
+* Short-infusion maintenance (1 h) starting 12 h after the loading dose, in a
+  SLED-off period; continuous infusion starting immediately after the loading
+  dose.
+* AUC0-24 for day 1 is 0-24 h, day 2 24-48 h and day 4 72-96 h.
+
+The blood flow (200 mL/min) and haematocrit (26%) only affect the post-filter
+concentrations and are set to the Table 1 medians.
+
+The PTA reproduction below covers the 80 kg rows of every spreadsheet: all
+intensities and all ten regimens, on days 1 and 4, which is 380 published cells.
+Each regimen is simulated in the same 200 virtual patients. Their
+between-subject random effects are drawn once in base R and passed to
+`rxSolve()` as parameters of the model with its random effects zeroed, so the
+cohort does not depend on the rxode2 build or the number of solver threads. AUC
+is accumulated by an integrator state appended to the packaged model.
+
+```{r pta-setup}
+n_per_arm <- 200L
+set.seed(20261224)
+omega_sd <- sqrt(diag(ui$omega))
+etas <- as.data.frame(lapply(omega_sd, function(s) stats::rnorm(n_per_arm, 0, s)))
+names(etas) <- names(omega_sd)
+
+mod_auc <- ui |> rxode2::model(d/dt(auc_central) <- Cc, append = TRUE)
+mod_auc <- rxode2::zeroRe(mod_auc)
+
+# Published PTA (percent), 80 kg rows of Supplementary Spreadsheet Files 1-4
+# (file 1 = SLED 6 h, 2 = SLED 8 h, 3 = SLED 12 h, 4 = CRRT), days 1 and 4.
+pta_pub <- utils::read.csv(
+  text = "
+SLED 6 h,9,1500mg 1h inf,750mg q24h 1h inf,1,95.2,44.8
+SLED 6 h,9,1500mg 1h inf,750mg q24h 1h inf,4,97.7,48.4
+SLED 6 h,9,1500mg 1h inf,1000mg q24h 1h inf,1,98.2,57.4
+SLED 6 h,9,1500mg 1h inf,1000mg q24h 1h inf,4,99.7,83.4
+SLED 6 h,9,1500mg 1h inf,1500mg q24h 1h inf,1,99.1,75.7
+SLED 6 h,9,1500mg 1h inf,1500mg q24h 1h inf,4,100,99
+SLED 6 h,9,1500mg 1h inf,500mg q12h 1h inf,1,92.3,33.3
+SLED 6 h,9,1500mg 1h inf,500mg q12h 1h inf,4,98.4,73
+SLED 6 h,9,1500mg 1h inf,750mg q12h 1h inf,1,96.3,44.5
+SLED 6 h,9,1500mg 1h inf,750mg q12h 1h inf,4,99.6,95
+SLED 6 h,9,1500mg 1h inf,1000mg q12h 1h inf,1,97.7,57.6
+SLED 6 h,9,1500mg 1h inf,1000mg q12h 1h inf,4,100,99
+SLED 6 h,9,1500mg 1h inf,500mg 24h CI,1,94.1,31.9
+SLED 6 h,9,1500mg 1h inf,500mg 24h CI,4,77.7,1
+SLED 6 h,9,1500mg 1h inf,750mg 24h CI,1,95.5,42.4
+SLED 6 h,9,1500mg 1h inf,750mg 24h CI,4,95.8,44.1
+SLED 6 h,9,1500mg 1h inf,1000mg 24h CI,1,97.6,55
+SLED 6 h,9,1500mg 1h inf,1000mg 24h CI,4,98.9,81.1
+SLED 6 h,9,1500mg 1h inf,1500mg 24h CI,1,99.6,72.4
+SLED 6 h,9,1500mg 1h inf,1500mg 24h CI,4,100,97.6
+SLED 6 h,12,1500mg 1h inf,750mg q24h 1h inf,1,94.2,41.6
+SLED 6 h,12,1500mg 1h inf,750mg q24h 1h inf,4,95.3,40.8
+SLED 6 h,12,1500mg 1h inf,1000mg q24h 1h inf,1,97.8,52.7
+SLED 6 h,12,1500mg 1h inf,1000mg q24h 1h inf,4,99.6,77.4
+SLED 6 h,12,1500mg 1h inf,1500mg q24h 1h inf,1,99,72.8
+SLED 6 h,12,1500mg 1h inf,1500mg q24h 1h inf,4,100,98.4
+SLED 6 h,12,1500mg 1h inf,500mg q12h 1h inf,1,89.9,28.6
+SLED 6 h,12,1500mg 1h inf,500mg q12h 1h inf,4,97.6,63
+SLED 6 h,12,1500mg 1h inf,750mg q12h 1h inf,1,95,39.8
+SLED 6 h,12,1500mg 1h inf,750mg q12h 1h inf,4,99.4,92.3
+SLED 6 h,12,1500mg 1h inf,1000mg q12h 1h inf,1,97.1,54.3
+SLED 6 h,12,1500mg 1h inf,1000mg q12h 1h inf,4,100,98.3
+SLED 6 h,12,1500mg 1h inf,500mg 24h CI,1,92.8,27.7
+SLED 6 h,12,1500mg 1h inf,500mg 24h CI,4,70.1,0.6
+SLED 6 h,12,1500mg 1h inf,750mg 24h CI,1,93.9,37.8
+SLED 6 h,12,1500mg 1h inf,750mg 24h CI,4,93.2,35.5
+SLED 6 h,12,1500mg 1h inf,1000mg 24h CI,1,96.9,49.8
+SLED 6 h,12,1500mg 1h inf,1000mg 24h CI,4,98.4,72.9
+SLED 6 h,12,1500mg 1h inf,1500mg 24h CI,1,99.6,68.8
+SLED 6 h,12,1500mg 1h inf,1500mg 24h CI,4,99.9,95.7
+SLED 6 h,15,1500mg 1h inf,750mg q24h 1h inf,1,93.5,38.9
+SLED 6 h,15,1500mg 1h inf,750mg q24h 1h inf,4,93,32.2
+SLED 6 h,15,1500mg 1h inf,1000mg q24h 1h inf,1,96.9,49.9
+SLED 6 h,15,1500mg 1h inf,1000mg q24h 1h inf,4,98.9,72.7
+SLED 6 h,15,1500mg 1h inf,1500mg q24h 1h inf,1,98.9,69.7
+SLED 6 h,15,1500mg 1h inf,1500mg q24h 1h inf,4,100,97.5
+SLED 6 h,15,1500mg 1h inf,500mg q12h 1h inf,1,88.1,24.8
+SLED 6 h,15,1500mg 1h inf,500mg q12h 1h inf,4,96.4,54.4
+SLED 6 h,15,1500mg 1h inf,750mg q12h 1h inf,1,94,36
+SLED 6 h,15,1500mg 1h inf,750mg q12h 1h inf,4,99,88.9
+SLED 6 h,15,1500mg 1h inf,1000mg q12h 1h inf,1,96.7,50.5
+SLED 6 h,15,1500mg 1h inf,1000mg q12h 1h inf,4,100,97.1
+SLED 6 h,15,1500mg 1h inf,500mg 24h CI,1,90.6,23.9
+SLED 6 h,15,1500mg 1h inf,500mg 24h CI,4,63.5,0.3
+SLED 6 h,15,1500mg 1h inf,750mg 24h CI,1,92.6,34.4
+SLED 6 h,15,1500mg 1h inf,750mg 24h CI,4,90.6,29.1
+SLED 6 h,15,1500mg 1h inf,1000mg 24h CI,1,96.1,45.6
+SLED 6 h,15,1500mg 1h inf,1000mg 24h CI,4,97.3,66.4
+SLED 6 h,15,1500mg 1h inf,1500mg 24h CI,1,99.2,66.7
+SLED 6 h,15,1500mg 1h inf,1500mg 24h CI,4,99.7,93.8
+SLED 6 h,18,1500mg 1h inf,750mg q24h 1h inf,1,92.9,35.5
+SLED 6 h,18,1500mg 1h inf,750mg q24h 1h inf,4,91.3,26.5
+SLED 6 h,18,1500mg 1h inf,1000mg q24h 1h inf,1,96.4,46.7
+SLED 6 h,18,1500mg 1h inf,1000mg q24h 1h inf,4,98.4,67.5
+SLED 6 h,18,1500mg 1h inf,1500mg q24h 1h inf,1,98.9,67.4
+SLED 6 h,18,1500mg 1h inf,1500mg q24h 1h inf,4,100,96.2
+SLED 6 h,18,1500mg 1h inf,500mg q12h 1h inf,1,86.5,21.7
+SLED 6 h,18,1500mg 1h inf,500mg q12h 1h inf,4,93.9,49.7
+SLED 6 h,18,1500mg 1h inf,750mg q12h 1h inf,1,93,33.8
+SLED 6 h,18,1500mg 1h inf,750mg q12h 1h inf,4,98.6,85.2
+SLED 6 h,18,1500mg 1h inf,1000mg q12h 1h inf,1,96.3,47.9
+SLED 6 h,18,1500mg 1h inf,1000mg q12h 1h inf,4,99.8,95.6
+SLED 6 h,18,1500mg 1h inf,500mg 24h CI,1,87.6,21.7
+SLED 6 h,18,1500mg 1h inf,500mg 24h CI,4,55.5,0.1
+SLED 6 h,18,1500mg 1h inf,750mg 24h CI,1,91.8,30.8
+SLED 6 h,18,1500mg 1h inf,750mg 24h CI,4,87.3,23.6
+SLED 6 h,18,1500mg 1h inf,1000mg 24h CI,1,95.1,42.1
+SLED 6 h,18,1500mg 1h inf,1000mg 24h CI,4,96.4,60.6
+SLED 6 h,18,1500mg 1h inf,1500mg 24h CI,1,99.1,64
+SLED 6 h,18,1500mg 1h inf,1500mg 24h CI,4,99.6,91.9
+SLED 8 h,9,1500mg 1h inf,750mg q24h 1h inf,1,94.2,41.4
+SLED 8 h,9,1500mg 1h inf,750mg q24h 1h inf,4,93.7,36.1
+SLED 8 h,9,1500mg 1h inf,1000mg q24h 1h inf,1,97.8,52.9
+SLED 8 h,9,1500mg 1h inf,1000mg q24h 1h inf,4,99.2,74.7
+SLED 8 h,9,1500mg 1h inf,1500mg q24h 1h inf,1,99,72.2
+SLED 8 h,9,1500mg 1h inf,1500mg q24h 1h inf,4,100,97.8
+SLED 8 h,9,1500mg 1h inf,500mg q12h 1h inf,1,89.8,28.4
+SLED 8 h,9,1500mg 1h inf,500mg q12h 1h inf,4,97.2,58.4
+SLED 8 h,9,1500mg 1h inf,750mg q12h 1h inf,1,95,39.4
+SLED 8 h,9,1500mg 1h inf,750mg q12h 1h inf,4,99.1,90.5
+SLED 8 h,9,1500mg 1h inf,1000mg q12h 1h inf,1,97.1,53.7
+SLED 8 h,9,1500mg 1h inf,1000mg q12h 1h inf,4,100,97.8
+SLED 8 h,9,1500mg 1h inf,500mg 24h CI,1,92.5,26.7
+SLED 8 h,9,1500mg 1h inf,500mg 24h CI,4,64.3,0.3
+SLED 8 h,9,1500mg 1h inf,750mg 24h CI,1,93.3,36.5
+SLED 8 h,9,1500mg 1h inf,750mg 24h CI,4,90.6,30.7
+SLED 8 h,9,1500mg 1h inf,1000mg 24h CI,1,96.6,48.5
+SLED 8 h,9,1500mg 1h inf,1000mg 24h CI,4,96.9,68
+SLED 8 h,9,1500mg 1h inf,1500mg 24h CI,1,99.3,68
+SLED 8 h,9,1500mg 1h inf,1500mg 24h CI,4,99.6,93.8
+SLED 8 h,12,1500mg 1h inf,750mg q24h 1h inf,1,93.1,37
+SLED 8 h,12,1500mg 1h inf,750mg q24h 1h inf,4,91,26.5
+SLED 8 h,12,1500mg 1h inf,1000mg q24h 1h inf,1,96.8,48.5
+SLED 8 h,12,1500mg 1h inf,1000mg q24h 1h inf,4,98.2,66.8
+SLED 8 h,12,1500mg 1h inf,1500mg q24h 1h inf,1,98.9,69.1
+SLED 8 h,12,1500mg 1h inf,1500mg q24h 1h inf,4,100,96
+SLED 8 h,12,1500mg 1h inf,500mg q12h 1h inf,1,87.4,22.9
+SLED 8 h,12,1500mg 1h inf,500mg q12h 1h inf,4,94,50.2
+SLED 8 h,12,1500mg 1h inf,750mg q12h 1h inf,1,93.5,34.8
+SLED 8 h,12,1500mg 1h inf,750mg q12h 1h inf,4,98.7,85.2
+SLED 8 h,12,1500mg 1h inf,1000mg q12h 1h inf,1,96.8,49.4
+SLED 8 h,12,1500mg 1h inf,1000mg q12h 1h inf,4,99.8,95.6
+SLED 8 h,12,1500mg 1h inf,500mg 24h CI,1,88.6,22.4
+SLED 8 h,12,1500mg 1h inf,500mg 24h CI,4,53.6,0
+SLED 8 h,12,1500mg 1h inf,750mg 24h CI,1,92.1,32.3
+SLED 8 h,12,1500mg 1h inf,750mg 24h CI,4,85.5,23.6
+SLED 8 h,12,1500mg 1h inf,1000mg 24h CI,1,95.5,42.8
+SLED 8 h,12,1500mg 1h inf,1000mg 24h CI,4,95.5,58.5
+SLED 8 h,12,1500mg 1h inf,1500mg 24h CI,1,99.1,63.7
+SLED 8 h,12,1500mg 1h inf,1500mg 24h CI,4,99.6,90.5
+SLED 8 h,15,1500mg 1h inf,750mg q24h 1h inf,1,92,33.2
+SLED 8 h,15,1500mg 1h inf,750mg q24h 1h inf,4,87.8,21.2
+SLED 8 h,15,1500mg 1h inf,1000mg q24h 1h inf,1,96.3,44.2
+SLED 8 h,15,1500mg 1h inf,1000mg q24h 1h inf,4,97,60.8
+SLED 8 h,15,1500mg 1h inf,1500mg q24h 1h inf,1,98.9,64.4
+SLED 8 h,15,1500mg 1h inf,1500mg q24h 1h inf,4,100,93.9
+SLED 8 h,15,1500mg 1h inf,500mg q12h 1h inf,1,85.8,19.7
+SLED 8 h,15,1500mg 1h inf,500mg q12h 1h inf,4,90.9,42.4
+SLED 8 h,15,1500mg 1h inf,750mg q12h 1h inf,1,92,31.7
+SLED 8 h,15,1500mg 1h inf,750mg q12h 1h inf,4,98.2,81.7
+SLED 8 h,15,1500mg 1h inf,1000mg q12h 1h inf,1,95.8,45
+SLED 8 h,15,1500mg 1h inf,1000mg q12h 1h inf,4,99.5,93.8
+SLED 8 h,15,1500mg 1h inf,500mg 24h CI,1,84.9,19
+SLED 8 h,15,1500mg 1h inf,500mg 24h CI,4,46.7,0
+SLED 8 h,15,1500mg 1h inf,750mg 24h CI,1,90.1,28.5
+SLED 8 h,15,1500mg 1h inf,750mg 24h CI,4,79.7,18.6
+SLED 8 h,15,1500mg 1h inf,1000mg 24h CI,1,93.7,38.9
+SLED 8 h,15,1500mg 1h inf,1000mg 24h CI,4,93,50.9
+SLED 8 h,15,1500mg 1h inf,1500mg 24h CI,1,98.4,60.1
+SLED 8 h,15,1500mg 1h inf,1500mg 24h CI,4,99.4,87.1
+SLED 8 h,18,1500mg 1h inf,750mg q24h 1h inf,1,90,29.2
+SLED 8 h,18,1500mg 1h inf,750mg q24h 1h inf,4,84.1,18.1
+SLED 8 h,18,1500mg 1h inf,1000mg q24h 1h inf,1,95.2,41.3
+SLED 8 h,18,1500mg 1h inf,1000mg q24h 1h inf,4,96.2,55.2
+SLED 8 h,18,1500mg 1h inf,1500mg q24h 1h inf,1,98.9,62
+SLED 8 h,18,1500mg 1h inf,1500mg q24h 1h inf,4,100,91.3
+SLED 8 h,18,1500mg 1h inf,500mg q12h 1h inf,1,82.4,17
+SLED 8 h,18,1500mg 1h inf,500mg q12h 1h inf,4,88.4,37.2
+SLED 8 h,18,1500mg 1h inf,750mg q12h 1h inf,1,90.3,28.7
+SLED 8 h,18,1500mg 1h inf,750mg q12h 1h inf,4,97.4,77.5
+SLED 8 h,18,1500mg 1h inf,1000mg q12h 1h inf,1,94.8,42
+SLED 8 h,18,1500mg 1h inf,1000mg q12h 1h inf,4,99.5,91.6
+SLED 8 h,18,1500mg 1h inf,500mg 24h CI,1,81.6,16.4
+SLED 8 h,18,1500mg 1h inf,500mg 24h CI,4,40,0
+SLED 8 h,18,1500mg 1h inf,750mg 24h CI,1,88,26
+SLED 8 h,18,1500mg 1h inf,750mg 24h CI,4,74.5,15.4
+SLED 8 h,18,1500mg 1h inf,1000mg 24h CI,1,92,34.7
+SLED 8 h,18,1500mg 1h inf,1000mg 24h CI,4,91.8,44.8
+SLED 8 h,18,1500mg 1h inf,1500mg 24h CI,1,97.8,56
+SLED 8 h,18,1500mg 1h inf,1500mg 24h CI,4,99,82.6
+SLED 12 h,9,1500mg 1h inf,750mg q24h 1h inf,1,92.6,35.3
+SLED 12 h,9,1500mg 1h inf,750mg q24h 1h inf,4,87,19.9
+SLED 12 h,9,1500mg 1h inf,1000mg q24h 1h inf,1,96.7,46.2
+SLED 12 h,9,1500mg 1h inf,1000mg q24h 1h inf,4,97,59.2
+SLED 12 h,9,1500mg 1h inf,1500mg q24h 1h inf,1,98.9,66.8
+SLED 12 h,9,1500mg 1h inf,1500mg q24h 1h inf,4,100,93.4
+SLED 12 h,9,1500mg 1h inf,500mg q12h 1h inf,1,86.7,21
+SLED 12 h,9,1500mg 1h inf,500mg q12h 1h inf,4,91,41.6
+SLED 12 h,9,1500mg 1h inf,750mg q12h 1h inf,1,93,33.3
+SLED 12 h,9,1500mg 1h inf,750mg q12h 1h inf,4,98.2,81.5
+SLED 12 h,9,1500mg 1h inf,1000mg q12h 1h inf,1,96.6,46.7
+SLED 12 h,9,1500mg 1h inf,1000mg q12h 1h inf,4,99.6,93.7
+SLED 12 h,9,1500mg 1h inf,500mg 24h CI,1,85.8,20.1
+SLED 12 h,9,1500mg 1h inf,500mg 24h CI,4,41.6,0
+SLED 12 h,9,1500mg 1h inf,750mg 24h CI,1,90.6,28.8
+SLED 12 h,9,1500mg 1h inf,750mg 24h CI,4,74.5,16.4
+SLED 12 h,9,1500mg 1h inf,1000mg 24h CI,1,93.3,38.5
+SLED 12 h,9,1500mg 1h inf,1000mg 24h CI,4,90.7,46
+SLED 12 h,9,1500mg 1h inf,1500mg 24h CI,1,98,59.4
+SLED 12 h,9,1500mg 1h inf,1500mg 24h CI,4,98.6,81.9
+SLED 12 h,12,1500mg 1h inf,750mg q24h 1h inf,1,90.4,29.5
+SLED 12 h,12,1500mg 1h inf,750mg q24h 1h inf,4,81.5,15.3
+SLED 12 h,12,1500mg 1h inf,1000mg q24h 1h inf,1,95.3,41.7
+SLED 12 h,12,1500mg 1h inf,1000mg q24h 1h inf,4,95.1,49.8
+SLED 12 h,12,1500mg 1h inf,1500mg q24h 1h inf,1,98.9,61.9
+SLED 12 h,12,1500mg 1h inf,1500mg q24h 1h inf,4,100,89
+SLED 12 h,12,1500mg 1h inf,500mg q12h 1h inf,1,82.8,17.3
+SLED 12 h,12,1500mg 1h inf,500mg q12h 1h inf,4,86.5,32.3
+SLED 12 h,12,1500mg 1h inf,750mg q12h 1h inf,1,90.6,29.1
+SLED 12 h,12,1500mg 1h inf,750mg q12h 1h inf,4,96.8,74.2
+SLED 12 h,12,1500mg 1h inf,1000mg q12h 1h inf,1,95,42.3
+SLED 12 h,12,1500mg 1h inf,1000mg q12h 1h inf,4,99.5,90.8
+SLED 12 h,12,1500mg 1h inf,500mg 24h CI,1,81.3,15.9
+SLED 12 h,12,1500mg 1h inf,500mg 24h CI,4,32.1,0
+SLED 12 h,12,1500mg 1h inf,750mg 24h CI,1,86.8,25.5
+SLED 12 h,12,1500mg 1h inf,750mg 24h CI,4,66.7,11.6
+SLED 12 h,12,1500mg 1h inf,1000mg 24h CI,1,91.4,33.9
+SLED 12 h,12,1500mg 1h inf,1000mg 24h CI,4,87.1,36.4
+SLED 12 h,12,1500mg 1h inf,1500mg 24h CI,1,97.2,53.1
+SLED 12 h,12,1500mg 1h inf,1500mg 24h CI,4,97.1,74.4
+SLED 12 h,15,1500mg 1h inf,750mg q24h 1h inf,1,88.1,25
+SLED 12 h,15,1500mg 1h inf,750mg q24h 1h inf,4,75.5,12.1
+SLED 12 h,15,1500mg 1h inf,1000mg q24h 1h inf,1,94.2,37.8
+SLED 12 h,15,1500mg 1h inf,1000mg q24h 1h inf,4,93.1,41.5
+SLED 12 h,15,1500mg 1h inf,1500mg q24h 1h inf,1,98.8,57.7
+SLED 12 h,15,1500mg 1h inf,1500mg q24h 1h inf,4,99.9,85.3
+SLED 12 h,15,1500mg 1h inf,500mg q12h 1h inf,1,78.8,14.1
+SLED 12 h,15,1500mg 1h inf,500mg q12h 1h inf,4,81.1,24.9
+SLED 12 h,15,1500mg 1h inf,750mg q12h 1h inf,1,87.7,25.1
+SLED 12 h,15,1500mg 1h inf,750mg q12h 1h inf,4,95.7,69
+SLED 12 h,15,1500mg 1h inf,1000mg q12h 1h inf,1,93.6,37.6
+SLED 12 h,15,1500mg 1h inf,1000mg q12h 1h inf,4,99.4,88.1
+SLED 12 h,15,1500mg 1h inf,500mg 24h CI,1,76.4,13.7
+SLED 12 h,15,1500mg 1h inf,500mg 24h CI,4,25.8,0
+SLED 12 h,15,1500mg 1h inf,750mg 24h CI,1,81.6,21.7
+SLED 12 h,15,1500mg 1h inf,750mg 24h CI,4,60,8.1
+SLED 12 h,15,1500mg 1h inf,1000mg 24h CI,1,89,29.6
+SLED 12 h,15,1500mg 1h inf,1000mg 24h CI,4,81.5,30
+SLED 12 h,15,1500mg 1h inf,1500mg 24h CI,1,95.2,47.9
+SLED 12 h,15,1500mg 1h inf,1500mg 24h CI,4,95.7,67.5
+SLED 12 h,18,1500mg 1h inf,750mg q24h 1h inf,1,85.5,21.7
+SLED 12 h,18,1500mg 1h inf,750mg q24h 1h inf,4,71,10.6
+SLED 12 h,18,1500mg 1h inf,1000mg q24h 1h inf,1,92.7,33.7
+SLED 12 h,18,1500mg 1h inf,1000mg q24h 1h inf,4,91.3,35.6
+SLED 12 h,18,1500mg 1h inf,1500mg q24h 1h inf,1,98.1,55.5
+SLED 12 h,18,1500mg 1h inf,1500mg q24h 1h inf,4,99.7,81.3
+SLED 12 h,18,1500mg 1h inf,500mg q12h 1h inf,1,75.3,11.9
+SLED 12 h,18,1500mg 1h inf,500mg q12h 1h inf,4,77.1,20.7
+SLED 12 h,18,1500mg 1h inf,750mg q12h 1h inf,1,85.7,22.5
+SLED 12 h,18,1500mg 1h inf,750mg q12h 1h inf,4,94.2,63.4
+SLED 12 h,18,1500mg 1h inf,1000mg q12h 1h inf,1,92.1,32.6
+SLED 12 h,18,1500mg 1h inf,1000mg q12h 1h inf,4,99,83.9
+SLED 12 h,18,1500mg 1h inf,500mg 24h CI,1,72.3,10.8
+SLED 12 h,18,1500mg 1h inf,500mg 24h CI,4,19.4,0
+SLED 12 h,18,1500mg 1h inf,750mg 24h CI,1,77,18.4
+SLED 12 h,18,1500mg 1h inf,750mg 24h CI,4,55,6.2
+SLED 12 h,18,1500mg 1h inf,1000mg 24h CI,1,86.7,26
+SLED 12 h,18,1500mg 1h inf,1000mg 24h CI,4,76.7,25.7
+SLED 12 h,18,1500mg 1h inf,1500mg 24h CI,1,93.8,42.7
+SLED 12 h,18,1500mg 1h inf,1500mg 24h CI,4,93.5,60.7
+CRRT,1.5,1500mg 1h inf,750mg q24h 1h inf,1,96.5,51.5
+CRRT,1.5,1500mg 1h inf,750mg q24h 1h inf,4,87.8,30
+CRRT,1.5,1500mg 1h inf,1000mg q24h 1h inf,1,98.6,60.8
+CRRT,1.5,1500mg 1h inf,1000mg q24h 1h inf,4,95.2,66.5
+CRRT,1.5,1500mg 1h inf,1500mg q24h 1h inf,1,99.1,77.7
+CRRT,1.5,1500mg 1h inf,1500mg q24h 1h inf,4,99.4,92.4
+CRRT,1.5,1500mg 1h inf,500mg q12h 1h inf,1,94.3,38.5
+CRRT,1.5,1500mg 1h inf,500mg q12h 1h inf,4,97,65.3
+CRRT,1.5,1500mg 1h inf,750mg q12h 1h inf,1,97.2,48.5
+CRRT,1.5,1500mg 1h inf,750mg q12h 1h inf,4,98.8,91.8
+CRRT,1.5,1500mg 1h inf,1000mg q12h 1h inf,1,97.8,60
+CRRT,1.5,1500mg 1h inf,1000mg q12h 1h inf,4,99.8,97.5
+CRRT,1.5,1500mg 1h inf,500mg 24h CI,1,96,39.6
+CRRT,1.5,1500mg 1h inf,500mg 24h CI,4,67.9,0.6
+CRRT,1.5,1500mg 1h inf,750mg 24h CI,1,97.1,47.7
+CRRT,1.5,1500mg 1h inf,750mg 24h CI,4,90.6,34.4
+CRRT,1.5,1500mg 1h inf,1000mg 24h CI,1,97.9,59.4
+CRRT,1.5,1500mg 1h inf,1000mg 24h CI,4,96.3,70.5
+CRRT,1.5,1500mg 1h inf,1500mg 24h CI,1,99.7,75
+CRRT,1.5,1500mg 1h inf,1500mg 24h CI,4,99.4,93.2
+CRRT,2,1500mg 1h inf,750mg q24h 1h inf,1,95.4,47.3
+CRRT,2,1500mg 1h inf,750mg q24h 1h inf,4,82.5,22
+CRRT,2,1500mg 1h inf,1000mg q24h 1h inf,1,98.3,57.6
+CRRT,2,1500mg 1h inf,1000mg q24h 1h inf,4,92.3,57
+CRRT,2,1500mg 1h inf,1500mg q24h 1h inf,1,99.1,74.4
+CRRT,2,1500mg 1h inf,1500mg q24h 1h inf,4,99,88.2
+CRRT,2,1500mg 1h inf,500mg q12h 1h inf,1,93,35.4
+CRRT,2,1500mg 1h inf,500mg q12h 1h inf,4,94.7,54.3
+CRRT,2,1500mg 1h inf,750mg q12h 1h inf,1,96.3,45.4
+CRRT,2,1500mg 1h inf,750mg q12h 1h inf,4,98.3,87.3
+CRRT,2,1500mg 1h inf,1000mg q12h 1h inf,1,97.3,56.9
+CRRT,2,1500mg 1h inf,1000mg q12h 1h inf,4,99.4,95.6
+CRRT,2,1500mg 1h inf,500mg 24h CI,1,95.5,34.9
+CRRT,2,1500mg 1h inf,500mg 24h CI,4,57.5,0.2
+CRRT,2,1500mg 1h inf,750mg 24h CI,1,96.4,44.2
+CRRT,2,1500mg 1h inf,750mg 24h CI,4,85.4,26.7
+CRRT,2,1500mg 1h inf,1000mg 24h CI,1,97.6,56.1
+CRRT,2,1500mg 1h inf,1000mg 24h CI,4,94.8,61.1
+CRRT,2,1500mg 1h inf,1500mg 24h CI,1,99.6,71.7
+CRRT,2,1500mg 1h inf,1500mg 24h CI,4,99,89.6
+CRRT,2.5,1500mg 1h inf,750mg q24h 1h inf,1,94.6,43.5
+CRRT,2.5,1500mg 1h inf,750mg q24h 1h inf,4,77.3,17.1
+CRRT,2.5,1500mg 1h inf,1000mg q24h 1h inf,1,97.2,55.8
+CRRT,2.5,1500mg 1h inf,1000mg q24h 1h inf,4,90.1,50.9
+CRRT,2.5,1500mg 1h inf,1500mg q24h 1h inf,1,98.6,71.5
+CRRT,2.5,1500mg 1h inf,1500mg q24h 1h inf,4,98.7,84.3
+CRRT,2.5,1500mg 1h inf,500mg q12h 1h inf,1,91.8,32.4
+CRRT,2.5,1500mg 1h inf,500mg q12h 1h inf,4,91.7,47.8
+CRRT,2.5,1500mg 1h inf,750mg q12h 1h inf,1,95.3,41.6
+CRRT,2.5,1500mg 1h inf,750mg q12h 1h inf,4,97.4,82.8
+CRRT,2.5,1500mg 1h inf,1000mg q12h 1h inf,1,97.1,54
+CRRT,2.5,1500mg 1h inf,1000mg q12h 1h inf,4,99.2,93.5
+CRRT,2.5,1500mg 1h inf,500mg 24h CI,1,94.2,32.1
+CRRT,2.5,1500mg 1h inf,500mg 24h CI,4,49.8,0.1
+CRRT,2.5,1500mg 1h inf,750mg 24h CI,1,95.2,41.3
+CRRT,2.5,1500mg 1h inf,750mg 24h CI,4,79.7,21
+CRRT,2.5,1500mg 1h inf,1000mg 24h CI,1,97.4,53
+CRRT,2.5,1500mg 1h inf,1000mg 24h CI,4,92.5,53.2
+CRRT,2.5,1500mg 1h inf,1500mg 24h CI,1,99.3,69.1
+CRRT,2.5,1500mg 1h inf,1500mg 24h CI,4,98.7,85.3
+CRRT,3,1500mg 1h inf,750mg q24h 1h inf,1,94.1,41.6
+CRRT,3,1500mg 1h inf,750mg q24h 1h inf,4,71.1,14.5
+CRRT,3,1500mg 1h inf,1000mg q24h 1h inf,1,97.1,52.4
+CRRT,3,1500mg 1h inf,1000mg q24h 1h inf,4,86.4,43.1
+CRRT,3,1500mg 1h inf,1500mg q24h 1h inf,1,98.5,67.8
+CRRT,3,1500mg 1h inf,1500mg q24h 1h inf,4,97.1,79.8
+CRRT,3,1500mg 1h inf,500mg q12h 1h inf,1,90.3,29.2
+CRRT,3,1500mg 1h inf,500mg q12h 1h inf,4,88.9,41.3
+CRRT,3,1500mg 1h inf,750mg q12h 1h inf,1,94.6,38.9
+CRRT,3,1500mg 1h inf,750mg q12h 1h inf,4,96.6,78.8
+CRRT,3,1500mg 1h inf,1000mg q12h 1h inf,1,96.5,51.2
+CRRT,3,1500mg 1h inf,1000mg q12h 1h inf,4,98.9,91.4
+CRRT,3,1500mg 1h inf,500mg 24h CI,1,93.3,29.1
+CRRT,3,1500mg 1h inf,500mg 24h CI,4,43.8,0
+CRRT,3,1500mg 1h inf,750mg 24h CI,1,94.1,38.1
+CRRT,3,1500mg 1h inf,750mg 24h CI,4,74.2,17.8
+CRRT,3,1500mg 1h inf,1000mg 24h CI,1,96.8,49.4
+CRRT,3,1500mg 1h inf,1000mg 24h CI,4,89.8,47.1
+CRRT,3,1500mg 1h inf,1500mg 24h CI,1,99,67.4
+CRRT,3,1500mg 1h inf,1500mg 24h CI,4,98.1,81.3
+CRRT,3.5,1500mg 1h inf,750mg q24h 1h inf,1,92.8,39.2
+CRRT,3.5,1500mg 1h inf,750mg q24h 1h inf,4,67.6,12.5
+CRRT,3.5,1500mg 1h inf,1000mg q24h 1h inf,1,96.4,48.8
+CRRT,3.5,1500mg 1h inf,1000mg q24h 1h inf,4,84.1,37.6
+CRRT,3.5,1500mg 1h inf,1500mg q24h 1h inf,1,98.5,65.1
+CRRT,3.5,1500mg 1h inf,1500mg q24h 1h inf,4,96.3,75.5
+CRRT,3.5,1500mg 1h inf,500mg q12h 1h inf,1,89.2,26.7
+CRRT,3.5,1500mg 1h inf,500mg q12h 1h inf,4,85.9,36.7
+CRRT,3.5,1500mg 1h inf,750mg q12h 1h inf,1,93.7,36.6
+CRRT,3.5,1500mg 1h inf,750mg q12h 1h inf,4,95.5,75.4
+CRRT,3.5,1500mg 1h inf,1000mg q12h 1h inf,1,95.3,48.5
+CRRT,3.5,1500mg 1h inf,1000mg q12h 1h inf,4,98.6,89.6
+CRRT,3.5,1500mg 1h inf,500mg 24h CI,1,92.5,26.6
+CRRT,3.5,1500mg 1h inf,500mg 24h CI,4,37.6,0
+CRRT,3.5,1500mg 1h inf,750mg 24h CI,1,93.1,35.5
+CRRT,3.5,1500mg 1h inf,750mg 24h CI,4,70.3,15
+CRRT,3.5,1500mg 1h inf,1000mg 24h CI,1,96,46
+CRRT,3.5,1500mg 1h inf,1000mg 24h CI,4,87.6,41.6
+CRRT,3.5,1500mg 1h inf,1500mg 24h CI,1,99,64.6
+CRRT,3.5,1500mg 1h inf,1500mg 24h CI,4,97.2,77.4
+CRRT,4,1500mg 1h inf,750mg q24h 1h inf,1,92.3,37.6
+CRRT,4,1500mg 1h inf,750mg q24h 1h inf,4,63.9,10.8
+CRRT,4,1500mg 1h inf,1000mg q24h 1h inf,1,95.5,46.5
+CRRT,4,1500mg 1h inf,1000mg q24h 1h inf,4,82,33.7
+CRRT,4,1500mg 1h inf,1500mg q24h 1h inf,1,98.3,62.5
+CRRT,4,1500mg 1h inf,1500mg q24h 1h inf,4,95.5,71.7
+CRRT,4,1500mg 1h inf,500mg q12h 1h inf,1,87.9,23.9
+CRRT,4,1500mg 1h inf,500mg q12h 1h inf,4,82.8,31.5
+CRRT,4,1500mg 1h inf,750mg q12h 1h inf,1,92.6,34.2
+CRRT,4,1500mg 1h inf,750mg q12h 1h inf,4,94.5,71.9
+CRRT,4,1500mg 1h inf,1000mg q12h 1h inf,1,95,45.9
+CRRT,4,1500mg 1h inf,1000mg q12h 1h inf,4,98.1,87.5
+CRRT,4,1500mg 1h inf,500mg 24h CI,1,90.6,24.6
+CRRT,4,1500mg 1h inf,500mg 24h CI,4,33.5,0
+CRRT,4,1500mg 1h inf,750mg 24h CI,1,92.3,33.6
+CRRT,4,1500mg 1h inf,750mg 24h CI,4,66.5,12.6
+CRRT,4,1500mg 1h inf,1000mg 24h CI,1,95.3,43.5
+CRRT,4,1500mg 1h inf,1000mg 24h CI,4,85.1,37.2
+CRRT,4,1500mg 1h inf,1500mg 24h CI,1,98.6,62.6
+CRRT,4,1500mg 1h inf,1500mg 24h CI,4,95.7,73.6
+CRRT,5,1500mg 1h inf,750mg q24h 1h inf,1,90.3,32.9
+CRRT,5,1500mg 1h inf,750mg q24h 1h inf,4,57.2,7.2
+CRRT,5,1500mg 1h inf,1000mg q24h 1h inf,1,94.2,42.6
+CRRT,5,1500mg 1h inf,1000mg q24h 1h inf,4,76.6,26.9
+CRRT,5,1500mg 1h inf,1500mg q24h 1h inf,1,98,58.4
+CRRT,5,1500mg 1h inf,1500mg q24h 1h inf,4,92.5,65.7
+CRRT,5,1500mg 1h inf,500mg q12h 1h inf,1,85.9,20.7
+CRRT,5,1500mg 1h inf,500mg q12h 1h inf,4,76.8,25
+CRRT,5,1500mg 1h inf,750mg q12h 1h inf,1,90.7,30.5
+CRRT,5,1500mg 1h inf,750mg q12h 1h inf,4,92.4,66.1
+CRRT,5,1500mg 1h inf,1000mg q12h 1h inf,1,93.8,41.4
+CRRT,5,1500mg 1h inf,1000mg q12h 1h inf,4,96.8,83.3
+CRRT,5,1500mg 1h inf,500mg 24h CI,1,87.5,21.6
+CRRT,5,1500mg 1h inf,500mg 24h CI,4,26.9,0
+CRRT,5,1500mg 1h inf,750mg 24h CI,1,90.6,29.7
+CRRT,5,1500mg 1h inf,750mg 24h CI,4,59.9,9
+CRRT,5,1500mg 1h inf,1000mg 24h CI,1,93.2,39.5
+CRRT,5,1500mg 1h inf,1000mg 24h CI,4,80.2,30.9
+CRRT,5,1500mg 1h inf,1500mg 24h CI,1,97.8,58.4
+CRRT,5,1500mg 1h inf,1500mg 24h CI,4,93.8,66
+",
+  header = FALSE,
+  col.names = c("rrt", "intensity_lh", "ld", "md", "day", "pta_eff", "pta_tox"),
+  stringsAsFactors = FALSE
+)
+stopifnot(nrow(pta_pub) == 380L)
+
+arms <- pta_pub |>
+  dplyr::distinct(rrt, intensity_lh, ld, md) |>
+  dplyr::mutate(
+    arm = dplyr::row_number(),
+    sled_h = c("SLED 6 h" = 6, "SLED 8 h" = 8, "SLED 12 h" = 12, "CRRT" = NA)[rrt]
+  )
+```
+
+The event table for one regimen holds the doses, the observation records at the
+day boundaries, and a record at every SLED session start and end. The session
+records matter: `RRT_CRRT_ACTIVE` changes only at a record, so a session with no
+record at its start would never switch on.
+
+```{r pta-events}
+make_arm <- function(a) {
+  ld_amt <- as.numeric(sub("mg.*", "", a$ld))
+  md_amt <- as.numeric(sub("mg.*", "", a$md))
+  if (grepl("CI", a$md)) {
+    # Continuous infusion from the end of the 1 h loading dose to 96 h.
+    doses <- data.frame(
+      time = c(0, 1),
+      amt = c(ld_amt, md_amt * 95 / 24),
+      rate = c(ld_amt, md_amt / 24)
+    )
+  } else {
+    ii <- as.numeric(sub(".*q([0-9]+)h.*", "\\1", a$md))
+    tt <- seq(12, 95, by = ii)
+    doses <- data.frame(
+      time = c(0, tt),
+      amt = c(ld_amt, rep(md_amt, length(tt))),
+      rate = c(ld_amt, rep(md_amt, length(tt)))
+    )
+  }
+  doses$evid <- 1L
+  doses$cmt <- "central"
+  doses$dvid <- NA_integer_
+  obs_t <- c(0, 24, 72, 96)
+  if (!is.na(a$sled_h)) obs_t <- c(obs_t, seq(0, 96, 24), seq(0, 72, 24) + a$sled_h)
+  # Several algebraic outputs share the single central state, so observation
+  # records select the Cc endpoint with dvid = 1 and leave cmt unset; every
+  # output is returned as a column.
+  obs <- data.frame(
+    time = sort(unique(obs_t)), amt = NA_real_, rate = NA_real_,
+    evid = 0L, cmt = NA_character_, dvid = 1L
+  )
+  ev <- rbind(doses, obs)
+  ev$RRT_CRRT_ACTIVE <- if (is.na(a$sled_h)) 1 else as.numeric((ev$time %% 24) < a$sled_h)
+  ev$RRT_CRRT_EFFLUENT_FLOW <- a$intensity_lh * 1000
+  ev$WT <- 80
+  ev$BFR <- 200
+  ev$HCT <- 26
+  ev$arm <- a$arm
+  ev[order(ev$time, -ev$evid), ]
+}
+
+one_subject <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) make_arm(arms[i, ])))
+events <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  e <- one_subject[one_subject$arm == i, ]
+  out <- e[rep(seq_len(nrow(e)), n_per_arm), ]
+  out$id <- (i - 1L) * n_per_arm + rep(seq_len(n_per_arm), each = nrow(e))
+  out
+}))
+params <- etas[rep(seq_len(n_per_arm), nrow(arms)), ]
+params$id <- seq_len(n_per_arm * nrow(arms))
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+```{r pta-simulate}
+sim_pta <- rxode2::rxSolve(
+  mod_auc, events,
+  params = params, keep = "arm", returnType = "data.frame",
+  addlKeepsCov = FALSE, covsInterpolation = "locf"
+)
+
+auc_day <- sim_pta |>
+  dplyr::filter(time %in% c(0, 24, 72, 96)) |>
+  dplyr::distinct(id, time, .keep_all = TRUE) |>
+  dplyr::select(id, arm, time, auc_central) |>
+  tidyr::pivot_wider(names_from = time, values_from = auc_central, names_prefix = "t") |>
+  dplyr::mutate(d1 = t24 - t0, d4 = t96 - t72) |>
+  tidyr::pivot_longer(c(d1, d4), names_to = "day", values_to = "auc") |>
+  dplyr::mutate(day = as.integer(sub("d", "", day)))
+
+pta_cmp <- auc_day |>
+  dplyr::group_by(arm, day) |>
+  dplyr::summarise(
+    sim_eff = 100 * mean(auc >= 400),
+    sim_tox = 100 * mean(auc >= 700),
+    .groups = "drop"
+  ) |>
+  dplyr::inner_join(arms, by = "arm") |>
+  dplyr::inner_join(pta_pub, by = c("rrt", "intensity_lh", "ld", "md", "day")) |>
+  dplyr::mutate(diff_eff = sim_eff - pta_eff, diff_tox = sim_tox - pta_tox)
+stopifnot(nrow(pta_cmp) == 380L)
+```
+
+```{r pta-summary}
+pta_cmp |>
+  dplyr::group_by(rrt, day) |>
+  dplyr::summarise(
+    cells = dplyr::n(),
+    eff_median = median(diff_eff),
+    eff_median_abs = median(abs(diff_eff)),
+    tox_median = median(diff_tox),
+    tox_median_abs = median(abs(diff_tox)),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "RRT" = rrt, "Day" = day, "Cells" = cells,
+    "Efficacy: median difference (pp)" = eff_median,
+    "Efficacy: median absolute difference (pp)" = eff_median_abs,
+    "Toxicity: median difference (pp)" = tox_median,
+    "Toxicity: median absolute difference (pp)" = tox_median_abs
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = paste(
+      "Simulated minus published PTA (percentage points), 80 kg rows of",
+      "Supplementary Spreadsheet Files 1-4."
+    )
+  )
+```
+
+```{r pta-figure, fig.height = 6}
+# Replicates the PTA values of Supplementary Spreadsheet Files 1-4 (80 kg).
+pta_cmp |>
+  tidyr::pivot_longer(
+    c(sim_eff, sim_tox, pta_eff, pta_tox),
+    names_to = c("source", "target"), names_sep = "_"
+  ) |>
+  tidyr::pivot_wider(names_from = source, values_from = value) |>
+  dplyr::mutate(
+    target = ifelse(target == "eff", "Efficacy (AUC0-24 >= 400)", "Toxicity (AUC0-24 >= 700)"),
+    day = paste("Day", day)
+  ) |>
+  ggplot(aes(pta, sim, colour = rrt)) +
+  geom_abline(linetype = "dashed") +
+  geom_point(alpha = 0.7) +
+  facet_grid(day ~ target) +
+  labs(
+    x = "Published PTA (%)", y = "Simulated PTA (%)", colour = "RRT",
+    caption = "Replicates Supplementary Spreadsheet Files 1-4 (80 kg rows)."
+  )
+```
+
+```{r pta-gate}
+# Every cell is a proportion of the same 200 patients, so cell-level Monte
+# Carlo error is a few percentage points; a mis-transcribed clearance,
+# exponent or reference value moves whole blocks of cells by tens of points.
+abs_diff <- abs(c(pta_cmp$diff_eff, pta_cmp$diff_tox))
+stopifnot(
+  abs(median(pta_cmp$diff_eff)) < 2,
+  abs(median(pta_cmp$diff_tox)) < 2,
+  median(abs_diff) < 3,
+  quantile(abs_diff, 0.9) < 8
+)
+```
+
+Across the 760 efficacy and toxicity comparisons the median absolute difference
+is `r round(median(abs_diff), 1)` percentage points and the 90th percentile
+`r round(quantile(abs_diff, 0.9), 1)`; the largest single difference is
+`r round(max(abs_diff), 1)`. That is the size of the Monte Carlo error of a 200-
+versus 1000-patient simulation, so the packaged model, its covariate equations
+and the dosing design reproduce the published dosing simulations.
+
+# Concentrations along the RRT circuit
+
+The model predicts five concentrations from the single central state. The
+figure shows a typical 80 kg patient (random effects zero) given a 1500 mg
+loading dose and 1000 mg once daily, on continuous RRT at 3 L/h and on 8 h SLED
+sessions at 18 L/h.
+
+```{r circuit-profiles}
+mod_typ <- rxode2::zeroRe(ui)
+circuit_ev <- function(sled_h, intensity_lh, label) {
+  doses <- data.frame(
+    time = c(0, seq(12, 95, 24)), amt = c(1500, rep(1000, 4)),
+    rate = c(1500, rep(1000, 4)), evid = 1L, cmt = "central", dvid = NA_integer_
+  )
+  obs <- data.frame(
+    time = sort(unique(c(seq(0, 96, 0.25), if (!is.na(sled_h)) seq(0, 72, 24) + sled_h))),
+    amt = NA_real_, rate = NA_real_, evid = 0L, cmt = NA_character_, dvid = 1L
+  )
+  ev <- rbind(doses, obs)
+  ev$RRT_CRRT_ACTIVE <- if (is.na(sled_h)) 1 else as.numeric((ev$time %% 24) < sled_h)
+  ev$RRT_CRRT_EFFLUENT_FLOW <- intensity_lh * 1000
+  ev$WT <- 80
+  ev$BFR <- 200
+  ev$HCT <- 26
+  ev$id <- 1L
+  ev$scenario <- label
+  ev[order(ev$time, -ev$evid), ]
+}
+prof <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(mod_typ, circuit_ev(NA, 3, "CRRT 3 L/h"),
+    keep = "scenario", addlKeepsCov = FALSE, covsInterpolation = "locf"
+  )),
+  as.data.frame(rxode2::rxSolve(mod_typ, circuit_ev(8, 18, "SLED 8 h, 18 L/h"),
+    keep = "scenario", addlKeepsCov = FALSE, covsInterpolation = "locf"
+  ))
+)
+prof |>
+  dplyr::distinct(scenario, time, .keep_all = TRUE) |>
+  dplyr::select(scenario, time, Cc, Cpostfilter, Cu, Cu_postfilter, Ceffluent) |>
+  tidyr::pivot_longer(-c(scenario, time), names_to = "output", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = output)) +
+  geom_line() +
+  facet_wrap(~scenario, ncol = 1) +
+  labs(x = "Time (h)", y = "Vancomycin (mg/L)", colour = NULL)
+```
+
+```{r circuit-gate}
+# The circuit relations are algebraic identities of the same solve, so they
+# are checked to numerical precision.
+p_on <- prof[prof$RRT_CRRT_ACTIVE == 1 & prof$time > 0, ]
+p_off <- prof[prof$RRT_CRRT_ACTIVE == 0, ]
+cl_rrt_typ <- 1.2 * (p_on$RRT_CRRT_EFFLUENT_FLOW / 6000)^0.64
+q_plasma <- 200 * 0.06 * (1 - 26 / 100)
+stopifnot(
+  max(abs(p_on$Cpostfilter / p_on$Cc - (1 - cl_rrt_typ / q_plasma))) < 1e-8,
+  max(abs(p_on$Ceffluent / p_on$Cc - cl_rrt_typ / (p_on$RRT_CRRT_EFFLUENT_FLOW / 1000))) < 1e-8,
+  max(abs(prof$Cu - 0.80 * prof$Cc)) < 1e-8,
+  max(abs(prof$Cu_postfilter - 0.75 * prof$Cpostfilter)) < 1e-8,
+  all(p_off$Ceffluent == 0),
+  max(abs(p_off$Cpostfilter - p_off$Cc)) < 1e-8
+)
+```
+
+# PKNCA validation
+
+The paper reports no NCA of its model simulations, and the observed day-1 NCA
+AUCs in Table 1 come from clinician-chosen regimens that are not reported
+patient by patient. PKNCA is therefore checked against the closed form of the
+model itself: a typical 80 kg patient on continuous RRT at 3 L/h given a
+single 1000 mg dose over 1 h, for which AUC0-inf is Dose / CL and the terminal
+half-life is ln 2 / beta of the two-compartment system.
+
+```{r pknca}
+nca_ev <- data.frame(
+  id = 1L, time = c(0, 0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, seq(24, 480, 24)),
+  amt = c(1000, rep(NA_real_, 31)), rate = c(1000, rep(NA_real_, 31)),
+  evid = c(1L, rep(0L, 31)), cmt = c("central", rep(NA_character_, 31)),
+  dvid = c(NA_integer_, rep(1L, 31)), treatment = "CRRT 3 L/h, 1000 mg",
+  RRT_CRRT_ACTIVE = 1, RRT_CRRT_EFFLUENT_FLOW = 3000, WT = 80, BFR = 200, HCT = 26
+)
+nca_sim <- as.data.frame(rxode2::rxSolve(mod_typ, nca_ev, keep = "treatment"))
+# A single-subject solve returns no id column.
+nca_sim$id <- 1L
+
+sim_nca <- nca_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  nca_ev |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(start = 0, end = Inf, aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+cl_typ <- 0.67 + 1.2 * (3 / 6)^0.64
+vc_typ <- 19.6 * (80 / 86.3)^1.2
+vp_typ <- 31.3 * (80 / 86.3)^0.97
+k10 <- cl_typ / vc_typ
+k12 <- 14.6 / vc_typ
+k21 <- 14.6 / vp_typ
+beta <- ((k10 + k12 + k21) - sqrt((k10 + k12 + k21)^2 - 4 * k10 * k21)) / 2
+closed <- data.frame(
+  treatment = "CRRT 3 L/h, 1000 mg",
+  aucinf.obs = 1000 / cl_typ,
+  half.life = log(2) / beta
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = closed,
+  by = "treatment",
+  units = c(aucinf.obs = "mg*h/L", half.life = "h"),
+  tolerance_pct = 5,
+  label_first_column = "NCA parameter"
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "PKNCA of the typical-value single-dose profile against the model's closed",
+    "form (AUC0-inf = Dose / CL; t1/2 = ln 2 / beta). * marks a >5% difference."
+  )
+)
+```
+
+```{r pknca-gate}
+res <- as.data.frame(nca_res)
+auc_nca <- res$PPORRES[res$PPTESTCD == "aucinf.obs"]
+thalf_nca <- res$PPORRES[res$PPTESTCD == "half.life"]
+stopifnot(
+  length(auc_nca) == 1L,
+  abs(auc_nca / closed$aucinf.obs - 1) < 0.03,
+  abs(thalf_nca / closed$half.life - 1) < 0.03
+)
+```
+
+# Assumptions and deviations
+
+* **Effluent residual error, Table 2 'Proportional error Ceffl = 9.5'.** All
+  other residual errors in Table 2 are proportional standard deviations of
+  0.10-0.17, and a proportional SD of 9.5 is a 950% coefficient of variation,
+  which is implausible for a measured effluent concentration. The bootstrap is
+  printed on the same scale (median 8.4, 95% CI 4.5-12.3), so it does not
+  decide between a misprinted decimal, a different error model or a different
+  scale, and no figure in the paper or Supplement 5 shows the effluent fit
+  (Figures A-E are pre-filter total plasma). The maintainers transcribed the
+  value as printed (`propSd_Ceffluent = 9.5`) rather than rescale a published
+  estimate without evidence. **Do not use the effluent residual error for
+  simulation of effluent observations without independent confirmation**; the
+  effluent typical prediction `Ceffluent` itself is not affected.
+* **Plasma flow into the filter.** Supplement 5 defines `Qblood,adj` as 'Blood
+  flow (L/h) / Haematocrit' while citing Broeker et al. (2020) for the
+  post-filter equation. Dividing by a haematocrit of 0.26 would make the plasma
+  flow almost four times the blood flow (12 L/h / 0.26 = 46 L/h), which is
+  physically impossible, and contradicts the cited source, which uses
+  `Q_blood * (1 - Haematocrit)`. The model uses
+  `BFR * 0.06 * (1 - HCT / 100)` L/h, as in
+  `ButraguenoLaiseca_2025_teicoplanin`. This affects only `Cpostfilter` and
+  `Cu_postfilter`.
+* **Floors in the circuit equations.** The plasma flow is floored at 0.001 L/h
+  and `1 - CLRRT / Qplasma` at 0.001, so `Cpostfilter` stays defined and
+  non-negative for a zero blood flow or for an individual whose CLRRT exceeds
+  the plasma flow (possible with an IIV SD of 0.74 on CLRRT). The effluent
+  denominator is floored at 0.001 L/h. The floors affect only the circuit
+  outputs, none of which enters the PTA comparison. The extraction floor is
+  reached by individuals with a high CLRRT random effect: at an 18 L/h SLED
+  intensity, a 200 mL/min blood flow and a haematocrit of 26% it needs
+  CLRRT above 8.9 L/h, i.e. a random effect above 1.30 (about 4% of patients
+  for an SD of 0.74).
+* **RRT intensity as `RRT_CRRT_EFFLUENT_FLOW`.** The paper's RRT intensity is
+  dialysate plus replacement fluid flow, without net ultrafiltration, and is
+  the denominator of the effluent equation. It is supplied in mL/h; the
+  reference 6 L/h is 6000 mL/h.
+* **On/off gate.** The paper writes CLRRT as a function of intensity only. The
+  model multiplies it by `RRT_CRRT_ACTIVE`, which for SLED is 1 during sessions
+  and 0 between them; this gives the same clearance as an intensity of zero
+  between sessions and keeps `Ceffluent` defined.
+* **Covariate references.** Body weight is normalised to 86.3 kg and intensity
+  to 6 L/h, the values printed in Supplement 5 as the population medians,
+  although Table 1 gives a median body weight of 82 kg.
+* **Dosing simulation design.** SLED sessions recur every 24 h from the loading
+  dose (the paper states only that the loading dose starts a session and that
+  maintenance starts 12 h later in a SLED-off period); the continuous infusion
+  starts at the end of the 1 h loading dose. Blood flow and haematocrit are the
+  Table 1 medians and do not affect the PTA. The identification of
+  Supplementary Spreadsheet Files 1-3 as 6, 8 and 12 h SLED is the maintainers'
+  inference from the monotone toxicity PTA; the files themselves carry no
+  caption. The continuous-infusion regimens run slightly below the published
+  PTA (median 1-3 percentage points on days 1 and 4, against about 0 for the
+  short-infusion regimens), consistent with an infusion that started slightly
+  earlier in the published simulation; the paper does not give the exact
+  start time.
+* **Unbound fractions.** Both are constants (no IIV in Table 2), encoded on the
+  logit scale as stated in Supplement 5. Albumin was screened and not
+  retained.
+* **Literature check (2026-12-24).** No erratum or correction was found. A
+  letter by Zhou et al. (doi:10.1186/s13054-026-06322-0) and the authors'
+  reply (doi:10.1186/s13054-026-06499-4) discuss the 700 mg.h/L toxicity
+  threshold and the TDM external validation; neither changes a model value.

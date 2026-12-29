@@ -1,0 +1,33 @@
+names:
+- CYP2A6
+type: continuous
+scope: general
+units: (model-specific)
+description: 'Continuous individual-level CYP2A6 metabolic-activity score. Same intent
+  and documentation policy as the `CYP2D6`, `CYP3A4`, `CYP2C19` and `CYP2B6` continuous
+  canonicals: one canonical column for any CYP2A6 phenotype proxy the source paper
+  reports as a continuous number (probe-substrate metabolic ratio, model-based individual
+  clearance, percent-of-reference enzyme activity, copy-number-corrected expression
+  score, or an activity-score sum from `*allele` genotypes), with the per-model `covariateData[[CYP2A6]]$units`,
+  `description` and `notes` recording which proxy is in force and the reference value
+  the model centers on. CYP2A6 is the principal enzyme in nicotine C-oxidation to
+  cotinine, so this column is the natural metabolic covariate for nicotine and coumarin
+  popPK models. Time-invariant in the known example (a single baseline determination).
+  Units: Paper-specific -- document per-model (e.g., `percent` in Marchand 2017, where
+  the value is baseline CYP2A6 activity expressed as a percentage).'
+example_models: Marchand_2017_nicotine.R
+notes: 'Reference: (continuous). Models center on a population-typical value (29.2
+  percent in Marchand 2017); document the reference value per-model in `covariateData[[CYP2A6]]$notes`.
+  Fulfils part of the prospective-registration TODO recorded under `CYP3A4` for the
+  drug-metabolizing-CYP set (`CYP1A2`, `CYP2A6`, `CYP2B6`, `CYP2C8`, `CYP2C9`, `CYP2C19`,
+  `CYP2E1`, `CYP3A5`), following the same continuous-individual-activity-score pattern
+  that `CYP2B6` used when it filled its own slot. A future paper reporting only discrete
+  CYP2A6 phenotype labels (poor / intermediate / normal metabolizer) should register
+  companion binary indicators on the `CYP2D6_PM` / `CYP2C9_EM` model rather than coercing
+  labels into this column; a paper offering both should prefer this continuous column,
+  per the reasoning recorded under `CYP2D6`. Note the opposite-sign pairing in the
+  founding example: higher CYP2A6 activity raises clearance and therefore lowers the
+  carried-over background concentration, which is a coherence check worth repeating
+  when a future model puts this covariate on two parameters at once.'
+gloss: canonical for CYP2A6 individual metabolic-activity score
+section: Concomitant / prior medication

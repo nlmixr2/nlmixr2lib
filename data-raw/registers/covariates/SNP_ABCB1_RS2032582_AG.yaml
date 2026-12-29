@@ -1,0 +1,19 @@
+names:
+- SNP_ABCB1_RS2032582_AG
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *ABCB1* rs2032582 single-nucleotide
+  polymorphism (c.2677G>T/A). 1 = the subject's reported genotype string is `AG`;
+  0 = otherwise. Time-fixed per subject. Member of the five-indicator `AT`-referenced
+  family described under `SNP_ABCB1_RS2032582_TG`.
+reference_category: 0 in combination with `SNP_ABCB1_RS2032582_TG`, `_GG`, `_TT` and
+  `_GT` all 0, i.e. the `AT` genotype group (`Z3 = 0` in Zhang 2018).
+example_models: Zhang_2018_sunitinib.R
+notes: Genotypes containing an A allele exist at this locus because rs2032582 is tri-allelic;
+  Zhang 2018 Table 2 reports an A-allele frequency of 0.12 in its cohort and notes
+  that only G and T alleles were listed for this SNP in dbSNP at the time, attributing
+  the discrepancy to the cohort not being exclusively Han. Always used together with
+  the other four members of the family.
+gloss: canonical for ABCB1 rs2032582 AG genotype indicator
+section: Pharmacogenomic SNPs

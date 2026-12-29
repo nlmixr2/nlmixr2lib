@@ -1,0 +1,22 @@
+names:
+- lka_rectum
+type: log-transformed-pk
+role: First-order rate constant (1 / time) moving unabsorbed drug from the last stage
+  of a gut-transit chain into the `rectum` mucosal-tissue compartment, in parallel
+  with `kel_gut` (loss out of the body). The bare form `ka_rectum` is used inside
+  `model()`. The suffix names the receiving compartment, as `lka_brain` does for the
+  nose-to-brain route.
+source_aliases:
+- alias: Kga
+  note: '`Kga` -- Leung 2023 Table 1 and Figure 1 ("transfer rate of drug from gut
+    to rectal compartment").'
+  from: bullet
+example_models:
+- Leung_2023_tenofovir.R
+- Leung_2023_emtricitabine.R
+notes: Ratified by the maintainers 2026-11-06 with the Leung 2023 extraction (PMC10725258).
+  Distinct from `lka_duodenum` / `lka_small_intestine`, which absorb out of a luminal
+  segment into the circulation; here the destination is the rectal mucosa, not plasma.
+gloss: canonical log-transformed transfer rate constant from the gut lumen into rectal
+  tissue
+section: Log-transformed structural PK parameters

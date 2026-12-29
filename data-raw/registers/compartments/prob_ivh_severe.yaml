@@ -1,0 +1,12 @@
+names:
+- prob_ivh_severe
+role: Probability (0..1) that a preterm neonate develops severe intraventricular hemorrhage
+  (Grade III or IV by cranial ultrasound in the first week of life, versus none, Grade
+  I or Grade II), in a static per-subject logistic exposure-response model of indomethacin
+  IVH prophylaxis.
+example_models: Yeung_2025_indomethacin_ivh.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The
+  dichotomy is by severity grade, not by IVH occurrence; a model of any-grade IVH
+  would register a separate `prob_ivh`.
+gloss: canonical severe-intraventricular-hemorrhage probability output
+section: Paper-specific PD-endpoint output states

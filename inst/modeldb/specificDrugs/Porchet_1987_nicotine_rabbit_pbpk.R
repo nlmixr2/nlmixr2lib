@@ -53,9 +53,9 @@ Porchet_1987_nicotine_rabbit_pbpk <- function() {
     # ug / L = ng/mL.
     lcl <- log(0.055)
     label("Total (arterial-blood) clearance (L/min)") # Table II: total clearance 55 ml/min
-    lkp_brain <- log(0.779)
+    lpc_brain <- log(0.779)
     label("Brain-to-blood partition coefficient (unitless)") # Table II: PCbrain 0.779
-    lkp_other <- log(0.729)
+    lpc_other <- log(0.729)
     label("Peripheral tissue-to-blood partition coefficient (unitless)") # Table II: PCperiph 0.729
 
     # Physical volumes and blood flows, fixed at literature values (Table I,
@@ -75,8 +75,8 @@ Porchet_1987_nicotine_rabbit_pbpk <- function() {
   model({
     cl <- exp(lcl)
     vc <- exp(lvc)
-    kp_brain <- exp(lkp_brain)
-    kp_other <- exp(lkp_other)
+    pc_brain <- exp(lpc_brain)
+    pc_other <- exp(lpc_other)
     v_other <- exp(lv_other)
     v_brain <- exp(lv_brain)
     q_other <- exp(lq_other)
@@ -84,8 +84,8 @@ Porchet_1987_nicotine_rabbit_pbpk <- function() {
 
     # Apparent volumes: physical volume times partition coefficient (Methods,
     # Pharmacokinetic analysis).
-    vapp_other <- v_other * kp_other
-    vapp_brain <- v_brain * kp_brain
+    vapp_other <- v_other * pc_other
+    vapp_brain <- v_brain * pc_brain
 
     # k_ij = blood flow from i to j / apparent volume of i; k10 = CL / V1.
     kel <- cl / vc

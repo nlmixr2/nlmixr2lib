@@ -1,0 +1,15 @@
+names:
+- STUDY_USHV
+type: binary
+scope: specific
+units: (binary)
+description: 1 = participant of the U.S. healthy-volunteer artemether-lumefantrine
+  drug-interaction study (German et al. 2009) pooled in the Francis 2020 WWARN meta-analysis;
+  0 = participant of any other study in that pooled analysis. Per-subject (study-fixed)
+  binary indicator.
+reference_category: 0 (any other study of the Francis 2020 pooled set).
+example_models: Francis_2020_lumefantrine.R
+notes: Sibling of the other `STUDY_<id>` members.
+gloss: canonical for the U.S. healthy-volunteer artemether-lumefantrine study cohort
+  indicator
+section: Formulation / assay / study

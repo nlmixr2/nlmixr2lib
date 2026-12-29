@@ -1,0 +1,543 @@
+---
+title: "Timed function tests and muscle fat fraction in Duchenne muscular dystrophy (Park 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Timed function tests and muscle fat fraction in Duchenne muscular dystrophy (Park 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  error = FALSE
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+rxode2::rxSetSeed(20261224)
+set.seed(20261224)
+```
+
+Park et al. (2026) modelled the natural history of Duchenne muscular dystrophy
+(DMD) in ambulatory boys from the ImagingNMD study. Three timed function tests
+(TFTs), converted to velocities, were each modelled jointly with the fat
+fraction (FF) of one of two leg muscles measured by MR spectroscopy:
+
+- TFTs: the 10-m walk/run (TMW, m/s), rise from supine to stand (STS, tasks
+  per second) and climb 4 stairs (CFS, tasks per second);
+- muscles: soleus (SOL) and vastus lateralis (VL).
+
+That gives six bivariate models, one per TFT-muscle pair, each fitted
+separately. The package ships them as six model files that share this
+vignette:
+
+```{r load_models}
+stems <- c(
+  "TMW-SOL" = "Park_2026_DMD_TMW_FFSOL",
+  "STS-SOL" = "Park_2026_DMD_STS_FFSOL",
+  "CFS-SOL" = "Park_2026_DMD_CFS_FFSOL",
+  "TMW-VL" = "Park_2026_DMD_TMW_FFVL",
+  "STS-VL" = "Park_2026_DMD_STS_FFVL",
+  "CFS-VL" = "Park_2026_DMD_CFS_FFVL"
+)
+mods <- lapply(stems, function(s) rxode2::rxode2(nlmixr2lib::readModelDb(s)))
+```
+
+Reference: Park M, Yoon DY, Willcocks RJ, Triplett WT, Daniels MJ,
+Belfiore-Oshan R, Walter GA, Rooney WD, Vandenborne K, Kim S (2026). Informing
+ambulatory Duchenne muscular dystrophy study design using models bridging timed
+function tests and fat fraction imaging biomarkers. *CPT Pharmacometrics Syst
+Pharmacol* 15(12):e70378.
+[doi:10.1002/psp4.70378](https://doi.org/10.1002/psp4.70378)
+
+The models extend the 6-minute-walk and fat-fraction models of Kim et al. (2023;
+`Kim_2023_DMD_6MWD_FFVL`, `Kim_2023_DMD_6MWD_FFSOL`) from the same group and
+use the same conventions. There is no drug. The model time is the boy's **age
+in years**, so a simulation data set carries age in its `time` column, has no
+dosing rows, and supplies time-fixed baseline covariates:
+
+| Column | Meaning | Units |
+|---|---|---|
+| `WALK_RUN_VEL_BL` / `SUPINE_STAND_VEL_BL` / `STAIR_CLIMB_VEL_BL` | the boy's own TFT velocity at baseline (the model's TFT) | m/s or tasks per second (`1/s`) |
+| `FF_SOL_BL` / `FF_VL_BL` | the boy's own soleus / vastus lateralis fat fraction at baseline | fraction 0-1 |
+| `AGE_BASE` | age at the baseline visit; below 7 years selects the "young" covariate exponents and centring values | years |
+| `CONMED_STEROID` | steroid use (1 = user); not used by the TMW-VL model | binary |
+
+The outputs are `walk_run_vel`, `supine_stand_vel` or `stair_climb_vel`, and
+`ff_sol` or `ff_vl`.
+
+## Population
+
+The training data held 128 boys with DMD from the ImagingNMD natural-history
+study (NCT01484678; University of Florida, Oregon Health & Science University
+and Children's Hospital of Philadelphia), assessed annually. Baseline age was
+5.10-17.80 years (mean 8.52), and 110 boys (85.9%) used steroids (Table 1).
+Boys with exon 3-7 deletions (likely Becker muscular dystrophy) or unknown
+steroid use were excluded. The baseline was the first visit with complete data
+on all dependent variables, and boys not ambulatory at that visit were
+excluded. TFT values missing because a boy could no longer perform the test
+were censored (M4 method). The models were validated externally on 87 boys
+from three clinical trials (tadalafil placebo arm, ezutromid, edasalonexent),
+whose data were not used for estimation.
+
+```{r population}
+str(mods[["STS-VL"]]$population)
+```
+
+## Model structure
+
+For boy *i* at age *Age* (Park 2026 Equations 1 and 2):
+
+- TFT velocity = Gmax x (1 - exp(-g x Age)) x (1 - DPmax x Age^gamma /
+  (DPT50^gamma + Age^gamma)). The Chapman-Richards term describes the gain in
+  performance as a young boy develops; the sigmoid Imax term describes the
+  loss of function, with DPmax fixed to 1 so the velocity eventually falls to
+  zero.
+- FF = S0 + DPmax x Age^gamma / (DPT50^gamma + Age^gamma): a sigmoid Emax rise
+  from S0.
+
+All parameters are log-normal (Supplement S2). The growth rate g and DPmax of
+the TFT have no random effect. Covariates enter by Supplement S1 Equation
+S1.4: power terms of the baseline values, (C / C_ref)^beta, centred on the
+median of the baseline-age group, and exp(beta) for steroid use. Each
+baseline-value effect has a separate exponent and centring median for boys
+younger and older than 7 years at baseline. The two endpoints of a model are
+linked by correlated random effects. Residual error is proportional for the TFT
+velocity and Monolix `combined1` for the fat fraction.
+
+## Source trace
+
+| Element | Source location | Model files |
+|---|---|---|
+| TFT velocity: Chapman-Richards x sigmoid Imax, DPmax fixed 1 | Equation 1; Table 2; Supplement S2 `Imax_pop` FIXED | all six |
+| FF: sigmoid Emax | Equation 2; Table 2 | all six |
+| Log-normal parameters; no random effect on g and DPmax,TFT | Supplement S2 `[INDIVIDUAL]` (`DPG`, `Imax` no-variability); Table 2 omegas | all six |
+| Power and exponential covariate model | Supplement S1 Equation S1.4; Methods "Model Development" | all six |
+| Young / old split at a baseline age of 7 years, young = below 7 | Methods "Model Development"; Figure 4 legend | all six |
+| Centring medians, TMW (1.818 / 1.724 m/s) and SOL (0.06 / 0.09) | Supplement S2 `[COVARIATE]` EQUATION block | TMW, SOL models |
+| Centring medians, STS (0.22 / 0.17), CFS (0.27 / 0.26), VL (0.04 / 0.17) | not printed; recovered from Figure 4 (below) | STS, CFS, VL models |
+| Typical values, betas, omegas, correlations, residual SDs | Table 2, one column per model | all six |
+| b11 of STS-VL read as 0.092 instead of the printed 0.0092 | Table 2; Figure 2B | STS-VL |
+| Proportional TFT and combined1 FF residual error | Table 2 note; Supplement S2 `[LONGITUDINAL]` | all six |
+
+The parameter-level trace is in the trailing comment of every `ini()` line of
+the six model files.
+
+## Structural verification
+
+The typical-value solution must equal Equations 1 and 2 evaluated directly
+with the same parameters, so the bound is tight. The check uses an old steroid
+user whose baseline values equal the old-group centring medians, so every power
+term is 1 and only the steroid terms act.
+
+```{r closed_form}
+ages <- c(1, 5, 8, 10, 12, 14, 18)
+tft_out <- c(TMW = "walk_run_vel", STS = "supine_stand_vel", CFS = "stair_climb_vel")
+ff_out <- c(SOL = "ff_sol", VL = "ff_vl")
+cref <- list(
+  TMW = c(young = 1.818, old = 1.724), STS = c(young = 0.22, old = 0.17),
+  CFS = c(young = 0.27, old = 0.26), SOL = c(young = 0.06, old = 0.09),
+  VL = c(young = 0.04, old = 0.17)
+)
+tft_cov <- c(TMW = "WALK_RUN_VEL_BL", STS = "SUPINE_STAND_VEL_BL", CFS = "STAIR_CLIMB_VEL_BL")
+ff_cov <- c(SOL = "FF_SOL_BL", VL = "FF_VL_BL")
+
+theta_or_0 <- function(p, nm) if (nm %in% names(p)) p[[nm]] else 0
+
+cf_check <- lapply(names(stems), function(m) {
+  tk <- sub("-.*", "", m)
+  fk <- sub(".*-", "", m)
+  T <- tft_out[[tk]]
+  F <- ff_out[[fk]]
+  ev <- data.frame(id = 1, time = ages, AGE_BASE = 9, CONMED_STEROID = 1)
+  ev[[tft_cov[[tk]]]] <- cref[[tk]][["old"]]
+  ev[[ff_cov[[fk]]]] <- cref[[fk]][["old"]]
+  typ <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mods[[m]]), ev))
+  p <- mods[[m]]$theta
+  t50_t <- exp(p[[paste0("lt50max_", T)]] +
+    theta_or_0(p, paste0("e_conmed_steroid_t50max_", T)))
+  h_t <- exp(p[[paste0("lhill_", T)]])
+  tft_cf <- exp(p[[paste0("lrmax_", T)]]) *
+    (1 - exp(-exp(p[[paste0("lk_growth_", T)]]) * ages)) *
+    (1 - ages^h_t / (t50_t^h_t + ages^h_t))
+  t50_f <- exp(p[[paste0("lt50max_", F)]] +
+    theta_or_0(p, paste0("e_conmed_steroid_t50max_", F)))
+  h_f <- exp(p[[paste0("lhill_", F)]])
+  ff_cf <- exp(p[[paste0("le0_", F)]]) +
+    exp(p[[paste0("lemax_", F)]]) * ages^h_f / (t50_f^h_f + ages^h_f)
+  data.frame(
+    model = m,
+    max_abs_diff_tft = max(abs(typ[[T]] - tft_cf)),
+    max_abs_diff_ff = max(abs(typ[[F]] - ff_cf))
+  )
+}) |>
+  dplyr::bind_rows()
+stopifnot(
+  all(cf_check$max_abs_diff_tft < 1e-9),
+  all(cf_check$max_abs_diff_ff < 1e-9)
+)
+knitr::kable(cf_check, digits = 12)
+```
+
+## Covariate centring medians and Figure 4
+
+Supplement S1 Equation S1.4 centres every baseline-value covariate on "the
+median value of the covariate" within its baseline-age group. The paper prints
+those medians only for the TMW-SOL model, in the Supplement S2 code (TMW 1.818
+and 1.724 m/s, SOL 0.06 and 0.09 for young and old boys). The STS, CFS and VL
+medians are not printed anywhere.
+
+Figure 4 makes them recoverable. It plots the mean simulated DPT50 of 500
+replicates for each subgroup (steroid use x baseline-age group x low/high
+baseline value of the linked measure) across a range of the outcome's own
+baseline value, with the low and high values printed in the caption. Every
+parameter is log-normal, so the mean DPT50 of a subgroup is its typical value
+times exp(omega^2 / 2). The typical value carries (C / C_ref)^beta, so each
+curve's level fixes C_ref once beta is known from Table 2.
+
+The maintainers read the end points of the curves in Figures 4A-4E from the
+published image. The table below compares them with the model's mean DPT50.
+The TMW and SOL points test the known Supplement S2 medians and are an
+independent control on this reading of the figure. They agree to within 1.4%,
+and all but one to within 0.8%, which confirms both the mean-of-log-normal
+reading and the transcription of Table 2. The STS, CFS and VL medians were then set to the values that reproduce
+the remaining points: STS 0.22 (young) and 0.17 (old), CFS 0.27 and 0.26, VL
+0.04 and 0.17. Both VL values equal the medians Kim et al. (2023) printed for
+the same muscle in an overlapping ImagingDMD cohort. For those rows the
+agreement below confirms the recovery; it is not an independent test.
+
+```{r figure4_points}
+# Digitised Figure 4 end points. The baseline value of the LINKED measure
+# comes from the Figure 4 caption (Q1 / Q3 within each baseline-age group).
+fig4 <- tibble::tribble(
+  ~panel, ~model, ~endpoint, ~steroid, ~age_group, ~x, ~linked, ~published, ~centring,
+  "A", "TMW-SOL", "tft", 1, "old", 1.4, 0.05, 12.68, "known",
+  "A", "TMW-SOL", "tft", 1, "young", 1.4, 0.04, 11.19, "known",
+  "A", "TMW-SOL", "tft", 1, "young", 2.0, 0.04, 14.00, "known",
+  "A", "TMW-SOL", "tft", 1, "old", 2.0, 0.05, 13.55, "known",
+  "A", "TMW-VL", "tft", 1, "old", 1.4, 0.08, 13.06, "known",
+  "B", "STS-SOL", "tft", 1, "young", 0.10, 0.04, 9.97, "recovered",
+  "B", "STS-SOL", "tft", 0, "young", 0.10, 0.04, 8.00, "recovered",
+  "B", "STS-SOL", "tft", 1, "old", 0.24, 0.05, 11.59, "recovered",
+  "B", "STS-SOL", "tft", 1, "young", 0.24, 0.04, 11.15, "recovered",
+  "B", "STS-SOL", "tft", 0, "old", 0.24, 0.05, 9.31, "recovered",
+  "B", "STS-SOL", "tft", 0, "young", 0.24, 0.04, 8.95, "recovered",
+  "B", "STS-VL", "tft", 1, "old", 0.10, 0.08, 10.15, "recovered",
+  "B", "STS-VL", "tft", 1, "young", 0.10, 0.03, 9.07, "recovered",
+  "B", "STS-VL", "tft", 0, "young", 0.10, 0.03, 8.08, "recovered",
+  "C", "CFS-SOL", "tft", 1, "old", 0.16, 0.05, 11.90, "known",
+  "C", "CFS-SOL", "tft", 0, "old", 0.16, 0.05, 9.45, "known",
+  "C", "CFS-SOL", "tft", 1, "young", 0.16, 0.04, 10.81, "recovered",
+  "C", "CFS-SOL", "tft", 0, "young", 0.16, 0.04, 8.58, "recovered",
+  "C", "CFS-SOL", "tft", 1, "young", 0.36, 0.04, 12.61, "recovered",
+  "C", "CFS-SOL", "tft", 0, "young", 0.36, 0.04, 10.03, "recovered",
+  "C", "CFS-VL", "tft", 1, "young", 0.16, 0.03, 12.68, "recovered",
+  "C", "CFS-VL", "tft", 1, "old", 0.16, 0.08, 11.71, "recovered",
+  "C", "CFS-VL", "tft", 0, "old", 0.16, 0.08, 9.52, "recovered",
+  "D", "TMW-SOL", "ff", 1, "old", 0.04, 1.4, 13.00, "known",
+  "D", "TMW-SOL", "ff", 0, "old", 0.04, 1.4, 11.35, "known",
+  "D", "TMW-SOL", "ff", 1, "young", 0.04, 1.5, 13.97, "known",
+  "D", "TMW-SOL", "ff", 0, "young", 0.04, 1.5, 12.23, "known",
+  "D", "TMW-SOL", "ff", 1, "young", 0.40, 1.5, 9.19, "known",
+  "D", "TMW-SOL", "ff", 0, "young", 0.40, 1.5, 8.03, "known",
+  "D", "STS-SOL", "ff", 1, "old", 0.04, 0.10, 13.52, "known",
+  "D", "STS-SOL", "ff", 0, "old", 0.04, 0.10, 11.19, "known",
+  "E", "TMW-VL", "ff", 1, "young", 0.10, 1.5, 11.19, "known",
+  "E", "STS-VL", "ff", 1, "old", 0.10, 0.10, 12.39, "recovered",
+  "E", "STS-VL", "ff", 1, "young", 0.10, 0.17, 10.87, "recovered",
+  "E", "CFS-VL", "ff", 1, "young", 0.40, 0.24, 11.32, "recovered"
+)
+
+mean_dpt50 <- function(model, endpoint, steroid, age_group, x, linked) {
+  tk <- sub("-.*", "", model)
+  fk <- sub(".*-", "", model)
+  ev <- data.frame(
+    id = 1, time = 10, CONMED_STEROID = steroid,
+    AGE_BASE = ifelse(age_group == "young", 6, 9)
+  )
+  # x is the outcome's own baseline value; linked is the other measure's.
+  if (endpoint == "tft") {
+    ev[[tft_cov[[tk]]]] <- x
+    ev[[ff_cov[[fk]]]] <- linked
+    nm <- paste0("t50max_", tft_out[[tk]])
+  } else {
+    ev[[ff_cov[[fk]]]] <- x
+    ev[[tft_cov[[tk]]]] <- linked
+    nm <- paste0("t50max_", ff_out[[fk]])
+  }
+  typ <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mods[[model]]), ev))
+  om <- mods[[model]]$omega
+  typ[[nm]][1] * exp(om[paste0("etal", nm), paste0("etal", nm)] / 2)
+}
+
+fig4$model_mean <- mapply(
+  mean_dpt50, fig4$model, fig4$endpoint, fig4$steroid, fig4$age_group,
+  fig4$x, fig4$linked
+)
+fig4$pct_diff <- 100 * (fig4$model_mean - fig4$published) / fig4$published
+
+stopifnot(
+  # Deterministic comparison: the only error is the reading of the figure
+  # (one pixel is 0.03-0.06 years), so the bounds are tight.
+  all(abs(fig4$pct_diff[fig4$centring == "known"]) < 1.5),
+  all(abs(fig4$pct_diff) < 2.5),
+  abs(median(fig4$pct_diff)) < 1
+)
+fig4 |>
+  dplyr::mutate(
+    steroid = ifelse(steroid == 1, "user", "non-user"),
+    DPT50 = ifelse(endpoint == "tft", "TFT", "FF")
+  ) |>
+  dplyr::select(panel, model, DPT50, steroid, age_group, x, linked, centring, published, model_mean, pct_diff) |>
+  dplyr::rename(
+    Panel = panel, Model = model, `DPT50 of` = DPT50, `Steroid use` = steroid,
+    `Age group` = age_group, `Own baseline` = x, `Linked baseline` = linked,
+    `Centring medians` = centring, `Figure 4 (years)` = published,
+    `Model mean (years)` = model_mean, `Difference (%)` = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+Two features of Figure 4E are not reproduced and are not in the table. In the
+TMW-VL and CFS-VL panels the curves of the old baseline-age group fall with
+baseline FF-VL (TMW-VL from about 12.0 years at FF-VL 0.1 to 10.1 years at 0.4),
+and the Results text says that baseline FF-VL changed DPT50,FF in older boys
+"for all models". Table 2, however, prints a baseline-FF-VL effect on DPT50,FF
+for the STS-VL model only; the TMW-VL and CFS-VL columns have none. The models
+follow Table 2, so in TMW-VL and CFS-VL the old-group DPT50,FF does not depend
+on baseline FF-VL. The size of the slope in the figure (an exponent of about
+-0.12) resembles the STS-VL estimate (-0.13).
+
+## Sensitive ages (Figure 3)
+
+Figure 3 summarises the DPT50 distributions of 500 simulated replicates of the
+training cohort by their modes: 12.8, 10.6 and 11.4 years for TMW, STS and CFS
+velocity and 12.4 and 10.9 years for FF-SOL and FF-VL, each pooled over the
+models that contain the endpoint. The training cohort itself is not available,
+so the comparison uses the typical value for the subject the cohort is mostly
+made of: an old steroid user (86% of the cohort used steroids, 71% were 7 years
+or older at baseline) whose baseline values equal the group medians. The
+typical value of a log-normal parameter is its mode up to a factor
+exp(-omega^2), which is under 3% here.
+
+```{r figure3}
+typ_old_user <- lapply(names(stems), function(m) {
+  tk <- sub("-.*", "", m)
+  fk <- sub(".*-", "", m)
+  ev <- data.frame(id = 1, time = 10, AGE_BASE = 9, CONMED_STEROID = 1)
+  ev[[tft_cov[[tk]]]] <- cref[[tk]][["old"]]
+  ev[[ff_cov[[fk]]]] <- cref[[fk]][["old"]]
+  typ <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mods[[m]]), ev))
+  data.frame(
+    endpoint = c(tk, fk),
+    model = m,
+    dpt50 = c(typ[[paste0("t50max_", tft_out[[tk]])]], typ[[paste0("t50max_", ff_out[[fk]])]])
+  )
+}) |>
+  dplyr::bind_rows()
+
+fig3 <- typ_old_user |>
+  dplyr::group_by(endpoint) |>
+  dplyr::summarise(typical_dpt50 = mean(dpt50), .groups = "drop") |>
+  dplyr::left_join(
+    data.frame(
+      endpoint = c("TMW", "STS", "CFS", "SOL", "VL"),
+      published_mode = c(12.8, 10.6, 11.4, 12.4, 10.9)
+    ),
+    by = "endpoint"
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (typical_dpt50 - published_mode) / published_mode)
+
+dpt50_of <- function(e) fig3$typical_dpt50[fig3$endpoint == e]
+stopifnot(
+  # Order of decline: STS first, then CFS, then TMW; VL before SOL.
+  dpt50_of("STS") < dpt50_of("CFS"),
+  dpt50_of("CFS") < dpt50_of("TMW"),
+  dpt50_of("VL") < dpt50_of("SOL"),
+  # A single typical subject against the mode of a mixed cohort.
+  all(abs(fig3$pct_diff) < 6)
+)
+fig3 |>
+  dplyr::rename(
+    Endpoint = endpoint, `Typical DPT50, old steroid user (years)` = typical_dpt50,
+    `Figure 3 mode (years)` = published_mode, `Difference (%)` = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+Every typical value is 1-5% later than the published mode, in the direction
+expected. The cohort also contains the 14% of boys without steroids, whose
+DPT50 is earlier, and that pulls the pooled mode below the steroid-user
+typical value. The order of decline matches the paper: STS, then CFS, then TMW
+velocity, and VL before SOL.
+
+## Simulated trajectories
+
+The models are conditioned on each boy's own baseline values, so a simulation
+needs a cohort of baseline profiles. This one draws 200 boys per model:
+
+- baseline age uniform on 5-7 years for 29% of the cohort (the young group was
+  37 of 128 boys in Supplement Figure S1.2) and on 7-12 years otherwise;
+- baseline TFT velocity and fat fraction from log-normal distributions with the
+  group-specific Q1 and Q3 printed in the Figure 4 caption, drawn independently;
+- steroid use with probability 0.86 (Table 1).
+
+The covariate profiles are drawn in base R, so the cohort does not depend on the
+rxode2 build; only the random effects come from rxode2.
+
+```{r cohort}
+n_sub <- 200
+q_caption <- list(
+  TMW = list(young = c(1.5, 2.2), old = c(1.4, 2.3)),
+  STS = list(young = c(0.17, 0.32), old = c(0.10, 0.30)),
+  CFS = list(young = c(0.24, 0.45), old = c(0.19, 0.39)),
+  SOL = list(young = c(0.04, 0.09), old = c(0.05, 0.16)),
+  VL = list(young = c(0.03, 0.12), old = c(0.08, 0.36))
+)
+draw_ln <- function(n, q) {
+  mu <- mean(log(q))
+  sdl <- diff(log(q)) / (2 * qnorm(0.75))
+  exp(rnorm(n, mu, sdl))
+}
+young <- runif(n_sub) < 37 / 128
+base <- data.frame(
+  id = seq_len(n_sub),
+  AGE_BASE = ifelse(young, runif(n_sub, 5, 6.99), runif(n_sub, 7, 12)),
+  CONMED_STEROID = as.integer(runif(n_sub) < 0.86)
+)
+for (k in names(q_caption)) {
+  base[[k]] <- ifelse(
+    young,
+    draw_ln(n_sub, q_caption[[k]]$young),
+    draw_ln(n_sub, q_caption[[k]]$old)
+  )
+}
+age_grid <- seq(5, 18, by = 0.25)
+
+sims <- lapply(names(stems), function(m) {
+  tk <- sub("-.*", "", m)
+  fk <- sub(".*-", "", m)
+  cohort <- base
+  cohort[[tft_cov[[tk]]]] <- cohort[[tk]]
+  cohort[[ff_cov[[fk]]]] <- cohort[[fk]]
+  ev <- tidyr::crossing(cohort, time = age_grid) |>
+    dplyr::arrange(id, time) |>
+    as.data.frame()
+  s <- as.data.frame(rxode2::rxSolve(mods[[m]], ev))
+  dplyr::bind_rows(
+    data.frame(model = m, measure = paste(tk, "velocity"), time = s$time, value = s[[tft_out[[tk]]]]),
+    data.frame(model = m, measure = paste("FF", fk, sep = "-"), time = s$time, value = s[[ff_out[[fk]]]])
+  )
+}) |>
+  dplyr::bind_rows()
+
+bands <- sims |>
+  dplyr::group_by(model, measure, time) |>
+  dplyr::summarise(
+    lo = quantile(value, 0.1), med = median(value), hi = quantile(value, 0.9),
+    .groups = "drop"
+  )
+```
+
+```{r trajectories, fig.height = 8, fig.cap = "Median and 10th-90th percentile band of each endpoint for a virtual cohort of 200 ambulatory boys per model (residual error included). Compare with the visual predictive checks in Figure 2C-D and Supplement S4."}
+ggplot(bands, aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "steelblue", alpha = 0.3) +
+  geom_line(colour = "firebrick") +
+  facet_wrap(~ model + measure, scales = "free_y", ncol = 4) +
+  labs(x = "Age (years)", y = NULL) +
+  theme_bw()
+```
+
+Figure 2C-D shows the visual predictive check of the STS-VL model. Its median
+STS velocity is about 0.22 tasks per second at 7-9 years and has fallen close to
+zero by 13 years; its median FF-VL rises from about 0.1 at 7 years to about 0.6
+at 15 years. The virtual cohort reproduces those levels:
+
+```{r figure2_check}
+f2 <- bands |>
+  dplyr::filter(model == "STS-VL", time %in% c(8, 13, 15))
+sts8 <- f2$med[f2$measure == "STS velocity" & f2$time == 8]
+sts13 <- f2$med[f2$measure == "STS velocity" & f2$time == 13]
+vl15 <- f2$med[f2$measure == "FF-VL" & f2$time == 15]
+stopifnot(
+  sts8 > 0.15, sts8 < 0.30,
+  sts13 < 0.06,
+  vl15 > 0.45, vl15 < 0.75
+)
+f2 |>
+  dplyr::select(measure, time, med) |>
+  dplyr::rename(Measure = measure, `Age (years)` = time, `Simulated median` = med) |>
+  knitr::kable(digits = 3)
+```
+
+## PKNCA
+
+These are natural-history disease-progression models with no drug input, so
+there is no concentration-time profile for non-compartmental analysis. The
+validation above uses the closed-form solution, the paper's own covariate
+simulation (Figure 4), the DPT50 modes (Figure 3) and the visual predictive
+check (Figure 2) instead.
+
+## Assumptions and deviations
+
+- **Unprinted centring medians.** Only the TMW and SOL medians are printed
+  (Supplement S2). The STS (0.22 / 0.17), CFS (0.27 / 0.26) and VL (0.04 /
+  0.17) medians for young / old boys were recovered from Figure 4 as described
+  above and rounded to two decimals. The recovery is about 5% precise for most
+  of them; it is weakest for the old-group CFS value (one curve, exponent
+  0.091) and the young-group VL value (one panel). Other estimates from the
+  paper agree: the geometric mean of the Figure 4 caption's Q1 and Q3
+  reproduces the four printed medians to within 4% and gives 0.17 for STS
+  (old) and VL (old). For STS (young), CFS (young) and VL (young) it gives
+  0.23, 0.33 and 0.06, which disagree with Figure 4, so it was not used. The
+  medians shown in Supplement Figures S1.2-S1.3 for the 5-7-year bin (0.24 STS,
+  0.28 CFS, 0.053 VL) were not used either: that figure's TMW value (1.90 m/s)
+  does not match the 1.818 m/s of the Supplement S2 code.
+- **Residual error of FF-VL in the STS-VL model.** Table 2 prints b11 = 0.0092
+  (RSE 7.98%) for STS-VL, against 0.089-0.12 in the other five models. With
+  0.0092 the residual SD of FF-VL could not exceed 0.013. The obs-versus-IPRED
+  scatter of this model in Figure 2B spreads by an SD of 0.03-0.04 at FF-VL
+  0.2-0.8, read by the maintainers from the published image. The model uses
+  0.092, taking 0.0092 to be a misprint with the decimal point shifted.
+- **Figure 4E and Table 2.** Figure 4E and the Results text show a
+  baseline-FF-VL effect on DPT50,FF in older boys in the TMW-VL and CFS-VL
+  models, but Table 2 has no such parameter in those columns. The models follow
+  Table 2 (see the section on Figure 4).
+- **Boundary of the baseline-age groups.** Young means a baseline age below 7
+  years and old means 7 years or more (Figure 4 legend).
+- **Group-specific covariate columns.** Monolix carried each baseline value in
+  two columns (for example `BSTMWYOUNG` and `BSTMWOLD`), so that only one
+  group's effect applies to any boy. The models take one column per measure
+  and select the group's exponent and centring median from `AGE_BASE`, which
+  gives the same individual parameters.
+- **Values from Table 2; transforms from Supplement S2.** The `<PARAMETER>`
+  values in the Supplement S2 Monolix code are the initial values of a run, not
+  the final estimates, and are not used. The code supplies the parameter
+  distributions (all log-normal, including DPmax,FF), the fixed DPmax,TFT, the
+  absent random effect on g and the covariate-to-parameter mapping. It is
+  given only for TMW-SOL, and the other five models are assumed to use the
+  same distributions. That fits Table 2, which has the same set of omegas for
+  every model.
+- **TFT units.** STS and CFS velocities are in tasks per second, written `1/s`
+  in the model files; TMW velocity is in m/s.
+- **Censoring.** TFT values missing because a boy could no longer perform the
+  test were censored (M4) in the fit. The models predict the uncensored
+  velocity, which approaches zero as DPmax,TFT is 1.
+- **Virtual cohort.** The trajectory simulation draws baseline TFT and FF
+  values independently, although in real boys they are correlated, so the
+  bands are only a qualitative comparison with the published visual predictive
+  checks.
+- **Age range.** The paper limits the clinical interpretation of several
+  parameters to ages 5-15 years. The Chapman-Richards term in particular is an
+  empirical description of development and should not be extrapolated to
+  infancy.

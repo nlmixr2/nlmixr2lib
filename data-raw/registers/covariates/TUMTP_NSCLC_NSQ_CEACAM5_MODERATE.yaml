@@ -1,0 +1,20 @@
+names:
+- TUMTP_NSCLC_NSQ_CEACAM5_MODERATE
+type: binary
+scope: general
+units: (binary)
+description: 1 = non-squamous NSCLC with moderate CEACAM5 expression (CEACAM5 at immunohistochemical
+  intensity 2+/3+ in >= 1% and < 50% of tumour cells); 0 = non-squamous NSCLC with
+  high CEACAM5 expression (intensity 2+/3+ in >= 50% of cells).
+reference_category: 0 (high-CEACAM5 non-squamous NSCLC).
+source_aliases:
+- alias: TUMOR_TYPE
+  note: '`TUMOR_TYPE` -- Cerou 2026 Table S2 (''+betaTUMOR_TYPE (ref = NSQ-NSCLC-high)'';
+    footnote ''TUMOR_TYPE: NSQ-NSCLC-moderate/high'').'
+  from: bullet
+example_models: Cerou_2026_tusamitamab_poppk.R
+notes: Member of the auto-approved `TUMTP_<type>` family; a target-expression sub-indicator
+  within `TUMTP_NSCLC` for CEACAM5-directed therapy. Cerou 2026 does not report how
+  its other Phase I tumour types (colorectal, gastric, SCLC) were coded on this covariate.
+gloss: canonical for moderate-CEACAM5-expression non-squamous NSCLC tumor-type indicator
+section: Oncology

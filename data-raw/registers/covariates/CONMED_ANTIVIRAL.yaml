@@ -1,0 +1,29 @@
+names:
+- CONMED_ANTIVIRAL
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is receiving a systemic antiviral agent (e.g. valganciclovir,
+  ganciclovir, acyclovir, valacyclovir, letermovir) at the record, 0 = no antiviral.
+  Composite class indicator following the `CONMED_ANTIMRSA` / `CONMED_ANTIPLATELET`
+  pooled-class pattern rather than the `CONMED_<INN>` per-drug pattern. **The agents
+  pooled into the indicator are paper-specific and SHOULD be enumerated in `covariateData[[CONMED_ANTIVIRAL]]$notes`
+  per model, or the absence of that enumeration stated.**
+reference_category: 0 (no antiviral co-medication).
+source_aliases:
+- alias: ANTIVIRAL
+  note: '`ANTIVIRAL`, `Antiviral use`, `prophylactic antiviral agents` -- Saqr 2024
+    Methods ''Covariate analysis'', Table 1 and Table 3 (post-transplant CMV / herpesvirus
+    prophylaxis; the individual agents were not recorded).'
+  from: bullet
+example_models:
+- Saqr_2024_tacrolimus.R
+- Sanghavi_2017_tacrolimus.R
+notes: Use the per-INN canonicals (`CONMED_ACYCLOVIR`, `CONMED_LETERMOVIR`, `CONMED_NUC`
+  for nucleos(t)ide analogues, ...) when a source names the agents and estimates agent-specific
+  effects; use this class indicator only when the source pools antivirals into one
+  flag. In transplant cohorts the flag usually marks prophylaxis in the early post-transplant
+  months, so it is partly confounded with time since transplant.
+gloss: canonical for concomitant antiviral co-medication indicator; class composition
+  is paper-specific
+section: Concomitant / prior medication

@@ -1,0 +1,27 @@
+names:
+- PGA_PT
+type: continuous
+scope: general
+units: mm
+description: 'Patient''s own overall rating of arthritis disease activity on a 100-mm
+  visual analogue scale (0 = no disease activity, 100 = maximum). Distinct from `BLPHYVAS`
+  (the *physician*''s global assessment) and from `PAIN` (the patient''s *pain*-specific
+  rating). Time-fixed per subject in the known example; document time-varying use
+  in per-model `notes`. Units: 0-100 VAS.'
+source_aliases:
+- alias: PGA
+  note: '`PGA` -- used in `Williams_2016_rituximab_das28cfb.R` and `Williams_2016_rituximab_acr.R`
+    (Williams 2016 Supplemental Methods g_i covariate function; the paper writes "PGA"
+    for the patient''s global assessment).'
+  from: bullet
+example_models:
+- Williams_2016_rituximab_das28cfb.R
+- Williams_2016_rituximab_acr.R
+notes: 'Reference: used with additive shift `(PGA_PT - <ref>)` in log-scale coefficient
+  models or as a power term `(PGA_PT / <ref>)^exponent`. Reference value observed:
+  70 in Williams 2016 (median of both the DAS28cfb and ACR datasets). The `_PT` suffix
+  disambiguates the patient''s global assessment from the physician''s global assessment
+  (`BLPHYVAS`) — the paper-verbatim "PGA" abbreviation is ambiguous between the two
+  in cross-literature usage.'
+gloss: canonical for baseline patient's global assessment of arthritis (VAS)
+section: Concomitant / prior medication

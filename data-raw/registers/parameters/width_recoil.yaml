@@ -1,0 +1,15 @@
+names:
+- width_recoil
+type: paper-named-param
+role: Width (cm) of the annulus by which a fresh circular wound expands through skin
+  recoil; the recoil area is `area_recoil = 2 * width_recoil * sqrt(pi * rbase) +
+  pi * width_recoil^2`. Log form `lwidth_recoil`.
+source_aliases:
+- alias: DeltaR
+  note: '`DeltaR` -- Almquist 2020 notation (Table 2 ''Wound recoil region width'').'
+  from: bullet
+example_models: Almquist_2020_azd8601_wound_mouse.R
+notes: Ratified by the maintainers 2026-12-07 (PMC7376292). Paired with `krecoil`,
+  the rate at which this recoil develops.
+gloss: canonical annulus width of the wound recoil rim
+section: Paper-named mechanistic parameters

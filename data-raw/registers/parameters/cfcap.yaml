@@ -1,0 +1,15 @@
+names:
+- cfcap
+type: paper-named-param
+role: Proportional conversion factor between a venous-plasma model prediction and
+  the corresponding capillary (finger-prick) plasma prediction, estimated when a study
+  assays both matrices and fits them simultaneously. Unitless; the capillary observable
+  is `Ccap = Cc * cfcap`. Metabolite forms take the standard suffix (`cfcap_<metab>`).
+example_models:
+- Wattanakul_2024_primaquine.R
+- Wattanakul_2024_primaquine_motherinfant.R
+notes: Capillary sampling is standard in field malaria and paediatric pharmacokinetics,
+  so this is expected to recur. Do NOT reuse `cfcap` for a plasma:whole-blood or plasma:serum
+  conversion; those are different matrices and should get their own canonical.
+gloss: canonical capillary:venous conversion factor
+section: Paper-named mechanistic parameters

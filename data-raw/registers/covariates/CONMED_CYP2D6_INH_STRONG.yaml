@@ -1,0 +1,40 @@
+names:
+- CONMED_CYP2D6_INH_STRONG
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject / record with concomitant coadministration of a strong (potent)
+  CYP2D6 inhibitor (FDA classification of "strong": AUC increase >= 5-fold for a sensitive
+  CYP2D6 substrate; representative agents include paroxetine, fluoxetine, bupropion
+  and quinidine), 0 = no strong CYP2D6 inhibitor (no CYP2D6 inhibitor at all, or a
+  weak or moderate one only). Time-varying per record. Strength-stratified companion
+  of the pooled `CONMED_CYP2D6_INH`, following the `CONMED_CYP3A4_INH_STRONG` pattern.
+  1 = subject / dose-record with concomitant coadministration of a strong CYP2D6 inhibitor
+  (FDA/EMA classification of "strong": AUC increase >= 5-fold for a sensitive CYP2D6
+  substrate; representative agents include bupropion, fluoxetine, paroxetine, and
+  quinidine), 0 = no strong CYP2D6 inhibitor coadministration during the observation
+  window (whether no CYP2D6 inhibitor at all, or a weak/moderate inhibitor only).
+  Time-varying per record. Strength-stratified companion to the broader binary `CONMED_CYP2D6_INH`,
+  mirroring the `CONMED_CYP3A4_INH_STRONG` family; paired with `CONMED_CYP2D6_INH_WEAKMOD`
+  (or `CONMED_CYP2D6_INH_MOD` / `CONMED_CYP2D6_INH_WEAK`) when the source estimates
+  separate effects by inhibitor-strength tier. Reference = no inhibitor (both strength
+  indicators 0).'
+reference_category: 0 (no strong CYP2D6 inhibitor). When paired with `CONMED_CYP2D6_INH_MOD`,
+  both = 0 selects the pooled "no moderate or strong inhibitor" reference. 0 (no strong
+  CYP2D6 inhibitor coadministration; subject may still be on a weak or moderate CYP2D6
+  inhibitor).
+example_models:
+- Klima_2026_tamoxifen.R
+- Dahmane_2013_tamoxifen.R
+notes: Per-model `notes` must list which agents the source classified as strong. Registered
+  under the strength-stratified names the `CONMED_CYP2D6_INH` entry anticipated. Distinct
+  from the named-drug indicators `CONMED_FLUOXETINE` / `CONMED_QUINIDINE`, which a
+  paper uses when it estimates one specific agent rather than a strength class. Companion
+  canonical to `CONMED_CYP2D6_INH` (which pools any inhibitor strength into a single
+  0/1 indicator). Paired in `Klima_2026_tamoxifen.R` with `CONMED_CYP2D6_INH_WEAKMOD`,
+  which pools weak and moderate inhibitors because the source estimated a single coefficient
+  for them (only n=7 moderate patients). Per-model `notes` must document which specific
+  agents and FDA/EMA strength tier the source pooled into the `= 1` category.
+gloss: canonical for concomitant strong (potent) CYP2D6 inhibitor coadministration
+  indicator
+section: Concomitant / prior medication

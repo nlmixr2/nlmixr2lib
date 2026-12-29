@@ -1,0 +1,50 @@
+names:
+- basalifnb
+- basalifng
+- basalil1
+- basalil10
+- basalil12
+- basalil2
+- basalil6
+- basaltgfb
+- hat1
+- hat2
+- k_at1_at2
+- k_crp_blood_to_liver
+- k_crp_liver_to_blood
+- k_ctl_i_fer
+- k_ctl_i_spd
+- k_ctl_ifng
+- k_ctl_il10
+- k_ctl_il12
+- k_ctl_il12il2
+- k_ctl_il2
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  basalifnb: basal type I IFN production term.
+  basalifng: basal IFN-g production term.
+  basalil1: basal IL-1b production term.
+  basalil10: basal IL-10 production term.
+  basalil12: basal IL-12 production term.
+  basalil2: basal IL-2 production term.
+  basalil6: basal IL-6 production term.
+  basaltgfb: basal TGF-b production term.
+  hat1: homeostatic reference healthy AT1 cell number.
+  hat2: homeostatic reference healthy AT2 cell number.
+  k_at1_at2: basal differentiation rate of AT2 to AT1 cells.
+  k_crp_blood_to_liver: blood-to-liver transit rate of CRP.
+  k_crp_liver_to_blood: liver-to-blood transit rate of CRP.
+  k_ctl_i_fer: ferritin release scaling per CTL-killed infected cell.
+  k_ctl_i_spd: SP-D release scaling per CTL-killed infected cell.
+  k_ctl_ifng: maximal IFN-g induction of CTL activation.
+  k_ctl_il10: IC50 of IL-10 inhibition of CTL activation.
+  k_ctl_il12: EC50 of IL-12 induction of CTL activation.
+  k_ctl_il12il2: second IL-12 potentiation term for CTL activation.
+  k_ctl_il2: maximal IL-12 induction of CTL activation.
+example_models:
+- Dai_2021_covid19_qsp.R
+- Rao_2023_covid19_qsp.R
+gloss: canonical parameters shared by the Dai 2021 and Rao 2023 models, part 5 of
+  8
+section: Parameters shared within one model lineage

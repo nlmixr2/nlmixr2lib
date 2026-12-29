@@ -1,0 +1,18 @@
+names:
+- il6
+role: IL-6 indirect-response state (pg/mL) produced at a rate proportional to the
+  lag-delayed TNF-alpha signal, with first-order elimination.
+example_models:
+- Xiang_2018_baicalein.R
+- Hardiansyah_2019_CART_upn1_qsp.R
+- Hardiansyah_2019_CART_upn3_qsp.R
+- Swierczek_2023_dexamethasone.R
+notes: 'Distinct namespace from the `IL6` covariate (an upstream interleukin-6 covariate
+  column); the lowercase `il6` compartment is the modelled IL-6 PD state, not a covariate.
+  The state is not restricted to the founding TNF-alpha cascade: any model carrying
+  a named IL-6 turnover pool with endogenous production and first-order elimination
+  uses this name, including the CAR T-cell cytokine-release-syndrome models where
+  production is driven by the effector-cell / target-cell product rather than by an
+  upstream mediator.'
+gloss: canonical IL-6 indirect-response state
+section: Inflammatory-mediator PD states

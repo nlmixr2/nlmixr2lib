@@ -1,0 +1,32 @@
+names:
+- TUMTP_BLADDER
+type: binary
+scope: general
+units: (binary)
+description: 1 = bladder cancer (urothelial carcinoma of the bladder), 0 = other tumor
+  types.
+reference_category: 0 = all other tumor types (in Abegesah 2025 the pooled reference
+  stratum is non-small-cell lung cancer).
+source_aliases:
+- alias: tumtyp
+  note: '`tumtyp` (integer-coded tumor-type column; level 2 in Abegesah 2025) -- decompose
+    into `TUMTP_BLADDER = as.integer(tumtyp == 2)`.'
+  from: bullet
+example_models:
+- Abegesah_2025_durvalumab.R
+- vanderWalt_2025_avelumab.R
+- Masters_2026_sasanlimab.R
+- Morrissey_2019_atezolizumab_os.R
+notes: Follows the `TUMTP_NSCLC` / `TUMTP_SCLC` / `TUMTP_GASTRIC` decomposition pattern.
+  General scope because urothelial carcinoma is a high-frequency contrast in checkpoint-inhibitor
+  popPK analyses -- it was the first approved indication for both durvalumab and atezolizumab
+  and recurs in pooled anti-PD-(L)1 cohorts (the sibling `Hwang_2022_tremelimumab.R`
+  cohort is 17.1% urothelial bladder cancer). In Abegesah 2025 the tumor-type identity
+  behind the Table 4 row named only "Tumor type 2 on CL" is recovered from the Fig.
+  1 tornado plot, which labels the +7% clearance bar "TUM TYP Bladder"; record that
+  provenance in `covariateData[[TUMTP_BLADDER]]$notes` when a paper indexes tumor
+  type numerically. Use this column for bladder / urothelial primaries specifically;
+  upper-tract urothelial or mixed genitourinary pools that a paper does not resolve
+  separately belong in `TUMTP_OTHER`.
+gloss: canonical for bladder (urothelial) carcinoma tumor-type indicator
+section: Oncology

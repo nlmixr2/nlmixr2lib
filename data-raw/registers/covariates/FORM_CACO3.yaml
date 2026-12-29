@@ -1,0 +1,27 @@
+names:
+- FORM_CACO3
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject received calcium as a calcium carbonate (CaCO3) tablet; 0
+  = subject received calcium as calcium-containing thermal mineral water (Geumjin
+  thermal spring water, the Ahn 2014 reference comparator). Per-subject (treatment-arm)
+  categorical indicator in the Ahn 2014 parallel-arm calcium-absorption design.
+reference_category: 0 (Geumjin thermal spring water; the typical-value bioavailability
+  reference in Ahn 2014, F = 1 fixed for the reference arm).
+example_models: Ahn_2014_parathyroidHormone.R
+notes: Specific scope because the contrast pairs a specific calcium product (calcium
+  carbonate tablet) against a specific natural mineral-water source (Geumjin thermal
+  spring water) rather than a generic tablet-vs-solution contrast (`FORM_TABLET`)
+  -- the 0-level here is calcium-containing spring water naturally rich in dissolved
+  calcium, not a manufactured aqueous solution of the modelled drug. Future calcium-bioavailability
+  studies that compare CaCO3 against a different calcium source (citrate, gluconate,
+  dietary-calcium baseline) should reuse this canonical with the reference clearly
+  documented in per-model notes, or register a sibling canonical if the comparator
+  is meaningfully different. Sits in the `FORM_*` family alongside `FORM_FDC` (Wilkins
+  2008 rifampicin co-formulation), `FORM_SYRUP` (Nanga 2019 tacrolimus paediatric
+  syrup), and `FORM_TABLET` (Kyhl 2016 nalmefene / Tikiso 2021 abacavir tablet vs
+  solution).
+gloss: canonical for calcium-carbonate-tablet vs calcium-containing mineral-water
+  formulation indicator
+section: Formulation / assay / study

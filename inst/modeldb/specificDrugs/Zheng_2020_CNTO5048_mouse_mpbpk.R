@@ -99,8 +99,8 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
     # ---- Physiological constants (Table 2, footnote a: from Cao 2013, Chen 2018, Shah 2012) ----
     lvc <- fixed(log(0.85)); label("Serum volume Vs (mL)") # Table 2: Vs = 0.85 mL (fixed)
     lvisf <- fixed(log(4.35)); label("Total interstitial fluid volume ISF (mL)") # Table 2: ISF = 4.35 mL (fixed)
-    lvlymph <- fixed(log(1.60)); label("Lymph volume Vlymph (mL)") # Table 2: Vlymph = 1.60 mL (fixed)
-    llymphflow <- fixed(log(0.12)); label("Total lymph flow rate L (mL/h)") # Table 2: L = 0.12 mL/hr (fixed)
+    lv_lymph <- fixed(log(1.60)); label("Lymph volume Vlymph (mL)") # Table 2: Vlymph = 1.60 mL (fixed)
+    lq_lymph <- fixed(log(0.12)); label("Total lymph flow rate L (mL/h)") # Table 2: L = 0.12 mL/hr (fixed)
     sigma_l <- fixed(0.20); label("Lymphatic capillary reflection coefficient sigma_L (unitless)") # Table 2: sigma_L = 0.20 (fixed)
     kp <- fixed(0.8); label("Available fraction of ISF for IgG distribution Kp (unitless)") # Methods Step I text: Kp = .8
 
@@ -117,10 +117,10 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
     sigma_colon_ibd <- 0.391; label("Reflection coefficient for colon, IBD mice (unitless)") # Table 2: sigma_colon,IBD = 0.391 (RSE 16.9%)
     lcl_colon_healthy <- log(0.000106); label("Clearance of mAb from colon ISF, non-IBD mice (mL/h)") # Table 2: CL_colon,nonIBD = 0.000106 mL/hr (RSE 59.6%)
     lcl_colon_ibd <- log(0.00217); label("Clearance of mAb from colon ISF, IBD mice (mL/h)") # Table 2: CL_colon,IBD = 0.00217 mL/hr (RSE 20.1%)
-    lvcolon_healthy <- fixed(log(0.026)); label("Colon ISF volume, non-IBD mice (mL)") # Table 2 / eq. 6: V_colon,nonIBD = 0.026 mL (fixed)
-    lvcolon_ibd <- fixed(log(0.039)); label("Colon ISF volume, IBD mice (mL)") # Table 2 / eq. 6: V_colon,IBD = 0.039 mL (fixed)
-    llymphflow_colon_healthy <- fixed(log(0.00137)); label("Colon lymph flow rate, non-IBD mice (mL/h)") # Table 2 / eq. 7: L_colon,nonIBD = 0.00137 mL/hr (fixed)
-    llymphflow_colon_ibd <- fixed(log(0.00205)); label("Colon lymph flow rate, IBD mice (mL/h)") # Table 2 / eq. 7: L_colon,IBD = 0.00205 mL/hr (fixed)
+    lv_colon_interstitial_healthy <- fixed(log(0.026)); label("Colon ISF volume, non-IBD mice (mL)") # Table 2 / eq. 6: V_colon,nonIBD = 0.026 mL (fixed)
+    lv_colon_interstitial_ibd <- fixed(log(0.039)); label("Colon ISF volume, IBD mice (mL)") # Table 2 / eq. 6: V_colon,IBD = 0.039 mL (fixed)
+    lq_lymph_colon_healthy <- fixed(log(0.00137)); label("Colon lymph flow rate, non-IBD mice (mL/h)") # Table 2 / eq. 7: L_colon,nonIBD = 0.00137 mL/hr (fixed)
+    lq_lymph_colon_ibd <- fixed(log(0.00205)); label("Colon lymph flow rate, IBD mice (mL/h)") # Table 2 / eq. 7: L_colon,IBD = 0.00205 mL/hr (fixed)
     ratio_isf <- fixed(0.175); label("Colon ISF volume per total colon tissue weight (mL/g)") # Methods Step II: ISF-to-tissue ratio in mouse large intestine = 17.5% (Shah 2012)
     ratio_serum <- fixed(0.0159); label("Residual serum volume per total colon tissue weight (mL/g)") # Methods Step II: residual serum-to-tissue ratio = 1.59% (Shah 2012)
 
@@ -148,13 +148,13 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
     vmax <- DIS_TCT_COLITIS * exp(lvmax_ibd) + (1 - DIS_TCT_COLITIS) * exp(lvmax_healthy)
     sigma_colon <- DIS_TCT_COLITIS * sigma_colon_ibd + (1 - DIS_TCT_COLITIS) * sigma_colon_healthy
     cl_colon <- DIS_TCT_COLITIS * exp(lcl_colon_ibd) + (1 - DIS_TCT_COLITIS) * exp(lcl_colon_healthy)
-    vcolon <- DIS_TCT_COLITIS * exp(lvcolon_ibd) + (1 - DIS_TCT_COLITIS) * exp(lvcolon_healthy)
-    lymphflow_colon <- DIS_TCT_COLITIS * exp(llymphflow_colon_ibd) + (1 - DIS_TCT_COLITIS) * exp(llymphflow_colon_healthy)
+    vcolon <- DIS_TCT_COLITIS * exp(lv_colon_interstitial_ibd) + (1 - DIS_TCT_COLITIS) * exp(lv_colon_interstitial_healthy)
+    lymphflow_colon <- DIS_TCT_COLITIS * exp(lq_lymph_colon_ibd) + (1 - DIS_TCT_COLITIS) * exp(lq_lymph_colon_healthy)
 
     vc <- exp(lvc)
     visf <- exp(lvisf)
-    vlymph <- exp(lvlymph)
-    lymphflow <- exp(llymphflow)
+    v_lymph <- exp(lv_lymph)
+    q_lymph <- exp(lq_lymph)
     km <- exp(lkm)
     ka <- exp(lka)
 
@@ -162,8 +162,8 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
     # out of the leaky tissue, Vleaky = 0.35*ISF*Kp - Vcolon, Lleaky = 2/3*L - Lcolon.
     vtight <- 0.65 * visf * kp
     vleaky <- 0.35 * visf * kp - vcolon
-    lymphflow_tight <- lymphflow / 3
-    lymphflow_leaky <- 2 * lymphflow / 3 - lymphflow_colon
+    lymphflow_tight <- q_lymph / 3
+    lymphflow_leaky <- 2 * q_lymph / 3 - lymphflow_colon
     vcolon_seg <- 0.5 * vcolon
 
     # TNF turnover (eq. 17 and 28); no measurable TNF in non-IBD mice
@@ -186,7 +186,7 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
     cs <- plasma / vc
     ctight <- tight / vtight
     cleaky <- leaky / vleaky
-    clymph <- lymph / vlymph
+    clymph <- lymph / v_lymph
     ccolon1 <- colon1 / vcolon_seg
     ccolon2 <- colon2 / vcolon_seg
 
@@ -210,7 +210,7 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
     # Eq. 15: intraperitoneal absorption site
     d/dt(depot) <- -ka * depot
     # Eq. 11: serum (Michaelis-Menten elimination of free drug with total drug in the denominator, as printed)
-    d/dt(plasma) <- clymph * lymphflow -
+    d/dt(plasma) <- clymph * q_lymph -
       cfree_s * lymphflow_tight * (1 - sigma_tight) -
       cfree_s * lymphflow_leaky * (1 - sigma_leaky) -
       cfree_s * vmax / (km + cs) -
@@ -221,7 +221,7 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
     # Eq. 14: lymph
     d/dt(lymph) <- ctight * lymphflow_tight * (1 - sigma_l) +
       cleaky * lymphflow_leaky * (1 - sigma_l) -
-      clymph * lymphflow +
+      clymph * q_lymph +
       ka * depot
     # Eq. 24-25: two sequential colon ISF segments
     d/dt(colon1) <- cfree_s * lymphflow_colon * (1 - sigma_colon) -

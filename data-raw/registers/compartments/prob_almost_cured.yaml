@@ -1,0 +1,31 @@
+names:
+- prob_almost_cured
+role: 'Probability (0..1) that a port-wine-stain lesion is "almost cured" -- expert-panel
+  category I, i.e. at least 90 percent fading of the treated area -- in a static landmark
+  exposure-response logistic model. Scored by a three-member blinded expert panel
+  (one dermatologist, two plastic surgeons) from photographs of the target lesion
+  taken before and 8 weeks after hemoporfin photodynamic therapy, graded by colour
+  blanching from baseline into four categories: I (improvement >= 90 percent), II
+  (>= 60 and < 90 percent), III (>= 20 and < 60 percent), IV (< 20 percent).'
+example_models: Chen_2025_hemoporfin_almost_cured.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, validated
+  by `conv$probOutputRegex` rather than by enumeration; this entry is documentation
+  of what the endpoint means, not a gate. Chen 2025 fitted each endpoint as a SEPARATE
+  univariate frequentist logistic regression in R 3.4.2 (Methods 2.9, Equation 3),
+  independently of the NONMEM population PK run, with the single regressor `AUC_HEMO`
+  (registered in `covariate-columns.md`) -- hemoporfin AUC(0-30min) over the photodynamic-therapy
+  treatment window, supplied as a per-subject covariate column derived from the population
+  PK model''s empirical Bayes estimates. The model carries no PK layer and no ODE
+  state, so the probability is algebraic and is evaluated once per subject. Founding
+  models expose a small placeholder additive residual so the nlmixr2 observation machinery
+  accepts the model; the source likelihood is Bernoulli and estimates no residual
+  error. The strictest of the three expert-panel endpoints and therefore the rarest
+  event, which is why its intercept is far out at -29.7 with a 95 percent CI spanning
+  -81.4 to -7.13: only a handful of the 24 pediatric patients reached category I,
+  so the fit is near-separation and the coefficients are not usefully identified.
+  Do not read the large positive slope as a strong exposure effect. Nested inside
+  [[prob_significant_improvement]] and [[prob_any_improvement]]; the three are cumulative
+  thresholds on one ordinal scale, not competing risks, so a downstream user must
+  not treat them as mutually exclusive.'
+gloss: canonical near-complete-lesion-clearance probability output
+section: Paper-specific PD-endpoint output states

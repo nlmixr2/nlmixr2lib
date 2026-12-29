@@ -1,0 +1,23 @@
+names:
+- CONMED_AZITHROMYCIN
+type: binary
+scope: general
+units: (binary)
+description: 1 = azithromycin coadministered with the victim-drug dose record, 0 =
+  no concomitant azithromycin. Azithromycin is a macrolide antibiotic and a P-glycoprotein
+  inhibitor with little CYP3A inhibition, so its DDI effects are usually attributed
+  to intestinal P-gp.
+reference_category: 0 (no concomitant azithromycin).
+source_aliases:
+- alias: AZIFL
+  note: '`AZIFL` -- used in `Dave_2019_venetoclax.R` (Dave 2019 PK control stream
+    `IF(AZIFL.EQ.1) TVFA = THETA(11) ; Azithromycin`).'
+  from: bullet
+example_models:
+- Dave_2019_venetoclax.R
+- Hao_2013_azithromycin_mouse.R
+notes: Auto-approved member of the `CONMED_<INN>` family. Record per-model whether
+  the effect is placed on bioavailability or on clearance, and whether it is time-varying
+  (on the dose record only) or per-subject.
+gloss: canonical for concomitant azithromycin coadministration indicator
+section: Concomitant / prior medication

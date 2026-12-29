@@ -122,10 +122,10 @@ Every value in `ini()` comes from Mascarenhas 2015 Table 2 unless noted.
 |---|---|---|
 | `lcl`, `lvc` | Table 2, PA Estimate | 9.66 L/h, 24.5 L |
 | `lrbase` | Table 2, PA C0 | 24.9 umol/L |
-| `lmtt`, `lka`, `lnn` | Table 2, PA | 0.817 h, 0.266 1/h, 6.96 |
+| `lmtt`, `lka`, `lntr` | Table 2, PA | 0.817 h, 0.266 1/h, 6.96 |
 | `lcl_hepta`, `lvc_hepta` | Table 2, HA Estimate | 16.3 L/h, 14.3 L |
 | `lrbase_hepta` | Table 2, HA C0 | 27.4 umol/L |
-| `lmtt_hepta`, `lka_hepta`, `lnn_hepta` | Table 2, HA | 3.52 h, 0.307 1/h, 7.08 |
+| `lmtt_hepta`, `lka_hepta`, `lntr_hepta` | Table 2, HA | 3.52 h, 0.307 1/h, 7.08 |
 | `e_wt_cl`, `e_wt_vc` | Results, allometric model, 70 kg reference | 0.75, 1.0 (fixed) |
 | `e_cf_fdepot`, `e_cf_enz_fdepot` | Table 2, PA F_CF / F_CF,ENZ | 1.07, 0.877 |
 | `e_cf_fdepot_hepta`, `e_cf_enz_fdepot_hepta` | Table 2, HA F_CF / F_CF,ENZ | 0.0292, 0.606 |

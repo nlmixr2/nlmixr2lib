@@ -1,0 +1,23 @@
+names:
+- CYP2D6_STAR2_RS5758550A_HOM
+type: binary
+scope: general
+units: (binary)
+description: 'Binary germline diplotype indicator. 1 = subject carries two CYP2D6*2-rs5758550A
+  haplotype alleles; 0 = otherwise (the paired indicator `CYP2D6_STAR2_RS5758550A_HET`
+  flags the heterozygous group). Time-fixed per subject. CYP2D6*2-rs5758550A haplotype:
+  CYP2D6*2 (rs16947) on the haplotype carrying the rs5758550 A allele; rare in Europeans
+  (1.2 %), 3 % in East Asians. Copies of the allele = `CYP2D6_STAR2_RS5758550A_HET
+  + 2 * CYP2D6_STAR2_RS5758550A_HOM`.'
+reference_category: 0 (no copy of CYP2D6*2-rs5758550A haplotype, when paired with
+  `CYP2D6_STAR2_RS5758550A_HET = 0`).
+example_models: Storset_2024_risperidone.R
+notes: 'Member of the `CYP2D6_STAR<allele>_HET` / `_HOM` family (precedent `CYP2D6_STAR10_HET`
+  / `_HOM`, `CYP3A5_STAR1_HET` / `_HOM`). A model that sums per-allele contributions
+  reconstructs copy counts as `HET + 2 * HOM` inside `model()` rather than taking
+  an integer count column. One pair per allele category: a subject with two different
+  non-reference alleles (e.g. *2-G/*41) has the `_HET` indicator of each set. Deficient
+  alleles (*3, *4, *5, *6) carry no column in a model where they contribute zero.
+  Gene duplications (xN) cannot be expressed by the pair.'
+gloss: canonical for CYP2D6*2-rs5758550A haplotype homozygote indicator
+section: Concomitant / prior medication

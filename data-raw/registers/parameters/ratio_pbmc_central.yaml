@@ -1,0 +1,11 @@
+names:
+- ratio_pbmc_central
+type: bare-pk
+role: Bare counterpart of `lratio_pbmc_central`. Unitless ratio of the PBMC to the
+  central-compartment drug concentration, computed in `model` and applied as `Cpbmc
+  <- ratio_pbmc_central * Cc`.
+example_models: Agergaard_2025_tacrolimus.R
+notes: See `lratio_pbmc_central` above for the `lratio_<numerator>_<denominator>`
+  family shape and the distinction from `f<matrix>`, `cmpr` and `kp_<tissue>`.
+gloss: canonical bare PBMC:central (whole-blood) concentration ratio
+section: Bare structural PK parameters

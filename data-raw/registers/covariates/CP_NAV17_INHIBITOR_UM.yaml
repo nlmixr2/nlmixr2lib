@@ -1,0 +1,35 @@
+names:
+- CP_NAV17_INHIBITOR_UM
+type: continuous
+scope: specific
+units: umol/L
+description: Total (bound + unbound) plasma concentration of the NaV1.7 inhibitor
+  at each record, supplied as a time-varying covariate that drives the effect compartment.
+  Used in the Ballard 2020 cross-compound NaV1.7 exposure-response models, which treat
+  the compounds as an anonymous chemical series (Compounds 1-27) and so name the covariate
+  for the shared molecular target rather than a single INN.
+source_aliases:
+- alias: Cp
+  note: '`Cp` (Ballard 2020 Eqs. 5-6; the total plasma concentration of the test compound).'
+  from: bullet
+example_models:
+- Ballard_2020_nav17_olfaction_rhesus.R
+- Ballard_2020_nav17_pooled_rhesus.R
+notes: 'Reference: continuous; the reference is read from the model equations. Reference
+  values observed: the fMRI olfaction and satellite PK studies spanned roughly 0.1
+  to 30 umol/L total plasma concentration (Ballard 2020 Figures 3-5). Total, not unbound:
+  the Table II EC50 estimates are on the total plasma scale. Set to 0 before the first
+  dose. The paper generated this input by simulating a two-compartment PK model (Eq.
+  8) fitted to satellite rhesus PK data, whose per-compound CL, CL2, V and V2 are
+  not reported; supply a measured or separately simulated trajectory. Use linear covariate
+  interpolation (rxSolve(covsInterpolation = ''linear'')) when the trajectory is on
+  a coarse grid. Member of the `CP_<drug>_<units>` family (siblings `CP_CPD1_UM`,
+  `CP_GDC_UM`, `CP_RIF_UM`). Named for the NaV1.7 target plus a spelled-out `INHIBITOR`
+  qualifier because the modeled compounds are an unnamed discovery series with no
+  INNs -- the same device as `CP_CPD1_UM` retaining a development identifier for an
+  anonymous compound. The qualifier is spelled out rather than abbreviated to `INH`,
+  which already means isoniazid elsewhere in this register (e.g. `AUC_INH`); Distinct
+  from a single-compound `CP_<INN>_UM`: this name is deliberately target-scoped so
+  the whole NaV1.7 series shares one column.'
+gloss: canonical for total plasma concentration of the NaV1.7 inhibitor
+section: Drug exposure metrics

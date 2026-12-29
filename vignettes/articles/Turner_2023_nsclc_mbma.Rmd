@@ -1,0 +1,666 @@
+---
+title: "PD-1 inhibitor and chemotherapy ORR and OS MBMA in NSCLC (Turner 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PD-1 inhibitor and chemotherapy ORR and OS MBMA in NSCLC (Turner 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+```{r model-load, include = FALSE}
+ui_orr <- rxode2::rxode(readModelDb("Turner_2023_nsclc_orr_mbma"))
+ui_os  <- rxode2::rxode(readModelDb("Turner_2023_nsclc_os_mbma"))
+```
+
+# Model and source
+
+* Citation: `r ui_orr$reference`
+* Stage 1 (ORR) description: `r ui_orr$description`
+* Stage 2 (OS) description: `r ui_os$description`
+* Article: [CPT Pharmacometrics Syst Pharmacol. 2023;12(11):1751-1763](https://doi.org/10.1002/psp4.12917) (open-access PMC record: [PMC10681483](https://pmc.ncbi.nlm.nih.gov/articles/PMC10681483/))
+
+Turner et al. (2023) developed a sequential two-stage model-based meta-analysis
+(MBMA) framework to support early-phase immuno-oncology (IO) go/no-go decision
+making in metastatic non-small cell lung cancer (mNSCLC) by benchmarking
+single-arm phase I/II overall response rate (ORR) outcomes against covariate-matched
+standard-of-care (SOC) programmed cell death protein-1 (PD-1) inhibitor and
+chemotherapy historical controls and translating ORR differences into projected
+overall survival (OS) hazard ratios (HRs).
+
+Because the authors estimated the two stages sequentially on distinct study sets
+(15 studies for ORR; 13 studies for OS) with independent between-trial random
+effects and no shared parameters, the framework is packaged as two companion
+models that mirror the publication:
+
+1. **`Turner_2023_nsclc_orr_mbma` (Stage 1 -- ORR)**: landmark mixed-effects
+   logistic regression predicting study-arm ORR (`prob_orr` in `[0, 1]`) from
+   treatment modality (`TRT_ANTIPD1`, `CONMED_CHEMO`), line of therapy (`LINE_1L`),
+   percent squamous histology (`TUMTP_SQUAM_PCT`), and continuous PD-L1 tumor
+   proportion score (`PDL1_TUM`), plus a between-trial random effect
+   (`eta_study_logite0`, SD 0.164).
+2. **`Turner_2023_nsclc_os_mbma` (Stage 2 -- OS, Model 120f)**: mixed-effects
+   semiparametric proportional-hazards survival model predicting the study-arm
+   OS curve `surv = surv0^exp(lhr)` across 28 knots spanning 1 to 36 months.
+   The nonparametric reference curve `surv0(t)` is parameterized as a monotone
+   random walk on the logit scale (`logit S0(t_i) = 2.753 - sum_{j<=i} Delta_j`),
+   and `lhr` depends on study-arm ORR (`RESP_ORR_PCT`, supplied either from Stage 1
+   predictions or from an observed phase I/II arm), treatment modality, line of
+   therapy, percent squamous histology, and a between-trial random effect
+   (`eta_study`, SD 0.123).
+
+Both models operate at the **study-arm/subgroup level**: the random effects
+represent between-trial variability, not between-subject variability, and neither
+model simulates individual-patient concentrations or event times.
+
+# Population
+
+Summary-level trial arm and subgroup data were extracted from the Certara
+Clinical Outcomes Database covering published mNSCLC trials (2012 to December
+2019) of pembrolizumab and nivolumab (with or without chemotherapy) and
+chemotherapy control arms. Preliminary analyses showed similar parameter values
+for pembrolizumab and nivolumab, so both PD-1 inhibitors were pooled as a single
+class.
+
+```{r population-table, echo = FALSE}
+pop_orr <- ui_orr$population
+pop_os  <- ui_os$population
+
+pop_tbl <- tibble::tribble(
+  ~Attribute, ~`Stage 1: ORR model`, ~`Stage 2: OS model (120f)`,
+  "Species", pop_orr$species, pop_os$species,
+  "Studies (n)", as.character(pop_orr$n_studies), as.character(pop_os$n_studies),
+  "Patients (n, sum of Table S1)", format(pop_orr$n_subjects, big.mark = ","), format(pop_os$n_subjects, big.mark = ","),
+  "Trials included", "7 KEYNOTE, Aguilar 2019, 7 CheckMate", "7 KEYNOTE, 6 CheckMate (no OS for CheckMate 227 or Aguilar 2019)",
+  "Disease state", "Metastatic NSCLC (1L and >=2L)", "Metastatic NSCLC (1L and >=2L)",
+  "Sex (derived from Table S2 median)", "58% male / 42% female (strata range 0-100%)", "58% male / 42% female (strata range 0-100%)",
+  "Squamous histology (Table S2)", "Median 23% (strata range 0-100%)", "Median 23% (strata range 0-100%)",
+  "ECOG PS 0 (Table S2)", "Median 35% (strata range 0-100%)", "Median 35% (strata range 0-100%)",
+  "Smokers (Table S2)", "Median 86% (strata range 0-100%)", "Median 86% (strata range 0-100%)"
+)
+knitr::kable(pop_tbl, caption = "Analysis populations for the ORR and OS MBMAs (Turner 2023 Tables S1 and S2).")
+```
+
+Programmatic access to the full population metadata is available via
+`rxode2::rxode(readModelDb("Turner_2023_nsclc_orr_mbma"))$population` and
+`rxode2::rxode(readModelDb("Turner_2023_nsclc_os_mbma"))$population`.
+
+# Source trace
+
+Every structural equation and parameter value is traced inline in
+`inst/modeldb/therapeuticArea/oncology/Turner_2023_nsclc_orr_mbma.R` and
+`inst/modeldb/therapeuticArea/oncology/Turner_2023_nsclc_os_mbma.R`, and
+collected below for audit.
+
+```{r source-trace, echo = FALSE}
+trace_tbl <- tibble::tribble(
+  ~Model, ~`Equation / parameter`, ~Value, ~`Source location`,
+  "ORR", "logit(ORR) = Intercept + Covariates + eta", "Equation 1", "Methods 'Overall response rate model'; Table 1 ORR block",
+  "ORR", "logite0 (chemotherapy 1L intercept)", "-1.048 (SE 0.091)", "Table 1 ORR row 'Chemotherapy intercept'",
+  "ORR", "e_line2_logite0 (>=2L vs 1L)", "-0.597 (SE 0.112)", "Table 1 ORR row '>=2L' (OR 0.55)",
+  "ORR", "e_squam_logite0 (% squamous / 100)", "+0.154 (SE 0.146)", "Table 1 ORR row '% Squamous histology' (OR 1.02 per 10%)",
+  "ORR", "e_pdl1_logite0 (PD-L1 TPS / 100 on PD-1)", "+1.813 (SE 0.140)", "Table 1 ORR row 'PD-L1 expression w/PD-1 inhibitor treatment' (OR 1.20 per 10%)",
+  "ORR", "e_combo_logite0 (PD-1 combination)", "+1.036 (SE 0.111)", "Table 1 ORR row 'PD-1 inhibitor combination therapy'",
+  "ORR", "e_antipd1_logite0 (PD-1 inhibitor)", "-0.596 (SE 0.102)", "Table 1 ORR row 'PD-1 inhibitor'",
+  "ORR", "eta_study_logite0 (between-trial variance)", "0.026896 (SD 0.164)", "Table 1 ORR row 'Random effect': N(0, 0.164^2)",
+  "ORR", "addSd_prob_orr (placeholder residual)", "fixed(0.001)", "Not published; nominal placeholder (source uses weighted binomial likelihood)",
+  "OS", "S(t) = S0(t)^exp(logHR)", "Proportional hazards", "Methods 'Overall survival model'; Table 1 OS block",
+  "OS", "lgtsurv_01 (logit S0 at 1 month)", "2.753 (SE 0.171)", "Table 1 OS block and Table S5 'logit (Pr at 1-mo)'",
+  "OS", "dlgtsurv_02 .. dlgtsurv_36 (27 decrements)", "0.831 .. 0.009", "Supporting Information Table S5 (Model 120f, months 1-24, 27, 30, 33, 36)",
+  "OS", "e_orr_chemo_lhr (ORR % x chemo alone)", "-0.0231 (SE 0.0068)", "Table 1 OS block and Table S5 'ORR x chemo alone' (CV 30%)",
+  "OS", "e_orr_io_lhr (ORR % x any IO)", "-0.0123 (SE 0.0026)", "Table 1 OS block and Table S5 'ORR x any IO' (CV 21%)",
+  "OS", "e_io_alone_lhr (IO alone shift)", "-0.410 (SE 0.084)", "Table 1 OS block and Table S5 'IO alone' (CV 20%)",
+  "OS", "e_io_chemo_lhr (IO + chemo shift)", "-0.33128 (SE 0.20172)", "Table S5 'IO chemo' (CV 61%); Table 1 rounds to -0.331 (SE 0.202)",
+  "OS", "e_line2_lhr (>=2L vs 1L)", "+0.223 (SE 0.101)", "Table 1 '>=2L' and Table S5 'line factor' (CV 45%)",
+  "OS", "e_squam_lhr (% squamous)", "+0.00426 (SE 0.00097)", "Table 1 '% Squamous histology' and Table S5 'squamous factor' (CV 23%)",
+  "OS", "eta_study (between-trial variance)", "0.015129 (SD 0.123)", "Table 1 OS 'Random effect' and Table S5 'trial sd' = 0.123 (SE 0.032, CV 26%)"
+)
+knitr::kable(trace_tbl, caption = "Source trace for both packaged models (Turner 2023 Table 1 and Table S5).")
+```
+
+# Closed-form verification of odds ratios, hazard ratios, and reference curve
+
+Before simulating trial scenarios, we verify three deterministic identities
+directly from the packaged models: (i) all odds ratios quoted in the ORR Results
+text, (ii) the 28-knot nonparametric reference survival curve `surv0(t)` against
+an independent transcription of Table S5, and (iii) both between-trial random
+effect standard deviations.
+
+```{r verify-closed-form}
+ini_orr <- as.data.frame(ui_orr$iniDf)
+ini_os  <- as.data.frame(ui_os$iniDf)
+est_orr <- function(nm) ini_orr$est[match(nm, ini_orr$name)]
+est_os  <- function(nm) ini_os$est[match(nm, ini_os$name)]
+
+# 1. Published ORR odds ratios (Results 'Overall response rate model')
+or_tab <- tibble::tibble(
+  Effect = c(
+    ">=2L vs 1L",
+    "Squamous histology (+10%)",
+    "PD-L1 TPS (+10% on PD-1 arm)",
+    "PD-1 monotherapy vs chemo alone (at 0% PD-L1)",
+    "PD-1 combination vs chemo alone (at 0% PD-L1)",
+    "Between-trial random effect (-1 SD)",
+    "Between-trial random effect (+1 SD)"
+  ),
+  Model_OR = round(c(
+    exp(est_orr("e_line2_logite0")),
+    exp(est_orr("e_squam_logite0") * 0.10),
+    exp(est_orr("e_pdl1_logite0") * 0.10),
+    exp(est_orr("e_antipd1_logite0")),
+    exp(est_orr("e_combo_logite0") + est_orr("e_antipd1_logite0")),
+    exp(-sqrt(ui_orr$omega[["eta_study_logite0", "eta_study_logite0"]])),
+    exp( sqrt(ui_orr$omega[["eta_study_logite0", "eta_study_logite0"]]))
+  ), 2),
+  Published_OR = c(0.55, 1.02, 1.20, 0.55, 1.55, 0.85, 1.18)
+)
+stopifnot(all(abs(or_tab$Model_OR - or_tab$Published_OR) < 1e-6))
+
+or_tab |>
+  dplyr::rename(
+    "Model OR" = Model_OR,
+    "Published OR (Results text)" = Published_OR
+  ) |>
+  knitr::kable(caption = "Model-implied ORR odds ratios versus Turner 2023 Results text.")
+
+# 2. Independent verification of the 28-knot reference survival curve (Table S5)
+knots <- c(1:24, 27, 30, 33, 36)
+decr_s5 <- c(
+  0.831, 0.497, 0.330, 0.296, 0.254, 0.209, 0.179, 0.207, 0.161, 0.144, 0.122,
+  0.110, 0.111, 0.100, 0.124, 0.078, 0.065, 0.068, 0.065, 0.076, 0.067, 0.054,
+  0.090, 0.315, 0.210, 0.168, 0.009
+)
+stopifnot(length(decr_s5) == length(knots) - 1L)
+expected_lgt <- 2.753 - cumsum(c(0, decr_s5))
+expected_s0  <- plogis(expected_lgt)
+
+ref_ev <- data.frame(
+  id = 1L, time = c(0, knots), evid = 0L, amt = NA_real_,
+  RESP_ORR_PCT = 0, TRT_ANTIPD1 = 0, CONMED_CHEMO = 0,
+  LINE_1L = 1, TUMTP_SQUAM_PCT = 0
+)
+ref_sim <- rxode2::rxSolve(rxode2::zeroRe(ui_os), ref_ev, returnType = "data.frame")
+
+# At t = 0 survival is 1; at every knot surv0 matches Table S5 to machine precision
+stopifnot(abs(ref_sim$surv0[1] - 1) < 1e-12)
+max_s0_err <- max(abs(ref_sim$surv0[-1] - expected_s0))
+stopifnot(max_s0_err < 1e-10)
+stopifnot(max(abs(ref_sim$hr - 1)) < 1e-12)
+stopifnot(max(abs(ref_sim$surv - ref_sim$surv0)) < 1e-12)
+
+# 3. Verify stored between-trial SDs
+sd_orr <- sqrt(ui_orr$omega[["eta_study_logite0", "eta_study_logite0"]])
+sd_os  <- sqrt(ui_os$omega[["eta_study", "eta_study"]])
+stopifnot(abs(sd_orr - 0.164) < 1e-6, abs(sd_os - 0.123) < 1e-6)
+```
+
+The reference survival curve `surv0(t)` matches Table S5 to `r signif(max_s0_err, 2)` across all 28 knots (`S0(1 mo) = 0.9401`, `S0(12 mo) = 0.3830`, `S0(24 mo) = 0.1847`, `S0(36 mo) = 0.1009`), with stored between-trial SDs `r round(sd_orr, 3)` (ORR) and `r round(sd_os, 3)` (OS).
+
+# Replicate published figures and tables
+
+## Figure 3: Univariate covariate impact on ORR
+
+Figure 3 of Turner 2023 evaluates univariate covariate departures from a base
+case representing a `>=2L` cohort with 50% squamous histology and 50% continuous
+PD-L1 TPS receiving a PD-1 inhibitor in combination with chemotherapy. The paper
+assigns continuous PD-L1 TPS values of 95% ("PD-L1 superhigh"), 70% ("PD-L1
+high"), 25% ("PD-L1 weak"), and 0% ("PD-L1 negative").
+
+```{r fig-3-orr-forest, fig.cap = "Replicates Figure 3 of Turner 2023: univariate covariate impact on predicted study-arm ORR relative to the base case (50% squamous, 50% PD-L1 TPS, >=2L PD-1 inhibitor + chemotherapy). Whiskers show the closed-form 90% between-trial prediction interval from eta_study_logite0 (SD 0.164); open diamonds mark the published Figure 3 mean ORRs."}
+scenarios <- tibble::tribble(
+  ~scenario, ~LINE_1L, ~TUMTP_SQUAM_PCT, ~PDL1_TUM, ~TRT_ANTIPD1, ~CONMED_CHEMO, ~pub_orr, ~pub_os12,
+  "Base: PD-1 inhibitor combo, >=2L", 0,  50, 50, 1, 1, 0.44, 0.54,
+  "1L",                               1,  50, 50, 1, 1, 0.59, 0.66,
+  "0% squamous",                      0,   0, 50, 1, 1, 0.43, 0.60,
+  "100% squamous",                    0, 100, 50, 1, 1, 0.46, 0.47,
+  "PD-L1 superhigh (95%)",            0,  50, 95, 1, 1, 0.64, 0.62,
+  "PD-L1 high (70%)",                 0,  50, 70, 1, 1, 0.53, 0.58,
+  "PD-L1 weak (25%)",                 0,  50, 25, 1, 1, 0.34, 0.50,
+  "PD-L1 negative (0%)",              0,  50,  0, 1, 1, 0.24, 0.45,
+  "Monotherapy (IO alone)",           0,  50, 50, 1, 0, 0.22, 0.47,
+  "Chemotherapy only",                0,  50, 50, 0, 0, 0.17, 0.37
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    scenario_f = factor(scenario, levels = rev(scenario))
+  )
+
+ev_fig3 <- scenarios |>
+  dplyr::transmute(
+    id, time = 1, evid = 0L, amt = NA_real_,
+    LINE_1L, TUMTP_SQUAM_PCT, PDL1_TUM, TRT_ANTIPD1, CONMED_CHEMO,
+    scenario, pub_orr
+  )
+
+sim_fig3 <- rxode2::rxSolve(
+  rxode2::zeroRe(ui_orr), ev_fig3,
+  keep = c("scenario", "pub_orr"), returnType = "data.frame"
+)
+
+z90 <- stats::qnorm(0.95)
+fig3_df <- sim_fig3 |>
+  dplyr::mutate(
+    scenario_f = factor(scenario, levels = rev(scenarios$scenario)),
+    pi90_lo = stats::plogis(logit_orr - z90 * sd_orr),
+    pi90_hi = stats::plogis(logit_orr + z90 * sd_orr),
+    abs_diff = abs(prob_orr - pub_orr)
+  )
+
+# Deterministic check: every scenario reproduces published 2-decimal mean ORR
+stopifnot(nrow(fig3_df) == 10L, max(fig3_df$abs_diff) < 0.006)
+
+base_orr <- fig3_df$prob_orr[fig3_df$scenario == "Base: PD-1 inhibitor combo, >=2L"]
+
+ggplot2::ggplot(fig3_df, ggplot2::aes(x = prob_orr, y = scenario_f)) +
+  ggplot2::geom_vline(xintercept = base_orr, linetype = "solid", colour = "grey40") +
+  ggplot2::geom_errorbarh(ggplot2::aes(xmin = pi90_lo, xmax = pi90_hi), height = 0.25, colour = "#2C7BB6") +
+  ggplot2::geom_point(size = 2.8, colour = "#2C7BB6") +
+  ggplot2::geom_point(ggplot2::aes(x = pub_orr), shape = 5, size = 3.2, colour = "#D7191C") +
+  ggplot2::scale_x_continuous(limits = c(0, 1), breaks = seq(0, 1, by = 0.1)) +
+  ggplot2::labs(
+    x = "Predicted study-arm ORR probability",
+    y = NULL,
+    title = "Figure 3 replication -- Univariate covariate impact on ORR",
+    caption = "Blue points: model typical ORR (bars: 90% between-trial PI). Red diamonds: published Figure 3 mean."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r fig-3-table, echo = FALSE}
+fig3_df |>
+  dplyr::transmute(
+    Scenario = scenario,
+    model_orr = round(prob_orr, 4),
+    pub_orr = pub_orr,
+    diff = round(prob_orr - pub_orr, 4)
+  ) |>
+  dplyr::rename(
+    "Model ORR" = model_orr,
+    "Published ORR (Fig. 3)" = pub_orr,
+    "Difference" = diff
+  ) |>
+  knitr::kable(caption = "Model-predicted ORR versus published Figure 3 values across all 10 scenarios.")
+```
+
+All 10 scenarios match the published Figure 3 mean ORRs to within
+`r round(max(fig3_df$abs_diff), 4)` (exact agreement after 2-decimal rounding).
+
+## Figure 5: Sequential ORR-to-OS impact on 12-month survival
+
+Figure 5 of Turner 2023 chains Stage 1 ORR predictions into Stage 2 OS Model 120f
+and evaluates 12-month overall survival across the same 10 covariate scenarios.
+PD-L1 TPS is not an explicit covariate of the OS model; its impact on 12-month
+survival flows entirely through Stage 1 predicted ORR.
+
+```{r fig-5-os-forest, fig.cap = "Replicates Figure 5 of Turner 2023: univariate covariate impact on 12-month overall survival via sequential Stage 1 ORR -> Stage 2 OS prediction. Whiskers show the closed-form 90% between-trial prediction interval from eta_study (SD 0.123); open diamonds mark published Figure 5 means."}
+ev_fig5 <- scenarios |>
+  dplyr::mutate(RESP_ORR_PCT = 100 * sim_fig3$prob_orr) |>
+  dplyr::transmute(
+    id, time = 12, evid = 0L, amt = NA_real_,
+    RESP_ORR_PCT, TRT_ANTIPD1, CONMED_CHEMO, LINE_1L, TUMTP_SQUAM_PCT,
+    scenario, pub_os12
+  )
+
+sim_fig5 <- rxode2::rxSolve(
+  rxode2::zeroRe(ui_os), ev_fig5,
+  keep = c("scenario", "pub_os12"), returnType = "data.frame"
+)
+
+fig5_df <- sim_fig5 |>
+  dplyr::mutate(
+    scenario_f = factor(scenario, levels = rev(scenarios$scenario)),
+    pi90_lo = surv0^exp(lhr + z90 * sd_os),
+    pi90_hi = surv0^exp(lhr - z90 * sd_os),
+    abs_diff = abs(surv - pub_os12)
+  )
+
+# Deterministic check: every scenario reproduces published 2-decimal 12-mo OS
+stopifnot(nrow(fig5_df) == 10L, max(fig5_df$abs_diff) < 0.006)
+
+base_os12 <- fig5_df$surv[fig5_df$scenario == "Base: PD-1 inhibitor combo, >=2L"]
+
+ggplot2::ggplot(fig5_df, ggplot2::aes(x = surv, y = scenario_f)) +
+  ggplot2::geom_vline(xintercept = base_os12, linetype = "solid", colour = "grey40") +
+  ggplot2::geom_errorbarh(ggplot2::aes(xmin = pi90_lo, xmax = pi90_hi), height = 0.25, colour = "#2C7BB6") +
+  ggplot2::geom_point(size = 2.8, colour = "#2C7BB6") +
+  ggplot2::geom_point(ggplot2::aes(x = pub_os12), shape = 5, size = 3.2, colour = "#D7191C") +
+  ggplot2::scale_x_continuous(limits = c(0, 1), breaks = seq(0, 1, by = 0.1)) +
+  ggplot2::labs(
+    x = "Predicted 12-month OS probability",
+    y = NULL,
+    title = "Figure 5 replication -- Univariate covariate impact on 12-month OS",
+    caption = "Blue points: chained Stage 1 -> Stage 2 OS at 12 mo (bars: 90% between-trial PI). Red diamonds: published Fig. 5."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r fig-5-table, echo = FALSE}
+fig5_df |>
+  dplyr::transmute(
+    Scenario = scenario,
+    model_os12 = round(surv, 4),
+    pub_os12 = pub_os12,
+    diff = round(surv - pub_os12, 4)
+  ) |>
+  dplyr::rename(
+    "Model 12-mo OS" = model_os12,
+    "Published 12-mo OS (Fig. 5)" = pub_os12,
+    "Difference" = diff
+  ) |>
+  knitr::kable(caption = "Chained Stage 1 -> Stage 2 12-month OS predictions versus published Figure 5 values.")
+```
+
+All 10 scenarios match the published Figure 5 12-month OS probabilities to within
+`r round(max(fig5_df$abs_diff), 4)` (exact agreement after 2-decimal rounding).
+
+## Figure S5: Reference OS curve over 0 to 36 months and stochastic check
+
+Supporting Information Figure S5 plots the full 0-36 month survival trajectory
+for a reference population with 20% squamous histology receiving `>=2L` IO in
+combination with chemotherapy at a fixed observed ORR of 20%. Evaluating Stage 2
+directly with `RESP_ORR_PCT = 20` reproduces this curve alongside modality
+comparisons (chemotherapy alone, PD-1 monotherapy, and PD-1 + chemotherapy at
+matched 20% ORR, illustrating the IO durability boost).
+
+```{r fig-s5-ref-os, fig.cap = "Replicates Supporting Information Figure S5 of Turner 2023 (20% squamous, >=2L IO + chemotherapy, 20% ORR) with its 90% between-trial prediction band, overlaid with PD-1 monotherapy and chemotherapy alone at the same 20% ORR to illustrate the IO durability boost."}
+grid_t <- seq(0, 36, by = 0.25)
+regimens_s5 <- tibble::tribble(
+  ~id, ~regimen, ~TRT_ANTIPD1, ~CONMED_CHEMO,
+  1L, "IO + chemotherapy (Fig. S5 reference, 20% ORR)", 1, 1,
+  2L, "IO monotherapy (20% ORR)",                      1, 0,
+  3L, "Chemotherapy alone (20% ORR)",                  0, 0
+)
+
+ev_s5 <- regimens_s5 |>
+  tidyr::crossing(time = grid_t) |>
+  dplyr::mutate(
+    evid = 0L, amt = NA_real_,
+    RESP_ORR_PCT = 20, LINE_1L = 0, TUMTP_SQUAM_PCT = 20
+  )
+
+sim_s5 <- rxode2::rxSolve(
+  rxode2::zeroRe(ui_os), ev_s5,
+  keep = "regimen", returnType = "data.frame"
+)
+
+s5_ref <- sim_s5 |>
+  dplyr::filter(regimen == "IO + chemotherapy (Fig. S5 reference, 20% ORR)") |>
+  dplyr::mutate(
+    lo90 = surv0^exp(lhr + z90 * sd_os),
+    hi90 = surv0^exp(lhr - z90 * sd_os)
+  )
+
+# Structural ordering check: at matched 20% ORR, IO arms exceed chemo alone
+s12 <- sim_s5 |> dplyr::filter(time == 12)
+stopifnot(
+  s12$surv[s12$regimen == "IO monotherapy (20% ORR)"] > s12$surv[s12$regimen == "Chemotherapy alone (20% ORR)"],
+  s12$surv[s12$regimen == "IO + chemotherapy (Fig. S5 reference, 20% ORR)"] > s12$surv[s12$regimen == "Chemotherapy alone (20% ORR)"]
+)
+
+ggplot2::ggplot(sim_s5, ggplot2::aes(x = time, y = surv, colour = regimen)) +
+  ggplot2::geom_ribbon(
+    data = s5_ref,
+    ggplot2::aes(x = time, ymin = lo90, ymax = hi90),
+    inherit.aes = FALSE, fill = "#2C7BB6", alpha = 0.2
+  ) +
+  ggplot2::geom_step(linewidth = 0.8) +
+  ggplot2::coord_cartesian(xlim = c(0, 36), ylim = c(0, 1)) +
+  ggplot2::labs(
+    x = "Time (months)",
+    y = "Overall survival probability",
+    colour = NULL,
+    title = "Figure S5 replication -- Reference OS trajectory (20% sq, >=2L, 20% ORR)",
+    caption = "Shaded band: 90% between-trial prediction interval for IO + chemotherapy (eta_study SD = 0.123)."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+To verify that both between-trial random effects (`eta_study_logite0` in Stage 1
+and `eta_study` in Stage 2) are wired into `rxSolve()` and recover their nominal
+standard deviations, we simulate a virtual cohort of 200 independent trial arms
+for the base case (`<= 200` arms per cohort).
+
+```{r stochastic-check}
+n_arms <- 200L
+set.seed(20231101)
+
+ev_orr_mc <- data.frame(
+  id = seq_len(n_arms), time = 1, evid = 0L, amt = NA_real_,
+  LINE_1L = 0, TUMTP_SQUAM_PCT = 50, PDL1_TUM = 50,
+  TRT_ANTIPD1 = 1, CONMED_CHEMO = 1
+)
+sim_orr_mc <- rxode2::rxSolve(ui_orr, ev_orr_mc, returnType = "data.frame")
+
+ev_os_mc <- data.frame(
+  id = seq_len(n_arms), time = 12, evid = 0L, amt = NA_real_,
+  RESP_ORR_PCT = 20, TRT_ANTIPD1 = 1, CONMED_CHEMO = 1,
+  LINE_1L = 0, TUMTP_SQUAM_PCT = 20
+)
+sim_os_mc <- rxode2::rxSolve(ui_os, ev_os_mc, returnType = "data.frame")
+
+sd_orr_emp <- stats::sd(sim_orr_mc$logit_orr)
+sd_os_emp  <- stats::sd(sim_os_mc$lhr)
+
+# Wide Monte Carlo envelopes around nominal SDs (0.164 and 0.123) for n = 200
+# so the check holds across solver thread counts (typical 200-draw RSE is ~5%).
+stopifnot(
+  sd_orr_emp > 0.11, sd_orr_emp < 0.23,
+  sd_os_emp  > 0.08, sd_os_emp  < 0.18
+)
+
+tibble::tibble(
+  Component = c("Stage 1 ORR between-trial SD (logit scale)", "Stage 2 OS between-trial SD (log-HR scale)"),
+  Nominal_SD = c(0.164, 0.123),
+  Simulated_SD_200_arms = round(c(sd_orr_emp, sd_os_emp), 4)
+) |>
+  dplyr::rename(
+    "Nominal SD (Table 1 / S5)" = Nominal_SD,
+    "Simulated SD (200 arms)" = Simulated_SD_200_arms
+  ) |>
+  knitr::kable(caption = "Stochastic verification of between-trial random effects across 200 simulated trial arms.")
+```
+
+## Table 2 and Figure 6: Early-development ORR-to-OS decision nomograms
+
+Table 2 and Figure 6 of Turner 2023 illustrate how a single-arm phase I/II study
+(`n = 50`) evaluating a novel IO + chemotherapy regimen in `>=2L` mNSCLC is
+benchmarked against the covariate-matched SOC PD-1 + chemotherapy comparator
+across three population scenarios: Base case (20% squamous, 30% PD-L1 TPS), Low
+responders (10% squamous, 15% PD-L1 TPS), and High responders (30% squamous,
+50% PD-L1 TPS).
+
+Within the same treatment class (`IO + chemotherapy`, matched line and histology),
+the projected OS hazard ratio between the novel agent and the SOC comparator
+simplifies cleanly in Model 120f to
+`HR = exp(-0.0123 * (ORR_NCE_pct - ORR_SOC_pct))`.
+
+```{r table-2-verify}
+t2_scenarios <- tibble::tribble(
+  ~Scenario, ~TUMTP_SQUAM_PCT, ~PDL1_TUM, ~pub_comp_orr, ~pub_hr_30, ~pub_hr_40, ~pub_hr_50,
+  "Base case",       20, 30, 0.33, 1.04, 0.92, 0.81,
+  "Low responders",  10, 15, 0.28, 0.98, 0.86, 0.76,
+  "High responders", 30, 50, 0.41, 1.15, 1.01, 0.90
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+ev_t2_orr <- t2_scenarios |>
+  dplyr::transmute(
+    id, time = 1, evid = 0L, amt = NA_real_,
+    LINE_1L = 0, TUMTP_SQUAM_PCT, PDL1_TUM,
+    TRT_ANTIPD1 = 1, CONMED_CHEMO = 1,
+    Scenario
+  )
+sim_t2_orr <- rxode2::rxSolve(
+  rxode2::zeroRe(ui_orr), ev_t2_orr,
+  keep = "Scenario", returnType = "data.frame"
+)
+
+slope_io <- est_os("e_orr_io_lhr")
+
+# Verify Table 2 OS HR identity using Table 2's comparator ORR, and also show
+# the HR obtained directly from the exact Table 1 ORR equation.
+t2_cmp <- t2_scenarios |>
+  dplyr::mutate(
+    model_comp_orr = round(sim_t2_orr$prob_orr, 3),
+    hr50_from_pub_comp = round(exp(slope_io * (50 - 100 * pub_comp_orr)), 2),
+    hr50_from_model_comp = round(exp(slope_io * (50 - 100 * sim_t2_orr$prob_orr)), 2)
+  )
+
+# Exact Table 2 OS HR check at NCE ORR = 30%, 40%, 50% given published comparator ORR
+hr30_chk <- round(exp(slope_io * (30 - 100 * t2_scenarios$pub_comp_orr)), 2)
+hr40_chk <- round(exp(slope_io * (40 - 100 * t2_scenarios$pub_comp_orr)), 2)
+hr50_chk <- round(exp(slope_io * (50 - 100 * t2_scenarios$pub_comp_orr)), 2)
+stopifnot(
+  all(abs(hr30_chk - t2_scenarios$pub_hr_30) < 0.011),
+  all(abs(hr40_chk - t2_scenarios$pub_hr_40) < 0.011),
+  all(abs(hr50_chk - t2_scenarios$pub_hr_50) < 0.011)
+)
+
+t2_cmp |>
+  dplyr::select(
+    Scenario, pub_comp_orr, model_comp_orr,
+    pub_hr_50, hr50_from_pub_comp, hr50_from_model_comp
+  ) |>
+  dplyr::rename(
+    "Table 2 comp. ORR" = pub_comp_orr,
+    "Table 1 eq. comp. ORR" = model_comp_orr,
+    "Table 2 HR (50% ORR)" = pub_hr_50,
+    "Model HR (from Table 2 comp. ORR)" = hr50_from_pub_comp,
+    "Model HR (from Table 1 comp. ORR)" = hr50_from_model_comp
+  ) |>
+  knitr::kable(caption = "Table 2 comparator ORR and OS HR at 50% observed NCE ORR.")
+```
+
+```{r fig-6-nomogram, fig.cap = "Replicates Figure 6 of Turner 2023: probability of achieving a phase II/III target OS HR as a function of observed phase I/II ORR (35%, 40%, 45%, 50%, n = 50) across the three scenarios. Curves propagate phase I binomial ORR sampling uncertainty (n = 50), Table 1 ORR-slope SE (0.0026), and comparator ORR between-trial variability."}
+# Approximate analytical probability of achieving HR < target_hr using:
+#   Var(ORR_NCE_pct) = 100^2 * p*(1-p)/50
+#   Var(ORR_SOC_pct) = (100 * p_soc * (1 - p_soc) * se_logit_soc)^2
+#   Var(slope_io)    = 0.0026^2 (Table 1 / Table S5 SE)
+se_slope_io <- 0.0026
+# Approximate comparator logit uncertainty (~0.164 trial SD combined with parameter SE)
+se_logit_comp <- sqrt(0.164^2 + 0.10^2)
+
+nomo_grid <- tidyr::crossing(
+  t2_cmp |> dplyr::select(Scenario, model_comp_orr, TUMTP_SQUAM_PCT, PDL1_TUM),
+  obs_orr = c(0.35, 0.40, 0.45, 0.50),
+  target_hr = seq(0.60, 1.00, by = 0.01)
+) |>
+  dplyr::mutate(
+    delta_orr_pct = 100 * (obs_orr - model_comp_orr),
+    mean_lhr = slope_io * delta_orr_pct,
+    var_orr_nce = (100^2) * obs_orr * (1 - obs_orr) / 50,
+    var_orr_soc = (100 * model_comp_orr * (1 - model_comp_orr) * se_logit_comp)^2,
+    sd_lhr = sqrt(
+      (slope_io^2) * (var_orr_nce + var_orr_soc) +
+      (delta_orr_pct^2) * (se_slope_io^2)
+    ),
+    prob_exceed = stats::pnorm(log(target_hr), mean = mean_lhr, sd = sd_lhr),
+    orr_label = paste0(round(100 * obs_orr), "%"),
+    panel = paste0(Scenario, " (sq=", TUMTP_SQUAM_PCT, "%, PD-L1=", PDL1_TUM, "%)")
+  )
+
+ggplot2::ggplot(nomo_grid, ggplot2::aes(x = target_hr, y = prob_exceed, colour = orr_label)) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::facet_wrap(~panel, ncol = 1) +
+  ggplot2::coord_cartesian(xlim = c(0.60, 1.00), ylim = c(0, 1)) +
+  ggplot2::labs(
+    x = "Target OS HR",
+    y = "Probability to exceed target",
+    colour = "Phase I ORR",
+    title = "Figure 6 replication -- Go/no-go decision nomograms (n = 50)",
+    caption = "Analytical normal approximation propagating phase I binomial error (n = 50), slope SE, and comparator uncertainty."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# Note on PKNCA
+
+PKNCA non-compartmental analysis is not applicable to this paper: neither model
+tracks drug concentrations over time. Stage 1 (`Turner_2023_nsclc_orr_mbma`) is
+a static landmark logistic regression on study-arm ORR, and Stage 2
+(`Turner_2023_nsclc_os_mbma`) is a nonparametric conditional-probability
+proportional-hazards survival curve. Validation therefore relies on exact
+closed-form reproduction of all reported odds ratios, the 28-knot reference
+survival curve, Figures 3, 5, S5, and Table 2, together with stochastic
+verification of both between-trial variance components.
+
+# Assumptions and deviations
+
+* **Two-file sequential architecture.** Because Turner 2023 fitted the ORR and OS
+  models sequentially on different study counts (15 vs 13 studies) with
+  independent between-trial random effects and uses Stage 2 both chained from
+  Stage 1 (Figure 5) and directly from fixed/observed ORR inputs (Figure S5 at
+  20% ORR, Table 2 at 30%-50% ORR), the extraction provides two separate model
+  files (`Turner_2023_nsclc_orr_mbma` and `Turner_2023_nsclc_os_mbma`) rather
+  than hard-wiring ORR into OS. Note that at 20% squamous histology and `>=2L`
+  IO + chemotherapy, Stage 1 predicts ORR `>= 23.6%` for all non-negative PD-L1
+  TPS, so a separate Stage 2 file is required to evaluate Figure S5's 20% ORR
+  directly.
+* **Between-trial variance, not between-subject variance.** Both random effects
+  (`eta_study_logite0` in Stage 1, SD 0.164; `eta_study` in Stage 2, SD 0.123)
+  quantify unexplained trial-to-trial variability across published cohorts. They
+  must not be interpreted as individual-patient BSV.
+* **Line-of-therapy canonical polarity.** Turner 2023 codes line of therapy as
+  `1 if >=2L, 0 if 1L`, whereas the package canonical `LINE_1L` is `1 = 1L,
+  0 = >=2L`. Both models form `line2plus <- 1 - LINE_1L` internally so that the
+  first-line reference baseline and the exact published parameter signs (`-0.597`
+  for ORR, `+0.223` for OS) are preserved verbatim.
+* **Residual error representation.** Turner 2023 maximizes stratification-weighted
+  binomial log-likelihoods for ORR and interval conditional-death binomial
+  log-likelihoods for OS without estimating a scalar residual SD. Stage 1
+  attaches a nominal placeholder `addSd_prob_orr = fixed(0.001)` to bind the
+  `prob_orr` observation variable, while Stage 2 omits residual error entirely
+  (following the `Chen_2026_nsclc_os_mbma` convention).
+* **Piecewise-constant reference curve.** The 28-knot reference survival curve
+  `surv0(t)` is held constant between knots (months 1-24, 27, 30, 33, 36) and
+  equals 1 for `t < 1`. Extrapolating beyond 36 months returns `surv0(36)` and
+  is not supported by the digitized Kaplan-Meier data.
+* **Parameter precision for `IO chemo`.** Table S5 ("Parameter table for the
+  final OS model (Model 120f)") reports `-0.33128` (SE `0.20172`), whereas Table
+  1 rounds this to `-0.331` (SE `0.202`). The packaged model uses the full-precision
+  Table S5 value `-0.33128`.
+* **Figure 6 nomogram uncertainty.** Turner 2023 generated Figure 6 via 1,000
+  simulations using the full parameter variance-covariance matrix from NONMEM
+  (which is not published). The Figure 6 replication above uses an analytical
+  propagation of phase I binomial variance (`n = 50`), the published ORR-slope
+  SE (`0.0026`), and comparator uncertainty, reproducing the qualitative shape
+  and ordering across all three scenarios.
+
+# Errata
+
+* **CheckMate 227 omitted from Methods prose.** Methods ('Data collection') lists
+  six CheckMate studies (`CheckMate-003, -012, -017, -026, -057, and -063`),
+  whereas the Abstract, Results, Table S1 (`n = 299` for ORR, no OS), and Table
+  S2 all include seven CheckMate studies including `CheckMate 227` (total 15
+  studies for ORR and 13 studies for OS).
+* **Appendix S1 prose typo on line of therapy.** Supporting Information
+  ('Overall survival model') states that "No other covariates were detected to
+  be significant, including PD-L1 tumor expression, line of therapy, sex, ...",
+  contradicting the immediately preceding sentence, Table 1, Table S5 (`line
+  factor = 0.223`, SE `0.101`), and Figure 5. Line of therapy is retained in
+  Model 120f as tabulated in Tables 1 and S5.
+* **PD-L1 'high' midpoint (75% vs 70%).** Appendix S1 and the Table S2 footnote
+  assign 75% to the "PD-L1 high" category when forming arm-level weighted
+  midpoints, whereas the Figure 3 and Figure 5 captions use 70%. Using 70%
+  reproduces both Figure 3 (`0.53`) and Figure 5 (`0.58`) exactly.
+* **Table 2 comparator ORRs vs exact Table 1 equation.** Table 2 lists comparator
+  ORRs of `0.33`, `0.28`, and `0.41` for the Base, Low-responder, and
+  High-responder scenarios (`>=2L` IO + chemo at `sq / PD-L1 = 20/30, 10/15,
+  30/50`), whereas the exact Table 1 ORR equation yields `0.347`, `0.285`, and
+  `0.437` (a 0.5 to 2.7 percentage-point shift), while matching all 10 Figure 3
+  and Figure 5 points to `0.005`. Given Table 2's comparator ORRs, every Table 2
+  OS HR matches `exp(-0.0123 * (ORR_NCE - ORR_comp))` to 2 decimal places. In
+  addition, the Results text describes the high-responder scenario as having "a
+  lower percentage of patients with squamous histology", whereas Methods and
+  Figure 6c specify 30% squamous (higher than the 20% base case).
+* **Literature correction check.** No published errata or corrigenda were
+  identified in the PMC article record (`PMC10681483`) as of 2026-12-20.

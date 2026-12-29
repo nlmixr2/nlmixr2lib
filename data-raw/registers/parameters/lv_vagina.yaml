@@ -1,0 +1,39 @@
+names:
+- lv_vagina
+- lv_cervix
+- lv_rectum
+- lv_vagina_tfvdp
+- lv_cervix_tfvdp
+- lv_rectum_tfvdp
+- lv_vagina_ftctp
+- lv_cervix_ftctp
+- lv_rectum_ftctp
+type: log-transformed-pk
+role: Volume of the `vagina`, `cervix` or `rectum` mucosal-tissue compartment (volume),
+  converting the tissue amount to a tissue concentration (`Cvagina <- vagina / v_vagina`).
+  Members of the `lv_<compartment>` family (`lv_kidney`, `lv_lung`, `lv_cecum`, ...);
+  the bare forms `v_vagina` etc. are used inside `model()`. The metabolite-suffixed
+  members are the volume of the `<tissue>_<metab>` state that holds the phosphorylated
+  anabolite in the same tissue; a model carries one per state even when the source
+  fixes both to the same physical tissue weight, so that each control-stream volume
+  maps to one name.
+source_aliases:
+- alias: Vv
+  note: '`Vv`, `Ve`, `Vr` -- Leung 2023 Figure 1 / Results and control-stream THETA(11),
+    (16), (21) (parent drug in vaginal, cervical, rectal tissue).'
+  from: bullet
+- alias: Vvtp
+  note: '`Vvtp`, `Vetp`, `Vrtp` -- Leung 2023 Figure 1 / Results and control-stream
+    THETA(12), (17), (22) (TFV-DP or FTC-TP in the same tissues).'
+  from: bullet
+example_models:
+- Leung_2023_tenofovir.R
+- Leung_2023_emtricitabine.R
+notes: Ratified by the maintainers 2026-11-06 with the Leung 2023 extraction (PMC10725258),
+  together with the `vagina` / `cervix` / `rectum` compartments and the `lcl_<tissue>`
+  / `lfcl_<tissue>` / `fm_<tissue>` parameters. Use the metabolite token registered
+  in `compartment-names.md` (`tfvdp`, `ftctp`); another anabolite takes its own registered
+  suffix.
+gloss: canonical log-transformed mucosal-tissue volumes for a parent drug and its
+  intracellular metabolite
+section: Paper-named mechanistic parameters

@@ -1,0 +1,29 @@
+names:
+- TXB2
+role: Serum thromboxane B2 concentration, the standard ex-vivo readout of platelet
+  cyclooxygenase-1 (COX-1) activity and therefore the pharmacodynamic endpoint for
+  aspirin and other irreversible COX-1 inhibitors. TXB2 is the stable hydrolysis product
+  of thromboxane A2 and is measured in serum after whole-blood clotting (ELISA), so
+  it reports the maximal thromboxane-generating capacity of the sampled platelets
+  rather than a circulating concentration. Carried as a turnover (indirect-response)
+  pool whose zero-order production is inhibited by drug; the uppercase form is the
+  observation output.
+source_aliases:
+- alias: TXB2
+  note: '`TXB2` -- universal in the antiplatelet literature.'
+  from: bullet
+- alias: R
+  note: '`R` -- the generic turnover-state symbol used in the Koh 2025 Monolix source
+    and its printed equation.'
+  from: bullet
+example_models:
+- Koh_2025_aspirin.R
+- Aoyama_2017_meloxicam.R
+- Aoyama_2017_meloxicam_pkpd.R
+notes: '`txb2` is the canonical LOWERCASE sibling for the ODE state -- the same split
+  already registered for `PRU` / `pru` and `ANC` / `anc`, and required because `checkModelConventions()`
+  enforces lowercase ODE-state names while the biomarker observables are uppercase.
+  Distinct from `PRU`, which is platelet REACTIVITY on a P2Y12-pathway assay: the
+  two are different pathways (COX-1 vs P2Y12), different assays, and not convertible.'
+gloss: canonical serum thromboxane B2 concentration
+section: Standard clinical PD-output biomarkers

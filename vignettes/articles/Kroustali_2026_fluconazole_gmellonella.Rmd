@@ -1,0 +1,805 @@
+---
+title: "Fluconazole against Candida auris and Candida albicans in Galleria mellonella (Kroustali 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fluconazole against Candida auris and Candida albicans in Galleria mellonella (Kroustali 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Kroustali et al. (2026) evaluated the in vivo pharmacodynamics of fluconazole
+against nine *Candida auris* (*Candidozyma auris*) isolates spanning clades I,
+II, IV, and V (CLSI MIC 1-64 mg/L; EUCAST MIC 2-128 mg/L) and four *Candida
+albicans* validation isolates (CLSI MIC 0.5-16 mg/L; EUCAST MIC 0.5-16 mg/L)
+in a *Galleria mellonella* larval disseminated-candidiasis model. Two efficacy
+endpoints -- 24-hour change in hemolymph fungal burden (`log10 CFU/mL`) and
+7-day larval survival -- were related to the free-drug 24-hour exposure index
+`fAUC0-24/MIC` by nonlinear regression in GraphPad Prism 8.0 using a
+variable-slope sigmoid Emax model (Methods, PK/PD Analysis),
+
+`E = (Emax - Emin) * EI^n / (EI50^n + EI^n) + Emin`,
+
+yielding eight independent fits (two fungal species x two broth-microdilution
+MIC standards x two efficacy endpoints). Following the authors' structure,
+each fit is packaged as its own model file sharing this article.
+
+```{r fits}
+fits <- tibble::tribble(
+  ~stem, ~organism, ~mic_method, ~endpoint, ~r2, ~source,
+  "Kroustali_2026_fluconazole_gmellonella_cauris_clsi_surv",
+  "C. auris", "CLSI", "7-day survival", 0.975, "Figure 5 left (EI50/80/90 printed; hill back-solved)",
+  "Kroustali_2026_fluconazole_gmellonella_cauris_eucast_surv",
+  "C. auris", "EUCAST", "7-day survival", 0.974, "Figure 5 right (EI50/80/90 printed; hill back-solved)",
+  "Kroustali_2026_fluconazole_gmellonella_calbicans_clsi_surv",
+  "C. albicans", "CLSI", "7-day survival", 0.996, "Figure 2F black (EI50/80/90 printed; hill back-solved)",
+  "Kroustali_2026_fluconazole_gmellonella_calbicans_eucast_surv",
+  "C. albicans", "EUCAST", "7-day survival", 0.997, "Figure 2F gray (EI50/80/90 printed; hill back-solved)",
+  "Kroustali_2026_fluconazole_gmellonella_cauris_clsi_cfu",
+  "C. auris", "CLSI", "24-h CFU change", 0.918, "Figure 3 left (EI50/targets printed; e0/emax/hill digitised)",
+  "Kroustali_2026_fluconazole_gmellonella_cauris_eucast_cfu",
+  "C. auris", "EUCAST", "24-h CFU change", 0.886, "Figure 3 right (EI50/targets printed; e0/emax/hill digitised)",
+  "Kroustali_2026_fluconazole_gmellonella_calbicans_clsi_cfu",
+  "C. albicans", "CLSI", "24-h CFU change", 0.980, "Figure 2E black (EI50/1-log printed; e0/emax/hill digitised)",
+  "Kroustali_2026_fluconazole_gmellonella_calbicans_eucast_cfu",
+  "C. albicans", "EUCAST", "24-h CFU change", 0.959, "Figure 2E gray (EI50/1-log printed; e0/emax/hill digitised)"
+)
+
+fits |>
+  dplyr::rename(
+    "Model file" = stem,
+    "Pathogen" = organism,
+    "MIC method" = mic_method,
+    "Endpoint" = endpoint,
+    "R^2" = r2,
+    "Parameter provenance" = source
+  ) |>
+  knitr::kable()
+```
+
+* Citation: `r rxode2::rxode(readModelDb("Kroustali_2026_fluconazole_gmellonella_cauris_clsi_surv"))$reference`
+* Article: <https://doi.org/10.1093/infdis/jiag182> (PMCID: PMC13431670, open access)
+* Description (lead *C. auris* CLSI survival model): `r rxode2::rxode(readModelDb("Kroustali_2026_fluconazole_gmellonella_cauris_clsi_surv"))$description`
+
+## How exposure enters
+
+Kroustali 2026 characterised fluconazole pharmacokinetics in *G. mellonella*
+hemolymph non-compartmentally (trapezoidal `AUC0-24`, linear regression of
+`AUC0-24` and `Cmax` against dose, and summary NCA clearance, volume, and
+half-life) rather than fitting a population PK model. Consequently, no
+standalone PK model is packaged; exposure enters every PD model through two
+covariates:
+
+* `AUC_FLUCONAZOLE` (mg\*h/L): total 0-24 h fluconazole AUC in hemolymph (or in
+  human serum when projecting probability of target attainment); set to 0 for
+  drug-free controls.
+* `MIC` (mg/L): isolate fluconazole MIC determined by the matching CLSI or
+  EUCAST reference broth microdilution method (Table 1).
+
+Each model multiplies `AUC_FLUCONAZOLE` by the fixed unbound fraction
+`fu = 0.88` (measured as 88.74% +/- 0.68% in vitro across 3.5-40 mg/L and
+87.92% in vivo in *G. mellonella* hemolymph, and equal to the 12% human serum
+protein binding applied in the clinical PTA simulations) and divides by `MIC`
+to form `pkpd_index = fu * AUC_FLUCONAZOLE / MIC`.
+
+# Population
+
+Last-instar *Galleria mellonella* larvae weighing 400-500 mg (assumed mean
+450 mg for mg/kg dosing) were infected via 20 uL hemocoel injection at a
+strain-specific LD90 inoculum (producing 100% mortality within 7 days in
+drug-free controls) and incubated at 37 C. Starting 2 h post-infection,
+treated larvae received humanized fluconazole injections of 25 or 48 mg/kg
+every 24 h for 4 days (matching human 400 and 800 mg/day `AUC0-24`). Seven
+treated and seven saline-control larvae per isolate were followed daily for
+7-day survival; hemolymph pooled from 2-3 additional larvae per timepoint was
+cultured at 2 h and 24 h post-infection for fungal burden. Baseline burden at
+2 h post-infection was 5.32 +/- 0.31 log10 CFU/mL for *C. auris* (growing by
+2.08 +/- 0.37 log10 CFU/mL at 24 h in untreated controls) and 4.18 +/- 0.15
+log10 CFU/mL for *C. albicans* (growing by 1.06 +/- 0.13 log10 CFU/mL in
+untreated controls).
+
+```{r population}
+pop <- rxode2::rxode(
+  readModelDb("Kroustali_2026_fluconazole_gmellonella_cauris_clsi_surv")
+)$population
+str(
+  pop[c("species", "weight_range", "weight_median", "dose_range", "regions")],
+  max.level = 1,
+  width = 78
+)
+```
+
+```{r isolates-table}
+isolates <- tibble::tribble(
+  ~species, ~isolate, ~clade_region, ~erg11, ~mic_clsi, ~mic_eucast, ~ld90,
+  "C. auris", "CBS10913", "II/Japan", "WT", 1, 2, "2 x 10^6",
+  "C. auris", "68", "I/Brazil", "WT", 4, 4, "2 x 10^5",
+  "C. auris", "72", "I/Kuwait", "WT", 16, 16, "2 x 10^5",
+  "C. auris", "2588", "I/Greece", "WT", 16, 32, "2 x 10^5",
+  "C. auris", "74", "I/India", "Y132F", 64, 128, "2 x 10^5",
+  "C. auris", "65", "V/Iran", "WT", 2, 4, "2 x 10^5",
+  "C. auris", "28", "V/Iran", "WT", 4, 8, "2 x 10^5",
+  "C. auris", "35", "IV/Colombia", "WT", 4, 8, "2 x 10^5",
+  "C. auris", "33", "IV/Colombia", "WT", 2, 4, "2 x 10^5",
+  "C. albicans", "K-1", "NA", "WT", 0.5, 0.5, "5 x 10^5",
+  "C. albicans", "1713", "NA", "NA", 1, 1, "4 x 10^5",
+  "C. albicans", "3008", "NA", "NA", 4, 8, "4 x 10^5",
+  "C. albicans", "98-210", "NA", "NA", 16, 16, "5 x 10^5"
+)
+
+isolates |>
+  dplyr::rename(
+    "Species" = species,
+    "Isolate" = isolate,
+    "Clade/Region" = clade_region,
+    "ERG11" = erg11,
+    "CLSI MIC (mg/L)" = mic_clsi,
+    "EUCAST MIC (mg/L)" = mic_eucast,
+    "LD90 (CFU/larva)" = ld90
+  ) |>
+  knitr::kable(caption = "Candida isolates studied in Kroustali 2026 (Table 1).")
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `prob_survival_7d = emax * X^hill / (X^hill + ec50^hill)` | n/a | Methods (PK/PD Analysis); normalized 0-100% survival divided by 100 (`Emin = 0`, `emax = 1`) |
+| `dlog10cfu = e0 + (emax - e0) * X^hill / (X^hill + ec50^hill)` | n/a | Methods (PK/PD Analysis); `log_cfu = log10_cfu0 + dlog10cfu` |
+| `pkpd_index = fu * AUC_FLUCONAZOLE / MIC` | `fu = 0.88` (fixed) | Methods (Fluconazole Protein Binding in Hemolymph) and Results (Multidose Experiments) |
+| *C. auris* CLSI survival: `ec50`, `hill` | `26.1 h`, `1.726` | `EI50 = 26.1` printed (Results, Figure 5 left); `hill` back-solved from printed `EI50 = 26.1`, `EI80 = 58.3`, `EI90 = 93.2` |
+| *C. auris* EUCAST survival: `ec50`, `hill` | `16.3 h`, `1.622` | `EI50 = 16.3` printed (Results, Figure 5 right); `hill` back-solved from printed `EI50 = 16.3`, `EI80 = 38.3`, `EI90 = 63.2` |
+| *C. albicans* CLSI survival: `ec50`, `hill` | `28.0 h`, `2.184` | `EI50 = 28.0` printed (Results, Figure 2F); `hill` back-solved from printed `EI50 = 28.0`, `EI80 = 52.8`, `EI90 = 76.6` |
+| *C. albicans* EUCAST survival: `ec50`, `hill` | `25.2 h`, `2.184` | `EI50 = 25.2` printed (Results, Figure 2F); `hill` back-solved from printed `EI50 = 25.2`, `EI80 = 47.5`, `EI90 = 69.0` |
+| *C. auris* CLSI CFU: `e0`, `emax`, `ec50`, `hill` | `2.60`, `-2.00`, `17.6 h`, `0.609` | `EI50 = 17.6`, stasis `27.1`, 1-log kill `143.6` printed (Results, Figure 3 left); `e0`, `emax`, `hill` digitised from Figure 3 left |
+| *C. auris* EUCAST CFU: `e0`, `emax`, `ec50`, `hill` | `2.60`, `-2.00`, `12.1 h`, `0.650` | `EI50 = 12.1`, stasis `18.1`, 1-log kill `87.3` printed in Figure 3 right panel; `e0`, `emax`, `hill` digitised from Figure 3 right |
+| *C. albicans* CLSI CFU: `e0`, `emax`, `ec50`, `hill` | `1.25`, `-1.25`, `35.5 h`, `0.699` | Stasis/50% Emax `35.5`, 1-log kill `825` printed (Results, Figure 2E); `e0`, `emax`, `hill` digitised from Figure 2E black curve |
+| *C. albicans* EUCAST CFU: `e0`, `emax`, `ec50`, `hill` | `1.25`, `-1.25`, `27.5 h`, `0.717` | Stasis/50% Emax `27.5`, 1-log kill `590` printed (Results, Figure 2E); `e0`, `emax`, `hill` digitised from Figure 2E gray curve |
+| `log10_cfu0` (*C. auris* / *C. albicans*) | `5.32` / `4.18` (fixed) | Results (C. auris Pharmacodynamics: 5.32 +/- 0.31; Validation: 4.18 +/- 0.15 log10 CFU/mL) |
+| `addSd` | `0` (fixed) | Not reported; only `R^2` is given for each fit |
+| *G. mellonella* NCA PK (`CL`, `Vd`, `t1/2`) | `0.0465 L/h/kg`, `0.8 L/kg`, `11.99 h` | Results (Single-Dose Experiments); single-dose and multidose `Cmax` and `AUC0-24` in Results and Figure 1 |
+| Human fluconazole `AUC0-24` (400-1600 mg/day) | `350 +/- 67.20`, `813.3 +/- 156.95`, `1110.3 +/- 213.18`, `1661.7 +/- 319.04 mg*h/L` | Methods (Monte Carlo Simulation and Analysis), citing Rodriguez-Tudela et al. (2007) |
+
+# Replicating Figure 1 and PKNCA validation of larval hemolymph PK
+
+Because Kroustali 2026 reports hemolymph clearance (`0.0465 +/- 0.003 L/h/kg`),
+volume of distribution (`0.8 +/- 0.047 L/kg`), and half-life (`11.99 +/- 1.55 h`)
+from non-compartmental analysis alongside single-dose (10, 20, 40 mg/kg) and
+multidose (25, 48 mg/kg q24h) `Cmax` and `AUC0-24`, we verify their internal
+consistency with a local one-compartment bolus `rxode2` reconstruction and
+`PKNCA` (not packaged as a library model because the authors did not fit a
+compartmental model).
+
+```{r pk-reconstruct, fig.height = 3.8, fig.width = 8.5}
+pk_larva <- rxode2::rxode2({
+  cl <- 0.0465
+  vc <- 0.8
+  kel <- cl / vc
+  d/dt(central) <- -kel * central
+  Cc <- central / vc
+})
+
+sample_times_sd <- c(0, 1, 3, 6, 12, 18, 24)
+doses_sd <- tibble::tribble(
+  ~id, ~amt, ~treatment,
+  1L, 10, "10 mg/kg single",
+  2L, 20, "20 mg/kg single",
+  3L, 40, "40 mg/kg single",
+  4L, 25, "25 mg/kg day 1",
+  5L, 48, "48 mg/kg day 1"
+)
+
+dose_events <- doses_sd |>
+  dplyr::mutate(time = 0, evid = 1L, cmt = "central")
+
+obs_events <- doses_sd |>
+  tidyr::crossing(time = sample_times_sd) |>
+  dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+
+events_pk <- dplyr::bind_rows(dose_events, obs_events) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(events_pk[, c("id", "time", "evid")]))
+
+sim_pk <- rxode2::rxSolve(
+  pk_larva,
+  events = events_pk,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_pk$Cc >= 0, na.rm = TRUE))
+
+# Plot Figure 1A replication (single doses 10, 20, 40 mg/kg, sampled 1-24 h)
+sim_pk |>
+  dplyr::filter(grepl("single", treatment), time >= 1) |>
+  ggplot(aes(time, Cc, colour = treatment)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  scale_x_continuous(breaks = c(0, 3, 6, 9, 12, 15, 18, 21, 24)) +
+  labs(
+    x = "Time (h)",
+    y = "Fluconazole hemolymph concentration (mg/L)",
+    colour = "Dose",
+    title = "Figure 1A -- Single-dose fluconazole PK in G. mellonella hemolymph",
+    caption = "Replicates Figure 1A of Kroustali 2026 using reported CL = 0.0465 L/h/kg and Vd = 0.8 L/kg."
+  ) +
+  theme_bw()
+```
+
+```{r pknca-validate}
+# Keep time = 0 rows so PKNCA integrates from 0 to 24 h without warnings.
+# In Kroustali 2026 Figure 1A, the first bioassay sample is at t = 1 h, so
+# Cmax is evaluated over the observed sampling grid (1-24 h) while AUC0-24
+# integrates from 0 to 24 h (with the bolus t = 0 concentration included).
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+
+dose_df <- dose_events |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg/kg"
+)
+
+intervals_pk <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  auclast = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_pk)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+published_pk <- tibble::tribble(
+  ~treatment, ~cmax, ~auclast, ~half.life,
+  "10 mg/kg single", 13.23, 158.05, 11.99,
+  "20 mg/kg single", 25.43, 306.22, 11.99,
+  "40 mg/kg single", 48.02, 625.80, 11.99,
+  "25 mg/kg day 1", 28.20, 410.00, 11.99,
+  "48 mg/kg day 1", 56.90, 756.00, 11.99
+)
+
+cmp_pk <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_pk,
+  by = "treatment",
+  units = c(cmax = "mg/L", auclast = "mg*h/L", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_pk,
+  caption = "Simulated (1-cmt NCA reconstruction) vs. published G. mellonella PK (Kroustali 2026 Results).",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Deterministic check: every Cmax, AUC0-24, and half-life sits well within 15%
+# of the published larval hemolymph values (measured max |diff| ~11% for
+# 25 mg/kg Cmax because t = 0 bolus exceeds the t = 1 h first sample).
+pct_vals <- as.numeric(gsub("[^0-9.-]", "", cmp_pk$`% diff`))
+stopifnot(length(pct_vals) == 15L, all(!is.na(pct_vals)), all(abs(pct_vals) < 15))
+```
+
+# Simulation and replication of Figures 2E, 2F, 3, and 5
+
+All eight packaged models have no between-subject variability (`addSd = 0`),
+so solving across a deterministic exposure grid directly yields the published
+exposure-response curves.
+
+```{r solve-models}
+rx_solve_clean <- function(mod, ev) {
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame")),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+models <- setNames(
+  lapply(fits$stem, function(s) rxode2::rxode(readModelDb(s))),
+  fits$stem
+)
+
+# Evaluate a model at a vector of fAUC0-24/MIC values (setting MIC = 1 mg/L
+# and AUC_FLUCONAZOLE = x / 0.88 so the model's internal fu * AUC / MIC = x).
+eval_model <- function(stem, x) {
+  ev <- data.frame(
+    id = seq_along(x),
+    time = 24,
+    evid = 0L,
+    amt = 0,
+    MIC = 1,
+    AUC_FLUCONAZOLE = x / 0.88
+  )
+  out <- rx_solve_clean(models[[stem]], ev)
+  if (!"id" %in% names(out)) out$id <- 1L
+  out <- out[order(out$id), , drop = FALSE]
+  if (grepl("_surv$", stem)) {
+    y <- out$prob_survival_7d
+  } else {
+    y <- out$dlog10cfu
+  }
+  stopifnot(length(y) == length(x), !anyNA(y))
+  y
+}
+```
+
+## Target verification across all eight models
+
+We invert every packaged model at the paper's reported endpoints (`EI50`,
+`EI80`, and `EI90` for 7-day survival; `50% Emax`, net stasis `E = 0`, and
+`1-log kill` `E = -1` for 24-hour CFU change) and verify that every packaged
+curve reproduces all 22 published targets to within 1%.
+
+```{r target-verification}
+solve_surv_target <- function(stem, prob) {
+  ini <- models[[stem]]$iniDf
+  par <- setNames(ini$est, ini$name)
+  exp(par[["lec50"]]) * (prob / (1 - prob))^(1 / exp(par[["lhill"]]))
+}
+
+solve_cfu_target <- function(stem, delta_cfu) {
+  ini <- models[[stem]]$iniDf
+  par <- setNames(ini$est, ini$name)
+  frac <- (delta_cfu - par[["e0"]]) / (par[["emax"]] - par[["e0"]])
+  exp(par[["lec50"]]) * (frac / (1 - frac))^(1 / exp(par[["lhill"]]))
+}
+
+target_checks <- tibble::tribble(
+  ~stem, ~target_name, ~level_val, ~published,
+  "Kroustali_2026_fluconazole_gmellonella_cauris_clsi_surv", "EI50 (50% survival)", 0.50, 26.1,
+  "Kroustali_2026_fluconazole_gmellonella_cauris_clsi_surv", "EI80 (80% survival)", 0.80, 58.3,
+  "Kroustali_2026_fluconazole_gmellonella_cauris_clsi_surv", "EI90 (90% survival)", 0.90, 93.2,
+  "Kroustali_2026_fluconazole_gmellonella_cauris_eucast_surv", "EI50 (50% survival)", 0.50, 16.3,
+  "Kroustali_2026_fluconazole_gmellonella_cauris_eucast_surv", "EI80 (80% survival)", 0.80, 38.3,
+  "Kroustali_2026_fluconazole_gmellonella_cauris_eucast_surv", "EI90 (90% survival)", 0.90, 63.2,
+  "Kroustali_2026_fluconazole_gmellonella_calbicans_clsi_surv", "EI50 (50% survival)", 0.50, 28.0,
+  "Kroustali_2026_fluconazole_gmellonella_calbicans_clsi_surv", "EI80 (80% survival)", 0.80, 52.8,
+  "Kroustali_2026_fluconazole_gmellonella_calbicans_clsi_surv", "EI90 (90% survival)", 0.90, 76.6,
+  "Kroustali_2026_fluconazole_gmellonella_calbicans_eucast_surv", "EI50 (50% survival)", 0.50, 25.2,
+  "Kroustali_2026_fluconazole_gmellonella_calbicans_eucast_surv", "EI80 (80% survival)", 0.80, 47.5,
+  "Kroustali_2026_fluconazole_gmellonella_calbicans_eucast_surv", "EI90 (90% survival)", 0.90, 69.0,
+  "Kroustali_2026_fluconazole_gmellonella_cauris_clsi_cfu", "50% Emax (EI50)", NA_real_, 17.6,
+  "Kroustali_2026_fluconazole_gmellonella_cauris_clsi_cfu", "Net stasis (E = 0)", 0.0, 27.1,
+  "Kroustali_2026_fluconazole_gmellonella_cauris_clsi_cfu", "1-log kill (E = -1)", -1.0, 143.6,
+  "Kroustali_2026_fluconazole_gmellonella_cauris_eucast_cfu", "50% Emax (EI50)", NA_real_, 12.1,
+  "Kroustali_2026_fluconazole_gmellonella_cauris_eucast_cfu", "Net stasis (E = 0)", 0.0, 18.1,
+  "Kroustali_2026_fluconazole_gmellonella_cauris_eucast_cfu", "1-log kill (E = -1)", -1.0, 87.3,
+  "Kroustali_2026_fluconazole_gmellonella_calbicans_clsi_cfu", "Stasis / 50% Emax", 0.0, 35.5,
+  "Kroustali_2026_fluconazole_gmellonella_calbicans_clsi_cfu", "1-log kill (E = -1)", -1.0, 825.0,
+  "Kroustali_2026_fluconazole_gmellonella_calbicans_eucast_cfu", "Stasis / 50% Emax", 0.0, 27.5,
+  "Kroustali_2026_fluconazole_gmellonella_calbicans_eucast_cfu", "1-log kill (E = -1)", -1.0, 590.0
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    model_val = if (grepl("_surv$", stem)) {
+      solve_surv_target(stem, level_val)
+    } else if (is.na(level_val)) {
+      exp(setNames(models[[stem]]$iniDf$est, models[[stem]]$iniDf$name)[["lec50"]])
+    } else {
+      solve_cfu_target(stem, level_val)
+    },
+    pct_diff = 100 * (model_val - published) / published
+  ) |>
+  dplyr::ungroup()
+
+# Also round-trip every solved target back through rxSolve to verify the ODE/algebraic evaluation.
+roundtrip <- mapply(
+  function(s, x) eval_model(s, x),
+  target_checks$stem,
+  target_checks$model_val
+)
+check_rt <- !is.na(target_checks$level_val)
+stopifnot(
+  nrow(target_checks) == 22L,
+  all(abs(target_checks$pct_diff) < 1.0),
+  all(abs(roundtrip[check_rt] - target_checks$level_val[check_rt]) < 1e-6)
+)
+
+target_checks |>
+  dplyr::left_join(dplyr::select(fits, stem, organism, mic_method), by = "stem") |>
+  dplyr::mutate(
+    model_val = round(model_val, 2),
+    pct_diff = round(pct_diff, 2)
+  ) |>
+  dplyr::select(organism, mic_method, target_name, published, model_val, pct_diff) |>
+  dplyr::rename(
+    "Pathogen" = organism,
+    "MIC method" = mic_method,
+    "PK/PD target" = target_name,
+    "Published fAUC0-24/MIC" = published,
+    "Model fAUC0-24/MIC" = model_val,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(caption = "Model-derived vs. published fAUC0-24/MIC targets across all eight fits.")
+```
+
+## Replicating Figure 2E and Figure 2F (*Candida albicans* validation)
+
+```{r figure-2ef, fig.height = 4.2, fig.width = 9}
+x_grid <- 10^seq(0, 3, length.out = 180)
+
+fig2e_df <- dplyr::bind_rows(
+  data.frame(
+    x = x_grid,
+    y = eval_model("Kroustali_2026_fluconazole_gmellonella_calbicans_clsi_cfu", x_grid),
+    method = "CLSI",
+    panel = "Figure 2E: 24-h CFU change (log10 CFU/mL)"
+  ),
+  data.frame(
+    x = x_grid,
+    y = eval_model("Kroustali_2026_fluconazole_gmellonella_calbicans_eucast_cfu", x_grid),
+    method = "EUCAST",
+    panel = "Figure 2E: 24-h CFU change (log10 CFU/mL)"
+  )
+)
+
+fig2f_df <- dplyr::bind_rows(
+  data.frame(
+    x = x_grid,
+    y = 100 * eval_model("Kroustali_2026_fluconazole_gmellonella_calbicans_clsi_surv", x_grid),
+    method = "CLSI",
+    panel = "Figure 2F: 7-day survival (%)"
+  ),
+  data.frame(
+    x = x_grid,
+    y = 100 * eval_model("Kroustali_2026_fluconazole_gmellonella_calbicans_eucast_surv", x_grid),
+    method = "EUCAST",
+    panel = "Figure 2F: 7-day survival (%)"
+  )
+)
+
+# Digitised curve checkpoints from Figure 2E and Figure 2F
+pts_2ef <- tibble::tribble(
+  ~panel, ~method, ~x, ~y,
+  "Figure 2E: 24-h CFU change (log10 CFU/mL)", "CLSI", 2, 0.950,
+  "Figure 2E: 24-h CFU change (log10 CFU/mL)", "CLSI", 5, 0.736,
+  "Figure 2E: 24-h CFU change (log10 CFU/mL)", "CLSI", 10, 0.514,
+  "Figure 2E: 24-h CFU change (log10 CFU/mL)", "CLSI", 20, 0.239,
+  "Figure 2E: 24-h CFU change (log10 CFU/mL)", "CLSI", 50, -0.151,
+  "Figure 2E: 24-h CFU change (log10 CFU/mL)", "CLSI", 100, -0.444,
+  "Figure 2E: 24-h CFU change (log10 CFU/mL)", "CLSI", 200, -0.683,
+  "Figure 2E: 24-h CFU change (log10 CFU/mL)", "CLSI", 400, -0.877,
+  "Figure 2E: 24-h CFU change (log10 CFU/mL)", "CLSI", 600, -0.950,
+  "Figure 2E: 24-h CFU change (log10 CFU/mL)", "EUCAST", 5, 0.666,
+  "Figure 2E: 24-h CFU change (log10 CFU/mL)", "EUCAST", 10, 0.434,
+  "Figure 2E: 24-h CFU change (log10 CFU/mL)", "EUCAST", 20, 0.133,
+  "Figure 2E: 24-h CFU change (log10 CFU/mL)", "EUCAST", 50, -0.274,
+  "Figure 2E: 24-h CFU change (log10 CFU/mL)", "EUCAST", 200, -0.772,
+  "Figure 2E: 24-h CFU change (log10 CFU/mL)", "EUCAST", 400, -0.934,
+  "Figure 2E: 24-h CFU change (log10 CFU/mL)", "EUCAST", 600, -1.019,
+  "Figure 2F: 7-day survival (%)", "CLSI", 10, 9.57,
+  "Figure 2F: 7-day survival (%)", "CLSI", 15, 20.03,
+  "Figure 2F: 7-day survival (%)", "CLSI", 50, 78.04,
+  "Figure 2F: 7-day survival (%)", "CLSI", 75, 89.57,
+  "Figure 2F: 7-day survival (%)", "CLSI", 100, 94.69,
+  "Figure 2F: 7-day survival (%)", "CLSI", 200, 98.83,
+  "Figure 2F: 7-day survival (%)", "CLSI", 500, 100.00,
+  "Figure 2F: 7-day survival (%)", "EUCAST", 10, 10.72,
+  "Figure 2F: 7-day survival (%)", "EUCAST", 15, 25.51,
+  "Figure 2F: 7-day survival (%)", "EUCAST", 20, 38.84,
+  "Figure 2F: 7-day survival (%)", "EUCAST", 30, 58.55,
+  "Figure 2F: 7-day survival (%)", "EUCAST", 50, 81.16,
+  "Figure 2F: 7-day survival (%)", "EUCAST", 75, 92.17,
+  "Figure 2F: 7-day survival (%)", "EUCAST", 200, 99.71
+)
+
+# Assert sub-pixel agreement on Figure 2E (< 0.03 log10 CFU/mL) and Figure 2F (< 2% survival)
+p2e_c <- pts_2ef |> dplyr::filter(grepl("2E", panel), method == "CLSI")
+p2e_e <- pts_2ef |> dplyr::filter(grepl("2E", panel), method == "EUCAST")
+p2f_c <- pts_2ef |> dplyr::filter(grepl("2F", panel), method == "CLSI")
+p2f_e <- pts_2ef |> dplyr::filter(grepl("2F", panel), method == "EUCAST")
+stopifnot(
+  max(abs(eval_model("Kroustali_2026_fluconazole_gmellonella_calbicans_clsi_cfu", p2e_c$x) - p2e_c$y)) < 0.03,
+  max(abs(eval_model("Kroustali_2026_fluconazole_gmellonella_calbicans_eucast_cfu", p2e_e$x) - p2e_e$y)) < 0.03,
+  max(abs(100 * eval_model("Kroustali_2026_fluconazole_gmellonella_calbicans_clsi_surv", p2f_c$x) - p2f_c$y)) < 1.0,
+  max(abs(100 * eval_model("Kroustali_2026_fluconazole_gmellonella_calbicans_eucast_surv", p2f_e$x) - p2f_e$y)) < 2.0
+)
+
+dplyr::bind_rows(fig2e_df, fig2f_df) |>
+  ggplot(aes(x, y, colour = method)) +
+  geom_line(linewidth = 0.85) +
+  geom_point(data = pts_2ef, shape = 1, size = 2) +
+  scale_x_log10(breaks = c(1, 10, 100, 1000)) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "fAUC0-24 / MIC",
+    y = "Predicted response",
+    colour = "MIC method",
+    title = "Figures 2E and 2F -- C. albicans exposure-response validation",
+    caption = "Replicates Figures 2E and 2F of Kroustali 2026 (lines: packaged models; open circles: digitised curve checkpoints)."
+  ) +
+  theme_bw()
+```
+
+## Replicating Figure 3 (*Candida auris* 24-hour fungal burden change)
+
+```{r figure-3, fig.height = 4.0, fig.width = 9}
+fig3_df <- dplyr::bind_rows(
+  data.frame(
+    x = x_grid,
+    y = eval_model("Kroustali_2026_fluconazole_gmellonella_cauris_clsi_cfu", x_grid),
+    method = "CLSI PK/PD relationship"
+  ),
+  data.frame(
+    x = x_grid,
+    y = eval_model("Kroustali_2026_fluconazole_gmellonella_cauris_eucast_cfu", x_grid),
+    method = "EUCAST PK/PD relationship"
+  )
+)
+
+pts_3 <- tibble::tribble(
+  ~method, ~x, ~y,
+  "CLSI PK/PD relationship", 2, 1.634,
+  "CLSI PK/PD relationship", 5, 1.130,
+  "CLSI PK/PD relationship", 10, 0.682,
+  "CLSI PK/PD relationship", 20, 0.212,
+  "CLSI PK/PD relationship", 30, -0.078,
+  "CLSI PK/PD relationship", 50, -0.417,
+  "CLSI PK/PD relationship", 100, -0.815,
+  "CLSI PK/PD relationship", 200, -1.142,
+  "CLSI PK/PD relationship", 400, -1.406,
+  "CLSI PK/PD relationship", 550, -1.502,
+  "EUCAST PK/PD relationship", 2, 1.514,
+  "EUCAST PK/PD relationship", 5, 0.936,
+  "EUCAST PK/PD relationship", 10, 0.430,
+  "EUCAST PK/PD relationship", 20, -0.078,
+  "EUCAST PK/PD relationship", 30, -0.346,
+  "EUCAST PK/PD relationship", 50, -0.684,
+  "EUCAST PK/PD relationship", 100, -1.069,
+  "EUCAST PK/PD relationship", 200, -1.359,
+  "EUCAST PK/PD relationship", 290, -1.480
+)
+
+p3_c <- pts_3 |> dplyr::filter(grepl("^CLSI", method))
+p3_e <- pts_3 |> dplyr::filter(grepl("^EUCAST", method))
+stopifnot(
+  max(abs(eval_model("Kroustali_2026_fluconazole_gmellonella_cauris_clsi_cfu", p3_c$x) - p3_c$y)) < 0.025,
+  max(abs(eval_model("Kroustali_2026_fluconazole_gmellonella_cauris_eucast_cfu", p3_e$x) - p3_e$y)) < 0.025
+)
+
+ggplot(fig3_df, aes(x, y)) +
+  geom_line(linewidth = 0.85) +
+  geom_point(data = pts_3, shape = 1, size = 2, colour = "steelblue") +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50") +
+  scale_x_log10(breaks = c(1, 10, 100, 1000)) +
+  coord_cartesian(ylim = c(-3, 3)) +
+  facet_wrap(~method) +
+  labs(
+    x = "fAUC0-24 / MIC",
+    y = "24-h log10 CFU/mL change",
+    title = "Figure 3 -- C. auris 24-hour fungal burden exposure-response",
+    caption = "Replicates Figure 3 of Kroustali 2026 (line: packaged model; circles: digitised curve checkpoints)."
+  ) +
+  theme_bw()
+```
+
+## Replicating Figure 5 (*Candida auris* 7-day larval survival)
+
+```{r figure-5, fig.height = 4.0, fig.width = 9}
+fig5_df <- dplyr::bind_rows(
+  data.frame(
+    x = x_grid,
+    y = 100 * eval_model("Kroustali_2026_fluconazole_gmellonella_cauris_clsi_surv", x_grid),
+    method = "CLSI PK/PD relationship for C. auris"
+  ),
+  data.frame(
+    x = x_grid,
+    y = 100 * eval_model("Kroustali_2026_fluconazole_gmellonella_cauris_eucast_surv", x_grid),
+    method = "EUCAST PK/PD relationship for C. auris"
+  )
+)
+
+pts_5 <- tibble::tribble(
+  ~method, ~x, ~y,
+  "CLSI PK/PD relationship for C. auris", 5, 5.33,
+  "CLSI PK/PD relationship for C. auris", 50, 75.65,
+  "CLSI PK/PD relationship for C. auris", 75, 86.10,
+  "CLSI PK/PD relationship for C. auris", 100, 91.02,
+  "CLSI PK/PD relationship for C. auris", 200, 97.42,
+  "EUCAST PK/PD relationship for C. auris", 3, 5.80,
+  "EUCAST PK/PD relationship for C. auris", 10, 31.19,
+  "EUCAST PK/PD relationship for C. auris", 30, 73.09,
+  "EUCAST PK/PD relationship for C. auris", 50, 86.33,
+  "EUCAST PK/PD relationship for C. auris", 75, 92.74,
+  "EUCAST PK/PD relationship for C. auris", 100, 95.72
+)
+
+p5_c <- pts_5 |> dplyr::filter(grepl("^CLSI", method))
+p5_e <- pts_5 |> dplyr::filter(grepl("^EUCAST", method))
+stopifnot(
+  max(abs(100 * eval_model("Kroustali_2026_fluconazole_gmellonella_cauris_clsi_surv", p5_c$x) - p5_c$y)) < 1.0,
+  max(abs(100 * eval_model("Kroustali_2026_fluconazole_gmellonella_cauris_eucast_surv", p5_e$x) - p5_e$y)) < 1.5
+)
+
+ggplot(fig5_df, aes(x, y)) +
+  geom_line(linewidth = 0.85) +
+  geom_point(data = pts_5, shape = 1, size = 2, colour = "steelblue") +
+  geom_hline(yintercept = c(50, 80, 90), linetype = "dotted", colour = "grey60") +
+  scale_x_log10(breaks = c(1, 10, 100, 1000)) +
+  coord_cartesian(ylim = c(0, 100)) +
+  facet_wrap(~method) +
+  labs(
+    x = "fAUC0-24 / MIC",
+    y = "7-day survival (%)",
+    title = "Figure 5 -- C. auris 7-day larval survival exposure-response",
+    caption = "Replicates Figure 5 of Kroustali 2026 (line: packaged model; circles: digitised curve checkpoints)."
+  ) +
+  theme_bw()
+```
+
+# Replicating Figure 6 (clinical PTA and PK/PD cutoffs)
+
+Kroustali 2026 projected clinical probability of target attainment (PTA) for
+the *C. auris* 90% 7-day survival targets (`EI90` derived from the packaged
+survival models) using human fluconazole `AUC0-24` mean +/- SD values of
+`350 +/- 67.20`, `813.3 +/- 156.95`, `1110.3 +/- 213.18`, and
+`1661.7 +/- 319.04 mg*h/L` for 400, 800, 1200, and 1600 mg/day with 12%
+human serum protein binding (`fu = 0.88`). Evaluating the exact lognormal
+tail probability `P(fu * AUC / MIC >= EI90)` reproduces the Figure 6 curves
+deterministically without Monte Carlo sampling noise.
+
+```{r figure-6, fig.height = 4.2, fig.width = 9}
+human_pk <- tibble::tribble(
+  ~dose, ~auc_mean, ~auc_sd,
+  "400 mg/d", 350.0, 67.20,
+  "800 mg/d", 813.3, 156.95,
+  "1200 mg/d", 1110.3, 213.18,
+  "1600 mg/d", 1661.7, 319.04
+) |>
+  dplyr::mutate(
+    dose = factor(dose, levels = c("400 mg/d", "800 mg/d", "1200 mg/d", "1600 mg/d")),
+    sdlog = sqrt(log(1 + (auc_sd / auc_mean)^2)),
+    meanlog = log(auc_mean) - 0.5 * sdlog^2
+  )
+
+ei90_targets <- tibble::tribble(
+  ~method, ~ei90,
+  "CLSI and C. auris",
+  solve_surv_target("Kroustali_2026_fluconazole_gmellonella_cauris_clsi_surv", 0.90),
+  "EUCAST and C. auris",
+  solve_surv_target("Kroustali_2026_fluconazole_gmellonella_cauris_eucast_surv", 0.90)
+)
+
+mic_grid <- 2^(-4:6)
+
+pta_df <- human_pk |>
+  tidyr::crossing(ei90_targets) |>
+  tidyr::crossing(mic = mic_grid) |>
+  dplyr::mutate(
+    req_auc = ei90 * mic / 0.88,
+    pta_pct = 100 * stats::plnorm(req_auc, meanlog = meanlog, sdlog = sdlog, lower.tail = FALSE)
+  )
+
+pecoff_tbl <- pta_df |>
+  dplyr::group_by(method, dose) |>
+  dplyr::summarise(
+    pecoff = max(mic[pta_pct >= 95]),
+    pta_at_pecoff = round(pta_pct[mic == pecoff], 1),
+    .groups = "drop"
+  )
+
+pecoff_tbl |>
+  dplyr::rename(
+    "Panel" = method,
+    "Fluconazole dose" = dose,
+    "PECOFF, PTA >= 95% (mg/L)" = pecoff,
+    "PTA at PECOFF (%)" = pta_at_pecoff
+  ) |>
+  knitr::kable(caption = "Model-derived clinical PK/PD cutoffs (PECOFFs) for C. auris 90% larval survival.")
+
+# Deterministic assertions matching Figure 6:
+# 400 mg/d covers MIC <= 2 mg/L for both CLSI and EUCAST;
+# 1200 mg/d achieves >= 95% PTA at MIC 8 mg/L for EUCAST (~99.9%) and 90.8%
+# for CLSI (matching the ~92% plotted in Figure 6 left); 1600 mg/d covers
+# MIC <= 8 mg/L for CLSI and <= 16 mg/L for EUCAST.
+get_pta <- function(m, d, x) {
+  v <- pta_df$pta_pct[pta_df$method == m & pta_df$dose == d & pta_df$mic == x]
+  stopifnot(length(v) == 1L)
+  v
+}
+stopifnot(
+  get_pta("CLSI and C. auris", "400 mg/d", 2) > 95,
+  get_pta("CLSI and C. auris", "400 mg/d", 4) < 20,
+  get_pta("CLSI and C. auris", "800 mg/d", 4) > 95,
+  get_pta("CLSI and C. auris", "1600 mg/d", 8) > 95,
+  get_pta("EUCAST and C. auris", "400 mg/d", 2) > 95,
+  get_pta("EUCAST and C. auris", "1200 mg/d", 8) > 95
+)
+
+ggplot(pta_df, aes(mic, pta_pct, colour = dose)) +
+  geom_line(linewidth = 0.85) +
+  geom_point(size = 1.6) +
+  geom_hline(yintercept = 95, linetype = "dotted", colour = "grey40") +
+  scale_x_log10(
+    breaks = mic_grid,
+    labels = c("0.06", "0.125", "0.25", "0.5", "1", "2", "4", "8", "16", "32", "64")
+  ) +
+  coord_cartesian(ylim = c(0, 100)) +
+  facet_wrap(~method) +
+  labs(
+    x = "C. auris MIC (mg/L)",
+    y = "Probability of target attainment (%)",
+    colour = "Fluconazole dose",
+    title = "Figure 6 -- Clinical PTA for C. auris 90% survival target",
+    caption = "Replicates Figure 6 of Kroustali 2026 using packaged EI90 targets and published human AUC0-24 distributions."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+# Assumptions and deviations
+
+* **Methods equation print typo.** Methods (PK/PD Analysis) prints the
+  denominator of the variable-slope sigmoid Emax equation as `(EI50 + EI^n)`
+  without the exponent `n` on `EI50`. The standard Hill form
+  `(EI50^n + EI^n)` is required for `EI = EI50` to yield 50% of `Emax - Emin`
+  and reproduces every printed quantile (`EI50`, `EI80`, `EI90`) and every
+  plotted curve to sub-pixel precision.
+* **Back-solved Hill slopes for 7-day survival.** Kroustali 2026 does not
+  print the Hill coefficient `n` for the four 7-day survival curves, but
+  because drug-free control mortality was 100% (`Emin = 0`) and the curves
+  asymptote at 100% (`Emax = 1`), the three printed quantiles (`EI50`, `EI80`,
+  `EI90`) overdetermine `n` via `ln(4) / ln(EI80 / EI50)` and
+  `ln(9) / ln(EI90 / EI50)`. Both ratios agree to 3-4 significant figures for
+  all four fits (`1.726`, `1.622`, `2.184`, and `2.184`), and the resulting
+  curves match Figures 2F and 5 to 0.15-1.05% RMSE.
+* **Digitised asymptotes and Hill slopes for 24-hour CFU change.** For the
+  four 24-hour fungal burden curves, Kroustali 2026 prints `50% Emax`
+  (`EI50`), net stasis, and 1-log kill without printing `E0`, `Emax`, or `n`.
+  The maintainers digitised the fitted curves of Figure 3 (287 pixel columns
+  CLSI, 254 EUCAST; free-fit RMSE 0.005 log10 CFU/mL) and Figure 2E (232 pixel
+  columns CLSI, 164 EUCAST; free-fit RMSE 0.004 log10 CFU/mL), recovering
+  `e0 = 2.60`, `emax = -2.00` for *C. auris* and symmetric `e0 = 1.25`,
+  `emax = -1.25` for *C. albicans* (explaining why stasis equals `50% Emax`
+  for *C. albicans*), with `hill` = `0.609`, `0.650`, `0.699`, and `0.717`.
+  All eight CFU targets (stasis and 1-log kill across all four fits) reproduce
+  within 0.6%.
+* **Figure-only EUCAST CFU targets.** The *C. auris* EUCAST 24-hour CFU
+  targets (`50% Emax = 12.1`, stasis `18.1`, 1-log kill `87.3`, `R^2 = 0.886`)
+  are printed inside the Figure 3 right panel and are not repeated in the
+  Results text.
+* **Abstract vs. Results rounding on *C. albicans* `EI90`.** The Abstract
+  lists *C. albicans* `EI90` as `76.5` (CLSI) and `68.9` (EUCAST), whereas
+  Results and Figure 2F print `76.6` and `69.0`. The packaged survival models
+  yield `76.57` and `68.92`, consistent with both to 0.1.
+* **CLSI 1200 mg/day PTA at MIC 8 mg/L.** The Results prose states that
+  `>= 1200 mg/d` gives `> 95%` PTA up to MIC 8 mg/L for both methods; on
+  Figure 6 (left panel), the 1200 mg/day diamond at CLSI MIC 8 mg/L sits at
+  ~92% (matching the analytical lognormal PTA of 90.8%), while 1600 mg/day
+  reaches 100% and EUCAST 1200 mg/day reaches 99.9%.
+* **No standalone PK model, IIV, or residual error.** Larval hemolymph PK was
+  analysed non-compartmentally, and the Prism regressions report `R^2` only.
+  All eight models therefore carry no PK ODE, no `eta` parameters, and
+  `addSd = fixed(0)`.
+* **Erratum check.** Europe PMC and CrossRef showed no correction or erratum
+  notices for `doi:10.1093/infdis/jiag182` as of 2026-12-23.

@@ -1,0 +1,14 @@
+names:
+- fibrosis
+role: 'Liver fibrosis stage 0-4: 0 none, 1 perisinusoidal or periportal, 2 perisinusoidal
+  and portal or periportal, 3 bridging fibrosis, 4 cirrhosis (Tran 2026 Table S1).
+  Ordinal PD output.'
+source_aliases:
+- alias: Fibrosis
+  note: '`Fibrosis` -- Tran 2026 Table 1.'
+  from: header
+example_models: Tran_2026_pioglitazone_fibrosis_mbma.R
+notes: Liver fibrosis. Pulmonary fibrosis endpoints are lung-function measures (for
+  example FVC) and have their own names.
+gloss: canonical NASH CRN fibrosis stage output
+section: Liver-histology ordinal scores (NASH CRN)

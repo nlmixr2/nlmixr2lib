@@ -1,0 +1,36 @@
+names:
+- SURG_CPB_STD
+type: binary
+scope: general
+units: (binary)
+description: '1 = the subject''s cardiac operation was performed on a standard (conventional)
+  cardiopulmonary-bypass circuit -- an open-reservoir extracorporeal circulation (ECC)
+  system, typically with a roller pump, hard-shell venous reservoir and cardiotomy
+  suction; 0 = off-pump surgery, or surgery on minimally invasive extracorporeal circulation
+  (`SURG_CPB_MINI`). Subject-level and time-fixed: it records which circuit type the
+  operation used and carries the same value on every record of the subject, including
+  pre-bypass and post-operative records. Captures the composite disposition effects
+  attributed to the circuit type (priming-volume hemodilution, circuit sequestration,
+  hypothermia, systemic inflammatory response).'
+reference_category: 0 (off-pump surgery when `SURG_CPB_MINI` is also 0).
+source_aliases:
+- alias: ECC
+  note: '`ECC` -- used in `Santavy_2022_cefazolin.R` (Santavy 2022 Table 2 footnote:
+    `Log (Vd2) = log (Vd2_pop) + beta_Vd2_MECC x MECC + beta_Vd2_ECC x ECC + eta_Vd2`;
+    same orientation, no value transformation).'
+  from: bullet
+example_models: Santavy_2022_cefazolin.R
+notes: General scope because on-pump versus off-pump, and conventional versus minimally
+  invasive circuits, are routine covariates in cardiac-surgery popPK. Mutually exclusive
+  with `SURG_CPB_MINI`; a paper that pools both circuit types into one on-pump indicator
+  should set `SURG_CPB_STD` and `SURG_CPB_MINI` from the per-patient circuit where
+  known, or register a pooled sibling if it is not. Distinct from the time-varying
+  intra-operative phase windows `CPB_ON` / `CPB_REWARM` / `CPB_POST` (which mark WHEN
+  a record falls relative to the bypass run), from `T_CPB` (the duration of the run
+  in minutes), and from the ECMO family (a different, post-operative or critical-care
+  circuit). Record the circuit hardware, priming, hematocrit and temperature management
+  in `covariateData[[SURG_CPB_STD]]$notes`, since what counts as "standard" varies
+  by centre.
+gloss: canonical for cardiac surgery performed on standard cardiopulmonary bypass
+  (conventional extracorporeal circulation)
+section: Surgical history / disease state

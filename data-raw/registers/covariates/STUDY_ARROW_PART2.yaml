@@ -1,0 +1,29 @@
+names:
+- STUDY_ARROW_PART2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the ARROW PK Substudy Part 2 (the antiretroviral-dosing
+  substudy of the ARROW trial in African children living with HIV-1), 0 = record from
+  any other study pooled into the analysis. Per-record (study-fixed) binary indicator.
+reference_category: 0 (all other pooled studies; relative bioavailability fixed at
+  1).
+source_aliases:
+- alias: F1
+  note: '`F1` study term -- used in `Chandasana_2024b_abacavir.R`; Chandasana 2024
+    Table 1 names the two estimates "F, tablet ARROW PK Substudy Part 2" and "F, solution
+    ARROW PK Substudy Part 2".'
+  from: bullet
+example_models:
+- Chandasana_2024b_abacavir.R
+- Kang_2026_abacavir.R
+notes: The source model included this term because abacavir exposure observed in ARROW
+  PK Substudy Part 2 was substantially higher than in the other pooled studies despite
+  similar doses and formulations (Chandasana 2024 "ABC Pediatric PopPK Model"), i.e.
+  it absorbs an unexplained between-study bioavailability shift rather than a mechanistic
+  covariate effect. The effect is formulation-specific within the substudy, so it
+  is always paired with a formulation indicator. Sibling of the other `STUDY_<id>`
+  members; scoped specific because the reference category is the paper's own pooled-study
+  set.
+gloss: canonical for ARROW PK Substudy Part 2 study indicator
+section: Formulation / assay / study

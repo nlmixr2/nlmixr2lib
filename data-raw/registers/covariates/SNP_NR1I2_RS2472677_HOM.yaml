@@ -1,0 +1,19 @@
+names:
+- SNP_NR1I2_RS2472677_HOM
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the *NR1I2* (pregnane X receptor, PXR)
+  63396C>T polymorphism (rs2472677). 1 = homozygous variant (TT); 0 = otherwise (CC
+  or CT). Recessive-model encoding. Time-fixed per subject (germline genotype).
+reference_category: 0 (CC or CT). If a future paper resolves a distinct heterozygote
+  effect, register a paired `SNP_NR1I2_RS2472677_HET` following the `SNP_ABCG2_RS2231142_HET`
+  / `_HOM` precedent.
+example_models: Chanruang_2026_dolutegravir.R
+notes: Auto-approved member of the `SNP_<GENE>_RS<rsid>_HOM` family. A different *NR1I2*
+  locus from `SNP_NR1I2_RS2461817_HOM` and `SNP_NR1I2_RS3814055_HOM`; do not pool
+  them. When a paper models a gene-gene interaction as a single combined-genotype
+  indicator, encode it as the product of the component indicators in `model()` rather
+  than registering a composite column, so each component stays reusable.
+gloss: canonical for NR1I2 (PXR) 63396C>T (rs2472677) homozygous-variant indicator
+section: Pharmacogenomic SNPs

@@ -1,0 +1,14 @@
+names:
+- lm_adapt
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lm_adapt: log-transformed additional infected-cell clearance rate from acquired
+    immunity.
+example_models:
+- Esmaeili_2024_nirmatrelvir_covid19.R
+- Esmaeili_2025_molnupiravir_covid19.R
+- Owens_2024_covid19_treiv.R
+gloss: canonical log-transformed additional infected-cell clearance rate from acquired
+  immunity, Esmaeili 2024 and Esmaeili 2025 and Owens 2024 models
+section: Parameters shared within one model lineage

@@ -1,0 +1,30 @@
+names:
+- livivc_tscale
+type: log-transformed-pk
+role: 'Log of the time-scaling factor `b2` of a Levy-type IVIVC time-scaling function,
+  in which the in vivo release equals the in vitro release evaluated on a rescaled
+  clock, `rvivo(t) = a1 + a2 * rvitro(tt)`, `tt = b1 + b2 * t^b3`. `b2` converts in
+  vivo time into in vitro time: `b2 < 1` (with `b3 = 1`) means the in vivo release
+  is slower than the dissolution test. Units are in vitro time per (in vivo time)^b3;
+  dimensionless only when `b3 = 1`. The bare counterpart inside `model` is `ivivc_tscale`.'
+source_aliases:
+- alias: b2
+  note: '`b2`, `B2` -- Gomeni 2019 Eq. 3 / Eq. 10, Table S3 and NONMEM control stream
+    (''time-scaling'').'
+  from: bullet
+- alias: Tscale
+  note: '`Tscale` -- Kushwah 2021 Eq. 5 and Section 3.3.3 (Phoenix WinNonlin IVIVC
+    Toolkit).'
+  from: bullet
+example_models:
+- Gomeni_2019_methylphenidate_ivivc.R
+- Kushwah_2021_rivaroxaban.R
+notes: Ratified by the maintainers 2026-11-25 as part of the `ivivc_` family (`ivivc_int`,
+  `ivivc_slope`, `ivivc_tshift`, `livivc_tscale`, `livivc_tshape`). The family keeps
+  the general five-factor structure so a user can re-fit or override any factor; at
+  `a1 = 0`, `a2 = 1`, `b1 = 0`, `b2 = 1`, `b3 = 1` the in vivo release equals the
+  in vitro release. Distinct from `ra` / `ra2`, which scale time inside one Weibull
+  process of the dissolution function itself; the IVIVC factor rescales the clock
+  of the whole dissolution function.
+gloss: canonical log-transformed IVIVC time-scaling factor
+section: Log-transformed structural PK parameters

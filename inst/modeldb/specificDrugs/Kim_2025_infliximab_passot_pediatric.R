@@ -57,8 +57,7 @@ Kim_2025_infliximab_passot_pediatric <- function() {
       description = "Age",
       units = "years",
       type = "continuous",
-      reference_category = "age >= 15 years (multiplier 1)",
-      notes = "Entered as a dichotomy at 15 years rather than as a continuous effect, and only on Vc: the multiplier is 1 for age >= 15 years and exp(-0.396) = 0.673 for age < 15 years. This is the only covariate that distinguishes the paediatric variant of the Passot model from the adult variant. Time-invariant in the Kim 2025 validation dataset.",
+      notes = "Entered as a dichotomy at 15 years rather than as a continuous effect, and only on Vc: the multiplier is 1 for age >= 15 years and exp(-0.396) = 0.673 for age < 15 years. This is the only covariate that distinguishes the paediatric variant of the Passot model from the adult variant. Time-invariant in the Kim 2025 validation dataset. Reference: age >= 15 years (multiplier 1).",
       source_name = "AGE"
     )
   )

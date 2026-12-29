@@ -1,0 +1,640 @@
+---
+title: "Lithium PBPK in Pregnancy (Horton 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lithium PBPK in Pregnancy (Horton 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.8)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta, include = FALSE}
+mod <- readModelDb("Horton_2012_lithium_pbpk")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Adv Bioinformatics. 2012;2012:352729](https://doi.org/10.1155/2012/352729) ([PMC3369391](https://pmc.ncbi.nlm.nih.gov/articles/PMC3369391/))
+
+# Population
+
+Horton et al. (2012) developed a deterministic eight-compartment flow-limited
+physiologically based pharmacokinetic (PBPK) model for oral controlled-release
+lithium carbonate (`Li2CO3`) in a reference adult woman in the first trimester
+of pregnancy and her fetus. The model adapts the classical Bischoff et al.
+(1971) methotrexate PBPK architecture by adding brain, uterus, and
+first-trimester fetus compartments alongside plasma, thyroid, bone,
+gastrointestinal (GI) tract, and kidneys (Figure 1 of the source).
+
+No individual clinical cohort was fitted (`n_subjects = 0`). All organ volumes,
+organ blood flows, tissue-to-plasma equilibrium distribution ratios, renal
+clearance (`20 mL/min`), and the lithium content conversion factor (`8/300 mEq`
+Li per `mg` `Li2CO3`) are literature-fixed reference values tabulated in Table 1
+of Horton et al. (2012) (drawn from Lexi-Comp Online, pregnancy physiology, bone
+physiology, and adult organ physiology references). Because first-trimester
+fetal renal function is immature, renal elimination from the fetus is assumed
+negligible and the fetus exchanges lithium solely via perfusion through the
+uterus. The fetal partition coefficient (`R_F = 0.8`) is an arbitrary scaling
+constant selected because absolute teratogenic fetal lithium concentrations are
+not measured clinically; simulated fetal exposures are interpreted relative to
+regimens clinically documented to cause birth defects (`450/900 mg` and
+`900/900 mg` twice daily).
+
+The same population metadata are available programmatically via
+`rxode2::rxode(readModelDb("Horton_2012_lithium_pbpk"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an in-file trailing comment next to
+each `ini()` entry in `inst/modeldb/specificDrugs/Horton_2012_lithium_pbpk.R`.
+The table below collects all 25 fixed parameters and all model equations in one
+place for audit.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `conv_li` | `8/300` mEq/mg | Table 1, 'Conversion factor for lithium content of drug dose' (`8/300 mEq (mmol) Li/mg dose`) |
+| `ld1` | `log(240)` min (`4 h`) | Section 2.3 Eq (11), `delta_t = 4 hours`; Section 3.1 ('drug release occurs over four hours') |
+| `lcl_renal` (`kk`) | `log(20)` mL/min | Table 1, 'Kidney clearance rate (kk)' = `20 mL/min`; Section 3.1 |
+| `lv_plasma` (`V_P`) | `log(5200)` mL | Table 1, Plasma (`V_P`) = `5200 mL` |
+| `lv_bone` (`V_B`) | `log(7273)` mL | Table 1, Bone (`V_B`) = `7273 mL` (8 kg bone mass / 1.1 g/mL bone density) |
+| `lv_kidney` (`V_K`) | `log(280)` mL | Table 1, Kidney (`V_K`) = `280 mL` |
+| `lv_uterus` (`V_U`) | `log(1000)` mL | Table 1, Uterus (`V_U`) = `1000 mL` |
+| `lv_gut` (`V_G`) | `log(1650)` mL | Table 1, Gastrointestinal (GI) tract (`V_G`) = `1650 mL` |
+| `lv_thyroid` (`V_T`) | `log(13)` mL | Table 1, Thyroid (`V_T`) = `13 mL` |
+| `lv_brain` (`V_Br`) | `log(1450)` mL | Table 1, Brain (`V_Br`) = `1450 mL` |
+| `lv_fetus` (`V_F`) | `log(150)` mL | Table 1, Fetus, 1st Trimester (`V_F`) = `150 mL` |
+| `lq_bone` (`Q_B`) | `log(272)` mL/min | Table 1, Blood flow to Bone (`Q_B`) = `272 mL/min` |
+| `lq_kidney` (`Q_K`) | `log(1240)` mL/min | Table 1, Blood flow to Kidney (`Q_K`) = `1240 mL/min` |
+| `lq_uterus` (`Q_U`) | `log(475)` mL/min | Table 1, Blood flow to Uterus (`Q_U`) = `475 mL/min` |
+| `lq_gut` (`Q_G`) | `log(1100)` mL/min | Table 1, Blood flow to GI Tract (`Q_G`) = `1100 mL/min` |
+| `lq_thyroid` (`Q_T`) | `log(60)` mL/min | Table 1, Blood flow to Thyroid (`Q_T`) = `60 mL/min` |
+| `lq_brain` (`Q_Br`) | `log(700)` mL/min | Table 1, Blood flow to Brain (`Q_Br`) = `700 mL/min` |
+| `lq_fetus` (`Q_F`) | `log(300)` mL/min | Table 1, Blood flow to Fetus, 1st trimester (`Q_F`) = `300 mL/min` |
+| `lkp_bone` (`R_B`) | `log(1.5)` | Table 1, Tissue to plasma equilibrium distribution ratio, Bone (`R_B`) = `1.5` |
+| `lkp_kidney` (`R_K`) | `log(1)` | Table 1, Kidney (`R_K`) = `1` |
+| `lkp_uterus` (`R_U`) | `log(0.4)` | Table 1, Uterus (`R_U`) = `0.4` |
+| `lkp_gut` (`R_G`) | `log(1)` | Table 1, GI Tract (`R_G`) = `1` |
+| `lkp_thyroid` (`R_T`) | `log(1.5)` | Table 1, Thyroid (`R_T`) = `1.5` |
+| `lkp_brain` (`R_Br`) | `log(1.5)` | Table 1, Brain (`R_Br`) = `1.5` |
+| `lkp_fetus` (`R_F`) | `log(0.8)` | Table 1, Fetus (`R_F`) = `0.8` (arbitrary scaling constant; Section 2.1) |
+| `d/dt(brain)` | `Q_Br * (C_P - C_Br / R_Br)` | Section 2.3, Eq (4) (amount form `V_Br * dC_Br/dt`) |
+| `d/dt(thyroid)` | `Q_T * (C_P - C_T / R_T)` | Section 2.3, Eq (5) |
+| `d/dt(bone)` | `Q_B * (C_P - C_B / R_B)` | Section 2.3, Eq (6) |
+| `d/dt(uterus)` | `Q_U * (C_P - C_U / R_U) + Q_F * (C_F / R_F - C_U / R_U)` | Section 2.3, Eq (7) |
+| `d/dt(fetus)` | `Q_F * (C_U / R_U - C_F / R_F)` | Section 2.3, Eq (8) |
+| `d/dt(kidney)` | `Q_K * (C_P - C_K / R_K) - kk * (C_K / R_K)` | Section 2.3, Eq (9) |
+| `d/dt(gut)` + `f(gut)` + `dur(gut)` | `Q_G * (C_P - C_G / R_G) + G(t)` | Section 2.3, Eqs (10)-(11) |
+| `d/dt(plasma)` | `sum(Q_i * C_i / R_i) - sum(Q_i) * C_P` | Section 2.3, Eq (12) |
+
+# Virtual cohort
+
+Because the model is a deterministic typical-individual PBPK with no covariates,
+no inter-individual variability, and no residual error, each dosing regimen is
+represented by a single reference pregnant woman (`1` virtual subject per
+regimen, with disjoint integer IDs across regimens). Doses are administered in
+`mg` of controlled-release lithium carbonate into `cmt = "gut"` with
+`rate = -2`, which directs `rxode2` to apply the model's `f(gut) = 8/300 mEq/mg`
+and `dur(gut) = 240 min` (`4 h`) zero-order absorption law.
+
+For steady-state ("terminal profile") regimens, each regimen is simulated for
+`20` days (`28,800 min`, roughly `39` plasma half-lives) and evaluated over the
+final `24 h` cycle (`27,360` to `28,800 min`), guaranteeing convergence to the
+periodic steady state well below `1e-10`.
+
+```{r cohort}
+# Single-dose 900 mg event table (0 to 72 h in min for terminal half-life NCA;
+# Figure 2 plots the first 24 h)
+ev_single <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L,
+    time = 0,
+    amt = 900,
+    rate = -2,
+    evid = 1L,
+    cmt = "gut",
+    regimen = "900 mg single"
+  ),
+  tibble::tibble(
+    id = 1L,
+    time = seq(0, 72 * 60, by = 5),
+    amt = NA_real_,
+    rate = NA_real_,
+    evid = 0L,
+    cmt = "plasma",
+    regimen = "900 mg single"
+  )
+)
+
+# All 9 steady-state regimens simulated in Figures 3-5 and Table 2
+ss_regimens <- list(
+  "450/900 mg"         = list(doses = c(450, 900),            times_h = c(0, 12)),
+  "900/900 mg"         = list(doses = c(900, 900),            times_h = c(0, 12)),
+  "700/700 mg"         = list(doses = c(700, 700),            times_h = c(0, 12)),
+  "1000/300 mg"        = list(doses = c(1000, 300),           times_h = c(0, 12)),
+  "300/300/500 mg"     = list(doses = c(300, 300, 500),       times_h = c(0, 8, 16)),
+  "300/300 mg"         = list(doses = c(300, 300),            times_h = c(0, 12)),
+  "300/300/300/300 mg" = list(doses = c(300, 300, 300, 300),  times_h = c(0, 6, 12, 18)),
+  "400/400/400 mg"     = list(doses = c(400, 400, 400),       times_h = c(0, 8, 16)),
+  "600/600 mg"         = list(doses = c(600, 600),            times_h = c(0, 12))
+)
+
+n_days_ss <- 20L
+t_ss_start <- (n_days_ss - 1L) * 1440
+t_ss_end <- n_days_ss * 1440
+
+make_ss_events <- function(regimen_name, doses, times_h, id_val) {
+  doses_df <- dplyr::bind_rows(lapply(0:(n_days_ss - 1L), function(day_idx) {
+    tibble::tibble(
+      id = id_val,
+      time = day_idx * 1440 + times_h * 60,
+      amt = doses,
+      rate = -2,
+      evid = 1L,
+      cmt = "gut",
+      regimen = regimen_name
+    )
+  }))
+  obs_df <- tibble::tibble(
+    id = id_val,
+    time = seq(t_ss_start, t_ss_end, by = 2),
+    amt = NA_real_,
+    rate = NA_real_,
+    evid = 0L,
+    cmt = "plasma",
+    regimen = regimen_name
+  )
+  dplyr::bind_rows(doses_df, obs_df)
+}
+
+ev_ss <- dplyr::bind_rows(lapply(seq_along(ss_regimens), function(i) {
+  nm <- names(ss_regimens)[i]
+  make_ss_events(nm, ss_regimens[[i]]$doses, ss_regimens[[i]]$times_h, id_val = i + 1L)
+}))
+
+stopifnot(!anyDuplicated(unique(ev_single[, c("id", "time", "evid")])))
+stopifnot(!anyDuplicated(unique(ev_ss[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim_single <- rxode2::rxSolve(
+  mod,
+  events = ev_single,
+  keep = "regimen",
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+if (is.null(sim_single$id)) sim_single$id <- 1L
+
+sim_ss <- rxode2::rxSolve(
+  mod,
+  events = ev_ss,
+  keep = "regimen",
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+if (is.null(sim_ss$id)) sim_ss$id <- 2L
+
+# Relative non-negativity guard on the numeric ODE path
+stopifnot(all(sim_single$Cc >= -1e-6 * max(sim_single$Cc, na.rm = TRUE), na.rm = TRUE))
+stopifnot(all(sim_ss$Cfetus >= -1e-6 * max(sim_ss$Cfetus, na.rm = TRUE), na.rm = TRUE))
+```
+
+## Mass-balance and analytical steady-state verification
+
+Because the eight-compartment system is linear and has a single irreversible
+elimination sink (maternal renal clearance `kk = 20 mL/min` acting on
+`C_K / R_K`), two exact analytical identities hold and serve as internal
+structural checks:
+
+1. **Mass conservation**: after a single `900 mg` (`24 mEq` Li) dose, the sum of
+   lithium remaining across all eight compartments plus cumulative renal
+   excretion equals `24 mEq` at every time point.
+2. **Exact periodic steady-state mean**: over a `24 h` (`1440 min`) steady-state
+   cycle with total daily dose `D_day` (in `mEq`), net flux into every
+   non-eliminating organ integrates to zero, giving
+   `C_avg,P = (D_day / (kk * 1440)) * (1 + kk / Q_K) * 1000` (in `mEq/L`) and
+   `C_avg,F = R_F * C_avg,P`.
+
+```{r mass-balance}
+# 1. Mass balance over 10 days (14,400 min) after a single 900 mg (24 mEq) dose
+ev_mb <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 900, rate = -2, evid = 1L, cmt = "gut"),
+  tibble::tibble(id = 1L, time = seq(0, 14400, by = 2), amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "plasma")
+)
+sim_mb <- rxode2::rxSolve(mod, events = ev_mb, rtol = 1e-10, atol = 1e-12, maxsteps = 1e6) |>
+  as.data.frame()
+remaining_meq <- with(
+  sim_mb[nrow(sim_mb), ],
+  plasma + brain + thyroid + bone + uterus + fetus + kidney + gut
+)
+elim_rate <- 20 * (sim_mb$kidney / 280 / 1.0)
+dt_mb <- diff(sim_mb$time)
+excreted_meq <- sum(0.5 * (elim_rate[-1] + elim_rate[-length(elim_rate)]) * dt_mb)
+mb_rel_err <- abs((remaining_meq + excreted_meq) - 24) / 24
+stopifnot(mb_rel_err < 1e-6) # measured ~1e-8 on 2-min grid
+
+# 2. Analytical vs simulated steady-state 24-h fetal average for every regimen
+daily_mg <- vapply(ss_regimens, function(r) sum(r$doses), numeric(1))
+analytic_cf_avg <- (daily_mg * (8 / 300) / (20 * 1440)) * (1 + 20 / 1240) * 0.8 * 1000
+
+ss_check <- sim_ss |>
+  dplyr::filter(time >= t_ss_start, time <= t_ss_end) |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    sim_avg = sum(0.5 * (Cfetus[-1] + Cfetus[-dplyr::n()]) * diff(time)) / 1440,
+    sim_max = max(Cfetus),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    analytic_avg = analytic_cf_avg[regimen],
+    rel_err = abs(sim_avg / analytic_avg - 1)
+  )
+stopifnot(all(ss_check$rel_err < 1e-4)) # measured ~1e-5
+```
+
+Over `10` days after a `900 mg` (`24.000 mEq`) dose, `r sprintf("%.4f", remaining_meq)`
+mEq remains in tissues and `r sprintf("%.4f", excreted_meq)` mEq is renally
+excreted (mass-balance relative error `r sprintf("%.2e", mb_rel_err)`). Across
+all nine steady-state regimens, the simulated `24 h` time-averaged fetal
+concentration agrees with the exact analytical value to within
+`r sprintf("%.4f%%", 100 * max(ss_check$rel_err))`.
+
+# Replicate published figures
+
+## Figure 2: Single 900 mg dose across all eight organs
+
+```{r figure-2, fig.height = 6.5}
+# Replicates Figure 2 of Horton et al. (2012): single 900 mg controlled-release
+# dose (24 mEq Li over 4 h = 0.1 mEq/min), 0-24 h across all eight compartments.
+sim_f2 <- sim_single |>
+  dplyr::filter(time <= 24 * 60) |>
+  dplyr::mutate(time_h = time / 60)
+
+f2_primary <- sim_f2 |>
+  dplyr::select(time_h, Brain = Cbrain, Plasma = Cc, Fetus = Cfetus, Uterus = Cuterus) |>
+  tidyr::pivot_longer(-time_h, names_to = "Compartment", values_to = "Concentration") |>
+  dplyr::mutate(
+    Panel = "(b) Primary compartments (Brain, Plasma, Fetus, Uterus)",
+    Compartment = factor(Compartment, levels = c("Brain", "Plasma", "Fetus", "Uterus"))
+  )
+
+f2_secondary <- sim_f2 |>
+  dplyr::select(time_h, Bone = Cbone, Thyroid = Cthyroid, Gut = Cgut, Kidneys = Ckidney, Plasma = Cc) |>
+  tidyr::pivot_longer(-time_h, names_to = "Compartment", values_to = "Concentration") |>
+  dplyr::mutate(
+    Panel = "(c) Secondary compartments (Bone, Thyroid, Gut, Kidneys, Plasma)",
+    Compartment = factor(Compartment, levels = c("Bone", "Thyroid", "Gut", "Kidneys", "Plasma"))
+  )
+
+dplyr::bind_rows(f2_primary, f2_secondary) |>
+  ggplot(aes(x = time_h, y = Concentration, colour = Compartment, linetype = Compartment)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~Panel, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Lithium concentration (mEq/L)",
+    title = "Figure 2 -- Single 900 mg controlled-release lithium carbonate dose",
+    caption = "Replicates Figure 2(b) and 2(c) of Horton et al. (2012) (4 h release at 0.1 mEq/min)."
+  ) +
+  theme_bw()
+```
+
+Peak concentrations after the single `900 mg` dose occur at `4.00 h` in plasma
+(`1.09 mEq/L`) and GI tract (`1.18 mEq/L`), `4.02-4.03 h` in brain
+(`1.63 mEq/L`), thyroid (`1.64 mEq/L`), fetus (`0.87 mEq/L`), and uterus
+(`0.44 mEq/L`), and `4.53 h` in slowly perfused bone (`1.48 mEq/L`), matching
+Figure 2(b)-(c) of Horton et al. (2012).
+
+## Figure 3: Terminal profiles for regimens known to cause birth defects
+
+```{r figure-3, fig.height = 6.2}
+# Replicates Figure 3(a) and 3(b) of Horton et al. (2012): terminal steady-state
+# profiles for 450/900 mg and 900/900 mg twice-daily regimens.
+sim_f3 <- sim_ss |>
+  dplyr::filter(regimen %in% c("450/900 mg", "900/900 mg")) |>
+  dplyr::mutate(
+    time_h = (time - t_ss_start) / 60,
+    Panel = dplyr::if_else(
+      regimen == "450/900 mg",
+      "(a) 450 mg morning / 900 mg evening (pathological reference)",
+      "(b) 900 mg twice daily (pathological)"
+    )
+  ) |>
+  dplyr::select(Panel, time_h, Brain = Cbrain, Plasma = Cc, Fetus = Cfetus, Uterus = Cuterus) |>
+  tidyr::pivot_longer(-c(Panel, time_h), names_to = "Compartment", values_to = "Concentration") |>
+  dplyr::mutate(Compartment = factor(Compartment, levels = c("Brain", "Plasma", "Fetus", "Uterus")))
+
+ggplot(sim_f3, aes(x = time_h, y = Concentration, colour = Compartment, linetype = Compartment)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~Panel, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Time in 24 h terminal cycle (h)",
+    y = "Lithium concentration (mEq/L)",
+    title = "Figure 3 -- Terminal steady-state profiles for pathological regimens",
+    caption = "Replicates Figure 3(a) and 3(b) of Horton et al. (2012)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4: Eliminated dosage regimens (700/700 mg and 1000/300 mg)
+
+```{r figure-4}
+# Replicates Figure 4 of Horton et al. (2012): fetal lithium concentration for
+# 700/700 mg and 1000/300 mg vs the 450/900 mg pathological maximum and average.
+path_ref <- ss_check |> dplyr::filter(regimen == "450/900 mg")
+path_max <- path_ref$sim_max
+path_avg <- path_ref$sim_avg
+
+# Verify Section 3.3 elimination criteria:
+# - 700/700 mg exceeds the pathological average while staying below the peak
+# - 1000/300 mg exceeds the pathological peak while staying below the average
+r700 <- ss_check |> dplyr::filter(regimen == "700/700 mg")
+r1000 <- ss_check |> dplyr::filter(regimen == "1000/300 mg")
+stopifnot(r700$sim_avg > path_avg, r700$sim_max < path_max)
+stopifnot(r1000$sim_max > path_max, r1000$sim_avg < path_avg)
+
+sim_f4 <- sim_ss |>
+  dplyr::filter(regimen %in% c("700/700 mg", "1000/300 mg")) |>
+  dplyr::mutate(time_h = (time - t_ss_start) / 60)
+
+ggplot(sim_f4, aes(x = time_h, y = Cfetus, colour = regimen)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = path_max, linetype = "dashed", colour = "black") +
+  geom_hline(yintercept = path_avg, linetype = "dotted", colour = "black") +
+  annotate("text", x = 23.5, y = path_max + 0.03, label = "450/900 mg max", hjust = 1, size = 3.2) +
+  annotate("text", x = 23.5, y = path_avg + 0.03, label = "450/900 mg avg", hjust = 1, size = 3.2) +
+  scale_y_continuous(limits = c(0, 1.65)) +
+  labs(
+    x = "Time in 24 h terminal cycle (h)",
+    y = "Fetal lithium concentration (mEq/L)",
+    colour = "Regimen",
+    title = "Figure 4 -- Model-eliminated regimens exceeding pathological thresholds",
+    caption = "Replicates Figure 4 of Horton et al. (2012)."
+  ) +
+  theme_bw()
+```
+
+## Figure 5: Model-suggested reduced-risk dosage regimens
+
+```{r figure-5}
+# Replicates Figure 5 of Horton et al. (2012): fetal lithium concentration for
+# 300/300, 300/300/500, 400/400/400, and 300/300/300/300 mg/day.
+reduced_regs <- c("300/300 mg", "300/300/500 mg", "400/400/400 mg", "300/300/300/300 mg", "600/600 mg")
+red_tbl <- ss_check |> dplyr::filter(regimen %in% reduced_regs)
+stopifnot(all(red_tbl$sim_max < path_max), all(red_tbl$sim_avg < path_avg))
+# Confirm Section 3.4 finding: 300x4 peak stays below the pathological average
+# while 400x3 peak rises slightly above it, and peak decreases with dose splitting.
+stopifnot(
+  red_tbl$sim_max[red_tbl$regimen == "300/300/300/300 mg"] < path_avg,
+  red_tbl$sim_max[red_tbl$regimen == "400/400/400 mg"] > path_avg,
+  red_tbl$sim_max[red_tbl$regimen == "300/300/300/300 mg"] <
+    red_tbl$sim_max[red_tbl$regimen == "400/400/400 mg"],
+  red_tbl$sim_max[red_tbl$regimen == "400/400/400 mg"] <
+    red_tbl$sim_max[red_tbl$regimen == "600/600 mg"]
+)
+
+sim_f5 <- sim_ss |>
+  dplyr::filter(regimen %in% c("300/300 mg", "300/300/500 mg", "400/400/400 mg", "300/300/300/300 mg")) |>
+  dplyr::mutate(time_h = (time - t_ss_start) / 60)
+
+ggplot(sim_f5, aes(x = time_h, y = Cfetus, colour = regimen)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = path_max, linetype = "dashed", colour = "black") +
+  geom_hline(yintercept = path_avg, linetype = "dotted", colour = "black") +
+  annotate("text", x = 23.5, y = path_max + 0.03, label = "450/900 mg max", hjust = 1, size = 3.2) +
+  annotate("text", x = 23.5, y = path_avg + 0.03, label = "450/900 mg avg", hjust = 1, size = 3.2) +
+  scale_y_continuous(limits = c(0, 1.65)) +
+  labs(
+    x = "Time in 24 h terminal cycle (h)",
+    y = "Fetal lithium concentration (mEq/L)",
+    colour = "Regimen",
+    title = "Figure 5 -- Model-suggested reduced-risk lithium regimens",
+    caption = "Replicates Figure 5 of Horton et al. (2012)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+## Single-dose maternal plasma NCA (900 mg)
+
+```{r pknca-single}
+sim_sd_nca <- sim_single |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, regimen)
+
+# Defensive time = 0 guarantee
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, regimen) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, regimen, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, regimen, time)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | regimen + id,
+  concu = "mEq/L",
+  timeu = "min"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  ev_single |>
+    dplyr::filter(evid == 1) |>
+    dplyr::select(id, time, amt, regimen),
+  amt ~ time | regimen + id,
+  doseu = "mg"
+)
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd))
+
+sd_res <- as.data.frame(nca_sd$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life"))
+
+sd_cmax <- sd_res$PPORRES[sd_res$PPTESTCD == "cmax"]
+sd_tmax_h <- sd_res$PPORRES[sd_res$PPTESTCD == "tmax"] / 60
+sd_t12_h <- sd_res$PPORRES[sd_res$PPTESTCD == "half.life"] / 60
+sd_aucinf <- sd_res$PPORRES[sd_res$PPTESTCD == "aucinf.obs"]
+# Exact analytical AUC0-inf for 24 mEq dose:
+# AUC_P = (Dose_mEq / kk) * (1 + kk / Q_K) * 1000 = 1219.355 min*mEq/L
+auc_analytic <- (24 / 20) * (1 + 20 / 1240) * 1000
+stopifnot(abs(sd_tmax_h - 4.0) < 0.05)
+stopifnot(abs(sd_t12_h - 12.4) < 0.2)
+stopifnot(abs(sd_aucinf / auc_analytic - 1) < 1e-3)
+
+tibble::tibble(
+  metric = c("Cmax", "Tmax", "Terminal half-life (t1/2)", "AUC0-inf (obs)"),
+  simulated = c(
+    sprintf("%.4f mEq/L", sd_cmax),
+    sprintf("%.2f h (%.0f min)", sd_tmax_h, sd_tmax_h * 60),
+    sprintf("%.2f h (%.1f min)", sd_t12_h, sd_t12_h * 60),
+    sprintf("%.2f min*mEq/L (%.2f h*mEq/L)", sd_aucinf, sd_aucinf / 60)
+  ),
+  source_statement = c(
+    "~1.09 mEq/L (Figure 2b)",
+    "~4 h (Section 3.1, end of 4 h release)",
+    "~12 h (Section 3.1; 10.74 h to 50% drop from peak)",
+    sprintf("%.2f min*mEq/L (exact mass balance)", auc_analytic)
+  )
+) |>
+  dplyr::rename(
+    "Maternal plasma NCA metric" = metric,
+    "Simulated (PKNCA)" = simulated,
+    "Horton et al. (2012)" = source_statement
+  ) |>
+  knitr::kable(caption = "Single-dose 900 mg maternal plasma NCA verified by PKNCA.")
+```
+
+## Steady-state fetal NCA across all regimens (Table 2 and Section 3.2)
+
+```{r pknca-ss}
+sim_ss_nca <- sim_ss |>
+  dplyr::filter(!is.na(Cfetus)) |>
+  dplyr::mutate(Cfetus = pmax(Cfetus, 0)) |>
+  dplyr::select(id, time, Cfetus, regimen)
+
+conc_ss_obj <- PKNCA::PKNCAconc(
+  sim_ss_nca,
+  Cfetus ~ time | regimen + id,
+  concu = "mEq/L",
+  timeu = "min"
+)
+dose_ss_obj <- PKNCA::PKNCAdose(
+  ev_ss |>
+    dplyr::filter(evid == 1) |>
+    dplyr::select(id, time, amt, regimen),
+  amt ~ time | regimen + id,
+  doseu = "mg"
+)
+intervals_ss <- data.frame(
+  start = t_ss_start,
+  end = t_ss_end,
+  cmax = TRUE,
+  cav = TRUE,
+  cmin = TRUE,
+  auclast = TRUE
+)
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ss_obj, dose_ss_obj, intervals = intervals_ss))
+```
+
+## Comparison against published NCA
+
+```{r nca-compare}
+published_fetal <- tibble::tribble(
+  ~regimen,             ~cav,  ~cmax,
+  "450/900 mg",         0.965, 1.434,
+  "900/900 mg",         1.300, 1.700,
+  "300/300/500 mg",     0.796, 1.021,
+  "300/300 mg",         0.419, 0.570,
+  "300/300/300/300 mg", 0.867, 0.960,
+  "400/400/400 mg",     0.860, 1.019,
+  "600/600 mg",         0.886, 1.141
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ss,
+  reference = published_fetal,
+  by = "regimen",
+  units = c(cav = "mEq/L", cmax = "mEq/L"),
+  tolerance_pct = 20
+)
+
+# Assert tight agreement: Cmax within 1% across all 7 regimens (and <= 0.1% on
+# all 6 Table 2 rows) and Cavg within 10% across all 7 regimens.
+ss_res_wide <- as.data.frame(nca_ss$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cav")) |>
+  dplyr::select(regimen, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::inner_join(published_fetal, by = "regimen", suffix = c("_sim", "_ref"))
+
+stopifnot(nrow(ss_res_wide) == nrow(published_fetal))
+stopifnot(all(abs(ss_res_wide$cmax_sim / ss_res_wide$cmax_ref - 1) < 0.01))
+stopifnot(all(abs(ss_res_wide$cav_sim / ss_res_wide$cav_ref - 1) < 0.10))
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (PKNCA) vs. published steady-state fetal lithium concentrations (Table 2 and Section 3.2 of Horton et al. 2012). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Every steady-state fetal `Cmax` reported in Table 2 is reproduced to within
+`0.1%` (and `900/900 mg`, reported to two significant digits as `1.7` in Section
+3.2, to `+0.6%`). No row exceeds the `20%` tolerance. The `1.9%` to `7.8%`
+positive offset in `Cavg` is explained in Assumptions and deviations below.
+
+# Assumptions and deviations
+
+- **Concentration unit-label correction (`mEq/L` vs. printed `mEq/mL`).**
+  Horton et al. (2012) print `mEq/mL` throughout the text (Section 3), Table 2,
+  and Figures 2-5. Dimensional analysis of Table 1 proves that the plotted and
+  tabulated numerical values are in `mEq/L` (`= mmol/L` for monovalent `Li+`),
+  not `mEq/mL`: a `900 mg` `Li2CO3` dose equals `900 * 8/300 = 24 mEq` Li, and
+  the equilibrium distribution volume summed across all eight compartments
+  (`V_P + sum(V_i * R_i)`) is `20,754 mL` (`20.75 L`), giving a concentration on
+  the order of `24 mEq / 20.75 L = 1.16 mEq/L` (`0.00116 mEq/mL`). Clinical
+  therapeutic serum lithium levels in humans are `0.6-1.2 mEq/L`. Accordingly,
+  the model converts internal `mEq/mL` tissue concentrations by multiplying by
+  `1000` so that all outputs (`Cc`, `Cbrain`, `Cfetus`, etc.) are in `mEq/L` and
+  match every numerical value in Figures 2-5 and Table 2.
+- **Absorption-rate axis-label typo in Figures 2(a) and 3(a)-(b).** The
+  controlled-release absorption pulse for `900 mg` (`24 mEq`) over `4 h`
+  (`240 min`) is `24 / 240 = 0.1 mEq/min` (and `0.05 mEq/min` for `450 mg`),
+  matching Equation (11) and Section 2.3 ("mEq/minute"); the figure y-axis label
+  prints `mEq/hr` for these `mEq/min` values (`6 mEq/hr` and `3 mEq/hr`).
+- **Steady-state average fetal concentration (`Cavg`, `+1.9%` to `+7.8%` vs.
+  Table 2).** For any linear time-invariant ODE system at periodic steady state,
+  the exact `24 h` time-averaged concentration depends only on total daily dose.
+  Thus all three `1200 mg/day` regimens (`300x4`, `400x3`, `600x2`) have the
+  exact same time-weighted steady-state fetal average of `0.9032 mEq/L`
+  (`(32 / (20 * 1440)) * (1 + 20 / 1240) * 0.8 * 1000`). Table 2 reports
+  slightly lower and regimen-varying averages (`0.867`, `0.860`, and `0.886`),
+  which is consistent with unweighted arithmetic averaging (`mean()`) over
+  non-uniform adaptive MATLAB `ode45` time steps clustered near dose-pulse
+  discontinuities (and the non-equilibrated initial-condition transient visible
+  at `t = 0` in Figures 3-5).
+- **Dosing interface.** Oral controlled-release lithium carbonate doses are
+  supplied in `mg` (`Li2CO3`) into `cmt = "gut"` with `rate = -2`. Inside
+  `model()`, `f(gut) <- conv_li` (`8/300 mEq/mg`) converts dose mass to `mEq` of
+  lithium ion and `dur(gut) <- d1` (`240 min = 4 h`) enforces the constant
+  zero-order release rate of Equation (11).
+- **Deterministic model (no IIV or residual error).** Horton et al. (2012)
+  published a deterministic forward PBPK simulation with no inter-individual
+  variability and no residual-error model; none is invented here.
+- **Fetal partition coefficient (`R_F = 0.8`).** As noted in Section 2.1 of the
+  paper, `R_F` was chosen arbitrarily because clinical fetal lithium partition
+  data are unavailable; simulated `Cfetus` values provide relative comparisons
+  against pathological regimens rather than validated absolute fetal levels.
+- **Compartment naming.** `thyroid`, `uterus`, and `fetus` are declared in
+  `paper_specific_compartments`; `plasma`, `brain`, `bone`, `kidney`, and `gut`
+  use the canonical names.
+- **Supplements and errata.** No supplementary material accompanies PMC3369391,
+  and no published erratum or corrigendum is attached to the PMC record (last
+  record update 2026-09-12).

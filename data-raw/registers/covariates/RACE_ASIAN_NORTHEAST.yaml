@@ -1,0 +1,33 @@
+names:
+- RACE_ASIAN_NORTHEAST
+type: binary
+scope: specific
+units: (binary)
+description: 1 = North East Asian heritage (worldwide Chinese, Japanese, or Korean),
+  0 = non-North East Asian. Composite indicator analogous to `RACE_ASIAN` but specifically
+  restricted to the East Asian subgroup most-relevant to ICH E5 ethnic-sensitivity
+  / Asian-region bridging analyses.
+reference_category: 0 (any non-North East Asian race, including South / Southeast
+  Asian, White, Black, etc.).
+source_aliases:
+- alias: RACE_NEAS
+  note: '`RACE_NEAS` -- prior canonical name (pre-2026-06-19 readability standardization).'
+  from: bullet
+- alias: RAC4
+  note: '`RAC4` -- used in `Zhou_2021_belimumab.R` (Zhou 2021 Table 2 footnote d).'
+  from: bullet
+- alias: EASTASIA
+  note: '`EASTASIA` -- used in `Yao_2025_acalabrutinib.R` (Yao 2025 Table 3 ''EASTASIA,
+    Chinese and Japanese patients''; no value transformation).'
+  from: bullet
+example_models:
+- Zhou_2021_belimumab.R
+- Xiong_2022_tepotinib.R
+- Yao_2025_acalabrutinib.R
+notes: Distinct from the broader `RACE_ASIAN` (which can include South / Southeast
+  Asian populations) because Zhou 2021 specifically tested whether Chinese/Japanese/Korean
+  patients had different PK from the rest of the dataset; the analysis explicitly
+  compared `RAC4` (North East Asian) against alternative race definitions and chose
+  `RAC4` by AIC.
+gloss: canonical for North East Asian composite race indicator
+section: Race / ethnicity

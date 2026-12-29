@@ -1,0 +1,26 @@
+names:
+- ABCB1_HAP_TTT
+type: binary
+scope: specific
+units: (binary)
+description: Binary haplotype indicator for the *ABCB1* `TTT` haplotype across the
+  rs1128503 (1236C>T, exon 12, synonymous Gly412Gly) / rs2032582 (2677G>T/A, exon
+  21, Ala893Ser/Thr) / rs1045642 (3435C>T, exon 26, synonymous Ile1145Ile) SNP block.
+  1 = subject carries at least one `TTT` haplotype (heterozygous or homozygous; pooled
+  because the homozygote frequency was < 0.1 in the de Wit 2016 cohort); 0 = no `TTT`
+  haplotype. Time-fixed per subject (germline haplotype).
+reference_category: 0 (no `TTT` haplotype).
+example_models: deWit_2016_everolimus.R
+notes: The `TTT` haplotype of *ABCB1* (P-glycoprotein, MDR1 efflux transporter) is
+  associated with enhanced P-gp efflux activity and reduced everolimus bioavailability
+  (de Wit 2016 Discussion paragraph 5); de Wit cites prior evidence that the same
+  `TTT` haplotype also reduces exposure / efficacy of other P-gp substrates [refs
+  20-22 in the paper], although directionally inconsistent results have been reported
+  [refs 7, 23, 24]. Het and hom carriers were pooled in de Wit 2016 because the homozygote
+  frequency was < 0.1 (Methods 'Pharmacogenetic analysis'); future extractions that
+  estimate separate het / hom effects should register paired `ABCB1_HAP_TTT_HET` and
+  `ABCB1_HAP_TTT_HOM` indicators following the `SLCO1B1_HAP15_HET` / `SLCO1B1_HAP15_HOM`
+  precedent above. Distinct from any individual ABCB1 SNP indicator (rs1128503, rs2032582,
+  rs1045642 alone) because the haplotype is the cis combination tested jointly.
+gloss: canonical for ABCB1 TTT haplotype carrier indicator
+section: Pharmacogenomic SNPs

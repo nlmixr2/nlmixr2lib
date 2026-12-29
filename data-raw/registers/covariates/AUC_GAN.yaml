@@ -1,0 +1,27 @@
+names:
+- AUC_GAN
+type: continuous
+scope: specific
+units: mg*day/L
+description: 'Time-varying gantenerumab serum AUC over the 4-week dosing interval
+  at steady state (delivered as SC Q4W or IV titration in the source trials, expressed
+  here as a 4-week interval-AUC to match the paper''s Kout stimulation term), used
+  as the driver of the linear stimulation term on the amyloid plaque elimination rate
+  Kout in the van Maanen 2025 amyloid plaque turnover model (paper Eq 6: `Stim_GAN
+  = slope_gan * (AUC_GAN / MW_GAN)`). The van Maanen 2025 analysis derives gantenerumab
+  AUC from the Portron 2020 phase 1 single active dose PK data (Table S1). Units:
+  Same unit convention as `AUC_ADU`. Document per-model via `covariateData[[AUC_GAN]]$units`.'
+source_aliases:
+- alias: AUC_mAb
+  note: '`AUC_mAb` (for gantenerumab) -- printed name in van Maanen 2025 Eq 6 and
+    Figure 1.'
+  from: bullet
+example_models: vanMaanen_2025_amyloid.R
+notes: 'Reference: set to 0 in periods where gantenerumab is not administered. Reference
+  regimen (Table S3): GRADUATE 1/2 titration to 1020 mg every 4 weeks (delivered as
+  510 mg SC Q2W) after a 9-month step-up sequence of 120 -> 255 -> 510 -> 1020 mg
+  per 4 weeks. Specific scope. Sibling anti-A-beta mAb AUC canonicals `AUC_ADU`, `AUC_DON`,
+  `AUC_LEC` follow the same convention.'
+gloss: canonical for gantenerumab serum AUC over the 4-week dosing interval at steady
+  state
+section: Drug exposure metrics

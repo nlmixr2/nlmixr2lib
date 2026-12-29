@@ -1,0 +1,19 @@
+names:
+- ornithine
+role: 'L-ornithine (ORN), the counter-ion of L-ornithine phenylacetate that is released
+  1:1 with phenylacetic acid after intravenous administration and measured in plasma
+  as a separate analyte. Endogenous: plasma ORN has a non-zero baseline, which the
+  founding model adds to the prediction (`c0_ornithine`) rather than carrying as a
+  state. Carries `central_ornithine`, `lcl_ornithine`, `lvc_ornithine`, `lc0_ornithine`,
+  the `Cc_ornithine` observation and `propSd_ornithine`.'
+source_aliases:
+- alias: ORN
+  note: '`ORN`, `A1`, `CLORN`, `VORN`, `BASE` -- Wang 2022 Section 3.1, ESM Table
+    S2 and the ESM control streams.'
+  from: bullet
+example_models: Wang_2022_ornithinePhenylacetate.R
+notes: The full name is used rather than `orn`, which is short enough to be ambiguous.
+  It names a co-administered moiety rather than a metabolite, so it is not a precursor
+  of `pagn`; the two species share no mass flow in the founding model.
+gloss: canonical L-ornithine co-administered analyte suffix
+section: Miscellaneous metabolite suffixes

@@ -1,0 +1,20 @@
+names:
+- STRAIN_C57BI6
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary within-species mouse-strain indicator: 1 = subject is a C57BI/6
+  mouse, 0 = subject is a mouse of the reference strain (in the founding example,
+  NMRI). Used to gate strain-specific fractional multipliers on structural PK parameters
+  within a mouse popPK model when the source paper pools two strains and reports a
+  fractional strain effect.'
+reference_category: 0 (NMRI mouse in Larsen 2018; other reference strains permitted
+  for future extractions provided the per-paper reference is documented in `covariateData[[STRAIN_C57BI6]]$notes`).
+example_models: Larsen_2018_factorviia_mouse.R
+notes: 'Analogous to the `RACE_<GROUP>` naming family for human race indicators: `STRAIN_<GROUP>`
+  gives each within-species strain-of-interest its own binary indicator, with the
+  reference strain implicitly encoded as `0`. A future mouse popPK model that pools
+  additional strains (e.g., BALB/c, C3H) should register a parallel canonical (`STRAIN_BALBC`,
+  `STRAIN_C3H`,...) rather than overload this one.'
+gloss: canonical for C57BI/6 mouse-strain indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

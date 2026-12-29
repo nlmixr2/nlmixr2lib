@@ -134,6 +134,13 @@ the paper:
 ```{r figure-2-and-6-30min}
 ev_30 <- make_events(dose_umolkg = 20, dur_min = 30, tmax = 200)
 sim_30 <- as.data.frame(rxSolve(mod_typical, ev_30))
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(sim_30$Cc)),
+  all(is.finite(sim_30$NEFA))
+)
 
 ggplot(sim_30, aes(time, Cc)) +
   geom_line(linewidth = 0.7) +
@@ -156,6 +163,11 @@ ggplot(sim_30, aes(time, NEFA)) +
 ```{r figure-2-and-6-300min}
 ev_300 <- make_events(dose_umolkg = 51, dur_min = 300, tmax = 600)
 sim_300 <- as.data.frame(rxSolve(mod_typical, ev_300))
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_300$Cc)),
+  all(is.finite(sim_300$NEFA))
+)
 
 ggplot(sim_300, aes(time, Cc)) +
   geom_line(linewidth = 0.7) +
@@ -255,6 +267,11 @@ property of the published model, not a translation error -- see
 ```{r baseline-check}
 ev_baseline <- make_events(dose_umolkg = 0, dur_min = 0, tmax = 120, dt = 5)
 sim_b <- as.data.frame(rxSolve(mod_typical, ev_baseline))
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_b$Cc)),
+  all(is.finite(sim_b$NEFA))
+)
 Cp_baseline_nm <- sim_b$Cc[sim_b$time == 0][1] * 1000   # nmol/L
 NEFA_t0        <- sim_b$NEFA[sim_b$time == 0][1]
 cat(sprintf("Cp_baseline (typical) = %s nmol/L (paper: 6.80 nmol/L)\n",
@@ -280,11 +297,16 @@ window.
 ```{r ss-hold}
 ev_hold <- make_events(dose_umolkg = 0, dur_min = 0, tmax = 1440, dt = 30)
 sim_hold <- as.data.frame(rxSolve(mod_typical, ev_hold))
-range_Cc <- range(sim_hold$Cc, na.rm = TRUE)
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_hold$Cc)),
+  all(is.finite(sim_hold$NEFA))
+)
+range_Cc <- range(sim_hold$Cc)
 # NEFA equilibrates after the moderator chain (~8 / ktol ~ 300 min);
 # evaluate the tail of the simulation for steady-state stability.
 nefa_tail <- sim_hold$NEFA[sim_hold$time >= 720]
-nefa_drift <- diff(range(nefa_tail, na.rm = TRUE))
+nefa_drift <- diff(range(nefa_tail))
 cat(sprintf("Cc range over 24 h: [%g, %g] umol/L\n", range_Cc[1], range_Cc[2]))
 cat(sprintf("NEFA range over 12-24 h tail: %g mmol/L (max - min)\n", nefa_drift))
 stopifnot(diff(range_Cc) < 1e-5)
@@ -303,6 +325,11 @@ sim_low  <- as.data.frame(rxSolve(mod_typical, ev_pert,
                                   inits = c(nefa = 0.3 * 0.606)))
 sim_high <- as.data.frame(rxSolve(mod_typical, ev_pert,
                                   inits = c(nefa = 2.0 * 0.606)))
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_low$NEFA)),
+  all(is.finite(sim_high$NEFA))
+)
 bind_rows(
   sim_low  |> mutate(scenario = "Start at 0.3 x R0"),
   sim_high |> mutate(scenario = "Start at 2.0 x R0")
@@ -353,13 +380,15 @@ stopifnot(!anyDuplicated(unique(events_cohort[, c("id", "time", "evid", "cmt")])
 sim_cohort <- rxode2::rxSolve(mod, events_cohort,
                               keep = c("regimen")) |>
   as.data.frame()
+# Simulated columns used below are finite.
+stopifnot(all(is.finite(sim_cohort$NEFA)))
 
 sim_cohort |>
   dplyr::filter(time >= -30) |>
   group_by(regimen, time) |>
-  summarise(med = median(NEFA, na.rm = TRUE),
-            lo  = quantile(NEFA, 0.10, na.rm = TRUE),
-            hi  = quantile(NEFA, 0.90, na.rm = TRUE),
+  summarise(med = median(NEFA),
+            lo  = quantile(NEFA, 0.10),
+            hi  = quantile(NEFA, 0.90),
             .groups = "drop") |>
   ggplot(aes(time, med)) +
   geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +

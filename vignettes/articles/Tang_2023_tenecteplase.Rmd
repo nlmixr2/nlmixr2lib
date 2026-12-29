@@ -104,10 +104,10 @@ encoded.
 | `e_wt_cl_q` (fixed) | 0.750 | Table 1 "Exponent for WT on CL and Q", no RSE; Results run 13 |
 | `e_wt_vc_vp` (fixed) | 1.00 | Table 1 "Exponent for WT on volume", no RSE; Results run 13 |
 | `e_crcl_cl` | 0.322 | Table 1 "CRCL-NM effect on CL" (RSE 10.6%); Eq. 9 |
-| `lbl_tpa` (background signal BS) | 18.6 ng/mL | Table 1 "BS, ng/mL" (RSE 5.48%); Eq. 2 |
+| `lrbase_tpa` (background signal BS) | 18.6 ng/mL | Table 1 "BS, ng/mL" (RSE 5.48%); Eq. 2 |
 | `vc_eta_scale` | 0.913 | Table 1 "IIV CL - IIV Vc scaler" (RSE 5.87%); Results run 7 |
 | `etalcl` | SD 0.199 | Table 1 "IIV CL, CV" (RSE 11.0%, shrinkage 12.0%) |
-| `etalbl_tpa` | SD 0.285 | Table 1 "IIV BS, CV" (RSE 18.5%, shrinkage 25.5%) |
+| `etalrbase_tpa` | SD 0.285 | Table 1 "IIV BS, CV" (RSE 18.5%, shrinkage 25.5%) |
 | `etaexpSd` | SD 0.789 | Table 1 "IIV RUV, CV" (RSE 10.7%, shrinkage 0%) |
 | `expSd` | 0.311 | Table 1 "LogAdd RUV tenecteplase, CV" (RSE 7.74%) |
 | Reference patient (WT, CRCL-NM) | 81.8 kg, 82.6 mL/min/70 kg | Results "Evaluation of Covariate Effect by Simulation" |

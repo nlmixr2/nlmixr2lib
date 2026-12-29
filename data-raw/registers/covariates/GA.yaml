@@ -1,0 +1,11 @@
+names:
+- GA
+type: continuous
+scope: general
+units: weeks
+description: Gestational age at birth. Time-fixed per subject.
+example_models:
+- Hu_2026_clesrovimab.R
+- Clegg_2024_nirsevimab.R
+gloss: canonical for gestational age at birth
+section: Pediatric / maturation

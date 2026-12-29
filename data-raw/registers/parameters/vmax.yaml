@@ -1,0 +1,7 @@
+names:
+- vmax
+type: bare-pk
+role: Maximum metabolic rate for saturable elimination (amount / time).
+notes: Replaces the deprecated `vm` name.
+gloss: canonical bare Michaelis-Menten Vmax
+section: Bare structural PK parameters

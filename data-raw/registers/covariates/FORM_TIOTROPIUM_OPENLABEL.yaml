@@ -1,0 +1,25 @@
+names:
+- FORM_TIOTROPIUM_OPENLABEL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = tiotropium was given open-label, 0 = blinded (the model reference).
+reference_category: 0 (blinded administration).
+source_aliases:
+- alias: DRGOL1
+  note: '`DRGOL1` / `DRGOL2` / `DRGOL3` -- the Yang 2026 control streams set an open-label
+    flag per treatment slot.'
+  from: bullet
+example_models: Yang_2026_copd_fev1_adipd_mbma.R
+notes: Strictly a TRIAL-CONDUCT covariate rather than a formulation, and is registered
+  in the `FORM_<drug>_<variant>` family only because it selects between two variants
+  of one drug's effect in exactly the way the other members do; the alternative of
+  a general `OPENLABEL` covariate was rejected because the estimated effect is a tiotropium-specific
+  potency ratio, not a generic unblinding bias, and pooling it across drugs would
+  be unsupported. The direction is counterintuitive -- open-label administration reducing
+  rather than inflating the measured effect -- and reflects that the open-label tiotropium
+  arms served as active comparators in trials of other drugs rather than as the trial's
+  own test arm. The founding control stream records that "blinded tio never given
+  with another drug being OL in dataset".
+gloss: canonical for the open-label tiotropium administration indicator
+section: COPD FEV1 meta-analysis columns

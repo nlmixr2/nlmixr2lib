@@ -1,0 +1,21 @@
+names:
+- STUDY_ERENUMAB_S2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = animal enrolled in Study 2 of the two 12-week erenumab immune-tolerance
+  studies in Sprague-Dawley rats analysed by Gupta 2025 (1 mg/kg weekly SC erenumab
+  given as aggregates, with or without tacrolimus/sirolimus); 0 = Study 1 (10 mg/kg
+  weekly SC erenumab monomer, with or without methotrexate or tacrolimus/sirolimus).
+  Time-fixed per animal.
+reference_category: 0 (Study 1).
+example_models: Gupta_2025_erenumab_rat.R
+notes: Member of the auto-approved `STUDY_<id>` family. Acts only on variance terms
+  and the assay cut-off, never on a typical value; the paper attributes the separate
+  terms to different bioanalytical assays, instruments, erenumab batches and animal
+  batches in studies run 15 months apart. In the source data it is identical to `FORM_ERENUMAB_AGGREGATE`
+  (every Study 2 animal received aggregates), but the two are kept separate because
+  they switch different model terms.
+gloss: canonical for the Gupta 2025 / Ryman erenumab rat immune-tolerance Study 2
+  indicator
+section: Formulation / assay / study

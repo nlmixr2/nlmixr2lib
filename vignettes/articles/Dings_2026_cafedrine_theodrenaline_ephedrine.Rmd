@@ -128,7 +128,7 @@ tibble::tribble(
   "conc = effect_slow3 + effect_fast4",                    "Eq. A10", "Printed as A4 + A9; see Errata item 2",
   "anaes_eff = exp(-kdel*T_ANAESTHESIA) - effect_anaesthesia", "Eq. A11", "Rises from 0 at t = 0",
   "hr  = HR_BL  + (rmax_hr - HR_BL)*conc/(conc+ec50_hr) + eff_event_hr*iu",  "Eq. A12", "Emax on the subject's own baseline",
-  "map = MAP_BL + (rmax_map - MAP_BL)*conc/(conc+ec50_map) + eff_bp*anaes_eff + eff_event_pp/3*iu", "Eq. A13", "MAP receives one third of the pulse-pressure step",
+  "map = MEAN_ARTERIAL_PRESSURE_BL + (rmax_map - MEAN_ARTERIAL_PRESSURE_BL)*conc/(conc+ec50_map) + eff_bp*anaes_eff + eff_event_pp/3*iu", "Eq. A13", "MAP receives one third of the pulse-pressure step",
   "sbp = SBP_BL + (rmax_sbp - SBP_BL)*conc/(conc+ec50_sbp) + eff_bp*anaes_eff + eff_event_pp*iu",   "Eq. A14", "SBP receives the full pulse-pressure step",
   "Continuous covariates: (COV/median)^theta",             "Eq. 1",   "Centred at the population median",
   "Categorical covariates: 1 + COV*theta",                 "Eq. 2",   "Fractional change vs reference"
@@ -226,8 +226,8 @@ this subject every covariate ratio is exactly 1.
 ```{r typical-def}
 typical <- data.frame(
   BMI = 30, DBP_BL = 50,
-  HR_PRESURG = 92, MAP_PRESURG = 100, SBP_PRESURG = 139,
-  HR_BL = 84, MAP_BL = 64, SBP_BL = 92,
+  HR_PRESURG = 92, MEAN_ARTERIAL_PRESSURE_PRESURG = 100, SBP_PRESURG = 139,
+  HR_BL = 84, MEAN_ARTERIAL_PRESSURE_BL = 64, SBP_BL = 92,
   SPINAL_BLOCK = 5, T_ANAESTHESIA = 7, T_INCISION = 5, T_UTEROTOMY = 9
 )
 knitr::kable(t(typical), col.names = "Value",
@@ -464,7 +464,7 @@ This is the paper's central chain of reasoning, and it is why the two model
 files belong to one vignette: the maternal simulation supplies three of the
 neonatal predictors.
 
-`DUR_MAP_BELOW_PRESURG` is derived from the simulated MAP-time profile over the
+`DUR_MEAN_ARTERIAL_PRESSURE_BELOW_PRESURG` is derived from the simulated MAP-time profile over the
 window ending at cord clamping. For the typical parturient MAP never recovers to
 her 100 mmHg pre-surgery value within that window, which is exactly the case
 Section 2.3 legislates for: *"If the MAP at the average time of cord clamping
@@ -494,12 +494,12 @@ neo_pred <- neo_arms |>
   dplyr::rowwise() |>
   dplyr::reframe({
     s <- solve_typical(dose, ephedrine)
-    dur <- dur_below_presurg(s, typical$MAP_PRESURG, t_cordclamp)
+    dur <- dur_below_presurg(s, typical$MEAN_ARTERIAL_PRESSURE_PRESURG, t_cordclamp)
     # The maternal model's own per-subject parameters feed the base-excess model.
     maxhr <- exp(ini[["lrmax_hr"]]) * (1 + ini[["e_trt_ephedrine_rmax_hr"]] * ephedrine)
     kel_i <- exp(ini[["lcl"]]) / exp(ini[["lvc"]])
     cov <- data.frame(
-      DUR_MAP_BELOW_PRESURG = dur,
+      DUR_MEAN_ARTERIAL_PRESSURE_BELOW_PRESURG = dur,
       EGA = 262 / 7,                       # Sec 3.1: 262 days; canonical column is weeks
       SPINAL_BLOCK = typical$SPINAL_BLOCK,
       TRT_CAFEDRINE_THEODRENALINE = 1 - ephedrine,
@@ -572,7 +572,7 @@ be_vs_maxhr <- tibble::tibble(maxhr = seq(60, 110, by = 0.5)) |>
   dplyr::mutate(
     be = nini[["be_ua_int"]] +
       nini[["e_trt_cafedrine_theodrenaline_be"]] * 1 +
-      nini[["e_dur_map_below_presurg_be"]] * t_cordclamp +
+      nini[["e_dur_mean_arterial_pressure_below_presurg_be"]] * t_cordclamp +
       nini[["e_spinal_block_be"]] * 5 +
       nini[["e_dose_bupivacaine_mg_be"]] * 10.5 +
       nini[["e_wt_be"]] * 87.6 +

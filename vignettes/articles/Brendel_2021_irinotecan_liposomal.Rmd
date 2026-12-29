@@ -88,8 +88,8 @@ stream printed in the Supplementary Material.
 | `lvc` irinotecan central volume | 4.09 L | Table 2 |
 | `lq` intercompartmental clearance | 1.35 L/week | Table 2 |
 | `lvp` peripheral volume | 0.421 L | Table 2 |
-| `lfr1` direct pathway ratio FR1 | 0.152 | Table 2, 'Fraction of direct ...' |
-| `lfr2` delayed pathway ratio FR2 | 0.629 | Table 2, 'Fraction of delayed ...' |
+| `lclrat_sn38_direct` direct pathway ratio FR1 | 0.152 | Table 2, 'Fraction of direct ...' |
+| `lclrat_sn38_delayed` delayed pathway ratio FR2 | 0.629 | Table 2, 'Fraction of delayed ...' |
 | `lktr` transformation rate after delay | 2 1/week | Table 2 |
 | `lcl_sn38` SN-38 clearance | 19,800 L/week | Table 2 |
 | CL: Asian / previous site / female / oxaliplatin | x 1.204 / 1.515 / 0.799 / 1.339 | Table 2 |
@@ -110,7 +110,7 @@ Two checks on the transcription: every printed %CV equals
 equals the covariance divided by the root product of its two variances.
 
 ```{r trace-checks}
-om <- c(cl = 0.545, vc = 0.066, fr1 = 0.928, fr2 = 0.188, ktr = 0.135, cl_sn38 = 0.126)
+om <- c(cl = 0.545, vc = 0.066, clrat_sn38_direct = 0.928, clrat_sn38_delayed = 0.188, ktr = 0.135, cl_sn38 = 0.126)
 cv_printed <- c(85.2, 26.1, 124, 45.4, 38, 36.6)
 cv_calc <- 100 * sqrt(exp(om) - 1)
 rbind(printed = cv_printed, computed = round(cv_calc, 1))

@@ -1,0 +1,35 @@
+names:
+- DIS_PV
+type: binary
+scope: specific
+units: (binary)
+description: '1 = patient with active polycythemia vera (PV), 0 = the non-PV complement
+  of the myeloproliferative-neoplasm cohort. Time-fixed per subject. PV, essential
+  thrombocythaemia (ET) and primary myelofibrosis (MF) are the three classical BCR-ABL1-negative
+  myeloproliferative neoplasms; PV is distinguished by erythrocytosis with an expanded
+  red-cell mass. The indicator marks the **active PV phenotype**, not a PV history:
+  a patient whose PV has progressed to post-PV myelofibrosis takes the value 0, because
+  the post-PV MF state is clinically and pharmacokinetically indistinguishable from
+  primary MF.'
+reference_category: 0 (non-PV subject; the complement group is paper-defined -- in
+  Ogasawara 2019 it pools primary myelofibrosis, post-PV myelofibrosis, post-ET myelofibrosis
+  and essential thrombocythaemia, i.e. 407 of 452 subjects).
+source_aliases:
+- alias: PV
+  note: '`PV` -- Ogasawara 2019 Table 2 rows "PV on CL/F" and "PV on V2/F" and the
+    footnote b / c equations, where the factor is written `1.54(if PV)` / `1.87(if
+    PV)`. Same orientation, no value transformation.'
+  from: bullet
+example_models: Ogasawara_2019_fedratinib.R
+notes: 'Distinct from `DIS_ET` and a future `DIS_MF` should a paper need to isolate
+  those two arms separately -- Ogasawara 2019 found no difference between MF and ET
+  and therefore pooled them into the reference, so this single indicator is not evidence
+  that the three-way contrast collapses in general. Distinct from `TUM_JAK2_V617F_VAF`,
+  which measures the size of the driver clone rather than the diagnosis: over 95 percent
+  of PV patients carry *JAK2* V617F, but so do roughly half of ET and MF patients,
+  so the VAF column cannot substitute for the diagnosis. Also distinct from the neighbouring
+  `DIS_CML` and `DIS_CMML`, which are BCR-ABL1-positive and MDS/MPN-overlap entities
+  respectively. Scope: specific because the reference complement is paper-defined;
+  promote to general if a second paper ratifies the same PV-versus-other-MPN contrast.'
+gloss: canonical for active polycythemia vera disease-state indicator
+section: Disease state (cross-population indicators)

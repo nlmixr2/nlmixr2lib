@@ -1,0 +1,44 @@
+names:
+- FTMIC_CEFQ
+type: continuous
+scope: specific
+units: percent
+description: 'Percentage of a dosing interval (24 h in Wei 2026, 12 h in Gu 2015)
+  during which the cefquinome concentration exceeds the MIC of the challenge isolate
+  (%T > MIC), supplied to an antibacterial inhibitory sigmoid Emax PK/PD-index model.
+  Unlike `AUCMIC_<DRUG>` and `CMAXMIC_<DRUG>`, this index has no ratio to split: it
+  is a duration statistic already expressed relative to the MIC, so it is always carried
+  whole and there is no `<X>_<DRUG>` plus `mic` alternative form. Follows the `FTMIC_<DRUG>`
+  naming already in use for `FTMIC_TZP` in `Wenker_2024_piperacillin_tazobactam.R`,
+  and is likewise on the PERCENT scale (0-100), not the 0-1 fraction scale -- the
+  fitted EC50 is on the same scale, so a fraction-scaled column would silently mis-scale
+  the sigmoid. Units: 0-100. Document per-model via `covariateData[[FTMIC_CEFQ]]$units`
+  if a source reports the fraction rather than the percentage.'
+example_models:
+- Wei_2026_cefquinome_enrofloxacin_plasma_tmic.R
+- Wei_2026_cefquinome_enrofloxacin_lung_tmic.R
+- Zhou_2015_cefquinome_m4_planktonic_tmic.R
+- Zhou_2015_cefquinome_m21_planktonic_tmic.R
+- Zhou_2015_cefquinome_s45_planktonic_tmic.R
+- Zhou_2015_cefquinome_f27_planktonic_tmic.R
+- Zhou_2015_cefquinome_m4_biofilm_tmic.R
+- Zhou_2015_cefquinome_m21_biofilm_tmic.R
+- Zhou_2015_cefquinome_s45_biofilm_tmic.R
+- Zhou_2015_cefquinome_f27_biofilm_tmic.R
+- Gu_2015_cefquinome_tmic.R
+- Chen_2024_cefquinome_pig_tmic.R
+- Wei_2023_cefquinome_tmic.R
+- Wei_2023_cefquinome_enrofloxacin_tmic.R
+notes: 'Reference: set to 0 for the untreated blank-control record so the sigmoid
+  term vanishes and the predicted change reduces to the zero-exposure value `e0`.
+  Specific scope -- cefquinome-specific. The threshold is MIC(combine), not the cefquinome
+  monotherapy MIC; Wei 2026 compared the two directly and found that the monotherapy-MIC
+  version of %T > MIC placed the bactericidal ENR20 + CEQ10-split arm below the conventional
+  40% cephalosporin threshold, which is why all its fitting uses MIC(combine). See
+  the `AUCMIC_CEFQ` Notes for the arm-by-arm MIC(combine) reconstruction. This is
+  the index Wei 2026 selected as its primary result: the plasma fit has the highest
+  R^2 (0.953) and lowest AIC (14.695) of the six in Table 6, and its 3 log10 CFU/mL
+  target of 37.062% is the paper''s headline PK/PD breakpoint. In the Zhou 2015 models
+  the threshold is the plain monotherapy MIC of the isolate (0.5 ug/mL).'
+gloss: canonical for the cefquinome percentage-of-interval-above-MIC PK/PD index
+section: Drug exposure metrics

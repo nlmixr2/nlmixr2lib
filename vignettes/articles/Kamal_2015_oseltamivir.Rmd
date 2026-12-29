@@ -52,7 +52,7 @@ collects the entries in one place for review.
 |----------------------|-------|-----------------|
 | `lbeta_inf` (log target infection rate) | log(7.41e-4) | Table 2: beta = 7.41E-4 (TCID50/mL)^-1 day^-1, %SEM 10 |
 | `lp_prod` (log viral production rate) | log(2.0e-4) | Table 2: p = 2.0E-4 (TCID50/mL) day^-1, %SEM 9 |
-| `lc_clr` (log virus clearance) | log(3.33) | Table 2: c = 3.33 day^-1, %SEM 22 |
+| `lkel_virus` (log virus clearance) | log(3.33) | Table 2: c = 3.33 day^-1, %SEM 22 |
 | `ldelta_clr` (log infected-cell clearance) | log(2.49) | Table 2: delta = 2.49 day^-1, %SEM 28 |
 | `lemax` (log Emax on log10 p) | log(2.35) | Table 2: Emax = 2.35 log10 units, %SEM 25 |
 | `led50` (log ED50 in mg) | log(3.2) | Table 2: ED50 = 3.2 mg, %SEM 69 (derived from ED50* via Equation 4 footnote) |

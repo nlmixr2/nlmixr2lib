@@ -1,0 +1,6 @@
+names:
+- endo
+role: Endosomal pool inside the named organ.
+example_models: Ayyar_2024_givosiran.R
+gloss: canonical endosomal-pool suffix
+section: PBPK organ sub-compartment suffixes (Ayyar 2024)

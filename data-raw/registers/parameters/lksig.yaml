@@ -1,0 +1,23 @@
+names:
+- lksig
+- ksig
+type: paper-named-param
+role: First-order rate constant (1 / time) governing the build-up of a dimensionless
+  latent `signal` state that saturates at 1, `d/dt(signal) <- ksig * <gate> * (1 -
+  signal)` with `signal(0) <- 0`. The state stands in for a stimulatory influence
+  whose true driver is unmeasured or unidentifiable, and its magnitude is carried
+  separately by an `sstim_signal_<target>` factor. Log-transformed in `ini()`, bare
+  inside `model()`.
+example_models: Bihorel_2017_LY2510924.R
+notes: 'Ratified 2026-09-21 (PMC5613202). Deliberately NOT `lktr`, despite the founding
+  paper calling `Kt` a "signal transit rate": `ktr` in this register is an absorption
+  or maturation transit rate constant moving mass through a chain, whereas this moves
+  no mass at all and the state it fills is a dimensionless switch. Use this only when
+  the paper genuinely leaves the driver unidentified -- when the driver IS measured
+  or dosed, model it (a co-medication K-PD compartment, a time-varying covariate)
+  rather than hiding it behind an empirical signal. The founding authors are explicit
+  that the construct is "largely empirical" and warn against extrapolating it outside
+  the conditions it was fitted in; carry that warning into any model that reuses the
+  family.'
+gloss: canonical first-order build-up rate of an empirical latent stimulatory signal
+section: Neural-ODE (NODE) network parameters

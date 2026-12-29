@@ -1,0 +1,22 @@
+names:
+- FORM_ABA_PHASE2
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject received the abatacept Phase-2 SC formulation (lower-pH
+  excipient blend, ~56% absolute bioavailability), 0 = subject received the Phase-3
+  / commercial SC formulation (the ~81% bioavailability reference). Per-dose-occasion
+  indicator: a single subject can carry both indicator values across phase-2-to-phase-3
+  transition arms.'
+reference_category: 0 (Phase-3 / commercial 125 mg SC formulation; the typical-value
+  bioavailability reference).
+example_models: Li_2019_abatacept.R
+notes: Scoped specific because the Phase-2 vs Phase-3 formulation contrast is tied
+  to the abatacept clinical-development timeline and does not generalise to other
+  drugs. Future Phase-2-vs-commercial bioavailability comparisons for unrelated drug
+  programmes should register their own `FORM_<drug>_PHASE2` canonical rather than
+  reuse this entry. Distinct from the generic `FORM_TABLET` / `FORM_CAPSULE` / `FORM_SUSPENSION`
+  family (oral solid-dosage manipulations) because the contrast here is two SC injectable
+  formulations with different excipient pH.
+gloss: canonical for the abatacept SC phase-2 formulation indicator
+section: Formulation / assay / study

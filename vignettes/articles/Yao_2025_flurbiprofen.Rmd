@@ -84,14 +84,14 @@ readModelDb("Yao_2025_flurbiprofen_s")()$population[
 
 Every `ini()` parameter carries an in-file source-trace comment next to its
 value. The table below collects them in one place for review. `Vp` in the
-source is the CSF compartment volume and is encoded `lvcsf`, following the
+source is the CSF compartment volume and is encoded `lv_csf`, following the
 `Kumpulainen_2010_flurbiprofen` precedent for a named CSF compartment.
 
 | Parameter | S(+) value | R(-) value | Source location |
 |-----------|-----------|-----------|-----------------|
 | `lvc` (Vc, plasma) | 25.6 L | 17.0 L | Table 2 / Table 3, Estimate column |
 | `lcl` (CL, plasma) | 16.7 L/h | 11.8 L/h | Table 2 / Table 3; Discussion restates as 16.67 and 11.76 L/h |
-| `lvcsf` (Vp, CSF) | 32.6 L | 79.1 L | Table 2 / Table 3; abstract restates as the "CSF Vd" |
+| `lv_csf` (Vp, CSF) | 32.6 L | 79.1 L | Table 2 / Table 3; abstract restates as the "CSF Vd" |
 | `lq` (Q, plasma-CSF) | 0.39 L/h | 0.45 L/h | Table 2 / Table 3; abstract restates as the "CSF CL" |
 | `e_bsa_vc` (BSA on Vc) | not retained | 1.37 | Table 3 "BSA on Vc"; Methods Eq. I power form on median-normalised covariate |
 | `e_snp_abcb1_rs1045642_ga_cl` | -1.52 | not retained | Table 2 "ABCB1 (rs1045642) on CL", GA row |
@@ -100,7 +100,7 @@ source is the CSF compartment volume and is encoded `lvcsf`, following the
 | `e_snp_por_rs1057868_gg_cl` | not retained | -2.01 | Table 3 "POR (rs1057868) on CL", GG row |
 | `etalvc` (IIV on Vc) | omega = 0.13 | omega = 0.03 | Table 2 / Table 3, "Interindividual variability" block |
 | `etalcl` (IIV on CL) | omega = 0.16 | omega = 0.12 | Table 2 / Table 3 |
-| `etalvcsf` (IIV on Vp) | omega = 0.25 | omega = 0.22 | Table 2 / Table 3 |
+| `etalv_csf` (IIV on Vp) | omega = 0.25 | omega = 0.22 | Table 2 / Table 3 |
 | `etalq` (IIV on Q) | omega = 0.15 | omega = 0.14 | Table 2 / Table 3 |
 | `addSd` (plasma residual) | 0.003 mg/L | 0.003 mg/L | Table 2 / Table 3, "Plasma, additive error, sigma" |
 | `propSd_Ccsf` (CSF residual) | 0.001 | 0.001 | Table 2 / Table 3, "CSF, multiplicative error, sigma" |
@@ -360,8 +360,8 @@ of `lambda^2 - (k10+k12+k21)*lambda + k10*k21 = 0`, and
 * `AUC(0,T) = A*(1-exp(-alpha*T))/alpha + B*(1-exp(-beta*T))/beta`.
 
 ```{r closed-form-reference}
-closed_form <- function(dose, cl, vc, vcsf, q, tmax_h) {
-  k10 <- cl / vc; k12 <- q / vc; k21 <- q / vcsf
+closed_form <- function(dose, cl, vc, v_csf, q, tmax_h) {
+  k10 <- cl / vc; k12 <- q / vc; k21 <- q / v_csf
   b <- k10 + k12 + k21
   disc <- sqrt(b^2 - 4 * k10 * k21)
   alpha <- (b + disc) / 2
@@ -380,14 +380,14 @@ closed_form <- function(dose, cl, vc, vcsf, q, tmax_h) {
 }
 
 pars <- tibble::tribble(
-  ~enantiomer, ~cl,  ~vc,  ~vcsf, ~q,
+  ~enantiomer, ~cl,  ~vc,  ~v_csf, ~q,
   "S(+)",      16.7, 25.6, 32.6,  0.39,
   "R(-)",      11.8, 17.0, 79.1,  0.45
 )
 
 ref_list <- Map(closed_form,
                 dose = 100, cl = pars$cl, vc = pars$vc,
-                vcsf = pars$vcsf, q = pars$q, tmax_h = 50 / 60)
+                v_csf = pars$v_csf, q = pars$q, tmax_h = 50 / 60)
 names(ref_list) <- pars$enantiomer
 
 reference_nca <- tibble(

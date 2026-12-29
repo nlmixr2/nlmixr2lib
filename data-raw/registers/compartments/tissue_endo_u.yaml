@@ -1,0 +1,10 @@
+names:
+- tissue_endo_u
+role: Unbound antibody in the peripheral-tissue endosomal space (volume `v_tissue_e`);
+  taken up by pinocytosis (`clup_t`), then either binds FcRn (-> `tissue_endo_b`)
+  or is degraded (`kdeg_endo`).
+example_models:
+- Muliaditan_2025_mab_mpbpk_human.R
+- Muliaditan_2025_mab_mpbpk_nhp.R
+gloss: canonical mPBPK peripheral-tissue endosomal unbound drug
+section: Muliaditan 2025 TfR-mediated brain mPBPK states

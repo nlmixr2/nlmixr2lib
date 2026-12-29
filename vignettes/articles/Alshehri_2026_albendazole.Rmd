@@ -1,0 +1,381 @@
+---
+title: "Albendazole and albendazole sulfoxide (Alshehri 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Albendazole and albendazole sulfoxide (Alshehri 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Alshehri_2026_albendazole"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Alshehri_2026_albendazole"))$description`
+* Article: [Antimicrob Agents Chemother. 2026;70(11):e00562-26](https://doi.org/10.1128/aac.00562-26)
+
+Albendazole (ALB) is a prodrug: it is oxidised to the active metabolite
+albendazole sulfoxide (ALB-OX, INN ricobendazole) mainly by hepatic first-pass
+metabolism, and partly in the gut wall before it reaches the circulation.
+Alshehri 2026 fitted ALB and ALB-OX simultaneously in Phoenix NLME (FOCE-ELS).
+The final joint model (Figure 2) has
+
+* a Savic transit-compartment chain (mean transit time MTT, number of transit
+  compartments NTC) delivering the oral dose into an absorption compartment;
+* two first-order exits from that compartment: `Ka` into the two-compartment
+  ALB disposition and `Kgut` straight into the ALB-OX central compartment
+  (pre-systemic formation, which lowered the objective function by 687 points
+  and removed a CWRES-versus-time bias);
+* systemic ALB clearance converting entirely to ALB-OX (formation fraction
+  fixed to 1);
+* two-compartment ALB-OX disposition with linear elimination, and a male-sex
+  effect of `exp(0.44)` = 1.55 on both ALB-OX apparent clearance and central
+  volume.
+
+All clearances and volumes are apparent (divided by the unknown oral
+bioavailability). The ALB-OX observations were multiplied by the molecular-mass
+ratio 0.943 (ALB 265.3 g/mol over ALB-OX 281.3 g/mol) before fitting, so the
+model's `Cc_ricobendazole` is in **albendazole-equivalent** ng/mL. Divide by
+0.943 to obtain the sulfoxide's own mass concentration.
+
+# Population
+
+The model was fitted to 2,545 plasma samples from 140 adults pooled from three
+open-label studies of the ivermectin + diethylcarbamazine + albendazole (IDA)
+regimen (Table 1): 26 healthy adults in Papua New Guinea (NCT03664063, some also
+given azithromycin), 56 LF-infected or uninfected adults in Cote d'Ivoire
+(NCT02845713) and 58 LF patients in Cote d'Ivoire (NCT04410406, some given
+moxidectin). Every subject took a single oral 400 mg albendazole dose after a
+fatty breakfast. Table 2: 98 men (70%) and 42 women (30%); 90 (64%) LF-positive;
+median age 35 years (18-66); median weight 60.45 kg (46-135). Age, sex, weight,
+ALT, AST, creatinine, moxidectin or azithromycin co-administration and LF
+infection status were screened; only sex was retained.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| `lvc` (V_ALB/F) | 550.4 L | Table 3 |
+| `lvp` (Vp_ALB/F) | 976.2 L | Table 3 |
+| `lcl` (CL_ALB/F) | 267 L/h | Table 3 |
+| `lq` (Q_ALB) | 60.6 L/h | Table 3 |
+| `lka` (Ka) | 0.14 1/h | Table 3 |
+| `lmtt` (MTT) | 2.2 h | Table 3 |
+| `lntr` (NTC) | 3 | Table 3 |
+| `lk_ricobendazole_form` (Kgut) | 1.5 1/h | Table 3; Figure 2 |
+| `lvc_ricobendazole` (V_ALB-OX/F, female) | 569.5 L | Table 3; Results sex equation |
+| `lvp_ricobendazole` (Vp_ALB-OX/F) | 108.5 L | Table 3 |
+| `lcl_ricobendazole` (CL_ALB-OX/F, female) | 61.2 L/h | Table 3; Results sex equation |
+| `lq_ricobendazole` (Q_ALB-OX) | 20.3 L/h | Table 3 |
+| `e_male_cl_ricobendazole` | 0.44 | Table 3; Results sex equation |
+| `e_male_vc_ricobendazole` | 0.44 | Table 3; Results sex equation |
+| IIV variances (omega^2) | 0.54, 0.05, 0.56, 1.2, 0.13, 0.96, 0.68, 0.4, 0.3, 0.4 | Table 3 random effects |
+| V_ALB-OX/F - CL_ALB-OX/F correlation | 0.88 | Table 3 |
+| `propSd` (ALB) | 0.57 | Table 3 |
+| `addSd_ricobendazole`, `propSd_ricobendazole` | 0.43 ng/mL, 0.23 | Table 3 |
+| Transit input, Ka and Kgut from the absorption compartment | structure | Figure 2; Results |
+| ALB clearance forms ALB-OX with fraction 1 | structure | Methods |
+| Molecular-mass rescaling 0.943 of ALB-OX | scale | Results |
+| `exp(0.44 x Sex)`, Sex 0 = female, 1 = male | equation | Results |
+
+The Table 3 random-effect values are variances: each parenthesised CV%
+equals `100 * sqrt(exp(omega^2) - 1)` (0.05 gives 22.6%, 0.54 gives 84.6%,
+1.2 gives 152%), so they enter `ini()` unchanged.
+
+```{r model}
+mod <- readModelDb("Alshehri_2026_albendazole")
+ui <- rxode2::rxode2(mod)
+```
+
+# Typical-value checks
+
+The event table doses the `depot` state (the transit input) and observes the
+ALB `central` state; `dvid = 1` marks the observation rows so rxode2 returns
+both algebraic outputs, `Cc` and `Cc_ricobendazole`, at each of them.
+
+```{r typical}
+makeEvents <- function(ids, times, amt = 400) {
+  rbind(
+    data.frame(id = ids, time = 0, amt = amt, cmt = "depot", evid = 1L, dvid = NA_integer_),
+    data.frame(
+      id = rep(ids, each = length(times)), time = rep(times, length(ids)),
+      amt = NA_real_, cmt = "central", evid = 0L, dvid = 1L
+    )
+  ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+longGrid <- sort(unique(c(seq(0, 24, by = 0.05), seq(24.5, 600, by = 0.5))))
+evTyp <- makeEvents(1:2, longGrid) |>
+  dplyr::mutate(SEXF = ifelse(id == 1, 1, 0))
+
+typ <- as.data.frame(rxode2::rxSolve(
+  rxode2::zeroRe(ui), evTyp,
+  returnType = "data.frame", atol = 1e-10, rtol = 1e-10
+)) |>
+  dplyr::mutate(sex = ifelse(id == 1, "Female", "Male"))
+stopifnot(max(typ$Cc) > 1, max(typ$Cc_ricobendazole) > 1)
+
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+typSummary <- typ |>
+  dplyr::group_by(sex) |>
+  dplyr::summarise(
+    cmax_alb = max(Cc),
+    auc_alb = trap(time, Cc),
+    cmax_ox = max(Cc_ricobendazole),
+    tmax_ox = time[which.max(Cc_ricobendazole)],
+    auc_ox = trap(time, Cc_ricobendazole),
+    .groups = "drop"
+  )
+knitr::kable(typSummary, digits = 2)
+```
+
+Two closed-form identities pin the structure. Every milligram of albendazole
+leaves the system only as ALB-OX elimination, so the ALB-OX AUC to infinity
+must equal `dose / CL_ALB-OX/F` (6,536 ng.h/mL for a woman, 4,210 ng.h/mL for a
+man). The female-to-male AUC ratio must then be exactly `exp(0.44)`.
+
+```{r identities}
+theta <- ui$theta
+th <- list(
+  clF = exp(theta[["lcl_ricobendazole"]]),
+  clM = exp(theta[["lcl_ricobendazole"]] + theta[["e_male_cl_ricobendazole"]])
+)
+aucExpected <- c(Female = 400 / th$clF * 1000, Male = 400 / th$clM * 1000)
+aucSim <- setNames(typSummary$auc_ox, typSummary$sex)
+print(rbind(expected = aucExpected, simulated = aucSim))
+stopifnot(
+  all(abs(aucSim / aucExpected[names(aucSim)] - 1) < 2e-3),
+  abs(aucSim[["Female"]] / aucSim[["Male"]] - exp(0.44)) < 1e-2
+)
+```
+
+Of the dose, `Kgut / (Ka + Kgut)` = `r round(1.5 / (1.5 + 0.14) * 100, 1)`%
+is converted pre-systemically; the typical ALB AUC therefore equals
+`dose x Ka / (Ka + Kgut) / CL_ALB/F`.
+
+```{r alb-identity}
+aucAlbExpected <- with(as.list(exp(theta[c("lka", "lk_ricobendazole_form", "lcl")])),
+  400 * lka / (lka + lk_ricobendazole_form) / lcl * 1000)
+stopifnot(abs(typSummary$auc_alb[1] / aucAlbExpected - 1) < 2e-3)
+aucAlbExpected
+```
+
+# Virtual cohort and visual predictive check (Figure 8)
+
+The VPC cohort follows Table 2: 70% men. Its covariate is sex only; the
+other screened covariates have no effect in the final model. Residual error is
+added so the percentile bands are comparable with the observed-data bands of
+Figure 8.
+
+```{r vpc}
+rxode2::rxSetSeed(20261008)
+nVpc <- 200
+vpcTimes <- c(0, 1, 2, 3, 4, 6, 8, 12, 24, 36, 48, 72)
+evVpc <- makeEvents(seq_len(nVpc), vpcTimes) |>
+  dplyr::mutate(SEXF = ifelse(id <= round(0.3 * nVpc), 1, 0))
+
+simVpc <- as.data.frame(rxode2::rxSolve(
+  ui, evVpc,
+  returnType = "data.frame", keep = "SEXF"
+))
+stopifnot(max(simVpc$Cc) > 1)
+
+# Each observation row carries both individual predictions; a residual draw
+# from the model's own error model is added to each.
+vpcLong <- simVpc |>
+  dplyr::filter(time > 0) |>
+  dplyr::select(id, time, Cc, Cc_ricobendazole) |>
+  tidyr::pivot_longer(c(Cc, Cc_ricobendazole), names_to = "analyte", values_to = "pred") |>
+  dplyr::mutate(
+    analyte = ifelse(analyte == "Cc", "ALB", "ALB-OX (ALB-equivalent)"),
+    sd = ifelse(
+      analyte == "ALB",
+      theta[["propSd"]] * pred,
+      sqrt(theta[["addSd_ricobendazole"]]^2 + (theta[["propSd_ricobendazole"]] * pred)^2)
+    ),
+    conc = pred + sd * stats::rnorm(dplyr::n())
+  )
+
+vpcSummary <- vpcLong |>
+  dplyr::group_by(analyte, time) |>
+  dplyr::summarise(
+    p05 = quantile(conc, 0.05), p50 = quantile(conc, 0.50), p95 = quantile(conc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpcSummary, aes(time)) +
+  geom_ribbon(aes(ymin = pmax(p05, 1e-3), ymax = p95), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "firebrick") +
+  facet_wrap(~analyte, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)", y = "Concentration (ng/mL)",
+    caption = "Replicates Figure 8 of Alshehri 2026: simulated 5th, 50th and 95th percentiles (200 subjects, 70% male)."
+  )
+```
+
+```{r vpc-table}
+vpcSummary |>
+  dplyr::filter(time %in% c(4, 12, 24, 48)) |>
+  dplyr::rename("Analyte" = analyte, "Time (h)" = time, "5th" = p05, "Median" = p50, "95th" = p95) |>
+  knitr::kable(digits = 2)
+```
+
+Compared by eye with the observed medians drawn in Figure 8 (values read
+approximately from the published plot, not digitised):
+
+* **ALB-OX** agrees well through 24 h: about 280 ng/mL at 4 h (published peak
+  near 300), about 175 at 12 h (published near 150) and about 60 at 24 h
+  (published near 50). At 48 h the simulated median (about 9 ng/mL) is roughly
+  half the published observed median (near 17).
+* **ALB** is lower than the published medians: about 15 ng/mL at 4 h (published
+  peak near 20-30) and about 0.05 ng/mL at 48 h (published near 0.13), while
+  12 h agrees (about 1 ng/mL). The paper itself reports that the model
+  under-predicts the low ALB percentiles. It links this to samples below the
+  0.1 ng/mL LLOQ that were fitted at their reported values, which this
+  simulation does not reproduce.
+
+The table values come from this render's random cohort and shift slightly
+between runs.
+
+# Exposure by sex (Figure 10, Table 4)
+
+The paper simulated 200 virtual subjects resampled from the study population,
+then ran NCA in PKanalix to obtain AUClast and Cmax of ALB-OX by sex. Here 200
+women and 200 men are simulated with IIV and their ALB-OX profiles analysed with
+PKNCA over the 0-168 h sampling window of the longest study.
+
+```{r sex-sim}
+rxode2::rxSetSeed(20261009)
+nPerSex <- 200
+ncaTimes <- c(0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24, 36, 48, 72, 96, 120, 168)
+evSex <- makeEvents(seq_len(2 * nPerSex), ncaTimes) |>
+  dplyr::mutate(SEXF = ifelse(id <= nPerSex, 1, 0))
+
+simSex <- as.data.frame(rxode2::rxSolve(
+  ui, evSex,
+  returnType = "data.frame", keep = "SEXF"
+)) |>
+  dplyr::mutate(sex = ifelse(SEXF == 1, "Female", "Male"))
+stopifnot(max(simSex$Cc_ricobendazole) > 1)
+
+ggplot(
+  simSex |>
+    dplyr::group_by(id, sex) |>
+    dplyr::summarise(Cmax = max(Cc_ricobendazole), .groups = "drop"),
+  aes(sex, Cmax, fill = sex)
+) +
+  geom_boxplot(outlier.shape = NA) +
+  coord_cartesian(ylim = c(0, 2000)) +
+  labs(
+    x = NULL, y = "ALB-OX Cmax (ng/mL, ALB-equivalent)",
+    caption = "Replicates the Cmax panel of Figure 10 of Alshehri 2026."
+  ) +
+  theme(legend.position = "none")
+```
+
+```{r pknca}
+concDat <- simSex |>
+  dplyr::filter(!is.na(Cc_ricobendazole)) |>
+  dplyr::select(id, time, sex, Cc_ricobendazole)
+doseDat <- evSex |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(sex = ifelse(SEXF == 1, "Female", "Male")) |>
+  dplyr::select(id, time, sex, amt)
+
+concObj <- PKNCA::PKNCAconc(concDat, Cc_ricobendazole ~ time | sex + id)
+doseObj <- PKNCA::PKNCAdose(doseDat, amt ~ time | sex + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+ncaRes <- PKNCA::pk.nca(PKNCA::PKNCAdata(concObj, doseObj, intervals = intervals))
+
+reference <- data.frame(
+  sex = c("Male", "Female"),
+  auclast = c(4446.94, 6699.3),
+  cmax = c(325.6, 491.7)
+)
+cmpTbl <- ncaComparisonTable(
+  ncaRes, reference,
+  by = "sex", params = c("auclast", "cmax"),
+  units = c(auclast = "ng*h/mL", cmax = "ng/mL")
+)
+knitr::kable(cmpTbl, caption = "Median ALB-OX exposure by sex: Table 4 of Alshehri 2026 versus this model (ALB-equivalent scale).")
+```
+
+```{r nca-check}
+simMed <- as.data.frame(ncaRes$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax")) |>
+  dplyr::group_by(sex, PPTESTCD) |>
+  dplyr::summarise(sim = median(PPORRES), .groups = "drop") |>
+  dplyr::inner_join(
+    tidyr::pivot_longer(reference, -sex, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("sex", "PPTESTCD")
+  ) |>
+  dplyr::mutate(
+    pct_diff = 100 * (sim / ref - 1),
+    pct_diff_sulfoxide_mass = 100 * (sim / 0.943 / ref - 1)
+  )
+knitr::kable(simMed, digits = 1)
+# Medians of 200 simulated subjects per sex. A mis-transcribed clearance,
+# volume or sex effect moves the whole comparison by tens of percent, so the
+# check is on the centre of the four rows, not on the worst row: an
+# individual row's median carries several percent of cohort sampling noise
+# that differs between rxode2 builds and thread counts.
+stopifnot(abs(median(simMed$pct_diff)) < 15)
+```
+
+The simulated medians are within a few percent of Table 4 for female AUClast,
+but **below** it for the other three rows: female Cmax by about 8%, male
+AUClast by about 9% and male Cmax by about 15% (exact values in the table
+above, which vary slightly with the random cohort). The AUClast rows are a
+direct check of the sulfoxide clearance and the sex effect, because every
+milligram of the dose leaves as sulfoxide and AUC equals `dose / CL_ALB-OX/F`.
+The typical-value AUCs (6,536 and 4,209 ng.h/mL) already sit 2-5% below the
+published medians.
+
+If the simulated values are divided by 0.943 (the sulfoxide's own mass scale),
+three of the four rows move closer to Table 4 and female AUClast moves away
+(see `pct_diff_sulfoxide_mass`). The paper does not say which scale Table 4 is
+on, so the model is shipped on the scale it was fitted on (ALB-equivalent),
+and the remaining gap is reported rather than tuned away. Two other things may
+contribute but cannot be checked from the paper: whether its simulated
+profiles included residual error before NCA (that would raise simulated Cmax),
+and its resampling of the real study covariates instead of a fixed sex split.
+
+The paper reports AUClast and Cmax 33.6% and 33.7% lower in men; the model's
+typical-value ratio is `1 - exp(-0.44)` = `r round(100 * (1 - exp(-0.44)), 1)`%
+for AUC.
+
+# Assumptions and deviations
+
+* **Transit input.** Phoenix NLME's `transit()` statement and rxode2's
+  `transit()` both use the Savic gamma-density input with
+  `ktr = (NTC + 1) / MTT`; the model uses rxode2's closed form, and NTC is
+  log-normally distributed and non-integer as in the paper.
+* **Where Kgut acts.** Figure 2 draws Ka and Kgut leaving the same absorption
+  compartment, so both drain `depot`; the transit chain itself is not split.
+* **Residual error.** The paper names a "combined-error model" for ALB-OX
+  without its equation. Phoenix NLME's additive-plus-multiplicative form
+  adds the variances, so it is encoded with `combined2()`.
+* **Molecular-mass scale.** The paper rescaled observed ALB-OX by 0.943
+  before fitting. States and `Cc_ricobendazole` therefore stay in ALB-equivalent
+  mass, and `addSd_ricobendazole` (0.43 ng/mL) is on that scale. To report the
+  sulfoxide's own concentration divide `Cc_ricobendazole` by 0.943.
+* **NTC variability.** The printed CV% for NTC (120%) is a little below the
+  127% implied by the printed variance 0.96; all other random effects agree
+  to rounding. The printed variance is used.
+* **No IIV** on V_ALB/F or Q_ALB-OX, as in Table 3.
+* **Virtual cohort.** The paper resampled its own study population for the
+  Table 4 simulation; this article simulates 200 women and 200 men because sex
+  is the only covariate in the final model.
+* **Concentrations below the LLOQ** were modelled at their reported values in
+  the source analysis; simulations here are not censored.

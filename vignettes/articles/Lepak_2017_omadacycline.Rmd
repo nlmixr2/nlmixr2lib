@@ -1,0 +1,546 @@
+---
+title: "Omadacycline against Streptococcus pneumoniae in a neutropenic murine pneumonia model (Lepak 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Omadacycline against Streptococcus pneumoniae in a neutropenic murine pneumonia model (Lepak 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Lepak et al. (2017) evaluated the in vivo pharmacodynamics of omadacycline
+(PTK 0796), a first-in-class aminomethylcycline antibiotic, against four
+*Streptococcus pneumoniae* strains in a neutropenic murine pneumonia model.
+Plasma and epithelial lining fluid (ELF, urea-corrected bronchoalveolar lavage
+fluid) concentrations after single subcutaneous doses of 0.5, 2, 8 and 32 mg/kg
+were analysed non-compartmentally (Figures 1 and 2); no compartmental PK model
+was fitted. Efficacy over 24 h (five 4-fold escalating q12h subcutaneous
+regimens, 0.1 to 25.6 mg/kg q12h) was related to the 24-h AUC/MIC index by
+nonlinear least-squares regression in SigmaPlot v12.3 using the three-parameter
+Hill (sigmoid Emax) model:
+
+$$E = \frac{E_{\max} \cdot (\text{AUC/MIC})^N}{\text{ED}_{50}^N + (\text{AUC/MIC})^N}$$
+
+where $E$ is the positive $\log_{10}$ CFU/lung reduction between treated mice
+and 24-h untreated controls (Materials and Methods, "Relationship between PK/PD
+parameter AUC/MIC and efficacy"; note that the article prints a minus sign in
+the denominator as a typographical error for `+`). Two independent pooled fits
+are reported across the four strains -- one driven by total plasma 24-h AUC/MIC
+(Figure 4) and one driven by ELF 24-h AUC/MIC (Figure 5) -- and each is packaged
+as its own model file.
+
+```{r models-table}
+fits <- tibble::tribble(
+  ~stem,                                   ~matrix, ~emax, ~ed50, ~hill, ~r2,  ~source,
+  "Lepak_2017_omadacycline_plasma_mouse",  "Plasma", 4.85, 15.60, 0.66,  0.74, "Figure 4 inset",
+  "Lepak_2017_omadacycline_elf_mouse",     "ELF",    4.91, 15.11, 0.62,  0.75, "Figure 5 inset"
+)
+
+fits |>
+  dplyr::rename(
+    `Model file` = stem,
+    Matrix = matrix,
+    `Emax (log10 CFU/lung)` = emax,
+    `ED50 (h)` = ed50,
+    `Hill N` = hill,
+    `R^2` = r2,
+    Source = source
+  ) |>
+  knitr::kable(caption = "Pooled 3-parameter Hill models reported in Lepak et al. (2017).")
+```
+
+* Citation: `r rxode2::rxode(readModelDb("Lepak_2017_omadacycline_plasma_mouse"))$reference`
+* Article: <https://doi.org/10.1128/AAC.02368-16> (PMID: 28193651, PMCID: PMC5404567)
+
+```{r descriptions, results = "asis"}
+for (s in fits$stem) {
+  cat(
+    "**`", s, "`** -- ",
+    rxode2::rxode(readModelDb(s))$description,
+    "\n\n",
+    sep = ""
+  )
+}
+```
+
+## How exposure enters
+
+Because Lepak et al. (2017) analysed plasma and ELF concentrations
+non-compartmentally and published no compartmental PK parameters, both packaged
+models are static exposure-response models without ODEs. Exposure enters via
+matrix-specific 24-h AUC covariates divided by the isolate `MIC`:
+
+| Model file | Covariates | PK/PD index in `model()` |
+|---|---|---|
+| `Lepak_2017_omadacycline_plasma_mouse` | `AUC_OMADACYCLINE` (total plasma 24-h AUC, mg\*h/L), `MIC` (mg/L) | `AUC_OMADACYCLINE / MIC` |
+| `Lepak_2017_omadacycline_elf_mouse` | `AUC_OMADACYCLINE_ELF` (ELF 24-h AUC, mg\*h/L), `MIC` (mg/L) | `AUC_OMADACYCLINE_ELF / MIC` |
+
+Total drug concentrations were used in all PK/PD calculations because
+omadacycline plasma protein binding is very low (Methods, "Drug
+pharmacokinetics"). Inside `model()`, `effect` is the positive 24-h reduction
+relative to untreated controls ($E$), `dlog10cfu = e0 - effect` is the signed
+24-h change from the start of therapy (negative = net kill) using the mean
+four-strain untreated-control growth `e0 = 1.49` log10 CFU/lung, and
+`log_cfu = log10_cfu0 + dlog10cfu` adds the start-of-therapy burden
+(`6.3` log10 CFU/lung).
+
+# Population
+
+Six-week-old, specific-pathogen-free, female ICR/Swiss mice weighing 24 to 27 g
+(Harlan Sprague-Dawley) were rendered neutropenic (neutrophils < 100/mm^3) by
+intraperitoneal cyclophosphamide (150 mg/kg 4 days and 100 mg/kg 1 day before
+infection). Lung infection was established by intranasal aspiration of 50 uL of
+$10^{8.4}$ to $10^{9.1}$ CFU/mL of one of four *S. pneumoniae* strains (Table 1).
+Subcutaneous omadacycline therapy started 2 h after inoculation, when mean lung
+burden was $6.3 \pm 0.3\ \log_{10}$ CFU/lung, and whole-lung homogenates were
+cultured after 24 h (mean untreated control burden $7.8 \pm 0.6\ \log_{10}$
+CFU/lung; strain-specific 24-h untreated control growths in Table 2). Groups of
+three mice were studied per dosing regimen (0.1, 0.4, 1.6, 6.4 and 25.6 mg/kg
+every 12 h) and per control group. Single-dose plasma and ELF PK were evaluated
+in groups of three mice per time point at 1, 2, 4, 6, 8, 12 and 24 h after 0.5,
+2, 8 and 32 mg/kg subcutaneously (Figures 1 and 2).
+
+The same metadata are stored programmatically on both models via
+`rxode2::rxode(readModelDb("Lepak_2017_omadacycline_plasma_mouse"))$population`.
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("Lepak_2017_omadacycline_plasma_mouse"))$population
+str(pop[c("species", "age_range", "weight_range", "sex_female_pct", "organism", "dose_range")],
+  max.level = 1, width = 78
+)
+```
+
+```{r strains-table}
+strains <- tibble::tribble(
+  ~strain,      ~penicillin,   ~mic,    ~ctrl_growth,
+  "1293",       "Resistant",   0.0625,  2.34,
+  "ATCC 10813", "Susceptible", 0.0625,  1.64,
+  "140",        "Susceptible", 0.125,   1.13,
+  "ATCC 49619", "Resistant",   0.03125, 0.85
+)
+
+strains |>
+  dplyr::rename(
+    `S. pneumoniae strain` = strain,
+    `Penicillin status` = penicillin,
+    `Omadacycline MIC (mg/L)` = mic,
+    `24-h untreated control growth (log10 CFU/lung)` = ctrl_growth
+  ) |>
+  knitr::kable(caption = "Study strains, omadacycline MICs (Table 1), and 24-h untreated control growth (Table 2).")
+```
+
+```{r pk-nca-table}
+pk_nca <- tibble::tribble(
+  ~dose_mgkg, ~plasma_cmax, ~plasma_auc, ~plasma_t12, ~elf_cmax, ~elf_auc, ~elf_t12, ~elf_pen_pct,
+  0.5,        0.11,         0.58,        2.8,         0.10,      0.47,     3.9,      80,
+  2.0,        0.22,         1.53,        3.7,         0.39,      1.44,     2.4,      94,
+  8.0,        0.95,         5.73,        4.8,         1.14,      5.84,     3.0,      102,
+  32.0,       2.19,         23.12,       6.3,         3.65,      16.76,    3.2,      72
+)
+
+pk_nca |>
+  dplyr::rename(
+    `Single SC dose (mg/kg)` = dose_mgkg,
+    `Plasma Cmax (mg/L)` = plasma_cmax,
+    `Plasma AUC0-inf (mg*h/L)` = plasma_auc,
+    `Plasma t1/2 (h)` = plasma_t12,
+    `ELF Cmax (mg/L)` = elf_cmax,
+    `ELF AUC0-inf (mg*h/L)` = elf_auc,
+    `ELF t1/2 (h)` = elf_t12,
+    `ELF penetration (%)` = elf_pen_pct
+  ) |>
+  knitr::kable(caption = "Published non-compartmental single-dose plasma (Figure 1) and ELF (Figure 2) PK summaries.")
+```
+
+# Source trace
+
+The per-parameter provenance is recorded as an in-file trailing comment next to
+every `ini()` entry in both model files. The table below collects every equation
+and parameter across the two packaged models in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `effect = emax * pkpd_index^hill / (ec50^hill + pkpd_index^hill)` | n/a | Materials and Methods, p. 7 (denominator typo `-` in print corrected to `+`) |
+| `dlog10cfu = e0 - effect`; `log_cfu = log10_cfu0 + dlog10cfu` | n/a | Materials and Methods, p. 7 (definition of `E` as reduction vs untreated controls) |
+| `lemax` (plasma) | `log(4.85)` log10 CFU/lung | Figure 4 inset, p. 4 (`Emax 4.85`) |
+| `lec50` (plasma) | `log(15.60)` h | Figure 4 inset, p. 4 (`ED50 15.60`) |
+| `hill` (plasma) | `0.66` (unitless) | Figure 4 inset, p. 4 (`N 0.66`) |
+| `lemax` (ELF) | `log(4.91)` log10 CFU/lung | Figure 5 inset, p. 5 (`Emax 4.91`) |
+| `lec50` (ELF) | `log(15.11)` h | Figure 5 inset, p. 5 (`ED50 15.11`) |
+| `hill` (ELF) | `0.62` (unitless) | Figure 5 inset, p. 5 (`N 0.62`) |
+| `e0` (both models) | `fixed(1.49)` log10 CFU/lung | Table 2, p. 3: mean of four untreated-control growths (2.34, 1.64, 1.13, 0.85) |
+| `log10_cfu0` (both models) | `fixed(6.3)` log10 CFU/lung | Results, p. 3: mean start-of-therapy burden `10^(6.3 +/- 0.3)` |
+| `addSd` (both models) | `fixed(0)` log10 CFU/lung | Not reported (Figures 4 and 5 report `R^2` only) |
+| `MIC` covariate | 0.03125-0.125 mg/L | Table 1, p. 2 |
+| `AUC_OMADACYCLINE`, `AUC_OMADACYCLINE_ELF` | 0.47-23.12 mg\*h/L (single dose) | Figures 1 and 2, pp. 2-3 |
+
+# Simulation helpers and verification of the 3-parameter Hill fit
+
+```{r solve-helpers}
+# Neither model carries IIV, so rxode2's "without 'omega'" warning on
+# multi-subject solves is expected; muffle only that specific warning.
+rx_solve_quiet <- function(mod, ev) {
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame")),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+models <- setNames(
+  lapply(fits$stem, function(s) rxode2::rxode(readModelDb(s))),
+  fits$stem
+)
+
+# Evaluate a packaged model over a vector of 24-h AUC/MIC values (setting
+# MIC = 1 mg/L so the exposure covariate equals the index numerically).
+solve_index <- function(stem, aucmic) {
+  ev <- data.frame(id = seq_along(aucmic), time = 24, evid = 0, amt = 0, MIC = 1)
+  if (grepl("plasma", stem)) {
+    ev$AUC_OMADACYCLINE <- aucmic
+  } else {
+    ev$AUC_OMADACYCLINE_ELF <- aucmic
+  }
+  out <- rx_solve_quiet(models[[stem]], ev)
+  if (!"id" %in% names(out)) out$id <- 1L
+  out <- out[order(out$id), , drop = FALSE]
+  stopifnot(nrow(out) == length(aucmic), !anyNA(out$effect), !anyNA(out$dlog10cfu))
+  out
+}
+```
+
+## Confirming the equation and response definition against Figures 4 and 5
+
+Materials and Methods state that $E$ is the $\log_{10}$ CFU/lung change between
+treated mice and 24-h untreated controls, whereas the y-axes of Figures 4 and 5
+plot the $\log_{10}$ CFU/lung change relative to the **start of therapy**. To
+verify both the response definition and the corrected `+` sign in the Hill
+denominator, all 20 plotted group means (four strains x five q12h dose levels)
+were digitised from Figures 4 and 5, paired with each strain's Table 2
+untreated-control growth (`ctrl_growth`), and refitted with the 3-parameter Hill
+equation on $E = \text{ctrl\_growth} - \Delta\log_{10}\text{CFU}_{\text{start}}$.
+
+```{r verify-hill-fit}
+# 20 plotted group means digitised from Figures 4 (plasma) and 5 (ELF),
+# matched to strains via Figure 3 dose-response curves and Table 1 MICs.
+obs_pts <- tibble::tribble(
+  ~strain,      ~ctrl_growth, ~plasma_aucmic, ~elf_aucmic, ~dlog10cfu_obs,
+  "1293",       2.34,         3.424,          2.994,       0.982,
+  "1293",       2.34,         13.663,         11.992,      0.015,
+  "1293",       2.34,         38.718,         37.399,      -0.259,
+  "1293",       2.34,         128.714,        147.552,     -0.892,
+  "1293",       2.34,         483.244,        433.100,     -1.268,
+  "ATCC 10813", 1.64,         3.424,          2.994,       0.520,
+  "ATCC 10813", 1.64,         13.663,         11.992,      0.485,
+  "ATCC 10813", 1.64,         38.718,         37.399,      -2.911,
+  "ATCC 10813", 1.64,         128.714,        147.552,     -2.859,
+  "ATCC 10813", 1.64,         486.933,        433.100,     -2.945,
+  "140",        1.13,         1.714,          1.490,       -0.182,
+  "140",        1.13,         6.840,          5.969,       -1.183,
+  "140",        1.13,         19.384,         18.616,      -1.978,
+  "140",        1.13,         64.439,         73.445,      -2.902,
+  "140",        1.13,         243.776,        215.580,     -3.655,
+  "ATCC 49619", 0.85,         6.840,          5.969,       -0.789,
+  "ATCC 49619", 0.85,         27.291,         23.909,      -1.071,
+  "ATCC 49619", 0.85,         77.338,         74.568,      -2.184,
+  "ATCC 49619", 0.85,         259.063,        294.192,     -3.441,
+  "ATCC 49619", 0.85,         972.630,        863.525,     -3.629
+) |>
+  dplyr::mutate(E_vs_ctrl = ctrl_growth - dlog10cfu_obs)
+
+fit_p <- stats::nls(
+  E_vs_ctrl ~ Emax * plasma_aucmic^N / (ED50^N + plasma_aucmic^N),
+  data = obs_pts,
+  start = list(Emax = 5, ED50 = 15, N = 0.7)
+)
+fit_e <- stats::nls(
+  E_vs_ctrl ~ Emax * elf_aucmic^N / (ED50^N + elf_aucmic^N),
+  data = obs_pts,
+  start = list(Emax = 5, ED50 = 15, N = 0.6)
+)
+
+r2_of <- function(fit, y) 1 - sum(stats::resid(fit)^2) / sum((y - mean(y))^2)
+
+refit_cmp <- tibble::tibble(
+  Matrix = c("Plasma (Figure 4)", "ELF (Figure 5)"),
+  `Printed Emax` = c(4.85, 4.91),
+  `Refit Emax` = round(c(stats::coef(fit_p)[["Emax"]], stats::coef(fit_e)[["Emax"]]), 2),
+  `Printed ED50` = c(15.60, 15.11),
+  `Refit ED50` = round(c(stats::coef(fit_p)[["ED50"]], stats::coef(fit_e)[["ED50"]]), 2),
+  `Printed N` = c(0.66, 0.62),
+  `Refit N` = round(c(stats::coef(fit_p)[["N"]], stats::coef(fit_e)[["N"]]), 2),
+  `Printed R^2` = c(0.74, 0.75),
+  `Refit R^2` = round(c(r2_of(fit_p, obs_pts$E_vs_ctrl), r2_of(fit_e, obs_pts$E_vs_ctrl)), 2)
+)
+knitr::kable(
+  refit_cmp,
+  caption = "Verification of the 3-parameter Hill equation on E = control growth - observed change from start."
+)
+
+# Deterministic verification: refitting the 20 digitised points reproduces all
+# six printed inset parameters within 1%.
+stopifnot(
+  abs(stats::coef(fit_p)[["Emax"]] - 4.85) / 4.85 < 0.01,
+  abs(stats::coef(fit_p)[["ED50"]] - 15.60) / 15.60 < 0.01,
+  abs(stats::coef(fit_p)[["N"]]    - 0.66) / 0.66 < 0.01,
+  abs(stats::coef(fit_e)[["Emax"]] - 4.91) / 4.91 < 0.01,
+  abs(stats::coef(fit_e)[["ED50"]] - 15.11) / 15.11 < 0.01,
+  abs(stats::coef(fit_e)[["N"]]    - 0.62) / 0.62 < 0.01
+)
+```
+
+Every printed inset parameter (`Emax`, `ED50`, `N`) in both Figure 4 and
+Figure 5 is recovered to within 1% by the 3-parameter Hill equation on
+$E = \text{ctrl\_growth} - \Delta\log_{10}\text{CFU}_{\text{start}}$ with a
+`+` sign in the denominator. This confirms both the response definition and the
+sign correction without ambiguity.
+
+# Replicating published figures
+
+## Figure 4: Plasma 24-h AUC/MIC versus lung burden
+
+```{r figure-4}
+grid_x <- 10^seq(0, log10(1200), length.out = 200)
+sim_p <- solve_index("Lepak_2017_omadacycline_plasma_mouse", grid_x)
+
+# Verify exact half-maximal effect at ED50 = 15.60 and zero effect at AUC = 0.
+chk_p <- solve_index("Lepak_2017_omadacycline_plasma_mouse", c(0, 15.60))
+stopifnot(
+  abs(chk_p$effect[1]) < 1e-12,
+  abs(chk_p$dlog10cfu[1] - 1.49) < 1e-12,
+  abs(chk_p$effect[2] - 4.85 / 2) < 1e-10,
+  abs(chk_p$log_cfu[2] - (6.3 + 1.49 - 4.85 / 2)) < 1e-10
+)
+
+ggplot(sim_p, aes(x = pkpd_index, y = dlog10cfu)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.9, colour = "navy") +
+  geom_point(
+    data = obs_pts,
+    aes(x = plasma_aucmic, y = dlog10cfu_obs, shape = strain),
+    size = 2.4
+  ) +
+  scale_x_log10(breaks = c(1, 10, 100, 1000)) +
+  coord_cartesian(xlim = c(1, 1200), ylim = c(-4, 2)) +
+  labs(
+    x = "Plasma 24-h AUC/MIC (h)",
+    y = "Change in log10 CFU/lung (24 h vs start of therapy)",
+    shape = "S. pneumoniae strain",
+    title = "Figure 4 -- Plasma 24-h AUC/MIC exposure-response",
+    caption = paste(
+      "Replicates Figure 4 of Lepak et al. (2017). Curve: packaged",
+      "Lepak_2017_omadacycline_plasma_mouse (e0 = 1.49 - E); points: digitised",
+      "group means from Figure 4 (Emax = 4.85, ED50 = 15.60, N = 0.66)."
+    )
+  ) +
+  theme_bw()
+```
+
+## Figure 5: ELF 24-h AUC/MIC versus lung burden
+
+```{r figure-5}
+sim_e <- solve_index("Lepak_2017_omadacycline_elf_mouse", grid_x)
+
+# Verify exact half-maximal effect at ED50 = 15.11 and zero effect at AUC = 0.
+chk_e <- solve_index("Lepak_2017_omadacycline_elf_mouse", c(0, 15.11))
+stopifnot(
+  abs(chk_e$effect[1]) < 1e-12,
+  abs(chk_e$dlog10cfu[1] - 1.49) < 1e-12,
+  abs(chk_e$effect[2] - 4.91 / 2) < 1e-10,
+  abs(chk_e$log_cfu[2] - (6.3 + 1.49 - 4.91 / 2)) < 1e-10
+)
+
+ggplot(sim_e, aes(x = pkpd_index, y = dlog10cfu)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.9, colour = "darkgreen") +
+  geom_point(
+    data = obs_pts,
+    aes(x = elf_aucmic, y = dlog10cfu_obs, shape = strain),
+    size = 2.4
+  ) +
+  scale_x_log10(breaks = c(1, 10, 100, 1000)) +
+  coord_cartesian(xlim = c(1, 1200), ylim = c(-4, 2)) +
+  labs(
+    x = "ELF 24-h AUC/MIC (h)",
+    y = "Change in log10 CFU/lung (24 h vs start of therapy)",
+    shape = "S. pneumoniae strain",
+    title = "Figure 5 -- ELF 24-h AUC/MIC exposure-response",
+    caption = paste(
+      "Replicates Figure 5 of Lepak et al. (2017). Curve: packaged",
+      "Lepak_2017_omadacycline_elf_mouse (e0 = 1.49 - E); points: digitised",
+      "group means from Figure 5 (Emax = 4.91, ED50 = 15.11, N = 0.62)."
+    )
+  ) +
+  theme_bw()
+```
+
+# Pooled targets versus Table 2 per-strain targets
+
+Inverting the packaged pooled Hill models at `dlog10cfu = 0` (net stasis,
+`effect = e0 = 1.49`), `-1` (1-log10 kill, `effect = 2.49`) and `-2` (2-log10
+kill, `effect = 3.49`) yields pooled 24-h AUC/MIC targets that sit cleanly
+inside the per-strain ranges reported in Table 2. As in other multi-strain
+murine infection studies, exact equality with Table 2 medians is not expected
+because Table 2 was obtained from separate per-strain fits (whose parameter
+estimates are not printed) and strain 1293 was an outlier for 1-log10 kill.
+
+```{r targets-table}
+invert_target <- function(stem, target_dlog10cfu) {
+  ini <- models[[stem]]$iniDf
+  par <- setNames(ini$est, ini$name)
+  req_eff <- par[["e0"]] - target_dlog10cfu
+  emax <- exp(par[["lemax"]])
+  ec50 <- exp(par[["lec50"]])
+  hill <- par[["hill"]]
+  ec50 * (req_eff / (emax - req_eff))^(1 / hill)
+}
+
+target_grid <- tidyr::crossing(
+  stem = fits$stem,
+  endpoint = c("Stasis (0 log10)", "1-log10 kill (-1)", "2-log10 kill (-2)")
+) |>
+  dplyr::mutate(
+    target_y = dplyr::case_when(
+      endpoint == "Stasis (0 log10)"  ~ 0,
+      endpoint == "1-log10 kill (-1)" ~ -1,
+      TRUE                            ~ -2
+    )
+  ) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    pooled_aucmic = invert_target(stem, target_y),
+    check_y = solve_index(stem, pooled_aucmic)$dlog10cfu[1]
+  ) |>
+  dplyr::ungroup()
+
+# Round-trip check: feeding each inverted target back into rxSolve must recover
+# the requested dlog10cfu to numerical precision.
+stopifnot(all(abs(target_grid$check_y - target_grid$target_y) < 1e-6))
+
+target_summary <- target_grid |>
+  dplyr::left_join(dplyr::select(fits, stem, matrix), by = "stem") |>
+  dplyr::mutate(pooled_aucmic = round(pooled_aucmic, 1)) |>
+  dplyr::select(matrix, endpoint, pooled_aucmic) |>
+  tidyr::pivot_wider(names_from = endpoint, values_from = pooled_aucmic) |>
+  dplyr::mutate(
+    `Table 2 stasis range` = ifelse(matrix == "Plasma", "15.8-19.8", "14.2-17.8"),
+    `Table 2 1-log kill range` = ifelse(matrix == "Plasma", "6.1-180.0", "6.0-200.6"),
+    `Table 2 2-log kill range` = ifelse(matrix == "Plasma", "18.7-56.2", "17.3-47.3")
+  )
+
+target_summary |>
+  dplyr::select(
+    Matrix = matrix,
+    `Pooled stasis` = `Stasis (0 log10)`,
+    `Table 2 stasis range`,
+    `Pooled 1-log kill` = `1-log10 kill (-1)`,
+    `Table 2 1-log kill range`,
+    `Pooled 2-log kill` = `2-log10 kill (-2)`,
+    `Table 2 2-log kill range`
+  ) |>
+  knitr::kable(
+    caption = "Pooled-model 24-h AUC/MIC targets (using mean e0 = 1.49) alongside per-strain Table 2 ranges."
+  )
+```
+
+```{r table2-repro}
+# Transcribe Table 2 completely so readers have the per-strain reference values.
+table2 <- tibble::tribble(
+  ~strain,      ~ctrl, ~mic,   ~stasis_d, ~stasis_p, ~stasis_e, ~k1_d, ~k1_p,  ~k1_e,  ~k2_d, ~k2_p, ~k2_e,
+  "1293",       2.34,  0.0625, 1.28,      19.83,     17.80,     18.24, 179.98, 200.64, NA,    NA,    NA,
+  "ATCC 10813", 1.64,  0.0625, 0.92,      15.79,     14.18,     1.26,  19.66,  17.61,  1.81,  25.05, 23.19,
+  "140",        1.13,  0.125,  NA,        NA,        NA,        0.71,  6.06,   6.00,   3.06,  18.65, 17.26,
+  "ATCC 49619", 0.85,  0.03125,NA,        NA,        NA,        0.45,  15.21,  13.31,  2.12,  56.20, 47.27
+)
+
+table2 |>
+  dplyr::rename(
+    Strain = strain,
+    `Control growth` = ctrl,
+    `MIC (mg/L)` = mic,
+    `Stasis dose` = stasis_d,
+    `Stasis plasma AUC/MIC` = stasis_p,
+    `Stasis ELF AUC/MIC` = stasis_e,
+    `1-log dose` = k1_d,
+    `1-log plasma AUC/MIC` = k1_p,
+    `1-log ELF AUC/MIC` = k1_e,
+    `2-log dose` = k2_d,
+    `2-log plasma AUC/MIC` = k2_p,
+    `2-log ELF AUC/MIC` = k2_e
+  ) |>
+  knitr::kable(
+    caption = "Lepak et al. (2017) Table 2 per-strain 24-h total doses (mg/kg) and associated plasma and ELF AUC/MIC targets (NA = not calculated or not achieved)."
+  )
+```
+
+# PKNCA
+
+No PKNCA analysis is run in this vignette. Lepak et al. (2017) analysed murine
+plasma and ELF omadacycline pharmacokinetics non-compartmentally (Figures 1 and
+2) and did not fit or publish a compartmental PK model. Consequently, neither
+packaged model contains concentration-time ODEs to evaluate with PKNCA; the
+non-compartmental 24-h plasma and ELF exposures enter externally through the
+covariates `AUC_OMADACYCLINE` and `AUC_OMADACYCLINE_ELF`.
+
+# Assumptions and deviations
+
+* **Correction of printed denominator sign typo.** Materials and Methods (p. 7)
+  prints the Hill equation as
+  `E = (Emax * AUC/MIC^N) / (ED50^N - AUC/MIC^N)` with a minus sign in the
+  denominator. A minus sign creates a vertical asymptote at `AUC/MIC = ED50`;
+  the standard `+` denominator (`ED50^N + AUC/MIC^N`) is implemented and
+  confirmed by refitting the 20 digitised group means of Figures 4 and 5, which
+  recovers every printed parameter (`Emax`, `ED50`, `N`) to within 1%.
+* **Response scale of the 3-parameter fit versus the plotted curve in Figures 4
+  and 5.** As verified above, the inset parameters printed in Figures 4 and 5
+  (`Emax = 4.85, ED50 = 15.60, N = 0.66` for plasma; `Emax = 4.91, ED50 = 15.11,
+  N = 0.62` for ELF) are the exact 3-parameter Hill estimates on
+  `E = untreated_control_growth - dlog10cfu_start`. The smooth line drawn
+  visually across Figures 4 and 5 in the published paper corresponds instead to
+  a separate 4-parameter sigmoid regression (`y0 ~= 0.35`, span `~= 3.30`,
+  midpoint `~= 27.5`, slope `~= 1.25`) overlaid directly on the
+  change-from-start y-axis without the untreated control points. The packaged
+  models implement the paper's stated 3-parameter Hill model with the printed
+  inset parameters (`effect`) and convert to change-from-start (`dlog10cfu`)
+  via the mean untreated-control growth `e0 = 1.49`.
+* **Fixed experimental baseline parameters (`e0`, `log10_cfu0`).** Neither `e0`
+  nor `log10_cfu0` is estimated in the 3-parameter Hill fit. `e0 = fixed(1.49)`
+  is the mean of the four strain-specific 24-h untreated control growths in
+  Table 2 (2.34, 1.64, 1.13 and 0.85 log10 CFU/lung; consistent with the
+  Results text `7.8 - 6.3 = 1.5`), and `log10_cfu0 = fixed(6.3)` is the mean
+  start-of-therapy burden (`10^(6.3 +/- 0.3)` log10 CFU/lung). Neither affects
+  `effect`; users evaluating a single strain can replace `e0` with that
+  strain's Table 2 control growth.
+* **Per-strain fits not packaged.** Table 2's static, 1-log10 and 2-log10 kill
+  doses and AUC/MIC targets were derived from per-strain dose-response fits
+  whose parameter estimates are not reported in the paper; only the two pooled
+  models (Figures 4 and 5) have printed parameter estimates.
+* **Total drug exposure.** Omadacycline plasma protein binding is very low
+  (Methods, citing Chaturvedi et al. 2003), so the authors used total plasma
+  and total ELF drug concentrations throughout without an unbound-fraction
+  multiplier.
+* **No variability or residual error reported.** Figures 4 and 5 report `R^2`
+  (0.74 and 0.75) without parameter standard errors or residual standard
+  deviation, so no `eta` parameters are included and `addSd` is fixed at 0 for
+  deterministic typical-value simulation.
+* **Covariate naming.** Plasma and ELF 24-h omadacycline exposures were
+  registered by the maintainers as `AUC_OMADACYCLINE` (plasma) and
+  `AUC_OMADACYCLINE_ELF` (ELF) so the biological matrix is explicit in the
+  column name and the two exposures cannot be conflated.
+* **Supplements and errata.** No supplementary files are announced in the
+  published article PDF, and no erratum or corrigendum is noted in the on-disk
+  record (checked 2026-12-19; online bibliographic search was unavailable in
+  this environment).

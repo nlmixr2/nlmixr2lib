@@ -73,7 +73,7 @@ role-based names. The mapping is:
 | CMT 3 "Central" | `central` | central, volume `Vc` |
 | CMT 4 "Peripheral" | `peripheral1` | peripheral, volume `Vp` |
 | `k12` (CMT 1 -> 2) | `ka` | absorptive route out of the gut depot |
-| `k10` (out of CMT 1) | `kfec` | competing loss of unabsorbed drug; sets bioavailability |
+| `k10` (out of CMT 1) | `kfeces` | competing loss of unabsorbed drug; sets bioavailability |
 | `k23` (CMT 2 -> 3) | `ktr` | transit compartment into central |
 | `kb` (out of CMT 3) | `kbile` | apparent biliary elimination (oral model only) |
 | `Q` | `q` | intercompartmental clearance |
@@ -116,7 +116,7 @@ Every `ini()` value carries an in-file comment naming its origin. Collected here
 | `lvp` (Vp) | 9.80 L (90% CI 5.70-13.9) | Table 1, row Vp |
 | `lq` (Q) | 15.36 L/h (90% CI 9.12-21.6) | Table 1, row Q |
 | `lka` (paper k12) | 1.69 1/h (SD 0.62) | Table 1, row k12 (Segre et al.) |
-| `lkfec` (paper k10) | 1.24 1/h (SD 0.55) | Table 1, row k10 |
+| `lkfeces` (paper k10) | 1.24 1/h (SD 0.55) | Table 1, row k10 |
 | `lktr` (paper k23) | 0.34 1/h (SD 0.10) | Table 1, row k23 |
 | `lkbile` (paper kb) | 0.50 1/h (SD 0.18) | Table 1, row kb |
 | `e_crcl_cl` | 0.0141 L/h per mL/min | Table 1, row COV CLCR-CL; Equation 5 |
@@ -209,13 +209,13 @@ round(diag(thetaMat), 5)
 # Derived bioavailability
 
 The gut depot drains by two competing first-order routes, so the fraction of an
-oral dose that reaches the transit compartment is `ka / (ka + kfec)`. The paper
+oral dose that reaches the transit compartment is `ka / (ka + kfeces)`. The paper
 never prints this number, but it is what its `k10` exists to produce:
 
 ```{r bioavailability}
 ka <- exp(po$theta[["lka"]])
-kfec <- exp(po$theta[["lkfec"]])
-c(ka = ka, kfec = kfec, F_oral = ka / (ka + kfec))
+kfeces <- exp(po$theta[["lkfeces"]])
+c(ka = ka, kfeces = kfeces, F_oral = ka / (ka + kfeces))
 ```
 
 About 58% of an oral dose is absorbed. Note that this is *not* the apparent oral

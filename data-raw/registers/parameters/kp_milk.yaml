@@ -1,0 +1,19 @@
+names:
+- kp_milk
+type: paper-named-param
+role: 'Milk:plasma partition coefficient -- the fraction of the drug in the central
+  compartment that is freely distributed into breast milk. Unitless, normally in (0,
+  1]. Enters the central-to-milk micro-rate constant as `k = (q_milk / vc) * kp_milk`,
+  so at pseudo-equilibrium the milk:plasma concentration ratio (and hence the milk:plasma
+  AUC ratio) equals `kp_milk` exactly. That identity is the natural falsifier for
+  a lactation extraction: a published milk:plasma AUC ratio that does not equal the
+  published partition coefficient means the model that produced it had an additional
+  milk sink. Metabolite forms take the standard suffix (`kp_milk_<metab>`).'
+example_models:
+- Wattanakul_2024_primaquine.R
+- Wattanakul_2024_primaquine_motherinfant.R
+notes: 'Distinct from a "milk-to-plasma ratio" reported as a raw observed concentration
+  ratio: `kp_milk` is a model parameter that generates such a ratio, not the ratio
+  itself.'
+gloss: canonical milk:plasma partition coefficient
+section: Paper-named mechanistic parameters

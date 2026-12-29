@@ -1,0 +1,16 @@
+names:
+- MAP_BL
+type: continuous
+scope: specific
+units: mmHg
+description: Mean arterial pressure at treatment baseline (pre-fenoldopam, after stabilization
+  of anesthesia)
+example_models: Hammer_2008_fenoldopam.R
+notes: 'Reference: continuous; the reference is read from the model equations Additive
+  baseline anchor of the MAP Emax term (map = MAP_BL + emax * Cc/(ec50 + Cc)). Hammer
+  2008 reports that baseline MAP significantly enhanced the Emax model fit; the paper
+  does not tabulate a typical baseline MAP, so downstream users supply each subject''s
+  own pre-treatment MAP. A target MAP floor of 50 mmHg (40 mmHg for neonates) was
+  used during titration.'
+gloss: canonical for mean arterial pressure at treatment baseline
+section: Vital signs

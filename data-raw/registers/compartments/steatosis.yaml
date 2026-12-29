@@ -1,0 +1,13 @@
+names:
+- steatosis
+role: 'Hepatic steatosis grade 0-3 by the share of hepatocytes containing fat: 0 <
+  5%, 1 5-33%, 2 > 33-66%, 3 > 66% (Tran 2026 Table S1). Ordinal PD output.'
+source_aliases:
+- alias: Steatosis
+  note: '`Steatosis` -- Tran 2026 Table 1.'
+  from: header
+example_models: Tran_2026_pioglitazone_steatosis_mbma.R
+notes: Distinct from a continuous liver-fat measure such as MRI proton-density fat
+  fraction, which should get its own name.
+gloss: canonical NASH CRN hepatic steatosis grade output
+section: Liver-histology ordinal scores (NASH CRN)

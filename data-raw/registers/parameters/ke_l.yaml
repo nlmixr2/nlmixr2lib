@@ -1,0 +1,9 @@
+names:
+- ke_l
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  ke_l: long-lived plasma-cell elimination rate constant.
+example_models: Dari_2023_ad26cov2s_wtvna.R
+gloss: canonical long-lived plasma-cell elimination rate constant, Dari 2023 models
+section: Parameters shared within one model lineage

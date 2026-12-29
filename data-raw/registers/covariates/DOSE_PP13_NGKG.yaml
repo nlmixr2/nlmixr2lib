@@ -1,0 +1,21 @@
+names:
+- DOSE_PP13_NGKG
+type: continuous
+scope: specific
+units: ng/kg
+description: The recombinant placental protein 13 (PP13, galectin-13) dose level of
+  the animal's treatment group, normalised to body weight and expressed in ng/kg.
+  Per-subject (per-group) covariate.
+example_models: Drobnjak_2018_pp13_rabbit.R
+notes: 'Reference: none -- selects one of three dose-group parameter sets (1.3, 2.6
+  and 12.8 ng/kg), each the mean of individual two-compartment fits. Below 1.84 ng/kg
+  takes the 1.3 ng/kg set, 1.84 to below 5.77 ng/kg the 2.6 ng/kg set, and 5.77 ng/kg
+  or above the 12.8 ng/kg set (geometric midpoints between the studied levels). Well-formed
+  member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_DYP688_MGKG`).
+  Carried in ng/kg because the model''s `amt` is the per-animal dose in pg, so the
+  dose level cannot be recovered from the dose records without body weight. The paper
+  gives no dose-exposure function, so this is a lookup of the nearest studied group,
+  not an interpolation.'
+gloss: canonical for the placental protein 13 dose level of the treatment group, in
+  ng/kg
+section: Inflammation markers

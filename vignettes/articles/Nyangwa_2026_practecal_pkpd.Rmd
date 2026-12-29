@@ -1,0 +1,548 @@
+---
+title: "Moxifloxacin, bedaquiline and MGIT time to positivity in TB-PRACTECAL (Nyang'wa 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Moxifloxacin, bedaquiline and MGIT time to positivity in TB-PRACTECAL (Nyang'wa 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Nyangwa_2026_bpal_ttp"))$reference`
+* Article: <https://doi.org/10.1038/s41467-026-74335-y> (open access,
+  PMC13439552)
+* Supplementary Information (Table S1 population PK estimates, Table S2 the
+  MGIT time-to-positivity model, Figure S2 its visual predictive check) and the
+  Source Data deposit, which holds the authors' fitted nlmixr2 objects
+  `moxifloxacin.final.model`, `bedaquiline.final.model` and
+  `MGIT-TTP_final_model` (model code, final estimates and analysis dataset).
+
+PRACTECAL-PKPD (NCT04081077) was the pharmacokinetic-pharmacodynamic
+sub-study of TB-PRACTECAL (NCT02589782), the randomised trial of 24-week
+all-oral regimens for rifampicin-resistant pulmonary tuberculosis: BPaL
+(bedaquiline, pretomanid, linezolid), BPaLC (BPaL plus clofazimine) and BPaLM
+(BPaL plus moxifloxacin), each against the local standard of care (SoC). The
+paper contributes three models to this package:
+
+| Model | What it describes |
+|---|---|
+| `Nyangwa_2026_moxifloxacin` | Two-compartment population PK of moxifloxacin 400 mg daily in the BPaLM arm |
+| `Nyangwa_2026_bedaquiline` | Three-compartment population PK of bedaquiline with transit absorption, all three experimental arms |
+| `Nyangwa_2026_bpal_ttp` | Linear model of MGIT time to positivity (TTP) over the first 12 weeks, all four arms |
+
+The pretomanid, linezolid and clofazimine estimates in Table S1 belong to the
+authors' separate papers (the article's references 17-19); the pretomanid
+model is packaged as `Nyangwa_2026_pretomanid` from its own publication.
+
+The authors fitted all three models in nlmixr2 and deposited the fitted
+objects. Every final estimate is transcribed at full precision from those
+objects, and the rounded Table S1 / Table S2 values serve as the independent
+cross-check. Before packaging, each model was solved without random effects on
+the deposited analysis dataset and compared with the population prediction
+(`PRED`) stored in the fit: moxifloxacin and TTP agree to machine precision on
+every record, and bedaquiline within 0.5% (the deposited `logBMI` column is
+rounded to two decimals; see Assumptions and deviations).
+
+```{r models}
+mox <- readModelDb("Nyangwa_2026_moxifloxacin")
+bdq <- readModelDb("Nyangwa_2026_bedaquiline")
+ttp <- readModelDb("Nyangwa_2026_bpal_ttp")
+```
+
+# Population
+
+Table 1 of the paper describes three analysis populations. The PK population
+(94 patients with plasma concentrations; 37 of them in the BPaLM arm and
+therefore in the moxifloxacin model) had a median age of 36 years, weight 56.8
+kg and BMI 19.75 kg/m^2; 36% were female and 41% were living with HIV. The
+mycobacteriology population (359 patients with at least two TTP samples in the
+first 12 weeks) had a median age of 35 years and BMI 19.2 kg/m^2, 41% female,
+30% with HIV, 71% with lung cavitation, and baseline smear grades 1+ / 2+ /
+3+ in 16% / 29% / 31%. The sites were in Belarus and South Africa.
+
+```{r population}
+pop_tab <- function(mod, name) {
+  pop <- rxode2::rxode(mod)$meta$population
+  tibble::tibble(
+    Model = name, Field = names(pop),
+    Value = vapply(pop, as.character, character(1))
+  )
+}
+dplyr::bind_rows(
+  pop_tab(mox, "moxifloxacin"),
+  pop_tab(bdq, "bedaquiline"),
+  pop_tab(ttp, "MGIT TTP")
+) |>
+  knitr::kable()
+```
+
+# Source trace
+
+| Model | Element | Value | Source |
+|---|---|---|---|
+| moxifloxacin | Two-compartment, first-order absorption and elimination | -- | Results; Table S1; deposited fit `moxifloxacin.final.model` |
+| moxifloxacin | `lka` (fixed) | log(0.569 1/h) | Table S1 'ka 0.569 FIXED'; Modelling methods (literature value) |
+| moxifloxacin | `lcl` | log(14.17 L/h) | Table S1 'cl 14.2'; deposited fit `tcl` |
+| moxifloxacin | `lvc` | log(167.4 L) | Table S1 'vc 167'; deposited fit `tvc` |
+| moxifloxacin | `lq` (fixed) | log(2.295 L/h) | Table S1 'q 2.3 FIXED'; deposited fit `tq` |
+| moxifloxacin | `lvp` (fixed) | log(86.94 L) | deposited fit `tvp` (Table S1 prints 87.4) |
+| moxifloxacin | `e_bsa_cl`, `e_bsa_q` / `e_bsa_vc`, `e_bsa_vp` | 0.75 / 1 | Table S1 footnote; literal constants in the deposited code |
+| moxifloxacin | Body-size reference 1.692716 m^2 (BSA) | -- | deposited dataset (see Assumptions and deviations) |
+| moxifloxacin | `etalcl`, `etalvc` block | 0.0520, 0.0230, 0.0122 | deposited fit omega; Table S1 BSV 23.1% / 11.1% |
+| moxifloxacin | `expSd` | 0.645 | Table S1 'logn.err 0.645'; deposited `logn.sd` |
+| bedaquiline | Three-compartment, transit absorption | -- | Results; Table S1; deposited fit `bedaquiline.final.model` |
+| bedaquiline | `lcl`, `lvc`, `lvp`, `lq`, `lvp2`, `lq2` | 1.93 L/h, 103 L, 6508 L, 7.49 L/h, 98.9 L, 7.02 L/h | Table S1; deposited fit |
+| bedaquiline | `lmat` (fixed) | log(6 x 0.66 = 3.96 h) | Table S1 'MAT 0.66 FIXED'; deposited code `MAT = 6 * expit(logit(0.66))` |
+| bedaquiline | `fr` (fixed) | 0.47 | Table S1 'FR 0.47 FIXED'; deposited code |
+| bedaquiline | `ka = log(2) / ((1 - FR) MAT / 3.3)`, `ktr = 2 / (FR MAT)` | -- | deposited code; Table S1 footnote ('MAT ... delay and 90% complete absorption') |
+| bedaquiline | BMI exponents 0.75 (CL, Q, Q2) / 1 (Vc, Vp, Vp2), reference 19.72 kg/m^2 | -- | Table S1 footnote; deposited code `covbmiPow1-6`; deposited dataset |
+| bedaquiline | `etalcl`-`etalq` 4 x 4 block | variances 0.171, 1.007, 0.129, 0.363 | deposited fit omega; Table S1 BSV 43.1%, 132%, 37.1%, 66.1% |
+| bedaquiline | `propSd`, `addSd` | 0.321, 0.0595 mg/L | Table S1 'prop.err 0.321', 'add.err 59.5' (ng/mL) |
+| MGIT TTP | `ttp = slope * time + intercept`, TTP in days, time in hours | -- | Modelling methods (linear model selected); deposited code `y = a * t + b`; Figure S2 axes |
+| MGIT TTP | `lslope` | log(0.0397 day/h) | Table S2 'MGIT-TTP vs time slope 0.0397' |
+| MGIT TTP | `lrbase` | log(14.35 day) | Table S2 'MGIT-TTP intercept 14.4' |
+| MGIT TTP | `e_smear1_rbase`, `e_smear2_rbase`, `e_smear3_rbase` | log(0.619), log(0.431), log(0.356) | Table S2 intercept effects of smear 1+, 2+, 3+ |
+| MGIT TTP | `e_cavity_slope`, `e_bpal_slope`, `e_bpalm_slope`, `e_smear23_slope` | log(0.728), log(0.852), log(1.204), log(0.804) | Table S2 slope effects |
+| MGIT TTP | `etalslope`, `etalrbase` block | 0.0900, 0.0382, 0.0365 | deposited fit omega; Table S2 BSV 30.7% / 19.3% |
+| MGIT TTP | `expSd` | 0.393 | Table S2 'Residual unexplained variability 0.393' |
+
+# Moxifloxacin
+
+## Virtual cohort and simulation
+
+The PK population's body-surface area is not reported. The virtual cohort
+draws BSA from a log-normal distribution with median 1.69 m^2 and log-scale SD
+0.19, which reproduces the quartiles of the first-record BSA of the 37
+moxifloxacin participants in the deposited dataset (1.50 and 1.94 m^2).
+Moxifloxacin 400 mg is given once daily to week 8, the visit at which Table 2
+reports steady-state exposure.
+
+```{r mox-sim}
+rxode2::rxSetSeed(20261208)
+n_mox <- 200
+mox_cov <- data.frame(
+  id = seq_len(n_mox),
+  BSA = exp(rnorm(n_mox, log(1.69), 0.19))
+)
+ss_start <- 55 * 24 # dose given at the start of day 56 (week 8)
+obs_mox <- ss_start + c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 20, 23, 24)
+ev_mox <- rxode2::et(amt = 400, cmt = "depot", ii = 24, addl = 55) |>
+  rxode2::et(obs_mox, cmt = "central") |>
+  rxode2::et(id = mox_cov$id) |>
+  as.data.frame() |>
+  dplyr::left_join(mox_cov, by = "id")
+sim_mox <- rxode2::rxSolve(mox, ev_mox, returnType = "data.frame", keep = "BSA")
+```
+
+## Typical-value check against Dose / CL
+
+At steady state the AUC over one dosing interval equals Dose / (CL/F). For the
+reference participant (BSA 1.692716 m^2) that is 400 / 14.17 = 28.2 mg h/L,
+which the typical-value solve reproduces through PKNCA.
+
+```{r mox-typical}
+ev_typ <- ev_mox |>
+  dplyr::filter(id == 1) |>
+  dplyr::mutate(BSA = 1.692716)
+typ_mox <- rxode2::rxSolve(rxode2::zeroRe(mox), ev_typ, returnType = "data.frame") |>
+  dplyr::mutate(tad = time - ss_start, id = 1, treatment = "typical")
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(typ_mox, Cc ~ tad | treatment + id),
+  intervals = data.frame(start = 0, end = 24, auclast = TRUE)
+))
+auc_typ <- nca_typ$result$PPORRES[nca_typ$result$PPTESTCD == "auclast"]
+auc_closed <- 400 / exp(rxode2::rxode(mox)$theta[["lcl"]])
+c(PKNCA = auc_typ, closed_form = auc_closed)
+stopifnot(abs(auc_typ / auc_closed - 1) < 0.01)
+```
+
+## Steady-state NCA against Table 2
+
+```{r mox-nca}
+conc_mox <- sim_mox |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(tad = time - ss_start, treatment = "BPaLM, moxifloxacin 400 mg QD")
+dose_mox <- data.frame(
+  id = mox_cov$id, tad = 0, amt = 400,
+  treatment = "BPaLM, moxifloxacin 400 mg QD"
+)
+nca_mox <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_mox, Cc ~ tad | treatment + id),
+  PKNCA::PKNCAdose(dose_mox, amt ~ tad | treatment + id),
+  intervals = data.frame(start = 0, end = 24, auclast = TRUE, cmax = TRUE, cmin = TRUE)
+))
+ref_mox <- data.frame(
+  treatment = "BPaLM, moxifloxacin 400 mg QD",
+  auclast = 26.48, cmax = 1.99, cmin = 0.42
+)
+cmp_mox <- nlmixr2lib::ncaComparisonTable(
+  nca_mox, ref_mox,
+  by = "treatment",
+  units = c(auclast = "mg*h/L", cmax = "mg/L", cmin = "mg/L")
+)
+knitr::kable(cmp_mox, caption = "Simulated median vs Table 2 median, week 8 (AUC0-24, Cmax, Ctrough).")
+```
+
+The simulated median AUC0-24 sits at the typical-value Dose / CL (28.2 mg
+h/L), about 6% above the Table 2 median of 26.5 mg h/L, which summarises
+the empirical-Bayes exposures of only 37 patients. Cmax and the trough fall
+within the 20% tolerance as well.
+
+```{r mox-assert}
+mox_res <- as.data.frame(nca_mox$result)
+med <- function(code) median(mox_res$PPORRES[mox_res$PPTESTCD == code])
+stopifnot(
+  abs(med("auclast") / 26.48 - 1) < 0.20,
+  abs(med("cmax") / 1.99 - 1) < 0.20,
+  abs(med("cmin") / 0.42 - 1) < 0.30
+)
+```
+
+## Concentration-time profile
+
+Replicates the shape of Figure 2 (right-hand week-8 panel, time after dose).
+
+```{r mox-plot}
+conc_mox |>
+  dplyr::group_by(tad) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  labs(
+    x = "Time after dose at week 8 (h)", y = "Moxifloxacin (mg/L)",
+    title = "Moxifloxacin 400 mg QD at steady state",
+    caption = "Median and 90% prediction interval, 200 simulated patients."
+  )
+```
+
+# Bedaquiline
+
+## Virtual cohort and simulation
+
+BMI is drawn from a log-normal distribution with the Table 1 PK-population
+median (19.75 kg/m^2) and a log-scale SD of 0.17, which reproduces its
+interquartile range (17.6-22.2 kg/m^2). Bedaquiline is given as in the
+trial: 400 mg daily for 2 weeks, then 200 mg three times weekly (Monday,
+Wednesday, Friday) to the end of week 24. Table 2 reports week-24 exposure;
+the AUC0-72 window identifies the Friday dose, so the NCA uses the last
+Friday dose (day 165) and the 72 hours that follow.
+
+```{r bdq-sim}
+rxode2::rxSetSeed(20261209)
+n_bdq <- 200
+bdq_cov <- data.frame(
+  id = seq_len(n_bdq),
+  BMI = exp(rnorm(n_bdq, log(19.75), 0.17))
+)
+tiw_days <- 14 + as.vector(outer(c(0, 2, 4), 7 * (0:21), "+"))
+last_dose <- max(tiw_days) * 24
+obs_bdq <- last_dose + c(0, 1, 2, 3, 4, 5, 6, 8, 12, 16, 24, 36, 48, 60, 72)
+ev_bdq <- rxode2::et(amt = 400, cmt = "depot", ii = 24, addl = 13) |>
+  rxode2::et(time = tiw_days * 24, amt = 200, cmt = "depot") |>
+  rxode2::et(obs_bdq, cmt = "central") |>
+  rxode2::et(id = bdq_cov$id) |>
+  as.data.frame() |>
+  dplyr::left_join(bdq_cov, by = "id")
+sim_bdq <- rxode2::rxSolve(bdq, ev_bdq, returnType = "data.frame", keep = "BMI")
+```
+
+## NCA against Table 2
+
+```{r bdq-nca}
+trt_bdq <- "BPaL / BPaLC / BPaLM, bedaquiline 200 mg TIW"
+conc_bdq <- sim_bdq |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(tad = time - last_dose, treatment = trt_bdq)
+dose_bdq <- data.frame(id = bdq_cov$id, tad = 0, amt = 200, treatment = trt_bdq)
+nca_bdq <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_bdq, Cc ~ tad | treatment + id),
+  PKNCA::PKNCAdose(dose_bdq, amt ~ tad | treatment + id),
+  intervals = data.frame(
+    start = 0, end = c(24, 48, 72),
+    auclast = TRUE, cmax = c(FALSE, FALSE, TRUE), cmin = c(FALSE, FALSE, TRUE)
+  )
+))
+sim_bdq_long <- as.data.frame(nca_bdq$result) |>
+  dplyr::mutate(window = paste0("0-", end, " h")) |>
+  dplyr::select(treatment, window, PPTESTCD, PPORRES)
+ref_bdq <- data.frame(
+  treatment = trt_bdq,
+  window = c("0-24 h", "0-48 h", "0-72 h", "0-72 h", "0-72 h"),
+  PPTESTCD = c("auclast", "auclast", "auclast", "cmax", "cmin"),
+  PPORRES = c(42.80, 74.34, 104.51, 2.46, 1.32)
+)
+cmp_bdq <- nlmixr2lib::ncaComparisonTable(
+  sim_bdq_long, ref_bdq,
+  by = c("treatment", "window"),
+  units = c(auclast = "mg*h/L", cmax = "mg/L", cmin = "mg/L")
+)
+knitr::kable(cmp_bdq, caption = "Simulated median vs Table 2 median, week 24 (AUC from the last Friday dose, Cmax and Ctrough over that 72-h interval).")
+```
+
+Week-24 AUC and Cmax agree with Table 2 within 8%. The simulated trough at
+the end of the 72-hour interval runs about 15% below the Table 2 median; the
+table summarises the empirical-Bayes troughs of the 94 patients, whose
+dosing records (real dose times, missed and shifted doses) differ from the
+idealised Monday-Wednesday-Friday schedule simulated here.
+
+```{r bdq-assert}
+bdq_res <- as.data.frame(nca_bdq$result)
+med_b <- function(code, end) {
+  median(bdq_res$PPORRES[bdq_res$PPTESTCD == code & bdq_res$end == end])
+}
+stopifnot(
+  abs(med_b("auclast", 24) / 42.80 - 1) < 0.20,
+  abs(med_b("auclast", 72) / 104.51 - 1) < 0.20,
+  abs(med_b("cmax", 72) / 2.46 - 1) < 0.25,
+  abs(med_b("cmin", 72) / 1.32 - 1) < 0.25
+)
+```
+
+## Concentration-time profile
+
+```{r bdq-plot}
+conc_bdq |>
+  dplyr::group_by(tad) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  labs(
+    x = "Time after the last Friday dose of week 24 (h)", y = "Bedaquiline (mg/L)",
+    title = "Bedaquiline 200 mg three times weekly, week 24",
+    caption = "Median and 90% prediction interval, 200 simulated patients."
+  )
+```
+
+# MGIT time to positivity
+
+## Typical baseline TTP by smear grade
+
+The Results report a median baseline MGIT TTP of 14.4, 8.9, 6.2 and 5.1 days
+for smear-negative, 1+, 2+ and 3+ patients. At time zero the model's typical
+TTP is the intercept times the smear effect, which reproduces those values.
+
+```{r ttp-baseline}
+smear_grid <- data.frame(
+  grade = c("negative or scanty", "1+", "2+", "3+"),
+  SPUTUM_SMEAR_1PLUS = c(0, 1, 0, 0),
+  SPUTUM_SMEAR_2PLUS = c(0, 0, 1, 0),
+  SPUTUM_SMEAR_3PLUS = c(0, 0, 0, 1),
+  LUNG_CAVITY = 0, TRT_BPAL = 0, TRT_BPALC = 0, TRT_BPALM = 0,
+  reported = c(14.4, 8.9, 6.2, 5.1)
+) |>
+  dplyr::mutate(id = seq_len(dplyr::n()), time = 0, evid = 0L, amt = 0)
+typ_base <- rxode2::rxSolve(rxode2::zeroRe(ttp), smear_grid,
+  keep = c("grade", "reported"), returnType = "data.frame"
+)
+typ_base |>
+  dplyr::select(grade, reported, ttp) |>
+  dplyr::rename(
+    "Baseline smear grade" = grade, "Reported median TTP (day)" = reported,
+    "Model typical TTP (day)" = ttp
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(all(abs(typ_base$ttp - typ_base$reported) < 0.06))
+```
+
+## Representative patients (Figure 4)
+
+Replicates Figure 4: typical TTP profiles over the first 12 weeks for
+favourable (smear negative, no cavitation) and unfavourable (smear 3+,
+cavitation) patients in each arm. BPaL and BPaLC share one slope effect, so
+they form one line.
+
+```{r ttp-fig4}
+arms <- data.frame(
+  arm = c("SoC", "BPaL/BPaLC", "BPaLM"),
+  TRT_BPAL = c(0, 1, 0), TRT_BPALC = 0, TRT_BPALM = c(0, 0, 1)
+)
+profiles <- data.frame(
+  profile = c("Favourable (smear negative, no cavity)", "Unfavourable (smear 3+, cavity)"),
+  SPUTUM_SMEAR_1PLUS = 0, SPUTUM_SMEAR_2PLUS = 0,
+  SPUTUM_SMEAR_3PLUS = c(0, 1), LUNG_CAVITY = c(0, 1)
+)
+fig4_ev <- merge(arms, profiles) |>
+  dplyr::mutate(id = seq_len(dplyr::n())) |>
+  merge(data.frame(time = seq(0, 12 * 7 * 24, by = 24))) |>
+  dplyr::mutate(evid = 0L, amt = 0) |>
+  dplyr::arrange(id, time)
+fig4 <- rxode2::rxSolve(rxode2::zeroRe(ttp), fig4_ev,
+  keep = c("arm", "profile"), returnType = "data.frame"
+)
+ggplot(fig4, aes(time, ttp, colour = profile, linetype = arm)) +
+  geom_line() +
+  geom_hline(yintercept = 42, linetype = "dashed") +
+  scale_colour_manual(values = c("forestgreen", "darkorange")) +
+  labs(
+    x = "Time on treatment (h)", y = "MGIT TTP (days)", colour = NULL, linetype = NULL,
+    title = "Typical MGIT TTP profiles (replicates Figure 4)"
+  ) +
+  theme(legend.position = "bottom", legend.box = "vertical")
+```
+
+The BPaLM / SoC slope ratio is the Table S2 effect of 1.204, and BPaL/BPaLC
+to SoC is 0.852, at every covariate combination.
+
+```{r ttp-slope-ratio}
+slope_at <- function(a, p, t1 = 2016) {
+  d <- fig4[fig4$arm == a & fig4$profile == p, ]
+  (d$ttp[d$time == t1] - d$ttp[d$time == 0]) / t1
+}
+ratios <- vapply(profiles$profile, function(p) {
+  c(bpalm = slope_at("BPaLM", p) / slope_at("SoC", p),
+    bpal = slope_at("BPaL/BPaLC", p) / slope_at("SoC", p))
+}, numeric(2))
+ratios
+stopifnot(
+  all(abs(ratios["bpalm", ] - 1.204) < 0.001),
+  all(abs(ratios["bpal", ] - 0.852) < 0.001)
+)
+```
+
+## Visual predictive check by arm (Figure S2)
+
+A stochastic simulation of 200 patients per arm, observed at the protocol
+sputum visits of the first 12 weeks (day 0, day 7, weeks 4, 8 and 12). Smear
+grade and cavitation are drawn with the Table 1 mycobacteriology-population
+frequencies. Simulated TTP above 42 days is set to 42 days, the negative-
+culture threshold the authors used as the upper limit of quantification.
+
+```{r ttp-vpc}
+rxode2::rxSetSeed(20261210)
+n_arm <- 200
+arm_lab <- c("SoC", "BPaL", "BPaLC", "BPaLM")
+vpc_cov <- data.frame(
+  id = seq_len(4 * n_arm),
+  arm = rep(arm_lab, each = n_arm),
+  smear = sample(c("neg", "1+", "2+", "3+"), 4 * n_arm,
+    replace = TRUE, prob = c(0.24, 0.16, 0.29, 0.31)
+  ),
+  LUNG_CAVITY = rbinom(4 * n_arm, 1, 0.71)
+) |>
+  dplyr::mutate(
+    SPUTUM_SMEAR_1PLUS = as.numeric(smear == "1+"),
+    SPUTUM_SMEAR_2PLUS = as.numeric(smear == "2+"),
+    SPUTUM_SMEAR_3PLUS = as.numeric(smear == "3+"),
+    TRT_BPAL = as.numeric(arm == "BPaL"),
+    TRT_BPALC = as.numeric(arm == "BPaLC"),
+    TRT_BPALM = as.numeric(arm == "BPaLM")
+  )
+visits <- c(0, 7, 28, 56, 84) * 24
+vpc_ev <- merge(vpc_cov, data.frame(time = visits)) |>
+  dplyr::mutate(evid = 0L, amt = 0) |>
+  dplyr::arrange(id, time)
+sim_ttp <- rxode2::rxSolve(ttp, vpc_ev,
+  keep = c("arm", "smear"), returnType = "data.frame"
+) |>
+  dplyr::mutate(ttp_obs = pmin(sim, 42), arm = factor(arm, levels = arm_lab))
+
+sim_ttp |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    p025 = quantile(ttp_obs, 0.025), p50 = median(ttp_obs),
+    p975 = quantile(ttp_obs, 0.975), .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p025, ymax = p975), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = 42, colour = "red") +
+  facet_wrap(~arm) +
+  labs(
+    x = "Time on treatment (h)", y = "MGIT TTP (days)",
+    title = "Simulated MGIT TTP by arm (compare Figure S2)",
+    caption = "Median and 95% prediction interval; values above 42 days set to 42."
+  )
+```
+
+At day 0 the simulated median TTP in each smear group sits near the reported
+median (the residual and between-subject variability are log-normal, so the
+median is the typical value).
+
+```{r ttp-vpc-check}
+base_sim <- sim_ttp |>
+  dplyr::filter(time == 0) |>
+  dplyr::group_by(smear) |>
+  dplyr::summarise(n = dplyr::n(), median_ttp = median(sim), .groups = "drop") |>
+  dplyr::mutate(reported = c(neg = 14.4, `1+` = 8.9, `2+` = 6.2, `3+` = 5.1)[smear])
+knitr::kable(base_sim, digits = 2)
+stopifnot(
+  nrow(base_sim) == 4,
+  all(abs(base_sim$median_ttp / base_sim$reported - 1) < 0.25)
+)
+```
+
+# Assumptions and deviations
+
+* **Moxifloxacin body size is BSA, not fat-free mass.** The Modelling methods
+  and the Table S1 footnote say allometric scaling used fat-free mass, and the
+  authors' fitted model scales on a data column `logFFM`. In the deposited
+  dataset, however, `logFFM = log(FFM / 28.918353)`, where the column `FFM`
+  equals 17.08399 x 0.007184 x WT^0.425 x HT^0.725 on all 547 records, a
+  constant multiple of the DuBois body-surface area; a genuine fat-free mass
+  sits in a separate column the fit did not use. The constant cancels in the
+  ratio, so the fitted covariate is exactly `log(BSA / 1.692716)`. The model
+  reproduces what was fitted (it then matches the deposited population
+  predictions to machine precision), and the reference 1.692716 m^2 is the
+  mean first-record BSA of the 37 moxifloxacin participants.
+* **Moxifloxacin Vp.** Table S1 prints Vp 87.4 L FIXED; the fixed value in the
+  fitted object is exp(4.465179) = 86.94 L, which is used.
+* **Bedaquiline BMI reference.** The fitted model scales on a column `logBMI`
+  that equals `round(log(BMI / 19.72), 2)` for every participant; 19.72 kg/m^2
+  is the only reference between 19.60 and 19.85 that reproduces every rounded
+  value and is the median baseline BMI of the 94 participants in the deposited
+  data (Table 1 prints 19.75). The model uses the unrounded ratio, which
+  accounts for the residual 0.5% difference from the deposited population
+  predictions. The Modelling methods mention fat-free mass and BMI as a-priori
+  size descriptors; the fitted bedaquiline model uses BMI only.
+* **Bedaquiline absorption parameterisation.** Table S1 prints 'MAT 0.66
+  FIXED' and 'FR 0.47 FIXED'. In the authors' code 0.66 is the fraction of a
+  6-hour maximum (MAT = 6 x 0.66 = 3.96 h), the absorption half-life is
+  (1 - FR) x MAT / 3.3 (the footnote's 'delay and 90% complete absorption'),
+  and the delay is a two-step transit chain with rate 2 / (FR x MAT). The
+  Modelling methods' statement that 'for bedaquiline only ka was fixed' refers
+  to this fixed absorption block.
+* **Units.** The authors fitted ng/mL against doses in micrograms. The packaged
+  models take doses in mg and return mg/L; the bedaquiline additive residual
+  SD of 59.5 ng/mL is carried as 0.0595 mg/L. Proportional and log-normal
+  errors are unit-free.
+* **TTP model units and censoring.** Time on treatment is in hours and TTP in
+  days (the axes of Figure S2 and the deposited data). The authors handled TTP
+  above 42 days (a negative culture) with M3 censoring during estimation; the
+  model carries no censoring term, and the simulation above caps values at 42
+  days.
+* **TTP reference group.** The three smear indicators are all 0 for patients
+  who were smear negative or scanty at baseline (62 and 23 of the 359 patients
+  in the deposited dataset). The reference arm is the standard of care. BPaL
+  and BPaLC share one estimated slope effect but stay separate covariate
+  columns.
+* **Covariates tested and not retained.** HIV status and age were tested on
+  the TTP intercept and slope and not retained; individual drug exposures
+  (AUC0-24, AUC0-24/MIC, T > MIC) did not explain slope variability (Figures 5
+  and 6), so the TTP model has no exposure term. These are documented in
+  `covariatesDataExcluded`.
+* **Virtual cohorts.** BSA is drawn to match the deposited dataset's
+  quartiles (the paper reports no BSA); BMI and the smear and cavitation
+  frequencies come from Table 1. The four TTP arms are simulated at equal
+  size rather than in the trial's proportions.
+* **Comparison targets.** Table 2 reports medians of individual
+  empirical-Bayes exposures (37 moxifloxacin and 94 bedaquiline patients);
+  the simulated medians come from the population model with a virtual cohort,
+  so agreement within about 20% is the expected standard, not identity.

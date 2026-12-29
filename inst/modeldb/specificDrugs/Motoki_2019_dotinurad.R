@@ -70,7 +70,7 @@ Motoki_2019_dotinurad <- function() {
     # Urate system constants derived from the single-dose study's mean
     # pre-dose values (Results: SUA 5.71 mg/dL, XuUA 575 mg/day, CLRUA 7.10 mL/min)
     lksyn <- fixed(log(35.9375)); label("Urate production rate Synthesis (mg/h)") # Eq. 7: Synthesis = 3/2 x XuUA = 1.5 x 575 mg/day = 862.5 mg/day = 35.9375 mg/h
-    lcl_nonren_urate <- fixed(log(0.213)); label("Non-renal (gut) clearance of urate CLGutUA (L/h)") # Eq. 6: CLGutUA = 1/2 x CLRUA = 0.5 x 7.10 mL/min = 3.55 mL/min = 0.213 L/h
+    lcl_nonrenal_urate <- fixed(log(0.213)); label("Non-renal (gut) clearance of urate CLGutUA (L/h)") # Eq. 6: CLGutUA = 1/2 x CLRUA = 0.5 x 7.10 mL/min = 3.55 mL/min = 0.213 L/h
     lrbase <- fixed(log(5.71)); label("Pre-dose serum urate, initial value of the urate pool (mg/dL)") # Results: mean baseline SUA 5.71 (0.75) mg/dL
 
     # Dotinurad effect on renal urate reabsorption (Motoki 2019 Table 3, Eq. 8)
@@ -93,7 +93,7 @@ Motoki_2019_dotinurad <- function() {
     # Urate system
     vd_urate <- exp(lvd_urate)
     ksyn <- exp(lksyn)
-    cl_nonren_urate <- exp(lcl_nonren_urate)
+    cl_nonrenal_urate <- exp(lcl_nonrenal_urate)
     rbase <- exp(lrbase)
     emax <- exp(lemax)
     ec50 <- exp(lec50)
@@ -107,7 +107,7 @@ Motoki_2019_dotinurad <- function() {
 
     # Eq. 1 in differential form; urate in mg, vd_urate in L, so sua_mgl is mg/L
     sua_mgl <- urate / vd_urate
-    d/dt(urate) <- ksyn - (cl_renal_urate + cl_nonren_urate) * sua_mgl
+    d/dt(urate) <- ksyn - (cl_renal_urate + cl_nonrenal_urate) * sua_mgl
     d/dt(urate_urine) <- cl_renal_urate * sua_mgl
     # Initial pool from the observed pre-dose SUA (Model simulation section);
     # rbase is mg/dL, x 10 gives mg/L

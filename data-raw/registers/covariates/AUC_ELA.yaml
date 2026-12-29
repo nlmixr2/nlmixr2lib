@@ -1,0 +1,31 @@
+names:
+- AUC_ELA
+type: continuous
+scope: specific
+units: umol*h/L
+description: 'Per-subject (time-fixed) area under the elafibranor plasma concentration-time
+  curve over the once-daily dosing interval at steady state, supplied as a static
+  drug-exposure column to the sequentially fitted exposure-response model, which carries
+  no PK compartments. Ooi 2026 Supplementary Datafile S6 `$PK` computes it as `F *
+  dose_mg / CL * 1e6 / 384.49` (CL in mL/h, elafibranor molecular weight 384.49 g/mol).
+  Units: Document per-model via `covariateData[[AUC_ELA]]$units`. Must be on the same
+  scale as the AUC50 the consuming model carries.'
+source_aliases:
+- alias: AUCSSP
+  note: '`AUCSSP` -- the variable name in Ooi 2026 Supplementary Datafile S6 `$PK`;
+    printed in the paper as AUC tau,ss of elafibranor. Same units and orientation
+    as the canonical.'
+  from: bullet
+example_models: Ooi_2026_elafibranor_alptb.R
+notes: 'Reference: enters only through the sum `AUC_ELA + AUC_GFT1007`, which drives
+  an inhibitory Emax term for alkaline phosphatase and a linear term for total bilirubin.
+  Set to 0 for placebo arms; both drug terms then vanish exactly. Reference value
+  observed: AUC50 = 24.1 umol*h/L for the summed metric (Ooi 2026 Table 2); the summed
+  metric had median 32.3 umol*h/L on 80 mg/day and 39.3 umol*h/L on 120 mg/day (Figure
+  5 legend). Member of the `AUC_<DRUG>` family; sibling of `AUC_GFT1007`, the active
+  metabolite. Compute it from `modellib(''Ooi_2026_elafibranor'')` as individual `fdepot
+  * dose_umol / cl`, or equivalently from the milligram dose with the 384.49 g/mol
+  conversion. Elafibranor contributes only about one sixth of the summed exposure
+  metric at 80 mg/day.'
+gloss: canonical for steady-state dosing-interval AUC of elafibranor
+section: Drug exposure metrics

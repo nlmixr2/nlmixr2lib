@@ -1,0 +1,472 @@
+---
+title: "Posiphen (Maccecchini 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Posiphen (Maccecchini 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Maccecchini_2024_posiphen"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Maccecchini_2024_posiphen"))$description`
+* Article: <https://doi.org/10.3390/biom14050582>
+* Supplement: <https://www.mdpi.com/article/10.3390/biom14050582/s1>
+  (Supplementary Material S1, "Pharmacokinetic Data Analysis Methods")
+
+Posiphen (buntanetap) is an oral small molecule that inhibits the translation
+of several neurotoxic aggregating proteins. Maccecchini and Mould compare its
+plasma, CSF and brain pharmacokinetics in mice, rats, dogs and humans by
+non-compartmental analysis, and add a human population PK model pooled from
+healthy volunteers and patients with early Alzheimer's or Parkinson's disease.
+The animal data are non-compartmental only; the population PK model is the
+model packaged here. Its final parameter estimates are printed in
+Supplementary Material S1, Figure S1a (fixed effects) and Figure S1b
+(between-subject variability).
+
+# Population
+
+The model was fitted to three studies (Section 2.8 of the paper): Study 101, a
+single ascending dose study in 72 healthy volunteers; Study 102, a multiple
+dose study in 48 healthy volunteers; and a multiple dose study in 68 patients
+with early Alzheimer's or early Parkinson's disease (188 subjects in all).
+Posiphen was given as immediate-release oral capsules. The dose range in the
+analysis was 0.04 to 2.4 mg/kg (Section 3.3, Figure 5). The paper does not
+report the age, weight, sex or race distributions of the pooled population,
+nor how many doses were given fed or fasted. The covariates retained in the
+final model are dose (mg/kg), sex, body mass index and fasting state.
+
+```{r population}
+str(rxode2::rxode(readModelDb("Maccecchini_2024_posiphen"))$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structure: two compartments, first-order absorption after a lag, Michaelis-Menten elimination | -- | Supplement S1 'Structural Models'; Figure S1a parameter list (KA, ALAG1, VMAX, KM, V1, Q, V2) |
+| `lka` (ka, 1/h) | 7.36 | Figure S1a 'KA (1/hr)' |
+| `ltlag` (h) | 0.486 | Figure S1a 'ALAG1 (hr)' |
+| `lvmax` (Vmax) | 11600 ug/h | Figure S1a 'VMAX (ng/hr)'; unit read as ug/h (see Assumptions) |
+| `lkm` (Km, ng/mL) | 13.3 | Figure S1a 'KM (ng/mL)' |
+| `lvc` (V1/F, L) | 536 | Figure S1a 'V1 (L)' |
+| `lq` (Q/F, L/h) | 57.1 | Figure S1a 'Q (L.hr)' |
+| `lvp` (V2/F, L) | 401 | Figure S1a 'V2 (L)' |
+| `lfdepot` | fixed at 1 | Relative bioavailability is 1 at the reference dose (Figure 5c) |
+| `e_dose_ka` | 0.472 | Figure S1a 'Effect of Dose on Ka' |
+| `e_dose_fdepot` | 0.312 | Figure S1a 'Effect of Dose on Relative Bio' |
+| `e_dose_km` | 0.0967 | Figure S1a 'Effect of Dose on Km' |
+| `e_sexf_ka` | 1.4 | Figure S1a 'Effect of Female Sex on Ka' |
+| `e_sexf_km` | 1.33 | Figure S1a 'Effect of Female Sex on Km' |
+| `e_bmi_vc` | -1.51 | Figure S1a 'Effect of BMI on V1' |
+| `e_fasted_ka` | -0.675 | Figure S1a 'FASTKA' |
+| Continuous covariate form `P * (cov / ref)^theta` | -- | Supplement S1 'Covariate Models', continuous equation |
+| Categorical covariate form `P * theta^cov` (sex) | -- | Supplement S1 'Covariate Models', categorical equation |
+| Fasting effect `ka * (1 + FASTKA * (1 - FED))` | -- | Not printed; see Assumptions |
+| Dose reference 0.54 mg/kg | -- | Back-solved from Figure 5c (see Assumptions) |
+| BMI reference 25.7 kg/m^2 | -- | Back-solved from Figure 5b (see Assumptions) |
+| `etalka` | 1.158^2 = 1.341 | Figure S1b 'BSVKA' ETASD 115.8% |
+| `etalkm` | 0.258^2 = 0.0666 | Figure S1b 'BSVKM' ETASD 25.8% |
+| `etalvc` | 0.55^2 = 0.3025 | Figure S1b 'BSVV1' ETASD 55% |
+| `etalvp` | 0.27^2 = 0.0729 | Figure S1b 'BSVV2' ETASD 27% |
+| IIV form `P = TVP * exp(eta)`, ETASD = sqrt(omega^2) | -- | Supplement S1 'Statistical Model for Pharmacokinetic Inter-Individual Variation' |
+| `expSd` (log-scale residual SD) | 0.438 | Figure S1a 'Residual Error' 43.8%; log-transform-both-sides per S1 'Statistical Model for Pharmacokinetic Residual Variation' |
+
+# Covariate effects (Figure 5)
+
+Figure 5 of the paper draws the typical values of Km, V1/F, relative
+bioavailability and ka against dose or body mass index. The maintainers
+digitised the plotted points; they are overlaid on the model's typical-value
+curves below. Panels b (V1/F vs BMI) and c (relative bioavailability vs dose)
+are exact power laws in the printed exponents and fix the unprinted reference
+values (25.7 kg/m^2 and 0.54 mg/kg). Panels a (Km) and d (ka) are also power
+laws, but with slopes of 0.071 and 0.403 instead of the printed 0.0967 and
+0.472; the packaged model follows the printed table.
+
+```{r fig5-digitised}
+fig5 <- bind_rows(
+  data.frame(
+    panel = "a: Km (ng/mL) vs dose (mg/kg)",
+    x = c(0.037, 0.100, 0.198, 0.298, 0.498, 0.600, 0.799, 0.999, 1.199,
+          1.398, 1.600, 1.800, 2.000, 2.197, 2.453),
+    y = c(10.70, 11.42, 12.01, 12.37, 12.83, 13.00, 13.26, 13.48, 13.66,
+          13.81, 13.95, 14.07, 14.17, 14.27, 14.38)
+  ),
+  data.frame(
+    panel = "b: V1/F (L) vs BMI (kg/m^2)",
+    x = c(18.99, 19.99, 21.00, 22.02, 23.05, 24.06, 24.96, 25.97, 26.99,
+          27.99, 28.98, 29.99, 30.99, 31.99, 32.99, 34.04, 35.01, 36.02,
+          36.96, 37.96, 38.96, 39.97, 40.95, 41.98, 42.97, 44.01, 44.99),
+    y = c(846.9, 784.2, 727.0, 679.1, 634.7, 594.3, 559.3, 527.2, 498.1,
+          471.4, 446.7, 424.5, 404.2, 385.4, 366.3, 351.5, 336.2, 322.8,
+          309.0, 297.5, 286.1, 274.7, 264.9, 255.0, 245.9, 238.1, 230.9)
+  ),
+  data.frame(
+    panel = "c: relative F vs dose (mg/kg)",
+    x = c(0.039, 0.101, 0.198, 0.298, 0.498, 0.601, 0.799, 0.999, 1.200,
+          1.400, 1.601, 1.802, 2.000, 2.200, 2.456),
+    y = c(0.444, 0.591, 0.732, 0.832, 0.976, 1.032, 1.129, 1.211, 1.282,
+          1.344, 1.401, 1.456, 1.503, 1.550, 1.604)
+  ),
+  data.frame(
+    panel = "d: ka (1/h) vs dose (mg/kg)",
+    x = c(0.041, 0.104, 0.201, 0.302, 0.502, 0.600, 0.803, 1.001, 1.197,
+          1.400, 1.601, 1.802, 1.999, 2.198, 2.453),
+    y = c(2.611, 3.754, 4.937, 5.811, 7.135, 7.673, 8.607, 9.428, 10.130,
+          10.775, 11.352, 11.887, 12.425, 12.896, 13.476)
+  )
+)
+```
+
+The model's typical values come from solving the packaged model with the
+random effects removed, one subject per covariate value, and reading the
+individual parameters it reports.
+
+```{r fig5-model}
+mod <- readModelDb("Maccecchini_2024_posiphen")
+modTyp <- rxode2::zeroRe(mod)
+
+typicalParams <- function(dose_mgkg, bmi) {
+  n <- length(dose_mgkg)
+  ev <- data.frame(
+    id = seq_len(n), time = 0, evid = 0, amt = 0, cmt = "central",
+    DOSE_POSIPHEN_MGKG = dose_mgkg, BMI = bmi, SEXF = 0, FED = 1
+  )
+  as.data.frame(rxode2::rxSolve(modTyp, ev, returnType = "data.frame"))
+}
+
+doseGrid <- seq(0.03, 2.5, by = 0.01)
+bmiGrid <- seq(18.5, 45.5, by = 0.1)
+typDose <- typicalParams(doseGrid, 25.7)
+typBmi <- typicalParams(rep(0.54, length(bmiGrid)), bmiGrid)
+
+fig5model <- bind_rows(
+  data.frame(panel = "a: Km (ng/mL) vs dose (mg/kg)", x = doseGrid, y = typDose$km),
+  data.frame(panel = "b: V1/F (L) vs BMI (kg/m^2)", x = bmiGrid, y = typBmi$vc),
+  data.frame(panel = "c: relative F vs dose (mg/kg)", x = doseGrid, y = typDose$fdepot),
+  data.frame(panel = "d: ka (1/h) vs dose (mg/kg)", x = doseGrid, y = typDose$ka)
+)
+```
+
+```{r fig5-plot, fig.width = 8, fig.height = 6, fig.cap = "Replicates Figure 5 of Maccecchini 2024: typical Km, V1/F, relative bioavailability and ka for a male subject dosed fed. Points: digitised from the paper; lines: packaged model."}
+ggplot(fig5model, aes(x, y)) +
+  geom_line(colour = "steelblue") +
+  geom_point(data = fig5, shape = 1) +
+  facet_wrap(~panel, scales = "free") +
+  labs(x = NULL, y = NULL) +
+  theme_bw()
+```
+
+```{r fig5-check}
+isB <- startsWith(fig5$panel, "b")
+tpAt <- typicalParams(
+  dose_mgkg = ifelse(isB, 0.54, fig5$x),
+  bmi = ifelse(isB, fig5$x, 25.7)
+)
+fig5check <- fig5 |>
+  mutate(
+    model = case_when(
+      startsWith(panel, "a") ~ tpAt$km,
+      startsWith(panel, "b") ~ tpAt$vc,
+      startsWith(panel, "c") ~ tpAt$fdepot,
+      startsWith(panel, "d") ~ tpAt$ka
+    ),
+    pct_diff = 100 * (model - y) / y
+  )
+
+fig5check |>
+  group_by(panel) |>
+  summarise(
+    `median % diff` = round(median(pct_diff), 1),
+    `max abs % diff` = round(max(abs(pct_diff)), 1),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(`Figure 5 panel` = panel) |>
+  knitr::kable()
+
+# Panels b and c are typical-value curves (no random draws), so the only
+# differences are digitisation error and the rounding of the printed
+# exponents; a wrong reference value or exponent moves them by >5%.
+bc <- dplyr::filter(fig5check, substr(panel, 1, 1) %in% c("b", "c"))
+stopifnot(max(abs(bc$pct_diff)) < 2)
+```
+
+Panel a lies about 5% below the model across the whole dose range and
+panel d agrees near the reference dose but diverges by up to about 17% at
+the ends of the dose range, as their slopes (0.071 and 0.403) are flatter
+than the printed exponents. The paper's text
+(Section 3.3) quotes a ka range of 3.5 to 6 1/h over 0.04 to 2.4 mg/kg, which
+matches neither the table (2.2 to 14.9 1/h) nor Figure 5d (2.6 to 13.5 1/h).
+The Km (10 to 15 ng/mL), bioavailability (0.4 to 1.7) and V1/F (900 to 200 L)
+ranges quoted in the same paragraph do match the model.
+
+# Simulation at 80 mg once daily
+
+The human non-compartmental values in Tables 1 and 2 of the paper are the
+means of 4 subjects given 80 mg/day (about 1.1 mg/kg), sampled at 0, 1, 1.5,
+2, 3, 4, 6, 8 and 12 h after the last dose (Section 2.5). The study, its
+dosing duration, the subjects' sex and body mass index, and whether they were
+dosed fed or fasted are not reported. The virtual cohort below therefore
+takes 200 subjects per prandial state, given 80 mg once daily for 7 days at
+1.1 mg/kg, with half of them female and body mass index drawn from a normal
+distribution centred on the model's reference of 25.7 kg/m^2 (SD 4,
+truncated to 19 to 40).
+
+```{r cohort}
+rxode2::rxSetSeed(20241105)
+nPerArm <- 200
+sampleTimes <- c(0, 1, 1.5, 2, 3, 4, 6, 8, 12)
+denseTimes <- seq(0, 24, by = 0.25)
+lastDose <- 6 * 24
+
+makeArm <- function(fed, idOffset) {
+  ids <- idOffset + seq_len(nPerArm)
+  covs <- data.frame(
+    id = ids,
+    SEXF = rep(c(0, 1), length.out = nPerArm),
+    BMI = pmin(pmax(rnorm(nPerArm, 25.7, 4), 19), 40),
+    FED = fed,
+    DOSE_POSIPHEN_MGKG = 1.1
+  )
+  doses <- expand.grid(id = ids, time = seq(0, lastDose, by = 24)) |>
+    mutate(evid = 1, amt = 80, cmt = "depot")
+  obs <- expand.grid(
+    id = ids,
+    time = lastDose + sort(unique(c(sampleTimes, denseTimes)))
+  ) |>
+    mutate(evid = 0, amt = 0, cmt = "central")
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    left_join(covs, by = "id") |>
+    mutate(arm = if (fed == 1) "Fed" else "Fasted")
+}
+
+events <- bind_rows(makeArm(1, 0), makeArm(0, nPerArm))
+armById <- distinct(events, id, arm)
+```
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod, events,
+  returnType = "data.frame",
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf"
+) |>
+  left_join(armById, by = "id") |>
+  mutate(tad = time - lastDose)
+```
+
+```{r vpc, fig.width = 7, fig.height = 4, fig.cap = "Simulated posiphen plasma concentrations over the last 24-h dosing interval (median and 5th-95th percentiles), fed and fasted dosing. Point: Table 2 mean Cmax of the 4 subjects given 80 mg/day, at its reported Tmax."}
+vpc <- sim |>
+  dplyr::filter(tad %in% denseTimes) |>
+  group_by(arm, tad) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(tad, p50, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  annotate("point", x = 1.5, y = 117, shape = 4, size = 3) +
+  scale_y_log10() +
+  labs(
+    x = "Time after the last dose (h)",
+    y = "Posiphen plasma concentration (ng/mL)",
+    colour = NULL, fill = NULL
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+The NCA uses the paper's sampling times over the last dosing interval. The
+concentrations are individual predictions without residual error, since the
+reference values are means of observed data over few subjects.
+
+```{r pknca}
+ncaConc <- sim |>
+  dplyr::filter(tad %in% sampleTimes, !is.na(Cc)) |>
+  select(id, arm, time = tad, Cc)
+
+ncaDose <- events |>
+  dplyr::filter(evid == 1, time == lastDose) |>
+  mutate(time = 0) |>
+  select(id, arm, time, amt)
+
+concObj <- PKNCA::PKNCAconc(ncaConc, Cc ~ time | arm + id)
+doseObj <- PKNCA::PKNCAdose(ncaDose, amt ~ time | arm + id)
+intervals <- data.frame(
+  start = 0, end = 12,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = TRUE
+) |>
+  bind_rows(data.frame(start = 0, end = 8, aucint.last = TRUE))
+intervals[is.na(intervals)] <- FALSE
+
+ncaRes <- PKNCA::pk.nca(PKNCA::PKNCAdata(concObj, doseObj, intervals = intervals))
+```
+
+Reference values: Cmax, Tmax, half-life and AUC0-8 from Table 1; AUC0-t,
+the area over the 12-h sampling window, from Table 2 (564.71 ng*h/mL; the
+Table 2 Cmax of the same 4 subjects is 117 ng/mL, against 120 ng/mL in
+Table 1). In Table 2 the human Tmax and T1/2 columns appear transposed: the
+text gives the posiphen Tmax as 1.5 h, the value printed under T1/2, which
+leaves 3.73 h as the half-life (Table 1: Tmax 1.45 h, T1/2 4.04 h).
+
+```{r nca-compare}
+reference <- data.frame(
+  arm = c("Fed", "Fasted"),
+  cmax = 120, tmax = 1.45, half.life = 4.04,
+  aucint.last = 310, auclast = 564.71
+)
+
+ncaSim <- as.data.frame(ncaRes$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "half.life", "aucint.last", "auclast"))
+
+ncaTbl <- nlmixr2lib::ncaComparisonTable(
+  ncaSim, reference,
+  by = "arm",
+  units = c(
+    cmax = "ng/mL", tmax = "h", half.life = "h",
+    aucint.last = "ng*h/mL", auclast = "ng*h/mL"
+  )
+)
+ncaTbl[["NCA parameter"]] <- sub(
+  "^aucint.last", "AUC0-8", sub("^AUClast", "AUC0-12", ncaTbl[["NCA parameter"]])
+)
+knitr::kable(ncaTbl)
+```
+
+`r if (!is.null(attr(ncaTbl, "footnote"))) attr(ncaTbl, "footnote")`
+
+The simulated median Cmax (about 150 ng/mL) and AUC0-12 (about 690
+ng*h/mL) are 20 to 30% above the means of the 4 subjects (117 to 120 ng/mL
+and 565 ng*h/mL), for fed and fasted dosing alike. The Table 1 AUC0-8 (310
+ng*h/mL) cannot be reconciled with the Table 2 AUC0-12 (565 ng*h/mL) of the
+same subjects: concentrations falling with a 4-h half-life from a 117 ng/mL
+peak cannot add 255 ng*h/mL between 8 and 12 h, so the AUC0-8 row is shown
+but not interpreted. The simulated half-life over 3 to 12 h is about 1.8 h,
+against 3.7 to 4 h in the tables. In the model the concentration falls
+quickly through Km after the peak and the slower phase from the peripheral
+compartment only dominates at lower concentrations; the paper does not say
+which points its half-life used, and the 4-subject means carry large
+sampling uncertainty. Their prandial state, sex and body mass index are also
+unknown, so this table is a check of the dose scale and the Vmax unit rather
+than a fit diagnostic.
+
+```{r nca-check}
+fedSim <- ncaSim |>
+  dplyr::filter(arm == "Fed") |>
+  group_by(PPTESTCD) |>
+  summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop")
+fedCmax <- fedSim$med[fedSim$PPTESTCD == "cmax"]
+fedAuc12 <- fedSim$med[fedSim$PPTESTCD == "auclast"]
+# Medians over 200 subjects; reading Vmax in ng/h instead of ug/h would
+# remove elimination and multiply both by several-fold, and a 1000-fold dose
+# or volume slip moves them by orders of magnitude.
+stopifnot(
+  fedCmax > 117 / 2, fedCmax < 120 * 2,
+  fedAuc12 > 564.71 / 2, fedAuc12 < 564.71 * 2
+)
+```
+
+# Fed and fasted dosing
+
+The paper prints the fasting effect only as 'FASTKA' = -0.675, without an
+equation or a reference state. The packaged model reads it as a fractional
+change applied to fasted doses, `ka * (1 - 0.675 * (1 - FED))`, so a fasted
+dose has 32.5% of the fed ka. The opposite reading, a fractional change
+applied to fed doses with fasted as the reference, gives the same two ka
+values with the labels swapped: under it a fed dose has ka = 0.325 x 7.36 =
+2.39 1/h and a fasted dose 7.36 1/h at the reference dose. A user who believes
+that reading can obtain it by setting `FED = 1 - FED` in the data.
+
+```{r fed-fasted, fig.width = 7, fig.height = 4, fig.cap = "Typical posiphen concentration after a single 80 mg dose (1.1 mg/kg, male, BMI 25.7) dosed fed or fasted."}
+typEv <- bind_rows(
+  data.frame(id = 1:2, time = 0, evid = 1, amt = 80, cmt = "depot"),
+  expand.grid(id = 1:2, time = seq(0, 24, by = 0.1)) |>
+    mutate(evid = 0, amt = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid)) |>
+  mutate(
+    FED = ifelse(id == 1, 1, 0), DOSE_POSIPHEN_MGKG = 1.1,
+    BMI = 25.7, SEXF = 0
+  )
+typSim <- rxode2::rxSolve(modTyp, typEv, returnType = "data.frame", addlKeepsCov = FALSE) |>
+  group_by(id) |>
+  mutate(state = sprintf(
+    "%s (ka %.1f 1/h)", ifelse(id == 1, "Fed", "Fasted"), first(ka)
+  )) |>
+  ungroup()
+
+ggplot(typSim, aes(time, Cc, colour = state)) +
+  geom_line() +
+  labs(x = "Time after dose (h)", y = "Posiphen plasma concentration (ng/mL)", colour = NULL) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Vmax unit.** Figure S1a prints Vmax as 11600 ng/hr. Read literally, the
+  maximal elimination rate would be 11.6 ug/h against a 536 L central volume,
+  so an 80 mg dose would barely be eliminated within a day (the simulated
+  12-h concentration is about 111 ng/mL), contradicting the paper's
+  near-complete clearance within 8 h and its 4-h half-life. Read as ug/h, the
+  model reproduces the dose scale of the 80 mg data (PKNCA section). The
+  model uses ug/h.
+* **Reference values for dose and BMI.** Neither is printed. The supplement
+  says covariates were normalised to the approximate median. Figure 5c is a
+  power function of dose with exponent 0.311 (printed 0.312) and equals 1 at
+  0.54 mg/kg at every digitised point (0.530 to 0.543); Figure 5b is a power
+  function of BMI with exponent -1.5125 (printed -1.51) and equals the
+  printed V1 of 536 L at BMI 25.7 kg/m^2 at every digitised point (25.64 to
+  25.77). These are the references used.
+* **Dose covariate.** `DOSE_POSIPHEN_MGKG` is the dose of the current dose
+  record in mg/kg. It enters the relative bioavailability of a lagged dose,
+  so every record of a dosing interval should carry the value of the dose
+  that opened it. The simulations here keep it constant within a subject.
+* **Figure 5a and 5d slopes.** The plotted Km and ka curves have slopes of
+  0.071 and 0.403, not the printed 0.0967 and 0.472; Figure 5a also passes
+  through 13.3 ng/mL near 0.8 rather than 0.54 mg/kg. The printed table is
+  used. The ka range quoted in Section 3.3 (3.5 to 6 1/h) agrees with
+  neither.
+* **Fasting effect.** The form and reference state of 'FASTKA' = -0.675 are
+  not printed (see "Fed and fasted dosing"). The supplement's categorical
+  form, `theta^cov`, cannot take a negative theta, so the linear-fractional
+  form used for negative estimates is assumed, with fasting as the
+  indicator, as the parameter's name suggests. Fasting slowing absorption
+  3-fold is physiologically unusual, and the opposite reading (fed as the
+  indicator) cannot be excluded; Table S1 lists 'Fed State' among the
+  covariates screened on ka without saying which state is the reference.
+  The register's `FED` column (1 = fed) is used, and a fed dose is the
+  model's reference.
+* **Sex effects.** Supplement S1's categorical sentence says both that the
+  reference subgroup is male and that the covariate is 1 for the reference.
+  The model applies the multipliers 1.4 (ka) and 1.33 (Km) to females, as
+  the Figure S1a row names say.
+* **Between-subject variability.** S1 states that the IIV estimates are
+  presented as the square root of omega^2, so omega^2 = ETASD^2. Vmax and
+  Q have no IIV (Figure S1b prints '-' for them). The paper reports no
+  covariances between the random effects.
+* **Residual error.** Log-transform-both-sides with SD 0.438 on the log
+  scale, encoded as `lnorm(expSd)`.
+* **Estimation method.** The main text says the data were fitted with "a
+  Bayesian approach"; Supplement S1 says FOCE. This does not change the
+  model.
+* **Virtual cohort.** Sex, body mass index and prandial state of the
+  80 mg subjects are not reported; the simulation assumes half female, BMI
+  around the model reference, and shows fed and fasted dosing separately.
+  Their dosing duration is not reported either; with a half-life of a few
+  hours there is no meaningful accumulation, so 7 days of once-daily dosing
+  is used.

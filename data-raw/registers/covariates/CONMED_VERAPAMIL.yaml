@@ -1,0 +1,24 @@
+names:
+- CONMED_VERAPAMIL
+type: binary
+scope: general
+units: (binary)
+description: 1 = verapamil coadministered with the victim drug (at the dosing regimen
+  the source studied), 0 = no concomitant verapamil. Verapamil is a phenylalkylamine
+  calcium-channel blocker that inhibits P-glycoprotein and is a moderate CYP3A inhibitor,
+  so its effects are placed on apparent clearance and on the bioavailability of P-gp
+  substrates.
+reference_category: 0 (no concomitant verapamil).
+source_aliases:
+- alias: CONMEDN
+  note: '`CONMEDN` -- categorical coadministered-drug column of the Usansky 2026 control
+    stream (Data S1), 0 = none, 1 = rifampin, 3 = clarithromycin, 37 = verapamil.
+    Derive `CONMED_VERAPAMIL = as.integer(CONMEDN == 37)`.'
+  from: bullet
+example_models: Usansky_2026_brensocatib.R
+notes: Auto-approved member of the `CONMED_<INN>` family. Record per-model the verapamil
+  regimen and whether the indicator is time-varying. Distinct from the class indicator
+  `CONMED_CCB`, which pools calcium-channel blockers of differing CYP3A-inhibition
+  potency, and from the pooled `CONMED_CYP3A4_PGP_INH` union indicator.
+gloss: canonical for concomitant verapamil coadministration indicator
+section: Concomitant / prior medication

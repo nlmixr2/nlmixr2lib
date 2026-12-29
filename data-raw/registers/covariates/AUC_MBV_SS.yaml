@@ -1,0 +1,35 @@
+names:
+- AUC_MBV_SS
+type: continuous
+scope: specific
+units: ug*h/mL
+description: 'Area under the maribavir plasma concentration-time curve at steady state,
+  computed over the dosing interval on the **last day of exposure**, used as the drug-exposure
+  covariate in exposure-efficacy logistic regressions. Derived per subject from the
+  empirical-Bayes individual parameters of a maribavir population PK model rather
+  than measured directly, so this column is supplied as data and the exposure-response
+  model carries no PK layer. Units: equivalent to mg*h/L`. Sun 2025 estimates the
+  coefficient **per increment of 10 `ug*h/mL`**, so a model using this column divides
+  by 10 at the call site; document the per-model convention in `covariateData[[AUC_MBV_SS]]$notes`.'
+example_models:
+- Sun_2025_maribavir_cmv_clearance_wk8.R
+- Sun_2025_maribavir_cmv_clearance_wk16.R
+notes: 'Reference: enters as an uncentred linear regressor on the logit, `slope *
+  (AUC_MBV_SS / 10)`. Calibration: the AURORA maribavir arm median steady-state AUC
+  is ~`170 ug*h/mL` at the 400 mg twice-daily dose (Sun 2025 Table 3), and Figure
+  3 draws the fitted curve across roughly `50-600 ug*h/mL`. **Distinct from `AUC_MBV_DAY`**,
+  its sibling in the same paper, and the distinction is load-bearing: `AUC_MBV_SS`
+  is a steady-state interval AUC used for the two efficacy endpoints, whereas `AUC_MBV_DAY`
+  is the AUC on the calendar day of a specific adverse event and is used for the fourteen
+  safety endpoints. Substituting one for the other silently changes both the exposure
+  metric and the analysis population time-point. Follows the `AUC_<DRUG>` sibling
+  family (`AUC_GCV`, `AUC_RTV`, `AUC_LCM`, `AUC_CBZ`, ...), with a metric qualifier
+  appended because this drug needs two distinct AUC definitions in one paper. Downstream
+  users should compute the column from a maribavir popPK model in the library -- `Sun_2025_maribavir.R`
+  is the model Sun 2025 itself used. **Distinct from `AUC_MBV_SS24`**, the 0-24 h
+  integral used by the Song 2024 SOLSTICE models: at steady state on the 400 mg twice-daily
+  regimen `AUC_MBV_SS24` is twice `AUC_MBV_SS`, so supplying one in place of the other
+  halves or doubles the exposure term.'
+gloss: canonical for maribavir steady-state AUC over the dosing interval on the last
+  day of exposure
+section: Drug exposure metrics

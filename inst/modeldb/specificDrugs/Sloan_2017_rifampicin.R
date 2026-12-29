@@ -122,7 +122,7 @@ Sloan_2017_rifampicin <- function() {
     # ============================================================================
     lka     <- fixed(log(0.277)); label("First-order absorption rate constant Ka (1/h)")                                                  # Sloan 2017 Table 3: Ka = 0.277/h (FIX); stage 1 estimate RSE 9.8%, 95% CI 0.23-0.32
     lmtt    <- fixed(log(0.326)); label("Mean transit time MMT (h)")                                                                      # Sloan 2017 Table 3: MMT = 0.326 h (FIX); stage 1 estimate RSE 35%, 95% CI 0.05-1.0
-    lnn     <- fixed(log(1.5));   label("Number of absorption transit compartments NN, estimated on a continuous scale (unitless)")                       # Sloan 2017 Table 3: NN = 1.5 (FIX); stage 1 estimate RSE 41%, 95% CI 0.09-3.9
+    lntr     <- fixed(log(1.5));   label("Number of absorption transit compartments NN, estimated on a continuous scale (unitless)")                       # Sloan 2017 Table 3: NN = 1.5 (FIX); stage 1 estimate RSE 41%, 95% CI 0.09-3.9
     lfdepot <- fixed(log(1));     label("Oral bioavailability F; CL/F and V/F are F-relative (fraction)")                               # Sloan 2017 Methods 'Population pharmacokinetic analysis' paragraph 4: 'F is the oral bioavailability, which was fixed to 1'
 
     # ============================================================================
@@ -179,7 +179,7 @@ Sloan_2017_rifampicin <- function() {
     # 2. Absorption parameters (all fixed from stage 1).
     ka     <- exp(lka)
     mtt    <- exp(lmtt + etalmtt)
-    nn     <- exp(lnn)
+    ntr     <- exp(lntr)
     fdepot <- exp(lfdepot)
 
     # 3. Elimination microconstant.
@@ -193,7 +193,7 @@ Sloan_2017_rifampicin <- function() {
     #    the raw dose amount from podo(depot) regardless of f(depot) so the
     #    full dose enters the absorption process through the analytical chain.
     #    Bioavailability fdepot enters via the bio argument of transit().
-    d/dt(depot)   <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central
 
     f(depot) <- 0  # suppress bolus into depot; transit() drives the input rate

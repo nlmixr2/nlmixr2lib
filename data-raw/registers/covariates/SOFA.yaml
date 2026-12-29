@@ -1,0 +1,32 @@
+names:
+- SOFA
+type: continuous
+scope: general
+units: (score)
+description: 'Sequential Organ Failure Assessment (SOFA) score (Vincent JL et al.
+  Intensive Care Med 1996;22(7):707-710): the sum of six organ-system sub-scores (respiratory,
+  coagulation, hepatic, cardiovascular, central nervous system, renal), each 0-4,
+  giving an integer total 0-24; higher scores indicate more organ dysfunction. Unlike
+  `APACHE_II` (fixed at ICU admission) SOFA is routinely re-scored daily, so it may
+  be time-varying within subject; record in per-model notes which day(s) the value
+  refers to.'
+source_aliases:
+- alias: SOFA
+  note: '`SOFA` / `SOFA score` -- Wang 2020 Table 2 and Table 4 (''Theta SOFA on Q'');
+    used in `Wang_2020_caspofungin.R`.'
+  from: bullet
+example_models:
+- Wang_2020_caspofungin.R
+- AranzanaCliment_2024_colistin_meropenem.R
+notes: 'Reference: typically enters as a median-centred power or linear effect. Reference
+  values observed: 7 points (Wang 2020 caspofungin, median of the ECMO and non-ECMO
+  groups on the sampling day). Many earlier extractions screened SOFA and did not
+  retain it, recording it under the non-canonical name `SOFA` in `covariatesDataExcluded`
+  (e.g. `Chen_2024_nirmatrelvir.R`, `Sime_2019_tazobactam.R`, `Maseda_2018_micafungin.R`,
+  `BorsukDeMoor_2018_tigecycline.R`); this entry makes that name canonical. General
+  scope because the score is used across adult critical-care populations. Distinct
+  from `APACHE_II` and `SAPS_II` (different scoring systems) and from `ORG_FAIL_COUNT`
+  (a count of failing organs, not a graded score). Paediatric variants (pSOFA) and
+  SOFA sub-scores should get their own canonicals.'
+gloss: canonical for Sequential Organ Failure Assessment score
+section: Critical-illness severity

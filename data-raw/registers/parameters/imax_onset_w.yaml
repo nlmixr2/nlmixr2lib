@@ -1,0 +1,18 @@
+names:
+- imax_onset_w
+type: paper-named-param
+role: 'Unitless weight `w1` in the empirical time-dependent maximal inhibition `imax(t)
+  = imax / (1 + imax_onset_w * exp(-imax_onset_k * t))`, `t` = time since the first
+  dose: the inhibition rises from `imax / (1 + imax_onset_w)` at the first dose to
+  `imax`. Linear (not log-transformed) because it is a weight that can in principle
+  be zero.'
+example_models:
+- Kosinsky_2026_olokizumab_das28crp.R
+- Kosinsky_2026_olokizumab_cdai.R
+notes: 'The maintainers ratified the `imax_onset_*` pair (2026-12-24) over extending
+  the exponential family as `imax_exp_wdiv` / `limax_exp_kdes`. A divisive (logistic-in-time)
+  onset, not the exponential-relaxation form `emax * (1 + emax_exp_famp * (1 - exp(-emax_exp_kdes
+  * t)))` of the [[emax_exp_famp]] family: the two agree only to first order in `imax_onset_w`,
+  so they are kept apart.'
+gloss: canonical weight of the time-dependent part of a rising maximal inhibition
+section: Paper-named mechanistic parameters

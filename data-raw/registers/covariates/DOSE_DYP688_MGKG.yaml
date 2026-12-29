@@ -1,0 +1,27 @@
+names:
+- DOSE_DYP688_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: The DYP688 (PMEL17-targeted FR900359 antibody-drug conjugate) dose per
+  administration of the animal's treatment group, normalised to body weight and expressed
+  in mg/kg. Per-subject (per-group) covariate.
+source_aliases:
+- alias: Dose
+  note: '`Dose` -- Khera 2024 Monolix categorical covariate (levels 1.5, 3, 6). Same
+    orientation and units, no value transformation.'
+  from: bullet
+example_models: Khera_2024_dyp688_mouse_tgi.R
+notes: 'Reference: 1.5 mg/kg -- enters a categorical dose-level effect on the log
+  tumour kill rate constant, `log(kkill) = log(kkill_pop) + 0.719 * [DOSE == 3] +
+  1.18 * [DOSE == 6] + eta` (Khera 2024 Table 3 and Supplementary Monolix output,
+  beta_kkill_Dose_3 / beta_kkill_Dose_6). Any other value takes the reference kkill.
+  Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_CARBOPLATIN_MGKG`).
+  Carried in mg/kg because the model''s `amt` is in nmol of antibody, so the categorical
+  level cannot be recovered from the dose records. The 3 mg/kg Q2W and Q4W groups
+  share one level; the categorical effect is a per-dose-level fit and is not an exposure-response,
+  so the authors used the reference (smallest) kkill for every simulation outside
+  the fitted groups.'
+gloss: canonical for the DYP688 dose per administration of the treatment group, in
+  mg/kg
+section: Inflammation markers

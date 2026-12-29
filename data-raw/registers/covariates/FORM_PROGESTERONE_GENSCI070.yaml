@@ -1,0 +1,28 @@
+names:
+- FORM_PROGESTERONE_GENSCI070
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the GenSci070 aqueous progesterone 25 mg subcutaneous test injection
+  (Changchun GeneScience) evaluated in bioequivalence study CTR20221233, 0 = the Lubion
+  25 mg subcutaneous reference injection. Both are aqueous subcutaneous progesterone
+  injections of the same strength, so the indicator distinguishes two products, not
+  two dosage forms.
+reference_category: 0 (Lubion reference product, whose relative bioavailability Frel
+  is the fixed 1 anchor).
+source_aliases:
+- alias: Form
+  note: '`Form`, `formulation` (Wang 2026 Table 2 ''Form x Frel''; Online Resource
+    1 Eq. 2-3 ''Cov_i ... 0 (Lubion) or 1 (GenSci070)'').'
+  from: header
+- alias: formulation
+  note: '`Form`, `formulation` (Wang 2026 Table 2 ''Form x Frel''; Online Resource
+    1 Eq. 2-3 ''Cov_i ... 0 (Lubion) or 1 (GenSci070)'').'
+  from: header
+example_models: Wang_2026_progesterone.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family. Time-varying
+  within subject in the two-period crossover, so it is set per dose record. Sibling
+  of `FORM_CLO_GENERIC`, which carries the same test-vs-reference product contrast
+  for clopidogrel.
+gloss: canonical for the GenSci070-vs-Lubion aqueous progesterone product indicator
+section: Formulation / assay / study

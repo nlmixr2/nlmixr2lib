@@ -1,0 +1,15 @@
+names:
+- zdvmp
+role: Zidovudine 5'-monophosphate (AZT-MP, ZDV-MP), the first intracellular anabolite
+  of zidovudine, formed by cytosolic thymidine kinase 1. Because the next step (thymidylate
+  kinase) is rate-limiting, it is by far the most abundant intracellular zidovudine
+  species in lymphocytes and PBMCs. Charged, so it exists only as an intracellular
+  pool.
+example_models: Tang_2026_zidovudine.R
+notes: Built as parent token + phosphorylation state, following `tfvdp` / `ftctp`
+  / `gs441524mp`. The parent token is `zdv` (the INN-derived abbreviation already
+  used in `Fauchet_2013_zidovudine.R`) rather than `azt`, which collides visually
+  with aztreonam (`Zhang_2023_aztreonam.R`). Qualify the state with its matrix (`pbmc_zdvmp`)
+  and give rate constants a single suffix, as for `tfvdp`.
+gloss: canonical zidovudine monophosphate suffix
+section: Per-paper additions (2026-05-28 naming audit)

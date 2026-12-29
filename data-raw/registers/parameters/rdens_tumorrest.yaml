@@ -1,0 +1,13 @@
+names:
+- rdens_tumorrest
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  rdens_tumorrest: PSMA binding-site density in the tumour remainder compartment.
+example_models:
+- FeleParanj_2024_lu177psma_pbpk.R
+- Golzaryan_2025_lu177psmaIT_pbpk.R
+- Kletting_2016_lu177psmaIT_pbpk.R
+gloss: canonical PSMA binding-site density in the tumour remainder compartment, FeleParanj
+  2024 and Golzaryan 2025 and Kletting 2016 models
+section: Parameters shared within one model lineage

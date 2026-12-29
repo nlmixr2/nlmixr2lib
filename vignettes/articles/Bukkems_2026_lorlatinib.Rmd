@@ -1,0 +1,458 @@
+---
+title: "Lorlatinib (Bukkems 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lorlatinib (Bukkems 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+suppressPackageStartupMessages({
+  library(nlmixr2lib)
+  library(PKNCA)
+  library(rxode2)
+  library(dplyr)
+  library(ggplot2)
+})
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Bukkems_2026_lorlatinib"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Bukkems_2026_lorlatinib"))$description`
+* Article: <https://doi.org/10.1007/s40262-026-01697-3> (open access)
+* Supplement: Supplementary file 1 (Supplemental Material 3 holds the final
+  NONMEM control stream) and Supplementary file 2 (the 1000-subject virtual
+  population used for the paper's Monte Carlo simulations).
+
+Bukkems et al. first externally validated the license holder's lorlatinib
+model (Chen 2021, packaged as `Chen_2021_lorlatinib`) on routine therapeutic
+drug monitoring data, found that it under-predicted trough concentrations
+(MPE -6.1%, 95% CI -11.1 to -0.5%), and then refit the disposition
+parameters to the real-world data. This file packages that refined model.
+Absorption (ka, D1, F) and the IIV on ka were fixed to the Chen 2021 values;
+clearance, both volumes and intercompartmental clearance were re-estimated
+with estimated body-weight exponents. The Chen 2021 auto-induction of
+clearance and its total-dose effect were not retained, so the model describes
+steady state only (the paper's Discussion states the model should be used
+only in that setting).
+
+# Population
+
+The analysis included 150 adults with ALK-positive non-small cell lung cancer
+treated with lorlatinib in routine care: 144 in the Paris Public Hospitals
+(France, September 2021 - July 2025) and 6 at the Leiden University Medical
+Centre (the Netherlands, February - July 2025). From Table 1: 43% male, median
+age 63 years (IQR 49-72), median body weight 71 kg (IQR 63-90; weight missing
+in 11 patients and imputed as 70 kg). There were 252 plasma concentrations,
+median 1 (range 1-7) per patient, at doses from 25 mg every 2 days to 200 mg
+once daily (61% of samples at the labelled 100 mg QD). Only 2 samples were
+drawn within 7.25 days of treatment start.
+
+The same information is available programmatically via
+`rxode2::rxode2(readModelDb("Bukkems_2026_lorlatinib"))$population`.
+
+# Source trace
+
+All values are the final NONMEM estimates in Supplemental Material 3; Table 2
+of the article prints the same values rounded.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL at 75 kg) | 13.6866 L/h | Suppl. Material 3 THETA(1); Table 2 '13.7' |
+| `lvc` (Vc at 75 kg) | 171.233 L | Suppl. Material 3 THETA(2); Table 2 '171' |
+| `lq` (Q at 75 kg) | 29.5404 L/h | Suppl. Material 3 THETA(4); Table 2 '29.5' |
+| `lvp` (Vp at 75 kg) | 138.249 L | Suppl. Material 3 THETA(5); Table 2 '138' |
+| `lka` (fixed) | 3.113 1/h | Suppl. Material 3 THETA(3) '3.113 FIX'; Table 2 '3.11' |
+| `lfdepot` (fixed) | 0.759 | Suppl. Material 3 THETA(6) '0.759 FIX'; Table 2 '0.76' |
+| `ld1` (fixed) | 1.148 h | Suppl. Material 3 THETA(7) '1.148 FIX'; Table 2 '1.15' |
+| `e_wt_cl_q` | 0.510816 | Suppl. Material 3 THETA(10); Table 2 '0.51' |
+| `e_wt_vc_vp` | 1.16048 | Suppl. Material 3 THETA(11); Table 2 '1.16' |
+| `etalcl` variance | 0.0579272 | Suppl. Material 3 $OMEGA(1,1); Table 2 '24.4 CV%' |
+| `etalka` variance (fixed) | 2.329 | Suppl. Material 3 $OMEGA(3,3) '2.329 FIX'; Table 2 '305 CV%' |
+| `propSd` | 0.243581 | Suppl. Material 3 THETA(8); Table 2 '24.4%' |
+| `CL = CL_pop (WT/75)^e_wt_cl_q exp(etalcl)` | | Suppl. Material 3 $PK; Table 2 footnote |
+| `Q = Q_pop (WT/75)^e_wt_cl_q` | | Suppl. Material 3 $PK |
+| `Vc, Vp = V_pop (WT/75)^e_wt_vc_vp` | | Suppl. Material 3 $PK |
+| Zero-order input of duration D1 into the depot, then first-order ka | | Suppl. Material 3 (ADVAN4 TRANS4, D1 = THETA(7)); Results |
+| `Cc = central / vc * 1000` (ng/mL) | | Suppl. Material 3 `S2 = V2/1000` |
+| Proportional residual error | | Suppl. Material 3 $ERROR (additive THETA(9) '0 FIX') |
+
+# Virtual cohort
+
+The paper's Monte Carlo simulations drew body weights from the modelling
+dataset; the resulting 1000-subject population is Supplementary file 2.
+Its weight distribution (71 distinct values) is embedded below, and 200
+virtual patients are sampled from it. The between-subject random effects and
+the residual-error draws are generated with base R, so the cohort is the same
+on every machine; they are passed to the typical-value model through
+`params`.
+
+```{r cohort}
+# Body weights of the 1000 virtual patients in Bukkems 2026 Supplementary
+# file 2 (value and number of patients with that value).
+wt_values <- c(
+  45, 46, 47.5, 48, 49, 50, 51, 53, 54, 55, 55.8, 56, 57, 58, 59, 60, 60.4,
+  60.8, 61, 62, 63, 63.8, 64, 65, 66, 67, 69, 70, 71, 71.6, 72, 73, 74, 75, 76,
+  77, 79, 80, 80.5, 83, 84, 84.5, 86, 86.5, 87, 88, 90, 92, 93.4, 94, 95, 96,
+  97, 97.5, 98, 99, 100, 100.7, 103, 104, 105, 107, 109, 110, 113, 114, 115,
+  117, 118, 120, 121
+)
+wt_counts <- c(
+  7, 10, 9, 8, 6, 16, 15, 15, 9, 13, 6, 23, 6, 34, 27, 13, 4, 5, 7, 9, 31, 6,
+  44, 18, 22, 11, 32, 84, 21, 5, 3, 20, 22, 19, 26, 7, 10, 41, 9, 3, 17, 7, 4,
+  6, 12, 15, 31, 16, 12, 9, 8, 7, 6, 8, 7, 3, 7, 11, 20, 8, 13, 10, 18, 14, 6,
+  12, 7, 8, 3, 18, 1
+)
+wt_supplement <- rep(wt_values, wt_counts)
+stopifnot(
+  length(wt_supplement) == 1000,
+  median(wt_supplement) == 71,
+  # Results 'Simulations': virtual population median 71 kg (IQR 63-90)
+  all(quantile(wt_supplement, c(0.25, 0.75)) == c(63, 90))
+)
+
+mod <- readModelDb("Bukkems_2026_lorlatinib")
+ui <- rxode2::rxode2(mod)
+omega <- ui$omega
+prop_sd <- ui$theta[["propSd"]]
+
+n_sub <- 200
+set.seed(20261224)
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  WT = sample(wt_supplement, n_sub, replace = TRUE),
+  etalcl = rnorm(n_sub, 0, sqrt(omega["etalcl", "etalcl"])),
+  etalka = rnorm(n_sub, 0, sqrt(omega["etalka", "etalka"])),
+  eps_trough = rnorm(n_sub),
+  eps_mipd = rnorm(n_sub)
+)
+summary(cohort$WT)
+```
+
+# Simulation
+
+Each virtual patient receives 14 once-daily doses (days 1-14) at 50, 75 and
+100 mg, with hourly concentrations over the last dosing interval. The terminal
+half-life of the typical patient is about 17 h, so 13 days of dosing is more
+than 18 half-lives and the last interval is at steady state. The same 200
+patients are used in every dose arm. Doses carry `rate = -2` so that the
+model's zero-order input duration `dur(depot)` applies.
+
+```{r simulate}
+tau <- 24
+n_dose <- 14
+last_dose <- (n_dose - 1) * tau
+doses_mg <- c(50, 75, 100)
+
+make_events <- function(dose_mg, arm) {
+  ids <- cohort$id + (arm - 1) * n_sub
+  dose_rows <- data.frame(
+    id = rep(ids, each = n_dose),
+    time = rep(seq(0, by = tau, length.out = n_dose), n_sub),
+    evid = 1L, amt = dose_mg, cmt = "depot", rate = -2
+  )
+  obs_rows <- data.frame(
+    id = rep(ids, each = 25),
+    time = rep(last_dose + 0:24, n_sub),
+    evid = 0L, amt = 0, cmt = "central", rate = 0
+  )
+  ev <- rbind(dose_rows, obs_rows)
+  ev$WT <- cohort$WT[(ev$id - 1) %% n_sub + 1]
+  ev$treatment <- paste(dose_mg, "mg QD")
+  ev
+}
+
+events <- do.call(rbind, Map(make_events, doses_mg, seq_along(doses_mg)))
+events <- events[order(events$id, events$time, -events$evid), ]
+
+params <- do.call(rbind, lapply(seq_along(doses_mg), function(arm) {
+  data.frame(
+    id = cohort$id + (arm - 1) * n_sub,
+    etalcl = cohort$etalcl,
+    etalka = cohort$etalka
+  )
+}))
+
+sim <- rxode2::rxSolve(
+  rxode2::zeroRe(ui),
+  events = events,
+  params = params,
+  keep = c("treatment", "WT"),
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim$Cc), nrow(sim) == 3 * n_sub * 25)
+```
+
+# Typical-value checks
+
+At steady state the average concentration over a dosing interval is
+`F * Dose / (CL * tau)` exactly, whatever the absorption and distribution
+kinetics. The check below integrates a fine grid over the last interval for
+the typical 75 kg patient.
+
+```{r typical-check}
+typ_ev <- rbind(
+  data.frame(
+    id = 1L, time = seq(0, by = tau, length.out = n_dose),
+    evid = 1L, amt = 100, cmt = "depot", rate = -2
+  ),
+  data.frame(
+    id = 1L, time = last_dose + seq(0, 24, by = 0.02),
+    evid = 0L, amt = 0, cmt = "central", rate = 0
+  )
+)
+typ_ev$WT <- 75
+typ_ev <- typ_ev[order(typ_ev$time, -typ_ev$evid), ]
+typ <- rxode2::rxSolve(
+  rxode2::zeroRe(ui), typ_ev,
+  rtol = 1e-10, atol = 1e-12, maxsteps = 1e6,
+  returnType = "data.frame"
+)
+auc_tau <- sum(diff(typ$time) * (head(typ$Cc, -1) + tail(typ$Cc, -1)) / 2)
+cav_closed <- 0.759 * 100 / 13.6866 / tau * 1000
+c(cav_simulated = auc_tau / tau, cav_closed_form = cav_closed)
+# Measured difference ~1e-6 (trapezoid error on a 0.02 h grid plus the
+# exp(-0.040 * 312) ~ 4e-6 shortfall from steady state); bound 1e-4.
+stopifnot(abs(auc_tau / tau / cav_closed - 1) < 1e-4)
+```
+
+```{r typical-profile, fig.cap = "Typical steady-state profile (75 kg, 100 mg QD) over the last dosing interval."}
+ggplot(typ, aes(time - last_dose, Cc)) +
+  geom_line(colour = "steelblue", linewidth = 0.9) +
+  geom_hline(yintercept = c(75, 125), linetype = 2, colour = "grey40") +
+  labs(x = "Time after dose (h)", y = "Lorlatinib (ng/mL)") +
+  theme_bw()
+```
+
+# PKNCA over the steady-state interval
+
+The last dosing interval is re-based to start at time 0 (the dose at the start
+of that interval is time 0) so that PKNCA reports the trough at the end of the
+interval.
+
+```{r pknca}
+conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(time = time - last_dose) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_df <- events |>
+  dplyr::filter(evid == 1L, time == last_dose) |>
+  dplyr::mutate(time = 0) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id,
+  concu = "ng/mL", timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(
+  start = 0, end = tau,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, cav = TRUE, ctrough = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tbl <- as.data.frame(nca_res$result)
+stopifnot(!anyNA(nca_tbl$PPORRES[nca_tbl$PPTESTCD %in% c("cav", "ctrough")]))
+```
+
+## Comparison with Table 3
+
+Table 3 reports the median (IQR) steady-state trough and average
+concentration of 1000 simulated patients. The comparison uses the model
+prediction without residual error; the paper says the proportional residual
+error was included in its simulations, and the trough with residual error is
+summarised separately below.
+
+```{r nca-compare}
+published <- data.frame(
+  treatment = c("50 mg QD", "75 mg QD", "100 mg QD"),
+  ctrough = c(63.9, 95.1, 127.0),
+  cav = c(118.4, 177.7, 236.9)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  params = c("ctrough", "cav"),
+  units = c(ctrough = "ng/mL", cav = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Median simulated steady-state trough and average concentration (200 virtual patients per dose) against the Table 3 medians of Bukkems 2026 (1000 virtual patients)."
+)
+fn <- attr(cmp, "footnote")
+if (!is.null(fn)) cat(fn, sep = "\n")
+
+med <- nca_tbl |>
+  dplyr::filter(PPTESTCD %in% c("ctrough", "cav")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    median = median(PPORRES), q25 = quantile(PPORRES, 0.25),
+    q75 = quantile(PPORRES, 0.75), .groups = "drop"
+  )
+pub_long <- data.frame(
+  treatment = rep(published$treatment, 2),
+  PPTESTCD = rep(c("ctrough", "cav"), each = 3),
+  published = c(published$ctrough, published$cav)
+)
+chk <- dplyr::inner_join(med, pub_long, by = c("treatment", "PPTESTCD")) |>
+  dplyr::mutate(pct_diff = 100 * (median / published - 1))
+stopifnot(nrow(chk) == 6)
+# A mis-transcribed CL, F, volume or weight exponent moves these medians by
+# tens of percent. The median of 200 log-normal draws has a sampling SD of
+# about 3% (CV ~ 40%), and the realised cohort is the same on every machine.
+stopifnot(all(abs(chk$pct_diff) < 10))
+```
+
+```{r nca-iqr}
+med |>
+  dplyr::mutate(
+    Parameter = dplyr::recode(PPTESTCD, ctrough = "Ctrough,ss", cav = "Cav,ss"),
+    `Simulated median (IQR), ng/mL` = sprintf("%.1f (%.1f-%.1f)", median, q25, q75)
+  ) |>
+  dplyr::left_join(
+    data.frame(
+      treatment = rep(published$treatment, 2),
+      PPTESTCD = rep(c("ctrough", "cav"), each = 3),
+      `Table 3 median (IQR), ng/mL` = c(
+        "63.9 (48.1-81.8)", "95.1 (72.0-121.0)", "127.0 (96.1-162.0)",
+        "118.4 (95.8-137.8)", "177.7 (143.1-205.7)", "236.9 (190.7-274.3)"
+      ),
+      check.names = FALSE
+    ),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::arrange(Parameter, treatment) |>
+  dplyr::select(Parameter, Dose = treatment, dplyr::starts_with("Simulated"), dplyr::starts_with("Table")) |>
+  knitr::kable(caption = "Replicates Table 3 of Bukkems 2026 (median and interquartile range).")
+```
+
+Because the model is linear, the trough and average concentration scale
+exactly with dose across the three arms, as in Table 3 (63.9 / 50 = 1.28,
+95.1 / 75 = 1.27, 127.0 / 100 = 1.27 ng/mL per mg).
+
+```{r linearity}
+per_mg <- nca_tbl |>
+  dplyr::filter(PPTESTCD == "ctrough") |>
+  dplyr::mutate(
+    dose = as.numeric(sub(" mg QD", "", treatment)),
+    sub_id = (id - 1) %% n_sub + 1,
+    per_mg = PPORRES / dose
+  )
+spread <- per_mg |>
+  dplyr::group_by(sub_id) |>
+  dplyr::summarise(rel = max(per_mg) / min(per_mg) - 1)
+# Same patients and random effects in every arm: only integration error remains.
+stopifnot(max(spread$rel) < 1e-3)
+```
+
+# Precision dosing simulation (Figure 3)
+
+The trough each virtual patient would show on a 100 mg QD regimen is the
+model prediction multiplied by `1 + propSd * eps`, the paper having added the
+proportional residual error to all simulations. Patients outside the
+75-125 ng/mL target have their dose changed in proportion to target / trough
+(target 100 ng/mL, the midpoint the Discussion names), rounded to the nearest
+25 mg and kept within 25-200 mg; the new trough is the predicted trough
+scaled to the new dose with a fresh residual draw.
+
+```{r mipd}
+trough_100 <- nca_tbl |>
+  dplyr::filter(PPTESTCD == "ctrough", treatment == "100 mg QD") |>
+  dplyr::arrange(id) |>
+  dplyr::pull(PPORRES)
+mipd <- cohort |>
+  dplyr::mutate(
+    trough_pred = trough_100,
+    trough_obs = trough_pred * (1 + prop_sd * eps_trough),
+    outside = trough_obs < 75 | trough_obs > 125,
+    new_dose = ifelse(outside, pmin(pmax(round(100 * 100 / trough_obs / 25) * 25, 25), 200), 100),
+    trough_after = trough_pred * new_dose / 100 * (1 + prop_sd * eps_mipd)
+  )
+in_target <- function(x) mean(x >= 75 & x <= 125)
+mipd_summary <- data.frame(
+  Regimen = c("100 mg QD", "After one cycle of MIPD"),
+  `Simulated, % in 75-125 ng/mL` = round(100 * c(in_target(mipd$trough_obs), in_target(mipd$trough_after))),
+  `Bukkems 2026, %` = c(35, 62),
+  check.names = FALSE
+)
+knitr::kable(mipd_summary, caption = "Replicates Figure 3 of Bukkems 2026.")
+c(
+  median_trough_with_residual = median(mipd$trough_obs),
+  median_adjusted_dose = median(mipd$new_dose)
+)
+
+# The proportion in target at 100 mg QD is a property of the trough
+# distribution (paper 35%). Binomial SE at n = 200 is ~3.4 points; the
+# bound is about 3 SE.
+stopifnot(abs(100 * in_target(mipd$trough_obs) - 35) < 10)
+# MIPD must raise the proportion in target.
+stopifnot(in_target(mipd$trough_after) > in_target(mipd$trough_obs))
+```
+
+```{r mipd-figure, fig.cap = "Steady-state trough concentrations at 100 mg QD and after one cycle of MIPD; dashed lines mark the 75-125 ng/mL target (compare Figure 3 of Bukkems 2026)."}
+rbind(
+  data.frame(regimen = "100 mg QD", trough = mipd$trough_obs),
+  data.frame(regimen = "After one MIPD cycle", trough = mipd$trough_after)
+) |>
+  ggplot(aes(trough)) +
+  geom_histogram(binwidth = 10, fill = "steelblue", colour = "white") +
+  geom_vline(xintercept = c(75, 125), linetype = 2) +
+  facet_wrap(~regimen, ncol = 1) +
+  labs(x = "Ctrough,ss (ng/mL)", y = "Virtual patients") +
+  theme_bw()
+```
+
+The paper also reports that 96% of patients stayed above 150 ng/mL for at
+least 8 h of the dosing interval at 100 mg QD (hourly model predictions
+without residual error are counted here).
+
+```{r above150}
+hours_above <- sim |>
+  dplyr::filter(treatment == "100 mg QD", time < last_dose + tau) |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(h = sum(Cc > 150))
+mean(hours_above$h >= 8)
+```
+
+# Assumptions and deviations
+
+* **Parameter precision.** The model uses the full-precision final estimates
+  of the NONMEM control stream (Supplemental Material 3); Table 2 prints the
+  same values rounded. The equations printed under Table 2 give Q = 29.2 L/h
+  and Vp = 139 L, which disagree with both the table (29.5, 138) and the
+  control stream (29.5404, 138.249); the control-stream values are used.
+* **IIV on CL.** Table 2 gives 24.4 CV% for the IIV on CL with the same RSE
+  (7.4%) as the proportional error; the control stream's variance 0.0579272
+  corresponds to 24.4 CV% by the table's own formula, so the value is not a
+  copy of the residual-error row.
+* **Omitted terms.** The control stream carries an `ETA(2)` on V2 with
+  `$OMEGA 0 FIX` and an additive residual THETA(9) `0 FIX`. Both are zero and
+  are omitted; the residual error is proportional only.
+* **Steady state only.** The Chen 2021 time-varying (auto-induced) clearance
+  and total-dose effect on clearance were not retained. The authors fitted the
+  2 samples drawn within 7.25 days of treatment start using the Chen 2021
+  time-dependent clearance; that adjustment is not part of the final model
+  and is not reproduced here. Use the model for steady-state simulation.
+* **Absorption.** ka, D1, F and the IIV on ka (variance 2.329, 305 CV%) are
+  fixed to Chen 2021. The zero-order input into the depot is encoded with
+  `dur(depot)`; dosing records must carry `rate = -2`, as in the authors'
+  NONMEM data (`RATE = -2` in Supplementary file 2).
+* **Virtual cohort.** Weights are sampled from the paper's own virtual
+  population (Supplementary file 2); 200 patients per dose instead of 1000.
+  The random effects and residual errors are drawn in base R. The simulated
+  average-concentration medians are within 2% of Table 3; the trough medians
+  are about 6% above Table 3 in this cohort, with the whole interquartile
+  range shifted up by a similar amount. The paper does not say whether its
+  Table 3 troughs include the residual error; the comparison here uses the
+  model prediction without it.
+* **MIPD rule.** The paper does not state the exact dose-adjustment formula.
+  The rule used here (proportional adjustment towards 100 ng/mL for patients
+  outside 75-125 ng/mL, rounded to 25 mg, 25-200 mg) follows the Methods and
+  Discussion. The percentage in target after one cycle depends on whether
+  residual error is added to the post-adjustment trough; this vignette adds
+  it, which gives a lower value than the paper's 62%. Only the baseline
+  proportion (35%) and the direction of the MIPD effect are asserted.

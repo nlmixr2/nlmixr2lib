@@ -1,0 +1,8 @@
+names:
+- palv_o2
+role: Alveolar / arterial O2 partial pressure (mmHg) gas-exchange state; balances
+  inspired-O2 uptake against mixed-venous O2 delivery and is the quantity compared
+  with the cardiac-arrest threshold.
+example_models: Mann_2022_respiratory_physiology.R
+gloss: canonical alveolar / arterial O2 partial pressure
+section: Mann 2022 respiratory / cerebrovascular physiology states

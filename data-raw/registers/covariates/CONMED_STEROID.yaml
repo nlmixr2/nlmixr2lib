@@ -1,0 +1,55 @@
+names:
+- CONMED_STEROID
+type: binary
+scope: general
+units: (binary)
+description: '1 = patient is on systemic corticosteroid therapy at the observation
+  (or, depending on the paper''s encoding, during the time interval the observation
+  summarises), 0 = no systemic corticosteroid administration. Supports two temporal
+  grains depending on the source paper: (i) time-fixed per subject, capturing baseline
+  / chronic concurrent corticosteroid use in diseases where background steroid use
+  is standard of care (SLE, severe asthma); (ii) time-varying per record, capturing
+  acute corticosteroid pulses for relapse / flare treatment in diseases where steroids
+  are administered as a per-event course (multiple sclerosis acute relapse, autoimmune
+  flares).'
+reference_category: 0 (no systemic corticosteroid administration in the current record
+  / interval).
+source_aliases:
+- alias: BSTEROID
+  note: '`BSTEROID` -- used in `Narwal_2013_sifalimumab.R` and `Zheng_2016_sifalimumab.R`
+    (time-fixed baseline-use form).'
+  from: bullet
+- alias: STEROID
+  note: '`STEROID` -- used in `VelezdeMendizabal_2013_multipleSclerosis.R` (time-varying
+    per-monthly-record acute-administration form).'
+  from: bullet
+- alias: Corticosteroids
+  note: '`Corticosteroids` -- used in `Mohamed_2026_tacrolimus.R` (time-varying per
+    concentration; agents and routes not listed by the paper).'
+  from: bullet
+example_models:
+- Narwal_2013_sifalimumab.R
+- Zheng_2016_sifalimumab.R
+- VelezdeMendizabal_2013_multipleSclerosis.R
+- PonceBobadilla_2023_upadacitinib_induction_clinrem.R
+- PonceBobadilla_2023_upadacitinib_induction_clinresp.R
+- PonceBobadilla_2023_upadacitinib_induction_endoimp.R
+- PonceBobadilla_2023_upadacitinib_induction_endorem.R
+- PonceBobadilla_2023_upadacitinib_maintenance_clinrem.R
+- PonceBobadilla_2023_upadacitinib_maintenance_endoimp.R
+- PonceBobadilla_2023_upadacitinib_maintenance_endorem.R
+- PonceBobadilla_2023_upadacitinib_maintenance_hemi.R
+- PonceBobadilla_2023_upadacitinib_maintenance_sfclinrem.R
+- Shah_2026_rrmm_orr_mbma.R
+- Mohamed_2026_tacrolimus.R
+- Saqr_2024_tacrolimus.R
+- Sanghavi_2017_tacrolimus.R
+notes: Distinct from `PRICORT`, which is strictly a prior (pre-study) indicator. `CONMED_STEROID`
+  covers both concurrent chronic corticosteroid use at / from study baseline and per-record
+  acute corticosteroid pulses; the per-model `covariateData[[CONMED_STEROID]]$notes`
+  field documents the temporal grain (time-fixed vs time-varying) the source paper
+  used. When a future paper needs `CONMED_STEROID` and `PRICORT` jointly, both can
+  coexist on the same subject. The name `STEROID_BL` was used as an alias in earlier
+  register drafts and is retired; use `CONMED_STEROID` for all future models.
+gloss: canonical for systemic corticosteroid administration indicator
+section: Concomitant / prior medication

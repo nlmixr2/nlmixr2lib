@@ -27,7 +27,15 @@ documented in `vignettes/create-model-library.Rmd` and the
 `inst/references/covariate-columns.md`). The checker inspects:
 file-level metadata (description, reference, units, covariateData);
 parameter names (log-prefix PK params, `eta`-prefix IIV, `propSd`/`addSd`
-residual error); parameter labels, each of which must end in a readable
+residual error); that every `ini()` fixed effect is registered in
+`inst/references/parameter-names.md`, by name or by a registered stem
+(`lkkill_docetaxel` is a member of `lkkill`); names that predate this rule
+are listed in `inst/references/unregistered-parameter-names.txt` and are
+reported at severity `"info"`, any other unregistered name is an error
+(category `unregistered_parameter`); that a parameter name writes an organ,
+tissue or barrier in full (`v_blood`, not `vbc`) and does not number a depot
+(`lka_depot2`, not `lka2`) (category `abbreviated_parameter`); parameter
+labels, each of which must end in a readable
 unit in parentheses (`"Clearance (L/h)"`; grammar in the "Parameter label
 units" section of `inst/references/parameter-names.md`); covariates
 (canonical register, units,
@@ -39,7 +47,9 @@ the model is dosed into (its `dosing` metadata, or else `depot` and/or
 `central`); that every ODE state can leave zero, through an input term in
 its `d/dt()`, a non-zero initial condition, or a dose; that no model()
 statement is a bare expression (an operator-led continuation line that R
-parses as a statement of its own); and, in a source tree, that the article
+parses as a statement of its own); that no covariate effect `e_<cov>_<param>`
+is offset by a constant inside an exponent, as in `(WT / 65)^(1 + e_wt_cl)`
+(category `offset_covariate_exponent`); and, in a source tree, that the article
 of a model with a below-subject `eta ~ variance | G` eta calls the internal
 `assertDrawsPerLevel()` on its simulation (category `nesting_assertion`).
 }

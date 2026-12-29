@@ -1,0 +1,481 @@
+---
+title: "Eicosapentaenoic acid and docosahexaenoic acid (Balakrishnan 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Eicosapentaenoic acid and docosahexaenoic acid (Balakrishnan 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+```
+
+```{r setup, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Balakrishnan et al. (2025) built a systems-biology model of how the omega-3
+fatty acids eicosapentaenoic acid (EPA) and docosahexaenoic acid (DHA) change
+plasma lipids. Its pharmacokinetic layer is one deterministic two-compartment
+model per fatty acid, with first-order oral absorption and parallel linear and
+Michaelis-Menten elimination (Supplementary Equations 1-6, Supplementary
+Table S1). The plasma EPA and DHA concentrations it predicts drive a
+liver-metabolism QSP model through Hill-type inhibition of the activation
+coefficients of PPARg, SREBP1c and ChREBP (Supplementary Equations 7-12).
+
+The two PK models are packaged here:
+
+- `Balakrishnan_2025_eicosapentaenoicAcid`
+- `Balakrishnan_2025_docosahexaenoicAcid`
+
+- Citation: Balakrishnan S, Saxena A, Mahapatra M, Damle A, Ramakrishnan S,
+  Durairaj P, Kareenhalli V. Systems biology modelling based evaluation of
+  omega-3 formulation in managing cardiovascular and cerebrovascular risk.
+  *Sci Rep*. 2025;15:39926.
+- Article: <https://doi.org/10.1038/s41598-025-23677-6>
+
+## Scope: what is not packaged
+
+The liver QSP model is not packaged. The paper builds it on the
+liver-metabolism framework of Tomar et al. (2019, *RSC Adv* 9:18578), extends
+it to HDL and LDL metabolism and integrates parts of the Hall (2010) body-weight
+model, but prints none of those equations or parameters, nor the ranges over
+which `Reg_TGsynt`, `kfp2`, `Reg_Chol_Synt` and `Hep_LDLC_synth` were perturbed
+to build its in silico population (Supplement p. 3; the data are available
+from the authors on request). Only the PD coupling is printed:
+
+| Supplement equation | Printed form |
+|---|---|
+| 7 | `OM3effPPARg = 1 / (1 + 1 * EPA/(EPA + 400) + 3.5 * DHA/(DHA + 200))` |
+| 8 | `kprg1 = 0.015 * OM3effPPARg` (activation of PPARg) |
+| 9 | `OM3effsrebp = 1 / (1 + 0.7 * EPA/(EPA + 350) + 1 * DHA/(DHA + 200))` |
+| 10 | `ksr1 = 0.005 * OM3effsrebp` (activation of SREBP1c) |
+| 11 | `OM3effchrebp = 1 / (1 + 1 * EPA/(EPA + 350) + 1.8 * DHA/(DHA + 200))` |
+| 12 | `khr1 = 0.02 * OM3effchrebp` (activation of ChREBP) |
+
+where `EPA` and `DHA` are the plasma concentrations from the two PK models. The
+modified coefficients feed rate laws of the unpublished liver model, so they
+cannot be simulated on their own. They are shown below on the PK output only
+to illustrate the size of the effect at the paper's doses.
+
+# Population
+
+The PK models were fitted to the mean single-dose plasma profiles of 560 mg
+EPA and 362 mg DHA reported by Cuenoud et al. (2020, *Nutrients* 12:1014; ref.
+22 of the paper). Balakrishnan 2025 does not restate the subject count or
+demographics of that study, and the fit has no between-subject or residual
+variability: each model describes a single mean profile. The paper's QSP
+simulations then use these profiles in an in silico population with
+dyslipidaemia, which belongs to the unpackaged liver model.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| `k12 = Q / V_central` | -- | Supplement Eq. 1 |
+| `k21 = k12 * V_central / V_peripheral` | -- | Supplement Eq. 2 |
+| `kel = CL / V_central` | -- | Supplement Eq. 3 |
+| `d/dt(depot) = -ka * depot` | -- | Supplement Eq. 4 |
+| `d/dt(central)` linear + MM elimination, distribution, absorption | -- | Supplement Eq. 5 (literal; see Errata) |
+| `d/dt(peripheral1)` | -- | Supplement Eq. 6 |
+| `Cc = central` | -- | Eq. 5 state plotted as ug/mL in Fig. 1a-b, Fig. S2 |
+| EPA `ka`, `CL`, `V_central`, `V_peripheral`, `Q`, `f`, `Vm`, `km` | 0.1064 /h, 0.15 L/h, 3 L, 50 L, 1.8677 L/h, 0.31, 0.1 mg/h, 0.5 mg/L | Table S1, column printed 'DHA' (see Errata) |
+| DHA `ka`, `CL`, `V_central`, `V_peripheral`, `Q`, `f`, `Vm`, `km` | 0.1062 /h, 0.1 L/h, 2 L, 80 L, 0.7961 L/h, 0.3, 0.05 mg/h, 0.5008 mg/L | Table S1, column printed 'EPA' (see Errata) |
+| No IIV, no residual error (`propSd` fixed at 0) | -- | Deterministic fit to a mean profile (Methods) |
+
+# Errata
+
+**Table S1 columns exchanged.** As printed, Supplementary Table S1 is:
+
+```{r table-s1}
+table_s1 <- tibble::tribble(
+  ~Parameter, ~`Printed 'EPA'`, ~`Printed 'DHA'`,
+  "V_central (L)", 2, 3,
+  "V_peripheral (L)", 80, 50,
+  "CL (L/h)", 0.1, 0.15,
+  "Q (L/h)", 0.7961, 1.8677,
+  "ka (1/h)", 0.1062, 0.1064,
+  "f", 0.3, 0.31,
+  "km (mg/L)", 0.5008, 0.5,
+  "Vm (mg/h)", 0.05, 0.1
+)
+knitr::kable(table_s1, caption = "Supplementary Table S1 as published.")
+```
+
+Read as printed, the table reproduces none of the paper's four PK figures:
+560 mg EPA peaks near 26 ug/mL (Fig. 1a shows about 20), 180 mg/day EPA is
+still rising at day 120 (Fig. S2a plateaus by about day 40), and 120 mg/day DHA
+plateaus by about day 40 (Fig. S2b is still rising at day 120). Exchanging the
+two columns whole, `f` included, reproduces all four figures, the stated
+steady-state timings (EPA by about 30 days, DHA by about 50 days) and the
+printed 18.56 h EPA "overall half-life" (see below). The packaged models use
+the exchanged reading; the in-file comments cite the printed column each value
+was taken from. The question has been put to the authors.
+
+**Supplementary Equation 5 is dimensionally inconsistent.** The absorption term
+`f * ka * Drug_gut` is not divided by `V_central`, so the central state `DrugC`
+carries an amount (mg); yet it is added to `km` (mg/L) inside the
+Michaelis-Menten term and plotted directly as a concentration in ug/mL. The
+packaged models encode the equation exactly as printed and report `Cc` as the
+central state. This is the form that reproduces the paper's figures: dividing
+the central state by `V_central` gives concentrations 2-3 fold below every PK
+figure in the paper. Consequently `units$dosing` (mg) and the reported
+concentration (ug/mL) are related through this literal equation, not through
+a volume.
+
+**"Overall half-life" of DHA unexplained.** The Results give overall
+half-lives of 18.56 h (EPA) and 69.65 h (DHA) without defining them. The EPA
+value matches the time from the single-dose peak to half the peak (computed
+below); no comparable definition gives 69.65 h for DHA (its peak-to-half-peak
+time is about 10.5 h and its terminal half-life is far longer). The DHA value
+is not used.
+
+# Single-dose profiles (Figure 1a-b)
+
+```{r single-dose}
+mod_epa <- readModelDb("Balakrishnan_2025_eicosapentaenoicAcid")
+mod_dha <- readModelDb("Balakrishnan_2025_docosahexaenoicAcid")
+
+obs_times <- sort(unique(c(seq(0, 24, by = 0.25), seq(24, 96, by = 1))))
+
+simulate_single <- function(mod, dose, label) {
+  ev <- rbind(
+    data.frame(id = 1, time = 0, amt = dose, evid = 1, cmt = "depot"),
+    data.frame(id = 1, time = obs_times, amt = 0, evid = 0, cmt = "central")
+  )
+  out <- as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame"))
+  out$treatment <- label
+  out$id <- 1
+  out
+}
+
+sd_epa <- simulate_single(mod_epa, 560, "EPA 560 mg")
+sd_dha <- simulate_single(mod_dha, 362, "DHA 362 mg")
+sd_all <- bind_rows(sd_epa, sd_dha)
+```
+
+The paper's predicted curves in Figure 1a-b start rising at 1 h on the plotted
+time axis, so the figure below draws the model output shifted by 1 h. The
+points are the experimental means of Cuenoud et al. as plotted in Figure 1,
+digitised approximately by the maintainers; they are shown for orientation
+only.
+
+```{r fig1, fig.cap = "Replicates Figure 1a-b of Balakrishnan 2025: single oral doses of 560 mg EPA and 362 mg DHA. Lines: packaged models (time axis shifted by 1 h as in the figure). Points: experimental means digitised from Figure 1."}
+fig1_obs <- tibble::tribble(
+  ~treatment, ~time, ~Cc,
+  "EPA 560 mg", 1, 0.5, "EPA 560 mg", 1.5, 3.5, "EPA 560 mg", 3, 10,
+  "EPA 560 mg", 4, 13, "EPA 560 mg", 5, 21, "EPA 560 mg", 6, 18,
+  "EPA 560 mg", 8, 15, "EPA 560 mg", 10, 13.5, "EPA 560 mg", 12, 12.5,
+  "EPA 560 mg", 24, 8.5,
+  "DHA 362 mg", 1, 2.5, "DHA 362 mg", 1.5, 4, "DHA 362 mg", 3, 10,
+  "DHA 362 mg", 4, 12.5, "DHA 362 mg", 5, 17.8, "DHA 362 mg", 6, 11.5,
+  "DHA 362 mg", 8, 10.7, "DHA 362 mg", 10, 10, "DHA 362 mg", 12, 7,
+  "DHA 362 mg", 24, 4
+)
+
+sd_all |>
+  filter(time <= 23) |>
+  mutate(time_fig = time + 1) |>
+  ggplot(aes(time_fig, Cc)) +
+  geom_line(colour = "darkorange", linewidth = 1) +
+  geom_point(data = fig1_obs, aes(time, Cc)) +
+  facet_wrap(~treatment, scales = "free_y") +
+  labs(x = "Time (h, figure axis)", y = "Plasma concentration (ug/mL)")
+```
+
+The predicted curves of Figure 1, read by the maintainers, peak at about
+19.6 ug/mL (EPA) and 16.6 ug/mL (DHA) at 5 h on the figure axis and fall to
+about 9.6 and 4.6 ug/mL at 24 h. The packaged models give:
+
+```{r fig1-check}
+at_fig_time <- function(d, t_fig) d$Cc[which.min(abs(d$time - (t_fig - 1)))]
+fig1_check <- tibble::tibble(
+  treatment = c("EPA 560 mg", "EPA 560 mg", "DHA 362 mg", "DHA 362 mg"),
+  figure_time_h = c(5, 24, 5, 24),
+  figure_value = c(19.6, 9.6, 16.6, 4.6),
+  model_value = c(
+    at_fig_time(sd_epa, 5), at_fig_time(sd_epa, 24),
+    at_fig_time(sd_dha, 5), at_fig_time(sd_dha, 24)
+  )
+) |>
+  mutate(pct_diff = 100 * (model_value - figure_value) / figure_value)
+
+knitr::kable(
+  fig1_check |>
+    dplyr::rename(
+      "Treatment" = treatment,
+      "Figure time (h)" = figure_time_h,
+      "Figure 1 prediction (ug/mL)" = figure_value,
+      "Model (ug/mL)" = model_value,
+      "% difference" = pct_diff
+    ),
+  digits = 2,
+  caption = "Model against the predicted curves of Figure 1 (digitised)."
+)
+
+# Digitisation of a printed curve is good to about +/-10%. Table S1 read as
+# printed moves the 5 h points by +31% (EPA) and -21% (DHA); dividing the
+# central state by V_central moves every point 2-3 fold.
+stopifnot(all(abs(fig1_check$pct_diff) < 10))
+```
+
+## Overall half-life
+
+```{r half-life}
+peak_to_half <- function(d) {
+  d <- d[d$time <= 96, ]
+  ip <- which.max(d$Cc)
+  half <- d$Cc[ip] / 2
+  after <- d[d$time > d$time[ip], ]
+  i <- which(after$Cc <= half)[1]
+  # linear interpolation between the bracketing grid points
+  t1 <- after$time[i - 1]
+  t2 <- after$time[i]
+  c1 <- after$Cc[i - 1]
+  c2 <- after$Cc[i]
+  t1 + (half - c1) * (t2 - t1) / (c2 - c1) - d$time[ip]
+}
+hl <- tibble::tibble(
+  treatment = c("EPA 560 mg", "DHA 362 mg"),
+  printed_h = c(18.56, 69.65),
+  peak_to_half_peak_h = c(peak_to_half(sd_epa), peak_to_half(sd_dha))
+)
+knitr::kable(
+  hl |>
+    dplyr::rename(
+      "Treatment" = treatment,
+      "Printed overall half-life (h)" = printed_h,
+      "Model peak-to-half-peak time (h)" = peak_to_half_peak_h
+    ),
+  digits = 2
+)
+stopifnot(abs(hl$peak_to_half_peak_h[1] - 18.56) / 18.56 < 0.05)
+```
+
+The EPA value matches the printed 18.56 h. As noted in the Errata, the printed
+DHA value of 69.65 h is not reproduced by this or any other simple definition.
+
+# Repeated daily dosing (Figure S2)
+
+```{r multi-dose}
+simulate_daily <- function(mod, dose, label, days = 120) {
+  ev <- rbind(
+    data.frame(
+      id = 1, time = seq(0, (days - 1) * 24, by = 24), amt = dose,
+      evid = 1, cmt = "depot"
+    ),
+    data.frame(
+      id = 1, time = seq(0, days * 24, by = 1), amt = 0,
+      evid = 0, cmt = "central"
+    )
+  )
+  out <- as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame"))
+  out$treatment <- label
+  out
+}
+md_epa <- simulate_daily(mod_epa, 180, "EPA 180 mg/day")
+md_dha <- simulate_daily(mod_dha, 120, "DHA 120 mg/day")
+md_all <- bind_rows(md_epa, md_dha)
+```
+
+```{r figs2, fig.cap = "Replicates Figure S2 of Balakrishnan 2025: 180 mg EPA and 120 mg DHA once daily for 120 days."}
+ggplot(md_all, aes(time / 24, Cc)) +
+  geom_line(colour = "steelblue", linewidth = 0.3) +
+  facet_wrap(~treatment, scales = "free_y") +
+  labs(x = "Time (days)", y = "Plasma concentration (ug/mL)")
+```
+
+Read by the maintainers, Figure S2a shows EPA between about 40 and 45 ug/mL at
+day 40 and between about 42 and 47 ug/mL from day 60 onwards; Figure S2b shows
+DHA between about 18 and 23 ug/mL at day 40, still rising at day 120 to about
+26-31 ug/mL.
+
+```{r figs2-check}
+window_range <- function(d, from_day, to_day) {
+  x <- d$Cc[d$time >= from_day * 24 & d$time <= to_day * 24]
+  c(trough = min(x), peak = max(x))
+}
+s2 <- rbind(
+  "EPA, day 40" = window_range(md_epa, 40, 41),
+  "EPA, days 100-120" = window_range(md_epa, 100, 120),
+  "DHA, day 40" = window_range(md_dha, 40, 41),
+  "DHA, days 119-120" = window_range(md_dha, 119, 120)
+)
+knitr::kable(s2, digits = 1, caption = "Simulated trough and peak (ug/mL).")
+
+# Bands are the Figure S2 axis reading +/- ~2-3 ug/mL. Day 40 is the
+# discriminating time point: Table S1 read as printed gives EPA 26.9-34.6 and
+# DHA 26.2-30.2 ug/mL there, outside both bands (at day 120 the printed
+# reading's DHA, 28.4-32.4, happens to land inside the figure's range).
+stopifnot(
+  s2["EPA, day 40", "trough"] > 37, s2["EPA, day 40", "trough"] < 43,
+  s2["EPA, day 40", "peak"] > 43, s2["EPA, day 40", "peak"] < 48,
+  s2["DHA, day 40", "trough"] > 16, s2["DHA, day 40", "trough"] < 21,
+  s2["DHA, day 40", "peak"] > 21, s2["DHA, day 40", "peak"] < 25,
+  s2["EPA, days 100-120", "trough"] > 40, s2["EPA, days 100-120", "trough"] < 45,
+  s2["EPA, days 100-120", "peak"] > 45, s2["EPA, days 100-120", "peak"] < 51,
+  s2["DHA, days 119-120", "trough"] > 23, s2["DHA, days 119-120", "trough"] < 29,
+  s2["DHA, days 119-120", "peak"] > 28, s2["DHA, days 119-120", "peak"] < 34
+)
+
+# Time to 90% of the day-120 trough
+t90 <- function(d) {
+  tr <- d[d$time %% 24 == 0 & d$time > 0, ]
+  tr$time[which(tr$Cc >= 0.9 * tail(tr$Cc, 1))[1]] / 24
+}
+c(EPA_days = t90(md_epa), DHA_days = t90(md_dha))
+```
+
+The troughs reach 90% of their day-120 value after about 37 days (EPA) and
+75 days (DHA). The paper states that EPA "starts to reach steady-state
+concentrations by ~30 days and DHA reaches by ~50 days" without defining the
+criterion; the ordering and the roughly two-fold difference agree.
+
+# Mass balance
+
+The model is deterministic, so its own mass balance is an exact check of the
+encoded ODEs: the bioavailable dose (`f * dose`) must equal what remains in
+the three states plus what the linear and saturable pathways have eliminated.
+
+```{r mass-balance}
+mb_mod <- rxode2::rxode2({
+  k12 <- q / vc
+  k21 <- k12 * (vc / vp)
+  kel <- cl / vc
+  d/dt(depot) <- -ka * depot
+  d/dt(central) <- -kel * central - (vmax / vc) * (central / (km + central)) +
+    k21 * peripheral1 - k12 * central + ka * depot
+  d/dt(peripheral1) <- -k21 * peripheral1 + k12 * central
+  d/dt(elim) <- kel * central + (vmax / vc) * (central / (km + central))
+  f(depot) <- fdepot
+})
+mass_balance <- function(mod, dose) {
+  ini_df <- as.data.frame(rxode2::rxode2(mod)$iniDf)
+  p <- exp(stats::setNames(ini_df$est, ini_df$name)[
+    c("lka", "lcl", "lvc", "lvp", "lq", "lvmax", "lkm", "lfdepot")
+  ])
+  names(p) <- c("ka", "cl", "vc", "vp", "q", "vmax", "km", "fdepot")
+  ev <- rxode2::et(amt = dose, cmt = "depot") |> rxode2::et(c(24, 240, 2400))
+  r <- as.data.frame(rxode2::rxSolve(mb_mod, p, ev))
+  total <- r$depot + r$central + r$peripheral1 + r$elim
+  max(abs(total - p[["fdepot"]] * dose)) / (p[["fdepot"]] * dose)
+}
+mb <- c(
+  EPA = mass_balance(mod_epa, 560),
+  DHA = mass_balance(mod_dha, 362)
+)
+mb
+stopifnot(all(mb < 1e-6))
+```
+
+# Non-compartmental analysis
+
+The paper reports no NCA table. PKNCA is run on the single-dose profiles over
+0-96 h and its Cmax is compared with the peak of the paper's predicted curves
+in Figure 1 (digitised).
+
+```{r pknca}
+conc_df <- sd_all |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- tibble::tibble(
+  id = 1, time = 0, amt = c(560, 362),
+  treatment = c("EPA 560 mg", "DHA 362 mg")
+)
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = 96,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+)
+knitr::kable(
+  as.data.frame(nca_res$result) |>
+    select(treatment, PPTESTCD, PPORRES),
+  digits = 2
+)
+
+fig1_peak <- tibble::tibble(
+  treatment = c("EPA 560 mg", "DHA 362 mg"),
+  cmax = c(19.7, 16.6)
+)
+knitr::kable(
+  nlmixr2lib::ncaComparisonTable(
+    simulated = nca_res,
+    reference = fig1_peak,
+    by = "treatment",
+    units = c(cmax = "ug/mL"),
+    tolerance_pct = 20
+  ),
+  caption = "Simulated Cmax against the peak of the Figure 1 predicted curves (digitised)."
+)
+```
+
+The simulated peaks fall 3.75 h (EPA) and 4.25 h (DHA) after the dose, about
+5 h on the Figure 1 time axis, where the paper's curves also peak.
+
+# PD coupling at the paper's doses (illustration only)
+
+Supplementary Equations 7, 9 and 11 evaluated on the 120-day profiles of
+180 mg EPA and 120 mg DHA daily (the paper's formulation). These factors scale
+activation coefficients of the unpublished liver model; they are not a lipid
+prediction.
+
+```{r pd-illustration, fig.cap = "Supplement Eqs. 7, 9 and 11 evaluated on the packaged PK of the 180 mg EPA + 120 mg DHA formulation."}
+pd <- tibble::tibble(
+  time = md_epa$time,
+  EPA = md_epa$Cc,
+  DHA = md_dha$Cc
+) |>
+  mutate(
+    OM3effPPARg = 1 / (1 + 1 * EPA / (EPA + 400) + 3.5 * DHA / (DHA + 200)),
+    OM3effsrebp = 1 / (1 + 0.7 * EPA / (EPA + 350) + 1 * DHA / (DHA + 200)),
+    OM3effchrebp = 1 / (1 + 1 * EPA / (EPA + 350) + 1.8 * DHA / (DHA + 200))
+  )
+pd |>
+  tidyr::pivot_longer(
+    c(OM3effPPARg, OM3effsrebp, OM3effchrebp),
+    names_to = "factor"
+  ) |>
+  ggplot(aes(time / 24, value, colour = factor)) +
+  geom_line(linewidth = 0.4) +
+  labs(x = "Time (days)", y = "Multiplier on activation coefficient")
+```
+
+# Assumptions and deviations
+
+- **Exchanged Table S1 columns** (Errata): the EPA model uses the values
+  printed under 'DHA' and the DHA model those printed under 'EPA', whole
+  columns including bioavailability.
+- **Literal Supplementary Equation 5** (Errata): the central state is reported
+  as the concentration without division by `V_central`.
+- **Bioavailability as a dose fraction.** Equation 5 multiplies the
+  absorption flux by `f` while the gut compartment empties at `ka`; encoding
+  `f` as `f(depot)` gives identical central and peripheral profiles.
+- **No baseline.** Plasma EPA and DHA are endogenous and dietary, but the
+  printed model starts from zero and has no baseline term; the packaged models
+  do the same, so `Cc` is the supplement-derived concentration only.
+- **No variability.** The source fit is deterministic. `propSd` is fixed at 0
+  so the models can be simulated; no IIV is introduced.
+- **Figure 1 time axis.** The paper's predicted curves start at 1 h; the
+  figure replication shifts model time by 1 h. No absorption lag is part of
+  the printed model, so none is encoded.
+- **Digitised values.** Figure points, the Figure 1 peaks and the Figure S2
+  bands were read off the published figures by the maintainers and are
+  approximate.
+- **Liver QSP layer not packaged** (Scope): its equations and parameters are
+  not published.

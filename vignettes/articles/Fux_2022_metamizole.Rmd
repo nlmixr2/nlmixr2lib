@@ -1,0 +1,350 @@
+---
+title: "Metamizole (4-MAA) in calves (Fux 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Metamizole (4-MAA) in calves (Fux 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Fux_2022_metamizole_calf"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Fux_2022_metamizole_calf"))$description`
+* Article: <https://doi.org/10.1371/journal.pone.0265305>
+* Peer-review history (authors' responses, including the PKSolver output
+  for the 4-MAA fit): published with the article on the journal site.
+
+Fux 2022 measured the two active metabolites of metamizole (dipyrone),
+4-methylaminoantipyrine (4-MAA) and 4-aminoantipyrine (4-AA), in the plasma
+of eight calves that received metamizole intravenously before umbilical
+hernia surgery. Metamizole itself, a prodrug hydrolysed within minutes, was
+not measured. The 4-MAA profile was fitted with a two-compartment
+intravenous-bolus model in PKSolver 2.0; that model is packaged here. 4-AA
+was summarised by non-compartmental analysis only (separately for five
+"fast" and three "slow" metabolizers), so no 4-AA model exists to package.
+
+# Population
+
+Eight Simmental calves (one female, seven males) aged 47.6 +/- 10.4 days
+(5.3-8.3 weeks) and weighing 90 +/- 10.8 kg, bought at a local livestock
+market (Miesbach, Germany), with an uncomplicated umbilical hernia and no
+other findings. Each received a single intravenous dose of metamizole
+40 mg/kg through a jugular catheter one hour before surgery, together with
+meloxicam 0.5 mg/kg IV 2.5 h before (and 20.5 h after) surgery, xylazine
+0.2 mg/kg IM, ketamine 2 mg/kg IV and isoflurane anaesthesia with
+mechanical ventilation. Plasma was sampled before and 0.25, 0.5, 1, 1.5,
+2, 3.5, 6.5, 9.5 and 24 h after metamizole and assayed by LC-MS/MS (LOQ
+0.1 ug/mL for both metabolites).
+
+```{r population}
+str(rxode2::rxode(readModelDb("Fux_2022_metamizole_calf"))$population)
+```
+
+# Source trace
+
+Table 1 gives volumes and clearances in mg/(ug/mL), computed by PKSolver
+for a dose entry of 825 mg (the PKSolver output reproduced in the authors'
+response to the first-round review). Each is multiplied by 40/825 to give
+per-kg values for the 40 mg/kg dose.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (V1) | log(0.0800) L/kg | Table 1, row 'V1' = 1.65 mg/(ug/mL) x 40/825 |
+| `lcl` (CL1) | log(0.07030) L/h/kg | Table 1, row 'CL1' = 1.45 mg/(ug/mL)/h x 40/825 |
+| `lvp` (V2) | log(0.7811) L/kg | Table 1, row 'V2' = 16.11 mg/(ug/mL) x 40/825 |
+| `lq` (CL2) | log(0.5115) L/h/kg | Table 1, row 'CL2' = 10.55 mg/(ug/mL)/h x 40/825 |
+| `addSd` | 2.955 ug/mL | PKSolver output 'SE' (peer-review response, first round) |
+| Dose entry 825 mg used by PKSolver | 825 | PKSolver output header 'Dose 825, Dose Unit mg' (peer-review response) |
+| Two-compartment structure, IV bolus into central | n/a | Methods 'Pharmacokinetic analysis' ('CA, IV bolus, 2 compartment') |
+| Dose 40 mg/kg metamizole IV | 40 mg/kg | Methods 'Anesthesia and metamizole application' |
+| Mean observed 4-MAA profile | n/a | Figure 1; PKSolver output 'Conc' column (peer-review response) |
+| Fitted 4-MAA profile (known answer) | n/a | PKSolver output 'Conc_pre' column (peer-review response) |
+
+# Reproducing the authors' fitted curve
+
+The authors' PKSolver output lists the fitted (predicted) 4-MAA
+concentration at each sampling time. The packaged model, solved for one
+40 mg/kg dose, must reproduce those numbers: both sides use the same four
+disposition parameters, and the only difference is the rounding of Table 1
+to two decimals.
+
+```{r known-answer}
+mod <- readModelDb("Fux_2022_metamizole_calf")
+ui <- rxode2::rxode(mod)
+th <- setNames(ui$iniDf$est, ui$iniDf$name)
+
+pksolver <- tibble::tribble(
+  ~time, ~obs_mean, ~conc_pre,
+  0.25, 101.625, 101.608903,
+  0.5, 44.975, 45.1423419,
+  1, 37.8125, 34.9370345,
+  1.5, 32.3875, 33.5150986,
+  2, 29.5875, 32.3093495,
+  3.5, 28.15, 28.9550114,
+  6.5, 23.2875, 23.2550157,
+  9.5, 22.6625, 18.677104,
+  24, 3.2875, 6.47354061
+)
+
+ev_obs <- rxode2::et(amt = 40, cmt = "central") |>
+  rxode2::et(pksolver$time, cmt = "central")
+sim_obs <- rxode2::rxSolve(mod, events = ev_obs) |> as.data.frame()
+
+known <- pksolver |>
+  dplyr::mutate(
+    Cc = sim_obs$Cc[match(time, sim_obs$time)],
+    pct_diff = 100 * (Cc / conc_pre - 1)
+  )
+
+known |>
+  dplyr::mutate(Cc = signif(Cc, 5), pct_diff = round(pct_diff, 2)) |>
+  dplyr::select(time, conc_pre, Cc, pct_diff) |>
+  dplyr::rename(
+    "Time (h)" = time,
+    "PKSolver prediction (ug/mL)" = conc_pre,
+    "Packaged model (ug/mL)" = Cc,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Packaged model vs. the authors' fitted concentrations.")
+
+# Same parameters on both sides, so the only error is Table 1 rounding.
+stopifnot(
+  nrow(known) == 9,
+  all(abs(known$pct_diff) < 1)
+)
+```
+
+# Secondary parameters against Table 1
+
+```{r secondary}
+vc <- exp(th[["lvc"]])
+cl <- exp(th[["lcl"]])
+vp <- exp(th[["lvp"]])
+q <- exp(th[["lq"]])
+k10 <- cl / vc
+k12 <- q / vc
+k21 <- q / vp
+s <- k10 + k12 + k21
+alpha <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+dose <- 40
+c0 <- dose / vc
+a_coef <- c0 * (alpha - k21) / (alpha - beta)
+b_coef <- c0 * (k21 - beta) / (alpha - beta)
+auc_t <- a_coef / alpha * (1 - exp(-alpha * 24)) + b_coef / beta * (1 - exp(-beta * 24))
+
+scale <- 40 / 825
+model_vals <- c(
+  k10 = k10, k12 = k12, k21 = k21,
+  half_alpha = log(2) / alpha, half_beta = log(2) / beta,
+  c0 = c0, auc_t = auc_t, auc_inf = dose / cl,
+  mrt = (vc + vp) / cl, vss = vc + vp
+)
+table1 <- c(
+  k10 = 0.88, k12 = 6.40, k21 = 0.65,
+  half_alpha = 0.088, half_beta = 9.49,
+  c0 = 500.64, auc_t = 482.06, auc_inf = 570.64,
+  mrt = 12.28, vss = 17.76 * scale
+)
+labels <- c(
+  k10 = "K10 (1/h)", k12 = "K12 (1/h)", k21 = "K21 (1/h)",
+  half_alpha = "t1/2 alpha (h)", half_beta = "t1/2 beta (h)",
+  c0 = "C0 (ug/mL)", auc_t = "AUC0-24 (h*ug/mL)",
+  auc_inf = "AUC0-inf (h*ug/mL)", mrt = "MRT (h)",
+  vss = "Vss (L/kg; Table 1 17.76 x 40/825)"
+)
+
+secondary <- tibble::tibble(
+  parameter = labels[names(table1)],
+  model = signif(model_vals[names(table1)], 4),
+  table1 = signif(table1, 4),
+  pct_diff = round(100 * (model_vals[names(table1)] / table1 - 1), 2)
+)
+secondary |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "Packaged model" = model,
+    "Table 1" = table1,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Closed-form secondary parameters of the packaged model vs. Table 1 (4-MAA).")
+
+# Table 1 is internally consistent (one fit), so every secondary parameter is
+# recovered to within the rounding of its printed value.
+stopifnot(all(abs(secondary$pct_diff) < 1.5))
+```
+
+# Replicate Figure 1
+
+Figure 1 shows the mean (SD) 4-MAA concentrations of the eight calves. The
+means plotted here are the observed column of the authors' PKSolver output;
+they agree with the Results text (101.63 ug/mL at 0.25 h, 3.28 ug/mL at
+24 h).
+
+```{r figure-1}
+t_grid <- sort(unique(c(seq(0, 1, by = 0.01), seq(1, 24, by = 0.1))))
+ev_grid <- rxode2::et(amt = 40, cmt = "central") |>
+  rxode2::et(t_grid, cmt = "central")
+sim_grid <- rxode2::rxSolve(mod, events = ev_grid) |> as.data.frame()
+
+ggplot() +
+  geom_line(data = sim_grid, aes(time, Cc), colour = "steelblue") +
+  geom_point(data = pksolver, aes(time, obs_mean)) +
+  coord_cartesian(ylim = c(0, 125)) +
+  labs(
+    x = "Time after metamizole (h)",
+    y = "4-MAA plasma concentration (ug/mL)",
+    caption = "Replicates Figure 1 of Fux 2022 (points: observed means, n = 8; line: packaged model)."
+  )
+
+ggplot() +
+  geom_line(data = sim_grid, aes(time, Cc), colour = "steelblue") +
+  geom_point(data = pksolver, aes(time, obs_mean)) +
+  scale_y_log10() +
+  labs(
+    x = "Time after metamizole (h)",
+    y = "4-MAA plasma concentration (ug/mL, log scale)",
+    caption = "Semi-logarithmic view of the same profile (the authors' PKSolver output shows the same plot)."
+  )
+```
+
+The fitted curve lies above the observed mean at 24 h (6.5 vs.
+3.3 ug/mL) and below it at 9.5 h; the authors' own fit has the same
+residuals (the 'Residual' column of their PKSolver output, -3.19 and
++3.99 ug/mL), because a single exponential terminal phase cannot pass
+through both points.
+
+# PKNCA validation
+
+NCA of the typical-value profile on a fine grid to 24 h, the last sampling
+time. Clearance and volumes are per kg of metamizole dose. The reference
+values are Table 1; Table 1's clearance and Vss are converted to per-kg
+units with the same 40/825 factor as the model parameters.
+
+```{r pknca}
+sim_nca <- sim_grid |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L, treatment = "Metamizole 40 mg/kg IV") |>
+  dplyr::select(id, treatment, time, Cc)
+
+dose_df <- data.frame(
+  id = 1L, treatment = "Metamizole 40 mg/kg IV", time = 0, amt = 40
+)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | treatment + id,
+  route = "intravascular"
+)
+intervals <- data.frame(
+  start = 0, end = 24,
+  auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE,
+  cl.obs = TRUE, mrt.obs = TRUE, vss.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tibble(
+  treatment = "Metamizole 40 mg/kg IV",
+  auclast = 482.06, aucinf.obs = 570.64, half.life = 9.49,
+  cl.obs = 1.45 * scale, mrt.obs = 12.28, vss.obs = 17.76 * scale
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    auclast = "h*ug/mL", aucinf.obs = "h*ug/mL", half.life = "h",
+    cl.obs = "L/h/kg", mrt.obs = "h", vss.obs = "L/kg"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "NCA of the typical-value profile vs. Table 1 (4-MAA). * differs from reference by >20%."
+)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::filter(start == 0, end == 24) |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# NCA of the solved profile must recover the closed-form AUC0-24, AUC0-inf
+# and terminal half-life of the same parameters.
+stopifnot(
+  abs(nca_wide$auclast / auc_t - 1) < 0.01,
+  abs(nca_wide$aucinf.obs / (dose / cl) - 1) < 0.01,
+  abs(nca_wide$half.life / (log(2) / beta) - 1) < 0.02,
+  abs(nca_wide$auclast / 482.06 - 1) < 0.02,
+  abs(nca_wide$aucinf.obs / 570.64 - 1) < 0.02
+)
+```
+
+No row differs from Table 1 by more than 20%. The 24 h window leaves about
+15% of AUC0-inf to extrapolation, so the NCA MRT and Vss, which depend on
+the extrapolated first moment, are the least exact rows; the closed-form
+values in the secondary-parameter table match Table 1 within rounding.
+
+# Assumptions and deviations
+
+- **A fit to the mean profile, not a population model.** Table 1 is headed
+  "Values are means", but the PKSolver output the authors gave in their
+  response to review is a single fit to the nine mean 4-MAA
+  concentrations of the eight calves, and the Table 1 rows are mutually
+  consistent (CL1 / V1 = K10, CL2 / V1 = K12, CL2 / V2 = K21, V1 + V2 =
+  Vss), which means of individual fits would not be. The model is
+  therefore a deterministic description of the mean curve. No
+  between-animal variability was estimated and none is carried; the
+  individual AUC0-t range in the Results (407-800 h*ug/mL) shows that the
+  calves varied about two-fold.
+- **Dose scaling.** PKSolver was given a dose of 825 mg (output header),
+  which does not correspond to 40 mg/kg in a 90 kg calf (3600 mg) and is
+  not explained in the article. The concentration curve does not depend on
+  the dose entry: PKSolver fits the coefficients A, alpha, B and beta and
+  divides the dose entry by them to report volumes and clearances. The
+  packaged volumes and clearances are Table 1 x 40/825, which reproduces
+  the fitted curve exactly for a 40 mg/kg dose. They are apparent values
+  per kg of metamizole dose and should not be read as 4-MAA physiological
+  volumes.
+- **Prodrug input.** The model treats the metamizole dose as an
+  instantaneous 4-MAA bolus, as the authors' fit did. Metamizole
+  hydrolysis, the fraction converted to 4-MAA (unknown) and the molecular
+  weight difference between metamizole and 4-MAA are all absorbed into the
+  apparent volumes. The model should only be used for intravenous
+  metamizole.
+- **Residual error.** The authors' response to review states that points
+  were weighted by the inverse square of the fitted value, but the
+  PKSolver output shows a weight of 1 for every point and WSS equal to SS.
+  The output shows what was actually run, so the residual error is
+  additive, with the SD set to the fit's standard error (2.955 ug/mL). It
+  describes scatter about the mean curve, not individual-level residual
+  error.
+- **Cmax wording.** The Results call 101.63 ug/mL a median Cmax; it is the
+  mean concentration at the first sample (0.25 h), the value in Table 1 and
+  in the PKSolver output. The model predicts 101.6 ug/mL at 0.25 h. The
+  4-MAA C0 (500.64 ug/mL) is an extrapolation of the 5-minute distribution
+  phase back to time zero.
+- **Half-life rounding.** The abstract and Table 1 give 5.29 min and
+  9.49 h; the peer-review text gives 5.28 min and 9.48 h; the PKSolver
+  output gives 0.08816 h (5.29 min) and 9.4855 h.
+- **4-AA not modelled.** 4-AA was analysed by NCA only, and its two
+  subgroups (biphasic "fast" and monophasic "slow" metabolizers) have no
+  compartmental description in the paper.
+- **Co-medication and anaesthesia.** All calves received meloxicam,
+  xylazine, ketamine and isoflurane. The authors note that the 4-MAA
+  half-life is much longer than in other species and may reflect
+  anaesthesia or immature metabolism; there is no unanaesthetised
+  comparison.
+- **Errata.** No correction notice for this article was found in Europe PMC
+  (checked 2026-12-07).

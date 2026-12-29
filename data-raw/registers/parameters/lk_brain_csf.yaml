@@ -1,0 +1,10 @@
+names:
+- lk_brain_csf
+type: paper-named-param
+role: Log-transformed brain-to-CSF transfer rate constant.
+example_models:
+- Biliouris_2018_nusinersen.R
+- Paris_2023_nusinersen_qsp.R
+- Srinivas_2019_efavirenz_human.R
+gloss: canonical log-transformed brain-to-CSF transfer rate constant
+section: Paper-named mechanistic parameters

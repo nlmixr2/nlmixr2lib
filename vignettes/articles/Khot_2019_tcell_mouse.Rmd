@@ -229,8 +229,8 @@ above.
   hour. The whole-body node keeps the Shah and Betts total volume (0.113 mL).
 * **Tumor sub-volumes and lymph flow are derived within the Shah and Betts
   framework.** Only the total tumor volume (0.45 mL) and blood flow (6 mL/h) are
-  reported. The vascular and extravascular fractions (`f_vasc_tumor`,
-  `f_isf_tumor`) are the median vascular / extravascular fractions of the 13
+  reported. The vascular and extravascular fractions (`fvasc_tumor`,
+  `fvol_tumor_interstitial`) are the median vascular / extravascular fractions of the 13
   Shah and Betts organs used here, and the tumor lymph flow is the same
   0.2%-of-plasma-flow ratio that the framework applies to every organ.
 * **Whole-blood tumor return.** Equation 1 as printed omits the tumor venous

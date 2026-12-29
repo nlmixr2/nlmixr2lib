@@ -1,0 +1,27 @@
+names:
+- HGB_RECRUITED_MASS
+type: continuous
+scope: specific
+units: g
+description: 'Mass of haemoglobin, in grams, added to the circulation by splenic contraction,
+  estimated from the gap between the plasma dilution measured with albumin and the
+  blood dilution measured with haemoglobin: `Hbt x (albumin dilution - Hb dilution)`,
+  with baseline blood volume taken as 8% of body weight (Muir 2026 Methods). The two
+  dilutions agree when no red cells are recruited, so the gap measures the red-cell
+  mass the spleen released. Time-varying in the founding model (Phoenix `fcovariate`).'
+source_aliases:
+- alias: VcDeriv_Splen_Contr
+  note: '`VcDeriv_Splen_Contr` -- Muir 2026 Code S1 Phoenix column; same quantity,
+    no value transformation.'
+  from: bullet
+example_models: Muir_2026_lactatedRingers_horse.R
+notes: 'Reference: used with a power scaling `(HGB_RECRUITED_MASS / ref)^exponent`.
+  Reference value observed: 152 g (Muir 2026 Table 1 footnote). A haemoglobin MASS,
+  which is why the mass basis is in the name: `HGB` and `HGB_BL` are mass CONCENTRATIONS
+  (g/dL or g/L), and `THB_MASS` is the whole-body total haemoglobin pool rather than
+  the increment released by the spleen. A power form needs a positive value; zero
+  gives a zero rate constant and a negative value (Hb dilution larger than albumin
+  dilution) is undefined, so record in the model how non-positive values are to be
+  handled when the source says. Distinct from `PRIOR_SPLEN` (splenectomy history).'
+gloss: canonical for haemoglobin mass recruited into the circulation by splenic contraction
+section: Hematology

@@ -1,0 +1,51 @@
+names:
+- prob_orr
+role: 'Probability (0..1) of an overall response (partial response or better) when
+  the response adjudication route is not fixed by the source: the published trial-level
+  ORR pooled across many trials in a model-based meta-analysis, each trial reporting
+  its own primary assessment (investigator, independent review committee or both);
+  a static landmark exposure-response logistic model whose paper reports a single
+  response adjudication without a central-versus-investigator split; or one whose
+  paper does not say whether response was adjudicated by independent central review
+  or by the investigator.'
+source_aliases:
+- alias: ORR
+  note: '`ORR` -- Shah 2026 (IMWG overall response rate of each published trial arm);
+    `Pr(OR)`, `ORR` (Du 2025).'
+  from: header
+- alias: ORR
+  note: '`ORR` -- Shah 2026 (IMWG overall response rate of each published trial arm);
+    `Pr(OR)`, `ORR` (Du 2025).'
+  from: header
+example_models:
+- Shah_2026_rrmm_orr_mbma.R
+- Yang_2025_axatilimab_orr.R
+- Du_2025_repotrectinib_orr_ros1.R
+- Du_2025_repotrectinib_orr_ntrk.R
+- Biesdorf_2026_cofetuzumabPelidotin_orr.R
+- Shahraz_2026_savolitinib_orr_allcomers.R
+- Shahraz_2026_savolitinib_orr_highmet.R
+- Shahraz_2026_savolitinib_orr_lowmet.R
+- Shahraz_2026_savolitinib_orr_highmet_2l.R
+- Gaurav_2026_favezelimab_orr.R
+- Gupta_2020_brigatinib_orr.R
+- Gupta_2020_brigatinib_orr_eot.R
+- Chen_2025_tarlatamab_orr_cavg.R
+- Chen_2025_tarlatamab_orr_ctrough.R
+- Chen_2025_tarlatamab_orr_cmax.R
+- Papathanasiou_2026_belantamab_orr.R
+- Papathanasiou_2026_belantamab_orr_dreamm7.R
+- Badawi_2024_venetoclax_orr.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Use
+  `prob_orr_central` or `prob_orr_investigator` whenever the source fits one adjudication
+  route, or separate models to the two adjudications; this unqualified name is only
+  for sources that pool routes or do not state them, so that a reader is not told
+  an adjudication the data do not have and an unstated assessor is not guessed. The
+  response criteria (IMWG for myeloma, RECIST for solid tumours, Lugano for lymphoma)
+  and, for a landmark model, the landmark assessment are part of the endpoint and
+  belong in the model's `description`. See `prob_orr_central` for the shared conventions
+  of the landmark logistic models (placeholder additive residual, Bernoulli source
+  likelihood).
+gloss: canonical overall-response probability output, adjudication route pooled or
+  not stated
+section: Paper-specific PD-endpoint output states

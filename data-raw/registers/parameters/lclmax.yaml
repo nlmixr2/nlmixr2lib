@@ -1,0 +1,10 @@
+names:
+- lclmax
+type: paper-named-param
+role: Log-transformed maximum clearance.
+example_models:
+- Duong_2022_gentamicin_rea.R
+- Huang_2021_cholecalciferol_pbpk.R
+- Huang_2026_cholecalciferol_pbpk.R
+gloss: canonical log-transformed maximum clearance
+section: Paper-named mechanistic parameters

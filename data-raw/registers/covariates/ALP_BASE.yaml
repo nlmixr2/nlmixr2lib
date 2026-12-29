@@ -1,0 +1,22 @@
+names:
+- ALP_BASE
+type: continuous
+scope: specific
+units: U/L
+description: 'Per-subject baseline serum alkaline phosphatase, time-fixed. Used when
+  a source paper enters the subject''s baseline ALP as a constant column alongside
+  the time-varying `ALP` column under Wahlby 2004''s extended covariate-model decomposition
+  (Br J Clin Pharmacol 2004;58(4):367-377). The within-subject delta (or log-ratio)
+  is computed in `model` from `ALP` and `ALP_BASE`. Units: IU/L; interchangeable.
+  Match the units of the paired `ALP` column and document per-model via `covariateData[[ALP_BASE]]$units`.'
+source_aliases:
+- alias: BALKP
+  note: '`BALKP` (baseline alkaline phosphatase) -- Wahlby 2004 source-column convention;
+    used in `Wahlby_2004_voriconazole.R`.'
+  from: bullet
+example_models: Wahlby_2004_voriconazole.R
+notes: 'Reference: typically used inside a log-ratio `log(ALP / ALP_BASE)` or a linear
+  delta `(ALP - ALP_BASE)`. Specific scope because the BCOV/DCOV decomposition is
+  paper-defined. Promote to `general` if a second paper ratifies.'
+gloss: canonical for per-subject baseline alkaline phosphatase (time-fixed)
+section: Renal-replacement-therapy (RRT) family -- section-header policy

@@ -30,7 +30,7 @@ page 8 of the article) and Table 1. The murine one-compartment
 imipenem and tobramycin PK described by Eqs 1-3 was imported from
 external references (Katsube 2008 and Moffie 1993) and the numerical
 PK parameter values were not reported in the present paper; the
-packaged model therefore exposes `Cipm` and `Ctob` as time-varying
+packaged model therefore exposes `CU_IMIPENEM_MGL` and `CU_TOBRAMYCIN_MGL` as time-varying
 covariates supplied by the user, mirroring the
 `Landersdorfer_2018_imipenem_tobramycin` precedent already in
 `pharmacodynamics/`.
@@ -120,12 +120,12 @@ Assumptions and deviations section.
 
 | Parameter (paper symbol) | File name | Value | Units | Source |
 |--------------------------|-----------|------:|-------|--------|
-| Log CFU0 (experiment 1)  | `logcfu0`         | 4.93     | log10 CFU/thigh | Table 1 |
-| Log CFUmax               | `logcfumax`       | 8.00     | log10 CFU/thigh | Table 1 |
+| Log CFU0 (experiment 1)  | `log10_cfu0`         | 4.93     | log10 CFU/thigh | Table 1 |
+| Log CFUmax               | `log10_cfumax`       | 8.00     | log10 CFU/thigh | Table 1 |
 | k21 (FIXED)              | `lk21`            | 50       | 1/h             | Table 1 |
 | 1/k12 (shared SR and IR) | `mgt`             | 142      | min             | Table 1 (k12,SR^-1 = k12,IR^-1) |
 | Log MUT,IPM              | `log10_mut_ipm`   | -3.09    | log10 fraction  | Table 1 |
-| Kmax,IPM                 | `lkmax_ipm`       | 3.38     | 1/h             | Table 1 |
+| Kmax,IPM                 | `lkkill_ipm`       | 3.38     | 1/h             | Table 1 |
 | Hill,IPM                 | `lhill_ipm`       | 2.05     | (unitless)      | Table 1 |
 | KC50,SR,IPM              | `lkc50_sr_ipm`    | 0.202    | mg/L            | Table 1 |
 | KC50,IR,IPM              | `lkc50_ir_ipm`    | 96.6     | mg/L            | Table 1 |
@@ -148,19 +148,19 @@ Compartment and observation conventions:
 The murine thigh experiments delivered humanized exposure via s.c.
 dosing schedules engineered to reproduce the human plasma unbound
 profile (continuous-infusion imipenem with a loading dose; q24h
-tobramycin with 0.5-h infusion). The packaged model treats `Cipm`
-and `Ctob` as time-varying covariates supplied by the user on the
+tobramycin with 0.5-h infusion). The packaged model treats `CU_IMIPENEM_MGL`
+and `CU_TOBRAMYCIN_MGL` as time-varying covariates supplied by the user on the
 event table; rxode2 interpolates between rows.
 
 The helper below builds an event table that:
 
 * enumerates observation times across a 24 h follow-up,
-* assigns a target `Cipm` profile (constant for the human continuous-
+* assigns a target `CU_IMIPENEM_MGL` profile (constant for the human continuous-
   infusion analogue; we use the unbound steady-state percentiles
   reported by the upstream simulations -- 7.6, 13.4, 23.3 mg/L --
   matching the Landersdorfer 2018 in-vitro precedent so the two
   vignettes are directly comparable),
-* assigns a `Ctob` profile that is either zero (for IPM-monotherapy
+* assigns a `CU_TOBRAMYCIN_MGL` profile that is either zero (for IPM-monotherapy
   arms) or a q24h two-compartment-like profile (peak 12.3 mg/L at
   1.2 h, trough 1.37 mg/L at 23 h, with a flow-rate inflection at
   5 h each day) representing the human plasma unbound profile of
@@ -188,8 +188,8 @@ build_scenario <- function(label, cipm = 0, use_tob = FALSE,
   data.frame(
     id   = 1L,
     time = times,
-    Cipm = cipm,
-    Ctob = ctob,
+    CU_IMIPENEM_MGL = cipm,
+    CU_TOBRAMYCIN_MGL = ctob,
     amt  = 0,
     evid = 0,
     scenario = label
@@ -200,7 +200,7 @@ simulate <- function(scn) {
   out <- as.data.frame(rxode2::rxSolve(
     mod,
     events = scn,
-    keep   = c("scenario", "Cipm", "Ctob")
+    keep   = c("scenario", "CU_IMIPENEM_MGL", "CU_TOBRAMYCIN_MGL")
   ))
   out
 }
@@ -279,14 +279,14 @@ ctob_grid <- seq(0, 32, length.out = 200)
 om_eff    <- 1 - imax * ctob_grid / (ctob_grid + ic50)
 
 df_fig4 <- data.frame(
-  Ctob = rep(ctob_grid, 2),
+  CU_TOBRAMYCIN_MGL = rep(ctob_grid, 2),
   subpop = rep(c("SR (KC50,SR,IPM = 0.202 mg/L)",
                  "IR (KC50,IR,IPM = 96.6 mg/L)"),
                each = length(ctob_grid)),
   KC50_eff = c(om_eff * 0.202, om_eff * 96.6)
 )
 
-ggplot(df_fig4, aes(Ctob, KC50_eff)) +
+ggplot(df_fig4, aes(CU_TOBRAMYCIN_MGL, KC50_eff)) +
   geom_line(linewidth = 0.7) +
   facet_wrap(~ subpop, scales = "free_y") +
   labs(x = "Unbound tobramycin (mg/L)",
@@ -315,7 +315,7 @@ knitr::kable(
 # Key qualitative checks
 
 **Growth control (no drug).** The no-drug trajectory must climb from
-`10^logcfu0 = 4.93` toward the asymptote `logcfumax = 8.00 log10 CFU/thigh`.
+`10^log10_cfu0 = 4.93` toward the asymptote `log10_cfumax = 8.00 log10 CFU/thigh`.
 
 ```{r check-gc}
 gc <- exp1_sim |>
@@ -398,7 +398,7 @@ knitr::kable(combo_check, digits = 3,
   (Katsube 2008 for imipenem, Moffie 1993 for tobramycin); those
   numerical values are not reported in the present paper.
   The packaged model therefore omits a rodent PK component and exposes
-  `Cipm` and `Ctob` as time-varying covariates supplied by the user,
+  `CU_IMIPENEM_MGL` and `CU_TOBRAMYCIN_MGL` as time-varying covariates supplied by the user,
   mirroring the existing `Landersdorfer_2018_imipenem_tobramycin`
   precedent in `pharmacodynamics/`. Users wishing to replay the
   humanized murine experiment exactly should supply the PK driver
@@ -407,7 +407,7 @@ knitr::kable(combo_check, digits = 3,
   Log CFU0 values, one per experiment (4.93 for experiment 1 IPM
   4 g/day + TOB; 4.78 for experiment 2 IPM 5 g/day + TOB). The
   packaged `ini()` uses experiment 1's value as the default; to
-  reproduce experiment 2 exactly, update `logcfu0` to 4.78.
+  reproduce experiment 2 exactly, update `log10_cfu0` to 4.78.
 - **No supplementary material available.** The full S-ADAPT control
   stream was not available when this model was built. The model encoded
   here applies the standard Bulitta LCGM convention shared by the
@@ -450,21 +450,21 @@ knitr::kable(combo_check, digits = 3,
   parameters to recover the 2.6 figure.
 - **Imipenem PK profile within model() is supplied as a covariate.**
   The mouse experiment delivered humanized imipenem exposure via
-  s.c. dosing every 2 h. The packaged model represents `Cipm` as a
+  s.c. dosing every 2 h. The packaged model represents `CU_IMIPENEM_MGL` as a
   time-varying covariate the user supplies on the event table. The
   vignette helper uses a constant Cipm value as a placeholder for
   the average steady-state unbound concentration produced by the
   continuous-infusion human regimen; users with their own murine
   imipenem PK profile (e.g. solving Eqs 1-3 with the rodent PK
-  parameters from Katsube 2008) can pass arbitrary `Cipm` values.
+  parameters from Katsube 2008) can pass arbitrary `CU_IMIPENEM_MGL` values.
 - **Tobramycin PK profile within model() is supplied as a covariate.**
   The mouse experiment delivered humanized tobramycin exposure via a
-  fractionated s.c. schedule. The packaged model represents `Ctob`
+  fractionated s.c. schedule. The packaged model represents `CU_TOBRAMYCIN_MGL`
   as a time-varying covariate; the vignette helper `tob_profile()`
   approximates the human q24h two-compartment unbound profile
   (peak 12.3 mg/L at 1.2 h, trough 1.37 mg/L at 23 h, flow-rate
   inflection at 5 h). Users wishing to simulate the actual murine
-  s.c. profile must supply their own time-varying `Ctob`.
+  s.c. profile must supply their own time-varying `CU_TOBRAMYCIN_MGL`.
 - **No IIV.** The paper reports population mean parameters with
   relative standard errors on a single bacterial isolate; the
   between-curves variability was fixed to a final small CV during
@@ -477,9 +477,8 @@ knitr::kable(combo_check, digits = 3,
   `bact_susceptible_resistant2`, `bact_intermediate_resistant1`,
   `bact_intermediate_resistant2`) carry the canonical `bact_*`
   subpopulation names (registered via
-  `paper_specific_compartment_pattern <- "^bact_"`); the
-  experimental drug-input covariates (`Cipm`, `Ctob`) are not in the
-  nlmixr2lib canonical register, which targets systemic popPK / PK-PD.
+  `paper_specific_compartment_pattern <- "^bact_"`); the drug inputs are
+  the registered covariates `CU_IMIPENEM_MGL` and `CU_TOBRAMYCIN_MGL`.
 - **Single observation `log_cfu` carries log10 CFU/thigh, not a drug
   concentration.** nlmixr2lib's single-output convention names the
   observation `log_cfu`; the underlying quantity here is log10 of total

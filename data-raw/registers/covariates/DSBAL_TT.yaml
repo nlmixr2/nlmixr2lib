@@ -1,0 +1,25 @@
+names:
+- DSBAL_TT
+type: binary
+scope: general
+units: (binary)
+description: Indicator for the DsbA-L (GSTK1) rs1917760 -1308G>T T/T genotype; 1 =
+  subject carries the T/T genotype, 0 = subject carries the G/G or G/T genotype (the
+  pooled reference). Time-fixed per subject (germline genotype).
+reference_category: 0 (G/G or G/T, pooled).
+source_aliases:
+- alias: DsbAL
+  note: '`DsbAL` (three-level column 0 = G/G, 1 = G/T, 2 = T/T) -- used in `Oniki_2018_bmi.R`;
+    derive `DSBAL_TT = as.integer(DsbAL == 2)`. G/G and G/T are pooled because the
+    T/T state is the functional minor-allele genotype most strongly associated with
+    elevated BMI.'
+  from: bullet
+example_models: Oniki_2018_bmi.R
+notes: General scope because the genotype is a stable germline marker; the GSTK1 (DsbA-L)
+  rs1917760 polymorphism has been associated with adiposity / metabolic phenotypes.
+  Pools the G/G homozygous and G/T heterozygous strata into the reference following
+  the dominant-for-the-minor-allele encoding used by Oniki 2018; future extractions
+  that resolve a separate G/T heterozygote effect should register a paired `DSBAL_GT`
+  indicator on the `SLCO1B1_HAP15_HET` / `SLCO1B1_HAP15_HOM` precedent.
+gloss: canonical for DsbA-L (GSTK1) rs1917760 T/T genotype indicator
+section: Concomitant / prior medication

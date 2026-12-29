@@ -1,0 +1,26 @@
+names:
+- RRT_HEMODIAL_RECOVERY
+type: binary
+scope: general
+units: (binary)
+description: Within-subject time-varying indicator for the fixed window after the
+  END of an intermittent-hemodialysis session during which a model returns a dialysis-shifted
+  quantity (typically the central volume of distribution) to its pre-dialysis value.
+  1 during the recovery window; 0 during the session itself, outside the window, and
+  throughout for subjects never dialysed. Never 1 at the same time as `RRT_HEMODIAL_ACTIVE`.
+reference_category: 0 (outside the recovery window).
+example_models: Plock_2014_ferumoxytol.R
+notes: 'The third member of the per-session hemodialysis time axis: `RRT_HEMODIAL_ACTIVE`
+  is 1 while the session runs, `RRT_HEMODIAL_RECOVERY` is 1 for the model-defined
+  window right after it, and `T_POST_HEMODIAL` measures the hours since the session
+  ended. Prefer this indicator over a threshold on `T_POST_HEMODIAL` when the model
+  integrates a rate over the window: both are carried forward between data records,
+  but a threshold on a carried-forward clock is only as accurate as the record spacing,
+  and a subject whose clock is left at its never-dialysed default of 0 would spuriously
+  sit inside the window. The window length is a property of the model, not of the
+  column: document it in per-model `covariateData[[RRT_HEMODIAL_RECOVERY]]$notes`,
+  and supply data records at the start and at the end of the window so the gate switches
+  at the right times.'
+gloss: canonical for post-hemodialysis volume-recovery window indicator (time-varying
+  gate)
+section: Renal-replacement-therapy (RRT) family -- section-header policy

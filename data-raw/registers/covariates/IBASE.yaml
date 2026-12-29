@@ -1,0 +1,32 @@
+names:
+- IBASE
+type: continuous
+scope: specific
+units: metres
+description: 'Empirical-Bayes posterior estimate of the subject-specific baseline
+  sum-of-longest-diameters (SLD) tumour size carried over from an upstream tumour-size-dynamics
+  population model. Used both to set the SLD ODE initial state (`tumorSize(0) <- IBASE
+  * 1000` in the Zecchin 2016 model: source convention multiplies by 1000 to convert
+  the internal value to mm) and to scale the time-varying tumour-size ratio (`mmbas
+  <- IBASE * 1000`) inside the OS hazard. Units: internal scaled length; the Zecchin
+  2016 OS model carries the source convention `IBASE * 1000 = mm` so the column itself
+  is in metres (1 m = 1000 mm). Document per-model via `covariateData[[IBASE]]$units`.'
+source_aliases:
+- alias: IBASE
+  note: '`IBASE` (NONMEM `$INPUT` column in DDMODEL00000218; identical column shipped
+    in the bundle''s Simulated_OS.csv with values typically in the 0.04-0.50 m range).'
+  from: bullet
+example_models: Zecchin_2016_survival.R
+notes: 'Reference: used as the SLD ODE initial condition and as the denominator in
+  `(tumorSize - mmbas) / mmbas`. Distinct from the canonical `TUM_SLD` column. `TUM_SLD`
+  carries the *measured* baseline tumour size in mm (used to compute the time-fixed
+  `NSLD0 = TUM_SLD / 70` covariate term in the Zecchin 2016 OS hazard), whereas `IBASE`
+  carries the empirical-Bayes *fitted* baseline from the upstream SLD model (used
+  to initialise the integrated SLD trajectory and to define the time-varying TSR(t)
+  reference). The two are correlated but not equal because the upstream IPP fit smooths
+  measurement noise away from the observed SLD0. Specific scope because the column
+  is the empirical-Bayes output of a specific upstream model fit and the internal
+  `*1000` unit-conversion is tied to the source NONMEM coding convention.'
+gloss: canonical for subject-specific baseline tumour-size estimate from a prior IPP
+  fit
+section: Oncology

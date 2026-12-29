@@ -1,0 +1,18 @@
+names:
+- prob_hypercholesterolemia
+role: Probability (0..1) that a patient experiences a severe (CTCAE grade >= 3) hypercholesterolemia
+  event, assessed from laboratory total-cholesterol values, in a static landmark exposure-safety
+  logistic model.
+example_models: Chen_2021_lorlatinib_hypercholesterolemia.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, and
+  is registered on first sighting for the same reason the `prob_anemia` / `prob_anc_decrease`
+  / `prob_plt_decrease` trio was: it is a well-formed member of an established, explicitly
+  extensible family of laboratory-defined toxicity-grade endpoints, not a new modelling
+  concept. Paired with `prob_hypertriglyceridemia` -- dyslipidemia is the characteristic
+  on-target toxicity of the ALK/ROS1 inhibitor class, so the two recur together. Distinct
+  from a modelled cholesterol *concentration* state in a semi-mechanistic lipid model:
+  this is the probability of crossing a categorical toxicity-grade threshold, not
+  a cholesterol value. Subsumed by `prob_teae_grade3` when both are present in one
+  paper, and therefore not a competing risk against it.'
+gloss: canonical severe-hypercholesterolemia probability output
+section: Paper-specific PD-endpoint output states

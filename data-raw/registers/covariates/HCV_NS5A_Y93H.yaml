@@ -1,0 +1,30 @@
+names:
+- HCV_NS5A_Y93H
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject's hepatitis C virus carried the NS5A Y93H amino-acid
+  substitution (tyrosine to histidine at NS5A position 93) at baseline, before the
+  study treatment started; 0 = Y93H not detected. Time-fixed per subject. Y93H is
+  the signature baseline resistance-associated variant (RAV) to NS5A inhibitors such
+  as daclatasvir in genotype 1b; it is a pre-treatment characteristic of the infecting
+  virus, not a treatment-emergent mutation.
+reference_category: 0 (no baseline Y93H). A subject with no baseline result is coded
+  0 here and carried in `HCV_NS5A_Y93H_MISSING` when the source fits a separate missing
+  category.
+source_aliases:
+- alias: Y93H1
+  note: '`Y93H1`, `Y93H` -- Ueno 2018 logit equation and Table 2 (''Y93H (CAT1)'').'
+  from: bullet
+example_models: Ueno_2018_daclatasvir_asunaprevir_svr12.R
+notes: 'Named for the virus, gene and substitution because NS5A RAVs are position-specific
+  and differ in impact: L31M/V is the other signature daclatasvir RAV in genotype
+  1b and should register its own sibling (`HCV_NS5A_L31`, ...), and a pooled "any
+  NS5A RAV" indicator would be a separate canonical again, not this one. The substitution
+  is detected by population sequencing at a stated sensitivity threshold that may
+  differ between studies; record it per model. Sits with `HCV_VLOAD` and `HCV_POS`
+  in the `HCV_` prefix; compare `DIS_CMV_RES_BL`, the CMV analogue of a baseline viral
+  resistance indicator.'
+gloss: canonical for baseline hepatitis C virus NS5A Y93H resistance-associated variant
+  indicator
+section: Infectious disease

@@ -1,0 +1,27 @@
+names:
+- REGION_VIETNAM
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled and treated at a Vietnamese study site, 0 = enrolled
+  outside Vietnam. Time-fixed per subject.
+reference_category: 0 (non-Vietnam sites; the specific reference set varies per model
+  -- in Gafar 2026 the reference is Indonesia, paired with `REGION_CANADA` for the
+  third country).
+source_aliases:
+- alias: FRM
+  note: '`FRM` (values 2 and 3 pooled) -- Gafar 2026 encodes the country contrast
+    through the formulation column; values 2 (Svizera) and 3 (Mekophar) are the two
+    Vietnamese products and are pooled into a single indicator in the final model.'
+  from: bullet
+- alias: CTR
+  note: '`CTR`, `SITE`, `COUNTRY = Vietnam` -- variant spellings of the same enrollment-country
+    indicator.'
+  from: bullet
+example_models: Gafar_2026_rifampicin.R
+notes: 'Scope `specific`. See `REGION_CANADA` for the country-versus-formulation naming
+  rationale. Indonesia, the reference country in Gafar 2026, carries no indicator
+  of its own: a participant with `REGION_CANADA = 0` and `REGION_VIETNAM = 0` is in
+  the reference group.'
+gloss: canonical for Vietnam study-site / enrollment-country indicator
+section: Geographic / enrollment-country indicators

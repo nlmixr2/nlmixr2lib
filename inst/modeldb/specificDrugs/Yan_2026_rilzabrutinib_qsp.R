@@ -109,7 +109,7 @@ Yan_2026_rilzabrutinib_qsp <- function() {
     # (665.77 g/mol). Converts the ng/mL covariate to the nmol/L scale of
     # kd and btk0.
 
-    fup <- fixed(0.025)
+    fu <- fixed(0.025)
     label("Fraction of rilzabrutinib unbound in plasma (unitless)")
     # Yan 2026 Table 1, PK parameters block, fup row (0.025, from the FDA
     # integrated review, ref 8). Healthy-subject value. For hepatic
@@ -146,7 +146,7 @@ Yan_2026_rilzabrutinib_qsp <- function() {
     # Free rilzabrutinib driving BTK binding. Eq. 1 calls C_RIL 'the free
     # RIL concentration' without naming the matrix; free plasma is used.
     #   C[nmol/L] = C[ng/mL] / MW[g/mol] * 1000
-    cu_nm <- CP_RILZABRUTINIB_NGML * fup / mw_ril * 1000
+    cu_nm <- CP_RILZABRUTINIB_NGML * fu / mw_ril * 1000
 
     # Yan 2026 Eq. 1:
     #   dN/dt = koff/Ki * BTK_free * C_RIL - koff * BTK_complex

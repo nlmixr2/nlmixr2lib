@@ -1,0 +1,18 @@
+names:
+- STUDY_BLU285_2101_2202
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in avapritinib AdvSM studies BLU-285-2101 (EXPLORER,
+  Phase 1, N = 86) or BLU-285-2202 (PATHFINDER, Phase 2, N = 58); 0 = other study
+  in the pooled avapritinib population PK dataset. Subject-level (time-fixed).
+reference_category: 0 (Study BLU-285-2203 [ISM] in `FDA_2023_avapritinib.R`; Study
+  BLU-285-0101/0102 in the 2021 NDA 212608 AdvSM review).
+example_models: FDA_2023_avapritinib.R
+notes: Auto-approved member of the `STUDY_<id>` family. Shared across the 2021 and
+  2023 FDA avapritinib population PK extractions. Distinct from `TUMTP_SM_ADVANCED`
+  (disease-state indicator affecting CL/F, time-dependent CL/F, KTR, and F1), although
+  in this dataset all AdvSM subjects originate from BLU-285-2101 and BLU-285-2202.
+gloss: canonical for the avapritinib AdvSM studies BLU-285-2101 [EXPLORER] and BLU-285-2202
+  [PATHFINDER] indicator
+section: In-vitro signaling-network perturbation inputs

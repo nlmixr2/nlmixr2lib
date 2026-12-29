@@ -1,0 +1,31 @@
+names:
+- DOSE_NMV_MG
+type: continuous
+scope: specific
+units: mg
+description: Continuous per-record covariate carrying the nirmatrelvir dose amount,
+  in mg, associated with the current record. Used when a nirmatrelvir popPK model
+  makes a PK parameter an explicit function of the administered dose level rather
+  than treating dose only as an event amount -- e.g. a dose-dependent relative-bioavailability
+  power function capturing saturable absorption.
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- NONMEM `$INPUT` column name used in `Chan_2023_nirmatrelvir.R`
+    (Chan 2023 Data S1 header comment: `;AMT: DOSE IN MG`; `$PK`: `F1 = TVF1*(DOSE/300)**THETA(11)`).'
+  from: bullet
+example_models: Chan_2023_nirmatrelvir.R
+notes: 'Reference: used with power scaling `(DOSE_NMV_MG / ref)^exponent`. Reference
+  values observed: 300 mg (Chan 2023, the authorized nirmatrelvir dose and the normalisation
+  anchor at which `F1` is fixed to 1). The drug-qualified name is mandatory here rather
+  than the bare `DOSE` canonical: rxode2''s event translation consumes a data column
+  literally named `DOSE`, so a model referencing `DOSE` in `model()` fails to solve
+  with `The following parameter(s) are required for solving: DOSE` even when the column
+  is present in the event table. Any new model that needs the administered dose as
+  a *model covariate* (as opposed to the `amt` event column) should register a `DOSE_<drug>_<units>`
+  sibling for the same reason; existing models using the bare `DOSE` canonical are
+  PD-only or posthoc-CL models that never route the column through an rxode2 event
+  translation. Sibling of `DOSE_EMPA_MGD`, `DOSE_SEMAGLUTIDE_MG`, `DOSE_CIPARGAMIN_MG`,
+  `DOSE_TBPPI_MG` and the rest of the `DOSE_<drug>_<units>` family. Distinct from
+  the `DOSE_<N>MG` binary dose-level indicators.'
+gloss: canonical for administered nirmatrelvir per-administration dose amount
+section: Formulation / assay / study

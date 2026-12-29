@@ -12,6 +12,10 @@ Wilbaux_2015_prostate <- function() {
   )
   vignette <- "Wilbaux_2015_prostate"
   paper_specific_compartments <- c("chemo", "hormo", "latent_tumor", "ctc", "chemo_d", "hormo_d", "latent_tumor_d")
+  paper_specific_parameters <- c(
+    "lpsa0",
+    "lw1"
+  )
 
   units <- list(
     time = "day",

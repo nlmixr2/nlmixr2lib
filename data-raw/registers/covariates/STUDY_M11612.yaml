@@ -1,0 +1,17 @@
+names:
+- STUDY_M11612
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject belongs to AbbVie study M11-612 (open-label, single-arm,
+  12-week oral paricalcitol in patients 10 to 16 years of age with CKD Stage 5 on
+  hemodialysis or peritoneal dialysis, sparse PK sampling); 0 = study M10-149 (CKD
+  Stages 3 and 4; serial single-dose profiles in Part 1 and sparse samples in Part
+  2), the other study of the pooled pediatric analysis. Subject-level (time-fixed).
+reference_category: 0 (study M10-149).
+example_models: FDA_2016_paricalcitol.R
+notes: Auto-approved member of the `STUDY_<id>` family. Because every M11-612 subject
+  had CKD Stage 5, the indicator is also a CKD Stage 5 flag within this analysis;
+  it carries no PK effect, only the residual-error switch.
+gloss: canonical for the paricalcitol pediatric CKD Stage 5 study M11-612 indicator
+section: In-vitro signaling-network perturbation inputs

@@ -1,0 +1,35 @@
+names:
+- lvmax_rbc
+- vmax_rbc
+type: paper-named-param
+role: 'Maximum rate (concentration / time, e.g. umol/L/day) of SATURABLE Michaelis-Menten
+  influx from plasma into the intracellular red-cell pool: `d/dt(rbc_<analyte>) =
+  vmax_rbc * Cc / (km_rbc + Cc) - keff_rbc * rbc_<analyte>`.'
+source_aliases:
+- alias: Vmm
+  note: '`Vmm` -- used in `Gebhard_2023_mercaptopurine.R` (paper symbol `V_mm^6MP`).'
+  from: bullet
+example_models:
+- Gebhard_2023_mercaptopurine.R
+- Gebhard_2023_mercaptopurine_anc.R
+- Liu_2020_hydroxychloroquine_monkey.R
+- Morse_2012_ghb_rbc_invitro.R
+notes: 'Extends the blessed `vmax_<suffix>` / `km_<suffix>` disambiguation pattern
+  to a saturable INFLUX. Distinct from the canonical bare `vmax` / log `lvmax`, which
+  are registered for saturable ELIMINATION and carry amount/time units; `vmax_rbc`
+  is an influx into a concentration state and therefore carries concentration/time
+  units -- except where the destination `rbc_<analyte>` state is itself normalised
+  per mg of red-cell protein, as in an in vitro uptake assay, in which case it carries
+  amount / mass protein / time (see `rbc_ghb` in `compartment-names.md`). **Experimental-condition
+  suffixes.** When a source fits the same influx structure independently under two
+  or more deliberately varied experimental conditions, and shares no parameter between
+  them, append a condition token to the registered stem -- `lvmax_rbc_ph74` / `lvmax_rbc_ph65`,
+  and likewise for `lkm_rbc_*` and `lkinf_rbc_*` -- and switch on the corresponding
+  covariate inside `model()`. This is the same device `HernandezLozano_2025_apramycin_invitro.R`
+  uses for its per-strain-and-pH drug-effect parameters, and it is distinct from the
+  `lkinf_rbc_<analyte>` extension reserved for a model fitting two red-cell influx
+  ARMS jointly: a condition suffix indexes one arm characterised repeatedly, an analyte
+  suffix indexes genuinely different arms. Keep the bare registered name whenever
+  only one condition was studied.'
+gloss: canonical saturable-influx maximum rate into the red-cell analyte pool
+section: Paper-named mechanistic parameters

@@ -141,8 +141,8 @@ Luo_2024_temocapril_pbpk <- function() {
   ini({
     # ================= TEMOCAPRIL (parent prodrug) =================
     # Luo 2024 Table 2. Clearances converted mL/min -> L/min.
-    lcl_int_h            <- fixed(log(5.3597));       label("temocapril hepatic CES1 intrinsic clearance (L/min)")  # Table 2: CLint 5359.7 mL/min [ref 57]
-    lcl_int_k            <- fixed(log(0.1102));       label("temocapril renal intrinsic clearance (L/min)")  # Table 2: CLint,K 110.2 mL/min [ref 59]
+    lclint_hepatic            <- fixed(log(5.3597));       label("temocapril hepatic CES1 intrinsic clearance (L/min)")  # Table 2: CLint 5359.7 mL/min [ref 57]
+    lclint_renal            <- fixed(log(0.1102));       label("temocapril renal intrinsic clearance (L/min)")  # Table 2: CLint,K 110.2 mL/min [ref 59]
     lvc                  <- fixed(log(15.398));       label("temocapril systemic apparent volume of distribution (L)")  # Table 2: Vsys 15.398 L [ref 58] (footnote g)
     lka                  <- fixed(log(0.065));        label("temocapril gut-lumen absorption rate constant (1/min)")  # Table 2: ka 0.065 1/min [ref 58] (footnote g)
     kp_liver             <- fixed(2.82);              label("temocapril liver:plasma partition coefficient KL:P (unitless)")  # Table 2 KL:P (Rodgers-Rowland, footnote d)
@@ -153,7 +153,7 @@ Luo_2024_temocapril_pbpk <- function() {
 
     # ================= TEMOCAPRILAT (active metabolite) =================
     # Luo 2024 Table 2, temocaprilat row.
-    lcl_int_k_temat      <- fixed(log(0.94984));      label("temocaprilat renal intrinsic clearance (L/min)")  # Table 2: CLint,K 949.84 mL/min [ref 64]; Section 3.1.5
+    lclint_renal_temat      <- fixed(log(0.94984));      label("temocaprilat renal intrinsic clearance (L/min)")  # Table 2: CLint,K 949.84 mL/min [ref 64]; Section 3.1.5
     lvc_temat            <- fixed(log(58.535));       label("temocaprilat systemic apparent volume of distribution (L)")  # Table 2: Vsys 58.535 L [ref 63] (footnote f)
     lk12_temat           <- fixed(log(0.00184));      label("temocaprilat central -> peripheral1 rate K12 (1/min)")  # Table 2: K12 0.00184 1/min [ref 63] (footnote f)
     lk21_temat           <- fixed(log(0.000078));     label("temocaprilat peripheral1 -> central rate K21 (1/min)")  # Table 2: K21 0.000078 1/min [ref 63] (footnote f)
@@ -237,8 +237,8 @@ Luo_2024_temocapril_pbpk <- function() {
     fu_p_i   <- 1 / (1 + (1 - fu_p) * r_alb / fu_p)
     fu_b_i   <- fu_p_i / bpr
     v_sys    <- exp(lvc) * (fu_p_i / fu_p)
-    cl_int_h <- exp(lcl_int_h) * f_ces1 * f_liver
-    cl_int_k <- exp(lcl_int_k) * r_gfr
+    clint_hepatic <- exp(lclint_hepatic) * f_ces1 * f_liver
+    clint_renal <- exp(lclint_renal) * r_gfr
 
     # Table 2 reports ka directly for this drug rather than Peff, so Eq S3 is
     # not used; the single ka applies to all three segments and carries the
@@ -250,7 +250,7 @@ Luo_2024_temocapril_pbpk <- function() {
     fu_p_i_temat  <- 1 / (1 + (1 - fu_p_temat) * r_alb / fu_p_temat)
     fu_b_i_temat  <- fu_p_i_temat / bpr_temat
     v_sys_temat   <- exp(lvc_temat) * (fu_p_i_temat / fu_p_temat)
-    cl_int_k_temat <- exp(lcl_int_k_temat) * r_gfr
+    clint_renal_temat <- exp(lclint_renal_temat) * r_gfr
     cl_int_bile_temat <- exp(lcl_int_bile_temat) * r_mrp2   # MRP2-mediated biliary route (Section 3.1.5)
     k12_temat <- exp(lk12_temat)
     k21_temat <- exp(lk21_temat)
@@ -287,7 +287,7 @@ Luo_2024_temocapril_pbpk <- function() {
 
     # Hepatic CES1 hydrolysis flux (mg/min): Eq S7 loss term for the parent
     # and Eq S13 formation term for the metabolite.
-    hydrolysis <- cl_int_h * fu_b_i * eff_liver
+    hydrolysis <- clint_hepatic * fu_b_i * eff_liver
 
     # ============================================================
     # 6. ODE system (Luo 2024 Supplementary Material).
@@ -309,7 +309,7 @@ Luo_2024_temocapril_pbpk <- function() {
 
     d/dt(liver) <- q_pv * c_pv + q_ha * c_sys - q_liver * eff_liver - hydrolysis
 
-    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_b_i * cl_int_k) * eff_kid
+    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_b_i * clint_renal) * eff_kid
 
     d/dt(central) <- q_liver * eff_liver + q_kid * eff_kid -
                      (q_ha + q_kid) * c_sys - q_gut * c_sys
@@ -327,7 +327,7 @@ Luo_2024_temocapril_pbpk <- function() {
                       cl_int_bile_temat * fu_b_i_temat * eff_liver_temat
 
     d/dt(kidney_temat) <- q_kid * c_sys_temat -
-                       (q_kid + fu_b_i_temat * cl_int_k_temat) * eff_kid_temat
+                       (q_kid + fu_b_i_temat * clint_renal_temat) * eff_kid_temat
 
     d/dt(central_temat) <- q_liver * eff_liver_temat + q_kid * eff_kid_temat -
                         (q_ha + q_kid) * c_sys_temat - q_gut * c_sys_temat +

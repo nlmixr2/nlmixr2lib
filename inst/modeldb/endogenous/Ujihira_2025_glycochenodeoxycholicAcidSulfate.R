@@ -100,7 +100,7 @@ Ujihira_2025_glycochenodeoxycholicAcidSulfate <- function() {
     label("GCDCA-S renal clearance CLR (L/h)")
     # Table 2, GCDCA-S row 'CL R,GCDCA-S (L/h)' = 0.31 (RSE 8%).
 
-    lcl_nonren <- log(15)
+    lcl_nonrenal <- log(15)
     label("GCDCA-S hepatobiliary clearance CLh (L/h)")
     # Table 2, GCDCA-S row 'CL h,GCDCA-S (L/h)' = 15 (RSE 13%). The
     # non-renal arm of the CL_total = CL_renal + CL_nonren
@@ -253,7 +253,7 @@ Ujihira_2025_glycochenodeoxycholicAcidSulfate <- function() {
     ksyn       <- exp(lksyn + etalksyn)
     vc         <- exp(lvc)
     cl_renal   <- exp(lcl_renal + etalcl_renal)
-    cl_nonren  <- exp(lcl_nonren)
+    cl_nonrenal  <- exp(lcl_nonrenal)
 
     tlag_rif   <- exp(ltlag_rif + etaltlag_rif)
     d1_rif     <- exp(ld1_rif + etald1_rif)
@@ -287,7 +287,7 @@ Ujihira_2025_glycochenodeoxycholicAcidSulfate <- function() {
     # reduction X; Eq. 4: CLR is divided by the competitive OAT3 term
     # driven by unbound probenecid. With no perpetrator on board both
     # effective clearances reduce to their Eq. 1 / Eq. 3 baselines.
-    cl_nonren_eff <- cl_nonren / (1 + cu_rif / kiu_oatp1b3) *
+    cl_nonren_eff <- cl_nonrenal / (1 + cu_rif / kiu_oatp1b3) *
       (1 + e_prob_clh * CONMED_PROBENECID)
     cl_renal_eff  <- cl_renal / (1 + cu_prob / kiu_oat3)
 
@@ -309,7 +309,7 @@ Ujihira_2025_glycochenodeoxycholicAcidSulfate <- function() {
     # 1.0 / (15 + 0.31) = 0.0653 umol/L = 65 nmol/L, which with the
     # 61% log-normal IIV on ksyn gives a population mean of about
     # 77 nmol/L against the roughly 80 nmol/L observed (Results).
-    central(0) <- ksyn / (cl_nonren + cl_renal) * vc
+    central(0) <- ksyn / (cl_nonrenal + cl_renal) * vc
     urine(0)   <- 0
 
     # --- Outputs ----------------------------------------------------

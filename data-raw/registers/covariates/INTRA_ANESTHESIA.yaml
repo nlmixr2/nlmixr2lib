@@ -1,0 +1,25 @@
+names:
+- INTRA_ANESTHESIA
+type: binary
+scope: general
+units: (binary)
+description: '1 = the record falls within the period of general anaesthesia (from
+  induction to the end of anaesthesia / emergence); 0 = after anaesthesia. Time-varying
+  within subject. The window is the anaesthesia, not the surgery: it opens at induction,
+  which can precede the incision by an hour, and it closes at emergence rather than
+  at skin closure. Document the per-model window boundaries in `covariateData[[INTRA_ANESTHESIA]]$notes`.'
+reference_category: 0 (after anaesthesia).
+source_aliases:
+- alias: ANAE
+  note: '`ANAE` -- Busse 2022 Figure 2 (''anesthesia-related factors'') and Table
+    2 row `ANAE_TF` (''Change of TF after anesthesia''); Supplementary Table S2 ''Presence
+    of anesthesia on tissue factor''.'
+  from: bullet
+example_models: Busse_2022_meropenem.R
+notes: 'Distinct from `INTRAOP`, whose window is the active surgery (incision to skin
+  closure) and whose reference category is "pre- or post-operative": a dose given
+  after induction but before incision is `INTRA_ANESTHESIA = 1` and `INTRAOP = 0`.
+  Distinct from `ANESTH_GA`, a time-fixed cohort indicator that stays 1 after extubation.
+  Distinct from `T_ANAESTHESIA`, a duration. The three can coexist in one dataset.'
+gloss: canonical for under-general-anaesthesia period indicator
+section: Surgical history / disease state

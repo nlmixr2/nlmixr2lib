@@ -1,0 +1,19 @@
+names:
+- ALBR
+type: continuous
+scope: specific
+units: (ratio)
+description: Serum albumin normalized to the laboratory's upper limit of normal (`albumin_observed
+  / ULN_albumin`).
+example_models:
+- Xu_2019_sarilumab.R
+- Cerou_2024_amcenestrant_ameera12.R
+notes: 'Reference: used as a power term `(ALBR / <ref>)^exponent`. Reference 0.78
+  used in Xu 2019 (corresponds to a median serum albumin of 38 g/L at a typical ULN
+  of ~48.7 g/L). Xu 2019 normalizes to each site''s ULN so that values across multiple
+  labs with different reference ranges can be pooled. Scoped specific because the
+  ULN-normalization convention is tied to the Xu 2019 analysis plan; future papers
+  using the same ratio should either add themselves to the example_models list or
+  promote this entry to general.'
+gloss: canonical for serum albumin normalized to the laboratory's upper limit of normal
+section: Laboratory / disease-activity

@@ -1,0 +1,74 @@
+names:
+- gamma_c_atezo
+- gamma_c_cibis
+- gamma_c_durv
+- gamma_c_ent
+- gamma_c_ipi
+- gamma_c_nivo
+- gamma_ln_actla4
+- gamma_ln_apd1
+- gamma_ln_apdl1
+- gamma_ln_atezo
+- gamma_ln_cibis
+- gamma_ln_durv
+- gamma_ln_ent
+- gamma_ln_ipi
+- gamma_ln_nivo
+- gamma_p_actla4
+- gamma_p_apd1
+- gamma_p_apdl1
+- gamma_p_atezo
+- gamma_p_cibis
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  gamma_c_atezo: interstitial volume fraction available to atezolizumab in central
+    compartment.
+  gamma_c_cibis: fraction of central compartment volume available to cibisatamab.
+  gamma_c_durv: available interstitial volume fraction in the central compartment
+    of the tumour-immunity model.
+  gamma_c_ent: available interstitial volume fraction in the central compartment of
+    the tumour-immunity model.
+  gamma_c_ipi: available interstitial volume fraction in the central compartment of
+    the tumour-immunity model.
+  gamma_c_nivo: available interstitial volume fraction in the central compartment
+    of the tumour-immunity model.
+  gamma_ln_actla4: tumour-draining lymph-node interstitial volume fraction available
+    to anti-CTLA-4.
+  gamma_ln_apd1: tumour-draining lymph-node interstitial volume fraction available
+    to anti-PD-1.
+  gamma_ln_apdl1: tumour-draining lymph-node interstitial volume fraction available
+    to anti-PD-L1.
+  gamma_ln_atezo: interstitial volume fraction available to atezolizumab in lymph
+    node compartment.
+  gamma_ln_cibis: fraction of lymph node compartment volume available to cibisatamab.
+  gamma_ln_durv: available interstitial volume fraction in the lymph-node compartment
+    of the tumour-immunity model.
+  gamma_ln_ent: available interstitial volume fraction in the lymph-node compartment
+    of the tumour-immunity model.
+  gamma_ln_ipi: available interstitial volume fraction in the lymph-node compartment
+    of the tumour-immunity model.
+  gamma_ln_nivo: available interstitial volume fraction in the lymph-node compartment
+    of the tumour-immunity model.
+  gamma_p_actla4: peripheral-compartment interstitial volume fraction available to
+    anti-CTLA-4.
+  gamma_p_apd1: peripheral-compartment interstitial volume fraction available to anti-PD-1.
+  gamma_p_apdl1: peripheral-compartment interstitial volume fraction available to
+    anti-PD-L1.
+  gamma_p_atezo: interstitial volume fraction available to atezolizumab in peripheral
+    compartment.
+  gamma_p_cibis: fraction of peripheral compartment volume available to cibisatamab.
+example_models:
+- Anbari_2023_atezolizumab_cibisatamab_qsp.R
+- Wang_2021_atezolizumab_nabpaclitaxel_qsp.R
+- Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R
+- Ma_2020_atezolizumab_cibisatamab_qsp.R
+- RuizMartinez_2022_nivolumab_qsp.R
+- Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R
+- Yamada_2025_oncolyticVirus_human_qsp.R
+- Arulraj_2023_pembrolizumab_qsp.R
+- Ippolito_2024_pacmilimab_qsp.R
+- Ippolito_2024b_pacmilimab_qsp.R
+gloss: canonical parameters shared by the tumour-immunity quantitative systems pharmacology
+  models, part 3 of 13
+section: Parameters shared within one model lineage

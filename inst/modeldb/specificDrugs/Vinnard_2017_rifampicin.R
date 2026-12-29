@@ -58,14 +58,14 @@ Vinnard_2017_rifampicin <- function() {
     lcl  <- log(16.36); label("Apparent oral clearance CL/F (L/h)")                                       # Vinnard 2017 Table 1: oral apparent clearance (CL/F) = 16.36 L/h (RSE 6.27%)
     lvc  <- log(52.90); label("Apparent oral central volume of distribution V/F (L)")                     # Vinnard 2017 Table 1: oral apparent volume of distribution (V/F) = 52.90 L (RSE 5.10%)
     lmtt <- log(0.97);  label("Mean absorption transit time MTT (h)")                                     # Vinnard 2017 Table 1: mean transit time within compartments = 0.97 h (RSE 6.80%)
-    lnn  <- log(4.36);  label("Number of absorption transit compartments NN, estimated on a continuous scale (unitless)") # Vinnard 2017 Table 1: number of absorption transit compartments = 4.36 (RSE 9.01%)
+    lntr  <- log(4.36);  label("Number of absorption transit compartments NN, estimated on a continuous scale (unitless)") # Vinnard 2017 Table 1: number of absorption transit compartments = 4.36 (RSE 9.01%)
     lfdepot <- fixed(log(1)); label("Oral bioavailability F (fraction)")                                # Vinnard 2017 Table 1: oral bioavailability (F) = 1 (fixed)
 
     # Inter-individual variability (between-subject). Source reports BSV as CV%
     # in Table 1; converted to log-normal variance via omega^2 = log(1 + CV^2).
     etalcl     ~ 0.0998  # Vinnard 2017 Table 1: BSV CL/F = 32.4% CV; omega^2 = log(1 + 0.324^2) = 0.0998
     etalfdepot ~ 0.0436  # Vinnard 2017 Table 1: BSV F = 21.1% CV; omega^2 = log(1 + 0.211^2) = 0.0436
-    etalnn     ~ 0.5517  # Vinnard 2017 Table 1: BSV NN = 85.8% CV; omega^2 = log(1 + 0.858^2) = 0.5517
+    etalntr     ~ 0.5517  # Vinnard 2017 Table 1: BSV NN = 85.8% CV; omega^2 = log(1 + 0.858^2) = 0.5517
     etalmtt    ~ 0.2702  # Vinnard 2017 Table 1: BSV MTT = 55.7% CV; omega^2 = log(1 + 0.557^2) = 0.2702
 
     # Inter-occasion variability on F across the two sampling visits
@@ -98,7 +98,7 @@ Vinnard_2017_rifampicin <- function() {
     cl     <- exp(lcl  + etalcl)
     vc     <- exp(lvc)                       # vc carries no IIV in the published model (Vinnard 2017 Table 1)
     mtt    <- exp(lmtt + etalmtt)
-    nn     <- exp(lnn  + etalnn)
+    ntr     <- exp(lntr  + etalntr)
     fdepot <- exp(lfdepot + etalfdepot + iov_fdepot)
 
     kel <- cl / vc
@@ -119,7 +119,7 @@ Vinnard_2017_rifampicin <- function() {
     #    argument of transit().
     ka <- 60
 
-    d/dt(depot)   <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central
 
     f(depot) <- 0

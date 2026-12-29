@@ -1,0 +1,27 @@
+names:
+- rosuvastatin
+role: Rosuvastatin drug-name suffix for the statin arm of lipid-lowering combination
+  models, covering its PK cascade (`depot_rosuvastatin`, `central_rosuvastatin`, `peripheral1_rosuvastatin`),
+  the associated PK parameters (`lka_rosuvastatin`, `lcl_rosuvastatin`, `lvc_rosuvastatin`,
+  `lq_rosuvastatin`, `lvp_rosuvastatin`), the PD potency parameter of the rosuvastatin-driven
+  effect (`lic50_rosuvastatin`), and the multi-output observation `Cc_rosuvastatin`
+  with its residual SDs (`addSd_rosuvastatin`, `propSd_rosuvastatin`).
+source_aliases:
+- alias: R
+  note: '`R` -- An 2025 subscript notation (`ka,R`, `Cl_R`, `IC50,R`, `C_t,R`).'
+  from: bullet
+- alias: RSV
+  note: '`RSV`, `ROS`, `Crestor` -- generic spellings.'
+  from: bullet
+example_models: An_2025_rosuvastatin_ezetimibe.R
+notes: 'Full INN name (lowercase), matching the `sunitinib` / `irinotecan` / `olaparib`
+  / `ethinylestradiol` precedent for whole co-administered agents. Registered as a
+  suffix only because An 2025 fits both drugs jointly against one shared PD compartment,
+  so neither can claim the bare canonical names: unlike the parent-plus-sibling models
+  above, the pairing here is symmetric and both arms are suffixed (the same choice
+  `Mody_2023_doxorubicin_dexrazoxane_*` makes with `dox` / `dexrazoxane`). The registry''s
+  several standalone rosuvastatin popPK models (`Barnett_2018_rosuvastatin.R`, `Kakara_2014_rosuvastatin.R`,
+  `Macpherson_2015_rosuvastatin.R`) correctly use bare canonical names because rosuvastatin
+  is their sole analyte; this suffix must not be retrofitted onto them.'
+gloss: canonical rosuvastatin sibling-drug suffix
+section: K-PD virtual drug compartments

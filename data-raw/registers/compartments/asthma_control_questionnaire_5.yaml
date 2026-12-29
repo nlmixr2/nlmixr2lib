@@ -1,0 +1,29 @@
+names:
+- asthma_control_questionnaire_5
+role: Absolute 5-item Asthma Control Questionnaire (ACQ-5) score, the mean of five
+  symptom items each scored 0-6, so 0-6 with higher scores indicating worse asthma
+  control. Holds the absolute score, initialised at the observed baseline (`asthma_control_questionnaire_5(0)
+  <- ACQ5_BL`).
+source_aliases:
+- alias: ACQ5
+  note: '`ACQ-5`, `ACQ5`, `acq5` -- Singh 2023 Table S3 Equations 1-2 and the `PACQ5`
+    prediction of its supplementary NONMEM control stream.'
+  from: header
+- alias: acq5
+  note: '`ACQ-5`, `ACQ5`, `acq5` -- Singh 2023 Table S3 Equations 1-2 and the `PACQ5`
+    prediction of its supplementary NONMEM control stream.'
+  from: header
+- alias: PACQ5
+  note: '`ACQ-5`, `ACQ5`, `acq5` -- Singh 2023 Table S3 Equations 1-2 and the `PACQ5`
+    prediction of its supplementary NONMEM control stream.'
+  from: header
+example_models: Singh_2023_asthma_acq5.R
+notes: Spelled out, following the standing preference for instrument outputs. The
+  Asthma Control Test (ACT) is a different instrument on a different scale (5-25,
+  HIGHER = BETTER) and needs its own entry, spelled out the same way. Other ACQ versions
+  (ACQ-6, ACQ-7) add items and need their own names (`asthma_control_questionnaire_6`,
+  ...). The score is an average of integer items but is modelled as continuous; a
+  model that fits the change from baseline should register a companion rather than
+  overload this name.
+gloss: canonical 5-item Asthma Control Questionnaire score output compartment
+section: IPSS urological symptom score

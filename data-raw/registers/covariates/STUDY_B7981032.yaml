@@ -1,0 +1,32 @@
+names:
+- STUDY_B7981032
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the record comes from study B7981032 (NCT04006457), the phase 3
+  long-term safety and efficacy study of ritlecitinib in adolescents and adults with
+  alopecia areata; 0 = the record comes from study B7931005 (phase 2a, NCT02974868)
+  or B7981015 (phase 2b/3, NCT03732807). Time-fixed per subject within the pooled
+  analysis. Captures the difference in baseline-severity inclusion criteria between
+  the studies: B7931005 and B7981015 required >= 50% scalp hair loss, whereas B7981032
+  required only >= 25%, so B7981032 participants enter with systematically less severe
+  disease.'
+reference_category: 0 (studies B7931005 and B7981015, baseline Severity of Alopecia
+  Tool score >= 50%).
+source_aliases:
+- alias: B7981032
+  note: '`B7981032` -- the protocol number used throughout Huh 2024 (Table 1 "Protocol"
+    rows; Section 3.2 "Study B7981032 effect on BASE").'
+  from: bullet
+example_models: Huh_2024_ritlecitinib.R
+notes: 'A study-design property rather than a subject physiology covariate: it stands
+  in for the entry-criterion difference, not for anything measured on the participant.
+  Named for the protocol number rather than by phase because the pooled analysis spans
+  three studies of which two share the reference stratum, so a `STUDY_<DRUG>_PHASE<N>`
+  name in the style of `STUDY_POSA_PHASE3` / `STUDY_SULDUR_PHASE3` would not identify
+  the contrast (both B7981015 and B7981032 carry a phase 3 component). Ritlecitinib
+  protocol numbers are globally unique identifiers, so no drug prefix is added. If
+  a future ritlecitinib analysis needs to separate B7931005 from B7981015, register
+  a sibling `STUDY_B7931005` rather than widening this entry.'
+gloss: canonical for the B7981032 phase 3 long-term ritlecitinib study cohort indicator
+section: Formulation / assay / study

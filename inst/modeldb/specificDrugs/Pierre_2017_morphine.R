@@ -39,6 +39,8 @@ Pierre_2017_morphine <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lktrans")
+
   compartmentData <- list(
     central = list(analyte = "morphine", units = "nmol", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "morphine", units = "nmol", specimen = "plasma", verified = FALSE),
@@ -153,7 +155,7 @@ Pierre_2017_morphine <- function() {
     # Morphine structural disposition -- paper Table 2 'Final model'.
     # Reference values are for a 70 kg subject.
     # ============================================================
-    lcl_nonren <- log(44.1)
+    lcl_nonrenal <- log(44.1)
     label("Morphine non-renal clearance at 70 kg (L/h)")
     # Table 2: CL_M,NR = 44.1 L/h (RSE 9%); leads exclusively to M3G
     # formation (paper Results: 'CL_M,NR was assumed to lead exclusively
@@ -217,7 +219,7 @@ Pierre_2017_morphine <- function() {
     # No IIV was retained for CL_M_R, V_P1, Q_P1, V_P2, Q_P2, or k_trans
     # (Table 2 shows '-' in those rows).
     # ============================================================
-    etalcl_nonren ~ log(1 + 0.316^2)
+    etalcl_nonrenal ~ log(1 + 0.316^2)
     # Table 2 IIV on CL_M_NR = 31.6% CV (RSE 80%); omega^2 = log(1 + 0.316^2).
 
     etalvc ~ log(1 + 0.423^2)
@@ -288,7 +290,7 @@ Pierre_2017_morphine <- function() {
     # Individual morphine PK parameters. CL_M_NR carries IIV; CL_M_R
     # does not (Table 2). All scale by weight via allometric factors.
     # ------------------------------------------------------------
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren) * allo_cl_factor
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * allo_cl_factor
     cl_renal  <- exp(lcl_renal)                  * allo_cl_factor
     vc  <- exp(lvc + etalvc) * allo_v_factor
     vp  <- exp(lvp)          * allo_v_factor
@@ -315,7 +317,7 @@ Pierre_2017_morphine <- function() {
     # morphine to M3G across the liver transit compartment is
     # mass-balanced without an explicit stoichiometric factor.
     # ------------------------------------------------------------
-    kel_m_nonren <- cl_nonren / vc   # rate from morphine central -> liver transit
+    kel_m_nonren <- cl_nonrenal / vc   # rate from morphine central -> liver transit
     kel_m_renal  <- cl_renal  / vc   # rate from morphine central -> urine_morphine
     k12          <- q  / vc          # rate from morphine central -> peripheral1
     k21          <- q  / vp          # rate from peripheral1 -> morphine central

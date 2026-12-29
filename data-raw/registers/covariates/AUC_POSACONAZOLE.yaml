@@ -1,0 +1,30 @@
+names:
+- AUC_POSACONAZOLE
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Posaconazole TOTAL plasma area under the concentration-time curve accumulated
+  over the 96 h treatment course in the neutropenic murine invasive-pulmonary-aspergillosis
+  model, used as the numerator of the free-drug 96 h fAUC/MIC PK/PD index after multiplication
+  by the murine unbound fraction. Lepak 2026 derived it per static-dose regimen from
+  mouse plasma PK and tabulates it in Table 2 (39.85-279.55 mg*h/L across the eight
+  *Aspergillus fumigatus* isolates); the PD model consumes it directly as a covariate
+  and divides `fu * AUC_POSACONAZOLE` by the isolate MIC. Units: equivalently `h*mg/L`.
+  Document per-model via `covariateData[[AUC_POSACONAZOLE]]$units` if a different
+  exposure window or matrix is reported.'
+example_models: Lepak_2026_posaconazole_mouse.R
+notes: 'Reference: set to 0 for drug-free growth controls so the sigmoid term vanishes
+  and the prediction reduces to `E0`. Specific scope -- posaconazole-specific and
+  tied to the 96 h treatment window. Split (absolute AUC plus a separate `MIC` column)
+  rather than the ratio form, matching the `AUC_NEMONOXACIN` / Li 2021 pattern: the
+  paper reports every isolate''s total AUC, MIC and total- and free-AUC/MIC (Table
+  2), so the split columns reconstruct the paper''s index axis exactly (`fu = 0.006`
+  times total AUC/MIC reproduces the printed free AUC/MIC to the tabulated precision).
+  Member of the `AUC_<DRUG>` family, spelled out per the maintainers'' preference.
+  Distinct from the human posaconazole exposure of the companion target-attainment
+  simulation, which uses the separate Iwasa et al. 2023 population PK model and a
+  human 98.7% binding estimate rather than this murine 99.4% one. Closest analogues:
+  `AUC_NEMONOXACIN`, `AUC_CEFQ`.'
+gloss: canonical for the 96 h total posaconazole plasma AUC as the numerator of a
+  96 h fAUC/MIC PK/PD index
+section: Drug exposure metrics

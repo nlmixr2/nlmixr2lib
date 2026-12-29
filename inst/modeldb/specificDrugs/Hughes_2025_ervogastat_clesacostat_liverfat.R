@@ -17,7 +17,6 @@ Hughes_2025_ervogastat_clesacostat_liverfat <- function() {
       description = "Individual average steady-state ervogastat plasma concentration",
       units = "ng/mL",
       type = "continuous",
-      reference_category = "0 (no ervogastat; placebo or clesacostat monotherapy)",
       notes = paste(
         "Source CAVSS1, the individual predicted average steady-state",
         "ervogastat concentration from the companion population PK model",
@@ -25,7 +24,8 @@ Hughes_2025_ervogastat_clesacostat_liverfat <- function() {
         "tau)). Enters only as an on/off switch, CAVSS1 > 0, because the",
         "ervogastat EC50 was not identifiable and the Emax model was reduced",
         "to a treatment effect (Results; Table S6 run 9). Constant within a",
-        "subject's treatment; 0 for placebo and clesacostat-alone arms."
+        "subject's treatment; 0 for placebo and clesacostat-alone arms.",
+        "Reference: 0 (no ervogastat; placebo or clesacostat monotherapy)."
       ),
       source_name = "CAVSS1"
     ),
@@ -33,7 +33,6 @@ Hughes_2025_ervogastat_clesacostat_liverfat <- function() {
       description = "Individual average steady-state clesacostat plasma concentration",
       units = "ng/mL",
       type = "continuous",
-      reference_category = "0 (no clesacostat; placebo or ervogastat monotherapy)",
       notes = paste(
         "Source CAVSS2, the individual predicted average steady-state",
         "clesacostat concentration from the companion population PK model",
@@ -41,7 +40,8 @@ Hughes_2025_ervogastat_clesacostat_liverfat <- function() {
         "term, Emax * CAV / (CAV + EC50) with EC50 = 389.306 ng/mL, and as an",
         "on/off switch (CAVSS2 > 0) the 73.5% inhibition of the ervogastat",
         "treatment effect (Code S3 DEFF2, DINT2). 0 for placebo and",
-        "ervogastat-alone arms."
+        "ervogastat-alone arms.",
+        "Reference: 0 (no clesacostat; placebo or ervogastat monotherapy)."
       ),
       source_name = "CAVSS2"
     ),
@@ -194,8 +194,8 @@ Hughes_2025_ervogastat_clesacostat_liverfat <- function() {
   ini({
     # Transformed-scale baselines and transform coefficients, fixed from the
     # unstructured longitudinal model (Methods; Table 2 'Fixed')
-    bsl_hpdff <- fixed(-1.16); label("Typical baseline MRI-PDFF on the transformed scale, h(z(BSL_MRI)) (unitless)") # Code S3 THETA(1) TVMRITBSLN = -1.16 FIX; Table 2
-    bsl_hcap <- fixed(5.05); label("Typical baseline CAP on the flipped transformed scale, h(z(BSL_CAP)) (unitless)") # Code S3 THETA(2) TVCAPTBSLN = 5.05 FIX; Table 2
+    rbase_hpdff <- fixed(-1.16); label("Typical baseline MRI-PDFF on the transformed scale, h(z(BSL_MRI)) (unitless)") # Code S3 THETA(1) TVMRITBSLN = -1.16 FIX; Table 2
+    rbase_hcap <- fixed(5.05); label("Typical baseline CAP on the flipped transformed scale, h(z(BSL_CAP)) (unitless)") # Code S3 THETA(2) TVCAPTBSLN = 5.05 FIX; Table 2
     alpha_pdff <- fixed(4.92); label("Aranda-Ordaz transform coefficient for MRI-PDFF (unitless)") # Code S3 THETA(10) TVMRIALPHA = 4.92 FIX; Table 2
     alpha_cap <- fixed(32.1); label("Aranda-Ordaz transform coefficient for CAP (unitless)") # Code S3 THETA(11) TVCAPALPHA = 32.1 FIX; Table 2
 
@@ -225,7 +225,7 @@ Hughes_2025_ervogastat_clesacostat_liverfat <- function() {
     # Random effects on the latent scale (Code S3 $OMEGA variances; Table 2
     # prints the SDs 1.00 FIX, 1.33, 0.959)
     etabsl ~ fixed(1) # Code S3 $OMEGA PPVBSLN = 1; Table 2 'Shared baseline liver fat' SD 1.00
-    etabsl_hcap ~ 1.7795 # Code S3 $OMEGA PPVCAPBSLN = 1.7795; Table 2 'Unique baseline CAP' SD 1.33
+    etarbase_hcap ~ 1.7795 # Code S3 $OMEGA PPVCAPBSLN = 1.7795; Table 2 'Unique baseline CAP' SD 1.33
     etapmax ~ 0.918996 # Code S3 $OMEGA PPVPMAX = 0.918996; Table 2 'Maximum placebo effect' SD 0.959
 
     # Residual SDs on the transformed scale (EPS variance 1 FIX)
@@ -259,8 +259,8 @@ Hughes_2025_ervogastat_clesacostat_liverfat <- function() {
       e_pnpla3cc_pmax * PNPLA3_CC + e_pnpla3cg_pmax * PNPLA3_CG + e_pnpla3gg_pmax * PNPLA3_GG
 
     # Individual baselines and placebo maxima on each transformed scale
-    tbsl_pdff <- bsl_hpdff + s_pdff * (etabsl + cov_alt + cov_age)
-    tbsl_cap <- bsl_hcap + s_cap * (etabsl + etabsl_hcap + cov_alt + cov_age + cov_wt)
+    tbsl_pdff <- rbase_hpdff + s_pdff * (etabsl + cov_alt + cov_age)
+    tbsl_cap <- rbase_hcap + s_cap * (etabsl + etarbase_hcap + cov_alt + cov_age + cov_wt)
     pmax_i <- pmax + etapmax + cov_pmax
 
     # Exponential onset of the placebo and drug effects (half-lives in days)

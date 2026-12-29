@@ -74,7 +74,7 @@ model structure.
 | `lq` | 0.0494 L/h | Table II Qp |
 | `lvp` | 0.244 L | Table II VPP |
 | `lf_vol_gluc`, `lf_vol_sulf`, `lf_vol_cysmer` | 0.6, 0.326, 0.807 | Table II fVG, fVS, fVO |
-| `lcle_gluc`, `lcle_sulf`, `lcle_cysmer` | 0.0425, 0.0256, 0.0498 L/h | Table II TVCLrG, TVCLrS, TVCLrO |
+| `lcl_renal_gluc`, `lcl_renal_sulf`, `lcl_renal_cysmer` | 0.0425, 0.0256, 0.0498 L/h | Table II TVCLrG, TVCLrS, TVCLrO |
 | `e_wt_birth_cle` | 1.62 | Table II renal-clearance theta_BWb |
 | `e_pna_cle` | 0.0854 /day | Table II renal-clearance theta_PNA |
 | `lclrat_gluc` | 1.16 | Table II TVR_FG |

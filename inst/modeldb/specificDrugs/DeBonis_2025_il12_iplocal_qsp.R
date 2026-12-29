@@ -81,7 +81,7 @@ DeBonis_2025_il12_iplocal_qsp <- function() {
     label("Complexes per T cell for half-maximal STAT4 activation ICpSTAT (complexes/cell)") # Table S11 'IC_pstat' (from Table S7, Motzer)
     lfdepot <- fixed(log(1))
     label("Absolute bioavailability F from the peritoneal cavity (fraction)") # Table S3 'F': 1 for the RB model; Eq. S39
-    lv_ip <- fixed(log(1020))
+    lv_peritoneal_cavity <- fixed(log(1020))
     label("Peritoneal cavity volume VP (mL)") # Not printed in the paper; carried from the i.p.-injection model, authors' deposited code build_RB_Lenzi_model.m ('parameters.Vs = 1020')
     lv_lnode <- fixed(log(33))
     label("Volume of the lymphatic system IL-12 transits VL (mL)") # Table S3 'V_L' = 33 (Varkhede 2018)
@@ -101,7 +101,7 @@ DeBonis_2025_il12_iplocal_qsp <- function() {
     kupreg <- exp(lkupreg)
     ic_pstat <- exp(lic_pstat)
     fdepot <- exp(lfdepot)
-    v_ip <- exp(lv_ip)
+    v_peritoneal_cavity <- exp(lv_peritoneal_cavity)
     v_lnode <- exp(lv_lnode)
     vc <- exp(lvc)
 
@@ -131,6 +131,6 @@ DeBonis_2025_il12_iplocal_qsp <- function() {
 
     # Serum and peritoneal (local) IL-12 in pg/mL (70000 pg/pmol).
     Cc <- central / vc * 70000
-    Cip <- depot_ip / v_ip * 70000
+    Cip <- depot_ip / v_peritoneal_cavity * 70000
   })
 }

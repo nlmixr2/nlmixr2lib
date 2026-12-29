@@ -1,0 +1,26 @@
+names:
+- FMEM
+type: continuous
+scope: specific
+units: (fraction)
+description: 'Per-subject fraction of effector therapeutic cells that convert to the
+  long-lived memory phenotype at the point of effector-cell loss; the remaining `1
+  - FMEM` truly die. Governs the long-term persistence phase of cellular kinetics.
+  Units: 0 to 1.'
+source_aliases:
+- alias: fmem
+  note: '`fmem` -- column in the Minucci 2024 Supplementary Material `Table 1 (1).XLSX`,
+    sheet `params-case-study-final`; used in `Minucci_2024_CART_qsp.R`.'
+  from: bullet
+example_models: Minucci_2024_CART_qsp.R
+notes: 'Reference: multiplicative branching fraction on the effector-loss flux. Scope:
+  specific because the value is a per-subject fit output rather than a measured characteristic.
+  Three of the 13 Minucci 2024 patients (F0110, F0111, F0123) sit exactly on the 0.1
+  upper optimisation bound and three more (F0119, F0125, F0126) are numerically indistinguishable
+  from zero, so the column is identifiability-limited at both ends; the paper interprets
+  the high-`FMEM` patients as those with no clear contraction phase in their cellular
+  kinetics. Distinct from a residual-error or variance term: this is a structural
+  branching fraction supplied per subject as data.'
+gloss: canonical for the fitted effector-to-memory conversion fraction in a cell-therapy
+  model
+section: Oncology

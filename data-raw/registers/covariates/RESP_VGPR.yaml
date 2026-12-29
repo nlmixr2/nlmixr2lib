@@ -1,0 +1,20 @@
+names:
+- RESP_VGPR
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator, 1 = the patient's International Myeloma Working Group
+  (IMWG) response at the landmark assessment (e.g. first response after two treatment
+  cycles) is very good partial response (VGPR); 0 = any other response category (CR,
+  PR, SD, or PD). Time-fixed at the landmark assessment. Used alongside `RESP_PR`
+  and `RESP_SD` as mutually exclusive level indicators decomposing the IMWG categorical
+  response (reference = complete response [CR] when all three = 0).
+reference_category: 0 (response is not VGPR; reference level is CR when `RESP_VGPR`
+  = 0, `RESP_PR` = 0, and `RESP_SD` = 0).
+example_models: Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R
+notes: Mutually exclusive with `RESP_PR` and `RESP_SD`. Distinct from `RESP_VGPR_PCT`
+  (arm-level percentage of patients achieving VGPR or better in a trial-level MBMA).
+  Specific scope because VGPR is an IMWG haematologic-malignancy response category
+  (multiple myeloma / Waldenstrom macroglobulinaemia).
+gloss: canonical for IMWG response = very good partial response indicator
+section: Oncology

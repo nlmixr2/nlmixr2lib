@@ -98,7 +98,7 @@ str(rxode2::rxode(readModelDb("Du_2026_cendakimab"))$population)
 | Half-life to rate constant | `k = log(2) / (168 * t_half[weeks])` per hour | Data S1 `POPPBOKON`, `POPDEKON` |
 | PK structure | depot (lag, F1) -> central <-> peripheral, linear elimination | Data S1 `$MODEL`, `$PK`, `$DES` |
 | `logitrbase` (BASE) | 4.521 | Table 2 |
-| `lkpbo` | log(log(2) / (168 * 27.66)) | Table 2: half-life of PBO onset 27.66 weeks |
+| `lkplacebo` | log(log(2) / (168 * 27.66)) | Table 2: half-life of PBO onset 27.66 weeks |
 | `lpmax` | log(8.092) | Table 2 |
 | `lkout` | log(log(2) / (168 * 1.408)) | Table 2: half-life of drug onset 1.408 weeks |
 | `lemax` | log(1.865) | Table 2 |
@@ -108,7 +108,7 @@ str(rxode2::rxode(readModelDb("Du_2026_cendakimab"))$population)
 | `logitpinform` (pi, logit scale) | 2.568 | Table 2; Data S1 `PIP = EXP(PIPT)/(1+EXP(PIPT))` |
 | `e_logitrbase_pmax` (BASEPmax) | 0.9115 | Table 2 |
 | `e_steroid_ir_emax` (SIRINEmax) | 0.2377 | Table 2 |
-| `etalogitrbase`, `etalkpbo` | variances 4.309 and 4.041, covariance 1.178 | Table 2 |
+| `etalogitrbase`, `etalkplacebo` | variances 4.309 and 4.041, covariance 1.178 | Table 2 |
 
 # Illustrative PK
 

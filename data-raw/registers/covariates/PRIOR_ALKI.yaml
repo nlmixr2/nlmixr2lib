@@ -1,0 +1,30 @@
+names:
+- PRIOR_ALKI
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject received an anaplastic lymphoma kinase (ALK) tyrosine-kinase-inhibitor
+  therapy (crizotinib, ceritinib, alectinib, brigatinib, lorlatinib, ensartinib, or
+  an equivalent) before enrolment in the current study; 0 = ALK-inhibitor-naive. Time-fixed
+  per subject. Distinguishes previously-treated from treatment-naive ALK-positive
+  non-small-cell-lung-cancer patients, a split that drives both response rate and,
+  in some analyses, apparent disposition.
+reference_category: 0 (ALK-inhibitor-naive). Set to 0 for subjects who are not ALK-positive
+  at all (ROS1-positive, unknown status, or healthy participants); those groups carry
+  their own indicators, so the ALK-pretreatment contrast stays within the ALK-positive
+  stratum.
+example_models:
+- Liu_2024_saf189s.R
+- Lin_2024_alectinib.R
+notes: Member of the `PRIOR_<class>` prior-therapy family (`PRIOR_TNF`, `PRIOR_IPI`,
+  `PRIOR_VINCA`, `PRIOR_PLATIN`, `PRIOR_TAXANE`, `PRIOR_STATIN`, `PRIOR_BIO`, `PRIOR_OCTREOTIDE`).
+  Narrower than `PRIOR_ANTICANCER`, which is prior anti-cancer therapy of ANY modality
+  including chemotherapy and radiation; a patient may be `PRIOR_ANTICANCER = 1` and
+  `PRIOR_ALKI = 0`. Where a source paper resolves the pretreatment history further
+  (one prior ALK inhibitor vs two or more, or which generation), record the finer
+  levels in `covariateData[[PRIOR_ALKI]]$notes` rather than inventing sub-columns,
+  unless the paper estimates a separate coefficient per level -- in which case register
+  the levels as their own indicators. The ROS1-inhibitor counterpart is a distinct
+  concept and should be registered separately if a source paper estimates it.
+gloss: canonical for prior ALK-inhibitor therapy indicator
+section: Concomitant / prior medication

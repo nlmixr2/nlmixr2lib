@@ -1,0 +1,36 @@
+names:
+- IMMUNOASSAY
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator selecting between a non-radioactive immunoassay bioanalytical
+  method (microparticle enzyme immunoassay MEIA, chemiluminescence microparticle immunoassay
+  CMIA, EMIT, ELISA-based, or generic "immunoassay") and an LC-MS/MS reference method.
+  1 = immunoassay; 0 = LC-MS/MS. Time-varying per sample (per-row) in pooled datasets
+  that span the historical introduction of LC-MS/MS at the analytical lab. Used to
+  switch the additive and/or proportional residual-error magnitudes between the two
+  analytical methods, which typically have different precision, accuracy, and cross-reactivity
+  profiles.
+reference_category: 0 (LC-MS/MS -- the modern reference bioanalytical method with
+  lower LLOQ, higher specificity, and less cross-reactivity with parent drug metabolites;
+  selected as the reference because most current popPK datasets are LC-MS/MS based
+  and the indicator captures the residual-error shift for the legacy-immunoassay subset).
+source_aliases:
+- alias: IMMUNOASSAY
+  note: '`IMMUNOASSAY` / `IA` / `ASSAY` -- common NONMEM `$INPUT` forms.'
+  from: bullet
+example_models: Andrews_2017_tacrolimus.R
+notes: Distinct from the radioimmunoassay-specific `RIA_ASSAY` canonical (use that
+  one when the paper identifies the immunoassay as radioimmunoassay; use this `IMMUNOASSAY`
+  for MEIA / CMIA / EMIT / ELISA / generic immunoassay). The two siblings could in
+  principle be unified into a single `IMMUNOASSAY` canonical with per-model notes
+  documenting the immunoassay subtype, but the existing `RIA_ASSAY` registration is
+  preserved for backwards compatibility with `Kyhl_2016_nalmefene.R`. Per-row time-varying
+  when the dataset spans the historical introduction of LC-MS/MS at the analytical
+  lab (e.g., Andrews 2017's 2009-2016 sampling window crosses the lab's switch from
+  immunoassay to LC-MS/MS; the per-sample assay method is recorded). When the dataset
+  is fully LC-MS/MS, set `IMMUNOASSAY = 0` for every row and the immunoassay residual-error
+  parameters become non-identifiable -- consider dropping them from the model.
+gloss: canonical for non-radioactive immunoassay vs LC-MS/MS bioanalytical method
+  indicator
+section: Formulation / assay / study

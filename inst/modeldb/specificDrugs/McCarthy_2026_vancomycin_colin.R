@@ -25,6 +25,8 @@ McCarthy_2026_vancomycin_colin <- function() {
   vignette <- "McCarthy_2026_vancomycin"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
+  paper_specific_parameters <- c("ltdec50")
+
   compartmentData <- list(
     central = list(analyte = "vancomycin", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "vancomycin", units = "mg", specimen = "serum", verified = TRUE)

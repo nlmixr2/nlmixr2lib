@@ -1,0 +1,45 @@
+names:
+- IL8
+type: continuous
+scope: general
+units: pg/mL
+description: 'Serum (or plasma) interleukin-8 (IL-8, systematic name CXCL8) concentration.
+  Prototypical neutrophil-recruiting chemokine produced by macrophages, endothelium
+  and epithelium; rises within hours of tissue injury and is one of the earliest and
+  largest cytokine responses in severe traumatic injury, sepsis, ARDS and burn. Both
+  baseline and time-varying usages are covered; document per-model in `covariateData[[IL8]]$notes`
+  whether the column is baseline-only or time-varying. Units: equivalent to ng/L;
+  the two labels are numerically equivalent.'
+source_aliases:
+- alias: CXCL8
+  note: '`CXCL8` -- the systematic chemokine nomenclature; the same analyte, no value
+    transformation.'
+  from: bullet
+- alias: BLIL8
+  note: '`BLIL8`, `BIL8`, `IL8_BASE` -- baseline IL-8 in NONMEM `$INPUT` columns (the
+    canonical drops the `B` / `BL` prefix per the `IL6` / `IL22` / `CRP` convention,
+    with baseline-vs-time-varying status documented in per-model notes).'
+  from: bullet
+example_models: Stitt_2026_tranexamicAcid.R
+notes: 'Reference: used with power scaling. Stitt 2026 uses the **un-normalized**
+  form `IL8^exponent` (i.e. an implicit reference of 1 pg/mL) rather than the usual
+  `(IL8 / ref)^exponent`; the cohort median admission value in that paper is 20.3
+  pg/mL but does NOT appear as a divisor in the published equation. A future model
+  using a normalized form should record its own reference in `covariateData[[IL8]]$notes`.
+  Direct sibling of the registered `IL6` and `IL22` serum-cytokine canonicals and
+  registered on the same terms, but a biologically distinct mediator and NOT an alias
+  of either: IL-8 is a CXC chemokine whose primary action is neutrophil chemotaxis
+  and activation, whereas IL-6 is a pleiotropic pro-inflammatory / acute-phase inducer
+  and IL-22 an epithelial-effector cytokine downstream of IL-23; all three are measured
+  on separate assays and can move independently. **The un-normalized encoding in the
+  founding example makes the column units load-bearing in an unusually strict way:**
+  because `IL8^exponent` has no divisor to cancel a scale change, recording values
+  in ng/L-labelled-as-something-else, or in ng/mL, silently rescales every prediction
+  by `1000^exponent`. Values against this column must be pg/mL. Any model reusing
+  `IL8` should state explicitly in its notes whether the paper''s form is normalized
+  or un-normalized. Distinct from `NLR` (neutrophil-to-lymphocyte ratio) and `NEUT`
+  (absolute neutrophil count), which measure the downstream cell population that IL-8
+  recruits rather than the chemokine itself; the three frequently co-vary in trauma
+  and critical-illness cohorts but are separate measurements.'
+gloss: canonical for serum interleukin-8 concentration
+section: Inflammation markers
