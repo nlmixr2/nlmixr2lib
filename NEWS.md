@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chen 2017 S-atenolol rat brain microdialysis model ([doi:10.1186/s12987-017-0078-x](https://doi.org/10.1186/s12987-017-0078-x)) -- integrated arterial-venous-brain microdialysis popPK in male Sprague-Dawley rats, estimating blood-brain barrier influx/efflux clearances (Kp,uu,brain = 0.040).
+- Add Lammers 2018 midazolam, 1-OH-midazolam and 1-OH-midazolam-O-glucuronide ([doi:10.1007/s13318-018-0487-5](https://doi.org/10.1007/s13318-018-0487-5)) -- healthy adult male volunteers undergoing overnight fasting, 36-h fasting and a 3-day hypercaloric high-fat diet (registers `FASTED_36H` and `FED_HIGHFAT_3D`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
