@@ -1,0 +1,31 @@
+names:
+- SNP_OPRD1_RS678849_HET
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the heterozygous (TC) stratum of the *OPRD1*
+  rs678849 single-nucleotide polymorphism (the gene encoding the delta-opioid receptor).
+  1 = subject carries the TC genotype (one T and one C allele); 0 = otherwise (the
+  union of CC wild-type homozygotes and TT homozygous-variant carriers; the paired
+  indicator `SNP_OPRD1_RS678849_HOM` flags the TT group). Time-fixed per subject (germline
+  genotype).
+reference_category: 0 (CC wild-type homozygote, when paired with `SNP_OPRD1_RS678849_HOM`
+  = 0). The reference group is the CC homozygote stratum; `SNP_OPRD1_RS678849_HOM`
+  flags the TT homozygous-variant stratum.
+source_aliases:
+- alias: TC
+  note: '`TC` -- Laffont 2022 Table 2 rows `beta_alpha OPRD1 TC` and `beta_EC50 OPRD1
+    TC`, exposure-response of opioid abstinence to BUP-XR.'
+  from: bullet
+example_models:
+- Laffont_2022_buprenorphine_opioidUse.R
+notes: 'Two binary indicators encode the three-level germline genotype with the CC
+  wild-type homozygote as the implicit reference (both indicators = 0), following the
+  `SNP_ABCG2_RS2231142_HET` / `_HOM` and similar paired-indicator precedents. rs678849
+  on *OPRD1* was identified by Laffont 2022 as a significant covariate on both the
+  intercept and the EC50 of the buprenorphine opioid-abstinence model, with a 71%
+  lower EC50 in TC and 94% lower in TT compared with CC. Distinct from the mu-opioid
+  receptor *OPRM1* rs1799971 and the other opioid-receptor variants screened in the
+  same study.'
+gloss: canonical for OPRD1 rs678849 (delta-opioid receptor) heterozygote indicator
+section: Pharmacogenomic SNPs
