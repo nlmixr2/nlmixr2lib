@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Lorenzutti 2021 marbofloxacin ([doi:10.3390/ani11113098](https://doi.org/10.3390/ani11113098)) -- lactating Anglo-Nubian goats with unilateral subclinical CNS mastitis.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
