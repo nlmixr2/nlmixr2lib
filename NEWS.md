@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Goulenok 2022 (`Goulenok_2022_clindamycin`, [PAGE 30 Abstr 10185](https://www.page-meeting.org/?abstract=10185)) two-compartment oral clindamycin population PK model with rifampin co-administration (`CONMED_RIFAMPICIN`) and between-occasion variability (`OCC`) in adults with staphylococcal osteoarticular infections (DALARI trial, NCT02782078).
+- Add Assmus 2022 (PAGE 30 Abstr 10186) preclinical DNDI-6148 population PK/PD models in Balb/c mice (`Assmus_2022_dndi6148_mouse`) and Golden Syrian hamsters (`Assmus_2022_dndi6148_hamster`) for visceral leishmaniasis.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

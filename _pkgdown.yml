@@ -4562,8 +4562,12 @@ navbar:
         href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Dndi6148 (Assmus 2026)"
         href: articles/Assmus_2026_dndi6148.html
+      - text: "Dndi6148 hamster (Assmus 2022)"
+        href: articles/Assmus_2022_dndi6148.html
       - text: "Dndi6148 human (Henninger 2026)"
         href: articles/Henninger_2026_dndi6148.html
+      - text: "Dndi6148 mouse (Assmus 2022)"
+        href: articles/Assmus_2022_dndi6148.html
       - text: "Dndi6148 mouse (Henninger 2026)"
         href: articles/Henninger_2026_dndi6148.html
       - text: "Dobutamine (Hallik 2020)"
@@ -17407,6 +17411,7 @@ articles:
   - articles/Asimus_2007_artemisinin
   - articles/AsinPrieto_2021_hepatitisB_qsp
   - articles/Assefa_2026_tazobactam
+  - articles/Assmus_2022_dndi6148
   - articles/Assmus_2022_emodepside
   - articles/Assmus_2025_benznidazole
   - articles/Assmus_2025_benznidazole_mouse

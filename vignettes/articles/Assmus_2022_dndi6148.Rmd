@@ -1,0 +1,830 @@
+---
+title: "DNDI-6148 preclinical visceral leishmaniasis PK/PD (Assmus 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{DNDI-6148 preclinical visceral leishmaniasis PK/PD (Assmus 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This PAGE 30 (2022) conference abstract and poster report two species-specific
+preclinical population PK models for the benzoxaborole antileishmanial
+DNDI-6148 -- one in Balb/c mice and one in Golden Syrian hamsters -- each
+coupled sequentially to cumulative plasma `AUCinf`-driven Emax / sigmoidal Emax
+models for tissue amastigote reduction in visceral leishmaniasis.
+
+* **Mouse model (`Assmus_2022_dndi6148_mouse`)**
+  * Citation: `r rxode2::rxode(readModelDb("Assmus_2022_dndi6148_mouse"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Assmus_2022_dndi6148_mouse"))$description`
+* **Hamster model (`Assmus_2022_dndi6148_hamster`)**
+  * Citation: `r rxode2::rxode(readModelDb("Assmus_2022_dndi6148_hamster"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Assmus_2022_dndi6148_hamster"))$description`
+* Abstract page: <https://www.page-meeting.org/?abstract=10186>
+* Conference poster PDF: <https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/1872-PAGE2022_poster_Assmus_et_al.pdf>
+
+These preclinical visceral leishmaniasis models are separate analyses from the
+subsequent first-in-human single-ascending-dose model
+(`modellib("Assmus_2026_dndi6148")`) and the independent murine cutaneous
+leishmaniasis target-site PK/PD models
+(`modellib("Henninger_2026_dndi6148_mouse")`,
+`modellib("Henninger_2026_dndi6148_human")`).
+
+# Population
+
+Satellite plasma concentration-time PK data were collected in non-infected
+Balb/c mice (n = 38) and Golden Syrian hamsters (n = 33). Mice received single
+oral gavage doses of 6.25, 12.5, 25, or 50 mg/kg DNDI-6148. Hamsters received
+single oral gavage doses of 6.25, 12.5, or 25 mg/kg as the DNDI-6148 arginine
+salt, plus multiple oral doses of 25 or 50 mg/kg twice daily (BID) for 1 or 5
+days. Neither the abstract nor the poster tabulates animal age, sex, or
+body-weight distributions; Poster Figure 3 uses reference body weights of 20 g
+(0.020 kg) for mice and 100 g (0.100 kg) for hamsters, together with plasma
+unbound fractions of `f_unbound = 6.6%` (mice) and `12.37%` (hamsters) for
+scaling *in vitro* IC50 and IC90 values.
+
+Anti-leishmanial pharmacodynamics were evaluated in curative visceral
+leishmaniasis animal models artificially infected with *Leishmania donovani* or
+*Leishmania infantum* amastigotes. Oral gavage treatment (or vehicle) started
+7 days post-infection in mice and 10 or 21 days post-infection in hamsters,
+followed by tissue collection and Giemsa staining. The PD endpoint was the
+percentage reduction of tissue amastigotes (liver in mice; liver, spleen, and
+bone marrow in hamsters) relative to vehicle-treated infected animals.
+
+The same population metadata are available programmatically from each model
+object:
+
+```{r population}
+pop_mouse   <- rxode2::rxode(readModelDb("Assmus_2022_dndi6148_mouse"))$population
+pop_hamster <- rxode2::rxode(readModelDb("Assmus_2022_dndi6148_hamster"))$population
+str(list(mouse = pop_mouse, hamster = pop_hamster))
+```
+
+# Source trace
+
+Every `ini()` entry carries an in-file provenance comment in
+`inst/modeldb/specificDrugs/Assmus_2022_dndi6148_mouse.R` and
+`inst/modeldb/specificDrugs/Assmus_2022_dndi6148_hamster.R`. The table below
+collects all parameter values and model equations in one place for audit.
+Because the PAGE abstract text reports no numeric parameter values, all numbers
+come from the conference poster PDF (Tables 1 and 2, Figures 2-5).
+
+| Model | Equation / parameter | Value | Source location |
+|-------|----------------------|-------|-----------------|
+| Mouse | `lfdepot` | `fixed(log(1))` | Poster Table 1, Balb/c mice: `Relative bioavailability, F` = `1 (fixed)` |
+| Mouse | `lka` | `log(8.2)` | Poster Table 1, Balb/c mice: `KA (h-1)` = `8.2` (17.2% RSE) |
+| Mouse | `lcl` | `log(6.99)` | Poster Table 1, Balb/c mice: `CL/F (mL/h)` = `6.99` (4.68% RSE) |
+| Mouse | `lvc` | `log(16.8)` | Poster Table 1, Balb/c mice: `VC/F (mL)` = `16.8` (4.97% RSE) |
+| Mouse | `lq` | `log(0.0359)` | Poster Table 1, Balb/c mice: `Q/F (mL/h)` = `0.0359` (19.5% RSE) |
+| Mouse | `lvp` | `log(0.389)` | Poster Table 1, Balb/c mice: `VP/F (mL)` = `0.389` (11.8% RSE) |
+| Mouse | `e_wt_cl`, `e_wt_vc` | `fixed(0.75)`, `fixed(1)` | Poster Table 1 footnote c (`allometric scaling on clearance & volume parameters`; exponents not printed, theory-based 0.75/1 assumed; reference 20 g from Fig 3) |
+| Mouse | `e_dose_cl` | `-0.0184` | Poster Table 1, Balb/c mice: `Dose effect on CL/F` = `-0.0184` (11.0% RSE), footnote d (`exponential function`) |
+| Mouse | `e_dose_fdepot` | `-0.0108` | Poster Table 1, Balb/c mice: `Dose effect on F` = `-0.0108` (19.4% RSE), footnote d (`exponential function`) |
+| Mouse | `etalcl` | `log(1 + 0.162^2)` | Poster Table 1, Balb/c mice IIV on `CL/F` = `16.2 %CV` (9.64% RSE); all other PK IIVs reported as `-` and omitted |
+| Mouse | `expSd` | `sqrt(0.16)` (= `0.40`) | Poster Table 1, Balb/c mice: `Residual unexplained variabiliy, sigma` = `0.16` (5.89% RSE); NONMEM `$SIGMA` log-scale variance verified against Fig 2 VPC |
+| Mouse | `emax`, `hill`, `lauc50` | `fixed(100)`, `fixed(1)`, `log(66.0)` | Poster Fig 4 caption (`E0=0%, EMAX=100%`) and Table 2, Balb/c mice Liver: `Hill slope = 1 (fixed)`, `AUC50 = 66.0 ug*h/mL` (footnote c: no strain difference) |
+| Hamster | `lfdepot` | `fixed(log(1))` | Poster Table 1, Syrian hamster: `Relative bioavailability, F` = `1 (fixed)` |
+| Hamster | `lka` | `log(0.975)` | Poster Table 1, Syrian hamster: `KA (h-1)` = `0.975` (17.2% RSE) |
+| Hamster | `lcl` | `log(147)` | Poster Table 1, Syrian hamster: `CL/F (mL/h)` = `147` (4.37% RSE) |
+| Hamster | `lvc` | `log(345)` | Poster Table 1, Syrian hamster: `VC/F (mL)` = `345` (10.9% RSE) |
+| Hamster | `lq` | `log(7.45)` | Poster Table 1, Syrian hamster: `Q/F (mL/h)` = `7.45` (12.2% RSE) |
+| Hamster | `lvp` | `log(411)` | Poster Table 1, Syrian hamster: `VP/F (mL)` = `411` (31.2% RSE) |
+| Hamster | `e_wt_cl`, `e_wt_vc` | `fixed(0.75)`, `fixed(1)` | Poster Table 1 footnote c (theory-based 0.75/1 assumed; reference 100 g from Fig 3) |
+| Hamster | `e_dose_cl` | `-0.0082` | Poster Table 1, Syrian hamster: `Dose effect on CL/F` = `-0.0082` (24.9% RSE), footnote d; no dose effect on F (`-`) |
+| Hamster | `etalfdepot`, `etalka` | `log(1 + 0.164^2)`, `log(1 + 0.444^2)` | Poster Table 1, Syrian hamster IIV: `F` = `16.4 %CV` (17.8% RSE), `KA` = `44.4 %CV` (25.6% RSE); CL/Vc/Q/Vp IIVs `-` and omitted |
+| Hamster | `expSd` | `sqrt(0.16)` (= `0.40`) | Poster Table 1, Syrian hamster: `Residual unexplained variabiliy, sigma` = `0.16` (6.51% RSE); NONMEM `$SIGMA` log-scale variance verified against Fig 2 VPC |
+| Hamster | `emax` | `fixed(100)` | Poster Fig 4 caption (`E0=0%, EMAX=100%`) |
+| Hamster | `hill_liver_spleen`, `lauc50_liver_spleen_donovani`, `lauc50_liver_spleen_infantum` | `3.81`, `log(106)`, `log(55.4)` | Poster Table 2, Syrian hamster `Liver & spleen` |
+| Hamster | `hill_bone_marrow`, `lauc50_bone_marrow_donovani`, `lauc50_bone_marrow_infantum` | `1.49`, `log(62.7)`, `log(32.8)` | Poster Table 2, Syrian hamster `Bone marrow` |
+| Both | 2-cmt oral PK ODEs (`depot`, `central`, `peripheral1`) + `f(depot)` | n/a | Poster Fig 2 schematic (`Gut (F x Dose) -> Central (Vc) <-> Peripheral (Vp)`, `KA`, `Q/Vc`, `Q/Vp`, `CL/Vc`) |
+| Both | `d/dt(auc_total) <- Cc`; `E = Emax * AUC^h / (AUC50^h + AUC^h)` | n/a | Poster Methods & Results (PK/PD models), Fig 4 caption, Table 2 |
+
+## IIV scale verification
+
+Table 1 reports inter-individual variability as `%CV`, converted to log-normal
+variances via `omega^2 = log(1 + CV^2)`. Confirming the round-trip transformation
+verifies that no `%CV` was entered directly as a variance:
+
+```{r iiv-check}
+ui_m <- rxode2::rxode(readModelDb("Assmus_2022_dndi6148_mouse"))
+ui_h <- rxode2::rxode(readModelDb("Assmus_2022_dndi6148_hamster"))
+
+iiv_tbl <- tibble::tibble(
+  Species   = c("Balb/c mouse", "Syrian hamster", "Syrian hamster"),
+  Parameter = c("CL/F", "F", "KA"),
+  Omega     = c(
+    ui_m$iniDf$est[ui_m$iniDf$name == "etalcl"],
+    ui_h$iniDf$est[ui_h$iniDf$name == "etalfdepot"],
+    ui_h$iniDf$est[ui_h$iniDf$name == "etalka"]
+  ),
+  `Table 1 (%CV)` = c(16.2, 16.4, 44.4)
+) |>
+  dplyr::mutate(`Model (%CV)` = 100 * sqrt(exp(Omega) - 1))
+
+knitr::kable(iiv_tbl, digits = 4,
+             caption = "Stored OMEGA variances vs Poster Table 1 %CV values.")
+
+stopifnot(max(abs(iiv_tbl$`Model (%CV)` - iiv_tbl$`Table 1 (%CV)`)) < 1e-6)
+```
+
+# Virtual cohort
+
+Original animal-level data are not publicly available. The single-dose PK
+cohorts below mirror the four satellite PK dose levels (`6.25, 12.5, 25, 50`
+mg/kg) at the typical simulation body weights reported in Poster Figure 3
+(`20 g = 0.020 kg` for Balb/c mice and `100 g = 0.100 kg` for Golden Syrian
+hamsters), with `n = 50` virtual animals per arm.
+
+```{r cohort}
+set.seed(202210186)
+
+n_per_arm  <- 50L
+dose_grid  <- c(6.25, 12.5, 25, 50)
+dose_labs  <- paste0(dose_grid, " mg/kg")
+
+# Dense sampling through absorption and distribution plus full washout out to
+# 120 h (mouse, terminal t1/2 ~7.5 h) and 360 h (hamster, terminal t1/2 ~38 h)
+# so trapezoidal AUC and auc_total both capture >99.9% of AUCinf.
+obs_mouse <- sort(unique(c(
+  seq(0, 2, by = 0.05),
+  seq(2.25, 12, by = 0.25),
+  seq(13, 36, by = 1),
+  seq(38, 120, by = 4)
+)))
+
+obs_hamster <- sort(unique(c(
+  seq(0, 4, by = 0.1),
+  seq(4.5, 16, by = 0.5),
+  seq(17, 48, by = 1),
+  seq(54, 360, by = 6)
+)))
+
+make_sd_cohort <- function(dose_mgkg, label, wt_kg, obs_times, n, id_offset = 0L) {
+  amt_ug <- dose_mgkg * wt_kg * 1000
+  subj <- tibble::tibble(
+    id                 = id_offset + seq_len(n),
+    WT                 = wt_kg,
+    DOSE_DNDI6148_MGKG = dose_mgkg,
+    dose_mgkg          = dose_mgkg,
+    treatment          = label
+  )
+  doses <- subj |>
+    dplyr::mutate(time = 0, amt = amt_ug, evid = 1L, cmt = "depot")
+  # Observe on the ODE state `central`, never on the algebraic observable `Cc`.
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_mouse_sd <- dplyr::bind_rows(lapply(seq_along(dose_grid), function(i) {
+  make_sd_cohort(dose_grid[i], dose_labs[i], wt_kg = 0.020,
+                 obs_times = obs_mouse, n = n_per_arm,
+                 id_offset = (i - 1L) * n_per_arm)
+})) |>
+  dplyr::mutate(treatment = factor(treatment, levels = dose_labs))
+
+ev_hamster_sd <- dplyr::bind_rows(lapply(seq_along(dose_grid), function(i) {
+  make_sd_cohort(dose_grid[i], dose_labs[i], wt_kg = 0.100,
+                 obs_times = obs_hamster, n = n_per_arm,
+                 id_offset = (i - 1L) * n_per_arm)
+})) |>
+  dplyr::mutate(treatment = factor(treatment, levels = dose_labs))
+
+stopifnot(
+  anyDuplicated(ev_mouse_sd[, c("id", "time", "evid")]) == 0L,
+  anyDuplicated(ev_hamster_sd[, c("id", "time", "evid")]) == 0L,
+  dplyr::n_distinct(ev_mouse_sd$id) == length(dose_grid) * n_per_arm,
+  dplyr::n_distinct(ev_hamster_sd$id) == length(dose_grid) * n_per_arm
+)
+```
+
+# Simulation
+
+```{r simulate}
+mod_mouse   <- readModelDb("Assmus_2022_dndi6148_mouse")
+mod_hamster <- readModelDb("Assmus_2022_dndi6148_hamster")
+
+sim_mouse_sd <- rxode2::rxSolve(
+  mod_mouse, events = ev_mouse_sd,
+  keep = c("treatment", "WT", "DOSE_DNDI6148_MGKG", "dose_mgkg")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(treatment = factor(as.character(treatment), levels = dose_labs))
+
+sim_hamster_sd <- rxode2::rxSolve(
+  mod_hamster, events = ev_hamster_sd,
+  keep = c("treatment", "WT", "DOSE_DNDI6148_MGKG", "dose_mgkg")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(treatment = factor(as.character(treatment), levels = dose_labs))
+
+stopifnot(
+  !anyNA(sim_mouse_sd$Cc),
+  !anyNA(sim_hamster_sd$Cc),
+  all(sim_mouse_sd$Cc >= -1e-6 * max(sim_mouse_sd$Cc)),
+  all(sim_hamster_sd$Cc >= -1e-6 * max(sim_hamster_sd$Cc))
+)
+```
+
+Typical-value (deterministic, zero random effects) single-dose solves verify
+mass balance (`auc_total == Dose * F / CL`) and exact dose-dependent exposure
+scaling:
+
+```{r structural-gates}
+ev_mouse_typ <- dplyr::bind_rows(lapply(seq_along(dose_grid), function(i) {
+  make_sd_cohort(dose_grid[i], dose_labs[i], wt_kg = 0.020,
+                 obs_times = obs_mouse, n = 1L, id_offset = i - 1L)
+}))
+ev_hamster_typ <- dplyr::bind_rows(lapply(seq_along(dose_grid), function(i) {
+  make_sd_cohort(dose_grid[i], dose_labs[i], wt_kg = 0.100,
+                 obs_times = obs_hamster, n = 1L, id_offset = i - 1L)
+}))
+
+typ_m <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_mouse), events = ev_mouse_typ,
+  keep = c("treatment", "dose_mgkg"), rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+typ_h <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_hamster), events = ev_hamster_typ,
+  keep = c("treatment", "dose_mgkg"), rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+stopifnot(!anyNA(typ_m$Cc), !anyNA(typ_h$Cc))
+
+mb_mouse <- typ_m |>
+  dplyr::group_by(treatment, dose_mgkg) |>
+  dplyr::summarise(
+    auc_ode    = dplyr::last(auc_total),
+    auc_theory = (dplyr::first(dose_mgkg) * 20) * dplyr::first(fdepot) / dplyr::first(cl),
+    .groups    = "drop"
+  ) |>
+  dplyr::mutate(Species = "Balb/c mouse", pct_diff = 100 * (auc_ode - auc_theory) / auc_theory)
+
+mb_hamster <- typ_h |>
+  dplyr::group_by(treatment, dose_mgkg) |>
+  dplyr::summarise(
+    auc_ode    = dplyr::last(auc_total),
+    auc_theory = (dplyr::first(dose_mgkg) * 100) * dplyr::first(fdepot) / dplyr::first(cl),
+    .groups    = "drop"
+  ) |>
+  dplyr::mutate(Species = "Syrian hamster", pct_diff = 100 * (auc_ode - auc_theory) / auc_theory)
+
+mb_all <- dplyr::bind_rows(mb_mouse, mb_hamster)
+
+mb_all |>
+  dplyr::select(Species, treatment, auc_ode, auc_theory, pct_diff) |>
+  dplyr::rename(
+    "Dose"                    = treatment,
+    "ODE auc_total (ug*h/mL)" = auc_ode,
+    "Dose * F / CL (ug*h/mL)" = auc_theory,
+    "% diff"                  = pct_diff
+  ) |>
+  knitr::kable(digits = c(0, 0, 3, 3, 4),
+               caption = "Mass balance on typical single-dose profiles: integrated auc_total vs analytic Dose * F / CL.")
+
+# Tight deterministic check: at 120 h (mouse) and 360 h (hamster), washout is
+# >99.95% complete (measured |pct_diff| < 0.03%).
+stopifnot(max(abs(mb_all$pct_diff)) < 0.2)
+```
+
+# Replicate published figures
+
+## Figure 2 -- Visual predictive checks (single-dose PK)
+
+Poster Figure 2 displays prediction-corrected VPCs on a log10 concentration
+axis (`ng/mL`) over 0-36 h (Balb/c mice) and 0-30 h (Syrian hamsters). Plotting
+the 5th, 50th, and 95th percentiles of simulated observations (`sim * 1000`,
+carrying both IIV and the `expSd = sqrt(0.16) = 0.40` log-normal residual
+error) for a representative middle dose (12.5 mg/kg in mice, 25 mg/kg in
+hamsters) reproduces the biphasic profile shape and the ~4-fold 5th-95th
+percentile band width of Poster Figure 2.
+
+```{r figure-2, fig.height = 4.5}
+# Replicates Figure 2 of Assmus 2022: simulated VPC envelopes (median and
+# 5th-95th percentiles of observations including RUV) in Balb/c mice and
+# Syrian hamsters.
+vpc_mouse <- sim_mouse_sd |>
+  dplyr::filter(treatment == "12.5 mg/kg", time >= 0.05, time <= 36) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(sim * 1000, 0.05),
+    Q50 = quantile(sim * 1000, 0.50),
+    Q95 = quantile(sim * 1000, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(Species = "Balb/c mice (12.5 mg/kg)")
+
+vpc_hamster <- sim_hamster_sd |>
+  dplyr::filter(treatment == "25 mg/kg", time >= 0.1, time <= 30) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(sim * 1000, 0.05),
+    Q50 = quantile(sim * 1000, 0.50),
+    Q95 = quantile(sim * 1000, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(Species = "Syrian hamster (25 mg/kg)")
+
+dplyr::bind_rows(vpc_mouse, vpc_hamster) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#7B8CDE", alpha = 0.35) +
+  geom_line(colour = "#C0392B", linewidth = 0.8) +
+  facet_wrap(~Species, scales = "free") +
+  scale_y_log10() +
+  labs(
+    x       = "Time after dose (h)",
+    y       = "DNDI-6148 plasma concentration (ng/mL)",
+    title   = "Figure 2 - Simulated VPC (median and 5th-95th percentiles)",
+    caption = "Replicates Figure 2 of Assmus 2022 (PAGE 30 Abstr 10186). Includes IIV and log-normal RUV (expSd = 0.40)."
+  )
+```
+
+## Figure 3 -- Simulated plasma concentration-time profiles across treatment arms
+
+Poster Figure 3 simulates typical plasma exposure (`ng/mL` vs days) across seven
+treatment arms in 20 g Balb/c mice and six treatment arms in 100 g Golden
+Syrian hamsters, with horizontal reference lines marking the protein-binding-
+corrected *in vitro* IC50 and IC90 (`f_unbound = 6.6%` in mice and `12.37%` in
+hamsters).
+
+```{r figure-3, fig.height = 5}
+# Replicates Figure 3 of Assmus 2022: deterministic (typical-value) treatment-arm
+# simulations in 20 g Balb/c mice and 100 g Syrian hamsters.
+build_regimen_ev <- function(arms_df, wt_kg, max_days) {
+  obs_t <- sort(unique(c(
+    seq(0, 11 * 24, by = 0.25),
+    seq(11 * 24 + 2, max_days * 24, by = 2)
+  )))
+  dplyr::bind_rows(lapply(seq_len(nrow(arms_df)), function(i) {
+    a      <- arms_df[i, ]
+    amt_ug <- a$dose_mgkg * wt_kg * 1000
+    d_times <- seq(0, by = a$ii, length.out = a$n_doses)
+    doses <- tibble::tibble(
+      id                 = i,
+      time               = d_times,
+      amt                = amt_ug,
+      evid               = 1L,
+      cmt                = "depot",
+      WT                 = wt_kg,
+      DOSE_DNDI6148_MGKG = a$dose_mgkg,
+      regimen            = a$regimen
+    )
+    obs <- tibble::tibble(
+      id                 = i,
+      time               = obs_t,
+      amt                = NA_real_,
+      evid               = 0L,
+      cmt                = "central",
+      WT                 = wt_kg,
+      DOSE_DNDI6148_MGKG = a$dose_mgkg,
+      regimen            = a$regimen
+    )
+    dplyr::bind_rows(doses, obs) |>
+      dplyr::arrange(time, dplyr::desc(evid))
+  }))
+}
+
+arms_mouse <- tibble::tribble(
+  ~regimen,               ~dose_mgkg, ~ii, ~n_doses,
+  "3.25mg/kg, QD, 5 days",      3.25,  24,        5,
+  "7.5mg/kg, QD, 5 days",       7.50,  24,        5,
+  "14mg/kg, QD, 5 days",       14.00,  24,        5,
+  "14mg/kg, BID, 5 days",      14.00,  12,       10,
+  "12.5mg/kg, BID, 10 days",   12.50,  12,       20,
+  "25mg/kg, BID, 5 days",      25.00,  12,       10,
+  "50mg/kg, BID, 10 days",     50.00,  12,       20
+)
+
+arms_hamster <- tibble::tribble(
+  ~regimen,               ~dose_mgkg, ~ii, ~n_doses,
+  "6.25mg/kg, BID, 5 days",     6.25,  12,       10,
+  "12.5mg/kg, BID, 5 days",    12.50,  12,       10,
+  "25mg/kg, BID, 5 days",      25.00,  12,       10,
+  "25mg/kg, BID, 10 days",     25.00,  12,       20,
+  "50mg/kg, QD, 5 days",       50.00,  24,        5,
+  "50mg/kg, BID, 5 days",      50.00,  12,       10
+)
+
+# Integrate well past the final dose (15 days mouse, 24 days hamster) so
+# auc_total converges to AUCinf for the exposure-response checks below.
+ev_fig3_m <- build_regimen_ev(arms_mouse,   wt_kg = 0.020, max_days = 15)
+ev_fig3_h <- build_regimen_ev(arms_hamster, wt_kg = 0.100, max_days = 24)
+
+sim_fig3_m <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_mouse), events = ev_fig3_m,
+  keep = c("regimen", "DOSE_DNDI6148_MGKG"), rtol = 1e-8, atol = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    regimen = factor(as.character(regimen), levels = arms_mouse$regimen),
+    time_days = time / 24,
+    conc_ng = Cc * 1000
+  )
+
+sim_fig3_h <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_hamster), events = ev_fig3_h,
+  keep = c("regimen", "DOSE_DNDI6148_MGKG"), rtol = 1e-8, atol = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    regimen = factor(as.character(regimen), levels = arms_hamster$regimen),
+    time_days = time / 24,
+    conc_ng = Cc * 1000
+  )
+
+stopifnot(!anyNA(sim_fig3_m$Cc), !anyNA(sim_fig3_h$Cc))
+
+# Scaled in vitro IC50 and IC90 lines from Poster Fig 3 (hamster ~5400 / 19000
+# ng/mL at fu = 12.37%; mouse scaled by 12.37 / 6.6 = ~10120 / 35610 ng/mL).
+p_fig3_m <- sim_fig3_m |>
+  dplyr::filter(time_days <= 11) |>
+  ggplot(aes(time_days, conc_ng, colour = regimen)) +
+  geom_line(linewidth = 0.55) +
+  geom_hline(yintercept = 10120, colour = "red", linetype = "dotted", linewidth = 0.7) +
+  geom_hline(yintercept = 35610, colour = "red", linetype = "dashed", linewidth = 0.7) +
+  labs(
+    x = "Time (days)", y = "DNDI-6148 concentration (ng/mL)", colour = "Regimen",
+    title = "Figure 3 (left) - Balb/c mice (20 g)",
+    caption = "Replicates Figure 3 (Balb/c mice) of Assmus 2022. Red dotted/dashed lines: scaled in vitro IC50/IC90."
+  ) +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(ncol = 2))
+
+p_fig3_h <- sim_fig3_h |>
+  dplyr::filter(time_days <= 11) |>
+  ggplot(aes(time_days, conc_ng, colour = regimen)) +
+  geom_line(linewidth = 0.55) +
+  geom_hline(yintercept = 5400,  colour = "red", linetype = "dotted", linewidth = 0.7) +
+  geom_hline(yintercept = 19000, colour = "red", linetype = "dashed", linewidth = 0.7) +
+  labs(
+    x = "Time (days)", y = "DNDI-6148 concentration (ng/mL)", colour = "Regimen",
+    title = "Figure 3 (right) - Syrian hamster (100 g)",
+    caption = "Replicates Figure 3 (Syrian hamster) of Assmus 2022. Red dotted/dashed lines: scaled in vitro IC50/IC90."
+  ) +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(ncol = 2))
+
+print(p_fig3_m)
+print(p_fig3_h)
+```
+
+## Figures 4 and 5 -- Exposure-response relationships (`AUCinf` vs amastigote reduction)
+
+Both models integrate cumulative plasma `AUC` directly in `auc_total`
+(`ug*h/mL`) and compute the Table 2 Emax / sigmoidal Emax amastigote-reduction
+curves (`E0 = 0%`, `Emax = 100%`). Below we verify the end-of-washout
+regimen-level `AUCinf` and predicted percent amastigote reduction directly from
+the ODE solves, and plot the full exposure-response curves alongside the
+simulated Figure 3 treatment arms.
+
+```{r figures-4-5, fig.height = 5}
+# Replicates Figures 4 (mouse AUCinf panel) and 5 (hamster tissue/strain panels)
+# of Assmus 2022.
+reg_m_end <- sim_fig3_m |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    Cmax_ng_mL      = max(conc_ng),
+    AUCinf_ug_h_mL  = dplyr::last(auc_total),
+    Reduction_liver = dplyr::last(reduction_liver),
+    .groups = "drop"
+  )
+
+reg_h_end <- sim_fig3_h |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    Cmax_ng_mL      = max(conc_ng),
+    AUCinf_ug_h_mL  = dplyr::last(auc_total),
+    LS_donovani     = dplyr::last(reduction_liver_spleen_donovani),
+    LS_infantum     = dplyr::last(reduction_liver_spleen_infantum),
+    BM_donovani     = dplyr::last(reduction_bone_marrow_donovani),
+    BM_infantum     = dplyr::last(reduction_bone_marrow_infantum),
+    .groups = "drop"
+  )
+
+reg_m_end |>
+  dplyr::rename(
+    "Mouse regimen"               = regimen,
+    "Cmax (ng/mL)"                = Cmax_ng_mL,
+    "AUCinf (ug*h/mL)"            = AUCinf_ug_h_mL,
+    "Liver reduction (%)"         = Reduction_liver
+  ) |>
+  knitr::kable(digits = c(0, 0, 1, 1),
+               caption = "Typical-value simulated exposure and liver amastigote reduction for Poster Figure 3 mouse regimens.")
+
+reg_h_end |>
+  dplyr::rename(
+    "Hamster regimen"             = regimen,
+    "Cmax (ng/mL)"                = Cmax_ng_mL,
+    "AUCinf (ug*h/mL)"            = AUCinf_ug_h_mL,
+    "Liver/spleen L. donovani (%)"= LS_donovani,
+    "Liver/spleen L. infantum (%)"= LS_infantum,
+    "Bone marrow L. donovani (%)" = BM_donovani,
+    "Bone marrow L. infantum (%)" = BM_infantum
+  ) |>
+  knitr::kable(digits = c(0, 0, 1, 1, 1, 1, 1),
+               caption = "Typical-value simulated exposure and tissue amastigote reduction for Poster Figure 3 hamster regimens.")
+
+# Deterministic PD check: confirm each Emax / sigmoidal Emax formula equals 50%
+# at its Table 2 AUC50.
+auc_grid_h <- seq(0, 520, by = 2)
+pd_hamster_curves <- tibble::tibble(AUCinf = auc_grid_h) |>
+  dplyr::mutate(
+    `Liver & spleen | L. donovani` = 100 * AUCinf^3.81 / (106^3.81  + AUCinf^3.81),
+    `Liver & spleen | L. infantum` = 100 * AUCinf^3.81 / (55.4^3.81 + AUCinf^3.81),
+    `Bone marrow | L. donovani`    = 100 * AUCinf^1.49 / (62.7^1.49 + AUCinf^1.49),
+    `Bone marrow | L. infantum`    = 100 * AUCinf^1.49 / (32.8^1.49 + AUCinf^1.49)
+  ) |>
+  tidyr::pivot_longer(-AUCinf, names_to = "series", values_to = "Reduction") |>
+  tidyr::separate(series, into = c("Tissue", "Strain"), sep = " \\| ")
+
+reg_h_pts <- reg_h_end |>
+  tidyr::pivot_longer(
+    c(LS_donovani, LS_infantum, BM_donovani, BM_infantum),
+    names_to = "key", values_to = "Reduction"
+  ) |>
+  dplyr::mutate(
+    Tissue = ifelse(grepl("^LS_", key), "Liver & spleen", "Bone marrow"),
+    Strain = ifelse(grepl("donovani$", key), "L. donovani", "L. infantum")
+  )
+
+ggplot(pd_hamster_curves, aes(AUCinf, Reduction, colour = Tissue, linetype = Strain)) +
+  geom_line(linewidth = 0.85) +
+  geom_point(data = reg_h_pts, aes(x = AUCinf_ug_h_mL, y = Reduction, shape = Strain), size = 2.2) +
+  facet_wrap(~Tissue) +
+  labs(
+    x       = "Total plasma AUCinf (ug*h/mL)",
+    y       = "Reduction of amastigotes (%)",
+    title   = "Figure 5 - Syrian hamster sigmoidal Emax exposure-response by tissue and strain",
+    caption = "Replicates Figure 5 of Assmus 2022. Points show the six Poster Figure 3 hamster regimens solved via auc_total."
+  )
+
+# Confirm Table 2 AUC50 identities and higher L. infantum sensitivity in hamster
+stopifnot(
+  abs(100 * 66.0^1    / (66.0^1    + 66.0^1)    - 50) < 1e-12,
+  abs(100 * 106^3.81  / (106^3.81  + 106^3.81)  - 50) < 1e-12,
+  abs(100 * 55.4^3.81 / (55.4^3.81 + 55.4^3.81) - 50) < 1e-12,
+  abs(100 * 62.7^1.49 / (62.7^1.49 + 62.7^1.49) - 50) < 1e-12,
+  abs(100 * 32.8^1.49 / (32.8^1.49 + 32.8^1.49) - 50) < 1e-12,
+  all(reg_h_end$LS_infantum > reg_h_end$LS_donovani),
+  all(reg_h_end$BM_infantum > reg_h_end$BM_donovani)
+)
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is run with `PKNCA` on the single-dose stochastic
+cohorts (`6.25, 12.5, 25, 50 mg/kg`) for both species using the model-predicted
+individual plasma concentrations (`Cc`, in `ug/mL`), time in `h`, and dose in
+`ug`.
+
+```{r pknca}
+run_species_nca <- function(sim_df, ev_df) {
+  stopifnot(
+    !anyNA(sim_df$Cc),
+    all(sim_df$Cc >= -1e-6 * max(sim_df$Cc))
+  )
+  # Floor tiny solver undershoots and trim only the post-peak noise tail.
+  sim_nca <- sim_df |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, treatment) |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup()
+
+  # Guarantee a time = 0 row per (id, treatment) for extravascular AUC0-inf.
+  sim_nca <- dplyr::bind_rows(
+    sim_nca,
+    sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    as.data.frame(sim_nca),
+    Cc ~ time | treatment + id,
+    concu = "ug/mL", timeu = "h"
+  )
+
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1) |>
+    dplyr::select(id, time, amt, treatment) |>
+    as.data.frame()
+
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + id,
+    doseu = "ug"
+  )
+
+  intervals <- data.frame(
+    start      = 0,
+    end        = Inf,
+    cmax       = TRUE,
+    tmax       = TRUE,
+    aucinf.obs = TRUE,
+    half.life  = TRUE
+  )
+
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_mouse   <- run_species_nca(sim_mouse_sd,   ev_mouse_sd)
+nca_hamster <- run_species_nca(sim_hamster_sd, ev_hamster_sd)
+
+summarise_nca <- function(nca_res, species_label) {
+  as.data.frame(nca_res$result) |>
+    dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+    dplyr::group_by(treatment, PPTESTCD) |>
+    dplyr::summarise(med = median(PPORRES), .groups = "drop") |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+    dplyr::mutate(Species = species_label) |>
+    dplyr::relocate(Species, treatment, cmax, tmax, aucinf.obs, half.life)
+}
+
+nca_sum_m <- summarise_nca(nca_mouse,   "Balb/c mouse (20 g)")
+nca_sum_h <- summarise_nca(nca_hamster, "Syrian hamster (100 g)")
+
+dplyr::bind_rows(nca_sum_m, nca_sum_h) |>
+  dplyr::rename(
+    "Dose"                 = treatment,
+    "Cmax (ug/mL)"         = cmax,
+    "Tmax (h)"             = tmax,
+    "AUC0-inf (ug*h/mL)"   = aucinf.obs,
+    "t1/2 (h)"             = half.life
+  ) |>
+  knitr::kable(digits = c(0, 0, 2, 2, 1, 2),
+               caption = "PKNCA median single-dose exposure summaries across the 6.25-50 mg/kg satellite PK dose levels.")
+
+# Verify dose-dependent nonlinearity in both species:
+# - Mouse: negative dose effect on CL/F (-0.0184) exceeds that on F (-0.0108),
+#   so AUCinf increases MORE than 8-fold from 6.25 to 50 mg/kg (~11.2-fold),
+#   while Cmax increases LESS than 8-fold (~5.2-fold) due to falling F.
+# - Hamster: negative dose effect on CL/F (-0.0082) with constant F makes
+#   AUCinf increase MORE than 8-fold (~11.5-fold) from 6.25 to 50 mg/kg.
+m_auc_ratio  <- nca_sum_m$aucinf.obs[nca_sum_m$treatment == "50 mg/kg"] /
+                nca_sum_m$aucinf.obs[nca_sum_m$treatment == "6.25 mg/kg"]
+m_cmax_ratio <- nca_sum_m$cmax[nca_sum_m$treatment == "50 mg/kg"] /
+                nca_sum_m$cmax[nca_sum_m$treatment == "6.25 mg/kg"]
+h_auc_ratio  <- nca_sum_h$aucinf.obs[nca_sum_h$treatment == "50 mg/kg"] /
+                nca_sum_h$aucinf.obs[nca_sum_h$treatment == "6.25 mg/kg"]
+
+stopifnot(
+  m_auc_ratio  > 9.0,  m_auc_ratio  < 14.0,
+  m_cmax_ratio > 4.0,  m_cmax_ratio < 6.5,
+  h_auc_ratio  > 9.5,  h_auc_ratio  < 14.0
+)
+```
+
+## Comparison against Poster Figures 3 and 5 exposures
+
+Neither the abstract nor the poster includes a tabulated NCA summary, so the
+reference values below are visual readings of steady-state peak concentrations
+(`Cmax`) from Poster Figure 3 and regimen-level `AUCinf` from Poster Figure 5
+(hamster) for the representative multi-dose regimens, compared against PKNCA
+run on the deterministic typical-value multi-dose profiles.
+
+```{r nca-compare}
+# Run PKNCA on the deterministic multi-dose Figure 3 hamster profiles to compare
+# against visual readings from Poster Figures 3 and 5.
+sim_h_fig3_nca <- sim_fig3_h |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, regimen) |>
+  dplyr::group_by(id, regimen) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_h_fig3_nca <- dplyr::bind_rows(
+  sim_h_fig3_nca,
+  sim_h_fig3_nca |> dplyr::distinct(id, regimen) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, regimen, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, regimen, time)
+
+conc_h_md <- PKNCA::PKNCAconc(as.data.frame(sim_h_fig3_nca),
+                              Cc ~ time | regimen + id,
+                              concu = "ug/mL", timeu = "h")
+dose_h_md <- ev_fig3_h |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, regimen) |>
+  as.data.frame()
+dose_obj_h_md <- PKNCA::PKNCAdose(dose_h_md, amt ~ time | regimen + id, doseu = "ug")
+
+nca_h_md <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_h_md, dose_obj_h_md,
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE)
+))
+
+# Reference values read visually from Poster Fig 3 (Cmax, ng/mL -> ug/mL) and
+# Poster Fig 5 (AUCinf, ug*h/mL).
+ref_hamster_fig <- tibble::tribble(
+  ~regimen,                   ~cmax, ~aucinf.obs,
+  "6.25mg/kg, BID, 5 days",    1.05,        43.0,
+  "12.5mg/kg, BID, 5 days",    2.18,        92.0,
+  "25mg/kg, BID, 5 days",      4.55,       200.0,
+  "25mg/kg, BID, 10 days",     4.55,       400.0,
+  "50mg/kg, QD, 5 days",       9.45,       245.0,
+  "50mg/kg, BID, 5 days",      9.90,       495.0
+)
+
+cmp_hamster <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_h_md,
+  reference     = ref_hamster_fig,
+  by            = "regimen",
+  units         = c(cmax = "ug/mL", aucinf.obs = "ug*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_hamster,
+  caption = "Syrian hamster typical-value PKNCA vs visual readings from Poster Figures 3 and 5. * differs by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# All six hamster multi-dose regimens agree within ~10% of Poster Figs 3 and 5.
+res_h_md <- as.data.frame(nca_h_md$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs")) |>
+  dplyr::select(regimen, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::inner_join(ref_hamster_fig, by = "regimen", suffix = c("_sim", "_ref")) |>
+  dplyr::mutate(
+    pct_cmax = 100 * (cmax_sim - cmax_ref) / cmax_ref,
+    pct_auc  = 100 * (aucinf.obs_sim - aucinf.obs_ref) / aucinf.obs_ref
+  )
+
+stopifnot(
+  max(abs(res_h_md$pct_cmax)) < 15,
+  max(abs(res_h_md$pct_auc))  < 15
+)
+```
+
+# Assumptions and deviations
+
+- **Conference abstract and poster source (no DOI or errata).** All numeric
+  values were taken from the PAGE 30 (2022) Abstract 10186 poster PDF; the
+  abstract text itself contains no parameter estimates. As a conference
+  abstract/poster, no DOI or journal erratum notice exists (checked as of
+  2026-12-29).
+- **Allometric scaling exponents and reference weights.** Poster Table 1
+  footnote `c` specifies `"allometric scaling on clearance & volume parameters"`
+  without printing the exponents or centering weights. Theory-based exponents
+  (`e_wt_cl = fixed(0.75)` on `CL/F` and `Q/F`; `e_wt_vc = fixed(1)` on `Vc/F`
+  and `Vp/F`) and the Poster Figure 3 typical simulation body weights (`20 g =
+  0.020 kg` for Balb/c mice; `100 g = 0.100 kg` for Golden Syrian hamsters) are
+  assumed.
+- **Dose-effect functional form and unprinted centering dose.** Poster Table 1
+  footnote `d` states `"exponential function"` without printing the algebraic
+  equation, dose units, or a centering value. Both models implement uncentered
+  exponential terms on per-occasion weight-normalised dose (`DOSE_DNDI6148_MGKG`
+  in `mg/kg`): `CL/F = TVCL * exp(e_dose_cl * DOSE_DNDI6148_MGKG)` in both
+  species and `F = 1 * exp(e_dose_fdepot * DOSE_DNDI6148_MGKG)` in mice.
+  Simulated exposures across all 13 Poster Figure 3 treatment arms match visual
+  readings of Figures 3, 4, and 5 within ~4-10%. The small residual offset (~7-9%
+  lower `Cmax` and ~4-10% higher `AUCinf` than the printed curves) is consistent
+  with dataset-median centering of `DOSE` and/or `WT` in NONMEM (as later
+  reported for human DNDI-6148 in `Assmus_2026_dndi6148`); because neither
+  dataset median is printed on the poster, uncentered terms at the printed
+  20 g / 100 g weights are retained rather than back-fitting unprinted
+  centering constants.
+- **Residual unexplained variability (`sigma = 0.16`).** Poster Table 1 prints
+  `Residual unexplained variabiliy, sigma` = `0.16` (5.89% RSE in mice; 6.51%
+  RSE in hamsters) without explicitly naming the error structure or units.
+  Consistent with this author group's NONMEM 7.4 log-transformed (`LTBS`)
+  convention (cf. `Assmus_2025_benznidazole_mouse` and `Assmus_2026_dndi6148`)
+  and independently confirmed against the ~4-fold 5th-95th percentile band width
+  of both Poster Figure 2 VPCs, `0.16` is encoded as the natural-log-scale
+  variance, yielding `expSd = sqrt(0.16) = 0.40` with `Cc ~ lnorm(expSd)`.
+- **Unreported IIV and PD variability.** In Poster Table 1, parameters marked
+  `-` (mouse `F`, `KA`, `Vc/F`, `Q/F`, `Vp/F`; hamster `CL/F`, `Vc/F`, `Q/F`,
+  `Vp/F`) had no estimated IIV and are omitted from `ini()` rather than written
+  as `~ fixed(0)`, because a zero-variance diagonal renders the OMEGA matrix
+  singular for `rxode2`'s Cholesky sampler. In Poster Table 2, neither IIV, RSE,
+  nor residual error is reported for the sequential `AUCinf` Emax / sigmoidal
+  Emax PD models; the PD outputs (`reduction_liver` in mice;
+  `reduction_liver_spleen_*` and `reduction_bone_marrow_*` in hamsters) are
+  therefore deterministic algebraic functions of the cumulative exposure state
+  `auc_total` with no PD random effects or PD residual error added.
+- **Formulation salt note.** Poster Methods note that single-dose hamster PK
+  arms (6.25, 12.5, 25 mg/kg) were administered as DNDI-6148 arginine salt
+  whereas multiple-dose hamster arms (25, 50 mg/kg BID) and mouse arms are
+  listed as DNDI-6148. No formulation covariate was retained in Table 1.
+- **Poster Figure 4 hamster axis-label artefact.** In the bottom-right row of
+  Poster Figure 4 (Syrian hamster), the panel labeled `AUC,inf (ug*h/mL)`
+  displays ticks `2.5, 5.0, 7.5, 10.0` matching the adjacent `Cmax (ug/mL)`
+  panel rather than hamster `AUCinf`. Poster Figure 5 shows the true hamster
+  `AUCinf` scale (`0-500 ug*h/mL`), which matches both Table 2 (`AUC50` values
+  of `32.8-106 ug*h/mL`) and our simulated `AUCinf` values (`44.8-512.5
+  ug*h/mL`).
