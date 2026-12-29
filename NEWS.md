@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Elkayal 2024 anidulafungin ([PAGE 32 (2024) Abstr 10784](https://www.page-meeting.org/?abstract=10784)) -- critically ill ICU adults with invasive candidiasis.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
