@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Struemper 2023 joint tumor-size / overall-survival framework model (`Struemper_2023_tumorsize_OS_nsclc`, PAGE 31 (2023) Abstr 10482, <https://www.page-meeting.org/?abstract=10482>) -- 254 adults with second-line or higher NSCLC across four GSK clinical trials and five treatment categories (precursor to `Struemper_2025_tumorsize_OS_nsclc`).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
