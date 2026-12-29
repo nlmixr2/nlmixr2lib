@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Sawe 2023 (PAGE 31 Abstr 10538) one-compartment oral levofloxacin population PK model (`Sawe_2023_levofloxacin`) -- South African adults treated for rifampicin-resistant tuberculosis in the BEAT Tuberculosis trial (lag-time absorption, fat-free mass allometry, BOV on absorption and bioavailability with unobserved-dose scaling).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
