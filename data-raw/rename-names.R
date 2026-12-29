@@ -162,6 +162,16 @@ derivedPairs <- function(from, to, symbols) {
   data.frame(old = out[, 1L], new = out[, 2L], stringsAsFactors = FALSE)
 }
 
+# One target per old name. Where two map rows reach the same symbol, the row with
+# the longer name owns it: `addSd_Cfree_m1` is the error of the output `Cfree_m1`,
+# not the error of `Cfree` at a level `m1`. `pairs` carries the row's name in
+# `source`; a tie between different targets is left in for the caller to refuse.
+mostSpecificPairs <- function(pairs) {
+  pairs <- unique(pairs)
+  longest <- ave(nchar(pairs$source), pairs$old, FUN = max)
+  unique(pairs[nchar(pairs$source) == longest, c("old", "new")])
+}
+
 # Symbols that contain a renamed name as a whole `_`-separated run and are not
 # themselves renamed: `lvd_female` beside `lvd`. They are reported, not guessed.
 relatedSymbols <- function(pairs, symbols) {
@@ -341,9 +351,16 @@ planModel <- function(file, rows) {
   # call, so renaming `logitf` must not take the call `f(...)` with it.
   called <- callHeads(exprs)
   variables <- unique(unlist(lapply(as.list(exprs), all.vars), use.names = FALSE))
-  pairs <- unique(do.call(
+  pairs <- mostSpecificPairs(do.call(
     rbind,
-    Map(derivedPairs, rows$from, rows$to, MoreArgs = list(symbols = union(variables, rows$from)))
+    Map(
+      function(from, to) {
+        derived <- derivedPairs(from, to, union(variables, rows$from))
+        cbind(derived, source = rep(from, nrow(derived)), stringsAsFactors = FALSE)
+      },
+      rows$from,
+      rows$to
+    )
   ))
   problems <- character()
   reserved <- intersect(pairs$old, reservedNames)

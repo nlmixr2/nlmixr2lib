@@ -343,6 +343,46 @@ test_that("the initial condition of a state follows a rename of the state", {
   )
 })
 
+test_that("a residual error follows the output with the longer name", {
+  tool <- .renameTool()
+  # `addSd_Cfree_m1` could be the error of `Cfree` at level `m1` or of the
+  # output `Cfree_m1`; the output that exists under the longer name owns it.
+  model <- c(
+    "Fixture_2020_drug <- function() {",
+    "  ini({",
+    "    lkel <- 1",
+    "    addSd_Cfree <- 0.1",
+    "    addSd_Cfree_m1 <- 0.2",
+    "  })",
+    "  model({",
+    "    d/dt(central) <- -exp(lkel) * central",
+    "    Cfree <- central",
+    "    Cfree_m1 <- central / 2",
+    "    Cfree ~ add(addSd_Cfree)",
+    "    Cfree_m1 ~ add(addSd_Cfree_m1)",
+    "  })",
+    "}"
+  )
+  root <- .renameFixture(model)
+  file <- file.path(root, "inst", "modeldb", "specificDrugs", "Fixture_2020_drug.R")
+  rows <- data.frame(
+    from = c("Cfree", "Cfree_m1"),
+    to = c("Cc_unbound", "Cc_metabolite_unbound"),
+    stringsAsFactors = FALSE
+  )
+  plan <- tool$planModel(file, rows)
+  expect_identical(plan$problems, character(0))
+  expect_identical(
+    plan$pairs[order(plan$pairs$old), ],
+    data.frame(
+      old = c("Cfree", "Cfree_m1", "addSd_Cfree", "addSd_Cfree_m1"),
+      new = c("Cc_unbound", "Cc_metabolite_unbound", "addSd_Cc_unbound", "addSd_Cc_metabolite_unbound"),
+      stringsAsFactors = FALSE
+    )[order(c("Cfree", "Cfree_m1", "addSd_Cfree", "addSd_Cfree_m1")), ],
+    ignore_attr = TRUE
+  )
+})
+
 test_that("a name the model does not use, and an unknown model, are errors", {
   tool <- .renameTool()
   root <- .renameFixture()
