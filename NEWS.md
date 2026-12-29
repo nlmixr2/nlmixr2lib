@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Nguyen 2023 milrinone ([doi:10.1038/s41598-023-29945-7](https://doi.org/10.1038/s41598-023-29945-7)) -- adults with preoperative pulmonary hypertension undergoing cardiac surgery.
+- Add McNally 2023 di-(2-ethylhexyl) terephthalate (DEHTP) whole-body PBPK model (`McNally_2023_dehtp_pbpk`, [doi:10.3389/fphar.2023.1140852](https://doi.org/10.3389/fphar.2023.1140852)) -- healthy adult male volunteers following single oral dosing (coupled DEHTP/MEHTP tissue topology with lymphatic uptake, enterohepatic recirculation, and 5OH-MEHTP, 2cx-MMHTP, and 5cx-MEPTP urinary excretion).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

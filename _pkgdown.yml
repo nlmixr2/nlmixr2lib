@@ -4254,6 +4254,8 @@ navbar:
         href: articles/FDA_2015_degludec.html
       - text: "Deha rat pbpk (Yang 2026)"
         href: articles/Yang_2026_deha.html
+      - text: "Dehtp pbpk (McNally 2023)"
+        href: articles/McNally_2023_dehtp_pbpk.html
       - text: "Delafloxacin (Alexandre 2025)"
         href: articles/Alexandre_2025_delafloxacin_ciprofloxacin.html
       - text: "Delafloxacin (Lv 2024)"
@@ -20343,6 +20345,7 @@ articles:
   - articles/McManamey_2023_pimobendan_dog
   - articles/McNally_2011_mxylene
   - articles/McNally_2021_DPHP
+  - articles/McNally_2023_dehtp_pbpk
   - articles/Mead_2023_colistin_chicken
   - articles/Mead_2025_florfenicol
   - articles/MedellinGaribay_2015_gentamicin
