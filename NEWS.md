@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Lundgren 2022 AAV-FVIII gene therapy ([doi:10.1182/bloodadvances.2021006359](https://doi.org/10.1182/bloodadvances.2021006359)) — four logistic exposure-response models for anti-FVIII inhibitor incidence in FVIII-naive hemophilia A mice.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

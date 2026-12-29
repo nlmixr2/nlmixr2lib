@@ -1,0 +1,24 @@
+names:
+- AUC_FVIII_D10
+type: continuous
+scope: specific
+units: IU
+description: Per-animal cumulative FVIII exposure (total FVIII produced/exposed) from
+  day 0 through day 10 after AAV-FVIII gene therapy (AUCFVIII). A cumulative AMOUNT
+  of FVIII in IU, NOT a concentration-time AUC in IU*day/mL. It is the time integral
+  from 0 to 10 days of the back-calculated production rate kFVIII (IU/day), AUCFVIII
+  = integral of C * CL * (1 - exp(-ke * s)) ds, with the literature mouse PK constants
+  CL = 3.857 mL/day and ke = 2.373 /day (Lundgren 2022 Equation 4, supplemental Table 2).
+example_models:
+- Lundgren_2022_aavFviii_auc_d10.R
+notes: 'Reference: enters LINEARLY and uncentred on the logit. Lundgren 2022 Figure
+  4Biv fits the day-10 AUCFVIII against inhibitor incidence by simple logistic regression
+  (beta1 Odds = 1.127, ID50 = 50.22 IU), matching the paper''s ~50 IU immunogenicity
+  threshold over the first 10 days. Landmark-specific by design: the day-5 and day-10
+  logistic fits differ precisely in the landmark, so AUC_FVIII_D5 and AUC_FVIII_D10
+  must stay separate columns rather than one shared AUC_FVIII (maintainers'' ruling,
+  option A). The units are IU (an amount), not the IU*h/mL of the AUC_<DRUG> plasma-exposure
+  family, because the integrand is a production rate. See AUC_FVIII_D5 for the day-5
+  sibling and KFVIII_D10 for the paired rate metric.'
+gloss: canonical for the cumulative day-10 FVIII exposure after AAV-FVIII gene therapy
+section: Drug exposure metrics
