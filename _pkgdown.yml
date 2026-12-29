@@ -5338,6 +5338,10 @@ navbar:
         href: articles/Jeong_2026_enrofloxacin_blackRockfish.html
       - text: "Enrofloxacin cattle (ChandraDeb 2024)"
         href: articles/ChandraDeb_2024_enrofloxacin_cattle.html
+      - text: "Enrofloxacin cattle highdose (Erwin 2020)"
+        href: articles/Erwin_2020_enrofloxacin_cattle.html
+      - text: "Enrofloxacin cattle lowdose (Erwin 2020)"
+        href: articles/Erwin_2020_enrofloxacin_cattle.html
       - text: "Enrofloxacin chicken (Felix 2025)"
         href: articles/Felix_2025_enrofloxacin_chicken.html
       - text: "Enrofloxacin chicken (Sun 2026)"
@@ -18221,6 +18225,7 @@ articles:
   - articles/Ernest_2022_bamlanivimab_etesevimab
   - articles/Ernest_2023_tuberculosis_eba
   - articles/Ernest_2026_tuberculosis_lesion_penetration
+  - articles/Erwin_2020_enrofloxacin_cattle
   - articles/Eser_2021_infliximab
   - articles/Esmaeili_2022_rivaroxaban
   - articles/Esmaeili_2024_nirmatrelvir_covid19
