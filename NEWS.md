@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Pai 2024 treosulfan 1-year thalassemia-free survival Cox proportional-hazards exposure-response model (`Pai_2024_treosulfan_tfs`, [doi:10.1002/cpt.3078](https://doi.org/10.1002/cpt.3078)) -- patients with beta-thalassemia major undergoing allogeneic peripheral blood stem cell transplantation after treosulfan/fludarabine/thiotepa conditioning (Day-1 treosulfan AUC < 1,660 mg*h/L and GSTA1*B variant genotype; relative hazard only, no baseline hazard encoded).
+- Update `Choy_2016_T2DM_WHIG` ([doi:10.1002/psp4.12051](https://doi.org/10.1002/psp4.12051)) from Supplementary Appendices S1 and S2 and the authors' NONMEM control stream: replace the diagonal OMEGA with the full BLOCK(10) IIV variance-covariance matrix, fix the additive-IIV variance scale for `is0`/`b0`/`rb`/`efde`/`efp`/`efup`, correct `EFBI`/`EFBD` to the published power-logistic form (Eqs. 8-10), and encode log-normal (`lnorm`) residual error SDs directly (without `sqrt()`) with correlated BLOCK(2) FSI/FPG and independent HbA1c residual-error IIV.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
