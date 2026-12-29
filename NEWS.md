@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Dominguez More 2021 Wistar rat rutin and quercetin-conjugate population PK models (`DominguezMore_2021_rutin_rat` and `DominguezMore_2021_quercetin_rat`, [Pharmaceutics 2021;13(4):535](https://doi.org/10.3390/pharmaceutics13040535)) -- intravenous two-compartment rutin PK (logit-normal V, correlated V-k IIV, `FORM_RUTIN_EXTRACT` matrix covariate) and oral double-absorption two-compartment quercetin-conjugate PK (treatment-dose arm indicators relative to pure rutin 100 mg/kg) comparing pure rutin against hydroethanolic extract of *Physalis peruviana* calyces; extends `FORM_RUTIN_EXTRACT` with `DominguezMore_2021_rutin_rat.R` and source alias `GEXT`.
+- Add Jiang 2021 total glucosides of paeony ([doi:10.1080/13880209.2021.1937232](https://doi.org/10.1080/13880209.2021.1937232)) -- six direct-effect sigmoid Emax models relating serum paeoniflorin or albiflorin to serum total bile acids in CCl4-injured hepatic-injury rats.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
