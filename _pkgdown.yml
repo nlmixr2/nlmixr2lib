@@ -12814,6 +12814,8 @@ navbar:
         href: articles/Mensing_2017_3D_HCV_regimen.html
       - text: "Ribavirin (Mulder 2025)"
         href: articles/Mulder_2025_ribavirin.html
+      - text: "Ribavirin mouse (Kleist 2022)"
+        href: articles/Kleist_2022_ribavirin_mouse.html
       - text: "Ribociclib (Ji 2026)"
         href: articles/Ji_2026_ribociclib.html
       - text: "Ribociclib (Richardson 2025)"
@@ -19152,6 +19154,7 @@ articles:
   - articles/Kleideiter_2018_cebranopadol
   - articles/Kleijn_2011_sugammadex_rocuronium
   - articles/Klein_2026_alprazolam
+  - articles/Kleist_2022_ribavirin_mouse
   - articles/Kletting_2009_antiCD45_pbpk
   - articles/Kletting_2015_antiCD66_pbpk
   - articles/Kletting_2016_lu177psmaIT_pbpk

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Kleist 2022 ribavirin PK/PD viral-dynamics and AST model (`Kleist_2022_ribavirin_mouse`, [PAGE 30 (2022) Abstr 10157](https://www.page-meeting.org/?abstract=10157)) -- Lassa virus-infected mice (fixed Endres 2009 Ent1+/+ mouse PK linked to Carrillo-Bustamante 2017 Model C).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
