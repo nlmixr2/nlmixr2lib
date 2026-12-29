@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Hennion 2024 *Ixodes ricinus*-Contact Phase Inhibitor (Ir-CPI, BIOX-101) two-compartment linear IV infusion population PK model (`Hennion_2024_ircpi`, PAGE 32 (2024) Abstr 10800) -- healthy adult males with fixed body-weight allometric scaling.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
