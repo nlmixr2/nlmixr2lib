@@ -34,6 +34,9 @@ Ohashi_2018_insulinCpeptideClearance <- function() {
   # compartment of this paper's Model VI.
   paper_specific_compartments <- c("betacell", "provision", "cpeptide")
   paper_specific_residual_sds <- c("addSd_Ic", "addSd_CPc")
+  # Constants of the published insulin / C-peptide clearance equations and of the
+  # insulin-infusion forcing function, under the symbols of the paper.
+  paper_specific_parameters <- c("kratio", "kIout", "kCPout", "ii1", "ii2", "ii3")
 
   units <- list(
     time = "min",
@@ -47,8 +50,18 @@ Ohashi_2018_insulinCpeptideClearance <- function() {
   compartmentData <- list(
     insulin = list(analyte = "Insulin", units = "pmol/L", specimen = "serum", verified = TRUE),
     cpeptide = list(analyte = "C-peptide", units = "pmol/L", specimen = "serum", verified = TRUE),
-    betacell = list(analyte = "Insulin and C-peptide (stored pool)", units = "pmol/L", specimen = "not applicable", verified = TRUE),
-    provision = list(analyte = "Insulin provision rate", units = "pmol/L/min", specimen = "not applicable", verified = TRUE)
+    betacell = list(
+      analyte = "Insulin and C-peptide (stored pool)",
+      units = "pmol/L",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    provision = list(
+      analyte = "Insulin provision rate",
+      units = "pmol/L/min",
+      specimen = "not applicable",
+      verified = TRUE
+    )
   )
 
   covariateData <- list(

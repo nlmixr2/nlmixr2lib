@@ -1,4 +1,5 @@
-names: CPEPTIDE_BL
+names:
+- CPEPTIDE_BL
 type: continuous
 scope: specific
 units: pmol/L
