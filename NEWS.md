@@ -25,9 +25,9 @@
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
-- Add Best 2021 Zika virus dynamics models ([doi:10.1371/journal.pcbi.1008564](https://doi.org/10.1371/journal.pcbi.1008564)) -- four within-host viral-dynamics models (target-cell-limited, innate immune, dose-dependent immune delay, and viral interference) fitted to plasma viral loads in rhesus macaques challenged with graded ZIKV inoculum doses.
+- Add Hethey 2021 aluminium ([doi:10.1007/s00204-021-03107-y](https://doi.org/10.1007/s00204-021-03107-y)) -- whole-body PBTK in rats and human adults.
 
-- Add Hu 2021 glucose minimal model of glucose effectiveness ([doi:10.3389/fendo.2021.641713](https://doi.org/10.3389/fendo.2021.641713)) -- children, adolescents and adults with or without type 2 diabetes undergoing an IVGTT or insulin-modified IVGTT (ratifies the new `IVGTT_INSULIN_MODIFIED` covariate canonical).
+- `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add FDA 2018 sargramostim population PK models (`FDA_2018_sargramostim_final` and `FDA_2018_sargramostim_revised`, [BLA 103362/S-5240 review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2018/103362Orig1s5240.pdf)) -- healthy adults (Studies 15367 and 309404; Study 309404 alone) supporting H-ARS adult and pediatric dose selection.
 
