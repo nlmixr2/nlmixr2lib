@@ -6196,6 +6196,8 @@ navbar:
         href: articles/Wallenburg_2021_flucloxacillin.html
       - text: "Fluconazole (Adamiszak 2025)"
         href: articles/Adamiszak_2025_fluconazole.html
+      - text: "Fluconazole (Chen 2021)"
+        href: articles/Chen_2021_fluconazole.html
       - text: "Fluconazole (Han 2013)"
         href: articles/Han_2013_fluconazole.html
       - text: "Fluconazole (Hope 2019)"
@@ -17598,6 +17600,7 @@ articles:
   - articles/Chen_2020_sodiumOxybate
   - articles/Chen_2020a_tacrolimus
   - articles/Chen_2020b_tacrolimus
+  - articles/Chen_2021_fluconazole
   - articles/Chen_2021_ganciclovir
   - articles/Chen_2021_inotuzumabOzogamicin
   - articles/Chen_2021_lorlatinib
