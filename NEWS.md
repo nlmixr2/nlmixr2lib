@@ -957,6 +957,7 @@
   also covers the spatial and age-structured extractions still to come. **This
   floor names an unreleased rxode2**, so a CRAN submission is gated on the
   release that carries PDE support.
+- Add Zhu 2015 rilotumumab ([doi:10.1038/bjc.2014.649](https://doi.org/10.1038/bjc.2014.649)) -- adults with advanced solid tumours and with gastric or oesophagogastric junction adenocarcinoma on ECX.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
