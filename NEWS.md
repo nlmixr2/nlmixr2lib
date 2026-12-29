@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Gibiansky 2021 IgG turnover QSP model ([PAGE 29 Abstr 9945](https://www.page-meeting.org/?abstract=9945)) — endogenous IgG with FcRn recycling, calibrated to anti-FcRn mAb (M281) data in healthy adults.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

@@ -3,6 +3,8 @@ names:
 type: log-transformed-pk
 role: Log of the concentration at half the maximal rate of a saturable elimination.
   Pairs with `lvmax`. A constant of one named process takes a suffix (`lkm_<process>`).
+  The ratio `lr_fcrn` (= Vmax / KM) is a distinct registered parameter, not an alias
+  of this constant.
 source_aliases:
 - alias: Km
   note: '`Km`, `KM`; Km1 (unreserved).'

@@ -3,6 +3,8 @@ names:
 type: log-transformed-pk
 role: Log-scale maximum metabolic rate for saturable (Michaelis-Menten) elimination
   (amount / time).
-notes: Replaces the deprecated `vm` / `lvm` names (see `deprecatedVmaxNames`).
+notes: Replaces the deprecated `vm` / `lvm` names (see `deprecatedVmaxNames`). The
+  ratio `lr_fcrn` (= Vmax / KM) is a distinct registered parameter, not an alias of
+  this capacity; a model that estimates the ratio derives `vmax <- r_fcrn * km`.
 gloss: canonical log-transformed Michaelis-Menten Vmax
 section: Log-transformed structural PK parameters
