@@ -107,6 +107,12 @@ ev_pk <- rbind(
 ) |>
   dplyr::arrange(time, dplyr::desc(evid)) |>
   dplyr::mutate(CRCL = crcl_ref, OCC = 1L)
+# rxode2 needs two levels of OCC to solve; this record doses and observes nothing.
+occ2 <- data.frame(
+  id = 1L, time = n_dose * tau + 1, evid = 2L, amt = 0, rate = 0,
+  cmt = "central", CRCL = crcl_ref, OCC = 2L
+)
+ev_pk <- rbind(ev_pk, occ2)
 
 sim_typ <- rxode2::rxSolve(
   rxode2::zeroRe(mod_pk), events = ev_pk, returnType = "data.frame"
@@ -148,8 +154,23 @@ daily AUC is the daily dose divided by the individual clearance.
 
 ```{r crcl-effect}
 crcl_grid <- c(30, 60, 90, 114.13, 150, 200)
+# 30 days of dosing: the half-life is about 2 days at the lowest clearance.
+n_ss <- 60
+ss_times <- c((n_ss - 2) * tau, n_ss * tau)
+ev_ss <- rbind(
+  data.frame(
+    id = 1L, time = (seq_len(n_ss) - 1) * tau, evid = 1L, amt = dose,
+    rate = dose / tinf, cmt = "central"
+  ),
+  data.frame(
+    id = 1L, time = ss_times, evid = 0L, amt = 0, rate = 0, cmt = "central"
+  )
+) |>
+  dplyr::arrange(time, dplyr::desc(evid)) |>
+  dplyr::mutate(CRCL = crcl_ref, OCC = 1L) |>
+  rbind(dplyr::mutate(occ2, time = n_ss * tau + 1))
 ev_crcl <- dplyr::bind_rows(lapply(seq_along(crcl_grid), function(i) {
-  dplyr::mutate(ev_pk, id = i, CRCL = crcl_grid[i])
+  dplyr::mutate(ev_ss, id = i, CRCL = crcl_grid[i])
 }))
 sim_crcl <- rxode2::rxSolve(
   rxode2::zeroRe(mod_pk), events = ev_crcl, returnType = "data.frame",
@@ -158,12 +179,12 @@ sim_crcl <- rxode2::rxSolve(
 auc24 <- sim_crcl |>
   dplyr::group_by(id, CRCL) |>
   dplyr::summarise(
-    auc_day7 = auc_central[time == n_dose * tau][1] - auc_central[time == (n_dose - 2) * tau][1],
+    auc_day30 = auc_central[time == n_ss * tau][1] - auc_central[time == (n_ss - 2) * tau][1],
     .groups = "drop"
   ) |>
   dplyr::mutate(
     expected = 2 * dose / (cl_typ * (CRCL / crcl_ref)^1.04),
-    pct_diff = 100 * (auc_day7 / expected - 1)
+    pct_diff = 100 * (auc_day30 / expected - 1)
   )
 knitr::kable(auc24, digits = 2)
 stopifnot(all(abs(auc24$pct_diff) < 0.5))
@@ -261,7 +282,8 @@ ev_long <- {
     data.frame(id = 1L, time = ot, evid = 0L, amt = 0, rate = 0, cmt = "central")
   ) |>
     dplyr::arrange(time, dplyr::desc(evid)) |>
-    dplyr::mutate(CRCL = crcl_ref, OCC = 1L)
+    dplyr::mutate(CRCL = crcl_ref, OCC = 1L) |>
+    rbind(dplyr::mutate(occ2, time = nd * tau + 1))
 }
 auc_days <- rxode2::rxSolve(
   rxode2::zeroRe(mod_pk), events = ev_long, returnType = "data.frame"
