@@ -17,6 +17,7 @@ source_aliases:
 example_models:
 - Huh_2025_ritlecitinib_infections.R
 - Huh_2025_ritlecitinib_rash.R
+- Macintyre_2017_artefenomel_piperaquine_acpr28.R
 notes: 'Broader than `REGION_EASTASIA` and `REGION_SOUTHEASTASIA` and narrower than
   `REGION_ASIAPACIFIC` (which also takes in Oceania): the source reports the location
   only as ''Asia'' without listing countries, so it is not mapped onto the East Asian
