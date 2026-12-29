@@ -748,8 +748,9 @@ base_spleen <- s0$spleenNeut
 base_anc    <- s0$ANC
 
 run_sens_organ <- function(organ) {
-  tm_nm <- paste0("lcl_", organ, "_tm")
-  el_nm <- paste0("lcl_", organ, "_el")
+  par_organ <- if (organ == "bm") "bone_marrow" else organ
+  tm_nm <- paste0("lcl_", par_organ, "_tm")
+  el_nm <- paste0("lcl_", par_organ, "_el")
   out_col <- if (organ == "bm") "bmNeut" else paste0(organ, "Neut")
   base_org <- if (organ == "lung") base_lung else if (organ == "liver") base_liver else if (organ == "spleen") base_spleen else s0$bmNeut
 

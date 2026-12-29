@@ -100,7 +100,7 @@ trace_tbl <- tibble::tribble(
   "lge (gE)", "0.001779", "0.0007352", "0.0002080", "uL/(cell*day)", "S1 Data FigS1 (nL/(cell*day) / 1000 per S1 Fig); Table 3",
   "lgk_ratio (gK/gE)", "0.4299", "0.2432", "0.1188", "unitless", "S1 Data FigS1; Table 3",
   "lde (dE)", "0.1357", "0.1571", "0.1949", "1/day", "S1 Data FigS1; Table 3",
-  "ldk (dK)", "0.5788", "0.3650", "0.2366", "1/day", "S1 Data FigS1; Table 3",
+  "lkdeath_nk (dK)", "0.5788", "0.3650", "0.2366", "1/day", "S1 Data FigS1; Table 3",
   "lh_prol (h)", "835.7", "119.6", "42.32", "cells/uL", "S1 Data FigS1 (cells/nL x 1000 per S1 Fig); Table 3",
   "lgam_e (gammaE)", "16.63", "0.6592", "17.63", "unitless", "S1 Data FigS1; Table 3",
   "lgam_k (gammaK)", "0.02631", "0.06989", "0.1944", "unitless", "S1 Data FigS1; Table 3",

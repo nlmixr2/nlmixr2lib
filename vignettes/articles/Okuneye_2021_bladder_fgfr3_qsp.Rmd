@@ -66,7 +66,7 @@ entry; the table collects the structural values in one place.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | FGFR3 dynamics `d/dt(receptor)`, `d/dt(dimer)` | n/a | Equation 1 |
-| Fractional dimer occupancy `phiD = dimer/(rt*tumor)` | n/a | Equation 2 |
+| Fractional dimer occupancy `phiD = dimer/(rtotal_fgfr3*tumor)` | n/a | Equation 2 |
 | Tumor `d/dt(tumor)` | n/a | Equation 3 |
 | CTL `d/dt(ctl)` with checkpoint factor | n/a | Equations 4, 9, 10 |
 | Anti-PD-L1 `d/dt(antipdl1)` | n/a | Equation 8 |
@@ -141,7 +141,7 @@ bind_rows(
 ## Structural invariants
 
 Two exact structural properties of the model provide a strong correctness check.
-The total FGFR3 is conserved, `receptor + 2*dimer = rt*tumor` at all times, and
+The total FGFR3 is conserved, `receptor + 2*dimer = rtotal_fgfr3*tumor` at all times, and
 the fast ligand-independent dimerization drives the fractional occupancy `phiD`
 to its quasi-steady-state value (close to 0.5 here).
 
@@ -295,10 +295,10 @@ stopifnot(
 # Assumptions and deviations
 
 - **FGFR3 initial conditions.** The paper fixes the total FGFR3 per cell
-  (`rt = 1.66e-11 nmol/cell`) and the conservation law `receptor + 2*dimer =
-  rt*tumor`, but does not state how the total is split between free monomer and
+  (`rtotal_fgfr3 = 1.66e-11 nmol/cell`) and the conservation law `receptor + 2*dimer =
+  rtotal_fgfr3*tumor`, but does not state how the total is split between free monomer and
   dimer at time zero. The maintainers start all FGFR3 as free monomer
-  (`receptor(0) = rt*T(0)`, `dimer(0) = 0`); because ligand-independent
+  (`receptor(0) = rtotal_fgfr3*T(0)`, `dimer(0) = 0`); because ligand-independent
   dimerization is fast, the split equilibrates well within the first timestep
   and the choice does not affect the solution.
 
@@ -343,7 +343,7 @@ stopifnot(
   the occupancy driver `phiD^C` is never defined: the text cross-references
   "Appendix A", but Appendix A is the PD-1/PD-L1 derivation; the only
   self-consistent definition (reducing to `phiD` when the drug is absent) is
-  `phiD^C = dimer_active / (rt*tumor)`, which is an inference rather than a
+  `phiD^C = dimer_active / (rtotal_fgfr3*tumor)`, which is an inference rather than a
   stated equation. Second, Equation C.1 feeds the plasma rogaratinib level into
   the tumor through `k12*C1`, but the plasma PK (Appendix B) is fit in
   hour-scale rate constants and dose-proportional (volume-less) concentration

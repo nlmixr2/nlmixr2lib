@@ -72,8 +72,8 @@ model files. The structural equations are:
 | `d/dt(lnode) = k_lung_lnode * lung` | lung-to-lymph-node translocation | Equation 3, Figure 1 |
 | `f(lung) = r` | alveolar-deposition fraction, B_Lung(0) = r*D | Equation 2 initial condition |
 | `k_lung`, `r`, `k_lung_lnode` (defaults) | NiO D 5.0 mg/kg fit | Table 6 |
-| `d/dt(solid) = -k_dis*solid + k_sol*ion` | dissolution | Equation 1 |
-| `d/dt(ion)   =  k_dis*solid - k_sol*ion` | solidification | Equation 1 |
+| `d/dt(solid) = -kdissolution*solid + k_sol*ion` | dissolution | Equation 1 |
+| `d/dt(ion)   =  kdissolution*solid - k_sol*ion` | solidification | Equation 1 |
 | `kdissolution`, `k_sol` (defaults) | NiO B, artificial lysosomal solution | Table 3 |
 
 All burdens below are expressed as a percentage of the administered dose, which

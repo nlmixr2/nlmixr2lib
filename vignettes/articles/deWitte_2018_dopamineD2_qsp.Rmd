@@ -92,9 +92,9 @@ room-temperature kPCA `koff` values fixed as inputs.
 | `lfr50_ant` (default: sertindole) | `1.02` | Estimated (0.50%) | `unitless` | Table S3 (`LFR50 Sertindole`) |
 | `propSd` | `sqrt(0.01) = 0.10` | Estimated (0.30% on variance) | `fraction` | Table S3 (`Proportional error = 0.01`, NONMEM `$SIGMA` variance) |
 | `d/dt(antagonist)` | `-kon_ant*r_free*antagonist + koff_ant*rl` | ODE | `nM/min` | Supplement S3 Eq. 1 |
-| `d/dt(dopamine)` | `-kon_da*r_free*dopamine + (koff_da + rr)*rda` | ODE | `nM/min` | Supplement S3 Eq. 2 |
+| `d/dt(dopamine)` | `-kon_da*r_free*dopamine + (koff_da + krecycle_d2)*rda` | ODE | `nM/min` | Supplement S3 Eq. 2 |
 | `d/dt(rl)` | `kon_ant*r_free*antagonist - koff_ant*rl` | ODE | `nM/min` | Supplement S3 Eq. 3 |
-| `d/dt(rda)` | `kon_da*r_free*dopamine - (koff_da + rr)*rda` | ODE | `nM/min` | Supplement S3 Eq. 4 |
+| `d/dt(rda)` | `kon_da*r_free*dopamine - (koff_da + krecycle_d2)*rda` | ODE | `nM/min` | Supplement S3 Eq. 4 |
 | `r_free` | `rtot - rl - rda` | Algebraic | `nM` | Supplement S3 Eq. 5 |
 | `d/dt(cyclic_amp)` | `(k1 + k0max*rl^hill/(ec50_rl^hill + rl^hill))*(1 - rda^hill/(ic50_rda^hill + rda^hill)) - k2*cyclic_amp - k3*cyclic_amp*pde` | ODE | `AU/min` | Supplement S3 Eq. 6 |
 | `d/dt(pde)` | `k4*cyclic_amp - k5*pde` | ODE | `AU/min` (paper `nM/min`) | Supplement S3 Eq. 7 |
@@ -151,7 +151,7 @@ Every ODE right-hand side is checked term-by-term below:
 | `antagonist` (`nM/min`) | `-kon_ant * r_free * antagonist` | `(1/(nM*min)) * nM * nM` | `nM/min` | `kon_ant = koff_ant / kd_ant` |
 | `antagonist` (`nM/min`) | `+koff_ant * rl` | `(1/min) * nM` | `nM/min` | Exact match |
 | `dopamine` (`nM/min`) | `-kon_da * r_free * dopamine` | `(1/(nM*min)) * nM * nM` | `nM/min` | `kon_da = koff_da / kd_da` |
-| `dopamine` (`nM/min`) | `+(koff_da + rr) * rda` | `(1/min) * nM` | `nM/min` | Exact match |
+| `dopamine` (`nM/min`) | `+(koff_da + krecycle_d2) * rda` | `(1/min) * nM` | `nM/min` | Exact match |
 | `rl`, `rda` (`nM/min`) | Binding / dissociation / recycling | Opposite signs of above | `nM/min` | Conserves `antagonist + rl` and `dopamine + rda` |
 | `cyclic_amp` (`AU/min`) | `(k1 + k0max * Hill_RL) * (1 - Hill_RDA)` | `(AU/min) * unitless` | `AU/min` | `ec50_rl = rtot / lfr50_ant` (`nM`), `ic50_rda = rtot / dafr50` (`nM`) |
 | `cyclic_amp` (`AU/min`) | `-k2 * cyclic_amp` | `(1/min) * AU` | `AU/min` | Exact match |

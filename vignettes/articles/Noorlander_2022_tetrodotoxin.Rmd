@@ -137,7 +137,7 @@ in `L/h`, time is in `h`, and concentrations are in `umol/L` (`uM`).
 
 * Dose conversion from `ug/kg bw` to `umol`: `amt_umol = dose_ugkg * WT / MW`,
   where `MW = 319.27 g/mol = 319.27 ug/umol`.
-* Hepatic clearance: `cell_dl [10^6 cells/kg] * v_liver [kg] * clint_hep [mL/min/10^6 cells] * 60 [min/h] * 1e-3 [L/mL]`
+* Hepatic clearance: `cell_dl [10^6 cells/kg] * v_liver [kg] * clint_hepatic [mL/min/10^6 cells] * 60 [min/h] * 1e-3 [L/mL]`
   gives `clint` in `L/h` (`1.06e-5 L/h` in rat; paper reports `1.1e-5 L/h`), so
   `r_met = clint * cv_liver` has units `umol/h`.
 * Passive glomerular filtration: `gfr = gfr_coef [L/min/kg] * WT [kg] * 60 [min/h]`

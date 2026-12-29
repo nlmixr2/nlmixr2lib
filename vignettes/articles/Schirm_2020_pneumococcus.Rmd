@@ -80,7 +80,7 @@ tibble::tribble(
   "CXCL1 / GROa (cxcl1) + delay (cxcl1_del)", "Eqs 23, 24",
   "CXCL5 / LIX (cxcl5)", "Eq 25",
   "Debris / histologic score (debris)", "Eq 26",
-  "Initial conditions / baselines (p0, eu0, ..., d0)", "Table S1",
+  "Initial conditions / baselines (pneumococci_bal0, eu0, ..., d0)", "Table S1",
   "Cell-kinetic parameters (kp, kcfub_p, de, dn, dmono, dim, ...)", "Table S2",
   "Cytokine/chemokine parameters (kil6_*, dccl2, zil10*, kcxcl1_*, ...)", "Table S3",
   "Intervention parameters (kabio, dabio, zd19*)", "Table S4"

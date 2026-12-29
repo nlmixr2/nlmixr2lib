@@ -140,7 +140,7 @@ tibble::tribble(
   "All three", "fumic (fixed)", "0.9399", "Results, Eq. 3 (SimCYP neutral-compound equation; Table 5: 0.940)",
   "All three", "fub (fixed)", "0.160", "Results; Table 5 (Gilbert-Sandoval et al. 2020)",
   "All three", "bpr (fixed)", "1.03", "Table 5 (SimCYP estimate)",
-  "All three", "qh (fixed)", "90 L/h", "Methods 'Applied formulas', Eqs. 9-10",
+  "All three", "q_hepatic (fixed)", "90 L/h", "Methods 'Applied formulas', Eqs. 9-10",
   "HLM / rCYP3A4", "aaf_cyp3a4 (fixed)", "0.84", "Results, Eq. 6 (from MDZ probe)",
   "HLM / rCYP1A2", "aaf_cyp1a2 (fixed)", "0.72", "Results, Eq. 6 (from PH probe)",
   "All three", "addSd (fixed)", "0 uM", "Not reported; deterministic published curve",
@@ -167,7 +167,7 @@ tibble::tribble(
   "clint_in_vitro (HLM) = vmax_hlm / km_hlm", "[pmol/(min*mg)] / [pmol/uL]", "uL/(min*mg)",
   "clint_in_vitro (rhCYP) = vmax_cyp * abund / km_cyp", "[pmol/(min*pmol)] * [pmol/mg] / [pmol/uL]", "uL/(min*mg)",
   "clh_int = clint_in_vitro * mppgl * liverwt * 60 * 1e-6", "[uL/(min*mg)] * [mg/g] * [g] * [min/h] * [L/uL]", "L/h",
-  "clh_b = qh * fub * clh_u_int_aaf / (qh + fub * clh_u_int_aaf)", "[L/h] * [1] * [L/h] / [L/h]", "L/h"
+  "clh_b = q_hepatic * fub * clh_u_int_aaf / (q_hepatic + fub * clh_u_int_aaf)", "[L/h] * [1] * [L/h] / [L/h]", "L/h"
 ) |>
   knitr::kable(caption = "Dimensional analysis of every ODE rate and IVIVE scaling equation.")
 ```
