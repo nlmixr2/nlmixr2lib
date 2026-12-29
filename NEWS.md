@@ -2,7 +2,7 @@
 
 # development version
 
-- Add van der Togt 2022 (`vanderTogt_2022_tofacitinib`, PRACTICAL study) one-compartment population PK model for oral tofacitinib with zero-order absorption and cobicistat 150 mg once-daily pharmacokinetic boosting in adults with rheumatoid arthritis or psoriatic arthritis.
+- Add Mody 2022 cisplatin + cimetidine ([doi:10.3390/cells12010057](https://doi.org/10.3390/cells12010057)) -- in vitro cell-viability PD models (static concentration-response and time-course) in OCT2-negative Huh7 and OCT2-positive MDA-MB-468 human cancer cell lines.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
