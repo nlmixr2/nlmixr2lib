@@ -11130,8 +11130,12 @@ navbar:
         href: articles/Zhu_2023_oxaliplatin_irinotecan_colorectal_cancer.html
       - text: "Oxaliplatin (vandenHeuvel 2026)"
         href: articles/vandenHeuvel_2026_oxaliplatin.html
+      - text: "Oxaliplatin exvivo pbpk (Catozzi 2023)"
+        href: articles/Catozzi_2023_oxaliplatin_pbpk.html
       - text: "Oxaliplatin organoid (Zhu 2023)"
         href: articles/Zhu_2023_oxaliplatin_irinotecan_colorectal_cancer.html
+      - text: "Oxaliplatin pbpk (Catozzi 2023)"
+        href: articles/Catozzi_2023_oxaliplatin_pbpk.html
       - text: "Oxaliplatin rat (Kobuchi 2020)"
         href: articles/Kobuchi_2020_oxaliplatin_rat.html
       - text: "Oxaliplatin rat (Kobuchi 2021)"
