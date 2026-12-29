@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hennion 2024 *Ixodes ricinus*-Contact Phase Inhibitor (Ir-CPI, BIOX-101) two-compartment linear IV infusion population PK model (`Hennion_2024_ircpi`, PAGE 32 (2024) Abstr 10800) -- healthy adult males with fixed body-weight allometric scaling.
+- Add Happ 2024 amoxicillin murine population PK model (`Happ_2024_amoxicillin_mouse`, [PAGE 32 (2024) Abstr 10809](https://www.page-meeting.org/?abstract=10809)) -- single intragastric amoxicillin in naive and Influenza A / Streptococcus pneumoniae superinfected C57BL/6J mice.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -734,6 +734,8 @@ navbar:
         href: articles/Jeong_2024_amoxicillin.html
       - text: "Amoxicillin mouse (Franck 2021)"
         href: articles/Franck_2021_amoxicillin_mpla_pneumonia.html
+      - text: "Amoxicillin mouse (Happ 2024)"
+        href: articles/Happ_2024_amoxicillin_mouse.html
       - text: "Amoxicillin mpla mouse (Franck 2021)"
         href: articles/Franck_2021_amoxicillin_mpla_pneumonia.html
       - text: "Amoxicillin pig (Lacampagne 2026)"
@@ -19035,6 +19037,7 @@ articles:
   - articles/Hanzel_2022_vedolizumab
   - articles/Hao_2013_azithromycin_mouse
   - articles/Hao_2018_tacrolimus
+  - articles/Happ_2024_amoxicillin_mouse
   - articles/Harada_2025_cyanide_pbpk
   - articles/Haraya_2021_genericMab
   - articles/Haraya_2023_fcrn_engineered_mab_allometry
