@@ -1080,6 +1080,8 @@ navbar:
         href: articles/Ngara_2020_atazanavir_ritonavir_hair.html
       - text: "Atazanavir (Rekic 2011)"
         href: articles/Rekic_2011_atazanavir.html
+      - text: "Atazanavir (vanDyk 2025)"
+        href: articles/vanDyk_2025_atazanavir.html
       - text: "Atazanavir (vanDyk 2026)"
         href: articles/vanDyk_2026_atazanavir.html
       - text: "Atazanavir a5231 (Kengo 2025)"
@@ -22068,6 +22070,7 @@ articles:
   - articles/phenylalanine_charbonneau_2021
   - articles/vanBeek_2021_isoniazid
   - articles/vanDijkman_2019_dexmedetomidine
+  - articles/vanDyk_2025_atazanavir
   - articles/vanDyk_2026_atazanavir
   - articles/vanEijk_2022_paclitaxel
   - articles/vanErp_2010_sunitinib

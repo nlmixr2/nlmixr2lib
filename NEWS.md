@@ -2,6 +2,8 @@
 
 # development version
 
+- Add van Dyk 2025 ritonavir-boosted atazanavir pediatric population PK model (PAGE 33 Abstr 11722 and poster, <https://www.page-meeting.org/?abstract=11722>) -- interim fat-free-mass-scaled CHAPAS-4 and VirTUAL model (`vanDyk_2025_atazanavir`) with rifampicin simulation assumptions.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
