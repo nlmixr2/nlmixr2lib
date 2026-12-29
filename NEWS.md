@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Bei 2020 nivolumab exposure-response models ([doi:10.1111/cas.14252](https://doi.org/10.1111/cas.14252)) -- eleven logistic and Cox models for safety, overall survival and objective response supporting the 240 mg flat dose in Japanese and global patients with advanced cancers.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
