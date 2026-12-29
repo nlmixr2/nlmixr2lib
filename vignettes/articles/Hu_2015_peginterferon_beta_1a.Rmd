@@ -1,0 +1,546 @@
+---
+title: "Peginterferon beta-1a in renal impairment (Hu 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Peginterferon beta-1a in renal impairment (Hu 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+PKNCA::PKNCA.options(progress = FALSE)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Hu_2015_peginterferon_beta_1a"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Hu_2015_peginterferon_beta_1a"))$description`
+* Article: [J Clin Pharmacol. 2015;55(2):179-188](https://doi.org/10.1002/jcph.390)
+  (open access, PMC4303928)
+
+The later phase 3 population PK analysis of the same drug in relapsing multiple
+sclerosis is packaged separately as `Hu_2017_peginterferon_beta_1a`.
+
+# Population
+
+Hu 2015 is a single-dose, open-label, multicentre phase 1 study
+(NCT01119781) of subcutaneous peginterferon beta-1a in 35 adults grouped by
+Cockcroft-Gault creatinine clearance (CrCl) under CHMP guidance (Table 1):
+normal renal function (CrCl > 80 mL/min, n = 6, mean CrCl 111 mL/min), mild
+(> 50 to <= 80, n = 9, mean 70.1), moderate (> 30 to <= 50, n = 6, mean 39.2)
+and severe renal impairment (<= 30, n = 8, mean 23.5), and end-stage renal
+disease (ESRD) on hemodialysis two to three times a week (n = 6; CrCl not
+estimable). Mean age was 58.9 years (range 36-75), 63% were male, and mean
+weight was 80.7 kg (group means 71.2-87.9 kg). Thirty subjects (six per group)
+received 125 ug; three mild and two severe subjects received 63 ug first. ESRD
+subjects were dosed about 2 hours after a hemodialysis session, and the next
+sessions were three, five and seven days after the dose. Serum was sampled to
+672 hours (ELISA LLOQ 31.3 pg/mL).
+
+The same information is available programmatically via
+`readModelDb("Hu_2015_peginterferon_beta_1a")$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source in
+`inst/modeldb/specificDrugs/Hu_2015_peginterferon_beta_1a.R`; the table
+collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl_nonesrd` | `log(2.12)` L/h | Table 3, CL (at CrCl 31 mL/min) |
+| `lvc_nonesrd` | `log(229)` L | Table 3, V |
+| `lcl_esrd` | `log(2.76)` L/h | Table 3, CL_ESRD |
+| `lvc_esrd` | `log(305)` L | Table 3, V_ESRD |
+| `lka_excess` | `log(0.0448)` 1/h | Table 3, DKa; Eq. 4 |
+| `lkel_hemodialysis` | `log(0.0454)` 1/h | Table 3, Kdialysis; Eq. 3 |
+| `lfdepot` | `fixed(log(1))` | Methods, "F was not identifiable and was fixed as 1" |
+| `e_crcl_cl` | `0.00500` per mL/min | Table 3, CL_CrCl_COV; Eq. 6 |
+| `etalcl_nonesrd`, `etalvc_nonesrd` | 0.106, 0.123 (cov), 0.194 | Table 3, omega2 CL, covV_CL, omega2 V |
+| `etalcl_esrd`, `etalvc_esrd` | 0.182, 0.245 (cov), 0.561 | Table 3, omega2 CL_ESRD, covV_CL_ESRD, omega2 V_ESRD |
+| `etalka` | 0.166 | Table 3, omega2 Ka |
+| `expSd` | 0.234 | Table 3, SD with sigma2 fixed to 1; Eq. 5 |
+| `kel = cl/vc + RRT_HEMODIAL_ACTIVE * kel_hemodialysis` | -- | Eq. 3 |
+| `ka = (ka_excess + cl/vc) * exp(etalka)` | -- | Eq. 4 |
+| `cl = TVCL * (1 + e_crcl_cl * (CRCL - 31))` | -- | Eq. 6 (printed `3100`, see Assumptions) and Eq. 9 |
+| `Cc ~ lnorm(expSd)` | -- | Eq. 5 |
+
+```{r model}
+mod <- readModelDb("Hu_2015_peginterferon_beta_1a")
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+The typical CL reproduces the paper's Eq. 9,
+CL/F (mL/min) = 29.8 + 0.176 x CrCl, only with the reference CrCl of 31 mL/min:
+
+```{r eq9}
+cl_ref_mlmin <- 2.12 * 1000 / 60
+eq9 <- c(
+  intercept = cl_ref_mlmin * (1 - 0.005 * 31),
+  slope = cl_ref_mlmin * 0.005
+)
+round(eq9, 3)
+stopifnot(abs(eq9[["intercept"]] - 29.8) < 0.1, abs(eq9[["slope"]] - 0.176) < 0.002)
+```
+
+# Virtual cohort
+
+Each renal-function group gets 100 virtual subjects. CrCl is drawn from a
+normal distribution with the Table 1 group mean and SD and truncated to the
+group's CHMP bounds. ESRD subjects carry `RENALIMP_ESRD = 1`, and their CrCl
+is set to 0 (it does not enter their clearance). All subjects receive a single
+125 ug SC dose.
+
+```{r cohort}
+set.seed(2015)
+rxode2::rxSetSeed(2015)
+n_per_group <- 100
+
+group_def <- tibble::tribble(
+  ~group, ~crcl_mean, ~crcl_sd, ~crcl_lo, ~crcl_hi, ~esrd,
+  "Normal",   111,  14,  80.01, 150, 0,
+  "Mild",     70.1, 8.6, 50.01, 80,  0,
+  "Moderate", 39.2, 6.8, 30.01, 50,  0,
+  "Severe",   23.5, 3.9, 10,    30,  0,
+  "ESRD",     NA,   NA,  NA,    NA,  1
+)
+group_levels <- group_def$group
+
+draw_crcl <- function(n, mean, sd, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- stats::rnorm(n, mean, sd)
+    out <- c(out, x[x > lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+
+cohort <- group_def |>
+  dplyr::group_by(group) |>
+  dplyr::reframe(
+    CRCL = if (esrd[1] == 1) {
+      rep(0, n_per_group)
+    } else {
+      draw_crcl(n_per_group, crcl_mean, crcl_sd, crcl_lo, crcl_hi)
+    },
+    RENALIMP_ESRD = esrd[1]
+  ) |>
+  dplyr::mutate(
+    group = factor(group, levels = group_levels),
+    id = dplyr::row_number()
+  ) |>
+  dplyr::arrange(id)
+
+cohort |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(n = dplyr::n(), mean_CRCL = mean(CRCL), .groups = "drop") |>
+  knitr::kable(digits = 1, caption = "Virtual cohort by renal-function group.")
+```
+
+# Event table with hemodialysis sessions
+
+`RRT_HEMODIAL_ACTIVE` switches the dialysis rate constant on and off. Each
+session is assumed to last 4 hours (the paper's "4-hour hemodialysis
+session"). With rxode2's default last-observation-carried-forward covariate
+interpolation, a record at the session start carrying 1 and a record at the
+session end carrying 0 bound each session exactly, so the helper below adds
+both boundaries to the observation grid.
+
+```{r events-helper}
+session_hours <- 4
+
+hd_active <- function(time, starts) {
+  out <- rep(0, length(time))
+  for (s in starts) {
+    out[time >= s & time < s + session_hours] <- 1
+  }
+  out
+}
+
+build_events <- function(subjects, obs_times, dose_ug = 125, hd_starts = numeric(0),
+                         dose_times = 0) {
+  boundaries <- c(hd_starts, hd_starts + session_hours)
+  times <- sort(unique(c(obs_times, boundaries)))
+  obs <- tidyr::expand_grid(id = subjects$id, time = times) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central")
+  dose <- tidyr::expand_grid(id = subjects$id, time = dose_times) |>
+    dplyr::mutate(evid = 1L, amt = dose_ug, cmt = "depot")
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::left_join(subjects, by = "id") |>
+    dplyr::mutate(
+      RRT_HEMODIAL_ACTIVE = ifelse(RENALIMP_ESRD == 1, hd_active(time, hd_starts), 0)
+    ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    as.data.frame()
+}
+```
+
+# Single-dose simulation (Table 2 and Figure 1)
+
+ESRD subjects follow the study schedule: dosed about 2 hours after a session,
+then dialysed at 3, 5 and 7 days post-dose.
+
+```{r sim-single}
+study_hd <- c(72, 120, 168)
+obs_grid <- c(seq(0, 72, by = 2), seq(76, 672, by = 4))
+ev_single <- build_events(cohort, obs_grid, hd_starts = study_hd)
+
+sim_single <- rxode2::rxSolve(
+  mod, ev_single,
+  keep = c("group", "CRCL", "RENALIMP_ESRD"),
+  returnType = "data.frame"
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::distinct(id, time, .keep_all = TRUE)
+stopifnot(!anyNA(sim_single$Cc))
+```
+
+```{r fig1, fig.height = 5}
+sim_single |>
+  dplyr::group_by(group, time) |>
+  dplyr::summarise(
+    median = stats::median(Cc) * 1000,
+    lo = stats::quantile(Cc, 0.05) * 1000,
+    hi = stats::quantile(Cc, 0.95) * 1000,
+    .groups = "drop"
+  ) |>
+  dplyr::filter(time > 0, time <= 336) |>
+  ggplot(aes(time / 24, median)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line() +
+  geom_hline(yintercept = 31.3, linetype = "dotted") +
+  facet_wrap(~group) +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(10, NA)) +
+  labs(
+    x = "Time after dose (days)", y = "Peginterferon beta-1a (pg/mL)",
+    caption = "Median and 90% interval; dotted line = LLOQ 31.3 pg/mL."
+  ) +
+  theme_bw()
+```
+
+Replicates Figure 1a and 1b of Hu 2015 (observed means), as simulated medians
+and 90% intervals. The ESRD panel shows the stepwise drops at each dialysis
+session.
+
+## PKNCA
+
+```{r pknca-single}
+conc_single <- sim_single |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, group)
+
+dose_single <- ev_single |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, group)
+
+conc_obj <- PKNCA::PKNCAconc(conc_single, Cc ~ time | group + id)
+dose_obj <- PKNCA::PKNCAdose(dose_single, amt ~ time | group + id)
+
+intervals <- data.frame(
+  start = 0, end = c(336, Inf),
+  cmax = c(TRUE, FALSE), tmax = c(TRUE, FALSE), auclast = c(TRUE, FALSE),
+  half.life = c(FALSE, TRUE), cl.obs = c(FALSE, TRUE)
+)
+nca_single <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+)
+```
+
+Table 2 reports geometric means for the CrCl-defined groups (columns "A");
+`ncaComparisonTable()` compares them with the simulated medians, which for
+log-normal quantities estimate the same centre. Cmax is converted from pg/mL
+to ng/mL and CL/F from L/h to the model's ug/(ng/mL) = L, per hour.
+
+```{r nca-compare}
+published_single <- tibble::tribble(
+  ~group, ~cmax, ~tmax, ~auclast, ~half.life, ~cl.obs,
+  "Normal", 0.308, 37.0, 35.0, 52.4, 3.25,
+  "Mild", 0.392, 37.0, 45.6, 50.6, 2.61,
+  "Moderate", 0.389, 41.6, 48.9, 47.5, 2.47,
+  "Severe", 0.438, 28.0, 53.5, 77.8, 1.99,
+  "ESRD", 0.286, 52.0, 31.0, 44.2, 3.79
+)
+
+nca_res_single <- as.data.frame(nca_single$result) |>
+  dplyr::mutate(group = as.character(group))
+
+cmp_single <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res_single,
+  reference = published_single,
+  by = "group",
+  units = c(
+    cmax = "ng/mL", tmax = "h", auclast = "h*ng/mL",
+    half.life = "h", cl.obs = "L/h"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_single,
+  caption = "Simulated (median) vs. Hu 2015 Table 2 (geometric mean), single 125 ug SC dose. AUClast is AUC0-336 h. * differs by > 20%."
+)
+```
+
+Most rows agree within 20%. The starred rows are expected from how the
+comparison is built rather than from the model:
+
+* Table 2 is non-compartmental on the observed data, in which concentrations
+  were below the LLOQ by 336 hours, so the observed AUC0-336 h and terminal
+  half-life are truncated; the simulation is not censored.
+* The terminal half-lives (starred) are where the two analyses differ most.
+  The observed half-lives come from a terminal phase cut short by the LLOQ,
+  while the simulated ones use the full 672-hour profile. For ESRD the
+  observed apparent half-life (44 h) includes the three dialysis sessions
+  inside the fitted window; the simulated terminal phase starts after the
+  last session, where only the body clearance acts.
+* Tmax is the least precise NCA quantity with six subjects and the study's
+  sparse sampling (6, 12, 24, 36, 48, 72 h); the severe and ESRD groups differ
+  by about one sampling interval.
+* The six subjects per group are a small sample. The normal-function group's
+  observed CL/F (3.25 L/h) is higher than the population model's typical value
+  at its mean CrCl (2.12 x (1 + 0.005 x 80) = 2.97 L/h); the population
+  estimate pools all 29 non-ESRD subjects through the linear CrCl relationship.
+
+The structural check is the exposure ratio across groups, which the CrCl
+effect fixes: Table 2's AUC ratios are 1.30, 1.40 and 1.53 for mild, moderate
+and severe versus normal.
+
+```{r auc-ratio}
+auc_med <- nca_res_single |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(auc = stats::median(PPORRES), .groups = "drop")
+auc_ratio <- setNames(auc_med$auc / auc_med$auc[auc_med$group == "Normal"], auc_med$group)
+round(auc_ratio, 2)
+stopifnot(
+  abs(auc_ratio[["Severe"]] - 1.53) < 0.25,
+  auc_ratio[["Severe"]] > auc_ratio[["Mild"]]
+)
+```
+
+# Hemodialysis schedules (Figure 3)
+
+Hu 2015 simulated a typical ESRD subject (between-subject and residual
+variability set to zero) under four thrice-weekly schedules and reported that
+dialysis removed 20-27% of the dose; the text gives 23% for the study schedule
+(3, 5 and 7 days), 26% for 2, 4 and 6 days and 22% for 1, 3 and 5 days. It also
+reports a 20% concentration drop over a 4-hour session. The amount removed is
+the integral of `kel_hemodialysis x central` over the sessions.
+
+The simulated range (about 18-27%) matches the paper's 20-27%. The
+per-schedule figures do not line up one for one: the model removes the most
+with sessions at 1, 3, 5 and 8 days and the least with the study schedule,
+whereas the text quotes 26% for 2, 4 and 6 days, 23% for the study schedule
+and 22% for 1, 3 and 5 days. The text's figures name three sessions where the
+Methods list four, and the paper does not say how the amount removed was
+computed, so the per-schedule values are not used for assertions; the check
+below is on the range.
+
+```{r hd-schedules}
+schedules <- list(
+  "Schedule 1: 3, 5, 7 d" = c(72, 120, 168),
+  "Schedule 2: 2, 4, 6, 9 d" = c(48, 96, 144, 216),
+  "Schedule 3: 1, 3, 5, 8 d" = c(24, 72, 120, 192),
+  "Schedule 4: 0.5 h, 3, 5, 7, 10 d" = c(0.5, 72, 120, 168, 240)
+)
+esrd_subject <- data.frame(id = 1L, CRCL = 0, RENALIMP_ESRD = 1)
+kel_hd <- 0.0454
+fine_grid <- seq(0, 336, by = 0.05)
+
+hd_sims <- lapply(names(schedules), function(nm) {
+  ev <- build_events(esrd_subject, fine_grid, hd_starts = schedules[[nm]])
+  rxode2::rxSolve(mod_typ, ev, returnType = "data.frame") |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::distinct(time, .keep_all = TRUE) |>
+    dplyr::mutate(
+      schedule = nm,
+      active = hd_active(time, schedules[[nm]])
+    )
+})
+hd_sim <- dplyr::bind_rows(hd_sims)
+
+removed <- hd_sim |>
+  dplyr::group_by(schedule) |>
+  dplyr::arrange(time, .by_group = TRUE) |>
+  dplyr::summarise(
+    pct_dose_removed = 100 * sum(
+      diff(time) * (head(kel_hd * central * active, -1) +
+        tail(kel_hd * central * active, -1)) / 2
+    ) / 125,
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(published = c("23%", "26% (2, 4, 6 d)", "22% (1, 3, 5 d)", "within 20-27%"))
+knitr::kable(removed, digits = 1, caption = "Percent of the 125 ug dose removed by dialysis, typical ESRD subject.")
+
+stopifnot(all(removed$pct_dose_removed > 15 & removed$pct_dose_removed < 30))
+```
+
+```{r hd-drop}
+s1 <- hd_sim |> dplyr::filter(schedule == names(schedules)[1])
+drop_first <- 1 - s1$Cc[which.min(abs(s1$time - 76))] / s1$Cc[which.min(abs(s1$time - 72))]
+round(100 * drop_first, 1)
+stopifnot(abs(100 * drop_first - 20) < 4)
+```
+
+The first session of the study schedule lowers the typical concentration by
+about `r round(100 * drop_first)`% (paper: 20% predicted, 24% observed).
+
+```{r fig3, fig.height = 5}
+hd_sim |>
+  dplyr::filter(time <= 336) |>
+  ggplot(aes(time / 24, Cc * 1000)) +
+  geom_line() +
+  geom_hline(yintercept = 31.3, linetype = "dashed") +
+  facet_wrap(~schedule) +
+  labs(x = "Time after dose (days)", y = "Peginterferon beta-1a (pg/mL)") +
+  theme_bw()
+```
+
+Replicates Figure 3 of Hu 2015 (typical ESRD profiles under four dialysis
+schedules; dashed line = LLOQ).
+
+# Steady state, normal vs severe renal impairment (Figure 2)
+
+The paper simulated 125 ug every 2 weeks to steady state for subjects with
+normal function and severe impairment, using the study's own demographics and
+parameter uncertainty, and reported median steady-state Cmax of 346 pg/mL
+(normal) and 373 pg/mL (severe) and median AUC over the dosing interval of
+42.3 and 61.6 ng h/mL. Here 150 subjects per group are simulated without
+parameter uncertainty, CrCl drawn as above; the eighth dosing interval is
+analysed.
+
+```{r sim-ss}
+rxode2::rxSetSeed(20151)
+ss_cohort <- dplyr::bind_rows(
+  data.frame(
+    group = "Normal",
+    CRCL = draw_crcl(150, 111, 14, 80.01, 150)
+  ),
+  data.frame(
+    group = "Severe",
+    CRCL = draw_crcl(150, 23.5, 3.9, 10, 30)
+  )
+) |>
+  dplyr::mutate(id = dplyr::row_number(), RENALIMP_ESRD = 0)
+
+tau <- 336
+last_start <- 7 * tau
+ss_grid <- c(seq(0, last_start - 24, by = 24), seq(last_start, last_start + tau, by = 4))
+ev_ss <- build_events(ss_cohort, ss_grid, dose_times = seq(0, last_start, by = tau))
+
+sim_ss <- rxode2::rxSolve(mod, ev_ss, keep = "group", returnType = "data.frame") |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::distinct(id, time, .keep_all = TRUE)
+stopifnot(!anyNA(sim_ss$Cc))
+
+conc_ss <- sim_ss |>
+  dplyr::filter(time >= last_start) |>
+  dplyr::select(id, time, Cc, group)
+dose_ss <- ev_ss |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, group)
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_ss, Cc ~ time | group + id),
+  PKNCA::PKNCAdose(dose_ss, amt ~ time | group + id),
+  intervals = data.frame(start = last_start, end = last_start + tau, cmax = TRUE, auclast = TRUE)
+))
+
+published_ss <- tibble::tribble(
+  ~group, ~cmax, ~auclast,
+  "Normal", 0.346, 42.3,
+  "Severe", 0.373, 61.6
+)
+nca_res_ss <- as.data.frame(nca_ss$result)
+cmp_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res_ss,
+  reference = published_ss,
+  by = "group",
+  units = c(cmax = "ng/mL", auclast = "h*ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_ss,
+  caption = "Steady-state medians, 125 ug every 2 weeks: simulated vs. Hu 2015 Results (Figure 2 text). * differs by > 20%."
+)
+
+ss_med <- nca_res_ss |>
+  dplyr::group_by(group, PPTESTCD) |>
+  dplyr::summarise(med = stats::median(PPORRES), .groups = "drop") |>
+  dplyr::left_join(
+    tidyr::pivot_longer(published_ss, -group, names_to = "PPTESTCD", values_to = "pub"),
+    by = c("group", "PPTESTCD")
+  )
+stopifnot(all(abs(ss_med$med / ss_med$pub - 1) < 0.2))
+```
+
+```{r fig2}
+sim_ss |>
+  dplyr::filter(time >= last_start) |>
+  dplyr::group_by(group, time) |>
+  dplyr::summarise(
+    p05 = stats::quantile(Cc, 0.05) * 1000,
+    p50 = stats::median(Cc) * 1000,
+    p95 = stats::quantile(Cc, 0.95) * 1000,
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(c(p05, p50, p95), names_to = "percentile", values_to = "conc") |>
+  ggplot(aes((time - last_start) / 24, conc, linetype = group, group = interaction(group, percentile))) +
+  geom_line() +
+  geom_hline(yintercept = 31.3, linetype = "dotted") +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose at steady state (days)", y = "Peginterferon beta-1a (pg/mL)",
+    linetype = NULL
+  ) +
+  theme_bw()
+```
+
+Replicates Figure 2 of Hu 2015 (5th, 50th and 95th percentiles at steady
+state; dotted line = LLOQ).
+
+# Assumptions and deviations
+
+* **CrCl reference value.** Eq. 6 is printed as `CrCl - 3100`. The text says
+  the typical CL refers to a CrCl of 31 mL/min, and Eq. 9 (29.8 + 0.176 x CrCl
+  mL/min) is reproduced only with 31 (checked above), so the model centres on
+  31 mL/min.
+* **Ka random effect.** Eq. 4 prints `(DKa + CL_i / V_Ci)` in parentheses, and
+  Table 3 labels the variance "Inter-subject variance of Ka", so the model
+  applies the Ka random effect to the whole absorption rate constant,
+  `ka = (ka_excess + cl / vc) * exp(etalka)`. Under this reading ka stays above
+  the off-dialysis elimination rate constant except for random effects more than
+  about 4.3 SD below zero, so the paper's constraint holds in practice.
+* **Absorption rate quoted in the text.** The Results quote an absorption rate
+  of 0.0556 1/h. The typical value at the reference CrCl is
+  0.0448 + 2.12 / 229 = 0.0541 1/h; 0.0556 corresponds to a CrCl of about
+  64 mL/min. The model uses the Table 3 estimates.
+* **ESRD stratum.** CL and V and their correlated IIV block are estimated
+  separately for ESRD subjects (Methods: "separate theta values"), with no CrCl
+  effect. The maintainers ratified the symmetric `_esrd` / `_nonesrd` stratum
+  levels for this split, selected by `RENALIMP_ESRD`. CrCl must still be
+  supplied as a finite number for ESRD subjects; it is multiplied by zero.
+* **Dialysis arm.** Kdialysis is a first-order rate constant added to K10
+  during a session (Eq. 3). It is registered as `lkel_hemodialysis`, the
+  rate-constant counterpart of `lcl_hemodialysis`, and written into `cl` as
+  `kel_hemodialysis x vc` so that the `RRT_HEMODIAL_ACTIVE` gate acts directly
+  on the ODE.
+* **Session length and timing.** The paper reports a 4-hour session; every
+  simulated session lasts 4 hours and starts on the day stated in the schedule.
+  In the paper's Schedule 1 the session before dosing ends about 2 hours before
+  the dose and removes no drug, so it is omitted.
+* **Virtual cohort.** CrCl is drawn from normal distributions with the Table 1
+  group means and SDs, truncated to the CHMP group bounds; the paper's
+  steady-state simulation used the study subjects' own covariates and parameter
+  uncertainty, which this vignette does not reproduce.
+* **No PD model.** Neopterin was analysed by NCA only; there is no PD model to
+  package.
+* **Supplements.** Supplementary Figures S1 (CL/F versus CrCl and MDRD-GFR)
+  and S2 (VPC) and Supplementary Table S3 (adverse events) contain no model
+  parameters.

@@ -980,6 +980,7 @@
 - Add Balevic 2022 hydroxychloroquine and desethylhydroxychloroquine ([doi:10.1136/lupus-2022-000811](https://doi.org/10.1136/lupus-2022-000811)) -- children and adolescents with paediatric systemic lupus erythematosus.
 
 - Add Panetta 2021 oral sorafenib pediatric population PK and grade >= 2 hand-foot skin reaction (HFSR) Cox exposure-toxicity models ([doi:10.1111/cts.13069](https://doi.org/10.1111/cts.13069)) -- pediatric and young-adult solid-tumor patients (ANGIO1 study, N = 35 PK; N = 45 HFSR).
+- Add Hu 2015 peginterferon beta-1a ([doi:10.1002/jcph.390](https://doi.org/10.1002/jcph.390)) -- adults with normal renal function, mild to severe renal impairment, or ESRD on hemodialysis.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
