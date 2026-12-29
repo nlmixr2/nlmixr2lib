@@ -9834,6 +9834,8 @@ navbar:
         href: articles/Athanassa_2025_minocycline.html
       - text: "Minocycline mouse (Sharma 2016)"
         href: articles/Sharma_2016_tetracyclines_wolbachia.html
+      - text: "Mirabegron (RiberaArmengol 2022)"
+        href: articles/RiberaArmengol_2022_mirabegron.html
       - text: "Miridesap (Sahota 2015)"
         href: articles/Sahota_2015_miridesap.html
       - text: "Mirikizumab (Chua 2025)"
@@ -20456,6 +20458,7 @@ articles:
   - articles/Rhodes_2018_h56ic31_qsp
   - articles/Ribba_2022_ctdna_tumor_size
   - articles/Ribba_2024_parkinson_progression
+  - articles/RiberaArmengol_2022_mirabegron
   - articles/Riccobene_2016_ceftaroline
   - articles/Riccobene_2017_ceftaroline
   - articles/Rich_2026_momelotinib

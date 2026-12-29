@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Ribera Armengol and Chappell (2022) five-compartment oral controlled-release mirabegron population PK model (`RiberaArmengol_2022_mirabegron`, [PAGE 30 Abstr 10012](https://www.page-meeting.org/?abstract=10012)) -- three-compartment sequential absorption chain, plasma compartment, and unobserved bladder detrusor peripheral compartment fitted in Monolix to pooled published 50 mg plasma PK datasets.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
