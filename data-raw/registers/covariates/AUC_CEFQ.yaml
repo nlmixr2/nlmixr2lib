@@ -17,10 +17,17 @@ description: 'Cefquinome area under the serum concentration-time curve over the 
   by 24 when reproducing that paper''s targets. Units: equivalently `mg*h/L`. Document
   per-model via `covariateData[[AUC_CEFQ]]$units` if a different exposure unit is
   reported.'
+source_aliases:
+- alias: AUC24h
+  note: Zhang 2021 (Front Vet Sci 8:751957) defines AUC24h of an ex vivo serum or tissue
+    cage fluid sample as the sample's cefquinome concentration multiplied by 24 h and
+    divides it by the MIC (0.016 ug/mL).
 example_models:
 - Gao_2025_cefquinome_pkpd_index.R
 - Gu_2015_cefquinome_aucmic.R
 - Ahmad_2015_cefquinome_pkpd_index.R
+- Zhang_2021_cefquinome_serum_aucmic.R
+- Zhang_2021_cefquinome_tcf_aucmic.R
 notes: 'Reference: set to 0 for drug-free control records so the sigmoid term vanishes
   and the predicted 24 h change in bacterial count reduces to the no-drug value. Specific
   scope -- cefquinome-specific. The founding example uses a 24 h interval-AUC convention;
