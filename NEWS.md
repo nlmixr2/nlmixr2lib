@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Morcos 2018 alectinib overall-survival Cox proportional-hazards model (`Morcos_2018_alectinib_os`, doi:10.1007/s00280-018-3597-5) -- relative-hazard model (no baseline hazard, no exposure term) driven by natural-log baseline tumor size and prior crizotinib treatment duration in crizotinib-resistant ALK-positive NSCLC patients (NP28673 and NP28761, n = 207); registers `T_PRIOR_CRIZOTINIB`.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
