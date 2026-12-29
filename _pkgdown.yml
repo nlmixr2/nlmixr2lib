@@ -12964,6 +12964,10 @@ navbar:
         href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Rifapentine ttp (Gewitz 2021)"
         href: articles/Gewitz_2021_tb_ttp.html
+      - text: "Rifaximin aucmic (Wang 2023)"
+        href: articles/Wang_2023_rifaximin.html
+      - text: "Rifaximin mouse (Wang 2023)"
+        href: articles/Wang_2023_rifaximin.html
       - text: "Riliprubart (Chow 2023)"
         href: articles/Chow_2023_riliprubart.html
       - text: "Rilonacept (FDA 2021)"
@@ -21419,6 +21423,7 @@ articles:
   - articles/Wang_2023_dorzagliatin
   - articles/Wang_2023_methotrexate
   - articles/Wang_2023_polymyxinB
+  - articles/Wang_2023_rifaximin
   - articles/Wang_2023_teicoplanin
   - articles/Wang_2023_zoledronicAcid
   - articles/Wang_2024_amphenmulin
