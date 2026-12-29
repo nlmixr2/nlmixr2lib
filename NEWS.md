@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Karlsson et al. (2023) gadoxetate DCE-MRI hepatic disposition and chemokine-antagonist (CKA) dose-response models (`Karlsson_2023_gadoxetate_rat` and `Karlsson_2023_gadoxetate_human`, [PLoS One 2023;18(1):e0279168](https://doi.org/10.1371/journal.pone.0279168)) -- extended Patlak model of gadoxetate hepatic uptake and biliary excretion inhibited by CKA in male Han Wistar rats (n = 30) and its translational projection to chronic liver disease patients (n = 35).
+- Add van der Hoek 2022 oral telmisartan ([doi:10.1002/cpt.2744](https://doi.org/10.1002/cpt.2744)) -- adult patients with type 2 diabetes and albuminuria (ROTATE-2 PK substudy).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
