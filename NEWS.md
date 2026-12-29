@@ -2,7 +2,7 @@
 
 # development version
 
-- Add van Maanen 2025 amyloid plaque turnover joint exposure-response model for verubecestat and four anti-amyloid mAbs (`vanMaanen_2025_amyloid_page11724`, PAGE 33 [2025] Abstr 11724 [www.page-meeting.org/?abstract=11724]) -- Alzheimer's disease patients (earlier conference-poster fit distinct from `vanMaanen_2025_amyloid`).
+- Add Wang 2025 emtricitabine ([PAGE 33 (2025) Abstr 11742](https://www.page-meeting.org/?abstract=11742)) -- children and adolescents aged 2 to <18 years with HIV-1.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
