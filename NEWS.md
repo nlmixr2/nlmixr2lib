@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Engbers 2021 caffeine ([PAGE 29 Abstr 9692](https://www.page-meeting.org/?abstract=9692)) -- preterm infants with apnea of prematurity.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
