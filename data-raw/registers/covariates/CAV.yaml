@@ -321,9 +321,17 @@ example_models:
 - Yin_2021b_trastuzumabDeruxtecan_orr.R
 - Yin_2021b_trastuzumabDeruxtecan_anemia.R
 - Yin_2021b_trastuzumabDeruxtecan_anemia_grade3.R
-- Cole_2024_levonorgestrel_norplant.R
-- Cole_2024_levonorgestrel_sinoImplant.R
-- Cole_2024_levonorgestrel_jadelle.R
+- Bei_2020_nivolumab_ae_dcd.R
+- Bei_2020_nivolumab_ae_grade3.R
+- Bei_2020_nivolumab_imae_grade2.R
+- Bei_2020_nivolumab_orr_mel.R
+- Bei_2020_nivolumab_orr_nsclc_nonsquam.R
+- Bei_2020_nivolumab_orr_nsclc_squam.R
+- Bei_2020_nivolumab_orr_rcc.R
+- Bei_2020_nivolumab_os_mel.R
+- Bei_2020_nivolumab_os_nsclc_nonsquam.R
+- Bei_2020_nivolumab_os_nsclc_squam.R
+- Bei_2020_nivolumab_os_rcc.R
 notes: 'Reference: used in Emax/EC50 (e.g., `Emax * CAV / (EC50 + CAV)`) or power
   (e.g., `(CAV / CavMedian)^exponent`) drug-effect terms. Set to 0 for placebo periods.
   Specific scope because the value is intrinsically tied to the modelled drug -- there
