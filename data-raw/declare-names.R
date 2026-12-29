@@ -2,10 +2,11 @@
 # drop names nobody uses any more from the grandfathered list.
 #
 #   Rscript data-raw/declare-names.R [--check] <model> [<model> ...]
-#   Rscript data-raw/declare-names.R [--check] --changed
+#   Rscript data-raw/declare-names.R [--check] [--prune] --changed
 #
 # Run from the package root after data-raw/rename-names.R. `--changed` takes
 # the model files that differ from HEAD. `--check` reports and writes nothing.
+# `--prune` also removes from a declaration the names the register holds.
 #
 # A renamed parameter keeps its meaning but not its standing: the old spelling
 # may have been on inst/references/unregistered-parameter-names.txt, which
@@ -73,14 +74,15 @@ declarationText <- function(names, indent, width = 120L) {
   )
 }
 
-# The lines of `file` with `add` declared. An existing declaration is rewritten
-# in place; a new one goes on the line before `ini(`.
-addDeclarations <- function(file, add) {
+# The lines of `file` with `add` declared and `drop` no longer declared. An
+# existing declaration is rewritten in place, or removed when no name is left;
+# a new one goes on the line before `ini(`.
+addDeclarations <- function(file, add, drop = character()) {
   lines <- readLines(file, warn = FALSE, encoding = "UTF-8")
   exprs <- parse(text = lines, keep.source = TRUE)
   statements <- bodyStatements(exprs)
   old <- declaredNames(statements)
-  all <- unique(c(old, add))
+  all <- setdiff(unique(c(old, add)), drop)
   pd <- utils::getParseData(exprs)
   start <- pd$line1[pd$token == "SYMBOL" & pd$text == "paper_specific_parameters"]
   if (length(old) || length(start)) {
@@ -95,7 +97,13 @@ addDeclarations <- function(file, add) {
       stop(file, ": the declaration carries a comment; edit it by hand")
     }
     indent <- sub("^([ \t]*).*$", "\\1", lines[[start]])
-    out <- c(lines[seq_len(start - 1L)], declarationText(all, indent), lines[-seq_len(end)])
+    rest <- lines[-seq_len(end)]
+    if (!length(all) && length(rest) && !nzchar(trimws(rest[[1L]]))) {
+      rest <- rest[-1L]
+    }
+    out <- c(lines[seq_len(start - 1L)], if (length(all)) declarationText(all, indent), rest)
+  } else if (!length(all)) {
+    out <- lines
   } else {
     ini <- grep("^[ \t]*ini\\(", lines)
     if (length(ini) != 1L) {
@@ -140,10 +148,15 @@ classifyModel <- function(file, ns, conv, stems, grandfathered) {
       need <- c(need, nm)
     }
   }
-  list(need = need, collide = collide, thetas = thetas)
+  # A declared name the register now holds is registered, not paper-specific.
+  registered <- names(getExportedValue("nlmixr2lib", "parameterRegister")$entries)
+  stated <- matcher$names
+  redundant <- stated[stated %in% registered | sub("^(l|logit|probit)", "", stated) %in% registered]
+  list(need = need, collide = collide, thetas = thetas, redundant = redundant)
 }
 
-declareNames <- function(models, write = TRUE, root = ".") {
+# `prune` also takes out of a declaration the names the register holds.
+declareNames <- function(models, write = TRUE, root = ".", prune = FALSE) {
   suppressMessages(pkgload::load_all(root, quiet = TRUE, export_all = TRUE, helpers = FALSE))
   ns <- asNamespace("nlmixr2lib")
   conv <- ns$.nlmixr2libConventions()
@@ -159,13 +172,21 @@ declareNames <- function(models, write = TRUE, root = ".") {
     if (length(res$collide)) {
       collisions[[m]] <- res$collide
     }
-    if (length(res$need)) {
-      out <- addDeclarations(file, res$need)
+    if (!prune) {
+      res$redundant <- character()
+    }
+    if (length(res$need) || length(res$redundant)) {
+      out <- addDeclarations(file, res$need, drop = res$redundant)
       if (write) {
         writeLines(out, file, useBytes = TRUE)
       }
       declaredIn <- c(declaredIn, m)
-      message(m, ": declared ", paste(res$need, collapse = ", "))
+      if (length(res$need)) {
+        message(m, ": declared ", paste(res$need, collapse = ", "))
+      }
+      if (length(res$redundant)) {
+        message(m, ": no longer declared, registered: ", paste(res$redundant, collapse = ", "))
+      }
     }
   }
   for (m in names(collisions)) {
@@ -192,15 +213,15 @@ declareNames <- function(models, write = TRUE, root = ".") {
 if (sys.nframe() == 0L) {
   args <- commandArgs(TRUE)
   write <- !"--check" %in% args
-  models <- setdiff(args, c("--check", "--changed"))
+  models <- setdiff(args, c("--check", "--changed", "--prune"))
   if ("--changed" %in% args) {
     changed <- system2("git", c("diff", "--name-only", "HEAD", "--", "inst/modeldb"), stdout = TRUE)
     models <- c(models, sub("[.]R$", "", basename(changed[endsWith(changed, ".R")])))
   }
   if (!length(models)) {
-    stop("usage: Rscript data-raw/declare-names.R [--check] --changed | <model> ...")
+    stop("usage: Rscript data-raw/declare-names.R [--check] [--prune] --changed | <model> ...")
   }
-  res <- declareNames(unique(models), write = write)
+  res <- declareNames(unique(models), write = write, prune = "--prune" %in% args)
   message(length(res$declared), " model(s) declared, ", length(res$collisions), " with a collision")
   if (length(res$collisions)) {
     quit(status = 1L)

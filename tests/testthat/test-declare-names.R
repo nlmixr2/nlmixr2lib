@@ -50,6 +50,19 @@ test_that("an existing declaration keeps its names and gains the new ones", {
   expect_identical(out[[4]], "  ini({")
 })
 
+test_that("a name leaves the declaration, and an emptied declaration leaves the file", {
+  tool <- .declareTool()
+  two <- .declareFixture("  paper_specific_parameters <- c(\"inter\", \"lgam_haz\")")
+  expect_identical(
+    tool$addDeclarations(two, character(), drop = "inter")[[3]],
+    "  paper_specific_parameters <- c(\"lgam_haz\")"
+  )
+  plain <- readLines(.declareFixture())
+  one <- .declareFixture(c("  paper_specific_parameters <- \"inter\"", ""))
+  expect_identical(tool$addDeclarations(one, character(), drop = "inter"), plain)
+  expect_identical(tool$addDeclarations(.declareFixture(), character(), drop = "inter"), plain)
+})
+
 test_that("a long declaration is written one name to a line", {
   tool <- .declareTool()
   add <- paste0("lk_compartment_number_", 1:6, "_to_compartment_number_", 2:7)

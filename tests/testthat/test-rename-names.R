@@ -121,6 +121,25 @@ test_that("an article whose R chunk does not parse is left untouched", {
   expect_identical(strsplit(res$text, "\n")[[1]][c(1, 3, 6)], c("`lvc`", "x <- lvd +", "y <- lvc"))
 })
 
+test_that("inline R in an article's prose is renamed as code", {
+  tool <- .renameTool()
+  pairs <- data.frame(old = "total_target", new = "target_total", stringsAsFactors = FALSE)
+  text <- paste(
+    c(
+      "The peak of total_target is `r round(max(sim$total_target), 2)` and `r nrow(sim)` rows.",
+      "A span that is not R, `r max(`, is left as written."
+    ),
+    collapse = "\n"
+  )
+  expect_identical(
+    strsplit(tool$renameRmd(text, pairs)$text, "\n")[[1]],
+    c(
+      "The peak of total_target is `r round(max(sim$target_total), 2)` and `r nrow(sim)` rows.",
+      "A span that is not R, `r max(`, is left as written."
+    )
+  )
+})
+
 test_that("a residual error follows the output it is named for", {
   tool <- .renameTool()
   pairs <- tool$derivedPairs("Cfree", "Cc_unbound", c("Cfree", "propSd_Cfree", "addSd_Cfree_iv", "propSd"))

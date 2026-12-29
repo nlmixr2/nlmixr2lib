@@ -243,6 +243,20 @@ renameRText <- function(text, pairs) {
   paste(renameRCode(splitLines(text), pairs), collapse = "\n")
 }
 
+# Inline R in prose (`r expr`), renamed as code. A span that does not parse is
+# left as written.
+renameInline <- function(line, pairs) {
+  at <- gregexpr("`r [^`]+`", line)
+  spans <- regmatches(line, at)[[1L]]
+  for (k in seq_along(spans)) {
+    code <- substring(spans[[k]], 4L, nchar(spans[[k]]) - 1L)
+    renamed <- tryCatch(renameRCode(code, pairs), error = function(e) code)
+    spans[[k]] <- paste0("`r ", renamed, "`")
+  }
+  regmatches(line, at) <- list(spans)
+  line
+}
+
 # An article with the pairs applied to its R chunks, token by token as for a
 # model file, and to inline code spans that hold nothing but a name. Running
 # prose and fenced blocks that are not R chunks are left alone. `unparsed`
@@ -270,6 +284,7 @@ renameRmd <- function(text, pairs) {
             fixed = TRUE
           )
         }
+        lines[[i]] <- renameInline(lines[[i]], pairs)
       }
     } else if (fence[[i]]) {
       if (inside == "r" && i > start) {
