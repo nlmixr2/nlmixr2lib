@@ -412,12 +412,12 @@ Cody_2023_nogapendekinAlfaInbakicept_monkey <- function() {
     eff_n803 <- Cc / (ec50 + Cc)
 
     # Rates (Eq. 1-7, 10)
-    siv_tot <- cd8_siv_rest + cd8_siv_act1 + cd8_siv_act2 + cd8_siv_act3 +
+    siv_total <- cd8_siv_rest + cd8_siv_act1 + cd8_siv_act2 + cd8_siv_act3 +
       cd8_siv_act4 + cd8_siv_act5 + cd8_siv_act6 + cd8_siv_act7 + cd8_siv_act8
-    siv_act <- siv_tot - cd8_siv_rest
-    nonsiv_tot <- cd8_nonsiv_rest + cd8_nonsiv_act
-    prolif_s <- kprolif * s50 / (s50 + siv_tot) * (1 + rho * eff_n803) / (1 + phi_reg * reg2)
-    prolif_n <- kprolif * n50 / (n50 + nonsiv_tot) * (1 + rho * eff_n803) / (1 + phi_reg * reg2)
+    siv_act <- siv_total - cd8_siv_rest
+    nonsiv_total <- cd8_nonsiv_rest + cd8_nonsiv_act
+    prolif_s <- kprolif * s50 / (s50 + siv_total) * (1 + rho * eff_n803) / (1 + phi_reg * reg2)
+    prolif_n <- kprolif * n50 / (n50 + nonsiv_total) * (1 + rho * eff_n803) / (1 + phi_reg * reg2)
     sig_s <- virus / (virus + v50_s) * (1 + stim_s * eff_n803)
     sig_n <- virus / (virus + v50_n) + stim_n * eff_n803
     act_s <- kact_s * sig_s / (1 + zeta_s * reg2)
@@ -462,8 +462,8 @@ Cody_2023_nogapendekinAlfaInbakicept_monkey <- function() {
     # CD8+ T cells (cells/uL) were calibrated; the active fraction of
     # SIV-specific cells is compared with Granzyme-B+ frequency (Fig 4).
     log10_viral_load <- log10(virus)
-    cd8_total <- siv_tot + nonsiv_tot
-    frac_act_siv <- siv_act / siv_tot
+    cd8_total <- siv_total + nonsiv_total
+    frac_act_siv <- siv_act / siv_total
     killing_inhibition <- 1 / (1 + lambda_reg * reg2)
   })
 }

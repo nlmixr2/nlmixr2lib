@@ -76,7 +76,7 @@ followed and every difference is noted below and in *Assumptions and deviations*
 | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | n/a | ODE | Supplement Eqs 3-5; `A2A_clean_tv_sim.txt` `ddt_Ad2`, `ddt_Ac2`, `ddt_Ap2` |
 | `d/dt(tumor)`, `tcd` | n/a | ODE | Supplement Eqs 6-7; `A2A_clean_tv_sim.txt` `ddt_Tum`, `xf` growth-arrest switch |
 | `ag`, `d/dt(tcell_naive)`, `d/dt(tcell_ctl)`, `iar` | n/a | ODE | Supplement Eqs 8-11; `A2A_clean_tv_sim.txt` `ddt_TN`, `ddt_CTL` |
-| `d/dt(pdl1)`, `pdl1free` | n/a | ODE | Supplement Eqs 12-13; `A2A_clean_tv_sim.txt` `ddt_PDL1`, `PDL1free` |
+| `d/dt(pdl1)`, `pdl1_unbound` | n/a | ODE | Supplement Eqs 12-13; `A2A_clean_tv_sim.txt` `ddt_PDL1`, `PDL1free` |
 | `d/dt(adenosine)`, `a2ar_occup`, `ado_suppr`, `isc` | n/a | ODE | Supplement Eqs 14-17; `A2A_clean_tv_sim.txt` `ddt_Ado`, `A2ARoccup`, `Ado_suppr`, `ISC` |
 | `lvmax_abs` | `log(12.6)` mg/day | fixed (stage-1 PK MLE, RSE 10.6%) | Table S2 `Vmaxabs_AZD4635`; `A2A_clean_tv_sim.txt` `Vmaxabs_azd` |
 | `lec50_abs` | `log(0.178)` mg | fixed (stage-1 PK MLE, RSE 21.9%) | Table S2 `EC50abs_AZD4635`; `A2A_clean_tv_sim.txt` `EC50abs_azd` |
@@ -259,7 +259,7 @@ fig2_sum <- sim_fig2 |>
     ctl_q95   = quantile(tcell_ctl, 0.95),
     ado_q50   = quantile(ado_suppr, 0.50),
     isc_q50   = quantile(isc, 0.50),
-    pdl1_q50  = quantile(pdl1free, 0.50),
+    pdl1_q50  = quantile(pdl1_unbound, 0.50),
     .groups   = "drop"
   )
 ```
@@ -492,14 +492,14 @@ sim_f3_grp <- sim_f3 |>
 
 f3_sum <- sim_f3_grp |>
   tidyr::pivot_longer(
-    cols = c(tumor, cd8_tot, tcell_ctl, isc, pdl1),
+    cols = c(tumor, cd8_total, tcell_ctl, isc, pdl1),
     names_to = "metric",
     values_to = "value"
   ) |>
   dplyr::mutate(
     metric = factor(
       metric,
-      levels = c("tumor", "cd8_tot", "tcell_ctl", "isc", "pdl1"),
+      levels = c("tumor", "cd8_total", "tcell_ctl", "isc", "pdl1"),
       labels = c("Tumor volume (uL)", "Total CD8 (cells)", "dTeff (cells)", "ISC", "Total PD-L1")
     )
   ) |>

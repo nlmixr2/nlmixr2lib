@@ -68,7 +68,7 @@ str(mod$population)
 | `lq` (Q) | 0.315 L/h/kg | Table 1 |
 | `fu` | 0.166 | Table 1 |
 | `propSd`, `addSd` (total) | 24%, 0.0115 mg/L | Table 1 |
-| `propSd_Cu`, `addSd_Cu` (unbound) | 35%, 0.0457 mg/L | Table 1 |
+| `propSd_Cc_unbound`, `addSd_Cc_unbound` (unbound) | 35%, 0.0457 mg/L | Table 1 |
 | `lknet` (knet) | 0.594 1/h | Table 2 |
 | `log10_cfumax` (Bmax) | 8.00 log10 CFU/thigh | Table 2 |
 | `slope` (kslope,med) | 1.00 | Table 2 |
@@ -430,5 +430,5 @@ Tmax are consistent with them.
   censored.
 * **Non-specific binding correction.** Equations 3-4 correct the measured
   ultrafiltrate for binding to the device. That is part of the assay, not of
-  the model; the model's `Cu` is the corrected unbound concentration.
+  the model; the model's `Cc_unbound` is the corrected unbound concentration.
 * **No errata** were found for this article (Europe PMC search, 2026-12-07).

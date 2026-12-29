@@ -110,10 +110,10 @@ Kim_2022_esomeprazole <- function() {
     poh_initial <- kin / kout
 
     # Unbound esomeprazole concentration (umol/L) supplied as a covariate.
-    cu <- CU_ESOMEPRAZOLE_UM
+    Cc_unbound <- CU_ESOMEPRAZOLE_UM
 
     # Indirect response on pOH with simple-Emax (gamma = 1) inhibition.
-    d/dt(pOH) <- kin * (1 - imax * cu / (ic50 + cu)) - kout * pOH
+    d/dt(pOH) <- kin * (1 - imax * Cc_unbound / (ic50 + Cc_unbound)) - kout * pOH
     pOH(0) <- poh_initial
 
     # Intragastric pH (pH + pOH = 14).

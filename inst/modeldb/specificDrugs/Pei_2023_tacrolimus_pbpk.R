@@ -323,7 +323,7 @@ Pei_2023_tacrolimus_pbpk <- function() {
 
     # ---- Voriconazole reversible inhibition (supplement Eqs 1-2) ----------
     ki_vori  <- fixed(8.70); label("Voriconazole inhibition constant KI for CYP3A (ng/mL)")            # Pei 2023 Table S6, "Predicted"
-    fub_vori <- fixed(0.42); label("Voriconazole unbound fraction in blood, fup 0.42 / BPR 1.00 (unitless)")  # Pei 2023 Table S6 (fup 0.42, BPR 1.00)
+    fu_blood_vori <- fixed(0.42); label("Voriconazole unbound fraction in blood, fup 0.42 / BPR 1.00 (unitless)")  # Pei 2023 Table S6 (fup 0.42, BPR 1.00)
 
     # ---- Tissue distribution ----------------------------------------------
     # Kp scaling factor `a`. Pei 2023 Methods 2.5 introduces it as: "The
@@ -465,14 +465,14 @@ Pei_2023_tacrolimus_pbpk <- function() {
     # 344.358 L/h cardiac output summed below - a physiologically standard
     # hepatic fraction, which confirms that the Table S1 liver perfusion of
     # 15 L/h/kg is the hepatic-artery flow rather than total liver flow.
-    q_livertot <- q_liverart + q_gut + q_spleen + q_pancreas
+    q_liver_total <- q_liverart + q_gut + q_spleen + q_pancreas
 
     # The lung receives the whole cardiac output. Summing every organ's
     # flow at the reference gives 344.358 L/h, within 1.4 percent of the
     # Table S1 lung entry (0.54 kg * 629 L/h/kg = 339.66 L/h); the summed
     # value is used so that mass balance is exact.
     q_lung <-
-      q_livertot + q_muscle + q_kidney + q_brain + q_heart +
+      q_liver_total + q_muscle + q_kidney + q_brain + q_heart +
       q_skin + q_tendon + q_other + q_adipose
 
     # ======================================================================
@@ -487,10 +487,10 @@ Pei_2023_tacrolimus_pbpk <- function() {
     bpr <- 1 + bmax * HCT / (kd * hct_median)
 
     # Eq 4: fu_b = fu_p / BPR
-    fub <- fu / bpr
+    fu_blood <- fu / bpr
 
     # Eq 3: hepatic extraction ratio E = fu_b * CLint / (Q_liver + fu_b * CLint)
-    e_liver <- fub * clint / (q_livertot + fub * clint)
+    e_liver <- fu_blood * clint / (q_liver_total + fu_blood * clint)
 
     # Genotype-specific enzyme activity levels (Pei 2023 Results 3.2). The
     # CYP3A4 variant-allele count is collapsed to a carrier indicator
@@ -501,12 +501,12 @@ Pei_2023_tacrolimus_pbpk <- function() {
 
     # Supplement Eq 1: reversible voriconazole inhibition of CYP3A.
     # CONC_VORI_NGML = 0 gives ddi_re = 1, i.e. no inhibition.
-    ddi_re <- 1 / (1 + CONC_VORI_NGML * fub_vori / ki_vori)
+    ddi_re <- 1 / (1 + CONC_VORI_NGML * fu_blood_vori / ki_vori)
 
     # Eq 6 (with supplement Eq 2 for the DDI): hepatic blood clearance.
     cl_liver <-
       ((fm_cyp3a5 * fa_cyp3a5 + fm_cyp3a4 * fa_cyp3a4) * ddi_re + fm_other) *
-      q_livertot * e_liver
+      q_liver_total * e_liver
 
     # ODE elimination coefficient (L/h) applied to the liver's effluent
     # blood concentration. For a well-stirred organ with elimination
@@ -514,7 +514,7 @@ Pei_2023_tacrolimus_pbpk <- function() {
     # CL_H = cl_liver gives the expression below, so the ODE reproduces
     # Eq 6's blood clearance exactly. cl_liver < q_livertot always (the
     # Eq 6 bracket is at most 1 and E < 1), so the denominator is positive.
-    cl_effluent <- q_livertot * cl_liver / (q_livertot - cl_liver)
+    cl_effluent <- q_liver_total * cl_liver / (q_liver_total - cl_liver)
 
     # ======================================================================
     # 4. Tissue-to-blood partition coefficients. Eq 1's nested fraction
@@ -588,7 +588,7 @@ Pei_2023_tacrolimus_pbpk <- function() {
       q_gut      * c_gut_out +
       q_spleen   * c_spleen_out +
       q_pancreas * c_pancreas_out -
-      q_livertot * c_liver_out -
+      q_liver_total * c_liver_out -
       cl_effluent * c_liver_out
 
     d/dt(lung)     <- q_lung * (c_venous - c_lung_out)
@@ -603,7 +603,7 @@ Pei_2023_tacrolimus_pbpk <- function() {
       q_tendon   * c_tendon_out +
       q_other    * c_other_out +
       q_adipose  * c_adipose_out +
-      q_livertot * c_liver_out -
+      q_liver_total * c_liver_out -
       q_lung     * c_venous
 
     # ======================================================================

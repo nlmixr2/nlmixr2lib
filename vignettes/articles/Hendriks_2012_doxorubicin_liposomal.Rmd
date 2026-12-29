@@ -123,7 +123,7 @@ model and workbook; rates are amount per minute):
 | Membrane partition, flippase and cytosol exchange | Methods 'Doxorubicin cellular transport model'; Figure 1b; SBML |
 | DNA binding with `kf = kr_DNA / Kd_DNA`; free sites depleted from `Nnuc x 0.18 / NA` per cell | Methods; Table 1; SBML rxn4 and initial assignment of `DNA` |
 | Doxorubicin degradation in heart interstitium (`kdeg_dox`) | Workbook; SBML |
-| Readouts (`Cc`, `tumor_total_dox`, `tumor_dna_dox`, ...) | SBML repeated assignments |
+| Readouts (`Cc`, `tumor_dox_total`, `tumor_dna_dox`, ...) | SBML repeated assignments |
 
 Parameter values (Table 1 reports lengths in cm; the model works in dm, so
 1 cm/min = 0.1 dm/min):
@@ -177,7 +177,7 @@ tumor_long <- function(d, label) {
       h,
       `Capillary doxorubicin` = c_cap_tumor_dox,
       `Interstitium doxorubicin` = c_int_tumor_dox,
-      `Cell doxorubicin, free` = c_cell_tumor_free,
+      `Cell doxorubicin, free` = c_cell_tumor_unbound,
       `Cell doxorubicin, DNA-bound` = c_cell_tumor_bound,
       `Capillary liposomes (dox eq.)` = c_cap_tumor_lipo,
       `Interstitium liposomes (dox eq.)` = c_int_tumor_lipo
@@ -232,18 +232,18 @@ s2b_check <- data.frame(
   `Figure S2B` = c(140, 8.5, 270, 2800, 600, 2550, 740, 960),
   `Table 1 values` = c(
     at_h(m_conv, "c_int_tumor_dox", 1),
-    cross_down_h(m_conv, "c_cell_tumor_free", 1000),
-    at_h(m_conv, "c_cell_tumor_free", 24),
+    cross_down_h(m_conv, "c_cell_tumor_unbound", 1000),
+    at_h(m_conv, "c_cell_tumor_unbound", 24),
     at_h(m_lipo, "c_cap_tumor_lipo", 48),
     at_h(m_lipo, "c_cap_tumor_lipo", 72),
     peak(m_lipo, "c_int_tumor_lipo"),
-    peak(m_lipo, "c_cell_tumor_free"),
+    peak(m_lipo, "c_cell_tumor_unbound"),
     peak(m_lipo, "c_cell_tumor_bound")
   ),
   `Model-code tvf_in_dox` = c(
     at_h(m_conv_code, "c_int_tumor_dox", 1),
-    cross_down_h(m_conv_code, "c_cell_tumor_free", 1000),
-    at_h(m_conv_code, "c_cell_tumor_free", 24),
+    cross_down_h(m_conv_code, "c_cell_tumor_unbound", 1000),
+    at_h(m_conv_code, "c_cell_tumor_unbound", 24),
     NA, NA, NA, NA, NA
   ),
   check.names = FALSE
@@ -272,7 +272,7 @@ stopifnot(
   abs(at_h(m_lipo, "c_cap_tumor_lipo", 48) / 2800 - 1) < 0.25,
   # Conventional arm with the model-code influx flux reproduces S2B.
   abs(at_h(m_conv_code, "c_int_tumor_dox", 1) / 140 - 1) < 0.25,
-  abs(at_h(m_conv_code, "c_cell_tumor_free", 24) / 270 - 1) < 0.25,
+  abs(at_h(m_conv_code, "c_cell_tumor_unbound", 24) / 270 - 1) < 0.25,
   # Liposomal arm: same order of magnitude as S2B (see text above).
   peak(m_lipo, "c_cell_tumor_bound") > 500,
   peak(m_lipo, "c_cell_tumor_bound") < 2500
@@ -288,8 +288,8 @@ pid <- function(d, dose_nmol) {
     dplyr::transmute(
       h,
       `Plasma total doxorubicin (%ID/mL)` = 100 * Cc / 1e3 / dose_nmol,
-      `Tumor total doxorubicin (%ID/g)` = 100 * tumor_total_dox / dose_ug,
-      `Tumor total liposome label (%ID/g)` = 100 * tumor_total_lipid / dose_ug
+      `Tumor total doxorubicin (%ID/g)` = 100 * tumor_dox_total / dose_ug,
+      `Tumor total liposome label (%ID/g)` = 100 * tumor_lipid_total / dose_ug
     )
 }
 fig3 <- dplyr::bind_rows(
@@ -362,23 +362,23 @@ s2c_check <- data.frame(
   `Packaged model` = c(
     at_h(h_conv, "c_cap_tumor_dox", 1),
     at_h(h_conv, "c_int_tumor_dox", 2),
-    peak(h_conv, "c_cell_tumor_free"),
+    peak(h_conv, "c_cell_tumor_unbound"),
     peak(h_conv, "c_cell_tumor_bound"),
     at_h(h_lipo, "c_cap_tumor_lipo", 1),
     at_h(h_lipo, "c_cap_tumor_lipo", 168),
     peak(h_lipo, "c_int_tumor_dox"),
-    peak(h_lipo, "c_cell_tumor_free"),
+    peak(h_lipo, "c_cell_tumor_unbound"),
     peak(h_lipo, "c_cell_tumor_bound")
   ),
   `Table 1 tvf_out_dox` = c(
     at_h(h_conv_t1, "c_cap_tumor_dox", 1),
     at_h(h_conv_t1, "c_int_tumor_dox", 2),
-    peak(h_conv_t1, "c_cell_tumor_free"),
+    peak(h_conv_t1, "c_cell_tumor_unbound"),
     peak(h_conv_t1, "c_cell_tumor_bound"),
     at_h(h_lipo_t1, "c_cap_tumor_lipo", 1),
     at_h(h_lipo_t1, "c_cap_tumor_lipo", 168),
     peak(h_lipo_t1, "c_int_tumor_dox"),
-    peak(h_lipo_t1, "c_cell_tumor_free"),
+    peak(h_lipo_t1, "c_cell_tumor_unbound"),
     peak(h_lipo_t1, "c_cell_tumor_bound")
   ),
   check.names = FALSE

@@ -245,9 +245,9 @@ Gallo_2021_remdesivir_pbpk <- function() {
     # fraction of RDV in human plasma has been reported as 0.12 and N within
     # the range of 1'). The paper assumes the extracellular unbound fraction
     # equals the plasma unbound fraction.
-    fu_p <- fixed(0.12)
+    fu_plasma <- fixed(0.12)
     label("Unbound fraction of remdesivir in plasma and extracellular fluid (unitless)") # Table S2 footnote: fu RDV = 0.12
-    fu_p_gs441524 <- fixed(1)
+    fu_plasma_gs441524 <- fixed(1)
     label("Unbound fraction of GS-441524 in plasma and extracellular fluid (unitless)") # Table S2 footnote: fu N = 1
 
     # =================================================================
@@ -893,10 +893,10 @@ Gallo_2021_remdesivir_pbpk <- function() {
     # ---------------- ODEs: PBMC (concentrations, mg/L) ----------------
     # Driven by venous plasma; uptake does not deplete the forcing
     # function. Only remdesivir and GS-441524 cross the PBMC membrane.
-    d/dt(pbmc) <- kin_pbmc * fu_p * (Cc - pbmc / kp_pbmc) - k_rdva_pbmc * pbmc
+    d/dt(pbmc) <- kin_pbmc * fu_plasma * (Cc - pbmc / kp_pbmc) - k_rdva_pbmc * pbmc
     d/dt(pbmc_gs704277) <- k_rdva_pbmc * pbmc - k_amp_pbmc * pbmc_gs704277
     d/dt(pbmc_gs441524mp) <- k_amp_pbmc * pbmc_gs704277 + k_nmp_pbmc * pbmc_gs441524 - (k_mpn_pbmc + k_mptn_pbmc) * pbmc_gs441524mp
-    d/dt(pbmc_gs441524) <- kin_pbmc_gs441524 * fu_p_gs441524 * (Cc_gs441524 - pbmc_gs441524 / kp_pbmc_gs441524) + k_mpn_pbmc * pbmc_gs441524mp - k_nmp_pbmc * pbmc_gs441524
+    d/dt(pbmc_gs441524) <- kin_pbmc_gs441524 * fu_plasma_gs441524 * (Cc_gs441524 - pbmc_gs441524 / kp_pbmc_gs441524) + k_mpn_pbmc * pbmc_gs441524mp - k_nmp_pbmc * pbmc_gs441524
     d/dt(pbmc_gs443902) <- k_mptn_pbmc * pbmc_gs441524mp - k_tn_pbmc * pbmc_gs443902
 
     # ---------------- ODEs: tissues ----------------
@@ -907,118 +907,118 @@ Gallo_2021_remdesivir_pbpk <- function() {
     # intracellular concentration.
 
     # ---- Adipose ----
-    d/dt(is_adipose) <- q_adipose * Carterial - q_adipose * Cis_adipose - clin_adipose * fu_p * (Cis_adipose - Cint_adipose / kp_adipose)
-    d/dt(int_adipose) <- clin_adipose * fu_p * (Cis_adipose - Cint_adipose / kp_adipose) - cl_adipose_rdva * Cint_adipose
+    d/dt(is_adipose) <- q_adipose * Carterial - q_adipose * Cis_adipose - clin_adipose * fu_plasma * (Cis_adipose - Cint_adipose / kp_adipose)
+    d/dt(int_adipose) <- clin_adipose * fu_plasma * (Cis_adipose - Cint_adipose / kp_adipose) - cl_adipose_rdva * Cint_adipose
     d/dt(int_adipose_gs704277) <- cl_adipose_rdva * Cint_adipose - cl_adipose_amp * Cint_adipose_gs704277
     d/dt(int_adipose_gs441524mp) <- cl_adipose_amp * Cint_adipose_gs704277 + cl_adipose_nmp * Cint_adipose_gs441524 - (cl_adipose_mpn + cl_adipose_mptn) * Cint_adipose_gs441524mp
-    d/dt(is_adipose_gs441524) <- q_adipose * Carterial_gs441524 - q_adipose * Cis_adipose_gs441524 - clin_adipose_gs441524 * fu_p_gs441524 * (Cis_adipose_gs441524 - Cint_adipose_gs441524 / kp_adipose_gs441524)
-    d/dt(int_adipose_gs441524) <- clin_adipose_gs441524 * fu_p_gs441524 * (Cis_adipose_gs441524 - Cint_adipose_gs441524 / kp_adipose_gs441524) + cl_adipose_mpn * Cint_adipose_gs441524mp - cl_adipose_nmp * Cint_adipose_gs441524
+    d/dt(is_adipose_gs441524) <- q_adipose * Carterial_gs441524 - q_adipose * Cis_adipose_gs441524 - clin_adipose_gs441524 * fu_plasma_gs441524 * (Cis_adipose_gs441524 - Cint_adipose_gs441524 / kp_adipose_gs441524)
+    d/dt(int_adipose_gs441524) <- clin_adipose_gs441524 * fu_plasma_gs441524 * (Cis_adipose_gs441524 - Cint_adipose_gs441524 / kp_adipose_gs441524) + cl_adipose_mpn * Cint_adipose_gs441524mp - cl_adipose_nmp * Cint_adipose_gs441524
     d/dt(int_adipose_gs443902) <- cl_adipose_mptn * Cint_adipose_gs441524mp - cl_adipose_tn * Cint_adipose_gs443902
 
     # ---- Bone ----
-    d/dt(is_bone) <- q_bone * Carterial - q_bone * Cis_bone - clin_bone * fu_p * (Cis_bone - Cint_bone / kp_bone)
-    d/dt(int_bone) <- clin_bone * fu_p * (Cis_bone - Cint_bone / kp_bone) - cl_bone_rdva * Cint_bone
+    d/dt(is_bone) <- q_bone * Carterial - q_bone * Cis_bone - clin_bone * fu_plasma * (Cis_bone - Cint_bone / kp_bone)
+    d/dt(int_bone) <- clin_bone * fu_plasma * (Cis_bone - Cint_bone / kp_bone) - cl_bone_rdva * Cint_bone
     d/dt(int_bone_gs704277) <- cl_bone_rdva * Cint_bone - cl_bone_amp * Cint_bone_gs704277
     d/dt(int_bone_gs441524mp) <- cl_bone_amp * Cint_bone_gs704277 + cl_bone_nmp * Cint_bone_gs441524 - (cl_bone_mpn + cl_bone_mptn) * Cint_bone_gs441524mp
-    d/dt(is_bone_gs441524) <- q_bone * Carterial_gs441524 - q_bone * Cis_bone_gs441524 - clin_bone_gs441524 * fu_p_gs441524 * (Cis_bone_gs441524 - Cint_bone_gs441524 / kp_bone_gs441524)
-    d/dt(int_bone_gs441524) <- clin_bone_gs441524 * fu_p_gs441524 * (Cis_bone_gs441524 - Cint_bone_gs441524 / kp_bone_gs441524) + cl_bone_mpn * Cint_bone_gs441524mp - cl_bone_nmp * Cint_bone_gs441524
+    d/dt(is_bone_gs441524) <- q_bone * Carterial_gs441524 - q_bone * Cis_bone_gs441524 - clin_bone_gs441524 * fu_plasma_gs441524 * (Cis_bone_gs441524 - Cint_bone_gs441524 / kp_bone_gs441524)
+    d/dt(int_bone_gs441524) <- clin_bone_gs441524 * fu_plasma_gs441524 * (Cis_bone_gs441524 - Cint_bone_gs441524 / kp_bone_gs441524) + cl_bone_mpn * Cint_bone_gs441524mp - cl_bone_nmp * Cint_bone_gs441524
     d/dt(int_bone_gs443902) <- cl_bone_mptn * Cint_bone_gs441524mp - cl_bone_tn * Cint_bone_gs443902
 
     # ---- Brain ----
-    d/dt(is_brain) <- q_brain * Carterial - q_brain * Cis_brain - clin_brain * fu_p * (Cis_brain - Cint_brain / kp_brain)
-    d/dt(int_brain) <- clin_brain * fu_p * (Cis_brain - Cint_brain / kp_brain) - cl_brain_rdva * Cint_brain
+    d/dt(is_brain) <- q_brain * Carterial - q_brain * Cis_brain - clin_brain * fu_plasma * (Cis_brain - Cint_brain / kp_brain)
+    d/dt(int_brain) <- clin_brain * fu_plasma * (Cis_brain - Cint_brain / kp_brain) - cl_brain_rdva * Cint_brain
     d/dt(int_brain_gs704277) <- cl_brain_rdva * Cint_brain - cl_brain_amp * Cint_brain_gs704277
     d/dt(int_brain_gs441524mp) <- cl_brain_amp * Cint_brain_gs704277 + cl_brain_nmp * Cint_brain_gs441524 - (cl_brain_mpn + cl_brain_mptn) * Cint_brain_gs441524mp
-    d/dt(is_brain_gs441524) <- q_brain * Carterial_gs441524 - q_brain * Cis_brain_gs441524 - clin_brain_gs441524 * fu_p_gs441524 * (Cis_brain_gs441524 - Cint_brain_gs441524 / kp_brain_gs441524)
-    d/dt(int_brain_gs441524) <- clin_brain_gs441524 * fu_p_gs441524 * (Cis_brain_gs441524 - Cint_brain_gs441524 / kp_brain_gs441524) + cl_brain_mpn * Cint_brain_gs441524mp - cl_brain_nmp * Cint_brain_gs441524
+    d/dt(is_brain_gs441524) <- q_brain * Carterial_gs441524 - q_brain * Cis_brain_gs441524 - clin_brain_gs441524 * fu_plasma_gs441524 * (Cis_brain_gs441524 - Cint_brain_gs441524 / kp_brain_gs441524)
+    d/dt(int_brain_gs441524) <- clin_brain_gs441524 * fu_plasma_gs441524 * (Cis_brain_gs441524 - Cint_brain_gs441524 / kp_brain_gs441524) + cl_brain_mpn * Cint_brain_gs441524mp - cl_brain_nmp * Cint_brain_gs441524
     d/dt(int_brain_gs443902) <- cl_brain_mptn * Cint_brain_gs441524mp - cl_brain_tn * Cint_brain_gs443902
 
     # ---- GI ----
-    d/dt(is_gut) <- q_gut * Carterial - q_gut * Cis_gut - clin_gut * fu_p * (Cis_gut - Cint_gut / kp_gut)
-    d/dt(int_gut) <- clin_gut * fu_p * (Cis_gut - Cint_gut / kp_gut) - cl_gut_rdva * Cint_gut
+    d/dt(is_gut) <- q_gut * Carterial - q_gut * Cis_gut - clin_gut * fu_plasma * (Cis_gut - Cint_gut / kp_gut)
+    d/dt(int_gut) <- clin_gut * fu_plasma * (Cis_gut - Cint_gut / kp_gut) - cl_gut_rdva * Cint_gut
     d/dt(int_gut_gs704277) <- cl_gut_rdva * Cint_gut - cl_gut_amp * Cint_gut_gs704277
     d/dt(int_gut_gs441524mp) <- cl_gut_amp * Cint_gut_gs704277 + cl_gut_nmp * Cint_gut_gs441524 - (cl_gut_mpn + cl_gut_mptn) * Cint_gut_gs441524mp
-    d/dt(is_gut_gs441524) <- q_gut * Carterial_gs441524 - q_gut * Cis_gut_gs441524 - clin_gut_gs441524 * fu_p_gs441524 * (Cis_gut_gs441524 - Cint_gut_gs441524 / kp_gut_gs441524)
-    d/dt(int_gut_gs441524) <- clin_gut_gs441524 * fu_p_gs441524 * (Cis_gut_gs441524 - Cint_gut_gs441524 / kp_gut_gs441524) + cl_gut_mpn * Cint_gut_gs441524mp - cl_gut_nmp * Cint_gut_gs441524
+    d/dt(is_gut_gs441524) <- q_gut * Carterial_gs441524 - q_gut * Cis_gut_gs441524 - clin_gut_gs441524 * fu_plasma_gs441524 * (Cis_gut_gs441524 - Cint_gut_gs441524 / kp_gut_gs441524)
+    d/dt(int_gut_gs441524) <- clin_gut_gs441524 * fu_plasma_gs441524 * (Cis_gut_gs441524 - Cint_gut_gs441524 / kp_gut_gs441524) + cl_gut_mpn * Cint_gut_gs441524mp - cl_gut_nmp * Cint_gut_gs441524
     d/dt(int_gut_gs443902) <- cl_gut_mptn * Cint_gut_gs441524mp - cl_gut_tn * Cint_gut_gs443902
 
     # ---- Heart ----
-    d/dt(is_heart) <- q_heart * Carterial - q_heart * Cis_heart - clin_heart * fu_p * (Cis_heart - Cint_heart / kp_heart)
-    d/dt(int_heart) <- clin_heart * fu_p * (Cis_heart - Cint_heart / kp_heart) - cl_heart_rdva * Cint_heart
+    d/dt(is_heart) <- q_heart * Carterial - q_heart * Cis_heart - clin_heart * fu_plasma * (Cis_heart - Cint_heart / kp_heart)
+    d/dt(int_heart) <- clin_heart * fu_plasma * (Cis_heart - Cint_heart / kp_heart) - cl_heart_rdva * Cint_heart
     d/dt(int_heart_gs704277) <- cl_heart_rdva * Cint_heart - cl_heart_amp * Cint_heart_gs704277
     d/dt(int_heart_gs441524mp) <- cl_heart_amp * Cint_heart_gs704277 + cl_heart_nmp * Cint_heart_gs441524 - (cl_heart_mpn + cl_heart_mptn) * Cint_heart_gs441524mp
-    d/dt(is_heart_gs441524) <- q_heart * Carterial_gs441524 - q_heart * Cis_heart_gs441524 - clin_heart_gs441524 * fu_p_gs441524 * (Cis_heart_gs441524 - Cint_heart_gs441524 / kp_heart_gs441524)
-    d/dt(int_heart_gs441524) <- clin_heart_gs441524 * fu_p_gs441524 * (Cis_heart_gs441524 - Cint_heart_gs441524 / kp_heart_gs441524) + cl_heart_mpn * Cint_heart_gs441524mp - cl_heart_nmp * Cint_heart_gs441524
+    d/dt(is_heart_gs441524) <- q_heart * Carterial_gs441524 - q_heart * Cis_heart_gs441524 - clin_heart_gs441524 * fu_plasma_gs441524 * (Cis_heart_gs441524 - Cint_heart_gs441524 / kp_heart_gs441524)
+    d/dt(int_heart_gs441524) <- clin_heart_gs441524 * fu_plasma_gs441524 * (Cis_heart_gs441524 - Cint_heart_gs441524 / kp_heart_gs441524) + cl_heart_mpn * Cint_heart_gs441524mp - cl_heart_nmp * Cint_heart_gs441524
     d/dt(int_heart_gs443902) <- cl_heart_mptn * Cint_heart_gs441524mp - cl_heart_tn * Cint_heart_gs443902
 
     # ---- Kidney ----
-    d/dt(is_kidney) <- q_kidney * Carterial - q_kidney * Cis_kidney - clin_kidney * fu_p * (Cis_kidney - Cint_kidney / kp_kidney)
-    d/dt(int_kidney) <- clin_kidney * fu_p * (Cis_kidney - Cint_kidney / kp_kidney) - cl_kidney_rdva * Cint_kidney
+    d/dt(is_kidney) <- q_kidney * Carterial - q_kidney * Cis_kidney - clin_kidney * fu_plasma * (Cis_kidney - Cint_kidney / kp_kidney)
+    d/dt(int_kidney) <- clin_kidney * fu_plasma * (Cis_kidney - Cint_kidney / kp_kidney) - cl_kidney_rdva * Cint_kidney
     d/dt(int_kidney_gs704277) <- cl_kidney_rdva * Cint_kidney - cl_kidney_amp * Cint_kidney_gs704277
     d/dt(int_kidney_gs441524mp) <- cl_kidney_amp * Cint_kidney_gs704277 + cl_kidney_nmp * Cint_kidney_gs441524 - (cl_kidney_mpn + cl_kidney_mptn) * Cint_kidney_gs441524mp
-    d/dt(is_kidney_gs441524) <- q_kidney * Carterial_gs441524 - q_kidney * Cis_kidney_gs441524 - clin_kidney_gs441524 * fu_p_gs441524 * (Cis_kidney_gs441524 - Cint_kidney_gs441524 / kp_kidney_gs441524)
-    d/dt(int_kidney_gs441524) <- clin_kidney_gs441524 * fu_p_gs441524 * (Cis_kidney_gs441524 - Cint_kidney_gs441524 / kp_kidney_gs441524) + cl_kidney_mpn * Cint_kidney_gs441524mp - cl_kidney_nmp * Cint_kidney_gs441524
+    d/dt(is_kidney_gs441524) <- q_kidney * Carterial_gs441524 - q_kidney * Cis_kidney_gs441524 - clin_kidney_gs441524 * fu_plasma_gs441524 * (Cis_kidney_gs441524 - Cint_kidney_gs441524 / kp_kidney_gs441524)
+    d/dt(int_kidney_gs441524) <- clin_kidney_gs441524 * fu_plasma_gs441524 * (Cis_kidney_gs441524 - Cint_kidney_gs441524 / kp_kidney_gs441524) + cl_kidney_mpn * Cint_kidney_gs441524mp - cl_kidney_nmp * Cint_kidney_gs441524
     d/dt(int_kidney_gs443902) <- cl_kidney_mptn * Cint_kidney_gs441524mp - cl_kidney_tn * Cint_kidney_gs443902
 
     # ---- Liver ----
     # Hepatic artery plus the gut and spleen outflows; the liver drains
     # (q_liver + q_gut + q_spleen).
-    d/dt(is_liver) <- q_liver * Carterial + q_gut * Cis_gut + q_spleen * Cis_spleen - (q_liver + q_gut + q_spleen) * Cis_liver - clin_liver * fu_p * (Cis_liver - Cint_liver / kp_liver)
-    d/dt(int_liver) <- clin_liver * fu_p * (Cis_liver - Cint_liver / kp_liver) - cl_liver_rdva * Cint_liver
+    d/dt(is_liver) <- q_liver * Carterial + q_gut * Cis_gut + q_spleen * Cis_spleen - (q_liver + q_gut + q_spleen) * Cis_liver - clin_liver * fu_plasma * (Cis_liver - Cint_liver / kp_liver)
+    d/dt(int_liver) <- clin_liver * fu_plasma * (Cis_liver - Cint_liver / kp_liver) - cl_liver_rdva * Cint_liver
     d/dt(int_liver_gs704277) <- cl_liver_rdva * Cint_liver - cl_liver_amp * Cint_liver_gs704277
     d/dt(int_liver_gs441524mp) <- cl_liver_amp * Cint_liver_gs704277 + cl_liver_nmp * Cint_liver_gs441524 - (cl_liver_mpn + cl_liver_mptn) * Cint_liver_gs441524mp
-    d/dt(is_liver_gs441524) <- q_liver * Carterial_gs441524 + q_gut * Cis_gut_gs441524 + q_spleen * Cis_spleen_gs441524 - (q_liver + q_gut + q_spleen) * Cis_liver_gs441524 - clin_liver_gs441524 * fu_p_gs441524 * (Cis_liver_gs441524 - Cint_liver_gs441524 / kp_liver_gs441524)
-    d/dt(int_liver_gs441524) <- clin_liver_gs441524 * fu_p_gs441524 * (Cis_liver_gs441524 - Cint_liver_gs441524 / kp_liver_gs441524) + cl_liver_mpn * Cint_liver_gs441524mp - cl_liver_nmp * Cint_liver_gs441524
+    d/dt(is_liver_gs441524) <- q_liver * Carterial_gs441524 + q_gut * Cis_gut_gs441524 + q_spleen * Cis_spleen_gs441524 - (q_liver + q_gut + q_spleen) * Cis_liver_gs441524 - clin_liver_gs441524 * fu_plasma_gs441524 * (Cis_liver_gs441524 - Cint_liver_gs441524 / kp_liver_gs441524)
+    d/dt(int_liver_gs441524) <- clin_liver_gs441524 * fu_plasma_gs441524 * (Cis_liver_gs441524 - Cint_liver_gs441524 / kp_liver_gs441524) + cl_liver_mpn * Cint_liver_gs441524mp - cl_liver_nmp * Cint_liver_gs441524
     d/dt(int_liver_gs443902) <- cl_liver_mptn * Cint_liver_gs441524mp - cl_liver_tn * Cint_liver_gs443902
 
     # ---- Lung ----
     # Venous plasma (the forcing function) enters the lung extracellular
     # space at the cardiac output and leaves it to arterial plasma.
-    d/dt(is_lung) <- qc * Cc - qc * Cis_lung - clin_lung * fu_p * (Cis_lung - Cint_lung / kp_lung)
-    d/dt(int_lung) <- clin_lung * fu_p * (Cis_lung - Cint_lung / kp_lung) - cl_lung_rdva * Cint_lung
+    d/dt(is_lung) <- qc * Cc - qc * Cis_lung - clin_lung * fu_plasma * (Cis_lung - Cint_lung / kp_lung)
+    d/dt(int_lung) <- clin_lung * fu_plasma * (Cis_lung - Cint_lung / kp_lung) - cl_lung_rdva * Cint_lung
     d/dt(int_lung_gs704277) <- cl_lung_rdva * Cint_lung - cl_lung_amp * Cint_lung_gs704277
     d/dt(int_lung_gs441524mp) <- cl_lung_amp * Cint_lung_gs704277 + cl_lung_nmp * Cint_lung_gs441524 - (cl_lung_mpn + cl_lung_mptn) * Cint_lung_gs441524mp
-    d/dt(is_lung_gs441524) <- qc * Cc_gs441524 - qc * Cis_lung_gs441524 - clin_lung_gs441524 * fu_p_gs441524 * (Cis_lung_gs441524 - Cint_lung_gs441524 / kp_lung_gs441524)
-    d/dt(int_lung_gs441524) <- clin_lung_gs441524 * fu_p_gs441524 * (Cis_lung_gs441524 - Cint_lung_gs441524 / kp_lung_gs441524) + cl_lung_mpn * Cint_lung_gs441524mp - cl_lung_nmp * Cint_lung_gs441524
+    d/dt(is_lung_gs441524) <- qc * Cc_gs441524 - qc * Cis_lung_gs441524 - clin_lung_gs441524 * fu_plasma_gs441524 * (Cis_lung_gs441524 - Cint_lung_gs441524 / kp_lung_gs441524)
+    d/dt(int_lung_gs441524) <- clin_lung_gs441524 * fu_plasma_gs441524 * (Cis_lung_gs441524 - Cint_lung_gs441524 / kp_lung_gs441524) + cl_lung_mpn * Cint_lung_gs441524mp - cl_lung_nmp * Cint_lung_gs441524
     d/dt(int_lung_gs443902) <- cl_lung_mptn * Cint_lung_gs441524mp - cl_lung_tn * Cint_lung_gs443902
     # GS-704277 in the lung extracellular space only relays venous
     # GS-704277 to arterial plasma; it has no transport into lung cells.
     d/dt(is_lung_gs704277) <- qc * Cc_gs704277 - qc * Cis_lung_gs704277
 
     # ---- Muscle ----
-    d/dt(is_muscle) <- q_muscle * Carterial - q_muscle * Cis_muscle - clin_muscle * fu_p * (Cis_muscle - Cint_muscle / kp_muscle)
-    d/dt(int_muscle) <- clin_muscle * fu_p * (Cis_muscle - Cint_muscle / kp_muscle) - cl_muscle_rdva * Cint_muscle
+    d/dt(is_muscle) <- q_muscle * Carterial - q_muscle * Cis_muscle - clin_muscle * fu_plasma * (Cis_muscle - Cint_muscle / kp_muscle)
+    d/dt(int_muscle) <- clin_muscle * fu_plasma * (Cis_muscle - Cint_muscle / kp_muscle) - cl_muscle_rdva * Cint_muscle
     d/dt(int_muscle_gs704277) <- cl_muscle_rdva * Cint_muscle - cl_muscle_amp * Cint_muscle_gs704277
     d/dt(int_muscle_gs441524mp) <- cl_muscle_amp * Cint_muscle_gs704277 + cl_muscle_nmp * Cint_muscle_gs441524 - (cl_muscle_mpn + cl_muscle_mptn) * Cint_muscle_gs441524mp
-    d/dt(is_muscle_gs441524) <- q_muscle * Carterial_gs441524 - q_muscle * Cis_muscle_gs441524 - clin_muscle_gs441524 * fu_p_gs441524 * (Cis_muscle_gs441524 - Cint_muscle_gs441524 / kp_muscle_gs441524)
-    d/dt(int_muscle_gs441524) <- clin_muscle_gs441524 * fu_p_gs441524 * (Cis_muscle_gs441524 - Cint_muscle_gs441524 / kp_muscle_gs441524) + cl_muscle_mpn * Cint_muscle_gs441524mp - cl_muscle_nmp * Cint_muscle_gs441524
+    d/dt(is_muscle_gs441524) <- q_muscle * Carterial_gs441524 - q_muscle * Cis_muscle_gs441524 - clin_muscle_gs441524 * fu_plasma_gs441524 * (Cis_muscle_gs441524 - Cint_muscle_gs441524 / kp_muscle_gs441524)
+    d/dt(int_muscle_gs441524) <- clin_muscle_gs441524 * fu_plasma_gs441524 * (Cis_muscle_gs441524 - Cint_muscle_gs441524 / kp_muscle_gs441524) + cl_muscle_mpn * Cint_muscle_gs441524mp - cl_muscle_nmp * Cint_muscle_gs441524
     d/dt(int_muscle_gs443902) <- cl_muscle_mptn * Cint_muscle_gs441524mp - cl_muscle_tn * Cint_muscle_gs443902
 
     # ---- Rest of Body ----
-    d/dt(is_remainder) <- q_remainder * Carterial - q_remainder * Cis_remainder - clin_remainder * fu_p * (Cis_remainder - Cint_remainder / kp_remainder)
-    d/dt(int_remainder) <- clin_remainder * fu_p * (Cis_remainder - Cint_remainder / kp_remainder) - cl_remainder_rdva * Cint_remainder
+    d/dt(is_remainder) <- q_remainder * Carterial - q_remainder * Cis_remainder - clin_remainder * fu_plasma * (Cis_remainder - Cint_remainder / kp_remainder)
+    d/dt(int_remainder) <- clin_remainder * fu_plasma * (Cis_remainder - Cint_remainder / kp_remainder) - cl_remainder_rdva * Cint_remainder
     d/dt(int_remainder_gs704277) <- cl_remainder_rdva * Cint_remainder - cl_remainder_amp * Cint_remainder_gs704277
     d/dt(int_remainder_gs441524mp) <- cl_remainder_amp * Cint_remainder_gs704277 + cl_remainder_nmp * Cint_remainder_gs441524 - (cl_remainder_mpn + cl_remainder_mptn) * Cint_remainder_gs441524mp
-    d/dt(is_remainder_gs441524) <- q_remainder * Carterial_gs441524 - q_remainder * Cis_remainder_gs441524 - clin_remainder_gs441524 * fu_p_gs441524 * (Cis_remainder_gs441524 - Cint_remainder_gs441524 / kp_remainder_gs441524)
-    d/dt(int_remainder_gs441524) <- clin_remainder_gs441524 * fu_p_gs441524 * (Cis_remainder_gs441524 - Cint_remainder_gs441524 / kp_remainder_gs441524) + cl_remainder_mpn * Cint_remainder_gs441524mp - cl_remainder_nmp * Cint_remainder_gs441524
+    d/dt(is_remainder_gs441524) <- q_remainder * Carterial_gs441524 - q_remainder * Cis_remainder_gs441524 - clin_remainder_gs441524 * fu_plasma_gs441524 * (Cis_remainder_gs441524 - Cint_remainder_gs441524 / kp_remainder_gs441524)
+    d/dt(int_remainder_gs441524) <- clin_remainder_gs441524 * fu_plasma_gs441524 * (Cis_remainder_gs441524 - Cint_remainder_gs441524 / kp_remainder_gs441524) + cl_remainder_mpn * Cint_remainder_gs441524mp - cl_remainder_nmp * Cint_remainder_gs441524
     d/dt(int_remainder_gs443902) <- cl_remainder_mptn * Cint_remainder_gs441524mp - cl_remainder_tn * Cint_remainder_gs443902
 
     # ---- Skin ----
-    d/dt(is_skin) <- q_skin * Carterial - q_skin * Cis_skin - clin_skin * fu_p * (Cis_skin - Cint_skin / kp_skin)
-    d/dt(int_skin) <- clin_skin * fu_p * (Cis_skin - Cint_skin / kp_skin) - cl_skin_rdva * Cint_skin
+    d/dt(is_skin) <- q_skin * Carterial - q_skin * Cis_skin - clin_skin * fu_plasma * (Cis_skin - Cint_skin / kp_skin)
+    d/dt(int_skin) <- clin_skin * fu_plasma * (Cis_skin - Cint_skin / kp_skin) - cl_skin_rdva * Cint_skin
     d/dt(int_skin_gs704277) <- cl_skin_rdva * Cint_skin - cl_skin_amp * Cint_skin_gs704277
     d/dt(int_skin_gs441524mp) <- cl_skin_amp * Cint_skin_gs704277 + cl_skin_nmp * Cint_skin_gs441524 - (cl_skin_mpn + cl_skin_mptn) * Cint_skin_gs441524mp
-    d/dt(is_skin_gs441524) <- q_skin * Carterial_gs441524 - q_skin * Cis_skin_gs441524 - clin_skin_gs441524 * fu_p_gs441524 * (Cis_skin_gs441524 - Cint_skin_gs441524 / kp_skin_gs441524)
-    d/dt(int_skin_gs441524) <- clin_skin_gs441524 * fu_p_gs441524 * (Cis_skin_gs441524 - Cint_skin_gs441524 / kp_skin_gs441524) + cl_skin_mpn * Cint_skin_gs441524mp - cl_skin_nmp * Cint_skin_gs441524
+    d/dt(is_skin_gs441524) <- q_skin * Carterial_gs441524 - q_skin * Cis_skin_gs441524 - clin_skin_gs441524 * fu_plasma_gs441524 * (Cis_skin_gs441524 - Cint_skin_gs441524 / kp_skin_gs441524)
+    d/dt(int_skin_gs441524) <- clin_skin_gs441524 * fu_plasma_gs441524 * (Cis_skin_gs441524 - Cint_skin_gs441524 / kp_skin_gs441524) + cl_skin_mpn * Cint_skin_gs441524mp - cl_skin_nmp * Cint_skin_gs441524
     d/dt(int_skin_gs443902) <- cl_skin_mptn * Cint_skin_gs441524mp - cl_skin_tn * Cint_skin_gs443902
 
     # ---- Spleen ----
-    d/dt(is_spleen) <- q_spleen * Carterial - q_spleen * Cis_spleen - clin_spleen * fu_p * (Cis_spleen - Cint_spleen / kp_spleen)
-    d/dt(int_spleen) <- clin_spleen * fu_p * (Cis_spleen - Cint_spleen / kp_spleen) - cl_spleen_rdva * Cint_spleen
+    d/dt(is_spleen) <- q_spleen * Carterial - q_spleen * Cis_spleen - clin_spleen * fu_plasma * (Cis_spleen - Cint_spleen / kp_spleen)
+    d/dt(int_spleen) <- clin_spleen * fu_plasma * (Cis_spleen - Cint_spleen / kp_spleen) - cl_spleen_rdva * Cint_spleen
     d/dt(int_spleen_gs704277) <- cl_spleen_rdva * Cint_spleen - cl_spleen_amp * Cint_spleen_gs704277
     d/dt(int_spleen_gs441524mp) <- cl_spleen_amp * Cint_spleen_gs704277 + cl_spleen_nmp * Cint_spleen_gs441524 - (cl_spleen_mpn + cl_spleen_mptn) * Cint_spleen_gs441524mp
-    d/dt(is_spleen_gs441524) <- q_spleen * Carterial_gs441524 - q_spleen * Cis_spleen_gs441524 - clin_spleen_gs441524 * fu_p_gs441524 * (Cis_spleen_gs441524 - Cint_spleen_gs441524 / kp_spleen_gs441524)
-    d/dt(int_spleen_gs441524) <- clin_spleen_gs441524 * fu_p_gs441524 * (Cis_spleen_gs441524 - Cint_spleen_gs441524 / kp_spleen_gs441524) + cl_spleen_mpn * Cint_spleen_gs441524mp - cl_spleen_nmp * Cint_spleen_gs441524
+    d/dt(is_spleen_gs441524) <- q_spleen * Carterial_gs441524 - q_spleen * Cis_spleen_gs441524 - clin_spleen_gs441524 * fu_plasma_gs441524 * (Cis_spleen_gs441524 - Cint_spleen_gs441524 / kp_spleen_gs441524)
+    d/dt(int_spleen_gs441524) <- clin_spleen_gs441524 * fu_plasma_gs441524 * (Cis_spleen_gs441524 - Cint_spleen_gs441524 / kp_spleen_gs441524) + cl_spleen_mpn * Cint_spleen_gs441524mp - cl_spleen_nmp * Cint_spleen_gs441524
     d/dt(int_spleen_gs443902) <- cl_spleen_mptn * Cint_spleen_gs441524mp - cl_spleen_tn * Cint_spleen_gs443902
 
     # ---------------- Micromolar outputs ----------------

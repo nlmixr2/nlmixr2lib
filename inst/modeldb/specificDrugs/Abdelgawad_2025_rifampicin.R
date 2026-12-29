@@ -390,7 +390,7 @@ Abdelgawad_2025_rifampicin <- function() {
     label("Liver volume VH at the reference fat-free mass of 56.1 kg (L)")                                                # Table 2 footnote a "Hepatic volume of distribution ... fixed to 1 L"; control stream $THETA 1 FIX ; 8 VH
     lq_liver <- fixed(log(90))
     label("Hepatic blood flow QH at the reference fat-free mass of 56.1 kg (L/h)")                                        # Table 2 footnote a "hepatic intercompartmental clearance ... fixed to ... 90 L/h"; control stream $THETA 90 FIX ; 9 QH
-    fub <- fixed(0.2)
+    fu_blood <- fixed(0.2)
     label("Fraction of rifampicin unbound in blood, fu (unitless)")                                                       # Table 2 footnote a "fraction unbound ... fixed to ... 0.2"
 
     # ----- Maximal intrinsic clearance, one typical value per dose group ---
@@ -596,7 +596,7 @@ Abdelgawad_2025_rifampicin <- function() {
     #     the smooth form is used here so the solver sees no discontinuity.
     c_liver <- liver / v_liver
     clint   <- vmax / (c_liver + km)
-    eh      <- (clint * fub) / (clint * fub + q_liver)
+    eh      <- (clint * fu_blood) / (clint * fu_blood + q_liver)
     fh      <- 1 - eh
 
     k30 <- q_liver * eh / v_liver   # liver -> eliminated

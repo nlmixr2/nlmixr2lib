@@ -172,16 +172,16 @@ Ronaghinia_2021_tylosin_mink_pkpd <- function() {
     # ---- PD driven by the free serum concentration ----
     # max(., 0): integration noise past washout can make Cc slightly
     # negative, where the non-integer Hill power is NaN.
-    cfree <- max(fu * Cc, 0)
-    kdrug <- emax * cfree^hill / (ec50^hill + cfree^hill)
+    Cc_unbound <- max(fu * Cc, 0)
+    kdrug <- emax * Cc_unbound^hill / (ec50^hill + Cc_unbound^hill)
 
-    btot <- bact_s + bact_r
-    ksp <- (kgrow - kdeath) / bmax * btot
+    bact_total <- bact_s + bact_r
+    ksp <- (kgrow - kdeath) / bmax * bact_total
     d/dt(bact_s) <- kgrow * bact_s - (kdeath + kdrug) * bact_s - ksp * bact_s
     d/dt(bact_r) <- ksp * bact_s - kdeath * bact_r
     bact_s(0) <- exp(linoc)
 
-    log_cfu <- log(btot)
+    log_cfu <- log(bact_total)
 
     addSd <- addSd_Cc_oral + (addSd_Cc_iv - addSd_Cc_oral) * ROUTE_IV
     Cc ~ prop(propSd) + add(addSd)

@@ -43,7 +43,7 @@ analytically from a single-site saturable binding sub-model with capacity
 root of a quadratic.
 
 **Everything downstream is driven by unbound drug.** Clearance and *both*
-inter-compartmental clearances act on `Cu`, exactly as drawn in the paper's
+inter-compartmental clearances act on `Cc_unbound`, exactly as drawn in the paper's
 Figure 1. This is what makes the model nonlinear in total drug even though
 unbound elimination is linear.
 
@@ -236,7 +236,7 @@ ssRef <- rxode2::rxSolve(modT, buildEvents(DOSE, 30, grid, refCov),
   dplyr::arrange(time)
 
 trapz <- function(x, y) sum(diff(x) * (utils::head(y, -1) + utils::tail(y, -1)) / 2)
-aucU  <- trapz(ssRef$time, ssRef$Cu)
+aucU  <- trapz(ssRef$time, ssRef$Cc_unbound)
 aucT  <- trapz(ssRef$time, ssRef$Cc)
 ```
 
@@ -271,13 +271,13 @@ probe <- rxode2::rxSolve(modT, buildEvents(DOSE / 1e4, 30, grid, refCov),
 probeTrough <- probe[which.min(probe$Cc), ]
 
 trough <- ssRef[which.min(ssRef$Cc), ]
-c(`fu in the low-concentration limit, %` = 100 * probeTrough$Cu / probeTrough$Cc,
+c(`fu in the low-concentration limit, %` = 100 * probeTrough$Cc_unbound / probeTrough$Cc,
   `1/(1 + 8280/221), %`                  = 100 / (1 + 8280 / 221),
-  `fu at the reference-dose trough, %`   = 100 * trough$Cu / trough$Cc,
-  `fu at the reference-dose peak, %`     = 100 * ssRef$Cu[which.max(ssRef$Cc)] /
+  `fu at the reference-dose trough, %`   = 100 * trough$Cc_unbound / trough$Cc,
+  `fu at the reference-dose peak, %`     = 100 * ssRef$Cc_unbound[which.max(ssRef$Cc)] /
                                                  ssRef$Cc[which.max(ssRef$Cc)])
 stopifnot(
-  abs(100 * probeTrough$Cu / probeTrough$Cc - 100 / (1 + 8280 / 221)) < 0.05
+  abs(100 * probeTrough$Cc_unbound / probeTrough$Cc - 100 / (1 + 8280 / 221)) < 0.05
 )
 ```
 
@@ -290,9 +290,9 @@ binding sub-model rather than a fixed `fu`.
 ```{r free-fraction-monotone}
 stopifnot(
   # fu increases with total concentration, everywhere in the interval.
-  stats::cor(ssRef$Cc, ssRef$Cu / ssRef$Cc, method = "spearman") > 0.99,
+  stats::cor(ssRef$Cc, ssRef$Cc_unbound / ssRef$Cc, method = "spearman") > 0.99,
   # and always sits at or above the low-concentration limit.
-  min(ssRef$Cu / ssRef$Cc) >= 1 / (1 + 8280 / 221) - 1e-6
+  min(ssRef$Cc_unbound / ssRef$Cc) >= 1 / (1 + 8280 / 221) - 1e-6
 )
 ```
 
@@ -312,10 +312,10 @@ washGrid <- seq(0, 2000, by = 2)
 wash <- rxode2::rxSolve(modT, buildEvents(DOSE, 1, washGrid, refCov),
                         returnType = "data.frame") |>
   dplyr::distinct(time, .keep_all = TRUE) |>
-  dplyr::filter(Cu > 0)
+  dplyr::filter(Cc_unbound > 0)
 # Below 1e-6 of the peak the integrator has no relative accuracy left.
-tailFit <- dplyr::filter(wash, time >= 400, Cu >= 1e-6 * max(Cu))
-tHalf <- log(2) / -stats::coef(stats::lm(log(Cu) ~ time, data = tailFit))[["time"]]
+tailFit <- dplyr::filter(wash, time >= 400, Cc_unbound >= 1e-6 * max(Cc_unbound))
+tHalf <- log(2) / -stats::coef(stats::lm(log(Cc_unbound) ~ time, data = tailFit))[["time"]]
 vssU  <- 42.5 * (1 + 8280 / 221) + 3670 + 2950
 
 c(`terminal half-life, h`                 = tHalf,
@@ -334,9 +334,9 @@ accum <- rxode2::rxSolve(modT, buildEvents(DOSE, 30, troughTimes, refCov),
                          returnType = "data.frame") |>
   dplyr::distinct(time, .keep_all = TRUE) |>
   dplyr::arrange(time)
-ssTrough <- utils::tail(accum$Cu, 1)
-approach <- c(`day 3` = accum$Cu[3], `day 7` = accum$Cu[7],
-              `day 14` = accum$Cu[14], `day 21` = accum$Cu[21]) / ssTrough
+ssTrough <- utils::tail(accum$Cc_unbound, 1)
+approach <- c(`day 3` = accum$Cc_unbound[3], `day 7` = accum$Cc_unbound[7],
+              `day 14` = accum$Cc_unbound[14], `day 21` = accum$Cc_unbound[21]) / ssTrough
 round(approach, 3)
 stopifnot(approach[["day 7"]] > 0.90, approach[["day 14"]] > 0.97)
 ```
@@ -366,7 +366,7 @@ aagSweep <- do.call(rbind, lapply(aagLevels, function(a) {
     dplyr::filter(time >= 24 * 29) |>
     dplyr::distinct(time, .keep_all = TRUE) |>
     dplyr::arrange(time)
-  data.frame(AAG = a, AUCu = trapz(s$time, s$Cu), AUCt = trapz(s$time, s$Cc))
+  data.frame(AAG = a, AUCu = trapz(s$time, s$Cc_unbound), AUCt = trapz(s$time, s$Cc))
 }))
 aagSweep <- aagSweep |>
   dplyr::mutate(
@@ -430,7 +430,7 @@ covResult <- do.call(rbind, lapply(seq_len(nrow(catCovs)), function(i) {
     dplyr::distinct(time, .keep_all = TRUE) |>
     dplyr::arrange(time)
   data.frame(Covariate = catCovs$Covariate[i],
-             `Simulated unbound AUCss ratio` = trapz(s$time, s$Cu) / aucU,
+             `Simulated unbound AUCss ratio` = trapz(s$time, s$Cc_unbound) / aucU,
              check.names = FALSE)
 }))
 covResult <- covResult |>
@@ -469,7 +469,7 @@ dp <- do.call(rbind, lapply(doseLadder, function(d) {
     dplyr::filter(time >= 24 * 29) |>
     dplyr::distinct(time, .keep_all = TRUE) |>
     dplyr::arrange(time)
-  data.frame(`Dose (nmol)` = d, AUCu = trapz(s$time, s$Cu),
+  data.frame(`Dose (nmol)` = d, AUCu = trapz(s$time, s$Cc_unbound),
              AUCt = trapz(s$time, s$Cc), check.names = FALSE)
 }))
 dp <- dp |>
@@ -555,8 +555,8 @@ nrow(simSS)
 ```
 
 ```{r pknca}
-concU <- simSS |> dplyr::filter(!is.na(Cu)) |>
-  dplyr::mutate(analyte = "Unbound", conc = Cu)
+concU <- simSS |> dplyr::filter(!is.na(Cc_unbound)) |>
+  dplyr::mutate(analyte = "Unbound", conc = Cc_unbound)
 concT <- simSS |> dplyr::filter(!is.na(Cc)) |>
   dplyr::mutate(analyte = "Total", conc = Cc)
 
@@ -615,7 +615,7 @@ stopifnot(
 
 ```{r profile-plot, fig.cap = "Simulated steady-state profiles over one 24 h dosing interval (150 participants). Total valemetostat sits far above unbound; the ratio is concentration-dependent because the AAG binding sites partially saturate over the interval."}
 simSS |>
-  dplyr::select(id, time, Total = Cc, Unbound = Cu) |>
+  dplyr::select(id, time, Total = Cc, Unbound = Cc_unbound) |>
   tidyr::pivot_longer(c(Total, Unbound), names_to = "Analyte", values_to = "conc") |>
   dplyr::group_by(Analyte, time) |>
   dplyr::summarise(median = stats::median(conc),
@@ -644,11 +644,11 @@ sJ <- rxode2::rxSolve(modT, buildEvents(DOSE, 30, grid, refJ101),
   dplyr::filter(time >= 24 * 29) |>
   dplyr::distinct(time, .keep_all = TRUE) |>
   dplyr::arrange(time)
-c(`unbound AUC ratio, J101 vs other studies` = trapz(sJ$time, sJ$Cu) / aucU,
+c(`unbound AUC ratio, J101 vs other studies` = trapz(sJ$time, sJ$Cc_unbound) / aucU,
   `Table 2 ASSAY factor` = 0.638,
   `total AUC ratio (must be 1)` = trapz(sJ$time, sJ$Cc) / aucT)
 stopifnot(
-  abs(trapz(sJ$time, sJ$Cu) / aucU - 0.638) < 1e-3,
+  abs(trapz(sJ$time, sJ$Cc_unbound) / aucU - 0.638) < 1e-3,
   abs(trapz(sJ$time, sJ$Cc) / aucT - 1)     < 1e-6
 )
 ```
@@ -676,7 +676,7 @@ comedRes <- do.call(rbind, lapply(names(comedCases), function(nm) {
     dplyr::distinct(time, .keep_all = TRUE) |>
     dplyr::arrange(time)
   data.frame(Scenario = nm,
-             `Unbound AUCss ratio` = trapz(s$time, s$Cu) / aucU,
+             `Unbound AUCss ratio` = trapz(s$time, s$Cc_unbound) / aucU,
              check.names = FALSE)
 }))
 comedRes$`Table 2 F1 ratio` <- c(1.29, 1.23, 1.23)
@@ -1168,7 +1168,7 @@ tibble::tibble(
   of taking the reported final estimates.
 * **Residual-error parameter names.** The model carries three residual-error
   parameters because the paper estimates three SIGMAs: `expSd` (total),
-  `expSd_Cu` (unbound outside J101) and `expSd_Cu_j101` (unbound within
+  `expSd_Cc_unbound` (unbound outside J101) and `expSd_Cc_unbound_j101` (unbound within
   J101). The third is a study-conditional variant of the second rather than a
   fourth endpoint, and is selected inside `model()` by the `STUDY_J101`
   indicator.

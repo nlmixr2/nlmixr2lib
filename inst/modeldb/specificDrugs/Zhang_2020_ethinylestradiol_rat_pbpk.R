@@ -340,6 +340,6 @@ Zhang_2020_ethinylestradiol_rat_pbpk <- function() {
     # 5. Observations (umol/L = uM). No residual error reported in source.
     # =====================================================================
     Cc <- c_blood
-    Cfree <- fu * c_blood
+    Cc_unbound <- fu * c_blood
   })
 }

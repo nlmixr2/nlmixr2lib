@@ -45,15 +45,15 @@ Svoronos_2021_pHLIP_qsp <- function() {
   # on). None maps onto a canonical PK compartment role, so they are declared
   # paper-specific.
   paper_specific_compartments <- c(
-    "free_plasma",
+    "plasma_unbound",
     "prot_plasma",
     "state2_rbc",
     "state3_rbc",
-    "free_tumor_if",
+    "tumor_if_unbound",
     "prot_tumor_if",
     "state2_tumor_cell",
     "state3_tumor_cell",
-    "free_normal_if",
+    "normal_if_unbound",
     "prot_normal_if",
     "state2_normal_cell",
     "state3_normal_cell"
@@ -77,7 +77,7 @@ Svoronos_2021_pHLIP_qsp <- function() {
     "TumorBloodFraction",
     "VNormalIF",
     "VNormalCell",
-    "ffree",
+    "fu_blood",
     "fprot",
     "fcell",
     "k23max",
@@ -86,11 +86,11 @@ Svoronos_2021_pHLIP_qsp <- function() {
     "kEBP",
     "kFBN",
     "kFNB",
-    "k_phlip_bound_blood_normal",
+    "k_phlip_blood_normal_bound",
     "kPNB"
   )
 
-  dosing <- "free_plasma"
+  dosing <- "plasma_unbound"
   units <- list(
     time = "h",
     dosing = "nmol (amount of pHLIP injected intravenously as a bolus into free_plasma)",
@@ -104,7 +104,7 @@ Svoronos_2021_pHLIP_qsp <- function() {
   # docked/inserted at red-cell membranes); "cell" is the tissue parenchymal
   # cell fraction.
   compartmentData <- list(
-    free_plasma = list(analyte = "free pHLIP", units = "nmol", specimen = "plasma", verified = TRUE),
+    plasma_unbound = list(analyte = "free pHLIP", units = "nmol", specimen = "plasma", verified = TRUE),
     prot_plasma = list(analyte = "protein-bound pHLIP", units = "nmol", specimen = "plasma", verified = TRUE),
     state2_rbc = list(
       analyte = "state 2 (membrane-docked) pHLIP",
@@ -113,7 +113,7 @@ Svoronos_2021_pHLIP_qsp <- function() {
       verified = TRUE
     ),
     state3_rbc = list(analyte = "state 3 (inserted) pHLIP", units = "nmol", specimen = "whole blood", verified = TRUE),
-    free_tumor_if = list(analyte = "free pHLIP", units = "nmol", specimen = "tissue", verified = TRUE),
+    tumor_if_unbound = list(analyte = "free pHLIP", units = "nmol", specimen = "tissue", verified = TRUE),
     prot_tumor_if = list(analyte = "protein-bound pHLIP", units = "nmol", specimen = "tissue", verified = TRUE),
     state2_tumor_cell = list(
       analyte = "state 2 (membrane-docked) pHLIP",
@@ -127,7 +127,7 @@ Svoronos_2021_pHLIP_qsp <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    free_normal_if = list(analyte = "free pHLIP", units = "nmol", specimen = "tissue", verified = TRUE),
+    normal_if_unbound = list(analyte = "free pHLIP", units = "nmol", specimen = "tissue", verified = TRUE),
     prot_normal_if = list(analyte = "protein-bound pHLIP", units = "nmol", specimen = "tissue", verified = TRUE),
     state2_normal_cell = list(
       analyte = "state 2 (membrane-docked) pHLIP",
@@ -209,7 +209,7 @@ Svoronos_2021_pHLIP_qsp <- function() {
     VNormalCell <- fixed(15.6) ; label("Normal tissue total cell volume (mL)") # Table S1 VNormalCell = 15.6 mL
 
     # --- Blood/interstitial-fluid partitioning fractions (Table S1) -----
-    ffree <- fixed(0.5766) ; label("Free (unbound) pHLIP fraction in blood (fraction)") # Table S1 ffree = 0.5766, measured (Table S2)
+    fu_blood <- fixed(0.5766) ; label("Free (unbound) pHLIP fraction in blood (fraction)") # Table S1 ffree = 0.5766, measured (Table S2)
     fprot <- fixed(0.3144) ; label("Protein-bound pHLIP fraction in blood (fraction)") # Table S1 fprot = 0.3144, measured (Table S2)
     fcell <- fixed(0.1089) ; label("Cell-bound pHLIP fraction in blood (fraction)") # Table S1 fcell = 0.1089, measured (Table S2)
 
@@ -221,7 +221,7 @@ Svoronos_2021_pHLIP_qsp <- function() {
     kel_phlip_bound <- fixed(0.006) ; label("Elimination rate of cell-bound pHLIP, endolysosomal (1/h)") # Table S1 kE = 0.006, ref 15
     kFBN <- fixed(1.777) ; label("Free pHLIP permeation, blood into normal tissue (1/h)") # Table S1 kFBN = 1.777, derived from kPBN and ref 7
     kFNB <- fixed(0.2221) ; label("Free pHLIP permeation, normal tissue into blood (1/h)") # Table S1 kFNB = 0.2221, derived from kPNB and ref 7
-    k_phlip_bound_blood_normal <- fixed(0.5575) ; label("Protein-bound pHLIP permeation, blood into normal tissue (1/h)") # Table S1 kPBN = 0.5575, derived from ref 12
+    k_phlip_blood_normal_bound <- fixed(0.5575) ; label("Protein-bound pHLIP permeation, blood into normal tissue (1/h)") # Table S1 kPBN = 0.5575, derived from ref 12
     kPNB <- fixed(0.8331) ; label("Protein-bound pHLIP permeation, normal tissue into blood (1/h)") # Table S1 kPNB = 0.8331, derived from ref 12
   })
 
@@ -240,9 +240,9 @@ Svoronos_2021_pHLIP_qsp <- function() {
     #    measured fractions; the reverse rates are fixed at 1000/hr. Only the
     #    ratios matter above ~10/hr (SI section 4.1, Fig S3).
     # ===================================================================
-    kFP <- fprot / ffree * 1000 # free -> protein-bound (1/h)
+    kFP <- fprot / fu_blood * 1000 # free -> protein-bound (1/h)
     kPF <- 1000 # protein-bound -> free (1/h)
-    kF2 <- fcell / ffree * 1000 # free -> state 2 (cell-docked) (1/h)
+    kF2 <- fcell / fu_blood * 1000 # free -> state 2 (cell-docked) (1/h)
     k2F <- 1000 # state 2 -> free (1/h)
 
     # ===================================================================
@@ -254,7 +254,7 @@ Svoronos_2021_pHLIP_qsp <- function() {
     # ===================================================================
     kFBT <- kFBN * 0.98 * v_tumor / (VNormalIF + VNormalCell) # free, blood -> tumor (1/h)
     kFTB <- kFNB # free, tumor -> blood (1/h)
-    kPBT <- EPRPermeabilityFactor * k_phlip_bound_blood_normal * 0.98 * v_tumor / (VNormalIF + VNormalCell) # protein, blood -> tumor (1/h)
+    kPBT <- EPRPermeabilityFactor * k_phlip_blood_normal_bound * 0.98 * v_tumor / (VNormalIF + VNormalCell) # protein, blood -> tumor (1/h)
     kPTB <- kPNB / EPRRetentionFactor # protein, tumor -> blood (1/h)
 
     # ===================================================================
@@ -281,36 +281,36 @@ Svoronos_2021_pHLIP_qsp <- function() {
     #    lifespan, SI section 4.2); cell-bound pHLIP in tissue is eliminated
     #    at kE.
     # ===================================================================
-    d/dt(free_plasma) <- kPF * prot_plasma - kFP * free_plasma +
-      k2F * state2_rbc - kF2 * free_plasma +
-      kFTB * free_tumor_if - kFBT * free_plasma +
-      kFNB * free_normal_if - kFBN * free_plasma -
-      kEBF * free_plasma
-    d/dt(prot_plasma) <- kFP * free_plasma - kPF * prot_plasma -
+    d/dt(plasma_unbound) <- kPF * prot_plasma - kFP * plasma_unbound +
+      k2F * state2_rbc - kF2 * plasma_unbound +
+      kFTB * tumor_if_unbound - kFBT * plasma_unbound +
+      kFNB * normal_if_unbound - kFBN * plasma_unbound -
+      kEBF * plasma_unbound
+    d/dt(prot_plasma) <- kFP * plasma_unbound - kPF * prot_plasma -
       kPBT * prot_plasma + kPTB * prot_tumor_if -
-      k_phlip_bound_blood_normal * prot_plasma + kPNB * prot_normal_if -
+      k_phlip_blood_normal_bound * prot_plasma + kPNB * prot_normal_if -
       kEBP * prot_plasma
-    d/dt(state2_rbc) <- kF2 * free_plasma - k2F * state2_rbc -
+    d/dt(state2_rbc) <- kF2 * plasma_unbound - k2F * state2_rbc -
       k23Blood * state2_rbc + k32Blood * state3_rbc
     d/dt(state3_rbc) <- k23Blood * state2_rbc - k32Blood * state3_rbc
 
-    d/dt(free_tumor_if) <- kPF * prot_tumor_if - kFP * free_tumor_if +
-      k2F * state2_tumor_cell - kF2 * free_tumor_if -
-      kFTB * free_tumor_if + kFBT * free_plasma
-    d/dt(prot_tumor_if) <- kFP * free_tumor_if - kPF * prot_tumor_if +
+    d/dt(tumor_if_unbound) <- kPF * prot_tumor_if - kFP * tumor_if_unbound +
+      k2F * state2_tumor_cell - kF2 * tumor_if_unbound -
+      kFTB * tumor_if_unbound + kFBT * plasma_unbound
+    d/dt(prot_tumor_if) <- kFP * tumor_if_unbound - kPF * prot_tumor_if +
       kPBT * prot_plasma - kPTB * prot_tumor_if
-    d/dt(state2_tumor_cell) <- kF2 * free_tumor_if - k2F * state2_tumor_cell -
+    d/dt(state2_tumor_cell) <- kF2 * tumor_if_unbound - k2F * state2_tumor_cell -
       k23Tumor * state2_tumor_cell + k32Tumor * state3_tumor_cell -
       kel_phlip_bound * state2_tumor_cell
     d/dt(state3_tumor_cell) <- k23Tumor * state2_tumor_cell -
       k32Tumor * state3_tumor_cell - kel_phlip_bound * state3_tumor_cell
 
-    d/dt(free_normal_if) <- kPF * prot_normal_if - kFP * free_normal_if +
-      k2F * state2_normal_cell - kF2 * free_normal_if -
-      kFNB * free_normal_if + kFBN * free_plasma
-    d/dt(prot_normal_if) <- kFP * free_normal_if - kPF * prot_normal_if +
-      k_phlip_bound_blood_normal * prot_plasma - kPNB * prot_normal_if
-    d/dt(state2_normal_cell) <- kF2 * free_normal_if - k2F * state2_normal_cell -
+    d/dt(normal_if_unbound) <- kPF * prot_normal_if - kFP * normal_if_unbound +
+      k2F * state2_normal_cell - kF2 * normal_if_unbound -
+      kFNB * normal_if_unbound + kFBN * plasma_unbound
+    d/dt(prot_normal_if) <- kFP * normal_if_unbound - kPF * prot_normal_if +
+      k_phlip_blood_normal_bound * prot_plasma - kPNB * prot_normal_if
+    d/dt(state2_normal_cell) <- kF2 * normal_if_unbound - k2F * state2_normal_cell -
       k23Normal * state2_normal_cell + k32Normal * state3_normal_cell -
       kel_phlip_bound * state2_normal_cell
     d/dt(state3_normal_cell) <- k23Normal * state2_normal_cell -
@@ -325,15 +325,15 @@ Svoronos_2021_pHLIP_qsp <- function() {
     #    one-half of averaged normal tissue (SI Analysis of pHLIP
     #    Biodistribution), the common imaging reference tissue.
     # ===================================================================
-    Cblood <- 1000 * (free_plasma + prot_plasma + state2_rbc + state3_rbc) / v_blood
-    Ctumor <- 1000 * (free_tumor_if + prot_tumor_if + state2_tumor_cell + state3_tumor_cell) /
+    Cblood <- 1000 * (plasma_unbound + prot_plasma + state2_rbc + state3_rbc) / v_blood
+    Ctumor <- 1000 * (tumor_if_unbound + prot_tumor_if + state2_tumor_cell + state3_tumor_cell) /
       (VTumorIF + VTumorCell)
-    Cnormal <- 1000 * (free_normal_if + prot_normal_if + state2_normal_cell + state3_normal_cell) /
+    Cnormal <- 1000 * (normal_if_unbound + prot_normal_if + state2_normal_cell + state3_normal_cell) /
       (VNormalIF + VNormalCell)
     Cmuscle <- 0.5 * Cnormal
-    Ctumor_cellbound <- 1000 * (state2_tumor_cell + state3_tumor_cell) / VTumorCell
+    Ctumor_cell_bound <- 1000 * (state2_tumor_cell + state3_tumor_cell) / VTumorCell
     Ctumor_state3 <- 1000 * state3_tumor_cell / VTumorCell
-    Cnormal_cellbound <- 1000 * (state2_normal_cell + state3_normal_cell) / VNormalCell
+    Cnormal_cell_bound <- 1000 * (state2_normal_cell + state3_normal_cell) / VNormalCell
     Cnormal_state3 <- 1000 * state3_normal_cell / VNormalCell
 
     # No residual-error or between-subject-variability model: Svoronos 2021 is

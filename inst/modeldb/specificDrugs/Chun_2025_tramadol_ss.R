@@ -241,9 +241,9 @@ Chun_2025_tramadol_ss <- function() {
     etalkm_m2 ~ 2.51 # Table 1 'omega2 Km' = 2.51 (RSE 61.4%)
 
     # Residual error: proportional (Table 1 sigma2 are variances; SD = sqrt)
-    propSd_Cunbound <- sqrt(0.043); label("Proportional residual SD, unbound (1S,2S)-tramadol (fraction)") # Table 1 'sigma2 prop,parent,u' = 0.043
+    propSd_Cc_unbound <- sqrt(0.043); label("Proportional residual SD, unbound (1S,2S)-tramadol (fraction)") # Table 1 'sigma2 prop,parent,u' = 0.043
     propSd <- sqrt(0.039); label("Proportional residual SD, total (1S,2S)-tramadol (fraction)") # Table 1 'sigma2 prop,parent,t' = 0.039
-    propSd_Cunbound_m1 <- sqrt(0.161); label("Proportional residual SD, unbound (1S,2S)-M1 (fraction)") # Table 1 'sigma2 prop,M1,u' = 0.161
+    propSd_Cc_m1_unbound <- sqrt(0.161); label("Proportional residual SD, unbound (1S,2S)-M1 (fraction)") # Table 1 'sigma2 prop,M1,u' = 0.161
     propSd_m1 <- sqrt(0.234); label("Proportional residual SD, total (1S,2S)-M1 (fraction)") # Table 1 'sigma2 prop,M1,t' = 0.234 (row text says 'total tramadol')
     propSd_m2 <- sqrt(0.096); label("Proportional residual SD, unbound (1S,2S)-M2 (fraction)") # Table 1 'sigma2 prop,M2,u' = 0.096
   })
@@ -317,15 +317,15 @@ Chun_2025_tramadol_ss <- function() {
 
     # Concentrations (nmol/L). Total = unbound / fu, which equals the NONMEM
     # total-concentration states DADT(5) = DADT(3)/FUN1 and DADT(8) = DADT(6)/FUN2.
-    Cunbound <- central / vc
-    Cc <- Cunbound / fu
-    Cunbound_m1 <- central_m1 / vcu_m1
-    Cc_m1 <- Cunbound_m1 / fu_m1
+    Cc_unbound <- central / vc
+    Cc <- Cc_unbound / fu
+    Cc_m1_unbound <- central_m1 / vcu_m1
+    Cc_m1 <- Cc_m1_unbound / fu_m1
     Cc_m2 <- central_m2 / vc_m2 # M2 was measured and modelled unbound only
 
-    Cunbound ~ prop(propSd_Cunbound)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
     Cc ~ prop(propSd)
-    Cunbound_m1 ~ prop(propSd_Cunbound_m1)
+    Cc_m1_unbound ~ prop(propSd_Cc_m1_unbound)
     Cc_m1 ~ prop(propSd_m1)
     Cc_m2 ~ prop(propSd_m2)
   })

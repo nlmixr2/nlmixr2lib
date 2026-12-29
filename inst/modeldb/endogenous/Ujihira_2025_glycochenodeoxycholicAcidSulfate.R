@@ -278,8 +278,8 @@ Ujihira_2025_glycochenodeoxycholicAcidSulfate <- function() {
 
     # Unbound perpetrator concentrations drive the inhibition terms.
     # Both collapse to 0 when the corresponding drug is not dosed.
-    cu_rif  <- fu_rif * Cc_rif
-    cu_prob <- fu_prob * Cc_prob
+    Cc_rif_unbound  <- fu_rif * Cc_rif
+    Cc_prob_unbound <- fu_prob * Cc_prob
 
     # --- GCDCA-S turnover ------------------------------------------
     # Ujihira 2025 Eq. 2: CLh is divided by the competitive OATP1B3
@@ -287,9 +287,9 @@ Ujihira_2025_glycochenodeoxycholicAcidSulfate <- function() {
     # reduction X; Eq. 4: CLR is divided by the competitive OAT3 term
     # driven by unbound probenecid. With no perpetrator on board both
     # effective clearances reduce to their Eq. 1 / Eq. 3 baselines.
-    cl_nonren_eff <- cl_nonrenal / (1 + cu_rif / kiu_oatp1b3) *
+    cl_nonren_eff <- cl_nonrenal / (1 + Cc_rif_unbound / kiu_oatp1b3) *
       (1 + cov_prob_clh * CONMED_PROBENECID)
-    cl_renal_eff  <- cl_renal / (1 + cu_prob / kiu_oat3)
+    cl_renal_eff  <- cl_renal / (1 + Cc_prob_unbound / kiu_oat3)
 
     Cc <- central / vc
 

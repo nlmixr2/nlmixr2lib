@@ -29,12 +29,12 @@ McKenna_2019_doxorubicin_mdamb468mdr1 <- function() {
   # medium state follows the conc_dox precedent of the McKenna 2017 models and
   # Mody_2023_doxorubicin_dexrazoxane_mdamb468.R; none of the three is a
   # registered canonical compartment.
-  paper_specific_compartments <- c("conc_dox", "intracellular_free", "intracellular_bound")
+  paper_specific_compartments <- c("conc_dox", "intracellular_unbound", "intracellular_bound")
   dosing <- c("conc_dox")
 
   compartmentData <- list(
     conc_dox = list(analyte = "doxorubicin", units = "nM", specimen = "administration site", verified = TRUE),
-    intracellular_free = list(analyte = "doxorubicin (free)", units = "nM", specimen = "tumor", verified = TRUE),
+    intracellular_unbound = list(analyte = "doxorubicin (free)", units = "nM", specimen = "tumor", verified = TRUE),
     intracellular_bound = list(analyte = "doxorubicin (DNA-bound)", units = "nM", specimen = "tumor", verified = TRUE)
   )
 
@@ -123,11 +123,11 @@ McKenna_2019_doxorubicin_mdamb468mdr1 <- function() {
     }
 
     # Eqs 1-3. The free and bound pools share the intracellular volume vI.
-    d/dt(conc_dox) <- kfe * vint / vext * intracellular_free - kef * conc_dox
-    d/dt(intracellular_free) <- kef * vext / vint * conc_dox - kfe * intracellular_free - kfb * intracellular_free
-    d/dt(intracellular_bound) <- kfb * intracellular_free
+    d/dt(conc_dox) <- kfe * vint / vext * intracellular_unbound - kef * conc_dox
+    d/dt(intracellular_unbound) <- kef * vext / vint * conc_dox - kfe * intracellular_unbound - kfb * intracellular_unbound
+    d/dt(intracellular_bound) <- kfb * intracellular_unbound
 
     # Total intracellular concentration, the quantity imaged in Fig 2A
-    cint <- intracellular_free + intracellular_bound
+    cint <- intracellular_unbound + intracellular_bound
   })
 }

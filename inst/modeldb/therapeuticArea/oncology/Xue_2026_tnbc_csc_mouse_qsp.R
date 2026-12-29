@@ -1737,15 +1737,15 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     p_H_IL10_MHC <- x_V_T_IL10/(x_V_T_IL10+p_IL10_50_MHC)
     p_H_IL10_CD80 <- x_V_T_IL10/(x_V_T_IL10+p_IL10_50_CD80)
     p_H_IL10_CD86 <- x_V_T_IL10/(x_V_T_IL10+p_IL10_50_CD86)
-    p_CD28_bound_mDC_aT <- x_LNsyn_mDC_aT_CD28_CD86+x_LNsyn_mDC_aT_CD28_CD80+2*x_LNsyn_mDC_aT_CD28_CD80_CD28
-    p_PD1_bound_WC_NK <- x_Tsyn_Treg_NK_CTLA4_aCTLA4/(x_Tsyn_Treg_NK_CTLA4+x_Tsyn_Treg_NK_CTLA4_aCTLA4)
+    p_CD28_mDC_aT_bound <- x_LNsyn_mDC_aT_CD28_CD86+x_LNsyn_mDC_aT_CD28_CD80+2*x_LNsyn_mDC_aT_CD28_CD80_CD28
+    p_PD1_WC_NK_bound <- x_Tsyn_Treg_NK_CTLA4_aCTLA4/(x_Tsyn_Treg_NK_CTLA4+x_Tsyn_Treg_NK_CTLA4_aCTLA4)
     p_H_PD1_WC_NK <- (x_Tsyn_Treg_NK_CTLA4_aCTLA4/p_PD1_NK50_WC)^p_n_PD1/((x_Tsyn_Treg_NK_CTLA4_aCTLA4/p_PD1_NK50_WC)^p_n_PD1+1)
     p_H_IFNg_WCPDL1 <- x_V_T_IFNg/(x_V_T_IFNg+p_IFNg_50_WCPDL1)
-    p_PD1_bound_WC_CTL <- x_Tsyn_Treg_CTL_PD1_PDL1/(x_Tsyn_Treg_CTL_PD1+x_Tsyn_Treg_CTL_PD1_PDL1)
+    p_PD1_WC_CTL_bound <- x_Tsyn_Treg_CTL_PD1_PDL1/(x_Tsyn_Treg_CTL_PD1+x_Tsyn_Treg_CTL_PD1_PDL1)
     p_H_PD1_Treg_CTL <- (x_Tsyn_Treg_CTL_PD1_PDL1/p_PD1_CTL50_WC)^p_n_PD1/((x_Tsyn_Treg_CTL_PD1_PDL1/p_PD1_CTL50_WC)^p_n_PD1+1)
     p_H_IFNg_CSCPDL1 <- x_V_T_IFNg/(x_V_T_IFNg+p_IFNg_50_CSCPDL1)
     p_H_IFNg_DTCPDL1 <- x_V_T_IFNg/(x_V_T_IFNg+p_IFNg_50_DTCPDL1)
-    p_PD1_bound_TC_NK <- x_Tsyn_CSC_NK_PD1_PDL1/(x_Tsyn_CSC_NK_PD1+x_Tsyn_CSC_NK_PD1_PDL1)
+    p_PD1_TC_NK_bound <- x_Tsyn_CSC_NK_PD1_PDL1/(x_Tsyn_CSC_NK_PD1+x_Tsyn_CSC_NK_PD1_PDL1)
     p_H_PD1_CSC_NK <- (x_Tsyn_CSC_NK_PD1_PDL1/p_PD1_NK50_CSC)^p_n_PD1/((x_Tsyn_CSC_NK_PD1_PDL1/p_PD1_NK50_CSC)^p_n_PD1+1)
     p_H_PD1_DTC_NK <- (x_Tsyn_DTC_NK_PD1_PDL1/p_PD1_NK50_DTC)^p_n_PD1/((x_Tsyn_DTC_NK_PD1_PDL1/p_PD1_NK50_DTC)^p_n_PD1+1)
     p_H_IFNg_CSCMHC <- x_V_T_IFNg/(x_V_T_IFNg+p_IFNg_50_CSCMHC)
@@ -1753,7 +1753,7 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     p_H_TGFb_CSCMHC <- x_V_T_TGFb/(x_V_T_TGFb+p_TGFb_50_CSCMHC)
     p_H_TGFb_DTCMHC <- x_V_T_TGFb/(x_V_T_TGFb+p_TGFb_50_DTCMHC)
     x_V_T_TC_Total <- x_V_T_DTC+x_V_T_CSC
-    p_PD1_bound_TC_CTL <- x_Tsyn_CSC_CTL_PD1_PDL1/(x_Tsyn_CSC_CTL_PD1+x_Tsyn_CSC_CTL_PD1_PDL1)
+    p_PD1_TC_CTL_bound <- x_Tsyn_CSC_CTL_PD1_PDL1/(x_Tsyn_CSC_CTL_PD1+x_Tsyn_CSC_CTL_PD1_PDL1)
     p_H_PD1_CSC_CTL <- (x_Tsyn_CSC_CTL_PD1_PDL1/p_PD1_CTL50_CSC)^p_n_PD1/((x_Tsyn_CSC_CTL_PD1_PDL1/p_PD1_CTL50_CSC)^p_n_PD1+1)
     p_H_PD1_DTC_CTL <- (x_Tsyn_DTC_CTL_PD1_PDL1/p_PD1_CTL50_DTC)^p_n_PD1/((x_Tsyn_DTC_CTL_PD1_PDL1/p_PD1_CTL50_DTC)^p_n_PD1+1)
     p_H_IL2_TregkconsIL2 <- x_V_LN_IL2/(x_V_LN_IL2+p_IL2_50_TregkconsIL2)
@@ -1814,7 +1814,7 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     p_H_IL10_kexhTreg <- x_V_T_IL10/(x_V_T_IL10+p_IL10_50_kexhTreg)
     p_H_IL10_kphago <- x_V_T_IL10/(x_V_T_IL10+p_IL10_50_kphago)
     p_H_IFNg_keffCTL <- x_V_T_IFNg/(x_V_T_IFNg+p_IFNg_50_keffCTL)
-    p_CTLA4_boundperTreg <- (x_Tsyn_Treg_NK_CTLA4_aCTLA4+2*x_Tsyn_Treg_NK_CTLA4_aCTLA4_CTLA4)*p_A_Tcell/p_molecule
+    p_CTLA4_perTreg_bound <- (x_Tsyn_Treg_NK_CTLA4_aCTLA4+2*x_Tsyn_Treg_NK_CTLA4_aCTLA4_CTLA4)*p_A_Tcell/p_molecule
     p_Macratio <- x_V_T_M1/(x_V_T_M2+p_cell)
     p_M1p_T <- 100*(x_V_T_M1)/(x_V_T_CD45T+p_cell)
     p_M2p_T <- 100*(x_V_T_M2)/(x_V_T_CD45T+p_cell)
@@ -1822,7 +1822,7 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     p_mDCp_T <- 100*(x_V_T_mDC)/(x_V_T_CD45T+p_cell)
     x_LNsyn_mDC_aT_PD1_Total <- x_LNsyn_mDC_aT_PD1+x_LNsyn_mDC_aT_PD1_aPD1+x_LNsyn_mDC_aT_PD1_PDL1+2*x_LNsyn_mDC_aT_PD1_aPD1_PD1
     x_LNsyn_mDC_aT_PDL1_Total <- x_LNsyn_mDC_aT_PDL1+x_LNsyn_mDC_aT_PDL1_aPDL1+x_LNsyn_mDC_aT_PD1_PDL1+2*x_LNsyn_mDC_aT_PDL1_aPDL1_PDL1
-    p_PD1_bound_mDC_aT <- x_LNsyn_mDC_aT_PD1_PDL1
+    p_PD1_mDC_aT_bound <- x_LNsyn_mDC_aT_PD1_PDL1
     p_CTLTREGratio <- x_V_T_CTL/x_V_T_Treg
     p_mDCratio <- x_V_T_mDC/(x_V_T_mDC+x_V_T_DC)
     p_CSCDTCratio <- x_V_T_CSC/x_V_T_DTC
@@ -1830,7 +1830,7 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     p_H_IFNg_Rdc_high <- (x_V_T_IFNg/p_IFNg_50_Rdc_high)^3/((x_V_T_IFNg/p_IFNg_50_Rdc_high)^3+1)
     x_LNsyn_mDC_aT_aTCR_aTreg <- p_koff_TCR/(p_koff_TCR+p_FAI_TCR)*(p_kp_TCR/(p_kp_TCR+p_koff_TCR))^p_NTCR*x_LNsyn_mDC_aT_TCR_Mp_aTreg
     x_LNsyn_mDC_aT_aTCR_aCD8 <- p_koff_TCR/(p_koff_TCR+p_FAI_TCR)*(p_kp_TCR/(p_kp_TCR+p_koff_TCR))^p_NTCR*x_LNsyn_mDC_aT_TCR_Mp_aCD8
-    p_H_CD28_mDC_aT <- (p_CD28_bound_mDC_aT/p_CD28_50)^p_n_CD28/((p_CD28_bound_mDC_aT/p_CD28_50)^p_n_CD28+1)
+    p_H_CD28_mDC_aT <- (p_CD28_mDC_aT_bound/p_CD28_50)^p_n_CD28/((p_CD28_mDC_aT_bound/p_CD28_50)^p_n_CD28+1)
     p_TW <- vol_V_T*p_Trans_TW
     p_CTLrou <- x_V_T_CTL/vol_V_T
     p_Th1rou <- x_V_T_Th1/vol_V_T
@@ -1852,7 +1852,7 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     p_H_PDL1_Rdc <- x_Tsyn_DTC_CTL_PDL1_Total/(x_Tsyn_DTC_CTL_PDL1_Total+p_PDL1_50_Rdc)
     p_FEEDBACK <- (x_V_T_CSC*p_DTC0/(x_V_T_DTC*p_CSC0))^p_FACT
     p_kkill_TC_M1 <- p_kphago_M1*x_V_T_M1/(x_V_T_M1+p_M1_50_kphago*x_V_T_TC_Total+p_cell)*(1-p_H_IL10_kphago)
-    p_H_PD1_mDC_aT <- (p_PD1_bound_mDC_aT/p_PD1_aT50_mDC)^p_n_PD1/((p_PD1_bound_mDC_aT/p_PD1_aT50_mDC)^p_n_PD1+1)
+    p_H_PD1_mDC_aT <- (p_PD1_mDC_aT_bound/p_PD1_aT50_mDC)^p_n_PD1/((p_PD1_mDC_aT_bound/p_PD1_aT50_mDC)^p_n_PD1+1)
     p_H_TCR_aTreg <- x_LNsyn_mDC_aT_aTCR_aTreg/(x_LNsyn_mDC_aT_aTCR_aTreg+p_kp_aTreg)
     p_H_TCR_aCD8 <- x_LNsyn_mDC_aT_aTCR_aCD8/(x_LNsyn_mDC_aT_aTCR_aCD8+p_kp_aCD8)
     p_H_TCR_aTh1 <- x_LNsyn_mDC_aT_aTCR_aTh1/(x_LNsyn_mDC_aT_aTCR_aTh1+p_kp_aTh1)
@@ -2038,7 +2038,7 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     v_175 <- p_F_ICI*p_ka_ICI*x_V_a_aCTLA4  # Reaction_147: V_a.aCTLA4 -> V_BV.aCTLA4
     v_176 <- log(2)/p_Tcl_ICI*x_V_BV_aCTLA4/p_VF_BV*vol_V_BV  # Reaction_152: V_BV.aCTLA4 -> null
     v_177 <- (2*p_Chi_CTLA4_aCTLA4*p_kon_CTLA4_aCTLA4*x_Tsyn_Treg_NK_CTLA4*x_Tsyn_Treg_NK_CTLA4_aCTLA4-2*p_KD_CTLA4_aCTLA4*p_kon_CTLA4_aCTLA4*x_Tsyn_Treg_NK_CTLA4_aCTLA4_CTLA4) * vol_Tsyn_Treg_NK  # Reaction_153: Tsyn_Treg_NK.CTLA4_aCTLA4 + Tsyn_Treg_NK.CTLA4 <-> Tsyn_Treg_NK.CTLA4_aCTLA4_CTLA4
-    v_178 <- p_kkill_Treg_aCTLA4*x_V_T_Treg*p_CTLA4_boundperTreg  # Reaction_120: V_T.Treg -> V_T.T_exh
+    v_178 <- p_kkill_Treg_aCTLA4*x_V_T_Treg*p_CTLA4_perTreg_bound  # Reaction_120: V_T.Treg -> V_T.T_exh
     v_179 <- (2*p_kon_PD1_aPD1*x_Tsyn_Treg_CTL_PD1*x_V_T_aPD1/p_VF_T-p_KD_PD1_aPD1*p_kon_PD1_aPD1*x_Tsyn_Treg_CTL_PD1_aPD1) * vol_Tsyn_Treg_CTL  # Reaction_139: Tsyn_Treg_CTL.PD1 <-> Tsyn_Treg_CTL.PD1_aPD1
     v_180 <- (2*p_kon_PD1_aPD1*x_Tsyn_CSC_NK_PD1*x_V_T_aPD1/p_VF_T-p_KD_PD1_aPD1*p_kon_PD1_aPD1*x_Tsyn_CSC_NK_PD1_aPD1) * vol_Tsyn_CSC_NK  # Reaction_154: Tsyn_CSC_NK.PD1 <-> Tsyn_CSC_NK.PD1_aPD1
     v_181 <- p_F_ICI*p_ka_ICI*x_V_a_aPD1  # Reaction_155: V_a.aPD1 -> V_BV.aPD1
@@ -2231,8 +2231,8 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     th1_dens <- p_Th1rou * 1e-6
     treg_dens <- p_Tregrou * 1e-6
     nk_pct_cd45 <- 100 * x_V_T_NK / (x_V_T_CD45T + p_cell)
-    dc_total_pct_cd45 <- p_DCp_T + p_mDCp_T
-    tam_total_pct_cd45 <- p_M1p_T + p_M2p_T
+    dc_pct_cd45_total <- p_DCp_T + p_mDCp_T
+    tam_pct_cd45_total <- p_M1p_T + p_M2p_T
     ctl_pct_cd45 <- 100 * x_V_T_CTL / (x_V_T_CD45T + p_cell)
     th1_pct_cd45 <- 100 * x_V_T_Th1 / (x_V_T_CD45T + p_cell)
     treg_pct_cd45 <- 100 * x_V_T_Treg / (x_V_T_CD45T + p_cell)

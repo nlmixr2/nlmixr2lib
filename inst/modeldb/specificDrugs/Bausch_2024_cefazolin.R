@@ -168,7 +168,7 @@ Bausch_2024_cefazolin <- function() {
     # suffix-free name; Cu (unbound) takes the per-output suffix.
     # ----------------------------------------------------------------
     propSd    <- 0.2; label("Proportional residual SD on total concentration Cc (fraction)")    # Table S2 Residual error, Proportional (b), Total = 0.2 [8.33% RSE]; bootstrap 95% CI 0.1-0.2
-    propSd_Cu <- 0.2; label("Proportional residual SD on unbound concentration Cu (fraction)")  # Table S2 Residual error, Proportional (b), Unbound = 0.2 [7.79% RSE]; bootstrap 95% CI 0.2-0.3
+    propSd_Cc_unbound <- 0.2; label("Proportional residual SD on unbound concentration Cu (fraction)")  # Table S2 Residual error, Proportional (b), Unbound = 0.2 [7.79% RSE]; bootstrap 95% CI 0.2-0.3
   })
 
   model({
@@ -214,11 +214,11 @@ Bausch_2024_cefazolin <- function() {
     #       Ctotal = Cunbound + Cbound
     #    Both Cc and Cu are measured endpoints in the joint model, each
     #    with its own proportional residual error.
-    Cu <- central / vc
-    Cb <- bmax_pb * Cu / (kd_pb + Cu) + ns_pb * Cu
-    Cc <- Cu + Cb
+    Cc_unbound <- central / vc
+    Cb <- bmax_pb * Cc_unbound / (kd_pb + Cc_unbound) + ns_pb * Cc_unbound
+    Cc <- Cc_unbound + Cb
 
     Cc ~ prop(propSd)
-    Cu ~ prop(propSd_Cu)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
   })
 }

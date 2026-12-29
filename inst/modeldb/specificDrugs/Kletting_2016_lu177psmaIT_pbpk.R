@@ -576,15 +576,15 @@ Kletting_2016_lu177psmaIT_pbpk <- function() {
 
     # Free binding sites, S1 Eq 1: R_0,i = R_i + RP_i + RP*_i.
     # The pool is shared, so labelled and unlabelled peptide compete.
-    rfree_tumor1     <- r0_tumor1 - rp_tumor1_lab - rp_tumor1_unl
-    rfree_tumor2     <- r0_tumor2 - rp_tumor2_lab - rp_tumor2_unl
-    rfree_tumorrest  <- r0_tumorrest - rp_tumorrest_lab - rp_tumorrest_unl
-    rfree_salgland   <- r0_salgland - rp_salgland_lab - rp_salgland_unl
-    rfree_liver      <- r0_liver - rp_liver_lab - rp_liver_unl
-    rfree_spleen     <- r0_spleen - rp_spleen_lab - rp_spleen_unl
-    rfree_gi         <- r0_gi - rp_gi_lab - rp_gi_unl
-    rfree_prostate   <- r0_prostate - rp_prostate_lab - rp_prostate_unl
-    rfree_kidney     <- r0_kidney - rp_kidney_lab - rp_kidney_unl
+    tumor1_target_unbound     <- r0_tumor1 - rp_tumor1_lab - rp_tumor1_unl
+    tumor2_target_unbound     <- r0_tumor2 - rp_tumor2_lab - rp_tumor2_unl
+    tumorrest_target_unbound  <- r0_tumorrest - rp_tumorrest_lab - rp_tumorrest_unl
+    salgland_target_unbound   <- r0_salgland - rp_salgland_lab - rp_salgland_unl
+    liver_target_unbound      <- r0_liver - rp_liver_lab - rp_liver_unl
+    spleen_target_unbound     <- r0_spleen - rp_spleen_lab - rp_spleen_unl
+    gi_target_unbound         <- r0_gi - rp_gi_lab - rp_gi_unl
+    prostate_target_unbound   <- r0_prostate - rp_prostate_lab - rp_prostate_unl
+    kidney_target_unbound     <- r0_kidney - rp_kidney_lab - rp_kidney_unl
 
     # Arteries, S1 Eq 8. The printed outflow term multiplies P_i,v where P_ART is
     # meant, and the printed inflow uses F; F_TOTAL is used for both so that the
@@ -660,24 +660,24 @@ Kletting_2016_lu177psmaIT_pbpk <- function() {
     d/dt(pv_brain_lab) <- fq_brain * (part_lab / vv_art - pv_brain_lab / vv_brain) - lambda_phy * pv_brain_lab
 
     # Free peptide, interstitial spaces
-    d/dt(pint_tumor1_lab) <- - kon * pint_tumor1_lab * rfree_tumor1 / vi_tumor1 + koff * rp_tumor1_lab +
+    d/dt(pint_tumor1_lab) <- - kon * pint_tumor1_lab * tumor1_target_unbound / vi_tumor1 + koff * rp_tumor1_lab +
       ps_tumor1 * (pv_tumor1_lab / vv_tumor1 - pint_tumor1_lab / vi_tumor1) - lambda_phy * pint_tumor1_lab
-    d/dt(pint_tumor2_lab) <- - kon * pint_tumor2_lab * rfree_tumor2 / vi_tumor2 + koff * rp_tumor2_lab +
+    d/dt(pint_tumor2_lab) <- - kon * pint_tumor2_lab * tumor2_target_unbound / vi_tumor2 + koff * rp_tumor2_lab +
       ps_tumor2 * (pv_tumor2_lab / vv_tumor2 - pint_tumor2_lab / vi_tumor2) - lambda_phy * pint_tumor2_lab
-    d/dt(pint_tumorrest_lab) <- - kon * pint_tumorrest_lab * rfree_tumorrest / vi_tumorrest + koff * rp_tumorrest_lab +
+    d/dt(pint_tumorrest_lab) <- - kon * pint_tumorrest_lab * tumorrest_target_unbound / vi_tumorrest + koff * rp_tumorrest_lab +
       ps_tumorrest * (pv_tumorrest_lab / vv_tumorrest - pint_tumorrest_lab / vi_tumorrest) - lambda_phy * pint_tumorrest_lab
-    d/dt(pint_salgland_lab) <- - kon * pint_salgland_lab * rfree_salgland / vi_salgland + koff * rp_salgland_lab +
+    d/dt(pint_salgland_lab) <- - kon * pint_salgland_lab * salgland_target_unbound / vi_salgland + koff * rp_salgland_lab +
       ps_salgland * (pv_salgland_lab / vv_salgland - pint_salgland_lab / vi_salgland) - lambda_phy * pint_salgland_lab
-    d/dt(pint_liver_lab) <- - kon * pint_liver_lab * rfree_liver / vi_liver + koff * rp_liver_lab +
+    d/dt(pint_liver_lab) <- - kon * pint_liver_lab * liver_target_unbound / vi_liver + koff * rp_liver_lab +
       ps_liver * (pv_liver_lab / vv_liver - pint_liver_lab / vi_liver) - lambda_phy * pint_liver_lab
-    d/dt(pint_spleen_lab) <- - kon * pint_spleen_lab * rfree_spleen / vi_spleen + koff * rp_spleen_lab +
+    d/dt(pint_spleen_lab) <- - kon * pint_spleen_lab * spleen_target_unbound / vi_spleen + koff * rp_spleen_lab +
       ps_spleen * (pv_spleen_lab / vv_spleen - pint_spleen_lab / vi_spleen) - lambda_phy * pint_spleen_lab
-    d/dt(pint_gi_lab) <- - kon * pint_gi_lab * rfree_gi / vi_gi + koff * rp_gi_lab +
+    d/dt(pint_gi_lab) <- - kon * pint_gi_lab * gi_target_unbound / vi_gi + koff * rp_gi_lab +
       ps_gi * (pv_gi_lab / vv_gi - pint_gi_lab / vi_gi) - lambda_phy * pint_gi_lab
-    d/dt(pint_prostate_lab) <- - kon * pint_prostate_lab * rfree_prostate / vi_prostate + koff * rp_prostate_lab +
+    d/dt(pint_prostate_lab) <- - kon * pint_prostate_lab * prostate_target_unbound / vi_prostate + koff * rp_prostate_lab +
       ps_prostate * (pv_prostate_lab / vv_prostate - pint_prostate_lab / vi_prostate) - lambda_phy * pint_prostate_lab
     # Kidneys, S1 Eq 9: fed by glomerular filtration, not by PS.
-    d/dt(pint_kidney_lab) <- - kon * pint_kidney_lab * rfree_kidney / vi_kidney +
+    d/dt(pint_kidney_lab) <- - kon * pint_kidney_lab * kidney_target_unbound / vi_kidney +
       koff * rp_kidney_lab +
       f_fil * (pv_kidney_lab / vv_kidney - pint_kidney_lab / vi_kidney) - lambda_phy * pint_kidney_lab
     d/dt(pint_muscle_lab) <- ps_muscle * (pv_muscle_lab / vv_muscle - pint_muscle_lab / vi_muscle) - lambda_phy * pint_muscle_lab
@@ -709,23 +709,23 @@ Kletting_2016_lu177psmaIT_pbpk <- function() {
       krel_kidney * pintern_kidney_lab - lambda_phy * cleared_lab
 
     # Peptide bound to PSMA on the cell surface, S1 Eq 3
-    d/dt(rp_tumor1_lab) <- kon * pint_tumor1_lab * rfree_tumor1 / vi_tumor1 -
+    d/dt(rp_tumor1_lab) <- kon * pint_tumor1_lab * tumor1_target_unbound / vi_tumor1 -
       (koff + kint) * rp_tumor1_lab - lambda_phy * rp_tumor1_lab
-    d/dt(rp_tumor2_lab) <- kon * pint_tumor2_lab * rfree_tumor2 / vi_tumor2 -
+    d/dt(rp_tumor2_lab) <- kon * pint_tumor2_lab * tumor2_target_unbound / vi_tumor2 -
       (koff + kint) * rp_tumor2_lab - lambda_phy * rp_tumor2_lab
-    d/dt(rp_tumorrest_lab) <- kon * pint_tumorrest_lab * rfree_tumorrest / vi_tumorrest -
+    d/dt(rp_tumorrest_lab) <- kon * pint_tumorrest_lab * tumorrest_target_unbound / vi_tumorrest -
       (koff + kint) * rp_tumorrest_lab - lambda_phy * rp_tumorrest_lab
-    d/dt(rp_salgland_lab) <- kon * pint_salgland_lab * rfree_salgland / vi_salgland -
+    d/dt(rp_salgland_lab) <- kon * pint_salgland_lab * salgland_target_unbound / vi_salgland -
       (koff + kint) * rp_salgland_lab - lambda_phy * rp_salgland_lab
-    d/dt(rp_liver_lab) <- kon * pint_liver_lab * rfree_liver / vi_liver -
+    d/dt(rp_liver_lab) <- kon * pint_liver_lab * liver_target_unbound / vi_liver -
       (koff + kint) * rp_liver_lab - lambda_phy * rp_liver_lab
-    d/dt(rp_spleen_lab) <- kon * pint_spleen_lab * rfree_spleen / vi_spleen -
+    d/dt(rp_spleen_lab) <- kon * pint_spleen_lab * spleen_target_unbound / vi_spleen -
       (koff + kint) * rp_spleen_lab - lambda_phy * rp_spleen_lab
-    d/dt(rp_gi_lab) <- kon * pint_gi_lab * rfree_gi / vi_gi -
+    d/dt(rp_gi_lab) <- kon * pint_gi_lab * gi_target_unbound / vi_gi -
       (koff + kint) * rp_gi_lab - lambda_phy * rp_gi_lab
-    d/dt(rp_prostate_lab) <- kon * pint_prostate_lab * rfree_prostate / vi_prostate -
+    d/dt(rp_prostate_lab) <- kon * pint_prostate_lab * prostate_target_unbound / vi_prostate -
       (koff + kint) * rp_prostate_lab - lambda_phy * rp_prostate_lab
-    d/dt(rp_kidney_lab) <- kon * pint_kidney_lab * rfree_kidney / vi_kidney -
+    d/dt(rp_kidney_lab) <- kon * pint_kidney_lab * kidney_target_unbound / vi_kidney -
       (koff + kint) * rp_kidney_lab - lambda_phy * rp_kidney_lab
 
     # Internalised peptide, S1 Eq 2. Released peptide and free 177Lu are
@@ -818,24 +818,24 @@ Kletting_2016_lu177psmaIT_pbpk <- function() {
     d/dt(pv_brain_unl) <- fq_brain * (part_unl / vv_art - pv_brain_unl / vv_brain) + lambda_phy * pv_brain_lab
 
     # Free peptide, interstitial spaces
-    d/dt(pint_tumor1_unl) <- - kon * pint_tumor1_unl * rfree_tumor1 / vi_tumor1 + koff * rp_tumor1_unl +
+    d/dt(pint_tumor1_unl) <- - kon * pint_tumor1_unl * tumor1_target_unbound / vi_tumor1 + koff * rp_tumor1_unl +
       ps_tumor1 * (pv_tumor1_unl / vv_tumor1 - pint_tumor1_unl / vi_tumor1) + lambda_phy * pint_tumor1_lab
-    d/dt(pint_tumor2_unl) <- - kon * pint_tumor2_unl * rfree_tumor2 / vi_tumor2 + koff * rp_tumor2_unl +
+    d/dt(pint_tumor2_unl) <- - kon * pint_tumor2_unl * tumor2_target_unbound / vi_tumor2 + koff * rp_tumor2_unl +
       ps_tumor2 * (pv_tumor2_unl / vv_tumor2 - pint_tumor2_unl / vi_tumor2) + lambda_phy * pint_tumor2_lab
-    d/dt(pint_tumorrest_unl) <- - kon * pint_tumorrest_unl * rfree_tumorrest / vi_tumorrest + koff * rp_tumorrest_unl +
+    d/dt(pint_tumorrest_unl) <- - kon * pint_tumorrest_unl * tumorrest_target_unbound / vi_tumorrest + koff * rp_tumorrest_unl +
       ps_tumorrest * (pv_tumorrest_unl / vv_tumorrest - pint_tumorrest_unl / vi_tumorrest) + lambda_phy * pint_tumorrest_lab
-    d/dt(pint_salgland_unl) <- - kon * pint_salgland_unl * rfree_salgland / vi_salgland + koff * rp_salgland_unl +
+    d/dt(pint_salgland_unl) <- - kon * pint_salgland_unl * salgland_target_unbound / vi_salgland + koff * rp_salgland_unl +
       ps_salgland * (pv_salgland_unl / vv_salgland - pint_salgland_unl / vi_salgland) + lambda_phy * pint_salgland_lab
-    d/dt(pint_liver_unl) <- - kon * pint_liver_unl * rfree_liver / vi_liver + koff * rp_liver_unl +
+    d/dt(pint_liver_unl) <- - kon * pint_liver_unl * liver_target_unbound / vi_liver + koff * rp_liver_unl +
       ps_liver * (pv_liver_unl / vv_liver - pint_liver_unl / vi_liver) + lambda_phy * pint_liver_lab
-    d/dt(pint_spleen_unl) <- - kon * pint_spleen_unl * rfree_spleen / vi_spleen + koff * rp_spleen_unl +
+    d/dt(pint_spleen_unl) <- - kon * pint_spleen_unl * spleen_target_unbound / vi_spleen + koff * rp_spleen_unl +
       ps_spleen * (pv_spleen_unl / vv_spleen - pint_spleen_unl / vi_spleen) + lambda_phy * pint_spleen_lab
-    d/dt(pint_gi_unl) <- - kon * pint_gi_unl * rfree_gi / vi_gi + koff * rp_gi_unl +
+    d/dt(pint_gi_unl) <- - kon * pint_gi_unl * gi_target_unbound / vi_gi + koff * rp_gi_unl +
       ps_gi * (pv_gi_unl / vv_gi - pint_gi_unl / vi_gi) + lambda_phy * pint_gi_lab
-    d/dt(pint_prostate_unl) <- - kon * pint_prostate_unl * rfree_prostate / vi_prostate + koff * rp_prostate_unl +
+    d/dt(pint_prostate_unl) <- - kon * pint_prostate_unl * prostate_target_unbound / vi_prostate + koff * rp_prostate_unl +
       ps_prostate * (pv_prostate_unl / vv_prostate - pint_prostate_unl / vi_prostate) + lambda_phy * pint_prostate_lab
     # Kidneys, S1 Eq 9: fed by glomerular filtration, not by PS.
-    d/dt(pint_kidney_unl) <- - kon * pint_kidney_unl * rfree_kidney / vi_kidney +
+    d/dt(pint_kidney_unl) <- - kon * pint_kidney_unl * kidney_target_unbound / vi_kidney +
       koff * rp_kidney_unl +
       f_fil * (pv_kidney_unl / vv_kidney - pint_kidney_unl / vi_kidney) + lambda_phy * pint_kidney_lab
     d/dt(pint_muscle_unl) <- ps_muscle * (pv_muscle_unl / vv_muscle - pint_muscle_unl / vi_muscle) + lambda_phy * pint_muscle_lab
@@ -867,23 +867,23 @@ Kletting_2016_lu177psmaIT_pbpk <- function() {
       krel_kidney * pintern_kidney_unl + lambda_phy * cleared_lab
 
     # Peptide bound to PSMA on the cell surface, S1 Eq 3
-    d/dt(rp_tumor1_unl) <- kon * pint_tumor1_unl * rfree_tumor1 / vi_tumor1 -
+    d/dt(rp_tumor1_unl) <- kon * pint_tumor1_unl * tumor1_target_unbound / vi_tumor1 -
       (koff + kint) * rp_tumor1_unl + lambda_phy * rp_tumor1_lab
-    d/dt(rp_tumor2_unl) <- kon * pint_tumor2_unl * rfree_tumor2 / vi_tumor2 -
+    d/dt(rp_tumor2_unl) <- kon * pint_tumor2_unl * tumor2_target_unbound / vi_tumor2 -
       (koff + kint) * rp_tumor2_unl + lambda_phy * rp_tumor2_lab
-    d/dt(rp_tumorrest_unl) <- kon * pint_tumorrest_unl * rfree_tumorrest / vi_tumorrest -
+    d/dt(rp_tumorrest_unl) <- kon * pint_tumorrest_unl * tumorrest_target_unbound / vi_tumorrest -
       (koff + kint) * rp_tumorrest_unl + lambda_phy * rp_tumorrest_lab
-    d/dt(rp_salgland_unl) <- kon * pint_salgland_unl * rfree_salgland / vi_salgland -
+    d/dt(rp_salgland_unl) <- kon * pint_salgland_unl * salgland_target_unbound / vi_salgland -
       (koff + kint) * rp_salgland_unl + lambda_phy * rp_salgland_lab
-    d/dt(rp_liver_unl) <- kon * pint_liver_unl * rfree_liver / vi_liver -
+    d/dt(rp_liver_unl) <- kon * pint_liver_unl * liver_target_unbound / vi_liver -
       (koff + kint) * rp_liver_unl + lambda_phy * rp_liver_lab
-    d/dt(rp_spleen_unl) <- kon * pint_spleen_unl * rfree_spleen / vi_spleen -
+    d/dt(rp_spleen_unl) <- kon * pint_spleen_unl * spleen_target_unbound / vi_spleen -
       (koff + kint) * rp_spleen_unl + lambda_phy * rp_spleen_lab
-    d/dt(rp_gi_unl) <- kon * pint_gi_unl * rfree_gi / vi_gi -
+    d/dt(rp_gi_unl) <- kon * pint_gi_unl * gi_target_unbound / vi_gi -
       (koff + kint) * rp_gi_unl + lambda_phy * rp_gi_lab
-    d/dt(rp_prostate_unl) <- kon * pint_prostate_unl * rfree_prostate / vi_prostate -
+    d/dt(rp_prostate_unl) <- kon * pint_prostate_unl * prostate_target_unbound / vi_prostate -
       (koff + kint) * rp_prostate_unl + lambda_phy * rp_prostate_lab
-    d/dt(rp_kidney_unl) <- kon * pint_kidney_unl * rfree_kidney / vi_kidney -
+    d/dt(rp_kidney_unl) <- kon * pint_kidney_unl * kidney_target_unbound / vi_kidney -
       (koff + kint) * rp_kidney_unl + lambda_phy * rp_kidney_lab
 
     # Internalised peptide, S1 Eq 2. Released peptide and free 177Lu are
@@ -924,7 +924,7 @@ Kletting_2016_lu177psmaIT_pbpk <- function() {
     # correction because they are not delineated on the gamma camera.
     Ptumorrest <- pv_tumorrest_lab + pint_tumorrest_lab + rp_tumorrest_lab +
       pintern_tumorrest_lab + pprp_lab * vv_tumorrest / vprp_denom
-    Ptumortotal <- Ptumor1 + Ptumor2 + Ptumorrest
+    Ptumor_total <- Ptumor1 + Ptumor2 + Ptumorrest
 
     # Total body: all labelled ('hot') compartments; and the venous serum
     # concentration.

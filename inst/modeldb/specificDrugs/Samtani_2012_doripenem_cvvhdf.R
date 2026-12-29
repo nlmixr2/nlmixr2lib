@@ -123,7 +123,7 @@ Samtani_2012_doripenem_cvvhdf <- function() {
     # Total plasma doripenem (mg / L).
     Cc <- central / vc
     # Unbound plasma doripenem, the concentration compared with the MIC.
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ lnorm(expSd)
   })
 }

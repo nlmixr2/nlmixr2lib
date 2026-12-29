@@ -346,8 +346,8 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     CVM    <- mammary / (VM * PM)
     CVF    <- fat / (VF * PF)
     CVRest <- rest / ((VRest + 1e-7) * PRest)
-    CPlas_free <- plasma / VPlas
-    CPlas      <- CPlas_free / fu
+    CPlas_unbound <- plasma / VPlas
+    CPlas      <- CPlas_unbound / fu
     CKb        <- kidney_blood / VKb
     CPTC       <- ptc / VPTC
     CFil       <- filtrate / (VFil + 1e-7)
@@ -361,8 +361,8 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     CVL_neo    <- liver_neo / (VL_neo * PL_neo)
     CVK_neo    <- kidney_blood_neo / VKb_neo
     CVRest_neo <- rest_neo / ((VRest_neo + 1e-7) * PRest_neo)
-    CPlas_free_neo <- plasma_neo / (VPlas_neo + 1e-7)
-    CPlas_neo  <- CPlas_free_neo / fu_neo
+    CPlas_neo_unbound <- plasma_neo / (VPlas_neo + 1e-7)
+    CPlas_neo  <- CPlas_neo_unbound / fu_neo
     CKb_neo    <- kidney_blood_neo / VKb_neo
     CPTC_neo   <- ptc_neo / VPTC_neo
     CFil_neo   <- filtrate_neo / VFil_neo

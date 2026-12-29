@@ -90,7 +90,7 @@ parametrization").
 | `etalogitfdepot` (IIV `F`) | 115.3% CV (67%); logit-scale `omega^2 = log(1 + 1.153^2) = 0.84561` | Poster Table II (Model parametrization); see Assumptions and deviations |
 | `addSd` (Additive RUV) | 1.28 nmol/L (28%) | Poster Table II (Model parametrization) |
 | `propSd` (Proportional RUV) | 22.2% (4%); `0.222` fraction | Poster Table II (Model parametrization) |
-| QE algebraic binding (`cfree`, `complex`, `tfree`) | n/a | Gibiansky et al. 2008 Eq. 7 (poster ref. 7); Poster Figure 1 |
+| QE algebraic binding (`Cc_unbound`, `complex`, `target_unbound`) | n/a | Gibiansky et al. 2008 Eq. 7 (poster ref. 7); Poster Figure 1 |
 | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)`, `d/dt(total_target)` | n/a | Poster Figure 1 ("Final model: QE TMDD model") |
 | `total_target(0) <- ksyn / kdeg` | `0.0223 nmol/L` (typical) | Standard pre-dose QE-TMDD steady state (Gibiansky et al. 2008) |
 
@@ -210,8 +210,8 @@ sim_hold <- rxode2::rxSolve(
 )
 t0_expected <- 21.2 / 950.4
 stopifnot(
-  max(abs(sim_hold$total_target - t0_expected)) < 1e-8,
-  max(abs(sim_hold$tfree - t0_expected)) < 1e-8,
+  max(abs(sim_hold$target_total - t0_expected)) < 1e-8,
+  max(abs(sim_hold$target_unbound - t0_expected)) < 1e-8,
   max(abs(sim_hold$Cc)) < 1e-10
 )
 
@@ -307,16 +307,16 @@ ggplot(sim_summary, aes(x = time / week, y = Q50)) +
 ```{r figure-tmdd-species, fig.height = 5.5}
 typ_390 <- sim_typ |>
   dplyr::filter(treatment == "390 mg IV + 90 mg SC Q8W", time >= 1 / 24) |>
-  dplyr::select(time, cfree, ctot, total_target, tfree) |>
+  dplyr::select(time, Cc_unbound, Cc_total, target_total, target_unbound) |>
   tidyr::pivot_longer(
-    cols = c(cfree, ctot, total_target, tfree),
+    cols = c(Cc_unbound, Cc_total, target_total, target_unbound),
     names_to = "species",
     values_to = "conc"
   ) |>
   dplyr::mutate(
     species = factor(
       species,
-      levels = c("ctot", "cfree", "total_target", "tfree"),
+      levels = c("Cc_total", "Cc_unbound", "target_total", "target_unbound"),
       labels = c(
         "Total drug (free + complex)",
         "Free drug (Cc)",
@@ -601,7 +601,7 @@ disease and with the same research group's Crohn's disease QE-TMDD model
 * **Free vs. total ustekinumab observation.** Following the Gibiansky QE-TMDD
   formulation and the Ljubljana group's ImmunoGuide free-ustekinumab ELISA
   assay (`Aguiar_2021_ustekinumab`), `Cc` is set to free (unbound) central
-  ustekinumab (`cfree`, nmol/L). Because `kdeg` (950.4 1/day) greatly exceeds
+  ustekinumab (`Cc_unbound`, nmol/L). Because `kdeg` (950.4 1/day) greatly exceeds
   `kint` (0.0152 1/day), drug binding protects the soluble target from rapid
   degradation and produces substantial accumulation of the drug-target complex
   relative to the drug-free baseline `R0 = ksyn / kdeg = 0.0223 nmol/L`; free

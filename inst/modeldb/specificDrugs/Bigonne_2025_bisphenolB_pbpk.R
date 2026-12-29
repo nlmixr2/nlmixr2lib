@@ -265,7 +265,7 @@ Bigonne_2025_bisphenolB_pbpk <- function() {
     # Hepatic glucuronidation Vmax scaled to nmol/h. S9 condition: the
     # per-mg-protein rate is multiplied by liver mass (g), 60 min/h and the
     # S9 content; the ontogeny factor sfg reduces it in non-adults.
-    vmax_tot <- vmax_liver_gluc * (v_liver * 1000) * sfg * 60 * ls9
+    vmax_total <- vmax_liver_gluc * (v_liver * 1000) * sfg * 60 * ls9
 
     # -------------------------------------------------------------------
     # 5. Concentrations (nmol/L). c_art arterial; cv_* venous-outflow
@@ -321,7 +321,7 @@ Bigonne_2025_bisphenolB_pbpk <- function() {
     ven_breast <- q_breast * cv_breast * SEXF
 
     ur_parent <- gfr * (c_art * fu_parent)
-    r_liver_gluc <- vmax_tot * cv_liver / (km_liver_gluc + cv_liver * (1 + cv_liver / k_substrateinh))
+    r_liver_gluc <- vmax_total * cv_liver / (km_liver_gluc + cv_liver * (1 + cv_liver / k_substrateinh))
     ven_liver_gluc <- (1 - ehcr) * q_liver * cv_liver_gluc
     biliary <- ehcr * q_liver * cv_liver_gluc
     ur_gluc_fil <- gfr * (c_blood_gluc * fu_gluc)

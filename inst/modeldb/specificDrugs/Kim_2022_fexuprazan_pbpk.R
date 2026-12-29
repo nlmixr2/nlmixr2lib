@@ -182,7 +182,7 @@ Kim_2022_fexuprazan_pbpk <- function() {
     label("Fraction of fexuprazan unbound in plasma, fu,p (unitless)") # Jeong 2021 Table 3 'fup' = 0.0645
     bpr <- fixed(0.8)
     label("Blood-to-plasma concentration ratio R (unitless)") # Jeong 2021 Table 3 'B/P ratio (R)' = 0.8
-    fumic <- fixed(0.904)
+    fu_microsomes <- fixed(0.904)
     label("Fraction unbound in human liver microsomes, fu,mic (unitless)") # Jeong 2021 Table 3 'fu,mic' = 0.904
     mw <- fixed(410.4)
     label("Fexuprazan molecular weight (g/mol)")
@@ -295,10 +295,10 @@ Kim_2022_fexuprazan_pbpk <- function() {
     c_large_intestine <- large_intestine / v_large_intestine
     c_liver <- liver / v_liver
 
-    cu_liver <- c_liver * fu / kp_liver
-    cu_liver_um <- cu_liver * 1e6 / mw
-    clint_u <- vmax_m14 / (km_m14 * fumic + cu_liver_um) +
-      vmax_m11 / (km_m11 * fumic + cu_liver_um) +
+    c_liver_unbound <- c_liver * fu / kp_liver
+    c_liver_unbound_um <- c_liver_unbound * 1e6 / mw
+    clint_unbound <- vmax_m14 / (km_m14 * fu_microsomes + c_liver_unbound_um) +
+      vmax_m11 / (km_m11 * fu_microsomes + c_liver_unbound_um) +
       clint_add
 
     d/dt(depot) <- -ka * depot
@@ -323,7 +323,7 @@ Kim_2022_fexuprazan_pbpk <- function() {
       q_small_intestine * c_small_intestine * bpr / kp_small_intestine +
       q_large_intestine * c_large_intestine * bpr / kp_large_intestine -
       q_liver * c_liver * bpr / kp_liver -
-      clint_u * cu_liver
+      clint_unbound * c_liver_unbound
 
     d/dt(venous) <- q_adrenal * c_adrenal * bpr / kp_adrenal +
       q_adipose * c_adipose * bpr / kp_adipose +
@@ -340,11 +340,11 @@ Kim_2022_fexuprazan_pbpk <- function() {
     # ---- Drug drivers for the PD layer ---------------------------------
     # Plasma concentration (ng/mL) = venous blood / R; unbound = * fu,p.
     Cc <- c_venous / bpr * 1e6
-    cu_plasma <- max(Cc, 0) * fu
+    Cc_unbound <- max(Cc, 0) * fu
     # Stomach-tissue concentration (ng/g; density 1 g/mL, Methods 2.1.3);
     # unbound stomach = total stomach * fu,stomach (Methods 2.3).
     c_stomach_ngg <- max(c_stomach, 0) * 1e6
-    cu_stomach <- c_stomach_ngg * fu_stomach
+    c_stomach_unbound <- c_stomach_ngg * fu_stomach
 
     # ---- Scenario B: indirect response on unbound plasma (Eq. 3) --------
     phbaseline_b <- exp(lphbaseline_b)
@@ -354,7 +354,7 @@ Kim_2022_fexuprazan_pbpk <- function() {
     poh0_b <- 14 - phbaseline_b
     kout_b <- kin_b / poh0_b
     d/dt(pOH_b) <- kin_b *
-      (1 - imax_b * cu_plasma^hill_b / (ic50_b^hill_b + cu_plasma^hill_b)) -
+      (1 - imax_b * Cc_unbound^hill_b / (ic50_b^hill_b + Cc_unbound^hill_b)) -
       kout_b * pOH_b
     pOH_b(0) <- poh0_b
     ph_b <- 14 - pOH_b
@@ -367,7 +367,7 @@ Kim_2022_fexuprazan_pbpk <- function() {
     poh0_c <- 14 - phbaseline_c
     kout_c <- kin_c / poh0_c
     d/dt(pOH_c) <- kin_c *
-      (1 - imax_c * cu_stomach^hill_c / (ic50_c^hill_c + cu_stomach^hill_c)) -
+      (1 - imax_c * c_stomach_unbound^hill_c / (ic50_c^hill_c + c_stomach_unbound^hill_c)) -
       kout_c * pOH_c
     pOH_c(0) <- poh0_c
     ph_c <- 14 - pOH_c
@@ -378,8 +378,8 @@ Kim_2022_fexuprazan_pbpk <- function() {
     emax_d <- exp(lemax_d)
     hill_d <- exp(lhill_d)
     ec50_d <- exp(lec50_d)
-    gastric_ph <- emax_d * cu_stomach^hill_d /
-      (ec50_d^hill_d + cu_stomach^hill_d) + phbaseline_d
+    gastric_ph <- emax_d * c_stomach_unbound^hill_d /
+      (ec50_d^hill_d + c_stomach_unbound^hill_d) + phbaseline_d
 
     Cc ~ prop(propSd)
   })

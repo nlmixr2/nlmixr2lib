@@ -296,9 +296,9 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     a_bind <- cliver - kd_liver - bmax_liver
     sq_bind <- sqrt(a_bind * a_bind + 4 * kd_liver * cliver)
     if (a_bind >= 0) {
-      fut <- 0.5 * (a_bind + sq_bind) / cliver
+      fu_liver <- 0.5 * (a_bind + sq_bind) / cliver
     } else {
-      fut <- 2 * kd_liver / (sq_bind - a_bind)
+      fu_liver <- 2 * kd_liver / (sq_bind - a_bind)
     }
 
     # Inputs to blood (Eq. 8) and liver (Eq. 9)
@@ -335,9 +335,9 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
 
     # Blood, liver and remainder tissue (Eqs. 8-10 as coded in ADAPT)
     d/dt(a_blood) <- input_iv_im + input_ia +
-      q_liver * cliver * fut + q_remainder * cremainder / kp_remainder -
+      q_liver * cliver * fu_liver + q_remainder * cremainder / kp_remainder -
       qco * Cc - cl_renal * Cc
-    d/dt(a_liver) <- input_po + q_liver * (Cc - cliver * fut) - clint * cliver * fut
+    d/dt(a_liver) <- input_po + q_liver * (Cc - cliver * fu_liver) - clint * cliver * fu_liver
     d/dt(a_remainder) <- q_remainder * (Cc - cremainder / kp_remainder)
 
     # Urine concentration at collection midpoints (Eq. 12)

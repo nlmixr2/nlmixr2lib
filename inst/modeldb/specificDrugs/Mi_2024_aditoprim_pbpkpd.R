@@ -391,13 +391,13 @@ Mi_2024_aditoprim_pbpkpd <- function() {
     Ckidney <- kidney / v_kidney
     Cmuscle <- muscle / v_muscle
     Cadipose <- adipose / v_adipose
-    Cfree <- cdrive                                   # Suppl 3.1 `CAfree = CA*(1-PB)`
+    Carterial_unbound <- cdrive                                   # Suppl 3.1 `CAfree = CA*(1-PB)`
     # Free-concentration-to-MIC ratio. Mi 2024 section 3.5.1 selected
     # fAUC/MIC (r2 = 0.99) over %fT>MIC (r2 = 0.98) as the PK/PD index
     # best related to the bacteriological effect. Integrating this over
     # 24 h gives fAUC24/MIC; the fraction of the dosing interval for
     # which it exceeds 1 gives %fT>MIC.
-    Cfree_over_mic <- cdrive / mic
+    Carterial_over_mic_unbound <- cdrive / mic
 
     # Total bacterial count and its log10, the quantity plotted in
     # Mi 2024 Figures 4 and 6. Suppl 3.2 `B=E+R`, `output =B`.

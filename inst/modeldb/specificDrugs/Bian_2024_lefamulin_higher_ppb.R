@@ -342,8 +342,8 @@ Bian_2024_lefamulin_higher_ppb <- function() {
     penratio_elf <- exp(lpenratio_elf)
 
     # ---- Concentrations -------------------------------------------
-    Cu <- central / vc
-    fu <- fumin + fumax * Cu / (cup50 + Cu)
+    Cc_unbound <- central / vc
+    fu <- fumin + fumax * Cc_unbound / (cup50 + Cc_unbound)
 
     # ---- ODE system (Figure 2) ------------------------------------
     d/dt(depot)       <- -ka * depot
@@ -352,11 +352,11 @@ Bian_2024_lefamulin_higher_ppb <- function() {
     d/dt(transit2)    <-  ktr_depot2 * transit1 - ktr_depot2 * transit2
     d/dt(transit3)    <-  ktr_depot2 * transit2 - ktr_depot2 * transit3
     d/dt(central)     <-  ka * depot + ktr_depot2 * transit3 -
-                          cl * Cu -
-                          q  * (Cu - peripheral1 / vp) -
-                          q2 * (Cu - peripheral2 / vp2)
-    d/dt(peripheral1) <-  q  * (Cu - peripheral1 / vp)
-    d/dt(peripheral2) <-  q2 * (Cu - peripheral2 / vp2)
+                          cl * Cc_unbound -
+                          q  * (Cc_unbound - peripheral1 / vp) -
+                          q2 * (Cc_unbound - peripheral2 / vp2)
+    d/dt(peripheral1) <-  q  * (Cc_unbound - peripheral1 / vp)
+    d/dt(peripheral2) <-  q2 * (Cc_unbound - peripheral2 / vp2)
 
     # ---- Bioavailability and lag time (Equations 13-15) -----------
     f(depot)     <- fdepot * (1 - frac)
@@ -370,7 +370,7 @@ Bian_2024_lefamulin_higher_ppb <- function() {
     # BEFORE the power is applied. The constant is hardcoded because it
     # is part of the published link function rather than an estimate of
     # this analysis.
-    Cc   <- Cu / fu
+    Cc   <- Cc_unbound / fu
     Celf <- penratio_elf * (Cc * 0.0379)^pwr_penratio_elf
     Cc   ~ add(addSd) + prop(propSd)
     Celf ~ prop(propSd_Celf)

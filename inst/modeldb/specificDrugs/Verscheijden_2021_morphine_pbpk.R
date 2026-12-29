@@ -225,10 +225,10 @@ Verscheijden_2021_morphine_pbpk <- function() {
     # ---- Binding (Table 1; blood unbound fractions from the S1 File).
     fu <- fixed(0.64); label("Morphine fraction unbound in plasma (fraction)") # Table 1, Fupl morphine = 0.64
     bpr <- fixed(1.14); label("Morphine blood:plasma ratio used to convert fu plasma to fu blood (unitless)") # S1 File line 475: Fubb = 0.64/1.14 (Fupl/BP)
-    fu_br <- fixed(0.5); label("Morphine fraction unbound in brain mass (fraction)") # Table 1, Fubm morphine = 0.5
+    fu_brain <- fixed(0.5); label("Morphine fraction unbound in brain mass (fraction)") # Table 1, Fubm morphine = 0.5
     fu_csf <- fixed(1); label("Morphine fraction unbound in CSF (fraction)") # Table 1, FuCSF morphine = 1
     fu_m6g <- fixed(0.83); label("M6G fraction unbound in plasma, also used for brain blood (fraction)") # Table 1, Fupl M6G = 0.83; S1 File line 480: FubbM = 0.83 (=Fupl)
-    fu_br_m6g <- fixed(0.99); label("M6G fraction unbound in brain mass (fraction)") # Table 1, Fubm M6G = 0.99
+    fu_brain_m6g <- fixed(0.99); label("M6G fraction unbound in brain mass (fraction)") # Table 1, Fubm M6G = 0.99
     fu_csf_m6g <- fixed(1); label("M6G fraction unbound in CSF (fraction)") # Table 1, FuCSF M6G = 1
 
     # ---- Brain barrier permeability-surface-area products (Table 1),
@@ -466,8 +466,8 @@ Verscheijden_2021_morphine_pbpk <- function() {
     hct <- (hct_p * (1 - adult) + hct_a * adult) * exp(etalhct * (1 + (0.071 / 0.065 - 1) * fem))
     bp <- 1 - hct + kp_rbc * hct
     bp_m6g <- 1 - hct + kp_rbc_m6g * hct
-    fu_bb <- fu / bpr
-    fu_bb_m6g <- fu_m6g
+    fu_brain_blood <- fu / bpr
+    fu_brain_blood_m6g <- fu_m6g
 
     # =====================================================================
     # Tissue composition (fractions of tissue volume): EW extracellular
@@ -539,7 +539,7 @@ Verscheijden_2021_morphine_pbpk <- function() {
     povo <- 10^logpvo
     xb7 <- 1 + 10^(pka - 7)
     xb74 <- 1 + 10^(pka - 7.4)
-    kubc <- (hct - 1 + bp) / (fu_bb * hct)
+    kubc <- (hct - 1 + bp) / (fu_brain_blood * hct)
     kaap <- (kubc - ((1 + 10^(pka - 7.22)) / xb74) * fiw_rbc - ((pow * fnl_rbc + (0.3 * pow + 0.7) * fnp_rbc) / xb74)) *
       (xb74 / (0.44 * 10^(pka - 7.22)))
     kp_adipose <- (few_ad + (xb7 * fiw_ad) / xb74 + (povo * fnl_ad + (0.3 * povo + 0.7) * fnp_ad) / xb74 + (kaap * 0.4 * 10^(pka - 7)) / xb74) * fu
@@ -571,7 +571,7 @@ Verscheijden_2021_morphine_pbpk <- function() {
     a72 <- 10^(pkb_m6g - 7.2) + 10^(7.2 - pka_m6g)
     y74 <- 1 + 10^(pkb_m6g - 7.4) + 10^(7.4 - pka_m6g)
     y722 <- 10^(pkb_m6g - 7.22) + 10^(7.22 - pka_m6g)
-    kubc_m6g <- (hct - 1 + bp_m6g) / (fu_bb_m6g * hct)
+    kubc_m6g <- (hct - 1 + bp_m6g) / (fu_brain_blood_m6g * hct)
     kaap_m6g <- (kubc_m6g - ((1 + y722) / y74) * fiw_rbc - (powm * fnl_rbc + (0.3 * powm + 0.7) * fnp_rbc) / y74) *
       (y74 / (0.44 * y722))
     if (kaap_m6g < 0) kaap_m6g <- 0
@@ -695,12 +695,12 @@ Verscheijden_2021_morphine_pbpk <- function() {
       q_liver * c_li / kp_liver * bp
     # Brain model (Verscheijden 2019 Eqs 2-5) with Pgp efflux from brain
     # mass to brain blood (S1 File Qtransport term).
-    d/dt(brain_vascular) <- q_brain * (c_art - c_bb) + ps_bbb_density * (fu_br * c_bm - fu_bb * c_bb) +
-      psc * (fu_csf * c_ccsf - fu_bb * c_bb) + q_ssink * c_scsf + q_csink * c_ccsf +
-      q_pgp * c_bm * fu_br
-    d/dt(brain) <- ps_bbb_density * (fu_bb * c_bb - fu_br * c_bm) + ps_brain_csf * (fu_csf * c_ccsf - fu_br * c_bm) -
-      q_bulk * c_bm - q_pgp * c_bm * fu_br
-    d/dt(brain_csf_sas_cranial) <- ps_brain_csf * (fu_br * c_bm - fu_csf * c_ccsf) + psc * (fu_bb * c_bb - fu_csf * c_ccsf) +
+    d/dt(brain_vascular) <- q_brain * (c_art - c_bb) + ps_bbb_density * (fu_brain * c_bm - fu_brain_blood * c_bb) +
+      psc * (fu_csf * c_ccsf - fu_brain_blood * c_bb) + q_ssink * c_scsf + q_csink * c_ccsf +
+      q_pgp * c_bm * fu_brain
+    d/dt(brain) <- ps_bbb_density * (fu_brain_blood * c_bb - fu_brain * c_bm) + ps_brain_csf * (fu_csf * c_ccsf - fu_brain * c_bm) -
+      q_bulk * c_bm - q_pgp * c_bm * fu_brain
+    d/dt(brain_csf_sas_cranial) <- ps_brain_csf * (fu_brain * c_bm - fu_csf * c_ccsf) + psc * (fu_brain_blood * c_bb - fu_csf * c_ccsf) +
       q_bulk * c_bm + q_sout * c_scsf - q_sin * c_ccsf - q_csink * c_ccsf
     d/dt(brain_csf_sas_spinal) <- q_sin * c_ccsf - q_sout * c_scsf - q_ssink * c_scsf
 
@@ -729,12 +729,12 @@ Verscheijden_2021_morphine_pbpk <- function() {
     d/dt(gut_m6g) <- q_gut * (m_art - m_gu / kp_gut_m6g * bp_m6g)
     d/dt(liver_m6g) <- q_ha * m_art + q_gut * m_gu / kp_gut_m6g * bp_m6g + q_spleen * m_sp / kp_spleen_m6g * bp_m6g -
       q_liver * m_li / kp_liver_m6g * bp_m6g
-    d/dt(brain_vascular_m6g) <- q_brain * (m_art - m_bb) + ps_bbb_density_m6g * (fu_br_m6g * m_bm - fu_bb_m6g * m_bb) +
-      psc_m6g * (fu_csf_m6g * m_ccsf - fu_bb_m6g * m_bb) + q_ssink * m_scsf + q_csink * m_ccsf
-    d/dt(brain_m6g) <- ps_bbb_density_m6g * (fu_bb_m6g * m_bb - fu_br_m6g * m_bm) + ps_brain_csf * (fu_csf_m6g * m_ccsf - fu_br_m6g * m_bm) -
+    d/dt(brain_vascular_m6g) <- q_brain * (m_art - m_bb) + ps_bbb_density_m6g * (fu_brain_m6g * m_bm - fu_brain_blood_m6g * m_bb) +
+      psc_m6g * (fu_csf_m6g * m_ccsf - fu_brain_blood_m6g * m_bb) + q_ssink * m_scsf + q_csink * m_ccsf
+    d/dt(brain_m6g) <- ps_bbb_density_m6g * (fu_brain_blood_m6g * m_bb - fu_brain_m6g * m_bm) + ps_brain_csf * (fu_csf_m6g * m_ccsf - fu_brain_m6g * m_bm) -
       q_bulk * m_bm
-    d/dt(brain_csf_sas_cranial_m6g) <- ps_brain_csf * (fu_br_m6g * m_bm - fu_csf_m6g * m_ccsf) +
-      psc_m6g * (fu_bb_m6g * m_bb - fu_csf_m6g * m_ccsf) +
+    d/dt(brain_csf_sas_cranial_m6g) <- ps_brain_csf * (fu_brain_m6g * m_bm - fu_csf_m6g * m_ccsf) +
+      psc_m6g * (fu_brain_blood_m6g * m_bb - fu_csf_m6g * m_ccsf) +
       q_bulk * m_bm + q_sout * m_scsf - q_sin * m_ccsf - q_csink * m_ccsf
     d/dt(brain_csf_sas_spinal_m6g) <- q_sin * m_ccsf - q_sout * m_scsf - q_ssink * m_scsf
 
@@ -743,12 +743,12 @@ Verscheijden_2021_morphine_pbpk <- function() {
     # concentrations drive competitive receptor binding; KM in mg/L is the
     # nM constant times the molecular weight.
     # =====================================================================
-    cu_brain <- c_bm * fu_br
-    cu_brain_m6g <- m_bm * fu_br_m6g
+    c_brain_unbound <- c_bm * fu_brain
+    c_brain_m6g_unbound <- m_bm * fu_brain_m6g
     km <- km_nm * mw / 1e6
     km_m6g <- km_m6g_nm * mw_m6g / 1e6
-    br_pct <- 100 * cu_brain / (cu_brain + km * (1 + cu_brain_m6g / km_m6g))
-    br_pct_m6g <- 100 * cu_brain_m6g / (cu_brain_m6g + km_m6g * (1 + cu_brain / km))
+    br_pct <- 100 * c_brain_unbound / (c_brain_unbound + km * (1 + c_brain_m6g_unbound / km_m6g))
+    br_pct_m6g <- 100 * c_brain_m6g_unbound / (c_brain_m6g_unbound + km_m6g * (1 + c_brain_unbound / km))
     rr <- br_pct^hill / (br_pct^hill + br50^hill)
     rr_m6g <- br_pct_m6g^hill_m6g / (br_pct_m6g^hill_m6g + br50_m6g^hill_m6g)
     effect_rel <- rr + rr_m6g
@@ -758,10 +758,10 @@ Verscheijden_2021_morphine_pbpk <- function() {
     # 837 and 896). Cbrain_u is the unbound brain-mass concentration the
     # paper compares with microdialysis ECF data.
     # =====================================================================
-    Cbrain_u <- cu_brain
+    Cbrain_unbound <- c_brain_unbound
     Ccsf <- c_ccsf
     Ccsf_spinal <- c_scsf
-    Cbrain_u_m6g <- cu_brain_m6g
+    Cbrain_m6g_unbound <- c_brain_m6g_unbound
     Ccsf_m6g <- m_ccsf
     Ccsf_spinal_m6g <- m_scsf
     Cc <- c_ven / bp

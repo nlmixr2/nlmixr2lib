@@ -65,7 +65,7 @@ As in `Du_2019_magnesiumSulfate`, the model takes doses in **mg of elemental
 Mg** and concentrations in **mg/L of elemental Mg**. The model was fitted to
 the **change from baseline** in serum magnesium, which is `Cc`. The paper's
 Figure 2 plots total serum magnesium in mmol/L, starting each profile at
-0.74 mmol/L, the population baseline of Du 2019; `CcTotal` adds that baseline
+0.74 mmol/L, the population baseline of Du 2019; `Cc_total` adds that baseline
 (`lrbase`, 18 mg/L).
 
 ```{r units}
@@ -106,7 +106,7 @@ stopifnot(abs(0.74 * MG_MW - 18) < 0.05)
 # Regimen builder
 
 Observation rows sit on the ODE state `central`; rxode2 returns the algebraic
-observables `Cc` and `CcTotal` at those rows. Intravenous doses go to
+observables `Cc` and `Cc_total` at those rows. Intravenous doses go to
 `central`, intramuscular doses to `depot`.
 
 ```{r builder}
@@ -157,7 +157,7 @@ ev_grid <- bind_rows(lapply(seq_len(nrow(grid)), function(i) {
 solve_typical <- function(name) {
   mod <- rxode2::zeroRe(rxode2::rxode2(readModelDb(name)))
   out <- as.data.frame(rxode2::rxSolve(mod, events = ev_grid, keep = c("WT", "CREAT")))
-  stopifnot(!anyNA(out$CcTotal))
+  stopifnot(!anyNA(out$Cc_total))
   out$model <- name
   out
 }
@@ -170,7 +170,7 @@ fig2 <- bind_rows(
                    "Previous model (Du 2019)", "Current model (Brookfield 2021)"),
     panel = factor(panel, c("Previous model (Du 2019)", "Current model (Brookfield 2021)")),
     covs = sprintf("WT=%g, CREAT=%g", WT, CREAT),
-    mmol = mgl_to_mmol(CcTotal)
+    mmol = mgl_to_mmol(Cc_total)
   )
 ```
 
@@ -284,9 +284,9 @@ stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
 sim |>
   group_by(regimen, time) |>
   summarise(
-    Q05 = quantile(mgl_to_mmol(CcTotal), 0.05),
-    Q50 = quantile(mgl_to_mmol(CcTotal), 0.50),
-    Q95 = quantile(mgl_to_mmol(CcTotal), 0.95),
+    Q05 = quantile(mgl_to_mmol(Cc_total), 0.05),
+    Q50 = quantile(mgl_to_mmol(Cc_total), 0.50),
+    Q95 = quantile(mgl_to_mmol(Cc_total), 0.95),
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50)) +
@@ -455,7 +455,7 @@ stopifnot(cav_im < upper, cav_im > 0.4 * upper)
   immaterial.
 * **No covariances.** Table 2 reports no correlation between random effects, so
   all are independent.
-* **Baseline.** The model describes the change from baseline. `CcTotal` adds a
+* **Baseline.** The model describes the change from baseline. `Cc_total` adds a
   fixed population baseline of 0.74 mmol/L (18 mg/L), the value at time zero in
   Figure 2. For the 11.5-hour comparison the Nigerian cohort's own mean
   baseline of 0.87 mmol/L (Table 1) is used instead.

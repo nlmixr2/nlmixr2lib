@@ -203,7 +203,7 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     k_m1p0_tcr_p <- fixed(86400); label("Rate of MHC-peptide-TCR complex modification (Lever 2014, PMID: 25145757) (1/day)")  # Table S4 (k_M1p0_TCR_p = 1 1/second)
     phi_m1p0_tcr <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signaling(Lever 2014, PMID: 25145757) (1/day)")  # Table S4 (phi_M1p0_TCR = 0.09 1/second)
     n_m1p0_tcr <- fixed(10); label("Number of modifcation steps for MHC-peptide-TCR complex (Lever 2014, PMID: 25145757) (unitless)")  # Table S4 (N_M1p0_TCR = 10 dimensionless)
-    tcr_p0_tot <- fixed(0.00172385676137); label("Total number of TCR molecules per naive T cell calculated based on the number of molecules for TCR (Lever 2014, PMID: 25145757) and T cell surface area (nmol/dm^2)")  # Table S4 (TCR_p0_tot = 103.81308067 molecule/micrometer^2)
+    tcr_p0_total <- fixed(0.00172385676137); label("Total number of TCR molecules per naive T cell calculated based on the number of molecules for TCR (Lever 2014, PMID: 25145757) and T cell surface area (nmol/dm^2)")  # Table S4 (TCR_p0_tot = 103.81308067 molecule/micrometer^2)
     k_p1_up <- fixed(14.4); label("Rate of antigen uptake by APCs (Chen 2014, PMID: 25184733) (1/(cell*day))")  # Table S4 (k_P1_up = 14.4 1/day/cell)
     k_xp1_deg <- fixed(2); label("Rate of extracellular antigen degradation (Palsson 2013, PMID: 24074340) (1/day)")  # Table S4 (k_xP1_deg = 2 1/day)
     k_antigen1_deg <- fixed(17.28); label("Rate of endosomal antigen degradation (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (k_P1_deg = 17.28 1/day)
@@ -218,7 +218,7 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     k_m1p1_tcr_p <- fixed(86400); label("Rate of MHC-peptide-TCR complex modification (Lever 2014, PMID: 25145757) (1/day)")  # Table S4 (k_M1p1_TCR_p = 1 1/second)
     phi_m1p1_tcr <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signaling(Lever 2014, PMID: 25145757) (1/day)")  # Table S4 (phi_M1p1_TCR = 0.09 1/second)
     n_m1p1_tcr <- fixed(10); label("Number of modifcation steps for MHC-peptide-TCR complex (Lever 2014, PMID: 25145757) (unitless)")  # Table S4 (N_M1p1_TCR = 10 dimensionless)
-    tcr_p1_tot <- fixed(0.00172385676137); label("Total number of TCR molecules per naive T cell calculated based on the number of molecules for TCR (Lever 2014, PMID: 25145757) and T cell surface area (nmol/dm^2)")  # Table S4 (TCR_p1_tot = 103.81308067 molecule/micrometer^2)
+    tcr_p1_total <- fixed(0.00172385676137); label("Total number of TCR molecules per naive T cell calculated based on the number of molecules for TCR (Lever 2014, PMID: 25145757) and T cell surface area (nmol/dm^2)")  # Table S4 (TCR_p1_tot = 103.81308067 molecule/micrometer^2)
     kon_pd1_pdl1 <- fixed(504000000); label("kon of PD1-PDL1 binding kon for PD1-PDL1 (Cheng 2013, PMID: 23417675) (dm^2/(nmol*day))")  # Table S4 (kon_PD1_PDL1 = 0.0583333333333 1/(micromolarity*nanometer*second))
     q_P_nivo <- fixed(0.76032); label("Volumetric flow rate of nivo between central and peripheral compartment (L/day)")  # Table S4 (q_P_nivo = 8.8e-06 liter/second)
     q_T_nivo <- fixed(0.00736128); label("Volumetric flow rate of nivo between central and tumor compartment (L/day)")  # Table S4 (q_T_nivo = 8.52e-05 milliliter/second)
@@ -288,7 +288,7 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     r_pdl2apc <- fixed(0.07); label("PDL2/PDL1 molecule ratio on APCcell (Cheng 2014, PMID: 23417675) (unitless)")  # Table S4 (r_PDL2APC = 0.07 dimensionless)
     apc_cd80_total <- fixed(6.6421562687e-11); label("number of CD80 molecules per APC cell (Jansson 2005, PMID: 16034096) (nmol)")  # Table S4 (APC_CD80_total = 40000 molecule)
     apc_cd86_total <- fixed(1.42806359777e-09); label("number of CD86 molecules per APC cell (Jansson 2005, PMID: 16034096) (nmol)")  # Table S4 (APC_CD86_total = 860000 molecule)
-    treg_ctla4_tot <- fixed(8.30269533587e-12); label("Total number of CTLA4 on Treg cells (Jansson 2005, PMID: 16034096) (nmol)")  # Table S4 (Treg_CTLA4_tot = 5000 molecule)
+    treg_ctla4_total <- fixed(8.30269533587e-12); label("Total number of CTLA4 on Treg cells (Jansson 2005, PMID: 16034096) (nmol)")  # Table S4 (Treg_CTLA4_tot = 5000 molecule)
     treg_ctla4_50 <- fixed(1.66053906717e-12); label("CTLA4 occupancy for half-maximal Treg inactivation by macrophages (estimated) (nmol)")  # Table S4 (Treg_CTLA4_50 = 1000 molecule)
     n_treg_ctla4 <- fixed(2); label("CTLA4 occupancy Hill coefficient for Treg inactivation by macrophages (estimated) (unitless)")  # Table S4 (n_Treg_CTLA4 = 2 dimensionless)
     k_ctla4_adcc <- fixed(0.1); label("Anti-CTLA4 ADCC (antibody-dependent cellular cytotoxicity) rate of Treg (Richards 2008, PMID: 18723496) (1/day)")  # Table S4 (k_CTLA4_ADCC = 0.1 1/day)
@@ -392,8 +392,8 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     a_Kcl <- km_elimination_nabp
     a_Kt <- km_distribution_nabp
     a_N0 <- n0
-    a_TCR_p0_tot <- tcr_p0_tot
-    a_TCR_p1_tot <- tcr_p1_tot
+    a_TCR_p0_total <- tcr_p0_total
+    a_TCR_p1_total <- tcr_p1_total
     a_TGF_50_ctl <- tgf_50_ctl
     a_TGF_50_reg <- tgf_50_reg
     a_TGFbase <- tgfbase
@@ -562,7 +562,7 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     x_V_1_NabP <- q_V_1_NabP/vol_v_1
     x_V_2_NabP <- q_V_2_NabP/vol_v_2
     x_V_3_NabP <- q_V_3_NabP/vol_v_3
-    T_total_LN <- ((((0*a_cell)+x_V_LN_T0)+x_V_LN_T1)+x_V_LN_Th)   # Table S6 rule 4
+    T_LN_total <- ((((0*a_cell)+x_V_LN_T0)+x_V_LN_T1)+x_V_LN_Th)   # Table S6 rule 4
     H_MDSC_C1 <- (1-((a_IC50_NO_CTL/(a_IC50_NO_CTL+x_V_T_NO))*(1-((x_V_T_ArgI/(a_IC50_ArgI_CTL+x_V_T_ArgI))*(a_IC50_ENT_ArgI/(x_V_T_ENT+a_IC50_ENT_ArgI))))))   # Table S6 rule 44
     x_V_T_NabP <- ((r_nabp*x_V_1_NabP)/mw_nabp)   # Table S6 rule 46
     k_C2_therapy <- (((k_kill_cancer_nabp*(x_V_T_NabP/(x_V_T_NabP+(a_IC50_nabp*r_resist))))*min(C_total, kc_cyt))/C_total)   # Table S6 rule 48
@@ -577,10 +577,10 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     H_APC <- ((n_sites_apc*x_V_LN_mAPC)/(((n_sites_apc*x_V_LN_mAPC)+(x_V_LN_nT0*n_t0_clones))+a_cell))   # Table S6 rule 9
     H_mAPC <- ((n_sites_apc*x_V_LN_mAPC)/(((n_sites_apc*x_V_LN_mAPC)+(x_V_LN_nT1*n_t1_clones))+a_cell))   # Table S6 rule 10
     H_APCh <- ((n_sites_apc*x_V_LN_mAPC)/(((n_sites_apc*x_V_LN_mAPC)+(x_V_LN_nT0*n_t1_clones))+a_cell))   # Table S6 rule 11
-    pTCR_p0_MHC_tot <- (((a_k_M1p0_TCR_off/(a_k_M1p0_TCR_off+a_phi_M1p0_TCR))*((a_k_M1p0_TCR_p/(a_k_M1p0_TCR_off+a_k_M1p0_TCR_p))^n_m1p0_tcr))*(0.5*((((x_A_s_M1p0/n_t0_clones)+a_TCR_p0_tot)+(a_k_M1p0_TCR_off/k_m1p0_tcr_on))-(a_TCR_p0_tot*sqrt(((((((x_A_s_M1p0/n_t0_clones)+a_TCR_p0_tot)+(a_k_M1p0_TCR_off/k_m1p0_tcr_on))/a_TCR_p0_tot)^2)-(((4*x_A_s_M1p0)/n_t0_clones)/a_TCR_p0_tot)))))))   # Table S6 rule 12
-    H_P0 <- (pTCR_p0_MHC_tot/(pTCR_p0_MHC_tot+a_p0_50))   # Table S6 rule 13
-    pTCR_p1_MHC_tot <- (((a_k_M1p1_TCR_off/(a_k_M1p1_TCR_off+a_phi_M1p1_TCR))*((a_k_M1p1_TCR_p/(a_k_M1p1_TCR_off+a_k_M1p1_TCR_p))^n_m1p1_tcr))*(0.5*((((x_A_s_M1p1/n_t1_clones)+a_TCR_p1_tot)+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))-(a_TCR_p1_tot*sqrt(((((((x_A_s_M1p1/n_t1_clones)+a_TCR_p1_tot)+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))/a_TCR_p1_tot)^2)-(((4*x_A_s_M1p1)/n_t1_clones)/a_TCR_p1_tot)))))))   # Table S6 rule 14
-    H_P1 <- (pTCR_p1_MHC_tot/(pTCR_p1_MHC_tot+a_p1_50))   # Table S6 rule 15
+    pTCR_p0_MHC_total <- (((a_k_M1p0_TCR_off/(a_k_M1p0_TCR_off+a_phi_M1p0_TCR))*((a_k_M1p0_TCR_p/(a_k_M1p0_TCR_off+a_k_M1p0_TCR_p))^n_m1p0_tcr))*(0.5*((((x_A_s_M1p0/n_t0_clones)+a_TCR_p0_total)+(a_k_M1p0_TCR_off/k_m1p0_tcr_on))-(a_TCR_p0_total*sqrt(((((((x_A_s_M1p0/n_t0_clones)+a_TCR_p0_total)+(a_k_M1p0_TCR_off/k_m1p0_tcr_on))/a_TCR_p0_total)^2)-(((4*x_A_s_M1p0)/n_t0_clones)/a_TCR_p0_total)))))))   # Table S6 rule 12
+    H_P0 <- (pTCR_p0_MHC_total/(pTCR_p0_MHC_total+a_p0_50))   # Table S6 rule 13
+    pTCR_p1_MHC_total <- (((a_k_M1p1_TCR_off/(a_k_M1p1_TCR_off+a_phi_M1p1_TCR))*((a_k_M1p1_TCR_p/(a_k_M1p1_TCR_off+a_k_M1p1_TCR_p))^n_m1p1_tcr))*(0.5*((((x_A_s_M1p1/n_t1_clones)+a_TCR_p1_total)+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))-(a_TCR_p1_total*sqrt(((((((x_A_s_M1p1/n_t1_clones)+a_TCR_p1_total)+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))/a_TCR_p1_total)^2)-(((4*x_A_s_M1p1)/n_t1_clones)/a_TCR_p1_total)))))))   # Table S6 rule 14
+    H_P1 <- (pTCR_p1_MHC_total/(pTCR_p1_MHC_total+a_p1_50))   # Table S6 rule 15
     x_syn_T_C1_PDL1_total <- (((x_syn_T_C1_PDL1+x_syn_T_C1_PD1_PDL1)+x_syn_T_C1_PDL1_atezo)+(2*x_syn_T_C1_PDL1_atezo_PDL1))   # Table S6 rule 22
     x_syn_T_C1_PDL2_total <- (x_syn_T_C1_PD1_PDL2+x_syn_T_C1_PDL2)   # Table S6 rule 23
     H_CD28_C1 <- (((((x_syn_T_C1_CD28_CD80+x_syn_T_C1_CD28_CD86)+(2*x_syn_T_C1_CD28_CD80_CD28))/cd28_cd8x_50)^n_cd28_cd8x)/(((((x_syn_T_C1_CD28_CD80+x_syn_T_C1_CD28_CD86)+(2*x_syn_T_C1_CD28_CD80_CD28))/cd28_cd8x_50)^n_cd28_cd8x)+1))   # Table S6 rule 27
@@ -963,11 +963,11 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     q_V_C_nT1(0) <- 2274.77477477   # Table S3 (2274.77477477 cell)
     q_V_P_nT0(0) <- 185344.827586   # Table S3 (185344.827586 cell)
     q_V_P_nT1(0) <- 113738.738739   # Table S3 (113738.738739 cell)
-    q_V_P_Treg_CTLA4(0) <- (treg_ctla4_tot)*avogadro_per_nmol   # Table S6 rule 41
+    q_V_P_Treg_CTLA4(0) <- (treg_ctla4_total)*avogadro_per_nmol   # Table S6 rule 41
     q_V_T_C1(0) <- 4700000   # Table S3 (4700000 cell)
     q_V_T_P0(0) <- 1e-09*vol_V_T0   # Table S3 (1e-18 molarity)
     q_V_T_P1(0) <- 1e-09*vol_V_T0   # Table S3 (1e-18 molarity)
-    q_V_T_Treg_CTLA4(0) <- (treg_ctla4_tot)*avogadro_per_nmol   # Table S6 rule 40
+    q_V_T_Treg_CTLA4(0) <- (treg_ctla4_total)*avogadro_per_nmol   # Table S6 rule 40
     q_V_T_K(0) <- 27000   # Table S3 (27000 cell)
     q_V_LN_nT0(0) <- 155.689655172   # Table S3 (155.689655172 cell)
     q_V_LN_IL2(0) <- 1.11264739815e-12   # Table S3 (1e-18 molarity)

@@ -108,13 +108,13 @@ Jeong_2026_sarscov2_antiviral_bliss_pd <- function() {
     # Single-drug unaffected fractions at the static applied concentrations
     # (Methods: fu_D = 1 - D^n / (IC50_D^n + D^n)). An absent drug has
     # concentration 0, so its fu is 1 and it leaves the product unchanged.
-    fu_camostat <-
+    f_unaffected_camostat <-
       1 - CONC_CAMOSTAT_UM^hill_camostat /
         (ic50_camostat^hill_camostat + CONC_CAMOSTAT_UM^hill_camostat)
-    fu_brequinar <-
+    f_unaffected_brequinar <-
       1 - CONC_BREQUINAR_UM^hill_brequinar /
         (ic50_brequinar^hill_brequinar + CONC_BREQUINAR_UM^hill_brequinar)
-    fu_eidd1931 <-
+    f_unaffected_eidd1931 <-
       1 - CONC_EIDD1931_UM^hill_eidd1931 /
         (ic50_eidd1931^hill_eidd1931 + CONC_EIDD1931_UM^hill_eidd1931)
 
@@ -123,7 +123,7 @@ Jeong_2026_sarscov2_antiviral_bliss_pd <- function() {
     # the product of unaffected fractions, so at alpha = 1 this collapses
     # to the Bliss-independent expectation Emax * (1 - prod(fu_D)); alpha > 1
     # bends the surface above Bliss independence (synergy).
-    fu_product <- fu_camostat * fu_brequinar * fu_eidd1931
-    efficacy <- emax * (1 - fu_product^alpha_syn)
+    f_unaffected_product <- f_unaffected_camostat * f_unaffected_brequinar * f_unaffected_eidd1931
+    efficacy <- emax * (1 - f_unaffected_product^alpha_syn)
   })
 }

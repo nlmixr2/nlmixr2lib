@@ -388,7 +388,7 @@ Feng_2026_imipenem_pbpk <- function() {
     # -------------------------------------------------------------------
     # 5. Unbound fraction, for the free concentration that drives %fT>MIC.
     # -------------------------------------------------------------------
-    fup <- isAdult * (
+    fu_plasma <- isAdult * (
       isNormalRenal * fu_adult +
         RENALIMP_MILD * fu_adult_mild +
         RENALIMP_MOD  * fu_adult_mod +
@@ -405,7 +405,7 @@ Feng_2026_imipenem_pbpk <- function() {
     d/dt(central) <- -kel * central
 
     Cc    <- central / vc
-    Cfree <- Cc * fup
+    Cc_unbound <- Cc * fu_plasma
 
     Cc ~ add(addSd) + prop(propSd)
   })

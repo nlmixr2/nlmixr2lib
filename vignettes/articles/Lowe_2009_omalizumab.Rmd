@@ -107,7 +107,7 @@ consolidates them.
 | `etalcl_complex` + `etalp_ige` block                                   | 0.0649; -0.0101; 0.0701  | identical                | Table 3 |
 | `etalvc_complex` (variance)                                            | 0.0519                   | 0.0519                   | Table 3 |
 | `etalkd0` (variance)                                                   | 0.0991                   | 0.0991                   | Table 3 |
-| `expSd` / `expSd_totalIgE` / `expSd_freeIgE` (LTBS sigma)           | sqrt(0.0568 / 0.0671 / 0.0600) | identical          | Table 3 |
+| `expSd` / `expSd_IgE_total` / `expSd_IgE_unbound` (LTBS sigma)           | sqrt(0.0568 / 0.0671 / 0.0600) | identical          | Table 3 |
 | MW(omalizumab) = 150 kDa, MW(IgE) = 190.07 kDa                         | implicit (mass-to-mole)  | 150, 190.07              | Hayashi 2007 page 552 (paper reference [22]) |
 
 # Virtual cohort
@@ -239,12 +239,12 @@ sim |>
 
 ```{r figure-be-freeige, fig.cap = "Single-dose bioequivalence cohort: free IgE vs time."}
 sim |>
-  filter(cohort == "Bioequivalence: single 150 mg SC", !is.na(freeIgE)) |>
+  filter(cohort == "Bioequivalence: single 150 mg SC", !is.na(IgE_unbound)) |>
   group_by(time) |>
   summarise(
-    Q10 = quantile(freeIgE, 0.10, na.rm = TRUE),
-    Q50 = quantile(freeIgE, 0.50, na.rm = TRUE),
-    Q90 = quantile(freeIgE, 0.90, na.rm = TRUE),
+    Q10 = quantile(IgE_unbound, 0.10, na.rm = TRUE),
+    Q50 = quantile(IgE_unbound, 0.50, na.rm = TRUE),
+    Q90 = quantile(IgE_unbound, 0.90, na.rm = TRUE),
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50)) +
@@ -292,12 +292,12 @@ sim |>
 
 ```{r figure-ph3-freeige, fig.cap = "Phase III chronic cohort: free IgE suppression on 300 mg q4w with 14 ng/mL clinical-efficacy target."}
 sim |>
-  filter(cohort == "Phase III: 300 mg SC q4w (typical)", !is.na(freeIgE)) |>
+  filter(cohort == "Phase III: 300 mg SC q4w (typical)", !is.na(IgE_unbound)) |>
   group_by(time) |>
   summarise(
-    Q10 = quantile(freeIgE, 0.10, na.rm = TRUE),
-    Q50 = quantile(freeIgE, 0.50, na.rm = TRUE),
-    Q90 = quantile(freeIgE, 0.90, na.rm = TRUE),
+    Q10 = quantile(IgE_unbound, 0.10, na.rm = TRUE),
+    Q50 = quantile(IgE_unbound, 0.50, na.rm = TRUE),
+    Q90 = quantile(IgE_unbound, 0.90, na.rm = TRUE),
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50)) +
@@ -315,12 +315,12 @@ sim |>
 
 ```{r figure-ph3-totalige, fig.cap = "Phase III chronic cohort: total IgE accumulation on 300 mg q4w."}
 sim |>
-  filter(cohort == "Phase III: 300 mg SC q4w (typical)", !is.na(totalIgE)) |>
+  filter(cohort == "Phase III: 300 mg SC q4w (typical)", !is.na(IgE_total)) |>
   group_by(time) |>
   summarise(
-    Q10 = quantile(totalIgE, 0.10, na.rm = TRUE),
-    Q50 = quantile(totalIgE, 0.50, na.rm = TRUE),
-    Q90 = quantile(totalIgE, 0.90, na.rm = TRUE),
+    Q10 = quantile(IgE_total, 0.10, na.rm = TRUE),
+    Q50 = quantile(IgE_total, 0.50, na.rm = TRUE),
+    Q90 = quantile(IgE_total, 0.90, na.rm = TRUE),
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50)) +
@@ -422,7 +422,7 @@ reproduced.
   numerical issues.
 - **Compartment names.** Paper symbol X_T (total omalizumab) maps to
   the canonical `central` compartment; E_T (total IgE) maps to
-  `total_target` (the registered TMDD canonical name for QSS-style
+  `target_total` (the registered TMDD canonical name for QSS-style
   total-amount parameterizations, Gibiansky 2008). The `complex`
   species is algebraically derived rather than carried as an ODE
   state.

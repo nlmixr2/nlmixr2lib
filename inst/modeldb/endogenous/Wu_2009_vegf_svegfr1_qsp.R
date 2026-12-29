@@ -176,7 +176,7 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     kon_sr1_n1_norm <- fixed(1.85e11 * 1e-15); label("sVEGFR1-NRP1 association, rest of body (1/(pM*s))") # Table 3 'sVEGFR1 binding to NRP1' kon Normal = 1.85*10^11
     kon_sr1_n1_calf <- fixed(5.05e10 * 1e-15); label("sVEGFR1-NRP1 association, calf (1/(pM*s))") # Table 3 'sVEGFR1 binding to NRP1' kon Healthy Calf = 5.05*10^10
     koff_sr1_n1 <- fixed(1e-2); label("sVEGFR1-NRP1 dissociation (1/s)") # Table 3 'sVEGFR1 binding to NRP1' koff = 10^-2 s^-1
-    kint_free <- fixed(2.8e-4); label("Internalization rate of free surface receptors (1/s)") # Table 3 'Receptor Internalization' kint,R = 2.8*10^-4 s^-1
+    kint_unbound <- fixed(2.8e-4); label("Internalization rate of free surface receptors (1/s)") # Table 3 'Receptor Internalization' kint,R = 2.8*10^-4 s^-1
     kint_bound <- fixed(2.8e-4); label("Internalization rate of receptor complexes (1/s)") # Table 3 'Receptor Internalization' kint,C = 2.8*10^-4 s^-1
 
     # --- Total surface receptor densities (Table 8: 10,000 per EC) ------
@@ -266,9 +266,9 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
 
     # Surface species (Eqs. 16-29). Insertion of free receptors
     # s_R = kint * [R_total] holds the total surface density constant.
-    d/dt(r1_norm) <- kint_free * r1tot_norm - kint_free * r1_norm - j_v121_r1_norm - j_v165_r1_norm - j_r1_n1_norm
-    d/dt(r2_norm) <- kint_free * r2tot_norm - kint_free * r2_norm - j_v121_r2_norm - j_v165_r2_norm - j_r2_v165n1_norm
-    d/dt(n1_norm) <- kint_free * n1tot_norm - kint_free * n1_norm - j_v121_n1_norm - j_v165_n1_norm - j_v165r2_n1_norm -
+    d/dt(r1_norm) <- kint_unbound * r1tot_norm - kint_unbound * r1_norm - j_v121_r1_norm - j_v165_r1_norm - j_r1_n1_norm
+    d/dt(r2_norm) <- kint_unbound * r2tot_norm - kint_unbound * r2_norm - j_v121_r2_norm - j_v165_r2_norm - j_r2_v165n1_norm
+    d/dt(n1_norm) <- kint_unbound * n1tot_norm - kint_unbound * n1_norm - j_v121_n1_norm - j_v165_n1_norm - j_v165r2_n1_norm -
       j_r1_n1_norm - j_v121r1_n1_norm - j_sr1_n1_norm - j_v121sr1_n1_norm
     d/dt(v121_r1_norm) <- -kint_bound * v121_r1_norm + j_v121_r1_norm - j_v121r1_n1_norm
     d/dt(v121_r2_norm) <- -kint_bound * v121_r2_norm + j_v121_r2_norm
@@ -350,9 +350,9 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
 
     # Surface species (Eqs. 16-29). Insertion of free receptors
     # s_R = kint * [R_total] holds the total surface density constant.
-    d/dt(r1_calf) <- kint_free * r1tot_calf - kint_free * r1_calf - j_v121_r1_calf - j_v165_r1_calf - j_r1_n1_calf
-    d/dt(r2_calf) <- kint_free * r2tot_calf - kint_free * r2_calf - j_v121_r2_calf - j_v165_r2_calf - j_r2_v165n1_calf
-    d/dt(n1_calf) <- kint_free * n1tot_calf - kint_free * n1_calf - j_v121_n1_calf - j_v165_n1_calf - j_v165r2_n1_calf -
+    d/dt(r1_calf) <- kint_unbound * r1tot_calf - kint_unbound * r1_calf - j_v121_r1_calf - j_v165_r1_calf - j_r1_n1_calf
+    d/dt(r2_calf) <- kint_unbound * r2tot_calf - kint_unbound * r2_calf - j_v121_r2_calf - j_v165_r2_calf - j_r2_v165n1_calf
+    d/dt(n1_calf) <- kint_unbound * n1tot_calf - kint_unbound * n1_calf - j_v121_n1_calf - j_v165_n1_calf - j_v165r2_n1_calf -
       j_r1_n1_calf - j_v121r1_n1_calf - j_sr1_n1_calf - j_v121sr1_n1_calf
     d/dt(v121_r1_calf) <- -kint_bound * v121_r1_calf + j_v121_r1_calf - j_v121r1_n1_calf
     d/dt(v121_r2_calf) <- -kint_bound * v121_r2_calf + j_v121_r2_calf
@@ -454,12 +454,12 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     # ---- Outputs: free concentrations in available fluid (pM) -----------
     # [X]_pl = [X]_B / KAV_B and [X]_IS,j = [X]_j / KAV_j (Eqs. 1 and 6).
     # VEGF outputs sum the two isoforms, as the paper reports them.
-    vegf_free_plasma <- (v121_blood + v165_blood) / kav_blood
-    svegfr1_free_plasma <- sr1_blood / kav_blood
+    vegf_plasma_unbound <- (v121_blood + v165_blood) / kav_blood
+    svegfr1_plasma_unbound <- sr1_blood / kav_blood
     vegf_svegfr1_plasma <- (v121_sr1_blood + v165_sr1_blood) / kav_blood
-    vegf_free_is_norm <- (v121_norm + v165_norm) / kav_norm
-    vegf_free_is_calf <- (v121_calf + v165_calf) / kav_calf
-    svegfr1_free_is_norm <- sr1_norm / kav_norm
-    svegfr1_free_is_calf <- sr1_calf / kav_calf
+    vegf_is_norm_unbound <- (v121_norm + v165_norm) / kav_norm
+    vegf_is_calf_unbound <- (v121_calf + v165_calf) / kav_calf
+    svegfr1_is_norm_unbound <- sr1_norm / kav_norm
+    svegfr1_is_calf_unbound <- sr1_calf / kav_calf
   })
 }

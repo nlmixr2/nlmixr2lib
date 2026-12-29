@@ -64,10 +64,7 @@ deWitte_2018_morphine_rat_tbecf1 <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "lkefflux_bbb",
-    "lnstar_max"
-  )
+  paper_specific_parameters <- c("lkefflux_bbb", "lnstar_max")
 
   compartmentData <- list(
     central = list(analyte = "morphine", units = "nmol", specimen = "plasma", verified = TRUE),
@@ -150,7 +147,7 @@ deWitte_2018_morphine_rat_tbecf1 <- function() {
     # Table 7 has no Rtot row. The TBPL text fixes Rtot to 1 nM because it
     # could not be estimated, and the same value is assumed here; with no
     # drug depletion, occupancy does not depend on it.
-    lrtot <- fixed(log(1)); label("Total target concentration, Rtot (nM)") # TBPL text and Tables 5-6: Rtot = 1 FIX nM (assumed for TBECF1, see vignette)
+    ltarget_total <- fixed(log(1)); label("Total target concentration, Rtot (nM)") # TBPL text and Tables 5-6: Rtot = 1 FIX nM (assumed for TBECF1, see vignette)
     le0 <- log(48.9); label("Baseline EEG delta amplitude at t = 0, E0 (uV)") # Table 7: E0 = 48.9 uV (CV 6%)
     lemax <- log(32.7); label("EEG amplitude increase at full target occupancy, Emax (uV)") # Table 7: Emax = 32.7 uV (CV 17%)
     slope_time <- -0.0400; label("Linear change of the EEG amplitude per minute of experiment time, slope (uV/min)") # Table 7: slope = -0.0400 uV/min (CV 17%)
@@ -224,14 +221,14 @@ deWitte_2018_morphine_rat_tbecf1 <- function() {
     koff <- exp(lkoff)
     kd <- exp(lkd + cov_conmed_elacridar_kd * CONMED_ELACRIDAR)
     kon <- koff / kd
-    rtot <- exp(lrtot)
+    target_total <- exp(ltarget_total)
 
-    d/dt(complex) <- kon * brain_ecf * (rtot - complex) - koff * complex
+    d/dt(complex) <- kon * brain_ecf * (target_total - complex) - koff * complex
 
     # ---- EEG amplitude, linear in occupancy (Supplement S1 eq 17) ----
     e0 <- exp(le0 + etale0)
     emax <- exp(lemax)
-    eeg <- e0 + slope_time * t + emax * complex / rtot
+    eeg <- e0 + slope_time * t + emax * complex / target_total
 
     Cc ~ prop(propSd)
     Cbrain_ecf ~ prop(propSd_Cbrain_ecf)

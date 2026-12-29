@@ -78,7 +78,7 @@ Sottile_2026_adalimumab_qsp <- function() {
   )
   paper_specific_parameters <- c(
     "a10",
-    "aapc_u",
+    "aapc_adalimumab",
     "ab_t",
     "abm_t",
     "k_maturation_nk",
@@ -133,7 +133,7 @@ Sottile_2026_adalimumab_qsp <- function() {
     "rprob",
     "rps",
     "sprob",
-    "vu"
+    "v_adalimumab"
   )
 
   compartmentData <- list(
@@ -208,7 +208,7 @@ Sottile_2026_adalimumab_qsp <- function() {
     # ---- adalimumab pharmacokinetics (Table H; code MTX_results_analysis.m) ----
     au <- fixed(0.28); label("Adalimumab subcutaneous absorption rate (1/day)")  # Table H (aU = 0.28 (day)^-1)
     du <- fixed(0.03); label("Adalimumab removal rate from blood (1/day)")  # Table H (delta_U = 0.03 (day)^-1); Table B fit 0.0319-0.0394
-    vu <- fixed(10); label("Adalimumab depot-to-central dilution coefficient (unitless)")  # Table B (VU = 10.0 x 10^3 for both ADA-negative cohorts); varied +/-15% in the Latin hypercube
+    v_adalimumab <- fixed(10); label("Adalimumab depot-to-central dilution coefficient (unitless)")  # Table B (VU = 10.0 x 10^3 for both ADA-negative cohorts); varied +/-15% in the Latin hypercube
 
     # ---- methotrexate pharmacokinetics (Table H; Section C.3) ----
     ax <- fixed(8.64); label("Methotrexate subcutaneous absorption rate (1/day)")  # Table H (aX = 8.64 (day)^-1)
@@ -232,7 +232,7 @@ Sottile_2026_adalimumab_qsp <- function() {
     md1 <- fixed(0.75); label("Mature APC death rate mu_D1 (1/day)")  # Table G (mu_D1 = 0.75 (day)^-1)
     alpha1 <- fixed(0.5); label("APC maturation rate alpha_1 (1/day)")  # Table G (alpha_1 = 0.5 (day)^-1)
     capacity_apc <- fixed(50000); label("APC carrying capacity KD (cells/mL)")  # Table G (KD = 50000 cells/mL)
-    aapc_u <- fixed(0.025); label("Rate of APC loading with antigen (adalimumab) (mL/(ug*day))")  # Table G (alpha_APC|U = 0.025 for ADA-pos; 0.01 for transient)
+    aapc_adalimumab <- fixed(0.025); label("Rate of APC loading with antigen (adalimumab) (mL/(ug*day))")  # Table G (alpha_APC|U = 0.025 for ADA-pos; 0.01 for transient)
 
     # ---- CD4+ T lymphocytes (Table I; ADA-high defaults) ----
     k_h0 <- fixed(24000); label("Initial naive CD4+ T cell supply H0bar (cells/mL)")  # Table I (Hbar_0(0) range 10000-24000); code K_H=24000 for ADA-high
@@ -317,11 +317,11 @@ Sottile_2026_adalimumab_qsp <- function() {
 
     # --- adalimumab PK (depot + central), impulse DU dosed into depotAda q2w ---
     d/dt(depotAda) <- -au * depotAda
-    d/dt(central) <- au * depotAda / vu - k101 * ADA * central - du * central
+    d/dt(central) <- au * depotAda / v_adalimumab - k101 * ADA * central - du * central
 
     # --- methotrexate PK (depot + central), impulse DX dosed into depotMtx weekly ---
     d/dt(depotMtx) <- -ax * depotMtx
-    d/dt(mtx) <- ax * depotMtx / (vu * convx) - dx * mtx
+    d/dt(mtx) <- ax * depotMtx / (v_adalimumab * convx) - dx * mtx
 
     # --- TNF-alpha ---
     d/dt(TNFa) <- kappa0 + kappa1 * (D0 + D1) + kappa3 * (Ha + Hma) +
@@ -331,9 +331,9 @@ Sottile_2026_adalimumab_qsp <- function() {
     d/dt(ADA) <- pa * Ps + pa * P - d_ada * ADA
 
     # --- antigen-presenting cells ---
-    d/dt(D0) <- md * capacity_apc * (1 - D0 / capacity_apc) - aapc_u * D0 * central -
+    d/dt(D0) <- md * capacity_apc * (1 - D0 / capacity_apc) - aapc_adalimumab * D0 * central -
       mtx_on_apc * phiApc
-    d/dt(Dstar) <- aapc_u * D0 * central -
+    d/dt(Dstar) <- aapc_adalimumab * D0 * central -
       alpha1 / c10 * (1 + tnfFactor) * Dstar
     d/dt(D1) <- alpha1 / c10 * (1 + tnfFactor) * Dstar -
       md1 * D1 / (1 + tnfFactor)

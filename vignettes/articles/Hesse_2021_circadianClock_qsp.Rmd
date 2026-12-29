@@ -89,8 +89,8 @@ Supplementary Table 1) describe six clock genes in three cellular forms:
 
 Whole-cell protein concentrations, which the proteomics data measure,
 are the volume-weighted sums of Supplementary Eqs. 1.19-1.24
-(`per_tot`, `cry_tot`, `reverb_tot`, `ror_tot`, `bmal_tot`,
-`clock_tot`).
+(`per_total`, `cry_total`, `reverb_total`, `ror_total`, `bmal_total`,
+`clock_total`).
 
 # Source trace
 
@@ -274,8 +274,8 @@ gene_cols <- c(
   Ror = "ror_mrna", Bmal = "bmal_mrna", Clock = "clock_mrna"
 )
 prot_cols <- c(
-  PER = "per_tot", CRY = "cry_tot", `REV-ERB` = "reverb_tot",
-  ROR = "ror_tot", BMAL = "bmal_tot", CLOCK = "clock_tot"
+  PER = "per_total", CRY = "cry_total", `REV-ERB` = "reverb_total",
+  ROR = "ror_total", BMAL = "bmal_total", CLOCK = "clock_total"
 )
 to_long <- function(sim, cols, scale) {
   out <- sim[, c("time", unname(cols))]

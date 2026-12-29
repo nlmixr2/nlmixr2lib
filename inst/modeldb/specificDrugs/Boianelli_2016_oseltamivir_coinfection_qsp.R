@@ -296,7 +296,7 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     eps_r <- oc / (ec50r + oc)
 
     # Total free virus; bacterial feedback on viral replication (1 + a*B^z).
-    vtot <- virus + virus_resistant
+    v_total <- virus + virus_resistant
     repl_feedback <- 1 + feedback_bacteria_virus * bacteria^z
 
     # ------------------------------------------------------------------
@@ -304,7 +304,7 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     # I1 = eclipse, I2 = infected, J1 = eclipse_resistant,
     # J2 = infected_resistant, V = virus, VR = virus_resistant, B = bacteria.
     # ------------------------------------------------------------------
-    d/dt(target) <- -beta * target * vtot
+    d/dt(target) <- -beta * target * v_total
     d/dt(eclipse) <- beta * target * virus - k_eclipse_infected * eclipse - kkill_infected_bacteria * bacteria * eclipse
     d/dt(infected) <- k_eclipse_infected * eclipse - delta * infected - kkill_infected_bacteria * bacteria * infected
     d/dt(eclipse_resistant) <- beta * target * virus_resistant - k_eclipse_infected * eclipse_resistant - kkill_infected_bacteria * bacteria * eclipse_resistant
@@ -315,13 +315,13 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     # Phagocytosis (Equation 12): saturating in B, reduced by virus. The
     # n^2*MA* term appears in both numerator and denominator.
     phago <- gammaM * (n^2 * ma_star) / (n^2 * ma_star + bacteria^2) * bacteria *
-      (1 - psi * vtot / (vtot + ic50_virus_phagocytosis))
-    d/dt(bacteria) <- m * bacteria * (1 - bacteria / (popmax * (1 + slope_virus_popmax * vtot))) - phago
+      (1 - psi * v_total / (v_total + ic50_virus_phagocytosis))
+    d/dt(bacteria) <- m * bacteria * (1 - bacteria / (popmax * (1 + slope_virus_popmax * v_total))) - phago
 
     target(0) <- u0
 
     # Outputs for the validation vignette (no residual error is reported).
-    log10_virus <- log10(vtot + 1)
+    log10_virus <- log10(v_total + 1)
     log10_bacteria <- log10(bacteria + 1)
   })
 }

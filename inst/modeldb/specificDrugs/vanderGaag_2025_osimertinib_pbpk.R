@@ -640,27 +640,27 @@ vanderGaag_2025_osimertinib_pbpk <- function() {
     # As occupancy approaches 1 the free fraction goes to 0 and binding
     # stops, so the expression is self-limiting.
     # =================================================================
-    tot_adipose  <- egfr_adipose  * v_adipose
-    tot_gut      <- egfr_gut      * v_gut
-    tot_heart    <- egfr_heart    * v_heart
-    tot_kidney   <- egfr_kidney   * v_kidney
-    tot_liver    <- egfr_liver    * v_liver
-    tot_lung     <- egfr_lung     * v_lung
-    tot_tumor    <- egfr_tumor    * v_tumor
-    tot_pancreas <- egfr_pancreas * v_pancreas
-    tot_muscle   <- egfr_muscle   * v_muscle
-    tot_skin     <- egfr_skin     * v_skin
+    adipose_egfr_total  <- egfr_adipose  * v_adipose
+    gut_egfr_total      <- egfr_gut      * v_gut
+    heart_egfr_total    <- egfr_heart    * v_heart
+    kidney_egfr_total   <- egfr_kidney   * v_kidney
+    liver_egfr_total    <- egfr_liver    * v_liver
+    lung_egfr_total     <- egfr_lung     * v_lung
+    tumor_egfr_total    <- egfr_tumor    * v_tumor
+    pancreas_egfr_total <- egfr_pancreas * v_pancreas
+    muscle_egfr_total   <- egfr_muscle   * v_muscle
+    skin_egfr_total     <- egfr_skin     * v_skin
 
-    bind_adipose  <- kon   * adipose  * (tot_adipose  / v_adipose_intracellular)  * (1 - adipose_complex  / tot_adipose)
-    bind_gut      <- kon   * gut      * (tot_gut      / v_gut_intracellular)      * (1 - gut_complex      / tot_gut)
-    bind_heart    <- kon   * heart    * (tot_heart    / v_heart_intracellular)    * (1 - heart_complex    / tot_heart)
-    bind_kidney   <- kon   * kidney   * (tot_kidney   / v_kidney_intracellular)   * (1 - kidney_complex   / tot_kidney)
-    bind_liver    <- kon   * liver    * (tot_liver    / v_liver_intracellular)    * (1 - liver_complex    / tot_liver)
-    bind_lung     <- kon   * lung     * (tot_lung     / v_lung_intracellular)     * (1 - lung_complex     / tot_lung)
-    bind_tumor    <- kon_t * tumor    * (tot_tumor    / v_tumor_intracellular)    * (1 - tumor_complex    / tot_tumor)
-    bind_pancreas <- kon   * pancreas * (tot_pancreas / v_pancreas_intracellular) * (1 - pancreas_complex / tot_pancreas)
-    bind_muscle   <- kon   * muscle   * (tot_muscle   / v_muscle_intracellular)   * (1 - muscle_complex   / tot_muscle)
-    bind_skin     <- kon   * skin     * (tot_skin     / v_skin_intracellular)     * (1 - skin_complex     / tot_skin)
+    bind_adipose  <- kon   * adipose  * (adipose_egfr_total  / v_adipose_intracellular)  * (1 - adipose_complex  / adipose_egfr_total)
+    bind_gut      <- kon   * gut      * (gut_egfr_total      / v_gut_intracellular)      * (1 - gut_complex      / gut_egfr_total)
+    bind_heart    <- kon   * heart    * (heart_egfr_total    / v_heart_intracellular)    * (1 - heart_complex    / heart_egfr_total)
+    bind_kidney   <- kon   * kidney   * (kidney_egfr_total   / v_kidney_intracellular)   * (1 - kidney_complex   / kidney_egfr_total)
+    bind_liver    <- kon   * liver    * (liver_egfr_total    / v_liver_intracellular)    * (1 - liver_complex    / liver_egfr_total)
+    bind_lung     <- kon   * lung     * (lung_egfr_total     / v_lung_intracellular)     * (1 - lung_complex     / lung_egfr_total)
+    bind_tumor    <- kon_t * tumor    * (tumor_egfr_total    / v_tumor_intracellular)    * (1 - tumor_complex    / tumor_egfr_total)
+    bind_pancreas <- kon   * pancreas * (pancreas_egfr_total / v_pancreas_intracellular) * (1 - pancreas_complex / pancreas_egfr_total)
+    bind_muscle   <- kon   * muscle   * (muscle_egfr_total   / v_muscle_intracellular)   * (1 - muscle_complex   / muscle_egfr_total)
+    bind_skin     <- kon   * skin     * (skin_egfr_total     / v_skin_intracellular)     * (1 - skin_complex     / skin_egfr_total)
 
     # =================================================================
     # 6. Differential equations (Appendix S5 Suppl Eq 7-20)
@@ -764,16 +764,16 @@ vanderGaag_2025_osimertinib_pbpk <- function() {
     Ct_skin     <- (skin     + skin_complex)     / v_skin
     Ct_spleen   <- spleen / v_spleen
 
-    occ_adipose  <- adipose_complex  / tot_adipose
-    occ_gut      <- gut_complex      / tot_gut
-    occ_heart    <- heart_complex    / tot_heart
-    occ_kidney   <- kidney_complex   / tot_kidney
-    occ_liver    <- liver_complex    / tot_liver
-    occ_lung     <- lung_complex     / tot_lung
-    occ_tumor    <- tumor_complex    / tot_tumor
-    occ_pancreas <- pancreas_complex / tot_pancreas
-    occ_muscle   <- muscle_complex   / tot_muscle
-    occ_skin     <- skin_complex     / tot_skin
+    occ_adipose  <- adipose_complex  / adipose_egfr_total
+    occ_gut      <- gut_complex      / gut_egfr_total
+    occ_heart    <- heart_complex    / heart_egfr_total
+    occ_kidney   <- kidney_complex   / kidney_egfr_total
+    occ_liver    <- liver_complex    / liver_egfr_total
+    occ_lung     <- lung_complex     / lung_egfr_total
+    occ_tumor    <- tumor_complex    / tumor_egfr_total
+    occ_pancreas <- pancreas_complex / pancreas_egfr_total
+    occ_muscle   <- muscle_complex   / muscle_egfr_total
+    occ_skin     <- skin_complex     / skin_egfr_total
 
     Cc ~ prop(propSd)
   })

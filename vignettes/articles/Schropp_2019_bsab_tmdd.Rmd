@@ -289,12 +289,12 @@ settings: `K_D1 = K_D2 = 0.01` nM, `RtotA = 10` nM, `RtotB = 100` nM,
 `alpha = 1`.
 
 ```{r fig2}
-eb_curve <- function(C, kd_target_a, kd_target_b, alpha, rtota0, rtotb0) {
+eb_curve <- function(C, kd_target_a, kd_target_b, alpha, target_a_total, target_b_total) {
   qa <- (1 + C / kd_target_b) * (C / (alpha * kd_target_a * kd_target_b))
-  qb <- (C * (rtota0 - rtotb0)) / (alpha * kd_target_a * kd_target_b) + (1 + C / kd_target_a) * (1 + C / kd_target_b)
-  qd <- -rtotb0 * (1 + C / kd_target_a)
-  rb <- ifelse(C > 0, (-qb + sqrt(qb^2 - 4 * qa * qd)) / (2 * qa), rtotb0)
-  ra <- rtota0 / (1 + C / kd_target_a + rb * C / (alpha * kd_target_a * kd_target_b))
+  qb <- (C * (target_a_total - target_b_total)) / (alpha * kd_target_a * kd_target_b) + (1 + C / kd_target_a) * (1 + C / kd_target_b)
+  qd <- -target_b_total * (1 + C / kd_target_a)
+  rb <- ifelse(C > 0, (-qb + sqrt(qb^2 - 4 * qa * qd)) / (2 * qa), target_b_total)
+  ra <- target_a_total / (1 + C / kd_target_a + rb * C / (alpha * kd_target_a * kd_target_b))
   trimer <- C * ra * rb / (alpha * kd_target_a * kd_target_b)
   tibble::tibble(
     C = C, RA = ra, RB = rb,
@@ -304,7 +304,7 @@ eb_curve <- function(C, kd_target_a, kd_target_b, alpha, rtota0, rtotb0) {
 }
 
 eb <- eb_curve(10^seq(-6, 6, length.out = 2000),
-  kd_target_a = 0.01, kd_target_b = 0.01, alpha = 1, rtota0 = 10, rtotb0 = 100
+  kd_target_a = 0.01, kd_target_b = 0.01, alpha = 1, target_a_total = 10, target_b_total = 100
 )
 
 ggplot(eb, aes(Ctot, trimer)) +
@@ -501,7 +501,7 @@ s5 <- rxode2::rxSolve(qeconst, ev5,
 
 s5 |>
   transmute(time,
-    `a: free BsAb C` = Cc, `b: total BsAb Ctot` = CcTotal,
+    `a: free BsAb C` = Cc, `b: total BsAb Ctot` = Cc_total,
     `c: ternary complex RC_AB` = trimerAB
   ) |>
   pivot_longer(-time, names_to = "panel", values_to = "conc") |>
@@ -523,9 +523,9 @@ s5 |>
 
 ```{r fig5-checks}
 w <- filter(s5, time > 1e-3)
-in_range <- mean(w$CcTotal >= R0A - 1e-6 & w$CcTotal <= R0B + 1e-6)
+in_range <- mean(w$Cc_total >= R0A - 1e-6 & w$Cc_total <= R0B + 1e-6)
 trimer_max_possible <- max(eb_curve(10^seq(-6, 6, length.out = 4000),
-  kd_target_a = 0.1, kd_target_b = 1, alpha = 1, rtota0 = R0A, rtotb0 = R0B
+  kd_target_a = 0.1, kd_target_b = 1, alpha = 1, target_a_total = R0A, target_b_total = R0B
 )$trimer)
 
 tibble::tibble(
@@ -538,8 +538,8 @@ tibble::tibble(
   ),
   Reproduced = c(
     sprintf("C(0.001) = %.2f nM", s5$Cc[1]),
-    sprintf("%.1f%% of the time; range %.2f-%.2f nM", 100 * in_range, min(w$CcTotal), max(w$CcTotal)),
-    sprintf("%.2f nM", s5$CcTotal[which.min(abs(s5$time - t_opt))]),
+    sprintf("%.1f%% of the time; range %.2f-%.2f nM", 100 * in_range, min(w$Cc_total), max(w$Cc_total)),
+    sprintf("%.2f nM", s5$Cc_total[which.min(abs(s5$time - t_opt))]),
     sprintf("C(t_opt) = %.4f nM", s5$Cc[which.min(abs(s5$time - t_opt))]),
     sprintf("min %.2f nM vs max achievable %.2f nM", min(w$trimerAB), trimer_max_possible)
   )
@@ -549,10 +549,10 @@ tibble::tibble(
 stopifnot(
   # Total drug never leaves the optimal working range.
   in_range > 0.999,
-  min(w$CcTotal) >= R0A - 1e-3,
-  max(w$CcTotal) <= R0B + 1e-3,
+  min(w$Cc_total) >= R0A - 1e-3,
+  max(w$Cc_total) <= R0B + 1e-3,
   # Eq 40 lands Ctot back on the lower edge of the window.
-  abs(s5$CcTotal[which.min(abs(s5$time - t_opt))] - R0A) / R0A < 0.01,
+  abs(s5$Cc_total[which.min(abs(s5$time - t_opt))] - R0A) / R0A < 0.01,
   # The point of the paper: the trimer is held near its ceiling throughout.
   min(w$trimerAB) > 0.85 * trimer_max_possible
 )

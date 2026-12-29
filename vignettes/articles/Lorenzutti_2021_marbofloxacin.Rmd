@@ -641,12 +641,12 @@ knitr::kable(
 # Also summarise fAUC/MIC medians and 5th-95th percentiles for MIC = 0.4 and 0.8 ug/mL
 ratio_summary <- sim_for_cmp |>
   tidyr::crossing(MIC = c(0.4, 0.8)) |>
-  dplyr::mutate(faucmic = PPORRES / MIC) |>
+  dplyr::mutate(aucmic_unbound = PPORRES / MIC) |>
   dplyr::group_by(treatment, MIC) |>
   dplyr::summarise(
-    sim_med = median(faucmic),
-    sim_p05 = quantile(faucmic, 0.05),
-    sim_p95 = quantile(faucmic, 0.95),
+    sim_med = median(aucmic_unbound),
+    sim_p05 = quantile(aucmic_unbound, 0.05),
+    sim_p95 = quantile(aucmic_unbound, 0.95),
     .groups = "drop"
   )
 

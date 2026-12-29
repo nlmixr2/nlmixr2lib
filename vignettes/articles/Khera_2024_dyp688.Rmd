@@ -550,11 +550,11 @@ sim_krogh <- bind_rows(lapply(c(0, 1.5, 6, 12.5), function(d) {
 # tolerance is numerical.
 veh <- sim_krogh |> filter(dose == "Vehicle")
 stopifnot(
-  max(abs(veh$gq_free_frac - 1)) < 1e-6,
-  max(abs(veh$target_free_slab5 - 83.3)) < 1e-6
+  max(abs(veh$gq_frac_unbound - 1)) < 1e-6,
+  max(abs(veh$target_slab5_unbound - 83.3)) < 1e-6
 )
 
-ggplot(sim_krogh, aes(time / 24, gq_free_frac, colour = dose)) +
+ggplot(sim_krogh, aes(time / 24, gq_frac_unbound, colour = dose)) +
   geom_line() +
   coord_cartesian(ylim = c(0, 1)) +
   labs(
@@ -566,8 +566,8 @@ sim_krogh |>
   filter(dose != "Vehicle") |>
   group_by(dose) |>
   summarise(
-    `Minimum Galpha-q/11 free` = signif(min(gq_free_frac), 2),
-    `Time of minimum (h)` = time[which.min(gq_free_frac)],
+    `Minimum Galpha-q/11 free` = signif(min(gq_frac_unbound), 2),
+    `Time of minimum (h)` = time[which.min(gq_frac_unbound)],
     `Peak PMEL17 occupancy` = signif(max(pmel17_occupancy), 2),
     .groups = "drop"
   ) |>
@@ -603,8 +603,8 @@ sim_krogh_p10 <- bind_rows(lapply(c(1.5, 6, 12.5), function(d) {
 sim_krogh_p10 |>
   group_by(dose) |>
   summarise(
-    `Minimum Galpha-q/11 free` = signif(min(gq_free_frac), 2),
-    `Time of minimum (h)` = time[which.min(gq_free_frac)],
+    `Minimum Galpha-q/11 free` = signif(min(gq_frac_unbound), 2),
+    `Time of minimum (h)` = time[which.min(gq_frac_unbound)],
     .groups = "drop"
   ) |>
   knitr::kable(caption = "Diagnostic only: Krogh model with P_ADC = 3 x 10^-8 m/s (10-fold the published value).")

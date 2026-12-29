@@ -314,7 +314,7 @@ chk <- nca_tidy |>
   dplyr::left_join(
     pk_first |>
       dplyr::filter(time == 0) |>
-      dplyr::mutate(auc_closed = dplyr::coalesce(tauc24, fauc24)) |>
+      dplyr::mutate(auc_closed = dplyr::coalesce(tauc24, auc24_unbound)) |>
       dplyr::distinct(arm, auc_closed),
     by = "arm"
   )

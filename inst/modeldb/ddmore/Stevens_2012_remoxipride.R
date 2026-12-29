@@ -23,7 +23,7 @@ Stevens_2012_remoxipride <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lk_release")
+  paper_specific_parameters <- c("lk_release", "lf_total")
 
   compartmentData <- list(
     depot = list(analyte = "remoxipride", units = "mg", specimen = "administration site", verified = FALSE),
@@ -75,7 +75,7 @@ Stevens_2012_remoxipride <- function() {
     lvp       <- fixed(log(0.417));     label("Peripheral volume V5 (L/kg)")                                # TH8 FIX
     lfk40     <- fixed(log(0.302));     label("FK40 = K40/K30 ratio; brain-ECF outflow rate as a fraction of plasma elimination rate (unitless)") # TH9 FIX
     lka       <- fixed(log(1.54));      label("Intranasal absorption rate KA into plasma (1/h)")            # TH10 FIX
-    lftot     <- fixed(log(0.892));     label("Total intranasal bioavailability FTOT (unitless)")           # TH11 FIX
+    lf_total     <- fixed(log(0.892));     label("Total intranasal bioavailability FTOT (unitless)")           # TH11 FIX
     f_systemic <- fixed(0.249);         label("Fraction of FTOT delivered via the systemic absorption depot (depot -> central); the remaining 1 - f_systemic is delivered via the direct nose-to-brain depot; depot_brain -> brain_csf (fraction)") # TH12 FIX
     lka_depot_brain      <- fixed(log(33.1 / 1000)); label("Direct nose-to-brain absorption rate K24; the .mod stores K24 * 1000 in THETA(13) and divides by 1000 inside $PK (1/h)") # TH13 FIX
 
@@ -128,7 +128,7 @@ Stevens_2012_remoxipride <- function() {
     fk40     <- exp(lfk40)
     ka       <- exp(lka)
     ka_depot_brain      <- exp(lka_depot_brain)
-    ftot     <- exp(lftot)
+    f_total     <- exp(lf_total)
 
     # Individual PD parameters; etalbsl is the only non-FIX random effect.
     bsl_typ  <- exp(lrbase) * (1 + cov_studydd_bsl * STUDY_DD)        # .mod L56: TBSL = THETA(14) * (1 + THETA(17) * STDY)
@@ -172,8 +172,8 @@ Stevens_2012_remoxipride <- function() {
     # fraction (F1 = FTOT * THETA(12)) and a direct-nose-to-brain fraction
     # (F2 = FTOT - F1). Intravenous doses bypass both depots and go directly
     # to central; users dose IV by setting the cmt column to `central`.
-    f(depot)       <- ftot * f_systemic
-    f(depot_brain) <- ftot * (1 - f_systemic)
+    f(depot)       <- f_total * f_systemic
+    f(depot_brain) <- f_total * (1 - f_systemic)
 
     # Drug effect on prolactin release. CP is the "concentration" of
     # remoxipride in brain ECF; in the source it is a body-weight-

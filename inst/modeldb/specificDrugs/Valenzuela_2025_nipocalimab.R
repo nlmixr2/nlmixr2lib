@@ -16,8 +16,8 @@ Valenzuela_2025_nipocalimab <- function() {
   compartmentData <- list(
     central = list(analyte = "nipocalimab", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "nipocalimab", units = "mg", specimen = "plasma", verified = FALSE),
-    total_target = list(analyte = "target antigen", units = "mg", specimen = "not applicable", verified = FALSE),
-    total_igg = list(analyte = "IgG", units = "mg", specimen = "plasma", verified = FALSE),
+    target_total = list(analyte = "target antigen", units = "mg", specimen = "not applicable", verified = FALSE),
+    igg_total = list(analyte = "IgG", units = "mg", specimen = "plasma", verified = FALSE),
     effect = list(analyte = "myasthenia gravis effect", units = "mg", specimen = "not applicable", verified = FALSE)
   )
 
@@ -200,44 +200,44 @@ Valenzuela_2025_nipocalimab <- function() {
 
     # ---- Initial conditions for endogenous states ----
     # Accessible FcRn pool at baseline (Eq. 2: Rtotal(time 0) = Rtotal,0 * FRmax):
-    total_target(0) <- FcRn0 * frmax
+    target_total(0) <- FcRn0 * frmax
     # Total IgG at baseline:
-    total_igg(0) <- IgG_BL
+    igg_total(0) <- IgG_BL
     # effect (IgG effect compartment for MG-ADL) starts at 0 (no IgG reduction yet).
     effect(0) <- 0
 
     # ---- QSS TMDD relations in the central compartment ----
     # Ctotal = central / vc (ug/mL; total drug concentration, free + FcRn-bound).
-    ctot  <- central / vc
-    disc  <- ctot - total_target - kss
-    cfree <- 0.5 * (disc + sqrt(disc * disc + 4 * kss * ctot))
-    complex <- total_target * cfree / (kss + cfree)
+    Cc_total  <- central / vc
+    disc  <- Cc_total - target_total - kss
+    Cc_unbound <- 0.5 * (disc + sqrt(disc * disc + 4 * kss * Cc_total))
+    complex <- target_total * Cc_unbound / (kss + Cc_unbound)
 
     # ---- Drug, FcRn, and IgG ODEs (Supplement Equations 1, 4) ----
     # Central total drug (mg): elimination via linear CL on Cfree, TMDD internalization on complex,
     # and distribution to peripheral (Q on Cfree; return as Q/Vp on peripheral1).
-    d/dt(central)      <- -cl * cfree - kint * vc * complex - q * cfree + (q / vp) * peripheral1
-    d/dt(peripheral1)  <-  q * cfree - (q / vp) * peripheral1
+    d/dt(central)      <- -cl * Cc_unbound - kint * vc * complex - q * Cc_unbound + (q / vp) * peripheral1
+    d/dt(peripheral1)  <-  q * Cc_unbound - (q / vp) * peripheral1
     # Accessible FcRn pool (ug/mL). Eq. 1 rewritten with complex = total_target*cfree/(kss+cfree).
-    d/dt(total_target) <-  ksyn - kdeg * total_target - (kint - kdeg) * complex
+    d/dt(target_total) <-  ksyn - kdeg * target_total - (kint - kdeg) * complex
     # Total serum IgG (g/L). Eq. 4; F_free is the fraction of accessible FcRn still free vs baseline.
-    f_free <- (total_target - complex) / (FcRn0 * frmax)
-    d/dt(total_igg)    <-  ksyn_IgG - (kdeg_IgG - krec_IgG * f_free) * total_igg
+    f_fcrn_unbound <- (target_total - complex) / (FcRn0 * frmax)
+    d/dt(igg_total)    <-  ksyn_IgG - (kdeg_IgG - krec_IgG * f_fcrn_unbound) * igg_total
     # IgG effect compartment (dimensionless fraction, 0 -> 1 at full blockade). Supplement Eq. 6.
-    d/dt(effect)       <-  ke0 * ((1 - total_igg / IgG_BL) - effect)
+    d/dt(effect)       <-  ke0 * ((1 - igg_total / IgG_BL) - effect)
 
     # ---- Observation variables ----
     # Total nipocalimab concentration (ug/mL) -- ELISA/ECLIA assays measure total drug.
-    Cc <- ctot
+    Cc <- Cc_total
 
     # Percent unoccupied FcRn (Eq. 2). Includes the inaccessible (1-FRmax) fraction in the
     # numerator so the observation matches the paper's "% unoccupied FcRn" scale (100% at baseline,
     # near 0% at full RO). Unit-agnostic ratio, so ug/mL vs nmol/L makes no difference here.
-    Rfree <- total_target - complex + FcRn0 * (1 - frmax)
-    pctUnoccupiedFcRn <- Rfree / FcRn0 * 100
+    FcRn_unbound <- target_total - complex + FcRn0 * (1 - frmax)
+    pctUnoccupiedFcRn <- FcRn_unbound / FcRn0 * 100
 
     # Total serum IgG (g/L).
-    IgG_obs <- total_igg
+    IgG_obs <- igg_total
 
     # MG-ADL absolute change from baseline (points). Placebo effect turns on after first dose
     # (t > 0 gate). IgG-driven effect: S_IgG is reported per 10% IgG reduction; multiply by 10

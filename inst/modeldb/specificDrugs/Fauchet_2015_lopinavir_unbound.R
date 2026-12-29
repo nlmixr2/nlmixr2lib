@@ -144,12 +144,12 @@ Fauchet_2015_lopinavir_unbound <- function() {
 
     # Protein-binding equation (Fauchet 2015 Appendix equation 2). HSA term is linear;
     # AAG term is single-site saturable (N_AAG fixed to 1).
-    bound_alb_uM <- khsa * ALB_uM * Cunbound_uM
-    bound_aag_uM <- naag * AAG_uM * Cunbound_uM / (kaag + Cunbound_uM)
-    Ctotal_uM    <- Cunbound_uM + bound_alb_uM + bound_aag_uM
+    alb_bound_uM <- khsa * ALB_uM * Cunbound_uM
+    aag_bound_uM <- naag * AAG_uM * Cunbound_uM / (kaag + Cunbound_uM)
+    Cc_total_uM    <- Cunbound_uM + alb_bound_uM + aag_bound_uM
 
     # Total LPV output (mg/L = ug/mL).
-    Cc <- Ctotal_uM * MW_LPV / 1000
+    Cc <- Cc_total_uM * MW_LPV / 1000
 
     # Two-output residual error (proportional on each scale).
     Cc       ~ prop(propSd)

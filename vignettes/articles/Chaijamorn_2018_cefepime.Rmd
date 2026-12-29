@@ -279,12 +279,12 @@ sim_summaries <- lapply(seq_len(nrow(regimens)), function(j) {
   reg <- regimens[j, ]
   ev <- build_regimen_events(subj, reg$ld, reg$dose, reg$tau)
   sol <- solve_regimen(ev)
-  stopifnot(!anyNA(sol$Cc), !anyNA(sol$Cfree))
+  stopifnot(!anyNA(sol$Cc), !anyNA(sol$Cc_unbound))
   stopifnot(all(sol$Cc >= -1e-6 * max(sol$Cc)))
 
   # Interval-midpoint fraction of [0, 48 h] with Cfree >= 4 * MIC.
   n_t <- length(unique(sol$time))
-  mat_free <- matrix(sol$Cfree, nrow = n_t)
+  mat_free <- matrix(sol$Cc_unbound, nrow = n_t)
   mat_tot <- matrix(sol$Cc, nrow = n_t)
   cfree_48 <- mat_free[n_t, ]
   cc_48 <- mat_tot[n_t, ]
@@ -325,7 +325,7 @@ sim_summaries <- lapply(seq_len(nrow(regimens)), function(j) {
           (reg$regimen == "1.75 g Q8H" & mode == "CVVHD" & eff == 25)
       ) |>
       mutate(regimen = reg$regimen) |>
-      select(id, time, Cc, Cfree, mode, eff, setting, regimen)
+      select(id, time, Cc, Cc_unbound, mode, eff, setting, regimen)
   }
 
   list(pta = bind_rows(pta_list), tox = tox_df, prof = prof)
@@ -380,7 +380,7 @@ sim_pta |>
 
 ```{r profile-plot, fig.width = 7.5, fig.height = 4.2}
 sim_prof |>
-  pivot_longer(cols = c(Cc, Cfree), names_to = "analyte", values_to = "conc") |>
+  pivot_longer(cols = c(Cc, Cc_unbound), names_to = "analyte", values_to = "conc") |>
   mutate(
     analyte = ifelse(analyte == "Cc", "Total (Cc)", "Unbound (Cfree)"),
     panel = paste0(setting, ": ", regimen)
@@ -690,7 +690,7 @@ sim_nca_raw <- withCallingHandlers(
 
 stopifnot(
   all(sim_nca_raw$Cc >= -1e-6 * max(sim_nca_raw$Cc)),
-  all(abs(sim_nca_raw$Cfree / ifelse(sim_nca_raw$Cc > 0, sim_nca_raw$Cc, 1) -
+  all(abs(sim_nca_raw$Cc_unbound / ifelse(sim_nca_raw$Cc > 0, sim_nca_raw$Cc, 1) -
             ifelse(sim_nca_raw$Cc > 0, exp(th[["lfu"]]), 0)) < 1e-8)
 )
 
@@ -806,7 +806,7 @@ knitr::kable(
   `Cfree(48) >= 70 mg/L` reproduces all 60 Table 4 cells closely (RMSE ~1-2 pp
   at N = 200 and ~0.4 pp at N = 10,000), whereas total concentration
   `Cc(48) >= 70 mg/L` over-predicts Table 4 by ~24 percentage points. Both `Cc`
-  and `Cfree` are exposed by the packaged model.
+  and `Cc_unbound` are exposed by the packaged model.
 - **Unreported parameter correlations.** Methods notes that population-specific
   correlations (`r^2`) between body weight, `CLNR`, and `Vd` were included in
   Crystal Ball, but the correlation values are not reported. Virtual patients

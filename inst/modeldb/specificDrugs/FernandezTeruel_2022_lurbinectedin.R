@@ -223,7 +223,7 @@ FernandezTeruel_2022_lurbinectedin <- function() {
     # i.e. fu = 1 / (1 + L1 * AAG / Kd1 + L2 * Alb / Kd2), with L1 = 0.01869 and
     # L2 = 0.01154 (molecular-weight ratios) and the proteins in ug/L.
     fu <- 1 / (1 + 0.01869 * AAG * 1e6 / kd_aag + 0.01154 * ALB * 1e6 / kd_alb)
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     propSdInd <- propSd * exp(etapropSd)
     Cc ~ prop(propSdInd)

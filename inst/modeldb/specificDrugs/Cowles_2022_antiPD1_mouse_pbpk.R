@@ -156,7 +156,7 @@ Cowles_2022_antiPD1_mouse_pbpk <- function() {
 
     # Initial-condition fractions at t = 0 (Supplementary Table 2 Notes & Fig 3 Source Data)
     frac_pd1_init       <- fixed(0.1);  label("Initial total tumor PD-1 as fraction of PD1_SS (fraction)")       # Sup Table 2 Notes: 10% of steady-state value
-    frac_pd1_bound_init <- fixed(0.95); label("Initial fraction of tumor PD-1 bound to PD-L1 (fraction)")        # Sup Table 2 Notes: 95% bound by PD-L1 at t = 0
+    frac_pd1_init_bound <- fixed(0.95); label("Initial fraction of tumor PD-1 bound to PD-L1 (fraction)")        # Sup Table 2 Notes: 95% bound by PD-L1 at t = 0
   })
 
   model({
@@ -189,26 +189,26 @@ Cowles_2022_antiPD1_mouse_pbpk <- function() {
     # -------------------------------------------------------------------------
     # 2. Initial conditions at t = 0 (Sup Table 2 Notes & Fig 3 Source Data)
     # -------------------------------------------------------------------------
-    pd1_init_tot <- frac_pd1_init * pd1_ss_nm
-    target(0)    <- (1 - frac_pd1_bound_init) * pd1_init_tot
-    pd1_pdl1(0)  <- frac_pd1_bound_init * pd1_init_tot
-    pdl1(0)      <- pdl1_ss_nm - frac_pd1_bound_init * pd1_init_tot
+    pd1_init_total <- frac_pd1_init * pd1_ss_nm
+    target(0)    <- (1 - frac_pd1_init_bound) * pd1_init_total
+    pd1_pdl1(0)  <- frac_pd1_init_bound * pd1_init_total
+    pdl1(0)      <- pdl1_ss_nm - frac_pd1_init_bound * pd1_init_total
 
     # -------------------------------------------------------------------------
     # 3. Concentrations and binding fluxes
     # -------------------------------------------------------------------------
     Cc          <- central / v_blood_l
-    Ctumor_free <- is_tumor / void_frac
-    bind_mab    <- kon_nm * Ctumor_free * target
+    Ctumor_unbound <- is_tumor / void_frac
+    bind_mab    <- kon_nm * Ctumor_unbound * target
     bind_pdl1   <- kon_pdl1_nm * (target / void_frac) * pdl1
-    pd1_tot     <- target + complex
+    pd1_total     <- target + complex
 
     # -------------------------------------------------------------------------
     # 4. Six-ODE system (Sup Table 3, reconciled with Fig 3 Source Data)
     # -------------------------------------------------------------------------
     # Plasma mAb amount (nmol); dividing by v_blood_l yields Sup Table 3 Eq 1
     d/dt(central) <- -k_clear * central +
-      k_perm * (Ctumor_free - Cc) * v_tumor_l * void_frac
+      k_perm * (Ctumor_unbound - Cc) * v_tumor_l * void_frac
 
     # Tumor free mAb total concentration (nM); Sup Table 3 Eq 2 (with target factor)
     d/dt(is_tumor) <- k_perm * (Cc * void_frac - is_tumor) -
@@ -220,7 +220,7 @@ Cowles_2022_antiPD1_mouse_pbpk <- function() {
     # Tumor free PD-1 total concentration (nM); Sup Table 3 Eq 4
     d/dt(target) <- -bind_mab + koff * complex - kint * target -
       bind_pdl1 + koff_pdl1 * pd1_pdl1 +
-      k_growth_pd1 * pd1_tot * (1 - pd1_tot / pd1_ss_nm)
+      k_growth_pd1 * pd1_total * (1 - pd1_total / pd1_ss_nm)
 
     # Tumor endogenous PD-1:PD-L1 complex concentration (nM); Sup Table 3 Eq 5
     d/dt(pd1_pdl1) <- bind_pdl1 - koff_pdl1 * pd1_pdl1
@@ -232,7 +232,7 @@ Cowles_2022_antiPD1_mouse_pbpk <- function() {
     # -------------------------------------------------------------------------
     # 5. Derived observables (Figure 3c-e and Figures 4-5)
     # -------------------------------------------------------------------------
-    Cpd1_free     <- target / void_frac
+    Cpd1_unbound     <- target / void_frac
     Cpd1_bound    <- complex / void_frac
     pd1_occupancy <- complex / (target + complex + pd1_pdl1)
   })

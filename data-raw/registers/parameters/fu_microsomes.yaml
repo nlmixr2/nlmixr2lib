@@ -1,7 +1,10 @@
 names:
-- fumic
+- fu_microsomes
 type: paper-named-param
 role: Fraction unbound in liver microsomes.
+source_aliases:
+- alias: fumic
+  note: Earlier spelling of `fu_microsomes`.
 example_models:
 - AbdullahKoolmees_2024_voriconazole_pbpk.R
 - Freriksen_2020_dolutegravir_pregnancy_pbpk.R

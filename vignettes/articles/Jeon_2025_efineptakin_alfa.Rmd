@@ -147,7 +147,7 @@ ui_mb <- rxode2::rxode2(mod) |>
   rxode2::model(
     {
       d/dt(auc_central) <- Cc
-      d/dt(eliminated) <- kel * c_free * vc + kint * c_cpx * vc
+      d/dt(eliminated) <- kel * Cc_unbound * vc + kint * c_cpx * vc
     },
     append = TRUE
   )
@@ -170,9 +170,9 @@ checks <- typ_mb |>
     mass_balance_relerr = max(abs(
       (abs_site + central + endosome + eliminated) / f_in - 1
     )),
-    qss_central_relerr = max(abs((c_free + c_cpx) / c_tot - 1)),
-    qss_endosome_relerr = max(abs((a_free + a_cpx) / a_tot - 1)),
-    max_free_over_total = max(c_free / c_tot),
+    qss_central_relerr = max(abs((Cc_unbound + c_cpx) / Cc_total - 1)),
+    qss_endosome_relerr = max(abs((a_unbound + a_cpx) / a_total - 1)),
+    max_free_over_total = max(Cc_unbound / Cc_total),
     remaining_at_30000h = last(abs_site + central + endosome) / f_in
   )
 tibble(check = names(checks), value = formatC(unlist(checks), format = "g", digits = 3)) |>

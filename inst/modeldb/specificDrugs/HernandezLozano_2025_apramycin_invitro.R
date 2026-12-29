@@ -245,9 +245,9 @@ HernandezLozano_2025_apramycin_invitro <- function() {
     kada1to2 <- kada * cmic
 
     # ---- 3. Density-dependent transfer into the dormant state -------------
-    btot <- bact_s1 + bact_d1 + bact_s2 + bact_d2
-    ksr1 <- (kg1 - kd) * btot / bmax
-    ksr2 <- (kg2 - kd) * btot / bmax
+    b_total <- bact_s1 + bact_d1 + bact_s2 + bact_d2
+    ksr1 <- (kg1 - kd) * b_total / bmax
+    ksr2 <- (kg2 - kd) * b_total / bmax
 
     # ---- 4. Drug in the growth medium -------------------------------------
     # Static exposure: the pH-buffered medium kept apramycin stable over the
@@ -271,7 +271,7 @@ HernandezLozano_2025_apramycin_invitro <- function() {
     bact_s1(0) <- inoc
 
     # ---- 7. Observation ----------------------------------------------------
-    log_cfu <- log10(btot + 1e-6)
+    log_cfu <- log10(b_total + 1e-6)
     log_cfu ~ add(addSd)
   })
 }

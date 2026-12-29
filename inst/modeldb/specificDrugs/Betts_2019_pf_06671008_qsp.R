@@ -190,8 +190,8 @@ Betts_2019_pf_06671008_qsp <- function() {
     # TotCD3t uses fixed steady-state tcellst_tumor (cells/L).
     # ============================================================
     n_avogadro <- 6.023e23                                                # 1/mol
-    totPcadt <- (tumor_cells_g * mpcad) / n_avogadro * 1e9                # nM
-    totCD3t  <- (tcellst_tumor * cd3_receptors) / n_avogadro * 1e9        # nM
+    Pcadt_total <- (tumor_cells_g * mpcad) / n_avogadro * 1e9                # nM
+    CD3t_total  <- (tcellst_tumor * cd3_receptors) / n_avogadro * 1e9        # nM
 
     # ============================================================
     # Binding rate constants (1/nM/h -> 1/nM/day; 1/h -> 1/day).
@@ -205,8 +205,8 @@ Betts_2019_pf_06671008_qsp <- function() {
     # Free receptor/receptor complex concentrations in the tumor void.
     # Paper divides (TotX - dimer - trimer) by epsilon (void fraction) to get accessible concentration.
     # ============================================================
-    free_pcad <- (totPcadt - drug_pcad_tumor - trimer) / void_frac
-    free_cd3  <- (totCD3t  - drug_cd3_tumor  - trimer) / void_frac
+    pcad_unbound <- (Pcadt_total - drug_pcad_tumor - trimer) / void_frac
+    cd3_unbound  <- (CD3t_total  - drug_cd3_tumor  - trimer) / void_frac
     # Eqs 4, 14 and 15 (pp. 5, 7) print the association terms as
     # kon * C3 * (TotX - ...)/eps; the model uses C3/eps, the void
     # concentration that Eq 3 uses in its gradient (C1 - C3/eps).
@@ -227,16 +227,16 @@ Betts_2019_pf_06671008_qsp <- function() {
     d/dt(peripheral1) <-  k12 * central * v1 / v2 - k21 * peripheral1
 
     # C3 in tumor (Betts 2019 Eq 4)
-    d/dt(tumor)       <-  tumor_disposition - kon_pcad_d * c3 * free_pcad + koff_pcad_d * drug_pcad_tumor - kon_cd3_d * c3 * free_cd3 + koff_cd3_d * drug_cd3_tumor
+    d/dt(tumor)       <-  tumor_disposition - kon_pcad_d * c3 * pcad_unbound + koff_pcad_d * drug_pcad_tumor - kon_cd3_d * c3 * cd3_unbound + koff_cd3_d * drug_cd3_tumor
 
     # drug_cd3_tumor (Betts 2019 Eq 14)
-    d/dt(drug_cd3_tumor)       <-  kon_cd3_d * c3 * free_cd3 - koff_cd3_d * drug_cd3_tumor - kon_pcad_d * drug_cd3_tumor * free_pcad + koff_pcad_d * trimer
+    d/dt(drug_cd3_tumor)       <-  kon_cd3_d * c3 * cd3_unbound - koff_cd3_d * drug_cd3_tumor - kon_pcad_d * drug_cd3_tumor * pcad_unbound + koff_pcad_d * trimer
 
     # drug_pcad_tumor (Betts 2019 Eq 15) - includes internalization of drug-Pcad dimer at rate kint
-    d/dt(drug_pcad_tumor)      <-  kon_pcad_d * c3 * free_pcad - koff_pcad_d * drug_pcad_tumor - kon_cd3_d * drug_pcad_tumor * free_cd3 + koff_cd3_d * trimer - kint * drug_pcad_tumor
+    d/dt(drug_pcad_tumor)      <-  kon_pcad_d * c3 * pcad_unbound - koff_pcad_d * drug_pcad_tumor - kon_cd3_d * drug_pcad_tumor * cd3_unbound + koff_cd3_d * trimer - kint * drug_pcad_tumor
 
     # trimer (Betts 2019 Eq 16)
-    d/dt(trimer)      <-  kon_cd3_d * drug_pcad_tumor * free_cd3 + kon_pcad_d * drug_cd3_tumor * free_pcad - koff_cd3_d * trimer - koff_pcad_d * trimer
+    d/dt(trimer)      <-  kon_cd3_d * drug_pcad_tumor * cd3_unbound + kon_pcad_d * drug_cd3_tumor * pcad_unbound - koff_cd3_d * trimer - koff_pcad_d * trimer
 
     # ============================================================
     # Tumor kill and 4-compartment transduction (Betts 2019 Eqs 17-22).

@@ -35,7 +35,7 @@ ui <- rxode2::rxode(mod)
 # compartment renumbering would otherwise change every number in this vignette.
 stopifnot(
   identical(ui$state, c("central", "complex", "peripheral1")),
-  identical(ui$predDf$cond, c("Cc", "Cunbound"))
+  identical(ui$predDf$cond, c("Cc", "Cc_unbound"))
 )
 ```
 
@@ -115,7 +115,7 @@ entry in `inst/modeldb/specificDrugs/Sime_2019_posaconazole.R`. Collected here:
 | `etalk21` | 0.09176 | Table 2 Kpc CV 31; omega^2 = log(0.31^2 + 1) |
 | `etalkon` | 0.05600 | Table 2 Kon CV 24; omega^2 = log(0.24^2 + 1) |
 | `etalkoff` | 0.02225 | Table 2 Koff CV 15; omega^2 = log(0.15^2 + 1) |
-| `propSd`, `propSd_Cunbound` | 0 (held fixed) | Not reported anywhere in the source; see Errata |
+| `propSd`, `propSd_Cc_unbound` | 0 (held fixed) | Not reported anywhere in the source; see Errata |
 | Two-compartment structure with a bound central sub-pool | n/a | Fig. 1 and its legend |
 | `Cbound = bmax*Cunbound/(KD + Cunbound)` | n/a | Eq. 2 |
 | `bmax = ALB*N*(Mposa/MAlb)*1000` | n/a | Eq. 3 |
@@ -170,7 +170,7 @@ sprintf("predicted fu at ALB = 20 g/L: %.4f percent (paper reports 0.65 percent)
 The packaged model integrates association and dissociation explicitly rather
 than imposing Eq. 2 algebraically. Because `koff` and `kon*bmax` are four to
 five orders of magnitude faster than every PK rate constant, the two species
-sit at quasi-equilibrium at all times, so the simulated `Cbound` must satisfy
+sit at quasi-equilibrium at all times, so the simulated `Cc_bound` must satisfy
 Eq. 2 to high precision. If it did not, the binding block would be misencoded.
 
 ```{r check-isotherm}
@@ -204,8 +204,8 @@ solve_typical <- function(ev) {
 }
 
 typ <- solve_typical(one_subject())
-iso <- bmax_at(20) * typ$Cunbound / (KD + typ$Cunbound)
-rel_err <- abs(typ$Cbound - iso) / pmax(typ$Cbound, 1e-12)
+iso <- bmax_at(20) * typ$Cc_unbound / (KD + typ$Cc_unbound)
+rel_err <- abs(typ$Cc_bound - iso) / pmax(typ$Cc_bound, 1e-12)
 
 # Deterministic, not cohort-derived, so a tight bound is the right bound. The
 # residual deviation is PHYSICAL rather than numerical: it is unchanged when the
@@ -226,7 +226,7 @@ sprintf(
 
 ## Check 3 -- derived clearance, steady-state volume and terminal half-life
 
-In the linear-binding regime the model occupies (`Cunbound` stays far below
+In the linear-binding regime the model occupies (`Cc_unbound` stays far below
 `KD`), the three micro-constants reduce to an ordinary two-compartment system
 with `k10 = Ke * fu`, `k12 = Kcp * fu` and `k21 = Kpc`. That gives closed forms
 for clearance, steady-state volume and the terminal disposition rate constant,
@@ -363,7 +363,7 @@ stopifnot(!anyDuplicated(unique(fig3_events[, c("id", "time", "evid")])))
 fig3_sim <- solve_arm(fig3_events)
 fig3_trough <- fig3_sim |>
   dplyr::filter(abs(time - 48) < 1e-9) |>
-  dplyr::select(id, arm, ALB, Cc, Cunbound)
+  dplyr::select(id, arm, ALB, Cc, Cc_unbound)
 stopifnot(nrow(fig3_trough) == length(alb_levels) * N_PER_ARM)
 ```
 
@@ -382,7 +382,7 @@ pta_curve <- function(df, column, targets, panel) {
 
 fig3 <- dplyr::bind_rows(
   pta_curve(fig3_trough, "Cc", total_targets, "a. Total trough target (mg/L)"),
-  pta_curve(fig3_trough, "Cunbound", free_targets, "b. Unbound trough target (mg/L)")
+  pta_curve(fig3_trough, "Cc_unbound", free_targets, "b. Unbound trough target (mg/L)")
 )
 
 ggplot(fig3, aes(target, PTA, colour = arm, shape = arm)) +
@@ -451,7 +451,7 @@ spread <- function(df, column, target) {
 }
 
 spread_total_050 <- spread(fig3_trough, "Cc", 0.500)
-spread_free_00033 <- spread(fig3_trough, "Cunbound", 0.0033)
+spread_free_00033 <- spread(fig3_trough, "Cc_unbound", 0.0033)
 
 # Published Figure 3: at the total target 0.5 mg/L the four albumin curves span
 # roughly 22 to 86 percent (a 64-point spread); at the unbound target
@@ -481,7 +481,7 @@ mechanism:
 ```{r albumin-invariance-typical}
 alb_typ <- vapply(alb_levels, function(a) {
   s <- solve_typical(one_subject(dose = 300, ii = 8, ndose = 4, alb = a, times = 48))
-  c(total = s$Cc, unbound = s$Cunbound)
+  c(total = s$Cc, unbound = s$Cc_unbound)
 }, numeric(2))
 alb_tbl <- tibble::tibble(
   `Albumin (g/L)` = alb_levels,
@@ -517,13 +517,13 @@ stopifnot(!anyDuplicated(unique(fig4_events[, c("id", "time", "evid")])))
 
 fig4_trough <- solve_arm(fig4_events) |>
   dplyr::filter(abs(time - 48) < 1e-9) |>
-  dplyr::select(id, arm, BMI, Cc, Cunbound)
+  dplyr::select(id, arm, BMI, Cc, Cc_unbound)
 ```
 
 ```{r figure-4}
 fig4 <- dplyr::bind_rows(
   pta_curve(fig4_trough, "Cc", total_targets, "a. Total trough target (mg/L)"),
-  pta_curve(fig4_trough, "Cunbound", free_targets, "b. Unbound trough target (mg/L)")
+  pta_curve(fig4_trough, "Cc_unbound", free_targets, "b. Unbound trough target (mg/L)")
 )
 
 ggplot(fig4, aes(target, PTA, colour = arm, shape = arm)) +
@@ -548,7 +548,7 @@ ggplot(fig4, aes(target, PTA, colour = arm, shape = arm)) +
 # monotonicity, and on magnitude rather than sign.
 bmi_typ <- vapply(bmi_levels, function(b) {
   s <- solve_typical(one_subject(dose = 300, ii = 8, ndose = 4, alb = 20, bmi = b, times = 48))
-  c(total = s$Cc, unbound = s$Cunbound)
+  c(total = s$Cc, unbound = s$Cc_unbound)
 }, numeric(2))
 bmi_tbl <- tibble::tibble(
   `BMI (kg/m^2)` = bmi_levels,
@@ -583,10 +583,10 @@ below the paper's 80 percent criterion. See the Errata for why, and the Tables
 ```{r tables-3-5}
 recommended <- tibble::tribble(
   ~table, ~dose, ~ii, ~ndose, ~alb, ~target, ~endpoint,
-  "Table 3 (prophylaxis)", 400, 8, 4, 25, 0.0023, "Cunbound",
-  "Table 3 (prophylaxis)", 500, 12, 3, 25, 0.0023, "Cunbound",
-  "Table 5 (treatment)", 500, 8, 4, 25, 0.0033, "Cunbound",
-  "Table 5 (treatment)", 600, 12, 3, 25, 0.0033, "Cunbound"
+  "Table 3 (prophylaxis)", 400, 8, 4, 25, 0.0023, "Cc_unbound",
+  "Table 3 (prophylaxis)", 500, 12, 3, 25, 0.0023, "Cc_unbound",
+  "Table 5 (treatment)", 500, 8, 4, 25, 0.0033, "Cc_unbound",
+  "Table 5 (treatment)", 600, 12, 3, 25, 0.0033, "Cc_unbound"
 )
 
 rec_events <- dplyr::bind_rows(lapply(seq_len(nrow(recommended)), function(i) {
@@ -608,10 +608,10 @@ rec_out <- recommended |>
     lab = Regimen,
     `Unbound target (mg/L)` = target,
     `Median trough (mg/L)` = vapply(seq_len(dplyr::n()), function(i) {
-      stats::median(rec_trough$Cunbound[rec_trough$arm == lab[i]])
+      stats::median(rec_trough$Cc_unbound[rec_trough$arm == lab[i]])
     }, numeric(1)),
     `Simulated PTA` = vapply(seq_len(dplyr::n()), function(i) {
-      mean(rec_trough$Cunbound[rec_trough$arm == lab[i]] >= target[i])
+      mean(rec_trough$Cc_unbound[rec_trough$arm == lab[i]] >= target[i])
     }, numeric(1))
   ) |>
   dplyr::mutate(`Median / target` = `Median trough (mg/L)` / `Unbound target (mg/L)`) |>
@@ -695,17 +695,17 @@ knitr::kable(total_summary, digits = 3, caption = "PKNCA on the total concentrat
 
 ```{r pknca-unbound}
 conc_free <- nca_sim |>
-  dplyr::filter(!is.na(Cunbound)) |>
-  dplyr::select(id, time, Cunbound, arm)
+  dplyr::filter(!is.na(Cc_unbound)) |>
+  dplyr::select(id, time, Cc_unbound, arm)
 conc_free <- dplyr::bind_rows(
   conc_free,
-  conc_free |> dplyr::distinct(id, arm) |> dplyr::mutate(time = 0, Cunbound = 0)
+  conc_free |> dplyr::distinct(id, arm) |> dplyr::mutate(time = 0, Cc_unbound = 0)
 ) |>
   dplyr::distinct(id, arm, time, .keep_all = TRUE) |>
   dplyr::arrange(id, time)
 
 nca_free <- PKNCA::pk.nca(PKNCA::PKNCAdata(
-  PKNCA::PKNCAconc(conc_free, Cunbound ~ time | arm + id),
+  PKNCA::PKNCAconc(conc_free, Cc_unbound ~ time | arm + id),
   PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id),
   intervals = data.frame(
     start = 0, end = Inf,
@@ -833,7 +833,7 @@ auc_per_subject <- auc_sim |>
   dplyr::group_by(regimen = arm, id) |>
   dplyr::summarise(
     AUC = trap(time, Cc),
-    fAUC = trap(time, Cunbound),
+    fAUC = trap(time, Cc_unbound),
     .groups = "drop"
   )
 stopifnot(nrow(auc_per_subject) == nrow(regimens) * N_PER_ARM)
@@ -975,7 +975,7 @@ disagrees grossly.
   `Error = C0 + C1*[obs]` "starting with a generic set of coefficients, followed
   by iterative optimization". Neither the selected model nor any of `gamma`,
   `lambda`, `C0` or `C1` appears in the paper, and there is no supplement. Both
-  `propSd` and `propSd_Cunbound` are therefore `fixed(0)` rather than invented,
+  `propSd` and `propSd_Cc_unbound` are therefore `fixed(0)` rather than invented,
   so simulations from this model carry between-subject variability but no
   residual error. `rxSolve(..., sigma = NA)` is used throughout for clarity.
 - **The BMI normalising constant contradicts Table 1.** Results,

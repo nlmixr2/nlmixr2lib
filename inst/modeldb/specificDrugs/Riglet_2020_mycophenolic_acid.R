@@ -164,7 +164,7 @@ Riglet_2020_mycophenolic_acid <- function() {
 
     # Residual error: proportional on each concentration (Results section 3.2.1)
     propSd <- 0.29; label("Proportional residual error, total plasma MPA (fraction)") # Table 3 sigma_t = 29% (RSE 4%)
-    propSd_Cu <- 0.28; label("Proportional residual error, unbound plasma MPA (fraction)") # Table 3 sigma_u = 28% (RSE 6%)
+    propSd_Cc_unbound <- 0.28; label("Proportional residual error, unbound plasma MPA (fraction)") # Table 3 sigma_u = 28% (RSE 6%)
     propSd_Cpbmc <- 0.39; label("Proportional residual error, PBMC MPA (fraction)") # Table 3 sigma_cell = 39% (RSE 16%)
   })
 
@@ -197,22 +197,22 @@ Riglet_2020_mycophenolic_acid <- function() {
     # The central compartment holds unbound MPA (Figure 2): its volume Vcu/F
     # relates the state to the UNBOUND concentration, and elimination,
     # distribution and PBMC uptake are all driven by that concentration.
-    Cu <- central / vc
+    Cc_unbound <- central / vc
     Cpbmc <- pbmc / v_pbmc
 
-    d/dt(central) <- -cl * Cu - q * Cu + q * peripheral1 / vp - clin * Cu + clef * Cpbmc
-    d/dt(peripheral1) <- q * Cu - q * peripheral1 / vp
-    d/dt(pbmc) <- clin * Cu - clef * Cpbmc
+    d/dt(central) <- -cl * Cc_unbound - q * Cc_unbound + q * peripheral1 / vp - clin * Cc_unbound + clef * Cpbmc
+    d/dt(peripheral1) <- q * Cc_unbound - q * peripheral1 / vp
+    d/dt(pbmc) <- clin * Cc_unbound - clef * Cpbmc
 
     # Zero-order absorption straight into the central compartment; dose
     # records must carry rate = -2.
     dur(central) <- d1
 
     # Total plasma MPA = unbound + bound = (1 + theta_pb) * unbound (Eq. 1)
-    Cc <- (1 + kns) * Cu
+    Cc <- (1 + kns) * Cc_unbound
 
     Cc ~ prop(propSd)
-    Cu ~ prop(propSd_Cu)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
     Cpbmc ~ prop(propSd_Cpbmc)
   })
 }

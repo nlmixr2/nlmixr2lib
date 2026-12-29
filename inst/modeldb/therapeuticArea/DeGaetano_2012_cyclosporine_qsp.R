@@ -47,7 +47,7 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
     "L",
     "Cl",
     "U",
-    "Cu",
+    "Tcell_U",
     "Y",
     "Z",
     "Cz",
@@ -57,7 +57,7 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
   paper_specific_parameters <- c(
     "Ce0",
     "Cl0",
-    "Cu0",
+    "Tcell_U0",
     "Cz0",
     "Sstar",
     "kin_tcell",
@@ -142,7 +142,12 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
       specimen = "plasma",
       verified = TRUE
     ),
-    Cu = list(analyte = "U-specific T-lymphocytes", units = "10^3 cell/uL", specimen = "whole blood", verified = TRUE),
+    Tcell_U = list(
+      analyte = "U-specific T-lymphocytes",
+      units = "10^3 cell/uL",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
     Y = list(
       analyte = "non-regenerating allograft antigen, non-processed (indirect presentation)",
       units = "ug/L",
@@ -251,7 +256,7 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
     conc_antigen_initial <- fixed(1.38) ; label("E initial condition (ug/L)")                                # Table 2 E0 = 1.38
     Ce0 <- fixed(1.1) ; label("Ce initial condition (10^3 cell/uL)")                       # Table 2 Ce0 = 1.1
     Cl0 <- fixed(0.3) ; label("Cl initial condition (10^3 cell/uL)")                       # Table 2 Cl0 = 0.3
-    Cu0 <- fixed(0.3) ; label("Cu initial condition (10^3 cell/uL)")                       # Table 2 Cu0 = 0.3
+    Tcell_U0 <- fixed(0.3) ; label("Cu initial condition (10^3 cell/uL)")                       # Table 2 Cu0 = 0.3
     Cz0 <- fixed(0.3) ; label("Cz initial condition (10^3 cell/uL)")                       # Table 2 Cz0 = 0.3
   })
 
@@ -282,8 +287,8 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
     # Non-regenerating, directly presented allograft antigen subsystem
     # (Eq 6, 7). U is injected at transplant and only decays thereafter.
     # ===================================================================
-    d/dt(U) <- -kxuc * Cu * U - kxu * U                                            # Eq 6 (kutau impulse via event)
-    d/dt(Cu) <- kin_tcell + kcac * Cu * U - kxcu * U * Cu - kxc * Cu                       # Eq 7
+    d/dt(U) <- -kxuc * Tcell_U * U - kxu * U                                            # Eq 6 (kutau impulse via event)
+    d/dt(Tcell_U) <- kin_tcell + kcac * Tcell_U * U - kxcu * U * Tcell_U - kxc * Tcell_U                       # Eq 7
 
     # ===================================================================
     # Non-regenerating, indirectly presented allograft antigen subsystem
@@ -312,7 +317,7 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
     E(0) <- conc_antigen_initial
     Ce(0) <- Ce0
     Cl(0) <- Cl0
-    Cu(0) <- Cu0
+    Tcell_U(0) <- Tcell_U0
     Cz(0) <- Cz0
 
     # No residual-error model and no IIV: the model was not fitted to data

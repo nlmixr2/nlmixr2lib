@@ -1054,7 +1054,7 @@ Jones_2019_mab_human_pbpk <- function() {
     lkd6       <- fixed(log(700)) ; label("mAb-FcRn equilibrium dissociation constant at pH 6.0 (nM)")            # Methods: binding affinity of 700 nM at pH 6.0 from Biacore across mAbs with no non-specific interactions; Madonna KD6_WT
     lclup      <- fixed(log(150)) ; label("Pinocytotic uptake rate of endothelial cells (nL/h/10^6 cells)")    # Table 1 Uptake rate (CL up) = 150
     lpinotime  <- fixed(log(0.18)); label("Endosomal transit time (h)")                                           # Methods: T endo assumed 10.8 minutes = 0.18 h (Table 1 rounds to 11 min)
-    lfcrntot   <- fixed(log(1022)); label("Total body FcRn amount (nmol)")                                        # Table 1 FcRn tissue levels 1022 nmol (human); Madonna total_FcRn_in_nmole_par
+    lfcrn_total   <- fixed(log(1022)); label("Total body FcRn amount (nmol)")                                        # Table 1 FcRn tissue levels 1022 nmol (human); Madonna total_FcRn_in_nmole_par
     lnendomouse <- fixed(log(1.422e9)) ; label("Tg32 mouse total endothelial-cell number, the scaling anchor (cells)")  # Table 1 Tg32 N endo = 14.2E8; Madonna Total_Endothelial_Cell
     lkdegfcrnab <- fixed(log(log(2) / 11.1)) ; label("Degradation rate constant of FcRn-bound mAb at pH 7.4 (1/h)")   # Table 1 kdeg_FcRn_Ab = 0.062 at the 11.1 h natural FcRn turnover half-life; Madonna LOGN(2)/11.1 = 0.06245 1/h. Table 1 labels the units min-1, which is a units typo: 0.062 is the per-HOUR value - see vignette Errata
     lkon6      <- fixed(log(80.6)); label("mAb-FcRn association rate constant at pH 6.0 (1/uM/h)")                # Methods: k on_1st = 8.06E+7 1/M/h = 80.6 1/uM/h; Madonna k_on_6_EXG
@@ -1202,10 +1202,10 @@ Jones_2019_mab_human_pbpk <- function() {
     vendo_thymus <- clupcell * pinotime * oec_thymus * 1e-6 * 1e-9
     vendo_spleen <- clupcell * pinotime * oec_spleen * 1e-6 * 1e-9
     vendo_other <- clupcell * pinotime * oec_other * 1e-6 * 1e-9
-    vendotot <- vendo_lung + vendo_liver + vendo_heart + vendo_muscle + vendo_skin + vendo_adipose + vendo_bone + vendo_brain + vendo_kidney + vendo_small_intestine + vendo_large_intestine + vendo_pancreas + vendo_thymus + vendo_spleen + vendo_other
+    vendo_total <- vendo_lung + vendo_liver + vendo_heart + vendo_muscle + vendo_skin + vendo_adipose + vendo_bone + vendo_brain + vendo_kidney + vendo_small_intestine + vendo_large_intestine + vendo_pancreas + vendo_thymus + vendo_spleen + vendo_other
     # FcRn is assumed to sit only in endothelial cells at one concentration
     # throughout the body: total amount / total endosomal volume.
-    fcrnconc <- exp(lfcrntot) * 1e-3 / vendotot
+    fcrnconc <- exp(lfcrn_total) * 1e-3 / vendo_total
     e7pct  <- (1 - e6apct) / 2
     e7bpct <- (1 - e6apct) / 2
     ve7_lung <- vendo_lung * e7pct; ve6a_lung <- vendo_lung * e6apct; ve7b_lung <- vendo_lung * e7bpct

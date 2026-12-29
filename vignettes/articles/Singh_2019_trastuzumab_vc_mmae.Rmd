@@ -93,7 +93,7 @@ not report body weights.
 | `kon`, `koff` | 0.03 1/nM/h, 0.014 1/h | Table 1 (KonADC, KoffADC) |
 | `kint`, `kdeg` | 0.11, 0.353 1/h | Table 1 (KintADC, KdegADC) |
 | `kon_tub`, `koff_tub` | 0.0183 1/nM/h, 0.545 1/h | Table 1 (KonTub, KoffTub) |
-| `tub_tot` | 65 nM | Table 1 (Tubtot) |
+| `tub_total` | 65 nM | Table 1 (Tubtot) |
 | `kin_mmae`, `kout_mmae` | 8.33, 0.046 1/h | Table 1 (KinDrug, KoutDrug) |
 | `vcell_n87`, `vcell_mcf7` | 3.12, 8.14 pL | Singh and Shah 2017 (Drug Metab Dispos 45:1120), Table 2 |
 | SF (in `model()`) | 10^9 / 6.023e23 nmol per molecule | Singh and Shah 2017, Table 2 |
@@ -156,8 +156,8 @@ pk <- dplyr::bind_rows(
 pk_long <- pk |>
   dplyr::select(line, time,
     `Total trastuzumab` = Cc,
-    `Total MMAE` = plasma_total_mmae,
-    `Unconjugated MMAE` = plasma_free_mmae
+    `Total MMAE` = plasma_mmae_total,
+    `Unconjugated MMAE` = plasma_mmae_unconjugated
   ) |>
   tidyr::pivot_longer(-c(line, time), names_to = "analyte", values_to = "conc")
 ```
@@ -217,9 +217,9 @@ the maintainers could not resolve from the printed equations.
 tumor_long <- pk |>
   dplyr::filter(time > 0) |>
   dplyr::select(line, time,
-    `Total trastuzumab` = tumor_total_trastuzumab,
-    `Unconjugated MMAE` = tumor_free_mmae,
-    `Total MMAE` = tumor_total_mmae
+    `Total trastuzumab` = tumor_trastuzumab_total,
+    `Unconjugated MMAE` = tumor_mmae_unconjugated,
+    `Total MMAE` = tumor_mmae_total
   ) |>
   tidyr::pivot_longer(-c(line, time), names_to = "analyte", values_to = "conc")
 fig4bc_ref <- tibble::tribble(
@@ -390,8 +390,8 @@ nca_src <- pk |>
   dplyr::filter(time %in% nca_times) |>
   dplyr::select(line, time,
     plasma_total_trastuzumab = Cc,
-    plasma_total_mmae, plasma_free_mmae,
-    tumor_total_trastuzumab, tumor_free_mmae, tumor_total_mmae
+    plasma_mmae_total, plasma_mmae_unconjugated,
+    tumor_trastuzumab_total, tumor_mmae_unconjugated, tumor_mmae_total
   ) |>
   tidyr::pivot_longer(-c(line, time), names_to = "analyte", values_to = "conc") |>
   dplyr::mutate(id = 1L, treatment = paste(line, analyte, sep = " | ")) |>
@@ -447,7 +447,7 @@ auc <- nca_res |>
   tidyr::pivot_wider(names_from = line, values_from = PPORRES) |>
   dplyr::mutate(sim_ratio = N87 / `GFP-MCF7`)
 auc$paper_ratio <- c(
-  tumor_total_trastuzumab = 12, tumor_free_mmae = 1.6, tumor_total_mmae = 1.8
+  tumor_trastuzumab_total = 12, tumor_mmae_unconjugated = 1.6, tumor_mmae_total = 1.8
 )[auc$analyte]
 auc |>
   dplyr::select(Analyte = analyte, `Simulated N87/MCF7` = sim_ratio, `Paper N87/MCF7` = paper_ratio) |>
@@ -456,7 +456,7 @@ stopifnot(
   # N87 tumors see more of every analyte than GFP-MCF7 tumors, and the MMAE
   # ratios stay small (saturable tubulin binding caps intracellular MMAE).
   all(auc$sim_ratio > 1),
-  all(auc$sim_ratio[auc$analyte != "tumor_total_trastuzumab"] < 2)
+  all(auc$sim_ratio[auc$analyte != "tumor_trastuzumab_total"] < 2)
 )
 # Tumor MMAE concentrations against the digitized Figure 4B-C data, both lines,
 # 1-7 days.

@@ -100,22 +100,22 @@ Ngo_2020_HL2351 <- function() {
     # (total amount = Ctot2 * Vc, nmol). Free amounts/concentrations are derived
     # from the totals via the QSS quadratic.
     diff1     <- abs_site - a_fcrn_t - a_kss1
-    a_dfree1  <- 0.5 * (diff1 + sqrt(diff1 * diff1 + 4 * a_kss1 * abs_site))
-    a_fcrn_d  <- abs_site - a_dfree1                                        # FcRn-drug complex amount (nmol)
+    a_d1_unbound  <- 0.5 * (diff1 + sqrt(diff1 * diff1 + 4 * a_kss1 * abs_site))
+    a_fcrn_d  <- abs_site - a_d1_unbound                                        # FcRn-drug complex amount (nmol)
 
-    c_tot2    <- central / vc
-    diff2     <- c_tot2 - c_il1r_t - kss2
-    c_dfree2  <- 0.5 * (diff2 + sqrt(diff2 * diff2 + 4 * kss2 * c_tot2))
-    a_dfree2  <- c_dfree2 * vc                                       # free drug amount in central (nmol)
-    a_il1r_d  <- (c_tot2 - c_dfree2) * vc                            # IL1R-drug complex amount (nmol)
+    c2_total    <- central / vc
+    diff2     <- c2_total - c_il1r_t - kss2
+    c_d2_unbound  <- 0.5 * (diff2 + sqrt(diff2 * diff2 + 4 * kss2 * c2_total))
+    a_d2_unbound  <- c_d2_unbound * vc                                       # free drug amount in central (nmol)
+    a_il1r_d  <- (c2_total - c_d2_unbound) * vc                            # IL1R-drug complex amount (nmol)
 
     # ODEs - mass balance on TOTAL drug amounts in each space (Ngo 2020 Figure 1a),
     # declared in the published compartment order: injection-site depot, FcRn
     # absorption/distribution space, central, peripheral.
     d/dt(depot)       <- -k_depot_abs_site * depot
-    d/dt(abs_site)    <-  k_depot_abs_site * depot - k_recycling_fcrn * a_fcrn_d - k_abs_site_central * a_dfree1 - kdeg1 * a_dfree1 + kup * a_dfree2
-    d/dt(central)     <-  k_recycling_fcrn * a_fcrn_d + k_abs_site_central * a_dfree1 - kup * a_dfree2 - kel * a_dfree2 - kint * a_il1r_d - kcp * a_dfree2 + kpc * peripheral1
-    d/dt(peripheral1) <-  kcp * a_dfree2 - kpc * peripheral1
+    d/dt(abs_site)    <-  k_depot_abs_site * depot - k_recycling_fcrn * a_fcrn_d - k_abs_site_central * a_d1_unbound - kdeg1 * a_d1_unbound + kup * a_d2_unbound
+    d/dt(central)     <-  k_recycling_fcrn * a_fcrn_d + k_abs_site_central * a_d1_unbound - kup * a_d2_unbound - kel * a_d2_unbound - kint * a_il1r_d - kcp * a_d2_unbound + kpc * peripheral1
+    d/dt(peripheral1) <-  kcp * a_d2_unbound - kpc * peripheral1
 
     # Subcutaneous absorption lag time
     alag(depot) <- alag_t

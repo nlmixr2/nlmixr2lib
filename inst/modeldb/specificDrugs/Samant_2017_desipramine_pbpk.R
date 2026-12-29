@@ -206,8 +206,8 @@ Samant_2017_desipramine_pbpk <- function() {
     # remaining blood clearance is inverted through the well-stirred liver
     # model to the intrinsic clearance acting on liver venous blood. This
     # needs cl_hepatic_blood < q_liver.
-    cl_total_plasma <- cl_kg / 1000 * wt
-    cl_hepatic_blood <- (cl_total_plasma - cl_renal_plasma) / bpr
+    cl_plasma_total <- cl_kg / 1000 * wt
+    cl_hepatic_blood <- (cl_plasma_total - cl_renal_plasma) / bpr
     clint_hepatic <- q_liver * cl_hepatic_blood / (q_liver - cl_hepatic_blood)
 
     # ===== Concentrations (mg/L) =====

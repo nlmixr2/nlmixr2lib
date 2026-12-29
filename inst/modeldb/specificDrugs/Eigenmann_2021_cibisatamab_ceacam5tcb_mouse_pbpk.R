@@ -235,16 +235,16 @@ Eigenmann_2021_cibisatamab_ceacam5tcb_mouse_pbpk <- function() {
     # Rapid-equilibrium solution of Supplementary S2 binding (kon * free *
     # free target = koff * bound, total target r0 constant): free
     # concentration is the positive root of the binding quadratic.
-    Ctot_isf_tumor <- is_tumor / vi_tumor
+    Cisf_tumor_total <- is_tumor / vi_tumor
     # The two algebraically equal forms avoid cancellation for either sign of bq.
-    bq <- Ctot_isf_tumor - r0_ug - kd_ug
-    disc <- sqrt(bq * bq + 4 * kd_ug * Ctot_isf_tumor)
+    bq <- Cisf_tumor_total - r0_ug - kd_ug
+    disc <- sqrt(bq * bq + 4 * kd_ug * Cisf_tumor_total)
     if (bq >= 0) {
       Cisf_tumor <- 0.5 * (bq + disc)
     } else {
-      Cisf_tumor <- 2 * kd_ug * Ctot_isf_tumor / (disc - bq)
+      Cisf_tumor <- 2 * kd_ug * Cisf_tumor_total / (disc - bq)
     }
-    Cbound_isf_tumor <- Ctot_isf_tumor - Cisf_tumor
+    Cisf_tumor_bound <- Cisf_tumor_total - Cisf_tumor
 
     # Supplementary material S2, plasma: linear clearance (the tissue fCL
     # fractions of the parent PBPK sum to 1, so total elimination is CL * Cpla),
@@ -271,7 +271,7 @@ Eigenmann_2021_cibisatamab_ceacam5tcb_mouse_pbpk <- function() {
     d/dt(is_tumor) <- kin_tumor * central - kout_tumor * Cisf_tumor * vi_tumor
 
     # Eq. 4: total tumour concentration TTC (ug/g).
-    Ctumor <- frespla_tumor * Cc + fvint_tumor * Ctot_isf_tumor
+    Ctumor <- frespla_tumor * Cc + fvint_tumor * Cisf_tumor_total
 
     # Total tissue concentrations (ug/g), Eigenmann 2017 rule
     # 'Ctis = (Ai + Ap) / V' with the residual plasma amount Ap = V * fResPla * Cpla.

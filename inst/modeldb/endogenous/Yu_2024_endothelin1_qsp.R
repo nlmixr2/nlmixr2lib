@@ -45,9 +45,9 @@ Yu_2024_endothelin1_qsp <- function() {
   # (Parker 1999 bolus), oral sodium / water loads, and the direct renin
   # inhibitor (aliskiren) depot. They start at 0 and are inert unless dosed.
   dosing <- c(
-    "ET1_total_cent_amt",
-    "ET1_total_cent_labeled_amt",
-    "ET1_total_peri_labeled_amt",
+    "ET1_cent_amt_total",
+    "ET1_cent_labeled_amt_total",
+    "ET1_peri_labeled_amt_total",
     "Na_oral_depot",
     "water_oral_depot",
     "DRI_depot"
@@ -115,13 +115,13 @@ Yu_2024_endothelin1_qsp <- function() {
     ),
     AngI = list(analyte = "angiotensin I", units = "fmol/mL", specimen = "plasma", verified = FALSE),
     AngII = list(analyte = "angiotensin II", units = "fmol/mL", specimen = "plasma", verified = FALSE),
-    AT1_bound_AngII = list(
+    AT1_AngII_bound = list(
       analyte = "AT1-receptor-bound angiotensin II",
       units = "fmol/mL",
       specimen = "plasma",
       verified = FALSE
     ),
-    AT2_bound_AngII = list(
+    AT2_AngII_bound = list(
       analyte = "AT2-receptor-bound angiotensin II",
       units = "fmol/mL",
       specimen = "plasma",
@@ -395,25 +395,25 @@ Yu_2024_endothelin1_qsp <- function() {
       verified = FALSE
     ),
     BigET_amt = list(analyte = "Big ET-1", units = "pmol", specimen = "tissue", verified = FALSE),
-    ET1_total_peri_amt = list(
+    ET1_peri_amt_total = list(
       analyte = "total (bound + unbound) ET-1",
       units = "pmol",
       specimen = "tissue",
       verified = FALSE
     ),
-    ET1_total_cent_amt = list(
+    ET1_cent_amt_total = list(
       analyte = "total (bound + unbound) ET-1",
       units = "pmol",
       specimen = "plasma",
       verified = FALSE
     ),
-    ET1_total_cent_labeled_amt = list(
+    ET1_cent_labeled_amt_total = list(
       analyte = "radiolabeled total ET-1",
       units = "pmol",
       specimen = "plasma",
       verified = FALSE
     ),
-    ET1_total_peri_labeled_amt = list(
+    ET1_peri_labeled_amt_total = list(
       analyte = "radiolabeled total ET-1",
       units = "pmol",
       specimen = "tissue",
@@ -524,8 +524,8 @@ Yu_2024_endothelin1_qsp <- function() {
     "DRI_eff",
     "AngI",
     "AngII",
-    "AT1_bound_AngII",
-    "AT2_bound_AngII",
+    "AT1_AngII_bound",
+    "AT2_AngII_bound",
     "plasma_renin_concentration",
     "blood_volume_L",
     "interstitial_fluid_volume",
@@ -579,10 +579,10 @@ Yu_2024_endothelin1_qsp <- function() {
     "right_atrial_pressure_delayed",
     "ANP_delayed",
     "BigET_amt",
-    "ET1_total_peri_amt",
-    "ET1_total_cent_amt",
-    "ET1_total_cent_labeled_amt",
-    "ET1_total_peri_labeled_amt",
+    "ET1_peri_amt_total",
+    "ET1_cent_amt_total",
+    "ET1_cent_labeled_amt_total",
+    "ET1_peri_labeled_amt_total",
     "I_peri",
     "Na_oral_depot",
     "water_oral_depot",
@@ -620,7 +620,7 @@ Yu_2024_endothelin1_qsp <- function() {
     "anp_svr_scale",
     "at1_aff_scale",
     "at1_aldo_slope",
-    "at1_bound_angii_half_life",
+    "at1_angii_bound_half_life",
     "at1_eff_scale",
     "at1_effect_slope",
     "at1_prc_slope",
@@ -628,7 +628,7 @@ Yu_2024_endothelin1_qsp <- function() {
     "at1_preaff_scale",
     "at1_pt_scale",
     "at1_svr_slope",
-    "at2_bound_angii_half_life",
+    "at2_angii_bound_half_life",
     "basal_creatinine_secretion",
     "baseline_nephrons",
     "bb_effect_on_rsna",
@@ -704,22 +704,22 @@ Yu_2024_endothelin1_qsp <- function() {
     "et1_etb_eff_scale",
     "et1_etb_peri0",
     "et1_etb_svr_scale1",
-    "et1_total_cent0",
-    "et1_total_peri0",
+    "et1_cent0_total",
+    "et1_peri0_total",
     "eta_halflife",
     "eta_inhib_slope",
     "eta_inhibition",
     "eta_ramp",
-    "eta_total_cent0",
-    "eta_total_peri0",
+    "eta_cent0_total",
+    "eta_peri0_total",
     "etb_halflife",
     "etb_inhib_slope",
     "etb_inhibition",
     "etb_internalization_fraction",
     "etb_internalization_fraction_cent",
     "etb_ramp",
-    "etb_total_cent0",
-    "etb_total_peri0",
+    "etb_cent0_total",
+    "etb_peri0_total",
     "excess_flow_pt_scale",
     "f_md_scale_tubulo_glomerular_feedback",
     "fix_ren_venous_pressure",
@@ -815,7 +815,7 @@ Yu_2024_endothelin1_qsp <- function() {
     "nominal_cd_na_reabsorption",
     "nominal_chymase_activity",
     "nominal_dt_na_reabsorption",
-    "nominal_equilibrium_at1_bound_angii",
+    "nominal_equilibrium_at1_angii_bound",
     "nominal_equilibrium_prc",
     "nominal_loh_na_reabsorption",
     "nominal_map_setpoint",
@@ -919,7 +919,9 @@ Yu_2024_endothelin1_qsp <- function() {
     "venous_return_scale",
     "viscosity_length_constant",
     "vm1",
-    "vm2"
+    "vm2",
+    "receptor_cent_total",
+    "receptor_peri_total"
   )
 
   ini({
@@ -1083,22 +1085,22 @@ Yu_2024_endothelin1_qsp <- function() {
     ece_conc <- fixed(49492.2); label("ECE conc (not stated)") # calcNomParams.R line 383: 49492.2
     k_et1_pc <- fixed(0.9786695); label("K ET1 pc (not stated)") # calcNomParams.R line 386: 97.86695/100
     k_et1_cp <- fixed(1.640916); label("K ET1 cp (not stated)") # calcNomParams.R line 387: 1.640916
-    rtot_cent <- fixed(463.0951); label("Rtot cent (not stated)") # calcNomParams.R line 393: 46.30951 * 10
+    receptor_cent_total <- fixed(463.0951); label("Rtot cent (not stated)") # calcNomParams.R line 393: 46.30951 * 10
     kint <- fixed(0.01039164); label("Kint (not stated)") # calcNomParams.R line 396: 0.01039164; '/min internalization rate'
 
     # Calculated Parameters
     biget_prod_rate <- fixed(29.3094403058791); label("BigET prod rate (not stated)") # calcNomParams.R line 406: derived, ECE_activity * V_bigET; 'pmol/min , from steady state condition:'
-    rtot_peri <- fixed(3321.38267750292); label("Rtot peri (not stated)") # calcNomParams.R line 417: derived, Qint_peri/(Kint * V_peri)
-    etb_total_peri0 <- fixed(2657.10614200234); label("ETB total peri0 (not stated)") # calcNomParams.R line 421: derived, Rtot_peri * ETB_internalization_fraction; 'pmol/L total receptor concenntration'
-    etb_total_cent0 <- fixed(370.47608); label("ETB total cent0 (not stated)") # calcNomParams.R line 422: derived, Rtot_cent * ETB_internalization_fraction_cent
-    eta_total_peri0 <- fixed(664.276535500585); label("ETA total peri0 (not stated)") # calcNomParams.R line 424: derived, Rtot_peri * (1 - ETB_internalization_fraction); 'pmol/L total receptor concenntration'
-    eta_total_cent0 <- fixed(92.61902); label("ETA total cent0 (not stated)") # calcNomParams.R line 425: derived, Rtot_cent * (1 - ETB_internalization_fraction_cent)
+    receptor_peri_total <- fixed(3321.38267750292); label("Rtot peri (not stated)") # calcNomParams.R line 417: derived, Qint_peri/(Kint * V_peri)
+    etb_peri0_total <- fixed(2657.10614200234); label("ETB total peri0 (not stated)") # calcNomParams.R line 421: derived, Rtot_peri * ETB_internalization_fraction; 'pmol/L total receptor concenntration'
+    etb_cent0_total <- fixed(370.47608); label("ETB total cent0 (not stated)") # calcNomParams.R line 422: derived, Rtot_cent * ETB_internalization_fraction_cent
+    eta_peri0_total <- fixed(664.276535500585); label("ETA total peri0 (not stated)") # calcNomParams.R line 424: derived, Rtot_peri * (1 - ETB_internalization_fraction); 'pmol/L total receptor concenntration'
+    eta_cent0_total <- fixed(92.61902); label("ETA total cent0 (not stated)") # calcNomParams.R line 425: derived, Rtot_cent * (1 - ETB_internalization_fraction_cent)
     et1_eta_cent0 <- fixed(0.735071587301587); label("ET1 ETA cent0 (not stated)") # calcNomParams.R line 428: derived, ETA_total_cent0 * ET1_cent0/(Kd_ET1 + ET1_cent0)
     et1_etb_cent0 <- fixed(2.94028634920635); label("ET1 ETB cent0 (pmol/L)") # calcNomParams.R line 429: derived, ETB_total_cent0 * ET1_cent0/(Kd_ET1 + ET1_cent0); 'pmol/L'
-    et1_total_cent0 <- fixed(6.87535793650794); label("ET1 total cent0 (not stated)") # calcNomParams.R line 431: derived, ET1_cent0 + ET1_ETA_cent0 + ET1_ETB_cent0; 'pmol/L(total = free + bound)'
+    et1_cent0_total <- fixed(6.87535793650794); label("ET1 total cent0 (not stated)") # calcNomParams.R line 431: derived, ET1_cent0 + ET1_ETA_cent0 + ET1_ETB_cent0; 'pmol/L(total = free + bound)'
     et1_eta_peri0 <- fixed(209.748198049559); label("ET1 ETA peri0 (not stated)") # calcNomParams.R line 434: derived, ETA_total_peri0 * ET1_peri0/(Kd_ET1 + ET1_peri0)
     et1_etb_peri0 <- fixed(838.992792198234); label("ET1 ETB peri0 (pmol/L)") # calcNomParams.R line 435: derived, ETB_total_peri0 * ET1_peri0/(Kd_ET1 + ET1_peri0); 'pmol/L'
-    et1_total_peri0 <- fixed(1233.32635557469); label("ET1 total peri0 (not stated)") # calcNomParams.R line 436: derived, ET1_peri0 + ET1_ETA_peri0 + ET1_ETB_peri0; '(total = free + bound)'
+    et1_peri0_total <- fixed(1233.32635557469); label("ET1 total peri0 (not stated)") # calcNomParams.R line 436: derived, ET1_peri0 + ET1_ETA_peri0 + ET1_ETB_peri0; '(total = free + bound)'
     eta_inhibition <- fixed(0); label("ETA inhibition (not stated)") # calcNomParams.R line 441: 0
     etb_inhibition <- fixed(0); label("ETB inhibition (not stated)") # calcNomParams.R line 442: 0
     eta_inhib_slope <- fixed(30); label("ETA inhib slope (min)") # calcNomParams.R line 443: 30; 'min'
@@ -1195,16 +1197,16 @@ Yu_2024_endothelin1_qsp <- function() {
     aff_signal_nonlin_scale <- fixed(2.966); label("aff signal nonlin scale (unitless)") # calcNomParams.R line 649: 2.966
     angi_half_life <- fixed(0.008333); label("AngI half life (not stated)") # calcNomParams.R line 660: 0.008333
     angii_half_life <- fixed(0.011); label("AngII half life (not stated)") # calcNomParams.R line 661: 0.011
-    at1_bound_angii_half_life <- fixed(0.2); label("AT1 bound AngII half life (not stated)") # calcNomParams.R line 662: 0.2
+    at1_angii_bound_half_life <- fixed(0.2); label("AT1 bound AngII half life (not stated)") # calcNomParams.R line 662: 0.2
     at1_prc_slope <- fixed(-0.9); label("AT1 PRC slope (unitless)") # calcNomParams.R line 663: -0.9
     at1_prc_yint <- fixed(0); label("AT1 PRC yint (not stated)") # calcNomParams.R line 664: 0
-    at2_bound_angii_half_life <- fixed(0.2); label("AT2 bound AngII half life (not stated)") # calcNomParams.R line 665: 0.2
+    at2_angii_bound_half_life <- fixed(0.2); label("AT2 bound AngII half life (not stated)") # calcNomParams.R line 665: 0.2
     concentration_to_renin_activity_conversion_plasma <- fixed(61); label("concentration to renin activity conversion plasma (unitless)") # calcNomParams.R line 666: 61
     nominal_ace_activity <- fixed(48.9); label("nominal ACE activity (not stated)") # calcNomParams.R line 668: 48.9
     nominal_at1_receptor_binding_rate <- fixed(12.1); label("nominal AT1 receptor binding rate (not stated)") # calcNomParams.R line 669: 12.1
     nominal_at2_receptor_binding_rate <- fixed(4); label("nominal AT2 receptor binding rate (not stated)") # calcNomParams.R line 670: 4
     nominal_chymase_activity <- fixed(1.25); label("nominal chymase activity (not stated)") # calcNomParams.R line 671: 1.25
-    nominal_equilibrium_at1_bound_angii <- fixed(16.6315288606173); label("nominal equilibrium AT1 bound AngII (not stated)") # calcNomParams.R line 672: 16.6315288606173
+    nominal_equilibrium_at1_angii_bound <- fixed(16.6315288606173); label("nominal equilibrium AT1 bound AngII (not stated)") # calcNomParams.R line 672: 16.6315288606173
     nominal_equilibrium_prc <- fixed(16.4); label("nominal equilibrium PRC (not stated)") # calcNomParams.R line 673: 16.4
     renin_half_life <- fixed(0.1733); label("renin half life (not stated)") # calcNomParams.R line 674: 0.1733
     c_aldo_secretion <- fixed(1000); label("C aldo secretion (not stated)") # calcNomParams.R line 677: 1000
@@ -1315,8 +1317,8 @@ Yu_2024_endothelin1_qsp <- function() {
     # Initial conditions (getInits.R); the system is run to equilibrium before use
     AngI(0) <- 8.164
     AngII(0) <- 5.17
-    AT1_bound_AngII(0) <- 16.6
-    AT2_bound_AngII(0) <- 5.5
+    AT1_AngII_bound(0) <- 16.6
+    AT2_AngII_bound(0) <- 5.5
     plasma_renin_concentration(0) <- 17.845
     blood_volume_L(0) <- blood_volume_nom
     interstitial_fluid_volume(0) <- if_nom
@@ -1353,8 +1355,8 @@ Yu_2024_endothelin1_qsp <- function() {
     right_atrial_pressure_delayed(0) <- nom_right_atrial_pressure
     ANP_delayed(0) <- nom_anp
     BigET_amt(0) <- biget0 * v_big_et
-    ET1_total_peri_amt(0) <- et1_total_peri0 * v_peri
-    ET1_total_cent_amt(0) <- et1_total_cent0 * v_cent
+    ET1_peri_amt_total(0) <- et1_peri0_total * v_peri
+    ET1_cent_amt_total(0) <- et1_cent0_total * v_cent
     R_ET1_ETB_effect_on_aff(0) <- 1
     R_ET1_ETB_effect_on_eff(0) <- 1
     R_ET1_ETA_effect_on_aff(0) <- 1
@@ -1378,10 +1380,10 @@ Yu_2024_endothelin1_qsp <- function() {
     # Endothelin Kinetics ################################
 
       BigET <- BigET_amt/v_big_et
-      ET1_total_peri <- ET1_total_peri_amt/v_peri
-      ET1_total_cent <- ET1_total_cent_amt/v_cent
-      ET1_total_peri_labeled <-ET1_total_peri_labeled_amt/v_peri
-      ET1_total_cent_labeled <- ET1_total_cent_labeled_amt/v_cent
+      ET1_peri_total <- ET1_peri_amt_total/v_peri
+      ET1_cent_total <- ET1_cent_amt_total/v_cent
+      ET1_peri_labeled_total <-ET1_peri_labeled_amt_total/v_peri
+      ET1_cent_labeled_total <- ET1_cent_labeled_amt_total/v_cent
 
     # ETA and ETB Inhibitor Effects
     if (eta_ramp == 1) {
@@ -1412,14 +1414,14 @@ Yu_2024_endothelin1_qsp <- function() {
     I_Kia_peri <- I_peri/kia
 
     # Assume constant receptor concentrations, pmol/L
-      ETA_total_cent <- eta_total_cent0
-      ETA_total_peri <- eta_total_peri0
-      ETB_total_cent <- etb_total_cent0
-      ETB_total_peri <- etb_total_peri0
+      ETA_cent_total <- eta_cent0_total
+      ETA_peri_total <- eta_peri0_total
+      ETB_cent_total <- etb_cent0_total
+      ETB_peri_total <- etb_peri0_total
 
     # Receptor internalization rates
-      Qint_cent<- kint*rtot_cent*v_cent # pmol/min
-      Qint_peri<- kint*rtot_peri*v_peri # pmol/min
+      Qint_cent<- kint*receptor_cent_total*v_cent # pmol/min
+      Qint_peri<- kint*receptor_peri_total*v_peri # pmol/min
 
       QintB_peri <- Qint_peri*(etb_internalization_fraction)
       QintA_peri <- Qint_peri*(1-etb_internalization_fraction)
@@ -1427,10 +1429,10 @@ Yu_2024_endothelin1_qsp <- function() {
       QintA_cent <- Qint_cent*(1-etb_internalization_fraction_cent)
 
     # Track radiolabeled and non-labeled entities, pmol/L
-      ET1_total_cent_combined <- ET1_total_cent + ET1_total_cent_labeled
-      ET1_total_peri_combined <- ET1_total_peri + ET1_total_peri_labeled
-      ET1_cent_fraction_labeled <- ET1_total_cent_labeled/ET1_total_cent_combined
-      ET1_peri_fraction_labeled <- ET1_total_peri_labeled/ET1_total_peri_combined
+      ET1_cent_combined_total <- ET1_cent_total + ET1_cent_labeled_total
+      ET1_peri_combined_total <- ET1_peri_total + ET1_peri_labeled_total
+      ET1_cent_fraction_labeled <- ET1_cent_labeled_total/ET1_cent_combined_total
+      ET1_peri_fraction_labeled <- ET1_peri_labeled_total/ET1_peri_combined_total
 
     # Calculate Free ET1 from total ET1 and total receptor concentrations, under quasiequilibrium assumption (Mager 2005)
     # pmol/L
@@ -1445,9 +1447,9 @@ Yu_2024_endothelin1_qsp <- function() {
 
     # Cubic polynomial coefficient
     a1 <- -1/kd_et1^2
-    b1 <- ET1_total_peri/kd_et1^2 - 2/kd_et1 - I_peri/(kd_et1*kib) - I_peri/(kd_et1*kia) - (1/kd_et1^2)*(ETA_total_peri + ETB_total_peri)
-    cc1 <- 2*ET1_total_peri/kd_et1 + ET1_total_peri*I_peri/(kd_et1*kia) + ET1_total_peri*I_peri/(kd_et1*kib) - (1+I_peri/kia+I_peri/kib+I_peri^2/(kia*kib)) - (1/kd_et1)*(ETA_total_peri*(1+I_peri/kib) + ETB_total_peri*(1+I_peri/kia))
-    d1 <- ET1_total_peri*(1+I_peri/kia + I_peri /kib + I_peri^2/(kia*kib))
+    b1 <- ET1_peri_total/kd_et1^2 - 2/kd_et1 - I_peri/(kd_et1*kib) - I_peri/(kd_et1*kia) - (1/kd_et1^2)*(ETA_peri_total + ETB_peri_total)
+    cc1 <- 2*ET1_peri_total/kd_et1 + ET1_peri_total*I_peri/(kd_et1*kia) + ET1_peri_total*I_peri/(kd_et1*kib) - (1+I_peri/kia+I_peri/kib+I_peri^2/(kia*kib)) - (1/kd_et1)*(ETA_peri_total*(1+I_peri/kib) + ETB_peri_total*(1+I_peri/kia))
+    d1 <- ET1_peri_total*(1+I_peri/kia + I_peri /kib + I_peri^2/(kia*kib))
 
     # Make leading coefficient one
     a <- a1/a1
@@ -1481,9 +1483,9 @@ Yu_2024_endothelin1_qsp <- function() {
 
     # Cubic polynomial coefficient
     a2 <- -1/kd_et1^2
-    b2 <- ET1_total_cent/kd_et1^2 - 2/kd_et1 - I/(kd_et1*kib) - I/(kd_et1*kia) - (1/kd_et1^2)*(ETA_total_cent + ETB_total_cent)
-    cc2 <- 2*ET1_total_cent/kd_et1 + ET1_total_cent*I/(kd_et1*kia) + ET1_total_cent*I/(kd_et1*kib) - (1+I/kia+I/kib+I^2/(kia*kib)) - (1/kd_et1)*(ETA_total_cent*(1+I/kib) + ETB_total_cent*(1+I/kia))
-    d2 <- ET1_total_cent*(1+I/kia + I /kib + I^2/(kia*kib))
+    b2 <- ET1_cent_total/kd_et1^2 - 2/kd_et1 - I/(kd_et1*kib) - I/(kd_et1*kia) - (1/kd_et1^2)*(ETA_cent_total + ETB_cent_total)
+    cc2 <- 2*ET1_cent_total/kd_et1 + ET1_cent_total*I/(kd_et1*kia) + ET1_cent_total*I/(kd_et1*kib) - (1+I/kia+I/kib+I^2/(kia*kib)) - (1/kd_et1)*(ETA_cent_total*(1+I/kib) + ETB_cent_total*(1+I/kia))
+    d2 <- ET1_cent_total*(1+I/kia + I /kib + I^2/(kia*kib))
 
     # Make leading coefficient one
     aa <- a2/a2
@@ -1524,16 +1526,16 @@ Yu_2024_endothelin1_qsp <- function() {
       ET1_peri_labeled <- ET1_peri_combined*ET1_peri_fraction_labeled
 
     # Receptor-Bound Fraction
-      ETA_cent_bound_fraction_combined <-   ET1_cent_combined/(kd_et1*(1+I_Kia) + ET1_cent_combined)
-      ETA_peri_bound_fraction_combined <-   ET1_peri_combined/(kd_et1*(1+I_Kia_peri) + ET1_peri_combined)
-      ETB_cent_bound_fraction_combined <-   ET1_cent_combined/(kd_et1*(1+I_Kib) + ET1_cent_combined)
-      ETB_peri_bound_fraction_combined <-   ET1_peri_combined/(kd_et1*(1+I_Kib_peri) + ET1_peri_combined)
+      fbound_ETA_cent_combined <-   ET1_cent_combined/(kd_et1*(1+I_Kia) + ET1_cent_combined)
+      fbound_ETA_peri_combined <-   ET1_peri_combined/(kd_et1*(1+I_Kia_peri) + ET1_peri_combined)
+      fbound_ETB_cent_combined <-   ET1_cent_combined/(kd_et1*(1+I_Kib) + ET1_cent_combined)
+      fbound_ETB_peri_combined <-   ET1_peri_combined/(kd_et1*(1+I_Kib_peri) + ET1_peri_combined)
 
     # Ligand-receptor complex, pmol/L
-      ET1_ETA_peri_combined <- ETA_total_peri*ETA_peri_bound_fraction_combined
-      ET1_ETB_peri_combined <- ETB_total_peri*ETB_peri_bound_fraction_combined
-      ET1_ETA_cent_combined <- ETA_total_cent*ETA_cent_bound_fraction_combined
-      ET1_ETB_cent_combined <- ETB_total_cent*ETB_cent_bound_fraction_combined
+      ET1_ETA_peri_combined <- ETA_peri_total*fbound_ETA_peri_combined
+      ET1_ETB_peri_combined <- ETB_peri_total*fbound_ETB_peri_combined
+      ET1_ETA_cent_combined <- ETA_cent_total*fbound_ETA_cent_combined
+      ET1_ETB_cent_combined <- ETB_cent_total*fbound_ETB_cent_combined
 
     # Separate unlabeled and radiolabeled portions
       ET1_ETA_cent <- ET1_ETA_cent_combined*(1-ET1_cent_fraction_labeled)
@@ -1561,15 +1563,15 @@ Yu_2024_endothelin1_qsp <- function() {
 
     # ------------------------- ET1 clearance by receptor internalization
     # pmol/min
-      ET1_ETB_internalization_peri <- QintB_peri*ETB_peri_bound_fraction_combined*(1-ET1_peri_fraction_labeled)
-      ET1_ETB_internalization_peri_labeled <- QintB_peri*ETB_peri_bound_fraction_combined*ET1_peri_fraction_labeled
-      ET1_ETA_internalization_peri <- QintA_peri*ETA_peri_bound_fraction_combined*(1-ET1_peri_fraction_labeled)
-      ET1_ETA_internalization_peri_labeled <- QintA_peri*ETA_peri_bound_fraction_combined*ET1_peri_fraction_labeled
+      ET1_ETB_internalization_peri <- QintB_peri*fbound_ETB_peri_combined*(1-ET1_peri_fraction_labeled)
+      ET1_ETB_internalization_peri_labeled <- QintB_peri*fbound_ETB_peri_combined*ET1_peri_fraction_labeled
+      ET1_ETA_internalization_peri <- QintA_peri*fbound_ETA_peri_combined*(1-ET1_peri_fraction_labeled)
+      ET1_ETA_internalization_peri_labeled <- QintA_peri*fbound_ETA_peri_combined*ET1_peri_fraction_labeled
 
-      ET1_ETB_internalization_cent <- QintB_cent*ETB_cent_bound_fraction_combined*(1-ET1_cent_fraction_labeled)
-      ET1_ETB_internalization_cent_labeled <- QintB_cent*ETB_cent_bound_fraction_combined*(ET1_cent_fraction_labeled)
-      ET1_ETA_internalization_cent <- QintA_cent*ETA_cent_bound_fraction_combined*(1-ET1_cent_fraction_labeled)
-      ET1_ETA_internalization_cent_labeled <- QintA_cent*ETA_cent_bound_fraction_combined*(ET1_cent_fraction_labeled)
+      ET1_ETB_internalization_cent <- QintB_cent*fbound_ETB_cent_combined*(1-ET1_cent_fraction_labeled)
+      ET1_ETB_internalization_cent_labeled <- QintB_cent*fbound_ETB_cent_combined*(ET1_cent_fraction_labeled)
+      ET1_ETA_internalization_cent <- QintA_cent*fbound_ETA_cent_combined*(1-ET1_cent_fraction_labeled)
+      ET1_ETA_internalization_cent_labeled <- QintA_cent*fbound_ETA_cent_combined*(ET1_cent_fraction_labeled)
 
     # Systemic Hemodynamics #####################################
 
@@ -1588,8 +1590,8 @@ Yu_2024_endothelin1_qsp <- function() {
     tissue_autoregulation_signal <- max(0.1,1+tissue_autoreg_scale*((Kp_CO/co_scale_species)*(cardiac_output_delayed - co_nom)+(ki_co/co_scale_species)*CO_error))
 
     # Effect of the RAAS (AT1-bound AngII) on systemic vascular resistance. For now, the slope is set to zero, i.e. AngII does not directly affect SVR
-    AT1_svr_int <- 1 - at1_svr_slope*nominal_equilibrium_at1_bound_angii
-    AT1_bound_AngII_effect_on_SVR <- AT1_svr_int + at1_svr_slope * AT1_bound_AngII
+    AT1_svr_int <- 1 - at1_svr_slope*nominal_equilibrium_at1_angii_bound
+    AT1_AngII_bound_effect_on_SVR <- AT1_svr_int + at1_svr_slope * AT1_AngII_bound
 
     # Effect of RSNA on systemic vascular resistance
     rsna_svr_int <- 1 + rsna_svr_scale/2
@@ -1605,9 +1607,9 @@ Yu_2024_endothelin1_qsp <- function() {
 
     ET1_ETAETB_effect_on_SVR <- (R_ET1_ETA_cent_on_SVR-1) + (R_ET1_ETB_cent_on_SVR - 1)
 
-    systemic_arterial_resistance_multiplier <- 1 + vascular_responsiveness_scale*((tissue_autoregulation_signal*AT1_bound_AngII_effect_on_SVR*baroreceptor_TPR_effect*rsna_effect_on_svr*ANP_effect_on_svr*(1+ET1_ETAETB_effect_on_SVR)) - 1)
+    systemic_arterial_resistance_multiplier <- 1 + vascular_responsiveness_scale*((tissue_autoregulation_signal*AT1_AngII_bound_effect_on_SVR*baroreceptor_TPR_effect*rsna_effect_on_svr*ANP_effect_on_svr*(1+ET1_ETAETB_effect_on_SVR)) - 1)
 
-    systemic_arterial_resistance <- nom_systemic_arterial_resistance*tissue_autoregulation_signal*AT1_bound_AngII_effect_on_SVR*baroreceptor_TPR_effect*rsna_effect_on_svr*ANP_effect_on_svr*(1+ET1_ETAETB_effect_on_SVR) # rsna_effect_on_svr*
+    systemic_arterial_resistance <- nom_systemic_arterial_resistance*tissue_autoregulation_signal*AT1_AngII_bound_effect_on_SVR*baroreceptor_TPR_effect*rsna_effect_on_svr*ANP_effect_on_svr*(1+ET1_ETAETB_effect_on_SVR) # rsna_effect_on_svr*
 
     ET1_ETA_cent_on_venous_capacity <- 1 + et1_eta_venous_capacity_scale*(ET1_ETA_cent- et1_eta_cent0)
 
@@ -1644,9 +1646,9 @@ Yu_2024_endothelin1_qsp <- function() {
     rsna_effect_on_HR <- rsna_HR_int + rsna_hr_scale/(1+exp((1 - rsna_delayed2)/rsna_hr_slope))
     cardiac_output <- vr_co_scale*venous_return*rsna_effect_on_HR
 
-    total_peripheral_resistance <- systemic_arterial_resistance + venous_resistance
+    peripheral_resistance_total <- systemic_arterial_resistance + venous_resistance
 
-    mean_arterial_pressure_MAP <- (cardiac_output * total_peripheral_resistance) + mean_filling_pressure
+    mean_arterial_pressure_MAP <- (cardiac_output * peripheral_resistance_total) + mean_filling_pressure
 
     # Calculation of RSNA, ANP, and MR-bound Aldosterone
     # Renal sympathetic nerve activity is assumed to be driven by changes in MAP and Right atrial pressure. The dominant effect is MAP, and the effect of RAP is much less, at least in the normal physiologic range.
@@ -1754,13 +1756,13 @@ Yu_2024_endothelin1_qsp <- function() {
 
     # AT1-bound AngII constricts the preafferent, afferent, and efferent arterioles
     AT1_preaff_int <- 1 - at1_preaff_scale/2
-    AT1_effect_on_preaff <- AT1_preaff_int + at1_preaff_scale/(1+exp(-(AT1_bound_AngII - nominal_equilibrium_at1_bound_angii)/at1_effect_slope))
+    AT1_effect_on_preaff <- AT1_preaff_int + at1_preaff_scale/(1+exp(-(AT1_AngII_bound - nominal_equilibrium_at1_angii_bound)/at1_effect_slope))
 
     AT1_aff_int <- 1 - at1_aff_scale/2
-    AT1_effect_on_aff <- AT1_aff_int + at1_aff_scale/(1+exp(-(AT1_bound_AngII - nominal_equilibrium_at1_bound_angii)/at1_effect_slope))
+    AT1_effect_on_aff <- AT1_aff_int + at1_aff_scale/(1+exp(-(AT1_AngII_bound - nominal_equilibrium_at1_angii_bound)/at1_effect_slope))
 
     AT1_eff_int <- 1 - at1_eff_scale/2
-    AT1_effect_on_eff <- AT1_eff_int + at1_eff_scale/(1+exp(-(AT1_bound_AngII - nominal_equilibrium_at1_bound_angii)/at1_effect_slope))
+    AT1_effect_on_eff <- AT1_eff_int + at1_eff_scale/(1+exp(-(AT1_AngII_bound - nominal_equilibrium_at1_angii_bound)/at1_effect_slope))
 
     # RSNA constricts the preafferent vasculature
     rsna_preaff_int <- 1 - rsna_preaff_scale/2
@@ -1976,7 +1978,7 @@ Yu_2024_endothelin1_qsp <- function() {
 
     # AT1-bound AngII effect on PT reabsorption
     AT1_PT_int <- 1 - at1_pt_scale/2
-    AT1_effect_on_PT <- AT1_PT_int + at1_pt_scale/(1+exp(-(AT1_bound_AngII - nominal_equilibrium_at1_bound_angii)/at1_effect_slope))
+    AT1_effect_on_PT <- AT1_PT_int + at1_pt_scale/(1+exp(-(AT1_AngII_bound - nominal_equilibrium_at1_angii_bound)/at1_effect_slope))
 
     # RSNA effect on PT and CD sodium reabsorption
     # RSNA effect on CD is turned off by default
@@ -2048,7 +2050,7 @@ Yu_2024_endothelin1_qsp <- function() {
     SGTL2_Na_reabs_mmol_s1 <- SN_filtered_glucose_load-glucose_pt_out_s1 # mmol/min
     SGTL2_Na_reabs_mmol_s2 <- glucose_pt_out_s1-glucose_pt_out_s2 # mmol/min
     SGTL1_Na_reabs_mmol <- 2*(glucose_pt_out_s2-glucose_pt_out_s3) # mmol/min
-    total_SGLT2_Na_reabs <- SGTL2_Na_reabs_mmol_s1+SGTL2_Na_reabs_mmol_s2 # +SGTL1_Na_reabs_mmol;   #mmol/min
+    SGLT2_Na_reabs_total <- SGTL2_Na_reabs_mmol_s1+SGTL2_Na_reabs_mmol_s2 # +SGTL1_Na_reabs_mmol;   #mmol/min
 
     # Under normal conditions, 3.9% of Na absorbed through SGLT2 (total_SGLT2_Na_reabs/SN_filtered_Na_load)
     # Thus, this amount is subtracted to obtain the adjusted fractional reabsorption rate separate from SGLT2
@@ -2464,8 +2466,8 @@ Yu_2024_endothelin1_qsp <- function() {
     # Potassium concentration is treated as a constant for now
     # Empirircal relationship for Karaaslan 2005
 
-    AT1_aldo_int <- 1 - at1_aldo_slope*nominal_equilibrium_at1_bound_angii
-    AngII_effect_on_aldo <- AT1_aldo_int + at1_aldo_slope*AT1_bound_AngII
+    AT1_aldo_int <- 1 - at1_aldo_slope*nominal_equilibrium_at1_angii_bound
+    AngII_effect_on_aldo <- AT1_aldo_int + at1_aldo_slope*AT1_AngII_bound
     N_als <- (k_na_ratio_effect_on_aldo * AngII_effect_on_aldo )
 
     # The equation below contains a number of drugs - this doesn't represent drug interactions. Only one of them is tested at a time, the others are set to zero.
@@ -2496,15 +2498,15 @@ Yu_2024_endothelin1_qsp <- function() {
     md_effect_on_renin_secretion <- md_renin_a*exp(-md_renin_tau*(SN_macula_densa_Na_flow_delayed*baseline_nephrons - nom_loh_na_outflow))
 
     # AT1-bound AngII feedback on renin secretion
-    AT1_bound_AngII_effect_on_PRA <- (10 ^ (at1_prc_slope * log10(AT1_bound_AngII / nominal_equilibrium_at1_bound_angii) + at1_prc_yint))
+    AT1_AngII_bound_effect_on_PRA <- (10 ^ (at1_prc_slope * log10(AT1_AngII_bound / nominal_equilibrium_at1_angii_bound) + at1_prc_yint))
 
     plasma_renin_activity <- concentration_to_renin_activity_conversion_plasma* plasma_renin_concentration*DRI_effect_on_PRA
-    renin_secretion_rate <- (log(2)/renin_half_life)*nominal_equilibrium_prc*AT1_bound_AngII_effect_on_PRA*md_effect_on_renin_secretion*rnsa_effect_on_renin_secretion*hctz_effect_on_renin_secretion*renin_hyperactivity
+    renin_secretion_rate <- (log(2)/renin_half_life)*nominal_equilibrium_prc*AT1_AngII_bound_effect_on_PRA*md_effect_on_renin_secretion*rnsa_effect_on_renin_secretion*hctz_effect_on_renin_secretion*renin_hyperactivity
     renin_degradation_rate <- log(2)/renin_half_life
     AngI_degradation_rate <- log(2)/angi_half_life
     AngII_degradation_rate <- log(2)/angii_half_life
-    AT1_bound_AngII_degradation_rate <-  log(2)/at1_bound_angii_half_life
-    AT2_bound_AngII_degradation_rate <- log(2)/at2_bound_angii_half_life
+    AT1_AngII_bound_degradation_rate <-  log(2)/at1_angii_bound_half_life
+    AT2_AngII_bound_degradation_rate <- log(2)/at2_angii_bound_half_life
     ACE_activity <- nominal_ace_activity*ACEI_effect_on_ACE_activity
     chymase_activity <- nominal_chymase_activity
     AT1_receptor_binding_rate <- nominal_at1_receptor_binding_rate*ARB_effect_on_AT1_binding
@@ -2518,8 +2520,8 @@ Yu_2024_endothelin1_qsp <- function() {
 
     d/dt(AngI) <- plasma_renin_activity - (AngI) * (chymase_activity + ACE_activity) - (AngI) * AngI_degradation_rate
     d/dt(AngII) <- AngI * (chymase_activity + ACE_activity) - AngII * AngII_degradation_rate - AngII*AT1_receptor_binding_rate - AngII* (AT2_receptor_binding_rate)
-    d/dt(AT1_bound_AngII) <- AngII * (AT1_receptor_binding_rate) - AT1_bound_AngII_degradation_rate*AT1_bound_AngII
-    d/dt(AT2_bound_AngII) <- AngII * (AT2_receptor_binding_rate) - AT2_bound_AngII_degradation_rate*AT2_bound_AngII
+    d/dt(AT1_AngII_bound) <- AngII * (AT1_receptor_binding_rate) - AT1_AngII_bound_degradation_rate*AT1_AngII_bound
+    d/dt(AT2_AngII_bound) <- AngII * (AT2_receptor_binding_rate) - AT2_AngII_bound_degradation_rate*AT2_AngII_bound
     d/dt(plasma_renin_concentration) <- renin_secretion_rate - plasma_renin_concentration * renin_degradation_rate
 
     # Change in interstitial fluid volume over time is determined by the different between water intake and urine outflow
@@ -2612,7 +2614,7 @@ Yu_2024_endothelin1_qsp <- function() {
     # Conversion to ET1
         ET1_production_from_BIGET
 
-    d/dt(ET1_total_peri_amt)<-
+    d/dt(ET1_peri_amt_total)<-
 
     # production from bigET:
         ET1_production_from_BIGET +
@@ -2623,7 +2625,7 @@ Yu_2024_endothelin1_qsp <- function() {
     # Internalization and clearance through receptor binding
         ET1_ETB_internalization_peri - ET1_ETA_internalization_peri
 
-    d/dt(ET1_total_cent_amt)<-
+    d/dt(ET1_cent_amt_total)<-
 
     # ET1_infusion_rate_cent +
 
@@ -2634,13 +2636,13 @@ Yu_2024_endothelin1_qsp <- function() {
         ET1_ETB_internalization_cent - ET1_ETA_internalization_cent
 
     # Radiolabeled ET-1
-    d/dt(ET1_total_cent_labeled_amt) <- 0
+    d/dt(ET1_cent_labeled_amt_total) <- 0
 
     # # ET1 transfer between cent and peri:
     # Q_ET1_pc*ET1_peri_labeled - Q_ET1_cp*ET1_cent_labeled -
     # #Internalization and clearance through receptor binding
     # ET1_ETB_internalization_cent_labeled - ET1_ETA_internalization_cent_labeled
-    d/dt(ET1_total_peri_labeled_amt) <-  0
+    d/dt(ET1_peri_labeled_amt_total) <-  0
     # # ET1 transfer between cent and peri:
     # #Internalization and clearance through receptor binding
     # ET1_ETB_internalization_peri_labeled - ET1_ETA_internalization_peri_labeled

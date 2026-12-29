@@ -1,9 +1,11 @@
 names:
-- Cu_microdialysis
+- Cc_microdialysis_unbound
 role: 'Algebraic output, not an ODE state: the unbound drug concentration in blood
   plasma as measured by an intravascular microdialysis catheter after recovery correction,
   `Cu_microdialysis <- fu_microdialysis * Cc`. Same units as `Cc`.'
 source_aliases:
+- alias: Cu_microdialysis
+  note: Earlier spelling of `Cc_microdialysis_unbound`.
 - alias: MD
   note: '`MD` / `microdialysate` concentrations, `C_u,MD`.'
   from: header

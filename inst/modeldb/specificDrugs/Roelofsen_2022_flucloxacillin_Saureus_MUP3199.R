@@ -104,12 +104,12 @@ Roelofsen_2022_flucloxacillin_Saureus_MUP3199 <- function() {
 
     # PK/PD index driving the sigmoid, supplied as the already-computed
     # percentage of the 24 h interval above threshold (see covariateData).
-    ftmic <- FTMIC_FLUCLOX
+    t_above_mic_unbound <- FTMIC_FLUCLOX
 
     # Signed change in log10 CFU per thigh between the start of treatment
     # and 24 h (Roelofsen 2022 Figure 2 y-axis): e0 at zero exposure,
     # approaching emax at saturating exposure.
-    Cc <- e0 + (emax - e0) * ftmic^hill / (ftmic^hill + ec50^hill)
+    Cc <- e0 + (emax - e0) * t_above_mic_unbound^hill / (t_above_mic_unbound^hill + ec50^hill)
     Cc ~ add(addSd)
   })
 }

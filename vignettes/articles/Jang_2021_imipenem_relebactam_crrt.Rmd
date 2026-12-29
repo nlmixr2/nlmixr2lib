@@ -323,8 +323,8 @@ sim_rel <- rxode2::rxSolve(
 stopifnot(
   all(sim_imi$Cc >= -1e-6 * max(sim_imi$Cc, na.rm = TRUE), na.rm = TRUE),
   all(sim_rel$Cc >= -1e-6 * max(sim_rel$Cc, na.rm = TRUE), na.rm = TRUE),
-  all(is.finite(sim_imi$Cu)),
-  all(is.finite(sim_rel$Cu))
+  all(is.finite(sim_imi$Cc_unbound)),
+  all(is.finite(sim_rel$Cc_unbound))
 )
 ```
 
@@ -339,9 +339,9 @@ prof_df <- bind_rows(
 ) |>
   group_by(drug, regimen, time) |>
   summarise(
-    p05 = quantile(Cu, 0.05),
-    p50 = median(Cu),
-    p95 = quantile(Cu, 0.95),
+    p05 = quantile(Cc_unbound, 0.05),
+    p50 = median(Cc_unbound),
+    p95 = quantile(Cc_unbound, 0.95),
     .groups = "drop"
   )
 
@@ -375,13 +375,13 @@ mics <- c(0.5, 1, 2, 4, 8)
 # Evaluate on the 0.1-h post-start grid (t = 0.1..48.0 h, 480 intervals)
 imi_eval <- sim_imi |>
   filter(time >= 0.1 - 1e-8) |>
-  select(id, regimen, dose_mg, time, Cu)
+  select(id, regimen, dose_mg, time, Cc_unbound)
 
 imi_ft <- imi_eval |>
   tidyr::crossing(mic = mics) |>
   group_by(regimen, dose_mg, id, mic) |>
   summarise(
-    ft_above = mean(Cu > mic),
+    ft_above = mean(Cc_unbound > mic),
     .groups = "drop"
   )
 
@@ -488,14 +488,14 @@ unbound `fAUC0-24` and `fAUC24-48` directly evaluate relebactam PTA.
 ```{r pknca}
 # 1. Population PKNCA for relebactam unbound exposure (Cu) over 0-24 h and 24-48 h
 rel_nca_conc <- sim_rel |>
-  filter(!is.na(Cu)) |>
-  mutate(Cu = pmax(Cu, 0)) |>
-  select(id, time, Cu, regimen)
+  filter(!is.na(Cc_unbound)) |>
+  mutate(Cc_unbound = pmax(Cc_unbound, 0)) |>
+  select(id, time, Cc_unbound, regimen)
 
 # Defensive time = 0 guarantee
 rel_nca_conc <- bind_rows(
   rel_nca_conc,
-  rel_nca_conc |> distinct(id, regimen) |> mutate(time = 0, Cu = 0)
+  rel_nca_conc |> distinct(id, regimen) |> mutate(time = 0, Cc_unbound = 0)
 ) |>
   distinct(id, regimen, time, .keep_all = TRUE) |>
   arrange(id, regimen, time)
@@ -513,7 +513,7 @@ rel_intervals <- data.frame(
 
 rel_conc_obj <- PKNCA::PKNCAconc(
   rel_nca_conc,
-  Cu ~ time | regimen + id,
+  Cc_unbound ~ time | regimen + id,
   concu = "mg/L",
   timeu = "h"
 )

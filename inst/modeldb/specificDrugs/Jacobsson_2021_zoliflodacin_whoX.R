@@ -135,7 +135,7 @@ Jacobsson_2021_zoliflodacin_whoX <- function() {
     # ================================================================
     propSd <- fixed(0.028)
     label("Proportional residual SD for free zoliflodacin, from the LC-MS/MS assay imprecision (fraction)") # Methods 'Zoliflodacin Concentration Determination': within-lab CV 2.8% at 0.5 mg/L
-    addSd_logtot <- fixed(0)
+    addSd_log_total <- fixed(0)
     label("Additive residual SD for total bacterial burden; not published (log10 CFU/mL)") # Jacobsson 2021 does not report a residual-error magnitude
     addSd_logres <- fixed(0)
     label("Additive residual SD for resistant bacterial burden; not published (log10 CFU/mL)") # Jacobsson 2021 does not report a residual-error magnitude
@@ -182,11 +182,11 @@ Jacobsson_2021_zoliflodacin_whoX <- function() {
 
     # Observed burdens on the log10 CFU/mL scale; +1 floors the output at
     # 0 log10 where the assay detection limit clips an eradicated arm.
-    logtot <- log10(bs + br + 1)
+    log_total <- log10(bs + br + 1)
     logres <- log10(br + 1)
 
     Cc ~ prop(propSd)
-    logtot ~ add(addSd_logtot)
+    log_total ~ add(addSd_log_total)
     logres ~ add(addSd_logres)
   })
 }

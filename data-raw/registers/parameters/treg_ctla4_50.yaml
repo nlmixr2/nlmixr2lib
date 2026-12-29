@@ -1,6 +1,6 @@
 names:
 - treg_ctla4_50
-- treg_ctla4_tot
+- treg_ctla4_total
 - treg_max
 - ve_t
 - vol_a_e
@@ -19,7 +19,7 @@ role: Parameters of one mechanism that these papers reuse.
 name_notes:
   treg_ctla4_50: CTLA-4 occupancy for half-maximal regulatory T-cell inactivation
     by macrophages.
-  treg_ctla4_tot: total number of CTLA-4 molecules per regulatory T cell.
+  treg_ctla4_total: total number of CTLA-4 molecules per regulatory T cell.
   treg_max: maximal FoxP3-positive regulatory T-cell density in the tumour.
   ve_t: void fraction of a tumour.
   vol_a_e: APC endosomal compartment surface area.

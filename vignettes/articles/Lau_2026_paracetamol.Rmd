@@ -84,8 +84,8 @@ naming its source location. The table below collects them.
 | `lclint_sulf`, `cov_lbm_clint_sulf` | 0.0667 L/min; exponent fixed 0 | Table 2 row `CL HSUL, LBW65.2 kg`; control stream THETA(5), THETA(20) `0 FIX` |
 | `lclint_cysmer`, `cov_lbm_clint_cysmer`, `cov_study_chen_clint_cysmer` | 0.0417 L/min at LBW 65.2 kg; exponent 1.36; Study 2 factor 1.94 | Table 2 rows `CL HCYS, LBW65.2 kg`, `P`, `R`; control stream THETA(6), THETA(21), THETA(29) |
 | `fclint_gut` | 0.00474 | Table 2 row `Fraction CL G,int` with footnote a; control stream THETA(8) |
-| `fub` | 0.855 fixed | Table 2 row `Fraction unbound in blood (f UB)`; Table S1 row 1; control stream THETA(7) `0.855 FIX` |
-| `fug` | 1 fixed | Table S1 row `Fraction of drug unbound in the gut wall (f UG)`; control stream `FUG= 1` |
+| `fu_blood` | 0.855 fixed | Table 2 row `Fraction unbound in blood (f UB)`; Table S1 row 1; control stream THETA(7) `0.855 FIX` |
+| `fu_gut` | 1 fixed | Table S1 row `Fraction of drug unbound in the gut wall (f UG)`; control stream `FUG= 1` |
 | `lclperm` | 3.79 L/min fixed | Table 2 row `CL perm`; Table S1 `CL_perm = P_app * A` with P_app 31.6e-6 cm/s, A 200 m^2; control stream THETA(9) `3.79 FIX` |
 | `lv_liver`, `lv_portal_vein`, `lv_gut_wall` | 1 L each, fixed | Table S1 rows `Volume of liver`, `Volume of portal vein`, `Volume of gut wall`; control stream `VH= 1`, `VPV= 1`, `VGW= 1` |
 | `lvc_gluc`, `cov_wt_vc_gluc` | 26.8 L at TBW 130.9 kg; exponent 0.485 | Table 2 rows `V PCM-GLU, TBW130.9 kg` and `S`; control stream THETA(10), THETA(18) |

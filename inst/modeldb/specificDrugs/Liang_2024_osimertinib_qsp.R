@@ -232,7 +232,7 @@ Liang_2024_osimertinib_qsp <- function() {
     #    Eq 5 driver Clung ("the free OSI concentration in the lung") is this
     #    product. Matches the authors' supplementary listing term
     #    'kon * Cc * fu * Tfree'.
-    cfree <- CEFFECT * fu
+    c_effect_unbound <- CEFFECT * fu
 
     # 3. Target-engagement ODEs, one independent pair per EGFR mutant.
     #
@@ -253,19 +253,19 @@ Liang_2024_osimertinib_qsp <- function() {
     #    Encoded this way by the maintainers' decision.
     d/dt(target_t790m) <-
       (rbase_target - target_t790m) * kturnover -
-      kon_t790m * cfree * target_t790m +
+      kon_t790m * c_effect_unbound * target_t790m +
       koff * complex_t790m
     d/dt(complex_t790m) <-
-      kon_t790m * cfree * target_t790m -
+      kon_t790m * c_effect_unbound * target_t790m -
       koff * complex_t790m -
       kdeg * complex_t790m
 
     d/dt(target_l858r) <-
       (rbase_target - target_l858r) * kturnover -
-      kon_l858r * cfree * target_l858r +
+      kon_l858r * c_effect_unbound * target_l858r +
       koff * complex_l858r
     d/dt(complex_l858r) <-
-      kon_l858r * cfree * target_l858r -
+      kon_l858r * c_effect_unbound * target_l858r -
       koff * complex_l858r -
       kdeg * complex_l858r
 
@@ -287,7 +287,7 @@ Liang_2024_osimertinib_qsp <- function() {
 
     # Total target concentration per mutant; a conserved quantity (= rbase_target)
     # that the vignette uses as a mass-balance check.
-    totalT790M <- target_t790m + complex_t790m
-    totalL858R <- target_l858r + complex_l858r
+    T790M_total <- target_t790m + complex_t790m
+    L858R_total <- target_l858r + complex_l858r
   })
 }

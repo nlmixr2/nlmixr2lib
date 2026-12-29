@@ -539,8 +539,8 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     alpha_h_effective <- (dp_state < 0) * 1 + (dp_state >= 0) * alpha_h
     chemoreflex_drive_raw <- alpha_h_effective * dp_state + dc_state
     chemoreflex_drive <- (chemoreflex_drive_raw > 0) * chemoreflex_drive_raw
-    total_drive <- (rbase_wakefulness_drive - kf) + chemoreflex_drive
-    venti <- (total_drive > 0) * total_drive
+    drive_total <- (rbase_wakefulness_drive - kf) + chemoreflex_drive
+    venti <- (drive_total > 0) * drive_total
 
     # ===== Cardiac arrest tripwire dynamics (unchanged from Mann 2022) =====
     pao2_below <- (p_a_o2 < ca_pao2_threshold) * 1.0

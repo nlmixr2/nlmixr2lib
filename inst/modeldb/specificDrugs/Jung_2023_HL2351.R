@@ -162,16 +162,16 @@ Jung_2023_HL2351 <- function() {
     #        DAA = A(2) - FcRn - KSS1;
     #        Afree = 0.5*(DAA + SQRT(DAA^2 + 4*KSS1*A(2))).
     daa      <- abs_site - a_fcrn_t - a_kss1
-    a_free   <- 0.5 * (daa + sqrt(daa * daa + 4 * a_kss1 * abs_site))
-    a_fcrn_d <- abs_site - a_free
+    a_unbound   <- 0.5 * (daa + sqrt(daa * daa + 4 * a_kss1 * abs_site))
+    a_fcrn_d <- abs_site - a_unbound
 
     #    (b) In central the state holds the TOTAL amount; free concentration is
     #        the positive root of the second QSS quadratic.
     #        Ct = A(3)/V3; D = Ct - Rtot - KSS2;
     #        CP = 0.5*(D + SQRT(D^2 + 4*KSS2*Ct)).
-    c_tot  <- central / vc
-    dcen   <- c_tot - c_il1r_t - kss2
-    c_free <- 0.5 * (dcen + sqrt(dcen * dcen + 4 * kss2 * c_tot))
+    Cc_total  <- central / vc
+    dcen   <- Cc_total - c_il1r_t - kss2
+    Cc_unbound <- 0.5 * (dcen + sqrt(dcen * dcen + 4 * kss2 * Cc_total))
 
     # 5. ODE system. Code S9 $MODEL declares the compartments in the order
     #    1 DEPOT (DEFDOSE), 2 ABS, 3 CENTRAL, 4 PERIPH, reproduced here.
@@ -182,20 +182,20 @@ Jung_2023_HL2351 <- function() {
     #    the single form krec * a_fcrn_d is used on both sides, which makes the
     #    mass balance exact rather than merely algebraically equal.
     d/dt(depot)       <- -k_depot_abs_site * depot
-    d/dt(abs_site)    <-  k_depot_abs_site * depot - (kdeg + kf) * a_free - k_recycling_fcrn * a_fcrn_d +
-      kup * c_free * vc
-    d/dt(central)     <-  kf * a_free + k_recycling_fcrn * a_fcrn_d + kpc * peripheral1 -
-      (kel + kcp) * c_free * vc -
-      kint * c_il1r_t * c_free * vc / (kss2 + c_free) -
-      kup * c_free * vc
-    d/dt(peripheral1) <-  kcp * c_free * vc - kpc * peripheral1
+    d/dt(abs_site)    <-  k_depot_abs_site * depot - (kdeg + kf) * a_unbound - k_recycling_fcrn * a_fcrn_d +
+      kup * Cc_unbound * vc
+    d/dt(central)     <-  kf * a_unbound + k_recycling_fcrn * a_fcrn_d + kpc * peripheral1 -
+      (kel + kcp) * Cc_unbound * vc -
+      kint * c_il1r_t * Cc_unbound * vc / (kss2 + Cc_unbound) -
+      kup * Cc_unbound * vc
+    d/dt(peripheral1) <-  kcp * Cc_unbound * vc - kpc * peripheral1
 
     # 6. Subcutaneous absorption lag time. Code S9 $PK: Alag1 = THETA(17)*EXP(ETA(6)),
     #    i.e. NONMEM's reserved ALAG1 acting on compartment 1, the dosing depot.
     alag(depot) <- tlag
 
     # 7. Observation: FREE HL2351 concentration (Code S9 $ERROR: IPRED = Cfree).
-    Cc <- c_free
+    Cc <- Cc_unbound
     Cc ~ add(addSd) + prop(propSd)
   })
 }

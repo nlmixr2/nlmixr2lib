@@ -858,7 +858,7 @@ stopifnot(
   packaged model follows the code: it is what was fitted, and it reproduces
   the paper's hepatic clearance (338 mL/h/kg), extraction ratio (28%) and total
   clearance (344 mL/h/kg), which the printed form would not. The liver
-  equation follows the code in the same way (the unbound fraction `fut`
+  equation follows the code in the same way (the unbound fraction `fu_liver`
   multiplies both the hepatic outflow and the intrinsic clearance).
 * **Physiological constants** are the unrounded ADAPT-code values (e.g.
   `Rb = 0.6945` against "0.69" in the text; volumes and flows against the

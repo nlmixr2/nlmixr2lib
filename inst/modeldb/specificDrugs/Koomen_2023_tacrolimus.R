@@ -253,8 +253,8 @@ Koomen_2023_tacrolimus <- function() {
     # Eqs. 2 and 4: erythrocyte-bound concentration saturating in plasma, and
     # whole blood as the haematocrit-weighted sum of plasma and bound
     # concentrations, assumed in equilibrium at sampling
-    Cbound <- Cc * bmax / (kd + Cc)
-    Cblood <- Cc * (1 - HCT / 100) + Cbound * HCT / 100
+    Cc_bound <- Cc * bmax / (kd + Cc)
+    Cblood <- Cc * (1 - HCT / 100) + Cc_bound * HCT / 100
 
     Cc ~ prop(propSd)
     Cblood ~ prop(propSd_Cblood)

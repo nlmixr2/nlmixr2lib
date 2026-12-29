@@ -393,7 +393,7 @@ stopifnot(t60_b10 < 200 && t60_b10 > 170)
 df_fig3 <- dplyr::bind_rows(
   sim_byst |> dplyr::transmute(panel = "(a) T1 (mm^3)", time, value = tumor_pos, beta_label),
   sim_byst |> dplyr::transmute(panel = "(b) Normalized T1 (%)", time, value = t1_pct, beta_label),
-  sim_byst |> dplyr::transmute(panel = "(c) Normalized T1 + T2 (%)", time, value = tumor_total_pct, beta_label)
+  sim_byst |> dplyr::transmute(panel = "(c) Normalized T1 + T2 (%)", time, value = tumor_pct_total, beta_label)
 ) |>
   dplyr::mutate(panel = factor(panel, levels = c(
     "(a) T1 (mm^3)",

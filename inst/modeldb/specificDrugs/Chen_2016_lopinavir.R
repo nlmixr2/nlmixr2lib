@@ -183,7 +183,7 @@ Chen_2016_lopinavir <- function() {
     # two nlmixr2 endpoints and is dropped (see the vignette).
     # ==================================================================
     propSd <- 0.184; label("Proportional residual error on total plasma lopinavir Cc (fraction)") # Table 2 LPV residual error Total = 18.4 %CV; bootstrap 18.1 (14.0, 23.2)
-    propSd_Cu <- 0.244; label("Proportional residual error on unbound plasma lopinavir Cu (fraction)") # Table 2 LPV residual error Unbound = 24.4 %CV; bootstrap 24.0 (21.1, 27.8)
+    propSd_Cc_unbound <- 0.244; label("Proportional residual error on unbound plasma lopinavir Cu (fraction)") # Table 2 LPV residual error Unbound = 24.4 %CV; bootstrap 24.0 (21.1, 27.8)
   })
 
   model({
@@ -216,10 +216,10 @@ Chen_2016_lopinavir <- function() {
 
     # ---- Concentrations (control stream $ERROR) ----------------------
     # CU = A(2)/V; CTOTAL = CU/FU. mg / L = mg/L (= ug/mL).
-    Cu <- central / vc
-    Cc <- Cu / fu
+    Cc_unbound <- central / vc
+    Cc <- Cc_unbound / fu
 
     Cc ~ prop(propSd)
-    Cu ~ prop(propSd_Cu)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
   })
 }

@@ -36,39 +36,39 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     acpl_peripheral = list(analyte = "conjugated MMAE payload", units = "nmol", specimen = "tissue", verified = TRUE),
     mmae_central = list(analyte = "unconjugated MMAE", units = "nmol", specimen = "plasma", verified = TRUE),
     mmae_peripheral = list(analyte = "unconjugated MMAE", units = "nmol", specimen = "tissue", verified = TRUE),
-    adc_free_tumor = list(
+    adc_tumor_unbound = list(
       analyte = "conjugated antibody (ADC), antigen-unbound",
       units = "nmol",
       specimen = "tumor",
       verified = TRUE
     ),
-    adc_bound_tumor = list(
+    adc_tumor_bound = list(
       analyte = "conjugated antibody (ADC), HER2-bound",
       units = "nmol",
       specimen = "tumor",
       verified = TRUE
     ),
-    mab_free_tumor = list(
+    mab_tumor_unbound = list(
       analyte = "naked antibody, antigen-unbound",
       units = "nmol",
       specimen = "tumor",
       verified = TRUE
     ),
-    mab_bound_tumor = list(analyte = "naked antibody, HER2-bound", units = "nmol", specimen = "tumor", verified = TRUE),
-    acpl_free_tumor = list(
+    mab_tumor_bound = list(analyte = "naked antibody, HER2-bound", units = "nmol", specimen = "tumor", verified = TRUE),
+    acpl_tumor_unbound = list(
       analyte = "conjugated MMAE payload, antigen-unbound",
       units = "nmol",
       specimen = "tumor",
       verified = TRUE
     ),
-    acpl_bound_tumor = list(
+    acpl_tumor_bound = list(
       analyte = "conjugated MMAE payload, HER2-bound",
       units = "nmol",
       specimen = "tumor",
       verified = TRUE
     ),
     mmae_ext_tumor = list(analyte = "unconjugated MMAE", units = "nmol", specimen = "tumor", verified = TRUE),
-    mmae_free_tumor = list(
+    mmae_tumor_unbound = list(
       analyte = "unconjugated MMAE, intracellular free",
       units = "nmol",
       specimen = "tumor",
@@ -141,14 +141,14 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     "acpl_peripheral",
     "mmae_central",
     "mmae_peripheral",
-    "adc_free_tumor",
-    "adc_bound_tumor",
-    "mab_free_tumor",
-    "mab_bound_tumor",
-    "acpl_free_tumor",
-    "acpl_bound_tumor",
+    "adc_tumor_unbound",
+    "adc_tumor_bound",
+    "mab_tumor_unbound",
+    "mab_tumor_bound",
+    "acpl_tumor_unbound",
+    "acpl_tumor_bound",
     "mmae_ext_tumor",
-    "mmae_free_tumor",
+    "mmae_tumor_unbound",
     "mmae_tub_tumor",
     "tumor1",
     "tumor2",
@@ -304,29 +304,29 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
 
     # ---- time-varying DAR in plasma (Eq 9) and in tumor (Eq 19) ----
     dar_plasma <- acpl_central / (adc_central + mab_central + 1e-12)
-    dar_tumor <- (acpl_free_tumor + acpl_bound_tumor) /
-      (adc_free_tumor + adc_bound_tumor + mab_free_tumor + mab_bound_tumor + 1e-12)
+    dar_tumor <- (acpl_tumor_unbound + acpl_tumor_bound) /
+      (adc_tumor_unbound + adc_tumor_bound + mab_tumor_unbound + mab_tumor_bound + 1e-12)
 
     # ---- Krogh-cylinder extravasation + surface-diffusion fluxes (nmol/h) ----
     # flux = kx * (C_plasma - C_tumor_extracellular / epsilon) * Vtumor
-    ex_adc <- kx_adc * (c_adc - (adc_free_tumor / vtumor) / eps_adc) * vtumor
-    ex_mab <- kx_adc * (c_mab - (mab_free_tumor / vtumor) / eps_adc) * vtumor
-    ex_acpl <- kx_adc * (c_acpl - (acpl_free_tumor / vtumor) / eps_adc) * vtumor
+    ex_adc <- kx_adc * (c_adc - (adc_tumor_unbound / vtumor) / eps_adc) * vtumor
+    ex_mab <- kx_adc * (c_mab - (mab_tumor_unbound / vtumor) / eps_adc) * vtumor
+    ex_acpl <- kx_adc * (c_acpl - (acpl_tumor_unbound / vtumor) / eps_adc) * vtumor
     ex_mmae <- kx_mmae * (c_mmae - (mmae_ext_tumor / vtumor) / eps_mmae) * vtumor
 
     # ---- HER2 antigen binding in tumor extracellular space (nmol/h) ----
     # Each species competes for antigen reduced only by its own bound form, as
     # written in Eqs (10)/(14); the printed Eqs (12)/(13) antigen terms use the
     # unbound/cross-species forms, read here as transcription slips (see Errata).
-    bind_adc <- kon_ag * (adc_free_tumor / vtumor / eps_adc) *
-      (antigen - adc_bound_tumor / vtumor) * vtumor - koff_ag * adc_bound_tumor
-    bind_mab <- kon_ag * (mab_free_tumor / vtumor / eps_adc) *
-      (antigen - mab_bound_tumor / vtumor) * vtumor - koff_ag * mab_bound_tumor
-    bind_acpl <- kon_ag * (acpl_free_tumor / vtumor / eps_adc) *
-      (antigen - acpl_bound_tumor / vtumor) * vtumor - koff_ag * acpl_bound_tumor
+    bind_adc <- kon_ag * (adc_tumor_unbound / vtumor / eps_adc) *
+      (antigen - adc_tumor_bound / vtumor) * vtumor - koff_ag * adc_tumor_bound
+    bind_mab <- kon_ag * (mab_tumor_unbound / vtumor / eps_adc) *
+      (antigen - mab_tumor_bound / vtumor) * vtumor - koff_ag * mab_tumor_bound
+    bind_acpl <- kon_ag * (acpl_tumor_unbound / vtumor / eps_adc) *
+      (antigen - acpl_tumor_bound / vtumor) * vtumor - koff_ag * acpl_tumor_bound
 
     # ---- intracellular MMAE-tubulin binding (nmol/h) ----
-    bind_tub <- kon_tub * (mmae_free_tumor / vtumor) *
+    bind_tub <- kon_tub * (mmae_tumor_unbound / vtumor) *
       (tubulin - mmae_tub_tumor / vtumor) * vtumor - koff_tub * mmae_tub_tumor
 
     # ---- SC absorption depots (Eqs 1/5, +ka*Xa term) ----
@@ -359,23 +359,23 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
       kdec_pl * acpl_peripheral
 
     # ---- tumor extracellular ADC / naked mAb free and antigen-bound (Eqs 10-15) ----
-    d/dt(adc_free_tumor) <- ex_adc - bind_adc - fdec * kdec_adc * adc_free_tumor
-    d/dt(adc_bound_tumor) <- bind_adc - kint_cplx * adc_bound_tumor -
-      fdec * kdec_adc * adc_bound_tumor
-    d/dt(mab_free_tumor) <- ex_mab - bind_mab + fdec * kdec_adc * adc_free_tumor
-    d/dt(mab_bound_tumor) <- bind_mab - kint_mab * mab_bound_tumor +
-      fdec * kdec_adc * adc_bound_tumor
-    d/dt(acpl_free_tumor) <- ex_acpl - bind_acpl - fdec * kdec_pl * acpl_free_tumor
-    d/dt(acpl_bound_tumor) <- bind_acpl - kint_cplx * acpl_bound_tumor -
-      fdec * kdec_pl * acpl_bound_tumor
+    d/dt(adc_tumor_unbound) <- ex_adc - bind_adc - fdec * kdec_adc * adc_tumor_unbound
+    d/dt(adc_tumor_bound) <- bind_adc - kint_cplx * adc_tumor_bound -
+      fdec * kdec_adc * adc_tumor_bound
+    d/dt(mab_tumor_unbound) <- ex_mab - bind_mab + fdec * kdec_adc * adc_tumor_unbound
+    d/dt(mab_tumor_bound) <- bind_mab - kint_mab * mab_tumor_bound +
+      fdec * kdec_adc * adc_tumor_bound
+    d/dt(acpl_tumor_unbound) <- ex_acpl - bind_acpl - fdec * kdec_pl * acpl_tumor_unbound
+    d/dt(acpl_tumor_bound) <- bind_acpl - kint_cplx * acpl_tumor_bound -
+      fdec * kdec_pl * acpl_tumor_bound
 
     # ---- tumor MMAE: extracellular, intracellular free, tubulin-bound (Eqs 16-18) ----
     # Extracellular free MMAE gains the payload released by tumor deconjugation of
     # conjugated payload (both free and antigen-bound); sign per mass balance.
-    d/dt(mmae_ext_tumor) <- ex_mmae - kin * mmae_ext_tumor + kout * mmae_free_tumor +
-      fdec * kdec_pl * (acpl_free_tumor + acpl_bound_tumor)
-    d/dt(mmae_free_tumor) <- kin * mmae_ext_tumor - kout * mmae_free_tumor -
-      bind_tub + kint_cplx * acpl_bound_tumor * dar_tumor
+    d/dt(mmae_ext_tumor) <- ex_mmae - kin * mmae_ext_tumor + kout * mmae_tumor_unbound +
+      fdec * kdec_pl * (acpl_tumor_unbound + acpl_tumor_bound)
+    d/dt(mmae_tumor_unbound) <- kin * mmae_ext_tumor - kout * mmae_tumor_unbound -
+      bind_tub + kint_cplx * acpl_tumor_bound * dar_tumor
     d/dt(mmae_tub_tumor) <- bind_tub
 
     # ---- intracellular target engagement (Eq 20): % tubulin occupied ----
@@ -403,20 +403,20 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     f(depot_acpl) <- fsc
     f(adc_central) <- 1 - ROUTE_IT * fit
     f(acpl_central) <- 1 - ROUTE_IT * fit
-    f(adc_free_tumor) <- fit
-    f(acpl_free_tumor) <- fit
+    f(adc_tumor_unbound) <- fit
+    f(acpl_tumor_unbound) <- fit
 
     # ---- initial tumor volume: viable pool starts at the measured baseline ----
     tumor1(0) <- TUM_VOL
 
     # ---- observations (nM unless noted); plasma total antibody is the primary ----
     Cc <- (adc_central + mab_central) / vc_mab # plasma total antibody (nM)
-    plasma_total_mmae <- acpl_central / vc_mab + mmae_central / vc_pl
-    plasma_free_mmae <- mmae_central / vc_pl
-    tumor_total_antibody <- (adc_free_tumor + adc_bound_tumor +
-      mab_free_tumor + mab_bound_tumor) / vtumor
-    tumor_free_mmae <- (mmae_ext_tumor + mmae_free_tumor + mmae_tub_tumor) / vtumor
-    tumor_total_mmae <- (acpl_free_tumor + acpl_bound_tumor) / vtumor + tumor_free_mmae
+    plasma_mmae_total <- acpl_central / vc_mab + mmae_central / vc_pl
+    plasma_mmae_unconjugated <- mmae_central / vc_pl
+    tumor_antibody_total <- (adc_tumor_unbound + adc_tumor_bound +
+      mab_tumor_unbound + mab_tumor_bound) / vtumor
+    tumor_mmae_unconjugated <- (mmae_ext_tumor + mmae_tumor_unbound + mmae_tub_tumor) / vtumor
+    tumor_mmae_total <- (acpl_tumor_unbound + acpl_tumor_bound) / vtumor + tumor_mmae_unconjugated
     tumor_volume <- tv_mm3 # total tumor volume (mm^3)
     target_engagement <- pct_te # % tubulin occupied by MMAE
 

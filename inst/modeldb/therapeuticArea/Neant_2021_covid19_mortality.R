@@ -283,8 +283,8 @@ Neant_2021_covid19_mortality <- function() {
     # Total measured viral load = infectious + noninfectious virions (same
     # clearance c); observed as log10 copies/mL. The 1e-10 floor keeps the
     # log finite at the infection time before virions appear.
-    vtot <- virus + virus_ni
-    log10_viral_load <- log10(vtot + 1e-10)
+    v_total <- virus + virus_ni
+    log10_viral_load <- log10(v_total + 1e-10)
 
     # Map model time (days since infection) to days since symptom onset.
     tsymptom <- t - Tinf

@@ -359,9 +359,9 @@ tibble(
   Compartment = c("Plasma (unbound)",
                   "Cellular lesion -- cytosol", "Cellular lesion -- lysosomes",
                   "Outer caseum -- cytosol",    "Outer caseum -- lysosomes"),
-  `Max unbound (ug/mL)` = signif(c(max(human$cu_plasma),
-                                   max(human$cu_lesion_iw), max(human$cu_lesion_lys),
-                                   max(human$cu_caseum_iw), max(human$cu_caseum_lys)), 3)
+  `Max unbound (ug/mL)` = signif(c(max(human$Cc_unbound),
+                                   max(human$c_lesion_iw_unbound), max(human$c_lesion_lys_unbound),
+                                   max(human$c_caseum_iw_unbound), max(human$c_caseum_lys_unbound)), 3)
 ) |>
   dplyr::mutate(
     `vs MIC50` = ifelse(`Max unbound (ug/mL)` > mic50, "above", "below"),
@@ -375,11 +375,11 @@ tibble(
 ```{r figure-7-plot}
 human |>
   dplyr::select(time,
-                `Plasma` = cu_plasma,
-                `Cellular lesion - cytosol` = cu_lesion_iw,
-                `Cellular lesion - lysosomes` = cu_lesion_lys,
-                `Outer caseum - cytosol` = cu_caseum_iw,
-                `Outer caseum - lysosomes` = cu_caseum_lys) |>
+                `Plasma` = Cc_unbound,
+                `Cellular lesion - cytosol` = c_lesion_iw_unbound,
+                `Cellular lesion - lysosomes` = c_lesion_lys_unbound,
+                `Outer caseum - cytosol` = c_caseum_iw_unbound,
+                `Outer caseum - lysosomes` = c_caseum_lys_unbound) |>
   tidyr::pivot_longer(-time, names_to = "compartment", values_to = "conc") |>
   dplyr::mutate(week = time / 168) |>
   ggplot(aes(week, conc, colour = compartment)) +

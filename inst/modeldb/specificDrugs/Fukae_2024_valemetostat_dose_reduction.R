@@ -176,7 +176,7 @@ Fukae_2024_valemetostat_dose_reduction <- function() {
     logit_ref             <- log(0.0774 / (1 - 0.0774)) ; label("Logit of the dose reduction due to TEAE probability for the reference patient (unitless)")  # Fukae 2024 Table 3, "Population mean" 0.0774 (0.0374, 0.137); ESS 6510, Rhat 1.00
 
     # ----- Exposure slope on the logit (beta*_E) -----
-    cov_aucu_logit          <- log(1.79)     ; label("Log-odds of dose reduction due to TEAE per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless)")  # Fukae 2024 Table 3, OR 1.79 (1.06, 3.08); ESS 6036, Rhat 1.00
+    cov_auc_unbound_logit          <- log(1.79)     ; label("Log-odds of dose reduction due to TEAE per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless)")  # Fukae 2024 Table 3, OR 1.79 (1.06, 3.08); ESS 6036, Rhat 1.00
 
     # ----- Covariate effects on the logit intercept (beta*_1) -----
     cov_age_logit           <- log(0.996)    ; label("Log-odds shift on the dose reduction due to TEAE logit per 10-year increase in age (unitless)")  # Fukae 2024 Table 3, OR 0.996 (0.827, 1.18); ESS 8884, Rhat 1.00
@@ -233,7 +233,7 @@ Fukae_2024_valemetostat_dose_reduction <- function() {
     # ----- Linear predictor (Fukae 2024 Methods equation) -----
     # logit P(Y = 1 | E, x) = mu + beta*_E E + x' beta*_1 + x' beta*_2 E
     logit_dose_reduction <- logit_ref +
-                    cov_aucu_logit * zauc +
+                    cov_auc_unbound_logit * zauc +
                     cov_logit +
                     cov_slope * zauc
 

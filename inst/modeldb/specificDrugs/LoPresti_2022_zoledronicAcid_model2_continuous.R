@@ -88,8 +88,8 @@ LoPresti_2022_zoledronicAcid_model2_continuous <- function() {
     # Section 2.2: kG = (kXGU * U(t0) + kXG) * G0 = kXGtot * G0, the production
     # rate that holds IPP at G0 with all enzyme unbound (Table 3: kXGtot =
     # 5.181 /h, kG = 141.7 pmol/mgprot/h).
-    kxgtot <- kxgu * fpps_total + kdeg_ipp_irreducible
-    kin <- kxgtot * rbase
+    kxg_total <- kxgu * fpps_total + kdeg_ipp_irreducible
+    kin <- kxg_total * rbase
 
     # Eq 1 (chi_pulse = 0) and Eq 2.
     d/dt(medium) <- -(k_medium_intracellular + keff_medium) * medium +

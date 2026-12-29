@@ -152,7 +152,7 @@ Khera_2024_dyp688_mouse <- function() {
     # Conjugated active payload (2 * ADC2P + ADC1P) and total payload
     # (2 * total ADC), nM.
     active_payload <- 2 * c_dar2 + c_dar1
-    total_payload <- 2 * (c_dar2 + c_dar1 + c_dar0)
+    payload_total <- 2 * (c_dar2 + c_dar1 + c_dar0)
 
     # Observables (Monolix OUTPUT block). The active-ADC LBA detects ADC2P
     # plus a fraction pinact of ADC1P; the inactive-ADC LBA detects ADC0P
@@ -161,7 +161,7 @@ Khera_2024_dyp688_mouse <- function() {
     Cc_active <- c_dar2 + pinact * c_dar1
     Cc_inactive <- c_dar0 + pinact2 * c_dar1
     active_payload_pct <- 0
-    if (total_payload > 0) active_payload_pct <- 100 * active_payload / total_payload
+    if (payload_total > 0) active_payload_pct <- 100 * active_payload / payload_total
 
     Cc ~ lnorm(expSd)
     Cc_active ~ lnorm(expSd_Cc_active)

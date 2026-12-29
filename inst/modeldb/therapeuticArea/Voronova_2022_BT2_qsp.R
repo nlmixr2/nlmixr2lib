@@ -133,11 +133,11 @@ Voronova_2022_BT2_qsp <- function() {
     "atp",
     "bcat",
     "akg",
-    "bckd_tot",
+    "bckd_total",
     "kin_phosp_rat",
     "vpl",
     "bcat_h",
-    "bckd_tot_h",
+    "bckd_h_total",
     "kin_phosp_rat_h",
     "kpr",
     "lvef_gain",
@@ -305,13 +305,13 @@ Voronova_2022_BT2_qsp <- function() {
     # --- Fitted systemic parameters held fixed (Table S2) --------------------
     bcat <- fixed(0.7651); label("Systemic BCAT enzyme level (uM)") # Table S2 BCAT = 0.765 (RSE 18.3%)
     akg <- fixed(2.158); label("Ketoglutarate co-substrate concentration (uM)") # Table S2 KG = 2.158 (Ogawa 2014)
-    bckd_tot <- fixed(20); label("Total systemic BCKD level (uM)") # Table S2 BCKDtot = 20 (fixed)
+    bckd_total <- fixed(20); label("Total systemic BCKD level (uM)") # Table S2 BCKDtot = 20 (fixed)
     kin_phosp_rat <- fixed(4586.9); label("Systemic BCKDK/PP2Cm activity ratio (unitless)") # Monolix kin_phosp_rat = 4586.9; Table S2 R = 4590 (RSE 18.7%)
     vpl <- fixed(0.6751); label("BCAA volume of distribution (plasma) (L)") # Table S2 Vd_BCAA = 0.675 (RSE 19.2%)
 
     # --- Fitted cardiac parameters held fixed (Table S2, healthy) ------------
     bcat_h <- fixed(216.93); label("Cardiac BCAT enzyme level; 216.93 healthy, 30.37 TAC (uM)") # Monolix BCAT_h = 216.93; Table S2 217 (RSE 0.0425)
-    bckd_tot_h <- fixed(366.61); label("Total cardiac BCKD level (uM)") # Monolix BCKD_tot_h = 366.61; Table S2 367 (RSE 2.52)
+    bckd_h_total <- fixed(366.61); label("Total cardiac BCKD level (uM)") # Monolix BCKD_tot_h = 366.61; Table S2 367 (RSE 2.52)
     kin_phosp_rat_h <- fixed(1.8); label("Cardiac BCKDK/PP2Cm activity ratio; 1.8 healthy, 2.57 TAC (unitless)") # Table S2 r_h = 1.8 (healthy), 2.57 (TAC)
 
     # --- LVEF disease-progression layer (Table S2; Chen 2019) ----------------
@@ -417,37 +417,37 @@ Voronova_2022_BT2_qsp <- function() {
     # =========================================================================
     comp_a <- atp / kd_bckd / kd_atp
     comp_d <- comp_a * kin_phosp_rat
-    comp_s <- kd_pp2cm + bckd_tot
+    comp_s <- kd_pp2cm + bckd_total
     bt2_inh <- cc_bt2^nh_bt2 / kd_bt2^nh_bt2
 
     comp_b <- 1 / kd_bckd * (atp / kd_atp + (1 + kic / ki_kic + bt2_inh))
     comp_c <- atp / kd_atp * (1 + kic / ki_kic + bt2_inh) + 1 + kic / ki_kic + bt2_inh
     comp_e <- -comp_d + comp_b
-    comp_q <- comp_d * comp_s - bckd_tot * comp_b + comp_c
-    comp_p <- -bckd_tot * comp_c
+    comp_q <- comp_d * comp_s - bckd_total * comp_b + comp_c
+    comp_p <- -bckd_total * comp_c
     bckd <- (-comp_q + sqrt(comp_q * comp_q - 4 * comp_e * comp_p)) / 2 / comp_e
 
     comp_b_b <- 1 / kd_bckd * (atp / kd_atp + (1 + kic_b / ki_kic))
     comp_c_b <- atp / kd_atp * (1 + kic_b / ki_kic) + 1 + kic_b / ki_kic
     comp_e_b <- -comp_d + comp_b_b
-    comp_q_b <- comp_d * comp_s - bckd_tot * comp_b_b + comp_c_b
-    comp_p_b <- -bckd_tot * comp_c_b
+    comp_q_b <- comp_d * comp_s - bckd_total * comp_b_b + comp_c_b
+    comp_p_b <- -bckd_total * comp_c_b
     bckd_b <- (-comp_q_b + sqrt(comp_q_b * comp_q_b - 4 * comp_e_b * comp_p_b)) / 2 / comp_e_b
 
     comp_d_h <- comp_a * kin_phosp_rat_h
-    comp_s_h <- kd_pp2cm + bckd_tot_h
+    comp_s_h <- kd_pp2cm + bckd_h_total
     comp_b_h <- 1 / kd_bckd * (atp / kd_atp + (1 + kic_h / ki_kic + bt2_inh))
     comp_c_h <- atp / kd_atp * (1 + kic_h / ki_kic + bt2_inh) + 1 + kic_h / ki_kic + bt2_inh
     comp_e_h <- -comp_d_h + comp_b_h
-    comp_q_h <- comp_d_h * comp_s_h - bckd_tot_h * comp_b_h + comp_c_h
-    comp_p_h <- -bckd_tot_h * comp_c_h
+    comp_q_h <- comp_d_h * comp_s_h - bckd_h_total * comp_b_h + comp_c_h
+    comp_p_h <- -bckd_h_total * comp_c_h
     bckd_h <- (-comp_q_h + sqrt(comp_q_h * comp_q_h - 4 * comp_e_h * comp_p_h)) / 2 / comp_e_h
 
     comp_b_hb <- 1 / kd_bckd * (atp / kd_atp + (1 + kic_hb / ki_kic))
     comp_c_hb <- atp / kd_atp * (1 + kic_hb / ki_kic) + 1 + kic_hb / ki_kic
     comp_e_hb <- -comp_d_h + comp_b_hb
-    comp_q_hb <- comp_d_h * comp_s_h - bckd_tot_h * comp_b_hb + comp_c_hb
-    comp_p_hb <- -bckd_tot_h * comp_c_hb
+    comp_q_hb <- comp_d_h * comp_s_h - bckd_h_total * comp_b_hb + comp_c_hb
+    comp_p_hb <- -bckd_h_total * comp_c_hb
     bckd_hb <- (-comp_q_hb + sqrt(comp_q_hb * comp_q_hb - 4 * comp_e_hb * comp_p_hb)) / 2 / comp_e_hb
 
     # =========================================================================

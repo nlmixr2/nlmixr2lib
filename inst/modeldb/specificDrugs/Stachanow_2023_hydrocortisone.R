@@ -132,7 +132,7 @@ Stachanow_2023_hydrocortisone <- function() {
     # Unbound amount in central: positive root of the quadratic for saturable
     # CBG binding plus linear albumin binding (bound_alb = nsalb * unbound).
     bterm <- central - kcbg_amt * (1 + nsalb) - bmax_amt
-    central_u <- (bterm + sqrt(bterm^2 + 4 * kcbg_amt * central * (1 + nsalb))) / (2 * (1 + nsalb))
+    central_unbound <- (bterm + sqrt(bterm^2 + 4 * kcbg_amt * central * (1 + nsalb))) / (2 * (1 + nsalb))
 
     rbase_cortisol <- exp(lrbase_cortisol + etalrbase_cortisol)
 
@@ -143,8 +143,8 @@ Stachanow_2023_hydrocortisone <- function() {
     ksyn <- rbase * kdeg
 
     d/dt(depot) <- -tmax_abs * depot / (kt_abs + depot)
-    d/dt(central) <- tmax_abs * depot / (kt_abs + depot) - kel * central_u - k12 * central_u + k21 * peripheral1
-    d/dt(peripheral1) <- k12 * central_u - k21 * peripheral1
+    d/dt(central) <- tmax_abs * depot / (kt_abs + depot) - kel * central_unbound - k12 * central_unbound + k21 * peripheral1
+    d/dt(peripheral1) <- k12 * central_unbound - k21 * peripheral1
     central(0) <- rbase_cortisol * vc
     f(depot) <- fdepot
 

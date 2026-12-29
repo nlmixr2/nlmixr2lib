@@ -342,10 +342,10 @@ Roy_2023_erythropoiesis_qsp <- function() {
     # ---- Fractional rescue of progenitors from apoptosis ------------------
     # All three ligand-receptor complexes act on the same pool
     # (sbproj reaction_7); Suppl. "Detailed Equations" gives the 4th-order form.
-    LRtotal <- EPO_LR_complex + rhuEPO_LR_complex + darbe_LR_complex
-    fEPO <- vmax_epo_epor_effective * LRtotal^nepo_epor_to_progenitors /
+    LR_total <- EPO_LR_complex + rhuEPO_LR_complex + darbe_LR_complex
+    fEPO <- vmax_epo_epor_effective * LR_total^nepo_epor_to_progenitors /
       (km_epo_epor_progenitors^nepo_epor_to_progenitors +
-         LRtotal^nepo_epor_to_progenitors)
+         LR_total^nepo_epor_to_progenitors)
 
     # ---- Hb-PHD-HIF loop (Eq. 2-3) ----------------------------------------
     d/dt(HIFa) <- kprod_hif_basal -

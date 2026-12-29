@@ -62,7 +62,7 @@ Wang_2022_meropenem_rat <- function() {
     # mean parameters only; no IIV or RUV published). Set to 0 for deterministic
     # typical-profile simulation matching the paper's R 4.2.0 regimen design.
     propSd    <- fixed(0); label("Proportional residual error on total whole-blood Cc; not reported (fraction)")  # Not reported in Wang 2022
-    propSd_Cu <- fixed(0); label("Proportional residual error on unbound plasma Cu; not reported (fraction)")     # Not reported in Wang 2022
+    propSd_Cc_unbound <- fixed(0); label("Proportional residual error on unbound plasma Cu; not reported (fraction)")     # Not reported in Wang 2022
   })
 
   model({
@@ -77,9 +77,9 @@ Wang_2022_meropenem_rat <- function() {
     Cc <- central / vc
     # Unbound plasma meropenem concentration via Equation 1 (mg/L):
     # Cfree = Ctotal / BPR * (1 - PPB) = Cc * fu / bpr
-    Cu <- Cc * fu / bpr
+    Cc_unbound <- Cc * fu / bpr
 
     Cc ~ prop(propSd)
-    Cu ~ prop(propSd_Cu)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
   })
 }

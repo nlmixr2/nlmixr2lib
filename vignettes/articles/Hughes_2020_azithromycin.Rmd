@@ -88,8 +88,8 @@ systemic layer is fixed from Zhao 2014.
 | Weight exponent on CL/F, Qp1/F                     | 0.75 (fixed)        | Table 2 (normalization rows); reference 70 kg |
 | Weight exponent on Vc/F, Vp1/F                     | 1.00 (fixed)        | Table 2 (normalization rows) |
 | `fu_base` / `fu_emax` / `fu_ec50` (saturable fu)  | 0.4984 / 0.5339 / 230.9 ng/mL (fixed) | Equation 1 (Zheng 2014) |
-| `funi_plasma` (unionized fraction, plasma & lung) | 0.007581 (fixed)    | `mod25.R` FUP; paper rounds to 0.0076 |
-| `funi_cell_cyto` (unionized fraction, cell cytosol) | 0.0012 (fixed)    | `mod25.R` FUWBCC |
+| `f_unionized_plasma` (unionized fraction, plasma & lung) | 0.007581 (fixed)    | `mod25.R` FUP; paper rounds to 0.0076 |
+| `f_unionized_cell_cyto` (unionized fraction, cell cytosol) | 0.0012 (fixed)    | `mod25.R` FUWBCC |
 | `kin` / `kout` (plasma<->tissue rates)            | 0.16 / 0.15 /h (fixed) | Table 2 (final) |
 | `kon` / `koff` (nonspecific deep binding)         | 0.56 / 0.05 /h (fixed) | Table 2 (final); shared across tissues |
 | `DF_muscle` / `DF_subcutis`                       | 0.55 / 0.25 (fixed) | Table 2 (final) |
@@ -329,14 +329,14 @@ correctly.
   coupled to the tissues (plasma loses `kin*fu*central` to each tissue and
   regains `kout*A_tissue`), whereas the sibling `Zheng_2014_azithromycin.R`
   model treats the tissues as non-depleting probes. The derived ionization
-  constant `funi_plasma` is the code's 0.007581 (the paper rounds to
+  constant `f_unionized_plasma` is the code's 0.007581 (the paper rounds to
   0.0076), and the intracellular cytosol:total (0.351) and lysosome:total
   (13.33) ratios are from the code.
 - **Shared intracellular partitioning for AM and WBC.** The paper assumes
   the alveolar macrophage uses the same cytosol:total and lysosome:total
   ratios and the same cytosol unionized fraction as the WBC; the model
   encodes that assumption (`rat_cell_cyto`, `rat_cell_lyso`,
-  `funi_cell_cyto` are reused for both).
+  `f_unionized_cell_cyto` are reused for both).
 - **Shared tissue rate constants.** `kin`, `kout`, `kon`, and `koff` are
   shared across muscle, subcutis, WBC, lung, and AM (Zheng 2014). The
   sensitivity analysis in the paper found AM AUC sensitive to `kin`/`kout`

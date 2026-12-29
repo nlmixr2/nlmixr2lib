@@ -74,7 +74,7 @@ final-model column of Kumpulainen 2010 Table 2 unless noted.
 | `etalka` (IIV on K12)           | omega = 0.81 (SD)    | Table 2: omega_K12 = 0.81 (RSE 0.40; bootstrap 0.42-1.4) |
 | `etalfu` (IIV on fu)            | omega = 0.30 (SD)    | Table 2: omega_fu = 0.30 (RSE 0.28; bootstrap 0.19-0.36) |
 | `propSd` (plasma residual SD)   | 0.13                 | Table 2: sigma plasma = 0.13 (RSE 0.065) |
-| `propSd_Cu` (unbound residual)  | 0.13                 | Same as plasma per Methods: "Unbound observations were included in the same compartment as total plasma observations" |
+| `propSd_Cc_unbound` (unbound residual)  | 0.13                 | Same as plasma per Methods: "Unbound observations were included in the same compartment as total plasma observations" |
 | `propSd_Ccsf` (CSF residual SD) | 0.50                 | Table 2: sigma CSF = 0.50 (RSE 0.091) |
 | `d/dt(central)` (Figure 1 ODE)  | n/a                  | Figure 1 schematic + Methods modelling strategy |
 | `d/dt(csf)` (CSF kinetics)      | n/a                  | Figure 1 + Methods: K_central->CSF = (QCSF * UPTK * fu) / V_central; K_CSF->central = QCSF / V_CSF |
@@ -164,7 +164,7 @@ Kumpulainen 2010 Figure 3 shows raw observed concentration-time data in four
 panels: (A) IV total plasma, (B) oral total plasma, (C) both arms protein-free
 (unbound) plasma, (D) both arms total CSF. The panels below show the
 stochastic-simulation median + 90% interval per arm for each of the three
-modelled outputs (total plasma `Cc`, unbound plasma `Cu`, CSF `Ccsf`).
+modelled outputs (total plasma `Cc`, unbound plasma `Cc_unbound`, CSF `Ccsf`).
 
 ```{r figure-3-plasma}
 plasma_summary <- sim |>
@@ -191,9 +191,9 @@ ggplot(plasma_summary, aes(time, Q50)) +
 unbound_summary <- sim |>
   group_by(arm, time) |>
   summarise(
-    Q05 = quantile(Cu * 1000, 0.05, na.rm = TRUE),
-    Q50 = quantile(Cu * 1000, 0.50, na.rm = TRUE),
-    Q95 = quantile(Cu * 1000, 0.95, na.rm = TRUE),
+    Q05 = quantile(Cc_unbound * 1000, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc_unbound * 1000, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc_unbound * 1000, 0.95, na.rm = TRUE),
     .groups = "drop"
   ) |>
   filter(time <= 6)
@@ -438,8 +438,8 @@ pop_table |>
   Methods: "Unbound observations were included in the same compartment
   as total plasma observations. They were defined as special cases of
   total plasma observations". The packaged model has three outputs
-  (`Cc`, `Cu`, `Ccsf`) because nlmixr2 requires per-output residual-error
-  parameters; `propSd` (Cc) and `propSd_Cu` (Cu) carry the same source
+  (`Cc`, `Cc_unbound`, `Ccsf`) because nlmixr2 requires per-output residual-error
+  parameters; `propSd` (Cc) and `propSd_Cc_unbound` (Cu) carry the same source
   value of 0.13 to preserve this constraint.
 - **IV axetil dosing convention.** The paper reports the IV dose as
   0.9 mg/kg of flurbiprofen axetil prodrug, which corresponds to

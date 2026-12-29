@@ -49,8 +49,8 @@ Righetti_2025_asyn_acidic_qsp <- function() {
     "massPure",
     "fibLip",
     "massLip",
-    "vesBound",
-    "vesFree",
+    "ves_bound",
+    "ves_unbound",
     "vesCoat"
   )
   paper_specific_parameters <- c(
@@ -127,13 +127,18 @@ Righetti_2025_asyn_acidic_qsp <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    vesBound = list(
+    ves_bound = list(
       analyte = "fibril-bound monomer-coated vesicle concentration",
       units = "uM",
       specimen = "not applicable",
       verified = TRUE
     ),
-    vesFree = list(analyte = "free vesicle concentration", units = "uM", specimen = "not applicable", verified = TRUE),
+    ves_unbound = list(
+      analyte = "free vesicle concentration",
+      units = "uM",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
     vesCoat = list(
       analyte = "monomer-coated vesicle concentration",
       units = "uM",
@@ -242,7 +247,7 @@ Righetti_2025_asyn_acidic_qsp <- function() {
       n * kmax_iil * hillS * massLipTilde -
       n * kmax_iistar * hillS * massNew +
       n * kdis * oligA +
-      ms / gamma * (-kbind_on * monomer * vesFree + kbind_off * vesCoat) -
+      ms / gamma * (-kbind_on * monomer * ves_unbound + kbind_off * vesCoat) -
       k_elongation_fibpure * monomer * fibPure -
       y * kon * vesCoat * elong
 
@@ -276,15 +281,15 @@ Righetti_2025_asyn_acidic_qsp <- function() {
     # Lipid vesicles: fibril-bound (dVF,b/dt), free (dVf/dt), monomer-coated
     # (dVb/dt). Monomer-coated vesicles form from free vesicles binding
     # monomer and are consumed by vesicle-mediated fibril elongation.
-    d/dt(vesBound) <- kon * vesCoat * elong
-    d/dt(vesFree) <- -kbind_on * monomer * vesFree + kbind_off * vesCoat
-    d/dt(vesCoat) <- kbind_on * monomer * vesFree - kbind_off * vesCoat - kon * vesCoat * elong
+    d/dt(ves_bound) <- kon * vesCoat * elong
+    d/dt(ves_unbound) <- -kbind_on * monomer * ves_unbound + kbind_off * vesCoat
+    d/dt(vesCoat) <- kbind_on * monomer * ves_unbound - kbind_off * vesCoat - kon * vesCoat * elong
 
     # Experimental initial conditions (these override an inits= argument).
     monomer(0) <- monomer0
     massPure(0) <- seed_mass
     fibPure(0) <- seed_mass / seed_len
-    vesFree(0) <- dmps0 / ms
+    ves_unbound(0) <- dmps0 / ms
 
     # Derived outputs. Fibril totals subtract the double-counted newly
     # generated fibrils (Methods: MF,TOT = MF,p + MF,l - MF*).
@@ -293,9 +298,9 @@ Righetti_2025_asyn_acidic_qsp <- function() {
     oligMassTot <- n * (oligA + oligB) # MO,TOT total oligomer mass (uM)
     pureFibMass <- massPure # MF,p pure fibril mass (uM)
     mb <- ms / gamma * vesCoat # vesicle-bound monomer (uM)
-    mFb <- ms / gamma * vesBound # fibril-bound vesicle-coating monomer (uM)
+    mFb <- ms / gamma * ves_bound # fibril-bound vesicle-coating monomer (uM)
     # Conservation laws (should hold constant): monomer and vesicle totals.
     mtotCheck <- monomer + mb + mFb + n * (oligA + oligB) + massFibTot
-    vtotCheck <- vesFree + vesCoat + vesBound
+    vtotCheck <- ves_unbound + vesCoat + ves_bound
   })
 }

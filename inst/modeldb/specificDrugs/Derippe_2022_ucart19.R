@@ -547,7 +547,7 @@ Derippe_2022_ucart19 <- function() {
 
     # ---- Observations (deposited code OUTPUT block) ----
     UCART19Blood_obs <- (CM_BLOOD + EM_BLOOD + SCM_BLOOD) / 5e9 # 1e9 cells/L, 5 L of blood
-    LymphTotal_obs <- HostT_obs + HostNK_obs + UCART19Blood_obs
+    Lymph_obs_total <- HostT_obs + HostNK_obs + UCART19Blood_obs
     IL7_obs <- IL7
   })
 }

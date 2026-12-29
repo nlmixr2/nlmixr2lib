@@ -88,9 +88,9 @@ parameters, random effects, and governing ODEs against Vera-Yunca et al. (2022).
 | `gamma_heme` | `8.08e-2` | unitless | Table 2 (95% CI `2.42e-2` to `0.16`); Eq. 5 |
 | `gamma_pbgd` | `0.73` | unitless | Table 2 (95% CI `0.64` to `0.85`); Eq. 6 |
 | `lvmax` (`Vmax`, fixed) | `log(1.5)` | 1/h (arb. u./h) | Table 2 (no CI; local sensitivity analysis); Eq. 7 |
-| `lku_ala` (`Ku,ALA`) | `log(12200)` | 1/h | Table 2 (95% CI `10845` to `13655`); Eq. 8 |
-| `lku_pbg` (`Ku,PBG`) | `log(1190)` | 1/h | Table 2 (95% CI `815` to `1554`); Eq. 8 |
-| `lku_tpor` (`Ku,tPOR`) | `log(0.23)` | 1/h | Table 2 (95% CI `0.20` to `0.26`); Eq. 8 |
+| `lk_urine_ala` (`Ku,ALA`) | `log(12200)` | 1/h | Table 2 (95% CI `10845` to `13655`); Eq. 8 |
+| `lk_urine_pbg` (`Ku,PBG`) | `log(1190)` | 1/h | Table 2 (95% CI `815` to `1554`); Eq. 8 |
+| `lk_urine_tpor` (`Ku,tPOR`) | `log(0.23)` | 1/h | Table 2 (95% CI `0.20` to `0.26`); Eq. 8 |
 | `gamma_ala` | `1.11` | unitless | Table 2 (95% CI `1.02` to `1.23`); Eq. 8 |
 | `gamma_pbg` | `2.08` | unitless | Table 2 (95% CI `1.91` to `2.30`); Eq. 8 |
 | `gamma_tpor` | `1.45` | unitless | Table 2 (95% CI `1.25` to `1.70`); Eq. 8 |
@@ -101,7 +101,7 @@ parameters, random effects, and governing ODEs against Vera-Yunca et al. (2022).
 | `theta_por1_0` (fixed) | `0.10` | unitless | Table 2 (no CI; baseline `FPOR1 = 1/1.10 = 0.909`); Eq. 13 |
 | `s_serum_liver` (`S_S->L`) | `2.32` | unitless | Table 2 (95% CI `1.75` to `3.06`; applies to `rhApoAI-PBGD` and `rhApoAI-PBGDMS`) |
 | `etalkel`, `etalvc`, `etalk21`, `etalka`, `etalffo` | 10.1%, 40.2%, 61.3%, 50.1%, 60.3% CV | variance `log(CV^2 + 1)` | Table 1 footnote (`sqrt(exp(omega^2) - 1)`); PD IAV non-significant |
-| `expSd`, `expSd_u_ala`, `expSd_u_pbg`, `expSd_u_tpor` | `0.329`, `0.748`, `0.751`, `0.799` | log-scale SD | Tables 1-2; Methods (additive on log-transformed observations) |
+| `expSd`, `expSd_urine_ala`, `expSd_urine_pbg`, `expSd_urine_tpor` | `0.329`, `0.748`, `0.751`, `0.799` | log-scale SD | Tables 1-2; Methods (additive on log-transformed observations) |
 | ODEs and initial conditions | 12 states | see dimensional table below | Equations 1-14 and Supplementary Figure S2 |
 
 ## Dimensional analysis of every ODE
@@ -117,7 +117,7 @@ parameters, random effects, and governing ODEs against Vera-Yunca et al. (2022).
 | `h_pbg` | `arb. units` | `kenz * fdbk_pbg * h_ala - (vmax/(km + h_pbg)) * e_pbgd_l * h_pbg` | `(1/h) * arb. units = arb. units/h` | Yes |
 | `h_tpor` | `arb. units` | `(vmax/(km + h_pbg)) * e_pbgd_l * h_pbg - kenz * h_tpor` | `(1/h) * arb. units = arb. units/h` | Yes |
 | `h_heme` | `arb. units` | `kenz * h_tpor * (1 - f_por1) - kenz * (1 + theta_phe_heme * Cc_phe) * h_heme` | `(1/h) * arb. units = arb. units/h` | Yes |
-| `u_ala`, `u_pbg`, `u_tpor` | `pmol/mg creatinine` | `ku_i * b_i^gamma_i` (apparent excretion scaling into urinary amount units) | `(pmol/mg creatinine)/h` | Yes (apparent scaling in `ku_i`) |
+| `urine_ala`, `urine_pbg`, `urine_tpor` | `pmol/mg creatinine` | `ku_i * b_i^gamma_i` (apparent excretion scaling into urinary amount units) | `(pmol/mg creatinine)/h` | Yes (apparent scaling in `ku_i`) |
 
 # Endogenous heme-pathway verification
 
@@ -810,7 +810,7 @@ pbg_24h <- sim_pd |>
   dplyr::arrange(id, time) |>
   dplyr::group_by(id, arm) |>
   dplyr::mutate(
-    u_pbg_24h = u_pbg - dplyr::lag(u_pbg),
+    u_pbg_24h = urine_pbg - dplyr::lag(urine_pbg),
     day_since_phe = (time - 24) / 24
   ) |>
   dplyr::ungroup() |>
@@ -903,8 +903,8 @@ s_ctrl6 <- rxode2::rxSolve(
   checkModeledRateDur = FALSE
 ) |>
   as.data.frame()
-ctrl_pbg6 <- s_ctrl6$u_pbg[s_ctrl6$time == t0_h + 72] -
-  s_ctrl6$u_pbg[s_ctrl6$time == t0_h + 48]
+ctrl_pbg6 <- s_ctrl6$urine_pbg[s_ctrl6$time == t0_h + 72] -
+  s_ctrl6$urine_pbg[s_ctrl6$time == t0_h + 48]
 
 dose_days <- c(-8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2)
 regimens <- tibble::tribble(
@@ -950,7 +950,7 @@ eval_one <- function(d_day, dose_kg, n_doses, is_iv) {
   ev <- ev |> dplyr::arrange(time, dplyr::desc(evid))
   s <- rxode2::rxSolve(mod_typ, events = ev, checkModeledRateDur = FALSE) |>
     as.data.frame()
-  trt_pbg <- s$u_pbg[s$time == t0_h + 72] - s$u_pbg[s$time == t0_h + 48]
+  trt_pbg <- s$urine_pbg[s$time == t0_h + 72] - s$urine_pbg[s$time == t0_h + 48]
   100 * (1 - trt_pbg / ctrl_pbg6)
 }
 
@@ -1013,8 +1013,8 @@ ggplot(fig6_df, aes(x = dose_day, y = pct_reduction, colour = regimen, shape = r
   zero-order input produces (closer to pure first-order absorption at `Ka = 1.66e-2 1/h`).
   The packaged model faithfully encodes the Table 1 parallel absorption structure
   verified against Figure 3a and 3b.
-* **24-hour urinary excretion:** The urinary states `u_ala`, `u_pbg`, and
-  `u_tpor` integrate Equations (8) continuously from zero (`U_i(0) = 0`), as
+* **24-hour urinary excretion:** The urinary states `urine_ala`, `urine_pbg`, and
+  `urine_tpor` integrate Equations (8) continuously from zero (`U_i(0) = 0`), as
   written in Supplementary Figure S2. Daily 24-hour excreted amounts are
   obtained by differencing each cumulative state over 24-hour windows
   (`u_i(t) - u_i(t - 24)`), which is algebraically identical to resetting the

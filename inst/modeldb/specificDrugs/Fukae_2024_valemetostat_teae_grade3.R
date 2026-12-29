@@ -171,7 +171,7 @@ Fukae_2024_valemetostat_teae_grade3 <- function() {
     logit_ref             <- log(0.653 / (1 - 0.653)) ; label("Logit of the any grade >= 3 TEAE probability for the reference patient (unitless)")  # Fukae 2024 Table 3, "Population mean" 0.653 (0.547, 0.745); ESS 4117, Rhat 1.00
 
     # ----- Exposure slope on the logit (beta*_E) -----
-    cov_aucu_logit          <- log(1.51)     ; label("Log-odds of any grade >= 3 TEAE per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless)")  # Fukae 2024 Table 3, OR 1.51 (0.894, 2.51); ESS 3538, Rhat 1.00
+    cov_auc_unbound_logit          <- log(1.51)     ; label("Log-odds of any grade >= 3 TEAE per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless)")  # Fukae 2024 Table 3, OR 1.51 (0.894, 2.51); ESS 3538, Rhat 1.00
 
     # ----- Covariate effects on the logit intercept (beta*_1) -----
     cov_age_logit           <- log(0.985)    ; label("Log-odds shift on the any grade >= 3 TEAE logit per 10-year increase in age (unitless)")  # Fukae 2024 Table 3, OR 0.985 (0.830, 1.16); ESS 6351, Rhat 1.00
@@ -228,7 +228,7 @@ Fukae_2024_valemetostat_teae_grade3 <- function() {
     # ----- Linear predictor (Fukae 2024 Methods equation) -----
     # logit P(Y = 1 | E, x) = mu + beta*_E E + x' beta*_1 + x' beta*_2 E
     logit_teae_grade3 <- logit_ref +
-                    cov_aucu_logit * zauc +
+                    cov_auc_unbound_logit * zauc +
                     cov_logit +
                     cov_slope * zauc
 

@@ -790,8 +790,8 @@ Ming_2017_alirocumab_qsp <- function() {
     # =====================================================================
     # 2. Drug concentrations (Equations_v2.pdf, p. 16)
     # =====================================================================
-    Conc_MAb_Free <- MAb_MW * 1e-6 * MAb_pl / MAb_Vd
-    Conc_MAb_Tot <- MAb_MW * 1e-6 * (MAb_pl + MAb_PCSK9_pl + MAb_PC9_2_pl) / MAb_Vd
+    Conc_MAb_unbound <- MAb_MW * 1e-6 * MAb_pl / MAb_Vd
+    Conc_MAb_total <- MAb_MW * 1e-6 * (MAb_pl + MAb_PCSK9_pl + MAb_PC9_2_pl) / MAb_Vd
     Conc_Statin <- 0.001 * (Statin_pl / Statin_Vd + StatinM_pl / StatinM_Vd)
     Conc_Ezet <- 0.001 * (Ezet_pl / Ezet_Vd + Ezet_gluc_pl / Ezet_gluc_Vd)
     Conc_Fibrate <- 0.001 * Fibrate_pl / Fibrate_Vd

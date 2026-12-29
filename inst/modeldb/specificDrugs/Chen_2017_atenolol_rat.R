@@ -149,23 +149,23 @@ Chen_2017_atenolol_rat <- function() {
     # Unbound concentrations. The arterial and venous compartments carry unbound
     # drug; total plasma = unbound / fu,p (fu,p fixed at 1). The ecf compartment
     # carries whole-brain amount; Cu,ECF = amount / (Vu,brain x brain weight).
-    Cu_A <- arterial / va
-    Cu_V <- venous / vv
-    Cu_P <- peripheral1 / vp
-    Cu_ECF <- ecf / (v_brain_unbound * w_brain)
+    Cc_unbound <- arterial / va
+    c_venous_unbound <- venous / vv
+    c_peripheral1_unbound <- peripheral1 / vp
+    c_ecf_unbound <- ecf / (v_brain_unbound * w_brain)
 
     # Dose enters the arterial compartment (Fig. 2)
-    d/dt(arterial) <- -cl * Cu_A - q * (Cu_A - Cu_P) -
-      qav * (Cu_A - Cu_V) - clin_abs * Cu_A + clout_abs * Cu_ECF
-    d/dt(venous) <- qav * (Cu_A - Cu_V)
-    d/dt(peripheral1) <- q * (Cu_A - Cu_P)
-    d/dt(ecf) <- clin_abs * Cu_A - clout_abs * Cu_ECF
+    d/dt(arterial) <- -cl * Cc_unbound - q * (Cc_unbound - c_peripheral1_unbound) -
+      qav * (Cc_unbound - c_venous_unbound) - clin_abs * Cc_unbound + clout_abs * c_ecf_unbound
+    d/dt(venous) <- qav * (Cc_unbound - c_venous_unbound)
+    d/dt(peripheral1) <- q * (Cc_unbound - c_peripheral1_unbound)
+    d/dt(ecf) <- clin_abs * Cc_unbound - clout_abs * c_ecf_unbound
 
     # Observations (Fig. 2, Fig. 6): total arterial plasma and the two
     # uncorrected microdialysate concentrations (unbound x relative recovery)
-    Cc <- Cu_A / fu
-    Cmd_blood <- rr_md_blood * Cu_V
-    Cmd_brain <- rr_md_brain * Cu_ECF
+    Cc <- Cc_unbound / fu
+    Cmd_blood <- rr_md_blood * c_venous_unbound
+    Cmd_brain <- rr_md_brain * c_ecf_unbound
 
     Cc ~ prop(propSd)
     Cmd_blood ~ prop(propSd_Cmd_blood)

@@ -432,7 +432,7 @@ change <- dplyr::bind_rows(
 ) |>
   dplyr::filter(dose_mgkg > 0) |>
   dplyr::mutate(
-    pct_change = 100 * (total_target / hum$theta[["attr0"]] - 1),
+    pct_change = 100 * (target_total / hum$theta[["attr0"]] - 1),
     treatment = as.character(treatment)
   ) |>
   dplyr::select(treatment, dose_mgkg, window, pct_change) |>
@@ -508,7 +508,7 @@ stopifnot(abs(lvwt_at(61.5) - 16.1) < 0.3, abs(lvwt_at(76) - 12.9) < 0.3)
   ATTR mass), whose steady state is 16.6 mm -- the paper's baseline LVWT and
   the asymptote of Figure S1. The packaged model follows the code.
 - **ATTR state in grams.** The code tracks ATTR in nmol of TTR monomer; the
-  package tracks the same quantity as mass in grams (`total_target`) and
+  package tracks the same quantity as mass in grams (`target_total`) and
   converts to nM for binding with the 13750 g/mol monomer weight. The two are
   identical because every ATTR term is linear in the ATTR amount. Antibody
   amounts are in mg and are converted to nM with 150000 g/mol, again as in

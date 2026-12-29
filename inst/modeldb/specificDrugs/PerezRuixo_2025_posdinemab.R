@@ -118,8 +118,8 @@ PerezRuixo_2025_posdinemab <- function() {
     # sigma values match the IIV CV% column convention (bare percentages).
     expSd         <- 0.0873; label("Residual SD on the log scale, serum posdinemab; sigma_1 = 8.73 (unitless)")        # Table 2: sigma_1 8.73
     expSd_Ccsf      <- 0.164;  label("Residual SD on the log scale, CSF posdinemab; sigma_2 = 16.4 (unitless)")          # Table 2: sigma_2 16.4
-    expSd_TotalTau  <- 0.112;  label("Residual SD on the log scale, CSF total p217+tau; sigma_3 = 11.2 (unitless)")      # Table 2: sigma_3 11.2
-    expSd_FreeTau   <- 0.133;  label("Residual SD on the log scale, CSF free p217+tau; sigma_4 = 13.3 (unitless)")       # Table 2: sigma_4 13.3
+    expSd_Tau_total  <- 0.112;  label("Residual SD on the log scale, CSF total p217+tau; sigma_3 = 11.2 (unitless)")      # Table 2: sigma_3 11.2
+    expSd_Tau_unbound   <- 0.133;  label("Residual SD on the log scale, CSF free p217+tau; sigma_4 = 13.3 (unitless)")       # Table 2: sigma_4 13.3
   })
 
   model({
@@ -205,12 +205,12 @@ PerezRuixo_2025_posdinemab <- function() {
     f(central) <- 1e9 / mw_da
 
     # Outputs (pmol/L).
-    TotalTau <- target + complex
-    FreeTau  <- target
+    Tau_total <- target + complex
+    Tau_unbound  <- target
 
     Cc       ~ lnorm(expSd)
     Ccsf     ~ lnorm(expSd_Ccsf)
-    TotalTau ~ lnorm(expSd_TotalTau)
-    FreeTau  ~ lnorm(expSd_FreeTau)
+    Tau_total ~ lnorm(expSd_Tau_total)
+    Tau_unbound  ~ lnorm(expSd_Tau_unbound)
   })
 }

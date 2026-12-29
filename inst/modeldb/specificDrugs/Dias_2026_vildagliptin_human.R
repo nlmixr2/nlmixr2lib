@@ -144,10 +144,10 @@ Dias_2026_vildagliptin_human <- function() {
     f(depot) <- exp(lfdepot)
 
     # Unbound concentrations (mg/L x 1000 = ng/mL) and Equation 3.
-    Cu <- central / vc * 1000
+    Cc_unbound <- central / vc * 1000
     Cmuscle <- muscle / v_muscle * 1000
     Cliver <- liver / v_liver * 1000
-    inh_plasma <- imax * Cu / (Cu + ic50)
+    inh_plasma <- imax * Cc_unbound / (Cc_unbound + ic50)
     inh_muscle <- imax * Cmuscle / (Cmuscle + ic50)
     inh_liver <- imax * Cliver / (Cliver + ic50)
   })

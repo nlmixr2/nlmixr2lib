@@ -31,7 +31,7 @@ notes: 'Reference: used with linear-deviation forms `TVPARAM + theta * (TPCSK9 -
   own baseline, so substituting one column for the other misstates the covariate by
   a factor of several. No model in the registry generates this trajectory: it must
   be supplied as a data column, from measurement or from a mechanistic total-PCSK9
-  model such as `Djebli_2017_alirocumab.R`, whose `total_target` state is the same
+  model such as `Djebli_2017_alirocumab.R`, whose `target_total` state is the same
   quantity. Per-model `covariateData[[TPCSK9]]$notes` should record how missing values
   were imputed (Nicolas 2019 used LOCF).'
 gloss: canonical for total (free plus drug-bound) PCSK9 concentration, time-varying

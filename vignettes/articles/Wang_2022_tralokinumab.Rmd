@@ -52,7 +52,7 @@ before the dose.
 **Units.** Every state is an amount in intact-IgG4 mass equivalents: the
 molar amount times 150 kDa, the molecular weight implied by the paper's
 conversion '21.6 nM or 3.24 ug/ml'. A 150 mg dose is therefore 150 mg in
-`central`, and `Cc`, `Cc_tab` and `total_igg4` come out in ug/mL. The
+`central`, and `Cc`, `Cc_tab` and `igg4_total` come out in ug/mL. The
 association and dissociation terms are evaluated on the molar scale (nM)
 inside the model, as in the paper. Baseline IgG4 (`lbl_igg`) stays in nM, as
 in Table 2.
@@ -62,7 +62,7 @@ The three outputs are:
 * `Cc` -- intact tralokinumab, AA / Vc (double-bridging immunoassay).
 * `Cc_tab` -- total tralokinumab, (AA + A/2 + 0.685 * AX) / Vc (Supplement
   Eq. 12).
-* `total_igg4` -- total IgG4, (AA + XX + AX + A/2 + X/2) / Vc (Supplement
+* `igg4_total` -- total IgG4, (AA + XX + AX + A/2 + X/2) / Vc (Supplement
   Eq. 11).
 
 # Population
@@ -94,14 +94,14 @@ The same information is available programmatically via
 | `kd` (Kd) | 3.8 nM, fixed | Table 2; Methods (in-vitro FRET value) |
 | `cal_slope_hybrid` (scaling factor, hybrid) | 0.685 | Table 2; Results |
 | `etalcl`, `etalvc`, `etalvp`, `etalbl_igg` | 15.0, 17.1, 32.4, 91.2 %CV | Table 2 (see Assumptions for the scale) |
-| `expSd`, `expSd_tab`, `expSd_total_igg4` | 0.122, 0.150, 0.155 | Table 2 residual %CV; Methods 'Data analysis' (log-transformed data, additive error) |
+| `expSd`, `expSd_tab`, `expSd_igg4_total` | 0.122, 0.150, 0.155 | Table 2 residual %CV; Methods 'Data analysis' (log-transformed data, additive error) |
 | `k2 = k1 * kd` (koff) | 0.988 1/day | Methods; Discussion |
 | `d/dt(central_igg)`, `d/dt(peripheral1_igg)` | -- | Supplement Eq. 1-2 |
 | `d/dt(central_half_igg)`, `d/dt(peripheral1_half_igg)` | -- | Supplement Eq. 3-4 |
 | `d/dt(central)`, `d/dt(peripheral1)` | -- | Supplement Eq. 5-6 |
 | `d/dt(central_half)`, `d/dt(peripheral1_half)` | -- | Supplement Eq. 7-8 |
 | `d/dt(central_hybrid)`, `d/dt(peripheral1_hybrid)` | -- | Supplement Eq. 9-10 |
-| `total_igg4` | -- | Supplement Eq. 11 |
+| `igg4_total` | -- | Supplement Eq. 11 |
 | `Cc_tab` | -- | Supplement Eq. 12 |
 | Initial conditions, `ksyn` | -- | Supplement Eq. 13-16; Methods ksyn equation |
 | 150 kDa molecular weight | -- | Results ('21.6 nM or 3.24 ug/ml') |
@@ -143,11 +143,11 @@ no_dose <- data.frame(
 )
 ss <- rxode2::rxSolve(mod_typical, no_dose, returnType = "data.frame")
 stopifnot(
-  abs(ss$total_igg4[1] - 2330 * 0.15) < 1e-6,
-  max(abs(ss$total_igg4 / ss$total_igg4[1] - 1)) < 1e-6,
+  abs(ss$igg4_total[1] - 2330 * 0.15) < 1e-6,
+  max(abs(ss$igg4_total / ss$igg4_total[1] - 1)) < 1e-6,
   max(abs(ss$central_half_igg / ss$central_half_igg[1] - 1)) < 1e-6
 )
-ss[ss$time %in% c(0, 28, 56), c("time", "total_igg4", "central_igg", "central_half_igg")]
+ss[ss$time %in% c(0, 28, 56), c("time", "igg4_total", "central_igg", "central_half_igg")]
 ```
 
 Fab-arm exchange moves arms between molecules but creates and destroys none.
@@ -295,7 +295,7 @@ sim_dense <- rxode2::rxSolve(
 )
 vpc <- sim_dense |>
   select(id, time, `Intact tralokinumab` = Cc, `Total tralokinumab` = Cc_tab,
-         `Total IgG4` = total_igg4) |>
+         `Total IgG4` = igg4_total) |>
   pivot_longer(-c(id, time), names_to = "assay", values_to = "conc") |>
   group_by(assay, time) |>
   summarise(
@@ -349,7 +349,7 @@ stopifnot(
 # noise. Figure 4a shows log(1700 / 80) = 3.06; the log(1 + CV^2) reading of
 # the 91.2 %CV would give 2.6.
 omega_bl <- ini_df$est[ini_df$name == "etalbl_igg"]
-band_width <- 2 * qnorm(0.95) * sqrt(omega_bl + theta[["expSd_total_igg4"]]^2)
+band_width <- 2 * qnorm(0.95) * sqrt(omega_bl + theta[["expSd_igg4_total"]]^2)
 band_width_alt <- 2 * qnorm(0.95) * sqrt(log(1 + 0.912^2) + 0.155^2)
 c(model = band_width, alternative = band_width_alt, figure = log(1700 / 80))
 stopifnot(
@@ -407,7 +407,7 @@ lloq <- c(intact = 1.0, total = 0.30, igg4 = 4)
 
 to_conc <- function(d) {
   d |>
-    select(id, time, treatment, intact = Cc, total = Cc_tab, igg4 = total_igg4) |>
+    select(id, time, treatment, intact = Cc, total = Cc_tab, igg4 = igg4_total) |>
     pivot_longer(c(intact, total, igg4), names_to = "analyte", values_to = "conc") |>
     # Keep the pre-dose time-zero record (0 for the drug assays) as the AUC
     # anchor; drop later records below the assay limit.

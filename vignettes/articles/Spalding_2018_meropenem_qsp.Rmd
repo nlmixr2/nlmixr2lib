@@ -582,7 +582,7 @@ ggplot(fig10_df, aes(x = time, y = od, color = val_rank, linetype = val_rank)) +
   (2018) fitted deterministic ODEs in MATLAB `fminsearch` using the relative L2
   objective function (Eq 1) without between-replicate random effects or a
   parametric residual-error variance; accordingly, the models contain no `eta`
-  or `~` residual-error lines and report `od`, `total_cells`, `prop_rod`, and
+  or `~` residual-error lines and report `od`, `cells_total`, `prop_rod`, and
   `prop_spherical` as algebraic observables.
 * **Numerical non-negativity guards**: `model()` uses
   `abx_pos <- max(meropenem, 0)` and `nut_pos <- max(nutrient, 0)` so that

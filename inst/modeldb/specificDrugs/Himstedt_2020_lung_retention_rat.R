@@ -304,10 +304,10 @@ Himstedt_2020_lung_retention_rat <- function() {
     # (Equations 5 and 6: fu,bronchi = fu,plasma / Kp,B).
     emax_salmeterol <- exp(lemax_salmeterol)
     ec50_salmeterol <- exp(lec50_salmeterol)
-    Cu_salmeterol <- fu_salmeterol * Cc_salmeterol
-    Cu_bronchi_salmeterol <- Cbronchi_salmeterol * fu_salmeterol / kp_bronchi_salmeterol
-    bronchoprotection_salmeterol <- emax_salmeterol * Cu_bronchi_salmeterol /
-      (ec50_salmeterol + Cu_bronchi_salmeterol)
+    Cc_salmeterol_unbound <- fu_salmeterol * Cc_salmeterol
+    Cbronchi_salmeterol_unbound <- Cbronchi_salmeterol * fu_salmeterol / kp_bronchi_salmeterol
+    bronchoprotection_salmeterol <- emax_salmeterol * Cbronchi_salmeterol_unbound /
+      (ec50_salmeterol + Cbronchi_salmeterol_unbound)
 
     # ===== Fluticasone propionate =====
     cl_fluticasonepropionate <- exp(lcl_fluticasonepropionate)

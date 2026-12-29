@@ -185,7 +185,7 @@ Wang_2024_evorpacept_qsp <- function() {
     k_m1p0_tcr_p <- fixed(86400.0); label("Rate of MHC-peptide-TCR complex modification (Lever 2014, PMID: 25145757) (1/day)")  # Table S2 (k_M1p0_TCR_p = 1 1/second)
     phi_m1p0_tcr <- fixed(7776.0); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signa... (1/day)")  # Table S2 (phi_M1p0_TCR = 0.09 1/second)
     n_m1p0_tcr <- fixed(10.0); label("Number of modifcation steps for MHC-peptide-TCR complex (Lever 2014, PMID: 25145757) (unitless)")  # Table S2 (N_M1p0_TCR = 10 dimensionless)
-    tcr_p0_tot <- fixed(0.0017238567613680398); label("Total number of TCR molecules per naive T cell calculated based on the number of ... (nmol/dm^2)")  # Table S2 (TCR_p0_tot = 103.81308067036068 molecule/micrometer^2)
+    tcr_p0_total <- fixed(0.0017238567613680398); label("Total number of TCR molecules per naive T cell calculated based on the number of ... (nmol/dm^2)")  # Table S2 (TCR_p0_tot = 103.81308067036068 molecule/micrometer^2)
     k_p1_up <- fixed(8671882694400000.0); label("Rate of antigen uptake by APCs (Chen 2014, PMID: 25184733) (1/day/nmol)")  # Table S2 (k_P1_up = 14.4 1/day/cell)
     k_xp1_deg <- fixed(2.0); label("Rate of extracellular antigen degradation (Palsson 2013, PMID: 24074340) (1/day)")  # Table S2 (k_xP1_deg = 2 1/day)
     k_antigen1_deg <- fixed(17.28); label("Rate of endosomal antigen degradation (Chen 2014, PMID: 25184733) (1/day)")  # Table S2 (k_P1_deg = 17.28 1/day)
@@ -199,7 +199,7 @@ Wang_2024_evorpacept_qsp <- function() {
     k_m1p1_tcr_p <- fixed(86400.0); label("Rate of MHC-peptide-TCR complex modification (Lever 2014, PMID: 25145757) (1/day)")  # Table S2 (k_M1p1_TCR_p = 1 1/second)
     phi_m1p1_tcr <- fixed(7776.0); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signa... (1/day)")  # Table S2 (phi_M1p1_TCR = 0.09 1/second)
     n_m1p1_tcr <- fixed(10.0); label("Number of modifcation steps for MHC-peptide-TCR complex (Lever 2014, PMID: 25145757) (unitless)")  # Table S2 (N_M1p1_TCR = 10 dimensionless)
-    tcr_p1_tot <- fixed(0.0017238567613680398); label("Total number of TCR molecules per naive T cell calculated based on the number of ... (nmol/dm^2)")  # Table S2 (TCR_p1_tot = 103.81308067036068 molecule/micrometer^2)
+    tcr_p1_total <- fixed(0.0017238567613680398); label("Total number of TCR molecules per naive T cell calculated based on the number of ... (nmol/dm^2)")  # Table S2 (TCR_p1_tot = 103.81308067036068 molecule/micrometer^2)
     q_P_aPD1 <- fixed(0.791424); label("Capillary filtration rate of aPD1 between central and peripheral compartment(Aham... (L/day)")  # Table S2 (q_P_aPD1 = 9.16e-06 liter/second)
     q_T_aPD1 <- fixed(0.00736128); label("Capillary filtration rate of aPD1 between central and tumor compartment(Wang 2019... (L/day)")  # Table S2 (q_T_aPD1 = 8.52e-05 milliliter/second)
     q_lymph_node_apd1 <- fixed(0.0002808); label("Capillary filtration rate of aPD1 between central and TDLN compartment(Meijer 201... (L/day)")  # Table S2 (q_LN_aPD1 = 3.25e-06 milliliter/second)
@@ -406,8 +406,8 @@ Wang_2024_evorpacept_qsp <- function() {
     a_Kc_rec <- kc_rec
     a_N0 <- n0
     a_NO_50_Teff <- no_50_teff
-    a_TCR_p0_tot <- tcr_p0_tot
-    a_TCR_p1_tot <- tcr_p1_tot
+    a_TCR_p0_total <- tcr_p0_total
+    a_TCR_p1_total <- tcr_p1_total
     a_TGFb_50 <- tgfb_50
     a_TGFb_50_Teff <- tgfb_50_teff
     a_TGFbase <- tgfbase
@@ -596,16 +596,16 @@ Wang_2024_evorpacept_qsp <- function() {
     x_V_T_aCD47 <- q_V_T_aCD47/vol_V_T
 
     # ---- algebraic / repeated-assignment rules (Table S5) ----
-    T_total_LN <- 0*a_cell+x_V_LN_T0+x_V_LN_T1+x_V_LN_Th   # Table S5 (T_total_LN)
+    T_LN_total <- 0*a_cell+x_V_LN_T0+x_V_LN_T1+x_V_LN_Th   # Table S5 (T_total_LN)
     k_C1_therapy <- 0/day   # Table S5 (k_C1_therapy)
     Tregs_ <- x_V_T_T0   # Table S5 (Tregs_)
     H_APC <- n_sites_apc*x_V_LN_mAPC/(n_sites_apc*x_V_LN_mAPC+x_V_LN_nT0*n_t0_clones+a_cell)   # Table S5 (H_APC)
     H_mAPC <- n_sites_apc*x_V_LN_mAPC/(n_sites_apc*x_V_LN_mAPC+x_V_LN_nT1*n_t1_clones+a_cell)   # Table S5 (H_mAPC)
     H_APCh <- n_sites_apc*x_V_LN_mAPC/(n_sites_apc*x_V_LN_mAPC+x_V_LN_nT0*n_t1_clones+a_cell)   # Table S5 (H_APCh)
-    pTCR_p0_MHC_tot <- a_k_M1p0_TCR_off/(a_k_M1p0_TCR_off+a_phi_M1p0_TCR)*(a_k_M1p0_TCR_p/(a_k_M1p0_TCR_off+a_k_M1p0_TCR_p))^n_m1p0_tcr*(0.5*(x_A_s_M1p0/n_t0_clones+a_TCR_p0_tot+a_k_M1p0_TCR_off/k_m1p0_tcr_on-a_TCR_p0_tot*sqrt(((x_A_s_M1p0/n_t0_clones+a_TCR_p0_tot+a_k_M1p0_TCR_off/k_m1p0_tcr_on)/a_TCR_p0_tot)^2-4*x_A_s_M1p0/n_t0_clones/a_TCR_p0_tot)))   # Table S5 (pTCR_p0_MHC_tot)
-    H_P0 <- pTCR_p0_MHC_tot/(pTCR_p0_MHC_tot+a_p0_50)   # Table S5 (H_P0)
-    pTCR_p1_MHC_tot <- a_k_M1p1_TCR_off/(a_k_M1p1_TCR_off+a_phi_M1p1_TCR)*(a_k_M1p1_TCR_p/(a_k_M1p1_TCR_off+a_k_M1p1_TCR_p))^n_m1p1_tcr*(0.5*(x_A_s_M1p1/n_t1_clones+a_TCR_p1_tot+a_k_M1p1_TCR_off/k_m1p1_tcr_on-a_TCR_p1_tot*sqrt(((x_A_s_M1p1/n_t1_clones+a_TCR_p1_tot+a_k_M1p1_TCR_off/k_m1p1_tcr_on)/a_TCR_p1_tot)^2-4*x_A_s_M1p1/n_t1_clones/a_TCR_p1_tot)))   # Table S5 (pTCR_p1_MHC_tot)
-    H_P1 <- pTCR_p1_MHC_tot/(pTCR_p1_MHC_tot+a_p1_50)   # Table S5 (H_P1)
+    pTCR_p0_MHC_total <- a_k_M1p0_TCR_off/(a_k_M1p0_TCR_off+a_phi_M1p0_TCR)*(a_k_M1p0_TCR_p/(a_k_M1p0_TCR_off+a_k_M1p0_TCR_p))^n_m1p0_tcr*(0.5*(x_A_s_M1p0/n_t0_clones+a_TCR_p0_total+a_k_M1p0_TCR_off/k_m1p0_tcr_on-a_TCR_p0_total*sqrt(((x_A_s_M1p0/n_t0_clones+a_TCR_p0_total+a_k_M1p0_TCR_off/k_m1p0_tcr_on)/a_TCR_p0_total)^2-4*x_A_s_M1p0/n_t0_clones/a_TCR_p0_total)))   # Table S5 (pTCR_p0_MHC_tot)
+    H_P0 <- pTCR_p0_MHC_total/(pTCR_p0_MHC_total+a_p0_50)   # Table S5 (H_P0)
+    pTCR_p1_MHC_total <- a_k_M1p1_TCR_off/(a_k_M1p1_TCR_off+a_phi_M1p1_TCR)*(a_k_M1p1_TCR_p/(a_k_M1p1_TCR_off+a_k_M1p1_TCR_p))^n_m1p1_tcr*(0.5*(x_A_s_M1p1/n_t1_clones+a_TCR_p1_total+a_k_M1p1_TCR_off/k_m1p1_tcr_on-a_TCR_p1_total*sqrt(((x_A_s_M1p1/n_t1_clones+a_TCR_p1_total+a_k_M1p1_TCR_off/k_m1p1_tcr_on)/a_TCR_p1_total)^2-4*x_A_s_M1p1/n_t1_clones/a_TCR_p1_total)))   # Table S5 (pTCR_p1_MHC_tot)
+    H_P1 <- pTCR_p1_MHC_total/(pTCR_p1_MHC_total+a_p1_50)   # Table S5 (H_P1)
     x_syn_T_C1_PDL1_total <- x_syn_T_C1_PDL1+x_syn_T_C1_PD1_PDL1+x_syn_T_C1_PDL1_aPDL1+2*x_syn_T_C1_PDL1_aPDL1_PDL1+x_syn_T_C1_PDL1_CD80+x_syn_T_C1_PDL1_CD80_CD28+x_syn_T_C1_PDL1_CD80_CTLA4   # Table S5 (syn_T_C1.PDL1_total)
     x_syn_T_C1_PDL2_total <- x_syn_T_C1_PD1_PDL2+x_syn_T_C1_PDL2   # Table S5 (syn_T_C1.PDL2_total)
     H_PD1_C1 <- ((x_syn_T_C1_PD1_PDL1+x_syn_T_C1_PD1_PDL2)/pd1_50)^n_pd1/(((x_syn_T_C1_PD1_PDL1+x_syn_T_C1_PD1_PDL2)/pd1_50)^n_pd1+1)   # Table S5 (H_PD1_C1)

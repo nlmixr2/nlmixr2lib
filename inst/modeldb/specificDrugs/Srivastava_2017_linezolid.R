@@ -88,11 +88,11 @@ Srivastava_2017_linezolid <- function() {
 
     Cc <- central / vc
     # Unbound serum concentration: driver of the 96 mg*h/L toxicity threshold.
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     # Free epithelial-lining-fluid concentration, the driver of the EC80
     # target. The paper applies both the ELF:serum ratio and the 30% protein
     # binding, so this is relf x the UNBOUND serum concentration.
-    Celf <- relf * Cu
+    Celf <- relf * Cc_unbound
 
     Cc ~ prop(propSd)
   })

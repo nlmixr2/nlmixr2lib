@@ -121,26 +121,26 @@ Byun_2024_HL2351_qtmdd <- function() {
     # DAA = A(2)-FcRn-KSS1; Afree = 0.5*(DAA+SQRT(DAA^2+4*KSS1*A(2)));
     # Acpx = FcRn*Afree/(KSS1+Afree).
     daa <- abs_site - a_fcrn_t - a_kss1
-    a_free <- 0.5 * (daa + sqrt(daa * daa + 4 * a_kss1 * abs_site))
-    a_fcrn_d <- a_fcrn_t * a_free / (a_kss1 + a_free)
+    a_unbound <- 0.5 * (daa + sqrt(daa * daa + 4 * a_kss1 * abs_site))
+    a_fcrn_d <- a_fcrn_t * a_unbound / (a_kss1 + a_unbound)
     # Central (concentrations): D = Ct-Rtot-KSS2; CP = 0.5*(D+SQRT(D^2+4*KSS2*Ct));
     # Ccpx = Rtot*CP/(KSS2+CP).
-    c_tot <- central / vc
-    dcen <- c_tot - c_il1r_t - kss2
-    c_free <- 0.5 * (dcen + sqrt(dcen * dcen + 4 * kss2 * c_tot))
-    c_cpx <- c_il1r_t * c_free / (kss2 + c_free)
+    Cc_total <- central / vc
+    dcen <- Cc_total - c_il1r_t - kss2
+    Cc_unbound <- 0.5 * (dcen + sqrt(dcen * dcen + 4 * kss2 * Cc_total))
+    c_cpx <- c_il1r_t * Cc_unbound / (kss2 + Cc_unbound)
 
     # States in the S1 Text (c) $MODEL order: DEPOT, ABS, CENTRAL, PERIPH.
     d/dt(depot) <- -k_depot_abs_site * depot
-    d/dt(abs_site) <- k_depot_abs_site * depot - (kdeg + k_abs_site_central) * a_free - k_recycling_fcrn * a_fcrn_d + kup * c_free * vc
-    d/dt(central) <- k_recycling_fcrn * a_fcrn_d + k_abs_site_central * a_free + kpc * peripheral1 - (kel + kcp) * c_free * vc -
-      kint * c_cpx * vc - kup * c_free * vc
-    d/dt(peripheral1) <- kcp * c_free * vc - kpc * peripheral1
+    d/dt(abs_site) <- k_depot_abs_site * depot - (kdeg + k_abs_site_central) * a_unbound - k_recycling_fcrn * a_fcrn_d + kup * Cc_unbound * vc
+    d/dt(central) <- k_recycling_fcrn * a_fcrn_d + k_abs_site_central * a_unbound + kpc * peripheral1 - (kel + kcp) * Cc_unbound * vc -
+      kint * c_cpx * vc - kup * Cc_unbound * vc
+    d/dt(peripheral1) <- kcp * Cc_unbound * vc - kpc * peripheral1
 
     alag(depot) <- tlag
 
     # S1 Text (c) $ERROR: IPRED = Cfree from the same quadratic, the FREE concentration.
-    Cc <- c_free
+    Cc <- Cc_unbound
     Cc ~ add(addSd) + prop(propSd)
   })
 }

@@ -213,7 +213,7 @@ col_typ <- rxode2::rxSolve(
 ) |>
   as.data.frame()
 
-stopifnot(all(is.finite(col_sim$Ccu_col)), all(is.finite(col_typ$Cc_col)))
+stopifnot(all(is.finite(col_sim$Cc_col_unbound)), all(is.finite(col_typ$Cc_col)))
 ```
 
 ## Sitafloxacin steady-state simulation
@@ -284,8 +284,8 @@ band <- function(sim, typ, yvar, drug) {
 }
 
 bind_rows(
-  band(col_sim, col_typ, "Ccu_col", "Colistin (unbound)"),
-  band(sita_sim, sita_typ, "Ccu", "Sitafloxacin (unbound)")
+  band(col_sim, col_typ, "Cc_col_unbound", "Colistin (unbound)"),
+  band(sita_sim, sita_typ, "Cc_unbound", "Sitafloxacin (unbound)")
 ) |>
   ggplot(aes(time, typ)) +
   geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
@@ -388,17 +388,17 @@ sita_res <- PKNCA::pk.nca(
 
 ```{r pknca-col}
 col_nca_in <- col_sim |>
-  filter(!is.na(Ccu_col)) |>
-  select(id, time, Ccu_col, regimen, tau)
+  filter(!is.na(Cc_col_unbound)) |>
+  select(id, time, Cc_col_unbound, regimen, tau)
 
 col_nca_in <- bind_rows(
   col_nca_in,
-  col_nca_in |> distinct(id, regimen, tau) |> mutate(time = 0, Ccu_col = 0)
+  col_nca_in |> distinct(id, regimen, tau) |> mutate(time = 0, Cc_col_unbound = 0)
 ) |>
   distinct(id, regimen, time, .keep_all = TRUE) |>
   arrange(regimen, id, time)
 
-col_conc <- PKNCA::PKNCAconc(col_nca_in, Ccu_col ~ time | regimen + id,
+col_conc <- PKNCA::PKNCAconc(col_nca_in, Cc_col_unbound ~ time | regimen + id,
                              concu = "mg/L", timeu = "h")
 # PKNCAdose() needs the infusion duration for an IV infusion, otherwise
 # steady-state volume terms are biased by half the infusion time.
@@ -446,7 +446,7 @@ achieve ("the recommended colistin dosage regimen aims to achieve the desired
 C ss,avg , especially at 2 mg/L"). Table 4 attributes four such reference
 maintenance regimens to Nation et al., one per creatinine-clearance stratum.
 Because the target applies to **total** colistin, the comparison below uses
-`Cc_col` rather than the unbound `Ccu_col`.
+`Cc_col` rather than the unbound `Cc_col_unbound`.
 
 ```{r nca-compare}
 col_total_nca <- col_sim |>

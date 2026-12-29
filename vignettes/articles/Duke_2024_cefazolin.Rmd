@@ -94,10 +94,10 @@ reproduced in the supplementary data.
 | TOH reference 59 months | constant | Table S3 secondary variables; equals the Table 1 cohort median |
 | `bmax_per_g_alb` = 4.1 mg/g | constant | Table S3 secondary variables: `Bmax1=Alb*Vc*4.1` |
 | All seven `eta` variances | omega^2 = log(CV^2+1) | Table 3, CV% column (see Assumptions) |
-| `addSd`, `addSd_Cunbound` | 0.3 mg/L | Table S3 `#Error` block, C0 for both outputs |
-| `propSd`, `propSd_Cunbound` | 0.1 | Table S3 `#Error` block, C1 for both outputs |
+| `addSd`, `addSd_Cc_unbound` | 0.3 mg/L | Table S3 `#Error` block, C0 for both outputs |
+| `propSd`, `propSd_Cc_unbound` | 0.1 | Table S3 `#Error` block, C1 for both outputs |
 | `d/dt(central)`, `d/dt(complex)`, `d/dt(peripheral1)` | n/a | Table S3 `#Differential equations` (XP(1), XP(2), XP(3)) |
-| `Cunbound`, `Cc` | n/a | Table S3 `#Output equations` (Y(1), Y(2)) |
+| `Cc_unbound`, `Cc` | n/a | Table S3 `#Output equations` (Y(1), Y(2)) |
 | Dialysis switch | n/a | Table S3 secondary variables: `&IF (HDx.EQ.1) CL=CLHD` |
 | Compartment diagram | n/a | Figure S1 |
 
@@ -153,7 +153,7 @@ quantile(cohort$ALB,             c(0.25, 0.5, 0.75))  # paper: 38.5 (IQR 35.5-40
 
 A helper builds event tables. Three points matter:
 
-* This model declares **two** endpoints (`Cc` and `Cunbound`), each with its own
+* This model declares **two** endpoints (`Cc` and `Cc_unbound`), each with its own
   residual-error term, and **neither is an ODE state** -- both are algebraic
   observables built from `central`, `complex` and `peripheral1`. rxode2 injects a
   compartment slot for each endpoint after the ODE states and then requires the
@@ -282,7 +282,7 @@ sim_typ <- rxode2::rxSolve(mod, events = ev_typ, omega = NA, sigma = NA) |>
 sess_df <- do.call(rbind, lapply(wk_sess, function(s) data.frame(xmin = s[1], xmax = s[2])))
 
 sim_typ |>
-  select(time, Total = Cc, Unbound = Cunbound) |>
+  select(time, Total = Cc, Unbound = Cc_unbound) |>
   pivot_longer(-time, names_to = "Analyte", values_to = "conc") |>
   ggplot(aes(time - 504, conc, colour = Analyte)) +
   geom_rect(data = sess_df, inherit.aes = FALSE,
@@ -325,7 +325,7 @@ reproduces this without any fitted unbound-fraction parameter.
 ```{r fu, fig.cap = "Simulated unbound fraction at steady state versus the values reported by Duke 2024."}
 fu_df <- sim_ss |>
   filter(time > 504, !is.na(Cc), Cc > 1) |>
-  mutate(fu = Cunbound / Cc)
+  mutate(fu = Cc_unbound / Cc)
 
 tibble(
   Source = c("Simulated", "Duke 2024 (observed)"),
@@ -353,7 +353,7 @@ KD   <- 92.13 / 2.17                 # mg/L
 Bmax <- 38.5 * 4.1                   # mg/L at the median albumin of 38.5 g/L
 cu   <- c(2, 10, 17.7, 35.7, 100)
 data.frame(
-  Cunbound = cu,
+  Cc_unbound = cu,
   Ctotal   = cu + Bmax * cu / (KD + cu),
   fu       = cu / (cu + Bmax * cu / (KD + cu))
 )
@@ -372,7 +372,7 @@ reduction <- bind_rows(lapply(week4, function(st) {
   pre  <- at(st - eps)
   post <- at(st + SESSION_H - eps)   # just BEFORE the post-dialysis dose
   data.frame(id      = pre$id,
-             unbound = 100 * (1 - post$Cunbound / pre$Cunbound),
+             unbound = 100 * (1 - post$Cc_unbound / pre$Cc_unbound),
              total   = 100 * (1 - post$Cc       / pre$Cc))
 }))
 
@@ -410,11 +410,11 @@ tr_48 <- bind_rows(at(624 - eps), at(672 - eps))    # after each 2-day interval
 
 trough_tbl <- tibble::tribble(
   ~Interval, ~Analyte,  ~Source,      ~Q1,                                ~Median,                     ~Q3,
-  "72 h",    "Unbound", "Simulated",  quantile(tr_72$Cunbound, 0.25),     median(tr_72$Cunbound),      quantile(tr_72$Cunbound, 0.75),
+  "72 h",    "Unbound", "Simulated",  quantile(tr_72$Cc_unbound, 0.25),     median(tr_72$Cc_unbound),      quantile(tr_72$Cc_unbound, 0.75),
   "72 h",    "Unbound", "Duke 2024",  13.5,                               17.7,                        31.4,
   "72 h",    "Total",   "Simulated",  quantile(tr_72$Cc, 0.25),           median(tr_72$Cc),            quantile(tr_72$Cc, 0.75),
   "72 h",    "Total",   "Duke 2024",  38.2,                               53.0,                        67.2,
-  "48 h",    "Unbound", "Simulated",  quantile(tr_48$Cunbound, 0.25),     median(tr_48$Cunbound),      quantile(tr_48$Cunbound, 0.75),
+  "48 h",    "Unbound", "Simulated",  quantile(tr_48$Cc_unbound, 0.25),     median(tr_48$Cc_unbound),      quantile(tr_48$Cc_unbound, 0.75),
   "48 h",    "Unbound", "Duke 2024",  27.5,                               35.7,                        45.7,
   "48 h",    "Total",   "Simulated",  quantile(tr_48$Cc, 0.25),           median(tr_48$Cc),            quantile(tr_48$Cc, 0.75),
   "48 h",    "Total",   "Duke 2024",  76.6,                               98.7,                        114.3
@@ -432,7 +432,7 @@ deviations*: the model's own decline over the extra 24 h is set by Table 3's
 allows.
 
 ```{r trough-decay}
-c(simulated_ratio = median(tr_48$Cunbound) / median(tr_72$Cunbound),
+c(simulated_ratio = median(tr_48$Cc_unbound) / median(tr_72$Cc_unbound),
   reported_ratio  = 35.7 / 17.7,
   implied_by_mean_t_half   = 2^(24 / 65.31),   # Table 3 t1/2nHD mean
   implied_by_median_t_half = 2^(24 / 41.12))   # Table 3 t1/2nHD median
@@ -456,12 +456,12 @@ sim_72 <- rxode2::rxSolve(mod, events = ev_72, sigma = NA, keep = "treatment") |
 
 sim_nca <- sim_72 |>
   filter(!is.na(Cc)) |>
-  select(id, time, Cc, Cunbound, treatment)
+  select(id, time, Cc, Cc_unbound, treatment)
 
 # Guarantee a time-zero record per subject so PKNCA can anchor AUC.
 sim_nca <- bind_rows(
   sim_nca,
-  sim_nca |> distinct(id, treatment) |> mutate(time = 0, Cc = 0, Cunbound = 0)
+  sim_nca |> distinct(id, treatment) |> mutate(time = 0, Cc = 0, Cc_unbound = 0)
 ) |>
   distinct(id, treatment, time, .keep_all = TRUE) |>
   arrange(id, treatment, time)
@@ -482,7 +482,7 @@ nca_total <- PKNCA::pk.nca(PKNCA::PKNCAdata(
 ))
 
 nca_unbound <- PKNCA::pk.nca(PKNCA::PKNCAdata(
-  PKNCA::PKNCAconc(sim_nca, Cunbound ~ time | treatment + id),
+  PKNCA::PKNCAconc(sim_nca, Cc_unbound ~ time | treatment + id),
   PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id),
   intervals = intervals
 ))
@@ -542,8 +542,8 @@ reduction -- have no NCA analogue and are compared directly.
 ```{r other-compare}
 tibble::tribble(
   ~Quantity,                                        ~Simulated,                       ~`Duke 2024 reported`,
-  "Unbound trough, 48 h interval (mg/L)",           median(tr_48$Cunbound),           35.7,
-  "Unbound trough, 72 h interval (mg/L)",           median(tr_72$Cunbound),           17.7,
+  "Unbound trough, 48 h interval (mg/L)",           median(tr_48$Cc_unbound),           35.7,
+  "Unbound trough, 72 h interval (mg/L)",           median(tr_72$Cc_unbound),           17.7,
   "Total trough, 48 h interval (mg/L)",             median(tr_48$Cc),                 98.7,
   "Total trough, 72 h interval (mg/L)",             median(tr_72$Cc),                 53.0,
   "Unbound fraction",                               median(fu_df$fu),                 0.38,
@@ -585,7 +585,7 @@ pta_min <- function(dose_mg, toh, idx) {
     as.data.frame() |>
     filter(time >= 552, time <= 576) |>          # final 24 h of the 72 h interval
     group_by(id, treatment) |>
-    summarise(min_fC = min(Cunbound), .groups = "drop")
+    summarise(min_fC = min(Cc_unbound), .groups = "drop")
 }
 
 pta_raw <- bind_rows(lapply(seq_len(nrow(pta_scenarios)), function(i) {
@@ -683,7 +683,7 @@ diagnosed below. The absolute values also carry a Monte Carlo error of roughly
 * **Residual error is the assay polynomial, unscaled.** The Table S3 `#Error`
   block gives an assay-error polynomial of `0.3, 0.1, 0, 0` for each output
   (SD = 0.3 + 0.1 * concentration), which is encoded here as a 0.3 mg/L additive
-  plus 10% proportional term on both `Cc` and `Cunbound`. Pmetrics multiplies
+  plus 10% proportional term on both `Cc` and `Cc_unbound`. Pmetrics multiplies
   that polynomial by an estimated noise-inflation factor gamma; the model file
   sets only the gamma *starting* value (`G=2`) and the final estimated gamma is
   not reported anywhere in the paper or supplement. The polynomial is therefore

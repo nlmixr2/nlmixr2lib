@@ -277,9 +277,9 @@ Salem_2023_lisocabtageneMaraleucel_qsp <- function() {
     cart_cd4_bm_l <- (carte_cd4_bm + cartm_cd4_bm) / v_bone_marrow
 
     # ---- Blood binding and drivers (Appendix S1 Eqs. 19-29) ----
-    car_free_cd8_pb <- cart_cd8_pb_l * ag_car - complex_cd8_pb
-    car_free_cd4_pb <- cart_cd4_pb_l * ag_car - complex_cd4_pb
-    ag_free_pb <- tumor_pb * ag_tum - (complex_cd8_pb + complex_cd4_pb)
+    car_cd8_pb_unbound <- cart_cd8_pb_l * ag_car - complex_cd8_pb
+    car_cd4_pb_unbound <- cart_cd4_pb_l * ag_car - complex_cd4_pb
+    ag_pb_unbound <- tumor_pb * ag_tum - (complex_cd8_pb + complex_cd4_pb)
     cplx_per_cart_cd8_pb <- complex_cd8_pb / cart_cd8_pb_l
     cplx_per_cart_cd4_pb <- complex_cd4_pb / cart_cd4_pb_l
     kexp_cd8_pb <- kexp_max_cd8 * cplx_per_cart_cd8_pb / (ec50_exp + cplx_per_cart_cd8_pb)
@@ -290,9 +290,9 @@ Salem_2023_lisocabtageneMaraleucel_qsp <- function() {
     kill_flux_pb <- kkill_max * cplx_pb * tumor_pb / (kc50_kill * tumor_pb + cplx_pb)
 
     # ---- Bone-marrow binding and drivers (Appendix S1 Eqs. 31-41) ----
-    car_free_cd8_bm <- cart_cd8_bm_l * ag_car - complex_cd8_bm
-    car_free_cd4_bm <- cart_cd4_bm_l * ag_car - complex_cd4_bm
-    ag_free_bm <- tumor_bm * ag_tum - (complex_cd8_bm + complex_cd4_bm)
+    car_cd8_bm_unbound <- cart_cd8_bm_l * ag_car - complex_cd8_bm
+    car_cd4_bm_unbound <- cart_cd4_bm_l * ag_car - complex_cd4_bm
+    ag_bm_unbound <- tumor_bm * ag_tum - (complex_cd8_bm + complex_cd4_bm)
     cplx_per_cart_cd8_bm <- complex_cd8_bm / cart_cd8_bm_l
     cplx_per_cart_cd4_bm <- complex_cd4_bm / cart_cd4_bm_l
     kexp_cd8_bm <- kexp_max_cd8 * cplx_per_cart_cd8_bm / (ec50_exp + cplx_per_cart_cd8_bm)
@@ -317,10 +317,10 @@ Salem_2023_lisocabtageneMaraleucel_qsp <- function() {
     d/dt(cartm_cd4_bm) <- k12 * cartm_cd4_pb - k21 * cartm_cd4_bm + k_carte_cartm * carte_cd4_bm
 
     # ---- CAR-CD19 complexes (Appendix S1 Eqs. 22-23, 34-35) ----
-    d/dt(complex_cd8_pb) <- kon_d * car_free_cd8_pb * ag_free_pb - koff_d * complex_cd8_pb
-    d/dt(complex_cd4_pb) <- kon_d * car_free_cd4_pb * ag_free_pb - koff_d * complex_cd4_pb
-    d/dt(complex_cd8_bm) <- kon_d * car_free_cd8_bm * ag_free_bm - koff_d * complex_cd8_bm
-    d/dt(complex_cd4_bm) <- kon_d * car_free_cd4_bm * ag_free_bm - koff_d * complex_cd4_bm
+    d/dt(complex_cd8_pb) <- kon_d * car_cd8_pb_unbound * ag_pb_unbound - koff_d * complex_cd8_pb
+    d/dt(complex_cd4_pb) <- kon_d * car_cd4_pb_unbound * ag_pb_unbound - koff_d * complex_cd4_pb
+    d/dt(complex_cd8_bm) <- kon_d * car_cd8_bm_unbound * ag_bm_unbound - koff_d * complex_cd8_bm
+    d/dt(complex_cd4_bm) <- kon_d * car_cd4_bm_unbound * ag_bm_unbound - koff_d * complex_cd4_bm
 
     # ---- CD19+ tumour cells (Appendix S1 Eqs. 30 and 42) ----
     d/dt(tumor_pb) <- kg_tumor * tumor_pb - kill_flux_pb + kmig * tumor_bm

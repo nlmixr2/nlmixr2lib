@@ -176,6 +176,8 @@ Granda_2024_kynurenicacid_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("f_unionized_invitro")
+
   ini({
     ## ---- The one fitted parameter -------------------------------------
     ## Unbound intrinsic secretory clearance of kynurenic acid, TOTAL
@@ -218,7 +220,7 @@ Granda_2024_kynurenicacid_pbpk <- function() {
     ## ---- Framework system parameters -----------------------------------
     lvc <- fixed(log(42))
     label("Central (venous blood) volume of distribution (L)")  # Huang & Isoherranen 2020 MATLAB V_ven0 = 42 L
-    fu_invitro <- fixed(1)
+    f_unionized_invitro <- fixed(1)
     label("Un-ionized fraction in the transwell donor chamber (unitless)")  # Huang & Isoherranen 2020 MATLAB In_vitro_unionization = 1 (framework default; not reported by Granda 2024, and provably immaterial here because the passive terms vanish)
     cl_hepatic <- fixed(0)
     label("Hepatic (non-renal) blood clearance (L/h)")  # Huang & Isoherranen 2020 MATLAB CLh = 0; Granda 2024 simulates renal clearance only
@@ -293,7 +295,7 @@ Granda_2024_kynurenicacid_pbpk <- function() {
     ##    dm^2 * dm/h = L/h. Basolateral surface area of the proximal tubule
     ##    is 1/30 of the apical (brush-border) area.
     ## =====================================================================
-    pint  <- papp / fu_invitro / 1.5
+    pint  <- papp / f_unionized_invitro / 1.5
     pdmhr <- 0.00036 * pint
     clpd_pt_api <- s_pt * pdmhr
     clpd_pt_bsl <- s_pt / 30 * pdmhr
@@ -331,13 +333,13 @@ Granda_2024_kynurenicacid_pbpk <- function() {
     ##    applied to basolateral uptake and to apical efflux.
     ## =====================================================================
     vc     <- exp(lvc)
-    fupbp  <- fu / bpr
-    fucell <- fu
+    fu_blood  <- fu / bpr
+    fu_cell <- fu
     clsec  <- exp(lclintsec) * secscalar / 3
 
     cb      <- central / vc                      # blood concentration (mg/L)
-    cbowman <- fupbp * cb                        # Bowman's capsule filtrate
-    cpb0    <- (1 - fupbp * qgfr / qk) * cb      # post-filtration peritubular inlet
+    cbowman <- fu_blood * cb                        # Bowman's capsule filtrate
+    cpb0    <- (1 - fu_blood * qgfr / qk) * cb      # post-filtration peritubular inlet
 
     ## ---- section concentrations (mg/L) ----------------------------------
     c_pt1_lumen <- pt1_lumen / v_pt
@@ -381,106 +383,106 @@ Granda_2024_kynurenicacid_pbpk <- function() {
     ## =====================================================================
     ## proximal tubule S1 (subsegment 1 of 11).
     d/dt(pt1_lumen) <- q1 * cbowman - q2 * c_pt1_lumen +
-      clsec * c_pt1_cell * fucell - clreabs_api * c_pt1_lumen +
-      clpd_pt_api * (c_pt1_cell * fucell * fnu_cell - c_pt1_lumen * fnu_t1)
-    d/dt(pt1_cell) <- clsec * c_pt1_blood * fupbp - clsec * c_pt1_cell * fucell +
-      clreabs_api * c_pt1_lumen - clreabs_bsl * c_pt1_cell * fucell +
-      clpd_pt_bsl * (c_pt1_blood * fupbp * fnu_blood - c_pt1_cell * fucell * fnu_cell) +
-      clpd_pt_api * (c_pt1_lumen * fnu_t1 - c_pt1_cell * fucell * fnu_cell) -
-      clint_met * c_pt1_cell * fucell
+      clsec * c_pt1_cell * fu_cell - clreabs_api * c_pt1_lumen +
+      clpd_pt_api * (c_pt1_cell * fu_cell * fnu_cell - c_pt1_lumen * fnu_t1)
+    d/dt(pt1_cell) <- clsec * c_pt1_blood * fu_blood - clsec * c_pt1_cell * fu_cell +
+      clreabs_api * c_pt1_lumen - clreabs_bsl * c_pt1_cell * fu_cell +
+      clpd_pt_bsl * (c_pt1_blood * fu_blood * fnu_blood - c_pt1_cell * fu_cell * fnu_cell) +
+      clpd_pt_api * (c_pt1_lumen * fnu_t1 - c_pt1_cell * fu_cell * fnu_cell) -
+      clint_met * c_pt1_cell * fu_cell
     d/dt(pt1_blood) <- qk * (cpb0 - c_pt1_blood) -
-      clsec * c_pt1_blood * fupbp + clreabs_bsl * c_pt1_cell * fucell +
-      clpd_pt_bsl * (c_pt1_cell * fucell * fnu_cell - c_pt1_blood * fupbp * fnu_blood)
+      clsec * c_pt1_blood * fu_blood + clreabs_bsl * c_pt1_cell * fu_cell +
+      clpd_pt_bsl * (c_pt1_cell * fu_cell * fnu_cell - c_pt1_blood * fu_blood * fnu_blood)
 
     ## proximal tubule S2 (subsegment 2 of 11).
     d/dt(pt2_lumen) <- q2 * c_pt1_lumen - q3 * c_pt2_lumen +
-      clsec * c_pt2_cell * fucell - clreabs_api * c_pt2_lumen +
-      clpd_pt_api * (c_pt2_cell * fucell * fnu_cell - c_pt2_lumen * fnu_t2)
-    d/dt(pt2_cell) <- clsec * c_pt2_blood * fupbp - clsec * c_pt2_cell * fucell +
-      clreabs_api * c_pt2_lumen - clreabs_bsl * c_pt2_cell * fucell +
-      clpd_pt_bsl * (c_pt2_blood * fupbp * fnu_blood - c_pt2_cell * fucell * fnu_cell) +
-      clpd_pt_api * (c_pt2_lumen * fnu_t2 - c_pt2_cell * fucell * fnu_cell) -
-      clint_met * c_pt2_cell * fucell
+      clsec * c_pt2_cell * fu_cell - clreabs_api * c_pt2_lumen +
+      clpd_pt_api * (c_pt2_cell * fu_cell * fnu_cell - c_pt2_lumen * fnu_t2)
+    d/dt(pt2_cell) <- clsec * c_pt2_blood * fu_blood - clsec * c_pt2_cell * fu_cell +
+      clreabs_api * c_pt2_lumen - clreabs_bsl * c_pt2_cell * fu_cell +
+      clpd_pt_bsl * (c_pt2_blood * fu_blood * fnu_blood - c_pt2_cell * fu_cell * fnu_cell) +
+      clpd_pt_api * (c_pt2_lumen * fnu_t2 - c_pt2_cell * fu_cell * fnu_cell) -
+      clint_met * c_pt2_cell * fu_cell
     d/dt(pt2_blood) <- qk * (c_pt1_blood - c_pt2_blood) -
-      clsec * c_pt2_blood * fupbp + clreabs_bsl * c_pt2_cell * fucell +
-      clpd_pt_bsl * (c_pt2_cell * fucell * fnu_cell - c_pt2_blood * fupbp * fnu_blood)
+      clsec * c_pt2_blood * fu_blood + clreabs_bsl * c_pt2_cell * fu_cell +
+      clpd_pt_bsl * (c_pt2_cell * fu_cell * fnu_cell - c_pt2_blood * fu_blood * fnu_blood)
 
     ## proximal tubule S3 (subsegment 3 of 11).
     d/dt(pt3_lumen) <- q3 * c_pt2_lumen - q4 * c_pt3_lumen +
-      clsec * c_pt3_cell * fucell - clreabs_api * c_pt3_lumen +
-      clpd_pt_api * (c_pt3_cell * fucell * fnu_cell - c_pt3_lumen * fnu_t3)
-    d/dt(pt3_cell) <- clsec * c_pt3_blood * fupbp - clsec * c_pt3_cell * fucell +
-      clreabs_api * c_pt3_lumen - clreabs_bsl * c_pt3_cell * fucell +
-      clpd_pt_bsl * (c_pt3_blood * fupbp * fnu_blood - c_pt3_cell * fucell * fnu_cell) +
-      clpd_pt_api * (c_pt3_lumen * fnu_t3 - c_pt3_cell * fucell * fnu_cell) -
-      clint_met * c_pt3_cell * fucell
+      clsec * c_pt3_cell * fu_cell - clreabs_api * c_pt3_lumen +
+      clpd_pt_api * (c_pt3_cell * fu_cell * fnu_cell - c_pt3_lumen * fnu_t3)
+    d/dt(pt3_cell) <- clsec * c_pt3_blood * fu_blood - clsec * c_pt3_cell * fu_cell +
+      clreabs_api * c_pt3_lumen - clreabs_bsl * c_pt3_cell * fu_cell +
+      clpd_pt_bsl * (c_pt3_blood * fu_blood * fnu_blood - c_pt3_cell * fu_cell * fnu_cell) +
+      clpd_pt_api * (c_pt3_lumen * fnu_t3 - c_pt3_cell * fu_cell * fnu_cell) -
+      clint_met * c_pt3_cell * fu_cell
     d/dt(pt3_blood) <- qk * (c_pt2_blood - c_pt3_blood) -
-      clsec * c_pt3_blood * fupbp + clreabs_bsl * c_pt3_cell * fucell +
-      clpd_pt_bsl * (c_pt3_cell * fucell * fnu_cell - c_pt3_blood * fupbp * fnu_blood)
+      clsec * c_pt3_blood * fu_blood + clreabs_bsl * c_pt3_cell * fu_cell +
+      clpd_pt_bsl * (c_pt3_cell * fu_cell * fnu_cell - c_pt3_blood * fu_blood * fnu_blood)
 
     ## descending loop of Henle (subsegment 4 of 11).
     d/dt(lohdesc_lumen) <- q4 * c_pt3_lumen - q5 * c_lohdesc_lumen +
-      clpd_loh * (c_lohdesc_cell * fucell * fnu_cell - c_lohdesc_lumen * fnu_t4)
-    d/dt(lohdesc_cell) <- clpd_loh * (c_lohdesc_blood * fupbp * fnu_blood + c_lohdesc_lumen * fnu_t4 -
-      2 * c_lohdesc_cell * fucell * fnu_cell)
+      clpd_loh * (c_lohdesc_cell * fu_cell * fnu_cell - c_lohdesc_lumen * fnu_t4)
+    d/dt(lohdesc_cell) <- clpd_loh * (c_lohdesc_blood * fu_blood * fnu_blood + c_lohdesc_lumen * fnu_t4 -
+      2 * c_lohdesc_cell * fu_cell * fnu_cell)
     d/dt(lohdesc_blood) <- qk * (c_pt3_blood - c_lohdesc_blood) +
-      clpd_loh * (c_lohdesc_cell * fucell * fnu_cell - c_lohdesc_blood * fupbp * fnu_blood)
+      clpd_loh * (c_lohdesc_cell * fu_cell * fnu_cell - c_lohdesc_blood * fu_blood * fnu_blood)
 
     ## ascending loop of Henle (subsegment 5 of 11).
     d/dt(lohasc_lumen) <- q5 * c_lohdesc_lumen - q6 * c_lohasc_lumen +
-      clpd_loh * (c_lohasc_cell * fucell * fnu_cell - c_lohasc_lumen * fnu_t5)
-    d/dt(lohasc_cell) <- clpd_loh * (c_lohasc_blood * fupbp * fnu_blood + c_lohasc_lumen * fnu_t5 -
-      2 * c_lohasc_cell * fucell * fnu_cell)
+      clpd_loh * (c_lohasc_cell * fu_cell * fnu_cell - c_lohasc_lumen * fnu_t5)
+    d/dt(lohasc_cell) <- clpd_loh * (c_lohasc_blood * fu_blood * fnu_blood + c_lohasc_lumen * fnu_t5 -
+      2 * c_lohasc_cell * fu_cell * fnu_cell)
     d/dt(lohasc_blood) <- qk * (c_lohdesc_blood - c_lohasc_blood) +
-      clpd_loh * (c_lohasc_cell * fucell * fnu_cell - c_lohasc_blood * fupbp * fnu_blood)
+      clpd_loh * (c_lohasc_cell * fu_cell * fnu_cell - c_lohasc_blood * fu_blood * fnu_blood)
 
     ## distal tubule (subsegment 6 of 11).
     d/dt(distal_lumen) <- q6 * c_lohasc_lumen - q7 * c_distal_lumen +
-      clpd_distal * (c_distal_cell * fucell * fnu_cell - c_distal_lumen * fnu_t6)
-    d/dt(distal_cell) <- clpd_distal * (c_distal_blood * fupbp * fnu_blood + c_distal_lumen * fnu_t6 -
-      2 * c_distal_cell * fucell * fnu_cell)
+      clpd_distal * (c_distal_cell * fu_cell * fnu_cell - c_distal_lumen * fnu_t6)
+    d/dt(distal_cell) <- clpd_distal * (c_distal_blood * fu_blood * fnu_blood + c_distal_lumen * fnu_t6 -
+      2 * c_distal_cell * fu_cell * fnu_cell)
     d/dt(distal_blood) <- qk * (c_lohasc_blood - c_distal_blood) +
-      clpd_distal * (c_distal_cell * fucell * fnu_cell - c_distal_blood * fupbp * fnu_blood)
+      clpd_distal * (c_distal_cell * fu_cell * fnu_cell - c_distal_blood * fu_blood * fnu_blood)
 
     ## connecting tubule (subsegment 7 of 11).
     d/dt(cd1_lumen) <- q7 * c_distal_lumen - q8 * c_cd1_lumen +
-      clpd_cd * (c_cd1_cell * fucell * fnu_cell - c_cd1_lumen * fnu_t7)
-    d/dt(cd1_cell) <- clpd_cd * (c_cd1_blood * fupbp * fnu_blood + c_cd1_lumen * fnu_t7 -
-      2 * c_cd1_cell * fucell * fnu_cell)
+      clpd_cd * (c_cd1_cell * fu_cell * fnu_cell - c_cd1_lumen * fnu_t7)
+    d/dt(cd1_cell) <- clpd_cd * (c_cd1_blood * fu_blood * fnu_blood + c_cd1_lumen * fnu_t7 -
+      2 * c_cd1_cell * fu_cell * fnu_cell)
     d/dt(cd1_blood) <- qk * (c_distal_blood - c_cd1_blood) +
-      clpd_cd * (c_cd1_cell * fucell * fnu_cell - c_cd1_blood * fupbp * fnu_blood)
+      clpd_cd * (c_cd1_cell * fu_cell * fnu_cell - c_cd1_blood * fu_blood * fnu_blood)
 
     ## initial collecting duct (subsegment 8 of 11).
     d/dt(cd2_lumen) <- q8 * c_cd1_lumen - q9 * c_cd2_lumen +
-      clpd_cd * (c_cd2_cell * fucell * fnu_cell - c_cd2_lumen * fnu_t8)
-    d/dt(cd2_cell) <- clpd_cd * (c_cd2_blood * fupbp * fnu_blood + c_cd2_lumen * fnu_t8 -
-      2 * c_cd2_cell * fucell * fnu_cell)
+      clpd_cd * (c_cd2_cell * fu_cell * fnu_cell - c_cd2_lumen * fnu_t8)
+    d/dt(cd2_cell) <- clpd_cd * (c_cd2_blood * fu_blood * fnu_blood + c_cd2_lumen * fnu_t8 -
+      2 * c_cd2_cell * fu_cell * fnu_cell)
     d/dt(cd2_blood) <- qk * (c_cd1_blood - c_cd2_blood) +
-      clpd_cd * (c_cd2_cell * fucell * fnu_cell - c_cd2_blood * fupbp * fnu_blood)
+      clpd_cd * (c_cd2_cell * fu_cell * fnu_cell - c_cd2_blood * fu_blood * fnu_blood)
 
     ## cortical collecting duct (subsegment 9 of 11).
     d/dt(cd3_lumen) <- q9 * c_cd2_lumen - q10 * c_cd3_lumen +
-      clpd_cd * (c_cd3_cell * fucell * fnu_cell - c_cd3_lumen * fnu_t9)
-    d/dt(cd3_cell) <- clpd_cd * (c_cd3_blood * fupbp * fnu_blood + c_cd3_lumen * fnu_t9 -
-      2 * c_cd3_cell * fucell * fnu_cell)
+      clpd_cd * (c_cd3_cell * fu_cell * fnu_cell - c_cd3_lumen * fnu_t9)
+    d/dt(cd3_cell) <- clpd_cd * (c_cd3_blood * fu_blood * fnu_blood + c_cd3_lumen * fnu_t9 -
+      2 * c_cd3_cell * fu_cell * fnu_cell)
     d/dt(cd3_blood) <- qk * (c_cd2_blood - c_cd3_blood) +
-      clpd_cd * (c_cd3_cell * fucell * fnu_cell - c_cd3_blood * fupbp * fnu_blood)
+      clpd_cd * (c_cd3_cell * fu_cell * fnu_cell - c_cd3_blood * fu_blood * fnu_blood)
 
     ## medullary collecting duct (subsegment 10 of 11).
     d/dt(cd4_lumen) <- q10 * c_cd3_lumen - q11 * c_cd4_lumen +
-      clpd_cd * (c_cd4_cell * fucell * fnu_cell - c_cd4_lumen * fnu_t10)
-    d/dt(cd4_cell) <- clpd_cd * (c_cd4_blood * fupbp * fnu_blood + c_cd4_lumen * fnu_t10 -
-      2 * c_cd4_cell * fucell * fnu_cell)
+      clpd_cd * (c_cd4_cell * fu_cell * fnu_cell - c_cd4_lumen * fnu_t10)
+    d/dt(cd4_cell) <- clpd_cd * (c_cd4_blood * fu_blood * fnu_blood + c_cd4_lumen * fnu_t10 -
+      2 * c_cd4_cell * fu_cell * fnu_cell)
     d/dt(cd4_blood) <- qk * (c_cd3_blood - c_cd4_blood) +
-      clpd_cd * (c_cd4_cell * fucell * fnu_cell - c_cd4_blood * fupbp * fnu_blood)
+      clpd_cd * (c_cd4_cell * fu_cell * fnu_cell - c_cd4_blood * fu_blood * fnu_blood)
 
     ## papillary collecting duct (subsegment 11 of 11).
     d/dt(cd5_lumen) <- q11 * c_cd4_lumen - q_urine * c_cd5_lumen +
-      clpd_cd * (c_cd5_cell * fucell * fnu_cell - c_cd5_lumen * fnu_t11)
-    d/dt(cd5_cell) <- clpd_cd * (c_cd5_blood * fupbp * fnu_blood + c_cd5_lumen * fnu_t11 -
-      2 * c_cd5_cell * fucell * fnu_cell)
+      clpd_cd * (c_cd5_cell * fu_cell * fnu_cell - c_cd5_lumen * fnu_t11)
+    d/dt(cd5_cell) <- clpd_cd * (c_cd5_blood * fu_blood * fnu_blood + c_cd5_lumen * fnu_t11 -
+      2 * c_cd5_cell * fu_cell * fnu_cell)
     d/dt(cd5_blood) <- qk * (c_cd4_blood - c_cd5_blood) +
-      clpd_cd * (c_cd5_cell * fucell * fnu_cell - c_cd5_blood * fupbp * fnu_blood)
+      clpd_cd * (c_cd5_cell * fu_cell * fnu_cell - c_cd5_blood * fu_blood * fnu_blood)
 
     ## =====================================================================
     ## 8. Systemic compartment and bladder.

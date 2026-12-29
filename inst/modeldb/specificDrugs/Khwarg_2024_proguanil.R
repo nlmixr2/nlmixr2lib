@@ -329,7 +329,7 @@ Khwarg_2024_proguanil <- function() {
     #   Eq 5:  VH  = 1 L    * (WT / 70 kg)
     #   Eq 6:  QBH = 90 L/h * (WT / 70 kg)^0.75
     #   Eq 7:  QH  = QBH * (1 - Hematocrit)
-    fub <- fu_fix / bpr_fix
+    fu_blood <- fu_fix / bpr_fix
     vh <- exp(lv_liver_70) * (WT / 70)^cov_wt_vh
     qbh <- exp(lq_liver_70) * (WT / 70)^cov_wt_qbh
     qh <- qbh * (1 - hct_fix)
@@ -344,7 +344,7 @@ Khwarg_2024_proguanil <- function() {
     # coded separately. EH is built on the blood-side flow QBH and blood
     # unbound fraction fub; CLH is then referenced back to plasma so that
     # it can multiply a plasma concentration in the ODEs.
-    uptake_clint <- fub * clint * cov_snp_oct1_clint^SNP_SLC22A1_RS2282143
+    uptake_clint <- fu_blood * clint * cov_snp_oct1_clint^SNP_SLC22A1_RS2282143
     eh <- uptake_clint / (qbh + uptake_clint)
     cl_h <- eh * qbh * bpr_fix
 

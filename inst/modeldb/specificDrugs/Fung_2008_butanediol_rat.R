@@ -51,10 +51,10 @@ Fung_2008_butanediol_rat <- function() {
     "etalvmax_etoh",
     "etalkm_etoh",
     "etalvc_etoh",
-    "etalki_bd_ald",
-    "etalki_bd_ghb",
-    "etalki_bd_etoh",
-    "etalki_ghb_bd"
+    "etalki_butanediol_ald",
+    "etalki_butanediol_ghb",
+    "etalki_butanediol_etoh",
+    "etalki_ghb_butanediol"
   )
   paper_specific_residual_sds <- c(
     "propSd_ghb",
@@ -114,6 +114,14 @@ Fung_2008_butanediol_rat <- function() {
       "interaction option. See Fung 2008 Methods (Animal experiments;",
       "Population PK modeling) and Tables I and II."
     )
+  )
+
+  paper_specific_parameters <- c(
+    "lki_butanediol_ald",
+    "lki_butanediol_ghb",
+    "lki_butanediol_etoh",
+    "lki_ghb_butanediol",
+    "lki_etoh_butanediol"
   )
 
   ini({
@@ -187,11 +195,11 @@ Fung_2008_butanediol_rat <- function() {
     # Source: Fung 2008 Table II inhibition-constants section
     # and Eqs. 1-4.
     # ============================================================
-    lki_bd_ald  <- log(3.67)  ; label("Ki for BD inhibiting ALD elimination (mmol/L)")  # Table II: Ki_BD/ALD = 3.67
-    lki_bd_ghb  <- log(3.56)  ; label("Ki for BD inhibiting GHB elimination (mmol/L)")  # Table II: Ki_BD/GHB = 3.56
-    lki_bd_etoh <- log(2.24)  ; label("Ki for BD inhibiting ETOH elimination (mmol/L)") # Table II: Ki_BD/ETOH = 2.24
-    lki_ghb_bd  <- log(15.2)  ; label("Ki for GHB inhibiting BD elimination (mmol/L)")  # Table II: Ki_GHB/BD = 15.2
-    lki_etoh_bd <- log(0.615) ; label("Ki for ETOH inhibiting BD elimination (mmol/L)") # Table II: Ki_ETOH/BD = 0.615
+    lki_butanediol_ald  <- log(3.67)  ; label("Ki for BD inhibiting ALD elimination (mmol/L)")  # Table II: Ki_BD/ALD = 3.67
+    lki_butanediol_ghb  <- log(3.56)  ; label("Ki for BD inhibiting GHB elimination (mmol/L)")  # Table II: Ki_BD/GHB = 3.56
+    lki_butanediol_etoh <- log(2.24)  ; label("Ki for BD inhibiting ETOH elimination (mmol/L)") # Table II: Ki_BD/ETOH = 2.24
+    lki_ghb_butanediol  <- log(15.2)  ; label("Ki for GHB inhibiting BD elimination (mmol/L)")  # Table II: Ki_GHB/BD = 15.2
+    lki_etoh_butanediol <- log(0.615) ; label("Ki for ETOH inhibiting BD elimination (mmol/L)") # Table II: Ki_ETOH/BD = 0.615
 
     # ============================================================
     # Oral BD absorption (Fung 2008 Results "BD Oral
@@ -209,7 +217,7 @@ Fung_2008_butanediol_rat <- function() {
     lka        <- log(log(2) / 0.98) ; label("BD oral absorption rate constant ka; ka = ln(2) / t_half_abs with t_half_abs = 0.98 min (1/min)")  # Results modeling: half-life of absorption 0.98 min
     ltlag      <- log(7.5)           ; label("BD oral absorption lag time t_lag (min)")  # Results modeling: lag-time 7.5 min
     lfdepot    <- log(0.93)          ; label("BD oral total bioavailability F; sum of systemic BD plus ALD (fraction)")  # Results modeling: F_total = 93 percent, dose-independent
-    logitfr_bd <- qlogis(0.30)       ; label("Logit of BD oral fraction entering systemic circulation as BD; defaults to low-dose 30 percent (unitless)")  # Results modeling: 30 percent at 1.58 mmol/kg dose
+    logitfr_butanediol <- qlogis(0.30)       ; label("Logit of BD oral fraction entering systemic circulation as BD; defaults to low-dose 30 percent (unitless)")  # Results modeling: 30 percent at 1.58 mmol/kg dose
 
     # ============================================================
     # Between-subject variability (exponential model;
@@ -223,10 +231,10 @@ Fung_2008_butanediol_rat <- function() {
     etalvmax_etoh  ~ 0.000361     # Table II ETOH CLic IIV = 1.9 percent -> log(1 + 0.019^2) = 0.000361 (carried on Vmax; equivalent under fixed Km)
     etalkm_etoh    ~ 0.019410     # Table II ETOH Km IIV = 14 percent -> log(1 + 0.14^2) = 0.019410
     etalvc_etoh    ~ 0.039221     # Table II ETOH V IIV = 20 percent -> log(1 + 0.20^2) = 0.039221
-    etalki_bd_ald  ~ 0.191942     # Table II Ki_BD/ALD IIV = 46 percent -> log(1 + 0.46^2) = 0.191942
-    etalki_bd_ghb  ~ 0.389403     # Table II Ki_BD/GHB IIV = 69 percent -> log(1 + 0.69^2) = 0.389403
-    etalki_bd_etoh ~ 0.128305     # Table II Ki_BD/ETOH IIV = 37 percent -> log(1 + 0.37^2) = 0.128305
-    etalki_ghb_bd  ~ 0.060625     # Table II Ki_GHB/BD IIV = 25 percent -> log(1 + 0.25^2) = 0.060625
+    etalki_butanediol_ald  ~ 0.191942     # Table II Ki_BD/ALD IIV = 46 percent -> log(1 + 0.46^2) = 0.191942
+    etalki_butanediol_ghb  ~ 0.389403     # Table II Ki_BD/GHB IIV = 69 percent -> log(1 + 0.69^2) = 0.389403
+    etalki_butanediol_etoh ~ 0.128305     # Table II Ki_BD/ETOH IIV = 37 percent -> log(1 + 0.37^2) = 0.128305
+    etalki_ghb_butanediol  ~ 0.060625     # Table II Ki_GHB/BD IIV = 25 percent -> log(1 + 0.25^2) = 0.060625
     etaltlag       ~ 0.009950     # Results modeling: 10 percent BSV on absorption lag -> log(1 + 0.10^2) = 0.009950
 
     # ============================================================
@@ -272,15 +280,15 @@ Fung_2008_butanediol_rat <- function() {
     k12_etoh  <- exp(lk12_etoh)
     k21_etoh  <- exp(lk21_etoh)
 
-    ki_bd_ald   <- exp(lki_bd_ald   + etalki_bd_ald)
-    ki_bd_ghb   <- exp(lki_bd_ghb   + etalki_bd_ghb)
-    ki_bd_etoh  <- exp(lki_bd_etoh  + etalki_bd_etoh)
-    ki_ghb_bd   <- exp(lki_ghb_bd   + etalki_ghb_bd)
-    ki_etoh_bd  <- exp(lki_etoh_bd)
+    ki_butanediol_ald   <- exp(lki_butanediol_ald   + etalki_butanediol_ald)
+    ki_butanediol_ghb   <- exp(lki_butanediol_ghb   + etalki_butanediol_ghb)
+    ki_butanediol_etoh  <- exp(lki_butanediol_etoh  + etalki_butanediol_etoh)
+    ki_ghb_butanediol   <- exp(lki_ghb_butanediol   + etalki_ghb_butanediol)
+    ki_etoh_butanediol  <- exp(lki_etoh_butanediol)
 
     ka    <- exp(lka)
     tlag  <- exp(ltlag + etaltlag)
-    fr_bd <- expit(logitfr_bd)
+    fr_butanediol <- expit(logitfr_butanediol)
 
     # ============================================================
     # 2. Concentrations (molar; mmol/L)
@@ -298,10 +306,10 @@ Fung_2008_butanediol_rat <- function() {
     # bioactivation flux BD -> ALD enters the ALD compartment;
     # the subsequent ALD -> GHB flux enters the GHB compartment.
     # ============================================================
-    rate_bd_to_ald <- (vmax     * Cc)     / (km     * (1 + Cc_ghb / ki_ghb_bd + Cc_etoh / ki_etoh_bd) + Cc)
-    rate_ald_to_ghb <- (vmax_ald * Cc_ald) / (km_ald * (1 + Cc / ki_bd_ald) + Cc_ald)
-    rate_ghb_mm    <- (vmax_ghb * Cc_ghb) / (km_ghb * (1 + Cc / ki_bd_ghb) + Cc_ghb)
-    rate_etoh_out  <- (vmax_etoh * Cc_etoh) / (km_etoh * (1 + Cc / ki_bd_etoh) + Cc_etoh)
+    rate_butanediol_to_ald <- (vmax     * Cc)     / (km     * (1 + Cc_ghb / ki_ghb_butanediol + Cc_etoh / ki_etoh_butanediol) + Cc)
+    rate_ald_to_ghb <- (vmax_ald * Cc_ald) / (km_ald * (1 + Cc / ki_butanediol_ald) + Cc_ald)
+    rate_ghb_mm    <- (vmax_ghb * Cc_ghb) / (km_ghb * (1 + Cc / ki_butanediol_ghb) + Cc_ghb)
+    rate_etoh_out  <- (vmax_etoh * Cc_etoh) / (km_etoh * (1 + Cc / ki_butanediol_etoh) + Cc_etoh)
 
     # ============================================================
     # 4. ODE system (Fung 2008 Eqs. 1-8). The oral depot empties
@@ -313,10 +321,10 @@ Fung_2008_butanediol_rat <- function() {
     # ============================================================
     d/dt(depot) <- -ka * depot
 
-    d/dt(central)     <-  ka * depot * fr_bd - rate_bd_to_ald - k12 * central + k21 * peripheral1
+    d/dt(central)     <-  ka * depot * fr_butanediol - rate_butanediol_to_ald - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
-    d/dt(central_ald)     <-  ka * depot * (1 - fr_bd) + rate_bd_to_ald - rate_ald_to_ghb -
+    d/dt(central_ald)     <-  ka * depot * (1 - fr_butanediol) + rate_butanediol_to_ald - rate_ald_to_ghb -
                               k12_ald * central_ald + k21_ald * peripheral1_ald
     d/dt(peripheral1_ald) <-  k12_ald * central_ald - k21_ald * peripheral1_ald
 

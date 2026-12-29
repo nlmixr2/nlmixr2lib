@@ -85,7 +85,7 @@ exact source locations.
 | `kint` (`delta_c`) | `8.5e-7` | 1/s | Table 1 `8.5e-7 s^-1` (Wagner 1998); MATLAB `dc = 8.5e-7` |
 | `kon_tnfr` (`k_1`) | `1.7e7` | 1/(M*s) | Table 1 `1.7e7 M^-1 s^-1` (Grell 1998); MATLAB `k1 = 1.7e7` |
 | `koff_tnfr` (`k_-1`) | `5.5e-4` | 1/s | Table 1 `5.5e-4 s^-1` (Grell 1998); MATLAB `k2 = 5.5e-4` |
-| `rtot_tnfr` (`R_tot`) | `1.5e-10` | M | Table 1 `1.5e-10 M` (Imamura 1987); MATLAB `Rtot = 1.5e-10` |
+| `tnfr_total` (`R_tot`) | `1.5e-10` | M | Table 1 `1.5e-10 M` (Imamura 1987); MATLAB `Rtot = 1.5e-10` |
 | `kint_tnfr` (`epsilon`) | `6e-4` | 1/s | Table 1 `6e-4 s^-1` (Mosselmans 1988); MATLAB `dr = 6e-4` |
 | `rbase_target_cd` (`L_0`, CD) | `4.35e-11` | M | Numerical experiments; Appendix MATLAB `L0 = 4.35e-11` |
 | `rbase_target_uc` (`L_0`, UC) | `2.75e-11` | M | Numerical experiments (`L0 = 2.75e-11 M` in UC) |
@@ -112,7 +112,7 @@ in the ODEs; infusions enter `central` directly as concentration rate `M/s`
 | `d/dt(occ_tnfr)` binding, release, endocytosis | `k1 * (1 - occ_tnfr) * target - k2 * occ_tnfr - kint_tnfr * occ_tnfr` | `(1/(M*s)) * 1 * M + (1/s) * 1 = 1/s` | `1/s` |
 | `d/dt(central)` infusion, binding, clearance | `omega_a(t) - kon * target * central + koff * complex - kel * central` | `M/s + (1/(M*s)) * M * M + (1/s) * M = M/s` | `M/s` |
 | `d/dt(complex)` binding, release, clearance | `kon * target * central - koff * complex - kint * complex` | `(1/(M*s)) * M * M + (1/s) * M = M/s` | `M/s` |
-| `totalTnfPool` (Eq. 11 invariant) | `target + rtot_tnfr * occ_tnfr + complex` | `M + M * 1 + M = M` | `M` |
+| `tnfPool_total` (Eq. 11 invariant) | `target + rtot_tnfr * occ_tnfr + complex` | `M + M * 1 + M = M` | `M` |
 | `kel_hill` (Eq. 17) | `kel_max / (1 + (central / ic50_kel)^hill)` | `(1/s) / (1 + (M / M)^1) = 1/s` | `1/s` |
 
 Symbolically, summing `d/dt(target) + rtot_tnfr * d/dt(occ_tnfr) + d/dt(complex)`
@@ -138,7 +138,7 @@ and perturbation recovery from `0.5 * L_2*` and `2 * L_2*` at constant `P_0`.
 
 ```{r equilibrium-and-conservation}
 th <- ui$theta
-Rtot <- th[["rtot_tnfr"]]
+Rtot <- th[["tnfr_total"]]
 k1_v <- th[["kon_tnfr"]]
 k2_v <- th[["koff_tnfr"]]
 eps_v <- th[["kint_tnfr"]]
@@ -202,11 +202,11 @@ eq_tab <- tibble::tibble(
               "Active ulcerative colitis (IBD_CD = 0)"),
   `Published L_eq (M)` = c(2.07e-11, 1.40e-11),
   `Analytic L2* (M)` = c(eq_cd[["L_eq"]], eq_uc[["L_eq"]]),
-  `Simulated L(1e5 s) (M)` = c(end_cd$freeTnf, end_uc$freeTnf),
+  `Simulated L(1e5 s) (M)` = c(end_cd$tnf_unbound, end_uc$tnf_unbound),
   `Analytic r2* (fraction)` = c(eq_cd[["r_eq"]], eq_uc[["r_eq"]]),
   `Max |P(t) - P0| / P0` = c(
-    max(abs(sim_undosed$totalTnfPool[sim_undosed$id == 1L] / eq_cd[["P0"]] - 1)),
-    max(abs(sim_undosed$totalTnfPool[sim_undosed$id == 2L] / eq_uc[["P0"]] - 1))
+    max(abs(sim_undosed$tnfPool_total[sim_undosed$id == 1L] / eq_cd[["P0"]] - 1)),
+    max(abs(sim_undosed$tnfPool_total[sim_undosed$id == 2L] / eq_uc[["P0"]] - 1))
   )
 )
 knitr::kable(eq_tab, digits = 14,
@@ -220,16 +220,16 @@ stopifnot(
   # Table 1 Leq^UC = 1.40e-11 M (analytic is 1.4073e-11 M, <0.6% difference)
   abs(eq_uc[["L_eq"]] / 1.40e-11 - 1) < 0.01,
   # Numerical convergence matches analytic L2* to <1e-7 relative
-  abs(end_cd$freeTnf / eq_cd[["L_eq"]] - 1) < 1e-7,
-  abs(end_uc$freeTnf / eq_uc[["L_eq"]] - 1) < 1e-7,
+  abs(end_cd$tnf_unbound / eq_cd[["L_eq"]] - 1) < 1e-7,
+  abs(end_uc$tnf_unbound / eq_uc[["L_eq"]] - 1) < 1e-7,
   # Steady-state hold: drift < 1e-8 relative over 100,000 s
-  max(abs(sim_hold$freeTnf / eq_cd[["L_eq"]] - 1)) < 1e-8,
-  max(abs(sim_hold$boundReceptorFrac / eq_cd[["r_eq"]] - 1)) < 1e-8,
+  max(abs(sim_hold$tnf_unbound / eq_cd[["L_eq"]] - 1)) < 1e-8,
+  max(abs(sim_hold$receptorFrac_bound / eq_cd[["r_eq"]] - 1)) < 1e-8,
   # Mass-balance conservation L + Rtot*r + C = P0 holds to <1e-8 relative
   max(eq_tab[["Max |P(t) - P0| / P0"]]) < 1e-8,
   # Perturbation recovery from both sides returns to L2*
-  abs(tail(sim_p_low$freeTnf, 1) / eq_cd[["L_eq"]] - 1) < 1e-6,
-  abs(tail(sim_p_high$freeTnf, 1) / eq_cd[["L_eq"]] - 1) < 1e-6
+  abs(tail(sim_p_low$tnf_unbound, 1) / eq_cd[["L_eq"]] - 1) < 1e-6,
+  abs(tail(sim_p_high$tnf_unbound, 1) / eq_cd[["L_eq"]] - 1) < 1e-6
 )
 ```
 
@@ -331,24 +331,24 @@ sim_f4 <- rxode2::rxSolve(mod, ev_f4, rtol = 1e-10, atol = 1e-15,
 
 # Conservation law holds under active dosing as well
 stopifnot(
-  max(abs(sim_f4$totalTnfPool / eq_cd[["P0"]] - 1)) < 1e-7,
+  max(abs(sim_f4$tnfPool_total / eq_cd[["P0"]] - 1)) < 1e-7,
   all(sim_f4$Cc >= -1e-12),
-  all(sim_f4$freeTnf > 0)
+  all(sim_f4$tnf_unbound > 0)
 )
 
 # Shorter interval (week 0->2) gives lower pre-dose TNF-alpha than week 2->6
-tnf_w2 <- max(sim_f4$freeTnf[sim_f4$time > T1 & sim_f4$time < 2 * SEC_PER_WEEK])
-tnf_w6 <- max(sim_f4$freeTnf[sim_f4$time > 2 * SEC_PER_WEEK + T1 &
+tnf_w2 <- max(sim_f4$tnf_unbound[sim_f4$time > T1 & sim_f4$time < 2 * SEC_PER_WEEK])
+tnf_w6 <- max(sim_f4$tnf_unbound[sim_f4$time > 2 * SEC_PER_WEEK + T1 &
                                sim_f4$time < 6 * SEC_PER_WEEK])
 stopifnot(tnf_w2 < tnf_w6, tnf_w2 < 5e-13, tnf_w6 > 1e-12)
 
 sim_f4 |>
   dplyr::mutate(week = time / SEC_PER_WEEK) |>
-  dplyr::select(week, Cc, freeTnf) |>
-  tidyr::pivot_longer(c(Cc, freeTnf), names_to = "species", values_to = "conc") |>
+  dplyr::select(week, Cc, tnf_unbound) |>
+  tidyr::pivot_longer(c(Cc, tnf_unbound), names_to = "species", values_to = "conc") |>
   dplyr::mutate(species = dplyr::recode(species,
                                         Cc = "Infliximab",
-                                        freeTnf = "TNF-alpha")) |>
+                                        tnf_unbound = "TNF-alpha")) |>
   dplyr::filter(conc > 0) |>
   ggplot(aes(week, conc, colour = species)) +
   geom_line(linewidth = 0.8) +
@@ -395,8 +395,8 @@ peak_tnf <- post_init |>
   dplyr::summarise(
     inflix_max_M = max(Cc),
     inflix_min_M = min(Cc),
-    tnf_min_M = min(freeTnf),
-    tnf_max_M = max(freeTnf),
+    tnf_min_M = min(tnf_unbound),
+    tnf_max_M = max(tnf_unbound),
     .groups = "drop"
   )
 
@@ -425,11 +425,11 @@ stopifnot(
 
 sim_f56 |>
   dplyr::mutate(week = time / SEC_PER_WEEK) |>
-  dplyr::select(panel, week, Cc, freeTnf) |>
-  tidyr::pivot_longer(c(Cc, freeTnf), names_to = "species", values_to = "conc") |>
+  dplyr::select(panel, week, Cc, tnf_unbound) |>
+  tidyr::pivot_longer(c(Cc, tnf_unbound), names_to = "species", values_to = "conc") |>
   dplyr::mutate(species = dplyr::recode(species,
                                         Cc = "Infliximab",
-                                        freeTnf = "TNF-alpha")) |>
+                                        tnf_unbound = "TNF-alpha")) |>
   dplyr::filter(conc > 0) |>
   ggplot(aes(week, conc, colour = species)) +
   geom_line(linewidth = 0.7) +
@@ -467,8 +467,8 @@ sweep_f7 <- dplyr::bind_rows(lapply(da_grid, function(da_v) {
     da = da_v,
     inflix_max = max(cyc$Cc),
     inflix_min = trough_row$Cc,
-    tnf_max = max(cyc$freeTnf),
-    tnf_min = min(cyc$freeTnf),
+    tnf_max = max(cyc$tnf_unbound),
+    tnf_min = min(cyc$tnf_unbound),
     kel_hill_pred = trough_row$kel_hill
   )
 }))
@@ -619,11 +619,11 @@ sim_f9 <- dplyr::bind_rows(lapply(names(f9_runs), function(nm) {
   dplyr::mutate(regimen = factor(regimen, levels = c("350 mg", "500 mg", "700 mg")))
 
 sim_f9 |>
-  dplyr::select(regimen, week, Cc, freeTnf) |>
-  tidyr::pivot_longer(c(Cc, freeTnf), names_to = "species", values_to = "conc") |>
+  dplyr::select(regimen, week, Cc, tnf_unbound) |>
+  tidyr::pivot_longer(c(Cc, tnf_unbound), names_to = "species", values_to = "conc") |>
   dplyr::mutate(species = dplyr::recode(species,
                                         Cc = "Infliximab",
-                                        freeTnf = "TNF-alpha")) |>
+                                        tnf_unbound = "TNF-alpha")) |>
   dplyr::filter(conc > 0) |>
   ggplot(aes(week, conc, colour = species)) +
   geom_line(linewidth = 0.7) +

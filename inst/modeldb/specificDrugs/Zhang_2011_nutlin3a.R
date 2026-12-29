@@ -301,8 +301,8 @@ Zhang_2011_nutlin3a <- function() {
     cpu_uM  <- (-(1 + bmax - ka_bind * Cc_uM) +
                   sqrt((1 + bmax - ka_bind * Cc_uM) ^ 2 + 4 * ka_bind * Cc_uM)) /
                  (2 * ka_bind)
-    fub     <- cpu_uM / (Cc_uM + 1e-12)
-    Cc_unbound <- (c_ven / bpr) * fub
+    fu_plasma     <- cpu_uM / (Cc_uM + 1e-12)
+    Cc_unbound <- (c_ven / bpr) * fu_plasma
 
     # ------------------------------------------------------------------
     # Observation -- plasma concentration in mg/L. C_plasma = C_venous_blood

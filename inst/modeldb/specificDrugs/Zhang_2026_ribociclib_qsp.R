@@ -253,8 +253,8 @@ Zhang_2026_ribociclib_qsp <- function() {
     # 2. Free (unoccupied) CDK available in each pool. One analyte, so each
     #    pool has a single binding partner and no competition term.
     # =====================================================================
-    free_cdk4 <- cdk0 - complex_cdk4_csf
-    free_cdk6 <- cdk0 - complex_cdk6_csf
+    cdk4_unbound <- cdk0 - complex_cdk4_csf
+    cdk6_unbound <- cdk0 - complex_cdk6_csf
 
     # =====================================================================
     # 3. Target engagement. Zhang 2026 Eq 1, transcribed from the PDF:
@@ -264,8 +264,8 @@ Zhang_2026_ribociclib_qsp <- function() {
     #    "no tumor compartment was included in the model. Instead, we used the
     #    free RIB concentration in CSF to calculate CDK4/6 occupancy."
     # =====================================================================
-    d/dt(complex_cdk4_csf) <- koff / kd_cdk4 * free_cdk4 * ccsf - koff * complex_cdk4_csf
-    d/dt(complex_cdk6_csf) <- koff / kd_cdk6 * free_cdk6 * ccsf - koff * complex_cdk6_csf
+    d/dt(complex_cdk4_csf) <- koff / kd_cdk4 * cdk4_unbound * ccsf - koff * complex_cdk4_csf
+    d/dt(complex_cdk6_csf) <- koff / kd_cdk6 * cdk6_unbound * ccsf - koff * complex_cdk6_csf
 
     # =====================================================================
     # 4. Occupancy per isoform, as a percentage. Zhang 2026 uses a CDK4/6
@@ -283,7 +283,7 @@ Zhang_2026_ribociclib_qsp <- function() {
     occCdk6Csf <- 100 * complex_cdk6_csf / cdk0
 
     # Mass-balance check quantities: each equals cdk0 at all times.
-    totalCdk4Csf <- free_cdk4 + complex_cdk4_csf
-    totalCdk6Csf <- free_cdk6 + complex_cdk6_csf
+    csf_cdk4_total <- cdk4_unbound + complex_cdk4_csf
+    csf_cdk6_total <- cdk6_unbound + complex_cdk6_csf
   })
 }

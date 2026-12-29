@@ -67,7 +67,7 @@ Every parameter in `ini()` carries an in-file trailing comment identifying its s
 
 # Virtual cohort
 
-Because the published PBK models are deterministic (no inter-individual variability or residual error), simulations evaluate the typical 0.25 kg rat (`WT = 0.25`) across the exact dose levels and routes from Table 3 and Figure 5. Doses are converted from `mg/kg bw` to `umol` using `amt = dose_mg_kg * WT * 1000 / MW`, where `MW` is `296.403` g/mol for EE2 (SI2) and standard molecular weights `270.24` (GEN), `268.22` (COU), and `345.65` g/mol (MXC). Oral doses enter `transit1` and IV bolus doses enter `a_blood`. All observation records target the ODE state `a_blood` (returning both `Cc` and `Cfree`).
+Because the published PBK models are deterministic (no inter-individual variability or residual error), simulations evaluate the typical 0.25 kg rat (`WT = 0.25`) across the exact dose levels and routes from Table 3 and Figure 5. Doses are converted from `mg/kg bw` to `umol` using `amt = dose_mg_kg * WT * 1000 / MW`, where `MW` is `296.403` g/mol for EE2 (SI2) and standard molecular weights `270.24` (GEN), `268.22` (COU), and `345.65` g/mol (MXC). Oral doses enter `transit1` and IV bolus doses enter `a_blood`. All observation records target the ODE state `a_blood` (returning both `Cc` and `Cc_unbound`).
 
 ```{r cohort}
 bw_ref <- 0.25

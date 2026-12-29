@@ -218,8 +218,8 @@ ggplot(sim_mad |> filter(baseline == "nominal"), aes(time, Cc, colour = treatmen
        caption = "Replicates Figure 3a of Spinosa 2026.")
 
 sim_mad |>
-  select(baseline, treatment, time, il17_total_central) |>
-  tidyr::pivot_wider(names_from = baseline, values_from = il17_total_central) |>
+  select(baseline, treatment, time, il17_central_total) |>
+  tidyr::pivot_wider(names_from = baseline, values_from = il17_central_total) |>
   ggplot(aes(time, nominal * 1e6)) +
   geom_ribbon(aes(ymin = low * 1e6, ymax = high * 1e6), alpha = 0.3) +
   geom_line() +
@@ -243,9 +243,9 @@ ev_iv <- tibble::tibble(id = seq_along(iv_doses), dose = iv_doses) |>
   mutate(amt = ifelse(time == 0, dose, 0), evid = ifelse(time == 0, 1, 0), cmt = "central")
 neut <- solve_typical(rx_bits, ev_iv, keep = "dose", returnType = "data.frame") |>
   filter(time == 28) |>
-  select(dose, starts_with("il17_pctfree"), starts_with("il13_pctfree")) |>
+  select(dose, matches("^il1[37]_pct_.*_unbound$")) |>
   tidyr::pivot_longer(-dose, names_to = c("cytokine", "location"),
-                      names_pattern = "(il1[37])_pctfree_(.*)", values_to = "pct_free")
+                      names_pattern = "(il1[37])_pct_(.*)_unbound", values_to = "pct_free")
 
 ggplot(neut, aes(dose, pct_free, linetype = location)) +
   geom_line() +

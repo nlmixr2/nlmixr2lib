@@ -193,8 +193,8 @@ Schmidt_2009_linezolid <- function() {
     delay_kill   <- 1 - exp(-dks * t)
 
     # ---- Logistic carrying-capacity factor (plat in (0,1)) ----
-    ntot <- bact_susceptible + bact_persister
-    plat <- 1 - ntot / popmax
+    n_total <- bact_susceptible + bact_persister
+    plat <- 1 - n_total / popmax
 
     # ---- Emax drug-induced killing of the susceptible subpopulation ----
     kill <- kmax * central / (ec50 + central) * delay_kill
@@ -225,7 +225,7 @@ Schmidt_2009_linezolid <- function() {
     bact_persister(0)   <- ninit * (1 - fsusc)
 
     # ---- Observation: log10 of total viable count ----
-    log_cfu <- log10(ntot)
+    log_cfu <- log10(n_total)
     log_cfu ~ add(addSd)
   })
 }

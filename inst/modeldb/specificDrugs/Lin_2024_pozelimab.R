@@ -12,7 +12,7 @@ Lin_2024_pozelimab <- function() {
     depot = list(analyte = "pozelimab", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "pozelimab", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "pozelimab", units = "mg", specimen = "plasma", verified = FALSE),
-    total_target = list(analyte = "C5", units = "mg", specimen = "plasma", verified = FALSE)
+    target_total = list(analyte = "C5", units = "mg", specimen = "plasma", verified = FALSE)
   )
 
   covariateData <- list(
@@ -154,16 +154,16 @@ Lin_2024_pozelimab <- function() {
     # All concentrations in uM; central state in umol; total_target state in uM.
     # ---------------------------------------------------------------------------
     Ctot   <- central / vc
-    discR  <- 2*Ctot + kD - total_target
-    R      <- 0.5 * (-discR + sqrt(discR*discR + 4*kD*total_target))
+    discR  <- 2*Ctot + kD - target_total
+    R      <- 0.5 * (-discR + sqrt(discR*discR + 4*kD*target_total))
     denom2 <- (kD + R)^2
-    Cu     <- Ctot * kD * kD / denom2
+    c_unbound     <- Ctot * kD * kD / denom2
 
     # ---------------------------------------------------------------------------
     # Initial condition for total C5 (uM) per paper R0 = ksyn/kdeg + theta_R0.
     # No drug dosing prior to t = 0, so total_target(0) = R(0) = R0.
     # ---------------------------------------------------------------------------
-    total_target(0) <- ksyn/kdeg + theta_r0
+    target_total(0) <- ksyn/kdeg + theta_r0
 
     # ---------------------------------------------------------------------------
     # Bioavailability and dose -> umol amount conversions (mg / MW_kDa = umol).
@@ -178,10 +178,10 @@ Lin_2024_pozelimab <- function() {
     # multiply Supplemental Text 1's dC_tot/dt equation by Vc).
     # ---------------------------------------------------------------------------
     d/dt(depot)       <- -ka*depot
-    d/dt(central)     <-  ka*depot + (q/vp)*peripheral1 - (cl + q)*Cu -
+    d/dt(central)     <-  ka*depot + (q/vp)*peripheral1 - (cl + q)*c_unbound -
                           vc * (Ctot*R/denom2) * (2*kint1*kD + kint2*R)
-    d/dt(peripheral1) <-  q*Cu - (q/vp)*peripheral1
-    d/dt(total_target) <- ksyn - kdeg*total_target -
+    d/dt(peripheral1) <-  q*c_unbound - (q/vp)*peripheral1
+    d/dt(target_total) <- ksyn - kdeg*target_total -
                           (2*Ctot*R/denom2) * (kD*(kint1 - kdeg) + R*(kint2 - kdeg))
 
     # ---------------------------------------------------------------------------
@@ -190,9 +190,9 @@ Lin_2024_pozelimab <- function() {
     # for simulation use (they are not observation-fit endpoints).
     # ---------------------------------------------------------------------------
     Cc           <- Ctot           * MW_drug_kDa
-    Rtot         <- total_target   * MW_target_kDa
-    free_drug    <- Cu             * MW_drug_kDa
-    free_target  <- R              * MW_target_kDa
+    Rtot         <- target_total   * MW_target_kDa
+    Cc_unbound    <- c_unbound             * MW_drug_kDa
+    target_unbound  <- R              * MW_target_kDa
 
     # ---------------------------------------------------------------------------
     # Residual-error models

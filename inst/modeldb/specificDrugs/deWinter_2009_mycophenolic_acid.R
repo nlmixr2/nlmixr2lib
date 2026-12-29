@@ -288,10 +288,10 @@ deWinter_2009_mycophenolic_acid <- function() {
     #   d(bMPA)/dt  = k24 * [fMPA]  * (BMAX - bMPA - bMPAG) - k42 * bMPA
     #   d(bMPAG)/dt = k56 * [fMPAG] * (BMAX - bMPA - bMPAG) - k65 * bMPAG
     # ------------------------------------------------------------------
-    free_sites          <- bmax - complex - complex_mpag
-    rate_mpa_bind       <- kon * fMPA_conc  * free_sites
+    sites_unbound          <- bmax - complex - complex_mpag
+    rate_mpa_bind       <- kon * fMPA_conc  * sites_unbound
     rate_mpa_release    <- koff * complex
-    rate_mpag_bind      <- kon_mpag * fMPAG_conc * free_sites
+    rate_mpag_bind      <- kon_mpag * fMPAG_conc * sites_unbound
     rate_mpag_release   <- koff_mpag * complex_mpag
 
     # ------------------------------------------------------------------

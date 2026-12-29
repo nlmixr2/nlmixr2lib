@@ -210,7 +210,7 @@ Inoue_2025_valemetostat_dose_reduction <- function() {
     # Inoue 2025 Table S9, 'Population mean' 0.0938 (0.0360, 0.207); Rhat 1.00, ESS-bulk 11,178
 
     # ----- Exposure effect -----
-    cov_cssu_logit <- log(0.586)
+    cov_css_unbound_logit <- log(0.586)
     label("Log-odds of dose reduction due to a TEAE per 13.7 ng/mL increase in unbound valemetostat Cavgtte (unitless)")
     # Inoue 2025 Table S9, 'Unbound Cavg up to dose reduction (Cavgtte)' 0.586 (0.179, 1.84); Rhat 1.00, ESS-bulk 10,455
 
@@ -355,7 +355,7 @@ Inoue_2025_valemetostat_dose_reduction <- function() {
                  cov_line_4l_plus_slope * LINE_4L_PLUS
 
     # ----- Linear exposure term on the standardized scale -----
-    expo_effect <- cov_cssu_logit * zexpo
+    expo_effect <- cov_css_unbound_logit * zexpo
 
     # ----- Linear predictor -----
     logit_dose_reduction <- logit_ref + expo_effect + cov_logit + cov_slope * zexpo

@@ -72,8 +72,8 @@ Supplementary Table S2 and the authors' as-run Monolix 2019R1 source
 | Glutamate `g` (back-solved) | from Leu/KIC baseline | eq. 12-13 |
 | BCKA oxidation `kcat_kic/kiv/kmv`, `kd_*_bckd` | Table S2 'BCKA oxidation' | eq. 14; Pettit 1978 |
 | BCKDK/PP2Cm quasi-steady-state BCKD | quadratic solution | eq. 17-22; Paxton 1984, Wynn 2012 |
-| Systemic enzyme levels `bcat`, `bckd_tot`, `kin_phosp_rat` | 0.765, 20 (fixed), 4586.9 uM | Table S2 (fitted) |
-| Cardiac enzyme levels `bcat_h`, `bckd_tot_h`, `kin_phosp_rat_h` | 216.93, 366.61, 1.8 (healthy) | Table S2 (fitted) |
+| Systemic enzyme levels `bcat`, `bckd_total`, `kin_phosp_rat` | 0.765, 20 (fixed), 4586.9 uM | Table S2 (fitted) |
+| Cardiac enzyme levels `bcat_h`, `bckd_h_total`, `kin_phosp_rat_h` | 216.93, 366.61, 1.8 (healthy) | Table S2 (fitted) |
 | LVEF turnover `kpr`, `lvef_gain`, `lvef_to` | 0.010375 /h, 31.34, 0.0043 /h | Table S2 (eq. 23-24); Chen 2019 |
 | Dietary BCAA intake `ra_*` | 5 g/day food, Leu 0.9% / Ile,Val 0.6% | eq. 5; Table S2 |
 
@@ -263,7 +263,7 @@ stopifnot(ref$bcaa_ox_heart[1] > 0.5, ref$bcaa_ox_heart[1] < 6)
 - **As-run code over the printed table.** Where the authors' Monolix source and
   Supplementary Table S2 disagree, the model follows the as-run code: `kd_bt2`
   405.749 uM (table rounds to 406), `kin_phosp_rat` 4586.9 (table 4590),
-  `bcat_h` 216.93 / `bckd_tot_h` 366.61 (table 217 / 367), `lvef_gain`
+  `bcat_h` 216.93 / `bckd_h_total` 366.61 (table 217 / 367), `lvef_gain`
   (the paper's `keff`) 31.34 (table 31.3), `lvef_to` 0.0043 (table 0.00432),
   and `v_heart` 9.5e-5 L (table 9e-5). The plasma BCKA baselines used as
   initial conditions are the Monolix values (KIC 18.4, KIV 16.5, KMV 20.3 uM);

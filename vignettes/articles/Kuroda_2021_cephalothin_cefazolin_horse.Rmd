@@ -269,13 +269,13 @@ calc_ss_ft_mic <- function(mod_typ, dose_per_kg, taus, mic_grid) {
       mod_typ, events = ev, returnType = "data.frame",
       rtol = 1e-9, atol = 1e-11
     ) |>
-      filter(!is.na(Cu))
+      filter(!is.na(Cc_unbound))
     tibble(
       dose_label = paste0(dose_per_kg, " mg/kg"),
       tau = tau,
       regimen = paste0("q", tau, "h"),
       mic = mic_grid,
-      ft_pct = vapply(mic_grid, function(m) 100 * mean(s$Cu > m), numeric(1))
+      ft_pct = vapply(mic_grid, function(m) 100 * mean(s$Cc_unbound > m), numeric(1))
     )
   }) |>
     bind_rows()
@@ -359,7 +359,7 @@ recommendation reported by Kuroda 2021:
 In addition, the Discussion reports that after a single 22 mg/kg IV dose of CET,
 the raw observed time that free CET exceeded the *S. zooepidemicus* MIC90
 (0.12 mg/L) was 3.7 +/- 0.9 h across the 12 horses. The typical-value model
-gives `r round(sum(sim_cet$Cu[sim_cet$id == 1] > 0.12) * 0.05, 2)` h on the
+gives `r round(sum(sim_cet$Cc_unbound[sim_cet$id == 1] > 0.12) * 0.05, 2)` h on the
 coarse grid (3.97 h on a 0.005 h grid), well within one standard deviation of
 the reported mean.
 

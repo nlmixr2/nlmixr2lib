@@ -64,12 +64,12 @@ Chen_2021_neutrophil_qsp <- function() {
     "other_is",
     "lymph_node",
     "depot_fil",
-    "c_gcsf_tot",
+    "c_gcsf_total",
     "depot_peg",
     "tran1_peg",
     "tran2_peg",
     "tran3_peg",
-    "c_peg_tot",
+    "c_peg_total",
     "ptx_central",
     "ptx_periph1",
     "ptx_periph2",
@@ -80,7 +80,7 @@ Chen_2021_neutrophil_qsp <- function() {
 
   dosing <- c(
     "depot_fil",
-    "c_gcsf_tot",
+    "c_gcsf_total",
     "depot_peg",
     "ptx_central",
     "cpt_central"
@@ -239,12 +239,12 @@ Chen_2021_neutrophil_qsp <- function() {
     ),
     lymph_node = list(analyte = "lymph node neutrophils", units = "cells/L", specimen = "lymph", verified = TRUE),
     depot_fil = list(analyte = "filgrastim", units = "ug", specimen = "administration site", verified = TRUE),
-    c_gcsf_tot = list(analyte = "total G-CSF and filgrastim", units = "ng/mL", specimen = "plasma", verified = TRUE),
+    c_gcsf_total = list(analyte = "total G-CSF and filgrastim", units = "ng/mL", specimen = "plasma", verified = TRUE),
     depot_peg = list(analyte = "pegfilgrastim", units = "ug/kg", specimen = "administration site", verified = TRUE),
     tran1_peg = list(analyte = "pegfilgrastim", units = "ug/kg", specimen = "administration site", verified = TRUE),
     tran2_peg = list(analyte = "pegfilgrastim", units = "ug/kg", specimen = "administration site", verified = TRUE),
     tran3_peg = list(analyte = "pegfilgrastim", units = "ug/kg", specimen = "administration site", verified = TRUE),
-    c_peg_tot = list(analyte = "total pegfilgrastim", units = "ng/mL", specimen = "plasma", verified = TRUE),
+    c_peg_total = list(analyte = "total pegfilgrastim", units = "ng/mL", specimen = "plasma", verified = TRUE),
     ptx_central = list(analyte = "paclitaxel", units = "mg", specimen = "plasma", verified = TRUE),
     ptx_periph1 = list(analyte = "paclitaxel", units = "mg", specimen = "tissue", verified = TRUE),
     ptx_periph2 = list(analyte = "paclitaxel", units = "mg", specimen = "tissue", verified = TRUE),
@@ -645,9 +645,9 @@ Chen_2021_neutrophil_qsp <- function() {
     n_blood_0 <- (blood_seg_vein_0 * v_vein + blood_seg_artery_0 * v_artery +
       blood_band_vein_0 * v_vein + blood_marg_vein_0 * v_vein +
       blood_marg_artery_0 * v_artery) / (v_vein + v_artery)
-    r_tot_0      <- 1e-9 * den_gcsf * n_blood_0
-    c_gcsf_tot_0 <- c0_gcsf + r_tot_0 * c0_gcsf / (kd_gcsf + c0_gcsf)
-    k_gcsf_prod  <- kel_gcsf * c0_gcsf + kint_gcsf * r_tot_0 * c0_gcsf / (kd_gcsf + c0_gcsf)
+    receptor_0_total      <- 1e-9 * den_gcsf * n_blood_0
+    c_gcsf_0_total <- c0_gcsf + receptor_0_total * c0_gcsf / (kd_gcsf + c0_gcsf)
+    k_gcsf_prod  <- kel_gcsf * c0_gcsf + kint_gcsf * receptor_0_total * c0_gcsf / (kd_gcsf + c0_gcsf)
 
     # =========================================================================
     # 3. Dynamic G-CSF / pegfilgrastim competitive rapid binding and PD
@@ -656,16 +656,16 @@ Chen_2021_neutrophil_qsp <- function() {
     n_blood <- (blood_seg_vein * v_vein + blood_seg_artery * v_artery +
       blood_band_vein * v_vein + blood_marg_vein * v_vein +
       blood_marg_artery * v_artery) / (v_vein + v_artery)
-    r_tot <- 1e-9 * den_gcsf * n_blood
+    target_total <- 1e-9 * den_gcsf * n_blood
 
-    c_gcsf_tot_pos <- max(c_gcsf_tot, 0)
-    c_peg_tot_pos  <- max(c_peg_tot, 0)
-    c_lig_tot      <- c_peg_tot_pos + c_gcsf_tot_pos
-    denom_rb <- (r_tot - c_lig_tot + kd_gcsf) +
-      sqrt((r_tot + c_lig_tot + kd_gcsf)^2 - 4 * c_lig_tot * r_tot)
-    c_gcsf_free <- (2 * c_gcsf_tot_pos * kd_gcsf) / denom_rb
-    c_peg_free  <- (2 * c_peg_tot_pos * kd_gcsf) / denom_rb
-    c_gcsf_act  <- c_gcsf_free + c_peg_free
+    c_gcsf_pos_total <- max(c_gcsf_total, 0)
+    c_peg_pos_total  <- max(c_peg_total, 0)
+    c_lig_total      <- c_peg_pos_total + c_gcsf_pos_total
+    denom_rb <- (target_total - c_lig_total + kd_gcsf) +
+      sqrt((target_total + c_lig_total + kd_gcsf)^2 - 4 * c_lig_total * target_total)
+    c_gcsf_unbound <- (2 * c_gcsf_pos_total * kd_gcsf) / denom_rb
+    c_peg_unbound  <- (2 * c_peg_pos_total * kd_gcsf) / denom_rb
+    c_gcsf_act  <- c_gcsf_unbound + c_peg_unbound
 
     vn       <- 1 + emax_gcsf_marg * c_gcsf_act / (ec50_gcsf_marg + c_gcsf_act)
     fs1      <- 1 + emax_gcsf_pcm * c_gcsf_act / (ec50_gcsf_pc + c_gcsf_act)
@@ -756,17 +756,17 @@ Chen_2021_neutrophil_qsp <- function() {
     # SC filgrastim dose in ug into depot_fil (ug/h / L = ng/mL/h)
     # IV filgrastim dose in ug into c_gcsf_tot with f(c_gcsf_tot) = 1 / v_fil
     d/dt(depot_fil) <- -ka_fil * depot_fil
-    d/dt(c_gcsf_tot) <- f_fil * ka_fil * depot_fil / v_fil +
-      k_gcsf_prod - kel_gcsf * c_gcsf_free - kint_gcsf * (c_gcsf_tot_pos - c_gcsf_free)
-    f(c_gcsf_tot) <- 1 / v_fil
+    d/dt(c_gcsf_total) <- f_fil * ka_fil * depot_fil / v_fil +
+      k_gcsf_prod - kel_gcsf * c_gcsf_unbound - kint_gcsf * (c_gcsf_pos_total - c_gcsf_unbound)
+    f(c_gcsf_total) <- 1 / v_fil
 
     # Exogenous pegfilgrastim SC PK (dose in ug/kg into depot_peg; 1000*(ug/kg)/(mL/kg) = ng/mL)
     d/dt(depot_peg) <- -ka_peg * depot_peg
     d/dt(tran1_peg) <- ka_peg * depot_peg - (3 / tlag_peg) * tran1_peg
     d/dt(tran2_peg) <- (3 / tlag_peg) * tran1_peg - (3 / tlag_peg) * tran2_peg
     d/dt(tran3_peg) <- (3 / tlag_peg) * tran2_peg - (3 / tlag_peg) * tran3_peg
-    d/dt(c_peg_tot) <- 1000 * f_peg * (3 / tlag_peg) * tran3_peg / v_peg -
-      kel_peg * c_peg_free - kint_peg * (c_peg_tot_pos - c_peg_free)
+    d/dt(c_peg_total) <- 1000 * f_peg * (3 / tlag_peg) * tran3_peg / v_peg -
+      kel_peg * c_peg_unbound - kint_peg * (c_peg_pos_total - c_peg_unbound)
 
     # Paclitaxel 3-compartment PK (dose in mg into ptx_central)
     d/dt(ptx_central) <- -(cl_ptx + q1_ptx + q2_ptx) / v1_ptx * ptx_central +
@@ -811,7 +811,7 @@ Chen_2021_neutrophil_qsp <- function() {
     other_v(0)           <- other_v_0
     other_is(0)          <- other_is_0
     lymph_node(0)        <- lymph_node_0
-    c_gcsf_tot(0)        <- c_gcsf_tot_0
+    c_gcsf_total(0)        <- c_gcsf_0_total
 
     # =========================================================================
     # 7. Observations (DataS1.for OUTPUT; residual error magnitudes not
@@ -822,8 +822,8 @@ Chen_2021_neutrophil_qsp <- function() {
     bloodSeg   <- (blood_seg_vein * v_vein + blood_seg_artery * v_artery) / (1e9 * (v_vein + v_artery))
     bloodBand  <- (blood_band_vein * v_vein) / (1e9 * (v_vein + v_artery))
     bloodMarg  <- (blood_marg_vein * v_vein + blood_marg_artery * v_artery) / (1e9 * (v_vein + v_artery))
-    Cc_gcsf    <- c_gcsf_free
-    Cc_peg     <- c_peg_free
+    Cc_gcsf    <- c_gcsf_unbound
+    Cc_peg     <- c_peg_unbound
     Cc_ptx     <- c_ptx_nM
     Cc_cpt     <- c_cpt_uM
     lungNeut   <- (lung_v * v_lung_v + lung_is * v_lung_is) / (v_lung_v + v_lung_is)

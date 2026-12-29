@@ -180,11 +180,11 @@ sim_typical <- rxode2::rxSolve(
 
 ```{r figure-3, fig.cap = "Replicates Figure 3 of Ollier 2015: typical-value plasma concentration profiles of free (Cc) and total (Rtotal) ropivacaine by hepatic-resection cohort."}
 sim_typical |>
-  dplyr::select(id, time, cohort, Cc, Rtotal) |>
-  tidyr::pivot_longer(c(Cc, Rtotal), names_to = "species", values_to = "conc") |>
+  dplyr::select(id, time, cohort, Cc, Cc_total) |>
+  tidyr::pivot_longer(c(Cc, Cc_total), names_to = "species", values_to = "conc") |>
   dplyr::mutate(species = dplyr::recode(species,
                                         Cc = "Free (Rfree)",
-                                        Rtotal = "Total (Rfree + Rbound)")) |>
+                                        Cc_total = "Total (Rfree + Rbound)")) |>
   # Typical-value simulation: one profile per (cohort, WT); take the first
   # subject in each cohort as the representative typical patient.
   dplyr::filter(id %in% c(1L, n_per_arm + 1L)) |>
@@ -203,8 +203,8 @@ sim_typical |>
 
 ```{r figure-1, fig.cap = "Replicates Figure 1 of Ollier 2015: free ropivacaine fraction (Rfree / Rtotal) over time under the stochastic virtual cohort. Envelope = 5-95 percentile band; line = median."}
 sim |>
-  dplyr::filter(time > 0, Rtotal > 0) |>
-  dplyr::mutate(free_fraction = Cc / Rtotal) |>
+  dplyr::filter(time > 0, Cc_total > 0) |>
+  dplyr::mutate(free_fraction = Cc / Cc_total) |>
   dplyr::group_by(time) |>
   dplyr::summarise(
     q05 = quantile(free_fraction, 0.05, na.rm = TRUE),

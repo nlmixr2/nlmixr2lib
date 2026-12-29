@@ -222,7 +222,7 @@ Vaccari_2024_pfos_pbpk <- function() {
     # free-concentration basis of the listing (init APlas = ca0_plasma*VPlas,
     # where APlas holds the free amount). They do not set the sampling-time
     # prediction, which is governed by the exposure.
-    c0_plasma_free <- fixed(2.3) ; label("Initial plasma free-concentration anchor (ug/L)")               # init APlas = 2.3*VPlas
+    c0_plasma_unbound <- fixed(2.3) ; label("Initial plasma free-concentration anchor (ug/L)")               # init APlas = 2.3*VPlas
     c0_gut        <- fixed(1.3) ; label("Initial gut concentration (ug/L)")                              # init AG = 1.3*VG
     c0_liver        <- fixed(6.1) ; label("Initial liver concentration (ug/L)")                            # init AL = 6.1*VL
     c0_fat        <- fixed(0.8) ; label("Initial fat concentration (ug/L)")                              # init AF = 0.8*VF
@@ -245,12 +245,12 @@ Vaccari_2024_pfos_pbpk <- function() {
     kp_gut    <- exp(lkp_gut)
 
     # Free fractions in tissues: FreeX = Free/PX.
-    free_liver  <- fu / kp_liver
-    free_fat    <- fu / kp_fat
-    free_kidney <- fu / kp_kidney
-    free_skin   <- fu / kp_skin
-    free_rest   <- fu / kp_rest
-    free_gut    <- fu / kp_gut
+    fu_over_kp_liver  <- fu / kp_liver
+    fu_over_kp_fat    <- fu / kp_fat
+    fu_over_kp_kidney <- fu / kp_kidney
+    fu_over_kp_skin   <- fu / kp_skin
+    fu_over_kp_rest   <- fu / kp_rest
+    fu_over_kp_gut    <- fu / kp_gut
 
     # --- Scaled flows (L/h) and volumes (L) -----------------------------
     qc  <- qcc * WT^0.75          # cardiac output
@@ -287,8 +287,8 @@ Vaccari_2024_pfos_pbpk <- function() {
     # --- Concentrations -------------------------------------------------
     # Plasma holds the FREE amount, so the total plasma concentration (CA,
     # the reported serum level) divides the free concentration by fu.
-    ca_free <- plasma / v_plasma
-    ca      <- ca_free / fu
+    ca_unbound <- plasma / v_plasma
+    ca      <- ca_unbound / fu
     cg      <- gut / v_gut
     cl      <- liver / v_liver
     cf      <- fat / v_fat
@@ -301,26 +301,26 @@ Vaccari_2024_pfos_pbpk <- function() {
     # written INLINE (filtrate / v_filtrate), because a named intermediate
     # that reads an ODE state can silently evaluate to zero inside d/dt()
     # in the nlmixr2 model-function form (cf. Verner_2015_pfos_pbpk.R).
-    d/dt(plasma) <- qf * cf * free_fat +
-                    (ql + qg) * cl * free_liver +
-                    qr * cr * free_rest +
-                    qsk * csk * free_skin +
-                    qk * ck * free_kidney -
+    d/dt(plasma) <- qf * cf * fu_over_kp_fat +
+                    (ql + qg) * cl * fu_over_kp_liver +
+                    qr * cr * fu_over_kp_rest +
+                    qsk * csk * fu_over_kp_skin +
+                    qk * ck * fu_over_kp_kidney -
                     qcp * ca * fu -
                     n_menst * SEXF * ca * qcp
 
-    d/dt(gut) <- qg * (ca * fu - cg * free_gut) +
+    d/dt(gut) <- qg * (ca * fu - cg * fu_over_kp_gut) +
                  intake_food +
                  intake_well * doseon_well +
                  intake_tap1 -
                  intake_tap2 * doseon_2017
 
-    d/dt(liver) <- ql * ca * fu + qg * cg * free_gut -
-                   (ql + qg) * cl * free_liver
+    d/dt(liver) <- ql * ca * fu + qg * cg * fu_over_kp_gut -
+                   (ql + qg) * cl * fu_over_kp_liver
 
-    d/dt(fat) <- qf * (ca * fu - cf * free_fat)
+    d/dt(fat) <- qf * (ca * fu - cf * fu_over_kp_fat)
 
-    d/dt(kidney) <- qk * (ca * fu - ck * free_kidney) +
+    d/dt(kidney) <- qk * (ca * fu - ck * fu_over_kp_kidney) +
                     tm * (filtrate / v_filtrate) / (km + filtrate / v_filtrate)
 
     d/dt(filtrate) <- qfil * (ca * fu - filtrate / v_filtrate) -
@@ -328,15 +328,15 @@ Vaccari_2024_pfos_pbpk <- function() {
 
     d/dt(urine) <- qfil * (filtrate / v_filtrate) - kurine * urine
 
-    d/dt(skin) <- qsk * (ca * fu - csk * free_skin)
+    d/dt(skin) <- qsk * (ca * fu - csk * fu_over_kp_skin)
 
-    d/dt(rest) <- qr * (ca * fu - cr * free_rest)
+    d/dt(rest) <- qr * (ca * fu - cr * fu_over_kp_rest)
 
     # --- Initial conditions ---------------------------------------------
     # Plasma state holds the free amount (free conc * volume); tissue states
     # hold the total amount (total conc * volume). Filtrate, urine and skin
     # start empty (the dermal route is off).
-    plasma(0) <- c0_plasma_free * v_plasma
+    plasma(0) <- c0_plasma_unbound * v_plasma
     gut(0)    <- c0_gut * v_gut
     liver(0)  <- c0_liver * v_liver
     fat(0)    <- c0_fat * v_fat

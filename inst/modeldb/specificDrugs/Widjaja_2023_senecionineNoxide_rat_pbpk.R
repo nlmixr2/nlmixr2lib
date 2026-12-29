@@ -244,8 +244,8 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     "f_oral_sen",
     "f_oral_seno",
     "fbw",
-    "fubsen",
-    "fubseno",
+    "fu_blood_sen",
+    "fu_blood_seno",
     "k_ileum_cecum_sen",
     "k_ileum_cecum_seno",
     "k_small_intestine_liver",
@@ -387,9 +387,9 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     # =====================================================================
     gfr <- fixed(0.08)
     label("Glomerular filtration rate (L/h)") # Table 1S, GFR (0.0052 * BW * 60; Walton 2003)
-    fubseno <- fixed(0.987)
+    fu_blood_seno <- fixed(0.987)
     label("Fraction unbound of SENO (unitless)") # Table 1S, Fub_SENO (QIVIVE tools)
-    fubsen <- fixed(0.491)
+    fu_blood_sen <- fixed(0.491)
     label("Fraction unbound of SEN (unitless)") # Table 1S, Fub_SEN (QIVIVE tools)
 
     # =====================================================================
@@ -475,8 +475,8 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     # Aerobic 7-GS-DHP formation from SEN in liver (first-order).
     rLM4 <- Lslope2 * CVL_sen
     # Glomerular filtration (umol/h).
-    rGF_seno <- gfr * CVK_seno * fubseno
-    rGF_sen <- gfr * CVK_sen * fubsen
+    rGF_seno <- gfr * CVK_seno * fu_blood_seno
+    rGF_sen <- gfr * CVK_sen * fu_blood_sen
 
     # =====================================================================
     # Senecionine N-oxide (SENO) main-model ODEs

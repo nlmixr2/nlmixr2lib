@@ -114,19 +114,19 @@ SanchezDengra_2021_fleroxacin_rat_pbpk_mdck <- function() {
     # fu,plasma * Cp, unbound brain is SC3 * fu,brain * Cb, and all CSF drug
     # is unbound.
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cbrain <- brain / vbrain
-    Cu_brain <- sc3 * fu_brain * Cbrain
+    Cbrain_unbound <- sc3 * fu_brain * Cbrain
     Ccsf <- csf / v_csf
 
     # Equations 4-8 written for amounts (state = volume x concentration).
     # Equation 9 (the zero-order input k0 is supplied as an infusion event
     # into central rather than written into the ODE)
-    d/dt(central) <- - ps_bbb_in * Cu + ps_bbb_out * Cu_brain -
-      ps_bcsfb_in * Cu + ps_bcsfb_out * Ccsf + q_csf_plasma * Ccsf - kel * central
+    d/dt(central) <- - ps_bbb_in * Cc_unbound + ps_bbb_out * Cbrain_unbound -
+      ps_bcsfb_in * Cc_unbound + ps_bcsfb_out * Ccsf + q_csf_plasma * Ccsf - kel * central
     # Equation 5
-    d/dt(brain) <- ps_bbb_in * Cu - ps_bbb_out * Cu_brain - q_brain_interstitial_csf * Cu_brain
+    d/dt(brain) <- ps_bbb_in * Cc_unbound - ps_bbb_out * Cbrain_unbound - q_brain_interstitial_csf * Cbrain_unbound
     # Equation 6
-    d/dt(csf) <- ps_bcsfb_in * Cu - ps_bcsfb_out * Ccsf - q_csf_plasma * Ccsf + q_brain_interstitial_csf * Cu_brain
+    d/dt(csf) <- ps_bcsfb_in * Cc_unbound - ps_bcsfb_out * Ccsf - q_csf_plasma * Ccsf + q_brain_interstitial_csf * Cbrain_unbound
   })
 }

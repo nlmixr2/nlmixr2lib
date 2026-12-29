@@ -2,7 +2,7 @@ Jamois_2025_tocilizumab_ra <- function() {
   description <- "Joint population PK / soluble IL-6 receptor (sIL-6R) model for intravenous and subcutaneous tocilizumab in adults with rheumatoid arthritis (RA) and children with systemic or polyarticular-course juvenile idiopathic arthritis (Jamois 2025 Table S1; the internally updated reference model that the CRS model adapts). Two-compartment tocilizumab disposition with first-order SC absorption and age-dependent SC bioavailability, parallel linear and Michaelis-Menten elimination, CL maturation with age; total sIL-6R described by the quasi-steady-state approximation of target-mediated drug disposition (an indirect-response model with inhibition of elimination)."
   reference <- "Jamois C, Turner DC, Gibiansky L, Li F, Menuet JF, Pereira LR, Lundberg L, Guerini E, Carlile DJ, Relf J, Wei MC, Kwan A, Frey N, Grange S. Tocilizumab Dosing for Management of T Cell-Engaging Bispecific Antibody-Related CRS in Patients With R/R B-Cell NHL. Clin Pharmacol Ther. 2025;118(4):917. doi:10.1002/cpt.3751"
   vignette <- "Jamois_2025_tocilizumab"
-  paper_specific_etas <- c("etaruv", "etaruv_total_target")
+  paper_specific_etas <- c("etaruv", "etaruv_target_total")
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
   dosing <- c("depot", "central")
 
@@ -10,7 +10,7 @@ Jamois_2025_tocilizumab_ra <- function() {
     depot = list(analyte = "tocilizumab", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "tocilizumab", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "tocilizumab", units = "mg", specimen = "tissue", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "total (unbound + tocilizumab-bound) soluble IL-6 receptor",
       units = "ng/mL",
       specimen = "serum",
@@ -151,10 +151,10 @@ Jamois_2025_tocilizumab_ra <- function() {
     etalkdeg ~ 0.012983219 # Table S6 OMEGA 11; Table S1 omega2 kdeg = 0.013
     etalkss ~ 0.0994 # Table S1 omega2 KSS = 0.0994
     etaruv ~ 0.127645999 # Table S6 OMEGA 13; Table S1 omega2 EPS,TCZ = 0.128; IIV on the tocilizumab residual-error magnitude
-    etaruv_total_target ~ 0.353774965 # Table S6 OMEGA 14; Table S1 omega2 EPS,sIL6R = 0.354; IIV on the sIL-6R residual-error magnitude
+    etaruv_target_total ~ 0.353774965 # Table S6 OMEGA 14; Table S1 omega2 EPS,sIL6R = 0.354; IIV on the sIL-6R residual-error magnitude
 
     # sIL-6R residual error: Y = log(RTOT) + exp(ETA(14)) * EPS(2), SIGMA(2,2) = 0.015.
-    expSd_total_target <- sqrt(0.014993567); label("Log-scale residual SD of total sIL-6R (unitless)") # Table S6 $SIGMA 2 = 0.014993567 (variance); Table S1 sigma2 sIL6R = 0.015
+    expSd_target_total <- sqrt(0.014993567); label("Log-scale residual SD of total sIL-6R (unitless)") # Table S6 $SIGMA 2 = 0.014993567 (variance); Table S1 sigma2 sIL6R = 0.015
   })
 
   model({
@@ -197,18 +197,18 @@ Jamois_2025_tocilizumab_ra <- function() {
 
     Cc <- central / vc
     # Tocilizumab-bound sIL-6R from the QSS relation (Table S6 $DES RC).
-    bound_target <- total_target * Cc / (kss + Cc)
+    target_bound <- target_total * Cc / (kss + Cc)
 
     # ---- ODEs (Table S6 $DES) ---------------------------------------------
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - vmax * central / (km + Cc) - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(total_target) <- kdeg * (rbase_target - total_target) - (kint - kdeg) * bound_target
+    d/dt(target_total) <- kdeg * (rbase_target - target_total) - (kint - kdeg) * target_bound
     f(depot) <- fdepot
-    total_target(0) <- rbase_target
+    target_total(0) <- rbase_target
 
     # ---- Derived outputs ---------------------------------------------------
-    free_target <- total_target - bound_target
+    target_unbound <- target_total - target_bound
     ro <- 100 * Cc / (kss + Cc) # sIL-6R occupancy (%)
 
     # ---- Residual error (Table S6 $ERROR) ---------------------------------
@@ -216,7 +216,7 @@ Jamois_2025_tocilizumab_ra <- function() {
     W <- (sdl - (sdl - sdh) * Cc / (sd50 + Cc)) * exp(etaruv)
     Cc ~ lnorm(W)
     # sIL-6R: Y = log(RTOT) + exp(ETA(14)) * EPS(2).
-    W_total_target <- expSd_total_target * exp(etaruv_total_target)
-    total_target ~ lnorm(W_total_target)
+    W_target_total <- expSd_target_total * exp(etaruv_target_total)
+    target_total ~ lnorm(W_target_total)
   })
 }

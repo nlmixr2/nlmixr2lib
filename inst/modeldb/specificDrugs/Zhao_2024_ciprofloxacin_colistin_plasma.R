@@ -258,7 +258,7 @@ Zhao_2024_ciprofloxacin_colistin_plasma <- function() {
     scrcl    <- fixed(0.182);    label("Slope of creatinine clearance on formed-colistin clearance (h/L)")          # PKPD_CIPCST_run422b.cpp $PARAM SCrCL : 0.182, used as CLcol*(1 + SCrCL*(CLCR-80)*60/1000)
     kp_kidney_cms <- fixed(12.9);     label("CMS kidney-to-plasma distribution coefficient (unitless)")                       # Supplementary Methods: "Kp_CMSkidney and Kp_CSTkidney ... the adopted values were 12.9 and 20.8"
     kp_kidney_cst <- fixed(20.8);     label("Colistin kidney-to-plasma distribution coefficient (unitless)")                  # Supplementary Methods: "Kp_CMSkidney and Kp_CSTkidney ... the adopted values were 12.9 and 20.8"
-    funb_cst  <- fixed(0.34);     label("Colistin unbound fraction in plasma (fraction)")                                 # Predictions of clinical drug effect: "0.34 for CST"; Supplementary Methods: f_u,p equal to 0.34
+    fu_cst  <- fixed(0.34);     label("Colistin unbound fraction in plasma (fraction)")                                 # Predictions of clinical drug effect: "0.34 for CST"; Supplementary Methods: f_u,p equal to 0.34
     conv_col  <- fixed(1163000);  label("Conversion factor from mol/L to mg/L for colistin (mg/mol)")      # Supplementary Methods: "using the conversion factor of 1 mol/L equivalent to 1163 g/L"
     ivf_kid   <- fixed(0.196);    label("Interstitial volume fraction of the kidney (fraction)")                          # Supplementary Methods: "dividing interstitial volume fraction (IVf = 0.196 for kidney)"
 
@@ -403,16 +403,16 @@ Zhao_2024_ciprofloxacin_colistin_plasma <- function() {
 
     # ---- 5. Concentrations ----------------------------------------------
     # Unbound fraction in interstitial fluid (Supplementary Eq. S3).
-    futCip <- 1 / (1 + ratio_ep * (1 - fu_cip) / fu_cip)
-    futCst <- 1 / (1 + ratio_ep * (1 - funb_cst) / funb_cst)
+    fu_interstitial_cip <- 1 / (1 + ratio_ep * (1 - fu_cip) / fu_cip)
+    fu_interstitial_cst <- 1 / (1 + ratio_ep * (1 - fu_cst) / fu_cst)
 
     cipPlasma <- cipCentral / vcCipI * fu_cip
-    cipKidneyConc <- cipKidney / vKid * futCip
+    cipKidneyConc <- cipKidney / vKid * fu_interstitial_cip
 
     cmsPlasma <- cms1Central / vc_cms + cms2Central / vc_cms
     cstPlasmaMolar <- cstCentral / vColI
-    cstPlasma <- cstPlasmaMolar * conv_col * funb_cst
-    cstKidneyConc <- cstKidney / vKid * conv_col * futCst / ivf_kid
+    cstPlasma <- cstPlasmaMolar * conv_col * fu_cst
+    cstKidneyConc <- cstKidney / vKid * conv_col * fu_interstitial_cst / ivf_kid
 
     # ---- 6. Concentrations driving the antibacterial effect -------------
     # THIS BLOCK is the only difference from the sibling kidney model.
@@ -477,12 +477,12 @@ Zhao_2024_ciprofloxacin_colistin_plasma <- function() {
     }
 
     # ---- 9. Density-dependent S-to-R transfer (Eqs. 9 and 10) -----------
-    btot <- bact_s1 + bact_r1 + bact_nc1 +
+    bact_total <- bact_s1 + bact_r1 + bact_nc1 +
       bact_s2 + bact_r2 + bact_nc2 +
       bact_s3 + bact_r3 + bact_nc3 +
       bact_s4 + bact_r4 + bact_nc4 + bact_pr
-    ksrS <- btot / bmax * (kgrow_susceptible - kdeath_bacteria)
-    ksrR <- btot / bmax * (kgrow_resistant - kdeath_bacteria)
+    ksrS <- bact_total / bmax * (kgrow_susceptible - kdeath_bacteria)
+    ksrR <- bact_total / bmax * (kgrow_resistant - kdeath_bacteria)
 
     # ---- 10. Growth cut-off below one bacterium in 2 mL -----------------
     vol <- 2

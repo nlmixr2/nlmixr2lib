@@ -187,7 +187,7 @@ Kosinski_2023_kidneyTransplant_egfr <- function() {
     label("Fractional change in k_recovery for no induction therapy (unitless)") # Table 2 ka induction 'None' = -0.015
 
     # Covariate effects on k_decline
-    cov_cni_free_k_decline_egfr <- -0.91
+    cov_nocni_k_decline_egfr <- -0.91
     label("Fractional change in k_decline for a calcineurin-inhibitor-free regimen (unitless)") # Table 2 ke 'CNI not used' = -0.91
     cov_age_donor_k_decline_egfr <- 0.020
     label("Fractional change in k_decline per year of donor age above 44 years (1/year)") # Table 2 ke 'Donor age' = 0.020
@@ -239,7 +239,7 @@ Kosinski_2023_kidneyTransplant_egfr <- function() {
         cov_induction_none_k_recovery_egfr * INDUCTION_NONE)
 
     k_decline_egfr <- exp(lk_decline_egfr + etalk_decline_egfr) *
-      (1 + cov_cni_free_k_decline_egfr * (1 - CONMED_CNI)) *
+      (1 + cov_nocni_k_decline_egfr * (1 - CONMED_CNI)) *
       (1 + cov_age_donor_k_decline_egfr * (AGE_DONOR - 44)) *
       (1 + cov_race_black_k_decline_egfr * RACE_BLACK)
 

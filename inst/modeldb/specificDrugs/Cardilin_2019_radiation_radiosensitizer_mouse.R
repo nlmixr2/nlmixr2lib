@@ -32,10 +32,7 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
   # radiation dose in Gy; radiosensitizer dose in mg/kg.
   units <- list(time = "day", dosing = "mg/kg", concentration = "ug/mL")
 
-  paper_specific_parameters <- c(
-    "lrbase_cycling_cells",
-    "lvf"
-  )
+  paper_specific_parameters <- c("lrbase_cycling_cells", "lvf", "lb_rad_total")
 
   compartmentData <- list(
     central = list(analyte = "radiosensitizer", units = "mg/kg", specimen = "plasma", verified = TRUE),
@@ -110,7 +107,7 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
     # 0.15 mL/ug, is therefore the short-term (LQ kill) enhancement; it
     # reproduces the reported 25% kill per 2 Gy fraction at 100 mg/kg.
     lb_rad <- log(0.15); label("Radiosensitizer enhancement of the LQ radiation kill (mL/ug)") # Table 1 row 'b' = 0.15 mL/ug (RSE 35%); Eq. 3 symbol a
-    lb_rad_tot <- log(0.42); label("Radiosensitizer enhancement of the accumulated radiation dose (mL/ug)") # Table 1 row 'a' = 0.42 mL/ug (RSE 31%); Eq. 7 symbol b; Figs. 5-6
+    lb_rad_total <- log(0.42); label("Radiosensitizer enhancement of the accumulated radiation dose (mL/ug)") # Table 1 row 'a' = 0.42 mL/ug (RSE 31%); Eq. 7 symbol b; Figs. 5-6
 
     # --- Radiosensitizer one-compartment PK (Eq. 1; summary values only) ---
     # The paper gives no PK parameter table. ke is from the reported 3 h
@@ -145,7 +142,7 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
     alpha <- exp(lalpha + etalalpha)
     beta <- alpha / abratio
     bRad <- exp(lb_rad)
-    bRadTot <- exp(lb_rad_tot)
+    bRad_total <- exp(lb_rad_total)
     kel <- exp(lkel)
     vf <- exp(lvf)
 
@@ -177,7 +174,7 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
     d/dt(damaged_cells1) <- kdeath * cycling_cells + kdeath * irrad1 + kdeath * irrad2 - kdeath * damaged_cells1
     d/dt(damaged_cells2) <- kdeath * damaged_cells1 - kdeath * damaged_cells2
     d/dt(damaged_cells3) <- kdeath * damaged_cells2 - kdeath * damaged_cells3
-    d/dt(rad_dose_cum) <- (1 + bRadTot * Cc) * rad_dose * krad * rad_depot
+    d/dt(rad_dose_cum) <- (1 + bRad_total * Cc) * rad_dose * krad * rad_depot
 
     # 5. Initial conditions (Eq. 8): V_i(0) = V0 (kk/kg)^(i-1), U_j(0) = 0,
     # IR_Tot(0) = 0 -- the pseudo-steady split that makes untreated growth

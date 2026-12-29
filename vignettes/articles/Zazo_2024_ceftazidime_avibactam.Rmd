@@ -156,7 +156,7 @@ tk_tab <- tk_sim |>
   dplyr::ungroup() |>
   dplyr::transmute(
     Condition = c("CAZ 2 + AVI 4 mg/L", "CAZ 4 + AVI 4 mg/L", "CAZ 8 + AVI 4 mg/L"),
-    Simulated = round(bactTotal, 2),
+    Simulated = round(bact_total, 2),
     `Published (Table 1)` = c(9.23, 8.78, 6.57),
     `Observed (Sy 2018)` = c(9.1, 8.0, 4.7)
   ) |>
@@ -187,9 +187,9 @@ gc_sim <- rxode2::rxSolve(
 
 cat(sprintf(
   "Drug-free control: t=0 %.2f, t=24 %.2f, t=168 %.2f log10 CFU/mL (Nmax = 9.89)\n",
-  gc_sim$bactTotal[1],
-  gc_sim$bactTotal[which.min(abs(gc_sim$time - 24))],
-  dplyr::last(gc_sim$bactTotal)
+  gc_sim$bact_total[1],
+  gc_sim$bact_total[which.min(abs(gc_sim$time - 24))],
+  dplyr::last(gc_sim$bact_total)
 ))
 ```
 
@@ -335,7 +335,7 @@ solve_pop <- function(mod, ev) {
     as.data.frame() |>
     # rxSolve returns every model variable; keep only what the figures, the
     # Table 3 replication and the NCA need, so peak memory stays modest.
-    dplyr::select(id, time, Cc_caz, Cc_avi, bactTotal,
+    dplyr::select(id, time, Cc_caz, Cc_avi, bact_total,
                   arm, source, pop, crcl_stratum, tau, WT, CRCL)
 }
 
@@ -347,7 +347,7 @@ sim <- dplyr::bind_rows(
 
 stopifnot(
   dplyr::n_distinct(sim$id) == nrow(regimens) * N_PER_ARM,
-  !anyNA(sim$Cc_caz), !anyNA(sim$bactTotal)
+  !anyNA(sim$Cc_caz), !anyNA(sim$bact_total)
 )
 ```
 
@@ -358,8 +358,8 @@ stopifnot(
 ```{r figures-1-3, fig.height = 6.5}
 fig_data <- sim |>
   dplyr::filter(crcl_stratum == 10) |>
-  dplyr::select(time, pop, source, tau, Cc_caz, Cc_avi, bactTotal) |>
-  tidyr::pivot_longer(c(Cc_caz, Cc_avi, bactTotal),
+  dplyr::select(time, pop, source, tau, Cc_caz, Cc_avi, bact_total) |>
+  tidyr::pivot_longer(c(Cc_caz, Cc_avi, bact_total),
                       names_to = "panel", values_to = "value") |>
   dplyr::group_by(pop, source, tau, panel, time) |>
   dplyr::summarise(
@@ -368,7 +368,7 @@ fig_data <- sim |>
     .groups = "drop"
   ) |>
   dplyr::mutate(
-    panel = factor(panel, c("Cc_caz", "Cc_avi", "bactTotal"),
+    panel = factor(panel, c("Cc_caz", "Cc_avi", "bact_total"),
                    c("Ceftazidime (mg/L)", "Avibactam (mg/L)",
                      "Bacterial density (log10 CFU/mL)")),
     regimen = sprintf("%s (q%gh)", source, tau)
@@ -418,7 +418,7 @@ fig5_curves <- fig5 |>
   dplyr::group_by(regimen) |>
   dplyr::reframe(
     density = grid_d,
-    prob = vapply(grid_d, function(d) mean(bactTotal > d), numeric(1))
+    prob = vapply(grid_d, function(d) mean(bact_total > d), numeric(1))
   )
 
 ggplot(fig5_curves, aes(density, prob, colour = regimen)) +
@@ -444,7 +444,7 @@ per_subject <- sim |>
   dplyr::summarise(
     t_gt_mic = 100 * mean(Cc_caz > 4),
     cmin_mic = min(Cc_caz[time >= max(time) - dplyr::first(tau)]) / 4,
-    dens_chg = 100 * (dplyr::last(bactTotal[order(time)]) - 6) / 6,
+    dens_chg = 100 * (dplyr::last(bact_total[order(time)]) - 6) / 6,
     .groups = "drop"
   )
 

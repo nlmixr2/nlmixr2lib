@@ -596,7 +596,7 @@ Anbari_2024_tebentafusp_qsp <- function() {
     k_m1p0_tcr_p <- fixed(86400); label("Rate of MHC-peptide-TCR complex modification Lever 2014, PMID: 25145757 (1/day)")  # Supplementary Data 2 (k_M1p0_TCR_p = 1 1/second)
     phi_m1p0_tcr <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-s... (1/day)")  # Supplementary Data 2 (phi_M1p0_TCR = 0.09 1/second)
     n_m1p0_tcr <- fixed(10); label("Number of modifcation steps for MHC-peptide-TCR complex Lever 2014, PMID: 251... (unitless)")  # Supplementary Data 2 (N_M1p0_TCR = 10 dimensionless)
-    tcr_p0_tot <- fixed(1038130806703.61); label("Total number of TCR molecules per naive T cell calculated based on the number... (molecule/dm^2)")  # Supplementary Data 2 (TCR_p0_tot = 103.813080670361 molecule/micrometer^2)
+    tcr_p0_total <- fixed(1038130806703.61); label("Total number of TCR molecules per naive T cell calculated based on the number... (molecule/dm^2)")  # Supplementary Data 2 (TCR_p0_tot = 103.813080670361 molecule/micrometer^2)
     k_p1_up <- fixed(14.4); label("Rate of antigen uptake by APCs Chen 2014, PMID: 25184733 (1/day/cell)")  # Supplementary Data 2 (k_P1_up = 14.4 1/day/cell)
     k_xp1_deg <- fixed(2); label("Rate of extracellular antigen degradation Palsson 2013, PMID: 24074340 (1/day)")  # Supplementary Data 2 (k_xP1_deg = 2 1/day)
     k_antigen1_deg <- fixed(17.28); label("Rate of endosomal antigen degradation Chen 2014, PMID: 25184733 (1/day)")  # Supplementary Data 2 (k_P1_deg = 17.28 1/day)
@@ -610,7 +610,7 @@ Anbari_2024_tebentafusp_qsp <- function() {
     k_m1p1_tcr_p <- fixed(86400); label("Rate of MHC-peptide-TCR complex modification Lever 2014, PMID: 25145757 (1/day)")  # Supplementary Data 2 (k_M1p1_TCR_p = 1 1/second)
     phi_m1p1_tcr <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-s... (1/day)")  # Supplementary Data 2 (phi_M1p1_TCR = 0.09 1/second)
     n_m1p1_tcr <- fixed(10); label("Number of modifcation steps for MHC-peptide-TCR complex Lever 2014, PMID: 251... (unitless)")  # Supplementary Data 2 (N_M1p1_TCR = 10 dimensionless)
-    tcr_p1_tot <- fixed(1038130806703.61); label("Total number of TCR molecules per naive T cell calculated based on the number... (molecule/dm^2)")  # Supplementary Data 2 (TCR_p1_tot = 103.813080670361 molecule/micrometer^2)
+    tcr_p1_total <- fixed(1038130806703.61); label("Total number of TCR molecules per naive T cell calculated based on the number... (molecule/dm^2)")  # Supplementary Data 2 (TCR_p1_tot = 103.813080670361 molecule/micrometer^2)
     q_P_teben <- fixed(11.232); label("Volumetric flow rate of teben between central and peripheral compartmentWedde... (L/day)")  # Supplementary Data 2 (q_P_teben = 0.00013 liter/second)
     q_T_teben <- fixed(86.4); label("Volumetric flow rate of teben between central and tumor compartmentWeddell 20... (1/day)")  # Supplementary Data 2 (q_T_teben = 0.001 1/second)
     q_lymph_node_teben <- fixed(0.0002808); label("Volumetric flow rate of teben between central and TDLN compartmentMeijer 2017... (L/day)")  # Supplementary Data 2 (q_LN_teben = 3.25e-06 milliliter/second)
@@ -836,15 +836,15 @@ Anbari_2024_tebentafusp_qsp <- function() {
     v30 <- kin_naive_t1_thymus/div_t1   # Supplementary Data 5 R30: Thymic output of naive T cell to blood
     C_total <- 0 * cell + x_V_T_C1   # Supplementary Data 6 rule 2
     T_total <- 0 * cell + x_V_T_T0 + x_V_T_T1 + x_V_T_Th   # Supplementary Data 6 rule 3
-    T_total_LN <- 0 * cell + x_V_LN_T0 + x_V_LN_T1 + x_V_LN_Th   # Supplementary Data 6 rule 4
+    T_LN_total <- 0 * cell + x_V_LN_T0 + x_V_LN_T1 + x_V_LN_Th   # Supplementary Data 6 rule 4
     Tregs_ <- x_V_T_T0   # Supplementary Data 6 rule 7
     N_aT <- n0 + n_il2_cd8 * x_V_LN_IL2/(il2_50 + x_V_LN_IL2)   # Supplementary Data 6 rule 8
     N_aT0 <- n0 + n_il2_cd4 * x_V_LN_IL2/(il2_50 + x_V_LN_IL2)   # Supplementary Data 6 rule 9
     H_APC <- n_sites_apc * x_V_LN_mAPC/(n_sites_apc * x_V_LN_mAPC + x_V_LN_nT0 * n_t0_clones + cell)   # APC_module.m (replaces the duplicated Supplementary Data 6 rule 10)
     H_mAPC <- n_sites_apc * x_V_LN_mAPC/(n_sites_apc * x_V_LN_mAPC + x_V_LN_nT1 * n_t1_clones + cell)   # Supplementary Data 6 rule 11
     H_APCh <- n_sites_apc * x_V_LN_mAPC/(n_sites_apc * x_V_LN_mAPC + x_V_LN_nT0 * n_t1_clones + cell)   # Supplementary Data 6 rule 12
-    pTCR_p0_MHC_tot <- k_m1p0_tcr_off/(k_m1p0_tcr_off + phi_m1p0_tcr) * (k_m1p0_tcr_p/(k_m1p0_tcr_off + k_m1p0_tcr_p))^n_m1p0_tcr * (0.5 * (x_A_s_M1p0/n_t0_clones + tcr_p0_tot + k_m1p0_tcr_off/k_m1p0_tcr_on - tcr_p0_tot * sqrt(((x_A_s_M1p0/n_t0_clones + tcr_p0_tot + k_m1p0_tcr_off/k_m1p0_tcr_on)/tcr_p0_tot)^2 - 4 * x_A_s_M1p0/n_t0_clones/tcr_p0_tot)))   # Supplementary Data 6 rule 13
-    pTCR_p1_MHC_tot <- k_m1p1_tcr_off/(k_m1p1_tcr_off + phi_m1p1_tcr) * (k_m1p1_tcr_p/(k_m1p1_tcr_off + k_m1p1_tcr_p))^n_m1p1_tcr * (0.5 * (x_A_s_M1p1/n_t1_clones + tcr_p1_tot + k_m1p1_tcr_off/k_m1p1_tcr_on - tcr_p1_tot * sqrt(((x_A_s_M1p1/n_t1_clones + tcr_p1_tot + k_m1p1_tcr_off/k_m1p1_tcr_on)/tcr_p1_tot)^2 - 4 * x_A_s_M1p1/n_t1_clones/tcr_p1_tot)))   # Supplementary Data 6 rule 15
+    pTCR_p0_MHC_total <- k_m1p0_tcr_off/(k_m1p0_tcr_off + phi_m1p0_tcr) * (k_m1p0_tcr_p/(k_m1p0_tcr_off + k_m1p0_tcr_p))^n_m1p0_tcr * (0.5 * (x_A_s_M1p0/n_t0_clones + tcr_p0_total + k_m1p0_tcr_off/k_m1p0_tcr_on - tcr_p0_total * sqrt(((x_A_s_M1p0/n_t0_clones + tcr_p0_total + k_m1p0_tcr_off/k_m1p0_tcr_on)/tcr_p0_total)^2 - 4 * x_A_s_M1p0/n_t0_clones/tcr_p0_total)))   # Supplementary Data 6 rule 13
+    pTCR_p1_MHC_total <- k_m1p1_tcr_off/(k_m1p1_tcr_off + phi_m1p1_tcr) * (k_m1p1_tcr_p/(k_m1p1_tcr_off + k_m1p1_tcr_p))^n_m1p1_tcr * (0.5 * (x_A_s_M1p1/n_t1_clones + tcr_p1_total + k_m1p1_tcr_off/k_m1p1_tcr_on - tcr_p1_total * sqrt(((x_A_s_M1p1/n_t1_clones + tcr_p1_total + k_m1p1_tcr_off/k_m1p1_tcr_on)/tcr_p1_total)^2 - 4 * x_A_s_M1p1/n_t1_clones/tcr_p1_total)))   # Supplementary Data 6 rule 15
     x_syn_T_C1_PDL1_total <- x_syn_T_C1_PDL1 + x_syn_T_C1_PD1_PDL1 + x_syn_T_C1_PDL1_CD80 + x_syn_T_C1_PDL1_CD80_CD28 + x_syn_T_C1_PDL1_CD80_CTLA4   # Supplementary Data 6 rule 23
     x_syn_T_C1_PDL2_total <- x_syn_T_C1_PD1_PDL2 + x_syn_T_C1_PDL2   # Supplementary Data 6 rule 24
     H_PD1_C1 <- ((x_syn_T_C1_PD1_PDL1 + x_syn_T_C1_PD1_PDL2)/pd1_50)^n_pd1/(((x_syn_T_C1_PD1_PDL1 + x_syn_T_C1_PD1_PDL2)/pd1_50)^n_pd1 + 1)   # Supplementary Data 6 rule 27
@@ -981,8 +981,8 @@ Anbari_2024_tebentafusp_qsp <- function() {
     v177 <- (1e-04 * kon_cd3_teben2 * (x_TCEsyn_T0_C1_CD3 * x_TCEsyn_T0_C1_gp100_teben))/avogadro_per_nmol - koff_cd3_teben * x_TCEsyn_T0_C1_gp100_teben_CD3   # Supplementary Data 5 R177: binding and unbinding of CD3 to gp100_teben on in synapse
     v179 <- (1e-04 * kon_gp100_teben2 * (x_TCEsyn_T0_C1_CD3_teben) * (x_TCEsyn_T0_C1_gp100))/avogadro_per_nmol - koff_gp100_teben * x_TCEsyn_T0_C1_gp100_teben_CD3   # Supplementary Data 5 R179: binding and unbinding of gp100 to CD3_teben on in synapse
     vc11 <- (kon_cd47_sirpa * (x_syn_M_C_CD47) * (x_syn_M_C_SIRPa))/avogadro_per_nmol - koff_cd47_sirpa * x_syn_M_C_CD47_SIRPa   # restored from phagocytosis_module.m: binding and unbinding of CD47 and SIRPa in synapse
-    H_P0 <- pTCR_p0_MHC_tot/(pTCR_p0_MHC_tot + p0_50)   # Supplementary Data 6 rule 14
-    H_P1 <- pTCR_p1_MHC_tot/(pTCR_p1_MHC_tot + p1_50)   # Supplementary Data 6 rule 16
+    H_P0 <- pTCR_p0_MHC_total/(pTCR_p0_MHC_total + p0_50)   # Supplementary Data 6 rule 14
+    H_P1 <- pTCR_p1_MHC_total/(pTCR_p1_MHC_total + p1_50)   # Supplementary Data 6 rule 16
     H_Mac_C <- 1 - (1 - H_SIRPa) * (1 - H_PD1_M)   # Supplementary Data 6 rule 58
     vol_V_T <- (((x_V_T_C_x + C_total) * vol_cell + (x_V_T_T1_exh + x_V_T_Th_exh + T_total) * vol_tcell)/ve_t + M_total * vol_mcell/ve_t)   # Supplementary Data 6 rule 1
     k_C1_therapy <- 0/day + k_c_btcell * x_V_T_T1/(k_t_c * x_V_T_C1 + x_V_T_T1 + cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + cell) * H_gp100_C1_T1 + k_c_btreg * x_V_T_T1/(k_t_c * x_V_T_C1 + x_V_T_C1 + cell) * x_V_T_C1/(x_V_T_C1 + k_t_treg * Tregs_ + cell) * H_gp100_C1_T0   # Supplementary Data 6 rule 6

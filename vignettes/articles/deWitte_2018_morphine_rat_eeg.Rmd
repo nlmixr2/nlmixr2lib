@@ -338,7 +338,7 @@ stopifnot(all(gf_gap < 1e-4))
 
 # 4. Target-binding models: with no drug depletion, the EEG depends on
 #    occupancy only, so the fixed Rtot value cannot change the prediction.
-ui_rtot <- uis[["deWitte_2018_morphine_rat_tbpl4"]] |> rxode2::ini(lrtot = log(0.01))
+ui_rtot <- uis[["deWitte_2018_morphine_rat_tbpl4"]] |> rxode2::ini(ltarget_total = log(0.01))
 rtot_diff <- max(abs(tv_solve(ui_rtot)$eeg - tv_solve(uis[["deWitte_2018_morphine_rat_tbpl4"]])$eeg))
 rtot_diff
 stopifnot(rtot_diff < 1e-3)

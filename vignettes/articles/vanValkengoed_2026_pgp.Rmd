@@ -134,7 +134,7 @@ efflux_cum <- function(drug, pgp_pct, dose_uM = 1, ref_uM = 1000) {
   pars <- c(
     kon_pgp = p$kon_pgp, koff_pgp = p$koff_pgp, k_efflux_pgp = p$k_efflux_pgp, pac = p$pac, pbc = p$pbc,
     kao = p$kao, kbo = p$kbo, kil = p$kil,
-    dose = dose_uM * 1e-6, cpgptot = ref_uM * 1e-6 * pgp_pct / 100
+    apical0 = dose_uM * 1e-6, cpgp_total = ref_uM * 1e-6 * pgp_pct / 100
   )
   s <- rxode2::rxSolve(
     mod, params = pars, events = rxode2::et(time = c(0, tend)),
@@ -161,15 +161,15 @@ structural invariant.
 p <- substrates |> dplyr::filter(drug == "amprenavir")
 pars <- c(
   kon_pgp = p$kon_pgp, koff_pgp = p$koff_pgp, k_efflux_pgp = p$k_efflux_pgp, pac = p$pac, pbc = p$pbc,
-  kao = p$kao, kbo = p$kbo, kil = p$kil, dose = 1e-6, cpgptot = 1e-3
+  kao = p$kao, kbo = p$kbo, kil = p$kil, apical0 = 1e-6, cpgp_total = 1e-3
 )
 s <- rxode2::rxSolve(
   mod, params = pars,
   events = rxode2::et(seq(0, tend, length.out = 200)),
   atol = 1e-12, rtol = 1e-10, method = "lsoda"
 )
-pgp_total <- s$pgp_free + s$pgp_bound
-rel_err <- max(abs(pgp_total - pars[["cpgptot"]]) / pars[["cpgptot"]])
+pgp_total <- s$pgp_unbound + s$pgp_bound
+rel_err <- max(abs(pgp_total - pars[["cpgp_total"]]) / pars[["cpgp_total"]])
 cat(sprintf("Max relative deviation of (free + bound) P-gp from Cpgptot: %.2e\n", rel_err))
 # Pure numerical error against an exact conservation law -> a tight bound is
 # correct here (the two sides share the same drawn parameters).

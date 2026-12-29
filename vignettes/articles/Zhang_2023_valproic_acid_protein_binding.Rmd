@@ -47,7 +47,7 @@ papers. One of them
 
 **Two families of strategy.** Models I, II and IV are mechanistic: they write an
 explicit binding isotherm relating the bound concentration `Cb` to the unbound
-concentration `Cu`, carry the disposition on `Cu`, and reconstruct the measured
+concentration `Cc_unbound`, carry the disposition on `Cc_unbound`, and reconstruct the measured
 *total* concentration as `Cc = Cu + Cb`. Models III and V are empirical: they
 keep the model on total concentration and absorb the non-linearity into a
 dose-dependent `CL/F`. The paper's conclusion is that the mechanistic Model IV
@@ -316,7 +316,7 @@ unbound_auc <- typ |>
   filter(model %in% binding_models) |>
   arrange(model, id, time) |>
   group_by(model, arm, id) |>
-  summarise(auc_cu = trapz(time, Cu), cl = first(cl), .groups = "drop") |>
+  summarise(auc_cu = trapz(time, Cc_unbound), cl = first(cl), .groups = "drop") |>
   left_join(dose_per_id, by = "id") |>
   mutate(auc_exact = amt / cl,
          pct_err = 100 * (auc_cu - auc_exact) / auc_exact)
@@ -346,12 +346,12 @@ cb_eq6 <- function(cu)      67.3 * cu / (2.12 + cu) + 2.25 * cu        # Eq. 6
 iso <- typ |>
   filter(model %in% binding_models) |>
   mutate(cb_ref = case_when(
-    model == "Model I (one binding site)"      ~ cb_eq3(Cu, ALB),
-    model == "Model II (Langmuir)"             ~ cb_eq4(Cu),
-    model == "Model IV (linear non-saturable)" ~ cb_eq6(Cu)
+    model == "Model I (one binding site)"      ~ cb_eq3(Cc_unbound, ALB),
+    model == "Model II (Langmuir)"             ~ cb_eq4(Cc_unbound),
+    model == "Model IV (linear non-saturable)" ~ cb_eq6(Cc_unbound)
   )) |>
   mutate(err_cb = abs(Cb - cb_ref),
-         err_cc = abs(Cc - (Cu + Cb)))
+         err_cc = abs(Cc - (Cc_unbound + Cb)))
 
 iso |>
   group_by(model) |>
@@ -386,7 +386,7 @@ pub <- tibble::tribble(
 fu_sim <- typ |>
   filter(model %in% binding_models, arm == "25 mg/kg/day") |>
   group_by(model) |>
-  summarise(`fu from isotherm (%)` = 100 * median(Cu / Cc), .groups = "drop")
+  summarise(`fu from isotherm (%)` = 100 * median(Cc_unbound / Cc), .groups = "drop")
 
 pub |>
   left_join(fu_sim, by = "model") |>
@@ -534,11 +534,11 @@ of 22.6-118.5 mg/L (shaded).
 cu_grid <- seq(0.001, 12, length.out = 600)
 
 iso_curves <- bind_rows(
-  tibble(model = "Model I (one binding site)", Cu = cu_grid, Cb = cb_eq3(cu_grid, 42.10)),
-  tibble(model = "Model II (Langmuir)",        Cu = cu_grid, Cb = cb_eq4(cu_grid)),
-  tibble(model = "Model IV (linear non-saturable)", Cu = cu_grid, Cb = cb_eq6(cu_grid))
+  tibble(model = "Model I (one binding site)", Cc_unbound = cu_grid, Cb = cb_eq3(cu_grid, 42.10)),
+  tibble(model = "Model II (Langmuir)",        Cc_unbound = cu_grid, Cb = cb_eq4(cu_grid)),
+  tibble(model = "Model IV (linear non-saturable)", Cc_unbound = cu_grid, Cb = cb_eq6(cu_grid))
 ) |>
-  mutate(Cc = Cu + Cb, fu = 100 * Cu / Cc) |>
+  mutate(Cc = Cc_unbound + Cb, fu = 100 * Cc_unbound / Cc) |>
   filter(Cc <= 200)
 
 ggplot(iso_curves, aes(Cc, fu, colour = model)) +
@@ -806,16 +806,16 @@ in the structural-checks section above are what pin that.
   the absorption and distribution stages could not be obtained precisely."
   The parameter is reproduced as published and not adjusted.
 * **Models I, II and IV are carried on the unbound concentration.** The paper
-  prints Equations 3, 4 and 6 as bare `Cb`-versus-`Cu` isotherms and never says
+  prints Equations 3, 4 and 6 as bare `Cb`-versus-`Cc_unbound` isotherms and never says
   how they couple to the PK. The coupling used here -- `Cu = central / (V/F)`,
   elimination `CL * Cu`, observation `Cc = Cu + Cb` -- is not a guess: it is
   confirmed three times over per model by the `fu` reconciliation table above,
   and it is the only reading under which the published `CLp/F` and `V/F` produce
   concentrations in the observed range.
 * **Model I's units are dimensionally inconsistent as printed.** The paper gives
-  `K = 15.5 mM^-1` and `N = 1.98`. Evaluating Equation 3 with `Cu` and `ALB`
+  `K = 15.5 mM^-1` and `N = 1.98`. Evaluating Equation 3 with `Cc_unbound` and `ALB`
   converted to molar units gives a typical total concentration of 3.3 mg/L,
-  17-fold below the observed median of 50.4 mg/L. Evaluating it with `Cu` in
+  17-fold below the observed median of 50.4 mg/L. Evaluating it with `Cc_unbound` in
   mg/L, `ALB` in g/L and `K` at its printed numeric value gives 59.9 mg/L and
   reproduces the 0.24% / 0.21% unbound fraction implied independently by the
   `CL/F` and `V/F` ratios. The numerically-consistent reading is implemented and

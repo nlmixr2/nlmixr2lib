@@ -1,9 +1,11 @@
 names:
-- Cu_ultrafiltrate
+- Cc_ultrafiltrate_unbound
 role: 'Algebraic output, not an ODE state: the unbound drug concentration in plasma
   as measured in an in vitro ultrafiltrate of the plasma sample, `Cu_ultrafiltrate
   <- fu_ultrafiltrate * Cc`. Same units as `Cc`.'
 source_aliases:
+- alias: Cu_ultrafiltrate
+  note: Earlier spelling of `Cc_ultrafiltrate_unbound`.
 - alias: UF
   note: '`UF` / `ultrafiltrate` concentrations, `C_u,UF`.'
   from: header

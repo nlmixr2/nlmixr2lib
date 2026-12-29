@@ -356,7 +356,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
     # ---- Clopidogrel physicochemistry and Kt/p (Table 2, 'CLOP') ----------
     fu <- fixed(0.02);     label("Clopidogrel fraction unbound in plasma (unitless)")          # Table 2 fup
     bpr <- fixed(0.57);     label("Clopidogrel blood-to-plasma ratio Rbp (unitless)")           # Table 2 Rbp
-    fumic <- fixed(0.015); label("Clopidogrel fraction unbound in hepatic microsomes (unitless)") # Table 2 fumic
+    fu_microsomes <- fixed(0.015); label("Clopidogrel fraction unbound in hepatic microsomes (unitless)") # Table 2 fumic
     fu_gut <- fixed(0.02); label("Clopidogrel fraction unbound in gut wall fugut (unitless)")   # Methods 'In gut lumen': fugut 0.02
     lkp_adipose <- fixed(log(6.634)); label("Clopidogrel adipose:plasma partition coefficient (unitless)") # Table 2 Adipose
     lkp_brain <- fixed(log(6.675));   label("Clopidogrel brain:plasma partition coefficient (unitless)")   # Table 2 Brain
@@ -373,7 +373,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
     # ---- 2-oxo-clopidogrel (Table 2, '2-oxo-CLOP') ------------------------
     fu_oxoclop <- fixed(0.0742);   label("2-oxo-clopidogrel fraction unbound in plasma (unitless)")    # Table 2 fup
     bpr_oxoclop <- fixed(0.68);     label("2-oxo-clopidogrel blood-to-plasma ratio (unitless)")         # Table 2 Rbp
-    fumic_oxoclop <- fixed(0.180); label("2-oxo-clopidogrel fraction unbound in microsomes (unitless)") # Table 2 fumic
+    fu_microsomes_oxoclop <- fixed(0.180); label("2-oxo-clopidogrel fraction unbound in microsomes (unitless)") # Table 2 fumic
     lkp_adipose_oxoclop <- fixed(log(0.151)); label("2-oxo-clopidogrel adipose Kt/p (unitless)") # Table 2 Adipose
     lkp_brain_oxoclop <- fixed(log(8.784));   label("2-oxo-clopidogrel brain Kt/p (unitless)")   # Table 2 Brain
     lkp_gut_oxoclop <- fixed(log(4.866));     label("2-oxo-clopidogrel gut Kt/p (unitless)")     # Table 2 Gut
@@ -543,7 +543,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
     kb_other <- exp(lkp_other) / bpr
     kb_gut <- exp(lkp_gut) / bpr
     kb_stomach <- kb_gut # stomach-wall Kt/p not printed; the gut value is assumed
-    fub <- fu / bpr
+    fu_blood <- fu / bpr
 
     c_arterial <- arterial / v_arterial
     c_venous <- venous / v_venous
@@ -568,7 +568,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
     cv_wall_cecum <- c_wall_cecum / kb_gut
     c_wall_colon <- wall_colon / v_wall_colon
     cv_wall_colon <- c_wall_colon / kb_gut
-    cu_liver <- cv_liver * fub
+    c_liver_unbound <- cv_liver * fu_blood
 
     # ---- 2-oxo-clopidogrel: tissue-to-blood partition coefficients Kt/b = Kt/p / Rbp ----
     kb_lung_oxoclop <- exp(lkp_lung_oxoclop) / bpr_oxoclop
@@ -583,7 +583,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
     kb_other_oxoclop <- exp(lkp_other_oxoclop) / bpr_oxoclop
     kb_gut_oxoclop <- exp(lkp_gut_oxoclop) / bpr_oxoclop
     kb_stomach_oxoclop <- kb_gut_oxoclop # stomach-wall Kt/p not printed; the gut value is assumed
-    fub_oxoclop <- fu_oxoclop / bpr_oxoclop
+    fu_blood_oxoclop <- fu_oxoclop / bpr_oxoclop
 
     c_arterial_oxoclop <- arterial_oxoclop / v_arterial
     c_venous_oxoclop <- venous_oxoclop / v_venous
@@ -608,7 +608,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
     cv_wall_cecum_oxoclop <- c_wall_cecum_oxoclop / kb_gut_oxoclop
     c_wall_colon_oxoclop <- wall_colon_oxoclop / v_wall_colon
     cv_wall_colon_oxoclop <- c_wall_colon_oxoclop / kb_gut_oxoclop
-    cu_liver_oxoclop <- cv_liver_oxoclop * fub_oxoclop
+    c_liver_oxoclop_unbound <- cv_liver_oxoclop * fu_blood_oxoclop
 
     # ---- CLOP-AM (H4): tissue-to-blood partition coefficients Kt/b = Kt/p / Rbp ----
     kb_lung_h4 <- exp(lkp_lung_h4) / bpr_h4
@@ -623,7 +623,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
     kb_other_h4 <- exp(lkp_other_h4) / bpr_h4
     kb_gut_h4 <- exp(lkp_gut_h4) / bpr_h4
     kb_stomach_h4 <- kb_gut_h4 # stomach-wall Kt/p not printed; the gut value is assumed
-    fub_h4 <- fu_h4 / bpr_h4
+    fu_blood_h4 <- fu_h4 / bpr_h4
 
     c_arterial_h4 <- arterial_h4 / v_arterial
     c_venous_h4 <- venous_h4 / v_venous
@@ -648,7 +648,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
     cv_wall_cecum_h4 <- c_wall_cecum_h4 / kb_gut_h4
     c_wall_colon_h4 <- wall_colon_h4 / v_wall_colon
     cv_wall_colon_h4 <- c_wall_colon_h4 / kb_gut_h4
-    cu_liver_h4 <- cv_liver_h4 * fub_h4
+    c_liver_h4_unbound <- cv_liver_h4 * fu_blood_h4
 
     # ================= Gut absorption and efflux (Eqs 3, 9) ===============
     absorb_duodenum <- ka_duodenum * duodenum
@@ -662,27 +662,27 @@ Xu_2020_clopidogrel_pbpk <- function() {
     # CLint,CYP450 = sum over isoforms of Vmax * content / (Km * fumic + Cu),
     # in uL/min/mg protein; x PBSF (mg) x 60e-6 gives L/h. Km is in uM, so
     # the unbound liver concentration enters in uM (mg/L x 1000 / MW).
-    cu_liver_um <- cu_liver * 1000 / mw
-    cu_liver_oxoclop_um <- cu_liver_oxoclop * 1000 / mw_oxoclop
+    c_liver_unbound_um <- c_liver_unbound * 1000 / mw
+    c_liver_oxoclop_unbound_um <- c_liver_oxoclop_unbound * 1000 / mw_oxoclop
     clint_cyp_clop <- pbsf * 60e-6 * (
-      vmax_cyp1a2 * abund_cyp1a2 * f_cyp1a2 / (km_cyp1a2 * fumic + cu_liver_um) +
-        vmax_cyp2b6 * abund_cyp2b6 * f_cyp2b6 / (km_cyp2b6 * fumic + cu_liver_um) +
-        vmax_cyp2c19 * abund_cyp2c19 * f_cyp2c19 / (km_cyp2c19 * fumic + cu_liver_um)
+      vmax_cyp1a2 * abund_cyp1a2 * f_cyp1a2 / (km_cyp1a2 * fu_microsomes + c_liver_unbound_um) +
+        vmax_cyp2b6 * abund_cyp2b6 * f_cyp2b6 / (km_cyp2b6 * fu_microsomes + c_liver_unbound_um) +
+        vmax_cyp2c19 * abund_cyp2c19 * f_cyp2c19 / (km_cyp2c19 * fu_microsomes + c_liver_unbound_um)
     )
     clint_cyp_oxoclop <- pbsf * 60e-6 * (
-      vmax_cyp2b6_oxoclop * abund_cyp2b6 * f_cyp2b6 / (km_cyp2b6_oxoclop * fumic_oxoclop + cu_liver_oxoclop_um) +
-        vmax_cyp2c9_oxoclop * abund_cyp2c9 * f_cyp2c9 / (km_cyp2c9_oxoclop * fumic_oxoclop + cu_liver_oxoclop_um) +
-        vmax_cyp3a4_oxoclop * abund_cyp3a4 * f_cyp3a4 / (km_cyp3a4_oxoclop * fumic_oxoclop + cu_liver_oxoclop_um) +
-        vmax_cyp2c19_oxoclop * abund_cyp2c19 * f_cyp2c19 / (km_cyp2c19_oxoclop * fumic_oxoclop + cu_liver_oxoclop_um)
+      vmax_cyp2b6_oxoclop * abund_cyp2b6 * f_cyp2b6 / (km_cyp2b6_oxoclop * fu_microsomes_oxoclop + c_liver_oxoclop_unbound_um) +
+        vmax_cyp2c9_oxoclop * abund_cyp2c9 * f_cyp2c9 / (km_cyp2c9_oxoclop * fu_microsomes_oxoclop + c_liver_oxoclop_unbound_um) +
+        vmax_cyp3a4_oxoclop * abund_cyp3a4 * f_cyp3a4 / (km_cyp3a4_oxoclop * fu_microsomes_oxoclop + c_liver_oxoclop_unbound_um) +
+        vmax_cyp2c19_oxoclop * abund_cyp2c19 * f_cyp2c19 / (km_cyp2c19_oxoclop * fu_microsomes_oxoclop + c_liver_oxoclop_unbound_um)
     )
     # Metabolite formation adds the metabolized amount 1:1 BY MASS, exactly
     # as Eqs 13 and 15 are printed (no molecular-weight ratio); see the
     # vignette for why this as-run form is kept.
-    met_cyp_clop <- clint_cyp_clop * cu_liver
-    met_ces1_clop <- clint_ces1 * f_ces1 * cu_liver
-    met_cyp_oxoclop <- clint_cyp_oxoclop * cu_liver_oxoclop
-    met_ces1_oxoclop <- clint_ces1_oxoclop * f_ces1 * cu_liver_oxoclop
-    met_ces1_h4 <- clint_ces1_h4 * f_ces1 * cu_liver_h4
+    met_cyp_clop <- clint_cyp_clop * c_liver_unbound
+    met_ces1_clop <- clint_ces1 * f_ces1 * c_liver_unbound
+    met_cyp_oxoclop <- clint_cyp_oxoclop * c_liver_oxoclop_unbound
+    met_ces1_oxoclop <- clint_ces1_oxoclop * f_ces1 * c_liver_oxoclop_unbound
+    met_ces1_h4 <- clint_ces1_h4 * f_ces1 * c_liver_h4_unbound
 
     # ================= Stomach and gut lumen, clopidogrel (Eqs 2-3) =======
     d/dt(stomach) <- -kt0 * stomach
@@ -783,7 +783,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
     # kirre is per nmol/mL, so venous CLOP-AM is converted from mg/L.
     c_venous_h4_nmol <- c_venous_h4 * 1000 / mw_h4
     d/dt(aggregation) <- kin - kout * aggregation -
-      kirre_i * c_venous_h4_nmol * fub_h4 * aggregation
+      kirre_i * c_venous_h4_nmol * fu_blood_h4 * aggregation
     aggregation(0) <- rbase
 
     # ================= Outputs ============================================

@@ -73,7 +73,7 @@ igg1()$population[c("species", "dose_range")]
 
 The state vector (14 ODEs) is: the free IgG concentration in a thin, depletable
 *surface compartment* (`igg_surf`, in M); the free, available DNP epitope
-surface density (`epi_free`, in 1/um^2); and twelve oligomer species. `olig_m1`
+surface density (`epi_unbound`, in 1/um^2); and twelve oligomer species. `olig_m1`
 is the monovalently antigen-bound monomer (paper's `y1`); `olig1b`-`olig11b` are
 the bivalently nucleated oligomer chain `y1b`-`y11b` of main-text Equation (5),
 growing from a bivalently bound monomer (`olig1b`) to a hexamer
@@ -94,7 +94,7 @@ the table below collects the structural equations and the IgG1 parameters.
 
 | Equation / parameter | Value (IgG1, 5% DNP) | Source |
 |---|---|---|
-| Oligomer rate equations `d/dt(olig*)`, `igg_surf`, `epi_free` | -- | Equation (5) |
+| Oligomer rate equations `d/dt(olig*)`, `igg_surf`, `epi_unbound` | -- | Equation (5) |
 | Epitope-screening weights `w1m`, `w1`-`w6` | -- | Equation (6) |
 | Screening diameters `d1`=8.8 nm, `d2`=23 nm, `gamma`=1.6, `Delta`=2.9 nm | -- | main text |
 | Surface-compartment factor `alpha` = 1/(6.022e8) M | -- | main text |
@@ -134,7 +134,7 @@ is a surface-density rate (1/(um^2 s)):
 
 The experiment is reproduced by solving the incubation with the bulk
 concentration held at `CIgG_bulk`. A tight solver tolerance is needed because
-`igg_surf` (~1e-9 M) and `epi_free` (~1e4 1/um^2) differ by ~13 orders of
+`igg_surf` (~1e-9 M) and `epi_unbound` (~1e4 1/um^2) differ by ~13 orders of
 magnitude.
 
 ```{r helper}
@@ -172,10 +172,10 @@ s0 <- run_condition(igg1, cigg_bulk = 0, epi_density = 8.1e4)
 e0 <- end_row(s0)
 stopifnot(
   abs(e0$olig_total) < 1e-9,
-  abs(e0$epi_free - 8.1e4) < 1e-6
+  abs(e0$epi_unbound - 8.1e4) < 1e-6
 )
 cat("Empty bilayer: olig_total =", signif(e0$olig_total, 3),
-    "  epi_free =", signif(e0$epi_free, 5), "\n")
+    "  epi_free =", signif(e0$epi_unbound, 5), "\n")
 ```
 
 ## 2. Epitope conservation (exact)
@@ -202,7 +202,7 @@ screened <- with(sim,
   w1m * olig_m1 + w1 * (olig1b + olig2b) + w2 * (olig3b + olig4b) +
     w3 * (olig5b + olig6b) + w4 * (olig7b + olig8b) +
     w5 * (olig9b + olig10b) + w6 * olig11b)
-rel_dev <- max(abs(sim$epi_free + screened - epi)) / epi
+rel_dev <- max(abs(sim$epi_unbound + screened - epi)) / epi
 stopifnot(rel_dev < 1e-9)
 cat("Max relative deviation of the epitope conservation law:",
     signif(rel_dev, 3), "\n")
@@ -319,7 +319,7 @@ relax. Both phases solve without error over the full 60-minute window.
 inc <- run_condition(igg1, cigg_bulk = 33e-9, epi_density = 8.1e4, t_inc = 180)
 end_inc <- end_row(inc)
 # Continue from the end-of-incubation state with the bulk set to 0.
-inits_wo <- unlist(end_inc[c("igg_surf", "epi_free", "olig_m1", "olig1b",
+inits_wo <- unlist(end_inc[c("igg_surf", "epi_unbound", "olig_m1", "olig1b",
   "olig2b", "olig3b", "olig4b", "olig5b", "olig6b", "olig7b", "olig8b",
   "olig9b", "olig10b", "olig11b")])
 wo <- rxode2::rxSolve(

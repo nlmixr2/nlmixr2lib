@@ -165,7 +165,7 @@ concentration to the Ki (Table 2 = 12.9) and the ratio of the free hepatic
 ```{r figure-5}
 sim_cyc <- solve_dose(15)
 
-ggplot(data.frame(time = sim_cyc$time, free = sim_cyc$cyclosporine_liver_free), aes(time, free)) +
+ggplot(data.frame(time = sim_cyc$time, free = sim_cyc$cyclosporine_liver_unbound), aes(time, free)) +
   geom_line(color = "firebrick") +
   geom_hline(yintercept = Ki_uM, linetype = "dashed", color = "navy") +
   geom_hline(yintercept = 0.1 * Ki_uM, linetype = "dotted", color = "grey40") +
@@ -175,8 +175,8 @@ ggplot(data.frame(time = sim_cyc$time, free = sim_cyc$cyclosporine_liver_free), 
     caption = "Blue dashed = Ki; grey dotted = 10% of Ki. Replicates the cyclosporine panel of Figure 5 of de Bruijn 2024."
   )
 
-ratio_max <- max(sim_cyc$cyclosporine_liver_free) / Ki_uM
-ratio_auc <- trapz(sim_cyc$cyclosporine_liver_free, sim_cyc$time) / Ki_uM
+ratio_max <- max(sim_cyc$cyclosporine_liver_unbound) / Ki_uM
+ratio_auc <- trapz(sim_cyc$cyclosporine_liver_unbound, sim_cyc$time) / Ki_uM
 cmax_plasma <- max(sim_cyc$Cc_cyclosporine)
 cat(sprintf(
   "max free hepatic:Ki = %.2f (Table 2 = 12.9); free hepatic AUC:Ki = %.1f (Table 2 = 253)\n",

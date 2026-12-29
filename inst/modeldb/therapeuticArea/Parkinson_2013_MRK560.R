@@ -125,8 +125,8 @@ Parkinson_2013_MRK560 <- function() {
     f_dose_exp <- 0.5 ; label("Bioavailability dose-exponent, vehicle 1, Eq. 1 theta3 (unitless)")  # Table 2 theta3 = 0.5
 
     # Fraction unbound in plasma and brain (Results; observed constants).
-    fu_pl <- fixed(0.004) ; label("Fraction unbound in plasma, Eq. 2 (fraction)")  # Results fu,pl = 0.4%
-    fu_br <- fixed(0.0067) ; label("Fraction unbound in brain, Eq. 2 (fraction)")  # Results fu,br = 0.67%
+    fu_plasma <- fixed(0.004) ; label("Fraction unbound in plasma, Eq. 2 (fraction)")  # Results fu,pl = 0.4%
+    fu_brain <- fixed(0.0067) ; label("Fraction unbound in brain, Eq. 2 (fraction)")  # Results fu,br = 0.67%
 
     # ------------------------------------------------------------------
     # Soluble Abeta40 amyloid progression and drug effect (model C,
@@ -185,7 +185,7 @@ Parkinson_2013_MRK560 <- function() {
 
     # Plasma concentration (umol/L) and total brain concentration (Eq. 2).
     Cc <- central / vc
-    cbr <- Cc * fu_pl * kpuu / fu_br
+    cbr <- Cc * fu_plasma * kpuu / fu_brain
 
     # --- Age-dependent amyloid progression and drug effect (model C) ---
     # Age advances during the simulation. 730.5 h per month.

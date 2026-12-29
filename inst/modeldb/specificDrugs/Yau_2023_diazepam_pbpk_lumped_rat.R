@@ -128,10 +128,10 @@ Yau_2023_diazepam_pbpk_lumped_rat <- function() {
     # Measured internally by equilibrium dialysis / LC-MS/MS for rat plasma
     # and blood (Appendix S1 "Determination of plasma protein binding and
     # blood to plasma partitioning ratio").
-    fup  <- 0.1        # fraction unbound in rat plasma
+    fu_plasma  <- 0.1        # fraction unbound in rat plasma
     bp    <- 0.836     # blood:plasma concentration ratio, rat
     fexc  <- 0.009     # fraction of dose excreted unchanged in urine (paper ref 31)
-    fub   <- fup / bp  # fraction unbound in blood
+    fu_blood   <- fu_plasma / bp  # fraction unbound in blood
 
     # ================= Physiology: body-weight-scaled rat =================
     # Appendix S1 example NONMEM control stream, $PK block. Cardiac output
@@ -205,9 +205,9 @@ Yau_2023_diazepam_pbpk_lumped_rat <- function() {
     kpu3 <- exp(lkpu3)
 
     # Blood tissue:plasma partition coefficients, Eq S7: Kb = Kpu * fu_p / BP
-    kb_central <- kpu1 * fub
-    kb_p1      <- kpu2 * fub
-    kb_p2      <- kpu3 * fub
+    kb_central <- kpu1 * fu_blood
+    kb_p1      <- kpu2 * fu_blood
+    kb_p2      <- kpu3 * fu_blood
 
     # ================= Lumped compartment flows and volumes =================
     # Appendix S1, "For the lumped model in rat":

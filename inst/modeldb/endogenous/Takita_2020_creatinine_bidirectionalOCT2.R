@@ -382,9 +382,9 @@ Takita_2020_creatinine_bidirectionalOCT2 <- function() {
     Cc_cimetidine <- central_cimetidine / vc_cimetidine
     Cc_famotidine <- central_famotidine / vc_famotidine
     # Unbound plasma concentrations in uM (mg/L / g/mol * 1000)
-    cu_trimethoprim <- fu_trimethoprim * Cc_trimethoprim / mw_trimethoprim * 1000
-    cu_cimetidine <- fu_cimetidine * Cc_cimetidine / mw_cimetidine * 1000
-    cu_famotidine <- fu_famotidine * Cc_famotidine / mw_famotidine * 1000
+    Cc_trimethoprim_unbound <- fu_trimethoprim * Cc_trimethoprim / mw_trimethoprim * 1000
+    Cc_cimetidine_unbound <- fu_cimetidine * Cc_cimetidine / mw_cimetidine * 1000
+    Cc_famotidine_unbound <- fu_famotidine * Cc_famotidine / mw_famotidine * 1000
 
     # Unbound filtrate-to-plasma ratio Kp,uu,filtrate (Eqs S14-S16) for the
     # optional C_PT,filt inhibition of MATE1 / MATE2-K
@@ -400,16 +400,16 @@ Takita_2020_creatinine_bidirectionalOCT2 <- function() {
     kmate_famotidine <- 1 + mate_ic_filtrate * (kpuu_famotidine - 1)
 
     # Fraction of transporter activity remaining (Eq S13)
-    finh_oat2 <- 1 / (1 + cu_trimethoprim / ic50_oat2_trimethoprim +
-      cu_cimetidine / ic50_oat2_cimetidine + cu_famotidine / ic50_oat2_famotidine)
-    finh_oct2 <- 1 / (1 + cu_trimethoprim / ic50_oct2_trimethoprim +
-      cu_cimetidine / ic50_oct2_cimetidine + cu_famotidine / ic50_oct2_famotidine)
-    finh_mate1 <- 1 / (1 + kmate_trimethoprim * cu_trimethoprim / ic50_mate1_trimethoprim +
-      kmate_cimetidine * cu_cimetidine / ic50_mate1_cimetidine +
-      kmate_famotidine * cu_famotidine / ic50_mate1_famotidine)
-    finh_mate2k <- 1 / (1 + kmate_trimethoprim * cu_trimethoprim / ic50_mate2k_trimethoprim +
-      kmate_cimetidine * cu_cimetidine / ic50_mate2k_cimetidine +
-      kmate_famotidine * cu_famotidine / ic50_mate2k_famotidine)
+    finh_oat2 <- 1 / (1 + Cc_trimethoprim_unbound / ic50_oat2_trimethoprim +
+      Cc_cimetidine_unbound / ic50_oat2_cimetidine + Cc_famotidine_unbound / ic50_oat2_famotidine)
+    finh_oct2 <- 1 / (1 + Cc_trimethoprim_unbound / ic50_oct2_trimethoprim +
+      Cc_cimetidine_unbound / ic50_oct2_cimetidine + Cc_famotidine_unbound / ic50_oct2_famotidine)
+    finh_mate1 <- 1 / (1 + kmate_trimethoprim * Cc_trimethoprim_unbound / ic50_mate1_trimethoprim +
+      kmate_cimetidine * Cc_cimetidine_unbound / ic50_mate1_cimetidine +
+      kmate_famotidine * Cc_famotidine_unbound / ic50_mate1_famotidine)
+    finh_mate2k <- 1 / (1 + kmate_trimethoprim * Cc_trimethoprim_unbound / ic50_mate2k_trimethoprim +
+      kmate_cimetidine * Cc_cimetidine_unbound / ic50_mate2k_cimetidine +
+      kmate_famotidine * Cc_famotidine_unbound / ic50_mate2k_famotidine)
 
     # --- Creatinine fluxes (mg/h), Creatinine_Inh_model_bidirectional.slx ---
     c_cent <- central_creatinine / vc_creatinine

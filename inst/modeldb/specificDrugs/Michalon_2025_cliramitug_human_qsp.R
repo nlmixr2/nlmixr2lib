@@ -29,7 +29,7 @@ Michalon_2025_cliramitug_human_qsp <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    total_target = list(
+    target_total = list(
       analyte = "antibody-accessible cardiac amyloid transthyretin (ATTR), total of free and cliramitug-bound",
       units = "g",
       specimen = "tissue",
@@ -105,31 +105,31 @@ Michalon_2025_cliramitug_human_qsp <- function() {
     # Quasi-equilibrium binding in the heart interstitium, in nM. mg/L times
     # 1e6/MW gives nM for the antibody; g/L times 1e9/MW for TTR monomers.
     ab_heart_nm <- heart_isf / v_heart * 1e6 / mw_ab
-    attr_nm <- total_target / v_heart * 1e9 / mw_ttr
-    free_heart_nm <- 0.5 * (ab_heart_nm - attr_nm - kd + sqrt((ab_heart_nm - attr_nm - kd)^2 + 4 * kd * ab_heart_nm))
-    bound_heart_nm <- ab_heart_nm - free_heart_nm
-    fbound <- bound_heart_nm / attr_nm
+    attr_nm <- target_total / v_heart * 1e9 / mw_ttr
+    heart_unbound_nm <- 0.5 * (ab_heart_nm - attr_nm - kd + sqrt((ab_heart_nm - attr_nm - kd)^2 + 4 * kd * ab_heart_nm))
+    heart_bound_nm <- ab_heart_nm - heart_unbound_nm
+    fbound <- heart_bound_nm / attr_nm
 
     # Free and ATTR-bound antibody amounts in the heart, back in mg
-    free_heart <- free_heart_nm * v_heart * mw_ab / 1e6
-    bound_heart <- bound_heart_nm * v_heart * mw_ab / 1e6
+    heart_unbound <- heart_unbound_nm * v_heart * mw_ab / 1e6
+    heart_bound <- heart_bound_nm * v_heart * mw_ab / 1e6
 
     # ATTR (and the antibody bound to it) is removed spontaneously at kout and
     # by phagocytosis at kelmax scaled by the fraction of ATTR bound.
     kelim_attr <- kout + kelmax * fbound
 
-    d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1 - k1h * central + kh1 * free_heart
+    d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1 - k1h * central + kh1 * heart_unbound
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(heart_isf) <- k1h * central - kh1 * free_heart - kelim_attr * bound_heart
-    d/dt(total_target) <- kin_attr - kelim_attr * total_target
+    d/dt(heart_isf) <- k1h * central - kh1 * heart_unbound - kelim_attr * heart_bound
+    d/dt(target_total) <- kin_attr - kelim_attr * target_total
 
-    total_target(0) <- attr0
+    target_total(0) <- attr0
 
     # Serum concentration (mg/L = ug/mL), ATTR occupancy (%) and LVWT (mm)
     Cc <- central / vc
     Cheart <- heart_isf / v_heart
     occupancy <- 100 * fbound
-    lvwt <- total_target / g_per_mm + lvwt_healthy
+    lvwt <- target_total / g_per_mm + lvwt_healthy
 
     # The paper simulates population-typical predictions only: no
     # between-subject variability and no residual error are attached.

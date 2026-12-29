@@ -454,8 +454,8 @@ Yang_2016_methylphenidate_pbpk <- function() {
     fq_liver_f <- fixed(0.27); label("Total liver blood flow (portal + arterial), female; fraction of QC (fraction)") # S1 File QLiverC comment '0.27 for female'
     fq_seg <- fixed(0.02375); label("Blood flow to each of the 8 intestinal segments, male; fraction of QC (fraction)") # S1 File QDUOC..QASCENDINGC = 0.02375 ((0.255 - 0.065)/8); Table 1 0.024
     fq_seg_f <- fixed(0.025625); label("Blood flow to each of the 8 intestinal segments, female; fraction of QC (fraction)") # S1 File comment '0.025625 for females'; Table 1 0.026
-    fq_slowly_perfused_tot <- fixed(0.24); label("Slowly perfused + fat + heart blood flow; fraction of QC (fraction)") # S1 File 'QS = 0.24*QC - QFat - Qheart'
-    fq_rapidly_perfused_tot <- fixed(0.76); label("Richly perfused + liver + gonad + brain blood flow; fraction of QC (fraction)") # S1 File 'QR = 0.76*QC - QLiver - Qgonad - Qbrain'
+    fq_slowly_perfused_total <- fixed(0.24); label("Slowly perfused + fat + heart blood flow; fraction of QC (fraction)") # S1 File 'QS = 0.24*QC - QFat - Qheart'
+    fq_rapidly_perfused_total <- fixed(0.76); label("Richly perfused + liver + gonad + brain blood flow; fraction of QC (fraction)") # S1 File 'QR = 0.76*QC - QLiver - Qgonad - Qbrain'
 
     # ---- Tissue volumes (fraction of body weight, L/kg) ----
     fvol_plasma <- fixed(0.0435); label("Plasma volume; fraction of BW (fraction)") # S1 File VplasmaC = 0.0435
@@ -467,8 +467,8 @@ Yang_2016_methylphenidate_pbpk <- function() {
     fvol_heart <- fixed(0.0045); label("Heart volume, male; fraction of BW (fraction)") # S1 File VHeartC = 0.0045
     fvol_heart_f <- fixed(0.0042); label("Heart volume, female; fraction of BW (fraction)") # S1 File VHeartC comment 'female: 0.0042'
     fvol_liver <- fixed(0.026); label("Liver volume; fraction of BW (fraction)") # S1 File VLiverC = 0.026
-    fvol_slow_tot <- fixed(0.60); label("Slowly perfused + fat + heart volume; fraction of BW (fraction)") # S1 File 'VS = 0.60*BW - VFat - Vheart'
-    fvol_rich_tot <- fixed(0.33); label("Richly perfused + liver + plasma + gonad + brain + gut-wall volume; fraction of BW (fraction)") # S1 File 'VR = 0.33*BW - VLiver - Vplasma - ...'
+    fvol_slow_total <- fixed(0.60); label("Slowly perfused + fat + heart volume; fraction of BW (fraction)") # S1 File 'VS = 0.60*BW - VFat - Vheart'
+    fvol_rich_total <- fixed(0.33); label("Richly perfused + liver + plasma + gonad + brain + gut-wall volume; fraction of BW (fraction)") # S1 File 'VR = 0.33*BW - VLiver - Vplasma - ...'
     fvol_body <- fixed(0.6); label("Ritalinic acid distribution volume; fraction of BW (fraction)") # S1 File VbodyC = 0.6
     fvol_duodenum_wall <- fixed(0.000767); label("Duodenal wall volume, male; fraction of BW (fraction)") # S1 File VMEMDUOC = 0.000767; Table 1 0.00077
     fvol_duodenum_wall_f <- fixed(0.000877); label("Duodenal wall volume, female; fraction of BW (fraction)") # S1 File comment 'Female: 0.000877'; Table 1 0.00088
@@ -594,8 +594,8 @@ Yang_2016_methylphenidate_pbpk <- function() {
     qheart <- (fq_heart * (1 - SEXF) + fq_heart_f * SEXF) * qc
     qliver <- (fq_liver * (1 - SEXF) + fq_liver_f * SEXF) * qc
     q_seg <- (fq_seg * (1 - SEXF) + fq_seg_f * SEXF) * qc
-    qslow <- fq_slowly_perfused_tot * qc - qfat - qheart
-    qrich <- fq_rapidly_perfused_tot * qc - qliver - qgonad - qbrain
+    qslow <- fq_slowly_perfused_total * qc - qfat - qheart
+    qrich <- fq_rapidly_perfused_total * qc - qliver - qgonad - qbrain
 
     vplasma <- fvol_plasma * WT
     vfat <- (fvol_fat * (1 - SEXF) + fvol_adipose_f * SEXF) * WT
@@ -612,8 +612,8 @@ Yang_2016_methylphenidate_pbpk <- function() {
     vent_ileum3 <- vent_ileum1
     vent_cecum <- fvol_cecum_wall * WT
     vent_colon <- (fvol_colon_wall * (1 - SEXF) + fvol_colon_wall_f * SEXF) * WT
-    vslow <- fvol_slow_tot * WT - vfat - vheart
-    vrich <- fvol_rich_tot * WT - vliver - vplasma - vgonad - vbrain - vent_duodenum -
+    vslow <- fvol_slow_total * WT - vfat - vheart
+    vrich <- fvol_rich_total * WT - vliver - vplasma - vgonad - vbrain - vent_duodenum -
       vent_jejunum1 - vent_jejunum2 - vent_ileum1 - vent_ileum2 - vent_ileum3 -
       vent_cecum - vent_colon
 

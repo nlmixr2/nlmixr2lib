@@ -130,8 +130,8 @@ Yang_2014_methylphenidate_monkey_adult_pbpk <- function() {
     fq_gonad_f <- fixed(0.00022); label("Gonad blood flow, female; fraction of QC (fraction)") # Table 2 QGC = 0.00054/0.00022 (footnote b: adult human)
     fq_heart <- fixed(0.055); label("Heart blood flow; fraction of QC (fraction)") # Table 2 QHC = 0.055 (Monkeys)
     fq_liver <- fixed(0.194); label("Liver blood flow; fraction of QC (fraction)") # Table 2 QLC = 0.194 (Monkeys)
-    fq_slow_tot <- fixed(0.24); label("Slowly perfused + fat + heart blood flow; fraction of QC (fraction)") # Table 2 QSC = 0.24-QFC-QHC; Text S2
-    fq_rich_tot <- fixed(0.76); label("Richly perfused + liver + gonad + brain blood flow; fraction of QC (fraction)") # Table 2 QRC = 0.76-QLC-QGC-QBC; Text S2
+    fq_slow_total <- fixed(0.24); label("Slowly perfused + fat + heart blood flow; fraction of QC (fraction)") # Table 2 QSC = 0.24-QFC-QHC; Text S2
+    fq_rich_total <- fixed(0.76); label("Richly perfused + liver + gonad + brain blood flow; fraction of QC (fraction)") # Table 2 QRC = 0.76-QLC-QGC-QBC; Text S2
 
     # ---- Tissue volumes (Table 2, Monkeys; Text S2) ----
     fvol_plasma <- fixed(0.0627); label("Plasma volume; fraction of BW (fraction)") # Table 2 VPC = 0.0627 (Monkeys)
@@ -142,8 +142,8 @@ Yang_2014_methylphenidate_monkey_adult_pbpk <- function() {
     fvol_gonad_f <- fixed(0.0027); label("Gonad volume, female; fraction of BW (fraction)") # Table 2 VGC = 0.0007/0.0027 (footnote b: adult human)
     fvol_heart <- fixed(0.0037); label("Heart volume; fraction of BW (fraction)") # Table 2 VHC = 0.0037 (Monkeys)
     fvol_liver <- fixed(0.03); label("Liver volume; fraction of BW (fraction)") # Table 2 VLC = 0.03 (Monkeys)
-    fvol_slow_tot <- fixed(0.60); label("Slowly perfused + fat + heart volume; fraction of BW (fraction)") # Table 2 VSC = 0.60-VFC-VHC; Text S2
-    fvol_rich_tot <- fixed(0.33); label("Richly perfused + liver + plasma + gonad + brain volume; fraction of BW (fraction)") # Table 2 VRC = 0.33-VLC-VPC-VGC-VBC; Text S2
+    fvol_slow_total <- fixed(0.60); label("Slowly perfused + fat + heart volume; fraction of BW (fraction)") # Table 2 VSC = 0.60-VFC-VHC; Text S2
+    fvol_rich_total <- fixed(0.33); label("Richly perfused + liver + plasma + gonad + brain volume; fraction of BW (fraction)") # Table 2 VRC = 0.33-VLC-VPC-VGC-VBC; Text S2
     fvol_body <- fixed(0.693); label("Ritalinic acid volume of distribution; monkey body water (L/kg)") # Table 3 VbodyC = 0.693 L/kg (Monkeys)
 
     # ---- Partition coefficients (Table 1; Text S2) ----
@@ -193,8 +193,8 @@ Yang_2014_methylphenidate_monkey_adult_pbpk <- function() {
     qgonad <- (fq_gonad * (1 - SEXF) + fq_gonad_f * SEXF) * qc
     qliver <- fq_liver * qc
     qheart <- fq_heart * qc
-    qslow <- fq_slow_tot * qc - qfat - qheart
-    qrich <- fq_rich_tot * qc - qliver - qgonad - qbrain
+    qslow <- fq_slow_total * qc - qfat - qheart
+    qrich <- fq_rich_total * qc - qliver - qgonad - qbrain
 
     vliver <- fvol_liver * WT
     vfat <- (fvol_fat * (1 - SEXF) + fvol_fat_f * SEXF) * WT
@@ -202,8 +202,8 @@ Yang_2014_methylphenidate_monkey_adult_pbpk <- function() {
     vplasma <- fvol_plasma * WT
     vbrain <- fvol_brain * WT
     vheart <- fvol_heart * WT
-    vslow <- fvol_slow_tot * WT - vfat - vheart
-    vrich <- fvol_rich_tot * WT - vliver - vplasma - vgonad - vbrain
+    vslow <- fvol_slow_total * WT - vfat - vheart
+    vrich <- fvol_rich_total * WT - vliver - vplasma - vgonad - vbrain
     vbody <- fvol_body * WT
 
     # ---- Scaled kinetic parameters (Text S2 DERIVATIVE block) ----

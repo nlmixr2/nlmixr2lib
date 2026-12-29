@@ -164,33 +164,33 @@ Byun_2024_efineptakin_alfa_qtmdd <- function() {
     # S1 Text (g) $DES, total QSSA (concentrations). Endosomal space:
     # Atot = A(5)/VD; DF = Atot-FcRn-KSS1; Afree = 0.5*(DF+SQRT(DF^2+4*KSS1*Atot));
     # Acpx = FcRn*Afree/(KSS1+Afree).
-    c_endo_tot <- endosome / v_endosome
-    dfe <- c_endo_tot - c_fcrn_t - kss1
-    c_endo_free <- 0.5 * (dfe + sqrt(dfe * dfe + 4 * kss1 * c_endo_tot))
-    c_fcrn_d <- c_fcrn_t * c_endo_free / (kss1 + c_endo_free)
+    c_endo_total <- endosome / v_endosome
+    dfe <- c_endo_total - c_fcrn_t - kss1
+    c_endo_unbound <- 0.5 * (dfe + sqrt(dfe * dfe + 4 * kss1 * c_endo_total))
+    c_fcrn_d <- c_fcrn_t * c_endo_unbound / (kss1 + c_endo_unbound)
     # Central: Ctot = A(3)/VC; D = Ctot-Rtot-KSS2; Cfree = 0.5*(D+SQRT(D^2+4*KSS2*Ctot));
     # Ccpx = Rtot*Cfree/(KSS2+Cfree).
-    c_tot <- central / vc
-    dcen <- c_tot - c_il7r_t - kss2
-    c_free <- 0.5 * (dcen + sqrt(dcen * dcen + 4 * kss2 * c_tot))
-    c_cpx <- c_il7r_t * c_free / (kss2 + c_free)
+    Cc_total <- central / vc
+    dcen <- Cc_total - c_il7r_t - kss2
+    Cc_unbound <- 0.5 * (dcen + sqrt(dcen * dcen + 4 * kss2 * Cc_total))
+    c_cpx <- c_il7r_t * Cc_unbound / (kss2 + Cc_unbound)
 
     # States in the S1 Text (g) $MODEL order: IMDEPOT, SCDEPOT, CENTRAL,
     # DISTRIBUTION1, DISTRIBUTION2.
     d/dt(depot) <- -ka_im * depot
     d/dt(depot2) <- -ka_sc * depot2
-    d/dt(central) <- k43 * isf - k34 * c_free * vc + k_recycling_fcrn * c_fcrn_d * f_recycling_central * v_endosome -
-      kel * c_free * vc - kint * c_cpx * vc
+    d/dt(central) <- k43 * isf - k34 * Cc_unbound * vc + k_recycling_fcrn * c_fcrn_d * f_recycling_central * v_endosome -
+      kel * Cc_unbound * vc - kint * c_cpx * vc
     d/dt(isf) <- ka_im * depot + ka_sc * depot2 - kup * isf + k_recycling_fcrn * c_fcrn_d * (1 - f_recycling_central) * v_endosome -
-      k43 * isf + k34 * c_free * vc
+      k43 * isf + k34 * Cc_unbound * vc
     d/dt(endosome) <- kup * isf - k_recycling_fcrn * c_fcrn_d * f_recycling_central * v_endosome - k_recycling_fcrn * c_fcrn_d * (1 - f_recycling_central) * v_endosome -
-      kdeg * c_endo_free * v_endosome
+      kdeg * c_endo_unbound * v_endosome
 
     f(depot) <- 2
     f(depot2) <- 2
 
     # S1 Text (g) $ERROR: Cf = free concentration from the same quadratic; IPRED = BASE + Cf.
-    Cc <- BL_IL7 + c_free
+    Cc <- BL_IL7 + Cc_unbound
     Cc ~ add(addSd) + prop(propSd)
   })
 }

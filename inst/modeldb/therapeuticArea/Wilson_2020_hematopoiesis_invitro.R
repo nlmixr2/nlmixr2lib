@@ -814,8 +814,8 @@ Wilson_2020_hematopoiesis_invitro <- function() {
 
     # ---- 7. Outputs (S1 Text 'Repeated Assignments') ---------------------
     neut <- neut_prolif + neut_quies
-    totalViableCells <- neut + lym_prog + mono + eryth1 + eryth2 + mk +
+    viableCells_total <- neut + lym_prog + mono + eryth1 + eryth2 + mk +
       gran_prog + mpp + hsc + gmp + mono_prog + bcell + gran
-    viability <- totalViableCells / (totalViableCells + dead_cells)
+    viability <- viableCells_total / (viableCells_total + dead_cells)
   })
 }

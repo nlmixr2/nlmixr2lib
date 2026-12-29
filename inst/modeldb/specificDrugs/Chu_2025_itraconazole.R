@@ -121,8 +121,8 @@ Chu_2025_itraconazole <- function() {
     # concentration (Figure 2B; Results). With Fm = 1 every unit of
     # itraconazole cleared appears as hydroxyitraconazole, so the inhibited
     # clearance both removes parent and forms metabolite.
-    c_tot <- Cc + Cc_ohi
-    autoi <- imax * c_tot / (ic50 + c_tot)
+    c_total <- Cc + Cc_ohi
+    autoi <- imax * c_total / (ic50 + c_total)
     kel <- cl * (1 - autoi) / vc
     kel_ohi <- cl_ohi / vc_ohi
 

@@ -185,10 +185,10 @@ Brussee_2018_midazolam_pbpk <- function() {
     # Midazolam fraction unbound in blood (Table 1 reports f_u,B = 0.04094
     # derived via the McNamara-Alcorn 2002 formula from f_u,adult = 0.0303,
     # [P]_pediatric = 27.1 g/L, [P]_adult = 37.0 g/L).
-    fu_b      <- 0.04094
+    fu_blood      <- 0.04094
 
     # Midazolam fraction unbound in gut (assumed 1; Yang 2007 ref 25).
-    fu_g      <- 1.0
+    fu_gut      <- 1.0
 
     # Midazolam blood:plasma ratio (Maharaj 2013 ref 30 formula at
     # hematocrit 0.45 and K_p = 1; Table 1).
@@ -196,7 +196,7 @@ Brussee_2018_midazolam_pbpk <- function() {
 
     # 1-OH-midazolam fraction unbound in blood (McNamara-Alcorn from
     # f_u,M,adult = 0.106, Mandema 1992 ref 29).
-    fu_b_1ohm <- 0.1394
+    fu_blood_1ohm <- 0.1394
 
     # 1-OH-midazolam blood:plasma ratio (Maharaj 2013).
     bp_1ohm   <- 0.613
@@ -215,15 +215,15 @@ Brussee_2018_midazolam_pbpk <- function() {
 
     # ===== Extraction ratios =====
     # Gut wall extraction (Brussee 2018 Eq. 2; Yang 2007 Qgut model).
-    eg <- (fu_g * clint_gut) / (fu_g * clint_gut + q_gut)
+    eg <- (fu_gut * clint_gut) / (fu_gut * clint_gut + q_gut)
 
     # Hepatic extraction of parent (Brussee 2018 Eq. 1; well-stirred model).
-    eh <- (fu_b * clint_hepatic) / (fu_b * clint_hepatic + q_h)
+    eh <- (fu_blood * clint_hepatic) / (fu_blood * clint_hepatic + q_h)
 
     # Hepatic extraction of 1-OH-midazolam (Brussee 2018; same well-stirred
     # formulation applied to the metabolite).
-    eh_1ohm <- (fu_b_1ohm * clint_hepatic_1ohm) /
-               (fu_b_1ohm * clint_hepatic_1ohm + q_h)
+    eh_1ohm <- (fu_blood_1ohm * clint_hepatic_1ohm) /
+               (fu_blood_1ohm * clint_hepatic_1ohm + q_h)
 
     # Bioavailabilities (Brussee 2018 Eq. 5 with F_a = 1, Gorski 1994 ref 10).
     fg <- 1 - eg

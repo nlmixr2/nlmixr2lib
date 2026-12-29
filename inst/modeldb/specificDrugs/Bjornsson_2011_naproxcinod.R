@@ -390,9 +390,9 @@ Bjornsson_2011_naproxcinod <- function() {
     # zero; raising a slightly negative base to a fractional power
     # returns NaN and poisons the entire downstream PI / hazard /
     # survival chain.
-    cu_pos   <- ifelse(Cc_unbound < 0, 0, Cc_unbound)
+    cc_pos_unbound   <- ifelse(Cc_unbound < 0, 0, Cc_unbound)
     placebo  <- pmax_i * (1 - exp(-kplacebo * t))
-    drug_eff <- emax * (cu_pos^hill) / (ec50^hill + cu_pos^hill)
+    drug_eff <- emax * (cc_pos_unbound^hill) / (ec50^hill + cc_pos_unbound^hill)
 
     pi_raw <- pibase_i * (1 - placebo) * (1 - drug_eff)
     PI     <- ifelse(pi_raw > 100, 100, ifelse(pi_raw < 0, 0, pi_raw))

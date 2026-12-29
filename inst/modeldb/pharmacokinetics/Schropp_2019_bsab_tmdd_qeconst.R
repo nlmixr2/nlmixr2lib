@@ -23,10 +23,7 @@ Schropp_2019_bsab_tmdd_qeconst <- function() {
   # peripheral compartment was neglected'. The paper's s.c.-plus-peripheral
   # example (Figure 5d-f) is simulated with the FULL model instead, which is
   # available as Schropp_2019_bsab_tmdd_full.
-  paper_specific_parameters <- c(
-    "lkd_target_a",
-    "lkd_target_b"
-  )
+  paper_specific_parameters <- c("lkd_target_a", "lkd_target_b", "ltarget_a_total", "ltarget_b_total")
 
   compartmentData <- list(
     depot_iv = list(
@@ -81,8 +78,8 @@ Schropp_2019_bsab_tmdd_qeconst <- function() {
     lalpha <- fixed(log(1)); label("Cross-linking cooperativity factor alpha (unitless)")  # Table 2 simulation-estimation, alpha = 1 and FIXED by the authors in every fit
 
     # ---- Constant total receptors (Eqs 23-24) ---------------------------------
-    lrtota <- fixed(log(10)); label("Constant total concentration of receptor A (nM)")    # Table 2 simulation-estimation, true R_A^0 = 10 nM
-    lrtotb <- fixed(log(100)); label("Constant total concentration of receptor B (nM)")   # Table 2 simulation-estimation, true R_B^0 = 100 nM
+    ltarget_a_total <- fixed(log(10)); label("Constant total concentration of receptor A (nM)")    # Table 2 simulation-estimation, true R_A^0 = 10 nM
+    ltarget_b_total <- fixed(log(100)); label("Constant total concentration of receptor B (nM)")   # Table 2 simulation-estimation, true R_B^0 = 100 nM
 
     # The single internalisation/degradation rate that the constant-total-receptor
     # assumption forces: k_degA = k_degB = k_intA = k_intB = k_intAB = k_int
@@ -119,8 +116,8 @@ Schropp_2019_bsab_tmdd_qeconst <- function() {
     kd_target_a <- exp(lkd_target_a)
     kd_target_b <- exp(lkd_target_b)
     alpha <- exp(lalpha)
-    rtota0 <- exp(lrtota)
-    rtotb0 <- exp(lrtotb)
+    target_a_total <- exp(ltarget_a_total)
+    target_b_total <- exp(ltarget_b_total)
     kint <- exp(lkint)
 
     # Eq 42: dummy i.v. input compartment supplying the paper's In_IV(t).
@@ -135,17 +132,17 @@ Schropp_2019_bsab_tmdd_qeconst <- function() {
     # C = 0 the quadratic degenerates (its leading coefficient vanishes) and the
     # free receptor is simply its own constant total, R_totB^0.
     qa <- (1 + central / kd_target_b) * (central / (alpha * kd_target_a * kd_target_b))
-    qb <- (central * (rtota0 - rtotb0)) / (alpha * kd_target_a * kd_target_b) +
+    qb <- (central * (target_a_total - target_b_total)) / (alpha * kd_target_a * kd_target_b) +
       (1 + central / kd_target_a) * (1 + central / kd_target_b)
-    qd <- -rtotb0 * (1 + central / kd_target_a)
+    qd <- -target_b_total * (1 + central / kd_target_a)
     if (central > 0) {
       rb <- (-qb + sqrt(qb * qb - 4 * qa * qd)) / (2 * qa)
     } else {
-      rb <- rtotb0
+      rb <- target_b_total
     }
 
     # Eq 26: free receptor A, given R_B.
-    ra <- rtota0 / (1 + central / kd_target_a + rb * central / (alpha * kd_target_a * kd_target_b))
+    ra <- target_a_total / (1 + central / kd_target_a + rb * central / (alpha * kd_target_a * kd_target_b))
 
     # Table 1: only m_11 and the determinant are needed, because the constant
     # total receptors leave a single differential equation. Transcribed from the
@@ -186,7 +183,7 @@ Schropp_2019_bsab_tmdd_qeconst <- function() {
     # Eq 11. R_totA and R_totB are constant by construction (Eq 23), so they are
     # not recomputed here - they are the parameters rtota0 and rtotb0.
     Cc <- central
-    CcTotal <- central + complexA + complexB + trimerAB
+    Cc_total <- central + complexA + complexB + trimerAB
     RA <- ra
     RB <- rb
 

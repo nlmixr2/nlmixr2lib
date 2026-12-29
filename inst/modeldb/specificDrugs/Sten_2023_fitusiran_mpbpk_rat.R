@@ -36,7 +36,7 @@ Sten_2023_fitusiran_mpbpk_rat <- function() {
     "risc",
     "protein"
   )
-  paper_specific_parameters <- c("k_recycling_asgpr")
+  paper_specific_parameters <- c("k_recycling_asgpr", "risc_total")
 
   compartmentData <- list(
     depot = list(analyte = "GalNAc-conjugated siRNA", units = "mg", specimen = "administration site", verified = TRUE),
@@ -102,7 +102,7 @@ Sten_2023_fitusiran_mpbpk_rat <- function() {
 
   ini({
     # ASGPR receptor kinetics - Sten 2023 ESM, MATLAB function Ayyar_mPBPKPD, branch species == 2 (rat)
-    rtot <- fixed(513); label("Baseline ASGPR density in liver Rtot (nM)") # ESM code: Rtot = 513
+    target_total <- fixed(513); label("Baseline ASGPR density in liver Rtot (nM)") # ESM code: Rtot = 513
     kdeg <- fixed(0.04); label("ASGPR degradation rate constant kdeg (1/h)") # ESM code: kdeg = 0.04 (correction 4: ksyn = Rtot*kdeg)
     koff <- fixed(1.32); label("GalNAc-ASGPR dissociation rate constant koff (1/h)") # ESM code: koff = 1.32
     kon <- fixed(0.53); label("GalNAc-ASGPR association rate constant kon (1/(nM*h))") # ESM code: kon = 0.53
@@ -118,7 +118,7 @@ Sten_2023_fitusiran_mpbpk_rat <- function() {
 
     # Kidney
     ps_kidney_ref <- fixed(49.6); label("Kidney permeability-surface flow in the 28 g reference mouse PS (mL/h)") # ESM code: PS = 49.6 (mouse), scaled as 49.6/(28/BW_g)^0.75
-    fuk <- fixed(0.07); label("Kidney tissue fraction unbound fuk (fraction)") # ESM code: fuk = 0.07
+    fu_kidney <- fixed(0.07); label("Kidney tissue fraction unbound fuk (fraction)") # ESM code: fuk = 0.07
     kassk <- fixed(9.9); label("Kidney binding association rate constant kassk (1/h)") # ESM code: kassk = 9.9
     kdisk <- fixed(0.026); label("Kidney binding dissociation rate constant kdisk (1/h)") # ESM code: kdisk = 0.026
 
@@ -132,7 +132,7 @@ Sten_2023_fitusiran_mpbpk_rat <- function() {
     kdeg_endo <- fixed(0.012); label("Endosomal siRNA degradation rate constant kdegD (1/h)") # ESM code: kdegD = 0.012 (correction 6: same value in all species)
     kon_risc <- fixed(0.00016); label("siRNA-RISC association rate constant konRISC (1/(nM*h))") # ESM code: konRISC = 0.00016
     koff_risc <- fixed(1e-7); label("siRNA-RISC dissociation rate constant koffRISC (1/h)") # ESM code: koffRISC = 1E-7
-    risctot <- fixed(30); label("Total RISC concentration in hepatocytes RISCtot (nM)") # ESM code: RISCtot = 30
+    risc_total <- fixed(30); label("Total RISC concentration in hepatocytes RISCtot (nM)") # ESM code: RISCtot = 30
     kdeg_risc <- fixed(0.008); label("Degradation rate constant of loaded RISC kDR (1/h)") # ESM code: kDR = 0.008
     kdegc <- fixed(0.1); label("Degradation rate constant of free cytosolic siRNA kdegc (1/h)") # ESM code: kdegc = 0.1
 
@@ -173,7 +173,7 @@ Sten_2023_fitusiran_mpbpk_rat <- function() {
 
     ka <- exp(lka)
     fdepot <- exp(lfdepot)
-    ksyn <- rtot * kdeg # correction 4
+    ksyn <- target_total * kdeg # correction 4
     kesc <- kdeg_endo * fesc # correction 3
     ksyn_mrna <- mrna0 * kdeg_mrna
     ksyn_protein <- protein0 * kdeg_protein
@@ -190,13 +190,13 @@ Sten_2023_fitusiran_mpbpk_rat <- function() {
     # Remainder tissue (ng/mL)
     d/dt(remainder) <- (q_remainder * central - q_remainder * remainder / kp_remainder) / v_remainder_extracellular
     # Kidney vascular (ng/mL)
-    d/dt(kidney_vas) <- (q_kidney * (central - kidney_vas) - ps * (fu * kidney_vas - fuk * kidney) -
+    d/dt(kidney_vas) <- (q_kidney * (central - kidney_vas) - ps * (fu * kidney_vas - fu_kidney * kidney) -
       gfr * fu * kidney_vas) / v_kidney_vascular
     # Kidney tissue (ng/g)
-    d/dt(kidney) <- ps * (fu * kidney_vas - fuk * kidney) / vk - kassk * fuk * kidney +
+    d/dt(kidney) <- ps * (fu * kidney_vas - fu_kidney * kidney) / vk - kassk * fu_kidney * kidney +
       kdisk * kidney_deep / vk
     # Kidney bound pool (ng)
-    d/dt(kidney_deep) <- kassk * fuk * kidney * vk - kdisk * kidney_deep
+    d/dt(kidney_deep) <- kassk * fu_kidney * kidney * vk - kdisk * kidney_deep
     # Liver vascular (ng/mL)
     d/dt(liver_vas) <- (q_liver * (central - liver_vas) - clup_in * fu * liver_vas +
       clup_eff * is_liver * mw / 1000) / v_liver_vascular
@@ -219,15 +219,15 @@ Sten_2023_fitusiran_mpbpk_rat <- function() {
     d/dt(liver_endo) <- kcle * complex_endo - kesc * liver_endo - kdeg_endo * liver_endo
     # Free cytoplasmic siRNA (nM)
     d/dt(cyto) <- fesc * kdeg_endo * liver_endo - kdegc * cyto -
-      kon_risc * cyto * (risctot - risc) + koff_risc * risc
+      kon_risc * cyto * (risc_total - risc) + koff_risc * risc
     # RISC-loaded siRNA (nM)
-    d/dt(risc) <- kon_risc * cyto * (risctot - risc) - koff_risc * risc - kdeg_risc * risc
+    d/dt(risc) <- kon_risc * cyto * (risc_total - risc) - koff_risc * risc - kdeg_risc * risc
     # Target mRNA in liver (percent of baseline)
     d/dt(mrna_liver) <- ksyn_mrna - kdeg_mrna * (1 + smax * risc / (sc50 + risc)) * mrna_liver
     # Target protein in plasma (percent of baseline)
     d/dt(protein) <- ksyn_protein * (mrna_liver / mrna0)^gamma_prot - kdeg_protein * protein
 
-    target(0) <- rtot
+    target(0) <- target_total
     mrna_liver(0) <- mrna0
     protein(0) <- protein0
 

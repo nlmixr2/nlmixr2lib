@@ -382,13 +382,13 @@ Hesse_2021_circadianClock_liver_qsp <- function() {
 
     # Whole-cell protein concentrations compared with the proteomics data
     # (Eqs. 1.19-1.24; the total cell volume is vfrac_cyt + vfrac_nuc).
-    vfrac_tot <- vfrac_cyt + vfrac_nuc
-    bmal_tot <- (vfrac_cyt * (bmal_cyt + clock_bmal_cyt) + vfrac_nuc * clock_bmal_nuc) / vfrac_tot
-    clock_tot <- (vfrac_cyt * (clock_cyt + clock_bmal_cyt) + vfrac_nuc * clock_bmal_nuc) / vfrac_tot
-    per_tot <- (vfrac_cyt * (per_cyt + per_cry_cyt) + vfrac_nuc * per_cry_nuc) / vfrac_tot
-    cry_tot <- (vfrac_cyt * (cry_cyt + per_cry_cyt) + vfrac_nuc * per_cry_nuc) / vfrac_tot
-    reverb_tot <- (vfrac_cyt * reverb_cyt + vfrac_nuc * reverb_nuc) / vfrac_tot
-    ror_tot <- (vfrac_cyt * ror_cyt + vfrac_nuc * ror_nuc) / vfrac_tot
+    vfrac_total <- vfrac_cyt + vfrac_nuc
+    bmal_total <- (vfrac_cyt * (bmal_cyt + clock_bmal_cyt) + vfrac_nuc * clock_bmal_nuc) / vfrac_total
+    clock_total <- (vfrac_cyt * (clock_cyt + clock_bmal_cyt) + vfrac_nuc * clock_bmal_nuc) / vfrac_total
+    per_total <- (vfrac_cyt * (per_cyt + per_cry_cyt) + vfrac_nuc * per_cry_nuc) / vfrac_total
+    cry_total <- (vfrac_cyt * (cry_cyt + per_cry_cyt) + vfrac_nuc * per_cry_nuc) / vfrac_total
+    reverb_total <- (vfrac_cyt * reverb_cyt + vfrac_nuc * reverb_nuc) / vfrac_total
+    ror_total <- (vfrac_cyt * ror_cyt + vfrac_nuc * ror_nuc) / vfrac_total
 
     # No initial conditions are published. Every state starts at 0 (the
     # rxode2 default) and converges to the same limit cycle as from any

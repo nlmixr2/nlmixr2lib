@@ -219,7 +219,7 @@ Liu_2023_mAb_mouse_pbpk <- function() {
     # Heart
     v_ht_vp <- 0.00585 / 1000; v_ht_e <- 0.000760 / 1000; v_ht_is <- 0.0217 / 1000
     q_ht    <- 36.5 / 1000;    sv_ht  <- 0.95
-    l_ht    <- 0.002 * q_ht;   clu_ht <- clup_pv * v_ht_e
+    l_ht    <- 0.002 * q_ht;   cl_uptake_ht <- clup_pv * v_ht_e
 
     # Lung. Volumes and reflection coefficient from Table 1 / text p.73. The lung
     # plasma flow is derived below as the sum of the arterial supplies to the
@@ -235,68 +235,68 @@ Liu_2023_mAb_mouse_pbpk <- function() {
     # Muscle
     v_mu_vp <- 0.249 / 1000;  v_mu_e <- 0.0566 / 1000;  v_mu_is <- 1.47 / 1000
     q_mu    <- 86.1 / 1000;   sv_mu  <- 0.95
-    l_mu    <- 0.002 * q_mu;  clu_mu <- clup_pv * v_mu_e
+    l_mu    <- 0.002 * q_mu;  cl_uptake_mu <- clup_pv * v_mu_e
 
     # Skin
     v_sk_vp <- 0.188 / 1000;  v_sk_e <- 0.0251 / 1000;  v_sk_is <- 1.66 / 1000
     q_sk    <- 27.8 / 1000;   sv_sk  <- 0.95
-    l_sk    <- 0.002 * q_sk;  clu_sk <- clup_pv * v_sk_e
+    l_sk    <- 0.002 * q_sk;  cl_uptake_sk <- clup_pv * v_sk_e
 
     # Adipose
     v_ad_vp <- 0.0218 / 1000; v_ad_e <- 0.00991 / 1000; v_ad_is <- 0.337 / 1000
     q_ad    <- 13.4 / 1000;   sv_ad  <- 0.95
-    l_ad    <- 0.002 * q_ad;  clu_ad <- clup_pv * v_ad_e
+    l_ad    <- 0.002 * q_ad;  cl_uptake_ad <- clup_pv * v_ad_e
 
     # Bone
     v_bo_vp <- 0.0621 / 1000; v_bo_e <- 0.0141 / 1000;  v_bo_is <- 0.525 / 1000
     q_bo    <- 15.2 / 1000;   sv_bo  <- 0.85
-    l_bo    <- 0.002 * q_bo;  clu_bo <- clup_pv * v_bo_e
+    l_bo    <- 0.002 * q_bo;  cl_uptake_bo <- clup_pv * v_bo_e
 
     # Brain
     v_br_vp <- 0.0107 / 1000; v_br_e <- 0.00243 / 1000; v_br_is <- 0.0873 / 1000
     q_br    <- 11.8 / 1000;   sv_br  <- 0.99
-    l_br    <- 0.002 * q_br;  clu_br <- clup_pv * v_br_e
+    l_br    <- 0.002 * q_br;  cl_uptake_br <- clup_pv * v_br_e
 
     # Kidney
     v_ki_vp <- 0.0289 / 1000; v_ki_e <- 0.00263 / 1000; v_ki_is <- 0.0788 / 1000
     q_ki    <- 68.5 / 1000;   sv_ki  <- 0.90
-    l_ki    <- 0.002 * q_ki;  clu_ki <- clup_pv * v_ki_e
+    l_ki    <- 0.002 * q_ki;  cl_uptake_ki <- clup_pv * v_ki_e
 
     # Liver (hepatic-artery supply plus portal return from spleen, pancreas,
     # small intestine and large intestine)
     v_li_vp <- 0.164 / 1000;  v_li_e <- 0.00963 / 1000; v_li_is <- 0.385 / 1000
     q_li    <- 10.3 / 1000;   sv_li  <- 0.85
-    clu_li  <- clup_pv * v_li_e
+    cl_uptake_li  <- clup_pv * v_li_e
 
     # Small intestine (drains to liver)
     v_si_vp <- 0.0116 / 1000; v_si_e <- 0.00364 / 1000; v_si_is <- 0.127 / 1000
     q_si    <- 58.1 / 1000;   sv_si  <- 0.90
-    l_si    <- 0.002 * q_si;  clu_si <- clup_pv * v_si_e
+    l_si    <- 0.002 * q_si;  cl_uptake_si <- clup_pv * v_si_e
 
     # Large intestine (drains to liver)
     v_lr_vp <- 0.0050 / 1000; v_lr_e <- 0.00157 / 1000; v_lr_is <- 0.0545 / 1000
     q_lr    <- 17.3 / 1000;   sv_lr  <- 0.95
-    l_lr    <- 0.002 * q_lr;  clu_lr <- clup_pv * v_lr_e
+    l_lr    <- 0.002 * q_lr;  cl_uptake_lr <- clup_pv * v_lr_e
 
     # Pancreas (drains to liver)
     v_pa_vp <- 0.00534 / 1000; v_pa_e <- 0.000485 / 1000; v_pa_is <- 0.0169 / 1000
     q_pa    <- 6.24 / 1000;    sv_pa  <- 0.90
-    l_pa    <- 0.002 * q_pa;   clu_pa <- clup_pv * v_pa_e
+    l_pa    <- 0.002 * q_pa;   cl_uptake_pa <- clup_pv * v_pa_e
 
     # Thymus
     v_th_vp <- 0.0005 / 1000; v_th_e <- 0.00005 / 1000; v_th_is <- 0.00153 / 1000
     q_th    <- 1.19 / 1000;   sv_th  <- 0.90
-    l_th    <- 0.002 * q_th;  clu_th <- clup_pv * v_th_e
+    l_th    <- 0.002 * q_th;  cl_uptake_th <- clup_pv * v_th_e
 
     # Spleen (drains to liver)
     v_sp_vp <- 0.0154 / 1000; v_sp_e <- 0.000635 / 1000; v_sp_is <- 0.0254 / 1000
     q_sp    <- 8.18 / 1000;   sv_sp  <- 0.85
-    l_sp    <- 0.002 * q_sp;  clu_sp <- clup_pv * v_sp_e
+    l_sp    <- 0.002 * q_sp;  cl_uptake_sp <- clup_pv * v_sp_e
 
     # Other (composite carcass)
     v_ot_vp <- 0.0195 / 1000; v_ot_e <- 0.00233 / 1000; v_ot_is <- 0.0797 / 1000
     q_ot    <- 10.9 / 1000;   sv_ot  <- 0.95
-    l_ot    <- 0.002 * q_ot;  clu_ot <- clup_pv * v_ot_e
+    l_ot    <- 0.002 * q_ot;  cl_uptake_ot <- clup_pv * v_ot_e
 
     # Liver lymph flow is 0.2% of its TOTAL (arterial + portal) plasma inflow, so
     # that the liver's vascular outflow QVOUT closes at 0.998 of that inflow like
@@ -309,7 +309,7 @@ Liu_2023_mAb_mouse_pbpk <- function() {
                q_si + q_lr + q_pa + q_th + q_sp + q_ot
     q_lu    <- sum_q_X
     l_lu    <- 0.002 * q_lu
-    clu_lu  <- clup_pv * v_lu_e
+    cl_uptake_lu  <- clup_pv * v_lu_e
 
     # Lymph-node-to-plasma flow (Supplementary Methods 2: L_LYMPH = PLQ_LUNG * C_LNLF)
     l_lnode <- c_lnlf * q_lu
@@ -373,33 +373,33 @@ Liu_2023_mAb_mouse_pbpk <- function() {
     # concentration; the lung is supplied from central plasma.
 
     d/dt(vp_heart) <- q_ht * cv_lu - (q_ht - l_ht) * cv_ht - (1 - sv_ht) * lymph_scale * l_ht * cv_ht -
-      clup_scale * clu_ht * cv_ht + fr * clu_ht * ceb_ht
+      clup_scale * cl_uptake_ht * cv_ht + fr * cl_uptake_ht * ceb_ht
     d/dt(vp_lung) <- (q_lu + l_lu) * cv_p - q_lu * cv_lu - (1 - sv_lu) * lymph_scale * l_lu * cv_lu -
-      clup_scale * clu_lu * cv_lu + fr * clu_lu * ceb_lu
+      clup_scale * cl_uptake_lu * cv_lu + fr * cl_uptake_lu * ceb_lu
     d/dt(vp_muscle) <- q_mu * cv_lu - (q_mu - l_mu) * cv_mu - (1 - sv_mu) * lymph_scale * l_mu * cv_mu -
-      clup_scale * clu_mu * cv_mu + fr * clu_mu * ceb_mu
+      clup_scale * cl_uptake_mu * cv_mu + fr * cl_uptake_mu * ceb_mu
     d/dt(vp_skin) <- q_sk * cv_lu - (q_sk - l_sk) * cv_sk - (1 - sv_sk) * lymph_scale * l_sk * cv_sk -
-      clup_scale * clu_sk * cv_sk + fr * clu_sk * ceb_sk
+      clup_scale * cl_uptake_sk * cv_sk + fr * cl_uptake_sk * ceb_sk
     d/dt(vp_adipose) <- q_ad * cv_lu - (q_ad - l_ad) * cv_ad - (1 - sv_ad) * lymph_scale * l_ad * cv_ad -
-      clup_scale * clu_ad * cv_ad + fr * clu_ad * ceb_ad
+      clup_scale * cl_uptake_ad * cv_ad + fr * cl_uptake_ad * ceb_ad
     d/dt(vp_bone) <- q_bo * cv_lu - (q_bo - l_bo) * cv_bo - (1 - sv_bo) * lymph_scale * l_bo * cv_bo -
-      clup_scale * clu_bo * cv_bo + fr * clu_bo * ceb_bo
+      clup_scale * cl_uptake_bo * cv_bo + fr * cl_uptake_bo * ceb_bo
     d/dt(vp_brain) <- q_br * cv_lu - (q_br - l_br) * cv_br - (1 - sv_br) * lymph_scale * l_br * cv_br -
-      clup_scale * clu_br * cv_br + fr * clu_br * ceb_br
+      clup_scale * cl_uptake_br * cv_br + fr * cl_uptake_br * ceb_br
     d/dt(vp_kidney) <- q_ki * cv_lu - (q_ki - l_ki) * cv_ki - (1 - sv_ki) * lymph_scale * l_ki * cv_ki -
-      clup_scale * clu_ki * cv_ki + fr * clu_ki * ceb_ki
+      clup_scale * cl_uptake_ki * cv_ki + fr * cl_uptake_ki * ceb_ki
     d/dt(vp_small_intestine) <- q_si * cv_lu - (q_si - l_si) * cv_si -
-      (1 - sv_si) * lymph_scale * l_si * cv_si - clup_scale * clu_si * cv_si + fr * clu_si * ceb_si
+      (1 - sv_si) * lymph_scale * l_si * cv_si - clup_scale * cl_uptake_si * cv_si + fr * cl_uptake_si * ceb_si
     d/dt(vp_large_intestine) <- q_lr * cv_lu - (q_lr - l_lr) * cv_lr -
-      (1 - sv_lr) * lymph_scale * l_lr * cv_lr - clup_scale * clu_lr * cv_lr + fr * clu_lr * ceb_lr
+      (1 - sv_lr) * lymph_scale * l_lr * cv_lr - clup_scale * cl_uptake_lr * cv_lr + fr * cl_uptake_lr * ceb_lr
     d/dt(vp_pancreas) <- q_pa * cv_lu - (q_pa - l_pa) * cv_pa - (1 - sv_pa) * lymph_scale * l_pa * cv_pa -
-      clup_scale * clu_pa * cv_pa + fr * clu_pa * ceb_pa
+      clup_scale * cl_uptake_pa * cv_pa + fr * cl_uptake_pa * ceb_pa
     d/dt(vp_thymus) <- q_th * cv_lu - (q_th - l_th) * cv_th - (1 - sv_th) * lymph_scale * l_th * cv_th -
-      clup_scale * clu_th * cv_th + fr * clu_th * ceb_th
+      clup_scale * cl_uptake_th * cv_th + fr * cl_uptake_th * ceb_th
     d/dt(vp_spleen) <- q_sp * cv_lu - (q_sp - l_sp) * cv_sp - (1 - sv_sp) * lymph_scale * l_sp * cv_sp -
-      clup_scale * clu_sp * cv_sp + fr * clu_sp * ceb_sp
+      clup_scale * cl_uptake_sp * cv_sp + fr * cl_uptake_sp * ceb_sp
     d/dt(vp_other) <- q_ot * cv_lu - (q_ot - l_ot) * cv_ot - (1 - sv_ot) * lymph_scale * l_ot * cv_ot -
-      clup_scale * clu_ot * cv_ot + fr * clu_ot * ceb_ot
+      clup_scale * cl_uptake_ot * cv_ot + fr * cl_uptake_ot * ceb_ot
 
     # Liver: hepatic-artery inflow plus the four portal tributaries; the total
     # outflow QVOUT_LIVER = q_li - l_li + q_li_upstream returns to central plasma.
@@ -408,89 +408,89 @@ Liu_2023_mAb_mouse_pbpk <- function() {
       (q_si - l_si) * cv_si + (q_pa - l_pa) * cv_pa +
       (q_lr - l_lr) * cv_lr + (q_sp - l_sp) * cv_sp -
       qvout_li * cv_li - (1 - sv_li) * lymph_scale * l_li * cv_li -
-      clup_scale * clu_li * cv_li + fr * clu_li * ceb_li
+      clup_scale * cl_uptake_li * cv_li + fr * cl_uptake_li * ceb_li
 
     # === Endosomal spaces ======================================================
     # Uptake into the endosome is scaled by F1; FcRn-complex efflux (recycling to
     # vascular and interstitial space) is not (Liu 2023 Supplementary Methods 2,
     # "Endosomal Space"). Free-plus-bound FcRn is conserved within each organ.
 
-    bind_ht <- kon * ceu_ht * cfr_ht * v_ht_e; ub_ht <- koff * eb_heart
-    d/dt(eu_heart) <- clup_scale * clu_ht * (cv_ht + cis_ht) - bind_ht + ub_ht - kdeg * eu_heart
-    d/dt(eb_heart) <- bind_ht - ub_ht - clup_pv * eb_heart
-    d/dt(fr_heart) <- ub_ht - bind_ht + clup_pv * eb_heart
+    bind_ht <- kon * ceu_ht * cfr_ht * v_ht_e; unbinding_ht <- koff * eb_heart
+    d/dt(eu_heart) <- clup_scale * cl_uptake_ht * (cv_ht + cis_ht) - bind_ht + unbinding_ht - kdeg * eu_heart
+    d/dt(eb_heart) <- bind_ht - unbinding_ht - clup_pv * eb_heart
+    d/dt(fr_heart) <- unbinding_ht - bind_ht + clup_pv * eb_heart
 
-    bind_lu <- kon * ceu_lu * cfr_lu * v_lu_e; ub_lu <- koff * eb_lung
-    d/dt(eu_lung) <- clup_scale * clu_lu * (cv_lu + cis_lu) - bind_lu + ub_lu - kdeg * eu_lung
-    d/dt(eb_lung) <- bind_lu - ub_lu - clup_pv * eb_lung
-    d/dt(fr_lung) <- ub_lu - bind_lu + clup_pv * eb_lung
+    bind_lu <- kon * ceu_lu * cfr_lu * v_lu_e; unbinding_lu <- koff * eb_lung
+    d/dt(eu_lung) <- clup_scale * cl_uptake_lu * (cv_lu + cis_lu) - bind_lu + unbinding_lu - kdeg * eu_lung
+    d/dt(eb_lung) <- bind_lu - unbinding_lu - clup_pv * eb_lung
+    d/dt(fr_lung) <- unbinding_lu - bind_lu + clup_pv * eb_lung
 
-    bind_mu <- kon * ceu_mu * cfr_mu * v_mu_e; ub_mu <- koff * eb_muscle
-    d/dt(eu_muscle) <- clup_scale * clu_mu * (cv_mu + cis_mu) - bind_mu + ub_mu - kdeg * eu_muscle
-    d/dt(eb_muscle) <- bind_mu - ub_mu - clup_pv * eb_muscle
-    d/dt(fr_muscle) <- ub_mu - bind_mu + clup_pv * eb_muscle
+    bind_mu <- kon * ceu_mu * cfr_mu * v_mu_e; unbinding_mu <- koff * eb_muscle
+    d/dt(eu_muscle) <- clup_scale * cl_uptake_mu * (cv_mu + cis_mu) - bind_mu + unbinding_mu - kdeg * eu_muscle
+    d/dt(eb_muscle) <- bind_mu - unbinding_mu - clup_pv * eb_muscle
+    d/dt(fr_muscle) <- unbinding_mu - bind_mu + clup_pv * eb_muscle
 
-    bind_sk <- kon * ceu_sk * cfr_sk * v_sk_e; ub_sk <- koff * eb_skin
-    d/dt(eu_skin) <- clup_scale * clu_sk * (cv_sk + cis_sk) - bind_sk + ub_sk - kdeg * eu_skin
-    d/dt(eb_skin) <- bind_sk - ub_sk - clup_pv * eb_skin
-    d/dt(fr_skin) <- ub_sk - bind_sk + clup_pv * eb_skin
+    bind_sk <- kon * ceu_sk * cfr_sk * v_sk_e; unbinding_sk <- koff * eb_skin
+    d/dt(eu_skin) <- clup_scale * cl_uptake_sk * (cv_sk + cis_sk) - bind_sk + unbinding_sk - kdeg * eu_skin
+    d/dt(eb_skin) <- bind_sk - unbinding_sk - clup_pv * eb_skin
+    d/dt(fr_skin) <- unbinding_sk - bind_sk + clup_pv * eb_skin
 
-    bind_ad <- kon * ceu_ad * cfr_ad * v_ad_e; ub_ad <- koff * eb_adipose
-    d/dt(eu_adipose) <- clup_scale * clu_ad * (cv_ad + cis_ad) - bind_ad + ub_ad - kdeg * eu_adipose
-    d/dt(eb_adipose) <- bind_ad - ub_ad - clup_pv * eb_adipose
-    d/dt(fr_adipose) <- ub_ad - bind_ad + clup_pv * eb_adipose
+    bind_ad <- kon * ceu_ad * cfr_ad * v_ad_e; unbinding_ad <- koff * eb_adipose
+    d/dt(eu_adipose) <- clup_scale * cl_uptake_ad * (cv_ad + cis_ad) - bind_ad + unbinding_ad - kdeg * eu_adipose
+    d/dt(eb_adipose) <- bind_ad - unbinding_ad - clup_pv * eb_adipose
+    d/dt(fr_adipose) <- unbinding_ad - bind_ad + clup_pv * eb_adipose
 
-    bind_bo <- kon * ceu_bo * cfr_bo * v_bo_e; ub_bo <- koff * eb_bone
-    d/dt(eu_bone) <- clup_scale * clu_bo * (cv_bo + cis_bo) - bind_bo + ub_bo - kdeg * eu_bone
-    d/dt(eb_bone) <- bind_bo - ub_bo - clup_pv * eb_bone
-    d/dt(fr_bone) <- ub_bo - bind_bo + clup_pv * eb_bone
+    bind_bo <- kon * ceu_bo * cfr_bo * v_bo_e; unbinding_bo <- koff * eb_bone
+    d/dt(eu_bone) <- clup_scale * cl_uptake_bo * (cv_bo + cis_bo) - bind_bo + unbinding_bo - kdeg * eu_bone
+    d/dt(eb_bone) <- bind_bo - unbinding_bo - clup_pv * eb_bone
+    d/dt(fr_bone) <- unbinding_bo - bind_bo + clup_pv * eb_bone
 
-    bind_br <- kon * ceu_br * cfr_br * v_br_e; ub_br <- koff * eb_brain
-    d/dt(eu_brain) <- clup_scale * clu_br * (cv_br + cis_br) - bind_br + ub_br - kdeg * eu_brain
-    d/dt(eb_brain) <- bind_br - ub_br - clup_pv * eb_brain
-    d/dt(fr_brain) <- ub_br - bind_br + clup_pv * eb_brain
+    bind_br <- kon * ceu_br * cfr_br * v_br_e; unbinding_br <- koff * eb_brain
+    d/dt(eu_brain) <- clup_scale * cl_uptake_br * (cv_br + cis_br) - bind_br + unbinding_br - kdeg * eu_brain
+    d/dt(eb_brain) <- bind_br - unbinding_br - clup_pv * eb_brain
+    d/dt(fr_brain) <- unbinding_br - bind_br + clup_pv * eb_brain
 
-    bind_ki <- kon * ceu_ki * cfr_ki * v_ki_e; ub_ki <- koff * eb_kidney
-    d/dt(eu_kidney) <- clup_scale * clu_ki * (cv_ki + cis_ki) - bind_ki + ub_ki - kdeg * eu_kidney
-    d/dt(eb_kidney) <- bind_ki - ub_ki - clup_pv * eb_kidney
-    d/dt(fr_kidney) <- ub_ki - bind_ki + clup_pv * eb_kidney
+    bind_ki <- kon * ceu_ki * cfr_ki * v_ki_e; unbinding_ki <- koff * eb_kidney
+    d/dt(eu_kidney) <- clup_scale * cl_uptake_ki * (cv_ki + cis_ki) - bind_ki + unbinding_ki - kdeg * eu_kidney
+    d/dt(eb_kidney) <- bind_ki - unbinding_ki - clup_pv * eb_kidney
+    d/dt(fr_kidney) <- unbinding_ki - bind_ki + clup_pv * eb_kidney
 
-    bind_li <- kon * ceu_li * cfr_li * v_li_e; ub_li <- koff * eb_liver
-    d/dt(eu_liver) <- clup_scale * clu_li * (cv_li + cis_li) - bind_li + ub_li - kdeg * eu_liver
-    d/dt(eb_liver) <- bind_li - ub_li - clup_pv * eb_liver
-    d/dt(fr_liver) <- ub_li - bind_li + clup_pv * eb_liver
+    bind_li <- kon * ceu_li * cfr_li * v_li_e; unbinding_li <- koff * eb_liver
+    d/dt(eu_liver) <- clup_scale * cl_uptake_li * (cv_li + cis_li) - bind_li + unbinding_li - kdeg * eu_liver
+    d/dt(eb_liver) <- bind_li - unbinding_li - clup_pv * eb_liver
+    d/dt(fr_liver) <- unbinding_li - bind_li + clup_pv * eb_liver
 
-    bind_si <- kon * ceu_si * cfr_si * v_si_e; ub_si <- koff * eb_small_intestine
-    d/dt(eu_small_intestine) <- clup_scale * clu_si * (cv_si + cis_si) - bind_si + ub_si -
+    bind_si <- kon * ceu_si * cfr_si * v_si_e; unbinding_si <- koff * eb_small_intestine
+    d/dt(eu_small_intestine) <- clup_scale * cl_uptake_si * (cv_si + cis_si) - bind_si + unbinding_si -
       kdeg * eu_small_intestine
-    d/dt(eb_small_intestine) <- bind_si - ub_si - clup_pv * eb_small_intestine
-    d/dt(fr_small_intestine) <- ub_si - bind_si + clup_pv * eb_small_intestine
+    d/dt(eb_small_intestine) <- bind_si - unbinding_si - clup_pv * eb_small_intestine
+    d/dt(fr_small_intestine) <- unbinding_si - bind_si + clup_pv * eb_small_intestine
 
-    bind_lr <- kon * ceu_lr * cfr_lr * v_lr_e; ub_lr <- koff * eb_large_intestine
-    d/dt(eu_large_intestine) <- clup_scale * clu_lr * (cv_lr + cis_lr) - bind_lr + ub_lr -
+    bind_lr <- kon * ceu_lr * cfr_lr * v_lr_e; unbinding_lr <- koff * eb_large_intestine
+    d/dt(eu_large_intestine) <- clup_scale * cl_uptake_lr * (cv_lr + cis_lr) - bind_lr + unbinding_lr -
       kdeg * eu_large_intestine
-    d/dt(eb_large_intestine) <- bind_lr - ub_lr - clup_pv * eb_large_intestine
-    d/dt(fr_large_intestine) <- ub_lr - bind_lr + clup_pv * eb_large_intestine
+    d/dt(eb_large_intestine) <- bind_lr - unbinding_lr - clup_pv * eb_large_intestine
+    d/dt(fr_large_intestine) <- unbinding_lr - bind_lr + clup_pv * eb_large_intestine
 
-    bind_pa <- kon * ceu_pa * cfr_pa * v_pa_e; ub_pa <- koff * eb_pancreas
-    d/dt(eu_pancreas) <- clup_scale * clu_pa * (cv_pa + cis_pa) - bind_pa + ub_pa - kdeg * eu_pancreas
-    d/dt(eb_pancreas) <- bind_pa - ub_pa - clup_pv * eb_pancreas
-    d/dt(fr_pancreas) <- ub_pa - bind_pa + clup_pv * eb_pancreas
+    bind_pa <- kon * ceu_pa * cfr_pa * v_pa_e; unbinding_pa <- koff * eb_pancreas
+    d/dt(eu_pancreas) <- clup_scale * cl_uptake_pa * (cv_pa + cis_pa) - bind_pa + unbinding_pa - kdeg * eu_pancreas
+    d/dt(eb_pancreas) <- bind_pa - unbinding_pa - clup_pv * eb_pancreas
+    d/dt(fr_pancreas) <- unbinding_pa - bind_pa + clup_pv * eb_pancreas
 
-    bind_th <- kon * ceu_th * cfr_th * v_th_e; ub_th <- koff * eb_thymus
-    d/dt(eu_thymus) <- clup_scale * clu_th * (cv_th + cis_th) - bind_th + ub_th - kdeg * eu_thymus
-    d/dt(eb_thymus) <- bind_th - ub_th - clup_pv * eb_thymus
-    d/dt(fr_thymus) <- ub_th - bind_th + clup_pv * eb_thymus
+    bind_th <- kon * ceu_th * cfr_th * v_th_e; unbinding_th <- koff * eb_thymus
+    d/dt(eu_thymus) <- clup_scale * cl_uptake_th * (cv_th + cis_th) - bind_th + unbinding_th - kdeg * eu_thymus
+    d/dt(eb_thymus) <- bind_th - unbinding_th - clup_pv * eb_thymus
+    d/dt(fr_thymus) <- unbinding_th - bind_th + clup_pv * eb_thymus
 
-    bind_sp <- kon * ceu_sp * cfr_sp * v_sp_e; ub_sp <- koff * eb_spleen
-    d/dt(eu_spleen) <- clup_scale * clu_sp * (cv_sp + cis_sp) - bind_sp + ub_sp - kdeg * eu_spleen
-    d/dt(eb_spleen) <- bind_sp - ub_sp - clup_pv * eb_spleen
-    d/dt(fr_spleen) <- ub_sp - bind_sp + clup_pv * eb_spleen
+    bind_sp <- kon * ceu_sp * cfr_sp * v_sp_e; unbinding_sp <- koff * eb_spleen
+    d/dt(eu_spleen) <- clup_scale * cl_uptake_sp * (cv_sp + cis_sp) - bind_sp + unbinding_sp - kdeg * eu_spleen
+    d/dt(eb_spleen) <- bind_sp - unbinding_sp - clup_pv * eb_spleen
+    d/dt(fr_spleen) <- unbinding_sp - bind_sp + clup_pv * eb_spleen
 
-    bind_ot <- kon * ceu_ot * cfr_ot * v_ot_e; ub_ot <- koff * eb_other
-    d/dt(eu_other) <- clup_scale * clu_ot * (cv_ot + cis_ot) - bind_ot + ub_ot - kdeg * eu_other
-    d/dt(eb_other) <- bind_ot - ub_ot - clup_pv * eb_other
-    d/dt(fr_other) <- ub_ot - bind_ot + clup_pv * eb_other
+    bind_ot <- kon * ceu_ot * cfr_ot * v_ot_e; unbinding_ot <- koff * eb_other
+    d/dt(eu_other) <- clup_scale * cl_uptake_ot * (cv_ot + cis_ot) - bind_ot + unbinding_ot - kdeg * eu_other
+    d/dt(eb_other) <- bind_ot - unbinding_ot - clup_pv * eb_other
+    d/dt(fr_other) <- unbinding_ot - bind_ot + clup_pv * eb_other
 
     # === Interstitial spaces ===================================================
     # Convective entry and lymphatic exit both scale with F2; endosomal uptake
@@ -498,35 +498,35 @@ Liu_2023_mAb_mouse_pbpk <- function() {
     # FcRn-complex is delivered here (Supplementary Methods 2, "Interstitial Space").
 
     d/dt(is_heart) <- (1 - sv_ht) * lymph_scale * l_ht * cv_ht - (1 - sigis) * lymph_scale * l_ht * cis_ht -
-      clup_scale * clu_ht * cis_ht + clu_ht * (1 - fr) * ceb_ht
+      clup_scale * cl_uptake_ht * cis_ht + cl_uptake_ht * (1 - fr) * ceb_ht
     d/dt(is_lung) <- (1 - sv_lu) * lymph_scale * l_lu * cv_lu - (1 - sigis) * lymph_scale * l_lu * cis_lu -
-      clup_scale * clu_lu * cis_lu + clu_lu * (1 - fr) * ceb_lu
+      clup_scale * cl_uptake_lu * cis_lu + cl_uptake_lu * (1 - fr) * ceb_lu
     d/dt(is_muscle) <- (1 - sv_mu) * lymph_scale * l_mu * cv_mu - (1 - sigis) * lymph_scale * l_mu * cis_mu -
-      clup_scale * clu_mu * cis_mu + clu_mu * (1 - fr) * ceb_mu
+      clup_scale * cl_uptake_mu * cis_mu + cl_uptake_mu * (1 - fr) * ceb_mu
     d/dt(is_skin) <- (1 - sv_sk) * lymph_scale * l_sk * cv_sk - (1 - sigis) * lymph_scale * l_sk * cis_sk -
-      clup_scale * clu_sk * cis_sk + clu_sk * (1 - fr) * ceb_sk
+      clup_scale * cl_uptake_sk * cis_sk + cl_uptake_sk * (1 - fr) * ceb_sk
     d/dt(is_adipose) <- (1 - sv_ad) * lymph_scale * l_ad * cv_ad - (1 - sigis) * lymph_scale * l_ad * cis_ad -
-      clup_scale * clu_ad * cis_ad + clu_ad * (1 - fr) * ceb_ad
+      clup_scale * cl_uptake_ad * cis_ad + cl_uptake_ad * (1 - fr) * ceb_ad
     d/dt(is_bone) <- (1 - sv_bo) * lymph_scale * l_bo * cv_bo - (1 - sigis) * lymph_scale * l_bo * cis_bo -
-      clup_scale * clu_bo * cis_bo + clu_bo * (1 - fr) * ceb_bo
+      clup_scale * cl_uptake_bo * cis_bo + cl_uptake_bo * (1 - fr) * ceb_bo
     d/dt(is_brain) <- (1 - sv_br) * lymph_scale * l_br * cv_br - (1 - sigis) * lymph_scale * l_br * cis_br -
-      clup_scale * clu_br * cis_br + clu_br * (1 - fr) * ceb_br
+      clup_scale * cl_uptake_br * cis_br + cl_uptake_br * (1 - fr) * ceb_br
     d/dt(is_kidney) <- (1 - sv_ki) * lymph_scale * l_ki * cv_ki - (1 - sigis) * lymph_scale * l_ki * cis_ki -
-      clup_scale * clu_ki * cis_ki + clu_ki * (1 - fr) * ceb_ki
+      clup_scale * cl_uptake_ki * cis_ki + cl_uptake_ki * (1 - fr) * ceb_ki
     d/dt(is_liver) <- (1 - sv_li) * lymph_scale * l_li * cv_li - (1 - sigis) * lymph_scale * l_li * cis_li -
-      clup_scale * clu_li * cis_li + clu_li * (1 - fr) * ceb_li
+      clup_scale * cl_uptake_li * cis_li + cl_uptake_li * (1 - fr) * ceb_li
     d/dt(is_small_intestine) <- (1 - sv_si) * lymph_scale * l_si * cv_si -
-      (1 - sigis) * lymph_scale * l_si * cis_si - clup_scale * clu_si * cis_si + clu_si * (1 - fr) * ceb_si
+      (1 - sigis) * lymph_scale * l_si * cis_si - clup_scale * cl_uptake_si * cis_si + cl_uptake_si * (1 - fr) * ceb_si
     d/dt(is_large_intestine) <- (1 - sv_lr) * lymph_scale * l_lr * cv_lr -
-      (1 - sigis) * lymph_scale * l_lr * cis_lr - clup_scale * clu_lr * cis_lr + clu_lr * (1 - fr) * ceb_lr
+      (1 - sigis) * lymph_scale * l_lr * cis_lr - clup_scale * cl_uptake_lr * cis_lr + cl_uptake_lr * (1 - fr) * ceb_lr
     d/dt(is_pancreas) <- (1 - sv_pa) * lymph_scale * l_pa * cv_pa - (1 - sigis) * lymph_scale * l_pa * cis_pa -
-      clup_scale * clu_pa * cis_pa + clu_pa * (1 - fr) * ceb_pa
+      clup_scale * cl_uptake_pa * cis_pa + cl_uptake_pa * (1 - fr) * ceb_pa
     d/dt(is_thymus) <- (1 - sv_th) * lymph_scale * l_th * cv_th - (1 - sigis) * lymph_scale * l_th * cis_th -
-      clup_scale * clu_th * cis_th + clu_th * (1 - fr) * ceb_th
+      clup_scale * cl_uptake_th * cis_th + cl_uptake_th * (1 - fr) * ceb_th
     d/dt(is_spleen) <- (1 - sv_sp) * lymph_scale * l_sp * cv_sp - (1 - sigis) * lymph_scale * l_sp * cis_sp -
-      clup_scale * clu_sp * cis_sp + clu_sp * (1 - fr) * ceb_sp
+      clup_scale * cl_uptake_sp * cis_sp + cl_uptake_sp * (1 - fr) * ceb_sp
     d/dt(is_other) <- (1 - sv_ot) * lymph_scale * l_ot * cv_ot - (1 - sigis) * lymph_scale * l_ot * cis_ot -
-      clup_scale * clu_ot * cis_ot + clu_ot * (1 - fr) * ceb_ot
+      clup_scale * cl_uptake_ot * cis_ot + cl_uptake_ot * (1 - fr) * ceb_ot
 
     # === Central plasma (Supplementary Methods 2, "Plasma") ====================
     d/dt(plasma) <- (q_ht - l_ht) * cv_ht +

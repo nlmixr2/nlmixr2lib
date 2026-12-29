@@ -17,7 +17,7 @@ Almquist_2022_anifrolumab <- function() {
   compartmentData <- list(
     central = list(analyte = "anifrolumab", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "anifrolumab", units = "mg", specimen = "plasma", verified = FALSE),
-    total_target = list(analyte = "IFNAR1 receptor", units = "mg", specimen = "retina", verified = FALSE)
+    target_total = list(analyte = "IFNAR1 receptor", units = "mg", specimen = "retina", verified = FALSE)
   )
 
   covariateData <- list(
@@ -121,27 +121,27 @@ Almquist_2022_anifrolumab <- function() {
     cdrug_ugmL <- central     / vc                            # ug/mL = mg/L (free drug in central)
     cdrug_nM   <- cdrug_ugmL  / mwdrug                        # nmol/L (free drug in central)
     cperi_ugmL <- peripheral1 / vp                            # ug/mL (free drug in peripheral)
-    crtot_nM   <- total_target / vc                           # nmol/L (total IFNAR1 = free + bound)
+    target_total_nM   <- target_total / vc                           # nmol/L (total IFNAR1 = free + bound)
 
     # Quasi-steady-state drug:target complex concentration (nmol/L)
-    complex_nM <- crtot_nM * cdrug_nM / (kss + cdrug_nM)
+    complex_nM <- target_total_nM * cdrug_nM / (kss + cdrug_nM)
 
     # QSS partitioning denominator: 1 + d[Ab*R]/dAb (Mager & Krzyzanski 2005; supplement appendix Eq. for DADT(2))
-    qss_denom  <- 1 + crtot_nM * kss / (kss + cdrug_nM)^2
+    qss_denom  <- 1 + target_total_nM * kss / (kss + cdrug_nM)^2
 
     # Aggregate free-drug mass-loss rate from the central compartment (mg/day):
     #   linear CL out of Vc + complex internalisation + intercompartmental flux to peripheral
     # Internalisation: kint (1/day) * complex_nM (nmol/L) * vc (L) * mwdrug (mg/nmol) = mg/day
-    ab_total_loss <- cl * cdrug_ugmL +
+    ab_loss_total <- cl * cdrug_ugmL +
                      kint * complex_nM * vc * mwdrug +
                      q * (cdrug_ugmL - cperi_ugmL)
 
     # ODE system: free drug central + peripheral; total receptor pool with linear turnover.
     # Receptor pool: dRtot/dt = kdeg * (R0*Vc - Rtot)  -- supplement appendix DADT(4) under kint = kdeg.
-    d/dt(central)      <- -ab_total_loss / qss_denom
+    d/dt(central)      <- -ab_loss_total / qss_denom
     d/dt(peripheral1)  <-  q * (cdrug_ugmL - cperi_ugmL)
-    d/dt(total_target) <-  kdeg * (rbase_target * vc - total_target)
-    total_target(0)    <-  rbase_target * vc                            # nmol; supplement appendix A0(4) = R0*V2
+    d/dt(target_total) <-  kdeg * (rbase_target * vc - target_total)
+    target_total(0)    <-  rbase_target * vc                            # nmol; supplement appendix A0(4) = R0*V2
 
     # Observation: free anifrolumab serum concentration in ug/mL
     Cc <- cdrug_ugmL

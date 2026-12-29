@@ -203,8 +203,8 @@ Kim_2025_lenalidomide <- function() {
     # proportional for unbound concentrations (abstract Results); magnitudes not
     # reported in the abstract; encoded as fixed(0) (see Errata).
     propSd <- fixed(0); label("Proportional residual error, total concentration; magnitude not reported (fraction)") # PAGE 33 (2025) Abstr 11504 Results: 'proportional form for total concentrations'; magnitude not reported
-    propSd_Cu <- fixed(0); label("Proportional residual error, unbound concentration; magnitude not reported (fraction)") # PAGE 33 (2025) Abstr 11504 Results: 'combinational form with both proportional and additive terms for unbound concentrations'; magnitude not reported
-    addSd_Cu <- fixed(0); label("Additive residual error, unbound concentration; magnitude not reported (ng/mL)") # PAGE 33 (2025) Abstr 11504 Results: 'combinational form with both proportional and additive terms for unbound concentrations'; magnitude not reported
+    propSd_Cc_unbound <- fixed(0); label("Proportional residual error, unbound concentration; magnitude not reported (fraction)") # PAGE 33 (2025) Abstr 11504 Results: 'combinational form with both proportional and additive terms for unbound concentrations'; magnitude not reported
+    addSd_Cc_unbound <- fixed(0); label("Additive residual error, unbound concentration; magnitude not reported (ng/mL)") # PAGE 33 (2025) Abstr 11504 Results: 'combinational form with both proportional and additive terms for unbound concentrations'; magnitude not reported
   })
 
   model({
@@ -238,10 +238,10 @@ Kim_2025_lenalidomide <- function() {
 
     # 5. Observations and residual error (mg/L * 1000 -> ng/mL; linear protein
     # binding Cu = Fu * Cc, equivalently Cc = Cu / Fu).
-    Cu <- central / vc * 1000
-    Cc <- Cu / fu
+    Cc_unbound <- central / vc * 1000
+    Cc <- Cc_unbound / fu
 
     Cc ~ prop(propSd)
-    Cu ~ add(addSd_Cu) + prop(propSd_Cu)
+    Cc_unbound ~ add(addSd_Cc_unbound) + prop(propSd_Cc_unbound)
   })
 }

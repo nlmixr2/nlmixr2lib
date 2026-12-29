@@ -169,9 +169,9 @@ Cheah_2016_polymyxin_FADDIAB030 <- function() {
     denom_baseline  <- (kd_cations) + (c_cations)
     denom_drug      <- kd_ratio * c_polymyxin_um
     denom_total     <- (denom_baseline) + (denom_drug)
-    f_bound_cations <- c_cations / denom_total
+    f_cations_bound <- c_cations / denom_total
 
-    not_occ          <- 1 - f_bound_cations
+    not_occ          <- 1 - f_cations_bound
     not_occ_h        <- not_occ ^ hill_binding
     ec50_h           <- ec50 ^ hill_binding
     f_polymyxin_eff  <- not_occ_h / ((ec50_h) + (not_occ_h))

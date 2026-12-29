@@ -114,6 +114,8 @@ Liu_2022_dioxin_mixture_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ahr_total")
+
   ini({
     # -------------------------------------------------------------------
     # Exposure, per congener (ng/kg bw/day).
@@ -186,7 +188,7 @@ Liu_2022_dioxin_mixture_pbpk <- function() {
     # -------------------------------------------------------------------
     # Shared biochemical parameters, hepatic AHR / CYP1A2 (DLC_human_cmd.m).
     # -------------------------------------------------------------------
-    ahrtot <- fixed(0.35)
+    ahr_total <- fixed(0.35)
     label("Total hepatic AHR concentration (nM)") # g.AHRtot = 0.35
     cyp1a2_1basal <- fixed(1600.0)
     label("Basal (and initial) free CYP1A2 protein concentration (nM)") # g.CYP1A2_1BASAL = 1600
@@ -304,15 +306,15 @@ Liu_2022_dioxin_mixture_pbpk <- function() {
 
     d/dt(liver_tcdd) <- PAL * (liver_blood_tcdd / VLB * fu - CFLL_tcdd) +
       (-kelim_tcdd * CFLL_tcdd * (cyp1a2 + sum_Dioxin_CYP1A2 - cyp1a2_1basal) / cyp1a2_1basal -
-        kfAHR_tcdd * CFLL_tcdd * (ahrtot - sum_Dioxin_AHR) + kbahr * Dioxin_AHR_tcdd -
+        kfAHR_tcdd * CFLL_tcdd * (ahr_total - sum_Dioxin_AHR) + kbahr * Dioxin_AHR_tcdd -
         kf1A2 * CFLL_tcdd * cyp1a2 + kb1a2 * Dioxin_CYP1A2_tcdd) * VL
     d/dt(liver_pecdf) <- PAL * (liver_blood_pecdf / VLB * fu - CFLL_pecdf) +
       (-kelim_pecdf * CFLL_pecdf * (cyp1a2 + sum_Dioxin_CYP1A2 - cyp1a2_1basal) / cyp1a2_1basal -
-        kfAHR_pecdf * CFLL_pecdf * (ahrtot - sum_Dioxin_AHR) + kbahr * Dioxin_AHR_pecdf -
+        kfAHR_pecdf * CFLL_pecdf * (ahr_total - sum_Dioxin_AHR) + kbahr * Dioxin_AHR_pecdf -
         kf1A2 * CFLL_pecdf * cyp1a2 + kb1a2 * Dioxin_CYP1A2_pecdf) * VL
 
-    d/dt(dioxin_ahr_tcdd) <- (kfAHR_tcdd * CFLL_tcdd * (ahrtot - sum_Dioxin_AHR) - kbahr * Dioxin_AHR_tcdd) * VL
-    d/dt(dioxin_ahr_pecdf) <- (kfAHR_pecdf * CFLL_pecdf * (ahrtot - sum_Dioxin_AHR) - kbahr * Dioxin_AHR_pecdf) * VL
+    d/dt(dioxin_ahr_tcdd) <- (kfAHR_tcdd * CFLL_tcdd * (ahr_total - sum_Dioxin_AHR) - kbahr * Dioxin_AHR_tcdd) * VL
+    d/dt(dioxin_ahr_pecdf) <- (kfAHR_pecdf * CFLL_pecdf * (ahr_total - sum_Dioxin_AHR) - kbahr * Dioxin_AHR_pecdf) * VL
     d/dt(dioxin_cyp1a2_tcdd) <- (kf1A2 * CFLL_tcdd * cyp1a2 - kb1a2 * Dioxin_CYP1A2_tcdd) * VL
     d/dt(dioxin_cyp1a2_pecdf) <- (kf1A2 * CFLL_pecdf * cyp1a2 - kb1a2 * Dioxin_CYP1A2_pecdf) * VL
 
@@ -335,8 +337,8 @@ Liu_2022_dioxin_mixture_pbpk <- function() {
     Cfat_pecdf <- fat_pecdf / VF
     Crest_tcdd <- rest_tcdd / VRB
     Crest_pecdf <- rest_pecdf / VRB
-    Cliver_total_tcdd <- (liver_tcdd + dioxin_ahr_tcdd + dioxin_cyp1a2_tcdd) / VL
-    Cliver_total_pecdf <- (liver_pecdf + dioxin_ahr_pecdf + dioxin_cyp1a2_pecdf) / VL
+    Cliver_tcdd_total <- (liver_tcdd + dioxin_ahr_tcdd + dioxin_cyp1a2_tcdd) / VL
+    Cliver_pecdf_total <- (liver_pecdf + dioxin_ahr_pecdf + dioxin_cyp1a2_pecdf) / VL
     Ccyp1a2 <- cyp1a2
   })
 }

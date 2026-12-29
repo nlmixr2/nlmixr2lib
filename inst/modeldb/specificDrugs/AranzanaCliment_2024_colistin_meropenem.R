@@ -327,10 +327,10 @@ AranzanaCliment_2024_colistin_meropenem <- function() {
     Cc_cms <- (central + central_cms2) / vc
     Cc_col <- central_col / vc_col * 1.163
     Cc_mero <- central_mero / vc_mero
-    cu_col <- fu_col * Cc_col
-    if (cu_col < 0) cu_col <- 0
-    cu_mero <- fu_mero * Cc_mero
-    if (cu_mero < 0) cu_mero <- 0
+    Cc_col_unbound <- fu_col * Cc_col
+    if (Cc_col_unbound < 0) Cc_col_unbound <- 0
+    Cc_mero_unbound <- fu_mero * Cc_mero
+    if (Cc_mero_unbound < 0) Cc_mero_unbound <- 0
 
     # ---- Kill model, run once with each reference strain's parameters.
     # EC50 scaled by the isolate MIC (Eq. 8); adaptive resistance on the
@@ -339,20 +339,20 @@ AranzanaCliment_2024_colistin_meropenem <- function() {
     # replaced by 0.1 in the denominators as in Data S1 (the kill is 0 then).
     bmax <- 10^log10_cfumax
 
-    ada_1845 <- 1 + fada_1845 * (1 - exp(-cu_col * kada_1845 * t))
+    ada_1845 <- 1 + fada_1845 * (1 - exp(-Cc_col_unbound * kada_1845 * t))
     ec50c_1845 <- ec50_col_1845 * MIC_COLISTIN / mic_ref_col_1845
     ec50m_1845 <- ec50_mero_1845 * MIC_MEROPENEM / mic_ref_mero_1845
-    kcol_1845 <- emax_col_1845 * cu_col^hill_col_1845 / ((ada_1845 * ec50c_1845)^hill_col_1845 + cu_col^hill_col_1845)
-    kmero_1845 <- emax_mero_1845 * cu_mero^hill_mero_1845 / (ec50m_1845^hill_mero_1845 + cu_mero^hill_mero_1845)
+    kcol_1845 <- emax_col_1845 * Cc_col_unbound^hill_col_1845 / ((ada_1845 * ec50c_1845)^hill_col_1845 + Cc_col_unbound^hill_col_1845)
+    kmero_1845 <- emax_mero_1845 * Cc_mero_unbound^hill_mero_1845 / (ec50m_1845^hill_mero_1845 + Cc_mero_unbound^hill_mero_1845)
     ksum_1845 <- kcol_1845 + kmero_1845
     if (ksum_1845 == 0) ksum_1845 <- 0.1
     kcomb_1845 <- kmero_1845 * (1 + kcol_1845 / ksum_1845)^int_1845 + kcol_1845 * (1 + kmero_1845 / ksum_1845)^int_1845
 
-    ada_2092 <- 1 + fada_2092 * (1 - exp(-cu_col * kada_2092 * t))
+    ada_2092 <- 1 + fada_2092 * (1 - exp(-Cc_col_unbound * kada_2092 * t))
     ec50c_2092 <- ec50_col_2092 * MIC_COLISTIN / mic_ref_col_2092
     ec50m_2092 <- ec50_mero_2092 * MIC_MEROPENEM / mic_ref_mero_2092
-    kcol_2092 <- emax_col_2092 * cu_col^hill_col_2092 / ((ada_2092 * ec50c_2092)^hill_col_2092 + cu_col^hill_col_2092)
-    kmero_2092 <- emax_mero_2092 * cu_mero^hill_mero_2092 / (ec50m_2092^hill_mero_2092 + cu_mero^hill_mero_2092)
+    kcol_2092 <- emax_col_2092 * Cc_col_unbound^hill_col_2092 / ((ada_2092 * ec50c_2092)^hill_col_2092 + Cc_col_unbound^hill_col_2092)
+    kmero_2092 <- emax_mero_2092 * Cc_mero_unbound^hill_mero_2092 / (ec50m_2092^hill_mero_2092 + Cc_mero_unbound^hill_mero_2092)
     ksum_2092 <- kcol_2092 + kmero_2092
     if (ksum_2092 == 0) ksum_2092 <- 0.1
     kcomb_2092 <- kmero_2092 * (1 + kcol_2092 / ksum_2092)^int_2092 + kcol_2092 * (1 + kmero_2092 / ksum_2092)^int_2092

@@ -20,7 +20,7 @@ NA_NA_miridesap <- function() {
     depot = list(analyte = "CPHPC", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "CPHPC", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "SAP", units = "mg", specimen = "plasma", verified = FALSE),
-    total_target = list(analyte = "SAP", units = "mg", specimen = "not applicable", verified = FALSE),
+    target_total = list(analyte = "SAP", units = "mg", specimen = "not applicable", verified = FALSE),
     target_peripheral = list(analyte = "CPHPC + SAP complex", units = "mg", specimen = "plasma", verified = FALSE),
     complex = list(analyte = "CPHPC + SAP complex", units = "mg", specimen = "plasma", verified = FALSE)
   )
@@ -209,10 +209,10 @@ NA_NA_miridesap <- function() {
     # quantities are obtained by subtracting the bound mass / concentration.
     # .ctl $DES lines 152-156.
     # ------------------------------------------------------------------
-    central_bound_mass <- complex * vc * MOLCPH        # mg
-    central_free       <- central - central_bound_mass # mg
-    central_free_conc  <- central_free / (vc * MOLCPH) # mol/L
-    sap_free           <- total_target - complex       # mol/L
+    central_mass_bound <- complex * vc * MOLCPH        # mg
+    central_unbound       <- central - central_mass_bound # mg
+    central_conc_unbound  <- central_unbound / (vc * MOLCPH) # mol/L
+    sap_unbound           <- target_total - complex       # mol/L
 
     # ------------------------------------------------------------------
     # Endogenous SAP production rate (mol/L/h). At steady state the
@@ -227,7 +227,7 @@ NA_NA_miridesap <- function() {
     # complex starts at zero (default). .ctl $PK lines 122-126 use
     # A_0(3) = AM3 = SAP10/MOLSAP and A_0(4) = AM4 = SAP10/MOLSAP.
     # ------------------------------------------------------------------
-    total_target(0)      <- c0_sap / MOLSAP   # mol/L
+    target_total(0)      <- c0_sap / MOLSAP   # mol/L
     target_peripheral(0) <- c0_sap / MOLSAP   # mol/L
 
     # ------------------------------------------------------------------
@@ -241,11 +241,11 @@ NA_NA_miridesap <- function() {
     # .ctl $DES lines 138-173.
     # ------------------------------------------------------------------
     d/dt(depot)             <- -ka * depot
-    d/dt(central)           <-  ka * depot - kel * central_free - k12 * central_free + k21 * peripheral1 - kint * vc * MOLCPH * complex
-    d/dt(peripheral1)       <-  k12 * central_free - k21 * peripheral1
-    d/dt(total_target)      <-  sap_production - kout * sap_free - kint * complex + k43 * target_peripheral * vp_sap / vc - k34 * sap_free
-    d/dt(target_peripheral) <- -k43 * target_peripheral + k34 * sap_free * vc / vp_sap
-    d/dt(complex)           <-  kon * sap_free * central_free_conc - kint * complex
+    d/dt(central)           <-  ka * depot - kel * central_unbound - k12 * central_unbound + k21 * peripheral1 - kint * vc * MOLCPH * complex
+    d/dt(peripheral1)       <-  k12 * central_unbound - k21 * peripheral1
+    d/dt(target_total)      <-  sap_production - kout * sap_unbound - kint * complex + k43 * target_peripheral * vp_sap / vc - k34 * sap_unbound
+    d/dt(target_peripheral) <- -k43 * target_peripheral + k34 * sap_unbound * vc / vp_sap
+    d/dt(complex)           <-  kon * sap_unbound * central_conc_unbound - kint * complex
 
     # SC depot bioavailability (= 1 in the .ctl; written out for clarity)
     f(depot) <- exp(lfdepot)
@@ -261,7 +261,7 @@ NA_NA_miridesap <- function() {
     # .ctl $ERROR lines 176-198, $PK lines 135-136.
     # ------------------------------------------------------------------
     Cc  <- central      / vc * 1000           # ng/mL (total CPHPC plasma)
-    sap <- total_target * MOLSAP * 1000       # ng/mL (total SAP plasma; = mg/L * 1000)
+    sap <- target_total * MOLSAP * 1000       # ng/mL (total SAP plasma; = mg/L * 1000)
 
     Cc  ~ prop(propSd)
     sap ~ prop(propSd_sap)

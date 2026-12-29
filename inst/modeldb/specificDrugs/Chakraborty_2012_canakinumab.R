@@ -130,7 +130,7 @@ Chakraborty_2012_canakinumab <- function() {
     # 0.0840 (IL-1b); the SD on the log scale is sqrt(sigma^2).
     # ------------------------------------------------------------------
     expSd          <- sqrt(0.0527);  label("Residual SD on the log scale, total canakinumab (unitless)")        # Chakraborty 2012 Table IV (canakinumab sigma^2 = 0.0527)
-    expSd_totalIL1b <- sqrt(0.0840); label("Residual SD on the log scale, total IL-1b (unitless)")               # Chakraborty 2012 Table IV (IL-1b      sigma^2 = 0.0840)
+    expSd_IL1b_total <- sqrt(0.0840); label("Residual SD on the log scale, total IL-1b (unitless)")               # Chakraborty 2012 Table IV (IL-1b      sigma^2 = 0.0840)
   })
 
   model({
@@ -213,9 +213,9 @@ Chakraborty_2012_canakinumab <- function() {
     #    totalIL1b (pg/mL) = (central_il1b / VC) [nmol/L] * MWE [kDa] * 1000
     # ------------------------------------------------------------------
     Cc        <- (central        / vc) * MWX / 1000
-    totalIL1b <- (central_il1b / vc) * MWE * 1000
+    IL1b_total <- (central_il1b / vc) * MWE * 1000
 
     Cc        ~ lnorm(expSd)
-    totalIL1b ~ lnorm(expSd_totalIL1b)
+    IL1b_total ~ lnorm(expSd_IL1b_total)
   })
 }

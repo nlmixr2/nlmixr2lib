@@ -181,6 +181,8 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
   # compartment set; declare them so checkModelConventions() does not flag them.
   paper_specific_compartment_pattern <- "^(a_|c_rp_|c_gsh_|auc_)"
 
+  paper_specific_parameters <- c("vmaxc_lung", "vmaxc_lung_ceo1")
+
   ini({
     # =====================================================================
     # Every value is a recoded literature constant, so every parameter is
@@ -205,7 +207,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     fvol_rapidly_perfused <- fixed(0.08098); label("Rapidly-perfused volume, fraction of body weight (fraction)") # Table S2, VRC
     fvol_slowly_perfused <- fixed(0.384); label("Slowly-perfused volume, fraction of body weight (fraction)") # Table S2, VSC
     fvol_kidney <- fixed(0.0167); label("Kidney volume, fraction of body weight (fraction)") # Table S2, VKC
-    vtot_b <- fixed(0.64398); label("Perfused-tissue fraction used to normalise tissue volumes (fraction)") # supplement code, VTOT_B
+    v_b_total <- fixed(0.64398); label("Perfused-tissue fraction used to normalise tissue volumes (fraction)") # supplement code, VTOT_B
 
     # --- Partition coefficients, parent CP, mouse (Table S3) -----------------
     pc_blood_air <- fixed(7.83); label("CP blood:air partition coefficient (unitless)") # Table S3, Himmelstein et al. 2004
@@ -232,7 +234,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     # --- Parent CP oxidation, mouse (Table S6 central value; Clewell 2019) ----
     vmax_liver <- fixed(7.99); label("CP oxidation Vmax, liver (mg/h/kg^0.75)") # Table S6, VMAXC
     km <- fixed(0.040); label("CP oxidation Km, liver (mg/L)") # Table S6, KM
-    vmaxclu <- fixed(0.120); label("CP oxidation Vmax, lung (mg/h/kg^0.75)") # Table S6, VMAXCLU
+    vmaxc_lung <- fixed(0.120); label("CP oxidation Vmax, lung (mg/h/kg^0.75)") # Table S6, VMAXCLU
     kmlu <- fixed(0.210); label("CP oxidation Km, lung (mg/L)") # Table S6, KMLU
 
     # --- Split of CP oxidation to 1-CEO vs 2-CEO (Table 1, mouse) ------------
@@ -247,7 +249,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     # --- 1-CEO metabolism, mouse (Table 1) ----------------------------------
     vmaxc1 <- fixed(10.65); label("1-CEO hydrolysis Vmax, liver (mg/h/kg^0.75)") # Table 1, VMAXC1
     km_hydrolysis_liver_ceo1 <- fixed(1.9); label("1-CEO hydrolysis Km, liver (mg/L)") # Table 1, KM1
-    vmaxclu1 <- fixed(0.64); label("1-CEO hydrolysis Vmax, lung (mg/h/kg^0.75)") # Table 1, VMAXCLU1
+    vmaxc_lung_ceo1 <- fixed(0.64); label("1-CEO hydrolysis Vmax, lung (mg/h/kg^0.75)") # Table 1, VMAXCLU1
     kmlu1 <- fixed(4.6); label("1-CEO hydrolysis Km, lung (mg/L)") # Table 1, KMLU1
     vmaxc1o <- fixed(2.25); label("1-CEO oxidation Vmax, liver, mouse only (mg/h/kg^0.75)") # Table 1, VMAXC1O
     km1o <- fixed(1.5); label("1-CEO oxidation Km, liver (mg/L)") # Table 1, KM1O
@@ -293,18 +295,18 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     qr <- fq_rapidly_perfused * qci / qtot_frac
     qc <- ql + qf + qs + qk + qr
 
-    vtot <- fvol_liver + fvol_lung + fvol_fat + fvol_slowly_perfused + fvol_rapidly_perfused + fvol_kidney
-    vl <- fvol_liver * WT * (vtot_b / vtot)
-    vlu <- fvol_lung * WT * (vtot_b / vtot)
-    vf <- fvol_fat * WT * (vtot_b / vtot)
-    vs <- fvol_slowly_perfused * WT * (vtot_b / vtot)
-    vr <- fvol_rapidly_perfused * WT * (vtot_b / vtot)
-    vk <- fvol_kidney * WT * (vtot_b / vtot)
+    v_total <- fvol_liver + fvol_lung + fvol_fat + fvol_slowly_perfused + fvol_rapidly_perfused + fvol_kidney
+    vl <- fvol_liver * WT * (v_b_total / v_total)
+    vlu <- fvol_lung * WT * (v_b_total / v_total)
+    vf <- fvol_fat * WT * (v_b_total / v_total)
+    vs <- fvol_slowly_perfused * WT * (v_b_total / v_total)
+    vr <- fvol_rapidly_perfused * WT * (v_b_total / v_total)
+    vk <- fvol_kidney * WT * (v_b_total / v_total)
 
     vmax <- vmax_liver * WT^cov_wt_flow
-    vmaxlu <- vmaxclu * WT^cov_wt_flow
+    vmaxlu <- vmaxc_lung * WT^cov_wt_flow
     vmax1 <- vmaxc1 * WT^cov_wt_flow
-    vmaxlu1 <- vmaxclu1 * WT^cov_wt_flow
+    vmaxlu1 <- vmaxc_lung_ceo1 * WT^cov_wt_flow
     vmax1o <- vmaxc1o * WT^cov_wt_flow
     vmaxlu1o <- vmax1o * lloxact
     kfee <- kfeec
@@ -381,7 +383,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     cx1 <- cpu1 / pc_blood_air_1
     # Total 1-CEO tissue concentration (both sub-compartments)
     cl1 <- (a_ceo1_liver_epi + a_ceo1_liver) / vl
-    clu1 <- (a_ceo1_lung_epi + a_ceo1_lung) / vlu
+    c_lung_ceo1 <- (a_ceo1_lung_epi + a_ceo1_lung) / vlu
 
     # 1-CEO hydrolysis (both species) and oxidation to diepoxide (mouse only)
     ram1 <- vmax1 * cvl1 / (km_hydrolysis_liver_ceo1 + cvl1)
@@ -427,7 +429,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     d/dt(auc_rp_liver) <- c_rp_liver
     d/dt(auc_rp_lung) <- c_rp_lung
     d/dt(auc_ceo1_liver) <- cl1 / mwceo * 1000
-    d/dt(auc_ceo1_lung) <- clu1 / mwceo * 1000
+    d/dt(auc_ceo1_lung) <- c_lung_ceo1 / mwceo * 1000
     d/dt(auc_gsh_liver) <- c_gsh_liver
     d/dt(auc_gsh_lung) <- c_gsh_lung
 
@@ -442,7 +444,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     Cgsh_liver <- c_gsh_liver
     Crp_lung <- c_rp_lung
     Crp_liver <- c_rp_liver
-    Cceo1_lung <- clu1 / mwceo * 1000
+    Cceo1_lung <- c_lung_ceo1 / mwceo * 1000
     Cceo1_liver <- cl1 / mwceo * 1000
   })
 }

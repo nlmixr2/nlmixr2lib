@@ -294,7 +294,7 @@ run_pta <- function(sc) {
   # Fraction of the 0-12 h grid with free concentration above each MIC.
   tidyr::expand_grid(mic = c(1, 2, 4), sim) |>
     dplyr::group_by(scenario, mic, id) |>
-    dplyr::summarise(ft = mean(Cu > mic), .groups = "drop") |>
+    dplyr::summarise(ft = mean(Cc_unbound > mic), .groups = "drop") |>
     dplyr::group_by(scenario, mic) |>
     dplyr::summarise(pta_sim = mean(ft >= 0.35), .groups = "drop")
 }

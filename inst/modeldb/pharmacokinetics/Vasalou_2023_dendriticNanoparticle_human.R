@@ -224,9 +224,9 @@ Vasalou_2023_dendriticNanoparticle_human <- function() {
 
     # TOTAL API = released + conjugated (paper Eqs 18-21). Tissue totals add
     # residual blood via the vascular volume fractions.
-    CbloodTotal      <- CbloodReleased + Cblood_np                                  # Eq 18
-    CplasmaTotal     <- Cc + Cc_np                                                  # Eq 19
-    CliverTotal      <- CliverReleased + Cliver_np + fvasc_liver * CbloodTotal      # Eq 20
-    CspleenTotal     <- CspleenReleased + Cspleen_np + fvasc_spleen * CbloodTotal   # Eq 21
+    Cblood_total      <- CbloodReleased + Cblood_np                                  # Eq 18
+    Cc_total     <- Cc + Cc_np                                                  # Eq 19
+    Cliver_total      <- CliverReleased + Cliver_np + fvasc_liver * Cblood_total      # Eq 20
+    Cspleen_total     <- CspleenReleased + Cspleen_np + fvasc_spleen * Cblood_total   # Eq 21
   })
 }

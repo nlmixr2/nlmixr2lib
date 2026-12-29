@@ -186,8 +186,8 @@ design <- data.frame(
   stringsAsFactors = FALSE
 )
 # Which concentrations Figure 2 plots for each drug (legends of Figure 2)
-design$plasma_var <- c("Cc", "Cc", "Cu", "Cc", "Cc", "Cc")
-design$brain_var <- c("Cbrain", "Cu_brain", "Cu_brain", "Cu_brain", "Cu_brain", "Cbrain")
+design$plasma_var <- c("Cc", "Cc", "Cc_unbound", "Cc", "Cc", "Cc")
+design$brain_var <- c("Cbrain", "Cbrain_unbound", "Cbrain_unbound", "Cbrain_unbound", "Cbrain_unbound", "Cbrain")
 knitr::kable(design)
 
 make_events <- function(drug, obs_times) {
@@ -327,7 +327,7 @@ ami <- lapply(grid$model[grid$drug == "amitriptyline"], function(m) {
   v <- params[params$model == m, ]
   data.frame(
     model = m,
-    auc_unbound = sum(diff(s$time) * (head(s$Cu_brain, -1) + tail(s$Cu_brain, -1)) / 2),
+    auc_unbound = sum(diff(s$time) * (head(s$Cbrain_unbound, -1) + tail(s$Cbrain_unbound, -1)) / 2),
     auc_total = sum(diff(s$time) * (head(s$Cbrain, -1) + tail(s$Cbrain, -1)) / 2),
     binding = v$SC3 * v$fu_brain
   )
@@ -424,8 +424,8 @@ kp <- lapply(seq_len(nrow(grid)), function(i) {
     (v$SC2 * v$Papp_BA * 1e-6 * 0.0375 + 0.132)
   data.frame(
     model = grid$model[i],
-    kpuu_closed = kpuu, kpuu_sim = s$Cu_brain / s$Cu,
-    csf_closed = csf_ratio, csf_sim = s$Ccsf / s$Cu
+    kpuu_closed = kpuu, kpuu_sim = s$Cbrain_unbound / s$Cc_unbound,
+    csf_closed = csf_ratio, csf_sim = s$Ccsf / s$Cc_unbound
   )
 })
 kp <- do.call(rbind, kp)

@@ -189,7 +189,7 @@ several wild-type values.
 wt <- sim_arm(days = 120)
 
 tail_rows <- wt$time >= 3500
-drift <- vapply(c("aSyn_BC", "aSynO_BC", "IM_BIF", "aSyn_tot_BR"),
+drift <- vapply(c("aSyn_BC", "aSynO_BC", "IM_BIF", "aSyn_BR_total"),
                 function(v) diff(range(wt[[v]][tail_rows])) / mean(wt[[v]][tail_rows]),
                 numeric(1))
 round(drift, 5)
@@ -206,7 +206,7 @@ baseline_tbl <- tibble::tribble(
   ~Quantity,                                    ~Simulated,                  ~Published,   ~Source,
   "IM level in the healthy brain",              f$IM_BIF,                    1,            "s002.docx: 'Baseline IM level in the healthy brain was set at 1'",
   "Striatal : non-striatal aSyn monomer ratio", f$aSyn_STR / f$aSyn_BC,      4,            "Results: non-transgenic mice have 'fourfold higher aSyn levels in the striatum'",
-  "Total brain aSyn (nM)",                      f$aSyn_tot_BR,               0.2,          "Results / Figure 2a: 'just under 0.2 nM in wt mice'",
+  "Total brain aSyn (nM)",                      f$aSyn_BR_total,               0.2,          "Results / Figure 2a: 'just under 0.2 nM in wt mice'",
   "Oligomer share of total brain aSyn (%)",     f$aSynO_BR_perc,             10,           "Results: oligomer 'about 10% of total in wt mice'",
   "PFF bolus (nM into striatal ISF)",           f$aSyn_dose_BIFstr_ug,       93984,        "Const!Dose_PFFstr vs Record!aSyn_dose_BIFstr_ug"
 ) |>
@@ -301,7 +301,7 @@ overexp <- lapply(names(arms), function(nm) {
   s <- do.call(sim_arm, c(arms[[nm]], list(days = 120)))
   g <- s[nrow(s), ]
   tibble::tibble(Arm = nm,
-                 `Total aSyn (nM)` = g$aSyn_tot_BR,
+                 `Total aSyn (nM)` = g$aSyn_BR_total,
                  `Oligomer (%)`    = g$aSynO_BR_perc,
                  `Fibril (%)`      = g$aSynFm_BR_perc,
                  `Microglial activation (IM)` = g$IM_BIF + g$IM_BIFstr)
@@ -403,8 +403,8 @@ win <- te$time >= T_AB & te$time <= T_AB + 168
 te_tbl <- tibble::tibble(
   Quantity = c("Plasma antibody (nM)", "Brain-ISF antibody (nM)",
                "Aggregate target engagement (%)"),
-  Peak   = c(max(te$Cc[win]), max(te$Ig_nM_ISFtot[win]), max(100 * (1 - te$Free_asyn[win]))),
-  Trough = c(min(te$Cc[win]), min(te$Ig_nM_ISFtot[win]), min(100 * (1 - te$Free_asyn[win])))
+  Peak   = c(max(te$Cc[win]), max(te$Ig_nM_ISFtot[win]), max(100 * (1 - te$fu_asyn[win]))),
+  Trough = c(min(te$Cc[win]), min(te$Ig_nM_ISFtot[win]), min(100 * (1 - te$fu_asyn[win])))
 )
 knitr::kable(te_tbl, digits = 2,
              caption = "Antibody exposure and aSyn target engagement over one weekly dosing interval (10 mg/kg).")
@@ -414,7 +414,7 @@ Brain-ISF antibody is
 `r sprintf("%.2f%%", 100 * te$Ig_nM_ISFtot[which(win)[1]] / te$Cc[which(win)[1]])`
 of the plasma concentration, within the usual range for an IgG in CNS. Peak
 aggregate target engagement is
-`r sprintf("%.0f%%", max(100 * (1 - te$Free_asyn[win])))`. The paper's headline
+`r sprintf("%.0f%%", max(100 * (1 - te$fu_asyn[win])))`. The paper's headline
 "up to 80% for MEDI-1341" refers to **rat CSF** ("we simulated target engagement
 in rat CSF for MEDI1341 and in human plasma for prasinezumab and cinpanemab"),
 which is a different species parameterisation than the mouse model published in
@@ -531,7 +531,7 @@ dplyr::bind_rows(
 ) |>
   dplyr::filter(time >= T_PFF) |>
   dplyr::select(time, Arm, `Aggregated aSyn (brain)` = aggr_aSyn_BR,
-                `Microglial activation (%)` = perc_IM_tot, `Viable TH+ (%)` = perc_TH) |>
+                `Microglial activation (%)` = perc_IM_total, `Viable TH+ (%)` = perc_TH) |>
   tidyr::pivot_longer(-c(time, Arm)) |>
   ggplot(aes((time - T_PFF) / 24, value, colour = Arm)) +
   geom_line(linewidth = 0.7) +
@@ -597,7 +597,7 @@ value in `ini()`, so the chain stays visible and cannot drift from its source.
 | `BC_STR_coef` | "synthesis in striatum neurons is 5 times greater" | `4` (agrees with the main text's "fourfold") |
 | IM secretion | prose adds a self-activation term `Emax_IM * IM / EC50_IM_MG` and no Hill exponents | Hill exponents `Nh_aSynFm_IM = 3`, `Nh_aSynO_IM = 2`, no self-activation term |
 | Neurodegeneration hazard | linear sum of three drivers | full Emax / Hill ratio form |
-| `V_olig_*`, `V_gr_*` | no antibody `Free_*` factors | `Free_aSynM_BC`, `Free_aSynO_BC` factors present (the prose describes the untreated model) |
+| `V_olig_*`, `V_gr_*` | no antibody `Free_*` factors | `fu_aSynM_BC`, `fu_aSynO_BC` factors present (the prose describes the untreated model) |
 
 The `k0_IM` row is the load-bearing one, and the baseline check above decides it:
 the Const-sheet form yields a healthy-brain IM of
@@ -686,7 +686,7 @@ these two normalisers.
 |---|---|---|
 | Healthy-brain IM level = 1 | `r signif(f$IM_BIF, 4)` | agrees |
 | Striatal aSyn fourfold above other regions (wt) | `r sprintf("%.2f", f$aSyn_STR / f$aSyn_BC)`-fold | agrees |
-| Total brain aSyn just under 0.2 nM (wt) | `r sprintf("%.3f", f$aSyn_tot_BR)` nM | agrees |
+| Total brain aSyn just under 0.2 nM (wt) | `r sprintf("%.3f", f$aSyn_BR_total)` nM | agrees |
 | Total aSyn ~5x higher in transgenic mice | `r sprintf("%.2f", overexp$"Fold vs wild type"[2])`-fold | agrees |
 | Oligomer ~10% (wt) to ~20% (tg) of total | `r sprintf("%.1f%%", f$aSynO_BR_perc)` to `r sprintf("%.1f%%", overexp$"Oligomer (%)"[2])` | broadly agrees |
 | TLR2 knockout lowers aggregated aSyn 23-45% | `r sprintf("%.0f%% striatum, %.0f%% whole brain", -ko_tbl$"Aggregated aSyn, striatum (%)"[2], -ko_tbl$"Aggregated aSyn, brain (%)"[2])` (PFF arms) | agrees for PFF arms; transgenic-only arm shows ~1% |
@@ -697,7 +697,7 @@ these two normalisers.
 | MoA3 ca. 60% reduction in aggregated aSyn | `r sprintf("%+.1f%%", moa_tbl$"Aggregated aSyn, 90 dpi (%)"[3])` | under-predicts |
 | MoA4 near-100% reduction | `r sprintf("%+.1f%%", moa_tbl$"Aggregated aSyn, 90 dpi (%)"[4])` | agrees |
 | MoA2 outcome dose-independent 10-50 mg/kg | dose-normalised AUC constant to `r sprintf("%.2g%%", 100 * max(abs(dn / dn[1] - 1)))` | consistent |
-| Target engagement up to 80% for MEDI1341 | `r sprintf("%.0f%%", max(100 * (1 - te$Free_asyn[win])))` peak in mouse brain ISF | not comparable: the published figure is rat CSF |
+| Target engagement up to 80% for MEDI1341 | `r sprintf("%.0f%%", max(100 * (1 - te$fu_asyn[win])))` peak in mouse brain ISF | not comparable: the published figure is rat CSF |
 
 The two shortfalls (MoA3, and the transgenic-only TLR2 arm) share a cause: the
 published `EC50_IM_aggr` of 74.6 places the inflammation-to-aggregation coupling

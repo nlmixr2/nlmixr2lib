@@ -96,7 +96,7 @@ Harada_2025_cyanide_pbpk <- function() {
     # Ventilation and blood flows (L/min). q_liver + q_muscle + q_other =
     # 1.6 + 4.9 + 4.2 = 10.7 = q_tot exactly, so the flow table closes.
     lq_alveolar_ventilation     <- fixed(log(16.5)); label("Alveolar ventilation (L/min)")                           # Suppl. Material 1 (Qalv = 16.5)
-    lq_tot     <- fixed(log(10.7)); label("Cardiac output (L/min)")                                 # Suppl. Material 1 (Qtot = 10.7)
+    lq_total     <- fixed(log(10.7)); label("Cardiac output (L/min)")                                 # Suppl. Material 1 (Qtot = 10.7)
     lq_liver   <- fixed(log(1.6));  label("Liver blood flow (L/min)")                               # Suppl. Material 1 (Qh = 1.6)
     lq_muscle  <- fixed(log(4.9));  label("Muscle blood flow (L/min)")                              # Suppl. Material 1 (Qm = 4.9)
     lq_other   <- fixed(log(4.2));  label("Other-tissue blood flow (L/min)")                        # Suppl. Material 1 (Qo = 4.2)
@@ -145,7 +145,7 @@ Harada_2025_cyanide_pbpk <- function() {
     pop       <- exp(lkp_other)
 
     qalv      <- exp(lq_alveolar_ventilation)
-    qtot      <- exp(lq_tot)
+    q_total      <- exp(lq_total)
     qh        <- exp(lq_liver)
     qm        <- exp(lq_muscle)
     qo        <- exp(lq_other)
@@ -182,7 +182,7 @@ Harada_2025_cyanide_pbpk <- function() {
     # plasma mass balance (as the returning venous blood) and in the
     # venous observable.
     # ------------------------------------------------------------------
-    cvPlasma  <- ((qh * liver) / php + (qm * muscle) / pmp + (qo * other) / pop) / qtot
+    cvPlasma  <- ((qh * liver) / php + (qm * muscle) / pmp + (qo * other) / pop) / q_total
 
     # ------------------------------------------------------------------
     # Erythrocyte binding. The authors write the plasma-equivalent of the
@@ -202,7 +202,7 @@ Harada_2025_cyanide_pbpk <- function() {
     # Plasma: alveolar exchange + erythrocyte exchange + venous return.
     d/dt(plasma) <- (qalv * (ca - plasma / pc_plasma_air) +
                      cle * (erythrocytes / peBind - plasma) +
-                     fp * qtot * (cvPlasma - plasma)) / vp
+                     fp * q_total * (cvPlasma - plasma)) / vp
 
     # Erythrocytes: exchange with plasma only.
     d/dt(erythrocytes) <- cle * (plasma - erythrocytes / peBind) / ve

@@ -738,10 +738,10 @@ Yoneyama_2022_AMG420_qsp <- function() {
     trimer_per_cell_other <- (trimer_other  / (target_bcma_other      + drug_bcma_other      + trimer_other))   * bcma_per_cell
     trimer_per_cell_ln    <- (trimer_lymph  / (target_bcma_lymph      + drug_bcma_lymph      + trimer_lymph))   * bcma_per_cell
 
-    tot_bl_conc <- c_bl + complex + drug_bcma_central + drug_cd3_central + trimer_central + complex_cd3_sbcma
+    bl_conc_total <- c_bl + complex + drug_bcma_central + drug_cd3_central + trimer_central + complex_cd3_sbcma
     Cimg_bl <- (central + (complex + drug_bcma_central + drug_cd3_central + trimer_central + complex_cd3_sbcma) * vc) / v_totbl
-    Cimg_bm <- (bonemarrow + (complex_bonemarrow + drug_bcma_bonemarrow + drug_cd3_bonemarrow + trimer + complex_cd3_sbcma_bonemarrow) * v_bone_marrow + tot_bl_conc * v_bmv) / v_totbm
-    Cimg_sp <- (spleen + (complex_spleen + drug_bcma_spleen + drug_cd3_spleen + trimer_spleen + complex_cd3_sbcma_spleen) * v_sp + tot_bl_conc * v_spv) / v_totsp
+    Cimg_bm <- (bonemarrow + (complex_bonemarrow + drug_bcma_bonemarrow + drug_cd3_bonemarrow + trimer + complex_cd3_sbcma_bonemarrow) * v_bone_marrow + bl_conc_total * v_bmv) / v_totbm
+    Cimg_sp <- (spleen + (complex_spleen + drug_bcma_spleen + drug_cd3_spleen + trimer_spleen + complex_cd3_sbcma_spleen) * v_sp + bl_conc_total * v_spv) / v_totsp
     Cimg_ln <- (lymph + (complex_lymph + drug_bcma_lymph + drug_cd3_lymph + trimer_lymph + complex_cd3_sbcma_lymph) * v_lymph_node) / v_lymph_node
 
     Cc       <- c_bl

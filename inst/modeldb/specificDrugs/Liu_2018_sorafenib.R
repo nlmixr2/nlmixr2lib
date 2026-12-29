@@ -122,7 +122,7 @@ Liu_2018_sorafenib <- function() {
     # nlmixr2 cannot share one error parameter between two endpoints, so the
     # unbound endpoint carries its own propSd_Cu at the same value.
     propSd <- 0.476; label("Proportional residual error, total sorafenib (fraction)") # Table 2 Proportional error sorafenib = 47.60%
-    propSd_Cu <- 0.476; label("Proportional residual error, unbound sorafenib (fraction)") # Table 2 Proportional error sorafenib = 47.60% (shared with total sorafenib in the paper)
+    propSd_Cc_unbound <- 0.476; label("Proportional residual error, unbound sorafenib (fraction)") # Table 2 Proportional error sorafenib = 47.60% (shared with total sorafenib in the paper)
     propSd_noxsora <- 0.424; label("Proportional residual error, sorafenib N-oxide (fraction)") # Table 2 Proportional error N-oxide = 42.40%
     addSd_noxsora <- 1.06; label("Additive residual error, sorafenib N-oxide (ng/mL)") # Table 2 Additive error N-oxide = 1.06 ng/mL
     propSd_flt3_activity <- 0.879; label("Proportional residual error, FLT3 activity (fraction)") # Table 2 Proportional error FLT3 = 87.90%
@@ -168,7 +168,7 @@ Liu_2018_sorafenib <- function() {
 
     # Dose in mg, volumes in L: mg/L * 1000 = ng/mL.
     Cc <- 1000 * central / vc
-    Cu <- Cc * fu
+    Cc_unbound <- Cc * fu
     Cc_noxsora <- 1000 * central_noxsora / vc_noxsora
 
     # Potency-adjusted sorafenib concentration (Methods, Cadjusted equation).
@@ -179,7 +179,7 @@ Liu_2018_sorafenib <- function() {
     erk_activity <- 100 * (1 - imax_erk * cadjusted / (ic50_erk + cadjusted))
 
     Cc ~ prop(propSd)
-    Cu ~ prop(propSd_Cu)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
     Cc_noxsora ~ add(addSd_noxsora) + prop(propSd_noxsora)
     flt3_activity ~ prop(propSd_flt3_activity)
     erk_activity ~ prop(propSd_erk_activity)

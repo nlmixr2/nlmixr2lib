@@ -1,10 +1,12 @@
 names:
-- total_cholesterol
+- cholesterol_total
 role: Plasma (or serum) total cholesterol concentration as a turnover state or PD
   output; the precursor pool from which the hydroxycholesterol biomarkers are formed
   in a cholesterol-oxidation model. Spelled out rather than abbreviated, following
   the `serum_phosphorus` ruling on output names.
 source_aliases:
+- alias: total_cholesterol
+  note: Earlier spelling of `cholesterol_total`.
 - alias: CHOL
   note: '`CHOL` -- NONMEM `$MODEL COMP=(CHOL)` in Leil 2014 Supplementary Data.'
   from: bullet

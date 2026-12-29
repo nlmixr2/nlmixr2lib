@@ -69,26 +69,26 @@ rxode2 solves ODEs, so the PDE is written by the method of lines on the
 authors' own spatial grid: 25 um steps over 500 um, i.e. 21 nodes at
 `x = (n - 1) * 25 um`. Node 1 is the blood-mucus interface, whose free
 concentration is the boundary value `Cmucus_bc` (an algebraic output, not a
-state). Nodes 2-20 carry the free-drug states `mucus_free_slab2` ...
-`mucus_free_slab20`, nodes 1-20 carry the bound-drug states
-`mucus_bound_slab1` ... `mucus_bound_slab20`, and node 21 is a copy of node 20,
+state). Nodes 2-20 carry the free-drug states `mucus_slab2_unbound` ...
+`mucus_slab20_unbound`, nodes 1-20 carry the bound-drug states
+`mucus_slab1_bound` ... `mucus_slab20_bound`, and node 21 is a copy of node 20,
 which is how the authors' finite-difference code imposes the reflective
 air-mucus face. The authors integrated in time with an explicit 0.5 s step;
 rxode2 integrates the same spatial discretisation with an adaptive solver. The
 reproduction of every published AUC below (all within 1%) is the evidence that
 this grid and the time integration are adequate.
 
-Convenience outputs: `Cmucus_free_mean` and `Cmucus_bound_mean` (mean over the
-21 nodes) and `Cmucus_free_cv` (the paper's spatial-heterogeneity metric,
+Convenience outputs: `Cmucus_mean_unbound` and `Cmucus_mean_bound` (mean over the
+21 nodes) and `Cmucus_cv_unbound` (the paper's spatial-heterogeneity metric,
 coefficient of variation of the free concentration across nodes, in percent).
 The paper's exposure metric AUCf ("double integral of free drug concentration in
 mucus over time and distance", reported in mg*h/L) is the time integral of
-`Cmucus_free_mean`; this is how the authors' code computes it.
+`Cmucus_mean_unbound`; this is how the authors' code computes it.
 
 In the imipenem model each node 1-20 also carries susceptible
 (`bact_susceptible_slab<n>`) and resistant (`bact_resistant_slab<n>`) bacteria
 in CFU/mL (Equations S2-S3), killed by the local free imipenem concentration;
-`bact_total_mean` is the node-averaged total.
+`bact_mean_total` is the node-averaged total.
 
 # Source trace
 
@@ -142,7 +142,7 @@ free_long <- function(s) {
   free <- cbind(
     s$Cmucus_bc,
     as.matrix(s[, paste0("mucus_free_slab", 2:20)]),
-    s$mucus_free_slab20
+    s$mucus_slab20_unbound
   )
   data.frame(
     time = rep(s$time, 21),
@@ -198,7 +198,7 @@ ggplot(f2_plot |> filter(plasma > 0), aes(time, distance, fill = conc / plasma))
   scale_fill_distiller("Mucus:plasma", palette = 4, direction = 1) +
   labs(x = "Time (h)", y = "Distance (um)", title = "Replicates Figure 2C of Guo 2025")
 
-ggplot(s_fig2 |> filter(time > 0), aes(time, Cmucus_free_cv)) +
+ggplot(s_fig2 |> filter(time > 0), aes(time, Cmucus_cv_unbound)) +
   geom_line() +
   labs(x = "Time (h)", y = "Spatial CV of free conc. (%)",
        title = "Replicates Figure 2D of Guo 2025")
@@ -206,7 +206,7 @@ ggplot(s_fig2 |> filter(time > 0), aes(time, Cmucus_free_cv)) +
 # The paper: the mucus:plasma ratio reaches 1 within 2 h of every dose and the
 # spatial CV drops below 3% about 1 h after every administration.
 ratio_2h <- f2 |> filter(abs(time - 18) < 1e-6) |> summarise(r = min(conc / plasma))
-cv_1h <- s_fig2 |> filter(time > 17.5, time < 17.6) |> pull(Cmucus_free_cv)
+cv_1h <- s_fig2 |> filter(time > 17.5, time < 17.6) |> pull(Cmucus_cv_unbound)
 ratio_2h
 range(cv_1h)
 stopifnot(ratio_2h$r > 0.95, all(cv_1h < 5))
@@ -253,15 +253,15 @@ ggplot(radius_long, aes(time, distance, fill = conc)) +
 ```
 
 AUCf is computed with PKNCA on the node-averaged free concentration
-(`Cmucus_free_mean`) over 0-72 h with linear trapezoids.
+(`Cmucus_mean_unbound`) over 0-72 h with linear trapezoids.
 
 ```{r sweep-nca}
 nca_auc72 <- function(sims) {
   # Keep only the columns PKNCA needs; the full simulation is ~100 columns wide.
   conc_data <- sims |>
-    select(scenario, id, time, Cmucus_free_mean) |>
-    filter(!is.na(Cmucus_free_mean))
-  conc <- PKNCAconc(conc_data, Cmucus_free_mean ~ time | scenario / id)
+    select(scenario, id, time, Cmucus_mean_unbound) |>
+    filter(!is.na(Cmucus_mean_unbound))
+  conc <- PKNCAconc(conc_data, Cmucus_mean_unbound ~ time | scenario / id)
   PKNCAdata(conc, intervals = data.frame(start = 0, end = 72, auclast = TRUE),
             options = list(auc.method = "linear")) |>
     pk.nca() |>
@@ -302,7 +302,7 @@ Peak spatial CV after the last administration (Figure 3C; paper: 29.9%,
 peak_cv <- sweep_sims |>
   filter(grepl("^r = ", scenario), time > 64, time <= 72) |>
   group_by(scenario) |>
-  summarise(simulated = max(Cmucus_free_cv, na.rm = TRUE), .groups = "drop") |>
+  summarise(simulated = max(Cmucus_cv_unbound, na.rm = TRUE), .groups = "drop") |>
   mutate(published = c("r = 1 nm" = 29.9, "r = 20 nm" = 47.5, "r = 5 nm" = 48.6,
                        "r = 50 nm" = 62.9)[scenario]) |>
   arrange(published)

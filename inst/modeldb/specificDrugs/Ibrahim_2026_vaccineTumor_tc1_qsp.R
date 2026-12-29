@@ -51,7 +51,7 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     "apc_pop4",
     "apc_pop5",
     "apc_pop6",
-    "apc_pop_free",
+    "apc_pop_unbound",
     "apc_pop_mhc",
     "apc_ing1",
     "apc_ing2",
@@ -59,7 +59,7 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     "apc_ing4",
     "apc_ing5",
     "apc_ing6",
-    "apc_ing_free",
+    "apc_ing_unbound",
     "apc_ing_mhc",
     "ntc_pop",
     "tem_pop",
@@ -213,7 +213,7 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    apc_pop_free = list(
+    apc_pop_unbound = list(
       analyte = "APC free-peptide uptake (popliteal)",
       units = "nmol",
       specimen = "not applicable",
@@ -261,7 +261,7 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    apc_ing_free = list(
+    apc_ing_unbound = list(
       analyte = "APC free-peptide uptake (inguinal)",
       units = "nmol",
       specimen = "not applicable",
@@ -469,8 +469,8 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     # Michaelis-Menten BiAb elimination from plasma (allometric).
     # vmaxAb and kmAb are the deposited pre-/1000 values (TC1model.txt
     # VMAX = 0.0327985/1000, KM = 0.0458258/1000).
-    totPlasmaAb <- ab_plasma + rc_plasma + rc2_plasma
-    mmScale <- ((vmax_ab / 1000) / (kmab / 1000 + totPlasmaAb / vcb)) *
+    ab_plasma_total <- ab_plasma + rc_plasma + rc2_plasma
+    mmScale <- ((vmax_ab / 1000) / (kmab / 1000 + ab_plasma_total / vcb)) *
       (WT / 20)^0.75 / vcb
 
     # popliteal injection-site depots
@@ -543,8 +543,8 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     d/dt(apc_pop4) <- ktr * apc_pop3 - ktr * apc_pop4 - kapc * apc_pop4
     d/dt(apc_pop5) <- ktr * apc_pop4 - ktr * apc_pop5 - kapc * apc_pop5
     d/dt(apc_pop6) <- ktr * apc_pop5 - ktr * apc_pop6 - kapc * apc_pop6
-    d/dt(apc_pop_free) <- kup * pep_popln - kup * apc_pop_free - kapc * apc_pop_free
-    d/dt(apc_pop_mhc) <- ktr * apc_pop6 + kup * apc_pop_free -
+    d/dt(apc_pop_unbound) <- kup * pep_popln - kup * apc_pop_unbound - kapc * apc_pop_unbound
+    d/dt(apc_pop_mhc) <- ktr * apc_pop6 + kup * apc_pop_unbound -
       kapc * apc_pop_mhc - kmhcOff * apc_pop_mhc
     pepnoPop <- apc_pop_mhc * avogadro * 1e-9
 
@@ -555,8 +555,8 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     d/dt(apc_ing4) <- ktr * apc_ing3 - ktr * apc_ing4 - kapc * apc_ing4
     d/dt(apc_ing5) <- ktr * apc_ing4 - ktr * apc_ing5 - kapc * apc_ing5
     d/dt(apc_ing6) <- ktr * apc_ing5 - ktr * apc_ing6 - kapc * apc_ing6
-    d/dt(apc_ing_free) <- kup * pep_ingln - kup * apc_ing_free - kapc * apc_ing_free
-    d/dt(apc_ing_mhc) <- ktr * apc_ing6 + kup * apc_ing_free -
+    d/dt(apc_ing_unbound) <- kup * pep_ingln - kup * apc_ing_unbound - kapc * apc_ing_unbound
+    d/dt(apc_ing_mhc) <- ktr * apc_ing6 + kup * apc_ing_unbound -
       kapc * apc_ing_mhc - kmhcOff * apc_ing_mhc
     pepnoIng <- apc_ing_mhc * avogadro * 1e-9
 
@@ -594,10 +594,10 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     tumTc <- (tv / ts0)^coeffTum
     growthShift <- tv^hill_grow / (wth^hill_grow + tv^hill_grow)
     growthShiftVeh <- tvVeh^hill_grow / (wth^hill_grow + tvVeh^hill_grow)
-    totEtcells <- tem_pop + tem_ing
+    etcells_total <- tem_pop + tem_ing
     tumEff <- kkill * temDelay / (tcell50 + temDelay)
 
-    d/dt(temDelay) <- ke0 * (totEtcells - temDelay * tumTc)
+    d/dt(temDelay) <- ke0 * (etcells_total - temDelay * tumTc)
     d/dt(tumor) <- kgrow * tumor * (1 - growthShift) + tumor_lin_growth * growthShift -
       tumEff * tumor
     d/dt(tumorVeh) <- kgrow * tumorVeh * (1 - growthShiftVeh) + tumor_lin_growth * growthShiftVeh

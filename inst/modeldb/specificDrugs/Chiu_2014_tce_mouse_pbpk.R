@@ -635,22 +635,22 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     CPlasTCAMole <- CPlasTCA / mwTCA * 1000
     aTCA <- kDissoc + BMax - CPlasTCAMole
     bTCA <- 4 * kDissoc * CPlasTCAMole
-    CPlasTCAFreeMole <- 0.5 * (sqrt(aTCA * aTCA + bTCA) - aTCA)
-    CPlasTCAFree <- CPlasTCAFreeMole * mwTCA / 1000
-    APlasTCAFree <- CPlasTCAFree * VPlas
-    CPlasTCABnd <- CPlasTCA - CPlasTCAFree
+    CPlasTCAMole_unbound <- 0.5 * (sqrt(aTCA * aTCA + bTCA) - aTCA)
+    CPlasTCA_unbound <- CPlasTCAMole_unbound * mwTCA / 1000
+    APlasTCA_unbound <- CPlasTCA_unbound * VPlas
+    CPlasTCA_bound <- CPlasTCA - CPlasTCA_unbound
     CBodTCA <- ABodTCA / VBod
     CLivTCA <- ALivTCA / VLiv
-    CVBodTCAFree <- CBodTCA / PBodTCA
-    CVBodTCA <- CPlasTCABnd + CVBodTCAFree
-    CVLivTCAFree <- CLivTCA / PLivTCA
-    CVLivTCA <- CPlasTCABnd + CVLivTCAFree
-    RUrnTCA <- kUrnTCA * APlasTCAFree
+    CVBodTCA_unbound <- CBodTCA / PBodTCA
+    CVBodTCA <- CPlasTCA_bound + CVBodTCA_unbound
+    CVLivTCA_unbound <- CLivTCA / PLivTCA
+    CVLivTCA <- CPlasTCA_bound + CVLivTCA_unbound
+    RUrnTCA <- kUrnTCA * APlasTCA_unbound
     RAMetTCA <- kMetTCA * ALivTCA
     d/dt(APlasTCA) <- QBodPlas * CVBodTCA + QGutLivPlas * CVLivTCA -
       QCPlas * CPlasTCA - RUrnTCA
-    d/dt(ABodTCA) <- QBodPlas * (CPlasTCAFree - CVBodTCAFree)
-    d/dt(ALivTCA) <- QGutLivPlas * (CPlasTCAFree - CVLivTCAFree) - RAMetTCA +
+    d/dt(ABodTCA) <- QBodPlas * (CPlasTCA_unbound - CVBodTCA_unbound)
+    d/dt(ALivTCA) <- QGutLivPlas * (CPlasTCA_unbound - CVLivTCA_unbound) - RAMetTCA +
       FracTCA * stochTCATCE * RAMetLiv1 + stochTCATCOH * RAMetTCOHTCA
 
     # -------------------------------------------------------------------

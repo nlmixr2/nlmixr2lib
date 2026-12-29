@@ -95,11 +95,11 @@ Caballero_2023_isavuconazole_caspofungin <- function() {
     # to the single drug's kill rate in monotherapy. The guard replaces the
     # 0/0 of the drug-free control with zero kill; Data S2 reaches the same
     # result by switching the ODE on the TYPE data column.
-    eff_tot <- eff_isv + eff_csp
+    eff_total <- eff_isv + eff_csp
     ekill <- 0
-    if (eff_tot > 0) {
-      ekill <- eff_csp * (1 + eff_isv / eff_tot)^inter +
-        eff_isv * (1 + eff_csp / eff_tot)^inter
+    if (eff_total > 0) {
+      ekill <- eff_csp * (1 + eff_isv / eff_total)^inter +
+        eff_isv * (1 + eff_csp / eff_total)^inter
     }
 
     # ---- 5. Log10 fungal count (Equations 1-2) -------------------------------

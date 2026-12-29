@@ -68,7 +68,7 @@ Patidar_2024_mAb_human <- function() {
     "a_l",
     "atc_l"
   )
-  paper_specific_parameters <- c("alpha_l", "ltot", "ve1", "ve2", "x_j", "f_recycling_vascular")
+  paper_specific_parameters <- c("alpha_l", "q_lymph_total", "ve1", "ve2", "x_j", "f_recycling_vascular")
 
   units <- list(time = "h", dosing = "nmol", concentration = "nM")
   dosing <- "a_p"
@@ -169,7 +169,7 @@ Patidar_2024_mAb_human <- function() {
     v_lymph <- fixed(5.2);    label("Lymph compartment volume (L)")                                                      # Patidar 2024 Suppl. Table 1 (Yuan 2018)
     q_lymph_tight     <- fixed(0.039);  label("Lymph flow rate in tight tissue (L/h)")                                             # Patidar 2024 Suppl. Table 1 (Yuan 2018)
     q_lymph_leaky     <- fixed(0.081);  label("Lymph flow rate in leaky tissue (L/h)")                                             # Patidar 2024 Suppl. Table 1 (Yuan 2018)
-    ltot   <- fixed(0.12);   label("Total lymph flow rate (L/h)")                                                       # Patidar 2024 Suppl. Table 1 (Yuan 2018); consistent with the table note L = L1 + L2 = 0.039 + 0.081 = 0.12
+    q_lymph_total   <- fixed(0.12);   label("Total lymph flow rate (L/h)")                                                       # Patidar 2024 Suppl. Table 1 (Yuan 2018); consistent with the table note L = L1 + L2 = 0.039 + 0.081 = 0.12
     ve1    <- fixed(0.285);  label("Endosomal volume in tight tissue (L)")                                              # Patidar 2024 Suppl. Table 1 (Shah 2012)
     ve2    <- fixed(0.056);  label("Endosomal volume in leaky tissue (L)")                                              # Patidar 2024 Suppl. Table 1 (Shah 2012)
     vv1    <- fixed(0.968);  label("Vascular volume in tight tissue (L)")                                               # Patidar 2024 Suppl. Table 1 (Shah 2012)
@@ -387,7 +387,7 @@ Patidar_2024_mAb_human <- function() {
     # =====================================================================
     d/dt(a_p) <- krec * ve / vp * fcrna_e -
                  spino_p * kup_p_per_h * a_p +
-                 (ltot * a_l - (1 - sigma_tight) * q_lymph_tight * a_p - (1 - sigma_leaky) * q_lymph_leaky * a_p) / vp -
+                 (q_lymph_total * a_l - (1 - sigma_tight) * q_lymph_tight * a_p - (1 - sigma_leaky) * q_lymph_leaky * a_p) / vp -
                  bind_p
 
     # A2 as printed is -(kpt - Spino*kup_p)*T_p - Spino*kup_p*T_p, which sums
@@ -396,7 +396,7 @@ Patidar_2024_mAb_human <- function() {
     d/dt(t_p) <- ksyn - bind_p - kpt_per_h * t_p
 
     d/dt(atc_p) <- bind_p +
-                   (ltot * atc_l - (1 - sigma_tight) * q_lymph_tight * atc_p - (1 - sigma_leaky) * q_lymph_leaky * atc_p) / vp +
+                   (q_lymph_total * atc_l - (1 - sigma_tight) * q_lymph_tight * atc_p - (1 - sigma_leaky) * q_lymph_leaky * atc_p) / vp +
                    krec * ve / vp * fcrnatc_e -
                    spino_p * kup_p_per_h * atc_p
 
@@ -558,11 +558,11 @@ Patidar_2024_mAb_human <- function() {
     # =====================================================================
     d/dt(a_l) <- (1 - sigma_large) * q_lymph_tight * a_is1 / v_lymph +
                  (1 - sigma_large) * q_lymph_leaky * a_is2 / v_lymph -
-                 ltot * a_l / v_lymph
+                 q_lymph_total * a_l / v_lymph
 
     d/dt(atc_l) <- (1 - sigma_large) * q_lymph_tight * atc_is1 / v_lymph +
                    (1 - sigma_large) * q_lymph_leaky * atc_is2 / v_lymph -
-                   ltot * atc_l / v_lymph
+                   q_lymph_total * atc_l / v_lymph
 
     # =====================================================================
     # Dosing and initial conditions

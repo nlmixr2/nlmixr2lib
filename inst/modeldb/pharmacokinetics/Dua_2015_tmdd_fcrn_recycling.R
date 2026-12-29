@@ -90,7 +90,7 @@ Dua_2015_tmdd_fcrn_recycling <- function() {
     lkoff <- fixed(log(0.9)); label("Dissociation rate constant of the drug-target complex (1/day)") # Supplement Model 7: koff = 0.9 1/day
 
     # ---- FcRn binding and recycling -------------------------------------------
-    lrtot_fcrn <- fixed(log(0.05)); label("Endosomal FcRn concentration, held constant Fc0 (nM)") # Supplement Model 7: Fc0 = 0.05 nM
+    lfcrn_total <- fixed(log(0.05)); label("Endosomal FcRn concentration, held constant Fc0 (nM)") # Supplement Model 7: Fc0 = 0.05 nM
     lkon_fcrn <- fixed(log(4.83)); label("Association rate constant, drug or complex to FcRn (1/(nM*day))") # Supplement Model 7: konA = 4.83 1/(nM day)
     lkoff_fcrn <- fixed(log(2)); label("Dissociation rate constant of the FcRn complexes (1/day)") # Supplement Model 7: koffA = 2 1/day
     lkrec_fcrn <- fixed(log(0.4)); label("Recycling rate constant of FcRn complexes back to central (1/day)") # Supplement Model 7: kr = 0.4 1/day
@@ -114,7 +114,7 @@ Dua_2015_tmdd_fcrn_recycling <- function() {
     koff <- exp(lkoff)
     ksyn <- kdeg * rbase # Supplement Model 7: kin = kout * R0
 
-    fcrn <- exp(lrtot_fcrn)
+    fcrn <- exp(lfcrn_total)
     kon_fcrn <- exp(lkon_fcrn)
     koff_fcrn <- exp(lkoff_fcrn)
     krec_fcrn <- exp(lkrec_fcrn)
@@ -141,7 +141,7 @@ Dua_2015_tmdd_fcrn_recycling <- function() {
       (koff_fcrn + krec_fcrn) * complex_endosome_fcrn
 
     # Total drug in the central compartment (free + target-bound).
-    ctot <- central + complex
+    Cc_total <- central + complex
 
     # Free drug concentration in the central compartment (supplement Lc).
     Cc <- central

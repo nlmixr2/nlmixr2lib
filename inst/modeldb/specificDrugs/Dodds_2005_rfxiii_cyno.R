@@ -88,7 +88,7 @@ Dodds_2005_rfxiii_cyno <- function() {
     # values are sqrt of the reported variances. Total A2 and A2B2 assays
     # are proportional (unitless variance in Table 1); free B is additive
     # with variance in mg^2/L^2.
-    propSd_total_a2_assay <- sqrt(0.0730); label("Proportional residual SD on total A2 assay (fraction)")  # Table 1: Var = 0.0730; RUV 27.0%
+    propSd_a2_assay_total <- sqrt(0.0730); label("Proportional residual SD on total A2 assay (fraction)")  # Table 1: Var = 0.0730; RUV 27.0%
     propSd_a2b2_assay     <- sqrt(0.0751); label("Proportional residual SD on A2B2 assay (fraction)")      # Table 1: Var = 0.0751; RUV 27.4%
     addSd_b_assay         <- sqrt(0.0857); label("Additive residual SD on free B assay (mg/L)")            # Table 1: Var = 0.0857 mg^2/L^2; RUV 0.293 mg/L
   })
@@ -135,11 +135,11 @@ Dodds_2005_rfxiii_cyno <- function() {
     # divides the relevant amount (mg/kg) by an apparent volume (L/kg),
     # giving concentration (mg/L). The total A2 assay sees both A2 and
     # A2B2; A2B2 and free B assays are species-specific.
-    total_a2_assay <- (A2 + A2B2) / vt_dimer
+    a2_assay_total <- (A2 + A2B2) / vt_dimer
     a2b2_assay     <- A2B2 / v_tetramer
     b_assay        <- B / v_monomer
 
-    total_a2_assay ~ prop(propSd_total_a2_assay)
+    a2_assay_total ~ prop(propSd_a2_assay_total)
     a2b2_assay     ~ prop(propSd_a2b2_assay)
     b_assay        ~ add(addSd_b_assay)
   })

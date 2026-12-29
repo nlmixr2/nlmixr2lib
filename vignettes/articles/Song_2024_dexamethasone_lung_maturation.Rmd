@@ -86,7 +86,7 @@ parameters.
 | `cl_placenta_passive_diffusion` CLPD (L/h) | 23.9 (FIX) | 0.214 | Table 1 |
 | `cl_placenta_pgp` CLp-gp (L/h) | 16.6 | 0.42 | Table 1 |
 | `v_fetus` Vf/F (L) | 0.492 | 3.26 | Table 1 |
-| `rtot_gr` GR (fmol/mg) | 627 (FIX) | 627 (FIX) | Table 2 |
+| `receptor_gr_total` GR (fmol/mg) | 627 (FIX) | 627 (FIX) | Table 2 |
 | `cortbl` Cortbl (nmol/L) | 18.29 (FIX) | 18.29 (FIX) | Table 2 (GD123) |
 | `kd_cort` KD_Cort (nM) | 1280 (FIX) | 1280 (FIX) | Table 2 |
 | `kd_dex` KD_DEX (nM) | 3.29 (FIX) | 3.29 (FIX) | Table 2 |

@@ -383,7 +383,7 @@ Lee_2026_oxacillin <- function() {
     #    assay measured; Cu is the unbound concentration that drives the
     #    paper's fT > MIC target, taken as a fixed 10% of total.
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ add(addSd) + prop(propSd)
   })
 }

@@ -169,7 +169,7 @@ Hope_2019_fluconazole_mouse <- function() {
     label("Proportional residual SD for plasma fluconazole, from the LC-MS/MS interday imprecision (fraction)") # Materials and Methods: plasma interday CV < 6.7%
     propSd_Ccerebrum <- fixed(0.067)
     label("Proportional residual SD for cerebral fluconazole, from the LC-MS/MS interday imprecision (fraction)") # Materials and Methods: plasma interday CV < 6.7% (no cerebrum-specific value reported)
-    addSd_logtot <- fixed(0)
+    addSd_log_total <- fixed(0)
     label("Additive residual SD for the total cerebral fungal density; value not published (log10 CFU/g)") # Hope 2019 reports no PD residual-error magnitude
     addSd_logres <- fixed(0)
     label("Additive residual SD for the resistant cerebral fungal density; value not published (log10 CFU/g)") # Hope 2019 reports no PD residual-error magnitude
@@ -229,12 +229,12 @@ Hope_2019_fluconazole_mouse <- function() {
     fungal_s(0) <- ic_s
     fungal_r(0) <- ic_r
 
-    logtot <- log10(max(fungal_s + fungal_r, 1e-10))
+    log_total <- log10(max(fungal_s + fungal_r, 1e-10))
     logres <- log10(max(fungal_r, 1e-10))
 
     Cc ~ prop(propSd)
     Ccerebrum ~ prop(propSd_Ccerebrum)
-    logtot ~ add(addSd_logtot)
+    log_total ~ add(addSd_log_total)
     logres ~ add(addSd_logres)
   })
 }

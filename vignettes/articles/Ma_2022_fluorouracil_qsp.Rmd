@@ -137,7 +137,7 @@ variability and every simulation below is deterministic.
 |---|---|---|
 | Plasma PK (Eqs 1-3) | `central`, `peripheral1`; `lvmax`, `lkm`, `lq`, `lvc`, `lvp` | Methods 'PK model'; Table 1 'PK model' |
 | Interstitial 5-FU, uptake, efflux, anabolism (Eqs 4-6) | `isf`, `intracellular`, `anabolites`; `q_isf`, `vmax_influx`, `km_influx`, `vmax_efflux`, `km_efflux`, `k03`, `vmax_anab`, `km_anab` | Eqs 4-6; Table 1 |
-| FU-RNA, FU-DNA with delayed excision (Eqs 7-8) | `fu_rna`, `fu_dna`; `k65`, `k_fu_rna_anabolites`, `k06`, `gamma_rna`, `vmax_dna_in`, `km_dna_in`, `vmax_dna_out`, `km_dna_out`, `k07`, `gamma_dna`, `td_rna`, `td_dna` | Eqs 7-8; Table 1 |
+| FU-RNA, FU-DNA with delayed excision (Eqs 7-8) | `fluorouracil_rna`, `fluorouracil_dna`; `k65`, `k_fluorouracil_rna_anabolites`, `k06`, `gamma_rna`, `vmax_dna_in`, `km_dna_in`, `vmax_dna_out`, `km_dna_out`, `k07`, `gamma_dna`, `td_rna`, `td_dna` | Eqs 7-8; Table 1 |
 | TS-FdUMP complex, total TS, TS-dUMP, dUMP (Eqs 9-15) | `ts_fdump`, `dump`; `k95`, `k59`, `k09`, `kd_dump`, `g0_dump`, `kcat`, `k08`, `alpha_ts`, `kd_ts`, `ts0` | Eqs 9-15; Table 1 |
 | dNTP-pool imbalance and salvage (Eqs 17-19) | `nucp`, `salvage`; `k1_dntp` ... `k10_dntp`, `kb_dntp`, `ka_dntp`, `gamma_dntp` | Eqs 17-19; Table 1 |
 | DSB induction and drug-free baseline (Eqs 20-22) | `dsb`, `dsb_baseline`; `vmax_dntp`, `km_dntp`, `vmax_hr`, `km_hr`, `ki_hr`, `k0_dsb`, `gamma_dsb`, `td_dsb` | Eqs 20-22; Table 1; `km_dntp` from the deposited MCMC chain |
@@ -157,7 +157,7 @@ are overlaid here.
 ```{r single-dose}
 t_sd <- sort(unique(c(0, 2, 5, 10, 20, 30, 45, seq(60, 4320, by = 30))))
 sd1 <- sim_regimen(models$file[1], 100, 7, 1L, 125, t_sd) |>
-  mutate(pct_free_ts = 100 * ts_free / ts_total)
+  mutate(pct_free_ts = 100 * ts_unbound / ts_total)
 
 obs_sd <- dplyr::bind_rows(
   tibble::tibble(var = "Plasma 5-FU (ug/mL)", time = c(0, 10, 20, 30, 60, 90, 120, 240),
@@ -186,8 +186,8 @@ sim_sd <- sd1 |>
     "Plasma 5-FU (ug/mL)" = Cc,
     "Intracellular 5-FU (pmol/mg)" = intracellular,
     "Anabolites (pmol/mg)" = anabolites,
-    "FU-RNA (pmol/mg)" = fu_rna,
-    "FU-DNA (pmol/mg)" = fu_dna,
+    "FU-RNA (pmol/mg)" = fluorouracil_rna,
+    "FU-DNA (pmol/mg)" = fluorouracil_dna,
     "TS-FdUMP complex (pmol/mg)" = ts_fdump,
     "dUMP (pmol/mg)" = dump,
     "dNTP-pool imbalance" = nucp,

@@ -54,8 +54,18 @@ VanDeVyver_2022_EGFRvIIITCB_rat_pbpk <- function() {
   compartmentData <- list(
     central = list(analyte = "EGFRvIII-TCB", units = "nmol", specimen = "serum", verified = TRUE),
     tissue_vasc = list(analyte = "EGFRvIII-TCB", units = "nmol", specimen = "tissue", verified = TRUE),
-    tissue_endo_u = list(analyte = "EGFRvIII-TCB (unbound)", units = "nmol", specimen = "endosome", verified = TRUE),
-    tissue_endo_b = list(analyte = "EGFRvIII-TCB-FcRn complex", units = "nmol", specimen = "endosome", verified = TRUE),
+    tissue_endo_unbound = list(
+      analyte = "EGFRvIII-TCB (unbound)",
+      units = "nmol",
+      specimen = "endosome",
+      verified = TRUE
+    ),
+    tissue_endo_bound = list(
+      analyte = "EGFRvIII-TCB-FcRn complex",
+      units = "nmol",
+      specimen = "endosome",
+      verified = TRUE
+    ),
     tissue_fcrn = list(analyte = "free FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
     tissue_isf = list(analyte = "EGFRvIII-TCB", units = "nmol", specimen = "tissue", verified = TRUE),
     lymph = list(analyte = "EGFRvIII-TCB", units = "nmol", specimen = "lymph", verified = TRUE),
@@ -167,8 +177,8 @@ VanDeVyver_2022_EGFRvIIITCB_rat_pbpk <- function() {
     # 3. Compartment concentrations (nM = nmol / L)
     c_p <- central / v_plasma
     c_tv <- tissue_vasc / v_tissue_v
-    c_teu <- tissue_endo_u / v_tissue_e
-    c_teb <- tissue_endo_b / v_tissue_e
+    c_teu <- tissue_endo_unbound / v_tissue_e
+    c_teb <- tissue_endo_bound / v_tissue_e
     c_fcrn <- tissue_fcrn / v_tissue_e
     c_ti <- tissue_isf / v_tissue_i
     c_l <- lymph / v_lymph
@@ -187,9 +197,9 @@ VanDeVyver_2022_EGFRvIIITCB_rat_pbpk <- function() {
       q_peripheral_tissue * c_p - q_brain * c_p
     d/dt(tissue_vasc) <- q_peripheral_tissue * c_p - (q_peripheral_tissue - q_peripheral_tissue_lymph) * c_tv - (1 - sigma_tv) * q_peripheral_tissue_lymph * c_tv -
       clup_t * c_tv + clup_t * f_recycling_vascular * c_teb
-    d/dt(tissue_endo_u) <- clup_t * (c_tv + c_ti) +
+    d/dt(tissue_endo_unbound) <- clup_t * (c_tv + c_ti) +
       v_tissue_e * (-kon_fcrn * c_teu * c_fcrn + koff_fcrn * c_teb - kdeg * c_teu)
-    d/dt(tissue_endo_b) <- v_tissue_e * (kon_fcrn * c_teu * c_fcrn - koff_fcrn * c_teb) -
+    d/dt(tissue_endo_bound) <- v_tissue_e * (kon_fcrn * c_teu * c_fcrn - koff_fcrn * c_teb) -
       clup_t * c_teb
     d/dt(tissue_fcrn) <- -v_tissue_e * (kon_fcrn * c_teu * c_fcrn - koff_fcrn * c_teb) +
       clup_t * c_teb

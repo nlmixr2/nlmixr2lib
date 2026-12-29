@@ -78,6 +78,8 @@ Zheng_2014_azithromycin <- function() {
     "pmn_deep"
   )
 
+  paper_specific_parameters <- c("f_unionized_plasma", "f_unionized_pmn_cyto")
+
   ini({
     # ------------------------------------------------------------------
     # Plasma 3-compartment PK parameters
@@ -135,10 +137,10 @@ Zheng_2014_azithromycin <- function() {
     # f_unionized = 1 / (1 + 10^(pKa1 - pH) + 10^(pKa1 - pH) + 10^(pKa2 - pH))
     # AZM is a diprotic base with pKa1 = 8.1 and pKa2 = 8.8.
     # ------------------------------------------------------------------
-    funi_plasma <- fixed(0.0076)
+    f_unionized_plasma <- fixed(0.0076)
     label("Fraction unionized in plasma at pH 7.4 (unitless)")          # Zheng 2014 Results: f_unionized in plasma/ISF = 0.0076
 
-    funi_pmn_cyto <- fixed(0.0012)
+    f_unionized_pmn_cyto <- fixed(0.0012)
     label("Fraction unionized in PML cytosol at pH ~7 (unitless)")      # Zheng 2014 Results: f_unionized in PML cytosol = 0.0012
 
     # ------------------------------------------------------------------
@@ -266,7 +268,7 @@ Zheng_2014_azithromycin <- function() {
     #   Cp_ngml = 1000 * central / vc
     # so fu_ec50 = 230.9 (ng/mL) stays in the paper's native units.
     cp_ngml <- 1000 * central / vc
-    fu_p    <- fu_base + fu_emax * cp_ngml / (fu_ec50 + cp_ngml)
+    fu_plasma    <- fu_base + fu_emax * cp_ngml / (fu_ec50 + cp_ngml)
 
     # ----------------------------------------------------------------
     # ODE system
@@ -300,13 +302,13 @@ Zheng_2014_azithromycin <- function() {
     # central * fu_p * funi_plasma (unionized amount in plasma); the
     # output concentration is the unionized concentration in the PML
     # cytosol (matches Figure 2B 'PML (cytosolic unionized)').
-    d/dt(muscle)       <-  kin * fu_p * central               - kout * muscle  + koff * muscle_deep  - kon * muscle
+    d/dt(muscle)       <-  kin * fu_plasma * central               - kout * muscle  + koff * muscle_deep  - kon * muscle
     d/dt(muscle_deep)  <-  kon * muscle  - koff * muscle_deep
 
-    d/dt(adipose)      <-  kin * fu_p * central               - kout * adipose + koff * adipose_deep - kon * adipose
+    d/dt(adipose)      <-  kin * fu_plasma * central               - kout * adipose + koff * adipose_deep - kon * adipose
     d/dt(adipose_deep) <-  kon * adipose - koff * adipose_deep
 
-    d/dt(pmn)          <-  kin * fu_p * funi_plasma * central - kout * pmn     + koff * pmn_deep     - kon * pmn
+    d/dt(pmn)          <-  kin * fu_plasma * f_unionized_plasma * central - kout * pmn     + koff * pmn_deep     - kon * pmn
     d/dt(pmn_deep)     <-  kon * pmn     - koff * pmn_deep
 
     # ----------------------------------------------------------------
@@ -317,7 +319,7 @@ Zheng_2014_azithromycin <- function() {
     # below as Cplasma_total for convenience).
     # ----------------------------------------------------------------
     Cplasma_total <- central / vc
-    Cc            <- Cplasma_total * fu_p
+    Cc            <- Cplasma_total * fu_plasma
     Cmuscle       <- muscle  / v_muscle
     Cadipose      <- adipose / v_adipose
     Cpmncyto      <- pmn     / v_pmn
@@ -328,7 +330,7 @@ Zheng_2014_azithromycin <- function() {
     #   C_PML(cytosol,total) = (1/3) * (1 + 5/95) * C_PML,total ~= 0.351 * C_PML,total
     # Inverting and converting unionized cytosol (Cpmncyto) -> total cytosol -> total PML:
     #   C_PML,total = Cpmncyto / (funi_pmn_cyto * 0.351)
-    Cpml_total    <- Cpmncyto / (funi_pmn_cyto * 0.351)
+    Cpml_total    <- Cpmncyto / (f_unionized_pmn_cyto * 0.351)
 
     Cc        ~ add(addSd)          + prop(propSd)
     Cmuscle   ~ add(addSd_Cmuscle)  + prop(propSd_Cmuscle)

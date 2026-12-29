@@ -298,9 +298,9 @@ MangasSanjuan_2016_axomadol <- function() {
     ke0     <- exp(lke0)
     slp2    <- exp(lslp2  + etalslp2)
     aucbase <- exp(laucbase + etalaucbase)
-    total_pain_iiv <- exp(etaltotal)
-    slp3    <- exp(lslp3) * total_pain_iiv
-    slp4    <- exp(lslp4) * total_pain_iiv
+    pain_iiv_total <- exp(etaltotal)
+    slp3    <- exp(lslp3) * pain_iiv_total
+    slp4    <- exp(lslp4) * pain_iiv_total
 
     # =================================================================
     # PK ODEs (RR enantiomer chain). Depot dose enters the liver

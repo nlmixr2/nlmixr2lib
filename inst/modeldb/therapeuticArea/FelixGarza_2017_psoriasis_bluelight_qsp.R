@@ -398,10 +398,10 @@ FelixGarza_2017_psoriasis_bluelight_qsp <- function() {
     #    deposited driver computes LPSI0 + LPSI0 * (Ptot - Ptot0) / Ptot0,
     #    i.e. LPSI proportional to total density, which is used here.
     # ===================================================================
-    ptot <- stem_h + transamp_h + grarrest_h + spinous_h + granular_h + corneo_h +
+    p_total <- stem_h + transamp_h + grarrest_h + spinous_h + granular_h + corneo_h +
       stem_d + transamp_d + grarrest_d + spinous_d + corneo_d
-    ptot0 <- bl_stem_h + bl_transamp_h + bl_grarrest_h + bl_spinous_h + bl_granular_h +
+    p0_total <- bl_stem_h + bl_transamp_h + bl_grarrest_h + bl_spinous_h + bl_granular_h +
       bl_corneo_h + bl_stem_d + bl_transamp_d + bl_grarrest_d + bl_spinous_d + bl_corneo_d
-    lpsi <- bl_lpsi * ptot / ptot0
+    lpsi <- bl_lpsi * p_total / p0_total
   })
 }

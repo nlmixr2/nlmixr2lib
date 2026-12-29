@@ -99,9 +99,9 @@ mod_typical <- rxode2::zeroRe(mod)
 typical_cov <- data.frame(WT = 72.3, AGE = 72, CRCL = 72.5, SEXF = 0)
 ```
 
-The model has three outputs: `Cc`, serum crenezumab in ug/mL, and `Ctotal_ab40`
-and `Ctotal_ab42`, total plasma Abeta in pM. It also returns the model-inferred
-free Abeta (`Cfree_ab40`, `Cfree_ab42`) and crenezumab in nM (`Cc_nM`).
+The model has three outputs: `Cc`, serum crenezumab in ug/mL, and `Cc_ab40_total`
+and `Cc_ab42_total`, total plasma Abeta in pM. It also returns the model-inferred
+free Abeta (`Cc_ab40_unbound`, `Cc_ab42_unbound`) and crenezumab in nM (`Cc_nM`).
 Observation rows name the ODE state `central` and carry `dvid = 1`; rxode2
 returns every output column on each observation row.
 
@@ -149,34 +149,34 @@ ev_base <- fig7_cov |>
                 evid = 0L, cmt = "central", amt = 0, dvid = 1L)
 base <- rxode2::rxSolve(mod_typical, ev_base, keep = "scenario") |>
   as.data.frame() |>
-  dplyr::select(scenario, Ctotal_ab40, Ctotal_ab42) |>
+  dplyr::select(scenario, Cc_ab40_total, Cc_ab42_total) |>
   dplyr::left_join(fig7_cov, by = "scenario")
 
 base |>
   dplyr::transmute(
     "Scenario" = scenario,
-    "Abeta(1-40) model (pM)" = round(Ctotal_ab40, 1),
+    "Abeta(1-40) model (pM)" = round(Cc_ab40_total, 1),
     "Abeta(1-40) Figure 7 (pM)" = ab40_fig7,
-    "Abeta(1-42) model (pM)" = round(Ctotal_ab42, 2),
+    "Abeta(1-42) model (pM)" = round(Cc_ab42_total, 2),
     "Abeta(1-42) Figure 7 (pM)" = ab42_fig7
   ) |>
   knitr::kable()
 
 # Deterministic (no IIV): the only differences are digitisation error.
 stopifnot(
-  abs(base$Ctotal_ab40[1] - 142) < 1e-6,
-  abs(base$Ctotal_ab42[1] - 5.98) < 1e-6,
-  all(abs(base$Ctotal_ab40 / base$ab40_fig7 - 1) < 0.02),
-  all(abs(base$Ctotal_ab42 / base$ab42_fig7 - 1) < 0.03)
+  abs(base$Cc_ab40_total[1] - 142) < 1e-6,
+  abs(base$Cc_ab42_total[1] - 5.98) < 1e-6,
+  all(abs(base$Cc_ab40_total / base$ab40_fig7 - 1) < 0.02),
+  all(abs(base$Cc_ab42_total / base$ab42_fig7 - 1) < 0.03)
 )
 ```
 
 The paper reports that over 90% of the observed GFR range, baselines differ
 1.2-fold (Abeta(1-40)) and 1.25-fold (Abeta(1-42)), and that over the age range
 Abeta(1-40) differs 1.1-fold. The model gives
-`r round(base$Ctotal_ab40[5] / base$Ctotal_ab40[4], 2)`,
-`r round(base$Ctotal_ab42[5] / base$Ctotal_ab42[4], 2)` and
-`r round(base$Ctotal_ab40[3] / base$Ctotal_ab40[2], 2)`.
+`r round(base$Cc_ab40_total[5] / base$Cc_ab40_total[4], 2)`,
+`r round(base$Cc_ab42_total[5] / base$Cc_ab42_total[4], 2)` and
+`r round(base$Cc_ab40_total[3] / base$Cc_ab40_total[2], 2)`.
 
 # Crenezumab PK after the first IV dose (Figure 2)
 
@@ -273,9 +273,9 @@ fig3 <- tibble::tribble(
   dplyr::ungroup()
 
 sim_ab <- sim_sd |>
-  dplyr::select(dose, time, Ctotal_ab40, Ctotal_ab42) |>
-  tidyr::pivot_longer(c(Ctotal_ab40, Ctotal_ab42), names_to = "species", values_to = "conc") |>
-  dplyr::mutate(species = ifelse(species == "Ctotal_ab40", "Abeta(1-40)", "Abeta(1-42)")) |>
+  dplyr::select(dose, time, Cc_ab40_total, Cc_ab42_total) |>
+  tidyr::pivot_longer(c(Cc_ab40_total, Cc_ab42_total), names_to = "species", values_to = "conc") |>
+  dplyr::mutate(species = ifelse(species == "Cc_ab40_total", "Abeta(1-40)", "Abeta(1-42)")) |>
   dplyr::distinct(species, dose, time, .keep_all = TRUE) |>
   dplyr::group_by(species, dose) |>
   dplyr::mutate(rel = conc / conc[time == 7]) |>
@@ -365,8 +365,8 @@ fig4_line <- tibble::tribble(
 )
 trough_long <- sim_trough |>
   dplyr::transmute(treatment, cren_nM = Cc_nM,
-                   `Abeta(1-40)` = Ctotal_ab40 / 1000,
-                   `Abeta(1-42)` = Ctotal_ab42 / 1000) |>
+                   `Abeta(1-40)` = Cc_ab40_total / 1000,
+                   `Abeta(1-42)` = Cc_ab42_total / 1000) |>
   tidyr::pivot_longer(c(`Abeta(1-40)`, `Abeta(1-42)`), names_to = "species", values_to = "ab_nM")
 breaks <- c(0, 500, 1500, 2500, 3500, 5000, 6500, 8500, Inf)
 binned <- trough_long |>
@@ -395,7 +395,7 @@ plasma Abeta about 150-fold. For the typical patient at steady state:
 ev_ss60 <- make_events(typical_cov, dose_mgkg = 60, dose_times = seq(0, 532, by = 28),
                        obs_times = 560 - 1e-3)
 ss60 <- rxode2::rxSolve(mod_typical, ev_ss60) |> as.data.frame()
-ratio_60 <- ss60$Cc_nM / (ss60$Ctotal_ab40 / 1000)
+ratio_60 <- ss60$Cc_nM / (ss60$Cc_ab40_total / 1000)
 ratio_60
 stopifnot(ratio_60 > 120, ratio_60 < 190)
 ```
@@ -446,8 +446,8 @@ ev8 <- dplyr::bind_rows(lapply(seq_along(doses8), function(i) {
 sim8 <- rxode2::rxSolve(mod_typical, ev8, keep = "dose") |> as.data.frame()
 sim8_long <- sim8 |>
   dplyr::transmute(dose, time,
-                   `Abeta(1-40) total` = Ctotal_ab40 / 1000, `Abeta(1-40) free` = Cfree_ab40 / 1000,
-                   `Abeta(1-42) total` = Ctotal_ab42 / 1000, `Abeta(1-42) free` = Cfree_ab42 / 1000) |>
+                   `Abeta(1-40) total` = Cc_ab40_total / 1000, `Abeta(1-40) free` = Cc_ab40_unbound / 1000,
+                   `Abeta(1-42) total` = Cc_ab42_total / 1000, `Abeta(1-42) free` = Cc_ab42_unbound / 1000) |>
   tidyr::pivot_longer(-c(dose, time), names_to = c("species", "measure"),
                       names_sep = " (?=[a-z]+$)", values_to = "nM")
 ggplot(sim8_long, aes(time, nM, colour = factor(dose), linetype = measure)) +
@@ -460,17 +460,17 @@ ggplot(sim8_long, aes(time, nM, colour = factor(dose), linetype = measure)) +
 trough140 <- sim8 |> dplyr::filter(time == 140)
 trough140 |>
   dplyr::transmute("Dose (mg/kg)" = dose,
-                   "Total Abeta(1-40) (nM)" = signif(Ctotal_ab40 / 1000, 3),
-                   "Free Abeta(1-40) (pM)" = signif(Cfree_ab40, 3),
-                   "Free / baseline (%)" = signif(100 * Cfree_ab40 / 142, 2)) |>
+                   "Total Abeta(1-40) (nM)" = signif(Cc_ab40_total / 1000, 3),
+                   "Free Abeta(1-40) (pM)" = signif(Cc_ab40_unbound, 3),
+                   "Free / baseline (%)" = signif(100 * Cc_ab40_unbound / 142, 2)) |>
   knitr::kable()
 
 # Fold change in day-140 trough per doubling of dose, 60 -> 120 -> 240 -> 480.
 dbl <- trough140 |>
   dplyr::filter(dose %in% c(60, 120, 240, 480)) |>
   dplyr::arrange(dose) |>
-  dplyr::mutate(total_fold = Ctotal_ab40 / dplyr::lag(Ctotal_ab40),
-                free_fold = Cfree_ab40 / dplyr::lag(Cfree_ab40)) |>
+  dplyr::mutate(total_fold = Cc_ab40_total / dplyr::lag(Cc_ab40_total),
+                free_fold = Cc_ab40_unbound / dplyr::lag(Cc_ab40_unbound)) |>
   dplyr::filter(!is.na(total_fold))
 dbl |>
   dplyr::transmute("Dose doubled to (mg/kg)" = dose,

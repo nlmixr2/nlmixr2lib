@@ -76,7 +76,7 @@ principal ones.
 | `pc_liver`,`pc_upper_respiratory_tract`,`pc_tracheobronchial`,`pc_alveolar`,`pc_rest` partition | 7, 1.23, 0.1, 0.1, 1.48 | Supp. Mat. 1; Table 2 fitted column |
 | `fu` unbound fraction | 0.95 | Supp. Mat. 1; Table 2 (Robinson 1992) |
 | `cl_renal`,`clint` clearances | 4.25, 128.5 L/h | Supp. Mat. 1; Table 2 (Yamazaki 2010; Robinson 1992 fitted) |
-| `furt`,`ftb`,`fpulm` deposition fractions | 0.0082, 0.0608, 0.1454 | Supp. Mat. 1; Table 3 1R6F |
+| `f_upper_respiratory_tract`,`ftb`,`fpulm` deposition fractions | 0.0082, 0.0608, 0.1454 | Supp. Mat. 1; Table 3 1R6F |
 | `fvapor` vapour fraction | 0.20 | Supp. Mat. 1; Table 2 fitted (Haghnegahdar 2018) |
 | puff scenario (`puff_dur`,`puff_int`,`npuffpersession`,`puffvolume`) | 2.3 s, 30 s, 10, 0.0695 L | Supp. Mat. 1 (McEwan 2019) |
 | disposition ODEs (flow-limited + diffusion) | n/a | Supp. Mat. 1 `; EQUATIONS` |
@@ -406,11 +406,11 @@ stopifnot(median(mc_peaks$pk) > 10, median(mc_peaks$pk) < 25)
 - The packaged model uses the parameter values of the deposited Berkeley
   Madonna code (Supplementary Material 1), which outrank the main text where the
   two differ. In particular the respiratory deposition fractions are the Table 3
-  1R6F values (`furt` 0.0082, `ftb` 0.0608, `fpulm` 0.1454) used for the
+  1R6F values (`f_upper_respiratory_tract` 0.0082, `ftb` 0.0608, `fpulm` 0.1454) used for the
   in-vitro-to-in-vivo extrapolation and the Table 5 plasma predictions. The
   initial PK-calibration figures of Results 3.2 used the slightly larger
   count-median-diameter deposition fractions (0.0147 / 0.0673 / 0.1629); a user
-  reproducing that specific calibration can override `furt`, `ftb` and `fpulm`.
+  reproducing that specific calibration can override `f_upper_respiratory_tract`, `ftb` and `fpulm`.
 - Nicotine enters through a time-dependent forcing function rather than an `amt`
   dose record, so the inhaled amount is carried by the `DOSE_NICOTINE_MG`
   covariate. `DOSE_NICOTINE_MG` is the total nicotine inhaled across all

@@ -148,8 +148,8 @@ Lorenzutti_2021_marbofloxacin_invitro_tkc <- function() {
     ec50   <- exp(lec50 + cov_medium_milk_ec50 * MEDIUM_MILK + cov_mic_ec50 * MIC + etalec50)
 
     # 2. Unbound drug concentration (floored at 0 to protect non-integer power)
-    conc_u <- max(CONC_MARBOFLOXACIN_MGL, 0)
-    kdrug  <- emax * conc_u^hill_i / (conc_u^hill_i + ec50^hill_i)
+    conc_unbound <- max(CONC_MARBOFLOXACIN_MGL, 0)
+    kdrug  <- emax * conc_unbound^hill_i / (conc_unbound^hill_i + ec50^hill_i)
 
     # 3. Semi-mechanistic bacterial count ODE on the log10 CFU/mL scale (Section 2.5)
     d/dt(bacteria) <- kgrow * (1 - bacteria / bmax) * bacteria - kdrug * bacteria

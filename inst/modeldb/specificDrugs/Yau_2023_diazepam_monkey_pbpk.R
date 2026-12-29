@@ -107,10 +107,10 @@ Yau_2023_diazepam_monkey_pbpk <- function() {
     # ===== Drug physicochemistry (Yau 2023 Table S1) =====
     logp <- 2.82   # octanol-water partition coefficient
     pka  <- 3.4   # acid dissociation constant (basic pKa < 7)
-    fup  <- 0.084   # fraction unbound in plasma, monkey
+    fu_plasma  <- 0.084   # fraction unbound in plasma, monkey
     bp   <- 0.606   # blood:plasma ratio, monkey
     fe   <- 0.0005   # fraction excreted unchanged in urine, monkey
-    fub  <- fup / bp   # fraction unbound in blood
+    fu_blood  <- fu_plasma / bp   # fraction unbound in blood
 
     cl <- exp(lcl)
 
@@ -267,7 +267,7 @@ Yau_2023_diazepam_monkey_pbpk <- function() {
     pp1 <- 10^logp                    # octanol:water, all tissues but adipose
     kvo <- 10^(1.115 * logp - 1.34)   # vegetable-oil:water, adipose only
     # Affinity for extracellular albumin (weak bases / acids).
-    kapr <- 1 / fup - 1 -
+    kapr <- 1 / fu_plasma - 1 -
       (pp1 * plas_vnl + ((0.3 * pp1) + 0.7) * plas_vnp) / (1 + fi2)
 
     kpu_adipose <- (1 + fi1) * fiw_adipose / (1 + fi2) + few_adipose +
@@ -323,20 +323,20 @@ Yau_2023_diazepam_monkey_pbpk <- function() {
     sf4 <- exp(lsf4)   # adipose
 
     # Kb = Kpu * SF * fu_b (companion Appendix S1 Eq S7 with Eq 10).
-    kb_bone      <- kpu_bone      * sf1 * fub
-    kb_brain     <- kpu_brain     * sf1 * fub
-    kb_muscle    <- kpu_muscle    * sf1 * fub
-    kb_pancreas  <- kpu_pancreas  * sf1 * fub
-    kb_other     <- kpu_other     * sf1 * fub
-    kb_kidney    <- kpu_kidney    * sf2 * fub
-    kb_spleen    <- kpu_spleen    * sf2 * fub
-    kb_liver     <- kpu_liver     * sf2 * fub
-    kb_skin      <- kpu_skin      * sf3 * fub
-    kb_lung      <- kpu_lung      * sf3 * fub
-    kb_gut       <- kpu_gut       * sf3 * fub
-    kb_stomach   <- kpu_stomach   * sf3 * fub
-    kb_heart     <- kpu_heart     * sf3 * fub
-    kb_adipose   <- kpu_adipose   * sf4 * fub
+    kb_bone      <- kpu_bone      * sf1 * fu_blood
+    kb_brain     <- kpu_brain     * sf1 * fu_blood
+    kb_muscle    <- kpu_muscle    * sf1 * fu_blood
+    kb_pancreas  <- kpu_pancreas  * sf1 * fu_blood
+    kb_other     <- kpu_other     * sf1 * fu_blood
+    kb_kidney    <- kpu_kidney    * sf2 * fu_blood
+    kb_spleen    <- kpu_spleen    * sf2 * fu_blood
+    kb_liver     <- kpu_liver     * sf2 * fu_blood
+    kb_skin      <- kpu_skin      * sf3 * fu_blood
+    kb_lung      <- kpu_lung      * sf3 * fu_blood
+    kb_gut       <- kpu_gut       * sf3 * fu_blood
+    kb_stomach   <- kpu_stomach   * sf3 * fu_blood
+    kb_heart     <- kpu_heart     * sf3 * fu_blood
+    kb_adipose   <- kpu_adipose   * sf4 * fu_blood
 
     # ===== Clearance partitioning (companion Appendix S1) =====
     # Total blood clearance is fixed to the observed value; the
@@ -349,13 +349,13 @@ Yau_2023_diazepam_monkey_pbpk <- function() {
     # value.
     clh_target <- cl * (1 - fe)
     if (clh_target >= q_hv) {
-      clint <- 0.99 * q_hv * q_hv / ((q_hv - 0.99 * q_hv) * fub)
-      clr   <- cl - (clint * fub * q_hv / (clint * fub + q_hv))
+      clint <- 0.99 * q_hv * q_hv / ((q_hv - 0.99 * q_hv) * fu_blood)
+      clr   <- cl - (clint * fu_blood * q_hv / (clint * fu_blood + q_hv))
     } else {
-      clint <- clh_target * q_hv / ((q_hv - clh_target) * fub)
+      clint <- clh_target * q_hv / ((q_hv - clh_target) * fu_blood)
       clr   <- cl * fe
     }
-    clh <- clint * fub * q_hv / (clint * fub + q_hv)
+    clh <- clint * fu_blood * q_hv / (clint * fu_blood + q_hv)
 
     # ===== Central compartment =====
     # Arterial blood, venous blood and lung are assumed to reach
@@ -387,7 +387,7 @@ Yau_2023_diazepam_monkey_pbpk <- function() {
       q_stomach  * stomach  / (v_stomach  * kb_stomach) +
       q_spleen   * spleen   / (v_spleen   * kb_spleen) +
       q_pancreas * pancreas / (v_pancreas * kb_pancreas) -
-      (q_hv + clint * fub) * liver / (v_liver * kb_liver)
+      (q_hv + clint * fu_blood) * liver / (v_liver * kb_liver)
 
     # Venous return from the non-splanchnic tissues plus the hepatic
     # vein, less cardiac output and renal elimination (Eq S17).
@@ -420,7 +420,7 @@ Yau_2023_diazepam_monkey_pbpk <- function() {
              kpu_skin     * sf3 * v_skin +
              kpu_brain    * sf1 * v_brain +
              kpu_other    * sf1 * v_other +
-             kpu_adipose  * sf4 * v_adipose) * fup / bp +
+             kpu_adipose  * sf4 * v_adipose) * fu_plasma / bp +
             v_arterial + v_venous
     # Published Vss,b for this fit: 12.16 L.
 

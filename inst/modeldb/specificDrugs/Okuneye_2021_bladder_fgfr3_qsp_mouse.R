@@ -55,7 +55,7 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
   dosing <- "antipdl1"
 
   paper_specific_parameters <- c(
-    "rtotal_fgfr3",
+    "receptor_fgfr3_total",
     "kgrow_fgfr3",
     "kkill_ctl",
     "gammaT",
@@ -162,7 +162,7 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
     kf <- fixed(4.16e11) ; label("FGFR3 ligand-independent association rate (1/(nmol*day))")  # Table 2 kf = 4.16e11 nmol^-1 d^-1, baseline of (1-5)e11, ref [22]
     kr <- fixed(864)     ; label("FGFR3 dimer dissociation rate (1/day)")                     # Table 2 kr = 864 d^-1, baseline of 10-2000, ref [22]
     kp <- fixed(112.32)  ; label("FGFR3 internalization/recycling rate (1/day)")              # Table 2 kp = 112.32 d^-1, baseline of 10-150, ref [22]
-    rtotal_fgfr3 <- fixed(1.66e-11); label("Total FGFR3 receptors per tumor cell (nmol/cell)")          # Table 2 RT = 1.66e-11 nmol cell^-1, baseline of (1.49-1.74)e-11, ref [23]
+    receptor_fgfr3_total <- fixed(1.66e-11); label("Total FGFR3 receptors per tumor cell (nmol/cell)")          # Table 2 RT = 1.66e-11 nmol cell^-1, baseline of (1.49-1.74)e-11, ref [23]
 
     # --- Tumor cell dynamics (Table 2, "Tumor related") ---
     alpha1 <- fixed(0.337)  ; label("Intrinsic (FGFR3-independent) tumor proliferation rate (1/day)")  # Table 2 alpha1 = 0.337 d^-1 (best fit, this paper; 95% CI 0.33-0.3439)
@@ -198,7 +198,7 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
     # Algebraic quantities. Equations 2, 5, 6, 10.
     # ===================================================================
     # Fractional occupancy of active FGFR3 dimer per cell (Equation 2).
-    phiD <- dimer / (rtotal_fgfr3 * tumor)
+    phiD <- dimer / (receptor_fgfr3_total * tumor)
 
     # FGFR-dependent tumor proliferation P(T,phiD) and cytotoxic death
     # D(T,Y,phiD), as defined inside Equation 3 (each includes the T factor).
@@ -221,9 +221,9 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
     # on tumor death is partitioned by the free fraction receptor/(receptor
     # + 2*dimer); the conservation law receptor + 2*dimer = rt*tumor holds.
     d/dt(receptor) <- -2 * kf * receptor^2 + 2 * kr * dimer + 2 * kp * dimer +
-      rtotal_fgfr3 * pprolif - receptor / (receptor + 2 * dimer) * rtotal_fgfr3 * ddeath
+      receptor_fgfr3_total * pprolif - receptor / (receptor + 2 * dimer) * receptor_fgfr3_total * ddeath
     d/dt(dimer) <- kf * receptor^2 - kr * dimer - kp * dimer -
-      dimer / (receptor + 2 * dimer) * rtotal_fgfr3 * ddeath
+      dimer / (receptor + 2 * dimer) * receptor_fgfr3_total * ddeath
 
     # Tumor cells (Equation 3).
     d/dt(tumor) <- pprolif - ddeath
@@ -244,7 +244,7 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
     # split is the natural "receptors start unbound" choice the source does
     # not state explicitly (see the vignette Assumptions and deviations).
     # ===================================================================
-    receptor(0) <- rtotal_fgfr3 * tumor0
+    receptor(0) <- receptor_fgfr3_total * tumor0
     tumor(0) <- tumor0
     ctl(0) <- ctl0
 

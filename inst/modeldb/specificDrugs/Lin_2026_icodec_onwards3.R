@@ -87,7 +87,7 @@ Lin_2026_icodec_onwards3 <- function() {
   })
   model({
     # 1 U insulin icodec = 6 nmol (700 U/mL = 4,200 nmol/mL); see reference.
-    nmol_per_u <- 6
+    nmol_per_unit <- 6
 
     ka <- exp(lka)
     cl <- exp(lcl)
@@ -106,7 +106,7 @@ Lin_2026_icodec_onwards3 <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central
 
-    Cc <- nmol_per_u * central / vc
+    Cc <- nmol_per_unit * central / vc
 
     # Effect compartment: insulin action in nmol/L with the single turnover
     # parameter p2.

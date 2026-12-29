@@ -203,8 +203,8 @@ Gall_2023_doxorubicin_human <- function() {
     citr(0) <- citss
 
     # --- Clinical-readout observables. ----------------------------------
-    vtot <- villus + varr + vapo
-    cellloss <- max(0, 1 - vtot / n_villus_ss)
+    villus_total <- villus + varr + vapo
+    cellloss <- max(0, 1 - villus_total / n_villus_ss)
     prob_diarrhea <- 1 - expit(b0 + slope_diarrhea * cellloss / (cellloss + loss50))
   })
 }

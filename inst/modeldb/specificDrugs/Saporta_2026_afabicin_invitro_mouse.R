@@ -274,8 +274,8 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     # ---- 4. Density-dependent transfer into the dormant state -------------
     # Bmax limits the extracellular S + D bacteria; phagocytosed bacteria do
     # not count (Figure 1 draws kSD driven by 'S+D').
-    btot <- bact_s + bact_d
-    ksd <- btot * (kgrow - kdeath) / bmax
+    bact_total <- bact_s + bact_d
+    ksd <- bact_total * (kgrow - kdeath) / bmax
     bext_thigh <- bact_s_thigh + bact_d_thigh
     ksd_thigh <- bext_thigh * (kgrow - kdeath) / bmax_thigh
 
@@ -332,7 +332,7 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     # ---- 10. Observations --------------------------------------------------
     # Phagocytic cells were lysed before plating, so non-digested P bacteria
     # are counted. Log10-transform-both-sides with setting-specific errors.
-    log_cfu_invitro <- log10(btot)
+    log_cfu_invitro <- log10(bact_total)
     log_cfu_thigh <- log10(bext_thigh + bact_phagocytosed_thigh)
     log_cfu_invitro ~ add(addSd_log_cfu_invitro)
     log_cfu_thigh ~ add(addSd_log_cfu_thigh)

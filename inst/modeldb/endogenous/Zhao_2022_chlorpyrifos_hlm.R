@@ -50,7 +50,7 @@ Zhao_2022_chlorpyrifos_hlm <- function() {
     "pscpo",
     "kacpf",
     "ketcpy",
-    "fucpo_plasma",
+    "fu_plasma_cpo",
     "bpcpo",
     "vmax1_high",
     "km1_high",
@@ -239,7 +239,7 @@ Zhao_2022_chlorpyrifos_hlm <- function() {
     label("First-order TCPy urinary elimination rate constant (1/h)") # Zhao 2019 model structure KeTCPy 0.026 (Bouchard 2005)
 
     # Free-fraction / blood:plasma for the free blood CPO output.
-    fucpo_plasma <- fixed(0.15)
+    fu_plasma_cpo <- fixed(0.15)
     label("Unbound fraction of CPO in plasma (unitless)") # Zhao 2022 Table 3 fuCPO 0.15 (Heilmair 2008)
     bpcpo <- fixed(2.7)
     label("CPO blood:plasma concentration ratio (unitless)") # Zhao 2022 Table 3 BPCPO 2.7 (Simcyp)
@@ -297,7 +297,7 @@ Zhao_2022_chlorpyrifos_hlm <- function() {
     qr <- fq_richly_perfused * qc
     qs <- fq_slowly_perfused * qc
     vdtcpy <- vb
-    fucpo_blood <- fucpo_plasma / bpcpo
+    fu_blood_cpo <- fu_plasma_cpo / bpcpo
 
     # Compartment concentrations (uM). c*_blood are the single arterial =
     # venous blood pool; tissue venous effluent is c_tissue / partition.
@@ -351,7 +351,7 @@ Zhao_2022_chlorpyrifos_hlm <- function() {
     # free blood CPO that drives the reverse-dosimetry AChE-inhibition step.
     Ccpf <- cbcpf
     Ccpo <- cbcpo
-    Ccpo_free <- cbcpo * fucpo_blood
+    Ccpo_unbound <- cbcpo * fu_blood_cpo
     Ctcpy <- tcpy_body / vdtcpy
     # No residual-error or IIV model: deterministic typical-adult PBK; the
     # paper's inter-individual variation was a separate Monte Carlo layer.

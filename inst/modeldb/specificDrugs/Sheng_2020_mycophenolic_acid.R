@@ -171,7 +171,7 @@ Sheng_2020_mycophenolic_acid <- function() {
 
     # ---- Residual error: exponential (Results), log-scale SD = Table 2 %CV / 100 ----
     expSd          <- 0.459; label("Log-scale residual SD of total MPA (unitless)")     # Table 2 RUV tMPA = 45.9%
-    expSd_Cunbound <- 0.470; label("Log-scale residual SD of unbound MPA (unitless)")   # Table 2 RUV uMPA = 47.0%
+    expSd_Cc_unbound <- 0.470; label("Log-scale residual SD of unbound MPA (unitless)")   # Table 2 RUV uMPA = 47.0%
     expSd_mpag     <- 0.220; label("Log-scale residual SD of MPAG (unitless)")          # Table 2 RUV uMPAG = 22.0%
   })
 
@@ -225,14 +225,14 @@ Sheng_2020_mycophenolic_acid <- function() {
     alag(depot) <- tlag
 
     # ---- Observations (mg/L) ----
-    Cunbound      <- central / vc * mw_mpa / 1000                 # uMPA
-    Cc            <- Cunbound * (1 + kns)                         # tMPA, Eq 1
+    Cc_unbound      <- central / vc * mw_mpa / 1000                 # uMPA
+    Cc            <- Cc_unbound * (1 + kns)                         # tMPA, Eq 1
     fu            <- 1 / (1 + kns)                                # FUMPA, Eq 2
-    Cunbound_mpag <- central_mpag / vc_mpag * mw_mpag / 1000      # uMPAG
-    Cc_mpag       <- Cunbound_mpag / fu_mpag                      # total MPAG
+    Cc_mpag_unbound <- central_mpag / vc_mpag * mw_mpag / 1000      # uMPAG
+    Cc_mpag       <- Cc_mpag_unbound / fu_mpag                      # total MPAG
 
     Cc       ~ lnorm(expSd)
-    Cunbound ~ lnorm(expSd_Cunbound)
+    Cc_unbound ~ lnorm(expSd_Cc_unbound)
     Cc_mpag  ~ lnorm(expSd_mpag)
   })
 }

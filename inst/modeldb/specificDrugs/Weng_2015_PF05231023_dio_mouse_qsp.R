@@ -110,7 +110,7 @@ Weng_2015_PF05231023_dio_mouse_qsp <- function() {
     mw <- fixed(192000); label("Molecular weight of PF-05231023 (g/mol)") # Not printed; read from Fig 5a (10 mg/kg IV, ~1300 nM at t = 0 in 4% of body weight)
 
     # Receptor binding in adipose (Eq 4)
-    rtot <- fixed(4.15); label("Total extracellular KLB/FGFR1c receptor complex in adipose (nM)") # Methods: 'set at 4.15 nM; this corresponds to 10,000 sites per adipocyte'
+    target_total <- fixed(4.15); label("Total extracellular KLB/FGFR1c receptor complex in adipose (nM)") # Methods: 'set at 4.15 nM; this corresponds to 10,000 sites per adipocyte'
     kd_intact <- fixed(0.5); label("Dissociation constant of intact PF-05231023, KD,I (nM)") # Methods: 'set to 0.5 nM based on in vitro hASC measurements'
     kd_nonly <- 94; label("Dissociation constant of the N-only pool, KD,N (nM)") # Fig 7a: 'KD,N 94 nM'
 
@@ -161,13 +161,13 @@ Weng_2015_PF05231023_dio_mouse_qsp <- function() {
     # Eq 4: rapid-equilibrium competitive binding in adipose. Free receptor
     # is the root in (0, rtot] of R^3 + a R^2 + b R + c = 0 (trigonometric
     # solution of the cubic for two ligands competing for one site).
-    cub_a <- kd_intact + kd_nonly + Cadipose + Cadipose_nonly - rtot
-    cub_b <- kd_nonly * (Cadipose - rtot) + kd_intact * (Cadipose_nonly - rtot) + kd_intact * kd_nonly
-    cub_c <- -kd_intact * kd_nonly * rtot
+    cub_a <- kd_intact + kd_nonly + Cadipose + Cadipose_nonly - target_total
+    cub_b <- kd_nonly * (Cadipose - target_total) + kd_intact * (Cadipose_nonly - target_total) + kd_intact * kd_nonly
+    cub_c <- -kd_intact * kd_nonly * target_total
     cub_arg <- (-2 * cub_a^3 + 9 * cub_a * cub_b - 27 * cub_c) / (2 * sqrt((cub_a^2 - 3 * cub_b)^3))
     cub_arg <- min(max(cub_arg, -1), 1)
-    rfree <- -cub_a / 3 + 2 / 3 * sqrt(cub_a^2 - 3 * cub_b) * cos(acos(cub_arg) / 3)
-    ro <- (Cadipose / (kd_intact + rfree) + Cadipose_nonly / (kd_nonly + rfree)) * rfree / rtot
+    target_unbound <- -cub_a / 3 + 2 / 3 * sqrt(cub_a^2 - 3 * cub_b) * cos(acos(cub_arg) / 3)
+    ro <- (Cadipose / (kd_intact + target_unbound) + Cadipose_nonly / (kd_nonly + target_unbound)) * target_unbound / target_total
 
     # Eq 5: sigmoid transfer function, normalised so that P(RO = 1) = 1
     peff <- (delta^hill_ro + 1) * ro^hill_ro / (delta^hill_ro + ro^hill_ro)

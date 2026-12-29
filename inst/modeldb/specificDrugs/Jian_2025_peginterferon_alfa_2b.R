@@ -90,7 +90,7 @@ Jian_2025_peginterferon_alfa_2b <- function() {
       specimen = "plasma",
       verified = TRUE
     ),
-    total_target = list(
+    target_total = list(
       # NOTE: unlike depot / central (amounts), this state holds a
       # drug-equivalent CONCENTRATION in ug/L. Jian 2025 Eq. 9 is written on
       # the concentration scale (its Ctol - Cfree term is a concentration) and
@@ -246,9 +246,9 @@ Jian_2025_peginterferon_alfa_2b <- function() {
     # ---- 3. Quasi-equilibrium free-drug algebra (Jian 2025 Eq. 7) -----------
     # central holds a drug AMOUNT (ug); total_target holds a drug-equivalent
     # CONCENTRATION (ug/L), the same scale as ctot.
-    ctot   <- central / vc
-    qecore <- ctot - total_target - kd
-    cfree  <- 0.5 * (qecore + sqrt(qecore * qecore + 4 * kd * ctot))
+    Cc_total   <- central / vc
+    qecore <- Cc_total - target_total - kd
+    Cc_unbound  <- 0.5 * (qecore + sqrt(qecore * qecore + 4 * kd * Cc_total))
 
     # Bound (complex) concentration. Jian 2025 writes the nonlinear
     # elimination term as Rtol * kint * Drugfree / (KD + Cfree); under the
@@ -256,7 +256,7 @@ Jian_2025_peginterferon_alfa_2b <- function() {
     # the complex concentration Ctol - Cfree, which is what Eq. 7 solves for
     # and what Eq. 9 uses. The mass-balance form below is algebraically
     # identical and better conditioned numerically.
-    bound  <- ctot - cfree
+    bound  <- Cc_total - Cc_unbound
 
     # ---- 4. ODE system (Jian 2025 Eqs. 5, 6, 9) -----------------------------
     # Eq. 5: dXa/dt = -ka * Xa, Xa(0) = Dose
@@ -265,17 +265,17 @@ Jian_2025_peginterferon_alfa_2b <- function() {
     #        and the TMDD term = kint * bound * V.
     # Eq. 9: dRtol/dt = ksyn - kdeg*Rtol - (kint - kdeg)*(Ctol - Cfree)
     d/dt(depot)        <- -ka * depot
-    d/dt(central)      <-  ka * depot - cl * cfree - kint * bound * vc
-    d/dt(total_target) <-  ksyn - kdeg * total_target - (kint - kdeg) * bound
+    d/dt(central)      <-  ka * depot - cl * Cc_unbound - kint * bound * vc
+    d/dt(target_total) <-  ksyn - kdeg * target_total - (kint - kdeg) * bound
 
     # Jian 2025 Eq. 9 initial condition: Rtol(0) = R0.
-    total_target(0) <- rbase_target
+    target_total(0) <- rbase_target
 
     # ---- 5. Observation and residual error ----------------------------------
     # The ELISA measures TOTAL drug, matching the paper's integrated state
     # Drugtol / Ctol (Eq. 6). Free drug Cfree is available as a derived
     # variable for users who need it.
-    Cc <- ctot
+    Cc <- Cc_total
     Cc ~ add(addSd) + prop(propSd)
   })
 }

@@ -15,8 +15,8 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
   paper_specific_compartments <- c(
     "colon1",
     "colon2",
-    "total_target_colon1",
-    "total_target_colon2"
+    "target_colon1_total",
+    "target_colon2_total"
   )
 
   compartmentData <- list(
@@ -27,19 +27,19 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
     lymph = list(analyte = "CNTO 5048", units = "pmol", specimen = "lymph", verified = TRUE),
     colon1 = list(analyte = "CNTO 5048 (total)", units = "pmol", specimen = "tissue", verified = TRUE),
     colon2 = list(analyte = "CNTO 5048 (total)", units = "pmol", specimen = "tissue", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "TNF (total: free + CNTO 5048-bound)",
       units = "nM",
       specimen = "serum",
       verified = TRUE
     ),
-    total_target_colon1 = list(
+    target_colon1_total = list(
       analyte = "TNF (total: free + CNTO 5048-bound)",
       units = "nM",
       specimen = "tissue",
       verified = TRUE
     ),
-    total_target_colon2 = list(
+    target_colon2_total = list(
       analyte = "TNF (total: free + CNTO 5048-bound)",
       units = "nM",
       specimen = "tissue",
@@ -139,8 +139,8 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
     # ---- Residual error (Methods, Model fitting): forms stated, magnitudes not reported ----
     propSd <- fixed(0); label("Proportional residual error, serum total CNTO 5048; not reported (fraction)") # Methods: proportional error for serum CNTO 5048; magnitude not reported
     addSd_Ccolon <- fixed(0); label("Additive residual error, colon homogenate CNTO 5048; not reported (nM)") # Methods: constant error for colon CNTO 5048; magnitude not reported
-    addSd_freeTnf <- fixed(0); label("Additive residual error, serum free TNF; not reported (nM)") # Methods: constant error for serum TNF; magnitude not reported
-    addSd_freeTnf_colon <- fixed(0); label("Additive residual error, colon homogenate free TNF; not reported (nM)") # Methods: constant error for colon TNF; magnitude not reported
+    addSd_tnf_unbound <- fixed(0); label("Additive residual error, serum free TNF; not reported (nM)") # Methods: constant error for serum TNF; magnitude not reported
+    addSd_tnf_colon_unbound <- fixed(0); label("Additive residual error, colon homogenate free TNF; not reported (nM)") # Methods: constant error for colon TNF; magnitude not reported
   })
 
   model({
@@ -178,9 +178,9 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
     r0_colon <- DIS_TCT_COLITIS * exp(lr0_colon)
     ksyn_colon <- kdeg_colon * r0_colon
 
-    total_target(0) <- rbase_target
-    total_target_colon1(0) <- r0_colon
-    total_target_colon2(0) <- r0_colon
+    target_total(0) <- rbase_target
+    target_colon1_total(0) <- r0_colon
+    target_colon2_total(0) <- r0_colon
 
     # Total drug concentrations (nM = pmol/mL)
     cs <- plasma / vc
@@ -191,63 +191,63 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
     ccolon2 <- colon2 / vcolon_seg
 
     # Quasi-equilibrium free drug and complex in serum (eq. 18, 20, 21)
-    ds <- cs - kss - total_target
-    cfree_s <- 0.5 * (ds + sqrt(ds * ds + 4 * kss * cs))
-    ar <- total_target * cfree_s / (cfree_s + kss)
-    rfree_s <- total_target * kss / (cfree_s + kss)
+    ds <- cs - kss - target_total
+    cs_unbound <- 0.5 * (ds + sqrt(ds * ds + 4 * kss * cs))
+    ar <- target_total * cs_unbound / (cs_unbound + kss)
+    target_s_unbound <- target_total * kss / (cs_unbound + kss)
 
     # Quasi-equilibrium free drug and complex in each colon segment (eq. 22-23, 30-31, 33-34)
-    d1 <- ccolon1 - kss_colon - total_target_colon1
-    cfree_colon1 <- 0.5 * (d1 + sqrt(d1 * d1 + 4 * kss_colon * ccolon1))
-    ar_colon1 <- total_target_colon1 * cfree_colon1 / (cfree_colon1 + kss_colon)
-    rfree_colon1 <- total_target_colon1 * kss_colon / (cfree_colon1 + kss_colon)
-    d2 <- ccolon2 - kss_colon - total_target_colon2
-    cfree_colon2 <- 0.5 * (d2 + sqrt(d2 * d2 + 4 * kss_colon * ccolon2))
-    ar_colon2 <- total_target_colon2 * cfree_colon2 / (cfree_colon2 + kss_colon)
-    rfree_colon2 <- total_target_colon2 * kss_colon / (cfree_colon2 + kss_colon)
+    d1 <- ccolon1 - kss_colon - target_colon1_total
+    ccolon1_unbound <- 0.5 * (d1 + sqrt(d1 * d1 + 4 * kss_colon * ccolon1))
+    ar_colon1 <- target_colon1_total * ccolon1_unbound / (ccolon1_unbound + kss_colon)
+    target_colon1_unbound <- target_colon1_total * kss_colon / (ccolon1_unbound + kss_colon)
+    d2 <- ccolon2 - kss_colon - target_colon2_total
+    ccolon2_unbound <- 0.5 * (d2 + sqrt(d2 * d2 + 4 * kss_colon * ccolon2))
+    ar_colon2 <- target_colon2_total * ccolon2_unbound / (ccolon2_unbound + kss_colon)
+    target_colon2_unbound <- target_colon2_total * kss_colon / (ccolon2_unbound + kss_colon)
 
     # ODEs in amount form (pmol): each printed concentration equation multiplied by its volume.
     # Eq. 15: intraperitoneal absorption site
     d/dt(depot) <- -ka * depot
     # Eq. 11: serum (Michaelis-Menten elimination of free drug with total drug in the denominator, as printed)
     d/dt(plasma) <- clymph * q_lymph -
-      cfree_s * lymphflow_tight * (1 - sigma_tight) -
-      cfree_s * lymphflow_leaky * (1 - sigma_leaky) -
-      cfree_s * vmax / (km + cs) -
+      cs_unbound * lymphflow_tight * (1 - sigma_tight) -
+      cs_unbound * lymphflow_leaky * (1 - sigma_leaky) -
+      cs_unbound * vmax / (km + cs) -
       kint * ar * vc
     # Eq. 12-13: tight and leaky tissue ISF
-    d/dt(tight) <- cfree_s * lymphflow_tight * (1 - sigma_tight) - ctight * lymphflow_tight * (1 - sigma_l)
-    d/dt(leaky) <- cfree_s * lymphflow_leaky * (1 - sigma_leaky) - cleaky * lymphflow_leaky * (1 - sigma_l)
+    d/dt(tight) <- cs_unbound * lymphflow_tight * (1 - sigma_tight) - ctight * lymphflow_tight * (1 - sigma_l)
+    d/dt(leaky) <- cs_unbound * lymphflow_leaky * (1 - sigma_leaky) - cleaky * lymphflow_leaky * (1 - sigma_l)
     # Eq. 14: lymph
     d/dt(lymph) <- ctight * lymphflow_tight * (1 - sigma_l) +
       cleaky * lymphflow_leaky * (1 - sigma_l) -
       clymph * q_lymph +
       ka * depot
     # Eq. 24-25: two sequential colon ISF segments
-    d/dt(colon1) <- cfree_s * lymphflow_colon * (1 - sigma_colon) -
-      cfree_colon1 * lymphflow_colon * (1 - sigma_colon) -
-      cfree_colon1 * cl_colon -
+    d/dt(colon1) <- cs_unbound * lymphflow_colon * (1 - sigma_colon) -
+      ccolon1_unbound * lymphflow_colon * (1 - sigma_colon) -
+      ccolon1_unbound * cl_colon -
       kint_colon * ar_colon1 * vcolon_seg
-    d/dt(colon2) <- cfree_colon1 * lymphflow_colon * (1 - sigma_colon) -
-      cfree_colon2 * lymphflow_colon * (1 - sigma_l) -
-      cfree_colon2 * cl_colon -
+    d/dt(colon2) <- ccolon1_unbound * lymphflow_colon * (1 - sigma_colon) -
+      ccolon2_unbound * lymphflow_colon * (1 - sigma_l) -
+      ccolon2_unbound * cl_colon -
       kint_colon * ar_colon2 * vcolon_seg
     # Eq. 16, 26-27: total TNF (nM)
-    d/dt(total_target) <- ksyn - kdeg * (total_target - ar) - kint * ar
-    d/dt(total_target_colon1) <- ksyn_colon - kdeg_colon * (total_target_colon1 - ar_colon1) - kint_colon * ar_colon1
-    d/dt(total_target_colon2) <- ksyn_colon - kdeg_colon * (total_target_colon2 - ar_colon2) - kint_colon * ar_colon2
+    d/dt(target_total) <- ksyn - kdeg * (target_total - ar) - kint * ar
+    d/dt(target_colon1_total) <- ksyn_colon - kdeg_colon * (target_colon1_total - ar_colon1) - kint_colon * ar_colon1
+    d/dt(target_colon2_total) <- ksyn_colon - kdeg_colon * (target_colon2_total - ar_colon2) - kint_colon * ar_colon2
 
     # Observations (nM). Colon values are per gram of wet colon tissue (density 1 g/mL),
     # i.e. homogenate results divided by the 0.2 g/mL homogenisation ratio (Methods).
     Cc <- cs
     Ccolon <- ratio_isf * (ccolon1 + ccolon2) / 2 + ratio_serum * cs # eq. 10 (total CNTO 5048)
-    Cfree_colon <- ratio_isf * (cfree_colon1 + cfree_colon2) / 2 + ratio_serum * cfree_s # eq. 32
-    freeTnf <- rfree_s # eq. 21
-    freeTnf_colon <- ratio_isf * (rfree_colon1 + rfree_colon2) / 2 + ratio_serum * rfree_s # eq. 35
+    Ccolon_unbound <- ratio_isf * (ccolon1_unbound + ccolon2_unbound) / 2 + ratio_serum * cs_unbound # eq. 32
+    tnf_unbound <- target_s_unbound # eq. 21
+    tnf_colon_unbound <- ratio_isf * (target_colon1_unbound + target_colon2_unbound) / 2 + ratio_serum * target_s_unbound # eq. 35
 
     Cc ~ prop(propSd)
     Ccolon ~ add(addSd_Ccolon)
-    freeTnf ~ add(addSd_freeTnf)
-    freeTnf_colon ~ add(addSd_freeTnf_colon)
+    tnf_unbound ~ add(addSd_tnf_unbound)
+    tnf_colon_unbound ~ add(addSd_tnf_colon_unbound)
   })
 }

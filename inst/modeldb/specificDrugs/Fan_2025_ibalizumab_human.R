@@ -65,7 +65,7 @@ Fan_2025_ibalizumab_human <- function() {
       verified = TRUE
     ),
     peripheral1 = list(analyte = "ibalizumab", units = "mg", specimen = "tissue", verified = FALSE),
-    total_target = list(
+    target_total = list(
       analyte = "CD4 receptor (total, free plus drug-bound; carried as a drug-equivalent concentration)",
       units = "ug/mL",
       specimen = "blood cell",
@@ -129,7 +129,7 @@ Fan_2025_ibalizumab_human <- function() {
     # ---- Target binding and turnover - assumed equal to the mouse -------
     lkm <- log(12.73)
     label("Quasi-equilibrium drug-receptor dissociation constant K_M (ug/mL)")  # Table 1, Ibalizumab row "K M (ug/mL)" = 12.73; assumed unchanged in humans
-    lrbase_total_target <- log(11.73)
+    lrbase_target_total <- log(11.73)
     label("Baseline total CD4 receptor RTOT0, in drug-equivalent concentration (ug/mL)")  # Table 1, Ibalizumab row "RTOT 0 (ug/mL)" = 11.73; assumed unchanged in humans
     lkint <- log(0.0036)
     label("Drug-receptor complex internalization rate constant kint, also used for kdeg (1/h)")  # Table 1, Ibalizumab row "k INT (1/h)" = 0.0036; assumed unchanged in humans
@@ -181,8 +181,8 @@ Fan_2025_ibalizumab_human <- function() {
     kint  <- exp(lkint)
     kdeg  <- kint
 
-    rbase_total_target <- exp(lrbase_total_target)
-    ksyn  <- kdeg * rbase_total_target
+    rbase_target_total <- exp(lrbase_target_total)
+    ksyn  <- kdeg * rbase_target_total
 
     kgrow_infected            <- exp(lkgrow_infected)
     kcv            <- exp(lkcv)
@@ -193,9 +193,9 @@ Fan_2025_ibalizumab_human <- function() {
     ic50           <- exp(lic50)
 
     # ---- Quasi-equilibrium free-drug concentration (eq 5) ---------------
-    ctot   <- central / vc
-    qeDisc <- ctot - total_target - km
-    Cc     <- 0.5 * (qeDisc + sqrt(qeDisc * qeDisc + 4 * km * ctot))
+    Cc_total   <- central / vc
+    qeDisc <- Cc_total - target_total - km
+    Cc     <- 0.5 * (qeDisc + sqrt(qeDisc * qeDisc + 4 * km * Cc_total))
     cp     <- peripheral1 / vp
 
     inhVirus <- imax * Cc / (ic50 + Cc)
@@ -206,8 +206,8 @@ Fan_2025_ibalizumab_human <- function() {
     d/dt(central)  <- ka_ip * depot_ip + ka_sc * depot_sc -
       cl * Cc - (central - Cc * vc) * kint - q * Cc + q * cp                       # eq 3 + two-compartment exchange
     d/dt(peripheral1)  <- q * Cc - q * cp
-    d/dt(total_target) <- ksyn - (kint - kdeg) * (ctot - Cc) - kdeg * total_target # eq 4
-    total_target(0)    <- rbase_total_target                                       # eq 4, A4(0) = RTOT0
+    d/dt(target_total) <- ksyn - (kint - kdeg) * (Cc_total - Cc) - kdeg * target_total # eq 4
+    target_total(0)    <- rbase_target_total                                       # eq 4, A4(0) = RTOT0
 
     d/dt(infected) <- kgrow_infected * infected * (1 - inhVirus) - kcv * infected             # eq 6
     infected(0)    <- rbase_infected                                               # Table 2 BASE_T

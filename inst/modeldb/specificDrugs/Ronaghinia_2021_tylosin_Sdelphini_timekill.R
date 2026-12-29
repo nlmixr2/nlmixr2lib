@@ -125,8 +125,8 @@ Ronaghinia_2021_tylosin_Sdelphini_timekill <- function() {
     kdrug <- emax * conc^hill / (ec50^hill + conc^hill)
 
     # Eq. 2: KSP = (kgrowth - kdeath) / Bmax * (S + P)
-    btot <- bact_s + bact_r
-    ksp <- (kgrow - kdeath) / bmax * btot
+    bact_total <- bact_s + bact_r
+    ksp <- (kgrow - kdeath) / bmax * bact_total
 
     # Eq. 1 and Eq. 3
     d/dt(bact_s) <- kgrow * bact_s - (kdeath + kdrug) * bact_s - ksp * bact_s
@@ -134,7 +134,7 @@ Ronaghinia_2021_tylosin_Sdelphini_timekill <- function() {
     bact_s(0) <- exp(linoc)
 
     # Figure 3: IPRED is the natural log of the bacterial concentration
-    log_cfu <- log(btot)
+    log_cfu <- log(bact_total)
     log_cfu ~ add(addSd)
   })
 }

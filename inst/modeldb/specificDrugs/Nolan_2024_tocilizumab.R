@@ -120,7 +120,7 @@ Nolan_2024_tocilizumab <- function() {
 
     # Figure 2 plots total (free plus target-bound) antibody in plasma, nM.
     Cc <- (central + complex) / vc
-    Cfree <- central / vc
-    freeTarget <- target / vc
+    Cc_unbound <- central / vc
+    target_unbound <- target / vc
   })
 }

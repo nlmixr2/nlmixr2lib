@@ -54,6 +54,8 @@ Sanche_2017_darunavir_qsp <- function() {
     notes = "No subject-level data were fitted: every value is taken from an independent study. The paper simulates groups of 300 virtual patients sharing an adherence level (10-100%), a probability of taking a dose after a missed dose (PIM, 5-100% in 5% steps, weighted per adherence level by Table S1) and an infection phase (acute or chronic; 90% chronic assumed for the clinical comparison), with 1,200-12,000 virtual patients per adherence level. Setpoint viral loads follow the Rosenbloom 2012 Suppl. Fig. 2a distribution."
   )
 
+  paper_specific_parameters <- c("a_total")
+
   ini({
     # ---- Darunavir PK: two-compartment, first-order absorption (Molto 2013) ----
     lka <- fixed(log(0.3)); label("Darunavir absorption rate constant ka (1/h)")  # Supplement 'Summary of parameter values': ka = 0.3 h^-1
@@ -76,7 +78,7 @@ Sanche_2017_darunavir_qsp <- function() {
     acute_phase <- fixed(0); label("Infection-phase switch: 0 = chronic, 1 = acute; set per simulated group (unitless)")  # Methods 'Simulations': groups share an infection phase
     tau_ecl <- fixed(1); label("Eclipse period tau (day)")  # Supplement 'Eclipse Period': tau = 1 day
     dy <- fixed(1); label("Death rate of productively infected cells d_y (1/day)")  # Main text Methods: 1 per day (Markowitz 2003)
-    atot <- fixed(3000); label("Total latent-reservoir activation rate sum A_i (cells/day)")  # Main text Eq. (4) and Supplement: 3,000 cells per day
+    a_total <- fixed(3000); label("Total latent-reservoir activation rate sum A_i (cells/day)")  # Main text Eq. (4) and Supplement: 3,000 cells per day
     cells_per_copy <- fixed(1500); label("Infected cells per plasma HIV-1 RNA copy/mL (cells/(copies/mL))")  # Authors' MATLAB code: viral load = sum(y) / 1500 (3 L plasma, 2 RNA copies per virion)
     start_suppressed <- fixed(0); label("Trial-start switch: 0 = untreated at setpoint, 1 = suppressed on established therapy (unitless)")  # Rosenbloom 2012 Suppl. section 1.3: suppression vs maintenance trials
     
@@ -111,7 +113,7 @@ Sanche_2017_darunavir_qsp <- function() {
     # setpoint (cells) and CD4+ T-cell supply rate lambda (cells/day) from the pre-treatment setpoint viral load
     setpoint <- HIV_VLOAD * cells_per_copy
     lambda <- setpoint * dy * r0 / (r0 - 1)
-    y0tot <- (1 - start_suppressed) * setpoint + start_suppressed * atot / dy
+    y0_total <- (1 - start_suppressed) * setpoint + start_suppressed * a_total / dy
 
     # ---- Delay terms: state and concentration one eclipse period (tau) earlier ----
     # delay() returns the initial condition before t = 0. Before t = tau the lagged
@@ -128,11 +130,11 @@ Sanche_2017_darunavir_qsp <- function() {
     # ---- Productively infected cells (supplement boxed delay equation + de novo mutation transfer) ----
     yden <- lambda + dy * (rx_wt * ylag_wt)
     ninf_wt <- dy * lambda * rx_wt * ylag_wt / yden
-    d/dt(inf_wt) <- atot * f_wt - dy * inf_wt + ninf_wt
-    inf_wt(0) <- y0tot * f_wt
+    d/dt(inf_wt) <- a_total * f_wt - dy * inf_wt + ninf_wt
+    inf_wt(0) <- y0_total * f_wt
 
     # ---- Outputs ----
-    ytot <- inf_wt
-    VL <- ytot / cells_per_copy
+    y_total <- inf_wt
+    VL <- y_total / cells_per_copy
   })
 }

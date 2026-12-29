@@ -235,7 +235,7 @@ Inoue_2025_valemetostat_orr_bicr <- function() {
     # Inoue 2025 Table S4, 'Population mean' 0.597 (0.362, 0.802); Rhat 1.00, ESS-bulk 13,974
 
     # ----- Exposure effect -----
-    cov_cssu_logit <- log(1.10)
+    cov_css_unbound_logit <- log(1.10)
     label("Log-odds of objective response by blinded independent central review per 12.2 ng/mL increase in unbound valemetostat Cavgtte (unitless)")
     # Inoue 2025 Table S4, 'Unbound Cavg up to response (Cavgtte) by BICR' 1.10 (0.330, 4.05); Rhat 1.00, ESS-bulk 13,724
 
@@ -405,7 +405,7 @@ Inoue_2025_valemetostat_orr_bicr <- function() {
                  cov_hepimp_slope * HEPIMP
 
     # ----- Linear exposure term on the standardized scale -----
-    expo_effect <- cov_cssu_logit * zexpo
+    expo_effect <- cov_css_unbound_logit * zexpo
 
     # ----- Linear predictor -----
     logit_orr_central <- logit_ref + expo_effect + cov_logit + cov_slope * zexpo

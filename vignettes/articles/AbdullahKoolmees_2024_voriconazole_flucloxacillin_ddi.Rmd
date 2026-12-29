@@ -139,7 +139,7 @@ source location. Collected here for review:
 | `km_*_ind` (flucloxacillin-induced) | 3.72, 181.45, 13.33 uM | Table 5 "Km upregulation (t > 24)" |
 | `tstart_induction` | 24 h | Supplement `if (t < 24) ... else ...`; Table 5 header |
 | `finf_cyp2c19` / `cyp3a4` / `cyp2c9` | 1.79, 4.6, 1.5 | Table 5 "Decrease in Vmax activity (fold)" |
-| `fumic` / `mppgl` | 0.711, 30.3 mg/g | Supplement `fumic`, `MPPGL` |
+| `fu_microsomes` / `mppgl` | 0.711, 30.3 mg/g | Supplement `fu_microsomes`, `MPPGL` |
 | `lcl_renal` (voriconazole renal) | 0.096 L/h | Supplement `CL_ki = 0.096` |
 | `lclpop` (posaconazole hepatic) | 8.02 L/h | Table 1 "CL (L/h)"; supplement `Pos_CL_pop = 8.02/FP` |
 | `propSd` | fixed 0 | Not reported -- Methods 2.4 single-patient deterministic simulation |

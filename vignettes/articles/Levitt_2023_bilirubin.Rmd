@@ -69,14 +69,14 @@ their clinical UB and CB values). The same information is available as
 | `lcl_bile` (RBile) | log(2082) dL/day | Table 2; eq. 10 |
 | `lps_liver` (P) | log(151) dL/day | Table 2; eqs. 11, 13 |
 | `lcl_liver_efflux` (RMRP) | log(495) dL/day | Table 2; eq. 12 and text (494.7) |
-| `lkm_cb` (KCB) | log(0.2) mg/dL | Table 2 (estimate); Methods text |
-| `lkm_ub` (KUB) | log(1.382) mg/dL | Table 2; eqs. 8, 14 |
+| `lkm_conjugated` (KCB) | log(0.2) mg/dL | Table 2 (estimate); Methods text |
+| `lkm_unconjugated` (KUB) | log(1.382) mg/dL | Table 2; eqs. 8, 14 |
 | `lvmax` (VM) | log(1296) mg/day | Table 2; eq. 14 |
 | `fold_kin` | 1 (normal) | Table 5 multiplier on M |
 | `frac_cl_ugt` | 1 (normal) | Table 4 fraction of RGlu |
 | `frac_cl_bile` | 1 (normal) | Table 3 fraction of RBile |
 | `fr_liver` | 1 (normal) | Eqs. 15-16, Table 6 |
-| OATP uptake `j_ub`, `j_cb` | n/a | Eq. 1 |
+| OATP uptake `j_unconjugated`, `j_conjugated` | n/a | Eq. 1 |
 | Passive UB flux `j_p` | n/a | Eq. 2 (as used in eqs. 7, 11, 13) |
 | Renal, MRP, glucuronidation, biliary fluxes | n/a | Eqs. 3-6 |
 | `d/dt(central_ub)`, `d/dt(central_cb)` | n/a | Eqs. 7-8 (Figure 1 balances) |
@@ -136,14 +136,14 @@ solveSteadyState <- function(scenarios) {
   converged <- sim |>
     dplyr::group_by(id) |>
     dplyr::summarise(
-      change = max(abs(diff(Cc_ub[time >= 10])), abs(diff(Cc_cb[time >= 10]))),
+      change = max(abs(diff(Cc_unconjugated[time >= 10])), abs(diff(Cc_conjugated[time >= 10]))),
       .groups = "drop"
     )
   stopifnot(all(converged$change < 1e-8))
   out <- sim |>
     dplyr::filter(time == 20) |>
     dplyr::arrange(id)
-  dplyr::bind_cols(scenarios, out[, c("Cc_ub", "Cc_cb", "bili_total", "liver_ub", "liver_cb", "j_ub", "j_cb", "j_p", "j_glu", "j_mrp", "j_bile", "j_renal")])
+  dplyr::bind_cols(scenarios, out[, c("Cc_unconjugated", "Cc_conjugated", "bili_total", "liver_unconjugated", "liver_conjugated", "j_unconjugated", "j_conjugated", "j_p", "j_glu", "j_mrp", "j_bile", "j_renal")])
 }
 
 compareTable <- function(sim, printed_ub, printed_cb) {
@@ -151,8 +151,8 @@ compareTable <- function(sim, printed_ub, printed_cb) {
     dplyr::mutate(
       ub_printed = printed_ub,
       cb_printed = printed_cb,
-      ub_pct = 100 * (Cc_ub / ub_printed - 1),
-      cb_pct = 100 * (Cc_cb / cb_printed - 1)
+      ub_pct = 100 * (Cc_unconjugated / ub_printed - 1),
+      cb_pct = 100 * (Cc_conjugated / cb_printed - 1)
     )
 }
 ```
@@ -163,18 +163,18 @@ compareTable <- function(sim, printed_ub, printed_cb) {
 normal <- solveSteadyState(data.frame(fold_kin = 1))
 knitr::kable(
   normal |>
-    dplyr::select(Cc_ub, Cc_cb, liver_ub, liver_cb) |>
+    dplyr::select(Cc_unconjugated, Cc_conjugated, liver_unconjugated, liver_conjugated) |>
     dplyr::rename(
-      "Plasma UB (mg/dL)" = Cc_ub, "Plasma CB (mg/dL)" = Cc_cb,
-      "Cell UB (mg/dL)" = liver_ub, "Cell CB (mg/dL)" = liver_cb
+      "Plasma UB (mg/dL)" = Cc_unconjugated, "Plasma CB (mg/dL)" = Cc_conjugated,
+      "Cell UB (mg/dL)" = liver_unconjugated, "Cell CB (mg/dL)" = liver_conjugated
     ),
   digits = 4
 )
 stopifnot(
-  abs(normal$Cc_ub - 0.35) < 0.0015, # Table 2 UBpo
-  abs(normal$Cc_cb - 0.012) < 0.0005, # Table 2 CBpo
-  abs(normal$liver_ub - 0.35) < 0.0015, # Table 2 UBco = UBpo
-  abs(normal$liver_cb - 0.12) < 0.0015 # Table 2 CBco = 10 x CBpo
+  abs(normal$Cc_unconjugated - 0.35) < 0.0015, # Table 2 UBpo
+  abs(normal$Cc_conjugated - 0.012) < 0.0005, # Table 2 CBpo
+  abs(normal$liver_unconjugated - 0.35) < 0.0015, # Table 2 UBco = UBpo
+  abs(normal$liver_conjugated - 0.12) < 0.0015 # Table 2 CBco = 10 x CBpo
 )
 
 # Mass balance at steady state: production = glucuronidation = biliary + renal
@@ -182,13 +182,13 @@ stopifnot(
 with(normal, stopifnot(
   abs(j_glu / 250 - 1) < 1e-8,
   abs((j_bile + j_renal) / 250 - 1) < 1e-8,
-  abs((j_cb + j_renal) / j_mrp - 1) < 1e-8,
-  abs((j_ub + j_p) / 250 - 1) < 1e-8
+  abs((j_conjugated + j_renal) / j_mrp - 1) < 1e-8,
+  abs((j_unconjugated + j_p) / 250 - 1) < 1e-8
 ))
 ```
 
 At the normal steady state hepatocytes efflux `r round(normal$j_mrp, 1)`
-mg/day of CB to plasma and take back `r round(normal$j_cb, 1)` mg/day by OATP,
+mg/day of CB to plasma and take back `r round(normal$j_conjugated, 1)` mg/day by OATP,
 about a quarter of the daily bilirubin production recycling between cell and
 plasma, which is the feature the authors build the model on.
 
@@ -197,7 +197,7 @@ to the same equilibrium (one stable steady state):
 
 ```{r recovery}
 ev <- rxode2::et(c(0, 0.01, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 20))
-inits_high <- c(central_ub = 0.70, liver_ub = 0.70, liver_cb = 0.24, central_cb = 0.024)
+inits_high <- c(central_unconjugated = 0.70, liver_unconjugated = 0.70, liver_conjugated = 0.24, central_conjugated = 0.024)
 rec <- dplyr::bind_rows(
   as.data.frame(rxode2::rxSolve(mod, ev, inits = inits_high, atol = 1e-12, rtol = 1e-10)) |>
     dplyr::mutate(start = "2 x normal"),
@@ -206,8 +206,8 @@ rec <- dplyr::bind_rows(
 )
 final <- rec |> dplyr::filter(time == 20)
 stopifnot(
-  all(abs(final$Cc_ub - normal$Cc_ub) < 1e-8),
-  all(abs(final$Cc_cb - normal$Cc_cb) < 1e-8)
+  all(abs(final$Cc_unconjugated - normal$Cc_unconjugated) < 1e-8),
+  all(abs(final$Cc_conjugated - normal$Cc_conjugated) < 1e-8)
 )
 ```
 
@@ -222,14 +222,14 @@ CB of the text (0.097 mg/dL), because `P` and `RMRP` were calculated from them
 rotor <- solveSteadyState(data.frame(lvmax = log(1e-9)))
 knitr::kable(
   rotor |>
-    dplyr::select(Cc_ub, Cc_cb, liver_cb) |>
-    dplyr::rename("Plasma UB (mg/dL)" = Cc_ub, "Plasma CB (mg/dL)" = Cc_cb, "Cell CB (mg/dL)" = liver_cb),
+    dplyr::select(Cc_unconjugated, Cc_conjugated, liver_conjugated) |>
+    dplyr::rename("Plasma UB (mg/dL)" = Cc_unconjugated, "Plasma CB (mg/dL)" = Cc_conjugated, "Cell CB (mg/dL)" = liver_conjugated),
   digits = 4
 )
 stopifnot(
-  abs(rotor$Cc_ub - 2) < 0.01,
-  abs(rotor$Cc_cb - 4) < 0.01,
-  abs(rotor$liver_cb - 0.097) < 0.0005
+  abs(rotor$Cc_unconjugated - 2) < 0.01,
+  abs(rotor$Cc_conjugated - 4) < 0.01,
+  abs(rotor$liver_conjugated - 0.097) < 0.0005
 )
 ```
 
@@ -251,11 +251,11 @@ t3 <- solveSteadyState(data.frame(frac_cl_bile = c(1, 0.1, 0.05, 0.046, 0.04, 0.
   dplyr::mutate(misprint = frac_cl_bile == 0.02)
 knitr::kable(
   t3 |>
-    dplyr::select(frac_cl_bile, Cc_ub, ub_printed, Cc_cb, cb_printed, misprint) |>
+    dplyr::select(frac_cl_bile, Cc_unconjugated, ub_printed, Cc_conjugated, cb_printed, misprint) |>
     dplyr::rename(
       "Fraction of normal RBile" = frac_cl_bile,
-      "UB simulated" = Cc_ub, "UB Table 3" = ub_printed,
-      "CB simulated" = Cc_cb, "CB Table 3" = cb_printed,
+      "UB simulated" = Cc_unconjugated, "UB Table 3" = ub_printed,
+      "CB simulated" = Cc_conjugated, "CB Table 3" = cb_printed,
       "Flagged misprint" = misprint
     ),
   digits = 3
@@ -265,7 +265,7 @@ stopifnot(
   all(abs(ok3$ub_pct) < 2.5),
   all(abs(ok3$cb_pct) < 2.5),
   # The 50-fold row: Figure 2 ends at CB about 11.2 mg/dL, not the printed 12.9.
-  abs(t3$Cc_cb[t3$frac_cl_bile == 0.02] - 11.2) < 0.15
+  abs(t3$Cc_conjugated[t3$frac_cl_bile == 0.02] - 11.2) < 0.15
 )
 ```
 
@@ -279,11 +279,11 @@ t4 <- solveSteadyState(data.frame(frac_cl_ugt = c(1, 0.2, 0.1, 0.072, 0.05, 0.03
   )
 knitr::kable(
   t4 |>
-    dplyr::select(frac_cl_ugt, Cc_ub, ub_printed, Cc_cb, cb_printed) |>
+    dplyr::select(frac_cl_ugt, Cc_unconjugated, ub_printed, Cc_conjugated, cb_printed) |>
     dplyr::rename(
       "Fraction of normal RGlu" = frac_cl_ugt,
-      "UB simulated" = Cc_ub, "UB Table 4" = ub_printed,
-      "CB simulated" = Cc_cb, "CB Table 4" = cb_printed
+      "UB simulated" = Cc_unconjugated, "UB Table 4" = ub_printed,
+      "CB simulated" = Cc_conjugated, "CB Table 4" = cb_printed
     ),
   digits = 3
 )
@@ -300,11 +300,11 @@ t5 <- solveSteadyState(data.frame(fold_kin = c(1, 1.5, 2, 2.7, 3, 4, 5, 6))) |>
   )
 knitr::kable(
   t5 |>
-    dplyr::select(fold_kin, Cc_ub, ub_printed, Cc_cb, cb_printed) |>
+    dplyr::select(fold_kin, Cc_unconjugated, ub_printed, Cc_conjugated, cb_printed) |>
     dplyr::rename(
       "Fold increase in M" = fold_kin,
-      "UB simulated" = Cc_ub, "UB Table 5" = ub_printed,
-      "CB simulated" = Cc_cb, "CB Table 5" = cb_printed
+      "UB simulated" = Cc_unconjugated, "UB Table 5" = ub_printed,
+      "CB simulated" = Cc_conjugated, "CB Table 5" = cb_printed
     ),
   digits = 3
 )
@@ -329,13 +329,13 @@ t6 <- solveSteadyState(data.frame(fr_liver = c(1, 0.5, 0.2, 0.15, 0.1, 0.05, 0.0
   )
 knitr::kable(
   t6 |>
-    dplyr::select(fr_liver, reduction_vm, reduction_p, Cc_ub, ub_printed, Cc_cb, cb_printed, misprint) |>
+    dplyr::select(fr_liver, reduction_vm, reduction_p, Cc_unconjugated, ub_printed, Cc_conjugated, cb_printed, misprint) |>
     dplyr::rename(
       "FR" = fr_liver,
       "VM, RBile factor" = reduction_vm,
       "P, RGlu, RMRP factor" = reduction_p,
-      "UB simulated" = Cc_ub, "UB Table 6" = ub_printed,
-      "CB simulated" = Cc_cb, "CB Table 6" = cb_printed,
+      "UB simulated" = Cc_unconjugated, "UB Table 6" = ub_printed,
+      "CB simulated" = Cc_conjugated, "CB Table 6" = cb_printed,
       "Flagged misprint" = misprint
     ),
   digits = 3
@@ -361,8 +361,8 @@ uniform <- solveSteadyState(data.frame(
   lvmax = log(1296 / 5), lps_liver = log(151 / 5), lcl_liver_efflux = log(495 / 5),
   lcl_bile = log(2082 / 5), lcl_ugt = log(714 / 5)
 ))
-uniform |> dplyr::select(Cc_ub, Cc_cb)
-stopifnot(abs(uniform$Cc_ub / 4.79 - 1) < 0.01, abs(uniform$Cc_cb / 0.244 - 1) < 0.01)
+uniform |> dplyr::select(Cc_unconjugated, Cc_conjugated)
+stopifnot(abs(uniform$Cc_unconjugated / 4.79 - 1) < 0.01, abs(uniform$Cc_conjugated / 0.244 - 1) < 0.01)
 ```
 
 # Replication of Figures 2-4
@@ -371,8 +371,8 @@ stopifnot(abs(uniform$Cc_ub / 4.79 - 1) < 0.01, abs(uniform$Cc_cb / 0.244 - 1) <
 fold <- seq(1, 50, by = 0.5)
 fig2 <- solveSteadyState(data.frame(frac_cl_bile = 1 / fold)) |>
   dplyr::mutate(fold = fold) |>
-  tidyr::pivot_longer(c(Cc_ub, Cc_cb), names_to = "species", values_to = "conc") |>
-  dplyr::mutate(species = dplyr::recode(species, Cc_ub = "Unconjugated", Cc_cb = "Conjugated"))
+  tidyr::pivot_longer(c(Cc_unconjugated, Cc_conjugated), names_to = "species", values_to = "conc") |>
+  dplyr::mutate(species = dplyr::recode(species, Cc_unconjugated = "Unconjugated", Cc_conjugated = "Conjugated"))
 ggplot(fig2, aes(fold, conc, colour = species)) +
   geom_line(linewidth = 1) +
   scale_colour_manual(values = c(Unconjugated = "black", Conjugated = "red")) +
@@ -385,26 +385,26 @@ inv_fr <- seq(1, 40, by = 0.5)
 fig3 <- solveSteadyState(data.frame(fr_liver = 1 / inv_fr)) |>
   dplyr::mutate(inv_fr = inv_fr)
 fig3 |>
-  tidyr::pivot_longer(c(Cc_ub, Cc_cb), names_to = "species", values_to = "conc") |>
-  dplyr::mutate(species = dplyr::recode(species, Cc_ub = "Unconjugated", Cc_cb = "Conjugated")) |>
+  tidyr::pivot_longer(c(Cc_unconjugated, Cc_conjugated), names_to = "species", values_to = "conc") |>
+  dplyr::mutate(species = dplyr::recode(species, Cc_unconjugated = "Unconjugated", Cc_conjugated = "Conjugated")) |>
   ggplot(aes(inv_fr, conc, colour = species)) +
   geom_line(linewidth = 1) +
   scale_colour_manual(values = c(Unconjugated = "black", Conjugated = "red")) +
   labs(x = "1 / functional impairment FR", y = "Plasma bilirubin (mg/dL)", colour = NULL) +
   theme_bw()
 # Figure 3: the UB and CB curves cross near 1/FR = 6.5 at about 3.2 mg/dL.
-cross <- fig3 |> dplyr::filter(inv_fr > 2, Cc_cb > Cc_ub) |> dplyr::slice(1)
+cross <- fig3 |> dplyr::filter(inv_fr > 2, Cc_conjugated > Cc_unconjugated) |> dplyr::slice(1)
 stopifnot(cross$inv_fr >= 6, cross$inv_fr <= 7.5)
 ```
 
 ```{r figure4, fig.width = 6, fig.height = 4.5, fig.cap = "Replicates the model curve of Figure 4 of Levitt 2023: conjugated against total bilirubin in alcoholic cirrhosis."}
-ggplot(fig3, aes(bili_total, Cc_cb)) +
+ggplot(fig3, aes(bili_total, Cc_conjugated)) +
   geom_line(linewidth = 1) +
   labs(x = "Total bilirubin (mg/dL)", y = "Conjugated bilirubin (mg/dL)") +
   theme_bw()
 # Figure 4 ends near total 23.5 mg/dL, CB 12 mg/dL (FR = 0.025).
 end4 <- fig3 |> dplyr::filter(inv_fr == 40)
-stopifnot(abs(end4$bili_total - 23.5) < 0.5, abs(end4$Cc_cb - 12) < 0.2)
+stopifnot(abs(end4$bili_total - 23.5) < 0.5, abs(end4$Cc_conjugated - 12) < 0.2)
 ```
 
 The dashed Hur and Park clinical regression in Figure 4 is not redrawn: the

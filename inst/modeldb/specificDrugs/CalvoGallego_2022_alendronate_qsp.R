@@ -519,8 +519,8 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     }
 
     # 4. PTH, TGF-beta, and M-CSF signalling (fu_PTH.m, fu_TGFbe.m)
-    pth_tot <- beta_pth / deg_pth
-    pi_pth_rep <- 1.0 / (1.0 + pth_tot / kd_pth_rep)
+    pth_total <- beta_pth / deg_pth
+    pi_pth_rep <- 1.0 / (1.0 + pth_total / kd_pth_rep)
 
     pi_tgfb_obu_act0 <- (alpha_tgfb * oca_ref_tgfb) / (kd_tgfb_act + alpha_tgfb * oca_ref_tgfb)
     pi_tgfb_oca_act <- (alpha_tgfb * oc_act) / (kd_tgfb_act + alpha_tgfb * oc_act)
@@ -563,13 +563,13 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     # 6. Competitive Wnt-Sclerostin-LRP5/6 binding (fu_WNT.m, fu_Scl.m)
     ocy_act_0 <- eta_ocy * 20.0
     ocy_act <- eta_ocy * fbm
-    lrp5_tot <- lrp5_per_cell * ob_pre
+    lrp5_total <- lrp5_per_cell * ob_pre
     lrp5_tot0 <- lrp5_per_cell * obp_t0
 
     ocy_prod <- beta_scl * ocy_act * pi_eps_rep
     a_scl <- (1.0 / kd_scl_lrp5) * (deg_scl + ocy_prod / scl_max)
     b_scl <- a_scl * kd_scl_lrp5 * (1.0 + wnt_conc / kd_wnt_lrp5) +
-      deg_scl_lrp5 * lrp5_tot / kd_scl_lrp5 - ocy_prod / kd_scl_lrp5
+      deg_scl_lrp5 * lrp5_total / kd_scl_lrp5 - ocy_prod / kd_scl_lrp5
     c_scl <- -ocy_prod * (1.0 + wnt_conc / kd_wnt_lrp5)
     scl <- (-b_scl + sqrt(max(b_scl * b_scl - 4.0 * a_scl * c_scl, 0.0))) / (2.0 * a_scl)
 
@@ -584,11 +584,11 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     pi_wnt0 <- wnt_conc / (kd_wnt_lrp5 * (1.0 + wnt_conc / kd_wnt_lrp5 + scl0 / kd_scl_lrp5))
 
     # 7. Antagonistic PTH-NO co-regulation of RANKL (fu_bi_NO_PTH.m)
-    no_tot <- (beta_no * pi_eps_act * ocy_act) / (deg_no + beta_no * pi_eps_act * ocy_act / no_max)
+    no_total <- (beta_no * pi_eps_act * ocy_act) / (deg_no + beta_no * pi_eps_act * ocy_act / no_max)
     no_eq <- (beta_no * pi_eps_act_stst * ocy_act_0) / (deg_no + beta_no * pi_eps_act_stst * ocy_act_0 / no_max)
     kd_rep_no <- no_eq / aa_no_eq
-    pi_pth_act_no <- pth_tot / (pth_tot + kd_pth_act_no)
-    pi_no_rep <- 1.0 / (1.0 + no_tot / kd_rep_no)
+    pi_pth_act_no <- pth_total / (pth_total + kd_pth_act_no)
+    pi_no_rep <- 1.0 / (1.0 + no_total / kd_rep_no)
     pi_no_pth <- lambda_s_nopth * (pi_pth_act_no + pi_no_rep) + lambda_c_nopth * pi_pth_act_no * pi_no_rep
 
     # 8. Competitive RANK-RANKL-OPG equilibrium (exact closed-form positive cubic root

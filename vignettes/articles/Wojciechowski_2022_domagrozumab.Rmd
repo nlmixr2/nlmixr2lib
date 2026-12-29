@@ -178,7 +178,7 @@ build_events <- function(cohort, dose_mg_per_kg) {
     mutate(evid = 0L, cmt = "central",      dvid = 1L, amt = NA_real_, dv = NA_real_)
   obs_myo <- cohort |>
     tidyr::expand_grid(time = samp_times) |>
-    mutate(evid = 0L, cmt = "total_target", dvid = 2L, amt = NA_real_, dv = NA_real_)
+    mutate(evid = 0L, cmt = "target_total", dvid = 2L, amt = NA_real_, dv = NA_real_)
   bind_rows(doses, obs_cc, obs_myo) |>
     arrange(id, time, desc(evid)) |>
     select(id, time, amt, evid, cmt, dvid, WT, DIS_DMD)

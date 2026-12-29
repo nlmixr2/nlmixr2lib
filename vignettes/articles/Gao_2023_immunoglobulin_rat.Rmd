@@ -32,7 +32,7 @@ own (endogenous) IgG. A single mechanistic model describes both species:
   compartment (volume `v_endosome = A_Ve * FFM`, where `FFM` is the paper's
   "other body weight", total body weight minus fat mass);
 * uptake from plasma into the endosome (`kup`), competitive binding of human
-  and rat IgG to a constant total FcRn concentration (`rtot`) with explicit
+  and rat IgG to a constant total FcRn concentration (`fcrn_total`) with explicit
   association (`kon`, shared) and dissociation (`koff = kd * kon`) rates,
   recycling of the FcRn-bound IgG to plasma (`k_recycling_fcrn`) and lysosomal
   degradation of the unbound IgG (`kdeg_endosome`);
@@ -92,7 +92,7 @@ The same information is available programmatically via
 | `lkd_igg` (KDr) | 4.75e-3 umol/L | Table II |
 | `kd_ratio` (KDh / KDr) | 3.66 (fixed) | Methods, "Data Analysis and Mechanistic Population Pharmacokinetic Modeling" |
 | `lkon` (kon,h = kon,r) | 0.229 L/umol/day (fixed) | Table II |
-| `lrtot` (Rtot) | 60.5 umol/L | Table II |
+| `lfcrn_total` (Rtot) | 60.5 umol/L | Table II |
 | `lkin_pna0` (kin,base) | 1.79e-3 umol/day (fixed) | Table II |
 | `lkin_matspan` (kin,max) | 1.56e-2 umol/day (fixed) | Table II |
 | `lpna50` (T50) | 81.4 day | Table II |
@@ -201,8 +201,8 @@ ss_closed_form <- function(wt, ffm, kin) {
   kon <- exp(p[["lkon"]])
   koff <- exp(p[["lkd_igg"]]) * kon
   kup <- exp(p[["lkup"]])
-  rtot <- exp(p[["lrtot"]])
-  fr <- kon * kin * rtot / (kdeg2 * (koff + kret + kon * kin / (kdeg2 * ve)))
+  fcrn_total <- exp(p[["lfcrn_total"]])
+  fr <- kon * kin * fcrn_total / (kdeg2 * (koff + kret + kon * kin / (kdeg2 * ve)))
   (kin + kret * fr) / (vc * kup)
 }
 p <- setNames(mod_tv$iniDf$est, mod_tv$iniDf$name)

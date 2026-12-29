@@ -127,7 +127,7 @@ typical_cov <- data.frame(
 obs_grid <- sort(unique(c(seq(0, 1, by = 1 / 24), seq(1, 56, by = 0.25))))
 typical_ev <- bind_rows(
   data.frame(time = 0, amt = 8 * 70, dur = 1 / 24, evid = 1, cmt = "central"),
-  data.frame(time = obs_grid, amt = 0, dur = 0, evid = 0, cmt = "total_target")
+  data.frame(time = obs_grid, amt = 0, dur = 0, evid = 0, cmt = "target_total")
 ) |>
   mutate(id = 1L) |>
   cbind(typical_cov)
@@ -136,14 +136,14 @@ sim_typ <- bind_rows(
   as.data.frame(rxSolve(zeroRe(mod_crs, "omega"), typical_ev)) |> mutate(population = "Patients with CRS"),
   as.data.frame(rxSolve(zeroRe(mod_ra, "omega"), typical_ev)) |> mutate(population = "Patients with RA")
 ) |>
-  mutate(pct_free = 100 * free_target / total_target)
+  mutate(pct_free = 100 * target_unbound / target_total)
 
 typ_long <- sim_typ |>
-  select(time, population, Cc, total_target, ro, pct_free) |>
-  pivot_longer(c(Cc, total_target, ro, pct_free), names_to = "quantity") |>
+  select(time, population, Cc, target_total, ro, pct_free) |>
+  pivot_longer(c(Cc, target_total, ro, pct_free), names_to = "quantity") |>
   mutate(quantity = factor(
     quantity,
-    levels = c("Cc", "total_target", "ro", "pct_free"),
+    levels = c("Cc", "target_total", "ro", "pct_free"),
     labels = c(
       "(a) Tocilizumab (ug/mL)", "(b) Total sIL-6R (ng/mL)",
       "(c) sIL-6R occupancy (%)", "(d) sIL-6R % free"
@@ -173,8 +173,8 @@ typ_feat <- sim_typ |>
   group_by(population) |>
   summarise(
     cmax = max(Cc),
-    peak_total = max(total_target),
-    t_peak_total = time[which.max(total_target)],
+    peak_total = max(target_total),
+    t_peak_total = time[which.max(target_total)],
     ro_day28 = ro[time == 28],
     ro_day42 = ro[time == 42],
     .groups = "drop"
@@ -266,7 +266,7 @@ make_events <- function(subj, dose_times, obs_times) {
     mutate(amt = tcz_dose(WT), dur = 1 / 24, evid = 1L, cmt = "central")
   obs <- subj |>
     tidyr::crossing(time = obs_times) |>
-    mutate(amt = 0, dur = 0, evid = 0L, cmt = "total_target")
+    mutate(amt = 0, dur = 0, evid = 0L, cmt = "target_total")
   bind_rows(doses, obs) |> arrange(id, time, desc(evid))
 }
 ```
@@ -549,7 +549,7 @@ stopifnot(
   opaquely named indicator so it remains selectable; it has no effect on IV
   doses and is 0 throughout this article.
 - **Residual-error variability.** The tocilizumab and sIL-6R residual SDs carry
-  between-subject random effects (`etaruv`, `etaruv_total_target`;
+  between-subject random effects (`etaruv`, `etaruv_target_total`;
   Table S6 `EXP(ETA(13))`, `EXP(ETA(14))`), encoded as the SD multiplier on
   the log-normal error.
 - **Errata.** The only post-publication change (23 August 2025) is to the

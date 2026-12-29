@@ -178,7 +178,7 @@ Hope_2019_fluconazole <- function() {
     label("Proportional residual SD for plasma fluconazole, from the LC-MS/MS interday imprecision (fraction)") # Materials and Methods: plasma interday CV < 6.7%
     propSd_Ccsf <- fixed(0.053)
     label("Proportional residual SD for CSF fluconazole, from the LC-MS/MS interday imprecision (fraction)") # Materials and Methods: CSF interday CV < 5.3%
-    addSd_logtot <- fixed(0)
+    addSd_log_total <- fixed(0)
     label("Additive residual SD for the total CSF fungal density; value not published (log10 CFU/mL)") # Hope 2019 reports no PD residual-error magnitude
     addSd_logres <- fixed(0)
     label("Additive residual SD for the resistant CSF fungal density; value not published (log10 CFU/mL)") # Hope 2019 reports no PD residual-error magnitude
@@ -243,12 +243,12 @@ Hope_2019_fluconazole <- function() {
 
     # Observed densities are log10 of total and resistant burden (Eqs 9-10).
     # Floor the argument so log10 is finite when a subpopulation is cleared.
-    logtot <- log10(max(fungal_s + fungal_r, 1e-10))
+    log_total <- log10(max(fungal_s + fungal_r, 1e-10))
     logres <- log10(max(fungal_r, 1e-10))
 
     Cc ~ prop(propSd)
     Ccsf ~ prop(propSd_Ccsf)
-    logtot ~ add(addSd_logtot)
+    log_total ~ add(addSd_log_total)
     logres ~ add(addSd_logres)
   })
 }

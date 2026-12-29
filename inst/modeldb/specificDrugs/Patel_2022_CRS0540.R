@@ -95,7 +95,7 @@ Patel_2022_CRS0540 <- function() {
 
     # (mg/kg) / (L/kg) = mg/L. Total (Cc) and unbound (Cu) plasma CRS0540.
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ prop(propSd)
   })
 }

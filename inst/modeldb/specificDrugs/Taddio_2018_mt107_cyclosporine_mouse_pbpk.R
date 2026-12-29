@@ -187,7 +187,7 @@ Taddio_2018_mt107_cyclosporine_mouse_pbpk <- function() {
     clh <- kbh1 * kh1h2 / (kh1b + kh1h2) * vplasma * 1000
     clbg <- kbg * vplasma * 1000
     clr <- kbr1 * kr1u / (kr1b + kr1u) * vplasma * 1000
-    cltot <- clh + clbg + clr
+    cl_total <- clh + clbg + clr
     eh <- clh / q_liver
     clr_gfr <- clr / gfr
     # Results 3.2 frames CLR against the maximal renal clearance achievable with

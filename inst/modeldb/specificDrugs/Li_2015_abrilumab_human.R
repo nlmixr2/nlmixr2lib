@@ -53,7 +53,7 @@ Li_2015_abrilumab_human <- function() {
     lk12 <- fixed(log(0.276)); label("Central-to-peripheral rate constant K12 (1/day)") # Table 3: K12 = 0.276 /day (0.617 x (70/2.8)^-0.25)
     lk21 <- fixed(log(0.392)); label("Peripheral-to-central rate constant K21 (1/day)") # Table 3: K21 = 0.392 /day (0.877 x (70/2.8)^-0.25)
     lkd <- fixed(log(0.031)); label("Equilibrium dissociation constant Kd (nmol/L)") # Methods 'Allometric scaling and simulation of human PK': Kd fixed at 0.031 nmol/L (in vitro EC50, human primary T cells); Table 3 prints 0.013, see vignette
-    lrtot <- fixed(log(9.18)); label("Total alpha4beta7 receptor concentration Rtot (nmol/L)") # Table 3: Rtot = 9.18 nmol/L (not scaled)
+    ltarget_total <- fixed(log(9.18)); label("Total alpha4beta7 receptor concentration Rtot (nmol/L)") # Table 3: Rtot = 9.18 nmol/L (not scaled)
     lkint <- fixed(log(0.0215)); label("Internalization rate constant of the drug-receptor complex Kint (1/day)") # Table 3: Kint = 0.0215 /day (not scaled)
     lfdepot <- fixed(log(1)); label("SC bioavailability F1 (fraction)") # Table 3: F1 = 1.0 (not scaled)
 
@@ -68,7 +68,7 @@ Li_2015_abrilumab_human <- function() {
     k12 <- exp(lk12)
     k21 <- exp(lk21)
     kd <- exp(lkd)
-    rtot <- exp(lrtot)
+    target_total <- exp(ltarget_total)
     kint <- exp(lkint)
     fdepot <- exp(lfdepot)
 
@@ -82,19 +82,19 @@ Li_2015_abrilumab_human <- function() {
     # QE approximation with constant total receptor (Figure 1): the central
     # state holds total (free + bound) drug; free drug Cf solves
     # Ctot = Cf + Rtot * Cf / (Kd + Cf).
-    ctot <- central / vc * nm_per_mgml
-    disc <- ctot - rtot - kd
-    cfree <- 0.5 * (disc + sqrt(disc * disc + 4 * kd * ctot))
-    cbound <- ctot - cfree
+    Cc_total <- central / vc * nm_per_mgml
+    disc <- Cc_total - target_total - kd
+    Cc_unbound <- 0.5 * (disc + sqrt(disc * disc + 4 * kd * Cc_total))
+    Cc_bound <- Cc_total - Cc_unbound
 
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - ((cl / vc + k12) * cfree + kint * cbound) * vc * mg_per_nmml + k21 * peripheral1
-    d/dt(peripheral1) <- k12 * cfree * vc * mg_per_nmml - k21 * peripheral1
+    d/dt(central) <- ka * depot - ((cl / vc + k12) * Cc_unbound + kint * Cc_bound) * vc * mg_per_nmml + k21 * peripheral1
+    d/dt(peripheral1) <- k12 * Cc_unbound * vc * mg_per_nmml - k21 * peripheral1
 
     f(depot) <- fdepot
 
     # Free concentration, as in the monkey model; ug/mL = nmol/L x 0.144.
-    Cc <- cfree
+    Cc <- Cc_unbound
     Cc ~ prop(propSd)
   })
 }

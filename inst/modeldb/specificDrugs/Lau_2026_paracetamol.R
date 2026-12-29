@@ -147,8 +147,8 @@ Lau_2026_paracetamol <- function() {
     # hepatic clearance"); only the oxidative route is given an
     # intestinal arm (control stream: "only via CYP2E1").
     fclint_gut     <- 0.00474         ; label("Intestinal CYP2E1 intrinsic clearance as a fraction of the oxidative intrinsic hepatic clearance (fraction)") # Table 2 'Fraction CL_G,int' = 0.00474 (RSE 20.7%, 95% CI 0.0032-0.0069); control stream THETA(8)
-    fub            <- fixed(0.855)    ; label("Fraction of paracetamol unbound in blood f_UB (fraction)")                            # Table 2 / Table S1 f_UB = 0.855 fixed, citing Avdeef 2012 (Table S1 reference 1); control stream THETA(7) '0.855 FIX'
-    fug            <- fixed(1)        ; label("Fraction of paracetamol unbound in the gut wall f_UG (fraction)")                     # Table S1 f_UG = 1 fixed, citing Frechen 2013 / Yang 2007 (Table S1 reference 2); control stream 'FUG= 1'
+    fu_blood            <- fixed(0.855)    ; label("Fraction of paracetamol unbound in blood f_UB (fraction)")                            # Table 2 / Table S1 f_UB = 0.855 fixed, citing Avdeef 2012 (Table S1 reference 1); control stream THETA(7) '0.855 FIX'
+    fu_gut            <- fixed(1)        ; label("Fraction of paracetamol unbound in the gut wall f_UG (fraction)")                     # Table S1 f_UG = 1 fixed, citing Frechen 2013 / Yang 2007 (Table S1 reference 2); control stream 'FUG= 1'
     lclperm        <- fixed(log(3.79)); label("Permeability clearance through the enterocytes CL_perm (L/min)")           # Table 2 / Table S1 CL_perm = 3.79 L/min fixed = P_app * A with P_app 31.6e-6 cm/s and A 200 m^2, citing Faassen 2003 (Table S1 reference 3); control stream THETA(9) '3.79 FIX'
 
     # ---- Fixed semi-physiological volumes (Table S1, Frechen 2013) ----
@@ -301,13 +301,13 @@ Lau_2026_paracetamol <- function() {
     # ("FH=1-EHGLU-EHSUL-EHCYS"). Only the oxidative route has an
     # intestinal arm.
     # ------------------------------------------------------------------
-    eh_gluc   <- (clint_gluc   * fub) / (qh + clint_gluc   * fub)
-    eh_sulf   <- (clint_sulf   * fub) / (qh + clint_sulf   * fub)
-    eh_cysmer <- (clint_cysmer * fub) / (qh + clint_cysmer * fub)
+    eh_gluc   <- (clint_gluc   * fu_blood) / (qh + clint_gluc   * fu_blood)
+    eh_sulf   <- (clint_sulf   * fu_blood) / (qh + clint_sulf   * fu_blood)
+    eh_cysmer <- (clint_cysmer * fu_blood) / (qh + clint_cysmer * fu_blood)
     fh        <- 1 - eh_gluc - eh_sulf - eh_cysmer
 
     clint_gut <- fclint_gut * clint_cysmer
-    egut      <- (clint_gut * fug) / (qgut + clint_gut * fug)
+    egut      <- (clint_gut * fu_gut) / (qgut + clint_gut * fu_gut)
     fg        <- 1 - egut
 
     # ------------------------------------------------------------------

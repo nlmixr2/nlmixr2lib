@@ -131,8 +131,8 @@ Rong_2010_telaprevir <- function() {
     virus_resistant(0) <- vr_ss
 
     # Eq. (1); the drug effect is constant from time 0 (telaprevir start)
-    total_hep <- target + infected + infected_resistant + n_nontarget
-    d/dt(target) <- s_target + rho_t * target * (1 - total_hep / tsmax_hepatocyte) - kdeath_target * target -
+    hep_total <- target + infected + infected_resistant + n_nontarget
+    d/dt(target) <- s_target + rho_t * target * (1 - hep_total / tsmax_hepatocyte) - kdeath_target * target -
       betainf * virus * target - betainf * virus_resistant * target
     d/dt(infected) <- betainf * virus * target - delta * infected
     d/dt(infected_resistant) <- betainf * virus_resistant * target - delta * infected_resistant

@@ -68,7 +68,12 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
     central = list(analyte = "benzylpenicillin", units = NA_character_, specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "benzylpenicillin", units = NA_character_, specimen = "plasma", verified = FALSE),
     peripheral2 = list(analyte = "benzylpenicillin", units = NA_character_, specimen = "plasma", verified = FALSE),
-    auc_free = list(analyte = "benzylpenicillin", units = NA_character_, specimen = "not applicable", verified = FALSE),
+    auc_unbound = list(
+      analyte = "benzylpenicillin",
+      units = NA_character_,
+      specimen = "not applicable",
+      verified = FALSE
+    ),
     t_above_mic = list(
       analyte = "benzylpenicillin",
       units = NA_character_,
@@ -169,7 +174,7 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
     notes = "Meta-analysis assembled for the VetCAST clinical-breakpoint project. The French data were generated specifically for this project and the Japanese data were previously unpublished; the Swedish (Olsen 2013, 2018), USA1 (Younkin 2019) and USA2 (Wilson 2022) data had been published before. Designs were deliberately unbalanced: no IV data in Japan, IV data only in USA2, and limits of quantification differing by site (5.5 ng/mL Sweden, 10 ng/mL France and USA1, 30 ng/mL Japan, 40 ng/mL USA2). BLOQ values (<5% of measurements) were discarded. All concentrations measured by LC-MS/MS. Because the goal was a maximally generic PK/PD cutoff, NO biological covariates (body weight, age, sex, breed) were carried into the model; 'source of dataset' is the only covariate. Extent of BP plasma protein binding measured at 62.8% in Swedish horses (Olsen 2013), giving the unbound fraction of 0.4 used for the PK/PD indices."
   )
 
-  paper_specific_compartments <- c("auc_free", "t_above_mic")
+  paper_specific_compartments <- c("auc_unbound", "t_above_mic")
 
   ini({
     # ---------------------------------------------------------------------
@@ -512,9 +517,9 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
     # directly off the solution, reproducing the Phoenix
     # deriv(AUC_...) / deriv(T_above_...) constructs.
     # -------------------------------------------------------------------
-    Cu <- fu * Cc
-    d/dt(auc_free) <- Cu
-    d/dt(t_above_mic) <- (Cu >= mic)
+    Cc_unbound <- fu * Cc
+    d/dt(auc_unbound) <- Cc_unbound
+    d/dt(t_above_mic) <- (Cc_unbound >= mic)
 
     # -------------------------------------------------------------------
     # Observation. One analyte (BP in plasma) with a shared proportional

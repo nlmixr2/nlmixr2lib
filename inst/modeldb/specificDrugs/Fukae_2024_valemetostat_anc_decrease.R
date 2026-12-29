@@ -180,7 +180,7 @@ Fukae_2024_valemetostat_anc_decrease <- function() {
     logit_ref             <- log(0.332 / (1 - 0.332)) ; label("Logit of the grade >= 3 ANC decrease probability for the reference patient (unitless)")  # Fukae 2024 Table 3, "Population mean" 0.332 (0.230, 0.442); ESS 5683, Rhat 1.00
 
     # ----- Exposure slope on the logit (beta*_E) -----
-    cov_aucu_logit          <- log(1.38)     ; label("Log-odds of grade >= 3 ANC decrease per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless)")  # Fukae 2024 Table 3, OR 1.38 (0.871, 2.31); ESS 5937, Rhat 1.00
+    cov_auc_unbound_logit          <- log(1.38)     ; label("Log-odds of grade >= 3 ANC decrease per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless)")  # Fukae 2024 Table 3, OR 1.38 (0.871, 2.31); ESS 5937, Rhat 1.00
 
     # ----- Covariate effects on the logit intercept (beta*_1) -----
     cov_age_logit           <- log(1.03)     ; label("Log-odds shift on the grade >= 3 ANC decrease logit per 10-year increase in age (unitless)")  # Fukae 2024 Table 3, OR 1.03 (0.869, 1.24); ESS 9664, Rhat 1.00
@@ -242,7 +242,7 @@ Fukae_2024_valemetostat_anc_decrease <- function() {
     # ----- Linear predictor (Fukae 2024 Methods equation) -----
     # logit P(Y = 1 | E, x) = mu + beta*_E E + x' beta*_1 + x' beta*_2 E
     logit_anc_decrease <- logit_ref +
-                    cov_aucu_logit * zauc +
+                    cov_auc_unbound_logit * zauc +
                     cov_logit +
                     cov_slope * zauc
 

@@ -83,7 +83,7 @@ by `readModelDb()` and then inspect `$population`).
 | `etalpltzero` | 0.570 | Table 2 |
 | `etalslope` | 0.473 | Table 2 |
 | `propSd` / `addSd` (total Cc) | 0.318 / 0.251 mg/L | Table 2 |
-| `propSd_Cu` / `addSd_Cu` (unbound Cu) | 0.319 / 0.034 mg/L | Table 2 |
+| `propSd_Cc_unbound` / `addSd_Cc_unbound` (unbound Cu) | 0.319 / 0.034 mg/L | Table 2 |
 | `propSd_circ` (platelet count) | 0.234 | Table 2 |
 
 # Virtual cohort
@@ -242,7 +242,7 @@ ss_window <- sim_ss |>
     Cavg_total = mean(Cc),
     Cmax_total = max(Cc),
     Cmin_total = min(Cc),
-    Cavg_unbound = mean(Cu),
+    Cavg_unbound = mean(Cc_unbound),
     .groups = "drop"
   )
 knitr::kable(

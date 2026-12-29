@@ -78,7 +78,7 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
       specimen = "tumor",
       verified = TRUE
     ),
-    adc_bound_cell = list(
+    adc_cell_bound = list(
       analyte = "HER2-bound T-vc-MMAE per tumor cell",
       units = "molecules/cell",
       specimen = "tumor",
@@ -90,7 +90,7 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
       specimen = "tumor",
       verified = TRUE
     ),
-    mmae_free_cell = list(
+    mmae_cell_unbound = list(
       analyte = "unbound cytoplasmic MMAE per tumor cell",
       units = "molecules/cell",
       specimen = "tumor",
@@ -185,15 +185,17 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
     "dar",
     "adc_ex_tumor",
     "mmae_ex_tumor",
-    "adc_bound_cell",
+    "adc_cell_bound",
     "adc_lyso_cell",
-    "mmae_free_cell",
+    "mmae_cell_unbound",
     "mmae_tub_cell",
     "tumor1",
     "tumor2",
     "tumor3",
     "tumor4"
   )
+
+  paper_specific_parameters <- c("tub_total")
 
   ini({
     # ---- Plasma PK of T-vc-MMAE (Table 1; per kg body weight) ----
@@ -227,7 +229,7 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
     kdeg <- fixed(0.353); label("Lysosomal ADC degradation rate KdegADC (1/h)") # Table 1: 0.353 [14]
     kon_tub <- fixed(0.0183); label("MMAE-tubulin association rate KonTub (1/nM/h)") # Table 1: 0.0183 [14]
     koff_tub <- fixed(0.545); label("MMAE-tubulin dissociation rate KoffTub (1/h)") # Table 1: 0.545 [14]
-    tub_tot <- fixed(65); label("Total intracellular tubulin concentration Tubtot (nM)") # Table 1: 65 [11,14]
+    tub_total <- fixed(65); label("Total intracellular tubulin concentration Tubtot (nM)") # Table 1: 65 [11,14]
     kin_mmae <- fixed(8.33); label("MMAE influx rate into cells KinDrug (1/h)") # Table 1: 8.33 [14]
     kout_mmae <- fixed(0.046); label("MMAE efflux rate out of cells KoutDrug (1/h)") # Table 1: 0.046 [11]
     vcell_n87 <- fixed(3.12); label("Volume of one NCI-N87 cell VCell (pL)") # Singh 2017 DMD Table 2: VCell N87 = 3.12 pL (not printed in Singh 2019)
@@ -288,7 +290,7 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
     # single-cell source describes.
     sf <- 1e9 / 6.023e23
     molec_per_nm <- vcell / sf
-    tub_tot_cell <- tub_tot * molec_per_nm
+    tub_cell_total <- tub_total * molec_per_nm
     kon_tub_cell <- kon_tub * 24 / molec_per_nm
 
     # ---- tumor growth and kill parameters ----
@@ -316,10 +318,10 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
     ex_mmae <- (mmae_central - c_mmae_tumor_ex) * kx_mmae # nM/day over tumor volume
 
     # HER2 binding per cell (molecules/cell/day), Eqs (8)/(10)
-    bind_adc <- kon_d * adc_ex_tumor / void_frac * (ag_ex - adc_bound_cell) -
-      koff_d * adc_bound_cell
+    bind_adc <- kon_d * adc_ex_tumor / void_frac * (ag_ex - adc_cell_bound) -
+      koff_d * adc_cell_bound
     # Tubulin binding per cell (molecules/cell/day), Eqs (12)/(13)
-    bind_tub <- kon_tub_cell * mmae_free_cell * (tub_tot_cell - mmae_tub_cell) -
+    bind_tub <- kon_tub_cell * mmae_cell_unbound * (tub_cell_total - mmae_tub_cell) -
       koff_tub_d * mmae_tub_cell
     # MMAE influx into one cell (molecules/cell/day), Eq (12)
     influx_cell <- kin_d * (vcell / (tv * void_frac_mmae)) * (mmae_ex_tumor / sf)
@@ -358,23 +360,23 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
     # ---- tumor extracellular ADC (nM) and MMAE (nmol), Eqs (22)-(23) ----
     d/dt(adc_ex_tumor) <- ex_adc - bind_adc * nc_tumor * sf / tv -
       kdec * adc_ex_tumor +
-      death_cells * (adc_bound_cell + adc_lyso_cell) * sf / tv
+      death_cells * (adc_cell_bound + adc_lyso_cell) * sf / tv
     d/dt(mmae_ex_tumor) <- ex_mmae * tv + kdec * adc_ex_tumor * dar * tv +
-      (kdec * adc_bound_cell * dar + kout_d * mmae_free_cell) * nc_tumor * sf -
+      (kdec * adc_cell_bound * dar + kout_d * mmae_cell_unbound) * nc_tumor * sf -
       influx_cell * nc_tumor * sf +
-      death_cells * (mmae_free_cell + mmae_tub_cell) * sf
+      death_cells * (mmae_cell_unbound + mmae_tub_cell) * sf
 
     # ---- single tumor cell (molecules/cell), Eqs (10)-(13) ----
-    d/dt(adc_bound_cell) <- bind_adc - (kdec + kint_d) * adc_bound_cell -
-      kg * adc_bound_cell
-    d/dt(adc_lyso_cell) <- kint_d * adc_bound_cell - kdeg_d * adc_lyso_cell -
+    d/dt(adc_cell_bound) <- bind_adc - (kdec + kint_d) * adc_cell_bound -
+      kg * adc_cell_bound
+    d/dt(adc_lyso_cell) <- kint_d * adc_cell_bound - kdeg_d * adc_lyso_cell -
       kg * adc_lyso_cell
-    d/dt(mmae_free_cell) <- kdeg_d * adc_lyso_cell * dar - kout_d * mmae_free_cell -
-      bind_tub + influx_cell - kg * mmae_free_cell
+    d/dt(mmae_cell_unbound) <- kdeg_d * adc_lyso_cell * dar - kout_d * mmae_cell_unbound -
+      bind_tub + influx_cell - kg * mmae_cell_unbound
     d/dt(mmae_tub_cell) <- bind_tub - kg * mmae_tub_cell
 
     # ---- tubulin occupancy (Eq 14) and kill (Eq 16) ----
-    occ_tub <- mmae_tub_cell / tub_tot_cell * 100
+    occ_tub <- mmae_tub_cell / tub_cell_total * 100
     kill <- kmax * occ_tub^hill / (kc50^hill + occ_tub^hill)
 
     # ---- tumor growth inhibition, Eqs (17)-(20) ----
@@ -390,13 +392,13 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
     # ---- outputs (nM unless noted) ----
     Cc <- (central + mab_central) / vc # plasma total trastuzumab (ADC + naked)
     plasma_adc <- c_adc
-    plasma_total_mmae <- c_adc * dar + mmae_central
-    plasma_free_mmae <- mmae_central
-    tumor_total_trastuzumab <- adc_ex_tumor +
-      (adc_bound_cell + adc_lyso_cell) * nc_tumor * sf / tv
-    tumor_free_mmae <- (mmae_ex_tumor +
-      (mmae_free_cell + mmae_tub_cell) * nc_tumor * sf) / tv
-    tumor_total_mmae <- tumor_free_mmae + tumor_total_trastuzumab * dar
+    plasma_mmae_total <- c_adc * dar + mmae_central
+    plasma_mmae_unconjugated <- mmae_central
+    tumor_trastuzumab_total <- adc_ex_tumor +
+      (adc_cell_bound + adc_lyso_cell) * nc_tumor * sf / tv
+    tumor_mmae_unconjugated <- (mmae_ex_tumor +
+      (mmae_cell_unbound + mmae_tub_cell) * nc_tumor * sf) / tv
+    tumor_mmae_total <- tumor_mmae_unconjugated + tumor_trastuzumab_total * dar
     tubulin_occupancy <- occ_tub # percent
     tumor_volume <- tv_mm3 # mm^3
 

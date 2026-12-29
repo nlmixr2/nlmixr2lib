@@ -183,7 +183,7 @@ Fukae_2024_valemetostat_plt_decrease <- function() {
     logit_ref             <- log(0.165 / (1 - 0.165)) ; label("Logit of the grade >= 3 platelet decrease probability for the reference patient (unitless)")  # Fukae 2024 Table 3, "Population mean" 0.165 (0.0863, 0.257); ESS 2999, Rhat 1.00
 
     # ----- Exposure slope on the logit (beta*_E) -----
-    cov_aucu_logit          <- log(2.03)     ; label("Log-odds of grade >= 3 platelet decrease per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless)")  # Fukae 2024 Table 3, OR 2.03 (1.23, 3.68); ESS 6209, Rhat 1.00
+    cov_auc_unbound_logit          <- log(2.03)     ; label("Log-odds of grade >= 3 platelet decrease per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless)")  # Fukae 2024 Table 3, OR 2.03 (1.23, 3.68); ESS 6209, Rhat 1.00
 
     # ----- Covariate effects on the logit intercept (beta*_1) -----
     cov_age_logit           <- log(0.961)    ; label("Log-odds shift on the grade >= 3 platelet decrease logit per 10-year increase in age (unitless)")  # Fukae 2024 Table 3, OR 0.961 (0.764, 1.14); ESS 9788, Rhat 1.00
@@ -245,7 +245,7 @@ Fukae_2024_valemetostat_plt_decrease <- function() {
     # ----- Linear predictor (Fukae 2024 Methods equation) -----
     # logit P(Y = 1 | E, x) = mu + beta*_E E + x' beta*_1 + x' beta*_2 E
     logit_plt_decrease <- logit_ref +
-                    cov_aucu_logit * zauc +
+                    cov_auc_unbound_logit * zauc +
                     cov_logit +
                     cov_slope * zauc
 

@@ -137,8 +137,8 @@ Yoneyama_2022_AMG420_invitro <- function() {
     target_bcma_control(0) <- bl_bcma
 
     # Total tumor-associated BCMA, immune synapses per tumor cell and kill rate (Eqs S10-S11)
-    tot_bcma        <- target_bcma_central + drug_bcma_central + trimer
-    trimer_per_cell <- (trimer / tot_bcma) * bcma_per_cell
+    bcma_total        <- target_bcma_central + drug_bcma_central + trimer
+    trimer_per_cell <- (trimer / bcma_total) * bcma_per_cell
     trimer_pos      <- max(0, trimer_per_cell)
     kkill           <- (kkillmax * trimer_pos^hill) / (kkill50^hill + trimer_pos^hill)
 
@@ -147,7 +147,7 @@ Yoneyama_2022_AMG420_invitro <- function() {
       (kon_all * central * target_cd3_central - koff_cd3   * drug_cd3_central) -
       (kon_all * central * target             - koff_sbcma * complex)
 
-    d/dt(target_bcma_central) <- kgrow * tot_bcma - kkill * target_bcma_central -
+    d/dt(target_bcma_central) <- kgrow * bcma_total - kkill * target_bcma_central -
       (kon_all * central          * target_bcma_central - koff_bcma * drug_bcma_central) -
       (kon_all * drug_cd3_central * target_bcma_central - koff_bcma * trimer)
 
@@ -180,7 +180,7 @@ Yoneyama_2022_AMG420_invitro <- function() {
 
     # Observations (S1 Text Eq S13, Fig 2B; paper plots complement lysed_frac = 1 - viability)
     Cc         <- central
-    viability  <- base_frac * tot_bcma / target_bcma_control
+    viability  <- base_frac * bcma_total / target_bcma_control
     lysed_frac <- 1 - viability
     viability ~ add(addSd_viability)
   })

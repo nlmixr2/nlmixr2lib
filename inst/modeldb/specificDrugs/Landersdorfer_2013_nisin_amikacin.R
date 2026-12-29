@@ -312,7 +312,7 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     #    frequencies; the Nis-S/Ami-S population takes the remainder.
     #    All bacteria are placed in state 1 (state 2 = 0) since k21
     #    is rapid.
-    total0  <- 10^log10_cfu0
+    cfu0_total  <- 10^log10_cfu0
     frac_is <- 10^log10mf_is
     frac_rs <- 10^log10mf_rs
     frac_sr <- 10^log10mf_sr
@@ -320,12 +320,12 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     frac_rr <- 10^log10mf_rr
     frac_ss <- 1 - frac_is - frac_rs - frac_sr - frac_ir - frac_rr
 
-    bact_susceptible_susceptible1(0)  <- total0 * frac_ss
-    bact_intermediate_susceptible1(0) <- total0 * frac_is
-    bact_resistant_susceptible1(0)    <- total0 * frac_rs
-    bact_susceptible_resistant1(0)    <- total0 * frac_sr
-    bact_intermediate_resistant1(0)   <- total0 * frac_ir
-    bact_resistant_resistant1(0)      <- total0 * frac_rr
+    bact_susceptible_susceptible1(0)  <- cfu0_total * frac_ss
+    bact_intermediate_susceptible1(0) <- cfu0_total * frac_is
+    bact_resistant_susceptible1(0)    <- cfu0_total * frac_rs
+    bact_susceptible_resistant1(0)    <- cfu0_total * frac_sr
+    bact_intermediate_resistant1(0)   <- cfu0_total * frac_ir
+    bact_resistant_resistant1(0)      <- cfu0_total * frac_rr
 
     # 9. Observation: log10 total viable count (CFU/mL).
     #    A 1 CFU/mL floor mirrors the experimental limit of counting

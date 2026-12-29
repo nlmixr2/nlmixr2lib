@@ -97,11 +97,11 @@ lines 205-226.
 | Equation / parameter        | Value (typical, log form) | Source location (.ctl)      | Notes |
 |-----------------------------|---------------------------|-----------------------------|-------|
 | `lkdeath`                       | `log(0.0223)`             | `$THETA(1)` `mu_POP`        | Body-weight reduction rate from tumor (1/day) |
-| `lmu_u`                     | `log(13.3)`               | `$THETA(2)` `mu_u_POP`      | Cachexia coupling parameter |
+| `lmu_tumor`                     | `log(13.3)`               | `$THETA(2)` `mu_u_POP`      | Cachexia coupling parameter |
 | `lgu`                       | `log(11.7)`               | `$THETA(3)` `gu_POP`        | Tumor energy-budget threshold |
 | `ldelta_vmax`               | `log(0.185)`              | `$THETA(4)` `delta_Vmax_POP`| Maximum body-weight loss rate (g/day) |
 | `lw_initial`                | `log(21.2)`               | `$THETA(5)` `W_initial_POP` | Initial mouse body weight (g) |
-| `lvu1_initial`              | `log(0.0023)`             | `$THETA(6)` `Vu1_initial_POP` | Initial proliferating tumor mass (g) |
+| `lv_tumor1_initial`              | `log(0.0023)`             | `$THETA(6)` `Vu1_initial_POP` | Initial proliferating tumor mass (g) |
 | `lic50`                     | `log(0.461)`              | `$THETA(7)` `IC50_POP`      | Paclitaxel inhibition IC50 |
 | `lk1`                       | `log(0.462)`              | `$THETA(8)` `k1_POP`        | Damaged-tumor transit rate (1/day) |
 | `lk2`                       | `log(6.53e-4)`            | `$THETA(9)` `k2_POP`        | Linear cell-kill coefficient |
@@ -505,9 +505,9 @@ sim_treated |>
   entries in `covariateData`. Users wanting between-subject
   variability for a virtual cohort must add IIV by hand on top of
   the typical-value structure (e.g. lognormal scatter on
-  `lvu1_initial`, `lic50`, `lk2`).
+  `lv_tumor1_initial`, `lic50`, `lk2`).
 
-- **`density_V`, `density_Vu`, `omeg` hard-coded.** The `.ctl`
+- **`density_V`, `density_tumor`, `omeg` hard-coded.** The `.ctl`
   fixes `DENSITY_V = DENSITY_VU = 1` and `OMEG = 0.75` as literal
   constants in `$PK` rather than via `$THETA`. The packaged model
   hard-codes them inside `model()` to match.

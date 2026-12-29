@@ -125,9 +125,9 @@ Olsson_2024_polymyxinB_minocycline_ARU613 <- function() {
     bmax <- 10^log10_cfumax
 
     # Eq 3: S -> R transfer grows with the total count and switches on after Tlag.
-    btot <- bact_susceptible + bact_resting
+    bact_total <- bact_susceptible + bact_resting
     tlag <- exp(ltlag)
-    ksr <- btot / bmax * (kgrow - kdeath) * (t >= tlag)
+    ksr <- bact_total / bmax * (kgrow - kdeath) * (t >= tlag)
 
     # Eqs 4-5: power-function kill rates. PMB raises the MIN kill rate through an
     # Emax function of the PMB concentration (Eq 5 reduces to Eq 4 when cpmb = 0).
@@ -148,7 +148,7 @@ Olsson_2024_polymyxinB_minocycline_ARU613 <- function() {
     # paper assumed no bacteria could regrow below that (Methods, PD
     # predictions), which is what makes the eradicated combination arms stay at
     # the LOD instead of regrowing once the drugs wash out.
-    alive <- btot > 0.01
+    alive <- bact_total > 0.01
     d/dt(bact_susceptible) <- kgrow * alive * bact_susceptible -
       (kdeath + kdrug_mino * inh_mino + kdrug_pmb * inh_pmb) * bact_susceptible -
       ksr * bact_susceptible

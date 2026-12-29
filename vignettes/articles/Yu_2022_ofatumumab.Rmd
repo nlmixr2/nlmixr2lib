@@ -456,7 +456,7 @@ if (nrow(hl_row) >= 1) {
   in the canonical compartment list (`data-raw/registers/compartments/`). They are
   retained because they describe a mechanism-specific B-cell pool that does
   not map onto the standard PK-only compartment nomenclature; the standard
-  set (`depot`, `central`, `peripheral1`, `target`, `total_target`) is used
+  set (`depot`, `central`, `peripheral1`, `target`, `target_total`) is used
   for the drug and target-receptor side. `checkModelConventions()` raises
   these as warnings (not errors).
 * **Race / ethnicity.** Race was tested in the covariate analysis and not

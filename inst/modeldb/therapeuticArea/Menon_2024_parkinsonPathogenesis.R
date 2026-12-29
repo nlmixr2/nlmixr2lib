@@ -45,7 +45,7 @@ Menon_2024_parkinsonPathogenesis <- function() {
     sep = " "
   )
   vignette <- "Menon_2024_parkinsonPathogenesis"
-  paper_specific_compartments <- c("alpha_syn", "fagg", "pfree", "pcomplex", "ros")
+  paper_specific_compartments <- c("alpha_syn", "fagg", "proteasome_unbound", "pcomplex", "ros")
   paper_specific_parameters <- c(
     "ksyn_ros_alpha_syn",
     "kdeg_alpha_syn",
@@ -76,7 +76,7 @@ Menon_2024_parkinsonPathogenesis <- function() {
       specimen = "administration site",
       verified = FALSE
     ),
-    pfree = list(
+    proteasome_unbound = list(
       analyte = "free proteasome components",
       units = NA_character_,
       specimen = "administration site",
@@ -194,7 +194,7 @@ Menon_2024_parkinsonPathogenesis <- function() {
     bl_fagg      <- 0.1;   label("Initial alpha-synuclein larger-aggregate concentration F (unitless)")
     # As above; equilibrates via Eq (1) balance kagg*[alpha_syn] = gamma*[F]*[P].
 
-    bl_pfree     <- 1.0;   label("Initial free proteasome component concentration P (unitless)")
+    bl_proteasome_unbound     <- 1.0;   label("Initial free proteasome component concentration P (unitless)")
     # Matches the paper's healthy [P]_ss ~ 1 (visible on Fig 2 bifurcation diagrams at low k0). Under the inferred kP = sigma this is exactly sigma/kP = 1.
 
     bl_pcomplex  <- 0.0;   label("Initial proteasome-aggregate complex CP (unitless)")
@@ -224,18 +224,18 @@ Menon_2024_parkinsonPathogenesis <- function() {
     hill_asyn <- alpha_syn^4 / (k_asyn^4 + alpha_syn^4)
 
     # Eq (1): d[F]/dt = kagg*[alpha_syn] - gamma*[F]*[P]
-    d/dt(fagg)     <- kagg * alpha_syn - gamma * fagg * pfree
+    d/dt(fagg)     <- kagg * alpha_syn - gamma * fagg * proteasome_unbound
 
     # Eq (2): d[CP]/dt = gamma*[F]*[P] - nu*[CP]
-    d/dt(pcomplex) <- gamma * fagg * pfree - nu * pcomplex
+    d/dt(pcomplex) <- gamma * fagg * proteasome_unbound - nu * pcomplex
 
     # Eq (3): d[P]/dt = sigma - kP*[P] - gamma*[F]*[P] + nu*[CP]
-    d/dt(pfree)    <- ksyn_proteasome - kdeg_proteasome * pfree - gamma * fagg * pfree + nu * pcomplex
+    d/dt(proteasome_unbound)    <- ksyn_proteasome - kdeg_proteasome * proteasome_unbound - gamma * fagg * proteasome_unbound + nu * pcomplex
 
     # Eq (4): d[alpha_syn]/dt = m + k3*[ROS] - kagg*[alpha_syn]
     #                           - k4*[P]*[alpha_syn] - krem*[alpha_syn]
     d/dt(alpha_syn) <- ksyn_alpha_syn + ksyn_ros_alpha_syn * ros - kagg * alpha_syn -
-                       kdeg_alpha_syn * pfree * alpha_syn - krem * alpha_syn
+                       kdeg_alpha_syn * proteasome_unbound * alpha_syn - krem * alpha_syn
 
     # Eq (5): d[ROS]/dt = k1*(k0 + d_asyn * hill_asyn) - k2*[ROS]
     d/dt(ros)       <- ksyn_ros * (k0 + d_asyn * hill_asyn) - kdeg_ros * ros
@@ -243,7 +243,7 @@ Menon_2024_parkinsonPathogenesis <- function() {
     # Initial conditions from the bl_* ini() parameters.
     alpha_syn(0)  <- bl_alpha_syn
     fagg(0)       <- bl_fagg
-    pfree(0)      <- bl_pfree
+    proteasome_unbound(0)      <- bl_proteasome_unbound
     pcomplex(0)   <- bl_pcomplex
     ros(0)        <- bl_ros
   })

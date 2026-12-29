@@ -303,13 +303,13 @@ Chen_2014_immunogenicity_qsp <- function() {
 
     # --- 5) ADA (Ab) disposition (Eq 25); alphaAb in molecules/(cell.day), so /N_A -> pmole/(cell.day) ---
     AbProd <- (alpha_ab / 6.02e11) * (SP + LP)
-    freeFrac  <- (1 - ro) * (1 - ro)          # (1 - ro)^2
-    boundFrac <- 2 * ro - ro * ro             # 2*ro - ro^2
-    d/dt(Ab) <- AbProd - beta_ab_elim * freeFrac * Ab - beta_cmp * boundFrac * Ab
+    frac_unbound  <- (1 - ro) * (1 - ro)          # (1 - ro)^2
+    frac_bound <- 2 * ro - ro * ro             # 2*ro - ro^2
+    d/dt(Ab) <- AbProd - beta_ab_elim * frac_unbound * Ab - beta_cmp * frac_bound * Ab
 
     # --- 6) Antigen PK with immune-mediated clearance (Eq 27 reduced form) ---
-    totBcells <- NB + aBn + aBm + MB
-    BCRpmole  <- (brn / 6.02e11) * totBcells
+    Bcells_total <- NB + aBn + aBm + MB
+    BCRpmole  <- (brn / 6.02e11) * Bcells_total
     AgSink    <- 2 * ro * beta_cmp * Ab + k_int_cplx * ro * BCRpmole
     d/dt(AgIS) <- -kaag * AgIS
     d/dt(Ag)   <-  kaag * AgIS - kel_ag * Ag - AgSink

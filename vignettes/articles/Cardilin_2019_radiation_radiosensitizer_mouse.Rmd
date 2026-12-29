@@ -78,7 +78,7 @@ The same information is available programmatically via
 | `lalpha` (LQ alpha) | 54.0 kGy^-1 = 0.054 1/Gy | Table 1 |
 | `abratio` (alpha/beta, fixed) | 10 Gy | Methods, "Computational methods" |
 | `lbRad` (enhancement of LQ kill; Eq. 3 symbol a) | 0.15 mL/ug | Table 1 row "b" (letters swapped; see Assumptions) |
-| `lb_rad_tot` (enhancement of IR_Tot; Eq. 7 symbol b) | 0.42 mL/ug | Table 1 row "a"; Figs. 5 and 6 |
+| `lb_rad_total` (enhancement of IR_Tot; Eq. 7 symbol b) | 0.42 mL/ug | Table 1 row "a"; Figs. 5 and 6 |
 | `lkel` (radiosensitizer elimination, fixed) | ln(2)/3 h^-1 = 5.55 1/day | Results, "Exposure to radiosensitizer" (half-life 3 h) |
 | `lvf` (radiosensitizer V/F, fixed) | 11.95 L/kg | Fig. 3 peaks 2.09 / 8.39 ug/mL (digitized); text: 2 and 8 ug/mL |
 | `radDose` (per fraction) | 2 Gy | Methods |
@@ -126,7 +126,7 @@ gam <- 0.0040
 alpha <- 0.054
 beta <- alpha / 10
 bRad <- 0.15
-bRadTot <- 0.42
+bRad_total <- 0.42
 vf <- 11.95
 kel <- log(2) / 3 * 24
 
@@ -260,7 +260,7 @@ end_knet <- typ |>
   select(arm, knet)
 c_peak <- c(A = 0, B = 0, C = 25 / vf, D = 100 / vf)
 irr <- c(A = 0, B = 1, C = 1, D = 1)
-closed <- kgrow * exp(-gam * 60 * irr * (1 + bRadTot * c_peak)) - kdeath
+closed <- kgrow * exp(-gam * 60 * irr * (1 + bRad_total * c_peak)) - kdeath
 fig5 <- tibble::tibble(
   arm = names(closed),
   simulated = end_knet$knet[match(names(closed), end_knet$arm)],
@@ -299,7 +299,7 @@ Setting `knet = 0` gives the TSE curve `D = log(kg / kk) / (gamma (1 + b C))`
 were digitized from the curve in Fig. 6 (left).
 
 ```{r figure-6}
-tse <- function(C) log(kgrow / kdeath) / (gam * (1 + bRadTot * C))
+tse <- function(C) log(kgrow / kdeath) / (gam * (1 + bRad_total * C))
 fig6 <- tibble::tibble(
   C = c(1, 2, 3, 4, 6, 8, 10, 12, 14.5),
   D_fig6 = c(74.6, 57.2, 46.7, 39.3, 30.0, 24.1, 20.0, 17.3, 14.7)
@@ -464,7 +464,7 @@ compares it with the simulated cohort and with the outcomes the paper reports
 in all mice at 100 mg/kg).
 
 ```{r eradication}
-ir_tot <- c(B = 60, C = 60 * (1 + bRadTot * 25 / vf), D = 60 * (1 + bRadTot * 100 / vf))
+ir_tot <- c(B = 60, C = 60 * (1 + bRad_total * 25 / vf), D = 60 * (1 + bRad_total * 100 / vf))
 p_erad <- 1 - pnorm(log(log(kgrow / kdeath) / ir_tot / gam) / 0.46)
 sim_erad <- vpc |>
   filter(time == 60, arm != "A") |>
@@ -505,7 +505,7 @@ half to two-thirds are eradicated at 25 mg/kg, and nearly all at 100 mg/kg.
   15 ug/mL) and the end-of-treatment net growth rates of Fig. 5. With 0.15
   there, curve C would stay at about +0.03 1/day instead of turning slightly
   negative. The packaged model therefore uses 0.42 mL/ug on `IR_Tot`
-  (`lb_rad_tot`) and 0.15 mL/ug on the LQ kill (`lbRad`). This also matches
+  (`lb_rad_total`) and 0.15 mL/ug on the LQ kill (`lbRad`). This also matches
   the reported 25% kill per fraction at 100 mg/kg. The same Table 1 letter
   swap occurs in the authors' 2018 paper.
 - **Eqs. 9-13 typography.** Eq. 9 prints `exp(-alpha IR_Tot)` and Eq. 13

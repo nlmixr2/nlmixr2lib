@@ -148,8 +148,8 @@ Xie_2000_m3g_rat <- function() {
     # amount to V_u,br (the latter has units of L/g-brain), giving
     # uM = umol/L on the same scale as Cu_pl.
     Cc     <- central     / vc
-    cu_br_csf <- brain_csf   / vubr1
-    cu_br_dp  <- brain_deep  / vubr2
+    c_brain_csf_unbound <- brain_csf   / vubr1
+    c_brain_deep_unbound  <- brain_deep  / vubr2
 
     # ---- ODE system (Xie 2000 Model B, equation 2, plus a one-cmt
     # plasma upstream representing Model A; paper Discussion p1789
@@ -158,9 +158,9 @@ Xie_2000_m3g_rat <- function() {
     # into the central ODE).
     d/dt(central)    <- -kel * central
     d/dt(brain_csf)  <-  cl_bbb_influx_density  * Cc -
-                         cl_bbb_efflux_density * cu_br_csf -
-                         q_brain    * (cu_br_csf - cu_br_dp)
-    d/dt(brain_deep) <-  q_brain    * (cu_br_csf - cu_br_dp)
+                         cl_bbb_efflux_density * c_brain_csf_unbound -
+                         q_brain    * (c_brain_csf_unbound - c_brain_deep_unbound)
+    d/dt(brain_deep) <-  q_brain    * (c_brain_csf_unbound - c_brain_deep_unbound)
 
     # ---- Observation: unbound M3G in brain ECF (paper-named output) ----
     # The plasma concentration Cc is computed above for diagnostic /
@@ -169,7 +169,7 @@ Xie_2000_m3g_rat <- function() {
     # fit (Model B, Table 3). The plasma error model belonging to Model A
     # is not tabulated in the published paper, so a plasma observation
     # with an invented residual-error magnitude would not be source-traceable.
-    Cbrain_csf <- cu_br_csf
+    Cbrain_csf <- c_brain_csf_unbound
     Cbrain_csf ~ prop(propSd)
   })
 }

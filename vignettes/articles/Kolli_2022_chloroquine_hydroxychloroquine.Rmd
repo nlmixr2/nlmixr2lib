@@ -506,7 +506,7 @@ sim_hcq_multi <- rxode2::rxSolve(
 
 plot_multi <- function(df, title_txt, ec_vals, caption_txt) {
   df_long <- df |>
-    dplyr::select(time_d, regimen, Blood = C_blood, Heart = C_heart, Liver = C_liver, Lung_Free = C_lung_free) |>
+    dplyr::select(time_d, regimen, Blood = C_blood, Heart = C_heart, Liver = C_liver, Lung_Free = C_lung_unbound) |>
     tidyr::pivot_longer(cols = c("Blood", "Heart", "Liver", "Lung_Free"), names_to = "Tissue", values_to = "Conc") |>
     dplyr::filter(Conc > 1e-3)
   ggplot(df_long, aes(x = time_d, y = Conc, colour = Tissue)) +
@@ -545,8 +545,8 @@ trough_extract <- function(df, drug_label) {
       Regimen = regimen,
       Sim_Blood = round(C_blood, 2),
       Sim_Heart = round(C_heart, 1),
-      Sim_LungFree = round(C_lung_free, 1),
-      Sim_LungIntFree = round(C_lung_inter_free, 2)
+      Sim_LungFree = round(C_lung_unbound, 1),
+      Sim_LungIntFree = round(C_lung_inter_unbound, 2)
     )
 }
 

@@ -235,6 +235,6 @@ Zhang_2018_estradiol_rat_pbpk <- function() {
 
     # 8. Observations (umol/L = uM); deterministic model (no residual error)
     Cc      <- c_blood
-    Cc_free <- c_blood * fu
+    Cc_unbound <- c_blood * fu
   })
 }

@@ -132,7 +132,7 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
   )
   paper_specific_parameters <- c(
     "dint",
-    "fudon",
+    "fu_plasma_don",
     "k_ileum_large_intestine",
     "k_jejunum_ileum",
     "length_jejunum",
@@ -213,7 +213,7 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     # =====================================================================
     bpr_don <- fixed(0.6523)
     label("DON blood:plasma ratio (unitless)") # S2, RDON = 0.6523 (Simcyp in silico)
-    fudon <- fixed(0.862)
+    fu_plasma_don <- fixed(0.862)
     label("DON fraction unbound in plasma (unitless)") # S2, FuDON = 0.862 (Simcyp in silico)
     pc_liver_numerator <- fixed(0.76)
     label("DON liver:blood partition numerator (unitless)") # S2, PLDON = 0.76 / RDON (Table S1 ratio 1.17)
@@ -350,9 +350,9 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     d/dt(rapid) <- QR * (CB - CVR)
     d/dt(slow) <- QS * (CB - CVS)
     d/dt(blood) <- (QL + QI) * CVLDON + QF * CVF + QS * CVS + QR * CVR -
-      (QL + QI + QF + QS + QR) * CB - GF * CB * fudon
+      (QL + QI + QF + QS + QR) * CB - GF * CB * fu_plasma_don
     d/dt(auc) <- blood
-    d/dt(urine) <- GF * CB * fudon
+    d/dt(urine) <- GF * CB * fu_plasma_don
 
     # =====================================================================
     # Observations (umol/L = uM). Whole-blood concentrations converted to

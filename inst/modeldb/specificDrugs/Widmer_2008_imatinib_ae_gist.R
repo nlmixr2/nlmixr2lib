@@ -83,14 +83,14 @@ Widmer_2008_imatinib_ae_gist <- function() {
     label("Increment from the cumulative logit of P(score <= 0) to that of P(score <= 1) (unitless)") # Figure 1 lower right (GIST), curves P(score >= 1) and P(score >= 2): 1.301 - 0.043; digitised, not printed
     logitstep2 <- 1.495
     label("Increment from the cumulative logit of P(score <= 1) to that of P(score <= 2) (unitless)") # Figure 1 lower right (GIST), curves P(score >= 2) and P(score >= 3): 0.043 - (-1.452); digitised, not printed
-    cov_aucu_imatinib_ae_count <- log(2.7)
+    cov_auc_imatinib_unbound_ae_count <- log(2.7)
     label("Log odds ratio for a higher side-effect score per doubling of the unbound AUC (unitless)") # Table 2, Free exposure, All GIST, 'Toxicity vs AUCu' OR 2.7 (+-0.6), P = 0.000; abstract 'odds ratio 2.7+-0.6 for a two-fold free AUC increase in GIST'
   })
 
   model({
     # Log2 exposure centred at 500 ug*h/L; the odds ratio is per doubling.
     lauc <- log2(AUCU_IMATINIB / 500)
-    drug <- cov_aucu_imatinib_ae_count * lauc
+    drug <- cov_auc_imatinib_unbound_ae_count * lauc
 
     # Cumulative probabilities P(score <= m).
     cum0 <- expit(logite0 - drug)

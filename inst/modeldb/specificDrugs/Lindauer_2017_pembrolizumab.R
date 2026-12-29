@@ -32,7 +32,7 @@ Lindauer_2017_pembrolizumab <- function() {
   paper_specific_compartments <- c(
     "tumor_vs",
     "tumor_is",
-    "tumor_es_ub",
+    "tumor_es_unbound",
     "tumor_es_b",
     "complex_blood",
     "complex_tumor",
@@ -51,7 +51,7 @@ Lindauer_2017_pembrolizumab <- function() {
     central = list(analyte = "pembrolizumab", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "pembrolizumab", units = "mg", specimen = "plasma", verified = FALSE),
     tumor_vs = list(analyte = "pembrolizumab", units = "mg", specimen = "tumor", verified = FALSE),
-    tumor_es_ub = list(analyte = "pembrolizumab", units = "mg", specimen = "tumor", verified = FALSE),
+    tumor_es_unbound = list(analyte = "pembrolizumab", units = "mg", specimen = "tumor", verified = FALSE),
     tumor_es_b = list(analyte = "pembrolizumab", units = "mg", specimen = "tumor", verified = FALSE),
     tumor_is = list(analyte = "pembrolizumab", units = "mg", specimen = "tumor", verified = FALSE),
     complex_blood = list(analyte = "pembrolizumab-PD-1 complex", units = "mg", specimen = "plasma", verified = FALSE),
@@ -268,7 +268,7 @@ Lindauer_2017_pembrolizumab <- function() {
     C2   <- peripheral1 / vp
     Cvs  <- tumor_vs    / v_vs
     Cis  <- tumor_is    / v_is
-    Ceub <- tumor_es_ub / v_es
+    Ceub <- tumor_es_unbound / v_es
     Ceb  <- tumor_es_b  / v_es
 
     # ---- FcRn conservation (FcRn_free + bound = fcrn_init total) ----
@@ -276,7 +276,7 @@ Lindauer_2017_pembrolizumab <- function() {
     # conservation pool; equivalent to the Shah & Betts steady-state
     # assumption). Free FcRn = total minus the FcRn-bound antibody
     # amount per endosomal volume.
-    fcrn_free <- fcrn_init - Ceb
+    fcrn_unbound <- fcrn_init - Ceb
 
     # ---- Pembrolizumab-PD-1 complex concentrations (nM) ----
     PD1b <- complex_blood / vc
@@ -341,9 +341,9 @@ Lindauer_2017_pembrolizumab <- function() {
 
     # Tumor endosomal unbound (amount, nmol/day; Lindauer 2017 supplement
     # "Endosomal space mAb unbound to FcRn")
-    d/dt(tumor_es_ub) <-
+    d/dt(tumor_es_unbound) <-
         clup_total * (Cvs + Cis) -
-      v_es * kon_fcrn  * Ceub * fcrn_free +
+      v_es * kon_fcrn  * Ceub * fcrn_unbound +
       v_es * koff_fcrn * Ceb -
       v_es * kdeg_endo * Ceub
 
@@ -352,7 +352,7 @@ Lindauer_2017_pembrolizumab <- function() {
     # term corrected to a proper FcRn-binding mass balance and the
     # outflow CLup recycling explicit)
     d/dt(tumor_es_b) <-
-        v_es * kon_fcrn  * Ceub * fcrn_free -
+        v_es * kon_fcrn  * Ceub * fcrn_unbound -
       v_es * koff_fcrn * Ceb -
       clup_total * Ceb
 
@@ -401,7 +401,7 @@ Lindauer_2017_pembrolizumab <- function() {
     peripheral1(0)   <- 0
     tumor_vs(0)      <- 0
     tumor_is(0)      <- 0
-    tumor_es_ub(0)   <- 0
+    tumor_es_unbound(0)   <- 0
     tumor_es_b(0)    <- 0
     complex_blood(0) <- 0
     complex_tumor(0) <- 0

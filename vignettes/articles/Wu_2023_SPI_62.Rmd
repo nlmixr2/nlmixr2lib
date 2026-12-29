@@ -175,7 +175,7 @@ The same information is recorded as an in-file comment beside each entry in
 | `lfdepot` (`F`) | fixed at 1 | Eq. 1 and Table 2 footnote a (F unknown; only apparent parameters estimated) |
 | `lkon` (`Kon`) | 8.43 1/(nM*h) | Table 2 (RSE 6%) |
 | `lkoff` (`Koff`) | 0.229 1/h | Table 2 (RSE 31%) |
-| `lrtot` (`Rtotal`) | 5460 nmol | Table 2 (RSE 7%) |
+| `ltarget_total` (`Rtotal`) | 5460 nmol | Table 2 (RSE 7%) |
 | `limax` (`Imax`) | 99.9% -> 0.999 | Table 2 (RSE 2%), stored as the fraction Eq. 10 consumes |
 | `lec50` (`IC50`) | 0.0787 nM | Table 2 (RSE 16%) |
 | `lhill` (`gamma`) | 0.441 | Table 2 (RSE 7%) |
@@ -183,7 +183,7 @@ The same information is recorded as an in-file comment beside each entry in
 | `etalcl` | 0.036201 | Table 2 IIV CL 19.2% (RSE 84%, shrinkage 21%) |
 | `etalktr` | 0.224745 | Table 2 IIV Ktr 50.2% (RSE 38%, shrinkage 7%) |
 | `etalkoff` | 0.882155 | Table 2 IIV Koff 119% (RSE 55%, shrinkage 15%) |
-| `etalrtot` | 0.072902 | Table 2 IIV Rtotal 27.5% (RSE 31%, shrinkage 9%) |
+| `etaltarget_total` | 0.072902 | Table 2 IIV Rtotal 27.5% (RSE 31%, shrinkage 9%) |
 | `etalec50` | 0.144987 | Table 2 IIV IC50 39.5% (RSE 63%, shrinkage 37%) |
 | `propSd` | 0.274 | Table 2 sigma_PK 27.4% (RSE 3%, shrinkage 7%) |
 | `propSd_hsd1activity` | 0.193 | Table 2 sigma_PD 19.3% (RSE 12%, shrinkage 5%) |

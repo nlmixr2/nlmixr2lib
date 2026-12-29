@@ -165,12 +165,12 @@ set_p <- function(p, ...) {
 ev_obs <- function(times, rate = 0, dur = 0, start = 0) {
   ev <- data.frame(
     id = 1L, time = times, amt = 0, rate = 0, evid = 0L,
-    cmt = "ET1_total_cent_amt"
+    cmt = "ET1_cent_amt_total"
   )
   if (rate > 0) {
     ev <- rbind(data.frame(
       id = 1L, time = start, amt = rate * dur, rate = rate, evid = 1L,
-      cmt = "ET1_total_cent_amt"
+      cmt = "ET1_cent_amt_total"
     ), ev)
   }
   ev

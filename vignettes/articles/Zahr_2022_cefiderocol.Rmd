@@ -45,7 +45,7 @@ albumin concentration of 40.5 g/L. The unbound fraction is therefore
 $f_U = 1/(1 + 0.036 \times ALB)$, and the clearance and volumes of the total
 drug are $f_U$ times the unbound ones.
 
-In the packaged model `central` and `peripheral1` hold drug amounts, `Cu` is
+In the packaged model `central` and `peripheral1` hold drug amounts, `Cc_unbound` is
 the unbound plasma concentration and `Cc` is the total plasma concentration
 (the observed quantity, with an exponential residual error). `fu` is returned
 as well. The canonical covariate `CRCL` carries the paper's CKD-EPI value in
@@ -169,24 +169,24 @@ ev_fig4 <- bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
 
 sim_fig4 <- rxode2::rxSolve(mod, ev_fig4, keep = "panel", returnType = "data.frame")
 stopifnot(
-  !anyNA(sim_fig4$Cu),
-  all(sim_fig4$Cu >= -1e-6 * max(sim_fig4$Cu))
+  !anyNA(sim_fig4$Cc_unbound),
+  all(sim_fig4$Cc_unbound >= -1e-6 * max(sim_fig4$Cc_unbound))
 )
 
 fig4_summary <- sim_fig4 |>
   group_by(panel, time) |>
   summarise(
-    mean = mean(Cu),
-    p05 = quantile(Cu, 0.05),
-    p95 = quantile(Cu, 0.95),
+    mean = mean(Cc_unbound),
+    p05 = quantile(Cc_unbound, 0.05),
+    p95 = quantile(Cc_unbound, 0.95),
     .groups = "drop"
   )
 ```
 
 ```{r figure4-plot, fig.height = 6}
 fig4_long <- fig4_summary |>
-  pivot_longer(c(mean, p05, p95), names_to = "statistic", values_to = "Cu")
-ggplot(fig4_long, aes(time, Cu, group = statistic, colour = statistic == "mean")) +
+  pivot_longer(c(mean, p05, p95), names_to = "statistic", values_to = "Cc_unbound")
+ggplot(fig4_long, aes(time, Cc_unbound, group = statistic, colour = statistic == "mean")) +
   geom_line() +
   geom_hline(yintercept = 4, linetype = "dashed") +
   scale_colour_manual(values = c(`TRUE` = "red", `FALSE` = "deepskyblue3"), guide = "none") +
@@ -217,14 +217,14 @@ digitised <- tribble(
 
 fig4_check <- digitised |>
   left_join(fig4_long, by = c("panel", "time", "statistic")) |>
-  mutate(pct_diff = 100 * (Cu - published) / published)
-stopifnot(!anyNA(fig4_check$Cu))
+  mutate(pct_diff = 100 * (Cc_unbound - published) / published)
+stopifnot(!anyNA(fig4_check$Cc_unbound))
 
 fig4_check |>
-  mutate(Cu = signif(Cu, 3), pct_diff = round(pct_diff, 1)) |>
+  mutate(Cc_unbound = signif(Cc_unbound, 3), pct_diff = round(pct_diff, 1)) |>
   rename(
     Panel = panel, "Time (h)" = time, Statistic = statistic,
-    "Figure 4 (mg/L)" = published, "Simulated (mg/L)" = Cu,
+    "Figure 4 (mg/L)" = published, "Simulated (mg/L)" = Cc_unbound,
     "Difference (%)" = pct_diff
   ) |>
   knitr::kable()
@@ -374,5 +374,5 @@ than the full 2 g every 8 h simulated here and are not a like-for-like target.
 * **Figure 4 replication.** The paper does not state the size or seed of its
   simulated cohorts; 200 patients per panel are simulated here.
 * **Unbound concentration.** As the authors note, unbound concentrations were
-  not measured; `Cu` is the model's prediction from the fixed binding
+  not measured; `Cc_unbound` is the model's prediction from the fixed binding
   constant.

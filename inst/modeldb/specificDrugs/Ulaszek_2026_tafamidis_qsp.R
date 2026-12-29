@@ -51,13 +51,13 @@ Ulaszek_2026_tafamidis_qsp <- function() {
   paper_specific_compartments <- c(
     "complex_ttr1",
     "complex_ttr2",
-    "ttr_free",
+    "ttr_unbound",
     "ttr_monomer",
     "complex_albumin",
     "albumin"
   )
   paper_specific_parameters <- c(
-    "k_ttr_free_ttr_monomer",
+    "k_ttr_unbound_ttr_monomer",
     "koff_complex_ttr1",
     "koff_complex_ttr2",
     "koff_alb",
@@ -78,7 +78,7 @@ Ulaszek_2026_tafamidis_qsp <- function() {
       specimen = "plasma",
       verified = TRUE
     ),
-    ttr_free = list(analyte = "unbound TTR tetramer", units = "umol/L", specimen = "plasma", verified = TRUE),
+    ttr_unbound = list(analyte = "unbound TTR tetramer", units = "umol/L", specimen = "plasma", verified = TRUE),
     ttr_monomer = list(analyte = "TTR monomer", units = "umol/L", specimen = "plasma", verified = TRUE),
     complex_albumin = list(
       analyte = "tafamidis-albumin complex",
@@ -167,7 +167,7 @@ Ulaszek_2026_tafamidis_qsp <- function() {
     label("First-order degradation rate constant of free TTR tetramer Tdeg (1/h)") # Section 2.4 Oppenheimer 0.363 1/day = 0.015125 1/h; supplement R script initial_params[2] = 0.015125
 
     # TTR tetramer-monomer kinetics (Table A2)
-    k_ttr_free_ttr_monomer <- fixed(0.0024)
+    k_ttr_unbound_ttr_monomer <- fixed(0.0024)
     label("Dissociation rate constant of unbound TTR tetramer into monomers kdiss (1/h)") # Table A2 'Dissociation rate of unbound TTR' = 0.0024 1/h
     kreassoc <- fixed(360000)
     label("Fourth-order reassociation rate constant of TTR monomers into tetramer, paper symbol ka (1/(uM^3*h))") # Table A2 'Association rate of unbound TTR' = 360,000 1/(uM^3*h)
@@ -216,14 +216,14 @@ Ulaszek_2026_tafamidis_qsp <- function() {
     ctaf <- CP_TAFAMIDIS_UM - (complex_ttr1 + 2 * complex_ttr2 + complex_albumin)
 
     # Eq 5: single-bound tafamidis-TTR complex
-    d/dt(complex_ttr1) <- -kdeg_bound * complex_ttr1 + kon_complex_ttr1 * ctaf * ttr_free - koff_complex_ttr1 * complex_ttr1 + koff_complex_ttr2 * complex_ttr2 - kon_complex_ttr2 * ctaf * complex_ttr1
+    d/dt(complex_ttr1) <- -kdeg_bound * complex_ttr1 + kon_complex_ttr1 * ctaf * ttr_unbound - koff_complex_ttr1 * complex_ttr1 + koff_complex_ttr2 * complex_ttr2 - kon_complex_ttr2 * ctaf * complex_ttr1
     # Eq 6: double-bound tafamidis-TTR complex
     d/dt(complex_ttr2) <- -kdeg_bound * complex_ttr2 + kon_complex_ttr2 * ctaf * complex_ttr1 - koff_complex_ttr2 * complex_ttr2
     # Eq 7: free TTR tetramer (synthesis, monomer reassociation, dissociation,
     # degradation, drug binding)
-    d/dt(ttr_free) <- ksyn + kreassoc * ttr_monomer^4 - (k_ttr_free_ttr_monomer + kdeg) * ttr_free - kon_complex_ttr1 * ctaf * ttr_free + koff_complex_ttr1 * complex_ttr1
+    d/dt(ttr_unbound) <- ksyn + kreassoc * ttr_monomer^4 - (k_ttr_unbound_ttr_monomer + kdeg) * ttr_unbound - kon_complex_ttr1 * ctaf * ttr_unbound + koff_complex_ttr1 * complex_ttr1
     # Eq 8: TTR monomer (four monomers per tetramer)
-    d/dt(ttr_monomer) <- 4 * k_ttr_free_ttr_monomer * ttr_free - 4 * kreassoc * ttr_monomer^4 - kdeg_monomer * ttr_monomer
+    d/dt(ttr_monomer) <- 4 * k_ttr_unbound_ttr_monomer * ttr_unbound - 4 * kreassoc * ttr_monomer^4 - kdeg_monomer * ttr_monomer
     # Eq 9: tafamidis-albumin complex
     d/dt(complex_albumin) <- kon_alb * ctaf * albumin - koff_alb * complex_albumin
     # Eq 10: free albumin
@@ -231,14 +231,14 @@ Ulaszek_2026_tafamidis_qsp <- function() {
 
     # Initial conditions (Simcyp odeInitStep): drug-free baseline with free
     # TTR at ksyn / kdeg (Eq 2), monomer from Eq A1, all albumin unbound
-    ttr_free(0) <- ksyn / kdeg
-    ttr_monomer(0) <- (k_ttr_free_ttr_monomer / kreassoc * ksyn / kdeg)^(1 / 4)
+    ttr_unbound(0) <- ksyn / kdeg
+    ttr_monomer(0) <- (k_ttr_unbound_ttr_monomer / kreassoc * ksyn / kdeg)^(1 / 4)
     albumin(0) <- ALB * 1e6 / mw_albumin
 
     # Outputs: bound and total TTR tetramer (the paper's surrogate of drug
     # action) and the unbound-to-total TTR ratio of Figure 4
     ttr_bound <- complex_ttr1 + complex_ttr2
-    ttr_total <- ttr_free + complex_ttr1 + complex_ttr2
-    ttr_unbound_ratio <- ttr_free / ttr_total
+    ttr_total <- ttr_unbound + complex_ttr1 + complex_ttr2
+    fu_ttr <- ttr_unbound / ttr_total
   })
 }

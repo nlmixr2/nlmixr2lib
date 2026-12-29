@@ -210,7 +210,7 @@ Inoue_2025_valemetostat_dose_interruption <- function() {
     # Inoue 2025 Table S10, 'Population mean' 0.413 (0.254,0.590); Rhat 1.00, ESS-bulk 14,309
 
     # ----- Exposure effect -----
-    cov_cssu_logit <- log(1.41)
+    cov_css_unbound_logit <- log(1.41)
     label("Log-odds of dose interruption due to a TEAE per 13.7 ng/mL increase in unbound valemetostat Cavgtte (unitless)")
     # Inoue 2025 Table S10, 'Unbound Cavg up to dose interruption (Cavgtte)' 1.41 (0.583,3.39); Rhat 1.00, ESS-bulk 14,657
 
@@ -355,7 +355,7 @@ Inoue_2025_valemetostat_dose_interruption <- function() {
                  cov_line_4l_plus_slope * LINE_4L_PLUS
 
     # ----- Linear exposure term on the standardized scale -----
-    expo_effect <- cov_cssu_logit * zexpo
+    expo_effect <- cov_css_unbound_logit * zexpo
 
     # ----- Linear predictor -----
     logit_dose_interruption <- logit_ref + expo_effect + cov_logit + cov_slope * zexpo

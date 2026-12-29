@@ -13,7 +13,7 @@ Wojciechowski_2022_domagrozumab <- function() {
     depot = list(analyte = "domagrozumab", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "domagrozumab", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "domagrozumab", units = "mg", specimen = "plasma", verified = FALSE),
-    total_target = list(analyte = "myostatin", units = "mg", specimen = "not applicable", verified = FALSE)
+    target_total = list(analyte = "myostatin", units = "mg", specimen = "not applicable", verified = FALSE)
   )
 
   covariateData <- list(
@@ -186,13 +186,13 @@ Wojciechowski_2022_domagrozumab <- function() {
 
     # Total myostatin (free + drug-myostatin complex) compartment (Eq. 4),
     # initial condition Eq. 6: total_target(0) = BASE.
-    d/dt(total_target) <-  ksyn - kdeg * total_target -
-                           (kint - kdeg) * Cc_nM * total_target / (kss + Cc_nM)
-    total_target(0)    <-  rbase_target
+    d/dt(target_total) <-  ksyn - kdeg * target_total -
+                           (kint - kdeg) * Cc_nM * target_total / (kss + Cc_nM)
+    target_total(0)    <-  rbase_target
 
     # ---- Observations ----
     Cc  <- Cc_nM           # Free domagrozumab concentration (nM)
-    Myo <- total_target    # Total myostatin concentration (nM)
+    Myo <- target_total    # Total myostatin concentration (nM)
 
     Cc  ~ lnorm(expSd)
     Myo ~ prop(propSd_Myo)

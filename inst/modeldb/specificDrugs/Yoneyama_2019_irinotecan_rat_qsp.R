@@ -388,8 +388,8 @@ Yoneyama_2019_irinotecan_rat_qsp <- function() {
     c_sn38_um <- central_sn38 / vc_sn38
     Cc_sn38 <- c_sn38_um * 1000
 
-    ent_tot <- ent1 + ent2 + ent3 + ent4 + ent5
-    ent_res_frac <- ent_tot / (5 * enbl)
+    ent_total <- ent1 + ent2 + ent3 + ent4 + ent5
+    ent_res_frac <- ent_total / (5 * enbl)
     fdbc <- (1 / ent_res_frac)^gamma
     # Supp 6 line 100: tolerance concentration is moderator4 / vc_sn38 (uM)
     kl_tadc <- kkill * c_sn38_um / (1 + tol_coef * moderator4 / vc_sn38)

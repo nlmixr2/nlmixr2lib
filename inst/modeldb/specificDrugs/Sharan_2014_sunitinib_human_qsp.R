@@ -34,7 +34,7 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     "lvcMet",
     "lvcSun",
     "lvegfHostBl",
-    "lvegfTotalBl",
+    "lvegfBl_total",
 
     "lvpMet",
     "lvpSun",
@@ -205,7 +205,7 @@ Sharan_2014_sunitinib_human_qsp <- function() {
 
     # ---- VEGF baselines and tumour (scenario inputs) -----------------------
     lvegfHostBl <- fixed(log(80)); label("Host (healthy-volunteer) baseline VEGF VEGF_HOST_BL (pg/mL)") # Methods: baseline VEGF in healthy subjects = 80 pg/ml (fixed)
-    lvegfTotalBl <- log(270); label("Baseline total plasma VEGF VEGF_TOTAL_BL (pg/mL)") # Clinical code default 270 pg/ml (mRCC); scenario input (SD 290, PD 270, etc.)
+    lvegfBl_total <- log(270); label("Baseline total plasma VEGF VEGF_TOTAL_BL (pg/mL)") # Clinical code default 270 pg/ml (mRCC); scenario input (SD 290, PD 270, etc.)
     lwtBl <- fixed(log(1)); label("Baseline (normalized) tumour volume WT_BL (unitless)") # Clinical code: WT_BL = 1 (normalized)
     kge <- 0; label("First-order tumour growth rate Kg (1/day)") # Methods: SD Kg=0, PR Kg=-0.012, PD Kg=0.006 1/day; scenario input
   })
@@ -238,7 +238,7 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     hill_feedback <- exp(lhill_feedback)
     koutVegf <- exp(lkoutVegf)
     vegfHostBl <- exp(lvegfHostBl)
-    vegfTotalBl <- exp(lvegfTotalBl)
+    vegfBl_total <- exp(lvegfBl_total)
     wtBl <- exp(lwtBl)
 
     # Sunitinib two-compartment PK (dose mg; conc mg/L * 1000 = ng/mL).
@@ -263,7 +263,7 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     cactive <- fuSun * csun + fuMet * cmet
     inhib <- cactive^hill_inhibition / (ic50^hill_inhibition + cactive^hill_inhibition)
     sv <- emaxVegf * vegf / (kdVegf + vegf) * (1 - inhib)
-    sv0 <- emaxVegf * vegfTotalBl / (kdVegf + vegfTotalBl)
+    sv0 <- emaxVegf * vegfBl_total / (kdVegf + vegfBl_total)
 
     # Signal transduction (Eq. 2-7).
     d/dt(ras) <- (1 / mtt_signal) * (sv / sv0 - ras)
@@ -288,7 +288,7 @@ Sharan_2014_sunitinib_human_qsp <- function() {
 
     # Host and tumour VEGF production (Eq. 8, 13, 23-25).
     ksynVegfH <- koutVegf * vegfHostBl
-    vegfTmBl <- vegfTotalBl - vegfHostBl
+    vegfTmBl <- vegfBl_total - vegfHostBl
     ksynVegf0Tm <- koutVegf * vegfTmBl / wtBl
     ksynVegfTm <- ksynVegf0Tm * tumor
 
@@ -296,7 +296,7 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     stimVegf <- 1 + alpha * abs(fb)^hill_feedback / (alpha50^hill_feedback + abs(fb)^hill_feedback)
     d/dt(vegf) <- (ksynVegfH + ksynVegfTm) * stimVegf - koutVegf * vegf
     d/dt(vegf_host) <- ksynVegfH * stimVegf - koutVegf * vegf_host
-    vegf(0) <- vegfTotalBl
+    vegf(0) <- vegfBl_total
     vegf_host(0) <- vegfHostBl
 
     # Outputs: sunitinib and SU12662 plasma concentrations (ng/mL), total

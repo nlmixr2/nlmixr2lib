@@ -218,7 +218,7 @@ Inoue_2025_valemetostat_thrombocytopenia <- function() {
     # Inoue 2025 Table S7, 'Population mean' 0.222 (0.108, 0.387); Rhat 1.00, ESS-bulk 14,848
 
     # ----- Exposure effect -----
-    cov_cssu_logit <- log(2.14)
+    cov_css_unbound_logit <- log(2.14)
     label("Log-odds of CTCAE grade >= 3 thrombocytopenia per 13.7 ng/mL increase in unbound valemetostat Cavgtte (unitless)")
     # Inoue 2025 Table S7, 'Unbound Cavg up to thrombocytopenia (Cavgtte)' 2.14 (0.858, 5.69); Rhat 1.00, ESS-bulk 14,476
 
@@ -372,7 +372,7 @@ Inoue_2025_valemetostat_thrombocytopenia <- function() {
                  cov_line_4l_plus_slope * LINE_4L_PLUS
 
     # ----- Linear exposure term on the standardized scale -----
-    expo_effect <- cov_cssu_logit * zexpo
+    expo_effect <- cov_css_unbound_logit * zexpo
 
     # ----- Linear predictor -----
     logit_plt_decrease <- logit_ref + expo_effect + cov_logit + cov_slope * zexpo

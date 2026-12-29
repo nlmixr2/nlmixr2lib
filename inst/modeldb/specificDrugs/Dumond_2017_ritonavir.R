@@ -198,7 +198,7 @@ Dumond_2017_ritonavir <- function() {
     # streams are encoded as independent here.
     # ==================================================================
     propSd <- 0.414; label("Proportional residual error on total plasma ritonavir Cc (fraction)") # Table 2 RTV residual error, Total = 41.4% CV (RSE 20%); bootstrap 45.5 (35.3-56.0)
-    propSd_Cu <- 0.344; label("Proportional residual error on unbound plasma ritonavir Cu (fraction)") # Table 2 RTV residual error, Unbound = 34.4% CV (RSE 33%); bootstrap 36.7 (28.7-45.7)
+    propSd_Cc_unbound <- 0.344; label("Proportional residual error on unbound plasma ritonavir Cu (fraction)") # Table 2 RTV residual error, Unbound = 34.4% CV (RSE 33%); bootstrap 36.7 (28.7-45.7)
   })
 
   model({
@@ -234,15 +234,15 @@ Dumond_2017_ritonavir <- function() {
     # unbound volume gives the unbound concentration and dividing that
     # by fu gives the total concentration. Equivalently
     # Cc = central / (vc * fu) = central / (V/F).
-    Cu <- central / vc
-    Cc <- Cu / fu
+    Cc_unbound <- central / vc
+    Cc <- Cc_unbound / fu
 
     # ---- ODE system -------------------------------------------------
     # Control stream $DES:
     #   DADT(1) = -KA*A(1)
     #   DADT(2) =  KA*A(1) - CL/V*A(2)
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - cl * Cu
+    d/dt(central) <- ka * depot - cl * Cc_unbound
 
     # ---- Absorption lag ---------------------------------------------
     # Control stream ALAG1 targets compartment 1 = COMP(DEPOT).
@@ -250,6 +250,6 @@ Dumond_2017_ritonavir <- function() {
 
     # ---- Residual error ---------------------------------------------
     Cc ~ prop(propSd)
-    Cu ~ prop(propSd_Cu)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
   })
 }

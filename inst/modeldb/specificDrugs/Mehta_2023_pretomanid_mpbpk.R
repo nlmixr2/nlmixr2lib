@@ -176,9 +176,9 @@ Mehta_2023_pretomanid_mpbpk <- function() {
     qt1    <- qc * ft1               # flow to peripheral2
     vlu    <- 0.0076 * WT            # total lung volume; Brown 1997 Table 7
     vbl    <- (0.0514 + 0.0257) * WT # blood reservoir = venous + arterial
-    vt_tot <- WT - vlu - vbl         # residual body volume
-    vt     <- vt_tot * (1 - ft1)     # peripheral1 volume
-    vt1    <- vt_tot * ft1           # peripheral2 volume
+    vt_total <- WT - vlu - vbl         # residual body volume
+    vt     <- vt_total * (1 - ft1)     # peripheral1 volume
+    vt1    <- vt_total * ft1           # peripheral2 volume
 
     # Lesion and uninvolved-lung volumes and exchange rate constants
     # k_i = Qc / V_i (main-text equation 2).

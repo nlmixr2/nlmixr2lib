@@ -311,19 +311,19 @@ Zhang_2025_abemaciclib_qsp <- function() {
     # albumin 3.1 g/dL, and model() re-scales them to any other albumin with
     # the same Eq 2 (see the algebra in the model() comment).
     # ======================================================================
-    fup_abe <- fixed(0.039)
+    fu_plasma_abe <- fixed(0.039)
     label("Fraction of abemaciclib unbound in plasma at the reference albumin of 3.1 g/dL (unitless)")
     # Zhang 2025 Table 1, f_up row, ABE column.
 
-    fup_m2 <- fixed(0.093)
+    fu_plasma_m2 <- fixed(0.093)
     label("Fraction of M2 unbound in plasma at the reference albumin of 3.1 g/dL (unitless)")
     # Zhang 2025 Table 1, f_up row, M2 column.
 
-    fup_m18 <- fixed(0.046)
+    fu_plasma_m18 <- fixed(0.046)
     label("Fraction of M18 unbound in plasma at the reference albumin of 3.1 g/dL (unitless)")
     # Zhang 2025 Table 1, f_up row, M18 column.
 
-    fup_m20 <- fixed(0.030)
+    fu_plasma_m20 <- fixed(0.030)
     label("Fraction of M20 unbound in plasma at the reference albumin of 3.1 g/dL (unitless)")
     # Zhang 2025 Table 1, f_up row, M20 column.
 
@@ -464,10 +464,10 @@ Zhang_2025_abemaciclib_qsp <- function() {
     #    So the scaling below uses only printed numbers, and reduces exactly
     #    to the Table 1 fup values when ALB = alb_ref = 31 g/L.
     # =====================================================================
-    fu_abe <- 1 / (1 + (1 / fup_abe - 1) / alb_ref * ALB)
-    fu_m2  <- 1 / (1 + (1 / fup_m2  - 1) / alb_ref * ALB)
-    fu_m18 <- 1 / (1 + (1 / fup_m18 - 1) / alb_ref * ALB)
-    fu_m20 <- 1 / (1 + (1 / fup_m20 - 1) / alb_ref * ALB)
+    fu_abe <- 1 / (1 + (1 / fu_plasma_abe - 1) / alb_ref * ALB)
+    fu_m2  <- 1 / (1 + (1 / fu_plasma_m2  - 1) / alb_ref * ALB)
+    fu_m18 <- 1 / (1 + (1 / fu_plasma_m18 - 1) / alb_ref * ALB)
+    fu_m20 <- 1 / (1 + (1 / fu_plasma_m20 - 1) / alb_ref * ALB)
 
     # =====================================================================
     # 2. Free plasma concentrations, converted from the ng/mL covariates to
@@ -502,11 +502,11 @@ Zhang_2025_abemaciclib_qsp <- function() {
     #    whereas the shared-pool form below is bounded by construction and
     #    reproduces both of the Section 3.6 prose claims at 150 mg BID.
     # =====================================================================
-    free_cdk4 <- cdk0 - (complex_cdk4_abe + complex_cdk4_m2 + complex_cdk4_m18 + complex_cdk4_m20)
-    free_cdk6 <- cdk0 - (complex_cdk6_abe + complex_cdk6_m2 + complex_cdk6_m18 + complex_cdk6_m20)
+    cdk4_unbound <- cdk0 - (complex_cdk4_abe + complex_cdk4_m2 + complex_cdk4_m18 + complex_cdk4_m20)
+    cdk6_unbound <- cdk0 - (complex_cdk6_abe + complex_cdk6_m2 + complex_cdk6_m18 + complex_cdk6_m20)
 
-    free_cdk4_csf <- cdk0 - (complex_cdk4_abe_csf + complex_cdk4_m2_csf + complex_cdk4_m18_csf + complex_cdk4_m20_csf)
-    free_cdk6_csf <- cdk0 - (complex_cdk6_abe_csf + complex_cdk6_m2_csf + complex_cdk6_m18_csf + complex_cdk6_m20_csf)
+    csf_cdk4_unbound <- cdk0 - (complex_cdk4_abe_csf + complex_cdk4_m2_csf + complex_cdk4_m18_csf + complex_cdk4_m20_csf)
+    csf_cdk6_unbound <- cdk0 - (complex_cdk6_abe_csf + complex_cdk6_m2_csf + complex_cdk6_m18_csf + complex_cdk6_m20_csf)
 
     # =====================================================================
     # 5. Target engagement. Zhang 2025 Eq 1, transcribed from the PDF:
@@ -514,25 +514,25 @@ Zhang_2025_abemaciclib_qsp <- function() {
     #    where N is the drug-CDK complex. koff/Kd is the association rate
     #    constant. Applied per analyte, per isoform, in plasma and in CSF.
     # =====================================================================
-    d/dt(complex_cdk4_abe) <- koff / kd4_abe * free_cdk4 * cf_abe - koff * complex_cdk4_abe
-    d/dt(complex_cdk4_m2)  <- koff / kd4_m2  * free_cdk4 * cf_m2  - koff * complex_cdk4_m2
-    d/dt(complex_cdk4_m18) <- koff / kd4_m18 * free_cdk4 * cf_m18 - koff * complex_cdk4_m18
-    d/dt(complex_cdk4_m20) <- koff / kd4_m20 * free_cdk4 * cf_m20 - koff * complex_cdk4_m20
+    d/dt(complex_cdk4_abe) <- koff / kd4_abe * cdk4_unbound * cf_abe - koff * complex_cdk4_abe
+    d/dt(complex_cdk4_m2)  <- koff / kd4_m2  * cdk4_unbound * cf_m2  - koff * complex_cdk4_m2
+    d/dt(complex_cdk4_m18) <- koff / kd4_m18 * cdk4_unbound * cf_m18 - koff * complex_cdk4_m18
+    d/dt(complex_cdk4_m20) <- koff / kd4_m20 * cdk4_unbound * cf_m20 - koff * complex_cdk4_m20
 
-    d/dt(complex_cdk6_abe) <- koff / kd6_abe * free_cdk6 * cf_abe - koff * complex_cdk6_abe
-    d/dt(complex_cdk6_m2)  <- koff / kd6_m2  * free_cdk6 * cf_m2  - koff * complex_cdk6_m2
-    d/dt(complex_cdk6_m18) <- koff / kd6_m18 * free_cdk6 * cf_m18 - koff * complex_cdk6_m18
-    d/dt(complex_cdk6_m20) <- koff / kd6_m20 * free_cdk6 * cf_m20 - koff * complex_cdk6_m20
+    d/dt(complex_cdk6_abe) <- koff / kd6_abe * cdk6_unbound * cf_abe - koff * complex_cdk6_abe
+    d/dt(complex_cdk6_m2)  <- koff / kd6_m2  * cdk6_unbound * cf_m2  - koff * complex_cdk6_m2
+    d/dt(complex_cdk6_m18) <- koff / kd6_m18 * cdk6_unbound * cf_m18 - koff * complex_cdk6_m18
+    d/dt(complex_cdk6_m20) <- koff / kd6_m20 * cdk6_unbound * cf_m20 - koff * complex_cdk6_m20
 
-    d/dt(complex_cdk4_abe_csf) <- koff / kd4_abe * free_cdk4_csf * ccsf_abe - koff * complex_cdk4_abe_csf
-    d/dt(complex_cdk4_m2_csf)  <- koff / kd4_m2  * free_cdk4_csf * ccsf_m2  - koff * complex_cdk4_m2_csf
-    d/dt(complex_cdk4_m18_csf) <- koff / kd4_m18 * free_cdk4_csf * ccsf_m18 - koff * complex_cdk4_m18_csf
-    d/dt(complex_cdk4_m20_csf) <- koff / kd4_m20 * free_cdk4_csf * ccsf_m20 - koff * complex_cdk4_m20_csf
+    d/dt(complex_cdk4_abe_csf) <- koff / kd4_abe * csf_cdk4_unbound * ccsf_abe - koff * complex_cdk4_abe_csf
+    d/dt(complex_cdk4_m2_csf)  <- koff / kd4_m2  * csf_cdk4_unbound * ccsf_m2  - koff * complex_cdk4_m2_csf
+    d/dt(complex_cdk4_m18_csf) <- koff / kd4_m18 * csf_cdk4_unbound * ccsf_m18 - koff * complex_cdk4_m18_csf
+    d/dt(complex_cdk4_m20_csf) <- koff / kd4_m20 * csf_cdk4_unbound * ccsf_m20 - koff * complex_cdk4_m20_csf
 
-    d/dt(complex_cdk6_abe_csf) <- koff / kd6_abe * free_cdk6_csf * ccsf_abe - koff * complex_cdk6_abe_csf
-    d/dt(complex_cdk6_m2_csf)  <- koff / kd6_m2  * free_cdk6_csf * ccsf_m2  - koff * complex_cdk6_m2_csf
-    d/dt(complex_cdk6_m18_csf) <- koff / kd6_m18 * free_cdk6_csf * ccsf_m18 - koff * complex_cdk6_m18_csf
-    d/dt(complex_cdk6_m20_csf) <- koff / kd6_m20 * free_cdk6_csf * ccsf_m20 - koff * complex_cdk6_m20_csf
+    d/dt(complex_cdk6_abe_csf) <- koff / kd6_abe * csf_cdk6_unbound * ccsf_abe - koff * complex_cdk6_abe_csf
+    d/dt(complex_cdk6_m2_csf)  <- koff / kd6_m2  * csf_cdk6_unbound * ccsf_m2  - koff * complex_cdk6_m2_csf
+    d/dt(complex_cdk6_m18_csf) <- koff / kd6_m18 * csf_cdk6_unbound * ccsf_m18 - koff * complex_cdk6_m18_csf
+    d/dt(complex_cdk6_m20_csf) <- koff / kd6_m20 * csf_cdk6_unbound * ccsf_m20 - koff * complex_cdk6_m20_csf
 
     # =====================================================================
     # 6. Total occupancy per isoform per matrix, as a percentage.
@@ -543,10 +543,10 @@ Zhang_2025_abemaciclib_qsp <- function() {
     #    The paper's efficacy threshold is a TROUGH occupancy of at least 90%
     #    (Methods 2.6).
     # =====================================================================
-    occCdk4Plasma <- 100 * (cdk0 - free_cdk4)     / cdk0
-    occCdk6Plasma <- 100 * (cdk0 - free_cdk6)     / cdk0
-    occCdk4Csf    <- 100 * (cdk0 - free_cdk4_csf) / cdk0
-    occCdk6Csf    <- 100 * (cdk0 - free_cdk6_csf) / cdk0
+    occCdk4Plasma <- 100 * (cdk0 - cdk4_unbound)     / cdk0
+    occCdk6Plasma <- 100 * (cdk0 - cdk6_unbound)     / cdk0
+    occCdk4Csf    <- 100 * (cdk0 - csf_cdk4_unbound) / cdk0
+    occCdk6Csf    <- 100 * (cdk0 - csf_cdk6_unbound) / cdk0
 
     # =====================================================================
     # 7. Biomarker (cell-cycle transit) model. Zhang 2025 Eqs 4-6, with the
@@ -613,9 +613,9 @@ Zhang_2025_abemaciclib_qsp <- function() {
     topoPct <- 100 * topo2a / (k_precursor_prb * prb0 / khh)
 
     # Mass-balance check quantities: each equals cdk0 at all times.
-    totalCdk4Plasma <- free_cdk4     + complex_cdk4_abe     + complex_cdk4_m2     + complex_cdk4_m18     + complex_cdk4_m20
-    totalCdk6Plasma <- free_cdk6     + complex_cdk6_abe     + complex_cdk6_m2     + complex_cdk6_m18     + complex_cdk6_m20
-    totalCdk4Csf    <- free_cdk4_csf + complex_cdk4_abe_csf + complex_cdk4_m2_csf + complex_cdk4_m18_csf + complex_cdk4_m20_csf
-    totalCdk6Csf    <- free_cdk6_csf + complex_cdk6_abe_csf + complex_cdk6_m2_csf + complex_cdk6_m18_csf + complex_cdk6_m20_csf
+    plasma_cdk4_total <- cdk4_unbound     + complex_cdk4_abe     + complex_cdk4_m2     + complex_cdk4_m18     + complex_cdk4_m20
+    plasma_cdk6_total <- cdk6_unbound     + complex_cdk6_abe     + complex_cdk6_m2     + complex_cdk6_m18     + complex_cdk6_m20
+    csf_cdk4_total    <- csf_cdk4_unbound + complex_cdk4_abe_csf + complex_cdk4_m2_csf + complex_cdk4_m18_csf + complex_cdk4_m20_csf
+    csf_cdk6_total    <- csf_cdk6_unbound + complex_cdk6_abe_csf + complex_cdk6_m2_csf + complex_cdk6_m18_csf + complex_cdk6_m20_csf
   })
 }

@@ -114,7 +114,7 @@ conservation <- tibble::tibble(
   `Terminal product` = c("free MA", "free CA", "free IN (INT)"),
   `Expected (mM)` = c(tot_gag, tot_gag, GagPol0),
   `Simulated at completion (mM)` = signif(c(
-    tail(sim$MA, 1), tail(sim$freeCA, 1), tail(sim$INT, 1)
+    tail(sim$MA, 1), tail(sim$CA_liberated, 1), tail(sim$INT, 1)
   ), 6)
 )
 conservation |> knitr::kable(caption = "Mass conservation of terminal cleavage products at full processing (t = 7200 s).")
@@ -127,7 +127,7 @@ conservation |> knitr::kable(caption = "Mass conservation of terminal cleavage p
 # fragment's worth of mass.
 stopifnot(
   abs(tail(sim$MA, 1) / tot_gag - 1) < 1e-3,
-  abs(tail(sim$freeCA, 1) / tot_gag - 1) < 1e-3,
+  abs(tail(sim$CA_liberated, 1) / tot_gag - 1) < 1e-3,
   abs(tail(sim$INT, 1) / GagPol0 - 1) < 1e-3
 )
 ```
@@ -151,7 +151,7 @@ fig2 <- sim |>
   dplyr::transmute(
     `time (min)` = time / 60,
     `CA.SP1 (CA_p2)` = CASP1,
-    `free CA` = freeCA
+    `free CA` = CA_liberated
   ) |>
   tidyr::pivot_longer(-`time (min)`, names_to = "species", values_to = "conc")
 
@@ -160,7 +160,7 @@ fig2 <- sim |>
 t <- sim$time
 above_casp1 <- which(sim$CASP1 >= casp1_thr)
 vmt_casp1 <- t[max(above_casp1) + 1]
-ca_ok <- which(sim$freeCA >= ca_thr)
+ca_ok <- which(sim$CA_liberated >= ca_thr)
 t_ca <- t[min(ca_ok)]
 vmt <- max(vmt_casp1, t_ca)
 
@@ -203,7 +203,7 @@ stopifnot(
   t_ca < vmt_casp1,
   # Total proteolytic activity peaks late in the process (paper ~39 min).
   etot_peak_min > 25, etot_peak_min < 45,
-  !anyNA(sim$CASP1), !anyNA(sim$freeCA)
+  !anyNA(sim$CASP1), !anyNA(sim$CA_liberated)
 )
 ```
 
@@ -229,7 +229,7 @@ vmt_at <- function(dar) {
     return(NA_real_)
   }
   vc <- tt[max(ab) + 1]
-  ca <- which(s$freeCA >= ca_thr)
+  ca <- which(s$CA_liberated >= ca_thr)
   if (!length(ca)) {
     return(NA_real_)
   }

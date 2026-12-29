@@ -142,8 +142,8 @@ events <- make_events(cov, regimens, obs_times)
 # Simulation
 
 Observation rows sit on the `central` state with `dvid = 1`; rxode2 returns
-every model output (total alirocumab `Cc`, total PCSK9 `Ctotal_target`,
-`ldl`, free PCSK9 `pfree`) on each of those rows. Concentrations below are
+every model output (total alirocumab `Cc`, total PCSK9 `Ctarget_total`,
+`ldl`, free PCSK9 `target_conc_unbound`) on each of those rows. Concentrations below are
 individual predictions (between-subject variability, no residual error).
 
 ```{r simulate}
@@ -159,7 +159,7 @@ stopifnot(!anyNA(sim$Cc), !anyNA(sim$ldl))
 ```{r vpc, fig.height = 8}
 vpc <- sim |>
   select(treatment, time, `Total alirocumab (nM)` = Cc,
-         `Total PCSK9 (nM)` = Ctotal_target, `Free PCSK9 (nM)` = pfree,
+         `Total PCSK9 (nM)` = Ctarget_total, `Free PCSK9 (nM)` = target_conc_unbound,
          `LDL-C change from baseline (%)` = ldl_pct) |>
   pivot_longer(-c(treatment, time), names_to = "output") |>
   group_by(treatment, time, output) |>
@@ -199,7 +199,7 @@ typ <- rxode2::rxSolve(ui, typ_events, omega = NA, sigma = NA,
 
 typ |>
   select(treatment, statin, time, `a: Total alirocumab (nM)` = Cc,
-         `b: Free PCSK9 (nM)` = pfree, `c: LDL-C change from baseline (%)` = ldl_pct) |>
+         `b: Free PCSK9 (nM)` = target_conc_unbound, `c: LDL-C change from baseline (%)` = ldl_pct) |>
   pivot_longer(-c(treatment, statin, time), names_to = "panel") |>
   ggplot(aes(time, value, colour = treatment, linetype = statin)) +
   geom_line() +
@@ -216,7 +216,7 @@ fig4 <- typ |>
   group_by(treatment, CONMED_STATIN) |>
   summarise(
     cmax_first = max(Cc[time < 14]),
-    pfree_day14 = pfree[time == 13.5],
+    pfree_day14 = target_conc_unbound[time == 13.5],
     ldl_plateau = min(ldl_pct),
     .groups = "drop"
   )
@@ -372,7 +372,7 @@ closed_form <- 100 * imax_typ * h0
 mech_summary <- mech |>
   group_by(treatment, CONMED_STATIN) |>
   summarise(
-    ptot_range = diff(range(Ctotal_target)),
+    ptot_range = diff(range(Ctarget_total)),
     ldl_range = diff(range(ldl)),
     max_ldl_drop = 100 * (1 - min(ldl) / 140),
     .groups = "drop"

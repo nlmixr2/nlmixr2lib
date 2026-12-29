@@ -36,10 +36,10 @@ Hallow_2024_endothelin1_qsp <- function() {
 
   paper_specific_compartments <- c(
     "big_et",
-    "et1_tot_t",
-    "et1_tot_p",
-    "et1_tot_p_lab",
-    "et1_tot_t_lab",
+    "et1_t_total",
+    "et1_p_total",
+    "et1_p_lab_total",
+    "et1_t_lab_total",
     "era_t"
   )
   paper_specific_parameters <- c(
@@ -52,12 +52,13 @@ Hallow_2024_endothelin1_qsp <- function() {
     "fb_t",
     "k_era_t",
     "kia",
-    "kib"
+    "kib",
+    "receptor_p_total"
   )
 
   # Infusions enter big_et (Hunter 2017 Big ET-1), et1_tot_p (Kaasjager 1997
   # and Bohm 2003 unlabeled ET-1), or et1_tot_p_lab (Parker 1999 tracer ET-1).
-  dosing <- c("big_et", "et1_tot_p", "et1_tot_p_lab")
+  dosing <- c("big_et", "et1_p_total", "et1_p_lab_total")
 
   covariateData <- list(
     CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = list(
@@ -99,25 +100,25 @@ Hallow_2024_endothelin1_qsp <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    et1_tot_t = list(
+    et1_t_total = list(
       analyte = "endothelin-1 (unlabeled, total free plus ETA/ETB-bound)",
       units = "pmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    et1_tot_p = list(
+    et1_p_total = list(
       analyte = "endothelin-1 (unlabeled, total free plus ETA/ETB-bound)",
       units = "pmol",
       specimen = "plasma",
       verified = TRUE
     ),
-    et1_tot_p_lab = list(
+    et1_p_lab_total = list(
       analyte = "radiolabeled endothelin-1 (total free plus ETA/ETB-bound)",
       units = "pmol",
       specimen = "plasma",
       verified = TRUE
     ),
-    et1_tot_t_lab = list(
+    et1_t_lab_total = list(
       analyte = "radiolabeled endothelin-1 (total free plus ETA/ETB-bound)",
       units = "pmol",
       specimen = "tissue",
@@ -175,7 +176,7 @@ Hallow_2024_endothelin1_qsp <- function() {
     ece_kaasjager <- 27; label("Endothelin converting enzyme concentration, Kaasjager 1997 study (nmol/L)") # Table 1 row '[ECE]' Kaasjager = 27 nmol/L (10.7% RSE), estimated
 
     # Estimated plasma receptor density and ETB subtype fractions (Table 1)
-    rtot_p <- 460; label("Total ETA plus ETB receptor concentration in plasma Rtot,p (pmol/L)") # Table 1 row 'Rtot,p' = 460 pmol/L (1.2% RSE), estimated; Rtot_cent in modelfile.R
+    receptor_p_total <- 460; label("Total ETA plus ETB receptor concentration in plasma Rtot,p (pmol/L)") # Table 1 row 'Rtot,p' = 460 pmol/L (1.2% RSE), estimated; Rtot_cent in modelfile.R
     fb_t <- 0.65; label("Fraction of tissue receptors that are ETB, fB,t (fraction)") # Table 1 row 'fB,t' = 0.65 (11% RSE), estimated; ETB_internalization_fraction in modelfile.R
     fb_p <- 0.8; label("Fraction of plasma receptors that are ETB, fB,c (fraction)") # Table 1 row 'fB,c' = 0.8 (15% RSE), estimated; ETB_internalization_fraction_cent in modelfile.R
 
@@ -201,7 +202,7 @@ Hallow_2024_endothelin1_qsp <- function() {
     # Intercompartmental flows (L/min) and plasma internalization capacity (pmol/min)
     q_pt <- k12 * vc
     q_tp <- k21 * vp
-    qint_p <- kint * rtot_p * vc
+    qint_p <- kint * receptor_p_total * vc
 
     # Endogenous Big ET-1 production rate (pmol/min; Eq 10)
     prod_biget <- ece_pm * kcat_km * biget0 * vp
@@ -211,48 +212,48 @@ Hallow_2024_endothelin1_qsp <- function() {
 
     # Baseline tissue internalization capacity (pmol/min) and total receptor density (pmol/L; Eq 12)
     qint_t <- (prod_biget - q_tp * et1_t0 + q_pt * et1_p0) / (et1_t0 / (kd + et1_t0))
-    rtot_t <- qint_t / (kint * vp)
+    receptor_t_total <- qint_t / (kint * vp)
 
     # Constant receptor subtype concentrations (pmol/L; Eqs 13-14)
-    eta_tot_p <- (1 - fb_p) * rtot_p
-    etb_tot_p <- fb_p * rtot_p
-    eta_tot_t <- (1 - fb_t) * rtot_t
-    etb_tot_t <- fb_t * rtot_t
+    eta_p_total <- (1 - fb_p) * receptor_p_total
+    etb_p_total <- fb_p * receptor_p_total
+    eta_t_total <- (1 - fb_t) * receptor_t_total
+    etb_t_total <- fb_t * receptor_t_total
 
     # Baseline bound complexes and total (free + bound) ET-1 concentrations (pmol/L; Eqs 2, 15-16)
-    et1_eta_p0 <- eta_tot_p * et1_p0 / (kd + et1_p0)
-    et1_etb_p0 <- etb_tot_p * et1_p0 / (kd + et1_p0)
-    et1_tot_p0 <- et1_p0 + et1_eta_p0 + et1_etb_p0
+    et1_eta_p0 <- eta_p_total * et1_p0 / (kd + et1_p0)
+    et1_etb_p0 <- etb_p_total * et1_p0 / (kd + et1_p0)
+    et1_p_total0 <- et1_p0 + et1_eta_p0 + et1_etb_p0
 
-    et1_eta_t0 <- eta_tot_t * et1_t0 / (kd + et1_t0)
-    et1_etb_t0 <- etb_tot_t * et1_t0 / (kd + et1_t0)
-    et1_tot_t0 <- et1_t0 + et1_eta_t0 + et1_etb_t0
+    et1_eta_t0 <- eta_t_total * et1_t0 / (kd + et1_t0)
+    et1_etb_t0 <- etb_t_total * et1_t0 / (kd + et1_t0)
+    et1_t_total0 <- et1_t0 + et1_eta_t0 + et1_etb_t0
 
     # 3. Initial conditions (amounts in pmol; era_t in nmol/L)
     big_et(0) <- biget0 * vp
-    et1_tot_t(0) <- et1_tot_t0 * vp
-    et1_tot_p(0) <- et1_tot_p0 * vc
-    et1_tot_p_lab(0) <- 0
-    et1_tot_t_lab(0) <- 0
+    et1_t_total(0) <- et1_t_total0 * vp
+    et1_p_total(0) <- et1_p_total0 * vc
+    et1_p_lab_total(0) <- 0
+    et1_t_lab_total(0) <- 0
     era_t(0) <- 0
 
     # 4. State concentrations (pmol/L) and unlabeled/labeled split
     c_biget <- big_et / vp
-    c_et1_tot_t <- et1_tot_t / vp
-    c_et1_tot_p <- et1_tot_p / vc
-    c_et1_tot_t_lab <- et1_tot_t_lab / vp
-    c_et1_tot_p_lab <- et1_tot_p_lab / vc
+    c_et1_t_total <- et1_t_total / vp
+    c_et1_p_total <- et1_p_total / vc
+    c_et1_t_lab_total <- et1_t_lab_total / vp
+    c_et1_p_lab_total <- et1_p_lab_total / vc
 
-    c_et1_tot_p_comb <- c_et1_tot_p + c_et1_tot_p_lab
-    c_et1_tot_t_comb <- c_et1_tot_t + c_et1_tot_t_lab
+    c_et1_p_comb_total <- c_et1_p_total + c_et1_p_lab_total
+    c_et1_t_comb_total <- c_et1_t_total + c_et1_t_lab_total
 
-    if (c_et1_tot_p_comb > 0) {
-      frac_lab_p <- c_et1_tot_p_lab / c_et1_tot_p_comb
+    if (c_et1_p_comb_total > 0) {
+      frac_lab_p <- c_et1_p_lab_total / c_et1_p_comb_total
     } else {
       frac_lab_p <- 0
     }
-    if (c_et1_tot_t_comb > 0) {
-      frac_lab_t <- c_et1_tot_t_lab / c_et1_tot_t_comb
+    if (c_et1_t_comb_total > 0) {
+      frac_lab_t <- c_et1_t_lab_total / c_et1_t_comb_total
     } else {
       frac_lab_t <- 0
     }
@@ -265,38 +266,38 @@ Hallow_2024_endothelin1_qsp <- function() {
 
     ka_eff_t <- kd * (1 + i_t / kia)
     kb_eff_t <- kd * (1 + i_t / kib)
-    b_t <- ka_eff_t + kb_eff_t + eta_tot_t + etb_tot_t - c_et1_tot_t_comb
-    c_t <- ka_eff_t * kb_eff_t + eta_tot_t * kb_eff_t + etb_tot_t * ka_eff_t -
-      c_et1_tot_t_comb * (ka_eff_t + kb_eff_t)
-    d_t <- -c_et1_tot_t_comb * ka_eff_t * kb_eff_t
+    b_t <- ka_eff_t + kb_eff_t + eta_t_total + etb_t_total - c_et1_t_comb_total
+    c_t <- ka_eff_t * kb_eff_t + eta_t_total * kb_eff_t + etb_t_total * ka_eff_t -
+      c_et1_t_comb_total * (ka_eff_t + kb_eff_t)
+    d_t <- -c_et1_t_comb_total * ka_eff_t * kb_eff_t
     term1_t <- (-b_t^3) / 27 + b_t * c_t / 6 - d_t / 2
     term2_t <- c_t / 3 - (b_t^2) / 9
     y_t <- sqrt(abs(term1_t^2 + term2_t^3))
     r_t <- sqrt(term1_t^2 + y_t^2)
     theta_t <- atan2(y_t, term1_t)
     et1_t_raw <- max(0, 2 * (r_t^(1 / 3)) * cos(theta_t / 3) - b_t / 3)
-    f_t <- et1_t_raw + eta_tot_t * et1_t_raw / (ka_eff_t + et1_t_raw) +
-      etb_tot_t * et1_t_raw / (kb_eff_t + et1_t_raw) - c_et1_tot_t_comb
-    df_t <- 1 + eta_tot_t * ka_eff_t / (ka_eff_t + et1_t_raw)^2 +
-      etb_tot_t * kb_eff_t / (kb_eff_t + et1_t_raw)^2
+    f_t <- et1_t_raw + eta_t_total * et1_t_raw / (ka_eff_t + et1_t_raw) +
+      etb_t_total * et1_t_raw / (kb_eff_t + et1_t_raw) - c_et1_t_comb_total
+    df_t <- 1 + eta_t_total * ka_eff_t / (ka_eff_t + et1_t_raw)^2 +
+      etb_t_total * kb_eff_t / (kb_eff_t + et1_t_raw)^2
     et1_t_comb <- max(0, et1_t_raw - f_t / df_t)
 
     ka_eff_p <- kd * (1 + i_p / kia)
     kb_eff_p <- kd * (1 + i_p / kib)
-    b_p <- ka_eff_p + kb_eff_p + eta_tot_p + etb_tot_p - c_et1_tot_p_comb
-    c_p <- ka_eff_p * kb_eff_p + eta_tot_p * kb_eff_p + etb_tot_p * ka_eff_p -
-      c_et1_tot_p_comb * (ka_eff_p + kb_eff_p)
-    d_p <- -c_et1_tot_p_comb * ka_eff_p * kb_eff_p
+    b_p <- ka_eff_p + kb_eff_p + eta_p_total + etb_p_total - c_et1_p_comb_total
+    c_p <- ka_eff_p * kb_eff_p + eta_p_total * kb_eff_p + etb_p_total * ka_eff_p -
+      c_et1_p_comb_total * (ka_eff_p + kb_eff_p)
+    d_p <- -c_et1_p_comb_total * ka_eff_p * kb_eff_p
     term1_p <- (-b_p^3) / 27 + b_p * c_p / 6 - d_p / 2
     term2_p <- c_p / 3 - (b_p^2) / 9
     y_p <- sqrt(abs(term1_p^2 + term2_p^3))
     r_p <- sqrt(term1_p^2 + y_p^2)
     theta_p <- atan2(y_p, term1_p)
     et1_p_raw <- max(0, 2 * (r_p^(1 / 3)) * cos(theta_p / 3) - b_p / 3)
-    f_p <- et1_p_raw + eta_tot_p * et1_p_raw / (ka_eff_p + et1_p_raw) +
-      etb_tot_p * et1_p_raw / (kb_eff_p + et1_p_raw) - c_et1_tot_p_comb
-    df_p <- 1 + eta_tot_p * ka_eff_p / (ka_eff_p + et1_p_raw)^2 +
-      etb_tot_p * kb_eff_p / (kb_eff_p + et1_p_raw)^2
+    f_p <- et1_p_raw + eta_p_total * et1_p_raw / (ka_eff_p + et1_p_raw) +
+      etb_p_total * et1_p_raw / (kb_eff_p + et1_p_raw) - c_et1_p_comb_total
+    df_p <- 1 + eta_p_total * ka_eff_p / (ka_eff_p + et1_p_raw)^2 +
+      etb_p_total * kb_eff_p / (kb_eff_p + et1_p_raw)^2
     et1_p_comb <- max(0, et1_p_raw - f_p / df_p)
 
     # 6. Unlabeled and radiolabeled free ET-1 and receptor-bound complexes (Eqs 19-20)
@@ -305,15 +306,15 @@ Hallow_2024_endothelin1_qsp <- function() {
     et1_t <- et1_t_comb * (1 - frac_lab_t)
     et1_t_lab <- et1_t_comb * frac_lab_t
 
-    eta_bound_frac_p <- et1_p_comb / (ka_eff_p + et1_p_comb)
-    etb_bound_frac_p <- et1_p_comb / (kb_eff_p + et1_p_comb)
-    eta_bound_frac_t <- et1_t_comb / (ka_eff_t + et1_t_comb)
-    etb_bound_frac_t <- et1_t_comb / (kb_eff_t + et1_t_comb)
+    eta_p_frac_bound <- et1_p_comb / (ka_eff_p + et1_p_comb)
+    etb_p_frac_bound <- et1_p_comb / (kb_eff_p + et1_p_comb)
+    eta_t_frac_bound <- et1_t_comb / (ka_eff_t + et1_t_comb)
+    etb_t_frac_bound <- et1_t_comb / (kb_eff_t + et1_t_comb)
 
-    et1_eta_p <- eta_tot_p * eta_bound_frac_p * (1 - frac_lab_p)
-    et1_etb_p <- etb_tot_p * etb_bound_frac_p * (1 - frac_lab_p)
-    et1_eta_t <- eta_tot_t * eta_bound_frac_t * (1 - frac_lab_t)
-    et1_etb_t <- etb_tot_t * etb_bound_frac_t * (1 - frac_lab_t)
+    et1_eta_p <- eta_p_total * eta_p_frac_bound * (1 - frac_lab_p)
+    et1_etb_p <- etb_p_total * etb_p_frac_bound * (1 - frac_lab_p)
+    et1_eta_t <- eta_t_total * eta_t_frac_bound * (1 - frac_lab_t)
+    et1_etb_t <- etb_t_total * etb_t_frac_bound * (1 - frac_lab_t)
 
     # 7. Mass fluxes (pmol/min) and ODE system (Eqs 1, 17, 18; modelfile.R)
     et1_prod_from_biget <- kcat_km * c_biget * ece_pm * vp
@@ -325,21 +326,21 @@ Hallow_2024_endothelin1_qsp <- function() {
     qint_b_p <- qint_p * fb_p
     qint_a_p <- qint_p * (1 - fb_p)
 
-    et1_etb_int_t <- qint_b_t * etb_bound_frac_t * (1 - frac_lab_t)
-    et1_etb_int_t_lab <- qint_b_t * etb_bound_frac_t * frac_lab_t
-    et1_eta_int_t <- qint_a_t * eta_bound_frac_t * (1 - frac_lab_t)
-    et1_eta_int_t_lab <- qint_a_t * eta_bound_frac_t * frac_lab_t
+    et1_etb_int_t <- qint_b_t * etb_t_frac_bound * (1 - frac_lab_t)
+    et1_etb_int_t_lab <- qint_b_t * etb_t_frac_bound * frac_lab_t
+    et1_eta_int_t <- qint_a_t * eta_t_frac_bound * (1 - frac_lab_t)
+    et1_eta_int_t_lab <- qint_a_t * eta_t_frac_bound * frac_lab_t
 
-    et1_etb_int_p <- qint_b_p * etb_bound_frac_p * (1 - frac_lab_p)
-    et1_etb_int_p_lab <- qint_b_p * etb_bound_frac_p * frac_lab_p
-    et1_eta_int_p <- qint_a_p * eta_bound_frac_p * (1 - frac_lab_p)
-    et1_eta_int_p_lab <- qint_a_p * eta_bound_frac_p * frac_lab_p
+    et1_etb_int_p <- qint_b_p * etb_p_frac_bound * (1 - frac_lab_p)
+    et1_etb_int_p_lab <- qint_b_p * etb_p_frac_bound * frac_lab_p
+    et1_eta_int_p <- qint_a_p * eta_p_frac_bound * (1 - frac_lab_p)
+    et1_eta_int_p_lab <- qint_a_p * eta_p_frac_bound * frac_lab_p
 
     d/dt(big_et) <- prod_biget - et1_prod_from_biget
-    d/dt(et1_tot_t) <- et1_prod_from_biget + et1_dist - et1_etb_int_t - et1_eta_int_t
-    d/dt(et1_tot_p) <- -et1_dist - et1_etb_int_p - et1_eta_int_p
-    d/dt(et1_tot_p_lab) <- -et1_dist_lab - et1_etb_int_p_lab - et1_eta_int_p_lab
-    d/dt(et1_tot_t_lab) <- et1_dist_lab - et1_etb_int_t_lab - et1_eta_int_t_lab
+    d/dt(et1_t_total) <- et1_prod_from_biget + et1_dist - et1_etb_int_t - et1_eta_int_t
+    d/dt(et1_p_total) <- -et1_dist - et1_etb_int_p - et1_eta_int_p
+    d/dt(et1_p_lab_total) <- -et1_dist_lab - et1_etb_int_p_lab - et1_eta_int_p_lab
+    d/dt(et1_t_lab_total) <- et1_dist_lab - et1_etb_int_t_lab - et1_eta_int_t_lab
     d/dt(era_t) <- k_era_t * (i_p - era_t)
   })
 }

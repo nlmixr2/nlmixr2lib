@@ -164,7 +164,7 @@ Keller_2024_BI836880 <- function() {
     addSd_Cc_study1 <- 2.27; label("Additive residual SD, BI 836880, study 1336.1 (mg/L)") # Table S2 'sigma add (study .1)' 2.27 mg/L (RSE 10.6%)
     addSd_Cc_study6 <- 0.803; label("Additive residual SD, BI 836880, study 1336.6 (mg/L)") # Table S2 'sigma add (study .6)' 0.803 mg/L (RSE 18.8%)
     propSd_Ctarget <- 0.598; label("Proportional residual SD, free Ang-2 (fraction)") # Table S3 sigma 'Free Ang-2' 59.8% CV (RSE 4.39%)
-    propSd_Ctotal_target <- 0.286; label("Proportional residual SD, total Ang-2 (fraction)") # Table S3 sigma 'Total Ang-2' 28.6% CV (RSE 3.45%)
+    propSd_Ctarget_total <- 0.286; label("Proportional residual SD, total Ang-2 (fraction)") # Table S3 sigma 'Total Ang-2' 28.6% CV (RSE 3.45%)
   })
 
   model({
@@ -223,12 +223,12 @@ Keller_2024_BI836880 <- function() {
     d/dt(complex) <- kon * Cc * target - koff * complex - kint * complex
 
     Ctarget <- target
-    Ctotal_target <- target + complex
+    Ctarget_total <- target + complex
 
     addSd <- addSd_Cc_study1 * (1 - STUDY_1336_6) + addSd_Cc_study6 * STUDY_1336_6
 
     Cc ~ add(addSd) + prop(propSd)
     Ctarget ~ prop(propSd_Ctarget)
-    Ctotal_target ~ prop(propSd_Ctotal_target)
+    Ctarget_total ~ prop(propSd_Ctarget_total)
   })
 }

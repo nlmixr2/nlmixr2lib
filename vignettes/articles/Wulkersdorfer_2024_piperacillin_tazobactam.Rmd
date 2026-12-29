@@ -33,9 +33,9 @@ model files; this article covers both.
 Each model has three outputs, matching the three kinds of sample in the study:
 
 * `Cc` -- total arterial plasma concentration;
-* `Cu_ultrafiltrate` -- unbound concentration measured in vitro by
+* `Cc_ultrafiltrate_unbound` -- unbound concentration measured in vitro by
   ultrafiltration of plasma, `fu_ultrafiltrate * Cc`;
-* `Cu_microdialysis` -- unbound concentration measured in vivo by intravascular
+* `Cc_microdialysis_unbound` -- unbound concentration measured in vivo by intravascular
   microdialysis (recovery-corrected), `fu_microdialysis * Cc`.
 
 Clearance, both unbound fractions and the random effects on them were estimated
@@ -87,10 +87,10 @@ tables below collect them.
 | `etalfu_microdialysis_after` (%CV) | 10.0 | 26.8 | Tables S2 / S3, IIV FU MD-alb |
 | `propSd` (plasma) | 0.108 | 0.0915 | Tables S2 / S3, RUV plasma %CV |
 | `addSd` (plasma, mg/L) | 0.41 | 0.057 | Tables S2 / S3, RUV plasma mg/L |
-| `propSd_Cu_microdialysis` | 0.233 | 0.196 | Tables S2 / S3, RUV MD %CV |
-| `addSd_Cu_microdialysis` (mg/L) | 1.9 | 0.29 | Table S2 row labelled 'RUV UF [mg/L]' but described as microdialysis (see below) / Table S3 RUV MD mg/L |
-| `propSd_Cu_ultrafiltrate` | 0.0276 | 0.0393 | Tables S2 / S3, RUV UF %CV |
-| `addSd_Cu_ultrafiltrate` (mg/L) | not reported | 0.12 | Table S3, RUV UF mg/L |
+| `propSd_Cc_microdialysis_unbound` | 0.233 | 0.196 | Tables S2 / S3, RUV MD %CV |
+| `addSd_Cc_microdialysis_unbound` (mg/L) | 1.9 | 0.29 | Table S2 row labelled 'RUV UF [mg/L]' but described as microdialysis (see below) / Table S3 RUV MD mg/L |
+| `propSd_Cc_ultrafiltrate_unbound` | 0.0276 | 0.0393 | Tables S2 / S3, RUV UF %CV |
+| `addSd_Cc_ultrafiltrate_unbound` (mg/L) | not reported | 0.12 | Table S3, RUV UF mg/L |
 
 | Equation | Source |
 |---|---|
@@ -225,14 +225,14 @@ stopifnot(all(is.finite(sim$Cc)), all(sim$Cc >= 0))
 Figure 1 of the paper shows the observed mean (SD) total and unbound
 concentrations over one dosing interval. The model-predicted mean and SD are
 shown below for total plasma (`Cc`) and microdialysis unbound
-(`Cu_microdialysis`) concentrations. The microdialysate is plotted as the
+(`Cc_microdialysis_unbound`) concentrations. The microdialysate is plotted as the
 instantaneous concentration; the observed values are averages over each
 collection interval (see "Assumptions and deviations").
 
 ```{r figure-1, fig.width = 8, fig.height = 6}
 sim |>
   dplyr::filter(round(time, 2) %in% c(0, 0.5, 1, 2, 3, 4, 5, 6, 7, 8)) |>
-  tidyr::pivot_longer(c(Cc, Cu_microdialysis), names_to = "output", values_to = "conc") |>
+  tidyr::pivot_longer(c(Cc, Cc_microdialysis_unbound), names_to = "output", values_to = "conc") |>
   dplyr::mutate(output = ifelse(output == "Cc", "Total (plasma)", "Unbound (microdialysis)")) |>
   dplyr::group_by(drug, output, period, time) |>
   dplyr::summarise(mean = mean(conc), sd = sd(conc), .groups = "drop") |>
@@ -352,17 +352,17 @@ The two unbound fractions differ by method: ultrafiltration gives 0.87-0.94
 and microdialysis gives 0.93-1.11. The microdialysis fraction before albumin
 exceeds 1 for both drugs; the paper notes that its 95% CI overlaps 1. The
 table compares the simulated microdialysis AUC0-8 (instantaneous
-`Cu_microdialysis`, run through PKNCA) against the microdialysis columns of
+`Cc_microdialysis_unbound`, run through PKNCA) against the microdialysis columns of
 Tables 2 and 3.
 
 ```{r unbound}
 # Microdialysis collection-interval boundaries (Methods 'MD sampling').
 md_times <- c(0, 0.5, 1, 2, 3, 4, 5, 6, 7, 8)
 sim_u <- sim |>
-  dplyr::filter(!is.na(Cu_microdialysis), round(time, 2) %in% md_times) |>
-  dplyr::select(id, time, Cu_microdialysis, drug, period)
+  dplyr::filter(!is.na(Cc_microdialysis_unbound), round(time, 2) %in% md_times) |>
+  dplyr::select(id, time, Cc_microdialysis_unbound, drug, period)
 nca_u <- PKNCA::pk.nca(PKNCA::PKNCAdata(
-  PKNCA::PKNCAconc(sim_u, Cu_microdialysis ~ time | drug + period + id),
+  PKNCA::PKNCAconc(sim_u, Cc_microdialysis_unbound ~ time | drug + period + id),
   PKNCA::PKNCAdose(dose_nca, amt ~ time | drug + period + id),
   intervals = data.frame(start = 0, end = tau, auclast = TRUE)
 ))
@@ -400,7 +400,7 @@ not say which unbound fraction was used for the simulations; both are shown.
 ```{r figure-2, fig.width = 8, fig.height = 6}
 mic_grid <- 2^seq(-5, 8)
 pta <- sim |>
-  tidyr::pivot_longer(c(Cu_ultrafiltrate, Cu_microdialysis), names_to = "fu_method", values_to = "cu") |>
+  tidyr::pivot_longer(c(Cc_ultrafiltrate_unbound, Cc_microdialysis_unbound), names_to = "fu_method", values_to = "cu") |>
   dplyr::filter(time < tau) |>
   dplyr::group_by(drug, period, fu_method, id) |>
   dplyr::reframe(
@@ -417,7 +417,7 @@ pta |>
   tidyr::pivot_longer(c(pta50, pta100), names_to = "target", values_to = "pta") |>
   dplyr::mutate(
     target = ifelse(target == "pta50", "50% fT > MIC / Ct", "100% fT > MIC / Ct"),
-    fu_method = ifelse(fu_method == "Cu_microdialysis", "microdialysis fu", "ultrafiltration fu")
+    fu_method = ifelse(fu_method == "Cc_microdialysis_unbound", "microdialysis fu", "ultrafiltration fu")
   ) |>
   ggplot(aes(mic, pta, colour = period, linetype = fu_method)) +
   geom_line() +
@@ -456,8 +456,8 @@ quoted <- tibble::tribble(
   "Tazobactam", "Before albumin", 0.125, "pta100", ">90% (highest Ct with >90%)",
   "Tazobactam", "After albumin", 0.25, "pta100", ">90% (highest Ct with >90%)"
 )
-quoted$sim_md <- mapply(pta_at, quoted$drug, quoted$period, quoted$mic, quoted$target, "Cu_microdialysis")
-quoted$sim_uf <- mapply(pta_at, quoted$drug, quoted$period, quoted$mic, quoted$target, "Cu_ultrafiltrate")
+quoted$sim_md <- mapply(pta_at, quoted$drug, quoted$period, quoted$mic, quoted$target, "Cc_microdialysis_unbound")
+quoted$sim_uf <- mapply(pta_at, quoted$drug, quoted$period, quoted$mic, quoted$target, "Cc_ultrafiltrate_unbound")
 quoted |>
   dplyr::mutate(
     target = ifelse(target == "pta50", "50% fT", "100% fT"),
@@ -475,7 +475,7 @@ quoted |>
 
 * **Microdialysate as an interval mean.** The paper modelled the microdialysis
   data as the mean unbound concentration over each collection interval (an
-  approach similar to Tunblad et al.). The packaged `Cu_microdialysis` is the
+  approach similar to Tunblad et al.). The packaged `Cc_microdialysis_unbound` is the
   instantaneous unbound concentration `fu_microdialysis * Cc`; the interval
   mean is its average over the collection interval, which a user can compute
   from a fine time grid. The AUC over the dosing interval is the same either
@@ -501,7 +501,7 @@ quoted |>
 * **PTA simulations.** The paper does not say which unbound fraction it used for
   Figure 2, and it simulated 500 patients per period; 200 are used here.
 * **Unbound fraction above 1.** The microdialysis unbound fraction before
-  albumin is 1.11 for both drugs, so `Cu_microdialysis` can exceed `Cc`. This
+  albumin is 1.11 for both drugs, so `Cc_microdialysis_unbound` can exceed `Cc`. This
   is the published estimate (95% CI overlapping 1), kept as printed.
 * No erratum or correction notice was found for this article (EuropePMC
   search, 2026-12-09).

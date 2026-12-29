@@ -268,8 +268,8 @@ Pouzin_2023_tusamitamab <- function() {
     cyp0_2b6 <- fixed(21.6); label("Baseline hepatic CYP2B6 abundance CYP0; per mg microsomal protein (pmol/mg)") # Table 2 CYP0 CYP2B6 = 21.6 pmol/mg protein
 
     fu    <- fixed(0.01);   label("Fraction unbound of DM4 and Me-DM4 in plasma (unitless)")              # Table 2 Fu = 0.01 (in vitro binding assay)
-    fuhep <- fixed(0.0909); label("Fraction unbound of DM4 and Me-DM4 in the hepatocyte incubation (unitless)") # Table 2 FuHEP = 0.0909; Table 1 condition 3 (C3 = 1.00 mg/mL)
-    fumic <- fixed(0.286);  label("Fraction unbound of DM4 in the microsomal MBI incubation (unitless)")  # Table 2 FuMIC = 0.286; Table 1 condition 2 (C2 = 0.250 mg/mL)
+    fu_hepatocytes <- fixed(0.0909); label("Fraction unbound of DM4 and Me-DM4 in the hepatocyte incubation (unitless)") # Table 2 FuHEP = 0.0909; Table 1 condition 3 (C3 = 1.00 mg/mL)
+    fu_microsomes <- fixed(0.286);  label("Fraction unbound of DM4 in the microsomal MBI incubation (unitless)")  # Table 2 FuMIC = 0.286; Table 1 condition 2 (C2 = 0.250 mg/mL)
 
     # Downregulation by DM4 + Me-DM4 (Me-DM4 hepatocyte constants; DM4 assumed equipotent)
     rmax_3a4 <- fixed(0.0859); label("Remaining CYP3A4 synthesis fold at infinite perpetrator concentration Rmax (unitless)") # Table 2 Rmax CYP3A4 = 0.0859 (Table S1 mean of 3 donors)
@@ -477,16 +477,16 @@ Pouzin_2023_tusamitamab <- function() {
     # equipotent with Me-DM4). Unbound plasma concentration (fu * C) is compared
     # with the unbound in vitro EC50 (ec50 * fuhep):
     #   fold = 1 + (rmax - 1) * fu * C / (ec50 * fuhep + fu * C)
-    cu_perp   <- fu * (Cc_dm4 + Cc_medm4)
-    fold_3a4  <- 1 + (rmax_3a4 - 1) * cu_perp / (ec50_3a4 * fuhep + cu_perp)
-    fold_1a2  <- 1 + (rmax_1a2 - 1) * cu_perp / (ec50_1a2 * fuhep + cu_perp)
-    fold_2b6  <- 1 + (rmax_2b6 - 1) * cu_perp / (ec50_2b6 * fuhep + cu_perp)
+    c_perp_unbound   <- fu * (Cc_dm4 + Cc_medm4)
+    fold_3a4  <- 1 + (rmax_3a4 - 1) * c_perp_unbound / (ec50_3a4 * fu_hepatocytes + c_perp_unbound)
+    fold_1a2  <- 1 + (rmax_1a2 - 1) * c_perp_unbound / (ec50_1a2 * fu_hepatocytes + c_perp_unbound)
+    fold_2b6  <- 1 + (rmax_2b6 - 1) * c_perp_unbound / (ec50_2b6 * fu_hepatocytes + c_perp_unbound)
 
     # Mechanism-based inactivation of CYP3A4 by unbound DM4 only (Yeo 2010
     # form as printed: linear in concentration, unbound plasma DM4 against the
     # unbound microsomal KI). Me-DM4 is a reversible CYP3A4 inhibitor only and
     # is not included.
-    kmbi_3a4  <- kinact_3a4 * fu * Cc_dm4 / (ki_inact_3a4 * fumic)
+    kmbi_3a4  <- kinact_3a4 * fu * Cc_dm4 / (ki_inact_3a4 * fu_microsomes)
 
     d/dt(enzyme_3a4) <- kdeg_3a4 * fold_3a4 - kdeg_3a4 * enzyme_3a4 - kmbi_3a4 * enzyme_3a4
     d/dt(enzyme_1a2) <- kdeg_1a2 * fold_1a2 - kdeg_1a2 * enzyme_1a2

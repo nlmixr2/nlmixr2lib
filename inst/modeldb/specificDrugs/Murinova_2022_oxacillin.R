@@ -149,7 +149,7 @@ Murinova_2022_oxacillin <- function() {
     # The assay measured TOTAL plasma oxacillin, so Cc is the fitted output;
     # Cu is the unbound concentration used for the fT > MIC targets.
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ prop(propSd)
   })
 }

@@ -558,33 +558,33 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
     # ================================================================
     avogadro <- 6.02e23                                                    # 1/mol; Data S1 background parameter AC
 
-    cd3cd4_tot <- n_cd4_plasma * cd3_per_cell  / avogadro / vp * 1e9
-    cd3cd8_tot <- n_cd8_plasma * cd3_per_cell  / avogadro / vp * 1e9
-    bcma_tot   <- n_tumor_plasma * bcma_per_cell / avogadro / vp * 1e9
-    cd38_tot   <- n_tumor_plasma * cd38_per_cell / avogadro / vp * 1e9
-    cd38_other_tot <- (cd38_per_monocyte * n_monocyte_plasma +
+    cd3cd4_total <- n_cd4_plasma * cd3_per_cell  / avogadro / vp * 1e9
+    cd3cd8_total <- n_cd8_plasma * cd3_per_cell  / avogadro / vp * 1e9
+    bcma_total   <- n_tumor_plasma * bcma_per_cell / avogadro / vp * 1e9
+    cd38_total   <- n_tumor_plasma * cd38_per_cell / avogadro / vp * 1e9
+    cd38_other_total <- (cd38_per_monocyte * n_monocyte_plasma +
                          cd38_per_nk * n_nk_plasma +
                          cd38_per_neutrophil * n_neutrophil_plasma) / avogadro / vp * 1e9
 
-    cd3cd4_tot_bm <- n_cd4_bonemarrow * cd3_per_cell / avogadro / v_bone_marrow_interstitial * 1e9
-    cd3cd8_tot_bm <- n_cd8_bonemarrow * cd3_per_cell / avogadro / v_bone_marrow_interstitial * 1e9
-    bcma_tot_bm   <- n_tumor_bonemarrow * bcma_per_cell / avogadro / v_bone_marrow_interstitial * 1e9
-    cd38_tot_bm   <- n_tumor_bonemarrow * cd38_per_cell / avogadro / v_bone_marrow_interstitial * 1e9
+    cd3cd4_bm_total <- n_cd4_bonemarrow * cd3_per_cell / avogadro / v_bone_marrow_interstitial * 1e9
+    cd3cd8_bm_total <- n_cd8_bonemarrow * cd3_per_cell / avogadro / v_bone_marrow_interstitial * 1e9
+    bcma_bm_total   <- n_tumor_bonemarrow * bcma_per_cell / avogadro / v_bone_marrow_interstitial * 1e9
+    cd38_bm_total   <- n_tumor_bonemarrow * cd38_per_cell / avogadro / v_bone_marrow_interstitial * 1e9
 
     # ================================================================
     # 3. Free (unbound) target concentrations, by conservation.
     #    Data S1 "Variable condition assignment" block, transcribed term
     #    for term.
     # ================================================================
-    u_cd3cd4 <- cd3cd4_tot - drug_cd3cd4 - trimer_cd3cd4_bcma - trimer_cd3cd4_cd38 -
+    u_cd3cd4 <- cd3cd4_total - drug_cd3cd4 - trimer_cd3cd4_bcma - trimer_cd3cd4_cd38 -
       tetramer_cd3cd4 - complex_cd3cd4_sbcma - complex_cd3cd4_sbcma_cd38 -
       complex_cd3cd4_scd38 - trimer_cd3cd4_cd38other
-    u_cd3cd8 <- cd3cd8_tot - drug_cd3cd8 - trimer_cd3cd8_bcma - trimer_cd3cd8_cd38 -
+    u_cd3cd8 <- cd3cd8_total - drug_cd3cd8 - trimer_cd3cd8_bcma - trimer_cd3cd8_cd38 -
       tetramer_cd3cd8 - complex_cd3cd8_sbcma - complex_cd3cd8_sbcma_cd38 -
       complex_cd3cd8_scd38 - trimer_cd3cd8_cd38other
-    u_bcma <- bcma_tot - drug_bcma - trimer_cd3cd4_bcma - trimer_cd3cd8_bcma -
+    u_bcma <- bcma_total - drug_bcma - trimer_cd3cd4_bcma - trimer_cd3cd8_bcma -
       trimer_bcma_cd38 - tetramer_cd3cd4 - tetramer_cd3cd8
-    u_cd38 <- cd38_tot - drug_cd38 - trimer_cd3cd4_cd38 - trimer_cd3cd8_cd38 -
+    u_cd38 <- cd38_total - drug_cd38 - trimer_cd3cd4_cd38 - trimer_cd3cd8_cd38 -
       trimer_bcma_cd38 - tetramer_cd3cd4 - tetramer_cd3cd8 - complex_sbcma_cd38 -
       complex_cd3cd4_sbcma_cd38 - complex_cd3cd8_sbcma_cd38
     u_sbcma <- sbcma_plasma - (complex_sbcma + complex_cd3cd4_sbcma + complex_cd3cd8_sbcma +
@@ -592,21 +592,21 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
                                  complex_cd3cd4_sbcma_cd38 + complex_cd3cd8_sbcma_cd38)
     u_scd38 <- scd38_plasma - (complex_scd38 + complex_cd3cd4_scd38 +
                                  complex_cd3cd8_scd38 + complex_sbcma_scd38)
-    u_cd38_other <- cd38_other_tot - (drug_cd38_other + trimer_cd3cd4_cd38other +
+    u_cd38_other <- cd38_other_total - (drug_cd38_other + trimer_cd3cd4_cd38other +
                                         trimer_cd3cd8_cd38other)
 
-    u_cd3cd4_bm <- cd3cd4_tot_bm - drug_cd3cd4_bonemarrow - trimer_cd3cd4_bcma_bonemarrow -
+    u_cd3cd4_bm <- cd3cd4_bm_total - drug_cd3cd4_bonemarrow - trimer_cd3cd4_bcma_bonemarrow -
       trimer_cd3cd4_cd38_bonemarrow - tetramer_cd3cd4_bonemarrow -
       complex_cd3cd4_sbcma_bonemarrow - complex_cd3cd4_sbcma_cd38_bonemarrow -
       complex_cd3cd4_scd38_bonemarrow
-    u_cd3cd8_bm <- cd3cd8_tot_bm - drug_cd3cd8_bonemarrow - trimer_cd3cd8_bcma_bonemarrow -
+    u_cd3cd8_bm <- cd3cd8_bm_total - drug_cd3cd8_bonemarrow - trimer_cd3cd8_bcma_bonemarrow -
       trimer_cd3cd8_cd38_bonemarrow - tetramer_cd3cd8_bonemarrow -
       complex_cd3cd8_sbcma_bonemarrow - complex_cd3cd8_sbcma_cd38_bonemarrow -
       complex_cd3cd8_scd38_bonemarrow
-    u_bcma_bm <- bcma_tot_bm - drug_bcma_bonemarrow - trimer_cd3cd4_bcma_bonemarrow -
+    u_bcma_bm <- bcma_bm_total - drug_bcma_bonemarrow - trimer_cd3cd4_bcma_bonemarrow -
       trimer_cd3cd8_bcma_bonemarrow - trimer_bcma_cd38_bonemarrow -
       tetramer_cd3cd4_bonemarrow - tetramer_cd3cd8_bonemarrow
-    u_cd38_bm <- cd38_tot_bm - drug_cd38_bonemarrow - trimer_cd3cd4_cd38_bonemarrow -
+    u_cd38_bm <- cd38_bm_total - drug_cd38_bonemarrow - trimer_cd3cd4_cd38_bonemarrow -
       trimer_cd3cd8_cd38_bonemarrow - trimer_bcma_cd38_bonemarrow -
       tetramer_cd3cd4_bonemarrow - tetramer_cd3cd8_bonemarrow -
       complex_sbcma_cd38_bonemarrow - complex_cd3cd4_sbcma_cd38_bonemarrow -

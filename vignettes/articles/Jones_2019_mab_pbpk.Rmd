@@ -88,7 +88,7 @@ Model Code).
 | `lkon7` (k_on, pH 7.4) | 3.22 1/uM/h, fixed | Madonna `k_on_7_EXG` = 1.61E7 / 5 1/M/h |
 | `lclup` (pinocytotic uptake) | 150 nL/h/1E6 cells, fixed | Table 1 |
 | `lpinotime` (endosomal transit time) | 0.18 h, fixed | Methods, 10.8 min (Table 1 rounds to 11) |
-| `lfcrntot` (total body FcRn) | 1022 nmol, fixed | Table 1 |
+| `lfcrn_total` (total body FcRn) | 1022 nmol, fixed | Table 1 |
 | `lkdegfcrnab` (FcRn-bound mAb degradation, pH 7.4) | ln 2 / 11.1 1/h, fixed | Table 1; Madonna `LOGN(2)/11.1` |
 | `probdeg` (degradation probability, no FcRn) | 0.95, fixed | Madonna `Prob_deg`; Table 1 prints 98% (see Errata) |
 | `f_recycling_vascular` (apical fraction of pinocytosis) | 0.715, fixed | Methods |
@@ -218,7 +218,7 @@ direct reading.
 ```{r fig2-sim}
 ev_ko <- et(amt = dose_umol, cmt = "central") |>
   et(sort(unique(c(0, 0.25, 0.5, 1, 2, 4, 8, seq(12, 1000, by = 4)))))
-sim_ko <- as.data.frame(rxSolve(mod, ev_ko, params = c(lfcrntot = log(1e-6))))
+sim_ko <- as.data.frame(rxSolve(mod, ev_ko, params = c(lfcrn_total = log(1e-6))))
 
 sim_fig2 <- bind_rows(
   sim_typ |> transmute(panel = "Wild type", time, Cc),

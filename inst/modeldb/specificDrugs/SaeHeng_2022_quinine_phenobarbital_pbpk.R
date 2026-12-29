@@ -357,8 +357,8 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     XBMI <- exp((3.294783))
     EP <- (bpr-(1-0.45))/0.45
     EP_pb <- (bpr_pb-(1-0.45))/0.45
-    fut <- 1/(1+(((1-fu)/fu)*0.5))
-    fut_pb <- 1/(1+(((1-fu_pb)/fu_pb)*0.5))
+    fu_tissue <- 1/(1+(((1-fu)/fu)*0.5))
+    fu_tissue_pb <- 1/(1+(((1-fu_pb)/fu_pb)*0.5))
     Kt1 <- (2.2)
     Kt2 <- (2.15)
     Kt3 <- (2.1)
@@ -368,16 +368,16 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     WBrain <- (0.405*exp(-AGE/629)*(3.68-2.68*exp(-AGE/0.89)))
     WGonads <- (3.3+53*(1-exp((AGE/17.5)^5.4*cos(5.4*pi))))/1000
     WThymus <- (14*((7.1-6.1*exp(-AGE/11.9))*((0.14+0.86*exp(-AGE/10.3)))))/1000
-    kp_bone <- (PC*(fvol_bone_neutral_lipid+0.3*fvol_bone_phospholipid)+(1*fvol_bone_water+0.7*fvol_bone_phospholipid))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fut)*vd_correct_fact
-    kp_brain <- (PC*(fvol_brain_neutral_lipid+0.3*fvol_brain_phospholipid)+(1*(fvol_brain_water+0.7*fvol_brain_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fut)*vd_correct_fact
-    kp_gut <- (PC*(fvol_gut_neutral_lipid+0.3*fvol_gut_phospholipid)+(1*(fvol_gut_water+0.7*fvol_gut_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fut)*vd_correct_fact
-    kp_heart <- (PC*(fvol_heart_neutral_lipid+0.3*fvol_heart_phospholipid)+(1*(fvol_heart_water+0.7*fvol_heart_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fut)*vd_correct_fact
-    kp_kidney <- (PC*(fvol_kidney_neutral_lipid+0.3*fvol_kidney_phospholipid)+(1*(fvol_kidney_water+0.7*fvol_kidney_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fut)*vd_correct_fact
-    kp_liver <- (PC*(fvol_liver_neutral_lipid+0.3*fvol_liver_phospholipid)+(1*(fvol_liver_water+0.7*fvol_liver_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fut)*vd_correct_fact
-    kp_lung <- (PC*(fvol_lung_neutral_lipid+0.3*fvol_lung_phospholipid)+(1*fvol_lung_water+0.7*fvol_lung_phospholipid))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fut)*vd_correct_fact
-    kp_muscle <- (PC*(fvol_muscle_neutral_lipid+0.3*fvol_muscle_phospholipid)+(1*(fvol_muscle_water+0.7*fvol_muscle_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fut)*vd_correct_fact
-    kp_skin <- (PC*(fvol_skin_neutral_lipid+0.3*fvol_skin_phospholipid)+(1*(fvol_skin_water+0.7*fvol_skin_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fut)*vd_correct_fact
-    kp_spleen <- (PC*(fvol_spleen_neutral_lipid+0.3*fvol_spleen_phospholipid)+(1*(fvol_spleen_water+0.7*fvol_spleen_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fut)*vd_correct_fact
+    kp_bone <- (PC*(fvol_bone_neutral_lipid+0.3*fvol_bone_phospholipid)+(1*fvol_bone_water+0.7*fvol_bone_phospholipid))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fu_tissue)*vd_correct_fact
+    kp_brain <- (PC*(fvol_brain_neutral_lipid+0.3*fvol_brain_phospholipid)+(1*(fvol_brain_water+0.7*fvol_brain_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fu_tissue)*vd_correct_fact
+    kp_gut <- (PC*(fvol_gut_neutral_lipid+0.3*fvol_gut_phospholipid)+(1*(fvol_gut_water+0.7*fvol_gut_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fu_tissue)*vd_correct_fact
+    kp_heart <- (PC*(fvol_heart_neutral_lipid+0.3*fvol_heart_phospholipid)+(1*(fvol_heart_water+0.7*fvol_heart_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fu_tissue)*vd_correct_fact
+    kp_kidney <- (PC*(fvol_kidney_neutral_lipid+0.3*fvol_kidney_phospholipid)+(1*(fvol_kidney_water+0.7*fvol_kidney_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fu_tissue)*vd_correct_fact
+    kp_liver <- (PC*(fvol_liver_neutral_lipid+0.3*fvol_liver_phospholipid)+(1*(fvol_liver_water+0.7*fvol_liver_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fu_tissue)*vd_correct_fact
+    kp_lung <- (PC*(fvol_lung_neutral_lipid+0.3*fvol_lung_phospholipid)+(1*fvol_lung_water+0.7*fvol_lung_phospholipid))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fu_tissue)*vd_correct_fact
+    kp_muscle <- (PC*(fvol_muscle_neutral_lipid+0.3*fvol_muscle_phospholipid)+(1*(fvol_muscle_water+0.7*fvol_muscle_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fu_tissue)*vd_correct_fact
+    kp_skin <- (PC*(fvol_skin_neutral_lipid+0.3*fvol_skin_phospholipid)+(1*(fvol_skin_water+0.7*fvol_skin_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fu_tissue)*vd_correct_fact
+    kp_spleen <- (PC*(fvol_spleen_neutral_lipid+0.3*fvol_spleen_phospholipid)+(1*(fvol_spleen_water+0.7*fvol_spleen_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fu_tissue)*vd_correct_fact
     Dpc <- 10^((1.115*log10(PC))-1.35)
     Abundance_CYP3A4 <- (abs(141-80*0.5+259*0.5)*novarsw) + (141*varsw)
     Abundance_CYP2D6 <- abs(0.8+0.5*0.6)
@@ -391,16 +391,16 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     Abundance_CYP2C8 <- abs((30.8))
     Abundance_CYP2B6 <- (17)
     PC_pb <- 10^kpc_pb
-    kp_bone_pb <- (PC_pb*(fvol_bone_neutral_lipid+0.3*fvol_bone_phospholipid)+(1*fvol_bone_water+0.7*fvol_bone_phospholipid))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fut_pb)*vd_correct_fact_pb
-    kp_brain_pb <- (PC_pb*(fvol_brain_neutral_lipid+0.3*fvol_brain_phospholipid)+(1*(fvol_brain_water+0.7*fvol_brain_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fut_pb)*vd_correct_fact_pb
-    kp_gut_pb <- (PC_pb*(fvol_gut_neutral_lipid+0.3*fvol_gut_phospholipid)+(1*(fvol_gut_water+0.7*fvol_gut_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fut_pb)*vd_correct_fact_pb
-    kp_heart_pb <- (PC_pb*(fvol_heart_neutral_lipid+0.3*fvol_heart_phospholipid)+(1*(fvol_heart_water+0.7*fvol_heart_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fut_pb)*vd_correct_fact_pb
-    kp_kidney_pb <- (PC_pb*(fvol_kidney_neutral_lipid+0.3*fvol_kidney_phospholipid)+(1*(fvol_kidney_water+0.7*fvol_kidney_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fut_pb)*vd_correct_fact_pb
-    kp_liver_pb <- (PC_pb*(fvol_liver_neutral_lipid+0.3*fvol_liver_phospholipid)+(1*(fvol_liver_water+0.7*fvol_liver_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fut_pb)*vd_correct_fact_pb
-    kp_lung_pb <- (PC_pb*(fvol_lung_neutral_lipid+0.3*fvol_lung_phospholipid)+(1*fvol_lung_water+0.7*fvol_lung_phospholipid))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fut_pb)*vd_correct_fact_pb
-    kp_muscle_pb <- (PC_pb*(fvol_muscle_neutral_lipid+0.3*fvol_muscle_phospholipid)+(1*(fvol_muscle_water+0.7*fvol_muscle_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fut_pb)*vd_correct_fact_pb
-    kp_skin_pb <- (PC_pb*(fvol_skin_neutral_lipid+0.3*fvol_skin_phospholipid)+(1*(fvol_skin_water+0.7*fvol_skin_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fut_pb)*vd_correct_fact_pb
-    kp_spleen_pb <- (PC_pb*(fvol_spleen_neutral_lipid+0.3*fvol_spleen_phospholipid)+(1*(fvol_spleen_water+0.7*fvol_spleen_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fut_pb)*vd_correct_fact_pb
+    kp_bone_pb <- (PC_pb*(fvol_bone_neutral_lipid+0.3*fvol_bone_phospholipid)+(1*fvol_bone_water+0.7*fvol_bone_phospholipid))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fu_tissue_pb)*vd_correct_fact_pb
+    kp_brain_pb <- (PC_pb*(fvol_brain_neutral_lipid+0.3*fvol_brain_phospholipid)+(1*(fvol_brain_water+0.7*fvol_brain_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fu_tissue_pb)*vd_correct_fact_pb
+    kp_gut_pb <- (PC_pb*(fvol_gut_neutral_lipid+0.3*fvol_gut_phospholipid)+(1*(fvol_gut_water+0.7*fvol_gut_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fu_tissue_pb)*vd_correct_fact_pb
+    kp_heart_pb <- (PC_pb*(fvol_heart_neutral_lipid+0.3*fvol_heart_phospholipid)+(1*(fvol_heart_water+0.7*fvol_heart_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fu_tissue_pb)*vd_correct_fact_pb
+    kp_kidney_pb <- (PC_pb*(fvol_kidney_neutral_lipid+0.3*fvol_kidney_phospholipid)+(1*(fvol_kidney_water+0.7*fvol_kidney_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fu_tissue_pb)*vd_correct_fact_pb
+    kp_liver_pb <- (PC_pb*(fvol_liver_neutral_lipid+0.3*fvol_liver_phospholipid)+(1*(fvol_liver_water+0.7*fvol_liver_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fu_tissue_pb)*vd_correct_fact_pb
+    kp_lung_pb <- (PC_pb*(fvol_lung_neutral_lipid+0.3*fvol_lung_phospholipid)+(1*fvol_lung_water+0.7*fvol_lung_phospholipid))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fu_tissue_pb)*vd_correct_fact_pb
+    kp_muscle_pb <- (PC_pb*(fvol_muscle_neutral_lipid+0.3*fvol_muscle_phospholipid)+(1*(fvol_muscle_water+0.7*fvol_muscle_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fu_tissue_pb)*vd_correct_fact_pb
+    kp_skin_pb <- (PC_pb*(fvol_skin_neutral_lipid+0.3*fvol_skin_phospholipid)+(1*(fvol_skin_water+0.7*fvol_skin_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fu_tissue_pb)*vd_correct_fact_pb
+    kp_spleen_pb <- (PC_pb*(fvol_spleen_neutral_lipid+0.3*fvol_spleen_phospholipid)+(1*(fvol_spleen_water+0.7*fvol_spleen_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fu_tissue_pb)*vd_correct_fact_pb
     Abundance_UGT1A1 <- abs(max(8.9,min(137.9,(34))))
     ClintUGT1A1 <- clint_hepatic_ugt1a1/Abundance_UGT1A1
     Abundance_CYP2C19gut <- min(3.9,max(0.6,abs((2.1))))
@@ -451,8 +451,8 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     WSpleen <- exp((-3.123+2.16*log(XHeight)))
     WStomach <- exp((-3.266+2.45*log(XHeight)))
     WBones <- exp((0.0689+2.67*log(XHeight)))
-    WTotal_weight1 <- WLungs+WHeart+WBones+WKidneys+WStomach+WIntestines+WSpleen+WPancreas+WLiver+WRemaining+WBrain+WSkin+WBlood+WAdipose+WThymus+WGonads
-    WMuscle <- 0.93*XWeight-WTotal_weight1
+    Wweight1_total <- WLungs+WHeart+WBones+WKidneys+WStomach+WIntestines+WSpleen+WPancreas+WLiver+WRemaining+WBrain+WSkin+WBlood+WAdipose+WThymus+WGonads
+    WMuscle <- 0.93*XWeight-Wweight1_total
     ClintCYP2C9active_pb <- (Clint2C9*Abundance_CYP2C9*MMPGL*1000*60*WLiver/1000000)
     v_venous <- WBlood*0.67
     v_stomach <- WStomach/1.05

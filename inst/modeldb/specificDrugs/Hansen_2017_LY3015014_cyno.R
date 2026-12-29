@@ -223,65 +223,65 @@ Hansen_2017_LY3015014_cyno <- function() {
       wang_theta <- acos(wang_cos_arg)
       wang_root <- max(2 * sqrt(wang_disc) * cos(wang_theta / 3) - wang_a, 0)
 
-      ab_free <- min(max(wang_root / 3, 0), abt)
-      nr_g <- ab_free +
-        flt * ab_free / (kd_fl + ab_free) +
-        nft * ab_free / (kd_nf + ab_free) -
+      ab_unbound <- min(max(wang_root / 3, 0), abt)
+      nr_g <- ab_unbound +
+        flt * ab_unbound / (kd_fl + ab_unbound) +
+        nft * ab_unbound / (kd_nf + ab_unbound) -
         abt
       nr_dg <- 1 +
-        flt * kd_fl / ((kd_fl + ab_free)^2) +
-        nft * kd_nf / ((kd_nf + ab_free)^2)
-      ab_free <- min(max(ab_free - nr_g / nr_dg, 0), abt)
-      nr_g <- ab_free +
-        flt * ab_free / (kd_fl + ab_free) +
-        nft * ab_free / (kd_nf + ab_free) -
+        flt * kd_fl / ((kd_fl + ab_unbound)^2) +
+        nft * kd_nf / ((kd_nf + ab_unbound)^2)
+      ab_unbound <- min(max(ab_unbound - nr_g / nr_dg, 0), abt)
+      nr_g <- ab_unbound +
+        flt * ab_unbound / (kd_fl + ab_unbound) +
+        nft * ab_unbound / (kd_nf + ab_unbound) -
         abt
       nr_dg <- 1 +
-        flt * kd_fl / ((kd_fl + ab_free)^2) +
-        nft * kd_nf / ((kd_nf + ab_free)^2)
-      ab_free <- min(max(ab_free - nr_g / nr_dg, 0), abt)
-      nr_g <- ab_free +
-        flt * ab_free / (kd_fl + ab_free) +
-        nft * ab_free / (kd_nf + ab_free) -
+        flt * kd_fl / ((kd_fl + ab_unbound)^2) +
+        nft * kd_nf / ((kd_nf + ab_unbound)^2)
+      ab_unbound <- min(max(ab_unbound - nr_g / nr_dg, 0), abt)
+      nr_g <- ab_unbound +
+        flt * ab_unbound / (kd_fl + ab_unbound) +
+        nft * ab_unbound / (kd_nf + ab_unbound) -
         abt
       nr_dg <- 1 +
-        flt * kd_fl / ((kd_fl + ab_free)^2) +
-        nft * kd_nf / ((kd_nf + ab_free)^2)
-      ab_free <- min(max(ab_free - nr_g / nr_dg, 0), abt)
+        flt * kd_fl / ((kd_fl + ab_unbound)^2) +
+        nft * kd_nf / ((kd_nf + ab_unbound)^2)
+      ab_unbound <- min(max(ab_unbound - nr_g / nr_dg, 0), abt)
 
-      ab_fl <- flt * ab_free / (kd_fl + ab_free)
-      ab_nf <- nft * ab_free / (kd_nf + ab_free)
+      ab_fl <- flt * ab_unbound / (kd_fl + ab_unbound)
+      ab_nf <- nft * ab_unbound / (kd_nf + ab_unbound)
     } else {
-      ab_free <- 0
+      ab_unbound <- 0
       ab_fl <- 0
       ab_nf <- 0
     }
 
-    fl_free <- max(flt - ab_fl, 0)
-    nf_free <- max(nft - ab_nf, 0)
+    fl_unbound <- max(flt - ab_fl, 0)
+    nf_unbound <- max(nft - ab_nf, 0)
 
     # 4. ODE system (Equations 1-6 and 19, scaled to nmol/kg for Ab compartments)
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot -
-      kel * ab_free * vc_L -
-      k12 * ab_free * vc_L -
+      kel * ab_unbound * vc_L -
+      k12 * ab_unbound * vc_L -
       kabfl * ab_fl * vc_L -
       kabnf * ab_nf * vc_L +
       k21 * peripheral1
-    d/dt(peripheral1) <- k12 * ab_free * vc_L - k21 * peripheral1
+    d/dt(peripheral1) <- k12 * ab_unbound * vc_L - k21 * peripheral1
     d/dt(pcsk9_fl) <- kin -
-      kfl * fl_free -
-      k_cleavage_pcsk9 * fl_free -
+      kfl * fl_unbound -
+      k_cleavage_pcsk9 * fl_unbound -
       kabfl * ab_fl -
       kclc * ab_fl
-    d/dt(pcsk9_nf) <- k_cleavage_pcsk9 * fl_free +
+    d/dt(pcsk9_nf) <- k_cleavage_pcsk9 * fl_unbound +
       kclc * ab_fl -
-      knf * nf_free -
+      knf * nf_unbound -
       kabnf * ab_nf
-    d/dt(pcsk9_n218) <- k_cleavage_pcsk9 * fl_free +
+    d/dt(pcsk9_n218) <- k_cleavage_pcsk9 * fl_unbound +
       kclc * ab_fl -
       kn218 * pcsk9_n218
-    d/dt(ldl) <- kin_ldl - kout_ldl * (1 - imax * fl_free / (ic50 + fl_free)) * ldl
+    d/dt(ldl) <- kin_ldl - kout_ldl * (1 - imax * fl_unbound / (ic50 + fl_unbound)) * ldl
 
     # Initial conditions
     pcsk9_fl(0) <- fl0
@@ -297,10 +297,10 @@ Hansen_2017_LY3015014_cyno <- function() {
     # 6. Observations (nM for antibody/PCSK9; mg/dL for ldl state).
     # Table 2 reports no residual-error parameters.
     Cc <- abt
-    free_ab <- ab_free
-    total_pcsk9 <- pcsk9_fl + pcsk9_n218
-    free_fl_pcsk9 <- fl_free
-    free_nf_pcsk9 <- nf_free
+    Cc_unbound <- ab_unbound
+    pcsk9_total <- pcsk9_fl + pcsk9_n218
+    fl_pcsk9_unbound <- fl_unbound
+    nf_pcsk9_unbound <- nf_unbound
     complex_fl <- ab_fl
     complex_nf <- ab_nf
   })

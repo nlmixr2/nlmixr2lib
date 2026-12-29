@@ -181,7 +181,7 @@ Rodjun_2023_colistin <- function() {
     #    paper's fAUC/MIC >= 7.4 target.
     Cc     <- central / vc
     Cc_col <- central_col / vc_col
-    Ccu_col <- Cc_col * fu_col
+    Cc_col_unbound <- Cc_col * fu_col
 
     Cc     ~ prop(propSd)
     Cc_col ~ prop(propSd_col)

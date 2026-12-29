@@ -480,8 +480,8 @@ Drusano_2014_linezolid_rifampicin <- function() {
     s_pos <- max(S, 0)
     rlzd_pos <- max(R_lzd, 0)
     rrif_pos <- max(R_rif, 0)
-    cfu_tot <- s_pos + rlzd_pos + rrif_pos
-    g_cap <- 1 - cfu_tot / bmax
+    cfu_total <- s_pos + rlzd_pos + rrif_pos
+    g_cap <- 1 - cfu_total / bmax
 
     S(0) <- exp(linoc_s)
     R_lzd(0) <- exp(linoc_lzd)
@@ -494,7 +494,7 @@ Drusano_2014_linezolid_rifampicin <- function() {
     # 5. System outputs (Outputs 1-5)
     # Outputs 1 & 2: Cc_lzd and Cc_rif (mg/L)
     # Outputs 3-5: log10 bacterial counts (CFU/mL) with 1e-10 floor against log10(0)
-    log_cfu <- log10(cfu_tot + 1e-10)
+    log_cfu <- log10(cfu_total + 1e-10)
     log_cfu_lzd <- log10(rlzd_pos + 1e-10)
     log_cfu_rif <- log10(rrif_pos + 1e-10)
 

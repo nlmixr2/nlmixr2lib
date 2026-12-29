@@ -235,7 +235,7 @@ typical_exposure <- function(mod, label) {
     group_by(arm) |>
     summarise(
       ppb        = label,
-      fAUC_24    = trapz(time, Cu),
+      fAUC_24    = trapz(time, Cc_unbound),
       AUC_ELF_24 = trapz(time, Celf),
       .groups    = "drop"
     )
@@ -350,7 +350,7 @@ bind_rows(
   filter(time >= 48, time <= 72) |>
   group_by(ppb, arm, id) |>
   summarise(
-    `fAUC0-24h,plasma` = trapz(time, Cu),
+    `fAUC0-24h,plasma` = trapz(time, Cc_unbound),
     `AUC0-24h,ELF`     = trapz(time, Celf),
     .groups = "drop"
   ) |>
@@ -371,7 +371,7 @@ bind_rows(
 # PKNCA validation
 
 The model has three outputs of interest -- total plasma (`Cc`, the measured
-quantity), free plasma (`Cu`, the PK/PD driver in plasma) and ELF (`Celf`) --
+quantity), free plasma (`Cc_unbound`, the PK/PD driver in plasma) and ELF (`Celf`) --
 so PKNCA is run once per output. Day 1 is the 0-24 h interval and Day 3 the
 48-72 h interval, matching Supplementary Table S6.
 
@@ -414,10 +414,10 @@ dose_df <- events |>
 
 nca <- list(
   orig_Cc     = nca_for(sim_orig,   "Cc",   dose_df),
-  orig_Cu     = nca_for(sim_orig,   "Cu",   dose_df),
+  orig_Cu     = nca_for(sim_orig,   "Cc_unbound",   dose_df),
   orig_Celf   = nca_for(sim_orig,   "Celf", dose_df),
   higher_Cc   = nca_for(sim_higher, "Cc",   dose_df),
-  higher_Cu   = nca_for(sim_higher, "Cu",   dose_df),
+  higher_Cu   = nca_for(sim_higher, "Cc_unbound",   dose_df),
   higher_Celf = nca_for(sim_higher, "Celf", dose_df)
 )
 ```

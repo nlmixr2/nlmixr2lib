@@ -187,7 +187,7 @@ Pressly_2023_trastuzumab_mpbpk_shedding <- function() {
     # (1 - fu) * Le, as the smaller root of the binding quadratic.
     sum_fcrn <- lig_e + c_fcrn_t + kd_fcrn
     lig_e_bound <- 0.5 * (sum_fcrn - sqrt(sum_fcrn^2 - 4 * lig_e * c_fcrn_t))
-    lig_e_free <- lig_e - lig_e_bound # fu * Le
+    lig_e_unbound <- lig_e - lig_e_bound # fu * Le
 
     # Equations 23, 24, 25, 28 and 36, each antibody equation multiplied
     # through by its volume. The plasma target is now the shed target, which
@@ -199,7 +199,7 @@ Pressly_2023_trastuzumab_mpbpk_shedding <- function() {
     d/dt(complex) <- kon * lig_p * target - (koff + kint) * complex
     d/dt(tissue_vasc) <- qc * lig_p - (qc - q_lymph) * lig_v - (1 - sigma_v) * q_lymph * lig_v -
       kup * tissue_vasc + f_recycling_vascular * k_recycling_fcrn * lig_e_bound * v_endosome
-    d/dt(endosome) <- kup * tissue_vasc + delta_kup * kup * tissue_isf - clint * lig_e_free -
+    d/dt(endosome) <- kup * tissue_vasc + delta_kup * kup * tissue_isf - clint * lig_e_unbound -
       k_recycling_fcrn * lig_e_bound * v_endosome
     d/dt(tissue_isf) <- -delta_kup * kup * tissue_isf + (1 - sigma_v) * q_lymph * lig_v -
       (1 - sigma_l) * q_lymph * lig_i + (1 - f_recycling_vascular) * k_recycling_fcrn * lig_e_bound * v_endosome +

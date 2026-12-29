@@ -234,8 +234,8 @@ oma <- solve_one("Straube_2025_omalizumab_1cmt",
                  doses$amt[doses$treatment == "90 mg SC"], "depot", "90 mg SC", tmax = 60)
 
 oma |>
-  dplyr::select(time, `Total drug (D_T)` = Cc, `Total target (R_T)` = totalTarget,
-                `Free target (R)` = freeTarget) |>
+  dplyr::select(time, `Total drug (D_T)` = Cc, `Total target (R_T)` = target_total,
+                `Free target (R)` = target_unbound) |>
   tidyr::pivot_longer(-time) |>
   ggplot(aes(time, value)) +
   geom_line(linewidth = 0.8) +
@@ -258,8 +258,8 @@ rb_oma <- exp(ui[["Straube_2025_omalizumab_1cmt"]]$theta[["lrbase_target"]])
 stopifnot(
   peak > 55 && peak < 70,                                  # Figure 5a peak ~60 nM
   oma$time[which.max(oma$Cc)] > 2 && oma$time[which.max(oma$Cc)] < 8,
-  max(oma$totalTarget) > rb_oma,                           # Tacc > 1 -> RT rises
-  min(oma$freeTarget) < 0.2 * rb_oma                       # free target suppressed
+  max(oma$target_total) > rb_oma,                           # Tacc > 1 -> RT rises
+  min(oma$target_unbound) < 0.2 * rb_oma                       # free target suppressed
 )
 ```
 
@@ -331,7 +331,7 @@ time -- this is what ties `target(0) <- rbase_target * vc` to `ksyn <- kdeg * rb
 ss <- vapply(mods, function(n) {
   s  <- rxode2::rxSolve(ui[[n]], rxode2::et(seq(0, 30, length.out = 200)),
                         returnType = "data.frame", useLinCmt = FALSE)
-  max(abs(s$freeTarget - exp(ui[[n]]$theta[["lrbase_target"]])))
+  max(abs(s$target_unbound - exp(ui[[n]]$theta[["lrbase_target"]])))
 }, numeric(1))
 stopifnot(max(ss) < 1e-8)
 knitr::kable(tibble::tibble(Model = mods, `Max |R - Rb| (nM)` = ss),
@@ -388,7 +388,7 @@ crossover <- lapply(
     s  <- solve_one(x[1], d0, "central", x[2], tmax = as.numeric(x[3]), n = 20000)
     tibble::tibble(Model = x[1], Dose = x[2],
                    `Eq (15) tc (h)` = tc * 24,
-                   `Simulated DT=RT (h)` = s$time[which(s$Cc <= s$totalTarget)[1]] * 24)
+                   `Simulated DT=RT (h)` = s$time[which(s$Cc <= s$target_total)[1]] * 24)
   }) |> dplyr::bind_rows() |>
   dplyr::mutate(`% diff` = 100 * (`Simulated DT=RT (h)` - `Eq (15) tc (h)`) / `Eq (15) tc (h)`)
 

@@ -208,8 +208,8 @@ Xiong_2021_tepotinib <- function() {
 
     # 7. Tumour phospho-MET turnover: zero-order production inhibited by a
     #    sigmoid Imax function of the unbound concentration, first-order loss.
-    cu <- fu * Cc
-    inhib <- imax * cu^hill / (ic50^hill + cu^hill)
+    Cc_unbound <- fu * Cc
+    inhib <- imax * Cc_unbound^hill / (ic50^hill + Cc_unbound^hill)
     phospho_met(0) <- rbase
     d/dt(phospho_met) <- kin * (1 - inhib) - kout * phospho_met
 

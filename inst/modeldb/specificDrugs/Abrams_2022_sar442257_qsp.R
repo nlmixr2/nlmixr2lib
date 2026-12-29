@@ -8676,7 +8676,7 @@ Abrams_2022_sar442257_qsp <- function() {
       S_CD8_N_CD3_CD4_A_CD28 + S_CD8_N_CD3_CD8_A_CD28 + S_CD4_A_CD28_MM_CD38_MUT +
       S_CD4_A_CD3_MM_CD28_MUT + S_CD4_A_CD3_MM_CD38_MUT + S_CD8_A_CD28_MM_CD38_MUT +
       S_CD8_A_CD3_MM_CD28_MUT + S_CD8_A_CD3_MM_CD38_MUT
-    tact_free <- CD8_A + CD4_A
+    tact_unbound <- CD8_A + CD4_A
     # Ineffective MM synapses (the generator's SYN_MMiec list) as a percentage
     # of the initial MM cell number (Figure 3D).
     mm_ineff <- S_CD4_EM_CD28_MM_CD38 + S_CD4_N_CD28_MM_CD38 + S_CD8_EM_CD28_MM_CD38 +

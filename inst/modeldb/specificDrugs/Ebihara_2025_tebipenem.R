@@ -235,7 +235,7 @@ Ebihara_2025_tebipenem <- function() {
     #    concentration that drives the source's PK/PD target
     #    fAUC(0-24)/MIC/tau >= 34.58 (Methods 4.3).
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ prop(propSd)
   })
 }

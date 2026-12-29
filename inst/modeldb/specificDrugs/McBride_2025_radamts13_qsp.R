@@ -483,7 +483,7 @@ McBride_2025_radamts13_qsp <- function() {
                     ve_platelet_coag + ve_tsp1_platelet_coag +
                     ve_hb_platelet_coag) * plt_nM_to_1e9L
     adamts13Activity <- adam_iu_ml            # total ADAMTS13 activity, IU/mL
-    vwfTotal   <- vg + ve + vg_adam + ve_adam + vg_hb + ve_hb + ve_tsp1 +
+    vwf_total   <- vg + ve + vg_adam + ve_adam + vg_hb + ve_hb + ve_tsp1 +
       vg_radam + ve_radam + ve_platelet + ve_adam_platelet +
       ve_tsp1_platelet + ve_hb_platelet + ve_radam_platelet +
       ve_platelet_coag + ve_tsp1_platelet_coag + ve_hb_platelet_coag   # nM
@@ -493,6 +493,6 @@ McBride_2025_radamts13_qsp <- function() {
       ve_platelet_coag + ve_tsp1_platelet_coag + ve_hb_platelet_coag   # nM
     veFrac <- ve_frac                         # instantaneous elongated-VWF fraction
     # Total VWF on the mass scale Table S1 reports it (VWF_SS, ug/mL).
-    vwfTotal_ugmL <- vwfTotal * mw_vwf_mono / 1e6
+    vwf_total_ugmL <- vwf_total * mw_vwf_mono / 1e6
   })
 }

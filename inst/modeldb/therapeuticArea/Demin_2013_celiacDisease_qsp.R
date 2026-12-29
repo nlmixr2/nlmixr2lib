@@ -316,7 +316,7 @@ Demin_2013_celiacDisease_qsp <- function() {
   model({
     # volume ratio (only non-cancelling volume factor: lumen vs lamina reactions)
     rr <- Vlam / Vlum
-    iectot <- iec + ieca
+    iec_total <- iec + ieca
 
     # --- TG-2 deamidation and the deamidated-peptide/TG-2 complex (antibody-inhibited) ---
     tgInh <- 1 / (1 + ab / Ke_ab)
@@ -327,7 +327,7 @@ Demin_2013_celiacDisease_qsp <- function() {
 
     # --- epithelial permeability and gluten transport (reaction 13) ---
     perm <- 1 - (1 + kperm * zln / Kzln) / (1 + zln / Kzln)
-    jtrans <- kt_g * ((1 - (iectot / IEC0)^3) + perm) * (ggut - gmuc)
+    jtrans <- kt_g * ((1 - (iec_total / IEC0)^3) + perm) * (ggut - gmuc)
 
     # --- IEC receptor-occupancy activation function (reaction 5) ---
     # fraction of IEC with at least P = 3 of N = 10 CXCR3 receptors occupied by
@@ -403,7 +403,7 @@ Demin_2013_celiacDisease_qsp <- function() {
 
     # --- outputs ---
     # villous area (% of healthy); 100% at iectot = IEC0, 0% at iectot = 0
-    VA <- kva^(1 - iectot / IEC0) * (iectot / IEC0)^4 * 100
+    VA <- kva^(1 - iec_total / IEC0) * (iec_total / IEC0)^4 * 100
     # primary observation: antibody level (pM)
     Cc <- ab
     Cc ~ prop(propSd)

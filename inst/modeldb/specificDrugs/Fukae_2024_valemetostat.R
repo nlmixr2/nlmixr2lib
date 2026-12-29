@@ -281,7 +281,7 @@ Fukae_2024_valemetostat <- function() {
     # study-specific nuisance terms and are NOT carried into this
     # forward-simulation model (see the vignette Errata).
     expSd    <- sqrt(0.328) ; label("Residual SD on the log scale, total valemetostat (unitless)")                         # Table 2, 'Log-additive - Total', Sigma(1,1) = 0.328 [CV% = 57.3], RSE 1.96%
-    expSd_Cu <- sqrt(0.341) ; label("Residual SD on the log scale, unbound valemetostat, standard assay (unitless)")       # Table 2, 'Log-additive - Unbound/non-J101', Sigma(2,2) = 0.341 [CV% = 58.4], RSE 2.89%
+    expSd_Cc_unbound <- sqrt(0.341) ; label("Residual SD on the log scale, unbound valemetostat, standard assay (unitless)")       # Table 2, 'Log-additive - Unbound/non-J101', Sigma(2,2) = 0.341 [CV% = 58.4], RSE 2.89%
 
     # ==================================================================
     # PLATELET (PKPD) LAYER -- Fukae 2024 Table 2 'Structural model
@@ -369,8 +369,8 @@ Fukae_2024_valemetostat <- function() {
     # binding equilibrium gives the unbound concentration from the total.
     S2    <- vc / 1000
     cp    <- central / S2
-    cfree <- 0.5 * (cp - bmax - kd) + 0.5 * sqrt((cp - bmax - kd)^2 + 4 * kd * cp)
-    ac    <- cfree * S2
+    c_central_unbound <- 0.5 * (cp - bmax - kd) + 0.5 * sqrt((cp - bmax - kd)^2 + 4 * kd * cp)
+    ac    <- c_central_unbound * S2
 
     # ---- 4. PK ODE system (micro-rate form, exactly as Data S1 $DES) ----
     # Elimination and both distributions act on the UNBOUND amount ac;
@@ -414,8 +414,8 @@ Fukae_2024_valemetostat <- function() {
       e1 <- effect^hill_effect / (ec50_effect^hill_effect + effect^hill_effect)
     }
     e2 <- 0
-    if (cfree > 0) {
-      e2 <- cfree^hill_central / (ec50_central^hill_central + cfree^hill_central)
+    if (c_central_unbound > 0) {
+      e2 <- c_central_unbound^hill_central / (ec50_central^hill_central + c_central_unbound^hill_central)
     }
 
     # Rebound feedback on both proliferating pools.
@@ -428,7 +428,7 @@ Fukae_2024_valemetostat <- function() {
     d/dt(transit2) <- ktr * transit1 - ktr * transit2
     d/dt(transit3) <- ktr * transit2 - ktr * transit3
     d/dt(circ)     <- ktr * transit3 - ktr * circ
-    d/dt(effect)   <- ke0 * cfree - ke0 * effect
+    d/dt(effect)   <- ke0 * c_central_unbound - ke0 * effect
 
     # Steady-state initial conditions (KEL = KTR, so A_0 reduce to BASE and
     # the pool split by fprol2; Data S1 $PK A_0 block).
@@ -444,10 +444,10 @@ Fukae_2024_valemetostat <- function() {
     # (10^9/L). The unbound output uses the standard equilibrium-dialysis
     # assay (the J101 ultracentrifugation assay factor is in the Errata).
     Cc <- cp
-    Cu <- cfree
+    Cc_unbound <- c_central_unbound
 
     Cc ~ lnorm(expSd)
-    Cu ~ lnorm(expSd_Cu)
+    Cc_unbound ~ lnorm(expSd_Cc_unbound)
     circ ~ prop(propSd_circ)
   })
 }

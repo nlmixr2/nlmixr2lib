@@ -151,9 +151,9 @@ build_events <- function(ada_status, alb_value) {
   # is computed from and select it with dvid (1 = Cc, 2 = Rtot). et() does not
   # carry dvid, so it is set on the data-frame form.
   ev <- et(ev, time = obs_t, cmt = "central",      id = 1)
-  ev <- et(ev, time = obs_t, cmt = "total_target", id = 1)
+  ev <- et(ev, time = obs_t, cmt = "target_total", id = 1)
   ev <- as.data.frame(ev)
-  ev$dvid <- c(central = 1L, total_target = 2L)[as.character(ev$cmt)]
+  ev$dvid <- c(central = 1L, target_total = 2L)[as.character(ev$cmt)]
   ev$dvid[ev$evid != 0] <- NA_integer_
   list(ev = ev,
        iCov = data.frame(id = 1, ALB = alb_value, ADA_POS = ada_status))
@@ -251,12 +251,12 @@ albumin / ADA-negative subject.
 
 ```{r figure-4-pk-tnf, fig.height = 6}
 plot_df <- sim_neg_med |>
-  pivot_longer(c(Cc, Rtot_pgml, free_TNF_pgml),
+  pivot_longer(c(Cc, Rtot_pgml, TNF_unbound_pgml),
                names_to = "panel", values_to = "value") |>
   mutate(panel = recode(panel,
                         Cc            = "IFX serum concentration (ug/mL)",
                         Rtot_pgml     = "Total TNF concentration (pg/mL)",
-                        free_TNF_pgml = "Free TNF concentration (pg/mL)"))
+                        TNF_unbound_pgml = "Free TNF concentration (pg/mL)"))
 
 ggplot(plot_df, aes(time, value)) +
   geom_line(linewidth = 0.7, colour = "steelblue") +
@@ -350,7 +350,7 @@ cat(sprintf("Bmax check: %.4e ug/mL x 52/149 x 1e6 = %.2f pg/mL (paper 19.8)\n",
   IFX-mass-equivalent ug/mL using `MW_IFX = 149 kDa`:
   `Kss = 13.6 nM × 149/1000 = 2.0264 ug/mL`,
   `Bmax = 0.38 pM × 149/1000 = 5.662e-5 ug/mL`. The display variables
-  `Rtot_pgml` and `free_TNF_pgml` apply the inverse conversion (using
+  `Rtot_pgml` and `TNF_unbound_pgml` apply the inverse conversion (using
   `MW_TNF = 52 kDa`) to recover the paper's TNF units. This convention
   follows `Valenzuela_2025_nipocalimab.R`.
 * **`Kss` value.** Table 2 reports an integer-rounded `Estimate` of 14 nM,

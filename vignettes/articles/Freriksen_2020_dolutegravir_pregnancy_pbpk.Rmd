@@ -81,10 +81,10 @@ so the model file has none either.
 | ODE system (all 18 states) | -- | Supplementary File S2, 'DIFFERENTIAL EQUATIONS'; Methods equations; Figure 1 |
 | `ka`, `Fabs` | 2.25 1/h, 0.804 | Table S1 'Absorption'; File S2 |
 | 12 maternal Kp + fetal rest-of-body Kp | 0.0730-0.3195 | Table S1 'Distribution'; File S2 |
-| `fu` (pregnant), `fu_fet` | 0.0049, 0.0036 | Table S1 'Fraction unbound in plasma' |
+| `fu` (pregnant), `fu_fetal` | 0.0049, 0.0036 | Table S1 'Fraction unbound in plasma' |
 | `bpr`, `bpr_fet` | 0.535, 0.441 | Table S1 'Blood:plasma ratio' |
 | `CLint` UGT1A1, CYP3A4 | 2.7, 0.56 uL/min/mg | Table S1 'Metabolism/elimination' |
-| `fumic`, `MPPGL` | 0.817, 39.79067 mg/g | Table S1; File S2 |
+| `fu_microsomes`, `MPPGL` | 0.817, 39.79067 mg/g | Table S1; File S2 |
 | Liver scaling factor SF | 65 | Table S1; Methods ('refined well-stirred model') |
 | CYP3A4 / UGT1A1 induction | 100 + 2.9826 GA - 0.0741 GA^2 (%) | Table S2; File S2 (UGT1A1 assumed equal to CYP3A4) |
 | Cotyledon clearances, buffer fu, Ncot | 1.03 / 1.03 mL/min, 0.048 / 0.043, 30 | Table 1; File S2 |
@@ -197,7 +197,7 @@ out).
 
 ```{r mass-balance}
 elim <- ss |>
-  mutate(rate = cl_liver * cu_liver) |>
+  mutate(rate = cl_liver * c_liver_unbound) |>
   summarise(amount = sum(diff(tad) * (head(rate, -1) + tail(rate, -1)) / 2))
 elim$amount
 stopifnot(abs(elim$amount / (50 * 0.804) - 1) < 0.01)
@@ -253,7 +253,7 @@ knitr::kable(tbl)
 
 Gestational age (`GA`) drives every physiological regression of Table S2,
 so the model accepts it as a covariate. The paper simulated and validated
-34 weeks only. The protein-binding inputs `fu` and `fu_fet` are the
+34 weeks only. The protein-binding inputs `fu` and `fu_fetal` are the
 34-week values and do not change with GA. The table below is therefore an
 extrapolation that shows the physiological drift only.
 

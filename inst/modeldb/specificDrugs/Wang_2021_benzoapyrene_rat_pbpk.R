@@ -51,7 +51,7 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     "PLu3OHBaP",
     "PR3OHBaP",
     "PS3OHBaP",
-    "fub3OHBAP",
+    "fu_blood_3OHBAP",
     "MPL",
     "VMax1c",
     "Km1",
@@ -99,8 +99,8 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     "a_gluc_3oh",
     "rapidly_perfused_3oh",
     "slowly_perfused_3oh",
-    "venous_bound_3oh",
-    "arterial_bound_3oh"
+    "venous_3oh_bound",
+    "arterial_3oh_bound"
   )
 
   compartmentData <- list(
@@ -278,7 +278,7 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
       specimen = "whole blood",
       verified = TRUE
     ),
-    venous_bound_3oh = list(
+    venous_3oh_bound = list(
       analyte = "3-hydroxybenzo[a]pyrene (protein-bound in venous blood)",
       units = "umol",
       specimen = "whole blood",
@@ -290,7 +290,7 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
       specimen = "whole blood",
       verified = TRUE
     ),
-    arterial_bound_3oh = list(
+    arterial_3oh_bound = list(
       analyte = "3-hydroxybenzo[a]pyrene (protein-bound in arterial blood)",
       units = "umol",
       specimen = "whole blood",
@@ -403,7 +403,7 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     PS3OHBaP <- fixed(6.43)
     label("3-OHBaP slowly perfused tissue/blood partition coefficient (unitless)") # Table 1 and Supp 1, PS3OHBaP
 
-    fub3OHBAP <- fixed(0.007)
+    fu_blood_3OHBAP <- fixed(0.007)
     label("3-OHBaP fraction unbound in rat blood (fraction)") # Table 1 and Supp 1, fub3OHBAP (Lobell & Sivarajah 2003)
 
     # =====================================================================
@@ -471,7 +471,7 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     VMax3 <- VMax3c / 1000 * 60 * MSL * VL * 1000
     Vmax4 <- Vmax4c / 1000 * 60 * MSL * VL * 1000
 
-    fb3OHBaP <- 1 - fub3OHBAP
+    fbound_blood_3OHBaP <- 1 - fu_blood_3OHBAP
 
     # =====================================================================
     # 3. Tissue and blood concentrations (umol/L = uM) -- Supp 1
@@ -492,8 +492,8 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     CVRBAP <- CRBAP / PRBaP
     CSBAP <- slowly_perfused / VS
     CVSBAP <- CSBAP / PSBaP
-    CLUBAP <- lung / VLU
-    CVLUBAP <- CLUBAP / PLuBaP
+    CLUNGBAP <- lung / VLU
+    CVLUBAP <- CLUNGBAP / PLuBaP
     Cvb_bap <- venous / VVB
     Cab_bap <- arterial / VAB
 
@@ -505,12 +505,12 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     CVR3OHBAP <- CR3OHBAP / PR3OHBaP
     CS3OHBAP <- slowly_perfused_3oh / VS
     CVS3OHBAP <- CS3OHBAP / PS3OHBaP
-    CLU3OHBAP <- lung_3oh / VLU
-    CVLU3OHBAP <- CLU3OHBAP / PLu3OHBaP
+    CLUNG3OHBAP <- lung_3oh / VLU
+    CVLU3OHBAP <- CLUNG3OHBAP / PLu3OHBaP
     Cvb_3oh <- venous_3oh / VVB
-    Cvbp_3oh <- venous_bound_3oh / VVB
+    Cvb_3oh_bound <- venous_3oh_bound / VVB
     Cab_3oh <- arterial_3oh / VAB
-    Cabp_3oh <- arterial_bound_3oh / VAB
+    Cab_3oh_bound <- arterial_3oh_bound / VAB
 
     # =====================================================================
     # 4. Hepatic Michaelis-Menten metabolic rates (umol/h) -- Supp 1
@@ -563,11 +563,11 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     d/dt(slowly_perfused_3oh) <- QS * (Cab_3oh - CVS3OHBAP)
     d/dt(lung_3oh) <- QLU * (Cvb_3oh - CVLU3OHBAP)
     d/dt(venous_3oh) <- ((QF * CVF3OHBAP + QL * CVL3OHBAP + QS * CVS3OHBAP +
-      QR * CVR3OHBAP) - QLU * Cvb_3oh) * fub3OHBAP
-    d/dt(venous_bound_3oh) <- ((QF * CVF3OHBAP + QL * CVL3OHBAP +
-      QS * CVS3OHBAP + QR * CVR3OHBAP) - QLU * Cvb_3oh) * fb3OHBaP
-    d/dt(arterial_3oh) <- (QLU * (CVLU3OHBAP - Cab_3oh)) * fub3OHBAP
-    d/dt(arterial_bound_3oh) <- (QLU * (CVLU3OHBAP - Cab_3oh)) * fb3OHBaP
+      QR * CVR3OHBAP) - QLU * Cvb_3oh) * fu_blood_3OHBAP
+    d/dt(venous_3oh_bound) <- ((QF * CVF3OHBAP + QL * CVL3OHBAP +
+      QS * CVS3OHBAP + QR * CVR3OHBAP) - QLU * Cvb_3oh) * fbound_blood_3OHBaP
+    d/dt(arterial_3oh) <- (QLU * (CVLU3OHBAP - Cab_3oh)) * fu_blood_3OHBAP
+    d/dt(arterial_3oh_bound) <- (QLU * (CVLU3OHBAP - Cab_3oh)) * fbound_blood_3OHBaP
 
     # =====================================================================
     # 7. Observations (umol/L = uM) -- Supp 1 CBBaPtot and CB3OHBaPtot
@@ -576,6 +576,6 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     # CVB3OHBAP + CVBP3OHBAP + CAB3OHBAP + CABP3OHBAP, which reproduce
     # Table 6 and Figures 5 and 6 (see vignette Assumptions and deviations).
     Cc <- Cvb_bap + Cab_bap
-    Cc_3oh <- Cvb_3oh + Cvbp_3oh + Cab_3oh + Cabp_3oh
+    Cc_3oh <- Cvb_3oh + Cvb_3oh_bound + Cab_3oh + Cab_3oh_bound
   })
 }

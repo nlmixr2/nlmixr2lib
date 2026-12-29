@@ -232,7 +232,7 @@ Dosne_2022_erdafitinib <- function() {
 
     # Residual unexplained variability (FDA Tables 127 and 130; additive on natural log scale)
     expSd <- 0.272; label("Log-scale residual SD for total erdafitinib plasma concentration Cc (unitless)") # FDA Table 127: RUV total = 27.2% CV (RSE 6.4%)
-    expSd_Cu <- 0.0764; label("Log-scale residual SD for free erdafitinib plasma concentration Cu (unitless)") # FDA Table 127: RUV free = 7.64% CV (RSE 14.1%)
+    expSd_Cc_unbound <- 0.0764; label("Log-scale residual SD for free erdafitinib plasma concentration Cu (unitless)") # FDA Table 127: RUV free = 7.64% CV (RSE 14.1%)
     expSd_serum_phosphorus <- 0.119; label("Log-scale residual SD for serum phosphate concentration (unitless)") # FDA Table 130 & Dosne 2022 Methods: RUV phosphate = 11.9% CV (RSE 2.7%)
   })
 
@@ -276,24 +276,24 @@ Dosne_2022_erdafitinib <- function() {
     ktol <- exp(lktol + etalktol)
 
     # 3. PK ODEs (amounts in mg, volumes in L, concentrations in mg/L internally)
-    ctot_mgl <- central / vc
-    cfree_mgl <- FU * ctot_mgl
+    Cc_total_mgl <- central / vc
+    Cc_unbound_mgl <- FU * Cc_total_mgl
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot -
-      cl * cfree_mgl -
-      q * (cfree_mgl - peripheral1 / vp) -
-      q2 * (cfree_mgl - peripheral2 / vp2)
-    d/dt(peripheral1) <- q * (cfree_mgl - peripheral1 / vp)
-    d/dt(peripheral2) <- q2 * (cfree_mgl - peripheral2 / vp2)
+      cl * Cc_unbound_mgl -
+      q * (Cc_unbound_mgl - peripheral1 / vp) -
+      q2 * (Cc_unbound_mgl - peripheral2 / vp2)
+    d/dt(peripheral1) <- q * (Cc_unbound_mgl - peripheral1 / vp)
+    d/dt(peripheral2) <- q2 * (Cc_unbound_mgl - peripheral2 / vp2)
     alag(depot) <- tlag
 
     # Total and free plasma erdafitinib concentrations (ng/mL)
-    Cc <- ctot_mgl * 1000
-    Cu <- cfree_mgl * 1000
+    Cc <- Cc_total_mgl * 1000
+    Cc_unbound <- Cc_unbound_mgl * 1000
 
     # 4. PD ODEs: effect compartment (ng/mL) and time-dependent attenuation (unitless)
-    d/dt(effect) <- ke0 * (Cu - effect)
+    d/dt(effect) <- ke0 * (Cc_unbound - effect)
     effect(0) <- 0
 
     d/dt(moderator1) <- ktol * (1 - moderator1)
@@ -315,7 +315,7 @@ Dosne_2022_erdafitinib <- function() {
 
     # 6. Observations and log-normal residual error
     Cc ~ lnorm(expSd)
-    Cu ~ lnorm(expSd_Cu)
+    Cc_unbound ~ lnorm(expSd_Cc_unbound)
     serum_phosphorus ~ lnorm(expSd_serum_phosphorus)
   })
 }

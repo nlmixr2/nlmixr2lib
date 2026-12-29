@@ -98,7 +98,7 @@ cervical permeation rate constants by ex vivo permeation of excised tissue
 | Adipose density | Main text, Model Parameterization; S2 | 0.916 kg/L |
 | `fu` | Table S3 | 0.015 |
 | `bpr` | Table S3 | 1.07 |
-| `funi_lumen`, `funi_tissue` | Table S3 | 1, 1 (LNG neutral) |
+| `f_unionised_lumen`, `f_unionised_tissue` | Table S3 | 1, 1 (LNG neutral) |
 | `sol_lumen` | Table S3 | 2.05 mg/L |
 | `hill_sol` | Main text after Eq. 9; S2 | 5 |
 | `lcl` (CL_H) | Table S3 | 7.06 L/h |

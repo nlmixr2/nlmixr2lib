@@ -266,7 +266,7 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
 
     # Unbound CAR T-cell concentration in the tumour extravascular space; only
     # unbound cells leave the tumour by lymph.
-    c_tumor_free <- is_tumor / vi_tumor - complex / ag_car
+    c_tumor_unbound <- is_tumor / vi_tumor - complex / ag_car
 
     d/dt(blood) <- (-(q_lung + q_lymph_lung) * blood +
       (q_gut - q_lymph_gut + q_spleen - q_lymph_spleen + q_liver - q_lymph_liver) * vp_liver +
@@ -289,11 +289,11 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
       (q_gut - q_lymph_gut + q_spleen - q_lymph_spleen + q_liver - q_lymph_liver) * vp_liver +
       (q_gut - q_lymph_gut) * vp_gut + (q_spleen - q_lymph_spleen) * vp_spleen) / v_liver_vascular
     d/dt(is_liver) <- (j_liver * vp_liver * v_liver_vascular - q_lymph_liver * is_liver) / v_liver_extravascular - kel * is_liver
-    d/dt(lnode) <- (q_lymph_liver * is_liver + q_lymph_gut * is_gut + q_lymph_tumor * c_tumor_free +
+    d/dt(lnode) <- (q_lymph_liver * is_liver + q_lymph_gut * is_gut + q_lymph_tumor * c_tumor_unbound +
       q_lymph_other * is_other + q_lymph_brain * is_brain + q_lymph_kidney * is_kidney +
       q_lymph_spleen * is_spleen + q_lymph_lung * is_lung - l_lymph * lnode) / v_lnode
     d/dt(vp_tumor) <- (q_tumor * vp_lung - j_tumor * vp_tumor * vv_tumor - (q_tumor - q_lymph_tumor) * vp_tumor) / vv_tumor
-    d/dt(is_tumor) <- j_tumor * vp_tumor * vv_tumor - q_lymph_tumor * c_tumor_free + kexp * is_tumor
+    d/dt(is_tumor) <- j_tumor * vp_tumor * vv_tumor - q_lymph_tumor * c_tumor_unbound + kexp * is_tumor
     d/dt(complex) <- kon * ((is_tumor / vi_tumor) * ag_car - complex) *
       (tumor_cell_density * ag_tumor - complex) - koff * complex
     d/dt(tumor) <- kgrow * tumor - effect4 * tumor

@@ -268,15 +268,15 @@ Yoneyama_2022_AMG211_qsp <- function() {
       (kon_cd3 * c_ln * target_cd3_lymph - koff_cd3 * drug_cd3_lymph)
 
     # Total tissue PET imaging readouts (Fig 4, S1 Code SBML img_tot_Ab)
-    tot_bl_conc <- c_bl + drug_cd3_central
+    bl_conc_total <- c_bl + drug_cd3_central
     Cimg_bl <- (central + drug_cd3_central * vc) / v_totbl
-    Cimg_bm <- (bonemarrow + drug_cd3_bonemarrow * v_bone_marrow + tot_bl_conc * v_bmv) / v_totbm
-    Cimg_sp <- (spleen + drug_cd3_spleen * v_sp + tot_bl_conc * v_spv) / v_totsp
+    Cimg_bm <- (bonemarrow + drug_cd3_bonemarrow * v_bone_marrow + bl_conc_total * v_bmv) / v_totbm
+    Cimg_sp <- (spleen + drug_cd3_spleen * v_sp + bl_conc_total * v_spv) / v_totsp
     Cimg_ln <- (lymph + drug_cd3_lymph * v_lymph_node) / v_lymph_node
 
     # Whole-blood total AMG211 (nM) is the clinical blood PET readout (Fig 4)
     Cc <- Cimg_bl
-    Cc_free <- c_bl
+    Cc_unbound <- c_bl
     Cc ~ prop(propSd)
   })
 }

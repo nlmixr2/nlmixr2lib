@@ -171,8 +171,8 @@ Ollier_2015_ropivacaine <- function() {
     # the concentration units of the observations).
     propSd        <- 0.159;   label("Proportional residual error on free ropivacaine (fraction)")                  # Table 2 sigma_Free,proportional = 0.159 (%RSE 16)
     addSd         <- 0.00169; label("Additive residual error on free ropivacaine (uM)")                            # Table 2 sigma_Free,additive   = 0.00169 (%RSE 45)
-    propSd_Rtotal <- 0.0966;  label("Proportional residual error on total ropivacaine (fraction)")                 # Table 2 sigma_Total,proportional = 0.0966 (%RSE 22)
-    addSd_Rtotal  <- 0.318;   label("Additive residual error on total ropivacaine (uM)")                           # Table 2 sigma_Total,additive     = 0.318 (%RSE 36)
+    propSd_Cc_total <- 0.0966;  label("Proportional residual error on total ropivacaine (fraction)")                 # Table 2 sigma_Total,proportional = 0.0966 (%RSE 22)
+    addSd_Cc_total  <- 0.318;   label("Additive residual error on total ropivacaine (uM)")                           # Table 2 sigma_Total,additive     = 0.318 (%RSE 36)
   })
 
   model({
@@ -210,16 +210,16 @@ Ollier_2015_ropivacaine <- function() {
     # Species concentrations. All three species (free ropivacaine, bound
     # ropivacaine, unbound binding sites) share the apparent volume V.
     # ------------------------------------------------------------------
-    Rfree  <- central / vc
-    Rbound <- complex / vc
+    Cc_unbound  <- central / vc
+    Cc_bound <- complex / vc
     BS     <- target  / vc
 
     # ------------------------------------------------------------------
     # Binding fluxes (concentration/time, uM/h). Multiplied by vc inside
     # each amount-space d/dt(...) below.
     # ------------------------------------------------------------------
-    rate_bind_conc   <- kbind   * Rfree  * BS
-    rate_unbind_conc <- kunbind * Rbound
+    rate_bind_conc   <- kbind   * Cc_unbound  * BS
+    rate_unbind_conc <- kunbind * Cc_bound
 
     # ------------------------------------------------------------------
     # ODE system in amount space (rxode2 convention). State variables and
@@ -254,10 +254,10 @@ Ollier_2015_ropivacaine <- function() {
     # ropivacaine = Rfree + Rbound (uM), the sum used for the total-drug
     # residual-error model.
     # ------------------------------------------------------------------
-    Cc     <- Rfree
-    Rtotal <- Rfree + Rbound
+    Cc     <- Cc_unbound
+    Cc_total <- Cc_unbound + Cc_bound
 
     Cc     ~ add(addSd)        + prop(propSd)
-    Rtotal ~ add(addSd_Rtotal) + prop(propSd_Rtotal)
+    Cc_total ~ add(addSd_Cc_total) + prop(propSd_Cc_total)
   })
 }

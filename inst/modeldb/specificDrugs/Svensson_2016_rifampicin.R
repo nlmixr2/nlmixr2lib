@@ -201,7 +201,7 @@ Svensson_2016_rifampicin <- function() {
     # --- 6. Total live bacteria (used in the Gompertz growth term). The
     #        small additive epsilon avoids log(0) when all states have been
     #        eradicated; it is negligible at biological scales (CFU/mL).
-    total_bact <- fast + slow + nonm + 1e-6
+    bact_total <- fast + slow + nonm + 1e-6
 
     # --- 7. PK ODE system (single transit absorption + central + ENZ pool).
     d/dt(depot)     <- -ktr * depot
@@ -215,7 +215,7 @@ Svensson_2016_rifampicin <- function() {
     enz_pool(0) <- 1.0
 
     # --- 8. MTP disease ODE system.
-    d/dt(fast) <- kgrow * fast * log(bmax / total_bact) * fg_inhib -
+    d/dt(fast) <- kgrow * fast * log(bmax / bact_total) * fg_inhib -
                   kfs * fast - kfn * fast + ksf * slow
     d/dt(slow) <- kfs * fast - ksf * slow - ksn * slow + kns * nonm -
                   sdk * Cc * slow

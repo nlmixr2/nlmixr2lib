@@ -314,7 +314,7 @@ Clewe_2018_rifampicin <- function() {
     # want to inspect Fbugs + Sbugs + Nbugs and the persister sub-population
     # alongside the fitted observation.
     # ====================================================================
-    totBugs   <- Fbugs + Sbugs + Nbugs
+    bugs_total   <- Fbugs + Sbugs + Nbugs
     nBugs     <- Nbugs
     log_cfu <- log(Fbugs + Sbugs)
     log_cfu ~ add(addSd)

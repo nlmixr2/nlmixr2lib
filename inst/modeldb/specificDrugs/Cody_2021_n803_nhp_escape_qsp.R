@@ -217,16 +217,16 @@ Cody_2021_n803_nhp_escape_qsp <- function() {
     d/dt(nk_cell) <- r_k_eff * (h_prol / (h_prol + nk_cell)) * nk_cell - dk * nk_cell
 
     # 7. Derived outputs: normalized viral/cell trajectories and PCK (Eqs. 19, 22-28)
-    inf_tot <- infected_wt + infected_esc
-    d_viral_load <- log10(inf_tot / rbase_virus)
+    inf_total <- infected_wt + infected_esc
+    d_viral_load <- log10(inf_total / rbase_virus)
     fold_cd8 <- cd8_tcell / rbase_cd8
     fold_nk <- nk_cell / rbase_nk
 
-    v_freq <- infected_wt / inf_tot
-    w_freq <- infected_esc / inf_tot
-    cyt_tot <- cd8_tcell + nk_cell
-    e_freq <- cd8_tcell / cyt_tot
-    k_freq <- nk_cell / cyt_tot
+    v_freq <- infected_wt / inf_total
+    w_freq <- infected_esc / inf_total
+    cyt_total <- cd8_tcell + nk_cell
+    e_freq <- cd8_tcell / cyt_total
+    k_freq <- nk_cell / cyt_total
 
     pck <- (v_freq + chi * w_freq) * ge_eff * e_freq + gk_eff * k_freq
     pck0 <- ((1 - f_esc + chi * f_esc) * ge * rbase_cd8 + gk * rbase_nk) / (rbase_cd8 + rbase_nk)

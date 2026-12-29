@@ -424,8 +424,8 @@ Bosch_2025_glp1ra_hba1c <- function() {
                hba_n07 + hba_n08 + hba_n09 + hba_n10 + hba_n11 + hba_n12
     rbc_gly <- hba_g01 + hba_g02 + hba_g03 + hba_g04 + hba_g05 + hba_g06 +
                hba_g07 + hba_g08 + hba_g09 + hba_g10 + hba_g11 + hba_g12
-    rbc_tot <- rbc_non + rbc_gly
-    Hba1c   <- rbc_gly / rbc_tot * 100
+    rbc_total <- rbc_non + rbc_gly
+    Hba1c   <- rbc_gly / rbc_total * 100
 
     Hba1c ~ prop(propSd_Hba1c)
   })

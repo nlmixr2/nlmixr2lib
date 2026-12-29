@@ -372,12 +372,12 @@ mb <- c(
   ),
   `Model 3` = closure(
     s3, with(s3, central + tissue_vasc + endosome + tissue_isf + lymph + 3 * complex),
-    with(s3, 0.01 * 3 * complex + 0.01751 * lig_e_free)
+    with(s3, 0.01 * 3 * complex + 0.01751 * lig_e_unbound)
   ),
   `Model 4` = closure(
     s4, with(s4, central + tissue_vasc + endosome + tissue_isf + lymph + 3 * complex +
       11.2 * (complex_isf + complex_mem_isf)),
-    with(s4, 0.01 * 3 * complex + 0.01751 * lig_e_free + 11.2 * (0.01 * complex_isf + 0.1 * complex_mem_isf))
+    with(s4, 0.01 * 3 * complex + 0.01751 * lig_e_unbound + 11.2 * (0.01 * complex_isf + 0.1 * complex_mem_isf))
   )
 )
 mb

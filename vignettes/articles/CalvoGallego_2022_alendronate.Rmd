@@ -159,8 +159,8 @@ sim_ss_hip <- rxode2::rxSolve(
 check_rankl_f1 <- function(df, site_hip) {
   th <- mod_ui$theta
   obp_t0 <- if (site_hip == 1) th[["obp0_hip"]] else th[["obp0_ls"]]
-  pth_tot <- th[["beta_pth"]] / th[["deg_pth"]]
-  pi_pth_rep <- 1 / (1 + pth_tot / th[["kd_pth_rep"]])
+  pth_total <- th[["beta_pth"]] / th[["deg_pth"]]
+  pi_pth_rep <- 1 / (1 + pth_total / th[["kd_pth_rep"]])
   rank_v <- th[["n_rank_ocp"]] * df$oc_pre / (1 + df$rankl / th[["k_rank_rankl"]])
   opg_num <- th[["beta_opg"]] * pi_pth_rep * df$ob_act
   opg_v <- opg_num / (opg_num / th[["opg_max"]] + th[["deg_opg"]] +

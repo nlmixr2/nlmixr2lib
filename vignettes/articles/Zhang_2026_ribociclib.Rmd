@@ -243,8 +243,8 @@ solver noise rather than a modelling allowance.
 ```{r mass-balance}
 mb <- solve_const(cp_ngml = plasma_from_csf(220.0, 1.10), kpuu_csf = 1.10)
 
-err4 <- max(abs(mb$totalCdk4Csf - 100))
-err6 <- max(abs(mb$totalCdk6Csf - 100))
+err4 <- max(abs(mb$csf_cdk4_total - 100))
+err6 <- max(abs(mb$csf_cdk6_total - 100))
 stopifnot(err4 < 1e-8, err6 < 1e-8)
 c(max_massbalance_error_cdk4 = err4, max_massbalance_error_cdk6 = err6)
 ```

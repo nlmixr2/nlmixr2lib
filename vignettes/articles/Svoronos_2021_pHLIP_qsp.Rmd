@@ -70,10 +70,10 @@ the key provenance in one place.
 | `v_blood`, `Hematocrit`, `v_tumor` | 2 mL, 45%, 1 mL | Table S1 (volumes) |
 | `TumorIFFraction`, `TumorBloodFraction` | 0.3, 0.05 | Table S1; refs 13, 14 |
 | `VNormalIF`, `VNormalCell` | 4 mL, 15.6 mL | Table S1 (volumes) |
-| `ffree`, `fprot`, `fcell` | 0.5766, 0.3144, 0.1089 | Table S1 / Table S2 (measured) |
+| `fu_blood`, `fprot`, `fcell` | 0.5766, 0.3144, 0.1089 | Table S1 / Table S2 (measured) |
 | `k23max` = `k32max` | 136.6 1/h | Table S1; 37C data ref 1 |
 | `kEBF`, `kEBP`, `kel_phlip_bound` | 0.2086, 0.0945, 0.006 1/h | Table S1; refs 7, 12, 15 |
-| `kFBN`, `kFNB`, `k_phlip_bound_blood_normal`, `kPNB` | 1.777, 0.2221, 0.5575, 0.8331 1/h | Table S1; refs 7, 12 |
+| `kFBN`, `kFNB`, `k_phlip_blood_normal_bound`, `kPNB` | 1.777, 0.2221, 0.5575, 0.8331 1/h | Table S1; refs 7, 12 |
 | Partitioning rates `kFP`, `kF2`, `kPF`, `k2F` | derived | SI section 3.1 |
 | Blood<->tumor rates `kFBT`, `kFTB`, `kPBT`, `kPTB` | derived | SI section 3.2 |
 | pH-dependent `k23`, `k32` per region | derived | SI section 3.3 |
@@ -97,7 +97,7 @@ state, observed over 48 h.
 ```{r simulate}
 mod <- readModelDb("Svoronos_2021_pHLIP_qsp")
 
-events <- rxode2::et(amt = 3, cmt = "free_plasma") |>
+events <- rxode2::et(amt = 3, cmt = "plasma_unbound") |>
   rxode2::et(seq(0, 48, by = 0.1))
 
 sim <- rxode2::rxSolve(mod, events, returnType = "data.frame")
@@ -116,9 +116,9 @@ monotonically non-increasing.
 
 ```{r mass-balance}
 total_nmol <- with(sim,
-  free_plasma + prot_plasma + state2_rbc + state3_rbc +
-    free_tumor_if + prot_tumor_if + state2_tumor_cell + state3_tumor_cell +
-    free_normal_if + prot_normal_if + state2_normal_cell + state3_normal_cell
+  plasma_unbound + prot_plasma + state2_rbc + state3_rbc +
+    tumor_if_unbound + prot_tumor_if + state2_tumor_cell + state3_tumor_cell +
+    normal_if_unbound + prot_normal_if + state2_normal_cell + state3_normal_cell
 )
 stopifnot(
   abs(total_nmol[1] - 3) < 1e-8,
@@ -187,9 +187,9 @@ delivery vehicle.
 sim |>
   dplyr::transmute(
     time,
-    `Tumor cell-bound` = Ctumor_cellbound,
+    `Tumor cell-bound` = Ctumor_cell_bound,
     `Tumor state 3` = Ctumor_state3,
-    `Normal cell-bound` = Cnormal_cellbound,
+    `Normal cell-bound` = Cnormal_cell_bound,
     `Normal state 3` = Cnormal_state3
   ) |>
   tidyr::pivot_longer(-time, names_to = "fraction", values_to = "conc") |>

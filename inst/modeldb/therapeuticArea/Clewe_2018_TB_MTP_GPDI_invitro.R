@@ -582,9 +582,9 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     #    Materials and methods; the floor of 1 CFU/mL keeps the
     #    natural-log finite without biasing observations above LOQ).
     # ================================================================
-    total_bugs <- fbugs + sbugs + nbugs
-    if (total_bugs < 1) total_bugs <- 1
-    log_cfu <- log(total_bugs)
+    bugs_total <- fbugs + sbugs + nbugs
+    if (bugs_total < 1) bugs_total <- 1
+    log_cfu <- log(bugs_total)
     log_cfu ~ add(addSd)
   })
 }

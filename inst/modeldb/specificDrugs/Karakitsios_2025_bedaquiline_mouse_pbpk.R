@@ -170,7 +170,7 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     #                = (1/((1+10^(8.5-7.36))*(1+10^(1.1-7.36)))) / 3.48e6
     #                = 0.0675502 / 3.48e6 = 1.9411e-8
     # In this mouse file model() therefore recovers KpLYS:IW/fuIW = 3.48e6 exactly.
-    lfulys_fnilys <- fixed(log(1.9411e-8)) ; label("Product fuLYS*fniLYS in lysosomes (unitless)")  # derived from Table S8 KpLYS:IW/fuIW = 3.48E+6 via equations (S8)-(S9)
+    lfu_lysosome_fni_lysosome <- fixed(log(1.9411e-8)) ; label("Product fuLYS*fniLYS in lysosomes (unitless)")  # derived from Table S8 KpLYS:IW/fuIW = 3.48E+6 via equations (S8)-(S9)
 
     # =====================================================================
     # 6. Infected lung -- cellular lesion (macrophages), fitted on BALB/c
@@ -264,7 +264,7 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
 
     # Equation (S9): KpLYS:IW / fuIW = fniIW / (fuLYS * fniLYS), with the
     # denominator fitted in mice and held constant across species.
-    kp_lysosome <- fi_iw / exp(lfulys_fnilys)
+    kp_lysosome <- fi_iw / exp(lfu_lysosome_fni_lysosome)
 
     # -------------------------------------------------------------------
     # 3. Derived lung constants
@@ -306,14 +306,14 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     d/dt(lung_iw) <- jperm / v_iw_eff
 
     # Unbound-unionised extracellular driver shared by both infected-lung arms.
-    cu_ew_ni <- lung_ew * fi_ew
+    c_lung_ew_ni_unbound <- lung_ew * fi_ew
 
     # -------------------------------------------------------------------
     # 6. Infected lung -- cellular lesion, equation (S11).
     # -------------------------------------------------------------------
     denom_macrophage <- 1 / (r_lys + 1) + kp_macrophage * r_lys / (r_lys + 1)
     d/dt(lesion) <- rate_macrophage *
-      (cu_ew_ni - fu_iw_macrophage * fni_iw_macrophage / denom_macrophage * lesion)
+      (c_lung_ew_ni_unbound - fu_iw_macrophage * fni_iw_macrophage / denom_macrophage * lesion)
 
     # -------------------------------------------------------------------
     # 7. Infected lung -- caseous granuloma, equations (S12)-(S15).
@@ -327,7 +327,7 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     vfac_cas1 <- 1 + ratio_cas1 / kp_caseum
 
     d/dt(caseum1) <- (rate_foamy * ratio_cas1 *
-                        (cu_ew_ni - x_foamy * caseum1 / kp_caseum) -
+                        (c_lung_ew_ni_unbound - x_foamy * caseum1 / kp_caseum) -
                       kcaseum * caseum1 + kcaseum * caseum2 / ratio_inner) / vfac_cas1
     d/dt(caseum2) <- kcaseum * caseum1 * ratio_inner - 2 * kcaseum * caseum2 +
                      kcaseum * caseum3 / ratio_inner
@@ -378,14 +378,14 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     kp_foamy_true      <- kp_foamy      * fu_iw_macrophage * fni_lesion_iw
 
     c_lesion_lys  <- c_lesion * (r_lys + 1) / (1 / kp_macrophage_true + r_lys)   # (S17), macrophages
-    cu_lesion_iw  <- fu_iw_macrophage * c_lesion_lys / kp_macrophage_true        # (S18)
-    cu_lesion_lys <- cu_lesion_iw * (fni_lesion_iw / fni_lysosome)               # (S19)
+    c_lesion_iw_unbound  <- fu_iw_macrophage * c_lesion_lys / kp_macrophage_true        # (S18)
+    c_lesion_lys_unbound <- c_lesion_iw_unbound * (fni_lesion_iw / fni_lysosome)               # (S19)
 
     c_caseum_lys  <- c_outer_caseum * (r_lys + 1) / (1 / kp_foamy_true + r_lys)  # (S17), foamy macrophages
-    cu_caseum_iw  <- fu_iw_macrophage * c_caseum_lys / kp_foamy_true             # (S18)
-    cu_caseum_lys <- cu_caseum_iw * (fni_lesion_iw / fni_lysosome)               # (S19)
+    c_caseum_iw_unbound  <- fu_iw_macrophage * c_caseum_lys / kp_foamy_true             # (S18)
+    c_caseum_lys_unbound <- c_caseum_iw_unbound * (fni_lesion_iw / fni_lysosome)               # (S19)
 
-    cu_plasma <- Cc * fu_plasma                                            # unbound plasma
+    Cc_unbound <- Cc * fu_plasma                                            # unbound plasma
 
     Cc             ~ prop(propSd)
     c_lung         ~ prop(propSd_c_lung)

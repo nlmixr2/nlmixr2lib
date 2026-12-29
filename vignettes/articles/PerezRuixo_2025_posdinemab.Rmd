@@ -191,13 +191,13 @@ reproduce the typical-value time courses for the 30 mg/kg cohort in a healthy
 
 ```{r figure-2-sad, fig.height = 6}
 sad_long <- sim_hv30 |>
-  pivot_longer(c(Cc, Ccsf, FreeTau, TotalTau),
+  pivot_longer(c(Cc, Ccsf, Tau_unbound, Tau_total),
                names_to = "panel", values_to = "value") |>
   mutate(panel = recode(panel,
                         Cc       = "Serum posdinemab (pmol/L)",
                         Ccsf     = "CSF posdinemab (pmol/L)",
-                        FreeTau  = "CSF free p217+tau (pmol/L)",
-                        TotalTau = "CSF total p217+tau (pmol/L)"),
+                        Tau_unbound  = "CSF free p217+tau (pmol/L)",
+                        Tau_total = "CSF total p217+tau (pmol/L)"),
          panel = factor(panel, levels = c(
            "Serum posdinemab (pmol/L)",
            "CSF posdinemab (pmol/L)",
@@ -256,11 +256,11 @@ mad_hv <- build_mad(dis_ad = 0)
 
 # Pct of p217+tau bound to posdinemab in CSF: complex / (free + complex)
 mad_long <- bind_rows(
-  mad_ad |> transmute(day, Cc, Ccsf, FreeTau, TotalTau,
-                       pct_bound = (TotalTau - FreeTau) / TotalTau * 100,
+  mad_ad |> transmute(day, Cc, Ccsf, Tau_unbound, Tau_total,
+                       pct_bound = (Tau_total - Tau_unbound) / Tau_total * 100,
                        group = "AD"),
-  mad_hv |> transmute(day, Cc, Ccsf, FreeTau, TotalTau,
-                       pct_bound = (TotalTau - FreeTau) / TotalTau * 100,
+  mad_hv |> transmute(day, Cc, Ccsf, Tau_unbound, Tau_total,
+                       pct_bound = (Tau_total - Tau_unbound) / Tau_total * 100,
                        group = "Healthy")
 )
 

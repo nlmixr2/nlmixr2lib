@@ -175,7 +175,7 @@ Figure 1 shows the dose-dependent reduction in total bacterial density; Figure 2
 sim |>
   dplyr::transmute(
     time, arm,
-    `Total` = log10(pmax(CFUtotal, 1)),
+    `Total` = log10(pmax(CFU_total, 1)),
     `Resistant` = log10(pmax(CFUresistant, 1))
   ) |>
   tidyr::pivot_longer(c(`Total`, `Resistant`), names_to = "population", values_to = "log10cfu") |>
@@ -194,7 +194,7 @@ endpt <- sim |>
   dplyr::filter(time == 96) |>
   dplyr::transmute(
     arm,
-    log10_total = log10(pmax(CFUtotal, 1)),
+    log10_total = log10(pmax(CFU_total, 1)),
     log10_resistant = log10(pmax(CFUresistant, 1))
   )
 knitr::kable(endpt, digits = 2, caption = "log10 bacterial density at 96 h.")

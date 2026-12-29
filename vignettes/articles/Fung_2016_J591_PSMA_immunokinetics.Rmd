@@ -103,11 +103,11 @@ Methods assumption.
 st <- tibble::tribble(
   ~Tracer, ~Symbol, ~Meaning, ~Value, ~Source,
   "124I", "kon", "association rate constant (1/(M*h))", "7.0e7", "Results (ka = 7.0 +/- 1.5 x10^7)",
-  "124I", "agtot", "total tumor PSMA antigen (M)", "1.3e-6", "Results ([Ag]total = 1.3 +/- 0.2 uM)",
+  "124I", "antigen_total", "total tumor PSMA antigen (M)", "1.3e-6", "Results ([Ag]total = 1.3 +/- 0.2 uM)",
   "124I", "kint", "surface -> internalized (1/h)", "0.2", "Results/Abstract (20% per hour)",
   "124I", "kefflux", "internalized -> tumor exit (1/h)", "0.0205", "Fig 4 (digitized)",
   "89Zr", "kon", "association rate constant (1/(M*h))", "4.4e7", "Results (ka = 4.4 +/- 1.9 x10^7)",
-  "89Zr", "agtot", "total tumor PSMA antigen (M)", "1.2e-6", "Results ([Ag]total = 1.2 +/- 0.2 uM)",
+  "89Zr", "antigen_total", "total tumor PSMA antigen (M)", "1.2e-6", "Results ([Ag]total = 1.2 +/- 0.2 uM)",
   "89Zr", "kint", "surface -> internalized (1/h)", "0.2", "Results/Abstract (20% per hour)",
   "89Zr", "kefflux", "internalized -> tumor exit (1/h)", "0.0023", "Fig 4 (digitized; ~1/9 of 124I)",
   "both", "fvb", "tumor blood-pool fraction", "0.08", "Methods (blood component 8% of plasma)"
@@ -164,8 +164,8 @@ solve_tracer <- function(mod, cp) {
   )
 }
 
-agtot_124 <- as.numeric(i124$theta[["agtot"]])
-agtot_89 <- as.numeric(zr89$theta[["agtot"]])
+agtot_124 <- as.numeric(i124$theta[["antigen_total"]])
+agtot_89 <- as.numeric(zr89$theta[["antigen_total"]])
 ```
 
 ## Surface vs internalized decomposition (Fig 6)
@@ -259,13 +259,13 @@ targeting_index <- function(s, cp) trap(s$time, s$tumor) / trap(cp$time, cp$CP_J
 # otherwise identical to the packaged 89Zr model.
 lin_mod <- rxode2::rxode({
   linear(CP_J591_M)
-  d / dt(complex) <- kon * agtot * CP_J591_M - kint * complex
+  d / dt(complex) <- kon * antigen_total * CP_J591_M - kint * complex
   d / dt(complex_internalized) <- kint * complex - kefflux * complex_internalized
   complex(0) <- 0
   complex_internalized(0) <- 0
   Cc <- fvb * CP_J591_M + complex + complex_internalized
 })
-lin_pars <- c(kon = 4.4e7, agtot = 1.2e-6, kint = 0.2, kefflux = 0.0023, fvb = 0.08)
+lin_pars <- c(kon = 4.4e7, antigen_total = 1.2e-6, kint = 0.2, kefflux = 0.0023, fvb = 0.08)
 
 doses <- c(60, 180, 240, 1000, 2000)
 ti <- vapply(doses, function(d) {

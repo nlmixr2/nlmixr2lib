@@ -214,8 +214,8 @@ ss_summary <- tibble::tibble(
                "Active VWF fraction", "Extracellular hemoglobin, free (nM)",
                "Thrombospondin-1, free (nM)", "Thrombospondin-1, all forms (nM)",
                "Endogenous ADAMTS13 activity (IU/mL)"),
-  `Steady state` = c(sfin$plt, sfin$vwfTotal, sfin$vwfTotal_ugmL,
-                     sfin$vwfActive / sfin$vwfTotal,
+  `Steady state` = c(sfin$plt, sfin$vwf_total, sfin$vwf_total_ugmL,
+                     sfin$vwfActive / sfin$vwf_total,
                      sfin$hb, sfin$tsp1,
                      sfin$tsp1 + sfin$ve_tsp1 + sfin$ve_tsp1_platelet +
                        sfin$ve_tsp1_platelet_coag,
@@ -240,7 +240,7 @@ Relative drift in the platelet count between 2000 h and 6000 h is
 # degradation must land exactly on the anchor their ksyn was built from.
 stopifnot(
   abs(drift) < 1e-4,
-  isTRUE(all.equal(sfin$vwfTotal, unname(theta[["vwf_ss_ref"]]), tolerance = 1e-4)),
+  isTRUE(all.equal(sfin$vwf_total, unname(theta[["vwf_ss_ref"]]), tolerance = 1e-4)),
   isTRUE(all.equal(sfin$hb, unname(theta[["hb_ss"]]) * 1e6 / 64458, tolerance = 1e-4)),
   isTRUE(all.equal(sfin$adamts13Activity, unname(theta[["adam_pct"]]), tolerance = 1e-3))
 )
@@ -618,9 +618,9 @@ vwf_frac <- sim_arms |>
   dplyr::filter(tday > 200) |>
   dplyr::group_by(treatment) |>
   dplyr::summarise(
-    `Total VWF (nM)` = median(vwfTotal),
+    `Total VWF (nM)` = median(vwf_total),
     `Active VWF (nM)` = median(vwfActive),
-    `Active fraction (%)` = 100 * median(vwfActive / vwfTotal),
+    `Active fraction (%)` = 100 * median(vwfActive / vwf_total),
     .groups = "drop"
   )
 knitr::kable(vwf_frac, digits = 3,

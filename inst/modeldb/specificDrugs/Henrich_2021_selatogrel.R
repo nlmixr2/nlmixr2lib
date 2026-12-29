@@ -616,13 +616,13 @@ Henrich_2021_selatogrel <- function() {
     c_prasam_nm <- Cc_prasam / mw_prasam * 1000
     Cc_ticagrelor <- central_ticagrelor / vc_ticagrelor * 1000
     Cc_tam <- central_tam / vc_tam * 1000
-    c_tictot_nm <- Cc_ticagrelor / mw_ticagrelor * 1000 + Cc_tam / mw_tam * 1000
+    c_tic_total_nm <- Cc_ticagrelor / mw_ticagrelor * 1000 + Cc_tam / mw_tam * 1000
 
     # Cumulative-effect modulation of selatogrel and prasugrel binding
     fcum <- cumeffect^hill_cum / (ec50_cum^hill_cum + cumeffect^hill_cum)
     fk_sel <- 1 + emax_kon * fcum
     fk_prasam <- 1 + emax_kon_prasam * fcum
-    rbound <- complex + complex_h4 + complex_prasam + complex_ticagrelor
+    target_bound <- complex + complex_h4 + complex_prasam + complex_ticagrelor
 
     # Selatogrel PK
     d/dt(depot) <- -ka * depot
@@ -653,17 +653,17 @@ Henrich_2021_selatogrel <- function() {
     d/dt(central_tam) <- k_tam * central_ticagrelor - kel_tam * central_tam
 
     # Receptor binding PD (Supplementary Material 'Differential equations')
-    d/dt(cumeffect) <- k_cumulative * rbound / rbase_target - k_cumulative * cumeffect
+    d/dt(cumeffect) <- k_cumulative * target_bound / rbase_target - k_cumulative * cumeffect
     d/dt(complex) <- kon * c_sel_nm * target * fk_sel - koff * complex -
-      kon_ticagrelor * c_tictot_nm * complex - kout * complex
+      kon_ticagrelor * c_tic_total_nm * complex - kout * complex
     d/dt(complex_h4) <- kon_h4 * c_h4_nm * target - kout * complex_h4
     d/dt(complex_prasam) <- kon_prasam * c_prasam_nm * target * fk_prasam - kout * complex_prasam
-    d/dt(complex_ticagrelor) <- kon_ticagrelor * c_tictot_nm * target +
-      kon_ticagrelor * c_tictot_nm * complex - koff_ticagrelor * complex_ticagrelor -
+    d/dt(complex_ticagrelor) <- kon_ticagrelor * c_tic_total_nm * target +
+      kon_ticagrelor * c_tic_total_nm * complex - koff_ticagrelor * complex_ticagrelor -
       kout * complex_ticagrelor
     d/dt(target) <- kin - kon * c_sel_nm * target * fk_sel + koff * complex -
       kon_h4 * c_h4_nm * target - kon_prasam * c_prasam_nm * target * fk_prasam -
-      kon_ticagrelor * c_tictot_nm * target + koff_ticagrelor * complex_ticagrelor -
+      kon_ticagrelor * c_tic_total_nm * target + koff_ticagrelor * complex_ticagrelor -
       kout * target
     target(0) <- rbase_target
 

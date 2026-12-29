@@ -210,14 +210,14 @@ growth_only <- as.data.frame(rxode2::rxSolve(
   rxode2::ini(tv, ldamage_rate = log(1e-10)),
   rxode2::et(seq(0, 3, by = 0.01)), atol = 1e-10, rtol = 1e-10))
 lam0_hat <- unname(coef(lm(
-  log(x_total_unperturbed) ~ time,
+  log(x_unperturbed_total) ~ time,
   data = growth_only[growth_only$time > 0, ]))[2])
 
 # 3. lambda1: the late phase of the unperturbed tumour is linear at Lambda_1.
 long_ctl <- as.data.frame(rxode2::rxSolve(
   tv, rxode2::et(seq(0, 60, by = 0.05)), atol = 1e-10, rtol = 1e-10))
 lam1_hat <- unname(coef(lm(
-  x_total_unperturbed ~ time,
+  x_unperturbed_total ~ time,
   data = long_ctl[long_ctl$time >= 40, ]))[2])
 
 # 4. The untreated control tracks its own drug-free twin. It is not identical:

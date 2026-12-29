@@ -198,7 +198,7 @@ Bosch_2024_cotadutide_qsp <- function() {
     lcl <- fixed(log(1.04))        ; label("Cotadutide clearance CL; from Guan 2022 typical value (L/h)")        # Bosch 2024 supplement $PK block default `if(ICL <= 0) CL = 1.04`
     lvc <- fixed(log(18.7))        ; label("Cotadutide central volume Vc; from Guan 2022 typical value (L)")     # Bosch 2024 supplement $PK block default `if(IV <= 0) V = 18.7`
 
-    fumedi <- fixed(0.0023)        ; label("Cotadutide plasma free fraction; 0.23 percent (unitless)")        # Bosch 2024 Section 2.2 and supplement `fumedi = 0.0023`
+    fu_medi <- fixed(0.0023)        ; label("Cotadutide plasma free fraction; 0.23 percent (unitless)")        # Bosch 2024 Section 2.2 and supplement `fumedi = 0.0023`
 
     # =====================================================================
     # 4GI glucose disposition (T2DM) -- all FIXED from Bosch 2022 (Table S1).
@@ -423,7 +423,7 @@ Bosch_2024_cotadutide_qsp <- function() {
     ecmglg <- exp(lecmglg)
     ecglp  <- exp(lecglp)
     ecglg  <- exp(lecglg)
-    fu     <- fumedi
+    fu     <- fu_medi
 
     lsci <- exp(llsci)
     klsc <- exp(lklsc)

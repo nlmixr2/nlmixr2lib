@@ -188,8 +188,8 @@ Roberts_2025_tazobactam <- function() {
     addSd <- 0.75; label("Additive residual error, pre-filter total concentration (mg/L)") # Table F: additive error Cp(pre) 0.75
     propSd <- 0.10; label("Proportional residual error, pre-filter total concentration (fraction)") # Table F: proportional error Cp(pre) 0.10
     propSd_Cpostfilter <- 0.18; label("Proportional residual error, post-filter total concentration (fraction)") # Table F: proportional error Cp(post) 0.18
-    propSd_Cu <- 0.17; label("Proportional residual error, pre-filter unbound concentration (fraction)") # Table F: proportional error Cp(pre) unbound 0.17
-    propSd_Cupostfilter <- 0.22; label("Proportional residual error, post-filter unbound concentration (fraction)") # Table F: proportional error Cp(post) unbound 0.22
+    propSd_Cc_unbound <- 0.17; label("Proportional residual error, pre-filter unbound concentration (fraction)") # Table F: proportional error Cp(pre) unbound 0.17
+    propSd_Cpostfilter_unbound <- 0.22; label("Proportional residual error, post-filter unbound concentration (fraction)") # Table F: proportional error Cp(post) unbound 0.22
     propSd_Ceffluent <- 0.18; label("Proportional residual error, effluent concentration (fraction)") # Table F: proportional error Ceffl 0.18
   })
 
@@ -229,13 +229,13 @@ Roberts_2025_tazobactam <- function() {
     Ceffluent <- Cc * cl_crrt / max(intensity, 0.001)
 
     # Unbound concentrations (Supplement 1 p. 8).
-    Cu <- Cc * fu_prefilter
-    Cupostfilter <- Cpostfilter * fu_postfilter
+    Cc_unbound <- Cc * fu_prefilter
+    Cpostfilter_unbound <- Cpostfilter * fu_postfilter
 
     Cc ~ add(addSd) + prop(propSd) + combined1()
     Cpostfilter ~ prop(propSd_Cpostfilter)
-    Cu ~ prop(propSd_Cu)
-    Cupostfilter ~ prop(propSd_Cupostfilter)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
+    Cpostfilter_unbound ~ prop(propSd_Cpostfilter_unbound)
     Ceffluent ~ prop(propSd_Ceffluent)
   })
 }

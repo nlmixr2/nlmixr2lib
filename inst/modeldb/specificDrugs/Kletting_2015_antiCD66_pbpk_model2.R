@@ -921,35 +921,35 @@ Kletting_2015_antiCD66_pbpk_model2 <- function() {
     metaLab <- metap_fa_lab + metap_ha_lab + metap_na_lab
     exLab <- ex_fa_lab + ex_ha_lab + ex_na_lab
     intLab <- ab_fa_int_lab + ab_ha_int_lab + ab_na_int_lab
-    boundPlasmaLab <- agbi_fa_plasma_lab + agmono_fa_plasma_lab + agmono_ha_plasma_lab
-    freePlasmaLab <- ab_fa_plasma_lab + ab_ha_plasma_lab + ab_na_plasma_lab
+    plasmaLabBound <- agbi_fa_plasma_lab + agmono_fa_plasma_lab + agmono_ha_plasma_lab
+    plasmaLabUnbound <- ab_fa_plasma_lab + ab_ha_plasma_lab + ab_na_plasma_lab
 
     # Eq 17: liver region of interest (nmol).
     abLiverRoi <- agbi_fa_liver_lab + agmono_fa_liver_lab + ab_fa_liver_lab +
       agmono_ha_liver_lab + ab_ha_liver_lab + ab_na_liver_lab +
-      ex_liver * exLab + (vLiver / v_serum) * (metaLab + boundPlasmaLab) +
+      ex_liver * exLab + (vLiver / v_serum) * (metaLab + plasmaLabBound) +
       int_liver * intLab
 
     # Eq 18: spleen region of interest (nmol).
     abSpleenRoi <- agbi_fa_spleen_lab + agmono_fa_spleen_lab + ab_fa_spleen_lab +
       agmono_ha_spleen_lab + ab_ha_spleen_lab + ab_na_spleen_lab +
-      ex_spleen * exLab + (vSpleen / v_serum) * (metaLab + boundPlasmaLab) +
+      ex_spleen * exLab + (vSpleen / v_serum) * (metaLab + plasmaLabBound) +
       int_spleen * intLab
 
     # Eq 19: serum concentration of radiolabelled material (nmol/L).
-    Cc <- (freePlasmaLab + (vPlasma / v_serum) * metaLab) / vPlasma
+    Cc <- (plasmaLabUnbound + (vPlasma / v_serum) * metaLab) / vPlasma
 
     # Total red marrow content: the bracket of Eq 20 without the blood
     # background x. This is the quantity the red-marrow time-integrated activity
     # coefficient of Table 2 is computed from.
     abMarrow <- agbi_fa_marrow_lab + agmono_fa_marrow_lab + ab_fa_marrow_lab +
       agmono_ha_marrow_lab + ab_ha_marrow_lab + ab_na_marrow_lab +
-      (vMarrow / v_serum) * (metaLab + boundPlasmaLab)
+      (vMarrow / v_serum) * (metaLab + plasmaLabBound)
 
     # Eq 21: activity of the arteries and veins overlapping the L2-L4 region of
     # interest.
     xBlood <- (v_roi_l2_l4 / vPlasma) *
-      (freePlasmaLab + (vPlasma / v_serum) * (metaLab + boundPlasmaLab))
+      (plasmaLabUnbound + (vPlasma / v_serum) * (metaLab + plasmaLabBound))
 
     # Eq 20 with Table A: the L2-L4 gamma-camera reading the model predicts.
     kScale <- (k_ref_height / HT) / k_ref_fraction

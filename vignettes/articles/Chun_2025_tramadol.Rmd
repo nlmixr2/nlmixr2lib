@@ -246,9 +246,9 @@ typ <- bind_rows(
     mutate(enantiomer = "(1S,2S)")
 ) |>
   transmute(enantiomer, time,
-    `Tramadol unbound` = Cunbound * mw_tramadol / 1000,
+    `Tramadol unbound` = Cc_unbound * mw_tramadol / 1000,
     `Tramadol total` = Cc * mw_tramadol / 1000,
-    `M1 unbound` = Cunbound_m1 * mw_metab / 1000,
+    `M1 unbound` = Cc_m1_unbound * mw_metab / 1000,
     `M1 total` = Cc_m1 * mw_metab / 1000,
     `M2 unbound` = Cc_m2 * mw_metab / 1000
   ) |>
@@ -276,8 +276,8 @@ reproduces exactly:
 ```{r total-unbound}
 chk_tu <- solve_typical(ui_rr, make_events(etas_rr[1:20, ], 100, 0, c(1, 4, 12), groups[2, ]))
 stopifnot(
-  max(abs(chk_tu$Cc * chk_tu$fu / chk_tu$Cunbound - 1)) < 1e-8,
-  max(abs(chk_tu$Cc_m1 * chk_tu$fu_m1 / chk_tu$Cunbound_m1 - 1)) < 1e-8
+  max(abs(chk_tu$Cc * chk_tu$fu / chk_tu$Cc_unbound - 1)) < 1e-8,
+  max(abs(chk_tu$Cc_m1 * chk_tu$fu_m1 / chk_tu$Cc_m1_unbound - 1)) < 1e-8
 )
 ```
 
@@ -316,9 +316,9 @@ nca_one <- function(sim, conc_col, label) {
   as.data.frame(res) |> mutate(analyte = label)
 }
 nca_dm <- bind_rows(
-  nca_one(sim_dm, "Cunbound", "Tramadol unbound"),
+  nca_one(sim_dm, "Cc_unbound", "Tramadol unbound"),
   nca_one(sim_dm, "Cc", "Tramadol total"),
-  nca_one(sim_dm, "Cunbound_m1", "M1 unbound"),
+  nca_one(sim_dm, "Cc_m1_unbound", "M1 unbound"),
   nca_one(sim_dm, "Cc_m1", "M1 total")
 )
 ratios <- nca_dm |>
@@ -424,7 +424,7 @@ pd_events <- bind_rows(lapply(seq_len(nrow(regimens)), function(r) {
 sim_pd <- solve_typical(ui_rr, pd_events, keep = c("group", "regimen")) |>
   mutate(
     relief_effect = imax * effect / (ic50 + effect),
-    relief_plasma = imax * Cunbound_m1 / (ic50 + Cunbound_m1),
+    relief_plasma = imax * Cc_m1_unbound / (ic50 + Cc_m1_unbound),
     regimen = factor(regimen, levels = regimens$regimen)
   )
 ```

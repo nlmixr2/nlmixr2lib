@@ -241,7 +241,7 @@ Lee_2021_meropenem <- function() {
     #    in L). Cu is the free concentration compared against the MIC; it is a
     #    deterministic transform of Cc and carries no residual error.
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     Cc ~ pow(propSd, powExp)
   })

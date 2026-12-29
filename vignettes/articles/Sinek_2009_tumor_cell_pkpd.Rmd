@@ -116,7 +116,7 @@ cisplatin columns) unless noted.
 | `k21` (1/min) | 5.40 | 1.56e-3 | Table 1 'Drug efflux' |
 | `k23` (1/min) | 8.02e5 | 3.82e-4 | Table 1 'Drug-DNA binding' |
 | `k32` (1/min) | 1.80e3 | 0 | Table 1 'Drug-DNA release' |
-| `k_repair_dnabound` (1/min) | 0 | 0.015 | Table 1 'Drug-DNA repair' |
+| `k_repair_dna_bound` (1/min) | 0 | 0.015 | Table 1 'Drug-DNA repair' |
 | `k24` (1/min) | 10.0 | 0 | Table 1 'Lysosomal sequestration' |
 | `k42` (1/min) | 0.07 | 0 | Table 1 'Lysosomal release' |
 | `sm` (fmole/cell) | 1.00 | infinity | Table 1 'Drug-DNA capacity' |
@@ -214,7 +214,7 @@ concentration under constant medium reproduces this.
 
 ```{r dna-lyso}
 s <- solve_mono(dox, sv = 1e-6, texp = 1e6, tend = 2000, nutrient = 1)
-ratio <- utils::tail(s$dnabound, 1) / utils::tail(s$lysosome, 1)
+ratio <- utils::tail(s$dna_bound, 1) / utils::tail(s$lysosome, 1)
 cat(sprintf("DNA-bound : lysosomal ratio at equilibrium = %.2f (target ~3)\n", ratio))
 stopifnot(abs(ratio - 3) < 0.5)
 ```
@@ -244,9 +244,9 @@ state `k23 * cytosol = k3 * dnabound`.
 
 ```{r massbal}
 sc <- solve_mono(cis, sv = 7.05, texp = 1e6, tend = 5000)
-k23 <- 3.82e-4; k_repair_dnabound <- 0.015
+k23 <- 3.82e-4; k_repair_dna_bound <- 0.015
 flux_in <- k23 * utils::tail(sc$cytosol, 1)
-flux_out <- k_repair_dnabound * utils::tail(sc$dnabound, 1)
+flux_out <- k_repair_dna_bound * utils::tail(sc$dna_bound, 1)
 cat(sprintf("cisplatin DNA-adduct steady-state fluxes: in = %.4e, out = %.4e\n",
   flux_in, flux_out))
 stopifnot(abs(flux_in - flux_out) / flux_in < 1e-3)
@@ -266,9 +266,9 @@ td <- solve_mono(dox, sv = 0.175, texp = 120, tend = 1200, nutrient = 1)
 tc <- solve_mono(cis, sv = 7.05, texp = 120, tend = 1200)
 tc_long <- dplyr::bind_rows(
   data.frame(time = td$time, Drug = "Doxorubicin",
-    Cytosolic = td$cytosol, `DNA-bound` = td$dnabound, check.names = FALSE),
+    Cytosolic = td$cytosol, `DNA-bound` = td$dna_bound, check.names = FALSE),
   data.frame(time = tc$time, Drug = "Cisplatin",
-    Cytosolic = tc$cytosol, `DNA-bound` = tc$dnabound, check.names = FALSE)
+    Cytosolic = tc$cytosol, `DNA-bound` = tc$dna_bound, check.names = FALSE)
 ) |>
   tidyr::pivot_longer(c("Cytosolic", "DNA-bound"), names_to = "Compartment",
     values_to = "amount")

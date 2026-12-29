@@ -120,7 +120,7 @@ Jansen_2022_posaconazole <- function() {
     # ($ERROR Y = IPRED*(1+EPS(n))). Variances from $SIGMA BLOCK(2); Table 2
     # reports sqrt(exp(sigma^2) - 1): 0.0367 -> 19.3%, 0.06 -> 24.9%.
     propSd <- sqrt(0.0367); label("Proportional residual error, total posaconazole (fraction)") # $SIGMA BLOCK(2) 0.0367; Table 2 final 19.3%
-    propSd_Cu <- sqrt(0.06); label("Proportional residual error, unbound posaconazole (fraction)") # $SIGMA BLOCK(2) 0.06; Table 2 final 24.9%
+    propSd_Cc_unbound <- sqrt(0.06); label("Proportional residual error, unbound posaconazole (fraction)") # $SIGMA BLOCK(2) 0.06; Table 2 final 24.9%
     # $SIGMA BLOCK(2) also carries the covariance 0.0178 (correlation
     # 0.0178 / sqrt(0.0367 * 0.06) = 0.378; Table 2 final 'Correlation' 0.378).
     # nlmixr2 has no syntax for residual errors correlated across endpoints,
@@ -182,9 +182,9 @@ Jansen_2022_posaconazole <- function() {
     # Observations: total concentration in the central compartment (S1 = V1)
     # and unbound concentration Cu = fu * Ctot (Eq. 5).
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     Cc ~ prop(propSd)
-    Cu ~ prop(propSd_Cu)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
   })
 }

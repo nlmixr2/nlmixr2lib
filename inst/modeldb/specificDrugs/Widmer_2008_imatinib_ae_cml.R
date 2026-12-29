@@ -79,14 +79,14 @@ Widmer_2008_imatinib_ae_cml <- function() {
     label("Increment from the cumulative logit of P(score <= 0) to that of P(score <= 1) (unitless)") # Figure 1 upper right (CML), curves P(score >= 1) and P(score >= 2): 1.738 - 0.352; digitised, not printed
     logitstep2 <- 1.346
     label("Increment from the cumulative logit of P(score <= 1) to that of P(score <= 2) (unitless)") # Figure 1 upper right (CML), curves P(score >= 2) and P(score >= 3): 0.352 - (-0.995); digitised, not printed
-    cov_aucu_imatinib_ae_count <- log(6.1)
+    cov_auc_imatinib_unbound_ae_count <- log(6.1)
     label("Log odds ratio for a higher side-effect score per doubling of the unbound AUC (unitless)") # Table 2, Free exposure, All CML, 'Toxicity vs AUCu' OR 6.1 (+-4.5), P = 0.013
   })
 
   model({
     # Log2 exposure centred at 500 ug*h/L; the odds ratio is per doubling.
     lauc <- log2(AUCU_IMATINIB / 500)
-    drug <- cov_aucu_imatinib_ae_count * lauc
+    drug <- cov_auc_imatinib_unbound_ae_count * lauc
 
     # Cumulative probabilities P(score <= m).
     cum0 <- expit(logite0 - drug)

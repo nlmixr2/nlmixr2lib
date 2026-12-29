@@ -83,7 +83,7 @@ deJong_2023_cisplatin <- function() {
 
     propSd_Cip <- 0.142; label("Proportional residual error, peritoneal ultrafiltered cisplatin (fraction)") # Supplementary Table S1: epsilon peritoneal = 14.2% (RSE 64.4%)
     propSd <- 0.292; label("Proportional residual error, plasma ultrafiltered cisplatin (fraction)") # Supplementary Table S1: epsilon UF plasma = 29.2% (RSE 31.2%)
-    propSd_Cbound <- 0.261; label("Proportional residual error, plasma protein-bound cisplatin (fraction)") # Supplementary Table S1: epsilon bound plasma = 26.1% (RSE 23.5%)
+    propSd_Cc_bound <- 0.261; label("Proportional residual error, plasma protein-bound cisplatin (fraction)") # Supplementary Table S1: epsilon bound plasma = 26.1% (RSE 23.5%)
   })
 
   model({
@@ -106,13 +106,13 @@ deJong_2023_cisplatin <- function() {
 
     Cip <- depot_ip / v_ip
     Cc <- central / vc
-    Cbound <- bound / v_bound
+    Cc_bound <- bound / v_bound
     # Total plasma cisplatin (the paper derived the bound observations as
     # total minus ultrafiltered).
-    Ctot <- Cc + Cbound
+    Cc_total <- Cc + Cc_bound
 
     Cip ~ prop(propSd_Cip)
     Cc ~ prop(propSd)
-    Cbound ~ prop(propSd_Cbound)
+    Cc_bound ~ prop(propSd_Cc_bound)
   })
 }

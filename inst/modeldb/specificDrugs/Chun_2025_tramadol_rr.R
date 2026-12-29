@@ -259,9 +259,9 @@ Chun_2025_tramadol_rr <- function() {
 
     # Residual error: proportional for concentrations (Table 1 sigma2 are
     # variances; SD = sqrt), additive on the logit scale for the pain score.
-    propSd_Cunbound <- sqrt(0.044); label("Proportional residual SD, unbound (1R,2R)-tramadol (fraction)") # Table 1 'sigma2 prop,parent,u' = 0.044
+    propSd_Cc_unbound <- sqrt(0.044); label("Proportional residual SD, unbound (1R,2R)-tramadol (fraction)") # Table 1 'sigma2 prop,parent,u' = 0.044
     propSd <- sqrt(0.041); label("Proportional residual SD, total (1R,2R)-tramadol (fraction)") # Table 1 'sigma2 prop,parent,t' = 0.041
-    propSd_Cunbound_m1 <- sqrt(0.181); label("Proportional residual SD, unbound (1R,2R)-M1 (fraction)") # Table 1 'sigma2 prop,M1,u' = 0.181
+    propSd_Cc_m1_unbound <- sqrt(0.181); label("Proportional residual SD, unbound (1R,2R)-M1 (fraction)") # Table 1 'sigma2 prop,M1,u' = 0.181
     propSd_m1 <- sqrt(0.217); label("Proportional residual SD, total (1R,2R)-M1 (fraction)") # Table 1 'sigma2 prop,M1,t' = 0.217 (row text says 'total tramadol')
     propSd_m2 <- sqrt(0.083); label("Proportional residual SD, unbound (1R,2R)-M2 (fraction)") # Table 1 'sigma2 prop,M2,u' = 0.083
     addSd_score <- sqrt(0.713); label("Additive residual SD of the pain score on the logit scale (unitless)") # Table 1 'sigma2 add' = 0.713 (RSE 8.0%)
@@ -344,20 +344,20 @@ Chun_2025_tramadol_rr <- function() {
 
     # Concentrations (nmol/L). Total = unbound / fu, which equals the NONMEM
     # total-concentration states DADT(5) = DADT(3)/FUN and DADT(8) = DADT(6)/FUN2.
-    Cunbound <- central / vc
-    Cc <- Cunbound / fu
-    Cunbound_m1 <- central_m1 / vcu_m1
-    Cc_m1 <- Cunbound_m1 / fu_m1
+    Cc_unbound <- central / vc
+    Cc <- Cc_unbound / fu
+    Cc_m1_unbound <- central_m1 / vcu_m1
+    Cc_m1 <- Cc_m1_unbound / fu_m1
     Cc_m2 <- central_m2 / vc_m2 # M2 was measured and modelled unbound only
 
-    d/dt(effect) <- ke0 * (Cunbound_m1 - effect)
+    d/dt(effect) <- ke0 * (Cc_m1_unbound - effect)
 
     # Pain score on the 0-100 mm VAS (the paper models the 0-1 fraction)
     score <- 100 * e0 * (1 - imax * effect / (ic50 + effect))
 
-    Cunbound ~ prop(propSd_Cunbound)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
     Cc ~ prop(propSd)
-    Cunbound_m1 ~ prop(propSd_Cunbound_m1)
+    Cc_m1_unbound ~ prop(propSd_Cc_m1_unbound)
     Cc_m1 ~ prop(propSd_m1)
     Cc_m2 ~ prop(propSd_m2)
     score ~ logitNorm(addSd_score, 0, 100)

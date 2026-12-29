@@ -99,12 +99,12 @@ Marcantonio_2022_omalizumab <- function() {
     koffAb     <- kon * kd_drug
     koffL1R1   <- kon * kd_lr
 
-    total_R1 <- r1_conc * v
+    R1_total <- r1_conc * v
     L1_0     <- l1_conc * v
     S1_0     <- s1_conc * v
-    L1R1_0   <- (kon * L1_0 * total_R1 / v) /
+    L1R1_0   <- (kon * L1_0 * R1_total / v) /
                   (kon * L1_0 / v + koffL1R1 + kclearR1)
-    R1_0     <- total_R1 - L1R1_0
+    R1_0     <- R1_total - L1R1_0
     ksynth_L1 <- kon * L1_0 * R1_0 / v - koffL1R1 * L1R1_0 + kclearL1 * L1_0
     kshed_R1  <- kclearS1 * S1_0 / R1_0
     ksynth_R1 <- kon * L1_0 * R1_0 / v - koffL1R1 * L1R1_0 +

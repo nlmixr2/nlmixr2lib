@@ -143,7 +143,7 @@ mod_combined <- readModelDb("Menon_2024_parkinsonPathogenesis") |>
 events_h <- rxode2::et(seq(0, 24 * 365 * 3, by = 24))  # 3 years, daily samples
 sim_h <- rxode2::rxSolve(mod_combined, events_h)
 
-tail(as.data.frame(sim_h)[, c("time", "alpha_syn", "pfree", "ros", "hill_asyn")], 1)
+tail(as.data.frame(sim_h)[, c("time", "alpha_syn", "proteasome_unbound", "ros", "hill_asyn")], 1)
 ```
 
 ## Bistable switch triggered by increased basal ROS production (k0 scan)
@@ -162,7 +162,7 @@ scan_df <- lapply(k0_grid, function(k0v) {
   final <- tail(as.data.frame(s), 1)
   data.frame(k0 = k0v,
              alpha_syn = final$alpha_syn,
-             pfree     = final$pfree,
+             proteasome_unbound     = final$proteasome_unbound,
              ros       = final$ros)
 }) |> dplyr::bind_rows()
 
@@ -173,7 +173,7 @@ The switch is visible in the `alpha_syn` column: at `k0 <= 0.1` the
 system remains near the low-`alpha_syn` healthy state; between
 `k0 = 0.1` and `k0 = 0.5` the system tips into the diseased attractor
 with `alpha_syn` about two orders of magnitude higher. Free proteasome
-`pfree` stays approximately unchanged at the switch -- matching the Fig
+`proteasome_unbound` stays approximately unchanged at the switch -- matching the Fig
 2(A) / Fig S1(D) description ("Both transient (pulse) and permanent
 (step) changes in `k0` can trigger a switch to a diseased state ...
 having a relatively minor effect (relative to panels c and e) on the
@@ -201,7 +201,7 @@ ev_post <- rxode2::et(seq(0, t_end - t_step, by = 24))
 sim_post <- rxode2::rxSolve(mod_combined, ev_post, params = c(k0 = 0.5),
                             inits = c(alpha_syn = end_pre$alpha_syn,
                                       fagg      = end_pre$fagg,
-                                      pfree     = end_pre$pfree,
+                                      proteasome_unbound     = end_pre$proteasome_unbound,
                                       pcomplex  = end_pre$pcomplex,
                                       ros       = end_pre$ros))
 
@@ -238,7 +238,7 @@ int_df <- lapply(sigma_grid, function(sig) {
   final <- tail(as.data.frame(s), 1)
   data.frame(ksyn_proteasome = sig,
              alpha_syn = final$alpha_syn,
-             pfree     = final$pfree,
+             proteasome_unbound     = final$proteasome_unbound,
              ros       = final$ros)
 }) |> dplyr::bind_rows()
 
@@ -246,7 +246,7 @@ int_df
 ```
 
 Increasing `ksyn_proteasome` from the baseline 0.0042 up to 0.0416 (about a
-10-fold increase) raises the steady-state `pfree` (matching the
+10-fold increase) raises the steady-state `proteasome_unbound` (matching the
 paper's inferred `[P]_ss = sigma / kP` = 10x). At the highest sigma
 the system can exit the diseased attractor entirely -- the same
 mechanism the paper's Fig 2(I) demonstrates.

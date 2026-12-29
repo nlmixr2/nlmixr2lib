@@ -106,7 +106,7 @@ Farrington_2024_meropenem_rabbit <- function() {
     # model is a valid nlmixr2 object; they are not paper-derived. See Errata.
     propSd <- fixed(0.1)
     label("Proportional residual SD, meropenem concentration; placeholder, not reported (fraction)")
-    propSd_CFUtotal <- fixed(0.1)
+    propSd_CFU_total <- fixed(0.1)
     label("Proportional residual SD, total bacterial density; placeholder, not reported (fraction)")
     propSd_CFUresistant <- fixed(0.1)
     label("Proportional residual SD, resistant bacterial density; placeholder, not reported (fraction)")
@@ -151,10 +151,10 @@ Farrington_2024_meropenem_rabbit <- function() {
     bact_resistant(0) <- icr
 
     # --- Outputs (Y(1)-Y(3)) ---
-    CFUtotal <- bact_susceptible + bact_resistant # Y(2) total bacterial density (CFU/g)
+    CFU_total <- bact_susceptible + bact_resistant # Y(2) total bacterial density (CFU/g)
     CFUresistant <- bact_resistant # Y(3) resistant subpopulation density (CFU/g)
     Cc ~ prop(propSd) # Y(1) meropenem concentration (mg/L)
-    CFUtotal ~ prop(propSd_CFUtotal)
+    CFU_total ~ prop(propSd_CFU_total)
     CFUresistant ~ prop(propSd_CFUresistant)
   })
 }

@@ -185,31 +185,31 @@ Choi_2024_cd123nkce_human <- function() {
     kdeg_target <- ksyn / target0
 
     # Free drug and free receptors on circulating cells (nmol/L; Table S2 'E', 'T')
-    cfree <- central / vc
-    efree <- nkcell_central * nkp46_receptors * 1e6 / navo - drug_nkp46_central - trimer
-    tfree <- cd123cell_central * cd123_receptors * 1e6 / navo - drug_cd123_central - trimer
+    Cc_unbound <- central / vc
+    nkp46_unbound <- nkcell_central * nkp46_receptors * 1e6 / navo - drug_nkp46_central - trimer
+    cd123_unbound <- cd123cell_central * cd123_receptors * 1e6 / navo - drug_cd123_central - trimer
 
     # Binding flux on free drug (nmol/L/h; Table S2 'ddt_B' binding terms)
-    bind <- -kon1 * cfree * efree + koff1 * drug_nkp46_central -
-      kon2 * cfree * tfree + koff2 * drug_cd123_central -
-      kon2 * cfree * target + koff2 * complex
+    bind <- -kon1 * Cc_unbound * nkp46_unbound + koff1 * drug_nkp46_central -
+      kon2 * Cc_unbound * cd123_unbound + koff2 * drug_cd123_central -
+      kon2 * Cc_unbound * target + koff2 * complex
 
     # PK (Table S2 'ddt_B', 'ddt_AP'), amounts in nmol/kg
-    d/dt(central) <- -cl * cfree - q * cfree + q * peripheral1 / vp + bind * vc
-    d/dt(peripheral1) <- q * cfree - q * peripheral1 / vp
+    d/dt(central) <- -cl * Cc_unbound - q * Cc_unbound + q * peripheral1 / vp + bind * vc
+    d/dt(peripheral1) <- q * Cc_unbound - q * peripheral1 / vp
 
     # Binding on circulating cells (Table S2 'ddt_BE', 'ddt_TB', 'ddt_TBE')
-    d/dt(drug_nkp46_central) <- kon1 * cfree * efree - koff1 * drug_nkp46_central -
-      kon2 * tfree * drug_nkp46_central + koff2 * trimer
-    d/dt(drug_cd123_central) <- kon2 * tfree * cfree - koff2 * drug_cd123_central -
-      kon1 * drug_cd123_central * efree + koff1 * trimer - kint * drug_cd123_central
-    d/dt(trimer) <- kon2 * tfree * drug_nkp46_central - koff2 * trimer +
-      kon1 * drug_cd123_central * efree - koff1 * trimer
+    d/dt(drug_nkp46_central) <- kon1 * Cc_unbound * nkp46_unbound - koff1 * drug_nkp46_central -
+      kon2 * cd123_unbound * drug_nkp46_central + koff2 * trimer
+    d/dt(drug_cd123_central) <- kon2 * cd123_unbound * Cc_unbound - koff2 * drug_cd123_central -
+      kon1 * drug_cd123_central * nkp46_unbound + koff1 * trimer - kint * drug_cd123_central
+    d/dt(trimer) <- kon2 * cd123_unbound * drug_nkp46_central - koff2 * trimer +
+      kon1 * drug_cd123_central * nkp46_unbound - koff1 * trimer
 
     # Non-blood CD123 turnover and binding (Table S2 'ddt_TP', 'ddt_TAP'; the
     # script's undefined 'kinttb' in ddt_TAP is kint, per Appendix S1 Eq 17)
-    d/dt(target) <- ksyn - kdeg_target * target - kon2 * cfree * target + koff2 * complex
-    d/dt(complex) <- kon2 * cfree * target - koff2 * complex - kint * complex
+    d/dt(target) <- ksyn - kdeg_target * target - kon2 * Cc_unbound * target + koff2 * complex
+    d/dt(complex) <- kon2 * Cc_unbound * target - koff2 * complex - kint * complex
     target(0) <- target0
 
     # Synapse floored at 0 (Table S2 'TBE2 = max(0, TBE)')
@@ -228,7 +228,7 @@ Choi_2024_cd123nkce_human <- function() {
     # Dose unit conversion ug/kg -> nmol/kg (Table S2 'p = 1/MW*1e3')
     f(central) <- 1e3 / mw
 
-    Cc <- cfree
+    Cc <- Cc_unbound
     cd123_pctcfb <- (cd123cell_central - rbase_cd123) / rbase_cd123 * 100
   })
 }

@@ -142,12 +142,12 @@ Fornari_2020_azd5153_rat_stable <- function() {
     # 1/fu = 20 times the Collins 2017 slope on total concentration
     # (0.09 / 0.05 = 1.8), and only the unbound reading reproduces the
     # platelet nadirs of Fornari 2020 Figure 4a.
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     # Friberg 2002 myelosuppression chain (Fornari 2020 Eq. 1-2):
     # kprol = ktr = kcirc = 4 / MTT.
     ktr <- 4 / mtt
-    edrug <- slope * Cu
+    edrug <- slope * Cc_unbound
     feedback <- (circ0 / circ)^gamma
 
     d/dt(prol) <- ktr * prol * feedback * (1 - edrug) - ktr * prol

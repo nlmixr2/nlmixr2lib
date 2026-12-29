@@ -257,8 +257,8 @@ AyounAlsoud_2023_rifampicin <- function() {
     # --- 8. MTP three-state ODE system (Clewe 2016 / Ayoun Alsoud 2023
     #        Eqs. 1-4). Gompertz growth of the fast sub-state saturates the
     #        total population at bmax. The 1e-6 floor avoids log(0).
-    total_bact <- fast + slow + nonm + 1e-6
-    d/dt(fast) <- kgrow * fast * log(bmax / total_bact) -
+    bact_total <- fast + slow + nonm + 1e-6
+    d/dt(fast) <- kgrow * fast * log(bmax / bact_total) -
       kfs * fast - kfn * fast + ksf * slow - fd_drug * fast
     d/dt(slow) <- kfs * fast - ksf * slow - ksn * slow + kns * nonm - sd_drug * slow
     d/dt(nonm) <- kfn * fast + ksn * slow - kns * nonm - nd_drug * nonm

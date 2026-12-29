@@ -310,8 +310,8 @@ Kozielska_2012_risperidone_rat <- function() {
     cb_d2_9oh <- complex_d2_9oh / vstr * 1e6 / mw_9oh
     cb_5ht2a <- complex_5ht2a / vcor * 1e6 / mw
     cb_5ht2a_9oh <- complex_5ht2a_9oh / vcor * 1e6 / mw_9oh
-    free_d2 <- bmax_d2 - cb_d2 - cb_d2_9oh
-    free_5ht2a <- bmax_5ht2a - cb_5ht2a - cb_5ht2a_9oh
+    receptor_d2_unbound <- bmax_d2 - cb_d2 - cb_d2_9oh
+    receptor_5ht2a_unbound <- bmax_5ht2a - cb_5ht2a - cb_5ht2a_9oh
 
     # ----- Plasma PK (Appendix) -----
     d/dt(depot) <- -ka * depot
@@ -336,14 +336,14 @@ Kozielska_2012_risperidone_rat <- function() {
       cl_cor * fu_brain * Cbev + cl_cor * fu_brain * Ccor
     d/dt(brain_striatum) <- cl_brain_extravascular_striatum * fu_brain * Cbev -
       cl_brain_extravascular_striatum * fu_brain * Cstr -
-      kon_d2 * fu_brain * brain_striatum * free_d2 + koff_d2 * complex_d2
-    d/dt(complex_d2) <- kon_d2 * fu_brain * brain_striatum * free_d2 -
+      kon_d2 * fu_brain * brain_striatum * receptor_d2_unbound + koff_d2 * complex_d2
+    d/dt(complex_d2) <- kon_d2 * fu_brain * brain_striatum * receptor_d2_unbound -
       koff_d2 * complex_d2
     d/dt(brain_cortex) <- cl_cor * fu_brain * Cbev -
       cl_cor * fu_brain * Ccor -
-      kon_5ht2a * fu_brain * brain_cortex * free_5ht2a +
+      kon_5ht2a * fu_brain * brain_cortex * receptor_5ht2a_unbound +
       koff_5ht2a * complex_5ht2a
-    d/dt(complex_5ht2a) <- kon_5ht2a * fu_brain * brain_cortex * free_5ht2a -
+    d/dt(complex_5ht2a) <- kon_5ht2a * fu_brain * brain_cortex * receptor_5ht2a_unbound -
       koff_5ht2a * complex_5ht2a
 
     # ----- Brain kinetics and receptor binding, paliperidone (Appendix) -----
@@ -357,15 +357,15 @@ Kozielska_2012_risperidone_rat <- function() {
       cl_cor * fu_brain_9oh * Cbev_9oh + cl_cor * fu_brain_9oh * Ccor_9oh
     d/dt(brain_striatum_9oh) <- cl_brain_extravascular_striatum * fu_brain_9oh * Cbev_9oh -
       cl_brain_extravascular_striatum * fu_brain_9oh * Cstr_9oh -
-      kon_d2 * fu_brain_9oh * brain_striatum_9oh * free_d2 +
+      kon_d2 * fu_brain_9oh * brain_striatum_9oh * receptor_d2_unbound +
       koff_d2 * complex_d2_9oh
-    d/dt(complex_d2_9oh) <- kon_d2 * fu_brain_9oh * brain_striatum_9oh * free_d2 -
+    d/dt(complex_d2_9oh) <- kon_d2 * fu_brain_9oh * brain_striatum_9oh * receptor_d2_unbound -
       koff_d2 * complex_d2_9oh
     d/dt(brain_cortex_9oh) <- cl_cor * fu_brain_9oh * Cbev_9oh -
       cl_cor * fu_brain_9oh * Ccor_9oh -
-      kon_5ht2a * fu_brain_9oh * brain_cortex_9oh * free_5ht2a +
+      kon_5ht2a * fu_brain_9oh * brain_cortex_9oh * receptor_5ht2a_unbound +
       koff_5ht2a * complex_5ht2a_9oh
-    d/dt(complex_5ht2a_9oh) <- kon_5ht2a * fu_brain_9oh * brain_cortex_9oh * free_5ht2a -
+    d/dt(complex_5ht2a_9oh) <- kon_5ht2a * fu_brain_9oh * brain_cortex_9oh * receptor_5ht2a_unbound -
       koff_5ht2a * complex_5ht2a_9oh
 
     # ----- Dosing -----

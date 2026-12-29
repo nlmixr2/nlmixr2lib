@@ -78,7 +78,7 @@ param_trace <- tibble::tribble(
   "lkd_gcsf", "kdGCSF", "0.0237", "nmol/L", "Fixed", "Appendix 2 Tab 3 row 41",
   "lmw_gcsf", "MWGCSF", "19600", "ng/nmol", "Fixed", "Appendix 2 Tab 3 row 57",
   "lrpc_gcsf", "rpc", "5.9e-11", "nmol/cell", "Fixed", "Appendix 2 Tab 3 row 61",
-  "lrtotsmall", "rtotsmall", "1e-10", "nmol/L", "Fixed", "Appendix 2 Tab 3 row 64",
+  "ltarget_small_total", "target_small_total", "1e-10", "nmol/L", "Fixed", "Appendix 2 Tab 3 row 64",
   "lt12_gcsf_zero", "t12_0", "8", "h", "Fixed", "Appendix 2 Tab 3 row 65",
   "lt12_gcsf_homeo", "t12_h", "3.5", "h", "Fixed", "Appendix 2 Tab 3 row 66",
   "lv_marrow_ref", "Vbm_ref", "1.75", "L", "Fixed (at 70 kg)", "Appendix 2 Tab 3 row 77",

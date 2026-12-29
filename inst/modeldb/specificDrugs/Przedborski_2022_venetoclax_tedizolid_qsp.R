@@ -686,11 +686,11 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     # -------------------------------------------------------------------------
     # Total intracellular venetoclax (free + Bcl-2-bound) and intracellular
     # tedizolid normalized to their calibration reference doses.
-    ven_tot_norm <- max((ven_int + bcl2_ven) / ven_ref, 0)
+    ven_norm_total <- max((ven_int + bcl2_ven) / ven_ref, 0)
     ted_norm <- max(ted_int / ted_ref, 0)
 
     # Four discrete temporal delays in transcription-factor regulation (Table D).
-    ven_tot_lag_111 <- max((delay(ven_int, tau_111) + delay(bcl2_ven, tau_111)) / ven_ref, 0)
+    ven_lag_111_total <- max((delay(ven_int, tau_111) + delay(bcl2_ven, tau_111)) / ven_ref, 0)
     ted_lag_121 <- max(delay(ted_int, tau_121) / ted_ref, 0)
     ted_lag_224 <- max(delay(ted_int, tau_224) / ted_ref, 0)
     ted_lag_221 <- max(delay(ted_int, tau_221) / ted_ref, 0)
@@ -704,23 +704,23 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     is_combo <- has_ven * has_ted
 
     # c-Myc extended Hill arguments (S1 Text Eqs. A.6-A.9)
-    rf1_myc_ven <- (ven_tot_lag_111 / K_111)^n_111
+    rf1_myc_ven <- (ven_lag_111_total / K_111)^n_111
     rf1_myc_ted <- (ted_lag_121 / K_121)^n_121
     w_myc_ven <- is_combo * w_111 + (1 - is_combo)
     w_myc_ted <- is_combo * w_121 + (1 - is_combo)
     c_myc_f1 <- w_myc_ven * rf1_myc_ven + w_myc_ted * rf1_myc_ted +
       w_myc_ven * rf1_myc_ven * w_myc_ted * rf1_myc_ted
 
-    rg1_myc_ven <- (ven_tot_norm / K_114)^n_114
+    rg1_myc_ven <- (ven_norm_total / K_114)^n_114
     rg1_myc_ted <- (ted_norm / K_124)^n_124
     c_myc_g1 <- rg1_myc_ven + rg1_myc_ted + q_14 * rg1_myc_ven * rg1_myc_ted
 
     # Chop extended Hill arguments (S1 Text Eqs. A.6-A.9)
-    rf1_chop_ven <- (ven_tot_norm / K_211)^n_211
+    rf1_chop_ven <- (ven_norm_total / K_211)^n_211
     rf1_chop_ted <- (ted_lag_221 / K_221)^n_221
     c_chop_f1 <- rf1_chop_ven + rf1_chop_ted + q_21 * rf1_chop_ven * rf1_chop_ted
 
-    rg1_chop_ven <- (ven_tot_norm / K_214)^n_214
+    rg1_chop_ven <- (ven_norm_total / K_214)^n_214
     rg1_chop_ted <- (ted_lag_224 / K_224)^n_224
     c_chop_g1 <- rg1_chop_ven + rg1_chop_ted + rg1_chop_ven * rg1_chop_ted
 
@@ -759,7 +759,7 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
 
     # (4) Free inactive Bax (Eq. A.21)
     bax_tf <- (ch / K11)^n11 + (cm / K6)^n6 + (ch / K11)^n11 * (cm / K6)^n6
-    d/dt(bax) <- k_bax * bax_tf / (1 + bax_tf) / (1 + (ven_tot_norm / khalf_ven_bax)^n13) + k0_bax -
+    d/dt(bax) <- k_bax * bax_tf / (1 + bax_tf) / (1 + (ven_norm_total / khalf_ven_bax)^n13) + k0_bax -
       d_bax * bax - kf_bax_bim * bim * bax + kr_bax_bim * bim_bax
 
     # (5) Free inactive Bak (Eq. A.22)

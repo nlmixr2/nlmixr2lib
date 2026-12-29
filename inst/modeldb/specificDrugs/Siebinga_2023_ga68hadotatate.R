@@ -220,7 +220,7 @@ Siebinga_2023_ga68hadotatate <- function() {
     # mu-referenced model ("2+ single population parameters in a single
     # mu-referenced expression"); aliasing breaks the pattern and changes
     # nothing numerically (Siebinga_2023_lu177psma617.R precedent).
-    fup <- fu
+    fu_plasma <- fu
     mwt <- mw
     esink <- cov_tum_vol_total_kin_spleen
     epow <- cov_tum_vol_target_kin_tumor
@@ -274,11 +274,11 @@ Siebinga_2023_ga68hadotatate <- function() {
     # its uptake is un-gated; the unbound-fraction restriction is still applied
     # there because "only unbound molecules were available for uptake into
     # compartments" is stated for uptake generally (see vignette Errata).
-    flux_spleen <- kin_spleen * fup * blood * (1 - spleen / bmax_amt_spleen)
-    flux_kidney <- kin_kidney * fup * blood * (1 - kidney / bmax_amt_kidney)
-    flux_tumor <- kin_tumor * fup * blood * (1 - tumor / bmax_amt_tumor)
-    flux_sstr <- kin_sstr * fup * blood * (1 - sstr / bmax_amt_sstr)
-    flux_other <- kin_other * fup * blood
+    flux_spleen <- kin_spleen * fu_plasma * blood * (1 - spleen / bmax_amt_spleen)
+    flux_kidney <- kin_kidney * fu_plasma * blood * (1 - kidney / bmax_amt_kidney)
+    flux_tumor <- kin_tumor * fu_plasma * blood * (1 - tumor / bmax_amt_tumor)
+    flux_sstr <- kin_sstr * fu_plasma * blood * (1 - sstr / bmax_amt_sstr)
+    flux_other <- kin_other * fu_plasma * blood
 
     # Six-compartment system (Figure 2). Transfers are unidirectional: Table 2
     # lists no return rate constants (k21, k31, k41, k51, k61) and every arrow

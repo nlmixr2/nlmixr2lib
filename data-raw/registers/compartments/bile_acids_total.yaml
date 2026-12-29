@@ -1,9 +1,11 @@
 names:
-- total_bile_acids
+- bile_acids_total
 role: Serum total bile-acid concentration (umol/L), the summed pool of conjugated
   and unconjugated bile acids, carried as a PD output -- an algebraic direct-effect
   response or a turnover state.
 source_aliases:
+- alias: total_bile_acids
+  note: Earlier spelling of `bile_acids_total`.
 - alias: TBA
   note: '`TBA` -- Jiang 2021 Equation 1, Table 4 and Figure 7 (`TBA-obs`, `TBA-pre`).'
   from: bullet

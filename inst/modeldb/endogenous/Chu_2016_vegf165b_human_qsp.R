@@ -1979,8 +1979,8 @@ Chu_2016_vegf165b_human_qsp <- function() {
     bld_R1 <- (bld_R1_L_norm + bld_R1_L_dis)
     bld_hVEGF_sR1_pM <- (((bld_V165_sR1 + bld_V165b_sR1 + bld_V121_sR1) / Interstit_Vol_blood) * ml_to_l * m_to_pm)
     nrm_V121_pM <- (((nrm_V121 / Interstit_Vol_tis_norm) * 1000) / 1e-12)
-    nrm_VEGF165_121_total_norm_pM <- (nrm_V165_pM + nrm_V165b_pM + nrm_V121_pM)
-    bld_VEGF165_121_total_blood_pM <- (bld_V165_pM + bld_V165b_pM + bld_V121_pM)
-    dis_VEGF165_121_total_tis_dis_pM <- (dis_V165_pM + dis_V165b_pM + dis_V121_pM)
+    nrm_VEGF165_121_norm_total_pM <- (nrm_V165_pM + nrm_V165b_pM + nrm_V121_pM)
+    bld_VEGF165_121_blood_total_pM <- (bld_V165_pM + bld_V165b_pM + bld_V121_pM)
+    dis_VEGF165_121_tis_dis_total_pM <- (dis_V165_pM + dis_V165b_pM + dis_V121_pM)
   })
 }

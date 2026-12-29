@@ -101,7 +101,7 @@ Bergmann_2014_tacrolimus <- function() {
 
     # Covariate effect on V1/F -- Bergmann 2014 Table 2 footnote: V1/F_i =
     # theta_V1/F * (1 + theta_PRED * (PredCmax,free - 155.5)).
-    cov_pred_cmax_free_vc <- -0.0028 ; label("Free prednisolone Cmax linear-deviation coefficient on V1/F; centred at 155.5 (1/(nmol/L))")  # Bergmann 2014 Table 2 theta_PRED = -0.28% per nmol/L
+    cov_pred_cmax_unbound_vc <- -0.0028 ; label("Free prednisolone Cmax linear-deviation coefficient on V1/F; centred at 155.5 (1/(nmol/L))")  # Bergmann 2014 Table 2 theta_PRED = -0.28% per nmol/L
 
     # Inter-individual variability -- Bergmann 2014 Table 2 reports IIV as
     # %CV. Convert to log-scale variance via omega^2 = log(CV^2 + 1):
@@ -140,7 +140,7 @@ Bergmann_2014_tacrolimus <- function() {
           (1 + cov_hct_cl * (HCT - 0.33)) *
           (WT / 70) ^ cov_wt_cl *
           (1 + cov_pod_cl * (pod_capped - 22.7))
-    vc <- exp(lvc + etalvc) * (1 + cov_pred_cmax_free_vc * (PRED_CMAX_FREE - 155.5))
+    vc <- exp(lvc + etalvc) * (1 + cov_pred_cmax_unbound_vc * (PRED_CMAX_FREE - 155.5))
     q  <- exp(lq)
     vp <- exp(lvp + etalvp)
     ka <- exp(lka + etalka)

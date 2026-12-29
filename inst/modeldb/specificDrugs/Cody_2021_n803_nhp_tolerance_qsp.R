@@ -257,9 +257,9 @@ Cody_2021_n803_nhp_tolerance_qsp <- function() {
     fold_cd8 <- cd8_tcell / rbase_cd8
     fold_nk <- nk_cell / rbase_nk
 
-    cyt_tot <- cd8_tcell + nk_cell
-    e_freq <- cd8_tcell / cyt_tot
-    k_freq <- nk_cell / cyt_tot
+    cyt_total <- cd8_tcell + nk_cell
+    e_freq <- cd8_tcell / cyt_total
+    k_freq <- nk_cell / cyt_total
 
     pck <- ge_eff * e_freq + gk_eff * k_freq
     pck0 <- (ge * rbase_cd8 + gk * rbase_nk) / (rbase_cd8 + rbase_nk)

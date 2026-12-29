@@ -486,6 +486,6 @@ Sokolov_2020_sglt_qsp <- function() {
     uge <- glu_urine * mw_glucose / 1000
     # Reabsorption fluxes (mmol/h) and total-inhibition readout (percent).
     reabs_total <- reabs_sglt2 + reabs_sglt1
-    inh_total_pct <- 100 * (1 - reabs_total / reabs_base)
+    inh_pct_total <- 100 * (1 - reabs_total / reabs_base)
   })
 }

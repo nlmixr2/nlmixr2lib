@@ -171,7 +171,7 @@ Karakitsios_2024_rifampicin_human_fromMouse_pbpk <- function() {
     c_lung <- (c_lung_pb * v_pb + c_lung_ew * v_ew + lung_iw * v_iw) /
       (v_pb + v_ew + v_iw)
 
-    cu_plasma <- Cc * fu_plasma
-    cu_ew     <- lung_ew
+    Cc_unbound <- Cc * fu_plasma
+    c_lung_ew_unbound     <- lung_ew
   })
 }

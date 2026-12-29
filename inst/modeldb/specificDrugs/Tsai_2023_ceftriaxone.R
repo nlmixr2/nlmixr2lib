@@ -154,10 +154,10 @@ Tsai_2023_ceftriaxone <- function() {
     propSd <- 0.1
     label("Proportional residual error on total Cc (fraction)")
     # Tsai 2023 Table S2 #Error, output 2 (total): C1 = 0.1
-    addSd_Cunbound <- 0.3
+    addSd_Cc_unbound <- 0.3
     label("Additive residual error on unbound Cunbound (mg/L)")
     # Tsai 2023 Table S2 #Error, output 1 (unbound): C0 = 0.3
-    propSd_Cunbound <- 0.1
+    propSd_Cc_unbound <- 0.1
     label("Proportional residual error on unbound Cunbound (fraction)")
     # Tsai 2023 Table S2 #Error, output 1 (unbound): C1 = 0.1
   })
@@ -217,10 +217,10 @@ Tsai_2023_ceftriaxone <- function() {
     # Output equations (Table S2 '#Output equations').
     #   Y(1) = X(1)/Vc          -> unbound plasma concentration
     #   Y(2) = (X(2)+X(1))/Vc   -> total plasma concentration
-    Cunbound <- central / vc
+    Cc_unbound <- central / vc
     Cc       <- (complex + central) / vc
 
     Cc       ~ add(addSd) + prop(propSd)
-    Cunbound ~ add(addSd_Cunbound) + prop(propSd_Cunbound)
+    Cc_unbound ~ add(addSd_Cc_unbound) + prop(propSd_Cc_unbound)
   })
 }

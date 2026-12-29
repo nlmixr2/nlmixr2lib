@@ -271,9 +271,9 @@ The empirical villous-area function maps total IEC concentration to villous area
 (100% at the healthy IEC level of 0.0085 pM, 0% at zero IEC).
 
 ```{r va-curve, fig.cap = "Villous area vs total IEC concentration (Additional file 1 VA function)."}
-iectot <- seq(0, 0.0085, length.out = 200)
-va <- 48.23^(1 - iectot / 0.0085) * (iectot / 0.0085)^4 * 100
-ggplot(data.frame(iectot, va), aes(iectot, va)) +
+iec_total <- seq(0, 0.0085, length.out = 200)
+va <- 48.23^(1 - iec_total / 0.0085) * (iec_total / 0.0085)^4 * 100
+ggplot(data.frame(iec_total, va), aes(iec_total, va)) +
   geom_line(linewidth = 1) +
   labs(x = "Total IEC (pM)", y = "Villous area (%)",
        title = "Empirical villous-area function")

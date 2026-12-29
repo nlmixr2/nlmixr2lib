@@ -88,8 +88,8 @@ LoPresti_2022_zoledronicAcid_model2_pulse <- function() {
     # Section 2.2: kG = (kXGU * U(t0) + kXG) * G0 = kXGtot * G0, the production
     # rate that holds IPP at G0 with all enzyme unbound (Table 3: kXGtot =
     # 22.44 /h, kG = 22.18 pmol/mgprot/h).
-    kxgtot <- kxgu * fpps_total + kdeg_ipp_irreducible
-    kin <- kxgtot * rbase
+    kxg_total <- kxgu * fpps_total + kdeg_ipp_irreducible
+    kin <- kxg_total * rbase
 
     # Eq 1 and Eq 2. The chi_pulse * delta(t - t*) * (Y - Y*+) term of Eq 1
     # is not an ODE term: the medium replacement at t* = 1 h is an evid = 5

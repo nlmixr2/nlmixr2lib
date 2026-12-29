@@ -340,7 +340,7 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     QS4 <- GFR * 0.55
     Qloh <- GFR * 0.33
     QCD <- GFR * 0.18
-    QU <- GFR * 0.02
+    q_urine <- GFR * 0.02
     FractionGFRVol <- GFR / QK
     Vglm <- 0.08
     Vrbl <- 0.375
@@ -350,7 +350,7 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     VS4 <- Vglm * FractionGFRVol * 0.55
     Vloh <- Vglm * FractionGFRVol * 0.33
     Vcd <- Vglm * FractionGFRVol * 0.18
-    Vu <- 1.44
+    v_urine <- 1.44
     Vptc <- 1.03
     CLrabs <- 0.96 * Qloh
     NCLrabs <- 0.96 * Qloh
@@ -391,7 +391,7 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     Crbl <- renalblood / Vrbl
     Cloh <- loh / Vloh
     Ccd <- cd / Vcd
-    Cur <- urine / Vu
+    c_urine <- urine / v_urine
 
     Nven <- venous_napa / VVE
     Nlung <- lung_napa / VG
@@ -414,7 +414,7 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     Nrbl <- renalblood_napa / Vrbl
     Nloh <- loh_napa / Vloh
     Ncd <- cd_napa / Vcd
-    Nur <- urine_napa / Vu
+    c_urine_napa <- urine_napa / v_urine
 
     # ================================================================
     # Procainamide (PA) whole-body ODEs (ADAPT XP(1)-XP(23)). Each d/dt is the
@@ -422,7 +422,7 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     # the state is an amount; dosing is an IV bolus into `venous`.
     # ================================================================
     d/dt(venous) <- QC * Cart + QL * Cliv / kp_liver + QB * Cbr / kp_brain +
-      (QK - QU) * Crbl + QH * Che / kp_heart + QM * Cmu / kp_muscle +
+      (QK - q_urine) * Crbl + QH * Che / kp_heart + QM * Cmu / kp_muscle +
       QA * Cad / kp_adipose + QSk * Csk / kp_skin + QBo * Cbo / kp_bone - Q * Cven
     d/dt(lung) <- Q * (Cven - Clung / kp_lung)
     d/dt(arterial) <- Q * (Clung / kp_lung - Cart)
@@ -446,11 +446,11 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     d/dt(s23) <- QS4 * Cs1c - Qloh * Cs23 +
       CLintK * fu / kp_kidney_passive_pa * Cptc - CLrabs * Cs23
     d/dt(renalblood) <- (QK - fu * GFR) * Cgl -
-      fu * PK * 60 * sk * Vptc * (Crbl - Cptc / KpK) - (QK - QU) * Crbl
+      fu * PK * 60 * sk * Vptc * (Crbl - Cptc / KpK) - (QK - q_urine) * Crbl
     d/dt(loh) <- Qloh * Cs23 - QCD * Cloh
-    d/dt(cd) <- QCD * Cloh - QU * Ccd
-    d/dt(urine) <- QU * (Ccd - Cur)
-    d/dt(ae) <- QU * Cur
+    d/dt(cd) <- QCD * Cloh - q_urine * Ccd
+    d/dt(urine) <- q_urine * (Ccd - c_urine)
+    d/dt(ae) <- q_urine * c_urine
 
     # ================================================================
     # N-acetylprocainamide (NAPA) whole-body ODEs (ADAPT XP(24)-XP(46)).
@@ -458,7 +458,7 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     # with the ug-to-ug molar correction NMW/MW.
     # ================================================================
     d/dt(venous_napa) <- QC * Nart + QL * Nliv / kp_liver_napa + QB * Nbr / kp_brain_napa +
-      (QK - QU) * Nrbl + QH * Nhe / kp_heart_napa + QM * Nmu / kp_muscle_napa +
+      (QK - q_urine) * Nrbl + QH * Nhe / kp_heart_napa + QM * Nmu / kp_muscle_napa +
       QA * Nad / kp_adipose_napa + QSk * Nsk / kp_skin_napa + QBo * Nbo / kp_bone_napa - Q * Nven
     d/dt(lung_napa) <- Q * (Nven - Nlung / kp_lung_napa)
     d/dt(arterial_napa) <- Q * (Nlung / kp_lung_napa - Nart)
@@ -483,11 +483,11 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     d/dt(s23_napa) <- QS4 * Ns1c - Qloh * Ns23 +
       NCLintK * nfup / kp_kidney_passive_napa * Nptc - NCLrabs * Ns23
     d/dt(renalblood_napa) <- (QK - nfup * GFR) * Ngl -
-      nfup * NPK * 60 * sk * Vptc * (Nrbl - Nptc / NKpK) - (QK - QU) * Nrbl
+      nfup * NPK * 60 * sk * Vptc * (Nrbl - Nptc / NKpK) - (QK - q_urine) * Nrbl
     d/dt(loh_napa) <- Qloh * Ns23 - QCD * Nloh
-    d/dt(cd_napa) <- QCD * Nloh - QU * Ncd
-    d/dt(urine_napa) <- QU * (Ncd - Nur)
-    d/dt(ae_napa) <- QU * Nur
+    d/dt(cd_napa) <- QCD * Nloh - q_urine * Ncd
+    d/dt(urine_napa) <- q_urine * (Ncd - c_urine_napa)
+    d/dt(ae_napa) <- q_urine * c_urine_napa
 
     # ---- Observations: venous-plasma concentrations (ug/mL) ----
     Cc <- Cven

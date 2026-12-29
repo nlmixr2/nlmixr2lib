@@ -604,7 +604,7 @@ Konnyu_2013_hiv_maturation_qsp <- function() {
     # maturation criterion. freeCA is liberated capsid monomer; 1 capsid unit
     # = 1500 CA molecules = 1500/2400 * Gag0 mM.
     CASP1  <- CA_p2
-    freeCA <- CA
+    CA_liberated <- CA
     Etot   <- tPRd
     gag_full <- MA_CA_p2_NC_p1_p6gag
     gagpol_full <- MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT

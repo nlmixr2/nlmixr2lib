@@ -135,7 +135,7 @@ Rodjun_2023_sitafloxacin <- function() {
     #    and Ccu the unbound concentration that drives the paper's
     #    fAUC/MIC > 30 target.
     Cc  <- central / vc
-    Ccu <- Cc * fu
+    Cc_unbound <- Cc * fu
 
     Cc ~ prop(propSd)
   })

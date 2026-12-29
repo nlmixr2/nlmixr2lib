@@ -290,11 +290,11 @@ Thorsted_2020_cefuroxime_endotoxin <- function() {
     d/dt(central) <- -(kdeg + kel) * central
 
     # ---- Bacterial dynamics ----------------------------------------------
-    stot <- bact_sensitive + bact_resting
+    s_total <- bact_sensitive + bact_resting
     # Step function limiting S->R at low bacterial counts (Eq 1); the power
     # of 10 makes it an on/off switch at TSR.
-    srstep <- stot^10 / (stot^10 + tsr^10)
-    ksr <- (kgrow - kdeath) / bmax * stot * srstep
+    srstep <- s_total^10 / (s_total^10 + tsr^10)
+    ksr <- (kgrow - kdeath) / bmax * s_total * srstep
     kill <- emax * cab^hill / (ec50^hill + cab^hill)
     # Filament formation: Gaussian in cefuroxime concentration centred on
     # theta_MIC,F x MIC, SD 1 (Eq 8).

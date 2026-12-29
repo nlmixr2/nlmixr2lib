@@ -366,7 +366,7 @@ Borsos_2026_alternariol_man_pbpk <- function() {
     # Free (unbound) plasma concentration (umol/L); deposited code CVBAOH =
     # CBAOH * FUAOH. In the code fu enters only this reported output, not the
     # GFR urine term, despite the Methods prose - see the vignette Errata.
-    Cfree <- cb * fu
+    Cc_unbound <- cb * fu
     Cc <- cbug
     Cc ~ prop(propSd)
   })

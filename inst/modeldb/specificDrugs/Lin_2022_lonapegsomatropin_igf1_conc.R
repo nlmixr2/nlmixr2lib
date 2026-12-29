@@ -96,17 +96,17 @@ Lin_2022_lonapegsomatropin_igf1_conc <- function() {
 
   model({
     # Normalized time since last weekly dose at steady state (valid for 0 <= t <= 7 days)
-    u <- t / 7
+    t_weeks <- t / 7
     # Equation (B), k = 8: Delta(d) = log(IGF-1(d)) - log(average_IGF-1)
     delta_log_igf1 <- poly_c0 +
-      poly_c1 * u +
-      poly_c2 * u^2 +
-      poly_c3 * u^3 +
-      poly_c4 * u^4 +
-      poly_c5 * u^5 +
-      poly_c6 * u^6 +
-      poly_c7 * u^7 +
-      poly_c8 * u^8
+      poly_c1 * t_weeks +
+      poly_c2 * t_weeks^2 +
+      poly_c3 * t_weeks^3 +
+      poly_c4 * t_weeks^4 +
+      poly_c5 * t_weeks^5 +
+      poly_c6 * t_weeks^6 +
+      poly_c7 * t_weeks^7 +
+      poly_c8 * t_weeks^8
     # Back-transform to concentration ratio IGF-1(t) / average_IGF-1 (Methods Equation A; Table 2)
     igf1 <- exp(delta_log_igf1)
     igf1 ~ lnorm(expSd)

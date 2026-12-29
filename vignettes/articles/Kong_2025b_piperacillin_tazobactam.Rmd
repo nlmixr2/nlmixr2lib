@@ -95,7 +95,7 @@ against the implemented code as well as against the printed Eqs. 6-25.
 | `cov_sime2014_cl`, `cov_sime2014_vp` | Table 3; Eqs. 21-22; ESM3 TH19-TH20 | 1.73; 0.512 |
 | `etalvc`, `etalcl`, `etalcl_taz`, `etalvp`, `etalq` | ESM3 final OMEGA; Table 3 IIV (CV% = sqrt(exp(omega) - 1)) | 0.167, 0.171, 0.159, 0.548, 0.358 |
 | `propSd`, `addSd` | Table 3 sigma TOT&DBS piperacillin; ESM3 SIGMA 1-2 | 30.2%, 0.147 mg/L |
-| `propSd_Cu`, `addSd_Cu` | Table 3 sigma UNB; ESM3 SIGMA 3-4 | 36.5%, 0.747 mg/L |
+| `propSd_Cc_unbound`, `addSd_Cc_unbound` | Table 3 sigma UNB; ESM3 SIGMA 3-4 | 36.5%, 0.747 mg/L |
 | `propSd_taz` | Table 3 sigma TOT&DBS tazobactam; ESM3 SIGMA 5 | 28.5% (additive 0, held constant) |
 | `fsize` | Eq. 16 | WT / 70 |
 | `fmat`, `fmat_ref` | Eq. 17; ESM3 `FMAT/RFMAT` | sigmoid in PMA, normalised to PMA = 35 + 40/52 years |
@@ -105,7 +105,7 @@ against the implemented code as well as against the printed Eqs. 6-25.
 | `cl`, `vc`, `vp`, `q` | Eqs. 6-9 | as printed, with the ESM3 reference normalisation |
 | `cl_taz`, `vc_taz`, `vp_taz`, `q_taz` | Eqs. 11-14 | as printed, with the ESM3 reference normalisation |
 | ODEs | ESM3 `$DES` | two independent two-compartment systems |
-| `Cc`, `Cu`, `Cc_taz` | Eqs. 10, 15, 23-25; ESM3 `$ERROR` | A1/V1 times fUNB and fDBS |
+| `Cc`, `Cc_unbound`, `Cc_taz` | Eqs. 10, 15, 23-25; ESM3 `$ERROR` | A1/V1 times fUNB and fDBS |
 | Residual error form | ESM3 `$ERROR` `Y = IPRED*(1+PROP) + ADD` | combined proportional + additive |
 
 ## Published estimates reproduce from the packaged `ini()`
@@ -143,8 +143,8 @@ back <- tibble::tribble(
   "IIV Q2 (%)", 65.6, 100 * sqrt(exp(om[["etalq"]]) - 1),
   "sigma prop pip (%)", 30.2, 100 * th[["propSd"]],
   "sigma add pip (mg/L)", 0.147, th[["addSd"]],
-  "sigma prop unbound (%)", 36.5, 100 * th[["propSd_Cu"]],
-  "sigma add unbound (mg/L)", 0.747, th[["addSd_Cu"]],
+  "sigma prop unbound (%)", 36.5, 100 * th[["propSd_Cc_unbound"]],
+  "sigma add unbound (mg/L)", 0.747, th[["addSd_Cc_unbound"]],
   "sigma prop taz (%)", 28.5, 100 * th[["propSd_taz"]]
 )
 back$pct_diff <- round(100 * (back$Recovered / back$Published - 1), 2)
@@ -299,8 +299,8 @@ obs <- withCallingHandlers(
 obs$plasma <- obs$central / obs$vc
 obs$plasma_taz <- obs$central_taz / obs$vc_taz
 stopifnot(
-  all(abs(obs$Cu[obs$id == 1] / obs$plasma[obs$id == 1] - 0.645) < 1e-9),
-  all(abs(obs$Cu[obs$id == 3] / obs$plasma[obs$id == 3] - 1) < 1e-9),
+  all(abs(obs$Cc_unbound[obs$id == 1] / obs$plasma[obs$id == 1] - 0.645) < 1e-9),
+  all(abs(obs$Cc_unbound[obs$id == 3] / obs$plasma[obs$id == 3] - 1) < 1e-9),
   all(abs(obs$Cc[obs$id == 2] / obs$plasma[obs$id == 2] - 0.368) < 1e-9),
   all(abs(obs$Cc_taz[obs$id == 2] / obs$plasma_taz[obs$id == 2] - 0.448) < 1e-9),
   all(abs(obs$Cc[obs$id == 1] / obs$plasma[obs$id == 1] - 1) < 1e-9)
@@ -412,7 +412,7 @@ sim <- left_join(sim, arms[, c("arm", "group", "mode", "tau")], by = "arm")
 # for the whole last dosing interval, i.e. the interval minimum exceeds it.
 cmin_u <- sim |>
   group_by(group, mode, id) |>
-  summarise(cmin_u = min(Cu), cl = first(cl), .groups = "drop")
+  summarise(cmin_u = min(Cc_unbound), cl = first(cl), .groups = "drop")
 
 mics <- 2^(0:7)
 pta <- bind_rows(lapply(mics, function(m) {

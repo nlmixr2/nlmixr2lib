@@ -441,7 +441,7 @@ effective NK activation rate at baseline, `kact_NK_LV * Cyt_NKact`, which the
 model file carries as the residual `chk_kact_eff0`:
 
 ```{r reported-constant-residuals}
-chk <- ss[1, c("chk_kact_eff0", "chk_kdrain_IL10", "chk_kdrain_TGFb", "chk_pct_bound_HBV")]
+chk <- ss[1, c("chk_kact_eff0", "chk_kdrain_IL10", "chk_kdrain_TGFb", "chk_pct_HBV_bound")]
 knitr::kable(chk, digits = 6)
 stopifnot(
   abs(chk$chk_kact_eff0)   < 1e-3,
@@ -531,7 +531,7 @@ stopifnot(
   # reflected by ALT levels that stay within normal physiological ranges."
   # ALT is still normal while HBV DNA climbs to a tenth of its peak.
   max(early$ALT_UL) < alt_uln,
-  100 * (1 - min(early$TotalHep_LV) / 1.6e8) < 1,
+  100 * (1 - min(early$Hep_LV_total) / 1.6e8) < 1,
   # Phase 2: ALT peaks AFTER the HBV DNA peak ("Following the HBV DNA peak,
   # ... accompanied by a sharp, transient increase in serum ALT").
   tpeak_alt > tpeak_hbv,
@@ -784,7 +784,7 @@ informative because they cannot be satisfied by a globally mis-scaled model.
    `NTCP / (NTCP + KD_HBV) = 0.333` against the tabulated `pct_bound_HBV = 0.25`.
    The model file carries all three values, uses `pct_bound_HBV` as the
    published rule directs, and exposes the gap as the non-zero residual
-   `chk_pct_bound_HBV`. Varying `KD_HBV` or `NTCP` in this implementation has
+   `chk_pct_HBV_bound`. Varying `KD_HBV` or `NTCP` in this implementation has
    no effect; in the authors' SimBiology model it evidently does.
 
 3. **The Kupffer-cell baseline is not the fixed point of its own equation.**

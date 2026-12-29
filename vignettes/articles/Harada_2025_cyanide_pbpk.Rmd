@@ -576,7 +576,7 @@ The flow table closes exactly, which is the arithmetic check that the tissue
 lumping is self-consistent:
 
 ```{r flows}
-p <- setNames(exp(mod$theta[c("lq_liver", "lq_muscle", "lq_other", "lq_tot")]),
+p <- setNames(exp(mod$theta[c("lq_liver", "lq_muscle", "lq_other", "lq_total")]),
               c("q_liver", "q_muscle", "q_other", "q_tot"))
 tibble::tibble(
   Check = c("q_liver + q_muscle + q_other (L/min)",

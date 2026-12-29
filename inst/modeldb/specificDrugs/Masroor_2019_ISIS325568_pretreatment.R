@@ -120,7 +120,7 @@ Masroor_2019_ISIS325568_pretreatment <- function() {
     lkon <- fixed(log(0.0036)); label("Glucagon-receptor association rate constant kon (1/pmol/h)") # Table 2 'kon' = 3.6e-3; supplement Table 7 footnote 6e-5 1/pmol/min
     lkoff <- fixed(log(14.4)); label("Glucagon-receptor dissociation rate constant koff (1/h)") # Table 2 'koff' = 14.4; Methods 0.24 1/min
     lk_recycling_gcgr <- fixed(log(0.18)); label("Recycling rate constant of the internalized receptor krec (1/h)") # Table 2 'krec' = 0.18; Methods 0.003 1/min
-    kint_free <- fixed(0); label("Internalization rate constant of the free receptor kin prime (1/h)") # Table 2 'kin prime' = 0; Methods: collapsed to zero and set to 0
+    kint_unbound <- fixed(0); label("Internalization rate constant of the free receptor kin prime (1/h)") # Table 2 'kin prime' = 0; Methods: collapsed to zero and set to 0
 
     # Distribution volumes used to convert the infusion rates (Table 3)
     lv_glucose <- fixed(log(4.44)); label("Distribution volume of glucose VG (L)") # Table 3 'VG' = 4.44 L
@@ -155,7 +155,7 @@ Masroor_2019_ISIS325568_pretreatment <- function() {
     # (Eq 6 / Eq 7d-7e).
     kbind0 <- kon * v_liver_interstitial * bl_glucagon
     r0 <- k_recycling_gcgr * (koff + kint) /
-      ((kint_free + k_recycling_gcgr) * (koff + kint) + (kint + k_recycling_gcgr) * kbind0)
+      ((kint_unbound + k_recycling_gcgr) * (koff + kint) + (kint + k_recycling_gcgr) * kbind0)
     re0 <- kbind0 * r0 / (koff + kint)
 
     # Pre-challenge glucose: positive root of Eq 9 (HGP = total glucose
@@ -189,12 +189,12 @@ Masroor_2019_ISIS325568_pretreatment <- function() {
     d/dt(insulin) <- -kdeg_insulin * insulin
     d/dt(glucagon) <- -kdeg_glucagon * glucagon
     d/dt(target_gcgr_liver) <- -kon * v_liver_interstitial * GNc * target_gcgr_liver +
-      koff * complex_gcgr_liver - kint_free * target_gcgr_liver +
+      koff * complex_gcgr_liver - kint_unbound * target_gcgr_liver +
       k_recycling_gcgr * (1 - target_gcgr_liver - complex_gcgr_liver)
     d/dt(complex_gcgr_liver) <- kon * v_liver_interstitial * GNc * target_gcgr_liver -
       (koff + kint) * complex_gcgr_liver
 
-    r_free <- target_gcgr_liver
+    r_unbound <- target_gcgr_liver
     r_bound <- complex_gcgr_liver
     r_internal <- 1 - target_gcgr_liver - complex_gcgr_liver
   })

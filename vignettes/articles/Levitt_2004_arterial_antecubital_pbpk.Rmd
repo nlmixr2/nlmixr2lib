@@ -124,11 +124,11 @@ and drug-specific `ini()` parameters across the four files.
 | Ethanol | `lkm` (free liver water, fitted) | `log(0.09569)` (0.096 mmol/L) | Levitt 2004 Methods, Fig 2, Supp 1 (`Km[liver]`) |
 | Ethanol | `lkfwat` (fat/water partition, fixed) | `fixed(log(0.051))` | Levitt 2004 Methods and Fig 2 (`Kfwat := 0.051`, ref [19]) |
 | Thiopental | `lclint` (free liver water, fitted) | `log(3.5)` Barratt; `log(1.5)` Stanski (L/min) | Levitt 2004 Methods and Supp 1 (`Tclr[liver]`) |
-| Thiopental | `dn_liver`, `fup`, `bpr` (fixed) | `0.3`, `0.15`, `0.94` | Levitt 2004 Methods (`freepl = 0.15`) and Supp 1 (`De`, `rblpl`) |
+| Thiopental | `dn_liver`, `fu_plasma`, `bpr` (fixed) | `0.3`, `0.15`, `0.94` | Levitt 2004 Methods (`freepl = 0.15`) and Supp 1 (`De`, `rblpl`) |
 | Thiopental | `lkp_adipose`, `lkp_liver`, `lkp_kidney`, `lkp_muscle`, `lkp_rest` (fixed) | `log(6)`, `log(3)`, `log(3)`, `log(0.8)`, `log(1)` | Levitt 2004 Methods and Supp 1 (`ktiss`) |
 | 99mTc-DTPA | `lcl_renal` (free kidney water, fitted) | `log(0.096)` (0.096 L/min) | Levitt 2004 Methods and Supp 1 (`rclr := 0.096`) |
 | R-ketamine | `lclint` (free liver water, fitted) | `log(3.0)` (3.0 L/min) | Levitt 2004 Methods and Supp 1 (`Tclr[liver] := 3`) |
-| R-ketamine | `dn_liver`, `fup`, `bpr` (fixed) | `0.3`, `0.40`, `0.83` | Levitt 2004 Methods (60% bound) and Supp 1 (`De`, `freepl`, `rblpl`) |
+| R-ketamine | `dn_liver`, `fu_plasma`, `bpr` (fixed) | `0.3`, `0.40`, `0.83` | Levitt 2004 Methods (60% bound) and Supp 1 (`De`, `freepl`, `rblpl`) |
 | R-ketamine | `lkp_kidney`, `lkp_adipose`, `lkp_muscle`, `lkp_rest` (fixed) | `log(20)`, `log(10)`, `log(2)`, `log(4)` | Levitt 2004 Methods and Supp 1 (`ktiss`) |
 | All 4 models | `propSd`, `propSd_Carm` (fixed placeholders) | `fixed(0.10)` | Not reported (deterministic fits); assumed placeholder |
 

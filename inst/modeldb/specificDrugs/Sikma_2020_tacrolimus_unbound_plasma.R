@@ -124,8 +124,8 @@ Sikma_2020_tacrolimus_unbound_plasma <- function() {
     # model and are documented in vignette Assumptions and deviations rather
     # than encoded here.
     propSd      <- 0.167   ; label("Proportional residual SD for whole-blood concentration Cc (fraction)")  # Sikma 2020 Table 3 RUV WBC = 16.7% (95% CI 15.8-17.6)
-    propSd_Cupc <- 0.363   ; label("Proportional residual SD for unbound plasma concentration Cupc (fraction)") # Sikma 2020 Table 3 RUV UPC = 36.3% (95% CI 33.9-40.4)
-    propSd_Ctpc <- 0.316   ; label("Proportional residual SD for total plasma concentration Ctpc (fraction)")   # Sikma 2020 Table 3 RUV TPC = 31.6% (95% CI 28.6-34.2)
+    propSd_Cplasma_unbound <- 0.363   ; label("Proportional residual SD for unbound plasma concentration Cupc (fraction)") # Sikma 2020 Table 3 RUV UPC = 36.3% (95% CI 33.9-40.4)
+    propSd_Cplasma_total <- 0.316   ; label("Proportional residual SD for total plasma concentration Ctpc (fraction)")   # Sikma 2020 Table 3 RUV TPC = 31.6% (95% CI 28.6-34.2)
   })
 
   model({
@@ -167,11 +167,11 @@ Sikma_2020_tacrolimus_unbound_plasma <- function() {
     # Ctpc: total plasma concentration in pg/mL. TPC = Nplasma * UPC; both in
     #       pg/mL.
     Cc   <- central / vc * 1000
-    Cupc <- Cc * kd / (bmax * HCT - Cc) * 1000
-    Ctpc <- kns * Cupc
+    Cplasma_unbound <- Cc * kd / (bmax * HCT - Cc) * 1000
+    Cplasma_total <- kns * Cplasma_unbound
 
     Cc   ~ prop(propSd)
-    Cupc ~ prop(propSd_Cupc)
-    Ctpc ~ prop(propSd_Ctpc)
+    Cplasma_unbound ~ prop(propSd_Cplasma_unbound)
+    Cplasma_total ~ prop(propSd_Cplasma_total)
   })
 }

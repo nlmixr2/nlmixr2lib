@@ -86,7 +86,7 @@ with the same physiology (Figure 2 of the paper).
 Every state is an amount in nmol and time is in minutes. `cpb_<tissue>` is the
 tissue concentration of [212Pb]Pb-DOTAMTATE in nmol/g. Divided by the injected
 labelled amount and multiplied by 100, it is the non-decay-corrected %ID/g of
-212Pb that the paper fitted. `pbtot_`, `bistot_`, `bitot_` and `tltot_<tissue>`
+212Pb that the paper fitted. `<tissue>_pb_total`, `<tissue>_bis_total`, `<tissue>_bi_total` and `<tissue>_tl_total`
 are the tissue amounts of each radionuclide, summed over the tissue's
 sub-compartments. They feed the dosimetry below.
 
@@ -181,7 +181,7 @@ fitted_tissues <- c("kidney", "liver", "spleen", "pancreas", "tumor", "lung")
 # as an output column.
 tissue_mass_g <- function(sim, tissues) {
   vapply(tissues, function(x) {
-    1000 * if (x == "tumor") th[["v_tumor"]] else sim[[paste0("vtot_", x)]][1]
+    1000 * if (x == "tumor") th[["v_tumor"]] else sim[[paste0("v_", x, "_total")]][1]
   }, numeric(1))
 }
 ```
@@ -372,8 +372,13 @@ sim_t2 <- rxode2::rxSolve(
 mass_g <- tissue_mass_g(sim_t2, adc_tissues)
 
 long_t2 <- sim_t2 |>
-  select(time, matches(paste0("^(pb|bis|bi|tl)tot_(", paste(adc_tissues, collapse = "|"), ")$"))) |>
-  pivot_longer(-time, names_to = c("series", "tissue"), names_sep = "_", values_to = "amount") |>
+  select(time, matches(paste0("^(", paste(adc_tissues, collapse = "|"), ")_(pb|bis|bi|tl)_total$"))) |>
+  pivot_longer(
+    -time,
+    names_to = c("tissue", "series"),
+    names_pattern = "^(.*)_(pb|bis|bi|tl)_total$",
+    values_to = "amount"
+  ) |>
   mutate(id = 1L, scenario = "Table 2")
 auc_t2 <- tia(long_t2) |>
   pivot_wider(names_from = series, values_from = auc)
@@ -383,14 +388,14 @@ stopifnot(nrow(auc_t2) == length(adc_tissues))
 energy_t2 <- auc_t2 |>
   transmute(
     tissue,
-    pb_beta = 0.57 * lam_pb * pbtot,
-    cbi_beta = 2.2 * lam_bib * bistot,
-    cbi_alpha = 6.1 * lam_bia * bistot,
-    cpo_alpha = 8.8 * lam_bib * bistot,
-    fbi_beta = 2.2 * lam_bib * bitot,
-    ftl_beta = 1.8 * lam_tl * tltot,
-    fbi_alpha = 6.1 * lam_bia * bitot,
-    fpo_alpha = 8.8 * lam_bib * bitot
+    pb_beta = 0.57 * lam_pb * pb,
+    cbi_beta = 2.2 * lam_bib * bis,
+    cbi_alpha = 6.1 * lam_bia * bis,
+    cpo_alpha = 8.8 * lam_bib * bis,
+    fbi_beta = 2.2 * lam_bib * bi,
+    ftl_beta = 1.8 * lam_tl * tl,
+    fbi_alpha = 6.1 * lam_bia * bi,
+    fpo_alpha = 8.8 * lam_bib * bi
   )
 # ADC (Gy/MBq): energy (MeV) / A0 (Bq) / mass (kg). The nmol in the energy and
 # the activity cancel; A0 = lambda_Pb (1/s) x labelled amount.
@@ -529,7 +534,11 @@ energy_rate <- function(pb, bis, bi, tl) {
 # Proximal tubules: tubule lumen and the non-specific uptake compartment.
 kidney_energy <- function(sim, subs) {
   pick <- function(sp) {
-    cols <- intersect(paste0(sp, "_", subs, "_kidney"), names(sim))
+    # Bound states are `kidney_<species>_bound`; the others lead with the species.
+    cols <- intersect(
+      c(paste0(sp, "_", subs, "_kidney"), paste0("kidney_", sp, "_", subs)),
+      names(sim)
+    )
     if (length(cols) == 0) {
       return(0)
     }
@@ -549,14 +558,14 @@ potency_long <- function(model, cmt) {
       data.frame(
         id = sim$id, time = sim$time, tissue = x, series = "energy",
         amount = energy_rate(
-          sim[[paste0("pbtot_", x)]], sim[[paste0("bistot_", x)]],
-          sim[[paste0("bitot_", x)]], sim[[paste0("tltot_", x)]]
+          sim[[paste0(x, "_pb_total")]], sim[[paste0(x, "_bis_total")]],
+          sim[[paste0(x, "_bi_total")]], sim[[paste0(x, "_tl_total")]]
         )
       )
     }),
     data.frame(
       id = sim$id, time = sim$time, tissue = "kidney", series = "glomeruli",
-      amount = kidney_energy(sim, c("v", "bnd", "endo", "sort"))
+      amount = kidney_energy(sim, c("v", "bound", "endo", "sort"))
     ),
     data.frame(
       id = sim$id, time = sim$time, tissue = "kidney", series = "tubules",
@@ -666,14 +675,14 @@ neither has an optimum.
 
 ```{r reading-a}
 mod_a <- mod |>
-  rxode2::model(rfree_tumor <- rdens_tumor * v_tumor - pb_bnd_tumor - bis_bnd_tumor - cold_bnd_tumor) |>
-  rxode2::model(rfree_liver <- rdens_liver * vtot_liver - pb_bnd_liver - bis_bnd_liver - cold_bnd_liver) |>
-  rxode2::model(rfree_spleen <- rdens_spleen * vtot_spleen - pb_bnd_spleen - bis_bnd_spleen - cold_bnd_spleen) |>
-  rxode2::model(rfree_pancreas <- rdens_pancreas * vtot_pancreas - pb_bnd_pancreas - bis_bnd_pancreas - cold_bnd_pancreas) |>
-  rxode2::model(rfree_gi <- rdens_gi * vtot_gi - pb_bnd_gi - bis_bnd_gi - cold_bnd_gi) |>
-  rxode2::model(rfree_adrenal <- rdens_adrenal * vtot_adrenal - pb_bnd_adrenal - bis_bnd_adrenal - cold_bnd_adrenal) |>
-  rxode2::model(rfree_lung <- rdens_lung * vtot_lung - pb_bnd_lung - bis_bnd_lung - cold_bnd_lung) |>
-  rxode2::model(rfree_kidney <- rdens_kidney * vtot_kidney - pb_bnd_kidney - bis_bnd_kidney - cold_bnd_kidney)
+  rxode2::model(tumor_target_unbound <- rdens_tumor * v_tumor - tumor_pb_bound - tumor_bis_bound - tumor_cold_bound) |>
+  rxode2::model(liver_target_unbound <- rdens_liver * v_liver_total - liver_pb_bound - liver_bis_bound - liver_cold_bound) |>
+  rxode2::model(spleen_target_unbound <- rdens_spleen * v_spleen_total - spleen_pb_bound - spleen_bis_bound - spleen_cold_bound) |>
+  rxode2::model(pancreas_target_unbound <- rdens_pancreas * v_pancreas_total - pancreas_pb_bound - pancreas_bis_bound - pancreas_cold_bound) |>
+  rxode2::model(gi_target_unbound <- rdens_gi * v_gi_total - gi_pb_bound - gi_bis_bound - gi_cold_bound) |>
+  rxode2::model(adrenal_target_unbound <- rdens_adrenal * v_adrenal_total - adrenal_pb_bound - adrenal_bis_bound - adrenal_cold_bound) |>
+  rxode2::model(lung_target_unbound <- rdens_lung * v_lung_total - lung_pb_bound - lung_bis_bound - lung_cold_bound) |>
+  rxode2::model(kidney_target_unbound <- rdens_kidney * v_kidney_total - kidney_pb_bound - kidney_bis_bound - kidney_cold_bound)
 
 # The fitted biodistribution barely moves ...
 fit_a <- rxode2::rxSolve(mod_a, make_events(1L, total_fit, lab_fit, c(60, 240, 1440)), returnType = "data.frame")

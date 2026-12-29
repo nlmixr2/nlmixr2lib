@@ -460,9 +460,9 @@ Adiwijaya_2017_irinotecan_liposomal <- function() {
     #    0.03 ng/mL threshold for survival); Ce_sn38 is the encapsulated
     #    contaminant, which is measured but not eliminated or glucuronidated.
     Cc <- central / vc
-    Cu_sn38 <- central_sn38 / vc
+    Cc_sn38_unencapsulated <- central_sn38 / vc
     Ce_sn38 <- fsn38 * Cc
-    Cc_sn38 <- Cu_sn38 + Ce_sn38
+    Cc_sn38 <- Cc_sn38_unencapsulated + Ce_sn38
 
     Cc ~ lnorm(expSd)
     Cc_sn38 ~ lnorm(expSd_sn38)

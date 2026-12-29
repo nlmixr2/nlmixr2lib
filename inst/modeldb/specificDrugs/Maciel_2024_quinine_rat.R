@@ -84,12 +84,12 @@ Maciel_2024_quinine_rat <- function() {
     # shifts: CL_NC = CL_FREE - 0.0973, V1_NC = V1_FREE - 0.233,
     # V2_NCP80 = V2_FREE + 0.138, V2_NCEUD = V2_FREE + 0.0335, which agree
     # with these values to the printed precision.
-    lcl_free <- log(0.156); label("Clearance of free quinine (L/h/kg)") # Table 1: CL_pop = 0.156 (RSE 9.0%)
+    lcl_unencapsulated <- log(0.156); label("Clearance of free quinine (L/h/kg)") # Table 1: CL_pop = 0.156 (RSE 9.0%)
     lcl_nc <- log(0.059); label("Clearance of nanoencapsulated quinine, NCP80 or NCEUD (L/h/kg)") # Table 1: CL_NC = 0.059 (RSE 15.5%)
-    lvc_free <- log(0.261); label("Central volume of free quinine (L/kg)") # Table 1: V1_pop = 0.261 (RSE 10.2%)
+    lvc_unencapsulated <- log(0.261); label("Central volume of free quinine (L/kg)") # Table 1: V1_pop = 0.261 (RSE 10.2%)
     lvc_nc <- log(0.028); label("Central volume of nanoencapsulated quinine, NCP80 or NCEUD (L/kg)") # Table 1: V1_NC = 0.028 (RSE 11.5%)
     lq <- log(0.025); label("Intercompartmental clearance, all formulations (L/h/kg)") # Table 1: Q_pop = 0.025 (RSE 25.3%)
-    lvp_free <- log(0.066); label("Peripheral volume of free quinine (L/kg)") # Table 1: V2_pop = 0.066 (RSE 49.9%)
+    lvp_unencapsulated <- log(0.066); label("Peripheral volume of free quinine (L/kg)") # Table 1: V2_pop = 0.066 (RSE 49.9%)
     lvp_ncp80 <- log(0.204); label("Peripheral volume of NCP80 quinine (L/kg)") # Table 1: V2_NCP80 = 0.204 (RSE 17.2%)
     lvp_nceud <- log(0.099); label("Peripheral volume of NCEUD quinine (L/kg)") # Table 1: V2_NCEUD = 0.099 (RSE 39.7%)
 
@@ -107,11 +107,11 @@ Maciel_2024_quinine_rat <- function() {
     # Either nanocapsule (the 'NC' covariate of Table 1)
     nc <- FORM_QUININE_NCP80 + FORM_QUININE_NCEUD
 
-    cl <- exp(lcl_free * (1 - nc) + lcl_nc * nc + etalcl)
-    vc <- exp(lvc_free * (1 - nc) + lvc_nc * nc + etalvc)
+    cl <- exp(lcl_unencapsulated * (1 - nc) + lcl_nc * nc + etalcl)
+    vc <- exp(lvc_unencapsulated * (1 - nc) + lvc_nc * nc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(
-      lvp_free * (1 - nc) +
+      lvp_unencapsulated * (1 - nc) +
         lvp_ncp80 * FORM_QUININE_NCP80 +
         lvp_nceud * FORM_QUININE_NCEUD +
         etalvp

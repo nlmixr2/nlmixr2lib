@@ -134,10 +134,10 @@ Kim_2022_fexuprazan_onecompartment <- function() {
     # Unbound plasma concentration drives the inhibition (Methods 2.2.1,
     # Equation 3). max(,0) guards the non-integer power against solver-noise
     # negatives past elimination.
-    cu <- max(Cc, 0) * fu
+    Cc_unbound <- max(Cc, 0) * fu
 
     # Indirect response on pOH, Equation 3.
-    d/dt(pOH) <- kin * (1 - imax * cu^hill / (ic50^hill + cu^hill)) -
+    d/dt(pOH) <- kin * (1 - imax * Cc_unbound^hill / (ic50^hill + Cc_unbound^hill)) -
       kout * pOH
     pOH(0) <- poh_initial
 

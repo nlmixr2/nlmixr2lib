@@ -185,20 +185,20 @@ Li_2026_epcoritamab <- function() {
 
     # QSS free concentration, rationalised so it does not cancel to 0 at low
     # total concentration (identical algebra to Li_2025_epcoritamab).
-    ctot <- central / vc
-    qss_a <- ctot - rbase_target - kss
-    cfree <- 2 * kss * ctot / (sqrt(qss_a^2 + 4 * kss * ctot) - qss_a)
+    Cc_total <- central / vc
+    qss_a <- Cc_total - rbase_target - kss
+    Cc_unbound <- 2 * kss * Cc_total / (sqrt(qss_a^2 + 4 * kss * Cc_total) - qss_a)
 
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - cl * cfree - q * cfree + q / vp * peripheral1 -
-      kint * rbase_target * cfree * vc / (kss + cfree)
-    d/dt(peripheral1) <- q * cfree - q / vp * peripheral1
+    d/dt(central) <- ka * depot - cl * Cc_unbound - q * Cc_unbound + q / vp * peripheral1 -
+      kint * rbase_target * Cc_unbound * vc / (kss + Cc_unbound)
+    d/dt(peripheral1) <- q * Cc_unbound - q / vp * peripheral1
 
     # ---- Grade >= 2 CRS hazard (main-text Model development; Supplementary
     # Methods 'STIM and EFF_Inh models'; Figure 1) ----
     # Cp is the PK model's predicted plasma (free) epcoritamab concentration,
     # mg/L = ug/mL, the quantity the PK model was fitted to.
-    cp_crs <- max(cfree, 0)
+    cp_crs <- max(Cc_unbound, 0)
 
     # Cycle 1 prophylaxis: the paper's three-level covariate (neither / IV
     # fluids or dexamethasone / both) rebuilt from two indicators.
@@ -232,7 +232,7 @@ Li_2026_epcoritamab <- function() {
     sur <- exp(-cumhaz)
 
     # ---- PK observation (Li 2025) ----
-    Cc <- cfree
+    Cc <- Cc_unbound
     propSdi <- propSd * exp(etaRUV)
     addSdi <- addSd * exp(etaRUV)
     Cc ~ add(addSdi) + prop(propSdi) + combined2()

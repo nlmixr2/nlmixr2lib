@@ -92,16 +92,16 @@ Storelli_2021_metoclopramide_bbb <- function() {
 
   ini({
     # ---- Unbound fractions and blood-to-plasma ratio (Table S1) ----
-    fu_p <- fixed(0.22)
+    fu_plasma <- fixed(0.22)
     label("Fraction unbound in plasma (unitless)")
     # Table S1, metoclopramide fu,p = 0.22
     bpr <- fixed(1.00)
     label("Blood-to-plasma concentration ratio (unitless)")
     # Table S1, metoclopramide B:P = 1.00
-    fu_m <- fixed(1)
+    fu_membrane <- fixed(1)
     label("Fraction unbound in the BMEC membranes (unitless)")
     # Table S1, metoclopramide fu,m = 1 (no detectable membrane binding; mean of in vitro estimates, Table 2)
-    fu_c <- fixed(0.17)
+    fu_cellular <- fixed(0.17)
     label("Fraction unbound in the BMEC intracellular compartment (unitless)")
     # Table S1, metoclopramide fu,cell = 0.17 (measured by ultrafiltration)
     fu_brain <- fixed(0.086)
@@ -139,25 +139,25 @@ Storelli_2021_metoclopramide_bbb <- function() {
 
     # ---- Unbound concentrations driving each flux ----
     # Unbound plasma concentration = total blood conc / B:P * fu,p.
-    Cu_blood <- central * fu_p / bpr
-    Cu_am <- apical_membrane * fu_m / v_am
-    Cu_c <- cellular * fu_c / v_c
-    Cu_bm <- basal_membrane * fu_m / v_bm
-    Cu_brain <- brain * fu_brain / v_brain
+    c_blood_unbound <- central * fu_plasma / bpr
+    c_apical_membrane_unbound <- apical_membrane * fu_membrane / v_am
+    c_cellular_unbound <- cellular * fu_cellular / v_c
+    c_basal_membrane_unbound <- basal_membrane * fu_membrane / v_bm
+    c_brain_unbound <- brain * fu_brain / v_brain
 
     # ---- ODEs (supplementary differential equations) ----
     # Blood is a forcing function held at the dosed concentration.
     d/dt(central) <- 0
     d/dt(apical_membrane) <-
-      cli * (Cu_blood + Cu_c) - 2 * clo * Cu_am - cl_pgp * Cu_am
+      cli * (c_blood_unbound + c_cellular_unbound) - 2 * clo * c_apical_membrane_unbound - cl_pgp * c_apical_membrane_unbound
     d/dt(cellular) <-
-      -2 * cli * Cu_c + clo * (Cu_am + Cu_bm)
+      -2 * cli * c_cellular_unbound + clo * (c_apical_membrane_unbound + c_basal_membrane_unbound)
     d/dt(basal_membrane) <-
-      cli * (Cu_c + Cu_brain) - 2 * clo * Cu_bm
+      cli * (c_cellular_unbound + c_brain_unbound) - 2 * clo * c_basal_membrane_unbound
     d/dt(brain) <-
-      clo * Cu_bm - cli * Cu_brain
+      clo * c_basal_membrane_unbound - cli * c_brain_unbound
 
     # ---- Output: steady-state unbound brain-to-plasma ratio ----
-    Kpuu <- Cu_brain / Cu_blood
+    Kpuu <- c_brain_unbound / c_blood_unbound
   })
 }

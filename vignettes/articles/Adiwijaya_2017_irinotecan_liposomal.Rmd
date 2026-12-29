@@ -52,7 +52,7 @@ described in the supplement section "General structure and assumptions":
   encapsulated:total ratio was constant over a week of sampling in study
   PEP0201.
 * **Total SN-38 (tSN38)** -- the sum of two terms:
-  * *unencapsulated* SN-38 (`Cu_sn38`), a one-compartment model formed from
+  * *unencapsulated* SN-38 (`Cc_sn38_unencapsulated`), a one-compartment model formed from
     tIRI by a single first-order rate constant `kmet` that lumps together
     release of irinotecan from the liposome and its conversion to SN-38, and
     eliminated with clearance `cl_sn38`. Its volume is *not* estimated: the
@@ -455,7 +455,7 @@ split_sim |>
   dplyr::transmute(
     time = .data$time,
     `Encapsulated SN-38` = .data$Ce_sn38 * 1000,
-    `Unencapsulated SN-38` = .data$Cu_sn38 * 1000,
+    `Unencapsulated SN-38` = .data$Cc_sn38_unencapsulated * 1000,
     `Total SN-38` = .data$Cc_sn38 * 1000
   ) |>
   tidyr::pivot_longer(-"time", names_to = "component", values_to = "conc") |>
@@ -468,7 +468,7 @@ split_sim |>
 
 ```{r sn38-split-facts}
 peak_e <- split_sim$time[which.max(split_sim$Ce_sn38)]
-peak_u <- split_sim$time[which.max(split_sim$Cu_sn38)]
+peak_u <- split_sim$time[which.max(split_sim$Cc_sn38_unencapsulated)]
 sprintf(
   "Encapsulated SN-38 peaks at %.2f weeks; unencapsulated SN-38 peaks at %.2f weeks (%.0f h).",
   peak_e, peak_u, peak_u * 24 * 7
@@ -511,7 +511,7 @@ sim_nca_raw <- dplyr::bind_rows(
   dplyr::mutate(
     tIRI = .data$Cc,
     tSN38 = .data$Cc_sn38 * 1000,
-    uSN38 = .data$Cu_sn38 * 1000
+    uSN38 = .data$Cc_sn38_unencapsulated * 1000
   )
 
 dose_df <- cohort |>
@@ -603,7 +603,7 @@ sim_typ <- dplyr::bind_rows(
   dplyr::mutate(
     tIRI = .data$Cc,
     tSN38 = .data$Cc_sn38 * 1000,
-    uSN38 = .data$Cu_sn38 * 1000
+    uSN38 = .data$Cc_sn38_unencapsulated * 1000
   )
 
 dose_df_typ <- typical_arms |>
@@ -836,7 +836,7 @@ race_tbl <- dplyr::bind_rows(
   dplyr::summarise(
     `tIRI Cmax (ug/mL)` = round(max(.data$Cc), 1),
     `tIRI AUC0-2wk (ug*week/mL)` = round(trapezoid(.data$time, .data$Cc), 2),
-    `uSN38 Cmax (ng/mL)` = round(max(.data$Cu_sn38) * 1000, 2),
+    `uSN38 Cmax (ng/mL)` = round(max(.data$Cc_sn38_unencapsulated) * 1000, 2),
     .groups = "drop"
   )
 
@@ -904,8 +904,8 @@ bili_profile <- function(tbili) {
 }
 
 # Cohort median (7 umol/L) against the paper's hyperbilirubinaemia threshold.
-usn38_low <- max(bili_profile(7)$Cu_sn38) * 1000
-usn38_high <- max(bili_profile(17.1)$Cu_sn38) * 1000
+usn38_low <- max(bili_profile(7)$Cc_sn38_unencapsulated) * 1000
+usn38_high <- max(bili_profile(17.1)$Cc_sn38_unencapsulated) * 1000
 
 sprintf(
   "uSN38 Cmax rises from %.2f to %.2f ng/mL (%+.0f%%) between 7 and 17.1 umol/L bilirubin.",

@@ -200,12 +200,12 @@ Ji_2025_eravacycline <- function() {
     # max(Cc, 0): past washout, integration noise can take Cc slightly
     # negative, where the non-integer power is NaN.
     cc_pos <- max(Cc, 0)
-    Cu <- fucoef * cc_pos^fupow
+    Cc_unbound <- fucoef * cc_pos^fupow
 
     # Unbound ELF concentration, supplement eq. 12. Observed ELF concentrations
     # are urea-corrected BAL concentrations, taken as unbound (supplement
     # 'ELF concentration determined from BAL').
-    Celf <- kpu_elf * Cu
+    Celf <- kpu_elf * Cc_unbound
 
     Cc ~ add(addSd) + prop(propSd)
     Celf ~ prop(propSd_Celf)

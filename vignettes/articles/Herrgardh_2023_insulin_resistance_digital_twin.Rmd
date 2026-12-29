@@ -192,7 +192,7 @@ ff_long <- ff |>
     week = time / 7,
     `Body weight (kg)` = bw, `Fat mass (kg)` = fat, `Fat-free mass (kg)` = ffm,
     `Fasting glucose (mmol/L)` = glucose, `Fasting insulin (pmol/L)` = insulin,
-    `Total IR (%)` = irtot, `Total GLUT4 (%)` = glut4tot
+    `Total IR (%)` = ir_total, `Total GLUT4 (%)` = glut4tot
   ) |>
   pivot_longer(-week)
 ggplot(ff_long, aes(week, value)) +
@@ -209,13 +209,13 @@ ggplot(ff_long, aes(week, value)) +
 ```{r fastfood-check}
 wk <- ff |>
   filter(time %in% c(0, 28, 84)) |>
-  select(time, bw, fat, ffm, glucose, insulin, irtot, glut4tot)
+  select(time, bw, fat, ffm, glucose, insulin, ir_total, glut4tot)
 knitr::kable(wk, digits = 2, caption = "Simulated values at baseline, 4 weeks and 12 weeks.")
 w4 <- wk[wk$time == 28, ]
 w12 <- wk[wk$time == 84, ]
 stopifnot(
   # Figure 3F / 4D: IR and GLUT4 scaled 74% and 71% at 4 weeks.
-  abs(w4$irtot - 74) < 0.5,
+  abs(w4$ir_total - 74) < 0.5,
   abs(w4$glut4tot - 71) < 0.5,
   # Figure 3B best simulation ends near 73.7 kg at 4 weeks; Figure 4A
   # prediction ends near 80 kg at 12 weeks.

@@ -298,12 +298,12 @@ Bindellini_2024_hydrocortisone <- function() {
     # Non-negative clamping guards fractional Hill powers against LSODA undershoot near 0.
     central_pos <- max(central, 0)
     bterm <- central_pos - kcbg_amt * (1 + nsalb) - bmax_amt
-    central_u <- max(
+    central_unbound <- max(
       (bterm + sqrt(bterm^2 + 4 * kcbg_amt * central_pos * (1 + nsalb))) /
         (2 * (1 + nsalb)),
       0
     )
-    Cc_u <- central_u / vc
+    Cc_unbound <- central_unbound / vc
 
     # 4. Endogenous ACTH and HPA-axis feedback parameters
     sa1 <- exp(lsa1 + etalsa1) * (WT / 70)^cov_wt_sa1
@@ -325,7 +325,7 @@ Bindellini_2024_hydrocortisone <- function() {
     dex_factor <- 1 - CONMED_DEXAMETHASONE * idex
 
     # Cortisol-mediated negative feedback on ACTH pulsatile secretion
-    fl <- 1 - imax * (Cc_u^hill_acth) / (Cc_u^hill_acth + ic50^hill_acth)
+    fl <- 1 - imax * (Cc_unbound^hill_acth) / (Cc_unbound^hill_acth + ic50^hill_acth)
     # ACTH-driven adrenal cortisol production rate (nmol/h)
     effect_pos <- max(effect, 0)
     eacth <- emax * (effect_pos^hill_cortisol) / (ec50^hill_cortisol + effect_pos^hill_cortisol)
@@ -334,8 +334,8 @@ Bindellini_2024_hydrocortisone <- function() {
     # Savic transit absorption into depot (f(depot) <- 0 suppresses direct bolus)
     d/dt(depot) <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(effect) <- kin + (sur1 + sur2) * dex_factor * fl - kout * effect
-    d/dt(central) <- eacth - (kel + k12) * central_u + k21 * peripheral1 + ka * depot
-    d/dt(peripheral1) <- k12 * central_u - k21 * peripheral1
+    d/dt(central) <- eacth - (kel + k12) * central_unbound + k21 * peripheral1 + ka * depot
+    d/dt(peripheral1) <- k12 * central_unbound - k21 * peripheral1
 
     f(depot) <- 0
     effect(0) <- rbase

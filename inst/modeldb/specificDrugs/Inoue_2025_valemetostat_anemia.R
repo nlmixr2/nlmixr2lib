@@ -218,7 +218,7 @@ Inoue_2025_valemetostat_anemia <- function() {
     # Inoue 2025 Table S5, 'Population mean' 0.163 (0.0699, 0.314); Rhat 1.00, ESS-bulk 12,409
 
     # ----- Exposure effect -----
-    cov_cssu_logit <- log(1.60)
+    cov_css_unbound_logit <- log(1.60)
     label("Log-odds of CTCAE grade >= 3 anemia per 13.7 ng/mL increase in unbound valemetostat Cavgtte (unitless)")
     # Inoue 2025 Table S5, 'Unbound Cavg up to anemia (Cavgtte)' 1.60 (0.600, 4.22); Rhat 1.00, ESS-bulk 12,460
 
@@ -372,7 +372,7 @@ Inoue_2025_valemetostat_anemia <- function() {
                  cov_line_4l_plus_slope * LINE_4L_PLUS
 
     # ----- Linear exposure term on the standardized scale -----
-    expo_effect <- cov_cssu_logit * zexpo
+    expo_effect <- cov_css_unbound_logit * zexpo
 
     # ----- Linear predictor -----
     logit_anemia <- logit_ref + expo_effect + cov_logit + cov_slope * zexpo

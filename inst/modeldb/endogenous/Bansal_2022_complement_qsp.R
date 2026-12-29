@@ -322,103 +322,103 @@ Bansal_2022_complement_qsp <- function() {
       specimen = "blood cell",
       verified = TRUE
     ),
-    surface_C5b_9_1_bnd_CD59 = list(
+    surface_C5b_9_1_CD59_bound = list(
       analyte = "C5b-9_1:CD59 (erythrocyte surface-bound)",
       units = "umol/L",
       specimen = "blood cell",
       verified = TRUE
     ),
-    surface_C5b_9_2_bnd_CD59 = list(
+    surface_C5b_9_2_CD59_bound = list(
       analyte = "C5b-9_2:CD59 (erythrocyte surface-bound)",
       units = "umol/L",
       specimen = "blood cell",
       verified = TRUE
     ),
-    surface_C5b_9_3_bnd_CD59 = list(
+    surface_C5b_9_3_CD59_bound = list(
       analyte = "C5b-9_3:CD59 (erythrocyte surface-bound)",
       units = "umol/L",
       specimen = "blood cell",
       verified = TRUE
     ),
-    surface_C5b_9_4_bnd_CD59 = list(
+    surface_C5b_9_4_CD59_bound = list(
       analyte = "C5b-9_4:CD59 (erythrocyte surface-bound)",
       units = "umol/L",
       specimen = "blood cell",
       verified = TRUE
     ),
-    surface_C5b_9_5_bnd_CD59 = list(
+    surface_C5b_9_5_CD59_bound = list(
       analyte = "C5b-9_5:CD59 (erythrocyte surface-bound)",
       units = "umol/L",
       specimen = "blood cell",
       verified = TRUE
     ),
-    surface_C5b_9_6_bnd_CD59 = list(
+    surface_C5b_9_6_CD59_bound = list(
       analyte = "C5b-9_6:CD59 (erythrocyte surface-bound)",
       units = "umol/L",
       specimen = "blood cell",
       verified = TRUE
     ),
-    surface_C5b_9_7_bnd_CD59 = list(
+    surface_C5b_9_7_CD59_bound = list(
       analyte = "C5b-9_7:CD59 (erythrocyte surface-bound)",
       units = "umol/L",
       specimen = "blood cell",
       verified = TRUE
     ),
-    surface_C5b_9_8_bnd_CD59 = list(
+    surface_C5b_9_8_CD59_bound = list(
       analyte = "C5b-9_8:CD59 (erythrocyte surface-bound)",
       units = "umol/L",
       specimen = "blood cell",
       verified = TRUE
     ),
-    surface_C5b_9_9_bnd_CD59 = list(
+    surface_C5b_9_9_CD59_bound = list(
       analyte = "C5b-9_9:CD59 (erythrocyte surface-bound)",
       units = "umol/L",
       specimen = "blood cell",
       verified = TRUE
     ),
-    surface_C5b_9_10_bnd_CD59 = list(
+    surface_C5b_9_10_CD59_bound = list(
       analyte = "C5b-9_10:CD59 (erythrocyte surface-bound)",
       units = "umol/L",
       specimen = "blood cell",
       verified = TRUE
     ),
-    surface_C5b_9_11_bnd_CD59 = list(
+    surface_C5b_9_11_CD59_bound = list(
       analyte = "C5b-9_11:CD59 (erythrocyte surface-bound)",
       units = "umol/L",
       specimen = "blood cell",
       verified = TRUE
     ),
-    surface_C5b_9_12_bnd_CD59 = list(
+    surface_C5b_9_12_CD59_bound = list(
       analyte = "C5b-9_12:CD59 (erythrocyte surface-bound)",
       units = "umol/L",
       specimen = "blood cell",
       verified = TRUE
     ),
-    surface_C5b_9_13_bnd_CD59 = list(
+    surface_C5b_9_13_CD59_bound = list(
       analyte = "C5b-9_13:CD59 (erythrocyte surface-bound)",
       units = "umol/L",
       specimen = "blood cell",
       verified = TRUE
     ),
-    surface_C5b_9_14_bnd_CD59 = list(
+    surface_C5b_9_14_CD59_bound = list(
       analyte = "C5b-9_14:CD59 (erythrocyte surface-bound)",
       units = "umol/L",
       specimen = "blood cell",
       verified = TRUE
     ),
-    surface_C5b_9_15_bnd_CD59 = list(
+    surface_C5b_9_15_CD59_bound = list(
       analyte = "C5b-9_15:CD59 (erythrocyte surface-bound)",
       units = "umol/L",
       specimen = "blood cell",
       verified = TRUE
     ),
-    surface_C5b_9_16_bnd_CD59 = list(
+    surface_C5b_9_16_CD59_bound = list(
       analyte = "C5b-9_16:CD59 (erythrocyte surface-bound)",
       units = "umol/L",
       specimen = "blood cell",
       verified = TRUE
     ),
-    surface_C5b_8_bnd_CD59 = list(
+    surface_C5b_8_CD59_bound = list(
       analyte = "C5b-8:CD59 (erythrocyte surface-bound)",
       units = "umol/L",
       specimen = "blood cell",
@@ -983,193 +983,193 @@ Bansal_2022_complement_qsp <- function() {
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_7_bnd_Cn = list(
+    fluid_C5b_7_Cn_bound = list(
       analyte = "C5b-7:Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_7_bnd_Vn = list(
+    fluid_C5b_7_Vn_bound = list(
       analyte = "C5b-7:Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_8_bnd_Cn = list(
+    fluid_C5b_8_Cn_bound = list(
       analyte = "C5b-8:Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_8_bnd_Vn = list(
+    fluid_C5b_8_Vn_bound = list(
       analyte = "C5b-8:Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_1_bnd_Cn = list(
+    fluid_C5b_9_1_Cn_bound = list(
       analyte = "C5b-9_1:Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_1_bnd_Vn = list(
+    fluid_C5b_9_1_Vn_bound = list(
       analyte = "C5b-9_1:Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_2_bnd_Cn = list(
+    fluid_C5b_9_2_Cn_bound = list(
       analyte = "C5b-9_2:Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_2_bnd_Vn = list(
+    fluid_C5b_9_2_Vn_bound = list(
       analyte = "C5b-9_2:Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_3_bnd_Cn = list(
+    fluid_C5b_9_3_Cn_bound = list(
       analyte = "C5b-9_3:Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_3_bnd_Vn = list(
+    fluid_C5b_9_3_Vn_bound = list(
       analyte = "C5b-9_3:Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_4_bnd_Cn = list(
+    fluid_C5b_9_4_Cn_bound = list(
       analyte = "C5b-9_4:Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_4_bnd_Vn = list(
+    fluid_C5b_9_4_Vn_bound = list(
       analyte = "C5b-9_4:Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_5_bnd_Cn = list(
+    fluid_C5b_9_5_Cn_bound = list(
       analyte = "C5b-9_5:Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_5_bnd_Vn = list(
+    fluid_C5b_9_5_Vn_bound = list(
       analyte = "C5b-9_5:Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_6_bnd_Cn = list(
+    fluid_C5b_9_6_Cn_bound = list(
       analyte = "C5b-9_6:Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_6_bnd_Vn = list(
+    fluid_C5b_9_6_Vn_bound = list(
       analyte = "C5b-9_6:Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_7_bnd_Cn = list(
+    fluid_C5b_9_7_Cn_bound = list(
       analyte = "C5b-9_7:Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_7_bnd_Vn = list(
+    fluid_C5b_9_7_Vn_bound = list(
       analyte = "C5b-9_7:Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_8_bnd_Cn = list(
+    fluid_C5b_9_8_Cn_bound = list(
       analyte = "C5b-9_8:Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_8_bnd_Vn = list(
+    fluid_C5b_9_8_Vn_bound = list(
       analyte = "C5b-9_8:Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_9_bnd_Cn = list(
+    fluid_C5b_9_9_Cn_bound = list(
       analyte = "C5b-9_9:Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_9_bnd_Vn = list(
+    fluid_C5b_9_9_Vn_bound = list(
       analyte = "C5b-9_9:Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_10_bnd_Cn = list(
+    fluid_C5b_9_10_Cn_bound = list(
       analyte = "C5b-9_10:Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_10_bnd_Vn = list(
+    fluid_C5b_9_10_Vn_bound = list(
       analyte = "C5b-9_10:Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_11_bnd_Cn = list(
+    fluid_C5b_9_11_Cn_bound = list(
       analyte = "C5b-9_11:Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_11_bnd_Vn = list(
+    fluid_C5b_9_11_Vn_bound = list(
       analyte = "C5b-9_11:Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_12_bnd_Cn = list(
+    fluid_C5b_9_12_Cn_bound = list(
       analyte = "C5b-9_12:Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_12_bnd_Vn = list(
+    fluid_C5b_9_12_Vn_bound = list(
       analyte = "C5b-9_12:Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_8_bnd_Cn_Cn = list(
+    fluid_C5b_8_Cn_Cn_bound = list(
       analyte = "C5b-8:Cn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_8_bnd_Cn_Vn = list(
+    fluid_C5b_8_Cn_Vn_bound = list(
       analyte = "C5b-8:Cn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_8_bnd_Vn_Cn = list(
+    fluid_C5b_8_Vn_Cn_bound = list(
       analyte = "C5b-8:Vn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_8_bnd_Vn_Vn = list(
+    fluid_C5b_8_Vn_Vn_bound = list(
       analyte = "C5b-8:Vn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
@@ -1331,289 +1331,289 @@ Bansal_2022_complement_qsp <- function() {
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_1_bnd_Cn_Cn = list(
+    fluid_C5b_9_1_Cn_Cn_bound = list(
       analyte = "C5b-9_1:Cn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_1_bnd_Cn_Vn = list(
+    fluid_C5b_9_1_Cn_Vn_bound = list(
       analyte = "C5b-9_1:Cn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_1_bnd_Vn_Cn = list(
+    fluid_C5b_9_1_Vn_Cn_bound = list(
       analyte = "C5b-9_1:Vn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_1_bnd_Vn_Vn = list(
+    fluid_C5b_9_1_Vn_Vn_bound = list(
       analyte = "C5b-9_1:Vn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_2_bnd_Cn_Cn = list(
+    fluid_C5b_9_2_Cn_Cn_bound = list(
       analyte = "C5b-9_2:Cn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_2_bnd_Cn_Vn = list(
+    fluid_C5b_9_2_Cn_Vn_bound = list(
       analyte = "C5b-9_2:Cn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_2_bnd_Vn_Cn = list(
+    fluid_C5b_9_2_Vn_Cn_bound = list(
       analyte = "C5b-9_2:Vn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_2_bnd_Vn_Vn = list(
+    fluid_C5b_9_2_Vn_Vn_bound = list(
       analyte = "C5b-9_2:Vn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_3_bnd_Cn_Cn = list(
+    fluid_C5b_9_3_Cn_Cn_bound = list(
       analyte = "C5b-9_3:Cn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_3_bnd_Cn_Vn = list(
+    fluid_C5b_9_3_Cn_Vn_bound = list(
       analyte = "C5b-9_3:Cn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_3_bnd_Vn_Cn = list(
+    fluid_C5b_9_3_Vn_Cn_bound = list(
       analyte = "C5b-9_3:Vn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_3_bnd_Vn_Vn = list(
+    fluid_C5b_9_3_Vn_Vn_bound = list(
       analyte = "C5b-9_3:Vn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_4_bnd_Cn_Cn = list(
+    fluid_C5b_9_4_Cn_Cn_bound = list(
       analyte = "C5b-9_4:Cn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_4_bnd_Cn_Vn = list(
+    fluid_C5b_9_4_Cn_Vn_bound = list(
       analyte = "C5b-9_4:Cn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_4_bnd_Vn_Cn = list(
+    fluid_C5b_9_4_Vn_Cn_bound = list(
       analyte = "C5b-9_4:Vn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_4_bnd_Vn_Vn = list(
+    fluid_C5b_9_4_Vn_Vn_bound = list(
       analyte = "C5b-9_4:Vn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_5_bnd_Cn_Cn = list(
+    fluid_C5b_9_5_Cn_Cn_bound = list(
       analyte = "C5b-9_5:Cn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_5_bnd_Cn_Vn = list(
+    fluid_C5b_9_5_Cn_Vn_bound = list(
       analyte = "C5b-9_5:Cn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_5_bnd_Vn_Cn = list(
+    fluid_C5b_9_5_Vn_Cn_bound = list(
       analyte = "C5b-9_5:Vn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_5_bnd_Vn_Vn = list(
+    fluid_C5b_9_5_Vn_Vn_bound = list(
       analyte = "C5b-9_5:Vn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_6_bnd_Cn_Cn = list(
+    fluid_C5b_9_6_Cn_Cn_bound = list(
       analyte = "C5b-9_6:Cn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_6_bnd_Cn_Vn = list(
+    fluid_C5b_9_6_Cn_Vn_bound = list(
       analyte = "C5b-9_6:Cn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_6_bnd_Vn_Cn = list(
+    fluid_C5b_9_6_Vn_Cn_bound = list(
       analyte = "C5b-9_6:Vn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_6_bnd_Vn_Vn = list(
+    fluid_C5b_9_6_Vn_Vn_bound = list(
       analyte = "C5b-9_6:Vn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_7_bnd_Cn_Cn = list(
+    fluid_C5b_9_7_Cn_Cn_bound = list(
       analyte = "C5b-9_7:Cn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_7_bnd_Cn_Vn = list(
+    fluid_C5b_9_7_Cn_Vn_bound = list(
       analyte = "C5b-9_7:Cn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_7_bnd_Vn_Cn = list(
+    fluid_C5b_9_7_Vn_Cn_bound = list(
       analyte = "C5b-9_7:Vn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_7_bnd_Vn_Vn = list(
+    fluid_C5b_9_7_Vn_Vn_bound = list(
       analyte = "C5b-9_7:Vn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_8_bnd_Cn_Cn = list(
+    fluid_C5b_9_8_Cn_Cn_bound = list(
       analyte = "C5b-9_8:Cn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_8_bnd_Cn_Vn = list(
+    fluid_C5b_9_8_Cn_Vn_bound = list(
       analyte = "C5b-9_8:Cn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_8_bnd_Vn_Cn = list(
+    fluid_C5b_9_8_Vn_Cn_bound = list(
       analyte = "C5b-9_8:Vn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_8_bnd_Vn_Vn = list(
+    fluid_C5b_9_8_Vn_Vn_bound = list(
       analyte = "C5b-9_8:Vn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_9_bnd_Cn_Cn = list(
+    fluid_C5b_9_9_Cn_Cn_bound = list(
       analyte = "C5b-9_9:Cn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_9_bnd_Cn_Vn = list(
+    fluid_C5b_9_9_Cn_Vn_bound = list(
       analyte = "C5b-9_9:Cn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_9_bnd_Vn_Cn = list(
+    fluid_C5b_9_9_Vn_Cn_bound = list(
       analyte = "C5b-9_9:Vn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_9_bnd_Vn_Vn = list(
+    fluid_C5b_9_9_Vn_Vn_bound = list(
       analyte = "C5b-9_9:Vn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_10_bnd_Cn_Cn = list(
+    fluid_C5b_9_10_Cn_Cn_bound = list(
       analyte = "C5b-9_10:Cn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_10_bnd_Cn_Vn = list(
+    fluid_C5b_9_10_Cn_Vn_bound = list(
       analyte = "C5b-9_10:Cn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_10_bnd_Vn_Cn = list(
+    fluid_C5b_9_10_Vn_Cn_bound = list(
       analyte = "C5b-9_10:Vn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_10_bnd_Vn_Vn = list(
+    fluid_C5b_9_10_Vn_Vn_bound = list(
       analyte = "C5b-9_10:Vn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_11_bnd_Cn_Cn = list(
+    fluid_C5b_9_11_Cn_Cn_bound = list(
       analyte = "C5b-9_11:Cn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_11_bnd_Cn_Vn = list(
+    fluid_C5b_9_11_Cn_Vn_bound = list(
       analyte = "C5b-9_11:Cn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_11_bnd_Vn_Cn = list(
+    fluid_C5b_9_11_Vn_Cn_bound = list(
       analyte = "C5b-9_11:Vn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_11_bnd_Vn_Vn = list(
+    fluid_C5b_9_11_Vn_Vn_bound = list(
       analyte = "C5b-9_11:Vn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_12_bnd_Cn_Cn = list(
+    fluid_C5b_9_12_Cn_Cn_bound = list(
       analyte = "C5b-9_12:Cn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_12_bnd_Cn_Vn = list(
+    fluid_C5b_9_12_Cn_Vn_bound = list(
       analyte = "C5b-9_12:Cn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_12_bnd_Vn_Cn = list(
+    fluid_C5b_9_12_Vn_Cn_bound = list(
       analyte = "C5b-9_12:Vn_Cn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
       verified = TRUE
     ),
-    fluid_C5b_9_12_bnd_Vn_Vn = list(
+    fluid_C5b_9_12_Vn_Vn_bound = list(
       analyte = "C5b-9_12:Vn_Vn (plasma fluid-phase)",
       units = "umol/L",
       specimen = "plasma",
@@ -1945,23 +1945,23 @@ Bansal_2022_complement_qsp <- function() {
     Flux_50 <- k_C5b_9_on*surface_C5b_9_13*fluid_C9*V_fluid
     Flux_51 <- k_C5b_9_on*surface_C5b_9_14*fluid_C9*V_fluid
     Flux_52 <- k_C5b_9_on*surface_C5b_9_15*fluid_C9*V_fluid
-    Flux_53 <- (k_C5b_8_9_CD59_on*surface_C5b_8*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_8_bnd_CD59)*V_fluid
-    Flux_54 <- (k_C5b_8_9_CD59_on*surface_C5b_9_1*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_1_bnd_CD59)*V_fluid
-    Flux_55 <- (k_C5b_8_9_CD59_on*surface_C5b_9_2*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_2_bnd_CD59)*V_fluid
-    Flux_56 <- (k_C5b_8_9_CD59_on*surface_C5b_9_3*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_3_bnd_CD59)*V_fluid
-    Flux_57 <- (k_C5b_8_9_CD59_on*surface_C5b_9_4*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_4_bnd_CD59)*V_fluid
-    Flux_58 <- (k_C5b_8_9_CD59_on*surface_C5b_9_5*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_5_bnd_CD59)*V_fluid
-    Flux_59 <- (k_C5b_8_9_CD59_on*surface_C5b_9_6*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_6_bnd_CD59)*V_fluid
-    Flux_60 <- (k_C5b_8_9_CD59_on*surface_C5b_9_7*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_7_bnd_CD59)*V_fluid
-    Flux_61 <- (k_C5b_8_9_CD59_on*surface_C5b_9_8*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_8_bnd_CD59)*V_fluid
-    Flux_62 <- (k_C5b_8_9_CD59_on*surface_C5b_9_9*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_9_bnd_CD59)*V_fluid
-    Flux_63 <- (k_C5b_8_9_CD59_on*surface_C5b_9_10*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_10_bnd_CD59)*V_fluid
-    Flux_64 <- (k_C5b_8_9_CD59_on*surface_C5b_9_11*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_11_bnd_CD59)*V_fluid
-    Flux_65 <- (k_C5b_8_9_CD59_on*surface_C5b_9_12*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_12_bnd_CD59)*V_fluid
-    Flux_66 <- (k_C5b_8_9_CD59_on*surface_C5b_9_13*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_13_bnd_CD59)*V_fluid
-    Flux_67 <- (k_C5b_8_9_CD59_on*surface_C5b_9_14*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_14_bnd_CD59)*V_fluid
-    Flux_68 <- (k_C5b_8_9_CD59_on*surface_C5b_9_15*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_15_bnd_CD59)*V_fluid
-    Flux_69 <- (k_C5b_8_9_CD59_on*surface_C5b_9_16*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_16_bnd_CD59)*V_fluid
+    Flux_53 <- (k_C5b_8_9_CD59_on*surface_C5b_8*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_8_CD59_bound)*V_fluid
+    Flux_54 <- (k_C5b_8_9_CD59_on*surface_C5b_9_1*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_1_CD59_bound)*V_fluid
+    Flux_55 <- (k_C5b_8_9_CD59_on*surface_C5b_9_2*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_2_CD59_bound)*V_fluid
+    Flux_56 <- (k_C5b_8_9_CD59_on*surface_C5b_9_3*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_3_CD59_bound)*V_fluid
+    Flux_57 <- (k_C5b_8_9_CD59_on*surface_C5b_9_4*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_4_CD59_bound)*V_fluid
+    Flux_58 <- (k_C5b_8_9_CD59_on*surface_C5b_9_5*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_5_CD59_bound)*V_fluid
+    Flux_59 <- (k_C5b_8_9_CD59_on*surface_C5b_9_6*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_6_CD59_bound)*V_fluid
+    Flux_60 <- (k_C5b_8_9_CD59_on*surface_C5b_9_7*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_7_CD59_bound)*V_fluid
+    Flux_61 <- (k_C5b_8_9_CD59_on*surface_C5b_9_8*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_8_CD59_bound)*V_fluid
+    Flux_62 <- (k_C5b_8_9_CD59_on*surface_C5b_9_9*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_9_CD59_bound)*V_fluid
+    Flux_63 <- (k_C5b_8_9_CD59_on*surface_C5b_9_10*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_10_CD59_bound)*V_fluid
+    Flux_64 <- (k_C5b_8_9_CD59_on*surface_C5b_9_11*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_11_CD59_bound)*V_fluid
+    Flux_65 <- (k_C5b_8_9_CD59_on*surface_C5b_9_12*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_12_CD59_bound)*V_fluid
+    Flux_66 <- (k_C5b_8_9_CD59_on*surface_C5b_9_13*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_13_CD59_bound)*V_fluid
+    Flux_67 <- (k_C5b_8_9_CD59_on*surface_C5b_9_14*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_14_CD59_bound)*V_fluid
+    Flux_68 <- (k_C5b_8_9_CD59_on*surface_C5b_9_15*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_15_CD59_bound)*V_fluid
+    Flux_69 <- (k_C5b_8_9_CD59_on*surface_C5b_9_16*surface_CD59-k_C5b_8_9_CD59_off*surface_C5b_9_16_CD59_bound)*V_fluid
     Flux_70 <- (k_cat_C3_C3bBb*fluid_C3*fluid_C3bBb/(K_m_C3_C3bBb+fluid_C3))*V_fluid
     Flux_71 <- (k_cat_C3_C3bBb*fluid_C3*surface_C3bBb/(K_m_C3_C3bBb+fluid_C3))*V_fluid
     Flux_72 <- (k_C3b_C3b_on*surface_C3b*surface_C3b_meta)*V_surface
@@ -2159,38 +2159,38 @@ Bansal_2022_complement_qsp <- function() {
     Flux_265 <- (k_C3bP_off*surface_C3dg_P)*V_surface
     Flux_266 <- kd_C3c_fluid*fluid_C3dg_P*V_fluid
     Flux_267 <- kd_C3c_fluid*fluid_C3c*V_fluid
-    Flux_268 <- (k_C5b_7_Cn_on*fluid_C5b_7_meta*fluid_Cn-k_C5b_7_Cn_off*fluid_C5b_7_bnd_Cn)*V_fluid
-    Flux_269 <- (k_C5b_7_Vn_on*fluid_C5b_7_meta*fluid_Vn-k_C5b_7_Vn_off*fluid_C5b_7_bnd_Vn)*V_fluid
-    Flux_270 <- (k_C5b_8_on*fluid_C5b_7_bnd_Cn*fluid_C8)*V_fluid
-    Flux_271 <- (k_C5b_8_on*fluid_C5b_7_bnd_Vn*fluid_C8)*V_fluid
-    Flux_272 <- k_C5b_9_on*fluid_C5b_8_bnd_Cn*fluid_C9*V_fluid
-    Flux_273 <- k_C5b_9_on*fluid_C5b_8_bnd_Vn*fluid_C9*V_fluid
-    Flux_274 <- k_C5b_9_on*fluid_C5b_9_1_bnd_Cn*fluid_C9*V_fluid
-    Flux_275 <- k_C5b_9_on*fluid_C5b_9_1_bnd_Vn*fluid_C9*V_fluid
-    Flux_276 <- k_C5b_9_on*fluid_C5b_9_2_bnd_Cn*fluid_C9*V_fluid
-    Flux_277 <- k_C5b_9_on*fluid_C5b_9_2_bnd_Vn*fluid_C9*V_fluid
-    Flux_278 <- k_C5b_9_on*fluid_C5b_9_3_bnd_Cn*fluid_C9*V_fluid
-    Flux_279 <- k_C5b_9_on*fluid_C5b_9_3_bnd_Vn*fluid_C9*V_fluid
-    Flux_280 <- k_C5b_9_on*fluid_C5b_9_4_bnd_Cn*fluid_C9*V_fluid
-    Flux_281 <- k_C5b_9_on*fluid_C5b_9_4_bnd_Vn*fluid_C9*V_fluid
-    Flux_282 <- k_C5b_9_on*fluid_C5b_9_5_bnd_Cn*fluid_C9*V_fluid
-    Flux_283 <- k_C5b_9_on*fluid_C5b_9_5_bnd_Vn*fluid_C9*V_fluid
-    Flux_284 <- k_C5b_9_on*fluid_C5b_9_6_bnd_Cn*fluid_C9*V_fluid
-    Flux_285 <- k_C5b_9_on*fluid_C5b_9_6_bnd_Vn*fluid_C9*V_fluid
-    Flux_286 <- k_C5b_9_on*fluid_C5b_9_7_bnd_Cn*fluid_C9*V_fluid
-    Flux_287 <- k_C5b_9_on*fluid_C5b_9_7_bnd_Vn*fluid_C9*V_fluid
-    Flux_288 <- k_C5b_9_on*fluid_C5b_9_8_bnd_Cn*fluid_C9*V_fluid
-    Flux_289 <- k_C5b_9_on*fluid_C5b_9_8_bnd_Vn*fluid_C9*V_fluid
-    Flux_290 <- k_C5b_9_on*fluid_C5b_9_9_bnd_Cn*fluid_C9*V_fluid
-    Flux_291 <- k_C5b_9_on*fluid_C5b_9_9_bnd_Vn*fluid_C9*V_fluid
-    Flux_292 <- k_C5b_9_on*fluid_C5b_9_10_bnd_Cn*fluid_C9*V_fluid
-    Flux_293 <- k_C5b_9_on*fluid_C5b_9_10_bnd_Vn*fluid_C9*V_fluid
-    Flux_294 <- k_C5b_9_on*fluid_C5b_9_11_bnd_Cn*fluid_C9*V_fluid
-    Flux_295 <- k_C5b_9_on*fluid_C5b_9_11_bnd_Vn*fluid_C9*V_fluid
-    Flux_296 <- (k_C5b_8_Cn_on*fluid_C5b_8_bnd_Cn*fluid_Cn-k_C5b_8_Cn_off*fluid_C5b_8_bnd_Cn_Cn)*V_fluid
-    Flux_297 <- (k_C5b_8_Vn_on*fluid_C5b_8_bnd_Cn*fluid_Vn-k_C5b_8_Vn_off*fluid_C5b_8_bnd_Cn_Vn)*V_fluid
-    Flux_298 <- (k_C5b_8_Cn_on*fluid_C5b_8_bnd_Vn*fluid_Cn-k_C5b_8_Cn_off*fluid_C5b_8_bnd_Vn_Cn)*V_fluid
-    Flux_299 <- (k_C5b_8_Vn_on*fluid_C5b_8_bnd_Vn*fluid_Vn-k_C5b_8_Vn_off*fluid_C5b_8_bnd_Vn_Vn)*V_fluid
+    Flux_268 <- (k_C5b_7_Cn_on*fluid_C5b_7_meta*fluid_Cn-k_C5b_7_Cn_off*fluid_C5b_7_Cn_bound)*V_fluid
+    Flux_269 <- (k_C5b_7_Vn_on*fluid_C5b_7_meta*fluid_Vn-k_C5b_7_Vn_off*fluid_C5b_7_Vn_bound)*V_fluid
+    Flux_270 <- (k_C5b_8_on*fluid_C5b_7_Cn_bound*fluid_C8)*V_fluid
+    Flux_271 <- (k_C5b_8_on*fluid_C5b_7_Vn_bound*fluid_C8)*V_fluid
+    Flux_272 <- k_C5b_9_on*fluid_C5b_8_Cn_bound*fluid_C9*V_fluid
+    Flux_273 <- k_C5b_9_on*fluid_C5b_8_Vn_bound*fluid_C9*V_fluid
+    Flux_274 <- k_C5b_9_on*fluid_C5b_9_1_Cn_bound*fluid_C9*V_fluid
+    Flux_275 <- k_C5b_9_on*fluid_C5b_9_1_Vn_bound*fluid_C9*V_fluid
+    Flux_276 <- k_C5b_9_on*fluid_C5b_9_2_Cn_bound*fluid_C9*V_fluid
+    Flux_277 <- k_C5b_9_on*fluid_C5b_9_2_Vn_bound*fluid_C9*V_fluid
+    Flux_278 <- k_C5b_9_on*fluid_C5b_9_3_Cn_bound*fluid_C9*V_fluid
+    Flux_279 <- k_C5b_9_on*fluid_C5b_9_3_Vn_bound*fluid_C9*V_fluid
+    Flux_280 <- k_C5b_9_on*fluid_C5b_9_4_Cn_bound*fluid_C9*V_fluid
+    Flux_281 <- k_C5b_9_on*fluid_C5b_9_4_Vn_bound*fluid_C9*V_fluid
+    Flux_282 <- k_C5b_9_on*fluid_C5b_9_5_Cn_bound*fluid_C9*V_fluid
+    Flux_283 <- k_C5b_9_on*fluid_C5b_9_5_Vn_bound*fluid_C9*V_fluid
+    Flux_284 <- k_C5b_9_on*fluid_C5b_9_6_Cn_bound*fluid_C9*V_fluid
+    Flux_285 <- k_C5b_9_on*fluid_C5b_9_6_Vn_bound*fluid_C9*V_fluid
+    Flux_286 <- k_C5b_9_on*fluid_C5b_9_7_Cn_bound*fluid_C9*V_fluid
+    Flux_287 <- k_C5b_9_on*fluid_C5b_9_7_Vn_bound*fluid_C9*V_fluid
+    Flux_288 <- k_C5b_9_on*fluid_C5b_9_8_Cn_bound*fluid_C9*V_fluid
+    Flux_289 <- k_C5b_9_on*fluid_C5b_9_8_Vn_bound*fluid_C9*V_fluid
+    Flux_290 <- k_C5b_9_on*fluid_C5b_9_9_Cn_bound*fluid_C9*V_fluid
+    Flux_291 <- k_C5b_9_on*fluid_C5b_9_9_Vn_bound*fluid_C9*V_fluid
+    Flux_292 <- k_C5b_9_on*fluid_C5b_9_10_Cn_bound*fluid_C9*V_fluid
+    Flux_293 <- k_C5b_9_on*fluid_C5b_9_10_Vn_bound*fluid_C9*V_fluid
+    Flux_294 <- k_C5b_9_on*fluid_C5b_9_11_Cn_bound*fluid_C9*V_fluid
+    Flux_295 <- k_C5b_9_on*fluid_C5b_9_11_Vn_bound*fluid_C9*V_fluid
+    Flux_296 <- (k_C5b_8_Cn_on*fluid_C5b_8_Cn_bound*fluid_Cn-k_C5b_8_Cn_off*fluid_C5b_8_Cn_Cn_bound)*V_fluid
+    Flux_297 <- (k_C5b_8_Vn_on*fluid_C5b_8_Cn_bound*fluid_Vn-k_C5b_8_Vn_off*fluid_C5b_8_Cn_Vn_bound)*V_fluid
+    Flux_298 <- (k_C5b_8_Cn_on*fluid_C5b_8_Vn_bound*fluid_Cn-k_C5b_8_Cn_off*fluid_C5b_8_Vn_Cn_bound)*V_fluid
+    Flux_299 <- (k_C5b_8_Vn_on*fluid_C5b_8_Vn_bound*fluid_Vn-k_C5b_8_Vn_off*fluid_C5b_8_Vn_Vn_bound)*V_fluid
     Flux_300 <- (k_C5b_8_Cn_on*fluid_C5b_8*fluid_Cn-k_C5b_8_Cn_off*fluid_C5b_8_Cn)*V_fluid
     Flux_301 <- (k_C5b_8_Vn_on*fluid_C5b_8*fluid_Vn-k_C5b_8_Vn_off*fluid_C5b_8_Vn)*V_fluid
     Flux_302 <- (k_C5b_8_Cn_on*surface_C5b_8*fluid_Cn-k_C5b_8_Cn_off*surface_C5b_8_Cn)*V_fluid
@@ -2219,54 +2219,54 @@ Bansal_2022_complement_qsp <- function() {
     Flux_325 <- (k_C5b_9_Vn_on*fluid_C5b_9_11*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_11_Vn)*V_fluid
     Flux_326 <- (k_C5b_9_Cn_on*fluid_C5b_9_12*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_12_Cn)*V_fluid
     Flux_327 <- (k_C5b_9_Vn_on*fluid_C5b_9_12*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_12_Vn)*V_fluid
-    Flux_328 <- (k_C5b_9_Cn_on*fluid_C5b_9_1_bnd_Cn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_1_bnd_Cn_Cn)*V_fluid
-    Flux_329 <- (k_C5b_9_Vn_on*fluid_C5b_9_1_bnd_Cn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_1_bnd_Cn_Vn)*V_fluid
-    Flux_330 <- (k_C5b_9_Cn_on*fluid_C5b_9_1_bnd_Vn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_1_bnd_Vn_Cn)*V_fluid
-    Flux_331 <- (k_C5b_9_Vn_on*fluid_C5b_9_1_bnd_Vn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_1_bnd_Vn_Vn)*V_fluid
-    Flux_332 <- (k_C5b_9_Cn_on*fluid_C5b_9_2_bnd_Cn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_2_bnd_Cn_Cn)*V_fluid
-    Flux_333 <- (k_C5b_9_Vn_on*fluid_C5b_9_2_bnd_Cn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_2_bnd_Cn_Vn)*V_fluid
-    Flux_334 <- (k_C5b_9_Cn_on*fluid_C5b_9_2_bnd_Vn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_2_bnd_Vn_Cn)*V_fluid
-    Flux_335 <- (k_C5b_9_Vn_on*fluid_C5b_9_2_bnd_Vn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_2_bnd_Vn_Vn)*V_fluid
-    Flux_336 <- (k_C5b_9_Cn_on*fluid_C5b_9_3_bnd_Cn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_3_bnd_Cn_Cn)*V_fluid
-    Flux_337 <- (k_C5b_9_Vn_on*fluid_C5b_9_3_bnd_Cn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_3_bnd_Cn_Vn)*V_fluid
-    Flux_338 <- (k_C5b_9_Cn_on*fluid_C5b_9_3_bnd_Vn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_3_bnd_Vn_Cn)*V_fluid
-    Flux_339 <- (k_C5b_9_Vn_on*fluid_C5b_9_3_bnd_Vn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_3_bnd_Vn_Vn)*V_fluid
-    Flux_340 <- (k_C5b_9_Cn_on*fluid_C5b_9_4_bnd_Cn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_4_bnd_Cn_Cn)*V_fluid
-    Flux_341 <- (k_C5b_9_Vn_on*fluid_C5b_9_4_bnd_Cn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_4_bnd_Cn_Vn)*V_fluid
-    Flux_342 <- (k_C5b_9_Cn_on*fluid_C5b_9_4_bnd_Vn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_4_bnd_Vn_Cn)*V_fluid
-    Flux_343 <- (k_C5b_9_Vn_on*fluid_C5b_9_4_bnd_Vn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_4_bnd_Vn_Vn)*V_fluid
-    Flux_344 <- (k_C5b_9_Cn_on*fluid_C5b_9_5_bnd_Cn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_5_bnd_Cn_Cn)*V_fluid
-    Flux_345 <- (k_C5b_9_Vn_on*fluid_C5b_9_5_bnd_Cn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_5_bnd_Cn_Vn)*V_fluid
-    Flux_346 <- (k_C5b_9_Cn_on*fluid_C5b_9_5_bnd_Vn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_5_bnd_Vn_Cn)*V_fluid
-    Flux_347 <- (k_C5b_9_Vn_on*fluid_C5b_9_5_bnd_Vn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_5_bnd_Vn_Vn)*V_fluid
-    Flux_348 <- (k_C5b_9_Cn_on*fluid_C5b_9_6_bnd_Cn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_6_bnd_Cn_Cn)*V_fluid
-    Flux_349 <- (k_C5b_9_Vn_on*fluid_C5b_9_6_bnd_Cn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_6_bnd_Cn_Vn)*V_fluid
-    Flux_350 <- (k_C5b_9_Cn_on*fluid_C5b_9_6_bnd_Vn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_6_bnd_Vn_Cn)*V_fluid
-    Flux_351 <- (k_C5b_9_Vn_on*fluid_C5b_9_6_bnd_Vn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_6_bnd_Vn_Vn)*V_fluid
-    Flux_352 <- (k_C5b_9_Cn_on*fluid_C5b_9_7_bnd_Cn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_7_bnd_Cn_Cn)*V_fluid
-    Flux_353 <- (k_C5b_9_Vn_on*fluid_C5b_9_7_bnd_Cn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_7_bnd_Cn_Vn)*V_fluid
-    Flux_354 <- (k_C5b_9_Cn_on*fluid_C5b_9_7_bnd_Vn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_7_bnd_Vn_Cn)*V_fluid
-    Flux_355 <- (k_C5b_9_Vn_on*fluid_C5b_9_7_bnd_Vn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_7_bnd_Vn_Vn)*V_fluid
-    Flux_356 <- (k_C5b_9_Cn_on*fluid_C5b_9_8_bnd_Cn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_8_bnd_Cn_Cn)*V_fluid
-    Flux_357 <- (k_C5b_9_Vn_on*fluid_C5b_9_8_bnd_Cn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_8_bnd_Cn_Vn)*V_fluid
-    Flux_358 <- (k_C5b_9_Cn_on*fluid_C5b_9_8_bnd_Vn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_8_bnd_Vn_Cn)*V_fluid
-    Flux_359 <- (k_C5b_9_Vn_on*fluid_C5b_9_8_bnd_Vn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_8_bnd_Vn_Vn)*V_fluid
-    Flux_360 <- (k_C5b_9_Cn_on*fluid_C5b_9_9_bnd_Cn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_9_bnd_Cn_Cn)*V_fluid
-    Flux_361 <- (k_C5b_9_Vn_on*fluid_C5b_9_9_bnd_Cn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_9_bnd_Cn_Vn)*V_fluid
-    Flux_362 <- (k_C5b_9_Cn_on*fluid_C5b_9_9_bnd_Vn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_9_bnd_Vn_Cn)*V_fluid
-    Flux_363 <- (k_C5b_9_Vn_on*fluid_C5b_9_9_bnd_Vn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_9_bnd_Vn_Vn)*V_fluid
-    Flux_364 <- (k_C5b_9_Cn_on*fluid_C5b_9_10_bnd_Cn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_10_bnd_Cn_Cn)*V_fluid
-    Flux_365 <- (k_C5b_9_Vn_on*fluid_C5b_9_10_bnd_Cn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_10_bnd_Cn_Vn)*V_fluid
-    Flux_366 <- (k_C5b_9_Cn_on*fluid_C5b_9_10_bnd_Vn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_10_bnd_Vn_Cn)*V_fluid
-    Flux_367 <- (k_C5b_9_Vn_on*fluid_C5b_9_10_bnd_Vn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_10_bnd_Vn_Vn)*V_fluid
-    Flux_368 <- (k_C5b_9_Cn_on*fluid_C5b_9_11_bnd_Cn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_11_bnd_Cn_Cn)*V_fluid
-    Flux_369 <- (k_C5b_9_Vn_on*fluid_C5b_9_11_bnd_Cn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_11_bnd_Cn_Vn)*V_fluid
-    Flux_370 <- (k_C5b_9_Cn_on*fluid_C5b_9_11_bnd_Vn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_11_bnd_Vn_Cn)*V_fluid
-    Flux_371 <- (k_C5b_9_Vn_on*fluid_C5b_9_11_bnd_Vn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_11_bnd_Vn_Vn)*V_fluid
-    Flux_372 <- (k_C5b_9_Cn_on*fluid_C5b_9_12_bnd_Cn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_12_bnd_Cn_Cn)*V_fluid
-    Flux_373 <- (k_C5b_9_Vn_on*fluid_C5b_9_12_bnd_Cn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_12_bnd_Cn_Vn)*V_fluid
-    Flux_374 <- (k_C5b_9_Cn_on*fluid_C5b_9_12_bnd_Vn*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_12_bnd_Vn_Cn)*V_fluid
-    Flux_375 <- (k_C5b_9_Vn_on*fluid_C5b_9_12_bnd_Vn*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_12_bnd_Vn_Vn)*V_fluid
+    Flux_328 <- (k_C5b_9_Cn_on*fluid_C5b_9_1_Cn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_1_Cn_Cn_bound)*V_fluid
+    Flux_329 <- (k_C5b_9_Vn_on*fluid_C5b_9_1_Cn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_1_Cn_Vn_bound)*V_fluid
+    Flux_330 <- (k_C5b_9_Cn_on*fluid_C5b_9_1_Vn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_1_Vn_Cn_bound)*V_fluid
+    Flux_331 <- (k_C5b_9_Vn_on*fluid_C5b_9_1_Vn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_1_Vn_Vn_bound)*V_fluid
+    Flux_332 <- (k_C5b_9_Cn_on*fluid_C5b_9_2_Cn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_2_Cn_Cn_bound)*V_fluid
+    Flux_333 <- (k_C5b_9_Vn_on*fluid_C5b_9_2_Cn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_2_Cn_Vn_bound)*V_fluid
+    Flux_334 <- (k_C5b_9_Cn_on*fluid_C5b_9_2_Vn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_2_Vn_Cn_bound)*V_fluid
+    Flux_335 <- (k_C5b_9_Vn_on*fluid_C5b_9_2_Vn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_2_Vn_Vn_bound)*V_fluid
+    Flux_336 <- (k_C5b_9_Cn_on*fluid_C5b_9_3_Cn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_3_Cn_Cn_bound)*V_fluid
+    Flux_337 <- (k_C5b_9_Vn_on*fluid_C5b_9_3_Cn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_3_Cn_Vn_bound)*V_fluid
+    Flux_338 <- (k_C5b_9_Cn_on*fluid_C5b_9_3_Vn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_3_Vn_Cn_bound)*V_fluid
+    Flux_339 <- (k_C5b_9_Vn_on*fluid_C5b_9_3_Vn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_3_Vn_Vn_bound)*V_fluid
+    Flux_340 <- (k_C5b_9_Cn_on*fluid_C5b_9_4_Cn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_4_Cn_Cn_bound)*V_fluid
+    Flux_341 <- (k_C5b_9_Vn_on*fluid_C5b_9_4_Cn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_4_Cn_Vn_bound)*V_fluid
+    Flux_342 <- (k_C5b_9_Cn_on*fluid_C5b_9_4_Vn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_4_Vn_Cn_bound)*V_fluid
+    Flux_343 <- (k_C5b_9_Vn_on*fluid_C5b_9_4_Vn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_4_Vn_Vn_bound)*V_fluid
+    Flux_344 <- (k_C5b_9_Cn_on*fluid_C5b_9_5_Cn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_5_Cn_Cn_bound)*V_fluid
+    Flux_345 <- (k_C5b_9_Vn_on*fluid_C5b_9_5_Cn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_5_Cn_Vn_bound)*V_fluid
+    Flux_346 <- (k_C5b_9_Cn_on*fluid_C5b_9_5_Vn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_5_Vn_Cn_bound)*V_fluid
+    Flux_347 <- (k_C5b_9_Vn_on*fluid_C5b_9_5_Vn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_5_Vn_Vn_bound)*V_fluid
+    Flux_348 <- (k_C5b_9_Cn_on*fluid_C5b_9_6_Cn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_6_Cn_Cn_bound)*V_fluid
+    Flux_349 <- (k_C5b_9_Vn_on*fluid_C5b_9_6_Cn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_6_Cn_Vn_bound)*V_fluid
+    Flux_350 <- (k_C5b_9_Cn_on*fluid_C5b_9_6_Vn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_6_Vn_Cn_bound)*V_fluid
+    Flux_351 <- (k_C5b_9_Vn_on*fluid_C5b_9_6_Vn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_6_Vn_Vn_bound)*V_fluid
+    Flux_352 <- (k_C5b_9_Cn_on*fluid_C5b_9_7_Cn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_7_Cn_Cn_bound)*V_fluid
+    Flux_353 <- (k_C5b_9_Vn_on*fluid_C5b_9_7_Cn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_7_Cn_Vn_bound)*V_fluid
+    Flux_354 <- (k_C5b_9_Cn_on*fluid_C5b_9_7_Vn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_7_Vn_Cn_bound)*V_fluid
+    Flux_355 <- (k_C5b_9_Vn_on*fluid_C5b_9_7_Vn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_7_Vn_Vn_bound)*V_fluid
+    Flux_356 <- (k_C5b_9_Cn_on*fluid_C5b_9_8_Cn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_8_Cn_Cn_bound)*V_fluid
+    Flux_357 <- (k_C5b_9_Vn_on*fluid_C5b_9_8_Cn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_8_Cn_Vn_bound)*V_fluid
+    Flux_358 <- (k_C5b_9_Cn_on*fluid_C5b_9_8_Vn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_8_Vn_Cn_bound)*V_fluid
+    Flux_359 <- (k_C5b_9_Vn_on*fluid_C5b_9_8_Vn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_8_Vn_Vn_bound)*V_fluid
+    Flux_360 <- (k_C5b_9_Cn_on*fluid_C5b_9_9_Cn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_9_Cn_Cn_bound)*V_fluid
+    Flux_361 <- (k_C5b_9_Vn_on*fluid_C5b_9_9_Cn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_9_Cn_Vn_bound)*V_fluid
+    Flux_362 <- (k_C5b_9_Cn_on*fluid_C5b_9_9_Vn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_9_Vn_Cn_bound)*V_fluid
+    Flux_363 <- (k_C5b_9_Vn_on*fluid_C5b_9_9_Vn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_9_Vn_Vn_bound)*V_fluid
+    Flux_364 <- (k_C5b_9_Cn_on*fluid_C5b_9_10_Cn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_10_Cn_Cn_bound)*V_fluid
+    Flux_365 <- (k_C5b_9_Vn_on*fluid_C5b_9_10_Cn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_10_Cn_Vn_bound)*V_fluid
+    Flux_366 <- (k_C5b_9_Cn_on*fluid_C5b_9_10_Vn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_10_Vn_Cn_bound)*V_fluid
+    Flux_367 <- (k_C5b_9_Vn_on*fluid_C5b_9_10_Vn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_10_Vn_Vn_bound)*V_fluid
+    Flux_368 <- (k_C5b_9_Cn_on*fluid_C5b_9_11_Cn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_11_Cn_Cn_bound)*V_fluid
+    Flux_369 <- (k_C5b_9_Vn_on*fluid_C5b_9_11_Cn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_11_Cn_Vn_bound)*V_fluid
+    Flux_370 <- (k_C5b_9_Cn_on*fluid_C5b_9_11_Vn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_11_Vn_Cn_bound)*V_fluid
+    Flux_371 <- (k_C5b_9_Vn_on*fluid_C5b_9_11_Vn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_11_Vn_Vn_bound)*V_fluid
+    Flux_372 <- (k_C5b_9_Cn_on*fluid_C5b_9_12_Cn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_12_Cn_Cn_bound)*V_fluid
+    Flux_373 <- (k_C5b_9_Vn_on*fluid_C5b_9_12_Cn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_12_Cn_Vn_bound)*V_fluid
+    Flux_374 <- (k_C5b_9_Cn_on*fluid_C5b_9_12_Vn_bound*fluid_Cn-k_C5b_9_Cn_off*fluid_C5b_9_12_Vn_Cn_bound)*V_fluid
+    Flux_375 <- (k_C5b_9_Vn_on*fluid_C5b_9_12_Vn_bound*fluid_Vn-k_C5b_9_Vn_off*fluid_C5b_9_12_Vn_Vn_bound)*V_fluid
     Flux_376 <- (k_C5b_9_Cn_on*surface_C5b_9_1*fluid_Cn-k_C5b_9_Cn_off*surface_C5b_9_1_Cn)*V_fluid
     Flux_377 <- (k_C5b_9_Vn_on*surface_C5b_9_1*fluid_Vn-k_C5b_9_Vn_off*surface_C5b_9_1_Vn)*V_fluid
     Flux_378 <- (k_C5b_9_Cn_on*surface_C5b_9_2*fluid_Cn-k_C5b_9_Cn_off*surface_C5b_9_2_Cn)*V_fluid
@@ -2299,38 +2299,38 @@ Bansal_2022_complement_qsp <- function() {
     Flux_405 <- (k_C5b_9_Vn_on*surface_C5b_9_15*fluid_Vn-k_C5b_9_Vn_off*surface_C5b_9_15_Vn)*V_fluid
     Flux_406 <- (k_C5b_9_Cn_on*surface_C5b_9_16*fluid_Cn-k_C5b_9_Cn_off*surface_C5b_9_16_Cn)*V_fluid
     Flux_407 <- (k_C5b_9_Vn_on*surface_C5b_9_16*fluid_Vn-k_C5b_9_Vn_off*surface_C5b_9_16_Vn)*V_fluid
-    Flux_408 <- kd_C5b_9_1_fluid*fluid_C5b_7_bnd_Cn*V_fluid
-    Flux_409 <- kd_C5b_9_1_fluid*fluid_C5b_7_bnd_Vn*V_fluid
-    Flux_410 <- kd_C5b_9_1_fluid*fluid_C5b_8_bnd_Cn*V_fluid
-    Flux_411 <- kd_C5b_9_1_fluid*fluid_C5b_8_bnd_Vn*V_fluid
-    Flux_412 <- kd_C5b_9_1_fluid*fluid_C5b_9_1_bnd_Cn*V_fluid
-    Flux_413 <- kd_C5b_9_1_fluid*fluid_C5b_9_1_bnd_Vn*V_fluid
-    Flux_414 <- kd_C5b_9_1_fluid*fluid_C5b_9_2_bnd_Cn*V_fluid
-    Flux_415 <- kd_C5b_9_1_fluid*fluid_C5b_9_2_bnd_Vn*V_fluid
-    Flux_416 <- kd_C5b_9_1_fluid*fluid_C5b_9_3_bnd_Cn*V_fluid
-    Flux_417 <- kd_C5b_9_1_fluid*fluid_C5b_9_3_bnd_Vn*V_fluid
-    Flux_418 <- kd_C5b_9_1_fluid*fluid_C5b_9_4_bnd_Cn*V_fluid
-    Flux_419 <- kd_C5b_9_1_fluid*fluid_C5b_9_4_bnd_Vn*V_fluid
-    Flux_420 <- kd_C5b_9_1_fluid*fluid_C5b_9_5_bnd_Cn*V_fluid
-    Flux_421 <- kd_C5b_9_1_fluid*fluid_C5b_9_5_bnd_Vn*V_fluid
-    Flux_422 <- kd_C5b_9_1_fluid*fluid_C5b_9_6_bnd_Cn*V_fluid
-    Flux_423 <- kd_C5b_9_1_fluid*fluid_C5b_9_6_bnd_Vn*V_fluid
-    Flux_424 <- kd_C5b_9_1_fluid*fluid_C5b_9_7_bnd_Cn*V_fluid
-    Flux_425 <- kd_C5b_9_1_fluid*fluid_C5b_9_7_bnd_Vn*V_fluid
-    Flux_426 <- kd_C5b_9_1_fluid*fluid_C5b_9_8_bnd_Cn*V_fluid
-    Flux_427 <- kd_C5b_9_1_fluid*fluid_C5b_9_8_bnd_Vn*V_fluid
-    Flux_428 <- kd_C5b_9_1_fluid*fluid_C5b_9_9_bnd_Cn*V_fluid
-    Flux_429 <- kd_C5b_9_1_fluid*fluid_C5b_9_9_bnd_Vn*V_fluid
-    Flux_430 <- kd_C5b_9_1_fluid*fluid_C5b_9_10_bnd_Cn*V_fluid
-    Flux_431 <- kd_C5b_9_1_fluid*fluid_C5b_9_10_bnd_Vn*V_fluid
-    Flux_432 <- kd_C5b_9_1_fluid*fluid_C5b_9_11_bnd_Cn*V_fluid
-    Flux_433 <- kd_C5b_9_1_fluid*fluid_C5b_9_11_bnd_Vn*V_fluid
-    Flux_434 <- kd_C5b_9_1_fluid*fluid_C5b_9_12_bnd_Cn*V_fluid
-    Flux_435 <- kd_C5b_9_1_fluid*fluid_C5b_9_12_bnd_Vn*V_fluid
-    Flux_436 <- kd_C5b_9_1_fluid*fluid_C5b_8_bnd_Cn_Cn*V_fluid
-    Flux_437 <- kd_C5b_9_1_fluid*fluid_C5b_8_bnd_Cn_Vn*V_fluid
-    Flux_438 <- kd_C5b_9_1_fluid*fluid_C5b_8_bnd_Vn_Cn*V_fluid
-    Flux_439 <- kd_C5b_9_1_fluid*fluid_C5b_8_bnd_Vn_Vn*V_fluid
+    Flux_408 <- kd_C5b_9_1_fluid*fluid_C5b_7_Cn_bound*V_fluid
+    Flux_409 <- kd_C5b_9_1_fluid*fluid_C5b_7_Vn_bound*V_fluid
+    Flux_410 <- kd_C5b_9_1_fluid*fluid_C5b_8_Cn_bound*V_fluid
+    Flux_411 <- kd_C5b_9_1_fluid*fluid_C5b_8_Vn_bound*V_fluid
+    Flux_412 <- kd_C5b_9_1_fluid*fluid_C5b_9_1_Cn_bound*V_fluid
+    Flux_413 <- kd_C5b_9_1_fluid*fluid_C5b_9_1_Vn_bound*V_fluid
+    Flux_414 <- kd_C5b_9_1_fluid*fluid_C5b_9_2_Cn_bound*V_fluid
+    Flux_415 <- kd_C5b_9_1_fluid*fluid_C5b_9_2_Vn_bound*V_fluid
+    Flux_416 <- kd_C5b_9_1_fluid*fluid_C5b_9_3_Cn_bound*V_fluid
+    Flux_417 <- kd_C5b_9_1_fluid*fluid_C5b_9_3_Vn_bound*V_fluid
+    Flux_418 <- kd_C5b_9_1_fluid*fluid_C5b_9_4_Cn_bound*V_fluid
+    Flux_419 <- kd_C5b_9_1_fluid*fluid_C5b_9_4_Vn_bound*V_fluid
+    Flux_420 <- kd_C5b_9_1_fluid*fluid_C5b_9_5_Cn_bound*V_fluid
+    Flux_421 <- kd_C5b_9_1_fluid*fluid_C5b_9_5_Vn_bound*V_fluid
+    Flux_422 <- kd_C5b_9_1_fluid*fluid_C5b_9_6_Cn_bound*V_fluid
+    Flux_423 <- kd_C5b_9_1_fluid*fluid_C5b_9_6_Vn_bound*V_fluid
+    Flux_424 <- kd_C5b_9_1_fluid*fluid_C5b_9_7_Cn_bound*V_fluid
+    Flux_425 <- kd_C5b_9_1_fluid*fluid_C5b_9_7_Vn_bound*V_fluid
+    Flux_426 <- kd_C5b_9_1_fluid*fluid_C5b_9_8_Cn_bound*V_fluid
+    Flux_427 <- kd_C5b_9_1_fluid*fluid_C5b_9_8_Vn_bound*V_fluid
+    Flux_428 <- kd_C5b_9_1_fluid*fluid_C5b_9_9_Cn_bound*V_fluid
+    Flux_429 <- kd_C5b_9_1_fluid*fluid_C5b_9_9_Vn_bound*V_fluid
+    Flux_430 <- kd_C5b_9_1_fluid*fluid_C5b_9_10_Cn_bound*V_fluid
+    Flux_431 <- kd_C5b_9_1_fluid*fluid_C5b_9_10_Vn_bound*V_fluid
+    Flux_432 <- kd_C5b_9_1_fluid*fluid_C5b_9_11_Cn_bound*V_fluid
+    Flux_433 <- kd_C5b_9_1_fluid*fluid_C5b_9_11_Vn_bound*V_fluid
+    Flux_434 <- kd_C5b_9_1_fluid*fluid_C5b_9_12_Cn_bound*V_fluid
+    Flux_435 <- kd_C5b_9_1_fluid*fluid_C5b_9_12_Vn_bound*V_fluid
+    Flux_436 <- kd_C5b_9_1_fluid*fluid_C5b_8_Cn_Cn_bound*V_fluid
+    Flux_437 <- kd_C5b_9_1_fluid*fluid_C5b_8_Cn_Vn_bound*V_fluid
+    Flux_438 <- kd_C5b_9_1_fluid*fluid_C5b_8_Vn_Cn_bound*V_fluid
+    Flux_439 <- kd_C5b_9_1_fluid*fluid_C5b_8_Vn_Vn_bound*V_fluid
     Flux_440 <- kd_C5b_9_1_fluid*fluid_C5b_8_Cn*V_fluid
     Flux_441 <- kd_C5b_9_1_fluid*fluid_C5b_8_Vn*V_fluid
     Flux_442 <- kd_C5b_9_1_fluid*fluid_C5b_9_1_Cn*V_fluid
@@ -2357,54 +2357,54 @@ Bansal_2022_complement_qsp <- function() {
     Flux_463 <- kd_C5b_9_1_fluid*fluid_C5b_9_11_Vn*V_fluid
     Flux_464 <- kd_C5b_9_1_fluid*fluid_C5b_9_12_Cn*V_fluid
     Flux_465 <- kd_C5b_9_1_fluid*fluid_C5b_9_12_Vn*V_fluid
-    Flux_466 <- kd_C5b_9_1_fluid*fluid_C5b_9_1_bnd_Cn_Cn*V_fluid
-    Flux_467 <- kd_C5b_9_1_fluid*fluid_C5b_9_1_bnd_Cn_Vn*V_fluid
-    Flux_468 <- kd_C5b_9_1_fluid*fluid_C5b_9_1_bnd_Vn_Cn*V_fluid
-    Flux_469 <- kd_C5b_9_1_fluid*fluid_C5b_9_1_bnd_Vn_Vn*V_fluid
-    Flux_470 <- kd_C5b_9_1_fluid*fluid_C5b_9_2_bnd_Cn_Cn*V_fluid
-    Flux_471 <- kd_C5b_9_1_fluid*fluid_C5b_9_2_bnd_Cn_Vn*V_fluid
-    Flux_472 <- kd_C5b_9_1_fluid*fluid_C5b_9_2_bnd_Vn_Cn*V_fluid
-    Flux_473 <- kd_C5b_9_1_fluid*fluid_C5b_9_2_bnd_Vn_Vn*V_fluid
-    Flux_474 <- kd_C5b_9_1_fluid*fluid_C5b_9_3_bnd_Cn_Cn*V_fluid
-    Flux_475 <- kd_C5b_9_1_fluid*fluid_C5b_9_3_bnd_Cn_Vn*V_fluid
-    Flux_476 <- kd_C5b_9_1_fluid*fluid_C5b_9_3_bnd_Vn_Cn*V_fluid
-    Flux_477 <- kd_C5b_9_1_fluid*fluid_C5b_9_3_bnd_Vn_Vn*V_fluid
-    Flux_478 <- kd_C5b_9_1_fluid*fluid_C5b_9_4_bnd_Cn_Cn*V_fluid
-    Flux_479 <- kd_C5b_9_1_fluid*fluid_C5b_9_4_bnd_Cn_Vn*V_fluid
-    Flux_480 <- kd_C5b_9_1_fluid*fluid_C5b_9_4_bnd_Vn_Cn*V_fluid
-    Flux_481 <- kd_C5b_9_1_fluid*fluid_C5b_9_4_bnd_Vn_Vn*V_fluid
-    Flux_482 <- kd_C5b_9_1_fluid*fluid_C5b_9_5_bnd_Cn_Cn*V_fluid
-    Flux_483 <- kd_C5b_9_1_fluid*fluid_C5b_9_5_bnd_Cn_Vn*V_fluid
-    Flux_484 <- kd_C5b_9_1_fluid*fluid_C5b_9_5_bnd_Vn_Cn*V_fluid
-    Flux_485 <- kd_C5b_9_1_fluid*fluid_C5b_9_5_bnd_Vn_Vn*V_fluid
-    Flux_486 <- kd_C5b_9_1_fluid*fluid_C5b_9_6_bnd_Cn_Cn*V_fluid
-    Flux_487 <- kd_C5b_9_1_fluid*fluid_C5b_9_6_bnd_Cn_Vn*V_fluid
-    Flux_488 <- kd_C5b_9_1_fluid*fluid_C5b_9_6_bnd_Vn_Cn*V_fluid
-    Flux_489 <- kd_C5b_9_1_fluid*fluid_C5b_9_6_bnd_Vn_Vn*V_fluid
-    Flux_490 <- kd_C5b_9_1_fluid*fluid_C5b_9_7_bnd_Cn_Cn*V_fluid
-    Flux_491 <- kd_C5b_9_1_fluid*fluid_C5b_9_7_bnd_Cn_Vn*V_fluid
-    Flux_492 <- kd_C5b_9_1_fluid*fluid_C5b_9_7_bnd_Vn_Cn*V_fluid
-    Flux_493 <- kd_C5b_9_1_fluid*fluid_C5b_9_7_bnd_Vn_Vn*V_fluid
-    Flux_494 <- kd_C5b_9_1_fluid*fluid_C5b_9_8_bnd_Cn_Cn*V_fluid
-    Flux_495 <- kd_C5b_9_1_fluid*fluid_C5b_9_8_bnd_Cn_Vn*V_fluid
-    Flux_496 <- kd_C5b_9_1_fluid*fluid_C5b_9_8_bnd_Vn_Cn*V_fluid
-    Flux_497 <- kd_C5b_9_1_fluid*fluid_C5b_9_8_bnd_Vn_Vn*V_fluid
-    Flux_498 <- kd_C5b_9_1_fluid*fluid_C5b_9_9_bnd_Cn_Cn*V_fluid
-    Flux_499 <- kd_C5b_9_1_fluid*fluid_C5b_9_9_bnd_Cn_Vn*V_fluid
-    Flux_500 <- kd_C5b_9_1_fluid*fluid_C5b_9_9_bnd_Vn_Cn*V_fluid
-    Flux_501 <- kd_C5b_9_1_fluid*fluid_C5b_9_9_bnd_Vn_Vn*V_fluid
-    Flux_502 <- kd_C5b_9_1_fluid*fluid_C5b_9_10_bnd_Cn_Cn*V_fluid
-    Flux_503 <- kd_C5b_9_1_fluid*fluid_C5b_9_10_bnd_Cn_Vn*V_fluid
-    Flux_504 <- kd_C5b_9_1_fluid*fluid_C5b_9_10_bnd_Vn_Cn*V_fluid
-    Flux_505 <- kd_C5b_9_1_fluid*fluid_C5b_9_10_bnd_Vn_Vn*V_fluid
-    Flux_506 <- kd_C5b_9_1_fluid*fluid_C5b_9_11_bnd_Cn_Cn*V_fluid
-    Flux_507 <- kd_C5b_9_1_fluid*fluid_C5b_9_11_bnd_Cn_Vn*V_fluid
-    Flux_508 <- kd_C5b_9_1_fluid*fluid_C5b_9_11_bnd_Vn_Cn*V_fluid
-    Flux_509 <- kd_C5b_9_1_fluid*fluid_C5b_9_11_bnd_Vn_Vn*V_fluid
-    Flux_510 <- kd_C5b_9_1_fluid*fluid_C5b_9_12_bnd_Cn_Cn*V_fluid
-    Flux_511 <- kd_C5b_9_1_fluid*fluid_C5b_9_12_bnd_Cn_Vn*V_fluid
-    Flux_512 <- kd_C5b_9_1_fluid*fluid_C5b_9_12_bnd_Vn_Cn*V_fluid
-    Flux_513 <- kd_C5b_9_1_fluid*fluid_C5b_9_12_bnd_Vn_Vn*V_fluid
+    Flux_466 <- kd_C5b_9_1_fluid*fluid_C5b_9_1_Cn_Cn_bound*V_fluid
+    Flux_467 <- kd_C5b_9_1_fluid*fluid_C5b_9_1_Cn_Vn_bound*V_fluid
+    Flux_468 <- kd_C5b_9_1_fluid*fluid_C5b_9_1_Vn_Cn_bound*V_fluid
+    Flux_469 <- kd_C5b_9_1_fluid*fluid_C5b_9_1_Vn_Vn_bound*V_fluid
+    Flux_470 <- kd_C5b_9_1_fluid*fluid_C5b_9_2_Cn_Cn_bound*V_fluid
+    Flux_471 <- kd_C5b_9_1_fluid*fluid_C5b_9_2_Cn_Vn_bound*V_fluid
+    Flux_472 <- kd_C5b_9_1_fluid*fluid_C5b_9_2_Vn_Cn_bound*V_fluid
+    Flux_473 <- kd_C5b_9_1_fluid*fluid_C5b_9_2_Vn_Vn_bound*V_fluid
+    Flux_474 <- kd_C5b_9_1_fluid*fluid_C5b_9_3_Cn_Cn_bound*V_fluid
+    Flux_475 <- kd_C5b_9_1_fluid*fluid_C5b_9_3_Cn_Vn_bound*V_fluid
+    Flux_476 <- kd_C5b_9_1_fluid*fluid_C5b_9_3_Vn_Cn_bound*V_fluid
+    Flux_477 <- kd_C5b_9_1_fluid*fluid_C5b_9_3_Vn_Vn_bound*V_fluid
+    Flux_478 <- kd_C5b_9_1_fluid*fluid_C5b_9_4_Cn_Cn_bound*V_fluid
+    Flux_479 <- kd_C5b_9_1_fluid*fluid_C5b_9_4_Cn_Vn_bound*V_fluid
+    Flux_480 <- kd_C5b_9_1_fluid*fluid_C5b_9_4_Vn_Cn_bound*V_fluid
+    Flux_481 <- kd_C5b_9_1_fluid*fluid_C5b_9_4_Vn_Vn_bound*V_fluid
+    Flux_482 <- kd_C5b_9_1_fluid*fluid_C5b_9_5_Cn_Cn_bound*V_fluid
+    Flux_483 <- kd_C5b_9_1_fluid*fluid_C5b_9_5_Cn_Vn_bound*V_fluid
+    Flux_484 <- kd_C5b_9_1_fluid*fluid_C5b_9_5_Vn_Cn_bound*V_fluid
+    Flux_485 <- kd_C5b_9_1_fluid*fluid_C5b_9_5_Vn_Vn_bound*V_fluid
+    Flux_486 <- kd_C5b_9_1_fluid*fluid_C5b_9_6_Cn_Cn_bound*V_fluid
+    Flux_487 <- kd_C5b_9_1_fluid*fluid_C5b_9_6_Cn_Vn_bound*V_fluid
+    Flux_488 <- kd_C5b_9_1_fluid*fluid_C5b_9_6_Vn_Cn_bound*V_fluid
+    Flux_489 <- kd_C5b_9_1_fluid*fluid_C5b_9_6_Vn_Vn_bound*V_fluid
+    Flux_490 <- kd_C5b_9_1_fluid*fluid_C5b_9_7_Cn_Cn_bound*V_fluid
+    Flux_491 <- kd_C5b_9_1_fluid*fluid_C5b_9_7_Cn_Vn_bound*V_fluid
+    Flux_492 <- kd_C5b_9_1_fluid*fluid_C5b_9_7_Vn_Cn_bound*V_fluid
+    Flux_493 <- kd_C5b_9_1_fluid*fluid_C5b_9_7_Vn_Vn_bound*V_fluid
+    Flux_494 <- kd_C5b_9_1_fluid*fluid_C5b_9_8_Cn_Cn_bound*V_fluid
+    Flux_495 <- kd_C5b_9_1_fluid*fluid_C5b_9_8_Cn_Vn_bound*V_fluid
+    Flux_496 <- kd_C5b_9_1_fluid*fluid_C5b_9_8_Vn_Cn_bound*V_fluid
+    Flux_497 <- kd_C5b_9_1_fluid*fluid_C5b_9_8_Vn_Vn_bound*V_fluid
+    Flux_498 <- kd_C5b_9_1_fluid*fluid_C5b_9_9_Cn_Cn_bound*V_fluid
+    Flux_499 <- kd_C5b_9_1_fluid*fluid_C5b_9_9_Cn_Vn_bound*V_fluid
+    Flux_500 <- kd_C5b_9_1_fluid*fluid_C5b_9_9_Vn_Cn_bound*V_fluid
+    Flux_501 <- kd_C5b_9_1_fluid*fluid_C5b_9_9_Vn_Vn_bound*V_fluid
+    Flux_502 <- kd_C5b_9_1_fluid*fluid_C5b_9_10_Cn_Cn_bound*V_fluid
+    Flux_503 <- kd_C5b_9_1_fluid*fluid_C5b_9_10_Cn_Vn_bound*V_fluid
+    Flux_504 <- kd_C5b_9_1_fluid*fluid_C5b_9_10_Vn_Cn_bound*V_fluid
+    Flux_505 <- kd_C5b_9_1_fluid*fluid_C5b_9_10_Vn_Vn_bound*V_fluid
+    Flux_506 <- kd_C5b_9_1_fluid*fluid_C5b_9_11_Cn_Cn_bound*V_fluid
+    Flux_507 <- kd_C5b_9_1_fluid*fluid_C5b_9_11_Cn_Vn_bound*V_fluid
+    Flux_508 <- kd_C5b_9_1_fluid*fluid_C5b_9_11_Vn_Cn_bound*V_fluid
+    Flux_509 <- kd_C5b_9_1_fluid*fluid_C5b_9_11_Vn_Vn_bound*V_fluid
+    Flux_510 <- kd_C5b_9_1_fluid*fluid_C5b_9_12_Cn_Cn_bound*V_fluid
+    Flux_511 <- kd_C5b_9_1_fluid*fluid_C5b_9_12_Cn_Vn_bound*V_fluid
+    Flux_512 <- kd_C5b_9_1_fluid*fluid_C5b_9_12_Vn_Cn_bound*V_fluid
+    Flux_513 <- kd_C5b_9_1_fluid*fluid_C5b_9_12_Vn_Vn_bound*V_fluid
     Flux_514 <- k_C3b_off_surface*surface_C5b_8_Cn*V_surface
     Flux_515 <- k_C3b_off_surface*surface_C5b_9_16*V_surface
     Flux_516 <- k_C3b_off_surface*surface_C5b_8_Vn*V_surface
@@ -2515,23 +2515,23 @@ Bansal_2022_complement_qsp <- function() {
     d/dt(surface_C5b_9_15) <- (Flux_51 - Flux_52 - Flux_68 - Flux_404 - Flux_405 -
       Flux_517) / V_surface
     d/dt(surface_C5b_9_16) <- (Flux_52 - Flux_69 - Flux_406 - Flux_407 - Flux_515) / V_surface
-    d/dt(surface_C5b_9_1_bnd_CD59) <- (Flux_54) / V_surface
-    d/dt(surface_C5b_9_2_bnd_CD59) <- (Flux_55) / V_surface
-    d/dt(surface_C5b_9_3_bnd_CD59) <- (Flux_56) / V_surface
-    d/dt(surface_C5b_9_4_bnd_CD59) <- (Flux_57) / V_surface
-    d/dt(surface_C5b_9_5_bnd_CD59) <- (Flux_58) / V_surface
-    d/dt(surface_C5b_9_6_bnd_CD59) <- (Flux_59) / V_surface
-    d/dt(surface_C5b_9_7_bnd_CD59) <- (Flux_60) / V_surface
-    d/dt(surface_C5b_9_8_bnd_CD59) <- (Flux_61) / V_surface
-    d/dt(surface_C5b_9_9_bnd_CD59) <- (Flux_62) / V_surface
-    d/dt(surface_C5b_9_10_bnd_CD59) <- (Flux_63) / V_surface
-    d/dt(surface_C5b_9_11_bnd_CD59) <- (Flux_64) / V_surface
-    d/dt(surface_C5b_9_12_bnd_CD59) <- (Flux_65) / V_surface
-    d/dt(surface_C5b_9_13_bnd_CD59) <- (Flux_66) / V_surface
-    d/dt(surface_C5b_9_14_bnd_CD59) <- (Flux_67) / V_surface
-    d/dt(surface_C5b_9_15_bnd_CD59) <- (Flux_68) / V_surface
-    d/dt(surface_C5b_9_16_bnd_CD59) <- (Flux_69) / V_surface
-    d/dt(surface_C5b_8_bnd_CD59) <- (Flux_53) / V_surface
+    d/dt(surface_C5b_9_1_CD59_bound) <- (Flux_54) / V_surface
+    d/dt(surface_C5b_9_2_CD59_bound) <- (Flux_55) / V_surface
+    d/dt(surface_C5b_9_3_CD59_bound) <- (Flux_56) / V_surface
+    d/dt(surface_C5b_9_4_CD59_bound) <- (Flux_57) / V_surface
+    d/dt(surface_C5b_9_5_CD59_bound) <- (Flux_58) / V_surface
+    d/dt(surface_C5b_9_6_CD59_bound) <- (Flux_59) / V_surface
+    d/dt(surface_C5b_9_7_CD59_bound) <- (Flux_60) / V_surface
+    d/dt(surface_C5b_9_8_CD59_bound) <- (Flux_61) / V_surface
+    d/dt(surface_C5b_9_9_CD59_bound) <- (Flux_62) / V_surface
+    d/dt(surface_C5b_9_10_CD59_bound) <- (Flux_63) / V_surface
+    d/dt(surface_C5b_9_11_CD59_bound) <- (Flux_64) / V_surface
+    d/dt(surface_C5b_9_12_CD59_bound) <- (Flux_65) / V_surface
+    d/dt(surface_C5b_9_13_CD59_bound) <- (Flux_66) / V_surface
+    d/dt(surface_C5b_9_14_CD59_bound) <- (Flux_67) / V_surface
+    d/dt(surface_C5b_9_15_CD59_bound) <- (Flux_68) / V_surface
+    d/dt(surface_C5b_9_16_CD59_bound) <- (Flux_69) / V_surface
+    d/dt(surface_C5b_8_CD59_bound) <- (Flux_53) / V_surface
     d/dt(surface_C3bP) <- (Flux_92 + Flux_175 + Flux_182 - Flux_190 - Flux_193 + Flux_201 -
       Flux_203 + Flux_204 + Flux_231 + Flux_239 - Flux_248) / V_surface
     d/dt(surface_C3bBPclose) <- (Flux_94 + Flux_177 + Flux_184 - Flux_189 + Flux_203) / V_surface
@@ -2705,38 +2705,38 @@ Bansal_2022_complement_qsp <- function() {
     d/dt(fluid_C3c) <- (Flux_261 + Flux_262 - Flux_267) / V_fluid
     d/dt(fluid_C3dg) <- (Flux_263 - Flux_264) / V_fluid
     d/dt(fluid_C3dg_P) <- (Flux_265 - Flux_266) / V_fluid
-    d/dt(fluid_C5b_7_bnd_Cn) <- (Flux_268 - Flux_270 - Flux_408) / V_fluid
-    d/dt(fluid_C5b_7_bnd_Vn) <- (Flux_269 - Flux_271 - Flux_409) / V_fluid
-    d/dt(fluid_C5b_8_bnd_Cn) <- (Flux_270 - Flux_272 - Flux_296 - Flux_297 - Flux_410) / V_fluid
-    d/dt(fluid_C5b_8_bnd_Vn) <- (Flux_271 - Flux_273 - Flux_298 - Flux_299 - Flux_411) / V_fluid
-    d/dt(fluid_C5b_9_1_bnd_Cn) <- (Flux_272 - Flux_274 - Flux_328 - Flux_329 - Flux_412) / V_fluid
-    d/dt(fluid_C5b_9_1_bnd_Vn) <- (Flux_273 - Flux_275 - Flux_330 - Flux_331 - Flux_413) / V_fluid
-    d/dt(fluid_C5b_9_2_bnd_Cn) <- (Flux_274 - Flux_276 - Flux_332 - Flux_333 - Flux_414) / V_fluid
-    d/dt(fluid_C5b_9_2_bnd_Vn) <- (Flux_275 - Flux_277 - Flux_334 - Flux_335 - Flux_415) / V_fluid
-    d/dt(fluid_C5b_9_3_bnd_Cn) <- (Flux_276 - Flux_278 - Flux_336 - Flux_337 - Flux_416) / V_fluid
-    d/dt(fluid_C5b_9_3_bnd_Vn) <- (Flux_277 - Flux_279 - Flux_338 - Flux_339 - Flux_417) / V_fluid
-    d/dt(fluid_C5b_9_4_bnd_Cn) <- (Flux_278 - Flux_280 - Flux_340 - Flux_341 - Flux_418) / V_fluid
-    d/dt(fluid_C5b_9_4_bnd_Vn) <- (Flux_279 - Flux_281 - Flux_342 - Flux_343 - Flux_419) / V_fluid
-    d/dt(fluid_C5b_9_5_bnd_Cn) <- (Flux_280 - Flux_282 - Flux_344 - Flux_345 - Flux_420) / V_fluid
-    d/dt(fluid_C5b_9_5_bnd_Vn) <- (Flux_281 - Flux_283 - Flux_346 - Flux_347 - Flux_421) / V_fluid
-    d/dt(fluid_C5b_9_6_bnd_Cn) <- (Flux_282 - Flux_284 - Flux_348 - Flux_349 - Flux_422) / V_fluid
-    d/dt(fluid_C5b_9_6_bnd_Vn) <- (Flux_283 - Flux_285 - Flux_350 - Flux_351 - Flux_423) / V_fluid
-    d/dt(fluid_C5b_9_7_bnd_Cn) <- (Flux_284 - Flux_286 - Flux_352 - Flux_353 - Flux_424) / V_fluid
-    d/dt(fluid_C5b_9_7_bnd_Vn) <- (Flux_285 - Flux_287 - Flux_354 - Flux_355 - Flux_425) / V_fluid
-    d/dt(fluid_C5b_9_8_bnd_Cn) <- (Flux_286 - Flux_288 - Flux_356 - Flux_357 - Flux_426) / V_fluid
-    d/dt(fluid_C5b_9_8_bnd_Vn) <- (Flux_287 - Flux_289 - Flux_358 - Flux_359 - Flux_427) / V_fluid
-    d/dt(fluid_C5b_9_9_bnd_Cn) <- (Flux_288 - Flux_290 - Flux_360 - Flux_361 - Flux_428) / V_fluid
-    d/dt(fluid_C5b_9_9_bnd_Vn) <- (Flux_289 - Flux_291 - Flux_362 - Flux_363 - Flux_429) / V_fluid
-    d/dt(fluid_C5b_9_10_bnd_Cn) <- (Flux_290 - Flux_292 - Flux_364 - Flux_365 - Flux_430) / V_fluid
-    d/dt(fluid_C5b_9_10_bnd_Vn) <- (Flux_291 - Flux_293 - Flux_366 - Flux_367 - Flux_431) / V_fluid
-    d/dt(fluid_C5b_9_11_bnd_Cn) <- (Flux_292 - Flux_294 - Flux_368 - Flux_369 - Flux_432) / V_fluid
-    d/dt(fluid_C5b_9_11_bnd_Vn) <- (Flux_293 - Flux_295 - Flux_370 - Flux_371 - Flux_433) / V_fluid
-    d/dt(fluid_C5b_9_12_bnd_Cn) <- (Flux_294 - Flux_372 - Flux_373 - Flux_434) / V_fluid
-    d/dt(fluid_C5b_9_12_bnd_Vn) <- (Flux_295 - Flux_374 - Flux_375 - Flux_435) / V_fluid
-    d/dt(fluid_C5b_8_bnd_Cn_Cn) <- (Flux_296 - Flux_436) / V_fluid
-    d/dt(fluid_C5b_8_bnd_Cn_Vn) <- (Flux_297 - Flux_437) / V_fluid
-    d/dt(fluid_C5b_8_bnd_Vn_Cn) <- (Flux_298 - Flux_438) / V_fluid
-    d/dt(fluid_C5b_8_bnd_Vn_Vn) <- (Flux_299 - Flux_439) / V_fluid
+    d/dt(fluid_C5b_7_Cn_bound) <- (Flux_268 - Flux_270 - Flux_408) / V_fluid
+    d/dt(fluid_C5b_7_Vn_bound) <- (Flux_269 - Flux_271 - Flux_409) / V_fluid
+    d/dt(fluid_C5b_8_Cn_bound) <- (Flux_270 - Flux_272 - Flux_296 - Flux_297 - Flux_410) / V_fluid
+    d/dt(fluid_C5b_8_Vn_bound) <- (Flux_271 - Flux_273 - Flux_298 - Flux_299 - Flux_411) / V_fluid
+    d/dt(fluid_C5b_9_1_Cn_bound) <- (Flux_272 - Flux_274 - Flux_328 - Flux_329 - Flux_412) / V_fluid
+    d/dt(fluid_C5b_9_1_Vn_bound) <- (Flux_273 - Flux_275 - Flux_330 - Flux_331 - Flux_413) / V_fluid
+    d/dt(fluid_C5b_9_2_Cn_bound) <- (Flux_274 - Flux_276 - Flux_332 - Flux_333 - Flux_414) / V_fluid
+    d/dt(fluid_C5b_9_2_Vn_bound) <- (Flux_275 - Flux_277 - Flux_334 - Flux_335 - Flux_415) / V_fluid
+    d/dt(fluid_C5b_9_3_Cn_bound) <- (Flux_276 - Flux_278 - Flux_336 - Flux_337 - Flux_416) / V_fluid
+    d/dt(fluid_C5b_9_3_Vn_bound) <- (Flux_277 - Flux_279 - Flux_338 - Flux_339 - Flux_417) / V_fluid
+    d/dt(fluid_C5b_9_4_Cn_bound) <- (Flux_278 - Flux_280 - Flux_340 - Flux_341 - Flux_418) / V_fluid
+    d/dt(fluid_C5b_9_4_Vn_bound) <- (Flux_279 - Flux_281 - Flux_342 - Flux_343 - Flux_419) / V_fluid
+    d/dt(fluid_C5b_9_5_Cn_bound) <- (Flux_280 - Flux_282 - Flux_344 - Flux_345 - Flux_420) / V_fluid
+    d/dt(fluid_C5b_9_5_Vn_bound) <- (Flux_281 - Flux_283 - Flux_346 - Flux_347 - Flux_421) / V_fluid
+    d/dt(fluid_C5b_9_6_Cn_bound) <- (Flux_282 - Flux_284 - Flux_348 - Flux_349 - Flux_422) / V_fluid
+    d/dt(fluid_C5b_9_6_Vn_bound) <- (Flux_283 - Flux_285 - Flux_350 - Flux_351 - Flux_423) / V_fluid
+    d/dt(fluid_C5b_9_7_Cn_bound) <- (Flux_284 - Flux_286 - Flux_352 - Flux_353 - Flux_424) / V_fluid
+    d/dt(fluid_C5b_9_7_Vn_bound) <- (Flux_285 - Flux_287 - Flux_354 - Flux_355 - Flux_425) / V_fluid
+    d/dt(fluid_C5b_9_8_Cn_bound) <- (Flux_286 - Flux_288 - Flux_356 - Flux_357 - Flux_426) / V_fluid
+    d/dt(fluid_C5b_9_8_Vn_bound) <- (Flux_287 - Flux_289 - Flux_358 - Flux_359 - Flux_427) / V_fluid
+    d/dt(fluid_C5b_9_9_Cn_bound) <- (Flux_288 - Flux_290 - Flux_360 - Flux_361 - Flux_428) / V_fluid
+    d/dt(fluid_C5b_9_9_Vn_bound) <- (Flux_289 - Flux_291 - Flux_362 - Flux_363 - Flux_429) / V_fluid
+    d/dt(fluid_C5b_9_10_Cn_bound) <- (Flux_290 - Flux_292 - Flux_364 - Flux_365 - Flux_430) / V_fluid
+    d/dt(fluid_C5b_9_10_Vn_bound) <- (Flux_291 - Flux_293 - Flux_366 - Flux_367 - Flux_431) / V_fluid
+    d/dt(fluid_C5b_9_11_Cn_bound) <- (Flux_292 - Flux_294 - Flux_368 - Flux_369 - Flux_432) / V_fluid
+    d/dt(fluid_C5b_9_11_Vn_bound) <- (Flux_293 - Flux_295 - Flux_370 - Flux_371 - Flux_433) / V_fluid
+    d/dt(fluid_C5b_9_12_Cn_bound) <- (Flux_294 - Flux_372 - Flux_373 - Flux_434) / V_fluid
+    d/dt(fluid_C5b_9_12_Vn_bound) <- (Flux_295 - Flux_374 - Flux_375 - Flux_435) / V_fluid
+    d/dt(fluid_C5b_8_Cn_Cn_bound) <- (Flux_296 - Flux_436) / V_fluid
+    d/dt(fluid_C5b_8_Cn_Vn_bound) <- (Flux_297 - Flux_437) / V_fluid
+    d/dt(fluid_C5b_8_Vn_Cn_bound) <- (Flux_298 - Flux_438) / V_fluid
+    d/dt(fluid_C5b_8_Vn_Vn_bound) <- (Flux_299 - Flux_439) / V_fluid
     d/dt(fluid_C5b_8_Cn) <- (Flux_300 - Flux_440 + Flux_514) / V_fluid
     d/dt(fluid_C5b_8_Vn) <- (Flux_301 - Flux_441 + Flux_516) / V_fluid
     d/dt(fluid_C5b_9_1_Cn) <- (Flux_304 - Flux_442 + Flux_563) / V_fluid
@@ -2763,54 +2763,54 @@ Bansal_2022_complement_qsp <- function() {
     d/dt(fluid_C5b_9_11_Vn) <- (Flux_325 - Flux_463 + Flux_542) / V_fluid
     d/dt(fluid_C5b_9_12_Cn) <- (Flux_326 - Flux_464 + Flux_541) / V_fluid
     d/dt(fluid_C5b_9_12_Vn) <- (Flux_327 - Flux_465 + Flux_540) / V_fluid
-    d/dt(fluid_C5b_9_1_bnd_Cn_Cn) <- (Flux_328 - Flux_466) / V_fluid
-    d/dt(fluid_C5b_9_1_bnd_Cn_Vn) <- (Flux_329 - Flux_467) / V_fluid
-    d/dt(fluid_C5b_9_1_bnd_Vn_Cn) <- (Flux_330 - Flux_468) / V_fluid
-    d/dt(fluid_C5b_9_1_bnd_Vn_Vn) <- (Flux_331 - Flux_469) / V_fluid
-    d/dt(fluid_C5b_9_2_bnd_Cn_Cn) <- (Flux_332 - Flux_470) / V_fluid
-    d/dt(fluid_C5b_9_2_bnd_Cn_Vn) <- (Flux_333 - Flux_471) / V_fluid
-    d/dt(fluid_C5b_9_2_bnd_Vn_Cn) <- (Flux_334 - Flux_472) / V_fluid
-    d/dt(fluid_C5b_9_2_bnd_Vn_Vn) <- (Flux_335 - Flux_473) / V_fluid
-    d/dt(fluid_C5b_9_3_bnd_Cn_Cn) <- (Flux_336 - Flux_474) / V_fluid
-    d/dt(fluid_C5b_9_3_bnd_Cn_Vn) <- (Flux_337 - Flux_475) / V_fluid
-    d/dt(fluid_C5b_9_3_bnd_Vn_Cn) <- (Flux_338 - Flux_476) / V_fluid
-    d/dt(fluid_C5b_9_3_bnd_Vn_Vn) <- (Flux_339 - Flux_477) / V_fluid
-    d/dt(fluid_C5b_9_4_bnd_Cn_Cn) <- (Flux_340 - Flux_478) / V_fluid
-    d/dt(fluid_C5b_9_4_bnd_Cn_Vn) <- (Flux_341 - Flux_479) / V_fluid
-    d/dt(fluid_C5b_9_4_bnd_Vn_Cn) <- (Flux_342 - Flux_480) / V_fluid
-    d/dt(fluid_C5b_9_4_bnd_Vn_Vn) <- (Flux_343 - Flux_481) / V_fluid
-    d/dt(fluid_C5b_9_5_bnd_Cn_Cn) <- (Flux_344 - Flux_482) / V_fluid
-    d/dt(fluid_C5b_9_5_bnd_Cn_Vn) <- (Flux_345 - Flux_483) / V_fluid
-    d/dt(fluid_C5b_9_5_bnd_Vn_Cn) <- (Flux_346 - Flux_484) / V_fluid
-    d/dt(fluid_C5b_9_5_bnd_Vn_Vn) <- (Flux_347 - Flux_485) / V_fluid
-    d/dt(fluid_C5b_9_6_bnd_Cn_Cn) <- (Flux_348 - Flux_486) / V_fluid
-    d/dt(fluid_C5b_9_6_bnd_Cn_Vn) <- (Flux_349 - Flux_487) / V_fluid
-    d/dt(fluid_C5b_9_6_bnd_Vn_Cn) <- (Flux_350 - Flux_488) / V_fluid
-    d/dt(fluid_C5b_9_6_bnd_Vn_Vn) <- (Flux_351 - Flux_489) / V_fluid
-    d/dt(fluid_C5b_9_7_bnd_Cn_Cn) <- (Flux_352 - Flux_490) / V_fluid
-    d/dt(fluid_C5b_9_7_bnd_Cn_Vn) <- (Flux_353 - Flux_491) / V_fluid
-    d/dt(fluid_C5b_9_7_bnd_Vn_Cn) <- (Flux_354 - Flux_492) / V_fluid
-    d/dt(fluid_C5b_9_7_bnd_Vn_Vn) <- (Flux_355 - Flux_493) / V_fluid
-    d/dt(fluid_C5b_9_8_bnd_Cn_Cn) <- (Flux_356 - Flux_494) / V_fluid
-    d/dt(fluid_C5b_9_8_bnd_Cn_Vn) <- (Flux_357 - Flux_495) / V_fluid
-    d/dt(fluid_C5b_9_8_bnd_Vn_Cn) <- (Flux_358 - Flux_496) / V_fluid
-    d/dt(fluid_C5b_9_8_bnd_Vn_Vn) <- (Flux_359 - Flux_497) / V_fluid
-    d/dt(fluid_C5b_9_9_bnd_Cn_Cn) <- (Flux_360 - Flux_498) / V_fluid
-    d/dt(fluid_C5b_9_9_bnd_Cn_Vn) <- (Flux_361 - Flux_499) / V_fluid
-    d/dt(fluid_C5b_9_9_bnd_Vn_Cn) <- (Flux_362 - Flux_500) / V_fluid
-    d/dt(fluid_C5b_9_9_bnd_Vn_Vn) <- (Flux_363 - Flux_501) / V_fluid
-    d/dt(fluid_C5b_9_10_bnd_Cn_Cn) <- (Flux_364 - Flux_502) / V_fluid
-    d/dt(fluid_C5b_9_10_bnd_Cn_Vn) <- (Flux_365 - Flux_503) / V_fluid
-    d/dt(fluid_C5b_9_10_bnd_Vn_Cn) <- (Flux_366 - Flux_504) / V_fluid
-    d/dt(fluid_C5b_9_10_bnd_Vn_Vn) <- (Flux_367 - Flux_505) / V_fluid
-    d/dt(fluid_C5b_9_11_bnd_Cn_Cn) <- (Flux_368 - Flux_506) / V_fluid
-    d/dt(fluid_C5b_9_11_bnd_Cn_Vn) <- (Flux_369 - Flux_507) / V_fluid
-    d/dt(fluid_C5b_9_11_bnd_Vn_Cn) <- (Flux_370 - Flux_508) / V_fluid
-    d/dt(fluid_C5b_9_11_bnd_Vn_Vn) <- (Flux_371 - Flux_509) / V_fluid
-    d/dt(fluid_C5b_9_12_bnd_Cn_Cn) <- (Flux_372 - Flux_510) / V_fluid
-    d/dt(fluid_C5b_9_12_bnd_Cn_Vn) <- (Flux_373 - Flux_511) / V_fluid
-    d/dt(fluid_C5b_9_12_bnd_Vn_Cn) <- (Flux_374 - Flux_512) / V_fluid
-    d/dt(fluid_C5b_9_12_bnd_Vn_Vn) <- (Flux_375 - Flux_513) / V_fluid
+    d/dt(fluid_C5b_9_1_Cn_Cn_bound) <- (Flux_328 - Flux_466) / V_fluid
+    d/dt(fluid_C5b_9_1_Cn_Vn_bound) <- (Flux_329 - Flux_467) / V_fluid
+    d/dt(fluid_C5b_9_1_Vn_Cn_bound) <- (Flux_330 - Flux_468) / V_fluid
+    d/dt(fluid_C5b_9_1_Vn_Vn_bound) <- (Flux_331 - Flux_469) / V_fluid
+    d/dt(fluid_C5b_9_2_Cn_Cn_bound) <- (Flux_332 - Flux_470) / V_fluid
+    d/dt(fluid_C5b_9_2_Cn_Vn_bound) <- (Flux_333 - Flux_471) / V_fluid
+    d/dt(fluid_C5b_9_2_Vn_Cn_bound) <- (Flux_334 - Flux_472) / V_fluid
+    d/dt(fluid_C5b_9_2_Vn_Vn_bound) <- (Flux_335 - Flux_473) / V_fluid
+    d/dt(fluid_C5b_9_3_Cn_Cn_bound) <- (Flux_336 - Flux_474) / V_fluid
+    d/dt(fluid_C5b_9_3_Cn_Vn_bound) <- (Flux_337 - Flux_475) / V_fluid
+    d/dt(fluid_C5b_9_3_Vn_Cn_bound) <- (Flux_338 - Flux_476) / V_fluid
+    d/dt(fluid_C5b_9_3_Vn_Vn_bound) <- (Flux_339 - Flux_477) / V_fluid
+    d/dt(fluid_C5b_9_4_Cn_Cn_bound) <- (Flux_340 - Flux_478) / V_fluid
+    d/dt(fluid_C5b_9_4_Cn_Vn_bound) <- (Flux_341 - Flux_479) / V_fluid
+    d/dt(fluid_C5b_9_4_Vn_Cn_bound) <- (Flux_342 - Flux_480) / V_fluid
+    d/dt(fluid_C5b_9_4_Vn_Vn_bound) <- (Flux_343 - Flux_481) / V_fluid
+    d/dt(fluid_C5b_9_5_Cn_Cn_bound) <- (Flux_344 - Flux_482) / V_fluid
+    d/dt(fluid_C5b_9_5_Cn_Vn_bound) <- (Flux_345 - Flux_483) / V_fluid
+    d/dt(fluid_C5b_9_5_Vn_Cn_bound) <- (Flux_346 - Flux_484) / V_fluid
+    d/dt(fluid_C5b_9_5_Vn_Vn_bound) <- (Flux_347 - Flux_485) / V_fluid
+    d/dt(fluid_C5b_9_6_Cn_Cn_bound) <- (Flux_348 - Flux_486) / V_fluid
+    d/dt(fluid_C5b_9_6_Cn_Vn_bound) <- (Flux_349 - Flux_487) / V_fluid
+    d/dt(fluid_C5b_9_6_Vn_Cn_bound) <- (Flux_350 - Flux_488) / V_fluid
+    d/dt(fluid_C5b_9_6_Vn_Vn_bound) <- (Flux_351 - Flux_489) / V_fluid
+    d/dt(fluid_C5b_9_7_Cn_Cn_bound) <- (Flux_352 - Flux_490) / V_fluid
+    d/dt(fluid_C5b_9_7_Cn_Vn_bound) <- (Flux_353 - Flux_491) / V_fluid
+    d/dt(fluid_C5b_9_7_Vn_Cn_bound) <- (Flux_354 - Flux_492) / V_fluid
+    d/dt(fluid_C5b_9_7_Vn_Vn_bound) <- (Flux_355 - Flux_493) / V_fluid
+    d/dt(fluid_C5b_9_8_Cn_Cn_bound) <- (Flux_356 - Flux_494) / V_fluid
+    d/dt(fluid_C5b_9_8_Cn_Vn_bound) <- (Flux_357 - Flux_495) / V_fluid
+    d/dt(fluid_C5b_9_8_Vn_Cn_bound) <- (Flux_358 - Flux_496) / V_fluid
+    d/dt(fluid_C5b_9_8_Vn_Vn_bound) <- (Flux_359 - Flux_497) / V_fluid
+    d/dt(fluid_C5b_9_9_Cn_Cn_bound) <- (Flux_360 - Flux_498) / V_fluid
+    d/dt(fluid_C5b_9_9_Cn_Vn_bound) <- (Flux_361 - Flux_499) / V_fluid
+    d/dt(fluid_C5b_9_9_Vn_Cn_bound) <- (Flux_362 - Flux_500) / V_fluid
+    d/dt(fluid_C5b_9_9_Vn_Vn_bound) <- (Flux_363 - Flux_501) / V_fluid
+    d/dt(fluid_C5b_9_10_Cn_Cn_bound) <- (Flux_364 - Flux_502) / V_fluid
+    d/dt(fluid_C5b_9_10_Cn_Vn_bound) <- (Flux_365 - Flux_503) / V_fluid
+    d/dt(fluid_C5b_9_10_Vn_Cn_bound) <- (Flux_366 - Flux_504) / V_fluid
+    d/dt(fluid_C5b_9_10_Vn_Vn_bound) <- (Flux_367 - Flux_505) / V_fluid
+    d/dt(fluid_C5b_9_11_Cn_Cn_bound) <- (Flux_368 - Flux_506) / V_fluid
+    d/dt(fluid_C5b_9_11_Cn_Vn_bound) <- (Flux_369 - Flux_507) / V_fluid
+    d/dt(fluid_C5b_9_11_Vn_Cn_bound) <- (Flux_370 - Flux_508) / V_fluid
+    d/dt(fluid_C5b_9_11_Vn_Vn_bound) <- (Flux_371 - Flux_509) / V_fluid
+    d/dt(fluid_C5b_9_12_Cn_Cn_bound) <- (Flux_372 - Flux_510) / V_fluid
+    d/dt(fluid_C5b_9_12_Cn_Vn_bound) <- (Flux_373 - Flux_511) / V_fluid
+    d/dt(fluid_C5b_9_12_Vn_Cn_bound) <- (Flux_374 - Flux_512) / V_fluid
+    d/dt(fluid_C5b_9_12_Vn_Vn_bound) <- (Flux_375 - Flux_513) / V_fluid
     d/dt(fluid_C5b_9_16) <- (Flux_515) / V_fluid
     d/dt(fluid_C5b_9_15) <- (Flux_517) / V_fluid
     d/dt(fluid_C5b_9_14) <- (Flux_518) / V_fluid
@@ -2838,95 +2838,95 @@ Bansal_2022_complement_qsp <- function() {
       surface_C5b_9_14_Cn + surface_C5b_9_14_Vn + surface_C5b_9_15_Cn + surface_C5b_9_15_Vn +
       surface_C5b_9_16_Cn + surface_C5b_9_16_Vn
     Lysis <- 100*(surface_MAC / surface_Cells) / (K_m_lysis + surface_MAC / surface_Cells)
-    surface_C3bB_tot <- surface_C3bBopen + surface_C3bBclose
-    fluid_C3bB_tot <- fluid_C3bBopen + fluid_C3bBclose
-    surface_C3bBP_tot <- surface_C3bBPopen + surface_C3bBPclose
+    surface_C3bB_total <- surface_C3bBopen + surface_C3bBclose
+    fluid_C3bB_total <- fluid_C3bBopen + fluid_C3bBclose
+    surface_C3bBP_total <- surface_C3bBPopen + surface_C3bBPclose
     fluid_MAC <- fluid_C5b_9_1 + fluid_C5b_9_2 + fluid_C5b_9_3 + fluid_C5b_9_4 + fluid_C5b_9_5 +
       fluid_C5b_9_6 + fluid_C5b_9_7 + fluid_C5b_9_8 + fluid_C5b_9_9 + fluid_C5b_9_10 +
-      fluid_C5b_9_11 + fluid_C5b_9_12 + fluid_C5b_9_1_bnd_Cn + fluid_C5b_9_1_bnd_Vn +
-      fluid_C5b_9_2_bnd_Cn + fluid_C5b_9_2_bnd_Vn + fluid_C5b_9_3_bnd_Cn + fluid_C5b_9_3_bnd_Vn +
-      fluid_C5b_9_4_bnd_Cn + fluid_C5b_9_4_bnd_Vn + fluid_C5b_9_5_bnd_Cn + fluid_C5b_9_5_bnd_Vn +
-      fluid_C5b_9_6_bnd_Cn + fluid_C5b_9_6_bnd_Vn + fluid_C5b_9_7_bnd_Cn + fluid_C5b_9_7_bnd_Vn +
-      fluid_C5b_9_8_bnd_Cn + fluid_C5b_9_8_bnd_Vn + fluid_C5b_9_9_bnd_Cn + fluid_C5b_9_9_bnd_Vn +
-      fluid_C5b_9_10_bnd_Cn + fluid_C5b_9_10_bnd_Vn + fluid_C5b_9_11_bnd_Cn +
-      fluid_C5b_9_11_bnd_Vn + fluid_C5b_9_12_bnd_Cn + fluid_C5b_9_12_bnd_Vn + fluid_C5b_9_1_Cn +
+      fluid_C5b_9_11 + fluid_C5b_9_12 + fluid_C5b_9_1_Cn_bound + fluid_C5b_9_1_Vn_bound +
+      fluid_C5b_9_2_Cn_bound + fluid_C5b_9_2_Vn_bound + fluid_C5b_9_3_Cn_bound + fluid_C5b_9_3_Vn_bound +
+      fluid_C5b_9_4_Cn_bound + fluid_C5b_9_4_Vn_bound + fluid_C5b_9_5_Cn_bound + fluid_C5b_9_5_Vn_bound +
+      fluid_C5b_9_6_Cn_bound + fluid_C5b_9_6_Vn_bound + fluid_C5b_9_7_Cn_bound + fluid_C5b_9_7_Vn_bound +
+      fluid_C5b_9_8_Cn_bound + fluid_C5b_9_8_Vn_bound + fluid_C5b_9_9_Cn_bound + fluid_C5b_9_9_Vn_bound +
+      fluid_C5b_9_10_Cn_bound + fluid_C5b_9_10_Vn_bound + fluid_C5b_9_11_Cn_bound +
+      fluid_C5b_9_11_Vn_bound + fluid_C5b_9_12_Cn_bound + fluid_C5b_9_12_Vn_bound + fluid_C5b_9_1_Cn +
       fluid_C5b_9_1_Vn + fluid_C5b_9_2_Cn + fluid_C5b_9_2_Vn + fluid_C5b_9_3_Cn + fluid_C5b_9_3_Vn +
       fluid_C5b_9_4_Cn + fluid_C5b_9_4_Vn + fluid_C5b_9_5_Cn + fluid_C5b_9_5_Vn + fluid_C5b_9_6_Cn +
       fluid_C5b_9_6_Vn + fluid_C5b_9_7_Cn + fluid_C5b_9_7_Vn + fluid_C5b_9_8_Cn + fluid_C5b_9_8_Vn +
       fluid_C5b_9_9_Cn + fluid_C5b_9_9_Vn + fluid_C5b_9_10_Cn + fluid_C5b_9_10_Vn +
       fluid_C5b_9_11_Cn + fluid_C5b_9_11_Vn + fluid_C5b_9_12_Cn + fluid_C5b_9_12_Vn +
-      fluid_C5b_9_1_bnd_Cn_Cn + fluid_C5b_9_1_bnd_Cn_Vn + fluid_C5b_9_1_bnd_Vn_Cn +
-      fluid_C5b_9_1_bnd_Vn_Vn + fluid_C5b_9_2_bnd_Cn_Cn + fluid_C5b_9_2_bnd_Cn_Vn +
-      fluid_C5b_9_2_bnd_Vn_Cn + fluid_C5b_9_2_bnd_Vn_Vn + fluid_C5b_9_3_bnd_Cn_Cn +
-      fluid_C5b_9_3_bnd_Cn_Vn + fluid_C5b_9_3_bnd_Vn_Cn + fluid_C5b_9_3_bnd_Vn_Vn +
-      fluid_C5b_9_4_bnd_Cn_Cn + fluid_C5b_9_4_bnd_Cn_Vn + fluid_C5b_9_4_bnd_Vn_Cn +
-      fluid_C5b_9_4_bnd_Vn_Vn + fluid_C5b_9_5_bnd_Cn_Cn + fluid_C5b_9_5_bnd_Cn_Vn +
-      fluid_C5b_9_5_bnd_Vn_Cn + fluid_C5b_9_5_bnd_Vn_Vn + fluid_C5b_9_6_bnd_Cn_Cn +
-      fluid_C5b_9_6_bnd_Cn_Vn + fluid_C5b_9_6_bnd_Vn_Cn + fluid_C5b_9_6_bnd_Vn_Vn +
-      fluid_C5b_9_7_bnd_Cn_Cn + fluid_C5b_9_7_bnd_Cn_Vn + fluid_C5b_9_7_bnd_Vn_Cn +
-      fluid_C5b_9_7_bnd_Vn_Vn + fluid_C5b_9_8_bnd_Cn_Cn + fluid_C5b_9_8_bnd_Cn_Vn +
-      fluid_C5b_9_8_bnd_Vn_Cn + fluid_C5b_9_8_bnd_Vn_Vn + fluid_C5b_9_9_bnd_Cn_Cn +
-      fluid_C5b_9_9_bnd_Cn_Vn + fluid_C5b_9_9_bnd_Vn_Cn + fluid_C5b_9_9_bnd_Vn_Vn +
-      fluid_C5b_9_10_bnd_Cn_Cn + fluid_C5b_9_10_bnd_Cn_Vn + fluid_C5b_9_10_bnd_Vn_Cn +
-      fluid_C5b_9_10_bnd_Vn_Vn + fluid_C5b_9_11_bnd_Cn_Cn + fluid_C5b_9_11_bnd_Cn_Vn +
-      fluid_C5b_9_11_bnd_Vn_Cn + fluid_C5b_9_11_bnd_Vn_Vn + fluid_C5b_9_12_bnd_Cn_Cn +
-      fluid_C5b_9_12_bnd_Cn_Vn + fluid_C5b_9_12_bnd_Vn_Cn + fluid_C5b_9_12_bnd_Vn_Vn +
+      fluid_C5b_9_1_Cn_Cn_bound + fluid_C5b_9_1_Cn_Vn_bound + fluid_C5b_9_1_Vn_Cn_bound +
+      fluid_C5b_9_1_Vn_Vn_bound + fluid_C5b_9_2_Cn_Cn_bound + fluid_C5b_9_2_Cn_Vn_bound +
+      fluid_C5b_9_2_Vn_Cn_bound + fluid_C5b_9_2_Vn_Vn_bound + fluid_C5b_9_3_Cn_Cn_bound +
+      fluid_C5b_9_3_Cn_Vn_bound + fluid_C5b_9_3_Vn_Cn_bound + fluid_C5b_9_3_Vn_Vn_bound +
+      fluid_C5b_9_4_Cn_Cn_bound + fluid_C5b_9_4_Cn_Vn_bound + fluid_C5b_9_4_Vn_Cn_bound +
+      fluid_C5b_9_4_Vn_Vn_bound + fluid_C5b_9_5_Cn_Cn_bound + fluid_C5b_9_5_Cn_Vn_bound +
+      fluid_C5b_9_5_Vn_Cn_bound + fluid_C5b_9_5_Vn_Vn_bound + fluid_C5b_9_6_Cn_Cn_bound +
+      fluid_C5b_9_6_Cn_Vn_bound + fluid_C5b_9_6_Vn_Cn_bound + fluid_C5b_9_6_Vn_Vn_bound +
+      fluid_C5b_9_7_Cn_Cn_bound + fluid_C5b_9_7_Cn_Vn_bound + fluid_C5b_9_7_Vn_Cn_bound +
+      fluid_C5b_9_7_Vn_Vn_bound + fluid_C5b_9_8_Cn_Cn_bound + fluid_C5b_9_8_Cn_Vn_bound +
+      fluid_C5b_9_8_Vn_Cn_bound + fluid_C5b_9_8_Vn_Vn_bound + fluid_C5b_9_9_Cn_Cn_bound +
+      fluid_C5b_9_9_Cn_Vn_bound + fluid_C5b_9_9_Vn_Cn_bound + fluid_C5b_9_9_Vn_Vn_bound +
+      fluid_C5b_9_10_Cn_Cn_bound + fluid_C5b_9_10_Cn_Vn_bound + fluid_C5b_9_10_Vn_Cn_bound +
+      fluid_C5b_9_10_Vn_Vn_bound + fluid_C5b_9_11_Cn_Cn_bound + fluid_C5b_9_11_Cn_Vn_bound +
+      fluid_C5b_9_11_Vn_Cn_bound + fluid_C5b_9_11_Vn_Vn_bound + fluid_C5b_9_12_Cn_Cn_bound +
+      fluid_C5b_9_12_Cn_Vn_bound + fluid_C5b_9_12_Vn_Cn_bound + fluid_C5b_9_12_Vn_Vn_bound +
       fluid_C5b_9_16 + fluid_C5b_9_15 + fluid_C5b_9_14 + fluid_C5b_9_13 + fluid_C5b_9_16_Vn +
       fluid_C5b_9_16_Cn + fluid_C5b_9_15_Vn + fluid_C5b_9_15_Cn + fluid_C5b_9_14_Vn +
       fluid_C5b_9_14_Cn + fluid_C5b_9_13_Vn + fluid_C5b_9_13_Cn
-    Total_C3bBb <- fluid_C3bBb + surface_C3bBb
-    Total_C3bBbP <- fluid_C3bBbP + surface_C3bBbP
-    Total_C3bBb_C3bBbP <- Total_C3bBbP + Total_C3bBb
-    Total_C3bBopen <- fluid_C3bBopen + surface_C3bBopen
-    Total_C3bBPopen <- fluid_C3bBPopen + surface_C3bBPopen
-    Total_C3bBopen_C3bBPopen <- Total_C3bBopen + Total_C3bBPopen
-    Total_C3bBclose <- fluid_C3bBclose + surface_C3bBclose
-    Total_C3bBPclose <- fluid_C3bBPclose + surface_C3bBPclose
-    Total_C3bBclose_C3bBPclose <- Total_C3bBclose + Total_C3bBPclose
-    Total_C3bB <- Total_C3bBclose_C3bBPclose + Total_C3bBopen_C3bBPopen
-    Total_C3b <- fluid_C3b + surface_C3b + fluid_C3bP + surface_C3bP
-    Total_C3bmeta <- fluid_C3b_meta + surface_C3b_meta
-    Total_C3bBbC3b <- fluid_C3bBbC3b + fluid_C3bBbC3bP + surface_C3bBbC3b + surface_C3bBbC3bP
-    Total_Surf_C3bBb <- surface_C3bBb + surface_C3bBbP
-    Total_Fluid_C3bBb <- fluid_C3bBb + fluid_C3bBbP
-    Total_Surf_iC3b_perRBC <- (surface_iC3b + surface_iC3bP) / surface_Cells
-    fluid_MAC_Cn <- fluid_C5b_9_1_bnd_Cn + fluid_C5b_9_2_bnd_Cn + fluid_C5b_9_3_bnd_Cn +
-      fluid_C5b_9_4_bnd_Cn + fluid_C5b_9_5_bnd_Cn + fluid_C5b_9_6_bnd_Cn + fluid_C5b_9_7_bnd_Cn +
-      fluid_C5b_9_8_bnd_Cn + fluid_C5b_9_9_bnd_Cn + fluid_C5b_9_10_bnd_Cn + fluid_C5b_9_11_bnd_Cn +
-      fluid_C5b_9_12_bnd_Cn + fluid_C5b_9_1_Cn + fluid_C5b_9_2_Cn + fluid_C5b_9_3_Cn +
+    C3bBb_total <- fluid_C3bBb + surface_C3bBb
+    C3bBbP_total <- fluid_C3bBbP + surface_C3bBbP
+    C3bBb_C3bBbP_total <- C3bBbP_total + C3bBb_total
+    C3bBopen_total <- fluid_C3bBopen + surface_C3bBopen
+    C3bBPopen_total <- fluid_C3bBPopen + surface_C3bBPopen
+    C3bBopen_C3bBPopen_total <- C3bBopen_total + C3bBPopen_total
+    C3bBclose_total <- fluid_C3bBclose + surface_C3bBclose
+    C3bBPclose_total <- fluid_C3bBPclose + surface_C3bBPclose
+    C3bBclose_C3bBPclose_total <- C3bBclose_total + C3bBPclose_total
+    C3bB_total <- C3bBclose_C3bBPclose_total + C3bBopen_C3bBPopen_total
+    C3b_total <- fluid_C3b + surface_C3b + fluid_C3bP + surface_C3bP
+    C3bmeta_total <- fluid_C3b_meta + surface_C3b_meta
+    C3bBbC3b_total <- fluid_C3bBbC3b + fluid_C3bBbC3bP + surface_C3bBbC3b + surface_C3bBbC3bP
+    Surf_C3bBb_total <- surface_C3bBb + surface_C3bBbP
+    Fluid_C3bBb_total <- fluid_C3bBb + fluid_C3bBbP
+    Surf_iC3b_perRBC_total <- (surface_iC3b + surface_iC3bP) / surface_Cells
+    fluid_MAC_Cn <- fluid_C5b_9_1_Cn_bound + fluid_C5b_9_2_Cn_bound + fluid_C5b_9_3_Cn_bound +
+      fluid_C5b_9_4_Cn_bound + fluid_C5b_9_5_Cn_bound + fluid_C5b_9_6_Cn_bound + fluid_C5b_9_7_Cn_bound +
+      fluid_C5b_9_8_Cn_bound + fluid_C5b_9_9_Cn_bound + fluid_C5b_9_10_Cn_bound + fluid_C5b_9_11_Cn_bound +
+      fluid_C5b_9_12_Cn_bound + fluid_C5b_9_1_Cn + fluid_C5b_9_2_Cn + fluid_C5b_9_3_Cn +
       fluid_C5b_9_4_Cn + fluid_C5b_9_5_Cn + fluid_C5b_9_6_Cn + fluid_C5b_9_7_Cn + fluid_C5b_9_8_Cn +
       fluid_C5b_9_9_Cn + fluid_C5b_9_10_Cn + fluid_C5b_9_11_Cn + fluid_C5b_9_12_Cn +
-      2*fluid_C5b_9_1_bnd_Cn_Cn + fluid_C5b_9_1_bnd_Cn_Vn + fluid_C5b_9_1_bnd_Vn_Cn +
-      2*fluid_C5b_9_2_bnd_Cn_Cn + fluid_C5b_9_2_bnd_Cn_Vn + fluid_C5b_9_2_bnd_Vn_Cn +
-      2*fluid_C5b_9_3_bnd_Cn_Cn + fluid_C5b_9_3_bnd_Cn_Vn + fluid_C5b_9_3_bnd_Vn_Cn +
-      2*fluid_C5b_9_4_bnd_Cn_Cn + fluid_C5b_9_4_bnd_Cn_Vn + fluid_C5b_9_4_bnd_Vn_Cn +
-      2*fluid_C5b_9_5_bnd_Cn_Cn + fluid_C5b_9_5_bnd_Cn_Vn + fluid_C5b_9_5_bnd_Vn_Cn +
-      2*fluid_C5b_9_6_bnd_Cn_Cn + fluid_C5b_9_6_bnd_Cn_Vn + fluid_C5b_9_6_bnd_Vn_Cn +
-      2*fluid_C5b_9_7_bnd_Cn_Cn + fluid_C5b_9_7_bnd_Cn_Vn + fluid_C5b_9_7_bnd_Vn_Cn +
-      2*fluid_C5b_9_8_bnd_Cn_Cn + fluid_C5b_9_8_bnd_Cn_Vn + fluid_C5b_9_8_bnd_Vn_Cn +
-      2*fluid_C5b_9_9_bnd_Cn_Cn + fluid_C5b_9_9_bnd_Cn_Vn + fluid_C5b_9_9_bnd_Vn_Cn +
-      2*fluid_C5b_9_10_bnd_Cn_Cn + fluid_C5b_9_10_bnd_Cn_Vn + fluid_C5b_9_10_bnd_Vn_Cn +
-      2*fluid_C5b_9_11_bnd_Cn_Cn + fluid_C5b_9_11_bnd_Cn_Vn + fluid_C5b_9_11_bnd_Vn_Cn +
-      2*fluid_C5b_9_12_bnd_Cn_Cn + fluid_C5b_9_12_bnd_Cn_Vn + fluid_C5b_9_12_bnd_Vn_Cn +
+      2*fluid_C5b_9_1_Cn_Cn_bound + fluid_C5b_9_1_Cn_Vn_bound + fluid_C5b_9_1_Vn_Cn_bound +
+      2*fluid_C5b_9_2_Cn_Cn_bound + fluid_C5b_9_2_Cn_Vn_bound + fluid_C5b_9_2_Vn_Cn_bound +
+      2*fluid_C5b_9_3_Cn_Cn_bound + fluid_C5b_9_3_Cn_Vn_bound + fluid_C5b_9_3_Vn_Cn_bound +
+      2*fluid_C5b_9_4_Cn_Cn_bound + fluid_C5b_9_4_Cn_Vn_bound + fluid_C5b_9_4_Vn_Cn_bound +
+      2*fluid_C5b_9_5_Cn_Cn_bound + fluid_C5b_9_5_Cn_Vn_bound + fluid_C5b_9_5_Vn_Cn_bound +
+      2*fluid_C5b_9_6_Cn_Cn_bound + fluid_C5b_9_6_Cn_Vn_bound + fluid_C5b_9_6_Vn_Cn_bound +
+      2*fluid_C5b_9_7_Cn_Cn_bound + fluid_C5b_9_7_Cn_Vn_bound + fluid_C5b_9_7_Vn_Cn_bound +
+      2*fluid_C5b_9_8_Cn_Cn_bound + fluid_C5b_9_8_Cn_Vn_bound + fluid_C5b_9_8_Vn_Cn_bound +
+      2*fluid_C5b_9_9_Cn_Cn_bound + fluid_C5b_9_9_Cn_Vn_bound + fluid_C5b_9_9_Vn_Cn_bound +
+      2*fluid_C5b_9_10_Cn_Cn_bound + fluid_C5b_9_10_Cn_Vn_bound + fluid_C5b_9_10_Vn_Cn_bound +
+      2*fluid_C5b_9_11_Cn_Cn_bound + fluid_C5b_9_11_Cn_Vn_bound + fluid_C5b_9_11_Vn_Cn_bound +
+      2*fluid_C5b_9_12_Cn_Cn_bound + fluid_C5b_9_12_Cn_Vn_bound + fluid_C5b_9_12_Vn_Cn_bound +
       fluid_C5b_9_16_Cn + fluid_C5b_9_15_Cn + fluid_C5b_9_14_Cn + fluid_C5b_9_13_Cn
-    fluid_MAC_Vn <- fluid_C5b_9_1_bnd_Vn + fluid_C5b_9_2_bnd_Vn + fluid_C5b_9_3_bnd_Vn +
-      fluid_C5b_9_4_bnd_Vn + fluid_C5b_9_5_bnd_Vn + fluid_C5b_9_6_bnd_Vn + fluid_C5b_9_7_bnd_Vn +
-      fluid_C5b_9_8_bnd_Vn + fluid_C5b_9_9_bnd_Vn + fluid_C5b_9_10_bnd_Vn + fluid_C5b_9_11_bnd_Vn +
-      fluid_C5b_9_12_bnd_Vn + fluid_C5b_9_1_Vn + fluid_C5b_9_2_Vn + fluid_C5b_9_3_Vn +
+    fluid_MAC_Vn <- fluid_C5b_9_1_Vn_bound + fluid_C5b_9_2_Vn_bound + fluid_C5b_9_3_Vn_bound +
+      fluid_C5b_9_4_Vn_bound + fluid_C5b_9_5_Vn_bound + fluid_C5b_9_6_Vn_bound + fluid_C5b_9_7_Vn_bound +
+      fluid_C5b_9_8_Vn_bound + fluid_C5b_9_9_Vn_bound + fluid_C5b_9_10_Vn_bound + fluid_C5b_9_11_Vn_bound +
+      fluid_C5b_9_12_Vn_bound + fluid_C5b_9_1_Vn + fluid_C5b_9_2_Vn + fluid_C5b_9_3_Vn +
       fluid_C5b_9_4_Vn + fluid_C5b_9_5_Vn + fluid_C5b_9_6_Vn + fluid_C5b_9_7_Vn + fluid_C5b_9_8_Vn +
       fluid_C5b_9_9_Vn + fluid_C5b_9_10_Vn + fluid_C5b_9_11_Vn + fluid_C5b_9_12_Vn +
-      fluid_C5b_9_1_bnd_Cn_Vn + fluid_C5b_9_1_bnd_Vn_Cn + 2*fluid_C5b_9_1_bnd_Vn_Vn +
-      fluid_C5b_9_2_bnd_Cn_Vn + fluid_C5b_9_2_bnd_Vn_Cn + 2*fluid_C5b_9_2_bnd_Vn_Vn +
-      fluid_C5b_9_3_bnd_Cn_Vn + fluid_C5b_9_3_bnd_Vn_Cn + 2*fluid_C5b_9_3_bnd_Vn_Vn +
-      fluid_C5b_9_4_bnd_Cn_Vn + fluid_C5b_9_4_bnd_Vn_Cn + 2*fluid_C5b_9_4_bnd_Vn_Vn +
-      fluid_C5b_9_5_bnd_Cn_Vn + fluid_C5b_9_5_bnd_Vn_Cn + 2*fluid_C5b_9_5_bnd_Vn_Vn +
-      fluid_C5b_9_6_bnd_Cn_Vn + fluid_C5b_9_6_bnd_Vn_Cn + 2*fluid_C5b_9_6_bnd_Vn_Vn +
-      fluid_C5b_9_7_bnd_Cn_Vn + fluid_C5b_9_7_bnd_Vn_Cn + 2*fluid_C5b_9_7_bnd_Vn_Vn +
-      fluid_C5b_9_8_bnd_Cn_Vn + fluid_C5b_9_8_bnd_Vn_Cn + 2*fluid_C5b_9_8_bnd_Vn_Vn +
-      fluid_C5b_9_9_bnd_Cn_Vn + fluid_C5b_9_9_bnd_Vn_Cn + 2*fluid_C5b_9_9_bnd_Vn_Vn +
-      fluid_C5b_9_10_bnd_Cn_Vn + fluid_C5b_9_10_bnd_Vn_Cn + 2*fluid_C5b_9_10_bnd_Vn_Vn +
-      fluid_C5b_9_11_bnd_Cn_Vn + fluid_C5b_9_11_bnd_Vn_Cn + 2*fluid_C5b_9_11_bnd_Vn_Vn +
-      fluid_C5b_9_12_bnd_Cn_Vn + fluid_C5b_9_12_bnd_Vn_Cn + 2*fluid_C5b_9_12_bnd_Vn_Vn +
+      fluid_C5b_9_1_Cn_Vn_bound + fluid_C5b_9_1_Vn_Cn_bound + 2*fluid_C5b_9_1_Vn_Vn_bound +
+      fluid_C5b_9_2_Cn_Vn_bound + fluid_C5b_9_2_Vn_Cn_bound + 2*fluid_C5b_9_2_Vn_Vn_bound +
+      fluid_C5b_9_3_Cn_Vn_bound + fluid_C5b_9_3_Vn_Cn_bound + 2*fluid_C5b_9_3_Vn_Vn_bound +
+      fluid_C5b_9_4_Cn_Vn_bound + fluid_C5b_9_4_Vn_Cn_bound + 2*fluid_C5b_9_4_Vn_Vn_bound +
+      fluid_C5b_9_5_Cn_Vn_bound + fluid_C5b_9_5_Vn_Cn_bound + 2*fluid_C5b_9_5_Vn_Vn_bound +
+      fluid_C5b_9_6_Cn_Vn_bound + fluid_C5b_9_6_Vn_Cn_bound + 2*fluid_C5b_9_6_Vn_Vn_bound +
+      fluid_C5b_9_7_Cn_Vn_bound + fluid_C5b_9_7_Vn_Cn_bound + 2*fluid_C5b_9_7_Vn_Vn_bound +
+      fluid_C5b_9_8_Cn_Vn_bound + fluid_C5b_9_8_Vn_Cn_bound + 2*fluid_C5b_9_8_Vn_Vn_bound +
+      fluid_C5b_9_9_Cn_Vn_bound + fluid_C5b_9_9_Vn_Cn_bound + 2*fluid_C5b_9_9_Vn_Vn_bound +
+      fluid_C5b_9_10_Cn_Vn_bound + fluid_C5b_9_10_Vn_Cn_bound + 2*fluid_C5b_9_10_Vn_Vn_bound +
+      fluid_C5b_9_11_Cn_Vn_bound + fluid_C5b_9_11_Vn_Cn_bound + 2*fluid_C5b_9_11_Vn_Vn_bound +
+      fluid_C5b_9_12_Cn_Vn_bound + fluid_C5b_9_12_Vn_Cn_bound + 2*fluid_C5b_9_12_Vn_Vn_bound +
       fluid_C5b_9_16_Vn + fluid_C5b_9_15_Vn + fluid_C5b_9_14_Vn + fluid_C5b_9_13_Vn
     surface_MAC_Cn <- surface_C5b_9_1_Cn + surface_C5b_9_2_Cn + surface_C5b_9_3_Cn +
       surface_C5b_9_4_Cn + surface_C5b_9_5_Cn + surface_C5b_9_6_Cn + surface_C5b_9_7_Cn +
@@ -2942,7 +2942,7 @@ Bansal_2022_complement_qsp <- function() {
     fluid_MAC_Vn_ratio <- ifelse(fluid_MAC > 0, fluid_MAC_Vn / fluid_MAC, 0)
     surface_MAC_Cn_ratio <- ifelse(surface_MAC > 0, surface_MAC_Cn / surface_MAC, 0)
     surface_MAC_Vn_ratio <- ifelse(surface_MAC > 0, surface_MAC_Vn / surface_MAC, 0)
-    Total_MAC_Cn_ratio <- ifelse((surface_MAC + fluid_MAC) > 0, (surface_MAC_Cn + fluid_MAC_Cn) / (surface_MAC + fluid_MAC), 0)
-    Total_MAC_Vn_ratio <- ifelse((surface_MAC + fluid_MAC) > 0, (surface_MAC_Vn + fluid_MAC_Vn) / (surface_MAC + fluid_MAC), 0)
+    MAC_Cn_ratio_total <- ifelse((surface_MAC + fluid_MAC) > 0, (surface_MAC_Cn + fluid_MAC_Cn) / (surface_MAC + fluid_MAC), 0)
+    MAC_Vn_ratio_total <- ifelse((surface_MAC + fluid_MAC) > 0, (surface_MAC_Vn + fluid_MAC_Vn) / (surface_MAC + fluid_MAC), 0)
   })
 }

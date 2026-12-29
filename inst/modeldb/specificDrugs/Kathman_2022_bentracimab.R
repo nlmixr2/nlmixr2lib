@@ -191,8 +191,8 @@ Kathman_2022_bentracimab <- function() {
     addSd <- 332; label("Additive residual error, total TICA (nmol/L)") # Kathman 2022 Table 3, 'Total TICA: Additive SD = 332'
     propSd_tam <- 0.231; label("Proportional residual error, total TAM (fraction)") # Kathman 2022 Table 3, 'Total TAM: 23.1%'
     propSd_Cc_target <- 0.282; label("Proportional residual error, uncomplexed PB2452 (fraction)") # Kathman 2022 Table 3, 'Uncomplexed PB2452: 28.2%'
-    propSd_Ctotal_target <- 0.137; label("Proportional residual error, total PB2452 (fraction)") # Kathman 2022 Table 3, 'Total PB2452: 13.7%'
-    addSd_Ctotal_target <- 504; label("Additive residual error, total PB2452 (nmol/L)") # Kathman 2022 Table 3, 'Total PB2452: Additive SD = 504'
+    propSd_Cc_target_total <- 0.137; label("Proportional residual error, total PB2452 (fraction)") # Kathman 2022 Table 3, 'Total PB2452: 13.7%'
+    addSd_Cc_target_total <- 504; label("Additive residual error, total PB2452 (nmol/L)") # Kathman 2022 Table 3, 'Total PB2452: Additive SD = 504'
     addSd_PRU <- 20.3; label("Additive residual error, PRU (unitless)") # Kathman 2022 Table 3, 'PRU: Additive SD = 20.3'
   })
 
@@ -283,14 +283,14 @@ Kathman_2022_bentracimab <- function() {
     Cc <- ctica + complex / vc_target
     Cc_tam <- ctam + complex_tam / vc_target
     Cc_target <- ctarget
-    Ctotal_target <- (target + complex + complex_tam) / vc_target
+    Cc_target_total <- (target + complex + complex_tam) / vc_target
     PRU <- rbase * (1 - emax * ctica^hill / (ec50^hill + ctica^hill) -
       emax_tam * ctam^hill / (ec50_tam^hill + ctam^hill))
 
     Cc ~ prop(propSd) + add(addSd)
     Cc_tam ~ prop(propSd_tam)
     Cc_target ~ prop(propSd_Cc_target)
-    Ctotal_target ~ prop(propSd_Ctotal_target) + add(addSd_Ctotal_target)
+    Cc_target_total ~ prop(propSd_Cc_target_total) + add(addSd_Cc_target_total)
     PRU ~ add(addSd_PRU)
   })
 }

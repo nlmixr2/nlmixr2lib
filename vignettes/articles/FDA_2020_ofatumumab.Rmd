@@ -137,7 +137,7 @@ BLA 125326 SUPPL-70, PDF pp. 350-363):
 | Correlations `(ka, CL, kdes)` | -0.169, 0.802, 0.239 | covariances `rho * sd_i * sd_j` | Table 2-1, p. 12 (PDF p. 352) |
 | IIV SD: `F`, `Q`, `Vc`, `ke(P)`, `R0`, `ksyn0` | 0.252, 0.425, 0.2, 1.07, 0.434, 0.159 | squared variances `SD^2` | Table 2-1, p. 12 (PDF p. 352) |
 | Residual error: `a` (add), `b` (prop) | 0.0322 mg/L, 0.267 | `addSd = 0.0322`, `propSd = 0.267` | Table 2-1, p. 12 (PDF p. 352) |
-| Structural model (2-cmt QSS TMDD, `ksyn(t)`) | n/a | 4 ODE states (`depot`, `central`, `peripheral1`, `total_target`) | Appendix 1 Results, p. 11 (PDF p. 351) |
+| Structural model (2-cmt QSS TMDD, `ksyn(t)`) | n/a | 4 ODE states (`depot`, `central`, `peripheral1`, `target_total`) | Appendix 1 Results, p. 11 (PDF p. 351) |
 
 # Virtual cohort
 

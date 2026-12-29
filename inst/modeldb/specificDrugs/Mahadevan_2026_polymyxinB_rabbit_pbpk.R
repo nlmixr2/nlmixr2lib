@@ -277,7 +277,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     kp_gut <- exp(lkp_gut)
     kp_rest <- exp(lkp_rest)
 
-    fuelf <- fu / (0.6 + 0.4 * fu)
+    fu_elf <- fu / (0.6 + 0.4 * fu)
 
     # Renal passive vascular<->extravascular diffusion (L/h): Pappkidney * SA * 3.6.
     psdiff <- papp_kid * sa_kid * 3.6
@@ -338,7 +338,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     d/dt(a_adipose) <- q_adipose * cart - q_adipose * (cadi / kp_adipose)
     d/dt(a_gut) <- q_gut * cart - q_gut * (cgi / kp_gut)
     d/dt(a_lung) <- q_lung * cven - q_lung * (clun / kp_lung) -
-      ps_lung_elf * (clun / kpu_lung) + ps_lung_elf * celf * fuelf
+      ps_lung_elf * (clun / kpu_lung) + ps_lung_elf * celf * fu_elf
     d/dt(a_liver) <- q_hepart * cart + q_spleen * (cspl / kp_spleen) +
       q_gut * (cgi / kp_gut) - q_liver * (cliv / kp_liver) -
       clint * fu * (cliv / kp_liver)
@@ -351,7 +351,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     d/dt(a_kidney_bound) <- k_binding_kidney * a_kidney_ev - kunbind * a_kidney_bound
     d/dt(a_rest) <- q_rest * cart - q_rest * (crest / kp_rest)
     d/dt(depot) <- -kasc * depot
-    d/dt(a_elf) <- ps_lung_elf * (clun / kpu_lung) - ps_lung_elf * celf * fuelf - cl_elf * celf
+    d/dt(a_elf) <- ps_lung_elf * (clun / kpu_lung) - ps_lung_elf * celf * fu_elf - cl_elf * celf
 
     # ================================================================
     # 6. Observations. Plasma (venous) is the error-bearing endpoint; the

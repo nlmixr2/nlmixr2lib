@@ -93,7 +93,7 @@ $$C_c = \tfrac{1}{2}\left[\left(\tfrac{A_3}{V_3} - A_4 - K_M\right) +
 
 Free drug is cleared linearly at `CL`; the complex, whose amount is
 `central - Cc * vc`, is internalized at `kint`. Total CD4 receptor
-(`total_target`, expressed as a drug-equivalent concentration) turns over with
+(`target_total`, expressed as a drug-equivalent concentration) turns over with
 zero-order synthesis and first-order degradation. The authors fixed
 `kdeg = kint` to avoid over-parameterization, which makes total receptor
 constant at `RTOT0` and pins `ksyn = kint * RTOT0`.
@@ -163,7 +163,7 @@ table below collects them.
 | `lq` | not applicable | 1.86 mL/h | Table 1, row `Q (mL/h)` |
 | `lvp` | not applicable | 0.12 mL | Table 1, row `V 4 (mL)` |
 | `lkm` | 0.14 ug/mL | 12.73 ug/mL | Table 1, row `K M (ug/mL)` |
-| `lrbase_total_target` | 174.7 ug/mL | 11.73 ug/mL | Table 1, row `RTOT 0 (ug/mL)` |
+| `lrbase_target_total` | 174.7 ug/mL | 11.73 ug/mL | Table 1, row `RTOT 0 (ug/mL)` |
 | `lkint` (= `kdeg`) | 0.0027 /h | 0.0036 /h | Table 1, row `k int (1/h)`; equality with `kdeg` from the text after eq 5 |
 | `ksyn` | derived | derived | `kdeg * RTOT0`, implied by the eq 4 initial condition `A4(0) = RTOT0` |
 | `etalcl` | 0.87 | 0.29 | Table 1, row `omega CL` (variance; footnote a) |
@@ -199,8 +199,8 @@ chk <- solveIt(zNb, ev)
 
 rtot0 <- 174.7
 km    <- 0.14
-maxReceptorDrift <- max(abs(chk$total_target - rtot0))
-bound     <- chk$total_target * chk$Cc / (km + chk$Cc)
+maxReceptorDrift <- max(abs(chk$target_total - rtot0))
+bound     <- chk$target_total * chk$Cc / (km + chk$Cc)
 ctotModel <- chk$central / 0.73   # vc, Table 1 Nb457 row "V 3 (mL)"
 maxMassBalanceError <- max(abs(ctotModel - (chk$Cc + bound)) / pmax(ctotModel, 1e-12))
 

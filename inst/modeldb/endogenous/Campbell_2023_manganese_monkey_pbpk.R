@@ -81,7 +81,7 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    bound_lung = list(
+    lung_bound = list(
       analyte = "Manganese, bound to saturable tissue binding sites",
       units = "ug",
       specimen = "tissue",
@@ -117,7 +117,7 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    bound_liver = list(
+    liver_bound = list(
       analyte = "Manganese, bound to saturable tissue binding sites",
       units = "ug",
       specimen = "tissue",
@@ -159,7 +159,7 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    bound_brain_globus_pallidus = list(
+    brain_globus_pallidus_bound = list(
       analyte = "Manganese, bound to saturable tissue binding sites",
       units = "ug",
       specimen = "tissue",
@@ -171,7 +171,7 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    bound_brain_olfactory_bulb = list(
+    brain_olfactory_bulb_bound = list(
       analyte = "Manganese, bound to saturable tissue binding sites",
       units = "ug",
       specimen = "tissue",
@@ -183,7 +183,7 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    bound_brain_cerebellum = list(
+    brain_cerebellum_bound = list(
       analyte = "Manganese, bound to saturable tissue binding sites",
       units = "ug",
       specimen = "tissue",
@@ -195,7 +195,7 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    bound_pituitary = list(
+    pituitary_bound = list(
       analyte = "Manganese, bound to saturable tissue binding sites",
       units = "ug",
       specimen = "tissue",
@@ -213,7 +213,7 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    bound_bone = list(
+    bone_bound = list(
       analyte = "Manganese, bound to saturable tissue binding sites",
       units = "ug",
       specimen = "tissue",
@@ -231,7 +231,7 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    bound_other = list(
+    other_bound = list(
       analyte = "Manganese, bound to saturable tissue binding sites",
       units = "ug",
       specimen = "tissue",
@@ -285,7 +285,7 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    bound_lung_mn54 = list(
+    lung_mn54_bound = list(
       analyte = "Manganese-54 (radiotracer), bound to saturable tissue binding sites",
       units = "ug",
       specimen = "tissue",
@@ -315,7 +315,7 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    bound_liver_mn54 = list(
+    liver_mn54_bound = list(
       analyte = "Manganese-54 (radiotracer), bound to saturable tissue binding sites",
       units = "ug",
       specimen = "tissue",
@@ -357,7 +357,7 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    bound_brain_globus_pallidus_mn54 = list(
+    brain_globus_pallidus_mn54_bound = list(
       analyte = "Manganese-54 (radiotracer), bound to saturable tissue binding sites",
       units = "ug",
       specimen = "tissue",
@@ -369,7 +369,7 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    bound_brain_olfactory_bulb_mn54 = list(
+    brain_olfactory_bulb_mn54_bound = list(
       analyte = "Manganese-54 (radiotracer), bound to saturable tissue binding sites",
       units = "ug",
       specimen = "tissue",
@@ -381,7 +381,7 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    bound_brain_cerebellum_mn54 = list(
+    brain_cerebellum_mn54_bound = list(
       analyte = "Manganese-54 (radiotracer), bound to saturable tissue binding sites",
       units = "ug",
       specimen = "tissue",
@@ -393,7 +393,7 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    bound_pituitary_mn54 = list(
+    pituitary_mn54_bound = list(
       analyte = "Manganese-54 (radiotracer), bound to saturable tissue binding sites",
       units = "ug",
       specimen = "tissue",
@@ -411,7 +411,7 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    bound_bone_mn54 = list(
+    bone_mn54_bound = list(
       analyte = "Manganese-54 (radiotracer), bound to saturable tissue binding sites",
       units = "ug",
       specimen = "tissue",
@@ -429,7 +429,7 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    bound_other_mn54 = list(
+    other_mn54_bound = list(
       analyte = "Manganese-54 (radiotracer), bound to saturable tissue binding sites",
       units = "ug",
       specimen = "tissue",
@@ -804,14 +804,14 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
     bcap_pt <- bmax_pituitary * v_pit
 
     # ---- FREE binding sites: bulk Mn and 54Mn compete for the same sites
-    bf_li <- bcap_li - bound_liver - bound_liver_mn54
-    bf_lu <- bcap_lu - bound_lung - bound_lung_mn54
-    bf_bo <- bcap_bo - bound_bone - bound_bone_mn54
-    bf_ot <- bcap_ot - bound_other - bound_other_mn54
-    bf_gp <- bcap_gp - bound_brain_globus_pallidus - bound_brain_globus_pallidus_mn54
-    bf_cb <- bcap_cb - bound_brain_cerebellum - bound_brain_cerebellum_mn54
-    bf_ob <- bcap_ob - bound_brain_olfactory_bulb - bound_brain_olfactory_bulb_mn54
-    bf_pt <- bcap_pt - bound_pituitary - bound_pituitary_mn54
+    bf_li <- bcap_li - liver_bound - liver_mn54_bound
+    bf_lu <- bcap_lu - lung_bound - lung_mn54_bound
+    bf_bo <- bcap_bo - bone_bound - bone_mn54_bound
+    bf_ot <- bcap_ot - other_bound - other_mn54_bound
+    bf_gp <- bcap_gp - brain_globus_pallidus_bound - brain_globus_pallidus_mn54_bound
+    bf_cb <- bcap_cb - brain_cerebellum_bound - brain_cerebellum_mn54_bound
+    bf_ob <- bcap_ob - brain_olfactory_bulb_bound - brain_olfactory_bulb_mn54_bound
+    bf_pt <- bcap_pt - pituitary_bound - pituitary_mn54_bound
 
     # =====================================================================
     # Concentrations. Tissue vascular sub-pools are 3% of organ volume.
@@ -893,8 +893,8 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
     d/dt(depot_lung) <- Rinh_lung - kdep_lu * depot_lung - kshal_lu * depot_lung
     d/dt(lung_vas) <- qc * (c_ven - c_lung_vas) + kout_lu * lung - kin_lu * lung_vas
     d/dt(lung) <- kin_lu * lung_vas - kout_lu * lung +
-      kdr_lu * bound_lung - ka_bind * bf_lu * c_lung + kdep_lu * depot_lung
-    d/dt(bound_lung) <- -kdr_lu * bound_lung + ka_bind * bf_lu * c_lung
+      kdr_lu * lung_bound - ka_bind * bf_lu * c_lung + kdep_lu * depot_lung
+    d/dt(lung_bound) <- -kdr_lu * lung_bound + ka_bind * bf_lu * c_lung
     # ---- nose ------------------------------------------------------------
     d/dt(depot_nasal) <- Rinh_nasal - kdep_nr * depot_nasal
     d/dt(nasal_respiratory) <- q_nose * (c_art - c_nasal_vas) + kdep_nr * depot_nasal
@@ -902,8 +902,8 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
     # ---- liver -----------------------------------------------------------
     d/dt(liver_vas) <- q_liver * (c_art - c_liver_vas) + kout_li * liver - kin_li * liver_vas
     d/dt(liver) <- kin_li * liver_vas - kout_li * liver +
-      kdr_li * bound_liver - ka_bind * bf_li * c_liver - Rbile + Rabs_liver
-    d/dt(bound_liver) <- -kdr_li * bound_liver + ka_bind * bf_li * c_liver
+      kdr_li * liver_bound - ka_bind * bf_li * c_liver - Rbile + Rabs_liver
+    d/dt(liver_bound) <- -kdr_li * liver_bound + ka_bind * bf_li * c_liver
     # ---- gut -------------------------------------------------------------
     d/dt(gut_lumen) <- Rdiet * diet_on * (1 - f_diet_uptake) - kgi * gut_lumen
     d/dt(enterocyte) <- f_enterocyte * kgi * gut_lumen - kent * enterocyte
@@ -916,30 +916,30 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
       kout_cb * brain_cerebellum + kout_pt * pituitary -
       (kin_gp + kin_ob + kin_cb + kin_pt) * brain_vascular
     d/dt(brain_globus_pallidus) <- kin_gp * brain_vascular - kout_gp * brain_globus_pallidus +
-      kdr_gp * bound_brain_globus_pallidus - ka_bind * bf_gp * c_gp
-    d/dt(bound_brain_globus_pallidus) <- -kdr_gp * bound_brain_globus_pallidus +
+      kdr_gp * brain_globus_pallidus_bound - ka_bind * bf_gp * c_gp
+    d/dt(brain_globus_pallidus_bound) <- -kdr_gp * brain_globus_pallidus_bound +
       ka_bind * bf_gp * c_gp
     # Olfactory bulb uniquely also receives the direct nose-to-brain input.
     d/dt(brain_olfactory_bulb) <- kin_ob * brain_vascular - kout_ob * brain_olfactory_bulb +
-      kdr_ob * bound_brain_olfactory_bulb - ka_bind * bf_ob * c_ob + knp_ob * depot_brain
-    d/dt(bound_brain_olfactory_bulb) <- -kdr_ob * bound_brain_olfactory_bulb +
+      kdr_ob * brain_olfactory_bulb_bound - ka_bind * bf_ob * c_ob + knp_ob * depot_brain
+    d/dt(brain_olfactory_bulb_bound) <- -kdr_ob * brain_olfactory_bulb_bound +
       ka_bind * bf_ob * c_ob
     d/dt(brain_cerebellum) <- kin_cb * brain_vascular - kout_cb * brain_cerebellum +
-      kdr_cb * bound_brain_cerebellum - ka_bind * bf_cb * c_cb
-    d/dt(bound_brain_cerebellum) <- -kdr_cb * bound_brain_cerebellum + ka_bind * bf_cb * c_cb
+      kdr_cb * brain_cerebellum_bound - ka_bind * bf_cb * c_cb
+    d/dt(brain_cerebellum_bound) <- -kdr_cb * brain_cerebellum_bound + ka_bind * bf_cb * c_cb
     d/dt(pituitary) <- kin_pt * brain_vascular - kout_pt * pituitary +
-      kdr_pt * bound_pituitary - ka_bind * bf_pt * c_pit
-    d/dt(bound_pituitary) <- -kdr_pt * bound_pituitary + ka_bind * bf_pt * c_pit
+      kdr_pt * pituitary_bound - ka_bind * bf_pt * c_pit
+    d/dt(pituitary_bound) <- -kdr_pt * pituitary_bound + ka_bind * bf_pt * c_pit
     # ---- bone ------------------------------------------------------------
     d/dt(bone_vas) <- q_bone * (c_art - c_bone_vas) + kout_bo * bone - kin_bo * bone_vas
     d/dt(bone) <- kin_bo * bone_vas - kout_bo * bone +
-      kdr_bo * bound_bone - ka_bind * bf_bo * c_bone
-    d/dt(bound_bone) <- -kdr_bo * bound_bone + ka_bind * bf_bo * c_bone
+      kdr_bo * bone_bound - ka_bind * bf_bo * c_bone
+    d/dt(bone_bound) <- -kdr_bo * bone_bound + ka_bind * bf_bo * c_bone
     # ---- rest of body ----------------------------------------------------
     d/dt(other_vas) <- q_other * (c_art - c_other_vas) + kout_ot * other - kin_ot * other_vas
     d/dt(other) <- kin_ot * other_vas - kout_ot * other +
-      kdr_ot * bound_other - ka_bind * bf_ot * c_other
-    d/dt(bound_other) <- -kdr_ot * bound_other + ka_bind * bf_ot * c_other
+      kdr_ot * other_bound - ka_bind * bf_ot * c_other
+    d/dt(other_bound) <- -kdr_ot * other_bound + ka_bind * bf_ot * c_other
     # ---- blood -----------------------------------------------------------
     d/dt(arterial) <- qc * c_lung_vas - qc * c_art + kshal_lu * depot_lung
     d/dt(venous) <- q_liver * c_liver_vas + q_brain * c_brain_vas +
@@ -958,16 +958,16 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
     d/dt(lung_vas_mn54) <- qc * (t_c_ven - t_c_lung_vas) + kout_lu * lung_mn54 -
       kin_lu * lung_vas_mn54
     d/dt(lung_mn54) <- kin_lu * lung_vas_mn54 - kout_lu * lung_mn54 +
-      kdr_lu * bound_lung_mn54 - ka_bind * bf_lu * t_c_lung + kdep_lu * depot_lung_mn54
-    d/dt(bound_lung_mn54) <- -kdr_lu * bound_lung_mn54 + ka_bind * bf_lu * t_c_lung
+      kdr_lu * lung_mn54_bound - ka_bind * bf_lu * t_c_lung + kdep_lu * depot_lung_mn54
+    d/dt(lung_mn54_bound) <- -kdr_lu * lung_mn54_bound + ka_bind * bf_lu * t_c_lung
     d/dt(nasal_respiratory_mn54) <- q_nose * (t_c_art - t_c_nasal_vas)
     d/dt(depot_ip_mn54) <- -kip * depot_ip_mn54
     d/dt(liver_vas_mn54) <- q_liver * (t_c_art - t_c_liver_vas) + kout_li * liver_mn54 -
       kin_li * liver_vas_mn54
     d/dt(liver_mn54) <- kin_li * liver_vas_mn54 - kout_li * liver_mn54 +
-      kdr_li * bound_liver_mn54 - ka_bind * bf_li * t_c_liver - t_Rbile +
+      kdr_li * liver_mn54_bound - ka_bind * bf_li * t_c_liver - t_Rbile +
       t_Rabs_liver + kip * depot_ip_mn54
-    d/dt(bound_liver_mn54) <- -kdr_li * bound_liver_mn54 + ka_bind * bf_li * t_c_liver
+    d/dt(liver_mn54_bound) <- -kdr_li * liver_mn54_bound + ka_bind * bf_li * t_c_liver
     d/dt(gut_lumen_mn54) <- -kgi * gut_lumen_mn54
     d/dt(enterocyte_mn54) <- f_enterocyte * kgi * gut_lumen_mn54 - kent * enterocyte_mn54
     d/dt(gut_lumen_lower_mn54) <- (1 - f_enterocyte) * kgi * gut_lumen_mn54 -
@@ -979,32 +979,32 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
       (kin_gp + kin_ob + kin_cb + kin_pt) * brain_vascular_mn54
     d/dt(brain_globus_pallidus_mn54) <- kin_gp * brain_vascular_mn54 -
       kout_gp * brain_globus_pallidus_mn54 +
-      kdr_gp * bound_brain_globus_pallidus_mn54 - ka_bind * bf_gp * t_c_gp
-    d/dt(bound_brain_globus_pallidus_mn54) <- -kdr_gp * bound_brain_globus_pallidus_mn54 +
+      kdr_gp * brain_globus_pallidus_mn54_bound - ka_bind * bf_gp * t_c_gp
+    d/dt(brain_globus_pallidus_mn54_bound) <- -kdr_gp * brain_globus_pallidus_mn54_bound +
       ka_bind * bf_gp * t_c_gp
     d/dt(brain_olfactory_bulb_mn54) <- kin_ob * brain_vascular_mn54 -
       kout_ob * brain_olfactory_bulb_mn54 +
-      kdr_ob * bound_brain_olfactory_bulb_mn54 - ka_bind * bf_ob * t_c_ob
-    d/dt(bound_brain_olfactory_bulb_mn54) <- -kdr_ob * bound_brain_olfactory_bulb_mn54 +
+      kdr_ob * brain_olfactory_bulb_mn54_bound - ka_bind * bf_ob * t_c_ob
+    d/dt(brain_olfactory_bulb_mn54_bound) <- -kdr_ob * brain_olfactory_bulb_mn54_bound +
       ka_bind * bf_ob * t_c_ob
     d/dt(brain_cerebellum_mn54) <- kin_cb * brain_vascular_mn54 -
       kout_cb * brain_cerebellum_mn54 +
-      kdr_cb * bound_brain_cerebellum_mn54 - ka_bind * bf_cb * t_c_cb
-    d/dt(bound_brain_cerebellum_mn54) <- -kdr_cb * bound_brain_cerebellum_mn54 +
+      kdr_cb * brain_cerebellum_mn54_bound - ka_bind * bf_cb * t_c_cb
+    d/dt(brain_cerebellum_mn54_bound) <- -kdr_cb * brain_cerebellum_mn54_bound +
       ka_bind * bf_cb * t_c_cb
     d/dt(pituitary_mn54) <- kin_pt * brain_vascular_mn54 - kout_pt * pituitary_mn54 +
-      kdr_pt * bound_pituitary_mn54 - ka_bind * bf_pt * t_c_pit
-    d/dt(bound_pituitary_mn54) <- -kdr_pt * bound_pituitary_mn54 + ka_bind * bf_pt * t_c_pit
+      kdr_pt * pituitary_mn54_bound - ka_bind * bf_pt * t_c_pit
+    d/dt(pituitary_mn54_bound) <- -kdr_pt * pituitary_mn54_bound + ka_bind * bf_pt * t_c_pit
     d/dt(bone_vas_mn54) <- q_bone * (t_c_art - t_c_bone_vas) + kout_bo * bone_mn54 -
       kin_bo * bone_vas_mn54
     d/dt(bone_mn54) <- kin_bo * bone_vas_mn54 - kout_bo * bone_mn54 +
-      kdr_bo * bound_bone_mn54 - ka_bind * bf_bo * t_c_bone
-    d/dt(bound_bone_mn54) <- -kdr_bo * bound_bone_mn54 + ka_bind * bf_bo * t_c_bone
+      kdr_bo * bone_mn54_bound - ka_bind * bf_bo * t_c_bone
+    d/dt(bone_mn54_bound) <- -kdr_bo * bone_mn54_bound + ka_bind * bf_bo * t_c_bone
     d/dt(other_vas_mn54) <- q_other * (t_c_art - t_c_other_vas) + kout_ot * other_mn54 -
       kin_ot * other_vas_mn54
     d/dt(other_mn54) <- kin_ot * other_vas_mn54 - kout_ot * other_mn54 +
-      kdr_ot * bound_other_mn54 - ka_bind * bf_ot * t_c_other
-    d/dt(bound_other_mn54) <- -kdr_ot * bound_other_mn54 + ka_bind * bf_ot * t_c_other
+      kdr_ot * other_mn54_bound - ka_bind * bf_ot * t_c_other
+    d/dt(other_mn54_bound) <- -kdr_ot * other_mn54_bound + ka_bind * bf_ot * t_c_other
     d/dt(arterial_mn54) <- qc * t_c_lung_vas - qc * t_c_art + kshal_lu * depot_lung_mn54
     d/dt(venous_mn54) <- q_liver * t_c_liver_vas + q_brain * t_c_brain_vas +
       q_other * t_c_other_vas + q_bone * t_c_bone_vas + q_nose * t_c_nasal_vas -
@@ -1020,47 +1020,47 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
     # Freeland-Graves comparison (Figure 10): "Simulated plasma Mn
     # concentrations were calculated as 20% of simulated blood Mn."
     Cplasma <- c_art * 0.20
-    Ctot_liver <- (liver + liver_vas + bound_liver) / (v_liver * 1000)
-    Ctot_lung <- (lung + lung_vas + bound_lung + depot_lung) / (v_lung * 1000)
-    Ctot_bone <- (bone + bone_vas + bound_bone) / (v_bone * 1000)
-    Ctot_other <- (other + other_vas + bound_other) / (v_other * 1000)
+    Ctot_liver <- (liver + liver_vas + liver_bound) / (v_liver * 1000)
+    Ctot_lung <- (lung + lung_vas + lung_bound + depot_lung) / (v_lung * 1000)
+    Ctot_bone <- (bone + bone_vas + bone_bound) / (v_bone * 1000)
+    Ctot_other <- (other + other_vas + other_bound) / (v_other * 1000)
     Ctot_nose <- (nasal_respiratory + depot_nasal + depot_brain) / (v_nose * 1000)
     # Brain regions carry a share of the brain vascular pool, apportioned
     # by region volume fraction (supplement: ast = ABRST + BMNST + ABRBD*VSTMC).
-    Ctot_globus_pallidus <- (brain_globus_pallidus + bound_brain_globus_pallidus +
+    Ctot_globus_pallidus <- (brain_globus_pallidus + brain_globus_pallidus_bound +
       brain_vascular * f_globus_pallidus) / v_gp / 1000
-    Ctot_olfactory_bulb <- (brain_olfactory_bulb + bound_brain_olfactory_bulb +
+    Ctot_olfactory_bulb <- (brain_olfactory_bulb + brain_olfactory_bulb_bound +
       brain_vascular * f_olfactory_bulb) / v_ob / 1000
-    Ctot_cerebellum <- (brain_cerebellum + bound_brain_cerebellum +
+    Ctot_cerebellum <- (brain_cerebellum + brain_cerebellum_bound +
       brain_vascular * f_cerebellum) / v_cb / 1000
-    Ctot_pituitary <- (pituitary + bound_pituitary +
+    Ctot_pituitary <- (pituitary + pituitary_bound +
       brain_vascular * f_pituitary) / v_pit / 1000
     Cbile <- Rbile / q_bile_abs / 1000
     # Percent of maximal binding capacity still free, per tissue -- the
     # saturation diagnostic the paper's mechanism turns on.
-    Pfree_globus_pallidus <- bf_gp / bcap_gp * 100
-    Pfree_liver <- bf_li / bcap_li * 100
+    P_globus_pallidus_unbound <- bf_gp / bcap_gp * 100
+    P_liver_unbound <- bf_li / bcap_li * 100
 
     # ---- mass balance (supplement `balance`), an author-provided gate ----
-    body_mn <- (liver + liver_vas + bound_liver) +
+    body_mn <- (liver + liver_vas + liver_bound) +
       (brain_globus_pallidus + brain_olfactory_bulb + brain_cerebellum + pituitary +
-         bound_brain_globus_pallidus + bound_brain_olfactory_bulb +
-         bound_brain_cerebellum + bound_pituitary + brain_vascular) +
-      (other + other_vas + bound_other) + arterial + venous +
-      (bone + bone_vas + bound_bone) + (lung + lung_vas + bound_lung + depot_lung) +
+         brain_globus_pallidus_bound + brain_olfactory_bulb_bound +
+         brain_cerebellum_bound + pituitary_bound + brain_vascular) +
+      (other + other_vas + other_bound) + arterial + venous +
+      (bone + bone_vas + bone_bound) + (lung + lung_vas + lung_bound + depot_lung) +
       (nasal_respiratory + depot_nasal + depot_brain) +
       (gut_lumen + enterocyte + gut_lumen_lower) + depot_sc
     Mn_balance <- (body_mn + a_feces) / (a_oral + a_inhaled + 1e-30)
 
     # ---- 54Mn whole-body retention (supplement `ret54`) ------------------
-    body_mn54 <- (liver_mn54 + liver_vas_mn54 + bound_liver_mn54) +
+    body_mn54 <- (liver_mn54 + liver_vas_mn54 + liver_mn54_bound) +
       (brain_globus_pallidus_mn54 + brain_olfactory_bulb_mn54 + brain_cerebellum_mn54 +
-         pituitary_mn54 + bound_brain_globus_pallidus_mn54 +
-         bound_brain_olfactory_bulb_mn54 + bound_brain_cerebellum_mn54 +
-         bound_pituitary_mn54 + brain_vascular_mn54) +
-      (other_mn54 + other_vas_mn54 + bound_other_mn54) + arterial_mn54 + venous_mn54 +
-      (bone_mn54 + bone_vas_mn54 + bound_bone_mn54) +
-      (lung_mn54 + lung_vas_mn54 + bound_lung_mn54 + depot_lung_mn54) +
+         pituitary_mn54 + brain_globus_pallidus_mn54_bound +
+         brain_olfactory_bulb_mn54_bound + brain_cerebellum_mn54_bound +
+         pituitary_mn54_bound + brain_vascular_mn54) +
+      (other_mn54 + other_vas_mn54 + other_mn54_bound) + arterial_mn54 + venous_mn54 +
+      (bone_mn54 + bone_vas_mn54 + bone_mn54_bound) +
+      (lung_mn54 + lung_vas_mn54 + lung_mn54_bound + depot_lung_mn54) +
       nasal_respiratory_mn54 +
       (gut_lumen_mn54 + enterocyte_mn54 + gut_lumen_lower_mn54) +
       depot_ip_mn54 + depot_sc_mn54

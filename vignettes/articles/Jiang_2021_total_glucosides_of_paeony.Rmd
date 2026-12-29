@@ -140,8 +140,8 @@ solve_tba <- function(stem, cov, conc) {
   ev <- data.frame(id = seq_along(conc), time = 0, evid = 0, amt = NA_real_)
   ev[[cov]] <- conc
   out <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
-  stopifnot(nrow(out) == length(conc), !anyNA(out$total_bile_acids))
-  out$total_bile_acids
+  stopifnot(nrow(out) == length(conc), !anyNA(out$bile_acids_total))
+  out$bile_acids_total
 }
 
 gate <- tab4 |>
@@ -254,7 +254,7 @@ relationship rather than an NCA of a simulated concentration curve.
   simulated concentration trajectory must supply their own.
 - **New canonical names.** The maintainers registered the covariates
   `CP_PAEONIFLORIN_UGML` and `CP_ALBIFLORIN_UGML` (the `CP_<drug>_<units>`
-  family) and the PD output `total_bile_acids` (spelled out rather than
+  family) and the PD output `bile_acids_total` (spelled out rather than
   abbreviated), distinct from the input covariate `TBA` that carries a measured
   bile-acid value into a model.
 - **No correction notice** for Jiang 2021 was found as of 2026-12-29.

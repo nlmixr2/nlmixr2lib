@@ -455,9 +455,9 @@ Olofsen_2022_buprenorphine_fentanyl <- function() {
     #   [R]  = (1 - RL_op) / (1 + effect_fentanyl / ec50_fentanyl)
     #   [FR] = (1 - RL_op) * (effect_fentanyl / ec50_fentanyl) / (1 + effect_fentanyl / ec50_fentanyl)
     fent_ratio <- effect_fentanyl / ec50_fentanyl
-    r_free <- (1 - RL_op) / (1 + fent_ratio)
+    target_unbound <- (1 - RL_op) / (1 + fent_ratio)
     fr <- (1 - RL_op) * fent_ratio / (1 + fent_ratio)
-    d/dt(RL_op) <- kon * effect * r_free - koff * RL_op
+    d/dt(RL_op) <- kon * effect * target_unbound - koff * RL_op
 
     # 7. Linear transduction to isohypercapnic minute ventilation (L/min)
     # Floored at zero (apnea) as the simulation analogue of M3 censoring.

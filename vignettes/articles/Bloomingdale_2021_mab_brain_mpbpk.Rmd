@@ -241,9 +241,9 @@ across all four species and doses.
 ```{r conservation-check}
 fcrn_check <- sim_all |>
   dplyr::mutate(
-    tot_tissue = tissue_fcrn + tissue_endo_b,
-    tot_bbb    = bbb_fcrn + bbb_endo_b,
-    tot_bcsfb  = bcsfb_fcrn + bcsfb_endo_b
+    tot_tissue = tissue_fcrn + tissue_endo_bound,
+    tot_bbb    = bbb_fcrn + bbb_endo_bound,
+    tot_bcsfb  = bcsfb_fcrn + bcsfb_endo_bound
   ) |>
   dplyr::group_by(species, dose_label) |>
   dplyr::summarise(

@@ -52,7 +52,7 @@ Strasser_2025_IgG3_oligomerization_qsp <- function() {
   # forming, ..., olig10b/olig11b = hexamer).
   paper_specific_compartments <- c(
     "igg_surf",
-    "epi_free",
+    "epi_unbound",
     "olig_m1",
     "olig1b",
     "olig2b",
@@ -84,7 +84,7 @@ Strasser_2025_IgG3_oligomerization_qsp <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    epi_free = list(
+    epi_unbound = list(
       analyte = "free (available, unscreened) DNP epitope surface density",
       units = "1/um2",
       specimen = "not applicable",
@@ -236,25 +236,25 @@ Strasser_2025_IgG3_oligomerization_qsp <- function() {
     w6 <- (3.141592653589793 * d2^2 / 4) * epi_density # w_6, hexamer (y11b)
 
     # ---- Initial conditions ----
-    epi_free(0) <- epi_density
+    epi_unbound(0) <- epi_density
 
     # ---- Rate equations (Equation 5) ----
-    dy1 <- k1 * igg_surf * epi_free - koff_fab * olig_m1 - (k1be * olig_m1 * epi_free - 2 * koff_fab * olig1b)
-    dy1b <- (k1be * olig_m1 * epi_free - 2 * koff_fab * olig1b) - (4 * kon_fc * olig1b * igg_surf - koff_fc * olig2b)
-    dy2b <- (4 * kon_fc * olig1b * igg_surf - koff_fc * olig2b) - (k3e * olig2b * epi_free - koff_fab * olig3b)
-    dy3b <- (k3e * olig2b * epi_free - koff_fab * olig3b) - (2 * kon_fc * olig3b * igg_surf - koff_fc * olig4b)
-    dy4b <- (2 * kon_fc * olig3b * igg_surf - koff_fc * olig4b) - (k4e * olig4b * epi_free - koff_fab * olig5b)
-    dy5b <- (k4e * olig4b * epi_free - koff_fab * olig5b) - (2 * kon_fc * olig5b * igg_surf - koff_fc * olig6b)
-    dy6b <- (2 * kon_fc * olig5b * igg_surf - koff_fc * olig6b) - (k4e * olig6b * epi_free - koff_fab * olig7b)
-    dy7b <- (k4e * olig6b * epi_free - koff_fab * olig7b) - (2 * kon_fc * olig7b * igg_surf - koff_fc * olig8b)
-    dy8b <- (2 * kon_fc * olig7b * igg_surf - koff_fc * olig8b) - (k4e * olig8b * epi_free - koff_fab * olig9b)
-    dy9b <- (k4e * olig8b * epi_free - koff_fab * olig9b) - (2 * kon_fc * olig9b * igg_surf - koff_fc * olig10b)
-    dy10b <- (2 * kon_fc * olig9b * igg_surf - koff_fc * olig10b) - (k4e * olig10b * epi_free - koff_fab * olig11b)
-    dy11b <- (k4e * olig10b * epi_free - koff_fab * olig11b)
+    dy1 <- k1 * igg_surf * epi_unbound - koff_fab * olig_m1 - (k1be * olig_m1 * epi_unbound - 2 * koff_fab * olig1b)
+    dy1b <- (k1be * olig_m1 * epi_unbound - 2 * koff_fab * olig1b) - (4 * kon_fc * olig1b * igg_surf - koff_fc * olig2b)
+    dy2b <- (4 * kon_fc * olig1b * igg_surf - koff_fc * olig2b) - (k3e * olig2b * epi_unbound - koff_fab * olig3b)
+    dy3b <- (k3e * olig2b * epi_unbound - koff_fab * olig3b) - (2 * kon_fc * olig3b * igg_surf - koff_fc * olig4b)
+    dy4b <- (2 * kon_fc * olig3b * igg_surf - koff_fc * olig4b) - (k4e * olig4b * epi_unbound - koff_fab * olig5b)
+    dy5b <- (k4e * olig4b * epi_unbound - koff_fab * olig5b) - (2 * kon_fc * olig5b * igg_surf - koff_fc * olig6b)
+    dy6b <- (2 * kon_fc * olig5b * igg_surf - koff_fc * olig6b) - (k4e * olig6b * epi_unbound - koff_fab * olig7b)
+    dy7b <- (k4e * olig6b * epi_unbound - koff_fab * olig7b) - (2 * kon_fc * olig7b * igg_surf - koff_fc * olig8b)
+    dy8b <- (2 * kon_fc * olig7b * igg_surf - koff_fc * olig8b) - (k4e * olig8b * epi_unbound - koff_fab * olig9b)
+    dy9b <- (k4e * olig8b * epi_unbound - koff_fab * olig9b) - (2 * kon_fc * olig9b * igg_surf - koff_fc * olig10b)
+    dy10b <- (2 * kon_fc * olig9b * igg_surf - koff_fc * olig10b) - (k4e * olig10b * epi_unbound - koff_fab * olig11b)
+    dy11b <- (k4e * olig10b * epi_unbound - koff_fab * olig11b)
 
     digg_surf <- k_mass_transport * (cigg_bulk - igg_surf) -
       alpha * (
-        (k1 * igg_surf * epi_free - koff_fab * olig_m1) +
+        (k1 * igg_surf * epi_unbound - koff_fab * olig_m1) +
           (4 * kon_fc * olig1b * igg_surf - koff_fc * olig2b) +
           (2 * kon_fc * olig3b * igg_surf - koff_fc * olig4b) +
           (2 * kon_fc * olig5b * igg_surf - koff_fc * olig6b) +
@@ -283,7 +283,7 @@ Strasser_2025_IgG3_oligomerization_qsp <- function() {
     d/dt(olig10b) <- dy10b
     d/dt(olig11b) <- dy11b
     d/dt(igg_surf) <- digg_surf
-    d/dt(epi_free) <- depi
+    d/dt(epi_unbound) <- depi
 
     # ---- Derived outputs ----
     olig_total <- olig_m1 + olig1b + olig2b + olig3b + olig4b + olig5b +

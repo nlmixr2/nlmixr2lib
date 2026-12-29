@@ -1085,13 +1085,13 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     b4z <- max(0, b_gin_pza)
     b4e <- max(0, b_gin_emb)
 
-    b1_tot <- b1w + b1r + b1h + b1z + b1e + 1e-20
-    b2_tot <- b2w + b2r + b2h + b2z + b2e + 1e-20
-    b3_tot <- b3w + b3r + b3h + b3z + b3e + 1e-20
-    b4_tot <- b4w + b4r + b4h + b4z + b4e + 1e-20
-    b12_tot <- b1_tot + b2_tot
-    b34_tot <- b3_tot + b4_tot
-    b_all <- b12_tot + b34_tot
+    b1_total <- b1w + b1r + b1h + b1z + b1e + 1e-20
+    b2_total <- b2w + b2r + b2h + b2z + b2e + 1e-20
+    b3_total <- b3w + b3r + b3h + b3z + b3e + 1e-20
+    b4_total <- b4w + b4r + b4h + b4z + b4e + 1e-20
+    b12_total <- b1_total + b2_total
+    b34_total <- b3_total + b4_total
+    b_all <- b12_total + b34_total
 
     ma12 <- max(0, ma_lung)
     mr12 <- max(0, mr_lung)
@@ -1099,9 +1099,9 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     ma34 <- max(0, ma_gran)
     mr34 <- max(0, mr_gran)
     mi34 <- max(0, mi_gran)
-    ma_tot <- ma12 + ma34
-    mr_tot <- mr12 + mr34
-    mi_tot <- mi12 + mi34
+    ma_total <- ma12 + ma34
+    mr_total <- mr12 + mr34
+    mi_total <- mi12 + mi34
 
     il10_v <- max(0, il10)
     il12l_v <- max(0, il12_lung)
@@ -1118,39 +1118,39 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
 
     # Granuloma formation and breakup rates (GRANclass.cpp)
     gr_form <- 0
-    if (b12_tot > 1.0) gr_form <- k_gran_form * log(b12_tot)
+    if (b12_total > 1.0) gr_form <- k_gran_form * log(b12_total)
     br_gran <- k_gran_break
 
     # Macrophages in extra-granuloma lung (Comp I & II) and granuloma (Comp III & IV)
     t1_mi12 <- t1_v / (mi12 + 1e-20)
     nmi12 <- n_cap * mi12 + 1e-20
-    b2_sq <- b2_tot * b2_tot
+    b2_sq <- b2_total * b2_total
     dma12_loc <- -k_ma_mr * ma12 * il10_v / (il10_v + s8) +
-      k_mr_ma * mr12 * ifn_v / (ifn_v + f3 * il4_v + ec50_ifng_mr_ma) * b12_tot / (b12_tot + c8) -
+      k_mr_ma * mr12 * ifn_v / (ifn_v + f3 * il4_v + ec50_ifng_mr_ma) * b12_total / (b12_total + c8) -
       mu_a * ma12
     dmr12_loc <- ksyn_mr + k_recruitment_mr * (ma12 + w_mac * mi12) -
-      k_mr_mi * mr12 * b1_tot / (b1_tot + c9) +
+      k_mr_mi * mr12 * b1_total / (b1_total + c9) +
       k_ma_mr * ma12 * il10_v / (il10_v + s8) -
-      k_mr_ma * mr12 * ifn_v / (ifn_v + f3 * il4_v + ec50_ifng_mr_ma) * b12_tot / (b12_tot + c8) -
+      k_mr_ma * mr12 * ifn_v / (ifn_v + f3 * il4_v + ec50_ifng_mr_ma) * b12_total / (b12_total + c8) -
       mu_r * mr12
     dmi12_loc <- -k_burst_mi * mi12 * b2_sq / (b2_sq + nmi12 * nmi12) +
-      k_mr_mi * mr12 * b1_tot / (b1_tot + c9) -
+      k_mr_mi * mr12 * b1_total / (b1_total + c9) -
       k14 * mi12 * t1_mi12 / (t1_mi12 + ec50_lysis_t1_mi) -
       mu_i * mi12
 
     t1_mi34 <- t1_v / (mi34 + 1e-20)
     nmi34 <- n_cap * mi34 + 1e-20
-    b4_sq <- b4_tot * b4_tot
+    b4_sq <- b4_total * b4_total
     dma34_loc <- -k_ma_mr * ma34 * il10_v / (il10_v + s8) +
-      k_mr_ma * mr34 * ifn_v / (ifn_v + f3 * il4_v + ec50_ifng_mr_ma) * b34_tot / (b34_tot + c8) -
+      k_mr_ma * mr34 * ifn_v / (ifn_v + f3 * il4_v + ec50_ifng_mr_ma) * b34_total / (b34_total + c8) -
       mu_a * ma34
     dmr34_loc <- ksyn_mr + k_recruitment_mr * (ma34 + w_mac * mi34) -
-      k_mr_mi * mr34 * b3_tot / (b3_tot + c9) +
+      k_mr_mi * mr34 * b3_total / (b3_total + c9) +
       k_ma_mr * ma34 * il10_v / (il10_v + s8) -
-      k_mr_ma * mr34 * ifn_v / (ifn_v + f3 * il4_v + ec50_ifng_mr_ma) * b34_tot / (b34_tot + c8) -
+      k_mr_ma * mr34 * ifn_v / (ifn_v + f3 * il4_v + ec50_ifng_mr_ma) * b34_total / (b34_total + c8) -
       mu_r * mr34
     dmi34_loc <- -k_burst_mi * mi34 * b4_sq / (b4_sq + nmi34 * nmi34) +
-      k_mr_mi * mr34 * b3_tot / (b3_tot + c9) -
+      k_mr_mi * mr34 * b3_total / (b3_total + c9) -
       k14 * mi34 * t1_mi34 / (t1_mi34 + ec50_lysis_t1_mi) -
       mu_i * mi34
 
@@ -1166,23 +1166,23 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     d/dt(mi_gran) <- dmi34_loc - dmi_gran_flux
 
     # Lung cytokines (Eqs A4-A7)
-    d/dt(il10) <- a14 * ma_tot * s6 / (il10_v + f6 * ifn_v + s6) +
-      a16 * t1_v + a17 * t2_v + a18 * tp_v + d7 * mi_tot - mu_il10 * il10_v
-    d/dt(il12_lung) <- a8 * ma_tot + ksyn_mr_il12_lung * mr_tot - mu_il12l * il12l_v
+    d/dt(il10) <- a14 * ma_total * s6 / (il10_v + f6 * ifn_v + s6) +
+      a16 * t1_v + a17 * t2_v + a18 * tp_v + d7 * mi_total - mu_il10 * il10_v
+    d/dt(il12_lung) <- a8 * ma_total + ksyn_mr_il12_lung * mr_total - mu_il12l * il12l_v
     d/dt(il4) <- ksyn_tp_il4 * tp_v + ksyn_t2_il4 * t2_v - mu_il4 * il4_v
     d/dt(ifng) <- sg * b_all / (b_all + c10) * il12l_v / (il12l_v + ec50_il12_lung_ifng) +
-      a5 * t1_v * ma_tot / (ma_tot + c5) - mu_ifn * ifn_v
+      a5 * t1_v * ma_total / (ma_total + c5) - mu_ifn * ifn_v
 
     # Lung T cells (Eqs A8-A10)
     th1_diff <- k_tp_t1 * il12l_v * tp_v * il12ln_v / (il12ln_v + scale_il4_th1_inhibition * il4_v + f7 * il10_v + s1)
     th2_diff <- k_tp_t2 * tp_v * il4_v / (il4_v + f2 * ifn_v + s2)
-    d/dt(tp) <- theta_ln * tpln_v * ma_tot / (ma_tot + d6) - th1_diff +
-      k_proliferation_tp * tp_v * ma_tot / (ma_tot + ec50_proliferation_tp_ma) - th2_diff - mu_tp * tp_v
+    d/dt(tp) <- theta_ln * tpln_v * ma_total / (ma_total + d6) - th1_diff +
+      k_proliferation_tp * tp_v * ma_total / (ma_total + ec50_proliferation_tp_ma) - th2_diff - mu_tp * tp_v
     d/dt(t1) <- th1_diff - mu_t1 * t1_v
     d/dt(t2) <- th2_diff - mu_t2 * t2_v
 
     # Lymph node & dendritic cells (Eqs A11-A15)
-    be_ex_all <- b1_tot + b3_tot
+    be_ex_all <- b1_total + b3_total
     d/dt(il12_ln) <- ksyn_mdc_il12_ln * mdc_v - mu_il12ln * il12ln_v
     d/dt(t_ln) <- sT + k_recruitment_mdc_t_ln * mdc_v - lambda1 * tln_v - d4 * tln_v * mdc_v - mu_tln * tln_v
     d/dt(tp_ln) <- d4 * tln_v * mdc_v + d5 * tpln_v * (1.0 - tpln_v / rho_ln) - theta_ln * tpln_v
@@ -1193,9 +1193,9 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     # =========================================================================
     # 7. Bacterial growth, immune killing, transfer, and mutation (Eqs 1-2, 9, A16-A17)
     # =========================================================================
-    g1_base <- kgrow_b_ex * (1.0 - b1_tot / be_max)
+    g1_base <- kgrow_b_ex * (1.0 - b1_total / be_max)
     g2_base <- a19 * (1.0 - (b2_sq + 1e-20) / (b2_sq + 1e-20 + n_cap * n_cap * mi12 * mi12))
-    g3_base <- kgrow_b_ex * (1.0 - b3_tot / be_max) * gran_growth
+    g3_base <- kgrow_b_ex * (1.0 - b3_total / be_max) * gran_growth
     g4_base <- a19 * (1.0 - (b4_sq + 1e-20) / (b4_sq + 1e-20 + n_cap * n_cap * mi34 * mi34)) * gran_growth
 
     # Immune bacterial killing, macrophage bursting/lysis, and phagocytosis.
@@ -1204,39 +1204,39 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     # macrophage count (continuous analogue of TBsim's per-step non-negativity clamp).
     macro12 <- k14 * ni_cap * mi12 * t1_mi12 / (t1_mi12 + ec50_lysis_t1_mi)
     burst12 <- k_burst_mi * nmi12 * b2_sq / (b2_sq + nmi12 * nmi12)
-    infec12 <- n_cap * 0.5 * k_mr_mi * mr12 * b1_tot / (b1_tot + c9) * b1_tot / (b1_tot + 1e-3)
+    infec12 <- n_cap * 0.5 * k_mr_mi * mr12 * b1_total / (b1_total + c9) * b1_total / (b1_total + 1e-3)
     bekill12 <- (-kkill_b_ex_mr * mr12 - kkill_b_ex_ma * ma12 - d12 * idc_v) * immune_status
-    bm12 <- (burst12 + macro12) * b2_tot / (b2_tot + 1e-3)
+    bm12 <- (burst12 + macro12) * b2_total / (b2_total + 1e-3)
 
     macro34 <- k14 * ni_cap * mi34 * t1_mi34 / (t1_mi34 + ec50_lysis_t1_mi)
     burst34 <- k_burst_mi * nmi34 * b4_sq / (b4_sq + nmi34 * nmi34)
-    infec34 <- gran_infec_rate * n_cap * 0.5 * k_mr_mi * mr34 * b3_tot / (b3_tot + c9) * b3_tot / (b3_tot + 1e-3)
-    bm34 <- (burst34 + macro34) * b4_tot / (b4_tot + 1e-3)
+    infec34 <- gran_infec_rate * n_cap * 0.5 * k_mr_mi * mr34 * b3_total / (b3_total + c9) * b3_total / (b3_total + 1e-3)
+    bm34 <- (burst34 + macro34) * b4_total / (b4_total + 1e-3)
 
     # Strain shares within each compartment
-    f1w <- b1w / b1_tot
-    f1r <- b1r / b1_tot
-    f1h <- b1h / b1_tot
-    f1z <- b1z / b1_tot
-    f1e <- b1e / b1_tot
+    f1w <- b1w / b1_total
+    f1r <- b1r / b1_total
+    f1h <- b1h / b1_total
+    f1z <- b1z / b1_total
+    f1e <- b1e / b1_total
 
-    f2w <- b2w / b2_tot
-    f2r <- b2r / b2_tot
-    f2h <- b2h / b2_tot
-    f2z <- b2z / b2_tot
-    f2e <- b2e / b2_tot
+    f2w <- b2w / b2_total
+    f2r <- b2r / b2_total
+    f2h <- b2h / b2_total
+    f2z <- b2z / b2_total
+    f2e <- b2e / b2_total
 
-    f3w <- b3w / b3_tot
-    f3r <- b3r / b3_tot
-    f3h <- b3h / b3_tot
-    f3z <- b3z / b3_tot
-    f3e <- b3e / b3_tot
+    f3w <- b3w / b3_total
+    f3r <- b3r / b3_total
+    f3h <- b3h / b3_total
+    f3z <- b3z / b3_total
+    f3e <- b3e / b3_total
 
-    f4w <- b4w / b4_tot
-    f4r <- b4r / b4_tot
-    f4h <- b4h / b4_tot
-    f4z <- b4z / b4_tot
-    f4e <- b4e / b4_tot
+    f4w <- b4w / b4_total
+    f4r <- b4r / b4_total
+    f4h <- b4h / b4_total
+    f4z <- b4z / b4_total
+    f4e <- b4e / b4_total
 
     # Mutation fluxes from wild-type growth (Eq 9 & SOLUTIONclass::calcMutate)
     gw1 <- gr1 * gh1 * gz1 * ge1

@@ -363,13 +363,13 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     Cp_nM <- peripheral1 / vp
 
     # Free DPP-4 amount (nmol) in each compartment: (R_max - DR).
-    freeR_c <- rmaxc - complex
-    freeR_p <- rmaxp - complex_peripheral
+    central_dpp4_unbound <- rmaxc - complex
+    peripheral1_dpp4_unbound <- rmaxp - complex_peripheral
 
     # Slow tight-binding rate, V_max = k_2 * C * (R_max - DR) / (K_d + C),
     # in nmol/h of complex formed.
-    v_maxc <- k2 * Cc_nM * freeR_c / (kd + Cc_nM)
-    v_maxp <- k2 * Cp_nM * freeR_p / (kd + Cp_nM)
+    v_maxc <- k2 * Cc_nM * central_dpp4_unbound / (kd + Cc_nM)
+    v_maxp <- k2 * Cp_nM * peripheral1_dpp4_unbound / (kd + Cp_nM)
 
     d/dt(depot)              <- -k_depot_transit1 * depot
     d/dt(transit1)           <-  k_depot_transit1 * depot - k_transit1_central * transit1
@@ -417,7 +417,7 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     # -----------------------------------------------------------------
     kin_glp <- bl_glp * (kout_glp_lin + rmaxc * cf2)
     d/dt(glp1) <- kin_glp * (1 + slope_glc_gut_glp1 * glc_gut) -
-      (kout_glp_lin + freeR_c * cf2) * glp1
+      (kout_glp_lin + central_dpp4_unbound * cf2) * glp1
     glp1(0) <- bl_glp
 
     # -----------------------------------------------------------------
@@ -444,7 +444,7 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     # Observations
     # -----------------------------------------------------------------
     Cc   <- Cc_nM * mw_vilda / 1000   # vildagliptin plasma concentration (ng/mL)
-    DPP4 <- cf1 * freeR_c             # DPP-4 activity in plasma (mU/mL/min)
+    DPP4 <- cf1 * central_dpp4_unbound             # DPP-4 activity in plasma (mU/mL/min)
     Cglp <- glp1                      # active GLP-1 (pmol/L)
     Cglc <- glucose                   # plasma glucose (mg/dL)
     Cins <- insulin                   # plasma insulin (mIU/L)

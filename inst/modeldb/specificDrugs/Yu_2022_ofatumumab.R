@@ -33,7 +33,7 @@ Yu_2022_ofatumumab <- function() {
     depot = list(analyte = "ofatumumab", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "ofatumumab", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "ofatumumab", units = "mg", specimen = "plasma", verified = FALSE),
-    total_target = list(analyte = "CD20+ B cells", units = "mg", specimen = "not applicable", verified = FALSE),
+    target_total = list(analyte = "CD20+ B cells", units = "mg", specimen = "not applicable", verified = FALSE),
     bcell = list(analyte = "CD20+ B cells", units = "mg", specimen = "blood cell", verified = FALSE),
     bcell_periph = list(analyte = "CD20+ B cells", units = "mg", specimen = "blood cell", verified = FALSE)
   )
@@ -274,18 +274,18 @@ Yu_2022_ofatumumab <- function() {
 
     # Total drug concentration in central from the 'central' state (drug
     # amount, mg) divided by Vc; peripheral drug concentration analogous.
-    ltot     <- central / vc
+    Cc_total     <- central / vc
     lp       <- peripheral1 / vp
-    rtot     <- total_target  # state stored as concentration (drug-equivalent mg/L)
+    # target_total: state stored as concentration (drug-equivalent mg/L)
 
     # QSS quadratic for free drug Lc (Eq.: Lc = 0.5*(Ltot - Rtot - Ks +
     # sqrt((Ltot - Rtot - Ks)^2 + 4 Ltot Ks))).
-    qsscore  <- ltot - rtot - ks
-    lc       <- 0.5 * (qsscore + sqrt(qsscore * qsscore + 4 * ltot * ks))
+    qsscore  <- Cc_total - target_total - ks
+    lc       <- 0.5 * (qsscore + sqrt(qsscore * qsscore + 4 * Cc_total * ks))
 
     # Bound concentration (drug-equivalent mg/L), needed for the central ODE
     # internalisation term and for the receptor ODE.
-    bound    <- ltot - lc
+    bound    <- Cc_total - lc
 
     # ---- ODE system --------------------------------------------------------
     # Standard mass-conserving 2-compartment QSS-TMDD form. Yu 2022's printed
@@ -304,7 +304,7 @@ Yu_2022_ofatumumab <- function() {
     d/dt(central)      <-  ka * depot - cl * lc - q * (lc - lp) - kep * vc * bound
     d/dt(peripheral1)  <-  q  * (lc - lp)
     # Total receptor (drug-equivalent mg/L) per Yu 2022 Eq. 'dRtot/dt = ...'
-    d/dt(total_target) <-  ksyn_t - kdeg_t * rtot - (kep - kdeg_t) * bound
+    d/dt(target_total) <-  ksyn_t - kdeg_t * target_total - (kep - kdeg_t) * bound
 
     # ---- B cell indirect-response model (Yu 2022 Eq. 'dB/dt = ...') --------
     # kin is fixed by the steady-state baseline B0:
@@ -323,7 +323,7 @@ Yu_2022_ofatumumab <- function() {
     # ---- Initial conditions -----------------------------------------------
     # Drug compartments start empty; receptor at baseline R0; B cells at B0
     # and Bp(0) = B0 * Vb / Vc per Yu 2022 'B(0) = Bcell0, Bp(0) = ...'.
-    total_target(0) <- rbase_target
+    target_total(0) <- rbase_target
     bcell(0)        <- b0_ind
     bcell_periph(0) <- b0_ind * v_bcell_periph / vc
 
@@ -337,7 +337,7 @@ Yu_2022_ofatumumab <- function() {
     # Cc reported as total ofatumumab plasma concentration in mg/L (the assay
     # measures total drug per Methods 'B Cell-Depletion Target' and the QSS
     # model state Ltot). Bcell is the central-compartment CD19+ B cell count.
-    Cc    <- ltot
+    Cc    <- Cc_total
     Bcell <- bcell
     Cc    ~ add(addSd)    + prop(propSd)
     Bcell ~ add(addSd_Bcell) + prop(propSd_Bcell)

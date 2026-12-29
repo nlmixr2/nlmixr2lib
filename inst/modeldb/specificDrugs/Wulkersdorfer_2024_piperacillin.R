@@ -84,9 +84,9 @@ Wulkersdorfer_2024_piperacillin <- function() {
     # (Table S2). Table S2 prints no additive term for ultrafiltrate.
     propSd <- 0.108; label("Proportional residual error, total plasma (fraction)") # Table S2 RUV plasma = 10.8% CV
     addSd <- 0.41; label("Additive residual error, total plasma (mg/L)") # Table S2 RUV plasma = 0.41 mg/L
-    propSd_Cu_microdialysis <- 0.233; label("Proportional residual error, microdialysate (fraction)") # Table S2 RUV MD = 23.3% CV
-    addSd_Cu_microdialysis <- 1.9; label("Additive residual error, microdialysate (mg/L)") # Table S2 row printed 'RUV UF [mg/L]' but described as 'Residual additive variability for concentrations obtained from microdialysis' = 1.9 mg/L
-    propSd_Cu_ultrafiltrate <- 0.0276; label("Proportional residual error, ultrafiltrate (fraction)") # Table S2 RUV UF = 2.76% CV
+    propSd_Cc_microdialysis_unbound <- 0.233; label("Proportional residual error, microdialysate (fraction)") # Table S2 RUV MD = 23.3% CV
+    addSd_Cc_microdialysis_unbound <- 1.9; label("Additive residual error, microdialysate (mg/L)") # Table S2 row printed 'RUV UF [mg/L]' but described as 'Residual additive variability for concentrations obtained from microdialysis' = 1.9 mg/L
+    propSd_Cc_ultrafiltrate_unbound <- 0.0276; label("Proportional residual error, ultrafiltrate (fraction)") # Table S2 RUV UF = 2.76% CV
   })
 
   model({
@@ -116,11 +116,11 @@ Wulkersdorfer_2024_piperacillin <- function() {
     # source fitted microdialysate as the mean over each collection interval
     # (Tunblad approach); here it is the instantaneous value.
     Cc <- central / vc
-    Cu_ultrafiltrate <- fu_ultrafiltrate * Cc
-    Cu_microdialysis <- fu_microdialysis * Cc
+    Cc_ultrafiltrate_unbound <- fu_ultrafiltrate * Cc
+    Cc_microdialysis_unbound <- fu_microdialysis * Cc
 
     Cc ~ add(addSd) + prop(propSd)
-    Cu_ultrafiltrate ~ prop(propSd_Cu_ultrafiltrate)
-    Cu_microdialysis ~ add(addSd_Cu_microdialysis) + prop(propSd_Cu_microdialysis)
+    Cc_ultrafiltrate_unbound ~ prop(propSd_Cc_ultrafiltrate_unbound)
+    Cc_microdialysis_unbound ~ add(addSd_Cc_microdialysis_unbound) + prop(propSd_Cc_microdialysis_unbound)
   })
 }

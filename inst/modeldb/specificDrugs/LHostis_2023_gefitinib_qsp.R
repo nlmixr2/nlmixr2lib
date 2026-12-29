@@ -24,11 +24,11 @@ LHostis_2023_gefitinib_qsp <- function() {
     "gcd",
     "gcp",
     "lagpref",
-    "lakttot",
-    "legfrtot",
-    "lerktot",
-    "lfunbtt_h",
-    "lfunbtt_x",
+    "lakt_total",
+    "legfr_total",
+    "lerk_total",
+    "lfu_tumor_tissue_h",
+    "lfu_tumor_tissue_x",
     "lhgf",
     "lk0e_h",
     "lk0e_x",
@@ -65,20 +65,20 @@ LHostis_2023_gefitinib_qsp <- function() {
     "lkrasmet",
     "lmaxvolhuman",
     "lmaxvolinvitro",
-    "lmektot",
-    "lmettot",
+    "lmek_total",
+    "lmet_total",
     "logangio",
     "logkdis_h",
     "logkdis_x",
     "logkibar_h",
     "logkibar_x",
-    "lpi3ktot",
-    "lpiptot",
+    "lpi3k_total",
+    "lpip_total",
     "lpp2a",
     "lprolivfrac",
     "lpten",
-    "lraftot",
-    "lrastot",
+    "lraf_total",
+    "lras_total",
     "lrefbw_is",
     "lrefbw_mouse",
     "lrefbw_pk",
@@ -311,7 +311,7 @@ LHostis_2023_gefitinib_qsp <- function() {
     cov_bw_cl <- fixed(0.5); label("Body-weight power exponent on human CL/F (unitless)") # Gefitinib.ant (bw/70)^0.5
     cov_bw_vc <- fixed(0.75); label("Body-weight power exponent on human V/F (unitless)") # Gefitinib.ant (bw/70)^0.75
     cov_bw_kab <- fixed(-0.25); label("Body-weight power exponent on kab, k1e, k0e (unitless)") # Gefitinib.ant (bw/70)^-0.25
-    lfunbtt_h <- fixed(log(0.0379840883798)); label("Human unbound fraction in tumour tissue fu,tt (fraction)") # Gefitinib.ant funboundHuman 0.05 x scalingUnboundTumorHuman 0.75968176759654
+    lfu_tumor_tissue_h <- fixed(log(0.0379840883798)); label("Human unbound fraction in tumour tissue fu,tt (fraction)") # Gefitinib.ant funboundHuman 0.05 x scalingUnboundTumorHuman 0.75968176759654
     lmw <- fixed(log(446.9)); label("Gefitinib molar mass (g/mol)") # Gefitinib.ant mmGefitinib = 446.9 g/mol
     lvtis <- fixed(log(0.0251)); label("Tumour-tissue distribution volume (L)") # Gefitinib.ant TumorTissue = 0.0251 L
 
@@ -321,21 +321,21 @@ LHostis_2023_gefitinib_qsp <- function() {
     lv_x <- fixed(log(0.24)); label("Mouse V/F reference at 23 g (L)") # Gefitinib.ant appVGefitinibXenograftRef = 0.24 L
     lk1e_x <- fixed(log(0.12)); label("Mouse plasma->tumour transfer k1e reference (1/h)") # Gefitinib.ant k1eGefitinibXenograftRef = 0.12 1/h
     lk0e_x <- fixed(log(0.109)); label("Mouse tumour-tissue elimination k0e reference (1/h)") # Gefitinib.ant k0eGefitinibXenograftRef = 0.109 1/h
-    lfunbtt_x <- fixed(log(0.02406)); label("Mouse unbound fraction in tumour tissue fu,tt (fraction)") # Gefitinib.ant funboundXenograft 0.06 x scalingUnboundTumorXenograft 0.401
+    lfu_tumor_tissue_x <- fixed(log(0.02406)); label("Mouse unbound fraction in tumour tissue fu,tt (fraction)") # Gefitinib.ant funboundXenograft 0.06 x scalingUnboundTumorXenograft 0.401
 
     # ---- EGFR/MET signalling equilibrium (EgfrPathway.ant). The allometric
     #      scaling factor shared by every forward and backward rate constant
     #      cancels exactly in each equilibrium ratio, so the *Ref values set the
     #      body-weight-independent proliferating equilibrium directly. ----
-    legfrtot <- fixed(log(8e-8)); label("Total EGFR concentration (mol/L)") # EgfrPathway.ant efgrTotal = 8e-8
-    lmettot <- fixed(log(8e-8)); label("Total MET concentration (mol/L)") # EgfrPathway.ant metTotal = 8e-8
-    lrastot <- fixed(log(1.89e-5)); label("Total RAS concentration (mol/L)") # EgfrPathway.ant rasTotal = 1.89e-5
-    lraftot <- fixed(log(6.64e-8)); label("Total RAF concentration (mol/L)") # EgfrPathway.ant rafTotal = 6.64e-8
-    lmektot <- fixed(log(3.65e-5)); label("Total MEK concentration (mol/L)") # EgfrPathway.ant mekTotal = 3.65e-5
-    lerktot <- fixed(log(3.49e-5)); label("Total ERK concentration (mol/L)") # EgfrPathway.ant erkTotal = 3.49e-5
-    lpi3ktot <- fixed(log(1e-7)); label("Total PI3K concentration (mol/L)") # EgfrPathway.ant pi3kTotal = 1e-7
-    lpiptot <- fixed(log(7e-7)); label("Total PIP pool concentration (mol/L)") # EgfrPathway.ant pipTotal = 7e-7
-    lakttot <- fixed(log(1e-7)); label("Total AKT concentration (mol/L)") # EgfrPathway.ant aktTotal = 1e-7
+    legfr_total <- fixed(log(8e-8)); label("Total EGFR concentration (mol/L)") # EgfrPathway.ant efgrTotal = 8e-8
+    lmet_total <- fixed(log(8e-8)); label("Total MET concentration (mol/L)") # EgfrPathway.ant metTotal = 8e-8
+    lras_total <- fixed(log(1.89e-5)); label("Total RAS concentration (mol/L)") # EgfrPathway.ant rasTotal = 1.89e-5
+    lraf_total <- fixed(log(6.64e-8)); label("Total RAF concentration (mol/L)") # EgfrPathway.ant rafTotal = 6.64e-8
+    lmek_total <- fixed(log(3.65e-5)); label("Total MEK concentration (mol/L)") # EgfrPathway.ant mekTotal = 3.65e-5
+    lerk_total <- fixed(log(3.49e-5)); label("Total ERK concentration (mol/L)") # EgfrPathway.ant erkTotal = 3.49e-5
+    lpi3k_total <- fixed(log(1e-7)); label("Total PI3K concentration (mol/L)") # EgfrPathway.ant pi3kTotal = 1e-7
+    lpip_total <- fixed(log(7e-7)); label("Total PIP pool concentration (mol/L)") # EgfrPathway.ant pipTotal = 7e-7
+    lakt_total <- fixed(log(1e-7)); label("Total AKT concentration (mol/L)") # EgfrPathway.ant aktTotal = 1e-7
     lhgf <- fixed(log(1.7e-12)); label("HGF concentration driving MET (mol/L)") # EgfrPathway.ant Hgf = 1.7e-24 / TumoralCell 1e-12
     lpten <- fixed(log(2.7e-7)); label("PTEN concentration (mol/L)") # EgfrPathway.ant Pten = 2.7e-19 / TumoralCell 1e-12
     lpp2a <- fixed(log(3e-8)); label("PP2A concentration (mol/L)") # EgfrPathway.ant Pp2a = 3e-20 / TumoralCell 1e-12
@@ -453,7 +453,7 @@ LHostis_2023_gefitinib_qsp <- function() {
     k1e <- (SPECIES_MOUSE * k1e_x + (1 - SPECIES_MOUSE) * k1e_h) * 24
     k0e <- (SPECIES_MOUSE * k0e_x + (1 - SPECIES_MOUSE) * k0e_h) * 24
     keg <- clg / vg
-    funbtt <- SPECIES_MOUSE * exp(lfunbtt_x) + (1 - SPECIES_MOUSE) * exp(lfunbtt_h)
+    fu_tumor_tissue <- SPECIES_MOUSE * exp(lfu_tumor_tissue_x) + (1 - SPECIES_MOUSE) * exp(lfu_tumor_tissue_h)
     mw <- exp(lmw)
     vtis <- exp(lvtis)
 
@@ -463,7 +463,7 @@ LHostis_2023_gefitinib_qsp <- function() {
 
     # tumour-tissue total gefitinib concentration (ug/mL), driven by plasma
     d/dt(cetis) <- k1e * Cp * vg / vtis - k0e * cetis
-    uCe <- cetis * funbtt / mw # unbound tumour-tissue gefitinib (micromole/mL)
+    uCe <- cetis * fu_tumor_tissue / mw # unbound tumour-tissue gefitinib (micromole/mL)
 
     # ================= EGFR isoform Ki / Km selection =================
     isEGFRmut <- (TUM_EGFR_DEL19 + TUM_EGFR_L858R + TUM_EGFR_EX20_SENS + TUM_EGFR_EX20_RES) > 0.5
@@ -487,85 +487,85 @@ LHostis_2023_gefitinib_qsp <- function() {
     inh_r <- atp / (atp + km_r * (1 + (uCe / ki_r) * 0.001))
 
     # ================= Signalling proliferating equilibrium =================
-    egfrtot <- exp(legfrtot)
-    egfr_s <- egfrtot * inh_s
-    egfr_r <- egfrtot * inh_r
+    egfr_total <- exp(legfr_total)
+    egfr_s <- egfr_total * inh_s
+    egfr_r <- egfr_total * inh_r
     # MET (clonal driver affects both clones; resistant MET amplification adds to clone 0)
     kmetR <- exp(lkmet)
     kdmetR <- exp(lkdmet)
     hgf <- exp(lhgf)
     metamp_drv <- TUM_MET_MUT * cov_metmutamp + (1 - TUM_MET_MUT) * 1
-    mettot_s <- exp(lmettot) * metamp_drv
-    mettot_r <- exp(lmettot) * (TUM_RES_MET_AMP * cov_metamp + (1 - TUM_RES_MET_AMP) * metamp_drv)
+    met_total_s <- exp(lmet_total) * metamp_drv
+    met_total_r <- exp(lmet_total) * (TUM_RES_MET_AMP * cov_metamp + (1 - TUM_RES_MET_AMP) * metamp_drv)
     kdmet_eff <- kdmetR * (TUM_MET_MUT * cov_metmut + (1 - TUM_MET_MUT) * 1)
-    metact_s <- mettot_s * kmetR * hgf / (kmetR * hgf + kdmet_eff)
-    metact_r <- mettot_r * kmetR * hgf / (kmetR * hgf + kdmet_eff)
+    metact_s <- met_total_s * kmetR * hgf / (kmetR * hgf + kdmet_eff)
+    metact_r <- met_total_r * kmetR * hgf / (kmetR * hgf + kdmet_eff)
     # RAS (KRAS driver reduces deactivation in both clones)
     kraseg <- exp(lkraseg)
     krasmet <- exp(lkrasmet)
     rasdeact <- exp(lkdras) / (TUM_KRAS_MUT * cov_kras + (1 - TUM_KRAS_MUT) * 1)
-    rastot <- exp(lrastot)
+    ras_total <- exp(lras_total)
     rasact_s <- kraseg * egfr_s + krasmet * metact_s
     rasact_r <- kraseg * egfr_r + krasmet * metact_r
-    ras_s <- rastot * rasact_s / (rasact_s + rasdeact)
-    ras_r <- rastot * rasact_r / (rasact_r + rasdeact)
+    ras_s <- ras_total * rasact_s / (rasact_s + rasdeact)
+    ras_r <- ras_total * rasact_r / (rasact_r + rasdeact)
     # RAF
     kraf <- exp(lkraf)
     kdraf <- exp(lkdraf)
-    raftot <- exp(lraftot)
-    raf_s <- raftot * kraf * ras_s / (kraf * ras_s + kdraf)
-    raf_r <- raftot * kraf * ras_r / (kraf * ras_r + kdraf)
+    raf_total <- exp(lraf_total)
+    raf_s <- raf_total * kraf * ras_s / (kraf * ras_s + kdraf)
+    raf_r <- raf_total * kraf * ras_r / (kraf * ras_r + kdraf)
     # MEK (BRAF driver in both; resistant BRAF adds to clone 0)
     kmek <- exp(lkmek)
     kdmek <- exp(lkdmek)
-    mektot <- exp(lmektot)
+    mek_total <- exp(lmek_total)
     braf_s <- TUM_BRAF_MUT * cov_braf + (1 - TUM_BRAF_MUT) * 1
     braf_r <- TUM_RES_BRAF * cov_braf + (1 - TUM_RES_BRAF) * braf_s
-    mek_s <- mektot * kmek * raf_s * braf_s / (kmek * raf_s * braf_s + kdmek)
-    mek_r <- mektot * kmek * raf_r * braf_r / (kmek * raf_r * braf_r + kdmek)
+    mek_s <- mek_total * kmek * raf_s * braf_s / (kmek * raf_s * braf_s + kdmek)
+    mek_r <- mek_total * kmek * raf_r * braf_r / (kmek * raf_r * braf_r + kdmek)
     # ERK -> proliferation signal
     kerk <- exp(lkerk)
     kderk <- exp(lkderk)
-    erktot <- exp(lerktot)
-    erk_s <- erktot * kerk * mek_s / (kerk * mek_s + kderk)
-    erk_r <- erktot * kerk * mek_r / (kerk * mek_r + kderk)
-    cp_s <- erk_s / erktot
-    cp_r <- erk_r / erktot
+    erk_total <- exp(lerk_total)
+    erk_s <- erk_total * kerk * mek_s / (kerk * mek_s + kderk)
+    erk_r <- erk_total * kerk * mek_r / (kerk * mek_r + kderk)
+    cp_s <- erk_s / erk_total
+    cp_r <- erk_r / erk_total
     # PI3K
     kp3eg <- exp(lkp3eg)
     kp3met <- exp(lkp3met)
     kp3ras <- exp(lkp3ras)
     kdp3 <- exp(lkdp3)
-    pi3ktot <- exp(lpi3ktot)
+    pi3k_total <- exp(lpi3k_total)
     p3act_s <- kp3eg * egfr_s + kp3met * metact_s + kp3ras * ras_s
     p3act_r <- kp3eg * egfr_r + kp3met * metact_r + kp3ras * ras_r
-    pi3k_s <- pi3ktot * p3act_s / (p3act_s + kdp3)
-    pi3k_r <- pi3ktot * p3act_r / (p3act_r + kdp3)
+    pi3k_s <- pi3k_total * p3act_s / (p3act_s + kdp3)
+    pi3k_r <- pi3k_total * p3act_r / (p3act_r + kdp3)
     # PIP3 (PIK3CA driver in both; resistant PIK3CA adds to clone 0)
     kpipp <- exp(lkpipp)
     kpipd <- exp(lkpipd)
     kdpip3 <- exp(lkdpip3)
-    piptot <- exp(lpiptot)
+    pip_total <- exp(lpip_total)
     pten <- exp(lpten)
     pik_s <- TUM_PIK3CA_MUT * cov_pik3ca + (1 - TUM_PIK3CA_MUT) * 1
     pik_r <- TUM_RES_PIK3CA * cov_pik3ca + (1 - TUM_RES_PIK3CA) * pik_s
-    pip3_s <- piptot * kpipp * pi3k_s * pik_s / (kpipp * pi3k_s * pik_s + kpipd * pten + kdpip3)
-    pip3_r <- piptot * kpipp * pi3k_r * pik_r / (kpipp * pi3k_r * pik_r + kpipd * pten + kdpip3)
+    pip3_s <- pip_total * kpipp * pi3k_s * pik_s / (kpipp * pi3k_s * pik_s + kpipd * pten + kdpip3)
+    pip3_r <- pip_total * kpipp * pi3k_r * pik_r / (kpipp * pi3k_r * pik_r + kpipd * pten + kdpip3)
     # AKT -> death-inhibition signal
     kakt <- exp(lkakt)
     kdakt <- exp(lkdakt)
-    akttot <- exp(lakttot)
+    akt_total <- exp(lakt_total)
     pp2a <- exp(lpp2a)
-    akt_s <- akttot * kakt * pip3_s / (kakt * pip3_s + kdakt * pp2a)
-    akt_r <- akttot * kakt * pip3_r / (kakt * pip3_r + kdakt * pp2a)
-    cdi_s <- akt_s / akttot
-    cdi_r <- akt_r / akttot
+    akt_s <- akt_total * kakt * pip3_s / (kakt * pip3_s + kdakt * pp2a)
+    akt_r <- akt_total * kakt * pip3_r / (kakt * pip3_r + kdakt * pp2a)
+    cdi_s <- akt_s / akt_total
+    cdi_r <- akt_r / akt_total
 
     # ================= Tumour geometry (shared) =================
     density <- exp(ldensity)
-    totLiving <- living_sens + living_res
-    totCells <- totLiving + dead
-    tumorVolume <- 0.001 * (totCells / density) # cm^3-equivalent internal units
+    living_total <- living_sens + living_res
+    cells_total <- living_total + dead
+    tumorVolume <- 0.001 * (cells_total / density) # cm^3-equivalent internal units
     tumorRadius <- (0.238732414637843 * tumorVolume)^(1.0 / 3.0) / 0.1 # cm
     deadVolume <- 0.001 * (dead / density)
     depthcm <- depthum * 0.0001
@@ -579,7 +579,7 @@ LHostis_2023_gefitinib_qsp <- function() {
     kcc_vivo <- maxvol_vivo * density
     kcc_invitro <- exp(lmaxvolinvitro) * 1e-12 * density
     kcc <- SETTING_INVITRO * kcc_invitro + (1 - SETTING_INVITRO) * kcc_vivo
-    cellOcc <- totCells / kcc
+    cellOcc <- cells_total / kcc
 
     # neoangiogenesis and immune switches: on in vivo, off in vitro
     isAngio <- 1 - SETTING_INVITRO
@@ -597,8 +597,8 @@ LHostis_2023_gefitinib_qsp <- function() {
     kmis <- (SPECIES_MOUSE * exp(lkmis_x) + (1 - SPECIES_MOUSE) * exp(lkmis_h)) * (bw_kg / refbwis)
     kibar <- (SPECIES_MOUSE * (10^logkibar_x) + (1 - SPECIES_MOUSE) * (10^logkibar_h)) * (bw_kg / refbwis)
 
-    frac_s <- living_sens / (totLiving + (totLiving <= 0))
-    frac_r <- living_res / (totLiving + (totLiving <= 0))
+    frac_s <- living_sens / (living_total + (living_total <= 0))
+    frac_r <- living_res / (living_total + (living_total <= 0))
 
     # proliferating fraction per pool (capped at that pool's living cells)
     mpf_s <- maxProlif * frac_s
@@ -622,9 +622,9 @@ LHostis_2023_gefitinib_qsp <- function() {
     # immune killing per pool, dampened by the death-inhibition signal
     killInhib_s <- 1 - maxdeathinhib * (cdi_s^gcd / (cdi_s^gcd + ddeath^gcd))
     killInhib_r <- 1 - maxdeathinhib * (cdi_r^gcd / (cdi_r^gcd + ddeath^gcd))
-    isr_s <- isIS * (living_sens * kdis / (totLiving + kmis)) * killInhib_s
-    isr_r <- isIS * (living_res * kdis / (totLiving + kmis)) * killInhib_r
-    deadRemoval <- isIS * (dead >= 1) * kdis * dead / ((dead + kmis) * (totLiving / kibar + 1))
+    isr_s <- isIS * (living_sens * kdis / (living_total + kmis)) * killInhib_s
+    isr_r <- isIS * (living_res * kdis / (living_total + kmis)) * killInhib_r
+    deadRemoval <- isIS * (dead >= 1) * kdis * dead / ((dead + kmis) * (living_total / kibar + 1))
 
     d/dt(living_sens) <- prol_s - necr_s - isr_s
     d/dt(living_res) <- prol_r - necr_r - isr_r

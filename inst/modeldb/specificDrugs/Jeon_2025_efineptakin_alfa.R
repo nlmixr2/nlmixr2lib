@@ -153,26 +153,26 @@ Jeon_2025_efineptakin_alfa <- function() {
     # writes free = 0.5 * (D + sqrt(D^2 + 4 * KSS * Ctot)); the form below is the
     # same root rationalised, which avoids the cancellation of two ~1e8 numbers in
     # the endosome (FcRn is 92 uM). D < 0 whenever Ctot = 0, so it never divides by 0.
-    a_tot <- endosome / vendosome
-    dif_fcrn <- a_tot - c_fcrn_t - kss_fcrn
-    a_free <- 2 * kss_fcrn * a_tot / (sqrt(dif_fcrn^2 + 4 * kss_fcrn * a_tot) - dif_fcrn)
-    a_cpx <- c_fcrn_t * a_free / (kss_fcrn + a_free)
+    a_total <- endosome / vendosome
+    dif_fcrn <- a_total - c_fcrn_t - kss_fcrn
+    a_unbound <- 2 * kss_fcrn * a_total / (sqrt(dif_fcrn^2 + 4 * kss_fcrn * a_total) - dif_fcrn)
+    a_cpx <- c_fcrn_t * a_unbound / (kss_fcrn + a_unbound)
 
-    c_tot <- central / vc
-    dif_il7r <- c_tot - c_il7r_t - kss_il7r
-    c_free <- 2 * kss_il7r * c_tot / (sqrt(dif_il7r^2 + 4 * kss_il7r * c_tot) - dif_il7r)
-    c_cpx <- c_il7r_t * c_free / (kss_il7r + c_free)
+    Cc_total <- central / vc
+    dif_il7r <- Cc_total - c_il7r_t - kss_il7r
+    Cc_unbound <- 2 * kss_il7r * Cc_total / (sqrt(dif_il7r^2 + 4 * kss_il7r * Cc_total) - dif_il7r)
+    c_cpx <- c_il7r_t * Cc_unbound / (kss_il7r + Cc_unbound)
 
     # Text S1 $DES: A(1) injection site, A(2) central, A(3) FcRn-recycling endosome
-    d/dt(abs_site) <- -kup * abs_site + k_recycling_fcrn * a_cpx * vendosome * (1 - fr_recycle) - k12 * abs_site + k21 * c_free * vc
-    d/dt(central) <- k12 * abs_site - k21 * c_free * vc + k_recycling_fcrn * a_cpx * vendosome * fr_recycle - kel * c_free * vc - kint * c_cpx * vc
+    d/dt(abs_site) <- -kup * abs_site + k_recycling_fcrn * a_cpx * vendosome * (1 - fr_recycle) - k12 * abs_site + k21 * Cc_unbound * vc
+    d/dt(central) <- k12 * abs_site - k21 * Cc_unbound * vc + k_recycling_fcrn * a_cpx * vendosome * fr_recycle - kel * Cc_unbound * vc - kint * c_cpx * vc
     d/dt(endosome) <- kup * abs_site - k_recycling_fcrn * a_cpx * vendosome
 
     f(abs_site) <- n_il7
     f(central) <- n_il7
 
     # Observation: free IL-7 concentration in central (Text S1 $ERROR IPRED)
-    Cc <- c_free
+    Cc <- Cc_unbound
     Cc ~ prop(propSd) + add(addSd)
   })
 }

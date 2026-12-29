@@ -1202,7 +1202,7 @@ Caruso_2020_eculizumab_qsp <- function() {
     # =========================================================================
     Cc <- eculizumab                                      # free eculizumab concentration (M)
     Cc_uM <- eculizumab * 1e6                             # free eculizumab concentration (uM)
-    C5_free_nM <- C5 * 1e9                                # free C5 concentration (nM)
+    C5_unbound_nM <- C5 * 1e9                                # free C5 concentration (nM)
     Hct <- ce_curr * V_e * 100                            # Eq 4: hematocrit (%)
     Ch <- ce_curr * N_h_e * MW_h / avogadro / 10          # Eq 5: hemoglobin (g/dL; /10 converts g/L to g/dL)
     CLDH <- LDHmax / (1 + exp(Ch - H_LDH50)) + LDH0       # Eq 6: lactate dehydrogenase (U/L)

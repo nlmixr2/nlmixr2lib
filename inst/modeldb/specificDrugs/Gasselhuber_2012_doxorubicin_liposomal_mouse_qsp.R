@@ -57,7 +57,7 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
   paper_specific_parameters <- c(
     "clip",
     "dose_ug",
-    "is_free",
+    "is_unencapsulated",
     "slope_uptake_passive",
     "vmax_uptake",
     "k_uptake",
@@ -129,7 +129,7 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     # ================================================================
     dose_ug <- fixed(180)
     label("Total DOX bolus dose (ug)") # Table 1 D = 0.18 mg = 9 mg/kg * 0.02 kg = 180 ug
-    vd_free <- fixed(19)
+    vd_unencapsulated <- fixed(19)
     label("Free-DOX initial volume of distribution, IC only (mL)") # Table 1 VD = 19e-6 m^3 = 19 mL; sets the Free-DOX initial plasma concentration only
     vpb <- fixed(1.12)
     label("Volume of systemic plasma (mL)") # Table 1 VpB = 56.1 mL/kg * 0.02 kg = 1.12 mL; confirmed by Fig 3 (liposomal plasma starts at 0.18 mg / 1.12 mL = 161 ug/g). Supporting-Information table lists 0.54 mL; Fig 3 shows the 1.12 mL value was used
@@ -204,7 +204,7 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     # ================================================================
     flag_thermosensitive_liposome <- fixed(1)
     label("Temperature-sensitive-liposome flag, 1 TSL or 0 Stealth (unitless)") # selects the TSL systemic-plasma liposomal balance (Eq 1) vs the Stealth balance (Eq 2)
-    is_free <- fixed(0)
+    is_unencapsulated <- fixed(0)
     label("Free-DOX flag, 1 unencapsulated or 0 liposomal (unitless)") # Free-DOX: bolus into free systemic plasma using vd_free; liposomal: bolus into lipo_central using vpb
   })
   model({
@@ -255,8 +255,8 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     # Bolus encoded as initial concentrations (Supporting Information).
     # Free-DOX fills the free systemic plasma using vd_free; liposomal
     # formulations fill the systemic liposomal pool using vpb.
-    central(0) <- is_free * dose_ug / vd_free
-    lipo_central(0) <- (1 - is_free) * dose_ug / vpb
+    central(0) <- is_unencapsulated * dose_ug / vd_unencapsulated
+    lipo_central(0) <- (1 - is_unencapsulated) * dose_ug / vpb
 
     # --- Readouts (ug/mL = ug/g at density 1). -------------------------
     # Free DOX in systemic plasma.

@@ -149,7 +149,7 @@ Zhang_2023_clavulanicAcid <- function() {
     # as entirely unbound, because Section 2.4 assumed no mucin binding in the
     # ELF.
     Cc     <- central / vc
-    Ccfree <- Cc * fu
+    Cc_unbound <- Cc * fu
     Celf   <- Cc * relf
 
     Cc ~ prop(propSd)

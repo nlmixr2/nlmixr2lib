@@ -373,7 +373,7 @@ Welf_2026_odronextamab_qsp <- function() {
     ih_blood <- auc_blood / (ic50_inh + auc_blood)
     ih_ln    <- auc_ln / (ic50_inh + auc_ln)
     ih_bm    <- auc_bm / (ic50_inh + auc_bm)
-    auc_tot  <- auc_blood + auc_ln + auc_bm
+    auc_total  <- auc_blood + auc_ln + auc_bm
 
     # Macrophage logistic release gate (steepness 50 pg/mL, from Data S1)
     mac_gate_blood <- expit((il6_blood - mt_mac) / 50)
@@ -469,7 +469,7 @@ Welf_2026_odronextamab_qsp <- function() {
     #    total integrated IL-6, and depleted by release in all three tissues.
     #    Macrophage store is only depleted (secondary release).
     # ================================================================
-    d/dt(store_tcell) <- ksyn * (cs_tcell0 - store_tcell) * (1 - auc_tot / (ic50_syn + auc_tot)) -
+    d/dt(store_tcell) <- ksyn * (cs_tcell0 - store_tcell) * (1 - auc_total / (ic50_syn + auc_total)) -
       maxil6_t * synapse_ln * (1 - ih_ln) * store_tcell -
       maxil6_t * synapse_blood * (1 - ih_blood) * store_tcell -
       maxil6_t * synapse_bm * (1 - ih_bm) * store_tcell

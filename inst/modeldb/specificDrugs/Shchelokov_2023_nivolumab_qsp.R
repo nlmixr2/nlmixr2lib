@@ -252,19 +252,19 @@ Shchelokov_2023_nivolumab_qsp <- function() {
     # DRUG bound to receptor, [mAb:R] + [R:mAb:R], not the amount of bound
     # receptor (Results: "the bound strategy detects the drug bound to
     # receptors ... instead of bound receptors").
-    pd1_total_cd4 <- pd1_cd4 + nivo_pd1_cd4 + 2 * pd1_nivo_pd1_cd4
-    pd1_bound_cd4 <- nivo_pd1_cd4 + pd1_nivo_pd1_cd4
-    pd1_total_cd8 <- pd1_cd8 + nivo_pd1_cd8 + 2 * pd1_nivo_pd1_cd8
-    pd1_bound_cd8 <- nivo_pd1_cd8 + pd1_nivo_pd1_cd8
+    pd1_cd4_total <- pd1_cd4 + nivo_pd1_cd4 + 2 * pd1_nivo_pd1_cd4
+    pd1_cd4_bound <- nivo_pd1_cd4 + pd1_nivo_pd1_cd4
+    pd1_cd8_total <- pd1_cd8 + nivo_pd1_cd8 + 2 * pd1_nivo_pd1_cd8
+    pd1_cd8_bound <- nivo_pd1_cd8 + pd1_nivo_pd1_cd8
 
     ro1_cd4 <- 100 * (1 - pd1_cd4 / bl_pd1_cd4_i) # Eq. 1: free receptor, normalized to baseline
-    ro2_cd4 <- 100 * (1 - pd1_cd4 / pd1_total_cd4) # Eq. 2: free receptor, normalized to total at each time point
-    ro3_cd4 <- 100 * pd1_bound_cd4 / bl_pd1_cd4_i # Eq. 3: bound receptor, normalized to baseline
-    ro4_cd4 <- 100 * pd1_bound_cd4 / pd1_total_cd4 # Eq. 4: bound receptor, normalized to total at each time point
+    ro2_cd4 <- 100 * (1 - pd1_cd4 / pd1_cd4_total) # Eq. 2: free receptor, normalized to total at each time point
+    ro3_cd4 <- 100 * pd1_cd4_bound / bl_pd1_cd4_i # Eq. 3: bound receptor, normalized to baseline
+    ro4_cd4 <- 100 * pd1_cd4_bound / pd1_cd4_total # Eq. 4: bound receptor, normalized to total at each time point
 
     ro1_cd8 <- 100 * (1 - pd1_cd8 / bl_pd1_cd8_i) # Eq. 1
-    ro2_cd8 <- 100 * (1 - pd1_cd8 / pd1_total_cd8) # Eq. 2
-    ro3_cd8 <- 100 * pd1_bound_cd8 / bl_pd1_cd8_i # Eq. 3
-    ro4_cd8 <- 100 * pd1_bound_cd8 / pd1_total_cd8 # Eq. 4
+    ro2_cd8 <- 100 * (1 - pd1_cd8 / pd1_cd8_total) # Eq. 2
+    ro3_cd8 <- 100 * pd1_cd8_bound / bl_pd1_cd8_i # Eq. 3
+    ro4_cd8 <- 100 * pd1_cd8_bound / pd1_cd8_total # Eq. 4
   })
 }

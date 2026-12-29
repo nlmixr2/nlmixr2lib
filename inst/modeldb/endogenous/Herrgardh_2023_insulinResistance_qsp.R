@@ -798,7 +798,7 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     # ---- Outputs ----
     glucose <- glucose_mgdl * 0.0555
     ei_kcal <- ei / joules
-    irtot <- irm + irins + irp + irip + iri
+    ir_total <- irm + irins + irp + irip + iri
     glut4tot <- glut4 + glut4m
     pkb308_meas <- pkb308p + pkb308p473p
     irs1_meas <- irs1p + irs1p307

@@ -109,9 +109,9 @@ Mohamed_2012_gentamicin <- function() {
     #    k_SR = beta * (S + R) when total bacteria exceed the breakpoint,
     #    else 0. beta is derived from the steady-state identity
     #    B_max = (k_growth - k_death) / beta.
-    total_bact <- bact_growing + bact_resting
+    bact_total <- bact_growing + bact_resting
     beta <- (kgrow - kdeath) / bmax
-    ksr  <- beta * total_bact * (total_bact > bpr)
+    ksr  <- beta * bact_total * (bact_total > bpr)
 
     # 4. Bacterial population ODEs (Eqs 1 + 5: drug acts only on S; no
     #    transfer R -> S, paper fixed k_RS = 0).

@@ -130,13 +130,13 @@ Cheng_2021_paclitaxel_plgaNP_mouse <- function() {
 
     # Per-form plasma concentrations (control stream S1 = VPLNP / FUPLNP, S4 = VPL / FUPL)
     Cc_np <- cc_np * fu_np
-    Cc_free <- cc_blood * fu
+    Cc_unencapsulated <- cc_blood * fu
     Clung_np <- ct_np
-    Clung_free <- ct
+    Clung_unencapsulated <- ct
 
     # Observed total PTX (control stream $ERROR, CMT 7 and 8)
-    Cc <- Cc_np + Cc_free
-    Clung <- Clung_np + Clung_free
+    Cc <- Cc_np + Cc_unencapsulated
+    Clung <- Clung_np + Clung_unencapsulated
 
     Cc ~ prop(propSd)
     Clung ~ prop(propSd_Clung)

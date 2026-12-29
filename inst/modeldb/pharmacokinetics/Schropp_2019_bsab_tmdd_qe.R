@@ -221,7 +221,7 @@ Schropp_2019_bsab_tmdd_qe <- function() {
 
     # Eqs 11-13.
     Cc <- central
-    CcTotal <- central + complexA + complexB + trimerAB
+    Cc_total <- central + complexA + complexB + trimerAB
     RtotA <- target_a + complexA + trimerAB
     RtotB <- target_b + complexB + trimerAB
 

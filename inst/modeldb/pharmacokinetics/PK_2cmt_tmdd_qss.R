@@ -14,7 +14,7 @@ PK_2cmt_tmdd_qss <- function() {
     depot = list(analyte = "drug", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "drug", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "drug", units = "mg", specimen = "plasma", verified = FALSE),
-    total_target = list(analyte = "drug", units = "mg", specimen = "not applicable", verified = FALSE)
+    target_total = list(analyte = "drug", units = "mg", specimen = "not applicable", verified = FALSE)
   )
 
   covariateData <- list()
@@ -73,22 +73,22 @@ PK_2cmt_tmdd_qss <- function() {
     kss  <- exp(lkss)
     ksyn <- kdeg * rbase_target
 
-    total_target(0) <- rbase_target
+    target_total(0) <- rbase_target
 
     # QSS relation in the central compartment.
-    ctot    <- central / vc
-    disc    <- ctot - total_target - kss
-    cfree   <- 0.5 * (disc + sqrt(disc * disc + 4 * kss * ctot))
-    complex <- total_target * cfree / (kss + cfree)
+    Cc_total    <- central / vc
+    disc    <- Cc_total - target_total - kss
+    Cc_unbound   <- 0.5 * (disc + sqrt(disc * disc + 4 * kss * Cc_total))
+    complex <- target_total * Cc_unbound / (kss + Cc_unbound)
 
     # Reported concentration is total drug.
-    Cc <- ctot
+    Cc <- Cc_total
 
     # Gibiansky 2008 Eq 8-9 extended with linear peripheral distribution on free drug.
     d/dt(depot)        <- -ka * depot
-    d/dt(central)      <-  ka * depot - kel * cfree * vc - kint * complex * vc - k12 * cfree * vc + k21 * peripheral1
-    d/dt(peripheral1)  <-  k12 * cfree * vc - k21 * peripheral1
-    d/dt(total_target) <-  ksyn - kdeg * (total_target - complex) - kint * complex
+    d/dt(central)      <-  ka * depot - kel * Cc_unbound * vc - kint * complex * vc - k12 * Cc_unbound * vc + k21 * peripheral1
+    d/dt(peripheral1)  <-  k12 * Cc_unbound * vc - k21 * peripheral1
+    d/dt(target_total) <-  ksyn - kdeg * (target_total - complex) - kint * complex
 
     f(depot) <- fdep
 

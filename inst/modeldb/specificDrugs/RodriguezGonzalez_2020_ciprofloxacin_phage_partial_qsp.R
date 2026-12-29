@@ -177,22 +177,22 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_partial_qsp <- function() {
     ph <- max(phage, 0)
     im <- max(immune, 0)
     ab <- max(central, 0)
-    btot <- bp + ba
+    bact_total <- bp + ba
 
     # Phage infection rate (heterogeneous mixing model)
     fp <- k_adsorption_phage * ph^gamma
 
-    imm_kill <- kkill_immune * im / (1 + btot / kd_imm)
+    imm_kill <- kkill_immune * im / (1 + bact_total / kd_imm)
     ab_kill_a <- kkill * ab^hill / (ec50^hill + ab^hill)
     ab_kill_p <- kkill * ab^hill / (ec50_bp^hill + ab^hill)
-    growth_p <- kgrow_phage_sensitive * bp * (1 - btot / tsmax_bacteria)
-    growth_a <- kgrow_antibiotic_sensitive * ba * (1 - btot / tsmax_bacteria)
+    growth_p <- kgrow_phage_sensitive * bp * (1 - bact_total / tsmax_bacteria)
+    growth_a <- kgrow_antibiotic_sensitive * ba * (1 - bact_total / tsmax_bacteria)
 
     # Partial resistance ODEs (Text S2 Eqs. S21-S25; extended_model/immunocompetent/rhmODE.m)
     d/dt(bact_p) <- growth_p * (1 - mu1) + mu2 * growth_a - imm_kill * bp - bp * fp - ab_kill_p * bp
     d/dt(bact_a) <- growth_a * (1 - mu2) + mu1 * growth_p - imm_kill * ba - ab_kill_a * ba - f_adsorption_bact_a * ba * fp
     d/dt(phage) <- beta * bp * fp + f_adsorption_bact_a * beta * ba * fp - kdecay_phage * ph
-    d/dt(immune) <- alpha * im * (1 - im / tsmax_immune) * (btot / (btot + ec50_activation_immune))
+    d/dt(immune) <- alpha * im * (1 - im / tsmax_immune) * (bact_total / (bact_total + ec50_activation_immune))
     d/dt(central) <- -kel * ab
 
     Cc <- ab

@@ -180,7 +180,7 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
     lkon  <- log(0.0207)  ; label("Second-order association rate constant of exendin-4 with GLP-1R; kon (1/(nM*min))") # Table 2: kon = 0.0207 (CV 42%)
     lkoff <- log(0.0153)  ; label("First-order dissociation rate constant of the drug-receptor complex (1/min)") # Table 2: koff = 0.0153 (CV 206%)
     lkint <- log(0.0966)  ; label("Internalisation / degradation rate constant of the drug-receptor complex (1/min)") # Table 2: kint = 0.0966 (CV 38%)
-    lrtot <- log(5.21)    ; label("Total GLP-1R concentration, held constant (nmol/L)")                       # Table 2: Rtot = 5.21 nmol/L (CV 5%)
+    ltarget_total <- log(5.21)    ; label("Total GLP-1R concentration, held constant (nmol/L)")                       # Table 2: Rtot = 5.21 nmol/L (CV 5%)
 
     # ------------------------------------------------------------------
     # PHARMACODYNAMICS -- Gao 2012 Table 4, the final integrated TMDD
@@ -242,7 +242,7 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
     kon  <- exp(lkon)
     koff <- exp(lkoff)
     kint <- exp(lkint)
-    rtot <- exp(lrtot)
+    target_total <- exp(ltarget_total)
 
     kout_glucose <- exp(lkout_glucose)
     kout_insulin <- exp(lkout_insulin)
@@ -275,7 +275,7 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
     # constant and free receptor is the total pool less the occupied
     # fraction. RC is a CONCENTRATION in the source and `complex` is the
     # corresponding AMOUNT, hence the division by vc.
-    rfree <- rtot - complex / vc
+    target_unbound <- target_total - complex / vc
 
     # 5. Pharmacokinetics -- Gao 2012 eqs. 1-3, rewritten from the
     # published concentration form (dC/dt) to the amount form used by
@@ -283,9 +283,9 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
     # pharmacodynamic study administered exendin-4 by intravenous
     # infusion only, so the subcutaneous input of eq. 4 does not apply.
     d/dt(central)     <- -(kel + k12) * central + k21 * peripheral1 -
-                          kon * rfree * central + koff * complex
+                          kon * target_unbound * central + koff * complex
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
-    d/dt(complex)     <-  kon * rfree * central - (koff + kint) * complex
+    d/dt(complex)     <-  kon * target_unbound * central - (koff + kint) * complex
 
     # 6. Free exendin-4 concentration in plasma (nmol/L). This is the
     # driving function of the pharmacodynamic model: Gao 2012 tested the

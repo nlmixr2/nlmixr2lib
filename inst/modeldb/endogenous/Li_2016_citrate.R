@@ -50,7 +50,7 @@ Li_2016_citrate <- function() {
     # Discussion Eqs. 6-7: NaCT is assumed to carry all of the hepatic clearance,
     # so inhibition by fiNaCT = 1 - f_nact scales CLh only.
     clh_nact <- clh * f_nact
-    cl_tot <- clnh + clh_nact
+    cl_total <- clnh + clh_nact
 
     # Zero-order endogenous production set by the uninhibited steady state,
     # k_p = CL * Cp(0) (Supporting Information I, $PK k_p = CL1*Bo/1000).
@@ -60,7 +60,7 @@ Li_2016_citrate <- function() {
     # Eq. 1
     d/dt(depot) <- -ka * depot
     # Eq. 2, written in amounts (mmol/kg) as in Supporting Information I $DES
-    d/dt(central) <- kprod - cl_tot / vc * central + ka * depot
+    d/dt(central) <- kprod - cl_total / vc * central + ka * depot
 
     central(0) <- bl_citrate * vc / 1000
     f(depot) <- fdepot

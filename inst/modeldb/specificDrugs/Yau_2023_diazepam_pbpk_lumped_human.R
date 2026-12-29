@@ -105,10 +105,10 @@ Yau_2023_diazepam_pbpk_lumped_human <- function() {
     # plasma and blood (paper "Diazepam data" and Appendix S1
     # "Determination of plasma protein binding and blood to plasma
     # partitioning ratio").
-    fup  <- 0.009      # fraction unbound in human plasma
+    fu_plasma  <- 0.009      # fraction unbound in human plasma
     bp    <- 0.559     # blood:plasma concentration ratio, human
     fexc  <- 0.0005    # fraction of dose excreted unchanged in urine (paper ref 30)
-    fub   <- fup / bp  # fraction unbound in blood
+    fu_blood   <- fu_plasma / bp  # fraction unbound in blood
 
     # ================= Physiology: 70-kg reference man =================
     # Table S1 gives blood flows in L/min and volumes in L; flows are
@@ -174,9 +174,9 @@ Yau_2023_diazepam_pbpk_lumped_human <- function() {
     kpu3 <- exp(lkpu3)
 
     # Blood tissue:plasma partition coefficients, Eq S7: Kb = Kpu * fu_p / BP
-    kb_central <- kpu1 * fub
-    kb_p1      <- kpu2 * fub
-    kb_p2      <- kpu3 * fub
+    kb_central <- kpu1 * fu_blood
+    kb_p1      <- kpu2 * fu_blood
+    kb_p2      <- kpu3 * fu_blood
 
     # ================= Lumped compartment flows and volumes =================
     # Appendix S1, "For the lumped model in man":

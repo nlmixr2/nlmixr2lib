@@ -25,13 +25,13 @@ Wang_2021_tetracosactide <- function() {
 
   # Change-from-baseline free-cortisol response state of this paper's
   # indirect-response model; not a reusable compartment role.
-  paper_specific_compartments <- c("freecortisolcfb")
+  paper_specific_compartments <- c("cortisolcfb_unbound")
 
   compartmentData <- list(
     depot = list(analyte = "tetracosactide", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "tetracosactide", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "tetracosactide", units = "mg", specimen = "plasma", verified = TRUE),
-    freecortisolcfb = list(analyte = "cortisol", units = "ng/mL", specimen = "plasma", verified = TRUE)
+    cortisolcfb_unbound = list(analyte = "cortisol", units = "ng/mL", specimen = "plasma", verified = TRUE)
   )
 
   covariateData <- list(
@@ -147,9 +147,9 @@ Wang_2021_tetracosactide <- function() {
     etalkout ~ log(1 + 0.38^2) # Table S2 BSV Kout 38% (shrinkage 5%)
     etalec50 ~ log(1 + 2.19^2) # Table S2 BSV EC50 219% (shrinkage 16%)
 
-    addSd_freecortisolcfb <- 2
+    addSd_cortisolcfb_unbound <- 2
     label("Additive residual error, baseline-adjusted free cortisol (ng/mL)") # Table S2 'Residual additive error (ng/mL)' 2
-    propSd_freecortisolcfb <- 0.07
+    propSd_cortisolcfb_unbound <- 0.07
     label("Proportional residual error, baseline-adjusted free cortisol (fraction)") # Table S2 'Multiplicative error (%)' 7%
   })
   model({
@@ -188,9 +188,9 @@ Wang_2021_tetracosactide <- function() {
     kout <- exp(lkout + etalkout)
     ec50 <- exp(lec50 + etalec50)
     stim <- emax * Cc^hill / (ec50^hill + Cc^hill)
-    d/dt(freecortisolcfb) <- stim - kout * freecortisolcfb
+    d/dt(cortisolcfb_unbound) <- stim - kout * cortisolcfb_unbound
 
     Cc ~ add(addSd) + prop(propSd)
-    freecortisolcfb ~ add(addSd_freecortisolcfb) + prop(propSd_freecortisolcfb)
+    cortisolcfb_unbound ~ add(addSd_cortisolcfb_unbound) + prop(propSd_cortisolcfb_unbound)
   })
 }

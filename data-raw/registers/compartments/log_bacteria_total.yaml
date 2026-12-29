@@ -1,11 +1,13 @@
 names:
-- log_total_bacteria
+- log_bacteria_total
 role: Log-transformed TOTAL bacterial number, as counted by the most-probable-number
   (MPN) assay after resuscitation of non-culturable bacteria (for example with Rpf-containing
   culture supernatant). In a multistate TB (MTP) model it observes the fast- + slow-multiplying
   + non-multiplying states, `log(F + S + N)`, where the companion `log_cfu` observes
   only the culturable `log(F + S)`.
 source_aliases:
+- alias: log_total_bacteria
+  note: Earlier spelling of `log_bacteria_total`.
 - alias: PREDMPN
   note: '`PREDMPN` / `MPN` (Clewe 2020 Eq. 4 and NMcode `ASSAY.EQ.2`).'
   from: header

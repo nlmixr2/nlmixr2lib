@@ -149,7 +149,7 @@ Jang_2021_imipenem <- function() {
 
     # 3. Total (Cc) and unbound (Cu) plasma concentrations (mg/L)
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ prop(propSd)
   })
 }

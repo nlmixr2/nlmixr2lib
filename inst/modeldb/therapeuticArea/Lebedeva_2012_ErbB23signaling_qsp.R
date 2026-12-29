@@ -126,7 +126,20 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     "k_e23h_e23h_c",
     "k_pi3ka_pi_pi3ka_pip3",
     "k_pten_pip3_pten_pi",
-    "k_e2_per_e2_per_c"
+    "k_e2_per_e2_per_c",
+    "e3_total",
+    "e2_total",
+    "shc_total",
+    "gs_total",
+    "rasgdp_total",
+    "raf_total",
+    "mek_total",
+    "pp2a_total",
+    "erk_total",
+    "pi3k_total",
+    "pi_total",
+    "akt_total",
+    "pten_total"
   )
 
   compartmentData <- list(
@@ -249,19 +262,19 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     # paper's (Raf activation; PI3K*-PIP2 binding).
 
     # ---- Total protein concentrations (initial free-species amounts) ----
-    e3_tot <- 80; label("Total ErbB3 (nM)") # Table S2 'E3' = 80
-    e2_tot <- 100; label("Total ErbB2 (nM)") # Table S2 'E2' = 100
-    shc_tot <- 100; label("Total Shc (nM)") # Table S2 'Shc' = 100
-    gs_tot <- 100; label("Total Grb2-Sos (nM)") # Table S2 'GS' = 100
-    rasgdp_tot <- 120; label("Total Ras (initially Ras-GDP) (nM)") # Table S2 'RasGDP' = 120
-    raf_tot <- 50; label("Total Raf (nM)") # Table S2 'Raf' = 50
-    mek_tot <- 10; label("Total MEK (nM)") # Table S2 'MEK' = 10
-    pp2a_tot <- 15; label("Total PP2A (nM)") # Table S2 'PP2A' = 15
-    erk_tot <- 10; label("Total ERK (nM)") # Table S2 'ERK' = 10
-    pi3k_tot <- 200; label("Total PI3K (nM)") # Table S2 'PI3K' = 200
-    pi_tot <- 300; label("Total phosphoinositol, PIP2 + PIP3 (nM)") # Table S2 'PI' = 300
-    akt_tot <- 50; label("Total Akt (nM)") # Table S2 'Akt' = 50
-    pten_tot <- 30; label("Total PTEN, PTEN + pPTEN at rest (nM)") # Table S2 'PTEN' = 30
+    e3_total <- 80; label("Total ErbB3 (nM)") # Table S2 'E3' = 80
+    e2_total <- 100; label("Total ErbB2 (nM)") # Table S2 'E2' = 100
+    shc_total <- 100; label("Total Shc (nM)") # Table S2 'Shc' = 100
+    gs_total <- 100; label("Total Grb2-Sos (nM)") # Table S2 'GS' = 100
+    rasgdp_total <- 120; label("Total Ras (initially Ras-GDP) (nM)") # Table S2 'RasGDP' = 120
+    raf_total <- 50; label("Total Raf (nM)") # Table S2 'Raf' = 50
+    mek_total <- 10; label("Total MEK (nM)") # Table S2 'MEK' = 10
+    pp2a_total <- 15; label("Total PP2A (nM)") # Table S2 'PP2A' = 15
+    erk_total <- 10; label("Total ERK (nM)") # Table S2 'ERK' = 10
+    pi3k_total <- 200; label("Total PI3K (nM)") # Table S2 'PI3K' = 200
+    pi_total <- 300; label("Total phosphoinositol, PIP2 + PIP3 (nM)") # Table S2 'PI' = 300
+    akt_total <- 50; label("Total Akt (nM)") # Table S2 'Akt' = 50
+    pten_total <- 30; label("Total PTEN, PTEN + pPTEN at rest (nM)") # Table S2 'PTEN' = 30
 
     # ---- Receptor module ----
     kon_erbb3_hrg <- 0.005; label("ErbB3-heregulin binding rate constant (1/(nM*s))") # Table S2 'k1' = 0.005
@@ -383,24 +396,24 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     # sign of a (and for a = 0). At Table S2 values this gives the SBML
     # initial concentrations PTEN = 4.5644 nM and PTENP = 25.4356 nM.
     a_pten <- -(vmax_35 - vmax_35_reverse)
-    b_pten <- vmax_35 * km_35_reverse + vmax_35_reverse * km_35 + (vmax_35 - vmax_35_reverse) * pten_tot
-    c_pten <- -vmax_35_reverse * km_35 * pten_tot
+    b_pten <- vmax_35 * km_35_reverse + vmax_35_reverse * km_35 + (vmax_35 - vmax_35_reverse) * pten_total
+    c_pten <- -vmax_35_reverse * km_35 * pten_total
     pten0 <- 2 * c_pten / (-b_pten - sqrt(b_pten^2 - 4 * a_pten * c_pten))
 
-    e3(0) <- e3_tot
-    e2(0) <- e2_tot
-    shc(0) <- shc_tot
-    gs(0) <- gs_tot
-    rasgdp(0) <- rasgdp_tot
-    raf(0) <- raf_tot
-    mek(0) <- mek_tot
-    pp2a(0) <- pp2a_tot
-    erk(0) <- erk_tot
-    pi3k(0) <- pi3k_tot
-    pi2(0) <- pi_tot
-    akt(0) <- akt_tot
+    e3(0) <- e3_total
+    e2(0) <- e2_total
+    shc(0) <- shc_total
+    gs(0) <- gs_total
+    rasgdp(0) <- rasgdp_total
+    raf(0) <- raf_total
+    mek(0) <- mek_total
+    pp2a(0) <- pp2a_total
+    erk(0) <- erk_total
+    pi3k(0) <- pi3k_total
+    pi2(0) <- pi_total
+    akt(0) <- akt_total
     pten(0) <- pten0
-    ptenp(0) <- pten_tot - pten0
+    ptenp(0) <- pten_total - pten0
 
     # ---- Reaction rates (nM/s) ----
     # Receptor module
@@ -526,7 +539,7 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     # normalised by total Akt (a fraction). Its integral over 0-T is the
     # sensitivity characteristic S_pAkt; S_pAkt,n = S_pAkt / T (Methods
     # S.3.1, T = 3600 s).
-    pAkt <- (akt_pi_p + akt_pi_pp + akt_pi_p_pp2a + akt_pi_pp_pp2a) / akt_tot
+    pAkt <- (akt_pi_p + akt_pi_pp + akt_pi_p_pp2a + akt_pi_pp_pp2a) / akt_total
     d/dt(auc_pakt) <- pAkt
     # Total phosphorylated receptor, MEK and ERK (nM), the SBML assignment
     # rules tE3P, tMEKP and tERKP.

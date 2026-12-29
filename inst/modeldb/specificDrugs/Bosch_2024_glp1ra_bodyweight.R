@@ -199,7 +199,7 @@ Bosch_2024_glp1ra_bodyweight <- function() {
     label("Log of T50 = time at which the in-vivo EC50 has shifted halfway to its steady-state plateau (day)")     # Bosch 2024 Table 3 Model D (1439 d, 40.3% RSE)
     lssec50   <- log(3798)
     label("Log of SSEC50 = steady-state additive shift in in-vivo EC50; in the same normalised units as TVGLP50 (unitless)") # Bosch 2024 Table 3 Model D (3798, 32.2% RSE)
-    lfulira   <- log(0.00243)
+    lfu_lira   <- log(0.00243)
     label("Log of free fraction of liraglutide (unitless)")                                                         # Bosch 2024 Table 3 Model D (0.00243, 4.19% RSE); ~99.76 percent plasma protein binding
 
     # ===== Activity effect on physical activity energy expenditure =====
@@ -219,7 +219,7 @@ Bosch_2024_glp1ra_bodyweight <- function() {
     label("Log of in-vitro liraglutide EC50; GLP-1R activation assay (pM)")                                 # Bosch 2024 Table 2 (1.2 pM, in absence of serum protein)
     lec50sema <- fixed(log(0.9))
     label("Log of in-vitro semaglutide EC50; GLP-1R activation assay (pM)")                                 # Bosch 2024 Table 2 (0.9 pM, in absence of serum protein)
-    lfusema   <- fixed(log(0.0025))
+    lfu_sema   <- fixed(log(0.0025))
     label("Log of semaglutide free fraction (unitless)")                                                     # Bosch 2024 Table 2 (0.25%)
 
     # ===== Liraglutide PK (Bosch 2024 supplement S10; values from FDA Clinical Pharmacology Review, 17 Dec 2018) =====
@@ -258,8 +258,8 @@ Bosch_2024_glp1ra_bodyweight <- function() {
     tvglp50  <- exp(ltvglp50)
     ec50_t50      <- exp(lec50_t50)
     ssec50   <- exp(lssec50)
-    fulira   <- exp(lfulira)
-    fusema   <- exp(lfusema)
+    fu_lira   <- exp(lfu_lira)
+    fu_sema   <- exp(lfu_sema)
     ec50lira <- exp(lec50lira)
     ec50sema <- exp(lec50sema)
     emaxact  <- exp(lemaxact)
@@ -488,7 +488,7 @@ Bosch_2024_glp1ra_bodyweight <- function() {
     # only the dosed drug has non-zero state in single-drug simulations).
     Cc_lira    <- central_lira / vc_lira
     c_sema    <- central_sema / vcsema
-    cdrugf_norm <- Cc_lira * fulira / ec50lira + c_sema * fusema / ec50sema
+    cdrugf_norm <- Cc_lira * fu_lira / ec50lira + c_sema * fu_sema / ec50sema
 
     # GLP-1R drug effect with time-dependent tolerance (Bosch 2024 Equations 7a-b)
     glp50     <- tvglp50 + (ssec50 * t) / (ec50_t50 + t)

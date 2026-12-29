@@ -41,7 +41,7 @@ enteropathy (CHAPLE disease). The structural model is a two-compartment
 TMDD with **two binding sites** based on the **quasi-equilibrium (QE)**
 approximation of Gibiansky and Gibiansky (2017, doi:10.1007/s10928-017-9533-1):
 each pozelimab molecule can bind one or two C5 molecules, yielding free
-drug `Cu`, pozelimab-C5 complex `RC` (internalized at rate `kint1`), and
+drug `c_unbound`, pozelimab-C5 complex `RC` (internalized at rate `kint1`), and
 pozelimab-C5-C5 complex `R2C` (internalized at rate `kint2`). Linear drug
 clearance acts on free drug only. Free C5 follows zero-order synthesis /
 first-order degradation turnover with a baseline correction factor
@@ -119,7 +119,7 @@ table below collects the equation and parameter provenance in one place.
 | Drug central ODE `dC_tot/dt`                               | (Eq. S2)                                                 | Supplemental Text 1              |
 | Drug peripheral ODE `dA_3/dt`                              | (Eq. S3)                                                 | Supplemental Text 1              |
 | Total C5 ODE     `dR_tot/dt`                               | (Eq. S4)                                                 | Supplemental Text 1              |
-| QE algebraic relations (`Cu`, `RC`, `R2C`, `R`, `R0`)      | (Eq. S5-S9)                                              | Supplemental Text 1              |
+| QE algebraic relations (`c_unbound`, `RC`, `R2C`, `R`, `R0`)      | (Eq. S5-S9)                                              | Supplemental Text 1              |
 
 The QE quadratic for free C5,
 $R = \tfrac{1}{2}\bigl[-(2\,C_{tot}+k_D-R_{tot}) + \sqrt{(2\,C_{tot}+k_D-R_{tot})^2 + 4\,k_D\,R_{tot}}\bigr]$,
@@ -179,7 +179,7 @@ obs_t <- sort(unique(c(
 with_dvid <- function(ev) {
   ev <- as.data.frame(ev)
   ev$dvid <- unname(ifelse(ev$evid == 0L,
-                           c(central = 1L, total_target = 2L)[ev$cmt],
+                           c(central = 1L, target_total = 2L)[ev$cmt],
                            NA_integer_))
   ev
 }
@@ -194,7 +194,7 @@ build_events <- function(wt, pnh, iv_dose_mg, sc_dose_mg,
     ev <- rxode2::et(ev, amt = sc_dose_mg, cmt = "depot", time = t, id = 1)
   }
   ev <- rxode2::et(ev, time = obs_t, cmt = "central",      id = 1)
-  ev <- rxode2::et(ev, time = obs_t, cmt = "total_target", id = 1)
+  ev <- rxode2::et(ev, time = obs_t, cmt = "target_total", id = 1)
   list(ev = with_dvid(ev), iCov = data.frame(id = 1, WT = wt, DIS_PNH = pnh))
 }
 
@@ -228,7 +228,7 @@ fig4_one <- function(mg_per_kg) {
   ev <- rxode2::et(id = 1) |>
     rxode2::et(amt = mg_per_kg * 70, cmt = "central", time = 0, id = 1) |>
     rxode2::et(time = obs_t, cmt = "central",      id = 1) |>
-    rxode2::et(time = obs_t, cmt = "total_target", id = 1) |>
+    rxode2::et(time = obs_t, cmt = "target_total", id = 1) |>
     with_dvid()
   s <- rxode2::rxSolve(mod_typical, ev,
                        iCov = data.frame(id = 1, WT = 70, DIS_PNH = 0),
@@ -242,12 +242,12 @@ fig4 <- bind_rows(lapply(fig4_doses, fig4_one)) |>
   mutate(dose = factor(dose, levels = paste0(fig4_doses, " mg/kg")))
 
 fig4_long <- fig4 |>
-  select(time, dose, Cc, free_drug, free_target) |>
-  pivot_longer(c(Cc, free_drug, free_target), names_to = "species", values_to = "conc") |>
+  select(time, dose, Cc, Cc_unbound, target_unbound) |>
+  pivot_longer(c(Cc, Cc_unbound, target_unbound), names_to = "species", values_to = "conc") |>
   mutate(species = recode(species,
                           Cc          = "Total pozelimab (mg/L)",
-                          free_drug   = "Free pozelimab (mg/L)",
-                          free_target = "Free C5 (mg/L)"),
+                          Cc_unbound   = "Free pozelimab (mg/L)",
+                          target_unbound = "Free C5 (mg/L)"),
          species = factor(species,
                           levels = c("Total pozelimab (mg/L)",
                                      "Free pozelimab (mg/L)",
@@ -522,6 +522,6 @@ published comparator and is replicated graphically above.
 * **Free pozelimab and free C5 are exported but not residual-fit.** The
   bioassays measure total drug and total target only (Methods); free
   pozelimab and free C5 are model-derived per the QE algebraic
-  relations, surfaced as `free_drug` and `free_target` outputs in the
+  relations, surfaced as `Cc_unbound` and `target_unbound` outputs in the
   model file for downstream simulation use, and not assigned residual
   error.

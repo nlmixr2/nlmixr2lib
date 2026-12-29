@@ -71,8 +71,8 @@ LoPresti_2022_zoledronicAcid_model1_pulse <- function() {
     # Section 2.2: kG = (kXG + kXGZ) * G0 = kXGtot * G0, the production rate
     # that holds IPP at G0 in the absence of ZA (Table 4: kXGtot = 2.391 /h,
     # kG = 6.466 pmol/mgprot/h).
-    kxgtot <- kdeg_ipp_irreducible + kxgz
-    kin <- kxgtot * rbase
+    kxg_total <- kdeg_ipp_irreducible + kxgz
+    kin <- kxg_total * rbase
 
     # Eq 1 and Eq 2. The chi_pulse * delta(t - t*) * (Y - Y*+) term of Eq 1
     # is not an ODE term: the medium replacement at t* = 1 h is an evid = 5

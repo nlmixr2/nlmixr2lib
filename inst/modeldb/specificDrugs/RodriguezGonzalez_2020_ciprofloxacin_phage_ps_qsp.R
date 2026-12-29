@@ -173,21 +173,21 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_ps_qsp <- function() {
     ph <- max(phage, 0)
     im <- max(immune, 0)
     ab <- max(central, 0)
-    btot <- bp + ba
+    bact_total <- bp + ba
 
     # Phage infection rate (phage saturation model)
     fp <- k_adsorption_phage * ph / (1 + ph / pc)
 
-    imm_kill <- kkill_immune * im / (1 + btot / kd_imm)
+    imm_kill <- kkill_immune * im / (1 + bact_total / kd_imm)
     ab_kill <- kkill * ab^hill / (ec50^hill + ab^hill)
-    growth_p <- kgrow_phage_sensitive * bp * (1 - btot / tsmax_bacteria)
-    growth_a <- kgrow_antibiotic_sensitive * ba * (1 - btot / tsmax_bacteria)
+    growth_p <- kgrow_phage_sensitive * bp * (1 - bact_total / tsmax_bacteria)
+    growth_a <- kgrow_antibiotic_sensitive * ba * (1 - bact_total / tsmax_bacteria)
 
     # Eqs. 1-5 (rpsODE.m)
     d/dt(bact_p) <- growth_p * (1 - mu1) + mu2 * growth_a - imm_kill * bp - bp * fp
     d/dt(bact_a) <- growth_a * (1 - mu2) + mu1 * growth_p - imm_kill * ba - ab_kill * ba
     d/dt(phage) <- beta * bp * fp - kdecay_phage * ph
-    d/dt(immune) <- alpha * im * (1 - im / tsmax_immune) * (btot / (btot + ec50_activation_immune))
+    d/dt(immune) <- alpha * im * (1 - im / tsmax_immune) * (bact_total / (bact_total + ec50_activation_immune))
     d/dt(central) <- -kel * ab
 
     Cc <- ab

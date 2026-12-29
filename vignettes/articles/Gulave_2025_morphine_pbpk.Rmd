@@ -237,7 +237,7 @@ gate2 <- bind_rows(lapply(cu_targets, function(cu) {
   s <- rxSolve(mod_typ, ev, params = c(INH_PGP_RATIO = 0, faf_bbb = 1),
     returnType = "data.frame")
   s <- s[nrow(s), ]
-  tibble(cu = s$Ccu, expected = kpuu_fun(s$Ccu), simulated = s$Cbrain_ecf / s$Ccu)
+  tibble(cu = s$Cc_unbound, expected = kpuu_fun(s$Cc_unbound), simulated = s$Cbrain_ecf / s$Cc_unbound)
 })) |>
   mutate(err_pct = 100 * (simulated / expected - 1))
 gate2 |>
@@ -277,7 +277,7 @@ sim3 <- rxSolve(mod_typ, ev3, returnType = "data.frame", keep = "INH_PGP_RATIO")
   left_join(select(arms, id, treatment, dose_mg), by = "id")
 
 conc3 <- sim3 |>
-  select(id, treatment, time, ecf = Cbrain_ecf, plasma_u = Ccu) |>
+  select(id, treatment, time, ecf = Cbrain_ecf, plasma_u = Cc_unbound) |>
   pivot_longer(c(ecf, plasma_u), names_to = "matrix", values_to = "conc")
 stopifnot(!anyNA(conc3$conc))
 dose3 <- arms |>
@@ -322,7 +322,7 @@ tariquidar matters only at 100 mg, where Kp,uu,BBB < 1 and efflux dominates.
 ```{r profiles, fig.cap = "Typical-subject unbound plasma and brain-ECF morphine over day 7 for the three regimens, without inhibitor."}
 sim3 |>
   filter(grepl("none", treatment)) |>
-  select(time, dose_mg, `Unbound plasma` = Ccu, `Brain ECF` = Cbrain_ecf) |>
+  select(time, dose_mg, `Unbound plasma` = Cc_unbound, `Brain ECF` = Cbrain_ecf) |>
   pivot_longer(-c(time, dose_mg), names_to = "site", values_to = "conc") |>
   ggplot(aes((time - day7[1]) / 60, conc, colour = site)) +
   geom_line() +

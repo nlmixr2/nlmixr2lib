@@ -341,25 +341,25 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
     psi_n <- exp(lpsi_n)
 
     # 2. Algebraic totals and rate terms (Eqs. S2-S15)
-    bact_tot <- bact_susceptible + bact_infected1 + bact_infected2 + bact_resistant
-    phage_tot <- phage_admin + phage_lytic
+    bact_total <- bact_susceptible + bact_infected1 + bact_infected2 + bact_resistant
+    phage_total <- phage_admin + phage_lytic
 
     # Nonlinear Hill-type AM inhibition and phage saturation on adsorption
     ads_inh <- 1 - iota_m * macrophage_lung^hill_am / (macrophage_lung^hill_am + m50^hill_am)
-    ads_rate <- k_adsorption_phage * ads_inh / (1 + phage_tot / ic50_adsorption_phage)
+    ads_rate <- k_adsorption_phage * ads_inh / (1 + phage_total / ic50_adsorption_phage)
 
     # Saturable neutrophil bacterial killing (immune evasion at high bacterial load)
-    neut_kill <- eps_n * neut_lung / (1 + bact_tot / kdn)
+    neut_kill <- eps_n * neut_lung / (1 + bact_total / kdn)
 
     # Neutrophil recruitment from blood to lung modulated by AM
-    neut_rec <- kmax_recruitment_neutrophil * neut_blood * (bact_tot / (bact_tot + knnb)) *
+    neut_rec <- kmax_recruitment_neutrophil * neut_blood * (bact_total / (bact_total + knnb)) *
       (1 - ikm * (1 - macrophage_lung / (macrophage_lung + knnm)))
 
     # Monocyte recruitment from blood to lung (code sets K_rm = K_NnB)
-    mono_rec <- k_mbl * (1 + (kmax_recruitment_neutrophil - k_mbl) / k_mbl * (bact_tot / (bact_tot + knnb)))
+    mono_rec <- k_mbl * (1 + (kmax_recruitment_neutrophil - k_mbl) / k_mbl * (bact_total / (bact_total + knnb)))
 
     # Bacterial-driven monocyte-to-AM differentiation rate through 5 transit stages
-    mono_diff <- dm * (bact_tot / (bact_tot + knm)) * (1 - macrophage_lung / mmax)
+    mono_diff <- dm * (bact_total / (bact_total + knm)) * (1 - macrophage_lung / mmax)
 
     # 3. ODE system (Supplementary Information Eqs. S1-S15)
     # Eq. S1: Pulmonary clodronate amount (mg)
@@ -392,15 +392,15 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
       mono_diff * mono_tr5
 
     # Eq. S10: Phage-susceptible bacteria in lung (CFU)
-    d/dt(bact_susceptible) <- alpha_s * bact_susceptible * (1 - bact_tot / bmax) -
-      neut_kill * bact_susceptible - ads_rate * bact_susceptible * phage_tot
+    d/dt(bact_susceptible) <- alpha_s * bact_susceptible * (1 - bact_total / bmax) -
+      neut_kill * bact_susceptible - ads_rate * bact_susceptible * phage_total
 
     # Eq. S11: Phage-resistant bacteria in lung (CFU)
-    d/dt(bact_resistant) <- alpha_r * bact_resistant * (1 - bact_tot / bmax) -
+    d/dt(bact_resistant) <- alpha_r * bact_resistant * (1 - bact_total / bmax) -
       neut_kill * bact_resistant
 
     # Eq. S12: Phage-infected latent bacteria in lung (CFU)
-    d/dt(bact_infected1) <- ads_rate * bact_susceptible * phage_tot -
+    d/dt(bact_infected1) <- ads_rate * bact_susceptible * phage_total -
       neut_kill * bact_infected1 - ecl * bact_infected1
 
     # Eq. S13: Phage-infected productive bacteria in lung (CFU)
@@ -437,8 +437,8 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
     phage_lytic(0) <- 0
 
     # 5. Observations and residual error models (Monolix OUTPUT and LONGITUDINAL blocks)
-    logB <- log10(max(bact_tot, 0) / (v_lung * fcb) + 1e-6)
-    logP <- log10(max(phage_tot, 0) / (v_lung * fcp) + 1e-6)
+    logB <- log10(max(bact_total, 0) / (v_lung * fcb) + 1e-6)
+    logP <- log10(max(phage_total, 0) / (v_lung * fcp) + 1e-6)
     AMbal <- macrophage_lung * fcm
     NLbal <- neut_lung * fcn
     MB <- mono_blood

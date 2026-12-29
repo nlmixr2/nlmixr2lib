@@ -487,7 +487,7 @@ sim_fig3 <- lapply(seq_len(nrow(r_scens)), function(i) {
       scenario = sc$scenario,
       label = sc$label,
       day = time / 24,
-      ntot = bact_susceptible + bact_resistant
+      n_total = bact_susceptible + bact_resistant
     )
 }) |>
   dplyr::bind_rows()
@@ -510,7 +510,7 @@ ggplot(sim_fig3 |> dplyr::filter(day <= 21), aes(day, 100 * frac_resistant, line
 ```
 
 ```{r figure-3b}
-ggplot(sim_fig3 |> dplyr::filter(day <= 7), aes(day, ntot, linetype = label)) +
+ggplot(sim_fig3 |> dplyr::filter(day <= 7), aes(day, n_total, linetype = label)) +
   geom_line(linewidth = 0.85) +
   scale_y_log10(limits = c(1e3, 1e7)) +
   scale_x_continuous(breaks = 0:7) +
@@ -553,12 +553,12 @@ ggplot(sim_fig3_cd, aes(day, cfu, color = subpop)) +
 fig3_metrics <- sim_fig3 |>
   dplyr::group_by(scenario, label) |>
   dplyr::summarise(
-    n0 = ntot[time == 0],
+    n0 = n_total[time == 0],
     ns0 = bact_susceptible[time == 0],
-    min_ntot = min(ntot),
+    min_ntot = min(n_total),
     tot_drop_log = log10(n0 / min_ntot),
     tot_drop_pct = 100 * (1 - min_ntot / n0),
-    day_min_ntot = day[which.min(ntot)],
+    day_min_ntot = day[which.min(n_total)],
     min_ns = min(bact_susceptible),
     s_drop_log = log10(ns0 / min_ns),
     s_drop_pct = 100 * (1 - min_ns / ns0),
@@ -869,7 +869,7 @@ stopifnot(
   `alpha`, `beta`, `gamma`, `MICs`, `MICr`, and `H`).
 * **Numerical guards.** Inside `model()`, `Cgut_lumen` is floored at 0 via
   `max(Cgut_lumen, 0)` before raising to the non-integer Hill exponent `1.5` so
-  post-washout integration noise cannot yield `NaN`, and `ntot` is floored at
+  post-washout integration noise cannot yield `NaN`, and `n_total` is floored at
   `1e-30` inside division and `log10()`.
 * **LHS draw count.** Figures 5, 6A, and 8A use 150 Latin Hypercube draws
   rather than the paper's 500 draws to keep article build time short; every

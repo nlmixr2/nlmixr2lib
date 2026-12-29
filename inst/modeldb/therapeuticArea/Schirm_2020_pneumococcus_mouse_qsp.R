@@ -28,7 +28,7 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     "cfub",
     "cfub_del1",
     "cfub_del2",
-    "epi_u",
+    "epi_unaffected",
     "epi_a",
     "neut",
     "im",
@@ -155,7 +155,7 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    epi_u = list(
+    epi_unaffected = list(
       analyte = "unaffected epithelial/endothelial barrier cells",
       units = "percent of barrier cells",
       specimen = "tissue",
@@ -514,7 +514,7 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
 
     # Immune-cell-driven barrier damage flux (EU -> EA), modulated by
     # NOX-D19 (Eqs 9/17 for the EU loss, Eqs 10/18 for the EA gain).
-    dmg <- (keu_p * pneumo * epi_u + keu_n * epi_u * neut) * zd19
+    dmg <- (keu_p * pneumo * epi_unaffected + keu_n * epi_unaffected * neut) * zd19
 
     # ================================================================
     # Pneumococci in the alveolar space (Eq 2/5). Logistic growth minus
@@ -534,7 +534,7 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
 
     # Epithelial/endothelial barrier: unaffected cells convert to affected
     # cells through the (NOX-D19-modulated) damage flux (Eqs 17, 18).
-    d/dt(epi_u) <- -dmg + peu
+    d/dt(epi_unaffected) <- -dmg + peu
     d/dt(epi_a) <- dmg + pea - de * epi_a
 
     # Neutrophils: chemokine/cytokine-driven recruitment saturated by Nmax,
@@ -604,7 +604,7 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     # rxode2 default of 0. mono_del starts at the calculated 'IMsv'.
     pneumo(0) <- pneumococci_bal0
     cfub(0) <- cfub0
-    epi_u(0) <- eu0
+    epi_unaffected(0) <- eu0
     epi_a(0) <- ea0
     neut(0) <- n0
     im(0) <- im0

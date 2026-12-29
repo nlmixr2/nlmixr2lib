@@ -308,7 +308,7 @@ Sime_2019_posaconazole <- function() {
     # fixed(0) on both outputs rather than invented -- see vignette Errata.
     # ------------------------------------------------------------------------
     propSd <- fixed(0); label("Proportional residual SD on the total concentration; 0 because not reported in the source (fraction)")
-    propSd_Cunbound <- fixed(0); label("Proportional residual SD on the unbound concentration; 0 because not reported in the source (fraction)")
+    propSd_Cc_unbound <- fixed(0); label("Proportional residual SD on the unbound concentration; 0 because not reported in the source (fraction)")
   })
 
   model({
@@ -342,8 +342,8 @@ Sime_2019_posaconazole <- function() {
     bmax <- ALB * nalb * (MW_POSA / MW_ALB) * 1000
 
     # 4. Plasma concentrations of the two central species.
-    Cunbound <- central / vc
-    Cbound <- complex / vc
+    Cc_unbound <- central / vc
+    Cc_bound <- complex / vc
 
     # 5. Mass-action albumin binding (Sime 2019 Fig. 1, kon / koff arrows). The
     #    unoccupied binding capacity is bmax - Cbound, so the net association
@@ -351,7 +351,7 @@ Sime_2019_posaconazole <- function() {
     #      kon * Cunbound * (bmax - Cbound) * vc - koff * complex
     #    whose stationary point is exactly the Eq. 2 isotherm
     #      Cbound = bmax * Cunbound / (KD + Cunbound),  KD = koff / kon.
-    bindflux <- kon * Cunbound * (bmax - Cbound) * vc - koff * complex
+    bindflux <- kon * Cc_unbound * (bmax - Cc_bound) * vc - koff * complex
 
     # 6. ODE system. Elimination (ke) and distribution to the peripheral
     #    compartment (kcp) act on the UNBOUND central concentration, i.e. on the
@@ -364,9 +364,9 @@ Sime_2019_posaconazole <- function() {
 
     # 7. Observations. Sime 2019 Eq. 5 gives Cfree = Ctotal - Cbound, i.e. the
     #    measured total concentration is the sum of the free and bound species.
-    Cc <- Cunbound + Cbound
+    Cc <- Cc_unbound + Cc_bound
 
     Cc ~ prop(propSd)
-    Cunbound ~ prop(propSd_Cunbound)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
   })
 }

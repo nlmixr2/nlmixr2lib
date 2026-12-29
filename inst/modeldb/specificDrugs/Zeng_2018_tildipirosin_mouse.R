@@ -131,13 +131,13 @@ Zeng_2018_tildipirosin_mouse <- function() {
     ic50 <- exp(lic50)
 
     # PK/PD index fAUC0-24h/MIC (h), Zeng 2018 predictor X.
-    fauc_mic <- AUCU_TILDIPIROSIN / mic
+    aucmic_unbound <- AUCU_TILDIPIROSIN / mic
 
     # Zeng 2018 inhibitory Imax model. Cc is the signed 24 h change in lung
     # P. multocida burden relative to the start of treatment (log10
     # CFU/lung): e0 at zero exposure, approaching e0 - imax (-4.50) at
     # saturating exposure.
-    Cc <- e0 - imax * fauc_mic / (ic50 + fauc_mic)
+    Cc <- e0 - imax * aucmic_unbound / (ic50 + aucmic_unbound)
     Cc ~ add(addSd)
   })
 }

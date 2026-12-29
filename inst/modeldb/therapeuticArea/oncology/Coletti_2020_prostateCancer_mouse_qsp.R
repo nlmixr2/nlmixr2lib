@@ -435,6 +435,6 @@ Coletti_2020_prostateCancer_mouse_qsp <- function() {
     d/dt(ICB)   <- -lamICB * ICB                                              # Eq. 19 (anti-CTLA-4 + anti-PD-1 ICB)
 
     # ---- Observable (ColettiPCa.m y1 = X1 + X2) -----------------------------
-    tumorTotal <- tumorTot
+    tumor_total <- tumorTot
   })
 }

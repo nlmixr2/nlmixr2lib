@@ -70,7 +70,7 @@ Each `ini()` entry in both model files carries an in-file comment naming its sou
 | `lvp` (plasma volume) | 0.85 mL | 2.6 | L | Suppl. T1 |
 | `v_lymph` | 1.717 mL | 5.2 | L | Suppl. T1 |
 | `q_lymph_tight`, `q_lymph_leaky` (tissue lymph flow) | 2.782e-4, 4.679e-4 | 0.039, 0.081 | L/h | Suppl. T1 |
-| `ltot` | 7.38e-4 | 0.12 | L/h | Suppl. T1 (note: L = L1 + L2) |
+| `q_lymph_total` | 7.38e-4 | 0.12 | L/h | Suppl. T1 (note: L = L1 + L2) |
 | `ve` (systemic endothelial endosome) | 0.005/100*BW | 0.005/100*BW | L | Suppl. T1, given as a formula |
 | `ve1`, `ve2` | 0.09404, 0.03685 mL | 0.285, 0.056 | L | Suppl. T1 |
 | `vv1`, `vv2` | 0.4695, 0.3477 mL | 0.968, 0.745 | L | Suppl. T1 |

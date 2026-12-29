@@ -151,8 +151,8 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     "ehc3_apc",
     "intestine_ent_apc",
     "intestine_muc_apc",
-    "auc_u_sn38",
-    "auc_u_ent_sn38"
+    "auc_sn38_unbound",
+    "auc_ent_sn38_unbound"
   )
   paper_specific_parameters <- c(
     "ar",
@@ -290,8 +290,8 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     intestine_muc_apc = list(analyte = "APC", units = "umol/L", specimen = "whole blood", verified = TRUE),
     a_feces_apc = list(analyte = "APC", units = "umol", specimen = "faeces", verified = TRUE),
     a_urine_apc = list(analyte = "APC", units = "umol", specimen = "urine", verified = TRUE),
-    auc_u_sn38 = list(analyte = "SN-38", units = "umol/L*h", specimen = "whole blood", verified = TRUE),
-    auc_u_ent_sn38 = list(analyte = "SN-38", units = "umol/L*h", specimen = "tissue", verified = TRUE)
+    auc_sn38_unbound = list(analyte = "SN-38", units = "umol/L*h", specimen = "whole blood", verified = TRUE),
+    auc_ent_sn38_unbound = list(analyte = "SN-38", units = "umol/L*h", specimen = "tissue", verified = TRUE)
   )
 
   covariateData <- list(
@@ -1748,8 +1748,8 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    and delayed diarrhoea off the unbound SN-38 AUC in the intestinal
     #    epithelium (Methods, Performing VCSs; Discussion, Perspective of
     #    VCS, where the ID 2 thresholds are 26.35 and 53.60 nM*h).
-    d/dt(auc_u_sn38) <- fb_sn38 * central_sn38
-    d/dt(auc_u_ent_sn38) <- fgut_sn38 * intestine_ent_sn38
+    d/dt(auc_sn38_unbound) <- fb_sn38 * central_sn38
+    d/dt(auc_ent_sn38_unbound) <- fgut_sn38 * intestine_ent_sn38
 
     # ===============================================================
     # 7. Dosing. `central` is a CONCENTRATION state, so an amount dose in

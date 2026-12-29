@@ -160,14 +160,14 @@ Nielsen_2011_benzylpenicillin <- function() {
     # =============================================================
     # Time-varying derived quantities
     # =============================================================
-    btot <- bact_sensitive + bact_resting
+    bact_total <- bact_sensitive + bact_resting
 
     # kSR per Eq 5: kSR = (kgrowth - kdeath) / bmax * (S + R).
     # At the no-drug asymptote (S+R = bmax) the sensitive-stage net
     # growth (kgrowth - kdeath - kSR) goes to zero and the system
     # plateaus -- matching the paper's reparameterisation in terms
     # of the maximum achievable bacterial count.
-    ksr <- (kgrow - kdeath) / bmax * btot
+    ksr <- (kgrow - kdeath) / bmax * bact_total
 
     # Sigmoidal Emax killing on the sensitive stage (Eq 6).
     # max(effect, 0): past washout, integration noise can take the effect
@@ -218,7 +218,7 @@ Nielsen_2011_benzylpenicillin <- function() {
     # bacterial population is driven below detection (e.g., dynamic
     # benzylpenicillin at 16 x MIC). LOD in the experiment was 10
     # CFU/mL.
-    cfu_obs_floor <- btot + 1
+    cfu_obs_floor <- bact_total + 1
     log_cfu <- log(cfu_obs_floor)
     log_cfu ~ add(addSd)
   })

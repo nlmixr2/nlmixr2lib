@@ -131,7 +131,7 @@ Zhu_2024_borneol_dog_pbpk <- function() {
     # of 1120 -- a 0.13% rounding mismatch in the source table, carried
     # through unchanged rather than silently reconciled (see vignette Errata).
     # ------------------------------------------------------------------
-    qtotal     <- fixed(1120)  ; label("Cardiac output (mL/min)")                    # Table 1 dog Lung Blood Flow (= cardiac output, Eq 8-10 Qtotal)
+    q_total_ml     <- fixed(1120)  ; label("Cardiac output (mL/min)")                    # Table 1 dog Lung Blood Flow (= cardiac output, Eq 8-10 Qtotal)
     q_heart_ml     <- fixed(43.3)  ; label("Heart blood flow (mL/min)")                  # Table 1 dog Heart Blood Flow
     q_brain_ml     <- fixed(145)   ; label("Brain blood flow (mL/min)")                  # Table 1 dog Brain Blood Flow
     q_muscle_ml    <- fixed(270)   ; label("Muscle blood flow (mL/min)")                 # Table 1 dog Muscle Blood Flow (footnote a: mean of PK-Sim 11.2 and [37])
@@ -221,7 +221,7 @@ Zhu_2024_borneol_dog_pbpk <- function() {
     v_intestine <- v_intestine_ml * 1e-3
     v_other     <- v_other_ml     * 1e-3
 
-    q_total     <- qtotal     * 1e-3
+    q_total     <- q_total_ml     * 1e-3
     q_heart     <- q_heart_ml     * 1e-3
     q_brain     <- q_brain_ml     * 1e-3
     q_muscle    <- q_muscle_ml    * 1e-3

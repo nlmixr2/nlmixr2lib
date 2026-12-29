@@ -208,10 +208,10 @@ Yamada_2025_oncolyticVirus_mouse_qsp <- function() {
     DCm <- TCD^2 / (TCD^2 + k_tcd^2)   # Table S2 rule (DCm)
     Agsys <- DCm * tumTot   # Table S2 rule (Agsys)
     # free PD-L1 after anti-PD-1 blockade and immune-suppressive-cell fraction
-    PD_L1free <- pdl1 / (1 + mAbConc / kd)   # Table S2 rule (PD_L1free)
+    PD_L1_unbound <- pdl1 / (1 + mAbConc / kd)   # Table S2 rule (PD_L1free)
     ISC <- Agsys / (Agsys + ec50_immunosuppressive_cell)   # Table S2 rule (ISC)
     # immune activation rate (0-1)
-    IAR <- (1 - PD_L1free) * (1 - ISC)   # Table S2 rule (IAR)
+    IAR <- (1 - PD_L1_unbound) * (1 - ISC)   # Table S2 rule (IAR)
 
     # ---- ODEs (Supplement eqs 1-10) ----
     # virus: produced by lysing infected cells, cleared with anti-PD-1-enhanced

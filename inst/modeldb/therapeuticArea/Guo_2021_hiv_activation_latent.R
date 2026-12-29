@@ -29,7 +29,7 @@ Guo_2021_hiv_activation_latent <- function() {
   paper_specific_compartments <- paste0("infected", 1:20)
 
   paper_specific_parameters <- c(
-    "lkfree",
+    "lk_cellfree",
     "lkcell",
     "lpvir",
     "alpha_lat",
@@ -192,14 +192,14 @@ Guo_2021_hiv_activation_latent <- function() {
     llambda_t <- fixed(log(1e4)); label("Generation rate of uninfected CD4+ T cells lambda (cells/mL/day)") # Table 1 and Section 5.1: lambda = 10^6 x 0.01 = 10^4 ml-1 day-1
     lkdeath <- fixed(log(0.01)); label("Death rate of uninfected CD4+ T cells c (1/day)") # Table 1: c = 0.01 day-1 (Perelson et al. 1993)
     lkel_virus <- fixed(log(23)); label("Viral clearance rate d (1/day)") # Table 1: d = 23 day-1 (Rong and Perelson 2009b)
-    lkfree <- fixed(log(2.4e-8)); label("Infection rate by cell-free virus k2 (mL/copies/day)") # Table 1: k2 = 2.4 x 10^-8 ml/day (Rong and Perelson 2009b)
+    lk_cellfree <- fixed(log(2.4e-8)); label("Infection rate by cell-free virus k2 (mL/copies/day)") # Table 1: k2 = 2.4 x 10^-8 ml/day (Rong and Perelson 2009b)
     lkcell <- fixed(log(2e-6)); label("Rate of cell-to-cell viral transmission k1 (mL/cells/day)") # Table 1: k1 = 2 x 10^-6 ml/day (Wang et al. 2017b)
     lpvir <- fixed(log(2000)); label("Viral production rate of a fully productive infected cell eta(1) (copies/cell/day)") # Section 5.1: eta(y) = 200 x (11^y - 1), eta(1) = 2000 virus/cell
     alpha_lat <- fixed(0.001); label("Death rate of completely latent infected cells alpha(0) (1/day)") # Section 5.1: alpha(0) = 0.001 day-1, alpha(x) = 1.001 - 0.001^x
     beta1 <- fixed(0.8); label("Location of the status density of newly infected cells beta(x) (unitless)") # Section 5.1, Eq. 11: beta1 = 0.8
     scale_density_infected <- fixed(0.2); label("Scale of the status density of newly infected cells beta(x) (unitless)") # Section 5.1, Eq. 11: r1 = 0.2
     scale_kernel_switch <- fixed(0.1); label("Scale of the status-switch kernel gamma(y, x) (unitless)") # Section 5.1, Eq. 12 and Table 1: r2 = 0.1
-    eps_free <- fixed(1); label("Overall drug efficacy blocking cell-free virus infection xi (fraction)") # Section 5.3: 'we assume xi = 1 in the simulation'
+    eps_cellfree <- fixed(1); label("Overall drug efficacy blocking cell-free virus infection xi (fraction)") # Section 5.3: 'we assume xi = 1 in the simulation'
     a_eps <- fixed(0.2); label("Decay constant of the cell-to-cell efficacy eps(y) = exp(-a y) (unitless)") # Section 5.4 and Figure 3: a = 0.2 (a = 0.1 also shown); Figure 2 uses a = 1.05687 and 1.05686 with p = 0
     p <- fixed(1); label("Maximum homeostatic proliferation rate of latent cells p (1/day)") # Section 5.4, Eq. 14: p = 1 day-1 (Rong and Perelson 2009c); 0 gives model (13)
     llatmax <- fixed(log(64)); label("Carrying capacity of the latent-cell density Imax (cells/mL)") # Section 5.4, Eq. 14: Imax = 64 cells/ml (Rong and Perelson 2009c)
@@ -211,7 +211,7 @@ Guo_2021_hiv_activation_latent <- function() {
     kdeath <- exp(lkdeath)
     kel_virus <- exp(lkel_virus)
     kcell <- exp(lkcell)
-    kfree <- exp(lkfree)
+    k_cellfree <- exp(lk_cellfree)
     pvir <- exp(lpvir)
     latmax <- exp(llatmax)
 
@@ -358,7 +358,7 @@ Guo_2021_hiv_activation_latent <- function() {
       (1 - eps13) * infected13 + (1 - eps14) * infected14 + (1 - eps15) * infected15 +
       (1 - eps16) * infected16 + (1 - eps17) * infected17 + (1 - eps18) * infected18 +
       (1 - eps19) * infected19 + (1 - eps20) * infected20)
-    infrate <- cellrate + (1 - eps_free) * kfree * virus
+    infrate <- cellrate + (1 - eps_cellfree) * k_cellfree * virus
 
     target(0) <- lambda / kdeath
     d/dt(target) <- lambda - kdeath * target - infrate * target

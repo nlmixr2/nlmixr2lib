@@ -90,10 +90,7 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     "urineCa",
     "casrAgonist"
   )
-  paper_specific_parameters <- c(
-    "kon_rank_rankl",
-    "koff_rank_rankl"
-  )
+  paper_specific_parameters <- c("kon_rank_rankl", "koff_rank_rankl")
 
   # buildModelDb() infers the registry's dosing column only from states
   # literally named "depot" or "central"; neither exists here. Exogenous
@@ -319,7 +316,7 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     crebinit       <- fixed(10.0)       ; label("Baseline CREB (unitless)")                         # obm:244
     bcl2init       <- fixed(100.0)      ; label("Baseline BCL-2, the product of baseline RUNX2 and CREB (unitless)")  # obm:245
     bmd_ls_init      <- fixed(1.0)        ; label("Baseline lumbar spine bone mineral density; ratio to baseline (unitless)")            # obm:260
-    obtot0         <- fixed(0.00501324) ; label("Baseline total osteoblasts (pmol/L)")                     # obm:49
+    ob0_total         <- fixed(0.00501324) ; label("Baseline total osteoblasts (pmol/L)")                     # obm:49
     frac_obfast     <- fixed(0.797629)   ; label("Fraction of baseline osteoblasts in the fast-turnover pool (unitless)")     # obm:154
     pic0           <- fixed(0.228142)   ; label("Baseline active TGF-beta concentration, also the baseline Pic feedback value (pmol/L)")  # obm:148
     tgfbscale      <- fixed(1000.0)     ; label("Ratio of baseline latent to baseline active TGF-beta (unitless)")           # obm:36, obm:308
@@ -483,9 +480,9 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     CaConc0     <- cainit / v_extracellular
     CtriolConc0 <- ctriol_init / v_extracellular
     AOHinit     <- ctriol_init / aoh_init_factor          # obm:42
-    OBfast0     <- obtot0 * frac_obfast                 # obm:38
-    OBslow0     <- obtot0 * (1 - frac_obfast)           # obm:39
-    OB0         <- obtot0
+    OBfast0     <- ob0_total * frac_obfast                 # obm:38
+    OBslow0     <- ob0_total * (1 - frac_obfast)           # obm:39
+    OB0         <- ob0_total
     TGFB0       <- pic0 * tgfbscale                    # obm:36
     TGFBact0    <- pic0                                # obm:37
     M0          <- kon_rank_rankl * rankinit * ranklinit / koff_rank_rankl      # obm:40

@@ -91,7 +91,7 @@ Hyland_2008_maraviroc_hlm <- function() {
     # --- Measured properties of the microsomal batch and of the incubation ---
     cyp_total <- fixed(330)
     label("Total CYP content of the human liver microsome pool; per mg protein (pmol/mg)") # Results, 'CLint estimates from HLM and rCYP'
-    fumic <- fixed(0.72)
+    fu_microsomes <- fixed(0.72)
     label("Fraction of maraviroc unbound in human liver microsomes, measured at 1.5 mg/mL protein (unitless)") # Results, 'CLint estimates from HLM and rCYP'
     prot_inc <- fixed(0.1)
     label("Microsomal protein concentration of the kinetic incubation (mg/mL)") # Results, 'Kinetics of maraviroc N-dealkylation in human liver microsomes'
@@ -115,7 +115,7 @@ Hyland_2008_maraviroc_hlm <- function() {
     #    microsomal protein, and 35.0 / 0.72 = 48.6 uL/min/mg on an unbound
     #    basis (Results, 'CLint estimates from HLM and rCYP').
     clint_mg <- clint * cyp_total
-    clint_u_mg <- clint_mg / fumic
+    clint_unbound_mg <- clint_mg / fu_microsomes
 
     # 2. Published formation velocity. This is the quantity plotted against
     #    maraviroc concentration in Figure 2 and its Eadie-Hofstee inset, in

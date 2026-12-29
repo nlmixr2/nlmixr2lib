@@ -408,15 +408,15 @@ Gadkar_2022_pi3kiColitis_qsp <- function() {
     ic50_pi3kd <- exp(lic50_pi3kd)
 
     Cc <- 1000 * central / vc
-    Cu <- fu * Cc
-    Cmucosa <- kp_gut * Cu
+    Cc_unbound <- fu * Cc
+    Cmucosa <- kp_gut * Cc_unbound
 
     PI3Ka_act <- 1 - imax_pi3ka * Cmucosa / (ic50_pi3ka + Cmucosa)
     PI3Kb_act <- 1 - imax_pi3kb * Cmucosa / (ic50_pi3kb + Cmucosa)
     PI3Kg_act <- 1 - imax_pi3kg * Cmucosa / (ic50_pi3kg + Cmucosa)
     PI3Kd_act <- 1 - imax_pi3kd * Cmucosa / (ic50_pi3kd + Cmucosa)
-    PI3Kg_act_circ <- 1 - imax_pi3kg * Cu / (ic50_pi3kg + Cu)
-    PI3Kd_act_circ <- 1 - imax_pi3kd * Cu / (ic50_pi3kd + Cu)
+    PI3Kg_act_circ <- 1 - imax_pi3kg * Cc_unbound / (ic50_pi3kg + Cc_unbound)
+    PI3Kd_act_circ <- 1 - imax_pi3kd * Cc_unbound / (ic50_pi3kd + Cc_unbound)
 
     APC_circ <- 1
     T_quies_circ <- 1

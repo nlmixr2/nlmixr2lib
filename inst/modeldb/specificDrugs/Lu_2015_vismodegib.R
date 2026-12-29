@@ -127,7 +127,7 @@ Lu_2015_vismodegib <- function() {
     # for each output: 26.7% for total vismodegib plasma concentration and
     # 42.4% for unbound vismodegib plasma concentration.
     expSd    <- 0.267;   label("Residual SD on the log scale, total vismodegib (unitless)")   # Lu 2015 Table 2: total 26.7% CV
-    expSd_Cu <- 0.424;   label("Residual SD on the log scale, unbound vismodegib (unitless)") # Lu 2015 Table 2: unbound 42.4% CV
+    expSd_Cc_unbound <- 0.424;   label("Residual SD on the log scale, unbound vismodegib (unitless)") # Lu 2015 Table 2: unbound 42.4% CV
   })
 
   model({
@@ -169,14 +169,14 @@ Lu_2015_vismodegib <- function() {
     # comes out in uM. The +sqrt(...) branch is the physically meaningful
     # (non-negative) root.
     bind_b <- kdAAG + AAG - Cc
-    Cu     <- 0.5 * (sqrt(bind_b * bind_b + 4 * kdAAG * Cc) - bind_b)
+    Cc_unbound     <- 0.5 * (sqrt(bind_b * bind_b + 4 * kdAAG * Cc) - bind_b)
 
     # ODE system: depot -> central, with elimination acting on UNBOUND drug
     # (cl_unbound is the apparent clearance of unbound vismodegib; Cu is
     # the unbound concentration in uM). The amounts in depot and central
     # carry umol because of the f(depot) unit conversion below.
     d/dt(depot)   <- -ka * depot
-    d/dt(central) <-  ka * depot - cl_unbound * Cu
+    d/dt(central) <-  ka * depot - cl_unbound * Cc_unbound
 
     # Bioavailability + unit conversion. Input AMT is in mg; f(depot) scales
     # by F_rel and by (1000 / MW_vismo) to convert mg -> umol so that depot
@@ -185,6 +185,6 @@ Lu_2015_vismodegib <- function() {
 
     # Residual error: additive on log-transformed concentrations (lognormal).
     Cc ~ lnorm(expSd)
-    Cu ~ lnorm(expSd_Cu)
+    Cc_unbound ~ lnorm(expSd_Cc_unbound)
   })
 }

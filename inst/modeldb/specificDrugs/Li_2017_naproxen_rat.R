@@ -297,7 +297,7 @@ Li_2017_naproxen_rat <- function() {
     #    that the Results quote as peak unbound concentrations.
     # ------------------------------------------------------------------
     Cc <- central / vc
-    Cu <- cuPlasma
+    Cc_unbound <- cuPlasma
 
     Cc ~ add(addSd) + prop(propSd)
   })

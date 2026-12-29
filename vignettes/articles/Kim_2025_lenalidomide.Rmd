@@ -84,7 +84,7 @@ collects them in one place for review.
 | `cov_bsa_cl` | `fixed(0.75)` (unitless) | PAGE 33 (2025) Abstr 11504, Results: `(BSA/1.64)^0.75`, fixed exponent |
 | `cov_bsa_vc` | `fixed(1)` (unitless) | PAGE 33 (2025) Abstr 11504, Results: `(BSA/1.64)^1`, fixed exponent |
 | `etalcl`, `etalvc`, `etalvp`, `etalq` | `fixed(0)` | PAGE 33 (2025) Abstr 11504, Results: `exp(eta)` written in equations; values not reported |
-| `propSd`, `propSd_Cu`, `addSd_Cu` | `fixed(0)` | PAGE 33 (2025) Abstr 11504, Results: error forms named; magnitudes not reported |
+| `propSd`, `propSd_Cc_unbound`, `addSd_Cc_unbound` | `fixed(0)` | PAGE 33 (2025) Abstr 11504, Results: error forms named; magnitudes not reported |
 | `ka(t) = ka_max * t^ka_time_hill / (ka_t50^ka_time_hill + t^ka_time_hill)` | n/a | PAGE 33 (2025) Abstr 11504, Results: sigmoidal Emax time-dependent `ka` (see Assumptions and deviations) |
 | `cl`, `vc`, `vp`, `q` equations | n/a | PAGE 33 (2025) Abstr 11504, Results final parameter equations |
 | `Cu <- central / vc * 1000`, `Cc <- Cu / fu` | n/a | PAGE 33 (2025) Abstr 11504, Results: linear protein binding; unbound central scale (see Assumptions and deviations) |
@@ -203,16 +203,16 @@ sim <- rxode2::rxSolve(
   as.data.frame()
 
 stopifnot(
-  all(c("Cc", "Cu") %in% names(sim)),
+  all(c("Cc", "Cc_unbound") %in% names(sim)),
   !anyNA(sim$Cc),
-  !anyNA(sim$Cu),
+  !anyNA(sim$Cc_unbound),
   all(sim$Cc >= -1e-6 * max(sim$Cc)),
-  all(sim$Cu >= -1e-6 * max(sim$Cu))
+  all(sim$Cc_unbound >= -1e-6 * max(sim$Cc_unbound))
 )
 
 # Linear protein binding check: Cu / Cc equals Fu = 0.611 everywhere Cc > 0.
 pos_idx <- sim$Cc > 0
-stopifnot(max(abs(sim$Cu[pos_idx] / sim$Cc[pos_idx] - 0.611)) < 1e-8)
+stopifnot(max(abs(sim$Cc_unbound[pos_idx] / sim$Cc[pos_idx] - 0.611)) < 1e-8)
 
 sim$treatment <- factor(sim$treatment, levels = arms$treatment)
 ```
@@ -253,7 +253,7 @@ if (is.null(ref_sim$id)) ref_sim$id <- 1L
 
 stopifnot(
   !anyNA(ref_sim$Cc),
-  !anyNA(ref_sim$Cu),
+  !anyNA(ref_sim$Cc_unbound),
   all(ref_sim$Cc >= -1e-6 * max(ref_sim$Cc))
 )
 
@@ -265,7 +265,7 @@ stopifnot(min(ka_day7) > 3.209, max(ka_day7) <= 3.21)
 ref_plot <- bind_rows(
   ref_sim |> transmute(time, panel = "Absorption rate ka(t) (1/h)", series = "ka(t)", value = ka),
   ref_sim |> transmute(time, panel = "Concentration (ng/mL)", series = "Total (Cc)", value = Cc),
-  ref_sim |> transmute(time, panel = "Concentration (ng/mL)", series = "Unbound (Cu)", value = Cu)
+  ref_sim |> transmute(time, panel = "Concentration (ng/mL)", series = "Unbound (Cu)", value = Cc_unbound)
 ) |>
   mutate(panel = factor(panel, levels = c("Absorption rate ka(t) (1/h)", "Concentration (ng/mL)")))
 
@@ -288,7 +288,7 @@ ggplot(ref_plot, aes(time, value, colour = series)) +
 ```{r day3-profiles, fig.width = 7, fig.height = 4.2}
 sim |>
   filter(time >= 48, time <= 72) |>
-  select(id, time, treatment, Total = Cc, Unbound = Cu) |>
+  select(id, time, treatment, Total = Cc, Unbound = Cc_unbound) |>
   pivot_longer(c(Total, Unbound), names_to = "analyte", values_to = "conc") |>
   mutate(tad = time - 48) |>
   group_by(treatment, analyte, tad) |>
@@ -317,7 +317,7 @@ sim |>
 
 The PAGE 2025 abstract does not tabulate observed NCA metrics or publish
 diagnostic figures. We compute PKNCA summaries for total (`Cc`) and unbound
-(`Cu`) lenalidomide over both the study sampling interval on day 3 (`48-72 h`)
+(`Cc_unbound`) lenalidomide over both the study sampling interval on day 3 (`48-72 h`)
 and steady state on day 7 (`144-168 h`, after `ka(t)` has plateaued at
 `3.21 1/h`), verify exact mass-balance AUC conservation at steady state, and
 compare the `CrCL 60-90 (25 mg QD)` arm against the Chen et al. (2017)
@@ -362,9 +362,9 @@ run_nca_window <- function(sim_df, conc_col, t_start, t_end) {
 }
 
 nca_d3_total <- run_nca_window(sim, "Cc", 48, 72)
-nca_d3_unbound <- run_nca_window(sim, "Cu", 48, 72)
+nca_d3_unbound <- run_nca_window(sim, "Cc_unbound", 48, 72)
 nca_d7_total <- run_nca_window(sim, "Cc", 144, 168)
-nca_d7_unbound <- run_nca_window(sim, "Cu", 144, 168)
+nca_d7_unbound <- run_nca_window(sim, "Cc_unbound", 144, 168)
 
 summarise_nca <- function(res, analyte_label, window_label) {
   as.data.frame(res$result) |>
@@ -483,7 +483,7 @@ with the cohort's mild impairment range of 60-85 mL/min).
 - **Unreported residual-error magnitudes (`fixed(0)`).** The abstract states
   that residual error was proportional for total concentrations and combined
   (proportional plus additive) for unbound concentrations, but does not report
-  sigma estimates. `propSd`, `propSd_Cu`, and `addSd_Cu` are therefore encoded
+  sigma estimates. `propSd`, `propSd_Cc_unbound`, and `addSd_Cc_unbound` are therefore encoded
   as `fixed(0)`.
 - **Functional form of time-dependent absorption (`ka(t)`).** The abstract
   states that the time-dependent first-order oral absorption rate constant was

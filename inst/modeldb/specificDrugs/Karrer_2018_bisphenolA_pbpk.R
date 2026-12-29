@@ -229,9 +229,9 @@ Karrer_2018_bisphenolA_pbpk <- function() {
     #    Gut vmax: linear in body weight. Rate constants / bw^0.25,
     #    clearances * bw^0.75 -- deposited code.
     # -------------------------------------------------------------------
-    vmax_liver_gluc_tot <- vmax_liver_gluc * v_liver * 1000
-    vmax_liver_sulf_tot <- vmax_liver_sulf * v_liver * 1000
-    vmax_gut_gluc_tot <- vmax_gut_gluc * WT
+    vmax_liver_gluc_total <- vmax_liver_gluc * v_liver * 1000
+    vmax_liver_sulf_total <- vmax_liver_sulf * v_liver * 1000
+    vmax_gut_gluc_total <- vmax_gut_gluc * WT
 
     ge <- ge_c / WT^0.25
     k1 <- k1_c / WT^0.25
@@ -284,9 +284,9 @@ Karrer_2018_bisphenolA_pbpk <- function() {
     # 6. Metabolic rates (nmol/h). BPA: plain Michaelis-Menten in both gut
     #    and liver.
     # -------------------------------------------------------------------
-    r_gut_gluc <- vmax_gut_gluc_tot * c_gut / (km_gut_gluc + c_gut)
-    r_liver_gluc <- vmax_liver_gluc_tot * cv_liver / (km_liver_gluc + cv_liver)
-    r_liver_sulf <- vmax_liver_sulf_tot * cv_liver / (km_liver_sulf + cv_liver)
+    r_gut_gluc <- vmax_gut_gluc_total * c_gut / (km_gut_gluc + c_gut)
+    r_liver_gluc <- vmax_liver_gluc_total * cv_liver / (km_liver_gluc + cv_liver)
+    r_liver_sulf <- vmax_liver_sulf_total * cv_liver / (km_liver_sulf + cv_liver)
 
     # Enterocyte-to-serum transport of the conjugates formed in the gut.
     r_gi_gluc <- kgiing * a_small_intestine_gluc

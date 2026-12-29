@@ -370,7 +370,7 @@ Goyal_2022_remdesivir_monkey_qsp <- function() {
     # Methods prose prints 4 * m * SL(0).
     iu0 <- moi * su0
     il0 <- 4 * moi * su0
-    vu0 <- pi_nasal * iu0 / gamma_virus
+    virus_upper0 <- pi_nasal * iu0 / gamma_virus
     vl0 <- pi_lung * il0 / gamma_virus
 
     # 4. Remdesivir PK ODEs (STAR Methods & Fig_5B.R; k3T = k3e = k24T = 0)
@@ -420,7 +420,7 @@ Goyal_2022_remdesivir_monkey_qsp <- function() {
 
     target_nasal(0) <- su0
     infected_nasal(0) <- iu0
-    virus_nasal(0) <- vu0
+    virus_nasal(0) <- virus_upper0
     target_lung(0) <- sl0
     infected_lung(0) <- il0
     virus_lung(0) <- vl0

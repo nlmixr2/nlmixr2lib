@@ -110,8 +110,8 @@ Straube_2025_omalizumab_2cmt <- function() {
     # free target (R); the FTBR is Equation (28). Total drug is the central
     # (plasma) species only -- peripheral1 is a separate tissue compartment.
     Cc          <- (central + complex) / vc
-    totalTarget <- (target + complex) / vc
-    freeTarget  <- target / vc
-    ftbr        <- freeTarget / rbase_target
+    target_total <- (target + complex) / vc
+    target_unbound  <- target / vc
+    ftbr        <- target_unbound / rbase_target
   })
 }

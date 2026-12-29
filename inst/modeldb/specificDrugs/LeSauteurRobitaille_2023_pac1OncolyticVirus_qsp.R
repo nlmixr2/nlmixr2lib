@@ -289,11 +289,11 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     psi_q <- kp * phagocyte / (1 + kq * quiescent)
     psi_g <- kp * phagocyte / (1 + ks * g1)
     # Total immune pressure, Eq 12.
-    psi_tot <- psi_g * (g1 + n_active) + psi_q * quiescent
+    psi_total <- psi_g * (g1 + n_active) + psi_q * quiescent
     # Cytokine production, Eq 11 (rho = 1).
     cprod <- cprodstar +
-      (cprodmax - cprodstar) * (delta * infected + psi_tot) /
-        (psihalf + delta * infected + psi_tot)
+      (cprodmax - cprodstar) * (delta * infected + psi_total) /
+        (psihalf + delta * infected + psi_total)
     # Cytokine-driven phagocyte recruitment, Eq 13.
     phi_c <- kprod_immune_cell * cytokine / (chalf + cytokine)
 

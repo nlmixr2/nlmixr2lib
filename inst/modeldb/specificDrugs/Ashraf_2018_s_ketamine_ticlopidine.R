@@ -366,9 +366,9 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
 
     # Unbound fractions in BLOOD, fu,b = fu,plasma / (blood:plasma ratio)
     # (control stream KFUB / NKFUB / TFUB).
-    fub <- fu / bpr
-    fub_snk <- fu_snk / bpr_snk
-    fub_tic <- fu_tic / bpr_tic
+    fu_blood <- fu / bpr
+    fu_blood_snk <- fu_snk / bpr_snk
+    fu_blood_tic <- fu_tic / bpr_tic
 
     # =================================================================
     # 2. Individual parameters
@@ -405,7 +405,7 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
     #    umol/L while IPV is computed in mg/L; the model is transcribed
     #    exactly as deposited (see vignette Errata).
     # =================================================================
-    ipv <- fub_tic * (portal_tic / v_portal_vein + ka_tic * DOSE_TICLOPIDINE_MG / qh)
+    ipv <- fu_blood_tic * (portal_tic / v_portal_vein + ka_tic * DOSE_TICLOPIDINE_MG / qh)
     ah <- 1 / (1 + ipv / kirev_2b6) # reversible (competitive) component
     bh <- kdeg_2b6 / (kdeg_2b6 + kinact_2b6 * ipv / (ki_2b6 + ipv)) # time-dependent component
     zeta <- ah * bh * fm_cyp2b6 + (1 - fm_cyp2b6) # fCL'int,H
@@ -420,17 +420,17 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
     fgut <- qgut / (qgut + clint_gut * fu_gut)
 
     # S-ketamine liver, using the (possibly inhibited) intrinsic clearance
-    eliver <- clint_liver_inh * fub / (qh + clint_liver_inh * fub)
+    eliver <- clint_liver_inh * fu_blood / (qh + clint_liver_inh * fu_blood)
     fliver <- 1 - eliver
 
     # Norketamine gut wall (villous flow, no QGUT model) and liver
     fgut_snk <- qvi / (qvi + clint_gut_snk * fu_gut_snk)
-    fliver_snk <- qh / (qh + clint_liver_snk * fub_snk)
+    fliver_snk <- qh / (qh + clint_liver_snk * fu_blood_snk)
 
     # Ticlopidine gut wall and liver
     egut_tic <- clint_gut_tic * fu_gut_tic / (qvi + clint_gut_tic * fu_gut_tic)
     fgut_tic <- 1 - egut_tic
-    fliver_tic <- qh / (qh + clint_liver_tic * fub_tic)
+    fliver_tic <- qh / (qh + clint_liver_tic * fu_blood_tic)
     eliver_tic <- 1 - fliver_tic
 
     # =================================================================

@@ -286,14 +286,14 @@ Landersdorfer_2013_nisin_linezolid <- function() {
     #    All bacteria are placed in state 1 (state 2 = 0) since k21
     #    is rapid. Protein pool starts at its hypothetical baseline
     #    of 1.0 (100%).
-    total0  <- 10^log10_cfu0
+    cfu0_total  <- 10^log10_cfu0
     frac_is <- 10^log10mf_is
     frac_ri <- 10^log10mf_ri
     frac_ss <- 1 - frac_is - frac_ri
 
-    bact_susceptible_susceptible1(0)  <- total0 * frac_ss
-    bact_intermediate_susceptible1(0) <- total0 * frac_is
-    bact_resistant_intermediate1(0)   <- total0 * frac_ri
+    bact_susceptible_susceptible1(0)  <- cfu0_total * frac_ss
+    bact_intermediate_susceptible1(0) <- cfu0_total * frac_is
+    bact_resistant_intermediate1(0)   <- cfu0_total * frac_ri
     prot_pool(0)                      <- 1.0
 
     # 10. Observation: log10 total viable count (CFU/mL).

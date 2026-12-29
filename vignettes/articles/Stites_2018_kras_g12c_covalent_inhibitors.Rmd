@@ -106,7 +106,7 @@ biochemical constants that appear only in the deposited code. Both were availabl
 | `scale_kd_eff_g12c` | 67/56 = 1.196 | Table 1, `Scalingfactor kdissG12C` = 120% | `mKd=(67/56)*Kd` |
 | `gtp` | 1.8e-4 M | Table 1, `GTP` | `GTP=180e-6` |
 | `gdp` | 1.8e-5 M | Table 1, `GDP` | `GDP=18e-6` |
-| `gtot`, `efftot` | 4e-7 M each | not printed | `GTot=4e-7`, `EffTot=4e-7` |
+| `g_total`, `eff_total` | 4e-7 M each | not printed | `GTot=4e-7`, `EffTot=4e-7` |
 | `gef`, `gap` | 2e-10, 6e-11 M | not printed | `GEF=(2e-10)*RTKfact`, `GAP=6e-11` |
 | `kgtpase` | 3.5e-4 /s | not printed | `kint=3.5e-4` |
 | `kdiss_gdp`, `kdiss_gtp` | 1.1e-4, 2.5e-4 /s | not printed | `kdissD`, `kdissT` |
@@ -202,12 +202,12 @@ dose response would be too shallow.
 ```{r conservation}
 cons <- steady_state(data.frame(npi0 = c(0, 3e-7, 0), siipi0 = c(0, 0, 3e-7)))
 
-wt_total <- with(cons, ras_gdp + ras_gtp + ras_free + ras_gtp_eff)
-mut_total <- with(cons, g12c_gdp + g12c_gtp + g12c_free + g12c_gtp_eff +
-  g12c_gdp_siipi + g12c_free_siipi + g12c_npi)
+wt_total <- with(cons, ras_gdp + ras_gtp + ras_nucleotide_unbound + ras_gtp_eff)
+mut_total <- with(cons, g12c_gdp + g12c_gtp + g12c_nucleotide_unbound + g12c_gtp_eff +
+  g12c_gdp_siipi + g12c_siipi_nucleotide_unbound + g12c_npi)
 eff_total <- with(cons, eff + ras_gtp_eff + g12c_gtp_eff)
 npi_total <- with(cons, npi + g12c_npi)
-siipi_total <- with(cons, siipi + g12c_gdp_siipi + g12c_free_siipi)
+siipi_total <- with(cons, siipi + g12c_gdp_siipi + g12c_siipi_nucleotide_unbound)
 
 conservation <- tibble::tibble(
   Quantity = c(
@@ -264,9 +264,9 @@ dissociation rates of 1.1e-4 and 2.5e-4 /s.\n",
 cat(sprintf(
   "At the drug-free steady state nucleotide-free KRAS G12C is %.2e M, which is
 %.1e of the GDP-bound mutant pool.\n",
-  free$g12c_free, free$g12c_free / free$g12c_gdp
+  free$g12c_nucleotide_unbound, free$g12c_nucleotide_unbound / free$g12c_gdp
 ))
-stopifnot(free$g12c_free / free$g12c_gdp < 1e-5)
+stopifnot(free$g12c_nucleotide_unbound / free$g12c_gdp < 1e-5)
 ```
 
 ## Figure 1: turnover does not change drug-free signalling
@@ -468,7 +468,7 @@ tc_post <- tc |>
   filter(time >= TBURN) |>
   mutate(hours = (time - TBURN) / 3600, condition = tc_lab[scenario]) |>
   group_by(scenario) |>
-  mutate(signal = 100 * total_rasgtp / total_rasgtp[1]) |>
+  mutate(signal = 100 * rasgtp_total / rasgtp_total[1]) |>
   ungroup()
 
 ggplot(tc_post, aes(hours, signal, colour = condition)) +
@@ -490,7 +490,7 @@ time_to <- function(hours, signal, pct) {
 tc_summary <- tc_post |>
   group_by(condition) |>
   summarise(
-    `Pre-dose RasGTP (M)` = first(total_rasgtp),
+    `Pre-dose RasGTP (M)` = first(rasgtp_total),
     `Signal at 10 h (% of pre-dose)` = last(signal),
     `Hours to 25% inhibition` = time_to(hours, signal, 75),
     `Hours to 50% inhibition` = time_to(hours, signal, 50),
@@ -524,7 +524,7 @@ fig3cd <- lapply(seq_along(rtk_levels), function(i) {
                                rtkfact = rtk_levels[i]))
   tibble::tibble(dose = DOSES, condition = rtk_lab[i],
                  signal = pct_of_undosed(v$frac_ras_active),
-                 rasgtp = v$total_rasgtp)
+                 rasgtp = v$rasgtp_total)
 }) |> bind_rows()
 
 ggplot(filter(fig3cd, dose > 0), aes(dose, signal, colour = condition)) +

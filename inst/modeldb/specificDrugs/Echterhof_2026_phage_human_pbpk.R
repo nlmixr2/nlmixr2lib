@@ -77,10 +77,7 @@ Echterhof_2026_phage_human_pbpk <- function() {
   # of the package specimen vocabulary for gastrointestinal luminal content
   # destined for excretion; the paper measured it in the stomach, not the
   # faeces, so read the label as "GI lumen".
-  paper_specific_parameters <- c(
-    "density_kidney_phagocyte",
-    "ps"
-  )
+  paper_specific_parameters <- c("density_kidney_phagocyte", "ps", "t_urine_out")
 
   compartmentData <- list(
     venous = list(analyte = "125I-labelled phage", units = "%ID", specimen = "plasma", verified = TRUE),
@@ -331,7 +328,7 @@ Echterhof_2026_phage_human_pbpk <- function() {
     clactive_paml_c <- 1.34e-3 ; label("Active surface clearance, PAML-31-1 (L/h/kg)")                          # Table 1 CL Active,PAML (covariate-adjusted row), 1.34e-3 (RSE 0.205%, 0.0013-0.0014)
 
     t_sto_out     <- 3.28 ; label("Gastric transit half-life out of the gut lumen (h)")                         # Table 1 T Sto,out, 3.28 (RSE 29.8%, 1.89-5.68)
-    t_u_out       <- 1.73 ; label("Urine transit half-life (h)")                                                # Table 1 T U,out, 1.73 (RSE 31.3%, 0.971-3.07)
+    t_urine_out       <- 1.73 ; label("Urine transit half-life (h)")                                                # Table 1 T U,out, 1.73 (RSE 31.3%, 0.971-3.07)
 
     # ==================================================================
     # Residual error -- Table 1 "Error model parameters". Reported as
@@ -448,7 +445,7 @@ Echterhof_2026_phage_human_pbpk <- function() {
     k_rel        <- k_up_max
     k_deg        <- log(2) / t_mps_deg
     k_gi_out     <- log(2) / t_sto_out
-    k_urine_out  <- log(2) / t_u_out
+    k_urine_out  <- log(2) / t_urine_out
 
     # Active surface clearance (mL/h); Table 1 unit is L/h/kg.
     clactive <- (clactive_c * (1 - STUDY_PAML31) +

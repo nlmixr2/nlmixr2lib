@@ -87,7 +87,7 @@ every parameter and structural equation for review.
 | `propSd` | `0.360` | Table 3 PK `sqrt(theta7) = 60.0%` (RSE 4%) inverted per Supplement 5 `$ERROR` `W = SQRT(THETA(7)**2 * IPRED**2 + 1e-6)` (`0.600^2 = 0.360`) |
 | `lrbase_target_hv` (fBTK, HV) | `log(58.4)` ng/mL | Table 3 PD theta1 = 58.4 ng/mL (RSE 6%); Supplement 5 `$PK` |
 | `lrbase_target_patient` (fBTK, RA) | `log(16.1)` ng/mL | Table 3 PD theta7 = 16.1 ng/mL (RSE 6%); Supplement 5 `$PK`: `IF(PAT.EQ.2)` |
-| `rbase_total_target` (tBTK) | `65.8` ng/mL | Table 3 PD theta4 = 65.8 ng/mL (RSE 3%); linear proportional IIV in Supplement 5 `$PK` |
+| `rbase_target_total` (tBTK) | `65.8` ng/mL | Table 3 PD theta4 = 65.8 ng/mL (RSE 3%); linear proportional IIV in Supplement 5 `$PK` |
 | `lkdeg` (kdeg) | `fixed(log(0.0289))` 1/h | Table 3 PD theta2 = FIX to 0.0289 1/h (Evans 2013, ref 31); Supplement 5 `$THETA` |
 | `lkirrev` (kinact/Ki) | `fixed(log(0.0864))` L/(nmol*h) | Table 3 PD theta3 = FIX to `2.4e4 M^-1 s^-1` (Liclican 2020, ref 18) = `0.0864 L/(nmol*h)`; Supplement 5 `$THETA` |
 | `fu` | `fixed(0.08)` | Supplement 5 `$DES`: `*0.08` fraction unbound in plasma |
@@ -95,7 +95,7 @@ every parameter and structural equation for review.
 | `etalrbase_target + etarbase_total_target` | `c(0.216770, 0.0203, 0.048841)` | Table 3 PD IIV fBTK 49.2% (`log(1+0.492^2)`), tBTK 22.1% (`0.221^2` for linear `1 + eta`), Cov 0.0203; Supplement 5 `$OMEGA BLOCK(2)` |
 | `propSd_Ctarget_hv` | `0.744769` | Table 3 PD `sqrt(theta6) = 86.3%` inverted per Supplement 5 `$ERROR` (`0.863^2 = 0.7448`) |
 | `propSd_Ctarget_patient` | `0.549081` | Table 3 PD `sqrt(theta9) = 74.1%` inverted per Supplement 5 `$ERROR` (`0.741^2 = 0.5491`) |
-| `propSd_Ctotal_target` | `0.285156` | Table 3 PD `sqrt(theta8) = 53.4%` inverted per Supplement 5 `$ERROR` (`0.534^2 = 0.2852`) |
+| `propSd_Ctarget_total` | `0.285156` | Table 3 PD `sqrt(theta8) = 53.4%` inverted per Supplement 5 `$ERROR` (`0.534^2 = 0.2852`) |
 | `Cc <- 1000 * central / vc` | ng/mL | Supplement 5 `$PK` (`S2 = V2/1000`) and `$DES` (`A(2)*1000/V2`) |
 | `d/dt(target)` | Eq. 1 | Meng 2022 Eq. 1 and Supplement 5 `$DES` `DADT(4)` (molar conversion `2.037` from `$DES`) |
 | `d/dt(total_target)` | Eq. 2 | Meng 2022 Eq. 2 and Supplement 5 `$DES` `DADT(5)` |
@@ -273,14 +273,14 @@ sim_vpc <- sim_vpc |>
     Cc_obs = pmax(0, Cc * (1 + rnorm(dplyr::n(), 0, 0.360))),
     fBTK_sd = ifelse(DIS_RA == 1, 0.549081, 0.744769),
     fBTK_obs = pmax(0, Ctarget * (1 + rnorm(dplyr::n(), 0, fBTK_sd))),
-    tBTK_obs = pmax(0, Ctotal_target * (1 + rnorm(dplyr::n(), 0, 0.285156)))
+    tBTK_obs = pmax(0, Ctarget_total * (1 + rnorm(dplyr::n(), 0, 0.285156)))
   )
 
 # Sanity check: numeric ODE undershoot stays within integrator tolerance
 stopifnot(
   all(sim_vpc$Cc >= -1e-6 * max(sim_vpc$Cc, na.rm = TRUE), na.rm = TRUE),
   all(sim_vpc$Ctarget > 0, na.rm = TRUE),
-  all(sim_vpc$Ctotal_target > 0, na.rm = TRUE)
+  all(sim_vpc$Ctarget_total > 0, na.rm = TRUE)
 )
 ```
 

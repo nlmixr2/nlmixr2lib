@@ -163,9 +163,9 @@ Zhang_2023_valproic_acid_nonsaturable <- function() {
     # 6. Observation. Cu is the unbound plasma concentration; Cb adds a
     #    linear non-saturable component to the saturable Langmuir term
     #    (Zhang 2023 Eq. 6); the measured quantity is their sum.
-    Cu <- central / vc
-    Cb <- bmax_pb * Cu / (kd_pb + Cu) + ns_pb * Cu
-    Cc <- Cu + Cb
+    Cc_unbound <- central / vc
+    Cb <- bmax_pb * Cc_unbound / (kd_pb + Cc_unbound) + ns_pb * Cc_unbound
+    Cc <- Cc_unbound + Cb
     Cc ~ add(addSd) + prop(propSd)
   })
 }

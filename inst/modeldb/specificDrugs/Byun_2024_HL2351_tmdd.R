@@ -142,24 +142,24 @@ Byun_2024_HL2351_tmdd <- function() {
     # S1 Text (a) $DES: Afree = A(2)/V2, Cfree = A(3)/V3. abs_site and central
     # hold FREE drug; the two complexes are separate states. The binding fluxes
     # are kon * C * (R_total - complex), written as in the control stream.
-    c_free_abs <- abs_site / v_abs_site
-    c_free <- central / vc
+    c_abs_unbound <- abs_site / v_abs_site
+    Cc_unbound <- central / vc
 
     # States in the S1 Text (a) $MODEL order: DEPOT, ABS, CENTRAL, PERIPH, CPX1, CPX2.
     d/dt(depot) <- -k_depot_abs_site * depot
-    d/dt(abs_site) <- k_depot_abs_site * depot - (kdeg + k_abs_site_central) * abs_site - kon_fcrn * c_free_abs * a_fcrn_t +
-      (kon_fcrn * c_free_abs + koff_fcrn) * complex_fcrn + kup * central
+    d/dt(abs_site) <- k_depot_abs_site * depot - (kdeg + k_abs_site_central) * abs_site - kon_fcrn * c_abs_unbound * a_fcrn_t +
+      (kon_fcrn * c_abs_unbound + koff_fcrn) * complex_fcrn + kup * central
     d/dt(central) <- k_recycling_fcrn * complex_fcrn + k_abs_site_central * abs_site + kpc * peripheral1 - (kel + kcp) * central -
-      kon_il1r * central * c_il1r_t + (kon_il1r * c_free + koff_il1r) * complex - kup * central
+      kon_il1r * central * c_il1r_t + (kon_il1r * Cc_unbound + koff_il1r) * complex - kup * central
     d/dt(peripheral1) <- kcp * central - kpc * peripheral1
-    d/dt(complex_fcrn) <- kon_fcrn * c_free_abs * a_fcrn_t - (kon_fcrn * c_free_abs + koff_fcrn + k_recycling_fcrn) * complex_fcrn
-    d/dt(complex) <- kon_il1r * central * c_il1r_t - (kon_il1r * c_free + koff_il1r + kint) * complex
+    d/dt(complex_fcrn) <- kon_fcrn * c_abs_unbound * a_fcrn_t - (kon_fcrn * c_abs_unbound + koff_fcrn + k_recycling_fcrn) * complex_fcrn
+    d/dt(complex) <- kon_il1r * central * c_il1r_t - (kon_il1r * Cc_unbound + koff_il1r + kint) * complex
 
     # ALAG1 acts on compartment 1, the dosing depot.
     alag(depot) <- tlag
 
     # S1 Text (a) $ERROR: IPRED = A(3)/V3, the FREE concentration.
-    Cc <- c_free
+    Cc <- Cc_unbound
     Cc ~ add(addSd) + prop(propSd)
   })
 }

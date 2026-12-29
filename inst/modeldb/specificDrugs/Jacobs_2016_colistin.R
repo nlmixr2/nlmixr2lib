@@ -127,8 +127,8 @@ Jacobs_2016_colistin <- function() {
     # CMS is driven by the NONRENAL CMS-clearance arm only (cl, not cl_tot):
     # CMS removed by dialysis leaves the body in the dialysate and does not
     # become colistin.
-    cl_tot      <- cl     + RRT_HEMODIAL_ACTIVE * cl_hd_cms
-    cl_col_tot  <- cl_col + RRT_HEMODIAL_ACTIVE * cl_hd_col
+    cl_total      <- cl     + RRT_HEMODIAL_ACTIVE * cl_hd_cms
+    cl_col_total  <- cl_col + RRT_HEMODIAL_ACTIVE * cl_hd_col
 
     # Parent CMS and apparent colistin compartments. The colistin state is the
     # "apparent" mass = A_col / f_m, where f_m is the unknown CMS-to-colistin
@@ -136,8 +136,8 @@ Jacobs_2016_colistin <- function() {
     # for colistin scale by 1/f_m, the observed concentration
     # Ccol = central_col / vc_col is invariant to f_m and matches the published
     # plasma colistin reading.
-    d/dt(central)     <- -cl_tot * central / vc
-    d/dt(central_col) <-  cl * central / vc - cl_col_tot * central_col / vc_col
+    d/dt(central)     <- -cl_total * central / vc
+    d/dt(central_col) <-  cl * central / vc - cl_col_total * central_col / vc_col
 
     Cc      <- central     / vc
     Cc_col  <- central_col / vc_col

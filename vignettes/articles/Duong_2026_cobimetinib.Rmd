@@ -168,11 +168,11 @@ nca_conc <- dplyr::bind_rows(
     dplyr::mutate(treatment = "Day 9", tad = time - 192)
 ) |>
   dplyr::mutate(id = 1L) |>
-  dplyr::select(id, treatment, tad, Cu)
-stopifnot(!anyNA(nca_conc$Cu))
+  dplyr::select(id, treatment, tad, Cc_unbound)
+stopifnot(!anyNA(nca_conc$Cc_unbound))
 nca_dose <- data.frame(id = 1L, treatment = c("Day 1", "Day 9"), tad = 0, amt = 60)
 
-conc_obj <- PKNCA::PKNCAconc(nca_conc, Cu ~ tad | treatment + id)
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc_unbound ~ tad | treatment + id)
 dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ tad | treatment + id)
 intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
 nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
@@ -216,7 +216,7 @@ typ |>
   dplyr::filter(time <= 56 * 24) |>
   dplyr::transmute(
     time_day = time / 24,
-    `Free plasma (Cu x 100)` = Cu * 100,
+    `Free plasma (Cu x 100)` = Cc_unbound * 100,
     `Median-cell intracellular` = int_tumor
   ) |>
   tidyr::pivot_longer(-time_day) |>
@@ -243,7 +243,7 @@ level, so it is computed here by quadrature over the log-normal transporter
 distribution, using the free plasma concentration from the packaged model.
 
 ```{r amplification}
-cu_195 <- typ$Cu[typ$time == 195]
+cu_195 <- typ$Cc_unbound[typ$time == 195]
 kappa <- exp(log(0.038 * 500)) / 500 / 0.1
 amp <- function(sigma, n = 2.5, ec50 = 2.0, dose_mult = 1) {
   z <- seq(-8, 8, length.out = 4001)
@@ -512,7 +512,7 @@ concentration are shown.
 ```{r mean-field}
 mf_time <- function(t_count, use_qss) {
   if (use_qss) {
-    c_i <- kappa * t_count * typ$Cu
+    c_i <- kappa * t_count * typ$Cc_unbound
     mu <- 1.5 * c_i^2.5 / (2^2.5 + c_i^2.5)
     h <- c(0, cumsum((mu[-1] + mu[-length(mu)]) / 2 * dt / 24))
   } else {

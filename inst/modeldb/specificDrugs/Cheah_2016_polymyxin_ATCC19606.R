@@ -228,14 +228,14 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     denom_baseline  <- (kd_cations) + (c_cations)
     denom_drug      <- kd_ratio * c_polymyxin_um
     denom_total     <- (denom_baseline) + (denom_drug)
-    f_bound_cations <- c_cations / denom_total
+    f_cations_bound <- c_cations / denom_total
 
     # ---------------------------------------------------------------
     # Effective polymyxin concentration (Eqs 5, 6):
     #   F_polymyxin,eff = (1 - F_bound,cations)^H / (EC50^H + (1 - F_bound,cations)^H)
     #   C_polymyxin,eff = F_polymyxin,eff * C_polymyxin / (1 + R_adaptive)
     # ---------------------------------------------------------------
-    not_occ          <- 1 - f_bound_cations
+    not_occ          <- 1 - f_cations_bound
     # max(x, 0): past washout, integration noise can take Cc slightly
     # negative, which carries these bases below zero, where the non-integer
     # Hill power is NaN.

@@ -17,8 +17,8 @@ Ma_2022_fluorouracil_sw620_daily_mouse_qsp <- function() {
   paper_specific_compartments <- c(
     "intracellular",
     "anabolites",
-    "fu_rna",
-    "fu_dna",
+    "fluorouracil_rna",
+    "fluorouracil_dna",
     "dump",
     "ts_fdump",
     "nucp",
@@ -26,7 +26,7 @@ Ma_2022_fluorouracil_sw620_daily_mouse_qsp <- function() {
     "dsb",
     "dsb_baseline"
   )
-  paper_specific_parameters <- c("k_fu_rna_anabolites")
+  paper_specific_parameters <- c("k_fluorouracil_rna_anabolites")
 
   units <- list(
     time = "min",
@@ -45,13 +45,13 @@ Ma_2022_fluorouracil_sw620_daily_mouse_qsp <- function() {
       specimen = "tumor",
       verified = TRUE
     ),
-    fu_rna = list(
+    fluorouracil_rna = list(
       analyte = "FUTP incorporated into RNA (FU-RNA)",
       units = "pmol/mg tissue",
       specimen = "tumor",
       verified = TRUE
     ),
-    fu_dna = list(
+    fluorouracil_dna = list(
       analyte = "FdUTP incorporated into DNA (FU-DNA)",
       units = "pmol/mg tissue",
       specimen = "tumor",
@@ -161,7 +161,7 @@ Ma_2022_fluorouracil_sw620_daily_mouse_qsp <- function() {
     # ==================================================================
     k65 <- 0.089
     label("First-order incorporation of FUTP into RNA k65 (1/min)")  # Table 1, k65
-    k_fu_rna_anabolites <- 0.521
+    k_fluorouracil_rna_anabolites <- 0.521
     label("First-order removal of FUTP from RNA k56 (1/min)")  # Table 1, k56
     k06 <- 0.114
     label("Delayed-excision coefficient for FU-RNA k06; Table 1 prints 1/min (mg/pmol)")  # Table 1, k06
@@ -296,9 +296,9 @@ Ma_2022_fluorouracil_sw620_daily_mouse_qsp <- function() {
     label("Additive residual SD of intracellular 5-FU (pmol/mg)")  # Table 1, s2_intra = 199.9999
     addSd_anabolites <- 14.1423
     label("Additive residual SD of 5-FU anabolites (pmol/mg)")  # Table 1, s2_FNUC = 200.004
-    addSd_fu_rna <- 2.23406
+    addSd_fluorouracil_rna <- 2.23406
     label("Additive residual SD of FU-RNA (pmol/mg)")  # sqrt(4.991), deposited cellular chain posterior mean
-    addSd_fu_dna <- 1.41739
+    addSd_fluorouracil_dna <- 1.41739
     label("Additive residual SD of FU-DNA (pmol/mg)")  # Table 1, s2_DNA = 2.009
     addSd_ts_fdump <- 0.450555
     label("Additive residual SD of the TS-FdUMP complex (pmol/mg)")  # Table 1, s2_TS = 0.203
@@ -340,8 +340,8 @@ Ma_2022_fluorouracil_sw620_daily_mouse_qsp <- function() {
     ts_total <- ts0 * (alpha_ts + (1 - alpha_ts) * exp(-kd_ts * tsd))
     # Free FdUMP-binding sites (Eq 11) and the rapid-equilibrium TS-dUMP
     # complex in terms of total dUMP (Eq 13).
-    ts_free <- ts_total - ts_fdump
-    ts_dump <- dump * ts_free / (kd_dump + ts_free)
+    ts_unbound <- ts_total - ts_fdump
+    ts_dump <- dump * ts_unbound / (kd_dump + ts_unbound)
 
     # ---- PK model (Eqs 1-3), written on concentrations -----------------
     d/dt(central) <- q / vc * (peripheral1 - central) - vmax * central / (km + central)
@@ -358,15 +358,15 @@ Ma_2022_fluorouracil_sw620_daily_mouse_qsp <- function() {
     # ---- FU-RNA / FU-DNA with delayed excision (Eqs 6-8) ---------------
     # A6(t) = A7(t) = 0 before the first dose, which is the constant
     # initial-condition history delay() uses.
-    rna_out <- k_fu_rna_anabolites * fu_rna / (1 + k06 * delay(fu_rna, td_rna_min))^gamma_rna
+    rna_out <- k_fluorouracil_rna_anabolites * fluorouracil_rna / (1 + k06 * delay(fluorouracil_rna, td_rna_min))^gamma_rna
     dna_in <- vmax_dna_in * anabolites / (km_dna_in + anabolites)
-    dna_out <- vmax_dna_out * fu_dna / (km_dna_out + fu_dna) /
-      (1 + k07 * delay(fu_dna, td_dna_min))^gamma_dna
+    dna_out <- vmax_dna_out * fluorouracil_dna / (km_dna_out + fluorouracil_dna) /
+      (1 + k07 * delay(fluorouracil_dna, td_dna_min))^gamma_dna
     ts_binding <- k95 * (ts_total - ts_dump) * anabolites
     d/dt(anabolites) <- anabolism + rna_out + k59 * ts_fdump -
       (k65 * anabolites + dna_in + ts_binding)
-    d/dt(fu_rna) <- k65 * anabolites - rna_out
-    d/dt(fu_dna) <- dna_in - dna_out
+    d/dt(fluorouracil_rna) <- k65 * anabolites - rna_out
+    d/dt(fluorouracil_dna) <- dna_in - dna_out
 
     # ---- TS-FdUMP complex and dUMP (Eqs 9, 14, 15) ---------------------
     d/dt(ts_fdump) <- ts_binding - k59 * ts_fdump - k09 * ts_fdump
@@ -377,7 +377,7 @@ Ma_2022_fluorouracil_sw620_daily_mouse_qsp <- function() {
     # The perturbation enters as (1 - TSf/TStotal)^gamma_dNTP; the max()
     # keeps the base non-negative when solver round-off pushes the
     # TS-FdUMP state a hair below zero.
-    ts_p <- max(1 - ts_free / ts_total, 0)^gamma_dntp
+    ts_p <- max(1 - ts_unbound / ts_total, 0)^gamma_dntp
     d/dt(nucp) <- k1_dntp * ts_p / (k2_dntp^gamma_dntp + ts_p) -
       k3_dntp * nucp / (1 + k4_dntp * nucp) -
       k5_dntp * salvage * nucp / ((1 + k6_dntp * salvage) *
@@ -419,8 +419,8 @@ Ma_2022_fluorouracil_sw620_daily_mouse_qsp <- function() {
     Cc ~ add(addSd)
     intracellular ~ add(addSd_intracellular)
     anabolites ~ add(addSd_anabolites)
-    fu_rna ~ add(addSd_fu_rna)
-    fu_dna ~ add(addSd_fu_dna)
+    fluorouracil_rna ~ add(addSd_fluorouracil_rna)
+    fluorouracil_dna ~ add(addSd_fluorouracil_dna)
     ts_fdump ~ add(addSd_ts_fdump)
     dump ~ add(addSd_dump)
     nucp ~ add(addSd_nucp)

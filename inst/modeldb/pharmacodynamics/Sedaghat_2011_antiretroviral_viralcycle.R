@@ -134,10 +134,10 @@ Sedaghat_2011_antiretroviral_viralcycle <- function() {
     # funaffected = xpost(inf)|drug / xpost(inf)|no drug. With the unit
     # initial condition the drug-free steady state is kHIV/(delta_pre+kHIV),
     # so dividing xpost by it gives Eq 5 at steady state (read at large t).
-    funaffected <- xpost * (delta_pre + kHIV) / kHIV
+    f_unaffected <- xpost * (delta_pre + kHIV) / kHIV
     # Instantaneous inhibitory potential: log10-fold drop in viral
     # replication (Shen 2008; Results).
-    iip <- -log10(funaffected)
+    iip <- -log10(f_unaffected)
     # Closed-form IC50 (Eq 6); with koff = 0 this reduces to
     # ((delta_pre+kHIV)/kdrug)^(1/m) and reproduces Supplemental Table 1.
     ic50 <- ((delta_pre + kHIV) * (koff + delta_inhib) / (delta_inhib * k_inhibition))^(1 / hill)

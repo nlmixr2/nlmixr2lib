@@ -468,8 +468,8 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     # Assumptions.
     # ==========================================================================
     ab_conc  <- ab / (v_ln_v * n_avog) * 1e12
-    bcr_tot  <- brn_v * (nb + anb + amb + mb)
-    bcr_conc <- bcr_tot / (v_ln_v * n_avog) * 1e12
+    bcr_total  <- brn_v * (nb + anb + amb + mb)
+    bcr_conc <- bcr_total / (v_ln_v * n_avog) * 1e12
 
     denom_agf <- 1 + 2 * ka_mean_v * ab_conc + ka_mean_v * bcr_conc
     ag_f <- ag / denom_agf

@@ -13,7 +13,7 @@ Panoilia_2015_bevacizumab <- function() {
   compartmentData <- list(
     central = list(analyte = "bevacizumab", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "bevacizumab", units = "mg", specimen = "plasma", verified = FALSE),
-    total_target = list(analyte = "VEGF165", units = "mg", specimen = "plasma", verified = FALSE)
+    target_total = list(analyte = "VEGF165", units = "mg", specimen = "plasma", verified = FALSE)
   )
 
   covariateData <- list(
@@ -78,7 +78,7 @@ Panoilia_2015_bevacizumab <- function() {
     # an additive error model on log-transformed data"). Table 3 reports the
     # residual errors as CV %.
     expSd          <- 0.28; label("Residual SD on the log scale, total bevacizumab (unitless)")  # Table 3 row Prop. error_bev
-    expSd_freeVegf <- 0.32; label("Residual SD on the log scale, free VEGF165 (unitless)")        # Table 3 row Prop. error_VEGF165
+    expSd_vegf_unbound <- 0.32; label("Residual SD on the log scale, free VEGF165 (unitless)")        # Table 3 row Prop. error_VEGF165
   })
   model({
     # ---- Unit-conversion constants ----
@@ -116,8 +116,8 @@ Panoilia_2015_bevacizumab <- function() {
     # ---- QSS algebra (Gibiansky et al. 2008 / Panoilia 2015 Eq 7) ----
     # central tracks TOTAL bevacizumab amount (free + complex) in nmol;
     # total_target tracks TOTAL (free + bound) VEGF165 concentration in V1 (nM).
-    ctot <- central / vc
-    ttot <- total_target
+    Cc_total <- central / vc
+    target_conc_total <- target_total
 
     # Numerically stable QSS quadratic. Panoilia 2015 Eq 7:
     #   C = 0.5 * { (Ctot - Rtot - Kss) + sqrt((Ctot - Rtot - Kss)^2 + 4 * Kss * Ctot) }
@@ -125,10 +125,10 @@ Panoilia_2015_bevacizumab <- function() {
     # mass-balance quadratic with discriminant
     #   (Ctot + Ttot + Kss)^2 - 4 * Ctot * Ttot
     # = (Ctot - Ttot)^2 + 2 * (Ctot + Ttot) * Kss + Kss^2 (always >= 0).
-    qss_disc <- (ctot - ttot)^2 + 2 * (ctot + ttot) * kss + kss^2
-    complex  <- ((ctot + ttot + kss) - sqrt(qss_disc)) / 2
-    cfree    <- ctot - complex
-    tfree    <- ttot - complex
+    qss_disc <- (Cc_total - target_conc_total)^2 + 2 * (Cc_total + target_conc_total) * kss + kss^2
+    complex  <- ((Cc_total + target_conc_total + kss) - sqrt(qss_disc)) / 2
+    Cc_unbound    <- Cc_total - complex
+    target_conc_unbound    <- target_conc_total - complex
 
     # ---- Dosing: mg input -> nmol via the bioavailability multiplier on central ----
     f(central) <- nmol_per_mg_bev
@@ -136,21 +136,21 @@ Panoilia_2015_bevacizumab <- function() {
     # ---- ODEs (Panoilia 2015 Eqs 5, 6) ----
     # Central drug: free + complex; complex eliminates at rate kint * V1 = CL.
     # Peripheral compartment carries free drug only.
-    d/dt(central)     <- -cl * cfree - q * cfree + q * (peripheral1 / vp) - kint * complex * vc
-    d/dt(peripheral1) <-               q * cfree - q * (peripheral1 / vp)
+    d/dt(central)     <- -cl * Cc_unbound - q * Cc_unbound + q * (peripheral1 / vp) - kint * complex * vc
+    d/dt(peripheral1) <-               q * Cc_unbound - q * (peripheral1 / vp)
 
     # Total target: kin - kout * R_free - kint * complex (Eq 6 expanded; QSS-TMDD convention
     # confines the target to the central compartment).
-    d/dt(total_target) <- kin - kout * tfree - kint * complex
-    total_target(0)    <- bm0  # steady-state baseline before drug (no drug -> tfree = bm0, complex = 0)
+    d/dt(target_total) <- kin - kout * target_conc_unbound - kint * complex
+    target_total(0)    <- bm0  # steady-state baseline before drug (no drug -> tfree = bm0, complex = 0)
 
     # ---- Observations ----
     # Total bevacizumab in mg/L: 1 nM = MW / 1e6 mg/L (MW in g/mol).
-    Cc <- ctot * mw_bev / 1e6
+    Cc <- Cc_total * mw_bev / 1e6
     # Free VEGF165 in ng/L: 1 nM = MW (g/mol) ng/L.
-    freeVegf <- tfree * mw_vegf165
+    vegf_unbound <- target_conc_unbound * mw_vegf165
 
     Cc       ~ lnorm(expSd)
-    freeVegf ~ lnorm(expSd_freeVegf)
+    vegf_unbound ~ lnorm(expSd_vegf_unbound)
   })
 }

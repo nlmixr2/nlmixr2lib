@@ -3,11 +3,12 @@ Hughes_2020_azithromycin <- function() {
   reference <- "Hughes JH, Sweeney K, Ahadieh S, Ouellet D. Predictions of Systemic, Intracellular, and Lung Concentrations of Azithromycin With Different Dosing Regimens Used in COVID-19 Clinical Trials. CPT Pharmacometrics Syst Pharmacol. 2020 Aug;9(8):435-443. doi:10.1002/psp4.12537"
   vignette <- "Hughes_2020_azithromycin"
   paper_specific_parameters <- c(
-    "funi_cell_cyto",
+    "f_unionized_cell_cyto",
     "ldf_lung",
     "ldf_am",
     "rat_cell_cyto",
-    "rat_cell_lyso"
+    "rat_cell_lyso",
+    "f_unionized_plasma"
   )
 
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
@@ -130,10 +131,10 @@ Hughes_2020_azithromycin <- function() {
     # white-blood-cell / alveolar-macrophage cytosol. Values from
     # mod25.R (FUP, FUWBCC); the paper rounds funi_plasma to 0.0076.
     # ------------------------------------------------------------------
-    funi_plasma <- fixed(0.007581)
+    f_unionized_plasma <- fixed(0.007581)
     label("Fraction unionized in plasma and lung tissue (unitless)") # mod25.R FUP = 0.007581
 
-    funi_cell_cyto <- fixed(0.0012)
+    f_unionized_cell_cyto <- fixed(0.0012)
     label("Fraction unionized in WBC / alveolar-macrophage cytosol (unitless)") # mod25.R FUWBCC = 0.0012
 
     # ------------------------------------------------------------------
@@ -262,7 +263,7 @@ Hughes_2020_azithromycin <- function() {
     # concentration in ng/mL; central/vc is in mg/L, so convert.
     # ----------------------------------------------------------------
     cp_ngml <- 1000 * central / vc
-    fu_p <- fu_base + fu_emax * cp_ngml / (fu_ec50 + cp_ngml)
+    fu_plasma <- fu_base + fu_emax * cp_ngml / (fu_ec50 + cp_ngml)
 
     # ----------------------------------------------------------------
     # Systemic three-compartment disposition (amounts, mg). Unlike the
@@ -280,10 +281,10 @@ Hughes_2020_azithromycin <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - (kel + k12 + k13) * central +
       k21 * peripheral1 + k31 * peripheral2 -
-      kin * fu_p * central + kout * muscle -
-      kin * fu_p * central + kout * adipose -
-      kin * funi_plasma * fu_p * central + kout * pmn -
-      kin * fu_p * central + kout * lung
+      kin * fu_plasma * central + kout * muscle -
+      kin * fu_plasma * central + kout * adipose -
+      kin * f_unionized_plasma * fu_plasma * central + kout * pmn -
+      kin * fu_plasma * central + kout * lung
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     d/dt(peripheral2) <- k13 * central - k31 * peripheral2
 
@@ -292,25 +293,25 @@ Hughes_2020_azithromycin <- function() {
     # equations 3-4 for lung and alveolar macrophage). Each organ exchanges
     # with a deep nonspecific-binding pool via shared kon/koff.
     # ----------------------------------------------------------------
-    d/dt(muscle) <- kin * fu_p * central - kout * muscle + koff * muscle_deep - kon * muscle
+    d/dt(muscle) <- kin * fu_plasma * central - kout * muscle + koff * muscle_deep - kon * muscle
     d/dt(muscle_deep) <- kon * muscle - koff * muscle_deep
 
-    d/dt(adipose) <- kin * fu_p * central - kout * adipose + koff * adipose_deep - kon * adipose
+    d/dt(adipose) <- kin * fu_plasma * central - kout * adipose + koff * adipose_deep - kon * adipose
     d/dt(adipose_deep) <- kon * adipose - koff * adipose_deep
 
-    d/dt(pmn) <- kin * funi_plasma * fu_p * central - kout * pmn + koff * pmn_deep - kon * pmn
+    d/dt(pmn) <- kin * f_unionized_plasma * fu_plasma * central - kout * pmn + koff * pmn_deep - kon * pmn
     d/dt(pmn_deep) <- kon * pmn - koff * pmn_deep
 
     # Lung interstitial fluid (equation 3): fed from unbound plasma like
     # muscle, loses drug to the alveolar macrophage driven by the unionized
     # lung fraction, and regains it from the macrophage.
-    d/dt(lung) <- kin * fu_p * central - kout * lung - kon * lung + koff * lung_deep -
-      kin * funi_plasma * lung + kout * alveolar_macrophage
+    d/dt(lung) <- kin * fu_plasma * central - kout * lung - kon * lung + koff * lung_deep -
+      kin * f_unionized_plasma * lung + kout * alveolar_macrophage
     d/dt(lung_deep) <- kon * lung - koff * lung_deep
 
     # Alveolar-macrophage cytosol (equation 4): fed from the unionized lung
     # drug, with its own deep nonspecific-binding pool.
-    d/dt(alveolar_macrophage) <- kin * funi_plasma * lung - kout * alveolar_macrophage -
+    d/dt(alveolar_macrophage) <- kin * f_unionized_plasma * lung - kout * alveolar_macrophage -
       kon * alveolar_macrophage + koff * alveolar_macrophage_deep
     d/dt(alveolar_macrophage_deep) <- kon * alveolar_macrophage - koff * alveolar_macrophage_deep
 
@@ -318,7 +319,7 @@ Hughes_2020_azithromycin <- function() {
     # Observation and derived concentrations (mg/L).
     # ----------------------------------------------------------------
     Cplasma_total <- central / vc # total plasma
-    Cc <- Cplasma_total * fu_p # free unbound plasma (primary observation; Figure 2a)
+    Cc <- Cplasma_total * fu_plasma # free unbound plasma (primary observation; Figure 2a)
 
     Cmuscle <- muscle / v_muscle # muscle ISF (unbound)
     Cadipose <- adipose / v_adipose # subcutis ISF (unbound)
@@ -329,13 +330,13 @@ Hughes_2020_azithromycin <- function() {
     # (divide by cytosol:total ratio), and lysosome (multiply by
     # lysosome:total ratio).
     Cpmncyto <- pmn / v_pmn # WBC cytosol (unionized)
-    Cwbc_cyto_total <- Cpmncyto / funi_cell_cyto # WBC cytosol (total)
+    Cwbc_cyto_total <- Cpmncyto / f_unionized_cell_cyto # WBC cytosol (total)
     Cwbc_total <- Cwbc_cyto_total / rat_cell_cyto # WBC (total; Figure 2b observation)
     Cwbc_lyso_total <- rat_cell_lyso * Cwbc_total # WBC lysosome (total)
 
     # Alveolar macrophage: same intracellular partitioning as the WBC.
     Calma_cyto <- alveolar_macrophage / v_am # AM cytosol (unionized)
-    Calma_cyto_total <- Calma_cyto / funi_cell_cyto # AM cytosol (total)
+    Calma_cyto_total <- Calma_cyto / f_unionized_cell_cyto # AM cytosol (total)
     Calma_total <- Calma_cyto_total / rat_cell_cyto # AM (total)
     Calma_lyso_total <- rat_cell_lyso * Calma_total # AM lysosome (total)
 

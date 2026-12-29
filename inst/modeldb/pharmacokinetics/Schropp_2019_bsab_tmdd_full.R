@@ -232,7 +232,7 @@ Schropp_2019_bsab_tmdd_full <- function() {
     # Eqs 11-13: the total-drug and total-receptor variables the paper's optimal
     # working range Eq 36 is written on.
     Cc <- central
-    CcTotal <- central + complex_a + complex_b + trimer
+    Cc_total <- central + complex_a + complex_b + trimer
     RtotA <- target_a + complex_a + trimer
     RtotB <- target_b + complex_b + trimer
 

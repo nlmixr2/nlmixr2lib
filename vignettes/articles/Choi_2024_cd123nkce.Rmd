@@ -197,7 +197,7 @@ fig3 <- tibble::tribble(
 # The printed Eq 10: total CD123 fixed at the baseline cell count.
 mod_iv_eq10 <- readModelDb("Choi_2024_cd123nkce_invitro") |>
   rxode2::model(
-    tfree <- rbase_cd123 * cd123_receptors * 1e6 / navo - drug_cd123_central - trimer
+    cd123_unbound <- rbase_cd123 * cd123_receptors * 1e6 / navo - drug_cd123_central - trimer
   ) |>
   rxode2::zeroRe()
 sim_iv_eq10 <- rxode2::rxSolve(

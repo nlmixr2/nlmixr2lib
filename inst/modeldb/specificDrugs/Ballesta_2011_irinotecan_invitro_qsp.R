@@ -242,7 +242,7 @@ Ballesta_2011_irinotecan_invitro_qsp <- function() {
     efflux_sng <- VeffSN * ABCsn * sn38g_in / (KeffSN + sn38g_in)
 
     # --- Available DNA binding sites (Text S1) ---
-    DNAfree <- DNAtot - dnatop1 - compl - icompl
+    DNA_unbound <- DNAtot - dnatop1 - compl - icompl
 
     # --- ODE system (Eqs. 1-11) ---
     d/dt(cpt11_out) <- vratio * (-kupCPT * cpt11_out + efflux_cpt)
@@ -252,9 +252,9 @@ Ballesta_2011_irinotecan_invitro_qsp <- function() {
       kon_dna_top1_sn38 * dnatop1 * sn38_in + koff_dna_top1_sn38 * compl
     d/dt(sn38g_out) <- vratio * (-kupSN * sn38g_out + efflux_sng)
     d/dt(sn38g_in) <- kupSN * sn38g_out - efflux_sng + glucuro_sn
-    d/dt(top1) <- kftop - kdtop * top1 - kon_dna_top1 * top1 * DNAfree +
+    d/dt(top1) <- kftop - kdtop * top1 - kon_dna_top1 * top1 * DNA_unbound +
       koff_dna_top1 * dnatop1 + koff_dna_top1_sn38 * compl
-    d/dt(dnatop1) <- kon_dna_top1 * top1 * DNAfree - kon_dna_top1_sn38 * dnatop1 * sn38_in - koff_dna_top1 * dnatop1
+    d/dt(dnatop1) <- kon_dna_top1 * top1 * DNA_unbound - kon_dna_top1_sn38 * dnatop1 * sn38_in - koff_dna_top1 * dnatop1
     d/dt(compl) <- kon_dna_top1_sn38 * dnatop1 * sn38_in - koff_dna_top1_sn38 * compl - kIrr * compl
     d/dt(icompl) <- kIrr * compl
 

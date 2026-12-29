@@ -188,8 +188,8 @@ Bihorel_2026_aflibercept <- function() {
     # Saturable processes (Figure 1 ODEs). VEGF binding is Michaelis-Menten
     # in the free central concentration; platelet uptake is first order in
     # the free central amount and shuts off as the platelet pool fills.
-    cfree <- central / vc
-    binding <- vmax * vc * cfree / (km + cfree)
+    Cc_unbound <- central / vc
+    binding <- vmax * vc * Cc_unbound / (km + Cc_unbound)
     uptake_plt <- vmax_plt * vc * (1 - plt_afl / (km_plt + plt_afl)) * central
 
     # ODE system, states in the paper's A1..A8 order (Figure 1 caption)
@@ -215,7 +215,7 @@ Bihorel_2026_aflibercept <- function() {
     # Free aflibercept in the study eye (not an observation in the source)
     C_vitreous <- vitreous / v_vitreous
 
-    Cc <- cfree
+    Cc <- Cc_unbound
     Cc_complex <- complex / v_complex
 
     Cc ~ add(addSd) + prop(propSd)

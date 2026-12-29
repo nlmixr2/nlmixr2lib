@@ -194,7 +194,7 @@ Wicha_2018_rifampicin <- function() {
     label("ELF / total-plasma concentration ratio at pseudo steady-state (unitless)")
     # Wicha 2018 Table 1 R_ELF/plasma = 0.26 FIX (Clewe 2015 Table 1).
 
-    lfu_p   <- fixed(log(0.2))
+    lfu_plasma   <- fixed(log(0.2))
     label("Rifampicin plasma free fraction fu (unitless)")
     # Wicha 2018 Table 1 fu = 0.2 FIX (Clewe 2015 ref 23). Carried for vignette
     # display; the ELF transit equation uses total plasma Cc (see notes above).
@@ -365,7 +365,7 @@ Wicha_2018_rifampicin <- function() {
     # Fixed structural and PD parameters back-transformed from log-scale.
     kelf       <- exp(lkelf)
     relf       <- exp(lrelf)
-    fu_p       <- exp(lfu_p)
+    fu_plasma       <- exp(lfu_plasma)
     ke_in      <- exp(lke_in)
     ke_out_max <- exp(lke_out_max)
     ke_out_50  <- exp(lke_out_50)
@@ -483,7 +483,7 @@ Wicha_2018_rifampicin <- function() {
     # 9. Total live bacteria. The 1e-6 floor avoids log(0) when the killing
     #    integrates to ~0 at high doses.
     # -----------------------------------------------------------------------
-    total_bact <- fast + slow + nonm + 1e-6
+    bact_total <- fast + slow + nonm + 1e-6
 
     # -----------------------------------------------------------------------
     # 10. MTP three-state ODE system (Clewe 2016 / Wicha 2018 Eqs. 1-3).
@@ -493,7 +493,7 @@ Wicha_2018_rifampicin <- function() {
     #     a death rate on fast bacteria, SD_drug a death rate on slow
     #     bacteria, ND_drug a death rate on nonmultiplying bacteria.
     # -----------------------------------------------------------------------
-    d/dt(fast) <- kgrow * fast * log(bmax / total_bact) * fg_inhib -
+    d/dt(fast) <- kgrow * fast * log(bmax / bact_total) * fg_inhib -
                   kfs * fast - kfn * fast + ksf * slow -
                   fd_drug * fast
     d/dt(slow) <- kfs * fast - ksf * slow - ksn * slow + kns * nonm -

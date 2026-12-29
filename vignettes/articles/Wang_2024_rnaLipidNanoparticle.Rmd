@@ -456,7 +456,7 @@ mb <- rxode2::rxSolve(mod_mouse, mb_events,
 np_states <- c("venous_np", "arterial_np", "vp_lung_np", "vp_liver_np",
                "is_liver_np", "int_liver_np", "vp_spleen_np", "is_spleen_np",
                "int_spleen_np", "vp_other_np", "int_other_np")
-total <- rowSums(mb[, np_states]) + mb$freeLipid
+total <- rowSums(mb[, np_states]) + mb$releasedLipid
 
 tibble::tibble(
   Quantity = c("Dose (mg)", "Total lipid at 25 h (mg)",

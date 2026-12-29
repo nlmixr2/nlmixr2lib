@@ -50,7 +50,7 @@ only unbound *and* unionized drug, so its driving concentration is
 `lam<region> * fu<region> * C<region>`; transporter-mediated clearances act on
 unbound drug whether ionized or not, so theirs is `fu<region> * C<region>`. The
 model reports both: the vignette uses the total concentrations `Cbb` ... `Cscsf`
-(the app's "Total" output tabs) and the model also returns `Cbbu` ... `Cccsfu`
+(the app's "Total" output tabs) and the model also returns `Cbb_unbound` ... `Cccsf_unbound`
 (the "Unbound" tabs).
 
 # Population
@@ -90,7 +90,7 @@ in `inst/modeldb/specificDrugs/Wickramasinghe_2025_abemaciclib_cns_pbpk.R`. All
 | Passive permeability clearances `PSB*`, `PST*`, `PSV`, `PSC`, `PSE*` | Table 2 (definitions), Equation 1 (`PSB = Papp,A-B * SA / lambda`); Table S2 `Sim1` |
 | Transporter clearances `CLeff*`, `CLup*` | Table 2 (definitions and the RAF scaling footnote); Table S2 `Sim1` |
 | Brain metabolism `CLmet1`, `CLmet2` | Table 2; Table S2 `Sim1` (both 0 for abemaciclib) |
-| Unbound fractions `fubb` ... `fuccsf` | Table 2; Table S2 `Sim1` |
+| Unbound fractions `fu_brain_blood` ... `fu_cranial_subarachnoid_space` | Table 2; Table S2 `Sim1` |
 | Unionization fractions `lambb` ... `lamccsf` | Table 2 and its Henderson-Hasselbalch footnote; Table S2 `Sim1` |
 | Interindividual variability (20% CV on every parameter) | Table S2 column `IIV1`; lognormal form identified from Table S3 (see Errata) |
 | Driving plasma profile `CP_ABEMACICLIB_UM` | Table S2 columns `Time1` / `Plasma1` |
@@ -391,7 +391,7 @@ the check below confirms the simulated cohort returns the 20% CV.
 ```{r iiv-check}
 sim_par <- sim_cohort |>
   dplyr::distinct(id, .keep_all = TRUE) |>
-  dplyr::select(PSB2, CLeffbbb2, fubb, VT2, lamT1)
+  dplyr::select(PSB2, CLeffbbb2, fu_brain_blood, VT2, lamT1)
 
 cv <- vapply(sim_par, function(x) stats::sd(x) / mean(x), numeric(1))
 tibble::tibble(
@@ -658,7 +658,7 @@ stopifnot(
 
 - **`fuscsf` is defined but never used.** Table 2 lists the unbound fraction in
   the cranial *and* spinal subarachnoid CSF as a single row, but Table S2
-  supplies only `fuccsf` and the spinal-CSF differential equation in Data S1
+  supplies only `fu_cranial_subarachnoid_space` and the spinal-CSF differential equation in Data S1
   contains no binding term at all - only flow terms. No `fuscsf` parameter is
   therefore encoded, and no unbound spinal-CSF observable is reported.
 

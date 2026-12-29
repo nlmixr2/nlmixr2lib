@@ -256,15 +256,15 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # that a naive "all in S1" initialisation would impose during
     # the first ~1/k21 minute. Paper Methods cite the
     # previously-described implementation (refs 40, 63 in Yadav 2017).
-    total0  <- 10 ^ log10_cfu0
+    cfu0_total  <- 10 ^ log10_cfu0
     frac_ir <- 10 ^ log10_mut_ipm
     frac_sr <- 1 - frac_ir
     f_s2    <- k12 / (k12 + k21)
 
-    bact_susceptible_resistant1(0)  <- total0 * frac_sr * (1 - f_s2)
-    bact_susceptible_resistant2(0)  <- total0 * frac_sr * f_s2
-    bact_intermediate_resistant1(0) <- total0 * frac_ir * (1 - f_s2)
-    bact_intermediate_resistant2(0) <- total0 * frac_ir * f_s2
+    bact_susceptible_resistant1(0)  <- cfu0_total * frac_sr * (1 - f_s2)
+    bact_susceptible_resistant2(0)  <- cfu0_total * frac_sr * f_s2
+    bact_intermediate_resistant1(0) <- cfu0_total * frac_ir * (1 - f_s2)
+    bact_intermediate_resistant2(0) <- cfu0_total * frac_ir * f_s2
 
     # =============================================================
     # Observation: log10 total viable count (CFU/thigh)

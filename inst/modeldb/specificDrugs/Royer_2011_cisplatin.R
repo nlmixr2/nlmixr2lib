@@ -194,7 +194,7 @@ Royer_2011_cisplatin <- function() {
     # `checkModelConventions()` per-output residual-name pattern.
     propSd         <- 0.178          ; label("Proportional residual error CV, unbound plasma; Cc (fraction)")                                       # Royer 2011 Table 2: e1 = 17.8% CV (RSE 9.6%)
     propSd_Cip     <- 0.178          ; label("Proportional residual error CV, peritoneum concentration; shared value with propSd (fraction)")        # Royer 2011 Table 2: e1 (shared)
-    propSd_Cbound  <- 0.178          ; label("Proportional residual error CV, protein-bound plasma Pt; shared value with propSd (fraction)")         # Royer 2011 Table 2: e1 (shared)
+    propSd_Cc_bound  <- 0.178          ; label("Proportional residual error CV, protein-bound plasma Pt; shared value with propSd (fraction)")         # Royer 2011 Table 2: e1 (shared)
     addSd_Cip      <- 0.098          ; label("Additive residual SD, peritoneum concentration (mg/L)")                                     # Royer 2011 Table 2: e2 = 0.098 mg/L (RSE 7.0%)
   })
 
@@ -222,7 +222,7 @@ Royer_2011_cisplatin <- function() {
     # cites).
     Cip    <- peritoneum / ipv
     Cc     <- central    / vc
-    Cbound <- bound
+    Cc_bound <- bound
 
     # ODE system -- Royer 2011 Figure 1 scheme. Ultrafiltered Pt transfers
     # from peritoneum to central at flux IPCL * Cip, distributes central <->
@@ -246,6 +246,6 @@ Royer_2011_cisplatin <- function() {
     # to peritoneum concentrations only.
     Cip    ~ prop(propSd_Cip) + add(addSd_Cip)
     Cc     ~ prop(propSd)
-    Cbound ~ prop(propSd_Cbound)
+    Cc_bound ~ prop(propSd_Cc_bound)
   })
 }

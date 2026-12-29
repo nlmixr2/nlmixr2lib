@@ -86,7 +86,7 @@ Two details are load-bearing and are easy to get wrong:
 
 * **The model is molar.** `R0` and `Kss` are estimated in nM, and Equation 6
   subtracts them from the drug concentration, so the drug states carry nmol and
-  `total_target` carries nM. The packaged model accepts doses in **mg** and
+  `target_total` carries nM. The packaged model accepts doses in **mg** and
   reports `Cc` in **ug/mL**, converting with a molecular weight (see
   *Assumptions and deviations*).
 * **The observation is the FREE concentration, not the total.** The assay does
@@ -544,7 +544,7 @@ s6 <- dplyr::bind_rows(lapply(q4w_doses, function(dose) {
   rxode2::rxSolve(ui_typ, d, returnType = "data.frame", atol = 1e-10, rtol = 1e-8) |>
     dplyr::filter(!is.na(Cc)) |>
     dplyr::transmute(time, dose = paste0(dose, " mg SC Q4W"),
-                     free_receptor_pct = 100 * total_target * kss / (kss + cfree) / r0)
+                     free_receptor_pct = 100 * target_total * kss / (kss + Cc_unbound) / r0)
 }))
 
 ggplot(s6, aes(time / WEEK, free_receptor_pct, colour = dose)) +
@@ -591,8 +591,8 @@ d_mb$WT <- 82.1
 mb <- rxode2::rxSolve(ui_typ, d_mb, returnType = "data.frame", atol = 1e-12, rtol = 1e-10) |>
   dplyr::filter(!is.na(Cc))
 
-complex_conc <- mb$ctot - mb$cfree
-eliminated_linear <- mb$cl[1] * trapz(mb$time, mb$cfree)
+complex_conc <- mb$Cc_total - mb$Cc_unbound
+eliminated_linear <- mb$cl[1] * trapz(mb$time, mb$Cc_unbound)
 eliminated_target <- mb$kint[1] * mb$vc[1] * trapz(mb$time, complex_conc)
 remaining <- utils::tail(mb$depot, 1) + utils::tail(mb$central, 1) +
   utils::tail(mb$peripheral1, 1)

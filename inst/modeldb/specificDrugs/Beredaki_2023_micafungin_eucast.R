@@ -20,7 +20,7 @@ Beredaki_2023_micafungin_eucast <- function() {
   # fauc_0_24 -- unbound micafungin AUC accumulated over the FIRST 24 h
   #   dosing interval only; the numerator of the paper's PK/PD index. Follows
   #   the windowed-AUC accumulator precedent in Kuchimanchi_2018_evolocumab_ldlc.
-  paper_specific_compartments <- c("fauc_0_24", "bact")
+  paper_specific_compartments <- c("auc_0_24_unbound", "bact")
   paper_specific_parameters <- c("cmax_total", "dosing_interval")
 
   population <- list(
@@ -81,7 +81,12 @@ Beredaki_2023_micafungin_eucast <- function() {
   # means NOT checked against the source paper.
   compartmentData <- list(
     central = list(analyte = "micafungin", units = NA_character_, specimen = "plasma", verified = FALSE),
-    fauc_0_24 = list(analyte = "micafungin", units = NA_character_, specimen = "administration site", verified = FALSE),
+    auc_0_24_unbound = list(
+      analyte = "micafungin",
+      units = NA_character_,
+      specimen = "administration site",
+      verified = FALSE
+    ),
     bact = list(analyte = "Candida albicans", units = NA_character_, specimen = "not applicable", verified = FALSE)
   )
 
@@ -226,7 +231,7 @@ Beredaki_2023_micafungin_eucast <- function() {
     # against the closed form used below (see the vignette's
     # self-consistency check). Windowed-accumulator idiom follows
     # Kuchimanchi_2018_evolocumab_ldlc.
-    d/dt(fauc_0_24) <- fu * Cc * (t < dosing_interval)
+    d/dt(auc_0_24_unbound) <- fu * Cc * (t < dosing_interval)
 
     # ---------------------------------------------------------------
     # PK/PD index. Closed form of the same integral for a mono-exponential
@@ -238,8 +243,8 @@ Beredaki_2023_micafungin_eucast <- function() {
     # available from t = 0 for the trajectory below to land on the fitted
     # endpoint. It equals fauc_0_24 at t = tau by construction.
     # ---------------------------------------------------------------
-    fauc24 <- fu * cmax_total * (1 - exp(-kel * dosing_interval)) / kel
-    ei <- fauc24 / mic
+    auc24_unbound <- fu * cmax_total * (1 - exp(-kel * dosing_interval)) / kel
+    ei <- auc24_unbound / mic
 
     # ---------------------------------------------------------------
     # Exposure-response (Beredaki 2023 Methods, "PK/PD analysis").

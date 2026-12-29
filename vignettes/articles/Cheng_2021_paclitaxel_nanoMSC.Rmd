@@ -195,7 +195,7 @@ be read.
 ```{r fig7, fig.cap = "Replicates Figure 7 of Cheng 2021: the forms of PTX after a single 5 ug dose of nano-MSCs."}
 msc_long <- pk_sim |>
   filter(formulation == "Nano-MSCs", time > 0) |>
-  select(time, Cc, Cc_msc, Cc_np, Cc_free, Clung, Clung_msc, Clung_np, Clung_free) |>
+  select(time, Cc, Cc_msc, Cc_np, Cc_unencapsulated, Clung, Clung_msc, Clung_np, Clung_unencapsulated) |>
   pivot_longer(-time, names_to = "name", values_to = "conc") |>
   mutate(
     matrix = ifelse(startsWith(name, "Clung"), "Lung (tumor site)", "Plasma"),
@@ -227,7 +227,7 @@ msc <- pk_sim |> filter(formulation == "Nano-MSCs")
 late <- msc |> filter(time >= 10, time <= 100)
 slope <- unname(coef(lm(log(Clung_msc) ~ time, data = late))[2])
 after <- msc |> filter(time > 5)
-dominant <- after$time[after$Clung_free > pmax(after$Clung_np, after$Clung_msc)]
+dominant <- after$time[after$Clung_unencapsulated > pmax(after$Clung_np, after$Clung_msc)]
 t_dominate <- min(dominant)
 cat("Lung slope of MSC-carried PTX:", signif(slope, 4), "1/h (Kexo + Krel = 0.0895)\n")
 cat("Free PTX first dominates the lung at", t_dominate, "h (paper: 64 h)\n")

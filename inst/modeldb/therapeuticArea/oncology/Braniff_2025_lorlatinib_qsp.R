@@ -319,7 +319,7 @@ Braniff_2025_lorlatinib_qsp <- function() {
     # randomization (a)"): delta_shell = r_total - r_core.
     np0    <- (delta_shell / rad_const) ^ 3 /
               ((1 + rho_core) ^ (1 / 3) - rho_core ^ (1 / 3)) ^ 3
-    nn_tot <- rho_core * np0
+    nn_total <- rho_core * np0
 
     # Necrotic FRACTION phi_n and its stasis value. Braniff Supplement S2:
     # phi_n = rho_core / (1 + rho_core), and ke is assigned so that
@@ -435,11 +435,11 @@ Braniff_2025_lorlatinib_qsp <- function() {
     # rho_core * Np0 is split between the core-entry compartment (fraction
     # phi_n0) and the four clearance-delay compartments (equal shares).
     cycling_cells(0)  <- np0
-    damaged_cells1(0) <- phi_n0 * nn_tot
-    damaged_cells2(0) <- (1 - phi_n0) * nn_tot / 4
-    damaged_cells3(0) <- (1 - phi_n0) * nn_tot / 4
-    damaged_cells4(0) <- (1 - phi_n0) * nn_tot / 4
-    damaged_cells5(0) <- (1 - phi_n0) * nn_tot / 4
+    damaged_cells1(0) <- phi_n0 * nn_total
+    damaged_cells2(0) <- (1 - phi_n0) * nn_total / 4
+    damaged_cells3(0) <- (1 - phi_n0) * nn_total / 4
+    damaged_cells4(0) <- (1 - phi_n0) * nn_total / 4
+    damaged_cells5(0) <- (1 - phi_n0) * nn_total / 4
 
     # =====================================================================
     # 6. Observations.
@@ -449,9 +449,9 @@ Braniff_2025_lorlatinib_qsp <- function() {
     #    shell-and-core mass"), reported in mm to match the clinical
     #    endpoint axis of Figure 4a. Cc is plasma lorlatinib in ng/mL.
     # =====================================================================
-    n_tot <- cycling_cells + damaged_cells1 + damaged_cells2 +
+    n_total <- cycling_cells + damaged_cells1 + damaged_cells2 +
              damaged_cells3 + damaged_cells4 + damaged_cells5
-    sld   <- 2 * rad_const * n_tot ^ (1 / 3)
+    sld   <- 2 * rad_const * n_total ^ (1 / 3)
     Cc    <- conc_mgl * 1000
 
     Cc  ~ prop(propSd)

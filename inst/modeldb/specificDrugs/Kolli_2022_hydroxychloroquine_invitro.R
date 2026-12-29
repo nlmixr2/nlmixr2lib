@@ -154,9 +154,9 @@ Kolli_2022_hydroxychloroquine_invitro <- function() {
     # Compartment volumes (mL = cm^3) and total spherical lysosome surface area (cm^2)
     v_muc <- t_muc * sainsert
     v_pcl <- t_pcl * sainsert
-    v_cell_tot <- t_cyt * sainsert
-    v_lys <- v_cell_tot * (v_lys_pct / 100)
-    v_cyt <- v_cell_tot - v_lys
+    v_cell_total <- t_cyt * sainsert
+    v_lys <- v_cell_total * (v_lys_pct / 100)
+    v_cyt <- v_cell_total - v_lys
     sa_lys <- v_lys * 6 / d_lys_cm
 
     # Octanol-water partition coefficients, permeabilities (cm/min), and activity coefficients (Eqs. 6-10)

@@ -58,8 +58,8 @@ for (nm in names(mods)) {
 For a tissue region of interest the measured signal is the fractional-plasma-volume
 (`fvp`) weighted plasma signal plus the `(1 - fvp)`-weighted tissue signal
 (Eqs. 1-2 of the paper). The **targeted** agent distributes reversibly between a
-free interstitial space (`tracerFree`) and a specifically-bound space
-(`tracerBound`); the **control** agent occupies only a free space (`controlFree`)
+free interstitial space (`tracer_unbound`) and a specifically-bound space
+(`tracer_bound`); the **control** agent occupies only a free space (`control_unbound`)
 with the same extravasation/efflux constants (Eqs. 3-5):
 
 ```

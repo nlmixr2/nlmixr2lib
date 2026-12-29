@@ -143,7 +143,7 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     # the TOTAL hepatic inflow = Qhepart + Qspleen + Qstomach + Qintestine
     # = 1.99 + 1.66 + 1.13 + 7.52 = 12.30, and is reconstructed in model().
     # ------------------------------------------------------------------
-    qtotal     <- fixed(83.90) ; label("Cardiac output (mL/min)")                    # Table 1 rat Lung Blood Flow (= cardiac output, Eq 8-10 Qtotal)
+    q_total_ml     <- fixed(83.90) ; label("Cardiac output (mL/min)")                    # Table 1 rat Lung Blood Flow (= cardiac output, Eq 8-10 Qtotal)
     q_heart_ml     <- fixed(4.07)  ; label("Heart blood flow (mL/min)")                  # Table 1 rat Heart Blood Flow
     q_brain_ml     <- fixed(1.66)  ; label("Brain blood flow (mL/min)")                  # Table 1 rat Brain Blood Flow
     q_muscle_ml    <- fixed(8.23)  ; label("Muscle blood flow (mL/min)")                 # Table 1 rat Muscle Blood Flow
@@ -246,7 +246,7 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     v_intestine <- v_intestine_ml * 1e-3
     v_other     <- v_other_ml     * 1e-3
 
-    q_total     <- qtotal     * 1e-3
+    q_total     <- q_total_ml     * 1e-3
     q_heart     <- q_heart_ml     * 1e-3
     q_brain     <- q_brain_ml     * 1e-3
     q_muscle    <- q_muscle_ml    * 1e-3

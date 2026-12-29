@@ -358,7 +358,7 @@ Cazer_2017_chlortetracycline_cattle_qsp <- function() {
     kt_ileocolic <- kt_ileocolic_min + (kt_ileocolic_max - kt_ileocolic_min) * u_kt_ileocolic
     kfec         <- kfec_min + (kfec_max - kfec_min) * u_kfec
     fbile        <- fbile_min + (fbile_max - fbile_min) * u_fbile
-    furine       <- 1 - fbile
+    f_urine       <- 1 - fbile
     fads_li      <- fads_li_min + (fads_li_max - fads_li_min) * u_fads_li
     vli          <- v_large_intestine_min + (v_large_intestine_max - v_large_intestine_min) * u_vli
 
@@ -430,7 +430,7 @@ Cazer_2017_chlortetracycline_cattle_qsp <- function() {
     #    Dosing enters `stomach` via event table (12-h daytime infusions).
     # ==================================================================
     r_bile  <- kel * fbile * central
-    r_urine <- kel * furine * central
+    r_urine <- kel * f_urine * central
 
     d/dt(stomach)           <- -kst * stomach - kdeg * stomach
     d/dt(duodenum)          <-  kst * stomach + r_bile - ka * duodenum - kt_duodenum * duodenum - kdeg * duodenum

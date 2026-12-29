@@ -90,7 +90,7 @@ system's ODEs and contains a transcription error (see *Errata*).
 | `d/dt(target)` | n/a | Manuscript Eq 2; supplement ODE `d(TargetCentral_nM)` |
 | `d/dt(complex_sb)` | n/a | Manuscript Eq 3; supplement ODE `d(Complex_SB_Central_nM)` |
 | `d/dt(complex_db)` | n/a | Manuscript Eq 4 (see *Errata*); supplement ODE `d(Complex_DB_Central_nM)` |
-| `ro_db`, `target_tot`, `ro_sb`, `ro` | n/a | Manuscript Eq 5-8; supplement repeated assignments `RO_DB`, `Target_Tot_nM`, `RO_SB`, `RO` |
+| `ro_db`, `target_total`, `ro_sb`, `ro` | n/a | Manuscript Eq 5-8; supplement repeated assignments `RO_DB`, `Target_Tot_nM`, `RO_SB`, `RO` |
 | `d/dt(depot)`, `d/dt(central)` (CDX-301) | n/a | Manuscript Eq 9-11; supplement ODEs `d(SCdepot_CDX_ugkg)`, `d(CenAmt_CDX_ugkg)` |
 | `d/dt(cdc1)`, `d/dt(cdc2)` and transit chains | n/a | Manuscript Eq 12; supplement ODEs `d(PD_DC1)`, `d(PD_DC2)`, `d(C1_DC1)`, `d(C2_DC1)`, `d(C1_DC2)`, `d(C2_DC2)` |
 | `cdrive` (PD driver switch) | n/a | Supplement repeated assignment `C_CDX_FC` |
@@ -351,7 +351,7 @@ ggplot(study1, aes(time / 24, cdc1, colour = treatment)) +
 ```
 
 ```{r cdx-dctotal, fig.cap = "Replicates Figure 4C-D of Hosseini 2024: total DC expansion saturates between 10 and 100 ug/kg/day given for 14 days."}
-ggplot(study2, aes(time / 24, DCtotal, colour = treatment)) +
+ggplot(study2, aes(time / 24, DC_total, colour = treatment)) +
   geom_line(linewidth = 0.7) +
   labs(x = "Time (days)", y = "Total DC (cells/mL)", colour = NULL) +
   theme_bw()
@@ -366,7 +366,7 @@ around day 10.
 peakStudy2 <-
   study2 |>
   group_by(ugkg) |>
-  summarise(peakDCtotal = max(DCtotal), .groups = "drop")
+  summarise(peakDCtotal = max(DC_total), .groups = "drop")
 knitr::kable(peakStudy2, digits = 0,
              caption = "Peak total DC count after 14 days of daily recombinant FLT3L.")
 
@@ -376,7 +376,7 @@ stopifnot(
   all(diff(peakStudy2$peakDCtotal) > 0),
   max(peakStudy2$peakDCtotal) / min(peakStudy2$peakDCtotal) < 1.5,
   # Baseline is held exactly in the absence of drug.
-  abs(study2$DCtotal[study2$time == 0][1] - (1180 + 12700)) < 1e-6
+  abs(study2$DC_total[study2$time == 0][1] - (1180 + 12700)) < 1e-6
 )
 ```
 
@@ -411,12 +411,12 @@ fcCyno <- bind_rows(lapply(doses, solveFc, params = CYNO_DERIVED))
 
 ```{r fc-figures, fig.height = 8, fig.cap = "Replicates Figure 6 of Hosseini 2024: projected FLT3L-Fc PK, cDC1 and total DC for q3w IV dosing under the human-derived scenario."}
 fcHum |>
-  select(time, treatment, Cc, cdc1, DCtotal) |>
-  pivot_longer(c(Cc, cdc1, DCtotal), names_to = "output", values_to = "value") |>
+  select(time, treatment, Cc, cdc1, DC_total) |>
+  pivot_longer(c(Cc, cdc1, DC_total), names_to = "output", values_to = "value") |>
   mutate(output = recode(output,
                          Cc = "FLT3L-Fc (ug/mL)",
                          cdc1 = "cDC1 (cells/mL)",
-                         DCtotal = "Total DC (cells/mL)")) |>
+                         DC_total = "Total DC (cells/mL)")) |>
   ggplot(aes(time / 24, value, colour = treatment)) +
   geom_line(linewidth = 0.7) +
   facet_wrap(~output, ncol = 1, scales = "free_y") +
@@ -461,7 +461,7 @@ plateau <-
     fcCyno |> mutate(scenario = "Cyno-derived")
   ) |>
   group_by(scenario, dose_mgkg) |>
-  summarise(peak_cDC1 = max(cdc1), peak_DCtotal = max(DCtotal),
+  summarise(peak_cDC1 = max(cdc1), peak_DCtotal = max(DC_total),
             .groups = "drop") |>
   arrange(desc(scenario), dose_mgkg)
 knitr::kable(plateau, digits = 0,

@@ -38,14 +38,14 @@ Hosoi_2026_lascufloxacin_plasma_mouse <- function() {
     concentration = "mg/L (Cc, Cu); log10 CFU/lung (dlog10cfu)"
   )
 
-  paper_specific_compartments <- c("fauc_0_24")
+  paper_specific_compartments <- c("auc_0_24_unbound")
 
   covariateData <- list()
 
   compartmentData <- list(
     depot = list(analyte = "lascufloxacin", units = "mg/kg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "lascufloxacin", units = "mg/kg", specimen = "plasma", verified = TRUE),
-    fauc_0_24 = list(analyte = "lascufloxacin (unbound)", units = "mg*h/L", specimen = "plasma", verified = TRUE)
+    auc_0_24_unbound = list(analyte = "lascufloxacin (unbound)", units = "mg*h/L", specimen = "plasma", verified = TRUE)
   )
 
   population <- list(
@@ -122,15 +122,15 @@ Hosoi_2026_lascufloxacin_plasma_mouse <- function() {
     d/dt(central) <- ka * depot - kel * central
 
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     # Free plasma AUC over the 24 h treatment window; constant after 24 h.
-    d/dt(fauc_0_24) <- Cu * (t < 24)
-    fauc_mic <- fauc_0_24 / mic
+    d/dt(auc_0_24_unbound) <- Cc_unbound * (t < 24)
+    aucmic_unbound <- auc_0_24_unbound / mic
 
     # 24 h change in lung bacterial burden (log10 CFU/lung): e0 with no drug,
     # approaching e0 - imax at saturating exposure.
-    dlog10cfu <- e0 - imax * fauc_mic^hill / (fauc_mic^hill + ic50^hill)
+    dlog10cfu <- e0 - imax * aucmic_unbound^hill / (aucmic_unbound^hill + ic50^hill)
 
     Cc ~ prop(propSd)
   })

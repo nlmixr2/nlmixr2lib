@@ -220,7 +220,7 @@ AbdullahKoolmees_2024_voriconazole_pbpk <- function() {
     # ---- Hepatic metabolism ---------------------------------------------
     # Saturable CYP metabolism of unbound drug in the liver, scaled to a
     # whole-organ clearance (Appendix I equations 15-16).
-    fumic <- fixed(0.711); label("Fraction unbound in liver microsomes (unitless)")             # supplement `fumic = 0.711`
+    fu_microsomes <- fixed(0.711); label("Fraction unbound in liver microsomes (unitless)")             # supplement `fumic = 0.711`
     mppgl <- fixed(30.3);  label("Microsomal protein per gram of liver (mg/g)")                 # supplement `MPPGL = 30.3`
 
     vmax_cyp2c19 <- fixed(40);    label("CYP2C19 Vmax; enzyme (pmol/min/pmol)")   # Table 1 'Vmax (pmole/min/pmole) CYP2C19'; supplement Vmax_2C19
@@ -324,11 +324,11 @@ AbdullahKoolmees_2024_voriconazole_pbpk <- function() {
     # (Appendix I equation 15), summed without contribution weighting
     # exactly as the supplement source does, then scaled to a whole-liver
     # clearance in L/h through MPPGL and fumic (equation 16).
-    cu_liver <- c_liver * FU
-    clint <- vmax_cyp2c19_eff / (km_cyp2c19_eff + cu_liver) +
-             vmax_cyp3a4_eff  / (km_cyp3a4_eff  + cu_liver) +
-             vmax_cyp2c9_eff  / (km_cyp2c9_eff  + cu_liver)
-    clh <- clint * mppgl * v_liver * 1000 * 60 * 1e-6 / fumic
+    c_liver_unbound <- c_liver * FU
+    clint <- vmax_cyp2c19_eff / (km_cyp2c19_eff + c_liver_unbound) +
+             vmax_cyp3a4_eff  / (km_cyp3a4_eff  + c_liver_unbound) +
+             vmax_cyp2c9_eff  / (km_cyp2c9_eff  + c_liver_unbound)
+    clh <- clint * mppgl * v_liver * 1000 * 60 * 1e-6 / fu_microsomes
 
     # ================= ODEs (Appendix I equations 8-18) ==================
     # Oral dose enters the gut lumen and is delivered to the gut wall.

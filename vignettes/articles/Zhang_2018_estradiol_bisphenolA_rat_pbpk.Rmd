@@ -594,7 +594,7 @@ rd_unit_dose <- function(ui, mw) {
     SEXF = 1
   )
   s <- rxode2::rxSolve(ui, ev, rtol = 1e-10, atol = 1e-12)
-  c(cmax_total = max(s$Cc), cmax_free = max(s$Cc_free))
+  c(cmax_total = max(s$Cc), cmax_free = max(s$Cc_unbound))
 }
 
 rd_e2  <- rd_unit_dose(ui_e2,  mw_e2)

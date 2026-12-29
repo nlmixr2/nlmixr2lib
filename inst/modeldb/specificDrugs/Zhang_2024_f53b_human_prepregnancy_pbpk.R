@@ -256,8 +256,8 @@ Zhang_2024_f53b_human_prepregnancy_pbpk <- function() {
     # =====================================================================
     # 4. Concentrations
     # =====================================================================
-    CPlas_free <- plasma / VPlas
-    CPlas      <- CPlas_free / fu
+    CPlas_unbound <- plasma / VPlas
+    CPlas      <- CPlas_unbound / fu
     CL         <- liver / VL
     CVL        <- CL / PL
     CKb        <- kidney_blood / VKb

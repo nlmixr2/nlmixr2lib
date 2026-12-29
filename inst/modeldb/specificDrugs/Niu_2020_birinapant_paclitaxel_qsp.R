@@ -450,9 +450,9 @@ Niu_2020_birinapant_paclitaxel_qsp <- function() {
     d/dt(apo) <- kap_eff * (g0g1 + s_phase + g2m) + kapm * ma - kap * apo
 
     # 6. Derived outputs (Supplementary Table S3, Eqs 26-32)
-    total_cells <- live + apo
-    rel_cell_num <- total_cells / live0
-    apo_pct <- apo / total_cells * 100
+    cells_total <- live + apo
+    rel_cell_num <- cells_total / live0
+    apo_pct <- apo / cells_total * 100
     g0g1_pct <- g0g1 / live * 100
     s_pct <- s_phase / live * 100
     g2m_pct <- (g2m + ma) / live * 100

@@ -105,7 +105,7 @@ Clewe_2020_TB_MTP_mouse <- function() {
     addSd_log_cfu <- sqrt(0.136238)
     label("Additive residual SD on natural-log CFU, shared with MPN in the source (ln CFU/mL)") # S3 NMcode SIGMA = 0.136238 (variance); sqrt = 0.369 = Table 2 epsilon (CFU + MPN) 36.9
 
-    addSd_log_total_bacteria <- sqrt(0.136238)
+    addSd_log_bacteria_total <- sqrt(0.136238)
     label("Additive residual SD on natural-log total bacterial number (MPN), shared with CFU in the source (ln cells/mL)") # S3 NMcode SIGMA = 0.136238 (variance); same EPS(1) as the CFU observations
   })
 
@@ -133,8 +133,8 @@ Clewe_2020_TB_MTP_mouse <- function() {
     d/dt(nbugs) <- ksn * sbugs + kfn * fbugs - kns * nbugs
 
     log_cfu <- log(fbugs + sbugs)
-    log_total_bacteria <- log(fbugs + sbugs + nbugs)
+    log_bacteria_total <- log(fbugs + sbugs + nbugs)
     log_cfu ~ add(addSd_log_cfu)
-    log_total_bacteria ~ add(addSd_log_total_bacteria)
+    log_bacteria_total ~ add(addSd_log_bacteria_total)
   })
 }

@@ -43,9 +43,9 @@ Fenneteau_2009_domperidone_pbpk <- function() {
     "clout_ot_heart",
     "clpgp_brain",
     "clpgp_heart",
-    "fup",
-    "fut_brain",
-    "fut_heart",
+    "fu_plasma",
+    "fu_brain",
+    "fu_heart",
     "ncyp",
     "psa_brain",
     "psa_heart",
@@ -271,9 +271,9 @@ Fenneteau_2009_domperidone_pbpk <- function() {
     label("Spleen:plasma partition coefficient (unitless)") # Table 1 spleen Ptp 6.3008
 
     # Tissue unbound fractions fut for the MTB tissues -- Table 1.
-    fut_brain <- fixed(0.0463)
+    fu_brain <- fixed(0.0463)
     label("Brain tissue unbound fraction (unitless)") # Table 1 brain unbound fraction to tissue 0.0463
-    fut_heart <- fixed(0.0212)
+    fu_heart <- fixed(0.0212)
     label("Heart tissue unbound fraction (unitless)") # Table 1 heart unbound fraction to tissue 0.0212
 
     # =====================================================================
@@ -281,7 +281,7 @@ Fenneteau_2009_domperidone_pbpk <- function() {
     # =====================================================================
     mw <- fixed(426)
     label("Domperidone molecular weight (g/mol)") # Table 4 molecular weight 426
-    fup <- fixed(0.08)
+    fu_plasma <- fixed(0.08)
     label("Fraction unbound in plasma (unitless)") # Table 4 fup 0.08
     bpr <- fixed(0.92)
     label("Blood:plasma concentration ratio (unitless)") # Table 4 BP 0.92
@@ -386,8 +386,8 @@ Fenneteau_2009_domperidone_pbpk <- function() {
     # fup/fumic.
     # ==================================================================
     clint <- (vmax_cyp / km_cyp) * ncyp * 1e-3 # Eq. 2
-    fumic <- 1 / (cmic * 10^(0.56 * logp - 1.41) + 1) # Eq. 3
-    clh <- fup / fumic * clint # Eq. 5 metabolic-clearance coefficient on Cv,li
+    fu_microsomes <- 1 / (cmic * 10^(0.56 * logp - 1.41) + 1) # Eq. 3
+    clh <- fu_plasma / fu_microsomes * clint # Eq. 5 metabolic-clearance coefficient on Cv,li
 
     # P-gp efflux is abolished in the mdr1a/1b knockout.
     clpgp_brain_eff <- clpgp_brain * (1 - STRAIN_ABCB1A_ABCB1B_KO)
@@ -460,25 +460,25 @@ Fenneteau_2009_domperidone_pbpk <- function() {
     # Passive diffusion PSA x (fup*Cp - fut*Ct); P-gp and additional efflux
     # move unbound drug tissue -> blood; influx moves plasma -> tissue.
     # ==================================================================
-    d/dt(brain_tissue) <- psa_brain * (fup * cp_brain - fut_brain * c_brain_ev) -
-      fut_brain * c_brain_ev * (clpgp_brain_eff + clout_ot_brain) +
-      fup * cp_brain * clin_ot_brain # Eq. 16
+    d/dt(brain_tissue) <- psa_brain * (fu_plasma * cp_brain - fu_brain * c_brain_ev) -
+      fu_brain * c_brain_ev * (clpgp_brain_eff + clout_ot_brain) +
+      fu_plasma * cp_brain * clin_ot_brain # Eq. 16
     d/dt(brain_blood) <- q_brain * (cab - cv_brain) +
-      psa_brain * (fut_brain * c_brain_ev - fup * cp_brain) +
-      fut_brain * c_brain_ev * (clpgp_brain_eff + clout_ot_brain) -
-      fup * cp_brain * clin_ot_brain # Eq. 17
+      psa_brain * (fu_brain * c_brain_ev - fu_plasma * cp_brain) +
+      fu_brain * c_brain_ev * (clpgp_brain_eff + clout_ot_brain) -
+      fu_plasma * cp_brain * clin_ot_brain # Eq. 17
 
     # ==================================================================
     # MTB heart: extravascular tissue (Eq. 16) and vascular blood (Eq. 17).
     # No additional efflux or influx transporters for heart.
     # ==================================================================
-    d/dt(heart_tissue) <- psa_heart * (fup * cp_heart - fut_heart * c_heart_ev) -
-      fut_heart * c_heart_ev * (clpgp_heart_eff + clout_ot_heart) +
-      fup * cp_heart * clin_ot_heart # Eq. 16
+    d/dt(heart_tissue) <- psa_heart * (fu_plasma * cp_heart - fu_heart * c_heart_ev) -
+      fu_heart * c_heart_ev * (clpgp_heart_eff + clout_ot_heart) +
+      fu_plasma * cp_heart * clin_ot_heart # Eq. 16
     d/dt(heart_blood) <- q_heart * (cab - cv_heart) +
-      psa_heart * (fut_heart * c_heart_ev - fup * cp_heart) +
-      fut_heart * c_heart_ev * (clpgp_heart_eff + clout_ot_heart) -
-      fup * cp_heart * clin_ot_heart # Eq. 17
+      psa_heart * (fu_heart * c_heart_ev - fu_plasma * cp_heart) +
+      fu_heart * c_heart_ev * (clpgp_heart_eff + clout_ot_heart) -
+      fu_plasma * cp_heart * clin_ot_heart # Eq. 17
 
     # ==================================================================
     # Output concentrations (mg/L). Plasma = venous blood / BP. The brain

@@ -201,7 +201,7 @@ Saleh_2023_topotecan_mouse_pbpk <- function() {
     # ---- 6. CNS compartment concentrations ----
     # Every CNS state holds an amount; each compartment carries the TOTAL
     # unbound concentration, of which the fraction PHF is uncharged.
-    C_MVu <- fu_plasma * (brain_vascular / v_brain_microvascular)
+    C_MV_unbound <- fu_plasma * (brain_vascular / v_brain_microvascular)
     C_ECF <- brain_ecf / v_ecf
     C_BCM <- brain_cell_membrane / v_brain_phospholipid
     C_ICF <- brain_icf / v_icf
@@ -214,11 +214,11 @@ Saleh_2023_topotecan_mouse_pbpk <- function() {
     # ---- 7. Barrier fluxes ----
     # Neutral drug crosses by both paracellular and transcellular routes;
     # charged drug is restricted to the paracellular route.
-    inBBB <- Qp_BBB * C_MVu + Qt_BBB * af_in * PHF_MV * C_MVu
+    inBBB <- Qp_BBB * C_MV_unbound + Qt_BBB * af_in * PHF_MV * C_MV_unbound
     efBBB <- Qp_BBB * C_ECF + Qt_BBB * AF_BBB_ef * PHF_ECF * C_ECF
-    inLV  <- Qp_BCSFB * C_MVu + Qt_BCSFB * af_in * PHF_MV * C_MVu
+    inLV  <- Qp_BCSFB * C_MV_unbound + Qt_BCSFB * af_in * PHF_MV * C_MV_unbound
     efLV  <- Qp_BCSFB * C_LV + Qt_BCSFB * AF_LV_ef * PHF_CSF * C_LV
-    inTFV <- Qp_BCSFB * C_MVu + Qt_BCSFB * af_in * PHF_MV * C_MVu
+    inTFV <- Qp_BCSFB * C_MV_unbound + Qt_BCSFB * af_in * PHF_MV * C_MV_unbound
     efTFV <- Qp_BCSFB * C_TFV + Qt_BCSFB * AF_TFV_ef * PHF_CSF * C_TFV
 
     # ---- 8. Empirical plasma model (forcing function) ----
@@ -247,7 +247,7 @@ Saleh_2023_topotecan_mouse_pbpk <- function() {
     # Ccu is the unbound plasma concentration that drives CNS uptake.
     # Cbrain_ecf is the unbound brain-ECF concentration, the paper's endpoint.
     Cc          <- central / vc
-    Ccu         <- fu_plasma * (central / vc)
+    Cc_unbound         <- fu_plasma * (central / vc)
     Cbrain_ecf  <- C_ECF
     Cbrain_icf  <- C_ICF
     Cbrain_csf_lv <- C_LV

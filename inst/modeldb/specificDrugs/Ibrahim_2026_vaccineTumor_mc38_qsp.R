@@ -45,7 +45,7 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
     "apc_pop4",
     "apc_pop5",
     "apc_pop6",
-    "apc_pop_free",
+    "apc_pop_unbound",
     "apc_pop_mhc",
     "apc_ing1",
     "apc_ing2",
@@ -53,7 +53,7 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
     "apc_ing4",
     "apc_ing5",
     "apc_ing6",
-    "apc_ing_free",
+    "apc_ing_unbound",
     "apc_ing_mhc",
     "ntc_pop",
     "tem_pop",
@@ -224,7 +224,7 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    apc_pop_free = list(
+    apc_pop_unbound = list(
       analyte = "APC free-peptide uptake (popliteal)",
       units = "nmol",
       specimen = "not applicable",
@@ -272,7 +272,7 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    apc_ing_free = list(
+    apc_ing_unbound = list(
       analyte = "APC free-peptide uptake (inguinal)",
       units = "nmol",
       specimen = "not applicable",
@@ -513,8 +513,8 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
     # =====================================================================
     # PK sub-model (identical structure to the TC-1 model)
     # =====================================================================
-    totPlasmaAb <- ab_plasma + rc_plasma + rc2_plasma
-    mmScale <- ((vmax_ab / 1000) / (kmab / 1000 + totPlasmaAb / vcb)) *
+    ab_plasma_total <- ab_plasma + rc_plasma + rc2_plasma
+    mmScale <- ((vmax_ab / 1000) / (kmab / 1000 + ab_plasma_total / vcb)) *
       (WT / 20)^0.75 / vcb
 
     d/dt(ab_dermis_pop) <- -konDpop * 2 * ab_dermis_pop * pep_dermis_pop +
@@ -581,8 +581,8 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
     d/dt(apc_pop4) <- ktr * apc_pop3 - ktr * apc_pop4 - kapc * apc_pop4
     d/dt(apc_pop5) <- ktr * apc_pop4 - ktr * apc_pop5 - kapc * apc_pop5
     d/dt(apc_pop6) <- ktr * apc_pop5 - ktr * apc_pop6 - kapc * apc_pop6
-    d/dt(apc_pop_free) <- kup * pep_popln - kup * apc_pop_free - kapc * apc_pop_free
-    d/dt(apc_pop_mhc) <- ktr * apc_pop6 + kup * apc_pop_free -
+    d/dt(apc_pop_unbound) <- kup * pep_popln - kup * apc_pop_unbound - kapc * apc_pop_unbound
+    d/dt(apc_pop_mhc) <- ktr * apc_pop6 + kup * apc_pop_unbound -
       kapc * apc_pop_mhc - kmhcOff * apc_pop_mhc
     pepnoPop <- apc_pop_mhc * avogadro * 1e-9
 
@@ -592,8 +592,8 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
     d/dt(apc_ing4) <- ktr * apc_ing3 - ktr * apc_ing4 - kapc * apc_ing4
     d/dt(apc_ing5) <- ktr * apc_ing4 - ktr * apc_ing5 - kapc * apc_ing5
     d/dt(apc_ing6) <- ktr * apc_ing5 - ktr * apc_ing6 - kapc * apc_ing6
-    d/dt(apc_ing_free) <- kup * pep_ingln - kup * apc_ing_free - kapc * apc_ing_free
-    d/dt(apc_ing_mhc) <- ktr * apc_ing6 + kup * apc_ing_free -
+    d/dt(apc_ing_unbound) <- kup * pep_ingln - kup * apc_ing_unbound - kapc * apc_ing_unbound
+    d/dt(apc_ing_mhc) <- ktr * apc_ing6 + kup * apc_ing_unbound -
       kapc * apc_ing_mhc - kmhcOff * apc_ing_mhc
     pepnoIng <- apc_ing_mhc * avogadro * 1e-9
 
@@ -629,14 +629,14 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
     tv <- (tumor < 1e-6) * 1e-6 + (tumor >= 1e-6) * tumor
     tvVeh <- (tumorVeh < 1e-6) * 1e-6 + (tumorVeh >= 1e-6) * tumorVeh
 
-    totPep <- pep_plasma / vcp # free plasma peptide concentration
-    totAb <- (ab_plasma + rc_plasma + rc2_plasma) / vcb # total BiAb concentration
+    pep_plasma_unbound <- pep_plasma / vcp # free plasma peptide concentration
+    ab_total <- (ab_plasma + rc_plasma + rc2_plasma) / vcb # total BiAb concentration
 
     tumDelAb <- kdtAb * abDelay / (ab50 + abDelay) # persistent BiAb shrinkage
-    tumDirAb <- kdtDirAb * totAb # transient BiAb shrinkage
-    kinDelAb <- (t > high_dose_time) * kin_per_max * totAb / (kinab50 + totAb)
+    tumDirAb <- kdtDirAb * ab_total # transient BiAb shrinkage
+    kinDelAb <- (t > high_dose_time) * kin_per_max * ab_total / (kinab50 + ab_total)
     pepPot <- 1 + facPep * pepDelay
-    totTc <- tem_pop + tem_ing
+    tc_total <- tem_pop + tem_ing
     tumEff <- kdTc * tcellDelay
     tumTc <- (tv / ts0)^coeffTc
     tumVehRatio <- (tv / tvVeh)^coeffVeh
@@ -644,9 +644,9 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
 
     d/dt(tumor) <- kgrow * tumor * log(tsmax / tv) * tumVehRatio -
       (naturalDeath + tumEff + tumDelAb + tumDirAb) * tumor
-    d/dt(tcellDelay) <- ke0Tc * (totTc * pepPot - tcellDelay * tumTc)
+    d/dt(tcellDelay) <- ke0Tc * (tc_total * pepPot - tcellDelay * tumTc)
     d/dt(abDelay) <- kinDelAb
-    d/dt(pepDelay) <- ke0Pep * (totPep - pepDelay)
+    d/dt(pepDelay) <- ke0Pep * (pep_plasma_unbound - pepDelay)
     d/dt(tumorVeh) <- kgrow * tumorVeh * log(tsmax / tvVeh) - naturalDeath * tumorVeh
 
     tumor(0) <- ts0

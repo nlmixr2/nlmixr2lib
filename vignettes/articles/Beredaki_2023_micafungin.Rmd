@@ -152,8 +152,8 @@ solve_arm <- function(mod, cmax_total, mic, kel = 0.693 / 14, ...) {
 
 # Simulation and internal consistency
 
-The model carries the PK/PD index twice: `fauc_0_24` integrates `fu * Cc` over the
-first dosing interval, while `fauc24` is the closed form of the same integral
+The model carries the PK/PD index twice: `auc_0_24_unbound` integrates `fu * Cc` over the
+first dosing interval, while `auc24_unbound` is the closed form of the same integral
 (available from `t = 0` so the 72 h endpoint model can drive the whole
 trajectory). They must agree at `t = tau`. This is the single strictest check
 that the dosing amounts, the volume, the elimination rate and the unbound
@@ -162,8 +162,8 @@ fraction are all wired together correctly.
 ```{r consistency}
 arm <- solve_arm(mod_clsi, cmax_total = 8, mic = 0.008)
 
-integrated <- max(arm$fauc_0_24[arm$time == 24])
-closed_form <- unique(arm$fauc24)
+integrated <- max(arm$auc_0_24_unbound[arm$time == 24])
+closed_form <- unique(arm$auc24_unbound)
 
 c(integrated = integrated, closed_form = closed_form,
   abs_diff = abs(integrated - closed_form))
@@ -173,7 +173,7 @@ stopifnot(abs(integrated - closed_form) < 1e-6)
 
 # The accumulator must freeze after the first interval (index is fAUC0-24, not
 # a running AUC).
-stopifnot(abs(max(arm$fauc_0_24) - integrated) < 1e-9)
+stopifnot(abs(max(arm$auc_0_24_unbound) - integrated) < 1e-9)
 
 # Beredaki 2023's dosing re-spikes to a constant peak; check all three peaks.
 peaks <- vapply(c(0, 24, 48), function(tt) max(arm$Cc[arm$time == tt]), numeric(1))

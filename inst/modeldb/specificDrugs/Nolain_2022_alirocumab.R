@@ -51,7 +51,7 @@ Nolain_2022_alirocumab <- function() {
       verified = TRUE
     ),
     peripheral1 = list(analyte = "alirocumab (free)", units = "nmol", specimen = "not applicable", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "PCSK9 (total: free + alirocumab-bound)",
       units = "nmol",
       specimen = "serum",
@@ -121,8 +121,8 @@ Nolain_2022_alirocumab <- function() {
     # ---- Residual error: combined additive + proportional per endpoint (Table 4) ----
     addSd <- 0.426; label("Additive residual error, total alirocumab (nM)") # Table 4 'ALIROCUMAB_ADD' 0.426 nM
     propSd <- 0.255; label("Proportional residual error, total alirocumab (fraction)") # Table 4 'ALIROCUMAB_PROP' 25.5%
-    addSd_Ctotal_target <- 1.07; label("Additive residual error, total PCSK9 (nM)") # Table 4 'TPCSK9_ADD' 1.07 nM
-    propSd_Ctotal_target <- 0.279; label("Proportional residual error, total PCSK9 (fraction)") # Table 4 'TPCSK9_PROP' 27.9%
+    addSd_Ctarget_total <- 1.07; label("Additive residual error, total PCSK9 (nM)") # Table 4 'TPCSK9_ADD' 1.07 nM
+    propSd_Ctarget_total <- 0.279; label("Proportional residual error, total PCSK9 (fraction)") # Table 4 'TPCSK9_PROP' 27.9%
     addSd_ldl <- 5.71; label("Additive residual error, LDL-C (mg/dL)") # Table 4 'LDLC_ADD' 5.71 mg/dL
     propSd_ldl <- 0.142; label("Proportional residual error, LDL-C (fraction)") # Table 4 'DLC_PROP' 14.2%
   })
@@ -171,28 +171,28 @@ Nolain_2022_alirocumab <- function() {
     # [Afree] = (a + sqrt(a^2 + 4 kss [Atot])) / 2 with a = [Atot] - [Ptot] - kss.
     # When a < 0 (drug below target) the printed form cancels to 0 - 0; the
     # algebraically identical 2 kss [Atot] / (sqrt(.) - a) is used there.
-    atot <- central / vc
-    ptot <- total_target / vc
-    qss_a <- atot - ptot - kss
-    qss_s <- sqrt(qss_a^2 + 4 * kss * atot)
+    Cc_total <- central / vc
+    target_conc_total <- target_total / vc
+    qss_a <- Cc_total - target_conc_total - kss
+    qss_s <- sqrt(qss_a^2 + 4 * kss * Cc_total)
     if (qss_a < 0) {
-      afree <- 2 * kss * atot / (qss_s - qss_a)
+      Cc_unbound <- 2 * kss * Cc_total / (qss_s - qss_a)
     } else {
-      afree <- (qss_a + qss_s) / 2
+      Cc_unbound <- (qss_a + qss_s) / 2
     }
     # [Complex] = [Ptot] [Afree] / (kss + [Afree]); [Pfree] = [Ptot] - [Complex]
-    fbound <- afree / (kss + afree)
-    pfree <- ptot * (1 - fbound)
-    cplx <- ptot * fbound
+    fbound_target <- Cc_unbound / (kss + Cc_unbound)
+    target_conc_unbound <- target_conc_total * (1 - fbound_target)
+    cplx <- target_conc_total * fbound_target
 
     # ---- ODEs (Table 3; amounts in nmol, LDL-C in mg/dL) ----
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - (kel + kcp) * afree * vc + kpc * peripheral1 - kint * total_target * fbound
-    d/dt(peripheral1) <- kcp * afree * vc - kpc * peripheral1
-    d/dt(total_target) <- ksyn * vc - kdeg * total_target - (kint - kdeg) * total_target * fbound
-    d/dt(ldl) <- kin - kout * (1 - imax * pfree^hill / (ki50^hill + pfree^hill)) * ldl
+    d/dt(central) <- ka * depot - (kel + kcp) * Cc_unbound * vc + kpc * peripheral1 - kint * target_total * fbound_target
+    d/dt(peripheral1) <- kcp * Cc_unbound * vc - kpc * peripheral1
+    d/dt(target_total) <- ksyn * vc - kdeg * target_total - (kint - kdeg) * target_total * fbound_target
+    d/dt(ldl) <- kin - kout * (1 - imax * target_conc_unbound^hill / (ki50^hill + target_conc_unbound^hill)) * ldl
 
-    total_target(0) <- TPCSK9_BASE * vc
+    target_total(0) <- TPCSK9_BASE * vc
     ldl(0) <- LDLC
 
     # SC doses in mg enter the depot (bioavailability F, lag); IV doses in mg go
@@ -202,10 +202,10 @@ Nolain_2022_alirocumab <- function() {
     f(central) <- nmol_per_mg
 
     # ---- Observations ----
-    Cc <- atot
-    Ctotal_target <- ptot
+    Cc <- Cc_total
+    Ctarget_total <- target_conc_total
     Cc ~ add(addSd) + prop(propSd)
-    Ctotal_target ~ add(addSd_Ctotal_target) + prop(propSd_Ctotal_target)
+    Ctarget_total ~ add(addSd_Ctarget_total) + prop(propSd_Ctarget_total)
     ldl ~ add(addSd_ldl) + prop(propSd_ldl)
   })
 }

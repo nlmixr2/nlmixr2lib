@@ -227,8 +227,8 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
 
     # ---- Bone-marrow concentrations (SI Eqs. 11-15) ----
     cart_t_conc <- (carte_t + cartm_t) / v_bone_marrow # CAR T cells / L of marrow
-    car_free <- cart_t_conc * ag_car - complex # SI Eq. 11, free CARs (#/L)
-    ag_free <- tumor * ag_tumor - complex # SI Eq. 12, free BCMA (#/L)
+    car_unbound <- cart_t_conc * ag_car - complex # SI Eq. 11, free CARs (#/L)
+    ag_unbound <- tumor * ag_tumor - complex # SI Eq. 12, free BCMA (#/L)
     cplx_per_cart <- complex / cart_t_conc # SI Eq. 14
     # SI Eq. 15. A complete responder's tumour decays to ~1e-17 cells/L and the
     # integrator can step it to or below 0, where the ratio is not finite; no
@@ -248,7 +248,7 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     d/dt(cartm_t) <- k12 * cartm_pb - k21 * cartm_t + k_carte_cartm * carte_t
 
     # ---- CAR-BCMA binding in bone marrow (SI Eq. 13) ----
-    d/dt(complex) <- kon_d * car_free * ag_free - koff_d * complex
+    d/dt(complex) <- kon_d * car_unbound * ag_unbound - koff_d * complex
 
     # ---- Tumour (Monolix code ddt_Tumor_T; see file header) ----
     d/dt(tumor) <- kgrow * tumor - kkill * tumor

@@ -87,7 +87,7 @@ difference is documented in the **Assumptions and deviations** section below.
 
 | Model element | Source location |
 |---|---|
-| Systemic hemodynamics (`tissue_autoregulation_signal`, `systemic_arterial_resistance`, `resistance_to_venous_return`, `mean_filling_pressure`, `cardiac_output`, `total_peripheral_resistance`, `mean_arterial_pressure_map`) | Main text Eqs. 25-28, 34; Supplement 2 lines 17-46 |
+| Systemic hemodynamics (`tissue_autoregulation_signal`, `systemic_arterial_resistance`, `resistance_to_venous_return`, `mean_filling_pressure`, `cardiac_output`, `peripheral_resistance_total`, `mean_arterial_pressure_map`) | Main text Eqs. 25-28, 34; Supplement 2 lines 17-46 |
 | Renal vasculature (`preafferent`, `afferent`, `efferent`, `peritubular`, `renal_vascular_resistance`, `renal_blood_flow_l_min`, vascular pressures, myogenic autoregulation) | Main text Eqs. 1-3, 6, 32; Supplement 1 Eqs. A8-A9; Supplement 2 lines 48-109 |
 | Glomerular filtration, serum creatinine, Landis-Pappenheimer oncotic pressure | Main text Eqs. 4-5; Supplement 1 Eqs. A5-A6; Supplement 2 lines 112-139 |
 | Plasma sodium concentration and vasopressin PI controller | Main text Eqs. 23-24, 31; Supplement 2 lines 141-161 |
@@ -110,7 +110,7 @@ authors' `t = 0..100000` simulation grid in Supplement 4.
 | `ecf_volume` | `L` | `q_water` (`L^2/(mEq*min)`) `* (ecf_na - na)` (`mEq/L`) | Consistent (`L/min`) |
 | `sodium_blood` | `mEq` | `na_intake_rate` (`mEq/min`) `- na_excretion_via_urine` (`mEq/min`) `+ q_na` (`L/min`) `* dC_Na` (`mEq/L`) | Consistent (`mEq/min`) |
 | `sodium_ecf` | `mEq` | `q_na` (`L/min`) `* (na - ecf_na)` (`mEq/L`) | Consistent (`mEq/min`) |
-| `ang1`, `ang2`, `at1_bound_ang2`, `at2_bound_ang2` | `fmol/mL` | Production and first-order clearance rates in `1/h` (from `AngI_half_life`, `ACE`, `CAT1`, etc. in hours) | **Mixed time unit in source code**: rates are in `1/h` while `t` is in `min` (60x faster relaxation; identical steady state; preserved verbatim) |
+| `ang1`, `ang2`, `at1_ang2_bound`, `at2_ang2_bound` | `fmol/mL` | Production and first-order clearance rates in `1/h` (from `AngI_half_life`, `ACE`, `CAT1`, etc. in hours) | **Mixed time unit in source code**: rates are in `1/h` while `t` is in `min` (60x faster relaxation; identical steady state; preserved verbatim) |
 | `prc` | `pg/mL` | `renin_secretion_rate - prc * (log(2)/renin_half_life)` (`pg/(mL*h)`) | **Mixed time unit in source code** (`1/h` on `min` axis; identical steady state; preserved verbatim) |
 | `serum_creatinine` | `mg*L/dL` (`10 mg`) | `creatinine_synthesis_rate` (`mg/min`) `- gfr_ml_min * 0.01 * (serum_creatinine / blood_volume)` (`mg/min`) | **Factor-of-10 pool scale in source code**: `serum_creatinine(0) = 0.92 mg/dL * 5 L = 4.6 mg*L/dL` (46 mg) while fluxes are in `mg/min` (10x faster equilibration; identical steady-state `scr = 0.927 mg/dL`; preserved verbatim) |
 | `tgf_effect`, `aldo_delayed`, `preaff_autoreg_signal`, `gp_autoreg_signal`, `vp_delayed` | `unitless` | `C_delay` (`1/min`) `* (target - state)` (`unitless`) | Consistent (`1/min`) |
@@ -257,16 +257,16 @@ na_grad <- ss_end$na_conc - (ss_end$sodium_ecf / ss_end$ecf_volume)
 # 3. RAAS steady-state flux balance (d/dt = 0)
 k_deg_ang1 <- log(2) / unname(th["ang1_half_life"])
 k_deg_ang2 <- log(2) / unname(th["ang2_half_life"])
-k_deg_at1 <- log(2) / unname(th["at1_bound_ang2_half_life"])
-k_deg_at2 <- log(2) / unname(th["at2_bound_ang2_half_life"])
+k_deg_at1 <- log(2) / unname(th["at1_ang2_bound_half_life"])
+k_deg_at2 <- log(2) / unname(th["at2_ang2_bound_half_life"])
 k_ace_chy <- unname(th["nominal_ace_activity"]) + unname(th["nominal_chymase_activity"])
 k_at1 <- unname(th["nominal_at1_receptor_binding_rate"])
 k_at2 <- unname(th["nominal_at2_receptor_binding_rate"])
 
 d_ang1 <- ss_end$pra - ss_end$ang1 * (k_ace_chy + k_deg_ang1)
 d_ang2 <- ss_end$ang1 * k_ace_chy - ss_end$ang2 * (k_deg_ang2 + k_at1 + k_at2)
-d_at1 <- ss_end$ang2 * k_at1 - k_deg_at1 * ss_end$at1_bound_ang2
-d_at2 <- ss_end$ang2 * k_at2 - k_deg_at2 * ss_end$at2_bound_ang2
+d_at1 <- ss_end$ang2 * k_at1 - k_deg_at1 * ss_end$at1_ang2_bound
+d_at2 <- ss_end$ang2 * k_at2 - k_deg_at2 * ss_end$at2_ang2_bound
 
 # 4. Serum creatinine synthesis vs clearance (mg/min)
 creat_syn <- unname(th["creatinine_synthesis_rate"])
@@ -292,8 +292,8 @@ mb_tab <- tibble::tibble(
     water_out, na_out, ss_end$sodium_ecf / ss_end$ecf_volume,
     ss_end$ang1 * (k_ace_chy + k_deg_ang1),
     ss_end$ang2 * (k_deg_ang2 + k_at1 + k_at2),
-    k_deg_at1 * ss_end$at1_bound_ang2,
-    k_deg_at2 * ss_end$at2_bound_ang2,
+    k_deg_at1 * ss_end$at1_ang2_bound,
+    k_deg_at2 * ss_end$at2_ang2_bound,
     creat_cl
   ),
   net_residual = c(
@@ -337,7 +337,7 @@ raising initial MAP by ~10.4 mmHg), and solve forward for 70 days (`100,800 min`
 inits_ss <- stats::setNames(as.numeric(sim_ss[1, state_names]), state_names)
 
 inits_supp4 <- c(
-  ang1 = 8.164, ang2 = 5.17, at1_bound_ang2 = 16.6, at2_bound_ang2 = 5.5,
+  ang1 = 8.164, ang2 = 5.17, at1_ang2_bound = 16.6, at2_ang2_bound = 5.5,
   prc = 17.845, blood_volume = 5, ecf_volume = 15,
   sodium_blood = 5 * 140, sodium_ecf = 15 * 140,
   tgf_effect = 1, aldo_delayed = 1, preaff_autoreg_signal = 1, gp_autoreg_signal = 1,
@@ -562,7 +562,7 @@ pharma_end <- dplyr::bind_rows(lapply(names(pharma_specs), function(lbl) {
   }
   s <- rxode2::rxSolve(mod, params = p, events = ev_20d, maxsteps = 200000) |>
     as.data.frame()
-  s[nrow(s), c("map", "gfr", "prc", "ang2", "at1_bound_ang2", "aldosterone")] |>
+  s[nrow(s), c("map", "gfr", "prc", "ang2", "at1_ang2_bound", "aldosterone")] |>
     dplyr::mutate(regimen = lbl)
 })) |>
   dplyr::relocate(regimen)
@@ -574,7 +574,7 @@ pharma_end |>
     "GFR (mL/min)" = gfr,
     "PRC (pg/mL)" = prc,
     "AngII (fmol/mL)" = ang2,
-    "AT1-bound AngII (fmol/mL)" = at1_bound_ang2,
+    "AT1-bound AngII (fmol/mL)" = at1_ang2_bound,
     "Aldosterone (pg/mL)" = aldosterone
   ) |>
   knitr::kable(digits = 2, caption = "Day-20 hemodynamic and RAAS biomarker responses to 90% ACEi and 90% ARB.")

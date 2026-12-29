@@ -39,7 +39,7 @@ Spinosa_2021_monalizumab_qsp <- function() {
   # (complex_site2*), and to two receptors (complex2*). Table S4 calls these
   # DXX_tum, R_tum, DRX_*, DXR_* and DRR_*.
   paper_specific_compartments <- c(
-    "tumor_free",
+    "tumor_unbound",
     "target_tumor",
     "complex_site1",
     "complex_site2",
@@ -55,7 +55,7 @@ Spinosa_2021_monalizumab_qsp <- function() {
   compartmentData <- list(
     central = list(analyte = "monalizumab (free)", units = "nmol", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "monalizumab (free)", units = "nmol", specimen = "tissue", verified = TRUE),
-    tumor_free = list(analyte = "monalizumab (free)", units = "nmol", specimen = "tumor", verified = TRUE),
+    tumor_unbound = list(analyte = "monalizumab (free)", units = "nmol", specimen = "tumor", verified = TRUE),
     target = list(analyte = "NKG2A/CD94 receptor (free)", units = "nmol", specimen = "whole blood", verified = TRUE),
     target_peripheral1 = list(
       analyte = "NKG2A/CD94 receptor (free)",
@@ -227,7 +227,7 @@ Spinosa_2021_monalizumab_qsp <- function() {
     # Table S5. Each antibody arm binds independently (on-rate kon per arm);
     # the doubly bound complex dissociates through either arm (2 * koff) and,
     # as printed, is internalised at 2 * kint.
-    d/dt(central) <- k21 * peripheral1 + k31 * tumor_free + koff * (complex_site1 + complex_site2) -
+    d/dt(central) <- k21 * peripheral1 + k31 * tumor_unbound + koff * (complex_site1 + complex_site2) -
       2 * kon / vc * target * central - (k12 + k13 + kel) * central
     d/dt(target) <- ksyn_central + koff * (complex_site1 + complex_site2 + 2 * complex2) -
       kon / vc * target * (2 * central + complex_site1 + complex_site2) - kint * target
@@ -250,14 +250,14 @@ Spinosa_2021_monalizumab_qsp <- function() {
     d/dt(complex2_peripheral1) <- kon / vp * target_peripheral1 * (complex_site1_peripheral1 + complex_site2_peripheral1) -
       2 * (koff + kint) * complex2_peripheral1
 
-    d/dt(tumor_free) <- k13 * central + koff * (complex_site1_tumor + complex_site2_tumor) -
-      2 * kon / v_tumor * target_tumor * tumor_free - k31 * tumor_free
+    d/dt(tumor_unbound) <- k13 * central + koff * (complex_site1_tumor + complex_site2_tumor) -
+      2 * kon / v_tumor * target_tumor * tumor_unbound - k31 * tumor_unbound
     d/dt(target_tumor) <- ksyn_tumor + koff * (complex_site1_tumor + complex_site2_tumor + 2 * complex2_tumor) -
-      kon / v_tumor * target_tumor * (2 * tumor_free + complex_site1_tumor + complex_site2_tumor) - kint * target_tumor
+      kon / v_tumor * target_tumor * (2 * tumor_unbound + complex_site1_tumor + complex_site2_tumor) - kint * target_tumor
     d/dt(complex_site1_tumor) <- koff * (complex2_tumor - complex_site1_tumor) +
-      kon / v_tumor * target_tumor * (tumor_free - complex_site1_tumor) - kint * complex_site1_tumor
+      kon / v_tumor * target_tumor * (tumor_unbound - complex_site1_tumor) - kint * complex_site1_tumor
     d/dt(complex_site2_tumor) <- koff * (complex2_tumor - complex_site2_tumor) +
-      kon / v_tumor * target_tumor * (tumor_free - complex_site2_tumor) - kint * complex_site2_tumor
+      kon / v_tumor * target_tumor * (tumor_unbound - complex_site2_tumor) - kint * complex_site2_tumor
     d/dt(complex2_tumor) <- kon / v_tumor * target_tumor * (complex_site1_tumor + complex_site2_tumor) -
       2 * (koff + kint) * complex2_tumor
 
@@ -269,11 +269,11 @@ Spinosa_2021_monalizumab_qsp <- function() {
 
     # Receptor occupancy (%): receptors carrying drug over all receptors; a
     # doubly bound antibody occupies two receptors.
-    bound_central <- complex_site1 + complex_site2 + 2 * complex2
-    bound_peripheral1 <- complex_site1_peripheral1 + complex_site2_peripheral1 + 2 * complex2_peripheral1
-    bound_tumor <- complex_site1_tumor + complex_site2_tumor + 2 * complex2_tumor
-    ro_central <- 100 * bound_central / (target + bound_central)
-    ro_peripheral1 <- 100 * bound_peripheral1 / (target_peripheral1 + bound_peripheral1)
-    ro_tumor <- 100 * bound_tumor / (target_tumor + bound_tumor)
+    central_bound <- complex_site1 + complex_site2 + 2 * complex2
+    peripheral1_bound <- complex_site1_peripheral1 + complex_site2_peripheral1 + 2 * complex2_peripheral1
+    tumor_bound <- complex_site1_tumor + complex_site2_tumor + 2 * complex2_tumor
+    ro_central <- 100 * central_bound / (target + central_bound)
+    ro_peripheral1 <- 100 * peripheral1_bound / (target_peripheral1 + peripheral1_bound)
+    ro_tumor <- 100 * tumor_bound / (target_tumor + tumor_bound)
   })
 }

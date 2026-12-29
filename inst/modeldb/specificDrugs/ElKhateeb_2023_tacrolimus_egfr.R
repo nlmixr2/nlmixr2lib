@@ -140,8 +140,8 @@ ElKhateeb_2023_tacrolimus_egfr <- function() {
     bpr <- ep_ratio * hct + (1 - hct)
 
     # Plasma unbound fraction, Eq. 10: fup,healthy = 0.013, albumin 45 g/L.
-    fup <- 1 / (1 + (ALB / 45) * (1 - 0.013) / 0.013)
-    fub <- fup / bpr # Eq. 9
+    fu_plasma <- 1 / (1 + (ALB / 45) * (1 - 0.013) / 0.013)
+    fu_blood <- fu_plasma / bpr # Eq. 9
 
     # Total blood volume (L), Eq. 14 (male) and Eq. 15 (female), height in m.
     vb <- sexm * (0.3669 * (HT / 100)^3 + 0.03219 * WT + 0.6041) +
@@ -178,8 +178,8 @@ ElKhateeb_2023_tacrolimus_egfr <- function() {
 
     clint <- exp(lclint + cov_crcl_clint * CRCL * 60 / 1000 + etalclint + etaiov_lclint)
 
-    clh <- qh * fub * clint / (qh + fub * clint) # Eq. 8, hepatic blood clearance
-    clr <- fub * CRCL * 60 / 1000 # Eq. 7, renal blood clearance
+    clh <- qh * fu_blood * clint / (qh + fu_blood * clint) # Eq. 8, hepatic blood clearance
+    clr <- fu_blood * CRCL * 60 / 1000 # Eq. 7, renal blood clearance
     eh <- clh / qh # Eq. 5, fh = 1 - eh
     fbio <- fa * (1 - egut) * (1 - eh) # Eq. 4
     kel <- (clh + clr) / vss_b # Eq. 6

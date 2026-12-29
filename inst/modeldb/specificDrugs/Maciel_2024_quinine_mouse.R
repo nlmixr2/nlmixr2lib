@@ -120,7 +120,7 @@ Maciel_2024_quinine_mouse <- function() {
     lpopmax <- fixed(log(9.2)); label("Maximum parasitemia (%)") # Table 3: Nmax (%) (Fix) = 9.2
     # Table 3 reports Emax once per formulation; Results 3.4 reads them as the
     # formulation values ('from 0.055 to 0.025 and 0.069'), not as increments.
-    lemax_free <- log(0.055); label("Maximum parasite killing rate, free quinine (1/h)") # Table 3: Emax_pop = 0.055 (RSE 71.3%)
+    lemax_unencapsulated <- log(0.055); label("Maximum parasite killing rate, free quinine (1/h)") # Table 3: Emax_pop = 0.055 (RSE 71.3%)
     lemax_ncp80 <- log(0.025); label("Maximum parasite killing rate, NCP80 (1/h)") # Table 3: Emax_NCP80 = 0.025 (RSE 77.9%)
     lemax_nceud <- log(0.069); label("Maximum parasite killing rate, NCEUD (1/h)") # Table 3: Emax_NCEUD = 0.069 (RSE 61.3%)
     lec50 <- log(3.59); label("Whole-blood quinine concentration at half-maximal killing (mg/L)") # Table 3: EC50_pop = 3.59 mg/L (RSE 104.2%)
@@ -163,7 +163,7 @@ Maciel_2024_quinine_mouse <- function() {
     kgrow <- exp(lkgrow)
     popmax <- exp(lpopmax)
     emax <- exp(
-      lemax_free * (1 - nc) +
+      lemax_unencapsulated * (1 - nc) +
         lemax_ncp80 * FORM_QUININE_NCP80 +
         lemax_nceud * FORM_QUININE_NCEUD +
         etalemax

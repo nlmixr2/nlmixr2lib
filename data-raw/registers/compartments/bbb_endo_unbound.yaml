@@ -1,8 +1,11 @@
 names:
-- bbb_endo_u
+- bbb_endo_unbound
 role: Unbound antibody in the blood-brain-barrier (BBB) endothelial endosome (volume
   `v_bbb_e`); taken up from `brain_vascular` and `brain_isf` (`clup_bbb`), then binds
   FcRn or is degraded.
+source_aliases:
+- alias: bbb_endo_u
+  note: Earlier spelling of `bbb_endo_unbound`.
 example_models:
 - Muliaditan_2025_mab_mpbpk_human.R
 - Muliaditan_2025_mab_mpbpk_nhp.R

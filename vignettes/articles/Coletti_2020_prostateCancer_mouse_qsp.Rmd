@@ -291,12 +291,12 @@ prostate CTLs decline.
 # Replicates Figure 2 of Coletti et al. (2020): untreated 7-week dynamics.
 s_unt <- sim_protocol(character(), times = seq(0, 49, by = 0.5))
 
-stopifnot(abs(s_unt$tumorTotal[s_unt$time == 49] - 5.66) < 0.15)
+stopifnot(abs(s_unt$tumor_total[s_unt$time == 49] - 5.66) < 0.15)
 stopifnot(s_unt$R2[s_unt$time == 49] > 1.5 && s_unt$M[s_unt$time == 49] > 1.5)
 stopifnot(s_unt$C2[s_unt$time == 49] < 0.4)
 
 fig2_long <- s_unt |>
-  dplyr::select(time, Tumor = tumorTotal, AIPC = X2, CTL_prostate = C2,
+  dplyr::select(time, Tumor = tumor_total, AIPC = X2, CTL_prostate = C2,
                 IL2_prostate = I2, Dm, Treg_prostate = R2, NK = N, MDSC = M,
                 Df, Dr, CTL_lymph = C1, IL2_lymph = I1, Treg_lymph = R1) |>
   tidyr::pivot_longer(-time, names_to = "variable", values_to = "fold_change") |>
@@ -334,7 +334,7 @@ slowly to ~2.78-fold baseline.
 s_cx <- sim_protocol("CX", times = seq(0, 49, by = 0.5))
 
 cx49 <- s_cx[s_cx$time == 49, ]
-stopifnot(abs(cx49$tumorTotal - 2.78) < 0.15)
+stopifnot(abs(cx49$tumor_total - 2.78) < 0.15)
 stopifnot(abs(cx49$C2 - 2.50) < 0.15)
 stopifnot(abs(cx49$I2 - 2.99) < 0.15)
 stopifnot(abs(cx49$Df - 9.42) < 0.30)
@@ -343,7 +343,7 @@ stopifnot(abs(cx49$I1 - 4.93) < 0.20)
 stopifnot(cx49$X1 < 1e-3 && cx49$X2 > 2.5)
 
 fig3_tumor <- s_cx |>
-  dplyr::select(time, Total = tumorTotal, ADPC = X1, AIPC = X2) |>
+  dplyr::select(time, Total = tumor_total, ADPC = X1, AIPC = X2) |>
   tidyr::pivot_longer(-time, names_to = "species", values_to = "fold_change")
 
 p3_tumor <- ggplot(fig3_tumor, aes(time, fold_change, color = species)) +
@@ -385,13 +385,13 @@ at week 4 (day 28) against the untreated tumor size at week 4.
 
 ```{r figure-4}
 # Replicates Figure 4a-c of Coletti et al. (2020): 4-week tumor inhibition.
-unt28 <- sim_protocol(character(), times = c(0, 28))$tumorTotal[2]
+unt28 <- sim_protocol(character(), times = c(0, 28))$tumor_total[2]
 
 all_trts <- c("CX", "V", "AI", "AR", "NK", "ICB", "AM")
 eval_combos <- function(k) {
   cmbs <- utils::combn(all_trts, k, simplify = FALSE)
   purrr_rows <- lapply(cmbs, function(trts) {
-    t28 <- sim_protocol(trts, times = c(0, 28))$tumorTotal[2]
+    t28 <- sim_protocol(trts, times = c(0, 28))$tumor_total[2]
     tibble::tibble(
       n_drugs = k,
       protocol = paste(trts, collapse = "+"),
@@ -541,7 +541,7 @@ stopifnot(max(abs(cmp_bci$diff)) < 0.015)
 
 # Figure 5b: half-dose (0.49x) ICB combined with CX matches non-interacting ICB U CX
 ti_cx_icb_bliss <- ti_single[["CX"]] + ti_single[["ICB"]] - ti_single[["CX"]] * ti_single[["ICB"]]
-t28_half_icb <- sim_protocol(c("CX", "ICB"), times = c(0, 28), icb_dose = 0.49)$tumorTotal[2]
+t28_half_icb <- sim_protocol(c("CX", "ICB"), times = c(0, 28), icb_dose = 0.49)$tumor_total[2]
 ti_half_icb <- (unt28 - t28_half_icb) / unt28
 stopifnot(abs(ti_half_icb - ti_cx_icb_bliss) < 0.01)
 
@@ -581,8 +581,8 @@ s_lu_both <- sim_protocol(c("CX", "ICB", "AM"), times = c(0, 49), icb_start = 21
 s10_tab <- tibble::tibble(
   arm = c("CX + ICB", "CX + AM", "CX + AM + ICB"),
   tumor_ratio = c(
-    s_lu_icb$tumorTotal[2], s_lu_am$tumorTotal[2], s_lu_both$tumorTotal[2]
-  ) / s_lu_cx$tumorTotal[2],
+    s_lu_icb$tumor_total[2], s_lu_am$tumor_total[2], s_lu_both$tumor_total[2]
+  ) / s_lu_cx$tumor_total[2],
   mdsc_ratio = c(
     s_lu_icb$M[2], s_lu_am$M[2], s_lu_both$M[2]
   ) / s_lu_cx$M[2]

@@ -202,9 +202,9 @@ time at which survival crosses 0.5.
 # Total MTP bacteria at each integer treatment day, per arm.
 transfer <- sim_cfu |>
   dplyr::filter(trt_day %in% 0:7) |>
-  dplyr::mutate(total_bact = fast + slow + nonm) |>
+  dplyr::mutate(bact_total = fast + slow + nonm) |>
   dplyr::group_by(mgkg, trt_day) |>
-  dplyr::summarise(B0 = dplyr::first(total_bact), .groups = "drop")
+  dplyr::summarise(B0 = dplyr::first(bact_total), .groups = "drop")
 
 lc_grid <- seq(0, 42, by = 0.1)
 median_ttp <- function(b0) {

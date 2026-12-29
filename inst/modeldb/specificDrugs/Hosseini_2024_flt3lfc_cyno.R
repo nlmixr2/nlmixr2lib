@@ -139,17 +139,17 @@ Hosseini_2024_flt3lfc_cyno <- function() {
 
     # Receptor occupancy. Each double-bound complex sequesters two receptors,
     # so it is counted twice in the total pool (Eq 6).
-    target_tot <- target + complex_sb + 2 * complex_db
-    ro_sb <- complex_sb / max(target_tot, 1e-18) * 100                    # Eq 7
-    ro_db <- 2 * complex_db / max(target_tot, 1e-18) * 100                # Eq 5
-    ro    <- (1 - target / max(target_tot, 1e-18)) * 100                  # Eq 8
+    target_total <- target + complex_sb + 2 * complex_db
+    ro_sb <- complex_sb / max(target_total, 1e-18) * 100                    # Eq 7
+    ro_db <- 2 * complex_db / max(target_total, 1e-18) * 100                # Eq 5
+    ro    <- (1 - target / max(target_total, 1e-18)) * 100                  # Eq 8
 
     # Fractional double-bound occupancy driving expansion. Floored at zero so
     # solver round-off below zero cannot raise a negative base to a fractional
     # power (the supplement applies the same guard as real(max(0, .)) in its
     # PD block).
     rodb_frac <- max(ro_db / 100, 0)
-    expansion <- target_tot * vmax_prolif * rodb_frac^hill_prolif /
+    expansion <- target_total * vmax_prolif * rodb_frac^hill_prolif /
       (rodb_frac^hill_prolif + km_prolif^hill_prolif)
 
     # ---- Drug disposition, minimal PBPK (Eq 1 and supplement ODEs) ----
@@ -182,6 +182,6 @@ Hosseini_2024_flt3lfc_cyno <- function() {
     RO      <- ro
     ROsb    <- ro_sb
     ROdb    <- ro_db
-    Rtot    <- target_tot
+    Rtot    <- target_total
   })
 }

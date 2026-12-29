@@ -243,8 +243,8 @@ Alexandre_2025_delafloxacin <- function() {
     # domain (S >= 0, R >= 0).
     s_pos   <- max(bact_susceptible, 0)
     r_pos   <- max(bact_resistant, 0)
-    pop_tot <- s_pos + r_pos
-    cap     <- 1 - pop_tot / bmax
+    pop_total <- s_pos + r_pos
+    cap     <- 1 - pop_total / bmax
     d/dt(bact_susceptible) <- kg_s * cap * s_pos - inhib_s * s_pos
     d/dt(bact_resistant)   <- kg_r * cap * r_pos - inhib_r * r_pos
 
@@ -252,7 +252,7 @@ Alexandre_2025_delafloxacin <- function() {
     bact_resistant(0)   <- cfu0r
 
     # ---- 5. Observations ----
-    log_cfu <- log10(max(pop_tot, eps))
+    log_cfu <- log10(max(pop_total, eps))
     Cc      ~ add(addSd)
     log_cfu ~ add(addSd_log_cfu)
   })

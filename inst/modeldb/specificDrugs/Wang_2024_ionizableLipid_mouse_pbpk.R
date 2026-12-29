@@ -299,7 +299,7 @@ Wang_2024_ionizableLipid_mouse_pbpk <- function() {
 
     # Free (dissociated) ionizable lipid accumulated across all blood and
     # interstitial spaces; zero for the MC3 80 nm arm.
-    freeLipid <- venous + arterial + vp_lung + vp_liver + is_liver +
+    releasedLipid <- venous + arterial + vp_lung + vp_liver + is_liver +
       vp_spleen + is_spleen + vp_other
   })
 }

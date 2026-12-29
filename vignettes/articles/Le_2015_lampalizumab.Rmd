@@ -170,7 +170,7 @@ build_regimen <- function(pop, regimen_label, dose_days, id_offset) {
 
   d_obs_raq <- pop_off |>
     tidyr::crossing(time = obs_times) |>
-    dplyr::mutate(amt = 0, evid = 0L, cmt = "total_target", dvid = 3L)
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "target_total", dvid = 3L)
 
   dplyr::bind_rows(d_dose, d_obs_cc, d_obs_caq, d_obs_raq) |>
     dplyr::arrange(id, time, dplyr::desc(evid)) |>
@@ -294,7 +294,7 @@ algebra,
 > free CFD concentration in vitreous = R_total * Kss / (Kss + Cunbound)
 > FTR = free CFD / baseline target = (R_total * Kss / (Kss + Cunbound)) / (kinT / koutT)
 
-is derived directly from the model's internal `total_target` and
+is derived directly from the model's internal `target_total` and
 `Cunbound` states (both available in `sim`).
 
 ```{r figure-6, fig.width = 7.5, fig.height = 4.5}
@@ -313,7 +313,7 @@ R_baseline <- kinT_val / koutT_val
 sim_ftr <- sim_typ |>
   dplyr::filter(CMT == 5) |>                        # any output row is fine; pick CAQ rows
   dplyr::mutate(
-    free_target = total_target * Kss_val / (Kss_val + Cunbound),
+    free_target = target_total * Kss_val / (Kss_val + Cunbound),
     FTR         = free_target / R_baseline
   )
 
@@ -347,7 +347,7 @@ single_dose_events <- cohort |>
     tidyr::crossing(cohort |> dplyr::slice(1L), time = obs_times) |>
       dplyr::mutate(amt = 0, evid = 0L, cmt = "depot", dvid = 2L),
     tidyr::crossing(cohort |> dplyr::slice(1L), time = obs_times) |>
-      dplyr::mutate(amt = 0, evid = 0L, cmt = "total_target", dvid = 3L)
+      dplyr::mutate(amt = 0, evid = 0L, cmt = "target_total", dvid = 3L)
   ) |>
   dplyr::arrange(id, time, dplyr::desc(evid)) |>
   as.data.frame()
@@ -478,7 +478,7 @@ Fabs (Le 2015 Discussion p.601) -- not a model artefact.
   are derived algebraically from `depot / VVITR` via the partition
   coefficient `kAQ`, not carried as a separate state. The serum
   sampling site is the canonical `central` compartment. The CFD
-  compartment uses the canonical `total_target` name (total free +
+  compartment uses the canonical `target_total` name (total free +
   bound target in the QSS approximation; Gibiansky 2008). No
   compartment names outside the canonical register are introduced.
 * **`target_total` carries CONCENTRATION units, not amount.** Paper

@@ -201,8 +201,8 @@ Saporta_2026_meropenem <- function() {
     # the ELF concentration-time profile, was driving the bacterial killing"
     # (Results). Power and Emax models performed similarly (dOFV = -1.8) and
     # the Emax model was selected for biological plausibility.
-    cu <- fu * Cc
-    kdrug <- emax * cu / (ec50 + cu)
+    Cc_unbound <- fu * Cc
+    kdrug <- emax * Cc_unbound / (ec50 + Cc_unbound)
 
     # ---- 6. Bacterial system (equations 1-3) ------------------------------
     # kSD is linear in the S + D burden with proportionality

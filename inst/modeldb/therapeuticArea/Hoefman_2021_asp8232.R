@@ -146,7 +146,7 @@ Hoefman_2021_asp8232 <- function() {
         "For placebo subjects set CU_ASP8232 = 0 at every record.",
         " Reference: 0 (no drug); 125.58 nM steady-state value for 40 mg qd oral ASP8232 in a typical DKD subject (Methods Simulations)."
       ),
-      source_name = "Cu"
+      source_name = "Cc_unbound"
     ),
     TCLOCK = list(
       description = paste0(
@@ -289,8 +289,8 @@ Hoefman_2021_asp8232 <- function() {
     # `time` as TAFD directly -- construct the event table with time=0 at
     # the first observation / dose record.
     TAFD  <- time
-    Cu    <- CU_ASP8232
-    logCu <- log(1 + 1000 * Cu)     # per Table 1 caption: logCu = log(1 + 1000 * Cu)
+    Cc_unbound    <- CU_ASP8232
+    logCc_unbound <- log(1 + 1000 * Cc_unbound)     # per Table 1 caption: logCu = log(1 + 1000 * Cu)
 
     # ------------------------------------------------------------------
     # 3. Individual eGFR CysC progression + drug effects
@@ -308,7 +308,7 @@ Hoefman_2021_asp8232 <- function() {
     eGFR_prog <- eGFR0 * exp(-eGFR_rate_i * TAFD / 10000) * circ
 
     # Acute Cu-linear decline (Eq. 8; additive)
-    eGFR_i <- eGFR_prog - acute * Cu
+    eGFR_i <- eGFR_prog - acute * Cc_unbound
 
     # ------------------------------------------------------------------
     # 4. AER progression + drug effects (Eq. 4 + Eq. 9)
@@ -325,7 +325,7 @@ Hoefman_2021_asp8232 <- function() {
     # Sigmoid Imax albuminuria-lowering effect on AER (Eq. 9)
     Imax_i    <- exp(limax)                   # % (theta_9); enters as fraction/100 below
     IC50_i    <- exp(lic50)
-    imax_term <- (Imax_i / 100) * (logCu ^ hill) / ((IC50_i ^ hill) + (logCu ^ hill))
+    imax_term <- (Imax_i / 100) * (logCc_unbound ^ hill) / ((IC50_i ^ hill) + (logCc_unbound ^ hill))
 
     AER_i     <- AER_prog * (1 - imax_term)
 
@@ -338,7 +338,7 @@ Hoefman_2021_asp8232 <- function() {
 
     # Creatinine-transporter-inhibition Emax on sCr (Eq. 10)
     Emax_i     <- emax * exp(etaemax)
-    emax_term  <- Emax_i * Cu / (ec50 + Cu)
+    emax_term  <- Emax_i * Cc_unbound / (ec50 + Cc_unbound)
 
     sCr_i      <- sCr_prog * (1 + emax_term)
 

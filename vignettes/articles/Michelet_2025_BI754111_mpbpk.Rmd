@@ -394,7 +394,7 @@ sim_mb <- rxode2::rxSolve(
 
 labeled_states <- grep("_zr89$", mod$state, value = TRUE)
 amount_states  <- setdiff(labeled_states,
-                          c("tumor_es_ub_zr89", "tumor_es_b_zr89", "complex_tumor_zr89",
+                          c("tumor_es_zr89_unbound", "tumor_es_zr89_bound", "complex_tumor_zr89",
                             "complex_blood_zr89"))
 total_amt <- rowSums(sim_mb[, amount_states, drop = FALSE])
 

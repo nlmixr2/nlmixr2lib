@@ -28,12 +28,12 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
   # Paper-specific in-vitro drug-binding / uptake states (Equations 5-7;
   # tumor is already a canonical compartment).
   paper_specific_compartments <- c(
-    "bound_trastuzumab",
+    "trastuzumab_bound",
     "internalized_paclitaxel"
   )
 
   paper_specific_parameters <- c(
-    "af_free",
+    "af_unbound",
     "alpha_p",
     "area_well",
     "beta_a",
@@ -42,7 +42,7 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
     "gamma_p",
     "her2_exp",
 
-    "pf_free",
+    "pf_unbound",
     "syn",
     "t0_cells",
     "t_delay_a",
@@ -65,7 +65,7 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    bound_trastuzumab = list(
+    trastuzumab_bound = list(
       analyte = "trastuzumab-HER2 bound antibody",
       units = "molecules",
       specimen = "not applicable",
@@ -147,13 +147,13 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
     t0_cells <- fixed(3.5e4)
     label("Initial tumor cell count at simulation start; user-overridable (cells)") # Methods seeding density 3.5 x 10^4 cells/well
 
-    af_free <- fixed(0)
+    af_unbound <- fixed(0)
     label("Free trastuzumab antibody amount during 24-h exposure window; user-overridable (molecules)") # Default 0 (control); invitroMultiGuessTmAbOnly.m Af = Dose_ug_mL * 0.003125 / ((145531.5 / 6.02e23) * 1e6)
 
     t_start_a <- fixed(1)
     label("Trastuzumab administration start time; user-overridable (day)") # Table 1 & rhsinvitro.m af(2)
 
-    pf_free <- fixed(0)
+    pf_unbound <- fixed(0)
     label("Free paclitaxel amount during 24-h exposure window; user-overridable (pmol)") # Default 0 (control); rhsinvitro.m pf(1)
 
     t_start_p <- fixed(1)
@@ -167,14 +167,14 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
 
     # 24-hour drug exposure windows; free drug removed after 1 day via media wash
     # (Methods & rhsinvitro.m lines 79-90)
-    a_on <- (af_free > 0) * (time >= t_start_a) * (time < t_start_a + 1)
-    p_on <- (pf_free > 0) * (time >= t_start_p) * (time < t_start_p + 1)
+    a_on <- (af_unbound > 0) * (time >= t_start_a) * (time < t_start_a + 1)
+    p_on <- (pf_unbound > 0) * (time >= t_start_p) * (time < t_start_p + 1)
 
     # Trastuzumab antiproliferative modifier (Eq. 1 & rhsinvitro.m line 94)
     # Delayed onset at t_delay_a + t_start_a - 1; scaling factor 100 / her2_exp
     # follows the authors' rhsinvitro.m implementation.
     ab_active <- (time >= (t_delay_a + t_start_a - 1))
-    ab_adjust <- 1 - ab_active * eta_a * 100 * bound_trastuzumab / her2_exp
+    ab_adjust <- 1 - ab_active * eta_a * 100 * trastuzumab_bound / her2_exp
 
     # Paclitaxel carrying-capacity modifier (Eqs. 3, 5 & rhsinvitro.m lines 95-101)
     # Effective carrying capacity in cells; floored at 1 cell if negative
@@ -194,16 +194,16 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
 
     # Initial conditions
     tumor(0) <- t0_cells
-    bound_trastuzumab(0) <- 0
+    trastuzumab_bound(0) <- 0
     internalized_paclitaxel(0) <- 0
 
     # Coupled 3-ODE system (Eqs. 5-7 & rhsinvitro.m lines 107-115)
     d/dt(tumor) <- kgrow * eff_ab_adjust * cc_term * tumor
-    d/dt(bound_trastuzumab) <- beta_a * 1e-19 *
-      (af_free - bound_trastuzumab) *
-      (tumor * her2_exp - bound_trastuzumab) * a_on
+    d/dt(trastuzumab_bound) <- beta_a * 1e-19 *
+      (af_unbound - trastuzumab_bound) *
+      (tumor * her2_exp - trastuzumab_bound) * a_on
     d/dt(internalized_paclitaxel) <- (alpha_p *
-      (pf_free - internalized_paclitaxel) *
+      (pf_unbound - internalized_paclitaxel) *
       tumor / cell_num_convert) * p_on
 
     # Derived observables

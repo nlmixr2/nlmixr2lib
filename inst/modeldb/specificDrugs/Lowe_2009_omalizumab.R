@@ -15,7 +15,7 @@ Lowe_2009_omalizumab <- function() {
   compartmentData <- list(
     depot = list(analyte = "omalizumab", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "omalizumab", units = "mg", specimen = "plasma", verified = FALSE),
-    total_target = list(analyte = "IgE", units = "mg", specimen = "serum", verified = FALSE)
+    target_total = list(analyte = "IgE", units = "mg", specimen = "serum", verified = FALSE)
   )
 
   covariateData <- list(
@@ -98,8 +98,8 @@ Lowe_2009_omalizumab <- function() {
     # natural-log transformed and additive residuals fit on the log scale (Lowe 2009 page
     # 65). Table 3 gives variances, so each log-scale SD is sqrt(variance).
     expSd            <- sqrt(0.0568); label("Residual SD on the log scale, total omalizumab (unitless)")   # Lowe 2009 Table 3 (omalizumab variance 0.0568 +/- 0.00429; CV 24%)
-    expSd_totalIgE   <- sqrt(0.0671); label("Residual SD on the log scale, total IgE (unitless)")          # Lowe 2009 Table 3 (total IgE variance 0.0671 +/- 0.00324; CV 26%)
-    expSd_freeIgE    <- sqrt(0.0600); label("Residual SD on the log scale, free IgE (unitless)")           # Lowe 2009 Table 3 (free IgE variance 0.0600 +/- 0.00352; CV 24%)
+    expSd_IgE_total   <- sqrt(0.0671); label("Residual SD on the log scale, total IgE (unitless)")          # Lowe 2009 Table 3 (total IgE variance 0.0671 +/- 0.00324; CV 26%)
+    expSd_IgE_unbound    <- sqrt(0.0600); label("Residual SD on the log scale, free IgE (unitless)")           # Lowe 2009 Table 3 (free IgE variance 0.0600 +/- 0.00352; CV 24%)
   })
 
   model({
@@ -135,7 +135,7 @@ Lowe_2009_omalizumab <- function() {
     # noise can take central slightly negative, where the non-integer
     # power is NaN.
     # ------------------------------------------------------------------
-    ratio_pos <- max(central / total_target, 0)
+    ratio_pos <- max(central / target_total, 0)
     kd <- kd0 * ratio_pos^alpha
 
     # ------------------------------------------------------------------
@@ -146,12 +146,12 @@ Lowe_2009_omalizumab <- function() {
     # The discriminant equals (XT - ET)^2 + Kd_eff * (2*XT + 2*ET + Kd_eff)
     # and is non-negative for all physical XT, ET, Kd, V's.
     # ------------------------------------------------------------------
-    S   <- central + total_target + kd * vc * v_ige / vc_complex
-    X_C <- 0.5 * (S - sqrt(S * S - 4 * central * total_target))
+    S   <- central + target_total + kd * vc * v_ige / vc_complex
+    X_C <- 0.5 * (S - sqrt(S * S - 4 * central * target_total))
 
     # Free / complex concentrations in nmol/L (= nM).
     C_fX <- (central       - X_C) / vc
-    C_fE <- (total_target  - X_C) / v_ige
+    C_fE <- (target_total  - X_C) / v_ige
     C_C  <-  X_C                  / vc_complex
 
     # ------------------------------------------------------------------
@@ -163,11 +163,11 @@ Lowe_2009_omalizumab <- function() {
     # ------------------------------------------------------------------
     d/dt(depot)        <- -ka * depot
     d/dt(central)      <-  ka * depot * (1000 / MWX) - cl     * C_fX - cl_complex * C_C
-    d/dt(total_target) <-  p_ige                     - cl_ige * C_fE - cl_complex * C_C
+    d/dt(target_total) <-  p_ige                     - cl_ige * C_fE - cl_complex * C_C
 
     # Initial total IgE amount at t = 0 (no drug, so total IgE = free IgE):
     #   total_target(0) = (IMMUNOGLOBULIN_E [ng/mL] / MWE [kDa]) * V_E [L] = nmol.
-    total_target(0) <- (IMMUNOGLOBULIN_E / MWE) * v_ige
+    target_total(0) <- (IMMUNOGLOBULIN_E / MWE) * v_ige
 
     # ------------------------------------------------------------------
     # 5. Observation outputs in ng/mL (Lowe 2009 Methods page 64: 'the
@@ -176,11 +176,11 @@ Lowe_2009_omalizumab <- function() {
     # ng/mL.
     # ------------------------------------------------------------------
     Cc        <- (C_fX + C_C) * MWX
-    totalIgE  <- (C_fE + C_C) * MWE
-    freeIgE   <-  C_fE        * MWE
+    IgE_total  <- (C_fE + C_C) * MWE
+    IgE_unbound   <-  C_fE        * MWE
 
     Cc        ~ lnorm(expSd)
-    totalIgE  ~ lnorm(expSd_totalIgE)
-    freeIgE   ~ lnorm(expSd_freeIgE)
+    IgE_total  ~ lnorm(expSd_IgE_total)
+    IgE_unbound   ~ lnorm(expSd_IgE_unbound)
   })
 }

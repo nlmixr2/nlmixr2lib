@@ -965,23 +965,23 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     # 6. Readout observables (DataSheet2.xlsx Rules R29, R30, R44, R45,
     #    R76, R78, R115, R118) and cumulative AUC integrators (R69, R70).
     # ========================================================================
-    totalHepUgt <- ugt_hep + ugt_bil + ugt_bil_mg
-    totalHepMrna <- lnp_liver_hep + mrna_hep + lnpp_hep
-    d/dt(ugt_auc) <- totalHepUgt
-    d/dt(mrna_auc) <- totalHepMrna
+    hepUgt_total <- ugt_hep + ugt_bil + ugt_bil_mg
+    hepMrna_total <- lnp_liver_hep + mrna_hep + lnpp_hep
+    d/dt(ugt_auc) <- hepUgt_total
+    d/dt(mrna_auc) <- hepMrna_total
 
     # Venous plasma total LNP-mRNA concentration (nmol/L = nM)
     Cc <- c_lnp_venous + c_lnpp_venous
 
     # Published figure readouts (exact DataSheet2.xlsx algebraic rules)
     plasmaMrna <- lnp_venous + lnp_venous_mac + mrna_venous + lnpp_venous + lnpp_venous_mac
-    totalLiverMrna <- (
+    liverMrna_total <- (
       lnp_liver_vas + lnp_liver_kupffer + mrna_kupffer +
         lnp_liver_isf + lnp_liver_hep + mrna_hep + lnpp_endo_hep
     ) / (liver_mass_ref * sf)
-    totalUgt <- totalHepUgt + ugt_kupffer
-    totalBil <- bil + ugt_bil + bil_mg + ugt_bil_mg + bil_dg
-    totalIbil <- bil + ugt_bil
-    totalDbil <- totalBil - totalIbil
+    ugt_total <- hepUgt_total + ugt_kupffer
+    bil_total <- bil + ugt_bil + bil_mg + ugt_bil_mg + bil_dg
+    ibil_total <- bil + ugt_bil
+    dbil_total <- bil_total - ibil_total
   })
 }

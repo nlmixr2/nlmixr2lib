@@ -169,8 +169,8 @@ Spalding_2018_meropenem_recovery_qsp <- function() {
     # Spherical cells contribute half the OD600 absorbance of rod-shaped cells: OD(t) = H(t) + S(t)/2.
     # No statistical residual error is modelled (deterministic MATLAB fminsearch relative-L2 fit).
     od <- bact_rod + bact_spherical / 2
-    total_cells <- bact_rod + bact_spherical
-    prop_rod <- bact_rod / max(total_cells, 1e-30)
-    prop_spherical <- bact_spherical / max(total_cells, 1e-30)
+    cells_total <- bact_rod + bact_spherical
+    prop_rod <- bact_rod / max(cells_total, 1e-30)
+    prop_spherical <- bact_spherical / max(cells_total, 1e-30)
   })
 }

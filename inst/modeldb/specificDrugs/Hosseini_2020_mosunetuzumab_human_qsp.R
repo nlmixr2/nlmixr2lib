@@ -437,12 +437,12 @@ Hosseini_2020_mosunetuzumab_human_qsp <- function() {
     b19_bm_perml    <- b19_bm / v_bone_marrow
     b_tum_perml     <- b_tumor / v_tumor
 
-    tot_t_pb        <- rest_t_pb + act_t_pb + postact_t_pb
-    tot_t_pb_perml  <- tot_t_pb / v_pb
-    tot_t_spl       <- rest_t_spleen + act_t_spleen + postact_t_spleen
-    tot_t_ln        <- rest_t_ln + act_t_ln + postact_t_ln
-    tot_t_bm        <- rest_t_bm + act_t_bm + postact_t_bm
-    tot_t_tumor     <- rest_t_tumor + act_t_tumor + postact_t_tumor
+    t_pb_total        <- rest_t_pb + act_t_pb + postact_t_pb
+    t_pb_perml_total  <- t_pb_total / v_pb
+    t_spl_total       <- rest_t_spleen + act_t_spleen + postact_t_spleen
+    t_ln_total        <- rest_t_ln + act_t_ln + postact_t_ln
+    t_bm_total        <- rest_t_bm + act_t_bm + postact_t_bm
+    t_tumor_total     <- rest_t_tumor + act_t_tumor + postact_t_tumor
 
     bt_pb    <- max(b_pb, 0) / max(rest_t_pb + postact_t_pb, 1)
     bt_spl   <- max(b_spleen, 0) / max(rest_t_spleen + postact_t_spleen, 1)
@@ -541,7 +541,7 @@ Hosseini_2020_mosunetuzumab_human_qsp <- function() {
     d/dt(drug_effect)      <- -k_inj_deg * drug_effect
 
     # 8. ODEs -- CD8+ T cells in PB, spleen, LN, BM, tumor
-    t_gen_pb <- k_tgen * v_pb * tr_pb_ref * max(0, 1 - tot_t_pb_perml / tr_pb_ref)^2
+    t_gen_pb <- k_tgen * v_pb * tr_pb_ref * max(0, 1 - t_pb_perml_total / tr_pb_ref)^2
     d/dt(rest_t_pb) <- t_gen_pb -
       f_tr_apop * k_ta_apop * max(0, rest_t_pb - tr_pb_ref * v_pb) -
       act_r_pb + f_ta0_deact * postact_t_pb -
@@ -591,27 +591,27 @@ Hosseini_2020_mosunetuzumab_human_qsp <- function() {
       f_ta_prolif * k_t_prolif * act_t_tumor
 
     # 9. ODEs -- B cells in PB, spleen, LN, BM and NHL tumor
-    b_pb_ref_tot  <- b_pb_ref * v_pb
-    b_spl_ref_tot <- kbp_spl * b_pb_ref * v_spleen
-    b_ln_ref_tot  <- kbp_ln * b_pb_ref * v_lymph_node
+    b_pb_ref_total  <- b_pb_ref * v_pb
+    b_spl_ref_total <- kbp_spl * b_pb_ref * v_spleen
+    b_ln_ref_total  <- kbp_ln * b_pb_ref * v_lymph_node
     b20_bm_ref    <- kbp_bm * b_pb_ref * v_bone_marrow
     b19_bm_ref    <- b20_bm_ref * b19no20_ratio
     b_tum_init    <- kbp_tumor * b_pb_ref * v_tumor
 
     d/dt(b_pb) <- b_tr_bm_pb - b_tr_spl - b_tr_ln +
-      k_b_prolif * b_pb_ref_tot * max(0, 1 - b_pb / b_pb_ref_tot) -
+      k_b_prolif * b_pb_ref_total * max(0, 1 - b_pb / b_pb_ref_total) -
       k_b_kill * (tdb_kill_pb + blin_kill_pb) * b_pb
 
     d/dt(b_spleen) <- b_tr_spl +
-      k_b_prolif * b_spl_ref_tot * max(0, 1 - b_spleen / b_spl_ref_tot) -
+      k_b_prolif * b_spl_ref_total * max(0, 1 - b_spleen / b_spl_ref_total) -
       f_b_kill * k_b_kill * (tdb_kill_spl + blin_kill_spl) * b_spleen
 
     d/dt(b_ln) <- b_tr_ln +
-      k_b_prolif * b_ln_ref_tot * max(0, 1 - b_ln / b_ln_ref_tot) -
+      k_b_prolif * b_ln_ref_total * max(0, 1 - b_ln / b_ln_ref_total) -
       f_b_kill * k_b_kill * (tdb_kill_ln + blin_kill_ln) * b_ln
 
     b_gen_bm <- b19_bm_ref * (kb_apop_loc + kb_mat) *
-      (1 + 5 * max(0, 1 - (b_pb + b_spleen + b_ln) / (b_pb_ref_tot + b_spl_ref_tot + b_ln_ref_tot)))
+      (1 + 5 * max(0, 1 - (b_pb + b_spleen + b_ln) / (b_pb_ref_total + b_spl_ref_total + b_ln_ref_total)))
     d/dt(b19no20_bm) <- b_gen_bm - kb_mat * b19no20_bm - kb_apop_loc * b19no20_bm +
       k_b_prolif * b19_bm_ref * max(0, 1 - b19no20_bm / b19_bm_ref) -
       f_b_kill * k_b_kill * blin_kill_bm * b19no20_bm
@@ -653,10 +653,10 @@ Hosseini_2020_mosunetuzumab_human_qsp <- function() {
 
     # 12. Derived clinical PD and efficacy observables
     Bpb_per_uL      <- b_pb_perml / 1000
-    Tpb_per_uL      <- tot_t_pb_perml / 1000
-    Ta_pct_pb       <- (act_t_pb / v_pb) / max(tot_t_pb_perml, 1) * 100
-    BT_ratio_spl    <- b_spleen / max(tot_t_spl, 1)
-    BT_ratio_ln     <- b_ln / max(tot_t_ln, 1)
+    Tpb_per_uL      <- t_pb_perml_total / 1000
+    Ta_pct_pb       <- (act_t_pb / v_pb) / max(t_pb_perml_total, 1) * 100
+    BT_ratio_spl    <- b_spleen / max(t_spl_total, 1)
+    BT_ratio_ln     <- b_ln / max(t_ln_total, 1)
     tumor_change_pct <- (b_tumor / b_tum_init - 1) * 100
     IL6_serum       <- il6_pb + f_il6_tiss * (il6_spleen * v_spleen + il6_ln * v_lymph_node +
       il6_bm * v_bone_marrow + tumor_on * il6_tumor * v_tumor) / v_pb

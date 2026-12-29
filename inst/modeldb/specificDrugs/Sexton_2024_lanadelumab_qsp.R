@@ -440,7 +440,7 @@ Sexton_2024_lanadelumab_qsp <- function() {
     thalf_hmwk <- fixed(157);           label("HMWK half-life (h)")                                           # Param_HAE.r line 26 (Weidmann 2017)
     thalf_chmwk <- fixed(11.2142857);   label("cHMWK half-life; calibrated as 157/14 (h)")                     # Param_HAE.r line 27 (calibrated)
     thalf_c1inh <- fixed(42);           label("C1-INH half-life (h)")                                         # Param_HAE.r line 28 (Weidmann 2017)
-    thalf_bound_c1inh <- fixed(0.05);   label("Inhibitor-bound C1-INH complex half-life; 3 min (h)")           # Param_HAE.r line 29 (assumed as A2M, Jensen 2004)
+    thalf_c1inh_bound <- fixed(0.05);   label("Inhibitor-bound C1-INH complex half-life; 3 min (h)")           # Param_HAE.r line 29 (assumed as A2M, Jensen 2004)
     thalf_fxii <- fixed(60);            label("FXII half-life (h)")                                           # Param_HAE.r line 30 (Weidmann 2017)
     thalf_fxiia <- fixed(0.0833333);    label("FXIIa half-life; 5 min, assumed same as kallikrein (h)")        # Param_HAE.r line 31
     thalf_bk <- fixed(0.0125);          label("Bradykinin half-life; 45 s (h)")                               # Param_HAE.r line 32 (Cyr 2001)
@@ -527,7 +527,7 @@ Sexton_2024_lanadelumab_qsp <- function() {
     kdeg_hmwk <- log(2) / thalf_hmwk
     kdeg_chmwk <- log(2) / thalf_chmwk
     kdeg_c1inh <- log(2) / thalf_c1inh
-    kdeg_bound_c1inh <- log(2) / thalf_bound_c1inh
+    kdeg_c1inh_bound <- log(2) / thalf_c1inh_bound
     kdeg_fxii <- log(2) / thalf_fxii
     kdeg_fxiia <- log(2) / thalf_fxiia
     kdeg_bk <- log(2) / thalf_bk
@@ -663,10 +663,10 @@ Sexton_2024_lanadelumab_qsp <- function() {
     d/dt(kal_hmwk) <- bind_kal_hmwk - bind_c1inh_kal_hmwk - bind_lana_kal_hmwk -
       k12 * (kal_hmwk - px_kal_hmwk)
     d/dt(kal_chmwk) <- bind_kal_chmwk - k12 * (kal_chmwk - px_kal_chmwk)
-    d/dt(c1inh_fxiia) <- bind_c1inh_fxiia - kdeg_bound_c1inh * c1inh_fxiia -
+    d/dt(c1inh_fxiia) <- bind_c1inh_fxiia - kdeg_c1inh_bound * c1inh_fxiia -
       k12 * (c1inh_fxiia - px_c1inh_fxiia)
-    d/dt(c1inh_kal) <- bind_c1inh_kal - kdeg_bound_c1inh * c1inh_kal
-    d/dt(c1inh_kal_hmwk) <- bind_c1inh_kal_hmwk - kdeg_bound_c1inh * c1inh_kal_hmwk -
+    d/dt(c1inh_kal) <- bind_c1inh_kal - kdeg_c1inh_bound * c1inh_kal
+    d/dt(c1inh_kal_hmwk) <- bind_c1inh_kal_hmwk - kdeg_c1inh_bound * c1inh_kal_hmwk -
       k12 * (c1inh_kal_hmwk - px_c1inh_kal_hmwk)
     d/dt(lana_kal) <- bind_lana_kal
     d/dt(lana_kal_hmwk) <- bind_lana_kal_hmwk - k12 * (lana_kal_hmwk - px_lana_kal_hmwk)
@@ -722,9 +722,9 @@ Sexton_2024_lanadelumab_qsp <- function() {
     d/dt(fxii_deg) <- kdeg_fxii * fxii
     d/dt(fxiia_deg) <- kdeg_fxiia * fxiia
     d/dt(bk_deg) <- kdeg_bk * bk
-    d/dt(c1inh_kal_deg) <- kdeg_bound_c1inh * c1inh_kal
-    d/dt(c1inh_kal_hmwk_deg) <- kdeg_bound_c1inh * c1inh_kal_hmwk
-    d/dt(c1inh_fxiia_deg) <- kdeg_bound_c1inh * c1inh_fxiia
+    d/dt(c1inh_kal_deg) <- kdeg_c1inh_bound * c1inh_kal
+    d/dt(c1inh_kal_hmwk_deg) <- kdeg_c1inh_bound * c1inh_kal_hmwk
+    d/dt(c1inh_fxiia_deg) <- kdeg_c1inh_bound * c1inh_fxiia
     d/dt(gc1qr_deg) <- kdeg_gc1qr * gc1qr
     d/dt(bdkrb2_deg) <- kdeg_bdkrb2 * bdkrb2
     d/dt(bk_bdkrb2_deg) <- kdeg_bdkrb2 * bk_bdkrb2
@@ -751,9 +751,9 @@ Sexton_2024_lanadelumab_qsp <- function() {
     # Readouts (MOESM2 yout[0..9])
     # ------------------------------------------------------------------
     bk_pm <- bk * 1000                                              # plasma bradykinin in pM
-    total_prekal <- prekal + prekal_hmwk                            # nM
-    total_hmwk <- hmwk + prekal_hmwk + kal_hmwk + c1inh_kal_hmwk    # nM
-    pct_free_prekal <- prekal / (prekal + prekal_hmwk) * 100        # %
+    prekal_total <- prekal + prekal_hmwk                            # nM
+    hmwk_total <- hmwk + prekal_hmwk + kal_hmwk + c1inh_kal_hmwk    # nM
+    pct_prekal_unbound <- prekal / (prekal + prekal_hmwk) * 100        # %
     pct_chmwk <- chmwk / (chmwk + hmwk) * 100                       # %
     pct_chmwk_norm <- chmwk / (chmwk + hmwk) * 100 / pct_chmwk_basal * 100
     ro_bdkrb2 <- bk_bdkrb2 / (bk_bdkrb2 + bdkrb2) * 100             # % B2 receptor occupancy

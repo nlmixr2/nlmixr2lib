@@ -235,7 +235,7 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     # Baseline total VEGF used for the steady-state VEGFR signal Sv0 (Eq. 1a,
     # 11a). The tumour starts near zero so this is essentially the host value.
     vegfTmInit <- ksynVegf0Tm / koutVegf * wt0 * tumorOn
-    vegfTotal0 <- vegf0 + vegfTmInit
+    vegf0_total <- vegf0 + vegfTmInit
 
     # Sunitinib PK (total mouse plasma concentration, ug/mL).
     d/dt(depot) <- -ka * depot
@@ -245,7 +245,7 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     # Ligand-receptor interaction and sunitinib inhibition (Eq. 1, 1a).
     inhib <- conc^hill_inhibition / (ic50^hill_inhibition + conc^hill_inhibition)
     sv <- emaxVegf * vegf / (kdVegf + vegf) * (1 - inhib)
-    sv0 <- emaxVegf * vegfTotal0 / (kdVegf + vegfTotal0)
+    sv0 <- emaxVegf * vegf0_total / (kdVegf + vegf0_total)
 
     # Signal transduction (Eq. 2-7); states normalized to 1 at baseline, ANG
     # to tau2/tau1.
@@ -294,7 +294,7 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     d/dt(plgf_host) <- ksynPlgfH * stimPlgf - koutPlgf * plgf_host
     d/dt(svegfr2) <- (ksynSvegfr2H + ksynSvegfr2Tm) * inhSvegfr2 - koutSvegfr2 * svegfr2
     d/dt(svegfr2_host) <- ksynSvegfr2H * inhSvegfr2 - koutSvegfr2 * svegfr2_host
-    vegf(0) <- vegfTotal0
+    vegf(0) <- vegf0_total
     vegf_host(0) <- vegf0
     plgf(0) <- plgf0 + (ksynPlgf0Tm / koutPlgf * wt0) * tumorOn
     plgf_host(0) <- plgf0

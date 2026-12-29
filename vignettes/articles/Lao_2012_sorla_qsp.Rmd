@@ -60,7 +60,7 @@ Additional file 1. The model equations map as follows.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `alpha_tot`, `beta_tot` | 5520, 13.1 fmol | Table S4 |
+| `alpha_total`, `beta_total` | 5520, 13.1 fmol | Table S4 |
 | `sorla_mono`, `sorla_dim` | 12.3, 2.43e5 fmol | Table S4 (SORLA_monomer, SORLA_dimer) |
 | `keq_g1`, `keq_g2`, `keq_g3` | 1.19e-9, 2.00e-7, 4.45e11 1/fmol | Table S4 (KG1, KG2, KG3) |
 | `keq_cs1`, `keq_cs2`, `keq_e1`, `keq_e2` | 2.01e8, 2.38, 0.0733, 2.41 | Table S4 (KCS1, KCS2, KE1, KE2) |
@@ -84,8 +84,8 @@ Additional file 1. The model equations map as follows.
 
 # Using the model
 
-The totals are set by a bolus at time 0: total APP into `app_tot` and total
-SORLA into `sorla_tot`, both in fmol. SORLA is split between the two pathways in
+The totals are set by a bolus at time 0: total APP into `app_total` and total
+SORLA into `sorla_total`, both in fmol. SORLA is split between the two pathways in
 the Table S4 proportion, so a dose of `sorla_mono + sorla_dim` = 243012.3 fmol
 is the paper's "100% of SORLA_Tot", and the paper's intermediate levels (3%,
 12%, 30%) are that dose scaled. With no SORLA dose the model is the paper's
@@ -107,11 +107,11 @@ make_events <- function(app_nM, sorla_frac) {
   grid <- expand.grid(app_nM = app_nM, sorla_frac = sorla_frac)
   grid$id <- seq_len(nrow(grid))
   doses_app <- data.frame(
-    id = grid$id, time = 0, evid = 1, cmt = "app_tot",
+    id = grid$id, time = 0, evid = 1, cmt = "app_total",
     amt = grid$app_nM * fmol_per_nM
   )
   doses_sorla <- data.frame(
-    id = grid$id, time = 0, evid = 1, cmt = "sorla_tot",
+    id = grid$id, time = 0, evid = 1, cmt = "sorla_total",
     amt = grid$sorla_frac * sorla_100
   )
   doses_sorla <- doses_sorla[doses_sorla$amt > 0, ]
@@ -144,16 +144,16 @@ numerical precision.
 ```{r reference}
 pos_root <- function(a, b, tot) 2 * tot / (b + sqrt(b^2 + 4 * a * tot))
 
-ref_solve <- function(app_tot, sorla_tot, p) {
+ref_solve <- function(app_total, sorla_total, p) {
   with(as.list(p), {
-    s1 <- sorla_tot * sorla_mono / (sorla_mono + sorla_dim)
-    s2 <- sorla_tot * sorla_dim / (sorla_mono + sorla_dim)
+    s1 <- sorla_total * sorla_mono / (sorla_mono + sorla_dim)
+    s2 <- sorla_total * sorla_dim / (sorla_mono + sorla_dim)
     no_sorla <- function(x) {
       g1 <- keq_g1 * x; g2 <- keq_g2 * x; g2d <- keq_g3 * g2^2
       cs1 <- keq_cs1 * g1; cs2d <- keq_cs2 * g2d
       e1 <- keq_e1 * cs1; e2d <- keq_e2 * cs2d
-      ai <- pos_root(2 * keq_c3 * keq_c2^2 * (1 + cs2d / km_a2d), 1 + keq_c1 * (1 + cs1 / km_a1) + keq_c2, alpha_tot)
-      bi <- pos_root(2 * keq_b3 * keq_b2^2 * (1 + e2d / km_b2d), 1 + keq_b1 * (1 + e1 / km_b1) + keq_b2, beta_tot)
+      ai <- pos_root(2 * keq_c3 * keq_c2^2 * (1 + cs2d / km_a2d), 1 + keq_c1 * (1 + cs1 / km_a1) + keq_c2, alpha_total)
+      bi <- pos_root(2 * keq_b3 * keq_b2^2 * (1 + e2d / km_b2d), 1 + keq_b1 * (1 + e1 / km_b1) + keq_b2, beta_total)
       a1 <- keq_c1 * ai; a2 <- keq_c2 * ai; a2d <- keq_c3 * a2^2
       b1 <- keq_b1 * bi; b2 <- keq_b2 * bi; b2d <- keq_b3 * b2^2
       ca1 <- a1 * cs1 / km_a1; cb1 <- b1 * e1 / km_b1
@@ -166,8 +166,8 @@ ref_solve <- function(app_tot, sorla_tot, p) {
         b_mono = b1 + cb1, b_dim = b2 + 2 * (b2d + cb2)
       )
     }
-    x0 <- exp(uniroot(function(l) log(no_sorla(exp(l))$tot / app_tot),
-      c(log(app_tot) - 80, log(app_tot)), tol = 1e-13)$root)
+    x0 <- exp(uniroot(function(l) log(no_sorla(exp(l))$tot / app_total),
+      c(log(app_total) - 80, log(app_total)), tol = 1e-13)$root)
     n <- no_sorla(x0)
     mono <- function(x) {
       cs1 <- keq_cs1 * x; e1 <- keq_e1 * cs1
@@ -218,12 +218,12 @@ mb <- chk %>%
     app_rebuilt = app_init + app_g1 + app_cs1 + app_e1 + c_app_alpha1 + c_app_beta1 +
       c_app_sorla1 + app_g2 + 2 * (app_g2d + app_cs2d + app_e2d + c_app_alpha2d + c_app_beta2d) +
       c_app_sorla2,
-    alpha_rebuilt = p[["alpha_tot"]] - (alpha_1 + c_app_alpha1 + alpha_2 + 2 * (alpha_2d + c_app_alpha2d)),
-    beta_rebuilt = p[["beta_tot"]] - (beta_1 + c_app_beta1 + beta_2 + 2 * (beta_2d + c_app_beta2d))
+    alpha_rebuilt = p[["alpha_total"]] - (alpha_1 + c_app_alpha1 + alpha_2 + 2 * (alpha_2d + c_app_alpha2d)),
+    beta_rebuilt = p[["beta_total"]] - (beta_1 + c_app_beta1 + beta_2 + 2 * (beta_2d + c_app_beta2d))
   )
 # alpha_rebuilt / beta_rebuilt are the free alpha_init / beta_init implied by
 # the per-pathway totals; they are positive and below the totals.
-app_err <- max(abs(mb$app_rebuilt / mb$app_tot - 1))
+app_err <- max(abs(mb$app_rebuilt / mb$app_total - 1))
 prod_err <- max(abs(c(mb$sappa / mb$rate_sappa, mb$sappb / mb$rate_sappb) - 1))
 c(app_err = app_err, prod_err = prod_err)
 stopifnot(
@@ -247,7 +247,7 @@ crossing_factor <- function(frac, which) {
     s <- as.data.frame(rxode2::rxSolve(mod,
       data.frame(
         id = 1, time = c(0, 0, 1), evid = c(1, 1, 0),
-        cmt = c("app_tot", "sorla_tot", "sappa1"),
+        cmt = c("app_total", "sorla_total", "sappa1"),
         amt = c(400 * cf, frac * sorla_100, 0)
       ),
       returnType = "data.frame"

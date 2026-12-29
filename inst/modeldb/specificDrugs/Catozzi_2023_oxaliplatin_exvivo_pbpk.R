@@ -38,12 +38,12 @@ Catozzi_2023_oxaliplatin_exvivo_pbpk <- function() {
   units <- list(time = "h", dosing = "umol", concentration = "umol/L")
 
   # Initial oxaliplatin is added to unbound plasma Pt at time 0 (closed tube).
-  dosing <- c("plasma_free")
+  dosing <- c("plasma_unbound")
 
   paper_specific_compartments <- c(
-    "plasma_free",
+    "plasma_unbound",
     "plasma_bound",
-    "rbc_free",
+    "rbc_unbound",
     "rbc_bound"
   )
 
@@ -64,7 +64,7 @@ Catozzi_2023_oxaliplatin_exvivo_pbpk <- function() {
   )
 
   compartmentData <- list(
-    plasma_free = list(
+    plasma_unbound = list(
       analyte = "unbound platinum (oxaliplatin-derived)",
       units = "umol",
       specimen = "plasma",
@@ -76,7 +76,7 @@ Catozzi_2023_oxaliplatin_exvivo_pbpk <- function() {
       specimen = "plasma",
       verified = TRUE
     ),
-    rbc_free = list(
+    rbc_unbound = list(
       analyte = "unbound platinum (oxaliplatin-derived)",
       units = "umol",
       specimen = "blood cell",
@@ -205,28 +205,28 @@ Catozzi_2023_oxaliplatin_exvivo_pbpk <- function() {
     clef_rbc <- exp(lclef_rbc_human) * (rbc_area / rbc_area_human)
 
     # 3. Concentrations in umol/mL (or %/mL when amt = 100)
-    c_plasma_free_ml <- plasma_free / v_plasma
+    c_plasma_unbound_ml <- plasma_unbound / v_plasma
     c_plasma_bound_ml <- plasma_bound / v_plasma
-    c_rbc_free_ml <- rbc_free / v_rbc
+    c_rbc_unbound_ml <- rbc_unbound / v_rbc
     c_rbc_bound_ml <- rbc_bound / v_rbc
 
     # 4. ODE system (amount form of Supplement S1 Section 1.1 Eqs. 1-4)
-    d/dt(plasma_free) <- clef_rbc * c_rbc_free_ml - clin_rbc * c_plasma_free_ml +
-      ku_plasma * plasma_bound - kb_plasma * plasma_free
-    d/dt(plasma_bound) <- kb_plasma * plasma_free - ku_plasma * plasma_bound
-    d/dt(rbc_free) <- clin_rbc * c_plasma_free_ml - clef_rbc * c_rbc_free_ml +
-      ku_rbc * rbc_bound - kb_rbc * rbc_free
-    d/dt(rbc_bound) <- kb_rbc * rbc_free - ku_rbc * rbc_bound
+    d/dt(plasma_unbound) <- clef_rbc * c_rbc_unbound_ml - clin_rbc * c_plasma_unbound_ml +
+      ku_plasma * plasma_bound - kb_plasma * plasma_unbound
+    d/dt(plasma_bound) <- kb_plasma * plasma_unbound - ku_plasma * plasma_bound
+    d/dt(rbc_unbound) <- clin_rbc * c_plasma_unbound_ml - clef_rbc * c_rbc_unbound_ml +
+      ku_rbc * rbc_bound - kb_rbc * rbc_unbound
+    d/dt(rbc_bound) <- kb_rbc * rbc_unbound - ku_rbc * rbc_bound
 
     # 5. Outputs: concentrations in umol/L (= 1000 * umol/mL) and total pool amounts
-    Cc_free <- c_plasma_free_ml * 1000
+    Cc_unbound <- c_plasma_unbound_ml * 1000
     Cc_bound <- c_plasma_bound_ml * 1000
-    Cc <- (c_plasma_free_ml + c_plasma_bound_ml) * 1000
-    Crbc_free <- c_rbc_free_ml * 1000
+    Cc <- (c_plasma_unbound_ml + c_plasma_bound_ml) * 1000
+    Crbc_unbound <- c_rbc_unbound_ml * 1000
     Crbc_bound <- c_rbc_bound_ml * 1000
-    Crbc <- (c_rbc_free_ml + c_rbc_bound_ml) * 1000
-    Aplasma_total <- plasma_free + plasma_bound
-    Arbc_total <- rbc_free + rbc_bound
+    Crbc <- (c_rbc_unbound_ml + c_rbc_bound_ml) * 1000
+    Aplasma_total <- plasma_unbound + plasma_bound
+    Arbc_total <- rbc_unbound + rbc_bound
 
     Cc ~ prop(propSd)
   })

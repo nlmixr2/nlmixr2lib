@@ -991,7 +991,7 @@ RuizMartinez_2022_nivolumab_qsp <- function() {
     a_apc <- fixed(9e-08); label("Surface area of the APC (dm^2)")  # S2 Table, sheet 'QSP default parameters' (A_APC = 900 micrometer^2)
     k_m1p0_tcr_on <- fixed(8.64e-06); label("Rate of TCR binding to MHC-peptide complex (dm^2/(count*day))")  # S2 Table, sheet 'QSP default parameters' (k_M1p0_TCR_on = 1 1/(second*molecule/micrometer^2))
     k_m1p0_tcr_off <- fixed(86400); label("Rate of TCR unbinding from MHC-peptide complex (1/day)")  # S2 Table, sheet 'QSP default parameters' (k_M1p0_TCR_off = 1 1/second)
-    tcr_p0_tot <- fixed(1.0381308067e+12); label("Total number of TCR molecules per naive T cell calculated based on the number of molecules for TCR and T cell ... (count/dm^2)")  # S2 Table, sheet 'QSP default parameters' (TCR_p0_tot = 103.81308067036068 molecule/micrometer^2)
+    tcr_p0_total <- fixed(1.0381308067e+12); label("Total number of TCR molecules per naive T cell calculated based on the number of molecules for TCR and T cell ... (count/dm^2)")  # S2 Table, sheet 'QSP default parameters' (TCR_p0_tot = 103.81308067036068 molecule/micrometer^2)
     k_p1_up <- fixed(14.4); label("Rate of antigen uptake by APCs (1/(count*day))")  # S2 Table, sheet 'QSP default parameters' (k_P1_up = 14.4 1/day/cell)
     k_xp1_deg <- fixed(2); label("Rate of extracellular antigen degradation (1/day)")  # S2 Table, sheet 'QSP default parameters' (k_xP1_deg = 2 1/day)
     k_antigen1_deg <- fixed(17.28); label("Rate of endosomal antigen degradation (1/day)")  # S2 Table, sheet 'QSP default parameters' (k_P1_deg = 17.28 1/day)
@@ -1005,7 +1005,7 @@ RuizMartinez_2022_nivolumab_qsp <- function() {
     k_m1p1_tcr_p <- fixed(86400); label("Rate of MHC-peptide-TCR complex modification (1/day)")  # S2 Table, sheet 'QSP default parameters' (k_M1p1_TCR_p = 1 1/second)
     phi_m1p1_tcr <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signaling (1/day)")  # S2 Table, sheet 'QSP default parameters' (phi_M1p1_TCR = 0.09 1/second)
     n_m1p1_tcr <- fixed(10); label("Number of modifcation steps for MHC-peptide-TCR complex (unitless)")  # S2 Table, sheet 'QSP default parameters' (N_M1p1_TCR = 10 dimensionless)
-    tcr_p1_tot <- fixed(1.0381308067e+12); label("Total number of TCR molecules per naive T cell calculated based on the number of molecules for TCR and T cell ... (count/dm^2)")  # S2 Table, sheet 'QSP default parameters' (TCR_p1_tot = 103.81308067036068 molecule/micrometer^2)
+    tcr_p1_total <- fixed(1.0381308067e+12); label("Total number of TCR molecules per naive T cell calculated based on the number of molecules for TCR and T cell ... (count/dm^2)")  # S2 Table, sheet 'QSP default parameters' (TCR_p1_tot = 103.81308067036068 molecule/micrometer^2)
     kon_pd1_pdl1 <- fixed(8.3691151892e-07); label("kon of PD1-PDL1 binding kon for PD1-PDL1 (dm^2/(count*day))")  # S2 Table, sheet 'QSP default parameters' (kon_PD1_PDL1 = 0.058333333333333334 1/(micromolarity*nanometer*second))
     q_P_nivo <- fixed(0.76032); label("Volumetric flow rate of nivo into peripheral tissues (L/day)")  # S2 Table, sheet 'QSP default parameters' (q_P_nivo = 8.8e-06 liter/second)
     q_T_nivo <- fixed(0.00736128); label("Volumetric flow rate of nivo into tumor tissues (L/day)")  # S2 Table, sheet 'QSP default parameters' (q_T_nivo = 8.52e-05 milliliter/second)
@@ -1072,7 +1072,7 @@ RuizMartinez_2022_nivolumab_qsp <- function() {
     apc_pdl2_total <- fixed(2000); label("number of PDL2 molecules per APC cell (count)")  # S2 Table, sheet 'QSP default parameters' (APC_PDL2_total = 2000 molecule)
     apc_cd80_total <- fixed(40000); label("number of CD80 molecules per APC cell (count)")  # S2 Table, sheet 'QSP default parameters' (APC_CD80_total = 40000 molecule)
     apc_cd86_total <- fixed(860000); label("number of CD86 molecules per APC cell (count)")  # S2 Table, sheet 'QSP default parameters' (APC_CD86_total = 860000 molecule)
-    treg_ctla4_tot <- fixed(5000); label("Total number of CTLA4 on Treg cells (count)")  # S2 Table, sheet 'QSP default parameters' (Treg_CTLA4_tot = 5000 molecule)
+    treg_ctla4_total <- fixed(5000); label("Total number of CTLA4 on Treg cells (count)")  # S2 Table, sheet 'QSP default parameters' (Treg_CTLA4_tot = 5000 molecule)
     treg_ctla4_50 <- fixed(617.104); label("CTLA4 occupancy for half-maximal Treg inactivation by macrophages (count)")  # S2 Table, sheet 'QSP default parameters' (Treg_CTLA4_50 = 617.104 molecule); S1 Table sampling range 'log unif [500, 1000]'
     n_treg_ctla4 <- fixed(2); label("CTLA4 occupancy Hill coefficient for Treg inactivation by macrophages (unitless)")  # S2 Table, sheet 'QSP default parameters' (n_Treg_CTLA4 = 2 dimensionless)
     k_ctla4_adcc <- fixed(0.289); label("Anti-CTLA4 ADCC (antibody-dependent cellular cytotoxicity) rate of Treg (1/day)")  # S2 Table, sheet 'QSP default parameters' (k_CTLA4_ADCC = 0.289 1/day); S1 Table sampling range 'log unif [0.1, 1]'
@@ -1268,14 +1268,14 @@ RuizMartinez_2022_nivolumab_qsp <- function() {
     # ---- repeated-assignment rules (S1 Table, sheet 'Table S4. Rules') ----
     C_total <- x_V_T_C1   # S1 Table S4 Rules (C_total)
     T_total <- x_V_T_T0+x_V_T_T1   # S1 Table S4 Rules (T_total)
-    T_total_LN <- x_V_LN_T1   # S1 Table S4 Rules (T_total_LN)
+    T_LN_total <- x_V_LN_T1   # S1 Table S4 Rules (T_total_LN)
     Tregs_ <- x_V_T_T0   # S1 Table S4 Rules (Tregs_)
-    H_APC <- (n_sites_apc*x_V_LN_APC)/((n_sites_apc*x_V_LN_APC)+T_total_LN+1)   # S1 Table S4 Rules (H_APC)
-    H_mAPC <- (n_sites_apc*x_V_LN_mAPC)/((n_sites_apc*x_V_LN_mAPC)+T_total_LN+1)   # S1 Table S4 Rules (H_mAPC)
-    pTCR_p0_MHC_tot <- 0.5*(((x_A_s_M1p0/n_t0_clones)+tcr_p0_tot+(k_m1p0_tcr_off/k_m1p0_tcr_on))-(tcr_p0_tot*sqrt((((((x_A_s_M1p0/n_t0_clones)+tcr_p0_tot+(k_m1p0_tcr_off/k_m1p0_tcr_on))/tcr_p0_tot))^2-(((4*x_A_s_M1p0)/n_t0_clones)/tcr_p0_tot)))))   # S1 Table S4 Rules (pTCR_p0_MHC_tot)
-    H_P0 <- pTCR_p0_MHC_tot/(pTCR_p0_MHC_tot+p0_50)   # S1 Table S4 Rules (H_P0)
-    pTCR_p1_MHC_tot <- (a_k_M1p1_TCR_off/(a_k_M1p1_TCR_off+a_phi_M1p1_TCR))*((a_k_M1p1_TCR_p/(a_k_M1p1_TCR_off+a_k_M1p1_TCR_p)))^n_m1p1_tcr*0.5*(((x_A_s_M1p1/n_t1_clones)+tcr_p1_tot+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))-(tcr_p1_tot*sqrt((((((x_A_s_M1p1/n_t1_clones)+tcr_p1_tot+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))/tcr_p1_tot))^2-(((4*x_A_s_M1p1)/n_t1_clones)/tcr_p1_tot)))))   # S1 Table S4 Rules (pTCR_p1_MHC_tot)
-    H_P1 <- pTCR_p1_MHC_tot/(pTCR_p1_MHC_tot+p1_50)   # S1 Table S4 Rules (H_P1)
+    H_APC <- (n_sites_apc*x_V_LN_APC)/((n_sites_apc*x_V_LN_APC)+T_LN_total+1)   # S1 Table S4 Rules (H_APC)
+    H_mAPC <- (n_sites_apc*x_V_LN_mAPC)/((n_sites_apc*x_V_LN_mAPC)+T_LN_total+1)   # S1 Table S4 Rules (H_mAPC)
+    pTCR_p0_MHC_total <- 0.5*(((x_A_s_M1p0/n_t0_clones)+tcr_p0_total+(k_m1p0_tcr_off/k_m1p0_tcr_on))-(tcr_p0_total*sqrt((((((x_A_s_M1p0/n_t0_clones)+tcr_p0_total+(k_m1p0_tcr_off/k_m1p0_tcr_on))/tcr_p0_total))^2-(((4*x_A_s_M1p0)/n_t0_clones)/tcr_p0_total)))))   # S1 Table S4 Rules (pTCR_p0_MHC_tot)
+    H_P0 <- pTCR_p0_MHC_total/(pTCR_p0_MHC_total+p0_50)   # S1 Table S4 Rules (H_P0)
+    pTCR_p1_MHC_total <- (a_k_M1p1_TCR_off/(a_k_M1p1_TCR_off+a_phi_M1p1_TCR))*((a_k_M1p1_TCR_p/(a_k_M1p1_TCR_off+a_k_M1p1_TCR_p)))^n_m1p1_tcr*0.5*(((x_A_s_M1p1/n_t1_clones)+tcr_p1_total+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))-(tcr_p1_total*sqrt((((((x_A_s_M1p1/n_t1_clones)+tcr_p1_total+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))/tcr_p1_total))^2-(((4*x_A_s_M1p1)/n_t1_clones)/tcr_p1_total)))))   # S1 Table S4 Rules (pTCR_p1_MHC_tot)
+    H_P1 <- pTCR_p1_MHC_total/(pTCR_p1_MHC_total+p1_50)   # S1 Table S4 Rules (H_P1)
     H_PD1_C1 <- (((x_syn_T_C1_PD1_PDL1+x_syn_T_C1_PD1_PDL2)/pd1_50))^n_pd1/((((x_syn_T_C1_PD1_PDL1+x_syn_T_C1_PD1_PDL2)/pd1_50))^n_pd1+1)   # S1 Table S4 Rules (H_PD1_C1)
     H_CD28_C1 <- (((x_syn_T_C1_CD28_CD80+x_syn_T_C1_CD28_CD86+(2*x_syn_T_C1_CD28_CD80_CD28))/cd28_cd8x_50))^n_cd28_cd8x/((((x_syn_T_C1_CD28_CD80+x_syn_T_C1_CD28_CD86+(2*x_syn_T_C1_CD28_CD80_CD28))/cd28_cd8x_50))^n_cd28_cd8x+1)   # S1 Table S4 Rules (H_CD28_C1)
     H_PD1_APC <- (((x_syn_T_APC_PD1_PDL1+x_syn_T_APC_PD1_PDL2)/pd1_50))^n_pd1/((((x_syn_T_APC_PD1_PDL1+x_syn_T_APC_PD1_PDL2)/pd1_50))^n_pd1+1)   # S1 Table S4 Rules (H_PD1_APC)
@@ -1313,7 +1313,7 @@ RuizMartinez_2022_nivolumab_qsp <- function() {
     v16 <- q_T0_T_in*vol_V_T*x_V_C_T0*(1-(x_V_T_T0/(treg_max*vol_V_T)))   # R16 T cell transport into the tumour compartment
     v17 <- k_t0_lymph_node_out*x_V_LN_T0   # R17 T cell transport out of the lymph node compartment
     v18 <- k_il2_deg*x_V_LN_IL2*m_V_LN   # R18 IL2 degradation
-    v19 <- (k_il2_cons*T_total_LN*x_V_LN_IL2)/(il2_50+x_V_LN_IL2)   # R19 IL2 consumption by T cells
+    v19 <- (k_il2_cons*T_LN_total*x_V_LN_IL2)/(il2_50+x_V_LN_IL2)   # R19 IL2 consumption by T cells
     v20 <- (k_il2_cons*x_V_LN_T0*x_V_LN_IL2)/(il2_50_treg+x_V_LN_IL2)   # R20 IL2 consumption by Tregs
     v21 <- q_t1_in*n_t1_clones   # R21 Naive T cell entry into the lymph node
     v22 <- q_t1_out*x_V_LN_nT1   # R22 Naive T cell exit from the lymph node
@@ -1574,9 +1574,9 @@ RuizMartinez_2022_nivolumab_qsp <- function() {
 
     # ---- initial conditions (S1 Table, sheet 'Table S5. Species', and the SBML
     # deposit's initial assignments) ----
-    q_V_P_Treg_CTLA4(0) <- treg_ctla4_tot
+    q_V_P_Treg_CTLA4(0) <- treg_ctla4_total
     q_V_T_C1(0) <- 1   # S1 Table S5 Species (V_T.C1 = 1 cell)
-    q_V_T_Treg_CTLA4(0) <- treg_ctla4_tot
+    q_V_T_Treg_CTLA4(0) <- treg_ctla4_total
     q_V_LN_IL2(0) <- 670.052061644   # S1 Table S5 Species prints V_LN.IL2 = 1e-24 'molarity'; the SBML deposit holds 1e-24 mol per mm^3 of V_LN, i.e. 1e-18 mol/L
     q_V_LN_P0(0) <- 670.052061644   # S1 Table S5 Species prints V_LN.P0 = 1e-24 'molarity'; the SBML deposit holds 1e-24 mol per mm^3 of V_LN, i.e. 1e-18 mol/L
     q_V_LN_P1(0) <- 670.052061644   # S1 Table S5 Species prints V_LN.P1 = 1e-24 'molarity'; the SBML deposit holds 1e-24 mol per mm^3 of V_LN, i.e. 1e-18 mol/L

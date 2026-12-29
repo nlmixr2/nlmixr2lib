@@ -96,7 +96,7 @@ Albrecht_2022_dabrafenib_qsp <- function() {
     "peripheral1_desmethyldab",
     "other_metabolites",
     "excretion",
-    "cyp3a4_free",
+    "cyp3a4_unbound",
     "cyp3a4_baseline",
     "cyp3a4_ketoconazole",
     "cyp3a4_dab",
@@ -107,7 +107,7 @@ Albrecht_2022_dabrafenib_qsp <- function() {
   )
 
   compartmentData <- list(
-    cyp3a4_free = list(
+    cyp3a4_unbound = list(
       analyte = "free CYP3A4 enzyme",
       units = "mg/L",
       specimen = "not applicable",
@@ -375,11 +375,11 @@ Albrecht_2022_dabrafenib_qsp <- function() {
     ph_mm <- k3v * central_carbodab / (k3km + central_carbodab)
     cyp2c19_mm <- k4v * central_desmethyldab / (k4km + central_desmethyldab)
 
-    d0_use <- kon_cyp3a4 * cyp3a4_free * central - koff_cyp3a4_dabrafenib * cyp3a4_dab - kcat_dabrafenib_hydroxydabrafenib * cyp3a4_dab
-    dh_use <- kon_cyp3a4_hydroxydabrafenib * cyp3a4_free * central_ohdab - k2r * cyp3a4_ohdab - kcat_hydroxydabrafenib_carboxydabrafenib * cyp3a4_ohdab
-    dd_use <- kon_cyp3a4_desmethyldabrafenib * cyp3a4_free * central_desmethyldab - k4r * cyp3a4_desmethyldab - kcat_desmethyldabrafenib_other_metabolites * cyp3a4_desmethyldab
-    b_use <- kon_cyp3a4_baseline * cyp3a4_free - k6r * cyp3a4_baseline
-    keton_use <- kon_cyp3a4_ketoconazole * cyp3a4_free * central_ketoconazole - k5r * cyp3a4_ketoconazole - k5f * cyp3a4_ketoconazole
+    d0_use <- kon_cyp3a4 * cyp3a4_unbound * central - koff_cyp3a4_dabrafenib * cyp3a4_dab - kcat_dabrafenib_hydroxydabrafenib * cyp3a4_dab
+    dh_use <- kon_cyp3a4_hydroxydabrafenib * cyp3a4_unbound * central_ohdab - k2r * cyp3a4_ohdab - kcat_hydroxydabrafenib_carboxydabrafenib * cyp3a4_ohdab
+    dd_use <- kon_cyp3a4_desmethyldabrafenib * cyp3a4_unbound * central_desmethyldab - k4r * cyp3a4_desmethyldab - kcat_desmethyldabrafenib_other_metabolites * cyp3a4_desmethyldab
+    b_use <- kon_cyp3a4_baseline * cyp3a4_unbound - k6r * cyp3a4_baseline
+    keton_use <- kon_cyp3a4_ketoconazole * cyp3a4_unbound * central_ketoconazole - k5r * cyp3a4_ketoconazole - k5f * cyp3a4_ketoconazole
 
     # Threshold-gated baseline deficit driving CYP3A4 mRNA transcription
     baseline_deficit <- cthreshold_induction - cyp3a4_baseline
@@ -390,31 +390,31 @@ Albrecht_2022_dabrafenib_qsp <- function() {
     # 3. ODE system (Supplementary_Code_2.m states c(1)-c(23), excluding
     #    unused reference curve c(6)/c(17) and neglected c(10) = E_DC)
     # CYP3A4 free and baseline-occupied pools
-    d/dt(cyp3a4_free) <- ktranslation_cyp3a4 * cyp3a4_mrna - d0_use - dh_use - dd_use - b_use - keton_use
+    d/dt(cyp3a4_unbound) <- ktranslation_cyp3a4 * cyp3a4_mrna - d0_use - dh_use - dd_use - b_use - keton_use
     d/dt(cyp3a4_baseline) <- b_use
 
     # Ketoconazole oral depot, central plasma concentration (mg/L), and CYP3A4 complex
     d/dt(depot_ketoconazole) <- -ka_ketoconazole * depot_ketoconazole
     d/dt(central_ketoconazole) <- ka_ketoconazole * depot_ketoconazole / vc_ketoconazole -
-      kon_cyp3a4_ketoconazole * cyp3a4_free * central_ketoconazole + k5r * cyp3a4_ketoconazole
+      kon_cyp3a4_ketoconazole * cyp3a4_unbound * central_ketoconazole + k5r * cyp3a4_ketoconazole
     d/dt(cyp3a4_ketoconazole) <- keton_use
 
     # Dabrafenib oral depot (mg), central concentration (mg/L), and CYP3A4 complexes
     d/dt(depot) <- -ka_dab * depot
     d/dt(central) <- ka_dab * depot / vc_dab - q_dab / vc_dab * (central - peripheral1) -
-      kon_cyp3a4 * cyp3a4_free * central + koff_cyp3a4_dabrafenib * cyp3a4_dab
+      kon_cyp3a4 * cyp3a4_unbound * central + koff_cyp3a4_dabrafenib * cyp3a4_dab
     d/dt(cyp3a4_dab) <- d0_use
     d/dt(cyp3a4_ohdab) <- dh_use
     d/dt(cyp3a4_desmethyldab) <- dd_use
 
     # Dabrafenib metabolites (central concentrations in mg/L) and excretion
     d/dt(central_ohdab) <- -kexcretion_metabolite * central_ohdab - q_dab / vc_dab * (central_ohdab - peripheral1_ohdab) -
-      kon_cyp3a4_hydroxydabrafenib * cyp3a4_free * central_ohdab + k2r * cyp3a4_ohdab + kcat_dabrafenib_hydroxydabrafenib * cyp3a4_dab
+      kon_cyp3a4_hydroxydabrafenib * cyp3a4_unbound * central_ohdab + k2r * cyp3a4_ohdab + kcat_dabrafenib_hydroxydabrafenib * cyp3a4_dab
     d/dt(central_carbodab) <- -kexcretion_metabolite * central_carbodab - q_dab / vc_dab * (central_carbodab - peripheral1_carbodab) -
       ph_mm + kcat_hydroxydabrafenib_carboxydabrafenib * cyp3a4_ohdab
     d/dt(central_desmethyldab) <- -kexcretion_metabolite * central_desmethyldab -
       q_dab / vc_dab * (central_desmethyldab - peripheral1_desmethyldab) -
-      cyp2c19_mm + ph_mm - kon_cyp3a4_desmethyldabrafenib * cyp3a4_free * central_desmethyldab + k4r * cyp3a4_desmethyldab
+      cyp2c19_mm + ph_mm - kon_cyp3a4_desmethyldabrafenib * cyp3a4_unbound * central_desmethyldab + k4r * cyp3a4_desmethyldab
     d/dt(other_metabolites) <- -kexcretion_metabolite * other_metabolites + cyp2c19_mm + kcat_desmethyldabrafenib_other_metabolites * cyp3a4_desmethyldab
     d/dt(excretion) <- kexcretion_metabolite * (central_ohdab + central_carbodab + central_desmethyldab + other_metabolites)
 
@@ -430,7 +430,7 @@ Albrecht_2022_dabrafenib_qsp <- function() {
 
     # Analytic pre-dose equilibrium initial conditions for CYP3A4 (Appendix A)
     ef0 <- (k6r / kon_cyp3a4_baseline * etot0) / (1 + k6r / kon_cyp3a4_baseline)
-    cyp3a4_free(0) <- ef0
+    cyp3a4_unbound(0) <- ef0
     cyp3a4_baseline(0) <- etot0 - ef0
 
     # Absorption lag time applies only to HPMC capsules (FORM_SOLUTION = 0)
@@ -444,13 +444,13 @@ Albrecht_2022_dabrafenib_qsp <- function() {
     Cc_ketoconazole <- central_ketoconazole * 1000
 
     # Total CYP3A4 enzyme pool and cumulative relative excretion (%)
-    cyp3a4_total <- cyp3a4_free + cyp3a4_baseline + cyp3a4_dab +
+    cyp3a4_total <- cyp3a4_unbound + cyp3a4_baseline + cyp3a4_dab +
       cyp3a4_ohdab + cyp3a4_desmethyldab + cyp3a4_ketoconazole
-    total_dab_rel <- central + central_ohdab + central_carbodab +
+    dab_rel_total <- central + central_ohdab + central_carbodab +
       central_desmethyldab + other_metabolites + excretion
     excretion_pct <- 0
-    if (total_dab_rel > 0) {
-      excretion_pct <- 100 * excretion / total_dab_rel
+    if (dab_rel_total > 0) {
+      excretion_pct <- 100 * excretion / dab_rel_total
     }
   })
 }

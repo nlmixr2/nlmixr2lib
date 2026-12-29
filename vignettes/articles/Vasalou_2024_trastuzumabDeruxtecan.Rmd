@@ -80,7 +80,7 @@ equations map as follows.
 | Model element | Source location |
 |---|---|
 | In-vitro medium ADC (`media_adc`) | Appendix S1 Eq 2, multiplied through by MV so the state is an amount |
-| Bound, endosomal ADC per cell (`cell_bound_adc`, `cell_endo_adc`) | Eqs 3-4 |
+| Bound, endosomal ADC per cell (`cell_adc_bound`, `cell_endo_adc`) | Eqs 3-4 |
 | Intracellular and medium DXd (`cell_dxd`, `media_dxd`) | Eqs 5-6 |
 | DAR decay | Eqs 7 and 11 |
 | `Cmedia_dxd`, `Ccell_dxd` | Eqs 8-9 |

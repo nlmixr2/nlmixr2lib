@@ -574,7 +574,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     a_apc <- fixed(9e-08); label("Surface area of the APC APC Surface Area (dm^2)")  # SBML A_APC = 900 micrometer^2
     k_m1p0_tcr_on <- fixed(8.64e-06); label("Rate of TCR binding to MHC-peptide complex Rate of TCR Binding (dm^2/(count*day))")  # SBML k_M1p0_TCR_on = 1 1/(second*molecule/micrometer^2)
     k_m1p0_tcr_off <- fixed(86400); label("Rate of TCR unbinding from MHC-peptide complex Rate of TCR Unbinding (1/day)")  # SBML k_M1p0_TCR_off = 1 1/second
-    tcr_p0_tot <- fixed(1.0381308067e+12); label("Total number of TCR molecules per naive T cell Number of TCR Molecules on Naive T Cells per Unit ... (count/dm^2)")  # SBML TCR_p0_tot = 103.8130807 molecule/micrometer^2
+    tcr_p0_total <- fixed(1.0381308067e+12); label("Total number of TCR molecules per naive T cell Number of TCR Molecules on Naive T Cells per Unit ... (count/dm^2)")  # SBML TCR_p0_tot = 103.8130807 molecule/micrometer^2
     k_p1_up <- fixed(14.4); label("Rate of antigen uptake by APCs Rate of Antigen Uptake (1/(count*day))")  # SBML k_P1_up = 14.4 1/day/cell
     k_xp1_deg <- fixed(2); label("Rate of extracellular antigen degradation Rate of Antigen Degradation in the Extracellular Space (1/day)")  # SBML k_xP1_deg = 2 1/day
     k_antigen1_deg <- fixed(17.28); label("Rate of endosomal antigen degradation Rate of Antigen Degradation in Endosomes (1/day)")  # SBML k_P1_deg = 17.28 1/day
@@ -588,7 +588,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     k_m1p1_tcr_p <- fixed(86400); label("Rate of MHC-peptide-TCR complex modification (1/day)")  # SBML k_M1p1_TCR_p = 1 1/second
     phi_m1p1_tcr <- fixed(7776); label("Rate at which a maximally modified MHC-peptide-TCR complex becomes non-signalling (1/day)")  # SBML phi_M1p1_TCR = 0.09 1/second
     n_m1p1_tcr <- fixed(10); label("Number of modifcation steps for MHC-peptide-TCR complex Number of Intermediate Steps (unitless)")  # SBML N_M1p1_TCR = 10 dimensionless
-    tcr_p1_tot <- fixed(1.0381308067e+12); label("Total number of TCR molecules per naive T cell Number of TCR Molecules on Naive T Cells per Unit ... (count/dm^2)")  # SBML TCR_p1_tot = 103.8130807 molecule/micrometer^2
+    tcr_p1_total <- fixed(1.0381308067e+12); label("Total number of TCR molecules per naive T cell Number of TCR Molecules on Naive T Cells per Unit ... (count/dm^2)")  # SBML TCR_p1_tot = 103.8130807 molecule/micrometer^2
     kon_pd1_pdl1 <- fixed(8.3691151892e-07); label("2D kon of PD-1-PD-L1 binding (dm^2/(count*day))")  # SBML kon_PD1_PDL1 = 0.05833333333 1/(micromolarity*nanometer*second)
     apd1 <- fixed(0); label("Anti-PD-1 antibody concentration (not dosed) (count/L)")  # SBML aPD1 = 0 molarity
     q_P_atezolizumab <- fixed(6.0285045744e-06); label("Atezolizumab central-peripheral volumetric flow (L/day)")  # SBML q_P_atezolizumab = 6.97743585e-08 milliliter/second
@@ -749,15 +749,15 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     # ---- repeated-assignment rules ----
     C_total <- x_V_T_C1
     T_total <- x_V_T_T1+x_V_T_T0
-    T_total_LN <- x_V_LN_T1
+    T_LN_total <- x_V_LN_T1
     N_aT <- n0+((n_il2*x_V_LN_IL2)/(il2_50+x_V_LN_IL2))
     Tregs_ <- x_V_T_T0
-    H_APC <- (n_sites_apc*x_V_LN_APC)/((n_sites_apc*x_V_LN_APC)+T_total_LN+1)
-    H_mAPC <- (n_sites_apc*x_V_LN_mAPC)/((n_sites_apc*x_V_LN_mAPC)+T_total_LN+1)
-    pTCR_p0_MHC_tot <- 0.5*(((x_A_s_M1p0/n_t0_clones)+tcr_p0_tot+(k_m1p0_tcr_off/k_m1p0_tcr_on))-(tcr_p0_tot*sqrt((((((x_A_s_M1p0/n_t0_clones)+tcr_p0_tot+(k_m1p0_tcr_off/k_m1p0_tcr_on))/tcr_p0_tot))^2-(((4*x_A_s_M1p0)/n_t0_clones)/tcr_p0_tot)))))
-    H_P0 <- pTCR_p0_MHC_tot/(pTCR_p0_MHC_tot+p0_50)
-    pTCR_p1_MHC_tot <- (a_k_M1p1_TCR_off/(a_k_M1p1_TCR_off+a_phi_M1p1_TCR))*((a_k_M1p1_TCR_p/(a_k_M1p1_TCR_off+a_k_M1p1_TCR_p)))^n_m1p1_tcr*0.5*(((x_A_s_M1p1/n_t1_clones)+tcr_p1_tot+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))-(tcr_p1_tot*sqrt((((((x_A_s_M1p1/n_t1_clones)+tcr_p1_tot+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))/tcr_p1_tot))^2-(((4*x_A_s_M1p1)/n_t1_clones)/tcr_p1_tot)))))
-    H_P1 <- pTCR_p1_MHC_tot/(pTCR_p1_MHC_tot+p1_50)
+    H_APC <- (n_sites_apc*x_V_LN_APC)/((n_sites_apc*x_V_LN_APC)+T_LN_total+1)
+    H_mAPC <- (n_sites_apc*x_V_LN_mAPC)/((n_sites_apc*x_V_LN_mAPC)+T_LN_total+1)
+    pTCR_p0_MHC_total <- 0.5*(((x_A_s_M1p0/n_t0_clones)+tcr_p0_total+(k_m1p0_tcr_off/k_m1p0_tcr_on))-(tcr_p0_total*sqrt((((((x_A_s_M1p0/n_t0_clones)+tcr_p0_total+(k_m1p0_tcr_off/k_m1p0_tcr_on))/tcr_p0_total))^2-(((4*x_A_s_M1p0)/n_t0_clones)/tcr_p0_total)))))
+    H_P0 <- pTCR_p0_MHC_total/(pTCR_p0_MHC_total+p0_50)
+    pTCR_p1_MHC_total <- (a_k_M1p1_TCR_off/(a_k_M1p1_TCR_off+a_phi_M1p1_TCR))*((a_k_M1p1_TCR_p/(a_k_M1p1_TCR_off+a_k_M1p1_TCR_p)))^n_m1p1_tcr*0.5*(((x_A_s_M1p1/n_t1_clones)+tcr_p1_total+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))-(tcr_p1_total*sqrt((((((x_A_s_M1p1/n_t1_clones)+tcr_p1_total+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))/tcr_p1_total))^2-(((4*x_A_s_M1p1)/n_t1_clones)/tcr_p1_total)))))
+    H_P1 <- pTCR_p1_MHC_total/(pTCR_p1_MHC_total+p1_50)
     aPDL1 <- x_V_T_atezolizumab
     PD1_PDLX_syn_T1_C1 <- q_syn_T1_C1_PD1_PDL1 + delta_pdl2*q_syn_T1_C1_PD1_PDL2   # Supplementary Eqs 8 and 10: complexes in the synapse
     H_PD1_C1 <- (PD1_PDLX_syn_T1_C1/k_pd1_pdlx)^n_pd1/((PD1_PDLX_syn_T1_C1/k_pd1_pdlx)^n_pd1 + 1)
@@ -799,7 +799,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     v19 <- q_T1_T_in*vol_V_T*x_V_C_T1   # R19: V_C.T1 -> V_T.T1
     v20 <- k_t1_lymph_node_out*x_V_LN_T1   # R20: V_LN.T1 -> V_C.T1
     v21 <- k_il2_deg*x_V_LN_IL2*m_V_LN   # R21: V_LN.IL2 -> null
-    v22 <- (k_il2_cons*T_total_LN*x_V_LN_IL2)/(il2_50+x_V_LN_IL2)   # R22: V_LN.IL2 -> null
+    v22 <- (k_il2_cons*T_LN_total*x_V_LN_IL2)/(il2_50+x_V_LN_IL2)   # R22: V_LN.IL2 -> null
     v23 <- k_il2_sec*x_V_LN_aT1   # R23: null -> V_LN.IL2
     v24 <- (((k_c_t1*x_V_T_T1*x_V_T_C1)/(C_total+T_total+1))*(1-H_PD1_C1))+(((k_c_btcell*x_V_T_T1*x_V_T_C1)/(C_total+T_total+1))*H_CEA_C1_T1)+(((k_c_btreg*x_V_T_T1*x_V_T_C1)/(C_total+T_total+1))*H_CEA_C1_T0)   # R24: V_T.C1 -> V_T.C_x
     v25 <- q_t0_in*n_t0_clones   # R25: null -> V_LN.nT0

@@ -71,8 +71,8 @@ LoPresti_2022_zoledronicAcid_model1_continuous <- function() {
     # Section 2.2: kG = (kXG + kXGZ) * G0 = kXGtot * G0, the production rate
     # that holds IPP at G0 in the absence of ZA (Table 4: kXGtot = 13.35 /h,
     # kG = 169.7 pmol/mgprot/h).
-    kxgtot <- kdeg_ipp_irreducible + kxgz
-    kin <- kxgtot * rbase
+    kxg_total <- kdeg_ipp_irreducible + kxgz
+    kin <- kxg_total * rbase
 
     # Eq 1 (chi_pulse = 0) and Eq 2. rho_zy converts uM in the medium to
     # pmol/mg protein in the cells, so Z + rho_zy * Y is conserved by the

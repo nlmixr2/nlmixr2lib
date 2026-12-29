@@ -200,8 +200,6 @@ agp_kslow
 agp_slope
 ahl_pcp
 ahl_tp
-ahrtot
-akt_tot
 aktp_0
 alag_ibr
 alb0
@@ -302,7 +300,6 @@ at1_liver
 at1_muscle
 at1_si
 at1_skin
-atot
 attr0
 auc10_metab
 auc10_th302
@@ -1085,9 +1082,6 @@ db4_exact5
 db4_exact6
 db4_exact7
 db4_exact9
-dbound_abl
-dbound_nor
-dbound_tum
 dbp2_drop
 dbp3_drop
 dbp4_drop
@@ -1212,9 +1206,6 @@ dens_gprc5d_tumor
 dens_loss_mci
 dens_skin
 dfprog
-dfree_abl
-dfree_nor
-dfree_tum
 di_efv_ftc
 di_efv_tfv
 di_tfv_ftc
@@ -1389,14 +1380,12 @@ e2_e3_0
 e2_e3p_0
 e2_ref
 e2_scale_pic_b1
-e2_tot
 e2frac50
 e2gam
 e2ref
 e2slope
 e3174l158_k
 e3_0
-e3_tot
 e4_0
 e50_e3174
 e6apct
@@ -1496,7 +1485,6 @@ effref_tio_dpi
 effref_tio_smi
 effref_vi
 effref_vil
-efftot
 efloss
 efp
 efpl
@@ -1550,7 +1538,6 @@ eren_cip
 eren_px
 eren_thp
 erf50
-erk_tot
 erkp_0
 es50
 esa_cecum
@@ -1768,7 +1755,6 @@ fap_pos_pct
 fat
 fatigue_base2
 fatigue_base3
-faucmic_split
 fbclint_dam
 fbclint_twiv
 fbclint_twpo
@@ -2060,53 +2046,7 @@ ftissue_dxo
 ftissue_dxoglu
 ftissue_gli
 ftissue_los
-fua_kca
-fua_max
-fub
-fub_mdz
-fub_met
-fub_perp
-fub_vori
-fuc50
-fuelf
-fug
-fug_mdz
-fug_perp
-fuh_mdz
-fuh_perp
-fuhep
-fuk
-fumedi
-funb_cst
-funi_lumen
-funi_plasma
-funi_pmn_cyto
-funi_tissue
 funit
-fup_abe
-fup_m18
-fup_m2
-fup_m20
-fupref_perpetrator
-fupref_perpetrator2
-futa_deha
-futa_meha
-futb_deha
-futb_meha
-futg_deha
-futg_meha
-futh_deha
-futh_meha
-futk_deha
-futk_meha
-futlg_deha
-futlg_meha
-futli_deha
-futli_meha
-futm_deha
-futm_meha
-futsp_deha
-futsp_meha
 fvas_fcot
 fvas_mcot
 fvbi
@@ -2261,7 +2201,6 @@ gq0
 graft_splenocytes
 growth
 growth_pd
-gs_tot
 gsec
 gsec_ab40_ec50
 gsec_ab40_emax
@@ -2274,7 +2213,6 @@ gshmax
 gso
 gsolu
 gthresh
-gtot
 gtp
 gu_cyp3a4_km
 gu_cyp3a4_vmax
@@ -2337,7 +2275,6 @@ hep_0
 hep_a
 hep_b
 hep_c
-hep_tot
 hepatocellularity
 hfdec50
 hfdemax
@@ -2601,7 +2538,6 @@ ir_neu
 is0
 isg_pre
 isv_cv_ai
-isv_cv_bd
 it50_rm_bal
 it50_rm_nasal
 iv_dose
@@ -3278,7 +3214,6 @@ kef_duodenum
 kef_ileum
 kef_jejunum
 keff_enzyme_ketoconazole
-kefutp
 kehr
 kelaln
 keli
@@ -3344,9 +3279,6 @@ kforward_mcl1_puma
 kforward_mcl1_tbid
 kforward_olig
 kfromper
-kfudp
-kfump
-kfutp
 kg_decrease_aru
 kg_decrease_atcc
 kg_deha
@@ -3544,7 +3476,6 @@ kmature_nk_lv
 kmax_bde
 kmax_bde_morphine
 kmax_cl
-kmax_total_target
 kmdes
 kme3
 kmemin_bripm
@@ -3985,7 +3916,6 @@ lb_exp_moxi_e
 lb_exp_moxi_h
 lb_mcv
 lb_mer
-lb_rad_tot
 lb_van
 lba
 lba1
@@ -4232,7 +4162,6 @@ ldil6
 ldisp
 ldissmax
 ldks
-ldltot
 ldmap
 ldmard
 ldmax
@@ -4364,8 +4293,6 @@ lf3_mups225
 lf3_mups30
 lf3_solution
 lf5
-lf_bd_gb
-lf_bd_gut
 lf_c50star_c
 lf_c50star_e
 lf_eskd
@@ -4405,7 +4332,6 @@ lfconv_iso
 lfconv_pho
 lfcorr_gfr
 lfcortical
-lfcrntot
 lfday1
 lfdbs
 lfdbs_taz
@@ -4472,7 +4398,6 @@ lfpreh_old
 lfprior_dose
 lfracr0_m0
 lfrectal
-lfree_fet
 lfrn_cysmer
 lfrn_gluc
 lfrn_pcm
@@ -4482,17 +4407,6 @@ lfsc_le54
 lfsct
 lfsn38
 lftab_rtv
-lftot
-lfubb
-lfubm1
-lfubm2
-lfuccsf
-lfugfr
-lfuk
-lfulira
-lfulys_fnilys
-lfusema
-lfuvcsf
 lfvb
 lfvm
 lfw2
@@ -5049,7 +4963,6 @@ lkdj
 lkdk_atcc
 lkdk_en591
 lkdmax
-lkdmaxtot
 lkdoub
 lkdpl
 lkdratio
@@ -5149,12 +5062,7 @@ lkhm
 lkhsa
 lki1
 lki2
-lki_bd_ald
-lki_bd_etoh
-lki_bd_ghb
 lki_buparlisib
-lki_etoh_bd
-lki_ghb_bd
 lki_hydroxycholesterol_4beta
 lki_mao_harmaline
 lki_oat13
@@ -5506,7 +5414,6 @@ llamccsf
 llamcens_haz
 llamvcsf
 lldlc
-lldltot
 lleeact
 lleuknrm_rr
 lleuknrm_tn
@@ -5568,7 +5475,6 @@ lmt
 lmtp
 lmtpos
 lmtt12
-lmu_u
 lmut_raw
 lmwab
 lmwadc
@@ -5998,7 +5904,6 @@ lri0
 lri1
 lri2
 lric50
-lrisctot
 lrk
 lrkmbm
 lrkml
@@ -6016,9 +5921,6 @@ lrsd_acute
 lrsd_chronic
 lrso
 lrt50_clup_scale
-lrtota
-lrtotb
-lrtotp
 lrtumor
 ls0
 ls0_mtd_pop1_l1
@@ -6199,8 +6101,6 @@ lt_dna_spleen
 lt_gut_por_goca
 lt_gut_por_oca
 lt_gut_por_toca
-lt_liv_bd_goca
-lt_liv_bd_toca
 lt_liv_sin_conj
 lt_liv_sin_oca
 lt_macro_heart
@@ -6253,7 +6153,6 @@ ltesc
 ltet1
 ltet2
 ltfrpt
-ltfrtotn
 ltg
 ltg_cy_basal
 ltg_er_basal
@@ -6317,7 +6216,6 @@ ltr
 ltr0_mpr
 ltr_danirixin
 ltr_pbo
-ltransporter_tot
 ltrefill_dur
 ltrefill_onset
 ltreg_e0
@@ -6358,8 +6256,6 @@ lumped20
 lung_weight
 lurine_output_nadir
 lustim50
-lutfr0_bbb
-lutfr0_bcsfb
 lv
 lv0_s1
 lv0_s2
@@ -6432,8 +6328,6 @@ lvstrong
 lvt_coef
 lvt_dimer
 lvtight
-lvtot
-lvu1_initial
 lvua
 lvubr1
 lvubr2
@@ -6572,7 +6466,6 @@ mech_fb
 mech_kinpre
 mech_ktrpre
 mech_mch
-mek_tot
 mer_on_ic50cip
 met1g
 met1s
@@ -6667,7 +6560,6 @@ mrp4_sd0
 mrp4_t50
 msd_mean
 msecr
-mstot
 mstot_pecdf
 mstot_tcdd
 mtime2
@@ -6933,14 +6825,11 @@ pbo_hba1c
 pbo_ins
 pbo_mdg_val
 pbo_noins
-pbound_nor
-pbound_tum
 pbsf_duodenum
 pbsf_ileum
 pbsf_jejunum
 pcarb
 pcc50_kill
-pct_bound_hbv
 pct_chmwk_basal
 pct_cpb_noint
 pct_tcm
@@ -6982,8 +6871,6 @@ pfmax_addon
 pfmax_mixed
 pfmax_naive
 pfmax_nonnaive
-pfree_nor
-pfree_tum
 pgp_hill
 pgp_sd0
 pgp_t50
@@ -7009,12 +6896,6 @@ ph_lysosome
 ph_sol_ref
 ph_stomach
 ph_stomach_fed
-ph_u_cd
-ph_u_cd_cim
-ph_u_dt
-ph_u_dt_cim
-ph_u_pt
-ph_u_pt_cim
 ph_ua_int
 phase_hr
 phd_total
@@ -7035,7 +6916,6 @@ phmax_naive
 phmax_nonnaive
 phs1
 phs2
-pi3k_tot
 pi3ka_ec_prolif_ec50
 pi3ka_ec_prolif_emax
 pi3ka_ecact_apop_ic50
@@ -7084,7 +6964,6 @@ pi3kg_treg_prolif_ec50
 pi3kg_treg_prolif_emax
 pi3kp_0
 pi_nor
-pi_tot
 pi_tum
 pi_vas
 pinact
@@ -7150,7 +7029,6 @@ pow_prazosin
 pow_tnf_alt
 powka
 pp2a
-pp2a_tot
 ppampa_deha
 ppampa_meha
 ppm_per_umol
@@ -7261,7 +7139,6 @@ psp_spleen_mild
 psp_spleen_mod
 psp_spleen_sev
 psscore
-pten_tot
 ptum50_pd1
 puma0
 pv
@@ -7286,7 +7163,6 @@ qh_per_kg075
 qka
 qmilk_int
 qmilk_slp
-qtotal
 qu_dt_cd
 qu_pt_dt
 qurinec
@@ -7397,11 +7273,9 @@ raf
 raf_bcrp
 raf_oat3
 raf_pgp
-raf_tot
 rafp_0
 rank_rankl0
 rap
-rasgdp_tot
 rate_diet
 rate_implant
 rate_overexpr_str
@@ -7409,15 +7283,6 @@ ratio_ab
 ratio_cas1
 ratio_cd4_cd8
 ratio_cl_int_g_1ohm
-ratio_ed50_totalvte
-ratio_ed50_totalvte_bthr
-ratio_ed50_totalvte_dfxa
-ratio_ed50_totalvte_heparin
-ratio_ed50_totalvte_ifxa
-ratio_ed50_totalvte_lmwh
-ratio_ed50_totalvte_mixed
-ratio_ed50_totalvte_uthr
-ratio_ed50_totalvte_warfarin
 ratio_ed50_ximelagatran_presurg
 ratio_edbld_bthr
 ratio_edbld_dfxa
@@ -7538,7 +7403,6 @@ ric_bripm
 ric_intm
 ric_ipm
 rim
-risctot
 risk_a1
 risk_a2
 risk_a3
@@ -7640,7 +7504,6 @@ s_c2c
 s_cap_neg
 s_fi
 s_fl
-s_free
 s_g190s
 s_ind
 s_k103n
@@ -7758,7 +7621,6 @@ shape_early_ris
 shape_haz
 shape_late_ris
 shape_loglogistic
-shc_tot
 shift_diurnal
 shift_fluoxetine
 shift_peak_diurnal
@@ -7771,7 +7633,6 @@ sigma_alb_s
 sigma_c2c
 sigma_colon_healthy
 sigma_colon_ibd
-sigma_free
 sigma_g190s_efv
 sigma_is_act
 sigma_is_drug
@@ -7944,7 +7805,6 @@ t_mps_up
 t_np
 t_start
 t_sto_out
-t_u_out
 t_vpeak_arm
 tact_gi
 tat_int
@@ -8135,7 +7995,6 @@ tr1
 tr2
 tr3
 trait_c2c0
-trait_free0
 transc
 transition_rate_vk_central_to_peripheral
 transition_rate_vk_peripheral_to_central
@@ -8177,7 +8036,6 @@ ttau
 ttd_d
 ttd_rate
 ttvin
-tub_tot
 tumor_bm0
 tumor_bm0_all
 tumor_cell_density
@@ -8336,8 +8194,6 @@ vmax5_3
 vmax5_4
 vmaxc1
 vmaxc1o
-vmaxclu
-vmaxclu1
 vmaxkid0
 vmb
 vmic
@@ -8377,7 +8233,6 @@ vratio_blood
 vrr
 vslow
 vt_exp
-vtot_b
 vua
 vv1
 vv2

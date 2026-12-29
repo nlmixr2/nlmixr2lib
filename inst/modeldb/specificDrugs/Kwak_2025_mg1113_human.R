@@ -137,7 +137,7 @@ Kwak_2025_mg1113_human <- function() {
     #    the two drug states are carried as amounts rather than as the
     #    paper's concentrations; the ODEs below are the paper's equations
     #    multiplied through by their compartment volumes.
-    cfree <- central / vc
+    Cc_unbound <- central / vc
     cper  <- peripheral1 / vp
 
     # 4. ODE system
@@ -146,18 +146,18 @@ Kwak_2025_mg1113_human <- function() {
 
     d/dt(central)     <- k_depot_central * depot +
                          k_transit1_central * transit1 +
-                         q * (cper - cfree) +
+                         q * (cper - Cc_unbound) +
                          vc * koff * (amtfpi + astfpi) -
-                         vc * kon * cfree * (mtfpi + stfpi) -
+                         vc * kon * Cc_unbound * (mtfpi + stfpi) -
                          kel * central
 
-    d/dt(peripheral1) <- q * (cfree - cper)
+    d/dt(peripheral1) <- q * (Cc_unbound - cper)
 
-    d/dt(mtfpi)       <- ksynm - kdegm * mtfpi + koff * amtfpi - kon * mtfpi * cfree
-    d/dt(stfpi)       <- ksyns - kdegs * stfpi + koff * astfpi - kon * stfpi * cfree
+    d/dt(mtfpi)       <- ksynm - kdegm * mtfpi + koff * amtfpi - kon * mtfpi * Cc_unbound
+    d/dt(stfpi)       <- ksyns - kdegs * stfpi + koff * astfpi - kon * stfpi * Cc_unbound
 
-    d/dt(amtfpi)      <- kon * mtfpi * cfree - (koff + kintm) * amtfpi
-    d/dt(astfpi)      <- kon * stfpi * cfree - (koff + kints) * astfpi
+    d/dt(amtfpi)      <- kon * mtfpi * Cc_unbound - (koff + kintm) * amtfpi
+    d/dt(astfpi)      <- kon * stfpi * Cc_unbound - (koff + kints) * astfpi
 
     # 5. Endogenous initial conditions (Supplementary Material section 4)
     mtfpi(0) <- mtfpi_b
@@ -165,7 +165,7 @@ Kwak_2025_mg1113_human <- function() {
 
     # 6. Outputs (nM). Both assays detect the FREE form (Kwak 2025 section
     #    2.1). The paper reports no residual-error model, so none is applied.
-    Cc    <- cfree
+    Cc    <- Cc_unbound
     sTFPI <- stfpi
   })
 }

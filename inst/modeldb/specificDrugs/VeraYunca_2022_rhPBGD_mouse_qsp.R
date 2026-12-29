@@ -40,7 +40,10 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     "theta_pbgd_s",
     "theta_pbgd_l",
     "theta_por1_0",
-    "s_serum_liver"
+    "s_serum_liver",
+    "lk_urine_ala",
+    "lk_urine_pbg",
+    "lk_urine_tpor"
   )
 
   units <- list(
@@ -55,9 +58,9 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     "h_pbg",
     "h_tpor",
     "h_heme",
-    "u_ala",
-    "u_pbg",
-    "u_tpor"
+    "urine_ala",
+    "urine_pbg",
+    "urine_tpor"
   )
 
   compartmentData <- list(
@@ -115,19 +118,19 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    u_ala = list(
+    urine_ala = list(
       analyte = "urinary 5-aminolevulinic acid (ALA)",
       units = "pmol/mg creatinine",
       specimen = "urine",
       verified = TRUE
     ),
-    u_pbg = list(
+    urine_pbg = list(
       analyte = "urinary porphobilinogen (PBG)",
       units = "pmol/mg creatinine",
       specimen = "urine",
       verified = TRUE
     ),
-    u_tpor = list(
+    urine_tpor = list(
       analyte = "urinary total porphyrins (tPOR)",
       units = "pmol/mg creatinine",
       specimen = "urine",
@@ -297,15 +300,15 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     # identified, selected via local sensitivity analysis).
 
     # ---- Urinary excretion of heme precursors (Table 2; Equation 8) ---------
-    lku_ala <- log(12200)
+    lk_urine_ala <- log(12200)
     label("Urinary excretion rate constant for ALA (1/h)")
     # Table 2, row 'Ku,ALA': 12200 h^-1 (95% CI 10845-13655).
 
-    lku_pbg <- log(1190)
+    lk_urine_pbg <- log(1190)
     label("Urinary excretion rate constant for PBG (1/h)")
     # Table 2, row 'Ku,PBG': 1190 h^-1 (95% CI 815-1554).
 
-    lku_tpor <- log(0.23)
+    lk_urine_tpor <- log(0.23)
     label("Urinary excretion rate constant for total porphyrins (1/h)")
     # Table 2, row 'Ku,tPOR': 0.23 h^-1 (95% CI 0.20-0.26).
 
@@ -367,15 +370,15 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     # Table 1, row 'Error model (%)': 32.9% (95% CI 27-38%); Methods: additive
     # error on log-transformed observations.
 
-    expSd_u_ala <- 0.748
+    expSd_urine_ala <- 0.748
     label("Log-scale residual SD for 24 h urinary ALA amount (ln pmol/mg)")
     # Table 2, row 'ALA error model': 0.748 log(pmol/mg creatinine) (95% CI 0.708-0.792).
 
-    expSd_u_pbg <- 0.751
+    expSd_urine_pbg <- 0.751
     label("Log-scale residual SD for 24 h urinary PBG amount (ln pmol/mg)")
     # Table 2, row 'PBG error model': 0.751 log(pmol/mg creatinine) (95% CI 0.713-0.792).
 
-    expSd_u_tpor <- 0.799
+    expSd_urine_tpor <- 0.799
     label("Log-scale residual SD for 24 h urinary tPOR amount (ln pmol/mg)")
     # Table 2, row 'tPOR error model': 0.799 log(pmol/mg creatinine) (95% CI 0.751-0.854).
   })
@@ -403,9 +406,9 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     kenz <- exp(lkenz)
     vmax <- exp(lvmax)
     km <- vmax / kenz
-    ku_ala <- exp(lku_ala)
-    ku_pbg <- exp(lku_pbg)
-    ku_tpor <- exp(lku_tpor)
+    k_urine_ala <- exp(lk_urine_ala)
+    k_urine_pbg <- exp(lk_urine_pbg)
+    k_urine_tpor <- exp(lk_urine_tpor)
 
     # ---- 3. Baseline initial conditions (Figure S2) -------------------------
     h_ala_0 <- 1
@@ -458,14 +461,14 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     b_pbg <- h_pbg
     b_por1 <- theta_pbgd_s * Cc * b_pbg + h_tpor * f_por1
 
-    d/dt(u_ala) <- ku_ala * (b_ala^gamma_ala)
-    d/dt(u_pbg) <- ku_pbg * (b_pbg^gamma_pbg)
-    d/dt(u_tpor) <- ku_tpor * (b_por1^gamma_tpor)
+    d/dt(urine_ala) <- k_urine_ala * (b_ala^gamma_ala)
+    d/dt(urine_pbg) <- k_urine_pbg * (b_pbg^gamma_pbg)
+    d/dt(urine_tpor) <- k_urine_tpor * (b_por1^gamma_tpor)
 
     # ---- 8. Observations and log-normal residual error ----------------------
     Cc ~ lnorm(expSd)
-    u_ala ~ lnorm(expSd_u_ala)
-    u_pbg ~ lnorm(expSd_u_pbg)
-    u_tpor ~ lnorm(expSd_u_tpor)
+    urine_ala ~ lnorm(expSd_urine_ala)
+    urine_pbg ~ lnorm(expSd_urine_pbg)
+    urine_tpor ~ lnorm(expSd_urine_tpor)
   })
 }

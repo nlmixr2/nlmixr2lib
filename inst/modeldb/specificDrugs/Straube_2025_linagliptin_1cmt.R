@@ -90,8 +90,8 @@ Straube_2025_linagliptin_1cmt <- function() {
 
     # Observations. Figure 5c plots total drug (DT) and the FTBR (Equation 28).
     Cc          <- (central + complex) / vc
-    totalTarget <- (target + complex) / vc
-    freeTarget  <- target / vc
-    ftbr        <- freeTarget / rbase_target
+    target_total <- (target + complex) / vc
+    target_unbound  <- target / vc
+    ftbr        <- target_unbound / rbase_target
   })
 }

@@ -60,7 +60,7 @@ Shi_2022_methadone_rcyp <- function() {
     "pk_r",
     "ph_r",
     "rcl_r",
-    "fup_r",
+    "fu_plasma_r",
     "vm2b6_r",
     "vm3a4_r",
     "vm2c19_r",
@@ -77,7 +77,7 @@ Shi_2022_methadone_rcyp <- function() {
     "pk_s",
     "ph_s",
     "rcl_s",
-    "fup_s",
+    "fu_plasma_s",
     "vm2b6_s",
     "vm3a4_s",
     "vm2c19_s",
@@ -332,7 +332,7 @@ Shi_2022_methadone_rcyp <- function() {
     label("R-methadone renal clearance (L/h)") # Table S5 / code RCLRmet = 1.8 (Ke 2014)
     mw_r <- fixed(309.4)
     label("R-methadone molecular weight (g/mol)") # code MWRmet = 309.4
-    fup_r <- fixed(0.16)
+    fu_plasma_r <- fixed(0.16)
     label("R-methadone fraction unbound in plasma (unitless)") # code fupRmet = 0.16 (Ke 2014)
     bpr_r <- fixed(0.7)
     label("R-methadone blood:plasma ratio (unitless)") # code BPr = 0.7 (Hsu 2013; assumed equal for the enantiomers, Badhan 2019)
@@ -377,7 +377,7 @@ Shi_2022_methadone_rcyp <- function() {
     label("S-methadone renal clearance (L/h)") # Table S5 / code RCLSmet = 1.1 (Ke 2014)
     mw_s <- fixed(309.4)
     label("S-methadone molecular weight (g/mol)") # code MWSmet = 309.4
-    fup_s <- fixed(0.12)
+    fu_plasma_s <- fixed(0.12)
     label("S-methadone fraction unbound in plasma (unitless)") # code fupSmet = 0.12 (Ke 2014)
     bpr_s <- fixed(0.7)
     label("S-methadone blood:plasma ratio (unitless)") # code BPr = 0.7 (Hsu 2013; assumed equal for the enantiomers, Badhan 2019)
@@ -469,8 +469,8 @@ Shi_2022_methadone_rcyp <- function() {
     cvk_r <- ck_r / pk_r
     ch_r <- heart_r / vh
     cvh_r <- ch_r / ph_r
-    clu_r <- lung_r / vlu
-    calu_r <- clu_r / plu_r
+    c_lung_r <- lung_r / vlu
+    calu_r <- c_lung_r / plu_r
     ca_r <- art_r / va
     cv_r <- ven_r / vv
 
@@ -489,8 +489,8 @@ Shi_2022_methadone_rcyp <- function() {
     cvk_s <- ck_s / pk_s
     ch_s <- heart_s / vh
     cvh_s <- ch_s / ph_s
-    clu_s <- lung_s / vlu
-    calu_s <- clu_s / plu_s
+    c_lung_s <- lung_s / vlu
+    calu_s <- c_lung_s / plu_s
     ca_s <- art_s / va
     cv_s <- ven_s / vv
 
@@ -578,9 +578,9 @@ Shi_2022_methadone_rcyp <- function() {
     # ==================================================================
     cvblood_r <- cv_r * mw_r
     cheart_r <- cvh_r * mw_r
-    fcheart_r <- cheart_r * fup_r / bpr_r
+    cheart_r_unbound <- cheart_r * fu_plasma_r / bpr_r
     cvblood_s <- cv_s * mw_s
     cheart_s <- cvh_s * mw_s
-    fcheart_s <- cheart_s * fup_s / bpr_s
+    cheart_s_unbound <- cheart_s * fu_plasma_s / bpr_s
   })
 }

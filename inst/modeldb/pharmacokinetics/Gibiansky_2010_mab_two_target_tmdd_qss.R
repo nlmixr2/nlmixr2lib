@@ -15,7 +15,7 @@ Gibiansky_2010_mab_two_target_tmdd_qss <- function() {
   # Spelled-out soluble-target identity, matching the S / M naming of the
   # sibling full model. The membrane target has no state here: Eqs 12-17
   # replace it with a Michaelis-Menten elimination term.
-  paper_specific_compartments <- c("total_target_soluble")
+  paper_specific_compartments <- c("target_soluble_total")
 
   # `central` holds the AMOUNT Ctot * Vc of total (free + drug-S-target
   # complex) drug; the paper's Eq 14 is written for the concentration Ctot
@@ -39,7 +39,7 @@ Gibiansky_2010_mab_two_target_tmdd_qss <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    total_target_soluble = list(
+    target_soluble_total = list(
       analyte = "soluble target S, free plus antibody-bound",
       units = "nmol/L",
       specimen = "serum",
@@ -105,7 +105,7 @@ Gibiansky_2010_mab_two_target_tmdd_qss <- function() {
 
     # ---- Residual error (simulation assumption) ----
     expSd <- fixed(0.149167); label("Log-normal residual error on free drug Cc; 15% CV (unitless)") # Simulation study: methods, 15% CV
-    expSd_Ctotal_target_soluble <- fixed(0.198042); label("Log-normal residual error on total soluble target; 20% CV (unitless)") # Simulation study: methods, 20% CV
+    expSd_Ctarget_soluble_total <- fixed(0.198042); label("Log-normal residual error on total soluble target; 20% CV (unitless)") # Simulation study: methods, 20% CV
   })
 
   model({
@@ -132,32 +132,32 @@ Gibiansky_2010_mab_two_target_tmdd_qss <- function() {
     k21 <- q / vp
 
     # ---- Free drug from total drug (Eq 12) ----
-    ctot <- central / vc
-    disc <- ctot - total_target_soluble - kss_s
-    cfree <- 0.5 * (disc + sqrt(disc * disc + 4 * kss_s * ctot))
+    Cc_total <- central / vc
+    disc <- Cc_total - target_soluble_total - kss_s
+    Cc_unbound <- 0.5 * (disc + sqrt(disc * disc + 4 * kss_s * Cc_total))
 
     # ---- ODE system (Eqs 13-16) ----
     # Eq 14 multiplied through by Vc: linear elimination and distribution act
     # on the FREE drug, the S-target term eliminates complex at kint_S, and
     # the M-target term is the Michaelis-Menten flux.
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot + k21 * peripheral1 - (kel + k12) * cfree * vc -
-      vc * total_target_soluble * kint_s * cfree / (kss_s + cfree) -
-      vc * vmax_m * cfree / (kss_m + cfree)
-    d/dt(peripheral1) <- k12 * cfree * vc - k21 * peripheral1
-    d/dt(total_target_soluble) <- ksyn_s - kdeg_s * total_target_soluble -
-      (kint_s - kdeg_s) * total_target_soluble * cfree / (kss_s + cfree)
+    d/dt(central) <- ka * depot + k21 * peripheral1 - (kel + k12) * Cc_unbound * vc -
+      vc * target_soluble_total * kint_s * Cc_unbound / (kss_s + Cc_unbound) -
+      vc * vmax_m * Cc_unbound / (kss_m + Cc_unbound)
+    d/dt(peripheral1) <- k12 * Cc_unbound * vc - k21 * peripheral1
+    d/dt(target_soluble_total) <- ksyn_s - kdeg_s * target_soluble_total -
+      (kint_s - kdeg_s) * target_soluble_total * Cc_unbound / (kss_s + Cc_unbound)
 
     f(depot) <- fdepot
 
     # Eq 17: Rtot_S(0) = R0_S
-    total_target_soluble(0) <- rbase_s
+    target_soluble_total(0) <- rbase_s
 
     # ---- Outputs ----
-    Cc <- cfree
-    Ctotal_target_soluble <- total_target_soluble
+    Cc <- Cc_unbound
+    Ctarget_soluble_total <- target_soluble_total
 
     Cc ~ lnorm(expSd)
-    Ctotal_target_soluble ~ lnorm(expSd_Ctotal_target_soluble)
+    Ctarget_soluble_total ~ lnorm(expSd_Ctarget_soluble_total)
   })
 }

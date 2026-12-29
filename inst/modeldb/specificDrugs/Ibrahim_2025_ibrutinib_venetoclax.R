@@ -428,7 +428,7 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
     leukocyte    <- (cll_bld + leuknrm) / v_blood
     lymphocyte   <- (cll_bld + leuknrm * f_lymphocyte) / v_blood
 
-    totalCll     <- cll_bld + cll_tiss_total
+    cll_total     <- cll_bld + cll_tiss_total
     btkOccupancy <- (pbtk_base - pbtk) * 100
 
     # Peripheral-blood measurable residual disease, the paper's

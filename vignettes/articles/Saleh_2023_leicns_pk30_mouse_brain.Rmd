@@ -209,7 +209,7 @@ gate1 <- lapply(drugs, function(d) {
   z <- s[nrow(s), ]
   tibble::tibble(drug = d,
                  `Kp,uu published` = kpuu_published[[d]],
-                 `Kp,uu simulated` = z$Cbrain_ecf / z$Ccu)
+                 `Kp,uu simulated` = z$Cbrain_ecf / z$Cc_unbound)
 }) |>
   bind_rows() |>
   mutate(`Error (%)` = 100 * (`Kp,uu simulated` - `Kp,uu published`) / `Kp,uu published`)
@@ -249,7 +249,7 @@ sims <- lapply(drugs, function(d) {
                                         returnType = "data.frame"))
   s <- s[order(s$time), ]
   tibble::tibble(drug = d, dose_ng = amt, time = s$time,
-                 Ccu = clean_conc(s$Ccu),
+                 Cc_unbound = clean_conc(s$Cc_unbound),
                  Cbrain_ecf = clean_conc(s$Cbrain_ecf))
 }) |>
   bind_rows()
@@ -257,13 +257,13 @@ sims <- lapply(drugs, function(d) {
 
 ```{r gate2-pknca}
 conc_long <- sims |>
-  select(drug, time, Ccu, Cbrain_ecf) |>
-  pivot_longer(c(Ccu, Cbrain_ecf), names_to = "analyte", values_to = "conc") |>
+  select(drug, time, Cc_unbound, Cbrain_ecf) |>
+  pivot_longer(c(Cc_unbound, Cbrain_ecf), names_to = "analyte", values_to = "conc") |>
   filter(!is.na(conc))
 
 dose_long <- sims |>
   distinct(drug, dose_ng) |>
-  tidyr::expand_grid(analyte = c("Ccu", "Cbrain_ecf")) |>
+  tidyr::expand_grid(analyte = c("Cc_unbound", "Cbrain_ecf")) |>
   mutate(time = 0)
 
 o_conc <- PKNCA::PKNCAconc(as.data.frame(conc_long), conc ~ time | analyte / drug)
@@ -278,10 +278,10 @@ gate2 <- nca_res |>
   filter(PPTESTCD == "auclast") |>
   select(analyte, drug, PPORRES) |>
   pivot_wider(names_from = analyte, values_from = PPORRES) |>
-  mutate(`AUC ratio` = Cbrain_ecf / Ccu,
+  mutate(`AUC ratio` = Cbrain_ecf / Cc_unbound,
          `Kp,uu published` = kpuu_published[drug],
          `Error (%)` = 100 * (`AUC ratio` - `Kp,uu published`) / `Kp,uu published`) |>
-  rename("AUClast brain ECF" = Cbrain_ecf, "AUClast unbound plasma" = Ccu) |>
+  rename("AUClast brain ECF" = Cbrain_ecf, "AUClast unbound plasma" = Cc_unbound) |>
   arrange(match(drug, drugs))
 
 knitr::kable(gate2, digits = c(0, 1, 1, 5, 5, 4),
@@ -361,9 +361,9 @@ so these panels show the model prediction only.
 ```{r figure1, fig.height = 8, fig.width = 8}
 plot_dat <- sims |>
   filter(time > 0, time <= 1440) |>
-  pivot_longer(c(Ccu, Cbrain_ecf), names_to = "analyte", values_to = "conc") |>
+  pivot_longer(c(Cc_unbound, Cbrain_ecf), names_to = "analyte", values_to = "conc") |>
   filter(conc > 0) |>
-  mutate(analyte = factor(analyte, levels = c("Ccu", "Cbrain_ecf"),
+  mutate(analyte = factor(analyte, levels = c("Cc_unbound", "Cbrain_ecf"),
                           labels = c("unbound plasma", "unbound brain ECF")),
          drug = factor(drug, levels = drugs))
 
@@ -412,9 +412,9 @@ sim_ribo <- suppressWarnings(
 
 vpc_ribo <- sim_ribo |>
   filter(time > 0) |>
-  select(sim.id, time, Ccu, Cbrain_ecf) |>
-  pivot_longer(c(Ccu, Cbrain_ecf), names_to = "analyte", values_to = "conc") |>
-  mutate(analyte = factor(analyte, levels = c("Ccu", "Cbrain_ecf"),
+  select(sim.id, time, Cc_unbound, Cbrain_ecf) |>
+  pivot_longer(c(Cc_unbound, Cbrain_ecf), names_to = "analyte", values_to = "conc") |>
+  mutate(analyte = factor(analyte, levels = c("Cc_unbound", "Cbrain_ecf"),
                           labels = c("unbound plasma", "unbound brain ECF"))) |>
   group_by(analyte, time) |>
   summarise(lo = quantile(conc, 0.025), med = median(conc),
@@ -444,7 +444,7 @@ simulations used in Gate 2.
 
 ```{r plasma-nca}
 plasma_nca <- nca_res |>
-  filter(analyte == "Ccu", PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+  filter(analyte == "Cc_unbound", PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
   select(drug, PPTESTCD, PPORRES) |>
   pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
   left_join(dosing, by = "drug") |>

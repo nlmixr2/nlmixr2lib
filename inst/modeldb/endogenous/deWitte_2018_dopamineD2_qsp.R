@@ -43,13 +43,7 @@ deWitte_2018_dopamineD2_qsp <- function() {
   )
   vignette <- "deWitte_2018_dopamineD2_qsp"
 
-  paper_specific_parameters <- c(
-    "dafr50",
-    "krecycle_d2",
-    "k0max",
-    "kdeg_cyclic_amp_pde",
-    "lfr50_ant"
-  )
+  paper_specific_parameters <- c("dafr50", "krecycle_d2", "k0max", "kdeg_cyclic_amp_pde", "lfr50_ant")
 
   units <- list(
     time = "min",
@@ -158,7 +152,7 @@ deWitte_2018_dopamineD2_qsp <- function() {
     dafr50 <- 2.25
     label("Ratio of total D2 receptor to dopamine-bound receptor at 50% cAMP synthesis inhibition (unitless)") # Table 3: 2.25 (RSE 2.4%); Table S3: 2.25 (RSE 2.40%)
 
-    rtot <- 1.74
+    target_total <- 1.74
     label("Total dopamine D2 receptor concentration Rtot (nM)") # Table 3: 1.74 nM (RSE 1.3%); Table S3: 1.74 nM (RSE 1.30%)
 
     krecycle_d2 <- 0.238
@@ -216,24 +210,24 @@ deWitte_2018_dopamineD2_qsp <- function() {
 
     # Half-maximal receptor-complex concentrations (nM) from DAFR50 and LFR50
     # Table 3 / Table S3 definitions: DAFR50 = Rtot / IC50_RDA; LFR50 = Rtot / EC50_RL
-    ic50_rda <- rtot / dafr50
-    ec50_rl <- rtot / lfr50_ant
+    ic50_rda <- target_total / dafr50
+    ec50_rl <- target_total / lfr50_ant
 
     # Active PDE synthesis rate constant constrained identical to k3 (Table 3 / Table S3 footnote a)
     k4 <- kdeg_cyclic_amp_pde
 
     # Receptor conservation (Supplement S3 Eq. 5)
-    r_free <- rtot - rl - rda
+    target_unbound <- target_total - rl - rda
 
     # Guard non-negative complex concentrations before non-integer Hill exponentiation
     rl_pos <- max(rl, 0)
     rda_pos <- max(rda, 0)
 
     # Competitive D2 receptor binding and recycling (Supplement S3 Eqs. 1-4)
-    d/dt(antagonist) <- -kon_ant * r_free * antagonist + koff_ant * rl
-    d/dt(dopamine) <- -kon_da * r_free * dopamine + koff_da * rda + krecycle_d2 * rda
-    d/dt(rl) <- kon_ant * r_free * antagonist - koff_ant * rl
-    d/dt(rda) <- kon_da * r_free * dopamine - koff_da * rda - krecycle_d2 * rda
+    d/dt(antagonist) <- -kon_ant * target_unbound * antagonist + koff_ant * rl
+    d/dt(dopamine) <- -kon_da * target_unbound * dopamine + koff_da * rda + krecycle_d2 * rda
+    d/dt(rl) <- kon_ant * target_unbound * antagonist - koff_ant * rl
+    d/dt(rda) <- kon_da * target_unbound * dopamine - koff_da * rda - krecycle_d2 * rda
 
     # Intracellular cAMP turnover with antagonist inverse agonism, dopamine
     # inhibition, and active-PDE-mediated negative feedback (Supplement S3 Eq. 6)
@@ -245,8 +239,8 @@ deWitte_2018_dopamineD2_qsp <- function() {
     d/dt(pde) <- k4 * cyclic_amp - k5 * pde
 
     # Derived receptor-occupancy fractions for reporting
-    occ_ant <- rl / rtot
-    occ_da <- rda / rtot
+    occ_ant <- rl / target_total
+    occ_da <- rda / target_total
 
     # Observation and residual error model
     cyclic_amp ~ prop(propSd)

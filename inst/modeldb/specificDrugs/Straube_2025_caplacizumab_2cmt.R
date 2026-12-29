@@ -99,8 +99,8 @@ Straube_2025_caplacizumab_2cmt <- function() {
     # Observations. Figure S3b plots total drug (DT) and the FTBR (Equation 28).
     # Total drug is the central (plasma) species only.
     Cc          <- (central + complex) / vc
-    totalTarget <- (target + complex) / vc
-    freeTarget  <- target / vc
-    ftbr        <- freeTarget / rbase_target
+    target_total <- (target + complex) / vc
+    target_unbound  <- target / vc
+    ftbr        <- target_unbound / rbase_target
   })
 }

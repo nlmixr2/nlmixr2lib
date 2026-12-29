@@ -186,7 +186,7 @@ Jacobsson_2022_zoliflodacin <- function() {
     # -------------------------------------------------------------------------
     propSd <- fixed(0.028)
     label("Proportional residual SD for free zoliflodacin; LC-MS/MS assay CV taken from Jacobsson 2021 (fraction)") # Inherited from Jacobsson 2021 Methods ('Zoliflodacin Concentration Determination': CV 2.8% at 0.5 mg/L; cited in Jacobsson 2022 Methods)
-    addSd_logtot <- fixed(0)
+    addSd_log_total <- fixed(0)
     label("Additive residual SD on log10 total bacterial burden; not published (log10 CFU/mL)") # Residual error magnitude not published in Jacobsson 2022
     addSd_logres <- fixed(0)
     label("Additive residual SD on log10 resistant bacterial burden; not published (log10 CFU/mL)") # Residual error magnitude not published in Jacobsson 2022
@@ -242,11 +242,11 @@ Jacobsson_2022_zoliflodacin <- function() {
     bact_resistant(0) <- ic3
 
     # 5. Three simultaneously modeled outputs (Supplementary Figure 2A-F)
-    logtot <- log10(ns + nr + 1e-30)
+    log_total <- log10(ns + nr + 1e-30)
     logres <- log10(nr + 1e-30)
 
     Cc ~ prop(propSd)
-    logtot ~ add(addSd_logtot)
+    log_total ~ add(addSd_log_total)
     logres ~ add(addSd_logres)
   })
 }

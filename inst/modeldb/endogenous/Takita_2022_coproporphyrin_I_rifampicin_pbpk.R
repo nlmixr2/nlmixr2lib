@@ -22,7 +22,7 @@ Takita_2022_coproporphyrin_I_rifampicin_pbpk <- function() {
     "lki_oatp1b_rifampicin",
     "ps_dif_invitro",
     "fu_liver_cell",
-    "fu_hv",
+    "fu_plasma_healthy",
     "alb_hv",
     "cov_clact_g2",
     "cov_clact_g34",
@@ -135,7 +135,7 @@ Takita_2022_coproporphyrin_I_rifampicin_pbpk <- function() {
     ps_dif_invitro <- fixed(0.76); label("In-vitro passive hepatic clearance CLpassive (uL/min/10^6 cells)") # method file clpass = 0.76 (scaled: 7.75 L/h, Table 1 CLpassive,CPI 7.7 FIXED)
     fu_liver_cell <- fixed(0.19); label("Fraction unbound in liver tissue fuLT (fraction)") # method file fult = 0.19
     bpr <- fixed(0.628); label("CPI blood-to-plasma ratio (unitless)") # method file bp = 0.628
-    fu_hv <- fixed(0.069); label("CPI fraction unbound in plasma in healthy subjects fu,p,HV (fraction)") # Methods: fu,p,HV = 0.069 (ref 25)
+    fu_plasma_healthy <- fixed(0.069); label("CPI fraction unbound in plasma in healthy subjects fu,p,HV (fraction)") # Methods: fu,p,HV = 0.069 (ref 25)
     alb_hv <- fixed(4.39); label("Mean plasma albumin in healthy subjects (g/dL)") # Methods / Table S1 healthy albumin = 4.39 g/dL
 
     # Rifampicin one-compartment perpetrator model -- Table 1 RIF rows (Eqs. S16-S20)
@@ -177,7 +177,7 @@ Takita_2022_coproporphyrin_I_rifampicin_pbpk <- function() {
     stage <- CHRONIC_KIDNEY_DISEASE_STAGE
     # fu,p from individual plasma albumin (Eq. 2); ALB is SI g/L -> g/dL
     alb_gdL <- ALB * 0.1
-    fu <- 1 / (1 + (1 - fu_hv) * alb_gdL / (fu_hv * alb_hv))
+    fu <- 1 / (1 + (1 - fu_plasma_healthy) * alb_gdL / (fu_plasma_healthy * alb_hv))
     # CKD effect on active uptake: 0% (healthy), COV_G2 (mild), COV_G34 (mod/severe)
     ckd_active <- (stage <= 1) * 1 +
       (stage == 2) * (1 - cov_clact_g2) +
@@ -198,7 +198,7 @@ Takita_2022_coproporphyrin_I_rifampicin_pbpk <- function() {
     v_is_liver <- v_liver * fvasc_liver
     v_int_liver <- v_liver * (1 - fvasc_liver)
     ps_dif <- ps_dif_invitro * hepatocellularity * v_int_liver * 1000 * 60 / 1e6
-    fub <- fu / bpr
+    fu_blood <- fu / bpr
 
     # Rifampicin individual parameters (Eqs. S18-S20)
     cl_rif <- exp(lcl_rif + etalcl_rif) * (WT / wt_ref_rif)^cov_cl_wt
@@ -213,10 +213,10 @@ Takita_2022_coproporphyrin_I_rifampicin_pbpk <- function() {
     # Inhibitor-free steady state (rif_conc = 0 at baseline), CPI synthesised
     # into blood (FLsyn = 0), used as the CPI initial condition
     clint_ss <- (ps_dif + ps_act_inf) * cl_bile / (ps_dif + cl_bile)
-    a_ss <- fub * clint_ss
+    a_ss <- fu_blood * clint_ss
     c_blood_ss <- ksyn / (cl_renal + q_liver * a_ss / (q_liver + a_ss))
     c_is_ss <- q_liver * c_blood_ss / (q_liver + a_ss)
-    c_int_ss <- fub * (ps_dif + ps_act_inf) * c_is_ss /
+    c_int_ss <- fu_blood * (ps_dif + ps_act_inf) * c_is_ss /
       (fu_liver_cell * (ps_dif + cl_bile))
     central(0) <- c_blood_ss * vc
     is_liver(0) <- c_is_ss * v_is_liver
@@ -233,10 +233,10 @@ Takita_2022_coproporphyrin_I_rifampicin_pbpk <- function() {
     # CPI ODEs (Eqs. 1-5 on amounts; synthesis into blood, FLsyn = 0)
     d/dt(central) <- ksyn - cl_renal * c_blood + q_liver * (c_is_liver - c_blood)
     d/dt(is_liver) <- q_liver * (c_blood - c_is_liver) +
-      ps_dif * (fu_liver_cell * c_int_liver - fub * c_is_liver) -
-      ps_act_eff * fub * c_is_liver
-    d/dt(int_liver) <- ps_dif * (fub * c_is_liver - fu_liver_cell * c_int_liver) +
-      ps_act_eff * fub * c_is_liver -
+      ps_dif * (fu_liver_cell * c_int_liver - fu_blood * c_is_liver) -
+      ps_act_eff * fu_blood * c_is_liver
+    d/dt(int_liver) <- ps_dif * (fu_blood * c_is_liver - fu_liver_cell * c_int_liver) +
+      ps_act_eff * fu_blood * c_is_liver -
       cl_bile * fu_liver_cell * c_int_liver
     d/dt(urine) <- cl_renal * c_blood
     d/dt(a_bile) <- cl_bile * fu_liver_cell * c_int_liver

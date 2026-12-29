@@ -166,12 +166,12 @@ Dias_2022_tobramycin_rat <- function() {
     d/dt(lung) <- -q_lung / v_lung * lung + q_lung / vc * central
 
     # Unbound plasma, unbound lung (A3/V3) and unbound ELF ((A3/V3) * Dfactor).
-    Cu <- central / vc
+    Cc_unbound <- central / vc
     Clung <- lung / v_lung
     Celf <- Clung * r_elf_lung
     # Observed plasma concentrations are total: "the estimates were divided
     # by 0.89, the unbound fraction of the drug" (Results after Eq 3).
-    Cc <- Cu / fu
+    Cc <- Cc_unbound / fu
 
     Cc ~ lnorm(expSd)
     Clung ~ lnorm(expSd_Clung)

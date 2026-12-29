@@ -1170,27 +1170,27 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
   # Allocating Amount of Soluble DPP-4 #
   ######################################
   AsDPP4 <- ADPP4*fsdpp4
-  Vtotal <- +VBlood+Veh+Vsv+Vlv+Vkvesv+Vsplv +
+  V_total <- +VBlood+Veh+Vsv+Vlv+Vkvesv+Vsplv +
   Vsalv+Vthyv+Vrepv+Vpanv+Vremv +
   Vmucosal_blood+Vserosav
   
-  AsDPP4f_blood(0) <- AsDPP4*VBlood/Vtotal
-  AsDPP4f_hepat_1(0) <- AsDPP4*Veh/Vtotal/5
-  AsDPP4f_hepat_2(0) <- AsDPP4*Veh/Vtotal/5
-  AsDPP4f_hepat_3(0) <- AsDPP4*Veh/Vtotal/5
-  AsDPP4f_hepat_4(0) <- AsDPP4*Veh/Vtotal/5
-  AsDPP4f_hepat_5(0) <- AsDPP4*Veh/Vtotal/5
-  AsDPP4f_skin(0) <- AsDPP4*Vsv/Vtotal
-  AsDPP4f_lung(0) <- AsDPP4*Vlv/Vtotal
-  AsDPP4f_kidneyVessel(0) <- AsDPP4*Vkvesv/Vtotal
-  AsDPP4f_spleen(0) <- AsDPP4*Vsplv/Vtotal
-  AsDPP4f_salivarygland(0) <- AsDPP4*Vsalv/Vtotal
-  AsDPP4f_thymus(0) <- AsDPP4*Vthyv/Vtotal
-  AsDPP4f_reproductiveorgans(0) <- AsDPP4*Vrepv/Vtotal
-  AsDPP4f_pancreas(0) <- AsDPP4*Vpanv/Vtotal
-  AsDPP4f_remainder(0) <- AsDPP4*Vremv/Vtotal
-  AsDPP4f_mucosal_blood(0) <- AsDPP4*Vmucosal_blood/Vtotal
-  AsDPP4f_serosa(0) <- AsDPP4*Vserosav/Vtotal
+  AsDPP4f_blood(0) <- AsDPP4*VBlood/V_total
+  AsDPP4f_hepat_1(0) <- AsDPP4*Veh/V_total/5
+  AsDPP4f_hepat_2(0) <- AsDPP4*Veh/V_total/5
+  AsDPP4f_hepat_3(0) <- AsDPP4*Veh/V_total/5
+  AsDPP4f_hepat_4(0) <- AsDPP4*Veh/V_total/5
+  AsDPP4f_hepat_5(0) <- AsDPP4*Veh/V_total/5
+  AsDPP4f_skin(0) <- AsDPP4*Vsv/V_total
+  AsDPP4f_lung(0) <- AsDPP4*Vlv/V_total
+  AsDPP4f_kidneyVessel(0) <- AsDPP4*Vkvesv/V_total
+  AsDPP4f_spleen(0) <- AsDPP4*Vsplv/V_total
+  AsDPP4f_salivarygland(0) <- AsDPP4*Vsalv/V_total
+  AsDPP4f_thymus(0) <- AsDPP4*Vthyv/V_total
+  AsDPP4f_reproductiveorgans(0) <- AsDPP4*Vrepv/V_total
+  AsDPP4f_pancreas(0) <- AsDPP4*Vpanv/V_total
+  AsDPP4f_remainder(0) <- AsDPP4*Vremv/V_total
+  AsDPP4f_mucosal_blood(0) <- AsDPP4*Vmucosal_blood/V_total
+  AsDPP4f_serosa(0) <- AsDPP4*Vserosav/V_total
   
   ############################################
   # Allocating Amount of Transmembrane DPP-4 #

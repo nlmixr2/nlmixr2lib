@@ -159,7 +159,7 @@ Yamada_2025_oxaliplatin <- function() {
     # CV% and converted to fractions.
     # ------------------------------------------------------------------
     propSd         <- 0.385; label("Proportional residual error on free platinum concentration Cc (fraction)")     # Supp Table 2, V1-V3 column: 38.5 % CV (RSE 11.2%)
-    propSd_totalPt <- 0.146; label("Proportional residual error on total platinum concentration totalPt (fraction)")  # Supp Table 2, V1-V3 column: 14.6 % CV (RSE 10.8%)
+    propSd_Cc_total <- 0.146; label("Proportional residual error on total platinum concentration totalPt (fraction)")  # Supp Table 2, V1-V3 column: 14.6 % CV (RSE 10.8%)
   })
 
   model({
@@ -205,9 +205,9 @@ Yamada_2025_oxaliplatin <- function() {
     #    concentration -- the concentration of the central ODE state.
     #    Total platinum is algebraic: free divided by the free fraction.
     Cc      <- central / vc
-    totalPt <- Cc / fp
+    Cc_total <- Cc / fp
 
     Cc      ~ prop(propSd)
-    totalPt ~ prop(propSd_totalPt)
+    Cc_total ~ prop(propSd_Cc_total)
   })
 }

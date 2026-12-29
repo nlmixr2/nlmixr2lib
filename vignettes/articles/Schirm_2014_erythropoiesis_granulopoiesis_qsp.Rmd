@@ -304,8 +304,8 @@ EPO_cent_res <- P_EPO_0 - p["k_on_EPO"] * p["R_0_EPO"] * EPO_cent_0 + p["k_off_E
 EPO_R_res    <- p["k_off_EPO"] * EPO_rb_0 - p["k_on_EPO"] * p["R_0_EPO"] * EPO_cent_0 - p["k_deg_EPO"] * p["R_0_EPO"] + k_syn_0
 
 GCSF_cent_0  <- p["VD_F"] * p["C_GCSF_cent_ref"]
-P_GCSF_ref   <- GCSF_cent_0 * (p["k_u_F"] + p["v_max_GRA_F"] / (p["k_m_GRA_F"] + GCSF_cent_0))
-GCSF_res     <- P_GCSF_ref - p["k_u_F"] * GCSF_cent_0 - p["v_max_GRA_F"] * GCSF_cent_0 / (p["k_m_GRA_F"] + GCSF_cent_0)
+P_GCSF_ref   <- GCSF_cent_0 * (p["k_unspecific_F"] + p["v_max_GRA_F"] / (p["k_m_GRA_F"] + GCSF_cent_0))
+GCSF_res     <- P_GCSF_ref - p["k_unspecific_F"] * GCSF_cent_0 - p["v_max_GRA_F"] * GCSF_cent_0 / (p["k_m_GRA_F"] + GCSF_cent_0)
 
 flux_tab <- tibble::tibble(
   Balance = c(

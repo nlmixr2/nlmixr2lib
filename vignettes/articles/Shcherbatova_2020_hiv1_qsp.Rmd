@@ -60,7 +60,7 @@ below collect the provenance in one place.
 
 | Stage | Equations | Parameters (Table 1) |
 |-------|-----------|----------------------|
-| Entry | 1-2 | `k_vfree_vbound`, `dvir` (= `d`), `dbound`, `kfuse` |
+| Entry | 1-2 | `k_v_unbound_v_bound`, `dvir` (= `d`), `d_bound`, `kfuse` |
 | Reverse transcription | 3-4 | `kRT`, `dRNAcor`, `dDNAcor` |
 | Integration | 5-6 | `kDNAt`, `dDNAnuc`, `kint`, `dDNAint` |
 | Transcription + Tat/Rev regulation | 7-14 | `TRcell`, `TRTat`, `thetaTat`, `thetaRev`, `beta`, `ktpRNA`, `keRNAg`, `keRNAss`, `keRNAds`, `kssRNAg`, `kdsRNAss`, `dRNAg`, `dRNAss`, `dRNAds` |
@@ -178,7 +178,7 @@ tab2 <- tibble::tribble(
   "keRNAg", 2.3, 415,
   "kbud", 2.0, 412,
   "kmat", 2.4, 285,
-  "k_vfree_vbound", 3.1, 250,
+  "k_v_unbound_v_bound", 3.1, 250,
   "kfuse", 0.7, 166,
   "kdsRNAss", 2.4, 104,
   # Negative effect on J (Gag contribution via NGag; d via dvir; dbud separate)

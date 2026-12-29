@@ -17,7 +17,7 @@ source_aliases:
 example_models:
 - Proctor_2026_durvalumab_pbpk.R
 - Gao_2023_immunoglobulin_rat.R
-notes: 'Distinct from `total_igg` (a serum-IgG PD *output*) and from `ige` / `tab`
+notes: 'Distinct from `igg_total` (a serum-IgG PD *output*) and from `ige` / `tab`
   / `nab`: `tab` is total *therapeutic* antibody in an ADC model, whereas `igg` here
   is the patient''s own antibody pool.'
 gloss: canonical endogenous IgG species suffix

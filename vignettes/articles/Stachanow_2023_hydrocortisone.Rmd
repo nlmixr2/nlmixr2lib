@@ -331,7 +331,7 @@ chk_bind <- sim_typ |>
   filter(dose_group == "4 mg", time > 0) |>
   mutate(
     vc = 10.6 * 15 / 70,
-    cu = central_u / vc,
+    cu = central_unbound / vc,
     resid = (cu * (1 + ns) + bmax * cu / (kd + cu)) / Cc - 1
   )
 stopifnot(max(abs(chk_bind$resid)) < 1e-6)

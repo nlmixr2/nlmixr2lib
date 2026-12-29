@@ -500,7 +500,7 @@ was written. If a correction is later issued, the model file's
   written for free drug `Ac`; the packaged model tracks total drug
   in `central` (as is standard for QE-TMDD encoding in nlmixr2;
   precedent: `Aguiar_2021_ustekinumab.R`) and recovers the free
-  `cfree` and complex `complex` concentrations algebraically via
+  `Cc_unbound` and complex `complex` concentrations algebraically via
   Eq 5 each step.
 * **Bioavailability `F` is applied to the depot compartment** via
   `f(depot) <- fdepot`. Wang 2010 Eq 3 writes `ka * F * A_SC`

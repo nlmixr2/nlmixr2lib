@@ -281,11 +281,11 @@ pct <- function(a, b) 100 * (a / b - 1)
 
 derived <- scans |>
   select(scan, group, starts_with("p_")) |>
-  bind_cols(per_scan |> select(clh, clbg, clr, cltot, eh, dtissue, clr_gfr)) |>
+  bind_cols(per_scan |> select(clh, clbg, clr, cl_total, eh, dtissue, clr_gfr)) |>
   mutate(
     `CLH (%)` = pct(clh, p_clh),
     `CLR (%)` = pct(clr, p_clr),
-    `CL total (%)` = pct(cltot, p_cltot),
+    `CL total (%)` = pct(cl_total, p_cltot),
     `DTissue (%)` = pct(dtissue, p_dtissue),
     `CLR/GFR (%)` = pct(clr_gfr, p_clr_gfr),
     `EH (absolute)` = eh - p_eh,
@@ -463,7 +463,7 @@ group_summary <- per_scan |>
     CLH = mean(clh), CLH_sd = sd(clh),
     CLR = mean(clr), CLR_sd = sd(clr),
     EH = mean(eh),
-    CLtot = mean(cltot),
+    CLtot = mean(cl_total),
     `CLH/CLR` = mean(clh / clr),
     .groups = "drop"
   )
@@ -529,7 +529,7 @@ default_row <- function(name, wt, a0) {
   ev$WT <- wt
   s <- rxode2::rxSolve(readModelDb(name), ev, returnType = "data.frame",
                        atol = 1e-12, rtol = 1e-10)
-  s[1, c("clh", "clbg", "clr", "cltot", "eh", "dtissue")]
+  s[1, c("clh", "clbg", "clr", "cl_total", "eh", "dtissue")]
 }
 
 defaults <- bind_rows(
@@ -756,14 +756,14 @@ clearance, and it is reproduced here.
 
 ```{r nca-cl-compare}
 cl_cmp <- per_scan |>
-  select(id, scan, group, cltot) |>
+  select(id, scan, group, cl_total) |>
   left_join(scans[, c("id", "b_cl")], by = "id") |>
   filter(group != "[11C]AM7 cyclosporine") |>
   group_by(group) |>
   summarise(
-    `CL, modelling (uL/min)` = mean(cltot),
+    `CL, modelling (uL/min)` = mean(cl_total),
     `CL, biexponential (uL/min)` = mean(b_cl),
-    `Modelling lower by (%)` = -pct(mean(cltot), mean(b_cl)),
+    `Modelling lower by (%)` = -pct(mean(cl_total), mean(b_cl)),
     .groups = "drop"
   )
 

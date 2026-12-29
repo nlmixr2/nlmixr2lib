@@ -159,12 +159,12 @@ Kolli_2022_chloroquine_mouse_ipml <- function() {
 
     # Compartment volumes (mL = cm^3) and spherical lysosomal surface area (cm^2)
     v_muc <- t_muc * sa_pa
-    v_tiss_tot <- t_tissue * sa_pa
-    v_inter <- v_tiss_tot * (v_inter_pct / 100)
-    v_vas <- v_tiss_tot * (v_vas_pct / 100)
-    v_cell_tot <- v_tiss_tot - v_inter - v_vas
-    v_lys <- v_cell_tot * (v_lys_pct / 100)
-    v_cyt <- v_cell_tot - v_lys
+    v_tiss_total <- t_tissue * sa_pa
+    v_inter <- v_tiss_total * (v_inter_pct / 100)
+    v_vas <- v_tiss_total * (v_vas_pct / 100)
+    v_cell_total <- v_tiss_total - v_inter - v_vas
+    v_lys <- v_cell_total * (v_lys_pct / 100)
+    v_cyt <- v_cell_total - v_lys
     sa_lys <- v_lys * 6 / d_lys_cm
 
     # Octanol-water partition coefficients, permeabilities (cm/min), and activity coefficients (Eqs. 6-10)

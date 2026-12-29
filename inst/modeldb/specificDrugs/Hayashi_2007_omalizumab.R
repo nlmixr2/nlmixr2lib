@@ -15,7 +15,7 @@ Hayashi_2007_omalizumab <- function() {
   compartmentData <- list(
     depot = list(analyte = "omalizumab", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "omalizumab", units = "mg", specimen = "plasma", verified = FALSE),
-    total_target = list(analyte = "IgE", units = "mg", specimen = "serum", verified = FALSE)
+    target_total = list(analyte = "IgE", units = "mg", specimen = "serum", verified = FALSE)
   )
 
   covariateData <- list(
@@ -100,8 +100,8 @@ Hayashi_2007_omalizumab <- function() {
 
     # Residual error: Y = F * exp(eps), eps ~ N(0, sigma^2) (Hayashi 2007 page 553).
     expSd          <- 0.167; label("Residual SD on the log scale, total omalizumab (unitless)")  # Hayashi 2007 Table 3 (omalizumab intra-individual CV 16.7%)
-    expSd_totalIgE <- 0.211; label("Residual SD on the log scale, total IgE (unitless)")         # Hayashi 2007 Table 3 (total IgE intra-individual CV 21.1%)
-    expSd_freeIgE  <- 0.218; label("Residual SD on the log scale, free IgE (unitless)")          # Hayashi 2007 Table 3 (free IgE intra-individual CV 21.8%)
+    expSd_IgE_total <- 0.211; label("Residual SD on the log scale, total IgE (unitless)")         # Hayashi 2007 Table 3 (total IgE intra-individual CV 21.1%)
+    expSd_IgE_unbound  <- 0.218; label("Residual SD on the log scale, free IgE (unitless)")          # Hayashi 2007 Table 3 (free IgE intra-individual CV 21.8%)
   })
 
   model({
@@ -136,7 +136,7 @@ Hayashi_2007_omalizumab <- function() {
     #    washout, integration noise can take central slightly negative,
     #    where the non-integer power is NaN.
     # ------------------------------------------------------------------
-    ratio_pos <- max(central / total_target, 0)
+    ratio_pos <- max(central / target_total, 0)
     kd <- kd0 * ratio_pos^alpha
 
     # ------------------------------------------------------------------
@@ -149,12 +149,12 @@ Hayashi_2007_omalizumab <- function() {
     #    with S = central + total_target + Kd * V_X * V_E / V_C. The discriminant is
     #    >= 0 for all physical central, total_target, Kd, V's.
     # ------------------------------------------------------------------
-    S   <- central + total_target + kd * vc * v_ige / vc_complex
-    X_C <- 0.5 * (S - sqrt(S * S - 4 * central * total_target))
+    S   <- central + target_total + kd * vc * v_ige / vc_complex
+    X_C <- 0.5 * (S - sqrt(S * S - 4 * central * target_total))
 
     # Free / complex concentrations (nM = nmol/L).
     C_fX <- (central - X_C) / vc
-    C_fE <- (total_target - X_C) / v_ige
+    C_fE <- (target_total - X_C) / v_ige
     C_C  <-  X_C       / vc_complex
 
     # ------------------------------------------------------------------
@@ -165,11 +165,11 @@ Hayashi_2007_omalizumab <- function() {
     # ------------------------------------------------------------------
     d/dt(depot) <- -ka * depot
     d/dt(central)  <-  ka * depot * (1000 / MWX) - cl     * C_fX - cl_complex * C_C
-    d/dt(total_target)  <-  p_ige                - cl_ige * C_fE - cl_complex * C_C
+    d/dt(target_total)  <-  p_ige                - cl_ige * C_fE - cl_complex * C_C
 
     # Initial total IgE amount at t = 0 (no drug, so total IgE = free IgE):
     #   total_target(0) = (IGE_ng_per_mL / MWE_kDa) * V_E_L = nM * L = nmol.
-    total_target(0) <- (IMMUNOGLOBULIN_E / MWE) * v_ige
+    target_total(0) <- (IMMUNOGLOBULIN_E / MWE) * v_ige
 
     # ------------------------------------------------------------------
     # 5. Observation outputs in assay units.
@@ -178,11 +178,11 @@ Hayashi_2007_omalizumab <- function() {
     #    Free IgE in ng/mL         = C_fE [nM] * MWE [ng/nmol].
     # ------------------------------------------------------------------
     Cc       <- (C_fX + C_C) * MWX / 1000
-    totalIgE <- (C_fE + C_C) * MWE
-    freeIgE  <-  C_fE        * MWE
+    IgE_total <- (C_fE + C_C) * MWE
+    IgE_unbound  <-  C_fE        * MWE
 
     Cc       ~ lnorm(expSd)
-    totalIgE ~ lnorm(expSd_totalIgE)
-    freeIgE  ~ lnorm(expSd_freeIgE)
+    IgE_total ~ lnorm(expSd_IgE_total)
+    IgE_unbound  ~ lnorm(expSd_IgE_unbound)
   })
 }

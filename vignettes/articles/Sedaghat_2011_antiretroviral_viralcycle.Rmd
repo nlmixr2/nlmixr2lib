@@ -67,7 +67,7 @@ $$\frac{dx_\mathrm{pre}}{dt} = k_{-I} x_I - (k_I + \delta_\mathrm{pre} + k_\math
 $$\frac{dx_\mathrm{post}}{dt} = k_\mathrm{HIV}\, x_\mathrm{pre}$$
 $$\frac{dx_I}{dt} = k_I x_\mathrm{pre} - (k_{-I} + \delta_I) x_I$$
 
-The model output `funaffected` is the fraction of uninhibited viral
+The model output `f_unaffected` is the fraction of uninhibited viral
 replication, defined as the ratio of the committed-stage steady state with and
 without drug, $x_\mathrm{post}(\infty)|_{k_I\ne0} / x_\mathrm{post}(\infty)|_{k_I=0}$.
 With the unit initial condition $x_\mathrm{pre}(0)=1$ the drug-free steady state
@@ -152,14 +152,14 @@ solve_drug <- function(mod, par, conc, tmax = 300) {
     ev <- rxode2::et(ev, c(0, tmax))
     s <- rxode2::rxSolve(mod, pars, ev, returnType = "data.frame")
     last <- s[nrow(s), ]
-    data.frame(conc = c0, funaffected = last$funaffected, ic50 = last$ic50)
+    data.frame(conc = c0, f_unaffected = last$f_unaffected, ic50 = last$ic50)
   }))
 }
 ```
 
 # Validation 1 -- ODE reproduces the closed-form fraction (Eq 5)
 
-For abacavir, the steady-state `funaffected` from the ODE solve must equal the
+For abacavir, the steady-state `f_unaffected` from the ODE solve must equal the
 closed form $1/(1 + k_\mathrm{drug}\,c^{m}/(\delta_\mathrm{pre}+k_\mathrm{HIV}))$
 (Eq 5 with $k_{-I}=0$) to numerical precision.
 
@@ -168,9 +168,9 @@ abc <- list(k_inhibition = 212.82, m = 0.95, delta_pre = 0.3466, kHIV = 8.32)
 grid <- 10^seq(-3, 1, length.out = 25)
 ode <- solve_drug(mod, abc, grid)
 ode$closed_form <- 1 / (1 + abc$k_inhibition * grid^abc$m / (abc$delta_pre + abc$kHIV))
-ode$pct_diff <- 100 * (ode$funaffected - ode$closed_form) / ode$closed_form
+ode$pct_diff <- 100 * (ode$f_unaffected - ode$closed_form) / ode$closed_form
 cat(sprintf("max |ODE - closed form| = %.2e (relative %.2e%%)\n",
-            max(abs(ode$funaffected - ode$closed_form)),
+            max(abs(ode$f_unaffected - ode$closed_form)),
             max(abs(ode$pct_diff))))
 stopifnot(max(abs(ode$pct_diff)) < 0.1)
 ```
@@ -234,7 +234,7 @@ at_ic50 <- drugs %>%
       mod,
       list(k_inhibition = k_inhibition, m = m, delta_pre = delta_pre, kHIV = kHIV),
       conc = ic50_model
-    )$funaffected
+    )$f_unaffected
   ) %>%
   ungroup()
 cat(sprintf("funaffected at c = model IC50: range %.4f - %.4f (expect 0.5)\n",
@@ -261,10 +261,10 @@ curves <- bind_rows(
                        delta_pre = abc$delta_pre, kHIV = abc$kHIV), cgrid) %>%
     mutate(curve = "abacavir (IC50 0.0172)")
 )
-ggplot(curves, aes(conc, funaffected, colour = curve)) +
+ggplot(curves, aes(conc, f_unaffected, colour = curve)) +
   geom_line(linewidth = 0.8) +
   scale_x_log10() + scale_y_log10() +
-  labs(x = "Drug concentration (umol/L)", y = "funaffected",
+  labs(x = "Drug concentration (umol/L)", y = "f_unaffected",
        colour = NULL) +
   theme_bw() + theme(legend.position = "bottom")
 ```

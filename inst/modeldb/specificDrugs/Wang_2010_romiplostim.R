@@ -171,7 +171,7 @@ Wang_2010_romiplostim <- function() {
     # 10^-3 L/mL = ng/mL).
     # ---------------------------------------------------------------------
     PLT  <- plt1 + plt2 + plt3 + plt4 + plt5 + plt6 + plt7 + plt8 + plt9 + plt10
-    rtot <- bmax_platelet * PLT
+    target_total <- bmax_platelet * PLT
 
     # ---------------------------------------------------------------------
     # Quasi-equilibrium TMDD relations (Wang 2010 Eq 5).
@@ -181,10 +181,10 @@ Wang_2010_romiplostim <- function() {
     # ctot = cfree + complex, i.e. the standard Mager-Krzyzanski
     # quadratic; complex = ctot - cfree.
     # ---------------------------------------------------------------------
-    ctot    <- central / vc
-    qe_disc <- ctot - rtot - kd
-    cfree   <- 0.5 * (qe_disc + sqrt(qe_disc * qe_disc + 4 * kd * ctot))
-    complex <- ctot - cfree
+    Cc_total    <- central / vc
+    qe_disc <- Cc_total - target_total - kd
+    Cc_unbound   <- 0.5 * (qe_disc + sqrt(qe_disc * qe_disc + 4 * kd * Cc_total))
+    complex <- Cc_total - Cc_unbound
 
     # ---------------------------------------------------------------------
     # PK ODEs (Wang 2010 Eqs 2-4; central tracks Atot = Ac + DR).
@@ -193,10 +193,10 @@ Wang_2010_romiplostim <- function() {
     # (kint * DR). Ac = cfree * vc; DR = complex * vc; Ap = peripheral1.
     # ---------------------------------------------------------------------
     d/dt(depot)       <- -ka * depot
-    d/dt(central)     <-  ka * depot - kel * cfree * vc -
-                          k12 * cfree * vc + k21 * peripheral1 -
+    d/dt(central)     <-  ka * depot - kel * Cc_unbound * vc -
+                          k12 * Cc_unbound * vc + k21 * peripheral1 -
                           kint * complex * vc
-    d/dt(peripheral1) <-  k12 * cfree * vc - k21 * peripheral1
+    d/dt(peripheral1) <-  k12 * Cc_unbound * vc - k21 * peripheral1
 
     # SC bioavailability applied to the depot (IV doses enter `central`
     # directly with f = 1 by default).
@@ -206,7 +206,7 @@ Wang_2010_romiplostim <- function() {
     # PD Hill stimulation of precursor production (Wang 2010 Eq 9).
     # stim drives kin -> kin * (1 + stim).
     # ---------------------------------------------------------------------
-    stim <- emax * cfree / (ec50 + cfree)
+    stim <- emax * Cc_unbound / (ec50 + Cc_unbound)
 
     # ---------------------------------------------------------------------
     # Megakaryocyte precursor chain (Wang 2010 Eqs 10-11; NP = 10).
@@ -276,7 +276,7 @@ Wang_2010_romiplostim <- function() {
     # PLT (total circulating platelet count, 10^9 cells/L). Both follow
     # proportional error (Wang 2010 Eq 18).
     # ---------------------------------------------------------------------
-    Cc <- cfree
+    Cc <- Cc_unbound
     Cc  ~ prop(propSd)
     PLT ~ prop(propSd_PLT)
   })

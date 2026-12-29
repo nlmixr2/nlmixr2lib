@@ -389,10 +389,10 @@ Trujillo_2025_proinsulin_qsp <- function() {
     # exponent; proinsulin's Km is ~138-fold higher, giving it the weaker
     # effect noted in Section 2.2.
     # ===================================================================
-    bound_g4  <- insulin_musc^h_mins / (km_ins_g4^h_mins + insulin_musc^h_mins) +
+    g4_bound  <- insulin_musc^h_mins / (km_ins_g4^h_mins + insulin_musc^h_mins) +
       proinsulin_musc^h_mins / (km_pro_g4^h_mins + proinsulin_musc^h_mins)                # Table S2 BoundG4
     glut1     <- vmax_mg1 * conc_glucose / (km_mg1 + conc_glucose)                        # Table S2 GLUT1
-    glut4     <- bound_g4 * vmax_mg4 * conc_glucose / (km_mg4 + conc_glucose)             # Table S2 GLUT4
+    glut4     <- g4_bound * vmax_mg4 * conc_glucose / (km_mg4 + conc_glucose)             # Table S2 GLUT4
     musc_gluc_uptake <- glut1 + glut4                                                     # Table S2 MuscleGlucoseUptake
     ins_equil <- (1 / k_mins) * (eff_plasma_ins - insulin_musc)                           # Table S2 InsulinEquilibrium
     pro_equil <- (1 / k_mpro) * (eff_plasma_pro - proinsulin_musc)                        # Table S2 ProinsulinEqulibrium (spelled without the second "i" in the source)

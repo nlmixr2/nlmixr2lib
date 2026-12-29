@@ -174,10 +174,10 @@ Zhou_2024_cetuximab_invitro <- function() {
       TRT_PHASE * (kmut * sensitive_cells - kkill_resist * exp(-res * tres) * exp(-kdecay * tchal) * resistant_cells) -
       (1 - TRT_PHASE) * krev * resistant_cells
 
-    total_cells <- sensitive_cells + resistant_cells
+    cells_total <- sensitive_cells + resistant_cells
     # ADCC viability relative to an untreated control growing at p
     # (deposited SRcell: V = 100*(S+R)/(N*exp(g*t)))
-    viability <- 100 * total_cells / (rbase * exp(p * t))
+    viability <- 100 * cells_total / (rbase * exp(p * t))
     viability ~ prop(propSd)
   })
 }

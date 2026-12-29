@@ -336,8 +336,8 @@ Chen_2014_adalimumab_immunogenicity_qsp <- function() {
 
     # ADA-mediated antigen sink: BCR internalization + immune-complex clearance
     # (supplement f.m dydt(2): -kin*ro*BCR - BetaC*2*ro*A).
-    totBcells <- NB + aBn + aBm + MB
-    BCRpmole <- (BRN / 6.0221367e11) * totBcells
+    Bcells_total <- NB + aBn + aBm + MB
+    BCRpmole <- (BRN / 6.0221367e11) * Bcells_total
     ro <- (Kab * AgConc) / (1 + Kab * AgConc + 1e-12)
     AgSink <- kIntCplx * ro * BCRpmole + 2 * ro * betaCmp * Ab
 
@@ -409,9 +409,9 @@ Chen_2014_adalimumab_immunogenicity_qsp <- function() {
 
     # --- 5) ADA (Ab) disposition (supplement f.m dydt A); alphaAb molecules/(cell.day) -> pmole via /6.0221e11 ---
     AbProd <- (alphaAb / 6.0221367e11) * (SP + LP)
-    freeFrac <- (1 - ro) * (1 - ro)
-    boundFrac <- 2 * ro - ro * ro
-    d/dt(Ab) <- AbProd - betaAb * freeFrac * Ab - betaCmp * boundFrac * Ab
+    frac_unbound <- (1 - ro) * (1 - ro)
+    frac_bound <- 2 * ro - ro * ro
+    d/dt(Ab) <- AbProd - betaAb * frac_unbound * Ab - betaCmp * frac_bound * Ab
 
     # === Initial conditions (supplement Parameters.m) ===
     iDC(0) <- iDC0

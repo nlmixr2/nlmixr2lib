@@ -76,29 +76,32 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     "is_liver",
     "int_liver",
     "glom_b",
-    "glom_u",
+    "glom_urine",
     "pt1_b",
     "pt2_b",
     "pt3_b",
     "pt1_c",
     "pt2_c",
     "pt3_c",
-    "pt1_u",
-    "pt2_u",
-    "pt3_u",
+    "pt1_urine",
+    "pt2_urine",
+    "pt3_urine",
     "dt_b",
     "dt_c",
-    "dt_u",
+    "dt_urine",
     "cd_b",
     "cd_c",
-    "cd_u"
+    "cd_urine"
   )
   paper_specific_parameters <- c(
     "ratio_pd_ion_union",
     "qgfr",
-    "sa_u_cd",
-    "sa_u_dt",
-    "sa_u_pt"
+    "sa_urine_cd",
+    "sa_urine_dt",
+    "sa_urine_pt",
+    "ph_urine_pt",
+    "ph_urine_dt",
+    "ph_urine_cd"
   )
 
   compartmentData <- list(
@@ -112,22 +115,22 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     int_liver = list(analyte = "cimetidine", units = "ug", specimen = "tissue", verified = TRUE),
     a_metab = list(analyte = "cimetidine", units = "ug", specimen = "not applicable", verified = TRUE),
     glom_b = list(analyte = "cimetidine", units = "ug", specimen = "whole blood", verified = TRUE),
-    glom_u = list(analyte = "cimetidine", units = "ug", specimen = "urine", verified = TRUE),
+    glom_urine = list(analyte = "cimetidine", units = "ug", specimen = "urine", verified = TRUE),
     pt1_b = list(analyte = "cimetidine", units = "ug", specimen = "whole blood", verified = TRUE),
     pt2_b = list(analyte = "cimetidine", units = "ug", specimen = "whole blood", verified = TRUE),
     pt3_b = list(analyte = "cimetidine", units = "ug", specimen = "whole blood", verified = TRUE),
     pt1_c = list(analyte = "cimetidine", units = "ug", specimen = "tissue", verified = TRUE),
     pt2_c = list(analyte = "cimetidine", units = "ug", specimen = "tissue", verified = TRUE),
     pt3_c = list(analyte = "cimetidine", units = "ug", specimen = "tissue", verified = TRUE),
-    pt1_u = list(analyte = "cimetidine", units = "ug", specimen = "urine", verified = TRUE),
-    pt2_u = list(analyte = "cimetidine", units = "ug", specimen = "urine", verified = TRUE),
-    pt3_u = list(analyte = "cimetidine", units = "ug", specimen = "urine", verified = TRUE),
+    pt1_urine = list(analyte = "cimetidine", units = "ug", specimen = "urine", verified = TRUE),
+    pt2_urine = list(analyte = "cimetidine", units = "ug", specimen = "urine", verified = TRUE),
+    pt3_urine = list(analyte = "cimetidine", units = "ug", specimen = "urine", verified = TRUE),
     dt_b = list(analyte = "cimetidine", units = "ug", specimen = "whole blood", verified = TRUE),
     dt_c = list(analyte = "cimetidine", units = "ug", specimen = "tissue", verified = TRUE),
-    dt_u = list(analyte = "cimetidine", units = "ug", specimen = "urine", verified = TRUE),
+    dt_urine = list(analyte = "cimetidine", units = "ug", specimen = "urine", verified = TRUE),
     cd_b = list(analyte = "cimetidine", units = "ug", specimen = "whole blood", verified = TRUE),
     cd_c = list(analyte = "cimetidine", units = "ug", specimen = "tissue", verified = TRUE),
-    cd_u = list(analyte = "cimetidine", units = "ug", specimen = "urine", verified = TRUE),
+    cd_urine = list(analyte = "cimetidine", units = "ug", specimen = "urine", verified = TRUE),
     urine = list(analyte = "cimetidine", units = "ug", specimen = "urine", verified = TRUE)
   )
 
@@ -246,15 +249,15 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     label("Urine flow (L/h)") # Table S3: Qurine 0.06 L/h
     sa_r_pt <- fixed(0.81)
     label("Proximal-tubule basolateral surface area (m^2)") # Table S3: proximal tubule vessel 0.81 m^2
-    sa_u_pt <- fixed(6.1)
+    sa_urine_pt <- fixed(6.1)
     label("Proximal-tubule luminal surface area (m^2)") # Table S3: proximal tubule lumen 6.1 m^2
     sa_r_dt <- fixed(0.21)
     label("Distal-tubule basolateral surface area (m^2)") # Table S3: distal tubule vessel 0.21 m^2
-    sa_u_dt <- fixed(0.21)
+    sa_urine_dt <- fixed(0.21)
     label("Distal-tubule luminal surface area (m^2)") # Table S3: distal tubule lumen 0.21 m^2
     sa_r_cd <- fixed(0.045)
     label("Collecting-duct basolateral surface area (m^2)") # Table S3: collecting duct vessel 0.045 m^2
-    sa_u_cd <- fixed(0.045)
+    sa_urine_cd <- fixed(0.045)
     label("Collecting-duct luminal surface area (m^2)") # Table S3: collecting duct lumen 0.045 m^2
     volt_h <- fixed(-40)
     label("Hepatocyte plasma-membrane potential (mV)") # Table S1: membrane potential -40 mV
@@ -274,11 +277,11 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     label("Vascular pH (unitless)") # Table S3: vessel pH 7.4
     ph_c <- fixed(7.2)
     label("Tubular-cell pH (unitless)") # Table S3: cell pH 7.2
-    ph_u_pt <- fixed(7.0)
+    ph_urine_pt <- fixed(7.0)
     label("Proximal-tubule luminal pH (unitless)") # Table S3: proximal tubule lumen pH 7.0
-    ph_u_dt <- fixed(6.7)
+    ph_urine_dt <- fixed(6.7)
     label("Distal-tubule luminal pH (unitless)") # Table S3: distal tubule lumen pH 6.7
-    ph_u_cd <- fixed(6.4)
+    ph_urine_cd <- fixed(6.4)
     label("Collecting-duct luminal pH (unitless)") # Table S3: collecting duct lumen pH 6.4
 
     propSd <- fixed(0.1)
@@ -301,12 +304,12 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     fr_union <- fr_ion * 10^(ph_b - pka)
     fc_ion <- 1 / (1 + 10^(ph_c - pka))
     fc_union <- fc_ion * 10^(ph_c - pka)
-    fu_ion_pt <- 1 / (1 + 10^(ph_u_pt - pka))
-    fu_union_pt <- fu_ion_pt * 10^(ph_u_pt - pka)
-    fu_ion_dt <- 1 / (1 + 10^(ph_u_dt - pka))
-    fu_union_dt <- fu_ion_dt * 10^(ph_u_dt - pka)
-    fu_ion_cd <- 1 / (1 + 10^(ph_u_cd - pka))
-    fu_union_cd <- fu_ion_cd * 10^(ph_u_cd - pka)
+    f_urine_ion_pt <- 1 / (1 + 10^(ph_urine_pt - pka))
+    f_urine_union_pt <- f_urine_ion_pt * 10^(ph_urine_pt - pka)
+    f_urine_ion_dt <- 1 / (1 + 10^(ph_urine_dt - pka))
+    f_urine_union_dt <- f_urine_ion_dt * 10^(ph_urine_dt - pka)
+    f_urine_ion_cd <- 1 / (1 + 10^(ph_urine_cd - pka))
+    f_urine_union_cd <- f_urine_ion_cd * 10^(ph_urine_cd - pka)
 
     nh <- zval * volt_h / 1000 * fara / (rgas * tabs)
     enh <- exp(nh)
@@ -339,26 +342,26 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
       pd_ion * sa_r_pt * 1000 * nvpt / (envpt - 1) * fr_ion
     gamma_r_pt <- (ratio_pd_ion_union * fr_ion + fr_union) / (envpt * ratio_pd_ion_union * fc_ion + fc_union)
     ps_r_pt_difeff <- ps_r_pt_difinf / gamma_r_pt
-    ps_u_pt_difinf <- pd_union * sa_u_pt * 1000 * fu_union_pt +
-      pd_ion * sa_u_pt * 1000 * nupt / (enupt - 1) * fu_ion_pt
-    gamma_u_pt <- (ratio_pd_ion_union * fu_ion_pt + fu_union_pt) / (enupt * ratio_pd_ion_union * fc_ion + fc_union)
-    ps_u_pt_difeff <- ps_u_pt_difinf / gamma_u_pt
+    ps_urine_pt_difinf <- pd_union * sa_urine_pt * 1000 * f_urine_union_pt +
+      pd_ion * sa_urine_pt * 1000 * nupt / (enupt - 1) * f_urine_ion_pt
+    gamma_urine_pt <- (ratio_pd_ion_union * f_urine_ion_pt + f_urine_union_pt) / (enupt * ratio_pd_ion_union * fc_ion + fc_union)
+    ps_urine_pt_difeff <- ps_urine_pt_difinf / gamma_urine_pt
     ps_r_dt_difinf <- pd_union * sa_r_dt * 1000 * fr_union +
       pd_ion * sa_r_dt * 1000 * nvdt / (envdt - 1) * fr_ion
     gamma_r_dt <- (ratio_pd_ion_union * fr_ion + fr_union) / (envdt * ratio_pd_ion_union * fc_ion + fc_union)
     ps_r_dt_difeff <- ps_r_dt_difinf / gamma_r_dt
-    ps_u_dt_difinf <- pd_union * sa_u_dt * 1000 * fu_union_dt +
-      pd_ion * sa_u_dt * 1000 * nudt / (enudt - 1) * fu_ion_dt
-    gamma_u_dt <- (ratio_pd_ion_union * fu_ion_dt + fu_union_dt) / (enudt * ratio_pd_ion_union * fc_ion + fc_union)
-    ps_u_dt_difeff <- ps_u_dt_difinf / gamma_u_dt
+    ps_urine_dt_difinf <- pd_union * sa_urine_dt * 1000 * f_urine_union_dt +
+      pd_ion * sa_urine_dt * 1000 * nudt / (enudt - 1) * f_urine_ion_dt
+    gamma_urine_dt <- (ratio_pd_ion_union * f_urine_ion_dt + f_urine_union_dt) / (enudt * ratio_pd_ion_union * fc_ion + fc_union)
+    ps_urine_dt_difeff <- ps_urine_dt_difinf / gamma_urine_dt
     ps_r_cd_difinf <- pd_union * sa_r_cd * 1000 * fr_union +
       pd_ion * sa_r_cd * 1000 * nvcd / (envcd - 1) * fr_ion
     gamma_r_cd <- (ratio_pd_ion_union * fr_ion + fr_union) / (envcd * ratio_pd_ion_union * fc_ion + fc_union)
     ps_r_cd_difeff <- ps_r_cd_difinf / gamma_r_cd
-    ps_u_cd_difinf <- pd_union * sa_u_cd * 1000 * fu_union_cd +
-      pd_ion * sa_u_cd * 1000 * nucd / (enucd - 1) * fu_ion_cd
-    gamma_u_cd <- (ratio_pd_ion_union * fu_ion_cd + fu_union_cd) / (enucd * ratio_pd_ion_union * fc_ion + fc_union)
-    ps_u_cd_difeff <- ps_u_cd_difinf / gamma_u_cd
+    ps_urine_cd_difinf <- pd_union * sa_urine_cd * 1000 * f_urine_union_cd +
+      pd_ion * sa_urine_cd * 1000 * nucd / (enucd - 1) * f_urine_ion_cd
+    gamma_urine_cd <- (ratio_pd_ion_union * f_urine_ion_cd + f_urine_union_cd) / (enucd * ratio_pd_ion_union * fc_ion + fc_union)
+    ps_urine_cd_difeff <- ps_urine_cd_difinf / gamma_urine_cd
 
     # --- Transporter Km and Vmax converted from umol to ug. The
     #     published conversion line additionally multiplies both by the
@@ -390,15 +393,15 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
 
     vr_b <- 0.30 * v_kidney
     vr_cell <- 0.24 * v_kidney
-    vr_u <- 0.46 * v_kidney
+    vr_urine <- 0.46 * v_kidney
     v_glom_b <- 5 / 129 * vr_b
     v_pt_b <- 17 / 129 * vr_b
     v_dt_b <- 11 / 129 * vr_b
     v_cd_b <- 62 / 129 * vr_b
-    v_glom_u <- 5 / 129 * vr_u
-    v_pt_u <- 17 / 129 * vr_u
-    v_dt_u <- 11 / 129 * vr_u
-    v_cd_u <- 62 / 129 * vr_u
+    v_glom_urine <- 5 / 129 * vr_urine
+    v_pt_urine <- 17 / 129 * vr_urine
+    v_dt_urine <- 11 / 129 * vr_urine
+    v_cd_urine <- 62 / 129 * vr_urine
     v_pt_c <- 17 / 124 * vr_cell
     v_dt_c <- 11 / 124 * vr_cell
     v_cd_c <- 62 / 124 * vr_cell
@@ -410,22 +413,22 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     c_eh <- is_liver / v_liver_extracellular
     c_hc <- int_liver / v_hepatocyte
     c_glom_b <- glom_b / v_glom_b
-    c_glom_u <- glom_u / v_glom_u
+    c_glom_urine <- glom_urine / v_glom_urine
     c_pt1_b <- pt1_b / (v_pt_b / 3)
     c_pt2_b <- pt2_b / (v_pt_b / 3)
     c_pt3_b <- pt3_b / (v_pt_b / 3)
     c_pt1_c <- pt1_c / (v_pt_c / 3)
     c_pt2_c <- pt2_c / (v_pt_c / 3)
     c_pt3_c <- pt3_c / (v_pt_c / 3)
-    c_pt1_u <- pt1_u / (v_pt_u / 3)
-    c_pt2_u <- pt2_u / (v_pt_u / 3)
-    c_pt3_u <- pt3_u / (v_pt_u / 3)
+    c_pt1_urine <- pt1_urine / (v_pt_urine / 3)
+    c_pt2_urine <- pt2_urine / (v_pt_urine / 3)
+    c_pt3_urine <- pt3_urine / (v_pt_urine / 3)
     c_dt_b <- dt_b / v_dt_b
     c_dt_c <- dt_c / v_dt_c
-    c_dt_u <- dt_u / v_dt_u
+    c_dt_urine <- dt_urine / v_dt_urine
     c_cd_b <- cd_b / v_cd_b
     c_cd_c <- cd_c / v_cd_c
-    c_cd_u <- cd_u / v_cd_u
+    c_cd_urine <- cd_urine / v_cd_urine
 
     # --- Unbound, ionised concentrations drive the renal carriers ---
     cub1 <- fu * fr_ion * c_pt1_b / bpr
@@ -465,7 +468,7 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     d/dt(a_metab) <- cl_met_h * c_hc
 
     d/dt(glom_b) <- q_kidney * c_blood - qr1 * c_glom_b - fu * qu1 * c_glom_b / bpr
-    d/dt(glom_u) <- qgfr * (fu * c_glom_b / bpr - c_glom_u)
+    d/dt(glom_urine) <- qgfr * (fu * c_glom_b / bpr - c_glom_urine)
 
     d/dt(pt1_b) <- qr1 * c_glom_b + ps_r_pt_difeff / 3 * c_pt1_c - jo2_1 - joat_1 -
       ps_r_pt_difinf / 3 * fu * c_pt1_b / bpr - qr2 * c_pt1_b
@@ -474,33 +477,33 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     d/dt(pt3_b) <- qr3 * c_pt2_b + ps_r_pt_difeff / 3 * c_pt3_c - jo2_3 - joat_3 -
       ps_r_pt_difinf / 3 * fu * c_pt3_b / bpr - qr4 * c_pt3_b
     d/dt(pt1_c) <- jo2_1 + joat_1 + ps_r_pt_difinf / 3 * fu * c_pt1_b / bpr +
-      ps_u_pt_difinf / 3 * c_pt1_u - ps_r_pt_difeff / 3 * c_pt1_c -
-      jmate_1 - ps_u_pt_difeff / 3 * c_pt1_c
+      ps_urine_pt_difinf / 3 * c_pt1_urine - ps_r_pt_difeff / 3 * c_pt1_c -
+      jmate_1 - ps_urine_pt_difeff / 3 * c_pt1_c
     d/dt(pt2_c) <- jo2_2 + joat_2 + ps_r_pt_difinf / 3 * fu * c_pt2_b / bpr +
-      ps_u_pt_difinf / 3 * c_pt2_u - ps_r_pt_difeff / 3 * c_pt2_c -
-      jmate_2 - ps_u_pt_difeff / 3 * c_pt2_c
+      ps_urine_pt_difinf / 3 * c_pt2_urine - ps_r_pt_difeff / 3 * c_pt2_c -
+      jmate_2 - ps_urine_pt_difeff / 3 * c_pt2_c
     d/dt(pt3_c) <- jo2_3 + joat_3 + ps_r_pt_difinf / 3 * fu * c_pt3_b / bpr +
-      ps_u_pt_difinf / 3 * c_pt3_u - ps_r_pt_difeff / 3 * c_pt3_c -
-      jmate_3 - ps_u_pt_difeff / 3 * c_pt3_c
-    d/dt(pt1_u) <- qu1 * c_glom_u + jmate_1 + ps_u_pt_difeff / 3 * c_pt1_c -
-      ps_u_pt_difinf / 3 * c_pt1_u - qu2 * c_pt1_u
-    d/dt(pt2_u) <- qu2 * c_pt1_u + jmate_2 + ps_u_pt_difeff / 3 * c_pt2_c -
-      ps_u_pt_difinf / 3 * c_pt2_u - qu3 * c_pt2_u
-    d/dt(pt3_u) <- qu3 * c_pt2_u + jmate_3 + ps_u_pt_difeff / 3 * c_pt3_c -
-      ps_u_pt_difinf / 3 * c_pt3_u - qu4 * c_pt3_u
+      ps_urine_pt_difinf / 3 * c_pt3_urine - ps_r_pt_difeff / 3 * c_pt3_c -
+      jmate_3 - ps_urine_pt_difeff / 3 * c_pt3_c
+    d/dt(pt1_urine) <- qu1 * c_glom_urine + jmate_1 + ps_urine_pt_difeff / 3 * c_pt1_c -
+      ps_urine_pt_difinf / 3 * c_pt1_urine - qu2 * c_pt1_urine
+    d/dt(pt2_urine) <- qu2 * c_pt1_urine + jmate_2 + ps_urine_pt_difeff / 3 * c_pt2_c -
+      ps_urine_pt_difinf / 3 * c_pt2_urine - qu3 * c_pt2_urine
+    d/dt(pt3_urine) <- qu3 * c_pt2_urine + jmate_3 + ps_urine_pt_difeff / 3 * c_pt3_c -
+      ps_urine_pt_difinf / 3 * c_pt3_urine - qu4 * c_pt3_urine
 
     d/dt(dt_b) <- qr4 * c_pt3_b + ps_r_dt_difeff * c_dt_c -
       ps_r_dt_difinf * fu * c_dt_b / bpr - qr5 * c_dt_b
-    d/dt(dt_c) <- ps_r_dt_difinf * fu * c_dt_b / bpr + ps_u_dt_difinf * c_dt_u -
-      ps_r_dt_difeff * c_dt_c - ps_u_dt_difeff * c_dt_c
-    d/dt(dt_u) <- qu4 * c_pt3_u + ps_u_dt_difeff * c_dt_c - ps_u_dt_difinf * c_dt_u - qu5 * c_dt_u
+    d/dt(dt_c) <- ps_r_dt_difinf * fu * c_dt_b / bpr + ps_urine_dt_difinf * c_dt_urine -
+      ps_r_dt_difeff * c_dt_c - ps_urine_dt_difeff * c_dt_c
+    d/dt(dt_urine) <- qu4 * c_pt3_urine + ps_urine_dt_difeff * c_dt_c - ps_urine_dt_difinf * c_dt_urine - qu5 * c_dt_urine
 
     d/dt(cd_b) <- qr5 * c_dt_b + ps_r_cd_difeff * c_cd_c -
       ps_r_cd_difinf * fu * c_cd_b / bpr - qr6 * c_cd_b
-    d/dt(cd_c) <- ps_r_cd_difinf * fu * c_cd_b / bpr + ps_u_cd_difinf * c_cd_u -
-      ps_r_cd_difeff * c_cd_c - ps_u_cd_difeff * c_cd_c
-    d/dt(cd_u) <- qu5 * c_dt_u + ps_u_cd_difeff * c_cd_c - ps_u_cd_difinf * c_cd_u - qu6 * c_cd_u
-    d/dt(urine) <- qu6 * c_cd_u
+    d/dt(cd_c) <- ps_r_cd_difinf * fu * c_cd_b / bpr + ps_urine_cd_difinf * c_cd_urine -
+      ps_r_cd_difeff * c_cd_c - ps_urine_cd_difeff * c_cd_c
+    d/dt(cd_urine) <- qu5 * c_dt_urine + ps_urine_cd_difeff * c_cd_c - ps_urine_cd_difinf * c_cd_urine - qu6 * c_cd_urine
+    d/dt(urine) <- qu6 * c_cd_urine
 
     # --- Observations. Cc is plasma, which is what Figure 2i plots;
     #     Cb is the whole-blood concentration the ODEs carry.

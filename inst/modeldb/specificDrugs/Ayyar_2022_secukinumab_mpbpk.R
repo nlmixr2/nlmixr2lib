@@ -12,7 +12,7 @@ Ayyar_2022_secukinumab_mpbpk <- function() {
   # (Supplementary Eq. 8). The 12-week average free skin IL-17A that drives
   # the TE-based MBMA (Results 'Target Engagement Model-Based Meta-Analysis')
   # is read from a cumulative accumulator of free skin IL-17A (% baseline).
-  paper_specific_compartments <- c("total_target_skin", "auc_free_target_skin")
+  paper_specific_compartments <- c("target_skin_total", "auc_target_skin_unbound")
   paper_specific_parameters <- c("lvleaky")
 
   compartmentData <- list(
@@ -32,19 +32,19 @@ Ayyar_2022_secukinumab_mpbpk <- function() {
       verified = TRUE
     ),
     lymph = list(analyte = "secukinumab", units = "pmol", specimen = "lymph", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "IL-17A (total: free + secukinumab-bound)",
       units = "pM",
       specimen = "serum",
       verified = TRUE
     ),
-    total_target_skin = list(
+    target_skin_total = list(
       analyte = "IL-17A (total: free + secukinumab-bound)",
       units = "pM",
       specimen = "tissue",
       verified = TRUE
     ),
-    auc_free_target_skin = list(
+    auc_target_skin_unbound = list(
       analyte = "free IL-17A in skin ISF, cumulative",
       units = "%*day",
       specimen = "tissue",
@@ -136,7 +136,7 @@ Ayyar_2022_secukinumab_mpbpk <- function() {
     # the log scale = 'proportional error model'); the magnitudes are not reported.
     expSd <- fixed(0); label("Log-scale residual error, serum secukinumab; not reported (unitless)") # DataSheet2 THETA(24); final value not reported
     expSd_Cis_skin <- fixed(0); label("Log-scale residual error, skin secukinumab; not reported (unitless)") # DataSheet2 THETA(26); final value not reported
-    expSd_Ctotal_target <- fixed(0); label("Log-scale residual error, serum total IL-17A; not reported (unitless)") # DataSheet2 THETA(28); final value not reported
+    expSd_Ctarget_total <- fixed(0); label("Log-scale residual error, serum total IL-17A; not reported (unitless)") # DataSheet2 THETA(28); final value not reported
   })
 
   model({
@@ -163,8 +163,8 @@ Ayyar_2022_secukinumab_mpbpk <- function() {
     ksyn <- kdeg * rbase_target
     ksyn_skin <- kdeg_skin * rbase_target_skin
 
-    total_target(0) <- rbase_target
-    total_target_skin(0) <- rbase_target_skin
+    target_total(0) <- rbase_target
+    target_skin_total(0) <- rbase_target_skin
 
     # Total drug concentrations (pM = pmol/L)
     cp <- plasma / vc
@@ -177,64 +177,64 @@ Ayyar_2022_secukinumab_mpbpk <- function() {
     # algebraically identical form that avoids cancellation in each sign branch
     # of a = C - KD - Rtot (the printed 0.5 * (a + sqrt(a^2 + 4 KD C)) loses all
     # precision when a is large and negative, i.e. at low drug concentration).
-    a_p <- cp - kd - total_target
+    a_p <- cp - kd - target_total
     sq_p <- sqrt(a_p * a_p + 4 * kd * cp)
     if (a_p >= 0) {
-      cfree <- 0.5 * (a_p + sq_p)
+      Cc_unbound <- 0.5 * (a_p + sq_p)
     } else {
-      cfree <- 2 * kd * cp / (sq_p - a_p)
+      Cc_unbound <- 2 * kd * cp / (sq_p - a_p)
     }
-    a_sk <- cskin - kd - total_target_skin
+    a_sk <- cskin - kd - target_skin_total
     sq_sk <- sqrt(a_sk * a_sk + 4 * kd * cskin)
     if (a_sk >= 0) {
-      cfree_skin <- 0.5 * (a_sk + sq_sk)
+      Cis_skin_unbound <- 0.5 * (a_sk + sq_sk)
     } else {
-      cfree_skin <- 2 * kd * cskin / (sq_sk - a_sk)
+      Cis_skin_unbound <- 2 * kd * cskin / (sq_sk - a_sk)
     }
 
     # Drug-IL-17A complex and free IL-17A (Supplementary Eq. 11-12)
-    ar <- total_target * cfree / (kd + cfree)
-    ar_skin <- total_target_skin * cfree_skin / (kd + cfree_skin)
-    free_target <- total_target - ar
-    free_target_skin <- total_target_skin - ar_skin
+    ar <- target_total * Cc_unbound / (kd + Cc_unbound)
+    ar_skin <- target_skin_total * Cis_skin_unbound / (kd + Cis_skin_unbound)
+    target_unbound <- target_total - ar
+    target_skin_unbound <- target_skin_total - ar_skin
 
     # ODEs in amount form (pmol): DataSheet2 $DES DADT(1)-DADT(6), each multiplied by its volume
     d/dt(depot) <- -ka * depot
     d/dt(plasma) <- ka * depot + q_lymph * clymph -
-      cfree * q_lymph_muscle * (1 - sigma_muscle) -
-      cfree * q_lymph_leaky * (1 - sigma_leaky) -
-      cfree * q_lymph_skin * (1 - sigma_skin) -
-      cl * cfree -
+      Cc_unbound * q_lymph_muscle * (1 - sigma_muscle) -
+      Cc_unbound * q_lymph_leaky * (1 - sigma_leaky) -
+      Cc_unbound * q_lymph_skin * (1 - sigma_skin) -
+      cl * Cc_unbound -
       kint * ar * vc
-    d/dt(is_muscle) <- cfree * q_lymph_muscle * (1 - sigma_muscle) - cmuscle * q_lymph_muscle * (1 - sigma_l)
-    d/dt(leaky) <- cfree * q_lymph_leaky * (1 - sigma_leaky) - cleaky * q_lymph_leaky * (1 - sigma_l)
-    d/dt(is_skin) <- cfree * q_lymph_skin * (1 - sigma_skin) -
-      cfree_skin * q_lymph_skin * (1 - sigma_l) -
+    d/dt(is_muscle) <- Cc_unbound * q_lymph_muscle * (1 - sigma_muscle) - cmuscle * q_lymph_muscle * (1 - sigma_l)
+    d/dt(leaky) <- Cc_unbound * q_lymph_leaky * (1 - sigma_leaky) - cleaky * q_lymph_leaky * (1 - sigma_l)
+    d/dt(is_skin) <- Cc_unbound * q_lymph_skin * (1 - sigma_skin) -
+      Cis_skin_unbound * q_lymph_skin * (1 - sigma_l) -
       kint_skin * ar_skin * v_skin_interstitial
-    d/dt(lymph) <- cfree_skin * q_lymph_skin * (1 - sigma_l) +
+    d/dt(lymph) <- Cis_skin_unbound * q_lymph_skin * (1 - sigma_l) +
       cmuscle * q_lymph_muscle * (1 - sigma_l) +
       cleaky * q_lymph_leaky * (1 - sigma_l) -
       q_lymph * clymph
     # Total IL-17A (pM): DataSheet2 DADT(7)-DADT(8), Supplementary Eq. 7-8
-    d/dt(total_target) <- ksyn - kdeg * (total_target - ar) - kint * ar
-    d/dt(total_target_skin) <- ksyn_skin - kdeg_skin * (total_target_skin - ar_skin) - kint_skin * ar_skin
+    d/dt(target_total) <- ksyn - kdeg * (target_total - ar) - kint * ar
+    d/dt(target_skin_total) <- ksyn_skin - kdeg_skin * (target_skin_total - ar_skin) - kint_skin * ar_skin
     # Cumulative free skin IL-17A (% baseline x day) for the 12-week TE average
-    d/dt(auc_free_target_skin) <- 100 * free_target_skin / rbase_target_skin
+    d/dt(auc_target_skin_unbound) <- 100 * target_skin_unbound / rbase_target_skin
 
     f(depot) <- exp(lfdepot)
 
     # Average free skin IL-17A over [0, t] (% baseline). The paper's TE metric is
     # this value at t = 84 days (12 weeks after the first dose); TE = 100 - avg.
     if (t > 0) {
-      free_target_skin_avg_pct <- auc_free_target_skin / t
+      target_skin_avg_pct_unbound <- auc_target_skin_unbound / t
     } else {
-      free_target_skin_avg_pct <- 100
+      target_skin_avg_pct_unbound <- 100
     }
-    te_skin_avg_pct <- 100 - free_target_skin_avg_pct
+    te_skin_avg_pct <- 100 - target_skin_avg_pct_unbound
 
     # TE-based MBMA (Methods Eq. 1): placebo-adjusted responder fraction, defined
     # for the week-12 read-out (t = 84 days) over the plotted range 0.1-23% baseline
-    xte <- free_target_skin_avg_pct
+    xte <- target_skin_avg_pct_unbound
     ec50_pasi75 <- exp(lec50_pasi75)
     ec50_pasi90 <- exp(lec50_pasi90)
     prob_pasi75_pbo_adj <- (e0_pasi75 + xte^hill_pasi75 * (emax_pasi75 - e0_pasi75) / (xte^hill_pasi75 + ec50_pasi75^hill_pasi75)) / 100
@@ -244,13 +244,13 @@ Ayyar_2022_secukinumab_mpbpk <- function() {
     # A(5) and serum total IL-17A A(7), each fitted as log concentration.
     Cc <- cp
     Cis_skin <- cskin
-    Ctotal_target <- total_target
-    Ctotal_target_skin <- total_target_skin
-    Cfree_target <- free_target
-    Cfree_target_skin <- free_target_skin
+    Ctarget_total <- target_total
+    Ctarget_skin_total <- target_skin_total
+    Ctarget_unbound <- target_unbound
+    Ctarget_skin_unbound <- target_skin_unbound
 
     Cc ~ lnorm(expSd)
     Cis_skin ~ lnorm(expSd_Cis_skin)
-    Ctotal_target ~ lnorm(expSd_Ctotal_target)
+    Ctarget_total ~ lnorm(expSd_Ctarget_total)
   })
 }

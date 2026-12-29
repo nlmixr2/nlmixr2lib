@@ -174,8 +174,8 @@ Lehmann_2023_retrorsine_mouse_pbtk <- function() {
     "f_prot",
     "fnc_liv",
     "fnint_liv",
-    "fuc_liv",
-    "fugut",
+    "fu_liver_c",
+    "fu_gut",
     "k_dna",
     "kagut",
     "kliv_intuvi",
@@ -295,9 +295,9 @@ Lehmann_2023_retrorsine_mouse_pbtk <- function() {
     # ---- Physico-/biochemical properties (Both species) -----------------
     fu <- fixed(0.600)
     label("Fraction unbound in blood plasma (unitless)") # Table S1 fuP; assumed equal to human (Haas 2019)
-    fuc_liv <- fixed(0.600)
+    fu_liver_c <- fixed(0.600)
     label("Fraction unbound in liver cell (unitless)") # Table S1 fuc_liv; assumed equal to fuP
-    fugut <- fixed(0.600)
+    fu_gut <- fixed(0.600)
     label("Fraction unbound in gut tissue (unitless)") # Table S1 fugut; assumed equal to fuP
     fnint_liv <- fixed(0.776)
     label("Fraction neutral in liver interstitium (unitless)") # Table S1 fnint_liv; Henderson-Hasselbalch
@@ -414,7 +414,7 @@ Lehmann_2023_retrorsine_mouse_pbtk <- function() {
     # total flux into the three measured adducts and f_other (Eq. S11,
     # metabolic elimination term; reused as the adduct formation term in
     # Eqs. S13-S15).
-    met_liv <- vmaxliv_o * fuc_liv * c_liv_c / (kmliv_c + fuc_liv * c_liv_c)
+    met_liv <- vmaxliv_o * fu_liver_c * c_liv_c / (kmliv_c + fu_liver_c * c_liv_c)
 
     # ---- Retrorsine distribution and elimination (Eqs. S1-S12) ----------
     # Peritoneum (i.p. site, Eq. S1); absorbed amount enters the liver
@@ -450,7 +450,7 @@ Lehmann_2023_retrorsine_mouse_pbtk <- function() {
     # Gut tissue (Eq. S9): oral absorption + perfusion - intestinal
     # (Michaelis-Menten) metabolism.
     d/dt(gut) <- kagut * fa * gutlumen + q_gut * (c_art - c_gut / kp_gut) -
-      vmaxgut_o * fugut * c_gut / (kmgut_c + fugut * c_gut)
+      vmaxgut_o * fu_gut * c_gut / (kmgut_c + fu_gut * c_gut)
     # Liver vascular/interstitial space (Eq. S10): peritoneal absorption,
     # arterial + splenic + gut (portal) inflow, lumped-space outflow,
     # active+passive uptake into cells, active+passive efflux from cells.
@@ -459,17 +459,17 @@ Lehmann_2023_retrorsine_mouse_pbtk <- function() {
       q_spleen * c_spl / kp_spleen + q_gut * c_gut / kp_gut -
       q_liver * kliv_vasvi * c_liv_vi -
       (clactin_o + psdiff_o) * kliv_intuvi * c_liv_vi +
-      clactef_o * fuc_liv * c_liv_c +
-      psdiff_o * (fnc_liv / fnint_liv) * fuc_liv * c_liv_c
+      clactef_o * fu_liver_c * c_liv_c +
+      psdiff_o * (fnc_liv / fnint_liv) * fu_liver_c * c_liv_c
     # Liver cellular space (Eq. S11): uptake, efflux, passive efflux,
     # biliary excretion, saturable metabolism.
     d/dt(liver_c) <- (clactin_o + psdiff_o) * kliv_intuvi * c_liv_vi -
-      clactef_o * fuc_liv * c_liv_c -
-      psdiff_o * (fnc_liv / fnint_liv) * fuc_liv * c_liv_c -
-      clbile_o * fuc_liv * c_liv_c -
+      clactef_o * fu_liver_c * c_liv_c -
+      psdiff_o * (fnc_liv / fnint_liv) * fu_liver_c * c_liv_c -
+      clbile_o * fu_liver_c * c_liv_c -
       met_liv
     # Bile (Eq. S12): cumulative biliary excretion.
-    d/dt(bile) <- clbile_o * fuc_liv * c_liv_c
+    d/dt(bile) <- clbile_o * fu_liver_c * c_liv_c
 
     # ---- Reactive-metabolite surrogates (Eqs. S13-S15) ------------------
     # First-order formation (fraction of hepatic metabolism) and

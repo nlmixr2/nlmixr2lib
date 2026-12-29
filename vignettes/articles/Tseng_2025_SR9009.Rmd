@@ -64,7 +64,7 @@ Three inputs are given as events, each on its own state:
 
 | Input | State | On | Off |
 |---|---|---|---|
-| SARS-CoV-2 inoculation | `vfree` | dose `amt = 1` | (stays on) |
+| SARS-CoV-2 inoculation | `virus_extracellular` | dose `amt = 1` | (stays on) |
 | SR9009 exposure | `sr9009` | dose `amt = 1` | replacement `evid = 5, amt = 0` |
 | Cortisol pulse | `cortisol` | dose `amt = 1` | replacement `evid = 5, amt = 0` |
 
@@ -82,7 +82,7 @@ obs_grid <- function(end = 200, by = 0.1) {
 
 # Inoculation at 24 h (File S1 'Virus_on': T_virus_on = 24, Vfree_on = 1).
 inoculate <- function(time = 24) {
-  data.frame(id = 1L, time = time, evid = 1L, amt = 1, cmt = "vfree")
+  data.frame(id = 1L, time = time, evid = 1L, amt = 1, cmt = "virus_extracellular")
 }
 
 # A switch held on from `on` to `on + dur` for each start time.
@@ -118,12 +118,12 @@ troughs <- function(t, x) {
 | ACE2, endosomal virus, replicated virus, ISG ODEs | Data S1 Eqs. 13-16 |
 | Free virus as a non-depleted input | Data S1 (four ODEs added; `[Vfree]` appears only as a driver); Figure 5a |
 | Transcription, translation, complex-formation, threshold, Hill and degradation constants | Table S1 |
-| `kin_vfree` = 0.3 | File S1 (SBML global parameter `kin_Vfree`; absent from Table S1) |
+| `kin_virus_extracellular` = 0.3 | File S1 (SBML global parameter `kin_Vfree`; absent from Table S1) |
 | `ace2_mrna` = 1, `isg_pre` = 1 | File S1 (boundary species `ace2_RNA`, `ISGpre`) |
 | `ka_rev_sr9009` = 0.5, 1 h per dose | File S1 (`Ka_rev_SR9009_on` = 0.5, `SP` = 1); Figure 5b right axis; Results text |
 | `kact_pc_cortisol` = 10, `krep_rev_cortisol` = 0, 1 h pulse | Methods 'Modeling cortisol pulses'; File S1 (`kact_pc_cortisol_on`, `Krep_rev_cortisol_on`, `CP` = 1) |
 | Initial conditions of the 14 clock / infection states | File S1 (species `initialAmount`) |
-| `total_virus = vendo + vrep` | File S1 assignment rule `total_virus`; plotted as 'SARS-CoV-2' in Figure 5 and 'Total Virus' in Figure S8 |
+| `total_virus = vendo + vrep` | File S1 assignment rule `virus_total`; plotted as 'SARS-CoV-2' in Figure 5 and 'Total Virus' in Figure S8 |
 
 The parameter values are checked against a transcription of Table S1 (and of
 the File S1 values for the parameters Table S1 omits):
@@ -151,7 +151,7 @@ table_s1 <- c(
   kdeg_ace2 = 0.3, kdeg_isg = 0.3, kdeg_vendo = 3.164
 )
 file_s1 <- c(
-  kin_vfree = 0.3, ace2_mrna = 1, isg_pre = 1,
+  kin_virus_extracellular = 0.3, ace2_mrna = 1, isg_pre = 1,
   ka_rev_sr9009 = 0.5, kact_pc_cortisol = 10, krep_rev_cortisol = 0
 )
 expected <- c(table_s1, file_s1)
@@ -336,7 +336,7 @@ as the paper reports.
 sim_inf <- solve_events(mod, rbind(inoculate(), obs_grid()))
 inf_long <- sim_inf |>
   dplyr::select(
-    time, `SARS-CoV-2` = total_virus, `Per and Cry mRNAs` = pc_mrna,
+    time, `SARS-CoV-2` = virus_total, `Per and Cry mRNAs` = pc_mrna,
     ACE2 = ace2, ISG = isg, cb_RNA = cb_mrna, rev_RNA = rev_mrna
   ) |>
   tidyr::pivot_longer(-time, names_to = "species", values_to = "level")
@@ -357,8 +357,8 @@ peaks of 0.89 every 24 h, ACE2 between about 0.4 and 0.8, ISG between about
 earlier than in the figure:
 
 ```{r virus-level}
-vir_pk <- peaks(sim_inf$time, sim_inf$total_virus)
-vir_tr <- troughs(sim_inf$time, sim_inf$total_virus)
+vir_pk <- peaks(sim_inf$time, sim_inf$virus_total)
+vir_tr <- troughs(sim_inf$time, sim_inf$virus_total)
 virus_check <- tibble::tibble(
   feature = c("first peak", "first trough"),
   # Figure 5a / Figure S8 'SARS-CoV-2', read by the maintainers.
@@ -392,15 +392,15 @@ reading gives a transient infection that is gone within two days, which is
 not what Figure 5a shows:
 
 ```{r sbml-literal}
-mod_sbml <- mod |> rxode2::model(d / dt(vfree) <- -virus_entry)
+mod_sbml <- mod |> rxode2::model(d / dt(virus_extracellular) <- -virus_entry)
 sim_sbml <- solve_events(mod_sbml, rbind(inoculate(), obs_grid()))
 sim_sbml |>
   dplyr::filter(time %in% c(30, 40, 50, 75, 100)) |>
-  dplyr::select(time, vfree, total_virus) |>
+  dplyr::select(time, virus_extracellular, virus_total) |>
   dplyr::mutate(dplyr::across(-time, ~ signif(.x, 3))) |>
-  dplyr::rename("Time (h)" = time, "Free virus" = vfree, "Total virus" = total_virus) |>
+  dplyr::rename("Time (h)" = time, "Free virus" = virus_extracellular, "Total virus" = virus_total) |>
   knitr::kable(caption = "Free virus depleted by entry (SBML reaction semantics).")
-stopifnot(sim_sbml$total_virus[sim_sbml$time == 100] < 1e-4)
+stopifnot(sim_sbml$virus_total[sim_sbml$time == 100] < 1e-4)
 ```
 
 # SR9009 at CT 18 (Figure 5b)
@@ -414,7 +414,7 @@ sim_sr <- solve_events(mod, rbind(inoculate(), pulse("sr9009", sr_on), obs_grid(
 sr_long <- sim_sr |>
   dplyr::mutate(Ka_rev_SR9009 = mod$theta[["ka_rev_sr9009"]] * sr9009) |>
   dplyr::select(
-    time, `SARS-CoV-2` = total_virus, `Per and Cry mRNAs` = pc_mrna,
+    time, `SARS-CoV-2` = virus_total, `Per and Cry mRNAs` = pc_mrna,
     ACE2 = ace2, ISG = isg, cb_RNA = cb_mrna, rev_RNA = rev_mrna, Ka_rev_SR9009
   ) |>
   tidyr::pivot_longer(-time, names_to = "species", values_to = "level")
@@ -468,22 +468,22 @@ also lowest after CT 18 dosing:
 ct_grid <- seq(0, 24, by = 2)
 sweep <- dplyr::bind_rows(lapply(ct_grid, function(ct) {
   s <- solve_events(mod, rbind(inoculate(), pulse("sr9009", 48 + ct + 24 * (0:4)), obs_grid()))
-  tibble::tibble(ct = ct, time = s$time, total_virus = s$total_virus, pc_mrna = s$pc_mrna)
+  tibble::tibble(ct = ct, time = s$time, virus_total = s$virus_total, pc_mrna = s$pc_mrna)
 }))
 sweep_end <- sweep |>
   dplyr::filter(time == 200) |>
-  dplyr::select(ct, total_virus)
+  dplyr::select(ct, virus_total)
 sweep_end |>
-  dplyr::mutate(total_virus = round(total_virus, 3)) |>
-  dplyr::rename("Dosing CT (h)" = ct, "Total virus at 200 h (a.u.)" = total_virus) |>
+  dplyr::mutate(virus_total = round(virus_total, 3)) |>
+  dplyr::rename("Dosing CT (h)" = ct, "Total virus at 200 h (a.u.)" = virus_total) |>
   knitr::kable(caption = "Viral load at 200 h after a five-day SR9009 course started at each circadian time.")
-stopifnot(sweep_end$ct[which.min(sweep_end$total_virus)] == 18)
+stopifnot(sweep_end$ct[which.min(sweep_end$virus_total)] == 18)
 ```
 
 ```{r fig-s8, fig.cap = "Replicates Figure S8 of Tseng 2025: total virus and pc_RNA for SR9009 courses started at CT 0-24; CT 18 highlighted."}
 sweep |>
   dplyr::mutate(highlight = ct == 18) |>
-  tidyr::pivot_longer(c(total_virus, pc_mrna), names_to = "output", values_to = "level") |>
+  tidyr::pivot_longer(c(virus_total, pc_mrna), names_to = "output", values_to = "level") |>
   ggplot(aes(time, level, group = interaction(ct, output), colour = output, alpha = highlight)) +
   geom_line() +
   scale_alpha_manual(values = c(`FALSE` = 0.25, `TRUE` = 1), guide = "none") +
@@ -493,7 +493,7 @@ sweep |>
 
 The drug's antiviral effect is much smaller in the model than in the paper:
 the viral load at 200 h after CT 18 dosing is
-`r round(100 * (1 - min(sweep_end$total_virus) / sim_inf$total_virus[sim_inf$time == 200]))`%
+`r round(100 * (1 - min(sweep_end$virus_total) / sim_inf$virus_total[sim_inf$time == 200]))`%
 below the untreated value, whereas Figure S8 shows the CT 18 curve falling to
 roughly a fifth of its pre-treatment peaks over the five days.
 

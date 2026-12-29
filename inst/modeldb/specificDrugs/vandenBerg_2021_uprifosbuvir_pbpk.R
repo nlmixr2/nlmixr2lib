@@ -294,9 +294,9 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
     vpv    <- 1.0                     # Portal vein volume (fixed to 1 L)
     vh     <- 1.0                     # Liver volume (fixed to 1 L)
     vgw    <- 1.0                     # Gut wall volume (fixed to 1 L)
-    fu_b   <- 0.577                   # Uprifosbuvir plasma unbound fraction (Sponsor)
+    fu_plasma   <- 0.577                   # Uprifosbuvir plasma unbound fraction (Sponsor)
     bpr    <- 0.730                   # Uprifosbuvir blood:plasma ratio (Sponsor)
-    fug    <- 1.0                     # Uprifosbuvir gut unbound fraction (Yang 2007)
+    fu_gut    <- 1.0                     # Uprifosbuvir gut unbound fraction (Yang 2007)
     qin    <- 0.40 * qhep             # Small-intestine blood flow (Williams 1989)
     qmu    <- 0.80 * qin              # Mucosa blood flow (Yang 2007)
     qvi    <- 0.60 * qmu              # Villous blood flow (Yang 2007)
@@ -343,7 +343,7 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
     # Gut wall extraction (Qgut hybrid model; Yang 2007)
     clint_gut <- exp(lclint_gut + etalclint_hepatic * 0) * (1 + CONMED_ITRACONAZOLE * (cov_itra_clint_gut - 1))
     qgut     <- (qvi * cl_per) / (qvi + cl_per)
-    egut     <- (fug * clint_gut) / (qgut + fug * clint_gut)
+    egut     <- (fu_gut * clint_gut) / (qgut + fu_gut * clint_gut)
     fracg    <- 1 - egut
 
     # Fractions to M4, M5, M6 in the gut (softmax over pre-logit; FrM6g = 1/SUM)
@@ -370,7 +370,7 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
     # Hepatic extraction (parent, well-stirred model)
     cl_int_h_tv <- exp(lclint_hepatic + etalclint_hepatic) *
       (1 + CONMED_ITRACONAZOLE * (cov_itra_cl_int_h - 1))
-    eh   <- (cl_int_h_tv * fu_b) / (qhep + cl_int_h_tv * fu_b)
+    eh   <- (cl_int_h_tv * fu_plasma) / (qhep + cl_int_h_tv * fu_plasma)
     fhp  <- 1 - eh
 
     # Volumes and inter-compartmental rates for parent

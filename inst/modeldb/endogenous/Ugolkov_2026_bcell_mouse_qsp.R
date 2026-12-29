@@ -365,8 +365,8 @@ Ugolkov_2026_bcell_mouse_qsp <- function() {
     #    driving systemic IgG: they are tissue-adapted and secrete locally
     #    (Methods, citing refs 39, 40).
     # ===================================================================
-    ascTotal <- asc_spleen + asc_bone + asc_blood + asc_ln                       # Supp Eq 27
-    d/dt(igg_blood) <- ksin_igg * ascTotal - kdeg_igg * igg_blood                # Supp Eq 28
+    asc_total <- asc_spleen + asc_bone + asc_blood + asc_ln                       # Supp Eq 27
+    d/dt(igg_blood) <- ksin_igg * asc_total - kdeg_igg * igg_blood                # Supp Eq 28
 
     # ===================================================================
     # 7. Initial conditions (deposited RxODE model code). The homeostasis

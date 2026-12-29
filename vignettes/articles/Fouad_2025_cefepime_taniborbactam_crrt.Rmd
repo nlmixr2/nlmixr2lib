@@ -414,7 +414,7 @@ cmin_cmp |>
 # Probability of target attainment
 
 The targets are 43.7% fT>MIC for cefepime and fAUC~24h~/MIC >= 4 for
-taniborbactam, evaluated on the unbound concentration `Cu` over the
+taniborbactam, evaluated on the unbound concentration `Cc_unbound` over the
 steady-state 48-72 h window.
 
 ```{r pta}
@@ -427,7 +427,7 @@ sim_win <- sim |>
 fauc_ind <- sim_win |>
   group_by(drug, scenario, id) |>
   summarise(
-    fauc = sum(diff(time) * (head(Cu, -1) + tail(Cu, -1)) / 2),
+    fauc = sum(diff(time) * (head(Cc_unbound, -1) + tail(Cc_unbound, -1)) / 2),
     .groups = "drop"
   )
 
@@ -435,10 +435,10 @@ fauc_ind <- sim_win |>
 # MIC approximates fT>MIC.
 ft_ind <- sim_win |>
   filter(time < 72) |>
-  select(drug, scenario, id, Cu) |>
+  select(drug, scenario, id, Cc_unbound) |>
   tidyr::expand_grid(mic = mics) |>
   group_by(drug, scenario, id, mic) |>
-  summarise(ft_above = mean(Cu > mic), .groups = "drop")
+  summarise(ft_above = mean(Cc_unbound > mic), .groups = "drop")
 
 pta <- ft_ind |>
   left_join(fauc_ind, by = c("drug", "scenario", "id")) |>

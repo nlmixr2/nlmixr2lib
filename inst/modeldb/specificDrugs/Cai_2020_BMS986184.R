@@ -20,7 +20,7 @@ Cai_2020_BMS986184 <- function() {
       verified = TRUE
     ),
     peripheral1 = list(analyte = "BMS-986184 (free)", units = "nmol", specimen = "tissue", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "IP-10/CXCL10 (total: free + BMS-986184-bound)",
       units = "nmol/L",
       specimen = "serum",
@@ -86,8 +86,8 @@ Cai_2020_BMS986184 <- function() {
     # so these thetas are standard deviations even though Table 2 lists them as sigma2.
     propSd_Ctarget <- 0.433; label("Proportional residual error, free IP-10 (fraction)") # Table 2 theta15 sigma p_free_ip10 = 0.433
     addSd_Ctarget <- 0; label("Additive residual error, free IP-10 (nmol/L)") # Table 2 theta16 sigma a_free_ip10 printed 0.000 (95% CI 0-0.001)
-    propSd_Ctotal_target <- 0.369; label("Proportional residual error, total IP-10 (fraction)") # Table 2 theta17 sigma p_total_ip10 = 0.369
-    addSd_Ctotal_target <- 0.007; label("Additive residual error, total IP-10 (nmol/L)") # Table 2 theta18 sigma a_total_ip10 = 0.007
+    propSd_Ctarget_total <- 0.369; label("Proportional residual error, total IP-10 (fraction)") # Table 2 theta17 sigma p_total_ip10 = 0.369
+    addSd_Ctarget_total <- 0.007; label("Additive residual error, total IP-10 (nmol/L)") # Table 2 theta18 sigma a_total_ip10 = 0.007
   })
 
   model({
@@ -114,29 +114,29 @@ Cai_2020_BMS986184 <- function() {
 
     # QSS free drug concentration (control stream $DES CONC2). `central` is the
     # total drug amount (nmol); `total_target` is the total IP-10 concentration (nM).
-    ctot <- central / vc
-    cfree <- 0.5 * ((ctot - total_target - kss) + sqrt((ctot - total_target - kss)^2 + 4 * kss * ctot))
+    Cc_total <- central / vc
+    Cc_unbound <- 0.5 * ((Cc_total - target_total - kss) + sqrt((Cc_total - target_total - kss)^2 + 4 * kss * Cc_total))
 
     # Linear and IP-10-mediated elimination act on free drug / complex; the
     # Michaelis-Menten second-target term multiplies the TOTAL amount by
     # vmax/(cfree + km), exactly as in the control stream (VMAX*A(2)/(CONC2+KM)).
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - kint * total_target * cfree * vc / (kss + cfree) -
-      (kel + k12) * cfree * vc + k21 * peripheral1 - vmax * central / (cfree + km)
-    d/dt(peripheral1) <- k12 * cfree * vc - k21 * peripheral1
-    d/dt(total_target) <- kin * (1 + emax * cfree / (ec50 + cfree)) - kdeg * total_target -
-      (kint - kdeg) * total_target * cfree / (kss + cfree)
-    total_target(0) <- rbase
+    d/dt(central) <- ka * depot - kint * target_total * Cc_unbound * vc / (kss + Cc_unbound) -
+      (kel + k12) * Cc_unbound * vc + k21 * peripheral1 - vmax * central / (Cc_unbound + km)
+    d/dt(peripheral1) <- k12 * Cc_unbound * vc - k21 * peripheral1
+    d/dt(target_total) <- kin * (1 + emax * Cc_unbound / (ec50 + Cc_unbound)) - kdeg * target_total -
+      (kint - kdeg) * target_total * Cc_unbound / (kss + Cc_unbound)
+    target_total(0) <- rbase
 
     f(depot) <- fdepot
 
     # Observations (control stream $ERROR): total drug A(2)/VC, free IP-10
     # A(4)*KSS/(KSS + CONC) and total IP-10 A(4), all in nmol/L.
-    Cc <- ctot
-    Ctarget <- total_target * kss / (kss + cfree)
-    Ctotal_target <- total_target
+    Cc <- Cc_total
+    Ctarget <- target_total * kss / (kss + Cc_unbound)
+    Ctarget_total <- target_total
     Cc ~ prop(propSd) + add(addSd)
     Ctarget ~ prop(propSd_Ctarget) + add(addSd_Ctarget)
-    Ctotal_target ~ prop(propSd_Ctotal_target) + add(addSd_Ctotal_target)
+    Ctarget_total ~ prop(propSd_Ctarget_total) + add(addSd_Ctarget_total)
   })
 }

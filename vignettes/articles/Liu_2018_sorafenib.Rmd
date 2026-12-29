@@ -72,7 +72,7 @@ fraction, the N-oxide metabolite and the FLT3 / ERK exposure-response models.
 | `lic50_flt3`, `imax_flt3` | log(69.3) ng/mL, 1 (fixed) | Table 2; Results ('Imax ... fixed to 100%') |
 | `lic50_erk`, `imax_erk` | log(85.7) ng/mL, 0.84 | Table 2 |
 | `etalka`, `etalvc`, `etalvc_noxsora`, `etalcl`, `etalfu`, `etalcl_noxsora` | log(1 + CV^2) of 63.4, 74.4, 122, 55.0, 1.26, 117% | Table 2 BSV column |
-| `propSd`, `propSd_Cu` | 0.476 | Table 2 (one proportional error for total and unbound sorafenib) |
+| `propSd`, `propSd_Cc_unbound` | 0.476 | Table 2 (one proportional error for total and unbound sorafenib) |
 | `propSd_noxsora`, `addSd_noxsora` | 0.424, 1.06 ng/mL | Table 2 |
 | `propSd_flt3_activity`, `propSd_erk_activity` | 0.879, 0.394 | Table 2 |
 | Transit chain, gallbladder, metabolite ODEs | n/a | Figure 1 |
@@ -481,7 +481,7 @@ not adjusted.
   of 1.26% is taken at face value as a CV, which makes it negligible.
 * **Shared residual error.** The paper used one proportional error for total
   and unbound sorafenib. nlmixr2 cannot share an error parameter between two
-  endpoints, so the unbound endpoint carries its own `propSd_Cu` at the same
+  endpoints, so the unbound endpoint carries its own `propSd_Cc_unbound` at the same
   value (0.476). Simulation is unaffected; a re-estimation would estimate the
   two separately.
 * **EHYN switch.** The paper describes EHYN as a binary, time-dependent switch

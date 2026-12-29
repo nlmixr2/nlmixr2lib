@@ -181,7 +181,7 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
   )
   paper_specific_parameters <- c(
     "dint",
-    "fudon",
+    "fu_plasma_don",
     "k_ileum_large_intestine",
     "k_jejunum_ileum",
     "kffrac",
@@ -333,7 +333,7 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     # =====================================================================
     bpr_don <- fixed(0.6523)
     label("DON blood:plasma ratio (unitless)") # S3, RDON = 0.6523
-    fudon <- fixed(0.862)
+    fu_plasma_don <- fixed(0.862)
     label("DON fraction unbound in plasma (unitless)") # S3, FuDON = 0.862
     pc_liver_numerator_don <- fixed(0.76)
     label("DON liver:blood partition numerator (unitless)") # S3, PLDON = 0.76 / RDON (Table S1 1.17)
@@ -542,9 +542,9 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     d/dt(don_rapid) <- QR * (CBDON - CVRDON)
     d/dt(don_slow) <- QS * (CBDON - CVSDON)
     d/dt(don_blood) <- (QL + QI) * CVLDON + QF * CVFDON + QS * CVSDON +
-      QR * CVRDON - QC * CBDON - GF * CBDON * fudon
+      QR * CVRDON - QC * CBDON - GF * CBDON * fu_plasma_don
     d/dt(don_auc) <- don_blood
-    d/dt(don_urine) <- GF * CBDON * fudon
+    d/dt(don_urine) <- GF * CBDON * fu_plasma_don
 
     # =====================================================================
     # Observations (umol/L = uM). Cc is systemic plasma GCDCA (whole-blood

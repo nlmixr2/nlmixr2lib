@@ -95,7 +95,7 @@ quantitative validation targets.
 | `lv_tumor_ic` | 0.0025 L | Table 1: `Vt_ic` = 5/1000 x (1 - 0.204 - 0.296) |
 | `lkd` | 0.0014 umol/L | Table S1 Pctl. 50; Table 2 IQR [0.0003, 0.006], from Dahl and Akerud (2013) |
 | `lkon` | 739 L/(umol h) | Table S1 Pctl. 50 (`k_on`) |
-| `lrtot` | 0.01 umol | Table S1 Pctl. 50 (`X_TotalR`); Table 2 IQR [0.001, 0.1] |
+| `ltarget_total` | 0.01 umol | Table S1 Pctl. 50 (`X_TotalR`); Table 2 IQR [0.001, 0.1] |
 | `lvmax_uptake` | 103 umol/h | Table S1 Pctl. 50; Table 2 IQR [10, 1000] |
 | `lkm_uptake` | 0.97 umol/L | Table S1 Pctl. 50; Table 2 IQR [1/3, 3] |
 | `lps_dif` | 30 L/h | Table S1 Pctl. 50 (`PSdif_inf`); Table 2 IQR [3, 300] |
@@ -106,7 +106,7 @@ quantitative validation targets.
 | `lps_dif_tumor` | 0.12 L/h | Table S1 Pctl. 50 (`PSdiff_tumInflux` = `PSdiff_tumEflux`); Table 2 IQR [0.0115, 1.15] |
 | `lvmax_met_tumor` | 0.19 umol/h | Table S1 Pctl. 50 (`Vmax_tumMet`); Table 2 IQR [0.0192, 1.92] |
 | `lkm_met_tumor` | 10 umol/L | Table S1 Pctl. 50 (`Km_tumMet`); Table 2 IQR [10/3, 30] |
-| `fu_b` | 0.26 | Table S1 Pctl. 50 (`fb`), correlated draw from Kato et al. (2003) |
+| `fu_blood` | 0.26 | Table S1 Pctl. 50 (`fb`), correlated draw from Kato et al. (2003) |
 | `fu_liver`, `fu_tumor` | 0.83, 0.83 | Table S1 Pctl. 50 (`fh`, `ft`) |
 | `lvc` | 6 L | Table S1: `V_central` fixed at 6 for all 10,000 draws |
 | `lcl_renal` | 1.7 L/h | Table S1 Pctl. 50 (`CLr`) |
@@ -218,7 +218,7 @@ arms.
 # ini()-scale parameters for the packaged model
 pars_pkg <- function(d) {
   data.frame(
-    lkd = log(d$Kd), lkon = log(d$k_on), lrtot = log(d$X_TotalR),
+    lkd = log(d$Kd), lkon = log(d$k_on), ltarget_total = log(d$X_TotalR),
     lvmax_uptake = log(d$Vmax_uptake), lkm_uptake = log(d$Km_uptake),
     lps_dif = log(d$PSdif_inf), lvmax_met = log(d$Vmax_met),
     lkm_met = log(d$Km_met),
@@ -226,7 +226,7 @@ pars_pkg <- function(d) {
     lkm_uptake_tumor = log(d$Km_tumourUptake),
     lps_dif_tumor = log(d$PSdiff_tumInflux),
     lvmax_met_tumor = log(d$Vmax_tumMet), lkm_met_tumor = log(d$Km_tumMet),
-    fu_b = d$fb, fu_liver = d$fh, fu_tumor = d$ft,
+    fu_blood = d$fb, fu_liver = d$fh, fu_tumor = d$ft,
     lvc = log(6), lcl_renal = log(d$CLr),
     lkp_muscle = log(d$Kpm), lkp_skin = log(d$Kps), lkp_adipose = log(d$Kpa),
     lq_tumor = log(d$Qt), lv_tumor = log(V_TUMOR),

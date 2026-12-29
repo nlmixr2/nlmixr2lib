@@ -199,12 +199,12 @@ sim_fig2 <- rxode2::rxSolve(mod_typical, events = events_fig2,
   as.data.frame()
 
 fig2 <- sim_fig2 |>
-  dplyr::select(time, Cc, totalIL1b, freeIL1b, crp) |>
-  tidyr::pivot_longer(c(Cc, totalIL1b, freeIL1b, crp),
+  dplyr::select(time, Cc, IL1b_total, IL1b_unbound, crp) |>
+  tidyr::pivot_longer(c(Cc, IL1b_total, IL1b_unbound, crp),
                       names_to = "endpoint", values_to = "value") |>
   dplyr::mutate(endpoint = factor(endpoint,
-                                  levels = c("Cc", "totalIL1b",
-                                             "freeIL1b", "crp"),
+                                  levels = c("Cc", "IL1b_total",
+                                             "IL1b_unbound", "crp"),
                                   labels = c("Cc (ug/mL)",
                                              "Total IL-1b (pg/mL)",
                                              "Free IL-1b (pg/mL)",
@@ -225,9 +225,9 @@ fig4 <- sim_fig4 |>
   dplyr::group_by(time, regimen) |>
   dplyr::summarise(
     Cc_mean        = mean(Cc,        na.rm = TRUE),
-    totalIL1b_mean = mean(totalIL1b, na.rm = TRUE),
-    freeIL1b_mean  = mean(freeIL1b,  na.rm = TRUE),
-    delta_mean     = mean(0.54 - freeIL1b, na.rm = TRUE),
+    totalIL1b_mean = mean(IL1b_total, na.rm = TRUE),
+    freeIL1b_mean  = mean(IL1b_unbound,  na.rm = TRUE),
+    delta_mean     = mean(0.54 - IL1b_unbound, na.rm = TRUE),
     .groups        = "drop"
   ) |>
   tidyr::pivot_longer(c(Cc_mean, totalIL1b_mean, freeIL1b_mean, delta_mean),

@@ -25,7 +25,7 @@ Sinek_2009_cisplatin_qsp <- function() {
     sep = " "
   )
   vignette <- "Sinek_2009_tumor_cell_pkpd"
-  paper_specific_parameters <- c("k_repair_dnabound", "sv", "texp")
+  paper_specific_parameters <- c("k_repair_dna_bound", "sv", "texp")
   units <- list(time = "min", dosing = "uM", concentration = "uM")
 
   # Intracellular drug-amount states (fmole/cell) and the DNA-bound AUC
@@ -39,13 +39,13 @@ Sinek_2009_cisplatin_qsp <- function() {
       specimen = "tumor",
       verified = TRUE
     ),
-    dnabound = list(
+    dna_bound = list(
       analyte = "DNA-bound cisplatin (adducts), s3",
       units = "fmole/cell",
       specimen = "tumor",
       verified = TRUE
     ),
-    auc_dnabound = list(
+    auc_dna_bound = list(
       analyte = "DNA-bound drug-time product (AUC of s3)",
       units = "fmole*min",
       specimen = "tumor",
@@ -86,7 +86,7 @@ Sinek_2009_cisplatin_qsp <- function() {
     label("Cell-membrane drug efflux rate k21 (1/min)")
     k23 <- fixed(3.82e-4) # Table 1 'Drug-DNA binding' k23 Cis = 3.82e-4 min^-1 (bootstrap from Sadowitz 2002 adducts, refined on Troger data)
     label("Drug-DNA binding rate k23 (1/min)")
-    k_repair_dnabound <- fixed(0.015) # Table 1 'Drug-DNA repair' k3 Cis = 0.015 min^-1 (adduct repair, Sadowitz 2002 exponential decline)
+    k_repair_dna_bound <- fixed(0.015) # Table 1 'Drug-DNA repair' k3 Cis = 0.015 min^-1 (adduct repair, Sadowitz 2002 exponential decline)
     label("Drug-DNA repair rate k3 (1/min)")
     vcell <- fixed(520) # Table 1 'Cell volume' Vc = 520 fL/cell (sphere, 10 um diameter)
     label("Cell volume Vc (fL/cell)")
@@ -122,16 +122,16 @@ Sinek_2009_cisplatin_qsp <- function() {
     # non-saturable and there is no release off-rate or lysosomal pool).
     # s2 = cytosolic, s3 = DNA-bound drug.
     d/dt(cytosol) <- uptake - k21 * cytosol - k23 * cytosol
-    d/dt(dnabound) <- k23 * cytosol - k_repair_dnabound * dnabound
+    d/dt(dna_bound) <- k23 * cytosol - k_repair_dna_bound * dna_bound
 
     # DNA-bound drug-time product x (AUC of DNA-bound drug, fmole*min); drives
     # the pharmacodynamic effect.
-    d/dt(auc_dnabound) <- dnabound
+    d/dt(auc_dna_bound) <- dna_bound
 
     # Pharmacodynamics (Sinek 2009 Eq. 4): cell inhibition E = 1 - surviving
     # fraction. Printed as E = N / (1 + A^-1 * x^-m); rewritten algebraically
     # as A * x^m / (1 + A * x^m) to avoid a negative power at x = 0 (there
     # E = 0). Cisplatin has no nutrient effect (p = 0, Table 1), so N = 1.
-    E <- hill_scale * auc_dnabound^hill / (1 + hill_scale * auc_dnabound^hill)
+    E <- hill_scale * auc_dna_bound^hill / (1 + hill_scale * auc_dna_bound^hill)
   })
 }

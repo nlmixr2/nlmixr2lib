@@ -143,8 +143,8 @@ Nielsen_2011_cefuroxime <- function() {
     ke0     <- exp(lke0)
     cfu0    <- exp(lcfu0)
 
-    btot <- bact_sensitive + bact_resting
-    ksr <- (kgrow - kdeath) / bmax * btot
+    bact_total <- bact_sensitive + bact_resting
+    ksr <- (kgrow - kdeath) / bmax * bact_total
     # max(effect, 0): past washout, integration noise can take the effect
     # compartment slightly negative, where the non-integer Hill power is NaN.
     effect_pos <- max(effect, 0)
@@ -159,7 +159,7 @@ Nielsen_2011_cefuroxime <- function() {
     bact_sensitive(0) <- cfu0 * (1 - f_resting_t0)
     bact_resting(0)   <- cfu0 * f_resting_t0
 
-    cfu_obs_floor <- btot + 1
+    cfu_obs_floor <- bact_total + 1
     log_cfu <- log(cfu_obs_floor)
     log_cfu ~ add(addSd)
   })

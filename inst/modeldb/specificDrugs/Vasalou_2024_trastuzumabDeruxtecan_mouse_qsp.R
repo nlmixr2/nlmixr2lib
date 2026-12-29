@@ -16,7 +16,7 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
   paper_specific_compartments <- c(
     "dar",
     "tumor_ext_tab",
-    "tumor_bound_tab",
+    "tumor_tab_bound",
     "tumor_endo_tab",
     "tumor_intra_dxd",
     "tumor_ext_dxd",
@@ -48,7 +48,7 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
       specimen = "tumor",
       verified = TRUE
     ),
-    tumor_bound_tab = list(
+    tumor_tab_bound = list(
       analyte = "trastuzumab deruxtecan-HER2 complex",
       units = "nM",
       specimen = "tumor",
@@ -224,16 +224,16 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
 
     # Tumor (Eqs 20-24); states are tumor concentrations (nM)
     d/dt(tumor_ext_tab) <- kexch_tab * (Cc_tab - tumor_ext_tab / eps_tab) -
-      kon * tumor_ext_tab * (ag - tumor_bound_tab) / eps_tab +
-      koff * tumor_bound_tab - kup * tumor_ext_tab
-    d/dt(tumor_bound_tab) <- kon * tumor_ext_tab * (ag - tumor_bound_tab) / eps_tab -
-      koff * tumor_bound_tab - kint * tumor_bound_tab
-    d/dt(tumor_endo_tab) <- kint * tumor_bound_tab + kup * tumor_ext_tab -
+      kon * tumor_ext_tab * (ag - tumor_tab_bound) / eps_tab +
+      koff * tumor_tab_bound - kup * tumor_ext_tab
+    d/dt(tumor_tab_bound) <- kon * tumor_ext_tab * (ag - tumor_tab_bound) / eps_tab -
+      koff * tumor_tab_bound - kint * tumor_tab_bound
+    d/dt(tumor_endo_tab) <- kint * tumor_tab_bound + kup * tumor_ext_tab -
       kdeg * tumor_endo_tab
     d/dt(tumor_intra_dxd) <- kdeg * tumor_endo_tab * dar -
       k_diffusion_dxd * (tumor_intra_dxd - tumor_ext_dxd)
     d/dt(tumor_ext_dxd) <- k_diffusion_dxd * (tumor_intra_dxd - tumor_ext_dxd) +
-      kdec * dar * (tumor_bound_tab + tumor_ext_tab) +
+      kdec * dar * (tumor_tab_bound + tumor_ext_tab) +
       kexch_dxd * (Cc_dxd - tumor_ext_dxd / eps_dxd)
 
     # Released DXd in tumor (Eq 25)

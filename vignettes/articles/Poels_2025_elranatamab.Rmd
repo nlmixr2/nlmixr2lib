@@ -492,7 +492,7 @@ mm3 |>
   dplyr::transmute(
     time = time / 24,
     `Free elranatamab (ug/mL)` = pm_to_ugml(Cc),
-    `Free sBCMA (ng/mL)` = sbcmaFree,
+    `Free sBCMA (ng/mL)` = sbcma_unbound,
     `Serum cytokine / IL-6 (pg/mL)` = cytokineSerum,
     `M-protein (% change from baseline)` = 100 * (mProtein / mProtein[1] - 1)
   ) |>
@@ -733,7 +733,7 @@ vp_resp <- vp |>
   dplyr::group_by(id) |>
   dplyr::arrange(time, .by_group = TRUE) |>
   dplyr::summarise(
-    baseline_sbcma = dplyr::first(sbcmaFree),
+    baseline_sbcma = dplyr::first(sbcma_unbound),
     baseline_mp = dplyr::first(mProtein),
     pcfb_best = 100 * (min(mProtein) / dplyr::first(mProtein) - 1),
     responder = {

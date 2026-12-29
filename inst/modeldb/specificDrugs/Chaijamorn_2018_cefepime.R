@@ -224,7 +224,7 @@ Chaijamorn_2018_cefepime <- function() {
 
     # Total (Cc) and unbound (Cfree) plasma cefepime concentrations (mg/L).
     Cc <- central / vc
-    Cfree <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ prop(propSd)
   })
 }

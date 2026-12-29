@@ -238,8 +238,8 @@ Chou_2021_pfos_human_prepregnant_pbpk <- function() {
     # =====================================================================
     # 4. Concentrations (mg/L)
     # =====================================================================
-    CPlas_free <- plasma / VPlas
-    CPlas      <- CPlas_free / fu
+    CPlas_unbound <- plasma / VPlas
+    CPlas      <- CPlas_unbound / fu
     CL         <- liver / VL
     CVL        <- CL / PL
     CKb        <- kidney_blood / VKb

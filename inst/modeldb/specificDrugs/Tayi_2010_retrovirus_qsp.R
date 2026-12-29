@@ -52,7 +52,7 @@ Tayi_2010_retrovirus_qsp <- function() {
   # medium_slab1..medium_slab20 follow the registered <tissue>_slab<n>
   # method-of-lines family.
   paper_specific_compartments <- c(
-    "cells_free",
+    "cells_uninfected",
     "cells_carrying",
     "cells_integrated",
     "vec_cyto",
@@ -201,7 +201,7 @@ Tayi_2010_retrovirus_qsp <- function() {
       specimen = "culture medium",
       verified = TRUE
     ),
-    cells_free = list(
+    cells_uninfected = list(
       analyte = "virus-free K562 target cells (Cf)",
       units = "cells/cm^2",
       specimen = "not applicable",
@@ -360,7 +360,7 @@ Tayi_2010_retrovirus_qsp <- function() {
     # Total target cell density (Eq. 17, p. 199) and Eq. 3 boundary cell
     # density (Ct,max under static 1g monolayer settling, dynamic Ct under
     # centrifugation; Results p. 203).
-    c_total <- cells_free + cells_carrying + cells_integrated
+    c_total <- cells_uninfected + cells_carrying + cells_integrated
     c_t_bc <- ifelse(use_ctmax > 0.5, ct_max, c_total)
 
     # Exposure window [0, t_exp]: cells are washed into virus-free growth
@@ -436,11 +436,11 @@ Tayi_2010_retrovirus_qsp <- function() {
     kn_eff <- ifelse(t >= tau_traff, kn, 0)
 
     # Target-cell population balances (Eqs. 4, 6, 14, pp. 197-199).
-    d/dt(cells_free) <- -k_binding_vector * cells_free * vm_wall +
+    d/dt(cells_uninfected) <- -k_binding_vector * cells_uninfected * vm_wall +
       delta1 * kdeg_intracellular_vector * cells_carrying +
       delta2 * kgrow * cells_carrying +
-      kgrow * cells_free
-    d/dt(cells_carrying) <- k_binding_vector * cells_free * vm_wall -
+      kgrow * cells_uninfected
+    d/dt(cells_carrying) <- k_binding_vector * cells_uninfected * vm_wall -
       delta1 * kdeg_intracellular_vector * cells_carrying +
       (1 - delta2) * kgrow * cells_carrying -
       kn_eff * cells_carrying
@@ -448,13 +448,13 @@ Tayi_2010_retrovirus_qsp <- function() {
 
     # Intracellular and integrated viral vector balances (Eqs. 5, 9, 13).
     d/dt(vec_cyto) <- k_binding_vector * c_total * vm_wall - kdeg_intracellular_vector * vec_cyto - kn_eff * vec_cyto
-    d/dt(vec_cyto_unint) <- k_binding_vector * (cells_free + cells_carrying) * vm_wall -
+    d/dt(vec_cyto_unint) <- k_binding_vector * (cells_uninfected + cells_carrying) * vm_wall -
       kdeg_intracellular_vector * vec_cyto_unint -
       kn_eff * nv * cells_carrying
     d/dt(vec_integrated) <- kn_eff * vec_cyto + kgrow * vec_integrated
 
     # Initial cell and intracellular-vector conditions (Eqs. 15 and 24).
-    cells_free(0) <- cf_init
+    cells_uninfected(0) <- cf_init
     cells_carrying(0) <- 0
     cells_integrated(0) <- 0
     vec_cyto(0) <- 0

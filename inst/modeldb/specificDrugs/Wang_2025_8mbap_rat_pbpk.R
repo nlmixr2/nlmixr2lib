@@ -92,9 +92,9 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     "slowly_perfused_3oh8mbap",
     "lung_3oh8mbap",
     "venous_3oh8mbap",
-    "venous_bound_3oh8mbap",
+    "venous_3oh8mbap_bound",
     "arterial_3oh8mbap",
-    "arterial_bound_3oh8mbap",
+    "arterial_3oh8mbap_bound",
     "feces_3oh8mbap",
     "sulf_3oh8mbap",
     "gluc_3oh8mbap"
@@ -102,7 +102,7 @@ Wang_2025_8mbap_rat_pbpk <- function() {
   paper_specific_parameters <- c(
     "f_vol_arterial",
     "f_vol_venous",
-    "fub_3oh8mbap",
+    "fu_blood_3oh8mbap",
     "k_bile_3oh8mbap",
     "k_int_transit",
     "k_trachea",
@@ -234,7 +234,7 @@ Wang_2025_8mbap_rat_pbpk <- function() {
       specimen = "whole blood",
       verified = TRUE
     ),
-    venous_bound_3oh8mbap = list(
+    venous_3oh8mbap_bound = list(
       analyte = "3-hydroxy-8-methyl-benzo[a]pyrene",
       units = "umol",
       specimen = "whole blood",
@@ -246,7 +246,7 @@ Wang_2025_8mbap_rat_pbpk <- function() {
       specimen = "whole blood",
       verified = TRUE
     ),
-    arterial_bound_3oh8mbap = list(
+    arterial_3oh8mbap_bound = list(
       analyte = "3-hydroxy-8-methyl-benzo[a]pyrene",
       units = "umol",
       specimen = "whole blood",
@@ -423,7 +423,7 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     # ------------------------------------------------------------------
     # Blood protein binding for 3-OH-8-MBaP (Table 2 & Supplementary file 1).
     # ------------------------------------------------------------------
-    fub_3oh8mbap <- fixed(0.004)
+    fu_blood_3oh8mbap <- fixed(0.004)
     label("Fraction unbound of 3-OH-8-MBaP in rat blood fub3OH8MBaP (fraction)") # Table 2 & Suppl. 1: fub = 0.004
 
     # ------------------------------------------------------------------
@@ -485,7 +485,7 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     vmax3 <- vmax_sulfation / 1000 * 60 * msl * v_liver * 1000
     vmax4 <- vmax_glucuronidation / 1000 * 60 * msl * v_liver * 1000
 
-    fb_3oh8mbap <- 1 - fub_3oh8mbap
+    fbound_blood_3oh8mbap <- 1 - fu_blood_3oh8mbap
 
     # ==================================================================
     # 2. Concentrations (uM = umol/L)
@@ -523,10 +523,10 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     cv_slow_3oh <- c_slow_3oh / pc_slow_3oh
     c_lung_3oh <- lung_3oh8mbap / v_lung
     cv_lung_3oh <- c_lung_3oh / pc_lung_3oh
-    Cven_3oh8mbap_free <- venous_3oh8mbap / v_venous
-    Cven_3oh8mbap_bound <- venous_bound_3oh8mbap / v_venous
-    Cart_3oh8mbap_free <- arterial_3oh8mbap / v_arterial
-    Cart_3oh8mbap_bound <- arterial_bound_3oh8mbap / v_arterial
+    Cven_3oh8mbap_unbound <- venous_3oh8mbap / v_venous
+    Cven_3oh8mbap_bound <- venous_3oh8mbap_bound / v_venous
+    Cart_3oh8mbap_unbound <- arterial_3oh8mbap / v_arterial
+    Cart_3oh8mbap_bound <- arterial_3oh8mbap_bound / v_arterial
 
     # ==================================================================
     # 3. Saturable hepatic metabolic fluxes (umol/h)
@@ -580,24 +580,24 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     # 5. Differential equations: metabolite 3-OH-8-MBaP (umol/h)
     # ==================================================================
     d/dt(liver_3oh8mbap) <- rate_met_3oh +
-      q_liver * (Cart_3oh8mbap_free - cv_liver_3oh) -
+      q_liver * (Cart_3oh8mbap_unbound - cv_liver_3oh) -
       rate_sulf_3oh - rate_gluc_3oh - k_bile_3oh8mbap * liver_3oh8mbap
-    d/dt(fat_3oh8mbap) <- q_fat * (Cart_3oh8mbap_free - cv_fat_3oh)
-    d/dt(rapidly_perfused_3oh8mbap) <- q_rapid * (Cart_3oh8mbap_free - cv_rapid_3oh)
-    d/dt(slowly_perfused_3oh8mbap) <- q_slow * (Cart_3oh8mbap_free - cv_slow_3oh)
-    d/dt(lung_3oh8mbap) <- q_lung * (Cven_3oh8mbap_free - cv_lung_3oh)
+    d/dt(fat_3oh8mbap) <- q_fat * (Cart_3oh8mbap_unbound - cv_fat_3oh)
+    d/dt(rapidly_perfused_3oh8mbap) <- q_rapid * (Cart_3oh8mbap_unbound - cv_rapid_3oh)
+    d/dt(slowly_perfused_3oh8mbap) <- q_slow * (Cart_3oh8mbap_unbound - cv_slow_3oh)
+    d/dt(lung_3oh8mbap) <- q_lung * (Cven_3oh8mbap_unbound - cv_lung_3oh)
 
     # Venous & arterial blood split into unbound (fub) and protein-bound (1-fub)
     # pools per Suppl. 1 lines 652-708.
     net_ven_3oh <- (q_fat * cv_fat_3oh + q_liver * cv_liver_3oh +
       q_slow * cv_slow_3oh + q_rapid * cv_rapid_3oh) -
-      q_lung * Cven_3oh8mbap_free
-    net_art_3oh <- q_lung * (cv_lung_3oh - Cart_3oh8mbap_free)
+      q_lung * Cven_3oh8mbap_unbound
+    net_art_3oh <- q_lung * (cv_lung_3oh - Cart_3oh8mbap_unbound)
 
-    d/dt(venous_3oh8mbap) <- net_ven_3oh * fub_3oh8mbap
-    d/dt(venous_bound_3oh8mbap) <- net_ven_3oh * fb_3oh8mbap
-    d/dt(arterial_3oh8mbap) <- net_art_3oh * fub_3oh8mbap
-    d/dt(arterial_bound_3oh8mbap) <- net_art_3oh * fb_3oh8mbap
+    d/dt(venous_3oh8mbap) <- net_ven_3oh * fu_blood_3oh8mbap
+    d/dt(venous_3oh8mbap_bound) <- net_ven_3oh * fbound_blood_3oh8mbap
+    d/dt(arterial_3oh8mbap) <- net_art_3oh * fu_blood_3oh8mbap
+    d/dt(arterial_3oh8mbap_bound) <- net_art_3oh * fbound_blood_3oh8mbap
 
     # Biliary excretion to faeces (Suppl. 1 line 558 omits parent colon term
     # kfe*Aco to match Figure 2 and the 3-OH-8-MBaP mass-balance equation)
@@ -615,9 +615,9 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     #    (2025). Individual venous and arterial outputs are also exposed.
     # ==================================================================
     Cc <- Cven_8mbap + Cart_8mbap
-    C3oh8mbap <- Cven_3oh8mbap_free + Cven_3oh8mbap_bound +
-      Cart_3oh8mbap_free + Cart_3oh8mbap_bound
-    C3oh8mbap_free <- Cven_3oh8mbap_free + Cart_3oh8mbap_free
+    C3oh8mbap <- Cven_3oh8mbap_unbound + Cven_3oh8mbap_bound +
+      Cart_3oh8mbap_unbound + Cart_3oh8mbap_bound
+    C3oh8mbap_unbound <- Cven_3oh8mbap_unbound + Cart_3oh8mbap_unbound
     Cc ~ prop(propSd)
   })
 }

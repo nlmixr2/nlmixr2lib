@@ -37,7 +37,7 @@ Dogra_2021_covid19_human_qsp <- function() {
   paper_specific_compartments <- c(
     "yUH",
     "yUI",
-    "vU",
+    "v_upper",
     "yLH",
     "yLI",
     "vL",
@@ -122,7 +122,7 @@ Dogra_2021_covid19_human_qsp <- function() {
     "yH0",
     "yK0",
     "yB0",
-    "vU0",
+    "v_upper0",
     "TAPC",
     "TT",
     "TBC",
@@ -151,7 +151,7 @@ Dogra_2021_covid19_human_qsp <- function() {
   compartmentData <- list(
     yUH = list(analyte = "healthy ACE2+ target cells (URT)", units = "cells/mL", specimen = "tissue", verified = TRUE),
     yUI = list(analyte = "infected ACE2+ target cells (URT)", units = "cells/mL", specimen = "tissue", verified = TRUE),
-    vU = list(analyte = "SARS-CoV-2 free virus (URT)", units = "virus/mL", specimen = "tissue", verified = TRUE),
+    v_upper = list(analyte = "SARS-CoV-2 free virus (URT)", units = "virus/mL", specimen = "tissue", verified = TRUE),
     yLH = list(analyte = "healthy ACE2+ target cells (LRT)", units = "cells/mL", specimen = "tissue", verified = TRUE),
     yLI = list(analyte = "infected ACE2+ target cells (LRT)", units = "cells/mL", specimen = "tissue", verified = TRUE),
     vL = list(analyte = "SARS-CoV-2 free virus (LRT)", units = "virus/mL", specimen = "tissue", verified = TRUE),
@@ -352,7 +352,7 @@ Dogra_2021_covid19_human_qsp <- function() {
     yB0 <- fixed(10^5.7); label("Initial target cells in brain (cells/mL)") # Table 1 human 'yB0'
 
     # ---- Initial viral load (Table 3, estimated) ----
-    vU0 <- 10^6.9; label("Initial concentration of viral load in URT (virion/mL)") # Table 3 'vU0'
+    v_upper0 <- 10^6.9; label("Initial concentration of viral load in URT (virion/mL)") # Table 3 'vU0'
 
     # ---- Adaptive immunity transition / production rates (Table 3, estimated) ----
     TAPC <- 65.2; label("Transition rate of naive APCs into activated APCs (mL/virion/day)") # Table 3 'TAPC'
@@ -374,17 +374,17 @@ Dogra_2021_covid19_human_qsp <- function() {
 
     # Total free virus across all organ compartments and plasma, used in
     # the antibody-consumption term (eq 40).
-    totV <- vU + vL + vG + vM + vH + vK + vB + vP
+    V_total <- v_upper + vL + vG + vM + vH + vK + vB + vP
 
     # ---- Upper respiratory tract (URT), eqs 1-3 ----
-    d/dt(yUH) <- -kInfect * yUH * vU
-    d/dt(yUI) <- kInfect * yUH * vU - kdeath_infected * yUI - DCD8 * yUI * CD8a
-    d/dt(vU) <- Pv * yUI / supp - C1 * vU - C2 * vU - DAb * vU * Ab
+    d/dt(yUH) <- -kInfect * yUH * v_upper
+    d/dt(yUI) <- kInfect * yUH * v_upper - kdeath_infected * yUI - DCD8 * yUI * CD8a
+    d/dt(v_upper) <- Pv * yUI / supp - C1 * v_upper - C2 * v_upper - DAb * v_upper * Ab
 
     # ---- Lower respiratory tract (LRT), eqs 4-6 ----
     d/dt(yLH) <- -kInfect * yLH * vL
     d/dt(yLI) <- kInfect * yLH * vL - kdeath_infected * yLI - DCD8 * yLI * CD8a
-    d/dt(vL) <- Pv * yLI / supp + C1 * vU - k_absorption_lrt_plasma * vL - DAb * vL * Ab - lamLM * vL
+    d/dt(vL) <- Pv * yLI / supp + C1 * v_upper - k_absorption_lrt_plasma * vL - DAb * vL * Ab - lamLM * vL
 
     # ---- Interferon (innate immunity), eq 7 ----
     d/dt(IFN) <- GIFN + PIFN * (yUI + yLI) - DIFN * IFN
@@ -392,7 +392,7 @@ Dogra_2021_covid19_human_qsp <- function() {
     # ---- Gastrointestinal tract (GI), eqs 8-10 ----
     d/dt(yGH) <- -kInfect * yGH * vG
     d/dt(yGI) <- kInfect * yGH * vG - kdeath_infected * yGI - DCD8 * yGI * CD8a
-    d/dt(vG) <- Pv * yGI / supp + C2 * vU - A2 * vG - DAb * vG * Ab
+    d/dt(vG) <- Pv * yGI / supp + C2 * v_upper - A2 * vG - DAb * vG * Ab
 
     # ---- Mononuclear phagocytic system (MPS = liver + spleen), eqs 11-13 ----
     d/dt(yMH) <- -kInfect * yMH * vM
@@ -423,7 +423,7 @@ Dogra_2021_covid19_human_qsp <- function() {
     # Re-equilibration term -GAPC*(APC-APCbar)/(1+|APC-APCbar|) holds each
     # pool near its organ steady state; activation consumes APCs on contact
     # with virus at rate TAPC. LRT and MPS use their own steady states.
-    d/dt(APCU) <- -GAPC * (APCU - APCbar) / (1 + abs(APCU - APCbar)) - TAPC * APCU * vU
+    d/dt(APCU) <- -GAPC * (APCU - APCbar) / (1 + abs(APCU - APCbar)) - TAPC * APCU * v_upper
     d/dt(APCL) <- -GAPC * (APCL - APCLbar) / (1 + abs(APCL - APCLbar)) - TAPC * APCL * vL
     d/dt(APCG) <- -GAPC * (APCG - APCbar) / (1 + abs(APCG - APCbar)) - TAPC * APCG * vG
     d/dt(APCM) <- -GAPC * (APCM - APCMbar) / (1 + abs(APCM - APCMbar)) - TAPC * APCM * vM
@@ -433,7 +433,7 @@ Dogra_2021_covid19_human_qsp <- function() {
 
     # ---- Lymphatic activated APCs, eq 31 ----
     d/dt(APCa) <- TAPC *
-      (APCU * vU + APCL * vL + APCG * vG + APCM * vM + APCH * vH + APCK * vK + APCB * vB) -
+      (APCU * v_upper + APCL * vL + APCG * vG + APCM * vM + APCH * vH + APCK * vK + APCB * vB) -
       DAPC * APCa
 
     # ---- CD8+ T cells, eqs 32-33 ----
@@ -453,7 +453,7 @@ Dogra_2021_covid19_human_qsp <- function() {
     d/dt(PL) <- TBCL * CD4a * BCa - DPL * PL
 
     # ---- Antibodies, eq 40 ----
-    d/dt(Ab) <- GPS * PS + GPL * PL - lamAb * Ab * totV - ClAb * Ab
+    d/dt(Ab) <- GPS * PS + GPL * PL - lamAb * Ab * V_total - ClAb * Ab
 
     # ---- Initial conditions (Table 1 target cells; Table 3 vU0; IFN at
     # pre-infection baseline GIFN/DIFN; APC/lymphocyte pools at steady
@@ -466,7 +466,7 @@ Dogra_2021_covid19_human_qsp <- function() {
     yHH(0) <- yH0
     yKH(0) <- yK0
     yBH(0) <- yB0
-    vU(0) <- vU0
+    v_upper(0) <- v_upper0
     IFN(0) <- GIFN / DIFN
     APCU(0) <- APCbar
     APCL(0) <- APCLbar
@@ -480,7 +480,7 @@ Dogra_2021_covid19_human_qsp <- function() {
     BC(0) <- BCbar
 
     # ---- Reported outputs ----
-    viralURT <- vU
+    viralURT <- v_upper
     viralLRT <- vL
     viralGI <- vG
     viralMPS <- vM

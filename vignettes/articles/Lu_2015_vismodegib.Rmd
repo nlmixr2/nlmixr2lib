@@ -73,7 +73,7 @@ collects them in one place for review.
 | `etalcl + etalvc` block (CLunbound + Vc IIV with correlation 0.55) | c(0.21278, 0.11003, 0.18804) | Lu 2015 Table 2 IIV (CLunbound 48.7% CV, Vc 45.5% CV) + Results paragraph after Eq. 6 (rho = 0.55) |
 | `etalkd_aag` (KDAAG IIV) | 0.03810 | Lu 2015 Table 2: 19.7% CV |
 | `expSd` (total residual error) | 0.267 | Lu 2015 Table 2: 26.7% CV (additive on log-transformed data) |
-| `expSd_Cu` (unbound residual error) | 0.424 | Lu 2015 Table 2: 42.4% CV (additive on log-transformed data) |
+| `expSd_Cc_unbound` (unbound residual error) | 0.424 | Lu 2015 Table 2: 42.4% CV (additive on log-transformed data) |
 | F = 1 for Phase II / commercial formulation (reference) | n/a | Lu 2015 Eq. 4 |
 | Saturable binding equation Ctotal = Cu + AAG x Cu / (KDAAG + Cu) | n/a | Lu 2015 Methods (Structural model) + Discussion paragraph citing Widmer et al. 2006 imatinib popPK |
 
@@ -197,9 +197,9 @@ ss_summary <- sim_ss |>
   dplyr::filter(time >= 60, time <= 70) |>
   dplyr::summarise(
     Css_trough_total   = min(Cc, na.rm = TRUE),
-    Css_trough_unbound = min(Cu, na.rm = TRUE),
+    Css_trough_unbound = min(Cc_unbound, na.rm = TRUE),
     Css_peak_total     = max(Cc, na.rm = TRUE),
-    Css_peak_unbound   = max(Cu, na.rm = TRUE)
+    Css_peak_unbound   = max(Cc_unbound, na.rm = TRUE)
   )
 
 comparison <- tibble::tibble(
@@ -254,7 +254,7 @@ aag_summary <- sim_aag |>
   dplyr::group_by(treatment) |>
   dplyr::summarise(
     Css_trough_total   = min(Cc, na.rm = TRUE),
-    Css_trough_unbound = min(Cu, na.rm = TRUE),
+    Css_trough_unbound = min(Cc_unbound, na.rm = TRUE),
     .groups = "drop"
   )
 
@@ -309,7 +309,7 @@ sim_sd |>
 
 ```{r figure-singledose-cu}
 sim_sd |>
-  ggplot(aes(time, Cu)) +
+  ggplot(aes(time, Cc_unbound)) +
   geom_line(linewidth = 0.6) +
   scale_y_log10() +
   labs(x = "Time after dose (days)",

@@ -784,14 +784,14 @@ Kolli_2022_hydroxychloroquine_pbpk <- function() {
     C_heart <- (heart + heart_lys) * 1e6 / v_heart
     C_liver <- (liver + liver_lys) * 1e6 / v_liver
     C_kidney <- (kidney + kidney_lys) * 1e6 / v_kid
-    lung_total_amt <- ua_mucus + ca_mucus + ta_mucus + pa_mucus +
+    lung_amt_total <- ua_mucus + ca_mucus + ta_mucus + pa_mucus +
       ua_pcl + ca_pcl + ta_pcl +
       ua_tissue + ca_tissue + ta_tissue + pa_tissue +
       ua_lys + ca_lys + ta_lys + pa_lys +
       ua_inter + ca_inter + ta_inter + pa_inter +
       ua_vas + ca_vas + ta_vas + pa_vas
-    C_lung_free <- fu * lung_total_amt * 1e6 / v_lung_total
-    C_lung_inter_free <- fu * (ua_inter + ca_inter + ta_inter + pa_inter) * 1e6 /
+    C_lung_unbound <- fu * lung_amt_total * 1e6 / v_lung_total
+    C_lung_inter_unbound <- fu * (ua_inter + ca_inter + ta_inter + pa_inter) * 1e6 /
       (v_ua_inter + v_ca_inter + v_ta_inter + v_pa_inter)
     Cc <- C_blood
   })

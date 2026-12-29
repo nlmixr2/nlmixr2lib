@@ -77,7 +77,7 @@ Chetty_2014_efalizumab_cd11a_qsp <- function() {
     # measured CD11a expression on peripheral-blood T lymphocytes; Chetty 2014
     # Table 1 carries the pool as a molar concentration ("Rmax: CD11a abundance
     # 0.01 uM"), not as a per-cell receptor count.
-    total_target = list(
+    target_total = list(
       analyte = "CD11a (total: free + efalizumab-bound)",
       units = "umol/L",
       specimen = "whole blood",
@@ -229,7 +229,7 @@ Chetty_2014_efalizumab_cd11a_qsp <- function() {
     # residual-error model and no assay variability for CD11a, so this is
     # encoded as zero rather than invented. See the vignette Errata.
     # ========================================================================
-    propSd_total_target <- fixed(0)
+    propSd_target_total <- fixed(0)
     label("Proportional residual standard deviation for total CD11a (fraction)")
   })
 
@@ -267,8 +267,8 @@ Chetty_2014_efalizumab_cd11a_qsp <- function() {
     #    Km subsuming all three.
     # =====================================================================
     foccCd11a  <- cefa / (km + cefa)
-    boundCd11a <- total_target * foccCd11a
-    freeCd11a  <- total_target - boundCd11a
+    Cd11a_bound <- target_total * foccCd11a
+    Cd11a_unbound  <- target_total - Cd11a_bound
 
     # =====================================================================
     # 3. Total CD11a turnover. Chetty 2014 Methods: the model accounted for
@@ -281,9 +281,9 @@ Chetty_2014_efalizumab_cd11a_qsp <- function() {
     #    down-modulates the total pool; its saturating floor as C >> Km is
     #    ksyn / kint = rbase * kdeg / kint = 18.5% of baseline.
     # =====================================================================
-    d/dt(total_target) <- ksyn - kdeg * freeCd11a - kint * boundCd11a
+    d/dt(target_total) <- ksyn - kdeg * Cd11a_unbound - kint * Cd11a_bound
 
-    total_target(0) <- rbase
+    target_total(0) <- rbase
 
     # =====================================================================
     # 4. Readouts. Chetty 2014 Figure 3 plots "%CD11a", the free (unoccupied)
@@ -291,16 +291,16 @@ Chetty_2014_efalizumab_cd11a_qsp <- function() {
     #    pctTotalCd11a is the companion for the total pool, which is what a
     #    non-competing-antibody flow-cytometry assay measures.
     # =====================================================================
-    pctFreeCd11a  <- 100 * freeCd11a / rbase
-    pctTotalCd11a <- 100 * total_target / rbase
+    pct_Cd11a_unbound  <- 100 * Cd11a_unbound / rbase
+    pct_Cd11a_total <- 100 * target_total / rbase
 
     # Mass-balance check quantity: equals total_target at all times.
-    sumCd11a <- freeCd11a + boundCd11a
+    sumCd11a <- Cd11a_unbound + Cd11a_bound
 
     # The endpoint is the modelled ODE state, the total CD11a pool, following
     # the Liang_2024_rituximab precedent for a QSS-TMDD target state. The
     # paper's Figure 3 readout, free CD11a as a percentage of baseline, is the
     # derived pctFreeCd11a column above.
-    total_target ~ prop(propSd_total_target)
+    target_total ~ prop(propSd_target_total)
   })
 }

@@ -51,16 +51,16 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     "ileum_lumen",
     "a_feces",
     "glom_b",
-    "glom_u",
+    "glom_urine",
     "pt_b",
     "pt_c",
-    "pt_u",
+    "pt_urine",
     "dt_b",
     "dt_c",
-    "dt_u",
+    "dt_urine",
     "cd_b",
     "cd_c",
-    "cd_u",
+    "cd_urine",
     "is_liver1_rif",
     "is_liver2_rif",
     "is_liver3_rif",
@@ -174,16 +174,16 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     liver4 = list(analyte = "quinidine", units = "ug", specimen = "tissue", verified = TRUE),
     liver5 = list(analyte = "quinidine", units = "ug", specimen = "tissue", verified = TRUE),
     glom_b = list(analyte = "quinidine", units = "ug", specimen = "whole blood", verified = TRUE),
-    glom_u = list(analyte = "quinidine", units = "ug", specimen = "urine", verified = TRUE),
+    glom_urine = list(analyte = "quinidine", units = "ug", specimen = "urine", verified = TRUE),
     pt_b = list(analyte = "quinidine", units = "ug", specimen = "whole blood", verified = TRUE),
     pt_c = list(analyte = "quinidine", units = "ug", specimen = "tissue", verified = TRUE),
-    pt_u = list(analyte = "quinidine", units = "ug", specimen = "urine", verified = TRUE),
+    pt_urine = list(analyte = "quinidine", units = "ug", specimen = "urine", verified = TRUE),
     dt_b = list(analyte = "quinidine", units = "ug", specimen = "whole blood", verified = TRUE),
     dt_c = list(analyte = "quinidine", units = "ug", specimen = "tissue", verified = TRUE),
-    dt_u = list(analyte = "quinidine", units = "ug", specimen = "urine", verified = TRUE),
+    dt_urine = list(analyte = "quinidine", units = "ug", specimen = "urine", verified = TRUE),
     cd_b = list(analyte = "quinidine", units = "ug", specimen = "whole blood", verified = TRUE),
     cd_c = list(analyte = "quinidine", units = "ug", specimen = "tissue", verified = TRUE),
-    cd_u = list(analyte = "quinidine", units = "ug", specimen = "urine", verified = TRUE),
+    cd_urine = list(analyte = "quinidine", units = "ug", specimen = "urine", verified = TRUE),
     a_urine = list(analyte = "quinidine", units = "ug", specimen = "urine", verified = TRUE),
     central_rif = list(analyte = "rifampicin", units = "ug", specimen = "whole blood", verified = TRUE),
     duodenum_lumen_rif = list(analyte = "rifampicin", units = "ug", specimen = "administration site", verified = TRUE),
@@ -440,25 +440,25 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     label("Urine flow out of the collecting duct (L/h/kg)") # Table S1D Collecting duct urinary lumen 0.000833 (outlet)
     v_glom_b <- fixed(0.0000465)
     label("Glomerulus blood-vessel volume (L/kg)") # Table S1D glomerulus 0.0000465
-    v_glom_u <- fixed(0.0000713)
+    v_glom_urine <- fixed(0.0000713)
     label("Glomerulus urinary-lumen volume (L/kg)") # Table S1D glomerulus 0.0000713
     v_pt_b <- fixed(0.000474)
     label("Proximal tubule blood-vessel volume (L/kg)") # Table S1D proximal tubule 0.000474
     v_pt_c <- fixed(0.000395)
     label("Proximal tubule cell volume (L/kg)") # Table S1D proximal tubule 0.000395
-    v_pt_u <- fixed(0.000727)
+    v_pt_urine <- fixed(0.000727)
     label("Proximal tubule urinary-lumen volume (L/kg)") # Table S1D proximal tubule 0.000727
     v_dt_b <- fixed(0.000102)
     label("Distal tubule blood-vessel volume (L/kg)") # Table S1D distal tubule 0.000102
     v_dt_c <- fixed(0.0000852)
     label("Distal tubule cell volume (L/kg)") # Table S1D distal tubule 0.0000852
-    v_dt_u <- fixed(0.000157)
+    v_dt_urine <- fixed(0.000157)
     label("Distal tubule urinary-lumen volume (L/kg)") # Table S1D distal tubule 0.000157
     v_cd_b <- fixed(0.000577)
     label("Collecting duct blood-vessel volume (L/kg)") # Table S1D collecting duct 0.000577
     v_cd_c <- fixed(0.000480)
     label("Collecting duct cell volume (L/kg)") # Table S1D collecting duct 0.000480
-    v_cd_u <- fixed(0.000884)
+    v_cd_urine <- fixed(0.000884)
     label("Collecting duct urinary-lumen volume (L/kg)") # Table S1D collecting duct 0.000884
     kdeg_liver <- fixed(0.0158)
     label("Degradation rate constant of hepatic UGT, CYP3A and P-gp (1/h)") # Table S1E hepatic k_deg 0.0158
@@ -644,9 +644,9 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     qr_gp <- q_glom_pt * WT
     qr_pd <- q_pt_dt * WT
     qr_dc <- q_dt_cd * WT
-    qu_pd <- qu_pt_dt * WT
-    qu_dc <- qu_dt_cd * WT
-    qu_out <- q_urine_cd * WT
+    q_urine_pd <- qu_pt_dt * WT
+    q_urine_dc <- qu_dt_cd * WT
+    q_urine_out <- q_urine_cd * WT
     ec50_rif <- ec50u_rif * 822.94
 
     # ------------------------------------------------------------------
@@ -751,7 +751,7 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     ued <- fu_enterocyte_rifampicin * c_ed_rif
     uej <- fu_enterocyte_rifampicin * c_ej_rif
     uei <- fu_enterocyte_rifampicin * c_ei_rif
-    ub <- fb_rif * c_b_rif
+    c_b_rif_unbound <- fb_rif * c_b_rif
     d/dt(enzyme_ugt_liver1) <- kdeg_liver * (1 + emax_ugt * uh1 / (ec50_rif + uh1) - enzyme_ugt_liver1)
     d/dt(enzyme_ugt_liver2) <- kdeg_liver * (1 + emax_ugt * uh2 / (ec50_rif + uh2) - enzyme_ugt_liver2)
     d/dt(enzyme_ugt_liver3) <- kdeg_liver * (1 + emax_ugt * uh3 / (ec50_rif + uh3) - enzyme_ugt_liver3)
@@ -771,7 +771,7 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     d/dt(pgp_duodenum) <- kdeg_gut * (1 + emax_pgp * ued / (ec50_rif + ued) - pgp_duodenum)
     d/dt(pgp_jejunum) <- kdeg_gut * (1 + emax_pgp * uej / (ec50_rif + uej) - pgp_jejunum)
     d/dt(pgp_ileum) <- kdeg_gut * (1 + emax_pgp * uei / (ec50_rif + uei) - pgp_ileum)
-    d/dt(pgp_kidney) <- kdeg_pgp_kidney * (1 + emax_pgp * ub / (ec50_rif + ub) - pgp_kidney)
+    d/dt(pgp_kidney) <- kdeg_pgp_kidney * (1 + emax_pgp * c_b_rif_unbound / (ec50_rif + c_b_rif_unbound) - pgp_kidney)
     enzyme_ugt_liver1(0) <- 1
     enzyme_ugt_liver2(0) <- 1
     enzyme_ugt_liver3(0) <- 1
@@ -796,7 +796,7 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     inh_d <- 1 + ued / ki_pgp_rif
     inh_j <- 1 + uej / ki_pgp_rif
     inh_i <- 1 + uei / ki_pgp_rif
-    inh_k <- 1 + ub / ki_pgp_rif
+    inh_k <- 1 + c_b_rif_unbound / ki_pgp_rif
     pgp_activity_duodenum <- pgp_duodenum / inh_d
     pgp_activity_jejunum <- pgp_jejunum / inh_j
     pgp_activity_ileum <- pgp_ileum / inh_i
@@ -878,30 +878,30 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     c_lj <- jejunum_lumen / vlj
     c_li <- ileum_lumen / vli
     c_glom_b <- glom_b / (v_glom_b * WT)
-    c_glom_u <- glom_u / (v_glom_u * WT)
+    c_glom_urine <- glom_urine / (v_glom_urine * WT)
     c_pt_b <- pt_b / (v_pt_b * WT)
     c_pt_c <- pt_c / (v_pt_c * WT)
-    c_pt_u <- pt_u / (v_pt_u * WT)
+    c_pt_urine <- pt_urine / (v_pt_urine * WT)
     c_dt_b <- dt_b / (v_dt_b * WT)
     c_dt_c <- dt_c / (v_dt_c * WT)
-    c_dt_u <- dt_u / (v_dt_u * WT)
+    c_dt_urine <- dt_urine / (v_dt_urine * WT)
     c_cd_b <- cd_b / (v_cd_b * WT)
     c_cd_c <- cd_c / (v_cd_c * WT)
-    c_cd_u <- cd_u / (v_cd_u * WT)
+    c_cd_urine <- cd_urine / (v_cd_urine * WT)
 
     # Hepatic saturable CYP3A metabolism (induced by rifampicin) plus
     # non-CYP3A metabolism, per perfusion-limited unit. The unbound hepatic
     # concentration is fB * C_liver / (SF_Kp * Kp_liver).
-    full1 <- fb * c_l1 / kpl
-    full2 <- fb * c_l2 / kpl
-    full3 <- fb * c_l3 / kpl
-    full4 <- fb * c_l4 / kpl
-    full5 <- fb * c_l5 / kpl
-    met1 <- (cl_met_cyp3a / 5 * km_cyp3a * enzyme_3a4_liver1 / (km_cyp3a + full1) + cl_met_noncyp3a / 5) * full1
-    met2 <- (cl_met_cyp3a / 5 * km_cyp3a * enzyme_3a4_liver2 / (km_cyp3a + full2) + cl_met_noncyp3a / 5) * full2
-    met3 <- (cl_met_cyp3a / 5 * km_cyp3a * enzyme_3a4_liver3 / (km_cyp3a + full3) + cl_met_noncyp3a / 5) * full3
-    met4 <- (cl_met_cyp3a / 5 * km_cyp3a * enzyme_3a4_liver4 / (km_cyp3a + full4) + cl_met_noncyp3a / 5) * full4
-    met5 <- (cl_met_cyp3a / 5 * km_cyp3a * enzyme_3a4_liver5 / (km_cyp3a + full5) + cl_met_noncyp3a / 5) * full5
+    c_l1_unbound <- fb * c_l1 / kpl
+    c_l2_unbound <- fb * c_l2 / kpl
+    c_l3_unbound <- fb * c_l3 / kpl
+    c_l4_unbound <- fb * c_l4 / kpl
+    c_l5_unbound <- fb * c_l5 / kpl
+    met1 <- (cl_met_cyp3a / 5 * km_cyp3a * enzyme_3a4_liver1 / (km_cyp3a + c_l1_unbound) + cl_met_noncyp3a / 5) * c_l1_unbound
+    met2 <- (cl_met_cyp3a / 5 * km_cyp3a * enzyme_3a4_liver2 / (km_cyp3a + c_l2_unbound) + cl_met_noncyp3a / 5) * c_l2_unbound
+    met3 <- (cl_met_cyp3a / 5 * km_cyp3a * enzyme_3a4_liver3 / (km_cyp3a + c_l3_unbound) + cl_met_noncyp3a / 5) * c_l3_unbound
+    met4 <- (cl_met_cyp3a / 5 * km_cyp3a * enzyme_3a4_liver4 / (km_cyp3a + c_l4_unbound) + cl_met_noncyp3a / 5) * c_l4_unbound
+    met5 <- (cl_met_cyp3a / 5 * km_cyp3a * enzyme_3a4_liver5 / (km_cyp3a + c_l5_unbound) + cl_met_noncyp3a / 5) * c_l5_unbound
 
     # Enterocyte apical efflux: passive + saturable induced/inhibited P-gp;
     # enterocyte metabolism: saturable induced CYP3A + non-CYP3A.
@@ -918,7 +918,7 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
       qm * (c_m / pc_muscle - c_b) +
       qs * (c_s / pc_skin - c_b) +
       qa * (c_a / pc_adipose - c_b) +
-      (qr - qu_out) * c_cd_b - qr * c_b
+      (qr - q_urine_out) * c_cd_b - qr * c_b
     d/dt(liver1) <- qhart * c_b + qmd * c_md + qmj * c_mj + qmi * c_mi +
       qser * c_ser / pc_serosa - qh * c_l1 / kpl - met1
     d/dt(liver2) <- qh * (c_l1 - c_l2) / kpl - met2
@@ -942,17 +942,17 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     d/dt(a_feces) <- kt_ileum * ileum_lumen
 
     d/dt(glom_b) <- qr * c_b - qr_gp * c_glom_b - fp * qgfr * c_glom_b / bpr
-    d/dt(glom_u) <- fp * qgfr * c_glom_b / bpr - qgfr * c_glom_u
+    d/dt(glom_urine) <- fp * qgfr * c_glom_b / bpr - qgfr * c_glom_urine
     d/dt(pt_b) <- qr_gp * c_glom_b - qr_pd * c_pt_b + frenal * ps_pcv * c_pt_c - fb * (ps_act_vpc + ps_vpc) * c_pt_b
-    d/dt(pt_c) <- -frenal * ps_pcv * c_pt_c + fb * (ps_act_vpc + ps_vpc) * c_pt_b - eff_pc + ps_tpc * c_pt_u
-    d/dt(pt_u) <- qgfr * c_glom_u - qu_pd * c_pt_u + eff_pc - ps_tpc * c_pt_u
+    d/dt(pt_c) <- -frenal * ps_pcv * c_pt_c + fb * (ps_act_vpc + ps_vpc) * c_pt_b - eff_pc + ps_tpc * c_pt_urine
+    d/dt(pt_urine) <- qgfr * c_glom_urine - q_urine_pd * c_pt_urine + eff_pc - ps_tpc * c_pt_urine
     d/dt(dt_b) <- qr_pd * c_pt_b - qr_dc * c_dt_b + frenal * ps_dcv * c_dt_c - fb * ps_vdc * c_dt_b
-    d/dt(dt_c) <- -frenal * ps_dcv * c_dt_c + fb * ps_vdc * c_dt_b - frenal * ps_dct * c_dt_c + ps_tdc * c_dt_u
-    d/dt(dt_u) <- qu_pd * c_pt_u - qu_dc * c_dt_u + frenal * ps_dct * c_dt_c - ps_tdc * c_dt_u
-    d/dt(cd_b) <- qr_dc * c_dt_b - (qr - qu_out) * c_cd_b + frenal * ps_ccv * c_cd_c - fb * ps_vcc * c_cd_b
-    d/dt(cd_c) <- -frenal * ps_ccv * c_cd_c + fb * ps_vcc * c_cd_b - frenal * ps_cct * c_cd_c + ps_tcc * c_cd_u
-    d/dt(cd_u) <- qu_dc * c_dt_u - qu_out * c_cd_u + frenal * ps_cct * c_cd_c - ps_tcc * c_cd_u
-    d/dt(a_urine) <- qu_out * c_cd_u
+    d/dt(dt_c) <- -frenal * ps_dcv * c_dt_c + fb * ps_vdc * c_dt_b - frenal * ps_dct * c_dt_c + ps_tdc * c_dt_urine
+    d/dt(dt_urine) <- q_urine_pd * c_pt_urine - q_urine_dc * c_dt_urine + frenal * ps_dct * c_dt_c - ps_tdc * c_dt_urine
+    d/dt(cd_b) <- qr_dc * c_dt_b - (qr - q_urine_out) * c_cd_b + frenal * ps_ccv * c_cd_c - fb * ps_vcc * c_cd_b
+    d/dt(cd_c) <- -frenal * ps_ccv * c_cd_c + fb * ps_vcc * c_cd_b - frenal * ps_cct * c_cd_c + ps_tcc * c_cd_urine
+    d/dt(cd_urine) <- q_urine_dc * c_dt_urine - q_urine_out * c_cd_urine + frenal * ps_cct * c_cd_c - ps_tcc * c_cd_urine
+    d/dt(a_urine) <- q_urine_out * c_cd_urine
 
     # Rifampicin oral doses go to duodenum_lumen_rif after the Table 1 lag;
     # oral quinidine to `stomach` (Table 1 quinidine T_lag 0, no lag);

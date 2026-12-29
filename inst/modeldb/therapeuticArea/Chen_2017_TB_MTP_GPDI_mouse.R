@@ -433,15 +433,15 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     #    error on the natural-log scale (Chen 2017 Methods: "additive
     #    error model on log scale" with variance 1.23).
     # ================================================================
-    total_bugs <- fbugs + sbugs + nbugs
+    bugs_total <- fbugs + sbugs + nbugs
     # Floor at LLOQ (10 CFU/lungs per Chen 2017 Methods) to avoid log of
     # zero when drug effect drives the integrated total to ~0. The single
     # model observation log_cfu is the natural-log of the total CFU/lungs
     # (canonical single-output name; the "log_cfu" symbol is reused here for the
     # bacterial output to satisfy the nlmixr2lib convention even though the
     # underlying quantity is a count, not a concentration).
-    if (total_bugs < 10) total_bugs <- 10
-    log_cfu <- log(total_bugs)
+    if (bugs_total < 10) bugs_total <- 10
+    log_cfu <- log(bugs_total)
     log_cfu ~ add(addSd)
   })
 }

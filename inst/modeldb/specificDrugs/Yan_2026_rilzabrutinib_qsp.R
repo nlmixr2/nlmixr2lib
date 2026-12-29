@@ -146,15 +146,15 @@ Yan_2026_rilzabrutinib_qsp <- function() {
     # Free rilzabrutinib driving BTK binding. Eq. 1 calls C_RIL 'the free
     # RIL concentration' without naming the matrix; free plasma is used.
     #   C[nmol/L] = C[ng/mL] / MW[g/mol] * 1000
-    cu_nm <- CP_RILZABRUTINIB_NGML * fu / mw_ril * 1000
+    cc_unbound_nm <- CP_RILZABRUTINIB_NGML * fu / mw_ril * 1000
 
     # Yan 2026 Eq. 1:
     #   dN/dt = koff/Ki * BTK_free * C_RIL - koff * BTK_complex
     # with BTK_free = BTK_0 - BTK_complex (BTK is not resynthesised or
     # degraded in Eq. 1, so the total pool is constant).
     kon <- koff / kd
-    btk_free <- btk0 - complex
-    d/dt(complex) <- kon * btk_free * cu_nm - koff * complex
+    btk_unbound <- btk0 - complex
+    d/dt(complex) <- kon * btk_unbound * cc_unbound_nm - koff * complex
 
     # BTK occupancy: Yan 2026 Methods, 'the percentage of BTK targets bound
     # by RIL to form the drug-target complex'. occ is the fraction, bo the

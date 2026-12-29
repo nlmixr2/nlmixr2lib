@@ -57,7 +57,7 @@ Cheng_2011_btex_rat_pbpk <- function() {
     "exp_dur",
     "exp_start",
     "flow_alv",
-    "flow_tot",
+    "flow_total",
     "k3_benzene",
     "k3_ethylbenzene",
     "k3_mxylene",
@@ -193,7 +193,7 @@ Cheng_2011_btex_rat_pbpk <- function() {
     label("Poorly perfused tissue blood flow, fraction of cardiac output (fraction)") # Table 1, poorly perfused 0.15
     flow_alv <- fixed(0.0782089)
     label("Alveolar ventilation rate (L/min)") # MPV Flow_alv; Table 3 mode 78 (mL/min), calibrated
-    flow_tot <- fixed(0.0896526)
+    flow_total <- fixed(0.0896526)
     label("Cardiac output (L/min)") # MPV Flow_tot; Table 3 mode 90 (mL/min), calibrated
     cyp2e1_total <- fixed(20.913e-6)
     label("Total CYP2E1 quantity in liver (mmol)") # Table 1, 2.09e-5 mmol (Carlile 1997, Seaton 1995)
@@ -301,10 +301,10 @@ Cheng_2011_btex_rat_pbpk <- function() {
     #    remainder of cardiac output after fat, liver and poorly perfused.
     # -------------------------------------------------------------------
     v_pp <- 0.9 * bodyv - v_fat - v_liver - v_wp
-    flow_fat <- pct_flow_fat * flow_tot
-    flow_liver <- pct_flow_liver * flow_tot
-    flow_pp <- pct_flow_pp * flow_tot
-    flow_wp <- flow_tot - flow_fat - flow_liver - flow_pp
+    flow_fat <- pct_flow_fat * flow_total
+    flow_liver <- pct_flow_liver * flow_total
+    flow_pp <- pct_flow_pp * flow_total
+    flow_wp <- flow_total - flow_fat - flow_liver - flow_pp
 
     # -------------------------------------------------------------------
     # 2. Inhalation exposure: one square wave from exp_start for exp_dur
@@ -327,9 +327,9 @@ Cheng_2011_btex_rat_pbpk <- function() {
     cout_liver_benzene <- benzene_liver / (v_liver * pc_liver_benzene)
     dqven_benzene <- flow_fat * cout_fat_benzene + flow_wp * cout_wp_benzene +
       flow_pp * cout_pp_benzene + flow_liver * cout_liver_benzene
-    cven_benzene <- dqven_benzene / flow_tot
+    cven_benzene <- dqven_benzene / flow_total
     cart_benzene <- (flow_alv * ci_benzene + dqven_benzene) /
-      (flow_tot + flow_alv / pc_blood_air_benzene)
+      (flow_total + flow_alv / pc_blood_air_benzene)
     calv_benzene <- cart_benzene / pc_blood_air_benzene
 
     cout_fat_toluene <- toluene_fat / (v_fat * pc_fat_toluene)
@@ -338,9 +338,9 @@ Cheng_2011_btex_rat_pbpk <- function() {
     cout_liver_toluene <- toluene_liver / (v_liver * pc_liver_toluene)
     dqven_toluene <- flow_fat * cout_fat_toluene + flow_wp * cout_wp_toluene +
       flow_pp * cout_pp_toluene + flow_liver * cout_liver_toluene
-    cven_toluene <- dqven_toluene / flow_tot
+    cven_toluene <- dqven_toluene / flow_total
     cart_toluene <- (flow_alv * ci_toluene + dqven_toluene) /
-      (flow_tot + flow_alv / pc_blood_air_toluene)
+      (flow_total + flow_alv / pc_blood_air_toluene)
     calv_toluene <- cart_toluene / pc_blood_air_toluene
 
     cout_fat_ethylbenzene <- ethylbenzene_fat / (v_fat * pc_fat_ethylbenzene)
@@ -349,9 +349,9 @@ Cheng_2011_btex_rat_pbpk <- function() {
     cout_liver_ethylbenzene <- ethylbenzene_liver / (v_liver * pc_liver_ethylbenzene)
     dqven_ethylbenzene <- flow_fat * cout_fat_ethylbenzene + flow_wp * cout_wp_ethylbenzene +
       flow_pp * cout_pp_ethylbenzene + flow_liver * cout_liver_ethylbenzene
-    cven_ethylbenzene <- dqven_ethylbenzene / flow_tot
+    cven_ethylbenzene <- dqven_ethylbenzene / flow_total
     cart_ethylbenzene <- (flow_alv * ci_ethylbenzene + dqven_ethylbenzene) /
-      (flow_tot + flow_alv / pc_blood_air_ethylbenzene)
+      (flow_total + flow_alv / pc_blood_air_ethylbenzene)
     calv_ethylbenzene <- cart_ethylbenzene / pc_blood_air_ethylbenzene
 
     cout_fat_mxylene <- mxylene_fat / (v_fat * pc_fat_mxylene)
@@ -360,9 +360,9 @@ Cheng_2011_btex_rat_pbpk <- function() {
     cout_liver_mxylene <- mxylene_liver / (v_liver * pc_liver_mxylene)
     dqven_mxylene <- flow_fat * cout_fat_mxylene + flow_wp * cout_wp_mxylene +
       flow_pp * cout_pp_mxylene + flow_liver * cout_liver_mxylene
-    cven_mxylene <- dqven_mxylene / flow_tot
+    cven_mxylene <- dqven_mxylene / flow_total
     cart_mxylene <- (flow_alv * ci_mxylene + dqven_mxylene) /
-      (flow_tot + flow_alv / pc_blood_air_mxylene)
+      (flow_total + flow_alv / pc_blood_air_mxylene)
     calv_mxylene <- cart_mxylene / pc_blood_air_mxylene
 
     # -------------------------------------------------------------------

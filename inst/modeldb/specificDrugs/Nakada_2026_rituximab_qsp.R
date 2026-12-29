@@ -479,7 +479,7 @@ Nakada_2026_rituximab_qsp <- function() {
 
     l1 <- q_lymph_tight * wt_scale
     l2 <- q_lymph_leaky * wt_scale
-    ltot <- q_lymph_total * wt_scale
+    l_total <- q_lymph_total * wt_scale
     qbm <- q_bone_marrow * wt_scale
     qpe <- exp(lq_gc) * wt_scale
 
@@ -606,14 +606,14 @@ Nakada_2026_rituximab_qsp <- function() {
     # 6. Drug PK ODEs (Main text Eqs. 1-5; Supp S1 Eqs. 1-17; Data S2)
     # ---------------------------------------------------------------------
     # Rituximab minimal-PBPK + bone marrow
-    d/dt(plasma) <- ltot * c_rtx_ly -
+    d/dt(plasma) <- l_total * c_rtx_ly -
       (1.0 - sigma_tight) * l1 * c_rtx_s -
       (1.0 - sigma_leaky) * l2 * c_rtx_s -
       qbm * (c_rtx_s - c_rtx_bm / kp_bone_marrow_rtx) -
       cl_rtx * c_rtx_s
     d/dt(tight) <- (1.0 - sigma_tight) * l1 * c_rtx_s - (1.0 - sigma_l) * l1 * c_rtx_ti
     d/dt(leaky) <- (1.0 - sigma_leaky) * l2 * c_rtx_s - (1.0 - sigma_l) * l2 * c_rtx_le
-    d/dt(lymph) <- (1.0 - sigma_l) * (l1 * c_rtx_ti + l2 * c_rtx_le) - ltot * c_rtx_ly
+    d/dt(lymph) <- (1.0 - sigma_l) * (l1 * c_rtx_ti + l2 * c_rtx_le) - l_total * c_rtx_ly
     d/dt(rtx_bm) <- qbm * (c_rtx_s - c_rtx_bm / kp_bone_marrow_rtx)
 
     # Methylprednisolone (MP) IV prodrug PK (Supp S1.1 Eqs. 1-4)

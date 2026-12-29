@@ -407,6 +407,8 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     notes = "n_subjects is the sum of the 250,543 aggregated patients and the 2,241 individual patients; because the two individual-patient studies are also among the 298 aggregated studies (and were excluded from the aggregated side to avoid duplication), this total counts each patient once. sex_female_pct is 1 - 0.671, using the pooled male fraction 0.671 that the source uses as its sex centring constant; the current-smoker fraction is correspondingly 0.463 and the mean GOLD stage 3. Study durations run from short trials to 19 studies longer than 52 weeks (Supporting Information Figure S4C). The paper reports a between-study shrinkage of 43.4% on the disease-progression slope random effect, so study-level disease-progression draws are weakly informed."
   )
 
+  paper_specific_parameters <- c("isv_cv_bronchodilator")
+
   ini({
     # ==================================================================
     # Structural model, paper Equation 10:
@@ -519,7 +521,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     # wording 'Effect of predicted baseline <1.2 L on ...' for these rows; the
     # control stream shows the linear form actually fitted.
     cov_base_ai <- 0.633718 ; label("Fractional change in the anti-inflammatory effect per litre of baseline above 1.2 L (1/L)") # Table S3 'Effect of predicted baseline <1.2 L on anti-inflammatory efficacy' = 0.634 (RSE 25.7%); control stream 'RELAI = 1 + THETA(32)*(B - 1.2)'
-    cov_base_bd <- 0.412128 ; label("Fractional change in the bronchodilator effect per litre of baseline above 1.2 L (1/L)")    # Table S3 'Effect of predicted baseline <1.2 L on bronchodilator efficacy' = 0.412 (RSE 15.4%); control stream 'RELBD = 1 + THETA(34)*(B - 1.2)'
+    cov_base_bronchodilator <- 0.412128 ; label("Fractional change in the bronchodilator effect per litre of baseline above 1.2 L (1/L)")    # Table S3 'Effect of predicted baseline <1.2 L on bronchodilator efficacy' = 0.412 (RSE 15.4%); control stream 'RELBD = 1 + THETA(34)*(B - 1.2)'
 
     # $THETA (31) '0 FIX ; Incr.LOWDS.MHLA', the medical-history adjustment of
     # the lowest admitted disease-severity class, was estimated to zero and the
@@ -552,7 +554,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     eta_study_base ~ fixed(0.0103)  # $OMEGA (1.) '0.0103 FIX ; ISV.Baseline'; Table S3 'ISV variance for the typical baseline' = 0.0103*, carried over from the aggregated-data-only fit per the paper's chosen estimation strategy
     eta_study_dps  ~ fixed(1)       # $OMEGA (2.) '1 FIX ; ISV.Disease.progression.slope'; Table S3 'ISV for the disease progression slope estimated as a fixed effect' = 1*; the actual scale is exp(lisv_cv_dps)
     eta_study_pmx  ~ fixed(0.00097) # $OMEGA (3.) '0.00097 FIX ; ISV.Placebo.Emax'; Table S3 rounds this to 'ISV variance for the placebo effect' = 0.001*
-    eta_study_isv_cv_bd   ~ fixed(1)       # $OMEGA (4.) '1 FIX ; ISV.BD.Eff'; Table S3 'ISV variance for the bronchodilator efficacy estimated as fixed effect' = 1*; the actual scale is isv_cv_bd
+    eta_study_isv_cv_bronchodilator   ~ fixed(1)       # $OMEGA (4.) '1 FIX ; ISV.BD.Eff'; Table S3 'ISV variance for the bronchodilator efficacy estimated as fixed effect' = 1*; the actual scale is isv_cv_bd
     eta_study_isv_cv_ai   ~ fixed(1)       # $OMEGA (5.) '1 FIX ; ISV.AI.Eff'; Table S3 'ISV variance for the anti-inflammatory efficacy estimated as fixed effect' = 1*; the actual scale is isv_cv_ai
     eta_study_age  ~ fixed(4)       # $OMEGA (6.) '4 FIX ; ISV.AGE'; Table S3 'Variance for imputation of age' = 4*; used only by the missing-age imputation
     eta_study_smoke ~ fixed(0.17)   # $OMEGA (27.) '0.17 FIX ; ISV.smoke'; Table S3 'Variance for imputation of smoke' = 0.17*; used only by the missing-smoking-fraction imputation
@@ -576,7 +578,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     # Scale parameters for the N(0,1) random-effect carriers above.
     cv_base     <-  0.236954 ; label("Between-subject log-SD of baseline FEV1 (unitless)")                       # Table S3 'IIV CV for baseline' = 0.237 (RSE 1.4%); $THETA (63)
     lisv_cv_dps <- fixed(-0.265) ; label("log between-study SD of the disease-progression slope (L/year)")   # Table S3 'Log of ISV CV for the disease progression slope' = -0.265*; $THETA (27)
-    isv_cv_bd   <- fixed(0.193)  ; label("Between-study SD of the fractional bronchodilator effect (unitless)")  # Table S3 'ISV CV for bronchodilator efficacy' = 0.193*; $THETA (48)
+    isv_cv_bronchodilator   <- fixed(0.193)  ; label("Between-study SD of the fractional bronchodilator effect (unitless)")  # Table S3 'ISV CV for bronchodilator efficacy' = 0.193*; $THETA (48)
     isv_cv_ai   <- fixed(0.422)  ; label("Between-study SD of the fractional anti-inflammatory effect (unitless)") # Table S3 'ISV CV for anti-inflammatory efficacy' = 0.422*; $THETA (29)
   })
 
@@ -698,7 +700,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     # 2. Effect of the predicted baseline on the drug effects
     # ==================================================================
     rel_ai <- 1 + cov_base_ai * (b - 1.2)
-    rel_bd <- 1 + cov_base_bd * (b - 1.2)
+    rel_bronchodilator <- 1 + cov_base_bronchodilator * (b - 1.2)
 
     # ==================================================================
     # 3. Disease progression -- proportional to the baseline, normalised
@@ -866,15 +868,15 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     # ==================================================================
     treat_on <- (t > 0)
 
-    tot_laba <- bg_laba + treat_on * eff_laba
-    tot_laac <- bg_laac + treat_on * eff_laac
-    tot_maba <- treat_on * eff_maba
+    laba_total <- bg_laba + treat_on * eff_laba
+    laac_total <- bg_laac + treat_on * eff_laac
+    maba_total <- treat_on * eff_maba
 
     # Infra-additive combination of the three bronchodilator classes. The
     # exponent is estimated at 1.35, so two classes together deliver less
     # than the sum of their separate effects.
-    eff_bd_int <- (tot_laba^int_labd + tot_laac^int_labd + tot_maba^int_labd)^(1 / int_labd)
-    eff_bd <- eff_bd_int * rel_bd * (1 + eta_study_isv_cv_bd * isv_cv_bd)
+    eff_bronchodilator_int <- (laba_total^int_labd + laac_total^int_labd + maba_total^int_labd)^(1 / int_labd)
+    eff_bronchodilator <- eff_bronchodilator_int * rel_bronchodilator * (1 + eta_study_isv_cv_bronchodilator * isv_cv_bronchodilator)
 
     eff_ai_total <- bg_ai + treat_on * (eff_ics * rel_cs + eff_ai_other)
     eff_ai <- eff_ai_total * rel_ai * (1 + eta_study_isv_cv_ai * isv_cv_ai)
@@ -887,8 +889,8 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     # fraction rel_postbd of it. The reconciliation term is zero unless
     # FEV1_PBD_ANCHOR is supplied -- see that covariate's entry.
     # ==================================================================
-    drug_pre  <- eff_ai + eff_bd
-    drug_post <- eff_ai + eff_bd * rel_postbd
+    drug_pre  <- eff_ai + eff_bronchodilator
+    drug_post <- eff_ai + eff_bronchodilator * rel_postbd
     postbd_corr <- (1 - postbd_recon) * FEV1_PBD_ANCHOR
 
     fev1_pre  <- b     - dp + plac + drug_pre + postbd_corr

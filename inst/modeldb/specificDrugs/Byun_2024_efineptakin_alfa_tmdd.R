@@ -190,8 +190,8 @@ Byun_2024_efineptakin_alfa_tmdd <- function() {
     f(depot2) <- 2
 
     # S1 Text (e) $ERROR: Cf = A(3)/VC (free drug); IPRED = BASE + Cf.
-    c_free <- central / vc
-    Cc <- BL_IL7 + c_free
+    Cc_unbound <- central / vc
+    Cc <- BL_IL7 + Cc_unbound
     Cc ~ add(addSd) + prop(propSd)
   })
 }

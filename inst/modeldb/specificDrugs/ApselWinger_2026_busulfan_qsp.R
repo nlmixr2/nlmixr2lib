@@ -83,7 +83,7 @@ ApselWinger_2026_busulfan_qsp <- function() {
     "lbr50",
     "lgcsf0",
     "lrpc_gcsf",
-    "lrtotsmall",
+    "ltarget_small_total",
     "lt12_gcsf_zero",
     "lt12_gcsf_homeo",
     "lap1_fludarabine",
@@ -348,7 +348,7 @@ ApselWinger_2026_busulfan_qsp <- function() {
     label("G-CSF molecular weight, MWGCSF (ng/nmol)") # Appendix 2 Tab 3 row 57: MWGCSF = 19600 ng/nmol
     lrpc_gcsf <- fixed(log(5.9e-11))
     label("G-CSF receptors per neutrophil cell, rpc (nmol/cell)") # Appendix 2 Tab 3 row 61: rpc = 5.9e-11 nmol/cell
-    lrtotsmall <- fixed(log(1e-10))
+    ltarget_small_total <- fixed(log(1e-10))
     label("Numerical floor for total G-CSF receptor concentration, rtotsmall (nmol/L)") # Appendix 2 Tab 3 row 64: rtotsmall = 1e-10 nmol/L
     lt12_gcsf_zero <- fixed(log(8))
     label("Maximum G-CSF clearance half-life at zero ANC, t12_0 (h)") # Appendix 2 Tab 3 row 65: t12_0 = 8 h
@@ -427,7 +427,7 @@ ApselWinger_2026_busulfan_qsp <- function() {
     kd_gcsf <- exp(lkd_gcsf)
     mw_gcsf <- exp(lmw_gcsf)
     rpc_gcsf <- exp(lrpc_gcsf)
-    rtotsmall <- exp(lrtotsmall)
+    target_small_total <- exp(ltarget_small_total)
     t12_gcsf_zero <- exp(lt12_gcsf_zero)
     t12_gcsf_homeo <- exp(lt12_gcsf_homeo)
     v_marrow_ref <- exp(lv_marrow_ref)
@@ -475,9 +475,9 @@ ApselWinger_2026_busulfan_qsp <- function() {
 
     anc0 <- NEUT * 1e9
     bm0 <- anc0 * kcirc / ktr
-    rtot0 <- rtotsmall + rpc_gcsf * (5 * bm0 + anc0)
-    b0_term <- (mgcsf0 + rtot0 + kd_gcsf) / rtot0
-    brfrac0 <- 0.5 * (b0_term - sqrt(max(0, b0_term^2 - 4 * mgcsf0 / rtot0)))
+    target0_total <- target_small_total + rpc_gcsf * (5 * bm0 + anc0)
+    b0_term <- (mgcsf0 + target0_total + kd_gcsf) / target0_total
+    brfrac0 <- 0.5 * (b0_term - sqrt(max(0, b0_term^2 - 4 * mgcsf0 / target0_total)))
 
     # ------------------------------------------------------------------
     # 3. Initial conditions (Appendix 2 Tab 2)
@@ -510,9 +510,9 @@ ApselWinger_2026_busulfan_qsp <- function() {
     fbspace <- min(1, allcells0 / max(allcells, 1e-12))
 
     mgcsf <- gcsf / mw_gcsf
-    rtot <- rtotsmall + rpc_gcsf * (allcells + anc_total)
-    b_term <- (mgcsf + rtot + kd_gcsf) / rtot
-    brfrac <- 0.5 * (b_term - sqrt(max(0, b_term^2 - 4 * mgcsf / rtot)))
+    target_total <- target_small_total + rpc_gcsf * (allcells + anc_total)
+    b_term <- (mgcsf + target_total + kd_gcsf) / target_total
+    brfrac <- 0.5 * (b_term - sqrt(max(0, b_term^2 - 4 * mgcsf / target_total)))
     fbkprol1 <- 1 + prfact * (brfrac / (brfrac + br50) - brfrac0 / (brfrac0 + br50))
     fbktr1 <- 1 + trfact * (brfrac / (brfrac + br50) - brfrac0 / (brfrac0 + br50))
 

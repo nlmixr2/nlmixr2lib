@@ -218,9 +218,9 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
     DCm <- TCD^2 / (TCD^2 + K_tcd^2) # Eq 11 [fraction, 0-1]
     Agsys <- DCm * tumor_vol # Eq 12 [uL]
     Cc <- central / vc # Plasma anti-PD-(L)1 mAb concentration [nM = nmol/L]
-    PDL1_free <- pdl1 / (1 + Cc / kd) # Eq 17 [fraction]
+    PDL1_unbound <- pdl1 / (1 + Cc / kd) # Eq 17 [fraction]
     ISC <- Agsys / (Agsys + SR) # Eq 20 [fraction, 0-1]
-    IAR <- (1 - PDL1_free) * (1 - ISC) # Eq 18 [fraction, 0-1]
+    IAR <- (1 - PDL1_unbound) * (1 - ISC) # Eq 18 [fraction, 0-1]
     PDL1_mfi <- pdl1 / max(1 - pdl1, 1e-6) # Eq 19: relative PD-L1 MFI observable
 
     # ODE system (Supplement Eqs 3, 5, 9, 13, 14, 16 + 1-cmt IP mAb PK + RT input)

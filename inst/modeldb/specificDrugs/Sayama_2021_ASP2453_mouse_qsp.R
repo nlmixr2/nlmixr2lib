@@ -250,16 +250,16 @@ Sayama_2021_ASP2453_mouse_qsp <- function() {
     fb2p <- max(0, fb2)
     fb3p <- max(0, fb3)
     fb4p <- max(0, fb4)
-    ras_tot <- max(0, ras_gtp + rasmut_gtp)
+    ras_total <- max(0, ras_gtp + rasmut_gtp)
     rtk1 <- rtk1_max * (1 - gain_fb3 * fb3p^hill_fb3 / (ec50_fb3^hill_fb3 + fb3p^hill_fb3))
-    raf <- ras_tot^hill_raf / ((ec50_raf * ras_ref)^hill_raf + ras_tot^hill_raf) *
+    raf <- ras_total^hill_raf / ((ec50_raf * ras_ref)^hill_raf + ras_total^hill_raf) *
       (1 - gain_fb2 * fb2p^hill_fb2 / (ec50_fb2^hill_fb2 + fb2p^hill_fb2)) *
       (1 - gain_fb4 * fb4p^hill_fb4 / (ec50_fb4^hill_fb4 + fb4p^hill_fb4))
     rafp <- max(0, raf)
     mek <- rafp^hill_mek / (ec50_mek^hill_mek + rafp^hill_mek)
     erk <- mek^hill_erk / (ec50_erk^hill_erk + mek^hill_erk) *
       (1 - gain_fb1 * fb1p^hill_fb1 / (ec50_fb1^hill_fb1 + fb1p^hill_fb1))
-    pi3k_in <- w_ras_pi3k * ras_tot
+    pi3k_in <- w_ras_pi3k * ras_total
     pi3k <- pi3k_in^hill_pi3k / ((ec50_pi3k * ras_ref)^hill_pi3k + pi3k_in^hill_pi3k)
     akt <- pi3k^hill_akt / (ec50_akt^hill_akt + pi3k^hill_akt)
     s6_in <- max(0, w_erk_s6 * erk + (1 - w_erk_s6) * akt)

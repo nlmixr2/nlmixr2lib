@@ -245,15 +245,15 @@ Hosseini_2024_flt3lfc_human <- function() {
 
     # Receptor occupancy. Each double-bound complex sequesters two receptors,
     # so it is counted twice in the total pool (Eq 6).
-    target_tot <- target + complex_sb + 2 * complex_db
-    ro_sb <- complex_sb / max(target_tot, 1e-18) * 100                    # Eq 7
-    ro_db <- 2 * complex_db / max(target_tot, 1e-18) * 100                # Eq 5
-    ro    <- (1 - target / max(target_tot, 1e-18)) * 100                  # Eq 8
+    target_total <- target + complex_sb + 2 * complex_db
+    ro_sb <- complex_sb / max(target_total, 1e-18) * 100                    # Eq 7
+    ro_db <- 2 * complex_db / max(target_total, 1e-18) * 100                # Eq 5
+    ro    <- (1 - target / max(target_total, 1e-18)) * 100                  # Eq 8
 
     # Fractional double-bound occupancy driving expansion, floored at zero so
     # solver round-off cannot raise a negative base to a fractional power.
     rodb_frac <- max(ro_db / 100, 0)
-    expansion <- target_tot * vmax_prolif * rodb_frac^hill_prolif /
+    expansion <- target_total * vmax_prolif * rodb_frac^hill_prolif /
       (rodb_frac^hill_prolif + km_prolif^hill_prolif)
 
     # ---- FLT3L-Fc disposition, minimal PBPK (Eq 1 and supplement ODEs) ----
@@ -319,9 +319,9 @@ Hosseini_2024_flt3lfc_human <- function() {
     # ---- Outputs ----
     Cc          <- cp_ugL / 1000                              # FLT3L-Fc, ug/mL
     Ccdx        <- ccdx_ugmL                                  # CDX-301, ug/mL
-    DCtotal     <- cdc1 + cdc2                                # cells/mL
+    DC_total     <- cdc1 + cdc2                                # cells/mL
     DC1fold     <- cdc1 / rbase_cdc1
-    DCtotalfold <- (cdc1 + cdc2) / (rbase_cdc1 + rbase_cdc2)
+    DC_fold_total <- (cdc1 + cdc2) / (rbase_cdc1 + rbase_cdc2)
     RO          <- ro
     ROsb        <- ro_sb
     ROdb        <- ro_db

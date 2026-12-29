@@ -26,8 +26,8 @@ library(ggplot2)
 * Supplementary Material: [Frontiers Supplementary Figures 1-2](https://www.frontiersin.org/articles/10.3389/fphar.2022.874176/full#supplementary-material)
 
 Because this model defines three simultaneously fitted residual-error endpoints
-(`Cc`, `logtot`, and `logres`), observation rows in an `rxode2` event table must
-specify `dvid` (`1L` for `Cc`, `2L` for `logtot`, `3L` for `logres`) with
+(`Cc`, `log_total`, and `logres`), observation rows in an `rxode2` event table must
+specify `dvid` (`1L` for `Cc`, `2L` for `log_total`, `3L` for `logres`) with
 `cmt = NA_character_`; `rxode2` returns all three outputs as columns on every
 observation row.
 
@@ -99,12 +99,12 @@ equations in one audit table.
 | `etalic2` | `0.740917` (`log(1 + (9.209/8.789)^2)`) | Table 2, `IC2` SD/mean |
 | `etalic3` | `0.448203` (`log(1 + (3.769/5.012)^2)`) | Table 2, `IC3` SD/mean |
 | `propSd` | `fixed(0.028)` (2.8% LC-MS/MS CV at 0.5 mg/L) | Inherited from cited Jacobsson 2021 Methods (`Zoliflodacin Concentration Determination`) |
-| `addSd_logtot` | `fixed(0)` | Not published in Jacobsson 2022 |
+| `addSd_log_total` | `fixed(0)` | Not published in Jacobsson 2022 |
 | `addSd_logres` | `fixed(0)` | Not published in Jacobsson 2022 |
 | `d/dt(central)` | `-kel * central` (3-h zero-order infusion) | Methods (`Hollow Fiber Infection Model`, `Population PK/PD Mathematical Modeling`); Brown 2015 |
 | `d/dt(bact_susceptible)` | `kg_s * ns * (1 - (ns + nr)/popmax) - kkill_s * ms * ns` | Methods (`Population PK/PD Mathematical Modeling`); Brown 2015 |
 | `d/dt(bact_resistant)` | `kg_r * nr * (1 - (ns + nr)/popmax) - kkill_r * mr * nr` | Methods (`Population PK/PD Mathematical Modeling`); Brown 2015 |
-| `Cc`, `logtot`, `logres` | `central / vc`, `log10(ns + nr + 1e-30)`, `log10(nr + 1e-30)` | Methods & Supplementary Figure 2A-F |
+| `Cc`, `log_total`, `logres` | `central / vc`, `log10(ns + nr + 1e-30)`, `log10(nr + 1e-30)` | Methods & Supplementary Figure 2A-F |
 
 # Virtual cohort
 
@@ -225,10 +225,10 @@ sim_sto <- rxode2::rxSolve(
 
 stopifnot(
   !anyNA(sim_det$Cc),
-  !anyNA(sim_det$logtot),
+  !anyNA(sim_det$log_total),
   !anyNA(sim_det$logres),
   !anyNA(sim_sto$Cc),
-  !anyNA(sim_sto$logtot),
+  !anyNA(sim_sto$log_total),
   !anyNA(sim_sto$logres)
 )
 ```
@@ -253,7 +253,7 @@ the 168-h value.
 # using the Table 2 mean parameter vector (typical values).
 ctrl_curve <- sim_det |>
   dplyr::filter(treatment == "Control") |>
-  dplyr::select(time, ctrl_logtot = logtot)
+  dplyr::select(time, ctrl_logtot = log_total)
 
 panel_map <- tibble::tribble(
   ~treatment, ~panel,
@@ -269,7 +269,7 @@ fig1_df <- sim_det |>
   dplyr::left_join(ctrl_curve, by = "time") |>
   dplyr::mutate(
     panel = factor(panel, levels = unique(panel_map$panel)),
-    logtot_plot = pmax(logtot, 0),
+    logtot_plot = pmax(log_total, 0),
     logres_plot = pmax(logres, 0),
     ctrl_plot = pmax(ctrl_logtot, 0)
   )
@@ -312,7 +312,7 @@ nadir_tbl <- sim_det |>
     cmax = max(Cc),
     min_logs = min(log10(pmax(bact_susceptible, 0) + 1e-30)),
     min_logr = min(logres),
-    logtot_168 = logtot[which.max(time)],
+    logtot_168 = log_total[which.max(time)],
     logres_168 = logres[which.max(time)],
     .groups = "drop"
   )
@@ -649,7 +649,7 @@ stopifnot(
   is set to `fixed(0.028)` using the LC-MS/MS assay imprecision (CV 2.8% at
   0.5 mg/L) published in Jacobsson et al. (2021), which Jacobsson et al. (2022)
   explicitly cites for the bioanalytical assay. Additive residual SDs for
-  `logtot` and `logres` are set to `fixed(0)`.
+  `log_total` and `logres` are set to `fixed(0)`.
 - **Continuous ODE regrowth versus finite-volume sterilization.** The published
   differential equations contain no extinction cutoff below 1 CFU per cartridge,
   so deterministic integration regrows from arbitrarily small positive residuals

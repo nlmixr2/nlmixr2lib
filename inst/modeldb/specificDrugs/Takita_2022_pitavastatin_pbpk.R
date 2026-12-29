@@ -132,7 +132,7 @@ Takita_2022_pitavastatin_pbpk <- function() {
       fu_pita_mild * (stage == 2) +
       fu_pita_moderate * (stage == 3) +
       fu_pita_severe * (stage >= 4)
-    fub <- fu_pita / bpr
+    fu_blood <- fu_pita / bpr
 
     # CKD effect on active uptake: 0% (healthy), COV_G2 (mild), COV_G34 (mod/severe)
     ckd_active <- (stage <= 1) * 1 +
@@ -177,10 +177,10 @@ Takita_2022_pitavastatin_pbpk <- function() {
     d/dt(peripheral1) <- fq_peripheral1 * qtiss * (cb - c1 / kp)
     d/dt(peripheral2) <- (1 - fq_peripheral1) * qtiss * (cb - c2 / kp)
     d/dt(is_liver) <- ka * depot + qh * (cb - liver_b) +
-      ps_dif * (fu_liver_cell * liver_t - fub * liver_b) -
-      ps_act * fub * liver_b
-    d/dt(int_liver) <- ps_dif * (fub * liver_b - fu_liver_cell * liver_t) +
-      ps_act * fub * liver_b -
+      ps_dif * (fu_liver_cell * liver_t - fu_blood * liver_b) -
+      ps_act * fu_blood * liver_b
+    d/dt(int_liver) <- ps_dif * (fu_blood * liver_b - fu_liver_cell * liver_t) +
+      ps_act * fu_blood * liver_b -
       cl_bile * fu_liver_cell * liver_t
     d/dt(a_bile) <- cl_bile * fu_liver_cell * liver_t
 

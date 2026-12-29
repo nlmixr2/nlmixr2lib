@@ -69,7 +69,7 @@ The same information is available programmatically via
 | No IIV on VIP, VUF, K30 | -- | Results 'Pharmacokinetics of ultrafiltered cisplatin' |
 | `propSd_Cip` | 0.142 | Supplementary Table S1 (epsilon peritoneal 14.2%) |
 | `propSd` | 0.292 | Supplementary Table S1 (epsilon UF plasma 29.2%) |
-| `propSd_Cbound` | 0.261 | Supplementary Table S1 (epsilon bound plasma 26.1%) |
+| `propSd_Cc_bound` | 0.261 | Supplementary Table S1 (epsilon bound plasma 26.1%) |
 | Total plasma = ultrafiltered + bound | -- | Methods 'Population pharmacokinetic model' |
 | IP dose infused over the recorded infusion time | 43-73 min | Table 2 'Infusion time' |
 
@@ -127,7 +127,7 @@ sim_typ <- rxode2::rxSolve(
   keep = "tinf",
   returnType = "data.frame"
 )
-stopifnot(all(is.finite(sim_typ$Cc)), all(is.finite(sim_typ$Ctot)))
+stopifnot(all(is.finite(sim_typ$Cc)), all(is.finite(sim_typ$Cc_total)))
 ```
 
 ## PKNCA on the typical-value solves
@@ -138,8 +138,8 @@ nca_input <- dplyr::bind_rows(
     dplyr::filter(!is.na(Cc)) |>
     dplyr::transmute(id, time, conc = Cc, analyte = "Ultrafiltered plasma"),
   sim_typ |>
-    dplyr::filter(!is.na(Ctot)) |>
-    dplyr::transmute(id, time, conc = Ctot, analyte = "Total plasma")
+    dplyr::filter(!is.na(Cc_total)) |>
+    dplyr::transmute(id, time, conc = Cc_total, analyte = "Total plasma")
 )
 dose_df <- dplyr::bind_rows(
   table2 |> dplyr::transmute(id, time = 0, amt = dose, analyte = "Ultrafiltered plasma"),
@@ -291,7 +291,7 @@ typ_one <- rxode2::rxSolve(
   returnType = "data.frame"
 )
 typ_one |>
-  dplyr::select(time, `Ultrafiltered` = Cc, `Protein-bound` = Cbound, `Total` = Ctot) |>
+  dplyr::select(time, `Ultrafiltered` = Cc, `Protein-bound` = Cc_bound, `Total` = Cc_total) |>
   tidyr::pivot_longer(-time, names_to = "fraction", values_to = "conc") |>
   ggplot(aes(time, conc, colour = fraction)) +
   geom_line() +

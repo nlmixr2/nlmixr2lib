@@ -45,7 +45,7 @@ Levitt_2006_ramipril_pbpk <- function() {
     "Aslow",
     "Clint_K",
     "Clint_L",
-    "Clu",
+    "Cl_unbound",
     "FrL",
     "KC",
     "KN",
@@ -421,7 +421,7 @@ Levitt_2006_ramipril_pbpk <- function() {
     # no IIV, no residual error). The default set is the 11-subject average of
     # the adjustable parameters (Tables 2-4), i.e. the paper's own "average
     # subject" used for Figures 18-21.
-    Clu <- fixed(0.46)
+    Cl_unbound <- fixed(0.46)
     label("Intrinsic unbound renal clearance of ramiprilat (L/min)") # Table 2 Ave; eq.8-9
     ACEplasma <- fixed(1.81)
     label("Plasma ACE concentration, also sets tissue ACE via the tiss/plasma ratio (nM)") # Table 2 Ave
@@ -598,10 +598,10 @@ Levitt_2006_ramipril_pbpk <- function() {
 
     # ===== Liver/kidney intracellular ramiprilat (eq.5 transport, eq.6 formation) =====
     icw_liver <- 0.9702 # intracellular water L (TOTw 1.26 - ECw 0.2898)
-    RpFree_liver_ic <- RicL * 1 / 0.9702 # IC ramiprilat free conc; fu_cell 1 (T1)
+    Rp_liver_ic_unbound <- RicL * 1 / 0.9702 # IC ramiprilat free conc; fu_cell 1 (T1)
     flux_liver <- PsRtL * (RicL*1 - 0.9702*cRt_liver) # eq.5 IC->EC (nmol/min)
     icw_kidney <- 0.20708 # intracellular water L (TOTw 0.248 - ECw 0.04092)
-    RpFree_kidney_ic <- RicK * 10 / 0.20708 # IC ramiprilat free conc; fu_cell 10 (T1)
+    Rp_kidney_ic_unbound <- RicK * 10 / 0.20708 # IC ramiprilat free conc; fu_cell 10 (T1)
     flux_kidney <- PsRtK * (RicK*10 - 0.20708*cRt_kidney) # eq.5 IC->EC (nmol/min)
 
     # ================= RAMIPRILAT ODEs =================
@@ -628,7 +628,7 @@ Levitt_2006_ramipril_pbpk <- function() {
     d/dt(AcC_adipose) <- rC_adipose
     d/dt(AcN_adipose) <- rN_adipose
 
-    d/dt(Af_blood) <- (1.575*cRt_liver + 0.585*cRt_muscle + 1.24*cRt_kidney + 0.264*cRt_heart + 5.6184*cRt_lung + 0.26*cRt_skin + 0.03*cRt_tendon + 0.1104*cRt_other + 0.7385*cRt_adipose - 10.4213*cRt_blood)/fwp - rC_blood - rN_blood - Clu*RENAL*cRt_blood
+    d/dt(Af_blood) <- (1.575*cRt_liver + 0.585*cRt_muscle + 1.24*cRt_kidney + 0.264*cRt_heart + 5.6184*cRt_lung + 0.26*cRt_skin + 0.03*cRt_tendon + 0.1104*cRt_other + 0.7385*cRt_adipose - 10.4213*cRt_blood)/fwp - rC_blood - rN_blood - Cl_unbound*RENAL*cRt_blood
     d/dt(Af_liver) <- (0.45*cRt_blood + 1.125*cRt_portal - 1.575*cRt_liver)/fwp - rC_liver - rN_liver + flux_liver
     d/dt(Af_portal) <- (1.125*cRt_blood - 1.125*cRt_portal)/fwp - rC_portal - rN_portal + inDirect
     d/dt(Af_kidney) <- (1.24*(cRt_blood - cRt_kidney))/fwp - rC_kidney - rN_kidney + flux_kidney

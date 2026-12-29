@@ -153,10 +153,10 @@ Lu_2020_vismodegib_spasm_dtmm <- function() {
     # (Model S1 'CTOT', 'T1', 'U449').
     Cc <- central * 1000 / mw_vismo / vc
     bind_b <- AAG - Cc + kdAAG
-    Cu <- (-bind_b + sqrt(bind_b * bind_b + 4 * Cc * kdAAG)) / 2
+    Cc_unbound <- (-bind_b + sqrt(bind_b * bind_b + 4 * Cc * kdAAG)) / 2
 
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - cl_unbound * Cu * mw_vismo / 1000
+    d/dt(central) <- ka * depot - cl_unbound * Cc_unbound * mw_vismo / 1000
     f(depot) <- F_rel
 
     # Discrete-time Markov baselines (Eq. 7; Model S1 $PK 'IF (PDV.EQ.k)'
@@ -175,7 +175,7 @@ Lu_2020_vismodegib_spasm_dtmm <- function() {
     # Linear drug effect of the unbound PLASMA concentration at the
     # observation time (Model S1 'EFF = SLP * U449E'; no biophase).
     slp_ae <- exp(lslp_ae + etalslp_ae)
-    eff_ae <- slp_ae * Cu
+    eff_ae <- slp_ae * Cc_unbound
     lgt1 <- b1_dtmm + eff_ae
     lgt2 <- b1_dtmm + b2b1_dtmm + eff_ae
     pge1 <- expit(lgt1)

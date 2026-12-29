@@ -491,7 +491,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
 
     # Total CLL burden on the cell-count scale, the quantity the paper's
     # response-depth criteria are evaluated against.
-    totalCll <- cll_bld + cll_tiss_total
+    cll_total <- cll_bld + cll_tiss_total
 
     # Btk occupancy (%), the target-engagement metric of the framework.
     btkOccupancy <- (pbtk_base - pbtk) * 100

@@ -197,7 +197,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     k_m1p0_tcr_p <- fixed(86400); label("Rate of MHC-peptide-TCR complex modification (Lever 2014, PMID: 25145757) (1/day)")  # Ippolito Table S2 (k_M1p0_TCR_p = 1 1/second)
     phi_m1p0_tcr <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signaling... (1/day)")  # Ippolito Table S2 (phi_M1p0_TCR = 0.09 1/second)
     n_m1p0_tcr <- fixed(10); label("Number of modifcation steps for MHC-peptide-TCR complex (Lever 2014, PMID: 25145757) (unitless)")  # Ippolito Table S2 (N_M1p0_TCR = 10 dimensionless)
-    tcr_p0_tot <- fixed(1038130806704); label("Total number of TCR molecules per naive T cell calculated based on the number of mole... (molecules/dm^2)")  # Ippolito Table S2 (TCR_p0_tot = 103.813080670361 molecule/micrometer^2)
+    tcr_p0_total <- fixed(1038130806704); label("Total number of TCR molecules per naive T cell calculated based on the number of mole... (molecules/dm^2)")  # Ippolito Table S2 (TCR_p0_tot = 103.813080670361 molecule/micrometer^2)
     k_p1_up <- fixed(14.4); label("Rate of antigen uptake by APCs (Chen 2014, PMID: 25184733) (1/day/cell)")  # Ippolito Table S2 (k_P1_up = 14.4 1/day/cell)
     k_xp1_deg <- fixed(2); label("Rate of extracellular antigen degradation (Palsson 2013, PMID: 24074340) (1/day)")  # Ippolito Table S2 (k_xP1_deg = 2 1/day)
     k_antigen1_deg <- fixed(17.28); label("Rate of endosomal antigen degradation (Chen 2014, PMID: 25184733) (1/day)")  # Ippolito Table S2 (k_P1_deg = 17.28 1/day)
@@ -212,7 +212,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     k_m1p1_tcr_p <- fixed(86400); label("Rate of MHC-peptide-TCR complex modification (Lever 2014, PMID: 25145757) (1/day)")  # Ippolito Table S2 (k_M1p1_TCR_p = 1 1/second)
     phi_m1p1_tcr <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signaling... (1/day)")  # Ippolito Table S2 (phi_M1p1_TCR = 0.09 1/second)
     n_m1p1_tcr <- fixed(10); label("Number of modifcation steps for MHC-peptide-TCR complex (Lever 2014, PMID: 25145757) (unitless)")  # Ippolito Table S2 (N_M1p1_TCR = 10 dimensionless)
-    tcr_p1_tot <- fixed(1038130806704); label("Total number of TCR molecules per naive T cell calculated based on the number of mole... (molecules/dm^2)")  # Ippolito Table S2 (TCR_p1_tot = 103.813080670361 molecule/micrometer^2)
+    tcr_p1_total <- fixed(1038130806704); label("Total number of TCR molecules per naive T cell calculated based on the number of mole... (molecules/dm^2)")  # Ippolito Table S2 (TCR_p1_tot = 103.813080670361 molecule/micrometer^2)
     kon_pd1_pdl1 <- fixed(5.04e+08); label("kon of PD1-PDL1 binding kon for PD1-PDL1 (Cheng 2013, PMID: 23417675) (1/(nM*dm*day))")  # Ippolito Table S2 (kon_PD1_PDL1 = 0.0583333333333333 1/(micromolarity*nanometer*second))
     q_P_aPD1 <- fixed(0.791424); label("Volumetric flow rate of aPD1 between central and peripheral compartment(Ahamadi 2016,... (L/day)")  # Ippolito Table S2 (q_P_aPD1 = 9.16e-06 liter/second)
     q_T_aPD1 <- fixed(0.00736128); label("Volumetric flow rate of aPD1 between central and tumor compartment(Wang 2019, PMID: 3... (L/day)")  # Ippolito Table S2 (q_T_aPD1 = 8.52e-05 milliliter/second)
@@ -450,7 +450,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_k_M1p0_TCR_p <- k_m1p0_tcr_p
     p_phi_M1p0_TCR <- phi_m1p0_tcr
     p_N_M1p0_TCR <- n_m1p0_tcr
-    p_TCR_p0_tot <- tcr_p0_tot
+    p_TCR_p0_total <- tcr_p0_total
     p_k_P1_up <- k_p1_up
     p_k_xP1_deg <- k_xp1_deg
     p_k_P1_deg <- k_antigen1_deg
@@ -465,7 +465,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_k_M1p1_TCR_p <- k_m1p1_tcr_p
     p_phi_M1p1_TCR <- phi_m1p1_tcr
     p_N_M1p1_TCR <- n_m1p1_tcr
-    p_TCR_p1_tot <- tcr_p1_tot
+    p_TCR_p1_total <- tcr_p1_total
     p_kon_PD1_PDL1 <- kon_pd1_pdl1
     p_q_P_aPD1 <- q_P_aPD1
     p_q_T_aPD1 <- q_T_aPD1
@@ -719,7 +719,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     x_syn_M_C_CD80m <- q_syn_M_C_CD80m/m_syn_M_C
     C_total <- 0 * p_cell + x_V_T_C1 + x_V_T_C2   # Wang 2022 Table S5 rule 2
     T_total <- 0 * p_cell + x_V_T_T0 + x_V_T_T1 + x_V_T_Th   # Wang 2022 Table S5 rule 3
-    T_total_LN <- 0 * p_cell + x_V_LN_T0 + x_V_LN_T1 + x_V_LN_Th   # Wang 2022 Table S5 rule 4
+    T_LN_total <- 0 * p_cell + x_V_LN_T0 + x_V_LN_T1 + x_V_LN_Th   # Wang 2022 Table S5 rule 4
     C_max <- x_V_T_K   # Wang 2022 Table S5 rule 6
     Tregs_ <- x_V_T_T0   # Wang 2022 Table S5 rule 7
     H_APC <- p_n_sites_APC * x_V_LN_mAPC/(p_n_sites_APC * x_V_LN_mAPC + x_V_LN_nT0 * p_n_T0_clones + p_cell)   # Wang 2022 Table S5 rule 10
@@ -897,8 +897,8 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     v213 <- p_k_TGFb_Msec * x_V_T_Mac_M2   # R213 Secretion of TGFb by macrophage in tumor
     v214 <- p_k_vas_Msec * x_V_T_Mac_M2   # R214 Secretion of angiogenic factor by macrophage in tumor
     v215 <- p_k_IL10_sec * x_V_T_Mac_M2   # R215 Secretion of IL-10 by macrophage in tumor
-    pTCR_p0_MHC_tot <- p_k_M1p0_TCR_off/(p_k_M1p0_TCR_off + p_phi_M1p0_TCR) * (p_k_M1p0_TCR_p/(p_k_M1p0_TCR_off + p_k_M1p0_TCR_p))^p_N_M1p0_TCR * (0.5 * (x_A_s_M1p0/p_n_T0_clones + p_TCR_p0_tot + p_k_M1p0_TCR_off/p_k_M1p0_TCR_on - p_TCR_p0_tot * sqrt(((x_A_s_M1p0/p_n_T0_clones + p_TCR_p0_tot + p_k_M1p0_TCR_off/p_k_M1p0_TCR_on)/p_TCR_p0_tot)^2 - 4 * x_A_s_M1p0/p_n_T0_clones/p_TCR_p0_tot)))   # Wang 2022 Table S5 rule 13
-    pTCR_p1_MHC_tot <- p_k_M1p1_TCR_off/(p_k_M1p1_TCR_off + p_phi_M1p1_TCR) * (p_k_M1p1_TCR_p/(p_k_M1p1_TCR_off + p_k_M1p1_TCR_p))^p_N_M1p1_TCR * (0.5 * (x_A_s_M1p1/p_n_T1_clones + p_TCR_p1_tot + p_k_M1p1_TCR_off/p_k_M1p1_TCR_on - p_TCR_p1_tot * sqrt(((x_A_s_M1p1/p_n_T1_clones + p_TCR_p1_tot + p_k_M1p1_TCR_off/p_k_M1p1_TCR_on)/p_TCR_p1_tot)^2 - 4 * x_A_s_M1p1/p_n_T1_clones/p_TCR_p1_tot)))   # Wang 2022 Table S5 rule 15
+    pTCR_p0_MHC_total <- p_k_M1p0_TCR_off/(p_k_M1p0_TCR_off + p_phi_M1p0_TCR) * (p_k_M1p0_TCR_p/(p_k_M1p0_TCR_off + p_k_M1p0_TCR_p))^p_N_M1p0_TCR * (0.5 * (x_A_s_M1p0/p_n_T0_clones + p_TCR_p0_total + p_k_M1p0_TCR_off/p_k_M1p0_TCR_on - p_TCR_p0_total * sqrt(((x_A_s_M1p0/p_n_T0_clones + p_TCR_p0_total + p_k_M1p0_TCR_off/p_k_M1p0_TCR_on)/p_TCR_p0_total)^2 - 4 * x_A_s_M1p0/p_n_T0_clones/p_TCR_p0_total)))   # Wang 2022 Table S5 rule 13
+    pTCR_p1_MHC_total <- p_k_M1p1_TCR_off/(p_k_M1p1_TCR_off + p_phi_M1p1_TCR) * (p_k_M1p1_TCR_p/(p_k_M1p1_TCR_off + p_k_M1p1_TCR_p))^p_N_M1p1_TCR * (0.5 * (x_A_s_M1p1/p_n_T1_clones + p_TCR_p1_total + p_k_M1p1_TCR_off/p_k_M1p1_TCR_on - p_TCR_p1_total * sqrt(((x_A_s_M1p1/p_n_T1_clones + p_TCR_p1_total + p_k_M1p1_TCR_off/p_k_M1p1_TCR_on)/p_TCR_p1_total)^2 - 4 * x_A_s_M1p1/p_n_T1_clones/p_TCR_p1_total)))   # Wang 2022 Table S5 rule 15
     H_PD1_C1 <- ((x_syn_T_C1_PD1_PDL1 + x_syn_T_C1_PD1_PDL2)/p_PD1_50)^p_n_PD1/(((x_syn_T_C1_PD1_PDL1 + x_syn_T_C1_PD1_PDL2)/p_PD1_50)^p_n_PD1 + 1)   # Wang 2022 Table S5 rule 27
     H_CD28_C1 <- ((x_syn_T_C1_CD28_CD80 + x_syn_T_C1_CD28_CD86 + 2 * x_syn_T_C1_CD28_CD80_CD28 + x_syn_T_C1_PDL1_CD80_CD28)/p_CD28_CD8X_50)^p_n_CD28_CD8X/(((x_syn_T_C1_CD28_CD80 + x_syn_T_C1_CD28_CD86 + 2 * x_syn_T_C1_CD28_CD80_CD28 + x_syn_T_C1_PDL1_CD80_CD28)/p_CD28_CD8X_50)^p_n_CD28_CD8X + 1)   # Wang 2022 Table S5 rule 28
     H_PD1_APC <- ((x_syn_T_APC_PD1_PDL1 + x_syn_T_APC_PD1_PDL2)/p_PD1_50)^p_n_PD1/(((x_syn_T_APC_PD1_PDL1 + x_syn_T_APC_PD1_PDL2)/p_PD1_50)^p_n_PD1 + 1)   # Wang 2022 Table S5 rule 39
@@ -1028,8 +1028,8 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     x_V_T_CCL2 <- q_V_T_CCL2/vol_V_T
     x_V_T_IL12 <- q_V_T_IL12/vol_V_T
     x_V_T_IL10 <- q_V_T_IL10/vol_V_T
-    H_P0 <- pTCR_p0_MHC_tot/(pTCR_p0_MHC_tot + p_p0_50)   # Wang 2022 Table S5 rule 14
-    H_P1 <- pTCR_p1_MHC_tot/(pTCR_p1_MHC_tot + p_p1_50)   # Wang 2022 Table S5 rule 16
+    H_P0 <- pTCR_p0_MHC_total/(pTCR_p0_MHC_total + p_p0_50)   # Wang 2022 Table S5 rule 14
+    H_P1 <- pTCR_p1_MHC_total/(pTCR_p1_MHC_total + p_p1_50)   # Wang 2022 Table S5 rule 16
     N_aTh <- p_N0 + p_N_costim * H_CD28_APC + p_N_IL2_CD4 * x_V_LN_IL2/(p_IL2_50 + x_V_LN_IL2)   # Wang 2022 Table S5 rule 43
     H_Mac_C <- 1 - (1 - H_SIRPa) * (1 - H_PD1_M)   # Wang 2022 Table S5 rule 63
     N_aT <- p_N0 + p_N_costim * H_CD28_APC + p_N_IL2_CD8 * x_V_LN_IL2/(p_IL2_50 + x_V_LN_IL2)   # Wang 2022 Table S5 rule 8

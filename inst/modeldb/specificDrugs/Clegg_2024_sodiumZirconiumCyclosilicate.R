@@ -214,7 +214,7 @@ Clegg_2024_sodiumZirconiumCyclosilicate <- function() {
     # bath during a session (mmol/h); intracellular K+ held at its steady
     # state in the hemodialysis application.
     dialysis <- RRT_HEMODIAL_ACTIVE * r_d * (k_b - k_dialysate) * vb
-    icf_free <- 1 - RRT_HEMODIAL_STATUS
+    icf_dynamic <- 1 - RRT_HEMODIAL_STATUS
 
     # Clegg 2024 Model equations, each multiplied through by its compartment
     # volume so the states are amounts.
@@ -223,7 +223,7 @@ Clegg_2024_sodiumZirconiumCyclosilicate <- function() {
       r_eb * tissue_ecf_k - r_be * blood_k - dialysis
     d/dt(tissue_ecf_k) <- -r_eb * tissue_ecf_k + r_be * blood_k -
       r_ei * tissue_ecf_k + r_ie * tissue_icf_k
-    d/dt(tissue_icf_k) <- icf_free * (r_ei * tissue_ecf_k - r_ie * tissue_icf_k)
+    d/dt(tissue_icf_k) <- icf_dynamic * (r_ei * tissue_ecf_k - r_ie * tissue_icf_k)
     d/dt(gi_szc) <- -r_cl_szc * gi_szc - bind * mw_szc / 1000
     d/dt(gi_kszc) <- -r_cl_szc * gi_kszc + bind
 

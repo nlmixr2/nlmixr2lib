@@ -134,8 +134,8 @@ Rong_2010_telaprevir_peginterferon <- function() {
 
     # Eq. (S1); interferon is folded into the constant total efficacies, so the
     # equations are identical to Eq. (1) with eps_s, eps_r read as totals.
-    total_hep <- target + infected + infected_resistant + n_nontarget
-    d/dt(target) <- s_target + rho_t * target * (1 - total_hep / tsmax_hepatocyte) - kdeath_target * target -
+    hep_total <- target + infected + infected_resistant + n_nontarget
+    d/dt(target) <- s_target + rho_t * target * (1 - hep_total / tsmax_hepatocyte) - kdeath_target * target -
       betainf * virus * target - betainf * virus_resistant * target
     d/dt(infected) <- betainf * virus * target - delta * infected
     d/dt(infected_resistant) <- betainf * virus_resistant * target - delta * infected_resistant

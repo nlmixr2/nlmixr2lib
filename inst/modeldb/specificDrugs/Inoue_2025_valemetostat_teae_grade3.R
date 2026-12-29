@@ -210,7 +210,7 @@ Inoue_2025_valemetostat_teae_grade3 <- function() {
     # Inoue 2025 Table S8, 'Population mean' 0.555 (0.370, 0.727); Rhat 1.00, ESS-bulk 14,417
 
     # ----- Exposure effect -----
-    cov_cssu_logit <- log(1.81)
+    cov_css_unbound_logit <- log(1.81)
     label("Log-odds of any CTCAE grade >= 3 treatment-emergent adverse event per 13.7 ng/mL increase in unbound valemetostat Cavgtte (unitless)")
     # Inoue 2025 Table S8, 'Unbound Cavg up to Grade >=3 TEAE (Cavgtte)' 1.81 (0.715, 4.94); Rhat 1.00, ESS-bulk 14,201
 
@@ -355,7 +355,7 @@ Inoue_2025_valemetostat_teae_grade3 <- function() {
                  cov_line_4l_plus_slope * LINE_4L_PLUS
 
     # ----- Linear exposure term on the standardized scale -----
-    expo_effect <- cov_cssu_logit * zexpo
+    expo_effect <- cov_css_unbound_logit * zexpo
 
     # ----- Linear predictor -----
     logit_teae_grade3 <- logit_ref + expo_effect + cov_logit + cov_slope * zexpo

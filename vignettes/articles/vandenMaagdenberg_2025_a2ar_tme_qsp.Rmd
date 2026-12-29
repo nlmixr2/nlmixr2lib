@@ -89,7 +89,7 @@ in-file comment naming its source. The table below collects them.
 | `Cc_mab` | n/a | SI Figure S9 eq 1c |
 | `d/dt(central_a2ari)` | n/a | SI Figure S9 eq 1d (main text, unnumbered) |
 | `Cc_a2ari` | n/a | SI Figure S9 eq 1e (main text, unnumbered) |
-| `pdl1free` | n/a | SI Figure S9 eq 1f |
+| `pdl1_unbound` | n/a | SI Figure S9 eq 1f |
 | `a2ar_occup` | n/a | SI Figure S9 eq 1g |
 | `ado_suppr` | n/a | SI Figure S9 eq 1h |
 | `tkr`, `ag`, `prfunc`, `tninf`, `cd8tot`, `isc` | n/a | SI Figure S9 eqs 1i-1n |

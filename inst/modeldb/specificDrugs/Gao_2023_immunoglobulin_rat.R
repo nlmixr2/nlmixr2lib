@@ -165,7 +165,7 @@ Gao_2023_immunoglobulin_rat <- function() {
     label("Ratio of the human IgG to the rat IgG FcRn dissociation constant, KDh / KDr (unitless)") # Methods: 'KD for human IgG assumed to be 3.66-fold higher than rat KD' (refs 31, 36)
     lkon <- fixed(log(2.29e-1))
     label("Human and rat IgG - rat FcRn association rate constant, kon,h = kon,r (L/umol/day)") # Table II: kon = 2.29e-1 1/(uM*day), fixed to previous runs
-    lrtot <- log(6.05e1)
+    lfcrn_total <- log(6.05e1)
     label("Total FcRn concentration in the endosomal compartment, Rtot (umol/L)") # Table II: Rtot = 6.05e1 uM (RSE 2.8%)
 
     # Endogenous rat IgG production (Eq. 2)
@@ -222,7 +222,7 @@ Gao_2023_immunoglobulin_rat <- function() {
     kd <- kd_ratio * kd_igg
     koff_igg <- kd_igg * kon
     koff <- kd * kon
-    rtot <- exp(lrtot)
+    fcrn_total <- exp(lfcrn_total)
 
     kin_pna0 <- exp(lkin_pna0)
     kin_matspan <- exp(lkin_matspan + etalkin_matspan)
@@ -233,13 +233,13 @@ Gao_2023_immunoglobulin_rat <- function() {
     kin <- kin_pna0 + kin_matspan * pna^hill / (pna^hill + pna50^hill) + st * kin_surg
 
     # Free FcRn amount in the endosome (umol)
-    fcrn_free <- rtot * v_endosome - complex_fcrn - complex_fcrn_igg
+    fcrn_unbound <- fcrn_total * v_endosome - complex_fcrn - complex_fcrn_igg
 
     # Equilibrium initial conditions of endogenous rat IgG (Eqs. 18-20, with
     # the endosomal concentration of Eq. 19 divided by the endosomal volume)
     kin0 <- kin_pna0 + kin_matspan * 35^hill / (35^hill + pna50^hill)
     endosome_igg0 <- kin0 / (kdeg_endosome * v_endosome)
-    complex_fcrn_igg0 <- kon * kin0 * rtot /
+    complex_fcrn_igg0 <- kon * kin0 * fcrn_total /
       (kdeg_endosome * (koff_igg + k_recycling_fcrn + kon * kin0 / (kdeg_endosome * v_endosome)))
     central_igg0 <- (kin0 + k_recycling_fcrn * complex_fcrn_igg0) / (vc * kup)
     central_igg(0) <- central_igg0
@@ -251,14 +251,14 @@ Gao_2023_immunoglobulin_rat <- function() {
     d/dt(depot) <- -ka * depot - kdeg * depot
     d/dt(central) <- ka * depot / vc - kup * central + k_recycling_fcrn * complex_fcrn / vc
     d/dt(endosome) <- kup * central * vc / v_endosome - kdeg_endosome * endosome -
-      kon * endosome * fcrn_free / v_endosome + koff * complex_fcrn / v_endosome
-    d/dt(complex_fcrn) <- kon * endosome * fcrn_free - (koff + k_recycling_fcrn) * complex_fcrn
+      kon * endosome * fcrn_unbound / v_endosome + koff * complex_fcrn / v_endosome
+    d/dt(complex_fcrn) <- kon * endosome * fcrn_unbound - (koff + k_recycling_fcrn) * complex_fcrn
 
     # Endogenous rat IgG (Eqs. 4, 6, 8)
     d/dt(central_igg) <- kin / vc - kup * central_igg + k_recycling_fcrn * complex_fcrn_igg / vc
     d/dt(endosome_igg) <- kup * central_igg * vc / v_endosome - kdeg_endosome * endosome_igg -
-      kon * endosome_igg * fcrn_free / v_endosome + koff_igg * complex_fcrn_igg / v_endosome
-    d/dt(complex_fcrn_igg) <- kon * endosome_igg * fcrn_free - (koff_igg + k_recycling_fcrn) * complex_fcrn_igg
+      kon * endosome_igg * fcrn_unbound / v_endosome + koff_igg * complex_fcrn_igg / v_endosome
+    d/dt(complex_fcrn_igg) <- kon * endosome_igg * fcrn_unbound - (koff_igg + k_recycling_fcrn) * complex_fcrn_igg
 
     # central holds a concentration: an IV dose in umol enters as umol / vc
     f(central) <- 1 / vc

@@ -201,22 +201,22 @@ Sharma_2023_nitrofurantoin_rat_pbpk <- function() {
     # ================================================================
     # 5. Unbound, partition-corrected driving concentrations
     # ================================================================
-    fu_bp     <- fu / bpr
-    cu_plasma <- Cc       * fu_bp
-    cu_gut    <- c_gut    * fu_bp / kp_gut
-    cu_liver  <- c_liver  * fu_bp / kp_liver
-    cu_kidney <- c_kidney * fu_bp / kp_kidney
-    cu_fat    <- c_fat    * fu_bp / kp_fat
-    cu_rest   <- c_rest   * fu_bp / kp_rest
+    fu_blood     <- fu / bpr
+    Cc_unbound <- Cc       * fu_blood
+    c_gut_unbound    <- c_gut    * fu_blood / kp_gut
+    c_liver_unbound  <- c_liver  * fu_blood / kp_liver
+    c_kidney_unbound <- c_kidney * fu_blood / kp_kidney
+    c_fat_unbound    <- c_fat    * fu_blood / kp_fat
+    c_rest_unbound   <- c_rest   * fu_blood / kp_rest
 
     # ================================================================
     # 6. Renal processes. Secretion is driven by the unbound KIDNEY-TISSUE
     #    concentration, per the deposited code; see the rabbit sibling's
     #    comment and the vignette Errata for the printed-equation conflict.
     # ================================================================
-    filtration   <- qfiltrate * cu_kidney
+    filtration   <- qfiltrate * c_kidney_unbound
     reabsorption <- tr * c_filtrate
-    secretion    <- tm * cu_kidney / (km_tubular_secretion + cu_kidney)
+    secretion    <- tm * c_kidney_unbound / (km_tubular_secretion + c_kidney_unbound)
 
     # ================================================================
     # 7. Hepatic processes
@@ -232,20 +232,20 @@ Sharma_2023_nitrofurantoin_rat_pbpk <- function() {
     #    and the vignette Errata.
     # ================================================================
     d/dt(a_gut_lumen)     <- -kgutabs_s * a_gut_lumen - kfeces * a_gut_lumen + kbile_s * a_bile
-    d/dt(a_gut)           <-  kgutabs_s * a_gut_lumen + q_gut * (cu_plasma - cu_gut)
-    d/dt(a_liver)         <-  q_liver * cu_plasma + q_gut * cu_gut -
-                              (q_liver + q_gut) * cu_liver - metabolism - biliary_efflux
+    d/dt(a_gut)           <-  kgutabs_s * a_gut_lumen + q_gut * (Cc_unbound - c_gut_unbound)
+    d/dt(a_liver)         <-  q_liver * Cc_unbound + q_gut * c_gut_unbound -
+                              (q_liver + q_gut) * c_liver_unbound - metabolism - biliary_efflux
     d/dt(a_hepatic)       <-  metabolism
     d/dt(a_bile)          <-  biliary_efflux - kbile_s * a_bile
     d/dt(a_feces)         <-  kfeces * a_gut_lumen
-    d/dt(a_kidney)        <-  q_kidney * cu_plasma - q_kidney * cu_kidney -
+    d/dt(a_kidney)        <-  q_kidney * Cc_unbound - q_kidney * c_kidney_unbound -
                               filtration + reabsorption - secretion
     d/dt(a_filtrate)      <-  filtration - qfiltrate * c_filtrate - reabsorption + secretion
     d/dt(a_urine_storage) <-  qfiltrate * c_filtrate - qurine * a_urine_storage
-    d/dt(a_fat)           <-  q_fat  * cu_plasma - q_fat  * cu_fat
-    d/dt(a_rest_of_body)  <-  q_rest * cu_plasma - q_rest * cu_rest
-    d/dt(a_plasma)        <-  (q_liver + q_gut) * cu_liver + q_kidney * cu_kidney +
-                              q_fat * cu_fat + q_rest * cu_rest - qc_plasma * cu_plasma
+    d/dt(a_fat)           <-  q_fat  * Cc_unbound - q_fat  * c_fat_unbound
+    d/dt(a_rest_of_body)  <-  q_rest * Cc_unbound - q_rest * c_rest_unbound
+    d/dt(a_plasma)        <-  (q_liver + q_gut) * c_liver_unbound + q_kidney * c_kidney_unbound +
+                              q_fat * c_fat_unbound + q_rest * c_rest_unbound - qc_plasma * Cc_unbound
     d/dt(a_urine)         <-  qurine * a_urine_storage
 
     # ================================================================
@@ -254,7 +254,7 @@ Sharma_2023_nitrofurantoin_rat_pbpk <- function() {
     mass_balance   <- a_gut_lumen + a_gut + a_liver + a_hepatic + a_bile + a_feces +
                       a_kidney + a_filtrate + a_urine_storage + a_fat +
                       a_rest_of_body + a_plasma + a_urine
-    total_renal_cl <- filtration + secretion - reabsorption
+    renal_cl_total <- filtration + secretion - reabsorption
 
     # ================================================================
     # 10. Observation: total plasma concentration (mg/L)

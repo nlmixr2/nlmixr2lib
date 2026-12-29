@@ -180,6 +180,8 @@ Desai_2024_crisprCas9_nhp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lldlr_total")
+
   ini({
     # ---------------------------------------------------------------
     # Estimated drug-specific attributes -- Table 2, NHP column
@@ -187,7 +189,7 @@ Desai_2024_crisprCas9_nhp <- function() {
     lkin_endo <- log(0.039); label("Rate of endocytosis for LNP, sgRNA and mRNA (1/h)")   # Table 2, NHP (43% RSE)
     lkout_exo <- log(2690); label("Rate of exocytosis for LNP, sgRNA and mRNA (1/h)")     # Table 2, NHP (65.4% RSE)
     lkdeg_dr <- log(2.04); label("Rate of degradation of the LNP-LDL receptor complex (1/h)")  # Table 2, NHP (12% RSE)
-    lldltot <- log(539); label("Total LDL receptor concentration (ug/mL)")                # Table 2, NHP (66.2% RSE)
+    lldlr_total <- log(539); label("Total LDL receptor concentration (ug/mL)")                # Table 2, NHP (66.2% RSE)
     lk_deopsonization <- log(8.64); label("Rate of dissociation from opsonins (1/h)")                 # Table 2, NHP (39% RSE)
     lk_opsonization <- log(5.06); label("Rate of association to opsonins (1/h)")                    # Table 2, NHP (14.5% RSE)
     lkrelease <- log(0.634); label("Rate of release of sgRNA and mRNA from LNP (1/h)")    # Table 2, NHP (5.31% RSE)
@@ -286,7 +288,7 @@ Desai_2024_crisprCas9_nhp <- function() {
     kin_endo <- exp(lkin_endo)
     kout_exo <- exp(lkout_exo)
     kdeg_dr <- exp(lkdeg_dr)
-    ldltot <- exp(lldltot)
+    ldlr_total <- exp(lldlr_total)
     k_deopsonization <- exp(lk_deopsonization)
     k_opsonization <- exp(lk_opsonization)
     krelease <- exp(lkrelease)
@@ -311,7 +313,7 @@ Desai_2024_crisprCas9_nhp <- function() {
 
     # LDL-receptor synthesis balances elimination at baseline,
     # k_syn = LDL_tot * k_el.
-    ksyn_ldlr <- ldltot * kel
+    ksyn_ldlr <- ldlr_total * kel
 
     # Cas9-sgRNA association rate, kon = koff / KD (Table 2). KD is
     # tabulated in nM while every concentration in the model is in
@@ -594,7 +596,7 @@ Desai_2024_crisprCas9_nhp <- function() {
     # ===============================================================
     # 9. Initial condition for the free LDL receptor pool
     # ===============================================================
-    ldlr(0) <- ldltot * vliverendo
+    ldlr(0) <- ldlr_total * vliverendo
 
     # ===============================================================
     # 10. Observations

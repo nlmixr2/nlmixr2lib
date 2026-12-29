@@ -115,9 +115,9 @@ Lootens_2022_aflatoxinB1_hlm <- function() {
     label("Microsomal protein per gram of human liver (mg/g)") # Methods 'Applied formulas', Eq. 2, Table 4: MPPGL = 40 mg/g (Kazmi 2015)
     liverwt <- fixed(1650)
     label("Human liver weight (g)") # Methods 'Applied formulas', Eq. 2, Table 4: LW = 1,650 g (Kazmi 2015)
-    fumic <- fixed(0.9399)
+    fu_microsomes <- fixed(0.9399)
     label("Fraction of aflatoxin B1 unbound in microsomal incubation at 0.5 mg/mL, SimCYP Eq. 3 neutral-compound estimate (unitless)") # Results 'Determination of optimal incubation conditions', Eq. 3: fu,mic = 0.9399 (Table 5 rounds to 0.940)
-    fub <- fixed(0.160)
+    fu_blood <- fixed(0.160)
     label("Fraction of aflatoxin B1 unbound in human blood, taken from Gilbert-Sandoval 2020 (unitless)") # Results, Table 5: fu,B = 0.160 (Gilbert-Sandoval et al. 2020)
     bpr <- fixed(1.03)
     label("Blood-to-plasma concentration ratio of aflatoxin B1, SimCYP estimate (unitless)") # Table 5: B:P = 1.03 (SimCYP)
@@ -162,21 +162,21 @@ Lootens_2022_aflatoxinB1_hlm <- function() {
     clh_int <- clint_in_vitro * mppgl * liverwt * 60 * 1e-6
 
     #    Eq. 4: Unbound whole-liver intrinsic hepatic clearance (L/h).
-    clh_u_int <- clh_int / fumic
+    clh_int_unbound <- clh_int / fu_microsomes
 
     #    Pathway-apportioned unbound intrinsic clearances from inhibition assay.
-    clh_u_int_cyp3a4 <- clh_u_int * fm_cyp3a4
-    clh_u_int_cyp1a2 <- clh_u_int * fm_cyp1a2
+    clh_int_cyp3a4_unbound <- clh_int_unbound * fm_cyp3a4
+    clh_int_cyp1a2_unbound <- clh_int_unbound * fm_cyp1a2
 
     #    AAF-corrected unbound intrinsic clearances (Eq. 6).
-    clh_u_int_aaf_cyp3a4 <- clh_u_int_cyp3a4 * aaf_cyp3a4
-    clh_u_int_aaf_cyp1a2 <- clh_u_int_cyp1a2 * aaf_cyp1a2
+    clh_int_aaf_cyp3a4_unbound <- clh_int_cyp3a4_unbound * aaf_cyp3a4
+    clh_int_aaf_cyp1a2_unbound <- clh_int_cyp1a2_unbound * aaf_cyp1a2
 
     #    Eq. 9: Well-stirred whole-liver hepatic blood clearance (L/h).
-    clh_b_cyp3a4 <- q_hepatic * fub * clh_u_int_aaf_cyp3a4 /
-      (q_hepatic + fub * clh_u_int_aaf_cyp3a4)
-    clh_b_cyp1a2 <- q_hepatic * fub * clh_u_int_aaf_cyp1a2 /
-      (q_hepatic + fub * clh_u_int_aaf_cyp1a2)
+    clh_b_cyp3a4 <- q_hepatic * fu_blood * clh_int_aaf_cyp3a4_unbound /
+      (q_hepatic + fu_blood * clh_int_aaf_cyp3a4_unbound)
+    clh_b_cyp1a2 <- q_hepatic * fu_blood * clh_int_aaf_cyp1a2_unbound /
+      (q_hepatic + fu_blood * clh_int_aaf_cyp1a2_unbound)
 
     #    Whole-liver hepatic plasma clearance (L/h; Table 5: CLH,P = CLH,B * B:P).
     clh_p_cyp3a4 <- clh_b_cyp3a4 * bpr

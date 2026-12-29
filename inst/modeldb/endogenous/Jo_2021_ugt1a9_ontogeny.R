@@ -152,7 +152,7 @@ Jo_2021_ugt1a9_ontogeny <- function() {
     # i.e. the adult value to within 0.2%.
     age_s1 <- (age < ugt1a9_s1_agecap) * age +
       (age >= ugt1a9_s1_agecap) * ugt1a9_s1_agecap
-    fugt1a9_s1 <- ugt1a9_s1_birth +
+    f_ugt1a9_s1 <- ugt1a9_s1_birth +
       (ugt1a9_s1_max - ugt1a9_s1_birth) * age_s1^ugt1a9_s1_hill /
         (ugt1a9_s1_t50^ugt1a9_s1_hill + age_s1^ugt1a9_s1_hill)
 
@@ -170,7 +170,7 @@ Jo_2021_ugt1a9_ontogeny <- function() {
       (age >= ugt1a9_s2_agecap2) * ugt1a9_s2_agecap2
     f_s2_eq2 <- ugt1a9_s2_c0 +
       ugt1a9_s2_c1 * exp(ugt1a9_s2_c2 * (age_s2b - ugt1a9_s2_c3))
-    fugt1a9_s2 <- (age <= ugt1a9_s2_agecap) * f_s2_eq1 +
+    f_ugt1a9_s2 <- (age <= ugt1a9_s2_agecap) * f_s2_eq1 +
       (age > ugt1a9_s2_agecap) * f_s2_eq2
 
     # ---- Scenario-2-to-scenario-1 ratio ----
@@ -181,6 +181,6 @@ Jo_2021_ugt1a9_ontogeny <- function() {
     # (fm 0.80 to 0.799, Methods and Figure 1) and the remaining routes
     # do not change between arms, it is an upper bound on the ratio of
     # the two arms' clearances.
-    fugt1a9_ratio_s2_s1 <- fugt1a9_s2 / fugt1a9_s1
+    f_ugt1a9_ratio_s2_s1 <- f_ugt1a9_s2 / f_ugt1a9_s1
   })
 }

@@ -88,8 +88,8 @@ S.1-S.3 and Table 5) are passed via `rxSolve(params = ...)`.
 | `r_cell` | `0.00125` | `cm` | Methods (`1.25 x 10^-3 cm`) & `rhsinvitro.m` `cellradius` |
 | `area_well` | `0.32` | `cm^2` | Methods (`0.32 cm^2`) & `rhsinvitro.m` `areaofdish` |
 | `t0_cells` | `3.5e4` | `cells` | Methods seeding density (`3.5 x 10^4` cells/well); user-overridable |
-| `af_free`, `t_start_a` | `0`, `1` | `molecules`, `day` | Default control; `invitroMultiGuessTmAbOnly.m` & `rhsinvitro.m` `af` |
-| `pf_free`, `t_start_p` | `0`, `1` | `pmol`, `day` | Default control; `rhsinvitro.m` `pf` |
+| `af_unbound`, `t_start_a` | `0`, `1` | `molecules`, `day` | Default control; `invitroMultiGuessTmAbOnly.m` & `rhsinvitro.m` `af` |
+| `pf_unbound`, `t_start_p` | `0`, `1` | `pmol`, `day` | Default control; `rhsinvitro.m` `pf` |
 | `d/dt(tumor)` | n/a | `cells/day` | Equation 5 & `rhsinvitro.m` lines 107, 113 |
 | `d/dt(bound_trastuzumab)` | n/a | `molecules/day` | Equations 2, 6 & `rhsinvitro.m` lines 109, 114 |
 | `d/dt(internalized_paclitaxel)` | n/a | `pmol/day` | Equations 4, 7 & `rhsinvitro.m` lines 111, 115 |
@@ -136,7 +136,7 @@ sim_ss <- rxode2::rxSolve(
 )
 
 max_drift_conf <- max(abs(sim_ss$confluence - 0.67))
-max_drift_ab <- max(abs(sim_ss$bound_trastuzumab))
+max_drift_ab <- max(abs(sim_ss$trastuzumab_bound))
 max_drift_pi <- max(abs(sim_ss$internalized_paclitaxel))
 
 stopifnot(max_drift_conf < 1e-8)
@@ -225,9 +225,9 @@ sim_wash <- rxode2::rxSolve(
   events = ev_4d,
   params = c(
     t0_cells = 2.0e4,
-    af_free = tmab_ugmL_to_af(25),
+    af_unbound = tmab_ugmL_to_af(25),
     t_start_a = 1,
-    pf_free = pac_nM_to_pf(25),
+    pf_unbound = pac_nM_to_pf(25),
     t_start_p = 1
   ),
   rtol = 1e-10,
@@ -235,17 +235,17 @@ sim_wash <- rxode2::rxSolve(
 )
 
 post_wash <- sim_wash[sim_wash$time >= 2.05, ]
-ab_post_spread <- diff(range(post_wash$bound_trastuzumab))
+ab_post_spread <- diff(range(post_wash$trastuzumab_bound))
 pi_post_spread <- diff(range(post_wash$internalized_paclitaxel))
 
-stopifnot(max(post_wash$bound_trastuzumab) > 0)
+stopifnot(max(post_wash$trastuzumab_bound) > 0)
 stopifnot(max(post_wash$internalized_paclitaxel) > 0)
-stopifnot(ab_post_spread < 1e-6 * max(post_wash$bound_trastuzumab))
+stopifnot(ab_post_spread < 1e-6 * max(post_wash$trastuzumab_bound))
 stopifnot(pi_post_spread < 1e-6 * max(post_wash$internalized_paclitaxel))
 
 tibble::tibble(
   state = c("bound_trastuzumab (molecules)", "internalized_paclitaxel (pmol)"),
-  post_wash_level = c(post_wash$bound_trastuzumab[1], post_wash$internalized_paclitaxel[1]),
+  post_wash_level = c(post_wash$trastuzumab_bound[1], post_wash$internalized_paclitaxel[1]),
   post_wash_range = c(ab_post_spread, pi_post_spread)
 ) |>
   dplyr::rename(
@@ -277,7 +277,7 @@ sim_fig5a <- rxode2::rxSolve(
   params = c(
     kgrow = 0.84, theta_cc = 0.91,
     slope_paclitaxel_popmax = 93, gamma_p = 6.68, t_delay_p = 1.48, alpha_p = 0.67,
-    t0_cells = 1.6e4, af_free = 0, pf_free = pac_nM_to_pf(25), t_start_p = 1, syn = 1
+    t0_cells = 1.6e4, af_unbound = 0, pf_unbound = pac_nM_to_pf(25), t_start_p = 1, syn = 1
   )
 ) |>
   as.data.frame() |>
@@ -290,7 +290,7 @@ sim_fig5b <- rxode2::rxSolve(
   params = c(
     kgrow = 0.79, theta_cc = 0.71,
     eta_a = 2.51, t_delay_a = 1.99, beta_a = 8.78,
-    t0_cells = 1.5e4, af_free = tmab_ugmL_to_af(25), t_start_a = 1, pf_free = 0
+    t0_cells = 1.5e4, af_unbound = tmab_ugmL_to_af(25), t_start_a = 1, pf_unbound = 0
   )
 ) |>
   as.data.frame() |>
@@ -355,7 +355,7 @@ sim_d4 <- vapply(seq_len(nrow(pac_sets)), function(i) {
       kgrow = r$k, theta_cc = r$theta,
       slope_paclitaxel_popmax = r$dP, gamma_p = r$gP, t_delay_p = r$tP, alpha_p = r$aP,
       t0_cells = r$t0_conf * cell_num_convert,
-      af_free = 0, pf_free = pac_nM_to_pf(r$dose_nM), t_start_p = 1, syn = 1
+      af_unbound = 0, pf_unbound = pac_nM_to_pf(r$dose_nM), t_start_p = 1, syn = 1
     )
   )
   tail(s$confluence, 1)
@@ -417,8 +417,8 @@ sim_combo <- dplyr::bind_rows(lapply(seq_len(nrow(combo_specs)), function(i) {
       eta_a = 2.51, t_delay_a = 1.99, beta_a = 8.78,
       slope_paclitaxel_popmax = 93, gamma_p = 6.68, t_delay_p = 1.48, alpha_p = 0.67,
       t0_cells = 1.8e4,
-      af_free = tmab_ugmL_to_af(25),
-      pf_free = pac_nM_to_pf(25),
+      af_unbound = tmab_ugmL_to_af(25),
+      pf_unbound = pac_nM_to_pf(25),
       t_start_a = r$t_start_a,
       t_start_p = r$t_start_p,
       syn = r$syn
@@ -513,14 +513,14 @@ combo_tbl |>
      concentration (`ug/mL`) to free antibody molecules using `Adosevolume =
      0.003125 mL` (`3.125 uL`), `TmAbmolweight = 145531.5 g/mol`, and `AvoNum =
      6.02e23`. The vignette uses this exact conversion.
-* **Paclitaxel free-drug input scaling (`pf_free`).** The public GitHub
+* **Paclitaxel free-drug input scaling (`pf_unbound`).** The public GitHub
   repository contains the ODE right-hand side (`rhsinvitro.m`) and the control
   and trastuzumab driver scripts, but omits the paclitaxel driver script
   (`invitroMultiGuessPacOnly.m`). Table 2 reports `Pf` in `pmol`, and a literal
   100 uL well volume gives `0.1 * Dose_nM` pmol (`2.5 pmol` at 25 nM), which is
   100-fold larger than compatible with Table 2 / Table S.2 `delta_P` values
   (`0.04 x 10^2` to `1.36 x 10^2`) in `rhsinvitro.m` (causing `Piadjust` to
-  collapse negative). The model file accepts `pf_free` directly as `rhsinvitro.m`
+  collapse negative). The model file accepts `pf_unbound` directly as `rhsinvitro.m`
   does; in the vignette simulations, `pf_free = 0.001 * Dose_nM` (100-fold
   scaled `pmol` matching `delta_P`'s `10^2` scaling, numerically equal to bath
   concentration in uM) reproduces all six Table 3 paclitaxel single-agent arms

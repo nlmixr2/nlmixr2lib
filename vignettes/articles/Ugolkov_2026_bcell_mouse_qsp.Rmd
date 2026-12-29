@@ -89,7 +89,7 @@ line by line.
 | `d/dt(asc_bone)` | Supp Eq 24 | Saturable ASC influx into the bone marrow niche |
 | `d/dt(asc_blood)` | Supp Eq 25 | ASC in blood |
 | `d/dt(asc_peripheral)` | Supp Eq 26 | ASC in non-lymphoid peripheral tissues |
-| `ascTotal` | Supp Eq 27 | ASC pool driving systemic IgG |
+| `asc_total` | Supp Eq 27 | ASC pool driving systemic IgG |
 | `d/dt(igg_blood)` | Supp Eq 28 | Antigen-specific plasma IgG |
 
 ## Parameters

@@ -34,9 +34,9 @@ Gall_2023_fluorouracil_human <- function() {
   vignette <- "Gall_2023_intestinal_epithelium_toxicity"
 
   paper_specific_compartments <- c(
-    "fump",
-    "fudp",
-    "futp",
+    "fluorouridine_monophosphate",
+    "fluorouridine_diphosphate",
+    "fluorouridine_triphosphate",
     "stem",
     "prolif",
     "nonprolif",
@@ -49,7 +49,11 @@ Gall_2023_fluorouracil_human <- function() {
   )
   paper_specific_parameters <- c(
     "slope_diarrhea",
-    "gam"
+    "gam",
+    "kfluorouridine_monophosphate",
+    "kfluorouridine_diphosphate",
+    "kfluorouridine_triphosphate",
+    "kefluorouridine_triphosphate"
   )
 
   units <- list(
@@ -77,9 +81,24 @@ Gall_2023_fluorouracil_human <- function() {
   )
 
   compartmentData <- list(
-    fump = list(analyte = "fluorouridine monophosphate (FUMP)", units = "ng/mL", specimen = "tissue", verified = TRUE),
-    fudp = list(analyte = "fluorouridine diphosphate (FUDP)", units = "ng/mL", specimen = "tissue", verified = TRUE),
-    futp = list(analyte = "fluorouridine triphosphate (FUTP)", units = "ng/mL", specimen = "tissue", verified = TRUE),
+    fluorouridine_monophosphate = list(
+      analyte = "fluorouridine monophosphate (FUMP)",
+      units = "ng/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    fluorouridine_diphosphate = list(
+      analyte = "fluorouridine diphosphate (FUDP)",
+      units = "ng/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    fluorouridine_triphosphate = list(
+      analyte = "fluorouridine triphosphate (FUTP)",
+      units = "ng/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     stem = list(analyte = "stem cells", units = "cells", specimen = "tissue", verified = TRUE),
     prolif = list(
       analyte = "proliferative crypt progenitor cells",
@@ -130,13 +149,13 @@ Gall_2023_fluorouracil_human <- function() {
     # equal to the Gall 2023 mouse values (Table 2), applied to the
     # externally supplied human plasma 5-FU concentration.
     # ==================================================================
-    kfump <- fixed(1.555)
+    kfluorouridine_monophosphate <- fixed(1.555)
     label("5-FU conversion rate into FUMP KFUMP (1/h)") # Table 2, mouse value assumed for human
-    kfudp <- fixed(0.2973)
+    kfluorouridine_diphosphate <- fixed(0.2973)
     label("FUMP conversion rate into FUDP KFUDP (1/h)") # Table 2, mouse value assumed for human
-    kfutp <- fixed(0.8478)
+    kfluorouridine_triphosphate <- fixed(0.8478)
     label("FUDP conversion rate into FUTP KFUTP (1/h)") # Table 2, mouse value assumed for human
-    kefutp <- fixed(1.010)
+    kefluorouridine_triphosphate <- fixed(1.010)
     label("FUTP clearance rate KeFUTP (1/h)") # Table 2, mouse value assumed for human
 
     # ==================================================================
@@ -204,14 +223,14 @@ Gall_2023_fluorouracil_human <- function() {
 
     # --- Intracellular 5-FU metabolism driven by external plasma 5-FU
     # (Eqs S3-S5). ------------------------------------------------------
-    d/dt(fump) <- kfump * CP_5FU_NGML - kfudp * fump
-    d/dt(fudp) <- kfudp * fump - kfutp * fudp
-    d/dt(futp) <- kfutp * fudp - kefutp * futp
+    d/dt(fluorouridine_monophosphate) <- kfluorouridine_monophosphate * CP_5FU_NGML - kfluorouridine_diphosphate * fluorouridine_monophosphate
+    d/dt(fluorouridine_diphosphate) <- kfluorouridine_diphosphate * fluorouridine_monophosphate - kfluorouridine_triphosphate * fluorouridine_diphosphate
+    d/dt(fluorouridine_triphosphate) <- kfluorouridine_triphosphate * fluorouridine_diphosphate - kefluorouridine_triphosphate * fluorouridine_triphosphate
 
     # --- Drug effects on proliferative cells (Eqs S19-S20). -------------
-    emax_futp <- futp^hill / (futp^hill + c50^hill)
-    arrest <- kinhib * emax_futp
-    kill <- kkill * emax_futp
+    emax_fluorouridine_triphosphate <- fluorouridine_triphosphate^hill / (fluorouridine_triphosphate^hill + c50^hill)
+    arrest <- kinhib * emax_fluorouridine_triphosphate
+    kill <- kkill * emax_fluorouridine_triphosphate
 
     # --- Human epithelial cell dynamics (Eqs S10-S18). ------------------
     feedback <- gam * vss / (vss + villus)
@@ -237,8 +256,8 @@ Gall_2023_fluorouracil_human <- function() {
     citr(0) <- citss
 
     # --- Clinical-readout observables. ----------------------------------
-    vtot <- villus + varr + vapo
-    cellloss <- max(0, 1 - vtot / vss)
+    villus_total <- villus + varr + vapo
+    cellloss <- max(0, 1 - villus_total / vss)
     prob_diarrhea <- 1 - expit(b0 + slope_diarrhea * cellloss / (cellloss + loss50))
   })
 }

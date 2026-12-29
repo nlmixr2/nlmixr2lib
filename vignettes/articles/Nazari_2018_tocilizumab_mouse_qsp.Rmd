@@ -128,7 +128,7 @@ equations, and state dimensions in one place for review.
 | `il6` | `L` | `fmol` | `fmol/day` (`kf*L*R`, `kr*C`, `lambda*L`, `rho*(S+E+D)`) | Eq (7), S1 Appendix |
 | `il6_csc`, `il6_progenitor`, `il6_differentiated` | `CS`, `CE`, `CD` | `fmol` | `fmol/day` (`kf*L*R - (kr + kp + kdeath)*C`) | Eqs (11)-(13), S1 Appendix |
 | `tcz_csc`, `tcz_progenitor`, `tcz_differentiated` | `CSI`, `CEI`, `CDI` | `fmol` | `fmol/day` (`kfI*I*R - (krI + kdeath)*C^I`) | S1 Appendix |
-| `rs_free`, `re_free`, `rd_free` | `RS`, `RE`, `RD` | `fmol` | `fmol` (`RT*cell - C - C^I`, exact receptor conservation) | Eqs (20)-(22), S1 Appendix |
+| `rs_unbound`, `re_unbound`, `rd_unbound` | `RS`, `RE`, `RD` | `fmol` | `fmol` (`RT*cell - C - C^I`, exact receptor conservation) | Eqs (20)-(22), S1 Appendix |
 | `vol_t` (`tumor_vol`) | `VolT` (`TV`) | `mm^3` (`uL`) | `(S + E + D) * 1e-6` (`1e6 cells = 1 mm^3 = 1 uL`) | Results p. 11, Table S2 |
 | `phi_s`, `phi_s_tcz` | `phiS`, `phiS^I` | `fraction` | `CS / (RTS * S)`, `CSI / (RTS * S)` | Eq (2), Fig 11 |
 | `p_s` | `PS(S, phiS)` | `fraction` | Hill function of `S` with IL-6-modulated `PSmin(phiS)` | Eqs (5)-(6) |
@@ -170,9 +170,9 @@ sim_1mg <- rxode2::rxSolve(mod, events = ev_1mg, method = "lsoda",
 rt_s <- 1.66e-6
 rt_e <- rt_s / 8
 rt_d <- rt_s / 8
-res_s <- max(abs((sim_1mg$rs_free + sim_1mg$il6_csc + sim_1mg$tcz_csc) - rt_s * sim_1mg$csc))
-res_e <- max(abs((sim_1mg$re_free + sim_1mg$il6_progenitor + sim_1mg$tcz_progenitor) - rt_e * sim_1mg$progenitor))
-res_d <- max(abs((sim_1mg$rd_free + sim_1mg$il6_differentiated + sim_1mg$tcz_differentiated) - rt_d * sim_1mg$differentiated))
+res_s <- max(abs((sim_1mg$rs_unbound + sim_1mg$il6_csc + sim_1mg$tcz_csc) - rt_s * sim_1mg$csc))
+res_e <- max(abs((sim_1mg$re_unbound + sim_1mg$il6_progenitor + sim_1mg$tcz_progenitor) - rt_e * sim_1mg$progenitor))
+res_d <- max(abs((sim_1mg$rd_unbound + sim_1mg$il6_differentiated + sim_1mg$tcz_differentiated) - rt_d * sim_1mg$differentiated))
 
 # 2. Pre-treatment IL-6 quasi-steady-state flux balance at day 125
 d125 <- sim_pre[sim_pre$time == 125, ]
@@ -738,7 +738,7 @@ tibble::tibble(
 - **Exact algebraic receptor conservation**: Equations (20)--(22) and S1
   Appendix prove that the 16-ODE system conserves total receptors per cell
   (`RS = RTS * S - CS - CSI`, `RE = RTE * E - CE - CEI`, `RD = RTD * D - CD -
-  CDI`). Implementing `rs_free`, `re_free`, and `rd_free` algebraically and
+  CDI`). Implementing `rs_unbound`, `re_unbound`, and `rd_unbound` algebraically and
   canceling `RS + CS + CSI = RTS * S` in the complex cell-death loss terms is
   mathematically identical to integrating the three free-receptor ODEs while
   preventing numerical conservation drift and eliminating `0/0` singularities at

@@ -282,22 +282,22 @@ Retlich_2015_linagliptin <- function() {
     # solved with the numerically stable form
     #   complex = 0.5 * ((Ctot + B + Kd) - sqrt((Ctot + B + Kd)^2 - 4 * B * Ctot)).
     # Then C_free = C_total - complex. (Following Gibiansky 2008 / Papachristos 2020 QSS-TMDD convention.)
-    ctot_c    <- central / vc
-    discr_c   <- (ctot_c + bmaxc + kd)^2 - 4 * bmaxc * ctot_c
-    complex_c <- 0.5 * ((ctot_c + bmaxc + kd) - sqrt(discr_c))
-    cfree_c   <- ctot_c - complex_c
+    c_central_total    <- central / vc
+    discr_c   <- (c_central_total + bmaxc + kd)^2 - 4 * bmaxc * c_central_total
+    complex_c <- 0.5 * ((c_central_total + bmaxc + kd) - sqrt(discr_c))
+    c_central_unbound   <- c_central_total - complex_c
 
-    ctot_p    <- peripheral1 / vp
-    discr_p   <- (ctot_p + bmaxp + kd)^2 - 4 * bmaxp * ctot_p
-    complex_p <- 0.5 * ((ctot_p + bmaxp + kd) - sqrt(discr_p))
-    cfree_p   <- ctot_p - complex_p
+    c_peripheral1_total    <- peripheral1 / vp
+    discr_p   <- (c_peripheral1_total + bmaxp + kd)^2 - 4 * bmaxp * c_peripheral1_total
+    complex_p <- 0.5 * ((c_peripheral1_total + bmaxp + kd) - sqrt(discr_p))
+    c_peripheral1_unbound   <- c_peripheral1_total - complex_p
 
     # ---- ODEs ----
     # Two-compartment with elimination on unbound drug and free-drug-driven inter-compartmental flux
     # (only unbound drug crosses membranes between central and peripheral compartments).
     d/dt(depot)       <- -ka * depot
-    d/dt(central)     <-  ka * depot - cl * cfree_c - q * cfree_c + q * cfree_p
-    d/dt(peripheral1) <-               q * cfree_c - q * cfree_p
+    d/dt(central)     <-  ka * depot - cl * c_central_unbound - q * c_central_unbound + q * c_peripheral1_unbound
+    d/dt(peripheral1) <-               q * c_central_unbound - q * c_peripheral1_unbound
 
     # ---- Bioavailability (mg dose to nmol amount conversion times relative F) ----
     f(depot) <- f_indiv * nmol_per_mg
@@ -308,7 +308,7 @@ Retlich_2015_linagliptin <- function() {
     # is dimensionally consistent with the mg dose unit (mg -> mass-based ng/mL).
     # Conversion: c_nmolL * MW_linag (g/mol) / 1000 = ng/mL
     #   1 nmol/L * MW (g/mol) = MW * 1e-9 g/L = MW ng/L = MW / 1000 ng/mL.
-    Cc <- ctot_c * mw_linag / 1000
+    Cc <- c_central_total * mw_linag / 1000
     Cc ~ lnorm(expSd)
 
     # ---- PD: sigmoid Emax of plasma DPP-4 activity vs total plasma linagliptin (Retlich 2015 Table 5) ----
@@ -336,8 +336,8 @@ Retlich_2015_linagliptin <- function() {
     # The PD formula uses linagliptin in nmol/L (matches Retlich 2015 Table 5 units of EC50).
     # max(ctot_c, 0): past washout, integration noise can take ctot_c
     # slightly negative, where the non-integer Hill power is NaN.
-    ctot_c_pos <- max(ctot_c, 0)
-    Dpp4Act <- rbase * (1 - emax * ctot_c_pos^hill / (ec50^hill + ctot_c_pos^hill))
+    c_central_pos_total <- max(c_central_total, 0)
+    Dpp4Act <- rbase * (1 - emax * c_central_pos_total^hill / (ec50^hill + c_central_pos_total^hill))
     Dpp4Act ~ prop(propSd_Dpp4Act)
   })
 }

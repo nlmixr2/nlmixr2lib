@@ -242,7 +242,7 @@ Bhatnagar_2024_upadacitinib <- function() {
     # exp(0) = 1 recovers the immediate-release reference bioavailability,
     # and multiplying the zero-order fraction by the indicator collapses the
     # immediate-release dose onto the first-order arm alone.
-    ftot  <- exp(lfrel_er * FORM_UPA_ER)
+    f_total  <- exp(lfrel_er * FORM_UPA_ER)
     f_zero_order <- expit(logitf_zero_order) * FORM_UPA_ER
 
     cl <- exp(lcl + etalcl +
@@ -285,8 +285,8 @@ Bhatnagar_2024_upadacitinib <- function() {
     #    Control stream: F1 = TBIO*(1-INFRAC), F2 = TBIO*INFRAC, D2 = INDUR,
     #    ALAG1 = ALAG2 = LAG.
     # ----------------------------------------------------------------------
-    f(depot)     <- ftot * (1 - f_zero_order)
-    f(central)   <- ftot * f_zero_order
+    f(depot)     <- f_total * (1 - f_zero_order)
+    f(central)   <- f_total * f_zero_order
     dur(central) <- d2
     alag(depot)   <- tlag
     alag(central) <- tlag

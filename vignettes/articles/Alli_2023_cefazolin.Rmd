@@ -71,7 +71,7 @@ str(readModelDb("Alli_2023_cefazolin")()$population)
 | `lkns` (NS) | log(15.14) | Table 2, NS mean (CV 24.79%) |
 | IIV (`eta*`) | omega^2 = log(CV^2 + 1) | Table 2, CV% column |
 | `addSd`, `propSd` (total) | 1.0 mg/L, 0.1 | Results, assay error C0 and C1 for plasma data |
-| `addSd_Cu`, `propSd_Cu` (unbound) | 0.1 mg/L, 0.1 | Results, assay error C0 and C1 for unbound data |
+| `addSd_Cc_unbound`, `propSd_Cc_unbound` (unbound) | 0.1 mg/L, 0.1 | Results, assay error C0 and C1 for unbound data |
 | `cl = TVCL * (90 / CREAT)` | n/a | Results, 'The final clearance model' |
 | `kpb = (k31 * bmax + kns) * (ALB / 40)` | n/a | Results, 'The protein binding was described as follows' |
 | Three-compartment ODE structure | n/a | Results text and Figure 2 |
@@ -153,7 +153,7 @@ fig1 <- tibble(
 typ_cmp <- sim_typ |>
   mutate(minute = round(time * 60)) |>
   filter(minute > 0) |>
-  select(minute, total_typ = Cc, unbound_typ = Cu) |>
+  select(minute, total_typ = Cc, unbound_typ = Cc_unbound) |>
   left_join(fig1, by = "minute") |>
   mutate(
     total_pct = 100 * (total_typ - total_obs) / total_obs,
@@ -183,7 +183,7 @@ stopifnot(abs(median(typ_cmp$total_pct)) < 10)
 # Unbound fraction implied by the binding structure at the typical covariates.
 # The model's Cu / Cc settles near 0.36; the observed means in Figure 1 sit
 # nearer 0.45-0.5 (see Assumptions and deviations).
-fu_typ <- with(sim_typ[sim_typ$time > 1, ], median(Cu / Cc))
+fu_typ <- with(sim_typ[sim_typ$time > 1, ], median(Cc_unbound / Cc))
 stopifnot(fu_typ > 0.3, fu_typ < 0.45)
 fu_typ
 ```
@@ -191,7 +191,7 @@ fu_typ
 ```{r fig1-plot}
 # Replicates Figure 1 of Alli 2023 (observed means) with a VPC overlay.
 vpc <- sim |>
-  select(id, time, Total = Cc, Unbound = Cu) |>
+  select(id, time, Total = Cc, Unbound = Cc_unbound) |>
   pivot_longer(c(Total, Unbound), names_to = "analyte", values_to = "conc") |>
   group_by(time, analyte) |>
   summarise(
@@ -360,7 +360,7 @@ Figure 1, which serves as the reference.
 ```{r pknca}
 nca_conc <- sim |>
   filter(time <= 4) |>
-  select(id, time, Total = Cc, Unbound = Cu) |>
+  select(id, time, Total = Cc, Unbound = Cc_unbound) |>
   pivot_longer(c(Total, Unbound), names_to = "analyte", values_to = "Cc") |>
   filter(!is.na(Cc))
 # Pre-dose rows are present at time 0 (Cc = 0); guard anyway.

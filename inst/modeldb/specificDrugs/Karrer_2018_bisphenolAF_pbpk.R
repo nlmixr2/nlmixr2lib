@@ -212,9 +212,9 @@ Karrer_2018_bisphenolAF_pbpk <- function() {
     # -------------------------------------------------------------------
     # 3. Allometric scaling.
     # -------------------------------------------------------------------
-    vmax_liver_gluc_tot <- vmax_liver_gluc * v_liver * 1000
-    vmax_liver_sulf_tot <- vmax_liver_sulf * v_liver * 1000
-    vmax_gut_gluc_tot <- vmax_gut_gluc * WT
+    vmax_liver_gluc_total <- vmax_liver_gluc * v_liver * 1000
+    vmax_liver_sulf_total <- vmax_liver_sulf * v_liver * 1000
+    vmax_gut_gluc_total <- vmax_gut_gluc * WT
 
     ge <- ge_c / WT^0.25
     k1 <- k1_c / WT^0.25
@@ -265,11 +265,11 @@ Karrer_2018_bisphenolAF_pbpk <- function() {
     #    v = vmax*S / (Km + S*(1 + S/Ksi))) in both gut and liver
     #    glucuronidation; Michaelis-Menten hepatic sulfation.
     # -------------------------------------------------------------------
-    r_gut_gluc <- vmax_gut_gluc_tot * c_gut /
+    r_gut_gluc <- vmax_gut_gluc_total * c_gut /
       (km_gut_gluc + c_gut * (1 + c_gut / k_substrateinh_gut_gluc))
-    r_liver_gluc <- vmax_liver_gluc_tot * cv_liver /
+    r_liver_gluc <- vmax_liver_gluc_total * cv_liver /
       (km_liver_gluc + cv_liver * (1 + cv_liver / k_substrateinh_liver_gluc))
-    r_liver_sulf <- vmax_liver_sulf_tot * cv_liver / (km_liver_sulf + cv_liver)
+    r_liver_sulf <- vmax_liver_sulf_total * cv_liver / (km_liver_sulf + cv_liver)
 
     r_gi_gluc <- kgiing * a_small_intestine_gluc
     r_gi_sulf <- kgiins * a_small_intestine_sulf

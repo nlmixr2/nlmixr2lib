@@ -159,7 +159,7 @@ Fukae_2024_valemetostat_orr_central <- function() {
     logit_ref        <- log(0.619 / (1 - 0.619)) ; label("Logit of the response probability for the reference patient (unitless)")  # Fukae 2024 Table 2, "Population mean" 0.619 (0.373, 0.867); ESS 1336, Rhat 1.00
 
     # ----- Exposure slope on the logit (beta*_E) -----
-    cov_aucu_logit     <- log(1.08)    ; label("Log-odds of response per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless)")   # Fukae 2024 Table 2, OR 1.08 (0.396, 3.05); ESS 5543, Rhat 1.00
+    cov_auc_unbound_logit     <- log(1.08)    ; label("Log-odds of response per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless)")   # Fukae 2024 Table 2, OR 1.08 (0.396, 3.05); ESS 5543, Rhat 1.00
 
     # ----- Covariate effects on the logit intercept (beta*_1) -----
     cov_age_logit      <- log(0.976)   ; label("Log-odds shift on the response logit per 10-year increase in age (unitless)")               # Fukae 2024 Table 2, OR 0.976 (0.259, 2.01); ESS 6800, Rhat 1.00
@@ -219,7 +219,7 @@ Fukae_2024_valemetostat_orr_central <- function() {
     # ----- Linear predictor (Fukae 2024 Methods equation) -----
     # logit P(Y = 1 | E, x) = mu + beta*_E E + x' beta*_1 + x' beta*_2 E
     logit_orr_central <- logit_ref +
-                         cov_aucu_logit * zauc +
+                         cov_auc_unbound_logit * zauc +
                          cov_logit +
                          cov_slope * zauc
 

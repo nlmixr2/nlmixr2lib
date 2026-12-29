@@ -484,7 +484,7 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     q_hepatic_artery      <- fixed(300);  label("Hepatic-artery blood flow (mL/min)") # Table S1 liver Q (hepatic artery)
     q_liver_out      <- fixed(1518); label("Total hepatic (outflow) blood flow (mL/min)") # Qh + Qsp + sum(Qgwi)
     q_kidney      <- fixed(1240); label("Renal blood flow (mL/min)")   # Table S1 kidney Q
-    q_tot    <- fixed(5600); label("Cardiac output (mL/min)")     # Table S1 lung Q
+    q_total    <- fixed(5600); label("Cardiac output (mL/min)")     # Table S1 lung Q
     q_heart  <- fixed(240);  label("Heart blood flow (mL/min)")   # Table S1 heart Q
     q_brain  <- fixed(700);  label("Brain blood flow (mL/min)")   # Table S1 brain Q
     q_muscle <- fixed(750);  label("Muscle blood flow (mL/min)")  # Table S1 muscle Q
@@ -523,7 +523,7 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     tph_pmat_ileum    <- fixed(0.11); label("PMAT pH scaling, ileum (unitless)")    # Methods Tsf,pH PMAT ileum
 
     # ================= Metformin disposition (Table 1 Met) ==============
-    fub_met <- fixed(1);    label("Metformin unbound fraction in blood (fraction)") # Table 1 Met fub
+    fu_blood_met <- fixed(1);    label("Metformin unbound fraction in blood (fraction)") # Table 1 Met fub
     rbp_met <- fixed(1);    label("Metformin blood-to-plasma ratio Rb (unitless)")  # Table 1 Met Rb
     clint_hepatic_oct1_uptake <- fixed(63.95);  label("Hepatic OCT1 uptake intrinsic clearance (mL/min)")  # Table 1 Met CLint,OCT1
     clint_met     <- fixed(110.57); label("Hepatic metabolic clearance (mL/min)")              # Table 1 Met CLint,met,h
@@ -675,8 +675,8 @@ Yang_2021_metformin_ddi_pbpk <- function() {
 
     # ================= Perpetrator blood and tissues ====================
     p_cven <- venous_perpetrator / v_venous
-    d/dt(lung_perpetrator) <- q_tot * (p_cven - lung_perpetrator / v_lung / pc_lung_p)
-    d/dt(arterial_perpetrator) <- q_tot * (lung_perpetrator / v_lung / pc_lung_p - p_cart)
+    d/dt(lung_perpetrator) <- q_total * (p_cven - lung_perpetrator / v_lung / pc_lung_p)
+    d/dt(arterial_perpetrator) <- q_total * (lung_perpetrator / v_lung / pc_lung_p - p_cart)
     d/dt(heart_perpetrator)   <- q_heart * (p_cart - heart_perpetrator / v_heart / pc_heart_p)
     d/dt(brain_perpetrator)   <- q_brain * (p_cart - brain_perpetrator / v_brain / pc_brain_p)
     d/dt(muscle_perpetrator)  <- q_muscle * (p_cart - muscle_perpetrator / v_muscle / pc_muscle_p)
@@ -690,7 +690,7 @@ Yang_2021_metformin_ddi_pbpk <- function() {
       q_skin * skin_perpetrator / v_skin / pc_skin_p +
       q_other * other_perpetrator / v_other / pc_other_p +
       p_tr * q_liver_out * p_chb + (1 - p_tr) * q_liver_out * p_ch +
-      p_tr * q_kidney * p_crb + (1 - p_tr) * q_kidney * p_ck - q_tot * p_cven
+      p_tr * q_kidney * p_crb + (1 - p_tr) * q_kidney * p_ck - q_total * p_cven
 
     # ================= Perpetrator inhibitor concentrations =============
     # The inhibitor concentration presented to each metformin transporter.
@@ -743,8 +743,8 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     # OCT1 uptake competitively inhibited by the perpetrator (p_fub*ci_h).
     chb <- liver_blood / v_liver_vascular
     chc <- hepatocyte / v_hc / pc_liver_met
-    up1 <- clint_hepatic_oct1_uptake / (1 + p_fub * ci_h / ki_oct1) * fub_met * chb
-    pd  <- fub_met * clint_pd * (chc - chb)
+    up1 <- clint_hepatic_oct1_uptake / (1 + p_fub * ci_h / ki_oct1) * fu_blood_met * chb
+    pd  <- fu_blood_met * clint_pd * (chc - chb)
     d/dt(liver_blood) <- q_hepatic_artery * cart +
       q_stomach_wall * gw_stomach / v_stomach_wall / pc_stomach_wall_met +
       q_duodenum_wall * gw_duodenum / v_duodenum_wall / pc_gut_wall_met +
@@ -753,7 +753,7 @@ Yang_2021_metformin_ddi_pbpk <- function() {
       q_cecum_wall * gw_cecum / v_cecum_wall / pc_gut_wall_met +
       q_colon_wall * gw_colon / v_colon_wall / pc_gut_wall_met +
       q_spleen * spleen / v_spleen / pc_spleen_met - q_liver_out * chb - up1 + pd
-    d/dt(hepatocyte) <- up1 - pd - fub_met * clint_met * chc
+    d/dt(hepatocyte) <- up1 - pd - fu_blood_met * clint_met * chc
 
     # ================= Metformin kidney (Eqs 12-13) =====================
     # OCT2 uptake and back-flux, and MATE efflux, each competitively
@@ -761,19 +761,19 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     crb <- kidney_blood / v_kidney_vascular
     cre <- tubule / v_kidney_tubule / pc_kidney_met
     d/dt(kidney_blood) <- q_kidney * (cart - crb) -
-      raf * clint_renal_oct2_uptake / (1 + p_fub * ci_rb / ki_oct2) * fub_met * crb +
-      clint_renal_oct2_uptake / (1 + p_fub * ci_re / ki_oct2) * fub_met * cre -
-      fub_met * gfr * crb
-    d/dt(tubule) <- raf * clint_renal_oct2_uptake / (1 + p_fub * ci_rb / ki_oct2) * fub_met * crb -
-      clint_renal_oct2_uptake / (1 + p_fub * ci_re / ki_oct2) * fub_met * cre -
-      raf * clint_renal_mate_efflux / (1 + p_fub * ci_re / ki_mate) * fub_met * cre
-    d/dt(a_urine) <- fub_met * gfr * crb +
-      raf * clint_renal_mate_efflux / (1 + p_fub * ci_re / ki_mate) * fub_met * cre
+      raf * clint_renal_oct2_uptake / (1 + p_fub * ci_rb / ki_oct2) * fu_blood_met * crb +
+      clint_renal_oct2_uptake / (1 + p_fub * ci_re / ki_oct2) * fu_blood_met * cre -
+      fu_blood_met * gfr * crb
+    d/dt(tubule) <- raf * clint_renal_oct2_uptake / (1 + p_fub * ci_rb / ki_oct2) * fu_blood_met * crb -
+      clint_renal_oct2_uptake / (1 + p_fub * ci_re / ki_oct2) * fu_blood_met * cre -
+      raf * clint_renal_mate_efflux / (1 + p_fub * ci_re / ki_mate) * fu_blood_met * cre
+    d/dt(a_urine) <- fu_blood_met * gfr * crb +
+      raf * clint_renal_mate_efflux / (1 + p_fub * ci_re / ki_mate) * fu_blood_met * cre
 
     # ================= Metformin blood and tissues (Eqs 16-17) ==========
     cven <- venous / v_venous
-    d/dt(lung) <- q_tot * (cven - lung / v_lung / pc_lung_met)
-    d/dt(arterial) <- q_tot * (lung / v_lung / pc_lung_met - cart)
+    d/dt(lung) <- q_total * (cven - lung / v_lung / pc_lung_met)
+    d/dt(arterial) <- q_total * (lung / v_lung / pc_lung_met - cart)
     d/dt(heart)   <- q_heart * (cart - heart / v_heart / pc_heart_met)
     d/dt(brain)   <- q_brain * (cart - brain / v_brain / pc_brain_met)
     d/dt(muscle)  <- q_muscle * (cart - muscle / v_muscle / pc_muscle_met)
@@ -786,7 +786,7 @@ Yang_2021_metformin_ddi_pbpk <- function() {
       q_adipose * adipose / v_adipose / pc_adipose_met +
       q_skin * skin / v_skin / pc_skin_met +
       q_other * other / v_other / pc_other_met +
-      q_liver_out * chb + q_kidney * crb - q_tot * cven
+      q_liver_out * chb + q_kidney * crb - q_total * cven
 
     # ================= Outputs ==========================================
     Cc <- cven / rbp_met           # metformin plasma concentration (ug/mL)

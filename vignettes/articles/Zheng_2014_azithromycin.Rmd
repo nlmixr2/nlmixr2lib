@@ -84,8 +84,8 @@ ODEs implement the model schematic in Figure 1 and Equation 2.
 | `fu_base` (saturable fu intercept)           | 0.4984 (fixed)         | Equation 1      |
 | `fu_emax` (saturable fu Emax)                | 0.5339 (fixed)         | Equation 1      |
 | `fu_ec50` (saturable fu EC50)                | 230.9 ng/mL (fixed)    | Equation 1      |
-| `funi_plasma` (unionized fraction in plasma at pH 7.4) | 0.0076 (fixed)| Equation 6 / Results |
-| `funi_pmn_cyto` (unionized fraction in PML cytosol at pH ~7) | 0.0012 (fixed) | Equation 6 / Results |
+| `f_unionized_plasma` (unionized fraction in plasma at pH 7.4) | 0.0076 (fixed)| Equation 6 / Results |
+| `f_unionized_pmn_cyto` (unionized fraction in PML cytosol at pH ~7) | 0.0012 (fixed) | Equation 6 / Results |
 | `kin` (plasma -> tissue rate)                | 0.16 /h                | Table 1         |
 | `kout` (tissue -> plasma rate)               | 0.15 /h                | Table 1         |
 | `kon` (nonspecific tissue binding on rate)   | 0.56 /h                | Table 1; shared across tissues |

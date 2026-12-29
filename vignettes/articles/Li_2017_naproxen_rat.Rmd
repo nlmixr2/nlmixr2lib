@@ -167,7 +167,7 @@ sim <- rxode2::rxSolve(
 ```
 
 `Cc` is the total plasma naproxen concentration that the LC-MS/MS assay measured
-and that the variance model of equation 8 applies to; `Cu` is the unbound plasma
+and that the variance model of equation 8 applies to; `Cc_unbound` is the unbound plasma
 concentration that drives every disposition process.
 
 # Replicate published figures
@@ -177,11 +177,11 @@ concentration that drives every disposition process.
 # (lower) plasma NPX in CIA rats at 10, 25 and 50 mg/kg, by sex.
 sim |>
   dplyr::filter(group %in% c("CIA female", "CIA male"), time <= 24) |>
-  tidyr::pivot_longer(c(Cc, Cu), names_to = "analyte", values_to = "conc") |>
+  tidyr::pivot_longer(c(Cc, Cc_unbound), names_to = "analyte", values_to = "conc") |>
   dplyr::mutate(
     analyte = factor(
       analyte,
-      levels = c("Cc", "Cu"),
+      levels = c("Cc", "Cc_unbound"),
       labels = c("Total NPX", "Unbound NPX")
     ),
     dose = factor(paste(dose_mgkg, "mg/kg"), levels = paste(c(10, 25, 50), "mg/kg"))
@@ -204,7 +204,7 @@ sim |>
 # 50 mg/kg groups; arthritic rats sit above healthy rats in both sexes.
 sim |>
   dplyr::filter(dose_mgkg == 50, time <= 24) |>
-  ggplot(aes(time, Cu, colour = group, linetype = group)) +
+  ggplot(aes(time, Cc_unbound, colour = group, linetype = group)) +
   geom_line() +
   scale_y_log10() +
   labs(
@@ -240,12 +240,12 @@ binding_constants <- tibble::tibble(
 binding <- binding_constants |>
   tidyr::expand_grid(Ctot = c(2, 5, 10, 20, 50, 100, 200, 500)) |>
   dplyr::mutate(
-    Cu     = binding_root(Ctot, Pt_uM, Ka1, Ka2),
-    Cbound = Ctot - Cu,
-    fu     = Cu / Ctot
+    Cc_unbound     = binding_root(Ctot, Pt_uM, Ka1, Ka2),
+    Cbound = Ctot - Cc_unbound,
+    fu     = Cc_unbound / Ctot
   )
 
-ggplot(binding, aes(Cu, Cbound, colour = group)) +
+ggplot(binding, aes(Cc_unbound, Cbound, colour = group)) +
   geom_line() +
   geom_point() +
   labs(
@@ -303,7 +303,7 @@ trapz <- function(t, y) sum(diff(t) * (utils::head(y, -1) + utils::tail(y, -1)) 
 
 auc_check <- sim |>
   dplyr::group_by(treatment, group, dose_mgkg) |>
-  dplyr::summarise(auc_u = trapz(time, Cu), .groups = "drop") |>
+  dplyr::summarise(auc_u = trapz(time, Cc_unbound), .groups = "drop") |>
   dplyr::mutate(
     arthritic   = grepl("^CIA", group),
     cl_pub      = ifelse(arthritic, 1370, 1879),   # Table 4, mL/h/kg
@@ -345,7 +345,7 @@ published_unbound <- tibble::tribble(
 anchors <- sim |>
   dplyr::filter(dose_mgkg == 50) |>
   dplyr::group_by(group) |>
-  dplyr::summarise(cmax_u = max(Cu), auc_u = trapz(time, Cu), .groups = "drop") |>
+  dplyr::summarise(cmax_u = max(Cc_unbound), auc_u = trapz(time, Cc_unbound), .groups = "drop") |>
   dplyr::left_join(published_unbound, by = "group") |>
   dplyr::mutate(
     pct_cmax = 100 * (cmax_u - cmax_u_pub) / cmax_u_pub,
@@ -389,7 +389,7 @@ nonlin <- sim |>
   dplyr::group_by(group, dose_mgkg) |>
   dplyr::summarise(
     auc_tot = trapz(time, Cc),
-    auc_u   = trapz(time, Cu),
+    auc_u   = trapz(time, Cc_unbound),
     .groups = "drop"
   ) |>
   dplyr::mutate(dn_auc_tot = auc_tot / dose_mgkg, dn_auc_u = auc_u / dose_mgkg)

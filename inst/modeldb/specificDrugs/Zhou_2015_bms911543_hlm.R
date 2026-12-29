@@ -128,7 +128,7 @@ Zhou_2015_bms911543_hlm <- function() {
     # carried fixed so the unbound Michaelis constant derived in model() is
     # visible and auditable, and so a user who prefers a measured value can
     # override it. Its provenance is flagged in the vignette Errata.
-    fumic <- fixed(0.78)
+    fu_microsomes <- fixed(0.78)
     label("Fraction of BMS-911543 unbound in the incubation at 0.25 mg/mL microsomal protein, predicted by the Simcyp built-in method rather than measured (unitless)") # Methods, 'PBPK modeling and simulation'
 
     # =====================================================================
@@ -167,8 +167,8 @@ Zhou_2015_bms911543_hlm <- function() {
     #    reproduced here as derived, auditable quantities.
     # ===================================================================
     clint_hlm <- vmax_hlm / km_hlm
-    km_u_hlm <- km_hlm * fumic
-    clint_u_hlm <- vmax_hlm / km_u_hlm
+    km_hlm_unbound <- km_hlm * fu_microsomes
+    clint_hlm_unbound <- vmax_hlm / km_hlm_unbound
 
     # ===================================================================
     # 3. Volumetric rate and the incubation ODE. vmax_hlm * prot_inc has

@@ -273,12 +273,12 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
 
     # Methods 'Population fitting': the total viral load V1 + V2 + C1 and the
     # BAM-sensitive fraction V1 / (V1 + V2) are fitted.
-    virus_free <- virus_sensitive + virus_resistant
+    virus_unbound <- virus_sensitive + virus_resistant
     f_virus_sensitive <- 0
-    if (virus_free > 0) {
-      f_virus_sensitive <- virus_sensitive / virus_free
+    if (virus_unbound > 0) {
+      f_virus_sensitive <- virus_sensitive / virus_unbound
     }
-    log10_viral_load <- log10(virus_free + complex)
+    log10_viral_load <- log10(virus_unbound + complex)
     log10_viral_load ~ add(addSd)
     f_virus_sensitive ~ add(addSd_f_virus_sensitive)
   })

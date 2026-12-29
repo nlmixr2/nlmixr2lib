@@ -198,7 +198,7 @@ sim_prospective |>
   group_by(regimen) |>
   mutate(t_rel = time - min(time)) |>
   ungroup() |>
-  ggplot(aes(t_rel, Cfree)) +
+  ggplot(aes(t_rel, Cc_unbound)) +
   geom_line(linewidth = 0.7) +
   facet_wrap(~regimen, scales = "free_x") +
   labs(
@@ -262,10 +262,10 @@ stopifnot(dplyr::n_distinct(round(sim_mc$cl, 8)) == 1L)
 mic_panel <- c(1, 2, 4, 8, 16)
 
 ftmic <- sim_mc |>
-  select(regimen, time, Cfree) |>
+  select(regimen, time, Cc_unbound) |>
   tidyr::expand_grid(MIC = mic_panel) |>
   group_by(regimen, MIC) |>
-  summarise(fT_MIC = 100 * mean(Cfree > MIC), .groups = "drop") |>
+  summarise(fT_MIC = 100 * mean(Cc_unbound > MIC), .groups = "drop") |>
   mutate(
     tau_h   = ifelse(grepl("q8h", regimen), 8, 12),
     meets40 = fT_MIC >= 40,

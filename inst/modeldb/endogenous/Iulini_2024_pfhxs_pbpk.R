@@ -317,12 +317,12 @@ Iulini_2024_pfhxs_pbpk <- function() {
     kurine <- kurine_scaled * BW^(-0.25)
 
     # ---- free fractions in tissues (Free / partition) -------------------
-    FreeL <- fu / kp_liver
-    FreeF <- fu / kp_fat
-    FreeK <- fu / kp_kidney
-    FreeSk <- fu / kp_skin
-    FreeR <- fu / kp_rest
-    FreeG <- fu / kp_gut
+    fu_liver <- fu / kp_liver
+    fu_fat <- fu / kp_fat
+    fu_kidney <- fu / kp_kidney
+    fu_skin <- fu / kp_skin
+    fu_rest <- fu / kp_rest
+    fu_gut <- fu / kp_gut
 
     # ---- time-varying oral intake rate into the gut (ug/h) --------------
     # Year 1: breast milk, with the milk concentration declining each month.
@@ -346,8 +346,8 @@ Iulini_2024_pfhxs_pbpk <- function() {
     drinkInput <- Drinkdose / dur_intake * doseOn # ug/h
 
     # ---- concentrations (ug/L) ------------------------------------------
-    CAFree <- plasma / VPlas # free plasma concentration
-    CA <- CAFree / fu # total plasma concentration (observation)
+    CA_unbound <- plasma / VPlas # free plasma concentration
+    CA <- CA_unbound / fu # total plasma concentration (observation)
     CG <- gut / VG
     CL <- liver / VL
     CF <- fat / VF
@@ -359,18 +359,18 @@ Iulini_2024_pfhxs_pbpk <- function() {
     # ---- model equations (supplement 'Model equations') -----------------
     # Only the free fraction partitions; tissues return free venous flux
     # Qx * Cx * Freex to plasma. Gut drains to liver via the portal flow.
-    d/dt(plasma) <- QF * CF * FreeF + (QL + QG) * CL * FreeL +
-      QR * CR * FreeR + QSk * CSk * FreeSk + QK * CK * FreeK -
-      QCP * CAFree - Qfil * CAFree
-    d/dt(gut) <- QG * (CAFree - CG * FreeG) + oralInput + drinkInput
-    d/dt(liver) <- QL * CAFree + QG * CG * FreeG - (QL + QG) * CL * FreeL
-    d/dt(fat) <- QF * (CAFree - CF * FreeF)
-    d/dt(kidney) <- QK * (CAFree - CK * FreeK) + (Tm * Cfil) / (km_renal_reabsorption + Cfil)
-    d/dt(filtrate) <- Qfil * (CAFree - Cfil) - (Tm * Cfil) / (km_renal_reabsorption + Cfil)
+    d/dt(plasma) <- QF * CF * fu_fat + (QL + QG) * CL * fu_liver +
+      QR * CR * fu_rest + QSk * CSk * fu_skin + QK * CK * fu_kidney -
+      QCP * CA_unbound - Qfil * CA_unbound
+    d/dt(gut) <- QG * (CA_unbound - CG * fu_gut) + oralInput + drinkInput
+    d/dt(liver) <- QL * CA_unbound + QG * CG * fu_gut - (QL + QG) * CL * fu_liver
+    d/dt(fat) <- QF * (CA_unbound - CF * fu_fat)
+    d/dt(kidney) <- QK * (CA_unbound - CK * fu_kidney) + (Tm * Cfil) / (km_renal_reabsorption + Cfil)
+    d/dt(filtrate) <- Qfil * (CA_unbound - Cfil) - (Tm * Cfil) / (km_renal_reabsorption + Cfil)
     d/dt(storage) <- Qfil * Cfil - kurine * storage
     d/dt(urine) <- kurine * storage
-    d/dt(skin) <- QSk * (CAFree - CSk * FreeSk)
-    d/dt(rest) <- QR * (CAFree - CR * FreeR)
+    d/dt(skin) <- QSk * (CA_unbound - CSk * fu_skin)
+    d/dt(rest) <- QR * (CA_unbound - CR * fu_rest)
 
     # ---- birth body burden (tissue:plasma partition equilibrium with the
     # birth plasma concentration CONCbirth = maternal * placental transfer).

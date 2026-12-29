@@ -92,7 +92,7 @@ The per-parameter provenance is recorded inline in
 | `cov_wthigh_vc` (`WT2-V2`, WT > 80 kg) | `0.198` | FDA Review Table 127, +19.8% (RSE 17.2%); p. 223 |
 | `cov_sexf_vc` (`SEX-V2`) | `-0.164` | FDA Review Table 127, -16.4% (RSE 19.5%) |
 | `etalcl`, `etalvc`, `etalvp`, `etalka` | `0.1897`, `0.0515`, `0.7431`, `0.8426` | FDA Review Table 127: 45.7%, 23.0%, 105%, 115% CV via `log(1 + CV^2)` |
-| `expSd`, `expSd_Cu` | `0.272`, `0.0764` | FDA Review Table 127: RUV total 27.2%, free 7.64% (log-additive) |
+| `expSd`, `expSd_Cc_unbound` | `0.272`, `0.0764` | FDA Review Table 127: RUV total 27.2%, free 7.64% (log-additive) |
 | `rbase` (`[PO4]0`) | `3.08` mg/dL | FDA Review Table 130 (p. 226) & Dosne 2022 Results (RSE 1.4%) |
 | `lslope` (`m`) | `log(0.869)` mg/dL/(ng/mL) | FDA Review Table 130, 0.869 (RSE 5.5%) |
 | `gamma` | `0.860` | FDA Review Table 130 & Dosne 2022 Results, 0.860 (RSE 4.7%) |
@@ -294,7 +294,7 @@ sim_cohort <- rxode2::rxSolve(
 
 stopifnot(
   all(sim_cohort$Cc >= -1e-6 * max(sim_cohort$Cc, na.rm = TRUE), na.rm = TRUE),
-  all(sim_cohort$Cu >= -1e-6 * max(sim_cohort$Cu, na.rm = TRUE), na.rm = TRUE),
+  all(sim_cohort$Cc_unbound >= -1e-6 * max(sim_cohort$Cc_unbound, na.rm = TRUE), na.rm = TRUE),
   all(sim_cohort$serum_phosphorus > 0, na.rm = TRUE)
 )
 ```
@@ -394,7 +394,7 @@ fig2b_long <- dplyr::bind_rows(
   sim_8mg_1m |>
     dplyr::transmute(day, value = serum_phosphorus, series = "PO4 (left axis)"),
   sim_8mg_1m |>
-    dplyr::transmute(day, value = scale_ce(Cu), series = "Free erdafitinib plasma (right axis)"),
+    dplyr::transmute(day, value = scale_ce(Cc_unbound), series = "Free erdafitinib plasma (right axis)"),
   sim_8mg_1m |>
     dplyr::transmute(day, value = scale_ce(effect), series = "Free erdafitinib biophase (right axis)")
 )
@@ -511,7 +511,7 @@ tibble::tibble(
 # PKNCA validation
 
 Steady-state exposure metrics (`AUC0-24,ss` and `Ctrough,ss`) for both total
-(`Cc`) and free (`Cu`) erdafitinib at 8 mg QD (Day 28 interval, 648-672 h) are
+(`Cc`) and free (`Cc_unbound`) erdafitinib at 8 mg QD (Day 28 interval, 648-672 h) are
 computed with `PKNCA` and compared against the dose-normalized (8 mg) cancer
 patient posthoc steady-state medians in US FDA NDA 212018 Review Table 128
 (p. 222).
@@ -548,9 +548,9 @@ dose_obj_tot <- PKNCA::PKNCAdose(
 
 # Free plasma erdafitinib (Cu, ng/mL)
 sim_nca_free <- sim_cohort |>
-  dplyr::filter(!is.na(Cu), time >= start_ss, time <= end_ss) |>
+  dplyr::filter(!is.na(Cc_unbound), time >= start_ss, time <= end_ss) |>
   dplyr::mutate(
-    Cc = pmax(Cu, 0),
+    Cc = pmax(Cc_unbound, 0),
     treatment = "8 mg QD (free)"
   ) |>
   dplyr::select(id, time, Cc, treatment)

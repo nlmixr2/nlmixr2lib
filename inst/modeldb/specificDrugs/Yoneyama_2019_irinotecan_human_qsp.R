@@ -289,8 +289,8 @@ Yoneyama_2019_irinotecan_human_qsp <- function() {
     c_sn38_um <- central_sn38 / vc_sn38
     Cc_sn38 <- c_sn38_um * 1000
 
-    ent_tot <- ent1 + ent2 + ent3 + ent4 + ent5
-    ent_res_frac <- ent_tot / (5 * enbl)
+    ent_total <- ent1 + ent2 + ent3 + ent4 + ent5
+    ent_res_frac <- ent_total / (5 * enbl)
     fdbc <- (1 / ent_res_frac)^gamma
     # Tolerance was removed for human translation (Supplement 7 lines 49-50)
     kl_tadc <- kkill * c_sn38_um

@@ -48,7 +48,7 @@ Kim_2024_carmrna_mouse_qsp <- function() {
     "mrna_central",
     "mrna_peripheral",
     "rc_complex",
-    "mrna_free",
+    "mrna_unbound",
     "carexpr"
   )
   paper_specific_parameters <- c("lknp")
@@ -72,7 +72,12 @@ Kim_2024_carmrna_mouse_qsp <- function() {
       specimen = "blood cell",
       verified = TRUE
     ),
-    mrna_free = list(analyte = "free intracellular CAR mRNA", units = "pM", specimen = "blood cell", verified = TRUE),
+    mrna_unbound = list(
+      analyte = "free intracellular CAR mRNA",
+      units = "pM",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
     carexpr = list(
       analyte = "surface 1928z CAR protein (percent of CD8+ T cells)",
       units = "percent",
@@ -131,7 +136,7 @@ Kim_2024_carmrna_mouse_qsp <- function() {
     koff <- fixed(3.60) ; label("Dissociation rate of anti-CD8 Ab with CD8 receptor (1/h)")     # Table 2, ref 44
     kint <- fixed(0.0133) ; label("Internalisation rate of the NP-receptor complex (1/h)")      # Table 2, ref 43
     kgrow_cell <- fixed(0.0134) ; label("Proliferation (growth) rate of untransduced CD8+ T cells (1/h)") # Table 2, ref 45
-    rtot <- fixed(2483) ; label("Concentration of free total CD8 receptors (pM)")               # Table 2, ref 46
+    target_total <- fixed(2483) ; label("Concentration of free total CD8 receptors (pM)")               # Table 2, ref 46
     emax <- fixed(1) ; label("Maximum effect on CAR formation (unitless)")                      # Table 2
     kdeg_trans <- fixed(0.037) ; label("Free intracellular mRNA degradation rate (1/h)")        # Table 2, fixed from in vitro
 
@@ -171,8 +176,8 @@ Kim_2024_carmrna_mouse_qsp <- function() {
     # ----------------------------------------------------------------------
     #    Past washout, integration noise can take mrna_free slightly
     #    negative, where the non-integer Hill power is NaN.
-    mrna_free_pos <- max(mrna_free, 0)
-    carprod <- emax * mrna_free_pos^hill / (ec50^hill + mrna_free_pos^hill)
+    mrna_unbound_pos <- max(mrna_unbound, 0)
+    carprod <- emax * mrna_unbound_pos^hill / (ec50^hill + mrna_unbound_pos^hill)
     dilflux <- kgrow_cell * rc_complex
 
     # ----------------------------------------------------------------------
@@ -182,10 +187,10 @@ Kim_2024_carmrna_mouse_qsp <- function() {
     #    each administration.
     # ----------------------------------------------------------------------
     d/dt(mrna_central) <- -knp * mrna_central - k12 * mrna_central +
-      k21 * mrna_peripheral - kon * mrna_central * rtot + koff * rc_complex
+      k21 * mrna_peripheral - kon * mrna_central * target_total + koff * rc_complex
     d/dt(mrna_peripheral) <- k12 * mrna_central - k21 * mrna_peripheral
-    d/dt(rc_complex) <- kon * mrna_central * rtot - koff * rc_complex - kint * rc_complex - dilflux
-    d/dt(mrna_free) <- kint * rc_complex - kdeg_trans * mrna_free
+    d/dt(rc_complex) <- kon * mrna_central * target_total - koff * rc_complex - kint * rc_complex - dilflux
+    d/dt(mrna_unbound) <- kint * rc_complex - kdeg_trans * mrna_unbound
     d/dt(carexpr) <- carprod - kdeg * carexpr
 
     # ----------------------------------------------------------------------

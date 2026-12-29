@@ -118,7 +118,7 @@ The model runs entirely in SI-second units, as the authors' code does:
 concentrations in pM (pmol/L), volumes in L, flows in L/s, first-order rate
 constants in 1/s, second-order association constants in 1/pM/s, and
 zero-order production in pmol/s. The tissue free-fraction constants
-(`fut4rbt`, `fut3rbt`, `fut4lt`, `fut3lt`) appear in every tissue rate term as a
+(`fu_rest_of_body_t4`, `fu_rest_of_body_t3`, `fu_liver_t4`, `fu_liver_t3`) appear in every tissue rate term as a
 product with the corresponding `1/fu`-scaled rate constant, so they cancel
 exactly (Table S1 footnote ff); their numerical values are therefore
 immaterial. The whole-body amount outputs `AT4_body` / `AT3_body` are in pmol.
@@ -134,7 +134,7 @@ ev <- rxode2::et(seq(0, 300 * day, length.out = 400))
 sim <- as.data.frame(rxode2::rxSolve(mod, ev, atol = 1e-10, rtol = 1e-8))
 
 out_cols <- c(
-  "freeT4_blood", "T4total_blood", "freeT3_blood", "T3total_blood",
+  "T4_blood_unbound", "T4_blood_total", "T3_blood_unbound", "T3_blood_total",
   "T4_liver_tissue", "T3_liver_tissue", "T4_RB_tissue", "T3_RB_tissue"
 )
 ss <- sim[nrow(sim), ]
@@ -149,8 +149,8 @@ stopifnot(max(rel_change) < 1e-4)
 sim[sim$time > 0, ] |>
   dplyr::transmute(
     `Time (day)` = time / day,
-    `Total T4 (Body Blood)` = T4total_blood,
-    `Total T3 (Body Blood)` = T3total_blood,
+    `Total T4 (Body Blood)` = T4_blood_total,
+    `Total T3 (Body Blood)` = T3_blood_total,
     `T4 (Liver tissue)` = T4_liver_tissue,
     `T3 (Liver tissue)` = T3_liver_tissue
   ) |>
@@ -176,20 +176,20 @@ tab1 <- data.frame(
   ),
   Published = c(15.0, 9.334e4, 0.0161, 5.0, 1694, 0.296),
   Simulated = c(
-    signif(b$freeT4_blood, 4), signif(b$T4total_blood, 4),
-    signif(100 * b$freeT4_blood / b$T4total_blood, 3),
-    signif(b$freeT3_blood, 4), signif(b$T3total_blood, 4),
-    signif(100 * b$freeT3_blood / b$T3total_blood, 3)
+    signif(b$T4_blood_unbound, 4), signif(b$T4_blood_total, 4),
+    signif(100 * b$T4_blood_unbound / b$T4_blood_total, 3),
+    signif(b$T3_blood_unbound, 4), signif(b$T3_blood_total, 4),
+    signif(100 * b$T3_blood_unbound / b$T3_blood_total, 3)
   )
 )
 tab1$`Difference (%)` <- round(100 * (tab1$Simulated / tab1$Published - 1), 2)
 knitr::kable(tab1, caption = "Replicates Table 1 of Bagga 2023 (Body Blood).")
 
 stopifnot(
-  abs(b$freeT4_blood - 15) < 0.1,
-  abs(b$T4total_blood / 9.334e4 - 1) < 0.01,
-  abs(b$freeT3_blood - 5) < 0.05,
-  abs(b$T3total_blood / 1694 - 1) < 0.01
+  abs(b$T4_blood_unbound - 15) < 0.1,
+  abs(b$T4_blood_total / 9.334e4 - 1) < 0.01,
+  abs(b$T3_blood_unbound - 5) < 0.05,
+  abs(b$T3_blood_total / 1694 - 1) < 0.01
 )
 ```
 
@@ -216,7 +216,7 @@ stopifnot(all(abs(tab3$Simulated / tab3$Published - 1) < 0.01))
 ```
 
 The Liver-tissue-to-plasma total-T4 ratio is
-`r round(b$T4_liver_tissue / b$T4total_blood, 2)` (paper: 2.42), consistent with
+`r round(b$T4_liver_tissue / b$T4_blood_total, 2)` (paper: 2.42), consistent with
 the near-3:1 ratio of earlier studies.
 
 ## Mass-balance half-lives
@@ -278,10 +278,10 @@ fig5 <- data.frame(
   Quantity = c("Total T4", "Total T3", "Free T4", "Free T3"),
   `Published change (%)` = c(-12.4, -12.63, 0, 0),
   `Simulated change (%)` = round(c(
-    100 * (e$T4total_blood - b$T4total_blood) / b$T4total_blood,
-    100 * (e$T3total_blood - b$T3total_blood) / b$T3total_blood,
-    100 * (e$freeT4_blood - b$freeT4_blood) / b$freeT4_blood,
-    100 * (e$freeT3_blood - b$freeT3_blood) / b$freeT3_blood
+    100 * (e$T4_blood_total - b$T4_blood_total) / b$T4_blood_total,
+    100 * (e$T3_blood_total - b$T3_blood_total) / b$T3_blood_total,
+    100 * (e$T4_blood_unbound - b$T4_blood_unbound) / b$T4_blood_unbound,
+    100 * (e$T3_blood_unbound - b$T3_blood_unbound) / b$T3_blood_unbound
   ), 2),
   check.names = FALSE
 )
@@ -291,10 +291,10 @@ cat(sprintf("Steady-state free X = %.2f pM (target 15)\n", e$XB))
 stopifnot(
   abs(e$XB - 15) < 0.5,
   # Total T4/T3 fall by ~12-13%; free T4/T3 barely move.
-  abs(100 * (e$T4total_blood - b$T4total_blood) / b$T4total_blood - (-12.4)) < 2,
-  abs(100 * (e$T3total_blood - b$T3total_blood) / b$T3total_blood - (-12.63)) < 2,
-  abs(100 * (e$freeT4_blood - b$freeT4_blood) / b$freeT4_blood) < 0.5,
-  abs(100 * (e$freeT3_blood - b$freeT3_blood) / b$freeT3_blood) < 0.5
+  abs(100 * (e$T4_blood_total - b$T4_blood_total) / b$T4_blood_total - (-12.4)) < 2,
+  abs(100 * (e$T3_blood_total - b$T3_blood_total) / b$T3_blood_total - (-12.63)) < 2,
+  abs(100 * (e$T4_blood_unbound - b$T4_blood_unbound) / b$T4_blood_unbound) < 0.5,
+  abs(100 * (e$T3_blood_unbound - b$T3_blood_unbound) / b$T3_blood_unbound) < 0.5
 )
 ```
 
@@ -310,7 +310,7 @@ does not touch.
   parameter value is from `TH_PBK_Nonspatial_CMD.m` and Tables S1-S3. No value
   was tuned; the steady-state outputs reproduce Tables 1 and 3 and the
   mass-balance half-lives to better than 1%.
-* **Tissue free fractions cancel.** `fut4rbt`, `fut3rbt`, `fut4lt`, `fut3lt`
+* **Tissue free fractions cancel.** `fu_rest_of_body_t4`, `fu_rest_of_body_t3`, `fu_liver_t4`, `fu_liver_t3`
   are kept as explicit parameters (code values 0.1 / 0.01) so the rate laws
   match the published form, but they cancel exactly in every tissue term (Table
   S1 footnote ff); their values do not affect any result.

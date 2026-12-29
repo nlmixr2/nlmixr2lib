@@ -14,8 +14,8 @@ Shcherbatova_2020_hiv1_qsp <- function() {
   # named after Shcherbatova 2020 equations 1-26; cumVmat is a bookkeeping
   # state integrating Vmat to reproduce the paper's functional J = int_0^T Vmat dt.
   paper_specific_compartments <- c(
-    "Vfree",
-    "Vbound",
+    "V_unbound",
+    "V_bound",
     "RNAcor",
     "DNAcor",
     "DNAnuc",
@@ -46,13 +46,13 @@ Shcherbatova_2020_hiv1_qsp <- function() {
   # none is a sampled clinical specimen, so specimen = "not applicable"
   # (the controlled-vocabulary category for mechanistic / bookkeeping states).
   compartmentData <- list(
-    Vfree = list(
+    V_unbound = list(
       analyte = "HIV-1 free virion (extracellular)",
       units = "virions",
       specimen = "not applicable",
       verified = TRUE
     ),
-    Vbound = list(
+    V_bound = list(
       analyte = "HIV-1 virion bound to CD4 and co-receptor",
       units = "virions",
       specimen = "not applicable",
@@ -196,9 +196,9 @@ Shcherbatova_2020_hiv1_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "k_vfree_vbound",
+    "k_v_unbound_v_bound",
     "dvir",
-    "dbound",
+    "d_bound",
     "kfuse",
     "kRT",
     "dRNAcor",
@@ -243,16 +243,16 @@ Shcherbatova_2020_hiv1_qsp <- function() {
     "dcomb",
     "kbud",
     "dbud",
-    "Vfree0"
+    "V0_unbound"
   )
 
   ini({
     # === All parameters fixed (deterministic QSP, literature-calibrated; Table 1) ===
 
     # Entry (Eqs 1-2)
-    k_vfree_vbound <- fixed(3.1); label("Rate of virion binding to CD4+ T cell membrane (1/h)") # Table 1 (range 2.1-6.0)
+    k_v_unbound_v_bound <- fixed(3.1); label("Rate of virion binding to CD4+ T cell membrane (1/h)") # Table 1 (range 2.1-6.0)
     dvir <- fixed(0.38); label("Clearance rate of free and mature virions (1/h)") # Table 1 'd' (range 0.38-1.5)
-    dbound <- fixed(0.0008); label("Degradation rate of bound virions (1/h)") # Table 1 (range 4.8e-4-1.9e-3)
+    d_bound <- fixed(0.0008); label("Degradation rate of bound virions (1/h)") # Table 1 (range 4.8e-4-1.9e-3)
     kfuse <- fixed(0.7); label("Rate of virion fusion with the cell (1/h)") # Table 1 (range 0.42-2.2)
 
     # Reverse transcription (Eqs 3-4)
@@ -313,7 +313,7 @@ Shcherbatova_2020_hiv1_qsp <- function() {
     kmat <- fixed(2.4); label("Maturation rate of budded virions (1/h)") # Table 1
 
     # Initial free-virion count (Results 2.2)
-    Vfree0 <- fixed(4); label("Initial number of infectious virions (virions)") # Results 2.2 (Vfree(0) = 4)
+    V0_unbound <- fixed(4); label("Initial number of infectious virions (virions)") # Results 2.2 (Vfree(0) = 4)
   })
 
   model({
@@ -326,11 +326,11 @@ Shcherbatova_2020_hiv1_qsp <- function() {
     prodMem <- PmemGagPol * PmemGag * Pmemgp160
 
     # --- Entry (Eqs 1-2) ---
-    d/dt(Vfree) <- -k_vfree_vbound * Vfree - dvir * Vfree
-    d/dt(Vbound) <- k_vfree_vbound * Vfree - (kfuse + dbound) * Vbound
+    d/dt(V_unbound) <- -k_v_unbound_v_bound * V_unbound - dvir * V_unbound
+    d/dt(V_bound) <- k_v_unbound_v_bound * V_unbound - (kfuse + d_bound) * V_bound
 
     # --- Reverse transcription (Eqs 3-4) ---
-    d/dt(RNAcor) <- kfuse * Vbound - (kRT + dRNAcor) * RNAcor
+    d/dt(RNAcor) <- kfuse * V_bound - (kRT + dRNAcor) * RNAcor
     d/dt(DNAcor) <- kRT * RNAcor - (kDNAt + dDNAcor) * DNAcor
 
     # --- Integration (Eqs 5-6) ---
@@ -374,6 +374,6 @@ Shcherbatova_2020_hiv1_qsp <- function() {
     d/dt(cumVmat) <- Vmat
 
     # Initial condition: infectious virions at the cell surface (Results 2.2)
-    Vfree(0) <- Vfree0
+    V_unbound(0) <- V0_unbound
   })
 }

@@ -125,7 +125,7 @@ Pitsiu_2023_atacicept <- function() {
     # Unlike the three drug states, this state holds a CONCENTRATION, not an
     # amount: the control stream sets A_0(4)=RMAX with RMAX in ng/mL and
     # KSYN = RMAX*KDEG, and $DES divides no volume into it.
-    total_target = list(
+    target_total = list(
       analyte = "BLyS + APRIL (total target: unbound plus atacicept-bound)",
       units = "ng/mL",
       specimen = "serum",
@@ -231,30 +231,29 @@ Pitsiu_2023_atacicept <- function() {
     # `total_target` carries TOTAL target concentration Rtot. The unbound drug
     # concentration C is the positive root of the QSS binding quadratic:
     #   C = 0.5 * [(Ctot - Rtot - Kss) + sqrt((Ctot - Rtot - Kss)^2 + 4*Kss*Ctot)]
-    ctot  <- central / vc
-    rtot  <- total_target
-    cfree <- 0.5 * ((ctot - rtot - kss) +
-                      sqrt((ctot - rtot - kss)^2 + 4 * kss * ctot))
+    Cc_total  <- central / vc
+    Cc_unbound <- 0.5 * ((Cc_total - target_total - kss) +
+                      sqrt((Cc_total - target_total - kss)^2 + 4 * kss * Cc_total))
 
     # ---- 5. ODE system ($DES; identical to Figure S1) --------------------
     # Distribution and nonspecific elimination act on UNBOUND drug (hence the
     # cfree * vc products); the target-mediated term removes complex at Kint.
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <- ka * depot -
-                           (kel + k12) * cfree * vc -
-                           kint * cfree * vc * rtot / (kss + cfree) +
+                           (kel + k12) * Cc_unbound * vc -
+                           kint * Cc_unbound * vc * target_total / (kss + Cc_unbound) +
                            k21 * peripheral1
-    d/dt(peripheral1) <- k12 * cfree * vc - k21 * peripheral1
-    d/dt(total_target) <- ksyn - kdeg * rtot -
-                            (kint - kdeg) * rtot * cfree / (kss + cfree)
+    d/dt(peripheral1) <- k12 * Cc_unbound * vc - k21 * peripheral1
+    d/dt(target_total) <- ksyn - kdeg * target_total -
+                            (kint - kdeg) * target_total * Cc_unbound / (kss + Cc_unbound)
 
     # Target starts at its drug-free baseline (A_0(4) = RMAX in $PK).
-    total_target(0) <- rbase_target
+    target_total(0) <- rbase_target
 
     # ---- 6. Observation and error ---------------------------------------
     # The assay measures TOTAL atacicept after an acid-dissociation step, so
     # the observation is Ctot, not the unbound concentration (IPRED=A(2)/V2).
-    Cc <- ctot
+    Cc <- Cc_total
 
     # $ERROR selects one of the two proportional SDs on the SLE flag.
     propSd <- propSd_non_sle * (1 - DIS_SLE) + propSd_sle * DIS_SLE

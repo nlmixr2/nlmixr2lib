@@ -451,7 +451,7 @@ This is the paper's primary quantitative result. The bactericidal target is 60%
 the PK/PD breakpoint is defined in the Table 2 footnote as "the largest MIC
 attaining more than 90% probabilities" of reaching that target.
 
-The model returns `Cu` directly as the unbound concentration. Following the
+The model returns `Cc_unbound` directly as the unbound concentration. Following the
 paper's own method -- "The time point at which the drug concentrations coincided
 with a specific MIC value was determined, and T > MIC was calculated as the
 cumulative percentage of 24 hours" -- *fT* > MIC is computed by post-processing a
@@ -466,7 +466,7 @@ pta_for <- function(sim_df, mics = mic_ladder) {
     # concentration above the MIC. Then: fraction of subjects reaching 60%.
     sim_df |>
       dplyr::group_by(.data$stratum, .data$id) |>
-      dplyr::summarise(ft_gt_mic = mean(.data$Cu > m), .groups = "drop") |>
+      dplyr::summarise(ft_gt_mic = mean(.data$Cc_unbound > m), .groups = "drop") |>
       dplyr::group_by(.data$stratum) |>
       dplyr::summarise(
         mic = m,
@@ -666,7 +666,7 @@ adjusted to improve the match.
   `$SIMULATION` replicates, per the package's cohort cap. The MIC ladder is
   two-fold, so the Monte Carlo error at n = 200 is far smaller than one
   dilution.
-* **No residual error is applied to the PD analysis.** `Cu` is derived from the
+* **No residual error is applied to the PD analysis.** `Cc_unbound` is derived from the
   individual-prediction concentration, matching the paper's statement that
   "Fixed-effects parameters were used to simulate the unbound drug
   concentrations". Residual error is used only for the VPC-style percentile

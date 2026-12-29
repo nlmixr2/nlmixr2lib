@@ -1,7 +1,10 @@
 names:
-- tissue_endo_b
+- tissue_endo_bound
 role: FcRn-bound antibody in the peripheral-tissue endosome; recycled back to `tissue_vasc`
   (fraction `fr_tissue`) and `tissue_isf` (`1 - fr_tissue`) by `clup_t`.
+source_aliases:
+- alias: tissue_endo_b
+  note: Earlier spelling of `tissue_endo_bound`.
 example_models:
 - Muliaditan_2025_mab_mpbpk_human.R
 - Muliaditan_2025_mab_mpbpk_nhp.R

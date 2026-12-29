@@ -291,8 +291,8 @@ Chauzy_2019_aztreonam_avibactam <- function() {
       (ec50_avi^hill_avi + CONC_AVIBACTAM_MGL^hill_avi)
 
     # ---- 4. Logistic growth on the total count (Code $DES PLAT) ----
-    ntot <- bact_susceptible_susceptible + bact_intermediate_resistant
-    plat <- 1 - ntot / bmax
+    n_total <- bact_susceptible_susceptible + bact_intermediate_resistant
+    plat <- 1 - n_total / bmax
 
     # ---- 5. Aztreonam degradation (Code $DES NB, DEG, INH) ----
     # The degradation rate constant is Degmin * exp(psi * log10(P1 + P2)),
@@ -300,7 +300,7 @@ Chauzy_2019_aztreonam_avibactam <- function() {
     # The count is floored at a tiny positive value inside log10() so that a
     # negative solver excursion of a fully killed culture cannot produce NaN;
     # for any positive count the expression is the code's exactly.
-    deg <- degmin * exp(log10(max(ntot, 1e-30)) * psi)
+    deg <- degmin * exp(log10(max(n_total, 1e-30)) * psi)
     inh <- 1 - CONC_AVIBACTAM_MGL^hill_inh / (ic50_avi^hill_inh + CONC_AVIBACTAM_MGL^hill_inh)
 
     # ---- 6. ODEs (Code $DES DADT(1)-DADT(3)) ----
@@ -318,7 +318,7 @@ Chauzy_2019_aztreonam_avibactam <- function() {
     # Total count on log10 CFU/mL with the 1e-6 CFU/mL offset of the code
     # (negative solver excursions clamped to 0 first). The fitted counts were
     # censored below 200 CFU/mL (M3 method).
-    log_cfu <- log10(max(ntot, 0) + 0.000001)
+    log_cfu <- log10(max(n_total, 0) + 0.000001)
     Cc <- central
 
     log_cfu ~ add(sd_cfu)

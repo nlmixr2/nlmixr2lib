@@ -203,9 +203,9 @@ Sanchez_2023_ro7122290_invitro <- function() {
     sig_mono <- emax * CONC_CIBISATAMAB_NM^hill / (CONC_CIBISATAMAB_NM^hill + ec50^hill)
     sig_ref <- emax * cibi_signal2^hill / (cibi_signal2^hill + ec50^hill)
     added_value <- signal2 / sig_ref
-    drug_tot <- medium + complex_fap + complex_41bb + trimer
+    drug_total <- medium + complex_fap + complex_41bb + trimer
     sig <- sig_mono
-    if (drug_tot > 0) {
+    if (drug_total > 0) {
       sig <- min(sig_mono * added_value, emax)
     }
     signal <- sig * stepf

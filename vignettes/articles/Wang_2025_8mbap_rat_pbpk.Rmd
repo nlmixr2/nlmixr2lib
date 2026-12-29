@@ -91,7 +91,7 @@ model parameters and structural equations.
 | `vmax_other_metabolites`, `km_other_metabolites` (8-MBaP -> other metabolites) | 0.43 nmol/min/mg, 8 uM | Table 1 & Suppl. 1 (`Km2 = 8` in code vs `8.07` in Table 1) |
 | `vmax_sulfation`, `km_sulfation` (3-OH-8-MBaP sulfation) | 0.15 nmol/min/mg, 26 uM | Table 1 & Suppl. 1 (`Km3 = 26` in code vs `26.07` in Table 1) |
 | `vmax_glucuronidation`, `km_glucuronidation` (3-OH-8-MBaP glucuronidation) | 6.92 nmol/min/mg, 16 uM | Table 1 & Suppl. 1 (`Km4 = 16` in code vs `15.58` in Table 1) |
-| `fub_3oh8mbap` | 0.004 | Table 2 & Suppl. 1 (Lobell and Sivarajah 2003) |
+| `fu_blood_3oh8mbap` | 0.004 | Table 2 & Suppl. 1 (Lobell and Sivarajah 2003) |
 | `propSd` | 0 (deterministic) | Deterministic PBK model; no residual error reported |
 | Parent & metabolite ODEs, `Cc`, `C3oh8mbap` | n/a | Figure 2 & Supplementary file 1 lines 322-710 |
 
@@ -206,8 +206,8 @@ mb_tbl <- sim_10 |>
       lung + venous + arterial + met_3oh8mbap + met_other,
     total_3oh8mbap = liver_3oh8mbap + fat_3oh8mbap +
       rapidly_perfused_3oh8mbap + slowly_perfused_3oh8mbap +
-      lung_3oh8mbap + venous_3oh8mbap + venous_bound_3oh8mbap +
-      arterial_3oh8mbap + arterial_bound_3oh8mbap +
+      lung_3oh8mbap + venous_3oh8mbap + venous_3oh8mbap_bound +
+      arterial_3oh8mbap + arterial_3oh8mbap_bound +
       feces_3oh8mbap + sulf_3oh8mbap + gluc_3oh8mbap
   ) |>
   dplyr::group_by(treatment) |>
@@ -359,7 +359,7 @@ sens_params <- c(
   "MSL"         = "msl",
   "VMax4c"      = "vmax_glucuronidation",
   "Km4"         = "km_glucuronidation",
-  "fub3OH8MBaP" = "fub_3oh8mbap"
+  "fub3OH8MBaP" = "fu_blood_3oh8mbap"
 )
 
 routes_map <- c(
@@ -650,8 +650,8 @@ metabolite 3-OH-8-MBaP.
     `(AVB + AAB) / (VVB + VAB)`. Numerical checks against Table 3 and
     Figures 5-6 confirm that the paper reported these unweighted sums; the
     packaged model preserves that exact definition in `Cc` and `C3oh8mbap`
-    while also returning `Cven_8mbap`, `Cart_8mbap`, `Cven_3oh8mbap_free`,
-    `Cven_3oh8mbap_bound`, `Cart_3oh8mbap_free`, and `Cart_3oh8mbap_bound`
+    while also returning `Cven_8mbap`, `Cart_8mbap`, `Cven_3oh8mbap_unbound`,
+    `Cven_3oh8mbap_bound`, `Cart_3oh8mbap_unbound`, and `Cart_3oh8mbap_bound`
     for users who want venous or arterial blood separately.
   - **Faecal sink equation for 3-OH-8-MBaP.** Line 558 of Supplementary file
     1 writes `A3OH8MFe' = kfe*Aco + Kc*AL3OH8MBAP`, carrying over the parent

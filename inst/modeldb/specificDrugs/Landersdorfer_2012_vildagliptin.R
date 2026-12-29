@@ -122,14 +122,14 @@ Landersdorfer_2012_vildagliptin <- function() {
     Cp_nM <- peripheral1 / vp
 
     # Free DPP-4 amounts (nmol): total minus the drug-bound complex in each compartment
-    freeR_c <- rmaxc - complex
-    freeR_p <- rmaxp - complex_peripheral
+    central_dpp4_unbound <- rmaxc - complex
+    peripheral1_dpp4_unbound <- rmaxp - complex_peripheral
 
     # Slow-tight binding rate (Michaelis-Menten form, paper Methods Eq for V_maxC / V_maxP):
     #   V_max = k_2 * C_drug * (R_max - DR) / (K_d + C_drug)
     # Units: (1/h) * (nmol/L) * (nmol) / (nmol/L) = nmol/h, i.e. amount of complex formed per hour.
-    v_maxc <- k2 * Cc_nM * freeR_c / (kd + Cc_nM)
-    v_maxp <- k2 * Cp_nM * freeR_p / (kd + Cp_nM)
+    v_maxc <- k2 * Cc_nM * central_dpp4_unbound / (kd + Cc_nM)
+    v_maxp <- k2 * Cp_nM * peripheral1_dpp4_unbound / (kd + Cp_nM)
 
     # ODE system (all amounts in nmol; volumes in L). Paper Methods "Structural models".
     d/dt(depot)              <- -k_depot_transit1 * depot
@@ -152,7 +152,7 @@ Landersdorfer_2012_vildagliptin <- function() {
     #   Cc   - vildagliptin plasma concentration (ng/mL); convert nM by * MW / 1000
     #   DPP4 - DPP-4 activity in plasma (mU/mL/min); cf1 acts on free DPP-4 amount in central
     Cc   <- Cc_nM * mw_vilda / 1000
-    DPP4 <- cf1 * freeR_c
+    DPP4 <- cf1 * central_dpp4_unbound
 
     Cc   ~ prop(propSd)      + add(addSd)
     DPP4 ~ prop(propSd_DPP4) + add(addSd_DPP4)

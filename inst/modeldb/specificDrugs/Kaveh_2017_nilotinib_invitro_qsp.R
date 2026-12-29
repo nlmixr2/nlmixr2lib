@@ -176,8 +176,8 @@ Kaveh_2017_nilotinib_invitro_qsp <- function() {
     }
 
     # 4. ODE system (Supplement Eq. 3)
-    viab_tot <- sens_cells + res_cells
-    logi <- 1 - viab_tot / cap
+    viab_total <- sens_cells + res_cells
+    logi <- 1 - viab_total / cap
     lq_haz <- rad_rate * (alpha + 2 * beta * rad_dose_cum)
 
     d/dt(nilo_conc) <- 0

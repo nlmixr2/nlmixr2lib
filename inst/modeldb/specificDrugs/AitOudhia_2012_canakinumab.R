@@ -135,8 +135,8 @@ AitOudhia_2012_canakinumab <- function() {
     # ------------------------------------------------------------------
     propSd            <- 0.111;     label("Proportional residual error on total canakinumab (fraction)")     # Ait-Oudhia 2012 Table 1 a1 = 11.1%
     addSd             <- 0.0326;    label("Additive residual error on total canakinumab (ug/mL)")            # Ait-Oudhia 2012 Table 1 b1 = 0.217 nmol/L -> 0.217 * 0.150 = 0.0326 ug/mL
-    propSd_totalIL1b  <- 0.616;     label("Proportional residual error on total IL-1beta (fraction)")        # Ait-Oudhia 2012 Table 1 a2 = 61.6%
-    addSd_totalIL1b   <- 5389;      label("Additive residual error on total IL-1beta; see Errata (pg/mL)")   # Ait-Oudhia 2012 Table 1 b2 = 0.317 nmol/L -> 0.317 * 17000 = 5389 pg/mL (apparent unit anomaly noted)
+    propSd_IL1b_total  <- 0.616;     label("Proportional residual error on total IL-1beta (fraction)")        # Ait-Oudhia 2012 Table 1 a2 = 61.6%
+    addSd_IL1b_total   <- 5389;      label("Additive residual error on total IL-1beta; see Errata (pg/mL)")   # Ait-Oudhia 2012 Table 1 b2 = 0.317 nmol/L -> 0.317 * 17000 = 5389 pg/mL (apparent unit anomaly noted)
     expSd_crp         <- 0.111;     label("Residual SD on the log scale, CRP (unitless)") # Ait-Oudhia 2012 Table 2 a = 11.1% (exponential error term, Eq. 15)
   })
 
@@ -192,9 +192,9 @@ AitOudhia_2012_canakinumab <- function() {
     # 2012 Eq. 5 continuation): drug-ligand complex CDL is the bound
     # fraction; free IL-1beta = total IL-1beta - CDL.
     ctl_nmol     <- central_il1b / vc
-    free_drug    <- ac / vc                          # nmol/L free canakinumab
-    cdl_nmol     <- ctl_nmol * free_drug / (kd + free_drug)
-    free_il1b    <- ctl_nmol - cdl_nmol              # nmol/L free IL-1beta
+    drug_unbound    <- ac / vc                          # nmol/L free canakinumab
+    cdl_nmol     <- ctl_nmol * drug_unbound / (kd + drug_unbound)
+    il1b_unbound_nmol    <- ctl_nmol - cdl_nmol              # nmol/L free IL-1beta
 
     # Baseline free IL-1beta (steady-state with no drug): at t=0 there
     # is no complex, so free IL-1beta = total IL-1beta = ksyn / CLL.
@@ -202,7 +202,7 @@ AitOudhia_2012_canakinumab <- function() {
 
     # Convert free IL-1beta concentrations to pg/mL for the PD driver
     # (EC50 is reported in pg/mL).
-    free_il1b_pgmL    <- free_il1b   * MWE * 1000
+    il1b_unbound_pgmL    <- il1b_unbound_nmol   * MWE * 1000
     cfl_baseline_pgmL <- cfl_baseline * MWE * 1000
 
     # ------------------------------------------------------------------
@@ -226,7 +226,7 @@ AitOudhia_2012_canakinumab <- function() {
     # by free IL-1beta is the normalized power form (Methods page 8):
     # S(t) = (Cf,L / Cf,L(0))^beta.
     kin <- (crp0 * kout^gamma)^(1 / gamma)
-    s_t <- (free_il1b / cfl_baseline)^beta
+    s_t <- (il1b_unbound_nmol / cfl_baseline)^beta
 
     d/dt(crp1) <- kin * s_t - kout * crp1
     d/dt(crp2) <- kout * (crp1 - crp2)
@@ -235,7 +235,7 @@ AitOudhia_2012_canakinumab <- function() {
     # ACR latent variable (Ait-Oudhia 2012 Eq. 9-11). PROD is the
     # production input shaped by the drug-driven drop in free IL-1beta
     # (Ef_L) and the first-order placebo build-up (Eplb).
-    delta_il1b <- cfl_baseline_pgmL - free_il1b_pgmL
+    delta_il1b <- cfl_baseline_pgmL - il1b_unbound_pgmL
     ef_l       <- emax * delta_il1b / ((cfl_baseline_pgmL - ec50) + delta_il1b)
     eplb       <- pmax * (1 - exp(-kplacebo * t))
     prod       <- 1 - ef_l - eplb
@@ -268,8 +268,8 @@ AitOudhia_2012_canakinumab <- function() {
     #    crp (mg/L)        = crp3 directly
     # ------------------------------------------------------------------
     Cc        <- (central      / vc) * MWX / 1000
-    totalIL1b <- ctl_nmol               * MWE * 1000
-    freeIL1b  <- free_il1b_pgmL
+    IL1b_total <- ctl_nmol               * MWE * 1000
+    IL1b_unbound  <- il1b_unbound_pgmL
     crp       <- crp3
 
     # Derived ACR response probabilities (logit transform, Eq. 12).
@@ -291,7 +291,7 @@ AitOudhia_2012_canakinumab <- function() {
     prob_ACR70  <- expit(logit_acr70)
 
     Cc        ~ prop(propSd)            + add(addSd)
-    totalIL1b ~ prop(propSd_totalIL1b) + add(addSd_totalIL1b)
+    IL1b_total ~ prop(propSd_IL1b_total) + add(addSd_IL1b_total)
     crp       ~ lnorm(expSd_crp)
   })
 }

@@ -277,12 +277,12 @@ Verner_2008_persistentOrganicPollutants_pbpk <- function() {
     vf_endp <- bw * 0.084026
     vmam_incr <- bw * 0.0065 * exp(-7.44868477 * exp(-0.000678 * hours_s))
     vmam_endp <- bw * 0.007088
-    vu_incr <- bw * 0.02 * exp(-4.715669973 * exp(-0.000376 * hours_s))
-    vu_endp <- bw * 0.029799
+    v_uterus_incr <- bw * 0.02 * exp(-4.715669973 * exp(-0.000376 * hours_s))
+    v_uterus_endp <- bw * 0.029799
 
     v_fat <- v_fat_basal + vf_incr * preg_on + vf_endp * (1 - hours_p / 4380) * postp_on
     v_mam <- v_mam_basal + vmam_incr * preg_on + vmam_endp * (1 - hours_p / 4380) * postp_on
-    v_ut <- v_ut_basal + vu_incr * preg_on + vu_endp * (1 - hours_p / 4380) * postp_on
+    v_ut <- v_ut_basal + v_uterus_incr * preg_on + v_uterus_endp * (1 - hours_p / 4380) * postp_on
 
     # Conceptus (placenta + fetus) volume (L); held at its birth value after
     # parturition (hours_s clamped at gest_h) so the burden stays trapped.

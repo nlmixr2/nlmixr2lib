@@ -84,7 +84,7 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     "PB5_LN",
     "PC_LN"
   )
-  paper_specific_parameters <- c("k_infection_hepatocyte", "n_pb", "k_recruitment_ctl")
+  paper_specific_parameters <- c("k_infection_hepatocyte", "n_pb", "k_recruitment_ctl", "hep_total")
 
   # What each ODE state holds, in what units, in what matrix. Transcribed
   # from Table S2 (Model Species: compartment, definition, units).
@@ -295,7 +295,7 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     kdeath_PC     <- 0.1       ; label("Natural death of plasma cells in plasma and lymph node (1/day)")    # Table S1 k_death_PC
 
     # ---- Maximum concentrations and ratios (Table S1) --------------------
-    hep_tot       <- 1.33e8    ; label("Total liver hepatocytes (cell/mL)")                                 # Table S1 Hep_tot
+    hep_total       <- 1.33e8    ; label("Total liver hepatocytes (cell/mL)")                                 # Table S1 Hep_tot
     pdc_ratio     <- 0.36      ; label("Fraction of pDC among activated DC (unitless)")                     # Table S1 pDC_RATIO
     ctla_ratio    <- 0.65      ; label("Fraction of activated CTL that are IFN-gamma+ (unitless)")          # Table S1 CTL*_RATIO
     nk_ratio      <- 0.5       ; label("Fraction of activated NK that are TRAIL+ (unitless)")               # Table S1 NK_RATIO
@@ -336,7 +336,7 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
 
   model({
     # ---- Algebraic species (Appendix 1 eq 1, 11, 13) ---------------------
-    Hep_LV <- hep_tot - iHep_LV                                                   # eq 1
+    Hep_LV <- hep_total - iHep_LV                                                   # eq 1
     NKtrail_LV <- nk_ratio * NKa_LV                                               # eq 11
     CTLifng_LV <- ctla_ratio * CTLa_LV                                            # eq 13
 

@@ -86,7 +86,7 @@ EuropePMC full-text XML of the same article.
 | `[P] (uM) = (45.8 - 0.1775 GA - 0.0033 GA^2) / 0.07` | n/a | Eq 5 |
 | `Ht (%) = 39.1 - 0.0544 GA - 0.0021 GA^2` | n/a | Eq 6 |
 | `ktr = (n + 1) / MAT`, n = 3 | n/a | Eq 7; Fig 1 caption |
-| `Cfree = fu * Ctot` (model output `Cu`) | n/a | Eq 9 |
+| `Cfree = fu * Ctot` (model output `Cc_unbound`) | n/a | Eq 9 |
 
 # Virtual cohort
 
@@ -188,8 +188,8 @@ typ_sum <- typ |>
   summarise(
     auc24 = trap(time, Cc),
     c12 = Cc[which.min(abs(time - 708))],
-    auc24_free = trap(time, Cu),
-    c12_free = Cu[which.min(abs(time - 708))],
+    auc24_free = trap(time, Cc_unbound),
+    c12_free = Cc_unbound[which.min(abs(time - 708))],
     .groups = "drop"
   )
 
@@ -444,7 +444,7 @@ stopifnot(all(abs(em400$below_1 - em400$below_1_pub) < 15))
 ```{r figure-4, fig.width = 7, fig.height = 4}
 sim |>
   filter(time == 708, dose_mg == 400) |>
-  select(id, preg_state, phenotype, Total = Cc, Free = Cu) |>
+  select(id, preg_state, phenotype, Total = Cc, Free = Cc_unbound) |>
   pivot_longer(c(Total, Free), names_to = "measure", values_to = "conc") |>
   mutate(
     phenotype = factor(phenotype, levels = c("PM", "IM", "EM")),

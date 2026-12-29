@@ -65,10 +65,7 @@ deWitte_2018_morphine_rat_ectbpl1 <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "lkefflux_bbb",
-    "lnstar_max"
-  )
+  paper_specific_parameters <- c("lkefflux_bbb", "lnstar_max")
 
   compartmentData <- list(
     central = list(analyte = "morphine", units = "nmol", specimen = "plasma", verified = TRUE),
@@ -157,7 +154,7 @@ deWitte_2018_morphine_rat_ectbpl1 <- function() {
     lkd <- log(1520); label("Equilibrium dissociation constant, KD (nM)") # Table 6: KD = 1520 nM (CV 34%)
     # Table 6 estimates a separate KD-Pgp for the GF120918 arm; koff and keo are shared.
     cov_conmed_elacridar_kd <- log(296 / 1520); label("Log-ratio of KD with GF120918 to KD without (unitless)") # Table 6: KD-Pgp = 296 nM (CV 93%)
-    lrtot <- fixed(log(1)); label("Total target concentration, Rtot (nM)") # Table 6: Rtot = 1 FIX nM
+    ltarget_total <- fixed(log(1)); label("Total target concentration, Rtot (nM)") # Table 6: Rtot = 1 FIX nM
     le0 <- log(45.0); label("Baseline EEG delta amplitude at t = 0, E0 (uV)") # Table 6: E0 = 45.0 uV (CV 4%)
     lemax <- log(31.8); label("EEG amplitude increase at full target occupancy, Emax (uV)") # Table 6: Emax = 31.8 uV (CV 11%)
     slope_time <- -0.0276; label("Linear change of the EEG amplitude per minute of experiment time, slope (uV/min)") # Table 6: slope = -0.0276 uV/min (CV 15%)
@@ -238,14 +235,14 @@ deWitte_2018_morphine_rat_ectbpl1 <- function() {
     koff <- exp(lkoff)
     kd <- exp(lkd + cov_conmed_elacridar_kd * CONMED_ELACRIDAR)
     kon <- koff / kd
-    rtot <- exp(lrtot)
+    target_total <- exp(ltarget_total)
 
-    d/dt(complex) <- kon * effect * (rtot - complex) - koff * complex
+    d/dt(complex) <- kon * effect * (target_total - complex) - koff * complex
 
     # ---- EEG amplitude, linear in occupancy (Supplement S1 eq 15) ----
     e0 <- exp(le0 + etale0)
     emax <- exp(lemax)
-    eeg <- e0 + slope_time * t + emax * complex / rtot
+    eeg <- e0 + slope_time * t + emax * complex / target_total
 
     Cc ~ prop(propSd)
     Cbrain_ecf ~ prop(propSd_Cbrain_ecf)

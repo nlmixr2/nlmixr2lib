@@ -254,7 +254,7 @@ sim_human_mm   <- solve_checked(mod_mm_human, events_human_pk) |>
 sim_human_qe   <- solve_checked(mod_qe_human, events_human_pk) |>
   dplyr::mutate(model = "TMDD Quasi-equilibrium")
 sim_mabel      <- solve_checked(mod_qe_human, events_mabel)
-stopifnot(!anyNA(sim_mabel$free_target_frac))
+stopifnot(!anyNA(sim_mabel$frac_target_unbound))
 
 # Typical-value (zeroRe) deterministic simulations for structural assertions
 ev_monkey_typ <- events_monkey |> dplyr::filter(id %in% c(1L, n_sub + 1L, 2L * n_sub + 1L, 3L * n_sub + 1L))
@@ -278,9 +278,9 @@ stopifnot(abs(0.075 / (0.153 * scale_factor) - 1) < 0.01)
 #    and returns above 0.99 by day 5.
 mabel_005 <- sim_mabel_typ |> dplyr::filter(dose_mgkg == 0.005)
 stopifnot(
-  min(mabel_005$free_target_frac) > 0.70,
-  min(mabel_005$free_target_frac) < 0.85,
-  mabel_005$free_target_frac[mabel_005$time == 5] > 0.99
+  min(mabel_005$frac_target_unbound) > 0.70,
+  min(mabel_005$frac_target_unbound) < 0.85,
+  mabel_005$frac_target_unbound[mabel_005$time == 5] > 0.99
 )
 
 # 3. At 0.5 mg/kg in humans (day 10 typical value), TMDD-MM < TMDD-QE < 2-compartment
@@ -406,9 +406,9 @@ mabel_dose_levels <- fmt_dose(mabel_doses)
 mabel_pi <- sim_mabel |>
   dplyr::group_by(treatment, time) |>
   dplyr::summarise(
-    Q05 = quantile(free_target_frac, 0.05),
-    Q50 = quantile(free_target_frac, 0.50),
-    Q95 = quantile(free_target_frac, 0.95),
+    Q05 = quantile(frac_target_unbound, 0.05),
+    Q50 = quantile(frac_target_unbound, 0.50),
+    Q95 = quantile(frac_target_unbound, 0.95),
     .groups = "drop"
   ) |>
   dplyr::mutate(treatment = factor(treatment, levels = mabel_dose_levels))
@@ -616,7 +616,7 @@ empirical Michaelis-Menten fit.
   consistent with standard clinical mAb administration in Goff et al. 2016).
 - **Observed species in TMDD-QE**: Because ALK1 is a membrane-bound
   endothelial receptor and the poster QE scheme defines `L` as free ligand in
-  plasma, `Cc` is defined as free plasma drug concentration (`lfree`), and
+  plasma, `Cc` is defined as free plasma drug concentration (`ligand_unbound`), and
   `free_target_frac = rfree / rbase_target` is exposed as a derived output for
   MABEL evaluation.
 - **Abstract vs. poster title and authorship**: The PAGE 29 (2021) abstract
@@ -628,7 +628,7 @@ empirical Michaelis-Menten fit.
 - **MABEL peak decrease at 0.005 mg/kg**: The poster prose defines MABEL as a
   10% decrease of free receptor at peak and states "around 0.005 mg/kg". Both
   the poster's plotted Simulx MABEL panel for 0.005 mg/kg and
-  `Magnard_2021_PF03446962_qe_human` show a median nadir `free_target_frac`
+  `Magnard_2021_PF03446962_qe_human` show a median nadir `frac_target_unbound`
   near `0.77` (~23% peak decrease, returning above 90% free receptor within
   about 12 hours).
 - **Erratum check**: No published erratum or corrigendum for PAGE 29 (2021)

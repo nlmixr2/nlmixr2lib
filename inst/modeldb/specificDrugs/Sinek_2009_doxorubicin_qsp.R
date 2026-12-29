@@ -25,7 +25,7 @@ Sinek_2009_doxorubicin_qsp <- function() {
     sep = " "
   )
   vignette <- "Sinek_2009_tumor_cell_pkpd"
-  paper_specific_parameters <- c("k_repair_dnabound", "k32", "nutrient", "sm", "sv", "texp")
+  paper_specific_parameters <- c("k_repair_dna_bound", "k32", "nutrient", "sm", "sv", "texp")
   units <- list(time = "min", dosing = "uM", concentration = "uM")
 
   # Intracellular drug-amount states (fmole/cell) and the DNA-bound AUC
@@ -39,7 +39,7 @@ Sinek_2009_doxorubicin_qsp <- function() {
       specimen = "tumor",
       verified = TRUE
     ),
-    dnabound = list(
+    dna_bound = list(
       analyte = "DNA-bound doxorubicin, s3",
       units = "fmole/cell",
       specimen = "tumor",
@@ -51,7 +51,7 @@ Sinek_2009_doxorubicin_qsp <- function() {
       specimen = "tumor",
       verified = TRUE
     ),
-    auc_dnabound = list(
+    auc_dna_bound = list(
       analyte = "DNA-bound drug-time product (AUC of s3)",
       units = "fmole*min",
       specimen = "tumor",
@@ -95,7 +95,7 @@ Sinek_2009_doxorubicin_qsp <- function() {
     label("Drug-DNA binding rate k23 (1/min)")
     k32 <- fixed(1.80e3) # Table 1 'Drug-DNA release' k32 Dox = 1.80e3 min^-1 (koff, Rizzo 1989)
     label("Drug-DNA release (off) rate k32 (1/min)")
-    k_repair_dnabound <- fixed(0.0) # Table 1 'Drug-DNA repair' k3 Dox = 0.0 (no permanent removal of DNA-bound doxorubicin)
+    k_repair_dna_bound <- fixed(0.0) # Table 1 'Drug-DNA repair' k3 Dox = 0.0 (no permanent removal of DNA-bound doxorubicin)
     label("Drug-DNA permanent removal (repair) rate k3 (1/min)")
     k_cytosol_lysosome <- fixed(10.0) # Table 1 'Lysosomal sequestration' k24 Dox = 10.0 min^-1 (set with k42 for DNA:lyso ratio ~3, Hurwitz 1997)
     label("Lysosomal sequestration rate k24 (1/min)")
@@ -139,20 +139,20 @@ Sinek_2009_doxorubicin_qsp <- function() {
     # Cellular pharmacokinetics (Sinek 2009 Eq. 2, doxorubicin: all four
     # compartments). s2 = cytosolic, s3 = DNA-bound (saturable, capacity sm),
     # s4 = lysosomally sequestered drug.
-    d/dt(cytosol) <- uptake - k21 * cytosol + k32 * dnabound -
-      k23 * cytosol * (1 - dnabound / sm) + k_lysosome_cytosol * lysosome - k_cytosol_lysosome * cytosol
-    d/dt(dnabound) <- k23 * cytosol * (1 - dnabound / sm) - k32 * dnabound - k_repair_dnabound * dnabound
+    d/dt(cytosol) <- uptake - k21 * cytosol + k32 * dna_bound -
+      k23 * cytosol * (1 - dna_bound / sm) + k_lysosome_cytosol * lysosome - k_cytosol_lysosome * cytosol
+    d/dt(dna_bound) <- k23 * cytosol * (1 - dna_bound / sm) - k32 * dna_bound - k_repair_dna_bound * dna_bound
     d/dt(lysosome) <- k_cytosol_lysosome * cytosol - k_lysosome_cytosol * lysosome
 
     # DNA-bound drug-time product x (AUC of DNA-bound drug, fmole*min); drives
     # the pharmacodynamic effect.
-    d/dt(auc_dnabound) <- dnabound
+    d/dt(auc_dna_bound) <- dna_bound
 
     # Pharmacodynamics (Sinek 2009 Eq. 4): cell inhibition E = 1 - surviving
     # fraction. Printed as E = N / (1 + A^-1 * x^-m); rewritten algebraically
     # as N * A * x^m / (1 + A * x^m) to avoid a negative power at x = 0 (there
     # E = 0). N = n^p is the nutrient-effect factor (1 at full nutrient).
     Nn <- nutrient^p
-    E <- Nn * hill_scale * auc_dnabound^hill / (1 + hill_scale * auc_dnabound^hill)
+    E <- Nn * hill_scale * auc_dna_bound^hill / (1 + hill_scale * auc_dna_bound^hill)
   })
 }

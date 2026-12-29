@@ -295,7 +295,7 @@ Mahadevan_2026_polymyxinB_human_pbpk <- function() {
     kp_gut <- exp(lkp_gut)
     kp_rest <- exp(lkp_rest)
 
-    fuelf <- FU / (0.6 + 0.4 * FU)
+    fu_elf <- FU / (0.6 + 0.4 * FU)
 
     # Permeability-rate products with the human surface areas (L/h).
     pself <- papp_lung * sa_lung * 3.6
@@ -353,7 +353,7 @@ Mahadevan_2026_polymyxinB_human_pbpk <- function() {
     d/dt(a_adipose) <- q_adipose * cart - q_adipose * (cadi / kp_adipose)
     d/dt(a_gut) <- q_gut * cart - q_gut * (cgi / kp_gut)
     d/dt(a_lung) <- q_lung * cven - q_lung * (clun / kp_lung) -
-      pself * (clun / kpu_lung) + pself * celf * fuelf
+      pself * (clun / kpu_lung) + pself * celf * fu_elf
     d/dt(a_liver) <- q_hepart * cart + q_spleen * (cspl / kp_spleen) +
       q_gut * (cgi / kp_gut) - q_liver * (cliv / kp_liver) -
       clint * FU * (cliv / kp_liver)
@@ -365,7 +365,7 @@ Mahadevan_2026_polymyxinB_human_pbpk <- function() {
       kunbind * a_kidney_bound + psdiff * ckidvas - psdiff * ckidcel
     d/dt(a_kidney_bound) <- k_binding_kidney * a_kidney_ev - kunbind * a_kidney_bound
     d/dt(a_rest) <- q_rest * cart - q_rest * (crest / kp_rest)
-    d/dt(a_elf) <- pself * (clun / kpu_lung) - pself * celf * fuelf - cl_elf * celf
+    d/dt(a_elf) <- pself * (clun / kpu_lung) - pself * celf * fu_elf - cl_elf * celf
 
     # ================================================================
     # 6. Observations. Plasma (venous) is the error-bearing endpoint; ELF and

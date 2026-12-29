@@ -507,7 +507,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     # Allometric volumes (Park 2025 Table 1)
     vb <- v_blood_ref * (WT / 70)                # peripheral blood volume, L
     vbm <- v_bone_marrow_ref * (WT / 70)              # bone marrow volume, L
-    vu <- WT * 24 / 100                     # daily urine volume, dL/day (1 cc/kg/h)
+    v_urine <- WT * 24 / 100                     # daily urine volume, dL/day (1 cc/kg/h)
 
     # -------------------------------------------------------------------
     # Individual parameters
@@ -646,9 +646,9 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     cplx_per_cart_cd4_pb <- max(cplx_cd4_pb, 0) / max(cart_cd4_pb, tiny)
     kexp_cd8_pb <- kexp_max_cd8 * cplx_per_cart_cd8_pb / (ec50_exp + cplx_per_cart_cd8_pb)
     kexp_cd4_pb <- kexp_max_cd4 * cplx_per_cart_cd4_pb / (ec50_exp + cplx_per_cart_cd4_pb)
-    car_free_cd8_pb <- max(cart_cd8_pb * density_car - cplx_cd8_pb, 0)
-    car_free_cd4_pb <- max(cart_cd4_pb * density_car - cplx_cd4_pb, 0)
-    ag_free_pb <- max(cd19b_pb * density_cd19b - (cplx_cd8_pb + cplx_cd4_pb), 0)
+    car_cd8_pb_unbound <- max(cart_cd8_pb * density_car - cplx_cd8_pb, 0)
+    car_cd4_pb_unbound <- max(cart_cd4_pb * density_car - cplx_cd4_pb, 0)
+    ag_pb_unbound <- max(cd19b_pb * density_cd19b - (cplx_cd8_pb + cplx_cd4_pb), 0)
 
     # CD8+ CAR-T immunophenotypes in peripheral blood (Appendix S1 eq 1-4)
     d/dt(cd8_tn_pb) <- (-k12 * vb * cd8_tn_pb + k21 * vbm * cd8_tn_bm) / vb -
@@ -671,8 +671,8 @@ Park_2025_cd19_cart_sle_qsp <- function() {
       kel_e * cd4_ef_pb + rm3 * cd4_em_pb
 
     # CAR-target complexes in peripheral blood (Appendix S1 eq 11)
-    d/dt(cplx_cd8_pb) <- kon * car_free_cd8_pb * ag_free_pb - koff * cplx_cd8_pb
-    d/dt(cplx_cd4_pb) <- kon * car_free_cd4_pb * ag_free_pb - koff * cplx_cd4_pb
+    d/dt(cplx_cd8_pb) <- kon * car_cd8_pb_unbound * ag_pb_unbound - koff * cplx_cd8_pb
+    d/dt(cplx_cd4_pb) <- kon * car_cd4_pb_unbound * ag_pb_unbound - koff * cplx_cd4_pb
 
     # Reactive CD19+ B cells in peripheral blood (Appendix S1 eq 13, 15, 16)
     cplx_per_b_pb <- max(cplx_cd8_pb + cplx_cd4_pb, 0) / cd19b_pb_pos
@@ -681,8 +681,8 @@ Park_2025_cd19_cart_sle_qsp <- function() {
 
     # Naive (non-autoreactive) CD19+ B cell reconstitution. Appendix S2 gates
     # the zero-order influx on the total CAR-T count expressed in cells/uL.
-    total_cart <- (cart_cd8_pb + cart_cd4_pb) * 1e-6
-    if (total_cart >= cart_rev_min) {
+    cart_total <- (cart_cd8_pb + cart_cd4_pb) * 1e-6
+    if (cart_total >= cart_rev_min) {
       k_rev <- 0
     } else {
       k_rev <- kin_cd19b_rev_pb
@@ -699,9 +699,9 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     cplx_per_cart_cd4_bm <- max(cplx_cd4_bm, 0) / max(cart_cd4_bm, tiny)
     kexp_cd8_bm <- kexp_max_cd8 * cplx_per_cart_cd8_bm / (ec50_exp + cplx_per_cart_cd8_bm)
     kexp_cd4_bm <- kexp_max_cd4 * cplx_per_cart_cd4_bm / (ec50_exp + cplx_per_cart_cd4_bm)
-    car_free_cd8_bm <- max(cart_cd8_bm * density_car - cplx_cd8_bm, 0)
-    car_free_cd4_bm <- max(cart_cd4_bm * density_car - cplx_cd4_bm, 0)
-    ag_free_bm <- max(cd19b_bm * density_cd19b - (cplx_cd8_bm + cplx_cd4_bm), 0)
+    car_cd8_bm_unbound <- max(cart_cd8_bm * density_car - cplx_cd8_bm, 0)
+    car_cd4_bm_unbound <- max(cart_cd4_bm * density_car - cplx_cd4_bm, 0)
+    ag_bm_unbound <- max(cd19b_bm * density_cd19b - (cplx_cd8_bm + cplx_cd4_bm), 0)
 
     d/dt(cd8_tn_bm) <- (k12 * vb * cd8_tn_pb - k21 * vbm * cd8_tn_bm) / vbm +
       kexp_cd8_bm * cd8_tn_bm - rm1 * cd8_tn_bm
@@ -721,8 +721,8 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     d/dt(cd4_ef_bm) <- (k12 * vb * cd4_ef_pb - k21 * vbm * cd4_ef_bm) / vbm +
       rm3 * cd4_em_bm
 
-    d/dt(cplx_cd8_bm) <- kon * car_free_cd8_bm * ag_free_bm - koff * cplx_cd8_bm
-    d/dt(cplx_cd4_bm) <- kon * car_free_cd4_bm * ag_free_bm - koff * cplx_cd4_bm
+    d/dt(cplx_cd8_bm) <- kon * car_cd8_bm_unbound * ag_bm_unbound - koff * cplx_cd8_bm
+    d/dt(cplx_cd4_bm) <- kon * car_cd4_bm_unbound * ag_bm_unbound - koff * cplx_cd4_bm
 
     cplx_per_b_bm <- max(cplx_cd8_bm + cplx_cd4_bm, 0) / cd19b_bm_pos
     kkill_bm <- kkill_max * cplx_per_b_bm / (kc50_cart + cplx_per_b_bm)
@@ -784,16 +784,16 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     # Proteinuria (Appendix S1 eq 52-53). Appendix S2 applies the host CD8+ T
     # cell and neutrophil signals through exp(x/x0) rather than the bare ratio
     # printed in Appendix S1 eq 44; the control stream form is used here.
-    kdeg_ptu <- ksyn_ptu / (vu * rbase_ptu)
+    kdeg_ptu <- ksyn_ptu / (v_urine * rbase_ptu)
     d/dt(ptu) <- (ksyn_ptu * (rbase_c3 / c3_pos)^gamma_ptu *
       (ifna_pos / rbase_ifna)^gamma_ifna_cd8 *
       exp(cd8t / cd8t_base) * exp(nt_pos / rbase_nt) -
-      ptu * vu * kdeg_ptu) / vu
+      ptu * v_urine * kdeg_ptu) / v_urine
 
     # -------------------------------------------------------------------
     # Reported outputs (Appendix S2 OUTPUT block)
     # -------------------------------------------------------------------
-    totalCart <- total_cart                         # total CAR-T cells, cells/uL
+    cartTotal <- cart_total                         # total CAR-T cells, cells/uL
     tnCart <- cd8_tn_pb + cd4_tn_pb                 # naive CAR-T cells, cells/L
     cmCart <- cd8_cm_pb + cd4_cm_pb                 # central memory CAR-T cells, cells/L
     emCart <- cd8_em_pb + cd4_em_pb                 # effector memory CAR-T cells, cells/L

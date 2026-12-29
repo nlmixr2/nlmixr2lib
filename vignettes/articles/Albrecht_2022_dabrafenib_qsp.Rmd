@@ -102,7 +102,7 @@ Every oral depot state (`depot`, `depot_ketoconazole`) holds drug amount in `mg`
 | `central_ohdab`, `central_carbodab`, `central_desmethyldab`, `other_metabolites` | `mg/L` | `mg/(L*h)` | `(1/h)*(mg/L) + (mg/(L*h))*(mg/L)/(mg/L) + (L/(mg*h))*(mg/L)^2 = mg/(L*h)` | Appendix A; `Supplementary_Code_2.m` `c(12)`-`c(15)` |
 | `peripheral1`, `peripheral1_ohdab`, `peripheral1_carbodab`, `peripheral1_desmethyldab` | `mg/L` | `mg/(L*h)` | `(L/h)/L * (mg/L) = mg/(L*h)` | Appendix A; `Supplementary_Code_2.m` `c(18)`-`c(21)` |
 | `excretion` (`U`) | `mg/L` | `mg/(L*h)` | `(1/h) * (mg/L) = mg/(L*h)` | Appendix A; `Supplementary_Code_2.m` `c(16)` |
-| `cyp3a4_free`, `cyp3a4_baseline`, `cyp3a4_dab`, `cyp3a4_ohdab`, `cyp3a4_desmethyldab`, `cyp3a4_ketoconazole` | `mg/L` | `mg/(L*h)` | `(1/h)*(mg/L) + (L/(mg*h))*(mg/L)*(mg/L) = mg/(L*h)` | Appendix A; `Supplementary_Code_2.m` `c(1)`, `c(2)`, `c(5)`, `c(8)`, `c(9)`, `c(11)` |
+| `cyp3a4_unbound`, `cyp3a4_baseline`, `cyp3a4_dab`, `cyp3a4_ohdab`, `cyp3a4_desmethyldab`, `cyp3a4_ketoconazole` | `mg/L` | `mg/(L*h)` | `(1/h)*(mg/L) + (L/(mg*h))*(mg/L)*(mg/L) = mg/(L*h)` | Appendix A; `Supplementary_Code_2.m` `c(1)`, `c(2)`, `c(5)`, `c(8)`, `c(9)`, `c(11)` |
 | `cyp3a4_mrna`, `cyp3a4_translation` | `mg/L` | `mg/(L*h)` | `(1/h)*(mg/L) - (1/h)*(mg/L) = mg/(L*h)` | Appendix A; `Supplementary_Code_2.m` `c(22)`, `c(23)` |
 | `Cc`, `Cc_ohdab`, `Cc_carbodab`, `Cc_desmethyldab`, `Cc_ketoconazole` | `ng/mL` | `ng/mL` | `1000 * (mg/L) = ng/mL` | Figure 3; `Supplementary_Code_2.m` `* 1000` |
 
@@ -132,7 +132,7 @@ ev_ss <- data.frame(
   FORM_SOLUTION = 0
 )
 sim_ss <- rxode2::rxSolve(ui, ev_ss, addlKeepsCov = FALSE, rtol = 1e-10, atol = 1e-12)
-stopifnot(max(abs(sim_ss$cyp3a4_free - ef0_expected)) < 1e-8)
+stopifnot(max(abs(sim_ss$cyp3a4_unbound - ef0_expected)) < 1e-8)
 stopifnot(max(abs(sim_ss$cyp3a4_baseline - eb0_expected)) < 1e-8)
 stopifnot(max(abs(sim_ss$cyp3a4_total - 1)) < 1e-8)
 stopifnot(max(abs(sim_ss$cyp3a4_mrna)) < 1e-10)
@@ -163,7 +163,7 @@ sim_elevated <- rxode2::rxSolve(
   addlKeepsCov = FALSE, rtol = 1e-10, atol = 1e-12
 )
 ev_bolus_ef <- dplyr::bind_rows(
-  data.frame(id = 1L, time = 0, amt = 0.25, evid = 1L, cmt = "cyp3a4_free", FORM_SOLUTION = 0),
+  data.frame(id = 1L, time = 0, amt = 0.25, evid = 1L, cmt = "cyp3a4_unbound", FORM_SOLUTION = 0),
   data.frame(id = 1L, time = seq(0, 4, by = 0.05), amt = NA_real_, evid = 0L, cmt = "central", FORM_SOLUTION = 0)
 )
 sim_bolus_ef <- rxode2::rxSolve(ui, ev_bolus_ef, addlKeepsCov = FALSE, rtol = 1e-10, atol = 1e-12)
@@ -175,15 +175,15 @@ stopifnot(abs(tail(sim_depleted$cyp3a4_total, 1) - etot_target_dep) < 0.015)
 stopifnot(max(abs(sim_elevated$cyp3a4_total - 1.5)) < 1e-8)
 stopifnot(max(abs(sim_elevated$cyp3a4_mrna)) < 1e-10)
 stopifnot(max(abs(sim_bolus_ef$cyp3a4_total - 1.25)) < 1e-8)
-stopifnot(abs(tail(sim_bolus_ef$cyp3a4_free, 1) - 1.25 * ef0_expected) < 1e-8)
+stopifnot(abs(tail(sim_bolus_ef$cyp3a4_unbound, 1) - 1.25 * ef0_expected) < 1e-8)
 
 pert_df <- dplyr::bind_rows(
   as.data.frame(sim_depleted) |> dplyr::mutate(scenario = "Depleted (etot0 = 0.5 < TE: induces to EB = TE)"),
   as.data.frame(sim_elevated) |> dplyr::mutate(scenario = "Elevated (etot0 = 1.5 > TE: strictly conserved)")
 ) |>
-  dplyr::select(time, scenario, cyp3a4_free, cyp3a4_baseline, cyp3a4_total) |>
+  dplyr::select(time, scenario, cyp3a4_unbound, cyp3a4_baseline, cyp3a4_total) |>
   tidyr::pivot_longer(
-    cols = c(cyp3a4_free, cyp3a4_baseline, cyp3a4_total),
+    cols = c(cyp3a4_unbound, cyp3a4_baseline, cyp3a4_total),
     names_to = "pool",
     values_to = "value"
   )
@@ -276,12 +276,12 @@ ggplot(pred_sol, aes(time_x, conc)) +
 # Replicates Figure 3G (CYP3A4 occupation, 0-24 h) and Figure 3H (excretion, 0-10 d)
 occ_sol <- sim_sol |>
   dplyr::filter(time <= 24) |>
-  dplyr::select(time, cyp3a4_baseline, cyp3a4_dab, cyp3a4_ohdab, cyp3a4_desmethyldab, cyp3a4_free) |>
+  dplyr::select(time, cyp3a4_baseline, cyp3a4_dab, cyp3a4_ohdab, cyp3a4_desmethyldab, cyp3a4_unbound) |>
   tidyr::pivot_longer(-time, names_to = "species", values_to = "value") |>
   dplyr::mutate(
     species = factor(
       species,
-      levels = c("cyp3a4_free", "cyp3a4_desmethyldab", "cyp3a4_ohdab", "cyp3a4_dab", "cyp3a4_baseline"),
+      levels = c("cyp3a4_unbound", "cyp3a4_desmethyldab", "cyp3a4_ohdab", "cyp3a4_dab", "cyp3a4_baseline"),
       labels = c("Ef", "EDD", "EDH", "ED0", "EB")
     ),
     pct = 100 * value
@@ -549,12 +549,12 @@ sim_f4 <- rxode2::rxSolve(
 # Panel A: CYP3A4 occupation 0-48 h for 50 vs 150 mg BID
 occ_f4 <- sim_f4 |>
   dplyr::filter(time <= 48, dose_label %in% c("50 mg BID", "150 mg BID")) |>
-  dplyr::select(time, dose_label, cyp3a4_baseline, cyp3a4_dab, cyp3a4_ohdab, cyp3a4_desmethyldab, cyp3a4_free) |>
+  dplyr::select(time, dose_label, cyp3a4_baseline, cyp3a4_dab, cyp3a4_ohdab, cyp3a4_desmethyldab, cyp3a4_unbound) |>
   tidyr::pivot_longer(-c(time, dose_label), names_to = "species", values_to = "value") |>
   dplyr::mutate(
     species = factor(
       species,
-      levels = c("cyp3a4_free", "cyp3a4_desmethyldab", "cyp3a4_ohdab", "cyp3a4_dab", "cyp3a4_baseline"),
+      levels = c("cyp3a4_unbound", "cyp3a4_desmethyldab", "cyp3a4_ohdab", "cyp3a4_dab", "cyp3a4_baseline"),
       labels = c("Ef", "EDD", "EDH", "ED0", "EB")
     ),
     pct = 100 * value

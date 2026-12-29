@@ -117,10 +117,10 @@ Yau_2023_diazepam_pbpk_scalar_human <- function() {
 
   model({
     # ================= Drug-specific constants =================
-    fup  <- 0.009      # fraction unbound in human plasma (Appendix S1, measured)
+    fu_plasma  <- 0.009      # fraction unbound in human plasma (Appendix S1, measured)
     bp    <- 0.559     # blood:plasma concentration ratio, human (Appendix S1, measured)
     fexc  <- 0.0005    # fraction of dose excreted unchanged in urine (paper ref 30)
-    fub   <- fup / bp  # fraction unbound in blood
+    fu_blood   <- fu_plasma / bp  # fraction unbound in blood
 
     # ================= Rodgers and Rowland predicted Kpu =================
     # Appendix S1 example NONMEM control stream, "Rowdgers and Rowland model
@@ -139,7 +139,7 @@ Yau_2023_diazepam_pbpk_scalar_human <- function() {
     # Affinity for extracellular albumin, from plasma neutral lipid and
     # neutral phospholipid fractions (Table S2 human plasma row: vNL =
     # 0.0032, vNP = 0.0021).
-    kapr <- (1 / fup) - 1 -
+    kapr <- (1 / fu_plasma) - 1 -
       ((pow * 0.0032 + ((0.3 * pow) + 0.7) * 0.0021) / (1 + fi2))
 
     # Per-tissue predicted Kpu. Numbers in each expression are, in order,
@@ -237,25 +237,25 @@ Yau_2023_diazepam_pbpk_scalar_human <- function() {
     kpu_adipose  <- kpurr_adipose  * sf4
 
     # ---- Tissue:blood partition coefficients, Eq S7 ----
-    kb_adipose  <- kpu_adipose  * fub
-    kb_bone     <- kpu_bone     * fub
-    kb_brain    <- kpu_brain    * fub
-    kb_gut      <- kpu_gut      * fub
-    kb_heart    <- kpu_heart    * fub
-    kb_kidney   <- kpu_kidney   * fub
-    kb_liver    <- kpu_liver    * fub
-    kb_lung     <- kpu_lung     * fub
-    kb_muscle   <- kpu_muscle   * fub
-    kb_pancreas <- kpu_pancreas * fub
-    kb_skin     <- kpu_skin     * fub
-    kb_spleen   <- kpu_spleen   * fub
-    kb_stomach  <- kpu_stomach  * fub
-    kb_other    <- kpu_other    * fub
+    kb_adipose  <- kpu_adipose  * fu_blood
+    kb_bone     <- kpu_bone     * fu_blood
+    kb_brain    <- kpu_brain    * fu_blood
+    kb_gut      <- kpu_gut      * fu_blood
+    kb_heart    <- kpu_heart    * fu_blood
+    kb_kidney   <- kpu_kidney   * fu_blood
+    kb_liver    <- kpu_liver    * fu_blood
+    kb_lung     <- kpu_lung     * fu_blood
+    kb_muscle   <- kpu_muscle   * fu_blood
+    kb_pancreas <- kpu_pancreas * fu_blood
+    kb_skin     <- kpu_skin     * fu_blood
+    kb_spleen   <- kpu_spleen   * fu_blood
+    kb_stomach  <- kpu_stomach  * fu_blood
+    kb_other    <- kpu_other    * fu_blood
 
     # ================= Clearance partitioning (Appendix S1 $PK) ===========
     clh   <- min(cl * (1 - fexc), 0.99 * q_liver)
     clr   <- cl - clh
-    clint <- clh * q_liver / ((q_liver - clh) * fub)   # Eq S6 rearranged
+    clint <- clh * q_liver / ((q_liver - clh) * fu_blood)   # Eq S6 rearranged
     erh   <- clh / q_liver
 
     # ================= Central compartment volume term ===================
@@ -295,7 +295,7 @@ Yau_2023_diazepam_pbpk_scalar_human <- function() {
         q_stomach  * (stomach  / v_stomach  / kb_stomach) +
         q_spleen   * (spleen   / v_spleen   / kb_spleen) +
         q_pancreas * (pancreas / v_pancreas / kb_pancreas) -
-        (liver / v_liver) * ((q_liver + clint * fub) / kb_liver)
+        (liver / v_liver) * ((q_liver + clint * fu_blood) / kb_liver)
 
     # ================= Derived quantities and observation ================
     # Eq S8; reported as "Vss median" in Table 2 (159 L).
@@ -312,7 +312,7 @@ Yau_2023_diazepam_pbpk_scalar_human <- function() {
              kpu_skin     * v_skin +
              kpu_brain    * v_brain +
              kpu_other    * v_other +
-             kpu_adipose  * v_adipose) * fub + v_arterial + v_venous
+             kpu_adipose  * v_adipose) * fu_blood + v_arterial + v_venous
 
     Cc <- cblood / bp
     Cc ~ prop(propSd)

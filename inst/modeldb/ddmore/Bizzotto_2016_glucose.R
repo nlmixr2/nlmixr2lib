@@ -84,7 +84,7 @@ Bizzotto_2016_glucose <- function() {
     lkmi   <- log(784)   ; label("Insulin half-saturation for Vmax modulation (pmol/L)")                     # typ_KmI
     lt12i  <- log(15.9)  ; label("Insulin-at-action two-compartment delay half-life (min)")                  # typ_t12I
     lt12g  <- fixed(log(0.7))  ; label("Glucose-at-action two-compartment delay half-life (min)")    # typ_t12G fix=true
-    lvtot  <- log(12648) ; label("Total apparent volume of glucose distribution (mL)")                       # typ_V
+    lv_total  <- log(12648) ; label("Total apparent volume of glucose distribution (mL)")                       # typ_V
     lflambda3 <- log(0.0582 / (1 - 0.0582)) ; label("Logit of flambda3; ratio of channel-3 to channel-2 periphery rate constants (unitless)")  # typ_flambda3
     lflambda2 <- log(0.154  / (1 - 0.154))  ; label("Logit of flambda2; ratio of channel-2 to channel-1 periphery rate constants (unitless)")  # typ_flambda2
     logitfq_channel1       <- log(0.609  / (1 - 0.609))  ; label("Logit of w1; fraction of periphery flow into channel 1 (fraction)")                       # typ_w1
@@ -103,7 +103,7 @@ Bizzotto_2016_glucose <- function() {
     etalemax                   ~ 0.112                              # var_Emax
     etalhill + etalkmi        ~ c(0.111, -0.0752, 0.263)           # var_gamma, cov(hill,KmI), var_KmI
     etalt12i                   ~ 0.151                              # var_t12I
-    etalvtot                   ~ 0.0557                             # var_V
+    etalv_total                   ~ 0.0557                             # var_V
     etalflambda3               ~ 0.179                              # var_flambda3
     etalogitfq_channel1                     ~ 0.773                              # var_w1
 
@@ -139,7 +139,7 @@ Bizzotto_2016_glucose <- function() {
     kmi      <- exp(lkmi   + etalkmi)
     t12i     <- exp(lt12i  + etalt12i)
     t12g     <- exp(lt12g)                                     # var_t12G   fixed at 0  -> no eta
-    vtot     <- exp(lvtot  + etalvtot)
+    v_total     <- exp(lv_total  + etalv_total)
     # Logit-scale individual raw values (mu-referenced) before the inverse-logit
     # transform. Splitting these onto their own lines keeps nlmixr2's mu-reference
     # detection happy for the etas on flambda3 and w1.
@@ -160,7 +160,7 @@ Bizzotto_2016_glucose <- function() {
     w2       <- (1 - w1) * fw2
     w3       <- 1 - w1 - w2
     lambda1  <- (w1 * flambda2 * flambda3 + w2 * flambda3 + w3) / (flambda2 * flambda3) *
-                delta * pflow / (delta * (vtot - VHL) - pflow)
+                delta * pflow / (delta * (v_total - VHL) - pflow)
     lambda2  <- lambda1 * flambda2
     lambda3  <- lambda2 * flambda3
     c1       <- deltaHL * pflow / (deltaHL * VHL - 2 * pflow)

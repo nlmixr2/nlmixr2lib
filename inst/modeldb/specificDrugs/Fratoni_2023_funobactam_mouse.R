@@ -129,7 +129,7 @@ Fratoni_2023_funobactam_mouse <- function() {
     # 3. Observation. The assay measured TOTAL plasma funobactam; Cu is the
     #    unbound concentration behind every free-drug index in the paper.
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ prop(propSd)
   })
 }

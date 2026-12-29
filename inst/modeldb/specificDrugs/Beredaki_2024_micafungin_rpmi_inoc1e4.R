@@ -172,8 +172,8 @@ Beredaki_2024_micafungin_rpmi_inoc1e4 <- function() {
     # starting at cmax. Serum-free medium, so this AUC is already the free
     # fAUC0-24. Beredaki 2024 fitted a 72 h ENDPOINT against the completed
     # AUC0-24, so the index must be available from t = 0.
-    fauc24 <- cmax * (1 - exp(-kel * dosing_interval)) / kel
-    ei <- fauc24 / mic
+    auc24_unbound <- cmax * (1 - exp(-kel * dosing_interval)) / kel
+    ei <- auc24_unbound / mic
 
     # Beredaki 2024 exposure-response: 72 h change in log10 CFU/mL from
     # the starting inoculum, falling from e0 towards emax.

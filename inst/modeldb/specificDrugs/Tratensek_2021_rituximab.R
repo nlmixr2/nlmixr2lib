@@ -31,7 +31,7 @@ Tratensek_2021_rituximab <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    total_target = list(
+    target_total = list(
       analyte = "CD20 (total: free + rituximab-bound)",
       units = "nmol/L",
       specimen = "not applicable",
@@ -133,29 +133,29 @@ Tratensek_2021_rituximab <- function() {
     kint <- exp(lkint)
 
     # Initial condition: drug-free CD20 target steady state (nmol/L)
-    total_target(0) <- ksyn / kdeg
+    target_total(0) <- ksyn / kdeg
 
     # Quasi-steady-state (QSS) TMDD algebra (Gibiansky et al. 2008 Eq. 7).
     # central holds total (free + CD20-bound) rituximab amount (nmol);
     # total_target holds total (free + rituximab-bound) CD20 concentration (nmol/L).
-    ctot  <- central / vc
-    disc  <- ctot - total_target - kss
-    cfree <- 0.5 * (disc + sqrt(disc * disc + 4 * kss * ctot))
-    cplx  <- total_target * cfree / (kss + cfree)
+    Cc_total  <- central / vc
+    disc  <- Cc_total - target_total - kss
+    Cc_unbound <- 0.5 * (disc + sqrt(disc * disc + 4 * kss * Cc_total))
+    cplx  <- target_total * Cc_unbound / (kss + Cc_unbound)
 
     # Two-compartment IV disposition with QSS target-mediated elimination.
     # Linear non-specific CL and peripheral distribution act on free rituximab;
     # the rituximab-CD20 complex is eliminated at rate kint.
-    d/dt(central)      <- -cl * cfree - q * cfree + q * (peripheral1 / vp) - kint * cplx * vc
-    d/dt(peripheral1)  <-  q * cfree - q * (peripheral1 / vp)
-    d/dt(total_target) <-  ksyn - kdeg * (total_target - cplx) - kint * cplx
+    d/dt(central)      <- -cl * Cc_unbound - q * Cc_unbound + q * (peripheral1 / vp) - kint * cplx * vc
+    d/dt(peripheral1)  <-  q * Cc_unbound - q * (peripheral1 / vp)
+    d/dt(target_total) <-  ksyn - kdeg * (target_total - cplx) - kint * cplx
 
     # Observation: free serum rituximab concentration (nmol/L).
     # CD20 is membrane-bound on B cells and serum samples in the underlying
     # Rozman 2017 study were assayed by anti-idiotype ELISA; cfree also matches
     # the Gibiansky 2008 QSS observation C and yields lower free exposure when
     # ksyn is 63.7% higher in progressors.
-    Cc <- cfree
+    Cc <- Cc_unbound
     Cc ~ add(addSd) + prop(propSd)
   })
 }

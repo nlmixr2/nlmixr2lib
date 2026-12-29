@@ -19,7 +19,7 @@ Aguiar_2021_ustekinumab <- function() {
     depot = list(analyte = "ustekinumab", units = "nmol", specimen = "administration site", verified = FALSE),
     central = list(analyte = "ustekinumab", units = "nmol", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "ustekinumab", units = "nmol", specimen = "plasma", verified = FALSE),
-    total_target = list(
+    target_total = list(
       analyte = "unbound IL-12/IL-23 p40 target",
       units = "nmol",
       specimen = "plasma",
@@ -234,13 +234,13 @@ Aguiar_2021_ustekinumab <- function() {
     # total_target is the total target concentration (free + bound complex) in
     # nmol/L; binding occurs only in the central compartment.
     # Total drug concentration in central:
-    ctot <- central / vc
+    Cc_total <- central / vc
     # Free drug Cf solves cf*tf = Kd*complex with ctot = cf + complex,
     # tf = total_target - complex:
-    qe_disc <- ctot - total_target - kd
-    cfree   <- 0.5 * (qe_disc + sqrt(qe_disc * qe_disc + 4 * kd * ctot))
-    complex <- ctot - cfree
-    tfree   <- total_target - complex
+    qe_disc <- Cc_total - target_total - kd
+    Cc_unbound   <- 0.5 * (qe_disc + sqrt(qe_disc * qe_disc + 4 * kd * Cc_total))
+    complex <- Cc_total - Cc_unbound
+    target_unbound   <- target_total - complex
 
     # ----- ODE system -----
     # depot       : amount of ustekinumab in SC depot (nmol)
@@ -253,26 +253,26 @@ Aguiar_2021_ustekinumab <- function() {
     # fc          : fecal calprotectin concentration (mg/kg).
     d/dt(depot)             <- -ka * depot
     d/dt(central)           <-  ka * depot -
-                                cl * cfree -
-                                q  * cfree + q * peripheral1 / vp -
+                                cl * Cc_unbound -
+                                q  * Cc_unbound + q * peripheral1 / vp -
                                 kint * complex * vc
-    d/dt(peripheral1)       <-  q * cfree - q * peripheral1 / vp
-    d/dt(total_target)    <-  ksyn -
-                                kdeg * tfree -
+    d/dt(peripheral1)       <-  q * Cc_unbound - q * peripheral1 / vp
+    d/dt(target_total)    <-  ksyn -
+                                kdeg * target_unbound -
                                 kint * complex -
-                                (q_t / vc) * (tfree - target_peripheral)
-    d/dt(target_peripheral) <-  (q_t / vp_t) * (tfree - target_peripheral)
+                                (q_t / vc) * (target_unbound - target_peripheral)
+    d/dt(target_peripheral) <-  (q_t / vp_t) * (target_unbound - target_peripheral)
 
     # FC indirect-response: unbound target stimulates FC production. Production
     # is normalized by the baseline stimulation so that FC = fc0 at SS without
     # drug (Aguiar 2021 Table 3 footnote a).
     stim_baseline <- 1 + emax_pd * t0    / (c50_pd + t0)
-    stim_fc       <- 1 + emax_pd * tfree / (c50_pd + tfree)
+    stim_fc       <- 1 + emax_pd * target_unbound / (c50_pd + target_unbound)
     kin <- kout * fc0 / stim_baseline
     d/dt(fc) <- kin * stim_fc - kout * fc
 
     # Initial conditions: target at SS (T0), FC at baseline FC0.
-    total_target(0)    <- t0
+    target_total(0)    <- t0
     target_peripheral(0) <- t0
     fc(0)                <- fc0
 
@@ -283,7 +283,7 @@ Aguiar_2021_ustekinumab <- function() {
     # Observations.
     # Cc is unbound ustekinumab in central (nmol/L); the source ELISA assay
     # measures unbound drug (Aguiar 2021 Methods section 2.2, ImmunoGuide ELISA).
-    Cc <- cfree
+    Cc <- Cc_unbound
     Cc ~ add(addSd) + prop(propSd)
 
     # FC follows a proportional-only error model.

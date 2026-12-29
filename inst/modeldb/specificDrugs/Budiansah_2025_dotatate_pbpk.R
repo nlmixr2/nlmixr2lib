@@ -43,7 +43,7 @@ Budiansah_2025_dotatate_pbpk <- function() {
   # The intravenous infusion enters the venous pool of each circulation, not a
   # state named depot or central, so buildModelDb()'s two-name heuristic cannot
   # infer it and the registry would otherwise report no dosing compartment.
-  dosing <- c("pven_tot", "pven_lab")
+  dosing <- c("pven_total", "pven_lab")
 
   covariateData <- list(
     WT = list(
@@ -238,343 +238,343 @@ Budiansah_2025_dotatate_pbpk <- function() {
   )
 
   compartmentData <- list(
-    pv_tumor_tot = list(
+    pv_tumor_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tumor",
       verified = TRUE
     ),
-    pv_liver_tot = list(
+    pv_liver_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "serum",
       verified = TRUE
     ),
-    pv_spleen_tot = list(
+    pv_spleen_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "serum",
       verified = TRUE
     ),
-    pv_gi_tot = list(
+    pv_gi_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "serum",
       verified = TRUE
     ),
-    pv_muscle_tot = list(
+    pv_muscle_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "serum",
       verified = TRUE
     ),
-    pv_redmarrow_tot = list(
+    pv_redmarrow_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "serum",
       verified = TRUE
     ),
-    pv_reprod_tot = list(
+    pv_reprod_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "serum",
       verified = TRUE
     ),
-    pv_adrenals_tot = list(
+    pv_adrenals_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "serum",
       verified = TRUE
     ),
-    pv_rest_tot = list(
+    pv_rest_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "serum",
       verified = TRUE
     ),
-    pv_kidney_tot = list(
+    pv_kidney_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "serum",
       verified = TRUE
     ),
-    pv_lungs_tot = list(
+    pv_lungs_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "serum",
       verified = TRUE
     ),
-    pv_skin_tot = list(
+    pv_skin_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "serum",
       verified = TRUE
     ),
-    pv_adipose_tot = list(
+    pv_adipose_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "serum",
       verified = TRUE
     ),
-    pv_heart_tot = list(
+    pv_heart_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "serum",
       verified = TRUE
     ),
-    pv_bone_tot = list(
+    pv_bone_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "serum",
       verified = TRUE
     ),
-    pv_brain_tot = list(
+    pv_brain_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "serum",
       verified = TRUE
     ),
-    pint_tumor_tot = list(
+    pint_tumor_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tumor",
       verified = TRUE
     ),
-    pint_liver_tot = list(
+    pint_liver_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    pint_spleen_tot = list(
+    pint_spleen_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    pint_gi_tot = list(
+    pint_gi_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    pint_muscle_tot = list(
+    pint_muscle_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    pint_redmarrow_tot = list(
+    pint_redmarrow_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    pint_reprod_tot = list(
+    pint_reprod_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    pint_adrenals_tot = list(
+    pint_adrenals_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    pint_rest_tot = list(
+    pint_rest_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    pint_kidney_tot = list(
+    pint_kidney_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    pint_lungs_tot = list(
+    pint_lungs_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    pint_skin_tot = list(
+    pint_skin_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    pint_adipose_tot = list(
+    pint_adipose_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    pint_heart_tot = list(
+    pint_heart_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    pint_bone_tot = list(
+    pint_bone_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    rp_tumor_tot = list(
+    rp_tumor_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tumor",
       verified = TRUE
     ),
-    rp_liver_tot = list(
+    rp_liver_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    rp_spleen_tot = list(
+    rp_spleen_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    rp_gi_tot = list(
+    rp_gi_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    rp_muscle_tot = list(
+    rp_muscle_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    rp_redmarrow_tot = list(
+    rp_redmarrow_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    rp_reprod_tot = list(
+    rp_reprod_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    rp_adrenals_tot = list(
+    rp_adrenals_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    rp_rest_tot = list(
+    rp_rest_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    rp_kidney_tot = list(
+    rp_kidney_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    pintern_tumor_tot = list(
+    pintern_tumor_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tumor",
       verified = TRUE
     ),
-    pintern_liver_tot = list(
+    pintern_liver_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    pintern_spleen_tot = list(
+    pintern_spleen_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    pintern_gi_tot = list(
+    pintern_gi_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    pintern_muscle_tot = list(
+    pintern_muscle_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    pintern_redmarrow_tot = list(
+    pintern_redmarrow_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    pintern_reprod_tot = list(
+    pintern_reprod_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    pintern_adrenals_tot = list(
+    pintern_adrenals_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    pintern_rest_tot = list(
+    pintern_rest_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    pintern_kidney_tot = list(
+    pintern_kidney_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    pintra_kidney_tot = list(
+    pintra_kidney_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    part_tot = list(
+    part_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "serum",
       verified = TRUE
     ),
-    pven_tot = list(
+    pven_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "serum",
       verified = TRUE
     ),
-    pprp_tot = list(
+    pprp_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "serum",
       verified = TRUE
     ),
-    urine_tot = list(
+    urine_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "urine",
       verified = TRUE
     ),
-    cleared_tot = list(
+    cleared_total = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
       units = "nmol",
       specimen = "not applicable",
@@ -1178,16 +1178,16 @@ Budiansah_2025_dotatate_pbpk <- function() {
     # ---- Free receptors, equation S1 -------------------------------------
     # The receptor pool is conserved and is shared by labelled and unlabelled
     # peptide, so the free number is the total less the TOTAL bound.
-    rfree_kidney    <- r0_kidney    - rp_kidney_tot
-    rfree_liver     <- r0_liver     - rp_liver_tot
-    rfree_spleen    <- r0_spleen    - rp_spleen_tot
-    rfree_tumor     <- r0_tumor     - rp_tumor_tot
-    rfree_rest      <- r0_rest      - rp_rest_tot
-    rfree_reprod    <- r0_reprod    - rp_reprod_tot
-    rfree_adrenals  <- r0_adrenals  - rp_adrenals_tot
-    rfree_muscle    <- r0_muscle    - rp_muscle_tot
-    rfree_gi        <- r0_gi        - rp_gi_tot
-    rfree_redmarrow <- r0_redmarrow - rp_redmarrow_tot
+    kidney_target_unbound    <- r0_kidney    - rp_kidney_total
+    liver_target_unbound     <- r0_liver     - rp_liver_total
+    spleen_target_unbound    <- r0_spleen    - rp_spleen_total
+    tumor_target_unbound     <- r0_tumor     - rp_tumor_total
+    rest_target_unbound      <- r0_rest      - rp_rest_total
+    reprod_target_unbound    <- r0_reprod    - rp_reprod_total
+    adrenals_target_unbound  <- r0_adrenals  - rp_adrenals_total
+    muscle_target_unbound    <- r0_muscle    - rp_muscle_total
+    gi_target_unbound        <- r0_gi        - rp_gi_total
+    redmarrow_target_unbound <- r0_redmarrow - rp_redmarrow_total
 
     # =====================================================================
     # 3. The two circulations. The paper writes one system for unlabelled and
@@ -1213,128 +1213,128 @@ Budiansah_2025_dotatate_pbpk <- function() {
 
     # Free peptide, vascular. Equation S4: transcapillary exchange plus
     # arterial delivery and venous drainage.
-    d/dt(pv_tumor_tot) <- ps_tumor * (pint_tumor_tot / vi_tumor - pv_tumor_tot / vv_tumor) +
-      fq_tumor * (part_tot / vv_art - pv_tumor_tot / vv_tumor)
-    d/dt(pv_liver_tot) <- ps_liver * (pint_liver_tot / vi_liver - pv_liver_tot / vv_liver) +
-      fq_liver * part_tot / vv_art + fq_spleen * pv_spleen_tot / vv_spleen +
-      fq_gi * pv_gi_tot / vv_gi -
-      (fq_liver + fq_spleen + fq_gi) * pv_liver_tot / vv_liver
-    d/dt(pv_spleen_tot) <- ps_spleen * (pint_spleen_tot / vi_spleen - pv_spleen_tot / vv_spleen) +
-      fq_spleen * (part_tot / vv_art - pv_spleen_tot / vv_spleen)
-    d/dt(pv_gi_tot) <- ps_gi * (pint_gi_tot / vi_gi - pv_gi_tot / vv_gi) +
-      fq_gi * (part_tot / vv_art - pv_gi_tot / vv_gi)
-    d/dt(pv_muscle_tot) <- ps_muscle * (pint_muscle_tot / vi_muscle - pv_muscle_tot / vv_muscle) +
-      fq_muscle * (part_tot / vv_art - pv_muscle_tot / vv_muscle)
-    d/dt(pv_redmarrow_tot) <- ps_redmarrow * (pint_redmarrow_tot / vi_redmarrow - pv_redmarrow_tot / vv_redmarrow) +
-      fq_redmarrow * (part_tot / vv_art - pv_redmarrow_tot / vv_redmarrow)
-    d/dt(pv_reprod_tot) <- ps_reprod * (pint_reprod_tot / vi_reprod - pv_reprod_tot / vv_reprod) +
-      fq_reprod * (part_tot / vv_art - pv_reprod_tot / vv_reprod)
-    d/dt(pv_adrenals_tot) <- ps_adrenals * (pint_adrenals_tot / vi_adrenals - pv_adrenals_tot / vv_adrenals) +
-      fq_adrenals * (part_tot / vv_art - pv_adrenals_tot / vv_adrenals)
-    d/dt(pv_rest_tot) <- ps_rest * (pint_rest_tot / vi_rest - pv_rest_tot / vv_rest) +
-      fq_rest * (part_tot / vv_art - pv_rest_tot / vv_rest)
-    d/dt(pv_lungs_tot) <- ps_lungs * (pint_lungs_tot / vi_lungs - pv_lungs_tot / vv_lungs) +
-      fq_total * (pven_tot / vv_ven - pv_lungs_tot / vv_lungs)
-    d/dt(pv_skin_tot) <- ps_skin * (pint_skin_tot / vi_skin - pv_skin_tot / vv_skin) +
-      fq_skin * (part_tot / vv_art - pv_skin_tot / vv_skin)
-    d/dt(pv_adipose_tot) <- ps_adipose * (pint_adipose_tot / vi_adipose - pv_adipose_tot / vv_adipose) +
-      fq_adipose * (part_tot / vv_art - pv_adipose_tot / vv_adipose)
-    d/dt(pv_heart_tot) <- ps_heart * (pint_heart_tot / vi_heart - pv_heart_tot / vv_heart) +
-      fq_heart * (part_tot / vv_art - pv_heart_tot / vv_heart)
-    d/dt(pv_bone_tot) <- ps_bone * (pint_bone_tot / vi_bone - pv_bone_tot / vv_bone) +
-      fq_bone * (part_tot / vv_art - pv_bone_tot / vv_bone)
-    d/dt(pv_kidney_tot) <- - pv_kidney_tot / vv_kidney * (f_fil + fq_kidney) +
-      fq_kidney * part_tot / vv_art +
-      f_reab * pintra_kidney_tot / vintra_kidney
-    d/dt(pv_brain_tot) <- fq_brain * (part_tot / vv_art - pv_brain_tot / vv_brain)
+    d/dt(pv_tumor_total) <- ps_tumor * (pint_tumor_total / vi_tumor - pv_tumor_total / vv_tumor) +
+      fq_tumor * (part_total / vv_art - pv_tumor_total / vv_tumor)
+    d/dt(pv_liver_total) <- ps_liver * (pint_liver_total / vi_liver - pv_liver_total / vv_liver) +
+      fq_liver * part_total / vv_art + fq_spleen * pv_spleen_total / vv_spleen +
+      fq_gi * pv_gi_total / vv_gi -
+      (fq_liver + fq_spleen + fq_gi) * pv_liver_total / vv_liver
+    d/dt(pv_spleen_total) <- ps_spleen * (pint_spleen_total / vi_spleen - pv_spleen_total / vv_spleen) +
+      fq_spleen * (part_total / vv_art - pv_spleen_total / vv_spleen)
+    d/dt(pv_gi_total) <- ps_gi * (pint_gi_total / vi_gi - pv_gi_total / vv_gi) +
+      fq_gi * (part_total / vv_art - pv_gi_total / vv_gi)
+    d/dt(pv_muscle_total) <- ps_muscle * (pint_muscle_total / vi_muscle - pv_muscle_total / vv_muscle) +
+      fq_muscle * (part_total / vv_art - pv_muscle_total / vv_muscle)
+    d/dt(pv_redmarrow_total) <- ps_redmarrow * (pint_redmarrow_total / vi_redmarrow - pv_redmarrow_total / vv_redmarrow) +
+      fq_redmarrow * (part_total / vv_art - pv_redmarrow_total / vv_redmarrow)
+    d/dt(pv_reprod_total) <- ps_reprod * (pint_reprod_total / vi_reprod - pv_reprod_total / vv_reprod) +
+      fq_reprod * (part_total / vv_art - pv_reprod_total / vv_reprod)
+    d/dt(pv_adrenals_total) <- ps_adrenals * (pint_adrenals_total / vi_adrenals - pv_adrenals_total / vv_adrenals) +
+      fq_adrenals * (part_total / vv_art - pv_adrenals_total / vv_adrenals)
+    d/dt(pv_rest_total) <- ps_rest * (pint_rest_total / vi_rest - pv_rest_total / vv_rest) +
+      fq_rest * (part_total / vv_art - pv_rest_total / vv_rest)
+    d/dt(pv_lungs_total) <- ps_lungs * (pint_lungs_total / vi_lungs - pv_lungs_total / vv_lungs) +
+      fq_total * (pven_total / vv_ven - pv_lungs_total / vv_lungs)
+    d/dt(pv_skin_total) <- ps_skin * (pint_skin_total / vi_skin - pv_skin_total / vv_skin) +
+      fq_skin * (part_total / vv_art - pv_skin_total / vv_skin)
+    d/dt(pv_adipose_total) <- ps_adipose * (pint_adipose_total / vi_adipose - pv_adipose_total / vv_adipose) +
+      fq_adipose * (part_total / vv_art - pv_adipose_total / vv_adipose)
+    d/dt(pv_heart_total) <- ps_heart * (pint_heart_total / vi_heart - pv_heart_total / vv_heart) +
+      fq_heart * (part_total / vv_art - pv_heart_total / vv_heart)
+    d/dt(pv_bone_total) <- ps_bone * (pint_bone_total / vi_bone - pv_bone_total / vv_bone) +
+      fq_bone * (part_total / vv_art - pv_bone_total / vv_bone)
+    d/dt(pv_kidney_total) <- - pv_kidney_total / vv_kidney * (f_fil + fq_kidney) +
+      fq_kidney * part_total / vv_art +
+      f_reab * pintra_kidney_total / vintra_kidney
+    d/dt(pv_brain_total) <- fq_brain * (part_total / vv_art - pv_brain_total / vv_brain)
 
     # Free peptide, interstitial. Equation S11 where sst2 is expressed,
     # equation S10 where it is not, equation S9 for the kidneys.
-    d/dt(pint_tumor_tot) <- - kon * pint_tumor_tot * rfree_tumor / vi_tumor + koff * rp_tumor_tot +
-      ps_tumor * (pv_tumor_tot / vv_tumor - pint_tumor_tot / vi_tumor)
-    d/dt(pint_liver_tot) <- - kon * pint_liver_tot * rfree_liver / vi_liver + koff * rp_liver_tot +
-      ps_liver * (pv_liver_tot / vv_liver - pint_liver_tot / vi_liver)
-    d/dt(pint_spleen_tot) <- - kon * pint_spleen_tot * rfree_spleen / vi_spleen + koff * rp_spleen_tot +
-      ps_spleen * (pv_spleen_tot / vv_spleen - pint_spleen_tot / vi_spleen)
-    d/dt(pint_gi_tot) <- - kon * pint_gi_tot * rfree_gi / vi_gi + koff * rp_gi_tot +
-      ps_gi * (pv_gi_tot / vv_gi - pint_gi_tot / vi_gi)
-    d/dt(pint_muscle_tot) <- - kon * pint_muscle_tot * rfree_muscle / vi_muscle + koff * rp_muscle_tot +
-      ps_muscle * (pv_muscle_tot / vv_muscle - pint_muscle_tot / vi_muscle)
-    d/dt(pint_redmarrow_tot) <- - kon * pint_redmarrow_tot * rfree_redmarrow / vi_redmarrow + koff * rp_redmarrow_tot +
-      ps_redmarrow * (pv_redmarrow_tot / vv_redmarrow - pint_redmarrow_tot / vi_redmarrow)
-    d/dt(pint_reprod_tot) <- - kon * pint_reprod_tot * rfree_reprod / vi_reprod + koff * rp_reprod_tot +
-      ps_reprod * (pv_reprod_tot / vv_reprod - pint_reprod_tot / vi_reprod)
-    d/dt(pint_adrenals_tot) <- - kon * pint_adrenals_tot * rfree_adrenals / vi_adrenals + koff * rp_adrenals_tot +
-      ps_adrenals * (pv_adrenals_tot / vv_adrenals - pint_adrenals_tot / vi_adrenals)
-    d/dt(pint_rest_tot) <- - kon * pint_rest_tot * rfree_rest / vi_rest + koff * rp_rest_tot +
-      ps_rest * (pv_rest_tot / vv_rest - pint_rest_tot / vi_rest)
-    d/dt(pint_kidney_tot) <- - kon * pint_kidney_tot * rfree_kidney / vi_kidney + koff * rp_kidney_tot +
-      f_fil * (pv_kidney_tot / vv_kidney - pint_kidney_tot / vi_kidney)
-    d/dt(pint_lungs_tot) <- ps_lungs * (pv_lungs_tot / vv_lungs - pint_lungs_tot / vi_lungs)
-    d/dt(pint_skin_tot) <- ps_skin * (pv_skin_tot / vv_skin - pint_skin_tot / vi_skin)
-    d/dt(pint_adipose_tot) <- ps_adipose * (pv_adipose_tot / vv_adipose - pint_adipose_tot / vi_adipose)
-    d/dt(pint_heart_tot) <- ps_heart * (pv_heart_tot / vv_heart - pint_heart_tot / vi_heart)
-    d/dt(pint_bone_tot) <- ps_bone * (pv_bone_tot / vv_bone - pint_bone_tot / vi_bone)
+    d/dt(pint_tumor_total) <- - kon * pint_tumor_total * tumor_target_unbound / vi_tumor + koff * rp_tumor_total +
+      ps_tumor * (pv_tumor_total / vv_tumor - pint_tumor_total / vi_tumor)
+    d/dt(pint_liver_total) <- - kon * pint_liver_total * liver_target_unbound / vi_liver + koff * rp_liver_total +
+      ps_liver * (pv_liver_total / vv_liver - pint_liver_total / vi_liver)
+    d/dt(pint_spleen_total) <- - kon * pint_spleen_total * spleen_target_unbound / vi_spleen + koff * rp_spleen_total +
+      ps_spleen * (pv_spleen_total / vv_spleen - pint_spleen_total / vi_spleen)
+    d/dt(pint_gi_total) <- - kon * pint_gi_total * gi_target_unbound / vi_gi + koff * rp_gi_total +
+      ps_gi * (pv_gi_total / vv_gi - pint_gi_total / vi_gi)
+    d/dt(pint_muscle_total) <- - kon * pint_muscle_total * muscle_target_unbound / vi_muscle + koff * rp_muscle_total +
+      ps_muscle * (pv_muscle_total / vv_muscle - pint_muscle_total / vi_muscle)
+    d/dt(pint_redmarrow_total) <- - kon * pint_redmarrow_total * redmarrow_target_unbound / vi_redmarrow + koff * rp_redmarrow_total +
+      ps_redmarrow * (pv_redmarrow_total / vv_redmarrow - pint_redmarrow_total / vi_redmarrow)
+    d/dt(pint_reprod_total) <- - kon * pint_reprod_total * reprod_target_unbound / vi_reprod + koff * rp_reprod_total +
+      ps_reprod * (pv_reprod_total / vv_reprod - pint_reprod_total / vi_reprod)
+    d/dt(pint_adrenals_total) <- - kon * pint_adrenals_total * adrenals_target_unbound / vi_adrenals + koff * rp_adrenals_total +
+      ps_adrenals * (pv_adrenals_total / vv_adrenals - pint_adrenals_total / vi_adrenals)
+    d/dt(pint_rest_total) <- - kon * pint_rest_total * rest_target_unbound / vi_rest + koff * rp_rest_total +
+      ps_rest * (pv_rest_total / vv_rest - pint_rest_total / vi_rest)
+    d/dt(pint_kidney_total) <- - kon * pint_kidney_total * kidney_target_unbound / vi_kidney + koff * rp_kidney_total +
+      f_fil * (pv_kidney_total / vv_kidney - pint_kidney_total / vi_kidney)
+    d/dt(pint_lungs_total) <- ps_lungs * (pv_lungs_total / vv_lungs - pint_lungs_total / vi_lungs)
+    d/dt(pint_skin_total) <- ps_skin * (pv_skin_total / vv_skin - pint_skin_total / vi_skin)
+    d/dt(pint_adipose_total) <- ps_adipose * (pv_adipose_total / vv_adipose - pint_adipose_total / vi_adipose)
+    d/dt(pint_heart_total) <- ps_heart * (pv_heart_total / vv_heart - pint_heart_total / vi_heart)
+    d/dt(pint_bone_total) <- ps_bone * (pv_bone_total / vv_bone - pint_bone_total / vi_bone)
 
     # Peptide bound to sst2 on the cell surface, equation S3.
-    d/dt(rp_tumor_tot) <- kon * pint_tumor_tot * rfree_tumor / vi_tumor -
-      (koff + kint_tumor) * rp_tumor_tot
-    d/dt(rp_liver_tot) <- kon * pint_liver_tot * rfree_liver / vi_liver -
-      (koff + kint_nt) * rp_liver_tot
-    d/dt(rp_spleen_tot) <- kon * pint_spleen_tot * rfree_spleen / vi_spleen -
-      (koff + kint_nt) * rp_spleen_tot
-    d/dt(rp_gi_tot) <- kon * pint_gi_tot * rfree_gi / vi_gi -
-      (koff + kint_nt) * rp_gi_tot
-    d/dt(rp_muscle_tot) <- kon * pint_muscle_tot * rfree_muscle / vi_muscle -
-      (koff + kint_nt) * rp_muscle_tot
-    d/dt(rp_redmarrow_tot) <- kon * pint_redmarrow_tot * rfree_redmarrow / vi_redmarrow -
-      (koff + kint_nt) * rp_redmarrow_tot
-    d/dt(rp_reprod_tot) <- kon * pint_reprod_tot * rfree_reprod / vi_reprod -
-      (koff + kint_nt) * rp_reprod_tot
-    d/dt(rp_adrenals_tot) <- kon * pint_adrenals_tot * rfree_adrenals / vi_adrenals -
-      (koff + kint_nt) * rp_adrenals_tot
-    d/dt(rp_rest_tot) <- kon * pint_rest_tot * rfree_rest / vi_rest -
-      (koff + kint_nt) * rp_rest_tot
-    d/dt(rp_kidney_tot) <- kon * pint_kidney_tot * rfree_kidney / vi_kidney -
-      (koff + kint_nt) * rp_kidney_tot
+    d/dt(rp_tumor_total) <- kon * pint_tumor_total * tumor_target_unbound / vi_tumor -
+      (koff + kint_tumor) * rp_tumor_total
+    d/dt(rp_liver_total) <- kon * pint_liver_total * liver_target_unbound / vi_liver -
+      (koff + kint_nt) * rp_liver_total
+    d/dt(rp_spleen_total) <- kon * pint_spleen_total * spleen_target_unbound / vi_spleen -
+      (koff + kint_nt) * rp_spleen_total
+    d/dt(rp_gi_total) <- kon * pint_gi_total * gi_target_unbound / vi_gi -
+      (koff + kint_nt) * rp_gi_total
+    d/dt(rp_muscle_total) <- kon * pint_muscle_total * muscle_target_unbound / vi_muscle -
+      (koff + kint_nt) * rp_muscle_total
+    d/dt(rp_redmarrow_total) <- kon * pint_redmarrow_total * redmarrow_target_unbound / vi_redmarrow -
+      (koff + kint_nt) * rp_redmarrow_total
+    d/dt(rp_reprod_total) <- kon * pint_reprod_total * reprod_target_unbound / vi_reprod -
+      (koff + kint_nt) * rp_reprod_total
+    d/dt(rp_adrenals_total) <- kon * pint_adrenals_total * adrenals_target_unbound / vi_adrenals -
+      (koff + kint_nt) * rp_adrenals_total
+    d/dt(rp_rest_total) <- kon * pint_rest_total * rest_target_unbound / vi_rest -
+      (koff + kint_nt) * rp_rest_total
+    d/dt(rp_kidney_total) <- kon * pint_kidney_total * kidney_target_unbound / vi_kidney -
+      (koff + kint_nt) * rp_kidney_total
 
     # Internalised peptide, equation S2. Degraded peptide and released free
     # radionuclide are assumed cleared from the body directly.
-    d/dt(pintern_tumor_tot) <- kint_tumor * rp_tumor_tot - kdeg_tumor * pintern_tumor_tot
-    d/dt(pintern_liver_tot) <- kint_nt * rp_liver_tot - kdeg_nt * pintern_liver_tot
-    d/dt(pintern_spleen_tot) <- kint_nt * rp_spleen_tot - kdeg_nt * pintern_spleen_tot
-    d/dt(pintern_gi_tot) <- kint_nt * rp_gi_tot - kdeg_nt * pintern_gi_tot
-    d/dt(pintern_muscle_tot) <- kint_nt * rp_muscle_tot - kdeg_nt * pintern_muscle_tot
-    d/dt(pintern_redmarrow_tot) <- kint_nt * rp_redmarrow_tot - kdeg_nt * pintern_redmarrow_tot
-    d/dt(pintern_reprod_tot) <- kint_nt * rp_reprod_tot - kdeg_nt * pintern_reprod_tot
-    d/dt(pintern_adrenals_tot) <- kint_nt * rp_adrenals_tot - kdeg_nt * pintern_adrenals_tot
-    d/dt(pintern_rest_tot) <- kint_nt * rp_rest_tot - kdeg_nt * pintern_rest_tot
-    d/dt(pintern_kidney_tot) <- kint_nt * rp_kidney_tot - kdeg_nt * pintern_kidney_tot
+    d/dt(pintern_tumor_total) <- kint_tumor * rp_tumor_total - kdeg_tumor * pintern_tumor_total
+    d/dt(pintern_liver_total) <- kint_nt * rp_liver_total - kdeg_nt * pintern_liver_total
+    d/dt(pintern_spleen_total) <- kint_nt * rp_spleen_total - kdeg_nt * pintern_spleen_total
+    d/dt(pintern_gi_total) <- kint_nt * rp_gi_total - kdeg_nt * pintern_gi_total
+    d/dt(pintern_muscle_total) <- kint_nt * rp_muscle_total - kdeg_nt * pintern_muscle_total
+    d/dt(pintern_redmarrow_total) <- kint_nt * rp_redmarrow_total - kdeg_nt * pintern_redmarrow_total
+    d/dt(pintern_reprod_total) <- kint_nt * rp_reprod_total - kdeg_nt * pintern_reprod_total
+    d/dt(pintern_adrenals_total) <- kint_nt * rp_adrenals_total - kdeg_nt * pintern_adrenals_total
+    d/dt(pintern_rest_total) <- kint_nt * rp_rest_total - kdeg_nt * pintern_rest_total
+    d/dt(pintern_kidney_total) <- kint_nt * rp_kidney_total - kdeg_nt * pintern_kidney_total
 
     # Unspecific uptake into the proximal tubular cells, equation S12.
-    d/dt(pintra_kidney_tot) <- f_reab * (pint_kidney_tot / vi_kidney - pintra_kidney_tot / vintra_kidney)
+    d/dt(pintra_kidney_total) <- f_reab * (pint_kidney_total / vi_kidney - pintra_kidney_total / vintra_kidney)
 
     # Arteries (S8), veins (S7) and the serum-protein-bound pool (S13).
-    d/dt(part_tot) <- fq_total * (pv_lungs_tot / vv_lungs - part_tot / vv_art)
-    d/dt(pven_tot) <- - kpr * pven_tot - fq_total * pven_tot / vv_ven +
-      fq_tumor * pv_tumor_tot / vv_tumor + fq_muscle * pv_muscle_tot / vv_muscle +
-      fq_redmarrow * pv_redmarrow_tot / vv_redmarrow + fq_reprod * pv_reprod_tot / vv_reprod +
-      fq_adrenals * pv_adrenals_tot / vv_adrenals + fq_rest * pv_rest_tot / vv_rest +
-      fq_kidney * pv_kidney_tot / vv_kidney + fq_skin * pv_skin_tot / vv_skin +
-      fq_adipose * pv_adipose_tot / vv_adipose + fq_heart * pv_heart_tot / vv_heart +
-      fq_bone * pv_bone_tot / vv_bone + (fq_liver + fq_spleen + fq_gi) * pv_liver_tot / vv_liver +
-      fq_brain * pv_brain_tot / vv_brain
-    d/dt(pprp_tot) <- kpr * pven_tot
+    d/dt(part_total) <- fq_total * (pv_lungs_total / vv_lungs - part_total / vv_art)
+    d/dt(pven_total) <- - kpr * pven_total - fq_total * pven_total / vv_ven +
+      fq_tumor * pv_tumor_total / vv_tumor + fq_muscle * pv_muscle_total / vv_muscle +
+      fq_redmarrow * pv_redmarrow_total / vv_redmarrow + fq_reprod * pv_reprod_total / vv_reprod +
+      fq_adrenals * pv_adrenals_total / vv_adrenals + fq_rest * pv_rest_total / vv_rest +
+      fq_kidney * pv_kidney_total / vv_kidney + fq_skin * pv_skin_total / vv_skin +
+      fq_adipose * pv_adipose_total / vv_adipose + fq_heart * pv_heart_total / vv_heart +
+      fq_bone * pv_bone_total / vv_bone + (fq_liver + fq_spleen + fq_gi) * pv_liver_total / vv_liver +
+      fq_brain * pv_brain_total / vv_brain
+    d/dt(pprp_total) <- kpr * pven_total
 
     # Bookkeeping states (not in the paper): cumulative urinary excretion and
     # cumulative loss by degradation, so that mass balance can be checked.
-    d/dt(urine_tot) <- f_exc * pint_kidney_tot / vi_kidney
-    d/dt(cleared_tot) <-
-      kdeg_tumor * pintern_tumor_tot + kdeg_nt * pintern_liver_tot +
-      kdeg_nt * pintern_spleen_tot + kdeg_nt * pintern_gi_tot +
-      kdeg_nt * pintern_muscle_tot + kdeg_nt * pintern_redmarrow_tot +
-      kdeg_nt * pintern_reprod_tot + kdeg_nt * pintern_adrenals_tot +
-      kdeg_nt * pintern_rest_tot + kdeg_nt * pintern_kidney_tot
+    d/dt(urine_total) <- f_exc * pint_kidney_total / vi_kidney
+    d/dt(cleared_total) <-
+      kdeg_tumor * pintern_tumor_total + kdeg_nt * pintern_liver_total +
+      kdeg_nt * pintern_spleen_total + kdeg_nt * pintern_gi_total +
+      kdeg_nt * pintern_muscle_total + kdeg_nt * pintern_redmarrow_total +
+      kdeg_nt * pintern_reprod_total + kdeg_nt * pintern_adrenals_total +
+      kdeg_nt * pintern_rest_total + kdeg_nt * pintern_kidney_total
 
     # ---- labelled peptide (fraction of injected activity) ----------
 
@@ -1377,25 +1377,25 @@ Budiansah_2025_dotatate_pbpk <- function() {
 
     # Free peptide, interstitial. Equation S11 where sst2 is expressed,
     # equation S10 where it is not, equation S9 for the kidneys.
-    d/dt(pint_tumor_lab) <- - kon * pint_tumor_lab * rfree_tumor / vi_tumor + koff * rp_tumor_lab +
+    d/dt(pint_tumor_lab) <- - kon * pint_tumor_lab * tumor_target_unbound / vi_tumor + koff * rp_tumor_lab +
       ps_tumor * (pv_tumor_lab / vv_tumor - pint_tumor_lab / vi_tumor) - lambda_phy * pint_tumor_lab
-    d/dt(pint_liver_lab) <- - kon * pint_liver_lab * rfree_liver / vi_liver + koff * rp_liver_lab +
+    d/dt(pint_liver_lab) <- - kon * pint_liver_lab * liver_target_unbound / vi_liver + koff * rp_liver_lab +
       ps_liver * (pv_liver_lab / vv_liver - pint_liver_lab / vi_liver) - lambda_phy * pint_liver_lab
-    d/dt(pint_spleen_lab) <- - kon * pint_spleen_lab * rfree_spleen / vi_spleen + koff * rp_spleen_lab +
+    d/dt(pint_spleen_lab) <- - kon * pint_spleen_lab * spleen_target_unbound / vi_spleen + koff * rp_spleen_lab +
       ps_spleen * (pv_spleen_lab / vv_spleen - pint_spleen_lab / vi_spleen) - lambda_phy * pint_spleen_lab
-    d/dt(pint_gi_lab) <- - kon * pint_gi_lab * rfree_gi / vi_gi + koff * rp_gi_lab +
+    d/dt(pint_gi_lab) <- - kon * pint_gi_lab * gi_target_unbound / vi_gi + koff * rp_gi_lab +
       ps_gi * (pv_gi_lab / vv_gi - pint_gi_lab / vi_gi) - lambda_phy * pint_gi_lab
-    d/dt(pint_muscle_lab) <- - kon * pint_muscle_lab * rfree_muscle / vi_muscle + koff * rp_muscle_lab +
+    d/dt(pint_muscle_lab) <- - kon * pint_muscle_lab * muscle_target_unbound / vi_muscle + koff * rp_muscle_lab +
       ps_muscle * (pv_muscle_lab / vv_muscle - pint_muscle_lab / vi_muscle) - lambda_phy * pint_muscle_lab
-    d/dt(pint_redmarrow_lab) <- - kon * pint_redmarrow_lab * rfree_redmarrow / vi_redmarrow + koff * rp_redmarrow_lab +
+    d/dt(pint_redmarrow_lab) <- - kon * pint_redmarrow_lab * redmarrow_target_unbound / vi_redmarrow + koff * rp_redmarrow_lab +
       ps_redmarrow * (pv_redmarrow_lab / vv_redmarrow - pint_redmarrow_lab / vi_redmarrow) - lambda_phy * pint_redmarrow_lab
-    d/dt(pint_reprod_lab) <- - kon * pint_reprod_lab * rfree_reprod / vi_reprod + koff * rp_reprod_lab +
+    d/dt(pint_reprod_lab) <- - kon * pint_reprod_lab * reprod_target_unbound / vi_reprod + koff * rp_reprod_lab +
       ps_reprod * (pv_reprod_lab / vv_reprod - pint_reprod_lab / vi_reprod) - lambda_phy * pint_reprod_lab
-    d/dt(pint_adrenals_lab) <- - kon * pint_adrenals_lab * rfree_adrenals / vi_adrenals + koff * rp_adrenals_lab +
+    d/dt(pint_adrenals_lab) <- - kon * pint_adrenals_lab * adrenals_target_unbound / vi_adrenals + koff * rp_adrenals_lab +
       ps_adrenals * (pv_adrenals_lab / vv_adrenals - pint_adrenals_lab / vi_adrenals) - lambda_phy * pint_adrenals_lab
-    d/dt(pint_rest_lab) <- - kon * pint_rest_lab * rfree_rest / vi_rest + koff * rp_rest_lab +
+    d/dt(pint_rest_lab) <- - kon * pint_rest_lab * rest_target_unbound / vi_rest + koff * rp_rest_lab +
       ps_rest * (pv_rest_lab / vv_rest - pint_rest_lab / vi_rest) - lambda_phy * pint_rest_lab
-    d/dt(pint_kidney_lab) <- - kon * pint_kidney_lab * rfree_kidney / vi_kidney + koff * rp_kidney_lab +
+    d/dt(pint_kidney_lab) <- - kon * pint_kidney_lab * kidney_target_unbound / vi_kidney + koff * rp_kidney_lab +
       f_fil * (pv_kidney_lab / vv_kidney - pint_kidney_lab / vi_kidney) - lambda_phy * pint_kidney_lab
     d/dt(pint_lungs_lab) <- ps_lungs * (pv_lungs_lab / vv_lungs - pint_lungs_lab / vi_lungs) - lambda_phy * pint_lungs_lab
     d/dt(pint_skin_lab) <- ps_skin * (pv_skin_lab / vv_skin - pint_skin_lab / vi_skin) - lambda_phy * pint_skin_lab
@@ -1404,25 +1404,25 @@ Budiansah_2025_dotatate_pbpk <- function() {
     d/dt(pint_bone_lab) <- ps_bone * (pv_bone_lab / vv_bone - pint_bone_lab / vi_bone) - lambda_phy * pint_bone_lab
 
     # Peptide bound to sst2 on the cell surface, equation S3.
-    d/dt(rp_tumor_lab) <- kon * pint_tumor_lab * rfree_tumor / vi_tumor -
+    d/dt(rp_tumor_lab) <- kon * pint_tumor_lab * tumor_target_unbound / vi_tumor -
       (koff + kint_tumor) * rp_tumor_lab - lambda_phy * rp_tumor_lab
-    d/dt(rp_liver_lab) <- kon * pint_liver_lab * rfree_liver / vi_liver -
+    d/dt(rp_liver_lab) <- kon * pint_liver_lab * liver_target_unbound / vi_liver -
       (koff + kint_nt) * rp_liver_lab - lambda_phy * rp_liver_lab
-    d/dt(rp_spleen_lab) <- kon * pint_spleen_lab * rfree_spleen / vi_spleen -
+    d/dt(rp_spleen_lab) <- kon * pint_spleen_lab * spleen_target_unbound / vi_spleen -
       (koff + kint_nt) * rp_spleen_lab - lambda_phy * rp_spleen_lab
-    d/dt(rp_gi_lab) <- kon * pint_gi_lab * rfree_gi / vi_gi -
+    d/dt(rp_gi_lab) <- kon * pint_gi_lab * gi_target_unbound / vi_gi -
       (koff + kint_nt) * rp_gi_lab - lambda_phy * rp_gi_lab
-    d/dt(rp_muscle_lab) <- kon * pint_muscle_lab * rfree_muscle / vi_muscle -
+    d/dt(rp_muscle_lab) <- kon * pint_muscle_lab * muscle_target_unbound / vi_muscle -
       (koff + kint_nt) * rp_muscle_lab - lambda_phy * rp_muscle_lab
-    d/dt(rp_redmarrow_lab) <- kon * pint_redmarrow_lab * rfree_redmarrow / vi_redmarrow -
+    d/dt(rp_redmarrow_lab) <- kon * pint_redmarrow_lab * redmarrow_target_unbound / vi_redmarrow -
       (koff + kint_nt) * rp_redmarrow_lab - lambda_phy * rp_redmarrow_lab
-    d/dt(rp_reprod_lab) <- kon * pint_reprod_lab * rfree_reprod / vi_reprod -
+    d/dt(rp_reprod_lab) <- kon * pint_reprod_lab * reprod_target_unbound / vi_reprod -
       (koff + kint_nt) * rp_reprod_lab - lambda_phy * rp_reprod_lab
-    d/dt(rp_adrenals_lab) <- kon * pint_adrenals_lab * rfree_adrenals / vi_adrenals -
+    d/dt(rp_adrenals_lab) <- kon * pint_adrenals_lab * adrenals_target_unbound / vi_adrenals -
       (koff + kint_nt) * rp_adrenals_lab - lambda_phy * rp_adrenals_lab
-    d/dt(rp_rest_lab) <- kon * pint_rest_lab * rfree_rest / vi_rest -
+    d/dt(rp_rest_lab) <- kon * pint_rest_lab * rest_target_unbound / vi_rest -
       (koff + kint_nt) * rp_rest_lab - lambda_phy * rp_rest_lab
-    d/dt(rp_kidney_lab) <- kon * pint_kidney_lab * rfree_kidney / vi_kidney -
+    d/dt(rp_kidney_lab) <- kon * pint_kidney_lab * kidney_target_unbound / vi_kidney -
       (koff + kint_nt) * rp_kidney_lab - lambda_phy * rp_kidney_lab
 
     # Internalised peptide, equation S2. Degraded peptide and released free
@@ -1524,8 +1524,8 @@ Budiansah_2025_dotatate_pbpk <- function() {
 
     # Total peptide still in the body, used for mass-balance checking and
     # for receptor-occupancy diagnostics.
-    occ_tumor  <- rp_tumor_tot / r0_tumor
-    occ_kidney <- rp_kidney_tot / r0_kidney
+    occ_tumor  <- rp_tumor_total / r0_tumor
+    occ_kidney <- rp_kidney_total / r0_kidney
 
     # =====================================================================
     # 5. Residual error. Equation 2 is purely proportional, and setting II

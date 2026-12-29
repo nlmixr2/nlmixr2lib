@@ -157,9 +157,9 @@ Chauzy_2022_polymyxinB_mouse <- function() {
     label("Proportional residual SD, total PMB concentration (fraction)") # Table 1: 24% (RSE 11.4%)
     addSd <- 0.0115
     label("Additive residual SD, total PMB concentration (mg/L)") # Table 1: 0.0115 mg/L (RSE 40.6%)
-    propSd_Cu <- 0.35
+    propSd_Cc_unbound <- 0.35
     label("Proportional residual SD, unbound PMB concentration (fraction)") # Table 1: 35% (RSE 14.7%)
-    addSd_Cu <- 0.0457
+    addSd_Cc_unbound <- 0.0457
     label("Additive residual SD, unbound PMB concentration (mg/L)") # Table 1: 0.0457 mg/L (RSE 36.8%)
     addSd_log_cfu <- sqrt(1.63)
     label("Additive residual SD on the log10 bacterial count per thigh (log10 CFU)") # Table 2: sigma = 1.63, a NONMEM SIGMA variance (SD 1.277): the 80% PIs of the Figure 3 VPCs are +/-1.64 log10 wide
@@ -186,14 +186,14 @@ Chauzy_2022_polymyxinB_mouse <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     # Bacterial sub-model (Equations 2, 5 and 6).
     knet <- exp(lknet)
     bmax <- 10^log10_cfumax
     gamma <- exp(lgamma)
     kslope <- slope + cov_inoc_slope * (INOC_NOMINAL_LOG10CFU_THIGH - 6)
-    kpmb <- kslope * Cu^gamma
+    kpmb <- kslope * Cc_unbound^gamma
 
     d/dt(bact) <- knet * (1 - bact / bmax) * bact - kpmb * bact
     bact(0) <- 10^INOC_LOG10CFU_THIGH
@@ -201,7 +201,7 @@ Chauzy_2022_polymyxinB_mouse <- function() {
     log_cfu <- log10(bact)
 
     Cc ~ add(addSd) + prop(propSd)
-    Cu ~ add(addSd_Cu) + prop(propSd_Cu)
+    Cc_unbound ~ add(addSd_Cc_unbound) + prop(propSd_Cc_unbound)
     log_cfu ~ add(addSd_log_cfu)
   })
 }

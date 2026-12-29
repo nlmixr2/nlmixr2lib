@@ -66,7 +66,7 @@ collects the key values (all from Buet 2026 Table 2 unless noted).
 | `lkout_vwf` (Kout,VWF) | 0.092 1/h | Table 2, Fixed effects |
 | `ksyn_pool` (Ksynt,pool) | 0.087 1/h | Not tabulated; calibrated to Figure 2B (see Assumptions) |
 | `lrbase_fviii` (baseline FVIII, female) | 0.38 IU/mL | Table 2, Fixed effects |
-| `kout_free` (Kout,free) | 0.35 1/h (fixed) | Table 2, Fixed effects |
+| `kout_unbound` (Kout,free) | 0.35 1/h (fixed) | Table 2, Fixed effects |
 | `lkout_bound` (Kout,bound) | 0.15 1/h | Table 2, Fixed effects |
 | `kd_fviii_vwf` (KD) | 0.02 IU/mL (fixed) | Table 2, Fixed effects |
 | `alpha_fviii` | 1.28 | Table 2, Fixed effects |

@@ -125,24 +125,24 @@ Feldmuller_2025_zabedosertib <- function() {
     kon_irak4 <- koff_irak4 / kd_irak4
 
     # Unbound and bound concentrations in uM (mg/L / (g/mol) * 1000)
-    cu_um <- central / vc / mw * 1000
-    cb_um <- complex_agp / vc / mw * 1000
+    cc_unbound_um <- central / vc / mw * 1000
+    cc_bound_um <- complex_agp / vc / mw * 1000
 
     # Net binding flux in uM/h, converted to mg/h for the amount states
-    bind_um <- kon_pb * cu_um * (bmax_pb - cb_um) - koff_pb * cb_um
+    bind_um <- kon_pb * cc_unbound_um * (bmax_pb - cc_bound_um) - koff_pb * cc_bound_um
     bind_mg <- bind_um * vc * mw / 1000
 
     d/dt(depot) <- -ka * depot
     d/dt(transit1) <- ka * depot - ka * transit1
     d/dt(central) <- ka * transit1 - kel * central - bind_mg
     d/dt(complex_agp) <- bind_mg
-    d/dt(occ_irak4) <- kon_irak4 * cu_um * (1 - occ_irak4) - koff_irak4 * occ_irak4
+    d/dt(occ_irak4) <- kon_irak4 * cc_unbound_um * (1 - occ_irak4) - koff_irak4 * occ_irak4
 
     # Relative bioavailability falls with the per-administration dose amount;
     # podo(depot) is the unscaled amount of the current dose.
     f(depot) <- fmin_fdepot + (1 - fmin_fdepot) * exp(-log(2) / d50_fdepot * podo(depot))
 
-    Cu <- central / vc
+    Cc_unbound <- central / vc
     Cc <- (central + complex_agp) / vc
 
     addSd_cc <- addSd * (1 - STUDY_NCT03493269) + addSd_mad * STUDY_NCT03493269

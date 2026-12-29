@@ -94,9 +94,9 @@ Noe_1996_factor_viii <- function() {
 
     # Auxiliary derived quantities (algebraic; carried out at every solver
     # step for reporting and for the vignette's mass-balance checks).
-    total_viii <- viii
-    total_vwf  <- vwf
-    free_viii  <- fviii
-    bound_viii <- bviii
+    viii_total <- viii
+    vwf_total  <- vwf
+    viii_unbound  <- fviii
+    viii_bound <- bviii
   })
 }

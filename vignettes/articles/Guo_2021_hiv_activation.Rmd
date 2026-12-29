@@ -189,13 +189,13 @@ Every value is `fixed()` in the model files, because none was estimated.
 | `llambda_t` (`lambda`) | `log(1e4)` cells/mL/day | Table 1; Section 5.1 (`10^6 x 0.01`) |
 | `lkdeath` (`c`) | `log(0.01)` 1/day | Table 1 (Perelson et al. 1993) |
 | `lkel_virus` (`d`) | `log(23)` 1/day | Table 1 (Rong and Perelson 2009b) |
-| `lkfree` (`k2`) | `log(2.4e-8)` mL/copies/day | Table 1 (Rong and Perelson 2009b) |
+| `lk_cellfree` (`k2`) | `log(2.4e-8)` mL/copies/day | Table 1 (Rong and Perelson 2009b) |
 | `lkcell` (`k1`) | `log(2e-6)` mL/cells/day | Table 1 (Wang et al. 2017b) |
 | `lpvir` (`eta(1)`) | `log(2000)` copies/cell/day | Section 5.1, `eta(y) = 200 (11^y - 1)` |
 | `alpha_lat` (`alpha(0)`) | 0.001 1/day | Section 5.1, `alpha(x) = 1.001 - 0.001^x` |
 | `beta1`, `scale_density_infected` | 0.8, 0.2 | Section 5.1, Eq. 11 |
 | `scale_kernel_switch` | 0.1 | Section 5.1, Eq. 12; Table 1 |
-| `eps_free` (`xi`) | 1 | Table 1; Sections 5.1 and 5.3 |
+| `eps_cellfree` (`xi`) | 1 | Table 1; Sections 5.1 and 5.3 |
 | `a_eps` (`a`), model (1) | 1 | Section 5.2 sweeps `a` over 0-3 (Figure 1); 1 is an illustrative default |
 | `b_eps` (`b`), model (1) | 1 | Section 5.2 sweeps `b` over 0-3 (Figure 1); 1 is an illustrative default |
 | `eps_linear` | 0 | Selects the exponential (0) or linear (1) `eps(y)` of Section 5.2 |

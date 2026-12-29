@@ -42,7 +42,7 @@ Yamashita_2013_rifampicin_pbpk <- function() {
 
   vignette <- "Yamashita_2013_rifampicin_cyp3a4_ddi"
 
-  paper_specific_parameters <- c("lclr", "lf_ind", "lfup")
+  paper_specific_parameters <- c("lclr", "lf_ind", "lfu_plasma")
   units <- list(
     time = "h",
     dosing = "mg",
@@ -151,7 +151,7 @@ Yamashita_2013_rifampicin_pbpk <- function() {
     lclr <- fixed(log(1.8))
     label("Log renal clearance from blood (L/h)") # Methods: 'CLr ... assumed to be 1.8 L/h ... [47]'
 
-    lfup <- fixed(log(0.2))
+    lfu_plasma <- fixed(log(0.2))
     label("Log fraction unbound in plasma (fraction)") # Methods: 'fup ... 0.2 [47]'
 
     lq_liver <- fixed(log(96.6))
@@ -185,7 +185,7 @@ Yamashita_2013_rifampicin_pbpk <- function() {
     kout <- exp(lkout)
     f_ind <- exp(lf_ind)
     clr <- exp(lclr)
-    fup <- exp(lfup)
+    fu_plasma <- exp(lfu_plasma)
     q_liver <- exp(lq_liver)
     v_liver <- exp(lv_liver)
 
@@ -195,7 +195,7 @@ Yamashita_2013_rifampicin_pbpk <- function() {
     # Unbound liver concentration (mg/L); this is the quantity (Eq. 22) that
     # drives both the auto-induction of Vmax and, in the companion induction
     # model, CYP3A4 induction. Exposed so the vignette can couple the models.
-    cuh <- fup * ch / kp_h
+    cuh <- fu_plasma * ch / kp_h
 
     # First-order oral absorption from gut into the liver (Eq. 16 absorption
     # term, written here as ka * depot with the dose placed in depot). The

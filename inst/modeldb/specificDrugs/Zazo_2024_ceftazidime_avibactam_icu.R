@@ -169,7 +169,7 @@ Zazo_2024_ceftazidime_avibactam_icu <- function() {
     # no $SIGMA to transcribe. Fixed at zero rather than invented.
     addSd_Cc_caz    <- fixed(0); label("Additive residual SD on the ceftazidime concentration; not reported by the source (mg/L)")
     addSd_Cc_avi    <- fixed(0); label("Additive residual SD on the avibactam concentration; not reported by the source (mg/L)")
-    addSd_bactTotal <- fixed(0); label("Additive residual SD on the total bacterial density; not reported by the source (log10 CFU/mL)")
+    addSd_bact_total <- fixed(0); label("Additive residual SD on the total bacterial density; not reported by the source (log10 CFU/mL)")
   })
 
   model({
@@ -267,10 +267,10 @@ Zazo_2024_ceftazidime_avibactam_icu <- function() {
     # ---- 9. Outputs ----
     # Total bacterial density, the quantity reported in Tables 1 and 3
     # and plotted in Figures 1-4 panel 3.
-    bactTotal <- log10(p1 + p2)
+    bact_total <- log10(p1 + p2)
 
     Cc_caz ~ add(addSd_Cc_caz)
     Cc_avi ~ add(addSd_Cc_avi)
-    bactTotal ~ add(addSd_bactTotal)
+    bact_total ~ add(addSd_bact_total)
   })
 }

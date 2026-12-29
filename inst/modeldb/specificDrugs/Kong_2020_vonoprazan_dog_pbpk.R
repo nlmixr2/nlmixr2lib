@@ -243,9 +243,9 @@ Kong_2020_vonoprazan_dog_pbpk <- function() {
     # Unbound liver concentration as coded in the supplement
     # (Cliver / (Kpliver / Rb) * fub), in mg/mL. Km and Vmax are converted
     # from uM and nmol/min/mg to mg/mL and mg/min/mg with mw.
-    cu_liver <- fu * cv_liver
+    c_liver_unbound <- fu * cv_liver
     km_mass  <- km * mw * 1e-6
-    met_liver <- pbsf * vmax * mw * 1e-6 * cu_liver / (km_mass + cu_liver)
+    met_liver <- pbsf * vmax * mw * 1e-6 * c_liver_unbound / (km_mass + c_liver_unbound)
 
     # ================= Gut lumen (Eqs 15-16), amounts in mg ==============
     d/dt(stomach)  <- -ktr_stomach * stomach
@@ -300,8 +300,8 @@ Kong_2020_vonoprazan_dog_pbpk <- function() {
 
     # ================= PD: H+/K+-ATPase inhibition (Eq 22) ===============
     # Unbound extravascular stomach concentration in uM drives binding.
-    cu_stomach_um <- fu * c_ev_stomach * 1e6 / mw
-    d/dt(inhibition) <- kon * cu_stomach_um * (imax - inhibition) - koff * inhibition
+    c_stomach_unbound_um <- fu * c_ev_stomach * 1e6 / mw
+    d/dt(inhibition) <- kon * c_stomach_unbound_um * (imax - inhibition) - koff * inhibition
 
     # ================= Outputs ===========================================
     Cc <- 1e6 * c_venous / bpr            # venous plasma, ng/mL (supplement Cvenous / Rb)

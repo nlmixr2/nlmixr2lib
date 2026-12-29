@@ -50,6 +50,8 @@ ONE_MEANING_TWO_ROLES <- c(
   "mer",
   "mero",
   "plasma",
+  # Total target: a state where the model tracks it, a parameter where it is constant.
+  "target_total",
   "van"
 )
 

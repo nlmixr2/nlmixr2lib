@@ -90,7 +90,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | `kkill_nisin_susceptible`, `kkill_nisin_intermediate`, `kkill_nisin_resistant` | second-order nisin killing | L/(mg*h) |
 | `kc50`, `ic50_prot`, `ic50_k12` | half-effect concentrations | mg/L |
 | `REP`, `Fami`, `inh_k12`, `inh_rep`, `prot_pool` | dimensionless |  |
-| `cfumax`, `total0` | population scale / inoculum | CFU/mL |
+| `cfumax`, `cfu0_total` | population scale / inoculum | CFU/mL |
 | `log_cfu` | observation | log10 CFU/mL |
 
 Every bacterial-state ODE term has units `(1/h) * (CFU/mL) = (CFU/mL)/h`, matching `d/dt(state)`. The nisin second-order term `k2s * Cnis * state1` has units `L/(mg*h) * mg/L * CFU/mL = (CFU/mL)/h`. The protein-pool ODE has units of `(1/h) * (unitless) = (1/h)`. `k12 = 60 / MGT` carries 60 in (min/h), converting the mean generation time (min) to a rate (1/h).

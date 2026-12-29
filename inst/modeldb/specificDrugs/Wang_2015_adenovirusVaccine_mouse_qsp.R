@@ -255,8 +255,8 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     #   C(t)   = cpos + cneg             total tumor cell number
     #   Vol_t  = eps + st*C + vi*te3     tumor compartment volume (mm^3)
     # ===================================================================
-    ctot <- cpos + cneg
-    volt <- eps + st * ctot + vi * te3
+    c_total <- cpos + cneg
+    volt <- eps + st * c_total + vi * te3
 
     # Saturable adenovirus-antigen activation term, shared by eqs (1)-(2).
     lvsat <- lv / (lv + gamma)
@@ -284,11 +284,11 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
 
     # (4) Effector CD8+ T cells in blood.
     d/dt(te2) <- -kd3 * te2 + k_te1_te2 * (te1 * v_lymph_node / volb) - k_te2_te1 * te2 +
-      a32 * (cneg / (eps + ctot)) * (te3 * volt / volb) - k_te2_te3 * te2
+      a32 * (cneg / (eps + c_total)) * (te3 * volt / volb) - k_te2_te3 * te2
 
     # (5) MHC class I positive tumor cells.
     d/dt(cpos) <- k_cneg_cpos * (ifng / (ec50_ifng + ifng)) * cneg - kgrow_tumor * cpos -
-      kdeath_tumor * cpos - kkill_cpos * te3 * (cpos / (eps + ctot))
+      kdeath_tumor * cpos - kkill_cpos * te3 * (cpos / (eps + c_total))
 
     # (6) MHC class I negative tumor cells (logistic growth in the absence of
     #     vaccination; converts to MHC I positive with IFN-gamma assistance).
@@ -296,8 +296,8 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
       kgrow_tumor * cneg - k_crowding_cneg * cneg^2 + 2 * kgrow_tumor * cpos
 
     # (7) Effector CD8+ T cells in the tumor microenvironment.
-    d/dt(te3) <- k_te2_te3 * (te2 * volb / volt) - a32 * te3 * (cneg / (eps + ctot)) +
-      kgrow_te3 * (cpos / (eps + ctot)) * te3 - kdeath_te3 * te3
+    d/dt(te3) <- k_te2_te3 * (te2 * volb / volt) - a32 * te3 * (cneg / (eps + c_total)) +
+      kgrow_te3 * (cpos / (eps + c_total)) * te3 - kdeath_te3 * te3
 
     # (8) Interferon-gamma in the tumor.
     d/dt(ifng) <- -kdeg_ifng * ifng + ksyn_ifng * te3
@@ -323,8 +323,8 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     # beta1. The exact gene-expression equation is not printed; the
     # proportional reading is documented in the vignette Errata.
     # ===================================================================
-    tumor_vol <- st * ctot
-    tumor_cells <- ctot
+    tumor_vol <- st * c_total
+    tumor_cells <- c_total
     tcr_ln <- beta1 * te1
     tcr_blood <- beta1 * te2
     # Deterministic mechanism model: Wang 2015 reports no inter-subject

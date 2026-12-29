@@ -273,7 +273,7 @@ Fiandaca_2025_mRNABiTE_lcm <- function() {
     l_lnode <- c_lnlf * q_lu
 
     # Endosomal pinocytosis clearance per organ: CL_UP_ORG = CL_up * V_E_ORG
-    clu_ht <- clup * v_ht_e; clu_lu <- clup * v_lu_e; clu_mu <- clup * v_mu_e; clu_sk <- clup * v_sk_e; clu_ad <- clup * v_ad_e; clu_bo <- clup * v_bo_e; clu_br <- clup * v_br_e; clu_ki <- clup * v_ki_e; clu_li <- clup * v_li_e; clu_si <- clup * v_si_e; clu_lr <- clup * v_lr_e; clu_pa <- clup * v_pa_e; clu_th <- clup * v_th_e; clu_sp <- clup * v_sp_e; clu_ot <- clup * v_ot_e; clu_tu <- clup * v_tu_e
+    cl_uptake_ht <- clup * v_ht_e; cl_uptake_lu <- clup * v_lu_e; cl_uptake_mu <- clup * v_mu_e; cl_uptake_sk <- clup * v_sk_e; cl_uptake_ad <- clup * v_ad_e; cl_uptake_bo <- clup * v_bo_e; cl_uptake_br <- clup * v_br_e; cl_uptake_ki <- clup * v_ki_e; cl_uptake_li <- clup * v_li_e; cl_uptake_si <- clup * v_si_e; cl_uptake_lr <- clup * v_lr_e; cl_uptake_pa <- clup * v_pa_e; cl_uptake_th <- clup * v_th_e; cl_uptake_sp <- clup * v_sp_e; cl_uptake_ot <- clup * v_ot_e; cl_uptake_tu <- clup * v_tu_e
 
     # === 55 kDa BiTE two-pore transport constants ==========================
     # Parameters_collection_BiTEs_55kDa.m (Li & Shah 2019 Table 4, 55 kDa).
@@ -359,63 +359,63 @@ Fiandaca_2025_mRNABiTE_lcm <- function() {
     # Arterial supply is the lung vascular concentration for every organ
     # except the lung (supplied from central plasma) and the liver (which
     # also receives the portal return from gut, pancreas and spleen).
-    d/dt(vp_heart) <- q_ht * cv_lu - (q_ht - l_ht) * cv_ht - cltp_ht - clu_ht * cv_ht
-    d/dt(vp_lung) <- (q_lu + l_lu) * cv_p - q_lu * cv_lu - cltp_lu - clu_lu * cv_lu
-    d/dt(vp_muscle) <- q_mu * cv_lu - (q_mu - l_mu) * cv_mu - cltp_mu - clu_mu * cv_mu
-    d/dt(vp_skin) <- q_sk * cv_lu - (q_sk - l_sk) * cv_sk - cltp_sk - clu_sk * cv_sk
-    d/dt(vp_adipose) <- q_ad * cv_lu - (q_ad - l_ad) * cv_ad - cltp_ad - clu_ad * cv_ad
-    d/dt(vp_bone) <- q_bo * cv_lu - (q_bo - l_bo) * cv_bo - cltp_bo - clu_bo * cv_bo
-    d/dt(vp_brain) <- q_br * cv_lu - (q_br - l_br) * cv_br - cltp_br - clu_br * cv_br
+    d/dt(vp_heart) <- q_ht * cv_lu - (q_ht - l_ht) * cv_ht - cltp_ht - cl_uptake_ht * cv_ht
+    d/dt(vp_lung) <- (q_lu + l_lu) * cv_p - q_lu * cv_lu - cltp_lu - cl_uptake_lu * cv_lu
+    d/dt(vp_muscle) <- q_mu * cv_lu - (q_mu - l_mu) * cv_mu - cltp_mu - cl_uptake_mu * cv_mu
+    d/dt(vp_skin) <- q_sk * cv_lu - (q_sk - l_sk) * cv_sk - cltp_sk - cl_uptake_sk * cv_sk
+    d/dt(vp_adipose) <- q_ad * cv_lu - (q_ad - l_ad) * cv_ad - cltp_ad - cl_uptake_ad * cv_ad
+    d/dt(vp_bone) <- q_bo * cv_lu - (q_bo - l_bo) * cv_bo - cltp_bo - cl_uptake_bo * cv_bo
+    d/dt(vp_brain) <- q_br * cv_lu - (q_br - l_br) * cv_br - cltp_br - cl_uptake_br * cv_br
     # Kidney additionally clears by glomerular filtration (Eq 7)
     d/dt(vp_kidney) <- q_ki * cv_lu - (q_ki - l_ki) * cv_ki - cltp_ki -
-      (clu_ki + cl_r) * cv_ki
+      (cl_uptake_ki + cl_r) * cv_ki
     qvout_li <- (q_li - l_li) + q_li_upstream
     d/dt(vp_liver) <- q_li * cv_lu + (q_si - l_si) * cv_si + (q_lr - l_lr) * cv_lr + (q_pa - l_pa) * cv_pa + (q_sp - l_sp) * cv_sp -
-      qvout_li * cv_li - cltp_li - clu_li * cv_li
-    d/dt(vp_small_intestine) <- q_si * cv_lu - (q_si - l_si) * cv_si - cltp_si - clu_si * cv_si
-    d/dt(vp_large_intestine) <- q_lr * cv_lu - (q_lr - l_lr) * cv_lr - cltp_lr - clu_lr * cv_lr
-    d/dt(vp_pancreas) <- q_pa * cv_lu - (q_pa - l_pa) * cv_pa - cltp_pa - clu_pa * cv_pa
-    d/dt(vp_thymus) <- q_th * cv_lu - (q_th - l_th) * cv_th - cltp_th - clu_th * cv_th
-    d/dt(vp_spleen) <- q_sp * cv_lu - (q_sp - l_sp) * cv_sp - cltp_sp - clu_sp * cv_sp
-    d/dt(vp_other) <- q_ot * cv_lu - (q_ot - l_ot) * cv_ot - cltp_ot - clu_ot * cv_ot
+      qvout_li * cv_li - cltp_li - cl_uptake_li * cv_li
+    d/dt(vp_small_intestine) <- q_si * cv_lu - (q_si - l_si) * cv_si - cltp_si - cl_uptake_si * cv_si
+    d/dt(vp_large_intestine) <- q_lr * cv_lu - (q_lr - l_lr) * cv_lr - cltp_lr - cl_uptake_lr * cv_lr
+    d/dt(vp_pancreas) <- q_pa * cv_lu - (q_pa - l_pa) * cv_pa - cltp_pa - cl_uptake_pa * cv_pa
+    d/dt(vp_thymus) <- q_th * cv_lu - (q_th - l_th) * cv_th - cltp_th - cl_uptake_th * cv_th
+    d/dt(vp_spleen) <- q_sp * cv_lu - (q_sp - l_sp) * cv_sp - cltp_sp - cl_uptake_sp * cv_sp
+    d/dt(vp_other) <- q_ot * cv_lu - (q_ot - l_ot) * cv_ot - cltp_ot - cl_uptake_ot * cv_ot
 
     # === Tissue endosomal spaces (deposit dydt(16:30), Eq 4) ===============
     # Fluid-phase pinocytosis from both the vascular and interstitial side,
     # then lysosomal degradation. No FcRn: the BiTE carries no Fc sequence,
     # so there is no recycling arm and the endosome is a pure sink.
-    d/dt(eu_heart) <- clu_ht * (cv_ht + cis_ht) - kdeg * eu_heart
-    d/dt(eu_lung) <- clu_lu * (cv_lu + cis_lu) - kdeg * eu_lung
-    d/dt(eu_muscle) <- clu_mu * (cv_mu + cis_mu) - kdeg * eu_muscle
-    d/dt(eu_skin) <- clu_sk * (cv_sk + cis_sk) - kdeg * eu_skin
-    d/dt(eu_adipose) <- clu_ad * (cv_ad + cis_ad) - kdeg * eu_adipose
-    d/dt(eu_bone) <- clu_bo * (cv_bo + cis_bo) - kdeg * eu_bone
-    d/dt(eu_brain) <- clu_br * (cv_br + cis_br) - kdeg * eu_brain
-    d/dt(eu_kidney) <- clu_ki * (cv_ki + cis_ki) - kdeg * eu_kidney
-    d/dt(eu_liver) <- clu_li * (cv_li + cis_li) - kdeg * eu_liver
-    d/dt(eu_small_intestine) <- clu_si * (cv_si + cis_si) - kdeg * eu_small_intestine
-    d/dt(eu_large_intestine) <- clu_lr * (cv_lr + cis_lr) - kdeg * eu_large_intestine
-    d/dt(eu_pancreas) <- clu_pa * (cv_pa + cis_pa) - kdeg * eu_pancreas
-    d/dt(eu_thymus) <- clu_th * (cv_th + cis_th) - kdeg * eu_thymus
-    d/dt(eu_spleen) <- clu_sp * (cv_sp + cis_sp) - kdeg * eu_spleen
-    d/dt(eu_other) <- clu_ot * (cv_ot + cis_ot) - kdeg * eu_other
+    d/dt(eu_heart) <- cl_uptake_ht * (cv_ht + cis_ht) - kdeg * eu_heart
+    d/dt(eu_lung) <- cl_uptake_lu * (cv_lu + cis_lu) - kdeg * eu_lung
+    d/dt(eu_muscle) <- cl_uptake_mu * (cv_mu + cis_mu) - kdeg * eu_muscle
+    d/dt(eu_skin) <- cl_uptake_sk * (cv_sk + cis_sk) - kdeg * eu_skin
+    d/dt(eu_adipose) <- cl_uptake_ad * (cv_ad + cis_ad) - kdeg * eu_adipose
+    d/dt(eu_bone) <- cl_uptake_bo * (cv_bo + cis_bo) - kdeg * eu_bone
+    d/dt(eu_brain) <- cl_uptake_br * (cv_br + cis_br) - kdeg * eu_brain
+    d/dt(eu_kidney) <- cl_uptake_ki * (cv_ki + cis_ki) - kdeg * eu_kidney
+    d/dt(eu_liver) <- cl_uptake_li * (cv_li + cis_li) - kdeg * eu_liver
+    d/dt(eu_small_intestine) <- cl_uptake_si * (cv_si + cis_si) - kdeg * eu_small_intestine
+    d/dt(eu_large_intestine) <- cl_uptake_lr * (cv_lr + cis_lr) - kdeg * eu_large_intestine
+    d/dt(eu_pancreas) <- cl_uptake_pa * (cv_pa + cis_pa) - kdeg * eu_pancreas
+    d/dt(eu_thymus) <- cl_uptake_th * (cv_th + cis_th) - kdeg * eu_thymus
+    d/dt(eu_spleen) <- cl_uptake_sp * (cv_sp + cis_sp) - kdeg * eu_spleen
+    d/dt(eu_other) <- cl_uptake_ot * (cv_ot + cis_ot) - kdeg * eu_other
 
     # === Tissue interstitial spaces (deposit dydt(31:45), Eq 5) ============
-    d/dt(is_heart) <- cltp_ht - (1 - sig_is) * l_ht * cis_ht - clu_ht * cis_ht
-    d/dt(is_lung) <- cltp_lu - (1 - sig_is) * l_lu * cis_lu - clu_lu * cis_lu
-    d/dt(is_muscle) <- cltp_mu - (1 - sig_is) * l_mu * cis_mu - clu_mu * cis_mu
-    d/dt(is_skin) <- cltp_sk - (1 - sig_is) * l_sk * cis_sk - clu_sk * cis_sk
-    d/dt(is_adipose) <- cltp_ad - (1 - sig_is) * l_ad * cis_ad - clu_ad * cis_ad
-    d/dt(is_bone) <- cltp_bo - (1 - sig_is) * l_bo * cis_bo - clu_bo * cis_bo
-    d/dt(is_brain) <- cltp_br - (1 - sig_is) * l_br * cis_br - clu_br * cis_br
-    d/dt(is_kidney) <- cltp_ki - (1 - sig_is) * l_ki * cis_ki - clu_ki * cis_ki
-    d/dt(is_liver) <- cltp_li - (1 - sig_is) * l_li * cis_li - clu_li * cis_li +
+    d/dt(is_heart) <- cltp_ht - (1 - sig_is) * l_ht * cis_ht - cl_uptake_ht * cis_ht
+    d/dt(is_lung) <- cltp_lu - (1 - sig_is) * l_lu * cis_lu - cl_uptake_lu * cis_lu
+    d/dt(is_muscle) <- cltp_mu - (1 - sig_is) * l_mu * cis_mu - cl_uptake_mu * cis_mu
+    d/dt(is_skin) <- cltp_sk - (1 - sig_is) * l_sk * cis_sk - cl_uptake_sk * cis_sk
+    d/dt(is_adipose) <- cltp_ad - (1 - sig_is) * l_ad * cis_ad - cl_uptake_ad * cis_ad
+    d/dt(is_bone) <- cltp_bo - (1 - sig_is) * l_bo * cis_bo - cl_uptake_bo * cis_bo
+    d/dt(is_brain) <- cltp_br - (1 - sig_is) * l_br * cis_br - cl_uptake_br * cis_br
+    d/dt(is_kidney) <- cltp_ki - (1 - sig_is) * l_ki * cis_ki - cl_uptake_ki * cis_ki
+    d/dt(is_liver) <- cltp_li - (1 - sig_is) * l_li * cis_li - cl_uptake_li * cis_li +
       ktr_mrna1 * mrna_liver1 + ktr_mrna2 * mrna_liver2 + ktr_mrna3 * mrna_liver3
-    d/dt(is_small_intestine) <- cltp_si - (1 - sig_is) * l_si * cis_si - clu_si * cis_si
-    d/dt(is_large_intestine) <- cltp_lr - (1 - sig_is) * l_lr * cis_lr - clu_lr * cis_lr
-    d/dt(is_pancreas) <- cltp_pa - (1 - sig_is) * l_pa * cis_pa - clu_pa * cis_pa
-    d/dt(is_thymus) <- cltp_th - (1 - sig_is) * l_th * cis_th - clu_th * cis_th
-    d/dt(is_spleen) <- cltp_sp - (1 - sig_is) * l_sp * cis_sp - clu_sp * cis_sp
-    d/dt(is_other) <- cltp_ot - (1 - sig_is) * l_ot * cis_ot - clu_ot * cis_ot
+    d/dt(is_small_intestine) <- cltp_si - (1 - sig_is) * l_si * cis_si - cl_uptake_si * cis_si
+    d/dt(is_large_intestine) <- cltp_lr - (1 - sig_is) * l_lr * cis_lr - cl_uptake_lr * cis_lr
+    d/dt(is_pancreas) <- cltp_pa - (1 - sig_is) * l_pa * cis_pa - cl_uptake_pa * cis_pa
+    d/dt(is_thymus) <- cltp_th - (1 - sig_is) * l_th * cis_th - cl_uptake_th * cis_th
+    d/dt(is_spleen) <- cltp_sp - (1 - sig_is) * l_sp * cis_sp - cl_uptake_sp * cis_sp
+    d/dt(is_other) <- cltp_ot - (1 - sig_is) * l_ot * cis_ot - cl_uptake_ot * cis_ot
 
     # === Central plasma (deposit dydt(46), Eq 1) ===========================
     # Venous return from gut, pancreas and spleen goes to the liver, not here.
@@ -438,9 +438,9 @@ Fiandaca_2025_mRNABiTE_lcm <- function() {
     ) - l_lnode * cv_ln
 
     # === Tumour (deposit dydt(48:50)) ======================================
-    d/dt(vp_tumor) <- q_tu * cv_lu - (q_tu - l_tu) * cv_tu - cltp_tu - clu_tu * cv_tu
-    d/dt(eu_tumor) <- clu_tu * (cv_tu + cis_tu) - kdeg * eu_tumor
-    d/dt(is_tumor) <- cltp_tu - (1 - sig_is) * l_tu * cis_tu - clu_tu * cis_tu
+    d/dt(vp_tumor) <- q_tu * cv_lu - (q_tu - l_tu) * cv_tu - cltp_tu - cl_uptake_tu * cv_tu
+    d/dt(eu_tumor) <- cl_uptake_tu * (cv_tu + cis_tu) - kdeg * eu_tumor
+    d/dt(is_tumor) <- cltp_tu - (1 - sig_is) * l_tu * cis_tu - cl_uptake_tu * cis_tu
 
     # === mRNA-transport module (Equations 5-8, deposit dydt(51:54)) ================
     # Amounts (ug). Writing the chain in amounts rather than the deposit's

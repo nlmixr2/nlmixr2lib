@@ -239,7 +239,7 @@ Johnson_2011_olanzapine_rat <- function() {
     Cbv          <- brain_vascular      / v_brain_vascular  # brain vascular       (mg/L)
     Cbev         <- brain_extravascular / v_brain_extravascular # brain extravascular  (mg/L)
     Cbev_nM      <- Cbev * 1e6 / mw_olanzapine     # mg/L -> nM
-    Cbev_free_nM <- fu_brain * Cbev_nM             # free brain conc (nM)
+    Cbev_unbound_nM <- fu_brain * Cbev_nM             # free brain conc (nM)
 
     # ----- ODEs (Appendix 1, reduced model) -----
     # Central: linear CL elimination + Q exchange with peripheral + cerebral
@@ -266,7 +266,7 @@ Johnson_2011_olanzapine_rat <- function() {
     # assumed not to affect the free drug concentration in the brain) so
     # the receptor-occupancy ODE is driven by the free brain-extravascular
     # concentration directly.
-    d/dt(effect)              <-  kon  * Cbev_free_nM * (1 - effect) -
+    d/dt(effect)              <-  kon  * Cbev_unbound_nM * (1 - effect) -
                                   koff * effect
 
     # ----- Bioavailability (route-dependent) -----

@@ -3,7 +3,7 @@ Ayyar_2024_givosiran <- function() {
   reference <- "Ayyar VS, Song D. Mechanistic Pharmacokinetics and Pharmacodynamics of GalNAc-siRNA: Translational Model Involving Competitive Receptor-Mediated Disposition and RISC-Dependent Gene Silencing Applied to Givosiran. J Pharm Sci. 2024;113(1):176-190. doi:10.1016/j.xphs.2023.10.026"
   vignette <- "Ayyar_2024_givosiran"
   paper_specific_compartments <- c("cyto", "cyto_asn1", "risc")
-  paper_specific_parameters <- c("lcl_formation_elimination_asn1")
+  paper_specific_parameters <- c("lcl_formation_elimination_asn1", "lrisc_total")
 
   units <- list(
     time = "h",
@@ -115,7 +115,7 @@ Ayyar_2024_givosiran <- function() {
     # ASGPR (asialoglycoprotein receptor) - Table 1, ASGPR section
     # Human values, scaled / calibrated as noted; see footnotes a, c.
     # =============================================================
-    lrtot   <- log(340);     label("Baseline ASGPR density in liver (nM)")                     # Table 1, human: 340 (footnote a, see Ayyar 2021)
+    ltarget_total   <- log(340);     label("Baseline ASGPR density in liver (nM)")                     # Table 1, human: 340 (footnote a, see Ayyar 2021)
     lkdeg   <- log(1.9);     label("ASGPR turnover (degradation) rate constant (1/h)")          # Table 1, human (calibrated 1.9; initial scale-up 2.4); footnote b: kdeg = kint
     lkoff   <- log(1.32);    label("Tris-GalNAc-ASGPR dissociation rate constant (1/h)")        # Table 1, shared across species: 1.32 (Ayyar 2021)
     lkint   <- log(1.9);     label("Tris-GalNAc-ASGPR complex internalization rate (1/h)")      # Table 1, human (calibrated 1.9; initial scale-up 2.4)
@@ -137,8 +137,8 @@ Ayyar_2024_givosiran <- function() {
     lv_kidney     <- log(0.296);   label("Kidney interstitial and cellular volume V_k (L)")           # Table 1, human (physiological)
     lv_kidney_vascular  <- log(0.0182);  label("Kidney plasma vascular volume V_k_vas (L)")                 # Table 1, human (physiological)
     lgfr    <- log(7.20);    label("Glomerular filtration rate GFR (L/h)")                      # Table 1, human (physiological)
-    lfuk    <- log(0.04);    label("Kidney free fraction f_u_k (unitless)")                     # Table 1, shared (35% RSE rat fit)
-    lfugfr  <- log(1);       label("Fraction renally filtered f_u_GFR (unitless)")              # Table 1, footnote g: free non-ASGPR-bound siRNA assumed subject to GFR
+    lfu_kidney    <- log(0.04);    label("Kidney free fraction f_u_k (unitless)")                     # Table 1, shared (35% RSE rat fit)
+    lfu_gfr  <- log(1);       label("Fraction renally filtered f_u_GFR (unitless)")              # Table 1, footnote g: free non-ASGPR-bound siRNA assumed subject to GFR
     lkassk  <- log(2.9);     label("Kidney binding association constant k_ass_k (1/h)")         # Table 1, shared rat/human: 2.9 (18% RSE)
     lkdisk  <- log(0.004);   label("Kidney binding dissociation constant k_dis_k (1/h)")        # Table 1, shared rat/human: 0.004 (8% RSE)
 
@@ -152,7 +152,7 @@ Ayyar_2024_givosiran <- function() {
     lkdege   <- log(0.007);   label("Endosomal degradation rate constant k_deg_e (1/h)")         # Table 1, human (allometric, b_deg=-0.24; rat 0.028, monkey 0.013)
     lkcle    <- log(1.32);    label("GalNAc cleavage rate from GalNAc-siRNA k_cle (1/h)")        # Table 1, shared across species: 1.32 (= k_off; Ayyar 2021)
     lkonapp  <- log(1.4e-5);  label("RISC association rate constant k_on_app (1/(nM*h))")        # Table 1, shared rat/human: 1.4e-5 (36% RSE)
-    lrisctot <- log(30);      label("Total liver RISC concentration RISC_tot (nM)")              # Table 1, fixed across species: 30 (paper Table 1)
+    lrisc_total <- log(30);      label("Total liver RISC concentration RISC_tot (nM)")              # Table 1, fixed across species: 30 (paper Table 1)
     lkcomplx <- log(0.042);   label("RISC-loaded siRNA degradation rate k_complx (1/h)")         # Table 1, shared rat/human: 0.042 (31% RSE)
     lkdegc   <- log(0.01);    label("Cytosolic free-siRNA degradation rate k_deg_c (1/h)")       # Table 1, shared across species: 0.01
 
@@ -172,7 +172,7 @@ Ayyar_2024_givosiran <- function() {
 
   model({
     # 1. Individual parameters
-    rtot    <- exp(lrtot)
+    target_total    <- exp(ltarget_total)
     kdeg    <- exp(lkdeg)
     koff    <- exp(lkoff)
     kint    <- exp(lkint + etalkint)
@@ -184,8 +184,8 @@ Ayyar_2024_givosiran <- function() {
     v_kidney      <- exp(lv_kidney)
     v_kidney_vascular   <- exp(lv_kidney_vascular)
     gfr     <- exp(lgfr)
-    fuk     <- exp(lfuk)
-    fugfr   <- exp(lfugfr)
+    fu_kidney     <- exp(lfu_kidney)
+    fu_gfr   <- exp(lfu_gfr)
     kassk   <- exp(lkassk)
     kdisk   <- exp(lkdisk)
     kassl   <- exp(lkassl)
@@ -195,14 +195,14 @@ Ayyar_2024_givosiran <- function() {
     kdege   <- exp(lkdege)
     kcle    <- exp(lkcle)
     konapp  <- exp(lkonapp)
-    risctot <- exp(lrisctot)
+    risc_total <- exp(lrisc_total)
     kcomplx <- exp(lkcomplx)
     kdegc   <- exp(lkdegc)
 
     # 2. Secondary parameters (Table 1 footnotes)
     # k_syn = k_deg * R_tot (steady-state ASGPR turnover; nM/h)
     # k_on  = k_off / K_D   (1/(nM h))
-    ksyn <- kdeg * rtot
+    ksyn <- kdeg * target_total
     kon  <- koff / kd
 
     # 3. Concentrations derived from amount states
@@ -235,9 +235,9 @@ Ayyar_2024_givosiran <- function() {
     flux_met_int    <- kint * complex_asn1
 
     # RISC-loading fluxes (nmol/h)
-    free_RISC <- risctot - RISC
-    flux_par_risc <- konapp * cyto      * free_RISC
-    flux_met_risc <- konapp * cyto_asn1 * free_RISC
+    RISC_unbound <- risc_total - RISC
+    flux_par_risc <- konapp * cyto      * RISC_unbound
+    flux_met_risc <- konapp * cyto_asn1 * RISC_unbound
 
     # 5. ODE system (paper Eqs 1-20 in amount form)
     # SC absorption depot
@@ -304,28 +304,28 @@ Ayyar_2024_givosiran <- function() {
     d/dt(risc) <- flux_par_risc + flux_met_risc - kcomplx * risc
 
     # Eq 15: parent in kidney vasculature (nmol)
-    d/dt(kidney_vas) <- q_kidney * Cp + q_kidney * fuk * Ck -
+    d/dt(kidney_vas) <- q_kidney * Cp + q_kidney * fu_kidney * Ck -
                      2 * q_kidney * Ckvas -
-                     gfr * fugfr * Ckvas
+                     gfr * fu_gfr * Ckvas
 
     # Eq 16: metabolite in kidney vasculature (nmol)
-    d/dt(kidney_vas_asn1) <- q_kidney * Cp_m + q_kidney * fuk * Ck_m -
+    d/dt(kidney_vas_asn1) <- q_kidney * Cp_m + q_kidney * fu_kidney * Ck_m -
                           2 * q_kidney * Ckvas_m -
-                          gfr * fugfr * Ckvas_m
+                          gfr * fu_gfr * Ckvas_m
 
     # Eq 17: parent in kidney tissue (nmol)
-    d/dt(kidney) <- q_kidney * Ckvas - q_kidney * fuk * Ck -
-                 kassk * fuk * kidney + kdisk * kidney_deep
+    d/dt(kidney) <- q_kidney * Ckvas - q_kidney * fu_kidney * Ck -
+                 kassk * fu_kidney * kidney + kdisk * kidney_deep
 
     # Eq 18: metabolite in kidney tissue (nmol)
-    d/dt(kidney_asn1) <- q_kidney * Ckvas_m - q_kidney * fuk * Ck_m -
-                      kassk * fuk * kidney_asn1 + kdisk * kidney_deep_asn1
+    d/dt(kidney_asn1) <- q_kidney * Ckvas_m - q_kidney * fu_kidney * Ck_m -
+                      kassk * fu_kidney * kidney_asn1 + kdisk * kidney_deep_asn1
 
     # Eq 19: kidney bound pool parent (nmol)
-    d/dt(kidney_deep) <- kassk * fuk * kidney - kdisk * kidney_deep
+    d/dt(kidney_deep) <- kassk * fu_kidney * kidney - kdisk * kidney_deep
 
     # Eq 20: kidney bound pool metabolite (nmol)
-    d/dt(kidney_deep_asn1) <- kassk * fuk * kidney_asn1 - kdisk * kidney_deep_asn1
+    d/dt(kidney_deep_asn1) <- kassk * fu_kidney * kidney_asn1 - kdisk * kidney_deep_asn1
 
     # 6. Bioavailability for SC depot (paper Eq 1: Input = ka * Dose * F)
     f(depot) <- exp(lfdepot)
@@ -333,7 +333,7 @@ Ayyar_2024_givosiran <- function() {
     # 7. Initial conditions - free ASGPR at steady state.
     # State amount target(0) = R_tot * Vc (since Rf is treated as a
     # concentration in the central volume; see receptor section above).
-    target(0) <- rtot * vc
+    target(0) <- target_total * vc
 
     # 8. Observations - molar plasma concentrations (nmol/L = nM)
     # Convert to ng/mL externally with: ng_per_mL = nM * MW_giv / 1000

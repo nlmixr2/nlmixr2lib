@@ -675,9 +675,9 @@ tmic_arm <- function(mgkg, ii, n = 100) {
     filter(!is.na(Cc), time >= 2 * ii, time <= 3 * ii) |>
     group_by(id) |>
     group_modify(~ tibble(
-      `Plasma, MIC 0.25` = mic_window(.x, "Cfree", 0.25, ii),
+      `Plasma, MIC 0.25` = mic_window(.x, "Carterial_unbound", 0.25, ii),
       `PELF, MIC 0.25`   = mic_window(.x, "Cisf_lung", 0.25, ii),
-      `Plasma, MIC 1`    = mic_window(.x, "Cfree", 1, ii),
+      `Plasma, MIC 1`    = mic_window(.x, "Carterial_unbound", 1, ii),
       `PELF, MIC 1`      = mic_window(.x, "Cisf_lung", 1, ii)
     )) |>
     ungroup() |>

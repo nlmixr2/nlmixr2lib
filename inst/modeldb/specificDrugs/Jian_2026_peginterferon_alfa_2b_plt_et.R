@@ -30,7 +30,7 @@ Jian_2026_peginterferon_alfa_2b_plt_et <- function() {
   compartmentData <- list(
     depot = list(analyte = "peginterferon alfa-2b", units = "ug", specimen = "administration site", verified = TRUE),
     central = list(analyte = "peginterferon alfa-2b", units = "ug", specimen = "plasma", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "type I interferon receptor (IFNAR)",
       units = "ug/L",
       specimen = "not applicable",
@@ -146,18 +146,18 @@ Jian_2026_peginterferon_alfa_2b_plt_et <- function() {
     # S2: KSYN = REC0*KDEG*EXP(-THETA(9)*TIME)); kdes is per day, t in hours.
     ksyn <- kdeg * rbase_target * exp(-kdes * t / 24)
 
-    ctot <- central / vc
-    qecore <- ctot - total_target - kd
-    cfree <- 0.5 * (qecore + sqrt(qecore * qecore + 4 * kd * ctot))
-    bound <- ctot - cfree
+    Cc_total <- central / vc
+    qecore <- Cc_total - target_total - kd
+    Cc_unbound <- 0.5 * (qecore + sqrt(qecore * qecore + 4 * kd * Cc_total))
+    bound <- Cc_total - Cc_unbound
 
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - cl * cfree - kint * bound * vc
-    d/dt(total_target) <- ksyn - kdeg * total_target - (kint - kdeg) * bound
-    total_target(0) <- rbase_target
+    d/dt(central) <- ka * depot - cl * Cc_unbound - kint * bound * vc
+    d/dt(target_total) <- ksyn - kdeg * target_total - (kint - kdeg) * bound
+    target_total(0) <- rbase_target
 
     # Total plasma Pegbing (the ELISA-measured quantity of Jian 2025), ug/L.
-    Cc <- ctot
+    Cc <- Cc_total
 
     # ================= Platelet layer (Jian 2026 Supplementary Method 1) =
     rbase <- exp(lrbase + etalrbase)

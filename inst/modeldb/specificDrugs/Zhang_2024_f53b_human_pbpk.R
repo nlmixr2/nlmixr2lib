@@ -169,7 +169,7 @@ Zhang_2024_f53b_human_pbpk <- function() {
 
     # Plasma protein binding
     lfu     <- fixed(log(0.067)); label("Free fraction of F-53B in maternal plasma (unitless)")  # Zhang 2024 Table S7, human Free = 0.067
-    lfu_fet <- fixed(log(0.076)); label("Free fraction of F-53B in fetal plasma (unitless)")     # Zhang 2024 Table S7, human Free_Fet = 0.076
+    lfu_plasma_fetal <- fixed(log(0.076)); label("Free fraction of F-53B in fetal plasma (unitless)")     # Zhang 2024 Table S7, human Free_Fet = 0.076
 
     # Absorption / gastric emptying
     lk0     <- fixed(log(0.774));    label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # Zhang 2024 Table S7, human K0C = 0.774
@@ -222,7 +222,7 @@ Zhang_2024_f53b_human_pbpk <- function() {
     # 0. Back-transforms
     # =====================================================================
     fu      <- exp(lfu)
-    fu_fet  <- exp(lfu_fet)
+    fu_plasma_fetal  <- exp(lfu_plasma_fetal)
     K0C     <- exp(lk0)
     KabsC   <- exp(lka)
     KunabsC <- exp(lkunabs)
@@ -384,8 +384,8 @@ Zhang_2024_f53b_human_pbpk <- function() {
     # =====================================================================
     # 7. Concentrations
     # =====================================================================
-    CPlas_free <- plasma / VPlas
-    CPlas      <- CPlas_free / fu
+    CPlas_unbound <- plasma / VPlas
+    CPlas      <- CPlas_unbound / fu
     CL         <- liver / VL
     CVL        <- CL / PL
     CKb        <- kidney_blood / VKb
@@ -403,8 +403,8 @@ Zhang_2024_f53b_human_pbpk <- function() {
     CVPla      <- CPla / PPla
     CAm        <- amniotic / (VAm + 1e-10)
 
-    CPlas_Fet_free <- plasma_fet / (VPlas_Fet + 1e-10)
-    CPlas_Fet      <- CPlas_Fet_free / fu_fet
+    CPlas_Fet_unbound <- plasma_fet / (VPlas_Fet + 1e-10)
+    CPlas_Fet      <- CPlas_Fet_unbound / fu_plasma_fetal
     CRest_Fet      <- rest_fet / (VRest_Fet + 1e-10)
     CVRest_Fet     <- CRest_Fet / PRest_Fet
     CL_Fet         <- liver_fet / (VL_Fet + 1e-10)
@@ -428,8 +428,8 @@ Zhang_2024_f53b_human_pbpk <- function() {
     # (Zhang 2024 SI code, human); the mouse model uses the maternal free
     # fraction in the same term. Both are replicated as published.
     Rtrans_1 <- Ktrans_1 * CVPla * fu
-    Rtrans_2 <- Ktrans_2 * CPlas_Fet * fu_fet
-    Rtrans_3 <- Ktrans_3 * CVRest_Fet * fu_fet
+    Rtrans_2 <- Ktrans_2 * CPlas_Fet * fu_plasma_fetal
+    Rtrans_3 <- Ktrans_3 * CVRest_Fet * fu_plasma_fetal
     Rtrans_4 <- Ktrans_4 * CAm
 
     # =====================================================================
@@ -457,14 +457,14 @@ Zhang_2024_f53b_human_pbpk <- function() {
     d/dt(urine) <- Kurine * filtrate
     d/dt(feces) <- Kbile * liver + Kunabs * intestine
 
-    d/dt(liver_fet) <- QL_Fet * (CPlas_Fet - CVL_Fet) * fu_fet
-    d/dt(brain_fet) <- QB_Fet * (CPlas_Fet - CVB_Fet) * fu_fet
-    d/dt(rest_fet)  <- QRest_Fet * (CPlas_Fet - CVRest_Fet) * fu_fet -
+    d/dt(liver_fet) <- QL_Fet * (CPlas_Fet - CVL_Fet) * fu_plasma_fetal
+    d/dt(brain_fet) <- QB_Fet * (CPlas_Fet - CVB_Fet) * fu_plasma_fetal
+    d/dt(rest_fet)  <- QRest_Fet * (CPlas_Fet - CVRest_Fet) * fu_plasma_fetal -
                        Rtrans_3 + Rtrans_4
-    d/dt(plasma_fet) <- QRest_Fet * CVRest_Fet * fu_fet +
-                        QL_Fet * CVL_Fet * fu_fet +
-                        QB_Fet * CVB_Fet * fu_fet -
-                        QC_Fet * CPlas_Fet * fu_fet + Rtrans_1 - Rtrans_2
+    d/dt(plasma_fet) <- QRest_Fet * CVRest_Fet * fu_plasma_fetal +
+                        QL_Fet * CVL_Fet * fu_plasma_fetal +
+                        QB_Fet * CVB_Fet * fu_plasma_fetal -
+                        QC_Fet * CPlas_Fet * fu_plasma_fetal + Rtrans_1 - Rtrans_2
     d/dt(amniotic)  <- Rtrans_3 - Rtrans_4
 
     d/dt(trans_mf) <- Rtrans_1

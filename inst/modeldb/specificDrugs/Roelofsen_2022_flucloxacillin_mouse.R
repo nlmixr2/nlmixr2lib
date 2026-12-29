@@ -111,7 +111,7 @@ Roelofsen_2022_flucloxacillin_mouse <- function() {
     # total concentrations of 20.1-303.9 mg/L (R^2 = 0.8173). Reported for
     # computing the PK/PD exposures; it is a derived output, not fitted here.
     fu <- 0.0005 * Cc + 0.0409
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     Cc ~ add(addSd) + prop(propSd)
   })

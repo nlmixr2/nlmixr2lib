@@ -23,7 +23,7 @@ Pawaskar_2022_garadacimab_mpbpk_human <- function() {
     "alpha_kal",
     "aptt_int",
     "aptt_slope",
-    "ltot"
+    "q_lymph_total"
   )
 
   compartmentData <- list(
@@ -36,7 +36,7 @@ Pawaskar_2022_garadacimab_mpbpk_human <- function() {
     tight = list(analyte = "free garadacimab", units = "nmol/kg", specimen = "tissue", verified = TRUE),
     leaky = list(analyte = "free garadacimab", units = "nmol/kg", specimen = "tissue", verified = TRUE),
     lymph = list(analyte = "free garadacimab", units = "nmol/kg", specimen = "lymph", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "total FXII(a) (free + garadacimab-bound)",
       units = "nmol/mL",
       specimen = "plasma",
@@ -93,7 +93,7 @@ Pawaskar_2022_garadacimab_mpbpk_human <- function() {
     kp      <- fixed(0.4);       label("Fraction of interstitial fluid available to the antibody (unitless)") # Table 2: Kp = 0.4
     v_plasma <- fixed(37.1);      label("Plasma volume (mL/kg)")                                   # Table 2: VP = 37.1 mL/kg
     vlymph  <- fixed(74.3);      label("Lymph volume, set equal to blood volume (mL/kg)")         # Table 2: VL = 74.3 mL/kg
-    ltot    <- fixed(1.73);      label("Total lymph flow rate (mL/h/kg)")                         # Table 2: L = 1.73 mL/h/kg
+    q_lymph_total    <- fixed(1.73);      label("Total lymph flow rate (mL/h/kg)")                         # Table 2: L = 1.73 mL/h/kg
     sigma_l  <- fixed(0.2);       label("Lymphatic capillary reflection coefficient (unitless)")   # Methods Step I: sigmaL assumed 0.2 (not species-specific)
   })
 
@@ -107,44 +107,44 @@ Pawaskar_2022_garadacimab_mpbpk_human <- function() {
     # leaky group holds 35% and receives 67%.
     vtight <- 0.65 * visf * kp
     vleaky <- 0.35 * visf * kp
-    l1 <- 0.33 * ltot
-    l2 <- 0.67 * ltot
+    l1 <- 0.33 * q_lymph_total
+    l2 <- 0.67 * q_lymph_total
 
     # Quasi-steady-state binding (Eqs 10-12, 14). `plasma` holds total
     # garadacimab; `total_target` holds total FXII(a) as a concentration.
     kss <- (koff + kint) / kon
-    ctot <- plasma / v_plasma
-    cfree <- 0.5 * ((ctot - kss - total_target) +
-      sqrt((ctot - kss - total_target)^2 + 4 * ctot * kss))
-    complex_conc <- total_target * cfree / (kss + cfree)
-    rfree <- total_target * kss / (kss + cfree)
+    Cc_total <- plasma / v_plasma
+    Cc_unbound <- 0.5 * ((Cc_total - kss - target_total) +
+      sqrt((Cc_total - kss - target_total)^2 + 4 * Cc_total * kss))
+    complex_conc <- target_total * Cc_unbound / (kss + Cc_unbound)
+    target_unbound <- target_total * kss / (kss + Cc_unbound)
 
     ksyn <- kdeg * rbase
-    total_target(0) <- rbase
+    target_total(0) <- rbase
 
     # Only free drug distributes and is cleared by CLp; the complex stays in
     # plasma and is eliminated at kint (control stream DADT(1)-DADT(5)).
     d/dt(depot) <- -ka * depot
     d/dt(plasma) <- ka * depot -
-      cfree * (cl + l1 * (1 - sigma_tight) + l2 * (1 - sigma_leaky)) +
-      lymph * ltot / vlymph -
+      Cc_unbound * (cl + l1 * (1 - sigma_tight) + l2 * (1 - sigma_leaky)) +
+      lymph * q_lymph_total / vlymph -
       kint * complex_conc * v_plasma
-    d/dt(tight) <- cfree * l1 * (1 - sigma_tight) -
+    d/dt(tight) <- Cc_unbound * l1 * (1 - sigma_tight) -
       tight / vtight * l1 * (1 - sigma_l)
-    d/dt(leaky) <- cfree * l2 * (1 - sigma_leaky) -
+    d/dt(leaky) <- Cc_unbound * l2 * (1 - sigma_leaky) -
       leaky / vleaky * l2 * (1 - sigma_l)
     d/dt(lymph) <- tight / vtight * l1 * (1 - sigma_l) +
       leaky / vleaky * l2 * (1 - sigma_l) -
-      lymph * ltot / vlymph
-    d/dt(total_target) <- ksyn - kdeg * (total_target - complex_conc) -
+      lymph * q_lymph_total / vlymph
+    d/dt(target_total) <- ksyn - kdeg * (target_total - complex_conc) -
       kint * complex_conc
 
     f(depot) <- fdepot
 
     # Outputs: total plasma garadacimab (nmol/mL), FXIIa-mediated kallikrein
     # activity (% of baseline, Eq 13) and aPTT (s, Eq 15).
-    Cc <- ctot
-    kal_frac <- (rfree / rbase)^alpha_kal
+    Cc <- Cc_total
+    kal_frac <- (target_unbound / rbase)^alpha_kal
     kallikrein_pct <- 100 * kal_frac
     aPTT <- aptt_int * kal_frac^aptt_slope
   })

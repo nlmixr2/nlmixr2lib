@@ -14,7 +14,7 @@ Almquist_2026_anifrolumab <- function() {
   compartmentData <- list(
     central = list(analyte = "anifrolumab (free)", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "anifrolumab (free)", units = "mg", specimen = "tissue", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "IFNAR1 receptor (free + anifrolumab-bound)",
       units = "nmol",
       specimen = "serum",
@@ -146,10 +146,10 @@ Almquist_2026_anifrolumab <- function() {
     haz_base <- exp(lhaz_base) / 365 # 1/year -> 1/day, as Data S1 'BASEHAZARD/365'
 
     # Free drug and total receptor concentrations (nmol/L)
-    cfree_nM <- central / vc / mwdrug
+    Cc_unbound_nM <- central / vc / mwdrug
     cperi_nM <- peripheral1 / vp / mwdrug
-    rtot_nM <- total_target / vc
-    complex_nM <- rtot_nM * cfree_nM / (kss + cfree_nM)
+    target_total_nM <- target_total / vc
+    complex_nM <- target_total_nM * Cc_unbound_nM / (kss + Cc_unbound_nM)
 
     # Data S1 safeguard: UPCR24 below zero is treated as zero
     upcr_pos <- max(upcr, 0)
@@ -158,21 +158,21 @@ Almquist_2026_anifrolumab <- function() {
     cl <- cl_const * (1 + (upcr_pos - 2.528505) * cov_upcr_cl)
 
     # QSS-TMDD (Data S1 $DES DADT(2)-DADT(4)), written in mass for the drug
-    qss_denom <- 1 + rtot_nM * kss / (kss + cfree_nM)^2
-    d/dt(central) <- -(cl * cfree_nM + kint * complex_nM * vc + q * (cfree_nM - cperi_nM)) * mwdrug / qss_denom
-    d/dt(peripheral1) <- q * (cfree_nM - cperi_nM) * mwdrug
-    d/dt(total_target) <- kint * (rbase_target * vc - total_target)
-    total_target(0) <- rbase_target * vc
+    qss_denom <- 1 + target_total_nM * kss / (kss + Cc_unbound_nM)^2
+    d/dt(central) <- -(cl * Cc_unbound_nM + kint * complex_nM * vc + q * (Cc_unbound_nM - cperi_nM)) * mwdrug / qss_denom
+    d/dt(peripheral1) <- q * (Cc_unbound_nM - cperi_nM) * mwdrug
+    d/dt(target_total) <- kint * (rbase_target * vc - target_total)
+    target_total(0) <- rbase_target * vc
 
     # Equations 4-5: drug effect Ea = 1 + a * c with c in uM shortens the
     # characteristic time of UPCR24 equilibration.
-    ea <- 1 + slope * cfree_nM / 1000
+    ea <- 1 + slope * Cc_unbound_nM / 1000
     d/dt(upcr) <- log(2) / (thalf_upcr / ea) * (((1 - iplac_i) * rbase_upcr)^shape_upcr - upcr_pos^shape_upcr)
     upcr(0) <- rbase_upcr
 
     # Equation 6: dropout hazard (1/day); survival = probability of not having
     # discontinued the investigational product.
-    hazard <- haz_base * exp(cov_upcr_haz * upcr_pos + cov_cc_haz * cfree_nM / 1000)
+    hazard <- haz_base * exp(cov_upcr_haz * upcr_pos + cov_cc_haz * Cc_unbound_nM / 1000)
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0
     surv <- exp(-cumhaz)

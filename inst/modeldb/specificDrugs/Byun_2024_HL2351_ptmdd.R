@@ -122,23 +122,23 @@ Byun_2024_HL2351_ptmdd <- function() {
     # (Byun 2024 Table 1, pTMDD). Absorption space (amounts):
     # Acpx = FcRn*A(2)/(KSS1+A(2)+FcRn); Afree = A(2) - Acpx.
     a_fcrn_d <- a_fcrn_t * abs_site / (a_kss1 + abs_site + a_fcrn_t)
-    a_free <- abs_site - a_fcrn_d
+    a_unbound <- abs_site - a_fcrn_d
     # Central (concentrations): Ccpx = Rtot*Ct/(KSS2+Ct+Rtot); Cfree = Ct - Ccpx.
-    c_tot <- central / vc
-    c_cpx <- c_il1r_t * c_tot / (kss2 + c_tot + c_il1r_t)
-    c_free <- c_tot - c_cpx
+    Cc_total <- central / vc
+    c_cpx <- c_il1r_t * Cc_total / (kss2 + Cc_total + c_il1r_t)
+    Cc_unbound <- Cc_total - c_cpx
 
     # States in the S1 Text (d) $MODEL order: DEPOT, ABS, CENTRAL, PERIPH.
     d/dt(depot) <- -k_depot_abs_site * depot
-    d/dt(abs_site) <- k_depot_abs_site * depot - (kdeg + k_abs_site_central) * a_free - k_recycling_fcrn * a_fcrn_d + c_free * kup * vc
-    d/dt(central) <- k_recycling_fcrn * a_fcrn_d + k_abs_site_central * a_free + kpc * peripheral1 - (kel + kcp) * c_free * vc -
-      kint * c_cpx * vc - c_free * kup * vc
-    d/dt(peripheral1) <- kcp * c_free * vc - kpc * peripheral1
+    d/dt(abs_site) <- k_depot_abs_site * depot - (kdeg + k_abs_site_central) * a_unbound - k_recycling_fcrn * a_fcrn_d + Cc_unbound * kup * vc
+    d/dt(central) <- k_recycling_fcrn * a_fcrn_d + k_abs_site_central * a_unbound + kpc * peripheral1 - (kel + kcp) * Cc_unbound * vc -
+      kint * c_cpx * vc - Cc_unbound * kup * vc
+    d/dt(peripheral1) <- kcp * Cc_unbound * vc - kpc * peripheral1
 
     alag(depot) <- tlag
 
     # S1 Text (d) $ERROR: IPRED = Ctot - Ccp, the FREE concentration.
-    Cc <- c_free
+    Cc <- Cc_unbound
     Cc ~ add(addSd) + prop(propSd)
   })
 }

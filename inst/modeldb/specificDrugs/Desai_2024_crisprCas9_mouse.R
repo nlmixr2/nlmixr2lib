@@ -145,6 +145,8 @@ Desai_2024_crisprCas9_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ldlr_total")
+
   ini({
     # ---------------------------------------------------------------
     # Estimated drug-specific attributes -- Table 2, Mice column
@@ -157,7 +159,7 @@ Desai_2024_crisprCas9_mouse <- function() {
     # ---------------------------------------------------------------
     kin_endo <- fixed(0.14); label("Rate of endocytosis for LNP, sgRNA and mRNA; taken from the NHP estimate and scaled with an allometric exponent of -0.25 (1/h)")  # Table 2, mice footnote a
     kdeg_dr <- fixed(2.04); label("Rate of degradation of the LNP-LDL receptor complex; assumed the same as in NHP (1/h)")  # Table 2, mice footnote b
-    ldltot <- fixed(539); label("Total LDL receptor concentration; assumed the same as in NHP (ug/mL)")                     # Table 2, mice footnote b
+    ldlr_total <- fixed(539); label("Total LDL receptor concentration; assumed the same as in NHP (ug/mL)")                     # Table 2, mice footnote b
     k_deopsonization <- fixed(0.47); label("Rate of dissociation from opsonins; taken from the step-1 mechanistic model (1/h)")         # Table 2, mice footnote c
     k_opsonization <- fixed(1550.34); label("Rate of association to opsonins; taken from the step-1 mechanistic model (1/h)")         # Table 2, mice footnote c
     krelease <- fixed(0.0056); label("Rate of release of sgRNA and mRNA from LNP; literature value from Miyazawa 2024 (1/h)")  # Table 2, mice
@@ -246,7 +248,7 @@ Desai_2024_crisprCas9_mouse <- function() {
 
     # LDL-receptor synthesis balances elimination at baseline,
     # k_syn = LDL_tot * k_el.
-    ksyn_ldlr <- ldltot * kel
+    ksyn_ldlr <- ldlr_total * kel
 
     # Cas9-sgRNA association rate, kon = koff / KD (Table 2). KD is
     # tabulated in nM while every concentration in the model is in
@@ -482,7 +484,7 @@ Desai_2024_crisprCas9_mouse <- function() {
     # ===============================================================
     # 8. Initial condition for the free LDL receptor pool
     # ===============================================================
-    ldlr(0) <- ldltot * vliverendo
+    ldlr(0) <- ldlr_total * vliverendo
 
     # ===============================================================
     # 9. Observations. Only sgRNA and mRNA plasma concentrations were

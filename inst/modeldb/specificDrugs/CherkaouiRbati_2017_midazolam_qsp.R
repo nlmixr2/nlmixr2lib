@@ -472,7 +472,7 @@ CherkaouiRbati_2017_midazolam_qsp <- function() {
     v_remainder <- fixed(63.67); label("Rest-of-body volume (L)")  # S1 Table, sum of adipose, bone, brain, heart, muscle, pancreas, skin, spleen and stomach
     v_gut <- fixed(0.23); label("Gut-wall volume (L)")  # S1 Table, gut wall
     v_portal_vein <- fixed(0.34); label("Portal vein volume (L)")  # S1 Table, portal vein
-    q_tot <- fixed(326.46); label("Cardiac output (L/h)")  # S1 Table, total blood flow 5.441 L/min
+    q_total <- fixed(326.46); label("Cardiac output (L/h)")  # S1 Table, total blood flow 5.441 L/min
     q_kidney <- fixed(74.4); label("Kidney blood flow (L/h)")  # S1 Table, 1.24 L/min
     q_liver <- fixed(87); label("Total liver blood flow (L/h)")  # S1 Table, 1.45 L/min
     q_portal_vein <- fixed(66); label("Portal vein blood flow (L/h)")  # S1 Table, 1.1 L/min
@@ -486,9 +486,9 @@ CherkaouiRbati_2017_midazolam_qsp <- function() {
     kdeg_gut <- fixed(0.0288); label("Gut-wall CYP3A4 degradation rate (1/h)")  # S2 Table, k_deg^g
 
     # ---- Midazolam (victim) ----
-    fub_mdz <- fixed(0.04); label("Midazolam (victim) blood fraction unbound (fraction)")  # Midazolam row of Table 4 column 'f_u^b'
-    fuh_mdz <- fixed(0.0202); label("Midazolam (victim) hepatocyte fraction unbound (fraction)")  # Midazolam row of Table 4 column 'f_u^h'
-    fug_mdz <- fixed(0.0189); label("Midazolam (victim) gut-wall fraction unbound (fraction)")  # Midazolam row of Table 4 column 'f_u^gw'
+    fu_blood_mdz <- fixed(0.04); label("Midazolam (victim) blood fraction unbound (fraction)")  # Midazolam row of Table 4 column 'f_u^b'
+    fu_hepatocyte_mdz <- fixed(0.0202); label("Midazolam (victim) hepatocyte fraction unbound (fraction)")  # Midazolam row of Table 4 column 'f_u^h'
+    fu_gut_wall_mdz <- fixed(0.0189); label("Midazolam (victim) gut-wall fraction unbound (fraction)")  # Midazolam row of Table 4 column 'f_u^gw'
     rbp_mdz <- fixed(0.66); label("Midazolam (victim) blood-to-plasma ratio (unitless)")  # Midazolam row of Table 4 column 'R_BP'
     kp_remainder_mdz <- fixed(0.84); label("Midazolam (victim) rest-of-body-to-plasma partition coefficient (unitless)")  # Midazolam row of Table 5 column 'K_p,RB'
     kp_kidney_mdz <- fixed(1.41); label("Midazolam (victim) kidney-to-plasma partition coefficient (unitless)")  # Midazolam row of Table 5 column 'K_p,Kidney'
@@ -510,9 +510,9 @@ CherkaouiRbati_2017_midazolam_qsp <- function() {
     clint_renal_mdz <- fixed(0.0421787); label("Midazolam (victim) intrinsic renal clearance (L/h)")  # Eq 22 from Table 3 CL_R = 0.09
 
     # ---- Perpetrator, default ketoconazole ----
-    fub_perp <- fixed(0.0136); label("Perpetrator, default ketoconazole blood fraction unbound (fraction)")  # ketoconazole row of Table 4 column 'f_u^b'
-    fuh_perp <- fixed(0.0075); label("Perpetrator, default ketoconazole hepatocyte fraction unbound (fraction)")  # ketoconazole row of Table 4 column 'f_u^h'
-    fug_perp <- fixed(0.0048); label("Perpetrator, default ketoconazole gut-wall fraction unbound (fraction)")  # ketoconazole row of Table 4 column 'f_u^gw'
+    fu_blood_perp <- fixed(0.0136); label("Perpetrator, default ketoconazole blood fraction unbound (fraction)")  # ketoconazole row of Table 4 column 'f_u^b'
+    fu_hepatocyte_perp <- fixed(0.0075); label("Perpetrator, default ketoconazole hepatocyte fraction unbound (fraction)")  # ketoconazole row of Table 4 column 'f_u^h'
+    fu_gut_wall_perp <- fixed(0.0048); label("Perpetrator, default ketoconazole gut-wall fraction unbound (fraction)")  # ketoconazole row of Table 4 column 'f_u^gw'
     rbp_perp <- fixed(0.7); label("Perpetrator, default ketoconazole blood-to-plasma ratio (unitless)")  # ketoconazole row of Table 4 column 'R_BP'
     kp_remainder_perp <- fixed(1.75); label("Perpetrator, default ketoconazole rest-of-body-to-plasma partition coefficient (unitless)")  # ketoconazole row of Table 5 column 'K_p,RB'
     kp_kidney_perp <- fixed(1.01); label("Perpetrator, default ketoconazole kidney-to-plasma partition coefficient (unitless)")  # ketoconazole row of Table 5 column 'K_p,Kidney'
@@ -602,301 +602,301 @@ CherkaouiRbati_2017_midazolam_qsp <- function() {
     chM1 <- hepatocyte_slab1 / vh1
     cbP1 <- sinusoid_perpetrator_slab1 / vb1
     chP1 <- hepatocyte_perpetrator_slab1 / vh1
-    uM1 <- fuh_mdz * chM1
-    uP1 <- fuh_perp * chP1
+    uM1 <- fu_hepatocyte_mdz * chM1
+    uP1 <- fu_hepatocyte_perp * chP1
     bet1 <- uM1 * (rkm1_mdz + rki_mdz + rkii_mdz) + uP1 * (rkm1_perp + rki_perp + rkii_perp)
     ebar1 <- enzyme_liver_slab1 / (1 + bet1)
     ind1 <- (fimax_mdz - 1) * uM1 * rec50_mdz / (1 + uM1 * rec50_mdz) + (fimax_perp - 1) * uP1 * rec50_perp / (1 + uP1 * rec50_perp)
     mbi1 <- (kinact_mdz * rkii_mdz * uM1 + kinact_perp * rkii_perp * uP1) / (kdeg_liv * (1 + bet1))
-    jM1 <- sx1 * perm_mdz * (fub_mdz * cbM1 - uM1)
-    jP1 <- sx1 * perm_perp * (fub_perp * cbP1 - uP1)
+    jM1 <- sx1 * perm_mdz * (fu_blood_mdz * cbM1 - uM1)
+    jP1 <- sx1 * perm_perp * (fu_blood_perp * cbP1 - uP1)
     rM1 <- vh1 * ((cli3a4mdz + kinact_mdz * rkii_mdz * e0liv) * ebar1 * uM1 + vmax2_mdz * uM1 / (km2_mdz + uM1))
     rP1 <- vh1 * ((cli3a4perp + kinact_perp * rkii_perp * e0liv) * ebar1 * uP1 + vmax2_perp * uP1 / (km2_perp + uP1))
     cbM2 <- sinusoid_slab2 / vb2
     chM2 <- hepatocyte_slab2 / vh2
     cbP2 <- sinusoid_perpetrator_slab2 / vb2
     chP2 <- hepatocyte_perpetrator_slab2 / vh2
-    uM2 <- fuh_mdz * chM2
-    uP2 <- fuh_perp * chP2
+    uM2 <- fu_hepatocyte_mdz * chM2
+    uP2 <- fu_hepatocyte_perp * chP2
     bet2 <- uM2 * (rkm1_mdz + rki_mdz + rkii_mdz) + uP2 * (rkm1_perp + rki_perp + rkii_perp)
     ebar2 <- enzyme_liver_slab2 / (1 + bet2)
     ind2 <- (fimax_mdz - 1) * uM2 * rec50_mdz / (1 + uM2 * rec50_mdz) + (fimax_perp - 1) * uP2 * rec50_perp / (1 + uP2 * rec50_perp)
     mbi2 <- (kinact_mdz * rkii_mdz * uM2 + kinact_perp * rkii_perp * uP2) / (kdeg_liv * (1 + bet2))
-    jM2 <- sx2 * perm_mdz * (fub_mdz * cbM2 - uM2)
-    jP2 <- sx2 * perm_perp * (fub_perp * cbP2 - uP2)
+    jM2 <- sx2 * perm_mdz * (fu_blood_mdz * cbM2 - uM2)
+    jP2 <- sx2 * perm_perp * (fu_blood_perp * cbP2 - uP2)
     rM2 <- vh2 * ((cli3a4mdz + kinact_mdz * rkii_mdz * e0liv) * ebar2 * uM2 + vmax2_mdz * uM2 / (km2_mdz + uM2))
     rP2 <- vh2 * ((cli3a4perp + kinact_perp * rkii_perp * e0liv) * ebar2 * uP2 + vmax2_perp * uP2 / (km2_perp + uP2))
     cbM3 <- sinusoid_slab3 / vb3
     chM3 <- hepatocyte_slab3 / vh3
     cbP3 <- sinusoid_perpetrator_slab3 / vb3
     chP3 <- hepatocyte_perpetrator_slab3 / vh3
-    uM3 <- fuh_mdz * chM3
-    uP3 <- fuh_perp * chP3
+    uM3 <- fu_hepatocyte_mdz * chM3
+    uP3 <- fu_hepatocyte_perp * chP3
     bet3 <- uM3 * (rkm1_mdz + rki_mdz + rkii_mdz) + uP3 * (rkm1_perp + rki_perp + rkii_perp)
     ebar3 <- enzyme_liver_slab3 / (1 + bet3)
     ind3 <- (fimax_mdz - 1) * uM3 * rec50_mdz / (1 + uM3 * rec50_mdz) + (fimax_perp - 1) * uP3 * rec50_perp / (1 + uP3 * rec50_perp)
     mbi3 <- (kinact_mdz * rkii_mdz * uM3 + kinact_perp * rkii_perp * uP3) / (kdeg_liv * (1 + bet3))
-    jM3 <- sx3 * perm_mdz * (fub_mdz * cbM3 - uM3)
-    jP3 <- sx3 * perm_perp * (fub_perp * cbP3 - uP3)
+    jM3 <- sx3 * perm_mdz * (fu_blood_mdz * cbM3 - uM3)
+    jP3 <- sx3 * perm_perp * (fu_blood_perp * cbP3 - uP3)
     rM3 <- vh3 * ((cli3a4mdz + kinact_mdz * rkii_mdz * e0liv) * ebar3 * uM3 + vmax2_mdz * uM3 / (km2_mdz + uM3))
     rP3 <- vh3 * ((cli3a4perp + kinact_perp * rkii_perp * e0liv) * ebar3 * uP3 + vmax2_perp * uP3 / (km2_perp + uP3))
     cbM4 <- sinusoid_slab4 / vb4
     chM4 <- hepatocyte_slab4 / vh4
     cbP4 <- sinusoid_perpetrator_slab4 / vb4
     chP4 <- hepatocyte_perpetrator_slab4 / vh4
-    uM4 <- fuh_mdz * chM4
-    uP4 <- fuh_perp * chP4
+    uM4 <- fu_hepatocyte_mdz * chM4
+    uP4 <- fu_hepatocyte_perp * chP4
     bet4 <- uM4 * (rkm1_mdz + rki_mdz + rkii_mdz) + uP4 * (rkm1_perp + rki_perp + rkii_perp)
     ebar4 <- enzyme_liver_slab4 / (1 + bet4)
     ind4 <- (fimax_mdz - 1) * uM4 * rec50_mdz / (1 + uM4 * rec50_mdz) + (fimax_perp - 1) * uP4 * rec50_perp / (1 + uP4 * rec50_perp)
     mbi4 <- (kinact_mdz * rkii_mdz * uM4 + kinact_perp * rkii_perp * uP4) / (kdeg_liv * (1 + bet4))
-    jM4 <- sx4 * perm_mdz * (fub_mdz * cbM4 - uM4)
-    jP4 <- sx4 * perm_perp * (fub_perp * cbP4 - uP4)
+    jM4 <- sx4 * perm_mdz * (fu_blood_mdz * cbM4 - uM4)
+    jP4 <- sx4 * perm_perp * (fu_blood_perp * cbP4 - uP4)
     rM4 <- vh4 * ((cli3a4mdz + kinact_mdz * rkii_mdz * e0liv) * ebar4 * uM4 + vmax2_mdz * uM4 / (km2_mdz + uM4))
     rP4 <- vh4 * ((cli3a4perp + kinact_perp * rkii_perp * e0liv) * ebar4 * uP4 + vmax2_perp * uP4 / (km2_perp + uP4))
     cbM5 <- sinusoid_slab5 / vb5
     chM5 <- hepatocyte_slab5 / vh5
     cbP5 <- sinusoid_perpetrator_slab5 / vb5
     chP5 <- hepatocyte_perpetrator_slab5 / vh5
-    uM5 <- fuh_mdz * chM5
-    uP5 <- fuh_perp * chP5
+    uM5 <- fu_hepatocyte_mdz * chM5
+    uP5 <- fu_hepatocyte_perp * chP5
     bet5 <- uM5 * (rkm1_mdz + rki_mdz + rkii_mdz) + uP5 * (rkm1_perp + rki_perp + rkii_perp)
     ebar5 <- enzyme_liver_slab5 / (1 + bet5)
     ind5 <- (fimax_mdz - 1) * uM5 * rec50_mdz / (1 + uM5 * rec50_mdz) + (fimax_perp - 1) * uP5 * rec50_perp / (1 + uP5 * rec50_perp)
     mbi5 <- (kinact_mdz * rkii_mdz * uM5 + kinact_perp * rkii_perp * uP5) / (kdeg_liv * (1 + bet5))
-    jM5 <- sx5 * perm_mdz * (fub_mdz * cbM5 - uM5)
-    jP5 <- sx5 * perm_perp * (fub_perp * cbP5 - uP5)
+    jM5 <- sx5 * perm_mdz * (fu_blood_mdz * cbM5 - uM5)
+    jP5 <- sx5 * perm_perp * (fu_blood_perp * cbP5 - uP5)
     rM5 <- vh5 * ((cli3a4mdz + kinact_mdz * rkii_mdz * e0liv) * ebar5 * uM5 + vmax2_mdz * uM5 / (km2_mdz + uM5))
     rP5 <- vh5 * ((cli3a4perp + kinact_perp * rkii_perp * e0liv) * ebar5 * uP5 + vmax2_perp * uP5 / (km2_perp + uP5))
     cbM6 <- sinusoid_slab6 / vb6
     chM6 <- hepatocyte_slab6 / vh6
     cbP6 <- sinusoid_perpetrator_slab6 / vb6
     chP6 <- hepatocyte_perpetrator_slab6 / vh6
-    uM6 <- fuh_mdz * chM6
-    uP6 <- fuh_perp * chP6
+    uM6 <- fu_hepatocyte_mdz * chM6
+    uP6 <- fu_hepatocyte_perp * chP6
     bet6 <- uM6 * (rkm1_mdz + rki_mdz + rkii_mdz) + uP6 * (rkm1_perp + rki_perp + rkii_perp)
     ebar6 <- enzyme_liver_slab6 / (1 + bet6)
     ind6 <- (fimax_mdz - 1) * uM6 * rec50_mdz / (1 + uM6 * rec50_mdz) + (fimax_perp - 1) * uP6 * rec50_perp / (1 + uP6 * rec50_perp)
     mbi6 <- (kinact_mdz * rkii_mdz * uM6 + kinact_perp * rkii_perp * uP6) / (kdeg_liv * (1 + bet6))
-    jM6 <- sx6 * perm_mdz * (fub_mdz * cbM6 - uM6)
-    jP6 <- sx6 * perm_perp * (fub_perp * cbP6 - uP6)
+    jM6 <- sx6 * perm_mdz * (fu_blood_mdz * cbM6 - uM6)
+    jP6 <- sx6 * perm_perp * (fu_blood_perp * cbP6 - uP6)
     rM6 <- vh6 * ((cli3a4mdz + kinact_mdz * rkii_mdz * e0liv) * ebar6 * uM6 + vmax2_mdz * uM6 / (km2_mdz + uM6))
     rP6 <- vh6 * ((cli3a4perp + kinact_perp * rkii_perp * e0liv) * ebar6 * uP6 + vmax2_perp * uP6 / (km2_perp + uP6))
     cbM7 <- sinusoid_slab7 / vb7
     chM7 <- hepatocyte_slab7 / vh7
     cbP7 <- sinusoid_perpetrator_slab7 / vb7
     chP7 <- hepatocyte_perpetrator_slab7 / vh7
-    uM7 <- fuh_mdz * chM7
-    uP7 <- fuh_perp * chP7
+    uM7 <- fu_hepatocyte_mdz * chM7
+    uP7 <- fu_hepatocyte_perp * chP7
     bet7 <- uM7 * (rkm1_mdz + rki_mdz + rkii_mdz) + uP7 * (rkm1_perp + rki_perp + rkii_perp)
     ebar7 <- enzyme_liver_slab7 / (1 + bet7)
     ind7 <- (fimax_mdz - 1) * uM7 * rec50_mdz / (1 + uM7 * rec50_mdz) + (fimax_perp - 1) * uP7 * rec50_perp / (1 + uP7 * rec50_perp)
     mbi7 <- (kinact_mdz * rkii_mdz * uM7 + kinact_perp * rkii_perp * uP7) / (kdeg_liv * (1 + bet7))
-    jM7 <- sx7 * perm_mdz * (fub_mdz * cbM7 - uM7)
-    jP7 <- sx7 * perm_perp * (fub_perp * cbP7 - uP7)
+    jM7 <- sx7 * perm_mdz * (fu_blood_mdz * cbM7 - uM7)
+    jP7 <- sx7 * perm_perp * (fu_blood_perp * cbP7 - uP7)
     rM7 <- vh7 * ((cli3a4mdz + kinact_mdz * rkii_mdz * e0liv) * ebar7 * uM7 + vmax2_mdz * uM7 / (km2_mdz + uM7))
     rP7 <- vh7 * ((cli3a4perp + kinact_perp * rkii_perp * e0liv) * ebar7 * uP7 + vmax2_perp * uP7 / (km2_perp + uP7))
     cbM8 <- sinusoid_slab8 / vb8
     chM8 <- hepatocyte_slab8 / vh8
     cbP8 <- sinusoid_perpetrator_slab8 / vb8
     chP8 <- hepatocyte_perpetrator_slab8 / vh8
-    uM8 <- fuh_mdz * chM8
-    uP8 <- fuh_perp * chP8
+    uM8 <- fu_hepatocyte_mdz * chM8
+    uP8 <- fu_hepatocyte_perp * chP8
     bet8 <- uM8 * (rkm1_mdz + rki_mdz + rkii_mdz) + uP8 * (rkm1_perp + rki_perp + rkii_perp)
     ebar8 <- enzyme_liver_slab8 / (1 + bet8)
     ind8 <- (fimax_mdz - 1) * uM8 * rec50_mdz / (1 + uM8 * rec50_mdz) + (fimax_perp - 1) * uP8 * rec50_perp / (1 + uP8 * rec50_perp)
     mbi8 <- (kinact_mdz * rkii_mdz * uM8 + kinact_perp * rkii_perp * uP8) / (kdeg_liv * (1 + bet8))
-    jM8 <- sx8 * perm_mdz * (fub_mdz * cbM8 - uM8)
-    jP8 <- sx8 * perm_perp * (fub_perp * cbP8 - uP8)
+    jM8 <- sx8 * perm_mdz * (fu_blood_mdz * cbM8 - uM8)
+    jP8 <- sx8 * perm_perp * (fu_blood_perp * cbP8 - uP8)
     rM8 <- vh8 * ((cli3a4mdz + kinact_mdz * rkii_mdz * e0liv) * ebar8 * uM8 + vmax2_mdz * uM8 / (km2_mdz + uM8))
     rP8 <- vh8 * ((cli3a4perp + kinact_perp * rkii_perp * e0liv) * ebar8 * uP8 + vmax2_perp * uP8 / (km2_perp + uP8))
     cbM9 <- sinusoid_slab9 / vb9
     chM9 <- hepatocyte_slab9 / vh9
     cbP9 <- sinusoid_perpetrator_slab9 / vb9
     chP9 <- hepatocyte_perpetrator_slab9 / vh9
-    uM9 <- fuh_mdz * chM9
-    uP9 <- fuh_perp * chP9
+    uM9 <- fu_hepatocyte_mdz * chM9
+    uP9 <- fu_hepatocyte_perp * chP9
     bet9 <- uM9 * (rkm1_mdz + rki_mdz + rkii_mdz) + uP9 * (rkm1_perp + rki_perp + rkii_perp)
     ebar9 <- enzyme_liver_slab9 / (1 + bet9)
     ind9 <- (fimax_mdz - 1) * uM9 * rec50_mdz / (1 + uM9 * rec50_mdz) + (fimax_perp - 1) * uP9 * rec50_perp / (1 + uP9 * rec50_perp)
     mbi9 <- (kinact_mdz * rkii_mdz * uM9 + kinact_perp * rkii_perp * uP9) / (kdeg_liv * (1 + bet9))
-    jM9 <- sx9 * perm_mdz * (fub_mdz * cbM9 - uM9)
-    jP9 <- sx9 * perm_perp * (fub_perp * cbP9 - uP9)
+    jM9 <- sx9 * perm_mdz * (fu_blood_mdz * cbM9 - uM9)
+    jP9 <- sx9 * perm_perp * (fu_blood_perp * cbP9 - uP9)
     rM9 <- vh9 * ((cli3a4mdz + kinact_mdz * rkii_mdz * e0liv) * ebar9 * uM9 + vmax2_mdz * uM9 / (km2_mdz + uM9))
     rP9 <- vh9 * ((cli3a4perp + kinact_perp * rkii_perp * e0liv) * ebar9 * uP9 + vmax2_perp * uP9 / (km2_perp + uP9))
     cbM10 <- sinusoid_slab10 / vb10
     chM10 <- hepatocyte_slab10 / vh10
     cbP10 <- sinusoid_perpetrator_slab10 / vb10
     chP10 <- hepatocyte_perpetrator_slab10 / vh10
-    uM10 <- fuh_mdz * chM10
-    uP10 <- fuh_perp * chP10
+    uM10 <- fu_hepatocyte_mdz * chM10
+    uP10 <- fu_hepatocyte_perp * chP10
     bet10 <- uM10 * (rkm1_mdz + rki_mdz + rkii_mdz) + uP10 * (rkm1_perp + rki_perp + rkii_perp)
     ebar10 <- enzyme_liver_slab10 / (1 + bet10)
     ind10 <- (fimax_mdz - 1) * uM10 * rec50_mdz / (1 + uM10 * rec50_mdz) + (fimax_perp - 1) * uP10 * rec50_perp / (1 + uP10 * rec50_perp)
     mbi10 <- (kinact_mdz * rkii_mdz * uM10 + kinact_perp * rkii_perp * uP10) / (kdeg_liv * (1 + bet10))
-    jM10 <- sx10 * perm_mdz * (fub_mdz * cbM10 - uM10)
-    jP10 <- sx10 * perm_perp * (fub_perp * cbP10 - uP10)
+    jM10 <- sx10 * perm_mdz * (fu_blood_mdz * cbM10 - uM10)
+    jP10 <- sx10 * perm_perp * (fu_blood_perp * cbP10 - uP10)
     rM10 <- vh10 * ((cli3a4mdz + kinact_mdz * rkii_mdz * e0liv) * ebar10 * uM10 + vmax2_mdz * uM10 / (km2_mdz + uM10))
     rP10 <- vh10 * ((cli3a4perp + kinact_perp * rkii_perp * e0liv) * ebar10 * uP10 + vmax2_perp * uP10 / (km2_perp + uP10))
     cbM11 <- sinusoid_slab11 / vb11
     chM11 <- hepatocyte_slab11 / vh11
     cbP11 <- sinusoid_perpetrator_slab11 / vb11
     chP11 <- hepatocyte_perpetrator_slab11 / vh11
-    uM11 <- fuh_mdz * chM11
-    uP11 <- fuh_perp * chP11
+    uM11 <- fu_hepatocyte_mdz * chM11
+    uP11 <- fu_hepatocyte_perp * chP11
     bet11 <- uM11 * (rkm1_mdz + rki_mdz + rkii_mdz) + uP11 * (rkm1_perp + rki_perp + rkii_perp)
     ebar11 <- enzyme_liver_slab11 / (1 + bet11)
     ind11 <- (fimax_mdz - 1) * uM11 * rec50_mdz / (1 + uM11 * rec50_mdz) + (fimax_perp - 1) * uP11 * rec50_perp / (1 + uP11 * rec50_perp)
     mbi11 <- (kinact_mdz * rkii_mdz * uM11 + kinact_perp * rkii_perp * uP11) / (kdeg_liv * (1 + bet11))
-    jM11 <- sx11 * perm_mdz * (fub_mdz * cbM11 - uM11)
-    jP11 <- sx11 * perm_perp * (fub_perp * cbP11 - uP11)
+    jM11 <- sx11 * perm_mdz * (fu_blood_mdz * cbM11 - uM11)
+    jP11 <- sx11 * perm_perp * (fu_blood_perp * cbP11 - uP11)
     rM11 <- vh11 * ((cli3a4mdz + kinact_mdz * rkii_mdz * e0liv) * ebar11 * uM11 + vmax2_mdz * uM11 / (km2_mdz + uM11))
     rP11 <- vh11 * ((cli3a4perp + kinact_perp * rkii_perp * e0liv) * ebar11 * uP11 + vmax2_perp * uP11 / (km2_perp + uP11))
     cbM12 <- sinusoid_slab12 / vb12
     chM12 <- hepatocyte_slab12 / vh12
     cbP12 <- sinusoid_perpetrator_slab12 / vb12
     chP12 <- hepatocyte_perpetrator_slab12 / vh12
-    uM12 <- fuh_mdz * chM12
-    uP12 <- fuh_perp * chP12
+    uM12 <- fu_hepatocyte_mdz * chM12
+    uP12 <- fu_hepatocyte_perp * chP12
     bet12 <- uM12 * (rkm1_mdz + rki_mdz + rkii_mdz) + uP12 * (rkm1_perp + rki_perp + rkii_perp)
     ebar12 <- enzyme_liver_slab12 / (1 + bet12)
     ind12 <- (fimax_mdz - 1) * uM12 * rec50_mdz / (1 + uM12 * rec50_mdz) + (fimax_perp - 1) * uP12 * rec50_perp / (1 + uP12 * rec50_perp)
     mbi12 <- (kinact_mdz * rkii_mdz * uM12 + kinact_perp * rkii_perp * uP12) / (kdeg_liv * (1 + bet12))
-    jM12 <- sx12 * perm_mdz * (fub_mdz * cbM12 - uM12)
-    jP12 <- sx12 * perm_perp * (fub_perp * cbP12 - uP12)
+    jM12 <- sx12 * perm_mdz * (fu_blood_mdz * cbM12 - uM12)
+    jP12 <- sx12 * perm_perp * (fu_blood_perp * cbP12 - uP12)
     rM12 <- vh12 * ((cli3a4mdz + kinact_mdz * rkii_mdz * e0liv) * ebar12 * uM12 + vmax2_mdz * uM12 / (km2_mdz + uM12))
     rP12 <- vh12 * ((cli3a4perp + kinact_perp * rkii_perp * e0liv) * ebar12 * uP12 + vmax2_perp * uP12 / (km2_perp + uP12))
     cbM13 <- sinusoid_slab13 / vb13
     chM13 <- hepatocyte_slab13 / vh13
     cbP13 <- sinusoid_perpetrator_slab13 / vb13
     chP13 <- hepatocyte_perpetrator_slab13 / vh13
-    uM13 <- fuh_mdz * chM13
-    uP13 <- fuh_perp * chP13
+    uM13 <- fu_hepatocyte_mdz * chM13
+    uP13 <- fu_hepatocyte_perp * chP13
     bet13 <- uM13 * (rkm1_mdz + rki_mdz + rkii_mdz) + uP13 * (rkm1_perp + rki_perp + rkii_perp)
     ebar13 <- enzyme_liver_slab13 / (1 + bet13)
     ind13 <- (fimax_mdz - 1) * uM13 * rec50_mdz / (1 + uM13 * rec50_mdz) + (fimax_perp - 1) * uP13 * rec50_perp / (1 + uP13 * rec50_perp)
     mbi13 <- (kinact_mdz * rkii_mdz * uM13 + kinact_perp * rkii_perp * uP13) / (kdeg_liv * (1 + bet13))
-    jM13 <- sx13 * perm_mdz * (fub_mdz * cbM13 - uM13)
-    jP13 <- sx13 * perm_perp * (fub_perp * cbP13 - uP13)
+    jM13 <- sx13 * perm_mdz * (fu_blood_mdz * cbM13 - uM13)
+    jP13 <- sx13 * perm_perp * (fu_blood_perp * cbP13 - uP13)
     rM13 <- vh13 * ((cli3a4mdz + kinact_mdz * rkii_mdz * e0liv) * ebar13 * uM13 + vmax2_mdz * uM13 / (km2_mdz + uM13))
     rP13 <- vh13 * ((cli3a4perp + kinact_perp * rkii_perp * e0liv) * ebar13 * uP13 + vmax2_perp * uP13 / (km2_perp + uP13))
     cbM14 <- sinusoid_slab14 / vb14
     chM14 <- hepatocyte_slab14 / vh14
     cbP14 <- sinusoid_perpetrator_slab14 / vb14
     chP14 <- hepatocyte_perpetrator_slab14 / vh14
-    uM14 <- fuh_mdz * chM14
-    uP14 <- fuh_perp * chP14
+    uM14 <- fu_hepatocyte_mdz * chM14
+    uP14 <- fu_hepatocyte_perp * chP14
     bet14 <- uM14 * (rkm1_mdz + rki_mdz + rkii_mdz) + uP14 * (rkm1_perp + rki_perp + rkii_perp)
     ebar14 <- enzyme_liver_slab14 / (1 + bet14)
     ind14 <- (fimax_mdz - 1) * uM14 * rec50_mdz / (1 + uM14 * rec50_mdz) + (fimax_perp - 1) * uP14 * rec50_perp / (1 + uP14 * rec50_perp)
     mbi14 <- (kinact_mdz * rkii_mdz * uM14 + kinact_perp * rkii_perp * uP14) / (kdeg_liv * (1 + bet14))
-    jM14 <- sx14 * perm_mdz * (fub_mdz * cbM14 - uM14)
-    jP14 <- sx14 * perm_perp * (fub_perp * cbP14 - uP14)
+    jM14 <- sx14 * perm_mdz * (fu_blood_mdz * cbM14 - uM14)
+    jP14 <- sx14 * perm_perp * (fu_blood_perp * cbP14 - uP14)
     rM14 <- vh14 * ((cli3a4mdz + kinact_mdz * rkii_mdz * e0liv) * ebar14 * uM14 + vmax2_mdz * uM14 / (km2_mdz + uM14))
     rP14 <- vh14 * ((cli3a4perp + kinact_perp * rkii_perp * e0liv) * ebar14 * uP14 + vmax2_perp * uP14 / (km2_perp + uP14))
     cbM15 <- sinusoid_slab15 / vb15
     chM15 <- hepatocyte_slab15 / vh15
     cbP15 <- sinusoid_perpetrator_slab15 / vb15
     chP15 <- hepatocyte_perpetrator_slab15 / vh15
-    uM15 <- fuh_mdz * chM15
-    uP15 <- fuh_perp * chP15
+    uM15 <- fu_hepatocyte_mdz * chM15
+    uP15 <- fu_hepatocyte_perp * chP15
     bet15 <- uM15 * (rkm1_mdz + rki_mdz + rkii_mdz) + uP15 * (rkm1_perp + rki_perp + rkii_perp)
     ebar15 <- enzyme_liver_slab15 / (1 + bet15)
     ind15 <- (fimax_mdz - 1) * uM15 * rec50_mdz / (1 + uM15 * rec50_mdz) + (fimax_perp - 1) * uP15 * rec50_perp / (1 + uP15 * rec50_perp)
     mbi15 <- (kinact_mdz * rkii_mdz * uM15 + kinact_perp * rkii_perp * uP15) / (kdeg_liv * (1 + bet15))
-    jM15 <- sx15 * perm_mdz * (fub_mdz * cbM15 - uM15)
-    jP15 <- sx15 * perm_perp * (fub_perp * cbP15 - uP15)
+    jM15 <- sx15 * perm_mdz * (fu_blood_mdz * cbM15 - uM15)
+    jP15 <- sx15 * perm_perp * (fu_blood_perp * cbP15 - uP15)
     rM15 <- vh15 * ((cli3a4mdz + kinact_mdz * rkii_mdz * e0liv) * ebar15 * uM15 + vmax2_mdz * uM15 / (km2_mdz + uM15))
     rP15 <- vh15 * ((cli3a4perp + kinact_perp * rkii_perp * e0liv) * ebar15 * uP15 + vmax2_perp * uP15 / (km2_perp + uP15))
     cbM16 <- sinusoid_slab16 / vb16
     chM16 <- hepatocyte_slab16 / vh16
     cbP16 <- sinusoid_perpetrator_slab16 / vb16
     chP16 <- hepatocyte_perpetrator_slab16 / vh16
-    uM16 <- fuh_mdz * chM16
-    uP16 <- fuh_perp * chP16
+    uM16 <- fu_hepatocyte_mdz * chM16
+    uP16 <- fu_hepatocyte_perp * chP16
     bet16 <- uM16 * (rkm1_mdz + rki_mdz + rkii_mdz) + uP16 * (rkm1_perp + rki_perp + rkii_perp)
     ebar16 <- enzyme_liver_slab16 / (1 + bet16)
     ind16 <- (fimax_mdz - 1) * uM16 * rec50_mdz / (1 + uM16 * rec50_mdz) + (fimax_perp - 1) * uP16 * rec50_perp / (1 + uP16 * rec50_perp)
     mbi16 <- (kinact_mdz * rkii_mdz * uM16 + kinact_perp * rkii_perp * uP16) / (kdeg_liv * (1 + bet16))
-    jM16 <- sx16 * perm_mdz * (fub_mdz * cbM16 - uM16)
-    jP16 <- sx16 * perm_perp * (fub_perp * cbP16 - uP16)
+    jM16 <- sx16 * perm_mdz * (fu_blood_mdz * cbM16 - uM16)
+    jP16 <- sx16 * perm_perp * (fu_blood_perp * cbP16 - uP16)
     rM16 <- vh16 * ((cli3a4mdz + kinact_mdz * rkii_mdz * e0liv) * ebar16 * uM16 + vmax2_mdz * uM16 / (km2_mdz + uM16))
     rP16 <- vh16 * ((cli3a4perp + kinact_perp * rkii_perp * e0liv) * ebar16 * uP16 + vmax2_perp * uP16 / (km2_perp + uP16))
     cbM17 <- sinusoid_slab17 / vb17
     chM17 <- hepatocyte_slab17 / vh17
     cbP17 <- sinusoid_perpetrator_slab17 / vb17
     chP17 <- hepatocyte_perpetrator_slab17 / vh17
-    uM17 <- fuh_mdz * chM17
-    uP17 <- fuh_perp * chP17
+    uM17 <- fu_hepatocyte_mdz * chM17
+    uP17 <- fu_hepatocyte_perp * chP17
     bet17 <- uM17 * (rkm1_mdz + rki_mdz + rkii_mdz) + uP17 * (rkm1_perp + rki_perp + rkii_perp)
     ebar17 <- enzyme_liver_slab17 / (1 + bet17)
     ind17 <- (fimax_mdz - 1) * uM17 * rec50_mdz / (1 + uM17 * rec50_mdz) + (fimax_perp - 1) * uP17 * rec50_perp / (1 + uP17 * rec50_perp)
     mbi17 <- (kinact_mdz * rkii_mdz * uM17 + kinact_perp * rkii_perp * uP17) / (kdeg_liv * (1 + bet17))
-    jM17 <- sx17 * perm_mdz * (fub_mdz * cbM17 - uM17)
-    jP17 <- sx17 * perm_perp * (fub_perp * cbP17 - uP17)
+    jM17 <- sx17 * perm_mdz * (fu_blood_mdz * cbM17 - uM17)
+    jP17 <- sx17 * perm_perp * (fu_blood_perp * cbP17 - uP17)
     rM17 <- vh17 * ((cli3a4mdz + kinact_mdz * rkii_mdz * e0liv) * ebar17 * uM17 + vmax2_mdz * uM17 / (km2_mdz + uM17))
     rP17 <- vh17 * ((cli3a4perp + kinact_perp * rkii_perp * e0liv) * ebar17 * uP17 + vmax2_perp * uP17 / (km2_perp + uP17))
     cbM18 <- sinusoid_slab18 / vb18
     chM18 <- hepatocyte_slab18 / vh18
     cbP18 <- sinusoid_perpetrator_slab18 / vb18
     chP18 <- hepatocyte_perpetrator_slab18 / vh18
-    uM18 <- fuh_mdz * chM18
-    uP18 <- fuh_perp * chP18
+    uM18 <- fu_hepatocyte_mdz * chM18
+    uP18 <- fu_hepatocyte_perp * chP18
     bet18 <- uM18 * (rkm1_mdz + rki_mdz + rkii_mdz) + uP18 * (rkm1_perp + rki_perp + rkii_perp)
     ebar18 <- enzyme_liver_slab18 / (1 + bet18)
     ind18 <- (fimax_mdz - 1) * uM18 * rec50_mdz / (1 + uM18 * rec50_mdz) + (fimax_perp - 1) * uP18 * rec50_perp / (1 + uP18 * rec50_perp)
     mbi18 <- (kinact_mdz * rkii_mdz * uM18 + kinact_perp * rkii_perp * uP18) / (kdeg_liv * (1 + bet18))
-    jM18 <- sx18 * perm_mdz * (fub_mdz * cbM18 - uM18)
-    jP18 <- sx18 * perm_perp * (fub_perp * cbP18 - uP18)
+    jM18 <- sx18 * perm_mdz * (fu_blood_mdz * cbM18 - uM18)
+    jP18 <- sx18 * perm_perp * (fu_blood_perp * cbP18 - uP18)
     rM18 <- vh18 * ((cli3a4mdz + kinact_mdz * rkii_mdz * e0liv) * ebar18 * uM18 + vmax2_mdz * uM18 / (km2_mdz + uM18))
     rP18 <- vh18 * ((cli3a4perp + kinact_perp * rkii_perp * e0liv) * ebar18 * uP18 + vmax2_perp * uP18 / (km2_perp + uP18))
     cbM19 <- sinusoid_slab19 / vb19
     chM19 <- hepatocyte_slab19 / vh19
     cbP19 <- sinusoid_perpetrator_slab19 / vb19
     chP19 <- hepatocyte_perpetrator_slab19 / vh19
-    uM19 <- fuh_mdz * chM19
-    uP19 <- fuh_perp * chP19
+    uM19 <- fu_hepatocyte_mdz * chM19
+    uP19 <- fu_hepatocyte_perp * chP19
     bet19 <- uM19 * (rkm1_mdz + rki_mdz + rkii_mdz) + uP19 * (rkm1_perp + rki_perp + rkii_perp)
     ebar19 <- enzyme_liver_slab19 / (1 + bet19)
     ind19 <- (fimax_mdz - 1) * uM19 * rec50_mdz / (1 + uM19 * rec50_mdz) + (fimax_perp - 1) * uP19 * rec50_perp / (1 + uP19 * rec50_perp)
     mbi19 <- (kinact_mdz * rkii_mdz * uM19 + kinact_perp * rkii_perp * uP19) / (kdeg_liv * (1 + bet19))
-    jM19 <- sx19 * perm_mdz * (fub_mdz * cbM19 - uM19)
-    jP19 <- sx19 * perm_perp * (fub_perp * cbP19 - uP19)
+    jM19 <- sx19 * perm_mdz * (fu_blood_mdz * cbM19 - uM19)
+    jP19 <- sx19 * perm_perp * (fu_blood_perp * cbP19 - uP19)
     rM19 <- vh19 * ((cli3a4mdz + kinact_mdz * rkii_mdz * e0liv) * ebar19 * uM19 + vmax2_mdz * uM19 / (km2_mdz + uM19))
     rP19 <- vh19 * ((cli3a4perp + kinact_perp * rkii_perp * e0liv) * ebar19 * uP19 + vmax2_perp * uP19 / (km2_perp + uP19))
     cbM20 <- sinusoid_slab20 / vb20
     chM20 <- hepatocyte_slab20 / vh20
     cbP20 <- sinusoid_perpetrator_slab20 / vb20
     chP20 <- hepatocyte_perpetrator_slab20 / vh20
-    uM20 <- fuh_mdz * chM20
-    uP20 <- fuh_perp * chP20
+    uM20 <- fu_hepatocyte_mdz * chM20
+    uP20 <- fu_hepatocyte_perp * chP20
     bet20 <- uM20 * (rkm1_mdz + rki_mdz + rkii_mdz) + uP20 * (rkm1_perp + rki_perp + rkii_perp)
     ebar20 <- enzyme_liver_slab20 / (1 + bet20)
     ind20 <- (fimax_mdz - 1) * uM20 * rec50_mdz / (1 + uM20 * rec50_mdz) + (fimax_perp - 1) * uP20 * rec50_perp / (1 + uP20 * rec50_perp)
     mbi20 <- (kinact_mdz * rkii_mdz * uM20 + kinact_perp * rkii_perp * uP20) / (kdeg_liv * (1 + bet20))
-    jM20 <- sx20 * perm_mdz * (fub_mdz * cbM20 - uM20)
-    jP20 <- sx20 * perm_perp * (fub_perp * cbP20 - uP20)
+    jM20 <- sx20 * perm_mdz * (fu_blood_mdz * cbM20 - uM20)
+    jP20 <- sx20 * perm_perp * (fu_blood_perp * cbP20 - uP20)
     rM20 <- vh20 * ((cli3a4mdz + kinact_mdz * rkii_mdz * e0liv) * ebar20 * uM20 + vmax2_mdz * uM20 / (km2_mdz + uM20))
     rP20 <- vh20 * ((cli3a4perp + kinact_perp * rkii_perp * e0liv) * ebar20 * uP20 + vmax2_perp * uP20 / (km2_perp + uP20))
     cbM21 <- sinusoid_slab21 / vb21
     chM21 <- hepatocyte_slab21 / vh21
     cbP21 <- sinusoid_perpetrator_slab21 / vb21
     chP21 <- hepatocyte_perpetrator_slab21 / vh21
-    uM21 <- fuh_mdz * chM21
-    uP21 <- fuh_perp * chP21
+    uM21 <- fu_hepatocyte_mdz * chM21
+    uP21 <- fu_hepatocyte_perp * chP21
     bet21 <- uM21 * (rkm1_mdz + rki_mdz + rkii_mdz) + uP21 * (rkm1_perp + rki_perp + rkii_perp)
     ebar21 <- enzyme_liver_slab21 / (1 + bet21)
     ind21 <- (fimax_mdz - 1) * uM21 * rec50_mdz / (1 + uM21 * rec50_mdz) + (fimax_perp - 1) * uP21 * rec50_perp / (1 + uP21 * rec50_perp)
     mbi21 <- (kinact_mdz * rkii_mdz * uM21 + kinact_perp * rkii_perp * uP21) / (kdeg_liv * (1 + bet21))
-    jM21 <- sx21 * perm_mdz * (fub_mdz * cbM21 - uM21)
-    jP21 <- sx21 * perm_perp * (fub_perp * cbP21 - uP21)
+    jM21 <- sx21 * perm_mdz * (fu_blood_mdz * cbM21 - uM21)
+    jP21 <- sx21 * perm_perp * (fu_blood_perp * cbP21 - uP21)
     rM21 <- vh21 * ((cli3a4mdz + kinact_mdz * rkii_mdz * e0liv) * ebar21 * uM21 + vmax2_mdz * uM21 / (km2_mdz + uM21))
     rP21 <- vh21 * ((cli3a4perp + kinact_perp * rkii_perp * e0liv) * ebar21 * uP21 + vmax2_perp * uP21 / (km2_perp + uP21))
 
     # =====================================================================
     # 4. GUT WALL (Eq 18) -- one well-stirred enterocyte pool per drug
-    ugM <- fug_mdz * cGutM
-    ugP <- fug_perp * cGutP
+    ugM <- fu_gut_wall_mdz * cGutM
+    ugP <- fu_gut_wall_perp * cGutP
     betg <- ugM * (rkm1_mdz + rki_mdz + rkii_mdz) + ugP * (rkm1_perp + rki_perp + rkii_perp)
     ebarg <- enzyme_gut / (1 + betg)
     indg <- (fimax_mdz - 1) * ugM * rec50_mdz / (1 + ugM * rec50_mdz) + (fimax_perp - 1) * ugP * rec50_perp / (1 + ugP * rec50_perp)
@@ -1032,14 +1032,14 @@ CherkaouiRbati_2017_midazolam_qsp <- function() {
 
     # 5d. Systemic compartments (Eq 13-17). The liver outlet is the blood
     #     concentration at the last lobule node (node 21).
-    d/dt(a_arterial) <- q_tot * (cLunM * rbp_mdz / kp_lung_mdz - cArtM)
-    d/dt(a_arterial_perpetrator) <- q_tot * (cLunP * rbp_perp / kp_lung_perp - cArtP)
-    d/dt(a_venous) <- q_liver * cbM21 + q_kidney * cKidM * rbp_mdz / kp_kidney_mdz + q_remainder * cRemM * rbp_mdz / kp_remainder_mdz - q_tot * cVenM
-    d/dt(a_venous_perpetrator) <- q_liver * cbP21 + q_kidney * cKidP * rbp_perp / kp_kidney_perp + q_remainder * cRemP * rbp_perp / kp_remainder_perp - q_tot * cVenP
+    d/dt(a_arterial) <- q_total * (cLunM * rbp_mdz / kp_lung_mdz - cArtM)
+    d/dt(a_arterial_perpetrator) <- q_total * (cLunP * rbp_perp / kp_lung_perp - cArtP)
+    d/dt(a_venous) <- q_liver * cbM21 + q_kidney * cKidM * rbp_mdz / kp_kidney_mdz + q_remainder * cRemM * rbp_mdz / kp_remainder_mdz - q_total * cVenM
+    d/dt(a_venous_perpetrator) <- q_liver * cbP21 + q_kidney * cKidP * rbp_perp / kp_kidney_perp + q_remainder * cRemP * rbp_perp / kp_remainder_perp - q_total * cVenP
     d/dt(a_kidney) <- q_kidney * (cArtM - cKidM * rbp_mdz / kp_kidney_mdz) - clint_renal_mdz * cKidM
     d/dt(a_kidney_perpetrator) <- q_kidney * (cArtP - cKidP * rbp_perp / kp_kidney_perp) - clint_renal_perp * cKidP
-    d/dt(a_lung) <- q_tot * (cVenM - cLunM * rbp_mdz / kp_lung_mdz)
-    d/dt(a_lung_perpetrator) <- q_tot * (cVenP - cLunP * rbp_perp / kp_lung_perp)
+    d/dt(a_lung) <- q_total * (cVenM - cLunM * rbp_mdz / kp_lung_mdz)
+    d/dt(a_lung_perpetrator) <- q_total * (cVenP - cLunP * rbp_perp / kp_lung_perp)
     d/dt(a_remainder) <- q_remainder * (cArtM - cRemM * rbp_mdz / kp_remainder_mdz)
     d/dt(a_remainder_perpetrator) <- q_remainder * (cArtP - cRemP * rbp_perp / kp_remainder_perp)
 

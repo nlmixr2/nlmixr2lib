@@ -121,8 +121,8 @@ Byun_2024_HL2351_mtmdd <- function() {
     # S1 Text (b) $DES, standard QSSA (Michaelis-Menten) on the totals:
     # Acpx = FcRn*A(2)/(KSS1+A(2)); Cf = A(3)/V3; Ccpx = Rtot*Cf/(KSS2+Cf).
     a_fcrn_d <- a_fcrn_t * abs_site / (a_kss1 + abs_site)
-    c_tot <- central / vc
-    c_cpx <- c_il1r_t * c_tot / (kss2 + c_tot)
+    Cc_total <- central / vc
+    c_cpx <- c_il1r_t * Cc_total / (kss2 + Cc_total)
 
     # States in the S1 Text (b) $MODEL order: DEPOT, ABS, CENTRAL, PERIPH.
     d/dt(depot) <- -k_depot_abs_site * depot
@@ -134,7 +134,7 @@ Byun_2024_HL2351_mtmdd <- function() {
     alag(depot) <- tlag
 
     # S1 Text (b) $ERROR: IPRED = A(3)/V3, the TOTAL central concentration.
-    Cc <- c_tot
+    Cc <- Cc_total
     Cc ~ add(addSd) + prop(propSd)
   })
 }

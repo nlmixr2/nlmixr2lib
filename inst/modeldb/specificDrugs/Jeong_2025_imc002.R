@@ -153,10 +153,10 @@ Jeong_2025_imc002 <- function() {
     #    peripheral1 holds the TOTAL (free + FcRn-bound) amount; ctot_p is its
     #    concentration, cfree_p the free concentration and ccpx_p the bound
     #    concentration, which is capped by the total FcRn pool c_fcrn_t.
-    ctot_p  <- peripheral1 / vp
-    daa     <- ctot_p - c_fcrn_t - kss
-    cfree_p <- 0.5 * (daa + sqrt(daa * daa + 4 * kss * ctot_p))
-    ccpx_p  <- c_fcrn_t * cfree_p / (kss + cfree_p)
+    c_peripheral1_total  <- peripheral1 / vp
+    daa     <- c_peripheral1_total - c_fcrn_t - kss
+    c_peripheral1_unbound <- 0.5 * (daa + sqrt(daa * daa + 4 * kss * c_peripheral1_total))
+    ccpx_p  <- c_fcrn_t * c_peripheral1_unbound / (kss + c_peripheral1_unbound)
 
     # 4. ODE system. Data S1 $DES / paper sec. 3.2, reproduced term for term.
     #    NOTE ON STATE UNITS: `central` and `peripheral1` carry AMOUNTS (umol) while

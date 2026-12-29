@@ -184,7 +184,7 @@ Yip_2021_carbamazepine <- function() {
     #    autoinduction and phenytoin effects enter multiplicatively; the
     #    daily-dose effect enters ADDITIVELY as an ln term (Eq 13), and the
     #    whole typical value is scaled by exp(etalcl).
-    cltot <- (exp(lcl) * cov_autoind_cl^AUTOIND_STATUS * cov_pht_cl^CONMED_PHT +
+    cl_total <- (exp(lcl) * cov_autoind_cl^AUTOIND_STATUS * cov_pht_cl^CONMED_PHT +
       log((DOSE_CBZ_MGD / 400)^cov_dose_cl)) * exp(etalcl)
 
     # 2. Remaining individual parameters.
@@ -200,7 +200,7 @@ Yip_2021_carbamazepine <- function() {
 
     # 3. Micro-constants. KA constrained above the parent elimination rate
     #    kel via the KAstar offset (Yip 2021 Eq 9), which prevents flip-flop.
-    kel <- cltot / vc
+    kel <- cl_total / vc
     ka <- kel + kastar
     kel_cbze <- cl_cbze / vmet
     kel_2oh <- cl_2oh / vmet

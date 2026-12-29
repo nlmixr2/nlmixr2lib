@@ -353,9 +353,9 @@ Nguyen_2020_domagrozumab_qsp <- function() {
     b_ar_t <- (kon_act_actriib * actriib_pituitary * act_pituitary - koff_act_actriib * act_actriib_pituitary) * vpituitary
 
     # ---- Receptor occupancy (%) -----------------------------------------------
-    r_total_m <- actriib_muscle + myo_actriib_muscle + act_actriib_muscle
-    ro_muscle_myo <- 100 * myo_actriib_muscle / r_total_m
-    ro_muscle_act <- 100 * act_actriib_muscle / r_total_m
+    actriib_muscle_total <- actriib_muscle + myo_actriib_muscle + act_actriib_muscle
+    ro_muscle_myo <- 100 * myo_actriib_muscle / actriib_muscle_total
+    ro_muscle_act <- 100 * act_actriib_muscle / actriib_muscle_total
     ro_muscle <- ro_muscle_myo + ro_muscle_act
     ro_pituitary <- 100 * act_actriib_pituitary / (act_actriib_pituitary + actriib_pituitary)
 
@@ -423,12 +423,12 @@ Nguyen_2020_domagrozumab_qsp <- function() {
     # (the deposited code's Drug_p_ngml). They diverge only when the drug
     # concentration approaches the nM-range ligand concentrations.
     Cc <- (drug_plasma + md_plasma + ad_plasma) * mw_drug / 1000
-    Cfree <- drug_plasma * mw_drug / 1000
-    myo_free_plasma <- myo_plasma * mw_myo / 1000
-    act_free_plasma <- act_plasma * mw_act / 1000
+    Cc_unbound <- drug_plasma * mw_drug / 1000
+    myo_plasma_unbound <- myo_plasma * mw_myo / 1000
+    act_plasma_unbound <- act_plasma * mw_act / 1000
     # Latent + mature (ng/mL), the 'ppMyo+Myo' circulating level of Table S1
-    myo_total_plasma <- myo_free_plasma + ppmyo_plasma * mw_ppmyo / 1000
-    act_total_plasma <- act_free_plasma + ppact_plasma * mw_ppact / 1000
+    myo_plasma_total <- myo_plasma_unbound + ppmyo_plasma * mw_ppmyo / 1000
+    act_plasma_total <- act_plasma_unbound + ppact_plasma * mw_ppact / 1000
 
     Cc ~ prop(propSd)
   })

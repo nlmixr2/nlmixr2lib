@@ -96,9 +96,9 @@ Almquist_2016_ticagrelor <- function() {
     # Table 1 reports r^2 = sigma^2 (log-scale variance); expSd = sqrt(r^2).
     expSd             <- sqrt(0.076); label("Log-scale residual SD for total ticagrelor in plasma (unitless)")                    # Almquist 2016 Table 1, r^2_tica = 0.076
     expSd_tam         <- sqrt(0.080); label("Log-scale residual SD for total TAM in plasma (unitless)")                           # Almquist 2016 Table 1, r^2_TAM = 0.080
-    expSd_freeMEDI    <- sqrt(0.28);  label("Log-scale residual SD for free MEDI2452 in plasma (unitless)")                       # Almquist 2016 Table 1, r^2_MEDI = 0.28
-    expSd_freeTicaObs <- sqrt(0.042); label("Log-scale residual SD for free ticagrelor measured ex vivo via the observation model (unitless)") # Almquist 2016 Table 1, r^2_freetica = 0.042
-    expSd_freeTamObs  <- sqrt(0.060); label("Log-scale residual SD for free TAM measured ex vivo via the observation model (unitless)")        # Almquist 2016 Table 1, r^2_freeTAM = 0.060
+    expSd_Cc_medi2452_unbound    <- sqrt(0.28);  label("Log-scale residual SD for free MEDI2452 in plasma (unitless)")                       # Almquist 2016 Table 1, r^2_MEDI = 0.28
+    expSd_Cc_unbound <- sqrt(0.042); label("Log-scale residual SD for free ticagrelor measured ex vivo via the observation model (unitless)") # Almquist 2016 Table 1, r^2_freetica = 0.042
+    expSd_Cc_tam_unbound  <- sqrt(0.060); label("Log-scale residual SD for free TAM measured ex vivo via the observation model (unitless)")        # Almquist 2016 Table 1, r^2_freeTAM = 0.060
   })
 
   model({
@@ -166,31 +166,31 @@ Almquist_2016_ticagrelor <- function() {
     #   free_tam_obs  = f * T_m / (1 + f * Fab_eq / K_d).
     # For free MEDI2452 the observation-model correction is marginal per
     # the paper (the in-vivo cFab is reported as the assay output).
-    totalTica <- cTica + cFabTica
-    totalTam  <- cTam  + cFabTam
-    totalFab  <- cFab  + cFabTica + cFabTam
+    tica_total <- cTica + cFabTica
+    tam_total  <- cTam  + cFabTam
+    fab_total  <- cFab  + cFabTica + cFabTam
 
     a_eq <- f_unbound
-    b_eq <- kd + f_unbound * (totalTica + totalTam - totalFab)
-    c_eq <- -totalFab * kd
+    b_eq <- kd + f_unbound * (tica_total + tam_total - fab_total)
+    c_eq <- -fab_total * kd
     discrim <- b_eq * b_eq - 4 * a_eq * c_eq
     fabEq <- (-b_eq + sqrt(discrim)) / (2 * a_eq)
 
     denomEq <- 1 + f_unbound * fabEq / kd
-    ticaEq  <- totalTica / denomEq
-    tamEq   <- totalTam  / denomEq
+    ticaEq  <- tica_total / denomEq
+    tamEq   <- tam_total  / denomEq
 
     # Plasma observations.
-    Cc            <- totalTica            # total ticagrelor (nM)
-    Cc_tam        <- totalTam             # total TAM (nM)
-    freeMEDI      <- cFab                 # free MEDI2452 (nM); observation-model correction is marginal
-    freeTicaObs   <- f_unbound * ticaEq   # free ticagrelor measured ex vivo (nM)
-    freeTamObs    <- f_unbound * tamEq    # free TAM measured ex vivo (nM)
+    Cc            <- tica_total            # total ticagrelor (nM)
+    Cc_tam        <- tam_total             # total TAM (nM)
+    Cc_medi2452_unbound      <- cFab                 # free MEDI2452 (nM); observation-model correction is marginal
+    Cc_unbound   <- f_unbound * ticaEq   # free ticagrelor measured ex vivo (nM)
+    Cc_tam_unbound    <- f_unbound * tamEq    # free TAM measured ex vivo (nM)
 
     Cc          ~ lnorm(expSd)
     Cc_tam      ~ lnorm(expSd_tam)
-    freeMEDI    ~ lnorm(expSd_freeMEDI)
-    freeTicaObs ~ lnorm(expSd_freeTicaObs)
-    freeTamObs  ~ lnorm(expSd_freeTamObs)
+    Cc_medi2452_unbound    ~ lnorm(expSd_Cc_medi2452_unbound)
+    Cc_unbound ~ lnorm(expSd_Cc_unbound)
+    Cc_tam_unbound  ~ lnorm(expSd_Cc_tam_unbound)
   })
 }

@@ -249,18 +249,18 @@ Cheng_2021_paclitaxel_nanoMSC_tgi_mouse <- function() {
     d/dt(peripheral1) <- q * (cc_blood - cp) + krel * peripheral1_np + krel * peripheral1_msc
 
     # Tumor growth and kill (Eqs 19-22)
-    kill_free <- kmax * ct / (ic50 + ct)
+    kill_unencapsulated <- kmax * ct / (ic50 + ct)
     kill_np <- kkill_np * ct_np / (ic50_np + ct_np)
     kill_msc <- kkill_msc * ct_msc
-    d/dt(tumor) <- kge * tumor - (kill_free + kill_np + kill_msc) * tumor
+    d/dt(tumor) <- kge * tumor - (kill_unencapsulated + kill_np + kill_msc) * tumor
     tumor(0) <- rbase
 
     # Plasma and tumor-bearing-lung PTX as observed in the PK models (the
     # PK-PD fit carries no PK observations; for simulation only)
     Cc_msc <- central_msc / vc_msc
     Cc_np <- cc_np * fu_np
-    Cc_free <- cc_blood * fu
-    Cc <- Cc_msc + Cc_np + Cc_free
+    Cc_unencapsulated <- cc_blood * fu
+    Cc <- Cc_msc + Cc_np + Cc_unencapsulated
     Clung <- ct + ct_np + ct_msc
 
     sd_tumor <- propSd_ctrl * arm_ctrl + propSd_solution * FORM_PACLITAXEL_SOLUTION +

@@ -17,7 +17,7 @@ Sanche_2017_darunavir_qsp_tauleap <- function() {
   # Productively infected CD4+ T cells (wild type) have no canonical compartment analogue.
   # mrg1..mrg6 hold the MRG32k3a generator and kleap the leap counter.
   paper_specific_compartments <- c("inf_wt", "mrg1", "mrg2", "mrg3", "mrg4", "mrg5", "mrg6", "kleap")
-  paper_specific_parameters <- c("tend")
+  paper_specific_parameters <- c("tend", "a_total")
 
   units <- list(
     time = "day",
@@ -120,7 +120,7 @@ Sanche_2017_darunavir_qsp_tauleap <- function() {
     acute_phase <- fixed(0); label("Infection-phase switch: 0 = chronic, 1 = acute (set per simulated group) (unitless)")  # Methods 'Simulations': groups share an infection phase
     tau_ecl <- fixed(1); label("Eclipse period tau (day)")  # Supplement 'Eclipse Period': tau = 1 day
     dy <- fixed(1); label("Death rate of productively infected cells d_y (1/day)")  # Main text Methods: 1 per day (Markowitz 2003)
-    atot <- fixed(3000); label("Total latent-reservoir activation rate sum A_i (cells/day)")  # Main text Eq. (4) and Supplement: 3,000 cells per day
+    a_total <- fixed(3000); label("Total latent-reservoir activation rate sum A_i (cells/day)")  # Main text Eq. (4) and Supplement: 3,000 cells per day
     cells_per_copy <- fixed(1500); label("Infected cells per plasma HIV-1 RNA copy/mL (cells/(copies/mL))")  # Authors' MATLAB code: viral load = sum(y) / 1500 (3 L plasma, 2 RNA copies per virion)
     start_suppressed <- fixed(0); label("Trial-start switch: 0 = untreated at setpoint, 1 = suppressed on established therapy (unitless)")  # Rosenbloom 2012 Suppl. section 1.3: suppression vs maintenance trials
     dt_leap <- fixed(1 / 240); label("Tau-leap step (day)")  # Supplement 'Algorithm': Delta t = 0.1 hour
@@ -163,7 +163,7 @@ Sanche_2017_darunavir_qsp_tauleap <- function() {
     # setpoint (cells) and CD4+ T-cell supply rate lambda (cells/day) from the pre-treatment setpoint viral load
     setpoint <- HIV_VLOAD * cells_per_copy
     lambda <- setpoint * dy * r0 / (r0 - 1)
-    y0tot <- (1 - start_suppressed) * setpoint + start_suppressed * atot / dy
+    y0_total <- (1 - start_suppressed) * setpoint + start_suppressed * a_total / dy
 
     # ---- Stochastic state: infected cells per strain, MRG32k3a generator, leap counter ----
     d/dt(inf_wt) <- 0
@@ -174,7 +174,7 @@ Sanche_2017_darunavir_qsp_tauleap <- function() {
     d/dt(mrg5) <- 0
     d/dt(mrg6) <- 0
     d/dt(kleap) <- 0
-    inf_wt(0) <- y0tot * f_wt
+    inf_wt(0) <- y0_total * f_wt
     mrg1(0) <- mrg_seed1
     mrg2(0) <- mrg_seed2
     mrg3(0) <- mrg_seed3
@@ -193,8 +193,8 @@ Sanche_2017_darunavir_qsp_tauleap <- function() {
     rx_wt <- r0 * fit_wt * ufr_wt
 
     # ---- Outputs ----
-    ytot <- inf_wt
-    VL <- ytot / cells_per_copy
+    y_total <- inf_wt
+    VL <- y_total / cells_per_copy
 
     # ---- Tau-leap step (Supplement 'Simulating viral kinetics'), run once per leap time ----
     # The model schedules its own leaps (obs()); every count is drawn from the
@@ -209,7 +209,7 @@ Sanche_2017_darunavir_qsp_tauleap <- function() {
       if (kleap < 0.5) {
         # first leap: Poisson initial composition, then the infections generated during the
         # eclipse period before t = 0 by that constant pre-trial state
-        mu <- y0tot * f_wt
+        mu <- y0_total * f_wt
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
@@ -218,7 +218,7 @@ Sanche_2017_darunavir_qsp_tauleap <- function() {
         npre <- ntau
       }
       # latent-reservoir activations, then deaths of productively infected cells
-      mu <- atot * f_wt * dt_leap
+      mu <- a_total * f_wt * dt_leap
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }

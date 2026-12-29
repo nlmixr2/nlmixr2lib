@@ -220,8 +220,8 @@ Tsuji_2017_linezolid <- function() {
     # plt (circulating platelets) with _plt suffix.
     propSd     <- 0.318;  label("Proportional residual SD for total Cc (fraction)")       # Tsuji 2017 Table 2 (RUV PROP_TOTAL)
     addSd      <- 0.251;  label("Additive residual SD for total Cc (mg/L)")               # Tsuji 2017 Table 2 (RUV ADD_TOTAL)
-    propSd_Cu  <- 0.319;  label("Proportional residual SD for unbound Cu (fraction)")     # Tsuji 2017 Table 2 (RUV PROP_UNBOUND)
-    addSd_Cu   <- 0.034;  label("Additive residual SD for unbound Cu (mg/L)")             # Tsuji 2017 Table 2 (RUV ADD_UNBOUND)
+    propSd_Cc_unbound  <- 0.319;  label("Proportional residual SD for unbound Cu (fraction)")     # Tsuji 2017 Table 2 (RUV PROP_UNBOUND)
+    addSd_Cc_unbound   <- 0.034;  label("Additive residual SD for unbound Cu (mg/L)")             # Tsuji 2017 Table 2 (RUV ADD_UNBOUND)
     propSd_circ <- 0.234;  label("Proportional residual SD for platelet count (fraction)") # Tsuji 2017 Table 2 (RUV PROP_PLT)
   })
 
@@ -277,7 +277,7 @@ Tsuji_2017_linezolid <- function() {
 
     # ---- PK observations: total Cc and unbound Cu ----
     Cc <- central / vc                           # total linezolid plasma concentration (mg/L)
-    Cu <- fu * Cc                                # unbound linezolid plasma concentration (mg/L)
+    Cc_unbound <- fu * Cc                                # unbound linezolid plasma concentration (mg/L)
 
     # ---- Drug-effect terms driving the PD chain ----
     # PDI: linear inhibition of platelet synthesis (drug acts on RFORM).
@@ -315,7 +315,7 @@ Tsuji_2017_linezolid <- function() {
 
     # ---- Residual error ----
     Cc   ~ add(addSd)    + prop(propSd)
-    Cu   ~ add(addSd_Cu) + prop(propSd_Cu)
+    Cc_unbound   ~ add(addSd_Cc_unbound) + prop(propSd_Cc_unbound)
     circ ~ prop(propSd_circ)
   })
 }

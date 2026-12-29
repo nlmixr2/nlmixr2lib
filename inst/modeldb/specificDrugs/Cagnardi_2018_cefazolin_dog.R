@@ -373,7 +373,7 @@ Cagnardi_2018_cefazolin_dog <- function() {
     # concentration that was measured and fitted; Cu is the free concentration
     # that drives the fT>MIC target of the Monte Carlo analysis (Table 5).
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ add(addSd) + prop(propSd)
   })
 }

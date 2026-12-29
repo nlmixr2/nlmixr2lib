@@ -1,8 +1,11 @@
 names:
-- bbb_endo_b
+- bbb_endo_bound
 role: FcRn-bound antibody in the BBB endothelial endosome; recycled to `brain_vascular`
   (fraction `fr_brain`) and `brain_isf` (`1 - fr_brain`) by `clup_bbb`. This trans-endothelial
   recycling is the mechanism of antibody brain entry.
+source_aliases:
+- alias: bbb_endo_b
+  note: Earlier spelling of `bbb_endo_bound`.
 example_models:
 - Muliaditan_2025_mab_mpbpk_human.R
 - Muliaditan_2025_mab_mpbpk_nhp.R

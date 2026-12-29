@@ -266,16 +266,16 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
     death_d <- kdeath_d * differentiated
 
     # 6. Free IL-6 receptors by exact receptor conservation (Eqs 20-22; S1 Appendix)
-    rs_free <- rt_s * csc - il6_csc - tcz_csc
-    re_free <- rt_e * progenitor - il6_progenitor - tcz_progenitor
-    rd_free <- rt_d * differentiated - il6_differentiated - tcz_differentiated
+    rs_unbound <- rt_s * csc - il6_csc - tcz_csc
+    re_unbound <- rt_e * progenitor - il6_progenitor - tcz_progenitor
+    rd_unbound <- rt_d * differentiated - il6_differentiated - tcz_differentiated
 
     # 7. Two-compartment TCZ PK (Eq 23; states in fmol)
     d/dt(central)     <- -k12 * central + k21 * peripheral1 - kel * central
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     # 8. Tumor free TCZ (Eq 24; S1 Appendix)
-    d/dt(tumor) <- -kf_tcz * tumor * (rs_free + re_free + rd_free) +
+    d/dt(tumor) <- -kf_tcz * tumor * (rs_unbound + re_unbound + rd_unbound) +
       kr_tcz * (tcz_csc + tcz_progenitor + tcz_differentiated) +
       k12 * central - k21 * tumor
 
@@ -285,7 +285,7 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
     d/dt(differentiated) <- prol_d - death_d
 
     # 10. Free tumor-secreted IL-6 (Eq 7; S1 Appendix)
-    d/dt(il6) <- -kf_il6 * il6 * (rs_free + re_free + rd_free) +
+    d/dt(il6) <- -kf_il6 * il6 * (rs_unbound + re_unbound + rd_unbound) +
       kr_il6 * (il6_csc + il6_progenitor + il6_differentiated) -
       lambda_il6 * il6 + rho_il6 * (csc + progenitor + differentiated)
 
@@ -293,14 +293,14 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
     #     Using RS + CS + CSI = RTS * S, the cell-death receptor-loss term
     #     (CS / (RS + CS + CSI)) * RTS * DS simplifies identically to kdeath_s * CS
     #     with no 0/0 singularity when E(0) = D(0) = 0.
-    d/dt(il6_csc)            <- kf_il6 * il6 * rs_free - kr_il6 * il6_csc - kp_il6 * il6_csc - kdeath_s * il6_csc
-    d/dt(il6_progenitor)     <- kf_il6 * il6 * re_free - kr_il6 * il6_progenitor - kp_il6 * il6_progenitor - kdeath_e * il6_progenitor
-    d/dt(il6_differentiated) <- kf_il6 * il6 * rd_free - kr_il6 * il6_differentiated - kp_il6 * il6_differentiated - kdeath_d * il6_differentiated
+    d/dt(il6_csc)            <- kf_il6 * il6 * rs_unbound - kr_il6 * il6_csc - kp_il6 * il6_csc - kdeath_s * il6_csc
+    d/dt(il6_progenitor)     <- kf_il6 * il6 * re_unbound - kr_il6 * il6_progenitor - kp_il6 * il6_progenitor - kdeath_e * il6_progenitor
+    d/dt(il6_differentiated) <- kf_il6 * il6 * rd_unbound - kr_il6 * il6_differentiated - kp_il6 * il6_differentiated - kdeath_d * il6_differentiated
 
     # 12. TCZ--IL-6R complexes (S1 Appendix)
-    d/dt(tcz_csc)            <- kf_tcz * tumor * rs_free - kr_tcz * tcz_csc - kdeath_s * tcz_csc
-    d/dt(tcz_progenitor)     <- kf_tcz * tumor * re_free - kr_tcz * tcz_progenitor - kdeath_e * tcz_progenitor
-    d/dt(tcz_differentiated) <- kf_tcz * tumor * rd_free - kr_tcz * tcz_differentiated - kdeath_d * tcz_differentiated
+    d/dt(tcz_csc)            <- kf_tcz * tumor * rs_unbound - kr_tcz * tcz_csc - kdeath_s * tcz_csc
+    d/dt(tcz_progenitor)     <- kf_tcz * tumor * re_unbound - kr_tcz * tcz_progenitor - kdeath_e * tcz_progenitor
+    d/dt(tcz_differentiated) <- kf_tcz * tumor * rd_unbound - kr_tcz * tcz_differentiated - kdeath_d * tcz_differentiated
 
     # 13. Initial conditions (Methods: S(0) = 1000, all other states 0)
     csc(0) <- s_init

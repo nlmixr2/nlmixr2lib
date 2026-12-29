@@ -134,22 +134,22 @@ Marcantonio_2022_amivantamab <- function() {
     kin_S2     <- QS2 / (1 + Pdist_S2 * vp / vc)
 
     # Baseline steady-state amounts
-    total_R1_c <- r1_conc_c * vc
-    total_R1_p <- r1_conc_p * vp
-    total_R2_c <- r2_conc_c * vc
-    total_R2_p <- r2_conc_p * vp
+    R1_c_total <- r1_conc_c * vc
+    R1_p_total <- r1_conc_p * vp
+    R2_c_total <- r2_conc_c * vc
+    R2_p_total <- r2_conc_p * vp
     S2_0_c     <- s2_conc_c * vc
     S2_0_p     <- s2_conc_p * vp
 
     # Shedding rates (soluble c-Met arises from R2 shedding at SS)
-    kshed_R2_c <- kclearS2 * S2_0_c / total_R2_c
-    kshed_R2_p <- kclearS2 * S2_0_p / total_R2_p
+    kshed_R2_c <- kclearS2 * S2_0_c / R2_c_total
+    kshed_R2_p <- kclearS2 * S2_0_p / R2_p_total
 
     # Synthesis rates to maintain baseline
-    ksynth_R1_c <- kclearR1 * total_R1_c
-    ksynth_R1_p <- kclearR1 * total_R1_p
-    ksynth_R2_c <- (kclearR2 + kshed_R2_c) * total_R2_c
-    ksynth_R2_p <- (kclearR2 + kshed_R2_p) * total_R2_p
+    ksynth_R1_c <- kclearR1 * R1_c_total
+    ksynth_R1_p <- kclearR1 * R1_p_total
+    ksynth_R2_c <- (kclearR2 + kshed_R2_c) * R2_c_total
+    ksynth_R2_p <- (kclearR2 + kshed_R2_p) * R2_p_total
 
     # ---------- CENTRAL COMPARTMENT ----------
     d/dt(R1_c) <-  ksynth_R1_c - kclearR1 * R1_c -
@@ -244,10 +244,10 @@ Marcantonio_2022_amivantamab <- function() {
 
     d/dt(depot) <- -ka * depot
 
-    R1_c(0) <- total_R1_c
-    R1_p(0) <- total_R1_p
-    R2_c(0) <- total_R2_c
-    R2_p(0) <- total_R2_p
+    R1_c(0) <- R1_c_total
+    R1_p(0) <- R1_p_total
+    R2_c(0) <- R2_c_total
+    R2_p(0) <- R2_p_total
     S2_c(0) <- S2_0_c
     S2_p(0) <- S2_0_p
 

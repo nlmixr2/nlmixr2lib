@@ -99,7 +99,7 @@ Levitt_2019_amoxicillin_pbpk <- function() {
     # Free plasma fraction fp (PKQuest "freepl", Fig. 10). Characterizes
     # both plasma and interstitial albumin binding; enters the ECS
     # partition Eq. (9). Levitt 2019 text: amoxicillin fp = 0.8.
-    lfp <- fixed(log(0.8))
+    lfu_plasma <- fixed(log(0.8))
     label("Free (unbound) plasma fraction fp (unitless)")
 
     # Renal clearance as a fraction of the renal plasma flow (PKQuest
@@ -159,16 +159,16 @@ Levitt_2019_amoxicillin_pbpk <- function() {
     # ---- ECS interstitial/plasma partition K_EC, Eq. (9) ----
     # K_EC_i = (1 - KAlb_i) * fp + KAlb_i, with KAlb_i the Table 1
     # interstitial/plasma albumin ratio of organ i.
-    fp_free <- exp(lfp)
-    kec_liver <- (1 - 0.5) * fp_free + 0.5
-    kec_intestine <- (1 - 0.35) * fp_free + 0.35
-    kec_kidney <- (1 - 0.35) * fp_free + 0.35
-    kec_heart <- (1 - 0.5) * fp_free + 0.5
-    kec_muscle <- (1 - 0.5) * fp_free + 0.5
-    kec_skin <- (1 - 0.25) * fp_free + 0.25
-    kec_other <- (1 - 0.25) * fp_free + 0.25 # tendon shares KAlb 0.25
-    kec_adipose <- (1 - 0.35) * fp_free + 0.35
-    kec_lung <- (1 - 0.35) * fp_free + 0.35
+    fu_plasma <- exp(lfu_plasma)
+    kec_liver <- (1 - 0.5) * fu_plasma + 0.5
+    kec_intestine <- (1 - 0.35) * fu_plasma + 0.35
+    kec_kidney <- (1 - 0.35) * fu_plasma + 0.35
+    kec_heart <- (1 - 0.5) * fu_plasma + 0.5
+    kec_muscle <- (1 - 0.5) * fu_plasma + 0.5
+    kec_skin <- (1 - 0.25) * fu_plasma + 0.25
+    kec_other <- (1 - 0.25) * fu_plasma + 0.25 # tendon shares KAlb 0.25
+    kec_adipose <- (1 - 0.35) * fu_plasma + 0.35
+    kec_lung <- (1 - 0.35) * fu_plasma + 0.35
 
     # ---- Interstitial volumes (L): ECF fraction * non-lipid weight ----
     # V_ECT_i = ECF_i * weight_i * (1 - lipid_i) (Table 1 caption). The

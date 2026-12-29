@@ -100,7 +100,7 @@ Moreau_2024_nicotine_pbpk <- function() {
     "ds",
     "fpulm",
     "ftb",
-    "furt",
+    "f_upper_respiratory_tract",
     "fvapor",
     "n_session",
     "npuffpersession",
@@ -219,7 +219,7 @@ Moreau_2024_nicotine_pbpk <- function() {
     # AEROSOL EXPOSURE -- Supplementary Material 1 and Table 3 (1R6F
     # cigarette deposition fractions used in the deposited model code).
     # =====================================================================
-    furt <- fixed(0.0082); label("Aerosol fraction deposited in the upper respiratory tract (fraction)") # Supp Mat 1 'FURT = 0.0082'; Table 3 1R6F head = 0.0082 (MPPD)
+    f_upper_respiratory_tract <- fixed(0.0082); label("Aerosol fraction deposited in the upper respiratory tract (fraction)") # Supp Mat 1 'FURT = 0.0082'; Table 3 1R6F head = 0.0082 (MPPD)
     ftb <- fixed(0.0608); label("Aerosol fraction deposited in the tracheobronchial region (fraction)") # Supp Mat 1 'FTB = 0.0608'; Table 3 1R6F tracheobronchial = 0.0608
     fpulm <- fixed(0.1454); label("Aerosol fraction deposited in the pulmonary region (fraction)") # Supp Mat 1 'FPULM = 0.1454'; Table 3 1R6F pulmonary = 0.1454
     fvapor <- fixed(0.2); label("Vapour fraction of inhaled nicotine (fraction)") # Supp Mat 1 'Fvapor = 0.2'; Table 2 Fvapor fitted = 0.20 (Haghnegahdar 2018)
@@ -339,7 +339,7 @@ Moreau_2024_nicotine_pbpk <- function() {
 
     # Respiratory tract: aerosol particles deposit into each mucus layer and
     # diffuse into the perfused submucosa, which exchanges with arterial blood.
-    d/dt(a_urt_mucus) <- furt * rpuff * dosing_on - kturt * cm3_to_l * c_urtm / pc_upper_respiratory_tract
+    d/dt(a_urt_mucus) <- f_upper_respiratory_tract * rpuff * dosing_on - kturt * cm3_to_l * c_urtm / pc_upper_respiratory_tract
     d/dt(a_urt) <- kturt * cm3_to_l * (c_urtm / pc_upper_respiratory_tract) + qurt * (c_art - cout_urt)
     d/dt(a_tb_mucus) <- ftb * rpuff * dosing_on - kttb * cm3_to_l * c_tbm / pc_tracheobronchial
     d/dt(a_tb) <- kttb * cm3_to_l * (c_tbm / pc_tracheobronchial) + qtb * (c_art - cout_tb)
@@ -351,7 +351,7 @@ Moreau_2024_nicotine_pbpk <- function() {
     #    Material 1): deposited aerosol, metabolised and renally cleared
     #    mass, inhaled vapour mass, venous AUC.
     # =====================================================================
-    d/dt(a_dep_urt) <- furt * rpuff * dosing_on
+    d/dt(a_dep_urt) <- f_upper_respiratory_tract * rpuff * dosing_on
     d/dt(a_dep_tb) <- ftb * rpuff * dosing_on
     d/dt(a_dep_pulm) <- fpulm * rpuff * dosing_on
     d/dt(a_met_liver) <- clint * fu * cout_liver

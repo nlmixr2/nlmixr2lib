@@ -372,8 +372,8 @@ drRows <- lapply(doseLevels, function(cAir) {
              pituitary = r$Ctot_pituitary[i],
              liver = r$Ctot_liver[i],
              blood = r$Cc[i] / 1000,
-             pct_sites_free_gp = r$Pfree_globus_pallidus[i],
-             pct_sites_free_liver = r$Pfree_liver[i])
+             pct_sites_free_gp = r$P_globus_pallidus_unbound[i],
+             pct_sites_free_liver = r$P_liver_unbound[i])
 })
 dr <- dplyr::bind_rows(drRows)
 dr |>

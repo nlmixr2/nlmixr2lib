@@ -364,7 +364,7 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     # HSPC production modulation: carboplatin inhibition, romiplostim and
     # platelet-feedback stimulation, clamped non-negative (eqs 11-12).
     total <- 1 - kill * effect + smax_rom1 * Cc_rom + smax_plt1 * dplt
-    total_c <- max(total, 0)
+    stim_c_total <- max(total, 0)
 
     # -------------------------------------------------------------------
     # Carboplatin PK (eqs 1-3)
@@ -392,7 +392,7 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     # -------------------------------------------------------------------
     # HSPC pool and erythroid lineage (eqs 10, 14-18)
     # -------------------------------------------------------------------
-    d/dt(prol) <- kin1 * total_c - k_prol_bfue * epo_stim * prol - km * mk_stim_c * prol
+    d/dt(prol) <- kin1 * stim_c_total - k_prol_bfue * epo_stim * prol - km * mk_stim_c * prol
     d/dt(bfue) <- k_prol_bfue * epo_stim * prol - bfue / t_ep
     d/dt(cfue) <- 2^mcfu * bfue / t_ep - cfue / t_ep
     d/dt(nor) <- 2^mnor * cfue / t_ep - nor / t_ep

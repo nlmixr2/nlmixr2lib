@@ -355,7 +355,7 @@ Mi_2023_cefquinome_pbpk <- function() {
     # =================================================================
     c_venous <- venous / v_venous                     # S1 Text `CV = AV/Vven`
     c_arterial <- arterial / v_arterial               # S1 Text `CA = AA/Vart`
-    c_arterial_free <- c_arterial * fu                # S1 Text `CAfree = CA*(1-PB)`
+    c_arterial_unbound <- c_arterial * fu                # S1 Text `CAfree = CA*(1-PB)`
 
     # Emergent venous concentrations leaving each perfusion-limited
     # organ, S1 Text `CVL = AL/(VL*PL)` and siblings.
@@ -418,13 +418,13 @@ Mi_2023_cefquinome_pbpk <- function() {
 
     # Arterial blood is fed by the lung and drained by the tissues, which
     # take only unbound drug, S1 Text `RA = QC*(CVLu-CAfree)`.
-    d/dt(arterial) <- q_co * (cv_lung - c_arterial_free)
+    d/dt(arterial) <- q_co * (cv_lung - c_arterial_unbound)
 
     # Perfusion-limited, well-stirred organs.
-    d/dt(liver) <- q_liver * (c_arterial_free - cv_liver) - r_bile
-    d/dt(kidney) <- q_kidney * (c_arterial_free - cv_kidney) - r_renal
-    d/dt(muscle) <- q_muscle * (c_arterial_free - cv_muscle)
-    d/dt(other) <- q_other * (c_arterial_free - cv_other)
+    d/dt(liver) <- q_liver * (c_arterial_unbound - cv_liver) - r_bile
+    d/dt(kidney) <- q_kidney * (c_arterial_unbound - cv_kidney) - r_renal
+    d/dt(muscle) <- q_muscle * (c_arterial_unbound - cv_muscle)
+    d/dt(other) <- q_other * (c_arterial_unbound - cv_other)
 
     # Permeability-limited lung: vascular blood -> interstitial fluid ->
     # tissue, S1 Text `RLUB`, `RLUI`, `RLUT`.
@@ -463,7 +463,7 @@ Mi_2023_cefquinome_pbpk <- function() {
     Cisf_lung <- c_is_lung
     # Unbound arterial concentration, the other %fT>MIC driver
     # (S1 Text Eq 5 evaluates T>MIC on CAfree).
-    Cfree <- c_arterial_free
+    Carterial_unbound <- c_arterial_unbound
 
     Cc ~ prop(propSd)
   })

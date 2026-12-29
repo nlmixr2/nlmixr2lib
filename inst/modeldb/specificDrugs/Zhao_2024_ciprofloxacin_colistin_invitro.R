@@ -43,7 +43,7 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     "cst_unbound",
     "cst_bound"
   )
-  paper_specific_parameters <- c("ic50_binding_colistin_bound")
+  paper_specific_parameters <- c("ic50_binding_colistin_bound", "c50_fu")
 
   # Every state is a concentration (CFU/mL or mg/L) in the 2 mL time-kill
   # tube, so no state carries a separate distribution volume. `specimen` is
@@ -231,7 +231,7 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     # ---- Colistin labware binding model (Supplementary Table S1) --------
     fu_min   <- fixed(0.328);  label("Minimum free fraction of colistin at the start of the experiment (fraction)")             # Table S1: fu_min = 0.328 (10.7% RSE); run422b_clean.mod LOGBASE = -0.719, BASE = exp(-0.719)/(1+exp(-0.719)) = 0.3276
     fu_max   <- fixed(1);      label("Maximum free fraction of colistin at the start of the experiment (fraction)")             # Table S1: fu_max = 1 FIX (footnote 2: estimating it did not improve the fit)
-    fuc50   <- fixed(0.522);  label("Nominal colistin concentration giving half the maximum free fraction (mg/L)")  # Table S1: fu_c50 = 0.522 (18.4% RSE); run422b_clean.mod F50 = 0.522
+    c50_fu   <- fixed(0.522);  label("Nominal colistin concentration giving half the maximum free fraction (mg/L)")  # Table S1: fu_c50 = 0.522 (18.4% RSE); run422b_clean.mod F50 = 0.522
     hill_fu  <- fixed(1);      label("Sigmoid factor of the free-fraction model (unitless)")                                    # run422b_clean.mod LDIL = 1; Table S1 does not list gamma_fu, consistent with it being fixed to 1 (a plain Emax function)
     kbin_max <- fixed(0.189);  label("Maximum labware binding rate constant of colistin (1/h)")                      # Table S1: k_binMAX = 0.189 (5.4% RSE); run422b_clean.mod THETA(4)
     ic50_binding_colistin_bound     <- fixed(0.0347); label("Bound colistin concentration giving half the maximum binding rate (mg/L)")     # Table S1: B50 = 0.0347 (13.5% RSE); run422b_clean.mod THETA(5)
@@ -312,7 +312,7 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     }
 
     # ---- 4. Colistin free fraction at time zero (Eq. 13) ----------------
-    fu0 <- fu_min + (fu_max - fu_min) * cst_nominal^hill_fu / (fuc50^hill_fu + cst_nominal^hill_fu)
+    fu0 <- fu_min + (fu_max - fu_min) * cst_nominal^hill_fu / (c50_fu^hill_fu + cst_nominal^hill_fu)
 
     # ---- 5. Drug concentrations driving the effect ----------------------
     # Ciprofloxacin is held at its nominal concentration throughout the
@@ -394,12 +394,12 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     # ---- 10. Density-dependent S-to-R transfer (Eqs. 9 and 10) ----------
     # B_TOT includes the non-colony-forming states; the observed count below
     # does not.
-    btot <- bact_s1 + bact_r1 + bact_nc1 +
+    bact_total <- bact_s1 + bact_r1 + bact_nc1 +
       bact_s2 + bact_r2 + bact_nc2 +
       bact_s3 + bact_r3 + bact_nc3 +
       bact_s4 + bact_r4 + bact_nc4 + bact_pr
-    ksrS <- btot / bmax * (kgrow_susceptible - kdeath_bacteria)
-    ksrR <- btot / bmax * (kgrow_resistant - kdeath_bacteria)
+    ksrS <- bact_total / bmax * (kgrow_susceptible - kdeath_bacteria)
+    ksrR <- bact_total / bmax * (kgrow_resistant - kdeath_bacteria)
 
     # ---- 11. Growth cut-off below one bacterium in the tube -------------
     # $DES: growth of a subpopulation stops once fewer than 0.5 bacteria

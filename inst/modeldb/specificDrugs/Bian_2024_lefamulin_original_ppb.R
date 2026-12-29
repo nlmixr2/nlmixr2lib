@@ -396,8 +396,8 @@ Bian_2024_lefamulin_original_ppb <- function() {
     # vc is free-drug referenced, so central / vc is the UNBOUND
     # plasma concentration. Equation 16 then gives the unbound
     # fraction and the measured TOTAL plasma concentration is Cu / fu.
-    Cu <- central / vc
-    fu <- fumin + fumax * Cu / (cup50 + Cu)
+    Cc_unbound <- central / vc
+    fu <- fumin + fumax * Cc_unbound / (cup50 + Cc_unbound)
 
     # ---- ODE system (Figure 2) ------------------------------------
     # Immediate oral route: depot -ka-> central.
@@ -412,15 +412,15 @@ Bian_2024_lefamulin_original_ppb <- function() {
     d/dt(transit2)    <-  ktr_depot2 * transit1 - ktr_depot2 * transit2
     d/dt(transit3)    <-  ktr_depot2 * transit2 - ktr_depot2 * transit3
     d/dt(central)     <-  ka * depot + ktr_depot2 * transit3 -
-                          cl * Cu -
-                          q  * (Cu - peripheral1 / vp) -
-                          q2 * (Cu - peripheral2 / vp2)
-    d/dt(peripheral1) <-  q  * (Cu - peripheral1 / vp)
-    d/dt(peripheral2) <-  q2 * (Cu - peripheral2 / vp2)
+                          cl * Cc_unbound -
+                          q  * (Cc_unbound - peripheral1 / vp) -
+                          q2 * (Cc_unbound - peripheral2 / vp2)
+    d/dt(peripheral1) <-  q  * (Cc_unbound - peripheral1 / vp)
+    d/dt(peripheral2) <-  q2 * (Cc_unbound - peripheral2 / vp2)
     # ELF is an effect compartment: it is driven by the unbound plasma
     # concentration and takes no mass out of central, which is what
     # makes AUC(ELF) / fAUC(plasma) equal kin_elf / kout_elf exactly.
-    d/dt(elf)         <-  kin_elf * Cu - kout_elf * elf
+    d/dt(elf)         <-  kin_elf * Cc_unbound - kout_elf * elf
 
     # ---- Bioavailability and lag time (Equations 13-15) -----------
     f(depot)     <- fdepot * (1 - frac)
@@ -429,7 +429,7 @@ Bian_2024_lefamulin_original_ppb <- function() {
     alag(depot2) <- tlag
 
     # ---- Observations and residual error (Equation 20) ------------
-    Cc   <- Cu / fu
+    Cc   <- Cc_unbound / fu
     Celf <- elf
     Cc   ~ add(addSd) + prop(propSd)
     Celf ~ prop(propSd_Celf)

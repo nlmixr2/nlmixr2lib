@@ -169,7 +169,7 @@ knitr::kable(const_tab, row.names = FALSE, digits = 10)
 stopifnot(all(abs(const_tab$rel_diff) < 1e-9))
 
 # Table 3 total keratinocyte density.
-stopifnot(base$ptot[1] == 217556)
+stopifnot(base$p_total[1] == 217556)
 ```
 
 # Figure 5: keratinocyte populations through treatment

@@ -31,7 +31,7 @@ FDA_2020_ofatumumab <- function() {
     depot = list(analyte = "ofatumumab", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "ofatumumab", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "ofatumumab", units = "mg", specimen = "plasma", verified = TRUE),
-    total_target = list(analyte = "CD20 receptor", units = "mg/L", specimen = "not applicable", verified = TRUE)
+    target_total = list(analyte = "CD20 receptor", units = "mg/L", specimen = "not applicable", verified = TRUE)
   )
 
   covariateData <- list(
@@ -195,23 +195,22 @@ FDA_2020_ofatumumab <- function() {
     kdeg_t <- ksyn_t / rbase_target
 
     # Total central and peripheral drug concentrations (mg/L)
-    ltot   <- central / vc
+    Cc_total   <- central / vc
     lp     <- peripheral1 / vp
-    rtot   <- total_target
 
     # QSS quadratic for free drug concentration lc (mg/L)
-    qsscore <- ltot - rtot - ks
-    lc      <- 0.5 * (qsscore + sqrt(qsscore * qsscore + 4 * ltot * ks))
-    bound   <- ltot - lc
+    qsscore <- Cc_total - target_total - ks
+    lc      <- 0.5 * (qsscore + sqrt(qsscore * qsscore + 4 * Cc_total * ks))
+    bound   <- Cc_total - lc
 
     # ---- ODE system ---------------------------------------------------------
     d/dt(depot)        <- -ka * depot
     d/dt(central)      <-  ka * depot - cl * lc - q * (lc - lp) - kep * vc * bound
     d/dt(peripheral1)  <-  q * (lc - lp)
-    d/dt(total_target) <-  ksyn_t - kdeg_t * rtot - (kep - kdeg_t) * bound
+    d/dt(target_total) <-  ksyn_t - kdeg_t * target_total - (kep - kdeg_t) * bound
 
     # ---- Initial conditions -------------------------------------------------
-    total_target(0) <- rbase_target
+    target_total(0) <- rbase_target
 
     # ---- Bioavailability ----------------------------------------------------
     # F applies to SC dosing into depot. For IV dosing, dose into 'central'
@@ -220,7 +219,7 @@ FDA_2020_ofatumumab <- function() {
 
     # ---- Observation variable and residual error ----------------------------
     # Total ofatumumab plasma concentration (mg/L)
-    Cc <- ltot
+    Cc <- Cc_total
     Cc ~ add(addSd) + prop(propSd)
   })
 }

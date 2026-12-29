@@ -169,10 +169,10 @@ Lu_2020_vismodegib_spasm_ctmm <- function() {
     # (Model S1 'CTOT', 'T1', 'U449').
     Cc <- central * 1000 / mw_vismo / vc
     bind_b <- AAG - Cc + kdAAG
-    Cu <- (-bind_b + sqrt(bind_b * bind_b + 4 * Cc * kdAAG)) / 2
+    Cc_unbound <- (-bind_b + sqrt(bind_b * bind_b + 4 * Cc * kdAAG)) / 2
 
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - cl_unbound * Cu * mw_vismo / 1000
+    d/dt(central) <- ka * depot - cl_unbound * Cc_unbound * mw_vismo / 1000
     f(depot) <- F_rel
 
     # Individual transition parameters (Model S1 $PK). The fixed relations
@@ -190,12 +190,12 @@ Lu_2020_vismodegib_spasm_ctmm <- function() {
     # Transition rate constants (Eqs. 11-13; Model S1 $DES). The drug driver
     # is the unbound plasma concentration (no biophase in the final CTMM).
     # Recovery rates are floored at zero ('IF (KT10.LT.0) KT10=0').
-    lambda01 <- slp01 * Cu
-    lambda02 <- slp02 * Cu
-    lambda12 <- slp12 * Cu
-    lambda10 <- lambda10_base * (1 - slp10 * Cu)
+    lambda01 <- slp01 * Cc_unbound
+    lambda02 <- slp02 * Cc_unbound
+    lambda12 <- slp12 * Cc_unbound
+    lambda10 <- lambda10_base * (1 - slp10 * Cc_unbound)
     if (lambda10 < 0) lambda10 <- 0
-    lambda20 <- lambda20_base * (1 - slp20 * Cu)
+    lambda20 <- lambda20_base * (1 - slp20 * Cc_unbound)
     if (lambda20 < 0) lambda20 <- 0
 
     # Occupancy probabilities of grade 0, 1 and 2/3 (Eqs. 8-10). Every

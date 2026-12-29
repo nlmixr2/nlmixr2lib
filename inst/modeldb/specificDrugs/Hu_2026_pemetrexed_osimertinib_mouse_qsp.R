@@ -47,7 +47,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     "enzyme_folate",
     "folate",
     "egfr_signal",
-    "total_death",
+    "death_total",
     "cycling_cells_unperturbed",
     "damaged_cells1_unperturbed",
     "damaged_cells2_unperturbed",
@@ -94,7 +94,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     damaged_cells1 = list(analyte = "cells", units = "mm3", specimen = "tumor", verified = TRUE),
     damaged_cells2 = list(analyte = "cells", units = "mm3", specimen = "tumor", verified = TRUE),
     damaged_cells3 = list(analyte = "cells", units = "mm3", specimen = "tumor", verified = TRUE),
-    total_death = list(analyte = "cells", units = "mm3", specimen = "not applicable", verified = TRUE),
+    death_total = list(analyte = "cells", units = "mm3", specimen = "not applicable", verified = TRUE),
     cycling_cells_unperturbed = list(analyte = "cells", units = "mm3", specimen = "not applicable", verified = TRUE),
     damaged_cells1_unperturbed = list(analyte = "cells", units = "mm3", specimen = "not applicable", verified = TRUE),
     damaged_cells2_unperturbed = list(analyte = "cells", units = "mm3", specimen = "not applicable", verified = TRUE),
@@ -320,8 +320,8 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     # physically meaningful tumour volume.
     x_total       <- cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3
     x_damaged     <- damaged_cells1 + damaged_cells2 + damaged_cells3
-    x_total_pos   <- max(x_total, 1e-12)
-    damaged_frac  <- max(x_damaged, 0) / x_total_pos
+    x_pos_total   <- max(x_total, 1e-12)
+    damaged_frac  <- max(x_damaged, 0) / x_pos_total
 
     # ==================================================================
     # 6. EGFR module -- Hu 2026 Equation (9), Table S17 row 18
@@ -371,7 +371,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     d/dt(damaged_cells1) <- damage_flux - damageTransit * damaged_cells1 * bim_effect
     d/dt(damaged_cells2) <- damageTransit * bim_effect * (damaged_cells1 - damaged_cells2)
     d/dt(damaged_cells3) <- damageTransit * bim_effect * (damaged_cells2 - damaged_cells3)
-    d/dt(total_death)    <- damageTransit * damaged_cells3 * bim_effect
+    d/dt(death_total)    <- damageTransit * damaged_cells3 * bim_effect
 
     # ==================================================================
     # 8. Unperturbed (drug-free) twin chain -- Hu 2026 Supplementary
@@ -389,7 +389,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     d/dt(damaged_cells3_unperturbed) <- damageTransit *
                                         (damaged_cells2_unperturbed - damaged_cells3_unperturbed)
 
-    x_total_unperturbed <- cycling_cells_unperturbed + damaged_cells1_unperturbed +
+    x_unperturbed_total <- cycling_cells_unperturbed + damaged_cells1_unperturbed +
                            damaged_cells2_unperturbed + damaged_cells3_unperturbed
 
     # ==================================================================
@@ -404,8 +404,8 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     # ==================================================================
     # 10. Derived outputs and observation
     # ==================================================================
-    tgi         <- 1 - x_total / x_total_unperturbed   # Table S18 row 5 (fraction)
-    x1_fraction <- max(cycling_cells, 0) / x_total_pos # Table S18 row 6 (fraction; same guard)
+    tgi         <- 1 - x_total / x_unperturbed_total   # Table S18 row 5 (fraction)
+    x1_fraction <- max(cycling_cells, 0) / x_pos_total # Table S18 row 6 (fraction; same guard)
     tumor_vol   <- x_total                             # mm3, the observed endpoint (Figure 6B)
 
     tumor_vol ~ prop(propSd_tumor_vol)

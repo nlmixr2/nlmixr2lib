@@ -202,7 +202,7 @@ Suparmi_2020_monocrotaline_rat_pbpk <- function() {
     km_intestine <- fixed(13.39) ; label("Small-intestine microsomal Km for monocrotaline depletion (umol/L)") # Supplement 1 KmSiM2 = 13.39 (Table 2 rounds to 13.4)
 
     mw <- fixed(325.36) ; label("Monocrotaline molecular weight (g/mol)") # Supplement 1 MW = 325.36
-    fub <- fixed(0.53) ; label("Fraction unbound of monocrotaline in rat serum (unitless)") # Results p. 3288 (RED assay, 0.53 +/- 0.12); Eq. 3
+    fu_serum <- fixed(0.53) ; label("Fraction unbound of monocrotaline in rat serum (unitless)") # Results p. 3288 (RED assay, 0.53 +/- 0.12); Eq. 3
 
     # Deterministic in vitro-in silico PBK model: no IIV (eta) and no residual
     # error are reported in Suparmi et al. (2020).
@@ -307,9 +307,9 @@ Suparmi_2020_monocrotaline_rat_pbpk <- function() {
     Cc_ngmL <- c_blood * mw
     Cliver <- c_liver
     Cliver_venous <- cv_liver
-    Cu_blood <- c_blood * fub
-    Cu_liver <- c_liver * fub
-    Cu_liver_venous <- cv_liver * fub
+    c_blood_unbound <- c_blood * fu_serum
+    c_liver_unbound <- c_liver * fu_serum
+    c_liver_venous_unbound <- cv_liver * fu_serum
     Amass <- depot + a_gut + a_liver + a_slowly_perfused +
       a_rapidly_perfused + a_fat + a_blood + a_metabolized
   })

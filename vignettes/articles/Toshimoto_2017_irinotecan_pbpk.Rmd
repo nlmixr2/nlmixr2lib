@@ -447,8 +447,8 @@ genoScenario <- function(label, ...) {
   tibble::tibble(
     Genotype = label,
     `SN-38 C(90 min) (nmol/L)` = 1000 * s$Cc_sn38[which.min(abs(s$time - 1.5))],
-    `Unbound plasma SN-38 AUC (nmol*h/L)` = 1000 * e$auc_u_sn38,
-    `Unbound enterocyte SN-38 AUC (nmol*h/L)` = 1000 * e$auc_u_ent_sn38
+    `Unbound plasma SN-38 AUC (nmol*h/L)` = 1000 * e$auc_sn38_unbound,
+    `Unbound enterocyte SN-38 AUC (nmol*h/L)` = 1000 * e$auc_ent_sn38_unbound
   )
 }
 
@@ -553,8 +553,8 @@ vcsSummary <- vcs |>
   dplyr::group_by(id) |>
   dplyr::summarise(
     c90 = 1000 * Cc_sn38[which.min(abs(time - 1.5))],
-    aucPlasma = 1000 * max(auc_u_sn38),
-    aucEnt = 1000 * max(auc_u_ent_sn38),
+    aucPlasma = 1000 * max(auc_sn38_unbound),
+    aucEnt = 1000 * max(auc_ent_sn38_unbound),
     .groups = "drop"
   ) |>
   dplyr::left_join(vpop, by = "id") |>
@@ -747,7 +747,7 @@ few percent by which the plasma threshold agrees.
 
 The most economical reading is that the authors applied the **blood** unbound
 fraction when post-processing the enterocyte AUC. This model does not follow
-that: `auc_u_ent_sn38` integrates `fgut_sn38 * intestine_ent_sn38`, which is what
+that: `auc_ent_sn38_unbound` integrates `fgut_sn38 * intestine_ent_sn38`, which is what
 "unbound concentration in the enterocyte" means and what every efflux and
 metabolism term in the published enterocyte ODE uses. Users comparing against the
 paper's 53.60 nM\*h should scale by `fb/fgut` for SN-38.

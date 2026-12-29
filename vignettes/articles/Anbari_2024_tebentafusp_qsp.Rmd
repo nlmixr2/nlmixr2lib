@@ -197,7 +197,7 @@ myeloid and cytokine modules together.
 
 ```{r refstate}
 ref <- c(
-  C_total = 9.5888483125e7, T_total = 2.3454024248e5, T_total_LN = 4.2978463628e4,
+  C_total = 9.5888483125e7, T_total = 2.3454024248e5, T_LN_total = 4.2978463628e4,
   R_Tcell = 1.3609667377e4, Tregs_ = 3.5956251876e4, M_total = 2.2423239501e6,
   H_APC = 0.99995920345, H_mAPC = 0.99998298306, H_APCh = 0.99995920345,
   H_P0 = 0.067066223676, H_P1 = 0.67391142087,

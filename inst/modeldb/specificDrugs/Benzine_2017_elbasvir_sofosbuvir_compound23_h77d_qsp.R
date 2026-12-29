@@ -263,7 +263,7 @@ Benzine_2017_elbasvir_sofosbuvir_compound23_h77d_qsp <- function() {
     gluc(0) <- gluc_ss
 
     # ---- 5. Derived observables ----
-    rna_tot <- rna_er + rna_mw + rna_ld
+    rna_total <- rna_er + rna_mw + rna_ld
     gluc_rel_ss <- gluc / gluc_ss * 100
   })
 }

@@ -485,7 +485,7 @@ Kim_2024_islatravir <- function() {
     # ---- 7. Observations ---------------------------------------------------
     Cc <- central
     Cpbmc_isltp <- pbmc_isltp / nm_per_pmol_per_mcell
-    vl_total0 <- v_ss + vn_ss
-    d_viral_load <- log10((virus + virus_noninfectious) / vl_total0)
+    vl0_total <- v_ss + vn_ss
+    d_viral_load <- log10((virus + virus_noninfectious) / vl0_total)
   })
 }

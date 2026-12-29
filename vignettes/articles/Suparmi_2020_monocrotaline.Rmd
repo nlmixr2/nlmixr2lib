@@ -91,7 +91,7 @@ below collects every parameter and structural equation in one place.
 | `vmax_intestine_c` | 0.02 nmol/min/mg | Table 2 Intestine `Vmax`; Supplement 1 `VmaxSiM2c = 0.02` |
 | `km_intestine` | 13.39 umol/L | Supplement 1 `KmSiM2 = 13.39` (Table 2 rounds to 13.4) |
 | `mw` | 325.36 g/mol | Supplement 1 `MW = 325.36` |
-| `fub` | 0.53 (unitless) | Results p. 3288 (RED assay `0.53 +/- 0.12`); Eq. 3 |
+| `fu_serum` | 0.53 (unitless) | Results p. 3288 (RED assay `0.53 +/- 0.12`); Eq. 3 |
 | `vmax_liver`, `vmax_intestine` | `vmax_*_c / 1000 * 60 * mp * tissue_g_per_kg * WT` | Supplement 1 lines 144 and 166 (nmol/min/mg to umol/h) |
 | `d/dt(depot)` | `-ka * depot` | Supplement 1 line 242 (`AGI'`) |
 | `d/dt(a_gut)` | `q_intestine * (c_blood - cv_intestine) + ka * depot - r_met_intestine` | Supplement 1 line 252 (`ASi'`) |
@@ -119,7 +119,7 @@ four representative single-dose regimens covering both exposure routes:
 
 Observation rows are placed on the ODE state `a_blood` so `rxSolve()` computes
 all algebraic observables (`Cc`, `Cc_ngmL`, `Cliver`, `Cliver_venous`,
-`Cu_blood`, `Cu_liver`, `Cu_liver_venous`, `Amass`) cleanly at every time point.
+`c_blood_unbound`, `c_liver_unbound`, `c_liver_venous_unbound`, `Amass`) cleanly at every time point.
 
 ```{r cohort}
 mw_mct <- 325.36
@@ -456,7 +456,7 @@ In Suparmi et al. (2020), each tested in vitro hepatocyte concentration
 concentration via Eq. 3 (`Ctotal = Cub,in vitro / fub,in vivo`, with
 `fub,in vivo = 0.53`) and mapped by the PBK model to the single oral dose whose
 peak liver concentration equals `Ctotal`. Below we plot this dose-concentration
-curve for both `Cu_liver` (`Cliver * fub`) and `Cu_liver_venous`
+curve for both `c_liver_unbound` (`Cliver * fub`) and `c_liver_venous_unbound`
 (`Cliver_venous * fub`) and highlight the EFSA 1-3 mg/kg bw/day range and the
 paper's predicted `BMD10 = 2.8 mg/kg bw/day` (`BMDL10-BMDU10 = 1.1-4.9`).
 
@@ -470,9 +470,9 @@ rd_rows <- lapply(dose_grid, function(d) {
   s <- rxode2::rxSolve(mod_ui, events = ev, atol = 1e-10, rtol = 1e-10)
   tibble::tibble(
     dose_mgkg      = d,
-    cmax_cu_liver  = max(s$Cu_liver),
-    cmax_cu_cvl    = max(s$Cu_liver_venous),
-    cmax_cu_blood  = max(s$Cu_blood)
+    cmax_cu_liver  = max(s$c_liver_unbound),
+    cmax_cu_cvl    = max(s$c_liver_venous_unbound),
+    cmax_cu_blood  = max(s$c_blood_unbound)
   )
 })
 rd_df <- dplyr::bind_rows(rd_rows)
@@ -645,8 +645,8 @@ half-life of 0.79-0.80 h once blood concentrations fall below `Km`.
   statement that higher `PL` increases liver `Cmax`, and the upper dose endpoint
   of monocrotaline in Figure 6 (~243 mg/kg bw for `600 uM / 0.53 = 1132 uM`)
   all quantitatively correspond to liver tissue concentration `Cliver`
-  (`AL / VL`). Both `Cliver` and `Cliver_venous` (and their `fub`-scaled
-  counterparts `Cu_liver` and `Cu_liver_venous`) are provided as outputs.
+  (`AL / VL`). Both `Cliver` and `Cliver_venous` (and their `fu_serum`-scaled
+  counterparts `c_liver_unbound` and `c_liver_venous_unbound`) are provided as outputs.
 - **Combined metabolic integrator.** Supplement 1 carries separate cumulative
   integrators `AMLM1` and `AMSiM2` for liver and small-intestine metabolism for
   mass-balance checking; the packaged model combines both rates into the

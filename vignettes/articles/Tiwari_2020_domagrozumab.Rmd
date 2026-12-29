@@ -63,7 +63,7 @@ mods_typ <- lapply(mods, rxode2::zeroRe)
 # event tables below address them consistently.
 stopifnot(all(vapply(
   mods,
-  function(m) identical(m$state, c("depot", "central", "peripheral1", "total_target")),
+  function(m) identical(m$state, c("depot", "central", "peripheral1", "target_total")),
   logical(1)
 )))
 ```

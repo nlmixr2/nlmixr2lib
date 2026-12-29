@@ -21,7 +21,7 @@ Sadeghipour_2020_affibody_mouse <- function() {
   )
   vignette <- "Sadeghipour_2020_fluorescence_guided_surgery"
 
-  paper_specific_compartments <- c("tracerFree", "tracerBound", "controlFree")
+  paper_specific_compartments <- c("tracer_unbound", "tracer_bound", "control_unbound")
 
   paper_specific_parameters <- c(
     "kextrav",
@@ -42,19 +42,19 @@ Sadeghipour_2020_affibody_mouse <- function() {
   )
 
   compartmentData <- list(
-    tracerFree = list(
+    tracer_unbound = list(
       analyte = "IRDye 800CW anti-EGFR affibody (targeted)",
       units = "a.u.",
       specimen = "tissue",
       verified = TRUE
     ),
-    tracerBound = list(
+    tracer_bound = list(
       analyte = "IRDye 800CW anti-EGFR affibody (targeted, receptor-bound)",
       units = "a.u.",
       specimen = "tissue",
       verified = TRUE
     ),
-    controlFree = list(
+    control_unbound = list(
       analyte = "IRDye 680RD negative-control affibody (untargeted control)",
       units = "a.u.",
       specimen = "tissue",
@@ -133,15 +133,15 @@ Sadeghipour_2020_affibody_mouse <- function() {
     # Specific-binding association micro-constant k3 = kon * Bavail (Sec 2.5).
     k3 <- kon * Bavail
     # Targeted agent, Eqs. (3)-(4); control agent, Eq. (5) (no specific binding, same K1/k2).
-    d/dt(tracerFree) <- kextrav * Cp - (kefflux + k3) * tracerFree + koff * tracerBound
-    d/dt(tracerBound) <- k3 * tracerFree - koff * tracerBound
-    d/dt(controlFree) <- kextrav * Cp - kefflux * controlFree
-    tracerFree(0) <- 0
-    tracerBound(0) <- 0
-    controlFree(0) <- 0
+    d/dt(tracer_unbound) <- kextrav * Cp - (kefflux + k3) * tracer_unbound + koff * tracer_bound
+    d/dt(tracer_bound) <- k3 * tracer_unbound - koff * tracer_bound
+    d/dt(control_unbound) <- kextrav * Cp - kefflux * control_unbound
+    tracer_unbound(0) <- 0
+    tracer_bound(0) <- 0
+    control_unbound(0) <- 0
     # ROI signals, Eqs. (1)-(2).
-    fluorTargeted <- scaleTarget * (fvp * Cp + (1 - fvp) * (tracerFree + tracerBound))
-    fluorControl <- scaleControl * (fvp * Cp + (1 - fvp) * controlFree)
+    fluorTargeted <- scaleTarget * (fvp * Cp + (1 - fvp) * (tracer_unbound + tracer_bound))
+    fluorControl <- scaleControl * (fvp * Cp + (1 - fvp) * control_unbound)
     fluorTargeted ~ prop(propSd_fluorTargeted)
     fluorControl ~ prop(propSd_fluorControl)
   })

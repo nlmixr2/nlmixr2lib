@@ -393,7 +393,7 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
     # SC_SPD-cells before being added to the peripheral-blood pool. This is
     # the quantity summarised in Ibrahim 2023 Figure 4 ('relative change of
     # the individual predictions of total CLL count from their baselines').
-    totalCll <- cll_bld +
+    cll_total <- cll_bld +
       (cll_subpop1 + cll_subpop2 + cll_subpop3) * sc_spd_cells
 
     # Btk occupancy (%), the paper's reported target-engagement metric

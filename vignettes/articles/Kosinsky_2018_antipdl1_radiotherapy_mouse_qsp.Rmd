@@ -115,7 +115,7 @@ Every ODE right-hand side matches `[state units] / day` (with `1 uL = 1 mm^3`):
 | `dTeff` | `cells` | `d/dt(dTeff) = IAR*nTeff*kdif - kapo*dTeff` (`cells/day`) | Supplement Eq 14 |
 | `pdl1` | `fraction` | `d/dt(pdl1) = kpdl * (dTeff/(dTeff + K_pdl) - pdl1)` (`1/day`) | Supplement Eq 16 |
 | `depot`, `central`, `Cc` | `nmol`, `nmol`, `nM` | `d/dt(depot) = -ka*depot`, `d/dt(central) = ka*depot - kel*central`, `Cc = central / vc` | Supplement Section S2 (1-cmt IP mAb PK) |
-| `PDL1_free`, `ISC`, `IAR`, `PDL1_mfi` | `fraction`, `fraction`, `fraction`, `unitless` | `pdl1/(1 + Cc/KD)`, `Agsys/(Agsys + SR)`, `(1 - PDL1_free)*(1 - ISC)`, `pdl1/(1 - pdl1)` | Supplement Eqs 17-20 |
+| `PDL1_unbound`, `ISC`, `IAR`, `PDL1_mfi` | `fraction`, `fraction`, `fraction`, `unitless` | `pdl1/(1 + Cc/KD)`, `Agsys/(Agsys + SR)`, `(1 - PDL1_free)*(1 - ISC)`, `pdl1/(1 - pdl1)` | Supplement Eqs 17-20 |
 
 # Virtual cohort and simulation helpers
 
@@ -305,7 +305,7 @@ typ_tab |>
 ## Figure 3: Mechanistic interplay of immune-cycle variables
 
 Reproducing Figure 3 of Kosinsky et al. (2018), we plot the deterministic time
-courses of tumor volume, `DCm`, `Agsys`, `dTeff`, `PDL1_free`, `ISC`, and `IAR`
+courses of tumor volume, `DCm`, `Agsys`, `dTeff`, `PDL1_unbound`, `ISC`, and `IAR`
 across Control, anti-PD-L1 monotherapy, 5 x 2 Gy RT monotherapy, and concurrent
 5 x 2 Gy RT + anti-PD-L1 starting Day 7.
 
@@ -315,16 +315,16 @@ fig3_arms <- c("Control", "anti-PD-L1 Day 7", "5x2 Gy RT", "5x2 Gy + anti-PD-L1 
 fig3_df <- sim_typ |>
   dplyr::filter(arm %in% fig3_arms) |>
   dplyr::mutate(arm = factor(arm, levels = fig3_arms)) |>
-  dplyr::select(arm, time, tumor_vol, DCm, Agsys, dTeff, PDL1_free, ISC, IAR) |>
+  dplyr::select(arm, time, tumor_vol, DCm, Agsys, dTeff, PDL1_unbound, ISC, IAR) |>
   tidyr::pivot_longer(
-    cols = c(tumor_vol, DCm, Agsys, dTeff, PDL1_free, ISC, IAR),
+    cols = c(tumor_vol, DCm, Agsys, dTeff, PDL1_unbound, ISC, IAR),
     names_to = "variable",
     values_to = "value"
   ) |>
   dplyr::mutate(
     variable = factor(
       variable,
-      levels = c("tumor_vol", "DCm", "Agsys", "dTeff", "PDL1_free", "ISC", "IAR"),
+      levels = c("tumor_vol", "DCm", "Agsys", "dTeff", "PDL1_unbound", "ISC", "IAR"),
       labels = c(
         "Tumor volume (uL)", "DCm (fraction)", "Agsys (uL)",
         "dTeff (cells)", "PD-L1 free (fraction)", "ISC (fraction)", "IAR (fraction)"

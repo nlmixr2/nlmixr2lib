@@ -84,7 +84,7 @@ reported variability percentages. Each is flagged below and detailed under
 |---|---|---|
 | `d/dt(depot)` | n/a | Eq. 5: `dXa/dt = -ka * Xa`, `Xa(0) = Dose` |
 | `d/dt(central)` | n/a | Eq. 6 with Eq. 8 (`Drugfree = Cfree * V`) substituted |
-| `cfree` (QE quadratic) | n/a | Eq. 7 |
+| `Cc_unbound` (QE quadratic) | n/a | Eq. 7 |
 | `bound` | n/a | Eq. 7 mass balance (`Ctol - Cfree`), identical to `Rtol*Cfree/(KD+Cfree)` under quasi-equilibrium |
 | `d/dt(total_target)` | n/a | Eq. 9, with `Rtol(0) = R0` |
 | `ksyn` | n/a | Eqs. 10 and 11; **sign taken from Data S2** `KSYN = REC0*KDEG*EXP(-THETA(9)*TIME)` (Eq. 11 is misprinted without the minus) |
@@ -468,9 +468,9 @@ frac_tmdd <- simz_multi |>
   filter(!is.na(Cc), arm == "CHB, CrCL 110") |>
   mutate(week = cut(time, breaks = c(-1, 168, 8 * 168, 48 * 168),
                     labels = c("Week 1", "Week 8", "Week 48")),
-         bound = Cc - cfree,
+         bound = Cc - Cc_unbound,
          rate_tmdd = kint_t * bound * vc_t,
-         rate_lin  = cl_typ * cfree) |>
+         rate_lin  = cl_typ * Cc_unbound) |>
   filter(!is.na(week)) |>
   group_by(week) |>
   summarise(`TMDD share of elimination` = sum(rate_tmdd) / sum(rate_tmdd + rate_lin),
@@ -710,9 +710,9 @@ tibble::tibble(
   not identifiable and is not estimated.
 - **Observed analyte.** The ELISA quantifies total drug, and Jian 2025
   integrates `Drugtol`; the model therefore reports `Cc = Ctol`. Free
-  concentration is available as the derived variable `cfree`. The paper does
+  concentration is available as the derived variable `Cc_unbound`. The paper does
   not state the total-vs-free assay specificity explicitly.
-- **Receptor state units.** `total_target` carries a drug-equivalent
+- **Receptor state units.** `target_total` carries a drug-equivalent
   *concentration* (ug/L), not an amount: Eq. 9 is written on the concentration
   scale and Table 2 reports R0 in ug/L, even though the symbol glossary
   loosely calls `Rtol` an "amount".

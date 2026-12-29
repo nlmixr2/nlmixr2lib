@@ -27,7 +27,7 @@ Hasegawa_2018_denosumab_qsp <- function() {
     depot = list(analyte = "denosumab", units = "ug", specimen = "administration site", verified = TRUE),
     central = list(analyte = "denosumab (total, free + bound)", units = "ug", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "denosumab", units = "ug", specimen = "tissue", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "total RANKL (free + denosumab-bound)",
       units = "ng/mL",
       specimen = "serum",
@@ -239,10 +239,10 @@ Hasegawa_2018_denosumab_qsp <- function() {
     ksyn <- rbase_target * kdeg
 
     # Free serum denosumab (ng/mL): positive root of the QSS quadratic.
-    ctot <- central / vc
-    qssdisc <- ctot - total_target - kss
-    Cc <- 0.5 * (qssdisc + sqrt(qssdisc * qssdisc + 4 * kss * ctot))
-    cltot <- cl + kint * vc * total_target / (kss + Cc)
+    Cc_total <- central / vc
+    qssdisc <- Cc_total - target_total - kss
+    Cc <- 0.5 * (qssdisc + sqrt(qssdisc * qssdisc + 4 * kss * Cc_total))
+    cl_total <- cl + kint * vc * target_total / (kss + Cc)
 
     # 2. Bone-model rate constants (Table 1; per hour).
     r_lumped1 <- exp(lr_lumped1)
@@ -296,9 +296,9 @@ Hasegawa_2018_denosumab_qsp <- function() {
     # 4. ODEs.
     d/dt(depot) <- -ka * depot
     f(depot) <- exp(lfdepot)
-    d/dt(central) <- ka * depot - cltot * Cc - q * (Cc - peripheral1 / vp)
+    d/dt(central) <- ka * depot - cl_total * Cc - q * (Cc - peripheral1 / vp)
     d/dt(peripheral1) <- q * (Cc - peripheral1 / vp)
-    d/dt(total_target) <- ksyn - (kdeg + (kint - kdeg) * Cc / (kss + Cc)) * total_target
+    d/dt(target_total) <- ksyn - (kdeg + (kint - kdeg) * Cc / (kss + Cc)) * target_total
 
     d/dt(ob_fast) <- k_rob_ob * (1 - f_sob) * rob - d_fob * ob_fast # Eq 27
     d/dt(ob_slow) <- k_rob_ob * f_sob * rob - d_sob * ob_slow # Eq 28
@@ -315,7 +315,7 @@ Hasegawa_2018_denosumab_qsp <- function() {
     d/dt(BMD_LS) <- kout * 100 * ((ob_fast + ob_slow) / (ob_fast0 + ob_slow0))^gam_ob_bmd -
       kout * (oc / oc0)^gam_oc_bmd * BMD_LS
 
-    total_target(0) <- rbase_target
+    target_total(0) <- rbase_target
     ob_fast(0) <- ob_fast0
     ob_slow(0) <- ob_slow0
     oc(0) <- oc0

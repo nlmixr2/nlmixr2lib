@@ -157,6 +157,8 @@ Desai_2024_crisprCas9_human <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lldlr_total")
+
   ini({
     # ---------------------------------------------------------------
     # Estimated drug-specific attributes -- Table 2, Human column
@@ -164,7 +166,7 @@ Desai_2024_crisprCas9_human <- function() {
     lkin_endo <- log(0.007); label("Rate of endocytosis for LNP, sgRNA and mRNA (1/h)")   # Table 2, human (1.44% RSE)
     lkout_exo <- log(775); label("Rate of exocytosis for LNP, sgRNA and mRNA (1/h)")      # Table 2, human (0.602% RSE)
     lkdeg_dr <- log(5.15); label("Rate of degradation of the LNP-LDL receptor complex (1/h)")  # Table 2, human (6.47% RSE)
-    lldltot <- log(84.5); label("Total LDL receptor concentration (ug/mL)")               # Table 2, human (0.508% RSE)
+    lldlr_total <- log(84.5); label("Total LDL receptor concentration (ug/mL)")               # Table 2, human (0.508% RSE)
     lk_deopsonization <- log(0.186); label("Rate of dissociation from opsonins (1/h)")                # Table 2, human (27.2% RSE)
     lk_opsonization <- log(56.8); label("Rate of association to opsonins (1/h)")                    # Table 2, human (16% RSE)
     lkdeg_lnp <- log(0.101); label("Rate of degradation of unbound LNP (1/h)")            # Table 2, human (35.9% RSE)
@@ -250,7 +252,7 @@ Desai_2024_crisprCas9_human <- function() {
     kin_endo <- exp(lkin_endo)
     kout_exo <- exp(lkout_exo)
     kdeg_dr <- exp(lkdeg_dr)
-    ldltot <- exp(lldltot)
+    ldlr_total <- exp(lldlr_total)
     k_deopsonization <- exp(lk_deopsonization)
     k_opsonization <- exp(lk_opsonization)
     kdeg_lnp <- exp(lkdeg_lnp)
@@ -275,7 +277,7 @@ Desai_2024_crisprCas9_human <- function() {
 
     # LDL-receptor synthesis balances elimination at baseline,
     # k_syn = LDL_tot * k_el.
-    ksyn_ldlr <- ldltot * kel
+    ksyn_ldlr <- ldlr_total * kel
 
     # Cas9-sgRNA association rate, kon = koff / KD (Table 2). KD is
     # tabulated in nM while every concentration in the model is in
@@ -524,7 +526,7 @@ Desai_2024_crisprCas9_human <- function() {
     # ===============================================================
     # 9. Initial condition for the free LDL receptor pool
     # ===============================================================
-    ldlr(0) <- ldltot * vliverendo
+    ldlr(0) <- ldlr_total * vliverendo
 
     # ===============================================================
     # 10. Observations

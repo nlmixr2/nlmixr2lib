@@ -99,7 +99,7 @@ at zero (Section 3.5).
 | lambdaUBG (mg/pmol) | `llambda_ubg` | -- | -- | 1.806 | 0.017 | Table 3 |
 | G0 (pmol/mg) | `lrbase` | 12.71 | 2.704 | 27.32 | 0.988 | Tables 4 / 3 |
 | kG (pmol/mg/h) | `kin` (derived) | 169.7 | 6.466 | 141.7 | 22.18 | Tables 4 / 3; Section 2.2 |
-| kXGtot (1/h) | `kxgtot` (derived) | 13.35 | 2.391 | 5.181 | 22.44 | Tables 4 / 3; Section 2.2 |
+| kXGtot (1/h) | `kxg_total` (derived) | 13.35 | 2.391 | 5.181 | 22.44 | Tables 4 / 3; Section 2.2 |
 
 | Equation | Library implementation | Source |
 |---|---|---|
@@ -113,30 +113,30 @@ at zero (Section 3.5).
 | dG/dt = kG - (kXGU U + kXG) G, G(0) = G0 | `d/dt(ipp)` (Model 2) | Eq 6 |
 | kG = (kXGU U(t0) + kXG) G0 | `kin <- kxgtot * rbase` (Model 2) | Section 2.2 |
 
-The derived `kin` and `kxgtot` reproduce the printed kG and kXGtot:
+The derived `kin` and `kxg_total` reproduce the printed kG and kXGtot:
 
 ```{r derived}
 derived <- function(name) {
   p <- ui[[name]]$theta
   if (grepl("model1", name)) {
-    kxgtot <- p[["kdeg_ipp_irreducible"]] + exp(p[["lkxgz"]])
+    kxg_total <- p[["kdeg_ipp_irreducible"]] + exp(p[["lkxgz"]])
   } else {
-    kxgtot <- exp(p[["lkxgu"]]) * 100 + p[["kdeg_ipp_irreducible"]]
+    kxg_total <- exp(p[["lkxgu"]]) * 100 + p[["kdeg_ipp_irreducible"]]
   }
-  c(kxgtot = kxgtot, kin = kxgtot * exp(p[["lrbase"]]))
+  c(kxg_total = kxg_total, kin = kxg_total * exp(p[["lrbase"]]))
 }
 chk_derived <- fits |>
   mutate(
-    kxgtot = vapply(name, function(n) derived(n)[["kxgtot"]], numeric(1)),
+    kxg_total = vapply(name, function(n) derived(n)[["kxg_total"]], numeric(1)),
     kin = vapply(name, function(n) derived(n)[["kin"]], numeric(1)),
     kxgtot_paper = c(13.35, 2.391, 5.181, 22.44),
     kin_paper = c(169.7, 6.466, 141.7, 22.18)
   )
 chk_derived |>
-  select(model, experiment, kxgtot, kxgtot_paper, kin, kin_paper) |>
+  select(model, experiment, kxg_total, kxgtot_paper, kin, kin_paper) |>
   rename(
     "IPP model" = model, "Experiment" = experiment,
-    "kXGtot (library)" = kxgtot, "kXGtot (paper)" = kxgtot_paper,
+    "kXGtot (library)" = kxg_total, "kXGtot (paper)" = kxgtot_paper,
     "kG (library)" = kin, "kG (paper)" = kin_paper
   ) |>
   knitr::kable(digits = 3)
@@ -144,7 +144,7 @@ chk_derived |>
 # rates agree to within that rounding (largest gap: Model 2 continuous kG,
 # 141.5 vs 141.7).
 stopifnot(
-  all(abs(chk_derived$kxgtot / chk_derived$kxgtot_paper - 1) < 0.005),
+  all(abs(chk_derived$kxg_total / chk_derived$kxgtot_paper - 1) < 0.005),
   all(abs(chk_derived$kin / chk_derived$kin_paper - 1) < 0.005)
 )
 ```
@@ -414,7 +414,7 @@ model against the quantities the paper prints (above) instead.
   experiments (Table 2). Each fit is a separate library model. The pulse fits
   pool MCF-7 and T47D data, as the authors did.
 * **kG and kXGtot are derived, not stored.** Section 2.2 defines kG from the
-  drug-free steady state, so the models compute `kin` and `kxgtot` from the
+  drug-free steady state, so the models compute `kin` and `kxg_total` from the
   estimated parameters. They agree with the printed Tables 3-4 to within
   rounding. Model 1 continuous kXGtot is 13.35 /h in Table 4, but 13.24 /h in
   Section 3.1 and the abstract (where it is called kXGZ). The table value

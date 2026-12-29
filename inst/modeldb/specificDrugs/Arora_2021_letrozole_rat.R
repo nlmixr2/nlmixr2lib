@@ -173,18 +173,18 @@ Arora_2021_letrozole_rat <- function() {
 
     # Unbound plasma and brain concentrations (mg/L); passive exchange
     # across the blood-brain barrier is driven by their difference.
-    Cp_u <- fu_plasma * central / vc
-    Cbrain_u <- fu_brain * brain / vbrain
+    Cc_unbound <- fu_plasma * central / vc
+    c_brain_unbound <- fu_brain * brain / vbrain
 
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - kel * central - ps_bbb * (Cp_u - Cbrain_u)
-    d/dt(brain) <- ps_bbb * (Cp_u - Cbrain_u)
+    d/dt(central) <- ka * depot - kel * central - ps_bbb * (Cc_unbound - c_brain_unbound)
+    d/dt(brain) <- ps_bbb * (Cc_unbound - c_brain_unbound)
 
     f(depot) <- fdepot
 
     # Plasma (total) and brain ECF (= fu,brain x total brain) in ng/mL.
     Cc <- central / vc * 1000
-    Cecf <- Cbrain_u * 1000
+    Cecf <- c_brain_unbound * 1000
 
     Cc ~ add(addSd) + prop(propSd)
     Cecf ~ add(addSd_Cecf) + prop(propSd_Cecf)

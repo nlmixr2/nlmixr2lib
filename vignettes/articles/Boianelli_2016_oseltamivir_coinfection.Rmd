@@ -151,7 +151,7 @@ scenario <- function(treated, ec50s = 0.5, dose = 75, tstart = 2, dur = 5,
 }
 
 dyn <- bind_rows(scenario(FALSE), scenario(TRUE))
-stopifnot(!anyNA(dyn$vtot), !anyNA(dyn$bacteria))
+stopifnot(!anyNA(dyn$v_total), !anyNA(dyn$bacteria))
 
 dyn_long <- dyn |>
   transmute(time, arm,
@@ -201,7 +201,7 @@ efficacy_one <- function(ec50s, dose, bid = TRUE, tstart = 2, dur = 5,
                     returnType = "data.frame", atol = 1e-8, rtol = 1e-8)
   }
   sT <- mk(TRUE); sU <- mk(FALSE)
-  c(VEFF = 1 - auc(sT$time, sT$vtot) / auc(sU$time, sU$vtot),
+  c(VEFF = 1 - auc(sT$time, sT$v_total) / auc(sU$time, sU$v_total),
     BEFF = 1 - auc(sT$time, sT$bacteria) / auc(sU$time, sU$bacteria))
 }
 
@@ -280,7 +280,7 @@ ensemble <- function(ec50s, dose, bid = TRUE, n = 80, tend = 16) {
                                           returnType = "data.frame", atol = 1e-7, rtol = 1e-7)
   sT <- sl(TRUE); sU <- sl(FALSE)
   per <- function(df) df |> group_by(id) |>
-    summarise(aV = auc(time, vtot), aB = auc(time, bacteria), .groups = "drop")
+    summarise(aV = auc(time, v_total), aB = auc(time, bacteria), .groups = "drop")
   j <- inner_join(per(sT), per(sU), by = "id", suffix = c("T", "U"))
   data.frame(VEFF = 1 - j$aVT / j$aVU, BEFF = 1 - j$aBT / j$aBU)
 }

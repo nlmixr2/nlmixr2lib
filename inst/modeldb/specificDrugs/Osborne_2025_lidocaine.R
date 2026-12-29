@@ -124,8 +124,8 @@ Osborne_2025_lidocaine <- function() {
     # is the SD itself; Table 2 / 3 print sqrt() of the proportional thetas.
     propSd <- 0.271; label("Proportional residual SD, total lidocaine (fraction)") # Code 1 CV_LTOT = 0.271 (Table 2 Errprop,LTOT 52% = sqrt(0.271))
     addSd <- 0.0419; label("Additive residual SD, total lidocaine (mg/L)") # Code 1 SD_LTOT = 0.0419; Table 2 Erradd,LTOT = 0.04
-    propSd_Cunbound <- 0.26; label("Proportional residual SD, unbound lidocaine (fraction)") # Code 1 CV_LUN = 0.26 (Table 2 Errprop,LUB 51% = sqrt(0.26))
-    addSd_Cunbound <- 0.0304; label("Additive residual SD, unbound lidocaine (mg/L)") # Code 1 SD_LUN = 0.0304; Table 2 Erradd,LUB = 0.03
+    propSd_Cc_unbound <- 0.26; label("Proportional residual SD, unbound lidocaine (fraction)") # Code 1 CV_LUN = 0.26 (Table 2 Errprop,LUB 51% = sqrt(0.26))
+    addSd_Cc_unbound <- 0.0304; label("Additive residual SD, unbound lidocaine (mg/L)") # Code 1 SD_LUN = 0.0304; Table 2 Erradd,LUB = 0.03
     propSd_aag <- sqrt(0.0372); label("Proportional residual SD, AAG (fraction)") # Code 1 SIGMA ERRCV = 0.0372 (variance); SD = 0.1929
     propSd_score <- 0.462; label("Proportional residual SD, pain score (fraction)") # Code 2 CV_PDE = 0.462 (Table 3 Errprop,PD 68% = sqrt(0.462))
     addSd_score <- 0.127; label("Additive residual SD, pain score; VAS (cm)") # Code 2 SD_PDE = 0.127; Table 3 Erradd,PD = 0.13
@@ -173,10 +173,10 @@ Osborne_2025_lidocaine <- function() {
     d/dt(aag) <- (kin_aag * syn - cl_aag * aag) / vc_aag
     aag(0) <- kin_aag / cl_aag
 
-    Cunbound <- central / vc
+    Cc_unbound <- central / vc
     Cip <- depot_ip / v_intraperitoneal
     fu <- 1 / (1 + aag / kaag)
-    Cc <- Cunbound / fu
+    Cc <- Cc_unbound / fu
 
     # Pain score (supplementary model code 2)
     e0 <- exp(le0)
@@ -189,11 +189,11 @@ Osborne_2025_lidocaine <- function() {
     tpost <- t - T_SURG
     if (tpost <= 0) tpost <- 0
     pain_res <- emax_pain * tpost^hill_pain / (tpost^hill_pain + t50_pain^hill_pain)
-    drug_eff <- emax * Cunbound^hill / (Cunbound^hill + ec50^hill)
+    drug_eff <- emax * Cc_unbound^hill / (Cc_unbound^hill + ec50^hill)
     score <- e0 * (1 - pain_res) * (1 - drug_eff)
 
     Cc ~ add(addSd) + prop(propSd)
-    Cunbound ~ add(addSd_Cunbound) + prop(propSd_Cunbound)
+    Cc_unbound ~ add(addSd_Cc_unbound) + prop(propSd_Cc_unbound)
     aag ~ prop(propSd_aag)
     score ~ add(addSd_score) + prop(propSd_score)
   })

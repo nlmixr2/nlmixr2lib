@@ -328,9 +328,9 @@ Wattanakul_2021_piperaquine <- function() {
 
     # Cure: once the total parasite biomass falls below one parasite the
     # multiplication at rupture is switched off (REC1 = 1 / FOLD).
-    ptotal <- parasite_smallrings + parasite_mature + parasite_sequestered
+    parasite_total <- parasite_smallrings + parasite_mature + parasite_sequestered
     rec <- 1
-    if (ptotal < 1) rec <- 1 / pmr
+    if (parasite_total < 1) rec <- 1 / pmr
 
     # Equations 9, 14 and 15.
     d/dt(parasite_smallrings) <- -kmat * reg1 * parasite_smallrings +

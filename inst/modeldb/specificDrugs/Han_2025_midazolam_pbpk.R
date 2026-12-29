@@ -217,7 +217,7 @@ Han_2025_midazolam_pbpk <- function() {
     kp_gut     <- fixed(4.92);    label("midazolam intestine:plasma partition coefficient Kt:p (unitless)") # Table S1, Intestine (all five gut-wall segments)
     kp_other   <- fixed(0.001);   label("midazolam rest-of-body:plasma partition coefficient Kt:p (unitless)")  # Table S1, ROB (footnote a: assumed, not calculated; identical in the deposited S2 script)
     lbpr       <- fixed(log(0.6));    label("midazolam blood:plasma concentration ratio Rb (unitless)")  # Table S1, Rb [ref 3]; Phoenix control stream tvRb = 0.6
-    lfu_p      <- fixed(log(0.044));  label("midazolam fraction unbound in adult plasma (unitless)")     # Table S1, fu,p [ref 14]; Phoenix control stream tvfub = 0.044
+    lfu_plasma      <- fixed(log(0.044));  label("midazolam fraction unbound in adult plasma (unitless)")     # Table S1, fu,p [ref 14]; Phoenix control stream tvfub = 0.044
     lclint_hepatic  <- fixed(log(0.389));  label("midazolam CYP3A4 hepatic intrinsic clearance; per mg microsomal protein (mL/min/mg)")  # Table S1, CLint [ref 17]; Phoenix control stream tvClint = 0.389
     lpeff      <- fixed(log(0.0264)); label("midazolam effective intestinal permeability Peff (cm/min)")  # Table S1, Peff [ref 3]; reported for midazolam only; Phoenix control stream tvPeff1 = 0.0264
 
@@ -258,7 +258,7 @@ Han_2025_midazolam_pbpk <- function() {
     # (42.6 simulated vs 41.8 published, oral 7.5 mg; 27.3 vs 26.4,
     # intravenous 5 mg). Derived, not printed: see the vignette Errata.
     etalbpr       ~ fixed(0.05415);  label("IIV on blood:plasma ratio Rb (variance, log scale)")
-    etalfu_p      ~ fixed(0.05415);  label("IIV on fraction unbound in plasma (variance, log scale)")
+    etalfu_plasma      ~ fixed(0.05415);  label("IIV on fraction unbound in plasma (variance, log scale)")
     etalclint_hepatic  ~ fixed(0.05415);  label("IIV on hepatic intrinsic clearance (variance, log scale)")
     etalpeff      ~ fixed(0.05415);  label("IIV on effective intestinal permeability (variance, log scale)")
     etalpbsf      ~ fixed(0.05415);  label("IIV on hepatic microsomal protein scaling factor (variance, log scale)")
@@ -291,7 +291,7 @@ Han_2025_midazolam_pbpk <- function() {
     # value, so the model as shipped predicts the paper's typical profile and
     # rxode2::zeroRe() recovers it exactly.
     bpr      <- exp(lbpr + etalbpr)
-    fu_p     <- exp(lfu_p + etalfu_p)
+    fu_plasma     <- exp(lfu_plasma + etalfu_plasma)
     cl_int_l <- exp(lclint_hepatic + etalclint_hepatic)
     peff     <- exp(lpeff + etalpeff)
     pbsf     <- exp(lpbsf + etalpbsf)
@@ -543,13 +543,13 @@ Han_2025_midazolam_pbpk <- function() {
     p_adl    <- bind_alb * 47.12 + (1 - bind_alb) * 0.61                   # Eq 22 at 40 y; adult AAG 0.61 g/L [ref 45]
     p_ger    <- bind_alb * alb_age + (1 - bind_alb) * 0.58                 # Section 2.5: elderly AAG set to 0.58 g/L
     p_ratio  <- is_ped * (p_ped / p_adl) + is_adl * 1 + is_ger * (p_ger / p_adl)
-    fu_p_i   <- 1 / (1 + p_ratio * (1 - fu_p) / fu_p)                      # Eq 17
+    fu_plasma_i   <- 1 / (1 + p_ratio * (1 - fu_plasma) / fu_plasma)                      # Eq 17
     # Eq S6 defines fu,b = fu,p * (1 - Hct) / Rb with Hct 42 %, but the
     # deposited Supplementary File S2 script parameterises fub = 0.044, i.e.
     # fu,p itself, and that is the value which reproduces the Table S12
     # predicted AUC (ratio 1.01 vs 1.03). fu,b = fu,p is used here; see the
     # vignette Errata.
-    fu_b     <- fu_p_i
+    fu_blood     <- fu_plasma_i
 
     # =====================================================================
     # 7. Absorption. Eq S4: ka,i = 2 * Peff / r_i. Adult radii are the
@@ -578,7 +578,7 @@ Han_2025_midazolam_pbpk <- function() {
     kt_ile <- 0.04    # Table S2 ileum
     kt_cec <- 0.003   # Table S2 cecum
     kt_col <- 0.001   # Table S2 colon
-    fu_gut <- ROUTE_IV * fu_b + (1 - ROUTE_IV) * 1         # Eq S5 surrounding text
+    fu_gut <- ROUTE_IV * fu_blood + (1 - ROUTE_IV) * 1         # Eq S5 surrounding text
 
     # =====================================================================
     # 8. Tissue concentrations. Every state is an amount in mg; dividing by
@@ -636,7 +636,7 @@ Han_2025_midazolam_pbpk <- function() {
                      q_spleen * c_spleen / kb_spleen +
                      q_ha * c_arteria -
                      q_liver * c_liver / kb_liver -
-                     clint_hepatic * fu_b * c_liver / kb_liver                               # Eq S6
+                     clint_hepatic * fu_blood * c_liver / kb_liver                               # Eq S6
     d/dt(muscle)   = q_muscle * c_arteria - q_muscle * c_muscle / kb_muscle             # Eq S1
     d/dt(skin)     = q_skin * c_arteria - q_skin * c_skin / kb_skin                     # Eq S1
     d/dt(adipose)  = q_adipos * c_arteria - q_adipos * c_adipose / kb_adipose           # Eq S1

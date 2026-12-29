@@ -156,8 +156,8 @@ Karakitsios_2024_ethambutol_human_fromRabbit_pbpk <- function() {
       (v_pb + v_ew + v_iw)
     c_lung_iw <- lung_iw
 
-    cu_plasma <- Cc * fu_plasma
-    cu_ew     <- lung_ew
+    Cc_unbound <- Cc * fu_plasma
+    c_lung_ew_unbound     <- lung_ew
 
     Cc ~ add(addSd)
   })

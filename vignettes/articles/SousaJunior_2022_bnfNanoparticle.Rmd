@@ -109,14 +109,14 @@ elimination sink and confirming that the seven amounts sum to the injected
 
 ```{r mass-balance}
 mod_mb <- mod |>
-  rxode2::model(d/dt(eliminated) <- exp(lkel) * blood_free, append = TRUE)
+  rxode2::model(d/dt(eliminated) <- exp(lkel) * blood_noninternalized, append = TRUE)
 
-ev <- rxode2::et(amt = 100, cmt = "blood_free", time = 0) |>
+ev <- rxode2::et(amt = 100, cmt = "blood_noninternalized", time = 0) |>
   rxode2::et(seq(0, 48, by = 0.25))
 
 s_mb <- as.data.frame(rxode2::rxSolve(mod_mb, ev))
 states <- c(
-  "blood_free", "peripheral_free", "tumor_free",
+  "blood_noninternalized", "peripheral_noninternalized", "tumor_noninternalized",
   "blood_mac", "peripheral_mac", "tumor_mac", "eliminated"
 )
 total <- rowSums(s_mb[, states])
@@ -223,10 +223,10 @@ solve_coat <- function(p) {
 fig3 <- dplyr::bind_rows(lapply(names(coat_params), function(nm) {
   s <- solve_coat(coat_params[[nm]])
   dplyr::bind_rows(
-    tibble::tibble(time = s$time, amount = s$tumor_free, region = "Tumor", component = "Passive (xi)"),
+    tibble::tibble(time = s$time, amount = s$tumor_noninternalized, region = "Tumor", component = "Passive (xi)"),
     tibble::tibble(time = s$time, amount = s$tumor_mac, region = "Tumor", component = "Active (mi)"),
     tibble::tibble(time = s$time, amount = s$tumor_total, region = "Tumor", component = "Total"),
-    tibble::tibble(time = s$time, amount = s$peripheral_free, region = "Peripheral", component = "Passive (xi)"),
+    tibble::tibble(time = s$time, amount = s$peripheral_noninternalized, region = "Peripheral", component = "Passive (xi)"),
     tibble::tibble(time = s$time, amount = s$peripheral_mac, region = "Peripheral", component = "Active (mi)"),
     tibble::tibble(time = s$time, amount = s$peripheral_total, region = "Peripheral", component = "Total")
   ) |>
@@ -260,10 +260,10 @@ her48 <- end_state(coat_params[["BNF-Her"]])
 igg48 <- end_state(coat_params[["BNF-IgG"]])
 # Plain and Her: active (macrophage) retention dominates the tumor at 48 h.
 stopifnot(
-  plain48$tumor_mac > plain48$tumor_free,
-  her48$tumor_mac > her48$tumor_free,
+  plain48$tumor_mac > plain48$tumor_noninternalized,
+  her48$tumor_mac > her48$tumor_noninternalized,
   # IgG: passive retention dominates the tumor at 48 h.
-  igg48$tumor_free > igg48$tumor_mac
+  igg48$tumor_noninternalized > igg48$tumor_mac
 )
 ```
 

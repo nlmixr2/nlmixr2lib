@@ -641,7 +641,7 @@ Chelcea_2022_bisphenolA_zebrafish_pbpk <- function() {
     v_skin <- fvol_skin * bw
     v_rp <- fvol_rapidly_perfused * bw
     v_pp <- bw - (v_art + v_ven + v_liv + v_gon + v_fat + v_git + v_brain + v_kid + v_skin + v_rp)
-    v_tot <- v_art + v_ven + v_liv + v_gon + v_fat + v_git + v_brain + v_kid + v_skin + v_rp + v_pp
+    v_total <- v_art + v_ven + v_liv + v_gon + v_fat + v_git + v_brain + v_kid + v_skin + v_rp + v_pp
 
     # Cardiac output and regional blood flows (mL/day)
     q_card <- (q_cardiac_ref * exp(temp_arrhenius / temp_ref_cardiac - temp_arrhenius / temp_k) *
@@ -768,7 +768,7 @@ Chelcea_2022_bisphenolA_zebrafish_pbpk <- function() {
     Cgonads_egg <- (a_gonads + a_egg) / (v_gon + v_egg)
     Cegg <- a_egg / v_egg
     Cbrain <- a_brain / v_brain
-    Ccarcass <- (a_body - a_gonads - a_liver - a_brain) / (v_tot - v_gon - v_liv - v_brain)
+    Ccarcass <- (a_body - a_gonads - a_liver - a_brain) / (v_total - v_gon - v_liv - v_brain)
     Cc_gluc <- a_venous_gluc / v_ven
     Cwhole_body_gluc <- a_body_gluc / bw
     # Deterministic PBTK: Chelcea et al. (2022) reports no IIV and no residual error.

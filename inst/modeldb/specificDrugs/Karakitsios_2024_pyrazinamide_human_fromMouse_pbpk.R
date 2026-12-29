@@ -155,8 +155,8 @@ Karakitsios_2024_pyrazinamide_human_fromMouse_pbpk <- function() {
       (v_pb + v_ew + v_iw)
     c_lesion <- lesion
 
-    cu_plasma <- Cc * fu_plasma
-    cu_ew     <- lung_ew
-    cu_lesion <- lesion * fu_lesion
+    Cc_unbound <- Cc * fu_plasma
+    c_lung_ew_unbound     <- lung_ew
+    c_lesion_unbound <- lesion * fu_lesion
   })
 }

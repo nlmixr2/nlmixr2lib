@@ -285,7 +285,7 @@ ggplot(sim_summary, aes(x = time / week, y = Cc_ugmL_50)) +
 
 ## Target and FC profiles
 
-`tfree` (unbound target in central, nmol/L) and `fc` (fecal calprotectin,
+`target_unbound` (unbound target in central, nmol/L) and `fc` (fecal calprotectin,
 mg/kg) are emitted by the model alongside `Cc` and can be read directly from
 the simulation output.
 
@@ -296,9 +296,9 @@ sim_pd <- sim_fc |>
   filter(time >= 0) |>
   group_by(time) |>
   summarise(
-    target_Q05 = quantile(tfree, 0.05, na.rm = TRUE),
-    target_Q50 = quantile(tfree, 0.50, na.rm = TRUE),
-    target_Q95 = quantile(tfree, 0.95, na.rm = TRUE),
+    target_Q05 = quantile(target_unbound, 0.05, na.rm = TRUE),
+    target_Q50 = quantile(target_unbound, 0.50, na.rm = TRUE),
+    target_Q95 = quantile(target_unbound, 0.95, na.rm = TRUE),
     fc_Q05 = quantile(fc, 0.05, na.rm = TRUE),
     fc_Q50 = quantile(fc, 0.50, na.rm = TRUE),
     fc_Q95 = quantile(fc, 0.95, na.rm = TRUE),
@@ -471,7 +471,7 @@ transcription bug; do not tune parameters to match.
 
 - **PK assay is for unbound (free) drug.** The Aguiar 2021 ELISA
   (ImmunoGuide, AybayTech) measures free ustekinumab; the model's `Cc` is
-  therefore set to the free-drug concentration (`cfree`), not total drug. This
+  therefore set to the free-drug concentration (`Cc_unbound`), not total drug. This
   matters because total drug (free + complex) and free drug diverge during
   rapid binding events; assays that read total ustekinumab cannot be
   back-calculated from this model without re-deriving `Cc <- ctot`.
@@ -503,7 +503,7 @@ transcription bug; do not tune parameters to match.
   converted to log-scale variance via `omega^2 = log(CV^2 + 1)`. The IIV on F
   is reported on the logit scale as an SD (Aguiar 2021 Table 2 footnote e:
   17.3); that value is squared directly without log transformation.
-- **Non-canonical compartment names.** `total_target` matches the canonical
+- **Non-canonical compartment names.** `target_total` matches the canonical
   QSS / MM TMDD compartment name in `data-raw/registers/compartments/`. The companion
   `target_peripheral` (free peripheral target) and `fc` (fecal calprotectin)
   compartments are not in the canonical list; `checkModelConventions()`

@@ -176,9 +176,9 @@ Karakitsios_2024_moxifloxacin_human_fromRabbit_pbpk <- function() {
     c_lesion <- lesion
     c_caseum <- caseum
 
-    cu_plasma <- Cc * fu_plasma
-    cu_ew     <- lung_ew
-    cu_lesion <- lesion * fu_lesion
-    cu_caseum <- caseum * fu_caseum
+    Cc_unbound <- Cc * fu_plasma
+    c_lung_ew_unbound     <- lung_ew
+    c_lesion_unbound <- lesion * fu_lesion
+    c_caseum_unbound <- caseum * fu_caseum
   })
 }

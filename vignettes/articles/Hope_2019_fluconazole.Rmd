@@ -49,7 +49,7 @@ PK-PD models are packaged, both fitted by the nonparametric adaptive grid
 The structural PK equations (Materials and Methods, "PK-PD modeling") are shared
 by both models. Because each model has four residual-error endpoints, every
 observation row in an event table must nominate one through `dvid` (1 = `Cc`);
-rxode2 then returns all outputs (`Cc`, `Ccsf`/`Ccerebrum`, `logtot`, `logres`)
+rxode2 then returns all outputs (`Cc`, `Ccsf`/`Ccerebrum`, `log_total`, `logres`)
 as columns on every row.
 
 ```{r endpoints}
@@ -87,7 +87,7 @@ paper rather than by the models' own variables.
 | `d/dt(central)` etc. (both models) | Materials and Methods, "PK-PD modeling", Eqs 1-4; both central<->peripheral constants print as `Kcp` but Tables 1/3 and the prose give distinct `Kcp`/`Kpc` (see Assumptions) |
 | `Cc`, `Ccsf`/`Ccerebrum` | Eqs 5-6: `Y(1) = X(2)/V`, `Y(2) = X(4)/Vcsf` |
 | `d/dt(fungal_s)`, `d/dt(fungal_r)` (human) | Eqs 7-8 (susceptible kill only; resistant logistic growth + kill) |
-| `logtot`, `logres` | Eqs 9-10: `Y(1) = DLOG10[X(5)+X(6)]`, `Y(2) = DLOG10[X(6)]` |
+| `log_total`, `logres` | Eqs 9-10: `Y(1) = DLOG10[X(5)+X(6)]`, `Y(2) = DLOG10[X(6)]` |
 | human PK `lka`..`lfdepot` | Table 3 "Mean" column |
 | human PD `lpopmax`..`lic_r` | Table 5 "Mean" column |
 | murine PK/PD `lka`..`lic_r` | Table 1 "Mean" column |
@@ -236,9 +236,9 @@ subpopulation persists even as the susceptible one is killed.
 ```{r typical-pd}
 pd_typ <- sim_typ |>
   filter(time %in% seq(0, 24 * paper$ndays, by = 2)) |>
-  select(time, logtot, logres) |>
-  tidyr::pivot_longer(c(logtot, logres), names_to = "population", values_to = "log10cfu") |>
-  mutate(population = recode(population, logtot = "Total", logres = "Resistant"))
+  select(time, log_total, logres) |>
+  tidyr::pivot_longer(c(log_total, logres), names_to = "population", values_to = "log10cfu") |>
+  mutate(population = recode(population, log_total = "Total", logres = "Resistant"))
 
 ggplot(pd_typ, aes(time, log10cfu, colour = population)) +
   geom_line(linewidth = 1) +
@@ -249,7 +249,7 @@ ggplot(pd_typ, aes(time, log10cfu, colour = population)) +
   ) +
   theme_bw()
 
-logtot_end <- tail(sim_typ$logtot, 1)
+logtot_end <- tail(sim_typ$log_total, 1)
 logres_end <- tail(sim_typ$logres, 1)
 # Structural: the typical patient is NOT sterilised and retains resistance, and
 # the total falls by less than ~4 log over the course (the paper's "minor
@@ -257,7 +257,7 @@ logres_end <- tail(sim_typ$logres, 1)
 stopifnot(
   logtot_end > 1,
   logres_end > 0,
-  sim_typ$logtot[1] - logtot_end < 4
+  sim_typ$log_total[1] - logtot_end < 4
 )
 ```
 
@@ -284,7 +284,7 @@ ev_cohort$treatment <- "1200 mg q24h"
 sim <- rxode2::rxSolve(ui, events = ev_cohort, keep = "treatment", returnType = "data.frame")
 
 end <- sim |> filter(abs(time - 24 * paper$ndays) < 1e-6)
-sterilised <- mean(end$logtot < 1, na.rm = TRUE)
+sterilised <- mean(end$log_total < 1, na.rm = TRUE)
 resistant_detectable <- mean(end$logres > 1, na.rm = TRUE)
 
 tibble(
@@ -304,8 +304,8 @@ pct <- sim |>
   filter(time > 0) |>
   group_by(time) |>
   summarise(
-    p05 = quantile(logtot, 0.05), p50 = quantile(logtot, 0.50),
-    p95 = quantile(logtot, 0.95), .groups = "drop"
+    p05 = quantile(log_total, 0.05), p50 = quantile(log_total, 0.50),
+    p95 = quantile(log_total, 0.95), .groups = "drop"
   )
 
 ggplot(pct, aes(time)) +
@@ -389,7 +389,7 @@ stopifnot(abs(part_m_sim - part_m_closed) / part_m_closed < 0.05)
 
 sim_m |>
   filter(time %in% seq(0, 240, by = 2)) |>
-  select(time, Total = logtot, Resistant = logres) |>
+  select(time, Total = log_total, Resistant = logres) |>
   tidyr::pivot_longer(c(Total, Resistant), names_to = "population", values_to = "log10cfu") |>
   ggplot(aes(time, log10cfu, colour = population)) +
   geom_line(linewidth = 1) +
@@ -401,7 +401,7 @@ sim_m |>
 
 cat(sprintf("Murine cerebrum:plasma partitioning: closed form %.1f%%, simulated %.1f%%\n",
             100 * part_m_closed, 100 * part_m_sim))
-stopifnot(!anyNA(sim_m$Cc), !anyNA(sim_m$logtot))
+stopifnot(!anyNA(sim_m$Cc), !anyNA(sim_m$log_total))
 ```
 
 # Assumptions and deviations

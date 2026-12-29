@@ -196,9 +196,9 @@ build_overdose_chain <- function(opioid = c("fentanyl", "carfentanil")) {
     Koff_op <- koff_op_s * 60
     Kon_an  <- kon_an_s  * 60
     Koff_an <- koff_an_s * 60
-    R_free  <- 1 - RL_op - RL_antag
-    d/dt(RL_op)    <- Kon_op * Ce_pM^n_op_par   * R_free - Koff_op * RL_op
-    d/dt(RL_antag) <- Kon_an * L_ANT_pM^n_an_par * R_free - Koff_an * RL_antag
+    R_unbound  <- 1 - RL_op - RL_antag
+    d/dt(RL_op)    <- Kon_op * Ce_pM^n_op_par   * R_unbound - Koff_op * RL_op
+    d/dt(RL_antag) <- Kon_an * L_ANT_pM^n_an_par * R_unbound - Koff_an * RL_antag
     # Receptor occupancy by agonist (CAR_OPIOID input to physiology)
     CAR <- RL_op
 
@@ -344,8 +344,8 @@ build_overdose_chain <- function(opioid = c("fentanyl", "carfentanil")) {
     alpha_h_effective <- (dp_state < 0) * 1 + (dp_state >= 0) * alpha_h
     chemoreflex_drive_raw <- alpha_h_effective * dp_state + dc_state
     chemoreflex_drive <- (chemoreflex_drive_raw > 0) * chemoreflex_drive_raw
-    total_drive <- (6.62 - kf) + chemoreflex_drive
-    venti <- (total_drive > 0) * total_drive
+    drive_total <- (6.62 - kf) + chemoreflex_drive
+    venti <- (drive_total > 0) * drive_total
 
     # FDA-faithful one-shot cardiac-arrest scheme via state-dependent mtime.
     # Schedule a solver restart at first_cross_time + 3.6667 (= 220 s); the

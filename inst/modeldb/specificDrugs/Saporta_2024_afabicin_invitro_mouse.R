@@ -194,10 +194,10 @@ Saporta_2024_afabicin_invitro_mouse <- function() {
     kdrug_thigh <- emax_t_thigh * conc_thigh^hill / (ec50_thigh^hill + conc_thigh^hill)
 
     # ---- 4. Density-dependent transfer into the dormant state -------------
-    btot <- bact_s + bact_d
-    ksd <- btot * (kgrow - kdeath) / bmax
-    btot_thigh <- bact_s_thigh + bact_d_thigh
-    ksd_thigh <- btot_thigh * (kgrow - kdeath) / bmax_thigh
+    bact_total <- bact_s + bact_d
+    ksd <- bact_total * (kgrow - kdeath) / bmax
+    bact_thigh_total <- bact_s_thigh + bact_d_thigh
+    ksd_thigh <- bact_thigh_total * (kgrow - kdeath) / bmax_thigh
 
     # ---- 5. In vitro system (Eqs 1-4) --------------------------------------
     d/dt(afabicin_desphosphono) <- 0
@@ -223,8 +223,8 @@ Saporta_2024_afabicin_invitro_mouse <- function() {
 
     # ---- 8. Observations ---------------------------------------------------
     # Log10-transform-both-sides with setting-specific additive errors.
-    log_cfu_invitro <- log10(btot)
-    log_cfu_thigh <- log10(btot_thigh)
+    log_cfu_invitro <- log10(bact_total)
+    log_cfu_thigh <- log10(bact_thigh_total)
     log_cfu_invitro ~ add(addSd_log_cfu_invitro)
     log_cfu_thigh ~ add(addSd_log_cfu_thigh)
   })

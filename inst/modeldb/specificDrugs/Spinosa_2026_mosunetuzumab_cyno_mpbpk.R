@@ -203,7 +203,7 @@ Spinosa_2026_mosunetuzumab_cyno_mpbpk <- function() {
 
     # Free (unbound) drug in serum, the analyte of the cynomolgus PK assay
     Cc <- central * mw / 1e6
-    total_drug_central <- central + drug_cd20_central + drug_cd3_central + trimer
+    drug_central_total <- central + drug_cd20_central + drug_cd3_central + trimer
     ro_cd20_central <- 100 * (1 - target_cd20_central / bl_cd20)
     ro_cd3_central <- 100 * (1 - target_cd3_central / bl_cd3)
 

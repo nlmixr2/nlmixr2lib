@@ -213,7 +213,7 @@ trap_auc <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
 #    must sit exactly at baseline -- no virus anywhere, IFN at GIFN/DIFN.
 ev30 <- rxode2::et(seq(0, 30, by = 0.1))
 ss <- rxode2::rxSolve(
-  human, ev30, params = c(vU0 = 0),
+  human, ev30, params = c(v_upper0 = 0),
   atol = 1e-10, rtol = 1e-10, method = "lsoda", returnType = "data.frame"
 )
 stopifnot(

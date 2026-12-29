@@ -193,7 +193,7 @@ Fukae_2024_valemetostat_anemia <- function() {
     logit_ref             <- log(0.152 / (1 - 0.152)) ; label("Logit of the grade >= 3 anemia probability for the reference patient (unitless)")  # Fukae 2024 Table 3, "Population mean" 0.152 (0.0843, 0.233); ESS 6233, Rhat 1.00
 
     # ----- Exposure slope on the logit (beta*_E) -----
-    cov_aucu_logit          <- log(1.52)    ; label("Log-odds of grade >= 3 anemia per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless)")  # Fukae 2024 Table 3, OR 1.52 (0.899, 2.54); ESS 5994, Rhat 1.00
+    cov_auc_unbound_logit          <- log(1.52)    ; label("Log-odds of grade >= 3 anemia per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless)")  # Fukae 2024 Table 3, OR 1.52 (0.899, 2.54); ESS 5994, Rhat 1.00
 
     # ----- Covariate effects on the logit intercept (beta*_1) -----
     cov_age_logit           <- log(0.986)   ; label("Log-odds shift on the anemia logit per 10-year increase in age (unitless)")                        # Fukae 2024 Table 3, OR 0.986 (0.829, 1.16); ESS 18156, Rhat 1.00
@@ -255,7 +255,7 @@ Fukae_2024_valemetostat_anemia <- function() {
     # ----- Linear predictor (Fukae 2024 Methods equation) -----
     # logit P(Y = 1 | E, x) = mu + beta*_E E + x' beta*_1 + x' beta*_2 E
     logit_anemia <- logit_ref +
-                    cov_aucu_logit * zauc +
+                    cov_auc_unbound_logit * zauc +
                     cov_logit +
                     cov_slope * zauc
 

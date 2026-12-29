@@ -356,7 +356,7 @@ Voronova_2021_imaradenant_mouse_qsp <- function() {
     }
 
     # 4. Receptor occupancy and immune suppression (Supplement Eqs 13, 15, 16)
-    pdl1free <- pdl1 / (1 + Cc_mab / kd_mab)
+    pdl1_unbound <- pdl1 / (1 + Cc_mab / kd_mab)
     a2ar_occup <- (adenosine * scf_ado / kd_ado) / (1 + adenosine * scf_ado / kd_ado + Cc / kd_azd)
     ado_suppr <- vmax_supr * a2ar_occup / (a2ar_occup + ic50_a2ar)
 
@@ -366,9 +366,9 @@ Voronova_2021_imaradenant_mouse_qsp <- function() {
     ag <- tcd * (1 - ado_suppr) * ag_norm * (1 + vacc_boost * tr_fac)
     ag_norm_rate <- tkr * (1 - ado_suppr) * ag_norm * (1 + vacc_boost * tr_fac)
     isc <- (ag / (ag + sr)) * (1 - isc_block * tr_fac)
-    iar <- (1 - pdl1free) * (1 - isc) * (1 - ado_suppr)
+    iar <- (1 - pdl1_unbound) * (1 - isc) * (1 - ado_suppr)
     tn_inf <- kln * ag / (ag + sl) * (1 + act_boost * tr_fac)
-    cd8_tot <- tcell_ctl + tcell_naive
+    cd8_total <- tcell_ctl + tcell_naive
 
     # 6. Initial condition (only tumor volume is seeded; TME states start at 0)
     tumor(0) <- rbase_tumor

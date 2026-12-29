@@ -43,7 +43,7 @@ Yuan_2019_concizumab <- function() {
     "kdegm",
     "kdegs",
     "k_recycling_fcrn",
-    "ltot",
+    "l_total",
     "mtfpi_b",
     "stfpi_b",
     "ve1",
@@ -146,7 +146,7 @@ Yuan_2019_concizumab <- function() {
     lvp    <- fixed(log(2.6)); label("Plasma volume (L)")                                                                       # Yuan 2019 Table 2 (Cao 2013)
     visf   <- fixed(15.6);    label("Total interstitial fluid volume (L)")                                                      # Yuan 2019 Table 2 (Cao 2013)
     v_lymph <- fixed(5.2);     label("Lymph volume (L)")                                                                         # Yuan 2019 Table 2 (Cao 2013)
-    ltot   <- fixed(2.904);   label("Total lymph flow (L/day)")                                                                 # Yuan 2019 Table 2 (Cao 2013)
+    l_total   <- fixed(2.904);   label("Total lymph flow (L/day)")                                                                 # Yuan 2019 Table 2 (Cao 2013)
     sigma_tight <- fixed(0.945);   label("Vascular reflection coefficient for tight tissues (unitless)")                             # Yuan 2019 Table 2 (Cao 2013)
     sigma_leaky <- fixed(0.697);   label("Vascular reflection coefficient for leaky tissues (unitless)")                             # Yuan 2019 Table 2 (Cao 2013)
     sigma_l <- fixed(0.2);     label("Lymphatic vascular reflection coefficient (unitless)")                                     # Yuan 2019 Table 2 (Cao 2013)
@@ -185,8 +185,8 @@ Yuan_2019_concizumab <- function() {
     # Tissue partitioning constants (Cao 2013 mPBPK)
     v1 <- 0.65 * visf
     v2 <- 0.35 * visf
-    l1 <- 0.33 * ltot
-    l2 <- 0.67 * ltot
+    l1 <- 0.33 * l_total
+    l2 <- 0.67 * l_total
 
     # Available distribution volumes
     v1eff <- v1 * kp
@@ -242,7 +242,7 @@ Yuan_2019_concizumab <- function() {
 
     # Endosome 2 (nonspecific pinocytosis pathway) fluxes
     re2_target_bind        <- keon_per_nm_day * c_a_e2 * c_stfpi_e2 * ve2 - keoff_per_day * astfpi_e2
-    re2_fcrn_free          <- k1on_per_nm_day * c_a_e2 * c_fcrn_e2 * ve2 - k1off_per_day * fcrna_e2
+    re2_fcrn_a_unbound          <- k1on_per_nm_day * c_a_e2 * c_fcrn_e2 * ve2 - k1off_per_day * fcrna_e2
     re2_fcrn_astfpi        <- k1on_per_nm_day * c_astfpi_e2 * c_fcrn_e2 * ve2 - k1off_per_day * fcrnastfpi_e2
     re2_target_on_fcrnab   <- keon_per_nm_day * c_fcrna_e2 * c_stfpi_e2 * ve2 - keoff_per_day * fcrnastfpi_e2
 
@@ -255,7 +255,7 @@ Yuan_2019_concizumab <- function() {
                  rmp_bind_plasma -
                  (1 - sigma_tight) * l1 * c_ap -
                  (1 - sigma_leaky) * l2 * c_ap +
-                 ltot * c_a_lm -
+                 l_total * c_a_lm -
                  clup * c_ap +
                  k_recycling_fcrn * fcrna_e1 +
                  k_recycling_fcrn * fcrna_e2
@@ -270,7 +270,7 @@ Yuan_2019_concizumab <- function() {
     d/dt(astfpi_p) <- rsp_bind_plasma -
                       (1 - sigma_tight) * l1 * c_astfpi_p -
                       (1 - sigma_leaky) * l2 * c_astfpi_p +
-                      ltot * c_astfpi_lm -
+                      l_total * c_astfpi_lm -
                       clup * c_astfpi_p +
                       k_recycling_fcrn * fcrnastfpi_e2
 
@@ -308,7 +308,7 @@ Yuan_2019_concizumab <- function() {
 
     # Eq. (12) Free antibody in endosome 2
     d/dt(a_e2) <- -re2_target_bind -
-                  re2_fcrn_free +
+                  re2_fcrn_a_unbound +
                   clup * c_ap -
                   cle * c_a_e2
 
@@ -325,12 +325,12 @@ Yuan_2019_concizumab <- function() {
                        cle * c_astfpi_e2
 
     # Eq. (15) Free FcRn in endosome 2
-    d/dt(fcrn_e2) <- -re2_fcrn_free -
+    d/dt(fcrn_e2) <- -re2_fcrn_a_unbound -
                      re2_fcrn_astfpi +
                      k_recycling_fcrn * (fcrna_e2 + fcrnastfpi_e2)
 
     # Eq. (16) FcRn-bound antibody in endosome 2
-    d/dt(fcrna_e2) <- re2_fcrn_free -
+    d/dt(fcrna_e2) <- re2_fcrn_a_unbound -
                       re2_target_on_fcrnab -
                       k_recycling_fcrn * fcrna_e2
 
@@ -358,12 +358,12 @@ Yuan_2019_concizumab <- function() {
     # Eq. (22) Free antibody in lymph
     d/dt(a_lm) <- (1 - sigma_l) * l1 * c_a_t +
                   (1 - sigma_l) * l2 * c_a_lk -
-                  ltot * c_a_lm
+                  l_total * c_a_lm
 
     # Eq. (23) Antibody-sTFPI complex in lymph
     d/dt(astfpi_lm) <- (1 - sigma_l) * l1 * c_astfpi_t +
                        (1 - sigma_l) * l2 * c_astfpi_lk -
-                       ltot * c_astfpi_lm
+                       l_total * c_astfpi_lm
 
     # SC bioavailability (applied to dose amounts targeting depot)
     f(depot) <- fsc

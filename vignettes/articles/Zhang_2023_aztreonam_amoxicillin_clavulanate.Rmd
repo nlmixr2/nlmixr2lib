@@ -309,9 +309,9 @@ the 8 mg/L breakpoint for the high-renal-function arm. This reproduces it.
 simAtm[[armLabels[1]]] |>
   group_by(time) |>
   summarise(
-    q025 = quantile(Ccfree, 0.025),
-    q500 = quantile(Ccfree, 0.500),
-    q975 = quantile(Ccfree, 0.975),
+    q025 = quantile(Cc_unbound, 0.025),
+    q500 = quantile(Cc_unbound, 0.500),
+    q975 = quantile(Cc_unbound, 0.975),
     .groups = "drop"
   ) |>
   ggplot(aes(time, q500)) +
@@ -343,9 +343,9 @@ bind_rows(
   ) |>
   group_by(drug, arm, time) |>
   summarise(
-    q025 = quantile(Ccfree, 0.025),
-    q500 = quantile(Ccfree, 0.500),
-    q975 = quantile(Ccfree, 0.975),
+    q025 = quantile(Cc_unbound, 0.025),
+    q500 = quantile(Cc_unbound, 0.500),
+    q975 = quantile(Cc_unbound, 0.975),
     .groups = "drop"
   ) |>
   ggplot(aes(time, q500)) +
@@ -365,7 +365,7 @@ bind_rows(
 Tables 4 and 5 are a zero-parameter gate: every input (parameters, regimens,
 covariate distributions, MIC, MPC) is fixed by the paper, so the 60 reported
 cell means are predicted with no freedom to tune. The plasma metrics run on
-`Ccfree` and the ELF metrics on `Celf`.
+`Cc_unbound` and the ELF metrics on `Celf`.
 
 ```{r gate-tables}
 paperTab <- tibble::tribble(
@@ -443,7 +443,7 @@ gate$simMpc <- NA_real_
 gate$simMsw <- NA_real_
 for (i in seq_len(nrow(gate))) {
   th <- micFor(gate$drug[i], gate$isolate[i])
-  col <- if (gate$matrix[i] == "Plasma") "Ccfree" else "Celf"
+  col <- if (gate$matrix[i] == "Plasma") "Cc_unbound" else "Celf"
   v <- pdSummary(simFor(gate$drug[i], gate$arm[i]), col, th[1], th[2])
   gate$simMpc[i] <- v[["ftmpc"]]
   gate$simMsw[i] <- v[["ftmsw"]]
@@ -549,7 +549,7 @@ alt <- bind_rows(
     filter(drug == "Aztreonam") |>
     rowwise() |>
     mutate(reading = "500 mg q8h, first 24 h incl. 2 g load", altMpc = pdSummary(
-      altAtmFirst24, if (matrix == "Plasma") "Ccfree" else "Celf",
+      altAtmFirst24, if (matrix == "Plasma") "Cc_unbound" else "Celf",
       micFor("Aztreonam", isolate)[1], micFor("Aztreonam", isolate)[2], t0 = 0
     )[["ftmpc"]]) |>
     ungroup(),
@@ -557,7 +557,7 @@ alt <- bind_rows(
     filter(drug == "Amoxicillin") |>
     rowwise() |>
     mutate(reading = "1000 mg q12h, steady state", altMpc = pdSummary(
-      altAmx1gSs, if (matrix == "Plasma") "Ccfree" else "Celf",
+      altAmx1gSs, if (matrix == "Plasma") "Cc_unbound" else "Celf",
       micFor("Amoxicillin", isolate)[1], micFor("Amoxicillin", isolate)[2]
     )[["ftmpc"]]) |>
     ungroup()
@@ -695,9 +695,9 @@ paperPlasma1 <- paperTab |> filter(drug == "Aztreonam", matrix == "Plasma", arm 
 clCmp <- paperPlasma1 |>
   rowwise() |>
   mutate(
-    sim493 = pdSummary(simCl493, "Ccfree", micFor("Aztreonam", isolate)[1],
+    sim493 = pdSummary(simCl493, "Cc_unbound", micFor("Aztreonam", isolate)[1],
                        micFor("Aztreonam", isolate)[2])[["ftmpc"]],
-    sim473 = pdSummary(simCl473, "Ccfree", micFor("Aztreonam", isolate)[1],
+    sim473 = pdSummary(simCl473, "Cc_unbound", micFor("Aztreonam", isolate)[1],
                        micFor("Aztreonam", isolate)[2])[["ftmpc"]]
   ) |>
   ungroup() |>
@@ -844,11 +844,11 @@ micGrid <- c(0.25, 0.5, 1, 2, 4, 8, 16, 32)
 ptaTab <- bind_rows(lapply(armLabels, function(a) {
   bind_rows(
     tibble(arm = a, drug = "Aztreonam", matrix = "Plasma", mic = micGrid,
-           pta = vapply(micGrid, \(m) ptaAt(simAtm[[a]], "Ccfree", m, 0.60), numeric(1))),
+           pta = vapply(micGrid, \(m) ptaAt(simAtm[[a]], "Cc_unbound", m, 0.60), numeric(1))),
     tibble(arm = a, drug = "Aztreonam", matrix = "ELF", mic = micGrid,
            pta = vapply(micGrid, \(m) ptaAt(simAtm[[a]], "Celf", m, 0.60), numeric(1))),
     tibble(arm = a, drug = "Amoxicillin", matrix = "Plasma", mic = micGrid,
-           pta = vapply(micGrid, \(m) ptaAt(simAmx[[a]], "Ccfree", m, 0.50), numeric(1))),
+           pta = vapply(micGrid, \(m) ptaAt(simAmx[[a]], "Cc_unbound", m, 0.50), numeric(1))),
     tibble(arm = a, drug = "Amoxicillin", matrix = "ELF", mic = micGrid,
            pta = vapply(micGrid, \(m) ptaAt(simAmx[[a]], "Celf", m, 0.50), numeric(1)))
   )

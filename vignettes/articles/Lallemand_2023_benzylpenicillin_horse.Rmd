@@ -429,7 +429,7 @@ The paper reports the **Q90%** quantile: the value that 90% of horses exceed, i.
 10th percentile of the simulated distribution. The PK/PD cutoff is the highest MIC whose
 Q90% still reaches the PDT.
 
-The model integrates both indices as ODE states (`auc_free` and `t_above_mic`), exactly as
+The model integrates both indices as ODE states (`auc_unbound` and `t_above_mic`), exactly as
 the Phoenix `deriv(AUC_...)` / `deriv(T_above_...)` constructs did, so they can be read
 straight off the solution.
 
@@ -457,10 +457,10 @@ sim_proc <- solve_scenario(sc_proc)
 mic_grid <- c(0.0625, 0.1, 0.125, 0.25, 0.375, 0.5, 1, 2)
 
 # fAUC/MIC scales exactly as 1/MIC, so one simulation serves every MIC.
-end_proc <- sim_proc |> filter(time == 72) |> select(id, arm, auc_free)
+end_proc <- sim_proc |> filter(time == 72) |> select(id, arm, auc_unbound)
 
 fauc <- tidyr::expand_grid(end_proc, mic = mic_grid) |>
-  mutate(index = auc_free / mic)
+  mutate(index = auc_unbound / mic)
 
 fauc_q <- fauc |>
   group_by(arm, mic) |>
@@ -642,10 +642,10 @@ la_end <- bind_rows(
   sim_la |> filter(arm == "Duplocilline", time == 96) |> mutate(pdt = 96),
   sim_la |> filter(arm == "Penethamate",  time == 72) |> mutate(pdt = 72)
 ) |>
-  select(id, arm, pdt, auc_free)
+  select(id, arm, pdt, auc_unbound)
 
 la_q <- tidyr::expand_grid(la_end, mic = mic_grid) |>
-  mutate(index = auc_free / mic) |>
+  mutate(index = auc_unbound / mic) |>
   group_by(arm, pdt, mic) |>
   summarise(Mean = mean(index), `CV%` = 100 * sd(index) / mean(index),
             `Q90%` = quantile(index, 0.10), .groups = "drop")

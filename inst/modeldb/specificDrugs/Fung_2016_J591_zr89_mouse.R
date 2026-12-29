@@ -27,7 +27,7 @@ Fung_2016_J591_zr89_mouse <- function() {
   # is a genuinely paper-mechanistic second complex state with no canonical role.
   paper_specific_compartments <- c("complex_internalized")
 
-  paper_specific_parameters <- c("agtot", "fvb", "kefflux")
+  paper_specific_parameters <- c("antigen_total", "fvb", "kefflux")
   units <- list(
     time = "h",
     dosing = "n/a (no exogenous dosing event; tumor uptake is driven by the plasma forcing function CP_J591_M)",
@@ -106,7 +106,7 @@ Fung_2016_J591_zr89_mouse <- function() {
 
     # Total surface PSMA antigen concentration presented at the tumor cell surface ([Ag]total,
     # i.e. Bmax). The free-antigen term (agtot - complex) saturates binding at high antibody dose.
-    agtot <- fixed(1.2e-6)
+    antigen_total <- fixed(1.2e-6)
     label("Total tumor PSMA antigen concentration (M)") # Results: 89Zr [Ag]total = 1.2 +/- 0.2 uM (consistent with in-vitro 1.00-1.33 uM, ref 24)
 
     # First-order internalization of the surface Ab-Ag complex into the cell (paper symbol
@@ -145,7 +145,7 @@ Fung_2016_J591_zr89_mouse <- function() {
     # stated assumptions (negligible dissociation; internalized form not returned intact). The
     # association is non-linear and saturable: as surface antigen (agtot - complex) is consumed the
     # binding rate falls, which is what makes the targeting index dose-dependent.
-    d/dt(complex) <- kon * CP_J591_M * (agtot - complex) - kint * complex
+    d/dt(complex) <- kon * CP_J591_M * (antigen_total - complex) - kint * complex
     d/dt(complex_internalized) <- kint * complex - kefflux * complex_internalized
     complex(0) <- 0
     complex_internalized(0) <- 0

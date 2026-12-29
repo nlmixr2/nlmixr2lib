@@ -272,23 +272,23 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
     slp_nfl <- exp(lslp_nfl) * 1e9 # pg/(h*mg)
 
     # ---- Plasma paclitaxel and CrEL ----
-    cu_ptx <- central / vc # mg/L, paclitaxel not bound to CrEL
+    Cc_ptx_unbound <- central / vc # mg/L, paclitaxel not bound to CrEL
     c_crel <- crel_central / vc_crel # mL/L, CrEL not bound to paclitaxel
-    q_nl <- vmax_peripheral1 / (kmt + cu_ptx) * wt_rat^0.75 # L/h, saturable distribution
+    q_nl <- vmax_peripheral1 / (kmt + Cc_ptx_unbound) * wt_rat^0.75 # L/h, saturable distribution
     cl_crel <- vmax_crel / (km_crel + c_crel) * wt_rat^0.75 # L/h, saturable CrEL elimination
-    ctot_ptx <- cu_ptx * (1 + bslope_crel * c_crel) # mg/L, total plasma paclitaxel (Eq. 5)
+    Cc_ptx_total <- Cc_ptx_unbound * (1 + bslope_crel * c_crel) # mg/L, total plasma paclitaxel (Eq. 5)
 
     d/dt(central) <- -(cl / vc) * central - (q_nl / vc) * central - (q / vc) * central + (q / vp) * peripheral1
     d/dt(peripheral1) <- (q_nl / vc) * central + (q / vc) * central - (q / vp) * peripheral1
     d/dt(crel_central) <- -(cl_crel / vc_crel) * crel_central - (q_crel / vc_crel) * crel_central - (q2_crel / vc_crel) * crel_central + (q_crel / vp_crel) * crel_peripheral1 + (q2_crel / vp2_crel) * crel_peripheral2
     d/dt(crel_peripheral1) <- (q_crel / vc_crel) * crel_central - (q_crel / vp_crel) * crel_peripheral1
     d/dt(crel_peripheral2) <- (q2_crel / vc_crel) * crel_central - (q2_crel / vp2_crel) * crel_peripheral2
-    d/dt(auc_central) <- ctot_ptx # mg*h/L, cumulative total plasma AUC
+    d/dt(auc_central) <- Cc_ptx_total # mg*h/L, cumulative total plasma AUC
 
     # Paclitaxel available to cross each barrier: unbound fraction of the
     # CrEL-free amount plus fCrEL of the CrEL-bound amount (Eq. 6). Transfer
     # does not deplete plasma (negligible mass transfer).
-    a_avail <- central * fu + bslope_crel * c_crel * cu_ptx * vc * fcrel
+    a_avail <- central * fu + bslope_crel * c_crel * Cc_ptx_unbound * vc * fcrel
 
     d/dt(ecf_drg) <- clin_drg / vc * a_avail - clout_drg / vecf_drg * ecf_drg
     d/dt(ecf_pn) <- clin_pn / vc * a_avail - clout_pn / vecf_pn * ecf_pn
@@ -297,22 +297,22 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
 
     # ---- Intracellular paclitaxel and tubulin binding (Eqs. 2-3, 7-8) ----
     auc_cum <- auc_central
-    cu_icf_drg <- ecf_drg / vecf_drg * kpuucell_drg
-    cu_icf_pn <- ecf_pn / vecf_pn * kpuucell_pn
-    cu_icf_brain <- brain_ecf / vecf_brain * kpuucell_brain
+    c_icf_drg_unbound <- ecf_drg / vecf_drg * kpuucell_drg
+    c_icf_pn_unbound <- ecf_pn / vecf_pn * kpuucell_pn
+    c_icf_brain_unbound <- brain_ecf / vecf_brain * kpuucell_brain
     bmax_drg_t <- bmax_drg * (1 + emax_bmax * auc_cum^hill / (auc50^hill + auc_cum^hill))
     bmax_brain_t <- bmax_brain * (1 + emax_bmax * auc_cum^hill / (auc50^hill + auc_cum^hill))
     bmax_pn_t <- bmax_pn * exp(slp_bmax_pn * auc_cum)
-    cb_icf_drg <- bmax_drg_t * cu_icf_drg / (kd + cu_icf_drg)
-    cb_icf_pn <- bmax_pn_t * cu_icf_pn / (kd + cu_icf_pn)
-    cb_icf_brain <- bmax_brain_t * cu_icf_brain / (kd_br + cu_icf_brain)
-    bound_drg <- cb_icf_drg * vicf_drg # mg tubulin-bound paclitaxel
-    bound_pn <- cb_icf_pn * vicf_pn
-    bound_brain <- cb_icf_brain * vicf_brain
+    cb_icf_drg <- bmax_drg_t * c_icf_drg_unbound / (kd + c_icf_drg_unbound)
+    cb_icf_pn <- bmax_pn_t * c_icf_pn_unbound / (kd + c_icf_pn_unbound)
+    cb_icf_brain <- bmax_brain_t * c_icf_brain_unbound / (kd_br + c_icf_brain_unbound)
+    drg_bound <- cb_icf_drg * vicf_drg # mg tubulin-bound paclitaxel
+    pn_bound <- cb_icf_pn * vicf_pn
+    brain_bound <- cb_icf_brain * vicf_brain
 
     # ---- NfL kinetics (Eqs. 9-12) ----
-    nfl_leak_brain <- slp_nfl * bound_brain # pg/h
-    nfl_leak_pns <- slp_nfl * (bound_drg + bound_pn) # pg/h
+    nfl_leak_brain <- slp_nfl * brain_bound # pg/h
+    nfl_leak_pns <- slp_nfl * (drg_bound + pn_bound) # pg/h
     d/dt(nfl_serum) <- kout_csf * nfl_csf + nfl_leak_pns - kout_serum * nfl_serum
     d/dt(nfl_csf) <- nfl_leak_brain + kin_csf - kout_csf * nfl_csf
     d/dt(nfl_brain) <- -nfl_leak_brain
@@ -323,14 +323,14 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
     nfl_pns(0) <- amt_bl_pns
 
     # ---- Outputs ----
-    tot_drg <- ecf_drg + (cu_icf_drg + cb_icf_drg) * vicf_drg # mg
-    tot_pn <- ecf_pn + (cu_icf_pn + cb_icf_pn) * vicf_pn # mg
-    tot_brain <- brain_ecf + brain_ecf2 + (cu_icf_brain + cb_icf_brain) * vicf_brain # mg
+    drg_total <- ecf_drg + (c_icf_drg_unbound + cb_icf_drg) * vicf_drg # mg
+    pn_total <- ecf_pn + (c_icf_pn_unbound + cb_icf_pn) * vicf_pn # mg
+    brain_total <- brain_ecf + brain_ecf2 + (c_icf_brain_unbound + cb_icf_brain) * vicf_brain # mg
 
-    Cc <- ctot_ptx * 1000 # ng/mL total plasma paclitaxel
-    Cdrg <- tot_drg / wtl_drg * 1000 # ng/mL (ng/g) total DRG paclitaxel
-    Cpn <- tot_pn / wtl_pn * 1000 # ng/mL (ng/g) total nerve paclitaxel
-    Cbrain <- tot_brain / wtl_brain * 1000 # ng/mL (ng/g) total brain paclitaxel
+    Cc <- Cc_ptx_total * 1000 # ng/mL total plasma paclitaxel
+    Cdrg <- drg_total / wtl_drg * 1000 # ng/mL (ng/g) total DRG paclitaxel
+    Cpn <- pn_total / wtl_pn * 1000 # ng/mL (ng/g) total nerve paclitaxel
+    Cbrain <- brain_total / wtl_brain * 1000 # ng/mL (ng/g) total brain paclitaxel
     Cnfl_serum <- nfl_serum / v_serum # pg/mL
     Cnfl_csf <- nfl_csf / v_csf # pg/mL
     Cnfl_brain <- nfl_brain / (wtl_brain * 1e3) # pg/mL

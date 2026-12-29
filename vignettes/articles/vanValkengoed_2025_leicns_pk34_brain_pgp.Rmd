@@ -123,10 +123,10 @@ sim <- sim[order(sim$time), ]
 ```{r profile, fig.height = 4.5}
 plot_dat <- sim |>
   filter(time > 0) |>
-  select(time, Ccu, Cbrain_ecf) |>
-  pivot_longer(c(Ccu, Cbrain_ecf), names_to = "analyte", values_to = "conc") |>
+  select(time, Cc_unbound, Cbrain_ecf) |>
+  pivot_longer(c(Cc_unbound, Cbrain_ecf), names_to = "analyte", values_to = "conc") |>
   filter(conc > 0) |>
-  mutate(analyte = factor(analyte, levels = c("Ccu", "Cbrain_ecf"),
+  mutate(analyte = factor(analyte, levels = c("Cc_unbound", "Cbrain_ecf"),
                           labels = c("unbound plasma", "brain ECF (unbound)")))
 
 ggplot(plot_dat, aes(time, conc, colour = analyte)) +
@@ -203,7 +203,7 @@ cl_pgp <- (erc - 1) * 2 * papp * (0.998 * sa_bbb) * ref * 60
 kpuu_closed <- cl_passive / (cl_passive + cl_pgp + q_brain_ecf)
 
 # Steady-state infusion recovery.
-kpuu_sim <- z$Cbrain_ecf / z$Ccu
+kpuu_sim <- z$Cbrain_ecf / z$Cc_unbound
 kpuu_obs <- 0.23
 
 gate2 <- tibble::tibble(
@@ -234,11 +234,11 @@ s2 <- rxode2::rxSolve(mod, ev2, atol = 1e-13, rtol = 1e-11, returnType = "data.f
 s2 <- s2[order(s2$time), ]
 clamp <- function(y) pmax(y, 0)
 conc_long <- tibble::tibble(time = s2$time,
-                            Ccu = clamp(s2$Ccu),
+                            Cc_unbound = clamp(s2$Cc_unbound),
                             Cbrain_ecf = clamp(s2$Cbrain_ecf)) |>
-  pivot_longer(c(Ccu, Cbrain_ecf), names_to = "analyte", values_to = "conc") |>
+  pivot_longer(c(Cc_unbound, Cbrain_ecf), names_to = "analyte", values_to = "conc") |>
   filter(!is.na(conc))
-dose_long <- tibble::tibble(analyte = c("Ccu", "Cbrain_ecf"), time = 0, dose = amt_ng)
+dose_long <- tibble::tibble(analyte = c("Cc_unbound", "Cbrain_ecf"), time = 0, dose = amt_ng)
 
 o_conc <- PKNCA::PKNCAconc(as.data.frame(conc_long), conc ~ time | analyte)
 o_dose <- PKNCA::PKNCAdose(as.data.frame(dose_long), dose ~ time | analyte)
@@ -251,7 +251,7 @@ auc <- nca_res |>
   filter(PPTESTCD == "aucinf.obs") |>
   select(analyte, PPORRES) |>
   tidyr::pivot_wider(names_from = analyte, values_from = PPORRES)
-auc_ratio <- auc$Cbrain_ecf / auc$Ccu
+auc_ratio <- auc$Cbrain_ecf / auc$Cc_unbound
 gate3 <- tibble::tibble(
   Quantity = c("AUCinf brain ECF / AUCinf unbound plasma", "Kp,uu,BBB closed form"),
   Value = c(auc_ratio, kpuu_closed)
@@ -269,8 +269,8 @@ Descriptive NCA of the empirical morphine plasma model that drives the CNS model
 
 ```{r plasma-nca}
 plasma_nca <- nca_res |>
-  filter(analyte == "Cc" | analyte == "Ccu") |>
-  filter(analyte == "Ccu", PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  filter(analyte == "Cc" | analyte == "Cc_unbound") |>
+  filter(analyte == "Cc_unbound", PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
   select(PPTESTCD, PPORRES) |>
   tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
   dplyr::rename("Cmax (ng/mL)" = cmax, "Tmax (min)" = tmax,

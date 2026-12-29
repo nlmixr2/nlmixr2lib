@@ -128,24 +128,24 @@ only, so the tolerance is tight.
 oracle <- tibble::tribble(
   ~time, ~state, ~reference,
   24, "central", 805.6667346,
-  24, "adc_free_slab1", 0.02949528708,
-  24, "target_free_slab1", 13223.49387,
+  24, "adc_slab1_unbound", 0.02949528708,
+  24, "target_slab1_unbound", 13223.49387,
   24, "cycling_cells_slab1", 0.3456135003,
   168, "central", 445.3431897,
-  168, "adc_free_slab1", 34.38364935,
-  168, "adc_free_slab7", 0.07139515121,
-  168, "target_free_slab1", 65.74067756,
-  168, "adc_bound_slab7", 6159.749127,
+  168, "adc_slab1_unbound", 34.38364935,
+  168, "adc_slab7_unbound", 0.07139515121,
+  168, "target_slab1_unbound", 65.74067756,
+  168, "adc_slab7_bound", 6159.749127,
   168, "adc_internal_slab14", 0.0004021534906,
   1176, "central", 454.3037835,
-  1176, "adc_free_slab7", 0.9500042833,
-  1176, "adc_bound_slab7", 11114.82581,
+  1176, "adc_slab7_unbound", 0.9500042833,
+  1176, "adc_slab7_bound", 11114.82581,
   1176, "adc_internal_slab14", 0.1262621637,
   1176, "cycling_cells_slab1", 0.06757964557,
   2016, "central", 9.318619442,
-  2016, "adc_free_slab1", 5.21644136,
-  2016, "target_free_slab1", 114.3312045,
-  2016, "adc_bound_slab7", 294.2150406,
+  2016, "adc_slab1_unbound", 5.21644136,
+  2016, "target_slab1_unbound", 114.3312045,
+  2016, "adc_slab7_bound", 294.2150406,
   2016, "tumor_vol", 2.260310195
 )
 
@@ -466,7 +466,7 @@ stopifnot(
 * **Units of `k_kill`.** Table S1 prints nM^-1 h^-1; in Eq S5 and the SBML
   file it multiplies a dimensionless Emax term, so it is 1/h.
 * **Capillary and Krogh-wall boundaries as coded.** The capillary-boundary
-  species (`adc_free_slab0`) only integrates the permeation flux of Eq S1; its
+  species (`adc_slab0_unbound`) only integrates the permeation flux of Eq S1; its
   diffusion into radial point 1 does not deplete it, and that diffusion term is
   multiplied by the tumour vascular volume (about 3.5e-4 L) because the
   boundary species lives in a compartment of that size. The Krogh-wall boundary

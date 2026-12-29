@@ -425,7 +425,7 @@ Mi_2024_aditoprim_pbpk <- function() {
     # This is the driver of the fAUC/MIC index Mi 2024 selected as the
     # best PK/PD parameter, and the concentration that replaces Cstastic
     # in the integrated PBPK/PD model.
-    Cfree <- c_arterial * fu
+    Carterial_unbound <- c_arterial * fu
 
     Cc ~ prop(propSd)
   })

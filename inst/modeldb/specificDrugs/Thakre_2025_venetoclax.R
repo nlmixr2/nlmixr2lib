@@ -606,12 +606,12 @@ Thakre_2025_venetoclax <- function() {
     fb_anc <- (hb_anc * v_blood / circ_anc + 1e-6)^gamma_anc
     fb_plt <- (hb_plt * v_blood / circ_plt + 1e-6)^gamma
     fb_rbc <- (hb_rbc * v_blood / circ_rbc + 1e-6)^gamma
-    kmat_tot <- kmat_plt * fb_plt + kmat_anc * fb_anc + kmat_rbc * fb_rbc
+    kmat_total <- kmat_plt * fb_plt + kmat_anc * fb_anc + kmat_rbc * fb_rbc
 
-    d/dt(hsc) <- faza_stem^CONMED_AZACITIDINE * kprol_stem * hsc - kmat_tot * hsc -
+    d/dt(hsc) <- faza_stem^CONMED_AZACITIDINE * kprol_stem * hsc - kmat_total * hsc -
       kdel_stem * (1 + slope_stem * cp) * hsc * crowd
     d/dt(hsc_mds) <- faza_stem^CONMED_AZACITIDINE * (1 + fp_mds) * kprol_stem * hsc_mds -
-      fdiff * kmat_tot * hsc_mds - kdel_mds * (1 + slope_mds * cp) * hsc_mds * crowd
+      fdiff * kmat_total * hsc_mds - kdel_mds * (1 + slope_mds * cp) * hsc_mds * crowd
 
     d/dt(prol_anc) <- faza_prol^CONMED_AZACITIDINE * fb_anc * kprol_anc * prol_anc - ktr_anc * prol_anc +
       kmat_anc * fb_anc * hsc + fdiff * kmat_anc * fb_anc * hsc_mds -

@@ -155,7 +155,7 @@ vanOs_2024_temocillin_atcc25922 <- function() {
     # ---- Residual unexplained variability -----------------------------------
     # Methods, PK/PD model: "RUV was described with an additive error model on
     # the log10 scale."
-    addSd_CFUtotal <- 0.403; label("Additive residual SD on the log10 total bacterial count (log10 CFU/mL)")     # Table 3 (ATCC 25922): RUV total 0.403, %RSE 4.6
+    addSd_CFU_total <- 0.403; label("Additive residual SD on the log10 total bacterial count (log10 CFU/mL)")     # Table 3 (ATCC 25922): RUV total 0.403, %RSE 4.6
     addSd_CFUres   <- 0.614; label("Additive residual SD on the log10 resistant bacterial count (log10 CFU/mL)") # Table 3 (ATCC 25922): RUV RES 0.614, %RSE 7.0
   })
 
@@ -180,7 +180,7 @@ vanOs_2024_temocillin_atcc25922 <- function() {
     # Total and unbound plasma concentration (mg/L). The unbound concentration
     # drives all three drug effects (NONMEM_code.txt $DES: TEMO = A(1)/VC*FU).
     Cc <- central / vc
-    Cu <- Cc * fu
+    Cc_unbound <- Cc * fu
 
     # ---- 3. Back-transformed bacterial parameters ---------------------------
     bmax <- 10^log10_cfumax
@@ -194,10 +194,10 @@ vanOs_2024_temocillin_atcc25922 <- function() {
     # ---- 4. Drug effect (Equations 1-3) -------------------------------------
     # max(Cu, 0): past washout, integration noise can take the unbound
     # concentration slightly negative, where the non-integer Hill power is NaN.
-    cu_pos <- max(Cu, 0)
-    kdrug_s   <- emax_s  * cu_pos^hill_s  / (ec50_s^hill_s   + cu_pos^hill_s)
-    kdrug_ls  <- emax_ls * cu_pos^hill_ls / (ec50_ls^hill_ls + cu_pos^hill_ls)
-    kdrug_res <- klin_res * Cu
+    cc_pos_unbound <- max(Cc_unbound, 0)
+    kdrug_s   <- emax_s  * cc_pos_unbound^hill_s  / (ec50_s^hill_s   + cc_pos_unbound^hill_s)
+    kdrug_ls  <- emax_ls * cc_pos_unbound^hill_ls / (ec50_ls^hill_ls + cc_pos_unbound^hill_ls)
+    kdrug_res <- klin_res * Cc_unbound
 
     # ---- 5. Bacterial subpopulations (Equations 1-3) ------------------------
     # Equation 3 caps the growth of the resistant subpopulation on the count of
@@ -223,10 +223,10 @@ vanOs_2024_temocillin_atcc25922 <- function() {
     # one organism in the whole system, yields the floor value rather than NaN.
     resobs <- min(bact_resistant, cfu)
 
-    CFUtotal <- log10(max(cfu, eps))
+    CFU_total <- log10(max(cfu, eps))
     CFUres   <- log10(max(resobs, eps))
 
-    CFUtotal ~ add(addSd_CFUtotal)
+    CFU_total ~ add(addSd_CFU_total)
     CFUres   ~ add(addSd_CFUres)
   })
 }

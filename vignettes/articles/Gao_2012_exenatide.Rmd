@@ -115,19 +115,19 @@ entry. The table below collects them in one place.
 | rat, rat PK/PD | `lkon` | 0.0207 1/(nM*min) | Table 2 (CV 42%) |
 | rat, rat PK/PD | `lkoff` | 0.0153 1/min | Table 2 (CV 206%) |
 | rat, rat PK/PD | `lkint` | 0.0966 1/min | Table 2 (CV 38%) |
-| rat, rat PK/PD | `lrtot` | 5.21 nM | Table 2 (CV 5%) |
+| rat, rat PK/PD | `ltarget_total` | 5.21 nM | Table 2 (CV 5%) |
 | rat | `lka` | 0.00820 1/min | Table 2 `ka1` (CV 9%); `ka2` 0.00579, `ka3` 0.00273 for the 5 and 50 nmol groups |
 | rat | `lfdepot` | 1 (fixed) | Table 2; Results "Rat PK" |
 | monkey | `lkel` / `lk12` / `lk21` | 0.0346 / 0.0143 / 0.00593 1/min | Table 3, Monkeys |
 | monkey | `lvc` | 69.3 mL/kg | Table 3, Monkeys (CV 12%) |
 | monkey | `lkon` / `lkoff` / `lkint` | 0.272 1/(pM*min) / 0.0326 / 0.00211 1/min | Table 3, Monkeys |
-| monkey | `lrtot` | 60.6 pM | Table 3, Monkeys (CV 33%) |
+| monkey | `ltarget_total` | 60.6 pM | Table 3, Monkeys (CV 33%) |
 | monkey | `lka` | 0.0244 1/min | Table 3 range 0.0244-0.0142; upper end assigned to the lowest dose per Fig. 7A |
 | monkey | `lfdepot` | 0.688 | Table 3, Monkeys (CV 8%) -- estimated, unlike rat and human |
 | human | `lkel` / `lk12` / `lk21` | 0.013 / 0.0685 / 0.0846 1/min | Table 3, Humans |
 | human | `lvc` | 111 mL/kg | Table 3, Humans (CV 168%) |
 | human | `lkon` / `lkoff` / `lkint` | 0.000411 1/(pM*min) / 0.566 / 0.00342 1/min | Table 3, Humans |
-| human | `lrtot` | 1240 pM (fixed) | Table 3, Humans; Results "Human PK" |
+| human | `ltarget_total` | 1240 pM (fixed) | Table 3, Humans; Results "Human PK" |
 | human | `lka` | 0.0148 1/min | Table 3 range 0.00550-0.0148; upper end assigned to the lowest doses per Fig. 7A |
 | rat PK/PD | `lkout_glucose` | 0.046 1/min | Table 4 (CV 9%) |
 | rat PK/PD | `lkout_insulin` | 0.483 1/min | Table 4 (CV 50%) |

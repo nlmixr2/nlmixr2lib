@@ -51,8 +51,8 @@ Michelet_2025_BI754111_mpbpk <- function() {
   paper_specific_compartments <- c(
     "tumor_vs",
     "tumor_is",
-    "tumor_es_ub",
-    "tumor_es_b",
+    "tumor_es_unbound",
+    "tumor_es_bound",
     "complex_tumor",
     "complex_tumor_int",
     "complex_blood",
@@ -67,8 +67,8 @@ Michelet_2025_BI754111_mpbpk <- function() {
     "lnode_zr89",
     "tumor_vs_zr89",
     "tumor_is_zr89",
-    "tumor_es_ub_zr89",
-    "tumor_es_b_zr89",
+    "tumor_es_zr89_unbound",
+    "tumor_es_zr89_bound",
     "complex_tumor_zr89",
     "complex_tumor_int_zr89",
     "complex_blood_zr89",
@@ -91,8 +91,8 @@ Michelet_2025_BI754111_mpbpk <- function() {
     peripheral1 = list(analyte = "BI 754111", units = "nmol", specimen = "plasma", verified = TRUE),
     lnode = list(analyte = "BI 754111", units = "nmol", specimen = "lymph", verified = TRUE),
     tumor_vs = list(analyte = "BI 754111", units = "nmol", specimen = "tumor", verified = TRUE),
-    tumor_es_ub = list(analyte = "BI 754111", units = "nM", specimen = "endosome", verified = TRUE),
-    tumor_es_b = list(analyte = "BI 754111", units = "nM", specimen = "endosome", verified = TRUE),
+    tumor_es_unbound = list(analyte = "BI 754111", units = "nM", specimen = "endosome", verified = TRUE),
+    tumor_es_bound = list(analyte = "BI 754111", units = "nM", specimen = "endosome", verified = TRUE),
     tumor_is = list(analyte = "BI 754111", units = "nmol", specimen = "tumor", verified = TRUE),
     complex_tumor = list(analyte = "BI 754111-LAG-3 complex", units = "nM", specimen = "tumor", verified = TRUE),
     complex_tumor_int = list(analyte = "BI 754111-LAG-3 complex", units = "nmol", specimen = "tumor", verified = TRUE),
@@ -112,8 +112,18 @@ Michelet_2025_BI754111_mpbpk <- function() {
     peripheral1_zr89 = list(analyte = "89Zr-labeled BI 754111", units = "nmol", specimen = "plasma", verified = TRUE),
     lnode_zr89 = list(analyte = "89Zr-labeled BI 754111", units = "nmol", specimen = "lymph", verified = TRUE),
     tumor_vs_zr89 = list(analyte = "89Zr-labeled BI 754111", units = "nmol", specimen = "tumor", verified = TRUE),
-    tumor_es_ub_zr89 = list(analyte = "89Zr-labeled BI 754111", units = "nM", specimen = "endosome", verified = TRUE),
-    tumor_es_b_zr89 = list(analyte = "89Zr-labeled BI 754111", units = "nM", specimen = "endosome", verified = TRUE),
+    tumor_es_zr89_unbound = list(
+      analyte = "89Zr-labeled BI 754111",
+      units = "nM",
+      specimen = "endosome",
+      verified = TRUE
+    ),
+    tumor_es_zr89_bound = list(
+      analyte = "89Zr-labeled BI 754111",
+      units = "nM",
+      specimen = "endosome",
+      verified = TRUE
+    ),
     tumor_is_zr89 = list(analyte = "89Zr-labeled BI 754111", units = "nmol", specimen = "tumor", verified = TRUE),
     complex_tumor_zr89 = list(
       analyte = "89Zr-BI 754111-LAG-3 complex",
@@ -392,8 +402,8 @@ Michelet_2025_BI754111_mpbpk <- function() {
     # ---- free (unoccupied) receptor concentrations (nM) ----
     C_lag3_t <- target_tumor / v_is
     C_lag3_b <- target_blood / v_blood
-    free_t   <- C_lag3_t - complex_tumor - complex_tumor_zr89
-    free_b   <- C_lag3_b - complex_blood - complex_blood_zr89
+    tumor_lag3_unbound   <- C_lag3_t - complex_tumor - complex_tumor_zr89
+    blood_lag3_unbound   <- C_lag3_b - complex_blood - complex_blood_zr89
 
     # ==================================================================
     # 89Zr-labeled BI 754111 ("hot"). Identical structure to the unlabeled
@@ -411,23 +421,23 @@ Michelet_2025_BI754111_mpbpk <- function() {
 
     d/dt(tumor_vs_zr89) <-
       plq * Cp_h - (plq - lymph) * Cvs_h - cl_vs_is * Cvs_h -
-      clup * Cvs_h + clup * fr_recycle * tumor_es_b_zr89
+      clup * Cvs_h + clup * fr_recycle * tumor_es_zr89_bound
 
-    d/dt(tumor_es_ub_zr89) <-
-      clup / v_es * (Cvs_h + Cis_h) - kon_fcrn * tumor_es_ub_zr89 * fcrn +
-      koff_fcrn * tumor_es_b_zr89 - kdeg_endo * tumor_es_ub_zr89
+    d/dt(tumor_es_zr89_unbound) <-
+      clup / v_es * (Cvs_h + Cis_h) - kon_fcrn * tumor_es_zr89_unbound * fcrn +
+      koff_fcrn * tumor_es_zr89_bound - kdeg_endo * tumor_es_zr89_unbound
 
-    d/dt(tumor_es_b_zr89) <-
-      kon_fcrn * tumor_es_ub_zr89 * fcrn - koff_fcrn * tumor_es_b_zr89 -
-      clup / v_es * tumor_es_b_zr89
+    d/dt(tumor_es_zr89_bound) <-
+      kon_fcrn * tumor_es_zr89_unbound * fcrn - koff_fcrn * tumor_es_zr89_bound -
+      clup / v_es * tumor_es_zr89_bound
 
     d/dt(tumor_is_zr89) <-
       cl_vs_is * Cvs_h - (1 - v_ref_is) * lymph * Cis_h - clup * Cis_h +
-      clup * (1 - fr_recycle) * tumor_es_b_zr89 -
-      kon_lag3 * Cis_h * v_is * free_t + koff_lag3 * complex_tumor_zr89 * v_is
+      clup * (1 - fr_recycle) * tumor_es_zr89_bound -
+      kon_lag3 * Cis_h * v_is * tumor_lag3_unbound + koff_lag3 * complex_tumor_zr89 * v_is
 
     d/dt(complex_tumor_zr89) <-
-      kon_lag3 * Cis_h * free_t - koff_lag3 * complex_tumor_zr89 -
+      kon_lag3 * Cis_h * tumor_lag3_unbound - koff_lag3 * complex_tumor_zr89 -
       kint_lag3 * complex_tumor_zr89
 
     # Appendix S3 Equation 12
@@ -435,7 +445,7 @@ Michelet_2025_BI754111_mpbpk <- function() {
       kint_lag3 * complex_tumor_zr89 * v_is - kdeg_tc * complex_tumor_int_zr89
 
     d/dt(complex_blood_zr89) <-
-      kon_lag3 * Cp_h * free_b - koff_lag3 * complex_blood_zr89 -
+      kon_lag3 * Cp_h * blood_lag3_unbound - koff_lag3 * complex_blood_zr89 -
       kint_lag3 * complex_blood_zr89
 
     d/dt(complex_blood_int_zr89) <-
@@ -455,30 +465,30 @@ Michelet_2025_BI754111_mpbpk <- function() {
 
     d/dt(tumor_vs) <-
       plq * Cp - (plq - lymph) * Cvs - cl_vs_is * Cvs -
-      clup * Cvs + clup * fr_recycle * tumor_es_b
+      clup * Cvs + clup * fr_recycle * tumor_es_bound
 
-    d/dt(tumor_es_ub) <-
-      clup / v_es * (Cvs + Cis) - kon_fcrn * tumor_es_ub * fcrn +
-      koff_fcrn * tumor_es_b - kdeg_endo * tumor_es_ub
+    d/dt(tumor_es_unbound) <-
+      clup / v_es * (Cvs + Cis) - kon_fcrn * tumor_es_unbound * fcrn +
+      koff_fcrn * tumor_es_bound - kdeg_endo * tumor_es_unbound
 
-    d/dt(tumor_es_b) <-
-      kon_fcrn * tumor_es_ub * fcrn - koff_fcrn * tumor_es_b -
-      clup / v_es * tumor_es_b
+    d/dt(tumor_es_bound) <-
+      kon_fcrn * tumor_es_unbound * fcrn - koff_fcrn * tumor_es_bound -
+      clup / v_es * tumor_es_bound
 
     d/dt(tumor_is) <-
       cl_vs_is * Cvs - (1 - v_ref_is) * lymph * Cis - clup * Cis +
-      clup * (1 - fr_recycle) * tumor_es_b -
-      kon_lag3 * Cis * v_is * free_t + koff_lag3 * complex_tumor * v_is
+      clup * (1 - fr_recycle) * tumor_es_bound -
+      kon_lag3 * Cis * v_is * tumor_lag3_unbound + koff_lag3 * complex_tumor * v_is
 
     d/dt(complex_tumor) <-
-      kon_lag3 * Cis * free_t - koff_lag3 * complex_tumor -
+      kon_lag3 * Cis * tumor_lag3_unbound - koff_lag3 * complex_tumor -
       kint_lag3 * complex_tumor
 
     d/dt(complex_tumor_int) <-
       kint_lag3 * complex_tumor * v_is - kdeg_tc * complex_tumor_int
 
     d/dt(complex_blood) <-
-      kon_lag3 * Cp * free_b - koff_lag3 * complex_blood -
+      kon_lag3 * Cp * blood_lag3_unbound - koff_lag3 * complex_blood -
       kint_lag3 * complex_blood
 
     d/dt(complex_blood_int) <-
@@ -511,10 +521,10 @@ Michelet_2025_BI754111_mpbpk <- function() {
 
     # ---- endosomal FcRn shared by both species ----
     d/dt(fcrn) <-
-      -kon_fcrn * tumor_es_ub_zr89 * fcrn + koff_fcrn * tumor_es_b_zr89 +
-      clup / v_es * tumor_es_b_zr89 -
-      kon_fcrn * tumor_es_ub * fcrn + koff_fcrn * tumor_es_b +
-      clup / v_es * tumor_es_b
+      -kon_fcrn * tumor_es_zr89_unbound * fcrn + koff_fcrn * tumor_es_zr89_bound +
+      clup / v_es * tumor_es_zr89_bound -
+      kon_fcrn * tumor_es_unbound * fcrn + koff_fcrn * tumor_es_bound +
+      clup / v_es * tumor_es_bound
 
     # ---- initial conditions ----
     # Appendix S3 Equations 15-16: about half of the LAG-3 molecules are
@@ -537,11 +547,11 @@ Michelet_2025_BI754111_mpbpk <- function() {
     Cc_zr89 <- (central_zr89 / vc) * mw_mab / 1e6
 
     Ctumor <- ((tumor_vs + tumor_is + complex_tumor * v_is +
-      tumor_es_b * v_es + tumor_es_ub * v_es) / v_total) * mw_mab / 1e6
+      tumor_es_bound * v_es + tumor_es_unbound * v_es) / v_total) * mw_mab / 1e6
 
     Ctumor_zr89 <- ((tumor_vs_zr89 + tumor_is_zr89 + complex_tumor_zr89 * v_is +
-      complex_tumor_int_zr89 + tumor_es_b_zr89 * v_es +
-      tumor_es_ub_zr89 * v_es) / v_total) * mw_mab / 1e6
+      complex_tumor_int_zr89 + tumor_es_zr89_bound * v_es +
+      tumor_es_zr89_unbound * v_es) / v_total) * mw_mab / 1e6
 
     ROtumor <- 100 * (complex_tumor + complex_tumor_zr89) / C_lag3_t
     ROblood <- 100 * (complex_blood + complex_blood_zr89) / C_lag3_b

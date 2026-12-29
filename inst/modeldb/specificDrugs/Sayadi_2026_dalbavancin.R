@@ -159,7 +159,7 @@ Sayadi_2026_dalbavancin <- function() {
     # Cc is total plasma dalbavancin (the assayed and fitted quantity);
     # Ccu is unbound dalbavancin, which drives the paper's fAUC24/MIC target.
     Cc <- central / vc
-    Ccu <- Cc * fu
+    Cc_unbound <- Cc * fu
 
     Cc ~ prop(propSd)
   })

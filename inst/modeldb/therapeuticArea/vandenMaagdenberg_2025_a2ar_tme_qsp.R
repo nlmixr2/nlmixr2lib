@@ -254,7 +254,7 @@ vandenMaagdenberg_2025_a2ar_tme_qsp <- function() {
     # ------------------------------------------------------------------
     # 3. Receptor occupancy and immune suppression.
     # ------------------------------------------------------------------
-    pdl1free <- pdl1 / (1 + Cc_mab / kd_mab)                      # SI Figure S9 eq 1f
+    pdl1_unbound <- pdl1 / (1 + Cc_mab / kd_mab)                      # SI Figure S9 eq 1f
 
     # Competitive occupancy of the A2A receptor by adenosine, with the
     # inhibitor competing for the same site.
@@ -269,7 +269,7 @@ vandenMaagdenberg_2025_a2ar_tme_qsp <- function() {
     # ------------------------------------------------------------------
     tkr <- beff * tcell_ctl + kdeath_spont                        # SI Figure S9 eq 1i
     ag <- tkr * tumor * (1 - ado_suppr)                           # SI Figure S9 eq 1j
-    prfunc <- (1 - pdl1free) * (1 - ag / (ag + sr)) * (1 - ado_suppr)  # SI Figure S9 eq 1k
+    prfunc <- (1 - pdl1_unbound) * (1 - ag / (ag + sr)) * (1 - ado_suppr)  # SI Figure S9 eq 1k
     tninf <- kln * ag / (ag + sl)                                 # SI Figure S9 eq 1l
     cd8tot <- tcell_ctl + tcell_naive                             # SI Figure S9 eq 1m
     isc <- ag / (ag + sr)                                         # SI Figure S9 eq 1n

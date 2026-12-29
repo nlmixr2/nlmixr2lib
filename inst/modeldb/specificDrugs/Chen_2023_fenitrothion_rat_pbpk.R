@@ -157,8 +157,8 @@ Chen_2023_fenitrothion_rat_pbpk <- function() {
     "urine_mnp"
   )
   paper_specific_parameters <- c(
-    "fupliver_fno",
-    "fupliver_fnt",
+    "fu_liver_fno",
+    "fu_liver_fnt",
     "mpb",
     "mppgl"
   )
@@ -314,9 +314,9 @@ Chen_2023_fenitrothion_rat_pbpk <- function() {
     # =====================================================================
     fu_fno <- fixed(0.158)
     label("Fraction unbound of FNO in plasma (fraction)") # code FupFNO = 0.158 (Punt 2021)
-    fupliver_fnt <- fixed(0.643)
+    fu_liver_fnt <- fixed(0.643)
     label("Adjusted unbound fraction of FNT for hepatic metabolism (fraction)") # code FupliverFNT = 0.643 (Poulin and Haddad 2021)
-    fupliver_fno <- fixed(0.670)
+    fu_liver_fno <- fixed(0.670)
     label("Adjusted unbound fraction of FNO for hepatic metabolism (fraction)") # code FupliverFNO = 0.670 (Poulin and Haddad 2021)
 
     # =====================================================================
@@ -411,12 +411,12 @@ Chen_2023_fenitrothion_rat_pbpk <- function() {
     # unbound fraction to a blood-referenced one. Blood PON1 uses the
     # unbound blood FNO concentration (FupFNO/bpr).
     # ==================================================================
-    rate_fnt_fno <- vmax1 * cv_liver_fnt * (fupliver_fnt / bpr) /
-      (km_fnt_fno + cv_liver_fnt * (fupliver_fnt / bpr)) # AMFO'
-    rate_fnt_mnp <- vmax2 * cv_liver_fnt * (fupliver_fnt / bpr) /
-      (km_fnt_mnp + cv_liver_fnt * (fupliver_fnt / bpr)) # AMFT1'
-    rate_fno_mnp_liver <- vmax3 * cv_liver_fno * (fupliver_fno / bpr) /
-      (km_fno_mnp_liver + cv_liver_fno * (fupliver_fno / bpr)) # AMFT2'
+    rate_fnt_fno <- vmax1 * cv_liver_fnt * (fu_liver_fnt / bpr) /
+      (km_fnt_fno + cv_liver_fnt * (fu_liver_fnt / bpr)) # AMFO'
+    rate_fnt_mnp <- vmax2 * cv_liver_fnt * (fu_liver_fnt / bpr) /
+      (km_fnt_mnp + cv_liver_fnt * (fu_liver_fnt / bpr)) # AMFT1'
+    rate_fno_mnp_liver <- vmax3 * cv_liver_fno * (fu_liver_fno / bpr) /
+      (km_fno_mnp_liver + cv_liver_fno * (fu_liver_fno / bpr)) # AMFT2'
     rate_fno_mnp_blood <- vmax4 * cb_fno * (fu_fno / bpr) /
       (km_fno_mnp_plasma + cb_fno * (fu_fno / bpr)) # AMFT3'
 

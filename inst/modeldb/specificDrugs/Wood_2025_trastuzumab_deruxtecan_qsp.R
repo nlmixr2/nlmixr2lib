@@ -277,11 +277,11 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     surf_per_cell <- 4 * pi_ * cell_radius^2 # um^2/cell
 
     # --- Cell pools and tumor volume -------------------------------------
-    tot_Agpos <- cell_tu + cell_2_tu + cell_3_tu + cell_4_tu
-    tot_Agneg <- cell_Ag_neg_tu + cell_2_Ag_neg_tu + cell_3_Ag_neg_tu + cell_4_Ag_neg_tu
-    tot_cells <- tot_Agpos + tot_Agneg
-    Vtu <- tot_cells * v_tumor_cell / (1 - eps_pay) # tumor volume (L)
-    tot_surf_Agpos <- surf_per_cell * tot_Agpos
+    Agpos_total <- cell_tu + cell_2_tu + cell_3_tu + cell_4_tu
+    Agneg_total <- cell_Ag_neg_tu + cell_2_Ag_neg_tu + cell_3_Ag_neg_tu + cell_4_Ag_neg_tu
+    cells_total <- Agpos_total + Agneg_total
+    Vtu <- cells_total * v_tumor_cell / (1 - eps_pay) # tumor volume (L)
+    surf_Agpos_total <- surf_per_cell * Agpos_total
 
     # --- PK micro-constants ----------------------------------------------
     kel_ADC <- cl_adc / vce_adc
@@ -298,15 +298,15 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     # Type Model, where no Ag- cells exist (S1 Model File).
     vmax <- exp(lvmax)
     vmax_Agneg <- exp(lvmax_Agneg)
-    Pint_per_cell <- P_int_tu / tot_Agpos
-    Pint_Agneg_per_cell <- P_int_Ag_neg_tu / (tot_Agneg + flag_one_cell)
+    Pint_per_cell <- P_int_tu / Agpos_total
+    Pint_Agneg_per_cell <- P_int_Ag_neg_tu / (Agneg_total + flag_one_cell)
     kill <- vmax * Pint_per_cell^hill_n / (Pint_per_cell^hill_n + ic50^hill_n)
     kill_Agneg <- vmax_Agneg * Pint_Agneg_per_cell^hill_n_Agneg /
       (Pint_Agneg_per_cell^hill_n_Agneg + ic50_agneg^hill_n_Agneg)
 
     # --- Fraction of cells in the terminal damaged stage -----------------
-    frac4 <- cell_4_tu / tot_Agpos
-    frac4_Agneg <- cell_4_Ag_neg_tu / (tot_Agneg + flag_one_cell)
+    frac4 <- cell_4_tu / Agpos_total
+    frac4_Agneg <- cell_4_Ag_neg_tu / (Agneg_total + flag_one_cell)
 
     # --- Exponential-linear growth rate ----------------------------------
     k_double <- k_exp / (1 + ((k_exp * Vtu) / k_lin)^psi)^(1 / psi)
@@ -320,7 +320,7 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     # --- Reaction fluxes --------------------------------------------------
     # Target binding: first step (3D) and crosslinking (2D avidity).
     bind1 <- 2 * kon3d / (Vtu * eps_adc) * A_tu * T_tu - koff * AT_tu
-    bind2 <- kon2d * mol_per_nmol / tot_surf_Agpos * AT_tu * T_tu - 2 * koff * ATT_tu
+    bind2 <- kon2d * mol_per_nmol / surf_Agpos_total * AT_tu * T_tu - 2 * koff * ATT_tu
     # Plasma<->tumor permeation (net into tumor).
     pADC <- perm_pl_ADC * A_ce - perm_tu_ADC * A_tu
     pPay <- perm_pl_pay * P_ce - perm_tu_pay * P_tu
@@ -329,9 +329,9 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     dPay <- q_pay / vce_pay * P_ce - q_pay / vpe_pay * P_pe
     # Payload diffusion across cell membranes (down the concentration gradient).
     memb <- 3 * pmemb / cell_radius *
-      ((1 - eps_pay) * (tot_Agpos / tot_cells) * P_tu / eps_pay - P_int_tu)
+      ((1 - eps_pay) * (Agpos_total / cells_total) * P_tu / eps_pay - P_int_tu)
     memb_Agneg <- 3 * pmemb_agneg / cell_radius *
-      ((1 - eps_pay) * (tot_Agneg / tot_cells) * P_tu / eps_pay - P_int_Ag_neg_tu)
+      ((1 - eps_pay) * (Agneg_total / cells_total) * P_tu / eps_pay - P_int_Ag_neg_tu)
 
     # --- PK ODEs (S1 Text 1.5.3) -----------------------------------------
     d/dt(A_ce) <- -pADC - dADC - kel_ADC * A_ce
@@ -388,6 +388,6 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     tumor_volume <- Vtu # tumor volume (L)
     Cadc <- A_ce / vce_adc # ADC plasma concentration (nM)
     Cpay <- P_ce / vce_pay # payload plasma concentration (nM)
-    frac_Agpos <- tot_Agpos / tot_cells # Ag+ fraction of all tumor cells
+    frac_Agpos <- Agpos_total / cells_total # Ag+ fraction of all tumor cells
   })
 }

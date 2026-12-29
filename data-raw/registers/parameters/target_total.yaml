@@ -1,7 +1,10 @@
 names:
-- rtot
+- target_total
 type: paper-named-param
 role: Bare total target concentration.
+source_aliases:
+- alias: rtot
+  note: Earlier spelling of `target_total`.
 example_models:
 - Kim_2024_carmrna_invitro_qsp.R
 - Sten_2023_fitusiran_mpbpk_human.R

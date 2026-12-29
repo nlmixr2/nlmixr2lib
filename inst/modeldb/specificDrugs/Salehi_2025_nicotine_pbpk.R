@@ -283,17 +283,17 @@ Salehi_2025_nicotine_pbpk <- function() {
     vpul    <- sapul * wtpul / 1000
     vbu     <- sabu * wtbu / 1000
     vlu     <- vca + vta + vpul
-    vtotalc <- (vlu + vbu) / WT + fvol_heart + fvol_brain + fvol_fat + fvol_skin + fvol_muscle + fvol_arterial + fvol_venous + fvol_slowly_perfused + fvol_rapidly_perfused + fvol_liver
-    vf      <- fvol_fat * WT / vtotalc
-    vb      <- fvol_brain * WT / vtotalc
-    vh      <- fvol_heart * WT / vtotalc
-    vr      <- fvol_rapidly_perfused * WT / vtotalc
-    vl      <- fvol_liver * WT / vtotalc
-    vsk     <- fvol_skin * WT / vtotalc
-    vm      <- fvol_muscle * WT / vtotalc
-    vs      <- fvol_slowly_perfused * WT / vtotalc
-    vab     <- fvol_arterial * WT / vtotalc
-    vvb     <- fvol_venous * WT / vtotalc
+    fvol_total <- (vlu + vbu) / WT + fvol_heart + fvol_brain + fvol_fat + fvol_skin + fvol_muscle + fvol_arterial + fvol_venous + fvol_slowly_perfused + fvol_rapidly_perfused + fvol_liver
+    vf      <- fvol_fat * WT / fvol_total
+    vb      <- fvol_brain * WT / fvol_total
+    vh      <- fvol_heart * WT / fvol_total
+    vr      <- fvol_rapidly_perfused * WT / fvol_total
+    vl      <- fvol_liver * WT / fvol_total
+    vsk     <- fvol_skin * WT / fvol_total
+    vm      <- fvol_muscle * WT / fvol_total
+    vs      <- fvol_slowly_perfused * WT / fvol_total
+    vab     <- fvol_arterial * WT / fvol_total
+    vvb     <- fvol_venous * WT / fvol_total
     vgd     <- vgdc * WT
     bmh     <- bmhrc * vh
     bmlu    <- bmlurc * vlu
@@ -323,18 +323,18 @@ Salehi_2025_nicotine_pbpk <- function() {
     cvvb    <- a_venous / vvb
     eout    <- hro + spd * cvvb / (1 + effect / cant50)
     qc      <- eout * 60 * sv
-    qtotalc <- fq_fat + fq_brain + fq_rapidly_perfused + fq_liver + fq_heart + fq_skin + fq_muscle + fq_slowly_perfused + fq_buccal + fq_transitional_airway + fq_conducting_airway
-    qf   <- fq_fat * qc / qtotalc
-    qb   <- fq_brain * qc / qtotalc
-    qr   <- fq_rapidly_perfused * qc / qtotalc
-    ql   <- fq_liver * qc / qtotalc
-    qh   <- fq_heart * qc / qtotalc
-    qsk  <- fq_skin * qc / qtotalc
-    qm   <- fq_muscle * qc / qtotalc
-    qs   <- fq_slowly_perfused * qc / qtotalc
-    qbu  <- fq_buccal * qc / qtotalc
-    qca  <- fq_conducting_airway * qc / qtotalc
-    qta  <- fq_transitional_airway * qc / qtotalc
+    fq_total <- fq_fat + fq_brain + fq_rapidly_perfused + fq_liver + fq_heart + fq_skin + fq_muscle + fq_slowly_perfused + fq_buccal + fq_transitional_airway + fq_conducting_airway
+    qf   <- fq_fat * qc / fq_total
+    qb   <- fq_brain * qc / fq_total
+    qr   <- fq_rapidly_perfused * qc / fq_total
+    ql   <- fq_liver * qc / fq_total
+    qh   <- fq_heart * qc / fq_total
+    qsk  <- fq_skin * qc / fq_total
+    qm   <- fq_muscle * qc / fq_total
+    qs   <- fq_slowly_perfused * qc / fq_total
+    qbu  <- fq_buccal * qc / fq_total
+    qca  <- fq_conducting_airway * qc / fq_total
+    qta  <- fq_transitional_airway * qc / fq_total
 
     # Tolerance state: rises toward the current venous concentration and is
     # rectified so tolerance is never lost faster than it is gained

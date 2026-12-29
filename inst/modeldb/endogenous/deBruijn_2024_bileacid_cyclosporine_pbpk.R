@@ -194,7 +194,7 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     "fqre",
     "fqsk",
     "fqsp",
-    "fuinc",
+    "fu_incubation",
     "gdose",
     "ge",
     "ki_bsep_cyclosporine",
@@ -333,7 +333,7 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     label("Cyclosporine fraction absorbed (unitless)") # input CSV, Fa (Hou et al. 2004 QSAR)
     fu <- fixed(0.0839798380440599)
     label("Cyclosporine fraction unbound in plasma (unitless)") # input CSV, Fup (Lobell & Sivarajah 2003, in silico)
-    fuinc <- fixed(1)
+    fu_incubation <- fixed(1)
     label("Cyclosporine fraction unbound in hepatocyte incubation (unitless)") # input CSV, Fuinc (pkCSM path, no hepatocyte-binding correction)
     clint <- fixed(3.655947916)
     label("Cyclosporine clearance input (pkCSM total clearance) (mL/min/kg)") # input CSV, Clint (Pires et al. 2015, pkCSM in silico)
@@ -501,9 +501,9 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     Carterial <- drug_arterial / Var
     Crest <- drug_rest / Vre
     Cplasmavenous <- Cvenous / bpr
-    CLmet <- (clint / fuinc) * scaling_clearance * (Vli * scaling_for_liver) * 60 / 1000
-    Cliverfree <- (Cliver / kp_liver * bpr) * fu
-    Cplasmavenousfree <- Cplasmavenous * fu
+    CLmet <- (clint / fu_incubation) * scaling_clearance * (Vli * scaling_for_liver) * 60 / 1000
+    Cliver_unbound <- (Cliver / kp_liver * bpr) * fu
+    Cplasmavenous_unbound <- Cplasmavenous * fu
 
     # =====================================================================
     # Generic cyclosporine PBK ODEs (amounts, umol). Gut and spleen drain to
@@ -514,9 +514,9 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     d/dt(drug_brain) <- Qbr * (Carterial - Cbrain / kp_brain * bpr)
     d/dt(drug_gut) <- ka * drug_depot + Qgu * (Carterial - Cgut / kp_gut * bpr)
     d/dt(drug_heart) <- Qhe * (Carterial - Cheart / kp_heart * bpr)
-    d/dt(drug_kidney) <- Qki * (Carterial - Ckidney / kp_kidney * bpr) - cl_renal * Cplasmavenousfree
+    d/dt(drug_kidney) <- Qki * (Carterial - Ckidney / kp_kidney * bpr) - cl_renal * Cplasmavenous_unbound
     d/dt(drug_liver) <- Qha * Carterial + Qgu * (Cgut / kp_gut * bpr) +
-      Qsp * (Cspleen / kp_spleen * bpr) - Qh * (Cliver / kp_liver * bpr) - Cliverfree * CLmet
+      Qsp * (Cspleen / kp_spleen * bpr) - Qh * (Cliver / kp_liver * bpr) - Cliver_unbound * CLmet
     d/dt(drug_lung) <- sumQ * Cvenous - sumQ * (Clung / kp_lung * bpr)
     d/dt(drug_muscle) <- Qmu * (Carterial - Cmuscle / kp_muscle * bpr)
     d/dt(drug_skin) <- Qsk * (Carterial - Cskin / kp_skin * bpr)
@@ -530,8 +530,8 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     d/dt(drug_arterial) <- sumQ * (Clung / kp_lung * bpr) - sumQ * Carterial
     d/dt(drug_rest) <- Qre * (Carterial - Crest / kp_muscle * bpr) # rest uses muscle partition (code)
     d/dt(drug_depot) <- -ka * drug_depot
-    d/dt(drug_clmet) <- Cliverfree * CLmet
-    d/dt(drug_clrenal) <- cl_renal * Cplasmavenousfree
+    d/dt(drug_clmet) <- Cliver_unbound * CLmet
+    d/dt(drug_clrenal) <- cl_renal * Cplasmavenous_unbound
     f(drug_depot) <- fa
 
     # =====================================================================
@@ -546,7 +546,7 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     VmaxBSEP <- vmax_bsepc * SF_BSEP * 60
     VmaxNTCP <- vmax_ntcpc * SF_NTCP * sf_oatp * 60
     VmaxASBT <- vmax_asbtc * SF_ASBT * 60
-    KmBSEPapp <- kmbsep * (1 + Cliverfree / ki_bsep_cyclosporine)
+    KmBSEPapp <- kmbsep * (1 + Cliver_unbound / ki_bsep_cyclosporine)
     QIb <- 1 - qgb
 
     # fed state = first 1.5 h: faster emptying and transit
@@ -604,6 +604,6 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     gcdca_liver <- Cliveriw_cBA # intrahepatic (intracellular-water) GCDCA (cholestasis marker)
     gcdca_liver_ew <- Cliverew_cBA # liver extracellular-water GCDCA (deposited code's mislabeled plotting column)
     Cc_cyclosporine <- Cplasmavenous # plasma cyclosporine
-    cyclosporine_liver_free <- Cliverfree # free intrahepatic cyclosporine
+    cyclosporine_liver_unbound <- Cliver_unbound # free intrahepatic cyclosporine
   })
 }

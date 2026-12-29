@@ -108,7 +108,7 @@ Ji_2022_sulbactam <- function() {
 
     # Total and unbound plasma concentrations (mg/L = ug/mL)
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ add(addSd) + prop(propSd)
   })
 }

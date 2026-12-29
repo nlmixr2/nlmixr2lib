@@ -283,12 +283,12 @@ Shmarov_2022_psoriasis_uvb_qsp <- function() {
     il23(0) <- 131.6273588342101
 
     # Total cell density, Eq. (6) (cells/mm^2)
-    total_cells <- stem_cells + ta_cells + differentiating_cells + t_cells + dendritic_cells + apoptotic_cells
+    cells_total <- stem_cells + ta_cells + differentiating_cells + t_cells + dendritic_cells + apoptotic_cells
 
     # Rescaling to [0, 1] between the healthy and psoriatic states, Eq. (7)
     # with Sind = Sery = Sdesq = 1; bounds as run in the SBML (totC_min,
     # totC_max, t_min, t_max, d_min, d_max), i.e. Table 2 rounded.
-    thickness <- (total_cells - 79828) / (266011.65 - 79828)
+    thickness <- (cells_total - 79828) / (266011.65 - 79828)
     inflammation <- (t_cells - 1556.09) / (4783 - 1556.09)
     desquamation <- (differentiating_cells - 50529.3) / (173504 - 50529.3)
     severity <- (thickness + inflammation + desquamation) / 3
@@ -297,7 +297,7 @@ Shmarov_2022_psoriasis_uvb_qsp <- function() {
     pasi <- severity * PASI_BL
 
     # Apoptotic cells per 1000 cells (Fig 2d; S1 Text Section F)
-    apoptosis_per_1000 <- 1000 * apoptotic_cells / total_cells
+    apoptosis_per_1000 <- 1000 * apoptotic_cells / cells_total
 
     # Epidermal turnover time, Eq. (2) (days)
     turnover_time <- (stem_cells + ta_cells) /

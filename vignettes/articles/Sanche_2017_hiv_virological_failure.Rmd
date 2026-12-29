@@ -220,7 +220,7 @@ effect_strain <- function(i, logc, lic50, kl = c(efv = 16.7, tfv = 5.0, ftc = 2.
   }
   # Bliss independence on the log-odds scale
   sb <- softplus(z[[1]]) + softplus(z[[2]]) + softplus(z[[3]])
-  ub <- ifelse(sb > 30, sb, log(expm1(sb)))
+  log_odds_bliss <- ifelse(sb > 30, sb, log(expm1(sb)))
   # Loewe additivity: Newton iteration from the largest single-drug root
   xl <- pmax(z[[1]], z[[2]], z[[3]])
   none <- !is.finite(xl)
@@ -241,7 +241,7 @@ effect_strain <- function(i, logc, lic50, kl = c(efv = 16.7, tfv = 5.0, ftc = 2.
   wsum <- f1 * f2 + f1 * f3 + f2 * f3
   dic <- ifelse(wsum > 0, (f1 * f2 * di_pair[["efv_tfv"]] + f1 * f3 * di_pair[["efv_ftc"]] +
     f2 * f3 * di_pair[["tfv_ftc"]]) / pmax(wsum, 1e-300), 0)
-  ifelse(none, 1, plogis(-(xl + dic * (ub - xl))))
+  ifelse(none, 1, plogis(-(xl + dic * (log_odds_bliss - xl))))
 }
 
 # ---- Adherence: two-state Markov chain of dose intake ----
@@ -294,23 +294,23 @@ draw_counts <- function(mu, g) {
 # rx_get(src, k) returns the N x S matrix of R_i at leap k. g = NULL draws with
 # rpois()/rnorm(); otherwise g is an environment holding per-subject MRG32k3a states.
 tauleap_r <- function(rx_get, src, par, K, g = NULL, record = integer()) {
-  N <- length(par$y0tot)
+  N <- length(par$y0_total)
   S <- length(par$f)
   dt <- 1 / par$nld
   ntr <- if (S > 1) nrow(trans_tab) else 0
   fmat <- matrix(par$f, N, S, byrow = TRUE)
   buf <- array(0, c(N, S, par$ntau + 1))
   rec <- list()
-  y <- matrix(par$y0tot, N, S) * fmat
+  y <- matrix(par$y0_total, N, S) * fmat
   for (k in 0:(K - 1)) {
     if (k %in% record) rec[[as.character(k)]] <- y
     rk <- rx_get(src, k)
     npre <- 0
     if (k == 0) {
-      y <- draw_counts(matrix(par$y0tot, N, S) * fmat, g)
+      y <- draw_counts(matrix(par$y0_total, N, S) * fmat, g)
       npre <- par$ntau
     }
-    nres <- draw_counts(par$atot * fmat * dt, g)
+    nres <- draw_counts(par$a_total * fmat * dt, g)
     ndth <- pmin(draw_counts(y * (1 - exp(-par$dy * dt)), g), y)
     for (ip in 0:npre) {
       rs <- if (ip < npre) {
@@ -495,10 +495,10 @@ run_cohort <- function(coh, regimen, start_suppressed, n_days, nld, eval_days, k
   src$block <- 7 * nld
   src$start <- -1
   par <- list(
-    y0tot = if (start_suppressed == 1) rep(3000, N) else setpoint,
+    y0_total = if (start_suppressed == 1) rep(3000, N) else setpoint,
     lambda = setpoint * r0 / (r0 - 1),
     f = if (S == 1) 1 else strain_tab$f, fit = if (S == 1) 1 else strain_tab$fit,
-    atot = 3000, dy = 1, nld = nld, ntau = nld, start_suppressed = start_suppressed, r0 = r0
+    a_total = 3000, dy = 1, nld = nld, ntau = nld, start_suppressed = start_suppressed, r0 = r0
   )
   res <- tauleap_r(rx_from_cohort, src, par, src$K, record = eval_days * nld)
   data.frame(
@@ -587,7 +587,7 @@ stopifnot(effect_err < 1e-9)
 rx_list <- lapply(0:(K_val - 1), function(k) rx_model[leap$k == k, , drop = FALSE])
 first <- leap[leap$k == 0, ]
 par_val <- list(
-  y0tot = first$y0tot, lambda = first$lambda, f = strain_tab$f, fit = strain_tab$fit, atot = 3000, dy = 1,
+  y0_total = first$y0_total, lambda = first$lambda, f = strain_tab$f, fit = strain_tab$fit, a_total = 3000, dy = 1,
   nld = nld_val, ntau = nld_val, start_suppressed = 0, r0 = first$r0
 )
 g <- new.env(parent = emptyenv())
@@ -642,7 +642,7 @@ leap_drv <- leap_drv[order(leap_drv$k, leap_drv$id), ]
 K_drv <- days_drv * nld_val
 first_drv <- leap_drv[leap_drv$k == 0, ]
 par_drv <- list(
-  y0tot = first_drv$y0tot, lambda = first_drv$lambda, f = 1, fit = 1, atot = 3000, dy = 1,
+  y0_total = first_drv$y0_total, lambda = first_drv$lambda, f = 1, fit = 1, a_total = 3000, dy = 1,
   nld = nld_val, ntau = nld_val, start_suppressed = 1, r0 = first_drv$r0
 )
 rx_drv <- lapply(0:(K_drv - 1), function(k) matrix(leap_drv$rx_wt[leap_drv$k == k], ncol = 1))

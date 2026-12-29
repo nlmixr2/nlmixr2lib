@@ -106,7 +106,7 @@ Wang_2022_tralokinumab <- function() {
     # analysis'); the Table 2 %CV is read as the SD on the log scale.
     expSd <- 0.122; label("Residual error, intact tralokinumab assay; SD on log scale (unitless)") # Table 2 'Intact tralokinumab assay' 12.2 %CV
     expSd_tab <- 0.150; label("Residual error, total tralokinumab assay; SD on log scale (unitless)") # Table 2 'Total tralokinumab assay' 15.0 %CV
-    expSd_total_igg4 <- 0.155; label("Residual error, total IgG4 assay; SD on log scale (unitless)") # Table 2 'Total IgG4 assay' 15.5 %CV
+    expSd_igg4_total <- 0.155; label("Residual error, total IgG4 assay; SD on log scale (unitless)") # Table 2 'Total IgG4 assay' 15.5 %CV
   })
 
   model({
@@ -171,10 +171,10 @@ Wang_2022_tralokinumab <- function() {
     # Total tralokinumab (Supplement Eq. 12)
     Cc_tab <- (central + central_half / 2 + cal_slope_hybrid * central_hybrid) / vc
     # Total IgG4 (Supplement Eq. 11)
-    total_igg4 <- (central + central_igg + central_hybrid + central_half / 2 + central_half_igg / 2) / vc
+    igg4_total <- (central + central_igg + central_hybrid + central_half / 2 + central_half_igg / 2) / vc
 
     Cc ~ lnorm(expSd)
     Cc_tab ~ lnorm(expSd_tab)
-    total_igg4 ~ lnorm(expSd_total_igg4)
+    igg4_total ~ lnorm(expSd_igg4_total)
   })
 }

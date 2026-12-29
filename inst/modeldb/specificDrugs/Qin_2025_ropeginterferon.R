@@ -38,12 +38,12 @@ Qin_2025_ropeginterferon <- function() {
     concentration = "ug/L total serum ropeg (Cc), which is numerically identical to the ng/mL that Qin 2025 reports. Doses in ug with vc in L give ug/L directly, so no conversion constant appears in model()"
   )
 
-  paper_specific_parameters <- c("lrtot0")
+  paper_specific_parameters <- c("ltarget0_total", "ltarget_ss_total")
 
   compartmentData <- list(
     depot = list(analyte = "ropeginterferon alfa-2b", units = "ug", specimen = "administration site", verified = FALSE),
     central = list(analyte = "ropeginterferon alfa-2b", units = "ug", specimen = "serum", verified = FALSE),
-    total_target = list(
+    target_total = list(
       analyte = "ropeg target (total, free plus drug-bound binding capacity)",
       units = "ug/L (= ng/mL)",
       specimen = "serum",
@@ -242,8 +242,8 @@ Qin_2025_ropeginterferon <- function() {
     lvc   <- log(3.29)   ; label("Volume of the serum compartment (L)")                                          # Qin 2025 Table 2: Vc 3.29 (RSE 1.03%)
 
     # ----- Target-mediated disposition (quasi-equilibrium) -----
-    lrtot0    <- log(0.317)  ; label("Baseline maximum target binding capacity, the initial condition of the total-target pool (ng/mL)")  # Qin 2025 Table 2: Rtot0 0.317 (RSE 0.904%)
-    lrtot_ss  <- log(0.012)  ; label("Steady-state maximum target binding capacity reached under chronic dosing in patients; SS (ng/mL)")   # Qin 2025 Table 2: Rtot,SS 0.012 (RSE 0.997%)
+    ltarget0_total    <- log(0.317)  ; label("Baseline maximum target binding capacity, the initial condition of the total-target pool (ng/mL)")  # Qin 2025 Table 2: Rtot0 0.317 (RSE 0.904%)
+    ltarget_ss_total  <- log(0.012)  ; label("Steady-state maximum target binding capacity reached under chronic dosing in patients; SS (ng/mL)")   # Qin 2025 Table 2: Rtot,SS 0.012 (RSE 0.997%)
     lkint     <- log(0.0223) ; label("First-order elimination rate constant of the drug-target complex (1/day)")                           # Qin 2025 Table 2: kint 0.0223 (RSE 0.88%), printed as h-1; per day
     lkdeg     <- log(0.51)   ; label("First-order degradation rate constant of free target (1/day)")                                       # Qin 2025 Table 2: kdeg 0.51 (RSE 0.576%), printed as h-1; per day
     lkd       <- log(0.0662) ; label("Equilibrium dissociation constant of ropeg for its target (ng/mL)")                                    # Qin 2025 Table 2: KD 0.0662 (RSE 0.981%)
@@ -262,7 +262,7 @@ Qin_2025_ropeginterferon <- function() {
     etalka    ~ 0.397837  ; label("IIV variance on log Ka")     # Qin 2025 Table 2: 69.9% CV (RSE 8.2%, shrinkage 14.3%); log(0.699^2 + 1) = 0.397837
     etalcl    ~ 0.117435  ; label("IIV variance on log CL")     # Qin 2025 Table 2: 35.3% CV (RSE 7.64%, shrinkage 9.87%); log(0.353^2 + 1) = 0.117435
     etalvc    ~ 0.639175  ; label("IIV variance on log Vc")     # Qin 2025 Table 2: 94.6% CV (RSE 8.72%, shrinkage 16.6%); log(0.946^2 + 1) = 0.639175
-    etalrtot0 ~ 2.128041  ; label("IIV variance on log Rtot0")  # Qin 2025 Table 2: 272% CV (RSE 6.63%, shrinkage 20.6%); log(2.72^2 + 1) = 2.128041
+    etaltarget0_total ~ 2.128041  ; label("IIV variance on log Rtot0")  # Qin 2025 Table 2: 272% CV (RSE 6.63%, shrinkage 20.6%); log(2.72^2 + 1) = 2.128041
     etalkint  ~ 0.940983  ; label("IIV variance on log kint")   # Qin 2025 Table 2: 125% CV (RSE 10.3%, shrinkage 17.2%); log(1.25^2 + 1) = 0.940983
 
     # ----- Residual unexplained variability -----
@@ -281,8 +281,8 @@ Qin_2025_ropeginterferon <- function() {
     #   P_i = P_TV * (COV / COV_med)^theta,  COV_med = 23.1 kg/m^2.
     cl     <- exp(lcl + etalcl) * (BMI / 23.1)^cov_bmi_cl
     vc     <- exp(lvc + etalvc)
-    rtot0  <- exp(lrtot0 + etalrtot0)
-    rtot_ss <- exp(lrtot_ss)
+    target0_total  <- exp(ltarget0_total + etaltarget0_total)
+    target_ss_total <- exp(ltarget_ss_total)
     kint   <- exp(lkint + etalkint)
     kdeg   <- exp(lkdeg)
     kd     <- exp(lkd)
@@ -303,8 +303,8 @@ Qin_2025_ropeginterferon <- function() {
     # exp() of a large positive argument before being multiplied by a
     # zero indicator.
     tdec      <- max(t - t_start, 0)
-    rtot_cap  <- rtot0 + (1 - DIS_HEALTHY) * (rtot_ss - rtot0) * (1 - exp(-kdecay * tdec))
-    ksyn      <- kdeg * rtot_cap
+    target_cap_total  <- target0_total + (1 - DIS_HEALTHY) * (target_ss_total - target0_total) * (1 - exp(-kdecay * tdec))
+    ksyn      <- kdeg * target_cap_total
 
     # ----- Quasi-equilibrium binding -----
     # With total drug ctot = central/vc and total target total_target,
@@ -313,23 +313,23 @@ Qin_2025_ropeginterferon <- function() {
     # Figure 1A structure: drug and target associate reversibly with
     # affinity KD, free target degrades at kdeg and the complex is
     # internalised at kint.
-    ctot    <- central / vc
-    disc    <- ctot - total_target - kd
-    cfree   <- 0.5 * (disc + sqrt(disc * disc + 4 * kd * ctot))
-    complex <- total_target * cfree / (kd + cfree)
+    Cc_total    <- central / vc
+    disc    <- Cc_total - target_total - kd
+    Cc_unbound   <- 0.5 * (disc + sqrt(disc * disc + 4 * kd * Cc_total))
+    complex <- target_total * Cc_unbound / (kd + Cc_unbound)
 
-    total_target(0) <- rtot0
+    target_total(0) <- target0_total
 
     # ----- ODEs -----
     d/dt(depot)        <- -ka * depot
-    d/dt(central)      <-  ka * depot - cl * cfree - kint * complex * vc
-    d/dt(total_target) <-  ksyn - kdeg * (total_target - complex) - kint * complex
+    d/dt(central)      <-  ka * depot - cl * Cc_unbound - kint * complex * vc
+    d/dt(target_total) <-  ksyn - kdeg * (target_total - complex) - kint * complex
     alag(depot)        <- tlag
 
     # ----- Observation -----
     # The bioassay measures TOTAL serum ropeg, and Methods 2.4.1 names
     # the pharmacodynamic driver CS, "total serum ropeg concentrations".
-    Cc <- ctot
+    Cc <- Cc_total
     Cc ~ add(addSd) + prop(propSd)
   })
 }

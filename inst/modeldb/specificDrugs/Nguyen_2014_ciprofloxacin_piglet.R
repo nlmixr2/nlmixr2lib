@@ -123,7 +123,7 @@ Nguyen_2014_ciprofloxacin_piglet <- function() {
     addSd          <- 0.04; label("Additive residual SD for fecal ciprofloxacin concentration (ug/g)")           # Table 1: sigma_add^CIP = 0.04 ug/g (RSE 26%)
     propSd         <- 0.84; label("Proportional residual SD for fecal ciprofloxacin concentration (fraction)")   # Table 1: sigma_prop^CIP = 0.84 (RSE 11%)
     addSd_CFUres   <- 1.04; label("Additive residual SD for log10 resistant enterobacteria count (log10 CFU/g)") # Table 1: sigma_add^RES = 1.04 log10CFU/g (RSE 6%)
-    addSd_CFUtotal <- 1.01; label("Additive residual SD for log10 total enterobacteria count (log10 CFU/g)")     # Table 1: sigma_add^TOT = 1.01 log10CFU/g (RSE 5%)
+    addSd_CFU_total <- 1.01; label("Additive residual SD for log10 total enterobacteria count (log10 CFU/g)")     # Table 1: sigma_add^TOT = 1.01 log10CFU/g (RSE 5%)
   })
 
   model({
@@ -184,10 +184,10 @@ Nguyen_2014_ciprofloxacin_piglet <- function() {
     # 7. Observations and residual error (Text S2: output = {Conc, logR, logtot})
     CFUsusc  <- log10(max(bact_susceptible, eps))
     CFUres   <- log10(max(bact_resistant, eps))
-    CFUtotal <- log10(max(bact_susceptible + bact_resistant, eps))
+    CFU_total <- log10(max(bact_susceptible + bact_resistant, eps))
 
     Cc       ~ add(addSd) + prop(propSd)
     CFUres   ~ add(addSd_CFUres)
-    CFUtotal ~ add(addSd_CFUtotal)
+    CFU_total ~ add(addSd_CFU_total)
   })
 }

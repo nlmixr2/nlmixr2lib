@@ -285,8 +285,8 @@ Faraj_2020_pyrazinamide <- function() {
     # Time t is elapsed hours since infection; treatment begins at stationary
     # phase t = 150 days = 3600 h. kfs is scaled to days: kfslin * (t / 24).
     Cc <- central / vc
-    total_bact <- fast + slow + nonm + 1e-6
-    growth <- kgrow * log(bmax / total_bact)
+    bact_total <- fast + slow + nonm + 1e-6
+    growth <- kgrow * log(bmax / bact_total)
     if (growth < 0) growth <- 0
     kfs <- kfslin * t / 24
     sd_eff <- sdk * Cc

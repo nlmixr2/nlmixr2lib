@@ -177,7 +177,7 @@ Baalbaki_2023_imatinib <- function() {
     # covariance ('Corr. Error' = 0.0218) cannot be expressed with separate
     # endpoint error lines and is omitted (see vignette Errata).
     propSd <- 0.162; label("Proportional residual error for total imatinib Cc (fraction)") # Baalbaki 2023 Table 2 'RUV on Ctotal' = 16.2% (RSE 4.1%, shrinkage 7%)
-    propSd_Cu <- 0.144; label("Proportional residual error for unbound imatinib Cu (fraction)") # Baalbaki 2023 Table 2 'RUV on Cunbound' = 14.4% (RSE 1.8%, shrinkage 15%)
+    propSd_Cc_unbound <- 0.144; label("Proportional residual error for unbound imatinib Cu (fraction)") # Baalbaki 2023 Table 2 'RUV on Cunbound' = 14.4% (RSE 1.8%, shrinkage 15%)
   })
 
   model({
@@ -205,16 +205,16 @@ Baalbaki_2023_imatinib <- function() {
     f(depot) <- exp(cov_route_ngt_fdepot * ROUTE_NGT)
 
     # Unbound concentration in ug/L (dose in mg, volume in L).
-    Cu <- 1000 * central / vc
+    Cc_unbound <- 1000 * central / vc
 
     # Total concentration through saturable binding to AAG
     # (Bartelink 2021 Supplement S2 $ERROR CTOT; Baalbaki 2023 Table 2 footnote
     # with its '+ Kd/Cu' typesetting error corrected to '+ Cu'). The scaling
     # factor L = 11700 (fixed) converts AAG in g/L to ug/L of
     # imatinib-equivalent binding sites.
-    Cc <- Cu * 11700 * AAG / (kd + Cu) + Cu
+    Cc <- Cc_unbound * 11700 * AAG / (kd + Cc_unbound) + Cc_unbound
 
     Cc ~ prop(propSd)
-    Cu ~ prop(propSd_Cu)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
   })
 }

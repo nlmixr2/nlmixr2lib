@@ -71,7 +71,7 @@ Ternant_2017_ctni <- function() {
   )
 
   paper_specific_parameters <- c(
-    "lbtot",
+    "lb_total",
     "lktr1",
     "lktr2",
     "lntr1",
@@ -125,11 +125,11 @@ Ternant_2017_ctni <- function() {
 
   ini({
     # Release amount (concentration units as printed, mg/L), with covariates
-    lbtot <- log(196)
+    lb_total <- log(196)
     label("Total cTnI released by the lesion at AAR = 0, control arm, BTOT (mg/L)") # Table 2 cTnI 'B TOT' = 196 (RSE 29%)
-    cov_trt_btot <- -0.56
+    cov_trt_b_total <- -0.56
     label("Additive effect of conditioning arm on log(BTOT) (unitless)") # Table 2 cTnI 'Arm on BTOT' = -0.56 (RSE 38%)
-    cov_aar_btot <- 0.019
+    cov_aar_b_total <- 0.019
     label("Exponential effect of area at risk on BTOT; 1/% ACS (unitless)") # Table 2 cTnI 'AAR on BTOT' = 0.019 (RSE 39%)
     lb0 <- log(0.11)
     label("Central cTnI level at the first blood sample, initial condition B1(0) (mg/L)") # Table 2 cTnI 'B1' = 0.11 (RSE 41%)
@@ -159,7 +159,7 @@ Ternant_2017_ctni <- function() {
 
     # IIV: Table 2 reports omega as SDs; variance = omega^2. No omega is
     # reported for ktr2 (Table 2 '-') and it is omitted.
-    etalbtot ~ 0.64 # Table 2 cTnI 'omega Btot' = 0.80 (RSE 8%) -> 0.80^2
+    etalb_total ~ 0.64 # Table 2 cTnI 'omega Btot' = 0.80 (RSE 8%) -> 0.80^2
     etalb0 ~ 13.69 # Table 2 cTnI 'omega B1' = 3.7 (RSE 18%) -> 3.7^2
     etalogitfslow ~ 0.3481 # Table 2 cTnI 'omega Fr' = 0.59 (RSE 13%) -> 0.59^2, logit scale
     etalntr1 ~ 0.2116 # Table 2 cTnI 'omega n1' = 0.46 (RSE 11%) -> 0.46^2
@@ -179,9 +179,9 @@ Ternant_2017_ctni <- function() {
   model({
     # Total released amount and its pre-sampling part (Methods, 'Biomarker
     # release'; 'Covariates': ln(theta) shifted by beta_ARM, theta * exp(beta_AAR * AAR))
-    btot <- exp(lbtot + etalbtot + cov_trt_btot * TRT_CONDITIONING + cov_aar_btot * AREA_AT_RISK_PCT)
+    b_total <- exp(lb_total + etalb_total + cov_trt_b_total * TRT_CONDITIONING + cov_aar_b_total * AREA_AT_RISK_PCT)
     b0 <- exp(lb0 + etalb0)
-    brel <- btot - b0
+    brel <- b_total - b0
 
     fslow <- expit(logitfslow + etalogitfslow)
     ntr1 <- exp(lntr1 + etalntr1)

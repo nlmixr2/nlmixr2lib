@@ -113,9 +113,9 @@ Lootens_2022_aflatoxinB1_rcyp1a2 <- function() {
     label("Microsomal protein per gram of human liver (mg/g)") # Methods 'Applied formulas', Eq. 2: MPPGL = 40 mg/g (Kazmi 2015)
     liverwt <- fixed(1650)
     label("Human liver weight (g)") # Methods 'Applied formulas', Eq. 2: LW = 1,650 g (Kazmi 2015)
-    fumic <- fixed(0.9399)
+    fu_microsomes <- fixed(0.9399)
     label("Fraction of aflatoxin B1 unbound in microsomal incubation, SimCYP Eq. 3 neutral-compound estimate (unitless)") # Results, Eq. 3: fu,mic = 0.9399 (Table 5 rounds to 0.940)
-    fub <- fixed(0.160)
+    fu_blood <- fixed(0.160)
     label("Fraction of aflatoxin B1 unbound in human blood, taken from Gilbert-Sandoval 2020 (unitless)") # Results, Table 5: fu,B = 0.160 (Gilbert-Sandoval et al. 2020)
     bpr <- fixed(1.03)
     label("Blood-to-plasma concentration ratio of aflatoxin B1, SimCYP estimate (unitless)") # Table 5: B:P = 1.03 (SimCYP)
@@ -151,11 +151,11 @@ Lootens_2022_aflatoxinB1_rcyp1a2 <- function() {
 
     #    Whole-liver intrinsic, unbound intrinsic, and AAF-corrected clearances (L/h).
     clh_int <- clint_in_vitro_isef * mppgl * liverwt * 60 * 1e-6
-    clh_u_int <- clh_int / fumic
-    clh_u_int_aaf <- clh_u_int * aaf_cyp1a2
+    clh_int_unbound <- clh_int / fu_microsomes
+    clh_int_aaf_unbound <- clh_int_unbound * aaf_cyp1a2
 
     #    Eq. 10: Well-stirred whole-liver hepatic blood clearance (L/h).
-    clh_b <- q_hepatic * fub * clh_u_int_aaf / (q_hepatic + fub * clh_u_int_aaf)
+    clh_b <- q_hepatic * fu_blood * clh_int_aaf_unbound / (q_hepatic + fu_blood * clh_int_aaf_unbound)
 
     #    Whole-liver hepatic plasma clearance (L/h; Table 5: CLH,P = CLH,B * B:P).
     clh_p <- clh_b * bpr

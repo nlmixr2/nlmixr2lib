@@ -166,9 +166,9 @@ Zhang_2023_valproic_acid_onebindingsite <- function() {
     # 6. Observation. Cu is the unbound plasma concentration; Cb is the
     #    albumin-bound concentration from the one-binding-site isotherm
     #    (Zhang 2023 Eq. 3); the measured quantity is their sum.
-    Cu <- central / vc
-    Cb <- nsite_pb * kassoc_pb * Cu * ALB / (1 + kassoc_pb * Cu)
-    Cc <- Cu + Cb
+    Cc_unbound <- central / vc
+    Cb <- nsite_pb * kassoc_pb * Cc_unbound * ALB / (1 + kassoc_pb * Cc_unbound)
+    Cc <- Cc_unbound + Cb
     Cc ~ add(addSd) + prop(propSd)
   })
 }

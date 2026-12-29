@@ -90,7 +90,7 @@ translation of `Complement_model_Jan22.mat`:
   kinetic, regulator-density, synthesis, and degradation constants) plus 7
   derived kinetic parameters computed inside `model()` per SimBiology
   `initialAssignment` rules and 32 algebraic summary outputs (`surface_MAC`,
-  `fluid_MAC`, `Lysis`, `Total_C3bBb`, `Total_Surf_iC3b_perRBC`, etc.).
+  `fluid_MAC`, `Lysis`, `C3bBb_total`, `Surf_iC3b_perRBC_total`, etc.).
 
 ```{r source-trace-table, echo = FALSE}
 core_tbl <- tibble::tribble(
@@ -480,7 +480,7 @@ fig8a_df <- tibble::tibble(
   CR1_per_RBC = cr1_vals,
   ln_iC3b_per_RBC = vapply(cr1_vals, function(v) {
     r <- solve_qsp(params = replace(base_params, "CR1_per_cell", v), times = c(0, 1440 * 365 * 2))
-    log(r$Total_Surf_iC3b_perRBC[nrow(r)])
+    log(r$Surf_iC3b_perRBC_total[nrow(r)])
   }, numeric(1))
 )
 fit8a <- lm(ln_iC3b_per_RBC ~ CR1_per_RBC, data = fig8a_df)

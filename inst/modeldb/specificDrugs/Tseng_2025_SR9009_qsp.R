@@ -30,7 +30,7 @@ Tseng_2025_SR9009_qsp <- function() {
     "cbc",
     "pcc",
     "ace2",
-    "vfree",
+    "virus_extracellular",
     "vendo",
     "vrep",
     "isg",
@@ -38,7 +38,7 @@ Tseng_2025_SR9009_qsp <- function() {
     "cortisol"
   )
 
-  dosing <- c("vfree", "sr9009", "cortisol")
+  dosing <- c("virus_extracellular", "sr9009", "cortisol")
 
   units <- list(
     time = "h",
@@ -60,7 +60,7 @@ Tseng_2025_SR9009_qsp <- function() {
     cbc = list(analyte = "CLOCK:BMAL1 complex (CBC)", units = "a.u.", specimen = "tissue", verified = TRUE),
     pcc = list(analyte = "PER:CRY complex (PCC)", units = "a.u.", specimen = "tissue", verified = TRUE),
     ace2 = list(analyte = "ACE2 receptor protein", units = "a.u.", specimen = "tissue", verified = TRUE),
-    vfree = list(
+    virus_extracellular = list(
       analyte = "free SARS-CoV-2 inoculum outside the cell (Vfree)",
       units = "a.u.",
       specimen = "not applicable",
@@ -239,7 +239,7 @@ Tseng_2025_SR9009_qsp <- function() {
     label("Return rate constant of replicated virus to the endosome k_Vendo (1/h)") # Table S1 k_Vendo = 0.5
     k_vrep <- 5
     label("Maximal virus replication rate constant k_Vrep (1/h)") # Table S1 k_Vrep = 5
-    kin_vfree <- 0.3
+    kin_virus_extracellular <- 0.3
     label("Maximal virus entry rate constant kin_Vfree (1/h)") # File S1 SBML global parameter kin_Vfree = 0.3 (not in Table S1)
     ka_ace2_cbc <- 0.3
     label("Activation threshold of ACE2 by CLOCK:BMAL1 Ka_ACE2_CBC (unitless)") # Table S1 Ka_ACE2_CB = 0.3
@@ -344,11 +344,11 @@ Tseng_2025_SR9009_qsp <- function() {
     rep_isg_cbc <- ki_isg_cbc^hill_isg_cbc / (cbc^hill_isg_cbc + ki_isg_cbc^hill_isg_cbc)
     act_isg_pcc <- pcc^hill_isg_pcc / (pcc^hill_isg_pcc + ka_isg_pcc^hill_isg_pcc)
 
-    virus_entry <- vfree * kin_vfree * act_vin_ace2
+    virus_entry <- virus_extracellular * kin_virus_extracellular * act_vin_ace2
     virus_replication <- vendo * k_vrep * rep_vrep_isg
 
     d/dt(ace2) <- ace2_mrna * ktl_ace2 * rep_ace2_pcc * act_ace2_cbc - kdeg_ace2 * ace2
-    d/dt(vfree) <- 0
+    d/dt(virus_extracellular) <- 0
     d/dt(vendo) <- virus_entry + k_vendo * vrep - virus_replication - kdeg_vendo * vendo
     d/dt(vrep) <- virus_replication - k_vendo * vrep
     d/dt(isg) <- isg_pre * k_isg * rep_isg_cbc * act_isg_pcc - kdeg_isg * isg
@@ -372,6 +372,6 @@ Tseng_2025_SR9009_qsp <- function() {
 
     # Viral load plotted in Figure 5 and Figure S8 (File S1 assignment rule
     # total_virus = Vendo + Vrep).
-    total_virus <- vendo + vrep
+    virus_total <- vendo + vrep
   })
 }

@@ -270,22 +270,22 @@ Spinosa_2026_BITS7201A_mpbpk <- function() {
     f(central) <- conv
 
     # Total (free + cytokine-bound) drug in serum, as measured by the PK assay
-    total_drug_central <- central + drug_il13_central + drug_il17_central + trimer_central
-    Cc <- total_drug_central * mw / 1e6
+    drug_central_total <- central + drug_il13_central + drug_il17_central + trimer_central
+    Cc <- drug_central_total * mw / 1e6
 
     # Total serum cytokines (free + bound; nM) and their fold over baseline
-    il17_total_central <- il17_central + drug_il17_central + trimer_central
-    il13_total_central <- il13_central + drug_il13_central + trimer_central
-    il17_fold_central <- il17_total_central / bl_il17
-    il13_fold_central <- il13_total_central / bl_il13
+    il17_central_total <- il17_central + drug_il17_central + trimer_central
+    il13_central_total <- il13_central + drug_il13_central + trimer_central
+    il17_fold_central <- il17_central_total / bl_il17
+    il13_fold_central <- il13_central_total / bl_il13
 
     # Free cytokine as percent of baseline (Figure 3d,e 'target neutralization')
-    il17_pctfree_central <- 100 * il17_central / bl_il17
-    il17_pctfree_leaky <- 100 * il17_leaky / bl_il17
-    il17_pctfree_tight <- 100 * il17_tight / bl_il17
-    il13_pctfree_central <- 100 * il13_central / bl_il13
-    il13_pctfree_leaky <- 100 * il13_leaky / bl_il13
-    il13_pctfree_tight <- 100 * il13_tight / bl_il13
+    il17_pct_central_unbound <- 100 * il17_central / bl_il17
+    il17_pct_leaky_unbound <- 100 * il17_leaky / bl_il17
+    il17_pct_tight_unbound <- 100 * il17_tight / bl_il17
+    il13_pct_central_unbound <- 100 * il13_central / bl_il13
+    il13_pct_leaky_unbound <- 100 * il13_leaky / bl_il13
+    il13_pct_tight_unbound <- 100 * il13_tight / bl_il13
 
     Cc ~ prop(propSd)
   })

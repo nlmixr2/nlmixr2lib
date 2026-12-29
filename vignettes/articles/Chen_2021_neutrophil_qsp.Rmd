@@ -85,7 +85,7 @@ consolidate the equations, parameters, and units for review.
 | `bm_s1..3`, `bm_seg_v`, `bm_seg_is` | Main Eqs 1-3; Supp S1 | Segmented neutrophil maturation, ineffective granulopoiesis (`k_ig`), mobilization, migration, and clearance |
 | `blood_seg_vein`, `blood_marg_vein`, `blood_band_vein`, `blood_seg_artery`, `blood_marg_artery` | Supp S1 (Venous and arterial blood); DataS1.for | Venous/arterial recirculation, G-CSF-modulated margination, extravasation, and blood band-to-segmented maturation |
 | `lung_v/is`, `liver_v/is`, `spleen_v/is`, `other_v/is`, `lymph_node` | Supp S1 (Organs and lymph node) | Organ transendothelial migration (`CL_tm`), interstitial elimination (`CL_el`), portal spleen-to-liver flow, and lymphatic recycling |
-| `depot_fil`, `c_gcsf_tot`, `depot_peg`, `tran1..3_peg`, `c_peg_tot` | Supp S1 (G-CSF, filgrastim, pegfilgrastim) | Endogenous G-CSF synthesis, competitive rapid-binding TMDD on circulating/marginated neutrophil receptors, filgrastim IV/SC PK, and pegfilgrastim SC transit PK |
+| `depot_fil`, `c_gcsf_total`, `depot_peg`, `tran1..3_peg`, `c_peg_total` | Supp S1 (G-CSF, filgrastim, pegfilgrastim) | Endogenous G-CSF synthesis, competitive rapid-binding TMDD on circulating/marginated neutrophil receptors, filgrastim IV/SC PK, and pegfilgrastim SC transit PK |
 | `ptx_central`, `ptx_periph1..2`, `cpt_central`, `cpt_periph1`, `cpt_dna_damage` | Supp S1 (Paclitaxel and carboplatin PK/PD) | 3-compartment unbound paclitaxel PK, 2-compartment carboplatin PK, and platinum-DNA adduct delay |
 | Analytical steady-state initial conditions | Derived from Supp S1 at `C_GCSF = C0` | Replaces ADAPT 5's 1000 h pre-dose burn-in with exact closed-form `t = 0` equilibrium |
 
@@ -121,8 +121,8 @@ by exact factors of 24 in `ini()`.
 |---|---|---|
 | Time | `h` | Common time base for all 42 ODEs |
 | Neutrophil and precursor states (`bm_*`, `blood_*`, `lung_*`, `liver_*`, `spleen_*`, `other_*`, `lymph_node`) | `cells/L` | Every transport term `(Q * C) / V` or `(CL * C) / V` has `(L/h * cells/L) / L = cells/L/h`; `ANC` divides by `1e9` to yield `10^9 cells/L` |
-| Receptor density `den_gcsf` and total receptor `r_tot` | `fg/cell` -> `ng/mL` | `1 fg/L = 1e-6 ng/L = 1e-9 ng/mL`, so `1e-9 * (fg/cell) * (cells/L) = ng/mL`, matching `kd_gcsf` and `c_gcsf_tot` |
-| Filgrastim dosing (`depot_fil` SC, `c_gcsf_tot` IV) | `ug` | `f_fil * ka_fil * depot_fil / v_fil` has `(1/h * ug) / L = ug/L/h = ng/mL/h`; IV bolus into `c_gcsf_tot` with `f(c_gcsf_tot) = 1 / v_fil` delivers `ug / L = ng/mL` |
+| Receptor density `den_gcsf` and total receptor `target_total` | `fg/cell` -> `ng/mL` | `1 fg/L = 1e-6 ng/L = 1e-9 ng/mL`, so `1e-9 * (fg/cell) * (cells/L) = ng/mL`, matching `kd_gcsf` and `c_gcsf_total` |
+| Filgrastim dosing (`depot_fil` SC, `c_gcsf_total` IV) | `ug` | `f_fil * ka_fil * depot_fil / v_fil` has `(1/h * ug) / L = ug/L/h = ng/mL/h`; IV bolus into `c_gcsf_total` with `f(c_gcsf_tot) = 1 / v_fil` delivers `ug / L = ng/mL` |
 | Pegfilgrastim dosing (`depot_peg`, `tran1..3_peg`) | `ug/kg` | `1000 * f_peg * (3/tlag_peg) * tran3_peg / v_peg` has `1000 * (1/h * ug/kg) / (mL/kg) = 1000 * ug/mL/h = ng/mL/h` |
 | Paclitaxel PK (`ptx_*`) and killing (`k_ptx * c_ptx_nM`) | `mg` -> `nM` -> `1/h` | `(mg/L) * (1e6 / 853.91 g/mol) = nmol/L = nM`; `(1/nM/h) * nM = 1/h` |
 | Carboplatin PK (`cpt_*`), `cpt_dna_damage`, and killing | `mg` -> `uM` -> `1/h` | `(mg/L) * (1000 / 371.25 g/mol) = umol/L = uM`; `(1/uM/h) * uM = 1/h` |
@@ -174,7 +174,7 @@ ss_cmp <- tibble::tibble(
     s0$lung_is / 1e7, s0$liver_v / 1e7,
     s0$liver_is / 1e7, s0$spleen_v / 1e7,
     s0$spleen_is / 1e7, s0$other_v / 1e7,
-    s0$lymph_node / 1e7, s0$c_gcsf_tot
+    s0$lymph_node / 1e7, s0$c_gcsf_total
   ), 4),
   `Table S3-2` = c(
     1.6, 2.3, 1.4, 0.98, 1.6, 0.00003,
@@ -220,8 +220,8 @@ lung_is_net <- (2.63 * s0$lung_v - 0.36 * s0$lung_is - 0.36 * s0$lung_is) / 0.3
 lymph_in <- 0.36 * s0$lung_is + 0.024 * s0$liver_is + 0.017 * s0$spleen_is +
   0.017 * s0$bm_seg_is + 0.304 * s0$other_is
 lymph_out <- (0.36 + 0.024 + 0.017 + 0.017 + 0.304) * s0$lymph_node
-gcsf_in  <- 0.374 * 0.03 + 0.0807 * (s0$c_gcsf_tot - 0.03)
-gcsf_out <- 0.374 * s0$Cc_gcsf + 0.0807 * (s0$c_gcsf_tot - s0$Cc_gcsf)
+gcsf_in  <- 0.374 * 0.03 + 0.0807 * (s0$c_gcsf_total - 0.03)
+gcsf_out <- 0.374 * s0$Cc_gcsf + 0.0807 * (s0$c_gcsf_total - s0$Cc_gcsf)
 
 flux_tbl <- tibble::tibble(
   Subsystem = c(
@@ -497,11 +497,11 @@ stopifnot(
 ## Figure 2c -- Filgrastim IV and SC PK and ANC response
 
 Using a reference 70 kg adult, 5 ug/kg IV corresponds to 350 ug into
-`c_gcsf_tot` (where `f(c_gcsf_tot) = 1 / v_fil` converts `ug` directly to
+`c_gcsf_total` (where `f(c_gcsf_tot) = 1 / v_fil` converts `ug` directly to
 `ng/mL`), and 1 ug/kg SC corresponds to 70 ug into `depot_fil`.
 
 ```{r figure-2c, fig.height = 4.5}
-ev_fil_iv <- rxode2::et(amt = 350, cmt = "c_gcsf_tot", time = 0) |>
+ev_fil_iv <- rxode2::et(amt = 350, cmt = "c_gcsf_total", time = 0) |>
   rxode2::et(seq(0, 120, by = 0.5))
 ev_fil_sc <- rxode2::et(amt = 70, cmt = "depot_fil", time = 0) |>
   rxode2::et(seq(0, 120, by = 0.5))

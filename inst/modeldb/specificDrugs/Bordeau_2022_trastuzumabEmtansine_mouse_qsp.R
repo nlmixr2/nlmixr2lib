@@ -811,10 +811,10 @@ Bordeau_2022_trastuzumabEmtansine_mouse_qsp <- function() {
     # Whole-tumor volume (mm^3), the sum of the five growth-model layer volumes
     tumvol_mm3 <- (vtum_a + vtum_b + vtum_c + vtum_d + vtum_e) * 1e6
     # Per-layer T-DM1 bound to HER2 (Figure 4): T-DM1:HER2 + T-DM1:(HER2)2 + T-DM1:1HE-HER2
-    tdm1bound_a <- ta_tdm1her2 + ta_tdm1her2b + ta_tdm1inhher2
-    tdm1bound_b <- tb_tdm1her2 + tb_tdm1her2b + tb_tdm1inhher2
-    tdm1bound_c <- tc_tdm1her2 + tc_tdm1her2b + tc_tdm1inhher2
-    tdm1bound_d <- td_tdm1her2 + td_tdm1her2b + td_tdm1inhher2
-    tdm1bound_e <- te_tdm1her2 + te_tdm1her2b + te_tdm1inhher2
+    tdm1_a_bound <- ta_tdm1her2 + ta_tdm1her2b + ta_tdm1inhher2
+    tdm1_b_bound <- tb_tdm1her2 + tb_tdm1her2b + tb_tdm1inhher2
+    tdm1_c_bound <- tc_tdm1her2 + tc_tdm1her2b + tc_tdm1inhher2
+    tdm1_d_bound <- td_tdm1her2 + td_tdm1her2b + td_tdm1inhher2
+    tdm1_e_bound <- te_tdm1her2 + te_tdm1her2b + te_tdm1inhher2
   })
 }

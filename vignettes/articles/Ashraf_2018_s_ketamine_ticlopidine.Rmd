@@ -108,21 +108,21 @@ WT_REF <- 70
 p <- as.list(setNames(ui$theta, names(ui$theta)))
 qh <- exp(0) * 3.75 * WT_REF^0.75 # Table 1
 qvi <- 0.60 * 0.80 * 0.40 * qh # villous <- mucosal <- intestinal <- hepatic
-fub <- 0.70 / 0.50 # S-ketamine unbound fraction in blood
-fub_snk <- 0.50 / 1
-fub_tic <- 0.02 / 1
+fu_blood <- 0.70 / 0.50 # S-ketamine unbound fraction in blood
+fu_blood_snk <- 0.50 / 1
+fu_blood_tic <- 0.02 / 1
 
 qgut <- qvi * 4.1 / (qvi + 4.1)
 fgut <- qgut / (qgut + 1.19 * 1)
-fliver <- qh / (qh + fub * 301)
+fliver <- qh / (qh + fu_blood * 301)
 cl_sk <- (1 - fliver) * qh # well-stirred hepatic clearance
 f_po <- fgut * fliver # oral bioavailability
 
 fgut_snk <- qvi / (qvi + 44.4 * 1)
-fliver_snk <- qh / (qh + fub_snk * 73.5)
+fliver_snk <- qh / (qh + fu_blood_snk * 73.5)
 cl_snk <- (1 - fliver_snk) * qh
 
-fliver_tic <- qh / (qh + fub_tic * 1505)
+fliver_tic <- qh / (qh + fu_blood_tic * 1505)
 cl_tic <- (1 - fliver_tic) * qh
 
 tibble::tibble(

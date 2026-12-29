@@ -173,7 +173,7 @@ Tsirizani_2024_darunavir_aagbinding <- function() {
     # positive root of the resulting quadratic gives the free concentration
     # from the total held in central (Supplementary Figure 2).
     Ctot <- central / vc
-    Cu <- 0.5 * ((Ctot - bmax - kd) + sqrt((Ctot - bmax - kd)^2 + 4 * kd * Ctot))
+    Cc_unbound <- 0.5 * ((Ctot - bmax - kd) + sqrt((Ctot - bmax - kd)^2 + 4 * kd * Ctot))
 
     # Only free drug is eliminated and exchanges with the peripheral
     # compartment, which holds free drug (Supplementary Figure 2 caption:
@@ -183,8 +183,8 @@ Tsirizani_2024_darunavir_aagbinding <- function() {
         ktr * tad(depot) - lgamma(ntr + 1)
     ) -
       ka * depot
-    d/dt(central) <- ka * depot - clint * Cu - q * Cu + q * peripheral1 / vp
-    d/dt(peripheral1) <- q * Cu - q * peripheral1 / vp
+    d/dt(central) <- ka * depot - clint * Cc_unbound - q * Cc_unbound + q * peripheral1 / vp
+    d/dt(peripheral1) <- q * Cc_unbound - q * peripheral1 / vp
     f(depot) <- 0
 
     # Observation: total plasma darunavir (mg/L).

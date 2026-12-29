@@ -300,7 +300,7 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     # naive "all in S1" initialisation would impose during the
     # first ~1/k21 ~= 1.2 min and would distort the very dense
     # early sampling of the HFIM.
-    total0 <- 10 ^ log10_cfu0
+    cfu0_total <- 10 ^ log10_cfu0
     frac_ri <- 10 ^ log10_mut_ipm
     frac_ir <- 10 ^ log10_mut_tob
     frac_ss <- 1 - frac_ri - frac_ir
@@ -309,12 +309,12 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     f_s2_ri <- k12_ri_base / (k12_ri_base + k21)
     f_s2_ir <- k12_ir_base / (k12_ir_base + k21)
 
-    bact_susceptible_susceptible1(0) <- total0 * frac_ss * (1 - f_s2_ss)
-    bact_susceptible_susceptible2(0) <- total0 * frac_ss * f_s2_ss
-    bact_resistant_intermediate1(0) <- total0 * frac_ri * (1 - f_s2_ri)
-    bact_resistant_intermediate2(0) <- total0 * frac_ri * f_s2_ri
-    bact_intermediate_resistant1(0) <- total0 * frac_ir * (1 - f_s2_ir)
-    bact_intermediate_resistant2(0) <- total0 * frac_ir * f_s2_ir
+    bact_susceptible_susceptible1(0) <- cfu0_total * frac_ss * (1 - f_s2_ss)
+    bact_susceptible_susceptible2(0) <- cfu0_total * frac_ss * f_s2_ss
+    bact_resistant_intermediate1(0) <- cfu0_total * frac_ri * (1 - f_s2_ri)
+    bact_resistant_intermediate2(0) <- cfu0_total * frac_ri * f_s2_ri
+    bact_intermediate_resistant1(0) <- cfu0_total * frac_ir * (1 - f_s2_ir)
+    bact_intermediate_resistant2(0) <- cfu0_total * frac_ir * f_s2_ir
 
     # =============================================================
     # Observation: log10 total viable count (CFU/mL)

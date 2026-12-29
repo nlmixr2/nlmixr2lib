@@ -39,7 +39,7 @@ GilbertSandoval_2020_aflatoxinB1_human_pbpk <- function() {
   # formation (SI1 AMAFQ1 and AMAFBO); all other 16 states are canonical.
   paper_specific_compartments <- c("a_afq1", "a_afbo")
 
-  paper_specific_parameters <- c("fub_blood", "s50_afbo", "s50_afq1")
+  paper_specific_parameters <- c("fu_blood", "s50_afbo", "s50_afq1")
   units <- list(
     time = "h",
     dosing = "umol",
@@ -189,7 +189,7 @@ GilbertSandoval_2020_aflatoxinB1_human_pbpk <- function() {
     # Physicochemical conversion and protein binding -- Methods Eq. 1 & SI1
     # =====================================================================
     mw            <- fixed(312.27)    ; label("Molecular weight of aflatoxin B1 (g/mol)")                             # SI1 'MW = 312.27'
-    fub_blood     <- fixed(0.16)      ; label("Fraction unbound of AFB1 in blood (fraction)")                         # Methods Eq. 1 'fub,blood = 0.16' (fu,p Predictor)
+    fu_blood     <- fixed(0.16)      ; label("Fraction unbound of AFB1 in blood (fraction)")                         # Methods Eq. 1 'fub,blood = 0.16' (fu,p Predictor)
 
     # No IIV and no residual error: Gilbert-Sandoval et al. (2020) is a
     # deterministic in vitro-in silico PBK model and reports neither.
@@ -313,7 +313,7 @@ GilbertSandoval_2020_aflatoxinB1_human_pbpk <- function() {
     Cc_pgml            <- c_blood * mw * 1000
     Cliver             <- c_liver
     Cliver_venous      <- cv_liver
-    Cliver_venous_free <- cv_liver * fub_blood
+    Cliver_venous_unbound <- cv_liver * fu_blood
     Cfat               <- c_fat
     Ckidney            <- c_kidney
     Crapid             <- c_rapidly_perfused

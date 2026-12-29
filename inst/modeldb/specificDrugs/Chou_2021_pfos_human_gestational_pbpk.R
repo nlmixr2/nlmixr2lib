@@ -168,7 +168,7 @@ Chou_2021_pfos_human_gestational_pbpk <- function() {
     lktrans3 <- fixed(log(0.006));    label("Fetus-to-amniotic-fluid transfer rate Ktrans3C (L/h/kg^0.75)")   # HMod GHumanPBPK 'Ktrans3C' = 0.006
     lktrans4 <- fixed(log(0.001));    label("Amniotic-fluid-to-fetus transfer rate Ktrans4C (L/h/kg^0.75)")   # HMod GHumanPBPK 'Ktrans4C' = 0.001
 
-    lfree_fet     <- fixed(log(0.00382031)); label("Free fraction of PFOS in fetal plasma (unitless)")            # GFit_H calibrated 'Free_Fet' = 0.00382031 (Table 2 human 0.0038)
+    lfu_fet     <- fixed(log(0.00382031)); label("Free fraction of PFOS in fetal plasma (unitless)")            # GFit_H calibrated 'Free_Fet' = 0.00382031 (Table 2 human 0.0038)
     lkp_liver_fet <- fixed(log(0.579717));   label("Fetal liver-to-plasma partition coefficient PL_Fet (unitless)") # GFit_H calibrated 'PL_Fet' = 0.579717 (Table 2 0.58)
     lkp_rest_fet  <- fixed(log(2.31331));    label("Fetal rest-of-body-to-plasma partition coefficient PRest_Fet (unitless)") # GFit_H calibrated 'PRest_Fet' = 2.31331 (Table 2 2.3)
 
@@ -206,7 +206,7 @@ Chou_2021_pfos_human_gestational_pbpk <- function() {
     Ktrans2C  <- exp(lktrans2)
     Ktrans3C  <- exp(lktrans3)
     Ktrans4C  <- exp(lktrans4)
-    fu_fet    <- exp(lfree_fet)
+    fu_fet    <- exp(lfu_fet)
     PL_Fet    <- exp(lkp_liver_fet)
     PRest_Fet <- exp(lkp_rest_fet)
 
@@ -311,8 +311,8 @@ Chou_2021_pfos_human_gestational_pbpk <- function() {
     # 4. Concentrations (mg/L). Maternal fat/mammary use the expanded
     #    gestational volumes (CM = AM/VM_P, CF = AF/VF_P), per the code.
     # =====================================================================
-    CPlas_free <- plasma / VPlas
-    CPlas      <- CPlas_free / fu
+    CPlas_unbound <- plasma / VPlas
+    CPlas      <- CPlas_unbound / fu
     CL         <- liver / VL
     CVL        <- CL / PL
     CKb        <- kidney_blood / VKb
@@ -330,8 +330,8 @@ Chou_2021_pfos_human_gestational_pbpk <- function() {
     CPla       <- placenta / (VPla + 1e-7)
     CVPla      <- CPla / PPla
 
-    CPlas_Fet_free <- plasma_fet / (VPlas_Fet + 1e-7)
-    CPlas_Fet      <- CPlas_Fet_free / fu_fet
+    CPlas_Fet_unbound <- plasma_fet / (VPlas_Fet + 1e-7)
+    CPlas_Fet      <- CPlas_Fet_unbound / fu_fet
     CRest_Fet      <- rest_fet / (VRest_Fet + 1e-7)
     CVRest_Fet     <- CRest_Fet / PRest_Fet
     CL_Fet         <- liver_fet / (VL_Fet + 1e-7)

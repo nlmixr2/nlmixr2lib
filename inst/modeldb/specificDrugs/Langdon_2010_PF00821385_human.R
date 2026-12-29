@@ -183,13 +183,13 @@ Langdon_2010_PF00821385_human <- function() {
     # Free plasma concentration in micromolar (the argument of the SLOPE
     # in Equation 2 of Langdon 2010). Cc_free_uM = fu * Cc_ng_per_mL / MW
     # (g/mol).
-    Cc_free_uM <- fu * Cc / mw
+    Cc_unbound_uM <- fu * Cc / mw
 
     # Equation 1: placebo pulse-rate cosine circadian rhythm.
     HR_placebo <- base_i + amp_i * cos(2 * pi / 24 * (t - peak_i))
 
     # Equation 2: HR = HR_placebo + SLOPE * Cc_free.
-    HR <- HR_placebo + slope_i * Cc_free_uM
+    HR <- HR_placebo + slope_i * Cc_unbound_uM
 
     # Multi-output residual error.
     Cc ~ lnorm(expSd)

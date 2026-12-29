@@ -184,8 +184,8 @@ Mahadevan_2026_polymyxinB_mbm <- function() {
     k12_r <- log(2) * 60 / mgt_r
 
     # ---- 3. Logistic replication factor and drug kill ---------------------
-    cfu_tot <- bact_s1 + bact_s2 + bact_r1 + bact_r2
-    rep <- 2 * (1 - cfu_tot / (cfumax + cfu_tot))
+    cfu_total <- bact_s1 + bact_s2 + bact_r1 + bact_r2
+    rep <- 2 * (1 - cfu_total / (cfumax + cfu_total))
 
     conc <- fu * pmb
     kill_s <- kslope_s * conc^hill
@@ -210,7 +210,7 @@ Mahadevan_2026_polymyxinB_mbm <- function() {
     bact_r1(0) <- cfu0 * mf_r
 
     # ---- 7. Observation ---------------------------------------------------
-    log_cfu <- log10(cfu_tot + 1e-6)
+    log_cfu <- log10(cfu_total + 1e-6)
     log_cfu ~ add(addSd)
   })
 }

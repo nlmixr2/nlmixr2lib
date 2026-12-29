@@ -171,7 +171,7 @@ Fukae_2024_valemetostat_dose_interruption <- function() {
     logit_ref             <- log(0.514 / (1 - 0.514)) ; label("Logit of the dose interruption due to TEAE probability for the reference patient (unitless)")  # Fukae 2024 Table 3, "Population mean" 0.514 (0.404, 0.626); ESS 8021, Rhat 1.00
 
     # ----- Exposure slope on the logit (beta*_E) -----
-    cov_aucu_logit          <- log(1.32)     ; label("Log-odds of dose interruption due to TEAE per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless)")  # Fukae 2024 Table 3, OR 1.32 (0.813, 2.15); ESS 5114, Rhat 1.00
+    cov_auc_unbound_logit          <- log(1.32)     ; label("Log-odds of dose interruption due to TEAE per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless)")  # Fukae 2024 Table 3, OR 1.32 (0.813, 2.15); ESS 5114, Rhat 1.00
 
     # ----- Covariate effects on the logit intercept (beta*_1) -----
     cov_age_logit           <- log(0.967)    ; label("Log-odds shift on the dose interruption due to TEAE logit per 10-year increase in age (unitless)")  # Fukae 2024 Table 3, OR 0.967 (0.810, 1.13); ESS 13558, Rhat 1.00
@@ -228,7 +228,7 @@ Fukae_2024_valemetostat_dose_interruption <- function() {
     # ----- Linear predictor (Fukae 2024 Methods equation) -----
     # logit P(Y = 1 | E, x) = mu + beta*_E E + x' beta*_1 + x' beta*_2 E
     logit_dose_interruption <- logit_ref +
-                    cov_aucu_logit * zauc +
+                    cov_auc_unbound_logit * zauc +
                     cov_logit +
                     cov_slope * zauc
 

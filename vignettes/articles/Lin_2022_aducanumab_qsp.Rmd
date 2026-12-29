@@ -555,7 +555,7 @@ sim5 <- bind_rows(lapply(c(1, 3, 6, 10), function(d) {
     rxode2::et(seq(0, 10 * yr, by = 1))
   solve(ui, ev) |> mutate(mgkg = d)
 }))
-ggplot(sim5, aes(time / yr, pct_aolig_free, colour = factor(mgkg))) +
+ggplot(sim5, aes(time / yr, pct_aolig_unbound, colour = factor(mgkg))) +
   geom_line(linewidth = 0.2) +
   labs(
     x = "Time (years)", y = "Free oligomer change (%)", colour = "mg/kg q4w",
@@ -566,7 +566,7 @@ ggplot(sim5, aes(time / yr, pct_aolig_free, colour = factor(mgkg))) +
 # used for the plot.
 ev10 <- rxode2::et(amt = 10 * wt, dur = 2 / 24, cmt = "central", ii = 28, addl = 130) |>
   rxode2::et(seq(9 * yr, 10 * yr, by = 0.02))
-band10 <- range(solve(ui, ev10)$pct_aolig_free)
+band10 <- range(solve(ui, ev10)$pct_aolig_unbound)
 band10
 stopifnot(abs(band10[1] - (-43)) < 1.5, abs(band10[2] - (-22)) < 1.5)
 ```

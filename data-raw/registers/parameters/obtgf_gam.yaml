@@ -1,6 +1,6 @@
 names:
 - obtgf_gam
-- obtot0
+- ob0_total
 - ocinit
 - octgf_gam
 - opg_pth50
@@ -23,7 +23,7 @@ type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
 name_notes:
   obtgf_gam: Hill exponent of osteoblasts on latent TGF-beta production.
-  obtot0: baseline total osteoblasts.
+  ob0_total: baseline total osteoblasts.
   ocinit: baseline active osteoclasts.
   octgf_gam: Hill exponent of osteoclasts on TGF-beta activation.
   opg_pth50: PTH concentration at half-maximal suppression of osteoprotegerin production.

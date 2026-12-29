@@ -68,7 +68,7 @@ Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp <- function() {
     isf_bm_acp = list(analyte = "ACP-5862", units = "mg", specimen = "tissue", verified = TRUE),
     isf_bm_ibr = list(analyte = "ibrutinib", units = "mg", specimen = "tissue", verified = TRUE),
     isf_bm_pci = list(analyte = "PCI-45227", units = "mg", specimen = "tissue", verified = TRUE),
-    btk_free_pbmc = list(
+    btk_pbmc_unbound = list(
       analyte = "Bruton tyrosine kinase (unoccupied)",
       units = "nmol",
       specimen = "blood cell",
@@ -115,7 +115,7 @@ Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp <- function() {
       specimen = "blood cell",
       verified = TRUE
     ),
-    btk_free_ln = list(
+    btk_ln_unbound = list(
       analyte = "Bruton tyrosine kinase (unoccupied)",
       units = "nmol",
       specimen = "lymph",
@@ -157,7 +157,7 @@ Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp <- function() {
       specimen = "lymph",
       verified = TRUE
     ),
-    btk_free_bm = list(
+    btk_bm_unbound = list(
       analyte = "Bruton tyrosine kinase (unoccupied)",
       units = "nmol",
       specimen = "tissue",
@@ -507,13 +507,13 @@ Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp <- function() {
     # ---------------- BTK turnover, ATP binding and covalent inhibition (equations 3-7) ----------------
     # PBMC
     vsyn_btk_pbmc <- bl_btk * kdeg_pbmc
-    rbind_zan_pbmc <- koff_zan * (ccell_pbmc_zan * btk_free_pbmc / kd_zan - btk_zan_pbmc)
-    rbind_aca_pbmc <- koff_aca * (ccell_pbmc_aca * btk_free_pbmc / kd_aca - btk_aca_pbmc)
-    rbind_acp_pbmc <- koff_acp * (ccell_pbmc_acp * btk_free_pbmc / kd_acp - btk_acp_pbmc)
-    rbind_ibr_pbmc <- koff_ibr * (ccell_pbmc_ibr * btk_free_pbmc / kd_ibr - btk_ibr_pbmc)
-    rbind_pci_pbmc <- koff_pci * (ccell_pbmc_pci * btk_free_pbmc / kd_pci - btk_pci_pbmc)
-    rbind_atp_pbmc <- koff_atp * (atp * btk_free_pbmc / kd_atp - btk_atp_pbmc)
-    d/dt(btk_free_pbmc) <- vsyn_btk_pbmc - kdeg_pbmc * btk_free_pbmc - rbind_atp_pbmc -
+    rbind_zan_pbmc <- koff_zan * (ccell_pbmc_zan * btk_pbmc_unbound / kd_zan - btk_zan_pbmc)
+    rbind_aca_pbmc <- koff_aca * (ccell_pbmc_aca * btk_pbmc_unbound / kd_aca - btk_aca_pbmc)
+    rbind_acp_pbmc <- koff_acp * (ccell_pbmc_acp * btk_pbmc_unbound / kd_acp - btk_acp_pbmc)
+    rbind_ibr_pbmc <- koff_ibr * (ccell_pbmc_ibr * btk_pbmc_unbound / kd_ibr - btk_ibr_pbmc)
+    rbind_pci_pbmc <- koff_pci * (ccell_pbmc_pci * btk_pbmc_unbound / kd_pci - btk_pci_pbmc)
+    rbind_atp_pbmc <- koff_atp * (atp * btk_pbmc_unbound / kd_atp - btk_atp_pbmc)
+    d/dt(btk_pbmc_unbound) <- vsyn_btk_pbmc - kdeg_pbmc * btk_pbmc_unbound - rbind_atp_pbmc -
       rbind_zan_pbmc -
       rbind_aca_pbmc -
       rbind_acp_pbmc -
@@ -533,13 +533,13 @@ Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp <- function() {
 
     # lymph node
     vsyn_btk_ln <- bl_btk * kdeg_ln
-    rbind_zan_ln <- koff_zan * (ccell_ln_zan * btk_free_ln / kd_zan - btk_zan_ln)
-    rbind_aca_ln <- koff_aca * (ccell_ln_aca * btk_free_ln / kd_aca - btk_aca_ln)
-    rbind_acp_ln <- koff_acp * (ccell_ln_acp * btk_free_ln / kd_acp - btk_acp_ln)
-    rbind_ibr_ln <- koff_ibr * (ccell_ln_ibr * btk_free_ln / kd_ibr - btk_ibr_ln)
-    rbind_pci_ln <- koff_pci * (ccell_ln_pci * btk_free_ln / kd_pci - btk_pci_ln)
-    rbind_atp_ln <- koff_atp * (atp * btk_free_ln / kd_atp - btk_atp_ln)
-    d/dt(btk_free_ln) <- vsyn_btk_ln - kdeg_ln * btk_free_ln - rbind_atp_ln -
+    rbind_zan_ln <- koff_zan * (ccell_ln_zan * btk_ln_unbound / kd_zan - btk_zan_ln)
+    rbind_aca_ln <- koff_aca * (ccell_ln_aca * btk_ln_unbound / kd_aca - btk_aca_ln)
+    rbind_acp_ln <- koff_acp * (ccell_ln_acp * btk_ln_unbound / kd_acp - btk_acp_ln)
+    rbind_ibr_ln <- koff_ibr * (ccell_ln_ibr * btk_ln_unbound / kd_ibr - btk_ibr_ln)
+    rbind_pci_ln <- koff_pci * (ccell_ln_pci * btk_ln_unbound / kd_pci - btk_pci_ln)
+    rbind_atp_ln <- koff_atp * (atp * btk_ln_unbound / kd_atp - btk_atp_ln)
+    d/dt(btk_ln_unbound) <- vsyn_btk_ln - kdeg_ln * btk_ln_unbound - rbind_atp_ln -
       rbind_zan_ln -
       rbind_aca_ln -
       rbind_acp_ln -
@@ -559,13 +559,13 @@ Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp <- function() {
 
     # bone marrow
     vsyn_btk_bm <- bl_btk * kdeg_bm
-    rbind_zan_bm <- koff_zan * (ccell_bm_zan * btk_free_bm / kd_zan - btk_zan_bm)
-    rbind_aca_bm <- koff_aca * (ccell_bm_aca * btk_free_bm / kd_aca - btk_aca_bm)
-    rbind_acp_bm <- koff_acp * (ccell_bm_acp * btk_free_bm / kd_acp - btk_acp_bm)
-    rbind_ibr_bm <- koff_ibr * (ccell_bm_ibr * btk_free_bm / kd_ibr - btk_ibr_bm)
-    rbind_pci_bm <- koff_pci * (ccell_bm_pci * btk_free_bm / kd_pci - btk_pci_bm)
-    rbind_atp_bm <- koff_atp * (atp * btk_free_bm / kd_atp - btk_atp_bm)
-    d/dt(btk_free_bm) <- vsyn_btk_bm - kdeg_bm * btk_free_bm - rbind_atp_bm -
+    rbind_zan_bm <- koff_zan * (ccell_bm_zan * btk_bm_unbound / kd_zan - btk_zan_bm)
+    rbind_aca_bm <- koff_aca * (ccell_bm_aca * btk_bm_unbound / kd_aca - btk_aca_bm)
+    rbind_acp_bm <- koff_acp * (ccell_bm_acp * btk_bm_unbound / kd_acp - btk_acp_bm)
+    rbind_ibr_bm <- koff_ibr * (ccell_bm_ibr * btk_bm_unbound / kd_ibr - btk_ibr_bm)
+    rbind_pci_bm <- koff_pci * (ccell_bm_pci * btk_bm_unbound / kd_pci - btk_pci_bm)
+    rbind_atp_bm <- koff_atp * (atp * btk_bm_unbound / kd_atp - btk_atp_bm)
+    d/dt(btk_bm_unbound) <- vsyn_btk_bm - kdeg_bm * btk_bm_unbound - rbind_atp_bm -
       rbind_zan_bm -
       rbind_aca_bm -
       rbind_acp_bm -
@@ -584,9 +584,9 @@ Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp <- function() {
     d/dt(btk_pci_inact_bm) <- kinact_pci * btk_pci_bm - kdeg_bm * btk_pci_inact_bm
 
     # ---------------- Initial conditions ----------------
-    btk_free_pbmc(0) <- bl_btk
-    btk_free_ln(0) <- bl_btk
-    btk_free_bm(0) <- bl_btk
+    btk_pbmc_unbound(0) <- bl_btk
+    btk_ln_unbound(0) <- bl_btk
+    btk_bm_unbound(0) <- bl_btk
 
     # ---------------- Outputs ----------------
     # Plasma concentrations in ng/mL
@@ -599,26 +599,26 @@ Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp <- function() {
     # BTK occupancy (%), i.e. the fraction of total BTK bound to any inhibitor
     # or its inactivated adduct. The 1e-10 term reproduces the source model's
     # antizero_denom_nM guard against a zero denominator.
-    btk_bound_pbmc <- btk_zan_pbmc + btk_zan_inact_pbmc +
+    btk_pbmc_bound <- btk_zan_pbmc + btk_zan_inact_pbmc +
       btk_aca_pbmc + btk_aca_inact_pbmc +
       btk_acp_pbmc + btk_acp_inact_pbmc +
       btk_ibr_pbmc + btk_ibr_inact_pbmc +
       btk_pci_pbmc + btk_pci_inact_pbmc
-    btk_total_pbmc <- btk_bound_pbmc + btk_free_pbmc + btk_atp_pbmc + 1e-10
-    occupancy_pbmc <- 100 * btk_bound_pbmc / btk_total_pbmc
-    btk_bound_ln <- btk_zan_ln + btk_zan_inact_ln +
+    btk_pbmc_total <- btk_pbmc_bound + btk_pbmc_unbound + btk_atp_pbmc + 1e-10
+    occupancy_pbmc <- 100 * btk_pbmc_bound / btk_pbmc_total
+    btk_ln_bound <- btk_zan_ln + btk_zan_inact_ln +
       btk_aca_ln + btk_aca_inact_ln +
       btk_acp_ln + btk_acp_inact_ln +
       btk_ibr_ln + btk_ibr_inact_ln +
       btk_pci_ln + btk_pci_inact_ln
-    btk_total_ln <- btk_bound_ln + btk_free_ln + btk_atp_ln + 1e-10
-    occupancy_ln <- 100 * btk_bound_ln / btk_total_ln
-    btk_bound_bm <- btk_zan_bm + btk_zan_inact_bm +
+    btk_ln_total <- btk_ln_bound + btk_ln_unbound + btk_atp_ln + 1e-10
+    occupancy_ln <- 100 * btk_ln_bound / btk_ln_total
+    btk_bm_bound <- btk_zan_bm + btk_zan_inact_bm +
       btk_aca_bm + btk_aca_inact_bm +
       btk_acp_bm + btk_acp_inact_bm +
       btk_ibr_bm + btk_ibr_inact_bm +
       btk_pci_bm + btk_pci_inact_bm
-    btk_total_bm <- btk_bound_bm + btk_free_bm + btk_atp_bm + 1e-10
-    occupancy_bm <- 100 * btk_bound_bm / btk_total_bm
+    btk_bm_total <- btk_bm_bound + btk_bm_unbound + btk_atp_bm + 1e-10
+    occupancy_bm <- 100 * btk_bm_bound / btk_bm_total
   })
 }

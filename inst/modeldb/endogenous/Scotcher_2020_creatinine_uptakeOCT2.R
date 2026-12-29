@@ -474,17 +474,17 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
     Cc_ranitidine <- central_ranitidine / vc_ranitidine
 
     # Unbound plasma concentrations (uM = mg/L / (g/mol) * 1000)
-    cu_trimethoprim <- fu_trimethoprim * Cc_trimethoprim / mw_trimethoprim * 1000
-    cu_cimetidine <- fu_cimetidine * Cc_cimetidine / mw_cimetidine * 1000
-    cu_dx619 <- fu_dx619 * Cc_dx619 / mw_dx619 * 1000
-    cu_cobicistat <- fu_cobicistat * Cc_cobicistat / mw_cobicistat * 1000
-    cu_dolutegravir <- fu_dolutegravir * Cc_dolutegravir / mw_dolutegravir * 1000
-    cu_indomethacin <- fu_indomethacin * Cc_indomethacin / mw_indomethacin * 1000
-    cu_pyrimethamine <- fu_pyrimethamine * Cc_pyrimethamine / mw_pyrimethamine * 1000
-    cu_famotidine <- fu_famotidine * Cc_famotidine / mw_famotidine * 1000
-    cu_ranolazine <- fu_ranolazine * Cc_ranolazine / mw_ranolazine * 1000
-    cu_rilpivirine <- fu_rilpivirine * Cc_rilpivirine / mw_rilpivirine * 1000
-    cu_ranitidine <- fu_ranitidine * Cc_ranitidine / mw_ranitidine * 1000
+    Cc_trimethoprim_unbound <- fu_trimethoprim * Cc_trimethoprim / mw_trimethoprim * 1000
+    Cc_cimetidine_unbound <- fu_cimetidine * Cc_cimetidine / mw_cimetidine * 1000
+    Cc_dx619_unbound <- fu_dx619 * Cc_dx619 / mw_dx619 * 1000
+    Cc_cobicistat_unbound <- fu_cobicistat * Cc_cobicistat / mw_cobicistat * 1000
+    Cc_dolutegravir_unbound <- fu_dolutegravir * Cc_dolutegravir / mw_dolutegravir * 1000
+    Cc_indomethacin_unbound <- fu_indomethacin * Cc_indomethacin / mw_indomethacin * 1000
+    Cc_pyrimethamine_unbound <- fu_pyrimethamine * Cc_pyrimethamine / mw_pyrimethamine * 1000
+    Cc_famotidine_unbound <- fu_famotidine * Cc_famotidine / mw_famotidine * 1000
+    Cc_ranolazine_unbound <- fu_ranolazine * Cc_ranolazine / mw_ranolazine * 1000
+    Cc_rilpivirine_unbound <- fu_rilpivirine * Cc_rilpivirine / mw_rilpivirine * 1000
+    Cc_ranitidine_unbound <- fu_ranitidine * Cc_ranitidine / mw_ranitidine * 1000
 
     # Ranolazine saturable elimination: Vmax (umol/h) at a total plasma
     # concentration in uM, converted to mg/h
@@ -494,30 +494,30 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
     # --- Fraction of transporter activity remaining (Eq 23) ---
     # Competitive inhibition; the inhibitor terms add when more than one
     # perpetrator is dosed (the source simulated one perpetrator at a time).
-    finh_oat2 <- 1 / (1 + cu_trimethoprim / ic50_oat2_trimethoprim +
-      cu_cimetidine / ic50_oat2_cimetidine + cu_dx619 / ic50_oat2_dx619 +
-      cu_cobicistat / ic50_oat2_cobicistat + cu_dolutegravir / ic50_oat2_dolutegravir +
-      cu_indomethacin / ic50_oat2_indomethacin + cu_pyrimethamine / ic50_oat2_pyrimethamine +
-      cu_famotidine / ic50_oat2_famotidine + cu_ranolazine / ic50_oat2_ranolazine +
-      cu_rilpivirine / ic50_oat2_rilpivirine + cu_ranitidine / ic50_oat2_ranitidine)
-    finh_oct2 <- 1 / (1 + cu_trimethoprim / ic50_oct2_trimethoprim +
-      cu_cimetidine / ic50_oct2_cimetidine + cu_dx619 / ic50_oct2_dx619 +
-      cu_cobicistat / ic50_oct2_cobicistat + cu_dolutegravir / ic50_oct2_dolutegravir +
-      cu_indomethacin / ic50_oct2_indomethacin + cu_pyrimethamine / ic50_oct2_pyrimethamine +
-      cu_famotidine / ic50_oct2_famotidine + cu_ranolazine / ic50_oct2_ranolazine +
-      cu_rilpivirine / ic50_oct2_rilpivirine + cu_ranitidine / ic50_oct2_ranitidine)
-    finh_mate1 <- 1 / (1 + cu_trimethoprim / ic50_mate1_trimethoprim +
-      cu_cimetidine / ic50_mate1_cimetidine + cu_dx619 / ic50_mate1_dx619 +
-      cu_cobicistat / ic50_mate1_cobicistat + cu_dolutegravir / ic50_mate1_dolutegravir +
-      cu_indomethacin / ic50_mate1_indomethacin + cu_pyrimethamine / ic50_mate1_pyrimethamine +
-      cu_famotidine / ic50_mate1_famotidine + cu_ranolazine / ic50_mate1_ranolazine +
-      cu_rilpivirine / ic50_mate1_rilpivirine + cu_ranitidine / ic50_mate1_ranitidine)
-    finh_mate2k <- 1 / (1 + cu_trimethoprim / ic50_mate2k_trimethoprim +
-      cu_cimetidine / ic50_mate2k_cimetidine + cu_dx619 / ic50_mate2k_dx619 +
-      cu_cobicistat / ic50_mate2k_cobicistat + cu_dolutegravir / ic50_mate2k_dolutegravir +
-      cu_indomethacin / ic50_mate2k_indomethacin + cu_pyrimethamine / ic50_mate2k_pyrimethamine +
-      cu_famotidine / ic50_mate2k_famotidine + cu_ranolazine / ic50_mate2k_ranolazine +
-      cu_rilpivirine / ic50_mate2k_rilpivirine + cu_ranitidine / ic50_mate2k_ranitidine)
+    finh_oat2 <- 1 / (1 + Cc_trimethoprim_unbound / ic50_oat2_trimethoprim +
+      Cc_cimetidine_unbound / ic50_oat2_cimetidine + Cc_dx619_unbound / ic50_oat2_dx619 +
+      Cc_cobicistat_unbound / ic50_oat2_cobicistat + Cc_dolutegravir_unbound / ic50_oat2_dolutegravir +
+      Cc_indomethacin_unbound / ic50_oat2_indomethacin + Cc_pyrimethamine_unbound / ic50_oat2_pyrimethamine +
+      Cc_famotidine_unbound / ic50_oat2_famotidine + Cc_ranolazine_unbound / ic50_oat2_ranolazine +
+      Cc_rilpivirine_unbound / ic50_oat2_rilpivirine + Cc_ranitidine_unbound / ic50_oat2_ranitidine)
+    finh_oct2 <- 1 / (1 + Cc_trimethoprim_unbound / ic50_oct2_trimethoprim +
+      Cc_cimetidine_unbound / ic50_oct2_cimetidine + Cc_dx619_unbound / ic50_oct2_dx619 +
+      Cc_cobicistat_unbound / ic50_oct2_cobicistat + Cc_dolutegravir_unbound / ic50_oct2_dolutegravir +
+      Cc_indomethacin_unbound / ic50_oct2_indomethacin + Cc_pyrimethamine_unbound / ic50_oct2_pyrimethamine +
+      Cc_famotidine_unbound / ic50_oct2_famotidine + Cc_ranolazine_unbound / ic50_oct2_ranolazine +
+      Cc_rilpivirine_unbound / ic50_oct2_rilpivirine + Cc_ranitidine_unbound / ic50_oct2_ranitidine)
+    finh_mate1 <- 1 / (1 + Cc_trimethoprim_unbound / ic50_mate1_trimethoprim +
+      Cc_cimetidine_unbound / ic50_mate1_cimetidine + Cc_dx619_unbound / ic50_mate1_dx619 +
+      Cc_cobicistat_unbound / ic50_mate1_cobicistat + Cc_dolutegravir_unbound / ic50_mate1_dolutegravir +
+      Cc_indomethacin_unbound / ic50_mate1_indomethacin + Cc_pyrimethamine_unbound / ic50_mate1_pyrimethamine +
+      Cc_famotidine_unbound / ic50_mate1_famotidine + Cc_ranolazine_unbound / ic50_mate1_ranolazine +
+      Cc_rilpivirine_unbound / ic50_mate1_rilpivirine + Cc_ranitidine_unbound / ic50_mate1_ranitidine)
+    finh_mate2k <- 1 / (1 + Cc_trimethoprim_unbound / ic50_mate2k_trimethoprim +
+      Cc_cimetidine_unbound / ic50_mate2k_cimetidine + Cc_dx619_unbound / ic50_mate2k_dx619 +
+      Cc_cobicistat_unbound / ic50_mate2k_cobicistat + Cc_dolutegravir_unbound / ic50_mate2k_dolutegravir +
+      Cc_indomethacin_unbound / ic50_mate2k_indomethacin + Cc_pyrimethamine_unbound / ic50_mate2k_pyrimethamine +
+      Cc_famotidine_unbound / ic50_mate2k_famotidine + Cc_ranolazine_unbound / ic50_mate2k_ranolazine +
+      Cc_rilpivirine_unbound / ic50_mate2k_rilpivirine + Cc_ranitidine_unbound / ic50_mate2k_ranitidine)
 
     # --- Creatinine fluxes (mg/h), Creatinine_Inh_model_uptake.slx ---
     c_cent <- central_creatinine / vc_creatinine

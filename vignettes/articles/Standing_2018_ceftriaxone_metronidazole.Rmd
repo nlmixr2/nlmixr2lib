@@ -88,7 +88,7 @@ value carries an in-file comment to its source.
 | `etalcl`, `etalvc` block | 0.174903, 0.0807096, 0.18196 | Stream `$OMEGA BLOCK(2)` |
 | `etalbmax_pb` | 0.172225 | Stream `$OMEGA` (ETA(3) on BM) |
 | `propSd`, `addSd` (total) | 0.1904, 0.2236 mg/L | Stream `$SIGMA` 0.0362471 and 0.05 (variances) |
-| `propSd_Cu` (unbound) | 0.2666 | Stream `$SIGMA` 0.0710923; unbound additive is `0 FIX` |
+| `propSd_Cc_unbound` (unbound) | 0.2666 | Stream `$SIGMA` 0.0710923; unbound additive is `0 FIX` |
 | Age-expected creatinine | `-2.37330 - 12.91367 log(AGE) + 23.93581 AGE^0.5` | Stream `$PK` MSCR (Ceriotti) |
 | Unbound concentration | quadratic in `Cc`, `Bmax`, `Kd` | Methods equations; stream `$DES` CFREE |
 | `d/dt(central)` etc. | only unbound drug leaves central | Supplementary section 1.5 equations; stream `$DES` |
@@ -202,11 +202,11 @@ fu_grid <- tidyr::crossing(ALB = c(15, 25, 33.75, 45), Cc = exp(seq(log(1), log(
   mutate(
     bmax = exp(th[["lbmax_pb"]]) * (ALB / 33.75)^th[["cov_alb_bmax_pb"]],
     kd = exp(th[["lkd_pb"]]),
-    Cu = 0.5 * ((Cc - bmax - kd) + sqrt((Cc - bmax - kd)^2 + 4 * kd * Cc)),
-    fu = Cu / Cc
+    Cc_unbound = 0.5 * ((Cc - bmax - kd) + sqrt((Cc - bmax - kd)^2 + 4 * kd * Cc)),
+    fu = Cc_unbound / Cc
   )
 # The root satisfies the binding equation it was derived from.
-stopifnot(max(abs(fu_grid$Cu + fu_grid$bmax * fu_grid$Cu / (fu_grid$kd + fu_grid$Cu) - fu_grid$Cc) / fu_grid$Cc) < 1e-8)
+stopifnot(max(abs(fu_grid$Cc_unbound + fu_grid$bmax * fu_grid$Cc_unbound / (fu_grid$kd + fu_grid$Cc_unbound) - fu_grid$Cc) / fu_grid$Cc) < 1e-8)
 
 ggplot(fu_grid, aes(Cc, fu, colour = factor(ALB))) +
   geom_line() +
@@ -229,7 +229,7 @@ ev_cef_study <- make_arm(cohort, "50 mg/kg q24h", 50, "central", c(0, 24, 48), o
 sim_cef_study <- rxode2::rxSolve(mod_cef, ev_cef_study, keep = "regimen", returnType = "data.frame")
 
 sim_cef_study |>
-  select(id, time, Total = Cc, Unbound = Cu) |>
+  select(id, time, Total = Cc, Unbound = Cc_unbound) |>
   pivot_longer(c(Total, Unbound), names_to = "analyte", values_to = "conc") |>
   group_by(analyte, time) |>
   summarise(
@@ -265,8 +265,8 @@ sim_mb <- rxode2::rxSolve(mod_cef_typ, ev_mb, keep = "regimen", returnType = "da
                           atol = 1e-10, rtol = 1e-10) |>
   mutate(id = 1L) # a one-subject solve returns no id column
 nca_mb <- PKNCA::pk.nca(PKNCA::PKNCAdata(
-  PKNCA::PKNCAconc(bind_rows(sim_mb |> select(id, time, Cu), tibble(id = 1, time = 0, Cu = 0)) |>
-                     distinct(id, time, .keep_all = TRUE), Cu ~ time | id),
+  PKNCA::PKNCAconc(bind_rows(sim_mb |> select(id, time, Cc_unbound), tibble(id = 1, time = 0, Cc_unbound = 0)) |>
+                     distinct(id, time, .keep_all = TRUE), Cc_unbound ~ time | id),
   PKNCA::PKNCAdose(ev_mb |> filter(evid == 1) |> select(id, time, amt), amt ~ time | id),
   intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE),
   options = list(auc.method = "lin up/log down")
@@ -298,7 +298,7 @@ ft_cef <- sim_cef_ft |>
   filter(time > 0) |>
   tidyr::crossing(MIC = mics) |>
   group_by(regimen, id, MIC) |>
-  summarise(ft = mean(Cu > MIC), .groups = "drop")
+  summarise(ft = mean(Cc_unbound > MIC), .groups = "drop")
 
 ft_cef_pct <- ft_cef |>
   group_by(regimen, MIC) |>
@@ -342,7 +342,7 @@ ft_cef_typ <- rxode2::rxSolve(mod_cef_typ, ev_cef_typ, keep = "regimen", returnT
   filter(time > 0) |>
   tidyr::crossing(MIC = c(4, 8)) |>
   group_by(regimen, MIC) |>
-  summarise(typical = mean(Cu > MIC), .groups = "drop")
+  summarise(typical = mean(Cc_unbound > MIC), .groups = "drop")
 
 cmp_fig3 <- fig3 |>
   left_join(ft_cef_typ, by = c("regimen", "MIC")) |>
@@ -413,9 +413,9 @@ The paper reports no NCA table; the values below summarise the simulated first
 ```{r cef-pknca}
 cef_nca_input <- sim_cef_ft |>
   filter(!is.na(Cc)) |>
-  select(id, time, regimen, Cc, Cu)
+  select(id, time, regimen, Cc, Cc_unbound)
 dose_cef <- ev_cef_ft |> filter(evid == 1) |> select(id, time, amt, regimen)
-nca_cef <- lapply(c("Cc", "Cu"), function(v) {
+nca_cef <- lapply(c("Cc", "Cc_unbound"), function(v) {
   conc <- PKNCA::PKNCAconc(cef_nca_input, stats::as.formula(paste(v, "~ time | regimen + id")))
   dose <- PKNCA::PKNCAdose(dose_cef, amt ~ time | regimen + id)
   res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc, dose,

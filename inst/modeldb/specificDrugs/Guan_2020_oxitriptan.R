@@ -27,7 +27,7 @@ Guan_2020_oxitriptan <- function() {
     dosing = "mg",
     concentration = "ng/mL",
     cortisol = "ng/mL",
-    Cfree_cortisol = "ng/mL",
+    cortisol_unbound = "ng/mL",
     Csaliva = "nmol/L"
   )
 
@@ -194,13 +194,13 @@ Guan_2020_oxitriptan <- function() {
     # all in umol/L. Cortisol molar mass 362.46 g/mol; CBG 52 kDa.
     cort_um <- cortisol / 362.46
     cbg_um <- TRANSCORTIN / 52
-    zfree <- 0.0167 + 0.182 * (cbg_um - cort_um)
-    Cfree_cortisol <- 362.46 * (sqrt(zfree^2 + 0.0122 * cort_um) - zfree)
+    z_unbound <- 0.0167 + 0.182 * (cbg_um - cort_um)
+    cortisol_unbound <- 362.46 * (sqrt(z_unbound^2 + 0.0122 * cort_um) - z_unbound)
 
     # Equation 7: salivary cortisol (nmol/L) as a power of free serum cortisol (ng/mL)
     rsaliva <- exp(lrsaliva + etalrsaliva)
     pow_saliva <- exp(lpow_saliva)
-    Csaliva <- rsaliva * Cfree_cortisol^pow_saliva
+    Csaliva <- rsaliva * cortisol_unbound^pow_saliva
 
     Cc ~ prop(propSd)
     cortisol ~ prop(propSd_cortisol)

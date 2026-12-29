@@ -46,10 +46,10 @@ Gearhart_1994_dfp_human_pbpk <- function() {
     "a_diaphragm",
     "a_hydrolyzed",
     "a_exhaled",
-    "ache_free_brain",
+    "ache_brain_unbound",
     "ache_inh_brain",
     "ache_aged_brain",
-    "ache_free_plasma",
+    "ache_plasma_unbound",
     "ache_inh_plasma",
     "ache_aged_plasma"
   )
@@ -91,7 +91,7 @@ Gearhart_1994_dfp_human_pbpk <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    ache_free_brain = list(
+    ache_brain_unbound = list(
       analyte = "Acetylcholinesterase, free (active), fraction of baseline activity",
       units = "fraction",
       specimen = "tissue",
@@ -109,7 +109,7 @@ Gearhart_1994_dfp_human_pbpk <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    ache_free_plasma = list(
+    ache_plasma_unbound = list(
       analyte = "Red-blood-cell acetylcholinesterase, free (active), fraction of baseline activity",
       units = "fraction",
       specimen = "whole blood",
@@ -379,20 +379,20 @@ Gearhart_1994_dfp_human_pbpk <- function() {
     dfp_brain_uM <- c_brain * 1000 / mw
     dfp_plasma_uM <- c_venous * 1000 / mw
 
-    d/dt(ache_free_brain) <- kdeg_brain * (1 - ache_free_brain) -
-      k_inhibition_ache * dfp_brain_uM * ache_free_brain + kreg * ache_inh_brain
-    d/dt(ache_inh_brain) <- k_inhibition_ache * dfp_brain_uM * ache_free_brain -
+    d/dt(ache_brain_unbound) <- kdeg_brain * (1 - ache_brain_unbound) -
+      k_inhibition_ache * dfp_brain_uM * ache_brain_unbound + kreg * ache_inh_brain
+    d/dt(ache_inh_brain) <- k_inhibition_ache * dfp_brain_uM * ache_brain_unbound -
       kreg * ache_inh_brain - kage * ache_inh_brain
     d/dt(ache_aged_brain) <- kage * ache_inh_brain
 
-    d/dt(ache_free_plasma) <- kdeg_plasma * (1 - ache_free_plasma) -
-      k_inhibition_ache * dfp_plasma_uM * ache_free_plasma + kreg * ache_inh_plasma
-    d/dt(ache_inh_plasma) <- k_inhibition_ache * dfp_plasma_uM * ache_free_plasma -
+    d/dt(ache_plasma_unbound) <- kdeg_plasma * (1 - ache_plasma_unbound) -
+      k_inhibition_ache * dfp_plasma_uM * ache_plasma_unbound + kreg * ache_inh_plasma
+    d/dt(ache_inh_plasma) <- k_inhibition_ache * dfp_plasma_uM * ache_plasma_unbound -
       kreg * ache_inh_plasma - kage * ache_inh_plasma
     d/dt(ache_aged_plasma) <- kage * ache_inh_plasma
 
-    ache_free_brain(0) <- 1
-    ache_free_plasma(0) <- 1
+    ache_brain_unbound(0) <- 1
+    ache_plasma_unbound(0) <- 1
 
     # -------------------------------------------------------------------
     # 6. Outputs. Cc is venous plasma DFP; Cbrain is brain DFP. ache_plasma
@@ -400,7 +400,7 @@ Gearhart_1994_dfp_human_pbpk <- function() {
     # -------------------------------------------------------------------
     Cc <- c_venous
     Cbrain <- c_brain
-    ache_brain <- ache_free_brain
-    ache_plasma <- ache_free_plasma
+    ache_brain <- ache_brain_unbound
+    ache_plasma <- ache_plasma_unbound
   })
 }

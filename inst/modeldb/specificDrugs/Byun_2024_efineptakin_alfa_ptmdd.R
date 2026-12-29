@@ -164,30 +164,30 @@ Byun_2024_efineptakin_alfa_ptmdd <- function() {
 
     # S1 Text (h) $DES, first-order approximation (Byun 2024 Table 1, pTMDD).
     # Endosomal space: Atot = A(5)/VD; Acpx = FcRn*Atot/(KSS1+Atot+FcRn); Afree = Atot-Acpx.
-    c_endo_tot <- endosome / v_endosome
-    c_fcrn_d <- c_fcrn_t * c_endo_tot / (kss1 + c_endo_tot + c_fcrn_t)
-    c_endo_free <- c_endo_tot - c_fcrn_d
+    c_endo_total <- endosome / v_endosome
+    c_fcrn_d <- c_fcrn_t * c_endo_total / (kss1 + c_endo_total + c_fcrn_t)
+    c_endo_unbound <- c_endo_total - c_fcrn_d
     # Central: Ctot = A(3)/VC; Ccpx = Rtot*Ctot/(KSS2+Ctot+Rtot); Cfree = Ctot-Ccpx.
-    c_tot <- central / vc
-    c_cpx <- c_il7r_t * c_tot / (kss2 + c_tot + c_il7r_t)
-    c_free <- c_tot - c_cpx
+    Cc_total <- central / vc
+    c_cpx <- c_il7r_t * Cc_total / (kss2 + Cc_total + c_il7r_t)
+    Cc_unbound <- Cc_total - c_cpx
 
     # States in the S1 Text (h) $MODEL order: IMDEPOT, SCDEPOT, CENTRAL,
     # DISTRIBUTION1, DISTRIBUTION2.
     d/dt(depot) <- -ka_im * depot
     d/dt(depot2) <- -ka_sc * depot2
-    d/dt(central) <- k43 * isf - k34 * c_free * vc + k_recycling_fcrn * c_fcrn_d * f_recycling_central * v_endosome -
-      kel * c_free * vc - kint * c_cpx * vc
+    d/dt(central) <- k43 * isf - k34 * Cc_unbound * vc + k_recycling_fcrn * c_fcrn_d * f_recycling_central * v_endosome -
+      kel * Cc_unbound * vc - kint * c_cpx * vc
     d/dt(isf) <- ka_im * depot + ka_sc * depot2 - kup * isf + k_recycling_fcrn * c_fcrn_d * (1 - f_recycling_central) * v_endosome -
-      k43 * isf + k34 * c_free * vc
+      k43 * isf + k34 * Cc_unbound * vc
     d/dt(endosome) <- kup * isf - k_recycling_fcrn * c_fcrn_d * f_recycling_central * v_endosome - k_recycling_fcrn * c_fcrn_d * (1 - f_recycling_central) * v_endosome -
-      kdeg * c_endo_free * v_endosome
+      kdeg * c_endo_unbound * v_endosome
 
     f(depot) <- 2
     f(depot2) <- 2
 
     # S1 Text (h) $ERROR: Cf = Ct - Ccp, the free concentration; IPRED = BASE + Cf.
-    Cc <- BL_IL7 + c_free
+    Cc <- BL_IL7 + Cc_unbound
     Cc ~ add(addSd) + prop(propSd)
   })
 }

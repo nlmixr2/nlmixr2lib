@@ -94,7 +94,7 @@ table below collects them.
 | Eqs 4-6 cell-cycle transit chain | n/a | Methods 2.2, Eqs 4-6 (p. 9248), framework from Tate 2014 (ref 37) |
 | Eq 7 `kin = pRB0 * (kpRB + kel)` | n/a | Methods 2.2, Eq 7 (p. 9248) |
 | `mw_abe` / `mw_m2` / `mw_m18` / `mw_m20` | 506.6 / 478.5 / 494.5 / 522.6 g/mol | Table 1, physicochemical block, MW row |
-| `fup_abe` / `fup_m2` / `fup_m18` / `fup_m20` | 0.039 / 0.093 / 0.046 / 0.030 | Table 1, physicochemical block, `f_up` row |
+| `fu_plasma_abe` / `fu_plasma_m2` / `fu_plasma_m18` / `fu_plasma_m20` | 0.039 / 0.093 / 0.046 / 0.030 | Table 1, physicochemical block, `f_up` row |
 | `alb_ref` | 31 g/L (3.1 g/dL) | Table 1, physiological block, albumin row; Methods 2.1 |
 | `kcsf_abe` / `kcsf_m2` / `kcsf_m18` / `kcsf_m20` | 0.68 / 0.14 / 1.0 / 0.91 | Table 1, `K_CSF,P` row; Methods 2.1 (M18 assumed 1.0, no data) |
 | `kd4_*` (CDK4) | 0.6 / 1.2 / 1.2 / 1.5 nmol/L | Table 1, "Kd (nM) for CDK4/6" row, first of each pair |
@@ -304,7 +304,7 @@ cdk0 <- ui$iniDf$est[ui$iniDf$name == "cdk0"]
 mb <- sim_200 |>
   dplyr::summarise(
     dplyr::across(
-      c(totalCdk4Plasma, totalCdk6Plasma, totalCdk4Csf, totalCdk6Csf),
+      c(plasma_cdk4_total, plasma_cdk6_total, csf_cdk4_total, csf_cdk6_total),
       ~ max(abs(.x - cdk0))
     )
   )

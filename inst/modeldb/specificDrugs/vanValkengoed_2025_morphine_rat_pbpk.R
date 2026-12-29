@@ -260,7 +260,7 @@ vanValkengoed_2025_morphine_rat_pbpk <- function() {
     c_per1 <- peripheral1 / vp
     c_per2 <- peripheral2 / vp2
     # Unbound microvascular concentration drives transfer into the brain (Eq. 4)
-    c_mvu <- fu * (brain_vascular / v_brain_vascular)
+    c_brain_vascular_unbound <- fu * (brain_vascular / v_brain_vascular)
     c_ecf <- brain_ecf / v_brain_ecf
     c_bcm <- brain_cell_membrane / v_bcm
     c_icf <- brain_icf / v_brain_icf
@@ -272,12 +272,12 @@ vanValkengoed_2025_morphine_rat_pbpk <- function() {
 
     # ---- barrier fluxes ----
     # BBB: passive both directions; P-gp adds to the efflux (brainECF -> MV).
-    in_bbb <- cl_passive * c_mvu
+    in_bbb <- cl_passive * c_brain_vascular_unbound
     ef_bbb <- (cl_passive + cl_pgp) * c_ecf
     # BCSFB at the two ventricular borders (lateral; third+fourth).
-    in_lv <- qp_bcsfb * c_mvu + qt_bcsfb * phf_mv * c_mvu
+    in_lv <- qp_bcsfb * c_brain_vascular_unbound + qt_bcsfb * phf_mv * c_brain_vascular_unbound
     ef_lv <- qp_bcsfb * c_lv + qt_bcsfb * phf_csf * c_lv
-    in_tfv <- qp_bcsfb * c_mvu + qt_bcsfb * phf_mv * c_mvu
+    in_tfv <- qp_bcsfb * c_brain_vascular_unbound + qt_bcsfb * phf_mv * c_brain_vascular_unbound
     ef_tfv <- qp_bcsfb * c_tfv + qt_bcsfb * phf_csf * c_tfv
 
     # ---- empirical plasma model (forcing function): brain uptake does NOT
@@ -308,7 +308,7 @@ vanValkengoed_2025_morphine_rat_pbpk <- function() {
     # Cc is total plasma (the empirical model); Ccu is unbound plasma, which
     # drives CNS uptake; Cbrain_ecf is the paper's microdialysis endpoint.
     Cc <- c_pl
-    Ccu <- fu * c_pl
+    Cc_unbound <- fu * c_pl
     Cbrain_ecf <- c_ecf
     Cbrain_icf <- c_icf
     Cbrain_csf_lv <- c_lv

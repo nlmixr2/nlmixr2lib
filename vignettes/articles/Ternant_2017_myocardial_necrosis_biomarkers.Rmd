@@ -91,9 +91,9 @@ deviations (omega) and encoded as variances (omega squared).
 
 | Parameter | CK | cTnI | CK-MB | Source |
 |-----------|----|------|-------|--------|
-| `lbtot` (BTOT at AAR = 0, control) | 2120 | 196 | 167 | Table 2 'B TOT' |
-| `cov_trt_btot` (conditioning arm on log BTOT) | -0.43 | -0.56 | -0.75 | Table 2 'Arm on BTOT' |
-| `cov_aar_btot` (AAR on BTOT, per % ACS) | 0.020 | 0.019 | 0.037 | Table 2 'AAR on BTOT' |
+| `lb_total` (BTOT at AAR = 0, control) | 2120 | 196 | 167 | Table 2 'B TOT' |
+| `cov_trt_b_total` (conditioning arm on log BTOT) | -0.43 | -0.56 | -0.75 | Table 2 'Arm on BTOT' |
+| `cov_aar_b_total` (AAR on BTOT, per % ACS) | 0.020 | 0.019 | 0.037 | Table 2 'AAR on BTOT' |
 | `lb0` (level at first sample) | 173 | 0.11 | 43.1 | Table 2 'B1' |
 | `logitfslow` (Fr) | 0.15 | 0.53 | -- | Table 2 'Fr' |
 | `lntr1` (n1) | 2.5 | 2.0 | 1.0 | Table 2 'n1' |
@@ -166,7 +166,7 @@ typical_check <- function(mod, out, aar, trt, tmax) {
   auc <- sum(diff(s$time) * (head(excess, -1) + tail(excess, -1)) / 2)
   data.frame(
     AREA_AT_RISK_PCT = aar, TRT_CONDITIONING = trt,
-    btot = s$btot[1], auc_excess = auc, expected = s$btot[1] / s$kel[1]
+    b_total = s$b_total[1], auc_excess = auc, expected = s$b_total[1] / s$kel[1]
   )
 }
 idchk <- bind_rows(
@@ -188,7 +188,7 @@ The covariate model is exact by construction: the conditioned-to-control
 ```{r arm-ratio}
 arm_ratio <- idchk |>
   group_by(biomarker) |>
-  summarise(ratio = btot[TRT_CONDITIONING == 1] / btot[TRT_CONDITIONING == 0])
+  summarise(ratio = b_total[TRT_CONDITIONING == 1] / b_total[TRT_CONDITIONING == 0])
 stopifnot(isTRUE(all.equal(
   arm_ratio$ratio[match(c("CK", "cTnI", "CK-MB"), arm_ratio$biomarker)],
   exp(c(-0.43, -0.56, -0.75)),
@@ -246,7 +246,7 @@ sim_one <- function(mod, cohort, out, label) {
   )
   as.data.frame(s) |>
     transmute(
-      id, time, TRT_CONDITIONING, AREA_AT_RISK_PCT, btot, brel,
+      id, time, TRT_CONDITIONING, AREA_AT_RISK_PCT, b_total, brel,
       conc = .data[[out]], biomarker = label
     )
 }
@@ -339,13 +339,13 @@ the release peak time (see Assumptions and deviations).
 ## Total released amount by arm (Figure 3)
 
 ```{r btot, fig.width = 8, fig.height = 3.5}
-btot_subj <- sim |> distinct(biomarker, id, arm, AREA_AT_RISK_PCT, btot)
+btot_subj <- sim |> distinct(biomarker, id, arm, AREA_AT_RISK_PCT, b_total)
 btot_subj |>
   group_by(biomarker, arm) |>
-  summarise(median_BTOT = median(btot), .groups = "drop") |>
+  summarise(median_BTOT = median(b_total), .groups = "drop") |>
   tidyr::pivot_wider(names_from = arm, values_from = median_BTOT) |>
   knitr::kable(digits = 0, caption = "Median simulated BTOT by arm (Figure 3, left).")
-ggplot(btot_subj, aes(AREA_AT_RISK_PCT, btot, colour = arm)) +
+ggplot(btot_subj, aes(AREA_AT_RISK_PCT, b_total, colour = arm)) +
   geom_point(alpha = 0.4, size = 0.8) +
   facet_wrap(~biomarker, scales = "free_y") +
   labs(
@@ -360,7 +360,7 @@ fig3_ctl <- data.frame(biomarker = c("CK", "cTnI", "CK-MB"), fig3_control = c(50
 btot_cmp <- btot_subj |>
   dplyr::filter(arm == "Control") |>
   group_by(biomarker) |>
-  summarise(simulated_control = median(btot), .groups = "drop") |>
+  summarise(simulated_control = median(b_total), .groups = "drop") |>
   mutate(biomarker = as.character(biomarker)) |>
   left_join(fig3_ctl, by = "biomarker") |>
   mutate(ratio = simulated_control / fig3_control)

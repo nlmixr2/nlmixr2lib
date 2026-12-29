@@ -33,7 +33,7 @@ Dogra_2021_covid19_hamster_qsp <- function() {
   paper_specific_compartments <- c(
     "yUH",
     "yUI",
-    "vU",
+    "v_upper",
     "yLH",
     "yLI",
     "vL",
@@ -85,7 +85,7 @@ Dogra_2021_covid19_hamster_qsp <- function() {
     "yH0",
     "yK0",
     "yB0",
-    "vU0"
+    "v_upper0"
   )
 
   units <- list(
@@ -104,7 +104,7 @@ Dogra_2021_covid19_hamster_qsp <- function() {
   compartmentData <- list(
     yUH = list(analyte = "healthy ACE2+ target cells (URT)", units = "cells/mL", specimen = "tissue", verified = TRUE),
     yUI = list(analyte = "infected ACE2+ target cells (URT)", units = "cells/mL", specimen = "tissue", verified = TRUE),
-    vU = list(analyte = "SARS-CoV-2 free virus (URT)", units = "virus/mL", specimen = "tissue", verified = TRUE),
+    v_upper = list(analyte = "SARS-CoV-2 free virus (URT)", units = "virus/mL", specimen = "tissue", verified = TRUE),
     yLH = list(analyte = "healthy ACE2+ target cells (LRT)", units = "cells/mL", specimen = "tissue", verified = TRUE),
     yLI = list(analyte = "infected ACE2+ target cells (LRT)", units = "cells/mL", specimen = "tissue", verified = TRUE),
     vL = list(analyte = "SARS-CoV-2 free virus (LRT)", units = "virus/mL", specimen = "tissue", verified = TRUE),
@@ -226,7 +226,7 @@ Dogra_2021_covid19_hamster_qsp <- function() {
     yB0 <- fixed(10^5.9); label("Initial target cells in brain (cells/mL)") # Table 1 hamster 'yB0'
 
     # ---- Initial viral load (Table 1 hamster; log10 value) ----
-    vU0 <- fixed(10^5.7); label("Initial concentration of viral load in URT (virion/mL)") # Table 1 hamster 'vU0'
+    v_upper0 <- fixed(10^5.7); label("Initial concentration of viral load in URT (virion/mL)") # Table 1 hamster 'vU0'
   })
 
   model({
@@ -237,14 +237,14 @@ Dogra_2021_covid19_hamster_qsp <- function() {
     supp <- 1 + epsIFN * IFN
 
     # ---- Upper respiratory tract (URT), eqs 1-3 ----
-    d/dt(yUH) <- -kInfect * yUH * vU
-    d/dt(yUI) <- kInfect * yUH * vU - kdeath_infected * yUI
-    d/dt(vU) <- Pv * yUI / supp - C1 * vU - C2 * vU
+    d/dt(yUH) <- -kInfect * yUH * v_upper
+    d/dt(yUI) <- kInfect * yUH * v_upper - kdeath_infected * yUI
+    d/dt(v_upper) <- Pv * yUI / supp - C1 * v_upper - C2 * v_upper
 
     # ---- Lower respiratory tract (LRT), eqs 4-6 ----
     d/dt(yLH) <- -kInfect * yLH * vL
     d/dt(yLI) <- kInfect * yLH * vL - kdeath_infected * yLI
-    d/dt(vL) <- Pv * yLI / supp + C1 * vU - k_absorption_lrt_plasma * vL - lamLM * vL
+    d/dt(vL) <- Pv * yLI / supp + C1 * v_upper - k_absorption_lrt_plasma * vL - lamLM * vL
 
     # ---- Interferon (innate immunity), eq 7 ----
     d/dt(IFN) <- GIFN + PIFN * (yUI + yLI) - DIFN * IFN
@@ -252,7 +252,7 @@ Dogra_2021_covid19_hamster_qsp <- function() {
     # ---- Gastrointestinal tract (GI), eqs 8-10 ----
     d/dt(yGH) <- -kInfect * yGH * vG
     d/dt(yGI) <- kInfect * yGH * vG - kdeath_infected * yGI
-    d/dt(vG) <- Pv * yGI / supp + C2 * vU - A2 * vG
+    d/dt(vG) <- Pv * yGI / supp + C2 * v_upper - A2 * vG
 
     # ---- Mononuclear phagocytic system (MPS = liver + spleen), eqs 11-13 ----
     d/dt(yMH) <- -kInfect * yMH * vM
@@ -288,11 +288,11 @@ Dogra_2021_covid19_hamster_qsp <- function() {
     yHH(0) <- yH0
     yKH(0) <- yK0
     yBH(0) <- yB0
-    vU(0) <- vU0
+    v_upper(0) <- v_upper0
     IFN(0) <- GIFN / DIFN
 
     # ---- Reported outputs ----
-    viralURT <- vU
+    viralURT <- v_upper
     viralLRT <- vL
     viralGI <- vG
     viralMPS <- vM

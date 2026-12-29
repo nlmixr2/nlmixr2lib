@@ -648,13 +648,13 @@ Hsin_2023_selatogrel <- function() {
     c_prasam_nm <- Cc_prasam / mw_prasam * 1000
     Cc_ticagrelor <- central_ticagrelor / vc_ticagrelor * 1000
     Cc_tam <- central_tam / vc_tam * 1000
-    c_tictot_nm <- Cc_ticagrelor / mw_ticagrelor * 1000 + Cc_tam / mw_tam * 1000
+    c_tic_total_nm <- Cc_ticagrelor / mw_ticagrelor * 1000 + Cc_tam / mw_tam * 1000
 
     # Cumulative-effect modulation of selatogrel and prasugrel binding
     fcum <- cumeffect^hill_cum / (ec50_cum^hill_cum + cumeffect^hill_cum)
     fk_sel <- 1 + emax_kon * fcum
     fk_prasam <- 1 + emax_kon_prasam * fcum
-    rbound <- complex + complex_h4 + complex_prasam + complex_ticagrelor +
+    target_bound <- complex + complex_h4 + complex_prasam + complex_ticagrelor +
       complex_sel_ticagrelor + complex_prasam_ticagrelor
 
     # Selatogrel PK
@@ -697,10 +697,10 @@ Hsin_2023_selatogrel <- function() {
     # to the free receptor only, and the clopidogrel/ticagrelor complex has no
     # kCum input, as drawn in Figure A1.
     b_sel <- kon * c_sel_nm
-    b_ticagrelor <- kon_ticagrelor * c_tictot_nm
+    b_ticagrelor <- kon_ticagrelor * c_tic_total_nm
     b_h4 <- kon_h4 * c_h4_nm
     b_prasam <- kon_prasam * c_prasam_nm
-    d/dt(cumeffect) <- k_cumulative * rbound / rbase_target - k_cumulative * cumeffect
+    d/dt(cumeffect) <- k_cumulative * target_bound / rbase_target - k_cumulative * cumeffect
     d/dt(complex) <- b_sel * fk_sel * target - koff * complex -
       b_ticagrelor * complex + koff_ticagrelor2 * complex_sel_ticagrelor - kout * complex
     d/dt(complex_h4) <- b_h4 * target - b_ticagrelor * complex_h4 +

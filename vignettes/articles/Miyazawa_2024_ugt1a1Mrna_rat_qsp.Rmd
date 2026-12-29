@@ -151,7 +151,7 @@ ss_check <- lapply(c(250, 500, 1000), function(b0) {
   data.frame(
     bil_ic = b0,
     time = s$time,
-    totalBil = s$totalBil,
+    bil_total = s$bil_total,
     bil = s$bil,
     bil_mg = s$bil_mg
   )
@@ -160,7 +160,7 @@ ss_check <- lapply(c(250, 500, 1000), function(b0) {
 
 ss_end <- ss_check |>
   dplyr::filter(time == max(time))
-stopifnot(max(abs(ss_end$totalBil / bil_ss_analytic - 1)) < 1e-4)
+stopifnot(max(abs(ss_end$bil_total / bil_ss_analytic - 1)) < 1e-4)
 
 # 2. Closed-system LNP mass conservation (sinks set to 0, recycling active)
 m_cons <- mod |>
@@ -187,7 +187,7 @@ tibble::tibble(
     "1.000000 nmol"
   ),
   Observed = c(
-    paste(sprintf("%.2f", ss_end$totalBil), collapse = " / "),
+    paste(sprintf("%.2f", ss_end$bil_total), collapse = " / "),
     sprintf("max |total - 1| = %.2e nmol", max_mass_err)
   )
 ) |>
@@ -216,18 +216,18 @@ sim_juv <- rxode2::rxSolve(mod_norec |> ini(bil_ic = 310), events = ev_juv) |>
 
 # Deterministic benchmark checks against Figure 3A-F
 stopifnot(
-  max(sim_juv$totalUgt) > 25 && max(sim_juv$totalUgt) < 40,
-  sim_juv$totalBil[sim_juv$time == 24] < 60,
-  sim_juv$totalBil[sim_juv$time == 72] < 50
+  max(sim_juv$ugt_total) > 25 && max(sim_juv$ugt_total) < 40,
+  sim_juv$bil_total[sim_juv$time == 24] < 60,
+  sim_juv$bil_total[sim_juv$time == 72] < 50
 )
 
 fig3af_df <- sim_juv |>
-  dplyr::select(day, plasmaMrna, totalLiverMrna, totalUgt, totalBil, totalIbil, totalDbil) |>
+  dplyr::select(day, plasmaMrna, liverMrna_total, ugt_total, bil_total, ibil_total, dbil_total) |>
   tidyr::pivot_longer(-day, names_to = "panel", values_to = "value") |>
   dplyr::mutate(
     panel = factor(
       panel,
-      levels = c("plasmaMrna", "totalLiverMrna", "totalUgt", "totalBil", "totalIbil", "totalDbil"),
+      levels = c("plasmaMrna", "liverMrna_total", "ugt_total", "bil_total", "ibil_total", "dbil_total"),
       labels = c(
         "A: Plasma mRNA (nmol)",
         "B: Liver mRNA (nmol/g)",
@@ -292,7 +292,7 @@ sim_q2w <- rxode2::rxSolve(mod_norec, events = ev_q2w, keep = "regimen") |>
   as.data.frame() |>
   dplyr::mutate(day = time / 24)
 
-ggplot(sim_q2w, aes(day, totalBil)) +
+ggplot(sim_q2w, aes(day, bil_total)) +
   geom_line(color = "#1f77b4", linewidth = 0.85) +
   facet_wrap(~regimen, ncol = 3) +
   coord_cartesian(ylim = c(0, 700)) +
@@ -407,7 +407,7 @@ ev_200 <- dplyr::bind_rows(
 
 run_case <- function(label, panel, m_obj) {
   s <- rxode2::rxSolve(m_obj, events = ev_200) |> as.data.frame()
-  data.frame(panel = panel, case = label, time = s$time, totalHepUgt = s$totalHepUgt)
+  data.frame(panel = panel, case = label, time = s$time, hepUgt_total = s$hepUgt_total)
 }
 
 fig56_df <- dplyr::bind_rows(
@@ -423,7 +423,7 @@ fig56_df <- dplyr::bind_rows(
   run_case("0.4x kescape", "Figure 6B: Endosomal degradation vs. escape", mod_norec |> ini(kescape = 0.0056 * 0.4))
 )
 
-ggplot(fig56_df, aes(time, totalHepUgt, color = case)) +
+ggplot(fig56_df, aes(time, hepUgt_total, color = case)) +
   geom_line(linewidth = 0.85) +
   facet_wrap(~panel, scales = "free_y") +
   labs(
@@ -557,7 +557,7 @@ eval_schedule <- function(schedule_label, tau_days, doses_mgkg) {
       as.data.frame()
     eff <- sim_v |>
       dplyr::group_by(id) |>
-      dplyr::summarise(frac_below = mean(totalBil < 100), .groups = "drop") |>
+      dplyr::summarise(frac_below = mean(bil_total < 100), .groups = "drop") |>
       dplyr::summarise(pct_eff = 100 * mean(frac_below > 0.80)) |>
       dplyr::pull(pct_eff)
 

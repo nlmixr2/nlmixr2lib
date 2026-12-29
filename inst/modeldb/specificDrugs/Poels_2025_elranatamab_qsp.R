@@ -345,15 +345,15 @@ Poels_2025_elranatamab_qsp <- function() {
     # =================================================================
     # 5. Receptor pools (Suppl Eqs 8-9, 20-23)
     # =================================================================
-    mm_tot <- cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3
+    mm_total <- cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3
 
-    cd3_tot_central  <- tcell_central * cd3_density * recpt_to_pm             # Suppl Eq 8
-    cd3_free_central <- cd3_tot_central - drug_cd3_central                    # Suppl Eq 9
+    cd3_central_total  <- tcell_central * cd3_density * recpt_to_pm             # Suppl Eq 8
+    cd3_central_unbound <- cd3_central_total - drug_cd3_central                    # Suppl Eq 9
 
-    cd3_tot_bonemarrow  <- tcell_bonemarrow * cd3_density * recpt_to_pm                 # Suppl Eq 20
-    bcma_tot_bonemarrow <- mm_tot * bcma_density * recpt_to_pm                     # Suppl Eq 21
-    bcma_free_bonemarrow <- bcma_tot_bonemarrow - drug_bcma_bonemarrow - trimer              # Suppl Eq 22
-    cd3_free_bonemarrow  <- cd3_tot_bonemarrow - drug_cd3_bonemarrow - trimer                # Suppl Eq 23
+    cd3_bonemarrow_total  <- tcell_bonemarrow * cd3_density * recpt_to_pm                 # Suppl Eq 20
+    bcma_bonemarrow_total <- mm_total * bcma_density * recpt_to_pm                     # Suppl Eq 21
+    bcma_bonemarrow_unbound <- bcma_bonemarrow_total - drug_bcma_bonemarrow - trimer              # Suppl Eq 22
+    cd3_bonemarrow_unbound  <- cd3_bonemarrow_total - drug_cd3_bonemarrow - trimer                # Suppl Eq 23
 
     # =================================================================
     # 6. Trimer-driven kill with time-dependent resistance
@@ -400,7 +400,7 @@ Poels_2025_elranatamab_qsp <- function() {
 
     d/dt(central) <- ka * depot / vc - k12 * central + k21 * vp / vc * peripheral1 -
       kon_bcma * central * target + koff_bcma * complex -
-      kon_cd3 * central * cd3_free_central + koff_cd3 * drug_cd3_central -
+      kon_cd3 * central * cd3_central_unbound + koff_cd3 * drug_cd3_central -
       ktr_ab_c_bone_marrow * central + ktr_ab_bone_marrow_c * v_bone_marrow / vc * bonemarrow -
       kel * central                                                           # Suppl Eq 1
 
@@ -415,7 +415,7 @@ Poels_2025_elranatamab_qsp <- function() {
       ktr_sbcma_bone_marrow_c * v_bone_marrow / vc * complex_bonemarrow - kel * complex # Suppl Eq 4
 
     d/dt(drug_cd3_central) <-
-      kon_cd3 * central * cd3_free_central - koff_cd3 * drug_cd3_central      # Suppl Eq 5
+      kon_cd3 * central * cd3_central_unbound - koff_cd3 * drug_cd3_central      # Suppl Eq 5
 
     d/dt(tcell_central) <-
       kel_tc * tcell0_central - (kel_tc + ktc_c_bm) * tcell_central +
@@ -426,25 +426,25 @@ Poels_2025_elranatamab_qsp <- function() {
       kdeg_cyt * cytokine_central                                             # Suppl Eq 7
 
     # --- Paraproteins (Suppl Eqs 11-12) ------------------------------
-    d/dt(mprotein) <- kdeg_mprotein * (mprotein0 / mm0) * mm_tot - kdeg_mprotein * mprotein  # Suppl Eq 11
-    d/dt(flc)      <- kdeg_flc * (flc0 / mm0) * mm_tot - kdeg_flc * flc                      # Suppl Eq 12
+    d/dt(mprotein) <- kdeg_mprotein * (mprotein0 / mm0) * mm_total - kdeg_mprotein * mprotein  # Suppl Eq 11
+    d/dt(flc)      <- kdeg_flc * (flc0 / mm0) * mm_total - kdeg_flc * flc                      # Suppl Eq 12
 
     # --- Bone marrow drug and sBCMA (Suppl Eqs 13-14) ----------------
     d/dt(bonemarrow) <-
       koff_bcma * complex_bonemarrow - kon_bcma * bonemarrow * target_bonemarrow +
-      koff_cd3 * drug_cd3_bonemarrow - kon_cd3 * bonemarrow * cd3_free_bonemarrow +
-      koff_bcma * drug_bcma_bonemarrow - kon_bcma * bonemarrow * bcma_free_bonemarrow -
+      koff_cd3 * drug_cd3_bonemarrow - kon_cd3 * bonemarrow * cd3_bonemarrow_unbound +
+      koff_bcma * drug_bcma_bonemarrow - kon_bcma * bonemarrow * bcma_bonemarrow_unbound -
       ktr_ab_bone_marrow_c * bonemarrow + ktr_ab_c_bone_marrow * vc / v_bone_marrow * central                  # Suppl Eq 13
 
     d/dt(target_bonemarrow) <-
-      kdeg_sbcma * vc / v_bone_marrow * (sbcma0_central / mm0) * mm_tot -
+      kdeg_sbcma * vc / v_bone_marrow * (sbcma0_central / mm0) * mm_total -
       ktr_sbcma_bone_marrow_c * target_bonemarrow -
       kon_bcma * bonemarrow * target_bonemarrow + koff_bcma * complex_bonemarrow           # Suppl Eq 14
 
     # --- Dimers and trimer in bone marrow (Suppl Eqs 15-19) ----------
     d/dt(drug_bcma_bonemarrow) <-
-      kon_bcma * bonemarrow * bcma_free_bonemarrow - koff_bcma * drug_bcma_bonemarrow -
-      kon_cd3 * drug_bcma_bonemarrow * cd3_free_bonemarrow + koff_cd3 * trimer          # Suppl Eq 15
+      kon_bcma * bonemarrow * bcma_bonemarrow_unbound - koff_bcma * drug_bcma_bonemarrow -
+      kon_cd3 * drug_bcma_bonemarrow * cd3_bonemarrow_unbound + koff_cd3 * trimer          # Suppl Eq 15
 
     # Suppl Eq 17 puts the factor VBM/Vc on the loss of the marrow drug-sBCMA
     # dimer as well as on its gain in central (Eq 4). The free-drug pair
@@ -456,16 +456,16 @@ Poels_2025_elranatamab_qsp <- function() {
       ktr_sbcma_bone_marrow_c * v_bone_marrow / vc * complex_bonemarrow                            # Suppl Eqs 16-17
 
     d/dt(drug_cd3_bonemarrow) <-
-      kon_cd3 * bonemarrow * cd3_free_bonemarrow - koff_cd3 * drug_cd3_bonemarrow -
-      kon_bcma * drug_cd3_bonemarrow * bcma_free_bonemarrow + koff_bcma * trimer        # Suppl Eq 18
+      kon_cd3 * bonemarrow * cd3_bonemarrow_unbound - koff_cd3 * drug_cd3_bonemarrow -
+      kon_bcma * drug_cd3_bonemarrow * bcma_bonemarrow_unbound + koff_bcma * trimer        # Suppl Eq 18
 
     d/dt(trimer) <-
-      kon_bcma * drug_cd3_bonemarrow * bcma_free_bonemarrow - koff_bcma * trimer +
-      kon_cd3 * drug_bcma_bonemarrow * cd3_free_bonemarrow - koff_cd3 * trimer          # Suppl Eq 19
+      kon_bcma * drug_cd3_bonemarrow * bcma_bonemarrow_unbound - koff_bcma * trimer +
+      kon_cd3 * drug_bcma_bonemarrow * cd3_bonemarrow_unbound - koff_cd3 * trimer          # Suppl Eq 19
 
     # --- Myeloma cells: Simeoni growth with transduction chain --------
-    growth_num <- tumor_exp_growth * (1 - mm_tot / mm_max)
-    growth_den <- (1 + (tumor_exp_growth / kg1 * mm_tot)^psi_switch)^(1 / psi_switch)
+    growth_num <- tumor_exp_growth * (1 - mm_total / mm_max)
+    growth_den <- (1 + (tumor_exp_growth / kg1 * mm_total)^psi_switch)^(1 / psi_switch)
     d/dt(cycling_cells)  <- growth_num / growth_den * cycling_cells - kmkill_rate * cycling_cells  # Suppl Eq 24
     d/dt(damaged_cells1) <- kmkill_rate * cycling_cells - 4 / tau_mm * damaged_cells1              # Suppl Eq 25
     d/dt(damaged_cells2) <- 4 / tau_mm * (damaged_cells1 - damaged_cells2)                         # Suppl Eq 26
@@ -539,14 +539,14 @@ Poels_2025_elranatamab_qsp <- function() {
     # 11. Observations
     # =================================================================
     Cc          <- central                                                   # free elranatamab in serum (pM)
-    CcTotal     <- central + complex + drug_cd3_central           # total-analyte assay equivalent (pM)
-    sbcmaFree   <- target / sbcma_pm_per_ngml                         # free serum sBCMA (ng/mL)
+    Cc_total     <- central + complex + drug_cd3_central           # total-analyte assay equivalent (pM)
+    sbcma_unbound   <- target / sbcma_pm_per_ngml                         # free serum sBCMA (ng/mL)
     mProtein    <- mprotein                                                  # serum M-protein (g/L)
     flcSerum    <- flc                                                       # involved serum FLC (mg/L)
     cytokineSerum <- cytokine_central                                        # serum IL-6-like cytokine (pg/mL)
-    tumorBurden <- mm_tot                                                    # total myeloma burden in marrow (cells/uL)
+    tumorBurden <- mm_total                                                    # total myeloma burden in marrow (cells/uL)
     # "Effective binding ratio" of the Results text: trimers per BCMA receptor.
-    bindingRatio <- trimer / (bcma_tot_bonemarrow + eps_kill)
+    bindingRatio <- trimer / (bcma_bonemarrow_total + eps_kill)
     # R_trimer of Supplementary Eq 39: trimer per BCMA-bound drug complex.
     trimerFraction <- trimer / (trimer + drug_bcma_bonemarrow + eps_kill)
 

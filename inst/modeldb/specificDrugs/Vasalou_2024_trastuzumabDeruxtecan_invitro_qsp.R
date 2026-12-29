@@ -15,7 +15,7 @@ Vasalou_2024_trastuzumabDeruxtecan_invitro_qsp <- function() {
   # canonical compartment.
   paper_specific_compartments <- c(
     "media_adc",
-    "cell_bound_adc",
+    "cell_adc_bound",
     "cell_endo_adc",
     "cell_dxd",
     "media_dxd",
@@ -28,7 +28,7 @@ Vasalou_2024_trastuzumabDeruxtecan_invitro_qsp <- function() {
 
   compartmentData <- list(
     media_adc = list(analyte = "trastuzumab deruxtecan", units = "nmol", specimen = "not applicable", verified = TRUE),
-    cell_bound_adc = list(
+    cell_adc_bound = list(
       analyte = "trastuzumab deruxtecan-HER2 complex",
       units = "molecules per cell",
       specimen = "not applicable",
@@ -93,17 +93,17 @@ Vasalou_2024_trastuzumabDeruxtecan_invitro_qsp <- function() {
     dar(0) <- dar0
 
     # Eq 2 (multiplied through by MV so the state is an amount)
-    d/dt(media_adc) <- (-kon * cm_adc * (ag_cell - cell_bound_adc) +
-      koff * cell_bound_adc) * ncell * sf - kdec * media_adc
+    d/dt(media_adc) <- (-kon * cm_adc * (ag_cell - cell_adc_bound) +
+      koff * cell_adc_bound) * ncell * sf - kdec * media_adc
     # Eqs 3-5: molecules per cell
-    d/dt(cell_bound_adc) <- kon * cm_adc * (ag_cell - cell_bound_adc) -
-      (koff + kint + kdec) * cell_bound_adc
-    d/dt(cell_endo_adc) <- kint * cell_bound_adc - kdeg * cell_endo_adc
+    d/dt(cell_adc_bound) <- kon * cm_adc * (ag_cell - cell_adc_bound) -
+      (koff + kint + kdec) * cell_adc_bound
+    d/dt(cell_endo_adc) <- kint * cell_adc_bound - kdeg * cell_endo_adc
     d/dt(cell_dxd) <- kdeg * cell_endo_adc * dar +
       k_diffusion_dxd * vcell / mv * media_dxd / sf - k_diffusion_dxd * cell_dxd
     # Eq 6: medium DXd amount (nmol)
     d/dt(media_dxd) <- kdec * cm_adc * dar * mv +
-      (k_diffusion_dxd * cell_dxd + kdec * cell_bound_adc * dar) * ncell * sf -
+      (k_diffusion_dxd * cell_dxd + kdec * cell_adc_bound * dar) * ncell * sf -
       k_diffusion_dxd * vcell / mv * ncell * media_dxd
     # Eq 7
     d/dt(dar) <- -kdec * dar

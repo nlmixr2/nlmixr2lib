@@ -276,7 +276,7 @@ stopifnot(
   titration engine.
 * **Unit conversion.** 1 U icodec = 6 nmol is taken from the 700 U/mL
   (4,200 nmol/mL) formulation strength reported in the icodec literature, not
-  from this paper; it is carried as `nmol_per_u` so that doses entered in units
+  from this paper; it is carried as `nmol_per_unit` so that doses entered in units
   produce insulin-action concentrations in the nmol/L units of `SLOPE`/`alpha`.
 * **`alpha` reparameterised as `ec50 = 1/alpha`** for the canonical hyperbolic
   form; the numeric SMBG relationship is unchanged.

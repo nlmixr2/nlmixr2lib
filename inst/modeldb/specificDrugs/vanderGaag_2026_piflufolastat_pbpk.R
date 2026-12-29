@@ -42,7 +42,8 @@ vanderGaag_2026_piflufolastat_pbpk <- function() {
   dosing <- "venous"
 
   paper_specific_compartment_pattern <- c(
-    "^(vasc|int|bound|intern|rfree)_",
+    "^(vasc|int|intern)_",
+    "_(bound|target_unbound)$",
     "^(venous|arterial|lumen_kidney|released)$"
   )
 
@@ -145,7 +146,7 @@ vanderGaag_2026_piflufolastat_pbpk <- function() {
   )
 
   # Every state holds an amount in nmol: free, bound or internalised ligand,
-  # or (rfree_*) unoccupied PSMA receptors.
+  # or (`<organ>_target_unbound`) unoccupied PSMA receptors.
   .lig <- "[18F]F-piflufolastat"
   .psma <- c(
     "tumor1",
@@ -167,17 +168,17 @@ vanderGaag_2026_piflufolastat_pbpk <- function() {
     paste0("vasc_", c(.psma, .npsma, "brain")),
     paste0("int_", c(.psma[-11], .npsma)),
     "lumen_kidney",
-    paste0("bound_", .psma),
+    paste0(.psma, "_bound"),
     paste0("intern_", .psma),
-    paste0("rfree_", .psma),
+    paste0(.psma, "_target_unbound"),
     "urine",
     "released"
   )
   .analyte <- ifelse(
-    grepl("^rfree_", .cmt),
+    grepl("_target_unbound$", .cmt),
     "PSMA (free receptor)",
     ifelse(
-      grepl("^bound_", .cmt),
+      grepl("_bound$", .cmt),
       paste(.lig, "bound to PSMA"),
       ifelse(grepl("^intern_", .cmt), paste(.lig, "(internalised)"), .lig)
     )
@@ -337,7 +338,7 @@ vanderGaag_2026_piflufolastat_pbpk <- function() {
     vi_rest <- vtot_rest * 0.1712696
 
     # ---- Serum flows (Table S1) ----------------------------------------------
-    ftot <- vser * 1.23
+    q_total <- vser * 1.23
     fdens_tumorrest <- xf_tumorrest * (fdens_tumor1 + fdens_tumor2) / 2
     fdens_prostate <- 0.18 * (1 - hfrac)
     fq_tumor1 <- fdens_tumor1 * vtot_tumor1
@@ -345,20 +346,20 @@ vanderGaag_2026_piflufolastat_pbpk <- function() {
     fq_tumorrest <- fdens_tumorrest * vtot_tumorrest # Table S1 prints F_dens,pro here; see Errata
     fq_prostate <- fdens_prostate * vtot_prostate
     fq_kidney <- (4.3 - 0.026 * AGE) * vtot_kidney * (1 - hfrac)
-    fq_liver <- 0.065 * ftot
-    fq_spleen <- 0.03 * ftot
-    fq_gi <- 0.16 * ftot
+    fq_liver <- 0.065 * q_total
+    fq_spleen <- 0.03 * q_total
+    fq_gi <- 0.16 * q_total
     fq_parotid <- 0.16 * vtot_parotid
     fq_submandibular <- 0.16 * vtot_submandibular
     fq_lacrimal <- 0.16 * vtot_lacrimal
-    fq_redmarrow <- 0.03 * ftot
-    fq_muscle <- 0.17 * ftot
-    fq_skin <- 0.05 * ftot
-    fq_brain <- 0.12 * ftot
-    fq_adipose <- 0.05 * ftot
-    fq_heart <- 0.04 * ftot
-    fq_bone <- 0.05 * ftot
-    fq_rest <- ftot - (fq_tumor1 + fq_tumor2 + fq_tumorrest + fq_prostate +
+    fq_redmarrow <- 0.03 * q_total
+    fq_muscle <- 0.17 * q_total
+    fq_skin <- 0.05 * q_total
+    fq_brain <- 0.12 * q_total
+    fq_adipose <- 0.05 * q_total
+    fq_heart <- 0.04 * q_total
+    fq_bone <- 0.05 * q_total
+    fq_rest <- q_total - (fq_tumor1 + fq_tumor2 + fq_tumorrest + fq_prostate +
       fq_kidney + fq_liver + fq_spleen + fq_gi + fq_parotid + fq_submandibular +
       fq_lacrimal + fq_redmarrow + fq_muscle + fq_skin + fq_brain + fq_adipose +
       fq_heart + fq_bone)
@@ -396,17 +397,17 @@ vanderGaag_2026_piflufolastat_pbpk <- function() {
     rdens_liver <- rdens_prostate * 0.05
     rdens_spleen <- rdens_kidney * 0.2
     rdens_gi <- rdens_prostate * 0.06
-    rfree_tumor1(0) <- rdens_tumor1 * vtot_tumor1
-    rfree_tumor2(0) <- rdens_tumor2 * vtot_tumor2
-    rfree_tumorrest(0) <- rdens_tumorrest * vtot_tumorrest
-    rfree_prostate(0) <- rdens_prostate * vtot_prostate
-    rfree_kidney(0) <- rdens_kidney * vtot_kidney
-    rfree_liver(0) <- rdens_liver * vtot_liver
-    rfree_spleen(0) <- rdens_spleen * vtot_spleen
-    rfree_gi(0) <- rdens_gi * vtot_gi
-    rfree_parotid(0) <- rdens_parotid * vtot_parotid
-    rfree_submandibular(0) <- rdens_parotid * vtot_submandibular
-    rfree_lacrimal(0) <- rdens_parotid * vtot_lacrimal
+    tumor1_target_unbound(0) <- rdens_tumor1 * vtot_tumor1
+    tumor2_target_unbound(0) <- rdens_tumor2 * vtot_tumor2
+    tumorrest_target_unbound(0) <- rdens_tumorrest * vtot_tumorrest
+    prostate_target_unbound(0) <- rdens_prostate * vtot_prostate
+    kidney_target_unbound(0) <- rdens_kidney * vtot_kidney
+    liver_target_unbound(0) <- rdens_liver * vtot_liver
+    spleen_target_unbound(0) <- rdens_spleen * vtot_spleen
+    gi_target_unbound(0) <- rdens_gi * vtot_gi
+    parotid_target_unbound(0) <- rdens_parotid * vtot_parotid
+    submandibular_target_unbound(0) <- rdens_parotid * vtot_submandibular
+    lacrimal_target_unbound(0) <- rdens_parotid * vtot_lacrimal
 
     cart <- arterial / vser_art
 
@@ -419,11 +420,11 @@ vanderGaag_2026_piflufolastat_pbpk <- function() {
       fq_muscle * vasc_muscle / vv_muscle + fq_skin * vasc_skin / vv_skin +
       fq_brain * vasc_brain / vv_brain + fq_adipose * vasc_adipose / vv_adipose +
       fq_heart * vasc_heart / vv_heart + fq_bone * vasc_bone / vv_bone +
-      fq_rest * vasc_rest / vv_rest - ftot * venous / vser_ven
-    d/dt(arterial) <- ftot * vasc_lungs / vv_lungs - ftot * cart
+      fq_rest * vasc_rest / vv_rest - q_total * venous / vser_ven
+    d/dt(arterial) <- q_total * vasc_lungs / vv_lungs - q_total * cart
 
     # ---- Lungs (Suppl. Eq 4, 9) ----------------------------------------------
-    d/dt(vasc_lungs) <- ftot * (venous / vser_ven - vasc_lungs / vv_lungs) +
+    d/dt(vasc_lungs) <- q_total * (venous / vser_ven - vasc_lungs / vv_lungs) +
       ps_lungs * (int_lungs / vi_lungs - vasc_lungs / vv_lungs)
     d/dt(int_lungs) <- ps_lungs * (vasc_lungs / vv_lungs - int_lungs / vi_lungs)
 
@@ -431,84 +432,84 @@ vanderGaag_2026_piflufolastat_pbpk <- function() {
     d/dt(vasc_tumor1) <- fq_tumor1 * (cart - vasc_tumor1 / vv_tumor1) +
       ps_tumor1 * (int_tumor1 / vi_tumor1 - vasc_tumor1 / vv_tumor1)
     d/dt(int_tumor1) <- ps_tumor1 * (vasc_tumor1 / vv_tumor1 - int_tumor1 / vi_tumor1) -
-      kon * int_tumor1 * rfree_tumor1 / vi_tumor1 + koff * bound_tumor1
-    d/dt(bound_tumor1) <- kon * int_tumor1 * rfree_tumor1 / vi_tumor1 - (koff + kint) * bound_tumor1
-    d/dt(intern_tumor1) <- kint * bound_tumor1 - krel_tumor * intern_tumor1
-    d/dt(rfree_tumor1) <- (koff + kint) * bound_tumor1 - kon * int_tumor1 * rfree_tumor1 / vi_tumor1
+      kon * int_tumor1 * tumor1_target_unbound / vi_tumor1 + koff * tumor1_bound
+    d/dt(tumor1_bound) <- kon * int_tumor1 * tumor1_target_unbound / vi_tumor1 - (koff + kint) * tumor1_bound
+    d/dt(intern_tumor1) <- kint * tumor1_bound - krel_tumor * intern_tumor1
+    d/dt(tumor1_target_unbound) <- (koff + kint) * tumor1_bound - kon * int_tumor1 * tumor1_target_unbound / vi_tumor1
 
     d/dt(vasc_tumor2) <- fq_tumor2 * (cart - vasc_tumor2 / vv_tumor2) +
       ps_tumor2 * (int_tumor2 / vi_tumor2 - vasc_tumor2 / vv_tumor2)
     d/dt(int_tumor2) <- ps_tumor2 * (vasc_tumor2 / vv_tumor2 - int_tumor2 / vi_tumor2) -
-      kon * int_tumor2 * rfree_tumor2 / vi_tumor2 + koff * bound_tumor2
-    d/dt(bound_tumor2) <- kon * int_tumor2 * rfree_tumor2 / vi_tumor2 - (koff + kint) * bound_tumor2
-    d/dt(intern_tumor2) <- kint * bound_tumor2 - krel_tumor * intern_tumor2
-    d/dt(rfree_tumor2) <- (koff + kint) * bound_tumor2 - kon * int_tumor2 * rfree_tumor2 / vi_tumor2
+      kon * int_tumor2 * tumor2_target_unbound / vi_tumor2 + koff * tumor2_bound
+    d/dt(tumor2_bound) <- kon * int_tumor2 * tumor2_target_unbound / vi_tumor2 - (koff + kint) * tumor2_bound
+    d/dt(intern_tumor2) <- kint * tumor2_bound - krel_tumor * intern_tumor2
+    d/dt(tumor2_target_unbound) <- (koff + kint) * tumor2_bound - kon * int_tumor2 * tumor2_target_unbound / vi_tumor2
 
     d/dt(vasc_tumorrest) <- fq_tumorrest * (cart - vasc_tumorrest / vv_tumorrest) +
       ps_tumorrest * (int_tumorrest / vi_tumorrest - vasc_tumorrest / vv_tumorrest)
     d/dt(int_tumorrest) <- ps_tumorrest * (vasc_tumorrest / vv_tumorrest - int_tumorrest / vi_tumorrest) -
-      kon * int_tumorrest * rfree_tumorrest / vi_tumorrest + koff * bound_tumorrest
-    d/dt(bound_tumorrest) <- kon * int_tumorrest * rfree_tumorrest / vi_tumorrest - (koff + kint) * bound_tumorrest
-    d/dt(intern_tumorrest) <- kint * bound_tumorrest - krel_tumor * intern_tumorrest
-    d/dt(rfree_tumorrest) <- (koff + kint) * bound_tumorrest - kon * int_tumorrest * rfree_tumorrest / vi_tumorrest
+      kon * int_tumorrest * tumorrest_target_unbound / vi_tumorrest + koff * tumorrest_bound
+    d/dt(tumorrest_bound) <- kon * int_tumorrest * tumorrest_target_unbound / vi_tumorrest - (koff + kint) * tumorrest_bound
+    d/dt(intern_tumorrest) <- kint * tumorrest_bound - krel_tumor * intern_tumorrest
+    d/dt(tumorrest_target_unbound) <- (koff + kint) * tumorrest_bound - kon * int_tumorrest * tumorrest_target_unbound / vi_tumorrest
 
     d/dt(vasc_prostate) <- fq_prostate * (cart - vasc_prostate / vv_prostate) +
       ps_prostate * (int_prostate / vi_prostate - vasc_prostate / vv_prostate)
     d/dt(int_prostate) <- ps_prostate * (vasc_prostate / vv_prostate - int_prostate / vi_prostate) -
-      kon * int_prostate * rfree_prostate / vi_prostate + koff * bound_prostate
-    d/dt(bound_prostate) <- kon * int_prostate * rfree_prostate / vi_prostate - (koff + kint) * bound_prostate
-    d/dt(intern_prostate) <- kint * bound_prostate - krel_kidney * intern_prostate
-    d/dt(rfree_prostate) <- (koff + kint) * bound_prostate - kon * int_prostate * rfree_prostate / vi_prostate
+      kon * int_prostate * prostate_target_unbound / vi_prostate + koff * prostate_bound
+    d/dt(prostate_bound) <- kon * int_prostate * prostate_target_unbound / vi_prostate - (koff + kint) * prostate_bound
+    d/dt(intern_prostate) <- kint * prostate_bound - krel_kidney * intern_prostate
+    d/dt(prostate_target_unbound) <- (koff + kint) * prostate_bound - kon * int_prostate * prostate_target_unbound / vi_prostate
 
     # Liver receives arterial, splenic and GI inflow (Suppl. Eq 5)
     d/dt(vasc_liver) <- fq_liver * cart + fq_spleen * vasc_spleen / vv_spleen +
       fq_gi * vasc_gi / vv_gi - fq_portal * vasc_liver / vv_liver +
       ps_liver * (int_liver / vi_liver - vasc_liver / vv_liver)
     d/dt(int_liver) <- ps_liver * (vasc_liver / vv_liver - int_liver / vi_liver) -
-      kon * int_liver * rfree_liver / vi_liver + koff * bound_liver
-    d/dt(bound_liver) <- kon * int_liver * rfree_liver / vi_liver - (koff + kint) * bound_liver
-    d/dt(intern_liver) <- kint * bound_liver - krel_kidney * intern_liver
-    d/dt(rfree_liver) <- (koff + kint) * bound_liver - kon * int_liver * rfree_liver / vi_liver
+      kon * int_liver * liver_target_unbound / vi_liver + koff * liver_bound
+    d/dt(liver_bound) <- kon * int_liver * liver_target_unbound / vi_liver - (koff + kint) * liver_bound
+    d/dt(intern_liver) <- kint * liver_bound - krel_kidney * intern_liver
+    d/dt(liver_target_unbound) <- (koff + kint) * liver_bound - kon * int_liver * liver_target_unbound / vi_liver
 
     d/dt(vasc_spleen) <- fq_spleen * (cart - vasc_spleen / vv_spleen) +
       ps_spleen * (int_spleen / vi_spleen - vasc_spleen / vv_spleen)
     d/dt(int_spleen) <- ps_spleen * (vasc_spleen / vv_spleen - int_spleen / vi_spleen) -
-      kon * int_spleen * rfree_spleen / vi_spleen + koff * bound_spleen
-    d/dt(bound_spleen) <- kon * int_spleen * rfree_spleen / vi_spleen - (koff + kint) * bound_spleen
-    d/dt(intern_spleen) <- kint * bound_spleen - krel_kidney * intern_spleen
-    d/dt(rfree_spleen) <- (koff + kint) * bound_spleen - kon * int_spleen * rfree_spleen / vi_spleen
+      kon * int_spleen * spleen_target_unbound / vi_spleen + koff * spleen_bound
+    d/dt(spleen_bound) <- kon * int_spleen * spleen_target_unbound / vi_spleen - (koff + kint) * spleen_bound
+    d/dt(intern_spleen) <- kint * spleen_bound - krel_kidney * intern_spleen
+    d/dt(spleen_target_unbound) <- (koff + kint) * spleen_bound - kon * int_spleen * spleen_target_unbound / vi_spleen
 
     d/dt(vasc_gi) <- fq_gi * (cart - vasc_gi / vv_gi) +
       ps_gi * (int_gi / vi_gi - vasc_gi / vv_gi)
     d/dt(int_gi) <- ps_gi * (vasc_gi / vv_gi - int_gi / vi_gi) -
-      kon * int_gi * rfree_gi / vi_gi + koff * bound_gi
-    d/dt(bound_gi) <- kon * int_gi * rfree_gi / vi_gi - (koff + kint) * bound_gi
-    d/dt(intern_gi) <- kint * bound_gi - krel_kidney * intern_gi
-    d/dt(rfree_gi) <- (koff + kint) * bound_gi - kon * int_gi * rfree_gi / vi_gi
+      kon * int_gi * gi_target_unbound / vi_gi + koff * gi_bound
+    d/dt(gi_bound) <- kon * int_gi * gi_target_unbound / vi_gi - (koff + kint) * gi_bound
+    d/dt(intern_gi) <- kint * gi_bound - krel_kidney * intern_gi
+    d/dt(gi_target_unbound) <- (koff + kint) * gi_bound - kon * int_gi * gi_target_unbound / vi_gi
 
     d/dt(vasc_parotid) <- fq_parotid * (cart - vasc_parotid / vv_parotid) +
       ps_parotid * (int_parotid / vi_parotid - vasc_parotid / vv_parotid)
     d/dt(int_parotid) <- ps_parotid * (vasc_parotid / vv_parotid - int_parotid / vi_parotid) -
-      kon * int_parotid * rfree_parotid / vi_parotid + koff * bound_parotid
-    d/dt(bound_parotid) <- kon * int_parotid * rfree_parotid / vi_parotid - (koff + kint) * bound_parotid
-    d/dt(intern_parotid) <- kint * bound_parotid - krel_parotid * intern_parotid
-    d/dt(rfree_parotid) <- (koff + kint) * bound_parotid - kon * int_parotid * rfree_parotid / vi_parotid
+      kon * int_parotid * parotid_target_unbound / vi_parotid + koff * parotid_bound
+    d/dt(parotid_bound) <- kon * int_parotid * parotid_target_unbound / vi_parotid - (koff + kint) * parotid_bound
+    d/dt(intern_parotid) <- kint * parotid_bound - krel_parotid * intern_parotid
+    d/dt(parotid_target_unbound) <- (koff + kint) * parotid_bound - kon * int_parotid * parotid_target_unbound / vi_parotid
 
     d/dt(vasc_submandibular) <- fq_submandibular * (cart - vasc_submandibular / vv_submandibular) +
       ps_submandibular * (int_submandibular / vi_submandibular - vasc_submandibular / vv_submandibular)
     d/dt(int_submandibular) <- ps_submandibular * (vasc_submandibular / vv_submandibular - int_submandibular / vi_submandibular) -
-      kon * int_submandibular * rfree_submandibular / vi_submandibular + koff * bound_submandibular
-    d/dt(bound_submandibular) <- kon * int_submandibular * rfree_submandibular / vi_submandibular - (koff + kint) * bound_submandibular
-    d/dt(intern_submandibular) <- kint * bound_submandibular - krel_parotid * intern_submandibular
-    d/dt(rfree_submandibular) <- (koff + kint) * bound_submandibular - kon * int_submandibular * rfree_submandibular / vi_submandibular
+      kon * int_submandibular * submandibular_target_unbound / vi_submandibular + koff * submandibular_bound
+    d/dt(submandibular_bound) <- kon * int_submandibular * submandibular_target_unbound / vi_submandibular - (koff + kint) * submandibular_bound
+    d/dt(intern_submandibular) <- kint * submandibular_bound - krel_parotid * intern_submandibular
+    d/dt(submandibular_target_unbound) <- (koff + kint) * submandibular_bound - kon * int_submandibular * submandibular_target_unbound / vi_submandibular
 
     d/dt(vasc_lacrimal) <- fq_lacrimal * (cart - vasc_lacrimal / vv_lacrimal) +
       ps_lacrimal * (int_lacrimal / vi_lacrimal - vasc_lacrimal / vv_lacrimal)
     d/dt(int_lacrimal) <- ps_lacrimal * (vasc_lacrimal / vv_lacrimal - int_lacrimal / vi_lacrimal) -
-      kon * int_lacrimal * rfree_lacrimal / vi_lacrimal + koff * bound_lacrimal
-    d/dt(bound_lacrimal) <- kon * int_lacrimal * rfree_lacrimal / vi_lacrimal - (koff + kint) * bound_lacrimal
-    d/dt(intern_lacrimal) <- kint * bound_lacrimal - krel_parotid * intern_lacrimal
-    d/dt(rfree_lacrimal) <- (koff + kint) * bound_lacrimal - kon * int_lacrimal * rfree_lacrimal / vi_lacrimal
+      kon * int_lacrimal * lacrimal_target_unbound / vi_lacrimal + koff * lacrimal_bound
+    d/dt(lacrimal_bound) <- kon * int_lacrimal * lacrimal_target_unbound / vi_lacrimal - (koff + kint) * lacrimal_bound
+    d/dt(intern_lacrimal) <- kint * lacrimal_bound - krel_parotid * intern_lacrimal
+    d/dt(lacrimal_target_unbound) <- (koff + kint) * lacrimal_bound - kon * int_lacrimal * lacrimal_target_unbound / vi_lacrimal
 
     # ---- Kidney (Suppl. Eq 3, 10, 12, 13, 15) --------------------------------
     # The lumen loses F_ex to urine and returns F_ret to the kidney vasculature.
@@ -517,10 +518,10 @@ vanderGaag_2026_piflufolastat_pbpk <- function() {
     d/dt(vasc_kidney) <- fq_kidney * (cart - vasc_kidney / vv_kidney) -
       f_fil * vasc_kidney / vv_kidney + f_ret * lumen_kidney / vlumen_kidney
     d/dt(lumen_kidney) <- f_fil * vasc_kidney / vv_kidney - (f_ex + f_ret) * lumen_kidney / vlumen_kidney -
-      kon * lumen_kidney * rfree_kidney / vlumen_kidney + koff * bound_kidney
-    d/dt(bound_kidney) <- kon * lumen_kidney * rfree_kidney / vlumen_kidney - (koff + kint) * bound_kidney
-    d/dt(intern_kidney) <- kint * bound_kidney - krel_kidney * intern_kidney
-    d/dt(rfree_kidney) <- (koff + kint) * bound_kidney - kon * lumen_kidney * rfree_kidney / vlumen_kidney
+      kon * lumen_kidney * kidney_target_unbound / vlumen_kidney + koff * kidney_bound
+    d/dt(kidney_bound) <- kon * lumen_kidney * kidney_target_unbound / vlumen_kidney - (koff + kint) * kidney_bound
+    d/dt(intern_kidney) <- kint * kidney_bound - krel_kidney * intern_kidney
+    d/dt(kidney_target_unbound) <- (koff + kint) * kidney_bound - kon * lumen_kidney * kidney_target_unbound / vlumen_kidney
 
     # ---- PSMA-negative tissues (Suppl. Eq 6, 7, 9) ---------------------------
     d/dt(vasc_redmarrow) <- fq_redmarrow * (cart - vasc_redmarrow / vv_redmarrow) +
@@ -558,13 +559,13 @@ vanderGaag_2026_piflufolastat_pbpk <- function() {
     Cc <- cart
     kbq <- aspec * 1000
     act_blood <- cart * kbq
-    act_tumor1 <- (vasc_tumor1 + int_tumor1 + bound_tumor1 + intern_tumor1) / vtot_tumor1 * kbq
-    act_tumor2 <- (vasc_tumor2 + int_tumor2 + bound_tumor2 + intern_tumor2) / vtot_tumor2 * kbq
+    act_tumor1 <- (vasc_tumor1 + int_tumor1 + tumor1_bound + intern_tumor1) / vtot_tumor1 * kbq
+    act_tumor2 <- (vasc_tumor2 + int_tumor2 + tumor2_bound + intern_tumor2) / vtot_tumor2 * kbq
     act_lungs <- (vasc_lungs + int_lungs) / vtot_lungs * kbq
     act_muscle <- (vasc_muscle + int_muscle) / vtot_muscle * kbq
-    act_kidney <- (vasc_kidney + lumen_kidney + bound_kidney + intern_kidney) / vtot_kidney * kbq
-    act_liver <- (vasc_liver + int_liver + bound_liver + intern_liver) / vtot_liver * kbq
-    act_spleen <- (vasc_spleen + int_spleen + bound_spleen + intern_spleen) / vtot_spleen * kbq
-    act_parotid <- (vasc_parotid + int_parotid + bound_parotid + intern_parotid) / vtot_parotid * kbq
+    act_kidney <- (vasc_kidney + lumen_kidney + kidney_bound + intern_kidney) / vtot_kidney * kbq
+    act_liver <- (vasc_liver + int_liver + liver_bound + intern_liver) / vtot_liver * kbq
+    act_spleen <- (vasc_spleen + int_spleen + spleen_bound + intern_spleen) / vtot_spleen * kbq
+    act_parotid <- (vasc_parotid + int_parotid + parotid_bound + intern_parotid) / vtot_parotid * kbq
   })
 }

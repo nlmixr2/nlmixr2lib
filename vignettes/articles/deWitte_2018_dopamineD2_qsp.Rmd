@@ -78,7 +78,7 @@ room-temperature kPCA `koff` values fixed as inputs.
 | `kd_da` (`KD dopamine`) | `10.3` | Estimated (4.0% / 3.90%) | `nM` | Table 3; Table S3 |
 | `koff_da` (`koff dopamine`) | `1.69` | Fixed input | `1/min` | Table 3; Table S3 (from Table 1 kPCA `2.82e-2 1/s * 60`) |
 | `dafr50` (`DAFR50`) | `2.25` | Estimated (2.4% / 2.40%) | `unitless` | Table 3; Table S3 |
-| `rtot` (`Rtot`) | `1.74` | Estimated (1.3% / 1.30%) | `nM` | Table 3; Table S3 |
+| `target_total` (`Rtot`) | `1.74` | Estimated (1.3% / 1.30%) | `nM` | Table 3; Table S3 |
 | `krecycle_d2` (`RR`, receptor turnover) | `0.238` | Estimated (2.2% / 2.20%) | `1/min` | Table 3; Table S3 |
 | `k0max` | `20.5` | Estimated (0.50%) | `AU/min` | Table 3; Table S3 |
 | `ksyn_cyclic_amp_basal` | `4.12` | Estimated (0.80%) | `AU/min` | Table 3; Table S3 |
@@ -95,7 +95,7 @@ room-temperature kPCA `koff` values fixed as inputs.
 | `d/dt(dopamine)` | `-kon_da*r_free*dopamine + (koff_da + krecycle_d2)*rda` | ODE | `nM/min` | Supplement S3 Eq. 2 |
 | `d/dt(rl)` | `kon_ant*r_free*antagonist - koff_ant*rl` | ODE | `nM/min` | Supplement S3 Eq. 3 |
 | `d/dt(rda)` | `kon_da*r_free*dopamine - (koff_da + krecycle_d2)*rda` | ODE | `nM/min` | Supplement S3 Eq. 4 |
-| `r_free` | `rtot - rl - rda` | Algebraic | `nM` | Supplement S3 Eq. 5 |
+| `target_unbound` | `rtot - rl - rda` | Algebraic | `nM` | Supplement S3 Eq. 5 |
 | `d/dt(cyclic_amp)` | `(k1 + k0max*rl^hill/(ec50_rl^hill + rl^hill))*(1 - rda^hill/(ic50_rda^hill + rda^hill)) - k2*cyclic_amp - k3*cyclic_amp*pde` | ODE | `AU/min` | Supplement S3 Eq. 6 |
 | `d/dt(pde)` | `k4*cyclic_amp - k5*pde` | ODE | `AU/min` (paper `nM/min`) | Supplement S3 Eq. 7 |
 
@@ -187,23 +187,23 @@ compute_ss <- function(L_tot, DA_tot, p) {
   kon_ant <- p[["koff_ant"]] / p[["kd_ant"]]
   kd_da_eff <- (p[["koff_da"]] + p[["krecycle_d2"]]) / kon_da
   kd_ant <- p[["kd_ant"]]
-  rtot <- p[["rtot"]]
+  target_total <- p[["target_total"]]
 
   # Exact nonlinear fixed point for R_free via 1D root finding on
   # R_free + RL(R_free) + RDA(R_free) = Rtot, where
   # RL = L_tot * R_free / (kd_ant + R_free) and
   # RDA = DA_tot * R_free / (kd_da_eff + R_free).
   f_r <- function(r) {
-    r + L_tot * r / (kd_ant + r) + DA_tot * r / (kd_da_eff + r) - rtot
+    r + L_tot * r / (kd_ant + r) + DA_tot * r / (kd_da_eff + r) - target_total
   }
-  r_ss <- uniroot(f_r, interval = c(0, rtot), tol = 1e-14)$root
+  r_ss <- uniroot(f_r, interval = c(0, target_total), tol = 1e-14)$root
   rl_ss <- L_tot * r_ss / (kd_ant + r_ss)
   rda_ss <- DA_tot * r_ss / (kd_da_eff + r_ss)
   l_ss <- L_tot - rl_ss
   da_ss <- DA_tot - rda_ss
 
-  ec50_rl <- rtot / p[["lfr50_ant"]]
-  ic50_rda <- rtot / p[["dafr50"]]
+  ec50_rl <- target_total / p[["lfr50_ant"]]
+  ic50_rda <- target_total / p[["dafr50"]]
   h <- p[["hill"]]
   syn_ss <- (p[["ksyn_cyclic_amp_basal"]] + p[["k0max"]] * rl_ss^h / (ec50_rl^h + rl_ss^h)) *
     (1 - rda_ss^h / (ic50_rda^h + rda_ss^h))
@@ -232,9 +232,9 @@ ss <- compute_ss(L_tot = 14, DA_tot = 20, p = th)
 # Verify symbolic / numerical flux cancellation at ss (all 6 derivatives == 0)
 kon_da <- th[["koff_da"]] / th[["kd_da"]]
 kon_ant <- th[["koff_ant"]] / th[["kd_ant"]]
-r_free_ss <- th[["rtot"]] - ss[["rl"]] - ss[["rda"]]
-ec50_rl <- th[["rtot"]] / th[["lfr50_ant"]]
-ic50_rda <- th[["rtot"]] / th[["dafr50"]]
+r_free_ss <- th[["target_total"]] - ss[["rl"]] - ss[["rda"]]
+ec50_rl <- th[["target_total"]] / th[["lfr50_ant"]]
+ic50_rda <- th[["target_total"]] / th[["dafr50"]]
 h <- th[["hill"]]
 syn_ss <- (th[["ksyn_cyclic_amp_basal"]] + th[["k0max"]] * ss[["rl"]]^h / (ec50_rl^h + ss[["rl"]]^h)) *
   (1 - ss[["rda"]]^h / (ic50_rda^h + ss[["rda"]]^h))
@@ -524,16 +524,16 @@ compute_ss_free_da <- function(L_tot, DA_free, p) {
   kon_da <- p[["koff_da"]] / p[["kd_da"]]
   kd_da_eff <- (p[["koff_da"]] + p[["krecycle_d2"]]) / kon_da
   kd_ant <- p[["kd_ant"]]
-  rtot <- p[["rtot"]]
+  target_total <- p[["target_total"]]
   # Solve R + L_tot * R / (kd_ant + R) + R * DA_free / kd_da_eff = rtot
-  f_r <- function(r) r * (1 + DA_free / kd_da_eff) + L_tot * r / (kd_ant + r) - rtot
-  r_ss <- uniroot(f_r, interval = c(0, rtot), tol = 1e-14)$root
+  f_r <- function(r) r * (1 + DA_free / kd_da_eff) + L_tot * r / (kd_ant + r) - target_total
+  r_ss <- uniroot(f_r, interval = c(0, target_total), tol = 1e-14)$root
   rl_ss <- L_tot * r_ss / (kd_ant + r_ss)
   rda_ss <- r_ss * DA_free / kd_da_eff
   l_ss <- L_tot - rl_ss
 
-  ec50_rl <- rtot / p[["lfr50_ant"]]
-  ic50_rda <- rtot / p[["dafr50"]]
+  ec50_rl <- target_total / p[["lfr50_ant"]]
+  ic50_rda <- target_total / p[["dafr50"]]
   h <- p[["hill"]]
   syn_ss <- (p[["ksyn_cyclic_amp_basal"]] + p[["k0max"]] * rl_ss^h / (ec50_rl^h + rl_ss^h)) *
     (1 - rda_ss^h / (ic50_rda^h + rda_ss^h))

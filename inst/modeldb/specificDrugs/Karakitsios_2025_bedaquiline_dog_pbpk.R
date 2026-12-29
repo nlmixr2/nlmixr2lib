@@ -125,7 +125,7 @@ Karakitsios_2025_bedaquiline_dog_pbpk <- function() {
     #    rescaled to the canine pH_IW by equation (S9) in model().
     # =====================================================================
     lperm_cells   <- fixed(log(55.7))       ; label("Permeability of lung cells PermCells (cm/h)")  # Table S8 Permcells = 5.57E+1 cm/h, estimated in mice and held constant across species
-    lfulys_fnilys <- fixed(log(1.9411e-8))  ; label("Product fuLYS*fniLYS in lysosomes (unitless)") # derived from Table S8 KpLYS:IW/fuIW = 3.48E+6 in mice via equations (S8)-(S9)
+    lfu_lysosome_fni_lysosome <- fixed(log(1.9411e-8))  ; label("Product fuLYS*fniLYS in lysosomes (unitless)") # derived from Table S8 KpLYS:IW/fuIW = 3.48E+6 in mice via equations (S8)-(S9)
 
     # =====================================================================
     # 6. Random effects (Table S7).
@@ -165,7 +165,7 @@ Karakitsios_2025_bedaquiline_dog_pbpk <- function() {
     fi_ew     <- 1 / x_ew
     fi_iw     <- 1 / x_iw
 
-    kp_lysosome <- fi_iw / exp(lfulys_fnilys)   # equation (S9)
+    kp_lysosome <- fi_iw / exp(lfu_lysosome_fni_lysosome)   # equation (S9)
 
     # 3. Derived lung constants.
     kewb     <- (fu_plasma / fu_ew) * (x_ew / x_plasma)
@@ -199,7 +199,7 @@ Karakitsios_2025_bedaquiline_dog_pbpk <- function() {
     c_lung <- (c_lung_pb * v_pb + c_lung_ew * v_ew +
                lung_iw * v_iw + c_lysosome * v_lysosome) /
               (v_pb + v_ew + v_iw + v_lysosome)
-    cu_plasma <- Cc * fu_plasma
+    Cc_unbound <- Cc * fu_plasma
 
     Cc ~ add(addSd) + prop(propSd)
   })

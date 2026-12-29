@@ -154,8 +154,8 @@ Mi_2022_ceftiofur_semimech <- function() {
     # kGR = (kgrowth - kdeath) * (G + R) / Bmax -- main-text form. The
     # supplement prints (1 - (G + R) / Bmax), which has no carrying
     # capacity; see the vignette Errata.
-    btot <- bact_s + bact_r
-    kgr <- (kgrow - kdeath) * btot / bmax
+    bact_total <- bact_s + bact_r
+    kgr <- (kgrow - kdeath) * bact_total / bmax
 
     # dG/dt = kgrowth*G - EFFECT*G - kdeath*G - kGR*G
     d/dt(bact_s) <- kgrow * bact_s - effect * bact_s - kdeath * bact_s - kgr * bact_s
@@ -163,7 +163,7 @@ Mi_2022_ceftiofur_semimech <- function() {
     d/dt(bact_r) <- kgr * bact_s - kdeath * bact_r
     bact_s(0) <- inoc
 
-    log_cfu <- log10(btot + 1e-6)
+    log_cfu <- log10(bact_total + 1e-6)
     log_cfu ~ add(addSd)
   })
 }

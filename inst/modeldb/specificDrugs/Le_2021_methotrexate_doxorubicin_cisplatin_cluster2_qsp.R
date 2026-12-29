@@ -459,7 +459,7 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster2_qsp <- function() {
     mu1_conc <- mu1_bar * mu1_ss
     mu2_conc <- mu2_bar * mu2_ss
     hmgb1_conc <- hmgb1_bar * hmgb1_ss
-    total_cells <- mn_cells + m_cells + tn_cells + th_cells + tr_cells +
+    cells_total <- mn_cells + m_cells + tn_cells + th_cells + tr_cells +
       tc_cells + dn_cells + d_cells + cancer_cells + necrotic_cells
   })
 }

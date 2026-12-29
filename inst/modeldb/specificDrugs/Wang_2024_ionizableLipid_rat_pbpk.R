@@ -264,11 +264,11 @@ Wang_2024_ionizableLipid_rat_pbpk <- function() {
     c_liver_vas    <- vp_liver_np   / v_liver_vas
     c_liver_inter  <- is_liver_np   / v_liver_inter
     c_liver_cell   <- int_liver_np  / v_liver_cell
-    c_liver_free   <- int_liver     / v_liver_cell
+    c_liver_released   <- int_liver     / v_liver_cell
     c_spleen_vas   <- vp_spleen_np  / v_spleen_vas
     c_spleen_inter <- is_spleen_np  / v_spleen_inter
     c_spleen_cell  <- int_spleen_np / v_spleen_cell
-    c_spleen_free  <- int_spleen    / v_spleen_cell
+    c_spleen_released  <- int_spleen    / v_spleen_cell
     c_other_vas    <- vp_other_np   / v_other_vas
     c_other_cell   <- int_other_np  / v_other_cell
 
@@ -298,7 +298,7 @@ Wang_2024_ionizableLipid_rat_pbpk <- function() {
     d/dt(int_liver_np) <-  kin * c_liver_inter * creceptor_liver * v_liver_inter -
       k_disassembly_lnp * c_liver_cell * v_liver_cell
     d/dt(int_liver)    <-  k_disassembly_lnp * c_liver_cell * v_liver_cell -
-      kel_liver * c_liver_free * v_liver_cell
+      kel_liver * c_liver_released * v_liver_cell
 
     # Spleen: same structure as the liver.
     d/dt(vp_spleen_np)  <-  q_spleen * c_arterial - q_spleen * c_spleen_vas -
@@ -308,7 +308,7 @@ Wang_2024_ionizableLipid_rat_pbpk <- function() {
     d/dt(int_spleen_np) <-  kin * c_spleen_inter * creceptor_spleen * v_spleen_inter -
       k_disassembly_lnp * c_spleen_cell * v_spleen_cell
     d/dt(int_spleen)    <-  k_disassembly_lnp * c_spleen_cell * v_spleen_cell -
-      kel_spleen * c_spleen_free * v_spleen_cell
+      kel_spleen * c_spleen_released * v_spleen_cell
 
     # 'Other organs': a mass-balancing sink with a single deep-tissue pool
     # and direct first-order elimination (Figure 2, "Other organs" panel).

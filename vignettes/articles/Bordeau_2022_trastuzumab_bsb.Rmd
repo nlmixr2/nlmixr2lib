@@ -122,7 +122,7 @@ sim_combo <- solve_scn(list(cp_tdm1 = amt_tdm1, cp_inh = amt_1he))
 
 stopifnot(
   !anyNA(sim_pbs$tumvol_mm3), !anyNA(sim_tdm1$tumvol_mm3),
-  !anyNA(sim_combo$tdm1bound_e)
+  !anyNA(sim_combo$tdm1_e_bound)
 )
 ```
 
@@ -186,9 +186,9 @@ peak_bound |>
   dplyr::rename("Tumor layer" = layer) |>
   knitr::kable(digits = 1, caption = "Peak T-DM1 bound to HER2 by layer (nM).")
 
-peak_e_alone <- max(sim_tdm1$tdm1bound_e)
-peak_e_combo <- max(sim_combo$tdm1bound_e)
-peak_a_alone <- max(sim_tdm1$tdm1bound_a)
+peak_e_alone <- max(sim_tdm1$tdm1_e_bound)
+peak_e_combo <- max(sim_combo$tdm1_e_bound)
+peak_a_alone <- max(sim_tdm1$tdm1_a_bound)
 peak_e_alone
 peak_e_combo
 stopifnot(

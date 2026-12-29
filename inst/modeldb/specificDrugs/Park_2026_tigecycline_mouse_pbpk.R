@@ -177,8 +177,8 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     # fu_pl = a * Cpl^b (atypical binding; a, b from the Mlxtran code);
     # fu_pl_lu = 1 - Imax * Cpl / (IC50 + Cpl) (Imax, IC50 from Supplement).
     # ===================================================================
-    fu_a <- fixed(0.0739); label("Unbound plasma fraction coefficient a (unitless)") # Mlxtran fu_pl = 0.0739*c_pl^(-0.373)
-    fu_b <- fixed(-0.373); label("Unbound plasma fraction exponent b (unitless)") # Mlxtran fu_pl exponent = -0.373
+    fu_plasma_coefficient <- fixed(0.0739); label("Unbound plasma fraction coefficient a (unitless)") # Mlxtran fu_pl = 0.0739*c_pl^(-0.373)
+    fu_plasma_exponent <- fixed(-0.373); label("Unbound plasma fraction exponent b (unitless)") # Mlxtran fu_pl exponent = -0.373
     imax_lu <- fixed(0.94); label("Lung unbound-fraction Imax (unitless)") # Supplement: Imax model Imax = 0.94
     ic50_lu <- fixed(0.3); label("Lung unbound-fraction IC50 (ug/mL)") # Supplement: Imax model IC50 = 0.3 ug/mL
 
@@ -203,7 +203,7 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     adj_partition_kidney <- 0.44; label("Kidney partition adjustment factor (unitless)") # Table 2 Kp.kidney.adj = 0.44
     adj_partition_lung <- 0.38; label("Lung partition adjustment factor (unitless)") # Table 2 Kp.lung.adj = 0.38
     kp_rest <- 3.34; label("Rest-of-body partition coefficient (unitless)") # Table 2 Kp.others = 3.34
-    fu_lu <- 0.33; label("Unbound fraction in lung tissue (fraction)") # Table 2 fu.lung = 0.33
+    fu_lung <- 0.33; label("Unbound fraction in lung tissue (fraction)") # Table 2 fu.lung = 0.33
     fipa <- 0.43; label("Bioavailability after IPA administration (fraction)") # Table 2 FIPA = 0.43
 
     # ===================================================================
@@ -231,25 +231,25 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     # power law exceeds 1 (unphysical) below ~1e-3 ug/mL, so it is capped at 1;
     # this guard, absent from the published Mlxtran, is what lets the IPA and SC
     # routes (which start from zero plasma) integrate instead of stalling.
-    fu_pl <- min(1, fu_a * max(venous, 1e-6)^fu_b)
+    fu_plasma <- min(1, fu_plasma_coefficient * max(venous, 1e-6)^fu_plasma_exponent)
     # Lung unbound fraction, Imax model.
-    fu_pl_lu <- 1 - imax_lu * venous / (ic50_lu + venous)
+    fu_plasma_lung <- 1 - imax_lu * venous / (ic50_lu + venous)
 
     # Tissue:plasma partition coefficients. Non-eliminating/unadjusted organs
     # use fu_pl * Kpu; liver, spleen and kidney carry an estimated adjustment
     # factor; the lung uses the Imax unbound fraction; the lumped rest-of-body
     # uses a directly estimated partition coefficient.
-    kp_ht <- fu_pl * kpu_heart
-    kp_br <- fu_pl * kpu_brain
-    kp_ms <- fu_pl * kpu_ms
-    kp_gi <- fu_pl * kpu_gi
-    kp_ad <- fu_pl * kpu_ad
-    kp_bn <- fu_pl * kpu_bone
-    kp_pc <- fu_pl * kpu_pc
-    kp_li <- fu_pl * kpu_liver * adj_partition_liver
-    kp_sp <- fu_pl * kpu_sp * kp_sp_adj
-    kp_ki <- fu_pl * kpu_kidney * adj_partition_kidney
-    kp_lu <- fu_pl_lu * kpu_lung * adj_partition_lung
+    kp_ht <- fu_plasma * kpu_heart
+    kp_br <- fu_plasma * kpu_brain
+    kp_ms <- fu_plasma * kpu_ms
+    kp_gi <- fu_plasma * kpu_gi
+    kp_ad <- fu_plasma * kpu_ad
+    kp_bn <- fu_plasma * kpu_bone
+    kp_pc <- fu_plasma * kpu_pc
+    kp_li <- fu_plasma * kpu_liver * adj_partition_liver
+    kp_sp <- fu_plasma * kpu_sp * kp_sp_adj
+    kp_ki <- fu_plasma * kpu_kidney * adj_partition_kidney
+    kp_lu <- fu_plasma_lung * kpu_lung * adj_partition_lung
 
     # Hepatic and renal clearances (fractions of total plasma clearance).
     cl_h <- cl_t * fh
@@ -264,8 +264,8 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
       q_kidney * (kidney / kp_ki) + q_rest * (rest / kp_rest) - q_lung * venous) / v_pl
     d/dt(arterial) <- (q_lung * lung / kp_lu - qc * arterial) / v_pla
     d/dt(lung) <- (q_lung * (venous - lung / kp_lu) -
-      ps_le * (fu_lu * lung - fu_elf * elf)) / v_lung
-    d/dt(elf) <- (ps_le * (fu_lu * lung - fu_elf * elf)) / v_elf
+      ps_le * (fu_lung * lung - fu_elf * elf)) / v_lung
+    d/dt(elf) <- (ps_le * (fu_lung * lung - fu_elf * elf)) / v_elf
     d/dt(heart) <- (q_heart * (arterial - heart / kp_ht)) / v_heart
     d/dt(brain) <- (q_brain * (arterial - brain / kp_br)) / v_brain
     d/dt(muscle) <- (q_muscle * (arterial - muscle / kp_ms)) / v_muscle

@@ -556,27 +556,27 @@ Hendriks_2012_doxorubicin_liposomal_human_qsp <- function() {
     Cc <- c_dox + c_lipo
     # Free and liposome-encapsulated plasma doxorubicin, and total plasma
     # lipid label in doxorubicin-equivalents (nM).
-    Cc_free <- c_dox
+    Cc_unencapsulated <- c_dox
     Cc_lipo <- c_lipo
     Cc_lipid_total <- c_lipo + c_lipid
     # Tumor readouts (ug doxorubicin per g tumor), capillary blood excluded
     # (TumorTotalDox_ug_per_g, TumorTotalLipid_ugDox_per_g,
     # TumorDNABoundDox_ug_per_g, TumorTotalCellDox_ug_per_g).
-    tumor_total_dox <- (int_tumor_dox + int_tumor_lipo + cell_tumor_dox + cell_tumor_lipo) * ug_per_g_tumor
-    tumor_total_dox_cap <- tumor_total_dox + (cap_tumor_dox + cap_tumor_lipo) * ug_per_g_tumor
-    tumor_total_lipid <- (int_tumor_lipo + int_tumor_lipid + cell_tumor_lipo) * ug_per_g_tumor
+    tumor_dox_total <- (int_tumor_dox + int_tumor_lipo + cell_tumor_dox + cell_tumor_lipo) * ug_per_g_tumor
+    tumor_dox_cap_total <- tumor_dox_total + (cap_tumor_dox + cap_tumor_lipo) * ug_per_g_tumor
+    tumor_lipid_total <- (int_tumor_lipo + int_tumor_lipid + cell_tumor_lipo) * ug_per_g_tumor
     tumor_dna_dox <- cell_tumor_doxdna * ug_per_g_tumor
     tumor_cell_dox <- cell_tumor_dox * ug_per_g_tumor
     # Tumor concentrations (nM doxorubicin) in each space (Supplementary
     # Figure S2B); cell values are per unit cell volume.
-    c_cell_tumor_free <- (cell_tumor_ol + cell_tumor_il + cell_tumor_cyt) / vcell_tumor
+    c_cell_tumor_unbound <- (cell_tumor_ol + cell_tumor_il + cell_tumor_cyt) / vcell_tumor
     c_cell_tumor_bound <- cell_tumor_doxdna / vcell_tumor
     # Liposome-equivalents delivered per tumor cell (TumorCellLiposomes_npc).
     tumor_cell_liposomes <- (cell_tumor_dox + cell_tumor_lipo + cell_tumor_lipid) / doxperliposome * nav / ncell_tumor
     # Heart readouts (ug doxorubicin per g heart), with the residual
     # capillary blood fraction (HeartTotalDox_ug_per_g,
     # HeartDNABoundDox_ug_per_g).
-    heart_total_dox <- (int_heart_dox + int_heart_lipo + cell_heart_dox + cell_heart_lipo) * ug_per_g_heart +
+    heart_dox_total <- (int_heart_dox + int_heart_lipo + cell_heart_dox + cell_heart_lipo) * ug_per_g_heart +
       residual_blood_frxn * (cap_heart_dox + cap_heart_lipo) * ug_per_g_heart
     heart_dna_dox <- cell_heart_doxdna * ug_per_g_heart
   })

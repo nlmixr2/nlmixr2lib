@@ -462,7 +462,7 @@ itotal_curve <- function(mod, biomarker, grid, label) {
     as.data.frame() |>
     distinct(id, time, .keep_all = TRUE) |>
     transmute(model = label, biomarker_level = grid[id],
-              placebo_only = iplac_i, total = itotal)
+              placebo_only = iplac_i, total = i_total)
 }
 
 grid_il22 <- exp(seq(log(1), log(711), length.out = 60))

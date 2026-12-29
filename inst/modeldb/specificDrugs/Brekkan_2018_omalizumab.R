@@ -16,7 +16,7 @@ Brekkan_2018_omalizumab <- function() {
   compartmentData <- list(
     depot = list(analyte = "omalizumab", units = "nmol", specimen = "administration site", verified = TRUE),
     central = list(analyte = "omalizumab", units = "nmol", specimen = "serum", verified = TRUE),
-    total_target = list(analyte = "IgE", units = "nmol", specimen = "serum", verified = TRUE)
+    target_total = list(analyte = "IgE", units = "nmol", specimen = "serum", verified = TRUE)
   )
 
   # This reduction has no covariates by construction. The two covariates of the
@@ -110,8 +110,8 @@ Brekkan_2018_omalizumab <- function() {
     # the log scale.
     # -----------------------------------------------------------------------
     expSd <- 0.17; label("Residual SD on the log scale, total omalizumab (unitless)") # Supplement Table 1A, sigma OMAT
-    expSd_totalIgE <- 0.21; label("Residual SD on the log scale, total IgE (unitless)") # Supplement Table 1A, sigma IGET
-    expSd_freeIgE <- 0.22; label("Residual SD on the log scale, free IgE (unitless)") # Supplement Table 1A, sigma IGEF
+    expSd_IgE_total <- 0.21; label("Residual SD on the log scale, total IgE (unitless)") # Supplement Table 1A, sigma IGET
+    expSd_IgE_unbound <- 0.22; label("Residual SD on the log scale, free IgE (unitless)") # Supplement Table 1A, sigma IGEF
   })
 
   model({
@@ -151,7 +151,7 @@ Brekkan_2018_omalizumab <- function() {
     #    At t = 0 there is no drug, so the ratio and hence Kd are 0 and no
     #    complex forms.
     # ------------------------------------------------------------------
-    kd <- kd0 * (central / total_target)^alpha
+    kd <- kd0 * (central / target_total)^alpha
 
     # ------------------------------------------------------------------
     # 3. Equilibrium-binding solution for the complex amount
@@ -160,13 +160,13 @@ Brekkan_2018_omalizumab <- function() {
     #    with S = Kd * V_OMA * V_IGE / V_COMP + OMA_T + IGE_T. Dimensions:
     #    Kd [nmol/L] * L * L / L = nmol, matching the two amounts.
     # ------------------------------------------------------------------
-    S <- kd * vc * v_ige / vc_complex + central + total_target
-    COMP <- 0.5 * (S - sqrt(S * S - 4 * central * total_target))
+    S <- kd * vc * v_ige / vc_complex + central + target_total
+    COMP <- 0.5 * (S - sqrt(S * S - 4 * central * target_total))
 
     # Free and complex concentrations in nM (Supplement equations 6-8).
     C_COMP <- COMP / vc_complex
     C_OMA_F <- (central - COMP) / vc
-    C_IGE_F <- (total_target - COMP) / v_ige
+    C_IGE_F <- (target_total - COMP) / v_ige
 
     # ------------------------------------------------------------------
     # 4. ODE system (Supplement Appendix 1, equations 1-3).
@@ -177,12 +177,12 @@ Brekkan_2018_omalizumab <- function() {
     # ------------------------------------------------------------------
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot * (1000 / MWX) - cl * C_OMA_F - cl_complex * C_COMP
-    d/dt(total_target) <- ksyn - cl_ige * C_IGE_F - cl_complex * C_COMP
+    d/dt(target_total) <- ksyn - cl_ige * C_IGE_F - cl_complex * C_COMP
 
     # Pretreatment total IgE is the steady state of the zero-order synthesis
     # and first-order loss balance, since no drug is present at t = 0:
     #   ksyn = cl_ige * total_target(0) / v_ige.
-    total_target(0) <- ksyn * v_ige / cl_ige
+    target_total(0) <- ksyn * v_ige / cl_ige
 
     # ------------------------------------------------------------------
     # 5. Observation outputs in assay units (Supplement equations 9-10).
@@ -191,11 +191,11 @@ Brekkan_2018_omalizumab <- function() {
     #    Free IgE in ng/mL         = C_IGE_F [nM] * MWE.
     # ------------------------------------------------------------------
     Cc <- (C_OMA_F + C_COMP) * MWX / 1000
-    totalIgE <- (C_IGE_F + C_COMP) * MWE
-    freeIgE <- C_IGE_F * MWE
+    IgE_total <- (C_IGE_F + C_COMP) * MWE
+    IgE_unbound <- C_IGE_F * MWE
 
     Cc ~ lnorm(expSd)
-    totalIgE ~ lnorm(expSd_totalIgE)
-    freeIgE ~ lnorm(expSd_freeIgE)
+    IgE_total ~ lnorm(expSd_IgE_total)
+    IgE_unbound ~ lnorm(expSd_IgE_unbound)
   })
 }

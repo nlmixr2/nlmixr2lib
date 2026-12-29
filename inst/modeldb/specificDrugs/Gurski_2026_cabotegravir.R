@@ -39,13 +39,20 @@ Gurski_2026_cabotegravir <- function() {
 
   paper_specific_compartments <- c(
     "tcell_uninfected",
-    "tcell_early_free",
+    "tcell_early_cellfree",
     "tcell_early_c2c",
     "tcell_infected",
-    "trait_free",
+    "trait_cellfree",
     "trait_c2c"
   )
-  paper_specific_parameters <- c("delta_t", "tcell0", "k_early_productive")
+  paper_specific_parameters <- c(
+    "delta_t",
+    "tcell0",
+    "k_early_productive",
+    "sigma_cellfree",
+    "s_cellfree",
+    "trait_cellfree0"
+  )
 
   covariateData <- list()
 
@@ -62,7 +69,7 @@ Gurski_2026_cabotegravir <- function() {
       specimen = "blood cell",
       verified = TRUE
     ),
-    tcell_early_free = list(
+    tcell_early_cellfree = list(
       analyte = "early infected CD4+ T cells, infected by free virions (pre-integration)",
       units = "cells/uL",
       specimen = "blood cell",
@@ -86,7 +93,7 @@ Gurski_2026_cabotegravir <- function() {
       specimen = "plasma",
       verified = TRUE
     ),
-    trait_free = list(
+    trait_cellfree = list(
       analyte = "mean free-virion resistance trait u_k",
       units = "(unitless)",
       specimen = "not applicable",
@@ -144,11 +151,11 @@ Gurski_2026_cabotegravir <- function() {
     omega_c2c <- 2.93e-3; label("Maximum cell-to-cell infection rate omega_m (uL/cell/day)") # Table 2, omega_m = 2.93e-3 per infected cell per uL (fitted)
 
     # ---- Darwinian trait dynamics (Section 8, Tables 3-4, Eq 19/31) --------
-    sigma_free <- 2; label("Breadth of CAB-LA effectiveness against the free-virion trait sigma_k (unitless)") # Section 8, scenario values 0.5, 1, 2 (Figs 12-18)
+    sigma_cellfree <- 2; label("Breadth of CAB-LA effectiveness against the free-virion trait sigma_k (unitless)") # Section 8, scenario values 0.5, 1, 2 (Figs 12-18)
     sigma_c2c <- 2; label("Breadth of CAB-LA effectiveness against the cell-to-cell trait sigma_w (unitless)") # Section 8, scenario values 0.5, 1, 2 (Figs 10-18)
-    s_free <- 0.018; label("Speed of evolution of the free-virion trait s_k; per unit fitness gradient (1/day)") # NOT REPORTED; back-solved by the maintainers from Fig 16
+    s_cellfree <- 0.018; label("Speed of evolution of the free-virion trait s_k; per unit fitness gradient (1/day)") # NOT REPORTED; back-solved by the maintainers from Fig 16
     s_c2c <- 0.024; label("Speed of evolution of the cell-to-cell trait s_w; per unit fitness gradient (1/day)") # NOT REPORTED; back-solved by the maintainers from Fig 16
-    trait_free0 <- 0.1; label("Mean free-virion trait u_k at HIV exposure (unitless)") # Figs 15-16, starting traits uk = uw = 0.1
+    trait_cellfree0 <- 0.1; label("Mean free-virion trait u_k at HIV exposure (unitless)") # Figs 15-16, starting traits uk = uw = 0.1
     trait_c2c0 <- 0.1; label("Mean cell-to-cell trait u_w at HIV exposure (unitless)") # Figs 15-16, starting traits uk = uw = 0.1
 
     # ---- Initial conditions at HIV exposure (Table 1) ----------------------
@@ -168,13 +175,13 @@ Gurski_2026_cabotegravir <- function() {
     feff <- Cc / (ic50 + Cc)
 
     # ---- 2. Trait-dependent rates (Table 4) ---------------------------------
-    uk <- trait_free
+    uk <- trait_cellfree
     uw <- trait_c2c
     kinf <- beta_t * exp(-uk^2 / 2)
     winf <- omega_c2c * exp(-uw^2 / 2)
-    esc_k <- exp(-uk^2 / (2 * sigma_free^2))
+    esc_k <- exp(-uk^2 / (2 * sigma_cellfree^2))
     esc_w <- exp(-uw^2 / (2 * sigma_c2c^2))
-    d_free <- k_early_productive * (1 - feff * esc_k)
+    d_cellfree <- k_early_productive * (1 - feff * esc_k)
     d_c2c <- k_early_productive * (1 - feff * esc_w)
 
     # ---- 3. Malthusian fitness r (Section 8) ---------------------------------
@@ -188,14 +195,14 @@ Gurski_2026_cabotegravir <- function() {
     # upper bound therefore decreases monotonically to r. The start is the
     # Collatz-Wielandt bound max_i (J x)_i / x_i with x = (1, 1, 1, N delta / c).
     h0 <- lambda_t / delta_t
-    aa <- d_free + delta_t
+    aa <- d_cellfree + delta_t
     bb <- d_c2c + delta_c2c
     dd <- delta_burst + delta_t
     ee <- kel_virus
     gg <- h0 * n_burst * delta_burst
-    q1 <- d_free * kinf * gg
+    q1 <- d_cellfree * kinf * gg
     q2 <- d_c2c * winf * h0
-    lam <- max(max(kinf * gg / ee - aa, winf * h0 - bb), max(d_free + d_c2c - dd, 0)) + 0.01
+    lam <- max(max(kinf * gg / ee - aa, winf * h0 - bb), max(d_cellfree + d_c2c - dd, 0)) + 0.01
     # 20 unrolled Newton steps: over 0.1 <= sigma <= 5, 0 <= u <= 6 and
     # 0 <= Feff <= 1 the error against eigen() is < 1e-11 after 15 steps.
     pl <- (lam + dd) * (lam + aa) * (lam + ee) * (lam + bb) - q1 * (lam + bb) - q2 * (lam + aa) * (lam + ee)
@@ -264,30 +271,30 @@ Gurski_2026_cabotegravir <- function() {
     # Eq 33-34): dr/du = -(dP/du) / P'(r).
     rr <- fitness
     dpdr <- (rr + aa) * (rr + ee) * (rr + bb) + (rr + dd) * (rr + ee) * (rr + bb) + (rr + dd) * (rr + aa) * (rr + bb) + (rr + dd) * (rr + aa) * (rr + ee) - q1 - q2 * (2 * rr + aa + ee)
-    dp_dfree <- (rr + dd) * (rr + ee) * (rr + bb) - kinf * gg * (rr + bb) - q2 * (rr + ee)
+    dp_dcellfree <- (rr + dd) * (rr + ee) * (rr + bb) - kinf * gg * (rr + bb) - q2 * (rr + ee)
     dp_dc2c <- (rr + dd) * (rr + aa) * (rr + ee) - q1 - winf * h0 * (rr + aa) * (rr + ee)
-    dp_dkinf <- -d_free * gg * (rr + bb)
+    dp_dkinf <- -d_cellfree * gg * (rr + bb)
     dp_dwinf <- -d_c2c * h0 * (rr + aa) * (rr + ee)
-    ddfree_duk <- k_early_productive * feff * esc_k * uk / sigma_free^2
+    ddcellfree_duk <- k_early_productive * feff * esc_k * uk / sigma_cellfree^2
     ddc2c_duw <- k_early_productive * feff * esc_w * uw / sigma_c2c^2
     dkinf_duk <- -uk * kinf
     dwinf_duw <- -uw * winf
-    drdu_free <- -(dp_dfree * ddfree_duk + dp_dkinf * dkinf_duk) / dpdr
+    drdu_cellfree <- -(dp_dcellfree * ddcellfree_duk + dp_dkinf * dkinf_duk) / dpdr
     drdu_c2c <- -(dp_dc2c * ddc2c_duw + dp_dwinf * dwinf_duw) / dpdr
 
     # ---- 4. ODEs (Eq 31; Eq 5 is the special case u_k = u_w = 0) ------------
     tcell_uninfected(0) <- tcell0
     tcell_infected(0) <- tcell_infected0
     virus(0) <- virus0
-    trait_free(0) <- trait_free0
+    trait_cellfree(0) <- trait_cellfree0
     trait_c2c(0) <- trait_c2c0
 
     d/dt(tcell_uninfected) <- lambda_t - (kinf * virus + winf * tcell_infected + delta_t) * tcell_uninfected
-    d/dt(tcell_early_free) <- kinf * virus * tcell_uninfected - (d_free + delta_t) * tcell_early_free
+    d/dt(tcell_early_cellfree) <- kinf * virus * tcell_uninfected - (d_cellfree + delta_t) * tcell_early_cellfree
     d/dt(tcell_early_c2c) <- winf * tcell_infected * tcell_uninfected - (d_c2c + delta_c2c) * tcell_early_c2c
-    d/dt(tcell_infected) <- d_free * tcell_early_free + d_c2c * tcell_early_c2c - (delta_burst + delta_t) * tcell_infected
+    d/dt(tcell_infected) <- d_cellfree * tcell_early_cellfree + d_c2c * tcell_early_c2c - (delta_burst + delta_t) * tcell_infected
     d/dt(virus) <- n_burst * delta_burst * tcell_infected - kel_virus * virus
-    d/dt(trait_free) <- s_free * drdu_free
+    d/dt(trait_cellfree) <- s_cellfree * drdu_cellfree
     d/dt(trait_c2c) <- s_c2c * drdu_c2c
 
     # ---- 5. Outputs ----------------------------------------------------------

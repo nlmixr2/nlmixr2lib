@@ -135,7 +135,7 @@ Zhu_2024_borneol_human_pbpk <- function() {
     # sum to 5600.33 against a printed cardiac output of 5600 -- a 0.006%
     # rounding difference in the source table, carried through unchanged.
     # ------------------------------------------------------------------
-    qtotal     <- fixed(5600)  ; label("Cardiac output (mL/min)")                    # Table 1 human Lung Blood Flow (= cardiac output, Eq 8-10 Qtotal)
+    q_total_ml     <- fixed(5600)  ; label("Cardiac output (mL/min)")                    # Table 1 human Lung Blood Flow (= cardiac output, Eq 8-10 Qtotal)
     q_heart_ml     <- fixed(240)   ; label("Heart blood flow (mL/min)")                  # Table 1 human Heart Blood Flow
     q_brain_ml     <- fixed(700)   ; label("Brain blood flow (mL/min)")                  # Table 1 human Brain Blood Flow
     q_muscle_ml    <- fixed(750)   ; label("Muscle blood flow (mL/min)")                 # Table 1 human Muscle Blood Flow
@@ -221,7 +221,7 @@ Zhu_2024_borneol_human_pbpk <- function() {
     v_intestine <- v_intestine_ml * 1e-3
     v_other     <- v_other_ml     * 1e-3
 
-    q_total     <- qtotal     * 1e-3
+    q_total     <- q_total_ml     * 1e-3
     q_heart     <- q_heart_ml     * 1e-3
     q_brain     <- q_brain_ml     * 1e-3
     q_muscle    <- q_muscle_ml    * 1e-3

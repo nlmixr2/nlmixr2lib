@@ -450,8 +450,8 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     # tracked separately in distinct compartments; assay reports
     # total = free + complex.
     # ---------------------------------------------------------------
-    csug_free <- central          / vc      # uM free sugammadex
-    croc_free <- central_roc      / vc_roc  # uM free rocuronium
+    Cc_unbound <- central          / vc      # uM free sugammadex
+    Cc_roc_unbound <- central_roc      / vc_roc  # uM free rocuronium
     ccomplex  <- central_complex  / vc      # uM complex (in sug-volume)
 
     # ---------------------------------------------------------------
@@ -462,7 +462,7 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     # uM * uM = uM/min, scaled to amount by vc (the complex's
     # central volume, which equals the sugammadex central volume).
     # ---------------------------------------------------------------
-    flux_form <- k1 * csug_free * croc_free * vc
+    flux_form <- k1 * Cc_unbound * Cc_roc_unbound * vc
     flux_diss <- k2 * central_complex
 
     # ---------------------------------------------------------------
@@ -498,15 +498,15 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     # effect-site concentration in uM). Sugammadex-mediated reversal
     # appears as an extra first-order elimination of the effect-site
     # rocuronium driven by central free-sugammadex concentration.
-    d/dt(effect_roc) <- ke0 * (croc_free - effect_roc) -
-                        ks * csug_free * effect_roc
+    d/dt(effect_roc) <- ke0 * (Cc_roc_unbound - effect_roc) -
+                        ks * Cc_unbound * effect_roc
 
     # ---------------------------------------------------------------
     # Outputs. Plasma assays measured total drug (free + complex);
     # Methods 'Rocuronium and sugammadex plasma concentrations'.
     # ---------------------------------------------------------------
-    Cc     <- csug_free + ccomplex   # Total sugammadex in central (uM)
-    Cc_roc <- croc_free + ccomplex   # Total rocuronium in central (uM)
+    Cc     <- Cc_unbound + ccomplex   # Total sugammadex in central (uM)
+    Cc_roc <- Cc_roc_unbound + ccomplex   # Total rocuronium in central (uM)
 
     # ---------------------------------------------------------------
     # NMB readout: T4/T1 twitch ratio on the x 100 scale. Sigmoid

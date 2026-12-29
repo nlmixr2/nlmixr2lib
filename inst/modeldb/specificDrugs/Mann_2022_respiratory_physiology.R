@@ -629,8 +629,8 @@ Mann_2022_respiratory_physiology <- function() {
     chemoreflex_drive_raw <- alpha_h_effective * dp_state + dc_state
     chemoreflex_drive <- (chemoreflex_drive_raw > 0) * chemoreflex_drive_raw
     # Total ventilation (L/min) = residual wakefulness + chemoreflex
-    total_drive <- (rbase_wakefulness_drive - kf) + chemoreflex_drive
-    venti <- (total_drive > 0) * total_drive
+    drive_total <- (rbase_wakefulness_drive - kf) + chemoreflex_drive
+    venti <- (drive_total > 0) * drive_total
 
     # ===== Cardiac arrest tripwire dynamics (FDA patientWrapper.R scheme) =====
     # Three ODE states + one rxode2 mtime implement the FDA logic faithfully:

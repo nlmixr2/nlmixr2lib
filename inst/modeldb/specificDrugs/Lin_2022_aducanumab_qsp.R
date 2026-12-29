@@ -683,8 +683,8 @@ Lin_2022_aducanumab_qsp <- function() {
     pct_plaque <- 100 * ((aplaq_bisf + mab_aplaq_bisf + mab_aplaq_fcr_bisf) / 1502.537143 - 1)
     # Free (unbound) soluble oligomer in brain ISF (nM) and its percent
     # change from the S3 steady state (96.12773625 nmol); Figure 5.
-    aolig_free_bisf <- aolig_bisf / v_brain_interstitial
-    pct_aolig_free <- 100 * (aolig_bisf / 96.12773625 - 1)
+    aolig_bisf_unbound <- aolig_bisf / v_brain_interstitial
+    pct_aolig_unbound <- 100 * (aolig_bisf / 96.12773625 - 1)
 
     # Deterministic QSP: the paper reports no between-subject variability
     # and no residual-error model, so none is attached.

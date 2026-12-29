@@ -413,7 +413,7 @@ Verscheijden_2019_meropenem_pbpk <- function() {
     hct_a <- exp(lhct_adult_male) * (1 - fem) + exp(lhct_adult_female) * fem
     hct <- (hct_p * (1 - adult) + hct_a * adult) * exp(etalhct * (1 + (0.071 / 0.065 - 1) * fem))
     bp <- 1 - hct + ep * hct
-    fu_bb <- fu / bp_fu
+    fu_brain_blood <- fu / bp_fu
 
     # =====================================================================
     # Tissue composition (fractions of tissue volume): EW extracellular
@@ -495,7 +495,7 @@ Verscheijden_2019_meropenem_pbpk <- function() {
     a72 <- 10^(pka_b - 7.2) + 10^(7.2 - pka_a)
     y74 <- 1 + 10^(pka_b - 7.4) + 10^(7.4 - pka_a)
     y722 <- 10^(pka_b - 7.22) + 10^(7.22 - pka_a)
-    kubc <- (hct - 1 + bp) / (fu_bb * hct)
+    kubc <- (hct - 1 + bp) / (fu_brain_blood * hct)
     kaap <- (kubc - ((1 + y722) / y74) * fiw_rbc - (pow * fnl_rbc + (0.3 * pow + 0.7) * fnp_rbc) / y74) * (y74 / (0.44 * y722))
     if (kaap < 0) kaap <- 0
     kp_adipose <- (few_ad + (z7 * fiw_ad) / z74 + (povo * fnl_ad + (0.3 * povo + 0.7) * fnp_ad) / z74 + (kaap * 0.4 * a7) / z74) * fu
@@ -577,10 +577,10 @@ Verscheijden_2019_meropenem_pbpk <- function() {
     d/dt(liver) <- q_ha * c_art + q_gut * c_gu / kp_gut * bp + q_spleen * c_sp / kp_spleen * bp -
       q_liver * c_li / kp_liver * bp
     # Brain model (Eqs 2-5): passive BBB, BCSFB and brain-mass-to-CSF transfer.
-    d/dt(brain_vascular) <- q_brain * (c_art - c_bb) + psb * (fu_bm * c_bm - fu_bb * c_bb) +
-      psc * (c_ccsf - fu_bb * c_bb) + q_ssink * c_scsf + q_csink * c_ccsf
-    d/dt(brain) <- psb * (fu_bb * c_bb - fu_bm * c_bm) + pse * (c_ccsf - fu_bm * c_bm) - q_bulk * c_bm
-    d/dt(brain_csf_sas_cranial) <- pse * (fu_bm * c_bm - c_ccsf) + psc * (fu_bb * c_bb - c_ccsf) +
+    d/dt(brain_vascular) <- q_brain * (c_art - c_bb) + psb * (fu_bm * c_bm - fu_brain_blood * c_bb) +
+      psc * (c_ccsf - fu_brain_blood * c_bb) + q_ssink * c_scsf + q_csink * c_ccsf
+    d/dt(brain) <- psb * (fu_brain_blood * c_bb - fu_bm * c_bm) + pse * (c_ccsf - fu_bm * c_bm) - q_bulk * c_bm
+    d/dt(brain_csf_sas_cranial) <- pse * (fu_bm * c_bm - c_ccsf) + psc * (fu_brain_blood * c_bb - c_ccsf) +
       q_bulk * c_bm + q_sout * c_scsf - q_sin * c_ccsf - q_csink * c_ccsf
     d/dt(brain_csf_sas_spinal) <- q_sin * c_ccsf - q_sout * c_scsf - q_ssink * c_scsf
 

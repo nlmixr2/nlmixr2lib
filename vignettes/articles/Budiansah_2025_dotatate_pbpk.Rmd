@@ -205,15 +205,15 @@ tgrid <- unique(c(seq(0, 120, by = 2), seq(122, 1440, by = 6),
 tag_obs <- function(ev) {
   d <- as.data.frame(ev)
   d$dvid <- ifelse(d$evid == 0, 1L, NA_integer_)
-  d$cmt[d$evid == 0] <- "pven_tot"
+  d$cmt[d$evid == 0] <- "pven_total"
   d
 }
 
 dose_events <- function(ids) {
   tag_obs(
-    et(amt = 75, cmt = "pven_tot", dur = 51, id = ids) |>
+    et(amt = 75, cmt = "pven_total", dur = 51, id = ids) |>
       et(amt = 1, cmt = "pven_lab", dur = 51, id = ids) |>
-      et(tgrid, cmt = "pven_tot", id = ids)
+      et(tgrid, cmt = "pven_total", id = ids)
   )
 }
 
@@ -247,9 +247,9 @@ cumulative urinary-excretion or degradation bookkeeping states.
 
 ```{r mass-balance}
 tot_states <- grep("_tot$", names(sim), value = TRUE)
-body_states <- setdiff(tot_states, c("urine_tot", "cleared_tot"))
+body_states <- setdiff(tot_states, c("urine_total", "cleared_total"))
 
-balance <- rowSums(sim[, body_states]) + sim$urine_tot + sim$cleared_tot
+balance <- rowSums(sim[, body_states]) + sim$urine_total + sim$cleared_total
 range(balance[sim$time > 60])
 stopifnot(all(abs(balance[sim$time > 60] - 75) < 1e-6))
 ```
@@ -277,13 +277,13 @@ lambda_phy <- 1.71e-4
 
 id_err <- function(dur) {
   ev <- if (is.na(dur)) {
-    et(amt = 75, cmt = "pven_tot", id = 1L) |>
+    et(amt = 75, cmt = "pven_total", id = 1L) |>
       et(amt = 1, cmt = "pven_lab", id = 1L)
   } else {
-    et(amt = 75, cmt = "pven_tot", dur = dur, id = 1L) |>
+    et(amt = 75, cmt = "pven_total", dur = dur, id = 1L) |>
       et(amt = 1, cmt = "pven_lab", dur = dur, id = 1L)
   }
-  ev <- tag_obs(et(ev, tgrid, cmt = "pven_tot", id = 1L))
+  ev <- tag_obs(et(ev, tgrid, cmt = "pven_total", id = 1L))
   s <- rxSolve(modz, events = ev,
                iCov = cohort[1, c("id", "TUMTP_NET", "SEXF", "BSA", "HCT", "WT",
                                   "CRCL", "ORGVOL_KIDNEY", "ORGVOL_LIVER",
@@ -650,9 +650,9 @@ vpc_cov$id <- seq_len(n_sub)
 vpc_grid <- unique(c(seq(0, 120, by = 10), seq(180, 1440, by = 60),
                      seq(1560, 11700, by = 300)))
 vpc_ev <- tag_obs(
-  et(amt = 75, cmt = "pven_tot", dur = 51, id = seq_len(n_sub)) |>
+  et(amt = 75, cmt = "pven_total", dur = 51, id = seq_len(n_sub)) |>
     et(amt = 1, cmt = "pven_lab", dur = 51, id = seq_len(n_sub)) |>
-    et(vpc_grid, cmt = "pven_tot", id = seq_len(n_sub))
+    et(vpc_grid, cmt = "pven_total", id = seq_len(n_sub))
 )
 
 vpc <- rxSolve(

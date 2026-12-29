@@ -144,7 +144,7 @@ Every term in the 17 ODEs is dimensionally consistent:
 | `Cc_mtx`, `Cc_dox`, `Cc_cddp` | `mg / L` | `A / v_body` (`mg / L`) |
 | `beta_* * Cc_*` | `unitless` | `(L / mg) * (mg / L) = 1` (argument of `exp()`) |
 | `alpha_nca_bar` | `unitless` | `alpha_nca * cancer_ss / necrotic_ss` (`fraction * cells / cells`) |
-| `cancer_cells`, `total_cells`, ... | `cells` | `X_bar * X_ss` (`unitless * cells`) |
+| `cancer_cells`, `cells_total`, ... | `cells` | `X_bar * X_ss` (`unitless * cells`) |
 
 # Mechanistic validation
 
@@ -431,7 +431,7 @@ panel_vars <- c(
   mu1_conc = "mu1",
   mu2_conc = "mu2",
   hmgb1_conc = "HMGB1 (H)",
-  total_cells = "Total cells"
+  cells_total = "Total cells"
 )
 ```
 

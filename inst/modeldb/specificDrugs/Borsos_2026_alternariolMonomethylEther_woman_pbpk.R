@@ -237,7 +237,7 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     vk <- fvol_kidney * bw
     vb <- fvol_blood * bw
     vsi <- fvol_small_intestine * bw
-    vu <- fvol_uterus * bw
+    v_uterus <- fvol_uterus * bw
 
     qc <- qcc * 60
     qp <- fq_portal_perfused * qc
@@ -248,7 +248,7 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     qm <- fq_muscle * qc
     qk <- fq_kidney * qc
     qsi <- fq_small_intestine * qc
-    qu <- fq_uterus * qc
+    q_uterus <- fq_uterus * qc
 
     # Gastric emptying (first-order from the meal half-time), gut-lumen transit
     # constants, and passive effective permeability (Sun et al. 2002 regression
@@ -289,11 +289,11 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     cvkid <- ckid / pc_kidney
     cb <- blood / vb
     cbug <- cb * mw
-    cu <- uterus / vu
+    c_uterus <- uterus / v_uterus
     # Deposited code quirk: the uterus venous-equilibrated concentration
     # is CU * PM (muscle partition, multiplied), not CU / P - replicated
     # faithfully (code governs). See the vignette Errata.
-    cvu <- cu * pc_muscle
+    cv_uterus <- c_uterus * pc_muscle
 
     # ================================================================
     # Arterial (art) and venous (ven) blood flows (umol/h). The gut tissue
@@ -315,8 +315,8 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     venK <- qk * cvkid
     artK <- qk * cb
     venGS <- qsi * cvgsi
-    venU <- qu * cvu
-    artU <- qu * cb
+    ven_uterus <- q_uterus * cv_uterus
+    art_uterus <- q_uterus * cb
 
     # Renal (glomerular filtration of unbound; mL/min -> L/h) and fecal
     # excretion (umol/h).
@@ -357,7 +357,7 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     # to blood, but the deposited code's blood ODE does not carry the
     # uterus terms, so uterus exchange does not deplete blood (code
     # governs; a tiny mass-balance offset results - see the vignette).
-    d/dt(uterus) <- artU - venU
+    d/dt(uterus) <- art_uterus - ven_uterus
 
     # ================================================================
     # Target-tissue concentrations (umol/L = uM) for the QIVIVE risk
@@ -367,11 +367,11 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     Ckidney <- ckid
     Ccolon <- cli
     Cfat <- cfat
-    Cuterus <- cu
+    Cuterus <- c_uterus
     # Free (unbound) plasma concentration (umol/L); deposited code CVB =
     # C_blood * fu. In the code fu enters only this reported output, not the
     # GFR urine term, despite the Methods prose - see the vignette Errata.
-    Cfree <- cb * fu
+    Cc_unbound <- cb * fu
     Cc <- cbug
     Cc ~ prop(propSd)
   })

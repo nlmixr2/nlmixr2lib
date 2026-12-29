@@ -73,7 +73,7 @@ entry. The table below collects the structural provenance in one place.
 |----------------------|-------|-----------------|
 | Subpopulation inoculum fractions `f1`-`f4`, `fPR` | -- | Eqs. 1-5 |
 | S / R / Nc transfer ODEs | -- | Eqs. 6-8 |
-| `ksrS`, `ksrR` (density-driven S->R) and `btot` | -- | Eqs. 9-10 |
+| `ksrS`, `ksrR` (density-driven S->R) and `bact_total` | -- | Eqs. 9-10 |
 | Pre-existing resting subpopulation ODE | -- | Eq. 11 |
 | Sigmoid Emax killing `kDrug` | -- | Eq. 12 |
 | Colistin free fraction at t = 0 | -- | Eq. 13 |

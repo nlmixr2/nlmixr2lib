@@ -116,7 +116,7 @@ trapz <- function(x, y) sum(diff(x) * (utils::head(y, -1) + utils::tail(y, -1)) 
 
 Elimination and both distributions act on the unbound concentration with a
 constant `CL`, so at steady state the unbound AUC over one dosing interval is
-pinned to `dose * F1 / CL` exactly. With the dose in mg, `CL` in L/h and `Cu` in
+pinned to `dose * F1 / CL` exactly. With the dose in mg, `CL` in L/h and `Cc_unbound` in
 ng/mL, the identity carries a factor of 1000 (1 mg/L = 1000 ng/mL). This is a
 closed-form identity, so it is asserted tightly.
 
@@ -129,7 +129,7 @@ ssRef <- rxode2::rxSolve(modT, buildEvents(DOSE, 30, grid, refCov),
   dplyr::distinct(time, .keep_all = TRUE) |>
   dplyr::arrange(time)
 
-aucU <- trapz(ssRef$time, ssRef$Cu)
+aucU <- trapz(ssRef$time, ssRef$Cc_unbound)
 CL <- 450
 c(`AUCu,ss simulated (ng*h/mL)` = aucU,
   `dose * 1000 / CL` = DOSE * 1000 / CL,
@@ -153,14 +153,14 @@ probe <- rxode2::rxSolve(modT, buildEvents(DOSE / 1e4, 30, grid, refCov),
   dplyr::distinct(time, .keep_all = TRUE)
 probeTrough <- probe[which.min(probe$Cc), ]
 
-c(`fu low-concentration limit, %` = 100 * probeTrough$Cu / probeTrough$Cc,
+c(`fu low-concentration limit, %` = 100 * probeTrough$Cc_unbound / probeTrough$Cc,
   `1/(1 + 4500/122), %` = 100 / (1 + 4500 / 122),
-  `fu at reference trough, %` = 100 * ssRef$Cu[which.min(ssRef$Cc)] / min(ssRef$Cc),
-  `fu at reference peak, %` = 100 * ssRef$Cu[which.max(ssRef$Cc)] / max(ssRef$Cc))
+  `fu at reference trough, %` = 100 * ssRef$Cc_unbound[which.min(ssRef$Cc)] / min(ssRef$Cc),
+  `fu at reference peak, %` = 100 * ssRef$Cc_unbound[which.max(ssRef$Cc)] / max(ssRef$Cc))
 stopifnot(
-  abs(100 * probeTrough$Cu / probeTrough$Cc - 100 / (1 + 4500 / 122)) < 0.05,
+  abs(100 * probeTrough$Cc_unbound / probeTrough$Cc - 100 / (1 + 4500 / 122)) < 0.05,
   # fu rises with total concentration across the interval.
-  stats::cor(ssRef$Cc, ssRef$Cu / ssRef$Cc, method = "spearman") > 0.99
+  stats::cor(ssRef$Cc, ssRef$Cc_unbound / ssRef$Cc, method = "spearman") > 0.99
 )
 ```
 
@@ -182,7 +182,7 @@ aagCheck <- lapply(aagLevels, function(a) {
   ) |>
     dplyr::distinct(time, .keep_all = TRUE) |>
     dplyr::arrange(time)
-  data.frame(AAG = a, AUCu = trapz(s$time, s$Cu), AUCtot = trapz(s$time, s$Cc))
+  data.frame(AAG = a, AUCu = trapz(s$time, s$Cc_unbound), AUCtot = trapz(s$time, s$Cc))
 }) |>
   dplyr::bind_rows()
 aagCheck$AUCtot_rel <- aagCheck$AUCtot / aagCheck$AUCtot[aagCheck$AAG == 87]
@@ -206,12 +206,12 @@ above.
 
 ```{r pknca}
 nca_src <- ssRef |>
-  dplyr::transmute(id = 1L, time = time - 24 * 29, Cc = Cc, Cu = Cu)
+  dplyr::transmute(id = 1L, time = time - 24 * 29, Cc = Cc, Cc_unbound = Cc_unbound)
 
 # Guarantee a time-zero row (start of the steady-state interval).
 nca_long <- dplyr::bind_rows(
   nca_src |> dplyr::transmute(id, time, analyte = "total", conc = Cc),
-  nca_src |> dplyr::transmute(id, time, analyte = "unbound", conc = Cu)
+  nca_src |> dplyr::transmute(id, time, analyte = "unbound", conc = Cc_unbound)
 ) |>
   dplyr::filter(!is.na(conc)) |>
   dplyr::arrange(analyte, id, time)

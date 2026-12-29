@@ -217,8 +217,8 @@ Khan_2015_ciprofloxacin <- function() {
     # Density-dependent active -> resting flux. The .mod uses
     # PC * (A1+A2+A3+A4+A5+A6); SR2 = SR (same rate for both
     # subpopulations); RS / RS2 = 0 (no resting -> active flux).
-    total_bact <- bact_s + bact_r + bact_spe + bact_np + bact_rpe + bact_nppe
-    sr  <- pc * total_bact
+    bact_total <- bact_s + bact_r + bact_spe + bact_np + bact_rpe + bact_nppe
+    sr  <- pc * bact_total
     sr2 <- sr
 
     # Per-tube baseline bacterial count (log scale -> linear via exp).

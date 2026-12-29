@@ -128,7 +128,7 @@ make_events <- function(route) {
     IV = rbind(add("adc_central", dose_ab), add("acpl_central", dose_pl)),
     SC = rbind(add("depot_adc", dose_ab), add("depot_acpl", dose_pl)),
     IT = rbind(
-      add("adc_free_tumor", dose_ab), add("acpl_free_tumor", dose_pl),
+      add("adc_tumor_unbound", dose_ab), add("acpl_tumor_unbound", dose_pl),
       add("adc_central", dose_ab), add("acpl_central", dose_pl)
     )
   )
@@ -153,8 +153,8 @@ sim_long <- sim |>
   dplyr::transmute(
     time, route,
     `total antibody` = Cc,
-    `total MMAE` = plasma_total_mmae,
-    `free MMAE` = plasma_free_mmae
+    `total MMAE` = plasma_mmae_total,
+    `free MMAE` = plasma_mmae_unconjugated
   ) |>
   tidyr::pivot_longer(c(`total antibody`, `total MMAE`, `free MMAE`),
     names_to = "analyte", values_to = "conc"
@@ -173,9 +173,9 @@ ggplot(sim_long, aes(time, conc, colour = route)) +
 tum_long <- sim |>
   dplyr::transmute(
     time, route,
-    `total antibody` = tumor_total_antibody,
-    `total MMAE` = tumor_total_mmae,
-    `free MMAE` = tumor_free_mmae
+    `total antibody` = tumor_antibody_total,
+    `total MMAE` = tumor_mmae_total,
+    `free MMAE` = tumor_mmae_unconjugated
   ) |>
   tidyr::pivot_longer(c(`total antibody`, `total MMAE`, `free MMAE`),
     names_to = "analyte", values_to = "conc"
@@ -202,8 +202,8 @@ and tumor across the three routes.
 nca_input <- sim |>
   dplyr::transmute(
     route, time,
-    plasma = plasma_total_mmae,
-    tumor = tumor_total_mmae
+    plasma = plasma_mmae_total,
+    tumor = tumor_mmae_total
   ) |>
   tidyr::pivot_longer(c(plasma, tumor), names_to = "matrix", values_to = "conc") |>
   dplyr::mutate(grp = paste(route, matrix, sep = "_")) |>
@@ -267,9 +267,9 @@ tumor total-MMAE `Cmax` is far higher after IT than IV, while plasma total-MMAE
 fold <- sim |>
   dplyr::group_by(route) |>
   dplyr::summarise(
-    tumor_total_mab_cmax = max(tumor_total_antibody),
-    tumor_total_mmae_cmax = max(tumor_total_mmae),
-    tumor_free_mmae_cmax = max(tumor_free_mmae),
+    tumor_total_mab_cmax = max(tumor_antibody_total),
+    tumor_total_mmae_cmax = max(tumor_mmae_total),
+    tumor_free_mmae_cmax = max(tumor_mmae_unconjugated),
     .groups = "drop"
   )
 iv <- dplyr::filter(fold, route == "IV")
@@ -342,7 +342,7 @@ make_route <- function(route, mgkg) {
   recs <- if (route == "IV") {
     rbind(add("adc_central", da), add("acpl_central", dp))
   } else {
-    rbind(add("adc_free_tumor", da), add("acpl_free_tumor", dp),
+    rbind(add("adc_tumor_unbound", da), add("acpl_tumor_unbound", dp),
       add("adc_central", da), add("acpl_central", dp))
   }
   obs <- data.frame(time = grid_pd, evid = 0L, amt = NA_real_, cmt = "adc_central")

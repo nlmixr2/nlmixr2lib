@@ -301,10 +301,10 @@ gsa_pars <- setdiff(names(theta), c("k_9", "kon_bpv_pten", "kd_57", "kon_ly29400
 # they are mapped by name, each as its own Table S2 row spells it; every other
 # parameter keeps its ini() spelling once the log prefix is dropped.
 paper_total <- c(
-  akt_tot = "Akt", e2_tot = "E2", e3_tot = "E3", erk_tot = "ERK",
-  gs_tot = "GS", mek_tot = "MEK", pi3k_tot = "PI3K", pi_tot = "PI",
-  pp2a_tot = "PP2A", pten_tot = "PTEN", raf_tot = "Raf",
-  rasgdp_tot = "RasGDP", shc_tot = "Shc"
+  akt_total = "Akt", e2_total = "E2", e3_total = "E3", erk_total = "ERK",
+  gs_total = "GS", mek_total = "MEK", pi3k_total = "PI3K", pi_total = "PI",
+  pp2a_total = "PP2A", pten_total = "PTEN", raf_total = "Raf",
+  rasgdp_total = "RasGDP", shc_total = "Shc"
 )
 paper_name <- function(x) {
   ifelse(x %in% names(paper_total), unname(paper_total[x]), sub("^lk", "k", x))
@@ -444,11 +444,11 @@ the PRCC standard error at this size is about 0.03.
 ```{r gsa}
 bounds <- tibble::tribble(
   ~par, ~min, ~max,
-  "e3_tot", 10, 1000, "e2_tot", 10, 1000, "shc_tot", 10, 1000,
-  "gs_tot", 10, 1000, "rasgdp_tot", 10, 1000, "raf_tot", 10, 1000,
-  "mek_tot", 1.01, 1000, "pp2a_tot", 1, 1000, "erk_tot", 1.01, 1000,
-  "pi3k_tot", 10, 1000, "pi_tot", 10, 1000, "akt_tot", 10, 1000,
-  "pten_tot", 1, 500, "kon_erbb3_hrg", 0.0005, 0.05, "kd_1", 60, 6000,
+  "e3_total", 10, 1000, "e2_total", 10, 1000, "shc_total", 10, 1000,
+  "gs_total", 10, 1000, "rasgdp_total", 10, 1000, "raf_total", 10, 1000,
+  "mek_total", 1.01, 1000, "pp2a_total", 1, 1000, "erk_total", 1.01, 1000,
+  "pi3k_total", 10, 1000, "pi_total", 10, 1000, "akt_total", 10, 1000,
+  "pten_total", 1, 500, "kon_erbb3_hrg", 0.0005, 0.05, "kd_1", 60, 6000,
   "kon_erbb2_erbb3", 1, 100, "kd_2", 1, 100, "k_transphosphorylation_erbb2_erbb3", 0.1, 10, "keq_transphosphorylation", 0.01, 1,
   "vmax_4", 1, 100, "km_4", 5, 500, "k5", 0.006, 0.6, "kd_5", 0.1, 10,
   "k_phosphorylation_shc", 1.2, 120, "k_6", 0.3, 30, "kon_e23hp_shcp_gs", 3.61, 360, "kd_7", 0.9, 90,

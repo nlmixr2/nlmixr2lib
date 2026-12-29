@@ -36,7 +36,7 @@ Katz_2015_xenon_pbpk <- function() {
   paper_specific_parameters <- c(
     "ventilation_alveolar",
     "pct_dose",
-    "ptotal",
+    "p_total",
     "rgas",
     "t_exp",
     "temp",
@@ -166,7 +166,7 @@ Katz_2015_xenon_pbpk <- function() {
     # =====================================================================
     # Physical constants (Eq. 2). Cinhaled = Ptotal/(R*T) * pct/100.
     # =====================================================================
-    ptotal <- fixed(1.01325e5)
+    p_total <- fixed(1.01325e5)
     label("Total pressure, 1 atm (Pa)") # Eq. 2 text 'Ptotal = 1 atm = 1.01325 x 10^5 Pa'
     rgas <- fixed(8314.4621)
     label("Universal gas constant (Pa*L/mol/K)") # Eq. 2 text 'R = 8 314.4621 Pa.L.mol-1.K-1'
@@ -243,7 +243,7 @@ Katz_2015_xenon_pbpk <- function() {
     # every tau_exp minutes. (time %% tau_exp) < t_exp is 1 during exposure.
     # ==================================================================
     pct_gas <- pct_dose * ((time %% tau_exp) < t_exp)
-    cinhaled <- (ptotal / (rgas * temp)) * (pct_gas / 100) # Eq. 2
+    cinhaled <- (p_total / (rgas * temp)) * (pct_gas / 100) # Eq. 2
 
     # Tissue volumes (L) and perfusions (L/min).
     v_fat_rich <- vf_fat_rich * bw

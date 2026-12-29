@@ -328,8 +328,8 @@ tail_rows <- long |> dplyr::filter(.data$time >= 24 * 90, .data$time <= 24 * 150
 plateau <- c(
   ro3_cd4 = mean(tail_rows$ro3_cd4),
   ro3_cd8 = mean(tail_rows$ro3_cd8),
-  total_pd1_cd4_fold = mean(tail_rows$pd1_total_cd4) / p[["bl_pd1_cd4"]],
-  total_pd1_cd8_fold = mean(tail_rows$pd1_total_cd8) / p[["bl_pd1_cd8"]],
+  total_pd1_cd4_fold = mean(tail_rows$pd1_cd4_total) / p[["bl_pd1_cd4"]],
+  total_pd1_cd8_fold = mean(tail_rows$pd1_cd8_total) / p[["bl_pd1_cd8"]],
   target_ro3 = 100 * p[["f_expression"]]
 )
 print(round(plateau, 4))
@@ -348,8 +348,8 @@ stopifnot(
 
 ```{r fig-s5, fig.cap = "Replicates Figure S5 of Shchelokov 2023: dynamics of free, bound and total PD-1 on CD4 and CD8 T cells after a single 240 mg infusion."}
 species <- solve_typical(dose_mg = 240, wt = 80, tobs = seq(0, 672, by = 0.5)) |>
-  dplyr::select(time, pd1_cd4, pd1_cd8, pd1_bound_cd4, pd1_bound_cd8,
-                pd1_total_cd4, pd1_total_cd8) |>
+  dplyr::select(time, pd1_cd4, pd1_cd8, pd1_cd4_bound, pd1_cd8_bound,
+                pd1_cd4_total, pd1_cd8_total) |>
   tidyr::pivot_longer(-time) |>
   tidyr::separate_wider_regex(
     name, c(species = ".*", "_", subset = "cd[48]$")
@@ -446,7 +446,7 @@ cmp <- noint |>
   dplyr::summarise(
     max_gap_eq1_eq2 = max(abs(.data$ro1_cd8 - .data$ro2_cd8)),
     max_gap_eq3_eq4 = max(abs(.data$ro3_cd8 - .data$ro4_cd8)),
-    total_pd1_fold  = max(abs(.data$pd1_total_cd8 / p[["bl_pd1_cd8"]] - 1)),
+    total_pd1_fold  = max(abs(.data$pd1_cd8_total / p[["bl_pd1_cd8"]] - 1)),
     mean_free_eq1   = mean(.data$ro1_cd8),
     mean_bound_eq3  = mean(.data$ro3_cd8)
   )

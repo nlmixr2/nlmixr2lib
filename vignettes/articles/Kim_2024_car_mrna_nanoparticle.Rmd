@@ -76,7 +76,7 @@ place.
 | `koff` | 3.60 1/h | fixed | Table 2, ref 44 |
 | `kint` | 0.0133 1/h | fixed | Table 2, ref 43 |
 | `kg_cell` | 0.0134 1/h | fixed | Table 2, ref 45 |
-| `rtot` | 2483 pM | fixed | Table 2, ref 46 |
+| `target_total` | 2483 pM | fixed | Table 2, ref 46 |
 | `emax` | 1 | fixed | Table 2 |
 | `kdeg_trans` | 0.037 1/h | fixed (30% in mRNA submodel) | Table 2 / App. S1 Eq. 6 |
 | `ec50` | 941 pM | 3.85 | Table 2 |
@@ -96,7 +96,7 @@ place.
 | `koff` | 3.60 1/h | fixed | Table 2, ref 44 |
 | `kint` | 0.0133 1/h | fixed | Table 2, ref 43 |
 | `kg_cell` | 0.0134 1/h | fixed | Table 2, ref 45 |
-| `rtot` | 2483 pM | fixed | Table 2, ref 46 |
+| `target_total` | 2483 pM | fixed | Table 2, ref 46 |
 | `emax` | 1 | fixed | Table 2 |
 | `kdeg_trans` | 0.037 1/h | fixed | Table 2 |
 | `ec50` | 124 pM | 12.7 | Table 2 |
@@ -106,7 +106,7 @@ place.
 
 The fitted NP central volume `V1` = 7.87 mL (RSE 2.07%) does not appear in the
 ODEs (the states are concentrations); it enters only when converting the dose
-mass to the central concentration below, and in deriving `rtot`.
+mass to the central concentration below, and in deriving `target_total`.
 
 ## ODE systems and units
 
@@ -128,7 +128,7 @@ d/dt(mrna_peripheral) =  k12*mrna_central - k21*mrna_peripheral
 ```
 
 Every term is a concentration rate (pM/h): a rate constant (1/h) times a pM
-state, or `kon` (1/pM/h) times `mrna_*` (pM) times `rtot` (pM). The Hill
+state, or `kon` (1/pM/h) times `mrna_*` (pM) times `target_total` (pM). The Hill
 production term is dimensionless (pM^n / pM^n) times `emax`, giving percent/h
 after subtracting `kdeg*carexpr`.
 
@@ -356,7 +356,7 @@ transfection): there is no endogenous production term.
 
 ```{r steady-state}
 s0 <- rxSolve(m_mo, et(seq(0, 30 * 24, by = 24)), returnType = "data.frame")
-stopifnot(all(abs(s0$carexpr) < 1e-8), all(abs(s0$mrna_free) < 1e-8))
+stopifnot(all(abs(s0$carexpr) < 1e-8), all(abs(s0$mrna_unbound) < 1e-8))
 ```
 
 The NP-receptor complex and free intracellular mRNA are strictly non-negative
@@ -366,9 +366,9 @@ complex (no mRNA is created by binding):
 ```{r non-negative}
 stopifnot(
   all(s_iv$rc_complex >= -1e-8),
-  all(s_iv$mrna_free >= -1e-8),
+  all(s_iv$mrna_unbound >= -1e-8),
   all(s_mo$rc_complex >= -1e-8),
-  all(s_mo$mrna_free >= -1e-8)
+  all(s_mo$mrna_unbound >= -1e-8)
 )
 ```
 
@@ -382,14 +382,14 @@ stopifnot(
   single paper, and note it here. A future CAR-mRNA model reusing this endpoint
   would be a reason to canonicalise it.
 - **Free receptor held constant.** Following the paper's parsimonious model, the
-  free CD8 receptor concentration `rtot` is a fixed constant (2483 pM, Table 2)
+  free CD8 receptor concentration `target_total` is a fixed constant (2483 pM, Table 2)
   rather than a depleting state. Appendix S1 Eq. 1 works a related figure of
   497 pM for 1e9 cells/L; the tabulated 2483 pM used in both the fits and the
   Appendix S2 simulation code corresponds to a roughly 5-fold higher effective
   receptor density, so the Table 2 value is carried here.
 - **States are concentrations; the dose is given in pM.** The paper's ODEs are
   dimensionally consistent only with concentration states, so `V1` enters only
-  through the dose-mass-to-concentration conversion (shown above) and the `rtot`
+  through the dose-mass-to-concentration conversion (shown above) and the `target_total`
   derivation, not as an ODE term.
 - **Final estimates from Table 2.** Where the Appendix S2 simulation code and
   Table 2 differ slightly, the published Table 2 estimates are used: `knp`

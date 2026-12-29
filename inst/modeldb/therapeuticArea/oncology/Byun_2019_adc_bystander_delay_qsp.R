@@ -214,6 +214,6 @@ Byun_2019_adc_bystander_delay_qsp <- function() {
     # Derived observables (Fig. 5)
     cint_total <- cint_p + cint_n
     tumor_total <- tumor_pos + tumor_neg
-    tumor_total_pct <- 100 * (tumor_total / rbase - 1)
+    tumor_pct_total <- 100 * (tumor_total / rbase - 1)
   })
 }

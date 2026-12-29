@@ -901,15 +901,15 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
     kon_alb <- koff_alb / kd_alb
 
     # ---- Free PSMA binding sites (S.4 'Repeated Assignments' 1-9) -----------
-    rfree_tumor1    <- r0_tumor1 - rp_tumor1_lab - rp_tumor1_unl
-    rfree_tumor2    <- r0_tumor2 - rp_tumor2_lab - rp_tumor2_unl
-    rfree_tumorrest <- r0_tumorrest - rp_tumorrest_lab - rp_tumorrest_unl
-    rfree_salgland  <- r0_salgland - rp_salgland_lab - rp_salgland_unl
-    rfree_liver     <- r0_liver - rp_liver_lab - rp_liver_unl
-    rfree_spleen    <- r0_spleen - rp_spleen_lab - rp_spleen_unl
-    rfree_gi        <- r0_gi - rp_gi_lab - rp_gi_unl
-    rfree_prostate  <- r0_prostate - rp_prostate_lab - rp_prostate_unl
-    rfree_kidney    <- r0_kidney - rp_kidney_lab - rp_kidney_unl
+    tumor1_target_unbound    <- r0_tumor1 - rp_tumor1_lab - rp_tumor1_unl
+    tumor2_target_unbound    <- r0_tumor2 - rp_tumor2_lab - rp_tumor2_unl
+    tumorrest_target_unbound <- r0_tumorrest - rp_tumorrest_lab - rp_tumorrest_unl
+    salgland_target_unbound  <- r0_salgland - rp_salgland_lab - rp_salgland_unl
+    liver_target_unbound     <- r0_liver - rp_liver_lab - rp_liver_unl
+    spleen_target_unbound    <- r0_spleen - rp_spleen_lab - rp_spleen_unl
+    gi_target_unbound        <- r0_gi - rp_gi_lab - rp_gi_unl
+    prostate_target_unbound  <- r0_prostate - rp_prostate_lab - rp_prostate_unl
+    kidney_target_unbound    <- r0_kidney - rp_kidney_lab - rp_kidney_unl
 
     # =====================================================================
     # 2. ODE system: Additional file 1 S.4 'Reactions' 1-410, mass-action
@@ -941,11 +941,11 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
       (psalb_tumor2 / vv_tumor2 * alb_pv_tumor2 - psalb_tumor2 / vi_tumor2 * alb_pint_tumor2)
     # Tumor2Int (S.4 reactions 5, 6, 7, ...)
     d/dt(pint_tumor2_lab) <- (ps_tumor2 / vv_tumor2 * pv_tumor2_lab - ps_tumor2 / vi_tumor2 * pint_tumor2_lab) -
-      (kon / vi_tumor2 * pint_tumor2_lab * rfree_tumor2 - koff * rp_tumor2_lab) -
+      (kon / vi_tumor2 * pint_tumor2_lab * tumor2_target_unbound - koff * rp_tumor2_lab) -
       (lambda_phy * pint_tumor2_lab) -
       (kon_alb * pint_tumor2_lab * alb_pint_tumor2 / vi_tumor2 - koff_alb * pintalb_tumor2_lab)
     d/dt(pint_tumor2_unl) <- (ps_tumor2 / vv_tumor2 * pv_tumor2_unl - ps_tumor2 / vi_tumor2 * pint_tumor2_unl) -
-      (kon / vi_tumor2 * pint_tumor2_unl * rfree_tumor2 - koff * rp_tumor2_unl) +
+      (kon / vi_tumor2 * pint_tumor2_unl * tumor2_target_unbound - koff * rp_tumor2_unl) +
       (lambda_phy * pint_tumor2_lab) -
       (kon_alb * pint_tumor2_unl * alb_pint_tumor2 / vi_tumor2 - koff_alb * pintalb_tumor2_unl)
     d/dt(pintalb_tumor2_lab) <- (psalb_tumor2 / vv_tumor2 * pvalb_tumor2_lab) +
@@ -958,9 +958,9 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
       (kon_alb * pint_tumor2_unl * alb_pint_tumor2 / vi_tumor2 - koff_alb * pintalb_tumor2_unl) +
       (psalb_tumor2 / vv_tumor2 * alb_pv_tumor2 - psalb_tumor2 / vi_tumor2 * alb_pint_tumor2)
     # Tumor2Bound (S.4 reactions 9, 10, 11, ...)
-    d/dt(rp_tumor2_lab) <- (kon / vi_tumor2 * pint_tumor2_lab * rfree_tumor2 - koff * rp_tumor2_lab) -
+    d/dt(rp_tumor2_lab) <- (kon / vi_tumor2 * pint_tumor2_lab * tumor2_target_unbound - koff * rp_tumor2_lab) -
       (kint_tumor2 * rp_tumor2_lab) - (lambda_phy * rp_tumor2_lab)
-    d/dt(rp_tumor2_unl) <- (kon / vi_tumor2 * pint_tumor2_unl * rfree_tumor2 - koff * rp_tumor2_unl) -
+    d/dt(rp_tumor2_unl) <- (kon / vi_tumor2 * pint_tumor2_unl * tumor2_target_unbound - koff * rp_tumor2_unl) -
       (kint_tumor2 * rp_tumor2_unl) + (lambda_phy * rp_tumor2_lab)
     # Tumor2Intern (S.4 reactions 11, 12, 26, ...)
     d/dt(pintern_tumor2_lab) <- (kint_tumor2 * rp_tumor2_lab) - (lambda_phy * pintern_tumor2_lab) -
@@ -1087,11 +1087,11 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
       (psalb_tumor1 / vv_tumor1 * alb_pv_tumor1 - psalb_tumor1 / vi_tumor1 * alb_pint_tumor1)
     # Tumor1Int (S.4 reactions 41, 42, 43, ...)
     d/dt(pint_tumor1_lab) <- (ps_tumor1 / vv_tumor1 * pv_tumor1_lab - ps_tumor1 / vi_tumor1 * pint_tumor1_lab) -
-      (kon / vi_tumor1 * pint_tumor1_lab * rfree_tumor1 - koff * rp_tumor1_lab) -
+      (kon / vi_tumor1 * pint_tumor1_lab * tumor1_target_unbound - koff * rp_tumor1_lab) -
       (lambda_phy * pint_tumor1_lab) -
       (kon_alb * pint_tumor1_lab * alb_pint_tumor1 / vi_tumor1 - koff_alb * pintalb_tumor1_lab)
     d/dt(pint_tumor1_unl) <- (ps_tumor1 / vv_tumor1 * pv_tumor1_unl - ps_tumor1 / vi_tumor1 * pint_tumor1_unl) -
-      (kon / vi_tumor1 * rfree_tumor1 * pint_tumor1_unl - koff * rp_tumor1_unl) +
+      (kon / vi_tumor1 * tumor1_target_unbound * pint_tumor1_unl - koff * rp_tumor1_unl) +
       (lambda_phy * pint_tumor1_lab) -
       (kon_alb * pint_tumor1_unl * alb_pint_tumor1 / vi_tumor1 - koff_alb * pintalb_tumor1_unl)
     d/dt(pintalb_tumor1_lab) <- (psalb_tumor1 / vv_tumor1 * pvalb_tumor1_lab - psalb_tumor1 / vi_tumor1 * pintalb_tumor1_lab) +
@@ -1104,9 +1104,9 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
       (kon_alb * pint_tumor1_unl * alb_pint_tumor1 / vi_tumor1 - koff_alb * pintalb_tumor1_unl) +
       (psalb_tumor1 / vv_tumor1 * alb_pv_tumor1 - psalb_tumor1 / vi_tumor1 * alb_pint_tumor1)
     # Tumor1Bound (S.4 reactions 45, 46, 47, ...)
-    d/dt(rp_tumor1_lab) <- (kon / vi_tumor1 * pint_tumor1_lab * rfree_tumor1 - koff * rp_tumor1_lab) -
+    d/dt(rp_tumor1_lab) <- (kon / vi_tumor1 * pint_tumor1_lab * tumor1_target_unbound - koff * rp_tumor1_lab) -
       (kint_tumor1 * rp_tumor1_lab) - (lambda_phy * rp_tumor1_lab)
-    d/dt(rp_tumor1_unl) <- (kon / vi_tumor1 * rfree_tumor1 * pint_tumor1_unl - koff * rp_tumor1_unl) -
+    d/dt(rp_tumor1_unl) <- (kon / vi_tumor1 * tumor1_target_unbound * pint_tumor1_unl - koff * rp_tumor1_unl) -
       (kint_tumor1 * rp_tumor1_unl) + (lambda_phy * rp_tumor1_lab)
     # Tumor1Intern (S.4 reactions 47, 48, 62, ...)
     d/dt(pintern_tumor1_lab) <- (kint_tumor1 * rp_tumor1_lab) - (lambda_phy * pintern_tumor1_lab) -
@@ -1134,18 +1134,18 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
       (kon_alb * pv_kidney_unl * alb_pv_kidney / vv_kidney - koff_alb * pvalb_kidney_unl) +
       (fq_kidney / vv_art * alb_part) - (fq_kidney / vv_kidney * alb_pv_kidney)
     # KidneyInt (S.4 reactions 69, 70, 81, ...)
-    d/dt(pint_kidney_lab) <- - (kon / vi_kidney * pint_kidney_lab * rfree_kidney - koff * rp_kidney_lab) -
+    d/dt(pint_kidney_lab) <- - (kon / vi_kidney * pint_kidney_lab * kidney_target_unbound - koff * rp_kidney_lab) -
       (lambda_phy * pint_kidney_lab) + (gfr * phi_gfr / vv_kidney * pv_kidney_lab) -
       (gfr * phi_gfr * (1 - f_ex) / vi_kidney * pint_kidney_lab) -
       (gfr * phi_gfr * f_ex / vi_kidney * pint_kidney_lab)
-    d/dt(pint_kidney_unl) <- - (kon / vi_kidney * pint_kidney_unl * rfree_kidney - koff * rp_kidney_unl) +
+    d/dt(pint_kidney_unl) <- - (kon / vi_kidney * pint_kidney_unl * kidney_target_unbound - koff * rp_kidney_unl) +
       (lambda_phy * pint_kidney_lab) + (gfr * phi_gfr / vv_kidney * pv_kidney_unl) -
       (gfr * phi_gfr * (1 - f_ex) / vi_kidney * pint_kidney_unl) -
       (gfr * phi_gfr * f_ex / vi_kidney * pint_kidney_unl)
     # KidneyBound (S.4 reactions 69, 70, 71, ...)
-    d/dt(rp_kidney_lab) <- (kon / vi_kidney * pint_kidney_lab * rfree_kidney - koff * rp_kidney_lab) -
+    d/dt(rp_kidney_lab) <- (kon / vi_kidney * pint_kidney_lab * kidney_target_unbound - koff * rp_kidney_lab) -
       (kint_kidney * rp_kidney_lab) - (lambda_phy * rp_kidney_lab)
-    d/dt(rp_kidney_unl) <- (kon / vi_kidney * pint_kidney_unl * rfree_kidney - koff * rp_kidney_unl) -
+    d/dt(rp_kidney_unl) <- (kon / vi_kidney * pint_kidney_unl * kidney_target_unbound - koff * rp_kidney_unl) -
       (kint_kidney * rp_kidney_unl) + (lambda_phy * rp_kidney_lab)
     # KidneyIntern (S.4 reactions 71, 72, 83, ...)
     d/dt(pintern_kidney_lab) <- (kint_kidney * rp_kidney_lab) - (lambda_phy * pintern_kidney_lab) -
@@ -1195,15 +1195,15 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
       (fq_salgland / vv_art * alb_part) - (fq_salgland / vv_salgland * alb_pv_salgland)
     # SGInt (S.4 reactions 105, 106, 107, ...)
     d/dt(pint_salgland_lab) <- (ps_salgland / vv_salgland * pv_salgland_lab - ps_salgland / vi_salgland * pint_salgland_lab) -
-      (kon / vi_salgland * pint_salgland_lab * rfree_salgland - koff * rp_salgland_lab) -
+      (kon / vi_salgland * pint_salgland_lab * salgland_target_unbound - koff * rp_salgland_lab) -
       (lambda_phy * pint_salgland_lab)
     d/dt(pint_salgland_unl) <- (ps_salgland / vv_salgland * pv_salgland_unl - ps_salgland / vi_salgland * pint_salgland_unl) -
-      (kon / vi_salgland * pint_salgland_unl * rfree_salgland - koff * rp_salgland_unl) +
+      (kon / vi_salgland * pint_salgland_unl * salgland_target_unbound - koff * rp_salgland_unl) +
       (lambda_phy * pint_salgland_lab)
     # SGBound (S.4 reactions 107, 108, 109, ...)
-    d/dt(rp_salgland_lab) <- (kon / vi_salgland * pint_salgland_lab * rfree_salgland - koff * rp_salgland_lab) -
+    d/dt(rp_salgland_lab) <- (kon / vi_salgland * pint_salgland_lab * salgland_target_unbound - koff * rp_salgland_lab) -
       (kint_salgland * rp_salgland_lab) - (lambda_phy * rp_salgland_lab)
-    d/dt(rp_salgland_unl) <- (kon / vi_salgland * pint_salgland_unl * rfree_salgland - koff * rp_salgland_unl) -
+    d/dt(rp_salgland_unl) <- (kon / vi_salgland * pint_salgland_unl * salgland_target_unbound - koff * rp_salgland_unl) -
       (kint_salgland * rp_salgland_unl) + (lambda_phy * rp_salgland_lab)
     # SGIntern (S.4 reactions 109, 110, 121, ...)
     d/dt(pintern_salgland_lab) <- (kint_salgland * rp_salgland_lab) - (lambda_phy * pintern_salgland_lab) -
@@ -1255,11 +1255,11 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
       (psalb_tumorrest / vv_tumorrest * alb_pv_tumorrest - psalb_tumorrest / vi_tumorrest * alb_pint_tumorrest)
     # TumorRestInt (S.4 reactions 143, 144, 145, ...)
     d/dt(pint_tumorrest_lab) <- (ps_tumorrest / vv_tumorrest * pv_tumorrest_lab - ps_tumorrest / vi_tumorrest * pint_tumorrest_lab) -
-      (kon / vi_tumorrest * pint_tumorrest_lab * rfree_tumorrest - koff * rp_tumorrest_lab) -
+      (kon / vi_tumorrest * pint_tumorrest_lab * tumorrest_target_unbound - koff * rp_tumorrest_lab) -
       (lambda_phy * pint_tumorrest_lab) -
       (kon_alb * pint_tumorrest_lab * alb_pint_tumorrest / vi_tumorrest - koff_alb * pintalb_tumorrest_lab)
     d/dt(pint_tumorrest_unl) <- (ps_tumorrest / vv_tumorrest * pv_tumorrest_unl - ps_tumorrest / vi_tumorrest * pint_tumorrest_unl) -
-      (kon / vi_tumorrest * pint_tumorrest_unl * rfree_tumorrest - koff * rp_tumorrest_unl) +
+      (kon / vi_tumorrest * pint_tumorrest_unl * tumorrest_target_unbound - koff * rp_tumorrest_unl) +
       (lambda_phy * pint_tumorrest_lab) -
       (kon_alb * pint_tumorrest_unl * alb_pint_tumorrest / vi_tumorrest - koff_alb * pintalb_tumorrest_unl)
     d/dt(pintalb_tumorrest_lab) <- (psalb_tumorrest / vv_tumorrest * pvalb_tumorrest_lab - psalb_tumorrest / vi_tumorrest * pintalb_tumorrest_lab) +
@@ -1272,9 +1272,9 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
       (kon_alb * pint_tumorrest_unl * alb_pint_tumorrest / vi_tumorrest - koff_alb * pintalb_tumorrest_unl) +
       (psalb_tumorrest / vv_tumorrest * alb_pv_tumorrest - psalb_tumorrest / vi_tumorrest * alb_pint_tumorrest)
     # TumorRestBound (S.4 reactions 147, 148, 149, ...)
-    d/dt(rp_tumorrest_lab) <- (kon / vi_tumorrest * pint_tumorrest_lab * rfree_tumorrest - koff * rp_tumorrest_lab) -
+    d/dt(rp_tumorrest_lab) <- (kon / vi_tumorrest * pint_tumorrest_lab * tumorrest_target_unbound - koff * rp_tumorrest_lab) -
       (kint_tumorrest * rp_tumorrest_lab) - (lambda_phy * rp_tumorrest_lab)
-    d/dt(rp_tumorrest_unl) <- (kon / vi_tumorrest * pint_tumorrest_unl * rfree_tumorrest - koff * rp_tumorrest_unl) -
+    d/dt(rp_tumorrest_unl) <- (kon / vi_tumorrest * pint_tumorrest_unl * tumorrest_target_unbound - koff * rp_tumorrest_unl) -
       (kint_tumorrest * rp_tumorrest_unl) + (lambda_phy * rp_tumorrest_lab)
     # TumorRestIntern (S.4 reactions 149, 150, 164, ...)
     d/dt(pintern_tumorrest_lab) <- (kint_tumorrest * rp_tumorrest_lab) - (lambda_phy * pintern_tumorrest_lab) -
@@ -1301,15 +1301,15 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
       (fq_spleen / vv_art * alb_part) - (fq_spleen / vv_spleen * alb_pv_spleen)
     # SpleenInt (S.4 reactions 171, 172, 173, ...)
     d/dt(pint_spleen_lab) <- (ps_spleen / vv_spleen * pv_spleen_lab - ps_spleen / vi_spleen * pint_spleen_lab) -
-      (kon / vi_spleen * pint_spleen_lab * rfree_spleen - koff * rp_spleen_lab) -
+      (kon / vi_spleen * pint_spleen_lab * spleen_target_unbound - koff * rp_spleen_lab) -
       (lambda_phy * pint_spleen_lab)
     d/dt(pint_spleen_unl) <- (ps_spleen / vv_spleen * pv_spleen_unl - ps_spleen / vi_spleen * pint_spleen_unl) -
-      (kon / vi_spleen * pint_spleen_unl * rfree_spleen - koff * rp_spleen_unl) +
+      (kon / vi_spleen * pint_spleen_unl * spleen_target_unbound - koff * rp_spleen_unl) +
       (lambda_phy * pint_spleen_lab)
     # SpleenBound (S.4 reactions 173, 174, 175, ...)
-    d/dt(rp_spleen_lab) <- (kon / vi_spleen * pint_spleen_lab * rfree_spleen - koff * rp_spleen_lab) -
+    d/dt(rp_spleen_lab) <- (kon / vi_spleen * pint_spleen_lab * spleen_target_unbound - koff * rp_spleen_lab) -
       (kint_spleen * rp_spleen_lab) - (lambda_phy * rp_spleen_lab)
-    d/dt(rp_spleen_unl) <- (kon / vi_spleen * pint_spleen_unl * rfree_spleen - koff * rp_spleen_unl) -
+    d/dt(rp_spleen_unl) <- (kon / vi_spleen * pint_spleen_unl * spleen_target_unbound - koff * rp_spleen_unl) -
       (kint_spleen * rp_spleen_unl) + (lambda_phy * rp_spleen_lab)
     # SpleenIntern (S.4 reactions 175, 176, 183, ...)
     d/dt(pintern_spleen_lab) <- (kint_spleen * rp_spleen_lab) - (lambda_phy * pintern_spleen_lab) -
@@ -1340,13 +1340,13 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
       (fq_liver / vv_art * alb_part) - (fq_liver / vv_liver * alb_pv_liver)
     # LiverInt (S.4 reactions 190, 191, 192, ...)
     d/dt(pint_liver_lab) <- (ps_liver / vv_liver * pv_liver_lab - ps_liver / vi_liver * pint_liver_lab) -
-      (kon / vi_liver * pint_liver_lab * rfree_liver - koff * rp_liver_lab) - (lambda_phy * pint_liver_lab)
+      (kon / vi_liver * pint_liver_lab * liver_target_unbound - koff * rp_liver_lab) - (lambda_phy * pint_liver_lab)
     d/dt(pint_liver_unl) <- (ps_liver / vv_liver * pv_liver_unl - ps_liver / vi_liver * pint_liver_unl) -
-      (kon / vi_liver * pint_liver_unl * rfree_liver - koff * rp_liver_unl) + (lambda_phy * pint_liver_lab)
+      (kon / vi_liver * pint_liver_unl * liver_target_unbound - koff * rp_liver_unl) + (lambda_phy * pint_liver_lab)
     # LiverBound (S.4 reactions 192, 193, 194, ...)
-    d/dt(rp_liver_lab) <- (kon / vi_liver * pint_liver_lab * rfree_liver - koff * rp_liver_lab) -
+    d/dt(rp_liver_lab) <- (kon / vi_liver * pint_liver_lab * liver_target_unbound - koff * rp_liver_lab) -
       (kint_liver * rp_liver_lab) - (lambda_phy * rp_liver_lab)
-    d/dt(rp_liver_unl) <- (kon / vi_liver * pint_liver_unl * rfree_liver - koff * rp_liver_unl) -
+    d/dt(rp_liver_unl) <- (kon / vi_liver * pint_liver_unl * liver_target_unbound - koff * rp_liver_unl) -
       (kint_liver * rp_liver_unl) + (lambda_phy * rp_liver_lab)
     # LiverIntern (S.4 reactions 194, 195, 206, ...)
     d/dt(pintern_liver_lab) <- (kint_liver * rp_liver_lab) - (lambda_phy * pintern_liver_lab) -
@@ -1373,15 +1373,15 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
       (fq_prostate / vv_art * alb_part) - (fq_prostate / vv_prostate * alb_pv_prostate)
     # ProstateInt (S.4 reactions 213, 214, 215, ...)
     d/dt(pint_prostate_lab) <- (ps_prostate / vv_prostate * pv_prostate_lab - ps_prostate / vi_prostate * pint_prostate_lab) -
-      (kon / vi_prostate * pint_prostate_lab * rfree_prostate - koff * rp_prostate_lab) -
+      (kon / vi_prostate * pint_prostate_lab * prostate_target_unbound - koff * rp_prostate_lab) -
       (lambda_phy * pint_prostate_lab)
     d/dt(pint_prostate_unl) <- (ps_prostate / vv_prostate * pv_prostate_unl - ps_prostate / vi_prostate * pint_prostate_unl) -
-      (kon / vi_prostate * pint_prostate_unl * rfree_prostate - koff * rp_prostate_unl) +
+      (kon / vi_prostate * pint_prostate_unl * prostate_target_unbound - koff * rp_prostate_unl) +
       (lambda_phy * pint_prostate_lab)
     # ProstateBound (S.4 reactions 215, 216, 217, ...)
-    d/dt(rp_prostate_lab) <- (kon / vi_prostate * pint_prostate_lab * rfree_prostate - koff * rp_prostate_lab) -
+    d/dt(rp_prostate_lab) <- (kon / vi_prostate * pint_prostate_lab * prostate_target_unbound - koff * rp_prostate_lab) -
       (kint_prostate * rp_prostate_lab) - (lambda_phy * rp_prostate_lab)
-    d/dt(rp_prostate_unl) <- (kon / vi_prostate * pint_prostate_unl * rfree_prostate - koff * rp_prostate_unl) -
+    d/dt(rp_prostate_unl) <- (kon / vi_prostate * pint_prostate_unl * prostate_target_unbound - koff * rp_prostate_unl) -
       (kint_prostate * rp_prostate_unl) + (lambda_phy * rp_prostate_lab)
     # ProstateIntern (S.4 reactions 217, 218, 229, ...)
     d/dt(pintern_prostate_lab) <- (kint_prostate * rp_prostate_lab) - (lambda_phy * pintern_prostate_lab) -
@@ -1407,13 +1407,13 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
       (fq_gi / vv_gi * alb_pv_gi)
     # GIInt (S.4 reactions 236, 237, 238, ...)
     d/dt(pint_gi_lab) <- (ps_gi / vv_gi * pv_gi_lab - ps_gi / vi_gi * pint_gi_lab) -
-      (kon / vi_gi * pint_gi_lab * rfree_gi - koff * rp_gi_lab) - (lambda_phy * pint_gi_lab)
+      (kon / vi_gi * pint_gi_lab * gi_target_unbound - koff * rp_gi_lab) - (lambda_phy * pint_gi_lab)
     d/dt(pint_gi_unl) <- (ps_gi / vv_gi * pv_gi_unl - ps_gi / vi_gi * pint_gi_unl) -
-      (kon / vi_gi * pint_gi_unl * rfree_gi - koff * rp_gi_unl) + (lambda_phy * pint_gi_lab)
+      (kon / vi_gi * pint_gi_unl * gi_target_unbound - koff * rp_gi_unl) + (lambda_phy * pint_gi_lab)
     # GIBound (S.4 reactions 238, 239, 240, ...)
-    d/dt(rp_gi_lab) <- (kon / vi_gi * pint_gi_lab * rfree_gi - koff * rp_gi_lab) - (kint_gi * rp_gi_lab) -
+    d/dt(rp_gi_lab) <- (kon / vi_gi * pint_gi_lab * gi_target_unbound - koff * rp_gi_lab) - (kint_gi * rp_gi_lab) -
       (lambda_phy * rp_gi_lab)
-    d/dt(rp_gi_unl) <- (kon / vi_gi * pint_gi_unl * rfree_gi - koff * rp_gi_unl) - (kint_gi * rp_gi_unl) +
+    d/dt(rp_gi_unl) <- (kon / vi_gi * pint_gi_unl * gi_target_unbound - koff * rp_gi_unl) - (kint_gi * rp_gi_unl) +
       (lambda_phy * rp_gi_lab)
     # GIIntern (S.4 reactions 240, 241, 248, ...)
     d/dt(pintern_gi_lab) <- (kint_gi * rp_gi_lab) - (lambda_phy * pintern_gi_lab) - (krel_gi * pintern_gi_lab)
@@ -1625,22 +1625,22 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
     # 3. Outputs. The S.4 'Observables' for the labelled ligand per region,
     #    as used for the time-integrated activities and absorbed doses.
     # =====================================================================
-    tot_tumor1_lab <- pv_tumor1_lab + pint_tumor1_lab + rp_tumor1_lab +
+    tumor1_lab_total <- pv_tumor1_lab + pint_tumor1_lab + rp_tumor1_lab +
       pintern_tumor1_lab + pvalb_tumor1_lab + pintalb_tumor1_lab   # Tumor1_TotalHot = TumorTotalHot
-    tot_tumor2_lab <- pv_tumor2_lab + pint_tumor2_lab + rp_tumor2_lab +
+    tumor2_lab_total <- pv_tumor2_lab + pint_tumor2_lab + rp_tumor2_lab +
       pintern_tumor2_lab + pvalb_tumor2_lab + pintalb_tumor2_lab   # Tumor2_TotalHot
-    tot_kidney_lab <- pv_kidney_lab + pint_kidney_lab + rp_kidney_lab +
+    kidney_lab_total <- pv_kidney_lab + pint_kidney_lab + rp_kidney_lab +
       pintern_kidney_lab                                           # KidneyTotalHot (tubular-cell pool excluded)
-    tot_salgland_lab <- pv_salgland_lab + pint_salgland_lab + rp_salgland_lab +
+    salgland_lab_total <- pv_salgland_lab + pint_salgland_lab + rp_salgland_lab +
       pintern_salgland_lab                                         # SGTotalHot
-    tot_liver_lab <- pv_liver_lab + pint_liver_lab + rp_liver_lab + pintern_liver_lab       # LiverTotalHot
-    tot_spleen_lab <- pv_spleen_lab + pint_spleen_lab + rp_spleen_lab + pintern_spleen_lab  # SpleenTotalHot
-    tot_prostate_lab <- pv_prostate_lab + pint_prostate_lab + rp_prostate_lab +
+    liver_lab_total <- pv_liver_lab + pint_liver_lab + rp_liver_lab + pintern_liver_lab       # LiverTotalHot
+    spleen_lab_total <- pv_spleen_lab + pint_spleen_lab + rp_spleen_lab + pintern_spleen_lab  # SpleenTotalHot
+    prostate_lab_total <- pv_prostate_lab + pint_prostate_lab + rp_prostate_lab +
       pintern_prostate_lab                                         # ProstateTotalHot
-    tot_redmarrow_lab <- pv_redmarrow_lab + pint_redmarrow_lab     # RedMarrowTotalHot
-    tot_blood_lab <- pven_lab + pvenalb_lab                        # HotStuffBlood
+    redmarrow_lab_total <- pv_redmarrow_lab + pint_redmarrow_lab     # RedMarrowTotalHot
+    blood_lab_total <- pven_lab + pvenalb_lab                        # HotStuffBlood
     # Venous serum concentration of labelled ligand, free plus albumin-bound.
-    Cc <- tot_blood_lab / vv_ven
+    Cc <- blood_lab_total / vv_ven
     # Fraction of PSMA sites occupied (labelled plus unlabelled) in tumour 1.
     occ_tumor1 <- (rp_tumor1_lab + rp_tumor1_unl) / r0_tumor1
   })

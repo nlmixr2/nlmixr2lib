@@ -79,7 +79,7 @@ AlJalali_2023_vancomycin <- function() {
 
     # Residual error, proportional per observation type (Table 6)
     propSd <- 0.139; label("Proportional residual error, total plasma Cc (fraction)") # Table 6 sigma Plasma Prop. = 13.9 %CV (95% CI 11.3-17.9)
-    propSd_Cu_ultrafiltrate <- 0.071; label("Proportional residual error, ultrafiltrate Cu_ultrafiltrate (fraction)") # Table 6 sigma UF Prop. = 7.1 %CV (95% CI 5.6-8.6)
+    propSd_Cc_ultrafiltrate_unbound <- 0.071; label("Proportional residual error, ultrafiltrate Cu_ultrafiltrate (fraction)") # Table 6 sigma UF Prop. = 7.1 %CV (95% CI 5.6-8.6)
     propSd_Cmd <- 0.347; label("Proportional residual error, raw microdialysate Cmd (fraction)") # Table 6 sigma MD Prop. = 34.7 %CV (95% CI 30.2-39.2)
     propSd_Crd_ratio <- 0.055; label("Proportional residual error, retrodialysis ratio Crd_ratio (fraction)") # Table 6 sigma Recovery Prop. = 5.5 %CV (95% CI 4.1-7.2)
   })
@@ -102,17 +102,17 @@ AlJalali_2023_vancomycin <- function() {
 
     # Total plasma and constant-fraction unbound plasma concentrations (Results)
     Cc <- central / vc
-    Cu_ultrafiltrate <- fu_ultrafiltrate * Cc
-    Cu_microdialysis <- fu_microdialysis * Cc
+    Cc_ultrafiltrate_unbound <- fu_ultrafiltrate * Cc
+    Cc_microdialysis_unbound <- fu_microdialysis * Cc
 
     # Raw microdialysate concentration and retrodialysis ratio (Tunblad et al.
     # 2004). The source fitted Cmd as the mean over each collection interval;
     # here it is evaluated at the observation time (midpoint of the interval).
-    Cmd <- rr_md * Cu_microdialysis
+    Cmd <- rr_md * Cc_microdialysis_unbound
     Crd_ratio <- 1 - rr_md
 
     Cc ~ prop(propSd)
-    Cu_ultrafiltrate ~ prop(propSd_Cu_ultrafiltrate)
+    Cc_ultrafiltrate_unbound ~ prop(propSd_Cc_ultrafiltrate_unbound)
     Cmd ~ prop(propSd_Cmd)
     Crd_ratio ~ prop(propSd_Crd_ratio)
   })

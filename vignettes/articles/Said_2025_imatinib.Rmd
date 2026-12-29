@@ -105,7 +105,7 @@ naming its source location. They are collected here for review.
 | `etalcl_ndmima` | `0.160322` | Said 2025 Table 2, IIV CLm/(Fm x F1) = 41.7% CV |
 | `etalvc_ndmima` | `0.016251` | Said 2025 Table 2, IIV Vm/(Fm x F1) = 12.8% CV |
 | `expSd` (total imatinib) | `0.320936` | Said 2025 Data S1 `$SIGMA 0.103 ; CT` -- see Errata |
-| `expSd_Cu` (unbound imatinib) | `0.419524` | Said 2025 Data S1 `$SIGMA 0.176 ; CF` -- see Errata |
+| `expSd_Cc_unbound` (unbound imatinib) | `0.419524` | Said 2025 Data S1 `$SIGMA 0.176 ; CF` -- see Errata |
 | `expSd_ndmima` (total DM-imatinib) | `0.223830` | Said 2025 Data S1 `$SIGMA 0.0501 ; CM` -- see Errata |
 
 IIV was reported as %CV and converted with `omega^2 = log(1 + CV^2)`, because
@@ -139,7 +139,7 @@ rtnorm <- function(n, mean, sd, lower, upper) {
 
 # Build one study arm. Dose rows use the ODE state name; observation rows use
 # `cmt = "central"` plus `dvid = 1L`. The model declares three endpoints
-# (Cc, Cu, Cc_ndmima), so rxode2 requires each observation row to identify one
+# (Cc, Cc_unbound, Cc_ndmima), so rxode2 requires each observation row to identify one
 # via `dvid`; all three concentration columns are returned regardless of which
 # endpoint is named.
 make_arm <- function(arm, n, id_offset, dose, route, ii, n_doses, dur,
@@ -212,9 +212,9 @@ sim <- rxode2::rxSolve(
 ) |>
   as.data.frame()
 
-# `Cc`, `Cu` and `Cc_ndmima` are individual predictions (IPRED) -- they carry
+# `Cc`, `Cc_unbound` and `Cc_ndmima` are individual predictions (IPRED) -- they carry
 # between-subject variability but not residual error.
-sim <- sim |> dplyr::mutate(fu_pct = 100 * Cu / Cc)
+sim <- sim |> dplyr::mutate(fu_pct = 100 * Cc_unbound / Cc)
 ```
 
 Typical-value (between-subject variability removed) profiles are used to
@@ -270,10 +270,10 @@ fig4 <- dplyr::bind_rows(
   solve_typical(0, 0, 0.9) |> dplyr::mutate(scenario = "Typical patient", panel = "B"),
   solve_typical(0, 1, 0.9) |> dplyr::mutate(scenario = "IL-6R inhibitor", panel = "B")
 ) |>
-  dplyr::select(time, scenario, panel, Cc, Cu, Cc_ndmima) |>
-  tidyr::pivot_longer(c(Cc, Cu, Cc_ndmima), names_to = "analyte", values_to = "conc") |>
+  dplyr::select(time, scenario, panel, Cc, Cc_unbound, Cc_ndmima) |>
+  tidyr::pivot_longer(c(Cc, Cc_unbound, Cc_ndmima), names_to = "analyte", values_to = "conc") |>
   dplyr::mutate(analyte = factor(
-    analyte, c("Cc", "Cu", "Cc_ndmima"),
+    analyte, c("Cc", "Cc_unbound", "Cc_ndmima"),
     c("Total imatinib", "Unbound imatinib", "Total DM-imatinib")
   ))
 
@@ -323,7 +323,7 @@ fu_curve <- dplyr::bind_rows(lapply(c(0, 1), function(il) {
     fu_pct = vapply(aag_grid, function(a) {
       s <- solve_typical(0, il, a, by = 1)
       ss <- s[s$time > 24 * 9 & s$time <= 24 * 10, ]
-      100 * ss$Cu[which.min(ss$Cc)] / min(ss$Cc)
+      100 * ss$Cc_unbound[which.min(ss$Cc)] / min(ss$Cc)
     }, numeric(1))
   )
 }))
@@ -360,10 +360,10 @@ unbound fraction, altering the underlying nonlinear relationship."
 ```{r figure-3, fig.height = 6}
 sim |>
   dplyr::filter(time > 0) |>
-  dplyr::select(id, time, arm, Cc, Cu, Cc_ndmima) |>
-  tidyr::pivot_longer(c(Cc, Cu, Cc_ndmima), names_to = "analyte", values_to = "conc") |>
+  dplyr::select(id, time, arm, Cc, Cc_unbound, Cc_ndmima) |>
+  tidyr::pivot_longer(c(Cc, Cc_unbound, Cc_ndmima), names_to = "analyte", values_to = "conc") |>
   dplyr::mutate(analyte = factor(
-    analyte, c("Cc", "Cu", "Cc_ndmima"),
+    analyte, c("Cc", "Cc_unbound", "Cc_ndmima"),
     c("Total imatinib", "Unbound imatinib", "Total DM-imatinib")
   )) |>
   dplyr::group_by(arm, analyte, time) |>
@@ -396,7 +396,7 @@ unchanged.
 invariance <- dplyr::bind_rows(lapply(c(0.8, 1.2, 1.6, 2.0, 2.4, 2.8), function(a) {
   s <- solve_typical(1, 1, a, dose = 200, ii = 12, n_doses = 14L, by = 0.25)
   ss <- s[s$time > 12 * 12 & s$time <= 12 * 13, ]
-  tibble::tibble(AAG = a, Cc_trough = min(ss$Cc), Cu_trough = ss$Cu[which.min(ss$Cc)],
+  tibble::tibble(AAG = a, Cc_trough = min(ss$Cc), Cu_trough = ss$Cc_unbound[which.min(ss$Cc)],
                  ndmima_trough = ss$Cc_ndmima[which.min(ss$Cc)])
 }))
 
@@ -436,14 +436,14 @@ invent <- sim |> dplyr::filter(arm == "InventCOVID (IV, IL6RI)")
 day4 <- invent |>
   dplyr::filter(abs(time - 96) < 1e-8) |>
   dplyr::summarise(
-    dplyr::across(c(Cc, Cu, Cc_ndmima),
+    dplyr::across(c(Cc, Cc_unbound, Cc_ndmima),
                   list(median = ~median(.x), cv = ~100 * sd(.x) / mean(.x)))
   )
 
 trough_cmp <- tibble::tribble(
   ~Analyte,             ~Published, ~`Published CV%`, ~Simulated,              ~`Simulated CV%`,
   "Total imatinib",     842,        65.7,             day4$Cc_median,          day4$Cc_cv,
-  "Unbound imatinib",   48.6,       31.4,             day4$Cu_median,          day4$Cu_cv,
+  "Unbound imatinib",   48.6,       31.4,             day4$Cc_unbound_median, day4$Cc_unbound_cv,
   "Total DM-imatinib",  456,        64.8,             day4$Cc_ndmima_median,   day4$Cc_ndmima_cv
 ) |>
   dplyr::mutate(`% diff` = 100 * (Simulated - Published) / Published)
@@ -467,7 +467,7 @@ cat(sprintf(paste0(
   "  total DM-imatinib %7.1f ug/L  (published median 456,  %+.1f%%)\n",
   "  metabolic ratio    %6.3f      (published ICU/IL6RINH median 0.43)\n"),
   tv96$Cc, 100 * (tv96$Cc - 842) / 842,
-  tv96$Cu, 100 * (tv96$Cu - 48.6) / 48.6,
+  tv96$Cc_unbound, 100 * (tv96$Cc_unbound - 48.6) / 48.6,
   tv96$Cc_ndmima, 100 * (tv96$Cc_ndmima - 456) / 456,
   tv96$Cc_ndmima / tv96$Cc))
 ```
@@ -529,8 +529,8 @@ analysis and a single comparison table cover all outputs.
 ```{r pknca}
 sim_nca <- sim |>
   dplyr::filter(!is.na(Cc)) |>
-  dplyr::select(id, time, arm, Cc, Cu, Cc_ndmima) |>
-  tidyr::pivot_longer(c(Cc, Cu, Cc_ndmima), names_to = "analyte", values_to = "conc") |>
+  dplyr::select(id, time, arm, Cc, Cc_unbound, Cc_ndmima) |>
+  tidyr::pivot_longer(c(Cc, Cc_unbound, Cc_ndmima), names_to = "analyte", values_to = "conc") |>
   dplyr::mutate(treatment = paste(arm, analyte, sep = " | ")) |>
   dplyr::select(id, time, treatment, Cc = conc)
 
@@ -549,7 +549,7 @@ conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id,
 dose_df <- events |>
   dplyr::filter(evid == 1) |>
   dplyr::select(id, time, amt, arm) |>
-  tidyr::crossing(analyte = c("Cc", "Cu", "Cc_ndmima")) |>
+  tidyr::crossing(analyte = c("Cc", "Cc_unbound", "Cc_ndmima")) |>
   dplyr::mutate(treatment = paste(arm, analyte, sep = " | ")) |>
   dplyr::select(id, time, amt, treatment)
 
@@ -602,7 +602,7 @@ dedicated `ctrough` parameter returns `NA` for every group on this design, so
 published <- tibble::tribble(
   ~treatment,                                     ~cmin,
   "InventCOVID (IV, IL6RI) | Cc",                 842,
-  "InventCOVID (IV, IL6RI) | Cu",                 48.6,
+  "InventCOVID (IV, IL6RI) | Cc_unbound",         48.6,
   "InventCOVID (IV, IL6RI) | Cc_ndmima",          456
 )
 
@@ -639,7 +639,7 @@ neither was addressed by tuning any parameter.
   its study's Table S1 mean / SD / range. This narrows within-subject variability
   relative to the real fit and is the main reason the simulated CV% values in
   the day-4 trough table sit below the published CV% values.
-- **Simulated concentrations are individual predictions (IPRED).** `Cc`, `Cu`
+- **Simulated concentrations are individual predictions (IPRED).** `Cc`, `Cc_unbound`
   and `Cc_ndmima` from `rxSolve` carry between-subject variability but not
   residual error, whereas the published CV% values are computed from observed
   concentrations and therefore include residual variability as well. The CV%

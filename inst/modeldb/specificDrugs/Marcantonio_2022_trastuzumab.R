@@ -208,19 +208,19 @@ Marcantonio_2022_trastuzumab <- function() {
     # Baseline (steady-state) values -- no ligand-receptor complex since L1
     # concentration is effectively zero for trastuzumab HER2 (no explicit
     # endogenous ligand modeled).
-    total_R1_c <- r1_conc_c * vc
-    total_R1_p <- r1_conc_p * vp
+    R1_c_total <- r1_conc_c * vc
+    R1_p_total <- r1_conc_p * vp
     S1_0_c     <- s1_conc_c * vc
     S1_0_p     <- s1_conc_p * vp
 
     # Shedding rate constants: at SS, R1 loss to S1 balances S1 clearance.
-    kshed_R1_c <- kclearS1 * S1_0_c / total_R1_c
-    kshed_R1_p <- kclearS1 * S1_0_p / total_R1_p
+    kshed_R1_c <- kclearS1 * S1_0_c / R1_c_total
+    kshed_R1_p <- kclearS1 * S1_0_p / R1_p_total
 
     # Synthesis rates: at SS with zero drug, R1 balance requires
     # ksynth = (kclear + kshed) * R1_0 (no ligand consumption).
-    ksynth_R1_c <- (kclearR1 + kshed_R1_c) * total_R1_c
-    ksynth_R1_p <- (kclearR1 + kshed_R1_p) * total_R1_p
+    ksynth_R1_c <- (kclearR1 + kshed_R1_c) * R1_c_total
+    ksynth_R1_p <- (kclearR1 + kshed_R1_p) * R1_p_total
 
     # ---------- CENTRAL COMPARTMENT ----------
     # NOTE: Assess source lists two "Ab_RR -> R1, kclearR1" reactions, so R1
@@ -359,8 +359,8 @@ Marcantonio_2022_trastuzumab <- function() {
     d/dt(depot) <- -ka * depot
 
     # Initial conditions
-    R1_c(0)  <- total_R1_c
-    R1_p(0)  <- total_R1_p
+    R1_c(0)  <- R1_c_total
+    R1_p(0)  <- R1_p_total
     S1_c(0)  <- S1_0_c
     S1_p(0)  <- S1_0_p
 

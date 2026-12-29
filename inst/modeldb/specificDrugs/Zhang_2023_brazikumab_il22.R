@@ -282,7 +282,7 @@ Zhang_2023_brazikumab_il22 <- function() {
     # The drug term is the Equation 5 sigmoid in the BASELINE IL-22 level (not in
     # concentration), and it is switched off entirely in the placebo arm.
     idrug  <- ON_TREATMENT * imax * IL22^hill / (ec50^hill + IL22^hill)
-    itotal <- iplac_i + idrug
+    i_total <- iplac_i + idrug
 
     # 5. ODE system. PK: Appendix S1 Equations 1-6. PD: indirect response with
     # inhibition of the zero-order input rate (Equations 1-4); the CDAI state
@@ -290,7 +290,7 @@ Zhang_2023_brazikumab_il22 <- function() {
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <-  ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
-    d/dt(cdai)        <-  kin * (1 - itotal) - kout * cdai
+    d/dt(cdai)        <-  kin * (1 - i_total) - kout * cdai
     cdai(0)           <-  rbase
 
     # 6. Bioavailability and lag time apply to the SC depot only.

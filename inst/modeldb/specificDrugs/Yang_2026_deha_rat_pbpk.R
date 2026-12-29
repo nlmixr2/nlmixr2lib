@@ -198,23 +198,23 @@ Yang_2026_deha_rat_pbpk <- function() {
     label("DEHA spleen-homogenate k (1/min)") # Table 1 spleen control k = 0.0629
 
     # DEHA homogenate unbound fractions fu,T,homogenate (unitless); Table 2.
-    futa_deha <- fixed(0.02494)
+    fu_adipose_homogenate_deha <- fixed(0.02494)
     label("DEHA adipose fu,homogenate (unitless)") # Table 2 adipose DEHA = 0.0249
-    futb_deha <- fixed(0.01704)
+    fu_brain_homogenate_deha <- fixed(0.01704)
     label("DEHA brain fu,homogenate (unitless)") # Table 2 brain DEHA = 0.0170
-    futg_deha <- fixed(0.1644)
+    fu_gut_homogenate_deha <- fixed(0.1644)
     label("DEHA gut fu,homogenate (unitless)") # Table 2 gut DEHA = 0.164
-    futh_deha <- fixed(0.01668)
+    fu_heart_homogenate_deha <- fixed(0.01668)
     label("DEHA heart fu,homogenate (unitless)") # Table 2 heart DEHA = 0.0167
-    futk_deha <- fixed(0.03199)
+    fu_kidney_homogenate_deha <- fixed(0.03199)
     label("DEHA kidney fu,homogenate (unitless)") # Table 2 kidneys DEHA = 0.0320
-    futli_deha <- fixed(0.02036)
+    fu_liver_homogenate_deha <- fixed(0.02036)
     label("DEHA liver fu,homogenate (unitless)") # Table 2 liver DEHA = 0.0204
-    futlg_deha <- fixed(0.01063)
+    fu_lung_homogenate_deha <- fixed(0.01063)
     label("DEHA lung fu,homogenate (unitless)") # Table 2 lungs DEHA = 0.0106
-    futm_deha <- fixed(0.01601)
+    fu_muscle_homogenate_deha <- fixed(0.01601)
     label("DEHA muscle fu,homogenate (unitless)") # Table 2 muscle DEHA = 0.0160
-    futsp_deha <- fixed(0.01172)
+    fu_spleen_homogenate_deha <- fixed(0.01172)
     label("DEHA spleen fu,homogenate (unitless)") # Table 2 spleen DEHA = 0.0117
 
     # DEHA BNPP-inhibited (carboxylesterase) fraction fBNPP = fraction of the
@@ -287,23 +287,23 @@ Yang_2026_deha_rat_pbpk <- function() {
     # code values; all match Table 2 except brain (code 0.04432 vs Table 2
     # 0.443). The code value governs (see Errata); brain contributes
     # negligibly to plasma.
-    futa_meha <- fixed(0.4306)
+    fu_adipose_homogenate_meha <- fixed(0.4306)
     label("MEHA adipose fu,homogenate (unitless)") # Table 2 adipose MEHA = 0.431
-    futb_meha <- fixed(0.04432)
+    fu_brain_homogenate_meha <- fixed(0.04432)
     label("MEHA brain fu,homogenate (unitless)") # deposited code (Table 2 brain MEHA 0.443; code value used)
-    futg_meha <- fixed(0.1348)
+    fu_gut_homogenate_meha <- fixed(0.1348)
     label("MEHA gut fu,homogenate (unitless)") # Table 2 gut MEHA = 0.135
-    futh_meha <- fixed(0.3546)
+    fu_heart_homogenate_meha <- fixed(0.3546)
     label("MEHA heart fu,homogenate (unitless)") # Table 2 heart MEHA = 0.355
-    futk_meha <- fixed(0.6838)
+    fu_kidney_homogenate_meha <- fixed(0.6838)
     label("MEHA kidney fu,homogenate (unitless)") # Table 2 kidneys MEHA = 0.684
-    futli_meha <- fixed(0.5212)
+    fu_liver_homogenate_meha <- fixed(0.5212)
     label("MEHA liver fu,homogenate (unitless)") # Table 2 liver MEHA = 0.521
-    futlg_meha <- fixed(0.1305)
+    fu_lung_homogenate_meha <- fixed(0.1305)
     label("MEHA lung fu,homogenate (unitless)") # Table 2 lungs MEHA = 0.131
-    futm_meha <- fixed(0.4458)
+    fu_muscle_homogenate_meha <- fixed(0.4458)
     label("MEHA muscle fu,homogenate (unitless)") # Table 2 muscle MEHA = 0.446
-    futsp_meha <- fixed(0.2684)
+    fu_spleen_homogenate_meha <- fixed(0.2684)
     label("MEHA spleen fu,homogenate (unitless)") # Table 2 spleen MEHA = 0.268
 
     # MEHA in-silico partition coefficients for bone and skin (Kp_scaler = 1).
@@ -503,75 +503,75 @@ Yang_2026_deha_rat_pbpk <- function() {
 
     # Dilution-corrected tissue unbound fractions (Eq 1, df = 4) and
     # tissue-to-plasma partition coefficients Kp = fup / fu,T * scalar (code).
-    futa_de_c <- 0.25 / (1 / futa_deha - 1 + 0.25)
-    futb_de_c <- 0.25 / (1 / futb_deha - 1 + 0.25)
-    futg_de_c <- 0.25 / (1 / futg_deha - 1 + 0.25)
-    futh_de_c <- 0.25 / (1 / futh_deha - 1 + 0.25)
-    futk_de_c <- 0.25 / (1 / futk_deha - 1 + 0.25)
-    futli_de_c <- 0.25 / (1 / futli_deha - 1 + 0.25)
-    futlg_de_c <- 0.25 / (1 / futlg_deha - 1 + 0.25)
-    futm_de_c <- 0.25 / (1 / futm_deha - 1 + 0.25)
-    futsp_de_c <- 0.25 / (1 / futsp_deha - 1 + 0.25)
+    fu_adipose_de_c <- 0.25 / (1 / fu_adipose_homogenate_deha - 1 + 0.25)
+    fu_brain_de_c <- 0.25 / (1 / fu_brain_homogenate_deha - 1 + 0.25)
+    fu_gut_de_c <- 0.25 / (1 / fu_gut_homogenate_deha - 1 + 0.25)
+    fu_heart_de_c <- 0.25 / (1 / fu_heart_homogenate_deha - 1 + 0.25)
+    fu_kidney_de_c <- 0.25 / (1 / fu_kidney_homogenate_deha - 1 + 0.25)
+    fu_liver_de_c <- 0.25 / (1 / fu_liver_homogenate_deha - 1 + 0.25)
+    fu_lung_de_c <- 0.25 / (1 / fu_lung_homogenate_deha - 1 + 0.25)
+    fu_muscle_de_c <- 0.25 / (1 / fu_muscle_homogenate_deha - 1 + 0.25)
+    fu_spleen_de_c <- 0.25 / (1 / fu_spleen_homogenate_deha - 1 + 0.25)
 
-    kp_adipose_de <- fu_deha / futa_de_c * kp_scaler_deha
-    kp_brain_de <- fu_deha / futb_de_c * kp_scaler_deha
-    kp_gut_de <- fu_deha / futg_de_c * kp_scaler_deha
-    kp_heart_de <- fu_deha / futh_de_c * kp_scaler_deha
-    kp_kidney_de <- fu_deha / futk_de_c * kp_scaler_deha
-    kp_liver_de <- fu_deha / futli_de_c * kp_scaler_deha
-    kp_lung_de <- fu_deha / futlg_de_c * kp_scaler_deha
-    kp_muscle_de <- fu_deha / futm_de_c * kp_scaler_deha
-    kp_spleen_de <- fu_deha / futsp_de_c * kp_scaler_deha
+    kp_adipose_de <- fu_deha / fu_adipose_de_c * kp_scaler_deha
+    kp_brain_de <- fu_deha / fu_brain_de_c * kp_scaler_deha
+    kp_gut_de <- fu_deha / fu_gut_de_c * kp_scaler_deha
+    kp_heart_de <- fu_deha / fu_heart_de_c * kp_scaler_deha
+    kp_kidney_de <- fu_deha / fu_kidney_de_c * kp_scaler_deha
+    kp_liver_de <- fu_deha / fu_liver_de_c * kp_scaler_deha
+    kp_lung_de <- fu_deha / fu_lung_de_c * kp_scaler_deha
+    kp_muscle_de <- fu_deha / fu_muscle_de_c * kp_scaler_deha
+    kp_spleen_de <- fu_deha / fu_spleen_de_c * kp_scaler_deha
 
-    futa_me_c <- 0.25 / (1 / futa_meha - 1 + 0.25)
-    futb_me_c <- 0.25 / (1 / futb_meha - 1 + 0.25)
-    futg_me_c <- 0.25 / (1 / futg_meha - 1 + 0.25)
-    futh_me_c <- 0.25 / (1 / futh_meha - 1 + 0.25)
-    futk_me_c <- 0.25 / (1 / futk_meha - 1 + 0.25)
-    futli_me_c <- 0.25 / (1 / futli_meha - 1 + 0.25)
-    futlg_me_c <- 0.25 / (1 / futlg_meha - 1 + 0.25)
-    futm_me_c <- 0.25 / (1 / futm_meha - 1 + 0.25)
-    futsp_me_c <- 0.25 / (1 / futsp_meha - 1 + 0.25)
+    fu_adipose_me_c <- 0.25 / (1 / fu_adipose_homogenate_meha - 1 + 0.25)
+    fu_brain_me_c <- 0.25 / (1 / fu_brain_homogenate_meha - 1 + 0.25)
+    fu_gut_me_c <- 0.25 / (1 / fu_gut_homogenate_meha - 1 + 0.25)
+    fu_heart_me_c <- 0.25 / (1 / fu_heart_homogenate_meha - 1 + 0.25)
+    fu_kidney_me_c <- 0.25 / (1 / fu_kidney_homogenate_meha - 1 + 0.25)
+    fu_liver_me_c <- 0.25 / (1 / fu_liver_homogenate_meha - 1 + 0.25)
+    fu_lung_me_c <- 0.25 / (1 / fu_lung_homogenate_meha - 1 + 0.25)
+    fu_muscle_me_c <- 0.25 / (1 / fu_muscle_homogenate_meha - 1 + 0.25)
+    fu_spleen_me_c <- 0.25 / (1 / fu_spleen_homogenate_meha - 1 + 0.25)
 
-    kp_adipose_me <- fu_meha / futa_me_c
-    kp_brain_me <- fu_meha / futb_me_c
-    kp_gut_me <- fu_meha / futg_me_c
-    kp_heart_me <- fu_meha / futh_me_c
-    kp_kidney_me <- fu_meha / futk_me_c
-    kp_liver_me <- fu_meha / futli_me_c
-    kp_lung_me <- fu_meha / futlg_me_c
-    kp_muscle_me <- fu_meha / futm_me_c
-    kp_spleen_me <- fu_meha / futsp_me_c
+    kp_adipose_me <- fu_meha / fu_adipose_me_c
+    kp_brain_me <- fu_meha / fu_brain_me_c
+    kp_gut_me <- fu_meha / fu_gut_me_c
+    kp_heart_me <- fu_meha / fu_heart_me_c
+    kp_kidney_me <- fu_meha / fu_kidney_me_c
+    kp_liver_me <- fu_meha / fu_liver_me_c
+    kp_lung_me <- fu_meha / fu_lung_me_c
+    kp_muscle_me <- fu_meha / fu_muscle_me_c
+    kp_spleen_me <- fu_meha / fu_spleen_me_c
 
     # Unbound tissue disappearance rate constants ku,T = k,homogenate/fu * df.
-    kua_de <- ka_deha / futa_deha * 4
-    kub_de <- kb_deha / futb_deha * 4
-    kug_de <- kg_deha / futg_deha * 4
-    kuh_de <- kh_deha / futh_deha * 4
-    kuk_de <- kk_deha / futk_deha * 4
-    kulg_de <- klg_deha / futlg_deha * 4
-    kum_de <- km_deha / futm_deha * 4
-    kusp_de <- ksp_deha / futsp_deha * 4
+    kua_de <- ka_deha / fu_adipose_homogenate_deha * 4
+    kub_de <- kb_deha / fu_brain_homogenate_deha * 4
+    kug_de <- kg_deha / fu_gut_homogenate_deha * 4
+    kuh_de <- kh_deha / fu_heart_homogenate_deha * 4
+    kuk_de <- kk_deha / fu_kidney_homogenate_deha * 4
+    kulg_de <- klg_deha / fu_lung_homogenate_deha * 4
+    kum_de <- km_deha / fu_muscle_homogenate_deha * 4
+    kusp_de <- ksp_deha / fu_spleen_homogenate_deha * 4
 
-    kua_me <- ka_meha / futa_meha * 4
-    kub_me <- kb_meha / futb_meha * 4
-    kug_me <- kg_meha / futg_meha * 4
-    kuh_me <- kh_meha / futh_meha * 4
-    kuk_me <- kk_meha / futk_meha * 4
-    kulg_me <- klg_meha / futlg_meha * 4
-    kum_me <- km_meha / futm_meha * 4
-    kusp_me <- ksp_meha / futsp_meha * 4
+    kua_me <- ka_meha / fu_adipose_homogenate_meha * 4
+    kub_me <- kb_meha / fu_brain_homogenate_meha * 4
+    kug_me <- kg_meha / fu_gut_homogenate_meha * 4
+    kuh_me <- kh_meha / fu_heart_homogenate_meha * 4
+    kuk_me <- kk_meha / fu_kidney_homogenate_meha * 4
+    kulg_me <- klg_meha / fu_lung_homogenate_meha * 4
+    kum_me <- km_meha / fu_muscle_homogenate_meha * 4
+    kusp_me <- ksp_meha / fu_spleen_homogenate_meha * 4
 
     # MEHA parenchymal rate constants acting on tissue concentration
     # (k,MEHA = ku * fu,T,corrected); full carboxylesterase metabolism.
-    ka_me_t <- kua_me * futa_me_c
-    kb_me_t <- kub_me * futb_me_c
-    kg_me_t <- kug_me * futg_me_c
-    kh_me_t <- kuh_me * futh_me_c
-    kk_me_t <- kuk_me * futk_me_c
-    klg_me_t <- kulg_me * futlg_me_c
-    km_me_t <- kum_me * futm_me_c
-    ksp_me_t <- kusp_me * futsp_me_c
+    ka_me_t <- kua_me * fu_adipose_me_c
+    kb_me_t <- kub_me * fu_brain_me_c
+    kg_me_t <- kug_me * fu_gut_me_c
+    kh_me_t <- kuh_me * fu_heart_me_c
+    kk_me_t <- kuk_me * fu_kidney_me_c
+    klg_me_t <- kulg_me * fu_lung_me_c
+    km_me_t <- kum_me * fu_muscle_me_c
+    ksp_me_t <- kusp_me * fu_spleen_me_c
 
     # Hepatic intrinsic clearance (mL/min) scaled from microsomal stability.
     clint_mic_de <- kmic_deha * vmic / fu_deha * mppgl * w_liver
@@ -642,14 +642,14 @@ Yang_2026_deha_rat_pbpk <- function() {
     # acts on unbound tissue concentration (ku * fBNPP * fu,T * C * V); the
     # complement forms the vascular route accounted for above.
     # ================================================================
-    xmet_a_de <- kua_de * fbnpp_a_deha * c_adipose_de * futa_de_c * v_adipose
-    xmet_b_de <- kub_de * fbnpp_b_deha * c_brain_de * futb_de_c * v_brain
-    xmet_g_de <- kug_de * fbnpp_g_deha * c_gut_de * futg_de_c * v_gut
-    xmet_h_de <- kuh_de * fbnpp_h_deha * c_heart_de * futh_de_c * v_heart
-    xmet_k_de <- kuk_de * fbnpp_k_deha * c_kidney_de * futk_de_c * v_kidney
-    xmet_lg_de <- kulg_de * fbnpp_lg_deha * c_lung_de * futlg_de_c * v_lung
-    xmet_m_de <- kum_de * fbnpp_m_deha * c_muscle_de * futm_de_c * v_muscle
-    xmet_sp_de <- kusp_de * fbnpp_sp_deha * c_spleen_de * futsp_de_c * v_spleen
+    xmet_a_de <- kua_de * fbnpp_a_deha * c_adipose_de * fu_adipose_de_c * v_adipose
+    xmet_b_de <- kub_de * fbnpp_b_deha * c_brain_de * fu_brain_de_c * v_brain
+    xmet_g_de <- kug_de * fbnpp_g_deha * c_gut_de * fu_gut_de_c * v_gut
+    xmet_h_de <- kuh_de * fbnpp_h_deha * c_heart_de * fu_heart_de_c * v_heart
+    xmet_k_de <- kuk_de * fbnpp_k_deha * c_kidney_de * fu_kidney_de_c * v_kidney
+    xmet_lg_de <- kulg_de * fbnpp_lg_deha * c_lung_de * fu_lung_de_c * v_lung
+    xmet_m_de <- kum_de * fbnpp_m_deha * c_muscle_de * fu_muscle_de_c * v_muscle
+    xmet_sp_de <- kusp_de * fbnpp_sp_deha * c_spleen_de * fu_spleen_de_c * v_spleen
     xmet_li_de <- clint_mic_de * c_liver_de * fu_deha / kp_liver_de
     xmet_ar_de <- kplasma_deha * cp_art_de * v_arterial * (1 - hct) + cl_add_ar_de * cp_art_de
     xmet_ve_de <- kplasma_deha * cp_ven_de * v_venous * (1 - hct) + cl_add_ve_de * cp_ven_de

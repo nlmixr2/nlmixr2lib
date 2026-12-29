@@ -146,8 +146,8 @@ Saporta_2024_afabicin_invitro <- function() {
     kdrug <- emax_t * conc^hill / (ec50^hill + conc^hill)
 
     # ---- 3. Density-dependent transfer into the dormant state -------------
-    btot <- bact_s + bact_d
-    ksd <- btot * (kgrow - kdeath) / bmax
+    bact_total <- bact_s + bact_d
+    ksd <- bact_total * (kgrow - kdeath) / bmax
 
     # ---- 4. Drug in the growth medium ---------------------------------------
     d/dt(afabicin_desphosphono) <- 0
@@ -167,7 +167,7 @@ Saporta_2024_afabicin_invitro <- function() {
 
     # ---- 8. Observation ----------------------------------------------------
     # Log10-transform-both-sides with an additive error (Data analysis).
-    log_cfu <- log10(btot)
+    log_cfu <- log10(bact_total)
     log_cfu ~ add(addSd)
   })
 }

@@ -108,14 +108,14 @@ Salem_2023_CART_FMC63_invitro_qsp <- function() {
     koff_h <- koff * (60 * 60)
 
     # Appendix S1 Eqs. 1 and 4-5 with cells converted to concentrations
-    car_free <- cart / v_well * ag_car - complex
-    ag_free <- tumor / v_well * ag_tumor - complex
+    car_unbound <- cart / v_well * ag_car - complex
+    ag_unbound <- tumor / v_well * ag_tumor - complex
     cplx_per_tumor <- complex / (tumor / v_well)
     kkill <- kkill_max * cplx_per_tumor / (kc50_kill + cplx_per_tumor)
 
     d/dt(cart) <- log(2) / dt_cart * cart # Appendix S1 Eq. 3
     d/dt(tumor) <- log(2) / dt_tumor * tumor - kkill * tumor # Appendix S1 Eq. 2
-    d/dt(complex) <- kon_h * car_free * ag_free - koff_h * complex # Appendix S1 Eq. 1
+    d/dt(complex) <- kon_h * car_unbound * ag_unbound - koff_h * complex # Appendix S1 Eq. 1
 
     # Appendix S2 code: viability relative to the seeded count
     lysis <- 100 - tumor / tumor0 * 100

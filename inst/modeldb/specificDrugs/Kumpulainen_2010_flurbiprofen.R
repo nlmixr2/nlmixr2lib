@@ -147,7 +147,7 @@ Kumpulainen_2010_flurbiprofen <- function() {
     # (unbound Cu) carry the same source value.
     # ============================================================
     propSd      <- 0.13; label("Proportional residual SD on total plasma Cc (fraction)")            # Table 2: sigma_plasma = 0.13 (RSE 0.065; bootstrap 0.11-0.14); shared between total and unbound plasma observations in the source
-    propSd_Cu   <- 0.13; label("Proportional residual SD on unbound plasma Cu (fraction)")          # Table 2: sigma_plasma = 0.13 applied to unbound plasma observations per Methods modelling strategy
+    propSd_Cc_unbound   <- 0.13; label("Proportional residual SD on unbound plasma Cu (fraction)")          # Table 2: sigma_plasma = 0.13 applied to unbound plasma observations per Methods modelling strategy
     propSd_Ccsf <- 0.50; label("Proportional residual SD on CSF concentration Ccsf (fraction)")     # Table 2: sigma_CSF = 0.50 (RSE 0.091; bootstrap 0.43-0.60)
   })
 
@@ -176,7 +176,7 @@ Kumpulainen_2010_flurbiprofen <- function() {
 
     # ---- Concentrations -------------------------------------------
     Cc    <- central / vc       # total plasma concentration (mg/L)
-    Cu    <- fu * Cc            # unbound plasma concentration (mg/L)
+    Cc_unbound    <- fu * Cc            # unbound plasma concentration (mg/L)
     Ccsf  <- csf / v_csf         # CSF concentration (mg/L)
 
     # ---- ODE system (Figure 1 + Methods 'Modelling strategy') -----
@@ -211,7 +211,7 @@ Kumpulainen_2010_flurbiprofen <- function() {
     # Plasma sigma applied to both total and unbound plasma
     # observations (shared source value); CSF sigma applied to CSF.
     Cc   ~ prop(propSd)
-    Cu   ~ prop(propSd_Cu)
+    Cc_unbound   ~ prop(propSd_Cc_unbound)
     Ccsf ~ prop(propSd_Ccsf)
   })
 }

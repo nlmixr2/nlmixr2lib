@@ -12,8 +12,8 @@ names:
 - t_ctla4_syn
 - t_pd1_total
 - t_pdl1_total
-- tcr_p0_tot
-- tcr_p1_tot
+- tcr_p0_total
+- tcr_p1_total
 - tgf_50_ctl
 - tgf_50_reg
 - tgfb_50
@@ -35,8 +35,8 @@ name_notes:
   t_ctla4_syn: CTLA4 expression on T cells.
   t_pd1_total: total PD-1 receptor count on T cells.
   t_pdl1_total: number of PD-L1 molecules per T cell.
-  tcr_p0_tot: total TCR density on naive T cells for P0.
-  tcr_p1_tot: total TCR density on naive T cells for P1.
+  tcr_p0_total: total TCR density on naive T cells for P0.
+  tcr_p1_total: total TCR density on naive T cells for P1.
   tgf_50_ctl: half-maximal TGF-beta concentration for CD8 T-cell inhibition.
   tgf_50_reg: half-maximal TGF-beta concentration for Th-to-Treg differentiation.
   tgfb_50: half-maximal TGF-beta level for Treg differentiation, chemoresistance,

@@ -136,8 +136,8 @@ no_hmax <- rxode2::rxSolve(mod_typ, ev_sparse, returnType = "data.frame")
 with_hmax <- rxode2::rxSolve(mod_typ, ev_sparse, hmax = 1, returnType = "data.frame")
 data.frame(
   time = with_hmax$time,
-  total_without_hmax = signif(no_hmax$ptotal, 4),
-  total_with_hmax = signif(with_hmax$ptotal, 4)
+  total_without_hmax = signif(no_hmax$parasite_total, 4),
+  total_with_hmax = signif(with_hmax$parasite_total, 4)
 )
 ```
 
@@ -157,8 +157,8 @@ grow <- rxode2::rxSolve(
 
 per_cycle <- grow |>
   dplyr::filter(time %in% cycle_points[1:5]) |>
-  dplyr::mutate(fold_per_cycle = ptotal / dplyr::lag(ptotal))
-per_cycle |> dplyr::select(time, ptotal, fold_per_cycle)
+  dplyr::mutate(fold_per_cycle = parasite_total / dplyr::lag(parasite_total))
+per_cycle |> dplyr::select(time, parasite_total, fold_per_cycle)
 
 # Circulating parasites just before rupture vs at the start of
 # sequestration: Results state a recurring 10-fold drop (FSQ = 90 %).
@@ -194,7 +194,7 @@ ggplot(grow_long, aes(time, share, fill = pool)) +
 
 grow |>
   dplyr::filter(time <= 144) |>
-  dplyr::select(time, `Total circulating (observable)` = parasites, `Total biomass` = ptotal) |>
+  dplyr::select(time, `Total circulating (observable)` = parasites, `Total biomass` = parasite_total) |>
   tidyr::pivot_longer(-time) |>
   ggplot(aes(time, value, linetype = name)) +
   geom_line() +
@@ -216,7 +216,7 @@ parasites it predicts `90 x exp(0.0661 x 168)` parasites on day 7.
 
 ```{r growth-loglinear}
 loglinear_day7 <- 90 * exp(0.0661 * 168)
-semimech_day7 <- grow$ptotal[grow$time == 160]
+semimech_day7 <- grow$parasite_total[grow$time == 160]
 c(log_linear = loglinear_day7, semimechanistic = semimech_day7)
 stopifnot(abs(semimech_day7 / loglinear_day7 - 1) < 0.2)
 ```
@@ -418,7 +418,7 @@ the end of the simulation (744 h, about 31 days after inoculation), by dose:
 cure <- sim |>
   dplyr::filter(time == 744) |>
   dplyr::group_by(treatment) |>
-  dplyr::summarise(cured_pct = round(100 * mean(ptotal < 1)), .groups = "drop")
+  dplyr::summarise(cured_pct = round(100 * mean(parasite_total < 1)), .groups = "drop")
 knitr::kable(dplyr::rename(cure, "Dose (phosphate)" = treatment, "Cured at 744 h (%)" = cured_pct))
 ```
 
@@ -444,7 +444,7 @@ prr <- dplyr::bind_rows(lapply(c(480, 640, 960), function(d) {
   eff_cmax <- 0.289 * cmax^2.8 / (cmax^2.8 + 5.43^2.8)
   data.frame(
     dose = d,
-    simulated_cycle_ratio = s$ptotal[s$time == cycle_points[6]] / s$ptotal[s$time == cycle_points[7]],
+    simulated_cycle_ratio = s$parasite_total[s$time == cycle_points[6]] / s$parasite_total[s$time == cycle_points[7]],
     closed_form_at_cmax = exp(eff_cmax * (38.8 - 9.7)) / 15.7
   )
 })) |>
@@ -489,7 +489,7 @@ growth_at <- function(conc) {
     params = c(lcl = -30, lq = -30, lq2 = -30),
     hmax = 0.5, returnType = "data.frame"
   )
-  log(s$ptotal[4] / s$ptotal[3])
+  log(s$parasite_total[4] / s$parasite_total[3])
 }
 mic <- uniroot(growth_at, c(0.5, 15), tol = 1e-4)$root
 mic

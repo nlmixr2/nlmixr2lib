@@ -221,8 +221,8 @@ Gall_2023_doxorubicin_mouse <- function() {
 
     # --- Clinical-readout observables. ----------------------------------
     Cc <- central
-    vtot <- villus + varr + vapo
-    cellloss <- max(0, 1 - vtot / vss)
+    villus_total <- villus + varr + vapo
+    cellloss <- max(0, 1 - villus_total / vss)
     prob_diarrhea <- 1 - expit(b0 + slope_diarrhea_logistic * cellloss / (cellloss + loss50))
   })
 }

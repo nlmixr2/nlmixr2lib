@@ -169,13 +169,13 @@ Jeong_2026_sarscov2_antiviral_viral_qsp <- function() {
     # (Methods: fu_D = 1 - D^n / (IC50_D^n + D^n)). An absent drug has
     # concentration 0, so its fu is 1 and it leaves beta_eff / p_eff
     # unchanged.
-    fu_camostat <-
+    f_unaffected_camostat <-
       1 - CONC_CAMOSTAT_UM^hill_camostat /
         (ic50_camostat^hill_camostat + CONC_CAMOSTAT_UM^hill_camostat)
-    fu_brequinar <-
+    f_unaffected_brequinar <-
       1 - CONC_BREQUINAR_UM^hill_brequinar /
         (ic50_brequinar^hill_brequinar + CONC_BREQUINAR_UM^hill_brequinar)
-    fu_eidd1931 <-
+    f_unaffected_eidd1931 <-
       1 - CONC_EIDD1931_UM^hill_eidd1931 /
         (ic50_eidd1931^hill_eidd1931 + CONC_EIDD1931_UM^hill_eidd1931)
 
@@ -183,8 +183,8 @@ Jeong_2026_sarscov2_antiviral_viral_qsp <- function() {
     # beta_eff = beta * fu_C^alpha, p_eff = p * (fu_B * fu_E)^alpha).
     # Camostat lowers infectivity; brequinar and EIDD-1931 lower
     # production.
-    beta_eff <- beta * fu_camostat^alpha_syn
-    p_eff <- p_virus * (fu_brequinar * fu_eidd1931)^alpha_syn
+    beta_eff <- beta * f_unaffected_camostat^alpha_syn
+    p_eff <- p_virus * (f_unaffected_brequinar * f_unaffected_eidd1931)^alpha_syn
 
     # Target cell-infected cell-virus system (Methods; Wang et al. 2020).
     d/dt(target) <- -beta_eff * target * virus

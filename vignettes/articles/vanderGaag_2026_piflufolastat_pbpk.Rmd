@@ -130,7 +130,7 @@ ligand, always sum to the injected dose. The free-receptor states are excluded
 from the sum because they count receptors, not ligand.
 
 ```{r mass-balance}
-ligand_states <- setdiff(ui$state, grep("^rfree_", ui$state, value = TRUE))
+ligand_states <- setdiff(ui$state, grep("_target_unbound$", ui$state, value = TRUE))
 p1 <- tab2[1, ]
 ev_mb <- rbind(
   data.frame(id = 1, time = 0, amt = p1$dose_nmol, evid = 1, cmt = "venous"),

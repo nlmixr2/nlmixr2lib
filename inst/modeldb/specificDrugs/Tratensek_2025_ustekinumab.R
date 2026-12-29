@@ -39,7 +39,7 @@ Tratensek_2025_ustekinumab <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    total_target = list(
+    target_total = list(
       analyte = "IL-12/IL-23 p40 target (total: free + ustekinumab-bound complex)",
       units = "nmol/L",
       specimen = "serum",
@@ -145,31 +145,31 @@ Tratensek_2025_ustekinumab <- function() {
     # (Gibiansky et al. 2008, Eq. 7; Poster Figure 1).
     # central holds total ustekinumab amount (free + complex, nmol);
     # total_target holds total target concentration (free + complex, nmol/L).
-    ctot    <- central / vc
-    qe_disc <- ctot - total_target - kd
-    cfree   <- 0.5 * (qe_disc + sqrt(qe_disc * qe_disc + 4 * kd * ctot))
-    complex <- ctot - cfree
-    tfree   <- total_target - complex
+    Cc_total    <- central / vc
+    qe_disc <- Cc_total - target_total - kd
+    Cc_unbound   <- 0.5 * (qe_disc + sqrt(qe_disc * qe_disc + 4 * kd * Cc_total))
+    complex <- Cc_total - Cc_unbound
+    target_unbound   <- target_total - complex
 
     # ODE system
     d/dt(depot)        <- -ka * depot
     d/dt(central)      <-  ka * depot -
-                           cl * cfree -
-                           q  * cfree +
+                           cl * Cc_unbound -
+                           q  * Cc_unbound +
                            q  * peripheral1 / vp -
                            kint * complex * vc
-    d/dt(peripheral1)  <-  q * cfree - q * peripheral1 / vp
-    d/dt(total_target) <-  ksyn - kdeg * tfree - kint * complex
+    d/dt(peripheral1)  <-  q * Cc_unbound - q * peripheral1 / vp
+    d/dt(target_total) <-  ksyn - kdeg * target_unbound - kint * complex
 
     # Initial condition: target at pre-dose steady state (R0 = ksyn / kdeg)
-    total_target(0) <- t0
+    target_total(0) <- t0
 
     # Bioavailability for SC maintenance depot; IV induction doses enter central
     # directly with f(central) = 1.
     f(depot) <- fdepot
 
     # Observation: free (unbound) ustekinumab serum concentration (nmol/L)
-    Cc <- cfree
+    Cc <- Cc_unbound
     Cc ~ add(addSd) + prop(propSd)
   })
 }

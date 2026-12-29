@@ -168,7 +168,7 @@ sim_zero <- solve_protocol(
 )
 mu_val <- exp(ui$theta[["lkgrow"]])
 cf_exact <- ui$theta[["cf_init"]] * exp(mu_val * sim_zero$time)
-rel_err_zero <- max(abs(sim_zero$cells_free / cf_exact - 1))
+rel_err_zero <- max(abs(sim_zero$cells_uninfected / cf_exact - 1))
 stopifnot(
   rel_err_zero < 1e-7,
   max(abs(sim_zero$cells_carrying)) < 1e-12,
@@ -194,7 +194,7 @@ ct_exact_spin <- 1e5 * exp(mu_val * sim_spin17$time)
 rel_err_ct <- max(abs(sim_spin17$c_total / ct_exact_spin - 1))
 stopifnot(
   rel_err_ct < 1e-7,
-  min(sim_spin17$cells_free) >= -1e-6,
+  min(sim_spin17$cells_uninfected) >= -1e-6,
   min(sim_spin17$cells_carrying) >= -1e-6,
   min(sim_spin17$cells_integrated) >= -1e-6,
   min(sim_spin17$vec_cyto) >= -1e-6

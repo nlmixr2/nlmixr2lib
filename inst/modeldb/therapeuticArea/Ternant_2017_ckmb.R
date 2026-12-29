@@ -72,7 +72,7 @@ Ternant_2017_ckmb <- function() {
   )
 
   paper_specific_parameters <- c(
-    "lbtot",
+    "lb_total",
     "lktr1",
     "lntr1"
   )
@@ -116,11 +116,11 @@ Ternant_2017_ckmb <- function() {
 
   ini({
     # Release amount (concentration units, IU/L), with covariates
-    lbtot <- log(167)
+    lb_total <- log(167)
     label("Total CK-MB released by the lesion at AAR = 0, control arm, BTOT (IU/L)") # Table 2 CK-MB 'B TOT' = 167 (RSE 18%)
-    cov_trt_btot <- -0.75
+    cov_trt_b_total <- -0.75
     label("Additive effect of conditioning arm on log(BTOT) (unitless)") # Table 2 CK-MB 'Arm on BTOT' = -0.75 (RSE 29%)
-    cov_aar_btot <- 0.037
+    cov_aar_b_total <- 0.037
     label("Exponential effect of area at risk on BTOT; 1/% ACS (unitless)") # Table 2 CK-MB 'AAR on BTOT' = 0.037 (RSE 24%)
     lb0 <- log(43.1)
     label("CK-MB level at the first blood sample, initial condition B0 (IU/L)") # Table 2 CK-MB 'B1' = 43.1 (RSE 36%)
@@ -138,7 +138,7 @@ Ternant_2017_ckmb <- function() {
     label("First-order CK-MB elimination rate constant, ke (1/h)") # Table 2 CK-MB 'ke' = 0.096 (RSE 2%)
 
     # IIV: Table 2 reports omega as SDs; variance = omega^2.
-    etalbtot ~ 0.2601 # Table 2 CK-MB 'omega Btot' = 0.51 (RSE 14%) -> 0.51^2
+    etalb_total ~ 0.2601 # Table 2 CK-MB 'omega Btot' = 0.51 (RSE 14%) -> 0.51^2
     etalb0 ~ 1.21 # Table 2 CK-MB 'omega B1' = 1.1 (RSE 29%) -> 1.1^2
     etalntr1 ~ 0.4096 # Table 2 CK-MB 'omega n1' = 0.64 (RSE 23%) -> 0.64^2
     etalktr1 ~ 0.0324 # Table 2 CK-MB 'omega Ktr1' = 0.18 (RSE 22%) -> 0.18^2
@@ -155,9 +155,9 @@ Ternant_2017_ckmb <- function() {
   model({
     # Total released amount and its pre-sampling part (Methods, 'Biomarker
     # release'; 'Covariates': ln(theta) shifted by beta_ARM, theta * exp(beta_AAR * AAR))
-    btot <- exp(lbtot + etalbtot + cov_trt_btot * TRT_CONDITIONING + cov_aar_btot * AREA_AT_RISK_PCT)
+    b_total <- exp(lb_total + etalb_total + cov_trt_b_total * TRT_CONDITIONING + cov_aar_b_total * AREA_AT_RISK_PCT)
     b0 <- exp(lb0 + etalb0)
-    brel <- btot - b0
+    brel <- b_total - b0
 
     ntr1 <- exp(lntr1 + etalntr1)
     ktr1 <- exp(lktr1 + etalktr1)

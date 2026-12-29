@@ -44,7 +44,7 @@ outcomes.
 The PK model is one-compartment with first-order absorption. The ODE carries
 the unbound-referenced amount: clearance and volume are the unbound apparent
 values `CL/Fu` and `Vd/Fu`, so `central / vc` is the unbound concentration
-`Cu`, and elimination is linear in `Cu`. Total concentration is derived
+`Cc_unbound`, and elimination is linear in `Cc_unbound`. Total concentration is derived
 algebraically through saturable binding to AAG:
 
 $$C_{tot} = C_u + \frac{C_u \cdot L \cdot AAG}{K_d + C_u}, \qquad L = 11700$$
@@ -88,7 +88,7 @@ on 100-800 mg once daily.
 | `etalcl`, `etalvc` block | 0.083445, 0.054637, 0.118694 | Table 2, IIV CL 29.5%, IIV V 35.5%, correlation 0.549 |
 | `etalka` | 0.984706 | Table 2, IIV Ka 129.5% |
 | `propSd` | 0.162 | Table 2, `RUV on Ctotal` 16.2% |
-| `propSd_Cu` | 0.144 | Table 2, `RUV on Cunbound` 14.4% |
+| `propSd_Cc_unbound` | 0.144 | Table 2, `RUV on Cunbound` 14.4% |
 | Reference values 75 kg, 50 years, 34 g/L | -- | Bartelink 2021 Supplement S3 (`MEANBW`, `MEANAG`, `MEANALB`) |
 | Covariate form `exp(theta + theta_cov * log(cov / ref))` | -- | Bartelink 2021 Supplement S1 Eq 2; Baalbaki 2023 Methods |
 | Box-Cox form `(exp(eta)^lambda - 1) / lambda` on CL | -- | Bartelink 2021 Supplement S3 `$PK` |
@@ -99,7 +99,7 @@ on 100-800 mg once daily.
 # Simulation helpers
 
 Both concentrations are outputs of one model, so observation records go on the
-ODE state (`cmt = "central"`) with `dvid = 1`; rxode2 returns `Cc` and `Cu` on
+ODE state (`cmt = "central"`) with `dvid = 1`; rxode2 returns `Cc` and `Cc_unbound` on
 every observation row. `useLinCmt = FALSE` keeps the model on its ODE so the
 `dvid`-to-compartment mapping is not disturbed by the linear-compartment
 conversion.
@@ -143,9 +143,9 @@ sd_ev <- make_events(1L, data.frame(time = 0, amt = 400), c(seq(0, 24, 0.25), se
                      covid_typ)
 sd_sim <- solve_typ(sd_ev)
 sd_sim$id <- 1L # rxSolve drops the id column for a single subject
-stopifnot(!anyNA(sd_sim$Cu))
+stopifnot(!anyNA(sd_sim$Cc_unbound))
 
-mb_conc <- PKNCA::PKNCAconc(sd_sim, Cu ~ time | id)
+mb_conc <- PKNCA::PKNCAconc(sd_sim, Cc_unbound ~ time | id)
 mb_dose <- PKNCA::PKNCAdose(data.frame(id = 1L, time = 0, amt = 400), amt ~ time | id)
 mb_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(mb_conc, mb_dose,
   intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE)))
@@ -169,7 +169,7 @@ fu_tab <- lapply(c(0.4, 1, 2, 3.6), function(aag) {
   covs <- covid_typ
   covs$AAG <- aag
   s <- solve_typ(make_events(1L, covid_doses, c(216, 220), covs))
-  data.frame(AAG = aag, fu_trough = 100 * s$Cu[1] / s$Cc[1], fu_peak = 100 * s$Cu[2] / s$Cc[2])
+  data.frame(AAG = aag, fu_trough = 100 * s$Cc_unbound[1] / s$Cc[1], fu_peak = 100 * s$Cc_unbound[2] / s$Cc[2])
 }) |> bind_rows()
 fu_tab$figure_2A <- c(7, 3.5, 1.8, 0.9)
 knitr::kable(fu_tab |> rename("AAG (g/L)" = AAG, "fu at trough (%)" = fu_trough,
@@ -236,12 +236,12 @@ ngt_auc <- sapply(c(0, 1), function(ngt) {
   covs <- covid_typ
   covs$ROUTE_NGT <- ngt
   s <- solve_typ(make_events(1L, ss_doses, seq(312, 336, by = 0.25), covs))
-  c(Cu = sum(diff(s$time) * (head(s$Cu, -1) + tail(s$Cu, -1)) / 2),
+  c(Cc_unbound = sum(diff(s$time) * (head(s$Cc_unbound, -1) + tail(s$Cc_unbound, -1)) / 2),
     Cc = sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2))
 })
 ratio <- ngt_auc[, 2] / ngt_auc[, 1]
 ratio
-stopifnot(abs(ratio[["Cu"]] - 0.656) < 1e-3, ratio[["Cc"]] > 0.656, ratio[["Cc"]] < 0.72)
+stopifnot(abs(ratio[["Cc_unbound"]] - 0.656) < 1e-3, ratio[["Cc"]] > 0.656, ratio[["Cc"]] < 0.72)
 ```
 
 # Virtual COVID-19 cohort
@@ -274,7 +274,7 @@ events <- lapply(seq_len(n_sub), function(i) {
 }) |> bind_rows()
 
 sim <- as.data.frame(rxode2::rxSolve(mod, events = events, useLinCmt = FALSE))
-stopifnot(!anyNA(sim$Cc), !anyNA(sim$Cu),
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$Cc_unbound),
           all(sim$Cc >= -1e-6 * max(sim$Cc)))
 
 sim |>

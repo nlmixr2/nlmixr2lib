@@ -199,7 +199,7 @@ Sun_2025_acyclovir_pbpk <- function() {
       (kpuu_cm * PHF_CSF * Qt_BCSFB * q_brain)
 
     # ---- 6. CNS compartment concentrations (mg/mL) ----
-    C_MVu <- fu_plasma * (brain_vascular / v_brain_microvascular)
+    C_MV_unbound <- fu_plasma * (brain_vascular / v_brain_microvascular)
     C_ECF <- brain_ecf / v_ecf
     C_BCM <- brain_cell_membrane / v_brain_phospholipid
     C_ICF <- brain_icf / v_icf
@@ -211,11 +211,11 @@ Sun_2025_acyclovir_pbpk <- function() {
 
     # ---- 7. Barrier fluxes ----
     # Neutral drug crosses by both routes; charged drug only paracellularly.
-    inBBB <- Qp_BBB * C_MVu + Qt_BBB * AF_BBB_in * PHF_MV * C_MVu
+    inBBB <- Qp_BBB * C_MV_unbound + Qt_BBB * AF_BBB_in * PHF_MV * C_MV_unbound
     efBBB <- Qp_BBB * C_ECF + Qt_BBB * AF_BBB_ef * PHF_ECF * C_ECF
-    inLV <- Qp_BCSFB * C_MVu + Qt_BCSFB * AF_LV_in * PHF_MV * C_MVu
+    inLV <- Qp_BCSFB * C_MV_unbound + Qt_BCSFB * AF_LV_in * PHF_MV * C_MV_unbound
     efLV <- Qp_BCSFB * C_LV + Qt_BCSFB * AF_LV_ef * PHF_CSF * C_LV
-    inTFV <- Qp_BCSFB * C_MVu + Qt_BCSFB * AF_TFV_in * PHF_MV * C_MVu
+    inTFV <- Qp_BCSFB * C_MV_unbound + Qt_BCSFB * AF_TFV_in * PHF_MV * C_MV_unbound
     efTFV <- Qp_BCSFB * C_TFV + Qt_BCSFB * AF_TFV_ef * PHF_CSF * C_TFV
 
     # ---- 8. Plasma model (forcing function) ----

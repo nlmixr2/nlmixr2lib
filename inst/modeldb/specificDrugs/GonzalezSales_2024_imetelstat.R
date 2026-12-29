@@ -269,7 +269,7 @@ GonzalezSales_2024_imetelstat <- function() {
     # uM concentrations directly (BMAX in uM is subtracted from the complex state). See vignette
     # Assumptions and deviations for the unit-convention rationale.
     Cc          <- central / vc
-    free_target <- bmax - complex
+    target_unbound <- bmax - complex
 
     # ---- ODE system (direct translation of Gonzalez-Sales 2024 supplement S1 $DES) ----
     # NONMEM source equations:
@@ -278,9 +278,9 @@ GonzalezSales_2024_imetelstat <- function() {
     #   DADT(3) =               KON*C1*(BMAX-A(3)) - KOFF*A(3)              - KINT*A(3)
     # Mass conservation: linear elimination CL*Cc out of central is the only true sink;
     # binding / internalisation / return cycles drug between central <-> complex <-> peripheral1.
-    d/dt(central)     <- -(cl / vc) * central - kon * Cc * free_target + koff * complex + kback * peripheral1
+    d/dt(central)     <- -(cl / vc) * central - kon * Cc * target_unbound + koff * complex + kback * peripheral1
     d/dt(peripheral1) <-                                                                  -kback * peripheral1 + kint * complex
-    d/dt(complex)     <-                         kon * Cc * free_target - koff * complex                       - kint * complex
+    d/dt(complex)     <-                         kon * Cc * target_unbound - koff * complex                       - kint * complex
 
     # ---- Observation and error ----
     # Lognormal residual (additive on log-transformed data in the source).

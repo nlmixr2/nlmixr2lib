@@ -188,10 +188,10 @@ nodose <- data.frame(
   evid = 0L, dvid = 1L
 )
 bl <- rxode2::rxSolve(mod_sec, nodose, returnType = "data.frame")
-bl[, c("time", "Ctotal_target", "Ctotal_target_skin", "Cfree_target_skin")]
+bl[, c("time", "Ctarget_total", "Ctarget_skin_total", "Ctarget_skin_unbound")]
 stopifnot(
-  all(abs(bl$Ctotal_target / 0.015 - 1) < 1e-6),
-  all(abs(bl$Ctotal_target_skin / 0.28 - 1) < 1e-6)
+  all(abs(bl$Ctarget_total / 0.015 - 1) < 1e-6),
+  all(abs(bl$Ctarget_skin_total / 0.28 - 1) < 1e-6)
 )
 ```
 
@@ -202,7 +202,7 @@ secukinumab 300 mg at weeks 0, 1, 2, 3, 4 then q4w, and **99.9%** for
 ixekizumab 160 mg then 80 mg q2w (Results and Discussion). In other words,
 free skin IL-17A averaged 1.4% and 0.1% of baseline. Figure 6 also marks
 secukinumab 150 mg at about 2.4% of baseline. Each model carries the running
-average as `free_target_skin_avg_pct`, defined as the cumulative free skin
+average as `target_skin_avg_pct_unbound`, defined as the cumulative free skin
 IL-17A divided by elapsed time. Its value at day 84 is the paper's metric.
 
 ```{r te}
@@ -215,7 +215,7 @@ te <- sims12 |>
   dplyr::filter(time == 84) |>
   dplyr::transmute(
     regimen,
-    `Average free skin IL-17A (% baseline)` = round(free_target_skin_avg_pct, 3),
+    `Average free skin IL-17A (% baseline)` = round(target_skin_avg_pct_unbound, 3),
     `Average TE (%)` = round(te_skin_avg_pct, 2),
     `Published` = c("98.6% TE", "about 2.4% free (Figure 6 arrow)", "99.9% TE"),
     `PASI75 (placebo-adjusted)` = round(prob_pasi75_pbo_adj, 3),
@@ -249,10 +249,10 @@ knitr::kable(do.call(rbind, mw_sens))
 
 ```{r figure-5, fig.height = 4}
 sims12 |>
-  dplyr::select(time, regimen, Cfree_target_skin, Ctotal_target_skin) |>
-  tidyr::pivot_longer(c(Cfree_target_skin, Ctotal_target_skin), names_to = "species", values_to = "pM") |>
+  dplyr::select(time, regimen, Ctarget_skin_unbound, Ctarget_skin_total) |>
+  tidyr::pivot_longer(c(Ctarget_skin_unbound, Ctarget_skin_total), names_to = "species", values_to = "pM") |>
   dplyr::mutate(
-    species = dplyr::recode(species, Cfree_target_skin = "A: skin free IL-17A", Ctotal_target_skin = "B: skin total IL-17A"),
+    species = dplyr::recode(species, Ctarget_skin_unbound = "A: skin free IL-17A", Ctarget_skin_total = "B: skin total IL-17A"),
     pgmL = pM * ifelse(grepl("free", species), il17_free_pgmL_per_pM, il17_total_pgmL_per_pM)
   ) |>
   ggplot(aes(time / 7, pgmL, colour = regimen)) +
@@ -275,16 +275,16 @@ checked here.
 ```{r figure-5-check}
 wk8 <- sims12 |>
   dplyr::filter(time == 56) |>
-  dplyr::select(regimen, Cfree_target_skin, Ctotal_target_skin)
+  dplyr::select(regimen, Ctarget_skin_unbound, Ctarget_skin_total)
 wk8
-free_300 <- wk8$Cfree_target_skin[wk8$regimen == "Secukinumab 300 mg"]
-ratio_150 <- wk8$Cfree_target_skin[wk8$regimen == "Secukinumab 150 mg"] / free_300
-ratio_ixe <- wk8$Cfree_target_skin[wk8$regimen == "Ixekizumab 160/80 mg q2w"] / free_300
+free_300 <- wk8$Ctarget_skin_unbound[wk8$regimen == "Secukinumab 300 mg"]
+ratio_150 <- wk8$Ctarget_skin_unbound[wk8$regimen == "Secukinumab 150 mg"] / free_300
+ratio_ixe <- wk8$Ctarget_skin_unbound[wk8$regimen == "Ixekizumab 160/80 mg q2w"] / free_300
 c(ratio_150 = ratio_150, ratio_ixe = ratio_ixe)
 stopifnot(
   abs(log(ratio_150 / (0.08 / 0.04))) < log(1.3),
   abs(log(ratio_ixe / (0.0035 / 0.04))) < log(1.3),
-  all(abs(wk8$Ctotal_target_skin / 0.28 / (360 / 50) - 1) < 0.15)
+  all(abs(wk8$Ctarget_skin_total / 0.28 / (360 / 50) - 1) < 0.15)
 )
 ```
 
@@ -330,7 +330,7 @@ fig3e |>
   dplyr::transmute(
     time, regimen,
     `Serum secukinumab (ug/mL)` = pM_to_ugmL(Cc),
-    `Serum total IL-17A (pg/mL)` = Ctotal_target * il17_total_pgmL_per_pM
+    `Serum total IL-17A (pg/mL)` = Ctarget_total * il17_total_pgmL_per_pM
   ) |>
   tidyr::pivot_longer(-c(time, regimen)) |>
   ggplot(aes(time / 7, value, colour = regimen)) +
@@ -349,7 +349,7 @@ about 100 pg/mL. The conversion-free check is the IL-17A plateau/baseline ratio
 ```{r figure-3e-check}
 e_chk <- fig3e |>
   dplyr::filter(time == 364) |>
-  dplyr::mutate(trough_ugmL = pM_to_ugmL(Cc), il17_ratio = Ctotal_target / 0.015)
+  dplyr::mutate(trough_ugmL = pM_to_ugmL(Cc), il17_ratio = Ctarget_total / 0.015)
 e_chk[, c("regimen", "trough_ugmL", "il17_ratio")]
 stopifnot(
   all(abs(e_chk$il17_ratio / (100 / 2.8) - 1) < 0.15),
@@ -406,7 +406,7 @@ curves <- dplyr::bind_rows(
 )
 pts <- sims12 |>
   dplyr::filter(time == 84) |>
-  dplyr::select(regimen, x = free_target_skin_avg_pct, PASI75 = prob_pasi75_pbo_adj, PASI90 = prob_pasi90_pbo_adj) |>
+  dplyr::select(regimen, x = target_skin_avg_pct_unbound, PASI75 = prob_pasi75_pbo_adj, PASI90 = prob_pasi90_pbo_adj) |>
   tidyr::pivot_longer(c(PASI75, PASI90), names_to = "endpoint", values_to = "y") |>
   dplyr::mutate(y = 100 * y)
 ggplot(curves, aes(x, y)) +

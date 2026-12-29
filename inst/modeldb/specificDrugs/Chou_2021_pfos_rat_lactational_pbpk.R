@@ -377,8 +377,8 @@ Chou_2021_pfos_rat_lactational_pbpk <- function() {
     # =====================================================================
     # 4. Concentrations (mg/L)
     # =====================================================================
-    CPlas_free <- plasma / VPlas
-    CPlas      <- CPlas_free / fu
+    CPlas_unbound <- plasma / VPlas
+    CPlas      <- CPlas_unbound / fu
     CKb        <- kidney_blood / VKb
     CVK        <- CKb
     CKid       <- CKb * PK
@@ -394,8 +394,8 @@ Chou_2021_pfos_rat_lactational_pbpk <- function() {
     CRest      <- rest / VRest
     CVRest     <- CRest / PRest
 
-    CPlas_free_pup <- plasma_pup / (VPlas_pup_W + 1e-7)
-    CPlas_pup      <- CPlas_free_pup / fu_pup
+    CPlas_pup_unbound <- plasma_pup / (VPlas_pup_W + 1e-7)
+    CPlas_pup      <- CPlas_pup_unbound / fu_pup
     CL_pup         <- liver_pup / (VL_pup_W + 1e-7)
     CVL_pup        <- CL_pup / PL_pup
     CKb_pup        <- kidney_blood_pup / (VKb_pup_W + 1e-7)

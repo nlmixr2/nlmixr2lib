@@ -402,7 +402,7 @@ tibble::tibble(
 
 Figure 4 of Ibrahim 2023 summarises the relative change of the individual
 predictions of **total CLL count** from baseline, with the median and the 10th
-and 90th percentiles, for the three schedules. `totalCll` is exposed by the model
+and 90th percentiles, for the three schedules. `cll_total` is exposed by the model
 file (the three lymphoid-tissue subpopulations converted to the cell scale plus
 the peripheral-blood pool).
 
@@ -436,7 +436,7 @@ simSchedule <- function(s, times = seq(0, 730, by = 10)) {
 }
 
 simPop <- lapply(schedLevels, simSchedule) |> bind_rows()
-stopifnot(!anyNA(simPop$totalCll))
+stopifnot(!anyNA(simPop$cll_total))
 # Guard: confirm between-subject variability was actually sampled. If this
 # fails the "population" simulation collapsed onto a single typical subject.
 stopifnot(n_distinct(round(simPop$iauc50_pbtk, 8)) > 1)
@@ -444,7 +444,7 @@ stopifnot(n_distinct(round(simPop$iauc50_pbtk, 8)) > 1)
 relChange <- simPop |>
   group_by(schedule, id) |>
   arrange(time, .by_group = TRUE) |>
-  mutate(rel = 100 * (totalCll / first(totalCll) - 1)) |>
+  mutate(rel = 100 * (cll_total / first(cll_total) - 1)) |>
   ungroup() |>
   group_by(schedule, time) |>
   summarise(p10 = quantile(rel, 0.10), p50 = median(rel),

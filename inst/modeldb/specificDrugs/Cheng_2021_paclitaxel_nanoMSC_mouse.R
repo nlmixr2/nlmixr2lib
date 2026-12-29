@@ -177,16 +177,16 @@ Cheng_2021_paclitaxel_nanoMSC_mouse <- function() {
     # S7 = VPL / FUPL; the MSC-carried form has no plasma-to-blood factor)
     Cc_msc <- central_msc / vc_msc
     Cc_np <- cc_np * fu_np
-    Cc_free <- cc_blood * fu
+    Cc_unencapsulated <- cc_blood * fu
     Clung_msc <- tumor_ptx_msc / v_tumor
     Clung_np <- ct_np
-    Clung_free <- ct
+    Clung_unencapsulated <- ct
     # MSC-carried PTX concentration in the peripheral compartment (not observed)
     Cperipheral_msc <- peripheral1_msc / vp_msc
 
     # Observed total PTX (control stream $ERROR, CMT 10 and 11)
-    Cc <- Cc_msc + Cc_np + Cc_free
-    Clung <- Clung_msc + Clung_np + Clung_free
+    Cc <- Cc_msc + Cc_np + Cc_unencapsulated
+    Clung <- Clung_msc + Clung_np + Clung_unencapsulated
 
     Cc ~ prop(propSd)
     Clung ~ prop(propSd_Clung)
