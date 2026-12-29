@@ -1,0 +1,25 @@
+names:
+- CSS_BEDAQUILINE
+type: continuous
+scope: specific
+units: mg/L
+description: 'Average steady-state or daily-interval serum/plasma concentration (Css,av =
+  AUC0-24 / 24 h) of bedaquiline driving antibacterial killing in a sequential PK/PD model.
+  In the founding model, CSS_BEDAQUILINE is supplied as a time-varying piecewise-constant
+  column computed per 24 h day from the companion two-compartment mouse PK model
+  (diff(auc_central) / 24), capturing 5-days-per-week dosing, multi-day accumulation, and
+  weekend carryover (set to 0 during the pre-treatment incubation phase and in untreated
+  controls). Member of the CSS_<DRUG> family alongside CSS_ALIS, CSS_RBV, CSS_ALBIFN,
+  CSS_NEMTA, CSS_DFO, CSS_CVC, CSS_LEC, and CSS_RIFAMPICIN. Units: mg/L (= ug/mL).'
+source_aliases:
+- alias: Css,av
+  note: 'Average steady-state concentration derived from predicted AUC0-24 / 24 h
+    (Muliaditan 2022 Methods Equations 9-10).'
+example_models:
+- Muliaditan_2022_bedaquiline_mouse.R
+notes: 'Enters the Emax bacterial-killing terms directly on the linear concentration scale,
+  Emax * CSS_BEDAQUILINE / (EC50 + CSS_BEDAQUILINE), with no centring value; CSS_BEDAQUILINE = 0
+  recovers untreated bacterial growth. Distinct from AUC_BEDAQUILINE_M2 (which carries day-14
+  AUC0-24 of the M2 metabolite).'
+gloss: canonical for bedaquiline average steady-state or daily-interval serum concentration
+section: Drug exposure metrics

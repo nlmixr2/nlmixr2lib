@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Muliaditan 2022 rifampicin and bedaquiline ([doi:10.1111/bph.15688](https://doi.org/10.1111/bph.15688)) -- BALB/c mice infected with M. tuberculosis H37Rv.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
