@@ -13356,6 +13356,8 @@ navbar:
         href: articles/Yamaguchi_2026_s531011.html
       - text: "S531011 mouse (Yamaguchi 2026)"
         href: articles/Yamaguchi_2026_s531011.html
+      - text: "S65487 (Burlot 2025)"
+        href: articles/Burlot_2025_S65487.html
       - text: "S65487 microdose pk (Burlot 2026)"
         href: articles/Burlot_2026_S65487.html
       - text: "S65487 pkpd (Burlot 2026)"
@@ -17410,6 +17412,7 @@ articles:
   - articles/Burbacher_2005_mercury
   - articles/Burger_2015_tb_eba
   - articles/Burghaus_2014_warfarin_qsp
+  - articles/Burlot_2025_S65487
   - articles/Burlot_2026_S65487
   - articles/Burmanczuk_2017_amoxicillin_penicillinGProcaine_cattle
   - articles/BurmeisterGetz_2025_iptacopan
