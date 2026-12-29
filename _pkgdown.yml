@@ -2410,8 +2410,8 @@ navbar:
         href: articles/Han_2024_cabotegravir.html
       - text: "Cabotegravir (Tan 2025)"
         href: articles/Tan_2025_cabotegravir_rilpivirine.html
-      - text: "Cabotegravir (Thoueille 2024)"
-        href: articles/Thoueille_2024_cabotegravir.html
+      - text: "Cabotegravir (Thoueille 2023)"
+        href: articles/Thoueille_2023_cabotegravir.html
       - text: "Cabotegravir mouse (Engel 2026)"
         href: articles/Engel_2026_cabotegravir_medroxyprogesterone_mouse.html
       - text: "Cabozantinib (Lacy 2018)"
@@ -21852,6 +21852,7 @@ articles:
   - articles/Thorsted_2020_cefuroxime_endotoxin
   - articles/Thorsted_2023_neutrophil_bacterial_killing
   - articles/Thorsted_2026_depemokimab
+  - articles/Thoueille_2023_cabotegravir
   - articles/Thoueille_2023_lopinavir
   - articles/Thoueille_2023_tenofovir_ckd
   - articles/Thoueille_2024_rilpivirine
