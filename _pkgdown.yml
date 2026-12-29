@@ -7108,10 +7108,14 @@ navbar:
         href: articles/Themans_2020_hydroxychloroquine.html
       - text: "Hydroxychloroquine (Zahr 2021)"
         href: articles/Zahr_2021_hydroxychloroquine.html
+      - text: "Hydroxychloroquine blood (Zahr 2021b)"
+        href: articles/Zahr_2021b_hydroxychloroquine_covid19.html
       - text: "Hydroxychloroquine monkey (Liu 2020)"
         href: articles/Liu_2020_hydroxychloroquine_monkey.html
       - text: "Hydroxychloroquine plasma (Romano 2021)"
         href: articles/Romano_2021_sarscov2_paediatric_repurposing.html
+      - text: "Hydroxychloroquine plasma (Zahr 2021b)"
+        href: articles/Zahr_2021b_hydroxychloroquine_covid19.html
       - text: "Hydroxychloroquine qsp (Tarek 2020)"
         href: articles/Tarek_2020_hydroxychloroquine_qsp.html
       - text: "Hydroxychloroquine wholeblood (Romano 2021)"
@@ -22358,7 +22362,7 @@ articles:
   - articles/Yun_2025_voriconazole
   - articles/Yusuff_2026_voriconazole
   - articles/Zahr_2021_hydroxychloroquine
-  - articles/Zahr_2022_cefiderocol
+  - articles/Zahr_2021b_hydroxychloroquine_covid19
   - articles/Zaid_2021_pb212dotamtate_mouse_pbpk
   - articles/Zake_2021_metformin_pbpk
   - articles/Zakria_2026_voriconazole
