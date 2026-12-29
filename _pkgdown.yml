@@ -8114,6 +8114,8 @@ navbar:
         href: articles/Truong_2025_elexacaftor_tezacaftor_ivacaftor.html
       - text: "Ivacaftor (Vonk 2025)"
         href: articles/Vonk_2025_tezacaftor_ivacaftor.html
+      - text: "Ivermectin (Ajayi 2024)"
+        href: articles/Ajayi_2024_ivermectin.html
       - text: "Ivermectin (Alshehri 2023)"
         href: articles/Alshehri_2023_ivermectin.html
       - text: "Ivermectin (Ding 2024)"
@@ -17308,6 +17310,7 @@ articles:
   - articles/AitOudhia_2016_sunitinib
   - articles/AitOudhia_2024_sotatercept
   - articles/AjavonHartmann_2025_apixaban
+  - articles/Ajayi_2024_ivermectin
   - articles/Akashita_2015_biapenem
   - articles/Akbar_2025_voriconazole
   - articles/Akce_2021_niraparib

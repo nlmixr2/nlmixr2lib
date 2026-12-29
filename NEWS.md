@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Happ 2024 amoxicillin murine population PK model (`Happ_2024_amoxicillin_mouse`, [PAGE 32 (2024) Abstr 10809](https://www.page-meeting.org/?abstract=10809)) -- single intragastric amoxicillin in naive and Influenza A / Streptococcus pneumoniae superinfected C57BL/6J mice.
+- Add Ajayi 2024 ivermectin ([PAGE 32 Abstr 11002](https://www.page-meeting.org/?abstract=11002)) -- adolescents with *Trichuris trichiura* in Cote d'Ivoire and Tanzania.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
