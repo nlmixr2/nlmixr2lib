@@ -41,7 +41,6 @@ Comisar_2025a_rimegepant <- function() {
       description = "Baseline body weight; drives empirical allometric scaling.",
       units = "kg",
       type = "continuous",
-      reference_category = NULL,
       notes = paste(
         "Reference 70 kg (control-stream terms `(BWGT/70)**THETA(22)` and",
         "`(BWGT/70)**THETA(23)`; Comisar 2025 Discussion paragraph 3 refers to",

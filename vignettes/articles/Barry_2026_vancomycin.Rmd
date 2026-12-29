@@ -295,6 +295,30 @@ ggplot(sim_chain, aes(time / 24, prob_aki, colour = factor(OCC, labels = c("Firs
   theme_bw()
 ```
 
+# Occasion random effects
+
+Both models draw their occasion effect per subject and occasion. The check
+simulates two occasions in each of 20 subjects with the random effects on, and
+errors if subjects share a draw.
+
+```{r iov-draws}
+ev_occ <- expand.grid(time = c(24, 48), id = seq_len(20)) |>
+  dplyr::mutate(evid = 0L, amt = 0, OCC = as.integer(time / 24), CRCL = crcl_ref)
+
+rxode2::rxSetSeed(20261229)
+sim_iov_pk <- rxode2::rxSolve(
+  mod_pk, events = dplyr::mutate(ev_occ, cmt = "central"), returnType = "data.frame",
+  keep = "OCC", addDosing = FALSE
+)
+nlmixr2lib:::assertDrawsPerLevel(sim_iov_pk, eta = "etaiov_lcl", by = "OCC")
+
+sim_iov_aki <- rxode2::rxSolve(
+  mod_aki, events = dplyr::mutate(ev_occ, AUC_VANCOMYCIN_CUM = 2000 * time / 24),
+  returnType = "data.frame", keep = "OCC"
+)
+nlmixr2lib:::assertDrawsPerLevel(sim_iov_aki, eta = "etaiov_logit_ref", by = "OCC")
+```
+
 # Assumptions and deviations
 
 * **Infusion duration.** The paper does not state it; the simulations use a
