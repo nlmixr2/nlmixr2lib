@@ -2,7 +2,9 @@
 
 # development version
 
-- Add FDA 2007 terbinafine ([NDA 022071 Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/022071_Terbinafine_Clinpharm_PREA.pdf)) -- children aged 3-12 years with tinea capitis and healthy adult volunteers.
+- Removed the forced `method = "lsoda"` override from the
+  `HillMcManus_2021_febuxostat_allopurinol` article; the default `liblsoda`
+  solver reproduces every displayed result and solves all four chunks cleanly.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

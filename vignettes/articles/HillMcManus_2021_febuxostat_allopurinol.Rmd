@@ -219,14 +219,14 @@ stopifnot(!anyDuplicated(subjects$id))
 
 # Simulation
 
-`lsoda` is used because the febuxostat absorption rate constant reaches
-several hundred per hour in the upper tail of its between-subject
-distribution (omega 1.41), where `liblsoda` fails for a few subjects.
+All six trial arms (1,200 subjects over 181 daily doses) are simulated with
+the default `rxode2` solver (`liblsoda`), including the upper tail of the
+febuxostat absorption rate constant (omega 1.41).
 
 ```{r simulate}
 mod <- readModelDb("HillMcManus_2021_febuxostat_allopurinol")
 rxode2::rxSetSeed(2021)
-sim <- rxode2::rxSolve(mod, events = events, method = "lsoda", returnType = "data.frame")
+sim <- rxode2::rxSolve(mod, events = events, returnType = "data.frame")
 stopifnot(!anyNA(sim$sUA))
 
 day182 <- sim |>
@@ -330,7 +330,7 @@ typ_ev <- bind_rows(lapply(seq_len(4), function(j) {
   mutate(URIC_ACID = 8.34, WT = 100, CRCL = 80) |>
   arrange(id, time, desc(evid))
 regimen <- c("Febuxostat 80 mg", "Febuxostat 120 mg", "Allopurinol 300 mg", "Allopurinol 600 mg")
-typ <- rxode2::rxSolve(mod_typical, typ_ev, method = "lsoda", returnType = "data.frame") |>
+typ <- rxode2::rxSolve(mod_typical, typ_ev, returnType = "data.frame") |>
   mutate(regimen = factor(regimen[id], levels = regimen))
 
 ggplot(typ, aes(time / 24, sUA, colour = regimen)) +
@@ -362,7 +362,7 @@ base_ev <- bind_rows(lapply(seq_along(baselines), function(j) {
 })) |>
   mutate(URIC_ACID = baselines[id], WT = 100, CRCL = 80) |>
   arrange(id, time, desc(evid))
-s_drug <- rxode2::rxSolve(mod_typical, base_ev, method = "lsoda", returnType = "data.frame",
+s_drug <- rxode2::rxSolve(mod_typical, base_ev, returnType = "data.frame",
                           atol = 1e-10, rtol = 1e-10)
 s_none <- rxode2::rxSolve(mod_typical, filter(base_ev, evid == 0), returnType = "data.frame",
                           atol = 1e-10, rtol = 1e-10)
@@ -406,7 +406,7 @@ pk_events <- bind_rows(
             amt = 0, evid = 0L, cmt = "urate", URIC_ACID, WT, CRCL, drug)
 ) |> arrange(id, time, desc(evid))
 rxode2::rxSetSeed(11)
-pk_sim <- rxode2::rxSolve(mod, pk_events, method = "lsoda", returnType = "data.frame",
+pk_sim <- rxode2::rxSolve(mod, pk_events, returnType = "data.frame",
                           atol = 1e-10, rtol = 1e-10, keep = "drug") |>
   mutate(Cc = ifelse(drug == "Febuxostat 80 mg", Cc_febx, Cc_oxy),
          cl = ifelse(drug == "Febuxostat 80 mg", cl_febx, cl_oxy))
