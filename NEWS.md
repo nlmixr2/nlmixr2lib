@@ -957,6 +957,7 @@
   also covers the spatial and age-structured extractions still to come. **This
   floor names an unreleased rxode2**, so a CRAN submission is gated on the
   release that carries PDE support.
+- Add Goudie 2015 insulin aspart ([doi:10.1002/sim.6536](https://doi.org/10.1002/sim.6536)) -- pregnant women with type 1 diabetes on insulin pump therapy.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
