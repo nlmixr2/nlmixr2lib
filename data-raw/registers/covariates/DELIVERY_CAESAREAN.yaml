@@ -3,28 +3,32 @@ names:
 type: binary
 scope: general
 units: (binary)
-description: 1 = the subject was delivered by caesarean section; 0 = vaginal delivery.
-  A time-fixed birth characteristic. In neonatal models it captures the association
-  between delivery mode and early postnatal physiology (for example a faster postnatal
-  rise in creatinine clearance, and part of the early plasma-volume spread), and is
-  carried on the mother in lactation / pregnancy models for the same reason.
+description: 1 = delivery by caesarean section, 0 = vaginal delivery. Time-fixed per
+  delivery; describes the mother in a maternal model and the infant's own birth in
+  a neonatal model.
 reference_category: 0 (vaginal delivery).
 source_aliases:
 - alias: MOD
+  note: '`MOD` (mode of delivery; 1 = C-section, 0 = vaginal).'
+  from: bullet
+- alias: MOD
   note: '`MOD` -- mode of delivery, used in `vanDonge_2021_creatinine_antibiotics.R`
-    and `vanDonge_2021_creatinine.R` (van Donge 2021, `MOD`, "1 for C-section and 0
-    for vaginal delivery"); multiplies t50 by `(1 - 0.271 * MOD)`.'
+    and `vanDonge_2021_creatinine.R` (van Donge 2021, `MOD`, "1 for C-section and
+    0 for vaginal delivery"); multiplies t50 by `(1 - 0.271 * MOD)`.'
   from: bullet
 - alias: DELIVERY_CESAREAN
   note: '`DELIVERY_CESAREAN` -- the US spelling shipped in `Muller_2009_amoxicillin.R`,
     a rename candidate onto this canonical.'
   from: bullet
-example_models: vanDonge_2021_creatinine_antibiotics.R
-notes: Operator-ratified new canonical (2026-12-29); the full-word British spelling
-  "caesarean" is used in preference to the abbreviation `CSECTION` and to the US
-  spelling `CESAREAN`. The orientation is fixed with caesarean as 1 and vaginal as
-  the reference, matching the `MOD` coding every source uses. Also carried, as a
-  screened-but-not-retained `covariatesDataExcluded` entry, by
-  `Deferm_2025_lactation_physiology.R` and `Rohleff_2025_neonatalWeight.R`.
+example_models:
+- Deferm_2025_lactation_physiology.R
+- vanDonge_2021_creatinine_antibiotics.R
+notes: Distinct from [[DAY_DELIVERY]] (sample taken on the day of delivery) and [[TERM_BIRTH]]
+  (term versus preterm birth). Deferm 2025 screened it and did not retain it. Operator-ratified
+  new canonical (2026-12-29); the full-word British spelling "caesarean" is used in
+  preference to the abbreviation `CSECTION` and to the US spelling `CESAREAN`. The
+  orientation is fixed with caesarean as 1 and vaginal as the reference, matching
+  the `MOD` coding every source uses. Also carried, as a screened-but-not-retained
+  `covariatesDataExcluded` entry, by `Deferm_2025_lactation_physiology.R` and `Rohleff_2025_neonatalWeight.R`.
 gloss: canonical for caesarean-section delivery indicator
-section: Birth / neonatal characteristics
+section: Pregnancy / hormonal status

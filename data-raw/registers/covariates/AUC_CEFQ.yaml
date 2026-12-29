@@ -19,6 +19,10 @@ description: 'Cefquinome area under the serum concentration-time curve over the 
   reported.'
 source_aliases:
 - alias: AUC24h
+  note: Zhang 2021 (Front Vet Sci 8:751957) defines AUC24h of an ex vivo serum or
+    tissue cage fluid sample as the sample's cefquinome concentration multiplied by
+    24 h and divides it by the MIC (0.016 ug/mL).
+- alias: AUC24h
   note: '`AUC24h` / `AUC24 h` -- printed name in Mi 2021b Sections 2.5, 4.7 and 4.8
     (numerator of the `AUC24h/MIC` index of Equation 1 and Table 2, not divided by
     24 h). For the in vivo integration Mi 2021b uses the Table 1 non-compartmental
@@ -29,6 +33,8 @@ example_models:
 - Gao_2025_cefquinome_pkpd_index.R
 - Gu_2015_cefquinome_aucmic.R
 - Ahmad_2015_cefquinome_pkpd_index.R
+- Zhang_2021_cefquinome_serum_aucmic.R
+- Zhang_2021_cefquinome_tcf_aucmic.R
 - Mi_2021b_cefquinome_pkpd_healthy.R
 - Mi_2021b_cefquinome_pkpd_diseased.R
 notes: 'Reference: set to 0 for drug-free control records so the sigmoid term vanishes

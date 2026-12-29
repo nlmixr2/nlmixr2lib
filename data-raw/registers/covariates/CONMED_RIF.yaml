@@ -45,10 +45,10 @@ example_models:
 - Kengo_2025_atazanavir_a5231.R
 - Wang_2019_lamotrigine.R
 - Francis_2020_lumefantrine.R
-- vanDyk_2025_atazanavir.R
 - vanDyk_2026_atazanavir.R
 - Gengiah_2012_efavirenz.R
 - Francis_2021_medroxyprogesterone.R
+- vanDyk_2025_atazanavir.R
 notes: Distinct from `CONMED_RIF_LPVR4` (which is a compound indicator for rifampicin
   + super-boosted LPV/r 4:4 used by Tikiso 2021 pediatric abacavir popPK and carries
   a non-CL effect). The acute-vs-chronic semantic distinction is per-paper -- document

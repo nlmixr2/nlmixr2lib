@@ -49,6 +49,8 @@ example_models:
 - Hofmann_2024_gadoquatrane_QTcF.R
 - Krishnatry_2022_molibresib_QTcF.R
 - AnlikerOrt_2023_ACT10146470.R
+- Vugmeyster_2019_avelumab_dQTcP.R
+- Vugmeyster_2019_avelumab_dQTcF.R
 - Zhou_2022_simurosertib_QTcF.R
 notes: '`QTcF` / `QTcS` promoted from translate-to-`QTc` aliases to canonical sibling
   names 2026-06-28 so single-output models that name the observation by its specific

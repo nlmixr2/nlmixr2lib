@@ -30,13 +30,18 @@ source_aliases:
     in nmol/L, computed from covariates with the Overgaard 2021 formula); no value
     transformation.'
   from: bullet
+- alias: conc
+  note: '`conc` -- Cole 2024 Methods Equation 1 (`Plasma PK Concentration (pg/mL)`
+    in Table 1): timepoint-matched plasma levonorgestrel concentration driving the
+    Pearl Index concentration-response curve for subdermal implants (pg/mL); no value
+    transformation.'
+  from: bullet
 - alias: Cavg,t
   note: '`Cavg,t` -- Zheng 2021 (time-varying average palbociclib plasma concentration
     up to each PFS event time t, calculated as daily dose intensity up to t divided
     by individual CL/F, in ng/mL); no value transformation.'
   from: bullet
 example_models:
-- Zheng_2021_palbociclib_pfs.R
 - FiedlerKelly_2020_fremanezumab_em.R
 - FiedlerKelly_2020_fremanezumab_cm.R
 - Schoemaker_2018_levetiracetam.R
@@ -198,7 +203,6 @@ example_models:
 - Gibiansky_2019_obinutuzumab_pfs.R
 - Gibiansky_2019_obinutuzumab_pfs_tertile.R
 - Gibiansky_2019_obinutuzumab_os.R
-- Jamois_2019_obinutuzumab_pfs.R
 - Mohamed_2021_upadacitinib_easi75.R
 - Mohamed_2021_upadacitinib_easi90.R
 - Mohamed_2021_upadacitinib_iga01.R
@@ -322,7 +326,53 @@ example_models:
 - Yin_2021b_trastuzumabDeruxtecan_orr.R
 - Yin_2021b_trastuzumabDeruxtecan_anemia.R
 - Yin_2021b_trastuzumabDeruxtecan_anemia_grade3.R
+- Chia_2022b_anifrolumab_bicla.R
+- Chia_2022b_anifrolumab_bicla_ifngshigh.R
+- Chia_2022b_anifrolumab_sri4.R
+- Chia_2022b_anifrolumab_sri4_ifngshigh.R
+- FDA_2021_avapritinib_teae.R
+- FDA_2021_avapritinib_mttr.R
+- RuizGarcia_2021_glasdegib_qt_prolonged.R
+- Lin_2020_glasdegib.R
+- Gupta_2022b_mobocertinib_orr.R
+- Gupta_2022b_mobocertinib_teae_grade3.R
+- Gupta_2022b_mobocertinib_trae_grade3.R
+- Gupta_2022b_mobocertinib_sae.R
+- Gupta_2022b_mobocertinib_diarrhea.R
+- Gupta_2022b_mobocertinib_nausea.R
+- Gupta_2022b_mobocertinib_paronychia.R
+- Gupta_2022b_mobocertinib_rash.R
+- Gupta_2022b_mobocertinib_stomatitis.R
+- Gupta_2022b_mobocertinib_vomiting.R
+- Gupta_2022b_mobocertinib_dose_reduction.R
+- Gupta_2022b_mobocertinib_visit_response.R
+- Cole_2024_levonorgestrel_norplant.R
+- Cole_2024_levonorgestrel_sinoImplant.R
+- Cole_2024_levonorgestrel_jadelle.R
+- Bei_2020_nivolumab_ae_dcd.R
+- Bei_2020_nivolumab_ae_grade3.R
+- Bei_2020_nivolumab_imae_grade2.R
+- Bei_2020_nivolumab_orr_mel.R
+- Bei_2020_nivolumab_orr_nsclc_nonsquam.R
+- Bei_2020_nivolumab_orr_nsclc_squam.R
+- Bei_2020_nivolumab_orr_rcc.R
+- Bei_2020_nivolumab_os_mel.R
+- Bei_2020_nivolumab_os_nsclc_nonsquam.R
+- Bei_2020_nivolumab_os_nsclc_squam.R
+- Bei_2020_nivolumab_os_rcc.R
+- Zheng_2021_palbociclib_pfs.R
+- Li_2023_toripalimab_pfs.R
+- Li_2023_toripalimab_orr.R
+- Li_2023_toripalimab_teae_grade3_combo.R
+- Li_2023_toripalimab_trae_grade3_combo.R
+- Li_2023_toripalimab_discontinuation_combo.R
+- Li_2023_toripalimab_teae_grade3_mono.R
+- Li_2023_toripalimab_trae_grade3_mono.R
+- Li_2023_toripalimab_discontinuation_mono.R
+- Hanley_2025_ponatinib_dose_adjustment_induction.R
+- Hanley_2025_ponatinib_dose_adjustment_postinduction.R
 - Wang_2025_serplulimab_os_cavg.R
+- Jamois_2019_obinutuzumab_pfs.R
 notes: 'Reference: used in Emax/EC50 (e.g., `Emax * CAV / (EC50 + CAV)`) or power
   (e.g., `(CAV / CavMedian)^exponent`) drug-effect terms. Set to 0 for placebo periods.
   Specific scope because the value is intrinsically tied to the modelled drug -- there

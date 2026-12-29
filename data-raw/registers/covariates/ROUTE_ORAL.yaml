@@ -15,8 +15,8 @@ reference_category: '0 (non-oral; the pooled reference is paper-specific and mus
   directly into `central` by the dose record''s `cmt` and therefore never read the
   depot parameters at all, so `ROUTE_ORAL = 0` selects the intranasal absorption set
   on the records that actually enter the depot. In `Thoueille_2024_rilpivirine.R`
-  and `Thoueille_2023_cabotegravir.R` the reference is the long-acting intramuscular
-  injection and there is no third route.'
+  and `Thoueille_2024_cabotegravir.R` the reference is the long-acting intramuscular
+  gluteal nanosuspension and there is no third route.'
 source_aliases:
 - alias: ROUT
   note: '`ROUT` -- Willmann 2019 supplementary NONMEM `$INPUT` column, an integer
@@ -35,7 +35,6 @@ source_aliases:
   from: bullet
 example_models:
 - Thoueille_2024_rilpivirine.R
-- Thoueille_2023_cabotegravir.R
 - Zierhut_2008_osteoprotegerin.R
 - Wang_2021_pertuzumab.R
 - Clegg_2024_tixagevimab_cilgavimab.R
@@ -55,6 +54,8 @@ example_models:
 - Wolie_2026_amoxicillin.R
 - Kane_2021_fosfomycin.R
 - Teder_2021_acetylcysteine.R
+- Thoueille_2024_cabotegravir.R
+- Thoueille_2023_cabotegravir.R
 notes: 'This is the per-dose-record covariate-equation indicator, distinct from the
   dosing-event `cmt` column that names the target compartment. Complementary to `ROUTE_IV`
   (IV-vs-SC), `ROUTE_IP` (IP-vs-non-IP), `ROUTE_SC` (SC-vs-IM), `ROUTE_NGT` (NGT-vs-oral)

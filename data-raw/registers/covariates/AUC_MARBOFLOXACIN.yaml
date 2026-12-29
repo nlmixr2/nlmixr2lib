@@ -27,6 +27,10 @@ source_aliases:
   note: '`AUC24h` -- numerator of the PK/PD index `AUC24h/MIC` printed in Sun 2015
     (Pharmacokinetics and PK/PD analysis), Table 2 and Figure 4 (x axis `AUC24h/MIC`).'
   from: bullet
+- alias: fAUC
+  note: '`fAUC` -- numerator of the unbound 24 h exposure index `fAUC/MIC` in Lorenzutti
+    2021 Section 2.6, Figure 7, and Supplementary Table S1.'
+  from: bullet
 - alias: AUC24h
   note: '`AUC24h` / `AUC 24 h` -- numerator of the PK/PD indices `AUC24h/MIC` and
     `AUC24h/MPC` in Cao 2015 (Methods, Table 2, Figures 3-5).'
@@ -36,6 +40,7 @@ example_models:
 - Lei_2017_marbofloxacin_pkpd_index.R
 - Zeng_2017_marbofloxacin_pkpd_index.R
 - Sun_2015_marbofloxacin_aucmic.R
+- Lorenzutti_2021_marbofloxacin_pkpd_index.R
 - Cao_2015_marbofloxacin_aucmic.R
 - Cao_2015_marbofloxacin_aucmpc.R
 notes: 'Reference: set to 0 for drug-free control fluid or content so the sigmoid
@@ -57,8 +62,8 @@ notes: 'Reference: set to 0 for drug-free control fluid or content so the sigmoi
   reports its strain''s MIC (0.075 ug/mL, broth microdilution in TCF) and MPC (0.3
   ug/mL) alongside total-drug TCF AUC0-24h, so both the AUC0-24h/MIC and AUC0-24h/MPC
   models consume this absolute-AUC column and divide by the model''s `mic` or `mpc`
-  parameter. The ratio-carrying twin `AUCMIC_MARBOFLOXACIN` covers marbofloxacin sources whose MIC
-  cannot split the index (Dorey 2017, six isolates each dosed at multiples of its
-  own unprinted MIC).'
+  parameter. The ratio-carrying twin `AUCMIC_MARBOFLOXACIN` covers marbofloxacin sources
+  whose MIC cannot split the index (Dorey 2017, six isolates each dosed at multiples
+  of its own unprinted MIC).'
 gloss: canonical for the 24 h exposure AUC of marbofloxacin
 section: Drug exposure metrics

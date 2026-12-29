@@ -35,11 +35,6 @@ source_aliases:
     predicted by the Asan pump TCI software running the Schuttler 2020 model with
     ke0 = 0.27 /min, ug/mL).'
   from: bullet
-- alias: Ce
-  note: '`Ce` (Koo 2015 Methods, Table 3, Figures 1-5; the propofol effect-site concentration
-    predicted by the Orchestra Base Primea TCI pump running the Schnider 1998/1999
-    model, ug/mL).'
-  from: bullet
 - alias: Drug
   note: '`Drug` (Pin 2026 Eqs 5-6 and E7-E14; the free drug concentration in the cells
     the kill function acts on, umol/L: the measured culture-medium concentration in
@@ -54,12 +49,15 @@ source_aliases:
     whose PK and `KEF` parameters are not published; observed plasma concentrations
     were retained for the few NHP cases with a clockwise loop).'
   from: bullet
+- alias: Ce
+  note: '`Ce` (Koo 2015 Methods, Table 3, Figures 1-5; the propofol effect-site concentration
+    predicted by the Orchestra Base Primea TCI pump running the Schnider 1998/1999
+    model, ug/mL).'
+  from: bullet
 example_models:
 - Huber_2024_tgi_hcc1954_mouse.R
 - Huber_2024_tgi_kpl4_mouse.R
 - Koo_2012_propofol.R
-- Koo_2015_propofol_sedation.R
-- Koo_2015_propofol_airway.R
 - Crass_2025_pegcetacoplan_ga_exposureresponse.R
 - Sang_2021_doxorubicin_human_qsp.R
 - Zhao_2025b_paracetamol_painrelief.R
@@ -71,6 +69,8 @@ example_models:
 - Bang_2019_propofol_sm20.R
 - Chui_2021_moxifloxacin_dog_hysteresis_ddQTcI.R
 - Chui_2021_moxifloxacin_nhp_hysteresis_ddQTcI.R
+- Koo_2015_propofol_sedation.R
+- Koo_2015_propofol_airway.R
 notes: 'Reference: enters directly as the concentration argument C in a sigmoid Emax
   expression such as `P(ROC) = C50^lambda / (C50^lambda + C^lambda)`. Set to 0 for
   the drug-free reference (e.g., before infusion start or after full washout). Reference
