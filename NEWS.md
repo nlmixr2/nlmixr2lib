@@ -2,7 +2,7 @@
 
 # development version
 
-- Add cambritaxestat (IOA-289) population PK/PD (LPA C18:2) model ([De Carlo et al. 2026, PAGE 34 Abstr 12042](https://www.page-meeting.org/?abstract=12042)) -- healthy volunteers and metastatic pancreatic cancer patients.
+- Add Oma 2026 pembrolizumab ([PAGE 34 abstract 12135](https://www.page-meeting.org/?abstract=12135)) -- adults with advanced non-small cell lung cancer.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
