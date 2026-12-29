@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bensalem 2024 dapagliflozin ([PAGE 32 Abstr 11048](https://www.page-meeting.org/?abstract=11048)) -- healthy male Beagle dogs.
+- Add Guermi 2024 zilurgisertib ([PAGE 32 (2024) Abstr 11088](https://www.page-meeting.org/?abstract=11088)) -- healthy individuals and patients with myelofibrosis.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

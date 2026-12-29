@@ -17040,6 +17040,8 @@ navbar:
         href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Zilebesiran rat (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Zilurgisertib (Guermi 2024)"
+        href: articles/Guermi_2024_zilurgisertib.html
       - text: "ZincNitrate mouse pbpk (Chen 2015)"
         href: articles/Chen_2015_zincOxideNanoparticles.html
       - text: "ZincOxideNanoparticle10nm mouse pbpk (Chen 2015)"
@@ -18951,6 +18953,7 @@ articles:
   - articles/Guan_2021_yimitasvir
   - articles/Guenther_2025_gadolinium_contrast_agents
   - articles/Gueorguieva_2025_donanemab
+  - articles/Guermi_2024_zilurgisertib
   - articles/Guiastrennec_2016_gastric_emptying
   - articles/Guiastrennec_2018_bile_acids
   - articles/Guidi_2019_artesunate_mefloquine
