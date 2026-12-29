@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Koo 2015 propofol sedation (OAA/S) and airway-obstruction pharmacodynamic models (`Koo_2015_propofol_sedation`, `Koo_2015_propofol_airway`, [doi:10.3349/ymj.2015.56.5.1408](https://doi.org/10.3349/ymj.2015.56.5.1408)) -- ASA I-II adults with obstructive sleep apnea-hypopnea syndrome undergoing drug-induced sleep endoscopy (registers the `APNEA_HYPOPNEA_INDEX` covariate and documents the `prob_oaas_ge2`..`prob_oaas_ge5` and `prob_airway_obstruction_ge2`..`prob_airway_obstruction_ge4` outputs).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

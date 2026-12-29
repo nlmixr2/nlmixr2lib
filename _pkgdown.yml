@@ -12242,6 +12242,8 @@ navbar:
         href: articles/Wang_2012_propofol.html
       - text: "Propofol 2cmt (Kawata 2024)"
         href: articles/Kawata_2024_propofol.html
+      - text: "Propofol airway (Koo 2015)"
+        href: articles/Koo_2015_propofol.html
       - text: "Propofol bis (BlussevanOudAlblas 2019)"
         href: articles/BlussevanOudAlblas_2019_propofol.html
       - text: "Propofol caai (BlussevanOudAlblas 2019)"
@@ -12286,6 +12288,8 @@ navbar:
         href: articles/GarrazaObaldia_2024_propofol_remifentanil.html
       - text: "Propofol remifentanil (Ynineb 2025)"
         href: articles/Ynineb_2025_propofol_remifentanil.html
+      - text: "Propofol sedation (Koo 2015)"
+        href: articles/Koo_2015_propofol.html
       - text: "Propofol sheep (Ngamprasertwong 2016)"
         href: articles/Ngamprasertwong_2016_propofol_sheep.html
       - text: "Propranolol (DelFrari 2018)"
@@ -19210,6 +19214,7 @@ articles:
   - articles/Konnyu_2013_hiv_maturation_qsp
   - articles/Konofal_2014_mazindol
   - articles/Koo_2012_propofol
+  - articles/Koo_2015_propofol
   - articles/Koole_2023_padsevonil
   - articles/Koolen_2010_docetaxel
   - articles/Koomen_2020_aleglitazar
