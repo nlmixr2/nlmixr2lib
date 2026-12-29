@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Mody 2022 cisplatin + cimetidine ([doi:10.3390/cells12010057](https://doi.org/10.3390/cells12010057)) -- in vitro cell-viability PD models (static concentration-response and time-course) in OCT2-negative Huh7 and OCT2-positive MDA-MB-468 human cancer cell lines.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

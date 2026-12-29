@@ -3388,6 +3388,14 @@ navbar:
         href: articles/Urien_2004_cisplatin.html
       - text: "Cisplatin (deJong 2023)"
         href: articles/deJong_2023_cisplatin.html
+      - text: "Cisplatin cimetidine huh7 (Mody 2022)"
+        href: articles/Mody_2022_cisplatin_cimetidine_cancer.html
+      - text: "Cisplatin cimetidine mdamb468 (Mody 2022)"
+        href: articles/Mody_2022_cisplatin_cimetidine_cancer.html
+      - text: "Cisplatin cimetidine static huh7 (Mody 2022)"
+        href: articles/Mody_2022_cisplatin_cimetidine_cancer.html
+      - text: "Cisplatin cimetidine static mdamb468 (Mody 2022)"
+        href: articles/Mody_2022_cisplatin_cimetidine_cancer.html
       - text: "Cisplatin qsp (Sinek 2009)"
         href: articles/Sinek_2009_tumor_cell_pkpd.html
       - text: "Citalopram (Akil 2016)"
@@ -19883,6 +19891,7 @@ articles:
   - articles/Mo_2025_everolimus
   - articles/MocWilleford_2024_rlyb212
   - articles/Mockeliunas_2022_linezolid
+  - articles/Mody_2022_cisplatin_cimetidine_cancer
   - articles/Mody_2023_doxorubicin_dexrazoxane
   - articles/Mody_2023_doxorubicin_dexrazoxane_breast_cancer
   - articles/Moein_2022_etrolizumab
