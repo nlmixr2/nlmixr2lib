@@ -88,6 +88,14 @@ navbar:
         href: articles/Apgar_2018_ALXN1540.html
       - text: "AN11251 human (Han 2023)"
         href: articles/Han_2023_AN11251.html
+      - text: "AP30663 ddQTcF (Gal 2020)"
+        href: articles/Gal_2020_AP30663_QTc.html
+      - text: "AP30663 jptpccfb (Gal 2020)"
+        href: articles/Gal_2020_AP30663_QTc.html
+      - text: "AP30663 qrscfb (Gal 2020)"
+        href: articles/Gal_2020_AP30663_QTc.html
+      - text: "AP30663 tptendcfb (Gal 2020)"
+        href: articles/Gal_2020_AP30663_QTc.html
       - text: "APTM aucmic (Yang 2026)"
         href: articles/Yang_2026_APTM.html
       - text: "APTM cmaxmic (Yang 2026)"
@@ -18284,6 +18292,7 @@ articles:
   - articles/Gadkar_2022_pi3kiColitis_qsp
   - articles/Gafar_2026_rifampicin
   - articles/Gaffney_2026_niraparib
+  - articles/Gal_2020_AP30663_QTc
   - articles/Gal_2025_cabamiquine_ganaplacide_invitro
   - articles/Galeotti_2021_deferasirox
   - articles/Galileya_2023_pediatric_tb_drugs
