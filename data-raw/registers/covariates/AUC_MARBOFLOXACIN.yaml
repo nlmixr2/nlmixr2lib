@@ -1,4 +1,5 @@
-names: AUC_MARBOFLOXACIN
+names:
+- AUC_MARBOFLOXACIN
 type: continuous
 scope: specific
 units: h*ug/mL
@@ -53,7 +54,7 @@ notes: 'Reference: set to 0 for drug-free control fluid or content so the sigmoi
   TCF AUC24 over that MIC reproduces the Discussion''s 100.25 h at 2.5 mg/kg (12.03
   / 0.12). So the absolute-AUC form plus a model `mic` parameter is used. Like `AUC_CEFTIOFUR`
   and unlike `AUC_CEFQ`, the index is **not** divided by 24 h. Cao 2015 similarly
-  reports its calf tissue-cage fluid MIC (0.04 ug/mL) and MPC (0.32 ug/mL) alongside
+  reports its strain''s MIC (0.075 ug/mL, broth microdilution in TCF) and MPC (0.3 ug/mL) alongside
   total-drug TCF AUC0-24h, so both the AUC0-24h/MIC and AUC0-24h/MPC models consume
   this absolute-AUC column and divide by the model''s `mic` or `mpc` parameter.'
 gloss: canonical for 24 h ex vivo or in vivo marbofloxacin exposure AUC
