@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Carrot 2021 PSA kinetics K-PD model for ADT with or without docetaxel ([PAGE 29 (2021) Abstr 9709](https://www.page-meeting.org/?abstract=9709)) -- men with biochemically recurrent non-metastatic prostate cancer (phase III trial NCT00764166).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
