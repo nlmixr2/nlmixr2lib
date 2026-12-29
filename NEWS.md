@@ -2,7 +2,7 @@
 
 # development version
 
-- Add McNally 2023 di-(2-ethylhexyl) terephthalate (DEHTP) whole-body PBPK model (`McNally_2023_dehtp_pbpk`, [doi:10.3389/fphar.2023.1140852](https://doi.org/10.3389/fphar.2023.1140852)) -- healthy adult male volunteers following single oral dosing (coupled DEHTP/MEHTP tissue topology with lymphatic uptake, enterohepatic recirculation, and 5OH-MEHTP, 2cx-MMHTP, and 5cx-MEPTP urinary excretion).
+- Add Thoueille 2024 cabotegravir oral and long-acting intramuscular population PK model ([doi:10.1002/cpt.3240](https://doi.org/10.1002/cpt.3240)) -- real-world people with HIV in the Swiss HIV Cohort Study.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
