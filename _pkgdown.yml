@@ -3420,6 +3420,8 @@ navbar:
         href: articles/Alexandre_2025_delafloxacin_ciprofloxacin.html
       - text: "Ciprofloxacin (Alihodzic 2022)"
         href: articles/Alihodzic_2022_ciprofloxacin.html
+      - text: "Ciprofloxacin (ElHassani 2026)"
+        href: articles/ElHassani_2026_ciprofloxacin.html
       - text: "Ciprofloxacin (Gieling 2020)"
         href: articles/Gieling_2020_ciprofloxacin.html
       - text: "Ciprofloxacin (Guo 2022)"
@@ -18497,6 +18499,7 @@ articles:
   - articles/Ekstrand_2022_trimethoprim_sulfadiazine_foal
   - articles/Ekstrand_2026_cannabinoids_horse
   - articles/Ekstrand_2026_trimethoprim_sulfonamides_dog
+  - articles/ElHassani_2026_ciprofloxacin
   - articles/ElHewaity_2014_cefquinome
   - articles/ElKhateeb_2023_tacrolimus
   - articles/ElMessaoudi_2024_bulevirtide
