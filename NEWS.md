@@ -2,7 +2,7 @@
 
 # development version
 
-- Add van Donge 2021 serum creatinine with amikacin or vancomycin exposure ([doi:10.3390/ijerph18020662](https://doi.org/10.3390/ijerph18020662)) -- extremely low birth weight neonates.
+- Add Dominguez More 2021 Wistar rat rutin and quercetin-conjugate population PK models (`DominguezMore_2021_rutin_rat` and `DominguezMore_2021_quercetin_rat`, [Pharmaceutics 2021;13(4):535](https://doi.org/10.3390/pharmaceutics13040535)) -- intravenous two-compartment rutin PK (logit-normal V, correlated V-k IIV, `FORM_RUTIN_EXTRACT` matrix covariate) and oral double-absorption two-compartment quercetin-conjugate PK (treatment-dose arm indicators relative to pure rutin 100 mg/kg) comparing pure rutin against hydroethanolic extract of *Physalis peruviana* calyces; extends `FORM_RUTIN_EXTRACT` with `DominguezMore_2021_rutin_rat.R` and source alias `GEXT`.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
