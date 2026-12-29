@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Otto 2023 copeptin and aldosterone turnover models ([doi:10.1002/psp4.12891](https://doi.org/10.1002/psp4.12891)) -- children with type 1 diabetes during intravenous rehydration for diabetic ketoacidosis.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
