@@ -18,6 +18,7 @@ Tratensek_2025_ustekinumab <- function() {
   )
   vignette <- "Tratensek_2025_ustekinumab"
   units <- list(time = "day", dosing = "nmol", concentration = "nmol/L")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(

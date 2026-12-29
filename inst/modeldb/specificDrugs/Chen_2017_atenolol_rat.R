@@ -25,6 +25,7 @@ Chen_2017_atenolol_rat <- function() {
   vignette <- "Chen_2017_atenolol_rat"
 
   units <- list(time = "min", dosing = "ng", concentration = "ng/mL")
+  dosing <- "arterial"
 
   # Brain weight scales the per-gram-brain BBB clearances (CLin, CLout) to the
   # whole-brain mass flux exchanged with the arterial compartment. The paper
@@ -90,7 +91,7 @@ Chen_2017_atenolol_rat <- function() {
     # ---- Fixed structural constants (Table 1) ----
     fu <- fixed(1.0)
     label("Plasma fraction unbound fu,p (unitless)") # Table 1 fu,p = 1.0 Fixed
-    v_brain_unbound <- fixed(0.686)
+    lv_brain_unbound <- fixed(log(0.686))
     label("Unbound brain distribution volume Vu,brain, per gram brain (mL/g)") # Table 1 Vu,brain = 0.686 Fixed (Eq. 10)
     w_brain <- fixed(1.8)
     label("Rat brain weight scaling per-gram-brain BBB clearances to whole-brain flux (g)") # standard adult SD-rat brain weight; not in source (see file comment)
@@ -130,6 +131,7 @@ Chen_2017_atenolol_rat <- function() {
     q <- exp(lq)
     vp <- exp(lvp)
     qav <- exp(lq_arterial_venous)
+    v_brain_unbound <- exp(lv_brain_unbound)
     clin <- exp(lclin + etalclin) # mL/min/g brain
     kpuu <- exp(lkpuu_ecf + etalkpuu_ecf)
     clout <- clin / kpuu # mL/min/g brain (Eq. 8)

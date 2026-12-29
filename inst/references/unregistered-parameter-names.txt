@@ -2674,8 +2674,6 @@ k12off
 k12on
 k13off
 k13on
-k14
-k14_1
 k15
 k16
 k16_cat
@@ -2692,7 +2690,6 @@ k33
 k34_cap
 k3_dntp
 k40_cap
-k41
 k42
 k47
 k48
@@ -4706,9 +4703,6 @@ lk13bace
 lk13c
 lk13mab
 lk13mix
-lk14
-lk14_1200mg
-lk14_500mg
 lk14abeta
 lk14aolig
 lk14bace
@@ -6758,7 +6752,6 @@ moa_gabs
 moa_gsen
 moa_incr
 mon0
-mpc
 mpcad
 mpl_male_delta
 mr_aca
