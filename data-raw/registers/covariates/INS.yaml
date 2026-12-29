@@ -1,4 +1,5 @@
-names: INS
+names:
+- INS
 type: continuous
 scope: specific
 units: pmol/L
