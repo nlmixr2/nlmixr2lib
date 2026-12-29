@@ -15,6 +15,7 @@ source_aliases:
     (geographical location) on theta0''.'
   from: bullet
 example_models:
+- Adoke_2021_ferroquine_artefenomel_acpr28.R
 - Huh_2025_ritlecitinib_infections.R
 - Huh_2025_ritlecitinib_rash.R
 notes: 'Broader than `REGION_EASTASIA` and `REGION_SOUTHEASTASIA` and narrower than

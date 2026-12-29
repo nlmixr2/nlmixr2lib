@@ -1,0 +1,32 @@
+names:
+- SITE_MICROSCOPY_FLAGGED
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the patient was enrolled at a study site that the sponsor flagged for data-quality
+  issues in the microscopy reading of blood slides, 0 = any other site. Time-fixed per patient.
+  A site-level data-quality grouping, not a geographic or demographic one: it absorbs outcome
+  misclassification at those sites (a parasitological endpoint read by microscopy), so its
+  coefficient is not a biological effect. Founding member of the `SITE_<reason>_FLAGGED` family:
+  the name carries what the flag was for, because two trials that flag sites for different
+  reasons must never share one column.'
+reference_category: 0 (sites not flagged; in Adoke 2021 the non-flagged African sites, with
+  Asian sites carried by a separate `REGION_ASIA` indicator)
+source_aliases:
+- alias: SCGRP = Africa Flagged
+  note: Adoke 2021 Additional file 4 Table 3 'Study Center Group = Africa Flagged'; main-text
+    Fig. 10 'Africa Flagged'.
+example_models:
+- Adoke_2021_ferroquine_artefenomel_acpr28.R
+notes: In the founding model the indicator shifts the logit of PCR-adjusted ACPR at day 28
+  by `cov_site_microscopy_flagged_logit` = -1.228 for the three flagged sites USS-Libreville,
+  CERC and CERMEL (59 of 298 patients). Which sites are flagged is specific to each trial
+  and must be listed in the model's `covariateData[[SITE_MICROSCOPY_FLAGGED]]$notes`. A flag
+  raised for another reason (another assay, a protocol deviation, a monitoring finding) takes
+  its own `SITE_<reason>_FLAGGED` name. A general parent `SITE_FLAGGED` may be registered
+  later, when a paper reports a flag whose reason it does not state; that entry should then
+  point here, and this one back to it. Distinct from `SITEN`, the integer site identifier
+  that indexes a between-site random effect and enters no typical-value equation.
+gloss: canonical for the study-site indicator of sites flagged for microscopy slide-reading
+  data-quality issues
+section: Geographic / enrollment-country indicators

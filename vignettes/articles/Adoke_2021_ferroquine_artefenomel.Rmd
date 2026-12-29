@@ -103,11 +103,11 @@ knitr::kable(dose_bands |> dplyr::select(-wt_lo, -wt_hi),
 | PK | `propSd`, `propSd_ssr97213` | 0.30, 0.31 (re-estimated) | Add. file 3, 'Estimation of PK parameters' |
 | PK | 3-cmt parent + 2-cmt metabolite, lag + first-order absorption | n/a | Add. file 3, 'Historical Population PK models' |
 | ER | `logit_ref` | 3.21 | Add. file 4, Table 3 |
-| ER | `e_conc_ferroquine_168h_logit` | 0.3388 per 10 ng/mL, centred 60 | Add. file 4, Table 3 and centring text |
-| ER | `e_conc_artefenomel_168h_logit` | 0.1494 per ng/mL, centred 6 | Add. file 4, Table 3 and centring text |
-| ER | `e_para_logit` | -1.04 per log10, centred 4 | Add. file 4, Table 3 and centring text |
-| ER | `e_site_microscopy_flagged_logit` | -1.228 | Add. file 4, Table 3 |
-| ER | `e_region_asia_logit` | -3.918 | Add. file 4, Table 3 |
+| ER | `cov_conc_ferroquine_168h_logit` | 0.3388 per 10 ng/mL, centred 60 | Add. file 4, Table 3 and centring text |
+| ER | `cov_conc_artefenomel_168h_logit` | 0.1494 per ng/mL, centred 6 | Add. file 4, Table 3 and centring text |
+| ER | `cov_para_logit` | -1.04 per log10, centred 4 | Add. file 4, Table 3 and centring text |
+| ER | `cov_site_microscopy_flagged_logit` | -1.228 | Add. file 4, Table 3 |
+| ER | `cov_region_asia_logit` | -3.918 | Add. file 4, Table 3 |
 | ER | logit link, reference site group Africa | n/a | Add. file 4, model formula and glm() call |
 
 # Ferroquine and SSR97213 pharmacokinetics
@@ -310,9 +310,9 @@ p_er <- rxode2::rxode2(mod_er)$theta
 or_tab <- tibble::tibble(
   Factor = c("Ferroquine Cday7 (per 10 ng/mL)", "Artefenomel Cday7 (per ng/mL)",
              "Baseline parasitaemia (per log10)", "Africa Flagged vs Africa", "Asia vs Africa"),
-  Packaged = signif(exp(unname(p_er[c("e_conc_ferroquine_168h_logit", "e_conc_artefenomel_168h_logit",
-                                      "e_para_logit", "e_site_microscopy_flagged_logit",
-                                      "e_region_asia_logit")])), 3),
+  Packaged = signif(exp(unname(p_er[c("cov_conc_ferroquine_168h_logit", "cov_conc_artefenomel_168h_logit",
+                                      "cov_para_logit", "cov_site_microscopy_flagged_logit",
+                                      "cov_region_asia_logit")])), 3),
   Published = c(1.4, 1.2, 0.35, 0.29, 0.02)
 )
 knitr::kable(or_tab, caption = "Odds ratios: packaged model versus Figure 10 of Adoke 2021.")
@@ -345,13 +345,13 @@ artefenomel and 31 ng/mL ferroquine, and the 0.99 isobole at about 32 and
 
 ```{r fig11-check}
 logit <- function(p) log(p / (1 - p))
-base <- p_er[["logit_ref"]] - 6 * p_er[["e_conc_ferroquine_168h_logit"]] -
-  6 * p_er[["e_conc_artefenomel_168h_logit"]] +
-  p_er[["e_para_logit"]] * (log10(30000) - 4)
+base <- p_er[["logit_ref"]] - 6 * p_er[["cov_conc_ferroquine_168h_logit"]] -
+  6 * p_er[["cov_conc_artefenomel_168h_logit"]] +
+  p_er[["cov_para_logit"]] * (log10(30000) - 4)
 intercepts <- tibble::tibble(
   P = c(0.7, 0.99),
-  artefenomel = (logit(P) - base) / p_er[["e_conc_artefenomel_168h_logit"]],
-  ferroquine = 10 * (logit(P) - base) / p_er[["e_conc_ferroquine_168h_logit"]],
+  artefenomel = (logit(P) - base) / p_er[["cov_conc_artefenomel_168h_logit"]],
+  ferroquine = 10 * (logit(P) - base) / p_er[["cov_conc_ferroquine_168h_logit"]],
   artefenomel_fig = c(7.1, 32.2),
   ferroquine_fig = c(31, 141)
 )

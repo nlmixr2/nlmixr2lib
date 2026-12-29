@@ -20,6 +20,7 @@ source_aliases:
     two-population parasite clearance PD model into sensitive and refractory subpools).'
   from: bullet
 example_models:
+- Adoke_2021_ferroquine_artefenomel_acpr28.R
 - Lill_2022_oral2cmt_malariaBliss.R
 - McCarthy_2016_artefenomel.R
 - Kloprogge_2014_quinine.R

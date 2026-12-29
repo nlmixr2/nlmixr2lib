@@ -135,9 +135,9 @@ Adoke_2021_ferroquine <- function() {
     lvp2 <- fixed(log(12400))
     label("Apparent second peripheral volume of ferroquine, not weight-scaled (L)") # Add. file 3 Table 1, V3/F = 12400 L (RSE 5%), printed without a BW term
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on ferroquine CL/F, Q/F and Q2/F (unitless)") # Add. file 3 Table 1, (BW/65)^0.75 on Cl/F, Q/F, Q2/F
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on ferroquine V1/F and V2/F (unitless)") # Add. file 3 Table 1, (BW/65)^1 on V1/F, V2/F
 
     # SSR97213 (metabolite): formation and disposition, no weight scaling
@@ -180,11 +180,11 @@ Adoke_2021_ferroquine <- function() {
 
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
-    cl <- exp(lcl + etalcl) * wt_ratio^e_wt_cl
-    vc <- exp(lvc + etalvc) * wt_ratio^e_wt_vc
-    q <- exp(lq + etalq) * wt_ratio^e_wt_cl
-    vp <- exp(lvp + etalvp) * wt_ratio^e_wt_vc
-    q2 <- exp(lq2 + etalq2) * wt_ratio^e_wt_cl
+    cl <- exp(lcl + etalcl) * wt_ratio^cov_wt_cl
+    vc <- exp(lvc + etalvc) * wt_ratio^cov_wt_vc
+    q <- exp(lq + etalq) * wt_ratio^cov_wt_cl
+    vp <- exp(lvp + etalvp) * wt_ratio^cov_wt_vc
+    q2 <- exp(lq2 + etalq2) * wt_ratio^cov_wt_cl
     vp2 <- exp(lvp2)
 
     cl_form_ssr97213 <- exp(lcl_form_ssr97213 + etalcl_form_ssr97213)

@@ -172,15 +172,15 @@ Adoke_2021_ferroquine_artefenomel_acpr28 <- function() {
     # log10 unit of parasitaemia, 0.02 for Asia) are exp() of these.
     logit_ref <- 3.21
     label("Logit of PCR-adjusted ACPR28 at ferroquine 60 ng/mL, artefenomel 6 ng/mL, 10,000 parasites/uL, non-flagged African site (unitless)") # Add. file 4 Table 3, Intercept 3.21 (95% CI 2.491, 4.073)
-    e_conc_ferroquine_168h_logit <- 0.3388
+    cov_conc_ferroquine_168h_logit <- 0.3388
     label("Change in ACPR28 log-odds per 10 ng/mL day 7 ferroquine concentration (unitless)") # Add. file 4 Table 3, '(FQ Day7 - 60) / 10' 0.3388 (0.188, 0.5115)
-    e_conc_artefenomel_168h_logit <- 0.1494
+    cov_conc_artefenomel_168h_logit <- 0.1494
     label("Change in ACPR28 log-odds per 1 ng/mL day 7 artefenomel concentration (unitless)") # Add. file 4 Table 3, '(OZ Day7 - 6)' 0.1494 (0.04568, 0.2732)
-    e_para_logit <- -1.04
+    cov_para_logit <- -1.04
     label("Change in ACPR28 log-odds per log10 unit of baseline parasitaemia (unitless)") # Add. file 4 Table 3, '(log 10 Baseline Parasitaemia - 4)' -1.04 (-1.815, -0.357)
-    e_site_microscopy_flagged_logit <- -1.228
+    cov_site_microscopy_flagged_logit <- -1.228
     label("Shift in ACPR28 log-odds at the three microscopy-flagged African sites (unitless)") # Add. file 4 Table 3, 'Study Center Group = Africa Flagged' -1.228 (-2.202, -0.2668)
-    e_region_asia_logit <- -3.918
+    cov_region_asia_logit <- -3.918
     label("Shift in ACPR28 log-odds at Asian (Vietnamese) sites (unitless)") # Add. file 4 Table 3, 'Study Center Group = Asia' -3.918 (-5.556, -2.527)
 
     # The source likelihood is Bernoulli and estimates no residual error;
@@ -198,11 +198,11 @@ Adoke_2021_ferroquine_artefenomel_acpr28 <- function() {
     z_para <- log10(PARA) - 4
 
     logit_acpr28 <- logit_ref +
-      e_conc_ferroquine_168h_logit * z_fq +
-      e_conc_artefenomel_168h_logit * z_oz +
-      e_para_logit * z_para +
-      e_site_microscopy_flagged_logit * SITE_MICROSCOPY_FLAGGED +
-      e_region_asia_logit * REGION_ASIA
+      cov_conc_ferroquine_168h_logit * z_fq +
+      cov_conc_artefenomel_168h_logit * z_oz +
+      cov_para_logit * z_para +
+      cov_site_microscopy_flagged_logit * SITE_MICROSCOPY_FLAGGED +
+      cov_region_asia_logit * REGION_ASIA
 
     prob_acpr28 <- expit(logit_acpr28)
     prob_acpr28 ~ add(addSd_prob_acpr28)
