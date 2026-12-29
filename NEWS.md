@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tahtsidou 2025 oral letermovir ([PAGE 33 Abstr 11693](https://www.page-meeting.org/?abstract=11693)) -- real-world adult allogeneic hematopoietic cell transplantation recipients, adapted from Prohn 2021 with an acute GI GvHD effect on relative bioavailability (`AGVHD_INTESTINE` promoted to general scope).
+- Add Thomas 2025 (PAGE 33 Abstr 11700) oral flucytosine plasma and CSF population PK model (`Thomas_2025_flucytosine`) -- 383 HIV-positive adults with cryptococcal meningitis from the Phase 3 AMBITION-CM trial across five African countries.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
