@@ -1,0 +1,21 @@
+names:
+- CT_PSOAS_MUSCLE_INDEX
+type: continuous
+scope: specific
+units: cm^2/m^2
+description: 'Psoas skeletal muscle index: the total (left + right) psoas major cross-sectional
+  area of muscle-density pixels on a single abdominal CT slice, divided by the squared
+  body height. Time-fixed at the scan. Record the vertebral level and the Hounsfield-unit
+  window per model in `covariateData[[CT_PSOAS_MUSCLE_INDEX]]$notes`, because both
+  change the number.'
+source_aliases:
+- alias: SMI psoas major
+  note: '''SMI psoas major'' -- Schmulenson 2023, measured at L3 in a narrow 35-50
+    HU window (lower absolute values than the conventional -29 to 150 HU window).'
+  from: bullet
+example_models: Schmulenson_2023_fluorouracil_fatigue_grade2.R
+notes: 'The height-squared-indexed sibling of `CT_PSOAS_MUSCLE_AREA` (same muscle,
+  unindexed area in cm^2). Distinct from a whole-L3 skeletal muscle index and from
+  `CT_DORSAL_MUSCLE_INDEX`.'
+gloss: canonical for CT psoas skeletal muscle index
+section: Demographics

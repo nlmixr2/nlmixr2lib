@@ -1,0 +1,401 @@
+---
+title: "Fluorouracil and skeletal muscle index (Schmulenson 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fluorouracil and skeletal muscle index (Schmulenson 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Schmulenson 2023 studied whether CT-derived skeletal muscle indices (SMI)
+explain variability in the pharmacokinetics and toxicity of continuous-infusion
+5-fluorouracil (5-FU). The paper contributes three models, packaged as three
+files:
+
+| Model | What it describes |
+|-------|-------------------|
+| `Schmulenson_2023_fluorouracil` | Final population PK model: one compartment, CL with a linear BSA effect and an exponential back-muscle SMI effect (Table 5, Supplement S3). |
+| `Schmulenson_2023_fluorouracil_fatigue_grade2` | Logistic regression of grade >= 2 fatigue on the psoas SMI (Supplement S4 Table S4-2, Figure 2 left). |
+| `Schmulenson_2023_fluorouracil_neuropathy_grade2` | Logistic regression of grade >= 2 polyneuropathy on the back-muscle SMI (Supplement S4 Table S4-2, Figure 2 right). |
+
+* Citation: `r rxode2::rxode(readModelDb("Schmulenson_2023_fluorouracil"))$reference`
+* Article: <https://doi.org/10.1002/cam4.5118> (open access, PMC9939223)
+* Supporting information S1-S4 (image analysis, goodness-of-fit, NONMEM code of
+  the final model, toxicity analysis) accompany the article.
+
+# Population
+
+The analysis used retrospective routine-care data from 111 adult cancer
+patients (75 male, 36 female; median age 64 years, range 35-84; median BSA
+1.97 m^2^, range 1.47-2.85) treated at the oncological outpatient clinic
+UnterEms in Leer, Germany, between 2014 and 2020 with infusional 5-FU and
+therapeutic drug monitoring (Table 1). Tumours were colorectal (56),
+gastroesophageal (33), pancreatic (12) or other (10). Every included patient
+received 5-FU as a 24-h infusion (median dose 2283 mg/m^2^, range 1441-3641),
+typically weekly within the AIO, FUFOX or paclitaxel/cisplatin/5-FU/folinate
+regimens. 395 steady-state plasma concentrations were measured with the
+My5-FU immunoassay (LLOQ 86 ng/mL). Skeletal muscle areas were measured at L3
+on CT scans taken within +/-205 days of sampling, in a narrow 35-50 HU window,
+and divided by the squared height. The back-muscle index (erector spinae plus
+quadratus lumborum) had a median of 3.78 cm^2^/m^2^ (range 0.94-8.41) and the
+psoas major index 1.48 cm^2^/m^2^ (range 0.46-3.78).
+
+The same information is available programmatically via each model's
+`population` metadata, for example
+`readModelDb("Schmulenson_2023_fluorouracil")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The table
+collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: one compartment, linear elimination, IV infusion | -- | Results, 'A one-compartment model with linear elimination'; Supplement S3 `ADVAN1 TRANS2` |
+| `lcl` (CL at BSA 1.97 m^2^, SMI 3.78 cm^2^/m^2^) | log(223) L/h | Table 5; S3 `$THETA(1)` |
+| `lvc` (V) | fixed(log(46.1)) L | Table 5 (fixed estimate); S3 `46.1 FIX` |
+| `e_bsa_cl` | 0.794 per m^2^ | Table 5; S3 `$THETA(4)` |
+| `e_ct_dorsal_muscle_index_cl` | 0.0570 per cm^2^/m^2^ | Table 5; S3 `$THETA(5)` |
+| CL equation | `CL = TVCL * (1 + e_bsa_cl * (BSA - 1.97)) * exp(e_smi * (SMI_back - 3.78)) * exp(eta)` | Equation 5; S3 `CLCOV` |
+| `etalcl` | 0.0437 (20.9 %CV) | S3 `$OMEGA`; Table 5 |
+| `etalvc` | fixed(0.261) (51.1 %CV) | S3 `$OMEGA ... FIX`; Table 5 |
+| `propSd` | 0.214 | Table 5 (21.4%); S3 `W = SQRT((THETA(3)*IPRED)**2)`, `$SIGMA 1 FIX` |
+| Fatigue: `e_ct_psoas_muscle_index_logit` | log(0.155) | Table S4-2 'Psoas major / Fatigue' OR 0.155 |
+| Fatigue: `logit_ref` | -0.223 | Figure 2 left panel, digitised (not printed) |
+| Polyneuropathy: `e_ct_dorsal_muscle_index_logit` | log(0.524) | Table S4-2 'Back muscle / Polyneuropathy' OR 0.524 |
+| Polyneuropathy: `logit_ref` | -0.778 | Figure 2 right panel, digitised (not printed) |
+| Logistic form | `P = 1 / (1 + exp(-z))`, `z = b0 + b1 * SMI` | Methods, Equations 1-2 |
+
+# Population PK model
+
+## Typical-value steady state
+
+During a constant-rate infusion a one-compartment model reaches
+`Css = (Dose / 24 h) / CL`. With a half-life of `log(2) * 46.1 / 223` = 0.14 h,
+steady state is reached within the first two hours, so the samples taken
+16-22 h into the infusion (Figure 1) are at steady state. A solve of the
+typical patient (BSA 1.97 m^2^, back-muscle SMI 3.78 cm^2^/m^2^, the median dose
+2283 mg/m^2^ over 24 h) must equal that closed form.
+
+```{r typical}
+mod_pk <- readModelDb("Schmulenson_2023_fluorouracil")
+dose_m2 <- 2283 # Table 1 median 5-FU dose (mg/m^2)
+bsa_med <- 1.97
+amt_typ <- dose_m2 * bsa_med
+
+ev_typ <- data.frame(
+  id = 1L,
+  time = c(0, 18),
+  evid = c(1L, 0L),
+  amt = c(amt_typ, NA),
+  rate = c(amt_typ / 24, NA),
+  cmt = "central",
+  BSA = bsa_med,
+  CT_DORSAL_MUSCLE_INDEX = 3.78
+)
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod_pk), ev_typ, returnType = "data.frame")
+css_closed <- amt_typ / 24 / 223
+css_sim <- sim_typ$Cc[sim_typ$time == 18]
+c(simulated = css_sim, closed_form = css_closed, auc24 = 24 * css_sim)
+# Same parameters on both sides, so only solver error separates them.
+stopifnot(abs(css_sim / css_closed - 1) < 1e-4)
+```
+
+The typical patient's steady-state concentration is
+`r signif(css_sim, 3)` mg/L, an AUC over the 24-h infusion of
+`r signif(24 * css_sim, 3)` mg\*h/L. Table 1 reports the observed AUC (infusion
+time times the measured steady-state concentration) as median 19.7 mg\*h/L, and
+the median of the prediction-corrected observations in Figure 1 lies at about
+0.85 mg/L.
+
+```{r typical-gate}
+# Table 1 median AUC across patients with heterogeneous doses; the typical
+# solve uses the median dose, so a structural error (wrong CL, dose or unit)
+# would move this by tens of percent.
+stopifnot(abs(24 * css_sim / 19.7 - 1) < 0.10)
+```
+
+## Covariate effects on clearance
+
+```{r cov-effects, fig.cap = "Typical 5-FU clearance across the observed BSA range (back-muscle SMI at its median) and across the observed back-muscle SMI range (BSA at its median)."}
+cl_typ <- function(bsa, smi) {
+  223 * (1 + 0.794 * (bsa - 1.97)) * exp(0.0570 * (smi - 3.78))
+}
+cov_grid <- dplyr::bind_rows(
+  data.frame(covariate = "BSA (m^2)", value = seq(1.47, 2.85, length.out = 50)) |>
+    dplyr::mutate(cl = cl_typ(value, 3.78)),
+  data.frame(covariate = "Back-muscle SMI (cm^2/m^2)", value = seq(0.94, 8.41, length.out = 50)) |>
+    dplyr::mutate(cl = cl_typ(1.97, value))
+)
+ggplot(cov_grid, aes(value, cl)) +
+  geom_line() +
+  facet_wrap(~covariate, scales = "free_x") +
+  labs(x = NULL, y = "Typical CL (L/h)") +
+  theme_bw()
+```
+
+Over the observed ranges, BSA moves the typical clearance from
+`r round(cl_typ(1.47, 3.78))` to `r round(cl_typ(2.85, 3.78))` L/h and the
+back-muscle SMI from `r round(cl_typ(1.97, 0.94))` to
+`r round(cl_typ(1.97, 8.41))` L/h. The paper notes that adding the SMI
+reduced the IIV of clearance by only 1.1 percentage points (Table 4).
+
+## Virtual cohort and simulation
+
+Table 1 gives only the median and range of BSA and the back-muscle SMI. The
+virtual cohort draws each from a log-normal distribution centred on the
+median, rejecting and redrawing values outside the observed range (BSA
+log-SD 0.13, SMI log-SD 0.40, chosen so that the observed range spans about
++/-2.5 SD). Every patient receives the median dose of 2283 mg/m^2^ as a 24-h
+infusion.
+
+```{r cohort}
+rxode2::rxSetSeed(2023)
+set.seed(2023)
+n_sub <- 200
+
+draw_band <- function(n, median, logsd, lower, upper) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- exp(rnorm(n, log(median), logsd))
+    out <- c(out, x[x >= lower & x <= upper])
+  }
+  out[seq_len(n)]
+}
+
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  BSA = draw_band(n_sub, 1.97, 0.13, 1.47, 2.85),
+  CT_DORSAL_MUSCLE_INDEX = draw_band(n_sub, 3.78, 0.40, 0.94, 8.41)
+) |>
+  dplyr::mutate(amt = dose_m2 * BSA)
+
+obs_times <- sort(unique(c(seq(0, 24, by = 0.25), seq(24.5, 26, by = 0.5))))
+ev_doses <- cohort |>
+  dplyr::mutate(time = 0, evid = 1L, rate = amt / 24, cmt = "central")
+ev_obs <- tidyr::expand_grid(id = cohort$id, time = obs_times) |>
+  dplyr::left_join(cohort |> dplyr::select(-amt), by = "id") |>
+  dplyr::mutate(evid = 0L, amt = NA_real_, rate = NA_real_, cmt = "central")
+ev_pop <- dplyr::bind_rows(ev_doses, ev_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_pop <- rxode2::rxSolve(mod_pk, ev_pop, returnType = "data.frame") |>
+  dplyr::mutate(treatment = "2283 mg/m^2 over 24 h")
+stopifnot(!anyNA(sim_pop$Cc))
+```
+
+```{r vpc, fig.cap = "Simulated 5-FU concentrations 16-22 h after the start of a 24-h infusion of 2283 mg/m^2 (median and 5th-95th percentiles of 200 virtual patients, including residual error), on the axes of Figure 1 of Schmulenson 2023."}
+sim_window <- sim_pop |>
+  dplyr::filter(time >= 16, time <= 22) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    p05 = stats::quantile(sim, 0.05),
+    p50 = stats::median(sim),
+    p95 = stats::quantile(sim, 0.95),
+    .groups = "drop"
+  )
+ggplot(sim_window, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "grey80") +
+  geom_line(aes(y = p50)) +
+  scale_y_log10(limits = c(0.08, 10)) +
+  labs(x = "Time after start of infusion (h)", y = "5-FU concentration (mg/L)") +
+  theme_bw()
+```
+
+Figure 1 of the paper shows prediction-corrected observations with a median
+near 0.85 mg/L and a 5th-95th percentile band from about 0.5 to 1.4 mg/L. The
+simulated median over 16-22 h is
+`r signif(stats::median(sim_pop$sim[sim_pop$time >= 16 & sim_pop$time <= 22]), 3)`
+mg/L. Figure 1 is prediction-corrected and the simulation here is not, so only
+the centre is compared.
+
+## PKNCA
+
+```{r nca}
+conc_nca <- sim_pop |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+stopifnot(!anyNA(conc_nca$Cc), all(conc_nca$Cc >= -1e-6 * max(conc_nca$Cc)))
+dose_nca <- ev_doses |>
+  dplyr::mutate(treatment = "2283 mg/m^2 over 24 h") |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id, route = "intravascular", duration = 24)
+intervals <- data.frame(start = 0, end = 24, auclast = TRUE, cmax = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = data.frame(treatment = "2283 mg/m^2 over 24 h", auclast = 19.7),
+  by = "treatment",
+  params = "auclast",
+  units = c(auclast = "mg*h/L")
+)
+knitr::kable(cmp, caption = "5-FU AUC over the 24-h infusion: median of PKNCA on the simulated cohort against the observed median AUC of Schmulenson 2023 Table 1 (infusion time times the measured steady-state concentration).")
+
+auc_sim <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "auclast")
+stopifnot(abs(stats::median(auc_sim$PPORRES) / 19.7 - 1) < 0.10)
+```
+
+The simulated median AUC0-24 agrees with the observed median. The reference
+is the median over patients whose doses ranged from 1441 to 3641 mg/m^2^,
+whereas every virtual patient receives the median dose, so only the centre is
+comparable.
+
+# Toxicity models
+
+Of the 28 SMI-adverse-event pairs tested (Table S4-2), two were significant:
+grade >= 2 fatigue with the psoas SMI (OR 0.155 per cm^2^/m^2^) and grade >= 2
+polyneuropathy with the back-muscle SMI (OR 0.524 per cm^2^/m^2^). The paper
+prints the odds ratios but not the intercepts. The intercepts were recovered
+by the maintainers from the fitted curves of Figure 2: the axis ticks were
+calibrated from the raster, the black curve tracked column by column, and the
+intercept taken as the median over the curve of `logit(p) - log(OR) * SMI`.
+A free two-parameter regression of `logit(p)` on the SMI along the same
+curves returns slopes of -1.847 (fatigue) and -0.648 (polyneuropathy) against
+`log(0.155)` = -1.864 and `log(0.524)` = -0.646, which confirms that the SMI
+enters linearly and uncentred and that the curves are the printed models.
+
+```{r tox}
+mod_fat <- readModelDb("Schmulenson_2023_fluorouracil_fatigue_grade2")
+mod_pn <- readModelDb("Schmulenson_2023_fluorouracil_neuropathy_grade2")
+
+predict_prob <- function(model, covariate, values) {
+  ui <- rxode2::rxode(model)
+  ev <- data.frame(id = seq_along(values), time = 0, evid = 0L, amt = NA_real_)
+  ev[[covariate]] <- values
+  out <- rxode2::rxSolve(rxode2::zeroRe(ui), ev, returnType = "data.frame")
+  out[[grep("^prob_", names(out), value = TRUE)[1]]]
+}
+
+# Points read by the maintainers from the fitted curves of Figure 2.
+fig2_fatigue <- data.frame(
+  smi = c(0.4574, 0.7617, 1.0659, 1.3702, 1.6744, 1.9787, 2.2830, 2.5872, 2.8915, 3.1957, 3.5000),
+  prob = c(0.2504, 0.1609, 0.0989, 0.0585, 0.0338, 0.0203, 0.0118, 0.0068, 0.0042, 0.0026, 0.0017)
+)
+fig2_neuropathy <- data.frame(
+  smi = c(0.9369, 1.4627, 1.9885, 2.5143, 3.0402, 3.5660, 4.0918, 4.6176, 5.1434, 5.6692, 6.1950),
+  prob = c(0.1997, 0.1517, 0.1130, 0.0829, 0.0604, 0.0440, 0.0317, 0.0225, 0.0162, 0.0116, 0.0084)
+)
+fig2_fatigue$model <- predict_prob(mod_fat, "CT_PSOAS_MUSCLE_INDEX", fig2_fatigue$smi)
+fig2_neuropathy$model <- predict_prob(mod_pn, "CT_DORSAL_MUSCLE_INDEX", fig2_neuropathy$smi)
+
+knitr::kable(
+  dplyr::bind_rows(
+    fig2_fatigue |> dplyr::mutate(endpoint = "Fatigue >= 2 vs psoas SMI"),
+    fig2_neuropathy |> dplyr::mutate(endpoint = "Polyneuropathy >= 2 vs back-muscle SMI")
+  ) |>
+    dplyr::select(endpoint, smi, prob, model) |>
+    dplyr::rename(
+      "Endpoint" = endpoint,
+      "SMI (cm^2^/m^2^)" = smi,
+      "Figure 2 (digitised)" = prob,
+      "Model" = model
+    ),
+  digits = 4,
+  caption = "Probability of a grade >= 2 adverse event: packaged models against points read from the fitted curves of Figure 2."
+)
+
+# One pixel of Figure 2 is about 0.0017 in probability; 0.01 allows a few
+# pixels of line width and anti-aliasing.
+stopifnot(
+  max(abs(fig2_fatigue$model - fig2_fatigue$prob)) < 0.01,
+  max(abs(fig2_neuropathy$model - fig2_neuropathy$prob)) < 0.01
+)
+```
+
+```{r fig2, fig.cap = "Replicates Figure 2 of Schmulenson 2023: probability of grade >= 2 fatigue against the psoas SMI (left) and of grade >= 2 polyneuropathy against the back-muscle SMI (right). Lines: packaged models; points: digitised from the published curves."}
+curve_grid <- dplyr::bind_rows(
+  data.frame(
+    endpoint = "Fatigue grade >= 2",
+    smi = seq(0.46, 3.78, length.out = 100)
+  ) |>
+    dplyr::mutate(prob = predict_prob(mod_fat, "CT_PSOAS_MUSCLE_INDEX", smi)),
+  data.frame(
+    endpoint = "Polyneuropathy grade >= 2",
+    smi = seq(0.94, 6.7, length.out = 100)
+  ) |>
+    dplyr::mutate(prob = predict_prob(mod_pn, "CT_DORSAL_MUSCLE_INDEX", smi))
+)
+pts <- dplyr::bind_rows(
+  fig2_fatigue |> dplyr::mutate(endpoint = "Fatigue grade >= 2"),
+  fig2_neuropathy |> dplyr::mutate(endpoint = "Polyneuropathy grade >= 2")
+)
+ggplot(curve_grid, aes(smi, prob)) +
+  geom_line() +
+  geom_point(data = pts, shape = 1) +
+  facet_wrap(~endpoint, scales = "free_x") +
+  labs(x = "Skeletal muscle index (cm^2/m^2)", y = "Occurrence probability") +
+  theme_bw()
+```
+
+At the cohort medians the models predict a fatigue probability of
+`r signif(predict_prob(mod_fat, "CT_PSOAS_MUSCLE_INDEX", 1.48), 2)` (psoas SMI
+1.48) and a polyneuropathy probability of
+`r signif(predict_prob(mod_pn, "CT_DORSAL_MUSCLE_INDEX", 3.78), 2)` (back SMI
+3.78), below the observed rates of 7.3% and 8.1% (Table S4-1). That is
+expected from a convex logistic curve: a logistic regression reproduces the
+observed event count as the *mean* predicted probability over the cohort, and
+patients with low SMI carry most of the risk. The individual SMI values are
+not published, so this cannot be checked exactly.
+
+# Assumptions and deviations
+
+* **Initial model not packaged.** Table 3 reports an initial model fitted to
+  the Wilhelm et al. (2016) cohort (CL 209 L/h, linear BSA effect 0.681, IIV
+  on residual variability, combined additive and proportional error). The
+  paper treats it as the starting point that was applied to the present
+  cohort, revised (additive term and residual IIV removed) and extended with
+  the SMI, so it is a development stage of the final model. Its BSA centring
+  value (the Wilhelm cohort median) is also not printed. Only the final model
+  of Table 5 and Supplement S3 is packaged.
+* **Volume of distribution fixed.** V (46.1 L) and its IIV (51.1%) were fixed by
+  the authors to values from earlier rich-sampling analyses because only
+  steady-state concentrations were available; both are encoded with `fixed()`.
+  The shrinkage of the V IIV was 100%, so it carries no information from this
+  cohort.
+* **Concentration units.** The final NONMEM code has `S1 = V` with CL in L/h and
+  V in L, and Figure 1 is in mg/L, so doses are in mg and concentrations in
+  mg/L. Doses in mg/m^2^ must be multiplied by BSA.
+* **SMI scale.** All SMI values were measured in a 35-50 HU window, narrower than
+  the conventional -29 to 150 HU window, which gives lower absolute values. A
+  user must supply SMI on the same scale; a conventional-window SMI is not
+  interchangeable.
+* **BSA formula** is not stated in the paper.
+* **Virtual cohort.** BSA and back-muscle SMI are drawn from log-normal
+  distributions centred on the Table 1 medians and restricted to the observed
+  ranges; the true distributions are not published. Every virtual patient
+  receives the median dose.
+* **Logistic intercepts are figure-derived.** The intercepts (-0.223 for
+  fatigue, -0.778 for polyneuropathy) were digitised from Figure 2 with the
+  slopes held at the printed odds ratios. The error term written in Equation 2
+  of the paper is not a parameter of a binomial logistic regression and has
+  no counterpart.
+* **Bernoulli likelihood.** The logistic models were fitted to binary outcomes
+  (grade 0-1 = 0, grade 2-4 = 1) without random effects. Each packaged
+  logistic model carries a placeholder additive residual
+  (`fixed(0.001)`) on the probability so rxode2 has an error model; it is not
+  a published quantity.
+* **No exposure term in the toxicity models.** The toxicity models relate SMI
+  to adverse events directly; they do not use 5-FU exposure, and the paper
+  did not adjust for concomitant oxaliplatin, cisplatin or paclitaxel, which
+  are themselves neurotoxic.
+* **Non-significant pairs not packaged.** The other 26 SMI-adverse-event odds
+  ratios of Table S4-2 were not significant, and their curves and intercepts
+  are not published.

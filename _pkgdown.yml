@@ -6364,6 +6364,8 @@ navbar:
         href: articles/Booka_2016_S1_renal_function.html
       - text: "Fluorouracil (Daryani 2016)"
         href: articles/Daryani_2016_fluorouracil.html
+      - text: "Fluorouracil (Schmulenson 2023)"
+        href: articles/Schmulenson_2023_fluorouracil.html
       - text: "Fluorouracil (Seymour 1994)"
         href: articles/Seymour_1994_fluorouracil.html
       - text: "Fluorouracil (Tan 2026)"
@@ -6374,6 +6376,8 @@ navbar:
         href: articles/Ma_2022_fluorouracil_qsp.html
       - text: "Fluorouracil colon38 weekly mouse qsp (Ma 2022)"
         href: articles/Ma_2022_fluorouracil_qsp.html
+      - text: "Fluorouracil fatigue grade2 (Schmulenson 2023)"
+        href: articles/Schmulenson_2023_fluorouracil.html
       - text: "Fluorouracil ht29 biw mouse qsp (Ma 2022)"
         href: articles/Ma_2022_fluorouracil_qsp.html
       - text: "Fluorouracil ht29 tiw mouse qsp (Ma 2022)"
@@ -6388,6 +6392,8 @@ navbar:
         href: articles/Daryani_2016_fluorouracil.html
       - text: "Fluorouracil mouse (Gall 2023)"
         href: articles/Gall_2023_intestinal_epithelium_toxicity.html
+      - text: "Fluorouracil neuropathy grade2 (Schmulenson 2023)"
+        href: articles/Schmulenson_2023_fluorouracil.html
       - text: "Fluorouracil pbpk (Mielke 2025)"
         href: articles/Mielke_2025_fluorouracil_pbpk.html
       - text: "Fluorouracil scaled adult (Daryani 2016)"
@@ -21254,6 +21260,7 @@ articles:
   - articles/Schmitt_2018_vinflunine
   - articles/Schmitz_2021_cefazolin
   - articles/Schmulenson_2020_capecitabine_hfs
+  - articles/Schmulenson_2023_fluorouracil
   - articles/Schneider_2019_bevacizumab_pemetrexed_cisplatin
   - articles/Schneider_2025_bevacizumab_nsclc_tgi
   - articles/Schoemaker_1996_low_molecular_weight_heparin_modeling
