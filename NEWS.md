@@ -30,6 +30,8 @@
 
 - Add Zhou 2022 simurosertib (TAK-931) concentration-QTcF, heart-rate and QTcP models ([doi:10.1002/cpdd.1075](https://doi.org/10.1002/cpdd.1075)) -- adults with advanced solid tumors.
 
+- Add Umezaki 2022 pazufloxacin ([doi:10.3390/antibiotics11070982](https://doi.org/10.3390/antibiotics11070982)) -- neutropenic mice with a *Pseudomonas aeruginosa* thigh infection (one-compartment serum PK plus fAUC24/MIC and fCmax/MIC sigmoid Emax PK/PD-index models).
+
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
 - Add Hethey 2021 aluminium ([doi:10.1007/s00204-021-03107-y](https://doi.org/10.1007/s00204-021-03107-y)) -- whole-body PBTK in rats and human adults.
