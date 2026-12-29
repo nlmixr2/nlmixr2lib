@@ -1,0 +1,29 @@
+names:
+- GLU_SELF_MONITORED_AVE
+type: continuous
+scope: specific
+units: mg/dL
+description: 'Average of a patient''s own self-monitored CAPILLARY blood glucose readings
+  over 24 hours, taken with a home glucose meter at several times through the day,
+  at a stated study visit. Per-subject and time-fixed at that visit. Not plasma glucose:
+  a meter reading of capillary whole blood averaged over a day is a different measurement
+  from the venous plasma glucose of `GLU`, from fasting plasma glucose `FPG`, and
+  from a continuous-glucose-monitor average. Units: mg/dL as printed; where a model
+  needs mmol/L the conversion (value / 18.016) is written inline in `model()`.'
+source_aliases:
+- alias: SMBG
+  note: '`SMBG` -- Sokolov 2019 Appendix S1 and Table S1, "Day 7 SMBG", self-monitored
+    blood glucose averaged over 24 hours at day 7 of dapagliflozin treatment.'
+  from: bullet
+example_models:
+- Sokolov_2019_dapagliflozin.R
+notes: 'Reference: in `Sokolov_2019_dapagliflozin.R` it enters as an exponential
+  term centred on the pooled median, `exp(e * (GLU_SELF_MONITORED_AVE - 155.5))`, on
+  the dapagliflozin AUC giving half-maximal urinary glucose excretion. Reference values
+  observed: 155.5 mg/dL (Sokolov 2019 pooled day 7 median). Third member of the `GLU`
+  family (`GLU`, `GLU_RATE`): it shares the base name because it is a glucose concentration,
+  and carries the spelled-out qualifier because the specimen (self-monitored capillary
+  blood) and the averaging (over 24 h) differ. The visit at which the average was
+  taken is stated per model in `covariateData[[GLU_SELF_MONITORED_AVE]]$notes`.'
+gloss: canonical for 24-hour average self-monitored capillary blood glucose
+section: Drug exposure metrics

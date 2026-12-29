@@ -629,6 +629,7 @@ source_aliases:
     x BSA.'
   from: bullet
 example_models:
+- Sokolov_2019_dapagliflozin.R
 - Cirincione_2017_exenatide.R
 - Xu_2019_sarilumab.R
 - Kotani_2022_astegolimab.R
