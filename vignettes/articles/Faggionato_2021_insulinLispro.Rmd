@@ -361,7 +361,6 @@ simulated cohort for reference.
 
 ```{r pknca}
 sim_nca <- sim |>
-  filter(!is.na(Cc)) |>
   select(id, time, Cc, study)
 sim_nca <- bind_rows(
   sim_nca,
@@ -398,10 +397,13 @@ auc_ind <- nca_df |>
   left_join(select(subjects, id, amt), by = "id") |>
   mutate(pct_diff = 100 * (aucinf / (1000 * amt / (vc * kel)) - 1))
 stopifnot(
+  # Every subject has a terminal phase PKNCA can fit, so AUCinf exists for all.
+  nrow(auc_ind) == nrow(subjects),
+  !anyNA(auc_ind$pct_diff),
   # Individual AUCinf against Dose / (V * ke) with each subject's own
   # parameters; the residual is trapezoid and extrapolation error.
-  abs(median(auc_ind$pct_diff, na.rm = TRUE)) < 3,
-  quantile(abs(auc_ind$pct_diff), 0.9, na.rm = TRUE) < 10
+  abs(median(auc_ind$pct_diff)) < 3,
+  quantile(abs(auc_ind$pct_diff), 0.9) < 10
 )
 ```
 
